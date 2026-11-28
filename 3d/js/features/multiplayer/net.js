@@ -116,7 +116,14 @@ export function rerollCode() { MP.codeSlots = MP.codeSlots.map(() => Math.floor(
 function sockOpen() { return !!MP.sock && MP.sock.readyState === 1; }
 /** The heartbeat ("pi" → the relay's "po"), timed: MP.rtt = the last round trip in ms (features/netping's 📶 readout). */
 export function pingRelay() { if (!sockOpen()) return false; MP.piAt = performance.now(); MP.piWall = Date.now(); send({ t: "pi", n: "c" + (++MP.piN) }); return true; }
-export function send(obj) { try { if (sockOpen()) MP.sock.send(JSON.stringify(obj)); } catch (e) { /* offline is fine */ } }
+export function send(obj) {
+    try {
+        if (!sockOpen()) return;
+        MP.sock.send(JSON.stringify(obj));
+        // (what she sends, counted — the free plan: tests measure messages per player-hour)
+        MP.sentN = (MP.sentN || 0) + 1; if (obj && obj.t === "r") MP.relN = (MP.relN || 0) + 1;
+    } catch (e) { /* offline is fine */ }
+}
 
 export function connect(room, kind) {
     if (!allowed()) return;
@@ -303,6 +310,10 @@ function applyState(id, d, snap, src = LEGACY) {
     p.f = Array.isArray(d.f) && d.f.length === 3 && d.f.every(Number.isFinite)                      // (her foot move / look / height)
         ? [Math.max(0, Math.min(10, d.f[0] | 0)), Math.max(0, Math.min(3, d.f[1] | 0)), Math.max(0, Math.min(40, d.f[2] | 0))] : null;
     p.hs = typeof d.hs === "string" && /^[a-z]{1,12}$/.test(d.hs) ? d.hs : null;              // (her salon hairdo)
+    // (her world claims still standing: [key, T0, L×10, dS×10, hail] × ≤ 2 → party applies them, idempotently)
+    if (Array.isArray(d.cl) && d.cl.length <= 10 && d.cl.length % 5 === 0 && ctx.party && ctx.party.applyWorldClaims) {
+        const k = d.cl.join(","); if (k !== p.clKey) { p.clKey = k; try { ctx.party.applyWorldClaims(p.id || "", d.cl); } catch (e) { /* not mine to fix */ } }
+    }
     p.ch = Number.isFinite(d.ch) ? Math.max(0, Math.min(5, d.ch | 0)) : 0;                    // (in a police chase: her heat)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;          // (her bling decoration)
     p.hn = typeof d.hn === "string" && /^[a-z0-9_]{1,16}$/.test(d.hn) ? d.hn : null;          // (her horn)
@@ -476,6 +487,7 @@ function sendState() {
     if (me.hs) d.hs = me.hs;
     if (me.dc) d.dc = me.dc;                          // (her bling decoration / her horn — garage ids; the defaults aren't sent)
     if (me.hn) d.hn = me.hn;
+    if (me.cl) d.cl = me.cl;                          // (her world claims still standing — party/index.js worldClaimList)
     if (me.ch) d.ch = me.ch;                          // (a police chase: her heat — the cops on her tail are drawn by each screen)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
     if (me.in) d.in = me.in;

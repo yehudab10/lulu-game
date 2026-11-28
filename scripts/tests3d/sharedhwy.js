@@ -86,6 +86,32 @@ async function body(t, pages) {
   const held = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && Math.abs(c.d - ctx.car.d) < 1 && (ctx.car.s - c.s) > 3 && (ctx.car.s - c.s) < 20)`, "A: a shared car holds back behind her", 90000);
   const cr = await g(`window.__crashes.filter(e => e.shared)`);
   t.check("a shared car never rear-ends her: it holds back behind her (this screen)", held && !cr.length, JSON.stringify({ held, crashes: cr.slice(0, 3) }));
+  // ── STAGE B: what one does to the road, the other sees — one small event each ──
+  // A stops a shared car near both of them (a cop-style pull-over: the same claim as flagging / ramming / stepping out)
+  const n0 = await g(`({ sent: ${S}.sentN || 0, rel: ${S}.relN || 0 })`);
+  const K = await g(`(() => { const T = ctx.party._debug.traffic; const c = [...T.cars.values()].filter(c => !c.data.held && ctx.party.canClaim(c)).sort((a, b) => Math.abs(a.s - ctx.car.s - 60) - Math.abs(b.s - ctx.car.s - 60))[0]; if (!c) return null; const k = c.data.party; return ctx.party.claim(c, { how: "stop" }) ? k : null; })()`);
+  if (!K) console.log("   CLAIMDIAG", JSON.stringify(await g(`(() => { const T = ctx.party._debug.traffic, cs = [...T.cars.values()]; return { n: cs.length, en: ctx.enabled("streets"), streets: !!ctx.streets, rides: ctx.streets && ctx.streets.rides ? Object.keys(ctx.streets.rides) : null, kinds: cs.map(c => c.kind), can: cs.map(c => ctx.party.canClaim(c)), held: cs.map(c => !!c.data.held), wr: ctx.party.worldRoad() }; })()`)));
+  t.check("B: A stops a shared car — it's a claim A can make online", !!K, String(K));
+  if (K) {
+    const KJ = JSON.stringify(K);
+    const gotB = await B.until(`ctx.party._debug.traffic.claims.has(${KJ})`, "B hears A's pull-over", 30000);
+    // the same pull-over on both screens: at one world moment the car is at the same lap metre, braking the same way
+    const Tq = await g(`Math.round(ctx.worldClock.now())`);
+    const qa = await g(`(() => { const p = ctx.party._debug.claimPose(${KJ}, ${Tq}, {}); return p && [+(((p.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), +p.d.toFixed(2), +p.speed.toFixed(2)]; })()`);
+    const qb = await B.game(`(() => { const p = ctx.party._debug.claimPose(${KJ}, ${Tq}, {}); return p && [+(((p.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), +p.d.toFixed(2), +p.speed.toFixed(2)]; })()`);
+    t.check("B sees the same car pull over the same way (same lap metre, lane, speed at one moment)", gotB && !!qa && JSON.stringify(qa) === JSON.stringify(qb), JSON.stringify({ qa, qb }));
+    // two players can't take the same car: on B's screen it's A's, not B's to claim or jack
+    t.check("…and it's A's: B can't claim it", await B.game(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); return !c || !ctx.party.canClaim(c); })()`));
+    // A drives off in it (the carjack's last step): gone for everyone
+    await A.until(`!!ctx.party._debug.traffic.ccars.get(${KJ})`, "A: the claimed car is on her screen", 20000);
+    // (streets' carjack: claimTraffic marks it hers, the jack goes through — the car leaves the road — then streets:carjack)
+    const took = await g(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); if (!c || !ctx.party.claimTraffic(c)) return false; ctx.traffic.remove(c); return import("./js/core/ctx.js").then(m => (m.emit("streets:carjack", {}), true)); })()`);
+    const goneB = took && await B.until(`ctx.party._debug.traffic.dead.has(${KJ}) && !ctx.traffic.cars.some(c => c.data && (c.data.party === ${KJ} || c.data.partyClaim === ${KJ}))`, "B: the car A took is gone", 30000);
+    t.check("A takes it → gone from B's road too", goneB, JSON.stringify({ took }));
+    const n1 = await g(`({ sent: ${S}.sentN || 0, rel: ${S}.relN || 0 })`);
+    t.check("the two interactions cost two small reliable events (a pull-over + a jack), nothing more", n1.rel - n0.rel === 2, JSON.stringify({ n0, n1 }));
+    console.log(`   MSGS stage B: ${n1.rel - n0.rel} reliable events for 1 pull-over + 1 jack (states as before: ${n1.sent - n0.sent - (n1.rel - n0.rel)} in the same time)`);
+  }
   // ── OFFLINE ──
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = true; })), true)`);
   const off = await A.until(`!ctx.party.worldRoad() && !ctx.traffic.shared`, "A offline: back to her own traffic", 60000);

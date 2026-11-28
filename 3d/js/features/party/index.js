@@ -159,6 +159,15 @@ ctx.party = {
     /** Claim shared car c: it pulls over for me, the same way on every screen, and it's mine to jack / hop into.
      *  opts: { L (stop distance m), dS (where it parks), hail (I flagged it: 🚕 HOP IN), how }. → true when it's stopping. */
     claim: (c, opts) => claimShared(c, opts),
+    /** 🌍 My world claims still standing (flat [key, T0, L×10, dS×10, hail, …], ≤ 2) — multiplayer's d.cl. */
+    worldClaimList() {
+        if (!worldClaims()) return null;
+        const t = claimClock(), out = [];
+        for (const a of WCL) if (t - a[1] < T.WORLD_LIFE && !T.PT.dead.has(a[0]) && claimHandler(a[0]).claimed && claimHandler(a[0]).claimed(a[0])) out.push(...a);
+        return out.length ? out : null;
+    },
+    /** 🌍 Another player's d.cl: the same pull-overs on my screen (idempotent). */
+    applyWorldClaims(from, a) { if (worldClaims()) applyClaims({ uid: "mp:" + from }, a); },
     /** Could I claim shared car c right now (a Road Trip / 🌍 Free Roam run, streets on, a jackable kind, not gone)? */
     canClaim: c => canClaim(c),
     /** Another feature's shared cars can be claimed too: keys "<prefix>:…" go to handler
@@ -197,7 +206,7 @@ ctx.party = {
         xk: () => JSON.parse(JSON.stringify(N.xk)),
         dash: () => DASH.spots,
         bbPlan: () => [...BB.plan].filter(([k, p]) => p).map(([k, p]) => `${k}:${p.s.toFixed(1)}:${p.side}:${p.id}`),
-        traffic: T.PT, trafficAt: T.trafficAt, trafficLive: T.trafficLive },
+        traffic: T.PT, trafficAt: T.trafficAt, trafficLive: T.trafficLive, claimPose: T.claimPose },
 };
 PLAN.install(ctx.party);      // rng / seeded / h01 / road (the seeded road plan: plan.js)
 
@@ -1580,6 +1589,7 @@ function publishExtras(m, foot) {
 // (openworld's town loops: "tw:…").
 const CLAIM = { cool: 0, n: 0, H: new Map(), flag: null, hop: null, pending: null };
 const XC = [];                       // my last claims, flat for d.x.cl: [key, T0, L×10, dS×10, hail, …] (≤ 4)
+const WCL = [];                      // 🌍 my last WORLD claims ([key, T0, L×10, dS×10, hail]; ≤ 2) — multiplayer sends the live ones as d.cl
 const HWY = {
     add: (key, T0, L, dS, by, mine, hail) => T.addClaim(key, T0, L, dS, by, mine, hail),
     kill: key => T.killClaim(key),
@@ -1610,7 +1620,11 @@ function claimShared(c, opts = {}) {
     const T0 = Math.round(claimClock()), hail = opts.hail ? 1 : 0;
     if (!h.add(key, T0, pl.L, pl.dS, N.uid || "me", true, !!hail)) return false;
     const L10 = Math.round(pl.L * 10), d10 = Math.round(pl.dS * 10);
-    if (worldClaims()) { if (ctx.mp && ctx.mp.event) ctx.mp.event("tcl", { a: [key, T0, L10, d10, hail] }); }
+    if (worldClaims()) {
+        if (ctx.mp && ctx.mp.event) ctx.mp.event("tcl", { a: [key, T0, L10, d10, hail] });
+        // (…and in her state for a while, for whoever arrives after the event: multiplayer's d.cl, ≤ 2 live ones)
+        WCL.push([key, T0, L10, d10, hail]); while (WCL.length > 2) WCL.shift();
+    }
     else {
         XC.push(key, T0, L10, d10, hail);
         while (XC.length > 20) XC.splice(0, 5);

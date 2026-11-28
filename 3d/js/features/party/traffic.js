@@ -24,14 +24,16 @@ import { clock } from "./net.js";
 
 // (slot lengths divide LAP: the conveyor repeats every lap; p = a party race's density, pw = the world's — about a solo run's)
 const LANES = [
-    { d: 5.25, dir: 1, v: 16, slot: 64, p: 0.42, pw: 0.22 },     // our slow lane
-    { d: 1.75, dir: 1, v: 21.5, slot: 64, p: 0.36, pw: 0.17 },   // our fast lane
-    { d: -1.75, dir: -1, v: 21, slot: 80, p: 0.38, pw: 0.2 },    // oncoming
-    { d: -5.25, dir: -1, v: 17.5, slot: 80, p: 0.34, pw: 0.18 },
+    { d: 5.25, dir: 1, v: 16, slot: 64, p: 0.42, pw: 0.18 },     // our slow lane
+    { d: 1.75, dir: 1, v: 21.5, slot: 64, p: 0.36, pw: 0.14 },   // our fast lane
+    { d: -1.75, dir: -1, v: 21, slot: 80, p: 0.38, pw: 0.17 },   // oncoming
+    { d: -5.25, dir: -1, v: 17.5, slot: 80, p: 0.34, pw: 0.15 },
 ];
 const KINDS = [["sedan", 0.58], ["van", 0.28], ["truck", 0.14]];
 const PAINTS = ["#42A5F5", "#FFFFFF", "#FFCA28", "#66BB6A", "#EF5350", "#8D6E63", "#26C6DA", "#263238", "#FF8A65", "#BA68C8"];
 const BEHIND = 160, AHEAD = 720;
+// (the shared highway's phone budget: ~8–9 cars in range on average; on the rare bunched stretch only the 14 nearest are drawn)
+const WORLD_MAX = 14;
 /** The special vehicles other features put into the SHARED traffic (rides' taxi / ambulance / ice-cream truck / bus,
  *  streets' sports coupe): { kind, w (share of all cars), on() → bool }. Registered at boot — the same list in the
  *  same order on every screen — and drawn by a hash of their own (r5), so the plain sedan / van / truck picks never
@@ -55,7 +57,7 @@ function h32(a, b, c) {
 export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, gone: new Set(),
     // 🛣️ world: the shared highway (configureWorld) — clockFn its clock (ms), aroundS the s claims are drawn near,
     // block: [{ s, d }] the players a car holds back behind on this screen (set by the driver every frame)
-    world: false, clockFn: null, aroundS: 0, block: [],
+    world: false, clockFn: null, aroundS: 0, block: [], deadAt: new Map(), expT: 0,
     // CLAIMED cars: pulled out of the conveyor, braking onto the shoulder and parked there — the same on every screen
     // (claimPose is a pure function of the claim + the clock). key → { T0 (party ms), L (stop distance, m), dS (the d it
     // parks at), by (uid), mine, hail }. ccars: this screen's car objects for them. dead: jacked / taken for good.
@@ -80,7 +82,7 @@ export function configure(seed, t0ms, startS) {
 export function configureWorld(seed, clockFn) {
     PT.world = true; PT.clockFn = clockFn;
     PT.seed = seed >>> 0; PT.t0 = 0; PT.startS = -Infinity;
-    PT.gone.clear(); PT.claims.clear(); PT.dead.clear(); PT.block = [];
+    PT.gone.clear(); PT.claims.clear(); PT.dead.clear(); PT.deadAt.clear(); PT.block = [];
     clearTraffic();
     if (ctx.traffic) ctx.traffic.shared = true;
 }
@@ -88,7 +90,7 @@ export function configureWorld(seed, clockFn) {
 export function releaseWorld() {
     clearTraffic();
     PT.world = false; PT.clockFn = null; PT.on = false; PT.block = [];
-    PT.gone.clear(); PT.claims.clear(); PT.dead.clear();
+    PT.gone.clear(); PT.claims.clear(); PT.dead.clear(); PT.deadAt.clear();
     if (ctx.traffic) ctx.traffic.shared = false;
 }
 const laneP = L => (PT.world ? L.pw : L.p);
@@ -178,7 +180,8 @@ export function syncTraffic(aroundS) {
     PT.tms = now(); PT.t = PT.tms / 1000; PT.aroundS = aroundS;
     // (heading DOWN the lap on the far carriageway — ci/twoway: the road ahead of her is lower s)
     const back = tr.dir === -1;
-    const want = trafficAt(PT.tms, aroundS - (back ? AHEAD : BEHIND), aroundS + (back ? BEHIND : AHEAD));
+    let want = trafficAt(PT.tms, aroundS - (back ? AHEAD : BEHIND), aroundS + (back ? BEHIND : AHEAD));
+    if (PT.world && want.length > WORLD_MAX) want = want.sort((a, b) => Math.abs(a.s - aroundS) - Math.abs(b.s - aroundS)).slice(0, WORLD_MAX);
     const keep = new Set();
     for (const w of want) {
         keep.add(w.key);
@@ -284,11 +287,38 @@ export function addClaim(key, T0, L, dS, by, mine = false, hail = false) {
 /** A claimed car is gone for good (jacked / driven off): forget its car on this screen. Returns that car (or null). */
 export function killClaim(key) {
     PT.dead.add(key); PT.gone.add(key);
+    if (PT.world) PT.deadAt.set(key, now());
     const c = PT.ccars.get(key) || null;
     PT.ccars.delete(key);
     return c;
 }
+// 🛣️ on the shared highway a claim / a jacked car isn't forever (or the lap would slowly empty): after WORLD_LIFE the slot
+// comes back to the conveyor — only once neither its parked car nor its place on the conveyor is anywhere near her, so
+// nothing pops in or out in view (each screen decides that for itself; it's out of sight on all of them)
+export const WORLD_LIFE = 180000;
+const _ex = {};
+function slotNear(key, aroundS, r) {
+    const [Li, kk] = String(key).split(":").map(Number), c = slotCar(Li, kk);
+    if (!c) return false;
+    return Math.abs(lapNear(c.u + c.dir * c.v * PT.t, aroundS) - aroundS) < r;
+}
+function expireWorld(aroundS) {
+    for (const [key, cl] of PT.claims) {
+        if (PT.tms - cl.T0 < WORLD_LIFE || PT.dead.has(key)) continue;
+        const c = PT.ccars.get(key);
+        if (c && (c.data.streetsJack || c.data.claimHeld || c.data.local)) continue;
+        const p = claimPose(key, PT.tms, _ex);
+        if ((p && Math.abs(p.s - aroundS) < 1100) || slotNear(key, aroundS, 1100)) continue;
+        if (c) { PT.ccars.delete(key); ctx.traffic.remove(c); }
+        PT.claims.delete(key); PT.gone.delete(key);
+    }
+    for (const [key, at] of PT.deadAt) {
+        if (PT.tms - at < WORLD_LIFE || slotNear(key, aroundS, 1100)) continue;
+        PT.deadAt.delete(key); PT.dead.delete(key); PT.gone.delete(key); PT.claims.delete(key);
+    }
+}
 function syncClaims(aroundS) {
+    if (PT.world && (PT.expT -= 1) <= 0) { PT.expT = 60; expireWorld(aroundS); }
     if (!PT.claims.size) return;
     const tr = ctx.traffic;
     for (const [key, cl] of PT.claims) {
@@ -330,6 +360,7 @@ export function releaseTraffic() {
 export function goneCar(key, keepIt = false) {
     if (typeof key !== "string" || key.length > 40) return null;
     PT.gone.add(key); PT.dead.add(key);
+    if (PT.world) PT.deadAt.set(key, now());
     const c = PT.cars.get(key) || PT.ccars.get(key) || null;
     if (!c) return null;
     PT.cars.delete(key); PT.ccars.delete(key);
