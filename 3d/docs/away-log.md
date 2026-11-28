@@ -4,6 +4,13 @@ A fix sweep, not new features: bugs, logic flaws, inconsistencies and rough edge
 the code, fixed and tested. Newest first. Work is checked hourly and restarted automatically if a usage limit or a
 machine restart stops it. The detailed notes per sweep are in `3d/docs/sweeps/`.
 
+- 2026-11-28 21:20 UTC — 🏁 The sweep is finished: all four parts (the road, the game's rules, the camera, the tests) are
+  done and everything they fixed is live. One last full test run on the finished game (after the last fix went in): 14 of
+  the 16 test machines green. The two reds: the shopfront test once counted no FOR LEASE shops in Lakewood (it passes when
+  run again on the same game, so something about it is not steady — not yet explained), and the road sweep's own new
+  lap-drive test saw one flat-colour picture during a lap (not yet explained either). Details at the top of
+  `3d/docs/sweeps/sweep-health2.md`; what each sweep left for later, and the choices that are yours, are in each file in
+  `3d/docs/sweeps/`.
 - 2026-11-28 19:30 UTC — 🩺 Where the tests stand for your return: on the last full test run of today's game, 12 of
   the 16 test machines were green. Of the four reds, one was a real bug (now fixed), one
   was a one-off that passed when re-run, and two were the road and camera sweeps' own brand-new tests, left with those

@@ -1,5 +1,16 @@
 # ci/sweep-health2 — keep main green (part 2 of `sweep-health.md`)
 
+## AFTER EVERYTHING LANDED — one more whole suite, 46181705968 on main 36e3077c (dispatched 19:32 UTC by the sweep's coordinator)
+
+All four sweeps had finished; nothing landed after this head. 16 machines: **14 green, 2 red**.
+
+| check | status |
+|---|---|
+| `storefronts` — lakewood: FOR LEASE fronts for player shops (0 on 0 street(s)) | NOT STEADY, unexplained: green on the same head locally right after (4 on 1 street: lakewood:12 / 14 / 16 / 18) and green in the 17:59 suite; also red once in ci/sweep-logic2's last run. Lakewood has exactly the 4 the check asks for, so anything that takes or hides them for a moment (a claim, the list not built yet) reads 0. Not looked into further (after the 20:00 no-changes line). |
+| `sweeproad3` — drive: the lap: no flat glitch | ci/sweep-road's own new test; a flat-colour frame during the lap drive. Unexplained — the earlier suite had it too (there with a sedan bump at 5.2 km as well; this run's summary line names only the flat frame — the job log has the rest). |
+
+Green this time and red in the table below: `qafriends` (the hop-out fix), `places`, `sweepcamera` (its noon fix).
+
 ## FINAL TABLE — the last whole suite, 46173386522 on main a025a083 (dispatched 17:59 UTC)
 
 16 machines (194 test files): **12 green, 4 red**. Every red below
