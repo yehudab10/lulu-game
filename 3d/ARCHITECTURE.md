@@ -412,6 +412,27 @@ to stop a crash with it costing a heart. `traffic.config = { enabled, ours, onco
 VISIBLE (a feature that hides its far cars — the town's LOD, Free Roam's loops — must never leak an invisible body to the
 next owner, e.g. a chase cruiser). `traffic.road` is a getter for `world.road` (a district's streets while one is active).
 
+**🛣️ One shared highway (roadmap 47, `ci/sharedhighway`).** Online (multiplayer's `worldSky.on()`: connected, the world
+clock measured), on the one world's lap (a Cruise run — friends' own runs too), out on the highway (not in a town), and no
+party activity running: the highway's traffic is the party conveyor (`features/party/traffic.js`) on the WORLD clock —
+`configureWorld(seed, () => ctx.worldClock.now())`, driven by party/index.js › `worldRoadTick`. Every car is a pure function
+of (seed, clock): the same cars at the same lap metres on every screen, **zero messages**. The lap repeats every 16 km, so
+does the conveyor (each lane's slot divides `LAP`; a car's key is its slot on the lap — two players a lap apart at the same
+lap metre see the same car; multiplayer draws other players by lap metre too: `net.js` › `lapNear`). Rules:
+- `traffic.shared = true` stops the core spawner (its own random cars carry `data.spawned` and are taken off); the switch
+  `config.enabled` stays the towns' / scenes' own. **Every feature's own car stays that screen's own** (a cop, a road
+  event's driver, a job's car, underworld / heist cars…) — the road's events become shared in stage C.
+- Shared cars are `immune` (never spin on one screen only) and run their own `ai` (so code that grabs "a plain traffic car"
+  — honk scares, polite dodges, the siren clearing lanes, foot's hitch-hike — skips them, as in a party). A missile on one
+  pulls it over for everyone (`garage/items.js` › `knock` → `ctx.party.claim`).
+- A shared car never rear-ends anyone: on each screen it HOLDS BACK ~9 m behind a slower player in its lane (her, or another
+  player drawn there — `ctx.mp.roadPeers`, friends' cars) and slides back onto the clock after (≤ 6 m/s over its lane speed).
+- A crash she causes costs what it costs alone (solo rules; `onCrash` → undefined); a hard ram, flagging one down on foot,
+  stepping out in front of one or jacking one is the towns' world claim (`tcl` / `tj` reliable events, `worldClaims()`).
+- Offline / an old relay / a town / a party race: `releaseWorld()` → her own traffic again (a 3 s grace over a reconnect).
+Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
+hold-back, offline → her own traffic).
+
 ## Lulu's car (`js/car.js`)
 `car.pos (Vector3) car.h car.vx car.vz car.vF car.speed car.s car.d car.spin car.boosting`,
 `car.place(x, z, h)`, `car.applyImpulse(ix, iz, spin)`, `car.setSkin(key)`, `SKINS` (same as 2D),

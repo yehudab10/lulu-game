@@ -21,6 +21,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { tone } from "../parking/sfx.js";
 import * as WC from "./worldclock.js";
+import { LAP } from "../../world.js";
 import * as PL from "./place.js";        // 🌍 step 3: rooms by place (only when the relay's flag says so)   // 🌍 the world clock + the relay's kill switches (ci/oneserver)
 
 const QS = new URLSearchParams(location.search);
@@ -743,13 +744,15 @@ export function scoresList() {
 // ── the per-frame tick ───────────────────────────────────────────────────
 /** Where a peer is relative to me, in 2D px of road (+ ahead). A 3D rider's exact place wins over the 2D ring
  *  (no ring aliasing: someone 5 km down the road isn't "here"); a rider in another zone is far away. */
+/** Highway spot `s` on the lap of `near` (the lap repeats: the same lap metre is the same place — ci/sharedhighway). */
+export const lapNear = (s, near) => s + LAP * Math.round((near - s) / LAP);
 function relOf(p, M) {
     if (p.pt && p.pt === M.pt) return RING / 2;          // a friend in my 🎉 party: the party draws them (a real car)
     const W = p.w && MP.clock - p.w.at < 4 ? p.w : null;
     const mz = M.zone == null ? "" : M.zone;
     if (W) {
         if (W.z === "~" || W.z !== mz || mz === "~") return RING / 2;
-        if (W.z === "") return (W.ca - M.s) * DI_PER_M;
+        if (W.z === "") return (lapNear(W.ca, M.s) - M.s) * DI_PER_M;
         const dx = W.ca - (M.lx || 0), dz = W.cb - (M.lz || 0), ahead = dx * Math.sin(M.h || 0) + dz * Math.cos(M.h || 0);
         return (ahead < 0 ? -1 : 1) * Math.hypot(dx, dz) * DI_PER_M;
     }

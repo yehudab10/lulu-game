@@ -9,16 +9,25 @@
 // knocked into a spin on one screen only would split the worlds apart).
 // In our direction no car exists on or behind the grid during the countdown
 // (u_k ≥ U0), so nobody is ever rear-ended on the grid.
+//
+// 🛣️ ONE SHARED HIGHWAY (roadmap 47, ci/sharedhighway): online, the same conveyor runs on the WORLD clock for everyone
+// (configureWorld — no group needed, zero messages). The lap repeats every LAP metres, so the conveyor does too: every
+// lane's slot divides LAP and a car's identity is its slot ON THE LAP (key "lane:slot mod N") — two players on different
+// laps at the same lap metre see the same car. Online there's no countdown grid; each screen lets a car HOLD BACK behind
+// a slower player in its lane (her, or another player drawn there — PT.block) and slide back onto the clock after, so
+// the shared traffic never rear-ends anyone (party races keep the plain conveyor).
 import { ctx } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { kindSpec } from "../../traffic.js";
+import { LAP } from "../../world.js";
 import { clock } from "./net.js";
 
+// (slot lengths divide LAP: the conveyor repeats every lap; p = a party race's density, pw = the world's — about a solo run's)
 const LANES = [
-    { d: 5.25, dir: 1, v: 16, slot: 60, p: 0.42 },     // our slow lane
-    { d: 1.75, dir: 1, v: 21.5, slot: 64, p: 0.36 },   // our fast lane
-    { d: -1.75, dir: -1, v: 21, slot: 72, p: 0.38 },   // oncoming
-    { d: -5.25, dir: -1, v: 17.5, slot: 80, p: 0.34 },
+    { d: 5.25, dir: 1, v: 16, slot: 64, p: 0.42, pw: 0.22 },     // our slow lane
+    { d: 1.75, dir: 1, v: 21.5, slot: 64, p: 0.36, pw: 0.17 },   // our fast lane
+    { d: -1.75, dir: -1, v: 21, slot: 80, p: 0.38, pw: 0.2 },    // oncoming
+    { d: -5.25, dir: -1, v: 17.5, slot: 80, p: 0.34, pw: 0.18 },
 ];
 const KINDS = [["sedan", 0.58], ["van", 0.28], ["truck", 0.14]];
 const PAINTS = ["#42A5F5", "#FFFFFF", "#FFCA28", "#66BB6A", "#EF5350", "#8D6E63", "#26C6DA", "#263238", "#FF8A65", "#BA68C8"];
@@ -44,6 +53,9 @@ function h32(a, b, c) {
 }
 
 export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, gone: new Set(),
+    // 🛣️ world: the shared highway (configureWorld) — clockFn its clock (ms), aroundS the s claims are drawn near,
+    // block: [{ s, d }] the players a car holds back behind on this screen (set by the driver every frame)
+    world: false, clockFn: null, aroundS: 0, block: [],
     // CLAIMED cars: pulled out of the conveyor, braking onto the shoulder and parked there — the same on every screen
     // (claimPose is a pure function of the claim + the clock). key → { T0 (party ms), L (stop distance, m), dS (the d it
     // parks at), by (uid), mine, hail }. ccars: this screen's car objects for them. dead: jacked / taken for good.
@@ -53,20 +65,42 @@ export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, go
  *  party car is a stray random spawn and goes. */
 export const localCar = c => !!(c.data && (c.data.local || c.data.partyLocal || c.data.partyClaim || c.data.footStub || c.data.law || c.data.streetsJack || c.data.streetsHold));
 
+/** This conveyor's clock (ms): the party's, or the world's when it runs the shared highway. */
+export const now = () => (PT.clockFn ? PT.clockFn() : clock());
 /** Configure for an activity: seed, GO time (party ms) and the start line s (nothing of ours behind it at GO). */
 export function configure(seed, t0ms, startS) {
+    if (PT.world) releaseWorld();
     PT.seed = seed >>> 0; PT.t0 = t0ms / 1000; PT.startS = startS;
     PT.gone.clear(); PT.claims.clear(); PT.dead.clear();
     clearTraffic();
     if (ctx.traffic) ctx.traffic.config.enabled = false;   // before the first frame: the core spawner must never add a local-only car
 }
+/** 🛣️ The shared highway: the conveyor on `clockFn` (the world clock, ms), seeded `seed`, no grid. The core spawner stops
+ *  (traffic.shared) without touching config.enabled (towns / scenes own that switch). */
+export function configureWorld(seed, clockFn) {
+    PT.world = true; PT.clockFn = clockFn;
+    PT.seed = seed >>> 0; PT.t0 = 0; PT.startS = -Infinity;
+    PT.gone.clear(); PT.claims.clear(); PT.dead.clear(); PT.block = [];
+    clearTraffic();
+    if (ctx.traffic) ctx.traffic.shared = true;
+}
+/** Back to each screen's own traffic (offline, in a town, a party activity): our cars go, the spawner comes back. */
+export function releaseWorld() {
+    clearTraffic();
+    PT.world = false; PT.clockFn = null; PT.on = false; PT.block = [];
+    PT.gone.clear(); PT.claims.clear(); PT.dead.clear();
+    if (ctx.traffic) ctx.traffic.shared = false;
+}
+const laneP = L => (PT.world ? L.pw : L.p);
+/** The same place on the lap of `near`: s moved by whole laps to within half a lap of `near`. */
+const lapNear = (s, near) => s + LAP * Math.round((near - s) / LAP);
 
-/** The car in lane L slot k, or null. Pure. */
+/** The car in lane L slot k, or null. Pure. Slot k and k + LAP/slot are the same car a lap apart (key: its slot on the lap). */
 function slotCar(Li, k) {
-    const L = LANES[Li];
-    const r = h32(PT.seed, Li * 7919 + 13, k);
-    if (r >= L.p) return null;
-    const r2 = h32(PT.seed ^ 0x51ED27, Li, k), r3 = h32(PT.seed, Li + 101, k * 3 + 1), r4 = h32(PT.seed + 77, Li, k * 5 + 2);
+    const L = LANES[Li], N = LAP / L.slot, kk = ((k % N) + N) % N;
+    const r = h32(PT.seed, Li * 7919 + 13, kk);
+    if (r >= laneP(L)) return null;
+    const r2 = h32(PT.seed ^ 0x51ED27, Li, kk), r3 = h32(PT.seed, Li + 101, kk * 3 + 1), r4 = h32(PT.seed + 77, Li, kk * 5 + 2);
     const u = k * L.slot + (r2 - 0.5) * (L.slot - 32);
     // nothing of ours on (or behind) the grid during the countdown: at GO − 8 s the
     // rearmost car is already 40 m past the front row, and it only pulls away from there
@@ -74,11 +108,11 @@ function slotCar(Li, k) {
     let kind = "sedan", acc = 0, extra = false;
     for (const [kk, w] of KINDS) { acc += w; if (r3 < acc) { kind = kk; break; } }
     if (EXTRA.length) {           // now and then a special vehicle instead (a hash of its own: the plain picks never move)
-        let r5 = h32(PT.seed + 313, Li * 31 + 5, k * 7 + 3);
+        let r5 = h32(PT.seed + 313, Li * 31 + 5, kk * 7 + 3);
         for (const e of EXTRA) { if (!e.w || !e.on()) continue; if (r5 < e.w) { kind = e.kind; extra = true; break; } r5 -= e.w; }
     }
     const v = L.v;   // one speed per lane: the conveyor never closes up
-    return { key: Li + ":" + k, lane: Li, k, u, v, d: L.d, dir: L.dir, kind, extra, paint: extra ? null : PAINTS[Math.floor(r4 * PAINTS.length)] };
+    return { key: Li + ":" + kk, lane: Li, k, u, v, d: L.d, dir: L.dir, kind, extra, paint: extra ? null : PAINTS[Math.floor(r4 * PAINTS.length)] };
 }
 
 /** Every party car with s in [s0, s1] at party time T (ms). Pure — the test compares screens with it. */
@@ -91,7 +125,7 @@ export function trafficAt(Tms, s0, s1) {
             const c = slotCar(Li, k);
             if (!c) continue;
             const s = c.u + c.dir * c.v * t;
-            if (s >= s0 && s <= s1) out.push({ key: c.key, s, d: c.d, kind: c.kind, dir: c.dir, v: c.v, paint: c.paint, extra: c.extra });
+            if (s >= s0 && s <= s1) out.push({ key: c.key, s, u: c.u, d: c.d, kind: c.kind, dir: c.dir, v: c.v, paint: c.paint, extra: c.extra });
         }
     });
     return out;
@@ -110,10 +144,24 @@ function paintCar(obj, kind, hex) {
 }
 function ai(dt, c) {
     const D = c.data;
-    c.s = D.u + c.dir * D.v * PT.t;
+    const conv = D.u + c.dir * D.v * PT.t;
     c.d = c.dTarget = D.lane;
-    c.speed = D.v;
     D.at = PT.tms;
+    if (!PT.world) { c.s = conv; c.speed = D.v; return; }
+    // 🛣️ the shared highway: on the clock, except behind a slower player in its lane — it holds ~9 m back on THIS screen
+    // and then slides back onto the clock (≤ 6 m/s faster than its lane), so it never rear-ends anyone. Along its way:
+    const a = c.dir * conv, prev = c.dir * c.s;
+    if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
+    let lim = Math.min(a, prev + (D.v + 6) * dt);
+    for (const b of PT.block) {
+        if (Math.abs(b.d - D.lane) > 2.3) continue;
+        const bA = c.dir * b.s;
+        if (bA > prev - 3 && bA - prev < 45) lim = Math.min(lim, bA - 9);
+    }
+    const nA = Math.max(Math.min(prev, a), lim);     // (never backwards; a player who reversed into it: it waits)
+    D.held = nA < a - 0.05;
+    c.speed = dt > 0 ? Math.max(0, (nA - prev) / dt) : D.v;
+    c.s = c.dir * nA;
 }
 
 /**
@@ -126,27 +174,32 @@ export function syncTraffic(aroundS) {
     const tr = ctx.traffic;
     if (!tr || !models.sedan) return;
     PT.on = true;
-    tr.config.enabled = false;
-    PT.tms = clock(); PT.t = PT.tms / 1000;
-    const want = trafficAt(PT.tms, aroundS - BEHIND, aroundS + AHEAD);
+    if (PT.world) tr.shared = true; else tr.config.enabled = false;
+    PT.tms = now(); PT.t = PT.tms / 1000; PT.aroundS = aroundS;
+    // (heading DOWN the lap on the far carriageway — ci/twoway: the road ahead of her is lower s)
+    const back = tr.dir === -1;
+    const want = trafficAt(PT.tms, aroundS - (back ? AHEAD : BEHIND), aroundS + (back ? BEHIND : AHEAD));
     const keep = new Set();
     for (const w of want) {
         keep.add(w.key);
         if (PT.cars.has(w.key) || PT.gone.has(w.key)) continue;
         if (w.extra && !modelFor(w.kind)) continue;          // (its model is still loading: it joins a moment late, still on the clock)
-        const [Li, k] = w.key.split(":").map(Number);
         const c = tr.add(w.kind, w.s, w.d, w.dir, w.v, {
             ai, keep: true, immune: true,
-            data: { party: w.key, u: slotCar(Li, k).u, v: w.v, lane: w.d, at: PT.tms },
+            data: { party: w.key, u: w.u, v: w.v, lane: w.d, at: PT.tms },
             onRemove: car => { if (PT.cars.get(car.data.party) === car) PT.cars.delete(car.data.party); },
         });
         if (w.paint) paintCar(c.obj, w.kind, w.paint);
-        // a bump never costs a heart in a party (index.js may claim a car she rams: PT.onCrash)
-        c.onCrash = e => { try { if (PT.onCrash) PT.onCrash(c, e); } catch (err) { console.error("[party] crash", err); } return false; };
+        // a bump never costs a heart in a party (index.js may claim a car she rams: PT.onCrash); on the shared highway the
+        // solo rules stand (a crash she causes costs what it costs alone) — the car itself never spins (it's everyone's)
+        c.onCrash = e => { try { if (PT.onCrash) PT.onCrash(c, e); } catch (err) { console.error("[party] crash", err); } return PT.world ? undefined : false; };
         PT.cars.set(w.key, c);
     }
     for (const [key, c] of PT.cars) if (!keep.has(key)) { PT.cars.delete(key); tr.remove(c); }
     syncClaims(aroundS);
+    // 🛣️ on the shared highway only the core spawner's random cars go (they'd be on ONE screen); every feature's own car
+    // (a cop, a road event, a job's car…) stays that screen's own for now — ARCHITECTURE › One shared highway
+    if (PT.world) { for (let i = tr.cars.length - 1; i >= 0; i--) { const c = tr.cars[i]; if (c.data && c.data.spawned) tr.remove(c); } return; }
     // anything that isn't ours (a stray random spawn) would exist on ONE screen only — except a car a feature
     // marked PERSONAL (data.partyLocal: my cab job's "follow that car", the Chaverim coming for MY flat; localCar():
     // my parked car, my own cops, a car I'm jacking): it's mine alone, friends never see it, and party cars are
@@ -175,6 +228,7 @@ export function claimPose(key, Tms, out = {}) {
     const s0 = c.u + c.dir * v * cl.T0 / 1000;
     const tt = Math.min(tau, Ts);
     out.s = s0 + c.dir * (v * tt - v * v * tt * tt / (4 * L));
+    out.s = lapNear(out.s, PT.aroundS);              // (the slot's copy on HER lap — the lap repeats, so does the conveyor)
     out.speed = tau >= Ts ? 0 : v - v * v * tau / (2 * L);
     out.d = c.d + (cl.dS - c.d) * smooth(tau / Ts);
     out.dir = c.dir; out.kind = c.kind; out.paint = c.paint; out.extra = c.extra; out.stopped = tau >= Ts;
@@ -183,7 +237,7 @@ export function claimPose(key, Tms, out = {}) {
 const _cp = {};
 function claimAi(dt, c) {
     const D = c.data;
-    if (!D.partyClaim || !claimPose(D.partyClaim, PT.tms != null ? PT.tms : clock(), _cp)) return;
+    if (!D.partyClaim || !claimPose(D.partyClaim, PT.tms != null ? PT.tms : now(), _cp)) return;
     c.s = _cp.s; c.d = c.dTarget = _cp.d; c.speed = _cp.speed;
     D.at = PT.tms;
 }
@@ -220,7 +274,7 @@ export function addClaim(key, T0, L, dS, by, mine = false, hail = false) {
     const cl = { T0: Math.round(T0), L: Math.max(4, Math.min(120, +L || 30)), dS: Math.max(-9, Math.min(9, +dS || 0)), by, mine: !!mine, hail: !!hail };
     PT.claims.set(key, cl);
     PT.gone.add(key);
-    PT.tms = clock(); PT.t = PT.tms / 1000;
+    PT.tms = now(); PT.t = PT.tms / 1000;
     const conv = PT.cars.get(key) || null;
     if (conv) PT.cars.delete(key);
     const cur = PT.ccars.get(key) || conv;

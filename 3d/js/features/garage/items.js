@@ -331,6 +331,10 @@ function explode(m, car) {
 
 /** Blast a traffic car off the road: tumbling, airborne, smoking. */
 function knock(c, dx, dz) {
+    // (a SHARED car — the world's highway traffic / a party's — never tumbles on one screen only: it pulls over for
+    //  everyone (features/party claims); one that can't be claimed just shrugs the blast off)
+    if (c.data && typeof c.data.party === "string") { if (ctx.party && ctx.party.claim) ctx.party.claim(c, { how: "ram" }); return; }
+    if (c.data && c.data.partyClaim) return;
     const mass = (c.spec && c.spec.mass) || 1.2;
     if (!c.hit) {
         c.hit = true; c.hitT = 0;

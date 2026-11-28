@@ -48,7 +48,7 @@ import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
-import { signTexture } from "../../world.js";
+import { signTexture, lapWorld } from "../../world.js";
 import { models, instanced } from "../../models.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
@@ -197,7 +197,7 @@ ctx.party = {
         xk: () => JSON.parse(JSON.stringify(N.xk)),
         dash: () => DASH.spots,
         bbPlan: () => [...BB.plan].filter(([k, p]) => p).map(([k, p]) => `${k}:${p.s.toFixed(1)}:${p.side}:${p.id}`),
-        traffic: T.PT },
+        traffic: T.PT, trafficAt: T.trafficAt, trafficLive: T.trafficLive },
 };
 PLAN.install(ctx.party);      // rng / seeded / h01 / road (the seeded road plan: plan.js)
 
@@ -946,8 +946,44 @@ on("state", ({ from, to }) => {
 // no hearts lost with friends: a crash is a bounce (the world must not split)
 hook("damage", () => (inPartyRun() ? false : undefined), 90);
 
+// ── 🛣️ ONE SHARED HIGHWAY (roadmap 47, ci/sharedhighway) ──────────────────
+// Online (the world clock measured — multiplayer's worldSky), on the one world's lap (a Cruise run — friends' own runs
+// too), out on the highway (not in a town: its streets are the town's own traffic): the highway's traffic is the
+// party conveyor on the WORLD clock — the same cars at the same lap metres on every screen, nothing sent. A party
+// activity (a race…) keeps its own conveyor; offline / an old relay: the core spawner, exactly as before.
+const WORLD_ROAD_SEED = 0x5EA710AD;
+const WR = { on: false, off: 0 };
+function worldRoadWanted() {
+    if (inPartyRun() || !ctx.G || !lapWorld() || (ctx.town && ctx.town.active)) return false;
+    const ws = ctx.mp && ctx.mp.worldSky;
+    return !!(ws && ws.on() && ctx.worldClock && ctx.worldClock.synced);
+}
+/** Where she is along the highway (on foot: the road under her feet). */
+function herRoad() {
+    const car = ctx.car, F = ctx.foot;
+    if (F && F.active && F.pos && ctx.world && ctx.world.road) { const n = ctx.world.road.nearest(F.pos.x, F.pos.z, car.s, {}); return { s: n.s, d: n.d }; }
+    return { s: car.s, d: car.d };
+}
+function worldRoadTick(dt) {
+    const want = worldRoadWanted();
+    // (a blink of the clock / a place-room reconnect keeps it for 3 s; a town or a party activity ends it at once)
+    if (want) WR.off = 0; else WR.off += dt;
+    if (want && !WR.on) { T.configureWorld(WORLD_ROAD_SEED, () => ctx.worldClock.now()); WR.on = true; }
+    else if (WR.on && !want && (WR.off > 3 || inPartyRun() || (ctx.town && ctx.town.active) || !lapWorld())) { T.releaseWorld(); WR.on = false; }
+    if (!WR.on || !T.PT.world) { WR.on = T.PT.world; return; }
+    if (ctx.state !== "playing" && ctx.state !== "footRun") return;     // (a scene: the cars wait where they are)
+    // who the shared cars hold back behind on THIS screen: her, and the players drawn on the road near her
+    const me = herRoad(), B = [me];
+    if (ctx.mp && ctx.mp.roadPeers) for (const b of ctx.mp.roadPeers(me.s)) B.push(b);
+    for (const rc of R.cars.values()) if (rc.shown && Number.isFinite(rc.s) && Number.isFinite(rc.d)) B.push({ s: rc.s, d: rc.d });
+    T.PT.block = B;
+    T.syncTraffic(me.s);
+}
+ctx.party.worldRoad = () => !!T.PT.world;
+
 hook("update", (dt, P_, controlsOn) => {
     if (!inPartyRun()) {
+        worldRoadTick(dt);
         if (ctx.traffic) ctx.traffic.leads = lightRoam() ? friendLeads() : null;
         if (lightRoam() && ctx.state === "playing") bonks(dt);      // (friends bump harmlessly on her own run too)
         return;
@@ -1557,13 +1593,13 @@ function claimHandler(key) { const k = String(key), i = k.indexOf(":"); return (
 // 🌍 online with no group at all (ci/friends, the world clock's client half): a town's loop minivans are the SAME on every
 // screen (openworld › worldTowns), so they claim the same way — on the world clock, sent as reliable one-time events
 // ("tcl" / "tj", multiplayer's ctx.mp.event) to everyone in the same place
-const worldClaims = () => !N.want && !!(ctx.openworld && ctx.openworld.worldTowns && ctx.openworld.worldTowns());
+const worldClaims = () => (!N.want && !!(ctx.openworld && ctx.openworld.worldTowns && ctx.openworld.worldTowns())) || !!T.PT.world;
 const claimClock = () => (worldClaims() && ctx.worldClock ? ctx.worldClock.now() : clock());
 const claimWorld = () => inPartyRun() || lightRoam() || worldClaims();
 function claimRunOk() { if (worldClaims()) return ctx.enabled("streets"); const A = N.A; return claimWorld() && !!A && A.id === P.actId && (A.k === "trip" || A.k === "roam") && ctx.enabled("streets"); }
 function canClaim(c) {
     const key = c && c.data && c.data.party;
-    return typeof key === "string" && (!worldClaims() || key.startsWith("tw:")) && !c.data.lightClaim && claimRunOk() && !c.hit && !T.PT.gone.has(key) && !T.PT.dead.has(key) &&
+    return typeof key === "string" && (!worldClaims() || key.startsWith("tw:") || T.PT.world) && !c.data.lightClaim && claimRunOk() && !c.hit && !T.PT.gone.has(key) && !T.PT.dead.has(key) &&
         !(claimHandler(key).claimed && claimHandler(key).claimed(key)) && !!(ctx.streets && ctx.streets.rides && ctx.streets.rides[c.kind]);
 }
 function claimShared(c, opts = {}) {
@@ -1601,7 +1637,7 @@ on("party:bc", ({ p, k, a }) => { if (k === "cl" && claimWorld() && p.aid === N.
 on("mp:event", e => {
     if (!e || !e.d || !Array.isArray(e.d.a) || !worldClaims()) return;
     if (e.k === "tcl") applyClaims({ uid: "mp:" + e.from }, e.d.a.slice(0, 5));
-    else if (e.k === "tj") for (const key of e.d.a.slice(0, 2)) if (typeof key === "string" && key.startsWith("tw:")) dropShared(key);
+    else if (e.k === "tj") for (const key of e.d.a.slice(0, 2)) if (typeof key === "string" && (key.startsWith("tw:") || (T.PT.world && /^\d:\d{1,3}$/.test(key)))) dropShared(key);
 });
 function claimFeedback(c, how) {
     const msg = how === "step" ? "🛑 SCREEEECH — it stopped for you!" : how === "ram" ? "💥 They're pulling over… go get it!" : how === "hail" ? "✋ They're pulling over for you!" : "🚨 Pulling over…";

@@ -32,6 +32,9 @@ export function specOfModel(key) {
     return null;
 }
 
+/** The spawner's own random cars carry data.spawned (the shared highway takes over from exactly those). */
+const SPAWNED = () => ({ data: { spawned: true } });
+
 export class Traffic {
     constructor(scene, world) {
         this.scene = scene;
@@ -94,7 +97,8 @@ export class Traffic {
 
     spawn(playerS, difficulty) {
         const cfg = this.config;
-        if (!cfg.enabled) return;
+        // (shared: the highway's traffic is the world's, the same on every screen — features/party/traffic.js configureWorld)
+        if (!cfg.enabled || this.shared) return;
         // (counted in place, no arrays: this runs every frame)
         let ours = 0, onc = 0;
         // (heading DOWN the lap — the far carriageway, ci/twoway; `dir` set by core/driving.js: the road ahead of her is
@@ -115,11 +119,11 @@ export class Traffic {
         if (ours < maxOurs && Math.random() < 0.6) {
             const d = LANES_OURS[Math.floor(Math.random() * 2)];
             const s = D > 0 ? playerS + 320 + Math.random() * 240 : playerS - 460 - Math.random() * 140;
-            if (this.laneFree(s, d, 1, 40)) this.add(kind, s, d, 1, (kind === "truck" ? 14 : 16) + Math.random() * 9);
+            if (this.laneFree(s, d, 1, 40)) this.add(kind, s, d, 1, (kind === "truck" ? 14 : 16) + Math.random() * 9, SPAWNED());
         } else if (onc < maxOnc) {
             const d = LANES_ONCOMING[Math.floor(Math.random() * 2)];
             const s = D > 0 ? playerS + 460 + Math.random() * 140 : playerS - 320 - Math.random() * 240;
-            if (this.laneFree(s, d, -1, 45)) this.add(kind, s, d, -1, (kind === "truck" ? 16 : 18) + Math.random() * 8);
+            if (this.laneFree(s, d, -1, 45)) this.add(kind, s, d, -1, (kind === "truck" ? 16 : 18) + Math.random() * 8, SPAWNED());
         }
     }
 

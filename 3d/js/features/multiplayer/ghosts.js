@@ -13,7 +13,7 @@ import { ctx } from "../../core/ctx.js";
 import { models, registerModels, ensureModels, cloneWithColors, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
-import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M } from "./net.js";
+import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M, lapNear } from "./net.js";
 import { nameSprite } from "../parking/lot.js";
 import { CarVisual, NameTag, Bubble, personKey, carHairKey, LOOKS, poseWalker, decorOk, decorReady } from "../party/remote.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -217,7 +217,7 @@ function placeOf(p, me, road, out) {
         if (W.z === "~" || W.z !== me.zone) return false;
         if (W.z === "") {
             if (!road) return false;
-            road.point(Math.max(1, W.ca), W.cb, tmp);
+            road.point(Math.max(1, lapNear(W.ca, me.s || 0)), W.cb, tmp);     // (on HER lap: the same lap metre is the same place)
             out.x = tmp.x; out.z = tmp.z; out.h = tmp.h + (W.h || 0);
         } else {
             const T = ctx.town, O = T && T.active && T.plan && T.plan.ORIGIN;

@@ -428,6 +428,10 @@ offline, or on an old relay, everything below falls back to how it was.
   clock with one world seed (`ctx.openworld.worldTowns()`), the same minivans in the same places on every screen; each
   screen keeps its own extra town drivers. She can stop / flag / ram / jack one exactly like in a group (party's claim
   code, `worldClaims()`), and everyone in the place sees it pull over.
+- **🛣️ One shared highway** (`ci/sharedhighway`, roadmap 47): online on the highway (not in a town, no party activity) the
+  traffic is the party conveyor on the world clock — the same cars at the same LAP METRES on every screen, nothing sent
+  (ARCHITECTURE › Traffic › One shared highway). Other players are drawn by lap metre too (`net.js` › `lapNear`: a stranger
+  a whole lap ahead at the same lap metre is right there). Claims on its cars are the same `tcl` / `tj` events.
 
 ### Step 3 — rooms by place (built on `ci/oneserver-place`; switched on only with `place: 1` in /world/config, after the owner moves to the Paid plan)
 

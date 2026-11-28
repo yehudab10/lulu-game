@@ -42,6 +42,18 @@ ctx.mp = {
     emote: idx => N.sendEmote(idx),
     /** One of the party's 8 gestures (party/emotes.js) to everyone around — on the emote event already sent. */
     gesture: g => N.sendGesture(g),
+    /** 🛣️ Other players on the highway near highway spot `near` (on its lap): [{ s, d }] — the shared traffic holds back
+     *  behind them on this screen (party/index.js › worldRoadTick). */
+    roadPeers: near => {
+        const out = [];
+        for (const id in MP.peers) {
+            const p = MP.peers[id], W = p.w;
+            if (!W || W.z !== "" || MP.clock - W.at > 4 || p.in) continue;
+            const s = N.lapNear(W.ca, near);
+            if (Math.abs(s - near) < 400 && Number.isFinite(W.cb)) out.push({ s, d: W.cb });
+        }
+        return out;
+    },
     /** Other players around and she's out in the world (the emote wheel's for them). */
     get social() { return !!(me.social && me.inWorld); },
     get connected() { return MP.connected; },
