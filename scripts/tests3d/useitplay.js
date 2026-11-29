@@ -5,7 +5,7 @@
 //   HOPSCOTCH   Midwood's chalk: ✋ → ten hops on a beat, taps score, the court's best is chalked (room memory)
 module.exports = {
   name: "useitplay",
-  query: "&enable=useit,foot,town,law",
+  query: "&enable=useit,foot,town,law,world",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, PD = `ctx.useit.debug.play`, PW = `__lulu3d.ctx.useit.debug.play`;   // (PW: t.until runs in the window, not the game)
