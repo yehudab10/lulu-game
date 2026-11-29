@@ -20,7 +20,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock } from "../town/shared.js";
+import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 
@@ -177,6 +177,13 @@ function blockRing(b) {
 }
 /** A walker's local pose on its ring at world time t (s). */
 function ringAt(p, t, o) {
+    if (p.blk.lane) {
+        // up and down one street's sidewalk (the town's entry road: no block to go round)
+        const L = p.blk, len = L.a1 - L.a0, x = (p.ph + p.base * t) / len, f = ((x % 2) + 2) % 2, dir = f < 1 ? 1 : -1;
+        const pt = streetPoint(L.st, L.a0 + tri(x) * len, L.side * L.lat, o);
+        o.x = pt.x + p.jx; o.z = pt.z + p.jz; o.h = headingLocal(L.st, dir);
+        return o;
+    }
     const L = p.blk, P = L.pts;
     let u = ((p.ph + p.rdir * p.base * t) % L.len + L.len) % L.len;
     for (let k = 0; k < 4; k++) {
@@ -194,6 +201,12 @@ function ringAt(p, t, o) {
 function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
     const rings = [];
     PL.BLOCKS.forEach((b, bi) => { const r = blockRing(b); if (r) rings.push({ b, bi, r }); });
+    // the town's entry road (an attached town's approach): its sidewalks get walkers going up and down it
+    const AP = PL.APPROACH;
+    if (AP && AP.walk - AP.outer > 0.8) for (const side of [-1, 1]) {        // (its sidewalk's a narrow 1 m: one file)
+        const a0 = AP.a0 + 8, a1 = AP.a1 - 8;
+        if (a1 - a0 > 30) rings.push({ b: { key: `ap${side}`, st: AP }, bi: 900 + (side > 0 ? 1 : 0), r: { lane: true, st: AP, a0, a1, side, lat: (AP.outer + AP.walk) / 2, len: a1 - a0, area: (a1 - a0) * 14 } });
+    }
     if (!rings.length) return false;
     // (the FULL density: a lower-quality screen keeps a seeded subset of the same walkers — never different ones)
     const dens = cfg.walkers / (Math.PI * DENS_R * DENS_R);
@@ -207,9 +220,10 @@ function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
             if (bi * 16 + k < must.length * 3 && k === 0 && must[bi % must.length]) type = must[bi % must.length];   // (the signature walkers turn up somewhere)
             const ring = { ph: R() * r.len, rdir: R() < 0.5 ? 1 : -1, jx: (R() - 0.5) * 0.7, jz: (R() - 0.5) * 0.7 }, keep = R();
             if (keep > scale) continue;
-            const p = addWalker(type, PL.STREETS[b.sides.s], 0, 1, 1, R);
+            const p = addWalker(type, b.st || PL.STREETS[b.sides.s], 0, 1, 1, R);
             if (!p) continue;
             Object.assign(p, ring, { blk: r, ox: 0, oz: 0, id: 100000 + bi * 16 + k });
+            if (r.lane) p.ph = R() * 2 * r.len;
             ringStep(p, 0, sharedClock());
             made++;
         }
@@ -721,6 +735,20 @@ function tickSound(dt, lp, night, wet) {
         if (!C.kidsLoop || !C.kidsLoop.alive) C.kidsLoop = A.spatial.loop("homesKids", C.kidsAnchor, { gain: 0.9 });
     } else if (C.kidsLoop) { try { C.kidsLoop.stop(); } catch (e) { /* gone */ } C.kidsLoop = null; }
     // now and then, a distant ice-cream truck (somewhere 70–110 m off)
+    // (🌍 online: the town's truck is on the world clock — one jingle a minute at a seeded street spot, heard by everyone
+    //  within earshot of it, at the same moment)
+    if (sharedTown()) {
+        const t = sharedClock(), blk = Math.floor(t / 60), R = sharedRng(`jingle:${C.def.id}:${blk}`), at = blk * 60 + 5 + R() * 45;
+        if (C.jingleBlk !== blk && t >= at && t < at + 3) {
+            C.jingleBlk = blk;
+            const st = PL.STREETS[Math.floor(R() * PL.STREETS.length)], pt = st ? streetPoint(st, st.a0 + R() * (st.a1 - st.a0), (R() < 0.5 ? -1 : 1) * 2, {}) : null;
+            const w = pt ? toWorld(pt.x, pt.z, {}) : null;
+            if (w && night < 0.5 && !wet && Math.hypot(w.x - lp.x, w.z - lp.z) < 140 && A.spatial.has && A.spatial.has("jingle")) {
+                A.spatial.play("jingle", { x: w.x, y: 1.5, z: w.z }, { gain: 0.55 });
+                emit("homes:jingle", { x: w.x, z: w.z, blk });
+            }
+        }
+    } else {
     C.jingleT -= dt;
     if (C.jingleT <= 0) {
         C.jingleT = 45 + Math.random() * 40;
@@ -729,6 +757,7 @@ function tickSound(dt, lp, night, wet) {
             A.spatial.play("jingle", { x: lp.x + Math.cos(a) * r, y: 1.5, z: lp.z + Math.sin(a) * r }, { gain: 0.55 });
             emit("homes:jingle", {});
         }
+    }
     }
 }
 

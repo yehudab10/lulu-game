@@ -128,6 +128,8 @@ async function body(t, pages) {
     t.check(`the same walkers round the same blocks at the same moment (${ca.walkers.length} / ${cb.walkers.length}; B's a subset of A's)`, ca.walkers.length > 10 && same && common.length === cb.walkers.length,
       JSON.stringify({ a: ca.walkers.slice(0, 2), b: cb.walkers.slice(0, 2), common: common.length }));
     t.check(`the same delivery bikes at the same spots (${ca.bikes.length})`, ca.bikes.length > 0 && JSON.stringify(ca.bikes) === JSON.stringify(cb.bikes), JSON.stringify({ a: ca.bikes.slice(0, 2), b: cb.bikes.slice(0, 2) }));
+    const apW = await g(`ctx.homes.debug.CR.peds.filter(p => p.blk && p.blk.lane).length`), hasAp = await g(`!!(ctx.town.plan && ctx.town.plan.APPROACH)`);
+    t.check(`the town's entry road has walkers of its own too (${apW})`, !hasAp || apW > 0, JSON.stringify({ apW, hasAp }));
     // (stand by a walker: the entry road can be far from any sidewalk ring)
     await g(`(() => { const w = ctx.homes.debug.CR.peds.find(p => p.blk); if (!w) return false; ctx.car.place(w.x + 6, w.z + 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
     await A.frames(60);

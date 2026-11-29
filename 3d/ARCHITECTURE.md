@@ -2626,8 +2626,12 @@ minivan with the lowest key, dressed (`seasons/musicvan.js`); the homes crowd's 
 sidewalk on the world clock (`crowd.js` › `blockRing` / `ringAt`: each block's walkers at the density she used to see
 around her, each from its own seeded generator — a lower-quality screen keeps a subset; no more recycling around her;
 drawn only within `TUNE.RING_FAR` 75 m, so the draw budget holds — a scatter from her car is an offset that eases back)
-and the **delivery bikes** ride seeded tours (`life.js` › `buildTour` / `bikeAt`). Still each screen's own: homes' scenes
-inside houses, the ice-cream jingle.
+and the **delivery bikes** ride seeded tours (`life.js` › `buildTour` / `bikeAt`); the town's **entry road** gets its own
+walkers up and down its (1 m) sidewalks; the **ramp's distant minivans** are the town's world-loop vans (`ambient.js` ›
+`startLoops`: openworld's `planLoops` under that town's plan) — driving in, each becomes the real loop car where it is;
+a **door's lock** is the same for everyone trying it in the same ten minutes (her burgled-family lock change stays hers);
+the **ice-cream truck's jingle** is on the world clock (a seeded street spot each minute, heard within 140 m). The scene
+inside a house was already seeded by home + day + two-hour slot (the hour from the shared sky), so residents agree.
 
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No
