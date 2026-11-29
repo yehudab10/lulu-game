@@ -240,17 +240,30 @@ function goToFriend0(t) {
 }
 // (ci/friendsfix: inside a room the party sends no pose (mode 7) and so no town — she went in before the group started →
 //  her town was never said, and a friend joining her read her door (together's d.x.at) as a highway spot: say which town)
+// (…and held somewhere — jail, court, the ER: the town + the building she's held in (places' civic.place), so a friend who
+//  joins her lands on foot outside it — "joining a friend in a cell / in court" used to do nothing at all)
+const HELD = { lawArrest: "precinct", lawJail: "precinct", lawExit: "precinct", lawCourt: "court", cameosER: "hospital", cameosAmbulance: "hospital" };
 setInterval(() => {
-    if (!roam() || ctx.state !== "interior") return;
+    if (!roam()) return;
+    const pl = ctx.civic && ctx.civic.place, kind = HELD[ctx.state];
+    const cv = kind && pl && !pl.hw && typeof pl.id === "string" && pl.id ? [kind, pl.id, Math.round(pl.exitS || 0)] : null;
+    const cvKey = cv ? cv.join(":") : "";
+    if (ctx.state !== "interior" && !cv && !ROAM.extra.cv) return;
     const z = zone(), ex = Math.round(ROAM.exitS || 0);
-    if (ROAM.extra.z === z && ROAM.extra.ex === ex) return;
-    ROAM.extra.z = z; ROAM.extra.ex = ex;
+    if (ROAM.extra.z === z && ROAM.extra.ex === ex && (ROAM.extra.cv ? ROAM.extra.cv.join(":") : "") === cvKey) return;
+    ROAM.extra.z = z; ROAM.extra.ex = ex; ROAM.extra.cv = cv;
     ctx.party.setExtra(ROAM.extra);
 }, 500);
 /** The friend I joined is walking: she's on her feet beside them (no climb-out scene — the cut already moved her). */
+const HELD_LINE = { precinct: n => `🚔 ${n}'s in there — wait for her by the door`, court: n => `⚖️ ${n}'s in court — wait for her here`, hospital: n => `🏥 ${n}'s at the ER — wait for her here` };
 function joinOnFoot(t) {
     if (!ctx.foot || !ctx.foot.start || ctx.state !== "playing" || onFoot()) return;
-    try { ctx.foot.start("droveOff", { line: t.door ? `${nameOf(t.uid)}'s in there! 👋` : `There's ${nameOf(t.uid)}! 👋`, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
+    if (t.held) {                                   // (held in a town building: its door is only known once that town is here)
+        const sp = ctx.civic && ctx.civic.spot ? ctx.civic.spot(t.held) : null;
+        if (sp && Number.isFinite(sp.x)) { t.door = { x: sp.x, z: sp.z }; placeInTown({ x: sp.x, z: sp.z, h: 0 }, 0); }
+    }
+    const nm = nameOf(t.uid), line = t.held && HELD_LINE[t.held] ? HELD_LINE[t.held](nm) : t.door ? `${nm}'s in there! 👋` : `There's ${nm}! 👋`;
+    try { ctx.foot.start("droveOff", { line, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
     if (t.door) besideDoor(t.door); else besideFriend(t.uid);
 }
 /** The friend is inside somewhere: stand her by that door (its step / the first surely normal spot ≤ 3 m around it) —
@@ -309,6 +322,10 @@ function findFriend(A) {
             if (zn) return { uid: u, zone: zn, ex: (p.x && p.x.ex) || 0, x, z, h: 0, s: 0, d: 0, vs: 0, foot: true, door: { x, z } };
             const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
             return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
+        }
+        if (p && p.m === 7 && p.x && Array.isArray(p.x.cv) && typeof p.x.cv[1] === "string" && p.x.cv[1] && (!A || p.aid === A.id)) {
+            // (held in jail / court / the ER in a town: off to that town, on foot outside the building)
+            return { uid: u, zone: p.x.cv[1], ex: p.x.cv[2] || 0, x: 0, z: 0, h: 0, s: 0, d: 0, vs: 0, foot: true, held: String(p.x.cv[0]) };
         }
         // (m 7 WITHOUT a door = away on a screen — a game's results, a cutscene: not a place to land — the join waits for her.
         //  Counting it as "on foot" put a joiner on her feet next to a friend about to drive off — partyworld's town cars)
