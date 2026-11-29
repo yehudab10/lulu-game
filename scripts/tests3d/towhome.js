@@ -58,12 +58,12 @@ module.exports = {
     // the truck: the live delivery's record → its crew scene → the car comes down → hers
     async function delivery(label, k, maxM) {
       const me = await herXZ();
-      const recd = await t.until(`__lulu3d.ctx.repairs.list().some(r => r.kind === "towbring")`, `${label}: the truck sets off (a towbring record)`, 30000);
+      const recd = await t.until(`(k => !!k && !!__lulu3d.ctx.repairs.get(k))(__lulu3d.ctx.impound.debug.BRG.key)`, `${label}: the truck sets off (a towbring record)`, 30000);
       if (!recd) return false;
-      const rec = await g(`(r => r && { x: r.at.x, z: r.at.z, key: r.key })([...ctx.repairs.debug.R.recs.values()].find(r => r.kind === "towbring"))`);
+      const rec = await g(`(r => r && { x: r.at.x, z: r.at.z, key: r.key })(ctx.repairs.get(${I}.BRG.key))`);
       const d = Math.hypot(rec.x - me.x, rec.z - me.z);
       t.check(`${label}: it comes to where she stands (the car goes down ${d.toFixed(1)} m from her)`, d < maxM);
-      await t.until(`(s => !!(s && s.kind === "towbring" && s.veh && s.vehAt[2]))(__lulu3d.ctx.repairs.scene)`, `${label}: the truck is on screen`, 12000);
+      await t.until(`(s => !!(s && s.key === "${rec.key}" && s.veh && s.vehAt[2]))(__lulu3d.ctx.repairs.scene)`, `${label}: the truck is on screen`, 12000);
       const onHook = await g(`(s => { const v = s && s.veh, c = v && v.userData.towCar; return !!(c && c.visible && c.rotation.x < -0.1 && c.position.y > 0.3); })(ctx.repairs.debug.R.scene)`);
       t.check(`${label}: …driving in with her car on the hook (its nose up)`, onHook);
       await t.until(`(s => !!(s && s.vehAt && Math.hypot(s.vehAt[0] - ${rec.x}, s.vehAt[1] - ${rec.z}) < 8))(__lulu3d.ctx.repairs.scene)`, `${label}: the truck pulls up by the drop spot`, 12000);
@@ -97,11 +97,15 @@ module.exports = {
     await g(GAMECLOCK);
     await g(`(ctx.town.load("lakewood"), ctx.civic.load(), true)`);
     if (!await t.until(`__lulu3d.ctx.town.loaded("lakewood")`, "Lakewood loads", 120000)) return;
+    // (every case starts in her pink car — purple is the OTHER car, the one at the impound; the town case ends with her
+    //  driving purple)
+    const usePink = () => t.L(`import("./js/features/garage/buy.js").then(m => { if (__lulu3d.ctx.car.skinKey !== "pink") m.equipSkin("pink"); return true; })`);
     const toTown = async () => {
       if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); }
       if (!(await g(`ctx.town.active`))) await g(`ctx.town.enter({ town: "lakewood", speed: 0 })`);
       await t.until(`__lulu3d.ctx.town.active && !!__lulu3d.ctx.civic.spot("impound")`, "in Lakewood", 8000);
       await g(`(L3.setState("playing"), true)`);
+      await usePink();
       await t.frames(20); await W.reset(t);
     };
 
@@ -141,14 +145,14 @@ module.exports = {
       await toTown();
       await onFoot("away");
       const K = await g(`ctx.car.skinKey === "purple" ? "pink" : "purple"`);      // (the car she ISN'T using)
-      const at = await g(`(() => { const P = ctx.foot.pos, k = ctx.town.curbSpot({ near: P, minD: 8, maxD: 90, len: 14 }); return k && { x: k.x, z: k.z, h: k.h }; })()`);
+      const at = await g(`(() => { const P = ctx.foot.pos, k = ctx.town.curbSpot({ near: P, minD: 0, maxD: 900, len: 14 }); return k && { x: k.x, z: k.z, h: k.h }; })()`);
       t.check("a kerb spot near her", !!at);
       if (!at) return;
-      await g(`(ctx.cars.leaveAt("${K}", { kind: "left", legal: true, x: ${at.x}, z: ${at.z}, h: ${at.h} }), true)`);
-      await t.until(`__lulu3d.ctx.cars.props().some(p => p.key === "${K}")`, `away: ${K} stands at the kerb`, 8000);
       // (she stands back on the pavement behind it, looking at it)
       await g(`(() => { const F = ctx.foot.debug.F, h = ${at.h}; F.peds.length = 0; F.pos.x = ${at.x} - Math.sin(h) * 11 + Math.cos(h) * 2.2; F.pos.z = ${at.z} - Math.cos(h) * 11 - Math.sin(h) * 2.2; F.vel.set(0, 0, 0); F.lulu.obj.position.set(F.pos.x, 0, F.pos.z); return true; })()`);
       await t.frames(4); await look(at.x, at.z);
+      await g(`(ctx.cars.leaveAt("${K}", { kind: "left", legal: true, x: ${at.x}, z: ${at.z}, h: ${at.h} }), true)`);
+      await t.until(`__lulu3d.ctx.cars.props().some(p => p.key === "${K}")`, `away: ${K} stands at the kerb`, 8000);
       await g(`(${C}.SAVE.cars[${JSON.stringify(K)}].day = "2026-1-1", true)`);     // (…and the third day turns over while she's near it)
       await g(`(${C}.towTick(0.4), true)`);
       t.check("3 days → towed to the impound", await kind(K) === "impound");
@@ -197,6 +201,7 @@ module.exports = {
       if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); }
       if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("reset"), true)`); await t.frames(10); }
       await g(`(() => { const s = (ctx.town.exitOf("lakewood", 0) || 4000) + 1600, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; L3.setState("playing"); ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`);
+      await usePink();
       await t.frames(20); await W.reset(t);
       await onFoot("highway");
       if ((await kind("purple")) !== "impound") await impound("purple", "lakewood", "tow");
