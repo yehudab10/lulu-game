@@ -1,7 +1,8 @@
 // features/usables — ✋ THE THINGS IN A ROOM THAT LOOK USABLE ARE USABLE (ci/safes stage 4; the owner 2026-11-29). One small
 // engine for any room on the interiors engine (homes' houses, Ima's house, the public rooms):
 //
-//   ctx.usables.attach(rt, spec) → u     spec: { id (unique in the room, stable on every screen), kind (kinds.js KINDS),
+//   ctx.usables.attach(rt, spec) → u     spec: { id (unique in the room, stable on every screen), kind (kinds.js KINDS), label?
+//       (the thing's own ✋: a string or (state) → string — before its kind's),
 //       what (the noun: "fridge", "couch" — the label + ci/earn's first-use id), obj (the thing), part (the bit that moves —
 //       a door / a drawer front; default obj), x, z (where she stands to use it), r (reach, 0.85), seat ({ x, y, z, ry }:
 //       sit / lie), hinge ({ axis "y" | "x", angle }), slide (m along the part's local z), onUse(rt, u, state) (the
@@ -44,6 +45,7 @@ const SOUNDS = {
     blinds: () => { tone(700, 0.25, "sawtooth", 0.015, 300); },
     sweep: () => { tone(3000, 0.15, "sawtooth", 0.008, 1500); },
     rustle: () => { tone(2400, 0.12, "sawtooth", 0.008, 1800); },
+    jingle: () => { [659, 784, 988].forEach((f, i) => tone(f, 0.12, "triangle", 0.05, 0, i * 0.1)); },
     plop: () => { tone(420, 0.1, "sine", 0.06, 180); },
     flap: () => { tone(260, 0.06, "square", 0.04); tone(200, 0.05, "square", 0.03, 0, 0.08); },
     coin: () => { tone(1800, 0.06, "triangle", 0.05); tone(2400, 0.08, "triangle", 0.04, 0, 0.06); },
@@ -64,7 +66,11 @@ export function attach(rt, spec) {
     u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting || r2.data.sitting === u, action: r2 => use(r2, u) });
     return u;
 }
-function labelOf(u) { const Lb = u.K.label; return typeof Lb === "function" ? Lb(u.state, u.what || u.kind) : Lb; }
+/** The ✋ label: the thing's own (`spec.label`: a string or (state) → string — "🎳 Pick up a ball") before its kind's. */
+function labelOf(u) {
+    if (u.label != null) return typeof u.label === "function" ? u.label(u.state, u.what || u.kind) : u.label;
+    const Lb = u.K.label; return typeof Lb === "function" ? Lb(u.state, u.what || u.kind) : Lb;
+}
 
 /** ✋ on a thing. */
 export function use(rt, u) {

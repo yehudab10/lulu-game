@@ -63,6 +63,13 @@ export const KINDS = {
     stove: { label: s => (s ? "🔥 Turn the burner off" : "🔥 Turn a burner on"), states: 2, pose: 12, motion: null, sound: "click", noise: 0.3,
         lines: ["*click-click-FWOOMP* …a flame. Cozy. She turns it off soon. She PROMISES.", "*turns the knob* …the kettle starts to think about whistling."] },
 
+    // ── PUBLIC ROOMS (ci/roomuse places them in the shops / the shul lobby / the yeshiva / City Hall; the room says the
+    //    line — lines: []). A thing can also bring its own label (`spec.label`, string or (state) → string). ──
+    play: { label: (s, w) => (w === "arcade" ? "🕹️ Play a round" : "🎵 Pick a song"), states: 1, pose: 12, motion: "bob", sound: "jingle", noise: 0.6, lines: [] },
+    mirror: { label: "🪞 Check the mirror", states: 1, pose: 14, motion: null, sound: null, noise: 0, lines: [] },
+    read: { label: (s, w) => `📋 Read the ${w || "notice board"}`, states: 1, pose: 12, motion: null, sound: "page", noise: 0, lines: [] },
+    pour: { label: (s, w) => `☕ Pour a ${w || "coffee"}`, states: 1, pose: 12, motion: null, sound: "water", noise: 0.2, lines: [] },
+    take: { label: (s, w) => `✋ Take a ${w || "napkin"}`, states: 1, pose: 12, motion: "bob", sound: "click", noise: 0.1, lines: [] },
     // ── OUTDOORS (ci/useit places + animates these in features/useit and keeps their per-thing lines; it reads label /
     //    pose / sound / noise / first from here). `first`: ci/earn's one-time first-use ids. motion: null (useit's own). ──
     toss: { label: (s, w) => (w === "stoneSkip" ? "🪨 SKIP A STONE" : "🗑️ TOSS A WRAPPER"), states: 1, pose: 13, motion: null, sound: "plop", noise: 0.3, first: ["trash", "stoneSkip"], lines: [] },
