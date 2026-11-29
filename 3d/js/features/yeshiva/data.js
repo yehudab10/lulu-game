@@ -137,6 +137,23 @@ export const NOTICE_SHORT = [
     "GEMACH: suits, hats, one bike", "WHO TOOK MY TUPPERWARE", "QUIET HOURS: 11 PM – 6 AM (ha)", "PIZZA ORDER: room 3C, 42 slices",
     "WANTED: a chavrusa who buys coffee", "FOR SALE: 2003 Odyssey (3rd row: no)", "MAZEL TOV to row 12!", "LECTURE: 'The Minivan' pt. 7",
 ];
+/** The dining room (full at lunch, 12–2 on the clock). */
+export const DINING = {
+    lunch: [
+        "Lunch. A hundred bochurim, one menu: kugel. A second menu, for the brave: also kugel.",
+        "Every table has a Gemara open AND a plate. Both are being worked through at the same speed.",
+        "Somebody's mother sent a cake. The whole table has become very, very close friends with him.",
+    ],
+    empty: [
+        "The dining room between meals: chairs up on the tables, the floor still wet, a sign: 'LUNCH 12–2. The kugel knows.'",
+        "Empty. A lone bochur is eating cereal out of a mug at 4 PM. He nods. She nods. A whole conversation.",
+    ],
+    hatch: [
+        "The cook at the hatch: \"Kugel or kugel? …Good choice.\"", "The hatch has a bell. Nobody rings it. Somebody always rings it.",
+        "\"Seconds?\" — the cook, to a bochur who hasn't had firsts. It's a yeshiva. Everybody's had firsts.",
+    ],
+    closed: ["The hatch is shut. A note: 'BACK AT 12. The potatoes are not ready. The potatoes are never ready.'"],
+};
 export const FRIDGE = ["A fridge in the corner with forty identical lunches. Each one has a different name on it, all the same handwriting: 'MOM'."];
 export const LCHAIM = {
     plain: ["A little table in the corner: a sponge cake, four plastic cups, a bottle someone's uncle brought. A vort. Somebody's engaged and four friends are trying not to cry.",

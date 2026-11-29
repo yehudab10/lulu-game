@@ -185,6 +185,39 @@ export function crowdUpdate(rt, V, dt, force = false) {
     V.stats.staring = stare; V.stats.buried = buried;
 }
 
+// ── outside (ci/yeshiva2: "the campus should look alive too"): a few groups on the steps, the dorm lawn, the car park ──
+/** A small outdoor crowd as ONE group (5 instanced meshes): pts [{ x, z, ry, sit, y }] in world coords. Heads follow
+ *  `look()` (a world point | null) — the town's L.S.D.: they turn to watch her go by. → { group, tick(dt, look) } */
+export function outdoorCrowd(pts) {
+    const g = new THREE.Group(); g.name = "yeshivaOutside";
+    const mk = (geo, n) => { const im = new THREE.InstancedMesh(geo, VC(), Math.max(1, n)); im.count = n; im.frustumCulled = false; g.add(im); return im; };
+    const sits = pts.filter(p => p.sit), stands = pts.filter(p => !p.sit);
+    const C = { sit: mk(SIT(), sits.length), stand: mk(STAND(), stands.length), head: mk(HEAD(), pts.length), hat: mk(HAT(), pts.length) };
+    C.head.instanceMatrix.setUsage(THREE.DynamicDrawUsage); C.hat.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    let a = 0, b = 0;
+    for (const p of pts) {
+        Q.setFromAxisAngle(UP, p.ry); M.compose(P.set(p.x, p.y || 0, p.z), Q, S1);
+        if (p.sit) C.sit.setMatrixAt(a++, M); else C.stand.setMatrixAt(b++, M);
+        Object.assign(p, { yaw: p.ry, ph: Math.random() * 6.28 });
+    }
+    let t = 0;
+    const tick = (dt, look) => {
+        t += dt;
+        pts.forEach((p, i) => {
+            let ty = p.ry + 0.25 * Math.sin(t * 0.5 + p.ph);
+            if (look) { const d = Math.hypot(look.x - p.x, look.z - p.z); if (d < 16) ty = Math.atan2(look.x - p.x, look.z - p.z); }
+            let dy = ty - p.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+            p.yaw += dy * Math.min(1, dt * 3);
+            E.set(0.05 * Math.sin(t * 1.3 + p.ph), p.yaw, 0, "YXZ"); Q.setFromEuler(E);
+            M.compose(P.set(p.x, (p.y || 0) + (p.sit ? 1.18 : 1.58), p.z), Q, S1);
+            C.head.setMatrixAt(i, M); C.hat.setMatrixAt(i, M);
+        });
+        C.head.instanceMatrix.needsUpdate = true; C.hat.instanceMatrix.needsUpdate = true;
+    };
+    tick(0, null);
+    return { group: g, tick, dispose() { g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); g.removeFromParent(); } };
+}
+
 /** Tests: how many of the crowd's heads are on screen from where the camera is now. */
 export function inView(rt, V) {
     const cam = rt.set.camera, v = new THREE.Vector3();

@@ -25,6 +25,8 @@ import { buildCrowd, crowdUpdate, inView } from "./crowd.js";
 import * as HUM from "./hum.js";
 
 export const X0 = -14, X1 = 14, ZF = 10, ZB = -50, CEIL = 6.2, ZARCH = -6, PLAT = { x: 0, z: -46.4 };
+// the dining wing (ci/yeshiva2): beyond the hall's left wall, x DX0…X0, z DZ0…DZ1; its doorway z DOOR0…DOOR1
+export const DX0 = -23.5, DZ0 = -20.5, DZ1 = -8.2, DOOR0 = -15.0, DOOR1 = -12.9;
 export const SAVE = store("yeshiva", { visits: 0, waves: 0, shiurs: 0, lunches: 0, hats: 0, stared: 0, lunch: "" });
 export const force = {};                              // tests: { kind, hour }
 
@@ -45,7 +47,8 @@ export function plan() {
     if (force.kind) kind = force.kind;
     const shiur = force.kind ? force.kind === "shiur" : shiurOn;
     if (force.kind === "shiur") kind = "weekday";
-    return { kind, shiur, key: shiur ? "shiur" : kind, quiet: kind === "shabbos" || kind === "fast", fast: kind === "fast", party: kind === "purim" || kind === "simchas",
+    const lunch = force.lunch != null ? !!force.lunch : kind !== "shabbos" && kind !== "fast" && h >= 12 && h < 14;      // (the dining room: full at lunch)
+    return { kind, shiur, lunch, key: shiur ? "shiur" : kind, quiet: kind === "shabbos" || kind === "fast", fast: kind === "fast", party: kind === "purim" || kind === "simchas",
         // (ci/yeshiva2 — the owner: "too empty". PACKED on a weekday; a Friday is thinner but never empty)
         fill: shiur ? 0.98 : kind === "shabbos" ? 0.85 : kind === "friday" ? 0.66 : kind === "fast" ? 0.78 : kind === "purim" || kind === "simchas" ? 0.92 : 0.94 };
 }
@@ -87,14 +90,14 @@ function build(rt) {
     const V = rt.data.V = { P, t: 0, beat: 0, beats: {}, front: 0, in: false, settled: false, mem: [], walkers: [], vape: 0, nod: 0, stats: { staring: 0, buried: 0 }, lunch: !!SAVE.lunch, pop: [], said: pool(["Whoa. It's… a lot of hats.", "Okay. Big building. Very… brown. Everyone's very busy.", "Walk in like you belong. Walk in like you belong."]) };
     rt.root.visible = false;
     rt.cols.length = 0;
-    rt.bounds = { x0: X0 + 0.45, x1: X1 - 0.45, z0: ZB + 0.9, z1: ZF - 0.5 };
+    rt.bounds = { x0: DX0 + 0.45, x1: X1 - 0.45, z0: ZB + 0.9, z1: ZF - 0.5 };          // (wider than the hall: the dining wing)
     const own = rt.own.bind(rt), add = o => rt.add(o);
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const set = rt.set;
     set.sun.castShadow = false;
     set.hemi.color.set(P.quiet ? "#E8E4F2" : "#FFF3DC"); set.hemi.intensity = P.quiet ? 1.05 : 1.45;
     set.sun.color.set("#FFF1D6"); set.sun.intensity = 0.6;
-    for (const [n, x, z, I] of [["l1", 0, 4, 6], ["l2", 0, -24, 8], ["l3", 0, -42, 6], ["l4", -10.5, -2.5, 3.5]]) { const l = rt.pointLight(n, "#FFE9C4", I, 26, 1.4, n !== "l1"); l.position.set(x, CEIL - 1.0, z); }
+    for (const [n, x, z, I] of [["l1", 0, 4, 6], ["l2", 0, -24, 8], ["l3", 0, -42, 6], ["l4", -10.5, -2.5, 3.5], ["l5", -18.8, -14.4, 4.5]]) { const l = rt.pointLight(n, "#FFE9C4", I, 26, 1.4, n !== "l1"); l.position.set(x, CEIL - 1.0, z); }
 
     // ── the shell (walls, floor, ceiling): ONE mesh under rt.root, so the camera clips to it ──
     const S = new Pile();
@@ -102,7 +105,15 @@ function build(rt) {
     S.box(X1 - X0, 0.1, 16, 0, -0.04, 2, "#B8946A");                                                      // (the lobby: darker boards)
     S.box(X1 - X0, 0.2, ZF - ZB, 0, CEIL + 0.1, (ZF + ZB) / 2, "#EFE6D2");                                // the ceiling
     S.box(X1 - X0, CEIL, 0.3, 0, CEIL / 2, ZB - 0.15, CREAM);                                             // the back wall
-    for (const x of [X0 - 0.15, X1 + 0.15]) S.box(0.3, CEIL, ZF - ZB, x, CEIL / 2, (ZF + ZB) / 2, x < 0 ? "#EADFC4" : "#EADFC4");
+    S.box(0.3, CEIL, ZF - ZB, X1 + 0.15, CEIL / 2, (ZF + ZB) / 2, "#EADFC4");
+    // the left wall, with the dining room's doorway (z DZ0…DZ1) — and the dining wing beyond it (x DX0 … X0)
+    S.box(0.3, CEIL, ZF - DOOR1, X0 - 0.15, CEIL / 2, (ZF + DOOR1) / 2, "#EADFC4").box(0.3, CEIL, DOOR0 - ZB, X0 - 0.15, CEIL / 2, (DOOR0 + ZB) / 2, "#EADFC4").box(0.3, CEIL - 2.8, DOOR1 - DOOR0, X0 - 0.15, 2.8 + (CEIL - 2.8) / 2, (DOOR0 + DOOR1) / 2, "#EADFC4");
+    col("wallL1", X0 - 0.32, X0 + 0.02, DOOR1, ZF + 1); col("wallL2", X0 - 0.32, X0 + 0.02, ZB - 1, DOOR0);   // (the hall's left wall: only the doorway is open)
+    col("voidN", DX0 - 1, X0 - 0.3, DZ1, ZF + 1); col("voidS", DX0 - 1, X0 - 0.3, ZB - 1, DZ0);              // (outside the dining wing)
+    S.box(X0 - DX0, 0.1, DZ1 - DZ0, (X0 + DX0) / 2, -0.05, (DZ0 + DZ1) / 2, "#B8946A").box(X0 - DX0, 0.2, DZ1 - DZ0, (X0 + DX0) / 2, CEIL + 0.1, (DZ0 + DZ1) / 2, "#EFE6D2");
+    S.box(0.3, CEIL, DZ1 - DZ0, DX0 - 0.15, CEIL / 2, (DZ0 + DZ1) / 2, "#E9DCC0").box(X0 - DX0, CEIL, 0.3, (X0 + DX0) / 2, CEIL / 2, DZ1 + 0.15, "#E9DCC0").box(X0 - DX0, CEIL, 0.3, (X0 + DX0) / 2, CEIL / 2, DZ0 - 0.15, "#E9DCC0");
+    for (const x of [-21, -17]) S.box(1.6, 2.4, 0.06, x, 3.0, DZ0 + 0.02, "#B9DCF2");
+
     // the front wall with the doorway (x ±1.7)
     S.box(X1 - 1.7, CEIL, 0.3, (X1 + 1.7) / 2, CEIL / 2, ZF + 0.15, BRICK); S.box(1.7 - X0, CEIL, 0.3, (X0 - 1.7) / 2, CEIL / 2, ZF + 0.15, BRICK);
     S.box(3.4, CEIL - 3.6, 0.3, 0, 3.6 + (CEIL - 3.6) / 2, ZF + 0.15, BRICK);
@@ -164,6 +175,10 @@ function build(rt) {
     col("vort", 10.9, 12.8, -10.8, -9.6);
     // the lobby's own bench by the window + a rubber plant
     F.box(2.4, 0.1, 0.5, -5.2, 0.45, 8.8, WOOD2).box(0.12, 0.4, 0.4, -6.2, 0.2, 8.8, WOOD).box(0.12, 0.4, 0.4, -4.2, 0.2, 8.8, WOOD);
+    // the dining room's kitchen hatch: a steel counter + trays (kugel, potatoes) — at lunch full, otherwise wiped clean
+    F.box(0.8, 1.0, 6.0, DX0 + 0.5, 0.5, -14.4, "#9AA4AD").box(0.9, 0.06, 6.1, DX0 + 0.5, 1.02, -14.4, "#CFD8DC");
+    if (P.lunch) for (let i = 0; i < 5; i++) F.box(0.5, 0.08, 0.7, DX0 + 0.5, 1.09, -16.6 + i * 1.1, i % 2 ? "#D4A055" : "#E8C97A");
+    col("hatch", DX0 - 1, DX0 + 0.95, -17.5, -11.3);
     const furn = new THREE.Mesh(own(F.geo()), own(VC())); add(furn);
 
     // the chalk on the blackboard + the notice board's notes (canvas planes)
@@ -178,7 +193,11 @@ function build(rt) {
     // ── instanced: the tables + the crowd + the hats ──
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = new THREE.Vector3(1, 1, 1), PV = new THREE.Vector3(), UP = THREE.Object3D.DEFAULT_UP;
     const tables = [];
-    for (const x of [-11.0, -5.5, 5.5, 11.0]) for (let i = 0; i < 11; i++) if (!(x === 11.0 && i === 0)) tables.push([x, -10 - 3.4 * i]);      // (the corner's the vort's)
+    for (const x of [-11.0, -5.5, 5.5, 11.0]) for (let i = 0; i < 11; i++) if (!(x === 11.0 && i === 0) && !(x === -11.0 && i === 1)) tables.push([x, -10 - 3.4 * i]);      // (the corner's the vort's; one table's room is the way to the dining room)
+    // the dining room's tables (crowd.js fills them at lunch only — rnd is skipped below; a separate list)
+    const dining = [[-19.0, -10.6], [-19.0, -14.2], [-19.0, -17.8]];
+    for (const [x, z] of dining) tables.push([x, z]);
+    V.dining = dining;
     const it = new THREE.InstancedMesh(own(tableGeo()), own(VC()), tables.length);
     tables.forEach(([x, z], i) => { M4.compose(PV.set(x, 0, z), Q.identity(), SC); it.setMatrixAt(i, M4); col("tbl" + i, x - TBL_L / 2, x + TBL_L / 2, z - 1.15, z + 1.15); });
     add(it);
@@ -193,7 +212,9 @@ function build(rt) {
     const RIG_SEATS = [[-3.55, -19.3], [-3.55, -21.1], [3.55, -36.3]];          // (the chavrusas + Yossi sit HERE — nobody else)
     V.rigSeats = RIG_SEATS;
     V.plat = { x: PLAT.x + 5, z: PLAT.z };
-    buildCrowd(rt, V, { tables, fill: P.fill, rnd, skip: (x, z) => RIG_SEATS.some(([a, c]) => Math.hypot(a - x, c - z) < 0.5), standers: standers(P, rnd) });
+    const dinSeat = (x, z) => x < X0;
+    buildCrowd(rt, V, { tables, fill: P.fill, rnd, skip: (x, z) => RIG_SEATS.some(([a, c]) => Math.hypot(a - x, c - z) < 0.5) || (dinSeat(x, z) && !P.lunch), standers: standers(P, rnd) });
+    for (const m of V.mem) if (m.x < X0 && m.kind === "sit") m.act = m.act === "argue" ? "argue" : "sip";       // (at lunch: eating — the arm goes to the mouth)
     for (const m of V.mem) if (m.kind === "stand") col("st" + m.bi, m.x - 0.28, m.x + 0.28, m.z - 0.28, m.z + 0.28);
     // the corner vort: four friends round a table; on Purim / Simchas Torah the whole room is in a better mood
     V.vortN = P.party ? 8 : 4;
@@ -365,6 +386,8 @@ function hotspots(rt, V, P) {
     rt.hot({ id: "group1", x: -2.4, z: 4.6, r: 1.5, label: "🗣️ A group by the bench", action: rt => rt.say("A group by the bench", line("g1", D.GROUPS.bench), { emoji: "🗣️", color: "#37474F" }) });
     rt.hot({ id: "group2", x: 8.5, z: 8.0, r: 1.5, label: "🗣️ The ride-board crowd", action: rt => rt.say("By the notice board", line("g2", D.GROUPS.rides), { emoji: "🚐", color: "#37474F" }) });
     rt.hot({ id: "group3", x: -4.4, z: -1.8, r: 1.5, label: "☕ The coffee line (outside)", action: rt => rt.say("Waiting for coffee", line("g3", D.GROUPS.line), { emoji: "☕", color: "#37474F" }) });
+    rt.hot({ id: "dining", x: X0 - 1.0, z: (DOOR0 + DOOR1) / 2, r: 1.6, label: () => (P.lunch ? "🍽️ The dining room (lunch!)" : "🍽️ The dining room"), action: rt => rt.say("Lulu", line("din" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.lunch : D.DINING.empty), { emoji: "🍽️", color: "#6D4C41" }) });
+    rt.hot({ id: "kitchen", x: DX0 + 1.7, z: -14.4, r: 1.5, label: "🍲 The kitchen hatch", action: rt => rt.say("The kitchen hatch", line("kit" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.hatch : D.DINING.closed), { emoji: "🍲", color: "#6D4C41" }) });
     rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 The lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
     rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 A little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
     rt.hot({ id: "carguy", x: SPECIAL.carguy.x, z: SPECIAL.carguy.z + 0.9, r: 1.5, label: "🚐 The guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
@@ -485,7 +508,7 @@ export const yeshivaDef = defineInterior({
     id: "yeshiva", name: D.NAMES.name, short: D.NAMES.short, emoji: "🎓", title: D.NAMES.title, tagline: "",
     model: "homesKit", models: ["npcMan", "hillelPerson"],
     music: "../story-relax.mp3", light: "indoor", sky: "#d9cbb0", ceil: CEIL, walkSpeed: 3.5,
-    bounds: { x0: X0 + 0.45, x1: X1 - 0.45, z0: ZB + 0.9, z1: ZF - 0.5 },
+    bounds: { x0: DX0 + 0.45, x1: X1 - 0.45, z0: ZB + 0.9, z1: ZF - 0.5 },
     cam: { dist: 8.4, height: 6.0, orbitDist: 5.2 },
     build, tick, dispose,
 });
