@@ -22,17 +22,17 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { hash, rngOf, when, opinion, byName, has } from "./life.js";
 
-export const JOBS = {
-    mail: { emoji: "📬", name: "misdelivered mail", pay: 5, cap: 3, deliver: true },
-    dish: { emoji: "🥘", name: "a kugel dish to return", pay: 6, cap: 2, deliver: true },
-    groceries: { emoji: "🛍️", name: "carry the groceries in", pay: 8, cap: 2 },
-    glasses: { emoji: "👓", name: "find the glasses", pay: 5, cap: 2 },
-    babysit: { emoji: "🍼", name: "babysit for sixty seconds", pay: 15, cap: 1 },
-    manos: { emoji: "🎁", name: "deliver mishloach manos", pay: 5, cap: 3, deliver: true },
-    chametz: { emoji: "🪥", name: "scrub a corner for Pesach", pay: 5, cap: 1 },
+export const JOBS = {          // (ci/earn: pays doubled + DAY_CAP 40 → 120 — more to do, every cap still a real day)
+    mail: { emoji: "📬", name: "misdelivered mail", pay: 10, cap: 3, deliver: true },
+    dish: { emoji: "🥘", name: "a kugel dish to return", pay: 12, cap: 2, deliver: true },
+    groceries: { emoji: "🛍️", name: "carry the groceries in", pay: 15, cap: 2 },
+    glasses: { emoji: "👓", name: "find the glasses", pay: 10, cap: 2 },
+    babysit: { emoji: "🍼", name: "babysit for sixty seconds", pay: 30, cap: 1 },
+    manos: { emoji: "🎁", name: "deliver mishloach manos", pay: 10, cap: 3, deliver: true },
+    chametz: { emoji: "🪥", name: "scrub a corner for Pesach", pay: 10, cap: 1 },
 };
 /** All homes jobs together pay at most this many coins a real day. */
-export const DAY_CAP = 40;
+export const DAY_CAP = 120;
 /** About this share of lived doors have a job offer on a given day. */
 export const OFFER_RATE = 0.17;
 

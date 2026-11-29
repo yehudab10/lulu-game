@@ -74,7 +74,7 @@ function crickets(on) {
 }
 export function tickAmbience(dt) {
     const want = L.on && soundsOn() && !L.quiet && (L.town || L.foot);
-    const warm = L.season === "summer" || L.season === "spring" || (L.season === "autumn" && new Date().getMonth() < 9);
+    const warm = L.season === "summer" || L.season === "spring" || (L.season === "autumn" && (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth() < 9);
     crickets(want && L.night > 0.6 && warm && L.rain < 0.2 && !L.snow);
     if (!want) return;
     // driving through town: the car drowns most of it out (and it'd whizz by) — fewer, closer

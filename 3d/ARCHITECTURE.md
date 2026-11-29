@@ -20,6 +20,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/core/platform.js                       PS5 / console / TV detection, TV mode
   js/features/dualsense/                    DualSense light bar + adaptive triggers + heart LEDs (WebHID)
   js/features/native/                       the iOS app (Capacitor): AdMob + ATT, Taptic haptics — a no-op on the web
+  js/features/nozoom/                       📱 no system gestures on a long press / pinch / double tap (the CSS half: style3d.css)
   js/features/install/                      📥 install on this PC / phone (optional): registers /sw.js after the title, one quiet ⚙️ row
   js/features/looktest/                     🎨 the LOOK TEST — asleep unless ?look=2: an improved car (+ a lite phone build), a skinned Lulu (walk / run / idle), better light by tier, a 🎨 panel to flip TODAY ↔ NEW + fps (3d/docs/looktest/README.md)
   js/features/heist/                        🏦 banks in the towns, cartoon robberies to foil, Lulu's own heist, road snatchers, the cops' stun nets + spike strips
@@ -466,6 +467,68 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   built from it like a party's (their solo timers stand down online; Avigail's coupe and the phone's own ring stay hers); the
   world plan gives no slots to a roadside Avigail (she's at her house — features/family) or to paint garages (their solo booths
   are already at fixed spots, the same for everyone).
+- **The road's own vehicles (step A1):** online the world's traffic carries 🚌 school buses, 🚑 ambulances (siren + lights),
+  🚧 steamrollers and 🍺 drunk drivers (`roadevents/shared.js` › `WORLD_KINDS`, through `ctx.party.addTrafficKind(kind, w,
+  on, opts)`). `opts` are new in party/traffic.js: `v` — a SLOW mover's own speed (the slots' second look in `trafficAt`
+  finds it where its speed puts it; the cars coming up behind it in its lane merge round it — `PT.moverF`, a moving funnel);
+  `dir` — only in lanes going that way; `weave` — a lateral drift that's a pure function of the clock. The scheduler's own
+  ice-cream truck / school bus / convoy / ambulance / steamroller / fender benders stand down online (`index.js` ›
+  `WORLD_OWN`; rides' off-duty ice-cream truck, ambulance, bus and taxi were already in the world's traffic). What one asks
+  of HER stays hers: the ambulance held behind her → "pull aside", and +50 when she clears it (≤ 5 an hour).
+- **Wrecks + breakdowns (step A2):** online the world plan's smalls add, on our side's shoulder, a 💥 wreck (two cars nose to
+  tail, the drivers arguing and maybe a cop — `fenderBender(a, b, { parked, rand })`, its scene seeded) or a 🔧 breakdown
+  (hazards on, the hood smoking — `malfunction` with `parked`), at the same lap metre for everyone (`roadevents/party.js` ›
+  `smallsAt`, its own dice `re2:` so the other picks never move). Nothing in the lanes: the shared cars drive on.
+- **One date + the sky's details (step A3):** online `ctx.worldDate()` (multiplayer) is New York's calendar day + wall time
+  from the relay's clock, as a Date whose local fields read New York's (offline: the device's date). It's for what two
+  players standing together would otherwise see differently: the mayor's edict of the day (when she hasn't struck it down),
+  the protest topic, city hall's hour, the yeshiva street's "sometimes" (stares, the OTD guys), the storefronts' weekly
+  COMING SOON, life's season / cold. LEFT LOCAL on purpose (the owner): the Jewish calendar — Shabbos, Yom Tov, the
+  holidays, candle-lighting, the seasons decor, parody days' never-on-Shabbos rule, the Friday bakery steam — follows the
+  player's own date and place, never a server's time zone; and her own once-a-day caps (gifts, hearings, fees, the shul's
+  lollipop). Homes' day key is the town-engine agent's (it can call `ctx.worldDate()`). `ctx.mp.worldSky` adds the sky's details from
+  the same 100 s blocks: ❄️ snow in some clear blocks on Chanukah, 🌈 a rainbow after rain, the wind's direction, the fair
+  clouds, and ⚡ lightning — a strike time per 8 s slot in a heavy rain and a point in the 800 m cell, so neighbours see the
+  same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).
+- **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
+  (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
+  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 things within 110 m,
+  each `[kind, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
+  a group, not law's own units — `d.ch` draws those). Any feature shows its own with `ctx.mp.showMine(kind, { traffic:
+  true })` (her `ctx.traffic` cars of that kind) or `{ source: () => [{ x, z, h }], model, colors, bar }` (anything else);
+  a kind a copy hasn't registered is never drawn (net.js `ENC_REG`). Whoever's near draws them
+  as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
+  earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
+- **Honks (step C):** a honk on the shared highway makes the shared cars 4–30 m ahead of the honker in her lane flinch — a
+  sway of ≤ 0.55 m inside their OWN lane for 1.4 s, to the side their key picks (party/traffic.js `honkAt`; ai's `D.flinch`).
+  Her own honk + every honk the room already hears (multiplayer's rate-limited "honk" event → party's `mp:honk`), so the
+  same cars sway the same way on every screen near, at 0 extra messages. It can't slow a car, move it out of its lane or into
+  anyone — not a griefing tool.
+- **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
+  `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
+  walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
+  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
+- **A way back to normal (repairs, step E1):** a shared car stopped / rammed / flagged on the highway no longer quietly
+  refills its slot out of sight after 3 minutes: its claim makes a features/repairs record (`party/index.js` `claimRepair`,
+  key `hc:<lane>_<slot>` — the relay's key rule; since / until = the claim's T0 / T0 + 3 min; at = where it parks) —
+  🚛 Tuvia's tow truck pulls up in front of it, hooks it (its nose lifts) and takes it at the record's end (`hwytow`), or a
+  car she flagged for a ride: the driver pulls away (`hwyleave`). `traffic.js` `endClaim` ends the claim then; its slot waits
+  out of sight to rejoin the conveyor (`PT.towed`). A car somebody drove off (jacked) clears its record — no tow for an
+  empty spot. The same record from the claim's own times on every screen: 0 messages. Without repairs: the old expiry.
+  The road's own breakables too: a 🚂 crossing's gate arm she ran (`train.js` `GATE_FIX`, key `ga:<lap m>:<l|r>`) — the
+  railroad's van fits a new one — and a 🎫 toll arm (`toll.js` `TOLL_FIX`, `ta:<lap m>:<booth>`) — the toll authority's truck
+  brings a new arm and the lane closes again; recipes `gatearm` / `tollarm` in `roadevents/shared.js` (local records for
+  now: the smash is her screen's; the room-memory notes make them everyone's in stage E2).
+- **The relay's claims + room notes, the game's side (step E2):** `multiplayer/memory.js` — `ctx.mp.claim(k, op, { d, ttl })`
+  (take / hold / drop: who's first), `ctx.mp.note(k, d, ttl)` / `unnote(k)` (what the room keeps, ≤ 30 min), the room's live
+  ones (`ctx.mp.claims()` / `notes()`, events `mp:claim` / `mp:note`, also for each one in a hello), `ctx.mp.memKey(prefix,
+  raw)` (any id → the relay's key rule). Null / off unless `ctx.worldClock.flags.claims` / `.memory` is 1; one secret per
+  page rides on every c / m. Used now: her own shared-car claim is a note (`hc:…`, `{ c: [key, T0, L×10, dS×10, hail] }`,
+  until the tow's done — a late arrival sees the car on the shoulder + Tuvia taking it; jacked → unnoted); a gate / toll arm
+  she ran is a note (`roadevents/mend.js` `shareDamage` → `{ r, a, b, s, d }`) → the same repairs record on every screen, and
+  a set piece built while it's broken is built broken. Messages: 1 per claim / smash (+ 1 unnote when a claimed car is
+  driven off) — a few a player-hour.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
@@ -1111,7 +1174,7 @@ back across the gore. At COMMIT `town:exit` fires and she drives on down the bra
 its STOP line (or 7 s after committing, or the moment she leaves the branch). Driving out of town puts her back on that
 on-ramp (`onRampSpot`), heading down it at speed — she merges from the accel lane. Every lane is `paved` level 3
 (`laneAt(e, u, d)`): nothing stands on it. Planning slides an exit clear of pull-in places, rest areas (`ctx.exits.spans()`) and big reserved
-right-side stretches (the coast's ocean, a family's yard). `exitAhead(ahead, id)` (debug) plans the interchange, or a one-town
+right-side stretches (the coast's ocean, a family's yard). **Dry land:** on the one world's lap the Story's coast (journey/env.js, lap metres ≈ 11.3–20.8 km) is still built — a town has no ground of its own (its lawns are the world's grass at y 0), so the shore steps back behind every attached town's footprint and every rest area (`dryPlaces` / `shoreDry`: DRY_GAP past its far side, eased over DRY_RAMP); before that the sea drew over Lakewood's / lap 2's Midwood's lawns ("the map floor turns into water", 2026-11-29 — test `drywater.js`, the QA watchdog's `water` check, pictures in `3d/docs/qa/water-*`). `exitAhead(ahead, id)` (debug) plans the interchange, or a one-town
 exit with that town's own signs. Event `town:exit` {town, s, no} when she takes a branch. Every attachable town an interchange offers loads its models
 from 1.5 km out (`def.models`, per town).
 **Attached (one world):** a town with `attach` data (`towns/<id>.js` › `attach: { join, dir, streets, addStreets, woods,
@@ -1424,6 +1487,24 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**What using a thing LOOKS like (features/houseitems `act.js` + `core/people.js` › `GESTURES`, 2026-11-29 — the owner:
+"nothing happens visually really"):** every use plays an ACTION on top of its bubble. (1) **Gestures:** `person.act(name,
+dur?)` plays a one-shot gesture OVER whatever `update()` is asked for (walking, a room's pose) — `swing swat spray blow eat
+give toss place wear show sweep squeeze` and the reactions `flinch dizzy thanks`; each is `fn(k, t, g)` writing arm angles
+and a lean / sway / twist (the torso bends at the hips and the arms go with the shoulders); `person.acting` = its name.
+Any feature may call it (homes' `applyItem` does: a swing / spray / squeeze instead of pointing; garage's pepper on foot →
+`spray` through the `item:use` event). (2) **Actions:** `play(kind, opts)` — `BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT
+DROP SQUEAK GIVE WEAR UNWEAR SHOW · CRUMBS FLIP PUSH STEAM PEPPER` — = the gesture + beats on a little timeline (the
+"tick" hook: street, room and car alike): the thing is thrown in an arc and bursts / lands (`fly()`), handed over, eaten
+bite by bite (a copy shrinking in her hand), popped onto her head when her hand gets there, held up the right way round;
+particles where it lands (the world's one pool on the street — `streetEnv()` — a room's own — `roomEnv(rt)`), a comic
+word over whoever got it (foot's floaters: BONK! 💫 · PSSHT! 💦), the target's own gesture (`target.person`: a bonked cop
+is `dizzy` for as long as he's stunned), a sound, a controller rumble. `index.js` still decides what a use DOES and does
+it at once (tests read it synchronously); `act()` there only shows it, and hides whatever is next in the bag until the
+action is over. A `contexts.js` row names its action with `fx`. Worn things: `placeWorn` — the house's own props go on
+upside down (the pan as a helmet), code-built ones the right way up at `wear: { y }` (they used to sit INSIDE her head).
+Other players don't see her gestures yet (only the thing in her hand / on her head travels). Test `itemfx`.
+
 **Fayge's family (features/family, roadmap 32 — `fayge.js`, `scenes.js`, `data.js`):** Lulu's older married sister Fayge,
 her husband Ash (a mashgiach at a Lakewood catering hall; four words a day) and Chani (2) live in the BASEMENT of the
 landlords' house on East 15th St, Midwood (Avenue M → L; the house at town-local (26, −21) — the landlords stay an
@@ -1699,6 +1780,8 @@ outside" → decor's picker, previews on the street). Anything she owns is free 
 its `seed` puts her room pieces up in her first home). Tests `realestateyard`, `realestatefriends`, `realestatehome`.
 
 **Player-owned shops (playershops)** (roadmap 44, `ci/playershops`; the plan the owner read: `3d/docs/playershops-plan.md`). STAGE 1 is client only — nobody buys yet, because only REAL players will (stage 2: the relay's `/shops/*`, held for the owner's OK), so her shop says OPENING SOON. **Where:** the town engine lists its PLAIN storefronts as `ctx.town.stores` (`town_shop`, `town_mw_store` — never a landmark's own building; local coords like `T.homes`, so a shop id `shop:<town>:<lx>:<lz>` is lap-free); a few per town stand FOR LEASE (`FOR_LEASE`, picked by the week, a poster in the window). `ctx.playershops.claim(frontId)` is the hook `ci/storefronts` asks before giving a front any other state. **Getting one:** ✋ at a FOR LEASE door → Mr. Gelbfish: lease (a deposit + a payment each PLAYED day, taken the moment she has the coins; three missed → the locks: stock home in boxes, the deposit back) or buy the building (cash, or the bank's plans — `realestate/mortgage.js` › `addKind` / `takeFor`: the same payments, letters and friendly foreclosure as a home). She picks a kind from the town's `LICENCES` (a few per kind; friends' shops count). Caps: Midwood 1 — Mayor Marxdani's Retail Fairness Edict (`cityhall/data.js` › `EDICTS` id `shops`; struck down in Courtroom 2B → 2), Lakewood 3, never more than 4. City Hall wants a permit (`PERMITS.shop`, its usual errand) and taxes a building she owns with her homes (`cityhall/tax.js` reads `ctx.playershops.taxed()`; a lease isn't taxed). **Selling, the new mechanic:** 📦 Feldman's Wholesale Depot stands in every rest area's truck lot beside the 🅿️ booth (`depot.js`, the parking course's frame): boxes of goods, or ingredients for the baked kinds, into HER CAR — as many as it holds (`CARRY`: Ima's minivan 12, most cars 6, a Mazelati 2), two presses a box. At her door the ✋ carries three boxes in from the car parked nearby. Inside (`room.js`, realestate's dollhouse rooms): four shelf units × 6 spots — ✋ a unit → a spot → a box from the back room → a price inside the band (`BAND`: 1.2–1.8 × cost; a baked good's top rises with its ⭐); the oven (baking kinds): one ingredients box → 4, the stars from a three-beat timing game. Food goes stale after `GOODS[g].stale` real days. Goods ARE houseitems items where one exists (kugel, pan, seltzer…; a buyer gets one through `ctx.houseitems.add` in stage 2) — `item: null` marks a request to `ci/houseitems` / `ci/carcare`, never a second item system. **Friends** (`party.js`): in a party she publishes `d.x.ps` (each shop's id, kind and shelf in 48 chars); a friend's screen draws that front as her shop, ✋ 👀 LOOK ROUND → inside, her shelves as she stocked them, no keys, nothing to buy; the room is shared (`SHARED.playershop` = the shop id). **Stage 2 — real players buy** (`server.js` + `server/shops.mjs`, owner-approved: golden rule 3's fifth exception): asleep until the relay answers `GET /shops/config` (offline / an old relay / the kill switch `WORLD.shops` off → stage 1's OPENING SOON). Then a claim goes to the relay BEFORE any coin moves (taken / the edict / licences / the cap), her shelf is sent a few seconds after she changes it, everyone's shops show on the street (their username on the sign; 🚧 under renovation when the owner's been gone 14 days), and ✋ 🛍️ SHOP AT … → inside, a shelf → ✅ Buy it: the relay says yes (the caps: 3 a shop a day, 150 at one owner, the owner's 300 profit, a username + 3 days, never her own) and only then do her coins move; the good is a houseitems item in her bag. 👍 / 🚩 at the counter. The owner's hello (every 5 min out in the world) takes what sold off her shelf and brings the till (85 %) to her phone. Relay reads are never cached by the browser; a write the relay calls too quick (429) tries once more. **Stage 3 — who minds the shop:** a shop sells only while its owner has been in the game in the last 10 minutes, or she has hired Mrs. Zissel, the clerk (🔑 the keys, inside her shop; 10 % of each sale she makes); otherwise the door is locked ("back soon"). Inside her own shop the owner is AT THE COUNTER (one ping a minute): a visitor's ✋ says SHE'S IN, and after ✅ Buy it can add a 💝 5 or 10 tip — from her own coins, straight to the owner, inside the daily caps. 📍 The 📱 Map shows her shops (always) and everyone's she's walked past, with their 👍 and open / closed (`ctx.pins`). **Stage 4 — Midwood's hearing** (`hearing.js`): turned away for a second Midwood shop, the landlord offers ⚖️ take the edict to court → a case on Courtroom 2B's docket in the Midwood courthouse (`ctx.civic.courts.addCase`, id `playershops:edict`): the People's lawyer, her argument, the judge's ruling (`HEARING.win`, 50/50) — win strikes Marxdani's edict (`ctx.cityhall.mayor31.strike("shops")`) and Midwood allows two; lose → again after `HEARING.retryDays`. Every number: `features/playershops/data.js` (+ `CONFIG` in `server/shops.mjs`). Tests: `playershops`, `playershopsfriends`, `playershopsworld` (two players on the local relay), `server/test-shops.mjs`.
+
+**More ways to earn (earn)** (`ci/earn`; the owner 2026-11-29: "2x as easy to make money on average but through more opportunities that don't mess up the ui/ux"). More THINGS that pay, never bigger rates, never a new button or pop-up: the world's ✋, the HUD's objective line (one chip per job, `common.js` › `chip`), cards at the bottom of 📱 💼 Jobs (`phone/apps.js` › `JOB_EXTRAS`), gold toasts. Golden rule 5 throughout: every source is ONE-TIME or capped per REAL day (`dayLedger(kind)` in `store("earn")`), solo pay (with friends each player earns her own capped share), never in Dina's mode, asleep in `?test` without `&enable=earn`. **Firsts** (`index.js`): the first visit to a place (a room in a town — `interior:enter`, a shop — `storefronts:enter`, a highway stop — `world:visit`) pays `PLACE` once; the first time she does one of `FIRSTS` (a `stat` id) pays 50–80 once; at most `DAY_CAP` of firsts a real day (past it a first isn't recorded, so it pays another day). The record started when this shipped — no back-pay. **Raised:** Ima's list 25 an item / 60 at dinner + 🌟 a GOOD DAY 100 at dinner (no wreck, arrest, ticket, ER or camera flash today — `day/index.js` › `spoil`); the neighbours' favours ×2 with `homes/visits.js` › `DAY_CAP` 120. **🕐 Shifts** (`shifts.js`): a HELP WANTED board stands 2.4 m along the pavement from each shift place's door spot (`SHIFTS`: pizza, makolet, City Hall, bakery, clothes, realtor — town spots); ✋ → the boss asks → a timed task: `doors` (take something to lived-in doors — `ctx.homes.doors()`) or `boxes` (truck at the kerb → the door, by hand); done → 100–140 by speed; late / a chase / leaving town → no pay and the shift isn't used up; 3 a real day in all, 1 per place. **📦 Deliveries** (`deliveries.js`): Mr. Feldman's depot (`playershops/depot.js` asks first) hands anyone a box for a shop in the next town up the road — the chip points to its exit, then to an open storefront's door; 80–120 by how quickly, 4 a day. **🙋 Rides in town** (`rides.js`): driving in a town, now and then someone on the pavement ahead waves (a person + a small teal beacon — drive past and they're gone); pull up slowly → to their door → 40–60, 6 a day. **Stage 4** (`odd.js`): 👛 lost & found on the pavement on foot → the owner's door (40–80, 3 a day) · 🔧 ✋ LEND A HAND to a repair crew at work (`ctx.repairs.scene`, 40–60, once per job, 3 a day) · 📸 📱 💼 Jobs › the local paper wants photos of 2 places today (seeded by the date) — a 📸 snap within 45 m (`photo:snap`) → 60–100 · 👨‍👩‍👧 family errands (Yossi's lunch, Fayge's circle) 60–100, once each, 2 a day. Every shift / delivery / ride / odd job emits `earn:job` {kind, phase: "done"} — Ima's "side job" ticks on it. Every number: `features/earn/data.js`. Tests: `earn`, `earnshifts`, `earnjobs`, `earnrate` (the measured road-coin baseline: ~26 coins/km holding a lane, ~57 chasing trails).
 
 **The mortgage desk** (`mortgage.js`, stage 2): added to heist's `bank` lobby from here on `interior:enter` (a desk, a
 tower of paperwork, a MORTGAGES sign, the banker — Mr. Pinkus in Lakewood, Mrs. Teitelbaum in Midwood — and ONE hotspot;
@@ -2466,6 +2549,31 @@ stable per-real-day chance) — warm, funny, they ask after yeshiva names; no ca
 (the campus, the wave by depth, the cast) + `yeshiva2` (the other days, the hours, the errand, L.S.D., OTD, layouts) incl. a
 banned-content scan (nothing holy as a joke, no contempt); lines in `data.js`. 13+: vaping + a bottle are only light, cartoonish
 background references (see AGENTS.md roadmap 45 for the rating note).
+**The yeshiva, round 2 (ci/yeshiva2 — the owner, 2026-11-28: "Bmg is too empty and glitchy. Needed to be improved"):** the QA
+before / after pictures are `docs/qa/yeshiva2-before-*` / `-after-*`. **Glitches fixed:** she came in 10 m inside facing the
+street door (0 bochurim on screen) → in at the door facing the hall (`build`: position + `rotation.y = π`; a spot's ry only reads
+back within ±90°); the arch wall that hid the hall (and put half a phone of beige wall in the shot) → a COLONNADE (two columns
+under a beam; the coffee room + the stair bay keep their own back walls); rigs half a seat off, inside the next seat / the
+stairs → on their real seats, the vaper on a step; leaving any building said jail's "Free… and on foot" → `FOOT_EXIT_QUIPS`
+has a neutral line. **Packed** (`crowd.js`): every seat of every table (weekday 94 %, shiur 98 %, Friday 66 % — thinner, never
+empty) + standing groups (the lobby, the aisle ends, the pillars, the coffee queue) — ≈ 370 bochurim as ~8 InstancedMeshes
+(sitting / standing bodies, heads with hair, hats, an arm for the ones who need one, an open book per seat, a turning page,
+a phone): they sway over the Gemara, chavrusas lean in and gesture, thumbs go, pages turn, the shiur nods; far + calm ones
+update every 3rd frame; standers have small colliders; two of the cast (the car-knower, the shidduch-list guy) are crowd members
+with their own ✋ (a rig is ~17 draw calls; rigs hide past 24 m). People who WALK: a pacer with a sefer down the aisle, the
+coffee-cup tower (coffee room → beis → back) — the hush freezes them (back turned, studying a pillar). **The reaction** now
+starts a step inside the front door and spreads OUT FROM HER (`V.front`, 8.5 m/s) through the lobby, the columns and down the
+whole hall — every head turns to look (st 1) then snaps down (st 2); standing groups turn their backs; the lobby's lines one at
+a time, then the hush line, then "a hundred pages"; the hum (`hum.js`: synthesised, wordless — band-passed noise + short formant
+"syllables", no file) drops to ~14 % and comes back when the mashgiach settles it. A fresh visit = a fresh room. **More:** the
+coffee room with a queue, a 🪜 peek up the dorm stairs (the camera looks up; a head pops out of the dorm door), talkable lobby
+groups (`D.GROUPS`), a notice board + blackboard + the shiur topic by the real day (two new topics: the shopping cart, the door),
+🍽️ a DINING ROOM wing off the hall's left wall (`DX0…X0`, `DZ0…DZ1`; full at lunch 12–2 on the clock, chairs up otherwise; the
+kitchen hatch). **Outside** (`outside.js`): bochurim on the front steps, by the door, on the dorm lawn, by the minivans — one
+group of instanced meshes from the town's campus spots, heads turning to watch her go by (L.S.D.). Budget: the room ≤ ~70 draw
+calls / ≤ 90k triangles on the phone tier (test). Tests `yeshiva` § 9 (in at the door facing in, ≥ 60 bochurim on a phone's
+screen from the door, the reaction + the hush on every fresh visit, nobody inside a table / pillar / wall / anybody — every seat,
+stander and rig, weekday + lunch) + the old sections.
 
 **Everyone in one world (ci/everyone, roadmap 11 — `features/multiplayer`):** out in the open world (driving, or on foot
 outside: `def.driving` or `footRun`) the game is **online by default**: `index.js` `ambientTick` joins the relay's EVERYONE
@@ -2532,8 +2640,19 @@ same porches), and **Midwood's trains** (`rail.js` › `railProfile` / `railAt`:
 dwell, a run every run + 31 s, each train on its own seeded beat — the station chimes fire as it pulls in, on every
 screen). Entered offline (the boot at home), the street re-seeds once when the clock is measured (`town:shared` → the
 homes crowd rebuilds). Offline / an old relay / a party / Dina: the game as it was. Test `scripts/tests3d/sharedtown.js`
-(two strangers). Still each screen's own (next stages): the crowd's walkers + delivery bikes, the extra town drivers,
-the Purim music van, homes' scenes.
+(two strangers). **Stage 2:** the town's **extra drivers** (`def.traffic`, bar the cop — the law stays each player's own)
+ride the world's loops too (openworld `planLoops(…, extra)`: each on a seeded loop with room, at that loop's speed; the
+town's own drivers go once out of sight — `cars.js` › `dropOwnDrivers`); the **Purim music van** is the world's loop
+minivan with the lowest key, dressed (`seasons/musicvan.js`); the homes crowd's **walkers** go round their block's
+sidewalk on the world clock (`crowd.js` › `blockRing` / `ringAt`: each block's walkers at the density she used to see
+around her, each from its own seeded generator — a lower-quality screen keeps a subset; no more recycling around her;
+drawn only within `TUNE.RING_FAR` 75 m, so the draw budget holds — a scatter from her car is an offset that eases back)
+and the **delivery bikes** ride seeded tours (`life.js` › `buildTour` / `bikeAt`); the town's **entry road** gets its own
+walkers up and down its (1 m) sidewalks; the **ramp's distant minivans** are the town's world-loop vans (`ambient.js` ›
+`startLoops`: openworld's `planLoops` under that town's plan) — driving in, each becomes the real loop car where it is;
+a **door's lock** is the same for everyone trying it in the same ten minutes (her burgled-family lock change stays hers);
+the **ice-cream truck's jingle** is on the world clock (a seeded street spot each minute, heard within 140 m). The scene
+inside a house was already seeded by home + day + two-hour slot (the hour from the shared sky), so residents agree.
 
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No

@@ -17,7 +17,10 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { PAY, ENGINEER_LINES } from "./config.js";
 import { defineEvent, inc, count } from "./state.js";
+import { LAP } from "../../world.js";
 import { K, need, pt, place, rnd, rint, pick, clamp, claimSlot, reserve, makePiece, cloneOwn, findNodes, blockers, bubble, sfx, stat, roadPaint, builtEnd, loop, copWitness, models, cloneWithColors } from "./common.js";
+import { GATE_FIX, shareDamage, broken, repairsOn } from "./mend.js";
+export { GATE_FIX };
 
 const TRAIN_V = 24;            // m/s
 const HALF_W = 1.55;           // train half width
@@ -297,9 +300,25 @@ export async function spawnTrain(opts = {}) {
         },
         dispose() { P.disposePiece(); inc("train", -1); },
     };
+    // 🔧 a way back to normal (features/repairs + mend.js): the railroad's van comes and fits a new arm — not a silent reset
+    const gateKey = sg => "ga:" + (((Math.round(sg.s) % LAP) + LAP) % LAP) + ":" + (sg.d > 0 ? "r" : "l");
+    function armFix(sg) {
+        const arm = sg.arm, pivot = arm.parent, p0 = arm.position.clone(), q0 = arm.quaternion.clone(), sc0 = arm.scale.clone();
+        GATE_FIX.set(gateKey(sg), () => {
+            if (!pivot || !models[K("rail_arm")]) return;
+            const fresh = cloneWithColors(models[K("rail_arm")]);
+            fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.scale.copy(sc0);
+            fresh.traverse(o => { if (o.isMesh && o.material.name === "LampA" && sg.mats) o.material = sg.mats.LampA; });
+            pivot.add(fresh);
+            sg.arm = fresh; sg.smashed = false;
+        });
+    }
+    // (somebody ran this gate before she got here and the crew isn't done: it's built broken)
+    if (repairsOn()) for (const sg of signals) if (broken(gateKey(sg))) { armFix(sg); sg.arm.parent.remove(sg.arm); sg.smashed = true; }
     function smashGate(sg) {
         sg.smashed = true;
         const arm = sg.arm;
+        if (repairsOn()) { armFix(sg); shareDamage("gatearm", gateKey(sg), { s: ((Math.round(sg.s) % LAP) + LAP) % LAP, d: sg.d }); }
         const wp = arm.getWorldPosition(new THREE.Vector3()), wq = arm.getWorldQuaternion(new THREE.Quaternion());
         arm.parent.remove(arm);
         arm.position.copy(wp); arm.quaternion.copy(wq);

@@ -24,8 +24,9 @@ import * as H from "../../hud.js";
 import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
+import * as MEMORY from "./memory.js";
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
-import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen } from "./ghosts.js";
+import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";
 import { tone } from "../parking/sfx.js";
 
@@ -154,6 +155,9 @@ function myPose() {
     { let cl = null; try { cl = ctx.party && ctx.party.worldClaimList ? ctx.party.worldClaimList() : null; } catch (e) { cl = null; } me.cl = cl; }
     // in a police chase: her heat (law's stars) — everyone near her draws the cruisers on her tail (ghosts.js chaseTick)
     me.ch = MP.testHeat ? Math.min(5, MP.testHeat | 0) : ctx.law && ctx.law.chasing ? Math.max(1, Math.min(5, ctx.law.wanted | 0)) : 0;   // (MP.testHeat: tests)
+    // 🎭 her encounter's cars near her (≤ 3, within 110 m): strangers see them as puppets around her (net.js ENC_KINDS) — not
+    // in a group (friends get the group's own presence), not law's units (the chase above draws those)
+    me.ec = !(ctx.party && ctx.party.active) && !foot ? encounterCars() : null;
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
     // height; all zero (a plain walk in her own clothes) isn't sent
     { const F = foot ? ctx.foot : null, f = F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null;
@@ -335,7 +339,35 @@ export function setOnline(on) {
     else AMB.t = 0;
     emit("mp:online", { on: !!on });
 }
+function encounterCars() {
+    const car = ctx.car, tr = ctx.traffic;
+    if (!car || !tr || !car.pos) return null;
+    const list = [], px = car.pos.x, pz = car.pos.z;
+    const push = (kind, x, z, h) => { const dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz; if (d2 < 110 * 110 && Number.isFinite(dx) && Number.isFinite(dz) && Number.isFinite(h)) list.push({ kind, dx, dz, h, d2 }); };
+    for (const c of tr.cars) {
+        const D = c.data || {}, reg = N.ENC_REG.get(c.kind);
+        if (!reg || !reg.traffic || D.party || D.partyClaim || D.law || D.spawned || (reg.only && !reg.only(D))) continue;
+        push(c.kind, c.x, c.z, c.h);
+    }
+    for (const [kind, reg] of N.ENC_REG) {
+        if (!reg.source) continue;
+        let out = null;
+        try { out = reg.source(); } catch (e) { out = null; }
+        if (Array.isArray(out)) for (const o of out.slice(0, 3)) if (o) push(kind, o.x, o.z, o.h || 0);
+    }
+    if (!list.length) return null;
+    list.sort((a, b) => a.d2 - b.d2);
+    const out = [];
+    for (const e of list.slice(0, 3)) out.push(e.kind, Math.round(e.dx * 10), Math.round(e.dz * 10), Math.round((((e.h % 6.2832) + 6.2832) % 6.2832) * 100));
+    return out;
+}
 ctx.mp.setOnline = setOnline;
+ctx.mp.encDebug = encDebug;
+ctx.mp.showMine = N.showMine;
+// 🌍 the relay's claims + room notes (steps 4 + 5 — memory.js; null while the flags are off)
+N.MEMH.hello = MEMORY.memHello; N.MEMH.in = MEMORY.memIn;
+Object.assign(ctx.mp, { claim: MEMORY.claim, note: MEMORY.note, unnote: MEMORY.unnote, memKey: MEMORY.memKey, claimsOn: MEMORY.claimsOn, memoryOn: MEMORY.memoryOn,
+    claims: () => MEMORY.MEM.claims, notes: () => MEMORY.MEM.notes, memDebug: MEMORY.memDebug });           // (any feature: show her business to the players near her — net.js)             // (tests: the other players' encounter puppets drawn here)
 ctx.mp.peersIn = N.peersIn;
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.
@@ -347,13 +379,56 @@ ctx.mp.worldSky = {
     //  stays good through it; the sky / the town's loops must not blink away for that second)
     on: () => !!((MP.connected || MP.want) && WC.flag("clock") && ctx.worldClock && ctx.worldClock.synced && onlineOn()),
     clock: () => ((0.3 + WC.now() / 1000 / WSKY.DAY_S) % 1 + 1) % 1,
-    weather: () => {
-        const b = Math.floor(WC.now() / 1000 / WSKY.BLOCK), r = wh01(WSKY.SEED + 7, b), r2 = wh01(WSKY.SEED + 8, b);
-        if (r < 0.62) return { kind: "clear", strength: 1 };
-        if (r < 0.86) return { kind: "rain", strength: 0.5 + r2 * 0.5 };
-        return { kind: "fog", strength: 0.7 + r2 * 0.3 };
+    weather: () => skyBlock(Math.floor(WC.now() / 1000 / WSKY.BLOCK)),
+    // (shared everything: the sky's details from the same blocks — the same for everyone online, nothing sent)
+    /** A rainbow for the first 45 s after a rain block (3 in 4 of them). */
+    rainbow: () => {
+        const t = WC.now() / 1000, b = Math.floor(t / WSKY.BLOCK);
+        return t - b * WSKY.BLOCK < 45 && skyBlock(b).kind === "clear" && skyBlock(b - 1).kind === "rain" && wh01(WSKY.SEED + 9, b) < 0.75;
     },
-};              // (features/together: other players inside the same public room)
+    /** The wind's direction this block ([x, z], −1.5…1.5 — atmos sets its strength) and the fair-weather cloud cover. */
+    wind: () => { const b = Math.floor(WC.now() / 1000 / WSKY.BLOCK); return [wh01(WSKY.SEED + 10, b) * 3 - 1.5, wh01(WSKY.SEED + 11, b) * 3 - 1.5]; },
+    fair: () => 0.12 + 0.3 * wh01(WSKY.SEED + 12, Math.floor(WC.now() / 1000 / WSKY.BLOCK)),
+    /** In a heavy rain: the world-clock ms of this 8-s slot's lightning strike (or 0), and where it lands near (x, z) —
+     *  a point in the same 800 m cell for everyone in that cell, so neighbours see the same bolt + hear the same thunder. */
+    strikeAt: () => {
+        const ms = WC.now(), w = skyBlock(Math.floor(ms / 1000 / WSKY.BLOCK));
+        if (w.kind !== "rain" || w.strength <= 0.75) return 0;
+        const sl = Math.floor(ms / 8000);
+        return wh01(WSKY.SEED + 13, sl) < 0.7 ? sl * 8000 + Math.floor(wh01(WSKY.SEED + 14, sl) * 8000) : 0;
+    },
+    strikePos: (t, x, z) => {
+        const sl = Math.floor(t / 8000), cx = Math.floor(x / 800), cz = Math.floor(z / 800);
+        return [(cx + wh01(WSKY.SEED + 15 + cx, sl)) * 800, (cz + wh01(WSKY.SEED + 16 + cz, sl)) * 800];
+    },
+};
+function skyBlock(b) {
+    const r = wh01(WSKY.SEED + 7, b), r2 = wh01(WSKY.SEED + 8, b);
+    // ❄️ Chanukah (the world's date — meta's holiday): some of the clear blocks snow instead
+    let chan = false;
+    try { const h = ctx.meta && ctx.meta.holiday && ctx.meta.holiday(); chan = !!(h && h.h && h.h.id === "chanukah"); } catch (e) { chan = false; }
+    if (chan && r >= 0.4 && r < 0.62) return { kind: "snow", strength: 0.6 + r2 * 0.4 };
+    if (r < 0.62) return { kind: "clear", strength: 1 };
+    if (r < 0.86) return { kind: "rain", strength: 0.5 + r2 * 0.5 };
+    return { kind: "fog", strength: 0.7 + r2 * 0.3 };
+}              // (features/together: other players inside the same public room)
+// 📅 One DATE for everyone online (shared everything): the calendar day + wall-clock time in New York (where the game is) from
+// the relay's clock — so "today" (Shabbos, the holidays, the day's household scenes, the mayor's edict, a parody day, the
+// yeshiva's stares…) is the same for two players in different time zones. Offline: the device's own date, as always.
+// Returned as a Date whose LOCAL fields read New York's (callers use getFullYear / getMonth / getDate / getHours as before).
+const NYF = (() => { try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }); } catch (e) { return null; } })();
+const WD = { sec: -1, t: 0 };
+ctx.worldDate = () => {
+    if (!NYF || !ctx.mp.worldSky.on()) return new Date();
+    const ms = WC.now(), sec = Math.floor(ms / 1000);
+    if (sec !== WD.sec) {
+        const p = {};
+        for (const x of NYF.formatToParts(new Date(ms))) p[x.type] = +x.value;
+        WD.t = new Date(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second).getTime();
+        WD.sec = sec;
+    }
+    return new Date(WD.t);
+};
 ctx.mp.setFr = N.setFr;                 // (features/friends: ➕ a friend from 📍 Nearby)
 ctx.mp.relabel = N.relabel;             // (features/friends: a friend recognised in EVERYONE → 👯 + her name over her ghost)
 // Tap a NAME over a car (a ghost in EVERYONE) → 📍 Nearby's page for that driver (➕ ask to be friends — features/friends).

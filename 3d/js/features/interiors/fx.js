@@ -248,7 +248,7 @@ export const sfx = {
     splash() { tone(160, 0.25, "sine", 0.1, 70); noise(0.4, 0.12, 900); },
     bell() { tone(1320, 0.13, "square", 0.1); tone(990, 0.18, "square", 0.08, 0, 0.13); },
 };
-function noise(dur, vol, freq) {
+export function noise(dur, vol, freq) {
     const a = actx();
     if (!a) return;
     const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);

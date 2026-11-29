@@ -25,7 +25,7 @@ if (!S.filed || typeof S.filed !== "object") S.filed = {};          // edict id 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const MY = { force: {}, log: [], stand: null, said: false };
 function log(ev, d = {}) { MY.log.push(Object.assign({ ev }, d)); if (MY.log.length > 40) MY.log.shift(); }
-const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + (MY.force.dayOffset || 0); };
+const dayNo = () => { const d = (ctx.worldDate ? ctx.worldDate() : new Date()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + (MY.force.dayOffset || 0); };
 
 /** Today's edict (the real day; struck ones are skipped) — or null when every one is struck down. */
 export function todayEdict() {

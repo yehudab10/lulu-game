@@ -86,7 +86,7 @@ export function updateDrivers(dt) {
                 break;
             }
             case "breakdown": {
-                c.want = Math.max(0.4, c.want - dt * 4);
+                c.want = d.parked ? 0 : Math.max(0.4, c.want - dt * 4);
                 if (!d.said && d.t > 0.4 && near) { d.said = true; bubble("Not now, NOT NOW!", c.obj, { t: 2.6, y: 2.4, cls: "red" }); }
                 if (Math.random() < dt * 3) smoke(c.x + Math.sin(c.h) * 1.8, 1.3, c.z + Math.cos(c.h) * 1.8, 1, [0.55, 0.55, 0.57]);
                 blinkHazards(c);
@@ -178,9 +178,10 @@ export function tickFenderBenders(dt) {
         if (Math.abs(a.d - b.d) < 3.9 && Math.abs(a.s - b.s) < 5.5) { fenderBender(a, b); crashCool = rnd(10, 22); return; }
     }
 }
-export function fenderBender(a, b) {
-    const T = ctx.traffic;
-    for (const [c, o] of [[a, b], [b, a]]) {
+export function fenderBender(a, b, o2 = {}) {
+    const T = ctx.traffic, rr = o2.rand || Math.random;
+    // (🛣️ online, a planned wreck — party.js: the two cars are already on the shoulder, crumpled; the scene is seeded)
+    if (!o2.parked) for (const [c, o] of [[a, b], [b, a]]) {
         c.hit = true; c.hitT = 0;
         const dx = o.x - c.x, dz = o.z - c.z, L = Math.hypot(dx, dz) || 1;
         c.vx = Math.sin(c.h) * c.speed * 0.25 - dx / L * 1.5;
@@ -190,15 +191,17 @@ export function fenderBender(a, b) {
     }
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
     const near = Math.hypot(mx - ctx.car.pos.x, mz - ctx.car.pos.z) < 220;
-    if (near) { A.sfxCrash(0.5); tone(180, 0.18, "sawtooth", 0.1, 0, 90); }
-    ctx.car.fx.burst(mx, 0.9, mz, 18, 4, [1, 0.8, 0.4], 0.5, 0.6);
+    if (!o2.parked) {
+        if (near) { A.sfxCrash(0.5); tone(180, 0.18, "sawtooth", 0.1, 0, 90); }
+        ctx.car.fx.burst(mx, 0.9, mz, 18, 4, [1, 0.8, 0.4], 0.5, 0.6);
+        bubble(pick(CRASH_FLOATERS), a.obj, { t: 2.2, y: 2.8, cls: "red big" });
+    }
     const drama = { a, b, t: 0, drivers: [], cop: null, lineT: 1, who: 0, smokeT: 0 };
-    bubble(pick(CRASH_FLOATERS), a.obj, { t: 2.2, y: 2.8, cls: "red big" });
     count("fenderBenders");
     stat("fenderBenders", 1);
     dramas.push(drama);
     // drivers pile out to argue (65%), a cop rolls up (30%) — once the cars have settled
-    const wantDrivers = Math.random() < 0.65, wantCop = Math.random() < 0.30;
+    const wantDrivers = rr() < 0.65, wantCop = rr() < 0.30;
     need(["npcMan", "npcWoman", "copPerson"]).then(() => {
         drama.wantDrivers = wantDrivers; drama.wantCop = wantCop;
     }).catch(() => {});
@@ -256,15 +259,27 @@ export function fenderBender(a, b) {
 }
 defineEvent("fenderBender", {
     label: "Fender bender", emoji: "💥", models: [],
-    spawn: async () => {
+    spawn: async (o = {}) => {
         const car = ctx.car, T = ctx.traffic;
+        if (o.parked) {        // 🛣️ online: a planned wreck on the shoulder (party.js) — parked, nose to tail, a little askew
+            const d = o.d || 8.2, a = T.add("sedan", o.s, d, 1, 0, { immune: true }), b = T.add("van", o.s + 5.2, d + 0.3, 1, 0, { immune: true });
+            for (const c of [a, b]) { c.want = c.base = 0; c.data.reSeen = true; c.data.mal = true; c.obj.rotation.y += (c === a ? 0.18 : -0.12); }
+            return fenderBender(a, b, o);
+        }
         const s = car.s + 120;
         const a = T.add("sedan", s, 1.75, 1, 0.5), b = T.add("van", s + 2.5, 5.25, 1, 0.5);
         return fenderBender(a, b);
     },
 });
 defineEvent("drunk", { label: "Drunk driver", emoji: "🍺", models: [], spawn: async (o = {}) => { const c = ctx.traffic.add("sedan", ctx.car.s + (o.ahead || 160), o.d || -1.75, o.dir || -1, 18); setBehavior(c, "drunk"); c.data.reSeen = true; return c; } });
-defineEvent("malfunction", { label: "Car trouble", emoji: "🔧", models: [], spawn: async (o = {}) => { const c = ctx.traffic.add("sedan", ctx.car.s + (o.ahead || 120), 5.25, 1, 16); c.data.reSeen = true; setBehavior(c, o.kind || pick(["breakdown", "flat", "rage"])); return c; } });
+defineEvent("malfunction", { label: "Car trouble", emoji: "🔧", models: [], spawn: async (o = {}) => {
+    if (o.parked) {          // 🛣️ online: a planned breakdown, already on the shoulder with its hazards on (party.js)
+        const c = ctx.traffic.add("sedan", o.s, 8.1, 1, 0, { immune: true });
+        c.want = c.base = 0; c.data.reSeen = true; c.data.parked = true;
+        setBehavior(c, o.kind || "breakdown");
+        return c;
+    }
+    const c = ctx.traffic.add("sedan", ctx.car.s + (o.ahead || 120), 5.25, 1, 16); c.data.reSeen = true; setBehavior(c, o.kind || pick(["breakdown", "flat", "rage"])); return c; } });
 
 // ── ambulances ─────────────────────────────────────────────────────────────
 let amb = null;
