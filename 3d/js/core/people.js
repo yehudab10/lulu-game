@@ -74,6 +74,11 @@ export const GESTURES = {
     } },
     // both hands, a squeeze or two (the rubber chicken)
     squeeze: { dur: 0.7, beat: 0.16, fn(k, t, g) { const c = Math.abs(Math.sin(k * Math.PI * 2)); g.armR = g.armL = -1.3; g.armRz = 0.2 + c * 0.3; g.armLz = -0.2 - c * 0.3; g.lean = 0.06 * c; } },
+    // arm straight out to a slot / a button at chest height, held there (a mailbox, an ATM, a lift button, a vending slot)
+    reach: { dur: 0.8, beat: 0.35, fn(k, t, g) { const u = ease(k / 0.35); g.armR = lerp(-0.3, -1.35, u); g.armRz = -0.03; g.lean = 0.12 * u; } },
+    // leaning on something at her side (a fence, a lamp post, a counter): weight over, the near arm resting on it, the
+    // other hand on her hip — `dur` holds it longer
+    lean: { dur: 1.6, beat: 0.25, fn(k, t, g) { const u = ease(k / 0.25); g.sway = -0.14 * u; g.armR = -0.55 * u; g.armRz = -0.62 * u; g.armL = 0.15 * u; g.armLz = 0.55 * u; g.lean = 0.04 * u; } },
     // ── reactions (whoever it was used on) ──
     flinch: { dur: 0.75, beat: 0, fn(k, t, g) { const u = 1 - ease(k); g.armR = g.armL = -2.35; g.armRz = 0.42; g.armLz = -0.42; g.lean = -0.34 * u; } },
     dizzy: { dur: 1.8, beat: 0, fn(k, t, g) { g.sway = Math.sin(t * 6.5) * 0.24; g.lean = Math.cos(t * 5) * 0.1; g.armR = -0.5 + Math.sin(t * 7) * 0.3; g.armL = -0.5 - Math.sin(t * 7) * 0.3; g.armRz = -0.55; g.armLz = 0.55; } },

@@ -40,6 +40,7 @@ function malkaTick(dt) {
     const P = PARK.on;
     if (!CO.malka) {
         if (!P || P.malka || P.t < K.malkaAfter || ctx.dialogOpen || !live()) return;
+        if (ctx.useit && ctx.useit.meterPaid && ctx.useit.meterPaid(ctx.car.pos.x, ctx.car.pos.z)) return;      // (features/useit: a fed parking meter right there — Malka respects the meter)
         P.malka = true;
         if (moodOf("malka") === "nervous") { log("malka", { phase: "nervous" }); return; }
         const car = ctx.car, sa = streetAt(car.pos.x, car.pos.z, car.s);

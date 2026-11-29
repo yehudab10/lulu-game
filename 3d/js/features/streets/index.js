@@ -102,6 +102,8 @@ ctx.streets = {
     smashNear,
     /** 🔧 repairs (ci/repairs): put a smashed prop back · keep a broken hydrant spraying · a prop's spot. */
     restoreProp, keepSpray, propAt,
+    /** ✋ useit (ci/useit): the standing street props of `kinds` within r m of (x, z) → [{ kind, x, z, rot }] (world). */
+    near(x, z, r, kinds) { const out = []; for (const p of PROPS.all) { if (p.state !== "idle" || p.spent || p.slot < 0 || (kinds && !kinds.includes(p.kind))) continue; if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r) out.push({ kind: p.kind, x: p.x, z: p.z, rot: p.ry, key: p.key }); } return out; },
     // ── 🔧 chop shop ──
     chop: { request: chopRequest, get job() { return CHOP.job; } },
     /** Test knobs: { reaction: "fist"|"yell"|"chase"|"call", jack: true (spot without the gate), bail: true } */

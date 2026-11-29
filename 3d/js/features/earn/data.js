@@ -35,6 +35,11 @@ export const FIRSTS = {
     footInteriors: { pay: 50, text: "Your first walk into a shop" },
     passengers: { pay: 50, text: "Your first hitchhiker" },
 };
+/** 🪑 SMALL FIRSTS for other features (ci/useit, ci/safes — the first sit on a bench, the first stone skipped, the first
+ *  hoop…): `ctx.earn.first(id, text)` pays SMALL_FIRST once for good per id — no registering here. They count toward
+ *  DAY_CAP like every first, and at most SMALL_DAY of them a real day (so a room full of props can't eat the day's cap). */
+export const SMALL_FIRST = 12;
+export const SMALL_DAY = 60;
 /** At most this many coins of firsts (places + things together) a real day — the rest wait for another day. */
 export const DAY_CAP = 300;
 /** Rooms that pay through a more exact event (one shared storefront room is many shops — storefronts:enter). */
@@ -45,7 +50,14 @@ export const SKIP_ROOMS = new Set(["storefront"]);
 //    doesn't use up the day's shift. At most SHIFT.perDay a real day across all places, SHIFT.perPlace at each.
 //    kind "doors": take something to `n` lived-in front doors in this town (a beacon at each, on foot or in the car);
 //    kind "boxes": carry `n` boxes one at a time from the truck at the kerb to the door. ──
-export const SHIFT = { perDay: 3, perPlace: 1, pay: [100, 140], reach: 3.5, carReach: 7,
+/** 🌅 THE FIRST JOB OF THE DAY (the owner via the coordinator, 2026-11-29: close the casual gap with levers that add
+ *  nothing on screen): the first earn job she finishes on a real day (a shift, a delivery, a ride, a lost item, the crew,
+ *  a photo, a family errand, a valet car) pays this on top — said in that job's own toast, never a toast of its own. Per-job
+ *  pays were raised ×1.25 the same day (same caps); tuned with scripts/tests3d/earnplay.js (casual ≈ 1.8–2× its before,
+ *  a mixed hour ≤ 2.3×). */
+export const FIRST_JOB = 100;
+
+export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
 export const SHIFTS = {
     pizza: {
@@ -95,30 +107,30 @@ export const SHIFTS = {
 // ── 📦 DELIVERIES (stage 3): Mr. Feldman at a rest area's depot needs a box taken to a shop in town (any player — his
 //    shop owners' wholesale is the other half of his stand). Paid when she reaches the shop's door: pay[0] … pay[1] by
 //    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day. ──
-export const DELIVERY = { perDay: 4, pay: [80, 120], quick: 240, slow: 600, reach: 4, carReach: 8 };
+export const DELIVERY = { perDay: 4, pay: [100, 150], quick: 240, slow: 600, reach: 4, carReach: 8 };
 // ── 🙋 RIDES IN TOWN (stage 3): now and then someone on the pavement waves for a ride while she drives in town; pull up
 //    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day. ──
-export const TOWN_RIDE = { perDay: 6, pay: [40, 60], every: [20, 45], ahead: [45, 110], quick: 60, slow: 180, pickup: 6, drop: 8, far: [110, 400], lose: 140 };
+export const TOWN_RIDE = { perDay: 6, pay: [50, 75], every: [20, 45], ahead: [45, 110], quick: 60, slow: 180, pickup: 6, drop: 8, far: [110, 400], lose: 140 };
 
 // ── stage 4: little things she runs into ──
 /** 👛 LOST & FOUND: now and then on foot in town, something lost lies on the pavement by a house; ✋ pick it up → take it
  *  to its owner's door (one chip + a beacon) → pay. perDay a real day. */
-export const LOST = { perDay: 3, pay: [40, 80], every: [30, 70], ahead: [12, 40], reach: 3.5, lose: 120,
+export const LOST = { perDay: 3, pay: [50, 100], every: [30, 70], ahead: [12, 40], reach: 3.5, lose: 120,
     things: [{ emoji: "👛", name: "wallet" }, { emoji: "🔑", name: "keys" }, { emoji: "🧤", name: "glove" }, { emoji: "📿", name: "tefillin bag" }, { emoji: "🧸", name: "teddy bear" }, { emoji: "👓", name: "glasses" }],
     thanks: ["My WALLET! I'd lose my head if it wasn't attached.", "You're an angel. A tall angel.", "Where was it?! …Don't tell my wife."] };
 /** 🔧 LEND THE CREW A HAND: a repair crew at work near her (features/repairs) → ✋ → a hand for a tip, once per job. */
-export const CREW = { perDay: 3, pay: [40, 60], r: 4,
+export const CREW = { perDay: 3, pay: [50, 75], r: 4,
     lines: ["Hold this. No, the OTHER end. Thanks, kid.", "Finally, someone who listens. Here, for your trouble.", "You've got good hands. Ever think about plumbing?"] };
 /** 📸 PHOTOS FOR THE PAPER: a card in 📱 💼 Jobs — the local paper wants a photo of a place in town; snap it (📱 📸 within
  *  `r` m of it) → pay. perDay a real day; the place changes each day. */
-export const PHOTO = { perDay: 2, pay: [60, 100], r: 45,
+export const PHOTO = { perDay: 2, pay: [75, 125], r: 45,
     paper: { midwood: "The Midwood Mensch", lakewood: "The Lakewood Scoop" },
     places: [{ spot: "cityhall", name: "City Hall" }, { spot: "bank", name: "the bank" }, { spot: "makolet", name: "the makolet" }, { spot: "pizza", name: "the pizza shop" }, { spot: "realty", name: "the realtor's" }, { spot: "clothes", name: "the clothes shop" }] };
 /** 👨‍👩‍👧 FAMILY ASKS: the family's own errands now pay a little (once each a real day, perDay of them): a stat → the line. */
-export const FAMILY = { perDay: 2, pay: [60, 100],
+export const FAMILY = { perDay: 2, pay: [75, 125],
     stats: { yeshivaLunches: "🥪 Yossi's mother sends a thank-you.", familyCircle: "👩‍👧 Fayge slips you something for the help." } };
 /** 🔑 WEDDING VALET at the Avenue M Ballroom (Midwood, on its wedding evenings — features/family › hallNow): ✋ the VALET
  *  podium → a guest's car pulls up → ✋ take the keys → park it at the marked kerb around the block → 20 a car, perNight. */
-export const VALET = { perNight: 5, pay: 20, around: [55, 90], reach: 6, lose: 260,
+export const VALET = { perNight: 5, pay: 25, around: [55, 90], reach: 6, lose: 260,
     hand: ["Keys. Don't scratch it. It's leased.", "Park it gentle, sweetheart, it's older than you.", "The car's new. The marriage is new. Be careful with both."],
     done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."] };
