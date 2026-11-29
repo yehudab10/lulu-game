@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -101,6 +101,14 @@ async function body(t, pages) {
   // (any narrowing on her screen counts — a work zone of her own may be out there too)
   const merged = await A.until(`ctx.roadevents.funnels().some(f => [...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && f.s - c.s > 2 && f.s - c.s < f.len - 20 && f.lanes.some(l => Math.abs(l - c.d) < 0.3) && c.speed <= f.speed + 0.5))`, "A: a shared car through the toll's open booth", 60000);
   t.check("C2: at a toll the shared cars merge into the open booth's lane and slow down", merged, JSON.stringify(await g(`({ f: ctx.roadevents.funnels(), cars: [...ctx.party._debug.traffic.cars.values()].filter(c => c.dir > 0).map(c => [Math.round(c.s - ctx.car.s), +c.d.toFixed(2), +c.speed.toFixed(1)]) })`)));
+  // ── STAGE C3: the law on the shared highway — the same cruisers in the traffic and the same planned speed traps for both ──
+  const T1 = await g(`Math.round(ctx.worldClock.now())`);
+  const copsA = await g(`ctx.party._debug.trafficAt(${T1}, 0, ${LAP}).filter(c => c.kind === "cop").map(c => [c.key, ${LM}(c.s)])`);
+  const copsB = await B.game(`ctx.party._debug.trafficAt(${T1}, ${LAP}, ${2 * LAP}).filter(c => c.kind === "cop").map(c => [c.key, ${LM}(c.s)])`);
+  t.check("C3: cruisers in the shared traffic — the same ones in the same places on both screens (the whole lap)", copsA.length >= 1 && JSON.stringify(copsA.sort()) === JSON.stringify(copsB.sort()), JSON.stringify({ a: copsA.slice(0, 4), b: copsB.slice(0, 4), n: copsA.length }));
+  const trA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
+  const trB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
+  t.check("C3: the speed traps come from the world's plan — the same spots on both screens", trA.length >= 1 && JSON.stringify(trA) === JSON.stringify(trB), JSON.stringify({ a: trA.slice(0, 4), b: trB.slice(0, 4), n: trA.length }));
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));

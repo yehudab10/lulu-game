@@ -476,9 +476,10 @@ function tickSpawn(dt) {
     L.spawnT.copHide = rand(c.every[0], c.every[1]);
     return Math.random() < c.chance;
 }
-export function spawnTrap(sAhead = 240, side = Math.random() < 0.5 ? -1 : 1) {
+export function spawnTrap(sAhead = 240, side = Math.random() < 0.5 ? -1 : 1, sAt = null) {
     const road = ctx.world.road, car = ctx.car;
-    const s = car.s + (downLap() ? -sAhead : sAhead), dCop = side * rand(11.5, 13);
+    // (sAt: a fixed spot — the shared highway's road plan puts its traps where everyone meets them)
+    const s = sAt != null ? sAt : car.s + (downLap() ? -sAhead : sAhead), dCop = side * rand(11.5, 13);
     const hides = ["bush", "tree"];
     if (models.lawBillboard) hides.push("billboard");
     const hide = pick(hides);
@@ -652,6 +653,31 @@ function updatePatrols(dt, controlsOn) {
             }
         } else u.spot = Math.max(0, u.spot - dt * 1.5);
     }
+}
+
+// ── 🛣️ the shared highway's cruisers (party/traffic.js — a "cop" kind in the world's traffic, the same on every screen) ──
+// One that sees her speeding does what a patrol does: a WARNING first, a chase if she keeps it up. The chase is hers (her
+// own units — everyone near her sees it through multiplayer's d.ch); the shared cruiser itself drives on.
+const SHARED_SPOT = new Map();
+function sharedPatrols(dt) {
+    const car = ctx.car;
+    if (!canPounce()) { SHARED_SPOT.clear(); return; }
+    for (const c of ctx.traffic.cars) {
+        if (c.kind !== "cop" || !c.data || typeof c.data.party !== "string") continue;
+        const key = c.data.party, dist = Math.hypot(c.x - car.pos.x, c.z - car.pos.z);
+        let spot = SHARED_SPOT.get(key) || 0;
+        if (dist < 34 && (dist < 15 || clearLine(c.x, c.z, c.s, c)) && speeding()) {
+            spot += dt * copMul("copLook");
+            if (spot > 0.7) {
+                spot = 0;
+                const r = notice("SPEEDING", { msg: "🚨 PATROL!", warn: pick(WARN_LINES.patrol), src: c, amount: reckless() ? 1 : TUNE.susWarn });
+                SHARED_SPOT.set(key, 0);
+                if (r === "chase") return;
+            }
+        } else spot = Math.max(0, spot - dt * 1.5);
+        SHARED_SPOT.set(key, spot);
+    }
+    if (SHARED_SPOT.size > 40) SHARED_SPOT.clear();
 }
 
 // ── the pursuit ──────────────────────────────────────────────────────────
@@ -1016,11 +1042,15 @@ export function spook() {
 function updateRandom(dt, controlsOn) {
     const G = ctx.G;
     if (!controlsOn || !ctx.enabled("law") || L.hold > 0 || calm()) return;
+    // 🛣️ online on the shared highway the traps come from the world's road plan (roadevents/party.js) and the patrols are
+    // cruisers IN the shared traffic (everyone sees the same ones) — so not this screen's own dice
+    const shared = !!(ctx.party && ctx.party.worldRoad && ctx.party.worldRoad());
     // hidden traps
-    if (config.traps && tickSpawn(dt) && G.runTime > 15 && !L.chase && L.traps.length < 2) spawnTrap();
+    if (config.traps && !shared && tickSpawn(dt) && G.runTime > 15 && !L.chase && L.traps.length < 2) spawnTrap();
     // patrol cars cruising the road (rare)
     const patrols = L.units.filter(u => u.mode === "patrol").length;
-    if (config.patrols && G.runTime > 20 && !L.chase && patrols < 1 && Math.random() < dt * 0.03) spawnPatrol({ k9: false });
+    if (config.patrols && !shared && G.runTime > 20 && !L.chase && patrols < 1 && Math.random() < dt * 0.03) spawnPatrol({ k9: false });
+    if (config.patrols && shared && !L.chase) sharedPatrols(dt);
     // the APB: somebody phones in a speeder. Only while she IS speeding (driving clean, nobody calls), and it
     // goes through the same warning step: a first complaint is a warning, a second (or a warning already live)
     // puts out a call-in — a cruiser comes looking, it doesn't appear on her bumper.

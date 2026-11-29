@@ -181,9 +181,9 @@ export const law = {
     config,
     /** Park a hidden speed-trap cruiser `ahead` metres up the road (another feature wants a cop around: underworld's
      *  "lead the bad guy past a cop"). Never mid-chase / in a town. → bool */
-    trap(ahead = 300, side) {
+    trap(ahead = 300, side, at = null) {
         if (L.chase || !ctx.car || (ctx.town && ctx.town.active)) return false;
-        try { return !!spawnTrap(ahead, side === undefined ? (Math.random() < 0.5 ? -1 : 1) : side); } catch (e) { console.error("[law] trap", e); return false; }
+        try { return !!spawnTrap(ahead, side === undefined ? (Math.random() < 0.5 ? -1 : 1) : side, at); } catch (e) { console.error("[law] trap", e); return false; }
     },
     /** Wipe a live ⚠️ WARNING (a "donation" made it disappear). → bool (there was one) */
     clearWarning() { const had = L.sus > 0.04; L.sus = 0; return had; },

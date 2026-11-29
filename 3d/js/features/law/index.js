@@ -48,6 +48,8 @@ const DRIVING = new Set(["playing", "intro", "wrecked", "arriving"]);
 // ── boot: our cops replace the core's built-in parked speed traps ────────
 on("boot", () => {
     ctx.world.config.speedTraps = false;
+    // 🛣️ online, now and then a cruiser in the world's shared traffic (the same on every screen; cops.js sharedPatrols)
+    if (ctx.party && ctx.party.addTrafficKind) ctx.party.addTrafficKind("cop", 0.035, () => !!(ctx.party.worldRoad && ctx.party.worldRoad()) && ctx.enabled("law"));
     ensureCopModels();   // the officer, K9, missile, chopper, billboard — small, loaded in the background
 });
 

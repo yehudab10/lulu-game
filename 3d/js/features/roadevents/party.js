@@ -33,6 +33,7 @@ const BIG = {
     //  through its open booths — party/traffic.js funnels)
     train: { ev: "train", lead: 950 },
     toll: { ev: "toll", lead: 950 },
+    trap: { ev: "trap", lead: 520, law: true },     // (law's hidden speed trap — ctx.law.trap at the planned spot)
 };
 // a crossing's timetable: a freight every TRAIN_EVERY, each crossing on its own beat (ms of the world clock)
 const TRAIN_EVERY = 150000;
@@ -62,6 +63,7 @@ on("boot", () => {
         gas: A => (full(A) ? 0.6 : 0),
         train: A => (A && A.world ? 0.5 : 0),      // (the world's plan only: a party's conveyor has no queue)
         toll: A => (A && A.world ? 0.4 : 0),
+        trap: A => (A && A.world ? 0.45 : 0),
     });
 });
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
@@ -125,6 +127,12 @@ hook("update", (dt, _P, controlsOn) => {
         if (!sl || sl.id !== "roadevents" || P.done.has(sl.key)) continue;
         const B = BIG[sl.kind];
         if (!B || car.s < sl.s - B.lead || car.s > sl.s - 120) { if (B && car.s > sl.s - 120) P.done.add(sl.key); continue; }
+        if (B.law) {        // a speed trap: law parks it (the cover + where it faces seeded — the same for everyone)
+            P.done.add(sl.key);
+            if (ctx.law && ctx.law.trap && ctx.enabled("law")) { try { PL.seeded("trap:" + sl.key, () => ctx.law.trap(0, sl.side, sl.s)); } catch (e) { console.error("[roadevents] trap", e); } }
+            P.log.push({ key: sl.key, ev: "trap", s: Math.round(sl.s * 10) / 10 });
+            continue;
+        }
         if (!modelsReady(B.ev)) continue;
         const o = { s: sl.s, side: sl.side };
         if (sl.kind === "train") { o.rand = PL.rng("train:" + sl.key); o.at = trainAt(((sl.s % LAP) + LAP) % LAP); }

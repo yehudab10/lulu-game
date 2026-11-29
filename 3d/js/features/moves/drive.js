@@ -335,7 +335,8 @@ function bootTick() {
 
 // ── PIT maneuver (on a cruiser's crash with Lulu — or a heist getaway car's) ──
 // (data.pit: another feature's car that can be PIT'd too — features/heist's getaway car)
-const isCop = c => !!c && ((c.data && (c.data.law || c.data.pit)) || c.kind === "cop" || c.kind === "lawK9car");
+// (not a SHARED cruiser — the world's traffic: it never spins on one screen only)
+const isCop = c => !!c && !(c.data && (typeof c.data.party === "string" || c.data.partyClaim)) && ((c.data && (c.data.law || c.data.pit)) || c.kind === "cop" || c.kind === "lawK9car");
 function tryPit(e) {
     const c = e.car, car = ctx.car, P = TUNE.pit;
     const imp = e.impact || 0;
