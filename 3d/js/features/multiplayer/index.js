@@ -25,7 +25,7 @@ import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
-import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen } from "./ghosts.js";
+import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";
 import { tone } from "../parking/sfx.js";
 
@@ -154,6 +154,9 @@ function myPose() {
     { let cl = null; try { cl = ctx.party && ctx.party.worldClaimList ? ctx.party.worldClaimList() : null; } catch (e) { cl = null; } me.cl = cl; }
     // in a police chase: her heat (law's stars) — everyone near her draws the cruisers on her tail (ghosts.js chaseTick)
     me.ch = MP.testHeat ? Math.min(5, MP.testHeat | 0) : ctx.law && ctx.law.chasing ? Math.max(1, Math.min(5, ctx.law.wanted | 0)) : 0;   // (MP.testHeat: tests)
+    // 🎭 her encounter's cars near her (≤ 3, within 110 m): strangers see them as puppets around her (net.js ENC_KINDS) — not
+    // in a group (friends get the group's own presence), not law's units (the chase above draws those)
+    me.ec = !(ctx.party && ctx.party.active) && !foot ? encounterCars() : null;
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
     // height; all zero (a plain walk in her own clothes) isn't sent
     { const F = foot ? ctx.foot : null, f = F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null;
@@ -335,7 +338,26 @@ export function setOnline(on) {
     else AMB.t = 0;
     emit("mp:online", { on: !!on });
 }
+function encounterCars() {
+    const car = ctx.car, tr = ctx.traffic;
+    if (!car || !tr || !car.pos) return null;
+    const list = [];
+    for (const c of tr.cars) {
+        const D = c.data || {};
+        if (D.party || D.partyClaim || D.law || D.spawned) continue;
+        const ki = N.ENC_KINDS.indexOf(c.kind);
+        if (ki < 0 || (c.kind === "cop" && !(D.underworld || D.heist))) continue;
+        const dx = c.x - car.pos.x, dz = c.z - car.pos.z, d2 = dx * dx + dz * dz;
+        if (d2 < 110 * 110 && Number.isFinite(dx) && Number.isFinite(c.h)) list.push({ ki, dx, dz, h: c.h, d2 });
+    }
+    if (!list.length) return null;
+    list.sort((a, b) => a.d2 - b.d2);
+    const out = [];
+    for (const e of list.slice(0, 3)) out.push(e.ki, Math.round(e.dx * 10), Math.round(e.dz * 10), Math.round((((e.h % 6.2832) + 6.2832) % 6.2832) * 100));
+    return out;
+}
 ctx.mp.setOnline = setOnline;
+ctx.mp.encDebug = encDebug;             // (tests: the other players' encounter puppets drawn here)
 ctx.mp.peersIn = N.peersIn;
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.

@@ -175,6 +175,13 @@ async function body(t, pages) {
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));
+  // ── SHARED EVERYTHING B: A's encounter car (a crooked cop on her tail) is drawn on B's screen as a puppet beside A's ghost ──
+  await g(`(window.__enc = ctx.traffic.add("cop", ctx.car.s - 18, ctx.car.d, 1, 0, { keep: true, noNearMiss: true, data: { underworld: "test", local: true } }), true)`);
+  const encSeen = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "cop")`, "B: A's encounter car drawn on B's screen", 30000);
+  const encInfo = await B.game(`ctx.mp.encDebug()`);
+  t.check("B: A's encounter car is drawn on B's screen (her business: a puppet, no car in B's traffic)", encSeen && await B.game(`!ctx.traffic.cars.some(c => c.data && c.data.underworld === "test")`), JSON.stringify(encInfo));
+  await g(`(ctx.traffic.remove(window.__enc), true)`);
+  t.check("B: …and gone once A's encounter is over", await B.until(`!(ctx.mp.encDebug() || []).length`, "B: A's encounter puppet gone", 30000));
   // ── HOLD BACK: A stopped in the slow lane — the shared cars coming up behind her hold back instead of hitting her ──
   await g(`(window.__crashes = [], L3.on("crash", e => window.__crashes.push({ fault: e.fault, impact: +e.impact.toFixed(1), shared: !!(e.car && e.car.data && e.car.data.party) })), true)`);
   const HELD = `[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && Math.abs(c.d - ctx.car.d) < 1 && (ctx.car.s - c.s) > 3 && (ctx.car.s - c.s) < 20)`;

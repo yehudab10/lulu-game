@@ -487,6 +487,13 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   the same 100 s blocks: ❄️ snow in some clear blocks on Chanukah, 🌈 a rainbow after rain, the wind's direction, the fair
   clouds, and ⚡ lightning — a strike time per 8 s slot in a heavy rain and a point in the 800 m cell, so neighbours see the
   same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).
+- **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
+  (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
+  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 cars within 110 m, each
+  `[ENC_KINDS index, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc` —
+  a fixed list of kinds, never free text; not in a group, not law's own units — `d.ch` draws those). Whoever's near draws them
+  as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
+  earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

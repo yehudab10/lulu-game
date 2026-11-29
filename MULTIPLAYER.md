@@ -437,7 +437,9 @@ offline, or on an old relay, everything below falls back to how it was.
   the 🚂 crossings (a world-clock timetable), the 🎫 tolls (seeded open booths) and the 📸 speed traps, and 🚓 cruisers drive
   in the shared traffic (a `cop` kind). Shared cars queue at the road's stops and merge through its funnels. Shared
   everything (step A): the world plan's cameos + payphones / job boards, school buses / ambulances / steamrollers / drunk
-  drivers in the world's traffic, wrecks + breakdowns on the shoulder — all nothing sent.
+  drivers in the world's traffic, wrecks + breakdowns on the shoulder — all nothing sent. Her encounter's cars (a rager,
+  gang cars, a crooked cop, a getaway car, the cab's mark, Avigail's coupe) ride on her update as `d.ec` (≤ 3 ×
+  `[kind index, dx×10, dz×10, heading×100]`; kinds: net.js `ENC_KINDS`) → puppets on the screens near her.
 
 ### Step 3 — rooms by place (live since 2026-11-28, `place: 1` in /world/config; approved on the Free plan)
 
