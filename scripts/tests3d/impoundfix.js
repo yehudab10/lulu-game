@@ -105,12 +105,85 @@ module.exports = {
       await t.frames(30);
       t.check(`inside: the camera rises over the fence — the whole lot in view (${(+camY).toFixed(1)} m up)`, (await g(`ctx.camera.position.y`)) > 6);
       t.check("…she starts somewhere nobody's looking, with a moment to get her bearings", await g(`${D}.BR.run.grace > 0 || ${D}.BR.meter === 0`));
+      // the lights are drawn where they look: a point inside each drawn fan (2 m along it) is seen by that light
+      const fanOk = await g(`(() => { const B = ${D}.BR, A = ${D}.brk, out = {}; for (const [k, o, who] of [["guard", B.fanG, "guard"], ["camera", B.fanC, "camera"]]) {
+          o.updateMatrixWorld(true); const c = o.localToWorld(new o.position.constructor(0, 0, 2)); const s = A.seen(c.x, c.z, false); out[k] = s; } return out; })()`);
+      t.check(`the lights are drawn where they look (a point inside each drawn cone is seen by it: ${JSON.stringify(fanOk)})`, fanOk.guard === "guard" || fanOk.camera === "camera", JSON.stringify(fanOk));
       await pic("inside-the-lot");
       // back out the way she came: at the panel, ✋
       await g(`(() => { const R = ${D}.BR.run, F = ctx.foot.debug.F; R.x = F.pos.x; R.z = F.pos.z; return true; })()`);
       await t.tap(0); await t.frames(6);
       t.check("…and back out: the same squeeze", await g(`!!(${D}.BR.run && ${D}.BR.run.sq && ${D}.BR.run.sq.dir === "out")`));
       await t.until(`!${DU}.BR.run && __lulu3d.ctx.foot.phase === "walk"`, "out on the pavement, walking", 6000);
+    });
+    // ════ FAIR: a careful player (a bot that only uses the stick + ✋, like a person) wins most first tries of the day ════
+    if (want("fair")) await step("fair", async () => {
+      await t.L(`window.__impBot = (() => {
+        const ctx = __lulu3d.ctx, D = ctx.impound.debug, B = D.BR, A = D.brk, R = B.run;
+        const st = window.__impBotS || (window.__impBotS = { i: 0, wait: 0 });
+        if (!R) { const e = D.log.filter(e => e.ev === "breakin" && e.phase === "end").slice(-1)[0]; return { done: true, how: e && e.why }; }
+        if (R.sq) return { x: 0, y: 0 };
+        const b0 = A.bays()[0], cl = A.local(b0.x, b0.z), me = A.local(R.x, R.z);
+        const side = cl.u < 0 ? -1 : 1, lane = Math.max(-5.2, Math.min(5.2, cl.u + side * 2.7));
+        const W = [{ f: 5.0, u: lane }, { f: 1.9, u: lane }, { f: cl.f + 0.6, u: lane }, { f: cl.f, u: cl.u + side * 1.65 }];
+        const safeNow = !A.seen(R.x, R.z, R.crouch);
+        const brunoRight = ["walkR", "lookR", "snack"].includes(B.phase);
+        if (st.i >= W.length) {
+          // at her car: wire it when nobody's looking and Bruno's gone right (a careful player watches him)
+          if (R.wire > 0) return { x: 0, y: 0 };
+          return { x: 0, y: 0, tap: st.reckless || (safeNow && brunoRight && B.meter < 0.2) };
+        }
+        const w = W[st.i], dF = w.f - me.f, dU = w.u - me.u, dl = Math.hypot(dF, dU);
+        if (dl < 0.3) { st.i++; return { x: 0, y: 0 }; }
+        // crossing the aisle (leg 1 → 2) only while Bruno's on the right; any leg: the next metre must be dark
+        const ahead = k => { const p = A.at(me.f + dF / dl * k, me.u + dU / dl * k); return !A.seen(p.x, p.z, false); };
+        // (a careful player waits by the panel until Bruno heads right, then goes; crosses the aisle only while he's there)
+        let go = st.reckless || (ahead(0.5) && ahead(1.0) && B.meter < 0.3 && (st.i === 0 || brunoRight));
+        let dirF = dF / dl, dirU = dU / dl;
+        if (!safeNow && st.i > 0 && !st.reckless) { const p = W[st.i - 1]; const bf = p.f - me.f, bu = p.u - me.u, bl = Math.hypot(bf, bu) || 1; dirF = bf / bl; dirU = bu / bl; go = true; }      // (seen: back off)
+        if (!go) return { x: 0, y: 0 };
+        const p0 = A.at(0, 0), p1 = A.at(dirF, dirU), vx = p1.x - p0.x, vz = p1.z - p0.z;
+        const e = ctx.camera.matrixWorld.elements; let dx = -e[8], dz = -e[10]; const dlen = Math.hypot(dx, dz) || 1; dx /= dlen; dz /= dlen;
+        const rx = -dz, rz = dx;
+        return { x: vx * rx + vz * rz, y: -(vx * dx + vz * dz) };
+      })`);
+      const KEYS = ["purple", "orange", "blue", "green", "red", "gold", "ninja"];
+      await highway();
+      for (const mode of ["careful", "reckless"]) {
+      const N = mode === "careful" ? +(process.env.IMPFIX_TRIES || 6) : 6;
+      let wins = 0, spots = 0; const out = [];
+      for (let n = 0; n < N; n++) {
+        const cur = await g(`ctx.car.skinKey`), k = KEYS.filter(x => x !== cur)[n % (KEYS.length - 1)];
+        if (!(await g(`ctx.town.active && ctx.town.id === "lakewood"`))) { if (!await toLot("lakewood")) return; }
+        else if (!(await g(`ctx.foot.active && ctx.state === "footRun"`))) { await g(`(ctx.foot.start("droveOff", { noIntro: true, drivable: true }), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "fair: on foot", 8000); }
+        await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.cars.leaveAt("${k}", { kind: "impound", town: "lakewood", why: "tow" }), ${D}.SAVE.chaseDay = "", ${D}.SAVE.breakDay = "", window.__impBotS = { i: 0, reckless: ${mode === "reckless"} }, true)`);
+        await t.frames(30);
+        const P = await g(`(() => { const p = ctx.impound.panel(), sp = ctx.civic.spot("impound"); return { x: p.x, z: p.z, nx: sp.nx, nz: sp.nz }; })()`);
+        await standAt(P.x + P.nx * 1.5, P.z + P.nz * 1.5); await t.frames(20);
+        await t.tap(0);
+        if (!await t.until(`!!${DU}.BR.run`, `fair #${n + 1}: in through the panel`, 6000)) break;
+        let how = "time";
+        for (let f = 0; f < 2400; f += 3) {
+          const r = await t.L(`window.__impBot()`);
+          if (r.done) { how = r.how || "?"; break; }
+          await t.stick(r.x || 0, r.y || 0);
+          if (r.tap) { await t.stick(0, 0); await t.tap(0); }
+          else await t.frames(3);
+        }
+        await t.stick(0, 0);
+        const lk = await g(`${D}.log.filter(e => e.ev === "breakin" && e.phase === "look").length`);
+        if (lk > (global.__lk || 0)) spots++;
+        global.__lk = lk;
+        if (how === "clean") wins++;
+        if (how === "chase") { await g(`(ctx.foot.dropChase && ctx.foot.dropChase(), true)`); await t.frames(30); }
+        if (how === "time") await g(`(${D}.BR.run && ctx.foot.debug.F && (ctx.foot.debug.F.script = null), true)`);
+        out.push(`${k}:${how}`);
+        await t.frames(20);
+        if (await g(`ctx.state !== "footRun" && ctx.state !== "playing"`)) { out.push(`(stopped: ${await g("ctx.state")})`); break; }
+      }
+      if (mode === "careful") t.check(`a careful player gets her car out on the first try of the day most of the time (${wins}/${N}: ${out.join(" ")})`, wins >= Math.ceil(N * 0.6), out.join(" "));
+      else t.check(`…but it's still a game: a reckless one (straight at the car, never watching Bruno) gets spotted (${spots}/${N}: ${out.join(" ")})`, spots >= 1, out.join(" "));
+      }
     });
   },
 };

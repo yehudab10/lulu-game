@@ -32,7 +32,7 @@ import { CONTACT_EXTRAS } from "../cityhall/pay.js";
 import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
 import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
-import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
+import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
 import { SKINS } from "../../car.js";
 import { lapPlaces } from "../world/lapmap.js";
@@ -327,5 +327,5 @@ ctx.impound = {
     feeFor, payFor, whereLine, stage, dropSpot,
     /** The break-in (breakin.js): the loose panel's spot (world) · start it now (tests). */
     panel: panelSpot, breakIn: startBreakIn,
-    debug: { IM, SAVE, BR, BRG, get log() { return IM.log; } },
+    debug: { IM, SAVE, BR, BRG, brk: breakApi, get log() { return IM.log; } },
 };
