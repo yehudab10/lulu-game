@@ -437,7 +437,7 @@ offline, or on an old relay, everything below falls back to how it was.
   the 🚂 crossings (a world-clock timetable), the 🎫 tolls (seeded open booths) and the 📸 speed traps, and 🚓 cruisers drive
   in the shared traffic (a `cop` kind). Shared cars queue at the road's stops and merge through its funnels.
 
-### Step 3 — rooms by place (built on `ci/oneserver-place`; switched on only with `place: 1` in /world/config, after the owner moves to the Paid plan)
+### Step 3 — rooms by place (live since 2026-11-28, `place: 1` in /world/config; approved on the Free plan)
 
 | | what |
 |---|---|
@@ -446,4 +446,23 @@ offline, or on an old relay, everything below falls back to how it was.
 | client → `j` | `lo: 1` = a LISTENER: hears everything, isn't announced (`+` / `-`) or listed in hellos, doesn't count toward the cap (≤ 40 listeners); its `s` / `e` / `r` are dropped |
 | state | `d.sid` = a random session tag (8 chars, per page load): the same player across rooms (receivers key her `S:` + sid); `d.pl: 1` on the every-2-s copy in the old `lobby` (the bridge) — new copies ignore it there |
 | the game | `features/multiplayer/place.js` (room naming, the listener + bridge sockets), `net.js` (place mode: peers keyed by room / sid, prune on hello, splits on 4001, the kill switch back to `lobby`); `ctx.mp.room` stays `"lobby"` for the rest of the game, `ctx.mp.placeRoom` names the place room |
-| budget | ≈ +10 % for the lobby bridge (1 message / 2 s) while old copies exist + ≈ +15 % for new connections at highway speed (one per room change, ~3 per 2 km); listening itself is free |
+| budget | the lobby bridge (every 0.5 s + honks while an old copy is in the lobby, else every 10 s) + ≈ +15 % for new connections at highway speed (one per room change, ~3 per 2 km); listening itself is free |
+
+### Steps 4 + 5 — claims + room memory (`ci/oneserver-claims`; flags `claims` / `memory`, both 0 until the game side lands)
+
+Both ride on the room socket a player already has (any room, place rooms first). The relay only referees "who's first"
+and keeps small notes — coins / pay splits stay the game's own rules. Code: `server/world.mjs` › `RoomWorld` (shared by
+the worker and the local relay); tests `node server/test-claims.mjs`.
+
+| message | what |
+|---|---|
+| client → `c` | `{ t: "c", k, op: "take" \| "hold" \| "drop", d?, ttl?, s? }` — `k` = `a-z0-9:_` ≤ 32 (`rob:bankLW1`, `catch:bankLW1`, `veh:steam1`); `d` ≤ 256 B object; `ttl` ms (default 30 s, ≤ 60 s; `hold` renews); `s` = the page's claim SECRET (8–32 letters / digits, made once per page, never echoed) |
+| sender ← `ca` | `{ t: "ca", k, op, ok, by, until, st }` — `ok: false` = someone else holds it (`by`, `until` say who / till when) |
+| room ← `c` | `{ t: "c", k, by, d, until, st }` on every change; `by: null` = freed. When the holder leaves the room her claims end `grace` (20 s) later — the room hears the shorter `until` — unless she takes them back with the same secret (a reload, a new connection) |
+| client → `m` | `{ t: "m", k, d, ttl?, s? }` sets / replaces a NOTE (`d` ≤ 256 B, `ttl` default 10 min, ≤ 30 min); `{ t: "m", k, x: 1, s? }` clears it. Only its setter (same id or secret) may change it — anyone if `d.open === 1` |
+| sender ← `ma` | `{ t: "ma", k, ok, st }` |
+| room ← `m` | `{ t: "m", k, d, by, until, st }` — `d: null` = cleared |
+| hello | `h.c` = the live claims `[{ k, by, d, until }]`, `h.m` = the live notes `[{ k, d, by, until }]` (only when the flag is on and there are some) |
+| limits | claims: ≤ 8 held per player per room, ≤ 4 claim messages a second; notes: ≤ 10 live per player per room, ≤ 6 writes a minute, ≤ 64 per room (the one closest to running out makes room); listeners can't send either |
+| kept | claims in memory only (a room that restarts frees everything); notes saved as ONE storage value per room, ≤ 120 saves an hour per room (past that: memory only until the next allowed save) |
+| budget | each `c` / `m` = 1 incoming message (1/20 request); normal play ≈ 30 a player-hour ≈ +0.2 %; note saves count on `/world/usage` (`roomSaves`, their own free allowance of 100,000 rows written a day) |

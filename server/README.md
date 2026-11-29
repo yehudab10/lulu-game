@@ -186,6 +186,14 @@ Durable Objects are over the free allowance). Table: `world_usage` (one row per 
 requests; 14 days kept) — counts only, nothing about players. Message table: `MULTIPLAYER.md` › ONE SHARED WORLD.
 Tests: `node server/test-world.mjs` (`--url` for a deployment) + the game's `scripts/tests3d/worldclock.js`.
 
+**Steps 4 + 5 — claims + room memory** (`ci/oneserver-claims`, 2026-11-29; flags `claims` / `memory`): `RoomWorld` in
+`world.mjs`, used by both relays. A claim (`c`) is "first one wins" for a key, in memory only, ≤ 60 s (renewable), ended
+20 s after its holder leaves unless she takes it back with her page's secret. A note (`m`) is a small thing a room
+remembers (≤ 256 B, ≤ 30 min), saved as ONE storage value per room (`marks`), ≤ 120 saves an hour per room; the Board
+counts the saves in `world_saves` (one row per UTC day) and `/world/usage` reports them (`roomSaves`). Messages:
+`MULTIPLAYER.md` › Steps 4 + 5. Tests: `node server/test-claims.mjs` (local; `--url` = flags-off checks on a
+deployment; `--on <url>` = the flags-on checks against a worker run with the flags on, e.g. `wrangler dev`).
+
 ## Files
 
 - `mp-worker.js` — Cloudflare Worker + `Room` Durable Object (Hibernation API).
