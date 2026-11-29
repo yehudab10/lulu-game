@@ -4,15 +4,18 @@
 // Every number in data.js. Golden rule 5: each first pays ONCE for good; DAY_CAP coins a real day of them (past the cap
 // the first isn't recorded, so it pays on a later day). Never in Dina's mode; asleep in ?test unless &enable=earn.
 //
-// Stage 2 (shifts.js): 🕐 short paid shifts at real places — ctx.earnShifts.
+// Stage 2 (shifts.js): 🕐 short paid shifts at real places — ctx.earnShifts. Stage 3: 📦 deliveries from Feldman's depot
+// (deliveries.js — ctx.earnDeliveries), 🙋 rides in town (rides.js — ctx.earnRides).
 //
-// Service: ctx.earn { firsts(), today(), debug }. Events: earn:first { key, pay }, earn:shift { id, phase, why, pay }.
+// Service: ctx.earn { firsts(), today(), debug }. Events: earn:first { key, pay }, earn:shift { id, phase, why, pay }, earn:job { kind, phase, pay }.
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS } from "./data.js";
 import "./shifts.js";            // 🕐 stage 2: short paid shifts at real places in town (HELP WANTED signs + 📱 💼 Jobs)
+import "./deliveries.js";        // 📦 stage 3: Feldman's depot → a box to a shop in town
+import "./rides.js";             // 🙋 stage 3: someone on the pavement waves for a ride in town
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 if (!E.since) { E.since = Date.now(); saveSoon(); }

@@ -57,6 +57,27 @@ export const SHIFTS = {
         go: "Four boxes. The truck's at the kerb.", tick: "Box in!", done: "All four. He says you lift like his brother-in-law. It's a compliment.",
         late: "Too slow. The driver took the last box back. No pay this time.",
     },
+    bakery: {
+        spot: "bakery", emoji: "🥖", name: "Bakery shift", kind: "doors", n: 3, secs: 190, far: [30, 220],
+        blurb: "Take 3 fresh challahs to houses in town.",
+        ask: "Three orders, one of me, and the oven's on. Take the challahs?",
+        go: "Three challahs. Don't squash them.", tick: "Challah delivered!", done: "Three challahs, not one squashed. She gives you a look of respect.",
+        late: "The challahs went cold. She sells them as day-old. No pay this time.",
+    },
+    clothes: {
+        spot: "clothes", emoji: "👗", name: "Clothes shop shift", kind: "boxes", n: 3, secs: 90,
+        blurb: "Carry the new stock in from the van.",
+        ask: "The new season's here. In three boxes. On the pavement. Help?",
+        go: "Three boxes. Mind the hangers.", tick: "Box in!", done: "All in. She says the new season can start now.",
+        late: "Too slow. The van left with the last box. No pay this time.",
+    },
+    realty: {
+        spot: "realty", emoji: "🏘️", name: "Open house flyers", kind: "doors", n: 3, secs: 170, far: [25, 180],
+        blurb: "Put open-house flyers through 3 doors.",
+        ask: "Open house on Sunday. Three doors. Smile at the neighbours, they're future buyers.",
+        go: "Three flyers. Look friendly.", tick: "Flyer in!", done: "Three doors. One neighbour asked the price. That's a lead!",
+        late: "Out of time. Sunday's flyers are late now. No pay this time.",
+    },
     cityhall: {
         spot: "cityhall", emoji: "📮", name: "Flyer shift", kind: "doors", n: 3, secs: 170, far: [25, 160],
         blurb: "Put the mayor's flyer through 3 doors nearby.",
@@ -65,3 +86,11 @@ export const SHIFTS = {
         late: "Out of time. The flyers go in the recycling. No pay this time.",
     },
 };
+
+// ── 📦 DELIVERIES (stage 3): Mr. Feldman at a rest area's depot needs a box taken to a shop in town (any player — his
+//    shop owners' wholesale is the other half of his stand). Paid when she reaches the shop's door: pay[0] … pay[1] by
+//    how quickly (full pay within `quick` seconds, the least after `slow`). perDay a real day. ──
+export const DELIVERY = { perDay: 4, pay: [80, 120], quick: 240, slow: 600, reach: 4, carReach: 8 };
+// ── 🙋 RIDES IN TOWN (stage 3): now and then someone on the pavement waves for a ride while she drives in town; pull up
+//    beside them (slow), then drop them at their door. pay[0] … pay[1] by how quickly. perDay a real day. ──
+export const TOWN_RIDE = { perDay: 6, pay: [40, 60], every: [35, 70], ahead: [45, 110], quick: 60, slow: 180, pickup: 6, drop: 8, far: [110, 400], lose: 140 };

@@ -171,6 +171,7 @@ function end(why) {
     } else if (why === "late") H.toast(`${S.emoji} ${S.late}`, "", { key: "earn:shift", prio: 3 });
     else if (why) H.toast(`${S.emoji} Shift's off: ${why}`, "", { key: "earn:shift", prio: 3 });
     emit("earn:shift", { id: cur.id, phase: why === "done" ? "done" : "off", why, pay });
+    emit("earn:job", { kind: "shift", id: cur.id, phase: why === "done" ? "done" : "off", pay });
     return pay;
 }
 
