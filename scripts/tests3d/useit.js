@@ -8,7 +8,7 @@
 //   TOWN     the bank's ATM, Lakewood's gold minivan, the mayor's statue (both towns): prompt, animation, effect once
 module.exports = {
   name: "useit",
-  query: "&enable=useit,foot,streets,town,law,seasons,world",
+  query: "&enable=useit,foot,streets,town,law,seasons,world,openworld,rides",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -227,6 +227,12 @@ module.exports = {
       const c1 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
       t.check(`…paid (1 coin: ${c0} → ${c1}) and the kerb's covered for Malka`, (c0 - c1 === 1 || (c1 - c0 + 1) % 12 === 0) && await g(`ctx.useit.meterPaid(${mt.x}, ${mt.z})`), JSON.stringify({ c0, c1 }));
       await t.shot("useit-meter-midwood");
+    }
+    // 🚏 offline (no world clock here): the city bus still rides its loop on the device's clock — shelters, timetable, no AI twin
+    if (await t.until(`!!__lulu3d.ctx.useit.debug.bus.busLoop() && __lulu3d.ctx.useit.debug.bus.B.shelters.length === 2`, "offline: the bus loop + its two shelters", 30000)) {
+      const off = await g(`(() => { const b = ctx.useit.debug.bus; return { solo: ctx.openworld.soloBus(), eta: [b.eta(0), b.eta(1)], txt: b.B.shelters.map(s => s.last),
+          ai: ctx.town.debug.C ? ctx.town.debug.C.cars.filter(c => c.kind === "town_citybus" && !c.data.town.hazard && !c.data.town.own && Math.hypot(c.x - ctx.car.pos.x, c.z - ctx.car.pos.z) > 70).length : 0 }; })()`);
+      t.check(`offline: the bus stops' timetables count down (${off.txt.join(" · ")}) and the town runs no AI city bus far off`, off.solo && off.eta.every(e => isFinite(e)) && off.txt.every(Boolean) && off.ai === 0, JSON.stringify(off));
     }
     // 🌿 a sukkah (a Sukkos preview: Midwood's front yards)
     await g(`(ctx.seasons && ctx.seasons.debug.season("sukkos", 2), true)`);
