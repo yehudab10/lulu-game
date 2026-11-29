@@ -180,7 +180,7 @@ ctx.party = {
     claimPose: (key, Tms) => T.claimPose(key, Tms, {}),
     /** A special vehicle joins the SHARED traffic now and then (rides' fleet, streets' coupe): call at boot (the same
      *  order on every screen). w = its share of all cars; on() → is it on (a feature switch, the same on every screen). */
-    addTrafficKind: (kind, w, on) => T.addKind(kind, w, on),
+    addTrafficKind: (kind, w, on, opts) => T.addKind(kind, w, on, opts),
     /** Friends' cars as this screen draws them (for cosmetic contact: streets' props): [{ x, z, vx, vz }]. */
     friendCars() { const out = []; for (const rc of R.cars.values()) if (rc.shown && !rc.foot) out.push({ x: rc.x, z: rc.z, vx: rc.vx, vz: rc.vz }); return out; },
     displayName: uid => displayName(uid),
@@ -206,7 +206,7 @@ ctx.party = {
         xk: () => JSON.parse(JSON.stringify(N.xk)),
         dash: () => DASH.spots,
         bbPlan: () => [...BB.plan].filter(([k, p]) => p).map(([k, p]) => `${k}:${p.s.toFixed(1)}:${p.side}:${p.id}`),
-        traffic: T.PT, trafficAt: T.trafficAt, trafficLive: T.trafficLive, claimPose: T.claimPose },
+        traffic: T.PT, trafficAt: T.trafficAt, trafficLive: T.trafficLive, claimPose: T.claimPose, honkAt: T.honkAt },
 };
 PLAN.install(ctx.party);      // rng / seeded / h01 / road (the seeded road plan: plan.js)
 
@@ -973,6 +973,13 @@ function herRoad() {
     if (F && F.active && F.pos && ctx.world && ctx.world.road) { const n = ctx.world.road.nearest(F.pos.x, F.pos.z, car.s, {}); return { s: n.s, d: n.d }; }
     return { s: car.s, d: car.d };
 }
+// 🛣️ honks on the shared highway: hers + the ones the room hears (traffic.js honkAt — a flinch inside the lane, the same everywhere)
+on("honk", () => { if (T.PT.world && ctx.car && !(ctx.foot && ctx.foot.active)) T.honkAt(ctx.car.s, ctx.car.d); });
+on("mp:honk", ({ peer }) => {
+    const W = peer && peer.w;
+    if (!T.PT.world || !W || W.z !== "" || !ctx.car || !Number.isFinite(W.ca) || !Number.isFinite(W.cb)) return;
+    T.honkAt(T.lapNear(W.ca, ctx.car.s), W.cb);
+});
 function worldRoadTick(dt) {
     const want = worldRoadWanted();
     // (a blink of the clock / a place-room reconnect keeps it for 3 s; a town or a party activity ends it at once)

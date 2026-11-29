@@ -466,6 +466,46 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   built from it like a party's (their solo timers stand down online; Avigail's coupe and the phone's own ring stay hers); the
   world plan gives no slots to a roadside Avigail (she's at her house — features/family) or to paint garages (their solo booths
   are already at fixed spots, the same for everyone).
+- **The road's own vehicles (step A1):** online the world's traffic carries 🚌 school buses, 🚑 ambulances (siren + lights),
+  🚧 steamrollers and 🍺 drunk drivers (`roadevents/shared.js` › `WORLD_KINDS`, through `ctx.party.addTrafficKind(kind, w,
+  on, opts)`). `opts` are new in party/traffic.js: `v` — a SLOW mover's own speed (the slots' second look in `trafficAt`
+  finds it where its speed puts it; the cars coming up behind it in its lane merge round it — `PT.moverF`, a moving funnel);
+  `dir` — only in lanes going that way; `weave` — a lateral drift that's a pure function of the clock. The scheduler's own
+  ice-cream truck / school bus / convoy / ambulance / steamroller / fender benders stand down online (`index.js` ›
+  `WORLD_OWN`; rides' off-duty ice-cream truck, ambulance, bus and taxi were already in the world's traffic). What one asks
+  of HER stays hers: the ambulance held behind her → "pull aside", and +50 when she clears it (≤ 5 an hour).
+- **Wrecks + breakdowns (step A2):** online the world plan's smalls add, on our side's shoulder, a 💥 wreck (two cars nose to
+  tail, the drivers arguing and maybe a cop — `fenderBender(a, b, { parked, rand })`, its scene seeded) or a 🔧 breakdown
+  (hazards on, the hood smoking — `malfunction` with `parked`), at the same lap metre for everyone (`roadevents/party.js` ›
+  `smallsAt`, its own dice `re2:` so the other picks never move). Nothing in the lanes: the shared cars drive on.
+- **One date + the sky's details (step A3):** online `ctx.worldDate()` (multiplayer) is New York's calendar day + wall time
+  from the relay's clock, as a Date whose local fields read New York's (offline: the device's date). It's for what two
+  players standing together would otherwise see differently: the mayor's edict of the day (when she hasn't struck it down),
+  the protest topic, city hall's hour, the yeshiva street's "sometimes" (stares, the OTD guys), the storefronts' weekly
+  COMING SOON, life's season / cold. LEFT LOCAL on purpose (the owner): the Jewish calendar — Shabbos, Yom Tov, the
+  holidays, candle-lighting, the seasons decor, parody days' never-on-Shabbos rule, the Friday bakery steam — follows the
+  player's own date and place, never a server's time zone; and her own once-a-day caps (gifts, hearings, fees, the shul's
+  lollipop). Homes' day key is the town-engine agent's (it can call `ctx.worldDate()`). `ctx.mp.worldSky` adds the sky's details from
+  the same 100 s blocks: ❄️ snow in some clear blocks on Chanukah, 🌈 a rainbow after rain, the wind's direction, the fair
+  clouds, and ⚡ lightning — a strike time per 8 s slot in a heavy rain and a point in the 800 m cell, so neighbours see the
+  same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).
+- **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
+  (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
+  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 cars within 110 m, each
+  `[ENC_KINDS index, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc` —
+  a fixed list of kinds, never free text; not in a group, not law's own units — `d.ch` draws those). Whoever's near draws them
+  as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
+  earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
+- **Honks (step C):** a honk on the shared highway makes the shared cars 4–30 m ahead of the honker in her lane flinch — a
+  sway of ≤ 0.55 m inside their OWN lane for 1.4 s, to the side their key picks (party/traffic.js `honkAt`; ai's `D.flinch`).
+  Her own honk + every honk the room already hears (multiplayer's rate-limited "honk" event → party's `mp:honk`), so the
+  same cars sway the same way on every screen near, at 0 extra messages. It can't slow a car, move it out of its lane or into
+  anyone — not a griefing tool.
+- **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
+  `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
+  walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
+  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
@@ -2466,6 +2506,31 @@ stable per-real-day chance) — warm, funny, they ask after yeshiva names; no ca
 (the campus, the wave by depth, the cast) + `yeshiva2` (the other days, the hours, the errand, L.S.D., OTD, layouts) incl. a
 banned-content scan (nothing holy as a joke, no contempt); lines in `data.js`. 13+: vaping + a bottle are only light, cartoonish
 background references (see AGENTS.md roadmap 45 for the rating note).
+**The yeshiva, round 2 (ci/yeshiva2 — the owner, 2026-11-28: "Bmg is too empty and glitchy. Needed to be improved"):** the QA
+before / after pictures are `docs/qa/yeshiva2-before-*` / `-after-*`. **Glitches fixed:** she came in 10 m inside facing the
+street door (0 bochurim on screen) → in at the door facing the hall (`build`: position + `rotation.y = π`; a spot's ry only reads
+back within ±90°); the arch wall that hid the hall (and put half a phone of beige wall in the shot) → a COLONNADE (two columns
+under a beam; the coffee room + the stair bay keep their own back walls); rigs half a seat off, inside the next seat / the
+stairs → on their real seats, the vaper on a step; leaving any building said jail's "Free… and on foot" → `FOOT_EXIT_QUIPS`
+has a neutral line. **Packed** (`crowd.js`): every seat of every table (weekday 94 %, shiur 98 %, Friday 66 % — thinner, never
+empty) + standing groups (the lobby, the aisle ends, the pillars, the coffee queue) — ≈ 370 bochurim as ~8 InstancedMeshes
+(sitting / standing bodies, heads with hair, hats, an arm for the ones who need one, an open book per seat, a turning page,
+a phone): they sway over the Gemara, chavrusas lean in and gesture, thumbs go, pages turn, the shiur nods; far + calm ones
+update every 3rd frame; standers have small colliders; two of the cast (the car-knower, the shidduch-list guy) are crowd members
+with their own ✋ (a rig is ~17 draw calls; rigs hide past 24 m). People who WALK: a pacer with a sefer down the aisle, the
+coffee-cup tower (coffee room → beis → back) — the hush freezes them (back turned, studying a pillar). **The reaction** now
+starts a step inside the front door and spreads OUT FROM HER (`V.front`, 8.5 m/s) through the lobby, the columns and down the
+whole hall — every head turns to look (st 1) then snaps down (st 2); standing groups turn their backs; the lobby's lines one at
+a time, then the hush line, then "a hundred pages"; the hum (`hum.js`: synthesised, wordless — band-passed noise + short formant
+"syllables", no file) drops to ~14 % and comes back when the mashgiach settles it. A fresh visit = a fresh room. **More:** the
+coffee room with a queue, a 🪜 peek up the dorm stairs (the camera looks up; a head pops out of the dorm door), talkable lobby
+groups (`D.GROUPS`), a notice board + blackboard + the shiur topic by the real day (two new topics: the shopping cart, the door),
+🍽️ a DINING ROOM wing off the hall's left wall (`DX0…X0`, `DZ0…DZ1`; full at lunch 12–2 on the clock, chairs up otherwise; the
+kitchen hatch). **Outside** (`outside.js`): bochurim on the front steps, by the door, on the dorm lawn, by the minivans — one
+group of instanced meshes from the town's campus spots, heads turning to watch her go by (L.S.D.). Budget: the room ≤ ~70 draw
+calls / ≤ 90k triangles on the phone tier (test). Tests `yeshiva` § 9 (in at the door facing in, ≥ 60 bochurim on a phone's
+screen from the door, the reaction + the hush on every fresh visit, nobody inside a table / pillar / wall / anybody — every seat,
+stander and rig, weekday + lunch) + the old sections.
 
 **Everyone in one world (ci/everyone, roadmap 11 — `features/multiplayer`):** out in the open world (driving, or on foot
 outside: `def.driving` or `footRun`) the game is **online by default**: `index.js` `ambientTick` joins the relay's EVERYONE

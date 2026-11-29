@@ -381,7 +381,15 @@ export function weatherTick(dt) {
 }
 
 function lightning(dt) {
-    if (S.mode === "cruise" && W.kind === "rain" && W.strength > 0.75 && S.rain > 0.6) {
+    if (W.sky && W.sky.strikeAt) {
+        // 🌍 online: the strikes come from the world clock — the same moment for everyone, the same bolt for neighbours
+        const t = S.mode === "cruise" && S.rain > 0.6 ? W.sky.strikeAt() : 0;
+        if (t && t !== W.lastStrike && ctx.worldClock && ctx.worldClock.now() >= t) {
+            W.lastStrike = t;
+            const cam = S.camPos, p = W.sky.strikePos(t, cam.x, cam.z);
+            strike(p[0], p[1]);
+        }
+    } else if (S.mode === "cruise" && W.kind === "rain" && W.strength > 0.75 && S.rain > 0.6) {
         W.nextStrike -= dt;
         if (W.nextStrike <= 0) strike();
     }
@@ -399,14 +407,19 @@ function lightning(dt) {
     }
 }
 /** Lightning somewhere ahead (tests can force one). */
-export function strike() {
+export function strike(atX = null, atZ = null) {
     ensureMeshes();
     W.nextStrike = rand(6, 15);
     W.strikeT = S.time;
     const cam = S.camPos, h = ctx.car ? ctx.car.h : 0;
-    const a = h + rand(-0.8, 0.8), dist = rand(260, 620);
+    let a = h + rand(-0.8, 0.8), dist = rand(260, 620);
+    if (atX != null) {       // (a world strike: where it landed — kept at least 260 m off, so it's a sight, never on top of her)
+        a = Math.atan2(atX - cam.x, atZ - cam.z);
+        dist = clamp(Math.hypot(atX - cam.x, atZ - cam.z), 260, 1100);
+    }
     shapeBolt(cam.x + Math.sin(a) * dist, cam.z + Math.cos(a) * dist);
     W.thunderNear = clamp(1 - (dist - 260) / 360);
+    if (dist > 900 && atX != null) { W.strikeT = -99; }          // (too far to see: only its thunder, faint)
     W.thunderAt = S.time + 0.4 + dist / 400;
 }
 
