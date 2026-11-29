@@ -1112,7 +1112,7 @@ back across the gore. At COMMIT `town:exit` fires and she drives on down the bra
 its STOP line (or 7 s after committing, or the moment she leaves the branch). Driving out of town puts her back on that
 on-ramp (`onRampSpot`), heading down it at speed — she merges from the accel lane. Every lane is `paved` level 3
 (`laneAt(e, u, d)`): nothing stands on it. Planning slides an exit clear of pull-in places, rest areas (`ctx.exits.spans()`) and big reserved
-right-side stretches (the coast's ocean, a family's yard). `exitAhead(ahead, id)` (debug) plans the interchange, or a one-town
+right-side stretches (the coast's ocean, a family's yard). **Dry land:** on the one world's lap the Story's coast (journey/env.js, lap metres ≈ 11.3–20.8 km) is still built — a town has no ground of its own (its lawns are the world's grass at y 0), so the shore steps back behind every attached town's footprint and every rest area (`dryPlaces` / `shoreDry`: DRY_GAP past its far side, eased over DRY_RAMP); before that the sea drew over Lakewood's / lap 2's Midwood's lawns ("the map floor turns into water", 2026-11-29 — test `drywater.js`, the QA watchdog's `water` check, pictures in `3d/docs/qa/water-*`). `exitAhead(ahead, id)` (debug) plans the interchange, or a one-town
 exit with that town's own signs. Event `town:exit` {town, s, no} when she takes a branch. Every attachable town an interchange offers loads its models
 from 1.5 km out (`def.models`, per town).
 **Attached (one world):** a town with `attach` data (`towns/<id>.js` › `attach: { join, dir, streets, addStreets, woods,
