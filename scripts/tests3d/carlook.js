@@ -58,6 +58,12 @@ module.exports = {
     t.check("a traffic sedan's wheels spin as it drives", spin);
     await t.frames(10);
     await t.shot("traffic");
+    // FAR: a sedan far up the road shows its far copy made of TODAY's model (the improved detail only up close)
+    await g(`(() => { const c = ctx.traffic.add("sedan", ctx.car.s + 160, 5.25, 1, 0); c.want = 0; c.base = 0; window.__far = c; return true; })()`);
+    await t.frames(20);
+    const far = await g(`(() => { const c = window.__far; const f = c.obj.children.find(o => o.name === "lodFar"); if (!f) return null;
+      const n = (f.geometry.index ? f.geometry.index.count : f.geometry.attributes.position.count) / 3; return { on: f.visible, tris: Math.round(n) }; })()`);
+    t.check("a far traffic sedan shows a far copy built from TODAY's model (≈ 1.9k triangles, not the improved ~4k)", !!far && far.on && far.tris < 2500, JSON.stringify(far));
 
     // DRIVES: carjack a sedan → the full build under her
     await g(`(ctx.traffic.clear(), true)`);

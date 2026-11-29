@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx } from "./core/ctx.js";
+import { LOD_BASE } from "./lod.js";
 
 const FILES = {};
 const PRELOAD = new Set();
@@ -100,8 +101,11 @@ function loadOne(key) {
     const look = lookOn(key) ? LOOK[key].look : null;
     const file = look || FILES[key];
     if (!file) return Promise.reject(new Error(`unknown model "${key}" (registerModels first)`));
-    const p = loader.loadAsync(`assets/${file}.glb`).then(gltf => {
+    // (an improved build also loads TODAY's model: its stand-in far away + in the shadow pass — lod.js › LOD_BASE)
+    const base = look && FILES[key] ? loader.loadAsync(`assets/${FILES[key]}.glb`).then(g => prepare(g.scene), () => null) : Promise.resolve(null);
+    const p = Promise.all([loader.loadAsync(`assets/${file}.glb`), base]).then(([gltf, baseT]) => {
         models[key] = prepare(gltf.scene);
+        if (baseT) models[key].traverse(o => { if (o.isMesh && o.geometry) LOD_BASE.set(o.geometry, baseT); });
         if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
