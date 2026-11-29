@@ -547,6 +547,11 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   record — the room stages its staff putting it right (never a silent reset); event `room:mem`. Used by the lanes: the 1994
   trophy someone brought back is in the case for everyone for 30 min, then Sheldon carries it to the back to polish it.
   1 message per `remember()`.
+- **✂️ The mayor's ribbon cuttings online (golden rule 11 (a)):** ONE per town every 4 min on the world clock, at a seeded
+  spot on one of the town's streets (`cityhall/ribbon.js` `worldSpot(now, plan, town)`, pure): everyone near (≤ 120 m) sees
+  the same mayor open the same absurd thing, the speech and the SNIP at the same moment — the phases follow the clock (wait
+  6 s · speech 7 s · snip · cut). Her ✋ (hold the other end / a photo) stays hers; her own random ones stand down online.
+  0 messages.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

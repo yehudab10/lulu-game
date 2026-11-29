@@ -180,6 +180,11 @@ async function body(t, pages) {
   const BQ = `import("./js/features/airport/terminal.js").then(m => JSON.stringify([0, 9000, 42000, 99000].map(o => m.boardAt(1795940000000 + o))))`;
   const bA = await A.L(BQ).catch(e => String(e)), bB = await B.L(BQ).catch(e => String(e));
   t.check("✈️ JFK's board + arrivals follow the world clock — the same on both screens", typeof bA === "string" && bA.startsWith("[") && bA === bB, String(bA).slice(0, 200));
+  // ✂️ the mayor's ribbon cuttings online: one per town every 4 min at a seeded street spot — the same for both
+  const RQ = `import("./js/features/cityhall/ribbon.js").then(m => { const plan = { STREETS: [{ a0: 0, a1: 300, base: 1000, curb: 5.6 }, { a0: 0, a1: 220, base: 5000, curb: 5.6 }, { a0: 10, a1: 400, base: 9000, curb: 6.1 }] };
+    return JSON.stringify([0, 240000, 480000, 720000].map(o => (r => r && [r.key, r.t0, Math.round(r.s), r.sd, r.item])(m.worldSpot(1795940000000 + o, plan, "midwood")))); })`;
+  const rA = await A.L(RQ).catch(e => String(e)), rB = await B.L(RQ).catch(e => String(e));
+  t.check("✂️ the mayor's ribbon cuttings follow the world clock + a seeded street spot — the same on both screens", typeof rA === "string" && rA.startsWith("[[") && rA === rB, String(rA).slice(0, 200));
   t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
