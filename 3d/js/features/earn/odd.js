@@ -8,12 +8,11 @@
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { LOST, CREW, PHOTO, FAMILY } from "./data.js";
-import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams } from "./common.js";
+import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams, payJob } from "./common.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -22,9 +21,9 @@ const luluObj = () => ctx.foot && ctx.foot.debug && ctx.foot.debug.F && ctx.foot
 function paid(kind, pay, why, text) {
     const L = dayLedger(kind);
     L.n++; L.coins += pay; saveSoon();
-    addCoins(pay, "earn:" + why);
+    const extra = payJob(pay, "earn:" + why);
     emit("earn:job", { kind: why, phase: "done", pay });
-    H.toast(`${text} +${pay} 💰`, "gold", { key: "earn:" + why, prio: 3 });
+    H.toast(`${text} +${pay} 💰${extra}`, "gold", { key: "earn:" + why, prio: 3 });
 }
 
 // ── 👛 lost & found ──────────────────────────────────────────────────────

@@ -27,8 +27,9 @@ module.exports = {
     await t.L(`import("./js/core/testclock.js").then(m => { m.TC.every = 60; return true; })`);     // (a long play: draw 1 frame in 60)
     const results = {};
     const personas = /mixedonly/.test(process.env.EARNPLAY || "") ? ["mixed"] : MIXED ? ["casual", "mixed"] : ["casual"];
-    const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);       // (road coins + random roadside events are noisy: average a few)
-    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of ["before", "after"]) {
+    const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);
+    const WHENS = /^(before|after)$/.test(process.env.EARNPLAY_WHEN || "") ? [process.env.EARNPLAY_WHEN] : ["before", "after"];   // (re-measure one side only)       // (road coins + random roadside events are noisy: average a few)
+    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of WHENS) {
       const r = await session(t, g, who, when);
       console.log(`   EARNPLAY ${who} ${when}: ${JSON.stringify(r)}`);
       if (!r) continue;
