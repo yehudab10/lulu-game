@@ -60,7 +60,7 @@ module.exports = {
       await g(`ctx.lanes.enter(${back})`);
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
-      await checkRoom("🎳 the lanes", 6);
+      await checkRoom("🎳 the lanes", 8);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the lanes", 30000);
     });
     // ── 👗 the clothing shops (Midwood's + Lakewood's: the same room, dressed per shop) ──
@@ -99,8 +99,8 @@ module.exports = {
       await t.until(`__lulu3d.state !== "interior"`, "out of the yeshiva", 30000);
     });
     // ── batch 2: the other owners' rooms (an attach + placement each), entered from the street in Lakewood ──
-    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 5], ["shopsBakery", "🥖 the bakery", 5], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
-      ["hospital", "🏥 urgent care", 2], ["police", "🚓 the precinct", 2], ["courthouse", "⚖️ the courthouse hallway", 1], ["shul", "🕍 the shul's kiddush room", 1]];
+    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 6], ["shopsBakery", "🥖 the bakery", 6], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
+      ["hospital", "🏥 urgent care", 3], ["police", "🚓 the precinct", 3], ["courthouse", "⚖️ the courthouse hallway", 1], ["shul", "🕍 the shul's kiddush room", 1]];
     for (const [id, name, min] of OTHERS) await step(id, async () => {
       if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
       if (await g(`L3.state !== "footRun"`)) { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000); }

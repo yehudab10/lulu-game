@@ -192,6 +192,14 @@ function useThings(rt) {
             U.attach(rt, { id: `bench${b}${s > 0 ? "R" : "L"}`, kind: "sit", what: "bench", x, z: BENCH_Z - 0.75, r: 0.7, seat: { x, z: BENCH_Z - 0.02, ry: Math.PI }, col: b ? "benchB" : "benchA" });
         }
     });
+    // the ball returns: a house ball sits on each — ✋ she hefts it (it lifts and settles back)
+    const ballG = rt.own(new THREE.SphereGeometry(0.11, 16, 12));
+    [laneX(1) + 0.875, laneX(3) + 0.875].forEach((x, b) => {
+        const ball = new THREE.Mesh(ballG, rt.own(new THREE.MeshStandardMaterial({ color: b ? "#7E57C2" : "#26A69A", roughness: 0.25, metalness: 0.1 })));
+        ball.position.set(x, 0.79, 2.75); rt.add(ball);
+        U.attach(rt, { id: "ball" + b, kind: "take", what: "ball", label: "🎳 Heft a house ball", obj: ball, x, z: 3.16, r: 0.65,
+            onUse: (r, u, s, remote) => { if (remote) return; if (ctx.anim && ctx.anim.to) ctx.anim.to(ball, { "position.y": 1.15 }, { dur: 0.35, ease: "out", yoyo: true, key: "heft" }); if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6); } });
+    });
     const legM = rt.own(new THREE.MeshStandardMaterial({ color: "#B0BEC5", metalness: 0.8, roughness: 0.3 }));
     const topM = rt.own(new THREE.MeshStandardMaterial({ color: "#E53935", roughness: 0.5 }));
     const legG = rt.own(new THREE.CylinderGeometry(0.035, 0.05, 0.66, 8)), topG = rt.own(new THREE.CylinderGeometry(0.2, 0.18, 0.09, 14));

@@ -123,6 +123,11 @@ function build(rt, kind) {
         action: () => rt.bubble(EATER(), rt.byId.eater.p.obj, 3) });
     rt.hot({ id: "wall", x: 4.0, z: -2.4, r: 1.1, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3) });
     // ✋ the free chairs at the tables (ci/roomuse — features/usables: sit, her pose, friends see her sitting; the eater's is his)
+    if (ctx.usables && ctx.usables.attach) {
+        const nd = box(0.16, 0.14, 0.1, M("#B0BEC5"), 1.6, 0.86, 0.9);
+        ctx.usables.attach(rt, { id: "napkins", kind: "take", what: "napkin", label: "🧻 Take a napkin", obj: nd, x: 1.6, z: 1.75, r: 0.6,
+            onUse: (r, u, s, remote) => { if (!remote && u.used === 1) r.bubble(pick(["*pulls one* …it comes out as forty. Of course it does.", "*takes a napkin* …just in case. Pizza is a contact sport."]), r.lulu.obj, 2.6); } });
+    }
     if (ctx.usables && ctx.usables.attach) for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]]) for (const sd of [-1, 1]) {
         if (x === -3.4 && sd === 1) continue;
         const cxs = x + sd * 0.85;
