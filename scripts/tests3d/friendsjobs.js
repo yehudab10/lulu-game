@@ -115,7 +115,8 @@ async function body(t, pages) {
   t.check("A offers 🎲 Double dare", off2 === "", off2);
   if (!await B.until(`(ctx.group.offerNow() || {}).id === "partners.dare"`, "B: the dare offer arrives", 30000)) return;
   await B.game(`ctx.group.joinOffer()`);
-  const BAN = `(() => { const b = document.getElementById("banner"); return b && !b.classList.contains("hidden") ? b.textContent : ""; })()`;
+  // (ci/crimefix: the plan stays on the objective line — "🎲 Double dare with <partner>" — instead of a 5-second banner)
+  const BAN = `(() => { const b = document.querySelector(".pz-plan.on"); return b ? b.textContent : ""; })()`;
   const ba = await A.until(`/Double dare/.test(${BAN})`, "A: the dare briefing", 30000), bb = await B.until(`/Double dare/.test(${BAN})`, "B: the dare briefing", 30000);
   const bt = await B.L(BAN);
   t.check("both get the 🎲 briefing, naming the partner", ba && bb && /Kugel Kid/.test(bt), bt);
