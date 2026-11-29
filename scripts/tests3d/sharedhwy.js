@@ -7,6 +7,7 @@
 //   OFFLINE     Settings › Play online OFF → back to the spawner's own traffic within a few seconds
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
 const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/party3d.js");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
@@ -76,6 +77,12 @@ async function body(t, pages) {
   // (both pages run on this machine: each one's world clock minus its own Date.now() is the same offset when they agree)
   const dc = await B.game(`ctx.worldClock.now() - Date.now()`) - await g(`ctx.worldClock.now() - Date.now()`);
   t.check("the two screens' world clocks agree (≤ 150 ms)", Math.abs(dc) < 150, `${Math.round(dc)} ms`);
+  // 🗣️ one line for everyone (ci/samestreet2): ctx.mp.pick / beat agree across the screens (a slot of 30 s — never on its edge here)
+  const LINES = `["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]`;
+  const PK = `(() => { const T = ctx.worldClock.now() / 1000; if (T % 30 < 1 || T % 30 > 29) return null; return { n: ctx.mp.beat("wreck:123", 30), w: ["wreck:123", "duck:9", "parade:4400", "x"].map(k => ctx.mp.pick(k, ${LINES}, { every: 30 })).join("") }; })()`;
+  let pk = [null, null];
+  for (let i = 0; i < 6 && (!pk[0] || !pk[1] || pk[0].n !== pk[1].n); i++) { pk = [await g(PK), await B.game(PK)]; if (!pk[0] || !pk[1]) await sleep(1200); }
+  t.check("🗣️ one line for everyone: the same pick + beat on both screens (the world clock, nothing sent)", !!pk[0] && JSON.stringify(pk[0]) === JSON.stringify(pk[1]), JSON.stringify(pk));
   // each screen's live cars sit where the clock says (a held car aside)
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const live = await P(LIVE);

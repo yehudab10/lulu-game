@@ -412,6 +412,26 @@ ctx.mp.worldSky = {
         return [(cx + wh01(WSKY.SEED + 15 + cx, sl)) * 800, (cz + wh01(WSKY.SEED + 16 + cz, sl)) * 800];
     },
 };
+// 🗣️ ONE LINE FOR EVERYONE (ci/samestreet2, golden rule 11): a line over a person every nearby player sees (a parade
+// spectator, a duck, two drivers arguing at a wreck…) is picked from a hash of (key, a clock slot) instead of each screen's
+// own dice — the same words on every screen at the same time, nothing sent. The clock: the world clock online, else the
+// party clock in a 🎉 party, else none (offline: today's random pick, the caller's own timer).
+//   ctx.mp.pick(key, list, { every = 6 })    → an item of list (key: the person / event — a stable id, lap-local)
+//   ctx.mp.beat(key, every)                   → the slot number now (n changes every `every` s, the same on every
+//                                                screen) | null offline — speak when it changes, line = pick(key + n)
+function lineClock() {
+    if (ctx.mp.worldSky.on()) return WC.now();
+    if (ctx.party && ctx.party.active && ctx.party.synced) return ctx.party.clock();
+    return null;
+}
+const keyHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+ctx.mp.beat = (key, every = 6) => { const T = lineClock(); return T == null ? null : Math.floor(T / 1000 / Math.max(0.25, every)); };
+ctx.mp.pick = (key, list, { every = 6 } = {}) => {
+    if (!list || !list.length) return undefined;
+    const n = ctx.mp.beat(key, every);
+    if (n == null) return list[Math.floor(Math.random() * list.length)];
+    return list[Math.floor(wh01(keyHash(String(key)), n) * list.length) % list.length];
+};
 function skyBlock(b) {
     const r = wh01(WSKY.SEED + 7, b), r2 = wh01(WSKY.SEED + 8, b);
     // ❄️ Chanukah (the world's date — meta's holiday): some of the clear blocks snow instead

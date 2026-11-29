@@ -16,7 +16,7 @@ import { rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { PARADE_KINDS, PARADE_CHEERS, KO_NAMES, KO_LINES } from "./config.js";
 import { defineEvent, inc, count } from "./state.js";
-import { K, need, pt, place, rnd, rint, pick, clamp, claimSlot, reserve, makePiece, Crowd, blockers, bubble, sfx, stat, personColors, SHIRTS, models, copWitness } from "./common.js";
+import { K, need, pt, place, rnd, rint, pick, clamp, claimSlot, reserve, makePiece, Crowd, blockers, bubble, sfx, stat, personColors, SHIRTS, models, copWitness, lapKey, sayPick, beat } from "./common.js";
 import { seatRider } from "./passengers.js";
 
 const KEYS = ["npcWoman", "npcMan", "npcKid"];
@@ -139,7 +139,10 @@ export async function spawnParade(opts = {}) {
             if (E.started && E.streamT <= 0 && !E.marchers.length) E.done = true;
             // spectators cheer when Lulu's near
             E.cheerT -= dt;
-            if (E.cheerT <= 0 && Math.abs(ahead) < 40) { E.cheerT = rnd(1.2, 2.4); const sp = crowds[pick(KEYS)].members.find(m => m.spectator); if (sp) bubble(pick(PARADE_CHEERS), sp, { t: 1.6, y: 2.1, cls: "pink" }); }
+            // (🗣️ online: the cheer's moment, the crowd it comes from + the words from the shared clock — the same on every screen)
+            const ck = "parade:" + lapKey(E.s), cn = beat(ck, 1.8);
+            const cheer = cn != null ? cn !== E.cheerN : E.cheerT <= 0;
+            if (cheer && Math.abs(ahead) < 40) { E.cheerT = rnd(1.2, 2.4); E.cheerN = cn; const sp = crowds[cn != null ? KEYS[cn % KEYS.length] : pick(KEYS)].members.find(m => m.spectator); if (sp) bubble(sayPick(ck, PARADE_CHEERS, 1.8), sp, { t: 1.6, y: 2.1, cls: "pink" }); }
             for (const c of Object.values(crowds)) c.update(Math.abs(ahead) < 220 ? dt : 0);
             // waiting for the parade: +80
             if (!E.waited && E.marchers.length && ahead > 8 && ahead < 40 && car.speed < 2.5 && ctx.state === "playing") {
