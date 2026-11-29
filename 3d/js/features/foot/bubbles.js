@@ -93,8 +93,13 @@ export function updateBubbles(dt, camera) {
         // (only hidden when the speaker is behind the camera or well off the side: a head just above the top of a phone held
         //  sideways kept the bubble at the top edge — it used to blink off and on as the camera swung, and every blink read
         //  as a new pop-up; ci/calmfoot. Once shown, a little more slack before it hides.)
-        const lim = b.el.style.display === "none" ? 1.2 : 1.45;
-        if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > lim || _v.y < -lim || _v.y > 2.4) { b.el.style.display = "none"; continue; }
+        const shown = b.el.style.display !== "none", lim = shown ? 1.45 : 1.2;
+        if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > lim || _v.y < -lim || _v.y > 2.4) {
+            b.off = (b.off || 0) + dt;
+            if (!shown || b.off > 0.5 || _v.z > 1 || _v.z < -1) b.el.style.display = "none";     // (a shown bubble holds its place for a moment: no blink)
+            continue;
+        }
+        b.off = 0;
         b.el.style.display = "";
         // (kept whole on the screen: a speaker near the edge of a phone held upright had half her line cut off — the
         //  bubble's own half-width, measured once it's shown; ci/sweep-phone)

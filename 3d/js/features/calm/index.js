@@ -55,5 +55,11 @@ on("settings", e => { if (e && e.id === "chatter") { delete S().chatterAuto; sav
 ctx.calm = {
     /** Is it "quiet" now (friends / strangers around)? */ get quiet() { return quiet(); },
     /** Is she busy (chase, scene, dialogue)? */ get busy() { return busy(); },
+    /** THE AMBIENT BUDGET (ci/calmfoot) — ask before any ambient line / callout that isn't already a speech bubble:
+     *  `ctx.calm.ambient({ text, who, d, dur })` → true = say it now, false = stay silent (don't queue it). The bubble
+     *  helpers (ctx.foot.say / foot `bubble`, banter `npcBubble`, roadevents `bubble`) already ask it themselves — on foot
+     *  that's one talker at a time, ≥ 8.5 s apart, the nearest voice wins, no line twice inside 30 s, no speaker twice
+     *  inside 6 s, and a flavour toast spends the same turn (hud.js › bubbleOk). */
+    ambient: ({ text = "", who = null, d = 0, dur = 2.4 } = {}) => H.bubbleOk(dur, { text, who, d }),
     /** The budget's counters (tests): toasts + bubbles shown / dropped. */ stats: () => { const n = H.notifyState(); return { shown: n.shown, dropped: n.dropped, bubbles: H.bubbleStats() }; },
 };
