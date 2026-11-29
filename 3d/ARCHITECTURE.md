@@ -460,6 +460,12 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   (`roadevents/party.js` › `BIG`): 🎉 a parade / marathon (its kind seeded), 🚌 a stopped school bus (whether Dina's on it,
   seeded), 🦺 a crossing guard — so the shared cars wait at the same ones for everyone; the scheduler leaves them alone
   online (`PLANNED`).
+- **The plan's other kinds (shared everything, step A0):** `ctx.party.planNow()` (party/plan.js) is the one question every
+  planned feature asks — the party's plan, the world's, or null (solo dice). Online the world plan's 🎭 cameos (Chez Fabio's
+  salon, Heshy's pool, the uncle, the sasquatch — `cameos/party.js`) and 💼 payphones / job boards (`hustle/party.js`) are
+  built from it like a party's (their solo timers stand down online; Avigail's coupe and the phone's own ring stay hers); the
+  world plan gives no slots to a roadside Avigail (she's at her house — features/family) or to paint garages (their solo booths
+  are already at fixed spots, the same for everyone).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

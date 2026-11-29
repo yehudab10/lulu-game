@@ -56,7 +56,7 @@ export function offersTick(dt, controlsOn) {
     const id = pickJob();
     // a 🎉 party: only MY phone rings at random (nobody else hears it) — the payphones + job boards on the
     // road come from the party's seeded plan, so every friend drives past the same ones (party.js)
-    if (ctx.party && ctx.party.active) { if (id !== "delivery" && ctx.phone && Math.random() < TUNE.phoneChance) phoneOffer(id); return; }
+    if ((ctx.party && ctx.party.active) || (ctx.party && ctx.party.planNow && (ctx.party.planNow() || {}).world)) { if (id !== "delivery" && ctx.phone && Math.random() < TUNE.phoneChance) phoneOffer(id); return; }
     if (Math.random() < TUNE.phoneChance && id !== "delivery" && ctx.phone) phoneOffer(id);
     else spawnMarker(id);
 }

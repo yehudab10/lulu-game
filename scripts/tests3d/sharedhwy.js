@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -93,13 +93,9 @@ async function body(t, pages) {
   const logA = await g(`ctx.roadevents.party.log.slice(0, 4)`);
   t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
   // ── STAGE C2: a road event that stops the traffic (a train at a crossing just ahead of A) → the shared cars queue at its gates
-  // (the spot may already hold something the world plan put there this time block — try a few stretches)
-  for (const off of [0, 900, 1800, 2700]) {
-    if (off) { await g(PLACE(2400 + off, 5.25)); await g(PARK); await A.frames(10); }
-    await g(`(ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => ctx.worldClock.now() + 5000, rand: () => 0.3 }), true)`);
-    if (await waitOn(t.page, `window.__lulu3d.ctx.roadevents.live.train > 0`, 15000)) break;
-    console.log("   (no train at", off, ":", JSON.stringify(await g(`({ live: ctx.roadevents.live, zone: ctx.roadevents.zonePlan && ctx.roadevents.zonePlan.kind })`)), ")");
-  }
+  // (the gates are down for ~16 s: call the train once a shared car is coming up in a lane she isn't in, so one reaches them)
+  await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && Math.abs(c.d - ctx.car.d) > 2 && c.s > ctx.car.s - 140 && c.s < ctx.car.s + 30)`, "A: a shared car coming up beside her", 60000);
+  await g(`(T0 => (ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => T0, rand: () => 0.3 }), true))(ctx.worldClock.now() + 9000)`);
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
   t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", queued, JSON.stringify(await g(`({ stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it
@@ -119,6 +115,20 @@ async function body(t, pages) {
   const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   t.check("C4: the zones come from the world's plan — the same ones on both screens", zA.some(Boolean) && JSON.stringify(zA) === JSON.stringify(zB), JSON.stringify({ a: zA, b: zB }));
+  // ── the world plan's other kinds (cameos, payphones / job boards): the same slots for both, and her screen builds them ──
+  const slA = await g(`ctx.party.worldPlan.road.list(0, ${LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
+  const slB = await B.game(`ctx.party.worldPlan.road.list(${LAP}, ${2 * LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
+  t.check("world plan: the same cameos + payphones / job boards for both (the whole lap)", slA.length >= 1 && JSON.stringify(slA) === JSON.stringify(slB), JSON.stringify({ n: slA.length, a: slA.slice(0, 4), b: slB.slice(0, 4) }));
+  t.check("world plan: no roadside Avigail / paint-garage slots online", !(await g(`ctx.party.worldPlan.road.list(0, ${LAP}).some(sl => sl.kind === "avigail" || sl.kind === "paint")`)));
+  const backS = await g(`ctx.car.s`), backD = await g(`ctx.car.d`);
+  const cam = slA.find(x => x[0].startsWith("cameos") && x[2] > 400 && x[2] < LAP - 600);
+  if (cam) {
+    await g(PLACE(cam[2] - 330, 5.25)); await g(PARK); await A.frames(10);
+    await g(PLACE(cam[2] - 150, 5.25)); await g(PARK);
+    const built = await A.until(`ctx.cameos.party.log.some(e => e.key === ${JSON.stringify(cam[0])})`, "A: the planned cameo is set up as she comes to it", 30000);
+    t.check("world plan: her screen sets up the planned cameo online", built, JSON.stringify({ cam, log: await g(`ctx.cameos.party.log.slice(-3)`) }));
+    await g(PLACE(backS, backD)); await g(PARK); await A.frames(20);
+  }
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));
