@@ -626,6 +626,37 @@ function resumeGuard(rt) {
     d.crowd.walkTo(g, g0.x - 1.2, -1.4, 2.2).then(() => { if (!rt.disposed && !d.law && !g.target) { g.path = path([[g0.x - 1.2, -1.4], [g0.x - 1.2, 3.6]], false); g.u = 0; g.speed = 1.0; } });
 }
 
+// 🌍 the world clock's board + arrivals (worldTick): slot numbers → seeded choices, the same in every browser
+function h01(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+function seededRandom(seed, fn) {
+    let a = seed >>> 0;
+    const orig = Math.random;
+    Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = orig; }
+}
+const W_SCROLL = 42000, W_FLAP = 9000, W_ARR = 18000;
+/** Pure (tests compare screens): the board's flights, the row that flips and whether passengers come out at world time `now`. */
+export function boardAt(now) {
+    const sc = Math.floor(now / W_SCROLL), fl = Math.floor(now / W_FLAP), ar = Math.floor(now / W_ARR);
+    return { flights: Array.from({ length: 7 }, (_, i) => D.FLIGHTS[(sc + i) % D.FLIGHTS.length].f), flap: Math.floor(h01(fl, 7) * 7), arrivals: h01(ar, 11) < 0.8 };
+}
+function worldTick(rt, d, now) {
+    const sc = Math.floor(now / W_SCROLL);
+    if (d.wScroll !== sc) {           // the departures: the 7 rows this 42-second slot shows
+        d.wScroll = sc;
+        d.rows = Array.from({ length: 7 }, (_, i) => Object.assign({}, D.FLIGHTS[(sc + i) % D.FLIGHTS.length]));
+        d.board.redraw();
+    }
+    const fl = Math.floor(now / W_FLAP);
+    if (d.wFlap !== fl) { d.wFlap = fl; if (d.wFlap0 != null) flapRow(d, Math.floor(h01(fl, 7) * d.rows.length)); d.wFlap0 = fl; }
+    const ar = Math.floor(now / W_ARR);
+    if (d.wArr !== ar) {
+        const first = d.wArr == null;
+        d.wArr = ar;
+        if (!first && h01(ar, 11) < 0.8 && (ctx.enabled("interiors") || ctx.enabled("airport"))) seededRandom(Math.floor(h01(ar, 13) * 4294967296), () => arrive(rt));
+    }
+}
+
 // ── the arrivals door ────────────────────────────────────────────────────
 function arrive(rt) {
     const d = rt.data, C = d.crowd;
@@ -762,6 +793,11 @@ function tick(rt, dt) {
         tr.obj.position.x = Math.min(13.3, 8.6 + tr.t * 1.4);
         if (tr.t > 7) { tr.obj.removeFromParent(); d.trays.splice(i, 1); }
     }
+    // 🌍 online (golden rule 11 (a)): the board + the arrivals door follow the WORLD clock — everyone in the hall sees the
+    // same flights, the same row flip, the same passengers walk out to the same greeters (0 messages)
+    const WS = ctx.mp && ctx.mp.worldSky;
+    if (WS && WS.on() && ctx.worldClock) { worldTick(rt, d, ctx.worldClock.now()); d.boardT = d.scrollT = d.arrT = 1e9; }
+    else if (d.boardT > 1e8) { d.boardT = 7; d.scrollT = 40; d.arrT = 6; }
     // the departures board flips a row now and then; the wait-time board changes its mind
     d.boardT -= dt;
     if (d.boardT <= 0) { d.boardT = rand(7, 11); flapRow(d, Math.floor(Math.random() * d.rows.length)); }

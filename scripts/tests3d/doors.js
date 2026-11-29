@@ -187,6 +187,18 @@ module.exports = {
           const pr = ctx.foot.debug.interactables(); rm(); Object.assign(F, keep);
           return pr ? pr.label : "nothing"; })()`);
         t.check(`${id} ${d.name}: someone right beside her beats the door's ✋ (${r})`, /SOMEONE HERE/.test(r));
+        // walking AT the door from a few metres out (past its ✋): the prompt names the door, not "💃 dance for the crowd"
+        // (the yeshiva's steps, 2026-11-29) — and facing away, nothing
+        const a2 = await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(d.at)}, keep = { parked: F.parked, peds: F.peds, animals: F.animals };
+          F.parked = []; F.peds = []; F.animals = [];
+          F.pos.set(a.x + a.nx * 5.5, 0.05, a.z + a.nz * 5.5); F.vel.set(0, 0, 0);
+          F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz);
+          const pr = ctx.foot.debug.interactables(), at = ctx.foot.debug.doorAhead();
+          F.lulu.obj.rotation.y = Math.atan2(a.nx, a.nz);
+          const away = ctx.foot.debug.doorAhead();
+          Object.assign(F, keep);
+          return { pr: pr ? pr.label : "", at: at || "", away: away || "" }; })()`);
+        t.check(`${id} ${d.name}: walking at it from 5.5 m, the prompt names a door (${a2.pr || a2.at || "nothing"}), facing away it doesn't`, !!(a2.pr || a2.at) && !(a2.pr && /dance/.test(a2.pr)) && !a2.away, JSON.stringify(a2));
       }
       // her family house (Midwood): the free camera stops at its walls (her lot is an open lot with no block outline — the
       // camera went INSIDE the house: ci/fasttests, qa7)

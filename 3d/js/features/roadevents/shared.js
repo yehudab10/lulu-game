@@ -12,8 +12,7 @@ import { spawnPerson } from "../../core/people.js";
 import { registerKind } from "../../traffic.js";
 import * as H from "../../hud.js";
 import { K, need, sfx, stat, findNodes, models } from "./common.js";
-import { GATE_FIX } from "./train.js";
-import { TOLL_FIX } from "./toll.js";
+import { GATE_FIX, TOLL_FIX } from "./mend.js";
 
 /** Online on the shared highway (party's world road) — the world's traffic carries the road's vehicles. */
 const worldOn = () => !!(ctx.party && ctx.party.worldRoad && ctx.party.worldRoad()) && ctx.enabled("roadevents");

@@ -493,7 +493,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
   (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
   "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 things within 110 m,
-  each `[kind, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
+  each `[kind, dx×10, dz×10, heading×100]` relative to her — in her car or ON FOOT (measured from `ctx.foot.pos`, where her
+  figure is drawn: a delivery while she walks, a robbery, a job on foot) (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
   a group, not law's own units — `d.ch` draws those). Any feature shows its own with `ctx.mp.showMine(kind, { traffic:
   true })` (her `ctx.traffic` cars of that kind) or `{ source: () => [{ x, z, h }], model, colors, bar }` (anything else);
   a kind a copy hasn't registered is never drawn (net.js `ENC_REG`). Whoever's near draws them
@@ -508,7 +509,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
   terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
-  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
+  (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
+  and the passengers walking out of arrivals to their greeters (18 s, seeded) follow the world clock too. Left local: the
+  kerb's taxis + shuttles (an agent loop with gaps and dwells — a pure clock version is a rewrite of `airport/life.js`).
 - **A way back to normal (repairs, step E1):** a shared car stopped / rammed / flagged on the highway no longer quietly
   refills its slot out of sight after 3 minutes: its claim makes a features/repairs record (`party/index.js` `claimRepair`,
   key `hc:<lane>_<slot>` — the relay's key rule; since / until = the claim's T0 / T0 + 3 min; at = where it parks) —
@@ -520,6 +524,22 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   railroad's van fits a new one — and a 🎫 toll arm (`toll.js` `TOLL_FIX`, `ta:<lap m>:<booth>`) — the toll authority's truck
   brings a new arm and the lane closes again; recipes `gatearm` / `tollarm` in `roadevents/shared.js` (local records for
   now: the smash is her screen's; the room-memory notes make them everyone's in stage E2).
+- **The relay's claims + room notes, the game's side (step E2):** `multiplayer/memory.js` — `ctx.mp.claim(k, op, { d, ttl })`
+  (take / hold / drop: who's first), `ctx.mp.note(k, d, ttl)` / `unnote(k)` (what the room keeps, ≤ 30 min), the room's live
+  ones (`ctx.mp.claims()` / `notes()`, events `mp:claim` / `mp:note`, also for each one in a hello), `ctx.mp.memKey(prefix,
+  raw)` (any id → the relay's key rule). Null / off unless `ctx.worldClock.flags.claims` / `.memory` is 1; one secret per
+  page rides on every c / m. Used now: her own shared-car claim is a note (`hc:…`, `{ c: [key, T0, L×10, dS×10, hail] }`,
+  until the tow's done — a late arrival sees the car on the shoulder + Tuvia taking it; jacked → unnoted); a gate / toll arm
+  she ran is a note (`roadevents/mend.js` `shareDamage` → `{ r, a, b, s, d }`) → the same repairs record on every screen, and
+  a set piece built while it's broken is built broken. Messages: 1 per claim / smash (+ 1 unnote when a claimed car is
+  driven off) — a few a player-hour. The work zone's ONE parked 🚜 steamroller: whoever hops in first has it
+  (`dozer.js` `commandeer(vkey)`, claim `veh:roller_<lap m>`, held every 40 s while she drives, dropped when she's out); on
+  other screens it's gone from the zone meanwhile and back once it's free and out of sight (2 messages a minute while
+  driving one, 0 otherwise).
+- **🎳 The alley in public (bucket 2):** out of a group, her own game rides on her EVERYONE update as `d.bw` = `[lane, gid,
+  frames, her balls, Shimmy's balls]` (`lanes/net.js` `publicWire`; ≤ ~260 bytes, only while she's bowling — 0 extra
+  messages: the update she already sends) and everyone in the alley (`ctx.mp.roomPeers()`) sees it on its lane
+  (`syncPublic`, grey). Strangers WATCH — they can't join (joining stays friends-only, in a group).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
@@ -1001,7 +1021,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.install` | install | 📥 INSTALL ON THIS PC / PHONE (roadmap 46, optional): `info()` → `{ sw, registered, killed, kept, canInstall, installed, native }`. The website is an installable app (`/manifest.webmanifest`, linked from `3d/index.html`'s head: start `./3d/`, scope the whole site so Classic 2D is covered too). `features/install/` registers **`/sw.js`** (scope `/`) once the title is up and the browser is idle — never from a boot script, never inside the iOS app (`capacitor:` / `Capacitor.isNativePlatform()`), never on plain http, never under automation (`?test` / `navigator.webdriver`) unless asked (`&enable=install` / `?sw=on`). The worker only keeps files and is never the reason a request fails (any error inside it → a plain `fetch`): pages / code / css / json **network first** (the kept copy only offline — nobody is stuck on an old game); big files (`.glb`, `vendor/`, audio, images) **cache first**, kept as fetched (the first start's own downloads handed over afterwards, from the browser's cache), a day-old copy re-checked in the background, a 150 MB cap (oldest out). **Before every push to main run `node scripts/sw-version.js`** — `/sw.json` `assets` is the key of EVERY cache-first file (whatever sw.js's `BIG_RE` matches, minus docs / store art); the worker reads sw.json beside every start (never holding the page) and drops its kept files when the key changed, so a new model / three.js / texture arrives on the next start (make_assets.py runs it; the Smoke workflow and `install.js` fail while it's stale). No `skipWaiting`: a new sw.js applies on the next start. **Emergency:** `"off": true` in `/sw.json` (the worker removes itself + its caches at the next start, the game unregisters it too) · a player's `?sw=off` · last resort, a sw.js that only skipWaiting()s and unregisters itself (the recipe is in its header). ⚙️ "📥 Install on this PC" / "…on this phone": only after the browser's `beforeinstallprompt` (held back with `preventDefault` — no mini-bar), hidden when installed (display-mode standalone) / in the app; installed on a computer → "⛶ Go full screen". No title tile, no pop-up. Test `scripts/tests3d/install.js` (its own server: offline start, changed page / model, kill switch, the app) |
 | `ctx.ads` | native | (`features/native/ads.js`, the iOS app's AdMob — a port of `src/10c-ads.js`: same ad unit IDs / `isTesting`) `native` (Capacitor + the AdMob plugin) · `ready` (initialized) · `att` (the ATT answer seen) · `rewardedReady` · `rewardedAvailable()` · `showRewarded(onReward)` · `debug.{S, ADMOB, log}`. Launch: ~1.2 s in it asks App Tracking Transparency (only while undetermined) and only THEN `AdMob.initialize` (Apple Guideline 2.1). Placements (owner, 2026-11-20 — AGENTS rule 4b): an interstitial every 2nd BREAK (a knock-out — the `knockout` event — or a `gameover` card; one counter, `interstitialEveryN`, never two within `minGapMs`): a knock-out's starts only once she's back on her feet and WALKING (`calmNow("foot")`, within `KO_WINDOW` s, else dropped); plus ONE per jail stay when the cell is quiet (law/jail.js emits `law:cellQuiet` once a stay; `calmNow("cell")`). The opt-in "📺 WATCH → +50 💰": on a `gameover` card (`#adReward`, one per card) and, after a knock-out, on the ❚❚ pause menu (item `adReward`, one per knock-out, at most `REWARD_KO_MAX` = 3 a run). **While any ad is up the game HOLDS**: `ctx.hold` (app.js skips whole frames — no game time, no state update, no traffic, no world, no render), `A.holdAll` (music paused, AudioContext suspended); released on the plugin's `interstitialAdDismissed` / `onRewardedVideoAdDismissed` / `…FailedToShow` (v8's show() resolves as the ad APPEARS), or after `showWaitMs` if it never appeared / `maxAdMs` if it never closed. `ctx.ads.holding`, `ctx.ads.calmNow(where)`, `debug.{S.holds, interstitial(why), release()}`. Test `scripts/tests3d/adhold.js`. Never mid-drive, in a party or Dina's mode; on the web / in `?test` without `&enable=ads` it never touches anything. Event `ads:ready` {att}; stat `adRewards`. `ctx.native` {active, platform} · `ctx.haptics` {native, debug} (touch-play `rumble()` → `Capacitor.Plugins.Haptics.impact` HEAVY / MEDIUM / LIGHT, throttled per level, off with Settings → 📳 Rumble & haptics). Test: `scripts/tests3d/native.js` (boots the staged `www/3d/` with a fake Capacitor) |
 | `ctx.heist` | heist | `job` (Lulu's heist `{town, plan, bags, lost, phase: inside \| getaway \| pulled, stars}`) · `plan` (a cased bank / the tip `{town \| null, plan, via}`) · `robbery` / `snatcher` / `thief` (the live event) · `busy(except)` · `planHeist(town, planId)` · `cooldownLeft()` · `gear.{fireNet(from, {sure}), laySpikes(ahead, d), ripNet(), flatTyres(dur), netted, flat}` · `store` · `tune` / `pay` / `plans` · `debug.{robbery(opts), endRobbery, schedRobbery(), job, tip, snatch(mode), carTheft, enterBank, bypass(on)}` — 🏦 (`features/heist/`). Events `heist:robbery` {phase: staged \| start \| foiled \| escaped, where, how, pay}, `heist:job` {phase: tip \| plan \| start \| escaped \| busted \| failed}, `heist:snatch` {phase: approach \| dodged \| grab \| caught \| lost, n}, `heist:theft` {phase: warn \| stopped \| stolen \| recovered \| ditched}, `heist:gear` {kind: net \| spikes, phase}; stats `heistFoils`, `heistTackles`, `heistJobs`, `heistJobsClean`, `heistBusted`, `heistCased`, `heistBankVisits`, `heistSnatched`, `heistSnatchDodged`, `heistSnatchCaught`, `heistCarStolen`, `heistCarsRecovered`, `heistTheftStopped`, `heistNetted`, `heistSpiked`, best `heistBestPay` |
-| `ctx.airport` | airport | ✈️ the JFK exit (ON by default; `?airport=0` off; tests `&enable=airport`): `on` · `planned` ({s, no, name} — its exit metre, a pure function of fixed data) · `ready` (built) · `inside` (she's in the fenced landside) · `spans()` ([{a, b}] signs → accel lane: other planners keep out) · `kerb.pickup()` (the ARRIVALS pickup point {x, z, h} in the kerb lane at f 24 — null until it's built; stage 3's taxi runs) · `zones(s0, s1)` ([{s, a, b}] where the airport WILL be, fixed data only — empty until the switch-on; the towns' + rest areas' planners keep out) · stage 2 attaches `terminal` (`enter({door})`, `warm()`, `canEnter()`) on boot · `debug.{S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, enable(v), party(v), townsKeepOut(v), placeAt(s, {force}), ahead(m), buildNow(), fits(E), findSpot(s), frame(E), world(f, r), local(x, z), roads(), G(), planes(), vehicles(), kerbStats(), route(fx, fz, tx, tz), routes(), pullSpots(), kerbHolds(), KERB_EDGE, netDist(x, z), security(), low(), nearFence(x, z), fenceJoke(force), jokePhase(), perf()}` — ARCHITECTURE › The airport (+ › Polish) |
+| `ctx.airport` | airport | ✈️ the JFK exit (ON by default; `?airport=0` off; tests `&enable=airport`): `on` · `planned` ({s, no, name} — its exit metre, a pure function of fixed data) · `ready` (built) · `inside` (she's in the fenced landside) · `spans()` ([{a, b}] signs → accel lane: other planners keep out) · `kerb.pickup()` (the ARRIVALS pickup point {x, z, h} in the kerb lane at f 24 — null until it's built; stage 3's taxi runs) · `zones(s0, s1)` ([{s, a, b}] where the airport WILL be, fixed data only — empty until the switch-on; the towns' + rest areas' planners keep out) · stage 2 attaches `terminal` (`enter({door})`, `warm()`, `canEnter()`) on boot · `debug.{S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, borrow, BORROW, SEE, lotCars(), enable(v), party(v), townsKeepOut(v), placeAt(s, {force}), ahead(m), buildNow(), fits(E), findSpot(s), frame(E), world(f, r), local(x, z), roads(), G(), planes(), vehicles(), kerbStats(), route(fx, fz, tx, tz), routes(), pullSpots(), kerbHolds(), KERB_EDGE, netDist(x, z), security(), low(), nearFence(x, z), fenceJoke(force), jokePhase(), perf()}` — ARCHITECTURE › The airport (+ › Polish) |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
@@ -2403,6 +2423,27 @@ driveway); the others stand on Ima's kerb spaces (`kerbSlots`: picked once with 
 a house she owns (`ctx.home.startAt`, door id `town:lx:lz`) starts with a car left within `TUNE.atHouse` of it. Tests
 `scripts/tests3d/cars.js` (stages 1–2) + `cars2.js` (tows, Tuvia, the impound, the minivan).
 
+**A stopped car stays stopped (ci/crimefix, 2026-11-29):** in car.js "brake" from a standstill is reverse — so a scene
+that held her car still with `brake: 1` (the bank job's cutscene, the getaway job, the Story trip, the Shabbos rush,
+the parking lot's judging, an arrest) backed it away up the street. Now a controls object can say `hold: true`: the brake
+brings the car to rest and keeps it there (car.js › `held`). `updateDriving` sets it for every call with the controls
+OFF, so a scene can only ever slow her car and hold it. Her OWN brake held through a stop: the car stops there for
+`BRAKE_STOP` (0.6 s, core/driving.js) before the same pedal reverses (a fresh press from a standstill reverses at once;
+the touch pedal says BRAKE meanwhile). In a town, stopped at the kerb / in the parking lane offers "Get out & walk"
+(foot › `atTownKerb`; it used to need the car up on the pavement). Test `crimecar` (two pages, a phone).
+
+**The bank job together (heist/crew.js, ci/crimefix):** 👯 › Missions › The bank job — saying yes IS joining
+(`fromMission`): every friend who said yes is in the crew at once with a part — two: 🔓 the vault + 🏎️ the driver; three:
++ 🗣️ the talker; four: + 👀 the lookout. Phases: MEET (the bank lit — the Map's ping from the road, the cone at the door
+/ the kerb; each screen reports "I'm there" — `hjh`; in when everyone is, or the leader's ✋ "Start the job now", or
+whoever's there after `MEET_S`) → INSIDE (each part's ✋; the driver = parked along the bank's kerb, `DRIVER_R`) → the
+ALARM (law's 🔗 partnership forms here, not before — its tag would take a phone's one objective slot) → THE GETAWAY (the
+inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, one passenger a car; the driver waits ≤
+`RIDE_WAIT` s before her chase starts) → the host splits the take (unchanged). ONE line all the way (the objective slot;
+inside the bank the same two lines under the room's name — `.heist-room`): what we're doing, my part, each friend's
+part, who we're waiting for. ❚❚ › Leave the bank job (`hjl`) any time; nobody left = it's off for the leader too.
+The vault's own invitation (in the lobby, `INVITE_S`) still works for friends standing there. Test `bankjob`.
+
 **The car-care row (carcare, `features/carcare` — ci/carcare, roadmap 43 b):** 🧽 storefronts keeps Midwood's Coney Island
 Ave row + both Minivan Washes for us (`NAMED` rows with `reserved: "carcare"`); on the way into a town carcare CLAIMS the
 named ones (`ctx.storefronts.claim(id, { label, enter })` — the ✋ at that door is ours) and stands an attendant at each
@@ -3085,6 +3126,23 @@ the terminal's kerb (f `TERM` ± 22), her velocity into it is dropped (`bounce` 
 off her car (nosing into her: it stops, then eases on at law's own pace) — so it can't drive through her either; still pressing =
 still armed. Debug `ctx.airport.debug.pullSpots()` / `kerbHolds()` / `KERB_EDGE`; test `airport` steps "kerb bust" + "kerb shove"
 (a lean + a ram; before the fix: 29.5° off at the window, the lean put her car at r 200.6 — against the terminal).
+**Airport › Cars you can take (`ci/jfkcars`, 2026-11-29; the owner: "jfk cars should be drivable just as any other cars").**
+`borrow.js` hands the airport's vehicles to the SAME code paths the towns use — no copy of them. **The lot's parked cars**
+(merged decor): each has its own merge tag (`build.js`; `town/kit.js` takes an array of tags, so a LOW-cut car keeps LOW's
+tag too); she walks within 10 m → it lifts out of the merge (`hideTagged`) as a real model and joins foot's parked cars
+(`ctx.foot.addParked`) → ✋ 🚗 HOTWIRE CAR, foot's minigame, alarm and law; taken → `gone` + its two colliders `off` (LOW's
+switch leaves a gone one off); 24 m away it settles back. **The kerb's taxis + shuttles** (instanced, on life.js's own loop):
+one STANDING within 9 m (the nearest 2) is hidden on the loop (`V.hide`, its place kept: the ones behind queue) and a real
+traffic car stands in (kinds `airport_taxi` / `airport_shuttle`, free-placed + held, `data.jackParked` — streets' `jackable`
+lets exactly that through) → streets' ✋ 🚕 JACK THE TAXI / 🚌 JACK THE SHUTTLE (its door, the yanked driver, `crime()`);
+jacked → `gone` for the visit; she walks 18 m off / gets back in a car → `V.show`. A MOVING one: ✋ 🚕 HAIL (foot's odds; a
+shuttle always stops) → `c.hold` brakes it beside her → foot's hop-in (`ctx.foot.hopInto`). **Security as a witness**
+(`SEE`): a theft within 40 m of a terminal door, 28 m of the lot's booth or 45 m of Officer Segal, that no highway cop
+already saw → `ctx.law.startChase` (a failed hotwire → `addWanted`); security.js then sends Segal + Rex for a wanted Lulu.
+What she drives off in is just a car (the airport's roads, the on-ramp, fuel, care); her OWN car left in the landside is a
+legal lot for ctx.cars (`TUNE.hwLot`). Nothing pays; the 🚕 JFK taxi JOB (stage 3) is her own car's fares, untouched.
+Multiplayer: a LOT car she takes is gone for everyone at JFK (one reliable event `jfklot` {e: the exit metre, i: the seeded lot index}); a kerb taxi / shuttle only on HER screen — the loop is each screen's own (not yet on the world clock). Test `jfkcars` (phone + controller + the event).
+
 **Airport › Terminal (airport, stage 2 of roadmap 12 — `features/airport/terminal*.js`, `ci/airport-terminal`):** ✈️ ONE
 walk-in hall at JFK ("TERMINAL 4½") on the interiors engine (`defineInterior("terminal")`, model `airport_terminal` +
 `airport_terminal_props` from `assets_airport_terminal.py`). The plan + the owner's decisions: `3d/docs/airport-plan.md`; stage 1
