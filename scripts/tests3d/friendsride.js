@@ -188,4 +188,11 @@ async function body(t, pages) {
   if (!seenA) console.log("   diag (A beside B's car):", JSON.stringify({ near, ...(await diag(B, A)) }));
   if (seenA) await T.tap(0);
   t.check("with a controller: ✋ (A / ✕) beside a friend's stopped car → riding with her", seenA && await A.until(`ctx.party.active && !!ctx.openworld.riding`, "A: riding with B (controller)", 120000));
+  // ── 🚫 A blocks B while they're together (A riding in B's car) → A steps out of the group, her own run goes on ──
+  if (await A.game(`ctx.party.active`)) {
+    const fb = await A.game(`ctx.friends.list[0] && ctx.friends.list[0].f`);
+    await A.game(`(ctx.friends.block(${JSON.stringify(fb)}, "Latke Legend"), true)`);
+    const out = await A.until(`!ctx.party.active && !ctx.openworld.riding`, "A: out of the group after blocking B", 30000);
+    t.check("🚫 blocking a friend you're in a group with → you leave that group (your run goes on, no lobby)", out && /playing|footRun/.test(await A.game(`ctx.state`)) && (await A.game(`ctx.friends.list.length`)) === 0, await A.game(`ctx.state`));
+  }
 }
