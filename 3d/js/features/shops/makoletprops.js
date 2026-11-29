@@ -87,14 +87,14 @@ const near = c => { const P = ctx.foot && ctx.foot.pos; return !!(c && P && M.g 
 const say = t => { const F = footF(); if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, t, 2.6); };
 const anim = (o, props, opt) => (ctx.anim && ctx.anim.to ? ctx.anim.to(o, props, opt) : tween(o, props, opt));
 
-addUse({ id: "makoletFreezer", short: "ICE POP", label: () => `🧊 An ice pop · ${COIN} 💰`, find: () => (near(M.freezer) ? M.freezer : null),
+addUse({ id: "makoletFreezer", short: "ICE POP", r: REACH, label: () => `🧊 An ice pop · ${COIN} 💰`, find: () => (near(M.freezer) ? M.freezer : null),
     act: c => {
         if (!wallet.spend(COIN)) { say("*peers into the freezer* …no coin. The ice pops stay frozen. Like her bank account."); return; }
         useAt(c, { g: "reach", kind: "open", at: 0.35, dur: 1.6,
             beat: (t) => { if (M.hinge && t < 0.1) anim(M.hinge, { "rotation.x": -1.15 }, { dur: 0.35, ease: "back", key: "lid" }); },
             end: () => { if (M.hinge) anim(M.hinge, { "rotation.x": 0 }, { dur: 0.3, ease: "out", key: "lid" }); say(pick([`*clink* ${COIN} 💰 … a blue raspberry ice pop. Her tongue is a crime scene.`, `*clink* ${COIN} 💰 … the ice pop is frozen to the wrapper. Classic.`, `*clink* ${COIN} 💰 … *slurp* — summer, on a stick.`])); } });
     } });
-addUse({ id: "makoletGumball", short: "GUMBALL", label: () => `🍬 A gumball · ${COIN} 💰`, find: () => (near(M.gumball) ? M.gumball : null),
+addUse({ id: "makoletGumball", short: "GUMBALL", r: REACH, label: () => `🍬 A gumball · ${COIN} 💰`, find: () => (near(M.gumball) ? M.gumball : null),
     act: c => {
         if (!wallet.spend(COIN)) { say("*pats her pockets* …not even one coin. The gumballs judge her."); return; }
         useAt(c, { g: "reach", kind: "buy", at: 0.3, dur: 1.4,
