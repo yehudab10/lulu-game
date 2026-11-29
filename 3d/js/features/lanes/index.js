@@ -26,7 +26,7 @@ import { ALL, countOf } from "./pins.js";
 import { order, BOT } from "./game.js";
 import { V, LANES_DEF, laneX, APPROACH_Z, COUNTER, SNACK, CASE, drawBoard, addHouse, showGame } from "./room.js";
 import { G, startGame, joinGame, endGame, atLane, tickBot, laneCamera, myId, playDebug } from "./play.js";
-import { sync, publish, freeLane, joinable, peersHere, netDebug } from "./net.js";
+import { sync, publish, freeLane, joinable, peersHere, netDebug, publicWire, syncPublic } from "./net.js";
 import { ID, NAME, TUNE, LINES, SHIMMY, DOOR } from "./data.js";
 import { toW } from "../together/where.js";
 
@@ -183,6 +183,7 @@ V.build = rt => {
 };
 V.tick = (rt, dt) => {
     sync();
+    syncPublic();            // (🎳 strangers' games in the alley: watch-only on their lanes)
     publish();
     tickBot(rt, dt);
     for (let k = 1; k < V.lanes.length; k++) drawBoard(V.lanes[k], nameOf);
@@ -303,6 +304,8 @@ on("boot", () => { addDoors(); addPinAndBadges(); });
 
 ctx.lanes = {
     enter: enterLanes,
+    /** 🎳 her own game for the public update (multiplayer's d.bw) — watch-only for strangers in the alley. */
+    publicWire: () => publicWire(),
     game: () => G.game,
     get best() { return S.best; },
     debug: { S, G, V, LG, play: playDebug, net: netDebug, order, nameOf, peersHere, freeLane, joinable, showGame, laneX, doorPos, doorWorld, claimed, canWalkIn, hasTrophy,
