@@ -130,7 +130,7 @@ async function body(t, pages) {
     t.check(`the same delivery bikes at the same spots (${ca.bikes.length})`, ca.bikes.length > 0 && JSON.stringify(ca.bikes) === JSON.stringify(cb.bikes), JSON.stringify({ a: ca.bikes.slice(0, 2), b: cb.bikes.slice(0, 2) }));
     const drawn = await g(`({ near: ctx.homes.debug.CR.stats.near, far: ctx.homes.debug.CR.stats.far, all: ctx.homes.debug.CR.peds.length })`);
     console.log("   CROWD shared:", JSON.stringify(drawn));
-    t.check("…and the drawn crowd stays in the old budget (≤ 26 near, ≤ 140 far)", drawn.near <= 26 && drawn.far <= 140, JSON.stringify(drawn));
+    t.check("…and the drawn crowd stays in the old budget (some drawn, ≤ 26 near, ≤ 140 far)", drawn.near + drawn.far > 0 && drawn.near <= 26 && drawn.far <= 140, JSON.stringify(drawn));
     t.check(`the same porch sitters (homes, kinds) on both screens (${pa.length} / ${pb.length})`, pa.length > 0 && pb.length > 0 && pb.every(x => setA.has(JSON.stringify(x))), JSON.stringify({ a: pa.slice(0, 3), b: pb.slice(0, 3) }));
   }
   await t.shot("sharedtown-midwood");

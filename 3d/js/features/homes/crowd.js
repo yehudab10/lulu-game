@@ -177,7 +177,7 @@ function blockRing(b) {
 }
 /** A walker's local pose on its ring at world time t (s). */
 function ringAt(p, t, o) {
-    const L = p.ring, P = L.pts;
+    const L = p.blk, P = L.pts;
     let u = ((p.ph + p.rdir * p.base * t) % L.len + L.len) % L.len;
     for (let k = 0; k < 4; k++) {
         const a = P[k], b = P[(k + 1) % 4], sl = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
@@ -209,7 +209,7 @@ function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
             if (keep > scale) continue;
             const p = addWalker(type, PL.STREETS[b.sides.s], 0, 1, 1, R);
             if (!p) continue;
-            Object.assign(p, ring, { ring: r, ox: 0, oz: 0, id: 100000 + bi * 16 + k });
+            Object.assign(p, ring, { blk: r, ox: 0, oz: 0, id: 100000 + bi * 16 + k });
             ringStep(p, 0, sharedClock());
             made++;
         }
@@ -428,12 +428,12 @@ export function tickCrowd(dt) {
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
-        if ((p.kind === "walker" || p.kind === "bike") && !p.ring && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
+        if ((p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
         const near = d < TUNE.NEAR && nNear < nearCap;
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
-            if (p.ring) ringStep(p, sdt, wt || (wt = sharedClock()));
+            if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.kind === "walker") stepWalker(p, sdt);
             else if (p.kind === "bike") stepBike(p, sdt, lp);
@@ -442,9 +442,9 @@ export function tickCrowd(dt) {
             if (d > 22 && (C.frame + i) % 6 === 0) { toLocal(cam.x, cam.z, _cl); toLocal(p.x, p.z, _pl); p.occ = sightBlocked(_cl.x, _cl.z, _pl.x, _pl.z); }
             else if (d <= 22) p.occ = false;
         }
-        if (d > TUNE.FAR || p.occ || (p.ring && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
+        if (d > TUNE.FAR || p.occ || (p.blk && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
-        if (p.kind === "walker") { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.ring ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
+        if (p.kind === "walker") { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
         const y = p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0;
         if (p.jumpT > 0) p.jumpT -= dt;
@@ -736,7 +736,7 @@ function tickSound(dt, lp, night, wet) {
 /** 🌍 The shared crowd at world time t (s), pure (tests): ring walkers [id, type, x×100, z×100] + tour bikes [x×100, z×100]. */
 export function crowdShared(t) {
     const r = v => Math.round(v * 100), o = {}, w = {};
-    const walkers = C.peds.filter(p => p.ring).map(p => { ringAt(p, t, o); toWorld(o.x, o.z, w); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
+    const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); toWorld(o.x, o.z, w); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
     const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); toWorld(o.x, o.z, w); return [r(w.x), r(w.z)]; });
     return { walkers, bikes, all: C.peds.length };
 }
