@@ -2,9 +2,9 @@
 // Everything here sleeps unless the page is opened with ?look=2 — no flag = today's game, byte for byte the same
 // (no models loaded, no hooks, no panel, no settings touched; saves and multiplayer are never written to).
 //
-//   ?look=2              the improved car, the skinned Lulu (real walk / run / idle cycles), the light — by graphics tier
+//   ?look=2              the improved car + the light — by graphics tier (the animated Lulu is the game's own now: features/lulu)
 //   &car=kenney | lite | 0      Kenney's CC0 sedan fitted · the LITE build everywhere · today's car
-//   &lulu=0              today's Lulu on foot          &soft=0   today's (sharper) shadow edges
+//   &lulu=0              today's stiff Lulu on foot         &soft=0   today's (sharper) shadow edges
 //   &light=0 | lite | full      today's light · LITE SKY (the sky lights cars + people only, + the glow on MEDIUM) ·
 //                               FULL SKY (the sky lights everything, + the glow, on MEDIUM too). Default: NEW (by tier, below)
 //   &time=noon | golden | dusk | night   pin the time of day (applies while she drives; atmos' clock)
@@ -22,12 +22,12 @@
 // The pictures, clips and costs: 3d/docs/looktest/README.md (made by scripts/looktest/*.js).
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
-import { models, registerModels, modelClips } from "../../models.js";
+import { models, registerModels } from "../../models.js";
 import { TIERS, forceTier } from "../../core/quality.js";
 import { skyEnvTexture } from "../../core/gfx.js";
-import { setPersonFactory, spawnPerson } from "../../core/people.js";
+import { spawnPerson } from "../../core/people.js";
 import { shared } from "../../core/save.js";
-import { lookPerson } from "./person.js";
+import { setLuluLive } from "../lulu/index.js";
 import { PlayerCar } from "../../car.js";
 import { makePanel } from "./panel.js";
 
@@ -70,22 +70,8 @@ if (ON) {
             set(v) { real = v; },
         });
     }
-    // ── 2. Lulu on foot: a skinned Lulu for the plain (sheitel) Lulu (lulu=0 still loads it: the panel can flip it on) ──
-    {
-        on("boot", () => { if (ctx.lights && ctx.lights.sun) ctx.lights.sun.shadow.camera.layers.enable(1); });   // (person.js › shadowCaster)
-        registerModels({ looktestLulu: "looktest_lulu" }, { preload: true });
-        // a BUDGET of skinned Lulus by tier (her, then friends — whoever is spawned first): the rest are today's
-        // stiff Lulu. Skinning is per vertex every frame; on a weak phone 30 skinned people cost +39 % of a frame.
-        const CAP = { low: 3, medium: 10, high: 64 }, live = new Set();
-        setPersonFactory((key, opts, dresser) => {
-            if (!LIVE.lulu || key !== "luluPerson" || !models.looktestLulu) return null;
-            for (const o of live) if (!o.parent) live.delete(o);
-            if (live.size >= (CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10)) return null;
-            const p = lookPerson(models.looktestLulu, modelClips("looktestLulu"), opts, dresser);
-            live.add(p.obj);
-            return p;
-        });
-    }
+    // ── 2. Lulu on foot: the animated Lulu is the game's own now (features/lulu); the panel / &lulu=0 flip it ──
+    setLuluLive(LIVE.lulu);
     // ── 3. the light ──
     on("boot", () => { applyLight(); makePanel(LOOK, LIVE, { car: flipCar, lulu: flipLulu, light: applyLight, time: pinTime, tier: setTier }); });
 }
@@ -97,13 +83,14 @@ function flipCar() {
 }
 /** Swap the Lulu on foot in place (as foot's own disguise booth does) — only the plain-sheitel Lulu, never in a disguise. */
 function flipLulu() {
+    setLuluLive(LIVE.lulu);
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
     if (!F || !F.lulu || !F.lulu.obj || !F.lulu.obj.parent || F.disguise) return;
     const style = shared.get().luluHairStyle;
-    if (style && style !== "sheitel") return;
+    if (style && style !== "sheitel" && style !== "bouncy" && style !== "avigail") return;
     const old = F.lulu, colors = {};
     old.obj.traverse(o => { if (o.isMesh && o.material && o.material.name === "Hair" && !colors.Hair) colors.Hair = "#" + o.material.color.getHexString(); });
-    const p = spawnPerson("luluPerson", { colors });
+    const p = spawnPerson(style && style !== "sheitel" ? "luluPerson_" + style : "luluPerson", { colors });
     p.obj.rotation.order = "YXZ";
     p.obj.position.copy(old.obj.position);
     p.obj.rotation.copy(old.obj.rotation);

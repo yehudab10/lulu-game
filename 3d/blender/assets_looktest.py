@@ -665,12 +665,21 @@ def _weights(tag, co):
     return {tag: 1.0}
 
 
-def build_rigged_lulu():
+HEAD_MOTION = 1.0     # 0 = the head + neck ride the chest (the real roll-out: a hat / sunglasses on her Body socket stay put)
+
+
+def build_rigged_lulu(name="LuluRigged", hair=None, head_motion=1.0):
+    """The skinned Lulu. hair=None: the sheitel (+ shades pushed up); hair=fn(coll, cx, cy, cz, hr, HAIR) → parts (the
+    salon's styles, assets_cameos.hair_*: no shades, as their stiff models)."""
+    global HEAD_MOTION
+    HEAD_MOTION = head_motion
     import bpy
     from lib_people import _fresh_materials
     _fresh_materials()
-    coll = scene_coll("LuluRigged")
-    root = root_empty(coll, "LuluRigged")
+    for a in list(bpy.data.actions):      # (an earlier rig in this file was exported already: its actions would ride along)
+        bpy.data.actions.remove(a)
+    coll = scene_coll(name)
+    root = root_empty(coll, name)
     SKIN = mat("Skin", "#FFD2B0", rough=0.7)
     HAIR = mat("Hair", "#8B5A2B", rough=0.8)
     TOP = mat("Top", "#4FC3F7", rough=0.75)
@@ -695,12 +704,17 @@ def build_rigged_lulu():
         add(Part(coll, "shine", bm_sphere(0.01, 0.008, 0.01, 6, 4), SHINE, loc=(s * 0.07 + 0.01, fy - 0.012, hz + 0.025)), "Head")
         add(Part(coll, "cheek", bm_sphere(0.035, 0.01, 0.022, 10, 6), CHEEK, loc=(s * 0.12, fy + 0.02, hz - 0.06)), "Head")
         add(Part(coll, "ear", bm_sphere(0.03, 0.02, 0.045, 8, 6), SKIN, loc=(s * hr * 0.98, 0, hz)), "Head")
-        add(Part(coll, "side", bm_sphere(hr * 0.35, hr * 0.45, hr * 1.05), HAIR, loc=(s * hr * 0.9, hr * 0.05, hz - hr * 0.45)), "Head")
-        add(Part(coll, "upLens", bm_sphere(0.06, 0.022, 0.045, 10, 6), SHADES, loc=(s * 0.075, -hr * 0.5, hz + hr * 0.92), rot=(-0.6, 0, 0)), "Head")
+        if hair is None:
+            add(Part(coll, "side", bm_sphere(hr * 0.35, hr * 0.45, hr * 1.05), HAIR, loc=(s * hr * 0.9, hr * 0.05, hz - hr * 0.45)), "Head")
+            add(Part(coll, "upLens", bm_sphere(0.06, 0.022, 0.045, 10, 6), SHADES, loc=(s * 0.075, -hr * 0.5, hz + hr * 0.92), rot=(-0.6, 0, 0)), "Head")
     add(Part(coll, "mouth", bm_sphere(0.035, 0.01, 0.014, 10, 6), MOUTH, loc=(0, fy - 0.004, hz - 0.085)), "Head")
-    add(Part(coll, "cap", bm_sphere(hr * 1.07, hr * 1.0, hr * 1.04, 22, 16), HAIR, loc=(0, hr * 0.05, hz + hr * 0.12)), "Head")
-    add(Part(coll, "back", bm_sphere(hr * 1.12, hr * 0.55, hr * 1.45), HAIR, loc=(0, hr * 0.55, hz - hr * 0.55)), "Head")
-    add(Part(coll, "fringe", bm_sphere(hr * 0.95, hr * 0.25, hr * 0.35), HAIR, loc=(0, -hr * 0.72, hz + hr * 0.62)), "Head")
+    if hair is None:
+        add(Part(coll, "cap", bm_sphere(hr * 1.07, hr * 1.0, hr * 1.04, 22, 16), HAIR, loc=(0, hr * 0.05, hz + hr * 0.12)), "Head")
+        add(Part(coll, "back", bm_sphere(hr * 1.12, hr * 0.55, hr * 1.45), HAIR, loc=(0, hr * 0.55, hz - hr * 0.55)), "Head")
+        add(Part(coll, "fringe", bm_sphere(hr * 0.95, hr * 0.25, hr * 0.35), HAIR, loc=(0, -hr * 0.72, hz + hr * 0.62)), "Head")
+    else:
+        for part in hair(coll, 0, 0, hz, hr, HAIR):
+            add(part, "Head")
     # arms: upper arm, elbow, forearm, hand (long sleeves = Top)
     for s in (-1, 1):
         x = s * SX_
@@ -828,9 +842,9 @@ def _animate(rig):
         P["Spine"].rotation_euler.x = 0.22 if run else 0.05
         P["Chest"].rotation_euler.y = -(0.16 if run else 0.14) * math.sin(a)        # shoulders counter the hips
         P["Chest"].rotation_euler.x = 0.06 if run else 0.02
-        P["Neck"].rotation_euler.x = -(0.18 if run else 0.04)
-        P["Head"].rotation_euler.y = 0.06 * math.sin(a)
-        P["Head"].rotation_euler.x = -0.04 * bob
+        P["Neck"].rotation_euler.x = -(0.18 if run else 0.04) * HEAD_MOTION
+        P["Head"].rotation_euler.y = 0.06 * math.sin(a) * HEAD_MOTION
+        P["Head"].rotation_euler.x = -0.04 * bob * HEAD_MOTION
 
     def idle(ph, P):
         a = tau * ph
@@ -840,8 +854,8 @@ def _animate(rig):
         P["Hips"].location = (0.012 * math.sin(a), -0.004 * (1 - math.cos(a * 2)), 0)
         P["Hips"].rotation_euler.z = 0.03 * math.sin(a)
         P["Spine"].rotation_euler.z = -0.035 * math.sin(a)
-        P["Head"].rotation_euler.y = 0.18 * math.sin(a) * math.sin(a * 0.5) ** 2
-        P["Head"].rotation_euler.x = -0.03 + 0.02 * br
+        P["Head"].rotation_euler.y = 0.18 * math.sin(a) * math.sin(a * 0.5) ** 2 * HEAD_MOTION
+        P["Head"].rotation_euler.x = (-0.03 + 0.02 * br) * HEAD_MOTION
         for side, s in (("L", 1), ("R", -1)):
             P["UpperArm." + side].rotation_euler.x = 0.04 * br + 0.03 * s * math.sin(a)
             P["UpperArm." + side].rotation_euler.z = s * (0.07 + 0.015 * br)
@@ -859,5 +873,4 @@ ASSETS = [
     ("looktest_car", build_good_car),
     ("looktest_car_lite", build_good_car_lite),
     ("looktest_kenney", build_kenney_car),
-    ("looktest_lulu", build_rigged_lulu),
 ]

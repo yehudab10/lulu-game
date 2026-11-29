@@ -1,33 +1,60 @@
-// 🎨 LOOK TEST — Lulu on foot with a skeleton (3d/blender/assets_looktest.py › looktest_lulu): three authored cycles
-// (Idle 3 s · Walk 0.8 s · Run 0.5 s) cross-faded by her speed, walk + run kept in step (one shared phase, so a speed
-// change never stutters the feet), a lean into turns, and the old poses (wave, cheer, sit, the jump…) laid over the
-// cycles bone by bone with the SAME numbers core/people.js uses — so every feature that asks for a pose still gets it.
-//
-// The clothes (features/clothes/wear.js) keep working: it recolours by material name (same names as lulu_person) and
-// hangs a coat / an accessory on nodes named Body / Arm_L / Arm_R — here those are small "sockets" riding the spine
-// and the forearms, placed so their frame is exactly the old nodes' frame (a coat sits where it always did).
+// 🎞️ THE ANIMATED LULU — Lulu on foot with a skeleton (3d/blender/assets_lulu.py › lulu_rig*: one model per salon
+// hairstyle): three authored cycles (Idle 3 s · Walk 0.8 s · Run 0.5 s) cross-faded by her speed, walk + run kept in
+// step (one shared phase, so a speed change never stutters the feet), a lean into turns — and EVERYTHING today's
+// people.js Lulu does, so no feature has to know which Lulu it got:
+//   · the old poses (wave, cheer, sit, point, stop, clap, facepalm, dance, the jump, talk) laid over the cycles bone by
+//     bone with the SAME numbers people.js uses (and now a sit really bends her knees);
+//   · the one-shot GESTURES (person.act(): swing, spray, eat, give, toss, wear… — features/houseitems) blended in and
+//     out the same way;
+//   · the limb nodes features reach for — `limbs.Body / Arm_L / Arm_R / Leg_L / Leg_R` — are small SOCKETS riding her
+//     chest, forearms and shins, placed so each one's frame is exactly the old node's frame: whatever a feature hangs on
+//     them (a coat, a bag, a held item, a hat) sits where it always did and follows her bones; and whatever a feature
+//     TURNS on them (a cutscene raising her arm, a bow at the yeshiva) is handed to the real bones right before the
+//     frame is drawn (handOff(), from index.js' prerender hook).
+// Kept cheap: a far / off-screen Lulu updates her skeleton less often (or not at all), her shadow is ONE draw, none
+// beyond 30 m; index.js keeps a budget of how many skinned Lulus there are at once per graphics level.
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Person } from "../../core/people.js";
+import { Person, GESTURES } from "../../core/people.js";
 import { ctx } from "../../core/ctx.js";
 
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
-const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const matCache = new Map(), _X = new THREE.Vector3(1, 0, 0), _p = new THREE.Vector3(), _s = new THREE.Sphere(), _f = new THREE.Frustum();
+const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
-/** Model-space rotation `d` (Euler x, z like people.js) applied to a bone, measured from its rest pose. */
-function poseBone(b, x, z = 0, y = 0) {
-    if (!b) return;
+/** The model-space turn (Euler x, y, z — people.js' convention) as a turn in the bone's own frame → into `out`. */
+function local(b, x, z, y, out) {
     const R = b.userData.restW;                               // rest orientation relative to the model root
     _q.setFromEuler(_e.set(x, y, z, "XYZ"));
-    _q2.copy(R).invert().multiply(_q).multiply(R);            // the same turn, in the bone's own frame
-    b.quaternion.copy(b.userData.rest).multiply(_q2);
+    return out.copy(R).invert().multiply(_q).multiply(R);
 }
+/** Pose a bone FROM ITS REST by a model-space turn; `w` < 1 blends from where it is now. */
+function poseBone(b, x, z = 0, y = 0, w = 1) {
+    if (!b) return;
+    local(b, x, z, y, _q2);
+    _q3.copy(b.userData.rest).multiply(_q2);
+    if (w >= 1) b.quaternion.copy(_q3); else b.quaternion.slerp(_q3, w);
+}
+/** Turn a bone FROM WHERE IT IS by a model-space turn (a lean / sway on top of the cycle). */
+function turnBone(b, x, z = 0, y = 0) {
+    if (!b || (!x && !z && !y)) return;
+    b.quaternion.multiply(local(b, x, z, y, _q2));
+}
+
+// socket name → [the bone it rides, the bone a turn of it moves, its origin in the model (three.js: x, y up, z forward)]
+const SOCKETS = {
+    Body: ["Chest", "Spine", [0, 0, 0]],
+    Arm_L: ["ForeArmL", "UpperArmL", [0.22, 1.30, 0]],
+    Arm_R: ["ForeArmR", "UpperArmR", [-0.22, 1.30, 0]],
+    Leg_L: ["ShinL", "ThighL", [0.095, 0.80, 0]],
+    Leg_R: ["ShinR", "ThighR", [-0.095, 0.80, 0]],
+};
 
 export class LookPerson extends Person {
     constructor(obj, clips) {
-        super(obj);
+        super(obj);              // (finds the sockets as this.limbs, with userData.base / basePos — as for any person)
         this.look = true;
         const B = this.bones = {};
         obj.traverse(o => { if (o.isBone) B[o.name] = o; });
@@ -42,6 +69,12 @@ export class LookPerson extends Person {
         this.cyc = 0;                                          // the walk / run phase, 0..1
         this.lastYaw = null; this.bank = 0; this.sitK = 0;
         this.skipT = 0; this.skipN = 0;
+        this.socks = [];
+        for (const [name, [, moves]] of Object.entries(SOCKETS)) {
+            const s = this.limbs[name], b = B[moves];
+            if (s && b) this.socks.push({ s, b, name, req: null, off: null });
+        }
+        this.snap();
     }
 
     /** How often this one's skeleton is worth updating: every frame near the camera, every 2nd from 18 m, every 4th
@@ -55,14 +88,18 @@ export class LookPerson extends Person {
         _s.center.copy(_p); _s.center.y += 0.8; _s.radius = 1.2;
         _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
         if (!_f.intersectsSphere(_s)) return 0;
-        if (this.shadow) this.shadow.castShadow = d2 < 30 * 30;     // (far people: no shadow at all — today's crowd shows none that far either on MEDIUM)
+        if (this.shadow) this.shadow.castShadow = d2 < 30 * 30;     // (far people: no shadow at all)
         return d2 < 18 * 18 ? 1 : d2 < 40 * 40 ? 2 : 4;
     }
 
     update(dt, opts = {}) {
+        if (this.onUpdate) this.onUpdate(this);
+        // a fresh frame for the sockets, as people.js' update() puts its limbs back before a feature's post() turns them
+        for (const k of this.socks) { k.s.quaternion.copy(k.s.userData.base); k.s.position.copy(k.s.userData.basePos); k.req = null; k.off = null; }
         // (animation LOD: a far or off-screen person saves the skinning work; the time it skipped is caught up at once)
         const n = this.every();
         this.skipT += dt;
+        if (this.action) { this.action.t += dt; if (this.action.t >= this.action.dur) this.action = null; }
         if (n === 0 || ++this.skipN < n) return;
         dt = Math.min(this.skipT, 0.25); this.skipT = 0; this.skipN = 0;
         this.t += dt;
@@ -98,10 +135,17 @@ export class LookPerson extends Person {
         this.bank += (want - this.bank) * Math.min(1, dt * 8);
         this.rig.rotation.z = this.bank;
         this.sitK += ((opts.sit ? 1 : 0) - this.sitK) * Math.min(1, dt * 10);
-        this.rig.position.y = this.rigBase.y - 0.35 * this.sitK;
+        this.rig.position.copy(this.rigBase);
+        this.rig.position.y -= 0.35 * this.sitK;
 
         this.poses(opts);
+        this.gesture();
+        this.snap();
     }
+
+    /** The bones' pose after this update — what a socket turn is laid on (handOff stays the same every frame until the
+     *  next update, so a far Lulu that skips updates doesn't keep turning). */
+    snap() { for (const k of this.socks) (k.b.userData.anim || (k.b.userData.anim = new THREE.Quaternion())).copy(k.b.quaternion); }
 
     /** The old people.js poses, over the cycles: only the limbs a pose uses are taken over. */
     poses(o) {
@@ -126,9 +170,44 @@ export class LookPerson extends Person {
         if (armR) { poseBone(B.UpperArmR, armR[0], armR[1]); poseBone(B.ForeArmR, o.facepalm ? -1.2 : o.clap || o.stop ? -0.25 : -0.12); }
         if (o.talk && B.Head) { _q.setFromAxisAngle(_X, Math.sin(this.t * 6) * 0.05); B.Head.quaternion.multiply(_q); }
     }
+
+    /** A one-shot gesture (act()) on top — people.js' GESTURES, blended in over the first 10 % and out over the last 16 %. */
+    gesture() {
+        const a = this.action, B = this.bones;
+        if (!a) return;
+        const k = a.t / a.dur;
+        if (k >= 1) return;
+        const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
+        g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+        a.fn(k, this.t, g);
+        if (g.armR != null || g.armRz != null) poseBone(B.UpperArmR, g.armR != null ? g.armR : 0, g.armRz != null ? g.armRz : -0.06, 0, w);
+        if (g.armL != null || g.armLz != null) poseBone(B.UpperArmL, g.armL != null ? g.armL : 0, g.armLz != null ? g.armLz : 0.06, 0, w);
+        if (g.armR != null) poseBone(B.ForeArmR, -0.15, 0, 0, w);
+        if (g.armL != null) poseBone(B.ForeArmL, -0.15, 0, 0, w);
+        turnBone(B.Spine, g.lean * w, g.sway * w, g.turn * w);
+    }
+
+    /** Right before the frame is drawn (index.js): whatever a feature turned / moved on a socket since update() goes to
+     *  the real bone (the socket itself goes back to its rest, so what hangs on it isn't turned twice). A turn set once
+     *  and left (a cutscene that doesn't call update) keeps holding. */
+    handOff() {
+        for (const k of this.socks) {
+            const s = k.s, base = s.userData.base;
+            if (!s.quaternion.equals(base)) { k.req = (k.req || new THREE.Quaternion()).copy(base).invert().multiply(s.quaternion); s.quaternion.copy(base); }
+            if (k.name === "Body" && !s.position.equals(s.userData.basePos)) { k.off = (k.off || new THREE.Vector3()).copy(s.position).sub(s.userData.basePos); s.position.copy(s.userData.basePos); }
+            const anim = k.b.userData.anim;
+            if (k.req && anim) {
+                // the socket's frame IS the model frame at rest: the same turn, in the bone's own frame
+                const R = k.b.userData.restW;
+                _q2.copy(R).invert().multiply(k.req).multiply(R);
+                k.b.quaternion.copy(anim).multiply(_q2);
+            }
+            if (k.off) this.rig.position.copy(this.rigBase).add(k.off).setY(this.rigBase.y + k.off.y - 0.35 * this.sitK);
+        }
+    }
 }
 
-/** A skinned Lulu: cloned with her skeleton, recoloured, given the clothes sockets, dressed, wrapped. */
+/** A skinned Lulu: cloned with her skeleton, recoloured, given the sockets, dressed, wrapped. */
 export function lookPerson(template, clips, { colors = null, scale = 1, outfit } = {}, dresser = null) {
     const obj = skClone(template);
     obj.scale.setScalar(1);
@@ -142,39 +221,36 @@ export function lookPerson(template, clips, { colors = null, scale = 1, outfit }
         o.material = m;
     });
     obj.updateMatrixWorld(true);
-    const inv = _m.copy(obj.matrixWorld).invert();
+    const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
     obj.traverse(o => {
         if (!o.isBone) return;
         o.userData.rest = o.quaternion.clone();
         const w = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
         o.userData.restW = new THREE.Quaternion().setFromRotationMatrix(w);
     });
-    // the clothes sockets: Body on the spine (frame = the model root), Arm_L / Arm_R on the forearms (frame = the old arm
-    // node: at the shoulder, unrotated) — features/clothes hangs a coat / a bag / a coffee on them
+    // the sockets (see the top): each at the old node's pivot, unrotated in the model frame, riding its bone
     const B = {}; obj.traverse(o => { if (o.isBone) B[o.name] = o; });
-    const socket = (name, bone, at) => {
-        if (!bone) return;
+    for (const [name, [rides, , at]] of Object.entries(SOCKETS)) {
+        const bone = B[rides];
+        if (!bone) continue;
         const s = new THREE.Object3D();
         s.name = name;
         const target = new THREE.Matrix4().makeTranslation(at[0], at[1], at[2]);
-        const local = new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().multiplyMatrices(inv, bone.matrixWorld).invert(), target);
-        local.decompose(s.position, s.quaternion, s.scale);
+        const loc = new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().multiplyMatrices(inv, bone.matrixWorld).invert(), target);
+        loc.decompose(s.position, s.quaternion, s.scale);
         bone.add(s);
-    };
-    socket("Body", B.Spine, [0, 0, 0]);
-    socket("Arm_L", B.ForeArmL, [0.22, 1.30, 0]);
-    socket("Arm_R", B.ForeArmR, [-0.22, 1.30, 0]);
+    }
     obj.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false; } });
     const shadow = shadowCaster(template, obj);
     obj.scale.setScalar(scale);
-    if (dresser && outfit !== false && !(colors && colors.Top)) { try { dresser(obj, outfit); } catch (e) { console.error("[looktest] dress", e); } }
+    if (dresser && outfit !== false && !(colors && colors.Top)) { try { dresser(obj, outfit); } catch (e) { console.error("[lulu] dress", e); } }
     const p = new LookPerson(obj, clips);
     p.shadow = shadow;
     return p;
 }
 
 // ── her shadow in ONE draw ────────────────────────────────────────────────────────────────────────────────────────
-// Her model is 11 skinned parts (one per material); casting each would be 11 shadow draws a person (today's people
+// Her model is ~11 skinned parts (one per material); casting each would be 11 shadow draws a person (today's people
 // share ONE batched shadow draw — lod.js — which can't bend with a skeleton). So every skinned Lulu gets one extra,
 // shadow-only skinned mesh: all her parts merged (positions + skin weights only), on layer 1, which the main camera
 // never draws and the sun's shadow camera does (index.js turns layer 1 on for it). 11 → 1 shadow draw a person.
@@ -206,3 +282,4 @@ function shadowCaster(template, obj) {
     first.parent.add(sm);
     return sm;
 }
+export { GESTURES };
