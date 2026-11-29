@@ -82,7 +82,11 @@ module.exports = {
     t.check("at a chalk court facing along it: 🟨 HOPSCOTCH", (await label()) === "🟨 HOPSCOTCH", String(await label()));
     await t.key("e");
     if (await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she hops", 8000)) {
+      const q0 = await g(`(() => { const o = ctx.foot.debug.F.lulu.obj; return [o.position.x, o.position.z]; })()`);
       for (let k = 0; k < 14; k++) { await t.frames(9); await t.key("e"); }
+      const q1 = await g(`(() => { const o = ctx.foot.debug.F.lulu.obj; return [o.position.x, o.position.z, Math.sin(o.rotation.y), Math.cos(o.rotation.y), ctx.useit.debug.U.busy]; })()`);
+      const mv = [q1[0] - q0[0], q1[1] - q0[1]], fw = (mv[0] * q1[2] + mv[1] * q1[3]) / (Math.hypot(mv[0], mv[1]) || 1);
+      t.check(`…she faces the way she hops (${fw.toFixed(2)})`, !q1[4] || fw > 0.7, JSON.stringify({ q0, q1 }));
       await t.shot("useit-hopscotch-midwood");
       await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "the hops are done", 15000);
       const ev = await t.L(`window.__hop`);
