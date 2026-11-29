@@ -90,5 +90,6 @@ hook("hud", dt => {
     try { publish(dt || 0); draw(dt || 0); } catch (e) { console.error("[crime show]", e); }
 });
 on("town:leave", clear);
+on("state", ({ to }) => { if (to !== "playing" && to !== "footRun" && SH.pup.size) clear(); });
 on("title", clear);
 export const showDebug = { SH, mine, puppets: () => [...SH.pup.entries()].map(([k, P]) => ({ key: k, code: P.code, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) })) };

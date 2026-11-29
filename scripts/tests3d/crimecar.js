@@ -142,7 +142,11 @@ async function body(t, guests) {
     let far = 0;
     for (let i = 0; i < 30 && await g(`ctx.state === "heistJob"`); i++) { await t.frames(20); far = Math.max(far, dist(await g(`({ x: ctx.car.pos.x, z: ctx.car.pos.z })`), b0)); }
     t.check("the bank job: her car waits right where she left it (it used to reverse up the street the whole time)", far < 0.1, `${far.toFixed(2)} m`);
-    await g(`(ctx.law && ctx.law.endChase && ctx.law.endChase("test"), ctx.law && ctx.law.hold && ctx.law.hold(99999), true)`);
+    // (the job's over for this test: no getaway — the job dropped, the chase ended, back to playing)
+    await g(`(ctx.heist.debug.J.job = null, ctx.state === "heistJob" && L3.setState("playing"), true)`);
+    await t.frames(4);
+    await g(`(ctx.law.standDown("test"), ctx.law.clearHeat && ctx.law.clearHeat(""), ctx.law.hold(99999), true)`);
+    await t.until(`__lulu3d.ctx.state === "playing" && !__lulu3d.ctx.law.chasing`, "host: back to playing, no chase", 10000);
   } else t.check("a kerb by the bank", false);
 
   // ══ 5. town crimes with a friend by (the coordinator, 2026-11-29): her crime is HER business — it runs in a party, the
