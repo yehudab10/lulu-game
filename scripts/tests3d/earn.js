@@ -38,7 +38,7 @@ module.exports = {
     c0 = await coins();
     await emit("stat", { id: "hustleFares", n: 1 }); await t.frames(2);
     t.check("…the second fare: no first-time coins", (await coins()) === c0);
-    await emit("stat", { id: "pets", n: 1 }); await t.frames(2);
+    await emit("stat", { id: "crashes", n: 1 }); await t.frames(2);
     t.check("a stat that isn't a first pays nothing", (await coins()) === c0);
 
     // the daily cap: past it a first isn't recorded (it pays another day)

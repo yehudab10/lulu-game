@@ -39,7 +39,7 @@ function spawn(anywhere = false) {
     const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h);
     const cands = doors.filter(d => { const dx = d.ap.x - c.pos.x, dz = d.ap.z - c.pos.z, m = Math.hypot(dx, dz); return anywhere ? m < 300 : m > R.ahead[0] && m < R.ahead[1] && (dx * fx + dz * fz) / m > 0.75; });
     if (!cands.length) return false;
-    const d = pick(cands), look = pick(LOOKS);
+    const d = pick(cands), li = Math.floor(Math.random() * LOOKS.length), look = LOOKS[li];
     if (!models[look.key]) { ensureModels([look.key]).catch(() => { }); return false; }
     const n = ctx.world.road.nearest(d.ap.x, d.ap.z, c.s, {});
     const k = ctx.world.road.point(n.s, n.d * 0.62, {});         // (out on the pavement, toward the kerb)
@@ -47,7 +47,7 @@ function spawn(anywhere = false) {
     p.obj.position.set(k.x, 0, k.z);
     p.obj.name = "EarnRider";
     ctx.scene.add(p.obj);
-    RD.who = { p, x: k.x, z: k.z, from: d.id, name: pick(NAMES), said: false };
+    RD.who = { p, x: k.x, z: k.z, from: d.id, name: pick(NAMES), said: false, look: li };
     return true;
 }
 function board() {
@@ -106,6 +106,14 @@ hook("hud", dt => {
     spawn();
 });
 on("town:leave", () => { drop(); });
+// 🎭 golden rule 11 — her business, shown: whoever's near sees the person waving for HER ride (a puppet: scenery, nothing
+// to earn). One kind per look (the same names + models on every screen); d.ec goes out only while she drives — which is
+// when someone waves. Once they're in her car there's nothing more to show.
+on("boot", () => {
+    if (!ctx.mp || !ctx.mp.showMine) return;
+    LOOKS.forEach((lk, i) => ctx.mp.showMine(`earn_rider${i}`, { model: lk.key, colors: lk.colors,
+        source: () => (RD.who && RD.who.look === i ? [{ x: RD.who.x, z: RD.who.z, h: RD.who.p.obj.rotation.y }] : []) }));
+});
 on("run:start", () => { drop(); RD.ride = null; });
 
 ctx.earnRides = { left, get waiting() { return RD.who ? { x: RD.who.x, z: RD.who.z, name: RD.who.name } : null; }, get ride() { return RD.ride ? Object.assign({}, RD.ride) : null; }, debug: { RD, spawn, board, arrive, drop, L } };

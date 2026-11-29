@@ -25,6 +25,7 @@ import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
 import * as MEMORY from "./memory.js";
+import "./roommem.js";      // (🧠 ctx.roomMemory — a room remembers, golden rule 11 (d))
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
 import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";
@@ -157,7 +158,9 @@ function myPose() {
     me.ch = MP.testHeat ? Math.min(5, MP.testHeat | 0) : ctx.law && ctx.law.chasing ? Math.max(1, Math.min(5, ctx.law.wanted | 0)) : 0;   // (MP.testHeat: tests)
     // 🎭 her encounter's cars near her (≤ 3, within 110 m): strangers see them as puppets around her (net.js ENC_KINDS) — not
     // in a group (friends get the group's own presence), not law's units (the chase above draws those)
-    me.ec = !(ctx.party && ctx.party.active) && !foot ? encounterCars() : null;
+    me.ec = !(ctx.party && ctx.party.active) ? encounterCars(foot) : null;       // (on foot too: measured from where she walks)
+    // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
+    { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
     // height; all zero (a plain walk in her own clothes) isn't sent
     { const F = foot ? ctx.foot : null, f = F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null;
@@ -339,10 +342,12 @@ export function setOnline(on) {
     else AMB.t = 0;
     emit("mp:online", { on: !!on });
 }
-function encounterCars() {
+function encounterCars(foot = false) {
     const car = ctx.car, tr = ctx.traffic;
-    if (!car || !tr || !car.pos) return null;
-    const list = [], px = car.pos.x, pz = car.pos.z;
+    // (from where her figure is drawn on other screens: her car, or her on foot — never her parked car while she walks)
+    const at = foot && ctx.foot && ctx.foot.pos ? ctx.foot.pos : car && car.pos;
+    if (!at || !tr) return null;
+    const list = [], px = at.x, pz = at.z;
     const push = (kind, x, z, h) => { const dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz; if (d2 < 110 * 110 && Number.isFinite(dx) && Number.isFinite(dz) && Number.isFinite(h)) list.push({ kind, dx, dz, h, d2 }); };
     for (const c of tr.cars) {
         const D = c.data || {}, reg = N.ENC_REG.get(c.kind);
@@ -364,6 +369,8 @@ function encounterCars() {
 ctx.mp.setOnline = setOnline;
 ctx.mp.encDebug = encDebug;
 ctx.mp.showMine = N.showMine;
+/** The other players in the public room she's in now (strangers + friends outside her group): [peer] — features/lanes. */
+ctx.mp.roomPeers = () => (me.in ? N.peersIn(me.in[0], me.in[1], me.w ? me.w[0] : "") : []);
 // 🌍 the relay's claims + room notes (steps 4 + 5 — memory.js; null while the flags are off)
 N.MEMH.hello = MEMORY.memHello; N.MEMH.in = MEMORY.memIn;
 Object.assign(ctx.mp, { claim: MEMORY.claim, note: MEMORY.note, unnote: MEMORY.unnote, memKey: MEMORY.memKey, claimsOn: MEMORY.claimsOn, memoryOn: MEMORY.memoryOn,

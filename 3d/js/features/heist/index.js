@@ -31,6 +31,7 @@ import { GEAR, fireNet, laySpikes, ripNet, flatTyres, isFlat } from "./gear.js";
 import { enterBank, bankDef } from "./bank.js";
 import { partyDebug } from "./party.js";
 import { crewDebug } from "./crew.js";
+import { pubDebug } from "./public.js";
 import "./missions.js";          // 👯 › Missions: the bank job as an invitation (ctx.group.invitable)
 import { TUNE, PAY, HEIST, PLANS } from "./data.js";
 
@@ -75,6 +76,8 @@ ctx.heist = {
         party: () => partyDebug(),
         /** 💰 the crew job (crew.js): C (lead / mine / host book), launch(), done(role), result(r), settle(), on */
         crew: crewDebug,
+        /** 🌐 robberies in the shared world (public.js): the claims' rules, the stranger's side (S), the split. */
+        pub: pubDebug,
         /** Lift the one-a-run rule and the cooldown (tests). */
         bypass(on = true) { J.bypass = !!on; if (on) J.done = false; },
     },

@@ -37,6 +37,7 @@ import { MAP_EXTRAS } from "../phone/apps.js";
 import { lapPlaces, myLapM, ahead, miles } from "../world/lapmap.js";
 import { BY_ID as ROAD_BY_ID } from "../places/roadside.js";
 import { ID, TUNE, L, TOW_FEE, MINIVAN } from "./data.js";
+import { TL as IL } from "../impound/data.js";
 
 export const SAVE = store(ID, { v: 1, cars: {}, pend: null, slots: null, care: {} });
 const S = { t: 0, last: null, props: {}, swapping: false, migrated: false, log: [], away: {}, minivan: false, tv: { arm: null, msg: "" } };
@@ -370,10 +371,12 @@ function tow(k, why) {
     const r = rec(k);
     if (r.kind !== "left") return false;
     const town = impoundTown(r);
+    // (drawn near her right now: where it stands — features/impound has Tuvia hook it there instead of it vanishing)
+    const pr = S.props[k], at = pr && T().cars.includes(pr.c) ? { x: pr.c.x, z: pr.c.z, h: pr.c.h } : null;
     drop(k); delete S.away[k];
     setRec(k, { kind: "impound", town, why: "tow", day: today() });
     log("tow", { key: k, why, town });
-    emit("cars:tow", { key: k, why, town });
+    emit("cars:tow", { key: k, why, town, at });
     emit("stat", { id: "carsTowed", n: 1 });
     const line = why === "days" ? L.towed.days : r.hw ? L.towed.highway : L.towed.zone;
     post(fill(line, { name: nameOf(k), town: townName(town), fee: TOW_FEE, from: r.town ? townName(r.town) : "the highway", days: TUNE.days }), true);
@@ -416,8 +419,12 @@ function tuviaRender(el) {
     if (S.tv.msg) h += `<p class="lp-note cars-tv-msg">${S.tv.msg}</p>`;
     h += out.length ? `<div class="lp-note">${L.rowHead}</div>` + out.map(k => `<button class="btn lp-row cars-tow" data-tow="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${S.tv.arm === k ? fill(L.rowArm, { fee }) : fill(L.rowBring, { name: nameOf(k), fee })}</b><small>${whereLine(k)}</small></span></button>`).join("")
         : `<p class="lp-empty">${L.rowNone}</p>`;
-    h += imp.map(k => `<p class="lp-note">${fill(L.rowImp, { name: nameOf(k), town: townName(rec(k).town) })}</p>`).join("");
+    // (an impounded car: the same two taps as the Map — pay the release, Tuvia brings it; ci/towhome)
+    h += imp.map(k => impoundOn() && ctx.impound.bringing !== k
+        ? `<button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(S.mapArm === k ? IL.mapArm : IL.mapBring, { fee: ctx.impound.feeFor(k) })}</b><small>${nameOf(k)}: ${whereLine(k)}</small></span></button>${S.mapMsg && S.mapMsg.k === k ? `<p class="lp-note">${S.mapMsg.t}</p>` : ""}`
+        : `<p class="lp-note">${impoundOn() ? `${nameOf(k)}: ${whereLine(k)}` : fill(L.rowImp, { name: nameOf(k), town: townName(rec(k).town) })}</p>`).join("");
     el.innerHTML = h;
+    el.querySelectorAll("[data-imbring]").forEach(b => b.addEventListener("click", () => { bringTap(b.dataset.imbring); tuviaRender(el); }));
     el.querySelectorAll("[data-tow]").forEach(b => b.addEventListener("click", () => {
         const k = b.dataset.tow;
         if (S.tv.arm !== k) { S.tv.arm = k; S.tv.msg = ""; } else { S.tv.arm = null; deliver(k); }
@@ -548,6 +555,8 @@ function whereLine(k) {
     const r = rec(k);
     if (r.kind === "with") return ownStub() && sel() === k ? L.withFoot : L.with;
     if (r.kind === "home") return L.home;
+    // (ci/towhome: where it is + what to do, the same line everywhere — "at the Lakewood impound · 60 💰 and Tuvia brings it")
+    if (r.kind === "impound" && impoundOn()) return ctx.impound.whereLine(k, true);
     if (r.kind === "impound") return r.why === "tow" ? fill(L.towedAt, { town: townName(r.town), fee: TOW_FEE }) : fill(L.impound, { town: townName(r.town) });
     if (r.kind === "dealer") return fill(L.dealer, { name: r.name || "the dealer's lot" });
     if (r.kind === "left") return r.hw ? (Math.abs(r.hw.d) > TUNE.hwLot ? L.hwLot : L.hwLeft) : fill(L.left, { town: townName(r.town) });
@@ -563,6 +572,22 @@ function distLine(k) {
     const t = lapPlaces().find(p => p.addr === "hw:exit:" + r.town || p.addr === r.town);
     return t ? miles(ahead(t.m, myLapM())) : L.up;
 }
+const impoundOn = () => !!(ctx.impound && ctx.impound.whereLine && ctx.enabled("impound"));
+/** An impounded car's row: one tap to pay + have Tuvia bring it (two taps), one to ping the lot (ci/towhome). */
+function impoundBtns(k) {
+    if (!impoundOn() || rec(k).kind !== "impound" || ctx.impound.bringing === k) return "";
+    const fee = ctx.impound.feeFor(k), arm = S.mapArm === k;
+    const msg = S.mapMsg && S.mapMsg.k === k ? `<small class="cars-map-msg">${S.mapMsg.t}</small>` : "";
+    return `<div class="cars-imp"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
+        + (ctx.pins && ctx.pins.get && ctx.pins.get("impound") ? `<button class="btn lp-row cars-ping" data-imping="${k}"><span class="lp-tx"><b>${IL.mapPing}</b></span></button>` : "") + `</div>`;
+}
+/** The 🚛 Bring it to me button: the first tap arms it, the second pays + Tuvia brings it. */
+function bringTap(k, where = "tuvia") {
+    if (S.mapArm !== k) { S.mapArm = k; S.mapMsg = null; return; }
+    S.mapArm = null;
+    const r = ctx.impound.payFor(k, where, true);
+    S.mapMsg = r === "broke" ? { k, t: fill(L.rowBroke, { fee: ctx.impound.feeFor(k), have: wallet.coins }) } : null;
+}
 MAP_EXTRAS.push({
     id: "cars",
     html() {
@@ -571,10 +596,18 @@ MAP_EXTRAS.push({
         if (ks.length < 2 && ks.every(k => rec(k).kind === "with")) return "";
         return `<div class="lp-note"><b>${L.head}</b></div>` + ks.map(k => {
             const sk = SKINS[k];
-            return `<div class="lp-row cars-row" data-car="${k}"><span class="lp-av" style="color:${sk.body}">🚗</span><span class="lp-tx"><b>${nameOf(k)}</b><small>${whereLine(k)}</small></span><span class="lp-meta">${distLine(k)}</span></div>`;
+            return `<div class="lp-row cars-row" data-car="${k}"><span class="lp-av" style="color:${sk.body}">🚗</span><span class="lp-tx"><b>${nameOf(k)}</b><small>${whereLine(k)}</small></span><span class="lp-meta">${distLine(k)}</span></div>` + impoundBtns(k);
         }).join("");
     },
+    bind(el, api) {
+        el.querySelectorAll("[data-imbring]").forEach(b => b.addEventListener("click", () => { bringTap(b.dataset.imbring, "map"); if (api && api.refresh) api.refresh(); }));
+        el.querySelectorAll("[data-imping]").forEach(b => b.addEventListener("click", () => {
+            try { ctx.pins.ping("impound", { from: "cars" }); } catch (e) { /* no pins */ }
+            if (api && api.close) api.close();
+        }));
+    },
 });
+on("phone:close", () => { S.mapArm = null; S.mapMsg = null; });
 
 ctx.cars = {
     /** [{ key, name, kind, town?, where }] for every car she owns. */

@@ -319,7 +319,10 @@ function applyState(id, d, snap, src = LEGACY) {
         const k = d.cl.join(","); if (k !== p.clKey) { p.clKey = k; try { ctx.party.applyWorldClaims(p.id || "", d.cl); } catch (e) { /* not mine to fix */ } }
     }
     p.ch = Number.isFinite(d.ch) ? Math.max(0, Math.min(5, d.ch | 0)) : 0;                    // (in a police chase: her heat)
-    p.ec = validEc(d.ec);                                                                            // (her encounter's cars, as puppets)
+    p.ec = validEc(d.ec);
+    // (🎳 her game in the alley — public, watch-only for strangers: [lane, gid, frames, her balls, Shimmy's balls] — lanes/net.js)
+    p.bw = Array.isArray(d.bw) && d.bw.length === 5 && Number.isInteger(d.bw[0]) && d.bw[0] >= 1 && d.bw[0] <= 4 && typeof d.bw[1] === "string" && /^[a-z0-9]{1,8}$/.test(d.bw[1])
+        && (d.bw[2] === 3 || d.bw[2] === 10) && typeof d.bw[3] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[3]) && typeof d.bw[4] === "string" && /^[a-z0-9]{0,126}$/.test(d.bw[4]) ? d.bw : null;                                                                            // (her encounter's cars, as puppets)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;          // (her bling decoration)
     p.hn = typeof d.hn === "string" && /^[a-z0-9_]{1,16}$/.test(d.hn) ? d.hn : null;          // (her horn)
     p.ot = typeof d.ot === "string" && d.ot.length <= 160 && /^[a-z0-9_,-]*$/i.test(d.ot) ? d.ot : null;   // (her outfit: ids only)
@@ -494,7 +497,8 @@ function sendState() {
     if (me.hn) d.hn = me.hn;
     if (me.cl) d.cl = me.cl;                          // (her world claims still standing — party/index.js worldClaimList)
     if (me.ch) d.ch = me.ch;                          // (a police chase: her heat — the cops on her tail are drawn by each screen)
-    if (me.ec) d.ec = me.ec;                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
+    if (me.ec) d.ec = me.ec;
+    if (me.bw) d.bw = me.bw;                          // (🎳 her own game in the alley, while she's bowling — watch-only for strangers)                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
     if (me.in) d.in = me.in;
     if (me.hi) d.hi = me.hi;                          // (what's in her hand on foot / worn on her head — houseitems ids)

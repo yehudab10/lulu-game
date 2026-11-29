@@ -177,30 +177,32 @@ async function crewJob(t, g, Hp, A, hostUid, guestUid) {
   }
   await Hp.until(`ctx.together.debug.room().mates.some(m => m.uid === ${GU})`, "the lobby is shared", 60000);
   for (const P of [Hp, A]) await P.game(`(ctx.heist.debug.bypass(true), true)`);       // (the one-a-run / cooldown rules: tests start fresh)
-  t.check("host: ✋ at the vault offers a crew job", /Plan a job with the crew/.test(await g(HOT("vault"))), await g(HOT("vault")));
+  t.check("host: ✋ at the vault offers a bank job with friends", /Plan a bank job with your friends/.test(await g(HOT("vault"))), await g(HOT("vault")));
   await g(`ctx.heist.debug.crew.lead("classic")`);
-  await A.until(`(() => { const o = ctx.heist.debug.crew.on; return !!o && o.ph === "in"; })()`, "guest: sees the invitation", 30000);
+  await A.until(`(() => { const o = ctx.heist.debug.crew.on; return !!o && o.ph === "meet" && o.open; })()`, "guest: sees the invitation", 30000);
   const jl = await A.game(HOT("vault"));
-  t.check("guest: ✋ at the vault = 💰 Join Kugel Kid's job (opt-in, nobody dragged in)", /Join Kugel Kid's job/.test(jl), jl);
+  t.check("guest: ✋ at the vault = 💰 Join Kugel Kid's bank job (opt-in, nobody dragged in)", /Join Kugel Kid's bank job/.test(jl), jl);
   t.check("guest: not in the crew until she says so", !(await g(`ctx.heist.debug.crew.C.lead.crew.includes(${GU})`)));
   await A.game(USE("vault"));
   await Hp.until(`ctx.heist.debug.crew.C.lead.crew.includes(${GU})`, "host: the guest joined the crew", 30000);
   await g(`ctx.heist.debug.crew.launch()`);
   await Hp.until(`ctx.heist.debug.crew.C.lead.ph === "inside"`, "the job's on: roles", 20000);
-  await A.until(`ctx.heist.debug.crew.C.mine && ctx.heist.debug.crew.C.mine.role === "talker"`, "guest: THE TALKER", 30000);
+  await A.until(`ctx.heist.debug.crew.C.mine && ctx.heist.debug.crew.C.mine.role === "driver"`, "guest: the driver (two friends = the vault + the driver)", 30000);
   t.check("host: THE VAULT (the leader)", (await g(`ctx.heist.debug.crew.C.mine.role`)) === "vault");
   // features/law's 🔗 partners in crime: both asked on their own screens → the host made them ONE crew
   const PART = (uid) => `(() => { const c = ctx.law.crew && ctx.law.crew.current(); return !!c && c.mates.includes(${uid}) && c.why === "BANK ROBBERY"; })()`;
-  if (await Hp.until(PART(GU), "law: the host's screen has the guest as a partner in the bank robbery", 60000))
-    await A.until(PART(HU), "law: …and the guest's has the host", 60000);
-  t.check("guest: ✋ at the window = 🗣️ Distract the teller", /Distract the teller/.test(await A.game(HOT("crewTalk")) || ""));
+  const gl = await A.game(`JSON.stringify(ctx.heist.debug.crew.line())`);
+  t.check("guest: the objective line says her part (park out front) and the host's (cracking the vault)", /Park your car right out front/.test(gl) && /cracking the vault/.test(gl), gl);
   t.check("host: ✋ at the vault = 🔓 Crack the vault", /Crack the vault/.test(await g(HOT("vault"))));
   await t.shot("crew-inside");
   // (both screens agree who the party host is BEFORE the alarm: waiting for that after it left the friend standing still
   //  in the getaway for up to 2 minutes — long enough for a cop on foot to catch her, and then she got no share)
   await agreeHost(t, Hp, A, hostUid);
-  await A.game(`ctx.heist.debug.crew.done("talker")`);
+  await A.game(`ctx.heist.debug.crew.done("driver")`);
   await g(`ctx.heist.debug.crew.done("vault")`);
+  // (the partnership forms at the ALARM — inside the bank the phone's one line is the crew's parts, not law's tag)
+  if (await Hp.until(PART(GU), "law: at the alarm the host's screen has the guest as a partner in the bank robbery", 60000))
+    await A.until(PART(HU), "law: …and the guest's has the host", 60000);
   // the alarm: both out of the lobby, the getaway is on — each one "shakes the cops" the moment SHE is out on the street
   // (standing still on the kerb while the test waited on the other screen, a cop on foot caught the friend → no share)
   const OUT = `ctx.heist.debug.crew.C.mine && ctx.heist.debug.crew.C.mine.ph === "getaway" && ctx.state === "footRun"`;
