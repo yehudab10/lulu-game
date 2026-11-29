@@ -61,8 +61,9 @@ async function ride(c) {
     let msg = "";
     try { msg = await ctx.friends.joinFriend(c.fid); } catch (e) { msg = ""; }
     if (!/^🚀/.test(msg || "")) { S.want = null; if (msg) say(msg); return false; }
-    // in her group: seat her (the join's own cut puts her by the friend first) — up to ~25 s for the group + her car to show
-    for (let i = 0; i < 125; i++) {
+    // in her group: seat her (the join's own cut puts her by the friend first) — up to ~60 s for the group + her car to show
+    // (25 s wasn't enough on a slow phone: she ended up in the group, standing next to the car)
+    for (let i = 0; i < 300; i++) {
         await sleep(200);
         const P = ctx.party;
         if (!P || !P.active) continue;

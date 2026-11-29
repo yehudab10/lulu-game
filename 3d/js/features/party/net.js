@@ -226,7 +226,7 @@ function applySnap(rid, d, hello) {
         p.helloPose = { s: d.p[0] / 10, d: d.p[1] / 100 };
     }
     // host state
-    if (d.H && typeof d.H.e === "number") hostSnap(p, d.H, hello);
+    if (d.H && typeof d.H.e === "number") { p.lastH = now(); hostSnap(p, d.H, hello); }
     // reliable events → me if I host
     if (N.isHost && Array.isArray(d.ev)) for (const e of d.ev) hostEvent(d.u, e);
     // broadcasts
@@ -400,7 +400,11 @@ export function othersHere(quietMs = 75000, leftMs = 20000) {
 export function hostAlive() {
     if (N.isHost) return true;
     const h = N.host && N.players.get(N.host);
-    return !!h && !h.left && now() - h.lastRecv < 4000 + ((h.f & 16) ? 20000 : 0);
+    // (…and still HOSTING: the host's packets carry H. The host who reloads comes back with the same uid but a blank page that
+    //  doesn't host — the others kept waiting for her, she waited for a host: stuck on the lobby screen, nobody leading.
+    //  ci/friendsfix — friendshunt)
+    const grace = 4000 + ((h && (h.f & 16)) ? 20000 : 0);
+    return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace;
 }
 
 // ── the per-frame tick ───────────────────────────────────────────────────

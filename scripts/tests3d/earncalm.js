@@ -1,12 +1,12 @@
 // 💰 ci/earn × 🧘 calm (the coordinator, 2026-11-29: "make sure calm passes in BOTH towns on foot and driving with earn
 // on"). The earnplay bot drives a minute and walks a minute in Lakewood and in Midwood — first with features/earn off, then
 // on, taking EVERY opportunity (the noisiest a player can make it) — and calm's own sampler (scripts/tests3d/calm.js)
-// counts the pop-ups a minute. Limits: calm's (on foot 12; driving 18, the solo highway's).
+// counts the pop-ups a minute. Limits: calm's (on foot 12; driving 15 — ci/calmdrive).
 const fs = require("fs"), path = require("path");
 const SRC = fs.readFileSync(path.join(__dirname, "calm.js"), "utf8");
 const SAMPLER = eval(SRC.match(/const SAMPLER = (`[\s\S]*?\n\}\)\(\)`);/)[1]);
 const { install } = require("./earnplay.js");
-const LIMIT = { drive: 18, walk: 12 };
+const LIMIT = { drive: 15, walk: 12 };     // (ci/calmdrive: driving was 10–23 a minute → 5 in Midwood, 14 for the bot's Lakewood minute — mostly out on the highway with every earn job taken; held just above)
 // earn's OWN pop-ups (its toasts / its bubbles): firsts, a shift, a delivery, a ride, a lost thing, the crew, the paper, valet
 const EARN_RE = /First time here|^⭐ Your first|Ima's whole list, for the first|HELP WANTED|^🙋|^👛|^🔑|^📰|^📦 Deliver|^🔧 A hand|^(🍕|🛒|📮|🥖|👗|🏘️) |Pie delivered|Box in|Flyer in|Challah delivered/;
 module.exports = {
@@ -39,7 +39,7 @@ module.exports = {
         const b = await t.L(`({ seen: window.__bot.seen, did: window.__bot.did, coins: window.__bot.coins })`);
         r.earnOwn = r.events.filter(e => EARN_RE.test(e.text)).length * 60 / Math.max(1, r.secs);
         out[`${town}:${when}:${mode}`] = r;
-        console.log(`   EARNCALM ${town} ${mode} earn ${when === "after" ? "ON " : "OFF"}: ${r.perMin}/min ${JSON.stringify(r.by)} · met ${JSON.stringify(b.seen)} · ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text}`).slice(0, 14).join(" | ")}`);
+        console.log(`   EARNCALM ${town} ${mode} earn ${when === "after" ? "ON " : "OFF"}: ${r.perMin}/min ${JSON.stringify(r.by)} · met ${JSON.stringify(b.seen)} · \n     ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text.slice(0, 60)}${e.src ? `   [${e.src}]` : ""}`).join("\n     ")}`);
       }
     }
     for (const town of ["lakewood", "midwood"]) for (const mode of ["drive", "walk"]) {
