@@ -555,6 +555,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   the same mayor open the same absurd thing, the speech and the SNIP at the same moment — the phases follow the clock (wait
   6 s · speech 7 s · snip · cut). Her ✋ (hold the other end / a photo) stays hers; her own random ones stand down online.
   0 messages.
+- **🚒 A smashed street prop, everyone's (the owner's hydrant case — golden rule 11 (d)):** online with the relay's memory on,
+  a smash (`streets/props.js` `smash`) is a room note (`shareSmash`: `{ sp: key, r: hydrant | prop, a, b, pk, at }`) → every
+  screen there gets the same repairs record (the same crew at the same time) and breaks the prop if it's built there (the
+  hydrant sprays); a chunk built later builds it broken (`ctx.repairs.broken`). 1 message a smash (the relay caps 6 a minute).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
