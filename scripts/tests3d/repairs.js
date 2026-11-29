@@ -13,7 +13,7 @@ const { guestPage, setWallCap } = require("../lib/party3d.js");
 
 module.exports = {
   name: "repairs",
-  query: "&enable=repairs,streets,law,foot,town,life",
+  query: "&enable=repairs,streets,law,foot,town,life,crime",
   save2d: { totalCoins: 1000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     const pages = [];
@@ -142,6 +142,48 @@ async function body(t, pages) {
           t.check("…in its spot again and back in the merge", back.off < 0.01 && back.merged, JSON.stringify(back));
         }
       }
+    }
+  }
+
+  // ── ROUND 2 (in Lakewood): a car she drove off in → a car parks there again; the shopping cart → the stock boy; the
+  //    kiddush herring → a fresh jar ──
+  if (!await g(`!!(ctx.town.active && ctx.town.debug.PK.T)`)) return;
+  const near = `((key) => { const r = ctx.repairs.get(key); if (!r) return false; const P = ctx.repairs.where(r, {}); ctx.car.place(P.x + 8, P.z + 8, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })`;
+  const due = (key, ms) => g(`(() => { const r = ctx.repairs.get(${JSON.stringify(key)}); if (!r) return false; r.until = ${NOW} + ${ms}; return true; })()`);
+  // 🅿️ taken
+  const tk = await g(`(() => { const T = ctx.town.debug.PK.T; const pcs = T.pcars.filter(p => !p.gone && p.rkey && !p.live); const pc = pcs[Math.floor(pcs.length / 3)]; if (!pc) return null;
+      pc.gone = true; for (const c of pc.cols) c.off = true;
+      return { key: "pg:" + pc.rkey, rkey: pc.rkey }; })()`);
+  if (tk) {
+    // (the real path: the hotwire's "taken" — here its record by hand, at the car's spot)
+    await g(`(() => { const pc = ctx.town.debug.PK.T.pcars.find(p => p.rkey === ${JSON.stringify(tk.rkey)}); const c0 = pc.cols[0]; return !!ctx.repairs.damage("parkgone", ${JSON.stringify(tk.key)}, { x: c0.x, z: c0.z, h: 0, park: { x: c0.x, z: c0.z, h: 0 } }, { model: "sedan" }); })()`);
+    await due(tk.key, 25000); await g(`${near}(${JSON.stringify(tk.key)})`);
+    await t.until(`!!(__lulu3d.ctx.repairs.scene && __lulu3d.ctx.repairs.scene.kind === "parkgone")`, "a car pulls into the empty spot", 30000);
+    if (await t.until(`(() => { const r = __lulu3d.ctx.repairs.get(${JSON.stringify(tk.key)}); return !r || r.fixed; })()`, "…and it's a parked car again at until", 40000)) {
+      const back = await g(`(() => { const pc = ctx.town.debug.PK.T.pcars.find(p => p.rkey === ${JSON.stringify(tk.rkey)}); return { gone: pc.gone, cols: pc.cols.every(c => !c.off) }; })()`);
+      t.check("a parked car she drove off in: a car parks in the spot, and it's the street's car again (colliders back)", !back.gone && back.cols, JSON.stringify(back));
+    }
+  }
+  // 🛒 the cart
+  const ct = await g(`(() => { const C = ctx.crime && ctx.crime.debug && ctx.crime.debug.CART; if (!C || !C.obj || !C.home) return null; const k = "cart:" + ctx.town.id;
+      C.obj.position.set(C.home.x + 9, 0, C.home.z + 4); C.obj.rotation.z = 0.35; C.parked = { x: C.home.x + 9, z: C.home.z + 4 };
+      ctx.repairs.damage("cart", k, { x: C.home.x + 9, z: C.home.z + 4, h: 0, park: { x: C.home.x, z: C.home.z, h: C.home.yaw } }, { tipped: true }); return k; })()`);
+  if (ct) {
+    await due(ct, 30000); await g(`${near}(${JSON.stringify(ct)})`);
+    await t.until(`!!(__lulu3d.ctx.repairs.scene && __lulu3d.ctx.repairs.scene.kind === "cart")`, "the stock boy comes out for the cart", 30000);
+    await t.until(`(() => { const r = __lulu3d.ctx.repairs.get(${JSON.stringify(ct)}); return !r; })()`, "…wheels it home and goes back in", 60000);
+    const cart = await g(`(() => { const C = ctx.crime.debug.CART; return { d: +Math.hypot(C.obj.position.x - C.home.x, C.obj.position.z - C.home.z).toFixed(2), tip: C.obj.rotation.z }; })()`);
+    t.check("the shopping cart: righted and wheeled home by the stock boy (never rolling back by itself)", cart.d < 0.1 && cart.tip === 0, JSON.stringify(cart));
+  }
+  // 🐟 the herring
+  const hr = await g(`(() => { const H = ctx.crime && ctx.crime.debug && ctx.crime.debug.s3 && ctx.crime.debug.s3.HER; if (!H || !H.table || !H.jar || !H.at) return null; const k = "herring:" + ctx.town.id;
+      H.gone = true; H.jar.removeFromParent(); const a = H.at;
+      ctx.repairs.damage("herring", k, { x: a.x, z: a.z, h: a.yaw, park: { x: a.x - a.nx * 5, z: a.z - a.nz * 5, h: a.yaw } }, {}); return k; })()`);
+  if (hr) {
+    await due(hr, 20000); await g(`${near}(${JSON.stringify(hr)})`);
+    if (await t.until(`(() => { const r = __lulu3d.ctx.repairs.get(${JSON.stringify(hr)}); return !r || r.fixed; })()`, "a fresh jar at until", 40000)) {
+      const j = await g(`(() => { const H = ctx.crime.debug.s3.HER; return { gone: H.gone, onTable: H.jar.parent === H.table }; })()`);
+      t.check("the kiddush herring: a club member brings a fresh jar out (on the table again)", !j.gone && j.onTable, JSON.stringify(j));
     }
   }
 }
