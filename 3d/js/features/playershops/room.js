@@ -105,7 +105,7 @@ function build(rt) {
     const live = !!(API && API.SVR && API.SVR.SV.on);
     const card = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.9, 0.42)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(cardTex(live ? ["OPEN", "real players only"] : ["OPENING SOON", "only real players buy"], kind.color)), toneMapped: false })));
     card.position.set(SF + 1.6, 1.18, 0.51); rt.add(card);
-    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: c && c.mode === "shop" ? "🛎️ The counter — 👍 / 🚩" : "🛎️ The counter", action: r => (c && c.mode === "shop" ? counterMenu(r) : r.say("Lulu", owner
+    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ The counter — 👍 / 🚩" : owner && API.orders ? `🛎️ The counter — 📋 orders${API.orders.cur ? " (1 on)" : ""}` : "🛎️ The counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
         ? (live ? pick(["Open for business! Only REAL players buy here. While I'm out, what sells goes into the till — it comes to my phone.", "The till's ready. Real customers only. No pretend ones."])
             : pick(["Opening soon! Only REAL players can buy here — no pretend customers. When the shop opens for real, they'll pay at this counter.", "The till is empty. Tidy. Ready. Like me."]))
         : `${c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
@@ -222,8 +222,10 @@ async function keysMenu(rt) {
     const back = lease ? sh.deposit || 0 : Math.round((sh.price || 0) * (1 - SELL_FEE));
     const live = !!(API.SVR && API.SVR.SV.on);
     const clerkRow = live ? (sh.clerk ? "🧑‍💼 Let Mrs. Zissel go (the shop closes when you're away)" : "🧑‍💼 Hire Mrs. Zissel, the clerk (10 % of what she sells)") : null;
-    const opts = [lease ? `🔑 Hand the keys back — ${fmt(back)} deposit back` : `💰 Sell the building — about ${fmt(back)} back`].concat(clerkRow ? [clerkRow] : [], ["‹ Keep it"]);
+    const improve = API.orders ? "🛠️ Improve the shop (upgrades, the look)" : null;
+    const opts = [lease ? `🔑 Hand the keys back — ${fmt(back)} deposit back` : `💰 Sell the building — about ${fmt(back)} back`].concat(clerkRow ? [clerkRow] : [], improve ? [improve] : [], ["‹ Keep it"]);
     const i = await rt.choose("🔑 The keys", line + (live ? (sh.clerk ? " Mrs. Zissel minds the shop while you're out." : " Nobody minds the shop while you're out — it's closed then.") : ""), opts);
+    if (improve && i === opts.indexOf(improve)) return API.orders.upgradesMenu(rt, c.id);
     if (clerkRow && i === 1) {
         const r = await API.SVR.clerk(c.id, !sh.clerk);
         if (r && r.ok) { sh.clerk = !!r.c; saveSoon(); await rt.say("Mrs. Zissel", sh.clerk ? "I'll mind it. I take ten percent. I don't do discounts. I don't do 'just looking'. I do RECEIPTS." : "Fine. FINE. Call me when you need me. You'll need me.", { emoji: "🧑‍💼" }); }
