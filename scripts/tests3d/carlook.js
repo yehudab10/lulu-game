@@ -72,8 +72,9 @@ module.exports = {
       await t.until(`!!(__lulu3d.ctx.foot.shellObj && __lulu3d.ctx.foot.shellObj.userData.look && __lulu3d.ctx.foot.debug && true)`, "the sedan she drives is an improved build", 20000);
       const full = await t.until(`(() => { const s = __lulu3d.ctx.foot.shellObj; let t = 0; s.traverse(o => { if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : 0) / 3; }); return t > 10000; })()`, "…its FULL build, swapped in under her", 30000);
       if (full) t.check("she drives the sedan's FULL build (swapped in under her)", true);
-      t.check("…still the carjacked ride: the streets ride + handling", await g(`!!ctx.streets.ride && ctx.streets.ride.kind === "sedan" && Math.abs(ctx.car.stats.acc - 0.95) < 1e-6 && ctx.foot.shellObj.userData.streetsRide === ctx.streets.ride`));
-      t.check("…its wheels are the full build's (4)", await g(`ctx.foot.shellObj ? (() => { let n = 0; ctx.foot.shellObj.traverse(o => { if (/^Wheel_/.test(o.name)) n++; }); return n; })() : 0`) === 4);
+      const rd = await g(`({ ride: !!ctx.streets.ride, kind: ctx.streets.ride && ctx.streets.ride.kind, acc: ctx.car.stats.acc, same: !!ctx.foot.shellObj && !!ctx.foot.shellObj.userData.streetsRide && ctx.foot.shellObj.userData.streetsRide.kind === "sedan", ud: ctx.foot.shellObj ? Object.keys(ctx.foot.shellObj.userData) : null })`);
+      t.check("…still the carjacked ride: the streets ride + handling", rd.ride && rd.kind === "sedan" && Math.abs(rd.acc - 0.95) < 1e-6 && rd.same, JSON.stringify(rd));
+      t.check("…its wheels are the full build's (4)", await g(`ctx.foot.shellObj ? (() => { let n = 0; ctx.foot.shellObj.traverse(o => { if (/^Wheel_(FL|FR|RL|RR)$/.test(o.name)) n++; }); return n; })() : 0`) === 4);
       await t.hold(7, 1); await t.frames(25); await t.hold(7, 0);
       t.check("…and it drives", await g(`ctx.car.speed > 3`));
       await t.shot("drives-full");
