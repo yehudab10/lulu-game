@@ -128,7 +128,11 @@ async function body(t, pages) {
     t.check(`the same walkers round the same blocks at the same moment (${ca.walkers.length} / ${cb.walkers.length}; B's a subset of A's)`, ca.walkers.length > 10 && same && common.length === cb.walkers.length,
       JSON.stringify({ a: ca.walkers.slice(0, 2), b: cb.walkers.slice(0, 2), common: common.length }));
     t.check(`the same delivery bikes at the same spots (${ca.bikes.length})`, ca.bikes.length > 0 && JSON.stringify(ca.bikes) === JSON.stringify(cb.bikes), JSON.stringify({ a: ca.bikes.slice(0, 2), b: cb.bikes.slice(0, 2) }));
-    const drawn = await g(`({ near: ctx.homes.debug.CR.stats.near, far: ctx.homes.debug.CR.stats.far, all: ctx.homes.debug.CR.peds.length })`);
+    // (stand by a walker: the entry road can be far from any sidewalk ring)
+    await g(`(() => { const w = ctx.homes.debug.CR.peds.find(p => p.blk); if (!w) return false; ctx.car.place(w.x + 6, w.z + 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+    await A.frames(60);
+    const drawn = await g(`(() => { const C = ctx.homes.debug.CR, cam = ctx.camera.position; let md = 1e9; for (const p of C.peds) if (p.blk) md = Math.min(md, Math.hypot(p.x - cam.x, p.z - cam.z));
+      return { near: C.stats.near, far: C.stats.far, hidden: C.stats.hidden, all: C.peds.length, minD: Math.round(md), night: ctx.atmos && ctx.atmos.night, rain: ctx.atmos && ctx.atmos.weather }; })()`);
     console.log("   CROWD shared:", JSON.stringify(drawn));
     t.check("…and the drawn crowd stays in the old budget (some drawn, ≤ 26 near, ≤ 140 far)", drawn.near + drawn.far > 0 && drawn.near <= 26 && drawn.far <= 140, JSON.stringify(drawn));
     t.check(`the same porch sitters (homes, kinds) on both screens (${pa.length} / ${pb.length})`, pa.length > 0 && pb.length > 0 && pb.every(x => setA.has(JSON.stringify(x))), JSON.stringify({ a: pa.slice(0, 3), b: pb.slice(0, 3) }));
