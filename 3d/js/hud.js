@@ -76,6 +76,9 @@ const EARNED = /\+\s?\$?\d[\d,]*\s*(💰|🪙|coins?\b)/i;
  *  wins and the rest of the street stays silent (✋ still makes anybody answer: that's `acted`). */
 const BUB = { until: [], t: -99, shown: 0, dropped: 0, said: new Map(), who: new WeakMap() };
 const FOOT_GAP = { normal: 8.5, quiet: 14, far: 5 }, FOOT_NEAR = 12;
+// DRIVING IN A TOWN (ci/calmdrive — a town from the car read 13–17 pop-ups a minute): the same one shared turn, longer
+// while she's moving (she can't read at 25 mph) — townsfolk, storefronts, honks' replies, her own small talk, the weather…
+const TOWN_GAP = { moving: 12, slow: 9, quiet: 16 };
 const SAME_LINE = 30, SAME_WHO = 6;     // (s) the same words never again this soon; one speaker never twice inside this
 export function bubbleOk(dur = 2.4, opts = {}) {
     const c = NT.calm() || {};
@@ -85,9 +88,11 @@ export function bubbleOk(dur = 2.4, opts = {}) {
     const said = opts.text && BUB.said.get(opts.text), who = opts.who && typeof opts.who === "object" ? BUB.who.get(opts.who) : null;
     if (!c.acted && (said != null && NT.now - said < SAME_LINE || who != null && NT.now - who < SAME_WHO)) { BUB.dropped++; return false; }   // (✋ asking again still gets an answer)
     if (!c.acted) {
-        const max = c.quiet || c.foot ? 1 : compact() ? 1 : 2;
-        const gap = !c.foot ? (c.quiet ? 10 : 5) : (c.quiet ? FOOT_GAP.quiet : FOOT_GAP.normal) + (opts.d > FOOT_NEAR ? FOOT_GAP.far : 0);
-        if (c.chase || BUB.until.length >= max || NT.now - BUB.t < gap || c.foot && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot: not on top of a flavour toast either)
+        const amb = c.foot || c.town;
+        const max = c.quiet || amb ? 1 : compact() ? 1 : 2;
+        const gap = c.foot ? (c.quiet ? FOOT_GAP.quiet : FOOT_GAP.normal) + (opts.d > FOOT_NEAR ? FOOT_GAP.far : 0)
+            : c.town ? (c.quiet ? TOWN_GAP.quiet : c.moving ? TOWN_GAP.moving : TOWN_GAP.slow) : (c.quiet ? 10 : 5);
+        if (c.chase || BUB.until.length >= max || NT.now - BUB.t < gap || amb && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot / in town: not on top of a flavour toast either)
     }
     BUB.t = NT.now; BUB.until.push(NT.now + Math.min(4, dur)); BUB.shown++;
     if (opts.text) { BUB.said.set(opts.text, NT.now); if (BUB.said.size > 64) BUB.said.delete(BUB.said.keys().next().value); }
@@ -170,9 +175,9 @@ export function toast(text, cls = "", opts = {}) {
     if (prio === 1) {
         // flavour: now or never — and not too often (much less with friends / strangers around)
         const up = NT.toasts.some(t => !t.out) || NT.waiting.length > 0;
-        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || c.foot && NT.now - BUB.t < 4) { NT.dropped++; return; }
+        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || (c.foot || c.town) && NT.now - BUB.t < 4) { NT.dropped++; return; }
         NT.loT = NT.now;
-        if (c.foot) BUB.t = NT.now;       // (on foot a flavour toast — the weather, golden hour… — spends the street's speech turn too)
+        if (c.foot || c.town) BUB.t = NT.now;       // (on foot a flavour toast — the weather, golden hour… — spends the street's speech turn too)
     }
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();

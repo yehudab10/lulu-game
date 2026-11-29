@@ -15,7 +15,7 @@ import { addScore } from "../../core/driving.js";
 import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { say, choose, script } from "../../core/dialog.js";
-import { CM, on, onFoot, luluPos, rand, pick, clamp, bubble, luluSay, sfx, stat, townCfg, streetName, later, hintOnce } from "./common.js";
+import { CM, on, onFoot, luluPos, rand, pick, clamp, bubble, luluSay, sfx, stat, townCfg, streetName, later } from "./common.js";
 import { spawnAt, pursue, leave, park, shomrimSees, KIND } from "./fleet.js";
 import { play, windowSpot, actor, busy as helpBusy } from "./help.js";
 import { SHOMRIM } from "./lines.js";
@@ -55,9 +55,13 @@ export function startShomrim(reason, opts = {}) {
     }
     if (!ch.units.length) { CM.chase = null; return false; }
     sfx.bloop();
-    if (opts.join) H.banner(`<b>${SHOMRIM.join}</b><small>they radio everything to the cops</small>`, 2200, { key: "community-sh", prio: 2 });
-    else H.banner(`<b>${opts.msg || pick(SHOMRIM.start)}</b><small>${reason} · ${pick(SHOMRIM.startSub)}</small>`, 2400, { key: "community-sh", prio: 2 });
-    hintOnce("shomrim", `<b>🔦 Shomrim can't arrest you…</b><small>…but they WILL call the cops. Break their line of sight, or don't stop next to one!</small>`, 4200);
+    // (ONE banner per incident — ci/calmdrive: a Shomrim chase used to put up three or four in a minute. The first time
+    //  ever, its small line is the explainer instead of a second banner.)
+    const first = !!(CM.save && CM.save.hints && !CM.save.hints.shomrim);
+    if (first) { CM.save.hints.shomrim = true; if (CM.saveSoon) CM.saveSoon(); }
+    const sub = first ? "they can't arrest you — but they WILL call the cops" : null;
+    if (opts.join) H.banner(`<b>${SHOMRIM.join}</b><small>${sub || "they radio everything to the cops"}</small>`, first ? 3400 : 2200, { key: "community-sh", prio: 2 });
+    else H.banner(`<b>${opts.msg || pick(SHOMRIM.start)}</b><small>${sub || `${reason} · ${pick(SHOMRIM.startSub)}`}</small>`, first ? 3400 : 2400, { key: "community-sh", prio: 2 });
     emit("community:shomrim", { active: true, reason: ch.reason, lead, join: !!opts.join });
     stat("communityShomrimChases", 1);
     // sometimes the real cops were already on the way
@@ -74,11 +78,12 @@ function addUnit(ch, V, k) {
 function callIn(ch) {
     ch.lead = false;
     sfx.radio();
-    H.banner(`<b>${SHOMRIM.callIn}</b><small>${SHOMRIM.callInSub}</small>`, 2200, { key: "community-sh", prio: 2 });
     const law = ctx.law;
-    if (!law) return;
     let ok = false;
-    try { ok = !!(law.startChase && law.startChase(ch.reason, { msg: "📞 SHOMRIM CALLED IT IN!", heat: 1 })); } catch (e) { console.error(e); }
+    try { ok = !!(law && law.startChase && law.startChase(ch.reason, { msg: "📞 SHOMRIM CALLED IT IN!", heat: 1 })); } catch (e) { console.error(e); }
+    // (the cops' own banner says it when they take the call — only one of the two, ci/calmdrive)
+    if (!ok) H.banner(`<b>${SHOMRIM.callIn}</b><small>${SHOMRIM.callInSub}</small>`, 2200, { key: "community-sh", prio: 2 });
+    if (!law) return;
     if (!ok && law.addWarrant) { try { law.addWarrant(ch.reason); } catch (e) { /* read-only */ } }
     emit("community:shomrim", { active: true, called: true, reason: ch.reason });
 }

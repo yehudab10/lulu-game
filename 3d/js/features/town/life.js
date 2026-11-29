@@ -44,6 +44,7 @@ export function luluSay(cat, big = false) {
     const text = pool[k % pool.length];
     try {
         if (onFoot() && ctx.foot.say && ctx.foot.obj) return !!ctx.foot.say(ctx.foot.obj, text, 3);
+        if (!big && ctx.calm && ctx.calm.ambient && !ctx.calm.ambient({ text, dur: 3 })) return false;     // (driving: the street's one turn — ci/calmdrive)
         if (ctx.banter && ctx.banter.say) return !!ctx.banter.say(text);
     } catch (e) { console.error("[town] say", e); }
     H.toast(`💬 ${text}`, "pink");
