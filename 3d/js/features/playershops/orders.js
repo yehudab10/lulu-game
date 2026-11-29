@@ -17,6 +17,7 @@ import { wallet, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { spawnPerson } from "../../core/people.js";
+import { models } from "../../models.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { chip } from "../earn/common.js";
@@ -454,3 +455,22 @@ export const ordersApi = {
     target, counterOrders, upgradesMenu, stockCap,
     debug: { OF, O, st, stallOpen, stallClose, unitsIn, bestShop },
 };
+
+// ── 🎭 golden rule 11: her order business, seen by the players near her (ctx.mp.showMine — puppets on her update) ──────
+//   ps_tray    the trays she's carrying (an order loaded; on foot) · ps_stall   her stall outside the shop (+ its goods)
+on("boot", () => {
+    try {
+        const M = models;
+        if (!M.psTray) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#B0BEC5", metalness: 0.4, roughness: 0.4 }), f = new THREE.MeshStandardMaterial({ color: "#D9A441", roughness: 0.7 });
+            for (let i = 0; i < 2; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.36), m); t.position.y = 1.35 + i * 0.12; g.add(t); const k = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.3), f); k.position.y = 1.39 + i * 0.12; g.add(k); }
+            M.psTray = g; }
+        if (!M.psStall) { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.9 }), l = new THREE.MeshStandardMaterial({ color: "#8D6E63" }), f = new THREE.MeshStandardMaterial({ color: "#D9A441" });
+            const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.7), w); top.position.y = 0.78; g.add(top);
+            for (const [x, z] of [[-0.72, -0.3], [0.72, -0.3], [-0.72, 0.3], [0.72, 0.3]]) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.05), l); q.position.set(x, 0.39, z); g.add(q); }
+            for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.18), f); b.position.set(-0.5 + i * 0.33, 0.85, 0); g.add(b); }
+            M.psStall = g; }
+        if (!ctx.mp || !ctx.mp.showMine) return;
+        ctx.mp.showMine("ps_tray", { model: "psTray", source: () => { const c = curO(), p = onFoot() ? ctx.foot.pos : null; return c && c.loaded && c.type !== "stall" && p ? [{ x: p.x, z: p.z, h: 0 }] : []; } });
+        ctx.mp.showMine("ps_stall", { model: "psStall", source: () => { const S = O.stall; return S ? [{ x: S.at.x, z: S.at.z, h: S.g.rotation.y }] : []; } });
+    } catch (e) { console.error("[playershops shown]", e); }
+});

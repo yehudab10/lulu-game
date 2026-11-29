@@ -13,7 +13,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
 import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING } from "./data.js";
-import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
+import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf, recallRoom } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
 export function bindRoom(api) { API = api; }
@@ -117,7 +117,8 @@ function build(rt) {
     }
     B.put("Desk", BR + 0.6, 1.4, Math.PI, 1.6, 0.8);
     // 🎨 ci/shops2: the kind's own props, the look, the goods as models, the till, the oven, the shutter
-    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS });
+    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS, room: c ? "ps:" + c.id : null });
+    recallRoom();
     // 🧑‍💼 Mrs. Zissel minds the counter when she's hired (she walks to the shelves and back)
     if ((owner && sh && sh.clerk) || (c && c.friend && c.friend.clerk && !c.friend.at)) {
         V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
