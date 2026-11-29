@@ -14,6 +14,7 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { SHIFT, SHIFTS } from "./data.js";
+import { fams } from "./common.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -147,7 +148,7 @@ export function start(id) {
 function target(cur = SH.cur) {
     if (!cur) return null;
     const S = SHIFTS[cur.id];
-    if (S.kind === "doors") { const t = cur.targets[cur.n]; return t ? { x: t.x, z: t.z, label: `${t.name}s' door` } : null; }
+    if (S.kind === "doors") { const t = cur.targets[cur.n]; return t ? { x: t.x, z: t.z, label: `the ${fams(t.name)}' door` } : null; }
     return cur.carrying ? { x: cur.door.x, z: cur.door.z, label: "the shop door" } : { x: cur.truck.x, z: cur.truck.z, label: "the truck" };
 }
 function end(why) {

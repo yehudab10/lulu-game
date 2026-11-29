@@ -10,7 +10,7 @@ import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { TOWN_RIDE as R } from "./data.js";
-import { dayLedger, live, inTown, townId, busy, payBy, dist, chip } from "./common.js";
+import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams } from "./common.js";
 
 const NAMES = ["Mrs. Gold", "Reb Berel", "Chaya Sara", "Mr. Kaufman", "Bubby Rose", "Yitzy", "Mrs. Blum", "Shaindy"];
 const LOOKS = [
@@ -58,7 +58,7 @@ function board() {
     RD.ride = { name: w.name, to: { x: to.ap.x, z: to.ap.z, fam: to.name }, t: 0, town: townId() };
     w.p.obj.removeFromParent(); RD.who = null;
     hideBeacon("earn:rd");
-    H.toast(`🙋 ${RD.ride.name} gets in: "${pick(IN)}" To the ${RD.ride.to.fam}s'.`, "", { key: "earn:rd" });
+    H.toast(`🙋 ${RD.ride.name} gets in: "${pick(IN)}" To the ${fams(RD.ride.to.fam)}'.`, "", { key: "earn:rd" });
     emit("earn:job", { kind: "ride", phase: "start" });
 }
 function arrive() {
@@ -81,7 +81,7 @@ hook("hud", dt => {
         if (def && def.hud && !ctx.dialogOpen) RD.ride.t += dt;
         const c = ctx.car, to = RD.ride.to, m = Math.hypot(to.x - c.pos.x, to.z - c.pos.z);
         beacon("earn:rd", to.x, to.z, "#26A69A", 1.2, 16);
-        chip(RD.c, "ride", "🙋", `🙋 ${RD.ride.name} → the ${to.fam}s'<small>${dist(m)}</small>`);
+        chip(RD.c, "ride", "🙋", `🙋 ${RD.ride.name} → the ${fams(to.fam)}'<small>${dist(m)}</small>`);
         if (driving() && m < R.drop && Math.abs(c.speed) < 3) arrive();
         return;
     }
