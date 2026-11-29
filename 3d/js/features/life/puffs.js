@@ -330,7 +330,7 @@ function notice() {
     }
     for (const v of PU.vents) {
         if (PU.smelled.has(v.id) || Math.hypot(v.fx - L.x, v.fz - L.z) > 7) continue;
-        const fri = v.id === "bakery" && new Date().getDay() === 5;
+        const fri = v.id === "bakery" && (ctx.worldDate ? ctx.worldDate() : new Date()).getDay() === 5;
         const l = LINES[fri ? "bakeryFri" : VENTS[v.id].lines];
         if (luluLine(l[Math.floor(Math.random() * l.length)], 2.8)) PU.smelled.add(v.id);
     }

@@ -49,7 +49,7 @@ export function protestHours(town = townId()) {
 export function topicToday(town = townId()) {
     if (force.topic) return force.topic === "honk" ? PROTEST_HONK : PROTESTS.find(p => p.id === force.topic) || PROTESTS[0];
     const fees = S.fees || {};
-    const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    const d = (ctx.worldDate ? ctx.worldDate() : new Date()), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     if (fees.day === day && fees.kinds && fees.kinds.honk) return PROTEST_HONK;
     if (town === "midwood") { const e = edictTopic(); if (e) return e; }        // (roadmap 31: Midwood protests the mayor's edict of the day)
     const n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) + (town === "midwood" ? 2 : 0);

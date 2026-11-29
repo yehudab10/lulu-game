@@ -140,8 +140,12 @@ let host = null;          // a party host's day: { f: forced | null, t: "YYYY-MM
 
 export function now() {
     if (pinned) { const d = new Date(pinned); if (!isNaN(d)) return d; }
-    return new Date();
+    // (online: the world's date — New York's day from the relay's clock, the same for everyone: index.js hands in multiplayer's
+    //  ctx.worldDate; offline it answers the device's date)
+    return worldDate ? worldDate() : new Date();
 }
+let worldDate = null;
+export function setWorldDate(fn) { worldDate = typeof fn === "function" ? fn : null; cache = null; }
 export function setDate(iso) { pinned = iso || null; cache = null; }
 export function setForced(id, n = 1, opts = {}) { forced = id ? { id, n: Math.max(1, n | 0), wd: opts.wd != null ? opts.wd : null, eve: opts.eve !== false } : null; cache = null; }
 export function setHostDay(h) { const k = h ? JSON.stringify(h) : ""; if (k === hostKey) return false; host = h || null; hostKey = k; cache = null; return true; }

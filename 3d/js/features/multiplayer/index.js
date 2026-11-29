@@ -347,13 +347,56 @@ ctx.mp.worldSky = {
     //  stays good through it; the sky / the town's loops must not blink away for that second)
     on: () => !!((MP.connected || MP.want) && WC.flag("clock") && ctx.worldClock && ctx.worldClock.synced && onlineOn()),
     clock: () => ((0.3 + WC.now() / 1000 / WSKY.DAY_S) % 1 + 1) % 1,
-    weather: () => {
-        const b = Math.floor(WC.now() / 1000 / WSKY.BLOCK), r = wh01(WSKY.SEED + 7, b), r2 = wh01(WSKY.SEED + 8, b);
-        if (r < 0.62) return { kind: "clear", strength: 1 };
-        if (r < 0.86) return { kind: "rain", strength: 0.5 + r2 * 0.5 };
-        return { kind: "fog", strength: 0.7 + r2 * 0.3 };
+    weather: () => skyBlock(Math.floor(WC.now() / 1000 / WSKY.BLOCK)),
+    // (shared everything: the sky's details from the same blocks — the same for everyone online, nothing sent)
+    /** A rainbow for the first 45 s after a rain block (3 in 4 of them). */
+    rainbow: () => {
+        const t = WC.now() / 1000, b = Math.floor(t / WSKY.BLOCK);
+        return t - b * WSKY.BLOCK < 45 && skyBlock(b).kind === "clear" && skyBlock(b - 1).kind === "rain" && wh01(WSKY.SEED + 9, b) < 0.75;
     },
-};              // (features/together: other players inside the same public room)
+    /** The wind's direction this block ([x, z], −1.5…1.5 — atmos sets its strength) and the fair-weather cloud cover. */
+    wind: () => { const b = Math.floor(WC.now() / 1000 / WSKY.BLOCK); return [wh01(WSKY.SEED + 10, b) * 3 - 1.5, wh01(WSKY.SEED + 11, b) * 3 - 1.5]; },
+    fair: () => 0.12 + 0.3 * wh01(WSKY.SEED + 12, Math.floor(WC.now() / 1000 / WSKY.BLOCK)),
+    /** In a heavy rain: the world-clock ms of this 8-s slot's lightning strike (or 0), and where it lands near (x, z) —
+     *  a point in the same 800 m cell for everyone in that cell, so neighbours see the same bolt + hear the same thunder. */
+    strikeAt: () => {
+        const ms = WC.now(), w = skyBlock(Math.floor(ms / 1000 / WSKY.BLOCK));
+        if (w.kind !== "rain" || w.strength <= 0.75) return 0;
+        const sl = Math.floor(ms / 8000);
+        return wh01(WSKY.SEED + 13, sl) < 0.7 ? sl * 8000 + Math.floor(wh01(WSKY.SEED + 14, sl) * 8000) : 0;
+    },
+    strikePos: (t, x, z) => {
+        const sl = Math.floor(t / 8000), cx = Math.floor(x / 800), cz = Math.floor(z / 800);
+        return [(cx + wh01(WSKY.SEED + 15 + cx, sl)) * 800, (cz + wh01(WSKY.SEED + 16 + cz, sl)) * 800];
+    },
+};
+function skyBlock(b) {
+    const r = wh01(WSKY.SEED + 7, b), r2 = wh01(WSKY.SEED + 8, b);
+    // ❄️ Chanukah (the world's date — meta's holiday): some of the clear blocks snow instead
+    let chan = false;
+    try { const h = ctx.meta && ctx.meta.holiday && ctx.meta.holiday(); chan = !!(h && h.h && h.h.id === "chanukah"); } catch (e) { chan = false; }
+    if (chan && r >= 0.4 && r < 0.62) return { kind: "snow", strength: 0.6 + r2 * 0.4 };
+    if (r < 0.62) return { kind: "clear", strength: 1 };
+    if (r < 0.86) return { kind: "rain", strength: 0.5 + r2 * 0.5 };
+    return { kind: "fog", strength: 0.7 + r2 * 0.3 };
+}              // (features/together: other players inside the same public room)
+// 📅 One DATE for everyone online (shared everything): the calendar day + wall-clock time in New York (where the game is) from
+// the relay's clock — so "today" (Shabbos, the holidays, the day's household scenes, the mayor's edict, a parody day, the
+// yeshiva's stares…) is the same for two players in different time zones. Offline: the device's own date, as always.
+// Returned as a Date whose LOCAL fields read New York's (callers use getFullYear / getMonth / getDate / getHours as before).
+const NYF = (() => { try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }); } catch (e) { return null; } })();
+const WD = { sec: -1, t: 0 };
+ctx.worldDate = () => {
+    if (!NYF || !ctx.mp.worldSky.on()) return new Date();
+    const ms = WC.now(), sec = Math.floor(ms / 1000);
+    if (sec !== WD.sec) {
+        const p = {};
+        for (const x of NYF.formatToParts(new Date(ms))) p[x.type] = +x.value;
+        WD.t = new Date(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second).getTime();
+        WD.sec = sec;
+    }
+    return new Date(WD.t);
+};
 ctx.mp.setFr = N.setFr;                 // (features/friends: ➕ a friend from 📍 Nearby)
 ctx.mp.relabel = N.relabel;             // (features/friends: a friend recognised in EVERYONE → 👯 + her name over her ghost)
 // Tap a NAME over a car (a ghost in EVERYONE) → 📍 Nearby's page for that driver (➕ ask to be friends — features/friends).

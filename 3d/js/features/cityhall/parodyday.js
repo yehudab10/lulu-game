@@ -2,7 +2,7 @@
 // real date (the same for every friend), `rate` of the eligible days each; never on Shabbos, a Friday, Yom Tov or a fast /
 // solemn day (and an EVENING event never on the eve of one — after sunset it's already that day). Pure functions of a Date,
 // so the test can walk a whole year. Plus the per-day variety picker (a seeded shuffle: the shop, who's there, the signs).
-import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
+import { hebrewOf, classify, isYomTov, DAYS, now as calNow } from "../seasons/calendar.js";
 import { WRONG_ADDRESS as WA, COMMENT_NIGHT as CN } from "./data.js";
 
 /** Test knobs: { date (ISO / Date: "now"), wa / pcn (true / false: force on / off), hour (a fractional hour), shop }.
@@ -24,7 +24,7 @@ export function fromQuery(q) {
     return Object.assign(out, { day: PD.dayOff, shop: PD.force.shop || null });
 }
 try { if (typeof location !== "undefined") fromQuery(location.search); } catch (e) { /* none */ }
-export const now = () => { const d = PD.force.date ? new Date(PD.force.date) : new Date(); if (PD.dayOff) d.setDate(d.getDate() + PD.dayOff); return d; };
+export const now = () => { const d = PD.force.date ? new Date(PD.force.date) : calNow(); if (PD.dayOff) d.setDate(d.getDate() + PD.dayOff); return d; };
 export const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 /** The hour, fractional (11:30 = 11.5). */
 export const fhour = (d = now()) => (PD.force.hour != null ? PD.force.hour : d.getHours() + d.getMinutes() / 60);

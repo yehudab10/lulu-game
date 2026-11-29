@@ -102,7 +102,14 @@ function tick(dt) {
         S.clock = sky.clock();
         const pw = sky.weather();
         if (pw && (pw.kind !== W.kind || !W.forced)) { W.forced = true; W.party = true; startWeather(pw.kind, pw.strength, false, 9999); }
-    } else if (W.party) { W.party = false; W.forced = false; }
+        // 🌍 the world's sky details (multiplayer's worldSky: the rainbow, the wind, the clouds, the lightning — weather.js)
+        W.sky = world ? sky : null;
+        if (world) {
+            if (sky.rainbow && sky.rainbow()) W.rainbowT = Math.max(W.rainbowT, 1);
+            if (sky.wind) { const [wx, wz] = sky.wind(); S.wind.set(wx || 0.01, 0, wz); }
+            if (sky.fair) W.fairCloud = sky.fair();
+        }
+    } else if (W.party) { W.party = false; W.forced = false; W.sky = null; }
     if (own && ctx.G.atmosClear) { if (W.kind !== "clear" && !W.forced) startWeather("clear"); W.t = Math.max(W.t, 30); }
     if (!sky && !own && mode === "cruise" && S.dt && !frozen && (st === "playing" || st === "footRun" || st === "intro" || st === "wrecked")) {
         S.clock = (S.clock + S.dt / DAY_SECONDS) % 1;

@@ -64,8 +64,8 @@ async function body(t, pages) {
   await B.frames(30);
   // the pure plan: the same cars at the same lap metres on both screens (A's clock reading, the window around each)
   const T0 = await g(`Math.round(ctx.worldClock.now())`);
-  const pa = await g(`ctx.party._debug.trafficAt(${T0}, 2200, 3000).map(c => [c.key, +(((c.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), c.kind])`);
-  const pb = await B.game(`ctx.party._debug.trafficAt(${T0}, ${2200 + LAP}, ${3000 + LAP}).map(c => [c.key, +(((c.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), c.kind])`);
+  const pa = await g(`ctx.party._debug.trafficAt(${T0}, 2000, 4000).map(c => [c.key, +(((c.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), c.kind])`);
+  const pb = await B.game(`ctx.party._debug.trafficAt(${T0}, ${2000 + LAP}, ${4000 + LAP}).map(c => [c.key, +(((c.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), c.kind])`);
   const same = pa.length >= 3 && JSON.stringify(pa) === JSON.stringify(pb);
   t.check("both screens: the same cars at the same lap metres (a lap apart, same place)", same, JSON.stringify({ n: pa.length, a: pa.slice(0, 4), b: pb.slice(0, 4) }));
   // the clocks agree (both measured against the relay) within a few frames' worth
@@ -140,15 +140,23 @@ async function body(t, pages) {
   const wkA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
   const wkB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
   t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", wkA.length >= 1 && JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4) }));
-  const wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600);
+  const doneW = await g(`[...ctx.roadevents.party.done]`), atW = await g(`ctx.car.s`);
+  const wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600 && !doneW.includes(x[0]) && Math.abs(x[1] - atW) > 400);
   if (wk) {
     const b0 = await g(`[ctx.car.s, ctx.car.d]`);
     await g(PLACE(wk[1] - 200, 5.25)); await g(PARK);
     const ok = await A.until(`ctx.roadevents.party.log.some(e => e.key === ${JSON.stringify(wk[0])}) && ctx.traffic.cars.some(c => Math.abs(c.s - ${wk[1]}) < 12 && c.d > 7.5 && c.speed < 0.5)`, "A: the planned wreck / breakdown is parked on the shoulder", 30000);
-    t.check("A2: her screen parks the planned wreck / breakdown on the shoulder (stopped, off the lanes)", ok);
+    t.check("A2: her screen parks the planned wreck / breakdown on the shoulder (stopped, off the lanes)", ok, ok ? "" : JSON.stringify({ wk, log: await g(`ctx.roadevents.party.log.slice(-3)`), near: await g(`ctx.traffic.cars.filter(c => Math.abs(c.s - ${wk[1]}) < 40).map(c => [c.kind, Math.round(c.s), +c.d.toFixed(1), +c.speed.toFixed(1)])`) }));
     await g(PLACE(b0[0], b0[1])); await g(PARK); await A.frames(10);
   }
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
+  // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
+  const wdA = await g(`(() => { const ny = new Date(new Date(ctx.worldClock.now()).toLocaleString("en-US", { timeZone: "America/New_York" })); return [Math.abs(ctx.worldDate() - ny), ctx.worldDate().getHours()]; })()`);
+  const wdB = await B.game(`ctx.worldDate().getHours()`);
+  t.check("📅 online, the date + hour are the world's (New York's, from the world clock) on both screens", wdA[0] < 2500 && wdA[1] === wdB, JSON.stringify({ wdA, wdB }));
+  const SKYQ = `(W => JSON.stringify([W.weather(), W.wind().map(v => +v.toFixed(3)), +W.fair().toFixed(3), W.rainbow(), W.strikeAt() ? 1 : 0, W.strikePos(1e12, 100, 100).map(v => Math.round(v))]))(ctx.mp.worldSky)`;
+  const skA = await g(SKYQ), skB = await B.game(SKYQ);
+  t.check("🌦️ the sky's details (weather, wind, clouds, rainbow, lightning) are the world's — the same on both screens", skA === skB, JSON.stringify({ skA, skB }));
   // ── the world plan's other kinds (cameos, payphones / job boards): the same slots for both, and her screen builds them ──
   const slA = await g(`ctx.party.worldPlan.road.list(0, ${LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
   const slB = await B.game(`ctx.party.worldPlan.road.list(${LAP}, ${2 * LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
