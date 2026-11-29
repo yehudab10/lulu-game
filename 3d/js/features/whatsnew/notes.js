@@ -40,7 +40,7 @@ export const NOTES = [
     { id: "calm-drive", date: "2026-11-29", kind: "small", emoji: "🧘", title: "A calmer drive",
         text: "Fewer lines pop up while you drive through town, so you can just enjoy the ride." },
     { id: "secret-jukebox", date: "2026-11-29", kind: "secret", emoji: "🎵", title: "The lanes' jukebox",
-        text: "East Midwood Lanes has a jukebox (a coin → a radio song for the whole alley); the pizza shop has a soda fridge + a gumball machine; the clothing shops have a mirror (features/lanes, shops, clothes — ci/roomprops).",
+        text: "A jukebox at the lanes (a coin = a radio song for the whole alley), a soda fridge + gumball machine, a mirror (ci/roomprops).",
         hint: "The lanes got a jukebox. It only has one good song. Find it." },
     { id: "secret-couple", date: "2026-11-29", kind: "secret", emoji: "🤫", title: "Shloime and Toby",
         text: "Shloime + Toby's secret: six beats found in Midwood and Lakewood, one a real day (features/family/couple.js).",
