@@ -58,6 +58,11 @@ const HOOP = new THREE.Vector3(-7.7, 3.25, 3.39), STAND = new THREE.Vector3(-5.3
 const SAVE = store("useitHoop", { made: 0, shots: 0, streak: 0, best: 0 });
 const LHOOP = { in: ["Nothing but net!", "SWISH. Dina, did you SEE that?", "And the crowd goes wild. The crowd is Mr. Pinsky."], out: ["Brick.", "The rim is crooked. Since forever.", "That was a warm-up shot."], streak: ["That's {n} in a row! Call the Nets!", "{n} straight! I'm on FIRE!"] };
 const _h = new THREE.Vector3(), _s = new THREE.Vector3();
+/** How much she's turned towards (x, z): 1 = straight ahead, −1 = behind her. */
+function toward(x, z) {
+    const P = ctx.foot.pos, fh = typeof ctx.foot.facing === "number" ? ctx.foot.facing : 0, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz) || 1;
+    return (dx * Math.sin(fh) + dz * Math.cos(fh)) / d;
+}
 function hoopSpot() {
     if (!home.house || !home.ready || !home.house.visible) return null;
     const P = ctx.foot.pos;
@@ -67,9 +72,10 @@ function hoopSpot() {
     // (her own car parked in the driveway right under the hoop: facing the car, its ✋ GET IN wins — the hoop's spot is
     //  right where she stands, so by distance it beat the car at every step and the day couldn't start; ci/friendsfix triage:
     //  sweepphone "DRIVE vs OWN", qaweekend "GET IN")
-    const pc = ctx.foot.parkedCar;
-    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && facing(pc.x, pc.z, 0.4)) return null;
     home.house.localToWorld(_h.copy(HOOP));
+    // (…whichever she's turned towards more gets the ✋: the car to drive off, the hoop to shoot)
+    const pc = ctx.foot.parkedCar;
+    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && toward(pc.x, pc.z) >= toward(_h.x, _h.z)) return null;
     if (!facing(_h.x, _h.z, 0.3)) return null;
     return { x: _s.x, z: _s.z, px: _h.x, pz: _h.z, hy: _h.y };
 }

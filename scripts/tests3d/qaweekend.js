@@ -146,7 +146,8 @@ async function town(t) {
   await t.frames(30);
   await t.shot("home");
   // over to the car (the stick), ✋ GET IN
-  await tp(t, `(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.set(c.x + Math.cos(c.h) * 2.0, 0.05, c.z - Math.sin(c.h) * 2.0); return true; })()`);
+  // (…facing it, the way she walks up to it — at home the garage hoop's ✋ is the one she's turned towards)
+  await tp(t, `(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.set(c.x + Math.cos(c.h) * 2.0, 0.05, c.z - Math.sin(c.h) * 2.0); F.lulu.obj.rotation.y = Math.atan2(c.x - F.pos.x, c.z - F.pos.z); return true; })()`);
   await t.frames(6);
   await t.tap(0);
   if (!await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "✋ GET IN: driving", 30000)) return;
