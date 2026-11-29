@@ -19,8 +19,9 @@ import bmesh
 from mathutils import Vector
 from lib import *
 
-DETAIL = {"traffic": dict(nl=26, nr=18, cnl=22, cnr=16, wseg=14, wprof=7, arch=14, bev=1, sweep=5, spokes=5, inside=False),
-          "full": dict(nl=48, nr=30, cnl=40, cnr=24, wseg=26, wprof=11, arch=24, bev=2, sweep=8, spokes=5, inside=True)}
+# (traffic: ≈ 4k triangles a car — measured on MEDIUM, 5.6k cost +10 % of a frame on a busy highway; see AGENTS › ci/carlook)
+DETAIL = {"traffic": dict(nl=22, nr=16, cnl=20, cnr=12, wseg=12, wprof=5, arch=9, bev=1, sweep=4, spokes=5, inside=False, bpts=11),
+          "full": dict(nl=48, nr=30, cnl=40, cnr=24, wseg=26, wprof=11, arch=24, bev=2, sweep=8, spokes=5, inside=True, bpts=21)}
 
 
 def _sm(a, b, x):
@@ -237,12 +238,12 @@ def good_wheel(coll, root, name, loc, R, W, D, M, rim_mat=None):
     ox = s * (W / 2 - 0.035)
     if D["inside"]:
         parts.append(Part(coll, name + "_lip", bm_torus(R * 0.66, 0.018, D["wseg"], 4), M.CHROME, loc=(x + ox, y, z), rot=(0, math.pi / 2, 0)))
-    parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, max(10, D["wseg"] - 2), "X"), DISH, loc=(x + ox - s * 0.03, y, z)))
+    parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, max(8, D["wseg"] - 4), "X"), DISH, loc=(x + ox - s * 0.03, y, z)))
     for k in range(D["spokes"]):
         a = 2 * math.pi * k / D["spokes"]
         parts.append(Part(coll, name + "_spoke%d" % k, bm_box(0.03, R * 0.15, R * 0.56), RIM,
                           loc=(x + ox, y + math.sin(a) * R * 0.33, z + math.cos(a) * R * 0.33), rot=(-a, 0, 0)))
-    parts.append(Part(coll, name + "_hub", bm_cyl(R * 0.2, R * 0.2, 0.04, 10, "X"), RIM, loc=(x + ox, y, z)))
+    parts.append(Part(coll, name + "_hub", bm_cyl(R * 0.2, R * 0.2, 0.04, 10 if D["inside"] else 6, "X"), RIM, loc=(x + ox, y, z)))
     if D["inside"]:
         parts.append(Part(coll, name + "_disc", bm_cyl(R * 0.5, R * 0.5, 0.02, 14, "X"), M.CHROME, loc=(x - s * 0.03, y, z)))
     return bake_at(parts, name, coll, root, loc)
@@ -359,7 +360,8 @@ def build_vehicle(sp, detail="traffic", M=None):
             w, _, _ = _body_prof(sp, y)
             top = _cab_top(sp, y)
             k = (top - sp.belt) / max(0.01, sp.roof - sp.belt)
-            return (w - 0.03) - sp.tumble * k, sp.belt - 0.04, top, 1.0
+            base = min(w - 0.03, half_x(sp, y, sp.belt - 0.06) + 0.004)     # (no shelf: as wide as the body at the belt)
+            return base - sp.tumble * k, sp.belt - 0.04, top, 1.0
         cbm = bm_loft(cab_ring, D["cnl"], D["cnr"], max(sp.box, 6.0), cy0, cy1, dense_ends=False)
         bposts = [yb[0] for yb in sp.doors[1:]] if sp.kind != "bus" else []
         def glass(c):
@@ -399,7 +401,8 @@ def build_vehicle(sp, detail="traffic", M=None):
         for i in range(12):
             y = (sp.FY + sp.R + 0.12) + ((sp.RY - sp.R - 0.12) - (sp.FY + sp.R + 0.12)) * i / 11
             rk.append((s * (half_x(sp, y, sp.zb + 0.08) + 0.004), y, sp.zb + 0.08))
-        parts.append(Part(coll, "rocker", bm_sweep(rk, 0.02, 0.035, D["sweep"]), DARK))
+        if D["inside"]:
+            parts.append(Part(coll, "rocker", bm_sweep(rk, 0.02, 0.035, D["sweep"]), DARK))
         zd = (sp.zb + sp.belt) / 2 + 0.05
         for (yd,) in sp.doors:
             parts.append(Part(coll, "doorline", bm_box(0.012, 0.012, sp.belt - sp.zb - 0.16), DARK, loc=(s * (half_x(sp, yd, zd) + 0.003), yd, zd)))
@@ -443,8 +446,9 @@ def build_vehicle(sp, detail="traffic", M=None):
             continue
         zb = sp.zb + 0.14
         pts = []
-        for i in range(17):
-            x = -(sp.W - 0.03) + 2 * (sp.W - 0.03) * i / 16
+        nb = D["bpts"]
+        for i in range(nb):
+            x = -(sp.W - 0.03) + 2 * (sp.W - 0.03) * i / (nb - 1)
             yy = end_y(sp, x * 0.97, zb + 0.06, front=front)
             pts.append((x * 0.97, yy + (-0.05 if front else 0.05), zb))
         parts.append(Part(coll, "bumper", bm_sweep(pts, 0.065, 0.08, D["sweep"] + 1), BUMP))

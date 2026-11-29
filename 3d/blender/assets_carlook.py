@@ -62,8 +62,11 @@ def minivan_spec():
         for r, y in enumerate((-0.35, 0.55, 1.45)):          # nine car seats in three rows (it's Lakewood)
             for k, x in enumerate((-0.55, 0, 0.55)):
                 m = A if (r + k) % 2 == 0 else B
-                P.append(Part(coll, "seat", bm_box(0.40, 0.40, 0.40), m, loc=(x, y + 0.08, 1.30)).bevel(0.06, 1))
-                P.append(Part(coll, "seatback", bm_box(0.40, 0.12, 0.36), m, loc=(x, y + 0.26, 1.56)).bevel(0.04, 1))
+                a = Part(coll, "seat", bm_box(0.40, 0.40, 0.40), m, loc=(x, y + 0.08, 1.30), smooth=c["D"]["inside"])
+                b = Part(coll, "seatback", bm_box(0.40, 0.12, 0.36), m, loc=(x, y + 0.26, 1.56), smooth=c["D"]["inside"])
+                if c["D"]["inside"]:
+                    a.bevel(0.06, 1); b.bevel(0.04, 1)
+                P += [a, b]
     return Spec(name="TownMinivan", kind="van", L=2.50, W=0.98, zb=0.34, belt=1.18, hood=1.02, deck=1.16, roof=1.90,
                 ws=(-1.55, -0.85), rw=(2.18, 2.42), tumble=0.08, nose_round=0.7, tail_round=0.3, box=4.0,
                 R=0.36, TW=0.26, track=0.84, FY=-1.62, RY=1.68, paint=("Paint", "#C3C8CE"), head=(0.62, 0.90, "rect"),
