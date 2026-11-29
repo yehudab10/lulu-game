@@ -28,23 +28,40 @@ registerModels({
 // Used by the journey's first stop.
 registerModels({ bubbeHouse: "bubbe_house", bubbe: "bubbe" }, { preload: true });
 
-// 🚗 ci/carlook — the fleet in the look test's improved car style, by GRAPHICS LEVEL (phones first: the owner, 2026-11-29):
-// a key registered here loads its improved build instead of its old file on MEDIUM / HIGH; LOW (weak phones, TVs) keeps
-// the old model. The choice is made when the key first loads (the tier is set before boot loads anything), so every copy
-// of a vehicle on one screen is the same build. `?carlook=0` = the old fleet everywhere (a kill switch).
-//   look: the traffic build (many on screen) · full: the one SHE drives (fullOf(key) → its key, loaded lazily)
+// 🚗 ci/carlook — the fleet in the look test's improved car style, by GRAPHICS LEVEL (phones first: the owner, 2026-11-29).
+// ONE rule with her own car (ci/animate's `ctx.carBuild.pick(driven)` → "full" | "lite" | "base"; the same fallback here
+// until it lands): the vehicle SHE drives — MEDIUM / HIGH its full build, LOW its lite one; every other copy — MEDIUM /
+// HIGH the lite ("traffic") build, LOW today's model. (Traffic is many cars at once: its copies stay lite even on HIGH —
+// pick(false)'s "full" there is for her own car's few copies.) `?carlook=0` / `?look=0` = today's fleet everywhere.
+// The copies' choice is made when a key first loads (the tier is set before boot loads anything).
 const LOOK = {};
-const LOOK_OFF = new URLSearchParams(location.search).get("carlook") === "0";
-/** key → { look: file, full: file } (see above). */
+const QS = new URLSearchParams(location.search);
+const LOOK_OFF = QS.get("carlook") === "0" || QS.get("look") === "0";
+/** key → { look: the lite / traffic file, full: the full file } (see above). */
 export function registerLook(map) {
     for (const [k, v] of Object.entries(map)) {
         LOOK[k] = v;
         if (v.full) FILES[k + "__full"] = v.full;
+        FILES[k + "__lite"] = v.look;
     }
 }
-const lookOn = key => !!LOOK[key] && !LOOK_OFF && !(ctx.gfx && ctx.gfx.tier === "low");
-/** The key of a vehicle's FULL build for the one she drives (null: none / LOW / the old fleet). */
-export function fullOf(key) { return LOOK[key] && LOOK[key].full && lookOn(key) ? key + "__full" : null; }
+function pick(driven) {
+    if (LOOK_OFF) return "base";
+    const P = ctx.carBuild && ctx.carBuild.pick;
+    if (P) { try { const r = P(driven); if (r === "full" || r === "lite" || r === "base") return r; } catch (e) { /* fallback */ } }
+    const tier = ctx.gfx ? ctx.gfx.tier : "high";
+    return driven ? (tier === "low" ? "lite" : "full") : (tier === "low" ? "base" : "lite");
+}
+const lookOn = key => !!LOOK[key] && pick(false) !== "base";
+/** The model key for the vehicle SHE drives (her borrowed / carjacked / hailed ride): its full build, its lite one on LOW
+ *  (loaded lazily), or null = the same model the road uses. */
+export function fullOf(key) {
+    if (!LOOK[key]) return null;
+    const b = pick(true);
+    if (b === "full" && LOOK[key].full) return key + "__full";
+    if (b === "lite" && !lookOn(key)) return key + "__lite";
+    return null;
+}
 /** Is key's improved build what loaded? (tests / the perf probe) */
 export const lookLoaded = key => !!(models[key] && models[key].userData.look);
 registerLook({
@@ -85,7 +102,7 @@ function loadOne(key) {
     if (!file) return Promise.reject(new Error(`unknown model "${key}" (registerModels first)`));
     const p = loader.loadAsync(`assets/${file}.glb`).then(gltf => {
         models[key] = prepare(gltf.scene);
-        if (look || /__full$/.test(key)) models[key].userData.look = true;
+        if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
         warmShaders(models[key]);

@@ -13,10 +13,10 @@ module.exports = {
     t.check("LOW: the graphics level the test asked for", await g(`ctx.gfx.tier`) === "low", await g(`ctx.gfx.tier`));
     const KEYS = ["sedan", "cop", "van", "truck", "town_minivan"];
     const r = await g(`(async () => { const { lookLoaded, ensureModels, fullOf } = await import("./js/models.js"); await ensureModels(${JSON.stringify(KEYS)});
-      return { look: ${JSON.stringify(KEYS)}.filter(k => lookLoaded(k)), full: ${JSON.stringify(KEYS)}.filter(k => fullOf(k)) }; })()`);
+      return { look: ${JSON.stringify(KEYS)}.filter(k => lookLoaded(k)), driven: ${JSON.stringify(KEYS)}.map(k => fullOf(k)) }; })()`);
     t.check("LOW: every vehicle is today's model (no improved build loaded)", r.look.length === 0, JSON.stringify(r));
-    t.check("LOW: no full build for the one she drives either", r.full.length === 0, JSON.stringify(r));
+    t.check("LOW: the one she drives gets the lite build (ci/animate's rule: lite for the driven car on LOW)", r.driven.every((d, i) => d === KEYS[i] + "__lite"), JSON.stringify(r));
     const loaded = await t.L(`performance.getEntriesByType("resource").map(e => e.name).filter(n => /carlook_/.test(n))`);
-    t.check("LOW: nothing of the improved fleet was downloaded", loaded.length === 0, JSON.stringify(loaded));
+    t.check("LOW: nothing of the improved fleet was downloaded (until she drives one)", loaded.length === 0, JSON.stringify(loaded));
   },
 };
