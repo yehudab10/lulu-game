@@ -320,7 +320,8 @@ async function car(t, g, Hp, A, hostUid, guestUid) {
   await g(`ctx.party._debug.place(1000, 5.25, 0)`);
   await A.game(`ctx.party._debug.place(985, 1.75, 0)`);
   await A.frames(20);
-  t.check("📱 shortcut still works: Ride with …", (await A.game(`ctx.openworld.ride(${HU})`)) === "");
+  const rw = await A.game(`ctx.openworld.ride(${HU})`);
+  t.check("📱 shortcut still works: Ride with …", rw === "", String(rw));
   await A.until(`ctx.openworld.riding === ${HU}`, "riding again", 20000);
   await A.frames(20);
   await A.game(`ctx.openworld.hopOut({ moving: false })`);
