@@ -102,6 +102,15 @@ export function open(from = "chip", back = () => showTitle(true)) {
         try { ctx.pins.ping(b.dataset.wnWhere, { from: "whatsnew" }); } catch (e) { /* not on the map */ }
         H.toast("📍 It's marked on your Map.");
     }));
+    // nothing may look clipped: on a short screen, show as many highlights as fit (≥ 3) — never a row cut mid-sentence
+    const box = card.querySelector(".wn-list");
+    if (box) for (let k = 0; k < 12 && box.scrollHeight > box.clientHeight + 1; k++) {
+        const rows = box.querySelectorAll(".wn-item");
+        if (rows.length <= 3) break;
+        const last = rows[rows.length - 1], prev = last.previousElementSibling;
+        last.remove();
+        if (prev && prev.classList.contains("wn-head")) prev.remove();          // (a group heading left on its own)
+    }
     // (✋ Got it first: a button press reads them, a "Show me" is a step down)
     const got = card.querySelector("#wnGot");
     if (got) try { H.setFocus(got); } catch (e) { /* the default focus is fine */ }
@@ -145,6 +154,15 @@ css("whatsnew", `
 body.tv .wn-card { max-width: 900px; } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; } body.tv .wn-ic { font-size: 36px; }
 @media (max-height: 430px) { .wn-list { max-height: 52vh; } .wn-ic { font-size: 22px; } }
 @media (max-aspect-ratio: 3/4) { .wn-list { max-height: 64vh; } }
+/* a phone held sideways (how most play): wide, two columns, everything above Got it without scrolling */
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  #screenCard.wn-card { width: min(820px, 96vw); max-width: min(820px, 96vw); padding-top: 10px; padding-bottom: 10px; }
+  .wn-card h2 { font-size: 20px; margin: 0 0 4px; }
+  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; max-height: calc(100vh - 150px); align-content: start; }
+  .wn-head { grid-column: 1 / -1; }
+  .wn-ic { font-size: 20px; } .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 13px; line-height: 1.25; }
+  .wn-tease { margin: 6px 0 0; font-size: 13px; }
+}
 `);
 
 ctx.whatsnew = {

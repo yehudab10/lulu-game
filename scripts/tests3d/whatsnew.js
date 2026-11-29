@@ -81,11 +81,18 @@ module.exports = {
     t.check("…at most 6 highlights", !!card && card.items > 0 && card.items <= 6, card && String(card.items));
     t.check("…a secret's text never shows (only the one teasing line)", !!card && secrets.every(n => !card.text.includes(n.text) && !card.text.includes(n.title)) && card.tease && /not telling you/.test(card.text));
     t.check("…the card fits the phone's screen", !!card && card.b <= 392, card && JSON.stringify({ h: card.h, b: card.b }));
+    const fit1 = await L(`(() => { const c = document.querySelector(".wn-card"), l = c && c.querySelector(".wn-list"), g = document.getElementById("wnGot"); if (!c || !l || !g) return null; const r = g.getBoundingClientRect();
+      return { clipped: l.scrollHeight > l.clientHeight + 1, got: r.top >= 0 && r.bottom <= innerHeight + 1, rows: l.querySelectorAll(".wn-item").length }; })()`);
+    t.check("…844×390: no highlight cut off, ✋ Got it on screen without scrolling", !!fit1 && !fit1.clipped && fit1.got && fit1.rows >= 3, JSON.stringify(fit1));
+    if (process.env.WHATSNEW_SHOTS) await t.page.screenshot({ path: path.join(process.env.WHATSNEW_SHOTS, "whatsnew-card-844x390.png") });
     t.check("…✋ Got it has the focus", await L(`!!document.querySelector("#wnGot.focus")`));
     if (process.env.WHATSNEW_SHOTS) {
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
+      await t.tap(1); await t.frames(3); await L(`document.getElementById("wnChip").click()`); await t.frames(4);      // (re-opened at this size: it fits its rows to the screen)
       await t.page.screenshot({ path: path.join(process.env.WHATSNEW_SHOTS, "whatsnew-card-390x844.png") });
       await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(4);
+      await t.tap(1); await t.frames(3); await L(`document.getElementById("wnChip").click()`); await t.frames(4);
+      await L(`(() => { const b = document.getElementById("wnGot"); if (b) __lulu3d.H.setFocus(b); return 0; })()`);
     }
     await t.tap(0);                                  // ✋ Got it
     await t.frames(4);
@@ -117,6 +124,9 @@ module.exports = {
       await L(`document.getElementById("wnChip") && document.getElementById("wnChip").click()`); await t.frames(4);
       const b = await L(`(() => { const c = document.querySelector(".wn-card"); if (!c) return null; const r = c.getBoundingClientRect(); return { t: r.top, b: r.bottom }; })()`);
       t.check(`${w}×${h}${tv ? " TV" : ""}: the card fits`, !!b && b.t >= -2 && b.b <= h + 2, JSON.stringify(b));
+      const f = await L(`(() => { const c = document.querySelector(".wn-card"), l = c && c.querySelector(".wn-list"), g = document.getElementById("wnGot"); if (!c || !l || !g) return null; const r = g.getBoundingClientRect();
+      return { clipped: l.scrollHeight > l.clientHeight + 1, got: r.top >= 0 && r.bottom <= innerHeight + 1, rows: l.querySelectorAll(".wn-item").length }; })()`);
+      t.check(`${w}×${h}${tv ? " TV" : ""}: no highlight cut off, ✋ Got it on screen`, !!f && !f.clipped && f.got, JSON.stringify(f));
       await t.tap(1); await t.frames(4);
     }
     await setSave(`m.save3d.settings.tv = "off"`);
