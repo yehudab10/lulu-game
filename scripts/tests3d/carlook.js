@@ -32,7 +32,7 @@ module.exports = {
       const THREE = await import("three"); const out = {};
       for (const k of ${JSON.stringify(KEYS)}) { const b = new THREE.Box3().setFromObject(models[k]), s = b.getSize(new THREE.Vector3());
         let tris = 0; models[k].traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-        out[k] = { mk, kerbLook: lookLoaded(k), look: lookLoaded(mk), w: +s.x.toFixed(2), l: +s.z.toFixed(2), h: +s.y.toFixed(2), tris: Math.round(tris) }; }
+        out[k] = { look: lookLoaded(k), w: +s.x.toFixed(2), l: +s.z.toFixed(2), h: +s.y.toFixed(2), tris: Math.round(tris) }; }
       return out; })()`);
     for (const k of KEYS) t.check(`${k}: the improved build loaded on MEDIUM`, M[k] && M[k].look, JSON.stringify(M[k]));
     const OLD = { sedan: [1.8, 4.6], cop: [1.8, 4.6], van: [1.95, 5.1], truck: [2.4, 7.6], town_minivan: [1.96, 5.2] };
@@ -53,7 +53,7 @@ module.exports = {
         m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && !/^Wheel_/.test(o.name) && !(o.parent && /^Wheel_/.test(o.parent.name))) b.expandByObject(o); }); b.getSize(s);
         const names = []; m.traverse(o => names.push(o.name)); let tris = 0; m.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
         const door = m.getObjectByName("Door_F");
-        out[k] = { look: lookLoaded(k), w: +s.x.toFixed(2), l: +s.z.toFixed(2), tris: Math.round(tris),
+        out[k] = { mk, kerbLook: lookLoaded(k), look: lookLoaded(mk), w: +s.x.toFixed(2), l: +s.z.toFixed(2), tris: Math.round(tris),
           wheels: names.filter(n => /^Wheel_(FL|FR|RL|RR)$/.test(n)).length, arm: !!m.getObjectByName("StopArm"), anchor: !!m.getObjectByName("Anchor_sign"),
           doorF: !!door, doorR: !!m.getObjectByName("Door_R"), doorSep: !!door && door.children.length + (door.isMesh ? 1 : 0) > 0 };
       } return out; })()`);

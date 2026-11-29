@@ -317,7 +317,7 @@ def build_vehicle(sp, detail="traffic", M=None):
     S0 = shared()
     M = M or S0
     for o in list(bpy.data.objects):                         # (several vehicles per file: free the hook names)
-        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith(("Wheel_", "Door_")):
+        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith(("Wheel_", "Door_", "Anchor_", "StopArm")):
             o.name = "prev_" + o.name                        # (each model is exported right after it's built)
     coll = scene_coll(sp.name + ("_full" if detail == "full" else ""))
     root = root_empty(coll, sp.name)
