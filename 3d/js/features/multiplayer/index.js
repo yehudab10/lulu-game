@@ -24,6 +24,7 @@ import * as H from "../../hud.js";
 import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
+import * as MEMORY from "./memory.js";
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
 import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";
@@ -362,7 +363,11 @@ function encounterCars() {
 }
 ctx.mp.setOnline = setOnline;
 ctx.mp.encDebug = encDebug;
-ctx.mp.showMine = N.showMine;           // (any feature: show her business to the players near her — net.js)             // (tests: the other players' encounter puppets drawn here)
+ctx.mp.showMine = N.showMine;
+// 🌍 the relay's claims + room notes (steps 4 + 5 — memory.js; null while the flags are off)
+N.MEMH.hello = MEMORY.memHello; N.MEMH.in = MEMORY.memIn;
+Object.assign(ctx.mp, { claim: MEMORY.claim, note: MEMORY.note, unnote: MEMORY.unnote, memKey: MEMORY.memKey, claimsOn: MEMORY.claimsOn, memoryOn: MEMORY.memoryOn,
+    claims: () => MEMORY.MEM.claims, notes: () => MEMORY.MEM.notes, memDebug: MEMORY.memDebug });           // (any feature: show her business to the players near her — net.js)             // (tests: the other players' encounter puppets drawn here)
 ctx.mp.peersIn = N.peersIn;
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.
