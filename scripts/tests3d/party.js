@@ -206,7 +206,8 @@ async function body(t, guests) {
   const offs = [], gos = [];
   for (const p of pages) { offs.push(await p.game(OFFSET)); gos.push(await p.game(`ctx.party._debug.P.goAt`)); }
   const spread = Math.max(...offs) - Math.min(...offs);
-  t.check("synced start: every screen agrees on the party clock (≤ 30 ms)", spread < 30, `offset spread ${spread.toFixed(1)} ms`);
+  t.check("synced start: every screen agrees on the party clock (≤ 30 ms)", spread < 30, `offset spread ${spread.toFixed(1)} ms · ${JSON.stringify(await Promise.all(pages.map(p => p.game(`(i => [i.world, i.settled, i.samples, Math.round(i.rtt)])(ctx.party._debug.clockInfo())`))))}`);
+  t.check("synced start: the start waited for every clock to settle (never the 8 s safety valve)", !(await t.game(`ctx.party._debug.P.syncLate | 0`)), String(await t.game(`ctx.party._debug.P.syncLate | 0`)));
   t.check("synced start: same scheduled GO everywhere", gos.every(g => g && g.t0 === gos[0].t0), JSON.stringify(gos.map(g => g && g.t0)));
   // (the first frame at/after t0 — in software WebGL with three pages that can be a while; never early)
   t.check("synced start: GO never fires early on any screen", gos.every(g => g && g.party >= g.t0 - 1), `first frame after t0: ${JSON.stringify(gos.map(g => g && Math.round(g.party - g.t0)))} ms`);
