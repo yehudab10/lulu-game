@@ -6,6 +6,9 @@
 //              paint shows), the Headlight material (night), the cop car's CopPaint / CopWhite / LightRed / LightBlue
 //   SIZE       each improved build is the old one's size (± 6 %): collisions, parking, carjack doors unchanged
 //   DRIVES     carjack a sedan → she drives its FULL build (swapped in under her once loaded), the ride + handling intact
+//   BATCH (b)  the taxi, the city bus, the ambulance, the school bus, the sweeper, the sports car, the airport's taxi +
+//              shuttle: loaded on MEDIUM, today's size, their hooks (the school bus's StopArm, the shuttle's Anchor_sign) +
+//              the bus doors (Door_F / Door_R: separate nodes, hinged at their front edge, for ctx.anim.hinge)
 //   OFF        ?carlook=0 / LOW keep the old models (carlooklow.js)
 module.exports = {
   name: "carlook",
@@ -37,6 +40,36 @@ module.exports = {
       const [w, l] = OLD[k], m = M[k] || {};
       t.check(`${k}: the same size as the old model (width ${m.w} vs ${w}, length ${m.l} vs ${l}; ± 8 %)`, Math.abs(m.w - w) / w < 0.08 && Math.abs(m.l - l) / l < 0.08);
     }
+
+    // BATCH (b): loaded, today's size, the hooks + the bus doors
+    const KB = ["rides_taxi", "foot_bus", "foot_ambulance", "roadevents_school_bus", "town_mw_sweeper", "streets_sports", "airport_taxi", "airport_shuttle"];
+    const MB = await g(`(async () => { const { models, lookLoaded, ensureModels } = await import("./js/models.js"); await ensureModels(${JSON.stringify(KB)});
+      const THREE = await import("three"); const out = {};
+      for (const k of ${JSON.stringify(KB)}) { const m = models[k]; const b = new THREE.Box3(), s = new THREE.Vector3();
+        m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && !/^Wheel_/.test(o.name) && !(o.parent && /^Wheel_/.test(o.parent.name))) b.expandByObject(o); }); b.getSize(s);
+        const names = []; m.traverse(o => names.push(o.name)); let tris = 0; m.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+        const door = m.getObjectByName("Door_F");
+        out[k] = { look: lookLoaded(k), w: +s.x.toFixed(2), l: +s.z.toFixed(2), tris: Math.round(tris),
+          wheels: names.filter(n => /^Wheel_(FL|FR|RL|RR)$/.test(n)).length, arm: !!m.getObjectByName("StopArm"), anchor: !!m.getObjectByName("Anchor_sign"),
+          doorF: !!door, doorR: !!m.getObjectByName("Door_R"), doorSep: !!door && door.children.length + (door.isMesh ? 1 : 0) > 0 };
+      } return out; })()`);
+    // (the bodies' sizes: today's models without their wheels — the old airport taxi + shuttle had wheels poking out)
+    const OLDB = { rides_taxi: [1.9, 4.6], foot_bus: [2.57, 10.48], foot_ambulance: [2.18, 6.12], roadevents_school_bus: [2.69, 10.92],
+      town_mw_sweeper: [3.2, 5.45], streets_sports: [1.98, 4.51], airport_taxi: [1.9, 4.9], airport_shuttle: [2.54, 9.3] };
+    for (const k of KB) {
+      const m = MB[k] || {}, [w, l] = OLDB[k];
+      t.check(`${k}: the improved build loaded on MEDIUM, 4 wheels`, m.look && m.wheels === 4, JSON.stringify(m));
+      t.check(`${k}: about today's size (width ${m.w} vs ${w}, length ${m.l} vs ${l}; ± 10 %)`, Math.abs(m.w - w) / w < 0.1 && Math.abs(m.l - l) / l < 0.1, JSON.stringify(m));
+      t.check(`${k}: a traffic build (≤ 6.5k triangles)`, m.tris <= 6500, JSON.stringify(m));
+    }
+    t.check("the school bus keeps its STOP arm (its own node — roadevents swings it, town's depot leaves it out)", MB.roadevents_school_bus.arm, JSON.stringify(MB.roadevents_school_bus));
+    t.check("the airport shuttle keeps its sign anchor", MB.airport_shuttle.anchor, JSON.stringify(MB.airport_shuttle));
+    t.check("the bus doors: the city bus Door_F + Door_R, the school bus + the shuttle Door_F (separate, hinge-ready nodes)",
+      MB.foot_bus.doorF && MB.foot_bus.doorR && MB.roadevents_school_bus.doorF && MB.airport_shuttle.doorF && MB.foot_bus.doorSep, JSON.stringify([MB.foot_bus, MB.roadevents_school_bus, MB.airport_shuttle]));
+    const hinge = await g(`(async () => { const { models } = await import("./js/models.js"); const THREE = await import("three"); const d = models.foot_bus.getObjectByName("Door_F");
+      const b = new THREE.Box3().setFromObject(d), p = new THREE.Vector3(); d.getWorldPosition(p);
+      return { pz: +p.z.toFixed(2), z0: +b.min.z.toFixed(2), z1: +b.max.z.toFixed(2) }; })()`);
+    t.check("…a bus door's pivot is on its hinge line (one end of the door, not its middle)", Math.min(Math.abs(hinge.pz - hinge.z0), Math.abs(hinge.pz - hinge.z1)) < 0.1, JSON.stringify(hinge));
 
     // HOOKS on real traffic cars
     const kinds = await g(`(() => { const out = {}; const kinds = { sedan: "sedan", cop: "cop", van: "van", truck: "truck", town_van: "town_minivan" };

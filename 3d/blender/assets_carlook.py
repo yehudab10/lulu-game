@@ -225,13 +225,14 @@ def sweeper_spec():
         BROOM = mat("Broom", "#C9A227", rough=0.9)
         P.append(Part(coll, "beacon", bm_cyl(0.16, 0.16, 0.2, 10), mat("Neon_Amber", "#FFB300", rough=0.3, emit=2.0), loc=(0, -1.6, sp.roof + 0.12)))
         for s in (-1, 1):
-            P.append(Part(coll, "broom", bm_cyl(0.42, 0.42, 0.10, 14), BROOM, loc=(s * 0.80, -2.55, 0.10)))
+            P.append(Part(coll, "broom", bm_cyl(0.42, 0.42, 0.10, 14), BROOM, loc=(s * 1.15, -2.30, 0.10)))
+            P.append(Part(coll, "broomArm", bm_box(0.5, 0.08, 0.08), c["M"].DARK, loc=(s * 0.85, -2.30, 0.30)))
             P.append(Part(coll, "stripe", bm_box(0.03, sp.cargo[1] - sp.cargo[0] - 0.2, 0.22), GREEN, loc=(s * (sp.cargo[2] + 0.012), (sp.cargo[0] + sp.cargo[1]) / 2, 1.3)))
-    return Spec(name="TownMwSweeper", kind="box", L=2.75, W=1.10, zb=0.55, belt=1.50, hood=1.35, deck=1.5, roof=2.55,
+    return Spec(name="TownMwSweeper", kind="box", L=2.62, W=1.10, zb=0.55, belt=1.50, hood=1.35, deck=1.5, roof=2.55,
                 ws=(-2.62, -2.42), rw=(-0.98, -0.90), tumble=0.05, nose_round=0.25, tail_round=0.0, box=5.0,
                 R=0.45, TW=0.30, track=0.95, FY=-1.8, RY=2.0, paint=("SweeperBody", "#F2F2F2"), head=(0.75, 1.05, "rect"),
                 tail=(0.95, 1.10), tail_size=(0.18, 0.30), grille=(0.90, 0.20), bumper="dark", doors=[(-2.30,), (-1.0,)], handles=[-1.3],
-                cargo=(-0.85, 2.75, 1.10, 0.75, 2.40, mat("SweeperBody", "#F2F2F2", rough=0.5)), cargo_style="plain", extras=sw, plate=False)
+                cargo=(-0.85, 2.62, 1.10, 0.75, 2.40, mat("SweeperBody", "#F2F2F2", rough=0.5)), cargo_style="plain", extras=sw, plate=False)
 
 
 def sports_spec():
