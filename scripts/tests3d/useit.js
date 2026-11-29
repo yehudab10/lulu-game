@@ -51,6 +51,9 @@ module.exports = {
         p = await g(`(() => { const F = ctx.foot.debug.F; const l = ctx.streets.near(F.pos.x, F.pos.z, 400, ["${kind}"]); l.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); return l[0] || null; })()`);
         if (!p) { await g(`(() => { const F = ctx.foot.debug.F, s = (F.s || ctx.car.s) + 300, q = ctx.world.road.point(s, 9, {}); F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = s; ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`); await t.frames(40); }
       }
+      // (booths only stand in some biomes: put one on the kerb by her if none is near — the streets feature's own loose prop)
+      if (!p) p = await g(`(() => { const F = ctx.foot.debug.F, n = ctx.world.road.nearest(F.pos.x, F.pos.z, F.s || ctx.car.s, {}), q = ctx.world.road.point(n.s + 6, 9.6, {});
+          const pr = ctx.streets.debug.addLooseProp("${kind}", q.x, q.z, q.h + Math.PI); return pr ? { kind: "${kind}", x: pr.x, z: pr.z, rot: pr.ry } : null; })()`);
       if (!t.check(`a standing ${kind} near her`, !!p)) continue;
       await g(`(() => { const F = ctx.foot.debug.F, fx = Math.sin(${p.rot}), fz = Math.cos(${p.rot}), x = ${p.x} + fx * 1.9, z = ${p.z} + fz * 1.9; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return true; })()`);
       await t.frames(6);
