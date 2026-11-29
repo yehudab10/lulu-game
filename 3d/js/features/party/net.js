@@ -386,6 +386,17 @@ export function members() {
     if (!out.includes(N.uid)) out.push(N.uid);
     return out;
 }
+/** Anyone else still with me? (features/party's "a group of one dissolves"): a friend whose connection CLOSED counts for a
+ *  short grace (a blip, a reload); one still connected counts while anything came from her lately — a page busy loading a
+ *  town's models goes quiet for a while without leaving (members() drops her after 20 s; this mustn't). */
+export function othersHere(quietMs = 75000, leftMs = 20000) {
+    const t = now();
+    for (const p of N.players.values()) {
+        if (p.uid === N.uid) continue;
+        if (p.left ? t - p.leftAt < leftMs : t - p.lastRecv < quietMs) return true;
+    }
+    return false;
+}
 export function hostAlive() {
     if (N.isHost) return true;
     const h = N.host && N.players.get(N.host);

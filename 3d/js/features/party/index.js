@@ -2119,8 +2119,8 @@ const SOLO_MS = 15000;
 const SOLO = { since: 0 };
 function soloTick() {
     if (!N.want || !N.connected) { SOLO.since = 0; return; }
-    const n = NET.members().length;
-    if (n >= 2) { N.expect = true; SOLO.since = 0; return; }
+    if (NET.members().length >= 2) N.expect = true;
+    if (NET.othersHere()) { SOLO.since = 0; return; }
     if (!N.expect || !(N.A && N.A.k === "roam")) { SOLO.since = 0; return; }   // (a game ends its own way; a host waits)
     const t = performance.now();
     if (!SOLO.since) { SOLO.since = t; return; }
