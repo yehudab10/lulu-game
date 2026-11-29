@@ -24,22 +24,30 @@ on("boot", () => {
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
 
 /** The job a planned marker offers (the same for everyone). */
-export function jobFor(sl) {
+export function jobFor(sl, PL = planNow() || ctx.party) {
     if (sl.kind === "board") return "delivery";
-    return lawOn() && ctx.party.h01("hustleJob", sl.k) < 0.3 ? "getaway" : "cab";
+    return lawOn() && PL.h01("hustleJob", PL.chunk ? PL.chunk(sl.k) : sl.k) < 0.3 ? "getaway" : "cab";
 }
+// 🛣️ online on the shared highway the WORLD's plan places the payphones + job boards (ci/sharedhighway): the same ones at the
+// same lap metres for everyone; the job you take from one is yours
+const planNow = () => (ctx.party && ctx.party.planNow ? ctx.party.planNow() : null);
+/** Online: the world's plan places the markers (markers.js leaves only the phone's random ring). */
+export const worldMarkers = () => { const PL = planNow(); return !!(PL && PL.world); };
+const worldRoad = () => ctx.G.mode === "cruise" && !(ctx.town && ctx.town.active) && !(ctx.G && ctx.G.roadeventsOff);
 
 hook("update", (dt, _P, controlsOn) => {
-    if (!(ctx.party && ctx.party.active && ctx.party.road) || ctx.G.mode !== "party" || !controlsOn || ctx.state !== "playing" || !ctx.enabled("hustle")) return;
+    const PL = planNow();
+    if (!PL || !controlsOn || ctx.state !== "playing" || !ctx.enabled("hustle")) return;
+    const roadOk = PL.world ? worldRoad : partyRoad;
     const car = ctx.car;
     for (let k = Math.floor((car.s - 40) / CH); k <= Math.floor((car.s + 1000) / CH); k++) {
-        const sl = ctx.party.road.slot(k);
+        const sl = PL.road.slot(k);
         if (!sl || sl.id !== "hustle" || P.done.has(sl.key)) continue;
         if (car.s < sl.s - 950) continue;                       // (built ~950 m out: before its chunk, like solo's unbuilt spot)
         P.done.add(sl.key);
-        const id = jobFor(sl);
+        const id = jobFor(sl, PL);
         P.log.push({ key: sl.key, job: id, s: Math.round(sl.s * 10) / 10, built: false });
-        if (sl.s - car.s < 300 || J.job || J.pending || M.marker || !partyRoad()) continue;   // busy / too late: not for me
+        if (sl.s - car.s < 300 || J.job || J.pending || M.marker || !roadOk() || (PL.world && ctx.engaged())) continue;   // busy / too late: not for me
         P.log[P.log.length - 1].built = true;
         spawnMarker(id, { s: sl.s }).catch(e => console.error("[hustle] party marker", e));
     }

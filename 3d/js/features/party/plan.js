@@ -141,6 +141,10 @@ export function install(svc) {
     svc.rng = rng;
     svc.seeded = seeded;
     svc.h01 = h01;
+    // the plan that says what happens WHERE right now: the party's (a 🎉 party driving), the world's (online on the shared
+    // highway), or null (solo: each feature's own dice). The same shape either way: { chunk, rng, h01, seeded, road, activity, world? }
+    const PARTY_PLAN = { chunk: k => String(k), rng, h01, seeded, get road() { return svc.road; }, get activity() { return svc.activity || {}; } };
+    svc.planNow = () => (svc.active && ctx.G && ctx.G.mode === "party" ? PARTY_PLAN : svc.worldRoad && svc.worldRoad() ? worldPlan : null);
     svc.road = {
         claim, slot,
         get span() { return span(); },

@@ -3,6 +3,8 @@
 // townsfolk, geese, e-bikes and ambient minivans in the same places — worked out from the WORLD CLOCK + the WORLD SEED +
 // the place, 0 relay messages (the pattern of openworld's world town loops, towntraffic.js).
 //
+// (the helpers are the friends agent's: the world seed = ctx.party.worldPlan, the clock = ctx.worldClock while
+//  ctx.mp.worldSky.on(); a town's own date-bound things two players must agree on use ctx.worldDate())
 //   shared()        online (the relay's clock measured — multiplayer's worldSky), no group: the town's life runs on the
 //                   world clock. Offline / an old relay / a party / Dina: false — exactly the game as it was.
 //   clock()         the world clock, seconds (a double: ~1.8e9 — fine for sin / cos at the speeds used here)
@@ -27,7 +29,12 @@ export function shared() {
 }
 /** The world clock in seconds. */
 export const clock = () => ctx.worldClock.now() / 1000;
-export function rng(key) { return mulberry(hashStr(String(key)) ^ SEED); }
+/** The world seed — the friends agent's ONE world plan (ctx.party.worldPlan) when it's there; the same fallback otherwise. */
+export function rng(key) {
+    const WP = ctx.party && ctx.party.worldPlan;
+    if (WP && WP.rng) return WP.rng("town:" + key);
+    return mulberry(hashStr(String(key)) ^ SEED);
+}
 export function h01(key, k = 0) { return rng(key + "#" + k)(); }
 /** Run fn with Math.random seeded from the world (only SYNCHRONOUS code — an await escapes it). */
 export function seeded(key, fn) {
