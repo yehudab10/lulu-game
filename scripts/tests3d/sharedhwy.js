@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle,interiors&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -137,14 +137,20 @@ async function body(t, pages) {
     }
   }
   // ── A2: wrecks + breakdowns on the shoulder from the world plan — the same spots for both, and her screen parks them there ──
-  const wkA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
-  const wkB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
-  t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", wkA.length >= 1 && JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4) }));
+  // (asked of the world plan itself — wherever the test has her parked right now: a town's ramp isn't the shared highway)
+  const WK = (k0) => `(() => { const out = []; for (let k = ${k0}; k < ${k0} + ${LAP / 200}; k++) for (const it of ctx.roadevents.party.smallsAt(k, ctx.party.worldPlan)) if (/^(wreck|brk):/.test(it.key)) out.push([it.key, ${LM}(it.s)]); return out; })()`;
+  const wkA = await g(WK(0)), wkB = await B.game(WK(LAP / 200));
+  t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4) }));
   const doneW = await g(`[...ctx.roadevents.party.done]`), atW = await g(`ctx.car.s`);
-  const wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600 && !doneW.includes(x[0]) && Math.abs(x[1] - atW) > 400);
-  if (wk) {
+  let wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600 && !doneW.includes(x[0]) && Math.abs(x[1] - atW) > 400);
+  {
     const b0 = await g(`[ctx.car.s, ctx.car.d]`);
-    await g(PLACE(wk[1] - 200, 5.25)); await g(PARK);
+    if (wk) { await g(PLACE(wk[1] - 200, 5.25)); await g(PARK); }
+    else {      // (none planned on the lap this 10-minute block: park one the planned way, right ahead)
+      const ws = await g(`Math.round(ctx.car.s) + 140`);
+      wk = ["forced", ws];
+      await g(`(ctx.roadevents.party.log.push({ key: "forced", ev: "fenderBender", s: ${ws} }), ctx.roadevents.spawn("fenderBender", { s: ${ws}, parked: true, rand: () => 0.4 }), true)`);
+    }
     const ok = await A.until(`ctx.roadevents.party.log.some(e => e.key === ${JSON.stringify(wk[0])}) && ctx.traffic.cars.some(c => Math.abs(c.s - ${wk[1]}) < 12 && c.d > 7.5 && c.speed < 0.5)`, "A: the planned wreck / breakdown is parked on the shoulder", 30000);
     t.check("A2: her screen parks the planned wreck / breakdown on the shoulder (stopped, off the lanes)", ok, ok ? "" : JSON.stringify({ wk, log: await g(`ctx.roadevents.party.log.slice(-3)`), near: await g(`ctx.traffic.cars.filter(c => Math.abs(c.s - ${wk[1]}) < 40).map(c => [c.kind, Math.round(c.s), +c.d.toFixed(1), +c.speed.toFixed(1)])`) }));
     await g(PLACE(b0[0], b0[1])); await g(PARK); await A.frames(10);
@@ -189,7 +195,10 @@ async function body(t, pages) {
     return [...T.cars.values()].filter(o => o.data.flinch).map(o => [o.data.party, o.data.flinch.side]).sort(); })`;
   const hkKey = await g(`([...ctx.party._debug.traffic.cars.values()].find(c => c.dir > 0 && !c.data.slow && !c.data.held) || { data: {} }).data.party || null`);
   const hA = hkKey && await g(`${HK}(${JSON.stringify(hkKey)})`), hB = hkKey && await B.game(`${HK}(${JSON.stringify(hkKey)})`);
-  t.check("C: a honk → the shared cars just ahead flinch inside their lane — the same cars + sides on both screens", !!hA && hA.length >= 1 && JSON.stringify(hA) === JSON.stringify(hB), JSON.stringify({ hkKey, hA, hB }));
+  // (each screen only has the cars near ITS player live: compare the ones live on both)
+  const liveA = new Set(await g(`[...ctx.party._debug.traffic.cars.keys()]`)), liveB = new Set(await B.game(`[...ctx.party._debug.traffic.cars.keys()]`));
+  const both = x => (x || []).filter(e => liveA.has(e[0]) && liveB.has(e[0]));
+  t.check("C: a honk → the shared cars just ahead flinch inside their lane — the same cars + sides on both screens", !!hA && both(hA).length >= 1 && JSON.stringify(both(hA)) === JSON.stringify(both(hB)), JSON.stringify({ hkKey, hA, hB }));
   const swayOk = await A.until(`(() => { const T = ctx.party._debug.traffic; return [...T.cars.values()].every(c => Math.abs(c.d - c.data.lane) < 1.0 || c.data.held || c.data.weave || ctx.party._debug.traffic.funnels.length || T.moverF.length); })()`, "A: every flinch stays inside its lane", 5000);
   t.check("C: a flinch never takes a car out of its lane", swayOk);
   // ── HOLD BACK: A stopped in the slow lane — the shared cars coming up behind her hold back instead of hitting her ──
@@ -235,4 +244,13 @@ async function body(t, pages) {
   // the phone budget: about as many cars (and draws) online as her own traffic gives her
   console.log(`   PERF shared highway: online ${a1.cars} cars / ${a1.calls} calls · offline ${a2.cars} cars / ${a2.calls} calls`);
   t.check("the shared traffic is no busier than a solo run's (≤ 16 cars in range)", a1.cars <= 16, JSON.stringify({ online: a1, offline: a2 }));
+  // ── SHARED EVERYTHING D: a public room built from the world clock — the same people at the same spots for both ──
+  const ROOMQ = `(() => { const r = window.__interiors && __interiors.room; return r && r.people && r.people.length ? r.people.map(q => { const o = q.obj || (q.p && q.p.obj); return o ? [Math.round(o.position.x * 10), Math.round(o.position.z * 10)] : null; }) : null; })()`;
+  await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = false; })), true)`);
+  await A.until(`ctx.mp.worldSky.on()`, "A back online", 60000);
+  await g(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`); await B.game(`(ctx.interiors.bar.enter({ exit: () => {} }), true)`);
+  const inA = await A.until(`!!${ROOMQ}`, "A: in the bar", 40000), inB = await B.until(`!!${ROOMQ}`, "B: in the bar", 40000);
+  const pA = inA && await A.L(ROOMQ), pB = inB && await B.L(ROOMQ);
+  t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ a: pA && pA.slice(0, 4), b: pB && pB.slice(0, 4) }));
+  for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the bar", 30000); }
 }

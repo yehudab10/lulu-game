@@ -50,6 +50,15 @@ function dailyUsed() {
     return S.daily.used;
 }
 
+/** Run fn with Math.random seeded from `key` (a string) — the same dice on every screen. */
+function withSeed(key, fn) {
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0;
+    const orig = Math.random;
+    Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = orig; }
+}
 export const GOLD = ["#FFD700", "#FFE082", "#FFF59D", "#FFB300"];
 export const CONFETTI = ["#FF4081", "#40C4FF", "#FFD740", "#7C4DFF", "#69F0AE"];
 export const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -348,7 +357,11 @@ export class Room {
 
         // (the street's flavour banners stay outside — the town's WELCOME, a shop's title — this room's own are next)
         if (H.dropBanners) H.dropBanners(b => b.prio <= 1);
-        def.build(this);
+        // 🌍 online (shared everything D): who's in the room and where — the build's dice — is seeded by the room + a 10-minute
+        // slot of the world clock, so everyone walking in sees the same people at the same tables. What happens after is each
+        // player's own (the dice go back to Math.random once it's built).
+        const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
+        if (seedKey) withSeed(seedKey, () => def.build(this)); else def.build(this);
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
             this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });

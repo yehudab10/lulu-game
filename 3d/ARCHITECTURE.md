@@ -499,6 +499,11 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   Her own honk + every honk the room already hears (multiplayer's rate-limited "honk" event → party's `mp:honk`), so the
   same cars sway the same way on every screen near, at 0 extra messages. It can't slow a car, move it out of its lane or into
   anyone — not a griefing tool.
+- **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
+  `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
+  walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
+  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
