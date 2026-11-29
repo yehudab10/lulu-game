@@ -21,6 +21,8 @@ import { store, saveSoon } from "../../core/save.js";
 import { textPlane } from "../../core/sets.js";
 import { defineInterior, pick, pool } from "../interiors/engine.js";
 import * as D from "./data.js";
+import { buildCrowd, crowdUpdate, inView } from "./crowd.js";
+import * as HUM from "./hum.js";
 
 export const X0 = -14, X1 = 14, ZF = 10, ZB = -50, CEIL = 6.2, ZARCH = -6, PLAT = { x: 0, z: -46.4 };
 export const SAVE = store("yeshiva", { visits: 0, waves: 0, shiurs: 0, lunches: 0, hats: 0, stared: 0, lunch: "" });
@@ -44,7 +46,8 @@ export function plan() {
     const shiur = force.kind ? force.kind === "shiur" : shiurOn;
     if (force.kind === "shiur") kind = "weekday";
     return { kind, shiur, key: shiur ? "shiur" : kind, quiet: kind === "shabbos" || kind === "fast", fast: kind === "fast", party: kind === "purim" || kind === "simchas",
-        fill: shiur ? 0.82 : kind === "shabbos" ? 0.62 : kind === "friday" ? 0.3 : kind === "fast" ? 0.5 : kind === "purim" || kind === "simchas" ? 0.75 : 0.55 };
+        // (ci/yeshiva2 — the owner: "too empty". PACKED on a weekday; a Friday is thinner but never empty)
+        fill: shiur ? 0.98 : kind === "shabbos" ? 0.85 : kind === "friday" ? 0.66 : kind === "fast" ? 0.78 : kind === "purim" || kind === "simchas" ? 0.92 : 0.94 };
 }
 
 // ── geometry helpers ─────────────────────────────────────────────────────
@@ -91,7 +94,7 @@ function build(rt) {
     set.sun.castShadow = false;
     set.hemi.color.set(P.quiet ? "#E8E4F2" : "#FFF3DC"); set.hemi.intensity = P.quiet ? 1.05 : 1.45;
     set.sun.color.set("#FFF1D6"); set.sun.intensity = 0.6;
-    for (const [n, x, z, I] of [["l1", 0, 4, 6], ["l2", 0, -24, 8], ["l3", 0, -42, 6]]) { const l = rt.pointLight(n, "#FFE9C4", I, 26, 1.4, n !== "l1"); l.position.set(x, CEIL - 1.0, z); }
+    for (const [n, x, z, I] of [["l1", 0, 4, 6], ["l2", 0, -24, 8], ["l3", 0, -42, 6], ["l4", -10.5, -2.5, 3.5]]) { const l = rt.pointLight(n, "#FFE9C4", I, 26, 1.4, n !== "l1"); l.position.set(x, CEIL - 1.0, z); }
 
     // ── the shell (walls, floor, ceiling): ONE mesh under rt.root, so the camera clips to it ──
     const S = new Pile();
@@ -104,10 +107,12 @@ function build(rt) {
     S.box(X1 - 1.7, CEIL, 0.3, (X1 + 1.7) / 2, CEIL / 2, ZF + 0.15, BRICK); S.box(1.7 - X0, CEIL, 0.3, (X0 - 1.7) / 2, CEIL / 2, ZF + 0.15, BRICK);
     S.box(3.4, CEIL - 3.6, 0.3, 0, 3.6 + (CEIL - 3.6) / 2, ZF + 0.15, BRICK);
     S.box(0.25, 3.6, 0.4, -1.75, 1.8, ZF + 0.1, "#EFE8D8").box(0.25, 3.6, 0.4, 1.75, 1.8, ZF + 0.1, "#EFE8D8").box(3.75, 0.3, 0.4, 0, 3.75, ZF + 0.1, "#EFE8D8");
-    // the archway into the beis (x ±3.3, z −6) + the wall either side
-    S.box(X1 - 3.3, CEIL, 0.4, (X1 + 3.3) / 2, CEIL / 2, ZARCH, CREAM); S.box(3.3 - X0, CEIL, 0.4, (X0 - 3.3) / 2, CEIL / 2, ZARCH, CREAM);
-    S.box(6.6, CEIL - 4.2, 0.4, 0, 4.2 + (CEIL - 4.2) / 2, ZARCH, CREAM);
-    col("archL", X0, -3.3, ZARCH - 0.2, ZARCH + 0.2); col("archR", 3.3, X1, ZARCH - 0.2, ZARCH + 0.2);
+    // into the beis: a COLONNADE (ci/yeshiva2: a solid wall with one arch hid the hall — from the lobby you saw a slot, and
+    //  just inside, the camera sat behind the wall: half a phone of beige). Six columns under a beam: the hall is in view.
+    S.box(X1 - X0, CEIL - 4.4, 0.5, 0, 4.4 + (CEIL - 4.4) / 2, ZARCH, CREAM);
+    S.box(-7 - X0, 4.4, 0.4, (X0 - 7) / 2, 2.2, ZARCH, CREAM); col("cofBack", X0, -7, ZARCH - 0.2, ZARCH + 0.2);              // (the coffee room's back wall)
+    S.box(X1 - 7.2, 4.4, 0.4, (X1 + 7.2) / 2, 2.2, ZARCH, CREAM); col("stairBack", 7.2, X1, ZARCH - 0.2, ZARCH + 0.2);       // (behind the stairs)
+    for (const x of [-3.4, 3.4]) { S.box(0.62, 4.4, 0.62, x, 2.2, ZARCH, "#EFE8D8"); S.box(0.85, 0.28, 0.85, x, 0.14, ZARCH, "#CFC8B8"); col("colA" + x, x - 0.36, x + 0.36, ZARCH - 0.36, ZARCH + 0.36); }
     // the coffee room (left): walls at x −7 (a doorway z −3.2 … −0.2) and z 1
     S.box(0.3, CEIL, 2.8, -7, CEIL / 2, -4.6, CREAM).box(0.3, CEIL, 1.2, -7, CEIL / 2, 0.4, CREAM).box(0.3, CEIL - 2.8, 3.0, -7, 2.8 + (CEIL - 2.8) / 2, -1.7, CREAM);
     S.box(7, CEIL, 0.3, -10.5, CEIL / 2, 1, CREAM);
@@ -179,29 +184,24 @@ function build(rt) {
     for (let i = 0; i < 100; i++) { M4.compose(PV.set(X0 + 0.45, 0.95 + Math.floor(i / 20) * 0.4, 2.5 + (i % 20) * 0.3), Q.setFromAxisAngle(UP, Math.PI / 2), SC); ih.setMatrixAt(i, M4); }
     M4.makeScale(0, 0, 0); ih.setMatrixAt(100, M4);                                                       // (the empty hook's hat: the one she returns)
     add(ih); V.hats = ih;
-    // the crowd: bodies (static), heads + hats (animated: the reaction wave, the shiur's nods)
-    const seats = [];
-    tables.forEach(([x, z], ti) => { for (const s of [-1, 1]) for (const dx of SEATX) seats.push({ x: x + dx, z: z + s * 0.9, ry: s > 0 ? Math.PI : 0, ti, row: Math.round((-10 - z) / 3.4) }); });
+    // the crowd (ci/yeshiva2, crowd.js): every seat of every table + standing groups — packed, moving, ~8 draw calls
     let rs = 11; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
-    const keep = seats.filter(s => !(Math.abs(s.x - 3.85) < 0.3 && Math.abs(s.z + 36.3) < 0.3) && !(Math.abs(s.x + 3.85) < 0.3 && Math.abs(s.z + 20.2) < 0.9) && rnd() < P.fill);
-    V.mem = keep.map(s => ({ x: s.x, z: s.z, ry: s.ry, st: 0, t: 0, calm: 0, yaw: s.ry, pit: 0, ph: rnd() * 6.28, hat: rnd() < 0.72, row: s.row, dz: 0 }));
-    const bodyG = new Pile().box(0.46, 0.55, 0.3, 0, 0.82, 0, "#F4F4F6").box(0.5, 0.3, 0.32, 0, 0.7, 0.01, "#1D1D22").box(0.34, 0.3, 0.14, 0, 0.62, 0.3, "#1D1D22").box(0.5, 0.16, 0.5, 0, 0.5, 0.2, "#16161A").geo();
-    const headG = new Pile().ball(0.13, 0, 0, 0, "#E9B98F", 0).geo(), hatG = new Pile().cyl(0.2, 0.03, 0, 0.1, 0, "#0E0E11", 8).cyl(0.13, 0.12, 0, 0.17, 0, "#0E0E11", 8, 0.125).geo();
-    const nM = V.mem.length;
-    V.ib = new THREE.InstancedMesh(own(bodyG), own(VC()), nM); V.ih = new THREE.InstancedMesh(own(headG), own(VC()), nM); V.ihat = new THREE.InstancedMesh(own(hatG), own(VC()), nM);
-    V.ih.instanceMatrix.setUsage(THREE.DynamicDrawUsage); V.ihat.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    const tints = ["#ffffff", "#e9eef5", "#f1ece0", "#dfe7f0"], C = new THREE.Color();
-    V.mem.forEach((m, i) => { M4.compose(PV.set(m.x, 0, m.z), Q.setFromAxisAngle(UP, m.ry), SC); V.ib.setMatrixAt(i, M4); V.ib.setColorAt(i, C.set(tints[i % 4])); });
-    V.ib.frustumCulled = V.ih.frustumCulled = V.ihat.frustumCulled = false;
-    add(V.ib); add(V.ih); add(V.ihat);
-    headsUpdate(rt, V, 0, true);
+    const RIG_SEATS = [[-3.55, -19.3], [-3.55, -21.1], [3.55, -36.3]];          // (the chavrusas + Yossi sit HERE — nobody else)
+    V.rigSeats = RIG_SEATS;
+    V.plat = { x: PLAT.x + 5, z: PLAT.z };
+    buildCrowd(rt, V, { tables, fill: P.fill, rnd, skip: (x, z) => RIG_SEATS.some(([a, c]) => Math.hypot(a - x, c - z) < 0.5), standers: standers(P, rnd) });
+    for (const m of V.mem) if (m.kind === "stand") col("st" + m.bi, m.x - 0.28, m.x + 0.28, m.z - 0.28, m.z + 0.28);
     // the corner vort: four friends round a table; on Purim / Simchas Torah the whole room is in a better mood
     V.vortN = P.party ? 8 : 4;
     // ── the cast ──
     cast(rt, V, P);
     hotspots(rt, V, P);
     rt.spots.door = { x: 0, z: ZF - 0.7, ry: Math.PI };
+    // (ci/yeshiva2: she walked in and appeared 10 m inside, mid-lobby, FACING THE STREET DOOR — not one bochur on screen.
+    //  She comes in at the door, facing the hall; the camera starts behind her.)
+    rt.lulu.obj.position.set(0, 0, ZF - 3.4); rt.lulu.obj.rotation.y = Math.PI;      // (3.4 m in: room for the camera behind her)
     emit("yeshiva:enter", { kind: P.key });
+    HUM.start(P.quiet ? 0.018 : P.party ? 0.07 : 0.05);              // (the hum of a hundred arguments — quieter on Shabbos / a fast)
     SAVE.visits++; saveSoon();
     rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(V.said(), rt.lulu.obj, 3.2); });
 }
@@ -216,10 +216,10 @@ function cast(rt, V, P) {
     mk("carguy", "npcMan", -5.2, 8.0, 0, { name: "A bochur at the window", colors: shirt("#F4F4F6") });
     mk("shid", "npcMan", 12.4, 5.2, Math.PI / 2, { name: "The shidduch-list guy", colors: shirt("#E3EAF3") });
     if (!P.quiet) mk("pizza", "npcMan", 6.6, 5.6, -Math.PI / 2, { name: "The pizza guy", colors: { Top: "#C62828", Bottom: "#37474F" } });
-    mk("vape", "npcMan", 11.2, -1.4, -Math.PI / 2, { name: "A bochur on the stairs", colors: shirt("#E3EAF3"), pose: { sit: true }, y: 0.7 });
-    mk("cA", "npcMan", -3.85, -19.35, Math.PI, { name: "A chavrusa", colors: shirt("#F4F4F6"), pose: { sit: true, talk: true }, y: 0.12 });
-    mk("cB", "npcMan", -3.85, -21.05, 0, { name: "His chavrusa", colors: shirt("#E9EEF5"), pose: { sit: true, talk: true }, y: 0.12 });
-    const sl = mk("sleep", "npcMan", 3.85, -36.3, Math.PI, { name: "Yossi (asleep)", colors: shirt("#F1ECE0"), pose: { sit: true }, y: 0.12 });
+    mk("vape", "npcMan", 10.2, -1.45, -Math.PI / 2, { name: "A bochur on the stairs", colors: shirt("#E3EAF3"), pose: { sit: true }, y: 0.95 });      // (on the 4th step: its top is 1.28 m)
+    mk("cA", "npcMan", -3.55, -19.3, Math.PI, { name: "A chavrusa", colors: shirt("#F4F4F6"), pose: { sit: true, talk: true }, y: 0.12 });
+    mk("cB", "npcMan", -3.55, -21.1, 0, { name: "His chavrusa", colors: shirt("#E9EEF5"), pose: { sit: true, talk: true }, y: 0.12 });
+    const sl = mk("sleep", "npcMan", 3.55, -36.3, Math.PI, { name: "Yossi (asleep)", colors: shirt("#F1ECE0"), pose: { sit: true }, y: 0.12 });
     sl.post = (p) => { if (p.limbs.Body) p.limbs.Body.rotateX(0.75); };
     mk("pillar", "npcMan", -4.2, -11.7, -Math.PI / 2, { name: "A bochur", colors: shirt("#F4F4F6") });
     const hid = mk("hider", "npcMan", 3.0, -16.5, Math.PI, { name: "A bochur (a shtender)", colors: shirt("#E3EAF3") }); hid.p.obj.visible = false;
@@ -227,50 +227,49 @@ function cast(rt, V, P) {
     V.cast = true;
 }
 
-// ── the crowd: heads + hats follow the wave ──────────────────────────────
-const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), PV = new THREE.Vector3(), SV = new THREE.Vector3(1, 1, 1);
-function headsUpdate(rt, V, dt, force) {
-    const L = rt.lulu.obj.position, P = V.P, t = V.t;
-    let stare = 0, buried = 0;
-    for (let i = 0; i < V.mem.length; i++) {
-        const m = V.mem[i], d = Math.hypot(L.x - m.x, L.z - m.z);
-        if (dt > 0) {
-            if (m.st === 0) { if (V.in && d < Math.min(V.front, 16)) { m.st = 1; m.t = 0.5 + Math.random() * 1.0 + d * 0.025; } }
-            else if (m.st === 1) { m.t -= dt; if (m.t <= 0) m.st = 2; }
-            else if (m.st === 2) { if (d > (V.settled ? 9 : 19) || !V.in) { m.calm += dt; if (m.calm > (V.settled ? 1.5 : 4)) { m.st = 0; m.calm = 0; } } else m.calm = 0; }
-        }
-        if (m.st === 1) stare++; else if (m.st === 2) buried++;
-        // targets
-        let ty = m.ry, tp = 0, th = 0;
-        if (P.shiur) { ty = Math.atan2(PLAT.x + 5 - m.x, PLAT.z - m.z); tp = Math.sin(t * (0.7 + (m.ph % 1.7)) + m.ph) * 0.13; }
-        if (P.party) tp = Math.abs(Math.sin(t * 5 + m.ph)) * 0.18 - 0.05;
-        if (m.st === 1) { ty = Math.atan2(L.x - m.x, L.z - m.z); tp = -0.18; th = 0.02; }              // heads up, turned to her: the stare
-        else if (m.st === 2) { ty = m.ry; tp = 0.95 + Math.sin(t * 3 + m.ph) * 0.05; th = -0.1; }       // snapped back to the Gemara
-        const k = 1 - Math.exp(-(m.st === 2 ? 14 : 6) * (dt || 1));
-        let dy = ty - m.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-        m.yaw += dy * k; m.pit += (tp - m.pit) * k; m.dz += (th - m.dz) * k;
-        E.set(m.pit, m.yaw, 0, "YXZ"); Q.setFromEuler(E);
-        PV.set(m.x, 1.25 + m.dz, m.z); M.compose(PV, Q, SV); V.ih.setMatrixAt(i, M);
-        if (m.hat) V.ihat.setMatrixAt(i, M.compose(PV, Q, SV)); else { M.makeScale(0, 0, 0); V.ihat.setMatrixAt(i, M); }
-    }
-    V.ih.instanceMatrix.needsUpdate = true; V.ihat.instanceMatrix.needsUpdate = true;
-    V.stats.staring = stare; V.stats.buried = buried;
+// ── the standing crowd (crowd.js): groups in the lobby, the aisle, at the pillars, a queue in the coffee room ──
+// (the walk from the door down the middle stays clear: |x| < 1.6)
+function standers(P, rnd) {
+    const out = [], g = (pts, act, face) => { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        for (const [x, z] of pts) out.push({ x, z, ry: face != null ? face : Math.atan2(cx - x, cz - z), act: typeof act === "function" ? act() : act }); };
+    const any = () => { const r = rnd(); return r < 0.45 ? "argue" : r < 0.7 ? "phone" : "talk"; };
+    // the lobby
+    g([[-3.6, 4.4], [-4.5, 5.2], [-3.0, 5.6]], any);                                  // three by the bench
+    g([[-11.2, 8.7], [-10.3, 9.0], [-10.8, 7.9]], any);                               // by the hat wall's end
+    g([[9.6, 7.7], [10.4, 8.4], [9.2, 8.6]], any);                                    // by the notice board
+    g([[-5.4, -1.2], [-5.2, -2.3]], "phone", -Math.PI / 2);                           // waiting outside the coffee room
+    g([[2.3, 3.6], [3.0, 4.4]], any);
+    // the coffee room: the line for the urn (facing the counter) + two at the fridge
+    if (!P.fast) { for (let i = 0; i < 4; i++) out.push({ x: -12.6 + i * 0.85, z: -4.2, ry: Math.PI, act: i % 2 ? "phone" : "talk" }); g([[-12.0, -1.2], [-11.2, -0.8]], any); }
+    // the hall's aisle: pairs arguing at the table ends (both sides, never on the middle walk)
+    for (const [x, z] of [[-2.3, -12.9], [2.3, -17.0], [-2.3, -26.5], [2.3, -30.4], [-2.3, -40.1]]) g([[x, z + 0.45], [x, z - 0.45]], "argue");
+    // at the pillars (a bochur with a sefer, a conversation)
+    for (const [x, z] of [[-8.25, -11.7], [8.25, -18.5], [-8.25, -25.3], [8.25, -32.1], [-8.25, -38.9]]) out.push({ x, z: z + 0.75, ry: Math.PI, act: "book" });
+    // by the platform (not in the shiur: a knot of bochurim with a question nobody can answer)
+    if (!P.shiur) g([[-6.2, -45.6], [-5.4, -46.3], [-6.4, -46.6], [-5.6, -45.4]], "argue");
+    else for (let i = 0; i < 6; i++) out.push({ x: 2.0 + i * 0.7, z: -42.6, ry: Math.atan2(PLAT.x + 5 - (2.0 + i * 0.7), PLAT.z + 42.6), act: "talk" });     // (standing room only)
+    if (P.party) g([[-1.9, -8.4], [1.9, -8.4], [-2.2, -9.3], [2.2, -9.3]], "argue");
+    return out;
 }
 
 // ── the five beats ───────────────────────────────────────────────────────
 function say(rt, id, text, secs = 2.6) { const r = rt.byId[id]; if (r && r.p.obj.visible) rt.bubble(text, r.p.obj, secs); }
 function waveTick(rt, V, dt) {
     const L = rt.lulu.obj.position, P = V.P;
-    const inBeis = L.z < ZARCH + 0.3;
-    if (inBeis && !V.in) { V.in = true; V.front = 0; }
-    if (V.in) V.front += dt * 11;
-    // beat 1 — the doorway: the nearest few stop mid-word (once she's a few steps in)
-    if (V.beat < 1 && L.z < 6.5) {
+    // (ci/yeshiva2: it used to start only once she was IN the beis, at seats 5–16 m off to the sides — on a phone you
+    //  barely saw it. Now the hush starts a step inside the front door and spreads out from HER through the lobby, the
+    //  colonnade and down the whole hall: every head turns to look, then snaps down into the Gemara as it passes.)
+    if (!V.in && L.z < ZF - 2.4 && !V.settled) { V.in = true; V.front = 0; }
+    if (V.in) V.front += dt * 8.5;
+    if (V.in && !V.settled) HUM.level(V.front > 6 ? 0.14 : 1 - V.front / 7);
+    // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
+    if (V.beat < 1 && L.z < ZF - 2.4) {
         V.beat = 1; V.beats[1] = V.t;
-        ["carguy", "shid", "pizza"].forEach((id, i) => { const r = rt.byId[id]; if (r) { r.stop = 2.6; rt.bubble(D.BEAT.lobby[i % 3], r.p.obj, 2.6); r.p.obj.rotation.y += 0; } });
+        ["carguy", "shid", "pizza"].forEach((id, i) => { const r = rt.byId[id]; if (r) { r.stop = 2.6; rt.bubble(D.BEAT.lobby[i % 3], r.p.obj, 2.6); } });
+        rt.wait(0.9).then(() => { if (!rt.disposed) rt.bubble(pick(D.BEAT.hush), new THREE.Vector3(-3.7, 0.4, 4.9), 3.2, { size: 1.25 }); });
     }
-    // beat 2 — heads snap to their Gemaras (the instanced crowd does it as the front reaches them)
-    if (V.beat < 2 && inBeis) { V.beat = 2; V.beats[2] = V.t; rt.bubble(D.BEAT.snap, rt.byId.cA ? rt.byId.cA.p.obj : rt.lulu.obj, 3.4); if (rt.byId.cA) rt.byId.cA.pose = { sit: true }; if (rt.byId.cB) rt.byId.cB.pose = { sit: true }; }
+    // beat 2 — heads snap to their Gemaras: the hall, as she reaches the columns
+    if (V.beat < 2 && L.z < ZARCH + 3.5) { V.beat = 2; V.beats[2] = V.t; rt.bubble(D.BEAT.snap, new THREE.Vector3(0, 0.2, ZARCH - 5), 3.6, { size: 1.35 }); if (rt.byId.cA) rt.byId.cA.pose = { sit: true }; if (rt.byId.cB) rt.byId.cB.pose = { sit: true }; }
     // beat 3 — a bochur walks into a pillar; one hides behind a shtender
     if (V.beat < 3 && L.z < -12) {
         V.beat = 3; V.beats[3] = V.t;
@@ -303,7 +302,7 @@ async function mashgiachAsks(rt, V) {
         else if (i === 2) await rt.say("The mashgiach", D.MASHGIACH.entrance, { person: mg, emoji: "📋" });
         else {
             await rt.say("The mashgiach", D.MASHGIACH.leave, { person: mg, emoji: "📋" });
-            V.settled = true; emit("stat", { id: "yeshivaWaves", n: 1 }); SAVE.waves++; saveSoon();
+            V.settled = true; HUM.level(1); emit("stat", { id: "yeshivaWaves", n: 1 }); SAVE.waves++; saveSoon();
             rt.busy = false;
             await rt.walkTo(0, ZF - 1.2, 14);
             if (!rt.disposed) { rt.bubble(D.MASHGIACH.goodbye, mg.p.obj, 3.0); rt.leave(); }
@@ -311,6 +310,7 @@ async function mashgiachAsks(rt, V) {
         }
         // beat 5 — he's settled it: the room hums back
         V.beat = 5; V.settled = true; V.beats[5] = V.t; SAVE.waves++; saveSoon();
+        HUM.level(1);                                                    // (the hum comes back)
         emit("stat", { id: "yeshivaWaves", n: 1 });
         rt.bubble(D.MASHGIACH.clip, mg.p.obj, 3.2);
         rt.wait(2.2).then(() => { if (!rt.disposed) rt.bubble(pick(D.BEAT.settle), rt.lulu.obj, 4.0); });
@@ -328,7 +328,7 @@ function hotspots(rt, V, P) {
     const who = (id, nm, arr, key, emoji, extra = {}) => Object.assign({ id, who: id, track: true, r: 1.5, label: `${emoji} ${nm}`, action: rt => rt.say(rt.byId[id].name, line(key, arr), Object.assign({ person: rt.byId[id], emoji }, extra)) }, extra.at || {});
     rt.hot({ id: "notice", x: X1 - 1.2, z: 5.4, r: 1.7, label: "📋 The notice board", action: rt => rt.say("The notice board", line("notice", D.NOTICE), { emoji: "📋", color: "#6D4C41" }) });
     rt.hot({ id: "hats", x: X0 + 1.2, z: 5.4, r: 1.9, label: "🎩 The coat-and-hat wall", action: hatsAction });
-    rt.hot({ id: "coffee", x: -9.6, z: -3.8, r: 1.7, label: "☕ The coffee room", action: rt => rt.say("Lulu", line("coffee", P.fast ? D.COFFEE.closed : D.COFFEE.open), { emoji: "☕", color: "#6D4C41" }) });
+    rt.hot({ id: "coffee", x: -8.4, z: -3.6, r: 1.7, label: "☕ The coffee room", action: rt => rt.say("Lulu", line("coffee", P.fast ? D.COFFEE.closed : D.COFFEE.open), { emoji: "☕", color: "#6D4C41" }) });
     rt.hot({ id: "dorm", x: 6.2, z: -1.5, r: 1.8, label: "🪜 The dorm stairs", action: rt => rt.say("Lulu", line("dorm", D.DORM), { emoji: "🪜", color: "#4E342E" }) });
     rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 The lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
     rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 A little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
@@ -382,7 +382,6 @@ function tick(rt, dt) {
     V.t += dt;
     const L = rt.lulu.obj.position, free = !ctx.dialogOpen;
     if (free || true) waveTick(rt, V, dt);
-    if (V.in && L.z > ZARCH + 2.2 && !V.settled) { V.in = false; V.front = 0; }                         // (she stepped back out: it calms)
     // rigs: freeze on beat 1, walk-ons, LOD
     for (const r of rt.people) {
         const o = r.p.obj, d = Math.hypot(o.position.x - L.x, o.position.z - L.z);
@@ -409,13 +408,13 @@ function tick(rt, dt) {
     // the stair-vaper's humidifier (a thin cloud off the stairs)
     V.vape -= dt;
     if (V.vape <= 0) { V.vape = 3.2 + Math.random() * 2.5; const r = rt.byId.vape; if (r && r.p.obj.visible) rt.particles.emit(r.p.obj.position.x - 0.3, 1.5, r.p.obj.position.z, 0.1, 0.5, 0, 0.16, 1.8, "#F4F4F8", -0.2); }
-    // the crowd (heads + hats) — every frame while anything's moving, else at a gentle rate
-    V.hu = (V.hu || 0) + dt;
-    if (V.in || V.P.shiur || V.P.party || V.stats.staring + V.stats.buried > 0 || V.hu > 0.5) { headsUpdate(rt, V, V.hu, false); V.hu = 0; }
+    // the crowd: the hush + everyone's small movements (crowd.js; far + calm ones every 3rd frame)
+    crowdUpdate(rt, V, dt);
+    HUM.tick(dt);
     // pillar guy: stand idle (a quiet bochur at a pillar) until beat 3
 }
 
-export function dispose(rt) { /* (the engine frees the set; the instanced meshes + textures were rt.own'd) */ }
+export function dispose(rt) { HUM.stop(); /* (the engine frees the set; the instanced meshes + textures were rt.own'd) */ }
 
 export const yeshivaDef = defineInterior({
     id: "yeshiva", name: D.NAMES.name, short: D.NAMES.short, emoji: "🎓", title: D.NAMES.title, tagline: "",

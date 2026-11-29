@@ -193,7 +193,9 @@ module.exports = {
         if (kind === "shiur") t.check("shiur: the rosh yeshiva is on his platform + there's something to listen to", info.rigs.includes("rosh") && info.hots.includes("shiur"));
         else t.check(`${kind}: no shiur now (the chair is empty)`, !info.rigs.includes("rosh") && info.hots.includes("chair"));
         if (kind === "shabbos" || kind === "fast") t.check(`${kind}: no pizza guy on a quiet day`, !info.rigs.includes("pizza"));
-        if (kind === "friday") t.check(`friday: a lighter crowd (${info.mem})`, info.mem < 150);
+        // (ci/yeshiva2 — the owner: "too empty". A Friday is thinner than a weekday but never empty)
+        if (kind === "friday") t.check(`friday: a lighter crowd, still full of people (${info.mem}: 180–300)`, info.mem >= 180 && info.mem <= 300);
+        if (kind === "weekday") t.check(`weekday: the hall is PACKED (${info.mem} ≥ 300 people)`, info.mem >= 300);
         // nobody stands inside a wall / a table (rigs at rest)
         const bad = await room(`r.people.filter(q => q.p.obj.visible && !q.go && !q.sit0 && r.cols.some(c => { const p = q.p.obj.position; return p.x > c.x0 + 0.05 && p.x < c.x1 - 0.05 && p.z > c.z0 + 0.05 && p.z < c.z1 - 0.05; })).map(q => q.id)`);
         const exempt = ["cA", "cB", "sleep", "vape", "hider", "rosh", "pillar"];       // (seated at a table / on a stair: by design)

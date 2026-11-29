@@ -23,6 +23,7 @@ export const BEAT = {
     lobby: [                                    // 1. the doorway: the nearest few stop mid-word
         "…so I said to her— …", "…and the third row's been out since— …", "…forty-two slices, I said, and— …",
     ],
+    hush: ["*the whole lobby stops talking at once*", "*…a lobby full of bochurim, very suddenly fascinated by their shoes*"],
     snap: "📖 *a hundred pages turn at once*",    // 2. every head snaps down
     pillar: ["*BONK* …I'm FINE. The pillar is fine. I meant to do that.", "*BONK* …nobody saw. (Everybody saw.)"],
     hider: ["(…this is a shtender. Nobody's here.)", "(shh. I'm furniture.)"],
