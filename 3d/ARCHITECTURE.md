@@ -493,7 +493,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
   (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
   "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 things within 110 m,
-  each `[kind, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
+  each `[kind, dx×10, dz×10, heading×100]` relative to her — in her car or ON FOOT (measured from `ctx.foot.pos`, where her
+  figure is drawn: a delivery while she walks, a robbery, a job on foot) (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
   a group, not law's own units — `d.ch` draws those). Any feature shows its own with `ctx.mp.showMine(kind, { traffic:
   true })` (her `ctx.traffic` cars of that kind) or `{ source: () => [{ x, z, h }], model, colors, bar }` (anything else);
   a kind a copy hasn't registered is never drawn (net.js `ENC_REG`). Whoever's near draws them

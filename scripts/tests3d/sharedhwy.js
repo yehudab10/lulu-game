@@ -214,6 +214,16 @@ async function body(t, pages) {
   t.check("B: A's encounter car is drawn on B's screen (her business: a puppet, no car in B's traffic)", encSeen && await B.game(`!ctx.traffic.cars.some(c => c.data && c.data.underworld === "test")`), JSON.stringify(encInfo));
   await g(`(ctx.traffic.remove(window.__enc), true)`);
   t.check("B: …and gone once A's encounter is over", await B.until(`!(ctx.mp.encDebug() || []).length`, "B: A's encounter puppet gone", 30000));
+  // …and ON FOOT too (a delivery while she walks, a robbery): a `source` kind, measured from where she walks
+  await g(`(ctx.mp.showMine("test_cart", { source: () => window.__srcOn && ctx.foot.active ? [{ x: ctx.foot.pos.x + 4, z: ctx.foot.pos.z + 2, h: 0 }] : [], model: "sedan" }), true)`);
+  await B.game(`(ctx.mp.showMine("test_cart", { source: () => [], model: "sedan" }), true)`);
+  await g(`(ctx.foot.start("parked", { noIntro: true }), window.__srcOn = true, true)`);
+  await A.until(`ctx.foot.active`, "A on foot", 20000);
+  const footSeen = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "test_cart")`, "B: A's on-foot thing drawn", 30000);
+  const fd = await B.game(`ctx.mp.encDebug()`), fp = await g(`[ctx.foot.pos.x, ctx.foot.pos.z]`);
+  t.check("B: on foot too — A's shown thing is drawn on B's screen, beside where she walks", footSeen, JSON.stringify({ fd, fp }));
+  await g(`(window.__srcOn = false, ctx.foot.end ? ctx.foot.end("test") : null, L3.state !== "playing" && L3.setState("playing"), true)`);
+  await A.until(`ctx.state === "playing" && !ctx.foot.active`, "A back in the car", 20000);
   // ── SHARED EVERYTHING C: a honk → the shared cars just ahead of the honker flinch inside their lane — the same cars, the
   //    same side on both screens (honkAt is pure given the spot; the honk itself is the room's existing event)
   const HK = `(key => { const T = ctx.party._debug.traffic, c = [...T.cars.values()].find(c => c.data.party === key); if (!c) return null;
