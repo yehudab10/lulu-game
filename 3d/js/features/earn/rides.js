@@ -56,10 +56,9 @@ function board() {
     if (!doors.length) { drop(); return; }
     const to = pick(doors);
     RD.ride = { name: w.name, to: { x: to.ap.x, z: to.ap.z, fam: to.name }, t: 0, town: townId() };
-    if (ctx.foot && ctx.foot.say) ctx.foot.say(ctx.car.obj || w.p.obj, pick(IN), 2.6);
     w.p.obj.removeFromParent(); RD.who = null;
     hideBeacon("earn:rd");
-    H.toast(`🙋 ${RD.ride.name} gets in. To the ${RD.ride.to.fam}s'.`, "", { key: "earn:rd" });
+    H.toast(`🙋 ${RD.ride.name} gets in: "${pick(IN)}" To the ${RD.ride.to.fam}s'.`, "", { key: "earn:rd" });
     emit("earn:job", { kind: "ride", phase: "start" });
 }
 function arrive() {
@@ -94,7 +93,7 @@ hook("hud", dt => {
         w.p.face(c.pos.x, c.pos.z, dt, 3);
         w.p.update(dt, { wave: true });
         beacon("earn:rd", w.x, w.z, "#26A69A", 0.7, 3.2);
-        if (!w.said && m < 40 && ctx.foot && ctx.foot.say) { w.said = true; ctx.foot.say(w.p.obj, pick(HI), 2.8); }
+        // (no bubble: the arm up + the small teal beacon are the cue — the on-foot talk budget stays for people who talk to HER)
         if (m < R.pickup && Math.abs(c.speed) < 3) board();
         return;
     }

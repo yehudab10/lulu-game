@@ -214,7 +214,7 @@ function callout() {
     for (const [id, s] of SH.signs) {
         if (L.called.includes(id) || !left(id) || Math.hypot(s.at.x - p.x, s.at.z - p.z) > SHIFT.callout) continue;
         L.called.push(id); saveSoon();
-        ctx.foot.say(s.g.children[1] || s.g, `${SHIFTS[id].emoji} ${SHIFT.calls[Math.floor(Math.random() * SHIFT.calls.length)]}`, 3.2);
+        s.pulse = 4;                        // (a silent cue: the board bounces + glints — no bubble, no toast)
         emit("earn:callout", { id });
         return;
     }
@@ -224,6 +224,13 @@ hook("hud", dt => {
     const tid = live() && inTown() ? townId() : null;
     if (tid !== SH.town) { if (tid) buildSigns(); else dropSigns(); }
     const cur = SH.cur;
+    for (const sg of SH.signs.values()) if (sg.pulse > 0) {
+        sg.pulse -= dt;
+        const k = sg.pulse > 0 ? 1 + 0.14 * Math.abs(Math.sin(sg.pulse * 7)) : 1;
+        sg.g.scale.set(k, k, k);
+        if (!sg.glint) { sg.glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: "#FFD54F" })); sg.glint.position.set(0.5, 1.6, 0); sg.g.add(sg.glint); }
+        sg.glint.visible = sg.pulse > 0; sg.glint.rotation.y += dt * 6;
+    }
     if (!cur) { callout(); return; }
     const S = SHIFTS[cur.id];
     if (!live()) return void end(null);

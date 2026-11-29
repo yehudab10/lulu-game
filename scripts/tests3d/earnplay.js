@@ -297,3 +297,4 @@ function install() {
     return true;
   });
 }
+module.exports.install = install;     // (scripts/tests3d/earncalm.js drives the same bot)

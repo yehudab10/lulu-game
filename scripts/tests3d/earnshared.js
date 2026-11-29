@@ -75,4 +75,20 @@ async function body(t, pages) {
   t.check("A: they're in A's car", !!(await g(`ctx.earnRides.ride`)));
   t.check("B: …and the puppet's gone", await B.until(`!(ctx.mp.encDebug() || []).some(e => /^earn_rider/.test(e.kind))`, "B: puppet gone", 30000));
   t.check("B earned nothing from A's ride", (await B.game(`L3.wallet.coins`)) === 0);
+
+  // ON FOOT (main 1be015ce: d.ec goes out while she walks): a lost wallet on the pavement A is walking to
+  await g(`(ctx.car.vx = ctx.car.vz = 0, ctx.foot.start("parked", { noIntro: true }), true)`);
+  await A.until(`__lulu3d.state === "footRun" && !!ctx.foot.debug.F`, "A: on foot", 8000);
+  let lf = false;
+  for (let k = 0; k < 20 && !lf; k++) { lf = await g(`ctx.earnOdd.debug.lfSpawn()`); if (!lf) await A.frames(10); }
+  const it = await g(`ctx.earnOdd.lost`);
+  t.check("A: something lost on the pavement near her", lf && !!it);
+  if (it) {
+    await B.game(`(() => { const rd = ctx.world.road, n = rd.nearest(${it.x}, ${it.z}, ctx.car.s, {}), p = rd.point(n.s - 15, Math.sign(n.d) * 1.6, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+    const seenL = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "earn_lost")`, "B: A's lost wallet drawn", 30000);
+    const e = (await B.game(`ctx.mp.encDebug()`)).find(q => q.kind === "earn_lost");
+    t.check("B sees the lost wallet where A sees it (her on-foot business)", seenL && !!e && Math.hypot(e.x - it.x, e.z - it.z) < 4, JSON.stringify({ e, it }));
+    await g(`(ctx.earnOdd.debug.lfSpot.act(), true)`);
+    t.check("B: …gone once A picks it up", await B.until(`!(ctx.mp.encDebug() || []).some(e => e.kind === "earn_lost")`, "B: wallet gone", 30000));
+  }
 }
