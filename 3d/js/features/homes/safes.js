@@ -1,0 +1,480 @@
+// features/homes — 🔐 SAFES IN SOME HOUSES, AND THE HUNT FOR THE CODE (owner 2026-11-29). About one house in five has a
+// small safe that fits the family (behind the dining-room picture, under the sink, behind the big books, at the bottom of
+// the toy box, in Bubbe's freezer). Its code is one of the family's own facts (safes-data.js FACTS) — found in pieces:
+// inside the house (the fridge door, under the phone, the homework, the mail, the album), at the door and around the
+// street (safes-talk.js, stage 2), or worked out on the dial (a wrong try clicks once per digit in the right place).
+// What she's found lives in 📱 💬 Messages › 🔐 Notes (a pinned row — no new app, no pop-ups).
+//
+// Hooks (house.js / index.js): build(rt, V, api) lays the peek + look spots and the safe; exitPay(L, home) pays what
+// she walked out with (the money is hers only once she's out of the door) and says what court hears.
+// Pure + seeded (the door's stable id): every screen agrees which houses have a safe and where.
+import * as THREE from "three";
+import { ctx, emit, on } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import { addCoins } from "../../core/driving.js";
+import * as H from "../../hud.js";
+import { glyph } from "../../input.js";
+import { tone, sfx } from "../interiors/fx.js";
+import { Kit } from "../decor/props.js";
+import { SAFE, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
+
+export const SF = { log: [], force: {}, cur: null };
+const S = store("safes", { h: {}, day: { d: "", n: 0 }, off: {} });
+const log = (ev, d = {}) => { SF.log.push(Object.assign({ ev }, d)); if (SF.log.length > 60) SF.log.shift(); emit("safes:" + ev, d); };
+
+// ── seeds ────────────────────────────────────────────────────────────────
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rngOf(seed) { let s = seed >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+const pick = (a, R = Math.random) => a[Math.floor(R() * a.length)];
+const plural = n => (/(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s");
+export function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+/** The real week (Sunday-based). */
+export function weekNo() { return Math.floor((Date.now() + 4 * 86400000) / (7 * 86400000)); }
+const people = home => (home.cast || []).filter(k => k !== "cat" && k !== "dog").length;
+
+/** Does this door's family have a safe? → { key, cash, people } | null (pure: the door's stable id). */
+export function safeOf(home) {
+    if (!home || !home.key || home.family || home.special || home.menu) return null;
+    if (SF.force.all) return { key: home.key, people: people(home) };
+    const n = people(home);
+    const p = Math.min(SAFE.maxChance, SAFE.chance + SAFE.perPerson * Math.max(0, n - 2));
+    return rngOf(hash(home.key + ":safe"))() < p ? { key: home.key, people: n } : null;
+}
+/** The family's facts (pure): only the ones that fit who lives there. */
+export function factsOf(home) {
+    const R = rngOf(hash(home.key + ":facts")), cast = home.cast || [];
+    const date = () => { const d = 1 + Math.floor(R() * 28), m = 1 + Math.floor(R() * 12); return { d, m, code: String(d).padStart(2, "0") + String(m).padStart(2, "0"), label: `${d} ${MONTHS[m - 1]}` }; };
+    const kidKind = cast.find(k => k === "boy" || k === "girl");
+    const kid = kidKind ? ((home.names && home.names[kidKind]) || (kidKind === "boy" ? "the boy" : "the girl")) : "";
+    const old = cast.includes("bubbe") || cast.includes("zeidy");
+    const F = {};
+    const a = date(); if (FACTS.anniv.fits(cast)) F.anniv = { code: a.code, date: a.label };
+    const b = date(); if (FACTS.bday.fits(cast)) F.bday = { code: b.code, date: b.label, kid };
+    let num = 101 + Math.floor(R() * 880); if (num % 10 === 0) num += 3;
+    F.houseno = { code: String(num).split("").reverse().join(""), num: String(num) };
+    const yr = old ? 1948 + Math.floor(R() * 32) : 1986 + Math.floor(R() * 30);
+    F.year = { code: String(yr), year: String(yr), what: old ? "the year Zeidy came to America" : "the year they bought the house" };
+    const ph = String(100 + Math.floor(R() * 900)); if (FACTS.phone.fits(cast)) F.phone = { code: ph, num: ph };
+    return F;
+}
+/** Her version of this family's code (bumps when she cracks it / pushes them too hard — like the changed locks: hers). */
+export const verOf = key => (S.off[key] | 0);
+/** The code right now → { t (the fact), code, n }. */
+export function codeOf(home) {
+    const F = factsOf(home), types = Object.keys(F);
+    const t = types[(hash(home.key + ":code") + verOf(home.key)) % types.length];
+    return { t, code: F[t].code, n: F[t].code.length, F };
+}
+/** Cash in it (seeded by the door + her version): 90–220 by how many live there. */
+export function cashOf(home) {
+    const C = SAFE.cash, R = rngOf(hash(home.key + ":cash:" + verOf(home.key)));
+    const v = C.base + C.perPerson * Math.max(0, people(home) - 2) + (R() * 2 - 1) * C.jitter;
+    return Math.round(Math.max(C.min, Math.min(C.max, v)) / 5) * 5;
+}
+/** Where her clue pieces are for this version: inside (two pieces from different routes + a decoy), the rest outside. */
+export function planOf(home, spots) {
+    const { t, F } = codeOf(home), v = verOf(home.key);
+    const R = rngOf(hash(home.key + ":clues:" + v));
+    const r1 = R() < 0.5 ? ["which", "val:" + t] : ["val:" + t, "which"];
+    const r2 = R() < 0.5 ? ["half:a", "half:b"] : ["half:b", "half:a"];
+    const others = Object.keys(F).filter(x => x !== t);
+    const decoy = others.length ? "val:" + others[Math.floor(R() * others.length)] : null;
+    const want = [r1[0], r2[0]].concat(decoy ? [decoy] : []);
+    const free = spots.slice();
+    const inside = [];
+    for (const piece of want) {
+        const ok = free.filter(sp => textFor(piece, sp));
+        if (!ok.length) continue;
+        const sp = ok[Math.floor(R() * ok.length)];
+        free.splice(free.indexOf(sp), 1);
+        inside.push({ piece, spot: sp });
+    }
+    return { t, inside, outside: [r1[1], r2[1]], free };
+}
+function textFor(piece, spot) {
+    if (piece === "which") return CLUE_TEXT.which[spot] || null;
+    if (piece.startsWith("half:")) return CLUE_TEXT.half[piece.slice(5)][spot] || null;
+    const t = piece.slice(4);
+    return (CLUE_TEXT.val[t] && CLUE_TEXT.val[t][spot]) || null;
+}
+/** The words of a found piece, filled in. */
+export function clueLine(home, piece, spot) {
+    const { t, code, F } = codeOf(home);
+    let s = textFor(piece, spot) || "";
+    const n = code.length, ha = Math.ceil(n / 2);
+    const vt = piece.startsWith("val:") ? piece.slice(4) : t;
+    const f = F[vt] || {};
+    return s.replace(/\{FACT\}/g, FACTS[t].name.toUpperCase()).replace(/\{fact\}/g, FACTS[t].name)
+        .replace(/\{date\}/g, f.date || "").replace(/\{kid\}/g, (F.bday && F.bday.kid) || "the kid")
+        .replace(/\{num\}/g, f.num || "").replace(/\{street\}/g, streetName(home)).replace(/\{year\}/g, f.year || "")
+        .replace(/\{yearWhat\}/g, (F.year && F.year.what) || "").replace(/\{d\}/g, piece === "half:a" ? code.slice(0, ha) : code.slice(ha));
+}
+function streetName(home) {
+    const r = S.h[home.key];
+    if (r && r.st) return r.st;
+    try {
+        const n = ctx.world && ctx.world.road && ctx.world.road.nearest(home.ap.x, home.ap.z, null, {});
+        const st = n && n.street && (n.street.name || n.street.label);
+        if (st) return st;
+    } catch (e) { /* no road */ }
+    return home.town === "midwood" ? "East 15th St" : "Forest Ave";
+}
+
+// ── her notes (📱 💬 Messages › 🔐 Notes) ───────────────────────────────────
+function rec(home) {
+    let r = S.h[home.key];
+    if (!r) {
+        r = S.h[home.key] = { n: home.name, t: home.town, st: streetName(home), seen: 0, where: "", c: {}, at: Date.now() };
+        const keys = Object.keys(S.h);
+        if (keys.length > 24) { keys.sort((a, b) => S.h[a].at - S.h[b].at); delete S.h[keys[0]]; }
+    }
+    r.at = Date.now();
+    return r;
+}
+/** She learned piece `piece` of this family's code (true if it's new). */
+export function learn(home, piece) {
+    const r = rec(home), v = verOf(home.key), c = r.c;
+    let fresh = false;
+    if (piece === "which") { const t = codeOf(home).t; fresh = !(c.which && c.which.v === v); c.which = { v, t }; }
+    else if (piece.startsWith("half:")) { const k = piece.slice(5); fresh = !(c[k] && c[k].v === v); c[k] = { v }; }
+    else { fresh = !c[piece]; c[piece] = 1; }
+    saveSoon();
+    if (fresh) { log("clue", { key: home.key, piece }); emit("stat", { id: "safeClues", n: 1 }); }
+    return fresh;
+}
+/** What she knows about this code → { full, digits: [d | null…], lines: [...] }. */
+export function known(home) {
+    const r = S.h[home.key], { t, code, n, F } = codeOf(home), v = verOf(home.key);
+    const digits = new Array(n).fill(null), ha = Math.ceil(n / 2);
+    const lines = [];
+    if (!r) return { full: false, digits, lines, code: null };
+    const c = r.c;
+    const which = c.which && c.which.v === v ? c.which.t : null;
+    if (c.which && c.which.v !== v) lines.push("✗ (they changed the code since)");
+    if (which) lines.push("🔑 the code " + FACTS[which].note.replace("{kid}", (F.bday && F.bday.kid) || "the kid").replace("{yearWhat}", (F.year && F.year.what) || "a year"));
+    for (const ft of Object.keys(F)) if (c["val:" + ft]) lines.push("• " + valLine(ft, F[ft]));
+    const A = c.a && c.a.v === v, B = c.b && c.b.v === v;
+    if (A) { for (let i = 0; i < ha; i++) digits[i] = code[i]; }
+    if (B) { for (let i = ha; i < n; i++) digits[i] = code[i]; }
+    if (A || B) lines.push("• digits: " + digits.map(d => d == null ? "_" : d).join(" "));
+    const full = (which && c["val:" + which] && which === t) || (A && B);
+    if (full) for (let i = 0; i < n; i++) digits[i] = code[i];
+    return { full: !!full, digits, lines, code: full ? code : null };
+}
+function valLine(ft, f) {
+    if (ft === "anniv") return `anniversary: ${f.date}`;
+    if (ft === "bday") return `${f.kid}'s birthday: ${f.date}`;
+    if (ft === "houseno") return `house number: ${f.num}`;
+    if (ft === "year") return `${f.what}: ${f.year}`;
+    if (ft === "phone") return `Bubbe's old number ends …${f.num}`;
+    return "";
+}
+function notesHtml() {
+    const keys = Object.keys(S.h).sort((a, b) => S.h[b].at - S.h[a].at);
+    if (!keys.length) return `<div class="ph-empty">Nothing yet. Some houses have a safe… 🤫</div>`;
+    const wk = weekNo();
+    return keys.map(k => {
+        const r = S.h[k], home = homeFor(k, r);
+        const kn = home ? known(home) : { full: false, lines: [] };
+        const head = `<b>🔐 The ${esc(plural(r.n))}</b> <small>· ${esc(r.st || "")}, ${r.t === "midwood" ? "Midwood" : "Lakewood"}</small>`;
+        const where = r.seen ? `<div>📍 ${esc(PLACES[r.where] ? PLACES[r.where].peek.replace(/^\S+\s/, "").replace(/^(Peek|Look|Pull out|Dig|Open)\s?/i, "") : "a safe")}</div>` : "<div>❔ a safe somewhere (not found yet)</div>";
+        const hit = r.hit === wk ? "<div>💸 cracked this week — empty</div>" : "";
+        const code = kn.full ? `<div><b>✅ ${kn.code}</b></div>` : "";
+        return `<div class="ph-note" data-k="${esc(k)}">${head}${where}${kn.lines.map(l => `<div>${esc(l)}</div>`).join("")}${code}${hit}</div>`;
+    }).join("");
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** A household the notes can compute from (the town's live one, else a stand-in from the note — the facts need the cast). */
+function homeFor(key, r) {
+    try { const h = ctx.homes && ctx.homes.debug && ctx.homes.debug.byId ? ctx.homes.debug.byId(key) : null; if (h) return h; } catch (e) { /* */ }
+    return r && r.cast ? { key, name: r.n, town: r.t, cast: r.cast, names: r.names || {}, ap: { x: 0, z: 0 } } : null;
+}
+
+// ── the house (house.js calls build(rt, V, api)) ─────────────────────────
+/**
+ * api: { surf, rooms, noise(r), D, W }  — lays the peek spot (every house: one, seeded), two or three look spots, the safe.
+ */
+export function build(rt, V, api) {
+    const home = V.home, sf = safeOf(home);
+    const { surf, D } = api;
+    const room = t => V.rooms.find(r => r.type === t);
+    const bz = -D / 2;
+    // where a peek could be in this house
+    const places = {};
+    if (room("dining")) places.picture = { x: room("dining").cx - 1.2, z: bz + 0.75, safe: { x: room("dining").cx - 1.2, y: 1.45, z: bz + 0.12, ry: 0 } };
+    if (surf.souvenir) places.bookcase = { x: surf.souvenir.x, z: surf.souvenir.z + 0.15, safe: { x: surf.souvenir.x - 0.2, y: 0.95, z: bz + 0.28, ry: 0 } };
+    if (surf.sink) places.sink = { x: surf.sink.x, z: surf.sink.z + 0.75, safe: { x: surf.sink.x, y: 0.22, z: surf.sink.z + 0.05, ry: 0 } };
+    if (surf.toybox) places.toybox = { x: surf.toybox.x, z: surf.toybox.z + 0.65, safe: { x: surf.toybox.x, y: 0.62, z: surf.toybox.z, ry: 0 } };
+    if (surf.fridge && (home.cast || []).includes("bubbe")) places.freezer = { x: surf.fridge.x - 0.1, z: surf.fridge.z + 0.1, safe: { x: surf.fridge.x, y: 1.25, z: bz + 0.55, ry: 0 } };
+    const pk = Object.keys(places);
+    if (!pk.length) return;
+    const R = rngOf(hash(home.key + ":place"));
+    const where = SF.force.where && places[SF.force.where] ? SF.force.where : pk[Math.floor(R() * pk.length)];
+    const P0 = places[where];
+    // where she could look for things
+    const looks = {};
+    if (surf.fridge) looks.fridge = { x: surf.fridge.x - 0.55, z: surf.fridge.z + 0.3 };
+    if (V.phone) looks.phone = { x: V.phone.x + 0.35, z: V.phone.z + 0.15 };
+    if (surf.desk) looks.desk = { x: surf.desk.x - 0.55, z: surf.desk.z + 0.35 };
+    if (surf.counter) looks.mail = { x: surf.counter.x - 0.3, z: surf.counter.z + 0.8 };
+    if (surf.dsouvenir || (surf.souvenir && where !== "bookcase")) { const s = surf.dsouvenir || surf.souvenir; looks.album = { x: s.x - 0.6, z: s.z + 0.2 }; }
+    if (room("dining") && where !== "picture") looks.photo = { x: room("dining").cx - 1.2, z: bz + 0.75 };
+    const st = SF.cur = { home, sf, where, place: P0, rt, V, api, open: false, cash: 0, cracked: false, tries: [], obj: null, door: null, dial: null, found: [] };
+    V.safe = st;
+    // ── the peek (every house has one — only some have a safe behind it) ──
+    const pl = PLACES[where];
+    const seen = sf && S.h[home.key] && S.h[home.key].seen;
+    const peek = freeSpot(rt, P0.x, P0.z);
+    rt.hot({ id: "safe_peek", x: peek.x, z: peek.z, r: 1.05, label: () => st.obj ? safeLabel(st) : pl.peek,
+        action: r2 => st.obj ? openDial(r2, st) : doPeek(r2, st) });
+    if (sf && seen) showSafe(st);
+    // ── the looks: two in a house without a safe (just the family's life), three with one (two pieces + a decoy) ──
+    const lk = Object.keys(looks);
+    const plan = sf ? planOf(home, lk) : null;
+    st.plan = plan;
+    const chosen = plan ? plan.inside.map(x => x.spot) : [];
+    for (const k of lk) if (chosen.length < (sf ? 3 : 2) && !chosen.includes(k) && R() < 0.6) chosen.push(k);
+    for (const k of chosen) {
+        const at = freeSpot(rt, looks[k].x, looks[k].z);
+        const piece = plan ? (plan.inside.find(x => x.spot === k) || {}).piece : null;
+        rt.hot({ id: "look_" + k, x: at.x, z: at.z, r: 1.0, label: LOOKS[k].label, action: r2 => doLook(r2, st, k, piece) });
+    }
+    // what she'd have found here (tests + the notes' "inside" list)
+    st.looks = chosen.map(k => ({ spot: k, piece: plan ? (plan.inside.find(x => x.spot === k) || {}).piece || null : null }));
+}
+/** Nudge a hotspot clear of the room's others (≥ 0.9 m) along x. */
+function freeSpot(rt, x, z) {
+    const clear = (px, pz) => !rt.hots.some(h => Math.hypot(h.x - px, h.z - pz) < 0.9);
+    for (const dx of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3]) if (clear(x + dx, z)) return { x: x + dx, z };
+    return { x, z: z + 0.4 };
+}
+function safeLabel(st) {
+    const r = S.h[st.home.key];
+    if (st.open && st.cracked) return "🔐 The open safe";
+    if (r && r.hit === weekNo()) return "🔐 The safe (empty this week)";
+    if (st.open) return "🔐 The safe (open)";
+    if (st.V.mode === "guest") return "🔐 The safe (not with them RIGHT THERE)";
+    const kn = known(st.home);
+    return kn.full ? `🔐 Try the safe — ${kn.code}?` : "🔐 Try the safe";
+}
+
+async function doPeek(rt, st) {
+    const pl = PLACES[st.where];
+    await rt.wait(0.6);
+    st.api.noise(SAFE.lookNoise);
+    if (!st.sf) { rt.bubble(pick(pl.empty), rt.lulu.obj, 2.6); log("peek", { key: st.home.key, safe: false }); return; }
+    rt.bubble(pl.line, rt.lulu.obj, 2.8);
+    const r = rec(st.home);
+    const first = !r.seen;
+    r.seen = 1; r.where = st.where; r.cast = (st.home.cast || []).slice(); r.names = Object.assign({}, st.home.names || {});
+    saveSoon();
+    showSafe(st);
+    tone(660, 0.1, "triangle", 0.08); tone(880, 0.14, "triangle", 0.08, 0, 0.12);
+    log("found", { key: st.home.key, where: st.where, first });
+    if (first) emit("stat", { id: "safesFound", n: 1 });
+}
+async function doLook(rt, st, spot, piece) {
+    rt.luluPose = { sit: false };
+    await rt.wait(SAFE.lookTime);
+    if (rt.disposed) return;
+    st.api.noise(SAFE.lookNoise);
+    if (!piece || !st.sf) { rt.bubble(pick(LOOKS[spot].flavor), rt.lulu.obj, 2.8); log("look", { key: st.home.key, spot, piece: null }); return; }
+    const line = clueLine(st.home, piece, spot);
+    rt.bubble(line, rt.lulu.obj, 3.6);
+    // (a clue means something only once she knows there's a safe — but she remembers it either way: notes are per house)
+    const r = rec(st.home); r.cast = (st.home.cast || []).slice(); r.names = Object.assign({}, st.home.names || {});
+    const fresh = learn(st.home, piece);
+    st.found.push(piece);
+    log("look", { key: st.home.key, spot, piece, fresh });
+    if (fresh) { tone(990, 0.06, "sine", 0.05); tone(1320, 0.08, "sine", 0.05, 0, 0.08); }
+    if (st.obj) st.hot && (st.hot.label = safeLabel(st));
+}
+
+// ── the safe itself ──────────────────────────────────────────────────────
+function showSafe(st) {
+    if (st.obj) return;
+    const s = st.place.safe;
+    const k = new Kit();
+    k.box(0.46, 0.44, 0.36, "#4E5258", 0, 0.22, 0, { m: "shiny" });
+    k.box(0.5, 0.04, 0.38, "#3A3D42", 0, 0.02, 0);
+    const doorK = new Kit();
+    doorK.box(0.38, 0.36, 0.04, "#62676E", 0.19, 0, 0, { m: "shiny" });
+    doorK.cyl(0.055, 0.055, 0.03, "#D4AF37", 0.26, 0.04, 0.03, { rx: Math.PI / 2, m: "shiny" });
+    doorK.box(0.02, 0.07, 0.02, "#212121", 0.26, 0.04, 0.05);
+    doorK.box(0.12, 0.025, 0.03, "#B0BEC5", 0.1, -0.08, 0.035, { m: "shiny" });
+    k.child(doorK, { door: true });
+    const o = k.build("Safe");
+    o.position.set(s.x, s.y - 0.22, s.z);
+    o.rotation.y = s.ry || 0;
+    st.rt.add(o);
+    st.obj = o;
+    st.door = o.children.find(c => c.userData && c.userData.door) || null;
+    if (st.door) st.door.position.set(-0.19, 0.22, 0.2);
+    const r = S.h[st.home.key];
+    if (r && r.hit === weekNo()) { st.open = true; if (st.door) st.door.rotation.y = -1.9; }
+}
+
+/** The dial: a small card (keypad · TRY · leave) — touch, keys, pad. Residents keep living while she turns it. */
+async function openDial(rt, st) {
+    const r = S.h[st.home.key], home = st.home;
+    if (st.open) { rt.bubble(st.cash ? "*the cash is already in her pocket* …let's not push it." : pick(KEEPSAKES).replace(/^/, "Just "), rt.lulu.obj, 2.6); return; }
+    if (r && r.hit === weekNo()) { rt.bubble(DIAL.hit, rt.lulu.obj, 2.8); return; }
+    if (st.V.mode === "guest") { rt.bubble("…not with them RIGHT THERE. Later. Maybe.", rt.lulu.obj, 2.4); return; }
+    if (dayCount() >= SAFE.dayCap && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
+    const { code, n } = codeOf(home);
+    const kn = known(home);
+    const D = st.dial = { entry: "", n, code, busy: 0, done: false, ok: false };
+    const card = H.showScreen(dialHtml(st, kn), [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "TRY"];
+    const pad = card.querySelector(".sd-pad");
+    for (const kk of keys) {
+        const b = document.createElement("button");
+        b.className = "btn sd-k" + (kk === "TRY" ? " primary" : "");
+        b.textContent = kk;
+        b.addEventListener("click", () => press(st, kk));
+        pad.appendChild(b);
+    }
+    const onKey = e => { if (/^[0-9]$/.test(e.key)) { press(st, e.key); e.preventDefault(); } else if (e.key === "Backspace") { press(st, "⌫"); e.preventDefault(); } else if (e.key === "Enter") { press(st, "TRY"); e.preventDefault(); } };
+    window.addEventListener("keydown", onKey, true);
+    paintDial(st);
+    log("dial", { key: home.key });
+    await rt.runMode({
+        update(r2, dt, P) {
+            if (D.busy > 0) D.busy -= dt;
+            if (!H.screenOpen() || !H.screenCard().querySelector(".sd")) D.done = true;
+            else if (!D.busy) H.menuInput(P);
+            if (st.V.spotted || r2.leaving) D.done = true;
+            return D.done;
+        },
+    });
+    window.removeEventListener("keydown", onKey, true);
+    if (H.screenOpen() && H.screenCard().querySelector(".sd")) H.hideScreen();
+    st.dial = null;
+    if (D.ok) opened(rt, st);
+}
+const dialHtml = (st, kn) => `<div class="sd"><div class="sd-head">🔐 The ${esc(plural(st.home.name))}' safe</div>
+  <div class="sd-show"></div><div class="sd-notes">${kn.lines.length ? kn.lines.map(l => `<div>${esc(l)}</div>`).join("") : "<div>📒 No notes on this one… yet.</div>"}</div>
+  <div class="sd-tries"></div><div class="sd-pad"></div></div>`;
+function paintDial(st) {
+    const D = st.dial;
+    if (!D || !H.screenOpen()) return;
+    const c = H.screenCard();
+    const show = c.querySelector(".sd-show"), tries = c.querySelector(".sd-tries");
+    const shown = [];
+    for (let i = 0; i < D.n; i++) shown.push(D.entry[i] != null ? D.entry[i] : "_");
+    if (show) show.textContent = shown.join(" ");
+    if (tries) tries.innerHTML = st.tries.slice(-4).map(t => `<span>${esc(t.s)} ${"●".repeat(t.k)}${"○".repeat(D.n - t.k)}</span>`).join("");
+}
+function press(st, k) {
+    const D = st.dial;
+    if (!D || D.done || D.busy > 0) return;
+    if (k === "⌫") { D.entry = D.entry.slice(0, -1); tone(500, 0.03, "square", 0.03); }
+    else if (k === "TRY") { if (D.entry.length === D.n) tryCode(st, D.entry); else tone(200, 0.06, "square", 0.04); }
+    else if (D.entry.length < D.n) { D.entry += k; tone(700 + (+k) * 30, 0.03, "square", 0.03); }
+    paintDial(st);
+}
+/** One turn of the dial: right → open; wrong → it clicks once per digit in the right place, and CLUNKs. */
+export function tryCode(st, s) {
+    const D = st.dial || { n: s.length, code: codeOf(st.home).code };
+    const code = D.code;
+    if (s === code) {
+        D.ok = true; D.done = true;
+        st.tries.push({ s, k: s.length });
+        log("try", { key: st.home.key, ok: true, n: st.tries.length });
+        return true;
+    }
+    let k = 0;
+    for (let i = 0; i < code.length; i++) if (s[i] === code[i]) k++;
+    st.tries.push({ s, k });
+    D.entry = "";
+    D.busy = SAFE.tryTime;
+    for (let i = 0; i < k; i++) tone(1500, 0.025, "square", 0.05, 0, 0.12 + i * 0.11);
+    tone(95, 0.18, "square", 0.12, 70);
+    st.api.noise(SAFE.tryNoise);
+    try { st.rt.bubble(pick(DIAL.wrong), st.rt.lulu.obj, 1.0); } catch (e) { /* */ }
+    log("try", { key: st.home.key, ok: false, k, n: st.tries.length });
+    emit("stat", { id: "safeTries", n: 1 });
+    return false;
+}
+function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0 }; return S.day.n; }
+function opened(rt, st) {
+    const home = st.home;
+    st.open = true; st.cracked = true;
+    st.cash = cashOf(home);
+    dayCount(); S.day.n++;
+    const r = rec(home); r.hit = weekNo(); r.seen = 1; r.where = st.where;
+    S.off[home.key] = verOf(home.key) + 1;           // (they'll change it — for her, like the locks)
+    saveSoon();
+    sfx.coin && sfx.coin();
+    tone(523, 0.1, "triangle", 0.1); tone(659, 0.1, "triangle", 0.1, 0, 0.1); tone(784, 0.18, "triangle", 0.1, 0, 0.2);
+    if (st.door) swing(st.door, 0, -1.9, 0.7);
+    // the cash (a fat envelope) + the personal things she can't take
+    const k = new Kit();
+    k.box(0.22, 0.05, 0.12, "#81C784", 0, 0, 0); k.box(0.22, 0.05, 0.12, "#66BB6A", 0.01, 0.05, 0.005); k.box(0.24, 0.012, 0.13, "#FFF59D", 0, 0.026, 0);
+    const cashO = k.build("SafeCash"); cashO.position.set(0, 0.07, 0.02); if (st.obj) st.obj.add(cashO);
+    st.cashObj = cashO;
+    const R = rngOf(hash(home.key + ":keep:" + verOf(home.key)));
+    const keep = [pick(KEEPSAKES, R), pick(KEEPSAKES, R)].filter((x, i, a) => a.indexOf(x) === i);
+    rt.bubble(pick(DIAL.open), rt.lulu.obj, 1.6);
+    rt.timers.push({ once: true, t: 1.7, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`💰 ${st.cash} in an envelope… and ${keep.join(", and ")}. She leaves those. Obviously.`, rt.lulu.obj, 4.2); } });
+    rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (st.cashObj) { st.cashObj.removeFromParent(); st.cashObj = null; } } });
+    log("open", { key: home.key, cash: st.cash, tries: st.tries.length });
+    emit("stat", { id: "safesCracked", n: 1 });
+}
+/** A tiny tween for the door (core/tween.js takes over in stage 4). */
+function swing(o, a, b, dur) {
+    const t0 = performance.now();
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / (dur * 1000)); o.rotation.y = a + (b - a) * (1 - Math.pow(1 - k, 3)); if (k < 1 && o.parent) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+}
+
+/** The house is closing (house.js dispose): what the visit carries out. */
+export function leave(V) {
+    const st = V && V.safe;
+    if (SF.cur === st) SF.cur = null;
+    if (!st) return null;
+    return { key: st.home.key, cracked: !!st.cracked, cash: st.cash | 0, where: st.where };
+}
+/** Back on the street (index.js backOutside): the money is hers now; court hears SAFE-CRACKING if they call it in. */
+export function exitPay(L) {
+    const s = L && L.safe;
+    if (!s || !s.cracked || !(s.cash > 0)) return 0;
+    let pay = s.cash;
+    try { if (ctx.homes && ctx.homes.splitSafe) pay = ctx.homes.splitSafe(s, pay); } catch (e) { /* solo */ }
+    addCoins(pay, "safe");
+    sfx.coin && sfx.coin();
+    H.toast(`💰 +${pay} — the ${plural(L.name || "family")}' safe`, "gold", { key: "safes:pay" });
+    log("paid", { key: s.key, cash: pay });
+    emit("stat", { id: "safeCash", n: pay });
+    return pay;
+}
+
+// ── boot: court + the notes ───────────────────────────────────────────────
+on("boot", () => {
+    import("../law/data.js").then(L => {
+        const at = (list, key) => Math.max(0, list.findIndex(d => d.key === key));
+        if (!L.CHARGE_DIALOGUE.some(d => d.key === SAFE_COURT.key)) L.CHARGE_DIALOGUE.splice(at(L.CHARGE_DIALOGUE, "BURGLARY"), 0, SAFE_COURT);
+        if (!L.CHARGE_DEFENSE.some(d => d.key === SAFE_DEFENSE.key)) L.CHARGE_DEFENSE.splice(at(L.CHARGE_DEFENSE, "BURGLARY"), 0, SAFE_DEFENSE);
+        if (L.CHARGE_WEIGHT && L.CHARGE_WEIGHT[SAFE_CHARGE] == null) L.CHARGE_WEIGHT[SAFE_CHARGE] = 3;
+    }).catch(() => { /* no law */ });
+    try {
+        if (ctx.phone && ctx.phone.addPin) ctx.phone.addPin({ id: "safes", order: 60, visible: () => Object.keys(S.h).length > 0,
+            row: () => { const n = Object.keys(S.h).length; return { icon: "🔐", color: "#6D4C41", title: "Notes", sub: `${n} house${n === 1 ? "" : "s"} · ${Object.values(S.h).filter(r => r.seen).length} safes found` }; },
+            render(el) { el.innerHTML = `<div class="ph-notes">${notesHtml()}</div>`; } });
+    } catch (e) { console.warn("[safes] notes", e); }
+});
+
+// ── styles ─────────────────────────────────────────────────────────────────
+const st0 = document.createElement("style");
+st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-weight:800;margin-bottom:6px}
+.safe-card .sd-show{font:800 34px/1.1 ui-monospace,monospace;letter-spacing:6px;margin:4px 0 6px;color:#FFE082}
+.safe-card .sd-notes{font-size:13px;opacity:.85;max-height:84px;overflow:auto;text-align:left;margin:0 auto 6px;max-width:320px}
+.safe-card .sd-tries{font:600 13px ui-monospace,monospace;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:18px;margin-bottom:6px}
+.safe-card .sd-pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-bottom:6px}
+.safe-card .sd-k{min-width:0;padding:8px 0;font-size:20px}
+.ph-notes .ph-note{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.35}
+.ph-notes .ph-note b{font-size:14px}`;
+document.head.appendChild(st0);
+
+/** API for tests + other features. */
+export const SAFES = { S, SF, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, tryCode, dayCount: () => dayCount(), store: S };

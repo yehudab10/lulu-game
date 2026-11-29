@@ -22,6 +22,8 @@
 //         homesKnocks, homesGuest, homesCholent, homesSouvenirs, homesScatters, homesGossip, homesChats, homesLemonade
 //  Random content (the crowd, ambient sound) is gated by ctx.enabled("homes").
 // ─────────────────────────────────────────────────────────────────────────
+import { exitPay, SAFES } from "./safes.js";
+import { SAFE_CHARGE } from "./safes-data.js";
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -545,8 +547,10 @@ function backOutside() {
     HS.log.push({ ev: "exit", key: home.key, exit: L.exit, reported: L.reported });
     // the group chat always knows
     if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With a ${L.used[0] || "seltzer"}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
+    // 🔐 what she walked out of the safe with is hers now (safes.js)
+    try { exitPay(L); } catch (e) { console.error("[homes] safe pay", e); }
     if (L.reported) {
-        const charges = [CHARGE, ...L.used.map(u => CHARGE_EXTRA[u]).filter(Boolean), ...(L.charges.includes("cholent") ? [CHARGE_EXTRA.cholent] : [])];
+        const charges = [...(L.safe && L.safe.cracked ? [SAFE_CHARGE] : []), CHARGE, ...L.used.map(u => CHARGE_EXTRA[u]).filter(Boolean), ...(L.charges.includes("cholent") ? [CHARGE_EXTRA.cholent] : [])];
         reportCall(home, [...new Set(charges)], { msg: CALL_MSG(home.name) });
     }
 }
@@ -639,6 +643,7 @@ ctx.homes = {
     crowd: () => crowdInfo(),
     debug: {
         HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared,
+        byId: k => HS.byId.get(k) || null, safes: SAFES,
         /** Use item `id` on the resident of `kind` in the house she's in (tests). */
         use(id, kind) { const c = VISIT.cur; const r = c && c.V.res.find(q => q.kind === kind); return r ? applyItem(c.rt, r, id) : null; },
         /** Put Lulu right in front of a resident (tests). */

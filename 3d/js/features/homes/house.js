@@ -28,6 +28,7 @@ import { linesFor } from "./scenes.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
+import { build as safesBuild, leave as safesLeave } from "./safes.js";
 
 const W = 6.2, D = 5.6, WALL = 2.7;
 /** "Goldberg" → "Goldbergs", "Schwartz" → "Schwartzes". */
@@ -325,6 +326,8 @@ function build(rt) {
     if (sv) rt.hot({ id: "souvenir", x: sv.x, z: sv.z, r: 1.1, label: "🎁 Pocket a souvenir", enabled: () => !RUN.souvenir.has(home.key), action: r2 => souvenir(r2) });
     for (const w of V.windows) rt.hot({ id: "win_" + w.room, x: w.x, z: w.z, r: 1.15, label: "🪟 Jump out the window", action: r2 => jumpOut(r2, w) });
     rt.hot({ id: "door", x: doorX, z: D / 2 - 0.6, r: 1.3, label: "🚪 Walk out the front door", action: r2 => { V.exit = "door"; r2.leave(); } });
+    // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
+    try { safesBuild(rt, V, { surf, rooms, D, W, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
     // ── the residents ──
     const spotsFor = {
         bubbe: [room("kitchen") && { x: room("kitchen").cx + 1.4, z: -D / 2 + 1.15, ry: Math.PI, path: [[room("kitchen").cx + 1.4, -D / 2 + 1.15], [room("kitchen").cx - 1.0, -D / 2 + 1.05]] }],
@@ -1093,7 +1096,8 @@ function dispose(rt) {
         used: V.used.slice(), looted: V.looted.slice(), charges: V.charges.slice(), ate: V.ate, recognized: V.recognized, crouch: V.crouch,
         scene: V.scene && V.scene.def ? V.scene.def.id : null, converted: V.converted || null, caughtBy: (V.caughtBy || []).slice(), wet: V.wetSteps | 0,
         favour: !!V.favour, job: V.job ? { type: V.job.type, done: V.job.done, paid: V.job.paid } : null,
-        held: V.held && ITEMS[V.held] && !ITEMS[V.held].own ? V.held : null };      // (features/houseitems: what she walked out holding comes with her)
+        held: V.held && ITEMS[V.held] && !ITEMS[V.held].own ? V.held : null };
+    try { VISIT.last.safe = safesLeave(V); } catch (e) { console.error("[homes] safes leave", e); }      // (features/houseitems: what she walked out holding comes with her)
     if (ctx.G && V.hint) ctx.G.hint = V.hint;
     VISIT.cur = null;
     DEF.name = "a house"; DEF.title = "🏠 A HOUSE";
