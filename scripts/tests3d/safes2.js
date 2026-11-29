@@ -6,7 +6,7 @@
 module.exports = {
   name: "safes2",
   viewport: { width: 1280, height: 720 },
-  query: `&enable=homes,town,law,foot,atmos,interiors,seasons,memory,phone`,
+  query: `&enable=safes,homes,town,law,foot,atmos,interiors,seasons,memory,phone`,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, X = `ctx.homes.debug.safes`, T = `ctx.homes.debug.talk`, D = `ctx.homes.debug`;
@@ -101,16 +101,18 @@ module.exports = {
       await t.until(`__lulu3d.ctx.dialogOpen`, "the door menu", 10000);
       const labels = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`);
       t.check("the door menu: 🔎 Snoop around the front (a house whose safe she found)", /Snoop around the front/.test(labels), labels);
-      await t.click(/Knock/);
-      let offered = false;
+      for (let k = 0; k < 8; k++) { await t.frames(8); const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent)`); if (!ls.some(x => /Knock/.test(x))) break; await t.click(/Knock/); }
+      let offered = false; const seenD = [];
       for (let k = 0; k < 40 && !offered; k++) {
         await t.frames(10);
         const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent)`);
+        const tx = await t.L(`(document.querySelector("#dialog") || {}).innerText || ""`);
+        if (tx && seenD[seenD.length - 1] !== tx.slice(0, 80)) seenD.push(tx.slice(0, 80));
         if (ls.some(x => /Be nosy/.test(x))) { offered = true; break; }
         if (await g(`ctx.dialogOpen`) && ls.length <= 1) await t.tap(0);       // (a line: next — never pick an answer blind)
       }
-      t.check("✊ knock → someone answers → the chat is offered (🙃 nosy · 😊 charming · 🔧 · 📋 · 🧑‍🤝‍🧑)", offered);
-      if (offered) await t.click(/charming/);
+      t.check("✊ knock → someone answers → the chat is offered (🙃 nosy · 😊 charming · 🔧 · 📋 · 🧑‍🤝‍🧑)", offered, JSON.stringify({ seenD, log: await g(`ctx.homes.debug.HS.log.slice(-3)`), can: await g(`${T}.canChat(${H})`) }));
+      if (offered) for (let k = 0; k < 8; k++) { const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent)`); if (!ls.some(x => /charming/.test(x))) break; await t.click(/charming/); await t.frames(8); }
       for (let k = 0; k < 20 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(20); if (await g(`ctx.dialogOpen`)) { const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`); if (/can't stay/.test(ls)) await t.click(/can't stay/); else await t.tap(0); } }
       await t.until(`!__lulu3d.ctx.homes.debug.HS.busy && !__lulu3d.ctx.dialogOpen`, "the door's done", 20000);
       t.check("…😊 a piece slipped (the log)", await g(`${X}.SF.log.some(e => e.ev === "talk" && e.hit && e.key === ${K})`));
@@ -123,7 +125,7 @@ module.exports = {
         await t.until(`__lulu3d.ctx.dialogOpen`, "the door menu", 10000);
         const l2 = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`);
         t.check("…a door without a (found) safe: its menu is unchanged", !/Snoop/.test(l2), l2);
-        await t.click(/Leave it/);
+        for (let k = 0; k < 8; k++) { const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent)`); if (!ls.some(x => /Leave it/.test(x))) break; await t.click(/Leave it/); await t.frames(8); }
         for (let k = 0; k < 10 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(15); if (await g(`ctx.dialogOpen`)) await t.tap(0); }
         t.check("…closed", !(await g(`ctx.homes.debug.HS.busy`)));
       }

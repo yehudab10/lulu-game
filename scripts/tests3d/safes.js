@@ -6,7 +6,7 @@
 module.exports = {
   name: "safes",
   viewport: { width: 1280, height: 720 },
-  query: `&enable=homes,town,law,foot,atmos,interiors,seasons,memory,phone,houseitems`,
+  query: `&enable=safes,homes,town,law,foot,atmos,interiors,seasons,memory,phone,houseitems`,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, X = `ctx.homes.debug.safes`;

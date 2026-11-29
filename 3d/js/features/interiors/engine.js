@@ -640,6 +640,7 @@ export class Room {
             if (q.post) q.post(q.p, dt, this.t, this);
         }
         if (this.def.tick) this.def.tick(this, dt);
+        if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
         // timers
         for (let i = this.timers.length - 1; i >= 0; i--) {
             const tm = this.timers[i];

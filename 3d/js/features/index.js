@@ -66,6 +66,7 @@ import "./crime/index.js";        // 🦹 more cartoon crime in town (solo): �
 import "./cityhall/index.js";     // 🏛️ city hall: a walk-in city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office) + a mayor in each town (posters, ribbon cuttings for absurd things)
 import "./family/index.js";       // 👨‍👩‍👧 more of Lulu's family: Fayge (her older sister), Ash + Chani (2) in a Midwood basement — her day in town (the playgroup, errands, Ima's), her door, her banter
 import "./houseitems/index.js";   // 🍳 the things she takes from houses DO something: one in hand, the item button — BONK a crook / a chasing cop, GIVE (its owner knows it), EAT (a heart, capped), DROP (a distraction), WEAR, SHOW
+import "./usables/index.js";     // ✋ the things in a room that look usable ARE usable: sit, open, switch, the TV, the tap… (one shared kinds table, indoors + out; ci/safes)
 import "./impound/index.js";      // 🚗 getting an impounded car back: pay the release (the lot's window · City Hall's Permits window · 📞 Contacts › City Hall) → the gate → drive out; or break in past Bruno the night guard and hotwire her own car (one try a real day)
 import "./cars/index.js";         // 🚗 every car she owns is somewhere: left where she parked it (any lap, a reload, a new day), ✋ get in to swap, 📱 🗺️ Map › Your cars
 import "./carcare/index.js";      // 🧽 the car-care row: the Minivan Wash (dirt), Bumper to Bumper (dents), Tire-d of It (tires), the Muffler shop, Gas & Gossip (one true thing a real hour) — each car's condition saved with ctx.cars

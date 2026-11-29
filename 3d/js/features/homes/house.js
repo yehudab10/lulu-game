@@ -29,6 +29,7 @@ import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
+import { houseUsables } from "./usables-house.js";
 
 const W = 6.2, D = 5.6, WALL = 2.7;
 /** "Goldberg" → "Goldbergs", "Schwartz" → "Schwartzes". */
@@ -232,6 +233,7 @@ function build(rt) {
         const o = kit(name); o.position.set(x, 0, z); o.rotation.y = ry; rt.add(o);
         o.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
         if (colW) rt.cols.push({ id: name, x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, on: true, view });
+        (V.pieces || (V.pieces = [])).push({ name, o, x, z, ry });       // (✋ usables: features/usables via usables-house.js)
         return o;
     };
     const onWall = (name, x, y) => { const o = kit(name); o.position.set(x, y, -D / 2); rt.add(o); return o; };
@@ -327,7 +329,9 @@ function build(rt) {
     for (const w of V.windows) rt.hot({ id: "win_" + w.room, x: w.x, z: w.z, r: 1.15, label: "🪟 Jump out the window", action: r2 => jumpOut(r2, w) });
     rt.hot({ id: "door", x: doorX, z: D / 2 - 0.6, r: 1.3, label: "🚪 Walk out the front door", action: r2 => { V.exit = "door"; r2.leave(); } });
     // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
-    try { safesBuild(rt, V, { surf, rooms, D, W, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
+    if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
+    // ── ✋ everything that looks usable is usable (usables-house.js: sit, open, switch, the TV…) ──
+    if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line) }); } catch (e) { console.error("[homes] usables", e); }
     // ── the residents ──
     const spotsFor = {
         bubbe: [room("kitchen") && { x: room("kitchen").cx + 1.4, z: -D / 2 + 1.15, ry: Math.PI, path: [[room("kitchen").cx + 1.4, -D / 2 + 1.15], [room("kitchen").cx - 1.0, -D / 2 + 1.05]] }],
@@ -1097,7 +1101,8 @@ function dispose(rt) {
         scene: V.scene && V.scene.def ? V.scene.def.id : null, converted: V.converted || null, caughtBy: (V.caughtBy || []).slice(), wet: V.wetSteps | 0,
         favour: !!V.favour, job: V.job ? { type: V.job.type, done: V.job.done, paid: V.job.paid } : null,
         held: V.held && ITEMS[V.held] && !ITEMS[V.held].own ? V.held : null };
-    try { VISIT.last.safe = safesLeave(V); } catch (e) { console.error("[homes] safes leave", e); }      // (features/houseitems: what she walked out holding comes with her)
+    try { VISIT.last.safe = safesLeave(V); } catch (e) { console.error("[homes] safes leave", e); }
+    try { if (ctx.usables && rt.data.sitting) ctx.usables.standUp(rt); if (ctx.mp && ctx.mp.sitSpot) ctx.mp.sitSpot = null; } catch (e) { /* */ }      // (features/houseitems: what she walked out holding comes with her)
     if (ctx.G && V.hint) ctx.G.hint = V.hint;
     VISIT.cur = null;
     DEF.name = "a house"; DEF.title = "🏠 A HOUSE";

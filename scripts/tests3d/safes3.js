@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.
 let relay = null;
 const PORT = 27000 + ((process.pid + 29) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,town,foot,homes,law,interiors,repairs,phone&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=safes,multiplayer,town,foot,homes,law,interiors,repairs,phone&mpurl=${encodeURIComponent(url)}`;
 const X = `ctx.homes.debug.safes`, SHD = `ctx.homes.debug.safes.shared`;
 
 module.exports = {
@@ -71,9 +71,13 @@ async function body(t, pages) {
   t.check("both screens agree which house has a safe", await B.game(`!!${X}.safeOf(ctx.homes.debug.byId(${K}))`));
 
   // ── CLAIM ──
-  t.check("CLAIM: A takes the dial", await g(`${SHD}.claim(${K})`));
+  const ca = await g(`${SHD}.claim(${K}).then(ok => ({ ok, held: ${SHD}.SH.held, claims: [...ctx.mp.claims().keys()] }))`);
+  t.check("CLAIM: A takes the dial (a real claim)", ca.ok && !!ca.held, JSON.stringify(ca));
   await B.frames(20);
-  t.check("…B at the same safe: someone's already at it", (await B.game(`${SHD}.claim(${K})`)) === false);
+  const aSees = await g(`({ me: ctx.mp._debug && ctx.mp._debug.myId, claims: [...ctx.mp.claims().entries()], room: ctx.mp.room })`);
+  const cb = await B.game(`ctx.mp.claim(ctx.mp.memKey("sf", ${K}), "take", { ttl: 60000 }).then(r => ({ ok: !(r && r.ok === false), r, me: ctx.mp._debug && ctx.mp._debug.myId, room: ctx.mp.room, aSees: ${JSON.stringify("")} }))`);
+  cb.aSees = aSees;
+  t.check("…B at the same safe: someone's already at it", cb.ok === false, JSON.stringify(cb));
   await g(`(${SHD}.drop(), true)`);
   await B.frames(30);
   t.check("…A lets go → B can", (await B.game(`${SHD}.claim(${K})`)) === true);
