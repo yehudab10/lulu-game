@@ -20,7 +20,7 @@ export const WIN = {
     from: 0.1, to: 0.68,        // the night level (atmos 0..1) the first / the last house lights up at
     litShare: 0.84,             // the share of panes that light up at all (the rest: an empty room)
     tvShare: 0.11,              // houses with the TV on (a ground-floor pane)
-    bedShare: 0.34, bed: [15, 110],   // panes that go dark after this long at full night (s)
+    bedShare: 0.34, bed: [30, 220],   // panes that go dark after this long at full night (real s; ci/longday: the night is 8.5 min)
     R: 110, fadeR: 30,          // drawn within (m); faded out over the last fadeR
     max: 360,
 };

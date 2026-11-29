@@ -13,6 +13,7 @@
 //              same door see the same scene and the same house differs as the evening goes on.
 import { ctx } from "../../core/ctx.js";
 import { SCENES } from "./scenes.js";
+import { hourOf, clockFor as dayClockFor } from "../../core/daytime.js";
 
 export function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 export function rngOf(seed) { let s = seed >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
@@ -78,10 +79,10 @@ export function gameHour() {
     if (LIFE.force && LIFE.force.hour != null) return LIFE.force.hour;
     const c = ctx.atmos && typeof ctx.atmos.clock === "number" ? ctx.atmos.clock : null;
     if (c == null) { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-    return (7.3 + c * 24) % 24;
+    return hourOf(c);
 }
-/** The atmos clock for an hour (tests / the debug hook). */
-export const clockFor = h => ((((h - 7.3) / 24) % 1) + 1) % 1;
+/** The atmos clock for an hour (tests / the debug hook) — core/daytime.js. */
+export const clockFor = h => dayClockFor(h);
 /** Now: { hour, wd (0 Sun … 6 Shabbos), shabbos, friday (erev Shabbos afternoon), motzei, ids (the calendar's), key, month, yomtov, quiet } */
 export function when() {
     const F = LIFE.force || {};

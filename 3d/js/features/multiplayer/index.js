@@ -30,6 +30,7 @@ import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
 import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";
 import { tone } from "../parking/sfx.js";
+import { worldClockAt } from "../../core/daytime.js";
 
 const tmp = {};
 
@@ -379,13 +380,13 @@ ctx.mp.peersIn = N.peersIn;
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.
 // Only while she's really online (connected, the clock measured, the relay's "clock" switch on); else her own day runs.
-const WSKY = { DAY_S: 540, BLOCK: 100, SEED: 0x5EA7 };
+const WSKY = { BLOCK: 200, SEED: 0x5EA7 };          // (the day's length + curve: core/daytime.js; a weather block 200 s)
 const wh01 = (a, b) => { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 ctx.mp.worldSky = {
     // (MP.want, not "connected this instant": a place-room switch — driving into a town — is a reconnect, and the clock
     //  stays good through it; the sky / the town's loops must not blink away for that second)
     on: () => !!((MP.connected || MP.want) && WC.flag("clock") && ctx.worldClock && ctx.worldClock.synced && onlineOn()),
-    clock: () => ((0.3 + WC.now() / 1000 / WSKY.DAY_S) % 1 + 1) % 1,
+    clock: () => worldClockAt(WC.now()),
     weather: () => skyBlock(Math.floor(WC.now() / 1000 / WSKY.BLOCK)),
     // (shared everything: the sky's details from the same blocks — the same for everyone online, nothing sent)
     /** A rainbow for the first 45 s after a rain block (3 in 4 of them). */

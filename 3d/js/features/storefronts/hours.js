@@ -5,6 +5,7 @@
 // Format (data.js): "D-D h-h, h-h; D h-h" — days 0 (Sun) … 6 (Sat); hours as numbers (6.5 = 6:30; 26 = 2 am next day).
 import { ctx } from "../../core/ctx.js";
 import { now as calNow } from "../seasons/calendar.js";
+import { hourOf } from "../../core/daytime.js";
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const cache = new Map();
@@ -34,7 +35,7 @@ export function parse(str) {
 export function worldNow() {
     const d = calNow(), A = ctx.atmos;
     if (!A || A.mode !== "cruise" || typeof A.clock !== "number" || ctx.state === "title") return d;
-    const h = (7.3 + A.clock * 24) % 24, hh = Math.floor(h);
+    const h = hourOf(A.clock), hh = Math.floor(h);        // (core/daytime.js: the game's one hour formula)
     const w = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, Math.floor((h - hh) * 60));
     Object.defineProperty(w, "cycle", { value: true });
     return w;
