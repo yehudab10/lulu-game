@@ -44,6 +44,12 @@ module.exports = {
         t.check(`${kind}: its own interior (${st.props} props) + the goods as models (${st.instanced} instanced meshes, ${st.units} units)`, st.kind === kind && st.props >= 3 && st.instanced >= 1 && st.instanced <= 6 && st.units > 0, JSON.stringify(st));
       }
       await t.shot(`shop-${kind}`);
+      // (a wider view for the owner's pictures: from above the door, the whole shop floor)
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
+      await g(`(() => { const V = __interiors.room.data.V, x = V.SF; window.__camAt = [x + 0.6, 3.9, 4.4, x - 0.1, 0.7, -1.3]; return true; })()`);
+      await t.frames(120);
+      await t.shot(`wide-${kind}`);
+      await t.L(`(window.__camAt = null, true)`);
       await g(`(__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out on the street", 15000);
       await t.frames(6);
@@ -66,8 +72,10 @@ module.exports = {
         await g(`${P}.look.oven(true)`); await t.frames(10);
         t.check("🔥 the oven: the door opens + it glows", await g(`${P}.look.debug.ovenOpen()`));
         await g(`${P}.look.oven(false)`);
-        await g(`${P}.look.till()`); await t.frames(2);
-        t.check("💵 the till drawer slides out", await g(`${P}.look.debug.moving() > 0`));
+        const z0 = await g(`${P}.look.debug.V().drawer.position.z`);
+        await g(`${P}.look.till()`); await t.frames(1);
+        const z1 = await g(`${P}.look.debug.V().drawer.position.z`);
+        t.check(`💵 the till drawer slides out (${z0.toFixed(2)} → ${z1.toFixed(2)})`, z1 > z0 + 0.01);
         await t.frames(30);
         await g(`(__interiors.room.leave(), true)`);
         await t.until(`__lulu3d.state === "footRun"`, "out", 15000);

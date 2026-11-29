@@ -24,6 +24,7 @@ import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM } from "./room.js";
 import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt } from "./depot.js";
+import * as LOOK from "./look.js";
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
 import * as SVR from "./server.js";
 import * as HR from "./hearing.js";
@@ -575,6 +576,8 @@ ctx.playershops = {
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
     kinds: KINDS,
+    /** 🎨🎞️ ci/shops2: how her shop looks + moves (look.js) */
+    look: { stats: LOOK.stats, oven: LOOK.oven, till: LOOK.till, shelfPop: LOOK.shelfPop, depotParts: LOOK.depotParts, looks: LOOK.LOOKS, debug: LOOK.lookDebug },
     debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, depotSpotAt, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },
 };
 on("boot", () => {
