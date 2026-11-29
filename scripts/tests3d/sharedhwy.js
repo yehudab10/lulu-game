@@ -109,6 +109,10 @@ async function body(t, pages) {
   const trA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
   const trB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
   t.check("C3: the speed traps come from the world's plan — the same spots on both screens", trA.length >= 1 && JSON.stringify(trA) === JSON.stringify(trB), JSON.stringify({ a: trA.slice(0, 4), b: trB.slice(0, 4), n: trA.length }));
+  // ── STAGE C4: the road's zones from the world plan — the same kind, place and length a lap apart ──
+  const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
+  const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
+  t.check("C4: the zones come from the world's plan — the same ones on both screens", zA.some(Boolean) && JSON.stringify(zA) === JSON.stringify(zB), JSON.stringify({ a: zA, b: zB }));
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));

@@ -9,7 +9,7 @@
 // { cityKind, ruralGapMul } or force one with ctx.roadevents.setZone(kind).
 import * as THREE from "three";
 import { ctx, emit, addActor } from "../../core/ctx.js";
-import { facingRoad, worldMaterials, LANES_OURS } from "../../world.js";
+import { facingRoad, worldMaterials, LANES_OURS, LAP } from "../../world.js";
 import { rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
@@ -19,6 +19,7 @@ import { K, need, pt, place, rnd, pick, clamp, claimSlot, reserve, makePiece, bu
 import { varRibbon } from "./toll.js";
 import { startWorkZone } from "./construction.js";
 import { spawnParkedRoller } from "./dozer.js";
+import { planNow } from "./party.js";
 
 // ── zones ──────────────────────────────────────────────────────────────────
 const Z = { next: 0, signs: [] };
@@ -46,9 +47,38 @@ function exitsBusy(a, b) {
     } catch (e) { /* no exits */ }
     return false;
 }
+// 🛣️ online on the shared highway (ci/sharedhighway stage C4) the zones come from the WORLD's road plan: the lap in ZP-metre
+// cells, each cell's zone (kind, where, how long — or none) seeded from its place on the lap + its time block, so a work
+// zone's closed lanes / a school zone / the bar district are in the same place for everyone. Nothing is sent.
+const ZP = 1600, ZBLANK = 0.12;
+function worldZone(j) {
+    const PL = planNow();
+    if (!PL || !PL.world) return null;
+    const id = PL.chunk(Math.floor((j * ZP) / PL.road.CHUNK)), r = PL.rng("zone:" + id);
+    if (r() < ZBLANK) return null;
+    let total = 0;
+    for (const z of ZONES) total += ZONE_WEIGHT[z] || 1;
+    let x = r() * total, kind = ZONES[0];
+    for (const z of ZONES) { x -= ZONE_WEIGHT[z] || 1; if (x < 0) { kind = z; break; } }
+    const len = ZONE_LEN[0] + r() * (ZONE_LEN[1] - ZONE_LEN[0]);
+    const s = j * ZP + 100 + r() * (ZP - len - 200);
+    if (exitsBusy(s - 140, s + len)) return null;
+    const seed = r() * 4294967296 >>> 0;
+    return { kind, s, len, id, seed };
+}
+/** The world's next zone that starts ahead of her and of the built road (null: none planned in the next few cells). */
+export function nextWorldZone(from) {
+    for (let j = Math.floor(from / ZP), n = 0; n < 4; j++, n++) {
+        const z = worldZone(j);
+        if (z && z.s >= from) return z;
+    }
+    return null;
+}
+const seededRand = seed => () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Plan the next zone (beyond the built world so its signs and set pieces fit). */
 export function scheduleZone(kind, opts = {}) {
     kind = kind || pickZone();
+    const rand = opts.rand || Math.random, rr = (a, b) => a + rand() * (b - a);
     const len = opts.len || rnd(ZONE_LEN[0], ZONE_LEN[1]);
     let s0 = opts.s != null ? opts.s : Math.max(Z.next, builtEnd() + 160);
     // (a zone — its sign, the work zone's cones and rollers — never lands on an interchange or a rest area: those
@@ -64,19 +94,24 @@ export function scheduleZone(kind, opts = {}) {
     }
     if (kind === "construction") {
         reserve(s0, s1, 1, 8.8, 14);
-        startWorkZone(s0, s1).catch(e => console.error(e));
-        spawnParkedRoller({ s: s0 + rnd(110, 190) }).catch(e => console.error(e));
+        startWorkZone(s0, s1, rand).catch(e => console.error(e));
+        spawnParkedRoller({ s: s0 + rr(110, 190) }).catch(e => console.error(e));
     } else if (kind === "gas") {
-        spawnGasStation({ s: s0 + rnd(90, 160) }).catch(e => console.error(e));
+        spawnGasStation({ s: s0 + rr(90, 160), side: rand() < 0.5 ? -1 : 1 }).catch(e => console.error(e));
     }
     count("zone_" + kind);
+    if (opts.world) R.zoneSched.world = opts.world;
     emit("roadevents:zone", { kind, s0, s1, planned: true });
     return R.zoneSched;
 }
 export function updateZones(dt, allowNew) {
     const car = ctx.car;
     const sc = R.zoneSched;
-    if (!sc && allowNew && car.s > Z.next - 900) scheduleZone();
+    if (!sc && allowNew && planNow() && planNow().world) {
+        // (online: the world's zone — the next one that starts past the built road, where its sign + set pieces fit)
+        const z = nextWorldZone(Math.max(car.s + 200, builtEnd() + 160));
+        if (z) scheduleZone(z.kind, { s: z.s, len: z.len, rand: seededRand(z.seed), world: z.id });
+    } else if (!sc && allowNew && car.s > Z.next - 900) scheduleZone();
     if (sc && !R.zone && car.s >= sc.s0 && car.s < sc.s1) {
         R.zone = sc.kind; R.zoneS0 = sc.s0; R.zoneS1 = sc.s1;
         if (ctx.state === "playing") H.banner(`<b>${ZONE_NAMES[sc.kind]}</b><small>${zoneTip(sc.kind)}</small>`, 2400);

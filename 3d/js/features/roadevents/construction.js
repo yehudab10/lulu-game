@@ -180,14 +180,15 @@ defineEvent("pothole", { label: "Pothole", emoji: "🕳️", models: ["pothole"]
 
 // ── the work zone: a closed lane that switches sides ────────────────────────
 /** Start (or force) a construction stretch from s0 to s1. */
-export async function startWorkZone(s0, s1) {
+export async function startWorkZone(s0, s1, rand = Math.random) {
+    // (rand: the shared highway's zones pass a seeded one — the same closed lanes for everyone)
     await need(["cone", "barrier", "arrowboard", "roadevents_worker"]);
     ensurePool();
-    const W = { s0, s1, genS: s0, segs: [], props: [], lane: Math.random() < 0.6 ? 1 : 0 };
+    const W = { s0, s1, genS: s0, segs: [], props: [], lane: rand() < 0.6 ? 1 : 0 };
     // plan the segments (closed lane alternates; 35 m tapers)
     let a = s0 + 40;
     while (a < s1 - 80) {
-        const len = Math.min(rnd(160, 240), s1 - 40 - a);
+        const len = Math.min(160 + rand() * 80, s1 - 40 - a);
         W.segs.push({ a, b: a + len, closed: W.lane, built: false });
         W.lane = 1 - W.lane;
         a += len + 30;

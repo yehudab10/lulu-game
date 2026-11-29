@@ -451,6 +451,12 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   cruiser drives on). 📸 Speed traps are a BIG slot in the world's plan (`roadevents/party.js` › `BIG.trap`, law: true):
   `ctx.law.trap(0, side, at)` parks one at the plan's lap metre, so the trap is in the same bush for everyone; what it
   clocks is each player's own. Zero messages.
+- **The zones (stage C4):** online the road's zones (🚧 construction · 🏫 school · ⛽ gas · 🥕 market · 🍸 bars · 🏙️ downtown ·
+  🏥 hospital) come from the world's plan too (`roadevents/zones.js` › `worldZone`: the lap in 1600 m cells, each cell's zone —
+  kind, start, length, or none (12 %) — seeded from its place + time block; `nextWorldZone` picks the next one past the built
+  road). The zone's set pieces get a seeded `rand` (`startWorkZone(s0, s1, rand)`: the work zone's closed lanes alternate the
+  same way for everyone — the shared cars merge through the same open lane; the gas station's side, the parked roller). A zone
+  planned before she went online plays out first.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

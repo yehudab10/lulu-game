@@ -29,7 +29,7 @@ import { busChatter } from "./school.js";
 import { updateDrivers, checkHonkMoves, politeDodges, tickFenderBenders, resetDrivers } from "./drivers.js";
 import "./roadside.js";
 import { partyDebug, worldRun, PLANNED } from "./party.js";
-import { resetZones, updateZones, scheduleZone, buffs, nitro, courage, updateBuffs, resetBuffs } from "./zones.js";
+import { resetZones, updateZones, scheduleZone, nextWorldZone, buffs, nitro, courage, updateBuffs, resetBuffs } from "./zones.js";
 
 // ── SPAWN_CONFIG timers (2D initSpawnTimers / tickSpawn) ────────────────────
 const spawnTimers = {};
@@ -238,6 +238,8 @@ const svc = {
     /** Current road zone (construction, school, gas, market, bars, downtown, hospital) or null. */
     get zone() { return R.zone; },
     get zonePlan() { return R.zoneSched; },
+    /** 🛣️ online: the world plan's next zone from absolute metre s ({ kind, s, len, id } or null) — the same for everyone. */
+    worldZone: s => { const z = nextWorldZone(s); return z && { kind: z.kind, s: z.s, len: z.len, id: z.id }; },
     setZone: (kind, opts) => scheduleZone(kind, opts),
     /** Buffs: NITRO turbo (fuel cans; journey's ice-cream task) and the bar's liquid courage. */
     nitro, courage, get buffs() { return { nitro: buffs.nitro, courage: buffs.courage }; },
