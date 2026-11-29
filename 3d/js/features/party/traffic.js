@@ -148,8 +148,12 @@ function ai(dt, c) {
     const D = c.data;
     const conv = D.u + c.dir * D.v * PT.t;
     c.d = c.dTarget = D.lane;
+    // (the clock time since this car last moved — a slow page's frame step is capped well below it, and the shared car
+    //  must keep up with the CLOCK, not the frame)
+    const dtr = D.at != null && PT.tms >= D.at ? Math.min(2, (PT.tms - D.at) / 1000) : dt;
     D.at = PT.tms;
     if (!PT.world) { c.s = conv; c.speed = D.v; return; }
+    dt = Math.max(dt, dtr);
     // 🛣️ the shared highway: on the clock, except behind a slower player in its lane — it holds ~9 m back on THIS screen
     // and then slides back onto the clock (≤ 6 m/s faster than its lane), so it never rear-ends anyone. Along its way:
     const a = c.dir * conv, prev = c.dir * c.s;

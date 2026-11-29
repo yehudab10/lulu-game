@@ -75,8 +75,9 @@ async function body(t, pages) {
   // each screen's live cars sit where the clock says (a held car aside)
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const live = await P(LIVE);
-    const bad = live.filter(c => !c.held && Math.abs(c.s - (c.u + c.dir * c.v * c.at / 1000)) > 0.5);
-    t.check(`${nm}: every live shared car sits where the world clock puts it`, live.length >= 3 && !bad.length, JSON.stringify({ n: live.length, bad: bad.slice(0, 3) }));
+    const bad = live.filter(c => !c.held && Math.abs(c.s - (c.u + c.dir * c.v * c.at / 1000)) > 0.5), held = live.filter(c => c.held).length;
+    // (only a car right behind a stopped player holds back — never most of them: a slow page's frame step doesn't drag them behind the clock)
+    t.check(`${nm}: every live shared car sits where the world clock puts it`, live.length >= 3 && !bad.length && held <= 3, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3) }));
   }
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
