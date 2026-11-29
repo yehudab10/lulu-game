@@ -513,7 +513,7 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 .safe-card .sd-tries{font:600 13px ui-monospace,monospace;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:18px;margin-bottom:6px}
 .safe-card .sd-pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-bottom:6px}
 .safe-card .sd-k{min-width:0;padding:8px 0;font-size:20px}
-@media (max-height:520px){.safe-card .sd-head{margin-bottom:2px}.safe-card .sd-show{font-size:24px;margin:0 0 2px}
+@media (max-height:520px){.safe-card .sd-head{margin-bottom:2px}.safe-card .sd-show{font-size:24px;line-height:28px;min-height:28px;margin:0 0 4px}
 .safe-card .sd-notes{max-height:44px;font-size:12px;margin-bottom:2px}.safe-card .sd-tries{min-height:14px;margin-bottom:2px;font-size:12px}
 .safe-card .sd-pad{grid-template-columns:repeat(6,52px);gap:4px;margin-bottom:2px}.safe-card .sd-k{padding:5px 0;font-size:17px}}
 .ph-notes .ph-note{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.35}
