@@ -222,7 +222,7 @@ export function smash(pr, vx, vz, byLulu = true) {
         release(pr.kind, pr.slot); pr.slot = -1;
     }
     // 🔧 nothing silently resets (ci/repairs): a record — the right crew comes to put it back
-    if (pr.key && repairsOn()) ctx.repairs.damage(def.bolted ? "hydrant" : "prop", pr.key, { s: pr.s, d: pr.d, h: pr.hry, abs: true, x: pr.hx, z: pr.hz }, { kind: pr.kind });
+    if (pr.key && repairsOn()) shareSmash(pr, ctx.repairs.damage(def.bolted ? "hydrant" : "prop", pr.key, { s: pr.s, d: pr.d, h: pr.hry, abs: true, x: pr.hx, z: pr.hz }, { kind: pr.kind }));
     burstBits(pr, vx, vz);
     sfx[def.sound] && sfx[def.sound]();
     if (pr.kind === "fruitstand") sfx.splat();
@@ -533,6 +533,29 @@ function wreckForRepair(pr) {
     pr.state = "broken"; release(pr.kind, pr.slot); pr.slot = -1;
 }
 const byKey = key => PROPS.all.find(p => p.key === key) || null;
+// 🌍 golden rule 11 (d) — the owner's fire-hydrant case: online (the relay's memory on), a smash is a room note, so everyone
+// there sees the same hydrant spraying / mailbox down and the same crew come at the same time, and whoever walks by later
+// finds it still broken (its chunk builds it broken — ctx.repairs.broken). 1 message a smash (the relay caps 6 a minute).
+const noteKey = key => (ctx.mp && ctx.mp.memKey ? ctx.mp.memKey("sp", String(key).replace(/^sp:/, "").replace(/:/g, "_")) : null);
+function shareSmash(pr, rec) {
+    if (!rec || !ctx.mp || !ctx.mp.note || !ctx.mp.memoryOn || !ctx.mp.memoryOn()) return;
+    const nk = noteKey(pr.key);
+    if (!nk) return;
+    const a = Math.round(rec.since), b = Math.round(rec.until);
+    rec.since = a; rec.until = b;
+    const at = rec.at || {};
+    ctx.mp.note(nk, { sp: pr.key, r: rec.kind, a, b, pk: pr.kind, at: [Math.round(at.s || 0), +(+at.d || 0).toFixed(1), +(+at.h || 0).toFixed(2), +(+at.x || 0).toFixed(1), +(+at.z || 0).toFixed(1)] }, b - Date.now() + 60000);
+}
+// somebody else's smash (or one in a hello): the same record here + the prop broken if it's built on this screen
+on("mp:note", ({ k, d, mine }) => {
+    if (mine || !d || typeof d.sp !== "string" || !/^sp:-?\d+:\d+$/.test(d.sp) || noteKey(d.sp) !== k || !repairsOn() || !(d.b > 0)) return;
+    if (d.r !== "hydrant" && d.r !== "prop") return;
+    const at = Array.isArray(d.at) && d.at.length === 5 ? { s: d.at[0], d: d.at[1], h: d.at[2], abs: true, x: d.at[3], z: d.at[4] } : null;
+    if (!at) return;
+    try { ctx.repairs.note({ kind: d.r, key: d.sp, since: d.a, until: d.b, at, data: { kind: d.pk } }); } catch (e) { console.error("[streets] prop note", e); }
+    const pr = byKey(d.sp);
+    if (pr && pr.state === "idle" && !pr.spent) { wreckForRepair(pr); if (pr.def.bolted) startGeyser(pr.x, pr.z); writeProp(pr); flushPools(); }
+});
 /** The crew's done: the prop is back where it stood, whole. → true when it's built here. */
 export function restoreProp(key) {
     const pr = byKey(key);

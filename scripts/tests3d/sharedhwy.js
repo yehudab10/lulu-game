@@ -52,6 +52,8 @@ async function body(t, pages) {
   // ── SAME CARS ──
   t.check("A: the highway is shared online", await A.until(`ctx.party.worldRoad()`, "A: shared highway on", 30000));
   await A.frames(30);
+  // (the conveyor's density near one spot varies with the moment: give it a few seconds to have a handful in range)
+  await waitOn(t.page, `window.__lulu3d.ctx.party._debug.traffic.cars.size >= 3`, 20000);
   const a1 = await g(`({ spawned: ctx.traffic.cars.filter(c => c.data && c.data.spawned).length, shared: ctx.party._debug.traffic.cars.size, spawnerOff: !!ctx.traffic.shared, calls: L3.renderer.info.render.calls, cars: ctx.traffic.cars.length })`);
   t.check("no random one-screen cars while it's shared (the spawner is off), shared cars instead", a1.spawned === 0 && a1.shared >= 3 && a1.spawnerOff, JSON.stringify(a1));
 
@@ -302,6 +304,13 @@ async function body(t, pages) {
       t.check("🔧 at the record's end the tow truck takes the car: the claim ends, the slot waits out of sight", towed);
     }
   }
+  // ── 🚒 a smashed street prop (the owner's hydrant case): A's smash is a room note → the same broken prop + crew on B's screen ──
+  const spk = await g(`import("./js/features/streets/props.js").then(m => { const pr = m.PROPS.all.find(p => p.state === "idle" && p.key && !p.spent); if (!pr) return null; m.smash(pr, 6, 0, false); return pr.key; })`);
+  if (spk) {
+    const spB = await B.until(`!!ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)})`, "B: A's smashed prop", 20000);
+    const sA = await g(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)}))`), sB = await B.game(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)}))`);
+    t.check("🚒 a street prop A smashed is broken on B's screen too, with the same crew time (a room note)", spB && JSON.stringify(sA) === JSON.stringify(sB), JSON.stringify({ spk, sA, sB }));
+  } else console.log("   (no street prop near A to smash — skipped)");
   // ── 🎳 the alley in public: A's game is on its lane on B's screen — a stranger watches, never joins ──
   // (in the game both would be in Midwood's relay room; here they're out on the highway — put them on the same stretch first)
   await g(PLACE(1200, 5.25)); await g(PARK); await B.game(PLACE(1200 + LAP, 1.75)); await B.game(PARK);
