@@ -34,6 +34,9 @@ const BIG = {
     train: { ev: "train", lead: 950 },
     toll: { ev: "toll", lead: 950 },
     trap: { ev: "trap", lead: 520, law: true },     // (law's hidden speed trap — ctx.law.trap at the planned spot)
+    parade: { ev: "parade", lead: 950 },            // (a parade / a marathon crossing: the same place + kind for everyone)
+    busStop: { ev: "busStop", lead: 950 },          // (a stopped school bus, its stop arm out — the shared cars wait too)
+    guard: { ev: "crossingGuard", lead: 950 },      // (a crossing guard + kids)
 };
 // a crossing's timetable: a freight every TRAIN_EVERY, each crossing on its own beat (ms of the world clock)
 const TRAIN_EVERY = 150000;
@@ -50,7 +53,7 @@ const PARTY_PLAN = { chunk: k => String(k), get rng() { return ctx.party.rng; },
 /** The plan that says what happens where right now: the party's, the world's, or none (solo: the random scheduler). */
 export const planNow = () => (partyRun() && ctx.party.road ? PARTY_PLAN : worldRun() ? ctx.party.worldPlan : null);
 /** The kinds the plan places (the scheduler leaves them alone online — index.js). */
-export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan", "train", "toll"]);
+export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan", "train", "toll", "parade", "busStop", "crossingGuard"]);
 const full = A => !!A && (A.k === "trip" || A.k === "roam");
 
 // register the big kinds with the party's road plan (boot: ctx.party exists by then on every screen,
@@ -64,6 +67,9 @@ on("boot", () => {
         train: A => (A && A.world ? 0.5 : 0),      // (the world's plan only: a party's conveyor has no queue)
         toll: A => (A && A.world ? 0.4 : 0),
         trap: A => (A && A.world ? 0.45 : 0),
+        parade: A => (A && A.world ? 0.3 : 0),
+        busStop: A => (A && A.world ? 0.25 : 0),
+        guard: A => (A && A.world ? 0.25 : 0),
     });
 });
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
@@ -141,6 +147,8 @@ hook("update", (dt, _P, controlsOn) => {
             for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
             o.open = order.slice(0, r() < 0.5 ? 1 : 2);
         }
+        if (sl.kind === "busStop") o.dina = PL.rng("bus:" + sl.key)() < 0.3;
+        if (sl.kind === "parade") o.kind = PL.rng("parade:" + sl.key)() < 0.5 ? "parade" : "marathon";
         fire(B.ev, o, sl.key, sl.s);
         if (sl.kind === "gas") {
             // the station's nitro cans out on the road just past it (the same lanes for everyone)

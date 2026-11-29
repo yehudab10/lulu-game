@@ -106,9 +106,9 @@ async function body(t, pages) {
   const copsA = await g(`ctx.party._debug.trafficAt(${T1}, 0, ${LAP}).filter(c => c.kind === "cop").map(c => [c.key, ${LM}(c.s)])`);
   const copsB = await B.game(`ctx.party._debug.trafficAt(${T1}, ${LAP}, ${2 * LAP}).filter(c => c.kind === "cop").map(c => [c.key, ${LM}(c.s)])`);
   t.check("C3: cruisers in the shared traffic — the same ones in the same places on both screens (the whole lap)", copsA.length >= 1 && JSON.stringify(copsA.sort()) === JSON.stringify(copsB.sort()), JSON.stringify({ a: copsA.slice(0, 4), b: copsB.slice(0, 4), n: copsA.length }));
-  const trA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
-  const trB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => e.ev === "trap").map(e => [e.key, ${LM}(e.s)])`);
-  t.check("C3: the speed traps come from the world's plan — the same spots on both screens", trA.length >= 1 && JSON.stringify(trA) === JSON.stringify(trB), JSON.stringify({ a: trA.slice(0, 4), b: trB.slice(0, 4), n: trA.length }));
+  const trA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => ["trap", "parade", "busStop", "crossingGuard", "train", "toll"].includes(e.ev)).map(e => [e.key, ${LM}(e.s)])`);
+  const trB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => ["trap", "parade", "busStop", "crossingGuard", "train", "toll"].includes(e.ev)).map(e => [e.key, ${LM}(e.s)])`);
+  t.check("C3/C4: the speed traps, parades, bus stops, crossing guards, trains + tolls come from the world's plan — the same spots on both screens", trA.length >= 1 && JSON.stringify(trA) === JSON.stringify(trB), JSON.stringify({ a: trA.slice(0, 4), b: trB.slice(0, 4), n: trA.length }));
   // ── STAGE C4: the road's zones from the world plan — the same kind, place and length a lap apart ──
   const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
