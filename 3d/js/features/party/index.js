@@ -973,6 +973,52 @@ function herRoad() {
     if (F && F.active && F.pos && ctx.world && ctx.world.road) { const n = ctx.world.road.nearest(F.pos.x, F.pos.z, car.s, {}); return { s: n.s, d: n.d }; }
     return { s: car.s, d: car.d };
 }
+// 🔧 A WAY BACK TO NORMAL for a stopped shared car (features/repairs, the owner 2026-11-29: nothing silently resets): a car
+// somebody stopped / rammed / flagged on the shared highway gets a repairs record when its claim starts — Tuvia's tow truck
+// comes and hooks it, or (a car she flagged down for a ride) the driver finishes his call and pulls away — exactly at the
+// record's end, the same on every screen (the record is the claim's own times: 0 messages). Without repairs: the old
+// 3-minute expiry out of sight.
+const TOW = { Shirt: "#F9A825", Pants: "#263238" };
+const repairKey = key => "hc:" + String(key).replace(/[^0-9]/g, "_");          // ("0:183" → "hc:0_183": the relay's key rule)
+function claimRepair(key, cl) {
+    const R = ctx.repairs;
+    if (!R || !R.note || !ctx.enabled("repairs") || T.PT.dead.has(key)) return;
+    const end = T.claimPose(key, cl.T0 + 600000, {});
+    if (!end) return;
+    const kind = cl.hail ? "hwyleave" : "hwytow";
+    T.PT.repaired.add(key);
+    R.note({ kind, key: repairKey(key), since: cl.T0, until: cl.T0 + T.WORLD_LIFE, at: { s: ((end.s % LAP_M) + LAP_M) % LAP_M, d: end.d }, data: { slot: key } });
+}
+const LAP_M = 16000;
+on("boot", () => {
+    T.PT.onClaim = claimRepair;
+    T.PT.onKill = key => { if (ctx.repairs && ctx.repairs.clear) ctx.repairs.clear(repairKey(key)); };
+    const R = ctx.repairs;
+    if (!R || !R.add) return;
+    const lift = (r, f) => { const c = T.claimObj(r.data && r.data.slot); if (c && c.obj) c.obj.rotation.x = -0.12 * Math.min(1, f * 1.4); };
+    R.add("hwytow", {
+        dur: 180, lead: 70,
+        vehicle: { model: "truck", colors: { Paint: "#F9A825" } }, models: ["npcMan"],
+        crew: () => [{ model: "npcMan", colors: TOW, role: "work" }],
+        // (the tow truck pulls up on the shoulder just in front of the car)
+        park: (r, P) => ({ x: P.x + Math.sin(P.rh != null ? P.rh : P.h) * 9, z: P.z + Math.cos(P.rh != null ? P.rh : P.h) * 9, h: P.rh != null ? P.rh : P.h }),
+        work: lift,
+        fix: r => { if (r.data && r.data.slot) T.endClaim(r.data.slot, false); },
+        lines: {
+            arrive: ["Tuvia's Towing! Who called? Nobody? I came anyway.", "Another one on the shoulder. Business is GOOD.", "This your car? No? Even better."],
+            work: ["Hook… chain… don't scratch it… there.", "Forty years of towing. Never once a thank-you.", "Easy… EASY… she's a classic."],
+            again: ["Again?! I'm WORKING here!", "Lady, the hook is still warm."],
+            done: ["Off to the lot. Have a nice day!", "Tuvia's Towing — we're always around."],
+        },
+    });
+    R.add("hwyleave", {
+        dur: 180, lead: 25,
+        vehicle: null, models: ["npcMan"],
+        crew: () => [],
+        fix: r => { if (r.data && r.data.slot) T.endClaim(r.data.slot, true); },
+        lines: { arrive: [], work: [], again: [], done: [] },
+    });
+});
 // 🛣️ honks on the shared highway: hers + the ones the room hears (traffic.js honkAt — a flinch inside the lane, the same everywhere)
 on("honk", () => { if (T.PT.world && ctx.car && !(ctx.foot && ctx.foot.active)) T.honkAt(ctx.car.s, ctx.car.d); });
 on("mp:honk", ({ peer }) => {

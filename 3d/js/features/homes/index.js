@@ -30,6 +30,7 @@ import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
+import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
 import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, TUNE } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
@@ -320,7 +321,10 @@ async function doorMenu(home) {
             const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
             const changed = rec && rec.burgled > 0;
             tone(300, 0.08, "square", 0.06); tone(260, 0.08, "square", 0.06, 0, 0.12);
-            const open = HS.force.unlocked != null ? HS.force.unlocked : !changed && Math.random() < cfg.unlocked;
+            // (🌍 online: the door's the same for everyone trying it in the same ten minutes — the world seed; a family
+            //  she burgled changed THEIR locks for her — that stays hers)
+            const roll = sharedTown() ? sharedRng(`lock:${home.key}:${Math.floor(ctx.worldClock.now() / 600000)}`)() : Math.random();
+            const open = HS.force.unlocked != null ? HS.force.unlocked : !changed && roll < cfg.unlocked;
             if (open) { H.toast(pick(UNLOCKED), "gold"); sc.go = { home, mode: "sneak", via: "door", scene: scn }; return true; }
             H.toast(changed ? "🔒 They changed the LOCKS. Since... you." : pick(LOCKED), "pink");
             sc.done = true; return true;

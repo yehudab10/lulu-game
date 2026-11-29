@@ -1,5 +1,16 @@
 # Lulu's Road Trip — SHARED ROAD (multiplayer) spec
 
+> **Everything is multiplayer-viewable** (AGENTS.md golden rule 11; owner 2026-11-29). Online, everything a player does
+> or causes is visible to the players near her, friends and strangers alike — unless it's her own result (coins, a
+> ticket, a line said to her) or would let someone hurt her. New features ship multiplayer-viewable or say why not.
+>
+> | way | for | costs | call |
+> |---|---|---|---|
+> | (a) world clock + place | scenery, schedules, who's where in a room, the road's events | **0 messages** | `ctx.worldClock.now()` (while `ctx.mp.worldSky.on()`), `ctx.party.worldPlan.rng(key)` / `.h01(key, k)` / `.seeded(key, fn)`, `ctx.worldDate()` — never for Shabbos / holidays (her own date) |
+> | (b) a field on her update | ONE player's business shown to bystanders as puppets (an encounter, a tow truck on its way, a job in progress) | **0 messages**, ≤ 3 things × ~20 bytes on the update she already sends | `ctx.mp.showMine(kind, { traffic: true })` for her own `ctx.traffic` cars of that kind, or `{ source: () => [{ x, z, h }], model, colors, bar }` — drawn as baked puppets within 110 m (`net.js` `ENC_REG`, `ghosts.js` `encTick`); harmless: no collisions, nothing to earn |
+> | (c) a small reliable event | a one-time change others must see (a claim, a jack, entering a room) | 1 message each — keep it to a few a player-hour | `ctx.mp.event(k, d)` → `mp:event` everywhere near |
+> | (d) the relay's claims + notes | who's first (one robber, one catcher), things that should outlast a visit (a smashed prop, a pulled-over car) | 1 message per take / hold / note | `c` / `m` (§ Steps 4 + 5; keys `a-z0-9:_` ≤ 32; only while `ctx.worldClock.flags.claims` / `.memory` is 1) + a `ctx.repairs.note(...)` record so it gets mended on screen, never silently reset |
+
 ## Design
 "Shared Road" is a **presence layer**, not shared physics. Online players
 broadcast tiny state heartbeats; nearby players render in your world as

@@ -12,6 +12,8 @@ import { spawnPerson } from "../../core/people.js";
 import { registerKind } from "../../traffic.js";
 import * as H from "../../hud.js";
 import { K, need, sfx, stat, findNodes, models } from "./common.js";
+import { GATE_FIX } from "./train.js";
+import { TOLL_FIX } from "./toll.js";
 
 /** Online on the shared highway (party's world road) — the world's traffic carries the road's vehicles. */
 const worldOn = () => !!(ctx.party && ctx.party.worldRoad && ctx.party.worldRoad()) && ctx.enabled("roadevents");
@@ -25,6 +27,35 @@ export const WORLD_KINDS = {
     roadevents_roller: { w: 0.02, v: 4.5, dir: 1 },
     roadevents_drunk: { w: 0.015, weave: { amp: 0.9, w: 1.3 } },
 };
+// 🔧 a way back to normal (features/repairs): a gate arm she ran gets a new one from the railroad's crew
+on("boot", () => {
+    const R = ctx.repairs;
+    if (!R || !R.add) return;
+    R.add("gatearm", {
+        dur: 300, lead: 100,
+        vehicle: { model: "van", colors: { Paint: "#C62828" } }, models: ["npcMan"],
+        crew: () => [{ model: "npcMan", colors: { Shirt: "#FF6F00", Pants: "#263238" }, role: "work" }, { model: "npcMan", colors: { Shirt: "#C62828", Pants: "#263238" }, role: "watch" }],
+        fix: r => { const f = GATE_FIX.get(r.key); GATE_FIX.delete(r.key); if (f) { try { f(); } catch (e) { console.error("[roadevents] gate fix", e); } } },
+        lines: {
+            arrive: ["Railroad maintenance. Who drove through my gate?", "Third arm this month. THIRD.", "The 5:15 doesn't stop for anybody, you know."],
+            work: ["New arm, new bolts, same crazy drivers.", "Lights… bell… arm… we're in business.", "You know what one of these costs? Neither do I. A lot."],
+            again: ["I'm STANDING here! Holding the arm!", "Again?! The paint isn't even dry!"],
+            done: ["Good as new. It goes DOWN when the train comes. Down means STOP.", "Gate's fixed. Brakes are your department."],
+        },
+    });
+    R.add("tollarm", {
+        dur: 300, lead: 100,
+        vehicle: { model: "truck", colors: { Paint: "#1565C0" } }, models: ["npcMan"],
+        crew: () => [{ model: "npcMan", colors: { Shirt: "#FFD600", Pants: "#263238" }, role: "work" }],
+        fix: r => { const f = TOLL_FIX.get(r.key); TOLL_FIX.delete(r.key); if (f) { try { f(); } catch (e) { console.error("[roadevents] toll fix", e); } } },
+        lines: {
+            arrive: ["Toll Authority. Somebody forgot to PAY.", "Every week. Every WEEK.", "The sign says STOP. It's a very clear sign."],
+            work: ["New arm… and the bill goes to… whoever.", "E-ZPass was invented for people like you.", "Easy does it… there."],
+            again: ["Through my arm AGAIN?!", "I'm holding it! I'm HOLDING it!"],
+            done: ["Gate's back. Exact change, please.", "Fixed. Pay the toll next time — it's cheaper."],
+        },
+    });
+});
 on("boot", () => {
     if (!ctx.party || !ctx.party.addTrafficKind) return;
     for (const [kind, o] of Object.entries(WORLD_KINDS)) ctx.party.addTrafficKind(kind, o.w, worldOn, o);
