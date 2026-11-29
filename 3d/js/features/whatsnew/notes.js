@@ -15,6 +15,11 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "playground", date: "2026-11-29", kind: "small", emoji: "🛝", title: "Swings, a see-saw and a hoop",
+        text: "The school yards have swings and a see-saw now, and there's a court by Lakewood's bus depot. Bring a friend!" },
+    { id: "secret-hopscotch", date: "2026-11-29", kind: "secret", emoji: "🟨", title: "Chalk on the sidewalk",
+        text: "Chalk hopscotch on three Midwood sidewalks: ten hops on a beat; the court's best is chalked for everyone (features/useit/play.js).",
+        hint: "Somebody chalked a hopscotch on a Midwood sidewalk. Their score is still there." },
     { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
         text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
