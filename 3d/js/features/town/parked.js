@@ -43,8 +43,9 @@ const repairsOn = () => !!(ctx.repairs && ctx.enabled("repairs"));
 const byKey = key => (PK.T ? PK.T.pcars.find(pc => pc.rkey === key) : null);
 function noteShove(pc) {
     if (!repairsOn() || !pc.rkey) return;
-    const w = toWorld(pc.x, pc.z, {}), hw = toWorld(pc.hx, pc.hz, {});
-    const r = ctx.repairs.damage("parked", pc.rkey, { x: w.x, z: w.z, h: wH(pc.rot), park: { x: hw.x, z: hw.z, h: wH(pc.hrot) } }, { x: pc.x, z: pc.z, rot: pc.rot });
+    // (town-local: the same spot on every lap's copy of the town — ci/lapkeys)
+    const town = (ctx.town && ctx.town.id) || "";
+    const r = ctx.repairs.damage("parked", pc.rkey, { town, lx: pc.x, lz: pc.z, lh: pc.rot, park: { lx: pc.hx, lz: pc.hz, lh: pc.hrot } }, { x: pc.x, z: pc.z, rot: pc.rot });
     pc.rrec = r;
 }
 /** The owner eases it back (f: 0 → 1 across the job; in the town's local frame). */
@@ -146,7 +147,7 @@ function footPc(pc) {
         ext: {
             taken: () => {        // she drove off in it: gone from the kerb for the rest of the visit
                 // (🔧 repairs: until somebody parks a car there again — a car pulls in, seen)
-                if (repairsOn() && pc.rkey) { const hw = toWorld(pc.hx, pc.hz, {}), h = wH(pc.hrot); ctx.repairs.damage("parkgone", "pg:" + pc.rkey, { x: hw.x, z: hw.z, h, park: { x: hw.x, z: hw.z, h } }, { model: shellKey(pc.key), paint: pc.paint }); }
+                if (repairsOn() && pc.rkey) { const L = { lx: pc.hx, lz: pc.hz, lh: pc.hrot }; ctx.repairs.damage("parkgone", "pg:" + pc.rkey, Object.assign({ town: (ctx.town && ctx.town.id) || "", park: Object.assign({}, L) }, L), { model: shellKey(pc.key), paint: pc.paint }); }
                 pc.gone = true; pc.fp = null; pc.rm = null;
                 for (const c of pc.cols) c.off = true;
                 if (pc.live && pc.live.obj.parent) pc.live.obj.parent.remove(pc.live.obj);

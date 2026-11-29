@@ -172,7 +172,7 @@ const PILE_LINES = ["Couldn't resist. 🍂", "Sorry, Mr. Rosenberg!", "Who raked
 function kickPile(p, car) {
     p.kicked = 1; p.raking = false; stats.kicked++;
     // 🔧 ci/repairs: the neighbour who raked it will be out to rake it again (and say so)
-    if (p.key && ctx.repairs && ctx.enabled("repairs")) ctx.repairs.damage("leaves", p.key, { x: p.x, z: p.z, h: p.h });
+    if (p.key && ctx.repairs && ctx.enabled("repairs")) ctx.repairs.damage("leaves", p.key, p.lx != null ? { town: p.town, lx: p.lx, lz: p.lz, lh: p.lh || 0 } : { x: p.x, z: p.z, h: p.h });
     const cols = COLS.autumn, n = car ? 30 : 18;
     const bx = car ? car.vx * 0.35 : 0, bz = car ? car.vz * 0.35 : 0;
     for (let k = 0; k < n; k++) {
