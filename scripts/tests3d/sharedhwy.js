@@ -294,6 +294,29 @@ async function body(t, pages) {
       t.check("🔧 at the record's end the tow truck takes the car: the claim ends, the slot waits out of sight", towed);
     }
   }
+  // ── 🎳 the alley in public: A's game is on its lane on B's screen — a stranger watches, never joins ──
+  // (in the game both would be in Midwood's relay room; here they're out on the highway — put them on the same stretch first)
+  await g(PLACE(1200, 5.25)); await g(PARK); await B.game(PLACE(1200 + LAP, 1.75)); await B.game(PARK);
+  await A.until(`ctx.mp.placeRoom === "WL0"`, "A in WL0", 40000); await B.until(`ctx.mp.placeRoom === "WL0"`, "B in WL0", 40000);
+  const LE = `(ctx.lanes.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`;
+  await g(LE); await B.game(LE);
+  const inA2 = await A.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "A: in the alley", 40000), inB2 = await B.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "B: in the alley", 40000);
+  if (inA2 && inB2) {
+    await g(`(ctx.lanes.debug.play.startGame(2, { frames: 3 }), true)`);
+    const seen = await B.until(`(L => !!(L && L.game && L.game.stranger))(ctx.lanes.debug.V.lanes[2])`, "B: A's game on lane 2", 30000);
+    t.check("🎳 in public, A's game is on its lane on B's screen (watch only)", seen && await B.game(`!ctx.lanes.debug.joinable(2)`), JSON.stringify(await g(`ctx.lanes.publicWire()`)));
+    // 🧠 a room remembers: A brings the 1994 trophy back → it's in the case on B's screen; at the note's end Sheldon takes it to the back
+    await B.game(`(ctx.lanes.debug.S.trophy = false, ctx.lanes.debug.V.rt.data.trophy.visible = false, true)`);
+    await g(`(ctx.roomMemory.remember("lanes:midwood", "trophy", { back: 1 }, { mins: 5 }), true)`);
+    const trB = await B.until(`!!ctx.roomMemory.recall("lanes:midwood", "trophy") && ctx.lanes.debug.V.rt.data.trophy.visible`, "B: the trophy back in the case", 20000);
+    t.check("🧠 a room remembers: the trophy A brought back is in the case on B's screen (a room note)", trB, trB ? "" : JSON.stringify({
+      aOn: await g(`ctx.mp.memoryOn()`), aRoom: await g(`ctx.mp.placeRoom`), bRoom: await B.game(`ctx.mp.placeRoom`), aNotes: await g(`[...ctx.mp.notes().keys()]`), bNotes: await B.game(`[...ctx.mp.notes().keys()]`),
+      bRec: await B.game(`[...ctx.roomMemory.debug.REC.keys()]`), aSent: await g(`ctx.mp.memDebug.MEM.sent`) }));
+    await B.game(`([...ctx.roomMemory.debug.REC.values()].forEach(r => { if (r.key === "trophy") r.until = Date.now() - 1; }), true)`);
+    const back = await B.until(`!ctx.roomMemory.recall("lanes:midwood", "trophy") && !ctx.lanes.debug.V.rt.data.trophy.visible`, "B: Sheldon takes it to the back", 20000);
+    t.check("🧠 …and at its end the room puts it right on screen (Sheldon takes it to the back), never a silent reset", back);
+  }
+  for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the alley", 30000); await P.game(`(L3.state !== "playing" && L3.setState("playing"), true)`).catch(() => null); }
   // ── OFFLINE ──
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = true; })), true)`);
   const off = await A.until(`!ctx.party.worldRoad() && !ctx.traffic.shared`, "A offline: back to her own traffic", 60000);
@@ -312,13 +335,4 @@ async function body(t, pages) {
   const pA = inA && await A.L(ROOMQ), pB = inB && await B.L(ROOMQ);
   t.check("D: a public room is built from the world clock — the same people at the same spots on both screens", !!pA && pA.length >= 2 && JSON.stringify(pA) === JSON.stringify(pB), JSON.stringify({ a: pA && pA.slice(0, 4), b: pB && pB.slice(0, 4) }));
   for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the bar", 30000); }
-  // ── 🎳 the alley in public: A's game is on its lane on B's screen — a stranger watches, never joins ──
-  const LE = `(ctx.lanes.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`;
-  await g(LE); await B.game(LE);
-  const inA2 = await A.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "A: in the alley", 40000), inB2 = await B.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "B: in the alley", 40000);
-  if (inA2 && inB2) {
-    await g(`(ctx.lanes.debug.play.startGame(2, { frames: 3 }), true)`);
-    const seen = await B.until(`(L => !!(L && L.game && L.game.stranger))(ctx.lanes.debug.V.lanes[2])`, "B: A's game on lane 2", 30000);
-    t.check("🎳 in public, A's game is on its lane on B's screen (watch only)", seen && await B.game(`!ctx.lanes.debug.joinable(2)`), JSON.stringify(await g(`ctx.lanes.publicWire()`)));
-  }
 }

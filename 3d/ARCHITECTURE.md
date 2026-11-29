@@ -540,6 +540,13 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   frames, her balls, Shimmy's balls]` (`lanes/net.js` `publicWire`; ≤ ~260 bytes, only while she's bowling — 0 extra
   messages: the update she already sends) and everyone in the alley (`ctx.mp.roomPeers()`) sees it on its lane
   (`syncPublic`, grey). Strangers WATCH — they can't join (joining stays friends-only, in a group).
+- **🧠 A room remembers (golden rule 11 (d)):** `ctx.roomMemory` (`multiplayer/roommem.js`) — one helper for any public
+  room's owner: `remember(room, key, data, { mins })` ("lanes:midwood", "trophy", { back: 1 }, 30 min) → online a relay room
+  note (everyone there now + whoever walks in later, in the hello), offline this screen only; `recall(room, key)` when the
+  room is built; `onRestore(room, fn(key, data))` = the way back to normal, called once at the end on every screen with the
+  record — the room stages its staff putting it right (never a silent reset); event `room:mem`. Used by the lanes: the 1994
+  trophy someone brought back is in the case for everyone for 30 min, then Sheldon carries it to the back to polish it.
+  1 message per `remember()`.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
