@@ -42,12 +42,14 @@ module.exports = {
       t.check("🙃 a kid → whispers half the digits", b.r && /^half:/.test(b.r.piece || "") && b.said.some(l => /secret number/.test(l)), JSON.stringify(b));
       await g(`(${X}.SF.force.talk = "miss", true)`);
       const c = await chat("mom", 3);          // 📋 survey (+1)
-      const c2 = await chat("mom", 4);         // 🧑‍🤝‍🧑 cousin (+1) → clam
-      t.check("two misses in a real day → they keep it short (no more chat today)", c.r && !c.r.piece && c2.r && !(await g(`${T}.canChat(${H})`)), JSON.stringify([c, c2]));
+      t.check("one push is free: after a miss the chat's still on offer", c.r && !c.r.piece && await g(`${T}.canChat(${H})`), JSON.stringify(c));
+      const c2 = await chat("mom", 4);         // 🧑‍🤝‍🧑 cousin (+1)
+      const c3 = await chat("mom", 0);         // 🙃 nosy (+1) → 3: clam
+      t.check("three strikes in a real day → they keep it short (no more chat today)", c2.r && c3.r && !(await g(`${T}.canChat(${H})`)), JSON.stringify([c2, c3]));
       const v0 = await g(`${X}.verOf(${K})`);
-      await g(`(${T}.susOf(${H}).n = 1, true)`);
-      const d = await chat("dad", 2);          // 🔧 the gas company: +2 → 3 → they change it
-      t.check("🔧 a third strike → they change the code (hers) + the Shomrim group hears", d.r && d.r.changed && (await g(`${X}.verOf(${K})`)) === v0 + 1, JSON.stringify(d));
+      await g(`(${T}.susOf(${H}).n = 2, true)`);
+      const d = await chat("dad", 2);          // 🔧 the gas company: +2 → 4 → they change it
+      t.check("🔧 a fourth strike → they change the code (hers) + the Shomrim group hears", d.r && d.r.changed && (await g(`${X}.verOf(${K})`)) === v0 + 1, JSON.stringify(d));
       t.check("…'which' / the halves she had are stale; the facts stay", !(await g(`${X}.has(${H}, "half:a") || ${X}.has(${H}, "half:b")`)));
       await g(`(${X}.SF.force.talk = null, true)`);
     });
@@ -82,7 +84,9 @@ module.exports = {
       await seen(H0.key);
       await g(`(() => { const h = ${H}; const { t } = ${X}.codeOf(h); ${X}.learn(h, "which"); ${X}.learn(h, "val:" + t); return true; })()`);
       const kn = await g(`${X}.known(${H})`);
-      t.check("which fact + its value → the whole code in 📱 Notes", kn.full && kn.code === (await g(`${X}.codeOf(${H}).code`)), JSON.stringify(kn));
+      t.check("which fact + its value → enough to work it out", kn.full && kn.code === (await g(`${X}.codeOf(${H}).code`)), JSON.stringify(kn));
+      const notes = await g(`(${X}.S.h[${K}].notes || []).map(n => n.s)`);
+      t.check("…📱 Notes hold what people SAID / what she found (who said it), never the code", notes.some(n => /: "/.test(n)) && !notes.some(n => /✅|the code =/.test(n)), JSON.stringify(notes));
     });
 
     await step("real door", async () => {
@@ -99,9 +103,9 @@ module.exports = {
       let offered = false;
       for (let k = 0; k < 40 && !offered; k++) {
         await t.frames(10);
-        const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`);
-        if (/Be nosy/.test(ls)) { offered = true; break; }
-        if (await g(`ctx.dialogOpen`)) await t.tap(0);
+        const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent)`);
+        if (ls.some(x => /Be nosy/.test(x))) { offered = true; break; }
+        if (await g(`ctx.dialogOpen`) && ls.length <= 1) await t.tap(0);       // (a line: next — never pick an answer blind)
       }
       t.check("✊ knock → someone answers → the chat is offered (🙃 nosy · 😊 charming · 🔧 · 📋 · 🧑‍🤝‍🧑)", offered);
       if (offered) await t.click(/charming/);

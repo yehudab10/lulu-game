@@ -50,7 +50,7 @@ module.exports = {
       const code = await g(`(() => { const h = ctx.homes.debug.byId(${JSON.stringify(info.yes[0] && info.yes[0].key)}); const a = ${X}.codeOf(h), b = ${X}.codeOf(h); return { a: a.code, b: b.code, t: a.t, n: a.n }; })()`);
       t.check("a code is one of the family's facts, 3–4 digits, stable", code.a === code.b && /^[0-9]{3,4}$/.test(code.a) && ["anniv", "bday", "houseno", "year", "phone"].includes(code.t), JSON.stringify(code));
       const cash = await g(`ctx.homes.homes().filter(h => h.status === null).map(h => ${X}.cashOf(ctx.homes.debug.byId(h.key)))`);
-      t.check("cash 90–220 a safe", cash.every(c => c >= 90 && c <= 220), JSON.stringify([Math.min(...cash), Math.max(...cash)]));
+      t.check("cash 120–320 a safe", cash.every(c => c >= 120 && c <= 320), JSON.stringify([Math.min(...cash), Math.max(...cash)]));
     });
 
     const pick = info.yes.find(h => h.cast.includes("mom") || h.cast.includes("dad")) || info.yes[0];
@@ -81,7 +81,10 @@ module.exports = {
       const plan = await g(`${C}.V.safe.plan`);
       await g(`(${X}.learn(${H}, ${JSON.stringify(plan.outside[0])}), true)`);
       const kn = await g(`${X}.known(${H})`);
-      t.check("both pieces of a route → the note shows the whole code", kn.full && /^[0-9]{3,4}$/.test(kn.code), JSON.stringify(kn));
+      t.check("both pieces of a route → enough to work it out", kn.full && /^[0-9]{3,4}$/.test(kn.code), JSON.stringify(kn));
+      const notes = await g(`(${X}.S.h[${K}].notes || []).map(n => n.s)`);
+      t.check("📱 Notes keep what she FOUND, in the family's own words (reminders)", notes.length >= 2, JSON.stringify(notes));
+      t.check("…never the worked-out code (no ✅, no \"the code =\", the ✋ doesn't say it)", !notes.some(n => /✅|the code =/.test(n)) && !new RegExp(kn.code).test(await g(`${hot("safe_peek")}.label()`)), JSON.stringify(notes));
       // a wrong try first: one digit off → it clicks n−1 times, CLUNKs, and the family hears it
       const code = kn.code, wrong = (code[0] === "9" ? "0" : String(+code[0] + 1)) + code.slice(1);
       await g(`(() => { const r = ${C}.V.res.find(q => !q.K.animal && !q.friendly); if (r) { const o = r.p.obj; ${C}.rt.lulu.obj.position.set(o.position.x + 1.2, 0, o.position.z); } return true; })()`);
@@ -99,7 +102,7 @@ module.exports = {
       await pressAll(code);
       t.check("the right code → it swings open (the cash in an envelope)", await t.until(`__lulu3d.ctx.homes.debug.VISIT.cur.V.safe.open && !${dialUp}`, "open", 6000));
       const cash = await g(`${C}.V.safe.cash`);
-      t.check("…90–220, not paid yet (only once she's out of the door)", cash >= 90 && cash <= 220 && (await g(`ctx.G.coins`)) === c0, JSON.stringify({ cash }));
+      t.check("…120–320, not paid yet (only once she's out of the door)", cash >= 120 && cash <= 320 && (await g(`ctx.G.coins`)) === c0, JSON.stringify({ cash }));
       await leave("door");
       await t.frames(10);
       t.check("out of the door → the cash is hers", (await g(`ctx.G.coins`)) === c0 + cash, JSON.stringify({ c0, cash, now: await g(`ctx.G.coins`) }));
@@ -109,7 +112,7 @@ module.exports = {
     await step("week", async () => {
       if (!await enter(pick.key)) return;
       await calm();
-      t.check("the same safe again this week: empty (and they've changed the code — for her)", (await g(`${hot("safe_peek")}.label()`)).includes("empty") && (await g(`${X}.verOf(${K})`)) >= 1);
+      t.check("the same safe again within 3 real days: empty (and they've changed the code — for her)", (await g(`${hot("safe_peek")}.label()`)).includes("empty") && (await g(`${X}.verOf(${K})`)) >= 1);
       t.check("…her old 'which' / halves are stale; the facts she found still count", !(await g(`${X}.known(${H})`)).full);
       await leave("door");
     });
@@ -117,12 +120,12 @@ module.exports = {
     await step("cap + court", async () => {
       const other = info.yes.find(h => h.key !== pick.key);
       if (!other) { t.check("a second safe house", false); return; }
-      await g(`(${X}.S.day = { d: (() => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); })(), n: 2 }, true)`);
+      await g(`(${X}.S.day = { d: (() => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); })(), n: 4, cash: 0 }, true)`);
       if (!await enter(other.key)) return;
       await calm();
       await act("safe_peek");
       await act("safe_peek");
-      t.check("a third safe in one real day: \"…even a cartoon cat-burglar needs a nap\" (no dial)", await g(`${X}.SF.log.slice(-1)[0].ev === "capped"`) && !(await g(dialUp)));
+      t.check("a fifth safe in one real day: \"…even a cartoon cat-burglar needs a nap\" (no dial)", await g(`${X}.SF.log.slice(-1)[0].ev === "capped"`) && !(await g(dialUp)));
       // crack it anyway (the cap lifted for the test) and get reported → SAFE-CRACKING goes to court with BURGLARY
       await g(`(${X}.SF.force.noCap = true, true)`);
       const code = await g(`${X}.codeOf(ctx.homes.debug.byId(${JSON.stringify(other.key)})).code`);

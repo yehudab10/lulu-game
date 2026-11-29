@@ -11,7 +11,7 @@
 // Every line is a speech bubble / the dialogue she's already in — no pop-ups.
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { SAFES, SF, rec, safeOf, codeOf, learn, has, outsideOf, fillText, dayKey, verOf } from "./safes.js";
+import { SAFES, SF, rec, safeOf, codeOf, learn, note, has, outsideOf, fillText, dayKey, verOf } from "./safes.js";
 import { TALK, SUS, CLAM, CHANGED, SLIP, KID_SLIP, NEIGH, SNOOP, FACTS } from "./safes-data.js";
 
 const S = SAFES.S;
@@ -65,8 +65,9 @@ export async function doorChat(home, io) {
     if (hit) {
         const piece = nextPiece(home, kid);
         if (!piece) { await io.say(io.who, kid ? "*shrugs* I don't know any secrets. I'm SIX." : "…and that's everything about us! Bye now!", { emoji: io.emoji }); log("talk", { key: home.key, how: id, hit: true, piece: null }); return { piece: null }; }
-        await io.say(io.who, slipLine(home, piece, kid), { emoji: io.emoji });
-        learn(home, piece);
+        const line = slipLine(home, piece, kid);
+        await io.say(io.who, line, { emoji: io.emoji });
+        learn(home, piece, `${io.who}: "${line.replace(/^\*whispers\*\s*/, "")}"`);
         log("talk", { key: home.key, how: id, hit: true, piece });
         emit("stat", { id: "safeTalks", n: 1 });
         return { piece };
@@ -82,6 +83,7 @@ export async function doorChat(home, io) {
 /** Pushed too hard: they change the code (for her — like the locks) and tell the street. */
 export function changeCode(home) {
     S.off[home.key] = verOf(home.key) + 1;
+    note(home, "🔁 They changed the code. (The Shomrim group said so.)");
     saveSoon();
     log("changed", { key: home.key, v: verOf(home.key) });
     try {
@@ -105,9 +107,10 @@ export function snoop(home, someoneWatching = false) {
         if (has(home, p) || !SNOOP[p]) continue;
         if (p === "val:bday" && !F.bday) continue;
         if (p.startsWith("val:") && !F[p.slice(4)]) continue;
-        learn(home, p);
+        const line = fillText(home, pick(SNOOP[p]), p);
+        learn(home, p, line);
         log("snoop", { key: home.key, piece: p });
-        return { line: fillText(home, pick(SNOOP[p]), p), piece: p };
+        return { line, piece: p };
     }
     log("snoop", { key: home.key, piece: null });
     return { line: pick(SNOOP.none), piece: null };
@@ -130,11 +133,12 @@ export function neighbourSlip(at) {
     const piece = nextPiece(best, false);
     susOf(best).neigh = 1; saveSoon();
     if (!piece) return null;
-    learn(best, piece);
     log("neighbour", { key: best.key, piece });
     const line = piece === "which" ? fillText(best, pick(["They set the safe to the {fact}! She told the WHOLE mah-jongg table.", "…the {fact}. Everyone on the block knows. Everyone."]), "which")
         : slipLine(best, piece, false).replace(/\b(our|my|We're|We|I)\b/g, m => ({ our: "their", my: "her", "We're": "They're", We: "They", I: "she" }[m] || m));
-    return fillText(best, pick(NEIGH), piece) + line;
+    const said = fillText(best, pick(NEIGH), piece) + line;
+    learn(best, piece, `A neighbour: "${said}"`);
+    return said;
 }
 
 export const TALKS = { susOf, canChat, canSnoop, doorChat, snoop, neighbourSlip, changeCode };

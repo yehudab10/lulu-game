@@ -11,11 +11,18 @@
 
 export const SAFE = {
     chance: 0.14, perPerson: 0.05, maxChance: 0.32,     // a door's odds of a safe: 14 % a couple · +5 % a person · ≤ 32 %
-    cash: { min: 90, max: 220, base: 90, perPerson: 32, jitter: 20 },     // per safe, by how many live there (2 → ~90–130, 5 → ~170–220)
-    dayCap: 2,                                          // safes opened a REAL day
+    // (the owner 2026-11-29, "more generous": 4 a day, each again after 3 days, 120–320 — still a score, not a salary)
+    cash: { min: 120, max: 320, base: 120, perPerson: 45, jitter: 25 },   // per safe, by how many live there (2 → ~120, 4 → ~210, 6 → ~300)
+    dayCap: 4,                                          // safes opened a REAL day
+    dayCash: 1000,                                      // …and at most this much from safes a real day (the 4th fat one gets trimmed)
+    again: 3,                                           // the same safe again after this many REAL days (they restock + change the code)
     tryNoise: 2.8, tryTime: 0.7,                        // a wrong try: a CLUNK this loud (m), and the dial's turn
     lookNoise: 1.2, lookTime: 1.1,                      // a look at the fridge / under the phone
 };
+
+/** 📱 💬 Messages › 🔐 Notes: what she FOUND, in the family's own words — reminders only, never the worked-out code (the owner:
+ *  "the phone does not solve it"). on: false → no notes at all (pure memory: clues stay where she found them). */
+export const NOTES = { on: true, max: 8 };            // ≤ max reminders a house (the oldest drop off)
 
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -40,11 +47,11 @@ export const FACTS = {
 
 /** Where a safe sits, by the room it needs (house.js surfaces) — the peek's label, what she finds in other houses. */
 export const PLACES = {
-    picture: { room: "living", peek: "🖼️ Peek behind the picture", line: "*lifts the picture* …a SAFE. In the WALL. Like in the movies!", empty: ["*lifts the picture* …just wall. And a spider. Hi, spider."] },
-    bookcase: { room: "living", peek: "📚 Pull out the big books", line: "*pulls out three encyclopedias* …a little safe hiding behind volume K!", empty: ["*pulls out the big books* …a 1998 TV Guide. Riveting.", "*behind the books* …the TV remote everyone's been looking for since Pesach."] },
-    sink: { room: "kitchen", peek: "🚰 Look under the sink", line: "*opens the cupboard under the sink* …behind the dish soap: a SAFE. Clever. Gross, but clever.", empty: ["*under the sink* …forty plastic bags inside one plastic bag.", "*under the sink* …a sponge from the Clinton administration."] },
-    toybox: { room: "kids", peek: "🧸 Dig in the toy box", line: "*digs past the Lego* …a SAFE. Under the toys. Nobody would EVER step on Lego to get to it. Smart.", empty: ["*digs in the toy box* …ow. OW. Lego.", "*in the toy box* …a single sock and a lot of opinions."] },
-    freezer: { room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labelled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
+    picture: { note: "a safe behind the dining-room picture", room: "living", peek: "🖼️ Peek behind the picture", line: "*lifts the picture* …a SAFE. In the WALL. Like in the movies!", empty: ["*lifts the picture* …just wall. And a spider. Hi, spider."] },
+    bookcase: { note: "a safe behind the big books in the bookcase", room: "living", peek: "📚 Pull out the big books", line: "*pulls out three encyclopedias* …a little safe hiding behind volume K!", empty: ["*pulls out the big books* …a 1998 TV Guide. Riveting.", "*behind the books* …the TV remote everyone's been looking for since Pesach."] },
+    sink: { note: "a safe under the kitchen sink", room: "kitchen", peek: "🚰 Look under the sink", line: "*opens the cupboard under the sink* …behind the dish soap: a SAFE. Clever. Gross, but clever.", empty: ["*under the sink* …forty plastic bags inside one plastic bag.", "*under the sink* …a sponge from the Clinton administration."] },
+    toybox: { note: "a safe at the bottom of the toy box", room: "kids", peek: "🧸 Dig in the toy box", line: "*digs past the Lego* …a SAFE. Under the toys. Nobody would EVER step on Lego to get to it. Smart.", empty: ["*digs in the toy box* …ow. OW. Lego.", "*in the toy box* …a single sock and a lot of opinions."] },
+    freezer: { note: "a safe in the freezer, behind the kugels", room: "kitchen", peek: "🧊 Open the freezer", line: "*opens the freezer* …behind the frozen kugels: a tiny safe. Bubbe's oldest trick.", empty: ["*opens the freezer* …eleven frozen kugels, labelled by YEAR.", "*opens the freezer* …ice cream with a sticky note: \"NOT FOR LULU\". How did they know?!"] },
 };
 
 /** The inside clue spots (house.js surfaces): their label, and a nothing-to-see line for a house without a safe. */
@@ -79,7 +86,7 @@ export const DIAL = {
     open: ["*CLICK* …the door swings open. 🤩", "*clunk… CLICK* — OPEN SESAME. In Yiddish, probably."],
     wrong: ["*CLUNK*", "*CLUNK* …no.", "*CLUNK* …hmm."],
     capped: "…two safes in one day? Even a cartoon cat-burglar needs a nap. (Tomorrow.)",
-    hit: "…empty, and they've changed the code. (Back next week, maybe.)",
+    hit: "…empty, and they've changed the code. (Give it a few days.)",
 };
 /** In the safe: the cash, and one or two personal things she can't take (just funny). */
 export const KEEPSAKES = ["Bubbe's dentures, in a jar, labelled \"SPARE\"", "every baby tooth the kids ever lost, in a pill box", "a 1994 bowling score card: 212. Framed.",
@@ -111,7 +118,7 @@ export const TALK = {
         ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighbourhood… how's everyone? How's the family? Tell me all the dates!"],
         miss: ["…we don't HAVE an other side of the family.", "My cousins are all in Monsey. And they call first."] },
 };
-export const SUS = { clam: 2, change: 3 };           // misses at one door in a real day: 2 → they keep it short today · 3 → they change the code
+export const SUS = { clam: 3, change: 4 };           // strikes at one door in a real day (one push is free): 3 → they keep it short today · 4 → they change the code
 export const CLAM = ["*the door closes to a crack* \"…we're very busy today.\"", "\"Is everything OK, sheifele? You're asking a LOT of questions.\""];
 export const CHANGED = "📱 The Shomrim group: \"PSA from the {name}s — someone's been asking funny questions on our street. We changed EVERYTHING. Stay safe!\"";
 

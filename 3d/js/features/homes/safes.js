@@ -16,7 +16,7 @@ import * as H from "../../hud.js";
 import { glyph } from "../../input.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
-import { SAFE, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
+import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
 
 export const SF = { log: [], force: {}, cur: null };
 const S = store("safes", { h: {}, day: { d: "", n: 0 }, off: {} });
@@ -30,6 +30,10 @@ const plural = n => (/(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s");
 export function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 /** The real week (Sunday-based). */
 export function weekNo() { return Math.floor((Date.now() + 4 * 86400000) / (7 * 86400000)); }
+/** The real day as a number (local midnight to midnight). */
+export function dayIdx() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+/** Cracked within the last SAFE.again real days → still empty (they restock + change the code after). */
+export const emptyNow = r => !!r && r.hit != null && dayIdx() - r.hit < SAFE.again;
 const people = home => (home.cast || []).filter(k => k !== "cat" && k !== "dog").length;
 
 /** Does this door's family have a safe? → { key, cash, people } | null (pure: the door's stable id). */
@@ -149,7 +153,15 @@ export function rec(home) {
     return r;
 }
 /** She learned piece `piece` of this family's code (true if it's new). */
-export function learn(home, piece) {
+/** A reminder in her notes, in the words she found it in (never the worked-out code). */
+export function note(home, text) {
+    if (!text) return;
+    const r = rec(home);
+    r.notes = (r.notes || []).filter(n => n.s !== text).concat([{ s: String(text).slice(0, 220), at: Date.now() }]).slice(-NOTES.max);
+    saveSoon();
+}
+export function learn(home, piece, text = null) {
+    if (text) note(home, text);
     const r = rec(home), v = verOf(home.key), c = r.c;
     let fresh = false;
     if (piece === "which") { const t = codeOf(home).t; fresh = !(c.which && c.which.v === v); c.which = { v, t }; }
@@ -187,17 +199,14 @@ function valLine(ft, f) {
     return "";
 }
 function notesHtml() {
-    const keys = Object.keys(S.h).sort((a, b) => S.h[b].at - S.h[a].at);
+    const keys = Object.keys(S.h).filter(k => S.h[k].seen || (S.h[k].notes || []).length).sort((a, b) => S.h[b].at - S.h[a].at);
     if (!keys.length) return `<div class="ph-empty">Nothing yet. Some houses have a safe… 🤫</div>`;
-    const wk = weekNo();
     return keys.map(k => {
-        const r = S.h[k], home = homeFor(k, r);
-        const kn = home ? known(home) : { full: false, lines: [] };
-        const head = `<b>🔐 The ${esc(plural(r.n))}</b> <small>· ${esc(r.st || "")}, ${r.t === "midwood" ? "Midwood" : "Lakewood"}</small>`;
-        const where = r.seen ? `<div>📍 ${esc(PLACES[r.where] ? PLACES[r.where].peek.replace(/^\S+\s/, "").replace(/^(Peek|Look|Pull out|Dig|Open)\s?/i, "") : "a safe")}</div>` : "<div>❔ a safe somewhere (not found yet)</div>";
-        const hit = r.hit === wk ? "<div>💸 cracked this week — empty</div>" : "";
-        const code = kn.full ? `<div><b>✅ ${kn.code}</b></div>` : "";
-        return `<div class="ph-note" data-k="${esc(k)}">${head}${where}${kn.lines.map(l => `<div>${esc(l)}</div>`).join("")}${code}${hit}</div>`;
+        const r = S.h[k];
+        const head = `<b>🏠 The ${esc(plural(r.n))}</b> <small>· ${esc(r.st || "")}, ${r.t === "midwood" ? "Midwood" : "Lakewood"}</small>`;
+        const where = r.seen && PLACES[r.where] ? `<div>🔐 ${esc(PLACES[r.where].note)}</div>` : "";
+        const notes = (r.notes || []).map(n => `<div>• ${esc(n.s)}</div>`).join("");
+        return `<div class="ph-note" data-k="${esc(k)}">${head}${where}${notes}</div>`;
     }).join("");
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -268,11 +277,10 @@ function freeSpot(rt, x, z) {
 function safeLabel(st) {
     const r = S.h[st.home.key];
     if (st.open && st.cracked) return "🔐 The open safe";
-    if (r && r.hit === weekNo()) return "🔐 The safe (empty this week)";
+    if (r && emptyNow(r)) return "🔐 The safe (empty — for now)";
     if (st.open) return "🔐 The safe (open)";
     if (st.V.mode === "guest") return "🔐 The safe (not with them RIGHT THERE)";
-    const kn = known(st.home);
-    return kn.full ? `🔐 Try the safe — ${kn.code}?` : "🔐 Try the safe";
+    return "🔐 Try the safe";
 }
 
 async function doPeek(rt, st) {
@@ -300,7 +308,7 @@ async function doLook(rt, st, spot, piece) {
     rt.bubble(line, rt.lulu.obj, 3.6);
     // (a clue means something only once she knows there's a safe — but she remembers it either way: notes are per house)
     const r = rec(st.home); r.cast = (st.home.cast || []).slice(); r.names = Object.assign({}, st.home.names || {});
-    const fresh = learn(st.home, piece);
+    const fresh = learn(st.home, piece, line);
     st.found.push(piece);
     log("look", { key: st.home.key, spot, piece, fresh });
     if (fresh) { tone(990, 0.06, "sine", 0.05); tone(1320, 0.08, "sine", 0.05, 0, 0.08); }
@@ -328,20 +336,19 @@ function showSafe(st) {
     st.door = o.children.find(c => c.userData && c.userData.door) || null;
     if (st.door) st.door.position.set(-0.19, 0.22, 0.2);
     const r = S.h[st.home.key];
-    if (r && r.hit === weekNo()) { st.open = true; if (st.door) st.door.rotation.y = -1.9; }
+    if (r && emptyNow(r)) { st.open = true; if (st.door) st.door.rotation.y = -1.9; }
 }
 
 /** The dial: a small card (keypad · TRY · leave) — touch, keys, pad. Residents keep living while she turns it. */
 async function openDial(rt, st) {
     const r = S.h[st.home.key], home = st.home;
     if (st.open) { rt.bubble(st.cash ? "*the cash is already in her pocket* …let's not push it." : pick(KEEPSAKES).replace(/^/, "Just "), rt.lulu.obj, 2.6); return; }
-    if (r && r.hit === weekNo()) { rt.bubble(DIAL.hit, rt.lulu.obj, 2.8); return; }
+    if (r && emptyNow(r)) { rt.bubble(DIAL.hit, rt.lulu.obj, 2.8); return; }
     if (st.V.mode === "guest") { rt.bubble("…not with them RIGHT THERE. Later. Maybe.", rt.lulu.obj, 2.4); return; }
-    if (dayCount() >= SAFE.dayCap && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
+    if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
     const { code, n } = codeOf(home);
-    const kn = known(home);
     const D = st.dial = { entry: "", n, code, busy: 0, done: false, ok: false };
-    const card = H.showScreen(dialHtml(st, kn), [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
+    const card = H.showScreen(dialHtml(st), [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
     const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "TRY"];
     const pad = card.querySelector(".sd-pad");
     for (const kk of keys) {
@@ -369,9 +376,12 @@ async function openDial(rt, st) {
     st.dial = null;
     if (D.ok) opened(rt, st);
 }
-const dialHtml = (st, kn) => `<div class="sd"><div class="sd-head">🔐 The ${esc(plural(st.home.name))}' safe</div>
-  <div class="sd-show"></div><div class="sd-notes">${kn.lines.length ? kn.lines.map(l => `<div>${esc(l)}</div>`).join("") : "<div>📒 No notes on this one… yet.</div>"}</div>
+const dialHtml = st => {
+    const r = S.h[st.home.key], notes = NOTES.on && r ? (r.notes || []) : [];
+    return `<div class="sd"><div class="sd-head">🔐 The ${esc(plural(st.home.name))}' safe</div>
+  <div class="sd-show"></div><div class="sd-notes">${notes.length ? notes.map(n => `<div>• ${esc(n.s)}</div>`).join("") : NOTES.on ? "<div>📒 No notes on this one… yet.</div>" : ""}</div>
   <div class="sd-tries"></div><div class="sd-pad"></div></div>`;
+};
 function paintDial(st) {
     const D = st.dial;
     if (!D || !H.screenOpen()) return;
@@ -413,13 +423,14 @@ export function tryCode(st, s) {
     emit("stat", { id: "safeTries", n: 1 });
     return false;
 }
-function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0 }; return S.day.n; }
+function dayCount() { if (S.day.d !== dayKey()) S.day = { d: dayKey(), n: 0, cash: 0 }; S.day.cash = S.day.cash | 0; return S.day.n; }
 function opened(rt, st) {
     const home = st.home;
     st.open = true; st.cracked = true;
-    st.cash = cashOf(home);
-    dayCount(); S.day.n++;
-    const r = rec(home); r.hit = weekNo(); r.seen = 1; r.where = st.where;
+    dayCount();
+    st.cash = Math.max(SF.force.noCap ? cashOf(home) : 0, Math.min(cashOf(home), SAFE.dayCash - S.day.cash));      // (≤ SAFE.dayCash a real day)
+    S.day.n++; S.day.cash += st.cash;
+    const r = rec(home); r.hit = dayIdx(); r.seen = 1; r.where = st.where;
     S.off[home.key] = verOf(home.key) + 1;           // (they'll change it — for her, like the locks)
     saveSoon();
     sfx.coin && sfx.coin();
@@ -475,8 +486,8 @@ on("boot", () => {
         if (L.CHARGE_WEIGHT && L.CHARGE_WEIGHT[SAFE_CHARGE] == null) L.CHARGE_WEIGHT[SAFE_CHARGE] = 3;
     }).catch(() => { /* no law */ });
     try {
-        if (ctx.phone && ctx.phone.addPin) ctx.phone.addPin({ id: "safes", order: 60, visible: () => Object.keys(S.h).length > 0,
-            row: () => { const n = Object.keys(S.h).length; return { icon: "🔐", color: "#6D4C41", title: "Notes", sub: `${n} house${n === 1 ? "" : "s"} · ${Object.values(S.h).filter(r => r.seen).length} safes found` }; },
+        if (ctx.phone && ctx.phone.addPin) ctx.phone.addPin({ id: "safes", order: 60, visible: () => NOTES.on && Object.values(S.h).some(r => r.seen || (r.notes || []).length),
+            row: () => { const n = Object.values(S.h).filter(r => r.seen || (r.notes || []).length).length; return { icon: "🔐", color: "#6D4C41", title: "Notes", sub: `${n} house${n === 1 ? "" : "s"}` }; },
             render(el) { el.innerHTML = `<div class="ph-notes">${notesHtml()}</div>`; } });
     } catch (e) { console.warn("[safes] notes", e); }
 });
@@ -494,4 +505,4 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 document.head.appendChild(st0);
 
 /** API for tests + other features. */
-export const SAFES = { S, SF, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, tryCode, dayCount: () => dayCount(), store: S };
+export const SAFES = { S, SF, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
