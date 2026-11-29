@@ -12,6 +12,11 @@ export const TUNE = {
     cam: { r: 9, deg: 40, sweep: 0.55, arc: 1.2 },
     seeFill: 1.6, seeDrain: 0.9,            // the "?" meter: s of being seen to fill (× the inverse), drain per s
     lookLife: 25,                           // s a guard's ⚠️ look stays live (a second spot = the chase)
+    // 🔩 the loose panel (ci/impoundfix — the owner: "there was no visual opening… I had to just walk close to it")
+    panel: { u: -4.3, w: 1.4, h: 1.75, bend: 0.32, sway: 0.07, swayHz: 1.6, reach: 3.0, creakR: 9, creakEvery: 3.2 },
+    squeeze: 1.0,                           // s to lift the panel and squeeze under (in or out) — an animation, not a teleport
+    grace: 2.5,                             // s after squeezing in when nothing can see her (she gets her bearings)
+    view: { back: 5.5, up: 9.5, ease: 3 },        // the camera inside: high over the front fence, the whole lot in view
 };
 
 export const CHARGE = {
@@ -29,6 +34,7 @@ export const CHARGE = {
 export const L = {
     // the chip on the objective line (the lowest priority)
     chip: "🚗 Your car is impounded", chipSub: "City Hall or {where} · {fee} 💰",
+    panelHint: "…or there's a loose panel in the fence",
     chipReady: "🚗 Release slip ✓", chipReadySub: "go to the impound gate",
     // the gate
     gateLabel: "🚗 YOUR CAR (IMPOUNDED)", gateReady: "🧾 SHOW THE RELEASE — get your car",
