@@ -61,6 +61,8 @@ function worldTowns() {
     const WS = ctx.mp && ctx.mp.worldSky;
     return !!(WS && WS.on());
 }
+/** 🌍 ci/sharedtowns: the town's extra drivers (its def.traffic, bar the cop) ride the world's loops too. */
+function worldExtras() { const t = ctx.town && ctx.town.def && ctx.town.def.traffic; if (!t) return null; const o = {}; for (const [k, n] of Object.entries(t)) if (k !== "cop") o[k] = n; return o; }
 const me = () => (roam() ? ctx.party.uid : "me");
 const SOLO = { ms: 0, g: null, n: 0 };
 const now = () => (roam() ? ctx.party.clock() : SOLO.ms);
@@ -852,7 +854,7 @@ function decorateFriend(rc, p) { rc.noBonk = p.uid === riding(); }
 hook("update", (dt, P, controlsOn) => {
     if (!roam()) SOLO.ms += dt * 1000;
     if (roam() && zone() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, ctx.party.seed >>> 0);
-    else if (worldTowns() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => ctx.worldClock.now());
+    else if (worldTowns() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => ctx.worldClock.now(), worldExtras());
     else if (TT.town && !roam()) clearTownTraffic();       // (went offline / left town: the world's loops go)
     if (pendingGo && ctx.state === "playing") { const f = pendingGo; pendingGo = null; try { f(); } catch (e) { console.error("[openworld] go", e); } }
     else if (pendingWarp && ctx.state === "playing" && performance.now() - pendingWarp.at > 700) {
@@ -989,6 +991,8 @@ ctx.openworld = {
     pin, unpin, get pinned() { return NP.pin; },
     /** A party town's block loops, read-only (community runs its org cars on them): { loops, origin, point(L, u, out) } | null. */
     /** world(local {x, z, h}) → the same pose in world coords (in place): the town can stand turned at its interchange */
+    /** 🌍 The live town loop cars (traffic cars; data.key is the seeded loop key) — the Purim van dresses one. */
+    townCars: () => [...TT.cars.values()],
     townLoops: () => (TT.plan && TT.loops.length ? { loops: TT.loops, world: o => { const h = o.h; TT.plan.world(o.x, o.z, o); if (h != null) o.h = TT.plan.wh(h); return o; }, point: loopPoint, town: TT.town } : null),
     debug: {
         findFriend: A => findFriend(A), get goWhy() { return GT.why; },

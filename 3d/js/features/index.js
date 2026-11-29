@@ -29,6 +29,7 @@ import "./community/index.js";   // 🚨 community: Chaverim / Shomrim / Hatzala
 import "./homes/index.js";       // 🏠 living towns (instanced crowds, porches, kids, dogs, e-bikes) + breaking into houses (knock / sneak in, shocked residents, household items, the call-in)
 import "./rides/index.js";       // 🚓🚑🍦 rides: every vehicle Lulu drives has its own handling, horn and trick (siren, pull-overs, patients, ice cream, bus stops)
 import "./day/index.js";         // 📝 a day in Lulu's life: Ima's list (an errand at a real place, a job, something silly) → home for dinner
+import "./earn/index.js";        // 💰 more ways to earn (ci/earn): one-time firsts — a first visit to a place, a first time doing a thing — a gold toast, capped per real day
 import "./moves/index.js";       // 🏁 moves & tricks: drift-boost tiers, rocket starts, slipstream, air tricks, bootlegger, PIT, dodge/slide/vault on foot, the style combo + 🏁 Moves page
 import "./openworld/index.js";    // 🌍 open world: Free Roam with friends (highway + towns), party games from the 📱 (Cops & Robbers, Race to a Pin, Hot Kugel, Photo Hunt), 📍 Nearby
 import "./exits/index.js";       // 🛣️ highway exits & 🅿️ rest areas: service plazas off the Cruise/Story highway (food, gas, restrooms, a gift shop, Mendel's garage, travellers on foot) + the next-exit chip
@@ -70,4 +71,5 @@ import "./carcare/index.js";      // 🧽 the car-care row: the Minivan Wash (di
 import "./cameras/index.js";      // 📸 speed cameras: Ocean Parkway (25, fires above 35) + every school block in school hours (15, fires above 25) — the flash + a photo, the ticket comes in the mail at her home, City Hall's ledger, then late fee → summons (Courtroom 2B) → a bench warrant
 import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan — a parody campus in Lakewood: the reaction wave when Lulu walks in, the bochurim, the parody shiur, L.S.D. (staring) in the streets, the OTD guys
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
+import "./repairs/index.js";      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it

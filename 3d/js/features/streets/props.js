@@ -171,6 +171,9 @@ on("chunk:build", ({ chunk, world, s0, biome }) => {
             const pr = newProp(kind, tmpR.x, tmpR.z, facingRoad(h, side), chunk);
             if (!pr) continue;
             pr.s = s; pr.d = d;
+            // 🔧 its key (ci/repairs): the chunk + its place in the chunk's seeded list — the same prop on every rebuild
+            pr.key = `sp:${chunk.k}:${list.length}`;
+            if (repairsOn() && ctx.repairs.broken(pr.key)) wreckForRepair(pr);
             writeProp(pr);
             list.push(pr);
             // banter's roadside folks keep clear of it (off: the car + foot ignore it, we collide ourselves)
@@ -218,6 +221,8 @@ export function smash(pr, vx, vz, byLulu = true) {
         pr.state = "broken";
         release(pr.kind, pr.slot); pr.slot = -1;
     }
+    // 🔧 nothing silently resets (ci/repairs): a record — the right crew comes to put it back
+    if (pr.key && repairsOn()) ctx.repairs.damage(def.bolted ? "hydrant" : "prop", pr.key, { s: pr.s, d: pr.d, h: pr.hry, abs: true, x: pr.hx, z: pr.hz }, { kind: pr.kind });
     burstBits(pr, vx, vz);
     sfx[def.sound] && sfx[def.sound]();
     if (pr.kind === "fruitstand") sfx.splat();
@@ -371,7 +376,7 @@ function stepFlyers(dt) {
                 if (Math.abs(pr.vy) < 2.2) { pr.state = "down"; pr.t = 0; pr.rx = Math.PI / 2 * (pr.rx > 0 ? 1 : -1); pr.rz = 0; }
                 else { pr.vy = -pr.vy * 0.3; pr.vx *= 0.5; pr.vz *= 0.5; pr.spin *= 0.5; }
             }
-        } else if (pr.t > 5) {
+        } else if (pr.t > 5 && !(pr.key && repairsOn() && ctx.repairs.broken(pr.key))) {      // (🔧 a crew's coming: it lies there till then)
             pr.sc = 1 - smooth((pr.t - 5) / 0.6);
             if (pr.sc <= 0.001) { if (pr.loose) dropProp(pr); else { release(pr.kind, pr.slot); pr.slot = -1; pr.state = "gone"; } continue; }
         }
@@ -519,6 +524,35 @@ export function smashNear(x, z, r = 3, vx = 0, vz = 0) {
     return n;
 }
 
+// ── 🔧 repairs (ci/repairs): broken until its crew comes, then whole again ──
+const repairsOn = () => !!(ctx.repairs && ctx.enabled("repairs"));
+/** Build a prop already broken (its chunk rebuilt while the record's still open). */
+function wreckForRepair(pr) {
+    if (pr.def.bolted) { pr.spent = true; return; }
+    if (pr.def.fly) { pr.state = "down"; pr.t = 0; pr.rx = Math.PI / 2; pr.x = pr.hx; pr.z = pr.hz; pr.ry = pr.hry; return; }
+    pr.state = "broken"; release(pr.kind, pr.slot); pr.slot = -1;
+}
+const byKey = key => PROPS.all.find(p => p.key === key) || null;
+/** The crew's done: the prop is back where it stood, whole. → true when it's built here. */
+export function restoreProp(key) {
+    const pr = byKey(key);
+    if (!pr) return false;
+    if (pr.slot < 0) { pr.slot = alloc(pr.kind); if (pr.slot < 0) return false; }
+    Object.assign(pr, { state: "idle", x: pr.hx, z: pr.hz, y: 0, ry: pr.hry, rx: 0, rz: 0, sc: 1, spent: false, t: 0 });
+    writeProp(pr); flushPools();
+    return true;
+}
+/** A broken hydrant keeps spraying until its crew gets there (the repairs recipe calls this while she's near). */
+export function keepSpray(key) {
+    const pr = byKey(key);
+    if (!pr || !pr.def.bolted || !pr.spent) return false;
+    const g = geysers.find(q => q.on && Math.abs(q.x - pr.x) < 0.5 && Math.abs(q.z - pr.z) < 0.5);
+    if (g) { if (g.t > g.dur - 1.2) g.t = 1; } else startGeyser(pr.x, pr.z);
+    return true;
+}
+/** A prop's live pose (a crew walks up to it): { x, z, kind, state } | null. */
+export function propAt(key) { const pr = byKey(key); return pr ? { x: pr.hx, z: pr.hz, kind: pr.kind, state: pr.state } : null; }
+
 // ── run lifecycle: everything back on its feet, debris gone ─────────────
 function resetAll() {
     clearDebris();
@@ -527,6 +561,7 @@ function resetAll() {
     hop.y = hop.v = 0;
     for (const pr of PROPS.all.slice()) {
         if (pr.loose) { dropProp(pr); continue; }
+        if (pr.key && repairsOn() && ctx.repairs.broken(pr.key)) continue;      // (🔧 still waiting for its crew)
         if (pr.state !== "idle") {
             if (pr.slot < 0) pr.slot = alloc(pr.kind);
             if (pr.slot < 0) { dropProp(pr); continue; }

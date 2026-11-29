@@ -14,7 +14,8 @@ import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { PL, LANE, streetPoint, toWorld, wH } from "./plan.js";
 import { spawnDriver } from "./cars.js";
-import { shared, clock, rng, tri } from "./shared.js";
+import { shared, clock, rng, tri, SEED } from "./shared.js";
+import { planLoops, loopPoint } from "../openworld/towntraffic.js";
 
 export const AMB = { N: 5, FROM: 520, STREETS: 3, NEAR: 230, SPEED: [7, 10.5], KIND: "town_van", PAINT: "#BEC3C9" };
 
@@ -51,12 +52,44 @@ function bodyGeo() {
 /** The LOD minivan (one geometry + its material) — cars.js draws far town minivans with it too. */
 export function lodBody() { const g = bodyGeo(); return g ? { geo: g, mat } : null; }
 
+/** 🌍 online (ci/sharedtowns): the town's WORLD loop minivans themselves (openworld's planLoops, the same seed + extras
+ *  as when she's in it) — drawn the same LOD way from the ramp; driving in, each becomes the real loop car right there. */
+const worldLoopsOn = () => shared() && !!(ctx.openworld && ctx.openworld.worldTowns && ctx.enabled("openworld"));
+function startLoops(en, g, J) {
+    const t = en.def.traffic || {}, extra = {};
+    for (const [k, n] of Object.entries(t)) if (k !== "cop") extra[k] = n;
+    let loops;
+    try { loops = planLoops(PL, SEED, en.def.id, extra); } catch (e) { return null; }
+    const vans = [];
+    for (const L of loops) for (const c of L.cars) if (c.kind === "town_van") vans.push({ L, phase: c.phase, v: c.v });
+    if (!vans.length) return null;
+    const im = new THREE.InstancedMesh(g, mat, AMB.N);
+    im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.name = "townAmbient";
+    im.count = 0;
+    ctx.scene.add(im);
+    return { im, cars: [], loops: vans, J };
+}
+const _lp = {};
+function stepLoops(A) {
+    const t = clock(), J = A.J;
+    for (const c of A.loops) { loopPoint(c.L, c.phase + c.v * t, _lp); c.x = _lp.x; c.z = _lp.z; c.h = _lp.h; c.d = (c.x - J[0]) ** 2 + (c.z - J[1]) ** 2; }
+    const near = A.loops.slice().sort((a, b) => a.d - b.d).slice(0, AMB.N);
+    near.forEach((c, i) => {
+        toWorld(c.x, c.z, _w);
+        _e.set(0, wH(c.h), 0);
+        _m.compose(_v.set(_w.x, 0, _w.z), _q.setFromEuler(_e), ONE);
+        A.im.setMatrixAt(i, _m);
+    });
+    A.im.count = near.length;
+    A.im.instanceMatrix.needsUpdate = true;
+}
 /** Start an entry's ambient cars (call under its plan): the streets nearest the join, cars spread along their near ends. */
 function start(en) {
     const g = bodyGeo();
     if (!g) return null;
     const J = en.def.attach && en.def.attach.join;
     if (!J) return null;
+    if (worldLoopsOn()) return startLoops(en, g, J);
     const near = [];
     for (const st of PL.STREETS) {
         if (st.approach || st.oneway || (st.data && st.data.grid === false)) continue;   // (one-ways: no U-turns)
@@ -89,6 +122,7 @@ function start(en) {
 const _p = {}, _w = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 /** Move + draw an entry's ambient cars (call under its plan). */
 function step(A, dt) {
+    if (A.loops) { stepLoops(A); return; }
     const sh = shared(), t = sh ? clock() : 0;
     A.cars.forEach((c, i) => {
         const st = PL.STREETS[c.street];

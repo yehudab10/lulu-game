@@ -22,7 +22,53 @@ const _l = {};
 
 export function setupParked(T) {
     PK.T = T; PK.live.clear(); PK.footT = 0;
-    for (const pc of T.pcars) for (const c of pc.cols) c.onHit = imp => { bump(pc, imp); };
+    const town = (ctx.town && ctx.town.id) || "";
+    T.pcars.forEach((pc, i) => {
+        for (const c of pc.cols) c.onHit = imp => { bump(pc, imp); };
+        // 🔧 ci/repairs: its key + where it belongs; shoved last visit and nobody's come yet → still where it ended up
+        pc.rkey = `pk:${town}:${i}`;
+        if (pc.hx == null) { pc.hx = pc.x; pc.hz = pc.z; pc.hrot = pc.rot; }
+        const r = repairsOn() && ctx.repairs.get(pc.rkey);
+        if (r && !r.fixed && r.data && r.data.x != null && lift(pc)) {
+            pc.x = r.data.x; pc.z = r.data.z; pc.rot = r.data.rot;
+            pc.live.moved = true; pc.live.obj.position.set(pc.x, 0, pc.z); pc.live.obj.rotation.y = pc.rot;
+            syncCols(pc);
+        }
+    });
+}
+// ── 🔧 repairs (ci/repairs): a shoved car's owner comes back and puts it where it was ──
+const repairsOn = () => !!(ctx.repairs && ctx.enabled("repairs"));
+const byKey = key => (PK.T ? PK.T.pcars.find(pc => pc.rkey === key) : null);
+function noteShove(pc) {
+    if (!repairsOn() || !pc.rkey) return;
+    const w = toWorld(pc.x, pc.z, {}), hw = toWorld(pc.hx, pc.hz, {});
+    const r = ctx.repairs.damage("parked", pc.rkey, { x: w.x, z: w.z, h: wH(pc.rot), park: { x: hw.x, z: hw.z, h: wH(pc.hrot) } }, { x: pc.x, z: pc.z, rot: pc.rot });
+    pc.rrec = r;
+}
+/** The owner eases it back (f: 0 → 1 across the job; in the town's local frame). */
+export function easeParked(key, f) {
+    const pc = byKey(key);
+    if (!pc || !pc.live || pc.gone) return false;
+    const r = pc.rrec || (ctx.repairs && ctx.repairs.get(key)), d = (r && r.data) || {};
+    const x0 = d.x != null ? d.x : pc.x, z0 = d.z != null ? d.z : pc.z, a0 = d.rot != null ? d.rot : pc.rot;
+    const k = f * f * (3 - 2 * f);
+    let da = pc.hrot - a0; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+    pc.x = x0 + (pc.hx - x0) * k; pc.z = z0 + (pc.hz - z0) * k; pc.rot = a0 + da * k;
+    pc.live.vx = pc.live.vz = pc.live.spin = 0;
+    pc.live.obj.position.set(pc.x, 0, pc.z); pc.live.obj.rotation.y = pc.rot;
+    syncCols(pc);
+    return true;
+}
+/** Back in its spot, back in the merge. */
+export function restoreParked(key) {
+    const pc = byKey(key);
+    if (!pc || pc.gone) return false;
+    pc.x = pc.hx; pc.z = pc.hz; pc.rot = pc.hrot;
+    if (pc.live) { pc.live.vx = pc.live.vz = pc.live.spin = 0; pc.live.moved = false; pc.live.obj.position.set(pc.x, 0, pc.z); pc.live.obj.rotation.y = pc.rot; }
+    syncCols(pc);
+    if (pc.live) settle(pc);
+    pc.rrec = null;
+    return true;
 }
 export function clearParked() {
     for (const pc of PK.live) { if (pc.rm) pc.rm(); pc.rm = null; pc.fp = null; }
@@ -119,6 +165,7 @@ export function tickParked(dt) {
             L.vx *= damp; L.vz *= damp; L.spin *= damp;
             L.obj.position.x = pc.x; L.obj.position.z = pc.z; L.obj.rotation.y = pc.rot;
             syncCols(pc);
+            if (Math.abs(L.vx) + Math.abs(L.vz) + Math.abs(L.spin) <= 0.004) noteShove(pc);      // (🔧 at rest: the record knows where)
         }
         if (L.rock > 0.002) { L.rock *= Math.exp(-3 * dt); L.obj.rotation.z = Math.sin(ctx.time * 17) * L.rock; }
         L.obj.visible = Math.abs(pc.x - cam.x) < SHOW && Math.abs(pc.z - cam.z) < SHOW;
