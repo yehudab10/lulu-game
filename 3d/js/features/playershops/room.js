@@ -13,6 +13,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
 import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE } from "./data.js";
+import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
 export function bindRoom(api) { API = api; }
@@ -42,6 +43,7 @@ export function enterShop(f, mode, friend = null) {
     const exit = () => {
         if (ROOM.cur && ROOM.cur.mode === "owner" && API && API.SVR && API.SVR.SV.on) API.SVR.counter(ROOM.cur.id, true);
         ROOM.cur = null;
+        undress();
         if (ctx.foot && ctx.foot.active !== undefined) setState("footRun", { resume: "interior", door });
         backOut(f);
     };
@@ -76,7 +78,8 @@ function build(rt) {
     const kind = KINDS[(sh || (c && c.friend) || {}).kind] || KINDS.kugel;
     const V = rt.data.V = { slots: [], unitAt: [], stockObjs: [], key: "" };
     rt.root.visible = false;            // (the kit's own default room: hidden — the dollhouse rooms below are the shop)
-    const B = rooms(rt, 2, { floors: ["#D7C4A3", "#A1887F"], walls: [lighten(kind.color), "#E0D6C8"], door: 0, doorDx: 1.6 });
+    const kindId = (sh || (c && c.friend) || {}).kind || "kugel", LK = lookOf(kindId, sh || (c && c.friend));
+    const B = rooms(rt, 2, { floors: [LK.floor, "#A1887F"], walls: [LK.wall, LK.back], door: 0, doorDx: 1.6 });
     const [SF, BR] = B.cx;
     V.B = B; V.SF = SF;
     // the shelf units (a frame + two boards each)
@@ -107,19 +110,22 @@ function build(rt) {
     // the back room: her boxes, the oven (baking kinds), the desk + keys
     rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 The back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
     if (kind.bake) {
-        B.box(0.9, 1.0, 0.7, "#37474F", BR + 1.9, 0.5, -D / 2 + 0.45);
-        B.box(0.6, 0.38, 0.03, "#111111", BR + 1.9, 0.62, -D / 2 + 0.81);
         B.col("oven", BR + 1.4, BR + 2.4, -D / 2, -D / 2 + 0.85);
         rt.hot({ id: "oven", x: BR + 1.9, z: -D / 2 + 1.5, r: 1.1, label: "🔥 The oven — bake", action: r => (owner ? bakeMenu(r) : r.say("Lulu", "Don't touch the oven. It's her oven. It has feelings.", { emoji: "💁‍♀️" })) });
     }
     B.put("Desk", BR + 0.6, 1.4, Math.PI, 1.6, 0.8);
+    // 🎨 ci/shops2: the kind's own props, the look, the goods as models, the till, the oven, the shutter
+    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS });
+    // 🧑‍💼 Mrs. Zissel minds the counter when she's hired (she walks to the shelves and back)
+    if ((owner && sh && sh.clerk) || (c && c.friend && c.friend.clerk && !c.friend.at)) {
+        V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
+    }
     if (owner) rt.hot({ id: "keys", x: BR + 0.6, z: 0.4, r: 1.1, label: "🔑 The keys", action: keysMenu });
     refreshShelves(rt, true);
     refreshStock(rt, true);
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
 }
-function lighten(hex) { const c = new THREE.Color(hex); c.lerp(new THREE.Color("#FFFFFF"), 0.72); return "#" + c.getHexString(); }
 function cardTex(lines, color) {
     const c = document.createElement("canvas"); c.width = 512; c.height = 240;
     const g = c.getContext("2d");
@@ -128,53 +134,15 @@ function cardTex(lines, color) {
     g.fillStyle = "#555"; g.font = "bold 30px sans-serif"; g.fillText(lines[1], 256, 176);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-// goods on the shelves: per filled slot, n little boxes in the good's colour + its emoji on a tag
-const EMO = new Map();
-function emojiTex(e) {
-    if (EMO.has(e)) return EMO.get(e);
-    const c = document.createElement("canvas"); c.width = 64; c.height = 64;
-    const g = c.getContext("2d"); g.font = "52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 32, 36);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; EMO.set(e, t); return t;
-}
-const GCOL = { kugel: "#D4A04C", kugelSweet: "#E8C97A", cake: "#8D5524", rugelach: "#C68642", sushi: "#FAFAFA", pan: "#424242", seltzer: "#4FC3F7", pillow: "#F5F5F5",
-    blower: "#FB8C00", balloon: "#E91E63", chicken: "#FDD835", giftbox: "#AB47BC", washToken: "#29B6F6", airFresh: "#66BB6A" };
-function refreshShelves(rt, force = false) {
-    const V = rt.data.V, shelf = shelfOf();
-    const key = shelf.map(x => (x ? x.g + x.n : "-")).join(",");
-    if (!force && key === V.key) return;
-    V.key = key;
-    for (const o of V.slots) o.removeFromParent();
-    V.slots = [];
-    const geo = rt.data.goodGeo || (rt.data.goodGeo = rt.own(new THREE.BoxGeometry(0.16, 0.16, 0.16)));
-    const tagGeo = rt.data.tagGeo || (rt.data.tagGeo = rt.own(new THREE.PlaneGeometry(0.2, 0.2)));
-    shelf.forEach((x, i) => {
-        if (!x || !GOODS[x.g]) return;
-        const u = Math.floor(i / 6), j = i % 6, col = j % 3, lev = Math.floor(j / 3);
-        const unit = V.unitAt[u];
-        if (!unit) return;
-        const grp = new THREE.Group(); grp.position.set(-0.44 + col * 0.44, LEVELS[lev] + 0.1, 0.02);
-        const mat = rt.data["m_" + x.g] || (rt.data["m_" + x.g] = rt.own(new THREE.MeshStandardMaterial({ color: GCOL[x.g] || "#BDBDBD", roughness: 0.6 })));
-        for (let n = 0; n < Math.min(SHELF.perSlot, x.n); n++) { const m = new THREE.Mesh(geo, mat); m.position.set((n % 2) * 0.18 - 0.09, Math.floor(n / 2) * 0.17, ((n % 2) ? 0.05 : -0.04)); grp.add(m); }
-        const tag = new THREE.Mesh(tagGeo, rt.data["t_" + x.g] || (rt.data["t_" + x.g] = rt.own(new THREE.MeshBasicMaterial({ map: emojiTex(GOODS[x.g].emoji), transparent: true, toneMapped: false }))));
-        tag.position.set(0, -0.02, 0.22); grp.add(tag);
-        unit.add(grp); V.slots.push(grp);
-    });
-}
+// goods on the shelves: small models, one instanced mesh per good (look.js — ci/shops2)
+function refreshShelves(rt, force = false) { layGoods(shelfOf(), force); }
 function refreshStock(rt, force = false) {
-    const V = rt.data.V, c = ROOM.cur, sh = c && c.mode === "owner" ? API.S.shops[c.id] : null;
-    const n = sh ? Math.min(12, sh.stock.length) : 0;
-    if (!force && V.stockN === n) return;
-    V.stockN = n;
-    for (const o of V.stockObjs) o.removeFromParent();
-    V.stockObjs = [];
-    const BR = V.B.cx[1];
-    for (let k = 0; k < n; k++) {
-        const o = V.B.box(0.55, 0.42, 0.45, ["#C8A165", "#BF9A5E", "#D1AB70"][k % 3], BR - 2.3 + (k % 3) * 0.6, 0.21 + Math.floor(k / 3) % 3 * 0.43, -D / 2 + 0.4 + Math.floor(k / 9) * 0.5);
-        o.rotation.y = (k % 4) * 0.12; V.stockObjs.push(o);
-    }
+    const c = ROOM.cur, sh = c && c.mode === "owner" ? API.S.shops[c.id] : null;
+    layBoxes(sh ? sh.stock.length : 0);
 }
 function tick(rt, dt) {
     refreshShelves(rt); refreshStock(rt);
+    if (rt.data.V && rt.data.V.clerk) clerkTick(rt.data.V.clerk, dt || 0);
     // (she's in her own shop: she's at the counter — a visitor can tip her; the relay's mark lasts 90 s, pinged every 60)
     const c = ROOM.cur;
     if (c && c.mode === "owner" && API && API.SVR && API.SVR.SV.on) {
@@ -213,6 +181,7 @@ async function addTo(rt, slot, cur) {
     const p = cur ? cur.price : await pricePick(rt, slot, it.g, it.stars);
     if (!p) return;
     if (!API.shelve(c.id, opts[i].k, slot, p)) await say(rt, "It won't fit. Four to a spot — I'm not running a jenga shop.");
+    else if (rt.lulu && rt.lulu.act) rt.lulu.act("place");
 }
 async function pricePick(rt, slot, g, stars) {
     const [lo, hi] = API.band(g, stars);
@@ -291,6 +260,8 @@ async function buyMenu(rt, k) {
         return;
     }
     if (!wallet.spend(r.p)) return;
+    till();
+    if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
     x.n = r.left; if (x.n <= 0) shelf[slot] = null;
     ROOM.bought = (ROOM.bought || 0) + 1;
     const item = GOODS[r.g] && GOODS[r.g].item;
@@ -358,7 +329,10 @@ async function bakeMenu(rt) {
     if (!ing.length) { await say(rt, "No ingredients. Feldman's Wholesale Depot sells them — one box bakes four."); return; }
     const i = await rt.choose("🔥 The oven", "Bake what?", ing.map(({ x }) => `${GOODS[x.g].emoji} ${GOODS[x.g].name} (makes ${BAKE.perBatch})`).concat(["‹ Back"]));
     if (i < 0 || i >= ing.length) return;
+    if (rt.lulu && rt.lulu.act) rt.lulu.act("reach");
+    oven(true);
     const stars = await bakeGame();
+    oven(false);
     API.bakeDone(c.id, ing[i].k, stars);
     ROOM.last = { stars };
     await say(rt, ["Edible. Technically. ⭐", "Not bad at all! ⭐⭐", "PERFECT. Bubbe would weep. ⭐⭐⭐"][Math.max(0, Math.min(2, stars - 1))]);

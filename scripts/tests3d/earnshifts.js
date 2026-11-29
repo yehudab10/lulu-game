@@ -1,5 +1,5 @@
 // 💰 ci/earn stage 2 — 🕐 SHIFTS: a HELP WANTED sign by the door of each shift place in town (the pizza shop, the
-// makolet, City Hall); ✋ it → the boss asks → a timed task (one objective chip + a beacon) → 100–140 coins by speed.
+// makolet, City Hall); ✋ it → the boss asks → a timed task (one objective chip + a beacon) → SHIFT.pay coins by speed.
 // Late → no pay and the day's shift isn't used up. 3 a real day across all places, 1 at each. 📱 💼 Jobs › Shifts.
 const Q = "&enable=town,world,foot,earn,homes,phone,hustle,day";
 module.exports = {
@@ -42,6 +42,8 @@ module.exports = {
       await t.shot("sign");
     });
 
+    const [LO, HI] = await g(`ctx.earn.debug.PAY.SHIFT`);
+    await g(`ctx.earn.debug.firstJob(true)`);          // (today's 🌅 first-job bonus is checked in earnjobs)
     await step("boxes", async () => {
       const c0 = await coins();
       t.check("the makolet shift starts", await g(`${SH}.start("makolet")`));
@@ -56,7 +58,7 @@ module.exports = {
         await at(dr.x, dr.z); await t.frames(3);
       }
       const c1 = await coins();
-      t.check(`…all 4 in: paid 100–140 (+${c1 - c0})`, c1 - c0 >= 100 && c1 - c0 <= 140 && !(await g(`${SH}.cur`)));
+      t.check(`…all 4 in: paid ${LO}–${HI} (+${c1 - c0})`, c1 - c0 >= LO && c1 - c0 <= HI && !(await g(`${SH}.cur`)));
       t.check("…the chip is gone", await t.L(`!document.querySelector(".earn-chip")`));
       t.check("…1 shift a day at this place", (await g(`${SH}.left("makolet")`)) === 0 && (await g(`${SH}.left()`)) === 2);
       t.check("…its sign now says so", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /NO SHIFTS LEFT/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));
@@ -81,7 +83,7 @@ module.exports = {
       t.check("the pizza shift starts (2 houses)", await g(`${SH}.start("pizza")`));
       for (let k = 0; k < 2; k++) { const d = await g(`${SH}.cur.target`); await at(d.x, d.z); await t.frames(3); }
       const c1 = await coins(), got = c1 - c0 - item;
-      t.check(`both pies delivered: +${got} (100–140)`, got >= 100 && got <= 140);
+      t.check(`both pies delivered: +${got} (${LO}–${HI})`, got >= LO && got <= HI);
       t.check(`…and it ticks Ima's "side job" (+${item})`, await g(`ctx.day.done("job")`));
       await g(`(ctx.day.debug.S.active = false, true)`);
     });
@@ -90,7 +92,7 @@ module.exports = {
       await g(`(${SH}.start("cityhall"), true)`);
       for (let k = 0; k < 3; k++) { const d = await g(`${SH}.cur && ${SH}.cur.target`); if (!d) break; await at(d.x, d.z); await t.frames(3); }
       t.check("3 shifts today: that's all", (await g(`${SH}.left()`)) === 0 && !(await g(`${SH}.start("pizza")`)));
-      t.check("ledger: 3 shifts, 300–420 coins", await g(`(() => { const L = ${SH}.debug.ledger(); return L.n === 3 && L.coins >= 300 && L.coins <= 420; })()`));
+      t.check(`ledger: 3 shifts, ${3 * LO}–${3 * HI} coins`, await g(`(() => { const L = ${SH}.debug.ledger(); return L.n === 3 && L.coins >= ${3 * LO} && L.coins <= ${3 * HI}; })()`));
     });
 
     await step("jobs card", async () => {
