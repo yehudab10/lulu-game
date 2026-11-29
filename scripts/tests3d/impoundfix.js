@@ -116,6 +116,33 @@ module.exports = {
       t.check("…and back out: the same squeeze", await g(`!!(${D}.BR.run && ${D}.BR.run.sq && ${D}.BR.run.sq.dir === "out")`));
       await t.until(`!${DU}.BR.run && __lulu3d.ctx.foot.phase === "walk"`, "out on the pavement, walking", 6000);
     });
+    // ════ ARREST: seen twice → Bruno's "STOP!" → the chase → caught ON FOOT outside the gate: arrested where she stands ════
+    if (want("arrest")) await step("arrest", async () => {
+      await highway();
+      await g(`(ctx.cars.leaveAt("orange", { kind: "impound", town: "lakewood", why: "tow" }), ${D}.SAVE.chaseDay = "", true)`);
+      if (!await toLot("lakewood")) return;
+      await t.frames(20);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__arr = []; m.on("law:arrestScene", e => __arr.push(Object.assign({ frame: __lulu3d.frames, carVis: __lulu3d.ctx.car.obj.visible, drv: !!(__lulu3d.ctx.car.driver && __lulu3d.ctx.car.driver.visible) }, e))); m.on("state", e => { if (e.to === "lawArrest") __arr.push({ state: true, carVis: __lulu3d.ctx.car.obj.visible, drv: !!(__lulu3d.ctx.car.driver && __lulu3d.ctx.car.driver.visible), fx: __lulu3d.ctx.foot.pos ? 1 : 0 }); }); return true; })`);
+      const P = await g(`(() => { const p = ctx.impound.panel(), sp = ctx.civic.spot("impound"); return { x: p.x, z: p.z, nx: sp.nx, nz: sp.nz }; })()`);
+      await standAt(P.x + P.nx * 1.5, P.z + P.nz * 1.5); await t.frames(10);
+      await t.tap(0);
+      await t.until(`!!${DU}.BR.run && !${DU}.BR.run.sq`, "arrest: in", 6000);
+      await g(`(${D}.BR.run.grace = 0, ${D}.BR.force.seen = "guard", true)`);
+      await t.until(`${DU}.log.some(e => e.ev === "breakin" && e.phase === "look")`, "arrest: Bruno's look", 8000);
+      await g(`(${D}.BR.meter = 0, true)`);
+      await t.until(`${DU}.log.some(e => e.ev === "breakin" && e.phase === "chase")`, "arrest: seen again → STOP!", 8000);
+      await g(`(${D}.BR.force = {}, true)`);
+      // she stands still on the pavement: the cop on foot catches her
+      const at = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`);
+      if (!await t.until(`__lulu3d.state === "lawArrest"`, "arrest: caught on foot", 60000)) return;
+      await t.frames(30);
+      const a = await t.L(`window.__arr`), sc = a.find(e => e.onFoot != null) || {}, st = a.find(e => e.state) || {};
+      t.check("arrested ON FOOT, standing where she was caught (not popped into a car first)", sc.onFoot && sc.standing && Math.hypot((sc.x || 0) - at.x, (sc.z || 0) - at.z) < 6, JSON.stringify(sc));
+      t.check("…no car of hers appears with her at the wheel (her car's in the impound)", !st.drv && !sc.drv && !(await g(`ctx.car.obj.visible && ctx.car.driver && ctx.car.driver.visible`)), JSON.stringify({ st, sc }));
+      await pic("on-foot-arrest");
+      await t.L(`import("./js/core/dialog.js").then(m => { if (m.isOpen()) m.closeDialog(); })`);
+    });
+
     // ════ FAIR: a careful player (a bot that only uses the stick + ✋, like a person) wins most first tries of the day ════
     if (want("fair")) await step("fair", async () => {
       await t.L(`window.__impBot = (() => {
