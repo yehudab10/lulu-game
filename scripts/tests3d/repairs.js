@@ -67,14 +67,14 @@ async function body(t, pages) {
 
   // ── AGAIN: hit it mid-job ──
   const was = await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); return { until: r.until, n: r.n }; })()`);
-  await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); return !!ctx.repairs.note({ kind: r.kind, key: r.key, since: ${NOW}, until: ${NOW} + 30000, at: r.at, data: r.data }); })()`);
+  await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); return !!ctx.repairs.note({ kind: r.kind, key: r.key, since: ${NOW}, until: r.until + 30000, at: r.at, data: r.data }); })()`);
   await t.frames(10);
   const ag = await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); return { n: r.n, until: r.until, phase: ctx.repairs.phaseOf(r), scene: !!ctx.repairs.scene, again: ctx.repairs.debug.R.stats.again }; })()`);
   t.check("smashed again mid-job: the clock restarts, the crew stays on the job", ag.n === was.n + 1 && ag.phase === "work" && ag.scene, JSON.stringify({ was, ag }));
   // rate limit: three more agains in a row → only up to the cap count
   for (let k = 0; k < 4; k++) await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); ctx.repairs.note({ kind: r.kind, key: r.key, since: ${NOW}, until: r.until + 5000, at: r.at }); return true; })()`);
   const capped = await g(`ctx.repairs.get(${JSON.stringify(hy.key)}).n`);
-  t.check(`…smashing again is rate-limited (${capped} ≤ ${1 + 3})`, capped <= 4, String(capped));
+  t.check(`…smashing again is rate-limited (${capped} ≤ ${1 + 3})`, capped === 4, String(capped));
   await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); r.until = ${NOW} + 6000; return true; })()`);
   if (!await t.until(`(() => { const r = __lulu3d.ctx.repairs.get(${JSON.stringify(hy.key)}); return !r || r.fixed; })()`, "fixed at until", 30000)) return;
   const fx = await g(`(() => { const p = ctx.streets.debug.PROPS.all.find(q => q.key === ${JSON.stringify(hy.key)}); return p && { state: p.state, spent: p.spent }; })()`);
