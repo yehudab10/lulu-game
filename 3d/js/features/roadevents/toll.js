@@ -17,6 +17,9 @@ import * as A from "../../audio.js";
 import { PAY, SPAWN_CONFIG, TOLL_LINES, TOLL_CRASH } from "./config.js";
 import { defineEvent, inc, live, count } from "./state.js";
 import { K, M, need, place, pt, rnd, pick, claimSlot, reserve, makePiece, cloneOwn, findNodes, funnels, solid, bubble, sfx, stat, roadPaint, builtEnd, personColors, models } from "./common.js";
+import { LAP } from "../../world.js";
+/** The smashed toll arms waiting for the Thruway crew (repairs' "tollarm" recipe — shared.js): key → put a new arm on. */
+export const TOLL_FIX = new Map();
 
 export const TOLL_LANES = [2.3, 6.5, 10.7];
 const ISLANDS = [0.2, 4.4, 8.6, 12.8];
@@ -189,7 +192,21 @@ export async function spawnToll(opts = {}) {
         bt.smashed = true;
         const car = ctx.car;
         const slow = car.speed < 4;
-        const arm = bt.arm;
+        const arm = bt.arm, pivot = arm.parent, p0 = arm.position.clone(), q0 = arm.quaternion.clone(), rz = arm.rotation.z;
+        // 🔧 a way back to normal (features/repairs): the toll authority's truck brings a new arm (and the lane closes again)
+        if (ctx.repairs && ctx.repairs.damage && ctx.enabled("repairs")) {
+            const lapS = ((Math.round(s) % LAP) + LAP) % LAP, key = "ta:" + lapS + ":" + bt.i;
+            TOLL_FIX.set(key, () => {
+                if (!pivot) return;
+                const fresh = models[K("toll_arm")].clone();
+                fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.rotation.z = rz;
+                pivot.add(fresh);
+                bt.arm = fresh; bt.smashed = false;
+                const j = funnel.lanes.indexOf(TOLL_LANES[bt.i]);
+                if (j >= 0 && !bt.open) funnel.lanes.splice(j, 1);
+            });
+            try { ctx.repairs.damage("tollarm", key, { s: lapS, d: (bt.d0 + bt.d1) / 2 }, {}); } catch (e) { console.error("[roadevents] toll repair", e); }
+        }
         const wp = arm.getWorldPosition(new THREE.Vector3());
         const wq = arm.getWorldQuaternion(new THREE.Quaternion());
         arm.parent.remove(arm);

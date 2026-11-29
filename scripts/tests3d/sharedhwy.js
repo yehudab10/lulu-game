@@ -155,6 +155,8 @@ async function body(t, pages) {
     t.check("A2: her screen parks the planned wreck / breakdown on the shoulder (stopped, off the lanes)", ok, ok ? "" : JSON.stringify({ wk, log: await g(`ctx.roadevents.party.log.slice(-3)`), near: await g(`ctx.traffic.cars.filter(c => Math.abs(c.s - ${wk[1]}) < 40).map(c => [c.kind, Math.round(c.s), +c.d.toFixed(1), +c.speed.toFixed(1)])`) }));
     await g(PLACE(b0[0], b0[1])); await g(PARK); await A.frames(10);
   }
+  t.check("🔧 the highway's repair crews are registered (tow truck / pull-away, railroad gate arm, toll arm)", await g(`["hwytow", "hwyleave", "gatearm", "tollarm"].every(k => ctx.repairs.debug.R.recipes.has(k))`));
+  t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
   const wdA = await g(`(() => { const ny = new Date(new Date(ctx.worldClock.now()).toLocaleString("en-US", { timeZone: "America/New_York" })); return [Math.abs(ctx.worldDate() - ny), ctx.worldDate().getHours()]; })()`);

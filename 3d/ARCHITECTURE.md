@@ -513,6 +513,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   car she flagged for a ride: the driver pulls away (`hwyleave`). `traffic.js` `endClaim` ends the claim then; its slot waits
   out of sight to rejoin the conveyor (`PT.towed`). A car somebody drove off (jacked) clears its record — no tow for an
   empty spot. The same record from the claim's own times on every screen: 0 messages. Without repairs: the old expiry.
+  The road's own breakables too: a 🚂 crossing's gate arm she ran (`train.js` `GATE_FIX`, key `ga:<lap m>:<l|r>`) — the
+  railroad's van fits a new one — and a 🎫 toll arm (`toll.js` `TOLL_FIX`, `ta:<lap m>:<booth>`) — the toll authority's truck
+  brings a new arm and the lane closes again; recipes `gatearm` / `tollarm` in `roadevents/shared.js` (local records for
+  now: the smash is her screen's; the room-memory notes make them everyone's in stage E2).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
