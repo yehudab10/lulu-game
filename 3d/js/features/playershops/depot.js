@@ -102,3 +102,5 @@ async function talk() {
     } finally { D.busy = false; }
 }
 export { D as DEPOT_STATE, talk as depotTalk };
+/** (tests) where the ✋ stands at the depot she's near → { x, z } | null */
+export const depotSpotAt = () => (D.at ? spotOf(D.at) : null);
