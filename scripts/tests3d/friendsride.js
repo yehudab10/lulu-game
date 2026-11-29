@@ -49,6 +49,16 @@ async function drive(P, s, d) {
   return P.until(`ctx.mp && ctx.mp.connected && ctx.mp.room === "lobby"`, `${P.label}: online (everyone)`, 120000);
 }
 
+// (why no RIDE: who B sees, who B knows is whose)
+async function diag(A, B) {
+  const a = await A.game(`({ my: ctx.mp.myId, room: ctx.mp.room, st: ctx.state, car: [ctx.car.pos.x, ctx.car.pos.z], party: !!ctx.party.active })`);
+  const b = await B.L(`import("./js/features/friends/bell.js").then(bl => { const ctx = __lulu3d.ctx, P = ctx.mp._debug.peers; return { my: ctx.mp.myId, room: ctx.mp.room, st: ctx.state, ph: ctx.foot.phase, f: ctx.foot.pos ? [ctx.foot.pos.x, ctx.foot.pos.z] : null, party: !!ctx.party.active,
+    peers: Object.keys(P).map(k => { const p = P[k]; return { k, id: p.id, on: !!p.onScreen, m: p.m, in: p.in, w: [p.ws, p.wd], fid: bl.fidByMp(p.id || k) }; }),
+    seen: [...bl.seen].map(([f, v]) => ({ f: f.slice(0, 6), on: v.on, m: v.m, age: Date.now() - v.at })),
+    want: ctx.together.debug.ride.S.want, cars: ctx.together.debug.ride.friendCars() }; })`);
+  return { a, b };
+}
+
 async function body(t, pages) {
   const A = hostPage(t);
   if (!await drive(A, S_A, 5.25)) return;
@@ -93,7 +103,7 @@ async function body(t, pages) {
   await A.game(CAR_AT(S_A, 5.25)); await A.frames(20);
   if (await B.game(`ctx.state !== "footRun"`)) { await B.game(`(ctx.foot.start("parked", { noIntro: true }), true)`); await B.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "B: on foot again", 30000); }
   await nextToA();
-  await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH again", 60000);
+  if (!await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH again", 60000)) console.log("   diag:", JSON.stringify(await diag(A, B)));
   await B.game(`(ctx.together.debug.ride.S.near && ctx.together.debug.ride.ride(ctx.together.debug.ride.S.near), true)`);
   const asked = await A.until(`ctx.friends.joinAsks().length === 1`, "A: B's ask (one chip)", 60000);
   await A.frames(4);
@@ -112,7 +122,7 @@ async function body(t, pages) {
   await A.game(CAR_AT(S_A, 5.25)); await A.frames(20);
   if (await B.game(`ctx.state !== "footRun"`)) { await B.game(`(ctx.foot.start("parked", { noIntro: true }), true)`); await B.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "B: on foot again", 30000); }
   await nextToA();
-  await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH (nobody)", 60000);
+  if (!await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH (nobody)", 60000)) console.log("   diag:", JSON.stringify(await diag(A, B)));
   const r = await B.L(`import("./js/features/together/hopfriend.js").then(m => m.rideDebug.S.near ? m.rideDebug.ride(m.rideDebug.S.near) : "none")`);
   await B.frames(20);
   t.check("A = nobody: B isn't let in (no group), she's told in one line", r === false && !(await B.game(`ctx.party.active`)), String(r));
