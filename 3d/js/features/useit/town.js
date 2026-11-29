@@ -57,7 +57,7 @@ function atmScreen(sp, coins) {
 addUse({ id: "atm", short: "ATM", label: "🏧 CHECK BALANCE", find: atmSpot, act(c) {
     const coins = Math.floor(wallet.coins || 0);
     let lit = false;
-    useAt(c, { g: "tap", at: 0.3, dur: 2.6, kind: "screen",
+    useAt(c, { g: "reach", at: 0.3, dur: 2.6, kind: "screen",
         beat(t) { if (!lit && t > 0.7) { lit = true; atmScreen(c.sp, coins); } },
         end(o) {
             if (atmMesh) atmMesh.removeFromParent();

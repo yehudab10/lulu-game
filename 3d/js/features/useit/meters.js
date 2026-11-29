@@ -90,7 +90,7 @@ function spot() {
 addUse({ id: "meter", short: "METER", label: c => (paidNow(c.m.key) ? "🪙 TOP UP THE METER · 1 💰" : "🪙 FEED THE METER · 1 💰"), find: spot, act(c) {
     const F = ctx.foot.debug && ctx.foot.debug.F, o0 = F && F.lulu && F.lulu.obj;
     if (!wallet.spend || !wallet.spend(1)) { if (o0 && ctx.foot.say) ctx.foot.say(o0, pick(LBROKE), 2.2); return; }
-    useAt(c, { g: "tap", at: 0.25, dur: 1.5, kind: "buy",
+    useAt(c, { g: "reach", at: 0.25, dur: 1.5, kind: "buy",
         beat(t) { if (t > 0.7 && !c.done) { c.done = true; M.paid.set(c.m.key, Math.max(ctx.time, M.paid.get(c.m.key) || 0) + METER.secs); recolor(); } },
         end(o) {
             if (!o) return;

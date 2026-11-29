@@ -44,7 +44,7 @@ const say = (o, text) => { if (o && ctx.foot.say) ctx.foot.say(o, text, 2.6); };
 addUse({ id: "mailbox", short: SHORT.mailbox, label: NAMES.mailbox, find: () => nearest("mailbox"), act(c) {
     envGeo = envGeo || new THREE.BoxGeometry(0.22, 0.02, 0.14); envMat = envMat || new THREE.MeshStandardMaterial({ color: "#FAFAFA" });
     const env = new THREE.Mesh(envGeo, envMat); env.visible = false; ctx.scene.add(env);
-    use(c, { g: "place", at: 0.3, dur: 1.5, kind: "post",
+    use(c, { g: "reach", at: 0.3, dur: 1.5, kind: "post",
         beat(t, o) { const k = Math.min(1, Math.max(0, (t - 0.35) / 0.45)); env.visible = t > 0.35 && k < 1;
             env.position.set(o.position.x + (c.px - o.position.x) * k, 1.0 + 0.1 * k, o.position.z + (c.pz - o.position.z) * k); env.rotation.y = o.rotation.y; },
         end(o) { env.removeFromParent(); if (!o) return; say(o, pick(L.mailbox)); emit("useit:post", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("mailbox", "Your first letter posted"); } });
@@ -54,7 +54,7 @@ addUse({ id: "paper", short: SHORT.newsbox, label: NAMES.newsbox, find: () => ne
     const F = footF();
     if (!wallet.spend || !wallet.spend(1)) { say(F && F.lulu && F.lulu.obj, pick(L.broke)); return; }
     let shown = false;
-    use(c, { g: "place", at: 0.3, dur: 2.2, kind: "buy",
+    use(c, { g: "reach", at: 0.3, dur: 2.2, kind: "buy",
         beat(t) { if (t > 1.0 && !shown) { shown = true; const P = footF(); if (P && P.lulu && P.lulu.act) P.lulu.act("show"); } },
         end(o) { if (!o) return; say(o, "📰 " + pick(L.paper)); emit("useit:paper", {}); emit("stat", { id: "useitPapers", n: 1 }); if (ctx.earn && ctx.earn.first) ctx.earn.first("paper", "Your first newspaper"); } });
 } });
@@ -67,7 +67,7 @@ addUse({ id: "payphone", short: SHORT.phonebooth, label: NAMES.phonebooth, find:
     const F = footF();
     if (!wallet.spend || !wallet.spend(1)) { say(F && F.lulu && F.lulu.obj, pick(L.broke)); return; }
     let said = false;
-    use(c, { g: "place", at: 0.3, dur: 3.2, talk: true, kind: "ring",
+    use(c, { g: "reach", at: 0.3, dur: 3.2, talk: true, kind: "ring",
         beat(t, o) { if (t > 0.9 && !said) { said = true; say(o, pick(L.ima)); } },
         end(o) { if (!o) return; emit("useit:call", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("payphone", "Your first call from a payphone"); } });
 } });
