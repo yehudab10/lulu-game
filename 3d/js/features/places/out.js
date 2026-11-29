@@ -152,7 +152,8 @@ export function walkOut({ door = "precinct", car = false, reason = "copWalk", li
             if (ctx.world.prebuild) ctx.world.prebuild(P.s);
         } else if (!inTown() || ctx.town.id !== P.id) {
             if (inTown()) ctx.town.leave("reset");
-            if (!ctx.town.enter({ town: P.id, exitS: P.exitS, speed: 0 })) return false;
+            // (quiet: she's simply there, out of the door — no "WELCOME TO …" card on the way out of a cell / the ER)
+            if (!ctx.town.enter({ town: P.id, exitS: P.exitS, speed: 0, quiet: true })) return false;
         }
         // (by P, not STAY: a dissolve runs this after STAY.place is cleared)
         const sp = P.hw ? hwSpot(door, P) : ctx.civic.spot(door);
