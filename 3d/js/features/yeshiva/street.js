@@ -19,7 +19,7 @@ import { STARE, OTD, MOM, PASS } from "./data.js";
 const lakewood = () => !!(ctx.town && ctx.town.active && ctx.town.id === "lakewood");
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
 const night = () => (force.night != null ? force.night : (ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0));
-const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const dayKey = () => { const d = (ctx.worldDate ? ctx.worldDate() : new Date()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
 const chance = (id, p) => force.always ? true : (hash(dayKey() + id) % 100) / 100 < p;     // (a stable "sometimes" for the real day)
 

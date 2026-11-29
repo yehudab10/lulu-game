@@ -8,8 +8,8 @@ import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE } from "./data.js";
 
 const WEEK0 = Date.UTC(2026, 0, 4);
 /** The real week number (COMING SOON's sign changes each one). */
-export const weekNo = (d = new Date()) => Math.max(0, Math.floor((d.getTime() - WEEK0) / (7 * 864e5)));
-export const soonLines = (d = new Date()) => ["COMING SOON", SOON[weekNo(d) % SOON.length]];
+export const weekNo = (d = (ctx.worldDate ? ctx.worldDate() : new Date())) => Math.max(0, Math.floor((d.getTime() - WEEK0) / (7 * 864e5)));
+export const soonLines = (d = (ctx.worldDate ? ctx.worldDate() : new Date())) => ["COMING SOON", SOON[weekNo(d) % SOON.length]];
 
 const PLAIN = {
     lease: { bg: "#FFFDE7", fg: ["#B71C1C", "#5D4037"] }, soon: { bg: "#FFF8E1", fg: ["#BF360C", "#5D4037"] },

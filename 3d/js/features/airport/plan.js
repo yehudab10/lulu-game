@@ -256,6 +256,7 @@ export function geometry(E) {
         const low = cars.length % 2 === 0;
         cars.push({ f, r: row.r, face: row.face, key, color: PAINTS[Math.floor(rnd() * PAINTS.length)], low });
         addA(f, row.r - 1.2, 1.15, "car", low); addA(f, row.r + 1.2, 1.15, "car", low);
+        cars[cars.length - 1].cols = col.slice(-2);          // (ci/jfkcars: borrow.js switches them off once she drives it away)
     }
     // the guardrails along both roads to the highway (outside the landside): posts every 3 m
     const rails = [];

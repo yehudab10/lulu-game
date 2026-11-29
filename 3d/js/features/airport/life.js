@@ -91,11 +91,13 @@ export function makeVehicles(G, scene) {
             // knocked by her car: it slides + spins like a traffic car, then the driver collects himself and eases back
             // into his lane (its place round the loop waits for it; the ones behind queue)
             if (c.hit) { tickHit(c, dt); continue; }
+            // (ci/jfkcars — borrow.js: handed over as a real traffic car while she's beside it / driven away for good)
+            if (c.lifted || c.gone) { c.speed = 0; continue; }
             let want = Math.abs(vv - VL.stops.taxiHead) < 140 || Math.abs(vv - vS) < 120 ? VEH.kerbSpeed : VEH.speed;
             // the vehicle ahead in the same lane
             let gap = 1e9;
             for (const o of cars) {
-                if (o === c) continue;
+                if (o === c || o.gone) continue;
                 let d = (((o.v - c.v) % Lv) + Lv) % Lv;
                 if (d <= 0 || d > 60) continue;
                 if (Math.abs(lat(o, ((o.v % Lv) + Lv) % Lv) - lat(c, vv)) > 2) continue;
@@ -112,6 +114,7 @@ export function makeVehicles(G, scene) {
                 }
             };
             if (c.kind === "shuttle") stopAt(vS, VEH.dwellShuttle, "shuttle"); else stopAt(VL.stops.taxiHead, VEH.dwellTaxi, "taxi");
+            if (c.hold != null) want = Math.min(want, c.hold);     // (borrow.js: she HAILED it — it pulls up beside her)
             if (c.atStop) {
                 c.wait -= dt;
                 want = 0;
@@ -147,7 +150,20 @@ export function makeVehicles(G, scene) {
         taxi.finish(); bus.finish();
         // (her car meets them through V.collide — an actor, like a traffic car; the circles in the chunk are foot's only)
         const walking = onFoot();
-        for (const d of dyn) d.off = !walking;
+        for (const d of dyn) d.off = !walking || !!d.away;
+    };
+    /** ci/jfkcars (borrow.js): take vehicle c off the loop's drawing + colliders (a real traffic car stands in for it, or
+     *  she drove it away: `gone`) / put it back where it stood. */
+    V.hide = (c, gone = false) => {
+        c.lifted = true;
+        if (gone) { c.gone = true; for (const cc of c.col) cc.away = true; }      // (a stand-in keeps them: foot walks round it)
+        _m4.makeScale(0, 0, 0); (c.kind === "taxi" ? taxi : bus).set(c.i, _m4); (c.kind === "taxi" ? taxi : bus).finish();
+    };
+    V.show = c => {
+        if (c.gone) return;
+        c.lifted = false; c.speed = 0;
+        for (const cc of c.col) cc.away = false;
+        place(c); (c.kind === "taxi" ? taxi : bus).finish();
     };
     function place(c) {
         _m4.compose(_v3.set(c.x, 0, c.z), _q.setFromAxisAngle(_up, c.h), _one);
@@ -185,6 +201,7 @@ export function makeVehicles(G, scene) {
         const ph = player.h, pfx = Math.sin(ph), pfz = Math.cos(ph);
         let best = null;
         for (const c of cars) {
+            if (c.lifted || c.gone) continue;
             const dx0 = c.x - player.pos.x, dz0 = c.z - player.pos.z;
             if (dx0 * dx0 + dz0 * dz0 > 144) continue;
             const spec = KERB_HIT[c.kind], cfx = Math.sin(c.h), cfz = Math.cos(c.h);

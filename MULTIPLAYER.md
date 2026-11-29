@@ -1,5 +1,16 @@
 # Lulu's Road Trip — SHARED ROAD (multiplayer) spec
 
+> **Everything is multiplayer-viewable** (AGENTS.md golden rule 11; owner 2026-11-29). Online, everything a player does
+> or causes is visible to the players near her, friends and strangers alike — unless it's her own result (coins, a
+> ticket, a line said to her) or would let someone hurt her. New features ship multiplayer-viewable or say why not.
+>
+> | way | for | costs | call |
+> |---|---|---|---|
+> | (a) world clock + place | scenery, schedules, who's where in a room, the road's events | **0 messages** | `ctx.worldClock.now()` (while `ctx.mp.worldSky.on()`), `ctx.party.worldPlan.rng(key)` / `.h01(key, k)` / `.seeded(key, fn)`, `ctx.worldDate()` — never for Shabbos / holidays (her own date) |
+> | (b) a field on her update | ONE player's business shown to bystanders as puppets (an encounter, a tow truck on its way, a job in progress) | **0 messages**, ≤ 3 things × ~20 bytes on the update she already sends | `ctx.mp.showMine(kind, { traffic: true })` for her own `ctx.traffic` cars of that kind, or `{ source: () => [{ x, z, h }], model, colors, bar }` — drawn as baked puppets within 110 m (`net.js` `ENC_REG`, `ghosts.js` `encTick`); harmless: no collisions, nothing to earn |
+> | (c) a small reliable event | a one-time change others must see (a claim, a jack, entering a room) | 1 message each — keep it to a few a player-hour | `ctx.mp.event(k, d)` → `mp:event` everywhere near |
+> | (d) the relay's claims + notes | who's first (one robber, one catcher), things that should outlast a visit (a smashed prop, a pulled-over car) | 1 message per take / hold / note | `c` / `m` (§ Steps 4 + 5; keys `a-z0-9:_` ≤ 32; only while `ctx.worldClock.flags.claims` / `.memory` is 1) + a `ctx.repairs.note(...)` record so it gets mended on screen, never silently reset |
+
 ## Design
 "Shared Road" is a **presence layer**, not shared physics. Online players
 broadcast tiny state heartbeats; nearby players render in your world as
@@ -435,7 +446,11 @@ offline, or on an old relay, everything below falls back to how it was.
   ≤ 2 live claims on her state, for whoever arrives after the event). The planned road events (stands, cones, potholes,
   animals, walkers…) come from the world's road plan — the same at the same lap metre for everyone, nothing sent; so do
   the 🚂 crossings (a world-clock timetable), the 🎫 tolls (seeded open booths) and the 📸 speed traps, and 🚓 cruisers drive
-  in the shared traffic (a `cop` kind). Shared cars queue at the road's stops and merge through its funnels.
+  in the shared traffic (a `cop` kind). Shared cars queue at the road's stops and merge through its funnels. Shared
+  everything (step A): the world plan's cameos + payphones / job boards, school buses / ambulances / steamrollers / drunk
+  drivers in the world's traffic, wrecks + breakdowns on the shoulder — all nothing sent. Her encounter's cars (a rager,
+  gang cars, a crooked cop, a getaway car, the cab's mark, Avigail's coupe) ride on her update as `d.ec` (≤ 3 ×
+  `[kind index, dx×10, dz×10, heading×100]`; kinds: net.js `ENC_KINDS`) → puppets on the screens near her.
 - **🌍 One street for everyone** (`ci/sharedtowns`, the town half): online in a town (no group) the townsfolk, the geese,
   the e-bikes, the ambient minivans by the ramp, the homes' porch sitters and Midwood's trains come from the world seed +
   the world clock (`features/town/shared.js`; ARCHITECTURE › One street for everyone online) — nothing sent.
@@ -451,7 +466,7 @@ offline, or on an old relay, everything below falls back to how it was.
 | the game | `features/multiplayer/place.js` (room naming, the listener + bridge sockets), `net.js` (place mode: peers keyed by room / sid, prune on hello, splits on 4001, the kill switch back to `lobby`); `ctx.mp.room` stays `"lobby"` for the rest of the game, `ctx.mp.placeRoom` names the place room |
 | budget | the lobby bridge (every 0.5 s + honks while an old copy is in the lobby, else every 10 s) + ≈ +15 % for new connections at highway speed (one per room change, ~3 per 2 km); listening itself is free |
 
-### Steps 4 + 5 — claims + room memory (`ci/oneserver-claims`; flags `claims` / `memory`, both 0 until the game side lands)
+### Steps 4 + 5 — claims + room memory (`ci/oneserver-claims`; flags `claims` / `memory` — ON since 2026-11-29; game side `features/multiplayer/memory.js`)
 
 Both ride on the room socket a player already has (any room, place rooms first). The relay only referees "who's first"
 and keeps small notes — coins / pay splits stay the game's own rules. Code: `server/world.mjs` › `RoomWorld` (shared by

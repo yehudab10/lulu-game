@@ -1,0 +1,271 @@
+// features/earn/shifts.js — 🕐 SHIFTS (ci/earn stage 2): a short paid shift at a real place in town. A HELP WANTED
+// sign stands by the door of each shift place (SHIFTS in data.js — the pizza shop, the makolet, City Hall); ✋ it → the
+// boss asks → a timed task with one objective chip (what's next · the time left · how far) and a beacon. Done in time
+// → SHIFT.pay[0]…[1] coins (the faster, the more). Late, a chase, leaving town → no pay, and the day's shift isn't used.
+// Also a card in 📱 💼 Jobs (how many are left today; "Show me" pings the place). No new button, no pop-up.
+// Golden rule 5: SHIFT.perDay a real day across all places, SHIFT.perPlace at each. Solo pay — with friends each player
+// works her own shift. Never in Dina's mode; asleep in ?test unless &enable=earn.
+import * as THREE from "three";
+import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import { addCoins } from "../../core/driving.js";
+import { choose } from "../../core/dialog.js";
+import * as H from "../../hud.js";
+import { beacon, hideBeacon } from "../openworld/marks.js";
+import { JOB_EXTRAS } from "../phone/apps.js";
+import { SHIFT, SHIFTS } from "./data.js";
+
+const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
+const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function ledger() { const k = dayKey(); if (!E.sh || E.sh.d !== k) E.sh = { d: k, n: 0, by: {}, coins: 0 }; return E.sh; }
+const inTown = () => !!(ctx.town && ctx.town.active);
+const townId = () => (inTown() && ctx.town.id) || null;
+const party = () => !!(ctx.party && ctx.party.active);
+const live = () => ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina";
+const onFoot = () => ctx.state === "footRun" && !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
+const herPos = () => (onFoot() ? ctx.foot.pos : ctx.car && ctx.car.pos);
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+const SH = { cur: null, chip: null, chipText: "", signs: new Map(), town: null, boxes: null, held: null };
+
+/** Shifts left today (all places) and at this place. */
+export function left(id = null) {
+    const L = ledger();
+    const all = Math.max(0, SHIFT.perDay - L.n);
+    return id ? Math.min(all, Math.max(0, SHIFT.perPlace - (L.by[id] | 0))) : all;
+}
+/** Why she can't start a shift now (null = she can). */
+function blocked(id) {
+    if (!live()) return "off";
+    if (SH.cur) return "You're already on a shift.";
+    if (!left()) return "That's all the shifts for today. Come back tomorrow.";
+    if (id && !left(id)) return "They don't need anyone else today. Try another place.";
+    if (!inTown()) return "Shifts are in town.";
+    if (party() && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns())) return "Not while you're in a party game.";
+    if (ctx.law && (ctx.law.chasing || ctx.law.wanted >= 2 || ctx.law.fugitive)) return "Lose the cops first.";
+    if (ctx.hustle && ctx.hustle.job) return "Finish your side job first.";
+    return null;
+}
+
+// ── the HELP WANTED signs (one small board per shift place in the town she's in) ─────────────
+let SIGN_TEX = null;
+function signTex() {
+    if (SIGN_TEX) return SIGN_TEX;
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 160;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, 256, 160);
+    g.strokeStyle = "#E65100"; g.lineWidth = 10; g.strokeRect(5, 5, 246, 150);
+    g.fillStyle = "#BF360C"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "bold 40px system-ui, sans-serif"; g.fillText("HELP", 128, 52); g.fillText("WANTED", 128, 98);
+    g.font = "bold 20px system-ui, sans-serif"; g.fillStyle = "#4E342E"; g.fillText("ask inside", 128, 136);
+    SIGN_TEX = new THREE.CanvasTexture(cv); SIGN_TEX.colorSpace = THREE.SRGBColorSpace;
+    return SIGN_TEX;
+}
+/** Where the sign + its ✋ stand for shift `id`: 2.4 m along the street from the place's door spot. */
+function signAt(id) {
+    const sp = inTown() && ctx.town.spot ? ctx.town.spot(SHIFTS[id].spot) : null;
+    if (!sp || sp.ux == null) return null;
+    return { x: sp.x + sp.ux * 2.4 + (sp.nx || 0) * 0.6, z: sp.z + sp.uz * 2.4 + (sp.nz || 0) * 0.6, sp };
+}
+function buildSigns() {
+    dropSigns();
+    if (!live() || !inTown() || !ctx.scene) return;
+    SH.town = townId();
+    for (const id of Object.keys(SHIFTS)) {
+        const at = signAt(id);
+        if (!at) continue;
+        const g = new THREE.Group();
+        // (a two-sided board on a post, facing both ways along the pavement — whoever walks by reads it)
+        const mat = new THREE.MeshBasicMaterial({ map: signTex() }), geo = new THREE.PlaneGeometry(0.9, 0.56);
+        const front = new THREE.Mesh(geo, mat), back = new THREE.Mesh(geo, mat);
+        front.position.set(0, 1.25, 0.035); back.position.set(0, 1.25, -0.035); back.rotation.y = Math.PI;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.0, 0.06), new THREE.MeshLambertMaterial({ color: "#5D4037" }));
+        post.position.y = 0.5;
+        g.add(post, front, back);
+        g.position.set(at.x, 0, at.z);
+        g.rotation.y = Math.atan2(at.sp.ux, at.sp.uz);
+        g.name = "ShiftSign_" + id;
+        ctx.scene.add(g);
+        SH.signs.set(id, { g, at });
+    }
+}
+function dropSigns() {
+    for (const s of SH.signs.values()) { ctx.scene && ctx.scene.remove(s.g); s.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    SH.signs.clear(); SH.town = null;
+}
+function nearSign(r = 2.4) {
+    const p = onFoot() ? ctx.foot.pos : null;
+    if (!p) return null;
+    let best = null, bd = r;
+    for (const [id, s] of SH.signs) { const d = Math.hypot(s.at.x - p.x, s.at.z - p.z); if (d < bd) { bd = d; best = id; } }
+    return best;
+}
+
+// ── the ✋ at the sign ─────────────────────────────────────────────────────
+const spot = {
+    r: 2.4, short: "SHIFT",
+    pos() { const id = live() && !SH.cur ? nearSign(4) : null; return id ? { x: SH.signs.get(id).at.x, z: SH.signs.get(id).at.z } : null; },
+    label() { const id = nearSign(4), S = id && SHIFTS[id]; return S ? (left(id) ? `${S.emoji} TAKE A SHIFT — ${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰` : `${S.emoji} NO SHIFTS LEFT TODAY`) : null; },
+    act() { const id = nearSign(4); if (id) offer(id); return true; },
+};
+on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });
+
+async function offer(id) {
+    const S = SHIFTS[id], why = blocked(id);
+    if (why) { H.toast(`${S.emoji} ${why}`, "", { key: "earn:shift" }); return false; }
+    const r = await choose(`${S.emoji} ${S.name}`, `${S.ask} (${SHIFT.pay[0]}–${SHIFT.pay[1]} 💰 — the faster, the more.)`, [`✅ Take the shift`, `Not now`]);
+    if (r !== 0 || blocked(id)) return false;
+    return start(id);
+}
+
+// ── a shift ───────────────────────────────────────────────────────────────
+/** Start shift `id` now (she's at the place). → true when it started. */
+export function start(id) {
+    const S = SHIFTS[id];
+    if (!S || blocked(id)) return false;
+    const at = signAt(id);
+    if (!at) return false;
+    const cur = { id, t: S.secs, n: 0, town: townId(), at, targets: [], carrying: false };
+    if (S.kind === "doors") {
+        const doors = ctx.homes && ctx.homes.doors ? ctx.homes.doors() : [];
+        const far = S.far || [20, 200];
+        const cands = doors.map(d => Object.assign({ dist: Math.hypot(d.ap.x - at.x, d.ap.z - at.z) }, d)).filter(d => d.dist >= far[0] && d.dist <= far[1]);
+        for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+        cur.targets = cands.slice(0, S.n).map(d => ({ x: d.ap.x, z: d.ap.z, name: d.name, id: d.id }));
+        if (cur.targets.length < S.n) { H.toast(`${S.emoji} No houses near enough for this one. Try another place.`, "", { key: "earn:shift" }); return false; }
+    } else {
+        const sp = at.sp;
+        cur.truck = { x: sp.x + (sp.nx || 0) * 3.2 - sp.ux * 3.5, z: sp.z + (sp.nz || 0) * 3.2 - sp.uz * 3.5 };
+        cur.door = { x: sp.x, z: sp.z };
+        placeBoxes(cur.truck, S.n);
+    }
+    SH.cur = cur;
+    H.toast(`${S.emoji} ${S.go}`, "gold", { key: "earn:shift", prio: 3 });
+    emit("earn:shift", { id, phase: "start" });
+    return true;
+}
+function target(cur = SH.cur) {
+    if (!cur) return null;
+    const S = SHIFTS[cur.id];
+    if (S.kind === "doors") { const t = cur.targets[cur.n]; return t ? { x: t.x, z: t.z, label: `${t.name}s' door` } : null; }
+    return cur.carrying ? { x: cur.door.x, z: cur.door.z, label: "the shop door" } : { x: cur.truck.x, z: cur.truck.z, label: "the truck" };
+}
+function end(why) {
+    const cur = SH.cur;
+    if (!cur) return 0;
+    const S = SHIFTS[cur.id];
+    SH.cur = null;
+    hideBeacon("earn:shift");
+    clearChip(); dropBoxes();
+    let pay = 0;
+    if (why === "done") {
+        const L = ledger();
+        L.n++; L.by[cur.id] = (L.by[cur.id] | 0) + 1;
+        const frac = Math.max(0, Math.min(1, cur.t / S.secs));
+        pay = Math.round(SHIFT.pay[0] + (SHIFT.pay[1] - SHIFT.pay[0]) * frac);
+        L.coins += pay;
+        saveSoon();
+        addCoins(pay, "earn:shift");
+        emit("stat", { id: "earnShifts", n: 1 });
+        H.toast(`${S.emoji} ${S.done} +${pay} 💰`, "gold", { key: "earn:shift", prio: 3 });
+    } else if (why === "late") H.toast(`${S.emoji} ${S.late}`, "", { key: "earn:shift", prio: 3 });
+    else if (why) H.toast(`${S.emoji} Shift's off: ${why}`, "", { key: "earn:shift", prio: 3 });
+    emit("earn:shift", { id: cur.id, phase: why === "done" ? "done" : "off", why, pay });
+    emit("earn:job", { kind: "shift", id: cur.id, phase: why === "done" ? "done" : "off", pay });
+    return pay;
+}
+
+// ── the boxes (kind "boxes"): a stack by the truck + the one she carries ──
+const BOX_GEO = new THREE.BoxGeometry(0.5, 0.36, 0.4), BOX_MAT = new THREE.MeshLambertMaterial({ color: "#C8A46E" });
+function placeBoxes(at, n) {
+    dropBoxes();
+    if (!ctx.scene) return;
+    const g = new THREE.Group();
+    for (let i = 0; i < n; i++) { const b = new THREE.Mesh(BOX_GEO, BOX_MAT); b.position.set((i % 2) * 0.55 - 0.27, 0.18 + Math.floor(i / 2) * 0.37, 0); g.add(b); }
+    g.position.set(at.x, 0, at.z); g.name = "ShiftBoxes";
+    ctx.scene.add(g);
+    SH.boxes = g;
+    SH.held = new THREE.Mesh(BOX_GEO, BOX_MAT); SH.held.visible = false; SH.held.name = "ShiftBoxHeld";
+    ctx.scene.add(SH.held);
+}
+function dropBoxes() {
+    if (SH.boxes && ctx.scene) ctx.scene.remove(SH.boxes);
+    if (SH.held && ctx.scene) ctx.scene.remove(SH.held);
+    SH.boxes = SH.held = null;
+}
+
+// ── the chip (one objective line: what's next · time · how far) ─────────
+function chipTick(cur) {
+    const def = ctx.states[ctx.state];
+    if (!def || !def.hud) { clearChip(); return; }
+    const S = SHIFTS[cur.id], t = target(cur), p = herPos();
+    const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
+    const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> · ${fmtT(cur.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
+    if (!SH.chip) { SH.chip = document.createElement("div"); SH.chip.className = "earn-chip day-chip"; H.hudSlot("left").appendChild(SH.chip); SH.chipText = "";
+        H.objective(SH.chip, { prio: H.OBJ.timed, id: "shift", icon: S.emoji, badge: ".ok" }); }
+    if (txt !== SH.chipText) { SH.chipText = txt; SH.chip.innerHTML = txt; }
+}
+function clearChip() { if (SH.chip) { SH.chip.remove(); SH.chip = null; SH.chipText = ""; } }
+
+hook("hud", dt => {
+    // the signs follow the town she's in
+    const tid = live() && inTown() ? townId() : null;
+    if (tid !== SH.town) { if (tid) buildSigns(); else dropSigns(); }
+    const cur = SH.cur;
+    if (!cur) return;
+    const S = SHIFTS[cur.id];
+    if (!live()) return void end(null);
+    if (townId() !== cur.town) return void end("you left town.");
+    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return void end("the cops are after you.");
+    if (ctx.state === "title") return void end(null);
+    const def = ctx.states[ctx.state];
+    if (def && def.hud && !ctx.dialogOpen) cur.t -= dt;
+    if (cur.t <= 0) return void end("late");
+    const t = target(cur), p = herPos();
+    if (t) beacon("earn:shift", t.x, t.z, "#FFA000", 1.2, 18);
+    chipTick(cur);
+    if (SH.held) {
+        SH.held.visible = cur.carrying && onFoot();
+        if (SH.held.visible) SH.held.position.set(ctx.foot.pos.x, 1.95, ctx.foot.pos.z);
+    }
+    if (!t || !p) return;
+    const reach = onFoot() ? SHIFT.reach : SHIFT.carReach;
+    if (S.kind === "boxes" && !onFoot()) return;           // (boxes are carried by hand)
+    if (Math.hypot(t.x - p.x, t.z - p.z) > reach) return;
+    if (S.kind === "doors") { cur.n++; H.toast(`${S.emoji} ${S.tick}`, "gold", { key: "earn:shiftTick" }); }
+    else if (!cur.carrying) { cur.carrying = true; if (SH.boxes && SH.boxes.children.length) SH.boxes.remove(SH.boxes.children[SH.boxes.children.length - 1]); }
+    else { cur.carrying = false; cur.n++; H.toast(`${S.emoji} ${S.tick}`, "gold", { key: "earn:shiftTick" }); }
+    if (cur.n >= S.n) end("done");
+});
+on("run:start", () => { if (SH.cur) end(null); });
+
+// ── 📱 💼 Jobs › Shifts (a card at the bottom — the phone stays one screen) ──
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+JOB_EXTRAS.push({
+    id: "earn:shifts",
+    html() {
+        if (!live()) return "";
+        const cur = SH.cur;
+        if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av">${S.emoji}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
+        const n = left();
+        let h = `<p class="lp-fine">🕐 Shifts in town · ${n ? `${n} left today` : "none left today"}</p>`;
+        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}"><span class="lp-av" style="--c:#FFA000">${S.emoji}</span>
+            <span class="lp-tx"><b>${esc(S.name)}</b><small>${esc(S.blurb)}</small></span><span class="lp-meta lp-go">Show me</span></button>`).join("");
+        return h;
+    },
+    bind(el, api) {
+        el.querySelectorAll(".lp-shift").forEach(b => b.addEventListener("click", () => {
+            const S = SHIFTS[b.dataset.shift];
+            api.close();
+            let ok = false;
+            try { ok = !!(ctx.pins && ctx.pins.pingKind && ctx.pins.pingKind(S.spot, { from: "shift" })); } catch (e) { /* no pin */ }
+            H.toast(`${S.emoji} ${ok ? "Look for the HELP WANTED sign by the door." : "Look for the HELP WANTED sign in town."}`, "", { key: "earn:shift" });
+        }));
+    },
+});
+
+ctx.earnShifts = {
+    get cur() { const c = SH.cur; return c ? { id: c.id, n: c.n, of: SHIFTS[c.id].n, t: c.t, carrying: c.carrying, target: target(c) } : null; },
+    left, start, offer,
+    debug: { SH, ledger, signAt, end, nearSign, buildSigns },
+};

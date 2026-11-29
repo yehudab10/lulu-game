@@ -30,6 +30,7 @@ import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
+import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
 import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, TUNE } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
@@ -320,7 +321,10 @@ async function doorMenu(home) {
             const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
             const changed = rec && rec.burgled > 0;
             tone(300, 0.08, "square", 0.06); tone(260, 0.08, "square", 0.06, 0, 0.12);
-            const open = HS.force.unlocked != null ? HS.force.unlocked : !changed && Math.random() < cfg.unlocked;
+            // (🌍 online: the door's the same for everyone trying it in the same ten minutes — the world seed; a family
+            //  she burgled changed THEIR locks for her — that stays hers)
+            const roll = sharedTown() ? sharedRng(`lock:${home.key}:${Math.floor(ctx.worldClock.now() / 600000)}`)() : Math.random();
+            const open = HS.force.unlocked != null ? HS.force.unlocked : !changed && roll < cfg.unlocked;
             if (open) { H.toast(pick(UNLOCKED), "gold"); sc.go = { home, mode: "sneak", via: "door", scene: scn }; return true; }
             H.toast(changed ? "🔒 They changed the LOCKS. Since... you." : pick(LOCKED), "pink");
             sc.done = true; return true;
@@ -591,6 +595,8 @@ ctx.homes = {
     householdAt(x, z, r = 6) { let b = null, bd = r; for (const h of HS.homes) { const d = Math.hypot(h.ap.x - x, h.ap.z - z); if (d < bd) { bd = d; b = h; } } return b ? ctx.homes.household(b.key) : null; },
     /** Does a family live behind door `id` right now? (false: claimed / moved out / not a door of this town) */
     livedIn: id => { const h = HS.byId.get(id); return !!h && lived(h); },
+    /** The lived-in front doors of the town she's in: [{ id, name, ap: {x, z} }] (features/earn's shifts). */
+    doors: () => HS.homes.filter(h => lived(h)).map(h => ({ id: h.key, name: h.name, ap: { x: h.ap.x, z: h.ap.z } })),
     /** Mark doors as someone else's: fn(id, home) → null (the family's) | a status string ("mine", "listed", "packing",
      *  "empty", "rented", "friend"…). Homes gives those doors up entirely. Returns an unregister function. */
     /** features/houseitems: a pickup in every house's rooms (two a house): id, { name, emoji, verb, fx, stun, uses, sfx, surface:

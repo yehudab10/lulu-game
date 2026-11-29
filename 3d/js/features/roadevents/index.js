@@ -26,6 +26,7 @@ import { honkScareAnimals } from "./animals.js";
 import { updateCones, clearCones, wet } from "./construction.js";
 import { D, updateDozer, endDozer, commandeer } from "./dozer.js";
 import { busChatter } from "./school.js";
+import "./shared.js";      // (🛣️ online: the road's own vehicles in the world's traffic)
 import { updateDrivers, checkHonkMoves, politeDodges, tickFenderBenders, resetDrivers } from "./drivers.js";
 import "./roadside.js";
 import { partyDebug, worldRun, PLANNED } from "./party.js";
@@ -69,6 +70,9 @@ export async function spawn(name, opts = {}) {
     }
 }
 
+// 🛣️ online: the world's traffic carries these (shared.js WORLD_KINDS; rides' own ice-cream truck is in it too) — no random
+// copy of one screen's own (the convoy + fender benders stand down with them)
+const WORLD_OWN = new Set(["iceTruck", "schoolBus", "ambulance", "rollerNpc"]);
 const T = {};
 function resetTimers() {
     initSpawnTimers();
@@ -79,7 +83,7 @@ function resetTimers() {
 function scheduler(dt) {
     // (online on the shared highway the road plan places these kinds — the same for everyone: party.js worldRun / PLANNED;
     //  zone crowds with their own kind stay this screen's)
-    const W = worldRun(), sp = (n, o) => (W && PLANNED.has(n) && !(o && o.kind) ? null : spawn(n, o));
+    const W = worldRun(), sp = (n, o) => (W && (PLANNED.has(n) || WORLD_OWN.has(n)) && !(o && o.kind) ? null : spawn(n, o));
     const G = ctx.G, t = G.runTime, car = ctx.car, zone = R.zone;
     for (const name of OWN_SPAWNS) {
         if (!tickSpawn(name, dt) || t <= MIN_TIME[name]) continue;
@@ -102,11 +106,11 @@ function scheduler(dt) {
     if (t > 25 && !busy("crossingGuard") && Math.random() < dt * (school ? 0.09 : RATES.guard)) sp("crossingGuard");
     const busN = ctx.traffic.cars.filter(c => c.kind === "roadevents_bus").length;
     if (t > 15 && busN < 1 && T.convoy <= 0 && !busy("schoolBus") && Math.random() < dt * (school ? 0.22 : RATES.schoolBus)) sp("schoolBus");
-    if (T.convoy <= 0 && busN === 0 && t > 40 && Math.random() < dt * (school ? 0.05 : RATES.convoy)) { T.convoy = 6; T.convoyNext = 0; H.toast("🚌 Field-trip convoy!", "gold"); }
+    if (!W && T.convoy <= 0 && busN === 0 && t > 40 && Math.random() < dt * (school ? 0.05 : RATES.convoy)) { T.convoy = 6; T.convoyNext = 0; H.toast("🚌 Field-trip convoy!", "gold"); }
     if (T.convoy > 0) { T.convoy -= dt; T.convoyNext -= dt; if (T.convoyNext <= 0 && busN < 4) { T.convoyNext = rnd(0.9, 1.4); sp("schoolBus"); } }
     // (not in the middle of an activity — a chase, a road-rager, a job: "pull over for the ambulance" landed on top of it; ci/sweep-logic2's note)
     if (!busy("ambulance") && !ctx.engaged() && !ctx.traffic.cars.some(c => c.kind === "roadevents_ambulance") && Math.random() < dt * (zone === "hospital" ? 0.5 : RATES.ambulance)) sp("ambulance");
-    if (t > 12) tickFenderBenders(dt);
+    if (t > 12 && !W) tickFenderBenders(dt);
     // steamrollers trundling by (common in construction, rare elsewhere)
     if ((T.dozer -= dt) <= 0) {
         const inC = zone === "construction";

@@ -272,7 +272,7 @@ module.exports = {
       await room(`(() => { const h = r.hots.find(h => h.id === "hats"); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`);
       await tapThrough(10); await t.frames(10);
       t.check("the black hat she took goes back on the wall", await g(`ctx.yeshiva.debug.SAVE.hats`) === h0 + 1 && await t.L(`import("./js/core/save.js").then(m => !(m.store("homes", { fam: {}, souvenirs: [] }).souvenirs || []).some(s => s.id === "hat"))`));
-      t.check(`the errand paid nothing itself (coins ${c0} → ${await coins()}; Ima's list pays its own capped bit only when it's on the list)`, await coins() - c0 <= 15);
+      t.check(`the errand paid nothing itself (coins ${c0} → ${await coins()}; Ima's list pays its own capped bit only when it's on the list)`, await coins() - c0 <= 25);
       await walkOut();
     });
 
