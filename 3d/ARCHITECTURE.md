@@ -738,6 +738,22 @@ before, it reappeared next visit). Recipes can build their own vehicle (`vehicle
 visible way back: the cups table (Yanky folds it under his arm and sets it up himself), the bowling pins (re-racked).
 Test `scripts/tests3d/repairs.js`.
 
+**✋ The world's things are for using (`features/useit`, `ci/useit`, 2026-11-29 — the owner: "if there's any items or props
+that Lulu could use but aren't usable in any way — plz make them usable with animation as well").** A prop a person would
+plainly use gets a ✋, a short animation and a small harmless effect. ONE foot spot per kind of use (`addUse({ id, short,
+label, r, find() → { x, z (where the ✋ sits), px, pz (the thing) … } | null, act(c) })`): `find` returns the nearest such
+thing she's FACING within reach, so only one ✋ shows and a door she walks at still wins (foot's doors rule). `useAt(c,
+{ g, at, dur, talk, cheer, code, beat(t, obj, dt), end(obj) })` is the shared foot script: step to the spot, turn to the
+thing, play a gesture (`core/people.js` › `GESTURES`; useit adds `rub` · `salute` · `tap` · `shoot`), others see a pose
+(`ctx.foot.pose`: 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 0 clear; `ctx.mp.sitSpot(i)` places a friend's copy
+on the same bench on each screen). Lines go through `ctx.foot.say`; nothing pays — the first use of each kind is an earn
+"first" (`ctx.earn.first(id, …)`), the newsbox + payphone are 1-coin sinks. Batch 1: 🪑 benches (Main Street's
+`chunk.useSeats` ids = lap chunk × 8 + j, Midwood's mall `T.benches` 1000 + i, the Lookout's 2000 + lap chunk; more via
+`ctx.useit.seats(fn)`) · 🪨 skip a stone at Lakewood's lake (`lake.js`, her best kept) · 📮📰🗑️☎️ the highway's street
+props (`street.js`, `ctx.streets.near(x, z, r, kinds)`) · 🏧 the bank's ATM (the screen shows her wallet; no money
+moves) · 🚐 Lakewood's gold minivan (RUB FOR LUCK) · 🫡 the mayor's statue on each city hall plaza (`town.js`; model
+points via the town spot's `cx, cz, rot` — `modelPt`) · 🔭 the Lookout's binoculars on foot (`ctx.places.live(id)`) · 🏀
+the garage hoop at home (`places.js`). Test `useit`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,

@@ -14,29 +14,6 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
-    // ── HOME: the garage hoop (the run starts by the house) ──
-    await g(`(ctx.foot.start("droveOff"), true)`);
-    if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at home", 20000)) {
-      await townUse("the garage hoop", HOOP_AT, "🏀 SHOOT A HOOP", "hoop");
-      t.check("…the ball's gone again", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`));
-    }
-    await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), true)`);
-    await t.frames(10);
-    // hop up the road until a Main Street block (benches) is built near her
-    let found = false;
-    for (let k = 0; k < 20 && !found; k++) {
-      await t.frames(30);
-      found = await g(`[...ctx.world.chunks.values()].some(c => c.useSeats && c.useSeats.some(b => Math.hypot(b.x - ctx.car.pos.x, b.z - ctx.car.pos.z) < 250))`);
-      if (!found) await g(`(() => { const s = ctx.car.s + 400, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`);
-    }
-    if (!t.check("a Main Street block with benches up the road", found)) return;
-    await g(`(ctx.foot.start("droveOff"), true)`);
-    if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 20000)) return;
-    // stand her 1.4 m out in front of the nearest bench, facing it
-    const put = (face) => g(`(() => { const F = ctx.foot.debug.F; const all = []; for (const c of ctx.world.chunks.values()) if (c.useSeats) all.push(...c.useSeats);
-        all.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); const b = all[0];
-        const fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1;
-        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz) + (${face} ? 0 : Math.PI); return { x: b.x, z: b.z, rot: b.rot }; })()`);
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
 
     // ── a town thing: stand her a step out from it facing it, the ✋ label, ✋ → busy → done, its event once ──
@@ -63,6 +40,29 @@ module.exports = {
         const dx = s.x - a.x, dz = s.z - a.z, d = Math.hypot(dx, dz); return { x: s.x + dx / d * 0.7, z: s.z + dz / d * 0.7, px: a.x, pz: a.z }; }`;
     const VIEW_AT = `(T, P, c, X) => { const l = c.places.live("lookout"); if (!l.length) return null; const sp = l[0], at = (mx, mz) => ({ x: sp.x + mx * Math.cos(sp.rot) + mz * Math.sin(sp.rot), z: sp.z - mx * Math.sin(sp.rot) + mz * Math.cos(sp.rot) });
         const a = at(X.SCOPE.x, X.SCOPE.z), w = at(X.SCOPE.x, X.SCOPE.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    // ── HOME: the garage hoop (the run starts by the house) ──
+    await g(`(ctx.foot.start("droveOff"), true)`);
+    if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at home", 20000)) {
+      await townUse("the garage hoop", HOOP_AT, "🏀 SHOOT A HOOP", "hoop");
+      t.check("…the ball's gone again", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`));
+    }
+    await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), true)`);
+    await t.frames(10);
+    // hop up the road until a Main Street block (benches) is built near her
+    let found = false;
+    for (let k = 0; k < 20 && !found; k++) {
+      await t.frames(30);
+      found = await g(`[...ctx.world.chunks.values()].some(c => c.useSeats && c.useSeats.some(b => Math.hypot(b.x - ctx.car.pos.x, b.z - ctx.car.pos.z) < 250))`);
+      if (!found) await g(`(() => { const s = ctx.car.s + 400, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`);
+    }
+    if (!t.check("a Main Street block with benches up the road", found)) return;
+    await g(`(ctx.foot.start("droveOff"), true)`);
+    if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 20000)) return;
+    // stand her 1.4 m out in front of the nearest bench, facing it
+    const put = (face) => g(`(() => { const F = ctx.foot.debug.F; const all = []; for (const c of ctx.world.chunks.values()) if (c.useSeats) all.push(...c.useSeats);
+        all.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); const b = all[0];
+        const fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz) + (${face} ? 0 : Math.PI); return { x: b.x, z: b.z, rot: b.rot }; })()`);
     const b = await put(false);
     await t.frames(6);
     t.check("facing AWAY from a bench: no 🪑 SIT", (await label()) !== "🪑 SIT", String(await label()));
@@ -82,7 +82,8 @@ module.exports = {
     // ── THE LOOKOUT: its binoculars, its bench ──
     const lk = await g(`(ctx.places.at("lookout") || [])[0]`);
     if (t.check("the Lookout is on this road", lk != null, String(lk))) {
-      await g(`(() => { const F = ctx.foot.debug.F, q = ctx.world.road.point(${lk}, 12, {}); F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = ${lk}; ctx.world.prebuild && ctx.world.prebuild(${lk}); return true; })()`);
+      await g(`(() => { const F = ctx.foot.debug.F, q = ctx.world.road.point(${lk}, 12, {}), c = ctx.world.road.point(${lk} - 20, 5.25, {}); ctx.car.place(c.x, c.z, c.h); ctx.car.s = ${lk} - 20; ctx.car.vx = ctx.car.vz = 0;
+          F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = ${lk}; ctx.world.prebuild && ctx.world.prebuild(${lk}); return true; })()`);
       if (await t.until(`__lulu3d.ctx.places.live("lookout").length > 0`, "the Lookout built", 30000)) {
         await townUse("the Lookout's binoculars", VIEW_AT, "🔭 ENJOY THE VIEW", "view");
         const lb = await g(`(() => { const F = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F.pos.x, F.pos.z, 12).filter(b => b.id >= 2000); return l[0] || null; })()`);
