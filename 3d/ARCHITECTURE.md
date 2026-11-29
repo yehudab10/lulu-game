@@ -735,6 +735,20 @@ Kinds (defined by `features/feel/kinds.js`): `siren` `sirenYelp` `rotor` `ambula
 Users: law (one siren loop per lit cruiser, `spatialSirens()`; the chopper's rotor), banter (`npcHorn(kind, vol,
 beeps, obj)`), roadevents (`sfx.bell/trainHorn/jingle/honk/ambulance(…, at)`), feel (passing traffic, the
 dragging bumper, the hubcap). For an ambience bed (a town square, a fountain) use `loop(kind, {x, y, z})`.
+**The score — the 3D game's own music (2026-11-29):** 15 tracks in `3d/assets/music/` (written for the game; 64–80 kbps,
+levelled to the root tracks; the app bundle takes the folder with `3d/assets`). `js/score.js` is the one table:
+`TRACK` (chase · sneak/tiptoe · home · shops · office · bowling · terminal), `ROOM_MUSIC` (an interiors def id → its
+track: the lanes, the JFK terminal, city hall / the bank / the realtor's = hold music, Ima's + her own homes, the small
+shops) — the interiors engine asks `roomMusic(def)` when she walks in, so a room's music changes in that one file — and
+`MOMENTS`, played by `features/hustle/score.js` (`ctx.hustle.score.state()`): **a police chase** → 'Left Lane Getaway'
+replaces the plain driving / walking track (in the car only on LULU FM — a station she picked keeps playing — and on
+foot) and the old track comes back when `cop:chase` ends; **a stranger's house** (`homes:enter`) → the tiptoe theme
+(sneaking) or the home theme (a guest). A scene that sets its own music always wins. The other 8 tracks are the 📻
+radio's songs (`features/hustle/data.js` › `SONGS`): two more on SIMCHA, two on SMOOTH, 🤠 ROUTE 9 COUNTRY 99.9 (a new
+station, all its own) and 'The Dreidel Drop', which SIMCHA plays first on Chanukah (a station's `seasonal`). The radio
+plays a song to its end (`A.musicLeft()`), then the next from its start (`A.restartMusic()`); the first tune-in of a
+session lands on any of the station's songs. Test `score`.
+
 **Music muffle:** `A.setMusicMuffle(0..1)` routes the music `<audio>` through a MediaElementSource → lowpass
 (only once a muffle is first asked for; cheap to call every frame); `A.musicMuffleInfo()`. Feel muffles it
 while Lulu is on foot. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
@@ -1222,7 +1236,7 @@ drivers (`ctx.town.addDriver("van")`) with the `SpeakerKit` on its roof, a sign 
 synthesized freylekhs (`A.spatial.define("seasonsMusicVan")`, a loop on the van); taken off again in its `onRemove`
 (traffic cars are pooled); solo only (a party town's traffic is the party's). **The radio** (`features/hustle/radio.js`):
 `ctx.seasons.radioQuiet()` (the Three Weeks / Nine Days / the fasts in them, and only while the setting is on) → SIMCHA
-101.3, SMOOTH 88.8 and DOVID DOV FM play no music, their DJs only talk (Three-Weeks lines + the talk station's babble); LULU FM (the
+101.3, SMOOTH 88.8, DOVID DOV FM and ROUTE 9 COUNTRY play no music, their DJs only talk (Three-Weeks lines + the talk station's babble); LULU FM (the
 game's soundtrack) and KVETCH 1450 AM are unchanged. **meta's car menorah** is built by `features/meta/menorah.js`
 `slimMenorah()` (2 body meshes + 1 instanced flame mesh + 1 glow Points: 34 draw calls + 7 shadow → 4 + 2, the same
 look; Lulu's window menorah on the home street uses it too).
