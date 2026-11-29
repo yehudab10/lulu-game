@@ -220,8 +220,7 @@ export function triggerHeshy(hes, yard) {
     const G = ctx.G;
     G.invT = Math.max(G.invT || 0, 4.5);
     stat("heshy2", 1);                         // weekly quest: find Heshy
-    H.toast("😎 HESHY!", "");
-    H.banner(`🏊 <b>Heshy's in the pool</b><small>with his shades on 😎</small>`, 3200);
+    H.banner(`🏊 <b>😎 HESHY!</b><small>in the pool with his shades on</small>`, 3200);      // (one pop-up, not a toast + a banner at once — ci/calmdrive)
     sfx.splash();
     rumble(0.2, 0.5, 250);
     if (yard) splash(yard, 20);

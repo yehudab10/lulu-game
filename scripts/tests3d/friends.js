@@ -204,8 +204,8 @@ async function body(t, pages) {
   }
   // 🚪 Leave the group (one tap in 👯): carry on alone from home — not the title screen
   await A.game(`(ctx.phone.openPhone("owparty"), true)`);
-  await A.frames(4);
-  await A.L(`document.getElementById("owLeave").click()`);
+  await A.until(`!!document.getElementById("owLeave")`, "A: 👯 shows Leave the group", 20000);
+  await A.L(`(b => (b && b.click(), !!b))(document.getElementById("owLeave"))`);
   await B.game(`(ctx.party.leave(), true)`);
   await A.until(`!ctx.party.active && (ctx.state === "footRun" || ctx.state === "playing") && ctx.G.mode === "cruise"`, "A: left the group → home, still playing", 120000);
   t.check("🚪 Leave the group: carries on alone from home (not the title screen)", await A.game(`!ctx.party.active && ctx.state !== "title"`));
