@@ -10,6 +10,7 @@
 // draw call, far / occluded ones are skipped; far peds simulate every 3rd frame. Props are instanced the same
 // way. No shadows (a soft blob under the near ones). A 🎉 Free Roam town: layout + routes from the party seed
 // (ctx.openworld.seeded) — reactions stay local (nothing to sync).
+import { neighbourSlip } from "./safes-talk.js";
 import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { save3d, wallet } from "../../core/save.js";
@@ -691,6 +692,9 @@ export const crowdTalkSpot = {
             else sayAt(p, "...you can pay me LATER. My Abba says that's a LOAN.", 2.4);
             return;
         }
+        // 🔐 near a house she's working on: a neighbour gossips (safes-talk.js — once a real day a house)
+        const slip = p.type !== "mail" ? neighbourSlip({ x: p.x, z: p.z }) : null;
+        if (slip) { sayAt(p, slip, 4.2); p.waveT = 1; emit("homes:talk", { type: p.type, safe: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const pool = p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : PED.talk;
         sayAt(p, pick(pool), 2.8);
         p.waveT = 1;

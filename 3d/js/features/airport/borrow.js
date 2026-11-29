@@ -32,6 +32,9 @@ export const BORROW = {
     hailR: 11, hailLat: 4.8,             // ✋ HAIL reach (foot's hail: 4.8 m across, ahead of the car)
     hailOdds: 0.42,                      // foot's town odds (ctx.foot.force.hail decides in tests)
     pendingT: 6,                         // s after a lot car drives off that security may still have seen it
+    memMins: 20,                         // min a taken JFK vehicle stays gone for everyone (a room note: ≤ 30)
+    driveIn: 11, arriveT: 5, seeArrive: 260,   // its way back: a car drives into the lot space from 11 m out over 5 s (seen ≤ 260 m)
+    backFrom: 70,                        // m behind its place a replacement taxi / shuttle pulls round from
 };
 /** What airport security sees (m): the terminal doors, the lot's booth, Officer Segal when he's out. */
 export const SEE = { door: 40, booth: 28, segal: 45 };
@@ -57,7 +60,7 @@ const isLow = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 /** The airport's borrowing, for airport state S (index.js). → { tick(dt), reset(), hailSpot, sees(x, z), stats } */
 export function makeBorrow(S, sec) {
     const B = { G: null, group: null, veh: null, t: 0, lifted: new Set(), stand: new Map(), pending: null, hail: null,
-        stats: { lifts: 0, taken: 0, standIns: 0, jacked: 0, hailed: 0, seen: 0 } };
+        stats: { lifts: 0, taken: 0, standIns: 0, jacked: 0, hailed: 0, seen: 0, notes: 0, restored: 0 }, arriving: [] };
 
     // ── airport security as a witness ──
     const _p = {};
@@ -123,12 +126,28 @@ export function makeBorrow(S, sec) {
             },
         };
     }
-    // ── 🌍 a lot car she drives away is gone for everyone at JFK (golden rule 11): the lot is seeded fixed data — car i is
-    //    the same car on every screen — so ONE small reliable event says which (ctx.mp.event; a few an hour at most) ──
+    // ── 🌍 TAKEN = GONE FOR EVERYONE AT JFK, FOR A WHILE (golden rule 11 (d); the coordinator 2026-11-29): a lot car / kerb taxi
+    //    / shuttle she drives away is a ROOM NOTE (ctx.roomMemory, room "jfk:<exit metre>", key l<i> / t<i> / s<i>; one message
+    //    each): everyone at JFK now AND whoever arrives later sees it gone; when the note ends (BORROW.memMins), it comes back
+    //    VISIBLY — a car in that paint drives into the lot space, a replacement taxi / shuttle pulls round onto the kerb —
+    //    never a silent reset. The lot is seeded (car i is the same everywhere); a kerb vehicle's index only means the same
+    //    taxi where the kerb runs on the world clock (life.js › V.isShared), so another player's t/s note applies only there.
+    //    (No roomMemory — an older build: the one-time events of before, jfklot / jfkveh.) ──
+    const RM = () => ctx.roomMemory && ctx.roomMemory.remember ? ctx.roomMemory : null;
+    const room = () => "jfk:" + S.E;
+    const keyOf = v => (v.kind === "taxi" ? "t" : "s") + v.i;
     function shareLot(c) {
         const i = S.G ? S.G.cars.indexOf(c) : -1;
-        if (i < 0 || !(ctx.mp && ctx.mp.event)) return;
-        try { ctx.mp.event("jfklot", { e: S.E, i }); } catch (e) { console.error("[airport] share", e); }
+        if (i < 0) return;
+        const M = RM();
+        if (M) { try { M.remember(room(), "l" + i, { g: 1 }, { mins: BORROW.memMins }); B.stats.notes++; } catch (e) { console.error("[airport] note", e); } return; }
+        if (ctx.mp && ctx.mp.event) try { ctx.mp.event("jfklot", { e: S.E, i }); } catch (e) { console.error("[airport] share", e); }
+    }
+    function shareVeh(v) {
+        const V = S.veh, M = RM();
+        if (M) { try { M.remember(room(), keyOf(v), { g: 1 }, { mins: BORROW.memMins }); B.stats.notes++; } catch (e) { console.error("[airport] note", e); } return; }
+        if (!V || !V.isShared || !V.isShared() || !(ctx.mp && ctx.mp.event)) return;
+        try { ctx.mp.event("jfkveh", { e: S.E, k: v.kind === "taxi" ? 0 : 1, i: v.i }); } catch (e) { console.error("[airport] share", e); }
     }
     /** Someone else drove lot car c away: off the lot here too (if she was right beside it, it's no longer hers to take). */
     function goneElsewhere(c) {
@@ -141,31 +160,96 @@ export function makeBorrow(S, sec) {
         if (c.tag && c.tag.parts) hideTagged(c.tag, true);
         B.stats.goneElsewhere = (B.stats.goneElsewhere || 0) + 1;
     }
-    on("mp:event", e => {
-        if (!e || e.k !== "jfklot" || !e.d || !S.G || e.d.e !== S.E) return;
-        const c = S.G.cars[e.d.i | 0];
-        if (c && Number.isInteger(e.d.i)) goneElsewhere(c);
-    });
-    // ── 🌍 …and a kerb taxi / shuttle she takes, once the kerb runs on the world clock (life.js › V.isShared: the same
-    //    vehicle i on every screen) — one reliable event per vehicle taken ("jfkveh"); otherwise each screen's loop is its own ──
-    function shareVeh(v) {
+    /** Someone else took kerb vehicle v (or a note says so on arrival): off this kerb. */
+    function vehGone(v) {
         const V = S.veh;
-        if (!V || !V.isShared || !V.isShared() || !(ctx.mp && ctx.mp.event)) return;
-        try { ctx.mp.event("jfkveh", { e: S.E, k: v.kind === "taxi" ? 0 : 1, i: v.i }); } catch (e) { console.error("[airport] share", e); }
-    }
-    on("mp:event", e => {
-        const V = S.veh;
-        if (!e || e.k !== "jfkveh" || !e.d || !V || !S.G || e.d.e !== S.E || !V.isShared || !V.isShared()) return;
-        const kind = e.d.k === 0 ? "taxi" : e.d.k === 1 ? "shuttle" : null;
-        const v = kind && V.cars.find(c => c.kind === kind && c.i === e.d.i);
-        if (!v || v.gone) return;
+        if (!V || !v || v.gone) return;
         const c = B.stand.get(v);
         if (c && c.data && c.data.streetsJack) return;          // (she's yanking that very driver out right now: hers wins here)
         if (c) { B.stand.delete(v); if (ctx.traffic && ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); }
         if (B.hail && B.hail.v === v) { v.hold = null; B.hail = null; }
         V.hide(v, true);
         B.stats.goneElsewhere = (B.stats.goneElsewhere || 0) + 1;
+    }
+    /** A note's key → what it is: { lot: car } | { veh: v } | null (a kerb key only where the kerb is shared — or it's mine). */
+    function target(key, mine) {
+        if (!S.G || typeof key !== "string") return null;
+        const n = +key.slice(1);
+        if (!Number.isInteger(n) || n < 0) return null;
+        if (key[0] === "l") return S.G.cars[n] ? { lot: S.G.cars[n] } : null;
+        const V = S.veh, kind = key[0] === "t" ? "taxi" : key[0] === "s" ? "shuttle" : null;
+        if (!kind || !V || !(mine || (V.isShared && V.isShared()))) return null;
+        const v = V.cars.find(c => c.kind === kind && c.i === n);
+        return v ? { veh: v } : null;
+    }
+    function applyNote(key, mine) {
+        const t = target(key, mine);
+        if (t && t.lot) goneElsewhere(t.lot);
+        else if (t && t.veh) vehGone(t.veh);
+    }
+    // a note now (mine or another player's at JFK — a late one in my hello too)
+    on("room:mem", e => {
+        if (!e || !S.G || e.room !== room() || !e.data) return;
+        const r = RM() && RM().recall(e.room, e.key);
+        applyNote(e.key, !!(r && r.mine));
     });
+    /** The airport (re)built / its kerb made: whatever the room remembers is gone here too. */
+    function recallAll() {
+        const M = RM();
+        if (!M || !S.G) return;
+        for (let i = 0; i < S.G.cars.length; i++) { const r = M.recall(room(), "l" + i); if (r) applyNote("l" + i, r.mine); }
+        for (const v of S.veh ? S.veh.cars : []) { const r = M.recall(room(), keyOf(v)); if (r) applyNote(keyOf(v), r.mine); }
+    }
+    // the way back to normal, when a note ends (on every screen that has it)
+    function restore(key) {
+        const t = target(key, true);
+        if (!t) return;
+        if (t.lot) restoreLot(t.lot);
+        else if (t.veh && t.veh.gone) {
+            const v = t.veh, V = S.veh;
+            v.gone = false;
+            for (const cc of v.col) cc.away = false;
+            // (a replacement pulls round from behind its place — on the clock's kerb it catches up, offline it drives on)
+            if (V.isShared && V.isShared()) v.lag = BORROW.backFrom; else v.v -= BORROW.backFrom;
+            V.show(v);
+            B.stats.restored++;
+            emit("airport:restore", { kind: v.kind, i: v.i });
+        }
+    }
+    /** A car in that paint drives into lot space c (from its aisle, ~5 s), then it's part of the lot again. */
+    function restoreLot(c) {
+        if (!c.gone) return;
+        c.gone = false;
+        const low = isLow();
+        for (const k of c.cols || []) { k.gone = false; k.off = !!(k.notLow && low); }
+        B.stats.restored++;
+        emit("airport:restore", { kind: "lot", i: S.G.cars.indexOf(c) });
+        const me = (onFoot() && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+        const p = S.G.F.world(c.f, c.r, {});
+        const tpl = models[c.key];
+        if (!S.ready || !S.group || !tpl || !c.tag || !me || Math.hypot(p.x - me.x, p.z - me.z) > BORROW.seeArrive) {
+            if (c.tag && c.tag.parts) hideTagged(c.tag, false);
+            return;
+        }
+        const obj = cloneWithColors(tpl, { Paint: c.color, Body: c.color });
+        obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
+        const h = S.G.F.yaw(0, c.face), from = S.G.F.world(c.f, c.r - c.face * BORROW.driveIn, {});
+        obj.rotation.y = h; obj.position.set(from.x, 0, from.z);
+        S.group.add(obj);
+        B.arriving.push({ c, obj, from, to: p, t: 0 });
+    }
+    function tickArrive(dt) {
+        for (let k = B.arriving.length - 1; k >= 0; k--) {
+            const a = B.arriving[k];
+            a.t += dt;
+            const u = Math.min(1, a.t / BORROW.arriveT), e = 1 - (1 - u) * (1 - u);
+            a.obj.position.set(a.from.x + (a.to.x - a.from.x) * e, 0, a.from.z + (a.to.z - a.from.z) * e);
+            if (u < 1 && !a.c.gone) continue;
+            if (a.obj.parent) a.obj.parent.remove(a.obj);
+            if (!a.c.gone && a.c.tag && a.c.tag.parts) hideTagged(a.c.tag, false);
+            B.arriving.splice(k, 1);
+        }
+    }
     function tickLot(me) {
         const G = S.G, low = isLow();
         if (me && ctx.foot.addParked) for (const c of G.cars) {
@@ -305,6 +389,8 @@ export function makeBorrow(S, sec) {
         B.lifted.clear();
         if (B.hail) { B.hail.v.hold = null; B.hail = null; }
         if (B.boarding) { B.boarding.v.hold = null; B.boarding = null; }
+        for (const a of B.arriving) { if (a.obj.parent) a.obj.parent.remove(a.obj); if (!a.c.gone && a.c.tag && a.c.tag.parts) hideTagged(a.c.tag, false); }
+        B.arriving.length = 0;
         B.pending = null; B.G = null; B.group = null; B.veh = null;
     };
     B.tick = dt => {
@@ -313,10 +399,15 @@ export function makeBorrow(S, sec) {
         // a new plan / build / loop: start clean (a car she took stays gone while the plan stands — its tag re-hidden)
         if (B.G !== G || B.group !== S.group || B.veh !== S.veh) {
             B.reset();
+            const fresh = B.room !== S.E;
             B.G = G; B.group = S.group; B.veh = S.veh;
             // (gone while the plan stands — hers, or another player's at JFK: hidden in this build too)
             for (const c of G.cars) if (c.gone && c.tag) hideTagged(c.tag, true);
+            // …and whatever the room remembers (a late arrival); its way back when a note ends
+            if (fresh && RM() && RM().onRestore) { B.room = S.E; const E0 = S.E; RM().onRestore(room(), key => { if (S.E === E0) restore(key); }); }
+            recallAll();
         }
+        tickArrive(dt);
         const me = onFoot() ? ctx.foot.pos : null;
         // a lot car she drove away: did security see it? (foot's own check — the highway cops — came first)
         const P = B.pending;

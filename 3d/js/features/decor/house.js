@@ -19,6 +19,7 @@ import { SLOTS, slotById, optOf, LINES } from "./data.js";
 import { buildOption, disposeObj, wallTex, couchCover, Kit, animate } from "./props.js";
 import { dissolve } from "../../core/transition.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
+import { houseUsables } from "../homes/usables-house.js";
 
 const W = 6.2, D = 5.6, WALL = 2.7;
 const KCX = -W, LCX = 0, RCX = W;          // kitchen · living room · Lulu's room (centres)
@@ -135,6 +136,7 @@ function build(rt) {
         o.traverse(m => { if (m.isMesh) m.castShadow = false; });
         if (gone) o.visible = false;
         else if (cw) col(name, x - hw, x + hw, z - hd, z + hd);
+        if (!gone) (rt.data.pieces || (rt.data.pieces = [])).push({ name, o, x, z, ry });     // (✋ usables — below)
         return o;
     };
     const bz = -D / 2;
@@ -161,6 +163,11 @@ function build(rt) {
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
     const ph = kit("Picture"); ph.position.set(LCX - 0.8, 1.75, -D / 2); rt.add(ph);
     const ph2 = kit("Picture"); ph2.position.set(LCX + 2.2, 1.6, -D / 2); ph2.scale.setScalar(0.8); rt.add(ph2);
+    // ✋ the family house's things are usable too (features/usables via homes' mapping: sit on the couch, the fridge, the
+    //  TV, the lamp, the tap…) — she's at home: a guest's quiet, no family running to the door
+    if (ctx.enabled("usables")) try {
+        houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: null, surf: { sink: { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
+    } catch (e) { console.error("[decor] usables", e); }
     // Lulu's room: the nightstand, the shelf unit, the sign
     const fur = new Kit();
     fur.box(0.5, 0.5, 0.4, "#FAFAFA", RCX - 0.6, 0.27, -2.45);

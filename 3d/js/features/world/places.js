@@ -363,6 +363,8 @@ export const placesApi = {
     list: () => [...PLACES.values()].filter(p => p.listed !== false).map(p => ({ id: p.id, name: p.name, icon: p.icon, kind: p.kind })),
     /** Live spots near the car (built chunks): [{key, id, s, d}] */
     spots: () => [...SPOTS.values()].map(s => ({ key: s.key, id: s.place.id, s: s.s, built: !!s.obj })),
+    /** The built spots of place `id` with their world frame (features/useit: the Lookout's binoculars + bench on foot): [{ key, x, z, rot, s }] */
+    live: id => [...SPOTS.values()].filter(s => s.place.id === id && s.obj).map(s => ({ key: s.key, x: s.x, z: s.z, rot: s.rot, s: s.s })),
     /** Where place `id` is in the current mode (metres along the road). */
     at: id => { const p = PLACES.get(id); return p ? positions(p, modeNow()) : []; },
     visits: id => saved.visits[id] || 0,

@@ -1,0 +1,195 @@
+// features/usables — ✋ THE THINGS IN A ROOM THAT LOOK USABLE ARE USABLE (ci/safes stage 4; the owner 2026-11-29). One small
+// engine for any room on the interiors engine (homes' houses, Ima's house, the public rooms):
+//
+//   ctx.usables.attach(rt, spec) → u     spec: { id (unique in the room, stable on every screen), kind (kinds.js KINDS),
+//       what (the noun: "fridge", "couch" — the label + ci/earn's first-use id), obj (the thing), part (the bit that moves —
+//       a door / a drawer front; default obj), x, z (where she stands to use it), r (reach, 0.85), seat ({ x, y, z, ry }:
+//       sit / lie), hinge ({ axis "y" | "x", angle }), slide (m along the part's local z), onUse(rt, u, state) (the
+//       room's own effect: the lights, the TV's noise, the family going to the door), enabled(rt) }
+//   ctx.usables.tick(rt, dt, P)           the room's frame (the interiors engine calls it): stand up when she moves away;
+//                                         friends' states (a 🎉 party in the same room)
+//   ctx.usables.use(rt, u)                what ✋ does (tests call it too)
+//   ctx.usables.KINDS                     the shared table (kinds.js) — the outdoor props use the same one (ci/useit)
+//
+// The ✋ is the room's own (one prompt: the thing she FACES — interiors' findNear); a line only the first time a thing is
+// used in a room (quiet after); motion on the shared tween (core/tween.js); her pose for friends (ctx.foot.pose: 11 SIT on
+// a prop · 12 REACH · 13 TOSS · 14 LEAN); ci/earn's one-time "first go" per THING (ctx.earn.first); nothing else pays.
+// Golden rule 11: a friend in the same room sees what's open / on — her party state x.uz = [room, inst, mask] (the
+// update she already sends), each screen ORs the masks in.
+import * as THREE from "three";
+import { ctx, emit } from "../../core/ctx.js";
+import { tween, stopTweens } from "../../core/tween.js";
+import { KINDS } from "./kinds.js";
+import { tone } from "../interiors/fx.js";
+import { input } from "../../input.js";
+
+export const UZ = { log: [], force: {}, friendT: 0 };
+const log = (ev, d = {}) => { UZ.log.push(Object.assign({ ev }, d)); if (UZ.log.length > 60) UZ.log.shift(); emit("usables:" + ev, d); };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const list = rt => (rt.data.usables || (rt.data.usables = []));
+
+/** Sounds: short synth cues (no files). */
+const SOUNDS = {
+    creak: () => { tone(180, 0.18, "sawtooth", 0.025, 140); },
+    slide: () => { tone(320, 0.12, "triangle", 0.04, 260); },
+    click: () => { tone(1400, 0.02, "square", 0.05); },
+    water: () => { for (let i = 0; i < 6; i++) tone(900 + Math.random() * 900, 0.05, "sine", 0.015, 0, i * 0.07); },
+    tv: () => { tone(60, 0.25, "sawtooth", 0.02); tone(4000, 0.05, "sine", 0.01, 0, 0.05); },
+    radio: () => { tone(500, 0.3, "sawtooth", 0.015, 1200); },
+    piano: () => { const n = [523, 587, 659, 523, 784]; n.forEach((f, i) => tone(f, 0.35, "triangle", 0.07, 0, i * 0.2)); },
+    page: () => { tone(2600, 0.04, "sawtooth", 0.01); tone(2200, 0.04, "sawtooth", 0.01, 0, 0.09); },
+    squeak: () => { tone(1100, 0.12, "square", 0.05, 1600); },
+    ring: () => { for (let i = 0; i < 4; i++) tone(1300, 0.05, "square", 0.04, 0, i * 0.09); },
+    bell: () => { tone(880, 0.14, "sine", 0.1); tone(660, 0.2, "sine", 0.1, 0, 0.16); },
+    blinds: () => { tone(700, 0.25, "sawtooth", 0.015, 300); },
+    sweep: () => { tone(3000, 0.15, "sawtooth", 0.008, 1500); },
+    rustle: () => { tone(2400, 0.12, "sawtooth", 0.008, 1800); },
+};
+export function sound(name) { try { if (SOUNDS[name]) SOUNDS[name](); } catch (e) { /* no audio */ } }
+
+/** Put a usable thing in room `rt`. */
+export function attach(rt, spec) {
+    const K = KINDS[spec.kind];
+    if (!rt || !K || !spec.id) return null;
+    const L = list(rt);
+    if (L.some(u => u.id === spec.id)) return null;
+    const part = spec.part || spec.obj || null;
+    const u = Object.assign({ r: 0.85 }, spec, { K, part, state: 0, i: L.length, used: 0, rest: part ? { px: part.position.x, py: part.position.y, pz: part.position.z, rx: part.rotation.x, ry: part.rotation.y, rz: part.rotation.z, sy: part.scale.y } : null, remote: 0 });
+    L.push(u);
+    u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting || r2.data.sitting === u, action: r2 => use(r2, u) });
+    return u;
+}
+function labelOf(u) { const Lb = u.K.label; return typeof Lb === "function" ? Lb(u.state, u.what || u.kind) : Lb; }
+
+/** ✋ on a thing. */
+export function use(rt, u) {
+    const K = u.K, next = K.states > 1 ? (u.state + 1) % K.states : 0;
+    u.used++;
+    sound(K.sound);
+    // the thing moves
+    motion(u, next);
+    // she does it
+    if (K.hold) { if (next) sitDown(rt, u); else standUp(rt); }
+    else { reach(rt, K.pose); }
+    // a line only the first time in this room (then just the motion + the sound: quiet)
+    if (u.used === 1 && K.lines && K.lines.length) { try { rt.bubble(pick(K.lines), rt.lulu.obj, 2.6); } catch (e) { /* */ } }
+    // the room's own effect
+    if (u.onUse) { try { u.onUse(rt, u, next); } catch (e) { console.error("[usables] onUse", u.id, e); } }
+    if (rt.data.noise && K.noise) { try { rt.data.noise(K.noise, u); } catch (e) { /* */ } }
+    // ci/earn: a first go at each kind of THING (12 once, capped a day by earn itself)
+    try { if (ctx.earn && ctx.earn.first) ctx.earn.first(String(u.what || u.kind).replace(/[^a-z0-9_.:-]/gi, "_").slice(0, 40), `Your first go: the ${u.what || u.kind}`); } catch (e) { /* */ }
+    u.state = next;
+    log("use", { id: u.id, kind: u.kind, what: u.what || null, state: next });
+    emit("stat", { id: "thingsUsed", n: 1 });
+    return next;
+}
+/** The THING's motion for state `s` (0 = rest) — ctx.anim (core/anim.js: throttled by graphics level) when it's there,
+ *  else the plain shared tween. */
+const go = (p, props, o) => (ctx.anim && ctx.anim.to ? ctx.anim.to(p, props, o) : tween(p, props, o));
+function motion(u, s) {
+    const p = u.part, R = u.rest;
+    if (!p || !R) return;
+    const m = u.K.motion;
+    if (m === "hinge") {
+        const h = u.hinge || { axis: "y", angle: -1.6 };
+        const key = "r" + h.axis;
+        go(p, { [`rotation.${h.axis}`]: s ? R[key] + h.angle : R[key] }, { dur: 0.45, ease: s ? "back" : "out", key: "use" });
+    } else if (m === "slide") {
+        const d = u.slide != null ? u.slide : 0.32;
+        go(p, { "position.z": s ? R.pz + d : R.pz }, { dur: 0.3, ease: "out", key: "use" });
+    } else if (m === "lift") {
+        go(p, { "scale.y": s ? 0.25 : R.sy }, { dur: 0.5, ease: "inOut", key: "use" });
+    } else if (m === "rock") {
+        go(p, { "rotation.z": R.rz + 0.12 }, { dur: 0.45, ease: "inOut", yoyo: true, loop: 2, key: "use" });
+    } else if (m === "bob") {
+        go(p, { "position.y": R.py + 0.06 }, { dur: 0.12, ease: "out", yoyo: true, key: "use" });
+    } else if (m === "press") {
+        go(p, { "position.y": R.py - 0.01 }, { dur: 0.06, yoyo: true, key: "use" });
+    }
+}
+// ── her: reach / sit / lie ────────────────────────────────────────────────
+const ACT = { 12: "reach", 13: "toss", 14: "lean" };
+function reach(rt, code) {
+    try { if (ctx.foot && ctx.foot.pose && code) ctx.foot.pose(code); } catch (e) { /* */ }
+    // (core/people.js GESTURES — the look-test agent's: her arm goes to the button / the handle; a gesture is enough)
+    try { if (rt.lulu && typeof rt.lulu.act === "function" && ACT[code]) { rt.lulu.act(ACT[code]); return; } } catch (e) { /* */ }
+    rt.luluPose = Object.assign({}, rt.luluPose || {}, { wave: true });
+    rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => { if (!rt.disposed && rt.luluPose && rt.luluPose.wave) { const p = Object.assign({}, rt.luluPose); delete p.wave; rt.luluPose = p; } } });
+}
+function sitDown(rt, u) {
+    const s = u.seat || { x: u.x, z: u.z, ry: 0 };
+    const o = rt.lulu.obj;
+    rt.data.sitting = u;
+    rt.data.sitFrom = { x: o.position.x, z: o.position.z };
+    // (the furniture's own collider would push her straight back off it: off while she sits)
+    u.cols = u.col ? rt.cols.filter(c => c.id === u.col && Math.abs((c.x0 + c.x1) / 2 - s.x) < 1.6 && Math.abs((c.z0 + c.z1) / 2 - s.z) < 1.6 && c.on) : [];
+    for (const c of u.cols) c.on = false;
+    o.position.set(s.x, 0, s.z);
+    o.rotation.y = s.ry || 0;
+    rt.luluPose = { sit: true };
+    rt.vel.x = 0; rt.vel.z = 0;
+    rt.lock = true;
+    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, { prop: u.i }); } catch (e) { /* */ }
+    if (u.kind === "lie") rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && rt.data.sitting === u) rt.bubble("zzz…", o, 1.6); } });
+    log("sit", { id: u.id, kind: u.kind });
+}
+export function standUp(rt) {
+    const u = rt.data.sitting;
+    if (!u) return;
+    rt.data.sitting = null;
+    const o = rt.lulu.obj, f = rt.data.sitFrom;
+    if (f) o.position.set(f.x, 0, f.z);
+    for (const c of u.cols || []) c.on = true;
+    u.cols = [];
+    rt.luluPose = {};
+    rt.lock = false;
+    u.state = 0;
+    try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(0); } catch (e) { /* */ }
+    log("stand", { id: u.id });
+}
+
+/** The room's frame: stand up when she pushes the stick (or ✋ again — the label says Stand up); friends' states. */
+export function tick(rt, dt, P) {
+    const L = rt.data.usables;
+    if (!L || !L.length) return;
+    // (sitting: the stick / ○ stands her up — the ✋ says "Stand up" too)
+    if (rt.data.sitting && (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5 || (P && (P.back || P.interact || P.confirm)))) { standUp(rt); if (P) { P.back = false; P.interact = false; } }
+    UZ.friendT += dt;
+    if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); }
+}
+// ── friends in the same room (golden rule 11) ─────────────────────────────
+const inst = rt => String((rt.data.V && rt.data.V.home && rt.data.V.home.key) || rt.data.inst || "");
+function myMask(L) { let m = 0; for (const u of L) if (u.state && !u.remote && u.K.states > 1 && !u.K.hold && u.i < 30) m |= 1 << u.i; return m; }
+function friends(rt) {
+    const L = rt.data.usables, P = ctx.party;
+    const mine = myMask(L), room = rt.def && rt.def.id;
+    try { if (P && P.active && P.setX) { const want = mine ? [room, inst(rt).slice(0, 32), mine] : null; const was = JSON.stringify(UZ.sent || null); if (JSON.stringify(want) !== was) { UZ.sent = want; P.setX("uz", want); } } } catch (e) { /* */ }
+    let theirs = UZ.force.mask || 0;
+    try {
+        if (P && P.active && P.members) for (const uid of P.members()) {
+            if (uid === P.uid) continue;
+            const q = P.peer(uid), x = q && q.x && q.x.uz;
+            if (Array.isArray(x) && x[0] === room && x[1] === inst(rt).slice(0, 32)) theirs |= (x[2] | 0);
+        }
+    } catch (e) { /* */ }
+    for (const u of L) {
+        if (u.K.hold || u.K.states < 2 || u.i >= 30) continue;
+        const on = !!(theirs & (1 << u.i));
+        if (on && !u.state) { u.remote = 1; u.state = 1; motion(u, 1); if (u.onUse) { try { u.onUse(rt, u, 1, true); } catch (e) { /* */ } } }
+        else if (!on && u.remote) { u.remote = 0; u.state = 0; motion(u, 0); if (u.onUse) { try { u.onUse(rt, u, 0, true); } catch (e) { /* */ } } }
+    }
+}
+/** The seat of usable `i` in the room she's in (the friends agent: where to snap a friend sitting on prop i). */
+export function seatOf(rt, i) { const u = rt && rt.data.usables && rt.data.usables[i]; const s = u && (u.seat || { x: u.x, z: u.z, ry: 0 }); return s ? { x: s.x, y: s.y || 0, z: s.z, h: s.ry || 0 } : null; }
+
+/** A cheap code-built moving part (a drawer front, a door panel, a fridge door, an oven door) in one colour. */
+export function panel(rt, w, h, d, color, at) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+    rt.own(g); rt.own(m);
+    const o = new THREE.Mesh(g, m);
+    if (at) o.position.set(at.x || 0, at.y || 0, at.z || 0);
+    return o;
+}
+
+ctx.usables = { attach, use, tick, standUp, seatOf, panel, sound, KINDS, debug: { UZ } };

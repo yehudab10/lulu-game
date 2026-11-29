@@ -164,6 +164,10 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
             furniture[key].push({ x: _p.x, z: _p.z, rot: key === "foot_bench" ? facingRoad(h, side) : (key === "foot_lamp" ? facingRoad(h, -side) + Math.PI : facingRoad(h, side) + Math.PI / 2) });
             chunk.addCollider({ x: _p.x, z: _p.z, r: key === "foot_lamp" ? 0.18 : 0.55, kind: key === "foot_lamp" ? "pole" : "bench" });
         }
+        // (✋ SIT on them — features/useit reads each chunk's benches)
+        if (furniture.foot_bench.length) { const L = chunk.useSeats || (chunk.useSeats = []); for (const f of furniture.foot_bench) L.push({ x: f.x, z: f.z, rot: f.rot, kind: "bench", j: L.length }); }
+        // (✋ LEAN on the lamp posts — features/useit)
+        if (furniture.foot_lamp.length) { const L = chunk.useLamps || (chunk.useLamps = []); for (const f of furniture.foot_lamp) L.push({ x: f.x, z: f.z }); }
         const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
         for (const [key, list] of Object.entries(furniture)) {
             if (!list.length || !models[key]) continue;

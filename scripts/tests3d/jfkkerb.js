@@ -3,8 +3,10 @@
 // via one small event; offline it behaves exactly as today").
 //   ON THE CLOCK   shared: every kerb vehicle sits where the schedule puts it (drift ≈ 0), taxis leave the rank, shuttles stop
 //   HER YIELDS     standing in a taxi's way holds it back on THIS screen (a lag) — she steps aside → it catches back up
-//   TAKEN          hailing a shuttle sends ONE event (jfkveh); another player's event takes that vehicle off this kerb
+//   TAKEN          hailing a shuttle leaves ONE room note (jfk:<exit> › s<i>); another player's note takes that vehicle off this kerb
 //   OFFLINE        not shared → life.js's own loop, as before
+//   LATE + BACK    A takes a lot car + a taxi BEFORE B arrives; B (the late joiner) finds them gone (the room notes in its
+//                  hello); when the notes end both come back VISIBLY — a car drives into the lot space, the taxi pulls round
 //   TWO STRANGERS  two pages online (the LOCAL relay, never production): the same taxis + shuttles at the same world time;
 //                  A's event takes B's taxi off B's kerb
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
@@ -91,7 +93,7 @@ async function body(t, pages) {
   }
 
   // ── TAKEN: hailing a shuttle sends ONE event; another player's event takes a vehicle off this kerb ──
-  await g(`(ctx.foot.force.hail = true, window.__sent = [], window.__ev0 = ctx.mp.event, ctx.mp.event = (k, d) => { window.__sent.push([k, d]); return null; }, true)`);
+  await g(`(ctx.foot.force.hail = true, true)`);
   let hailed = false;
   for (let k = 0; k < 30 && !hailed; k++) {
     const ok = await g(`(() => { const V = ${AD}.S.veh; const v = V.cars.find(c => c.kind === "shuttle" && c.speed > 3 && !c.gone && !c.lifted); if (!v) return false;
@@ -102,12 +104,12 @@ async function body(t, pages) {
     if (fired) hailed = await A.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "A: the shuttle pulled up and she hopped in", 20000);
     else await t.frames(10);
   }
-  const sent = await g(`(ctx.mp.event = window.__ev0, window.__sent)`);
-  t.check("taking a shuttle (hailed) sends ONE event: jfkveh { the airport, shuttle, its index }", hailed && sent.length === 1 && sent[0][0] === "jfkveh" && sent[0][1].k === 1 && sent[0][1].e === E, JSON.stringify(sent));
-  await g(`(L3.emit("mp:event", { from: "x:test", k: "jfkveh", d: { e: ${E}, k: 0, i: 2 }, late: false }), true)`);
-  t.check("another player took taxi #2 → it's gone from this kerb", await g(`${AD}.vehicles().some(c => c.kind === "taxi" && c.i === 2 && c.gone)`));
-  await g(`(L3.emit("mp:event", { from: "x:test", k: "jfkveh", d: { e: ${E + 5}, k: 0, i: 3 }, late: false }), true)`);
-  t.check("…an event for another airport spot is ignored", !await g(`${AD}.vehicles().some(c => c.kind === "taxi" && c.i === 3 && c.gone)`));
+  const sh = await g(`(() => { const R = ctx.roomMemory.debug.REC; return [...R.values()].filter(r => r.room === "jfk:${E}").map(r => r.key); })()`);
+  t.check("taking a shuttle (hailed) leaves ONE room note: jfk:<exit> › s<i>", hailed && sh.length === 1 && /^s\d$/.test(sh[0]) && await g(`${AD}.borrow.stats.notes === 1`), JSON.stringify(sh));
+  await g(`(L3.emit("mp:note", { k: ctx.mp.memKey("rm", "jfk:${E}" + "_" + "t2"), d: { rm: ["jfk:${E}", "t2"], v: { g: 1 }, a: Date.now(), b: Date.now() + 600000 }, mine: false }), true)`);
+  t.check("another player took taxi #2 (their room note) → it's gone from this kerb", await g(`${AD}.vehicles().some(c => c.kind === "taxi" && c.i === 2 && c.gone)`));
+  await g(`(L3.emit("mp:note", { k: ctx.mp.memKey("rm", "jfk:${E + 5}" + "_" + "t3"), d: { rm: ["jfk:${E + 5}", "t3"], v: { g: 1 }, a: Date.now(), b: Date.now() + 600000 }, mine: false }), true)`);
+  t.check("…a note for another airport spot is ignored", !await g(`${AD}.vehicles().some(c => c.kind === "taxi" && c.i === 3 && c.gone)`));
 
   // ── OFFLINE: not shared → life.js's own loop (and it still runs) ──
   await g(`${AD}.kerbShared(false)`);
@@ -119,6 +121,13 @@ async function body(t, pages) {
 
   // ── TWO STRANGERS online: the same kerb at the same world time; A's event reaches B ──
   if (!await A.until(`ctx.mp._debug.connected && ctx.mp.worldSky && ctx.mp.worldSky.on()`, "A: online, the world clock measured", 90000)) return;
+  // A (online now) takes a lot car + taxi #4 BEFORE B arrives: two room notes. Clear the earlier test notes first.
+  await g(`(() => { for (const r of ctx.roomMemory.debug.REC.values()) if (r.room === "jfk:${E}") r.until = 1; return true; })()`);
+  await A.frames(60);
+  const LOT = await g(`(() => { const me = ctx.car.pos, cs = ${AD}.lotCars().filter(c => !c.gone); cs.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); return cs[0].i; })()`);
+  await g(`(ctx.roomMemory.remember("jfk:${E}", "l${LOT}", { g: 1 }, { mins: 10 }), ctx.roomMemory.remember("jfk:${E}", "t4", { g: 1 }, { mins: 10 }), true)`);
+  await A.frames(10);
+  t.check("A: its own notes take them off its JFK (lot car + taxi #4)", await g(`${AD}.lotCars()[${LOT}].gone && ${AD}.vehicles().some(c => c.kind === "taxi" && c.i === 4 && c.gone)`));
   const B = await guestPage(t, "B", { totalCoins: 0, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }, Q(URL));
   pages.push(B);
   await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
@@ -139,9 +148,18 @@ async function body(t, pages) {
   t.check(`the same taxis + shuttles at the same spots at the same world time (${ka.length})`, ka.length === 7 && JSON.stringify(ka) === JSON.stringify(kb), JSON.stringify({ a: ka.slice(0, 3), b: kb.slice(0, 3) }));
   const db = await B.game(`${AD}.kerbDrift()`);
   t.check("B: each live kerb vehicle sits where the world clock puts it (≤ 1.5 m, as of its last frame)", db.length > 0 && db.every(d => d < 1.5), JSON.stringify(db));
-  // A takes taxi #4 (its event, through the relay) → B's taxi #4 goes
-  await g(`(ctx.mp.event("jfkveh", { e: ${E}, k: 0, i: 4 }), true)`);
-  const gone = await B.until(`__lulu3d.ctx.airport.debug.vehicles().some(c => c.kind === "taxi" && c.i === 4 && c.gone)`, "B: A's taken taxi is gone from B's kerb (one event through the relay)", 30000);
-  if (gone) t.check("B: A's taken taxi is gone from B's kerb (one event through the relay)", true);
+  // B came LATER: the room's notes (in its hello) → the same lot car + taxi #4 gone on B
+  const lateLot = await B.until(`__lulu3d.ctx.airport.debug.lotCars()[${LOT}].gone`, "B (late): A's lot car is gone from B's lot too", 30000);
+  const lateTaxi = await B.until(`__lulu3d.ctx.airport.debug.vehicles().some(c => c.kind === "taxi" && c.i === 4 && c.gone)`, "B (late): A's taxi #4 is gone from B's kerb too", 30000);
+  if (lateLot && lateTaxi) t.check("B arrived after A took them: the room remembered (lot car + taxi #4 gone on B)", true);
+  // the notes end → BACK TO NORMAL, visibly, on both screens (a car drives into the lot space; the taxi pulls round)
+  for (const X of [A, B]) await X.game(`(() => { for (const r of ctx.roomMemory.debug.REC.values()) if (r.room === "jfk:${E}") r.until = 1; return true; })()`);
+  const arr = await A.until(`__lulu3d.ctx.airport.debug.borrow.arriving.length > 0`, "A: a car in that paint drives into the lot space (not a pop)", 30000);
+  if (arr) t.check("A: the lot car comes back driving into its space (not a pop)", true);
+  await B.until(`!__lulu3d.ctx.airport.debug.lotCars()[${LOT}].gone && !__lulu3d.ctx.airport.debug.vehicles().find(c => c.kind === "taxi" && c.i === 4).gone`, "B: both back when the notes end", 30000);
+  const lagB = await B.game(`${AD}.S.veh.cars.find(c => c.kind === "taxi" && c.i === 4).lag`);
+  t.check("B: the replacement taxi pulls round from behind its place (a lag, catching up — not a pop at the rank)", lagB > 1, String(lagB));
+  await A.until(`__lulu3d.ctx.airport.debug.borrow.arriving.length === 0 && !__lulu3d.ctx.airport.debug.lotCars()[${LOT}].gone`, "A: the lot car parked (part of the lot again)", 30000);
+  t.check("A: the lot car's colliders are back on", await g(`${AD}.G().cars[${LOT}].cols.every(c => !c.off || c.notLow)`));
   await B.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "3d-jfkkerb-B.png") }).catch(() => {});
 }

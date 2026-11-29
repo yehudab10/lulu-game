@@ -26,7 +26,7 @@ module.exports = {
     await t.L(`(${install.toString()})()`);
     await t.L(`import("./js/core/testclock.js").then(m => { m.TC.every = 60; return true; })`);     // (a long play: draw 1 frame in 60)
     const results = {};
-    const personas = MIXED ? ["casual", "mixed"] : ["casual"];
+    const personas = /mixedonly/.test(process.env.EARNPLAY || "") ? ["mixed"] : MIXED ? ["casual", "mixed"] : ["casual"];
     const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);       // (road coins + random roadside events are noisy: average a few)
     for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of ["before", "after"]) {
       const r = await session(t, g, who, when);
@@ -99,7 +99,7 @@ function install() {
     const seen = (k, key) => { if (B.decided.has("seen:" + key)) return; B.decided.add("seen:" + key); B.seen[k] = (B.seen[k] || 0) + 1; };
     const take = (k, key) => { const dk = "take:" + key; if (B.decided.has(dk)) return B.decided.has("yes:" + key); B.decided.add(dk); const y = rnd() < (B.cfg.take[k] || 0); if (y) { B.decided.add("yes:" + key); B.did[k] = (B.did[k] || 0) + 1; } return y; };
     B.reset = cfg => {
-      Object.assign(B, { t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
+      Object.assign(B, { hwM: 0, t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
       // a fresh real day for every daily cap (the test's own: the earn ledgers, Ima's list, homes)
       try { const E = ctx.earn && ctx.earn.debug && ctx.earn.debug.E; if (E) for (const k of Object.keys(E)) if (k !== "seen" && k !== "since") delete E[k]; if (E) E.seen = {}; } catch (e) { }
       try { const D = ctx.day.debug.DAY; D.day = -1; D.list = []; } catch (e) { }
@@ -113,7 +113,7 @@ function install() {
     B.start = () => { B.mode = "walk"; return true; };
     B.busy = () => { const dv = ctx.earnDeliveries && ctx.earnDeliveries.cur; return !!((ctx.earnRides && ctx.earnRides.ride) || (ctx.earnOdd && ctx.earnOdd.carrying) || (ctx.earnShifts && ctx.earnShifts.cur) || (ctx.earnValet && ctx.earnValet.job) || (dv && dv.shop && ctx.town.active && ctx.town.id === dv.town)); };
     B.go = (mode, opt) => { B.opt = opt || {}; B.goto = null; B.w = null; if (mode === "highway") toHighway(); else if (mode === "drive") toCar(); else if (mode === "walk") toFoot(); B.mode = mode; log("go " + mode); return true; };
-    B.report = () => ({ who: B.cfg.who, when: B.cfg.when, secs: Math.round(B.t), total: B.total, hops: B.hops || 0, coins: B.coins, seen: B.seen, did: B.did, err: B.err, log: B.log ? B.log.slice(-12) : [] });
+    B.report = () => ({ who: B.cfg.who, when: B.cfg.when, secs: Math.round(B.t), total: B.total, hops: B.hops || 0, hwKm: +((B.hwM || 0) / 1000).toFixed(1), coins: B.coins, seen: B.seen, did: B.did, err: B.err, log: B.log ? B.log.slice(-12) : [] });
 
     // ── getting around ──
     const foot = () => ctx.state === "footRun" && ctx.foot && ctx.foot.active && ctx.foot.debug && ctx.foot.debug.F;
@@ -129,6 +129,7 @@ function install() {
       else m.setState("playing");
     }
     function toHighway() {
+      if (ctx.state === "footRun") toCar();                  // (back in her car first — then out to the highway)
       if (ctx.foot && ctx.foot.active) ctx.foot.end("test");
       const ex = ctx.town.active ? ctx.town.exitOf(ctx.town.id) : null;
       if (ctx.town.active) ctx.town.leave("reset");
@@ -247,7 +248,9 @@ function install() {
       walk(dt, 11, false);
     }
     function highwayTick(dt) {
+      if (ctx.state === "footRun") { toHighway(); return; }
       if (ctx.state !== "playing") return;
+      B.hwM = (B.hwM || 0) + Math.max(0, ctx.car.speed || 0) * dt;      // (metres driven on the highway — the report)
       ctx.banter.autopilot = ctx.banter.autopilot || { d: 1.75, speed: 30 };
       // part of the time she steers for the coin trails (a keen-ish player)
       const keen = (Math.floor(B.t / 20) % 3) === 0;
@@ -289,7 +292,14 @@ function install() {
       if (!B.cfg || B.mode === "idle" || B.mode === "done") return;
       try {
         const card = document.querySelector("#screenCard");
-        if (card && card.offsetParent !== null && !/^(playing|footRun|interior)$/.test(ctx.state)) { const b = card.querySelector("button.btn, button"); if (b) b.click(); }
+        if (card && card.offsetParent !== null && !/^(playing|footRun|interior)$/.test(ctx.state)) { const b = card.querySelector("button.btn, button"); if (b) b.click(); return; }
+        // a dialogue (the jail's cell menu, court, a cop at the window): the first choice, else ✕ to the next line — so an
+        // arrest costs the bot its time in custody like a player, never the whole run
+        if (document.querySelector("#dialog.open") || /^law/.test(ctx.state)) {
+          const opt = [...document.querySelectorAll("#dialog .opt")].find(o => o.style.visibility !== "hidden" && o.offsetParent !== null);
+          if (opt) opt.click();
+          else if (window.__btn) { window.__btn(0, 1); setTimeout(() => window.__btn(0, 0), 120); }
+        }
       } catch (e) { }
     }, 1500);
     B.go0 = B.go;
