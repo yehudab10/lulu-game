@@ -24,6 +24,9 @@ module.exports = {
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.message || e).slice(0, 240)); } };
     await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; for (const n of ["realestate:owner", "realestate:view", "realestate:enter", "interior:enter", "interior:exit", "state", "town:leave"]) m.on(n, e => __ev.push(n + " " + JSON.stringify(e || {}).slice(0, 160))); return true; })`);
     const evs = re => t.L(`window.__ev.filter(e => ${re}.test(e))`);
+    // (qa9 runs this with every feature on: earn's one-time firsts (a first home, a first viewing…) would land in the wallet
+    //  these checks count to the coin — today's firsts are used up first; earn has its own tests)
+    await g(`(ctx.earn && ctx.earn.debug && (ctx.earn.today(), ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP, ctx.earn.debug.E.small = 1e6), true)`);
     // ── dialogue helpers (#dialog: a line waits for ✕; a choice shows .opt buttons) ──
     const dlg = () => t.L(`(() => { const d = document.getElementById("dialog"); const opts = [...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden" && b.offsetParent).map(b => b.textContent); return { open: !!(window.__lulu3d.ctx.dialogOpen), text: d ? d.textContent.slice(0, 200) : "", opts }; })()`);
     /** Advance lines until a choice shows (or the dialogue closes). → the options */
