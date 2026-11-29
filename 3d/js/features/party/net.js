@@ -93,7 +93,7 @@ export const N = {
 // ten. Either way: while nothing timed is running (the lobby) the clock JUMPS to its best estimate; during an activity it
 // slews ≤ 5 % (never backwards). `settled` = synced + caught up (+ ≥ 4 echoes on the old path) — every snapshot carries
 // it (d.ck) and the host holds a start until every screen says so (index.js "getting everyone in sync…").
-const C = { off: 0, target: 0, synced: false, samples: [], nextPing: 0, nonce: 0, pend: new Map(), wb: null, hwb: null, world: false, settled: false };
+const C = { off: 0, target: 0, synced: false, samples: [], nextPing: 0, nonce: 0, pend: new Map(), wb: null, hwb: null, world: false, settled: false, hostLive: false };
 export function clock() { return now() + C.off; }
 export const clockSynced = () => C.synced;
 export const clockSettled = () => C.settled;
@@ -147,7 +147,7 @@ export function start(code, host) {
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
         pending: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
     N.players.clear(); N.byRid.clear();
-    C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0;
+    C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
     try { sessionStorage.setItem("luluParty", JSON.stringify({ code, at: Date.now() })); } catch (e) { /* fine */ }
     openSocket();
@@ -315,6 +315,7 @@ function hostSnap(p, H, hello) {
         if (typeof mine === "number") N.pending = N.pending.filter(ev => ev.n > mine);
     }
     C.hwb = typeof H.wb === "number" && isFinite(H.wb) ? H.wb : null;      // (the host's world base: online, the party clock is the world's)
+    if (!hello) C.hostLive = true;          // (a LIVE packet from the host — not the relay's hello replay of an old one)
     if (!hello && Array.isArray(H.cr) && typeof H.ct === "number") {
         const t1 = now();
         for (const r of H.cr) {
@@ -326,7 +327,7 @@ function hostSnap(p, H, hello) {
         }
     }
     if (was !== p.uid) {
-        C.samples.length = 0; C.nextPing = 0; C.pend.clear(); C.settled = false;   // re-sync against the new host's clock (we keep slewing meanwhile)
+        C.samples.length = 0; C.nextPing = 0; C.pend.clear(); C.settled = false; C.hostLive = !hello;   // re-sync against the new host's clock (we keep slewing meanwhile)
         N.replies = [];
         emit("party:host", { host: p.uid });
     }
@@ -354,7 +355,9 @@ function slewClock(dtMs) {
         C.world = w != null && C.wb != null;
         if (C.world) C.target = w - C.wb - now(); else C.target = C.off;
     } else {
-        C.world = w != null && C.hwb != null;
+        // (only once a LIVE packet from the host is in: synced on the hello's replay alone, she followed an old activity state
+        //  before the host's live one arrived — the echo path never could: its reply rides a live packet)
+        C.world = w != null && C.hwb != null && C.hostLive;
         if (C.world) {
             C.target = w - C.hwb - now();
             if (!C.synced) { C.off = C.target; C.synced = true; emit("party:synced", {}); }
