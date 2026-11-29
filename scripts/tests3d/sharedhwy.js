@@ -176,6 +176,10 @@ async function body(t, pages) {
     t.check("🌍 the work zone's one steamroller: A drives it → it's A's on B's screen; out of it → free again", heldB && freeB);
     t.check("🌍 claim keys: memKey maps any id to the relay's rule", await g(`["veh:Roller-37@2993222", "sp:12.5:-3", "x".repeat(60)].map(r => ctx.mp.memKey("k", r)).every(k => /^[a-z0-9:_]{1,32}$/.test(k))`));
   }
+  // ✈️ JFK's departures board + arrivals door on the world clock: the same flights, flips and arrivals for both
+  const BQ = `import("./js/features/airport/terminal.js").then(m => JSON.stringify([0, 9000, 42000, 99000].map(o => m.boardAt(1795940000000 + o))))`;
+  const bA = await A.L(BQ).catch(e => String(e)), bB = await B.L(BQ).catch(e => String(e));
+  t.check("✈️ JFK's board + arrivals follow the world clock — the same on both screens", typeof bA === "string" && bA.startsWith("[") && bA === bB, String(bA).slice(0, 200));
   t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
