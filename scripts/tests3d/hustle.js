@@ -8,7 +8,9 @@
 //  • 💰 The Getaway: the heist cutscene (⏭ skipped), ★★★ via ctx.law, lose them, the safehouse
 //  • a mission marker (payphone) you drive into; quitting from the pause menu
 //  • layouts: desktop, TV 1080 / 720, phone landscape + portrait (touch)
-const STATIONS = ["auto", "simcha", "lounge", "talk", "dovid", "off"];
+const STATIONS = ["auto", "simcha", "lounge", "talk", "dovid", "country", "off"];
+// (a station is on whichever of its songs is "on" when she tunes in: any of them)
+const SIMCHA = /wedding|story-electric|luludriving|merge-left|table-nine|dreidel-drop/, LOUNGE = /story-relax|story-beach|salon|avigail|slow-merge|linen-candle/;
 
 module.exports = {
   name: "hustle",
@@ -61,7 +63,7 @@ module.exports = {
     await t.key("KeyT");
     await t.frames(3);
     t.check("keyboard T → SIMCHA 101.3", await st() === "simcha");
-    t.check("…the music switches to a simcha track", /wedding|story-electric|luludriving/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…the music switches to a simcha track", SIMCHA.test(await audioSrc() || ""), await audioSrc());
     let tk = await rectOf(".hs-radio");
     t.check("…the radio ticker pops up", !!tk);
     t.check("…top-right, off the road", offRoad(tk), JSON.stringify(tk));
@@ -69,7 +71,7 @@ module.exports = {
     await t.shot("radio-simcha");
     await t.tap(8);                                     // pad View / Create
     t.check("pad View/Create → SMOOTH 88.8", await st() === "lounge");
-    t.check("…a lounge track", /story-relax|story-beach|salon|avigail/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…a lounge track", LOUNGE.test(await audioSrc() || ""), await audioSrc());
     t.check("…and the camera did NOT change (View isn't a 2nd camera button any more)", await g(`ctx.cam.mode`) === 0);
     await t.tap(8);
     t.check("→ KVETCH 1450 AM", await st() === "talk");
@@ -97,6 +99,13 @@ module.exports = {
       t.check("…but not every time the song comes on", await g(`ctx.hustle.radio.state().dovT`) <= 0 && await g(`ctx.hustle.radio.state().dovCool`) > 100, JSON.stringify(await g(`(() => { const s = ctx.hustle.radio.state(); return [s.dovT, s.dovCool]; })()`)));
     }
     await t.shot("radio-dovid");
+    await t.tap(8);
+    // 🤠 ROUTE 9 COUNTRY: all its own songs
+    t.check("→ ROUTE 9 COUNTRY 99.9", await st() === "country");
+    t.check("…playing one of its own songs", /stuck-on-route-9|minivan-left-me|cholent-tailgate/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…the ticker names the song", await t.L(`/Stuck on Route 9|My Minivan Left Me|Cholent on the Tailgate/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
+    t.check("…Tex Teitelbaum talks", await g(`ctx.hustle.radio.debugSay("dj")`) && await t.L(`/TEX TEITELBAUM|Tex Teitelbaum/.test(document.querySelector(".hs-radio .tx").textContent)`));
+    await t.shot("radio-country");
     await t.tap(8);
     t.check("→ RADIO OFF: no music", await st() === "off" && await audioSrc() === null);
     await t.tap(8);
@@ -309,6 +318,6 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise" })`);
     await t.until(`__lulu3d.state === "playing"`, "drives again");
     await t.frames(6);
-    t.check("…and plays a lounge track as soon as she drives", /story-relax|story-beach|salon|avigail/.test(await audioSrc() || ""), await audioSrc());
+    t.check("…and plays a lounge track as soon as she drives", LOUNGE.test(await audioSrc() || ""), await audioSrc());
   },
 };

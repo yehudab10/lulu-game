@@ -60,4 +60,6 @@ const r = spawnSync(process.execPath, [path.join(here, "test-accounts.mjs"), "--
 const ws = spawnSync(process.execPath, [path.join(here, "test-wear.mjs"), "--url", BASE], { stdio: "inherit" });
 // 🌍 one shared world (ci/oneserver): the clock, server timestamps, reliable events, the budget — throw-away rooms
 const wd = spawnSync(process.execPath, [path.join(here, "test-world.mjs"), "--url", BASE], { stdio: "inherit" });
-process.exit(fails || r.status || ws.status || wd.status ? 1 : 0);
+// 🌍 steps 4 + 5 (claims + room memory): while their flags are OFF, claims / notes are ignored and the hello is unchanged
+const cm = spawnSync(process.execPath, [path.join(here, "test-claims.mjs"), "--url", BASE], { stdio: "inherit" });
+process.exit(fails || r.status || ws.status || wd.status || cm.status ? 1 : 0);
