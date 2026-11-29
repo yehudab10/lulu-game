@@ -20,6 +20,8 @@ module.exports = {
   query: Q(URL),
   save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {
+    // (the relay's claims + room notes ON — steps 4 + 5; the client side is tested below; WORLD_CLAIM_GRACE short)
+    Object.assign(process.env, { WORLD_CLAIMS: "1", WORLD_MEMORY: "1", WORLD_CLAIM_GRACE: "3000" });
     relay = await startRelay(PORT);
     setWallCap(6 * 60000);
     const pages = [];
@@ -156,6 +158,17 @@ async function body(t, pages) {
     await g(PLACE(b0[0], b0[1])); await g(PARK); await A.frames(10);
   }
   t.check("🔧 the highway's repair crews are registered (tow truck / pull-away, railroad gate arm, toll arm)", await g(`["hwytow", "hwyleave", "gatearm", "tollarm"].every(k => ctx.repairs.debug.R.recipes.has(k))`));
+  // 🌍 a gate arm she ran: the room's note → the same broken arm + the same crew on B's screen; claims: first one wins
+  if (await g(`ctx.mp.memoryOn()`)) {
+    await g(`import("./js/features/roadevents/mend.js").then(m => !!m.shareDamage("gatearm", "ga:1234:r", { s: 1234, d: 9.4 }))`);
+    const ga = await B.until(`!!ctx.repairs.debug.R.recs.get("ga:1234:r")`, "B: the gate arm A ran", 20000);
+    const gA = await g(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`), gB = await B.game(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`);
+    t.check("🌍 a gate arm she ran is the same broken arm + the same crew time on B's screen (a room note)", ga && JSON.stringify(gA) === JSON.stringify(gB), JSON.stringify({ gA, gB }));
+    const c1 = await g(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`), c2 = await B.game(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`);
+    t.check("🌍 claims: the first one wins, the second is told who has it", !!c1 && c1.ok && !!c2 && !c2.ok, JSON.stringify({ c1, c2 }));
+    await g(`ctx.mp.claim("veh:test1", "drop")`);
+    t.check("🌍 claim keys: memKey maps any id to the relay's rule", await g(`["veh:Roller-37@2993222", "sp:12.5:-3", "x".repeat(60)].map(r => ctx.mp.memKey("k", r)).every(k => /^[a-z0-9:_]{1,32}$/.test(k))`));
+  }
   t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
@@ -230,6 +243,14 @@ async function body(t, pages) {
     const RKEY = "hc:" + K.replace(/[^0-9]/g, "_"), RQ = `(r => r ? [r.kind, r.since, r.until] : null)(ctx.repairs.debug.R.recs.get(${JSON.stringify(RKEY)}))`;
     const rpA = await g(RQ), rpB = await B.game(RQ);
     t.check("🔧 a stopped shared car gets the same repairs record on both screens (a tow at the claim's end); its key passes the relay's rule", !!rpA && rpA[0] === "hwytow" && JSON.stringify(rpA) === JSON.stringify(rpB) && /^[a-z0-9:_]{1,32}$/.test(RKEY), JSON.stringify({ RKEY, rpA, rpB }));
+    // 🌍 steps 4 + 5: her claim is a note the room keeps (a late arrival gets it in the hello) — B has it
+    const memOn = await g(`ctx.mp.memoryOn()`) && await B.game(`ctx.mp.memoryOn()`);
+    t.check("🌍 the relay's memory is on for both (flags from /world/config)", memOn, JSON.stringify(await g(`ctx.worldClock.flags`)));
+    if (memOn) {
+      const nB = await B.until(`ctx.mp.notes().has(${JSON.stringify(RKEY)})`, "B: the room's note for A's pull-over", 20000);
+      const nd = await B.game(`(n => n && n.d)(ctx.mp.notes().get(${JSON.stringify(RKEY)}))`);
+      t.check("🌍 A's pull-over is a room note (late arrivals see it + its tow); its key passes the relay's rule", nB && !!nd && Array.isArray(nd.c) && nd.c[0] === K, JSON.stringify(nd));
+    }
     t.check("…and it's A's: B can't claim it", await B.game(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); return !c || !ctx.party.canClaim(c); })()`));
     // A drives off in it (the carjack's last step): gone for everyone
     await A.until(`!!ctx.party._debug.traffic.ccars.get(${KJ})`, "A: the claimed car is on her screen", 20000);
@@ -237,6 +258,7 @@ async function body(t, pages) {
     const took = await g(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); if (!c || !ctx.party.claimTraffic(c)) return false; ctx.traffic.remove(c); return import("./js/core/ctx.js").then(m => (m.emit("streets:carjack", {}), true)); })()`);
     const goneB = took && await B.until(`ctx.party._debug.traffic.dead.has(${KJ}) && !ctx.traffic.cars.some(c => c.data && (c.data.party === ${KJ} || c.data.partyClaim === ${KJ}))`, "B: the car A took is gone", 30000);
     t.check("A takes it → gone from B's road too", goneB, JSON.stringify({ took }));
+    if (memOn) t.check("🌍 …and its room note is gone once she drove off in it", await B.until(`!ctx.mp.notes().has(${JSON.stringify(RKEY)})`, "B: the note cleared", 20000));
     t.check("🔧 …and no tow truck comes for a car that was driven off (the record's gone on both)", await A.until(`!ctx.repairs.debug.R.recs.has(${JSON.stringify(RKEY)})`, "A: tow record cleared", 20000) && await B.until(`!ctx.repairs.debug.R.recs.has(${JSON.stringify(RKEY)})`, "B: tow record cleared", 20000));
     const n1 = await g(`({ sent: ${S}.sentN || 0, rel: ${S}.relN || 0 })`);
     t.check("the two interactions cost two small reliable events (a pull-over + a jack), nothing more", n1.rel - n0.rel === 2, JSON.stringify({ n0, n1 }));

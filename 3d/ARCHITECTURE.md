@@ -519,6 +519,15 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   railroad's van fits a new one — and a 🎫 toll arm (`toll.js` `TOLL_FIX`, `ta:<lap m>:<booth>`) — the toll authority's truck
   brings a new arm and the lane closes again; recipes `gatearm` / `tollarm` in `roadevents/shared.js` (local records for
   now: the smash is her screen's; the room-memory notes make them everyone's in stage E2).
+- **The relay's claims + room notes, the game's side (step E2):** `multiplayer/memory.js` — `ctx.mp.claim(k, op, { d, ttl })`
+  (take / hold / drop: who's first), `ctx.mp.note(k, d, ttl)` / `unnote(k)` (what the room keeps, ≤ 30 min), the room's live
+  ones (`ctx.mp.claims()` / `notes()`, events `mp:claim` / `mp:note`, also for each one in a hello), `ctx.mp.memKey(prefix,
+  raw)` (any id → the relay's key rule). Null / off unless `ctx.worldClock.flags.claims` / `.memory` is 1; one secret per
+  page rides on every c / m. Used now: her own shared-car claim is a note (`hc:…`, `{ c: [key, T0, L×10, dS×10, hail] }`,
+  until the tow's done — a late arrival sees the car on the shoulder + Tuvia taking it; jacked → unnoted); a gate / toll arm
+  she ran is a note (`roadevents/mend.js` `shareDamage` → `{ r, a, b, s, d }`) → the same repairs record on every screen, and
+  a set piece built while it's broken is built broken. Messages: 1 per claim / smash (+ 1 unnote when a claimed car is
+  driven off) — a few a player-hour.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
