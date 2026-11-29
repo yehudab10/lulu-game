@@ -21,17 +21,19 @@ const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
 
 // ── seats: everything she can sit on, from every provider, near her ─────────
 /** Main Street's benches (features/foot/street.js keeps each chunk's in chunk.useSeats) — world coords. */
+const NCH = 80;           // (the lap's 200 m chunks: LAP / 200)
 function streetSeats(out) {
     const w = ctx.world;
     if (!w || !w.chunks) return;
-    for (const c of w.chunks.values()) if (c.useSeats) for (const b of c.useSeats) out.push(b);
+    // (each seat's id for other screens: the lap's chunk × 8 + its place in the chunk — the same bench on every lap)
+    for (const c of w.chunks.values()) if (c.useSeats) for (const b of c.useSeats) { if (b.id == null) b.id = (((c.k % NCH) + NCH) % NCH) * 8 + Math.min(7, b.j || 0); out.push(b); }
 }
 /** The town she's in: its benches (town_mw_bench on Midwood's mall — town-local in T.benches). */
 const _tw = {};
 function townSeats(out) {
     const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
     if (!T || !T.benches) return;
-    for (const b of T.benches) { townToWorld(b.x, b.z, _tw); out.push({ x: _tw.x, z: _tw.z, rot: townWH(b.rot), kind: "bench" }); }
+    T.benches.forEach((b, i) => { townToWorld(b.x, b.z, _tw); out.push({ x: _tw.x, z: _tw.z, rot: townWH(b.rot), kind: "bench", id: 1000 + i }); });
 }
 const _list = [];
 /** Every seat within `r` m of (x, z). */
@@ -90,19 +92,40 @@ function sit(b) {
             } else {
                 F.pos.set(o.position.x, 0, o.position.z);
                 U.sitting = null;
+                pose(0);
                 emit("useit:stand", { kind: b.kind || "bench" });
                 return false;
             }
             F.pos.set(o.position.x, 0, o.position.z);
             return true;
         },
-        abort() { U.sitting = null; },
+        abort() { U.sitting = null; pose(0); },
     });
     if (!ok) U.sitting = null;
     return ok;
 }
 const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-watching. It's research.", "This bench has seen things."];
+/** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 0 clear. */
+export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
+/** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
+function sitSpot(id) {
+    const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
+    if (id >= 1000) {
+        const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
+        if (!b) return null;
+        townToWorld(b.x, b.z, _tw);
+        const h = townWH(b.rot);
+        return { x: _tw.x + Math.sin(h) * 0.18, y: 0, z: _tw.z + Math.cos(h) * 0.18, h };
+    }
+    // (Main Street: the bench with that id in a chunk near her — the copy on her lap)
+    let best = null, bd = Infinity;
+    const l = []; streetSeats(l);
+    for (const b of l) if (b.id === id) { const d = Math.hypot(b.x - H.x, b.z - H.z); if (d < bd) { bd = d; best = b; } }
+    return best ? { x: best.x + Math.sin(best.rot) * 0.18, y: 0, z: best.z + Math.cos(best.rot) * 0.18, h: best.rot } : null;
+}
+if (ctx.mp) ctx.mp.sitSpot = sitSpot; else on("boot", () => { if (ctx.mp) ctx.mp.sitSpot = sitSpot; });
 function seated(b) {
+    if (b.id != null) pose(11, { prop: b.id });
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
     if (ctx.earn && ctx.earn.first) ctx.earn.first("bench", "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)

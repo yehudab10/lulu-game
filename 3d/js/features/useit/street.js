@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { addUse, facing, footF, U } from "./index.js";
+import { addUse, facing, footF, U, pose } from "./index.js";
 
 const FRONT = 0.95;
 const L = {
@@ -51,7 +51,7 @@ function use(c, { g, at = 0.35, dur = 1.6, talk = false, beat, end }) {
             o.position.x += (c.x - o.position.x) * Math.min(1, dt * 7); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 7);
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 9);
-            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); }
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); pose(g === "toss" ? 13 : 12); }      // (others see it: 13 toss · 12 reach)
             P.update(dt, { talk: talk && t > at, stop: t < at });
             if (beat) beat(t, o);
             F.pos.set(o.position.x, 0, o.position.z);

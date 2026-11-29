@@ -45,7 +45,7 @@ module.exports = {
 
     // ── STREET PROPS: post / paper / toss / call ──
     await g(`(ctx.streets && ctx.streets.debug && ctx.streets.debug.loadProps && ctx.streets.debug.loadProps(), true)`);
-    for (const [kind, id, label, cost] of [["mailbox", "mailbox", "📮 POST A LETTER", 0], ["newsbox", "paper", "📰 BUY A PAPER · 1 💰", 1], ["trashcan", "trash", "🗑️ TOSS A WRAPPER", 0], ["phonebooth", "payphone", "☎️ CALL IMA · 1 💰", 1]]) {
+    for (const [kind, id, lab, cost] of [["mailbox", "mailbox", "📮 POST A LETTER", 0], ["newsbox", "paper", "📰 BUY A PAPER · 1 💰", 1], ["trashcan", "trash", "🗑️ TOSS A WRAPPER", 0], ["phonebooth", "payphone", "☎️ CALL IMA · 1 💰", 1]]) {
       let p = null;
       for (let k = 0; k < 16 && !p; k++) {
         p = await g(`(() => { const F = ctx.foot.debug.F; const l = ctx.streets.near(F.pos.x, F.pos.z, 400, ["${kind}"]); l.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); return l[0] || null; })()`);
@@ -54,7 +54,7 @@ module.exports = {
       if (!t.check(`a standing ${kind} near her`, !!p)) continue;
       await g(`(() => { const F = ctx.foot.debug.F, fx = Math.sin(${p.rot}), fz = Math.cos(${p.rot}), x = ${p.x} + fx * 1.9, z = ${p.z} + fz * 1.9; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return true; })()`);
       await t.frames(6);
-      t.check(`facing a ${kind}: the ✋ is ${label}`, (await label()) === label, String(await label()));
+      t.check(`facing a ${kind}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
       const c0 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
       await t.key("e");
       await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, `using the ${kind}`, 8000);

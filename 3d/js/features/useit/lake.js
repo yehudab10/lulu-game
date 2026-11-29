@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { toLocal, toWorld, wH } from "../town/plan.js";
-import { addUse, facing, footF, U } from "./index.js";
+import { addUse, facing, footF, U, pose } from "./index.js";
 
 const SAVE = store("useit", { best: 0, skips: 0 });
 const LINES = { 1: ["Plop.", "That was a throw. Technically."], 3: ["Three! Respectable.", "Not bad, not bad."], 5: ["FIVE! Did anyone SEE that?!", "I've still got it."], 6: ["SIX. I should go pro.", "Somebody film this next time."] };
@@ -55,7 +55,7 @@ function skip(c) {
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 8);
             if (t < 0.3) L.update(dt, { stop: true });
-            else if (t < throwAt) { if (!L._tossed) { L._tossed = true; if (L.act) L.act("toss", 0.5); } L.update(dt, {}); }
+            else if (t < throwAt) { if (!L._tossed) { L._tossed = true; if (L.act) L.act("toss", 0.5); pose(13); } L.update(dt, {}); }
             else L.update(dt, { cheer: said && n >= 5, point: t > throwAt + 0.3 && t < throwAt + 1.4 });
             // the stone along its hops
             let tt = t - throwAt;
