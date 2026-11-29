@@ -2519,6 +2519,31 @@ stable per-real-day chance) — warm, funny, they ask after yeshiva names; no ca
 (the campus, the wave by depth, the cast) + `yeshiva2` (the other days, the hours, the errand, L.S.D., OTD, layouts) incl. a
 banned-content scan (nothing holy as a joke, no contempt); lines in `data.js`. 13+: vaping + a bottle are only light, cartoonish
 background references (see AGENTS.md roadmap 45 for the rating note).
+**The yeshiva, round 2 (ci/yeshiva2 — the owner, 2026-11-28: "Bmg is too empty and glitchy. Needed to be improved"):** the QA
+before / after pictures are `docs/qa/yeshiva2-before-*` / `-after-*`. **Glitches fixed:** she came in 10 m inside facing the
+street door (0 bochurim on screen) → in at the door facing the hall (`build`: position + `rotation.y = π`; a spot's ry only reads
+back within ±90°); the arch wall that hid the hall (and put half a phone of beige wall in the shot) → a COLONNADE (two columns
+under a beam; the coffee room + the stair bay keep their own back walls); rigs half a seat off, inside the next seat / the
+stairs → on their real seats, the vaper on a step; leaving any building said jail's "Free… and on foot" → `FOOT_EXIT_QUIPS`
+has a neutral line. **Packed** (`crowd.js`): every seat of every table (weekday 94 %, shiur 98 %, Friday 66 % — thinner, never
+empty) + standing groups (the lobby, the aisle ends, the pillars, the coffee queue) — ≈ 370 bochurim as ~8 InstancedMeshes
+(sitting / standing bodies, heads with hair, hats, an arm for the ones who need one, an open book per seat, a turning page,
+a phone): they sway over the Gemara, chavrusas lean in and gesture, thumbs go, pages turn, the shiur nods; far + calm ones
+update every 3rd frame; standers have small colliders; two of the cast (the car-knower, the shidduch-list guy) are crowd members
+with their own ✋ (a rig is ~17 draw calls; rigs hide past 24 m). People who WALK: a pacer with a sefer down the aisle, the
+coffee-cup tower (coffee room → beis → back) — the hush freezes them (back turned, studying a pillar). **The reaction** now
+starts a step inside the front door and spreads OUT FROM HER (`V.front`, 8.5 m/s) through the lobby, the columns and down the
+whole hall — every head turns to look (st 1) then snaps down (st 2); standing groups turn their backs; the lobby's lines one at
+a time, then the hush line, then "a hundred pages"; the hum (`hum.js`: synthesised, wordless — band-passed noise + short formant
+"syllables", no file) drops to ~14 % and comes back when the mashgiach settles it. A fresh visit = a fresh room. **More:** the
+coffee room with a queue, a 🪜 peek up the dorm stairs (the camera looks up; a head pops out of the dorm door), talkable lobby
+groups (`D.GROUPS`), a notice board + blackboard + the shiur topic by the real day (two new topics: the shopping cart, the door),
+🍽️ a DINING ROOM wing off the hall's left wall (`DX0…X0`, `DZ0…DZ1`; full at lunch 12–2 on the clock, chairs up otherwise; the
+kitchen hatch). **Outside** (`outside.js`): bochurim on the front steps, by the door, on the dorm lawn, by the minivans — one
+group of instanced meshes from the town's campus spots, heads turning to watch her go by (L.S.D.). Budget: the room ≤ ~70 draw
+calls / ≤ 90k triangles on the phone tier (test). Tests `yeshiva` § 9 (in at the door facing in, ≥ 60 bochurim on a phone's
+screen from the door, the reaction + the hush on every fresh visit, nobody inside a table / pillar / wall / anybody — every seat,
+stander and rig, weekday + lunch) + the old sections.
 
 **Everyone in one world (ci/everyone, roadmap 11 — `features/multiplayer`):** out in the open world (driving, or on foot
 outside: `def.driving` or `footRun`) the game is **online by default**: `index.js` `ambientTick` joins the relay's EVERYONE
@@ -2585,8 +2610,15 @@ same porches), and **Midwood's trains** (`rail.js` › `railProfile` / `railAt`:
 dwell, a run every run + 31 s, each train on its own seeded beat — the station chimes fire as it pulls in, on every
 screen). Entered offline (the boot at home), the street re-seeds once when the clock is measured (`town:shared` → the
 homes crowd rebuilds). Offline / an old relay / a party / Dina: the game as it was. Test `scripts/tests3d/sharedtown.js`
-(two strangers). Still each screen's own (next stages): the crowd's walkers + delivery bikes, the extra town drivers,
-the Purim music van, homes' scenes.
+(two strangers). **Stage 2:** the town's **extra drivers** (`def.traffic`, bar the cop — the law stays each player's own)
+ride the world's loops too (openworld `planLoops(…, extra)`: each on a seeded loop with room, at that loop's speed; the
+town's own drivers go once out of sight — `cars.js` › `dropOwnDrivers`); the **Purim music van** is the world's loop
+minivan with the lowest key, dressed (`seasons/musicvan.js`); the homes crowd's **walkers** go round their block's
+sidewalk on the world clock (`crowd.js` › `blockRing` / `ringAt`: each block's walkers at the density she used to see
+around her, each from its own seeded generator — a lower-quality screen keeps a subset; no more recycling around her;
+drawn only within `TUNE.RING_FAR` 75 m, so the draw budget holds — a scatter from her car is an offset that eases back)
+and the **delivery bikes** ride seeded tours (`life.js` › `buildTour` / `bikeAt`). Still each screen's own: homes' scenes
+inside houses, the ice-cream jingle.
 
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No
