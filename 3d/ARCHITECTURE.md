@@ -738,6 +738,35 @@ before, it reappeared next visit). Recipes can build their own vehicle (`vehicle
 visible way back: the cups table (Yanky folds it under his arm and sets it up himself), the bowling pins (re-racked).
 Test `scripts/tests3d/repairs.js`.
 
+**✋ The world's things are for using (`features/useit`, `ci/useit`, 2026-11-29 — the owner: "if there's any items or props
+that Lulu could use but aren't usable in any way — plz make them usable with animation as well").** A prop a person would
+plainly use gets a ✋, a short animation and a small harmless effect. ONE foot spot per kind of use (`addUse({ id, short,
+label, r, find() → { x, z (where the ✋ sits), px, pz (the thing) … } | null, act(c) })`): `find` returns the nearest such
+thing she's FACING within reach, so only one ✋ shows and a door she walks at still wins (foot's doors rule). `useAt(c,
+{ g, at, dur, talk, cheer, code, beat(t, obj, dt), end(obj) })` is the shared foot script: step to the spot, turn to the
+thing, play a gesture (`core/people.js` › `GESTURES`; useit adds `rub` · `salute` · `tap` · `shoot`), others see a pose
+(`ctx.foot.pose`: 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 0 clear; `ctx.mp.sitSpot(i)` places a friend's copy
+on the same bench on each screen). Lines go through `ctx.foot.say`; nothing pays — the first use of each kind is an earn
+"first" (`ctx.earn.first(id, …)`), the newsbox + payphone are 1-coin sinks. Batch 1: 🪑 benches (Main Street's
+`chunk.useSeats` ids = lap chunk × 8 + j, Midwood's mall `T.benches` 1000 + i, the Lookout's 2000 + lap chunk; more via
+`ctx.useit.seats(fn)`) · 🪨 skip a stone at Lakewood's lake (`lake.js`, her best kept) · 📮📰🗑️☎️ the highway's street
+props (`street.js`, `ctx.streets.near(x, z, r, kinds)`) · 🏧 the bank's ATM (the screen shows her wallet; no money
+moves) · 🚐 Lakewood's gold minivan (RUB FOR LUCK) · 🫡 the mayor's statue on each city hall plaza (`town.js`; model
+points via the town spot's `cx, cz, rot` — `modelPt`) · 🔭 the Lookout's binoculars on foot (`ctx.places.live(id)`) · 🏀
+the garage hoop at home (`places.js`). Batch 2 (`yard.js`): seats take `front` / `stand` / `seat` / `label` / `first` /
+`onSit` / `cam` — Lakewood's spot-saving lawn chair (its owner objects), city hall's two plaza benches, the yeshiva dorm's
+bench, a sukkah in season (seasons' `D.sets` items + the home's `Deco_sukkah`; she sits at its table, "It's so nice in
+here." — nothing holy as a prop or a joke; a shot from outside its open front), the Lag BaOmer log benches (facing the
+fire) · 🚲 Dina's bike (STAND IT UP — it stays up — then RING THE BELL) · 😎 LEAN on a lamp post (Main Street's
+`chunk.useLamps`, the towns' `T.lamps`; held until she moves) · 👀 LOOK UP at city hall's flags / the dorm's laundry line.
+Batch 3: 💧 a code-built drinking fountain on each city hall plaza (`fountain.js`) · 🪙 parking meters between two
+shopfronts on streets with a parking lane (`meters.js`, instanced; 1-coin sink; paid for `METER.secs`; crime's Malka asks
+`ctx.useit.meterPaid(x, z)` before she walks up — her kerb is already legal for Tuvia's tow check) · 🚏 Midwood's line-18
+stops (`busstop.js`, online — the town's loop traffic): `openworld/towntraffic.js` plans two stops on the city bus's loop
+and EVERY car on that loop waits `STOP_DWELL` s at each, folded into the loop's period (`loopAt(L, phase, v, t)` → { u,
+wait, stop }, `loopEta(…, k)`): still a pure function of the world clock, identical on every screen; shelters
+(`rides_busstop`), their seats, a timetable counting down from the same clock, ✋ RIDE THE BUS while it waits → on it to
+the NEXT stop (free; seat id 5100 = the bus, `ctx.useit.spot(fn)` places a friend there). Tests `useit`, `useitbus`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
@@ -784,7 +813,13 @@ more than 12 m away (foot's `bubble` passes `{ d }`) waits 5 s longer so the nea
 flavour toast (the weather, golden hour…) share one turn — a toast spends the street's speech turn, and neither lands
 within 4 s of the other; the same words never show again inside 30 s and one speaker never twice inside 6 s (pass
 `{ text, who }`; every helper does, anywhere, not only on foot); ✋ still makes anyone answer (`acted`). Anything ambient
-that isn't a bubble asks **`ctx.calm.ambient({ text, who, d, dur })`** first (true = now, false = stay silent, never queue). `acted` ignores the left
+that isn't a bubble asks **`ctx.calm.ambient({ text, who, d, dur })`** first (true = now, false = stay silent, never queue).
+**Driving** (ci/calmdrive — a town from the car read 13–17 a minute, the highway 15–23) is the same one shared turn, town or
+highway: one talker, ≥ 12 s apart while she's moving (9 s slow, 16 s quiet), flavour toasts (weather, time of day,
+"X went flying") spend it too, and Lulu's own small talk (banter's prio < 3) + a town's remarks for her (all but her
+arrival line) ask it; a moment that matters (prio 3, a chase, an answer to a press) still speaks. `ctx.banter.resetThrottle()`
+also resets it (`H.bubbleReset`). One incident = one banner: Shomrim's chase puts up one (its first-time explainer is that
+banner's small line; the cops' own banner says "called it in"), Heshy is one banner, not a toast + a banner. `acted` ignores the left
 stick's menu-nav repeats (holding it forward to walk fired `up` every 0.16 s and switched the budget off on a pad). In
 the calm test every pop-up carries `data-src` (`H.popSrc`: the modules on the call stack, only while the test's
 sampler is on the page) and a minute over its limit fails listing them — read it to see whose line tipped it; add new
