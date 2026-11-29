@@ -115,8 +115,8 @@ export function say(cat, info = {}, { force = false, delay = 0, line = null } = 
     const text = line || lineFor(cat, info);
     if (!text) return false;
     const dur = clamp(1.6 + text.length * 0.052, 2.2, 4.6);
-    // (driving in a town her small talk takes the street's one turn too — ci/calmdrive; a big moment (prio 3) still speaks)
-    if (!force && c.prio < 3 && ctx.town && ctx.town.active && ctx.calm && ctx.calm.ambient && !ctx.calm.ambient({ text, who: LULU_WHO, dur })) return false;
+    // (her small talk takes the road's one shared turn too — ci/calmdrive; a big moment (prio 3) still speaks)
+    if (!force && c.prio < 3 && ctx.calm && ctx.calm.ambient && !ctx.calm.ambient({ text, who: LULU_WHO, dur })) return false;
     showLulu(text, dur, { big: !!c.big, cat });
     talk(Math.min(1.5, dur * 0.5));
     D.last = now; D.gap = 8 + Math.random() * 7; D.cd[cat] = now + (c.cd || 0);

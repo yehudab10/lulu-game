@@ -31,14 +31,15 @@ hook("update", () => { if (pressedNow()) pressT = ctx.time; }, 1000);
 // Lulu just said a line (banter): that IS the moment's pop-up — a flavour toast right after it is dropped (one pop-up per moment)
 let lineT = -9;
 on("banter:line", () => { lineT = ctx.time; });
-const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false, foot: false, town: false, moving: false };
+const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false, foot: false, drive: false, town: false, moving: false };
 H.setCalmGate(() => {
     gate.quiet = quiet(); gate.busy = busy(); gate.chase = !!(ctx.law && ctx.law.chasing);
     gate.call = !!(ctx.phone && ctx.phone.active);              // a phone call's card is up
     gate.acted = pressedNow() || ctx.time - pressT < 1;
     gate.foot = ctx.state === "footRun";                        // on foot: the street's one shared speech budget (hud.js › bubbleOk)
-    gate.town = !gate.foot && ctx.state === "playing" && !!(ctx.town && ctx.town.active);     // driving in a town: the same, longer while moving
-    gate.moving = gate.town && !!ctx.car && Math.abs(ctx.car.speed || 0) > 5;
+    gate.drive = !gate.foot && ctx.state === "playing";                                     // driving (town or highway): the same, longer while moving
+    gate.town = gate.drive && !!(ctx.town && ctx.town.active);
+    gate.moving = gate.drive && !!ctx.car && Math.abs(ctx.car.speed || 0) > 5;
     gate.line = ctx.time - lineT < 1.2;
     return gate;
 });
