@@ -2,6 +2,7 @@
 // "FREILICHEN PURIM!" board on the roof, playing a jolly (synthesized) freylekhs tune you hear as it passes —
 // the tzedakah collectors' ride. One of the town's own lane-following drivers (ctx.town.addDriver), solo only: in a
 // 🎉 party the town's traffic is the party's seeded loops, so the van stays home (the collectors on foot are there).
+// 🌍 Online with no group (ci/sharedtowns) it's one of the world's loop minivans, dressed — the same van for everyone.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { signTexture } from "../../world.js";
@@ -30,12 +31,26 @@ function tune(sr) {
     return out;
 }
 
+/** 🌍 online (ci/sharedtowns): the town's traffic is the world's loops — the van is the loop minivan with the lowest
+ *  seeded key, so it's the same van on every screen (no extra car). */
+function sharedLoops() { return !!(ctx.openworld && ctx.openworld.worldTowns && ctx.openworld.worldTowns() && ctx.openworld.townCars); }
+function loopVan() {
+    let best = null, bk = "";
+    for (const c of ctx.openworld.townCars()) { const k = c.data && c.data.key; if (c.kind === "town_van" && k && !c.data.partyClaim && (!best || k < bk)) { best = c; bk = k; } }
+    return best;
+}
 export function vanStart() {
     vanStop();
+    V.want = false;
     if (!ctx.town || !ctx.town.active || !ctx.town.addDriver || (ctx.party && ctx.party.active)) return false;
+    V.want = true;
+    if (sharedLoops()) { const c = loopVan(); return c ? dress(c, true) : false; }        // (not there yet: vanTick adopts it)
     const c = ctx.town.addDriver("van", { minD: 55, speed: 4.5 });
     if (!c || !c.obj) return false;
-    V.car = c;
+    return dress(c, false);
+}
+function dress(c, loop) {
+    V.car = c; V.loopCar = loop;
     // the roof kit, on top of the van (its own bounding box: works for whichever van model)
     const box = new THREE.Box3().setFromObject(c.obj), top = box.max.y - c.obj.position.y;
     const kit = propMesh("SpeakerKit");
@@ -61,15 +76,18 @@ function detach() {
     for (const o of [V.kit, V.sign]) if (o && o.parent) o.parent.remove(o);
     if (V.sign && V.sign.userData.geo) V.sign.userData.geo.dispose();
     V.kit = V.sign = null;
-    V.car = null;
+    V.car = null; V.loopCar = false;
 }
 export function vanStop() {
-    const c = V.car;
+    const c = V.car, loop = V.loopCar;
     detach();
-    if (c && ctx.traffic && ctx.traffic.cars.includes(c)) ctx.traffic.remove(c);
+    V.want = false;
+    if (c && !loop && ctx.traffic && ctx.traffic.cars.includes(c)) ctx.traffic.remove(c);      // (a world loop car stays: it's everyone's)
 }
 /** Every frame: keep the music on it (once audio is unlocked) and the van in town. */
 export function vanTick() {
+    // (🌍 online: adopt the world's loop van once the loops are in — or again after it was claimed / the loops rebuilt)
+    if (!V.car && V.want && ctx.town && ctx.town.active && sharedLoops() && (V.adoptT = (V.adoptT || 0) + 1) % 30 === 0) { const c = loopVan(); if (c) dress(c, true); }
     if (!V.car) return;
     if (!ctx.traffic.cars.includes(V.car)) { detach(); return; }
     if (!V.loop && A.spatial && A.spatial.ready && !ctx.skipping) {

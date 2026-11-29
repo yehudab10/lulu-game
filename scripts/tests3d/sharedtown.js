@@ -82,6 +82,18 @@ async function body(t, pages) {
   t.check(`the same geese at the same spots at the same world time (${sa.geese.length})`, JSON.stringify(sa.geese) === JSON.stringify(sb.geese), JSON.stringify({ a: sa.geese.slice(0, 3), b: sb.geese.slice(0, 3) }));
   t.check(`the same e-bikes at the same spots at the same world time (${sa.bikes.length})`, sa.bikes.length > 0 && sa.bikes.every(Boolean) && JSON.stringify(sa.bikes) === JSON.stringify(sb.bikes),
     JSON.stringify({ a: sa.bikes.slice(0, 3), b: sb.bikes.slice(0, 3) }));
+  // the town's traffic: the world's loops carry the extra drivers too (Midwood's car services, city bus, sweeper), the same
+  // on both screens; each screen keeps only its own cop
+  await A.frames(120); await B.frames(120);
+  const la = await g(`ctx.openworld.debug.townCarsAt(${T0}).map(c => [c.key, c.kind, Math.round(c.x * 10), Math.round(c.z * 10)])`);
+  const lb = await B.game(`ctx.openworld.debug.townCarsAt(${T0}).map(c => [c.key, c.kind, Math.round(c.x * 10), Math.round(c.z * 10)])`);
+  const extras = la.filter(c => /:x\d+$/.test(c[0]));
+  t.check(`the same loop cars on both screens, the extra drivers among them (${la.length} cars, ${extras.length} extras: ${[...new Set(extras.map(c => c[1]))].join(" ")})`,
+    la.length > 3 && extras.length > 0 && JSON.stringify(la) === JSON.stringify(lb), JSON.stringify({ a: la.length, b: lb.length, ex: extras.slice(0, 3) }));
+  for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
+    const own = await P(`${TD}.C.cars.filter(c => !c.data.town.hazard && !c.data.town.own && c.kind !== "cop" && Math.hypot(c.x - ctx.car.pos.x, c.z - ctx.car.pos.z) > 70).length`);
+    t.check(`${nm}: no screen-only extra drivers out of sight (the loops have them)`, own === 0, String(own));
+  }
   // the Q / B trains: the same place on the timetable at the same world time (and over the next 3 minutes, at least one running)
   t.check(`the trains at the same spot on the timetable on both screens (${sa.trains.length})`, sa.trains.length > 0 && JSON.stringify(sa.trains) === JSON.stringify(sb.trains), JSON.stringify({ a: sa.trains, b: sb.trains }));
   let running = 0;
