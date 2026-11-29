@@ -8,21 +8,33 @@
 // moving car's bumper during one for a MATADOR!
 // With the JUMP (features/foot/jump.js): the roll button pressed in the air rolls out of the landing (a chain);
 // the jump button mid-slide is a 🦘 LONG JUMP (foot scores it on landing); mid-roll it hops out of the roll.
+// What it's FOR (ci/roll — the owner: "make the roll button more useful… it doesn't really have any purpose"):
+//   🙅‍♀️ DODGE A COP'S GRAB — the cop on her tail lunges when he's close (features/foot/lunge.js: a tell, then a dive); a
+//      move started inside his lunge makes him sprawl, stars and all (each script here is `dodge: true`)
+//   🏈 ROLL TACKLE — rolling / sliding INTO a crook on the run (any ✋ TACKLE spot: the pickpocket, the porch pirate, a
+//      robber) tackles him, the same as ✋ would (ctx.foot.rollInto)
+//   💦 the world notices — she moves at the move's speed (F.vel), so pigeons scatter, leaf piles burst, and a roll
+//      through a puddle is a big splash (features/life)
+//   🤫 in a stranger's house: a quiet roll past a look (features/homes/house.js — its own, on the interiors engine)
 import * as THREE from "three";
 import { ctx, hook, on } from "../../core/ctx.js";
 import { input, lookDragged } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { live, clamp, touch, addMove, quality, rumble, callout, firstTime } from "./common.js";
+import { landed as puddleLanded } from "../life/puddles.js";
 
 export const FOOT = {
     roll: { dur: 0.5, speed: 7.8 },
+    tackleR: 1.5,          // 🏈 rolling / sliding this close to a crook on the run tackles him
+    splashEvery: 0.1,      // 💦 how often a move looks for a puddle under her (s)
     slide: { dur: 0.75, speed: 11, end: 0.55 },
     vault: { dur: 0.55, h: 1.25, reach: 2.6 },
     matador: 2.3, runV: 6.0,
 };
 const R = 0.32;
-const M = { F: null, on: false, kind: "", t: 0, dur: 0, dx: 0, dz: 1, v: 0, x0: 0, z0: 0, x1: 0, z1: 0, yaw: 0, ole: false, baseScale: 1, prevHb: false, tap: false, n: 0, pend: 0, landRoll: false };
+const M = { F: null, on: false, kind: "", t: 0, dur: 0, dx: 0, dz: 1, v: 0, x0: 0, z0: 0, x1: 0, z1: 0, yaw: 0, ole: false, baseScale: 1, prevHb: false, tap: false, n: 0, pend: 0, landRoll: false,
+    tackled: false, splashed: false, splashT: 0, tackles: 0, splashes: 0, dodges: 0 };
 const _v = new THREE.Vector3();
 
 // touch: a quick tap on the road (the canvas — buttons and the stick are their own elements)
@@ -97,6 +109,7 @@ function begin(F) {
     dx /= l; dz /= l;
     M.F = F;
     M.dx = dx; M.dz = dz; M.t = 0; M.ole = false; M.yaw = Math.atan2(dx, dz);
+    M.tackled = false; M.splashed = false; M.splashT = 0;
     const o = F.lulu.obj;
     M.baseScale = o.scale.y;
     const running = sp > FOOT.runV || input.boost || (input.device === "gamepad" && input.throttle > 0.5) || (touch() && Math.hypot(input.moveX, input.moveY) > 0.9);
@@ -169,8 +182,10 @@ function step(dt, P, F) {
     }
     if (M.kind === "vault") {
         const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const px = F.pos.x, pz = F.pos.z;
         F.pos.x = M.x0 + (M.x1 - M.x0) * e;
         F.pos.z = M.z0 + (M.z1 - M.z0) * e;
+        if (dt > 0) F.vel.set((F.pos.x - px) / dt, 0, (F.pos.z - pz) / dt);
         o.position.set(F.pos.x, 0.05 + Math.sin(k * Math.PI) * FOOT.vault.h, F.pos.z);
         o.rotation.x = Math.sin(k * Math.PI) * 0.5;
         o.rotation.z = -Math.sin(k * Math.PI) * 0.35;
@@ -180,6 +195,14 @@ function step(dt, P, F) {
         F.pos.x += M.dx * v * dt;
         F.pos.z += M.dz * v * dt;
         pushStatic(F.pos);
+        F.vel.set(M.dx * v, 0, M.dz * v);          // (the world reads her speed: pigeons scatter, leaf piles burst — features/life)
+        // 🏈 rolled / slid into a crook on the run → tackled (the same as his ✋ TACKLE)
+        if (!M.tackled && ctx.foot.rollInto && ctx.foot.rollInto(F.pos.x, F.pos.z, FOOT.tackleR)) {
+            M.tackled = true; M.tackles++;
+            rumble(0.4, 0.7, 160, true);
+            if (ctx.G) ctx.G.shake = Math.max(ctx.G.shake || 0, 0.2);
+            addMove("tackle", 250, "🏈 ROLL TACKLE!", { foot: true, color: "gold" });
+        }
         if (M.kind === "roll") {
             // a forward roll about her middle (crouched)
             const a = k * Math.PI * 2;
@@ -200,6 +223,11 @@ function step(dt, P, F) {
     }
     o.rotation.y = M.yaw;
     checkOle(F);
+    // 💦 through a puddle: the big splash (once a move)
+    if (!M.splashed && (M.splashT -= dt) <= 0) {
+        M.splashT = FOOT.splashEvery;
+        try { if (puddleLanded()) { M.splashed = true; M.splashes++; } } catch (e) { M.splashed = true; }
+    }
     if (k < 1) return true;
     finish(F);
     return false;
@@ -233,6 +261,7 @@ export function footMove() {
     if (foot.airborne) { M.pend = 0.4; return false; }
     let started = false;
     const def = {
+        dodge: true,          // (features/foot/lunge.js: a dodge started inside a cop's lunge makes him miss)
         update(dt, P, F) { if (!started) { started = true; begin(F); } return step(dt, P, F); },
         abort,
     };
@@ -258,4 +287,11 @@ hook("hud", dt => {
 });
 on("state", ({ to }) => { if (to !== "footRun") { M.on = false; M.tap = false; } });
 
-export const footInfo = () => ({ on: M.on, kind: M.kind, n: M.n });
+export const footInfo = () => ({ on: M.on, kind: M.kind, n: M.n, tackles: M.tackles, splashes: M.splashes, dodges: M.dodges });
+
+// 🙅‍♀️ a cop's lunge missed because she rolled (features/foot/lunge.js)
+on("foot:dodge", () => {
+    M.dodges++;
+    quality("dodge");
+    addMove("dodge", 300, "🙅‍♀️ DODGED!", { foot: true, color: "gold" });
+});

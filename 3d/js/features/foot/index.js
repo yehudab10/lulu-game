@@ -35,6 +35,7 @@ import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble } 
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
+import { lungeTick, lungeClear } from "./lunge.js";
 import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -359,7 +360,7 @@ function end(why = "end") {
     if (f.booth) ctx.scene.remove(f.booth.obj);
     if (f.companion) ctx.scene.remove(f.companion.p.obj);
     if (f.walker) ctx.scene.remove(f.walker.p.obj);
-    if (f.chase) ctx.scene.remove(f.chase.p.obj);
+    if (f.chase) { lungeClear(f.chase); ctx.scene.remove(f.chase.p.obj); }
     if (f.arrest && f.arrest.cop) ctx.scene.remove(f.arrest.cop.p.obj);
     clearBubbles();
     showBubbles(false);
@@ -1495,14 +1496,21 @@ function updateChase(dt) {
     const ch = F.chase, o = ch.p.obj;
     ch.t += dt;
     if (ch.giveUp) {
+        if (ch.lg) { ch.lg = 0; lungeClear(ch); }       // (given up mid-lunge / mid-sprawl: he's on his feet to walk off)
         ch.giveUp -= dt;
         o.position.x -= Math.sin(o.rotation.y) * -2 * dt; o.position.z -= Math.cos(o.rotation.y) * -2 * dt;
         ch.p.update(dt, { walk: 1.2 });
-        if (ch.giveUp <= 0) { ctx.scene.remove(o); F.chase = null; }
+        if (ch.giveUp <= 0) { lungeClear(ch); ctx.scene.remove(o); F.chase = null; }
         return;
     }
     // (features/houseitems: a BONK spun his hat / a kugel on the pavement — he stops for a moment, looking)
     const stunned = ch.stunT > 0;
+    // 🙅‍♀️ close in, he LUNGES (a tell, then a dive) — a roll started inside it makes him sprawl (./lunge.js, ci/roll)
+    if (stunned || ch.sprayed) { if (ch.lg) { ch.lg = 0; lungeClear(ch); } }
+    else if (lungeTick(F, ch, dt, Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z), () => caught())) {
+        if (F.chase === ch) ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z);
+        return;
+    }
     const speed = stunned ? 0 : Math.min(6.9, 6.0 + F.level * 0.06);
     const dx = F.pos.x - o.position.x, dz = F.pos.z - o.position.z, dist = Math.hypot(dx, dz);
     if (dist > 0.01 && F.phase !== "knock" && !stunned) {
@@ -1562,7 +1570,7 @@ function caught(extra = null) {
 }
 function footStartArrest() {
     const rd = road();
-    if (F.chase) { ctx.scene.remove(F.chase.p.obj); F.chase = null; }
+    if (F.chase) { lungeClear(F.chase); ctx.scene.remove(F.chase.p.obj); F.chase = null; }
     const cop = models.copPerson ? spawnPerson("copPerson") : null;
     rd.point(F.s + 3, F.d + (F.d > 0 ? -1.4 : 1.4), _p);
     if (cop) { cop.obj.position.set(_p.x, 0.05, _p.z); ctx.scene.add(cop.obj); }
@@ -1743,6 +1751,7 @@ function nearLow() {
     return "";
 }
 on("foot:land", ({ y }) => { if (F && y > 0.3) coachDid("perch"); });
+on("foot:dodge", () => coachDid("dodge"));
 on("moves:move", ({ id }) => { if (id === "roll" || id === "slide" || id === "vault") coachDid("roll"); });
 
 function interact(P, dt = 1 / 60) {
@@ -2121,6 +2130,15 @@ function stats(dt) {
 }
 
 let chipEl = null, chaseEl = null;
+/** The chase box's last line: his lunge's tell (ROLL!), he's down, or — the first few chases — what the roll does there. */
+function chaseLine(ch) {
+    const roll = input.device === "touch" ? "🤸 ROLL" : `${glyph("footMove")} ROLL`;
+    if (ch.lg === 1 || ch.lg === 2) return `<small><b>He's grabbing — ${roll}!</b></small>`;
+    if (ch.lg === 3) return "<small>💫 He's down — RUN!</small>";
+    if (ch.dist > 32) return "<small>KEEP GOING! 🏃‍♀️</small>";
+    if (ch.dist < 9 && (S.coach.dodge || 0) < 2 && ctx.moves && ctx.moves.on) return `<small>${roll} when he grabs</small>`;
+    return "<small>distance</small>";
+}
 function clearChips() {
     if (chipEl) { chipEl.remove(); chipEl = null; }
     if (chaseEl) { chaseEl.remove(); chaseEl = null; }
@@ -2141,7 +2159,7 @@ function hud() {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }
         const gp = clamp(ch.dist / 32, 0, 1);
         const col = gp > 0.6 ? "#7CFC4F" : gp > 0.3 ? "#FFD740" : "#FF5252";
-        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${glyph("boost")} sprint</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${ch.dist > 32 ? "<small>KEEP GOING! 🏃‍♀️</small>" : "<small>distance</small>"}`;
+        chaseEl.innerHTML = `🚨 COP CHASING — RUN! ⚡ <small>${glyph("boost")} sprint</small><div class="meter"><i style="width:${(gp * 100).toFixed(0)}%;background:${col}"></i></div>${chaseLine(ch)}`;
     } else if (chaseEl) { chaseEl.remove(); chaseEl = null; }
 }
 
@@ -2272,6 +2290,7 @@ ctx.foot = {
     script(def) {
         if (!F || ctx.state !== "footRun") return false;
         F.script = def; F.phase = "script"; F.phaseT = 0;
+        F.scriptAt = ctx.time; if (def.dodge === true) F.dodgeAt = ctx.time;      // (a dodge's start: the cop's lunge reads it — ./lunge.js)
         F.hotwire = null; F.approach = null; F.hail = null;
         hot.classList.add("hidden");
         H.prompt("");
@@ -2289,6 +2308,22 @@ ctx.foot = {
     doorReach(at, o = null, p = null) { return doorReach(at, o, p || (F && F.pos)); },
     /** All registered ✋ spots (read-only — the doors test walks a probe across each door). */
     spots: () => spotList.slice(),
+    /** 🏈 ci/roll: she rolled / slid INTO someone — the nearest ✋ TACKLE spot (a running pickpocket, porch pirate,
+     *  robber…) whose person is within r m of (x, z) is tackled, exactly as its ✋ would. → true when one was. No allocation. */
+    rollInto(x, z, r = 1.4) {
+        let best = null, bd = r;
+        for (const sp of spotList) {
+            if (sp.short !== "TACKLE" || typeof sp.act !== "function") continue;
+            let at = null;
+            try { at = sp.pos ? sp.pos() : sp; } catch (e) { at = null; }
+            if (!at || at.x == null) continue;
+            const d = Math.hypot(at.x - x, at.z - z);
+            if (d < bd) { bd = d; best = sp; }
+        }
+        if (!best) return false;
+        try { best.act(); } catch (e) { console.error("[foot] roll tackle", e); return false; }
+        return true;
+    },
     /** ci/doors: did she just WALK into a doorway (rather than press ✋)? The interiors engine then swaps with no fade. */
     get walkingIn() { return !!F && ctx.time - (F.walkInT != null ? F.walkInT : -9) < 0.5; },
     /** ci/doors: she's walking OUT of a room's door — the resume puts her on the pavement still walking. */
