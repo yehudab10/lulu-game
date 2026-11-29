@@ -65,6 +65,10 @@ export function fullOf(key) {
     if (b === "lite" && !lookOn(key)) return key + "__lite";
     return null;
 }
+/** The model to merge into STATIC scenery (a town's parked buses at the depot…): today's model when key loaded its
+ *  improved build — parked scenery stays light, only vehicles that move get the improved look (ci/carlook). */
+const BASE_T = {};
+export const staticOf = key => BASE_T[key] || models[key];
 /** Is key's improved build what loaded? (tests / the perf probe) */
 export const lookLoaded = key => !!(models[key] && models[key].userData.look);
 registerLook({
@@ -116,7 +120,7 @@ function loadOne(key) {
     const base = look && FILES[key] ? loader.loadAsync(`assets/${FILES[key]}.glb`).then(g => prepare(g.scene), () => null) : Promise.resolve(null);
     const p = Promise.all([loader.loadAsync(`assets/${file}.glb`), base]).then(([gltf, baseT]) => {
         models[key] = prepare(gltf.scene);
-        if (baseT) models[key].traverse(o => { if (o.isMesh && o.geometry) LOD_BASE.set(o.geometry, baseT); });
+        if (baseT) { models[key].traverse(o => { if (o.isMesh && o.geometry) LOD_BASE.set(o.geometry, baseT); }); BASE_T[key] = baseT; }
         if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
