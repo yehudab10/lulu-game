@@ -86,9 +86,9 @@ export const N = {
     full: false, lost: false, hostSince: 0,
 };
 // clock
-// 🕐 (ci/partyclock) Two sources, one timeline. ONLINE (the relay's world clock synced on this page and the host's): the party
-// clock IS the world clock minus the host's base `wb` (H.wb) — server-stamped, one hop to the relay instead of two to the
-// host, already converged by the EVERYONE connection — so every screen sits on the same timeline as the shared highway too.
+// 🕐 (ci/partyclock) Two sources, one timeline. With a relay that tells the time (below: SV, its clock measured on the
+// party's own socket, on this page and the host's): the party clock IS the relay's clock minus the host's base `wb`
+// (H.wb) — server-stamped, one hop to the relay instead of two to the host, and a busy host's frame can't skew it.
 // Otherwise (an old relay, ⚙️ online play off): the NTP-style echo against the host, the fastest round trip of the last
 // ten. Either way: while nothing timed is running (the lobby) the clock JUMPS to its best estimate; during an activity it
 // slews ≤ 5 % (never backwards). `settled` = synced + caught up (+ ≥ 4 echoes on the old path) — every snapshot carries
@@ -98,14 +98,32 @@ export function clock() { return now() + C.off; }
 export const clockSynced = () => C.synced;
 export const clockSettled = () => C.settled;
 export const clockState = C;          // (tests: clockState.hold = true → this page never says it's settled)
-export const clockInfo = () => ({ off: C.off, target: C.target, synced: C.synced, settled: C.settled, world: C.world, wb: N.isHost ? C.wb : C.hwb, samples: C.samples.length, rtt: C.samples.length ? Math.min(...C.samples.map(s => s.rtt)) : -1 });
-/** The relay's world clock (ms) when it's measured AND caught up on this page — else null. */
+export const clockInfo = () => ({ srv: SV.synced, srvRtt: SV.rtt, srvPings: SV.sent, off: C.off, target: C.target, synced: C.synced, settled: C.settled, world: C.world, wb: N.isHost ? C.wb : C.hwb, samples: C.samples.length, rtt: C.samples.length ? Math.min(...C.samples.map(s => s.rtt)) : -1 });
+// The RELAY's clock, measured on the party's own socket (the relay answers any socket's "pi" with "po" + `st`, its ms —
+// server/world.mjs step 1): the fastest round trip of the last 5 minutes wins. 6 quick pings on each connect, one every
+// 0.4 s while this page's party clock hasn't settled, then one a minute (≈ 66 relay messages a player-hour). An older
+// relay never answers with `st` → null, and the party keeps the echo against the host.
+const SV = { off: 0, synced: false, samples: [], piN: 0, piAt: 0, piWall: 0, quick: 0, nextAt: 0, sent: 0, rtt: -1 };
+function srvSample(st, rtt, at) {
+    if (typeof st !== "number" || !isFinite(st) || !(rtt >= 0) || rtt > 5000) return;
+    const t = Date.now();
+    SV.samples.push({ off: st + rtt / 2 - at, rtt, at: t });
+    SV.samples = SV.samples.filter(x => t - x.at < 300000).slice(-12);
+    let best = null;
+    for (const x of SV.samples) if (!best || x.rtt < best.rtt) best = x;
+    SV.off = best.off; SV.rtt = best.rtt; SV.synced = true;
+}
+function srvPing(t) {
+    if (!N.connected || (SV.piAt && t - SV.piAt < 3000) || t < SV.nextAt) return;
+    SV.piAt = t; SV.piWall = Date.now(); SV.sent++;
+    rawSend({ t: "pi", n: "p" + (++SV.piN) });
+    SV.nextAt = t + (SV.quick > 0 || !C.settled ? 400 : 60000);
+    if (SV.quick > 0) SV.quick--;
+}
+/** The relay's clock (ms), measured well enough (≥ 3 round trips, the best under 250 ms) — else null. */
 function worldNow() {
-    const W = ctx.worldClock;
-    if (!W || !W.synced || typeof W.now !== "function") return null;
-    const i = W.info ? W.info() : null;
-    if (i && Math.abs(i.target - i.off) > 3) return null;        // (still slewing toward a better sample: not yet)
-    return W.now();
+    if (!SV.synced || SV.samples.length < 3 || !(SV.rtt < 250)) return null;
+    return Date.now() + SV.off;
 }
 
 export function myName() { const n = shared.get().mpName; return NAMES.includes(n) ? n : NAMES[0]; }
@@ -177,6 +195,9 @@ function onMessage(ev) {
         for (const p of m.peers || []) { peerJoined(p.id, p.name); if (p.d) applySnap(p.id, p.d, true); }
         N.urgent = true;
         emit("party:status", { connected: true });
+        SV.quick = 6; SV.nextAt = 0; SV.piAt = 0;                   // (a few quick pings to learn the relay's clock)
+    } else if (m.t === "po") {
+        if (SV.piAt && m.n === "p" + SV.piN) { const rtt = now() - SV.piAt; SV.piAt = 0; srvSample(m.st, rtt, SV.piWall + rtt); }
     } else if (m.t === "+") peerJoined(m.id, m.name);
     else if (m.t === "s") applySnap(m.id, m.d, false);
     else if (m.t === "-") {
@@ -462,6 +483,7 @@ export function tick() {
         if ((p.left && t - p.leftAt > 30000) || t - p.lastRecv > 90000) { N.players.delete(uid); emit("party:player", { p, gone: true }); }
     }
     if (!N.connected) return;
+    srvPing(t);
     electHost(t);
     if (N.isHost) hostTick(t);
     // clock pings to the host

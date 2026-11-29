@@ -1,6 +1,7 @@
 // 🕐 THE PARTY CLOCK (ci/partyclock) — two real pages against the LOCAL relay (server/local-relay.js on a private port;
-// never production), with the EVERYONE connection on (multiplayer), so the relay's world clock is there:
-//   WORLD    both pages take the party clock from the world clock + the host's base (H.wb) — the same base on both
+// never production), with the EVERYONE feature on too:
+//   WORLD    both pages take the party clock from the RELAY's clock (pinged on the party socket) + the host's base (H.wb)
+//            — the same base on both; the pings stay cheap (a handful, then one a minute)
 //   AGREE    the party clock agrees across the two screens to a few ms (party clock − wall time, 5 readings each)
 //   WAIT     a guest whose clock hasn't settled holds the host's start: "⏳ Getting everyone in sync…", nothing starts;
 //            once she's settled it starts by itself — and the start never needed the 8 s safety valve
@@ -12,7 +13,7 @@ const PORT = 25000 + (process.pid % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
 const Q = `&enable=multiplayer,party,atmos,play&mpurl=${encodeURIComponent(URL)}`;
 const OFFSET = `(() => { let a = 0; for (let i = 0; i < 5; i++) a += ctx.party.clock() - (performance.timeOrigin + performance.now()); return a / 5; })()`;
-const INFO = `(i => ({ world: i.world, settled: i.settled, wb: i.wb, samples: i.samples, wc: ctx.worldClock.synced, wrtt: ctx.worldClock.rtt }))(ctx.party._debug.clockInfo())`;
+const INFO = `(i => ({ world: i.world, settled: i.settled, wb: i.wb, samples: i.samples, srv: i.srv, srvRtt: Math.round(i.srvRtt), pings: i.srvPings }))(ctx.party._debug.clockInfo())`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 module.exports = {
@@ -47,10 +48,10 @@ async function body(t, guests) {
   await hostUntil(`ctx.party.players.length === 2`, "two in the lobby");
 
   // ── WORLD: both on the world clock, the same base ──
-  const W = `ctx.worldClock.synced && ctx.party._debug.clockInfo().world && ctx.party._debug.clockInfo().settled`;
+  const W = `ctx.party._debug.clockInfo().world && ctx.party._debug.clockInfo().settled`;
   const wH = await hostUntil(W, "host: the party clock on the world clock", 60000), wA = await A.until(W, "guest: the party clock on the world clock", 60000);
   const iH = await g(INFO), iA = await A.game(INFO);
-  t.check("🕐 online the party clock comes from the world clock: the host's base reaches the guest", wH && wA && iH.wb != null && iH.wb === iA.wb, JSON.stringify({ iH, iA }));
+  t.check("🕐 the party clock comes from the relay's clock: the host's base reaches the guest", wH && wA && iH.wb != null && iH.wb === iA.wb, JSON.stringify({ iH, iA }));
 
   // ── AGREE: a few ms, read several times over a few seconds ──
   let worst = 0;
@@ -75,4 +76,8 @@ async function body(t, guests) {
   t.check("🕐 the same scheduled GO on both screens, never early", gos.every(x => x && x.t0 === gos[0].t0 && x.party >= x.t0 - 1), JSON.stringify(gos));
   const a = await g(OFFSET), b = await A.game(OFFSET);
   t.check("🕐 at the race the screens still agree (≤ 10 ms)", Math.abs(a - b) <= 10, `${Math.abs(a - b).toFixed(1)} ms`);
+  // the cost: a handful of pings per page so far (6 quick + a few while unsettled), then one a minute
+  const pH = (await g(INFO)).pings, pA = (await A.game(INFO)).pings;
+  console.log(`   PINGS party clock: host ${pH} · guest ${pA} so far (then 1 a minute: ≈ 66 a player-hour)`);
+  t.check("🕐 the relay-clock pings stay cheap (≤ 40 per page so far)", pH <= 40 && pA <= 40, JSON.stringify({ pH, pA }));
 }
