@@ -82,6 +82,11 @@ async function body(t, pages) {
   t.check(`the same geese at the same spots at the same world time (${sa.geese.length})`, JSON.stringify(sa.geese) === JSON.stringify(sb.geese), JSON.stringify({ a: sa.geese.slice(0, 3), b: sb.geese.slice(0, 3) }));
   t.check(`the same e-bikes at the same spots at the same world time (${sa.bikes.length})`, sa.bikes.length > 0 && sa.bikes.every(Boolean) && JSON.stringify(sa.bikes) === JSON.stringify(sb.bikes),
     JSON.stringify({ a: sa.bikes.slice(0, 3), b: sb.bikes.slice(0, 3) }));
+  // the Q / B trains: the same place on the timetable at the same world time (and over the next 3 minutes, at least one running)
+  t.check(`the trains at the same spot on the timetable on both screens (${sa.trains.length})`, sa.trains.length > 0 && JSON.stringify(sa.trains) === JSON.stringify(sb.trains), JSON.stringify({ a: sa.trains, b: sb.trains }));
+  let running = 0;
+  for (let k = 0; k < 18; k++) { const q = await g(`${TD}.sharedAt(${T0 + k * 10000}).trains`); running += q.filter(Boolean).length; }
+  t.check("…the timetable runs trains (some running over 3 minutes)", running > 0, String(running));
   // a later moment too (the clock moves them, still the same)
   const s2a = await g(`${TD}.sharedAt(${T0 + 37000})`), s2b = await B.game(`${TD}.sharedAt(${T0 + 37000})`);
   t.check("…and 37 s later: moved on, still the same on both", JSON.stringify(s2a.bikes) === JSON.stringify(s2b.bikes) && JSON.stringify(s2a.bikes) !== JSON.stringify(sa.bikes), JSON.stringify({ a: s2a.bikes.slice(0, 2), was: sa.bikes.slice(0, 2) }));
@@ -90,6 +95,11 @@ async function body(t, pages) {
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const off = await P(`${TD}.bikeDrift()`);
     t.check(`${nm}: each live e-bike rides where the world clock puts it (≤ 4 m: a frame + the corner ease)`, off.length > 0 && off.every(d => d >= 0 && d < 4), JSON.stringify(off));
+  }
+
+  for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
+    const off = await P(`${TD}.trainDrift()`);
+    t.check(`${nm}: each running train is where the timetable puts it (≤ 3 m)`, off.every(d => d < 3), JSON.stringify(off));
   }
 
   // ── SAME PORCHES (the homes crowd) ──

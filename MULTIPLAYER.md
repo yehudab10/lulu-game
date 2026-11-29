@@ -436,6 +436,9 @@ offline, or on an old relay, everything below falls back to how it was.
   animals, walkers…) come from the world's road plan — the same at the same lap metre for everyone, nothing sent; so do
   the 🚂 crossings (a world-clock timetable), the 🎫 tolls (seeded open booths) and the 📸 speed traps, and 🚓 cruisers drive
   in the shared traffic (a `cop` kind). Shared cars queue at the road's stops and merge through its funnels.
+- **🌍 One street for everyone** (`ci/sharedtowns`, the town half): online in a town (no group) the townsfolk, the geese,
+  the e-bikes, the ambient minivans by the ramp, the homes' porch sitters and Midwood's trains come from the world seed +
+  the world clock (`features/town/shared.js`; ARCHITECTURE › One street for everyone online) — nothing sent.
 
 ### Step 3 — rooms by place (built on `ci/oneserver-place`; switched on only with `place: 1` in /world/config, after the owner moves to the Paid plan)
 

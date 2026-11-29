@@ -97,11 +97,11 @@ export function startLife(T, def) {
         // the pizza line: a queue down the sidewalk
         if (p.line && spot.ux != null) {
             const n = (p.friday && new Date().getDay() === 5) ? p.friday : p.line;     // (Erev Shabbos: the challah line has its own zip code)
-            for (let k = 1; k <= n; k++) {
+            for (let k = 1; k <= n; k++) own(`line:${p.id}:${k}`, () => {
                 const key = pick(["npcMan", "npcWoman", "npcMan", "npcKid", "town_local"]);
-                addPerson(models[key] ? key : "npcMan", base.x - spot.ux * k * 0.95 * -1, base.z - spot.uz * k * 0.95 * -1, Math.atan2(spot.ux, spot.uz),
-                    key === "town_local" ? null : { Top: pick(TOPS), Bottom: pick(BOTTOMS) }, { extra: true });
-            }
+                const colors = key === "town_local" ? null : { Top: pick(TOPS), Bottom: pick(BOTTOMS) };      // (rolled before the spawn: it may use randoms too)
+                addPerson(models[key] ? key : "npcMan", base.x - spot.ux * k * 0.95 * -1, base.z - spot.uz * k * 0.95 * -1, Math.atan2(spot.ux, spot.uz), colors, { extra: true });
+            });
             if (person) person.face = Math.atan2(spot.ux, spot.uz);
         }
     });
@@ -139,12 +139,12 @@ export function startLife(T, def) {
 }
 function addPerson(key, x, z, face, colors, info) {
     if (!models[key]) return null;
+    const idle = Math.random() * 6;           // (rolled before the spawn — which may use randoms of its own)
     const p = spawnPerson(key, { colors: colors || null });
     p.obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     p.obj.position.copy(W(x, z));
     p.obj.rotation.y = wH(face);
     LIFE.T.root.parent.add(p.obj);
-    const idle = Math.random() * 6;
     const rec = Object.assign({ p, key, colors, x, z, face, k: 0, talkT: 0, heckleT: 0, idle, idle0: idle }, info);
     LIFE.people.push(rec);
     return rec;

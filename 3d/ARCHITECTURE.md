@@ -2479,6 +2479,22 @@ minivans the same on every screen (`ctx.openworld.worldTowns()`; each screen kee
 boot · two pages with no code see each other · a hostile stranger · the cap with 14 riders · a rider in town · ⚙️ Play online ·
 Dina · the 👯 hub · a party still sees strangers · a friend drawn once, as a friend · the phone's go solo).
 
+**🌍 One street for everyone online (`ci/sharedtowns`, roadmap 47's town half — `features/town/shared.js`).** Online with
+no group (`shared()`: worldSky on, a Cruise, not a party), a town's street life comes from the WORLD SEED + the WORLD
+CLOCK + the place — 0 relay messages: **townsfolk** + the pizza line (each one rolled from its own world-seeded generator:
+`seeded(key, fn)`, so the rest of the game's randoms can't shift them; the chat beat on the clock), **geese** (the flock's
+spots seeded; grazing is a pure wander on the clock — `life.js` › `grazeAt`; a charge / a scare at HER is her own and
+eases back onto the shared pose), **e-bikes** (each rides a seeded CLOSED TOUR of the streets — `buildTour`: ~24 random
+crossings, then the shortest way home — at a speed whose integral is closed-form, so `bikeAt(b, t)` is pure; her close
+shave is a wobble on her screen only), the **ambient minivans** by the ramp (`ambient.js`: up and down their stretch on the
+clock), the homes crowd's **porches** (each home decides by its own seed — a lower-quality screen draws a subset of the
+same porches), and **Midwood's trains** (`rail.js` › `railProfile` / `railAt`: one run simulated once with a fixed 7.5 s
+dwell, a run every run + 31 s, each train on its own seeded beat — the station chimes fire as it pulls in, on every
+screen). Entered offline (the boot at home), the street re-seeds once when the clock is measured (`town:shared` → the
+homes crowd rebuilds). Offline / an old relay / a party / Dina: the game as it was. Test `scripts/tests3d/sharedtown.js`
+(two strangers). Still each screen's own (next stages): the crowd's walkers + delivery bikes, the extra town drivers,
+the Purim music van, homes' scenes.
+
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No
 server change: everything rides the relay's protocol v1 in rooms the CLIENT names. **Identity**: the friend id IS `ctx.player.id()`

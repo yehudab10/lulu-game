@@ -39,7 +39,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
-import { tickRail } from "./rail.js";
+import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers } from "./cars.js";
 import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour } from "./life.js";
@@ -1198,9 +1198,12 @@ ctx.town = {
             const people = LIFE.people.map(p => [p.id || (p.extra ? "x" : ""), p.key || "", p.colors && p.colors.Top || "", r(p.x), r(p.z)]);
             const geese = LIFE.geese.map(g => { const o = grazeAt(g, t); return [r(o.x), r(o.z)]; });
             const bikes = LIFE.bikes.map(b => { if (b.tour === null) b.tour = buildTour(LIFE.def.id + ":" + b.k) || false; if (!b.tour) return null; const o = bikeAt(b, t); return [r(o.x), r(o.z)]; });
-            return { on: sharedTown(), people, geese, bikes };
+            const trains = ((S.T && S.T.trains) || []).map(tr => { const o = railAt(tr, t); return o.on ? [r(o.z), o.dwell ? 1 : 0] : null; });
+            return { on: sharedTown(), people, geese, bikes, trains };
         },
         /** 🌍 Each live e-bike's distance (m) from where the world clock puts it right now (tests). */
+        /** 🌍 Each running train's distance (m) from the timetable right now (tests). */
+        trainDrift() { const t = ctx.worldClock.now() / 1000; return ((S.T && S.T.trains) || []).map(tr => { const o = railAt(tr, t); return o.on && tr.obj.visible !== false ? +Math.abs(tr.z - o.z).toFixed(2) : -1; }); },
         bikeDrift() {
             const t = ctx.worldClock.now() / 1000, l = {};
             return LIFE.bikes.map(b => { if (!b.tour) return -1; const o = bikeAt(b, t); toLocal(b.obj.position.x, b.obj.position.z, l); return +Math.hypot(l.x - o.x, l.z - o.z).toFixed(2); });
