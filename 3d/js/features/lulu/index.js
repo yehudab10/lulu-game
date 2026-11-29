@@ -12,6 +12,7 @@ import { models, registerModels, modelClips, ensureModels } from "../../models.j
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
 import { lookPerson } from "./person.js";
+import "./car.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
 const OFF = Q.get("look") === "0";

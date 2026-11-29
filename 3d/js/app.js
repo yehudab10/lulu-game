@@ -2,6 +2,7 @@
 // main.js once WebGL is known to work. Game rules live in core/ (driving,
 // screens, camera…) and features/ (journey, law, garage, on foot, Dina…).
 import { stepTweens } from "./core/tween.js";
+import "./core/anim.js";              // (ctx.anim: one-line prop animation on top of core/tween.js)
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet } from "./core/save.js";

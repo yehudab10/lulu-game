@@ -33,11 +33,15 @@ async function film(query, dir, label) {
     for (let i = 0; i < Math.round(sec * FPS); i++) await shot();
   }
   for (const k of ["KeyW", "KeyA", "KeyD", "ShiftLeft"]) await s.page.keyboard.up(k);
+  await s.g(`(ctx.hold = false, true)`);
   // up to her car's side and ✋ in: put her 2.4 m beside the driver's door, the camera on the car
   await s.g(`(() => { const c = ctx.car, F = ctx.foot.debug.F, h = c.h; F.pos.set(c.pos.x + Math.cos(h) * 2.4, 0.05, c.pos.z - Math.sin(h) * 2.4); F.vel.set(0, 0, 0); return true; })()`);
   await L.pinCamera(s, { pos: [5.5, 2.4, 3.5], look: [0, 0.8, 0], fov: 46, follow: "car" });
+  await s.g(`(ctx.hold = true, true)`);
   for (let i = 0; i < 6; i++) await shot();
+  await s.g(`(ctx.hold = false, true)`);
   await s.page.keyboard.press("KeyE");
+  await s.g(`(ctx.hold = true, true)`);
   for (let i = 0; i < 26; i++) await shot();
   console.log(label, "state:", await s.g(`ctx.state`), "errors:", s.errors.slice(0, 2));
   await s.close();

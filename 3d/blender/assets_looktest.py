@@ -870,7 +870,5 @@ def _animate(rig):
 
 
 ASSETS = [
-    ("looktest_car", build_good_car),
-    ("looktest_car_lite", build_good_car_lite),
     ("looktest_kenney", build_kenney_car),
 ]

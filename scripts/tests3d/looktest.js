@@ -12,12 +12,12 @@ module.exports = {
     const g = t.game;
     // ── off: today's game ──
     t.check("no flag → the look test is asleep", await g(`ctx.look && ctx.look.on === false`));
-    t.check("…no look-test model loaded", await t.L(`import("./js/models.js").then(m => !m.models.looktestCar && !m.models.looktestLulu)`));
+    t.check("…no look-test model loaded", await t.L(`import("./js/models.js").then(m => !m.models.looktestCar)`));
     t.check("…today's tone mapping (ACES)", await g(`L3.renderer.toneMapping === 4`));
     t.check("…no look panel", await t.L(`!document.getElementById("lookPanel")`));
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await t.frames(10);
-    t.check("…today's car (lulu_car + its shadow copy ≈ 15k triangles in the scene)", await g(`(() => { let n = 0; ctx.car.model.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n < 20000; })()`));
+    t.check("…her improved car is the default now (features/lulu/car.js; > 20k triangles in the scene)", await g(`(() => { let n = 0; ctx.car.model.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n > 20000; })()`));
 
     // ── on ──
     if (!await t.boot("&enable=atmos,foot&look=2")) return;

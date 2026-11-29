@@ -10,8 +10,17 @@ module.exports = {
   async run(t) {
     const g = t.game;
     t.check("on by default", await g(`ctx.lulu && ctx.lulu.on && ctx.lulu.live`));
+    t.check("ctx.carBuild.pick: HIGH → full for every copy", await g(`ctx.carBuild.pick(true) === "full" && ctx.carBuild.pick(false) === "full"`));
+    t.check("…MEDIUM → full driven, lite copies · LOW → lite driven, base copies", await g(`(() => { const G = L3.gfx, t0 = G.tier; G.tier = "medium"; const m = [ctx.carBuild.pick(true), ctx.carBuild.pick(false)]; G.tier = "low"; const l = [ctx.carBuild.pick(true), ctx.carBuild.pick(false)]; G.tier = t0; return m.join() === "full,lite" && l.join() === "lite,base"; })()`));
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "drives")) return;
+    await t.frames(10);
+    const car = await g(`(() => { const c = ctx.car, m = c.model; let body = false, tris = 0;
+      m.traverse(o => { if (o.isMesh) { tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.material.name === "Body" && /LuluCar_body/.test(o.parent.name + o.name)) body = true; } });
+      return { w: c.wheels.length, f: c.wheels.filter(w => w.front).length, sw: !!c.steeringWheel, tl: c.taillights.length, a: Object.keys(c.anchors).length, d: !!c.driver, ws: !!m.getObjectByName("ws"), body, tris }; })()`);
+    t.check("her improved car by default, every hook there", car.tris > 20000 && car.w === 4 && car.f === 2 && car.sw && car.tl >= 1 && car.a === 9 && car.d && car.ws && car.body, JSON.stringify(car));
+    await g(`(ctx.car.setSkin("red"), true)`);
+    t.check("…a repaint recolours it", await g(`(() => { let c = null; ctx.car.model.traverse(o => { if (o.isMesh && o.material.name === "Body") c = o.material.color.getHexString(); }); return c === "f44336"; })()`));
     await g(`ctx.foot.start("droveOff")`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     await t.frames(40);
@@ -70,6 +79,15 @@ module.exports = {
     t.check("a cutscene's limb turn moves the real bone", r.post > 0.1 && r.socketBack, JSON.stringify({ post: r.post, back: r.socketBack }));
     t.check("sit bends her knees", r.knee > 0.1, String(r.knee));
     t.check("LOW: the budget keeps the rest as today's Lulu (2 others + her)", r.lowSkinned <= 2, String(r.lowSkinned));
+    // ── ctx.anim (core/anim.js on core/tween.js): a hinge really turns over time and ends where it should ──
+    await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, d = new THREE.Object3D(); d.position.copy(c.foot.debug.F.pos); c.scene.add(d); window.__door = d; c.anim.hinge(d, "y", -1.5, { dur: 0.5 }); })`);
+    await t.frames(6);
+    const mid = await t.L(`__door.rotation.y`);
+    await t.frames(20);
+    const end = await t.L(`__door.rotation.y`);
+    t.check("ctx.anim.hinge animates (mid-way, then at -1.5)", mid < -0.05 && mid > -1.45 && Math.abs(end + 1.5) < 1e-3, JSON.stringify({ mid, end }));
+    await t.L(`(__lulu3d.ctx.anim.hinge(__door, "y", 0, { dur: 0.3 }), true)`); await t.frames(15);
+    t.check("…and back to its rest", Math.abs(await t.L(`__door.rotation.y`)) < 1e-3);
     await t.shot("lulu-default");
 
     // ── the kill switch ──
@@ -81,5 +99,6 @@ module.exports = {
     await g(`ctx.foot.start("droveOff")`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     t.check("…today's Lulu on foot", await g(`!ctx.foot.debug.F.lulu.look`));
+    t.check("…and today's car (lulu_car: < 20k triangles in the scene)", await g(`(() => { let n = 0; ctx.car.model.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n < 20000 && ctx.carBuild.pick(true) === "base"; })()`));
   },
 };

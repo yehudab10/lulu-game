@@ -28,7 +28,7 @@ import { skyEnvTexture } from "../../core/gfx.js";
 import { spawnPerson } from "../../core/people.js";
 import { shared } from "../../core/save.js";
 import { setLuluLive } from "../lulu/index.js";
-import { PlayerCar } from "../../car.js";
+import { CARS } from "../lulu/car.js";
 import { makePanel } from "./panel.js";
 
 const Q = new URLSearchParams(location.search);
@@ -48,28 +48,11 @@ ctx.look = LOOK;
 
 if (ON) {
     if (LIVE.tier) forceTier(LIVE.tier);      // (before boot's first applySettings)
-    // ── 1. the car: models.lulu hands out the chosen model (the real one stays underneath) ──
-    //    By tier: the car she DRIVES is the full model on MEDIUM / HIGH; every other copy of it (her parked cars,
-    //    friends' cars, the dealer lots, the crowd test's 12) is the LITE one on LOW / MEDIUM — 14.6k triangles
-    //    instead of 26.9k (today's: 9.3k). Twelve full ones on a weak phone more than doubled the frame.
-    const CAR = LOOK.car === "kenney" ? "looktest_kenney" : "looktest_car";      // (car=0 still loads it: the panel can flip it on)
-    if (CAR) {
-        registerModels(LOOK.car !== "kenney" ? { looktestCar: CAR, looktestCarLite: "looktest_car_lite" } : { looktestCar: CAR }, { preload: true });
-        let real = null, driving = 0;
-        const setSkin = PlayerCar.prototype.setSkin;
-        PlayerCar.prototype.setSkin = function () { driving++; try { return setSkin.apply(this, arguments); } finally { driving--; } };
-        Object.defineProperty(models, "lulu", {
-            configurable: true, enumerable: true,
-            get() {
-                if (!LIVE.car && real) return real;
-                const full = models.looktestCar, lite = models.looktestCarLite || full, tier = ctx.gfx ? ctx.gfx.tier : "high";
-                if (tier === "low" && !driving && real) return real;       // (weak phones: other copies stay today's car)
-                const wantFull = !LOOK.lite && (tier === "high" || (tier === "medium" && driving > 0));
-                return (wantFull ? full : lite) || full || real;
-            },
-            set(v) { real = v; },
-        });
-    }
+    // ── 1. the car: her improved car is the game's own now (features/lulu/car.js, by tier); the look test only adds
+    //    Kenney's CC0 car (car=kenney), the lite build everywhere (car=lite) and today's car (car=0 / the panel) ──
+    if (LOOK.car === "kenney") { registerModels({ looktestCar: "looktest_kenney" }, { preload: true }); CARS.override = () => (LIVE.car ? models.looktestCar : null); }
+    if (LOOK.car === "lite") CARS.lite = true;
+    CARS.live = LIVE.car && CARS.live;
     // ── 2. Lulu on foot: the animated Lulu is the game's own now (features/lulu); the panel / &lulu=0 flip it ──
     setLuluLive(LIVE.lulu);
     // ── 3. the light ──
@@ -78,6 +61,7 @@ if (ON) {
 
 // ── live flips (the panel) ─────────────────────────────────────────────────────────────────────────────────────
 function flipCar() {
+    CARS.live = LIVE.car && !(ctx.lulu && ctx.lulu.on === false);
     const car = ctx.car;
     if (car && car.setSkin) { try { car.setSkin(car.skinKey); } catch (e) { console.error("[looktest] car", e); } }
 }
