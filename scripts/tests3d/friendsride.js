@@ -151,10 +151,13 @@ async function body(t, pages) {
   await A.game(`(ctx.G.mode = window.__mode0, ctx.friends.join = "nobody", true)`);
 
   // ── a moving car: no RIDE ──
-  await A.game(`(ctx.car.vx = Math.sin(ctx.car.h) * 15, ctx.car.vz = Math.cos(ctx.car.h) * 15, ctx.car.vF = 15, true)`);
-  await A.frames(30);
-  await nextToA(); await B.frames(10);
-  t.check("A's car going faster than a crawl: no RIDE prompt", !/RIDE WITH/.test(await B.game(LABEL)), await B.game(LABEL));
+  // (kept driving at 12 m/s by the test autopilot — one push of speed coasted down to a crawl before B looked)
+  await A.game(`(ctx.banter.autopilot = { d: 5.25, speed: 12 }, true)`);
+  await A.until(`ctx.car.speed > 9`, "A: driving", 30000);
+  let ridePrompt = "";
+  for (let i = 0; i < 4; i++) { await nextToA(); await B.frames(10); const L = await B.game(LABEL); if (/RIDE WITH/.test(L)) ridePrompt = L; }
+  t.check("A's car going faster than a crawl: no RIDE prompt", !ridePrompt, ridePrompt || await B.game(LABEL));
+  await A.game(`(ctx.banter.autopilot = null, ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
   // ── 🙈 B appears offline → A's screen no longer knows which ghost is B (no 👯 name, no RIDE) ──
   const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => !!bl.fidByMp(p.id)))`;
   const knew = await A.L(KNOWN);
