@@ -112,6 +112,8 @@ export function relabel() { for (const id in MP.peers) MP.peers[id].name = label
 export function setFr(list) { MP.fr = list && list.length ? list : null; }
 export function rerollCode() { MP.codeSlots = MP.codeSlots.map(() => Math.floor(Math.random() * 26)); }
 
+/** memory.js hands in its handlers (it imports from here: no import cycle). */
+export const MEMH = { hello: null, in: null };
 // ── connection ───────────────────────────────────────────────────────────
 function sockOpen() { return !!MP.sock && MP.sock.readyState === 1; }
 /** The heartbeat ("pi" → the relay's "po"), timed: MP.rtt = the last round trip in ms (features/netping's 📶 readout). */
@@ -234,11 +236,13 @@ function handle(msg, src) {
         for (const pp of msg.peers || []) { if (!src.prefix || pp.d) addPeer(pp.id, pp.name, pp.sk, src); if (pp.d) applyState(pp.id, pp.d, true, src); }
         if (src.main) emit("mp:status", { connected: true });
         if (Array.isArray(msg.r)) for (const e of msg.r.slice(-32)) relIn(e, true, src);    // 🌍 step 2: what happened just before I came
+        if (src.main && MEMH.hello) MEMH.hello(msg);                                          // 🌍 steps 4 + 5: the room's claims + notes (memory.js)
     } else if (msg.t === "+") { if (!src.prefix) addPeer(msg.id, msg.name, msg.sk, src); else pendSet(src.prefix + msg.id, msg.name, msg.sk); }
     else if (msg.t === "s") { MP.inSt = typeof msg.st === "number" ? msg.st : null; applyState(msg.id, msg.d, false, src); MP.inSt = null; const p = MP.peers[key(msg.id)]; if (p && typeof msg.st === "number") p.st = msg.st; }   // 🌍 st: when the relay got it
     else if (msg.t === "r") relIn(msg, false, src);
     else if (msg.t === "ra") { if (src.main) MP.relOut.delete(msg.id); }
     else if (msg.t === "e") peerEvent(key(msg.id), msg.e);
+    else if ((msg.t === "c" || msg.t === "ca" || msg.t === "m" || msg.t === "ma") && src.main && MEMH.in) MEMH.in(msg);
     else if (msg.t === "-") {
         const k = key(msg.id), p = MP.peers[k];
         if (src.prefix) delete MP.alias[src.prefix + msg.id];
