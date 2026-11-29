@@ -203,7 +203,7 @@ function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
     PL.BLOCKS.forEach((b, bi) => { const r = blockRing(b); if (r) rings.push({ b, bi, r }); });
     // the town's entry road (an attached town's approach): its sidewalks get walkers going up and down it
     const AP = PL.APPROACH;
-    if (AP && AP.walk - AP.outer > 1.5) for (const side of [-1, 1]) {
+    if (AP && AP.walk - AP.outer > 0.8) for (const side of [-1, 1]) {        // (its sidewalk's a narrow 1 m: one file)
         const a0 = AP.a0 + 8, a1 = AP.a1 - 8;
         if (a1 - a0 > 30) rings.push({ b: { key: `ap${side}`, st: AP }, bi: 900 + (side > 0 ? 1 : 0), r: { lane: true, st: AP, a0, a1, side, lat: (AP.outer + AP.walk) / 2, len: a1 - a0, area: (a1 - a0) * 14 } });
     }
