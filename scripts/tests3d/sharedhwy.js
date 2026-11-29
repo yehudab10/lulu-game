@@ -116,6 +116,9 @@ async function body(t, pages) {
   // ── STAGE C4: the road's zones from the world plan — the same kind, place and length a lap apart ──
   const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
+  const ZC = k0 => `(() => { const out = []; for (let k = ${k0}; k < ${k0} + ${LAP / 200}; k++) for (const it of ctx.roadevents.party.smallsAt(k, ctx.party.worldPlan)) if (/^zc:/.test(it.key)) out.push([it.key, ${LM}(it.s), it.opts.kind]); return out; })()`;
+  const zcA = await g(ZC(0)), zcB = await B.game(ZC(LAP / 200));
+  t.check("C4: the zones' crowds (workers, school kids, tipsy walkers) come from the world plan — the same on both screens", JSON.stringify(zcA) === JSON.stringify(zcB), JSON.stringify({ n: zcA.length, a: zcA.slice(0, 3) }));
   t.check("C4: the zones come from the world's plan — the same ones on both screens", zA.some(Boolean) && JSON.stringify(zA) === JSON.stringify(zB), JSON.stringify({ a: zA, b: zB }));
   // ── SHARED EVERYTHING A1: the road's own vehicles in the world's traffic — school buses, ambulances, steamrollers, drunks ──
   const RK = `/^roadevents_(bus|ambulance|roller|drunk)$/`;

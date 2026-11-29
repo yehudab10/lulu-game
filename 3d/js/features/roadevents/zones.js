@@ -66,6 +66,11 @@ function worldZone(j) {
     const seed = r() * 4294967296 >>> 0;
     return { kind, s, len, id, seed };
 }
+/** The world plan's zone at absolute metre s (its kind, or null) — the same for everyone (party.js: the zone crowds). */
+export function worldZoneAt(s) {
+    const z = worldZone(Math.floor(s / ZP));
+    return z && s >= z.s && s <= z.s + z.len ? z.kind : null;
+}
 /** The world's next zone that starts ahead of her and of the built road (null: none planned in the next few cells). */
 export function nextWorldZone(from) {
     for (let j = Math.floor(from / ZP), n = 0; n < 4; j++, n++) {

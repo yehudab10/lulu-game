@@ -457,7 +457,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   kind, start, length, or none (12 %) — seeded from its place + time block; `nextWorldZone` picks the next one past the built
   road). The zone's set pieces get a seeded `rand` (`startWorkZone(s0, s1, rand)`: the work zone's closed lanes alternate the
   same way for everyone — the shared cars merge through the same open lane; the gas station's side, the parked roller). A zone
-  planned before she went online plays out first. The road's other set pieces that stop traffic are world-plan BIG slots too
+  planned before she went online plays out first. The zones' CROWDS too (shared everything): road workers crossing a
+  work zone, kids crossing a school zone, tipsy walkers along the bar district are world-plan smalls (`party.js`
+  `smallsAt` › `zc:` via `zones.js` `worldZoneAt`) — the same people at the same lap metres for everyone; the scheduler's
+  own stand down online. The road's other set pieces that stop traffic are world-plan BIG slots too
   (`roadevents/party.js` › `BIG`): 🎉 a parade / marathon (its kind seeded), 🚌 a stopped school bus (whether Dina's on it,
   seeded), 🦺 a crossing guard — so the shared cars wait at the same ones for everyone; the scheduler leaves them alone
   online (`PLANNED`).
