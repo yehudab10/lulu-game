@@ -681,7 +681,16 @@ box / fence / phone booth lies there — no more shrink-out — until a city tru
 the fruit stand: its vendor) · 🚗 **parked** (a town car she shoved: its owner walks up and eases it back into its spot —
 in Midwood two neighbours watch; back in the merge at until) · 🍂 **leaves** (a burst raked pile: the neighbour rakes it
 again, complaining). Keys: street props `sp:<chunk>:<i>` (`streets/props.js`), parked cars `pk:<town>:<i>`
-(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). Test `scripts/tests3d/repairs.js`.
+(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). **Round 2** (each registered by the feature that owns
+the thing, on boot): 🛒 **cart** (`crime/cart.js`: left out in the street it no longer rolls home by itself — the shop's
+stock boy comes out of the door, rights it and wheels it home in front of him, `step`), 🅿️ **parkgone** (`repairs/
+recipes.js` + `town/parked.js` › `restoreTaken`: a parked car she drove off in leaves an empty spot — kept empty on a
+later visit — until a car in its paint pulls in and parks; at until it's the town's own merged car again, colliders and
+all), 🐟 **herring** (`crime/herring.js`: a swiped kiddush jar — a club member walks out of the hall with a fresh one;
+before, it reappeared next visit). Recipes can build their own vehicle (`vehicle.build(rec)`) and stage it per frame
+(`step(rec, sc, t, T, dt)`); the engine also runs on foot (the frame's hud hook) — both from `ci/towhome`. Already a
+visible way back: the cups table (Yanky folds it under his arm and sets it up himself), the bowling pins (re-racked).
+Test `scripts/tests3d/repairs.js`.
 
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating

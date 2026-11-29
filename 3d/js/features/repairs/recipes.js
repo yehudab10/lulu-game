@@ -2,7 +2,8 @@
 // own with ctx.repairs.add(kind, recipe) — see index.js. Existing models only: the plain van / truck, the townsfolk
 // models (npcMan / npcWoman) in work colours. Lines are bubbles over the crew, seeded from the record's key.
 import { ctx } from "../../core/ctx.js";
-import { easeParked, restoreParked } from "../town/parked.js";
+import { easeParked, restoreParked, restoreTaken } from "../town/parked.js";
+import { models, cloneWithColors } from "../../models.js";
 import { rakePile, restorePile } from "../life/wind.js";
 
 const VEST = { Shirt: "#FF6F00", Pants: "#37474F" }, WATER = { Shirt: "#1565C0", Pants: "#263238" }, SUIT = { Shirt: "#FAFAFA", Pants: "#212121" };
@@ -65,6 +66,20 @@ export function registerRecipes(api) {
             again: ["AGAIN?! I'm standing NEXT to it!", "This is a parked car! PARKED!"],
             done: ["There. Exactly where it was.", "And it STAYS there."],
         },
+    });
+
+    // 🅿️ a parked car she drove off in: the spot stays empty until somebody else parks there — a car pulls in, sits, and
+    // is simply part of the street again (no crew: a driver who's run inside)
+    api.add("parkgone", {
+        dur: 480, lead: 70,
+        vehicle: { model: "sedan", build: r => { const m = models[(r.data && r.data.model) || "sedan"] || models.sedan; return m ? cloneWithColors(m, r.data && r.data.paint ? { Paint: r.data.paint } : null) : null; } },
+        models: ["sedan"],
+        crew: () => [],
+        park: r => r.at.park,
+        // (from the moment it's parked it IS the street's car: at until the town's own takes over, this one goes)
+        step: (r, sc, t, T) => { if (sc.veh && t >= T.F) sc.veh.visible = false; },
+        fix: r => restoreTaken(r.key),
+        lines: {},
     });
 
     // 🍂 a raked leaf pile she burst: the neighbour who raked it rakes it again — and complains the whole time

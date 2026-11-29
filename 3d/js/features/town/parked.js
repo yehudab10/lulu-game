@@ -28,6 +28,8 @@ export function setupParked(T) {
         // 🔧 ci/repairs: its key + where it belongs; shoved last visit and nobody's come yet → still where it ended up
         pc.rkey = `pk:${town}:${i}`;
         if (pc.hx == null) { pc.hx = pc.x; pc.hz = pc.z; pc.hrot = pc.rot; }
+        // (taken last visit and nobody's parked there yet → the spot's still empty)
+        if (repairsOn() && ctx.repairs.broken("pg:" + pc.rkey)) { pc.gone = true; for (const c of pc.cols) c.off = true; hideTagged(pc.tag, true); return; }
         const r = repairsOn() && ctx.repairs.get(pc.rkey);
         if (r && !r.fixed && r.data && r.data.x != null && lift(pc)) {
             pc.x = r.data.x; pc.z = r.data.z; pc.rot = r.data.rot;
@@ -57,6 +59,16 @@ export function easeParked(key, f) {
     pc.live.vx = pc.live.vz = pc.live.spin = 0;
     pc.live.obj.position.set(pc.x, 0, pc.z); pc.live.obj.rotation.y = pc.rot;
     syncCols(pc);
+    return true;
+}
+/** 🔧 Somebody parked in the empty spot: a car is there again (the merged one, untouched). key = "pg:" + rkey. */
+export function restoreTaken(key) {
+    const pc = byKey(key.replace(/^pg:/, ""));
+    if (!pc || !pc.gone) return false;
+    pc.gone = false; pc.x = pc.hx; pc.z = pc.hz; pc.rot = pc.hrot;
+    for (const c of pc.cols) c.off = false;
+    syncCols(pc);
+    hideTagged(pc.tag, false);
     return true;
 }
 /** Back in its spot, back in the merge. */
@@ -133,6 +145,8 @@ function footPc(pc) {
         x: w.x, z: w.z, h: wH(pc.rot), circles: [pc.off, -pc.off], r: pc.sedan ? 0.95 : 1.0,
         ext: {
             taken: () => {        // she drove off in it: gone from the kerb for the rest of the visit
+                // (🔧 repairs: until somebody parks a car there again — a car pulls in, seen)
+                if (repairsOn() && pc.rkey) { const hw = toWorld(pc.hx, pc.hz, {}), h = wH(pc.hrot); ctx.repairs.damage("parkgone", "pg:" + pc.rkey, { x: hw.x, z: hw.z, h, park: { x: hw.x, z: hw.z, h } }, { model: shellKey(pc.key), paint: pc.paint }); }
                 pc.gone = true; pc.fp = null; pc.rm = null;
                 for (const c of pc.cols) c.off = true;
                 if (pc.live && pc.live.obj.parent) pc.live.obj.parent.remove(pc.live.obj);
