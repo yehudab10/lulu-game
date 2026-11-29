@@ -766,7 +766,7 @@ stops (`busstop.js`, online — the town's loop traffic): `openworld/towntraffic
 and EVERY car on that loop waits `STOP_DWELL` s at each, folded into the loop's period (`loopAt(L, phase, v, t)` → { u,
 wait, stop }, `loopEta(…, k)`): still a pure function of the world clock, identical on every screen; shelters
 (`rides_busstop`), their seats, a timetable counting down from the same clock, ✋ RIDE THE BUS while it waits → on it to
-the NEXT stop (free; seat id 5100 = the bus, `ctx.useit.spot(fn)` places a friend there). Tests `useit`, `useitbus`.
+the NEXT stop (free; seat id 3700 = the bus, `ctx.useit.spot(fn)` places a friend there; every seat id fits ctx.foot.pose's 0–4095 — the table is in useit/index.js). Tests `useit`, `useitbus`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,

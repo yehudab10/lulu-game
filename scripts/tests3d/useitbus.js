@@ -102,8 +102,8 @@ async function body(t, pages) {
       await B.frames(40);
       const seen = true;
       const ps1 = await B.game(PQ);
-      const dbg1 = await B.game(`({ spot: ctx.mp.sitSpot(5000), sh: ${BD}.B.shelters.length })`);
-      t.check("🌍 B sees A sitting at the bus stop, snapped to that seat on B's screen (pose 11, prop 5000)", seen && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1, dbg1 }));
+      const dbg1 = await B.game(`({ spot: ctx.mp.sitSpot(3600), sh: ${BD}.B.shelters.length })`);
+      t.check("🌍 B sees A sitting at the bus stop, snapped to that seat on B's screen (pose 11, prop 3600)", seen && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1, dbg1 }));
       await A.frames(20);
       await t.shot("useit-busstop-sit");
       await g(`ctx.useit.debug.standUp()`);
@@ -124,8 +124,8 @@ async function body(t, pages) {
   await B.frames(40);
   const onB = true;
   const psR1 = await B.game(PQ);
-  const dbg2 = await B.game(`(() => { const b = ${BD}.busNow(); return { spot: ctx.mp.sitSpot(5100), bus: b ? [Math.round(b.c.x), Math.round(b.c.z), b.stop] : null, tt: !!(${BD}.busLoop()), st: ctx.state }; })()`);
-  t.check("🌍 B sees A riding: seated on the bus as it moves on B's screen (prop 5100 = the bus)", onB && psR1.seats > psR0.seats, JSON.stringify({ psR0, psR1, dbg2 }));
+  const dbg2 = await B.game(`(() => { const b = ${BD}.busNow(); return { spot: ctx.mp.sitSpot(3700), bus: b ? [Math.round(b.c.x), Math.round(b.c.z), b.stop] : null, tt: !!(${BD}.busLoop()), st: ctx.state }; })()`);
+  t.check("🌍 B sees A riding: seated on the bus as it moves on B's screen (prop 3700 = the bus)", onB && psR1.seats > psR0.seats, JSON.stringify({ psR0, psR1, dbg2 }));
   await A.frames(40);
   await t.shot("useit-bus-ride");
   const onBus = await g(`(() => { const b = ${BD}.busNow(), F = ctx.foot.debug.F; return b ? Math.hypot(b.c.x - F.pos.x, b.c.z - F.pos.z) : -1; })()`);

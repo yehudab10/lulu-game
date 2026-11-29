@@ -10,6 +10,9 @@
 //                         onSit?(b, lulu), cam?: { from, look } }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
+// Seat ids (what other screens get with ctx.foot.pose 11 — 0–4095): Main Street 0–639 (lap chunk × 8 + j) · Midwood's mall
+// 1000–1099 · the lawn chair 1100 · city hall's benches 1200/1201 · the dorm's 1210 · the Lookout 2000–2079 · in-season
+// chunk seats 2100–3379 · town seats in season 3500–3563 · the home sukkah 3599 · bus stops 3600+ · the bus 3700.
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
