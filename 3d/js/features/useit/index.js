@@ -139,18 +139,20 @@ function sitSpot(id) {
 }
 // ctx.mp.sitSpot is ONE slot two engines fill: the houses' rooms (homes/usables-house.js assigns its seats when a room
 // attaches) and these outdoor seats. Their prop numbers overlap, so it's a dispatcher: an assignment keeps the room's
-// resolver, which answers while THIS screen is inside a room (a friend sitting there is in the same room); outdoors, ours.
+// resolver, which answers while THIS screen is inside a room (a friend sitting there is in the same room); outdoors ours
+// answers first, then the assigned one (null clears it).
 let roomSeat = null;
 function seatDispatch(id) {
-    if (roomSeat && (ctx.state === "interior" || ctx.state === "homeVisit")) { try { const r = roomSeat(id); if (r) return r; } catch (e) { /* the room's own */ } return null; }
-    return sitSpot(id);
+    const room = () => { if (!roomSeat) return null; try { return roomSeat(id) || null; } catch (e) { return null; } };
+    if (ctx.state === "interior") return room();
+    return sitSpot(id) || room();          // (outdoors: ours, then whatever else was assigned)
 }
 function installSitSpot() {
     if (!ctx.mp) return;
     const cur = Object.getOwnPropertyDescriptor(ctx.mp, "sitSpot");
     if (cur && cur.get === getSeat) return;
     if (cur && typeof cur.value === "function" && cur.value !== sitSpot) roomSeat = cur.value;
-    Object.defineProperty(ctx.mp, "sitSpot", { get: getSeat, set: fn => { roomSeat = typeof fn === "function" && fn !== seatDispatch ? fn : roomSeat; }, configurable: true, enumerable: true });
+    Object.defineProperty(ctx.mp, "sitSpot", { get: getSeat, set: fn => { if (fn === seatDispatch) return; roomSeat = typeof fn === "function" ? fn : null; }, configurable: true, enumerable: true });
 }
 function getSeat() { return seatDispatch; }
 installSitSpot(); on("boot", installSitSpot);

@@ -88,10 +88,22 @@ async function body(t, pages) {
   await A.frames(8);
   const lab = await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
   t.check("at the shelter facing its seat: 🚏 SIT AT THE BUS STOP (or the bus is in: 🚌 RIDE)", lab === "🚏 SIT AT THE BUS STOP" || lab === "🚌 RIDE THE BUS", String(lab));
+  // B on foot a few metres from the same stop (other players are drawn near you)
+  await B.game(`(ctx.foot.start("droveOff"), true)`);
+  await B.until(`ctx.state === "footRun" && ctx.foot.debug.F && ctx.foot.debug.F.phase === "walk"`, "B on foot", 20000);
+  await B.game(`(() => { const s = ${BD}.B.shelters[0], F = ctx.foot.debug.F, x = s.x + Math.sin(s.rot) * 4 + Math.cos(s.rot) * 2, z = s.z + Math.cos(s.rot) * 4 - Math.sin(s.rot) * 2;
+      F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return true; })()`);
+  await B.frames(30);
+  const PQ = `import("./js/features/party/remote.js").then(m => Object.assign({}, m.POSE))`;
+  const ps0 = await B.game(PQ);
   if (lab === "🚏 SIT AT THE BUS STOP") {
     await t.key("e");
     if (await A.until(`!!ctx.useit.sitting`, "A sits at the stop", 10000)) {
-      await A.frames(40);
+      const seen = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 11 && p.f[3] === 5000)`, "B: A sitting on the bus stop's seat", 20000);
+      await B.frames(20);
+      const ps1 = await B.game(PQ);
+      t.check("🌍 B sees A sitting at the bus stop, snapped to that seat on B's screen (pose 11, prop 5000)", seen && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1 }));
+      await A.frames(20);
       await t.shot("useit-busstop-sit");
       await g(`ctx.useit.debug.standUp()`);
       await A.until(`!ctx.useit.sitting && ctx.foot.debug.F.phase === "walk"`, "A up", 10000);
@@ -107,7 +119,12 @@ async function body(t, pages) {
   t.check("the bus waits at the stop: 🚌 RIDE THE BUS", (await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`)) === "🚌 RIDE THE BUS");
   await t.key("e");
   if (!t.check("…she's on the bus", await A.until(`!!${BD}.B.riding && !ctx.foot.debug.F.lulu.obj.visible`, "A on the bus", 10000))) return;
-  await A.frames(60);
+  const psR0 = await B.game(PQ);
+  const onB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 11 && p.f[3] === 5100)`, "B: A on the bus (prop 5100)", 20000);
+  await B.frames(20);
+  const psR1 = await B.game(PQ);
+  t.check("🌍 B sees A riding: seated on the bus as it moves on B's screen (prop 5100 = the bus)", onB && psR1.seats > psR0.seats, JSON.stringify({ psR0, psR1 }));
+  await A.frames(40);
   await t.shot("useit-bus-ride");
   const onBus = await g(`(() => { const b = ${BD}.busNow(), F = ctx.foot.debug.F; return b ? Math.hypot(b.c.x - F.pos.x, b.c.z - F.pos.z) : -1; })()`);
   t.check("…riding with it (her spot is the bus's)", onBus >= 0 && onBus < 1, String(onBus));
