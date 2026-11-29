@@ -97,17 +97,34 @@ function textFor(piece, spot) {
     const t = piece.slice(4);
     return (CLUE_TEXT.val[t] && CLUE_TEXT.val[t][spot]) || null;
 }
+/** The pieces this version leaves for OUTSIDE the house (the door, snooping, the neighbours) — planOf's other halves. */
+export function outsideOf(home) {
+    const { t } = codeOf(home), R = rngOf(hash(home.key + ":clues:" + verOf(home.key)));
+    const r1 = R() < 0.5 ? ["which", "val:" + t] : ["val:" + t, "which"];
+    const r2 = R() < 0.5 ? ["half:a", "half:b"] : ["half:b", "half:a"];
+    return [r1[1], r2[1]];
+}
+/** Does she already hold `piece` (for this version of the code)? */
+export function has(home, piece) {
+    const r = S.h[home.key], v = verOf(home.key);
+    if (!r) return false;
+    if (piece === "which") return !!(r.c.which && r.c.which.v === v);
+    if (piece.startsWith("half:")) { const k = piece.slice(5); return !!(r.c[k] && r.c[k].v === v); }
+    return !!r.c[piece];
+}
 /** The words of a found piece, filled in. */
-export function clueLine(home, piece, spot) {
+export function clueLine(home, piece, spot) { return fillText(home, textFor(piece, spot) || "", piece); }
+/** Fill a line's {date} {kid} {num} {year} {d}… for this family (piece: which fact a {date} / {num} means, which half {d} is). */
+export function fillText(home, s, piece = "which") {
     const { t, code, F } = codeOf(home);
-    let s = textFor(piece, spot) || "";
     const n = code.length, ha = Math.ceil(n / 2);
     const vt = piece.startsWith("val:") ? piece.slice(4) : t;
     const f = F[vt] || {};
     return s.replace(/\{FACT\}/g, FACTS[t].name.toUpperCase()).replace(/\{fact\}/g, FACTS[t].name)
         .replace(/\{date\}/g, f.date || "").replace(/\{kid\}/g, (F.bday && F.bday.kid) || "the kid")
         .replace(/\{num\}/g, f.num || "").replace(/\{street\}/g, streetName(home)).replace(/\{year\}/g, f.year || "")
-        .replace(/\{yearWhat\}/g, (F.year && F.year.what) || "").replace(/\{d\}/g, piece === "half:a" ? code.slice(0, ha) : code.slice(ha));
+        .replace(/\{yearWhat\}/g, (F.year && F.year.what) || "").replace(/\{name\}/g, home.name || "")
+        .replace(/\{d\}/g, piece === "half:a" ? code.slice(0, ha) : code.slice(ha));
 }
 function streetName(home) {
     const r = S.h[home.key];
@@ -121,7 +138,7 @@ function streetName(home) {
 }
 
 // ── her notes (📱 💬 Messages › 🔐 Notes) ───────────────────────────────────
-function rec(home) {
+export function rec(home) {
     let r = S.h[home.key];
     if (!r) {
         r = S.h[home.key] = { n: home.name, t: home.town, st: streetName(home), seen: 0, where: "", c: {}, at: Date.now() };
@@ -477,4 +494,4 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 document.head.appendChild(st0);
 
 /** API for tests + other features. */
-export const SAFES = { S, SF, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, tryCode, dayCount: () => dayCount(), store: S };
+export const SAFES = { S, SF, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, tryCode, dayCount: () => dayCount(), store: S };
