@@ -98,6 +98,30 @@ module.exports = {
       await g(`(ctx.yeshiva.debug.force.lunch = null, ${R}.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, "out of the yeshiva", 30000);
     });
+    // ── the entry title card never shares the screen with a speech bubble (ci/roomtitle): walk in → sit within 2 s →
+    //    the card steps aside for her line; the room's own hello waits for the card (sampled every few frames) ──
+    await step("title card", async () => {
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000); }
+      for (const id of ["shopsPizza", "lanes"]) {
+        if (id === "lanes") await g(`ctx.lanes.enter(${back})`);
+        else await g(`(ctx.interiors.${id}.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`);
+        if (!await t.until(inRoom(id), `into ${id}`, 60000)) continue;
+        let both = 0, cardSeen = 0, sat = false;
+        for (let k = 0; k < 40; k++) {
+          if (k === 15 && !sat) { sat = true; await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.kind === "sit"); if (u) { r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); } return true; })()`); }
+          await t.frames(3);
+          const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length }; })()`);
+          if (o.card) cardSeen++;
+          if (o.card && o.bub > 0) both++;
+        }
+        t.check(`${id}: the title card shows on the way in (${cardSeen} samples)`, cardSeen > 0);
+        t.check(`${id}: …and never at the same time as a speech bubble — sitting down within 2 s included (${both} overlapping samples)`, both === 0);
+        if (id === "lanes") await t.shot("roomuse-title-lanes-sit");
+        await g(`(ctx.usables.standUp(${R}), ${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out", 30000);
+        if (await g(`L3.state !== "footRun"`)) { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000); }
+      }
+    });
     // ── batch 2: the other owners' rooms (an attach + placement each), entered from the street in Lakewood ──
     const OTHERS = [["shopsPizza", "🍕 the pizza shop", 6], ["shopsBakery", "🥖 the bakery", 6], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
       ["hospital", "🏥 urgent care", 3], ["police", "🚓 the precinct", 3], ["courthouse", "⚖️ the courthouse hallway", 1], ["shul", "🕍 the shul's kiddush room", 1]];

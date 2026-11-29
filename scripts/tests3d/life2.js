@@ -127,6 +127,13 @@ module.exports = {
       await g(`(ctx.foot.vel.set(0, 0, 0), true)`);
       await t.frames(4);
       t.check("running at a gang scatters it", (await info()).pigeons.scattered > s1, JSON.stringify((await info()).pigeons));
+      await standAt(f.x + ux * 22, f.z + uz * 22, { x: f.x, z: f.z, pitch: 0.1 });
+      for (let i = 0, ok = false; i < 30 && !ok; i++) { await t.frames(15); ok = (await g(`${D}.flock("ground")`)).away === 0; }
+      // 🌍 another player honks by them (ci/samestreet: the honk event she already sends) → they scatter on this screen too
+      const s2 = (await info()).pigeons.scattered;
+      await t.L(`import("./js/core/ctx.js").then(m => (m.emit("mp:honk", { peer: { onScreen: true, drawnX: ${f.x} + 3, drawnZ: ${f.z} } }), true))`);
+      await t.frames(18);
+      t.check("🌍 another player's honk by them scatters them here too (0 messages: her honk event)", (await info()).pigeons.scattered > s2, JSON.stringify((await info()).pigeons));
     });
 
     // ── 4. the crowd answers a honk (homes' crowd, one reaction each) ──

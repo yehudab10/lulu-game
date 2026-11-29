@@ -261,7 +261,8 @@ module.exports = {
       // (the highway's chunks are merged now — merge.js: ~35 % fewer calls than when this was written — so the yardstick
       //  moved, not Midwood: the light Cruise's budget from then, 240 + 10 %, or today's, whichever is higher)
       t.check("Midwood draw calls ≤ busy Cruise (+10%; ≤ 264, the light Cruise before merged chunks)", town.calls <= Math.max(busy.calls * 1.1, 264), `${town.calls} vs ${busy.calls}`);
-      t.check("Midwood triangles within a busy Cruise's budget (≤ 120k)", town.tris <= 120000, `${town.tris} (this test's light Cruise: ${busy.tris})`);
+      const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car: features/lulu/car.js — the town's own budget is unchanged)
+      t.check("Midwood triangles within a busy Cruise's budget (≤ 120k + her car's extra)", town.tris <= 120000 + carX, `${town.tris} (this test's light Cruise: ${busy.tris})`);
       await g(`(window.__route = null, true)`);
       const views = [
         ["avenue-j", `${D}.place("Avenue J", -10, -1.75, 0, -1)`, 20],

@@ -490,7 +490,8 @@ module.exports = {
       // (re-measured 2026-11-20, ci/oneworld: the same view swings 111.7k–117.5k between runs of the same code with the
       //  traffic / walkers in sight — ~27k of it is cars + people, ~10.6k the sky's clouds, neither the town's; the town's
       //  own blocks / ground are unchanged. 120k keeps the yardstick (a busy Cruise's 85–115k + that swing); AGENTS §7.)
-      t.check("town triangles within a busy Cruise's budget (≤ 120k)", town.tris <= 120000, `${town.tris} (this test's light Cruise: ${busy.tris})`);
+      const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car: features/lulu/car.js — the town's own budget is unchanged)
+      t.check("town triangles within a busy Cruise's budget (≤ 120k + her car's extra)", town.tris <= 120000 + carX, `${town.tris} (this test's light Cruise: ${busy.tris})`);
       await g(`(window.__route = null, true)`);
       await g(`${D}.place("Main St", 118, 1.75, 0, 1)`);
       await t.frames(20);
@@ -562,7 +563,8 @@ async function attached(t, g, E, perf) {
   //  — ~+10k triangles here, perf3d "attached" vs "town" — and stays well under the highway's own cost at the same spot:
   //  the exits test measures 250–270 calls / 180–255k triangles on the highway by an interchange)
   t.check("attached town draw calls ≤ the stand-alone town's budget (240)", town.calls <= 240, String(town.calls));
-  t.check("attached town triangles ≤ 125k (the town's 115k + the interchange in view)", town.tris <= 125000, String(town.tris));
+  { const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car: features/lulu/car.js — the town's own budget is unchanged)
+  t.check("attached town triangles ≤ 125k (the town's 115k + the interchange in view) + her car's extra", town.tris <= 125000 + carX, String(town.tris)); }
   await t.shot("attached-main-st");
   // back out, then Midwood's OWN exit (ci/exits2): its cross road runs on as Avenue P to Ocean Pkwy's corner
   // (planned 900 m on from a spot past Lakewood's; she's put on the highway 300 m short of it, so Midwood is built)

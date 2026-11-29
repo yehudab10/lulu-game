@@ -30,7 +30,7 @@ const SETTINGS = q => ({ quality: q, vibration: true, invertLook: false, steerSe
 const SEED = `(() => { let a = 1234567; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })()`;
 
-async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null } = {}) {
+async function open({ query = "", quality = "medium", viewport = { width: 1280, height: 720 }, scale = 2, video = null, save2 = {}, f = {} } = {}) {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -44,8 +44,8 @@ async function open({ query = "", quality = "medium", viewport = { width: 1280, 
   await page.addInitScript(({ s2, s3 }) => {
     if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("luluSaveV2", JSON.stringify(s2)); localStorage.setItem("lulu3dSave", JSON.stringify(s3)); }
     sessionStorage.setItem("__seeded", "1");
-  }, { s2: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
-       s3: { best: 1000, settings: SETTINGS(quality), music: false, sound: false, f: { meta: { tutorialDone: true } } } });
+  }, { s2: Object.assign({ totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" }, save2),
+       s3: { best: 1000, settings: SETTINGS(quality), music: false, sound: false, f: Object.assign({ meta: { tutorialDone: true } }, f) } });
   const L = code => page.evaluate(code);
   const g = code => L(`(() => { const L3 = __lulu3d, ctx = L3.ctx; return ${code}; })()`);
   const frames = async n => { const f0 = await L(`__lulu3d.frames`); await page.waitForFunction(f => window.__lulu3d.frames >= f, f0 + n, { polling: 16, timeout: 20 * 60000 }); };
