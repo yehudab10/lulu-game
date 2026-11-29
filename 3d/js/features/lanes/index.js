@@ -192,25 +192,24 @@ function useThings(rt) {
             U.attach(rt, { id: `bench${b}${s > 0 ? "R" : "L"}`, kind: "sit", what: "bench", x, z: BENCH_Z - 0.75, r: 0.7, seat: { x, z: BENCH_Z - 0.02, ry: Math.PI }, col: b ? "benchB" : "benchA" });
         }
     });
-    // the ball returns: a house ball sits on each — ✋ she hefts it (it lifts and settles back)
-    const ballG = rt.own(new THREE.SphereGeometry(0.11, 16, 12));
+    // the ball returns: ✋ she hefts a house ball (ONE shared ball, drawn only while it's in her hands: the room stays at
+    // its draw budget — it rises off the return and settles back)
+    const ball = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.11, 16, 12)), rt.own(new THREE.MeshStandardMaterial({ color: "#26A69A", roughness: 0.25, metalness: 0.1 })));
+    ball.visible = false; rt.add(ball);
     [laneX(1) + 0.875, laneX(3) + 0.875].forEach((x, b) => {
-        const ball = new THREE.Mesh(ballG, rt.own(new THREE.MeshStandardMaterial({ color: b ? "#7E57C2" : "#26A69A", roughness: 0.25, metalness: 0.1 })));
-        ball.position.set(x, 0.79, 2.75); rt.add(ball);
-        U.attach(rt, { id: "ball" + b, kind: "take", what: "ball", label: "🎳 Heft a house ball", obj: ball, x, z: 3.16, r: 0.65,
-            onUse: (r, u, s, remote) => { if (remote) return; if (ctx.anim && ctx.anim.to) ctx.anim.to(ball, { "position.y": 1.15 }, { dur: 0.35, ease: "out", yoyo: true, key: "heft" }); if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6); } });
+        U.attach(rt, { id: "ball" + b, kind: "take", what: "ball", label: "🎳 Heft a house ball", x, z: 3.16, r: 0.65,
+            onUse: (r, u, s, remote) => {
+                if (remote) return;
+                ball.material.color.set(b ? "#7E57C2" : "#26A69A"); ball.position.set(x, 0.79, 2.75); ball.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(ball, { "position.y": 1.15 }, { dur: 0.35, ease: "out", yoyo: true, key: "heft" });
+                r.timers.push({ once: true, t: 0.8, gate: false, fn: () => { ball.visible = false; } });
+                if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6);
+            } });
     });
-    const legM = rt.own(new THREE.MeshStandardMaterial({ color: "#B0BEC5", metalness: 0.8, roughness: 0.3 }));
-    const topM = rt.own(new THREE.MeshStandardMaterial({ color: "#E53935", roughness: 0.5 }));
-    const legG = rt.own(new THREE.CylinderGeometry(0.035, 0.05, 0.66, 8)), topG = rt.own(new THREE.CylinderGeometry(0.2, 0.18, 0.09, 14));
+    // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
-        const st = new THREE.Group(), leg = new THREE.Mesh(legG, legM), top = new THREE.Mesh(topG, topM);
-        leg.position.y = 0.33; top.position.y = 0.7; st.add(leg, top);
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
-        st.position.set(x, 0, z); rt.add(st);
-        rt.cols.push({ id: "stool" + i, x0: x - 0.2, x1: x + 0.2, z0: z - 0.2, z1: z + 0.2, on: true });
-        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", obj: st, part: top, x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i,
-            onUse: (r, u, s) => { if (s && ctx.anim && ctx.anim.to) ctx.anim.to(top, { "rotation.y": top.rotation.y + 0.9 }, { dur: 0.5, ease: "out", key: "spin" }); } });
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
     }
 }
 

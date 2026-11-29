@@ -433,7 +433,8 @@ function hotspots(rt, V) {
         seat.position.y = 0.45; back.position.set(0, 0.72, -0.2); ch.add(seat, back);       // (turned to the table: its back away from it)
         for (const [lx, lz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) { const l = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.04, 0.45, 0.04)), cm); l.position.set(lx, 0.22, lz); ch.add(l); }
         ch.position.set(8.0, 0, 2.35); ch.rotation.y = Math.PI; rt.add(ch);
-        ctx.usables.attach(rt, { id: "kchair", kind: "sit", what: "chair", obj: ch, x: 8.0, z: 3.1, r: 0.6, seat: { x: 8.0, z: 2.35, ry: Math.PI } });
+        ctx.usables.attach(rt, { id: "kchair", kind: "sit", what: "chair", obj: ch, x: 8.0, z: 3.1, r: 0.6, seat: { x: 8.0, z: 2.35, ry: Math.PI },
+            enabled: () => !P.quiet });           // (people are davening: only quiet things to do — a creaky chair can wait)
     }
     // the kiddush room
     rt.hot({ id: "table", x: 6.95, z: -0.8, r: 1.6, label: "🍽️ The kiddush table",
