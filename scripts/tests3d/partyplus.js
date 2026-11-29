@@ -349,7 +349,9 @@ async function partyRun(t, guests) {
       await sleep(4000);
       const at = await g(`Math.round(ctx.party.clock())`);
       const q1 = await g(`ctx.openworld.debug.townClaims.pose(${K}, ${at})`), q2 = await A.game(`ctx.openworld.debug.townClaims.pose(${K}, ${at})`);
-      t.check("town: the claimed minivan pulls over the same way on both screens", !!q1 && !!q2 && Math.hypot(q1.x - q2.x, q1.z - q2.z) < 0.02 && q1.speed === 0, JSON.stringify({ q1, q2 }));
+      const CD = `({ T: Math.round(ctx.party.clock()), wall: Date.now(), ci: ctx.party._debug.clockInfo(), st: ctx.state, zone: ctx.openworld.zone, town: !!(ctx.town && ctx.town.active), live: ctx.openworld.debug.townLive().length, claims: [...(ctx.openworld.debug.townClaims.keys ? ctx.openworld.debug.townClaims.keys() : [])].slice(0, 4) })`;
+      const dg = !!q1 && !!q2 && Math.hypot(q1.x - q2.x, q1.z - q2.z) < 0.02 && q1.speed === 0 ? "" : " · " + JSON.stringify({ host: await g(CD), guest: await A.game(CD) });
+      t.check("town: the claimed minivan pulls over the same way on both screens", !!q1 && !!q2 && Math.hypot(q1.x - q2.x, q1.z - q2.z) < 0.02 && q1.speed === 0, JSON.stringify({ q1, q2 }) + dg);
       const live = c => c.game(`ctx.openworld.debug.townLive().filter(c => c.claimed).map(c => { const p = ctx.openworld.debug.townClaims.pose(c.key, c.at); return !!p && Math.hypot(p.x - c.x, p.z - c.z) < 0.05; })`);
       const lv1 = await live(pages[0]);
       t.check("town: the live claimed car = its pure pose", lv1.length >= 1 && lv1.every(Boolean), JSON.stringify(lv1));

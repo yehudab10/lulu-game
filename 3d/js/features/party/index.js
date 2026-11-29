@@ -514,6 +514,13 @@ function followActivity() {
     if (!ACTS[A.k]) return;
     if (A.id !== P.actId) {
         if (!NET.clockSynced()) return;                // timed things wait for the party clock
+        // (joining one that's already running: wait — ≤ 4 s — for a friend's live pose in it first, so she slots in WITH the
+        //  convoy; with the relay's clock she's synced the moment the host's first packet lands, before any pose has come in)
+        if (A.ph === "go" && ((A.ps || []).indexOf(N.uid) < 0 || clock() > A.t0 + 1500) && !convoyKnown(A)) {
+            if (!P.lateWait) P.lateWait = performance.now();
+            if (performance.now() - P.lateWait < 4000) return;
+        }
+        P.lateWait = 0;
         P.actId = A.id;
         if (A.ph === "done") { showResults(A); return; }
         enterActivity(A);
@@ -620,6 +627,11 @@ function disposeChunks() {
 }
 
 /** Late to a road trip: slot in right behind the convoy, rolling at their speed. */
+/** A friend in activity A whose live pose has come in (slotIn / a light join place her by it). */
+function convoyKnown(A) {
+    for (const p of N.players.values()) if (p.aid === A.id && NET.fresh(p) && p.samples.length) return true;
+    return false;
+}
 function slotIn(A) {
     const t = clock();
     let minS = Infinity, vs = 0, n = 0;
