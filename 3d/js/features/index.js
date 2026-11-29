@@ -78,4 +78,5 @@ import "./useit/lake.js";         // 🪨 skip a stone at a town's lake
 import "./useit/street.js";       // 📮📰🗑️☎️ the highway's mailboxes, news boxes, trash cans + phone booths: post, read, toss, call
 import "./useit/town.js";         // 🏧🚐🫡 the towns': the bank's ATM, Lakewood's gold minivan, the mayor's statue
 import "./useit/places.js";       // 🔭🏀 the Lookout's binoculars + bench on foot, the garage hoop at home
+import "./useit/yard.js";         // 🪑🚲😎👀 the lawn chair, plaza + dorm benches, sukkahs + log benches in season, Dina's bike, lamp posts, flags + the laundry line
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it

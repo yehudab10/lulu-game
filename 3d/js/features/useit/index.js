@@ -6,7 +6,8 @@
 // nearest such thing she's FACING within reach, so only one ✋ ever shows, quietly (foot's own choice + the doors rule —
 // a door she's walking at still wins). Lines go through ctx.foot.say (the shared speech budget); nothing pays out.
 //
-//   ctx.useit.seats(fn)   another feature adds seats: fn() → [{ x, z, rot, kind }] (world; rot = the way she faces sat)
+//   ctx.useit.seats(fn)   another feature adds seats: fn() → [{ x, z, rot, kind, id, front?, seat?, label?, first?, firstText?,
+//                         onSit?(b, lulu) }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
@@ -52,7 +53,7 @@ function pickSeat() {
     const P = ctx.foot.pos, fh = typeof ctx.foot.facing === "number" ? ctx.foot.facing : 0, fx = Math.sin(fh), fz = Math.cos(fh);
     let best = null, bd = TUNE.REACH;
     for (const b of seatsNear(P.x, P.z, TUNE.REACH + 1.5)) {
-        const sx = b.x + Math.sin(b.rot) * TUNE.FRONT, sz = b.z + Math.cos(b.rot) * TUNE.FRONT;
+        const fr = b.front != null ? b.front : TUNE.FRONT, sx = b.stand ? b.stand.x : b.x + Math.sin(b.rot) * fr, sz = b.stand ? b.stand.z : b.z + Math.cos(b.rot) * fr;
         const dx = sx - P.x, dz = sz - P.z, d = Math.hypot(dx, dz);
         if (d > bd) continue;
         // (facing it: the seat is ahead of her, or she's right on its spot)
@@ -70,7 +71,7 @@ function sit(b) {
     let t = 0, up = -1;
     U.sitting = { kind: b.kind || "bench", x: b.x, z: b.z };
     U.stats.sits++;
-    const seatX = b.x + Math.sin(b.rot) * 0.18, seatZ = b.z + Math.cos(b.rot) * 0.18;
+    const sin = b.seat != null ? b.seat : 0.18, seatX = b.x + Math.sin(b.rot) * sin, seatZ = b.z + Math.cos(b.rot) * sin;
     const ok = ctx.foot.script({
         update(dt) {
             t += dt;
@@ -84,7 +85,7 @@ function sit(b) {
                 L.face(b.sx + Math.sin(b.rot) * 2, b.sz + Math.cos(b.rot) * 2, dt, 10);
                 L.update(dt, { walk: 1.3 });
             } else if (up < 0 || t - up < TUNE.STAND) {
-                const k = Math.min(1, dt * 8);
+                const k = Math.min(1, dt * (b.front > 1.2 || b.stand ? 4 : 8));
                 const tx = up < 0 ? seatX : b.sx, tz = up < 0 ? seatZ : b.sz;
                 o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k;
                 o.rotation.y = b.rot;
@@ -123,18 +124,20 @@ function sitSpot(id) {
     const l = []; streetSeats(l);
     for (const fn of U.providers) { try { const m = fn(); if (m) l.push(...m); } catch (e) { /* a provider's own problem */ } }
     for (const b of l) if (b.id === id) { const d = Math.hypot(b.x - H.x, b.z - H.z); if (d < bd) { bd = d; best = b; } }
-    return best ? { x: best.x + Math.sin(best.rot) * 0.18, y: 0, z: best.z + Math.cos(best.rot) * 0.18, h: best.rot } : null;
+    const sn = best && best.seat != null ? best.seat : 0.18;
+    return best ? { x: best.x + Math.sin(best.rot) * sn, y: best.y || 0, z: best.z + Math.cos(best.rot) * sn, h: best.rot } : null;
 }
 if (ctx.mp) ctx.mp.sitSpot = sitSpot; else on("boot", () => { if (ctx.mp) ctx.mp.sitSpot = sitSpot; });
 function seated(b) {
     if (b.id != null) pose(11, { prop: b.id });
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
-    if (ctx.earn && ctx.earn.first) ctx.earn.first("bench", "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)
+    if (ctx.earn && ctx.earn.first) ctx.earn.first(b.first || "bench", b.firstText || "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)
     // a rest: her feet are better (foot's sore feet, if she had them)
     const F = ctx.foot.debug && ctx.foot.debug.F;
     if (F && F.bx && F.bx.sore) { F.bx.sore = false; F.bx.aim = Math.max(0, (F.bx.aim || 0) - 30); }
-    if (Math.random() < 0.4 && ctx.foot.say && F && F.lulu) ctx.foot.say(F.lulu.obj, LINES[U.stats.sits % LINES.length], 2.2);
+    if (b.onSit) { try { b.onSit(b, F && F.lulu); } catch (e) { console.error("[useit] onSit", e); } }
+    else if (Math.random() < 0.4 && ctx.foot.say && F && F.lulu) ctx.foot.say(F.lulu.obj, LINES[U.stats.sits % LINES.length], 2.2);
 }
 
 // ── the ✋: one foot spot per kind of use ────────────────────────────────
@@ -209,7 +212,7 @@ Object.assign(GESTURES, {
         else { const u = _e((k - 0.45) / 0.2), w = 1 - _e((k - 0.7) / 0.3); g.armR = (-2.4 - 0.6 * u) * w; g.armL = -2.4 * (1 - u) * w; g.armRz = 0.2 * w; g.armLz = -0.25 * w; g.lean = -0.08 * w; }
     } },
 });
-addUse({ id: "bench", short: "SIT", label: "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
+addUse({ id: "bench", short: "SIT", label: c => c.label || "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
 on("boot", () => { booted = true; if (ctx.foot && ctx.foot.addSpot) for (const d of USES) spotFor(d); });
 on("run:start", () => { U.sitting = null; });
 

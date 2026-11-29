@@ -4,10 +4,11 @@
 //   MIDWOOD  Ocean Parkway's mall benches: the same
 //   STREET   mailbox / newsbox (1 coin) / trash can / phone booth (1 coin) · LAKE a stone skip
 //   PLACES   the garage hoop at home, the Lookout's binoculars + bench
+//   BATCH 2  Dina's bike (stand it up, ring the bell), the lawn chair, a lamp post (lean), city hall's flag, a sukkah
 //   TOWN     the bank's ATM, Lakewood's gold minivan, the mayor's statue (both towns): prompt, animation, effect once
 module.exports = {
   name: "useit",
-  query: "&enable=useit,foot,streets,town,law",
+  query: "&enable=useit,foot,streets,town,law,seasons",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -17,10 +18,10 @@ module.exports = {
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
 
     // ── a town thing: stand her a step out from it facing it, the ✋ label, ✋ → busy → done, its event once ──
-    await t.L(`import("./js/core/ctx.js").then(m => { window.__useN = {}; for (const e of ["atm", "luck", "salute", "view", "hoop"]) m.on("useit:" + e, () => { window.__useN[e] = (window.__useN[e] || 0) + 1; }); return true; })`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__useN = {}; for (const e of ["atm", "luck", "salute", "view", "hoop", "bike", "bell", "lookup", "lean", "sit"]) m.on("useit:" + e, () => { window.__useN[e] = (window.__useN[e] || 0) + 1; }); return true; })`);
     const townUse = async (name, where, lab, evt) => {
-      const at = await t.L(`Promise.all([import("./js/features/useit/town.js"), import("./js/features/town/plan.js"), import("./js/features/useit/places.js"), import("./js/features/world/home.js")]).then(([T, P, X, H]) => { const c = __lulu3d.ctx, F = c.foot.debug.F;
-          const w = (${where})(T.townDebug, P, c, X.placesDebug, H); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
+      const at = await t.L(`Promise.all([import("./js/features/useit/town.js"), import("./js/features/town/plan.js"), import("./js/features/useit/places.js"), import("./js/features/world/home.js"), import("./js/features/useit/yard.js")]).then(([T, P, X, H, Y]) => { const c = __lulu3d.ctx, F = c.foot.debug.F;
+          const w = (${where})(T.townDebug, P, c, X.placesDebug, H, Y.yardDebug); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
       if (!t.check(`${name}: there is one here`, !!at)) return;
       await t.frames(8);
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
@@ -38,6 +39,26 @@ module.exports = {
     const LUCK_AT = `(T, P, c) => { const C = P.PL.circle; if (!C || !C.statue) return null; const a = P.toWorld(C.x, C.z, {}), w = P.toWorld(C.x, C.z - C.r - 1.3, {}); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     const HOOP_AT = `(T, P, c, X, H) => { const h = H.home.house; if (!h || !h.visible) return null; h.updateMatrixWorld(); const a = h.localToWorld(X.HOOP.clone()), s = h.localToWorld(X.STAND.clone());
         const dx = s.x - a.x, dz = s.z - a.z, d = Math.hypot(dx, dz); return { x: s.x + dx / d * 0.7, z: s.z + dz / d * 0.7, px: a.x, pz: a.z }; }`;
+    const BIKE_AT = `(T, P, c, X, H, Y) => { const h = H.home.house; if (!h || !h.visible) return null; Y.bikeSpot(); const n = Y.BK.node; if (!n) return null; const v = n.getWorldPosition(n.position.clone()), r = h.rotation.y;
+        return { x: v.x + Math.sin(r) * 1.5, z: v.z + Math.cos(r) * 1.5, px: v.x, pz: v.z }; }`;
+    const FLAG_AT = `(T, P, c) => { const sp = c.town.spot("cityhall"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, 8.2, 7.0), w = T.modelPt(sp, 8.2, 10.0); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    /** a seat of `kind` near her (any provider): put her a step out from where she'd stand to sit, facing it. */
+    const seatUse = async (name, kind, lab) => {
+      const b = await g(`(() => { const F = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F.pos.x, F.pos.z, 1e6).filter(b => b.kind === "${kind}"); if (!l.length) return null;
+          l.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); const b = l[0];
+          const fr = b.front != null ? b.front : 0.75, sx = b.stand ? b.stand.x : b.x + Math.sin(b.rot) * fr, sz = b.stand ? b.stand.z : b.z + Math.cos(b.rot) * fr;
+          const dx = sx - b.x, dz = sz - b.z, d = Math.hypot(dx, dz) || 1, x = sx + dx / d * 0.7, z = sz + dz / d * 0.7;
+          F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(b.x - x, b.z - z); return { id: b.id, x: b.x, z: b.z }; })()`);
+      if (!t.check(`${name}: there is one`, !!b)) return;
+      await t.frames(8);
+      t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
+      await t.key("e");
+      if (!await t.until(`!!__lulu3d.ctx.useit.sitting`, `she sits: ${name}`, 10000)) return;
+      await t.frames(50);
+      await t.shot("useit-" + kind + "-" + (await g(`ctx.town.active ? ctx.town.id : "road"`)));
+      await g(`ctx.useit.debug.standUp()`);
+      t.check(`…sat in ${name} and got up again`, await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "up", 10000));
+    };
     const VIEW_AT = `(T, P, c, X) => { const l = c.places.live("lookout"); if (!l.length) return null; const sp = l[0], at = (mx, mz) => ({ x: sp.x + mx * Math.cos(sp.rot) + mz * Math.sin(sp.rot), z: sp.z - mx * Math.sin(sp.rot) + mz * Math.cos(sp.rot) });
         const a = at(X.SCOPE.x, X.SCOPE.z), w = at(X.SCOPE.x, X.SCOPE.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     // ── HOME: the garage hoop (the run starts by the house) ──
@@ -45,6 +66,9 @@ module.exports = {
     if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at home", 20000)) {
       await townUse("the garage hoop", HOOP_AT, "🏀 SHOOT A HOOP", "hoop");
       t.check("…the ball's gone again", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`));
+      await townUse("Dina's bike", BIKE_AT, "🚲 STAND IT UP", "bike");
+      t.check("…the bike stands up (and stays up)", await t.L(`import("./js/features/useit/yard.js").then(m => { const B = m.yardDebug.BK; return !!(B.up && B.node && B.node.quaternion.angleTo(B.q1) < 0.01); })`));
+      await townUse("Dina's bike (again)", BIKE_AT, "🔔 RING THE BELL", "bell");
     }
     await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), true)`);
     await t.frames(10);
@@ -82,11 +106,13 @@ module.exports = {
     // ── THE LOOKOUT: its binoculars, its bench ──
     const lk = await g(`(ctx.places.at("lookout") || [])[0]`);
     if (t.check("the Lookout is on this road", lk != null, String(lk))) {
-      await g(`(() => { const F = ctx.foot.debug.F, q = ctx.world.road.point(${lk}, 12, {}), c = ctx.world.road.point(${lk} - 20, 5.25, {}); ctx.car.place(c.x, c.z, c.h); ctx.car.s = ${lk} - 20; ctx.car.vx = ctx.car.vz = 0;
-          F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = ${lk}; ctx.world.prebuild && ctx.world.prebuild(${lk}); return true; })()`);
+      // (drive there — chunks build round the car — then walk up)
+      await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), (() => { const c = ctx.world.road.point(${lk} - 12, 5.25, {}); ctx.car.place(c.x, c.z, c.h); ctx.car.s = ${lk} - 12; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(${lk} - 12); return true; })())`);
       if (await t.until(`__lulu3d.ctx.places.live("lookout").length > 0`, "the Lookout built", 30000)) {
+        await g(`(ctx.foot.start("droveOff"), true)`);
+        await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at the Lookout", 20000);
         await townUse("the Lookout's binoculars", VIEW_AT, "🔭 ENJOY THE VIEW", "view");
-        const lb = await g(`(() => { const F = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F.pos.x, F.pos.z, 12).filter(b => b.id >= 2000); return l[0] || null; })()`);
+        const lb = await g(`(() => { const F = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F.pos.x, F.pos.z, 12).filter(b => b.id >= 2000 && b.id < 2100); return l[0] || null; })()`);
         t.check("…and the Lookout's bench is a seat", !!lb, JSON.stringify(lb));
       }
     }
@@ -142,6 +168,23 @@ module.exports = {
         t.check("…the ATM's screen is gone again", !(await t.L(`import("./js/features/useit/town.js").then(() => __lulu3d.ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.image && o.material.map.image.width === 256 && o.material.map.image.height === 170))`)));
         await townUse("the gold minivan", LUCK_AT, "🚐 RUB FOR LUCK", "luck");
         await townUse("the mayor's statue", STAT_AT, "🫡 SALUTE", "salute");
+        await townUse("city hall's flag", FLAG_AT, "👀 LOOK UP AT THE FLAG", "lookup");
+        await seatUse("the spot-saving lawn chair", "chair", "🪑 SIT IN THE CHAIR");
+        // 😎 a lamp post: lean, held until she moves
+        const lp = await t.L(`Promise.all([import("./js/features/useit/yard.js")]).then(([Y]) => { const c = __lulu3d.ctx, F = c.foot.debug.F, l = Y.yardDebug.lampsNear(F.pos.x, F.pos.z, 400).slice().sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z));
+            for (const p of l) for (let a = 0; a < 6.28; a += 0.785) { const x = p.x + Math.sin(a) * 1.3, z = p.z + Math.cos(a) * 1.3; if (c.foot.debug.blocked && c.foot.debug.blocked(x, z)) continue;
+              F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(p.x - x, p.z - z); return p; } return null; })`);
+        if (t.check("a lamp post in town", !!lp)) {
+          await t.frames(8);
+          t.check("facing a lamp post: the ✋ is 😎 LEAN", (await label()) === "😎 LEAN", String(await label()));
+          await t.key("e");
+          await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she leans", 8000);
+          await t.frames(70);
+          t.check("…leaning on it (held), her back to the post", await g(`ctx.foot.debug.F.lulu.acting === "leanback" && ctx.useit.debug.U.busy`));
+          await t.shot("useit-lean-lakewood");
+          await g(`ctx.useit.debug.standUp()`);
+          t.check("…and off the post when she moves", await t.until(`!__lulu3d.ctx.useit.debug.U.busy && __lulu3d.ctx.foot.debug.F.phase === "walk" && __lulu3d.ctx.foot.debug.F.lulu.acting !== "leanback"`, "off the post", 8000));
+        }
       }
     }
 
@@ -166,5 +209,9 @@ module.exports = {
     }
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
     await townUse("Midwood's mayor statue", STAT_AT, "🫡 SALUTE", "salute");
+    // 🌿 a sukkah (a Sukkos preview: Midwood's front yards)
+    await g(`(ctx.seasons && ctx.seasons.debug.season("sukkos", 2), true)`);
+    if (await t.until(`(__lulu3d.ctx.seasons.debug.items("sukkah") || []).length > 0`, "sukkahs up (Sukkos preview)", 60000)) await seatUse("a sukkah", "sukkah", "🌿 SIT IN THE SUKKAH");
+    await g(`(ctx.seasons && ctx.seasons.debug.season(null), true)`);
   },
 };
