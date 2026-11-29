@@ -3082,7 +3082,7 @@ shuttle always stops) → `c.hold` brakes it beside her → foot's hop-in (`ctx.
 already saw → `ctx.law.startChase` (a failed hotwire → `addWanted`); security.js then sends Segal + Rex for a wanted Lulu.
 What she drives off in is just a car (the airport's roads, the on-ramp, fuel, care); her OWN car left in the landside is a
 legal lot for ctx.cars (`TUNE.hwLot`). Nothing pays; the 🚕 JFK taxi JOB (stage 3) is her own car's fares, untouched.
-Personal like the loop: a taxi she takes is gone on HER screen only. Test `jfkcars` (phone + controller).
+Multiplayer: a LOT car she takes is gone for everyone at JFK (one reliable event `jfklot` {e: the exit metre, i: the seeded lot index}); a kerb taxi / shuttle only on HER screen — the loop is each screen's own (not yet on the world clock). Test `jfkcars` (phone + controller + the event).
 
 **Airport › Terminal (airport, stage 2 of roadmap 12 — `features/airport/terminal*.js`, `ci/airport-terminal`):** ✈️ ONE
 walk-in hall at JFK ("TERMINAL 4½") on the interiors engine (`defineInterior("terminal")`, model `airport_terminal` +

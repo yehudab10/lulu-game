@@ -13,8 +13,10 @@
 //     lot's booth, or SEE.segal m of Officer Segal on his Segway → ctx.law.startChase (then security.js does the rest:
 //     Segal + Rex slow a wanted Lulu at the kerb). Highway cops see it the usual way (law's copSees).
 // What she drives away in is just a car (foot's drive / hopIn): the airport's roads + on-ramp, fuel, care, ctx.cars.
-// Nothing pays coins; the JFK taxi JOB (stage3-taxi.js) is her own car's fixed fares, untouched. Personal, like the
-// kerb loop: a taxi she takes is gone on HER screen (the loop isn't on the world clock — AGENTS › ci/jfkcars).
+// Nothing pays coins; the JFK taxi JOB (stage3-taxi.js) is her own car's fixed fares, untouched.
+// 🌍 Multiplayer (golden rule 11): a LOT car she drives away is gone for everyone at JFK — one reliable event ("jfklot",
+// the seeded lot's index). A kerb taxi / shuttle she takes is gone on HER screen only: the kerb loop is each screen's own
+// (not on the world clock yet — AGENTS › ci/jfkcars says what sharing it needs). Her driving is her own car to others.
 import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { registerKind, kindSpec } from "../../traffic.js";
@@ -112,6 +114,7 @@ export function makeBorrow(S, sec) {
                     if (lv.obj.parent) lv.obj.parent.remove(lv.obj);
                     c.live = null; B.lifted.delete(c);
                     B.stats.taken++;
+                    shareLot(c);
                     B.pending = { x: lv.x, z: lv.z, t: ctx.time, charge: "GRAND THEFT AUTO" };
                     emit("airport:borrow", { kind: "lot", how: "hotwire", key: c.key });
                     if (Math.random() < 0.5) setTimeout(() => luluSays(pick(L.BORROW.lulu.lot), 2.6), 1400);
@@ -120,6 +123,29 @@ export function makeBorrow(S, sec) {
             },
         };
     }
+    // ── 🌍 a lot car she drives away is gone for everyone at JFK (golden rule 11): the lot is seeded fixed data — car i is
+    //    the same car on every screen — so ONE small reliable event says which (ctx.mp.event; a few an hour at most) ──
+    function shareLot(c) {
+        const i = S.G ? S.G.cars.indexOf(c) : -1;
+        if (i < 0 || !(ctx.mp && ctx.mp.event)) return;
+        try { ctx.mp.event("jfklot", { e: S.E, i }); } catch (e) { console.error("[airport] share", e); }
+    }
+    /** Someone else drove lot car c away: off the lot here too (if she was right beside it, it's no longer hers to take). */
+    function goneElsewhere(c) {
+        if (c.gone) return;
+        c.gone = true;
+        for (const k of c.cols || []) { k.gone = true; k.off = true; }
+        if (c.rm) c.rm();
+        c.rm = null; c.fp = null;
+        if (c.live) { if (c.live.obj.parent) c.live.obj.parent.remove(c.live.obj); c.live = null; B.lifted.delete(c); }
+        if (c.tag && c.tag.parts) hideTagged(c.tag, true);
+        B.stats.goneElsewhere = (B.stats.goneElsewhere || 0) + 1;
+    }
+    on("mp:event", e => {
+        if (!e || e.k !== "jfklot" || !e.d || !S.G || e.d.e !== S.E) return;
+        const c = S.G.cars[e.d.i | 0];
+        if (c && Number.isInteger(e.d.i)) goneElsewhere(c);
+    });
     function tickLot(me) {
         const G = S.G, low = isLow();
         if (me && ctx.foot.addParked) for (const c of G.cars) {
@@ -266,10 +292,10 @@ export function makeBorrow(S, sec) {
         if (!G || !S.ready || !S.group) { if (B.G || B.stand.size || B.lifted.size) B.reset(); return; }
         // a new plan / build / loop: start clean (a car she took stays gone while the plan stands — its tag re-hidden)
         if (B.G !== G || B.group !== S.group || B.veh !== S.veh) {
-            const fresh = B.G !== G;
             B.reset();
             B.G = G; B.group = S.group; B.veh = S.veh;
-            if (!fresh) for (const c of G.cars) if (c.gone && c.tag) hideTagged(c.tag, true);
+            // (gone while the plan stands — hers, or another player's at JFK: hidden in this build too)
+            for (const c of G.cars) if (c.gone && c.tag) hideTagged(c.tag, true);
         }
         const me = onFoot() ? ctx.foot.pos : null;
         // a lot car she drove away: did security see it? (foot's own check — the highway cops — came first)
