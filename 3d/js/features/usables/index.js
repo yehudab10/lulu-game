@@ -44,6 +44,11 @@ const SOUNDS = {
     blinds: () => { tone(700, 0.25, "sawtooth", 0.015, 300); },
     sweep: () => { tone(3000, 0.15, "sawtooth", 0.008, 1500); },
     rustle: () => { tone(2400, 0.12, "sawtooth", 0.008, 1800); },
+    plop: () => { tone(420, 0.1, "sine", 0.06, 180); },
+    flap: () => { tone(260, 0.06, "square", 0.04); tone(200, 0.05, "square", 0.03, 0, 0.08); },
+    coin: () => { tone(1800, 0.06, "triangle", 0.05); tone(2400, 0.08, "triangle", 0.04, 0, 0.06); },
+    bounce: () => { tone(140, 0.08, "sine", 0.1, 90); tone(140, 0.06, "sine", 0.07, 90, 0.35); },
+    hiss: () => { tone(6000, 0.4, "sawtooth", 0.008, 3000); },
 };
 export function sound(name) { try { if (SOUNDS[name]) SOUNDS[name](); } catch (e) { /* no audio */ } }
 
