@@ -119,10 +119,13 @@ export async function spawnTrain(opts = {}) {
     }
 
     // the train
-    const dir = opts.dir || (Math.random() < 0.5 ? 1 : -1);
-    const nCars = opts.cars || rint(5, 8);
+    // (opts.rand: the world's road plan seeds the train — the same freight, the same way, on every screen; ci/sharedhighway)
+    const R = opts.rand || Math.random;
+    const dir = opts.dir || (R() < 0.5 ? 1 : -1);
+    const nCars = opts.cars || (opts.rand ? 5 + Math.floor(R() * 4) : rint(5, 8));
     const consist = [{ key: "train_loco", len: 17 }];
-    for (let i = 0; i < nCars; i++) consist.push(Math.random() < 0.65 ? { key: "train_box", len: 14, color: pick(BOX_COLORS) } : { key: "train_tank", len: 13, color: pick(["#ECEFF1", "#263238", "#FFB300", "#B0BEC5"]) });
+    const pickR = a => a[Math.floor(R() * a.length)];
+    for (let i = 0; i < nCars; i++) consist.push(R() < 0.65 ? { key: "train_box", len: 14, color: pickR(BOX_COLORS) } : { key: "train_tank", len: 13, color: pickR(["#ECEFF1", "#263238", "#FFB300", "#B0BEC5"]) });
     consist.push({ key: "train_caboose", len: 10.4 });
     let off = 0;
     for (const c of consist) {
@@ -175,6 +178,18 @@ export async function spawnTrain(opts = {}) {
             const ahead = s - car.s;
             T.t += dt;
             if (T.phase === "idle") {
+                // 🛣️ the shared highway: trains keep a timetable on the WORLD clock (opts.at(now) → the next one's arrival, ms) —
+                // everyone waiting at this crossing sees the same freight go by at the same moment
+                if (opts.at && ctx.worldClock) {
+                    const now = ctx.worldClock.now(), eta = (opts.at(now) - now) / 1000;
+                    if (eta > 16 || ahead > 900) return car.s < s + 250;
+                    T.front = -dir * (ROAD_HALF + TRAIN_V * Math.max(0, eta));
+                    T.arrive = T.t + Math.max(0, eta);
+                    T.phase = "coming";
+                    T.rumble = loop(80);
+                    layTrain();
+                    return car.s < s + 250;
+                }
                 if (ahead < (opts.trigger || 330) || opts.now) {
                     // time the train to reach the road just as Lulu would
                     const eta = clamp((ahead - 8) / Math.max(car.speed, 13), 4.5, 16) * (opts.early ? 0.5 : 0.95);

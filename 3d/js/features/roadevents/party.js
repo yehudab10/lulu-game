@@ -19,7 +19,7 @@
 // can't stop for them — and anything that must stop the traffic (toll plaza, train crossing,
 // parade, crossing guards, construction zones' closed lanes).
 import { ctx, hook, on } from "../../core/ctx.js";
-import { LANES_OURS, LANES_ONCOMING } from "../../world.js";
+import { LANES_OURS, LANES_ONCOMING, LAP } from "../../world.js";
 import { EVENTS } from "./state.js";
 import { K, models, personColors } from "./common.js";
 import { addPed } from "./passengers.js";
@@ -29,7 +29,15 @@ const BIG = {
     iceCream: { ev: "iceCream", lead: 950 },
     driveThru: { ev: "driveThru", lead: 950 },
     gas: { ev: "gasStation", lead: 950 },
+    // 🛣️ online only (the world's plan): a railroad crossing on its world-clock timetable
+    train: { ev: "train", lead: 950 },
 };
+// a crossing's timetable: a freight every TRAIN_EVERY, each crossing on its own beat (ms of the world clock)
+const TRAIN_EVERY = 150000;
+function trainAt(lapM) {
+    const phase = ((lapM * 0.6180339887) % 1) * TRAIN_EVERY;
+    return now => Math.ceil((now - phase) / TRAIN_EVERY) * TRAIN_EVERY + phase;
+}
 const P = { done: new Set(), log: [], seen: 0 };
 export const partyRun = () => !!(ctx.party && ctx.party.active && ctx.G.mode === "party");
 // 🛣️ online on the shared highway (ci/sharedhighway stage C): the same planned events for everyone on that stretch, from the
@@ -39,7 +47,8 @@ const PARTY_PLAN = { chunk: k => String(k), get rng() { return ctx.party.rng; },
 /** The plan that says what happens where right now: the party's, the world's, or none (solo: the random scheduler). */
 export const planNow = () => (partyRun() && ctx.party.road ? PARTY_PLAN : worldRun() ? ctx.party.worldPlan : null);
 /** The kinds the plan places (the scheduler leaves them alone online — index.js). */
-export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan"]);
+export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan", "train",
+    "toll"]);      // (the toll: off online until the shared cars can merge through its booths — stage C2's next step)
 const full = A => !!A && (A.k === "trip" || A.k === "roam");
 
 // register the big kinds with the party's road plan (boot: ctx.party exists by then on every screen,
@@ -50,6 +59,7 @@ on("boot", () => {
         iceCream: A => (full(A) ? 1 : 0),
         driveThru: A => (full(A) ? 1 : 0),
         gas: A => (full(A) ? 0.6 : 0),
+        train: A => (A && A.world ? 0.5 : 0),      // (the world's plan only: a party's conveyor has no queue)
     });
 });
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
@@ -114,7 +124,9 @@ hook("update", (dt, _P, controlsOn) => {
         const B = BIG[sl.kind];
         if (!B || car.s < sl.s - B.lead || car.s > sl.s - 120) { if (B && car.s > sl.s - 120) P.done.add(sl.key); continue; }
         if (!modelsReady(B.ev)) continue;
-        fire(B.ev, { s: sl.s, side: sl.side }, sl.key, sl.s);
+        const o = { s: sl.s, side: sl.side };
+        if (sl.kind === "train") { o.rand = PL.rng("train:" + sl.key); o.at = trainAt(((sl.s % LAP) + LAP) % LAP); }
+        fire(B.ev, o, sl.key, sl.s);
         if (sl.kind === "gas") {
             // the station's nitro cans out on the road just past it (the same lanes for everyone)
             const r = PL.rng("gas:" + PL.chunk(k));

@@ -985,6 +985,8 @@ function worldRoadTick(dt) {
     const me = herRoad(), B = [me];
     if (ctx.mp && ctx.mp.roadPeers) for (const b of ctx.mp.roadPeers(me.s)) B.push(b);
     for (const rc of R.cars.values()) if (rc.shown && Number.isFinite(rc.s) && Number.isFinite(rc.d)) B.push({ s: rc.s, d: rc.d });
+    // …and whatever stops the road's traffic here (a train's gates, a parade, a stopped school bus): the queue forms the same way
+    if (ctx.roadevents && ctx.roadevents.stops) { try { for (const b of ctx.roadevents.stops()) B.push({ s: b.s, d0: b.d0, d1: b.d1, dir: b.dir, gap: 3 }); } catch (e) { /* not mine */ } }
     T.PT.block = B;
     T.syncTraffic(me.s);
 }

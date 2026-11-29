@@ -89,6 +89,10 @@ async function body(t, pages) {
   const fired = await A.until(`ctx.roadevents.party.log.length >= 1`, "A: a planned event built near her", 20000);
   const logA = await g(`ctx.roadevents.party.log.slice(0, 4)`);
   t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
+  // ── STAGE C2: a road event that stops the traffic (a train at a crossing just ahead of A) → the shared cars queue at its gates
+  await g(`(ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => ctx.worldClock.now() + 5000, rand: () => 0.3 }), true)`);
+  const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
+  t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", queued, JSON.stringify(await g(`({ stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));

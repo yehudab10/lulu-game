@@ -436,6 +436,11 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   a 10-minute time block, staggered per chunk; its fixed-place check compares by lap metre), the same thing at the same lap metre
   for everyone; `roadevents/party.js` › `planNow()` serves the party's plan or the world's, and the random scheduler skips those
   kinds online (`PLANNED`; zone crowds with their own kind stay each screen's). What you do with one stays yours.
+- **The road's stops (stage C2):** whatever stops the road's traffic — a train's gates, a parade, a stopped school bus, the
+  crossing guard, a duck parade (roadevents' `blockers`, `ctx.roadevents.stops()`) — also stops the shared cars: they queue
+  behind it in the hold-back (gap 3 m). Online a 🚂 railroad crossing comes from the world's plan and keeps a TIMETABLE on the
+  world clock (a freight every 150 s, each crossing on its own beat; the plan seeds its consist), so everyone at the gates
+  sees the same train at the same moment. The 🎫 toll is off online until shared cars can merge through its booths.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

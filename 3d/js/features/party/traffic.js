@@ -160,9 +160,11 @@ function ai(dt, c) {
     if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
     let lim = Math.min(a, prev + (D.v + 6) * dt);
     for (const b of PT.block) {
-        if (Math.abs(b.d - D.lane) > 2.3) continue;
-        const bA = c.dir * b.s;
-        if (bA > prev - 3 && bA - prev < 45) lim = Math.min(lim, bA - 9);
+        // a player: { s, d } (its lane); a road event's stop: { s, d0, d1, dir, gap } (lanes d0…d1, one direction or both)
+        if (b.d0 != null) { if ((b.dir && b.dir !== c.dir) || D.lane < b.d0 - 1.4 || D.lane > b.d1 + 1.4) continue; }
+        else if (Math.abs(b.d - D.lane) > 2.3) continue;
+        const bA = c.dir * b.s, gap = b.gap || 9;
+        if (bA > prev - 3 && bA - prev < 45 + gap) lim = Math.min(lim, bA - gap);
     }
     const nA = Math.max(Math.min(prev, a), lim);     // (never backwards; a player who reversed into it: it waits)
     D.held = nA < a - 0.05;
