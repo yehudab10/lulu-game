@@ -84,3 +84,4 @@ import "./useit/fountain.js";     // 💧 a drinking fountain on each city hall 
 import "./useit/meters.js";       // 🪙 parking meters on the shopping streets (a 1-coin sink Malka respects)
 import "./useit/busstop.js";      // 🚏 Midwood's line-18 stops (online): shelters, seats, a live timetable, ride to the next stop
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
+import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
