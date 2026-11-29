@@ -8,7 +8,7 @@ module.exports = {
   query: "&enable=useit,foot,town,law",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
-    const g = t.game, PD = `ctx.useit.debug.play`;
+    const g = t.game, PD = `ctx.useit.debug.play`, PW = `__lulu3d.ctx.useit.debug.play`;   // (PW: t.until runs in the window, not the game)
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
@@ -28,7 +28,7 @@ module.exports = {
 
     // ── LAKEWOOD: the cheder's yard + the depot court ──
     if (!await into("lakewood")) return;
-    if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PD}.P.yardF && ${PD}.P.swings.length === 2 && ${PD}.P.court)`, "the yard + court", 20000))) return;
+    if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
     // 🛝 swing
     await put(`D.P.yardF`, -1.05, 1.0, -1.05, 0);
     await t.frames(8);
@@ -56,7 +56,7 @@ module.exports = {
       await t.shot("useit-seesaw-lakewood");
       t.check(`…a kid runs over for the other end and the beam goes up and down (${s1.a.toFixed(2)} → ${a2.toFixed(2)})`, s1.kid && Math.abs(a2 - s1.a) > 0.05, JSON.stringify({ s1, a2 }));
       await g(`ctx.useit.debug.standUp()`);
-      t.check("…off again, the kid waves and goes", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk" && !${PD}.P.kid`, "off the see-saw", 15000));
+      t.check("…off again, the kid waves and goes", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk" && !${PW}.P.kid`, "off the see-saw", 15000));
     }
     // 🏀 free throws
     await t.L(`import("./js/core/ctx.js").then(m => { window.__ft = null; m.on("useit:freethrows", e => { window.__ft = e; }); return true; })`);
@@ -75,7 +75,7 @@ module.exports = {
 
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
-    t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PD}.P.yardF && ${PD}.P.swings.length === 2 && ${PD}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
     await t.L(`import("./js/core/ctx.js").then(m => { window.__hop = null; m.on("useit:hop", e => { window.__hop = e; }); return true; })`);
     const hp = await g(`(() => { const h = ${PD}.P.hops[0], F = ctx.foot.debug.F, x = h.x0 - h.ux * 1.2, z = h.z0 - h.uz * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(h.ux, h.uz); return { room: h.room }; })()`);
     await t.frames(8);
