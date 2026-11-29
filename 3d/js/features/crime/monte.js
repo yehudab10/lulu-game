@@ -20,6 +20,7 @@ import { PAY, TUNE, LINES, log, stat, pick, fill, lulu, bubble, mustSee, bakeBox
     walking, onFoot, live, paidToday, luluPos } from "./common.js";
 import { CHARGES } from "./data.js";
 import { Character, ask, sendCop, mem, remember } from "./street.js";
+import { mode as syncMode, now as syncNow, h01, pickAt } from "./sync.js";
 
 const K = TUNE.monte, M = LINES.monte;
 export const MONTE = { table: null, cups: [], geos: [], mats: [], yanky: null, berel: null, state: "open", foldT: 0, lookT: 0, shillT: 0, game: null, shift: null, spotRm: null, rm: null, reported: false };
@@ -149,6 +150,28 @@ function gameTick(dt) {
     if (!G.done) { G.done = true; MONTE.game = null; pickCup(); }
 }
 
+// ── 🌍 the idle hustle on the shared clock (sync.js): everyone at the table sees the same swaps + Berel's "wins" ──
+const IDLE = { swaps: 0, reveal: 3.5 };
+const placeKey = () => `${(ctx.town && ctx.town.id) || ""}:${(MONTE.at && MONTE.at.key) || ""}`;
+export function idleTick(t) {
+    const swapT = K.swapSec * 1.6, C = K.swaps * swapT + IDLE.reveal;      // (a touch slower than her own game: it's a show)
+    const c = Math.floor(t / C), u = t - c * C, key = "monte:" + placeKey();
+    const cups = MONTE.cups;
+    for (let j = 0; j < 3; j++) { cups[j].position.x = (j - 1) * 0.3; cups[j].position.z = 0; cups[j].position.y = 0.88; }
+    if (u < K.swaps * swapT) {
+        const i = Math.floor(u / swapT), k = (u - i * swapT) / swapT, r = h01(key, c * 8 + i);
+        const a = Math.floor(r * 3) % 3, b = (a + 1 + (Math.floor(r * 6) % 2)) % 3;
+        const ax = (a - 1) * 0.3, bx = (b - 1) * 0.3;
+        cups[a].position.x = ax + (bx - ax) * k; cups[b].position.x = bx + (ax - bx) * k;
+        cups[a].position.z = Math.sin(k * Math.PI) * 0.12; cups[b].position.z = -Math.sin(k * Math.PI) * 0.12;
+        return { c, reveal: false };
+    }
+    // the reveal: Berel "picks" — up goes a cup
+    const j = Math.floor(h01(key, c * 8 + 7) * 3) % 3;
+    cups[j].position.y = 0.88 + 0.12 * Math.min(1, (u - K.swaps * swapT) * 4);
+    return { c, reveal: true };
+}
+
 // ── 📞 report ─────────────────────────────────────────────────────────────
 export function report(via = "person") {
     if (!open() || MONTE.reported) return false;
@@ -237,9 +260,18 @@ export function monteTick(dt) {
     const y = MONTE.yanky, b = MONTE.berel;
     gameTick(dt);
     shiftTick(dt);
+    const sh = syncMode() && (MONTE.state === "open" || MONTE.state === "wary") && !MONTE.game ? idleTick(syncNow()) : null;
     // the people
     if (y.p) { y.p.update(dt, { talk: !!MONTE.game || MONTE.state === "open" && Math.sin(ctx.time * 1.3) > 0.4 }); }
-    if (b.p) {
+    if (b.p && sh) {
+        // (shared: he cheers at the reveal; every other round he says so — the same line, the same moment for everyone)
+        b.p.update(dt, { cheer: MONTE.state === "open" && sh.reveal });
+        if (sh.reveal && sh.c !== MONTE.saidC) {
+            MONTE.saidC = sh.c;
+            const lp = luluPos();
+            if (sh.c % 2 === 0 && MONTE.state === "open" && Math.hypot(lp.x - b.x, lp.z - b.z) < 22) bubble(pickAt(M.berel, "monte:berel:" + placeKey(), sh.c), b.obj, { y: 2.1, dur: 1.8 });
+        }
+    } else if (b.p) {
         b.p.update(dt, { cheer: MONTE.state === "open" && Math.sin(ctx.time * 0.9) > 0.85 });
         MONTE.shillT -= dt;
         if (MONTE.shillT <= 0 && MONTE.state === "open") { MONTE.shillT = 9 + Math.random() * 6; const lp = luluPos(); if (Math.hypot(lp.x - b.x, lp.z - b.z) < 22) bubble(pick(M.berel), b.obj, { y: 2.1, dur: 1.8 }); }

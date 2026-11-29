@@ -34,6 +34,10 @@ import { TAGS, maybeTip, rip, tagsTick, clearTags } from "./tags.js";
 import { HER, buildHerring, clearHerring, herringTick, swipe, getzelSees } from "./herring.js";
 import { AIR, buildAir, clearAir, airTick, start as airStart, airEnd } from "./air.js";
 import { showDebug } from "./show.js";
+import * as SY from "./sync.js";
+import { idleTick, MONTE } from "./monte.js";
+import { lookAt } from "./herring.js";
+import { slotAt } from "./porch.js";
 import { CO, corruptTick, corruptReset, spawnScene, snap, handIn, ticket, corruption } from "./corrupt.js";
 
 // ── the charges (once the law is there) ──────────────────────────────────
@@ -108,6 +112,8 @@ ctx.crime = {
     /** Street-level corruption for city hall (ci/cityhall): who(id) · list() · evidence. Event crime:corrupt {who, act}. */
     corruption,
     debug: { CR, SAVE, CART, JAY, PARK, settleJay, parkEnd, today, day: null, others: othersDebug, show: showDebug,
+        /** 🌍 the shared street (sync.js): mode() · now() · h01 · monte(t) → the cups at t · herring(t) → 0 watching / 1 away · porch(doorKey, t) */
+        sync: { mode: SY.mode, now: SY.now, h01: SY.h01, monte: t => (MONTE.cups.length === 3 ? (idleTick(t), MONTE.cups.map(c => [+c.position.x.toFixed(3), +c.position.y.toFixed(3), +c.position.z.toFixed(3)])) : null), herring: t => lookAt(t), porch: (k, t) => slotAt(k, t) },
         s3: { TAGS, maybeTip, rip, clearTags, HER, swipe, getzelSees, AIR, airEnd, CO, spawnScene, snap, handIn, ticket },
         rebuild() { if (CR.town) { leaveTown(); enterTown(); } return !!CR.town; }, get log() { return CR.log; }, get force() { return CR.force; } },
 };

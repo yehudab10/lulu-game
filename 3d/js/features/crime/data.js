@@ -38,7 +38,10 @@ export const TUNE = {
     air: { shift: 30, buyerEvery: 6, inspectorAt: 12, inspectorChance: 0.6 },
     // the corruption scenes she can walk in on (and photograph): one every gap s while she walks in town, ≤ perRun
     corrupt: { firstAfter: 60, gap: [90, 160], perRun: 3, life: 18, near: [18, 45], photoR: 34, malkaAfter: 12 },
-    porch: { firstAfter: 45, gap: [80, 150], perRun: 2, doorMin: 12, doorMax: 45, walk: 2.4, run: 5.0, tired: 3.4, tiredAfter: 5, getaway: 70, life: 30, tackleR: 1.9, auto: 1.0 },
+    porch: { firstAfter: 45, gap: [80, 150], perRun: 2, doorMin: 12, doorMax: 45, walk: 2.4, run: 5.0, tired: 3.4, tiredAfter: 5, getaway: 70, life: 30, tackleR: 1.9, auto: 1.0,
+        // 🌍 shared (crime/sync.js): each door has a slot every `slot` s (staggered per door) and a pirate in it with chance
+        // slotP — he starts at the same moment for everyone near that door; `late` s after the start is still in time to see him
+        slot: 120, slotP: 0.05, late: 5 },
 };
 
 // ── charges (law.addCharge: the arrest lines, the lawyer, a courtroom event that always plays) ──
