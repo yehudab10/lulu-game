@@ -531,6 +531,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   (`dozer.js` `commandeer(vkey)`, claim `veh:roller_<lap m>`, held every 40 s while she drives, dropped when she's out); on
   other screens it's gone from the zone meanwhile and back once it's free and out of sight (2 messages a minute while
   driving one, 0 otherwise).
+- **🎳 The alley in public (bucket 2):** out of a group, her own game rides on her EVERYONE update as `d.bw` = `[lane, gid,
+  frames, her balls, Shimmy's balls]` (`lanes/net.js` `publicWire`; ≤ ~260 bytes, only while she's bowling — 0 extra
+  messages: the update she already sends) and everyone in the alley (`ctx.mp.roomPeers()`) sees it on its lane
+  (`syncPublic`, grey). Strangers WATCH — they can't join (joining stays friends-only, in a group).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
