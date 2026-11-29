@@ -37,6 +37,7 @@ module.exports = {
 };
 
 const S_A = 1500;
+let T = null;
 const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`;
 const CAR_AT = (s, d) => `(() => { const p = ctx.world.road.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(${s}); ctx.cam.snap(); return true; })()`;
 const LABEL = `((ctx.foot.debug.interactables && ctx.foot.debug.interactables()) || {}).label || ""`;
@@ -60,6 +61,7 @@ async function diag(A, B) {
 }
 
 async function body(t, pages) {
+  T = t;
   const A = hostPage(t);
   if (!await drive(A, S_A, 5.25)) return;
   const B = await guestPage(t, "B", { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q, VP);
@@ -139,4 +141,22 @@ async function body(t, pages) {
   await A.frames(30);
   await nextToA(); await B.frames(10);
   t.check("A's car going faster than a crawl: no RIDE prompt", !/RIDE WITH/.test(await B.game(LABEL)), await B.game(LABEL));
+  // ── with a CONTROLLER (A's page holds the fake pad): A on foot beside B's stopped car, ✋ = the pad's A / ✕ → A rides ──
+  await A.game(`(ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
+  await B.game(`(ctx.friends.join = "always", true)`);
+  if (await B.game(`ctx.state === "footRun"`)) { const fp = await B.game(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z })`); await B.game(`(ctx.foot.drive({ own: true, x: ${fp.x}, z: ${fp.z}, h: 0 }), true)`); }
+  await B.until(`ctx.state === "playing"`, "B: back in her car", 30000);
+  await B.game(HOLD); await B.game(CAR_AT(S_A + 60, 5.25)); await B.frames(20);
+  await A.game(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+  if (!await A.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "A: on foot", 30000)) return;
+  const pb = await B.game(`({ x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h })`);
+  let near = false;
+  for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1]]) {
+    await A.game(`(() => { const F = ctx.foot.debug.F, h = ${pb.h}, c = Math.cos(h), s = Math.sin(h); F.pos.set(${pb.x} + c * ${ox} + s * ${oz}, 0.05, ${pb.z} - s * ${ox} + c * ${oz}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+    await A.frames(8);
+    if (await A.game(`Math.hypot(ctx.foot.pos.x - ${pb.x}, ctx.foot.pos.z - ${pb.z}) < 3.2`)) { near = true; break; }
+  }
+  const seenA = near && await A.until(`/RIDE WITH/.test(${LABEL})`, "A: ✋ RIDE WITH beside B's car", 60000);
+  if (seenA) await T.tap(0);
+  t.check("with a controller: ✋ (A / ✕) beside a friend's stopped car → riding with her", seenA && await A.until(`ctx.party.active && !!ctx.openworld.riding`, "A: riding with B (controller)", 120000));
 }
