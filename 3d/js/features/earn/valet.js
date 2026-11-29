@@ -8,13 +8,12 @@
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { addCoins } from "../../core/driving.js";
 import { models, cloneWithColors } from "../../models.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { kerbAt } from "../places/out.js";
 import { VALET } from "./data.js";
-import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip } from "./common.js";
+import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, payJob } from "./common.js";
 
 const PAINT = ["#37474F", "#ECEFF1", "#1A237E", "#4A148C", "#B71C1C", "#212121", "#C0A060"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -93,10 +92,10 @@ function parked() {
     led.n++; led.coins += VALET.pay; saveSoon();
     VA.job = null;
     hideBeacon("earn:va"); chip(VA.c, "valet", "🔑", null);
-    addCoins(VALET.pay, "earn:valet");
+    const extra = payJob(VALET.pay, "earn:valet");
     emit("stat", { id: "earnValet", n: 1 });
     emit("earn:job", { kind: "valet", phase: "done", pay: VALET.pay });
-    H.toast(`🔑 ${pick(VALET.done)} +${VALET.pay} 💰`, "gold", { key: "earn:va", prio: 3 });
+    H.toast(`🔑 ${pick(VALET.done)} +${VALET.pay} 💰${extra}`, "gold", { key: "earn:va", prio: 3 });
     // (out of the guest's car, onto the pavement: the walk back to the podium for the next one)
     if (ctx.foot && ctx.foot.start) ctx.foot.start("parked", { noIntro: true });
 }

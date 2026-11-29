@@ -164,6 +164,8 @@ function myPose() {
     // her foot code — the same one friends get (d.x.f): a roll / slide / vault / dance…, the jumpsuit or a disguise, a jump's
     // height; all zero (a plain walk in her own clothes) isn't sent
     { const F = foot ? ctx.foot : null, f = F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null;
+      const pc = F && F.propCode != null ? F.propCode : -1;
+      if (f && pc >= 0) f.push(pc);                       // (d.f[3]: the prop she sits on / uses — ctx.foot.pose)
       me.f = f && (f[0] || f[1] || f[2]) ? f : null; }
     // her car as she sees it: the skin she's in NOW (the hello only has the one she joined with), a Tushla's configuration,
     // its condition (car care: dirt, dents) — read with the look, every couple of seconds
