@@ -34,7 +34,16 @@ async function body(t, pages) {
   await g(`L3.startRun({ mode: "cruise" })`);
   if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
   await g(HOLD); await g(GAMECLOCK);
-  await t.until(`__lulu3d.ctx.streets.debug.PROPS.ready && __lulu3d.ctx.streets.debug.PROPS.all.some(p => p.kind === "hydrant" && p.key)`, "street props with keys (a hydrant)", 90000);
+  await t.until(`__lulu3d.ctx.streets.debug.PROPS.ready`, "the street props load", 90000);
+  // (hop up the road until a stretch has a hydrant standing: props are seeded per 200 m chunk)
+  let found = false;
+  for (let k = 0; k < 14 && !found; k++) {
+    await t.frames(40);
+    found = await g(`ctx.streets.debug.PROPS.all.some(p => p.kind === "hydrant" && p.key && p.state === "idle" && !p.spent)`);
+    if (!found) await g(`(() => { const s = ctx.car.s + 600, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+  }
+  const kinds = await g(`ctx.streets.debug.PROPS.all.map(p => p.kind + (p.key ? "*" : "")).slice(0, 12).join(" ")`);
+  t.check("street props with keys (a hydrant found up the road)", found, kinds);
 
   // ── HYDRANT ──
   const hy = await g(`(() => { const car = ctx.car; const hs = ctx.streets.debug.PROPS.all.filter(p => p.kind === "hydrant" && p.key && p.state === "idle" && !p.spent);
