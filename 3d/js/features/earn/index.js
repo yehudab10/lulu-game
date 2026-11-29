@@ -16,6 +16,7 @@ import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS } from "./data.js";
 import "./shifts.js";            // 🕐 stage 2: short paid shifts at real places in town (HELP WANTED signs + 📱 💼 Jobs)
 import "./deliveries.js";        // 📦 stage 3: Feldman's depot → a box to a shop in town
 import "./rides.js";             // 🙋 stage 3: someone on the pavement waves for a ride in town
+import "./odd.js";               // 👛 🔧 📸 stage 4: lost & found, a hand for the repair crew, photos for the local paper
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 if (!E.since) { E.since = Date.now(); saveSoon(); }

@@ -1,6 +1,7 @@
 // 💰 ci/earn stage 3 — 📦 deliveries (Feldman's depot → a shop in the next town: paid at its door, 80–120 by how
 // quickly, 4 a real day) · 🙋 rides in town (someone on the pavement waves; pull up, then drop them at their door:
 // 40–60, 6 a real day) · three more 🕐 shift places (the bakery, the clothes shop, the realtor's) — still 3 shifts a day.
+// Stage 4: 👛 lost & found (3 a day) · 📸 photos for the local paper (2 a day) · 👨‍👩‍👧 family asks (2 a day).
 const Q = "&enable=town,world,foot,earn,homes,phone,hustle,storefronts";
 module.exports = {
   name: "earnjobs",
@@ -77,6 +78,54 @@ module.exports = {
       if (id !== "midwood") return;
       const signs = await g(`[...ctx.earnShifts.debug.SH.signs.keys()]`);
       t.check("🪧 HELP WANTED at the bakery, the clothes shop, the realtor's too", ["bakery", "clothes", "realty"].every(k => signs.includes(k)), JSON.stringify(signs));
+    });
+
+    const OD = `ctx.earnOdd`;
+    const emit = (ev, d) => t.L(`import("./js/core/ctx.js").then(m => { m.emit(${JSON.stringify(ev)}, ${JSON.stringify(d)}); return true; })`);
+    await step("lost & found", async () => {
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "on foot", 8000);
+      let ok = false;
+      for (let k = 0; k < 10 && !ok; k++) { ok = await g(`${OD}.debug.lfSpawn()`); if (!ok) await t.frames(10); }
+      const it = await g(`${OD}.lost`);
+      t.check(`👛 something lost on the pavement (${it && it.name})`, ok && !!it);
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${it.x}, 0.05, ${it.z}); F.phase = "walk"; return true; })()`);
+      await t.frames(4);
+      const lbl = await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`);
+      t.check("…✋ PICK UP THE …", /PICK UP THE/.test(lbl || ""), lbl);
+      await g(`(${OD}.debug.lfSpot.act(), true)`);
+      const c = await g(`${OD}.carrying`);
+      t.check("…she's carrying it to its owner's door", !!c && !(await g(`${OD}.lost`)));
+      const c0 = await coins();
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${c.owner.x}, 0.05, ${c.owner.z}); return true; })()`);
+      await t.frames(4);
+      const got = (await coins()) - c0;
+      t.check(`…returned: +${got} (40–80)`, got >= 40 && got <= 80 && !(await g(`${OD}.carrying`)) && (await g(`${OD}.lostLeft()`)) === 2);
+    });
+    await step("photos", async () => {
+      const a = await g(`${OD}.asks(ctx.town.id)`);
+      t.check("📸 the paper wants 2 photos today (the same all day)", a.length === 2 && JSON.stringify(a) === JSON.stringify(await g(`${OD}.asks(ctx.town.id)`)));
+      const sp = await g(`ctx.town.spot(${JSON.stringify(a[0].spot)})`);
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${sp.x} + 5, 0.05, ${sp.z}); return true; })()`);
+      const c0 = await coins();
+      await emit("photo:snap", { url: "" }); await t.frames(2);
+      const got = (await coins()) - c0;
+      t.check(`…a snap near ${a[0].name}: +${got} (60–100)`, got >= 60 && got <= 100);
+      const c1 = await coins();
+      await emit("photo:snap", { url: "" }); await t.frames(2);
+      t.check("…the same place twice: nothing", (await coins()) === c1);
+    });
+    await step("family", async () => {
+      const c0 = await coins();
+      await emit("stat", { id: "yeshivaLunches", n: 1 }); await t.frames(2);
+      const got = (await coins()) - c0;
+      t.check(`👨‍👩‍👧 Yossi's lunch: +${got} (60–100)`, got >= 60 && got <= 100);
+      const c1 = await coins();
+      await emit("stat", { id: "yeshivaLunches", n: 1 }); await t.frames(2);
+      t.check("…once a day", (await coins()) === c1);
+    });
+    await step("crew", async () => {
+      t.check("🔧 no crew at work here: no LEND A HAND", !(await g(`${OD}.debug.crSpot.pos()`)));
     });
   },
 };
