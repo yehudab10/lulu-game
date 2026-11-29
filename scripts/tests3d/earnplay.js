@@ -26,9 +26,10 @@ module.exports = {
     await t.L(`(${install.toString()})()`);
     await t.L(`import("./js/core/testclock.js").then(m => { m.TC.every = 60; return true; })`);     // (a long play: draw 1 frame in 60)
     const results = {};
-    const personas = /mixedonly/.test(process.env.EARNPLAY || "") ? ["mixed"] : MIXED ? ["casual", "mixed"] : ["casual"];
-    const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);       // (road coins + random roadside events are noisy: average a few)
-    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of ["before", "after"]) {
+    const personas = /shopkeeper/.test(process.env.EARNPLAY || "") ? ["shopkeeper"] : /mixedonly/.test(process.env.EARNPLAY || "") ? ["mixed"] : MIXED ? ["casual", "mixed"] : ["casual"];
+    const REPS = Math.max(1, +process.env.EARNPLAY_REPS || 1);
+    const WHENS = /^(before|after)$/.test(process.env.EARNPLAY_WHEN || "") ? [process.env.EARNPLAY_WHEN] : ["before", "after"];   // (re-measure one side only)       // (road coins + random roadside events are noisy: average a few)
+    for (const who of personas) for (let rep = 0; rep < (who === "casual" ? REPS : 1); rep++) for (const when of WHENS) {
       const r = await session(t, g, who, when);
       console.log(`   EARNPLAY ${who} ${when}: ${JSON.stringify(r)}`);
       if (!r) continue;
@@ -53,6 +54,11 @@ const PERSONA = {
     casual: { secs: 600, follow: 0.6, take: { rider: 0.7, lost: 0.8, board: 0.4, crew: 0.5, shop: 0.3, depot: 0 }, shifts: 1, plan: [["walk", 150], ["drive", 120], ["highway", 270], ["town", 0], ["drive", 60]] },
     mixed: { secs: 3600, follow: 0.9, take: { rider: 0.9, lost: 1, board: 0.9, crew: 0.9, shop: 0.35, depot: 1 }, shifts: 3,
         plan: [["walk", 420], ["drive", 360], ["highway", 600, { rest: [200, 450] }], ["town", 0], ["drive", 480], ["walk", 600], ["highway", 480, { rest: [240] }], ["town", 0], ["drive", 360], ["walk", 300]] },
+    // 🏪 ci/shops2: a KEEN SHOP OWNER's hour (EARNPLAY=shopkeeper): the mixed player's hour, plus a kugel shop in Midwood
+    // with a stocked back room, taking every order she can (features/playershops/orders.js). Her stock was bought at
+    // Feldman's before the hour; the report subtracts what the delivered goods cost (net = the coins she's really up).
+    shopkeeper: { secs: 3600, follow: 0.9, take: { rider: 0.9, lost: 1, board: 0.9, crew: 0.9, shop: 0.35, depot: 1, order: 1 }, shifts: 3, shop: { kind: "kugel", units: 60 },
+        plan: [["walk", 420], ["drive", 360], ["highway", 600, { rest: [200, 450] }], ["town", 0], ["drive", 480], ["walk", 600], ["highway", 480, { rest: [240] }], ["town", 0], ["drive", 360], ["walk", 300]] },
 };
 async function session(t, g, who, when) {
   const P0 = PERSONA[who], P = Object.assign({}, P0, { secs: P0.secs * SCALE, plan: P0.plan.map(([m, s, o]) => [m, s * SCALE, o]) });
@@ -63,6 +69,12 @@ async function session(t, g, who, when) {
   await t.click(/PLAY/);
   if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "at home in Midwood", 60000)) return null;
   await g(`(ctx.G.invT = 1e9, ctx.law && ctx.law.hold && ctx.law.hold(1e9), true)`);
+  if (P.shop) {          // 🏪 her shop in Midwood, the back room full (bought before the hour); she walks the trays (no car-park check)
+    await g(`(() => { const PS = ctx.playershops, D = PS.debug; D.clear(); const f = PS.leasable()[0]; if (!f) return false;
+      D.open(f, ${JSON.stringify(P.shop.kind)}, { how: "lease", deposit: 0 }); const g0 = PS.kinds[${JSON.stringify(P.shop.kind)}].goods[0];
+      D.S.shops[f.id].stock = Array.from({ length: Math.ceil(${P.shop.units} / 6) }, () => ({ g: g0, n: 6, stars: 2, ing: false, day: D.today() }));
+      Object.assign(PS.orders.debug.OF.force, { carNear: true }); return true; })()`);
+  }
   await t.L(`window.__bot.start()`);
   for (const [mode, secs, opt] of P.plan) {
     if (await t.L(`window.__bot.t`) >= P.secs) break;
@@ -99,7 +111,7 @@ function install() {
     const seen = (k, key) => { if (B.decided.has("seen:" + key)) return; B.decided.add("seen:" + key); B.seen[k] = (B.seen[k] || 0) + 1; };
     const take = (k, key) => { const dk = "take:" + key; if (B.decided.has(dk)) return B.decided.has("yes:" + key); B.decided.add(dk); const y = rnd() < (B.cfg.take[k] || 0); if (y) { B.decided.add("yes:" + key); B.did[k] = (B.did[k] || 0) + 1; } return y; };
     B.reset = cfg => {
-      Object.assign(B, { hwM: 0, t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
+      Object.assign(B, { orderCost: 0, hwM: 0, t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
       // a fresh real day for every daily cap (the test's own: the earn ledgers, Ima's list, homes)
       try { const E = ctx.earn && ctx.earn.debug && ctx.earn.debug.E; if (E) for (const k of Object.keys(E)) if (k !== "seen" && k !== "since") delete E[k]; if (E) E.seen = {}; } catch (e) { }
       try { const D = ctx.day.debug.DAY; D.day = -1; D.list = []; } catch (e) { }
@@ -113,7 +125,7 @@ function install() {
     B.start = () => { B.mode = "walk"; return true; };
     B.busy = () => { const dv = ctx.earnDeliveries && ctx.earnDeliveries.cur; return !!((ctx.earnRides && ctx.earnRides.ride) || (ctx.earnOdd && ctx.earnOdd.carrying) || (ctx.earnShifts && ctx.earnShifts.cur) || (ctx.earnValet && ctx.earnValet.job) || (dv && dv.shop && ctx.town.active && ctx.town.id === dv.town)); };
     B.go = (mode, opt) => { B.opt = opt || {}; B.goto = null; B.w = null; if (mode === "highway") toHighway(); else if (mode === "drive") toCar(); else if (mode === "walk") toFoot(); B.mode = mode; log("go " + mode); return true; };
-    B.report = () => ({ who: B.cfg.who, when: B.cfg.when, secs: Math.round(B.t), total: B.total, hops: B.hops || 0, hwKm: +((B.hwM || 0) / 1000).toFixed(1), coins: B.coins, seen: B.seen, did: B.did, err: B.err, log: B.log ? B.log.slice(-12) : [] });
+    B.report = () => ({ who: B.cfg.who, when: B.cfg.when, secs: Math.round(B.t), total: B.total, orderCost: B.orderCost || 0, net: B.total - (B.orderCost || 0), hops: B.hops || 0, hwKm: +((B.hwM || 0) / 1000).toFixed(1), coins: B.coins, seen: B.seen, did: B.did, err: B.err, log: B.log ? B.log.slice(-12) : [] });
 
     // ── getting around ──
     const foot = () => ctx.state === "footRun" && ctx.foot && ctx.foot.active && ctx.foot.debug && ctx.foot.debug.F;
@@ -191,6 +203,15 @@ function install() {
     // ── what she sees + does ──
     function onFootTick(dt) {
       const F = ctx.foot.debug.F;
+      // 🏪 shops2: an order in hand — to her shop door (load) / their door (deliver) / the stall (hand over)
+      const OR = ctx.playershops && ctx.playershops.orders;
+      if (OR && B.cfg.take.order) {
+        const c = OR.cur, ST = OR.debug.O.stall;
+        if (c && c.type === "stall" && ST) { if (ST.who && !ST.who.walk) { if (goTo(dt, ST.at.x, ST.at.z, 2.2, true, 1.6)) OR.stallHand(); } return; }
+        const tg = c ? OR.target() : null;
+        if (c && tg) { B.w = null; if (goTo(dt, tg.x, tg.z, 2.6, true, 1.6)) { if (tg.what === "load") { const why = OR.load(); if (why) { log("order load: " + why); OR.cancel(); } else log("order loaded " + c.id); } else if (tg.what === "deliver") { const p = OR.deliver(); log("order paid " + p); B.orderCost = (B.orderCost || 0) + c.n * 12; } } return; }
+        if (!c && ctx.town.active) { const o = OR.offers()[0]; if (o && take("order", o.id)) { const why = OR.accept(o.id); seen("order", o.id); log("order " + o.id + (why ? " ✗ " + why : "")); } }
+      }
       // a timed shift in progress: run to its next point
       const sh = ctx.earnShifts && ctx.earnShifts.cur;
       if (sh && sh.target) { B.w = null; goTo(dt, sh.target.x, sh.target.z, 3.5, true, 1.0); return; }

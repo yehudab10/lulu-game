@@ -1,0 +1,81 @@
+// 🎞️ THE ANIMATED LULU (ci/animate; the owner, 2026-11-29: "Roll out animation you did") — every Lulu on foot (hers,
+// her friends', strangers', in rooms and cutscenes) is the skinned Lulu from the look test: real walk / run / idle that
+// blend, knees and elbows, the old poses and gestures on top (person.js). Today's stiff Lulu is still there for:
+//   · `?look=0` — the kill switch (for a week, in case a phone struggles): nothing here loads, today's Lulu everywhere;
+//   · a hairstyle without a skinned model (anything but the sheitel, BIG & BOUNCY and THE 'AVIGAIL');
+//   · a model still downloading (the first time a friend shows up with another style: the next spawn is skinned);
+//   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 3 · MEDIUM 10 ·
+//     HIGH 64 at once (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
+// Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
+import { ctx, on, hook } from "../../core/ctx.js";
+import { models, registerModels, modelClips, ensureModels } from "../../models.js";
+import { setPersonFactory } from "../../core/people.js";
+import { shared } from "../../core/save.js";
+import { lookPerson, SHADOW_MAT } from "./person.js";
+import "./car.js";                 // (her improved car: ctx.carBuild)
+
+const Q = new URLSearchParams(location.search);
+const OFF = Q.get("look") === "0";
+/** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
+export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0 };
+ctx.lulu = LULU;
+
+// person key → the skinned model (its model key)
+const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" };
+const FILES = { luluRig: "lulu_rig", luluRigBouncy: "lulu_rig_bouncy", luluRigAvigail: "lulu_rig_avigail" };
+const CAP = { low: 3, medium: 10, high: 64 };
+const LIVE = new Set();          // the skinned Lulus alive now (handOff() runs on them every frame)
+
+if (!OFF) {
+    // the sheitel always at boot (hers by default + most strangers'), her own salon style too; the others when first needed
+    const style = (() => { try { return shared.get().luluHairStyle || "sheitel"; } catch (e) { return "sheitel"; } })();
+    const mine = RIGS["luluPerson_" + style];
+    const pre = { luluRig: FILES.luluRig };
+    if (mine) pre[mine] = FILES[mine];
+    registerModels(pre, { preload: true });
+    registerModels(FILES);
+    setPersonFactory((key, opts, dresser) => {
+        if (!LULU.live) return null;
+        const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
+        let rk = RIGS[key];
+        // her own Lulu asked for as the plain one: features ask for "luluPerson_<style>" only once today's model for that
+        // style has loaded — the skinned one for her saved style is what she should be
+        if (hers && key === "luluPerson") {
+            const st = (() => { try { return shared.get().luluHairStyle || "sheitel"; } catch (e) { return "sheitel"; } })();
+            const mine = RIGS["luluPerson_" + st];
+            if (mine && models[mine]) rk = mine;
+        }
+        if (!rk) return null;                                   // (another style: today's Lulu)
+        if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
+        for (const p of LIVE) if (!p.obj.parent) LIVE.delete(p);
+        const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
+        if (!hers) {
+            let others = 0;
+            for (const p of LIVE) if (!p.hers) others++;
+            if (others >= cap - 1) { LULU.fallback++; return null; }
+        }
+        const p = lookPerson(models[rk], modelClips(rk), opts, dresser);
+        p.hers = hers;
+        p.onUpdate = q => LIVE.add(q);                          // (back in the live set whenever it's updated again)
+        LIVE.add(p);
+        LULU.spawned++;
+        return p;
+    });
+    // the one-draw shadow (person.js › shadowCaster): its material is visible only while the shadow maps are drawn
+    on("boot", () => {
+        const sm = ctx.renderer && ctx.renderer.shadowMap;
+        if (!sm || sm.__luluShadow) return;
+        const render = sm.render; sm.__luluShadow = true;
+        sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
+    });
+    // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
+    hook("prerender", () => {
+        for (const p of LIVE) {
+            if (!p.obj.parent) { LIVE.delete(p); continue; }
+            try { p.handOff(); } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
+        }
+    });
+}
+LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
+/** The look panel's 🚶‍♀️ toggle (features/looktest): new spawns are skinned or today's from now on. */
+export function setLuluLive(on) { LULU.live = !!on && !OFF; }

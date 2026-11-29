@@ -254,7 +254,7 @@ window.addEventListener("keydown", e => {
 /** Copy / share the invite link. Returns a promise of the message to show. */
 export async function shareInvite(code, uid) {
     const url = inviteUrl(code, uid);
-    const text = `Join my Lulu's Road Trip party! Code ${code}`;
+    const text = `Come play Lulu's Road Trip with me! Code ${code}`;
     try {
         if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "Lulu's Road Trip 3D", text, url }); return "📤 Invite sent!"; }
     } catch (e) { if (e && e.name === "AbortError") return ""; }

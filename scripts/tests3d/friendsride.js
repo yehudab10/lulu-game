@@ -102,7 +102,9 @@ async function body(t, pages) {
   await B.game(`(ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone(), true)`);
   // ── always: one ✋ → in her passenger seat ──
   await A.game(`(ctx.friends.join = "always", true)`);
-  await B.L(`(() => { const b = document.getElementById("tx_foot_hand"); if (!b) return false; const o = { bubbles: true, pointerId: 9, pointerType: "touch" }; b.dispatchEvent(new PointerEvent("pointerdown", o)); setTimeout(() => b.dispatchEvent(new PointerEvent("pointerup", o)), 60); return true; })()`);
+  // (held for a few game frames: a slow page can miss a 60 ms press between two frames)
+  const HAND = ev => `(() => { const b = document.getElementById("tx_foot_hand"); if (!b) return false; b.dispatchEvent(new PointerEvent("${ev}", { bubbles: true, pointerId: 9, pointerType: "touch" })); return true; })()`;
+  await B.L(HAND("pointerdown")); await B.frames(4); await B.L(HAND("pointerup"));
   const rode = await B.until(`ctx.party.active && ctx.openworld && !!ctx.openworld.riding`, "B: riding with A (always)", 120000);
   t.check("A = always: one ✋ → B is in A's group, in her passenger seat (no phone, no menu)", rode && (await B.game(`ctx.party.players.length`)) === 2);
   t.check("…and the phone never opened", !(await B.game(`!!(ctx.phone && ctx.phone.isOpen)`)));
@@ -139,11 +141,34 @@ async function body(t, pages) {
   const r = await B.L(`import("./js/features/together/hopfriend.js").then(m => m.rideDebug.S.near ? m.rideDebug.ride(m.rideDebug.S.near) : "none")`);
   await B.frames(20);
   t.check("A = nobody: B isn't let in (no group), she's told in one line", r === false && !(await B.game(`ctx.party.active`)), String(r));
+  // ── A on a run with its own goal (the Shabbos Rush / a Story Trip): "always" doesn't pull her out — she's busy ──
+  await A.game(`(ctx.friends.join = "always", window.__mode0 = ctx.G.mode, ctx.G.mode = "shabbos", true)`);
+  await nextToA();
+  await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH (A on the rush)", 60000);
+  const rb = await B.L(`import("./js/features/together/hopfriend.js").then(m => m.rideDebug.S.near ? m.rideDebug.ride(m.rideDebug.S.near) : "none")`);
+  await B.frames(20);
+  t.check("A on the Shabbos Rush (her own goal): \"always\" doesn't end it — B is told she's busy, nobody joins", rb === false && !(await B.game(`ctx.party.active`)) && !(await A.game(`ctx.party.active`)) && (await A.game(`ctx.state`)) === "playing", String(rb));
+  await A.game(`(ctx.G.mode = window.__mode0, ctx.friends.join = "nobody", true)`);
+
   // ── a moving car: no RIDE ──
   await A.game(`(ctx.car.vx = Math.sin(ctx.car.h) * 15, ctx.car.vz = Math.cos(ctx.car.h) * 15, ctx.car.vF = 15, true)`);
   await A.frames(30);
   await nextToA(); await B.frames(10);
   t.check("A's car going faster than a crawl: no RIDE prompt", !/RIDE WITH/.test(await B.game(LABEL)), await B.game(LABEL));
+  // ── 🙈 B appears offline → A's screen no longer knows which ghost is B (no 👯 name, no RIDE) ──
+  const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => !!bl.fidByMp(p.id)))`;
+  const knew = await A.L(KNOWN);
+  const id0 = await B.game(`ctx.mp.myId`);
+  await B.game(`(ctx.friends.hidden = true, true)`);
+  await B.until(`ctx.mp.connected && ctx.mp.myId && ctx.mp.myId !== ${JSON.stringify(id0)}`, "B: a fresh ghost once she's offline", 60000);
+  await A.frames(60);
+  const still = await A.L(KNOWN);
+  t.check("🙈 B appears offline: A's screen stops putting B's name on her (no 👯 label, no ✋ RIDE)", knew && !still, JSON.stringify({ knew, still }));
+  await B.game(`(ctx.friends.hidden = false, true)`);
+  let again = false;
+  for (let i = 0; i < 40 && !again; i++) { again = await A.L(KNOWN); if (!again) await new Promise(res => setTimeout(res, 1500)); }
+  t.check("…back online: A knows her again", again);
+
   // ── with a CONTROLLER (A's page holds the fake pad): A on foot beside B's stopped car, ✋ = the pad's A / ✕ → A rides ──
   await A.game(`(ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
   await B.game(`(ctx.friends.join = "always", true)`);

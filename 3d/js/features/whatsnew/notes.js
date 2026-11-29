@@ -1,0 +1,76 @@
+// ✨ WHAT'S NEW — the notes a returning player reads on the title (features/whatsnew). DATA, shipped with the game's
+// code, so the notes always match the copy she's running (the web, the iPhone app's over-the-air copy, the service
+// worker's kept copy).
+//
+// HOUSE STYLE (3d/docs/words.md — the game's warm, silly voice, for a ten-year-old and their parent):
+//   • say what she can now DO, in plain words; no version numbers, no "fixed a bug in…", nothing only a coder knows;
+//   • title: 2–6 words, one emoji at the start (the `emoji` field — never in the text);
+//   • text: one or two friendly sentences, ≤ 140 characters;
+//   • wholesome — Dina's mode shares the title: crime only as a light cartoon hint; nothing holy as a joke;
+//   • not every change: only what a player would notice and enjoy. Fixes nobody would notice don't get a note.
+// KINDS: "big" (shown first) · "small" · "secret" — a secret's `text` is NEVER shown (it says, for us, what it is); its
+//   `hint` feeds the one teasing line at the bottom ("…and a few things we're not telling you about. <hint>").
+// `where` (optional): a 📍 Map place id (ctx.pins) — the card offers "Show me" when that place is on the Map.
+// NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
+// landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
+export const NOTES = [
+    // ── 2026-11-29 ──
+    { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
+        text: "She walks, runs, sits and waves with real knees and elbows now. Her car got a glow-up too." },
+    { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
+        text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
+    { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
+        text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
+    { id: "safes", date: "2026-11-29", kind: "big", emoji: "🔐", title: "Some houses keep a safe",
+        text: "The family knows the code. You don't. Yet." },
+    { id: "ride-with-friend", date: "2026-11-29", kind: "big", emoji: "👯", title: "Hop in with a friend",
+        text: "Walk up to a friend's car and press the hand button to ride along with them. No phone needed." },
+    { id: "tow-to-you", date: "2026-11-29", kind: "big", emoji: "🚛", title: "Tuvia brings your car to you",
+        text: "Car stuck at the impound? Pay the fee and Tuvia's tow truck drives it right to where you're standing." },
+    { id: "repair-crews", date: "2026-11-29", kind: "big", emoji: "🔧", title: "Broken things get fixed",
+        text: "Bumped a hydrant or knocked something over? A work crew turns up later and puts it right, good as new." },
+    { id: "earn-more", date: "2026-11-29", kind: "big", emoji: "💰", title: "More ways to earn coins",
+        text: "Look for HELP WANTED boards, deliveries, rides and lost wallets. There's work all over town now." },
+    { id: "use-things", date: "2026-11-29", kind: "small", emoji: "🪑", title: "Sit, skip and ride",
+        text: "Sit on a bench, skip a stone on the lake, ride the Midwood bus, flop on a bunk bed. If it looks like you can use it, try." },
+    { id: "room-seats", date: "2026-11-29", kind: "small", emoji: "🎳", title: "Pull up a chair in town",
+        text: "Sit at the pizza shop, wait your turn on City Hall's bench, grab a stool at the lanes and heft a bowling ball." },
+    { id: "new-songs", date: "2026-11-29", kind: "small", emoji: "🎵", title: "New songs on the radio",
+        text: "Fifteen new songs and a brand-new station. Turn it up!" },
+    { id: "roll", date: "2026-11-29", kind: "small", emoji: "🤸", title: "Roll out of reach",
+        text: "When someone dives to grab you on foot, roll at the last second. Timing is everything." },
+    { id: "calm-drive", date: "2026-11-29", kind: "small", emoji: "🧘", title: "A calmer drive",
+        text: "Fewer lines pop up while you drive through town, so you can just enjoy the ride." },
+    { id: "secret-couple", date: "2026-11-29", kind: "secret", emoji: "🤫", title: "Shloime and Toby",
+        text: "Shloime + Toby's secret: six beats found in Midwood and Lakewood, one a real day (features/family/couple.js).",
+        hint: "Two people in town are hiding something. Can you keep a secret?" },
+    { id: "secret-safe-clues", date: "2026-11-29", kind: "secret", emoji: "🔎", title: "Where the codes hide",
+        text: "Safe codes are family facts, found from clues inside and outside, by talking to people, or from the dial's clicks.",
+        hint: "Keep an eye on the bookcases." },
+    { id: "secret-statue", date: "2026-11-29", kind: "secret", emoji: "🗿", title: "The mayor's statue",
+        text: "The mayor statue, the gold minivan and the Lookout binoculars have their own ✋ uses (features/useit).",
+        hint: "Not every statue is just a statue." },
+    // ── 2026-11-28 ──
+    { id: "fuel", date: "2026-11-28", kind: "big", emoji: "⛽", title: "Gas and charging",
+        text: "Cars need gas now, and electric cars need a charger. Fill up at a pump. Run dry? Help is one call away." },
+    { id: "both-ways", date: "2026-11-28", kind: "big", emoji: "↔️", title: "Drive the highway both ways",
+        text: "Turn around and drive the other way. The signs face you, and a map ping guides you the whole way there." },
+    // ── 2026-11-27 ──
+    { id: "dealers", date: "2026-11-27", kind: "big", emoji: "🏎️", title: "Two new car dealerships",
+        text: "Mazelati of Monsey sells fancy cars (bring your haggling face). Tushla Motors sells electric ones. Both are off the highway." },
+    { id: "own-shop", date: "2026-11-27", kind: "big", emoji: "🏪", title: "A shop of your own",
+        text: "Rent an empty storefront in town, fill the shelves and make it yours." },
+    { id: "bowling", date: "2026-11-27", kind: "big", emoji: "🎳", title: "Bowling in Midwood",
+        text: "East Midwood Lanes is open at the end of Avenue M. Bowl alone, against Shimmy, or with anyone in the alley." },
+    { id: "yeshiva", date: "2026-11-27", kind: "small", emoji: "🎓", title: "The big yeshiva",
+        text: "A huge yeshiva now stands on Minivan Way in Lakewood. Walk in and see what happens." },
+    { id: "clothes", date: "2026-11-27", kind: "small", emoji: "👗", title: "Clothing shops",
+        text: "Try on outfits in the Midwood and Lakewood clothing shops, then wear them right out the door." },
+    { id: "speed-cameras", date: "2026-11-27", kind: "small", emoji: "📸", title: "Smile for the camera",
+        text: "Speed cameras now watch Ocean Parkway. Zoom past and the ticket shows up in your mailbox, with a photo." },
+    { id: "install", date: "2026-11-27", kind: "small", emoji: "📥", title: "Play it like an app",
+        text: "On many computers and Android phones, you can install the game from Settings, so it opens in its own window." },
+    { id: "secret-trophy", date: "2026-11-27", kind: "secret", emoji: "🏆", title: "The 1994 trophy",
+        text: "East Midwood Lanes' trophy case is missing the 1994 trophy; bring it home (features/lanes).",
+        hint: "A bowling trophy went missing in 1994. Somebody in town knows where it is." },
+];

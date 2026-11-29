@@ -102,6 +102,7 @@ export function showLulu(text, dur, { big = false, cat = "" } = {}) {
     L.inner.textContent = text;
     L.el.className = "bn-b bn-lulu" + (big ? " big" : "") + (phoneHud() ? " dock" : "");      // (a phone: docked outside the clear window — ci/hud)
     L.on = true; L.t = 0; L.dur = dur; L.text = text; L.cat = cat; L.n++;
+    popSrc(L.el);
     L.x = L.y = -1;
     L.w = L.h = 0;           // measured once per line, on its first visible frame
     pop(L.inner);

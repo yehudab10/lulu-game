@@ -2260,11 +2260,14 @@ ctx.foot = {
     /** Her walking velocity (world m/s) — null when she isn't on foot. */
     get vel() { return F ? F.vel : null; },
     /** What she's doing, as a small code for the party's friends (remote.js): 0 walk/run · 1 roll · 2 slide · 3 vault
-     *  · 4 knocked flat · 5 dance (busk) · 6 wave · 7 busy (hotwire / approach) · 8 sit (sliding into a car) · 9 talk · 10 in the air (a jump). */
+     *  · 4 knocked flat · 5 dance (busk) · 6 wave · 7 busy (hotwire / approach) · 8 sit (sliding into a car) · 9 talk · 10 in the air (a jump)
+     *  · 11 sitting on a prop · 12 reach · 13 toss · 14 lean (pose() below — what a prop / a room's thing set). */
     get animCode() {
         if (!F) return 0;
         const ph = F.phase;
         if (ph === "knock") return 4;
+        const NP = F.netPose;
+        if (NP) { if (ctx.time < NP.until) return NP.code; F.netPose = null; }
         if (ph === "walk" && F.air) return 10;
         if (ph === "hotwire" || ph === "approach") return 7;
         if (ph === "hail") return 6;
@@ -2278,6 +2281,22 @@ ctx.foot = {
         if (F.peds.some(p => p.talkT > 0)) return 9;
         return 0;
     },
+    /** 🌍 A pose the OTHER players see her in (golden rule 11 — friends + everyone near; 0 extra messages, it rides on the
+     *  foot code d.f / d.x.f): 11 sit on a prop (held until pose(0) or she gets up) · 12 reach · 13 toss · 14 lean (one-shots:
+     *  held `secs`, default 0.8 s, so every update rate catches them — the receivers play `give` / `toss` / `place` once).
+     *  opts.prop = the prop's index (0–4095, the caller's own list — the town's benches, a house's couch) → d.f[3], so a sit
+     *  snaps to the same seat on every screen (ctx.mp.sitSpot). Her OWN figure is the caller's to pose. → false off foot. */
+    pose(code, opts = {}) {
+        if (!F) return false;
+        code = code | 0;
+        if (!code) { F.netPose = null; return true; }
+        if (code < 11 || code > 14) return false;
+        const prop = Number.isInteger(opts.prop) && opts.prop >= 0 && opts.prop < 4096 ? opts.prop : -1;
+        F.netPose = { code, prop, until: code === 11 ? Infinity : ctx.time + (opts.secs > 0 ? Math.min(3, opts.secs) : 0.8) };
+        return true;
+    },
+    /** The prop index of the pose she's in (d.f[3]) or -1. */
+    get propCode() { const P = F && F.netPose; return P && ctx.time < P.until && P.prop >= 0 ? P.prop : -1; },
     /** How high her feet are (decimetres) — friends' walker rides up with her (a jump, a bench, a car roof). */
     get heightCode() { return F && F.phase === "walk" ? Math.max(0, Math.min(40, Math.round((F.y || 0) * 10))) : 0; },
     /** Her look on foot: 0 · 1 the jumpsuit (a jailbreak) · 2 old-lady / 3 old-man disguise. */

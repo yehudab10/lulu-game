@@ -61,6 +61,13 @@ function worldTowns() {
     const WS = ctx.mp && ctx.mp.worldSky;
     return !!(WS && WS.on());
 }
+/** 🚏 offline / solo (no world clock, no party): ONLY the city bus rides its loop — features/useit's stops (its shelters,
+ *  timetable, the wait, the ride) work everywhere — on the device's own clock; the town's own AI city bus stays home. */
+function soloBus() {
+    if (roam() || (ctx.party && ctx.party.active) || !zone() || !ctx.town || !ctx.town.active || worldTowns() || !ctx.enabled("useit")) return false;
+    const t = ctx.town.def && ctx.town.def.traffic;
+    return !!(t && t.town_citybus);
+}
 /** 🌍 ci/sharedtowns: the town's extra drivers (its def.traffic, bar the cop) ride the world's loops too. */
 function worldExtras() { const t = ctx.town && ctx.town.def && ctx.town.def.traffic; if (!t) return null; const o = {}; for (const [k, n] of Object.entries(t)) if (k !== "cop") o[k] = n; return o; }
 const me = () => (roam() ? ctx.party.uid : "me");
@@ -240,17 +247,30 @@ function goToFriend0(t) {
 }
 // (ci/friendsfix: inside a room the party sends no pose (mode 7) and so no town — she went in before the group started →
 //  her town was never said, and a friend joining her read her door (together's d.x.at) as a highway spot: say which town)
+// (…and held somewhere — jail, court, the ER: the town + the building she's held in (places' civic.place), so a friend who
+//  joins her lands on foot outside it — "joining a friend in a cell / in court" used to do nothing at all)
+const HELD = { lawArrest: "precinct", lawJail: "precinct", lawExit: "precinct", lawCourt: "court", cameosER: "hospital", cameosAmbulance: "hospital" };
 setInterval(() => {
-    if (!roam() || ctx.state !== "interior") return;
+    if (!roam()) return;
+    const pl = ctx.civic && ctx.civic.place, kind = HELD[ctx.state];
+    const cv = kind && pl && !pl.hw && typeof pl.id === "string" && pl.id ? [kind, pl.id, Math.round(pl.exitS || 0)] : null;
+    const cvKey = cv ? cv.join(":") : "";
+    if (ctx.state !== "interior" && !cv && !ROAM.extra.cv) return;
     const z = zone(), ex = Math.round(ROAM.exitS || 0);
-    if (ROAM.extra.z === z && ROAM.extra.ex === ex) return;
-    ROAM.extra.z = z; ROAM.extra.ex = ex;
+    if (ROAM.extra.z === z && ROAM.extra.ex === ex && (ROAM.extra.cv ? ROAM.extra.cv.join(":") : "") === cvKey) return;
+    ROAM.extra.z = z; ROAM.extra.ex = ex; ROAM.extra.cv = cv;
     ctx.party.setExtra(ROAM.extra);
 }, 500);
 /** The friend I joined is walking: she's on her feet beside them (no climb-out scene — the cut already moved her). */
+const HELD_LINE = { precinct: n => `🚔 ${n}'s in there — wait for her by the door`, court: n => `⚖️ ${n}'s in court — wait for her here`, hospital: n => `🏥 ${n}'s at the ER — wait for her here` };
 function joinOnFoot(t) {
     if (!ctx.foot || !ctx.foot.start || ctx.state !== "playing" || onFoot()) return;
-    try { ctx.foot.start("droveOff", { line: t.door ? `${nameOf(t.uid)}'s in there! 👋` : `There's ${nameOf(t.uid)}! 👋`, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
+    if (t.held) {                                   // (held in a town building: its door is only known once that town is here)
+        const sp = ctx.civic && ctx.civic.spot ? ctx.civic.spot(t.held) : null;
+        if (sp && Number.isFinite(sp.x)) { t.door = { x: sp.x, z: sp.z }; placeInTown({ x: sp.x, z: sp.z, h: 0 }, 0); }
+    }
+    const nm = nameOf(t.uid), line = t.held && HELD_LINE[t.held] ? HELD_LINE[t.held](nm) : t.door ? `${nm}'s in there! 👋` : `There's ${nm}! 👋`;
+    try { ctx.foot.start("droveOff", { line, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
     if (t.door) besideDoor(t.door); else besideFriend(t.uid);
 }
 /** The friend is inside somewhere: stand her by that door (its step / the first surely normal spot ≤ 3 m around it) —
@@ -310,9 +330,14 @@ function findFriend(A) {
             const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
             return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
         }
-        // (m 7 = she's inside somewhere — a shop, a house: her last pose is where she went in; the joiner lands there on foot)
-        if (!p || !p.samples || !p.samples.length || (A && p.aid !== A.id) || ((p.m < 2 || p.m > 4) && p.m !== 7)) continue;
-        const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || p.m === 7;
+        if (p && p.m === 7 && p.x && Array.isArray(p.x.cv) && typeof p.x.cv[1] === "string" && p.x.cv[1] && (!A || p.aid === A.id)) {
+            // (held in jail / court / the ER in a town: off to that town, on foot outside the building)
+            return { uid: u, zone: p.x.cv[1], ex: p.x.cv[2] || 0, x: 0, z: 0, h: 0, s: 0, d: 0, vs: 0, foot: true, held: String(p.x.cv[0]) };
+        }
+        // (m 7 WITHOUT a door = away on a screen — a game's results, a cutscene: not a place to land — the join waits for her.
+        //  Counting it as "on foot" put a joiner on her feet next to a friend about to drive off — partyworld's town cars)
+        if (!p || !p.samples || !p.samples.length || (A && p.aid !== A.id) || p.m < 2 || p.m > 4) continue;
+        const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f));
         if (z) return { uid: u, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, s: 0, d: 0, vs: 0, foot };
         return { uid: u, zone: "", s: sm.s, d: sm.d, vs: sm.vs, x: 0, z: 0, h: 0, foot };
     }
@@ -383,7 +408,7 @@ function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 
 function warpToFriend(uid, quiet = false) {
     const p = roam() && members().includes(uid) ? ctx.party.peer(uid) : null;
     if (!p || !p.samples || !p.samples.length) { H.toast("📶 Can't see where they are yet", "red"); return false; }
-    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || p.m === 7;   // (7: indoors)
+    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || (p.m === 7 && !!(p.x && Array.isArray(p.x.at)));   // (7 + a door: indoors)
     const t = z ? { uid, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, foot } : { uid, zone: "", s: sm.s, d: sm.d, foot };
     // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
     const said = () => { if (!quiet) { H.toast(`🚀 Caught up with ${nameOf(uid)}!`, "pink"); emit("stat", { id: "owWarps", n: 1 }); } };
@@ -802,7 +827,7 @@ function finishGame(g) {
 function showResults() {
     const app = roam() ? "owparty" : "nearby";
     const ok = ctx.phone && ctx.phone.openPhone && ctx.state === "playing" && ctx.phone.openPhone(app, { results: true });
-    if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Party" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
+    if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Friends" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
 }
 
 // ── markers: beacons + roof props + the cop's siren ──────────────────────
@@ -855,6 +880,7 @@ hook("update", (dt, P, controlsOn) => {
     if (!roam()) SOLO.ms += dt * 1000;
     if (roam() && zone() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, ctx.party.seed >>> 0);
     else if (worldTowns() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => ctx.worldClock.now(), worldExtras());
+    else if (soloBus() && ctx.town.plan) syncTownTraffic(zone(), ctx.town.plan, WORLD_SEED, () => Date.now(), worldExtras(), "town_citybus");
     else if (TT.town && !roam()) clearTownTraffic();       // (went offline / left town: the world's loops go)
     if (pendingGo && ctx.state === "playing") { const f = pendingGo; pendingGo = null; try { f(); } catch (e) { console.error("[openworld] go", e); } }
     else if (pendingWarp && ctx.state === "playing" && performance.now() - pendingWarp.at > 700) {
@@ -976,6 +1002,7 @@ ctx.openworld = {
     partyTowns: () => roam(),
     /** 🌍 Online with no group, in a town: its loop minivans are the world's (the same on every screen, on the world clock). */
     worldTowns: () => worldTowns(),
+    soloBus: () => soloBus(),
     seeded,
     get zone() { return zone(); },
     get game() { const g = getG(); return g ? clone(g) : null; },

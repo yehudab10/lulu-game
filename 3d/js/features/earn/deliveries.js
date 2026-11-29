@@ -4,11 +4,10 @@
 // door pays DELIVERY.pay by how quickly. DELIVERY.perDay a real day. A run ending / a chase doesn't lose it; a new day does.
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { DELIVERY } from "./data.js";
-import { E, dayLedger, live, inTown, townId, onFoot, herPos, payBy, dist, chip, dayKey } from "./common.js";
+import { E, dayLedger, live, inTown, townId, onFoot, herPos, payBy, dist, chip, dayKey, payJob } from "./common.js";
 
 const TOWN_NAME = { midwood: "Midwood", lakewood: "Lakewood" };
 const DV = { c: { el: null, text: "" } };
@@ -47,10 +46,10 @@ function finish(j) {
     led.n++; led.coins += pay; led.job = null;
     saveSoon();
     hideBeacon("earn:dv");
-    addCoins(pay, "earn:delivery");
+    const extra = payJob(pay, "earn:delivery");
     emit("stat", { id: "earnDeliveries", n: 1 });
     emit("earn:job", { kind: "delivery", phase: "done", pay });
-    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} 💰`, "gold", { key: "earn:dv", prio: 3 });
+    H.toast(`📦 Delivered to ${j.name || "the shop"} +${pay} 💰${extra}`, "gold", { key: "earn:dv", prio: 3 });
 }
 hook("hud", dt => {
     const j = live() ? cur() : null;

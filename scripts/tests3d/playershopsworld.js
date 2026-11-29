@@ -81,7 +81,7 @@ async function body(t, guests) {
   const cB = await B.game(`L3.wallet.coins`);
   await B.L(`__lulu3d.ctx.playershops.debug.visitShop(__lulu3d.ctx.playershops.debug.frontById(${FJ}), __lulu3d.ctx.playershops.others().find(x => x.id === ${FJ}))`);
   if (!await B.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "B inside A's shop", 30000)) return;
-  const RI = await B.game(`(() => { const r = window.__interiors.room, P = ctx.playershops.debug; return { slots: r.data.V.slots.length, units: r.data.V.unitAt.length, cur: P.ROOM.cur ? { mode: P.ROOM.cur.mode, shelf: (P.ROOM.cur.friend && P.ROOM.cur.friend.shelf || []).filter(Boolean) } : null, hots: r.hots.map(h => h.id) }; })()`);
+  const RI = await B.game(`(() => { const r = window.__interiors.room, P = ctx.playershops.debug; return { slots: ((ctx.playershops.look.stats() || {}).units || 0) / 4, units: r.data.V.unitAt.length, cur: P.ROOM.cur ? { mode: P.ROOM.cur.mode, shelf: (P.ROOM.cur.friend && P.ROOM.cur.friend.shelf || []).filter(Boolean) } : null, hots: r.hots.map(h => h.id) }; })()`);
   const relayNow = await A.L(`fetch(${JSON.stringify(RELAY)} + "/shops/view?id=" + ${JSON.stringify(F.id.replace(/^shop:/, ""))}).then(r => r.json())`);
   t.check("…her shelves as A stocked them", RI.slots === 1, JSON.stringify(RI) + " | B saw: " + JSON.stringify(await B.game(`ctx.playershops.debug.SVR.SV.lastView`)) + " | relay now: " + JSON.stringify(relayNow) + " | A's log: " + JSON.stringify(await A.game(`ctx.playershops.debug.SVR.SV.log.slice(-6)`)) + " | A's shelf: " + JSON.stringify(await A.game(`ctx.playershops.debug.S.shops[${FJ}].shelf.filter(Boolean)`)));
   const opts = () => B.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
@@ -113,5 +113,27 @@ async function body(t, guests) {
     const cA2 = await A.game(`L3.wallet.coins`);
     const hr2 = await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`);
     t.check("…A's till: 12 + the 5 tip", (await A.game(`L3.wallet.coins`)) === cA2 + 17, `${cA2} → ${await A.game(`L3.wallet.coins`)} hello: ${JSON.stringify(hr2)} log: ${JSON.stringify(await A.game(`ctx.playershops.debug.SVR.SV.log.slice(-5)`))} buy: ${JSON.stringify(await B.game(`ctx.playershops.debug.SVR.SV.lastBuy`))}`);
+  }
+  // 📦 shops2 stage 4: WHOLESALE — A offers a box of kugel to other shops; B (who opens a kugel shop of her own) buys the
+  // whole box from A's crate, into her car; A's till gets 85 %
+  {
+    await B.game(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
+    await B.until(`ctx.state === "footRun"`, "B out again", 15000);
+    const wsOk = await A.L(`(async () => { const P = __lulu3d.ctx.playershops, sh = P.debug.S.shops[${FJ}]; sh.ws = [{ s: 0, g: "kugel", n: 6, p: 14, st: 2 }]; return P.debug.SVR.wsell(${FJ}, sh.ws); })()`);
+    t.check("📦 A offers a box of 6 kugel wholesale (14 a piece — cost × 1.1–1.3)", wsOk && wsOk.ok === true, JSON.stringify(wsOk));
+    const G = await B.game(`(() => { const f = ctx.playershops.leasable().find(x => x.id !== ${FJ}); return f ? f.id : null; })()`);
+    const bc = await B.L(`(async () => { const P = __lulu3d.ctx.playershops, f = P.debug.frontById(${JSON.stringify(G)}); const c = await P.debug.SVR.claim(f.id, "kugel"); if (c.ok) P.debug.open(f, "kugel", { how: "lease", deposit: 0 }); return c; })()`);
+    t.check("B opens a kugel shop of her own (so she may buy kugel wholesale)", bc && bc.ok === true, JSON.stringify(bc));
+    const cB3 = await B.game(`L3.wallet.coins`), car0 = await B.game(`ctx.playershops.debug.S.car.length`);
+    await B.L(`__lulu3d.ctx.playershops.debug.visitShop(__lulu3d.ctx.playershops.debug.frontById(${FJ}), __lulu3d.ctx.playershops.others().find(x => x.id === ${FJ}))`);
+    if (await B.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "B inside A's shop (wholesale)", 30000)) {
+      t.check("…a 📦 Wholesale boxes crate in A's shop", await B.game(`window.__interiors.room.hots.some(h => h.id === "wholesale")`));
+      await B.game(`(r => { r.hots.find(h => h.id === "wholesale").action(r); return true; })(window.__interiors.room)`);
+      t.check("B: the box → ✅ Buy the box (84)", await pickOpt(/kugel.*84/) && await pickOpt(/Buy the box/));
+      t.check("…84 of her coins, the box in her car", await B.until(`L3.wallet.coins === ${cB3} - 84 && ctx.playershops.debug.S.car.length === ${car0} + 1`, "B bought the box", 20000), `${cB3} → ${await B.game(`L3.wallet.coins`)}`);
+      const cA3 = await A.game(`L3.wallet.coins`);
+      await A.L(`__lulu3d.ctx.playershops.debug.helloNow()`);
+      t.check("…A's till: 85 % of 84 (71), and the box is off her list", (await A.game(`L3.wallet.coins`)) === cA3 + 71 && (await A.game(`(ctx.playershops.debug.S.shops[${FJ}].ws || []).length`)) === 0, `${cA3} → ${await A.game(`L3.wallet.coins`)}`);
+    }
   }
 }

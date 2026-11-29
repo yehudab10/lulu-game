@@ -60,9 +60,10 @@ const CROWD = `import("/3d/js/core/people.js").then(async P => {
 })`;
 
 (async () => {
-  const file = path.join(L.OUT, "perf", "crowd.json");
+  const file = path.join(L.OUT, "perf", process.env.LOOK_FILE || "crowd.json");
   const out = process.env.LOOK_KEEP && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};    // (LOOK_KEEP=1: re-measure some, keep the rest)
-  const RUNS = [["today", ""], ["look", "&look=2"]].filter(([id]) => !process.env.LOOK_ONLY || process.env.LOOK_ONLY.split(",").includes(id));
+  const BASE = process.env.LOOK_RUNS ? JSON.parse(process.env.LOOK_RUNS) : [["today", ""], ["look", "&look=2"]];   // (e.g. [["today","&look=0"],["lulu",""]])
+  const RUNS = BASE.filter(([id]) => !process.env.LOOK_ONLY || process.env.LOOK_ONLY.split(",").includes(id));
   for (const tier of TIERS) for (const [id, q] of RUNS) {
     const s = await L.open({ query: q, quality: tier, viewport: { width: 960, height: 540 }, scale: 1 });
     await s.page.addInitScript(PROBE);

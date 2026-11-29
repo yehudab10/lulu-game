@@ -72,9 +72,9 @@ function build(rt) {
     const np = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(1.7, 0.32)), rt.own(new THREE.MeshStandardMaterial({ map: rt.own(nameTex), roughness: 0.7 })));
     np.position.set(OF - 0.95, 2.3, bz + 0.01); rt.add(np);
     // the waiting area: a couch, a coat rack, a coffee table with brochures, a framed picture, the "coffee machine"
-    B.put("Couch", WA - 0.4, bz + 0.75, 0, 2.2, 0.9);
+    const couch = B.put("Couch", WA - 0.4, bz + 0.75, 0, 2.2, 0.9);
     B.put("CoffeeTable", WA - 0.4, 0.3, 0, 1.1, 0.6);
-    B.put("CoatRack", WA + 2.3, 1.7, 0, 0.4, 0.4);
+    const rack = B.put("CoatRack", WA + 2.3, 1.7, 0, 0.4, 0.4);
     const pic = (() => { const o = B.put("Picture", WA + 1.6, bz + 0.02, 0); o.position.y = 1.6; return o; })();
     void pic;
     B.box(0.5, 1.1, 0.45, "#455A64", WA + 2.2, 0.55, bz + 0.35); B.box(0.36, 0.24, 0.3, "#212121", WA + 2.2, 1.22, bz + 0.33);
@@ -89,6 +89,15 @@ function build(rt) {
     rt.hot({ id: "board", x: OF + 1.25, z: bz + 0.95, r: 1.3, label: "📋 Today's listings", action: openBoard });
     rt.hot({ id: "coffee", x: WA + 2.2, z: bz + 1.0, r: 1.0, label: "☕ The coffee machine", action: r => r.say("Lulu", pick(["It's a coffee machine. It makes a noise. It does NOT make coffee.", "*gurgle* …that's all it does. Gurgle.", "There's a sign: 'COFFEE FOR CLIENTS WHO SIGN'. Rude."]), { emoji: "☕" }) });
     rt.hot({ id: "brochures", x: WA - 0.4, z: 1.0, r: 1.2, label: "📰 The brochures", action: r => r.say("A brochure", pick(["'LIVE THE DREAM — 2 BR, 1 BA, 0 PARKING'", "'CHARMING FIXER-UPPER (needs: everything)'", "'STEPS FROM THE SHUL!' (412 steps. They counted.)", "'MOTIVATED SELLER!!!' (the seller is a goose)"]), { emoji: "📰" }) });
+    // ✋ things to use (ci/roomuse — features/usables): the client chair (from its side: the realtor keeps her own ✋), the
+    // waiting couch (two seats), the coat rack (try a coat — it wobbles)
+    const U = ctx.usables;
+    if (U && U.attach) {
+        U.attach(rt, { id: "client", kind: "sit", what: "chair", x: OF - 1.75, z: -0.1, r: 0.6, seat: { x: OF - 1.1, z: -0.1, ry: Math.PI } });
+        const cp = couch.position;
+        if (couch.visible) for (const [k, dx] of [[0, -0.5], [1, 0.5]]) U.attach(rt, { id: "couch" + k, kind: "sit", what: "couch", x: cp.x + dx, z: cp.z + 0.85, r: 0.6, seat: { x: cp.x + dx, z: cp.z + 0.05, ry: 0 }, col: "Couch" + cp.x.toFixed(1) });
+        if (rack.visible) U.attach(rt, { id: "coatrack", kind: "coat", what: "coat rack", obj: rack, x: rack.position.x - 0.65, z: rack.position.z, r: 0.7 });
+    }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;

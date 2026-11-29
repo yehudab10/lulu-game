@@ -6,7 +6,7 @@
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
-const Q0 = `&enable=party,foot,town,openworld&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
+const Q0 = `&enable=party,multiplayer,foot,town,openworld&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
 
 module.exports = {
   name: "playershopsfriends",
@@ -57,7 +57,7 @@ async function body(t, guests) {
   const cA = await A.game(`L3.wallet.coins`);
   t.check("guest: sees it as the host's shop (d.x.ps)", await A.until(`ctx.playershops.debug.SHOP_PARTY.cache.some(x => x.id === ${FJ} && x.kind === "kugel" && x.shelf[0] && x.shelf[0].n === 4)`, "the host's shop on the guest's screen", 30000));
   t.check("…not FOR LEASE for the guest", !(await A.game(`ctx.playershops.leasable().some(f => f.id === ${FJ})`)));
-  t.check("…the licence counts for both (Lakewood: 3 kugel → 2 left)", await A.game(`ctx.playershops.licencesLeft("lakewood", "kugel")`) === 2);
+  t.check("…the licence counts for both (Lakewood: 6 kugel → 5 left)", await A.game(`ctx.playershops.licencesLeft("lakewood", "kugel")`) === 5);
   await A.game(`(() => { const Fp = ctx.foot.debug.F, n = ctx.world.road.nearest(${F.ap.x}, ${F.ap.z}, Fp.s, {}); Fp.pos.set(${F.ap.x} - ${F.nx} * 0.4, 0.05, ${F.ap.z} - ${F.nz} * 0.4); Fp.s = n.s; Fp.d = n.d; ctx.foot.obj.position.copy(Fp.pos); return true; })()`);
   await A.until(`(() => { const P = ctx.playershops.debug, f = P.frontById(${FJ}); return !!(f && f.sid && /^other:/.test(P.CL.get(f.sid) || "")); })()`, "the guest's storefront ✋ follows the host's shop", 20000);
   // (the host's own front, as the storefronts ✋ labels it on the guest's screen — next door may be FOR LEASE)
@@ -66,9 +66,20 @@ async function body(t, guests) {
   t.check("guest: the host's front says ✋ 👀 LOOK ROUND <host>'S SHOP", /LOOK ROUND/.test(lab), lab + " " + JSON.stringify(why));
   await A.game(`(ctx.playershops.debug.enterShop(ctx.playershops.debug.frontById(${FJ}), "visit", ctx.playershops.debug.SHOP_PARTY.cache.find(x => x.id === ${FJ})), true)`);
   if (await A.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "guest inside the host's shop", 30000)) {
-    const R = await A.game(`(() => { const r = window.__interiors.room; return { hots: r.hots.map(h => h.id), goods: r.data.V.slots.length }; })()`);
-    t.check("inside: her shelves as she stocked them (one stack of kugel)", R.goods === 1, JSON.stringify(R));
+    const R = await A.game(`(() => { const r = window.__interiors.room; return { hots: r.hots.map(h => h.id), goods: (ctx.playershops.look.stats() || {}).units || 0 }; })()`);
+    t.check("inside: her shelves as she stocked them (one stack of 4 kugel, as models)", R.goods === 4, JSON.stringify(R));
     t.check("…no keys for the guest", !R.hots.includes("keys"), JSON.stringify(R.hots));
+    // 👀 shops2 stage 4: what the host does in her shop plays on the guest's screen (ctx.roomMemory — a room note)
+    await g(`(ctx.playershops.debug.enterShop(ctx.playershops.debug.frontById(${FJ}), "owner"), true)`);
+    if (await Hp.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "host inside her shop", 30000)) {
+      await Hp.frames(20);
+      await g(`ctx.playershops.look.oven(true)`);
+      const seen = await A.until(`ctx.playershops.look.debug.ovenOpen()`, "the oven on the guest's screen", 20000);
+      t.check("👀 the host bakes → the guest sees the oven open + glowing", seen, seen ? "" : JSON.stringify({ hostMem: await g(`!!(ctx.mp && ctx.mp.memoryOn && ctx.mp.memoryOn())`), hostRoom: await g(`ctx.playershops.look.debug.V() && ctx.playershops.look.debug.V().room`), guestRoom: await A.game(`ctx.playershops.look.debug.V() && ctx.playershops.look.debug.V().room`), guestRec: await A.game(`[...ctx.roomMemory.debug.REC.keys()]`) }));
+      await g(`ctx.playershops.look.oven(false)`);
+      await g(`(window.__interiors.room.leave(), true)`);
+      await Hp.until(`ctx.state === "footRun"`, "host out", 15000);
+    }
     await A.game(`(window.__interiors.room.leave(), true)`);
     await A.until(`ctx.state === "footRun"`, "guest out", 15000);
   }

@@ -20,7 +20,7 @@ export const WIN = {
     from: 0.1, to: 0.68,        // the night level (atmos 0..1) the first / the last house lights up at
     litShare: 0.84,             // the share of panes that light up at all (the rest: an empty room)
     tvShare: 0.11,              // houses with the TV on (a ground-floor pane)
-    bedShare: 0.34, bed: [15, 110],   // panes that go dark after this long at full night (s)
+    bedShare: 0.34, bed: [40, 280],   // panes that go dark after this long at full night (real s; ci/longday: full night ≈ 5.3 min, was ≈ 2 — ×2.6)
     R: 110, fadeR: 30,          // drawn within (m); faded out over the last fadeR
     max: 360,
 };
@@ -204,11 +204,17 @@ function pick() {
     m.instanceMatrix.needsUpdate = true;
 }
 
+/** Seconds of full night (the sky clock past 0.6, before the dark ends at 0.884) at clock c — the shared sky's bedtime. */
+export function worldFullT(c) { return c >= 0.6 && c < 0.884 && ctx.daytime ? ctx.daytime.realMinutes(0.6, c) * 60 : 0; }
 export function tickWindows(dt) {
     const night = L.night;
     const want = L.on && L.town && night > 0.03 && buildHouses();
     if (!want) { if (night < 0.6) WN.fullT = 0; windowsHide(); return; }      // (a new evening: bedtime starts over)
-    WN.fullT = night > 0.97 ? WN.fullT + dt : night < 0.6 ? 0 : WN.fullT;
+    // 🌍 online the night's clock is the WORLD's (the shared sky): how long it's been full night comes from it too, so two
+    //  friends on a street see the same windows go dark at bedtime (ci/samestreet — which panes light was already the house's)
+    const sky = ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.daytime && ctx.atmos && typeof ctx.atmos.clock === "number";
+    if (sky) WN.fullT = worldFullT(ctx.atmos.clock);
+    else WN.fullT = night > 0.97 ? WN.fullT + dt : night < 0.6 ? 0 : WN.fullT;
     WN.scanT -= dt;
     if (WN.scanT <= 0 || Math.abs(L.x - WN.sx) + Math.abs(L.z - WN.sz) > 8) { WN.scanT = 0.5; WN.sx = L.x; WN.sz = L.z; pick(); }
     const m = ensureMesh(), d = WN.data.array;

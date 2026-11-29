@@ -268,6 +268,7 @@ export function updateGhosts(dt, me, show) {
         g.obj.visible = true; g.shown = true; p.onScreen = true; shown++;
         g.obj.position.set(at.x, 0, at.z);
         g.obj.rotation.y = at.h;
+        p.drawnX = at.x; p.drawnZ = at.z;          // (where she's drawn on THIS screen — a honk scatters the pigeons there: life/pigeons.js)
         p.ws = at.x; p.wd = at.z;
         const mps = at.mps;
         // one emote system: a gesture (p.emG — the party's 8, party/emotes.js) → her walker plays its pose, its FIXED phrase
@@ -289,7 +290,7 @@ export function updateGhosts(dt, me, show) {
         if (g.person) {
             // her move (a roll, a slide, a vault, dancing…) the way friends see it — party/remote.js poseWalker
             const f = p.f;
-            poseWalker(g, g.person, dt, f && f[0] ? mps : Math.min(3, mps), f ? f[0] : 0, f ? f[2] / 10 : 0, p.waveT > 0);
+            poseWalker(g, g.person, dt, f && f[0] ? mps : Math.min(3, mps), f ? f[0] : 0, f ? f[2] / 10 : 0, p.waveT > 0, f && f.length > 3 ? f[3] : -1);
             if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(g.person, lookOf(p) ? null : p.hi, lookOf(p) ? null : p.hw);
         }
         for (const w of g.wheels) w.rotation.x += mps * dt / 0.34;

@@ -4,6 +4,7 @@
 // so the test can walk a whole year. Plus the per-day variety picker (a seeded shuffle: the shop, who's there, the signs).
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { WRONG_ADDRESS as WA, COMMENT_NIGHT as CN } from "./data.js";
+import { hourNow } from "../../core/daytime.js";
 
 /** Test knobs: { date (ISO / Date: "now"), wa / pcn (true / false: force on / off), hour (a fractional hour), shop }.
  *  dayOff: step the line-up through the rotation (days). */
@@ -27,7 +28,7 @@ try { if (typeof location !== "undefined") fromQuery(location.search); } catch (
 export const now = () => { const d = PD.force.date ? new Date(PD.force.date) : new Date(); if (PD.dayOff) d.setDate(d.getDate() + PD.dayOff); return d; };
 export const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 /** The hour, fractional (11:30 = 11.5). */
-export const fhour = (d = now()) => (PD.force.hour != null ? PD.force.hour : d.getHours() + d.getMinutes() / 60);
+export const fhour = (d = now()) => { if (PD.force.hour != null) return PD.force.hour; const g = PD.force.date ? null : hourNow(); return g != null ? g : d.getHours() + d.getMinutes() / 60; };   // (the hour of day off the game's clock — core/daytime.js)
 export function h01(s) {
     let h = 2166136261;
     for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); }

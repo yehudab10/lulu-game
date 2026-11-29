@@ -91,6 +91,8 @@ body.lulu-interior #hud .hud-top, body.lulu-interior #hud .hud-br, body.lulu-int
 body.lulu-interior #touch .pedals { display: none !important; }
 body.lulu-interior #stickZone span { visibility: hidden; }
 .int-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+/* (a phone held sideways: the chip lives in the LEFT slot — see the HUD chip below — left-aligned and a little smaller) */
+.hud-slot.left .int-chip { align-items: flex-start; transform: scale(.85); transform-origin: top left; }
 .int-title { background: rgba(43,27,46,.78); color: #FFE082; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 16px;
   letter-spacing: .04em; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
 .int-hint { background: rgba(255,248,238,.9); color: var(--ink); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 13px;
@@ -349,7 +351,10 @@ export class Room {
         set.add(this.lulu.obj);
 
         // HUD chip
-        const slot = H.hudSlot("center");
+        // (a phone held sideways: top-centre is where a centred Lulu's speech bubble floats — the chip goes to the left
+        //  slot under the hearts / coins instead, so it never covers a line; ci/safes' human-pace check)
+        const short = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+        const slot = H.hudSlot(short ? "left" : "center");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
         this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-hint">${this.hintHtml()}</div><div class="int-extra"></div>`;
@@ -518,7 +523,19 @@ export class Room {
         return ok;
     }
     burst(at, colors = CONFETTI, n = 14, speed = 2.4, size = 0.06) { this.particles.burst(at, colors, n, speed, size); }
-    bubble(text, at, secs, opts) { this.bubbles.say(text, at, secs, opts); }
+    /** A speech bubble in the room. The room's entry title card (a banner, top-centre) never shares the screen with
+     *  one (ci/roomtitle — the owner's biggest complaint is pop-ups on top of each other): when LULU speaks, the card
+     *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
+     *  gone (≤ 2.6 s, re-checked every 0.25 s). */
+    bubble(text, at, secs, opts, waited = 0) {
+        const cur = H.notifyState().banner;
+        if (cur && cur.key === "room" && !this.disposed) {
+            const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
+            if (hers) H.dropBanners(b => b.key === "room");
+            else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
+        }
+        this.bubbles.say(text, at, secs, opts);
+    }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
 
     /** Walk Lulu to a point (cutscene-style). Resolves on arrival (or after maxT). */
@@ -640,6 +657,7 @@ export class Room {
             if (q.post) q.post(q.p, dt, this.t, this);
         }
         if (this.def.tick) this.def.tick(this, dt);
+        if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
         // timers
         for (let i = this.timers.length - 1; i >= 0; i--) {
             const tm = this.timers[i];

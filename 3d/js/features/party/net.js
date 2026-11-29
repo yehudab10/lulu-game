@@ -86,10 +86,45 @@ export const N = {
     full: false, lost: false, hostSince: 0,
 };
 // clock
-const C = { off: 0, target: 0, synced: false, samples: [], nextPing: 0, nonce: 0, pend: new Map() };
+// 🕐 (ci/partyclock) Two sources, one timeline. With a relay that tells the time (below: SV, its clock measured on the
+// party's own socket, on this page and the host's): the party clock IS the relay's clock minus the host's base `wb`
+// (H.wb) — server-stamped, one hop to the relay instead of two to the host, and a busy host's frame can't skew it.
+// Otherwise (an old relay, ⚙️ online play off): the NTP-style echo against the host, the fastest round trip of the last
+// ten. Either way: while nothing timed is running (the lobby) the clock JUMPS to its best estimate; during an activity it
+// slews ≤ 5 % (never backwards). `settled` = synced + caught up (+ ≥ 4 echoes on the old path) — every snapshot carries
+// it (d.ck) and the host holds a start until every screen says so (index.js "getting everyone in sync…").
+const C = { off: 0, target: 0, synced: false, samples: [], nextPing: 0, nonce: 0, pend: new Map(), wb: null, hwb: null, world: false, settled: false, hostLive: false };
 export function clock() { return now() + C.off; }
 export const clockSynced = () => C.synced;
-export const clockInfo = () => ({ off: C.off, target: C.target, synced: C.synced, samples: C.samples.length, rtt: C.samples.length ? Math.min(...C.samples.map(s => s.rtt)) : -1 });
+export const clockSettled = () => C.settled;
+export const clockState = C;          // (tests: clockState.hold = true → this page never says it's settled)
+export const clockInfo = () => ({ srv: SV.synced, srvRtt: SV.rtt, srvPings: SV.sent, off: C.off, target: C.target, synced: C.synced, settled: C.settled, world: C.world, wb: N.isHost ? C.wb : C.hwb, samples: C.samples.length, rtt: C.samples.length ? Math.min(...C.samples.map(s => s.rtt)) : -1 });
+// The RELAY's clock, measured on the party's own socket (the relay answers any socket's "pi" with "po" + `st`, its ms —
+// server/world.mjs step 1): the fastest round trip of the last 5 minutes wins. 6 quick pings on each connect, one every
+// 0.4 s while this page's party clock hasn't settled, then one a minute (≈ 66 relay messages a player-hour). An older
+// relay never answers with `st` → null, and the party keeps the echo against the host.
+const SV = { off: 0, synced: false, samples: [], piN: 0, piAt: 0, piWall: 0, quick: 0, nextAt: 0, sent: 0, rtt: -1 };
+function srvSample(st, rtt, at) {
+    if (typeof st !== "number" || !isFinite(st) || !(rtt >= 0) || rtt > 5000) return;
+    const t = Date.now();
+    SV.samples.push({ off: st + rtt / 2 - at, rtt, at: t });
+    SV.samples = SV.samples.filter(x => t - x.at < 300000).slice(-12);
+    let best = null;
+    for (const x of SV.samples) if (!best || x.rtt < best.rtt) best = x;
+    SV.off = best.off; SV.rtt = best.rtt; SV.synced = true;
+}
+function srvPing(t) {
+    if (!N.connected || (SV.piAt && t - SV.piAt < 3000) || t < SV.nextAt) return;
+    SV.piAt = t; SV.piWall = Date.now(); SV.sent++;
+    rawSend({ t: "pi", n: "p" + (++SV.piN) });
+    SV.nextAt = t + (SV.quick > 0 || !C.settled ? 400 : 60000);
+    if (SV.quick > 0) SV.quick--;
+}
+/** The relay's clock (ms), measured well enough (≥ 3 round trips, the best under 250 ms) — else null. */
+function worldNow() {
+    if (!SV.synced || SV.samples.length < 3 || !(SV.rtt < 250)) return null;
+    return Date.now() + SV.off;
+}
 
 export function myName() { const n = shared.get().mpName; return NAMES.includes(n) ? n : NAMES[0]; }
 export function setMyName(n) { if (NAMES.includes(n)) shared.update(s => { s.mpName = n; }); N.urgent = true; }
@@ -112,7 +147,7 @@ export function start(code, host) {
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
         pending: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
     N.players.clear(); N.byRid.clear();
-    C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0;
+    C.synced = false; C.samples.length = 0; C.pend.clear(); C.nextPing = 0; C.hostLive = false;
     if (host) becomeHost(1, true);
     try { sessionStorage.setItem("luluParty", JSON.stringify({ code, at: Date.now() })); } catch (e) { /* fine */ }
     openSocket();
@@ -160,6 +195,9 @@ function onMessage(ev) {
         for (const p of m.peers || []) { peerJoined(p.id, p.name); if (p.d) applySnap(p.id, p.d, true); }
         N.urgent = true;
         emit("party:status", { connected: true });
+        SV.quick = 6; SV.nextAt = 0; SV.piAt = 0;                   // (a few quick pings to learn the relay's clock)
+    } else if (m.t === "po") {
+        if (SV.piAt && m.n === "p" + SV.piN) { const rtt = now() - SV.piAt; SV.piAt = 0; srvSample(m.st, rtt, SV.piWall + rtt); }
     } else if (m.t === "+") peerJoined(m.id, m.name);
     else if (m.t === "s") applySnap(m.id, m.d, false);
     else if (m.t === "-") {
@@ -206,6 +244,7 @@ function applySnap(rid, d, hello) {
     if (!hello) p.lastRecv = now();
     else p.lastRecv = now() - 1500;   // a hello replay may be old: not "fresh" until a live packet arrives
     p.cs = !!d.cs;
+    p.ck = d.ck === 1 ? 1 : d.ck === 0 ? 0 : null;              // (her clock settled; null = an older page that doesn't say)
     if (typeof d.n === "string" && NAMES.includes(d.n)) p.n = d.n;
     if (typeof d.sk === "string") p.sk = d.sk.slice(0, 16);
     if (typeof d.hn === "string") p.hn = d.hn.slice(0, 16);
@@ -226,7 +265,7 @@ function applySnap(rid, d, hello) {
         p.helloPose = { s: d.p[0] / 10, d: d.p[1] / 100 };
     }
     // host state
-    if (d.H && typeof d.H.e === "number") hostSnap(p, d.H, hello);
+    if (d.H && typeof d.H.e === "number") { p.lastH = now(); hostSnap(p, d.H, hello); }
     // reliable events → me if I host
     if (N.isHost && Array.isArray(d.ev)) for (const e of d.ev) hostEvent(d.u, e);
     // broadcasts
@@ -275,6 +314,8 @@ function hostSnap(p, H, hello) {
         const mine = H.ak[N.uid];
         if (typeof mine === "number") N.pending = N.pending.filter(ev => ev.n > mine);
     }
+    C.hwb = typeof H.wb === "number" && isFinite(H.wb) ? H.wb : null;      // (the host's world base: online, the party clock is the world's)
+    if (!hello) C.hostLive = true;          // (a LIVE packet from the host — not the relay's hello replay of an old one)
     if (!hello && Array.isArray(H.cr) && typeof H.ct === "number") {
         const t1 = now();
         for (const r of H.cr) {
@@ -286,7 +327,7 @@ function hostSnap(p, H, hello) {
         }
     }
     if (was !== p.uid) {
-        C.samples.length = 0; C.nextPing = 0; C.pend.clear();   // re-sync against the new host's clock (we keep slewing meanwhile)
+        C.samples.length = 0; C.nextPing = 0; C.pend.clear(); C.settled = false; C.hostLive = !hello;   // re-sync against the new host's clock (we keep slewing meanwhile)
         N.replies = [];
         emit("party:host", { host: p.uid });
     }
@@ -301,20 +342,48 @@ function clockSample(t0, tRecv, tSend, t1) {
     while (C.samples.length > 10) C.samples.shift();
     let best = null;
     for (const s of C.samples) if (now() - s.at < 60000 && (!best || s.rtt < best.rtt)) best = s;
+    if (C.world) return;                                        // (the world clock leads: the echoes are only the fallback)
     C.target = best.off;
     if (!C.synced) { C.off = C.target; C.synced = true; emit("party:synced", {}); }
 }
+/** Each frame: pick the source, set the target, catch up (a jump while nothing timed runs, else a ≤ 5 % slew). */
 function slewClock(dtMs) {
-    if (!C.synced || N.isHost) return;
+    const w = worldNow();
+    if (N.isHost) {
+        // the host's timeline: online, pinned to the world clock by a base taken from its own clock (no jump)
+        if (w != null && C.wb == null && C.synced) C.wb = Math.round(w - clock());
+        C.world = w != null && C.wb != null;
+        if (C.world) C.target = w - C.wb - now(); else C.target = C.off;
+    } else {
+        // (only once a LIVE packet from the host is in: synced on the hello's replay alone, she followed an old activity state
+        //  before the host's live one arrived — the echo path never could: its reply rides a live packet)
+        C.world = w != null && C.hwb != null && C.hostLive;
+        if (C.world) {
+            C.target = w - C.hwb - now();
+            if (!C.synced) { C.off = C.target; C.synced = true; emit("party:synced", {}); }
+        }
+    }
+    if (!C.synced) { C.settled = false; return; }
     const err = C.target - C.off;
-    if (Math.abs(err) > 1500) { C.off = C.target; return; }   // a stranger host clock: jump once
-    const max = Math.max(0.5, dtMs * 0.05);                     // ≤ 5 % slew: monotonic, invisible
-    C.off += Math.max(-max, Math.min(max, err));
+    const free = !N.A || N.A.k === "lobby";                     // nothing timed is running: catch up at once
+    if (free || Math.abs(err) > 1500) C.off = C.target;         // (> 1.5 s: a stranger host clock — jump once)
+    else {
+        const max = Math.max(0.5, dtMs * 0.05);                 // ≤ 5 % slew: monotonic, invisible
+        C.off += Math.max(-max, Math.min(max, err));
+    }
+    C.settled = !C.hold && Math.abs(C.target - C.off) < 3 && (N.isHost || C.world || C.samples.length >= 4);   // (C.hold: tests)
+}
+/** Every screen in the party says its clock has settled (an older page that doesn't say counts as settled). */
+export function allSettled() {
+    if (!C.settled) return false;
+    for (const u of members()) { if (u === N.uid) continue; const p = N.players.get(u); if (p && p.ck === 0) return false; }
+    return true;
 }
 
 // ── host ─────────────────────────────────────────────────────────────────
 function becomeHost(epoch, fresh) {
     N.isHost = true; N.host = N.uid; N.epoch = epoch; N.hostSince = now();
+    C.wb = null;                                                   // (re-based on the world clock next frame, from MY timeline)
     if (fresh) {
         C.off = 1000 - now(); C.target = C.off; C.synced = true;   // party time starts at 1 s
         N.roster = [N.uid];
@@ -400,7 +469,11 @@ export function othersHere(quietMs = 75000, leftMs = 20000) {
 export function hostAlive() {
     if (N.isHost) return true;
     const h = N.host && N.players.get(N.host);
-    return !!h && !h.left && now() - h.lastRecv < 4000 + ((h.f & 16) ? 20000 : 0);
+    // (…and still HOSTING: the host's packets carry H. The host who reloads comes back with the same uid but a blank page that
+    //  doesn't host — the others kept waiting for her, she waited for a host: stuck on the lobby screen, nobody leading.
+    //  ci/friendsfix — friendshunt)
+    const grace = 4000 + ((h && (h.f & 16)) ? 20000 : 0);
+    return !!h && !h.left && now() - h.lastRecv < grace && now() - (h.lastH || 0) < grace;
 }
 
 // ── the per-frame tick ───────────────────────────────────────────────────
@@ -417,13 +490,14 @@ export function tick() {
         if ((p.left && t - p.leftAt > 30000) || t - p.lastRecv > 90000) { N.players.delete(uid); emit("party:player", { p, gone: true }); }
     }
     if (!N.connected) return;
+    srvPing(t);
     electHost(t);
     if (N.isHost) hostTick(t);
     // clock pings to the host
     if (!N.isHost && N.host && t >= C.nextPing) {
         C.nonce++;
         N.ping = C.nonce;          // stamped when it actually goes out (sendSnap)
-        C.nextPing = t + (C.samples.length < 6 ? 500 : 3000);
+        C.nextPing = t + (C.samples.length < 6 || !C.settled ? 400 : 3000);
         N.urgent = true;
     }
     // snapshot schedule
@@ -473,7 +547,7 @@ function sendSnap(t) {
     N.sends.push(t);
     N.urgent = false;
     const pr = N.profile;
-    const d = { pv: PV, u: N.uid, si: N.si, q: ++N.seq, t: Math.round(clock()), cs: C.synced ? 1 : 0,
+    const d = { pv: PV, u: N.uid, si: N.si, q: ++N.seq, t: Math.round(clock()), cs: C.synced ? 1 : 0, ck: C.settled ? 1 : 0,
         n: pr.n || myName(), sk: pr.sk, hn: pr.hn, m: N.mode, f: N.flags, a: N.A.id | 0 };
     if (pr.hc) d.hc = pr.hc;
     if (pr.hs) d.hs = pr.hs;
@@ -499,6 +573,7 @@ function sendSnap(t) {
     }
     if (N.isHost) {
         const H = { e: N.epoch, r: N.roster, A: N.A, ak: N.acks };
+        if (C.world && C.wb != null) H.wb = C.wb;
         if (N.replies.length) { H.cr = N.replies.splice(0, 8); H.ct = Math.round(clock() * 10) / 10; }
         d.H = H;
     }

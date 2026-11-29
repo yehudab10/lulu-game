@@ -439,6 +439,12 @@ function build(rt) {
     K.box(0.7, 1.05, 2.4, "#00897B", SNACK.x, 0.52, SNACK.z).box(0.8, 0.06, 2.5, "#FFE082", SNACK.x, 1.07, SNACK.z);
     K.box(0.45, 0.35, 0.5, "#B0BEC5", SNACK.x, 1.27, SNACK.z - 0.6, { metal: 0.6 }).box(0.36, 0.06, 0.4, "#D4A055", SNACK.x, 1.2, SNACK.z - 0.6);
     col("snack", SNACK.x - 0.4, W, SNACK.z - 1.25, SNACK.z + 1.25);
+    // two chrome stools at the snack bar (merged into the room: no extra draws — ci/roomuse makes them seats, index.js)
+    for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
+        const x = SNACK.x - 0.78, z = SNACK.z + dz;
+        K.box(0.07, 0.66, 0.07, "#B0BEC5", x, 0.33, z).box(0.36, 0.09, 0.36, "#E65100", x, 0.7, z).box(0.3, 0.03, 0.3, "#B0BEC5", x, 0.015, z);
+        col("stool" + i, x - 0.2, x + 0.2, z - 0.2, z + 0.2);
+    }
     rt.person("rivky", RIVKY.key, { x: SNACK.x + 0.6, z: SNACK.z + 0.3, ry: -Math.PI / 2 }, { name: RIVKY.name, colors: RIVKY.colors });
     const menu = canvasPlane(rt.set, 2.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, `🥔 KNISH · ${TUNE.knishPrice}\n(steadies the hand)`, w / 2, h / 2, Math.round(h / 4.2), "#BF360C", { maxW: w * 0.92 }); }, { px: 512 });
     menu.mesh.position.set(W / 2 - 0.12, 2.3, SNACK.z); menu.mesh.rotation.y = -Math.PI / 2; rt.add(menu.mesh);
