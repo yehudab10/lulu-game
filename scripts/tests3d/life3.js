@@ -112,6 +112,9 @@ module.exports = {
       await t.frames(40);
       I = await info();
       t.check("late at night some of them go dark (bedtime)", I.windows.lit < lit0 && I.windows.lit > 0, `${lit0} → ${I.windows.lit}`);
+      // 🌍 online the bedtime clock is the shared sky's (ci/samestreet): seconds since full night, read off the world's clock
+      const ft = await t.L(`import("./js/features/life/windows.js").then(m => [m.worldFullT(0.5), m.worldFullT(0.6), +m.worldFullT(0.7).toFixed(2), +(__lulu3d.ctx.daytime.realMinutes(0.6, 0.7) * 60).toFixed(2), m.worldFullT(0.95)])`);
+      t.check("🌍 online the windows' bedtime runs on the shared sky (seconds since full night from the world's clock)", ft[0] === 0 && ft[1] === 0 && ft[2] === ft[3] && ft[2] > 60 && ft[4] === 0, JSON.stringify(ft));
       // morning: all gone
       await clock("morning"); await t.frames(30);
       I = await info();
