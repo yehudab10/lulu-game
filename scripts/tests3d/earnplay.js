@@ -292,7 +292,14 @@ function install() {
       if (!B.cfg || B.mode === "idle" || B.mode === "done") return;
       try {
         const card = document.querySelector("#screenCard");
-        if (card && card.offsetParent !== null && !/^(playing|footRun|interior)$/.test(ctx.state)) { const b = card.querySelector("button.btn, button"); if (b) b.click(); }
+        if (card && card.offsetParent !== null && !/^(playing|footRun|interior)$/.test(ctx.state)) { const b = card.querySelector("button.btn, button"); if (b) b.click(); return; }
+        // a dialogue (the jail's cell menu, court, a cop at the window): the first choice, else ✕ to the next line — so an
+        // arrest costs the bot its time in custody like a player, never the whole run
+        if (document.querySelector("#dialog.open") || /^law/.test(ctx.state)) {
+          const opt = [...document.querySelectorAll("#dialog .opt")].find(o => o.style.visibility !== "hidden" && o.offsetParent !== null);
+          if (opt) opt.click();
+          else if (window.__btn) { window.__btn(0, 1); setTimeout(() => window.__btn(0, 0), 120); }
+        }
       } catch (e) { }
     }, 1500);
     B.go0 = B.go;
