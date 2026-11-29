@@ -57,7 +57,7 @@ function atmScreen(sp, coins) {
 addUse({ id: "atm", short: "ATM", label: "🏧 CHECK BALANCE", find: atmSpot, act(c) {
     const coins = Math.floor(wallet.coins || 0);
     let lit = false;
-    useAt(c, { g: "tap", at: 0.3, dur: 2.6,
+    useAt(c, { g: "reach", at: 0.3, dur: 2.6, kind: "screen",
         beat(t) { if (!lit && t > 0.7) { lit = true; atmScreen(c.sp, coins); } },
         end(o) {
             if (atmMesh) atmMesh.removeFromParent();
@@ -85,7 +85,7 @@ addUse({ id: "luck", short: "RUB", label: "🚐 RUB FOR LUCK", find: luckSpot, a
     const inX = c.cw.x + c.ux * (c.r - 0.7), inZ = c.cw.z + c.uz * (c.r - 0.7);
     const go = { x: inX, z: inZ, px: c.px, pz: c.pz };
     let said = false;
-    useAt(go, { g: "rub", at: 0.55, dur: 2.4, code: 14,
+    useAt(go, { g: "rub", at: 0.55, dur: 2.4, kind: "rub",
         beat(t, o) { if (!said && t > 1.2) { said = true; say(o, pick(LLUCK)); } },
         end(o) {
             if (!o) return;
@@ -110,7 +110,7 @@ function statueSpot() {
     return { x: at.x, z: at.z, px: a.x, pz: a.z };
 }
 addUse({ id: "salute", short: "SALUTE", label: "🫡 SALUTE", find: statueSpot, act(c) {
-    useAt(c, { g: "salute", at: 0.3, dur: 1.9,
+    useAt(c, { g: "salute", at: 0.3, dur: 1.9, kind: "salute",
         end(o) {
             if (!o) return;
             if (Math.random() < 0.7) say(o, pick(LSAL));

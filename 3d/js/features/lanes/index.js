@@ -16,6 +16,7 @@
 // Save: store("lanes") { best, games, strikes, shirt, trophy, knishDay } (in the 💾 save code with the rest of the 3D save).
 // Pays: NOTHING. The lane (and the shoes) is a small sink; a first 200+ game → the LANES bowling shirt (features/clothes)
 // + a badge; her best on the board with her username. Dina's mode: never here (no Lulu).
+import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { pick } from "../interiors/engine.js";
@@ -177,6 +178,41 @@ async function shimmyTalk(rt) {
     await goBowl(rt);
 }
 
+// ── ✋ the things to use (ci/roomuse — the owner: "if there's any items or props that Lulu could use… make them usable
+//    with animation"): the orange benches behind each pair of lanes (sit, facing the lanes) and two stools at Rivky's
+//    snack bar (new: a chrome stool that turns a little when she sits). features/usables does the rest (one ✋, her pose,
+//    friends see her sitting, ci/earn's capped first go). ──
+function useThings(rt) {
+    const U = ctx.usables;
+    if (!U || !U.attach) return;
+    const BENCH_Z = 4.4;
+    [laneX(1) + 0.875, laneX(3) + 0.875].forEach((bx, b) => {
+        for (const s of [-1, 1]) {
+            const x = bx + s * 0.85;
+            U.attach(rt, { id: `bench${b}${s > 0 ? "R" : "L"}`, kind: "sit", what: "bench", x, z: BENCH_Z - 0.75, r: 0.7, seat: { x, z: BENCH_Z - 0.02, ry: Math.PI }, col: b ? "benchB" : "benchA" });
+        }
+    });
+    // the ball returns: ✋ she hefts a house ball (ONE shared ball, drawn only while it's in her hands: the room stays at
+    // its draw budget — it rises off the return and settles back)
+    const ball = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.11, 16, 12)), rt.own(new THREE.MeshStandardMaterial({ color: "#26A69A", roughness: 0.25, metalness: 0.1 })));
+    ball.visible = false; rt.add(ball);
+    [laneX(1) + 0.875, laneX(3) + 0.875].forEach((x, b) => {
+        U.attach(rt, { id: "ball" + b, kind: "take", what: "ball", label: "🎳 Heft a house ball", x, z: 3.16, r: 0.65,
+            onUse: (r, u, s, remote) => {
+                if (remote) return;
+                ball.material.color.set(b ? "#7E57C2" : "#26A69A"); ball.position.set(x, 0.79, 2.75); ball.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(ball, { "position.y": 1.15 }, { dur: 0.35, ease: "out", yoyo: true, key: "heft" });
+                r.timers.push({ once: true, t: 0.8, gate: false, fn: () => { ball.visible = false; } });
+                if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6);
+            } });
+    });
+    // the snack bar's two stools (room.js builds them into the merged room)
+    for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
+        const x = SNACK.x - 0.78, z = SNACK.z + dz;
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
+    }
+}
+
 // ── the room's own setup (room.js builds the place; this adds the people + the spots) ──
 V.build = rt => {
     G.game = null; G.joining = false; G.done = false; LG.streak = 0;
@@ -193,6 +229,7 @@ V.build = rt => {
         rt.hot({ id: "lane" + k, x: laneX(k), z: APPROACH_Z + 1.0, r: 1.0, label: () => laneLabel(k), action: r => laneSpot(r, k),
             enabled: () => (G.game && G.game.lane === k) || !!joinable(k) });
     }
+    useThings(rt);
     // the camera at her lane (the room's own camera otherwise)
     const base = rt.updateCamera.bind(rt);
     rt.updateCamera = (dt, snap) => (G.cam && G.game ? laneCamera(rt, dt, snap) : base(dt, snap));

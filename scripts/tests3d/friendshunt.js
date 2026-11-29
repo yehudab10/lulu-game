@@ -147,4 +147,21 @@ async function body(t, pages) {
   console.log("   signal drop:", JSON.stringify({ before, after }));
   t.check("the signal drops for ~8 s: everyone back in the same group, nobody alone in a ghost group", rec && !after.some(p => p.active && p.n === 1), JSON.stringify({ before, after }));
   for (const P of all) await seg("the signal dropped", P);
+
+  // ── A is arrested (in town, a cell in the precinct) → C joins her → C lands on foot outside the precinct ──
+  await C.game(`(ctx.group.leave(), true)`);
+  await C.until(`!ctx.party.active`, "C: steps out of the group", 30000);
+  await A.game(`(ctx.law && ctx.law.hold && ctx.law.hold(0), true)`);
+  await A.game(`ctx.law.arrest(["JAYWALKING WITH INTENT"], { skipCinematic: true })`);
+  if (await A.until(`ctx.state === "lawJail"`, "A: in a cell", 60000)) {
+    const held = await A.game(`ctx.civic.place && Object.assign({}, ctx.civic.place)`);
+    await A.frames(30);
+    const aUidNow = await A.game(`ctx.party.uid`);
+    await C.game(`ctx.party.join(${JSON.stringify(code)}, { with: ${JSON.stringify(aUidNow)} })`);
+    const inC = await C.until(`ctx.party.connected && !ctx.party.joining && ctx.state === "footRun" && ctx.foot.phase === "walk" && ctx.town.active`, "C: joined, out on foot in a town", 120000);
+    await C.frames(60);
+    const cAt = await C.game(`(() => { const sp = ctx.civic.spot("precinct"), f = ctx.foot.pos; return { town: ctx.town.id, d: sp && f ? +Math.hypot(sp.x - f.x, sp.z - f.z).toFixed(1) : -1 }; })()`);
+    console.log("   join a friend in jail:", JSON.stringify({ held, cAt }));
+    t.check(`joining a friend IN A CELL → on foot outside her precinct (${cAt.d} m from its door)`, inC && !!held && cAt.town === held.id && cAt.d >= 0 && cAt.d < 8, JSON.stringify({ held, cAt }));
+  }
 }

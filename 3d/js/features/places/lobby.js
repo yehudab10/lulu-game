@@ -84,6 +84,8 @@ export const lobbyDef = defineInterior({
                 return rt.say("Courtroom 2B", lines ? pick(lines) : doorsLine(), { emoji: "⚖️", color: "#4E342E" });
             } });
         rt.hot({ id: "fountain", spot: "fountain", r: 1.2, label: "💧 The water fountain", action: rt => rt.say("Lulu", fountainLine(), { emoji: "💧", color: "#0277BD" }) });
+        // ✋ the free end of the far hallway bench (ci/roomuse — features/usables: sit and wait for your case like everyone)
+        if (ctx.usables && ctx.usables.attach) ctx.usables.attach(rt, { id: "bench", kind: "sit", what: "bench", x: 2.2, z: 2.75, r: 0.6, seat: { x: 2.2, z: 1.9, ry: 0 }, col: "bench1" });
         rt.hot({ id: "detector", spot: "detector", r: 1.0, label: "🚨 Walk through the metal detector", action: async rt => {
             d.beepT = 1.2;
             emit("stat", { id: "placesBeeps", n: 1 });

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { toLocal, toWorld, wH } from "../town/plan.js";
-import { addUse, facing, footF, U, pose } from "./index.js";
+import { addUse, facing, footF, U, pose, cue } from "./index.js";
 
 const SAVE = store("useit", { best: 0, skips: 0 });
 const LINES = { 1: ["Plop.", "That was a throw. Technically."], 3: ["Three! Respectable.", "Not bad, not bad."], 5: ["FIVE! Did anyone SEE that?!", "I've still got it."], 6: ["SIX. I should go pro.", "Somebody film this next time."] };
@@ -66,7 +66,7 @@ function skip(c) {
                     const hp = hops[k], f = tt / hp.dur, lx = hp.x0 + (hp.x1 - hp.x0) * f;
                     const y = (hp.y0 * (1 - f)) + 4 * hp.h * f * (1 - f) + 0.03;
                     toWorld(lx, lz, _w); stone.position.set(_w.x, y, _w.z); stone.visible = true;
-                    if (k > 0 && k >= splashed) { splashed = k + 1; ring(hops[k].x0); }        // (a ripple at each touch)
+                    if (k > 0 && k >= splashed) { splashed = k + 1; ring(hops[k].x0); cue("plop"); }        // (a ripple at each touch)
                 } else if (stone.visible) { stone.visible = false; ring(hops[hops.length - 1].x1, true); }
             }
             for (const R of rings) { R.t += dt; const s = 0.3 + R.t * (R.big ? 1.6 : 1.1); R.m.scale.set(s, 1, s); R.m.material.opacity = Math.max(0, 0.7 - R.t * 0.55); }

@@ -63,7 +63,7 @@ function spot() {
 }
 addUse({ id: "fountain", short: "DRINK", label: "💧 TAKE A DRINK", find: spot, act(c) {
     let said = false;
-    useAt(c, { g: "place", at: 0.25, dur: 2.2, code: 14,
+    useAt(c, { g: "place", at: 0.25, dur: 2.2, kind: "drink",
         beat(t, o) {
             const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
             if (L && t > 0.55 && t < 1.7 && L.acting !== "place") L.act("place", 1.3);          // (bent to it a while)

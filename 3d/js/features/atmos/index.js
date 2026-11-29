@@ -1,7 +1,7 @@
 // features/atmos — ATMOSPHERE: time of day, weather and ambient life.
 //
 //   🌅 Cruise has a day: morning → noon → golden hour → sunset → night → dawn, one
-//      cycle ≈ 9 minutes (the clock is saved, so the next drive picks up where you
+//      cycle ≈ 30 minutes — a long dusk, a short night: core/daytime.js SPLIT (the clock is saved, so the next drive picks up where you
 //      left off). Sun angle + colour, hemi light, sky and fog all follow it, blended
 //      OVER the journey's per-leg palette (noon = the leg's own look). At night:
 //      headlights (a real spot light on medium/high + a fake beam on the road),
@@ -32,9 +32,9 @@ import { lightsBoot, lightsTick, lightsHide, lightsInfo, syncLamps } from "./lig
 import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
 import * as sfx from "./sfx.js";
+import { advance as dayAdvance } from "../../core/daytime.js";
 import { snapshotLook, look, dress, undress } from "./dress.js";
 
-const DAY_SECONDS = 540;
 const saved = store("atmos", { clock: TIMES.morning });
 S.clock = typeof saved.clock === "number" ? ((saved.clock % 1) + 1) % 1 : TIMES.morning;
 
@@ -112,7 +112,7 @@ function tick(dt) {
     } else if (W.party) { W.party = false; W.forced = false; W.sky = null; }
     if (own && ctx.G.atmosClear) { if (W.kind !== "clear" && !W.forced) startWeather("clear"); W.t = Math.max(W.t, 30); }
     if (!sky && !own && mode === "cruise" && S.dt && !frozen && (st === "playing" || st === "footRun" || st === "intro" || st === "wrecked")) {
-        S.clock = (S.clock + S.dt / DAY_SECONDS) % 1;
+        S.clock = dayAdvance(S.clock, S.dt);        // (core/daytime.js: ~30 real minutes a day, a short night)
         saveT += S.dt;
         if (saveT > 5) { saveT = 0; saved.clock = S.clock; saveSoon(); }
     }

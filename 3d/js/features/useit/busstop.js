@@ -7,8 +7,10 @@ import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { TT, loopAt, loopEta } from "../openworld/towntraffic.js";
-import { addUse, useAt, U, footF, pose, TUNE } from "./index.js";
+import { addUse, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 
+// seat ids for other screens (ctx.foot.pose props are 0–4095): the stops' seats, the bus itself
+export const SEAT_STOP = 3600, SEAT_BUS = 3700;
 const B = { key: null, shelters: [], asked: false, lastT: 0, riding: null };
 const LSIT = ["Next bus in {t}. Allegedly.", "Line 18. Every few minutes. In theory.", "Bus stop people-watching. Elite.", "{t}. I can wait. I'm patient. I'm not patient."];
 const LRIDE = ["Free ride! The People's Bus.", "Window seat. Living the dream.", "Next stop: wherever this goes."];
@@ -52,7 +54,7 @@ function ensure() {
         ctx.scene.add(obj);
         const sh = { k, obj, tt, can, tex, x: p.x, z: p.z, rot, last: "" };
         const seat = local(sh, 0, -1.15);
-        sh.seat = { x: seat.x, z: seat.z, rot, kind: "bench", id: 5000 + k, label: "🚏 SIT AT THE BUS STOP", first: "busStop", firstText: "Your first wait at a bus stop",
+        sh.seat = { x: seat.x, z: seat.z, rot, kind: "bench", id: SEAT_STOP + k, label: "🚏 SIT AT THE BUS STOP", first: "busStop", firstText: "Your first wait at a bus stop",
             onSit: (b, L) => { if (L && ctx.foot.say && Math.random() < 0.7) ctx.foot.say(L.obj, pick(LSIT).replace("{t}", fmt(eta(k))), 2.6); } };
         B.shelters.push(sh);
     });
@@ -123,8 +125,8 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
                 L.face(b.c.x, b.c.z, dt, 8);
                 L.update(dt, { walk: 1.3 });
                 if (t > 0.8) {
-                    phase = "ride"; o.visible = false;
-                    pose(11, { prop: 5100 });
+                    phase = "ride"; o.visible = false; cue("hiss");
+                    pose(11, { prop: SEAT_BUS });
                     emit("useit:bus", { from: c.from });
                     if (ctx.earn && ctx.earn.first) ctx.earn.first("bus", "Your first ride on the city bus");
                 }
@@ -158,8 +160,8 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
         abort() { end(L.obj); },
     });
 } });
-// (on other screens: a friend's seat 5100 = the bus, wherever it is there)
-if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => { if (id !== 5100) return null; const b = busNow(); return b ? { x: b.c.x, y: 0, z: b.c.z, h: b.c.h } : null; });
+// (on other screens: a friend's seat SEAT_BUS = the bus, wherever it is there)
+if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => { if (id !== SEAT_BUS) return null; const b = busNow(); return b ? { x: b.c.x, y: 0, z: b.c.z, h: b.c.h } : null; });
 
 export const busDebug = { B, busLoop, busNow, ensure, eta, door, rideSpot, clockS };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.bus = busDebug;
