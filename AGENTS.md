@@ -551,8 +551,8 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   card (the only one left). Restart is only in the pause menu while driving (not on foot). A party still starts at the
   grid (`ci/hangout` owns that); the start at home is solo.
 
-- `community`'s "boxed in again" (the hold-cops step) is a THIN MARGIN, not a bug (ci/animate, 2026-11-29: failed 2 of 4 runs,
-  locally and on CI, with and without the animated Lulu): the pursuing Shomrim Crown Vic parks ~7.2 m from her
+- `community`'s "boxed in again" (the hold-cops step) is a THIN MARGIN, not a bug (ci/animate, 2026-11-29: failed 2 of 4 runs with the animated Lulu,
+  locally and on CI; it passed with `?look=0` and on other branches): the pursuing Shomrim Crown Vic parks ~7.2 m from her
   (`fleet.js` › pursue `gapWant -7` + the lane gap's 6.5 m) and the hold needs `near < 7.5` (`shomrim.js` › tickShomrim) —
   0.3 m of slack, so a car that settles at 7.6 m never boxes her in → "boxed in again" + "the cops come" time out. Its code
   never looks at her car's size. Re-run once before blaming your change; the fix belongs to community (widen the hold to ~8.5 m
