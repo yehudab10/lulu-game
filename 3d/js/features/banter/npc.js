@@ -266,7 +266,8 @@ export function clearPeds() { for (const P of peds) if (P.on) despawnPed(P); }
 function updatePeds(dt, live) {
     if (pedModels !== 2) return;
     const car = ctx.car;
-    if (live && !(ctx.party && ctx.party.active)) {      // (a 🎉 party's walkers come from the seed: roadevents)
+    // (a 🎉 party's walkers — and the 🌍 shared highway's online — come from the seed: roadevents' smallsAt)
+    if (live && !(ctx.party && (ctx.party.active || (ctx.party.worldRoad && ctx.party.worldRoad() && ctx.enabled("roadevents"))))) {
         pedT -= dt;
         if (pedT <= 0) { pedT = 9 + Math.random() * 13; if (car.speed > 5 && peds.filter(x => x.on).length < 2) spawnPed(); }
     }

@@ -209,8 +209,10 @@ function planAhead() {
     }
 }
 
+/** A 🎉 party — or the 🌍 shared highway online (features/party worldBoards) — hangs its own boards from the seed. */
+const seededBoards = () => !!(ctx.party && (ctx.party.active || (ctx.party.worldBoards && ctx.party.worldBoards())));
 on("chunk:build", ({ chunk, s0, s1 }) => {
-    if (ctx.party && ctx.party.active) return;     // a party places its own (seeded, identical on every screen) via placeAt
+    if (seededBoards()) return;     // a party places its own (seeded, identical on every screen) via placeAt
     for (let i = plan.length - 1; i >= 0; i--) {
         const p = plan[i];
         if (p.s < s0 || p.s >= s1) continue;
@@ -241,7 +243,8 @@ export function tickBillboards(dt) {
         if (G) G.lampMat.emissiveIntensity = 0.3 + n * 3.4;
     }
     if (!ctx.enabled("banter") || (ctx.state !== "playing" && ctx.state !== "intro")) return;
-    if (!(ctx.party && ctx.party.active)) planAhead();     // a 🎉 party hangs its own (seeded, features/party) — no dice here
+    if (!seededBoards()) planAhead();     // a 🎉 party / the world road hangs its own (seeded, features/party) — no dice here
+    else if (plan.length) resetPlan();    // (went online: drop the spots booked for her own)
     // Lulu reads them as she goes by
     const car = ctx.car;
     for (const b of active) {

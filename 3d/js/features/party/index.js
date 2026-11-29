@@ -48,7 +48,7 @@ import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
-import { signTexture, lapWorld } from "../../world.js";
+import { signTexture, lapWorld, LAP } from "../../world.js";
 import { models, instanced } from "../../models.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
@@ -674,7 +674,7 @@ function checkerTex(text) {
 function clearProps() { for (const p of P.props) { p.g.removeFromParent(); try { p.dispose(); } catch (e) { /* fine */ } } P.props.length = 0; }
 
 // ── billboards from the party seed (banter hangs them; we pick the spots) ─
-const BB = { plan: new Map(), mine: [] };
+const BB = { plan: new Map(), mine: [], world: false, wT: 0 };
 function bbReset() { bbClear(); }
 function bbClear() {
     const w = ctx.world;
@@ -686,27 +686,51 @@ function bbReserveAhead(upto, from = ctx.car ? ctx.car.s : 0) {
     if (!ctx.banter || !ctx.banter.billboardAt || !ctx.world) return;
     const ids = ctx.banter.staticAds ? ctx.banter.staticAds() : [];
     if (!ids.length) return;
-    const seed = NET.worldSeed(), w = ctx.world;
+    const W = BB.world, seed = W ? 0xB111B0A5 : NET.worldSeed(), w = ctx.world, NCH = Math.round(LAP / 200);
     const k0 = Math.max(2, Math.floor((from - 200) / 200));
     for (let k = k0; k <= Math.floor(upto / 200); k++) {
         if (BB.plan.has(k)) continue;
+        // (🌍 the world road: the chunk's place on the LAP — the same board at the same lap metre for everyone, all day)
+        const kh = W ? ((k % NCH) + NCH) % NCH : k;
         let plan = null;
-        if (h01(seed, k) < 0.34) {
-            let s = k * 200 + 40 + h01(seed + 1, k) * 120;
-            const side = h01(seed + 2, k) < 0.5 ? -1 : 1;
+        if (h01(seed, kh) < 0.34) {
+            let s = k * 200 + 40 + h01(seed + 1, kh) * 120;
+            const side = h01(seed + 2, kh) < 0.5 ? -1 : 1;
             if (side > 0) { const m = ((s % 46) + 46) % 46; if (m < 17) s += 17 - m; else if (m > 29) s += 46 - m + 17; }
             if (!w.isReserved(s, side * 17.5, 12)) {
                 w.reserve(s - 10, s + 10, side, 12.4, 27);
                 const res = w.reserved[w.reserved.length - 1];
                 BB.mine.push(res);
-                plan = { s, side, id: ids[Math.floor(h01(seed + 3, k) * ids.length)] };
+                plan = { s, side, id: ids[Math.floor(h01(seed + 3, kh) * ids.length)] };
             }
         }
         BB.plan.set(k, plan);
     }
 }
+// 🌍 shared everything (golden rule 11 (a), 0 messages): online on the shared highway the billboards come from the world's
+// seed + the lap metre too (banter stands its random planner down — ctx.party.worldBoards), so two strangers driving past
+// the same spot read the same joke. Off again → her own boards (banter plans as before).
+ctx.party.worldBoards = () => BB.world;
+ctx.party.worldBoards.debug = BB;
+/** The world's board at chunk k (pure: before any spot reservation) → { s, side, id } | null. */
+ctx.party.worldBoardAt = k => {
+    const ids = ctx.banter && ctx.banter.staticAds ? ctx.banter.staticAds() : [];
+    const NCH = Math.round(LAP / 200), kh = ((k % NCH) + NCH) % NCH, seed = 0xB111B0A5;
+    if (!ids.length || h01(seed, kh) >= 0.34) return null;
+    let s = k * 200 + 40 + h01(seed + 1, kh) * 120;
+    const side = h01(seed + 2, kh) < 0.5 ? -1 : 1;
+    if (side > 0) { const m = ((s % 46) + 46) % 46; if (m < 17) s += 17 - m; else if (m > 29) s += 46 - m + 17; }
+    return { s, side, id: ids[Math.floor(h01(seed + 3, kh) * ids.length)] };
+};
+function worldBoardsTick(dt) {
+    const want = !!(T.PT.world && ctx.banter && ctx.banter.billboardAt && ctx.state === "playing");
+    if (want !== BB.world) { bbClear(); BB.world = want; BB.wT = 0; }
+    if (!want || (BB.wT -= dt) > 0) return;
+    BB.wT = 0.5;
+    if (ctx.car) bbReserveAhead(ctx.car.s + 950, ctx.car.s);
+}
 on("chunk:build", ({ chunk }) => {
-    if (!N.want || !ctx.banter || !ctx.banter.billboardAt) return;
+    if (!(N.want || BB.world) || !ctx.banter || !ctx.banter.billboardAt) return;
     const p = BB.plan.get(chunk.k);
     if (p) { try { ctx.banter.billboardAt(chunk, p.s, p.side, p.id); } catch (e) { console.error("[party] billboard", e); } }
 });
@@ -1081,6 +1105,7 @@ ctx.party.worldRoad = () => !!T.PT.world;
 hook("update", (dt, P_, controlsOn) => {
     if (!inPartyRun()) {
         worldRoadTick(dt);
+        try { worldBoardsTick(dt); } catch (e) { console.error("[party] world boards", e); }
         if (ctx.traffic) ctx.traffic.leads = lightRoam() ? friendLeads() : null;
         if (lightRoam() && ctx.state === "playing") bonks(dt);      // (friends bump harmlessly on her own run too)
         return;
