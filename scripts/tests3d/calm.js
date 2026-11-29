@@ -22,7 +22,7 @@ const SECS = +(process.env.CALM_SECS || 60);
 const REPORT_ONLY = !!process.env.CALM_REPORT;
 const ONLY = process.env.CALM_ONLY ? process.env.CALM_ONLY.split(",") : null;
 const want = k => !ONLY || ONLY.includes(k);
-const LIMIT = { solo: 18, foot: 12, friends: 12, online: 12 };   // (one random minute swings: before ≈ 25 / 17 / 21 / 14, after ≈ 16 / 8 / 9 / …)     // pop-ups a minute (overlays a player has to read)
+const LIMIT = { solo: 13, foot: 12, friends: 12, online: 12 };   // (ci/calmdrive: the highway minute was 17 → 11 with driving's one shared turn; held just above so it can't creep back)   // (one random minute swings: before ≈ 25 / 17 / 21 / 14, after ≈ 16 / 8 / 9 / …)     // pop-ups a minute (overlays a player has to read)
 const PHONE = { width: 844, height: 390 };
 const CHIPS_MAX = 3;      // persistent chips on a phone at once (the objective + ON FOOT / a status chip or two)
 

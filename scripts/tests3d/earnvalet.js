@@ -1,5 +1,5 @@
 // 💰 ci/earn — 🔑 the wedding valet at the Avenue M Ballroom (Midwood, its wedding evenings): ✋ the VALET podium → a
-// guest's car at the kerb → ✋ TAKE THE KEYS (no hotwire, no crime) → park it at the marked kerb around the block → +20,
+// guest's car at the kerb → ✋ TAKE THE KEYS (no hotwire, no crime) → park it at the marked kerb around the block → VALET.pay,
 // back on her feet. 5 a night. Closed evenings: no podium.
 module.exports = {
   name: "earnvalet",
@@ -34,7 +34,8 @@ module.exports = {
       t.check("a wedding evening: the VALET podium by the ballroom", await g(`${VA}.open() && !!${VA}.debug.VA.podium.parent`));
       const p = await g(`${VA}.podiumAt()`);
       await at(p.x, p.z); await t.frames(4);
-      t.check("…✋ VALET — 20 A CAR (5 TONIGHT)", /VALET — 20/.test(await label() || ""), await label());
+      const VP0 = await g(`ctx.earn.debug.PAY.VALET`);
+      t.check(`…✋ VALET — ${VP0} A CAR (5 TONIGHT)`, new RegExp(`VALET — ${VP0}`).test(await label() || ""), await label());
       await t.shot("podium");
       t.check("a guest's car pulls up", await g(`${VA}.bringCar()`) && !!(await g(`${VA}.car`)));
       const c = await g(`${VA}.car`);
@@ -45,10 +46,12 @@ module.exports = {
       t.check("…driving the guest's car (no hotwire, not wanted)", (await g(`ctx.state`)) === "playing" && !(await g(`ctx.law && ctx.law.wanted > 0`)));
       await t.frames(3);
       t.check("…one chip: where to park it", await t.L(`[...document.querySelectorAll(".earn-chip")].some(e => /Park the guest's car/.test(e.textContent))`));
+      await g(`ctx.earn.debug.firstJob(true)`);
+      const VP = await g(`ctx.earn.debug.PAY.VALET`);
       const j = await g(`${VA}.job`), c0 = await coins();
       await g(`(ctx.car.place(${j.to.x}, ${j.to.z}, ctx.car.h), ctx.car.vx = ctx.car.vz = 0, true)`);
       await t.frames(4);
-      t.check(`parked: +20 (${c0} → ${await coins()})`, (await coins()) - c0 === 20 && !(await g(`${VA}.job`)));
+      t.check(`parked: +${VP} (${c0} → ${await coins()})`, (await coins()) - c0 === VP && !(await g(`${VA}.job`)));
       await t.until(`__lulu3d.state === "footRun"`, "back on foot", 8000);
       t.check("…back on her feet for the walk back", (await g(`ctx.state`)) === "footRun");
       t.check("…4 tonight", (await g(`${VA}.left()`)) === 4);

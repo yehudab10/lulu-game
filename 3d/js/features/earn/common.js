@@ -3,6 +3,8 @@
 import { ctx } from "../../core/ctx.js";
 import { store } from "../../core/save.js";
 import * as H from "../../hud.js";
+import { addCoins } from "../../core/driving.js";
+import { FIRST_JOB } from "./data.js";
 
 export const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 export const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -28,3 +30,13 @@ export function chip(c, id, emoji, html) {
 }
 /** A family's name in the plural: the Goldbergs, the Grosses, the Katzes. */
 export const fams = n => (/(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s");
+/** Pay a finished job: `pay` coins as `why`, plus 🌅 FIRST_JOB once a real day (the first job of the day) → the text to add
+ *  to the job's own toast ("" when there's no bonus) — so the bonus never makes a pop-up of its own. */
+export function payJob(pay, why) {
+    addCoins(pay, why);
+    const L = dayLedger("fj");
+    if (L.n > 0 || !(FIRST_JOB > 0)) return "";
+    L.n = 1; L.coins = FIRST_JOB;
+    addCoins(FIRST_JOB, "earn:firstjob");
+    return ` · 🌅 first job today +${FIRST_JOB}`;
+}

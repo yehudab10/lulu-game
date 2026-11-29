@@ -311,8 +311,8 @@ function applyState(id, d, snap, src = LEGACY) {
     applyWorld(p, d.w, MP.inSt);
     p.pt = typeof d.pt === "string" && /^[a-z0-9]{1,4}$/.test(d.pt) ? d.pt : null;
     p.hc = typeof d.hc === "string" && CO_RE.test(d.hc) ? d.hc : null;                       // (her hair colour)
-    p.f = Array.isArray(d.f) && d.f.length === 3 && d.f.every(Number.isFinite)                      // (her foot move / look / height)
-        ? [Math.max(0, Math.min(10, d.f[0] | 0)), Math.max(0, Math.min(3, d.f[1] | 0)), Math.max(0, Math.min(40, d.f[2] | 0))] : null;
+    p.f = Array.isArray(d.f) && (d.f.length === 3 || d.f.length === 4) && d.f.every(Number.isFinite)   // (her foot move / look / height [/ prop])
+        ? [Math.max(0, Math.min(14, d.f[0] | 0)), Math.max(0, Math.min(3, d.f[1] | 0)), Math.max(0, Math.min(40, d.f[2] | 0)), d.f.length === 4 ? Math.max(-1, Math.min(4095, d.f[3] | 0)) : -1] : null;
     p.hs = typeof d.hs === "string" && /^[a-z]{1,12}$/.test(d.hs) ? d.hs : null;              // (her salon hairdo)
     // (her world claims still standing: [key, T0, L×10, dS×10, hail] × ≤ 2 → party applies them, idempotently)
     if (Array.isArray(d.cl) && d.cl.length <= 10 && d.cl.length % 5 === 0 && ctx.party && ctx.party.applyWorldClaims) {

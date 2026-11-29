@@ -23,7 +23,8 @@ import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMI
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM } from "./room.js";
-import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE } from "./depot.js";
+import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt } from "./depot.js";
+import * as LOOK from "./look.js";
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
 import * as SVR from "./server.js";
 import * as HR from "./hearing.js";
@@ -574,7 +575,10 @@ ctx.playershops = {
         const fs = others().find(x => x.id === id); if (fs) return { state: "player", name: fs.name, kind: fs.kind, owner: fs.uid || "player" };
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
-    debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },
+    kinds: KINDS,
+    /** 🎨🎞️ ci/shops2: how her shop looks + moves (look.js) */
+    look: { stats: LOOK.stats, oven: LOOK.oven, till: LOOK.till, shelfPop: LOOK.shelfPop, depotParts: LOOK.depotParts, looks: LOOK.LOOKS, debug: LOOK.lookDebug },
+    debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, depotSpotAt, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },
 };
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) for (const sp of [leaseSpot, shopSpot, friendSpot, depotSpot]) ctx.foot.addSpot(sp);

@@ -66,6 +66,7 @@ import "./crime/index.js";        // 🦹 more cartoon crime in town (solo): �
 import "./cityhall/index.js";     // 🏛️ city hall: a walk-in city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office) + a mayor in each town (posters, ribbon cuttings for absurd things)
 import "./family/index.js";       // 👨‍👩‍👧 more of Lulu's family: Fayge (her older sister), Ash + Chani (2) in a Midwood basement — her day in town (the playgroup, errands, Ima's), her door, her banter
 import "./houseitems/index.js";   // 🍳 the things she takes from houses DO something: one in hand, the item button — BONK a crook / a chasing cop, GIVE (its owner knows it), EAT (a heart, capped), DROP (a distraction), WEAR, SHOW
+import "./usables/index.js";     // ✋ the things in a room that look usable ARE usable: sit, open, switch, the TV, the tap… (one shared kinds table, indoors + out; ci/safes)
 import "./impound/index.js";      // 🚗 getting an impounded car back: pay the release (the lot's window · City Hall's Permits window · 📞 Contacts › City Hall) → the gate → drive out; or break in past Bruno the night guard and hotwire her own car (one try a real day)
 import "./cars/index.js";         // 🚗 every car she owns is somewhere: left where she parked it (any lap, a reload, a new day), ✋ get in to swap, 📱 🗺️ Map › Your cars
 import "./carcare/index.js";      // 🧽 the car-care row: the Minivan Wash (dirt), Bumper to Bumper (dents), Tire-d of It (tires), the Muffler shop, Gas & Gossip (one true thing a real hour) — each car's condition saved with ctx.cars
@@ -73,5 +74,15 @@ import "./cameras/index.js";      // 📸 speed cameras: Ocean Parkway (25, fire
 import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan — a parody campus in Lakewood: the reaction wave when Lulu walks in, the bochurim, the parody shiur, L.S.D. (staring) in the streets, the OTD guys
 import "./lulu/index.js";          // 🎞️ the ANIMATED LULU: every Lulu on foot has a skeleton (walk / run / idle, the old poses + gestures on top), a budget by graphics level; ?look=0 = today's
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
-import "./repairs/index.js";      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)
+import "./repairs/index.js";
+import "./useit/index.js";        // ✋ the world's things are for using: benches to sit on (Main Street, Midwood's mall) — one ✋ for the nearest thing she faces, a short animation, a small harmless effect      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)
+import "./useit/lake.js";         // 🪨 skip a stone at a town's lake
+import "./useit/street.js";       // 📮📰🗑️☎️ the highway's mailboxes, news boxes, trash cans + phone booths: post, read, toss, call
+import "./useit/town.js";         // 🏧🚐🫡 the towns': the bank's ATM, Lakewood's gold minivan, the mayor's statue
+import "./useit/places.js";       // 🔭🏀 the Lookout's binoculars + bench on foot, the garage hoop at home
+import "./useit/yard.js";        // 🪑🚲😎👀 the lawn chair, plaza + dorm benches, sukkahs + log benches in season, Dina's bike, lamp posts, flags + the laundry line
+import "./useit/fountain.js";     // 💧 a drinking fountain on each city hall plaza
+import "./useit/meters.js";       // 🪙 parking meters on the shopping streets (a 1-coin sink Malka respects)
+import "./useit/busstop.js";      // 🚏 Midwood's line-18 stops (online): shelters, seats, a live timetable, ride to the next stop
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
+import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

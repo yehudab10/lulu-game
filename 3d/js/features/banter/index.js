@@ -21,6 +21,7 @@ import { tickLulu, say, luluState, CAT } from "./lulu.js";
 import { tickNpc, npcState, forceReply, forcePed, npcPeds, npcArms } from "./npc.js";
 import { tickBillboards, bbState, forceBillboard, billboards, placeAt, staticAdIds } from "./billboards.js";
 import { ADS } from "./ads.js";
+import { bubbleReset } from "../../hud.js";
 
 setHeadSource(headWorld);
 
@@ -88,5 +89,5 @@ ctx.banter = {
     /** Tests: every dice roll succeeds; forget the throttle and cooldowns. */
     knobs,
     autopilot: null,
-    resetThrottle() { luluState.last = -99; luluState.cd = {}; hideLulu(); return true; },
+    resetThrottle() { luluState.last = -99; luluState.cd = {}; hideLulu(); bubbleReset(); return true; },
 };
