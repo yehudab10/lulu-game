@@ -110,6 +110,8 @@ export async function hello(S) {
                 if (left < on) { sold += on - left; x.n -= on - left; if (x.n <= 0) sh.shelf[s] = null; }
             });
             sh.thumbs = v.shop.t | 0;
+            // 📦 a wholesale box that's gone from the relay was bought (the coins are in the till)
+            if (Array.isArray(sh.ws) && Array.isArray(v.ws)) { const on = new Set(v.ws.map(b => b.s)); sh.ws = sh.ws.filter(b => on.has(b.s)); }
         }
         if (r.j.till > 0) { const c = await req("/shops/collect", {}); coins = c.j && c.j.ok ? c.j.coins | 0 : 0; }
     } catch (e) { /* offline */ }
@@ -131,6 +133,10 @@ export async function buy(id, slot, p, tip = 0) {
 export async function clerk(id, on) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/clerk", { id: wire(id), on: !!on }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }
 /** Stage 3: she's at her own counter (a visitor can tip her) — pinged while she's inside her shop; off when she leaves. */
 export async function counter(id, off = false) { if (!SV.on) return false; try { const r = await req("/shops/counter", { id: wire(id), off: !!off }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
+/** 📦 shops2 stage 4: her wholesale boxes (≤ 4: [{ s, g, n, p, st }]) → { ok, why } */
+export async function wsell(id, list) { if (!SV.on || !(SV.cfg && SV.cfg.ws)) return { ok: false, why: "off" }; try { const r = await req("/shops/wsell", { id: wire(id), list }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }
+/** 📦 buy a whole wholesale box from another's shop → { ok, why, g, n, st, p, total } */
+export async function wbuy(id, slot, p) { if (!SV.on) return { ok: false, why: "off" }; try { const r = await req("/shops/wbuy", { id: wire(id), slot, p }); return r.j || { ok: false, why: r.st === 429 ? "rate" : "error" }; } catch (e) { return { ok: false, why: "offline" }; } }
 export async function thumb(id) { try { const r = await req("/shops/thumb", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function report(id) { try { const r = await req("/shops/report", { id: wire(id) }); return !!(r.j && r.j.ok); } catch (e) { return false; } }
 export async function rename(id, name) { try { const r = await req("/shops/name", { id: wire(id), name }); return r.j || { ok: false }; } catch (e) { return { ok: false, why: "offline" }; } }

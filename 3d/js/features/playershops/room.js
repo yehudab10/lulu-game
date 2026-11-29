@@ -13,7 +13,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
 import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING } from "./data.js";
-import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
+import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf, recallRoom } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
 export function bindRoom(api) { API = api; }
@@ -105,10 +105,15 @@ function build(rt) {
     const live = !!(API && API.SVR && API.SVR.SV.on);
     const card = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(0.9, 0.42)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(cardTex(live ? ["OPEN", "real players only"] : ["OPENING SOON", "only real players buy"], kind.color)), toneMapped: false })));
     card.position.set(SF + 1.6, 1.18, 0.51); rt.add(card);
-    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: c && c.mode === "shop" ? "🛎️ The counter — 👍 / 🚩" : "🛎️ The counter", action: r => (c && c.mode === "shop" ? counterMenu(r) : r.say("Lulu", owner
+    rt.hot({ id: "counter", x: SF + 1.6, z: 1.1, r: 1.1, label: () => (c && c.mode === "shop" ? "🛎️ The counter — 👍 / 🚩" : owner && API.orders ? `🛎️ The counter — 📋 orders${API.orders.cur ? " (1 on)" : ""}` : "🛎️ The counter"), action: r => (c && c.mode === "shop" ? counterMenu(r) : owner && API.orders ? API.orders.counterOrders(r) : r.say("Lulu", owner
         ? (live ? pick(["Open for business! Only REAL players buy here. While I'm out, what sells goes into the till — it comes to my phone.", "The till's ready. Real customers only. No pretend ones."])
             : pick(["Opening soon! Only REAL players can buy here — no pretend customers. When the shop opens for real, they'll pay at this counter.", "The till is empty. Tidy. Ready. Like me."]))
         : `${c.friend ? c.friend.name : "Your friend"}'s shop isn't open yet. Only real players will buy here, once it opens. Looking is free!`, { emoji: "💁‍♀️" })) });
+    // 📦 shops2 stage 4: her wholesale boxes, for another shop owner (only when she has some on offer)
+    if (c && c.mode === "shop" && c.friend && c.friend.ws && c.friend.ws.length) {
+        B.box(0.6, 0.45, 0.5, "#C8A165", SF + 2.7, 0.225, 1.6); B.col("wscrate", SF + 2.4, SF + 3.0, 1.35, 1.85);
+        rt.hot({ id: "wholesale", x: SF + 2.2, z: 1.9, r: 1.0, label: () => `📦 Wholesale boxes (${(c.friend.ws || []).length})`, action: wsBuy });
+    }
     // the back room: her boxes, the oven (baking kinds), the desk + keys
     rt.hot({ id: "stock", x: BR - 1.6, z: -0.8, r: 1.3, label: () => `📦 The back room (${owner && sh ? sh.stock.length : 0} boxes)`, action: r => (owner ? stockList(r) : r.say("Lulu", "The back room's private. Even friends don't see the back room. Especially friends.", { emoji: "💁‍♀️" })) });
     if (kind.bake) {
@@ -117,7 +122,8 @@ function build(rt) {
     }
     B.put("Desk", BR + 0.6, 1.4, Math.PI, 1.6, 0.8);
     // 🎨 ci/shops2: the kind's own props, the look, the goods as models, the till, the oven, the shutter
-    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS });
+    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS, room: c ? "ps:" + String(c.id).replace(/^shop:/, "").replace(/^(midwood|lakewood):/, (m, t) => t[0] + ":") : null });      // (≤ 24 chars: the relay note keeps 24)
+    recallRoom();
     // 🧑‍💼 Mrs. Zissel minds the counter when she's hired (she walks to the shelves and back)
     if ((owner && sh && sh.clerk) || (c && c.friend && c.friend.clerk && !c.friend.at)) {
         V.clerk = rt.person("clerk", "npcWoman", { x: SF + 1.6, z: -0.5, ry: 0 }, { faceLulu: false, collide: false, name: "Mrs. Zissel", colors: { Shirt: "#5C6BC0" } });
@@ -211,7 +217,69 @@ async function lookShelf(rt, k) {
 async function stockList(rt) {
     const sh = API.S.shops[ROOM.cur.id];
     const rows = sh.stock.map(x => `${GOODS[x.g].emoji} ${x.ing ? "ingredients: " : ""}${GOODS[x.g].name}${x.ing ? "" : " ×" + x.n}${x.stars ? " " + "⭐".repeat(x.stars) : ""}`);
-    await rt.say("The back room", rows.length ? `${rows.length} box${rows.length === 1 ? "" : "es"}: ${rows.slice(0, 8).join(", ")}${rows.length > 8 ? "…" : ""}` : "Empty. Feldman's Wholesale Depot at any rest area. Bring the car.", { emoji: "📦" });
+    const line = rows.length ? `${rows.length} box${rows.length === 1 ? "" : "es"}: ${rows.slice(0, 8).join(", ")}${rows.length > 8 ? "…" : ""}` : "Empty. Feldman's Wholesale Depot at any rest area. Bring the car.";
+    // 📦 shops2 stage 4: wholesale to other players' shops (the relay) — boxes from here, a price inside cost × 1.1–1.3
+    const W = wsCfg();
+    if (!W) { await rt.say("The back room", line, { emoji: "📦" }); return; }
+    sh.ws = sh.ws || [];
+    const opts = ["‹ Back", `📦 Offer a box wholesale (${sh.ws.length}/${W.slots} on offer)`].concat(sh.ws.length ? ["↩️ Take a wholesale box back"] : []);
+    const i = await rt.choose("📦 The back room", line, opts);
+    if (i === 1) return wsOffer(rt, sh);
+    if (i === 2) return wsTakeBack(rt, sh);
+}
+const wsCfg = () => (API.SVR && API.SVR.SV.on && API.SVR.SV.cfg && API.SVR.SV.cfg.ws) || null;
+async function wsOffer(rt, sh) {
+    const W = wsCfg(); if (!W) return;
+    if (sh.ws.length >= W.slots) { await say(rt, `${W.slots} boxes on offer is the most. Other shops have to buy something first.`); return; }
+    const opts = sh.stock.map((x, k) => ({ x, k })).filter(({ x }) => !x.ing && x.n > 0);
+    if (!opts.length) { await say(rt, "Nothing to offer — only ingredients back here, or nothing at all."); return; }
+    const i = await rt.choose("📦 Wholesale", "Which box goes on offer to other shops?", opts.map(({ x }) => `${GOODS[x.g].emoji} ${GOODS[x.g].name} ×${Math.min(W.perBox, x.n)}${x.stars ? " " + "⭐".repeat(x.stars) : ""}`).concat(["‹ Back"]));
+    if (i < 0 || i >= opts.length) return;
+    const it = opts[i].x, c = GOODS[it.g].cost, lo = Math.ceil(c * W.min), hi = Math.floor(c * W.max);
+    const steps = [...new Set([lo, Math.round((lo + hi) / 2), hi])];
+    const j = await rt.choose("📦 Wholesale", `${GOODS[it.g].name}: the town allows ${lo}–${hi} a piece wholesale (it cost ${c}). Other shop owners buy the whole box.`, steps.map(p => `🏷️ ${p} 💰 a piece`).concat(["‹ Back"]));
+    if (j < 0 || j >= steps.length) return;
+    const n = Math.min(W.perBox, it.n), free = [0, 1, 2, 3].find(s => !sh.ws.some(b => b.s === s));
+    const box = { s: free, g: it.g, n, p: steps[j], st: it.stars || 0 };
+    const r = await API.SVR.wsell(ROOM.cur.id, sh.ws.concat([box]).map(b => ({ s: b.s, g: b.g, n: b.n, p: b.p, st: b.st })));
+    if (!r || !r.ok) { await say(rt, "The town's computer said no. Try again in a moment."); return; }
+    it.n -= n; if (it.n <= 0) sh.stock.splice(opts[i].k, 1);
+    sh.ws.push(box); saveSoon();
+    await say(rt, `On offer: ${n} ${GOODS[it.g].name} at ${steps[j]} each. Other shops can buy the box. The coins come to my till.`);
+}
+async function wsTakeBack(rt, sh) {
+    const i = await rt.choose("📦 Wholesale", "Take which box back?", sh.ws.map(b => `${GOODS[b.g].emoji} ${GOODS[b.g].name} ×${b.n} · ${b.p} 💰`).concat(["‹ Back"]));
+    if (i < 0 || i >= sh.ws.length) return;
+    const b = sh.ws[i], rest = sh.ws.filter((_, k) => k !== i);
+    const r = await API.SVR.wsell(ROOM.cur.id, rest.map(x => ({ s: x.s, g: x.g, n: x.n, p: x.p, st: x.st })));
+    if (!r || !r.ok) { await say(rt, "The town's computer is thinking. Try again in a moment."); return; }
+    sh.ws = rest; sh.stock.push({ g: b.g, n: b.n, stars: b.st || 0, day: API.today(), ing: false }); saveSoon();
+    await say(rt, "Back on my own shelf-to-be. Mine again.");
+}
+// 📦 a buyer (another shop owner) in someone's shop: her wholesale boxes, a whole box at a time, into the buyer's car
+async function wsBuy(rt) {
+    const c = ROOM.cur, list = (c.friend && c.friend.ws) || [];
+    if (!list.length) { await rt.say("📦 Wholesale", "No boxes on offer right now.", { emoji: "📦" }); return; }
+    const i = await rt.choose("📦 Wholesale", `${c.friend.name}'s boxes for other shops. You have ${fmt(wallet.coins)} coins.`, list.map(b => `${GOODS[b.g].emoji} ${GOODS[b.g].name} ×${b.n}${b.st ? " " + "⭐".repeat(b.st) : ""} — ${b.p} a piece = ${fmt(b.n * b.p)} 💰`).concat(["‹ Back"]));
+    if (i < 0 || i >= list.length) return;
+    const b = list[i], total = b.n * b.p;
+    if (API.S.car.length >= API.carCap()) { await say(rt, "My car's full. Carry some boxes into my own shop first."); return; }
+    if (wallet.coins < total) { await say(rt, `It's ${fmt(total)}. I have ${fmt(wallet.coins)}.`); return; }
+    const j = await rt.choose("📦 Wholesale", `The whole box: ${b.n} ${GOODS[b.g].name} for ${fmt(total)} coins, into your car.`, [`✅ Buy the box — ${fmt(total)} 💰`, "‹ Not now"]);
+    if (j !== 0) return;
+    const r = await API.SVR.wbuy(c.id, b.s, b.p);
+    if (!r || !r.ok) {
+        const why = r && r.why;
+        await say(rt, why === "kind" ? "Only a shop that sells these can buy them wholesale. My shop doesn't." : why === "spent" ? "That's all the wholesale I can buy today." : why === "soldout" ? "She's sold all the wholesale she can today." : why === "new" ? "Wholesale is for players who've been around a few days." : why === "gone" ? "Somebody just bought that box." : why === "price" ? "The price changed. Look again." : "The town's computer is thinking. Try again in a moment.");
+        if (why === "gone") c.friend.ws = list.filter(x => x !== b);
+        return;
+    }
+    if (!wallet.spend(r.total)) return;
+    API.S.car.push({ g: r.g, n: r.n, stars: r.st || 0, day: API.today(), ing: false });
+    c.friend.ws = list.filter(x => x !== b);
+    saveSoon();
+    emit("playershops:wholesale", { id: c.id, g: r.g, n: r.n, total: r.total });
+    await say(rt, `${r.n} ${GOODS[r.g].name} in my car. Now to my own shop.`);
 }
 async function keysMenu(rt) {
     const c = ROOM.cur, sh = API.S.shops[c.id];
@@ -222,8 +290,10 @@ async function keysMenu(rt) {
     const back = lease ? sh.deposit || 0 : Math.round((sh.price || 0) * (1 - SELL_FEE));
     const live = !!(API.SVR && API.SVR.SV.on);
     const clerkRow = live ? (sh.clerk ? "🧑‍💼 Let Mrs. Zissel go (the shop closes when you're away)" : "🧑‍💼 Hire Mrs. Zissel, the clerk (10 % of what she sells)") : null;
-    const opts = [lease ? `🔑 Hand the keys back — ${fmt(back)} deposit back` : `💰 Sell the building — about ${fmt(back)} back`].concat(clerkRow ? [clerkRow] : [], ["‹ Keep it"]);
+    const improve = API.orders ? "🛠️ Improve the shop (upgrades, the look)" : null;
+    const opts = [lease ? `🔑 Hand the keys back — ${fmt(back)} deposit back` : `💰 Sell the building — about ${fmt(back)} back`].concat(clerkRow ? [clerkRow] : [], improve ? [improve] : [], ["‹ Keep it"]);
     const i = await rt.choose("🔑 The keys", line + (live ? (sh.clerk ? " Mrs. Zissel minds the shop while you're out." : " Nobody minds the shop while you're out — it's closed then.") : ""), opts);
+    if (improve && i === opts.indexOf(improve)) return API.orders.upgradesMenu(rt, c.id);
     if (clerkRow && i === 1) {
         const r = await API.SVR.clerk(c.id, !sh.clerk);
         if (r && r.ok) { sh.clerk = !!r.c; saveSoon(); await rt.say("Mrs. Zissel", sh.clerk ? "I'll mind it. I take ten percent. I don't do discounts. I don't do 'just looking'. I do RECEIPTS." : "Fine. FINE. Call me when you need me. You'll need me.", { emoji: "🧑‍💼" }); }

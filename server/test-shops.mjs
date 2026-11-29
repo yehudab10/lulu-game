@@ -246,7 +246,31 @@ try {
         check(`two friends trading both ways, full caps: each spends ≤ ${cfg.buyerPerOwner} at the other`, xy.spent <= cfg.buyerPerOwner && yx.spent <= cfg.buyerPerOwner && xy.spent > 0 && yx.spent > 0, JSON.stringify({ xy, yx }));
         check(`…the pair LOSES coins (net ${netX + netY} a day)`, netX + netY < 0);
         check(`…a buyer loses ≥ 3.4 for every 1 the other gains (${xy.spent} vs ${gainY}; ${yx.spent} vs ${gainX})`, xy.spent >= 3.4 * gainY && yx.spent >= 3.4 * gainX);
-        for (const Z of [X, Y]) await post3("/acct/delete", Z);
+        // 📦 wholesale (shops2 stage 4): X lists boxes; Y (also a handy shop) buys a whole box; a kugel owner can't
+        const Z = await acct3("z");
+        await post3("/shops/claim", { ...Z, id: "lakewood:72:72", kind: "kugel" });
+        let w = await post3("/shops/wsell", { ...X, id: shop.X, list: [{ s: 0, g: "pan", n: 6, p: 50 }] });
+        check("wholesale: a price over cost × 1.3 is refused", w.j && w.j.ok === false && w.j.why === "price", JSON.stringify(w.j));
+        w = await post3("/shops/wsell", { ...X, id: shop.X, list: [{ s: 0, g: "pan", n: 6, p: 33 }, { s: 1, g: "pan", n: 6, p: 33 }, { s: 2, g: "kugel", n: 6, p: 14 }] });
+        check("…a good her kind doesn't sell is refused", w.j && w.j.ok === false, JSON.stringify(w.j));
+        w = await post3("/shops/wsell", { ...X, id: shop.X, list: [{ s: 0, g: "pan", n: 6, p: 33 }, { s: 1, g: "pan", n: 6, p: 33 }] });
+        check("X lists two boxes of pans wholesale (33 a pan)", w.j && w.j.ok === true && w.j.n === 2, JSON.stringify(w.j));
+        const v3 = await (await fetch(B3 + `/shops/view?id=${shop.X}`)).json();
+        check("…view shows them as ws (her shelf unchanged)", v3.ws && v3.ws.length === 2 && v3.shelf.length === 6, JSON.stringify(v3.ws));
+        await post3("/shops/stock", { ...X, id: shop.X, shelf });
+        check("…restocking her shelf doesn't touch the wholesale boxes", (await (await fetch(B3 + `/shops/view?id=${shop.X}`)).json()).ws.length === 2);
+        w = await post3("/shops/buy", { ...Y, id: shop.X, slot: 100, p: 33 });
+        check("…the retail till can't reach a wholesale box", w.j && w.j.ok === false, JSON.stringify(w.j));
+        w = await post3("/shops/wbuy", { ...Z, id: shop.X, slot: 0, p: 33 });
+        check("a kugel shop can't buy pans wholesale (her kind doesn't sell them)", w.j && w.j.ok === false && w.j.why === "kind", JSON.stringify(w.j));
+        const tillX0 = (await post3("/shops/hello", X)).j.till;
+        w = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 0, p: 33 });
+        check("Y (a handy shop) buys a box: 6 pans, 198", w.j && w.j.ok === true && w.j.n === 6 && w.j.total === 198 && w.j.g === "pan", JSON.stringify(w.j));
+        check("…X's till: 85 % (168)", (await post3("/shops/hello", X)).j.till === tillX0 + 168);
+        w = await post3("/shops/wbuy", { ...Y, id: shop.X, slot: 1, p: 33 });
+        check(`…a second box: past what a buyer may spend wholesale a day (${cfg.ws.buyerDay})`, w.j && w.j.ok === false && w.j.why === "spent", JSON.stringify(w.j));
+        check("…the bought box is gone from X's list", (await (await fetch(B3 + `/shops/view?id=${shop.X}`)).json()).ws.length === 1);
+        for (const Q of [X, Y, Z]) await post3("/acct/delete", Q);
       } finally { r3.kill(); }
     }
     // the kill switch (a second relay started with it off)

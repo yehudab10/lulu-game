@@ -155,6 +155,13 @@ export function scatter(f, x, z, why = "") {
     emit("life:pigeons", { x: f.x, z: f.z, why, kind: f.kind, n: f.birds.length });
     return true;
 }
+// 🌍 another player's honk (golden rule 11 — the bird flies on every screen near her; 0 messages: the honk event she
+//  already sends): the flocks near where she's drawn here scatter too, the way they do for Lulu's own horn
+on("mp:honk", ({ peer } = {}) => {
+    if (!peer || !peer.onScreen || !Number.isFinite(peer.drawnX) || !L.on) return;
+    const R2 = PIG.honkR * PIG.honkR;
+    for (const f of PG.live) { const dx = f.x - peer.drawnX, dz = f.z - peer.drawnZ; if (dx * dx + dz * dz < R2) { scatter(f, peer.drawnX, peer.drawnZ, "honk"); PG.remote = (PG.remote | 0) + 1; } }
+});
 on("honk", () => {
     if (!ctx.enabled("life") || !L.on || !L.town) return;
     PG.honks++;

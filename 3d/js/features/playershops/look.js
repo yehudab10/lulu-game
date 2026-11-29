@@ -11,7 +11,7 @@
 // And Feldman's depot as a real little warehouse whose roll-up door goes up as she walks over (depot.js asks).
 // Service: ctx.playershops.look { stats(), oven(on), till(), shelfPop(slot), depotParts(), debug }.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { goodGeo, boxGeo, KIND_PROPS, Kit, vcMat, registerKit, ovenKit, depotKit } from "./models.js";
 import { SHELF, KINDS } from "./data.js";
 
@@ -44,8 +44,8 @@ const _m = new THREE.Matrix4(), _l = new THREE.Matrix4(), _q = new THREE.Quatern
 const anim = () => ctx.anim;
 
 /** Dress the room: rt (the interior), kindId, B (rooms()), SF / BR (the two rooms' centres), sh (her shop or null). */
-export function dress(rt, kindId, B, SF, BR, sh, { owner = false, units = [], levels = [] } = {}) {
-    const V = { rt, kindId, B, SF, BR, units, levels, goods: new Map(), slots: [], key: "", stockN: -1, props: 0, mat: rt.own(vcMat()), parts: [] };
+export function dress(rt, kindId, B, SF, BR, sh, { owner = false, units = [], levels = [], room = null } = {}) {
+    const V = { rt, kindId, B, SF, BR, units, levels, goods: new Map(), slots: [], key: "", stockN: -1, props: 0, mat: rt.own(vcMat()), parts: [], owner, room, mute: {} };
     T.rt = rt; T.V = V;
     rt.data.LOOK = V;
     const L = lookOf(kindId, sh);
@@ -89,6 +89,7 @@ export function dress(rt, kindId, B, SF, BR, sh, { owner = false, units = [], le
         if (anim()) anim().to(V.shutter, { "scale.y": 0.05 }, { dur: 1.1, delay: 0.35, ease: "inOut", key: "shutter" });
         else V.shutter.scale.y = 0.05;
         V.shutterOpened = true;
+        share("open", { d: today }, 30);
     } else { V.shutter.scale.y = 0.05; V.shutterOpened = true; }
     // the back room's boxes: one instanced mesh (≤ 12 shown)
     V.boxes = new THREE.InstancedMesh(boxGeo(), V.mat, 12); V.boxes.count = 0; V.boxes.name = "PS_boxes"; V.boxes.frustumCulled = false; rt.add(V.boxes);
@@ -119,7 +120,7 @@ export function layGoods(shelf, force = false) {
     V.prevN = shelf.map(x => (x ? x.n : 0));
     V.key = key;
     V.lastShelf = shelf;
-    if (!force) shelf.forEach((x, i) => { if (x && x.n > (prev[i] || 0)) shelfPop(i); });
+    if (!force) shelf.forEach((x, i) => { if (x && x.n > (prev[i] || 0)) { shelfPop(i); if (V.owner && ctx.time - (V.popAt || -9) > 1.5) { V.popAt = ctx.time; share("pop", { s: i }, 1); } } });
     writeGoods();
 }
 function writeGoods() {
@@ -175,11 +176,13 @@ export function oven(on) {
     if (V.tray) anim().to(V.tray, { "position.z": -2.8 + 0.45 + (on ? 0 : 0.55) }, { dur: 0.5, delay: on ? 0 : 0.35, key: "tray" });
     if (V.glowMesh) anim().pulse(V.glowMesh, { amount: 0.02, dur: 0.3 });
     V.ovenOn = !!on;
+    share("oven", { on: on ? 1 : 0 }, 3);
     return true;
 }
 /** The till: the drawer slides out and back (a sale, a tip). */
-export function till() {
+export function till(fromRoom = false) {
     const V = T.V; if (!V || !V.drawer || !anim()) return false;
+    if (!fromRoom) share("till", { t: Date.now() }, 1);
     V.drawer.position.z = 0.2;
     return !!anim().to(V.drawer, { "position.z": 0.42 }, { dur: 0.22, ease: "out", yoyo: true, key: "drawer" });
 }
@@ -198,6 +201,31 @@ export function clerkTick(rec, dt) {
     c.t = dur + 3 + Math.random() * 3;
 }
 export function undress() { T.rt = null; T.V = null; slotPop.clear(); }
+
+// ── 👀 golden rule 11: what she does in her shop, seen by whoever's in it with her (ctx.roomMemory — a room note each:
+//    the shutter (30 min: a late visitor finds it up), the oven (3 min), a sale's till, goods going on a shelf (≤ 1 a 1.5 s).
+//    Every screen in the room plays the same animation; offline / alone it's this screen only. ──
+function share(key, data, mins) {
+    const V = T.V;
+    if (!V || !V.room || !ctx.roomMemory || !ctx.roomMemory.remember) return;
+    V.mute[key] = ctx.time;
+    try { ctx.roomMemory.remember(V.room, key, data, { mins }); } catch (e) { /* offline */ }
+}
+on("room:mem", e => {
+    const V = T.V;
+    if (!V || !e || e.room !== V.room || !e.data) return;
+    if (V.mute[e.key] != null && ctx.time - V.mute[e.key] < 0.6) return;          // (my own note coming back)
+    if (e.key === "oven") { const was = V.room; V.room = null; oven(!!e.data.on); V.room = was; }
+    else if (e.key === "till") till(true);
+    else if (e.key === "pop" && e.data.s != null) shelfPop(e.data.s | 0);
+    else if (e.key === "open" && V.shutter && V.shutter.scale.y > 0.5 && anim()) anim().to(V.shutter, { "scale.y": 0.05 }, { dur: 1.1, ease: "inOut", key: "shutter" });
+});
+/** On the way in: what the room remembers (the oven still on). */
+export function recallRoom() {
+    const V = T.V;
+    if (!V || !V.room || !ctx.roomMemory || !ctx.roomMemory.recall) return;
+    try { const o = ctx.roomMemory.recall(V.room, "oven"); if (o && o.data && o.data.on && !o.mine) { const was = V.room; V.room = null; oven(true); V.room = was; } } catch (e) { /* */ }
+}
 
 // ── 📦 the depot's warehouse ──────────────────────────────────────────────────────────────────────────────────────
 const DP = { group: null, door: null, parts: 0, open: 0, feldman: null };
