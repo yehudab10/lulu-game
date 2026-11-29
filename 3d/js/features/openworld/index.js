@@ -236,11 +236,36 @@ function goToFriend0(t) {
     else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return "warp"; if (t.foot) afterWarp(() => joinOnFoot(t)); }
     return true;
 }
+// (ci/friendsfix: inside a room the party sends no pose (mode 7) and so no town — she went in before the group started →
+//  her town was never said, and a friend joining her read her door (together's d.x.at) as a highway spot: say which town)
+setInterval(() => {
+    if (!roam() || ctx.state !== "interior") return;
+    const z = zone(), ex = Math.round(ROAM.exitS || 0);
+    if (ROAM.extra.z === z && ROAM.extra.ex === ex) return;
+    ROAM.extra.z = z; ROAM.extra.ex = ex;
+    ctx.party.setExtra(ROAM.extra);
+}, 500);
 /** The friend I joined is walking: she's on her feet beside them (no climb-out scene — the cut already moved her). */
 function joinOnFoot(t) {
     if (!ctx.foot || !ctx.foot.start || ctx.state !== "playing" || onFoot()) return;
-    try { ctx.foot.start("droveOff", { line: `There's ${nameOf(t.uid)}! 👋`, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
-    besideFriend(t.uid);
+    try { ctx.foot.start("droveOff", { line: t.door ? `${nameOf(t.uid)}'s in there! 👋` : `There's ${nameOf(t.uid)}! 👋`, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
+    if (t.door) besideDoor(t.door); else besideFriend(t.uid);
+}
+/** The friend is inside somewhere: stand her by that door (its step / the first surely normal spot ≤ 3 m around it) —
+ *  her car stays at the kerb. (ci/friendsfix: she landed on the street, ~20 m off, at a house up its lot.) */
+function besideDoor(door, tries = 100) {
+    const fp = onFoot() && ctx.foot.phase === "walk" ? ctx.foot.pos : null;
+    if (!fp) { if (tries > 0) setTimeout(() => besideDoor(door, tries - 1), 100); return; }
+    if (Math.hypot(door.x - fp.x, door.z - fp.z) < 3.5) return;
+    const ok = (x, z) => !(ctx.unstuck && ctx.unstuck.normal) || !ctx.unstuck.normal(x, z, "foot");
+    const a0 = Math.atan2(fp.x - door.x, fp.z - door.z);         // (the street side first)
+    for (const r of [1.4, 2.2, 3.0]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) {
+        const a = a0 + k * Math.PI / 4, x = door.x + Math.sin(a) * r, z = door.z + Math.cos(a) * r;
+        if (!ok(x, z)) continue;
+        fp.set(x, fp.y || 0, z);
+        if (ctx.cam) ctx.cam.snap();
+        return;
+    }
 }
 /** Out of her car: if the friend is off the street (her porch, a lot), walk-cut right beside them — the first surely
  *  normal spot 1.6–3 m around them (ctx.unstuck.normal); her car stays parked at the kerb. */
@@ -279,9 +304,9 @@ function findFriend(A) {
             // (inside somewhere — the door she went in by (features/together's d.x.at, world × 10): the town's frame is
             //  the world's; on the highway → s / d)
             const x = p.x.at[0] / 10, z = p.x.at[1] / 10, zn = zoneOfPeer(p);
-            if (zn) return { uid: u, zone: zn, ex: (p.x && p.x.ex) || 0, x, z, h: 0, s: 0, d: 0, vs: 0, foot: true };
+            if (zn) return { uid: u, zone: zn, ex: (p.x && p.x.ex) || 0, x, z, h: 0, s: 0, d: 0, vs: 0, foot: true, door: { x, z } };
             const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
-            return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true };
+            return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
         }
         // (m 7 = she's inside somewhere — a shop, a house: her last pose is where she went in; the joiner lands there on foot)
         if (!p || !p.samples || !p.samples.length || (A && p.aid !== A.id) || ((p.m < 2 || p.m > 4) && p.m !== 7)) continue;
