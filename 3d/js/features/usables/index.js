@@ -106,8 +106,11 @@ function motion(u, s) {
     }
 }
 // ── her: reach / sit / lie ────────────────────────────────────────────────
+const ACT = { 12: "reach", 13: "toss", 14: "lean" };
 function reach(rt, code) {
     try { if (ctx.foot && ctx.foot.pose && code) ctx.foot.pose(code); } catch (e) { /* */ }
+    // (core/people.js GESTURES — the look-test agent's: her arm goes to the button / the handle; a gesture is enough)
+    try { if (rt.lulu && typeof rt.lulu.act === "function" && ACT[code]) { rt.lulu.act(ACT[code]); return; } } catch (e) { /* */ }
     rt.luluPose = Object.assign({}, rt.luluPose || {}, { wave: true });
     rt.timers.push({ once: true, t: 0.7, gate: false, fn: () => { if (!rt.disposed && rt.luluPose && rt.luluPose.wave) { const p = Object.assign({}, rt.luluPose); delete p.wave; rt.luluPose = p; } } });
 }
