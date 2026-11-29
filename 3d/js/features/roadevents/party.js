@@ -105,6 +105,13 @@ export function smallsAt(k, PL = planNow()) {
         const hr = r(), hs = s0 + 40 + r() * 120, hside = r() < 0.5 ? -1 : 1;
         if (hr < 0.12 && clear(hs)) out.push({ key: `hitch:${ck}`, ev: "hitchhiker", s: hs, opts: { s: hs, side: hside }, ahead: 170 });
     }
+    if (PL.world) {
+        // 🛣️ online (shared everything A2): a wreck / a breakdown on the shoulder of our side — scenery everyone passes at the
+        // same lap metre (its own dice: the picks above never move)
+        const r2 = PL.rng("re2:" + ck), wr = r2(), ws = s0 + 30 + r2() * 140, wseed = r2() * 4294967296 >>> 0, kind = r2() < 0.5 ? "breakdown" : "flat";
+        if (wr < 0.035 && clear(ws)) out.push({ key: `wreck:${ck}`, ev: "fenderBender", s: ws, opts: { s: ws, parked: true, rand: PL.rng("wreck:" + ck + ":" + wseed) }, ahead: 260 });
+        else if (wr < 0.08 && clear(ws)) out.push({ key: `brk:${ck}`, ev: "malfunction", s: ws, opts: { s: ws, parked: true, kind }, ahead: 260 });
+    }
     return out;
 }
 

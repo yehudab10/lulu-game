@@ -108,7 +108,7 @@ export const FOOT_INTRO_LINES = {
 };
 
 // leaving a building on foot (the 2D exit-a-building quips)
-export const FOOT_EXIT_QUIPS = ["Walking it is. 🚶‍♀️", "No car? No problem.", "Free... and on foot. Ugh."];
+export const FOOT_EXIT_QUIPS = ["Walking it is. 🚶‍♀️", "No car? No problem.", "Fresh air. 🌤️"];      // (every building's way out — "Free… and on foot. Ugh." was jail's, law/jail.js keeps it)
 export const FOOT_ARREST_PROTEST = ["I was just WALKING!", "This is HARASSMENT!", "...is it the flats?", "Bubbe will hear about THIS."];
 
 export const AVIGAIL_BUSY = ["Can't, mami — date with my Aviel! 💕", "Aviel's taking me to the AQUARIUM!",

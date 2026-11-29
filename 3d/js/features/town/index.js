@@ -41,7 +41,7 @@ import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf,
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
-import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers } from "./cars.js";
+import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
 import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour } from "./life.js";
 import { dissolve } from "../../core/transition.js";
 import { blocksSight, copRoute, copSpawn, hideSpot, searchPoint, prowlPoint } from "./cops.js";
@@ -71,6 +71,10 @@ ctx.enabled = id => (S.active && TOWN_OFF.has(id)) ? false : baseEnabled(id);
 /** A 🎉 party that drives the open world (openworld's 🌍 Free Roam): towns are on, but every friend must
  *  see the same town — no random drivers (openworld runs seeded block-loop traffic), seeded life, no e-bikes. */
 const partyTowns = () => !!(ctx.party && ctx.party.active && ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
+/** 🌍 ci/sharedtowns: online, the world's loops carry the town's traffic (openworld's world town loops + its extras) —
+ *  each screen keeps only its own cop (the law is personal). */
+const worldLoops = () => !partyTowns() && sharedTown() && !!(ctx.openworld && ctx.openworld.worldTowns && ctx.enabled("openworld"));
+const ownTraffic = () => (worldLoops() ? { cop: (S.def && S.def.traffic && S.def.traffic.cop) || 0 } : (S.def && S.def.traffic) || {});
 
 /** Load a town's models (lazily, as her car nears its exit). S.loaded / S.ready: the first town's (Lakewood's).
  *  Landmark models other features build (the town's `uses`) are optional — without them the use's fallback stands there. */
@@ -457,9 +461,10 @@ function enterTown(e = null, opts = {}) {
     }
     const party = partyTowns();
     // (she drove in past the town's ambient minivans: they carry on as real drivers, counted against its traffic)
-    const pre = en && opts.drove && !party ? convertAmbient(en) : 0;
+    const wl = worldLoops();
+    const pre = en && opts.drove && !party && !wl ? convertAmbient(en) : 0;
     if (en) disposeAmbient(en);
-    if (!party) for (const [kind, n] of Object.entries(def.traffic || {})) for (let i = kind === AMB.KIND ? Math.min(pre, n) : 0; i < n; i++) {
+    if (!party) for (const [kind, n] of Object.entries(wl ? { cop: (def.traffic || {}).cop || 0 } : def.traffic || {})) for (let i = kind === AMB.KIND ? Math.min(pre, n) : 0; i < n; i++) {
         const sp = randomSpot(36, kind, !!(en && opts.drove)) || randomSpot(36, kind);
         if (sp) spawnDriver(kind, sp.street, sp.along, sp.dir, { speed: 6 });
     }
@@ -673,7 +678,12 @@ function tick(dt) {
     tickParked(dt);
     if ((S.cullN = (S.cullN || 0) + 1) % 3 === 1) cullClusters(T);
     S.tendT -= dt;
-    if (S.tendT <= 0 && !partyTowns()) { S.tendT = 1; tendDrivers(1, Object.assign({}, S.def.traffic, { cop: ctx.law && ctx.law.chasing ? 0 : (S.def.traffic.cop || 0) })); }
+    if (S.tendT <= 0 && !partyTowns()) {
+        S.tendT = 1;
+        // (🌍 online: the town's own drivers bar the cop are on the world's loops — the ones from before go as they're out of sight)
+        if (worldLoops()) dropOwnDrivers(k => k !== "cop", 60);
+        tendDrivers(1, Object.assign({}, ownTraffic(), { cop: ctx.law && ctx.law.chasing ? 0 : (S.def.traffic.cop || 0) }));
+    }
     for (const k of T.cranes) k.obj.rotation.y += k.speed * dt * (Math.sin(ctx.time * 0.1 + k.speed * 50) > -0.3 ? 1 : 0);
     if (T.trains.length) tickRail(T, dt, ctx.camera.position, RAIL_HOOKS);
     // coins

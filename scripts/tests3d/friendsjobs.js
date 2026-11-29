@@ -141,7 +141,8 @@ async function body(t, pages) {
   await B.L(`import("./js/core/ctx.js").then(m => { ${fire}; return true; })`);
   const ticked = await A.until(`ctx.day.done(${JSON.stringify(first.id)})`, "A: B's help ticks A's list", 30000);
   t.check(`B helps (${first.id}) → it ticks on A's list`, ticked);
-  const paid = await A.until(`${COINS} === ${a1 + 15}`, "A: the item's coins", 30000);
+  const ITEM = await A.game(`ctx.day.PAY.item`);
+  const paid = await A.until(`${COINS} === ${a1 + ITEM}`, "A: the item's coins", 30000);
   t.check("…A gets her once-a-day item coins (as solo)", paid, `${a1} → ${await A.game(COINS)}`);
   // the rest done on A's screen, then home for dinner
   await A.L(`import("./js/features/day/index.js").then(m => { for (const id of m.DAYX.DAY.list) m.DAYX.bump(id, 5); return true; })`);

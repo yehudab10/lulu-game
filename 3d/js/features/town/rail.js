@@ -9,6 +9,7 @@
 //                         + the trains (one merged group each, moved per frame)
 //   tickRail(T, dt, …)    the trains: run, brake for the station, dwell, chime, rumble overhead
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { Merger } from "./kit.js";
 import { PL, toLocal, toWorld } from "./plan.js";
@@ -143,7 +144,8 @@ export function* buildRail(B) {
         grp.visible = false;
     }
 }
-const weekday = () => { const d = new Date().getDay(); return d >= 1 && d <= 5; };
+// (🌍 online: New York's weekday from the world clock — two players on the platform agree whether the B runs)
+const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
 
 function bermGeo(x, za, zb, hb, hd, h) {
     // the two grassy slopes (the top is a ballast slab, the ends are abutments or open)

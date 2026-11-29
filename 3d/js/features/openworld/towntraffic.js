@@ -23,7 +23,7 @@ function h01(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b
 
 /** The loops for a town plan (local coords): one per block that a car can circle without
  *  cutting through the traffic circle or the double-parked vans. */
-export function planLoops(plan, seed, town = "") {
+export function planLoops(plan, seed, town = "", extra = null) {
     const loops = [];
     const circ = plan.circle;
     const haz = [];
@@ -64,6 +64,23 @@ export function planLoops(plan, seed, town = "") {
         const n = (h01(seed, j * 3 + 1) < 0.8 ? 1 : 0) + (h01(seed, j * 3 + 2) < 0.3 ? 1 : 0);
         for (let k = 0; k < n; k++) L.cars.push({ key: `tw:${town}:${L.i}:${k}`, phase: (h01(seed + 5, j * 7 + k) + k * 0.5) * L.len, kind: j === busAt && k === 0 ? "town_bus" : "town_van", v: j === busAt && k === 0 ? BUS_V : V });
     });
+    // 🌍 online (ci/sharedtowns): the town's EXTRA drivers (def.traffic, bar the cop — the law is each player's own) ride
+    // the loops too, each on a seeded loop with room for it, half a lap from whoever's there — the same cars everywhere
+    if (extra && loops.length) {
+        const kinds = [];
+        for (const [kind, n] of Object.entries(extra)) for (let i = 0; i < n; i++) kinds.push(kind);
+        const order = loops.map((L, j) => j).sort((a, b) => h01(seed + 17, a) - h01(seed + 17, b));
+        let x = 0;
+        for (let pass = 0; pass < 3 && x < kinds.length; pass++) for (const j of order) {
+            if (x >= kinds.length) break;
+            const L = loops[j];
+            if (L.cars.length >= 2 + pass || L.len < 70) continue;
+            const kind = kinds[x], v = L.cars.length ? L.cars[0].v : kind === "town_citybus" || kind === "town_sweeper" ? BUS_V : V;
+            const base = L.cars.length ? L.cars[0].phase + L.len * (L.cars.length === 1 ? 0.5 : 0.25 + 0.5 * h01(seed + 23, j)) : h01(seed + 19, j) * L.len;
+            L.cars.push({ key: `tw:${town}:${L.i}:x${x}`, phase: base % L.len, kind, v });      // (the loop's own speed: nobody drives through anybody)
+            x++;
+        }
+    }
     return loops;
 }
 
@@ -155,14 +172,14 @@ export const townClaims = {
 on("run:start", () => { TT.claims.clear(); TT.dead.clear(); });
 
 /** In a party town: make sure every loop car exists (call each frame; cheap when nothing changed). */
-export function syncTownTraffic(town, plan, seed, clockFn = null) {
+export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null) {
     const tr = ctx.traffic;
     if (!tr || !plan) return;
     TT.clock = clockFn;                                   // (null = the party clock; 🌍 online without a group: the world clock)
     if (TT.town !== town || TT.seed !== seed || TT.plan !== plan) {
         clearTownTraffic();
         TT.town = town; TT.seed = seed; TT.plan = plan;
-        TT.loops = planLoops(plan, seed, town);
+        TT.loops = planLoops(plan, seed, town, extra);
     }
     for (const L of TT.loops) for (const k of L.cars) {
         if (TT.dead.has(k.key)) continue;                  // taken for good (jacked)
