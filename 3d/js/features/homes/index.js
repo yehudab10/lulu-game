@@ -509,6 +509,7 @@ function go(home, mode, via, scene = null, job = null) {
     if (job && job.type === "babysit") cast = home.cast.filter(k => !(KINDS[k] && KINDS[k].adult));      // (the parents stepped out)
     if (job && job.type === "glasses" && !cast.some(k => k === "bubbe" || k === "zeidy")) cast = cast.concat(home.cast.filter(k => k === "bubbe" || k === "zeidy").slice(0, 1));
     if (!job) shareScene([home.key, sc.def.id, Math.round((sc.w ? sc.w.hour : 12) * 10), home.cast.reduce((m, k, i) => m | (cast.includes(k) ? 1 << i : 0), 0)]);
+    try { H.hideBanner(); } catch (e) { /* */ }       // (a town's WELCOME banner never sits on top of a house — the owner's pop-up rule)
     prepare({ home, mode, via, recognized, fam: rec || null, noCatch: !!HS.force.noCatch, scene: job ? { def: SCENES.ordinary, seed: sc.seed, w: sc.w } : sc, cast, job });
     HS.inside = home;
     // where she comes back out (foot's resume reads road coords; backOutside() fine-tunes it)
