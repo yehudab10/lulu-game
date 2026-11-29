@@ -101,6 +101,15 @@ async function body(t, pages) {
   t.check("A joins again with the same code → three again", again, JSON.stringify(await Promise.all(all.map(P => P.game(PARTY)))));
 
   // ── B (leading now) reloads: a reload mid-group rejoins as the same player → back out in the world with her friends ──
+  // (B leads first — whoever leads steps out and back in, so the leader is the one who reloads)
+  for (let k = 0; k < 2 && !(await B.game(`ctx.party.isHost`)); k++) {
+    const L = (await C.game(`ctx.party.isHost`)) ? C : A;
+    await L.game(`(ctx.group.leave(), true)`);
+    await L.until(`!ctx.party.active`, `${L.label}: steps out`, 30000);
+    await B.until(`ctx.party.isHost`, "B: leads now", 60000);
+    await L.game(`ctx.party.join(${JSON.stringify(code)}, { with: ${JSON.stringify(bUid)} })`);
+    for (const P of all) await P.until(`ctx.party.connected && ctx.party.players.length === 3 && !ctx.party.joining`, `${P.label}: three again`, 120000);
+  }
   const leadB = await B.game(`ctx.party.isHost`);
   B.reloaded = true;
   await B.page.reload();
