@@ -1,0 +1,409 @@
+"""
+lib_car — THE IMPROVED CAR STYLE for the whole fleet (ci/carlook; the owner, 2026-11-29: "I think also implement the
+improved car graphics"). The look test rebuilt Lulu's convertible (assets_looktest.py › build_good_car) with a lofted,
+rounded body, real wheel arches with dark liners, tyres with a rounded sidewall, 5-spoke rims, chrome-ringed lights, a
+grille, wrap-around bumpers, door lines + handles. This is the same recipe made general, so every other vehicle in the
+game matches her car: closed cars (sedans, cop cars, taxis, the sports car), vans + minivans, box trucks, buses.
+
+    build_vehicle(spec, detail)  →  the collection (a root empty `spec.name`, its body `spec.name + "_body"` and the
+                                    four wheels Wheel_FL / FR / RL / RR: the SAME hook names as the old models)
+    detail: "traffic"  the many-on-screen build (≈ 2–2.5× the old model's triangles)
+            "full"     the one she drives (smoother, an interior behind the glass)
+
+Each old model's material NAMES are kept (Paint / GlassTint / Headlight / Taillight / Chrome / DarkTrim / Tire + its own:
+CopPaint, LightRed, TaxiYellow…), so the game's recolouring, night headlights, siren flashing and carjack doors keep
+working. The car faces −Y (front), +X is its left (Lulu's side), z up — as every model in the game.
+"""
+import math
+import bmesh
+from mathutils import Vector
+from lib import *
+
+DETAIL = {"traffic": dict(nl=26, nr=18, cnl=22, cnr=16, wseg=14, wprof=7, arch=14, bev=1, sweep=5, spokes=5, inside=False),
+          "full": dict(nl=48, nr=30, cnl=40, cnr=24, wseg=26, wprof=11, arch=24, bev=2, sweep=8, spokes=5, inside=True)}
+
+
+def _sm(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a))) if b != a else (1.0 if x >= b else 0.0)
+    return t * t * (3 - 2 * t)
+
+
+class Spec:
+    """A vehicle's shape as numbers. Lengths are HALF lengths / widths (m); y: front = −y."""
+
+    def __init__(self, **kw):
+        self.name = "Car"
+        self.kind = "car"            # car · van · box (a truck: a cab + a cargo box) · bus
+        self.L = 2.2                 # half length of the body
+        self.W = 0.90                # half width
+        self.zb = 0.30               # body bottom (sill)
+        self.belt = 0.86             # the beltline (bottom of the side windows)
+        self.hood = 0.80             # the hood's height at its front edge
+        self.deck = 0.86             # the boot lid's height at the tail
+        self.roof = 1.48             # roof top
+        self.ws = (-0.95, -0.30)     # windscreen: base y, top y
+        self.rw = (0.85, 1.35)       # rear window: top y, base y
+        self.tumble = 0.12           # the cabin narrows this much at the roof
+        self.nose_round = 0.75       # 0 = blunt (a van), 1 = a long rounded nose
+        self.tail_round = 0.70
+        self.box = 3.2               # superellipse exponent of a ring (bigger = boxier)
+        self.R = 0.34                # wheel radius
+        self.TW = 0.24               # tyre width
+        self.track = 0.80            # wheel centre's x
+        self.FY, self.RY = -1.42, 1.42
+        self.paint = ("Paint", "#42A5F5")
+        self.head = (0.58, 0.74, "rect")    # headlight x, z, style ("rect" | "round")
+        self.tail = (0.60, 0.80)
+        self.grille = (0.70, 0.12)          # grille width, height
+        self.bumper = "dark"                # dark | chrome | paint
+        self.doors = [(-0.45,), (0.55,)]    # door lines (y) on each side
+        self.handles = [-0.20, 0.80]
+        self.mirrors = True
+        self.plate = True
+        self.extras = None                  # fn(ctx) → more Parts on the body (a siren bar, a taxi sign…)
+        self.wheel_extras = None
+        self.cargo = None                   # kind "box": (y0, y1, half w, z0, z1, material)
+        self.windows = None                 # bus / van side windows: [(y0, y1)] — else one band
+        for k, v in kw.items():
+            setattr(self, k, v)
+
+
+# ── the shapes ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def _body_prof(sp, y):
+    """(half width, z bottom, z top) of the lower body at y (the hood / belt / deck line)."""
+    L = sp.L
+    u = y / L
+    # the top line: the hood rising from the nose to the windscreen base, the belt, the deck falling to the tail
+    if y < sp.ws[0]:
+        k = _sm(-L, sp.ws[0], y)
+        top = sp.hood + (sp.belt - sp.hood) * (k ** 0.8)
+    elif y > sp.rw[1]:
+        k = _sm(L, sp.rw[1], y)
+        top = sp.deck + (sp.belt - sp.deck) * (k ** 0.8)
+    else:
+        top = sp.belt
+    bot = sp.zb + 0.06 * _sm(-0.82, -1.0, u) + 0.07 * _sm(0.80, 1.0, u)
+    w = sp.W - 0.08 * sp.nose_round * _sm(-0.7, -1.0, u) - 0.07 * sp.tail_round * _sm(0.72, 1.0, u)
+    for wy in (sp.FY, sp.RY):
+        w += 0.035 * math.exp(-((y - wy) / (sp.R * 1.25)) ** 2)
+    return w, bot, top
+
+
+def _ends(sp, y, rnd):
+    """How much a ring shrinks near the ends (0 → 1)."""
+    return max(0.0, 1 - abs(y / (sp.L + 0.001)) ** (3 + 6 * (1 - rnd))) ** (0.12 + 0.2 * rnd)
+
+
+def bm_loft(rings_fn, nl, nr, n, y0, y1, dense_ends=True):
+    """A closed lofted shell along Y: rings_fn(y) → (half width, z bottom, z top, end shrink)."""
+    bm = bmesh.new()
+    rings = []
+    for i in range(nl + 1):
+        t = i / nl
+        y = y0 + (y1 - y0) * ((0.5 - 0.5 * math.cos(math.pi * t)) if dense_ends else t)
+        w, b, tp, e = rings_fn(y)
+        zc, h = (b + tp) / 2, (tp - b) / 2
+        ring = []
+        for j in range(nr):
+            a = 2 * math.pi * j / nr
+            c, s = math.cos(a), math.sin(a)
+            x = w * e * math.copysign(abs(c) ** (2 / n), c)
+            z = zc + h * (0.35 + 0.65 * e) * math.copysign(abs(s) ** (2 / n), s)
+            ring.append(bm.verts.new((x, y, z)))
+        rings.append(ring)
+    for i in range(nl):
+        A, B = rings[i], rings[i + 1]
+        for j in range(nr):
+            k = (j + 1) % nr
+            bm.faces.new((A[j], A[k], B[k], B[j]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def half_x(sp, y, z):
+    """Where the lower body's side surface is at (y, z) (its half width there)."""
+    e = _ends(sp, y, sp.nose_round if y < 0 else sp.tail_round)
+    w, b, tp = _body_prof(sp, y)
+    zc, h = (b + tp) / 2, (tp - b) / 2 * (0.35 + 0.65 * e)
+    q = abs((z - zc) / h) if h > 0 else 1
+    if q >= 1:
+        return 0.0
+    return w * e * (1 - q ** sp.box) ** (1 / sp.box)
+
+
+def end_y(sp, x, z, front=True):
+    """Where the nose (front) / tail surface is at (x, z)."""
+    best = 0.0
+    for i in range(401):
+        y = (i / 400) * sp.L * (-1 if front else 1)
+        if half_x(sp, y, z) >= abs(x):
+            best = y
+        else:
+            break
+    return best
+
+
+def _cab_top(sp, y):
+    """The cabin's top line at y (windscreen up, roof, rear window down)."""
+    (a, b), (c, d) = sp.ws, sp.rw
+    if y <= b:
+        return sp.belt + (sp.roof - sp.belt) * _sm(a, b, y) ** 0.9
+    if y >= c:
+        return sp.belt + (sp.roof - sp.belt) * _sm(d, c, y) ** 0.9
+    return sp.roof
+
+
+def bm_sweep(points, ry, rz, segs=10, closed=False):
+    """A tube with an elliptical section (ry across, rz up) along a path (as the look test's)."""
+    bm = bmesh.new()
+    rings = []
+    P = [Vector(p) for p in points]
+    for i, p in enumerate(P):
+        a = P[max(0, i - 1)] if not closed else P[i - 1]
+        b = P[min(len(P) - 1, i + 1)] if not closed else P[(i + 1) % len(P)]
+        tng = (b - a)
+        tng.z = 0
+        if tng.length < 1e-6:
+            tng = Vector((0, 1, 0))
+        tng.normalize()
+        side = Vector((tng.y, -tng.x, 0))
+        rings.append([bm.verts.new(p + side * (math.cos(2 * math.pi * j / segs) * ry) + Vector((0, 0, math.sin(2 * math.pi * j / segs) * rz))) for j in range(segs)])
+    n = len(rings) if closed else len(rings) - 1
+    for i in range(n):
+        A, B = rings[i], rings[(i + 1) % len(rings)]
+        for j in range(segs):
+            k = (j + 1) % segs
+            bm.faces.new((A[j], A[k], B[k], B[j]))
+    if not closed:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_lathe(profile, segs=32):
+    """Revolve a (radius, x) profile around the X axis (a tyre)."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new((x, r * math.cos(2 * math.pi * j / segs), r * math.sin(2 * math.pi * j / segs))) for (r, x) in profile] for j in range(segs)]
+    for j in range(segs):
+        A, B = rings[j], rings[(j + 1) % segs]
+        for i in range(len(profile) - 1):
+            bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_arch_liner(r0, r1, x0, x1, segs=20):
+    """The dark inside of a wheel arch: an upper half ring (x across the car)."""
+    bm = bmesh.new()
+    vs = []
+    for i in range(segs + 1):
+        a = math.pi * i / segs
+        c, s = math.cos(a), math.sin(a)
+        vs.append([bm.verts.new((x, r * c, r * s)) for (x, r) in ((x0, r0), (x1, r0), (x1, r1), (x0, r1))])
+    for i in range(segs):
+        A, B = vs[i], vs[i + 1]
+        for k in range(4):
+            m = (k + 1) % 4
+            bm.faces.new((A[k], A[m], B[m], B[k]))
+    bm.faces.new(vs[0])
+    bm.faces.new(list(reversed(vs[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+# ── the wheel (the look test's good wheel, any size) ─────────────────────────────────────────────────────────────────
+def good_wheel(coll, root, name, loc, R, W, D, M, rim_mat=None):
+    x, y, z = loc
+    s = 1 if x > 0 else -1
+    pr = []
+    nk = D["wprof"]
+    for k in range(nk):
+        t = k / (nk - 1)
+        bulge = math.sin(math.pi * t) ** 0.35
+        groove = -0.01 if (D["inside"] and k in (3, 6, 9)) else 0.0
+        pr.append((R * (0.80 + 0.20 * bulge) + groove, -W / 2 + W * t))
+    pr = [(R * 0.62, -W / 2 + 0.01)] + pr + [(R * 0.62, W / 2 - 0.01)]
+    RIM = rim_mat or M.RIM
+    parts = [Part(coll, name + "_tire", bm_lathe(pr, D["wseg"]), M.TIRE, loc=loc)]
+    ox = s * (W / 2 - 0.035)
+    if D["inside"]:
+        parts.append(Part(coll, name + "_lip", bm_torus(R * 0.66, 0.018, D["wseg"], 4), M.CHROME, loc=(x + ox, y, z), rot=(0, math.pi / 2, 0)))
+    parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, max(10, D["wseg"] - 2), "X"), M.DARK, loc=(x + ox - s * 0.03, y, z)))
+    for k in range(D["spokes"]):
+        a = 2 * math.pi * k / D["spokes"]
+        parts.append(Part(coll, name + "_spoke%d" % k, bm_box(0.03, R * 0.15, R * 0.56), RIM,
+                          loc=(x + ox, y + math.sin(a) * R * 0.33, z + math.cos(a) * R * 0.33), rot=(-a, 0, 0)))
+    parts.append(Part(coll, name + "_hub", bm_cyl(R * 0.2, R * 0.2, 0.04, 10, "X"), RIM, loc=(x + ox, y, z)))
+    if D["inside"]:
+        parts.append(Part(coll, name + "_disc", bm_cyl(R * 0.5, R * 0.5, 0.02, 14, "X"), M.CHROME, loc=(x - s * 0.03, y, z)))
+    return bake_at(parts, name, coll, root, loc)
+
+
+# ── the vehicle ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def build_vehicle(sp, detail="traffic", M=None):
+    """Build vehicle `sp` at `detail` into its own collection (see the module doc)."""
+    import bpy
+    D = DETAIL[detail]
+    S0 = shared()
+    M = M or S0
+    for o in list(bpy.data.objects):                         # (several vehicles per file: free the hook names)
+        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith("Wheel_") and o.parent and o.parent.name == sp.name:
+            o.name = "prev_" + o.name
+    coll = scene_coll(sp.name + ("_full" if detail == "full" else ""))
+    root = root_empty(coll, sp.name)
+    PAINT = mat(*sp.paint[:2], rough=0.32, metal=0.05) if isinstance(sp.paint, tuple) else sp.paint
+    TINT, DARK, CHROME, HEAD, TAIL = M.TINT, M.DARK, M.CHROME, M.HEAD, M.TAIL
+    BUMP = {"dark": DARK, "chrome": CHROME, "paint": PAINT}[sp.bumper]
+    AMBER = mat("Indicator", "#FFB300", rough=0.3, emit=0.6)
+    parts = []
+    ctx = dict(sp=sp, D=D, M=M, coll=coll, root=root, PAINT=PAINT, parts=parts, half_x=lambda y, z: half_x(sp, y, z),
+               end_y=lambda x, z, front=True: end_y(sp, x, z, front))
+
+    # 1. the lower body: a lofted shell (+ the cargo box / bus box), arches cut out with dark liners
+    y0, y1 = -sp.L, sp.L
+    if sp.kind == "box":
+        y1 = sp.cargo[0] - 0.05                               # (a truck's cab ends where its box begins)
+    body = Part(coll, "body", bm_loft(lambda y: _body_prof(sp, y) + (_ends(sp, y, sp.nose_round if y < 0 else sp.tail_round),),
+                                      D["nl"], D["nr"], sp.box, y0, y1), PAINT)
+    for nm, x, y in (("archFL", 1, sp.FY), ("archFR", -1, sp.FY), ("archRL", 1, sp.RY), ("archRR", -1, sp.RY)):
+        if sp.kind == "box" and y > y1:
+            continue
+        arch = Part(coll, nm, bm_cyl(sp.R + 0.08, sp.R + 0.08, (sp.W + 0.2) - (sp.track - sp.TW / 2 - 0.04), D["arch"] + 4, "X"), None,
+                    loc=(x * ((sp.W + 0.2) + (sp.track - sp.TW / 2 - 0.04)) / 2, y, sp.R + 0.02))
+        arch.ob.display_type = "WIRE"
+        body.cut(arch)
+    parts.append(body)
+    for x, y in ((1, sp.FY), (-1, sp.FY), (1, sp.RY), (-1, sp.RY)):
+        parts.append(Part(coll, "liner", bm_arch_liner(sp.R + 0.065, sp.R + 0.085, sp.track - sp.TW / 2 - 0.04, sp.W + 0.03, D["arch"]), DARK,
+                          loc=(0, y, sp.R + 0.02), rot=(0, 0, 0 if x > 0 else math.pi)))
+
+    # 2. the cabin (the greenhouse): ONE painted shell whose window faces are tinted glass — so the windows sit flush and
+    #    the pillars + roof are simply the paint left between them (the look test's convertible has none: this is new)
+    if sp.kind in ("car", "van", "box", "bus"):
+        cy0, cy1 = sp.ws[0], sp.rw[1]
+        def cab_ring(y):
+            w, _, _ = _body_prof(sp, y)
+            top = _cab_top(sp, y)
+            k = (top - sp.belt) / max(0.01, sp.roof - sp.belt)
+            return (w - 0.03) - sp.tumble * k, sp.belt - 0.04, top, 1.0
+        cbm = bm_loft(cab_ring, D["cnl"], D["cnr"], max(sp.box, 6.0), cy0, cy1, dense_ends=False)
+        bposts = [yb[0] for yb in sp.doors[1:]] if sp.kind != "bus" else []
+        def glass(c):
+            x, y, z = c
+            w = cab_ring(y)[0]
+            if z < sp.belt + 0.05:
+                return False
+            if y < sp.ws[1] + 0.02:                                   # the windscreen (its pillars: the outer 0.10)
+                return abs(x) < w - 0.10 and z < sp.roof - 0.05
+            if y > sp.rw[0] - 0.02:                                   # the rear window
+                return abs(x) < w - 0.12 and z < sp.roof - 0.05
+            if z > sp.roof - 0.06 or abs(x) < w * 0.80:              # the roof
+                return False
+            if y < sp.ws[1] + 0.08 or y > sp.rw[0] - 0.08:            # behind the A pillar / before the C pillar
+                return False
+            if any(abs(y - yb) < 0.06 for yb in bposts):              # the B pillar(s)
+                return False
+            if sp.windows is not None:                               # a bus / van: only its window openings
+                return any(a0 < y < a1 for (a0, a1) in sp.windows)
+            return True
+        for f in cbm.faces:
+            f.material_index = 1 if glass(f.calc_center_median()) else 0
+        cab = Part(coll, "cabin", cbm, PAINT)
+        cab.ob.data.materials.append(TINT)
+        parts.append(cab)
+
+    # 3. trim: the rocker, door lines, handles, mirrors
+    for s in (-1, 1):
+        rk = []
+        for i in range(12):
+            y = (sp.FY + sp.R + 0.12) + ((sp.RY - sp.R - 0.12) - (sp.FY + sp.R + 0.12)) * i / 11
+            rk.append((s * (half_x(sp, y, sp.zb + 0.08) + 0.004), y, sp.zb + 0.08))
+        parts.append(Part(coll, "rocker", bm_sweep(rk, 0.02, 0.035, D["sweep"]), DARK))
+        zd = (sp.zb + sp.belt) / 2 + 0.05
+        for (yd,) in sp.doors:
+            parts.append(Part(coll, "doorline", bm_box(0.012, 0.012, sp.belt - sp.zb - 0.16), DARK, loc=(s * (half_x(sp, yd, zd) + 0.003), yd, zd)))
+        for yh in sp.handles:
+            zh = sp.belt - 0.10
+            parts.append(Part(coll, "handle", bm_box(0.03, 0.15, 0.03), CHROME, loc=(s * (half_x(sp, yh, zh) + 0.012), yh, zh)).bevel(0.01, 1))
+        if sp.mirrors:
+            my = sp.ws[0] + 0.12
+            mx = half_x(sp, my, sp.belt - 0.05)
+            parts.append(Part(coll, "mirror", bm_sphere(0.05, 0.08, 0.045, 10 if not D["inside"] else 16, 6), PAINT, loc=(s * (mx + 0.08), my, sp.belt + 0.07)))
+            parts.append(Part(coll, "mirrorGlass", bm_sphere(0.04, 0.008, 0.033, 8, 4), CHROME, loc=(s * (mx + 0.08), my + 0.078, sp.belt + 0.07)))
+            parts.append(limb(coll, "mirrorArm", (s * (mx - 0.02), my, sp.belt + 0.0), (s * (mx + 0.05), my, sp.belt + 0.05), 0.013, DARK))
+
+    # 4. lights (chrome-ringed), indicators, the grille, wrap-around bumpers, the plate
+    hx, hz, style = sp.head
+    for s in (-1, 1):
+        hy = end_y(sp, s * hx, hz, front=True)
+        if style == "round":
+            parts.append(Part(coll, "hlBezel", bm_torus(0.11, 0.02, 16 if not D["inside"] else 24, 4), CHROME, loc=(s * hx, hy + 0.025, hz), rot=(math.pi / 2, 0, 0)))
+            parts.append(Part(coll, "hlLens", bm_sphere(0.10, 0.045, 0.10, 14 if not D["inside"] else 20, 8), HEAD, loc=(s * hx, hy + 0.035, hz)))
+        else:
+            parts.append(Part(coll, "hlRim", bm_box(0.36, 0.04, 0.15), CHROME, loc=(s * hx, hy + 0.012, hz)).bevel(0.04, D["bev"]))
+            parts.append(Part(coll, "hlLens", bm_box(0.31, 0.04, 0.11), HEAD, loc=(s * hx, hy + 0.0, hz)).bevel(0.03, D["bev"]))
+        iz = hz - 0.14
+        parts.append(Part(coll, "indicator", bm_box(0.11, 0.03, 0.04), AMBER, loc=(s * (hx + 0.02), end_y(sp, s * (hx + 0.02), iz) + 0.012, iz)).bevel(0.012, 1))
+        tx, tz = sp.tail
+        ty = end_y(sp, s * tx, tz, front=False) if sp.kind != "box" else sp.cargo[1]
+        parts.append(Part(coll, "taillight", bm_box(0.30, 0.06, 0.12), TAIL, loc=(s * tx, ty + 0.012, tz)).bevel(0.03, D["bev"]))
+        parts.append(Part(coll, "tlRim", bm_box(0.34, 0.04, 0.16), CHROME, loc=(s * tx, ty - 0.004, tz)).bevel(0.035, D["bev"]))
+    gw, gh = sp.grille
+    gz = hz - 0.02
+    gy = end_y(sp, 0, gz) + 0.01
+    parts.append(Part(coll, "grilleSurround", bm_box(gw + 0.06, 0.04, gh + 0.05), CHROME, loc=(0, gy, gz)).bevel(0.04, D["bev"]))
+    parts.append(Part(coll, "grille", bm_box(gw, 0.04, gh), DARK, loc=(0, gy - 0.01, gz)).bevel(0.025, 1))
+    for k in range(2 if not D["inside"] else 4):
+        n = 2 if not D["inside"] else 4
+        parts.append(Part(coll, "grilleBar", bm_box(gw, 0.012, 0.012), CHROME, loc=(0, gy - 0.032, gz - gh / 2 + gh * (k + 0.5) / n)))
+    for front in (True, False):
+        if sp.kind == "box" and not front:
+            continue
+        zb = sp.zb + 0.14
+        pts = []
+        for i in range(17):
+            x = -(sp.W - 0.03) + 2 * (sp.W - 0.03) * i / 16
+            yy = end_y(sp, x * 0.97, zb + 0.06, front=front)
+            pts.append((x * 0.97, yy + (-0.05 if front else 0.05), zb))
+        parts.append(Part(coll, "bumper", bm_sweep(pts, 0.065, 0.08, D["sweep"] + 1), BUMP))
+    if sp.plate:
+        py = end_y(sp, 0, sp.zb + 0.30, front=False) if sp.kind != "box" else sp.cargo[1]
+        parts.append(Part(coll, "plate", bm_box(0.50, 0.02, 0.15), M.PLATE, loc=(0, py + 0.012, sp.zb + 0.30)))
+
+    # 5. a box truck's cargo box: ribs + a roll-up door + rear lights
+    if sp.kind == "box":
+        c0, c1, cw, cz0, cz1, CM = sp.cargo
+        parts.append(Part(coll, "box", bm_box(2 * cw, c1 - c0, cz1 - cz0), CM, loc=(0, (c0 + c1) / 2, (cz0 + cz1) / 2)).bevel(0.06, D["bev"]))
+        for k in range(1, 6 if not D["inside"] else 9):
+            n = 6 if not D["inside"] else 9
+            y = c0 + (c1 - c0) * k / n
+            for s in (-1, 1):
+                parts.append(Part(coll, "rib", bm_box(0.03, 0.05, cz1 - cz0 - 0.1), CHROME, loc=(s * (cw + 0.01), y, (cz0 + cz1) / 2)))
+        parts.append(Part(coll, "doorRoll", bm_box(2 * cw - 0.2, 0.03, cz1 - cz0 - 0.25), DARK, loc=(0, c1 + 0.005, (cz0 + cz1) / 2 - 0.05)))
+        parts.append(Part(coll, "chassis", bm_box(1.5, c1 - y1 + 0.2, 0.22), DARK, loc=(0, (y1 + c1) / 2, cz0 - 0.15)))
+        parts.append(Part(coll, "bumperR", bm_box(2 * cw - 0.1, 0.16, 0.16), DARK, loc=(0, c1 + 0.08, cz0 - 0.2)).bevel(0.04, 1))
+
+    # 6. the full build only: an interior behind the glass (dash, seats, a steering wheel)
+    if D["inside"] and sp.kind in ("car", "van", "box"):
+        SEAT = mat("CarSeat", "#4E4E56", rough=0.8)
+        yd = sp.ws[0] + 0.25
+        parts.append(Part(coll, "dash", bm_box(2 * (sp.W - 0.18), 0.32, 0.16), DARK, loc=(0, yd, sp.belt - 0.02)).bevel(0.05, 2))
+        for x in (-0.38, 0.38):
+            ys = yd + 0.85
+            parts.append(Part(coll, "seat", bm_box(0.48, 0.48, 0.12), SEAT, loc=(x, ys, sp.zb + 0.36)).bevel(0.04, 2))
+            parts.append(Part(coll, "seatBack", bm_box(0.48, 0.12, 0.55), SEAT, loc=(x, ys + 0.28, sp.zb + 0.66), rot=(-0.15, 0, 0)).bevel(0.04, 2))
+            parts.append(Part(coll, "headrest", bm_box(0.26, 0.10, 0.16), SEAT, loc=(x, ys + 0.33, sp.zb + 1.02)).bevel(0.04, 2))
+        parts.append(Part(coll, "wheelRing", bm_torus(0.17, 0.02, 20, 5), DARK, loc=(0.38, yd + 0.22, sp.belt + 0.06), rot=(math.radians(70), 0, 0)))
+
+    if sp.extras:
+        sp.extras(ctx)
+    bake(parts, sp.name + "_body", coll, parent=root, sharp_deg=50)
+    for nm, x, y in (("Wheel_FL", sp.track, sp.FY), ("Wheel_FR", -sp.track, sp.FY), ("Wheel_RL", sp.track, sp.RY), ("Wheel_RR", -sp.track, sp.RY)):
+        good_wheel(coll, root, nm, (x, y, sp.R), sp.R, sp.TW, D, M)
+    if sp.wheel_extras:
+        sp.wheel_extras(ctx)
+    return coll
