@@ -124,8 +124,8 @@ function buildHops(root) {
     for (let k = 0; k < SITES.midwood.hop; k++) {
         const h = T.homes[(17 + k * 47) % T.homes.length];
         if (!h || h.nx == null) continue;
-        // (on the sidewalk, 2.2 m out from the lot line, 3.5 m along from the front path)
-        const lx = h.lotX + h.nx * 2.2 + h.ux * 3.5, lz = h.lotZ + h.nz * 2.2 + h.uz * 3.5;
+        // (on the sidewalk, 2.2 m out from the lot line, 5 m along from the front path — clear of the door's ✋)
+        const lx = h.lotX + h.nx * 2.2 + h.ux * 5.0, lz = h.lotZ + h.nz * 2.2 + h.uz * 5.0;
         const p = toWorld(lx, lz, {}), q = toWorld(lx + h.ux, lz + h.uz, {});
         const ux = q.x - p.x, uz = q.z - p.z;
         const can = document.createElement("canvas"); can.width = 160; can.height = 512;

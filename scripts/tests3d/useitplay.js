@@ -91,6 +91,20 @@ module.exports = {
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    // 🚦 a crosswalk button
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__xw = 0; m.on("useit:crosswalk", () => { window.__xw++; }); return true; })`);
+    const xb = await g(`(() => { const D = ctx.useit.debug.crosswalk; D.ensure(); const b = D.X.list[0]; if (!b) return null; const l = Math.hypot(b.fx, b.fz), F = ctx.foot.debug.F, x = b.x + b.fx / l * 1.2, z = b.z + b.fz / l * 1.2;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(b.x - x, b.z - z); return { n: D.X.list.length }; })()`);
+    if (t.check("Midwood's avenue crossings have push-to-walk buttons", !!xb, JSON.stringify(xb))) {
+      await t.frames(6);
+      t.check("facing one: 🚦 PUSH TO WALK", (await label()) === "🚦 PUSH TO WALK", String(await label()));
+      await t.key("e");
+      await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she pushes it", 8000);
+      await t.frames(70);
+      await t.shot("useit-crosswalk-midwood");
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "pushed", 10000);
+      t.check("…beep beep beep, WAIT then WALK (and the traffic doesn't care)", (await t.L(`window.__xw`)) === 1);
+    }
     await t.L(`import("./js/core/ctx.js").then(m => { window.__hop = null; m.on("useit:hop", e => { window.__hop = e; }); return true; })`);
     const hp = await g(`(() => { const h = ${PD}.P.hops[0], F = ctx.foot.debug.F, x = h.x0 - h.ux * 1.2, z = h.z0 - h.uz * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(h.ux, h.uz); return { room: h.room }; })()`);
     await t.frames(8);
