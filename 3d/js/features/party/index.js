@@ -48,7 +48,7 @@ import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
-import { signTexture, lapWorld } from "../../world.js";
+import { signTexture, lapWorld, LAP } from "../../world.js";
 import { models, instanced } from "../../models.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
@@ -91,7 +91,8 @@ const inPartyRun = () => N.want && ctx.G.mode === "party";
 // no party run, no reseed — her hearts, coins, car, errand, cops, the ER as when alone; her friends drawn in her world.
 // Joining = a teleport to the friend (openworld's roam lightJoin), leaving = she stays where she is. Only an opt-in GAME
 // (race, dash, cop tag, road trip) still starts a party run with its own shared world + rules.
-const openRun = () => !!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && (ctx.state === "playing" || ctx.state === "footRun");
+// (ci/friendsfix: inside a room is still her run — joining / hosting from a shop or a house threw her to the lobby)
+const openRun = () => !!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && (ctx.state === "playing" || ctx.state === "footRun" || ctx.state === "interior");
 const lightRoam = () => N.want && !!N.A && N.A.k === "roam" && !!ctx.G && ctx.G.mode === "cruise";
 const driving = () => N.want && (ctx.state === "partyGrid" || ctx.state === "partyWait" || (ctx.state === "playing" && ctx.G.mode === "party"));
 const tripEnd = () => { try { if (ctx.journey && ctx.journey.stopS) return ctx.journey.stopS(0); } catch (e) { /* fall back */ } return 4800; };
@@ -555,9 +556,16 @@ function lightEnter(A) {
     // (the teleport needs the friend's position: until her snapshots are in, keep it pending — tried each frame, ~20 s max)
     const first = !P.lightTry;
     if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
+    if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
+    // (…but she went somewhere else on her own meanwhile — into a town, out of one: that's her answer, no late teleport back.
+    //  partyworld's town checks: a still-pending join pulled the guest out of Lakewood a few seconds after she drove in)
+    const zoneNow = ctx.openworld && typeof ctx.openworld.zone === "string" ? ctx.openworld.zone : "";
+    if (first || ctx.state === "interior") P.lightZone = zoneNow;
+    else if (zoneNow !== P.lightZone) { P.lightPending = null; P.lightTry = 0; return; }
     let done = true;
     try { done = ACTS.roam.lightJoin(A) !== false; } catch (e) { console.error("[party] join", e); }
     if (done || performance.now() - P.lightTry > 20000) { P.lightPending = null; P.lightTry = 0; }
+    else P.lightPending = A;       // (ci/friendsfix: not yet — retried each frame; from inside her run nothing re-tried it: a joiner in a room / with no position yet stayed put)
 }
 /** A fresh party run at (s, d): seeded world, our props, the car placed (rolling at `speed`). */
 function beginRun(s, d, speed) {
@@ -666,7 +674,7 @@ function checkerTex(text) {
 function clearProps() { for (const p of P.props) { p.g.removeFromParent(); try { p.dispose(); } catch (e) { /* fine */ } } P.props.length = 0; }
 
 // ── billboards from the party seed (banter hangs them; we pick the spots) ─
-const BB = { plan: new Map(), mine: [] };
+const BB = { plan: new Map(), mine: [], world: false, wT: 0 };
 function bbReset() { bbClear(); }
 function bbClear() {
     const w = ctx.world;
@@ -678,27 +686,51 @@ function bbReserveAhead(upto, from = ctx.car ? ctx.car.s : 0) {
     if (!ctx.banter || !ctx.banter.billboardAt || !ctx.world) return;
     const ids = ctx.banter.staticAds ? ctx.banter.staticAds() : [];
     if (!ids.length) return;
-    const seed = NET.worldSeed(), w = ctx.world;
+    const W = BB.world, seed = W ? 0xB111B0A5 : NET.worldSeed(), w = ctx.world, NCH = Math.round(LAP / 200);
     const k0 = Math.max(2, Math.floor((from - 200) / 200));
     for (let k = k0; k <= Math.floor(upto / 200); k++) {
         if (BB.plan.has(k)) continue;
+        // (🌍 the world road: the chunk's place on the LAP — the same board at the same lap metre for everyone, all day)
+        const kh = W ? ((k % NCH) + NCH) % NCH : k;
         let plan = null;
-        if (h01(seed, k) < 0.34) {
-            let s = k * 200 + 40 + h01(seed + 1, k) * 120;
-            const side = h01(seed + 2, k) < 0.5 ? -1 : 1;
+        if (h01(seed, kh) < 0.34) {
+            let s = k * 200 + 40 + h01(seed + 1, kh) * 120;
+            const side = h01(seed + 2, kh) < 0.5 ? -1 : 1;
             if (side > 0) { const m = ((s % 46) + 46) % 46; if (m < 17) s += 17 - m; else if (m > 29) s += 46 - m + 17; }
             if (!w.isReserved(s, side * 17.5, 12)) {
                 w.reserve(s - 10, s + 10, side, 12.4, 27);
                 const res = w.reserved[w.reserved.length - 1];
                 BB.mine.push(res);
-                plan = { s, side, id: ids[Math.floor(h01(seed + 3, k) * ids.length)] };
+                plan = { s, side, id: ids[Math.floor(h01(seed + 3, kh) * ids.length)] };
             }
         }
         BB.plan.set(k, plan);
     }
 }
+// 🌍 shared everything (golden rule 11 (a), 0 messages): online on the shared highway the billboards come from the world's
+// seed + the lap metre too (banter stands its random planner down — ctx.party.worldBoards), so two strangers driving past
+// the same spot read the same joke. Off again → her own boards (banter plans as before).
+ctx.party.worldBoards = () => BB.world;
+ctx.party.worldBoards.debug = BB;
+/** The world's board at chunk k (pure: before any spot reservation) → { s, side, id } | null. */
+ctx.party.worldBoardAt = k => {
+    const ids = ctx.banter && ctx.banter.staticAds ? ctx.banter.staticAds() : [];
+    const NCH = Math.round(LAP / 200), kh = ((k % NCH) + NCH) % NCH, seed = 0xB111B0A5;
+    if (!ids.length || h01(seed, kh) >= 0.34) return null;
+    let s = k * 200 + 40 + h01(seed + 1, kh) * 120;
+    const side = h01(seed + 2, kh) < 0.5 ? -1 : 1;
+    if (side > 0) { const m = ((s % 46) + 46) % 46; if (m < 17) s += 17 - m; else if (m > 29) s += 46 - m + 17; }
+    return { s, side, id: ids[Math.floor(h01(seed + 3, kh) * ids.length)] };
+};
+function worldBoardsTick(dt) {
+    const want = !!(T.PT.world && ctx.banter && ctx.banter.billboardAt && ctx.state === "playing");
+    if (want !== BB.world) { bbClear(); BB.world = want; BB.wT = 0; }
+    if (!want || (BB.wT -= dt) > 0) return;
+    BB.wT = 0.5;
+    if (ctx.car) bbReserveAhead(ctx.car.s + 950, ctx.car.s);
+}
 on("chunk:build", ({ chunk }) => {
-    if (!N.want || !ctx.banter || !ctx.banter.billboardAt) return;
+    if (!(N.want || BB.world) || !ctx.banter || !ctx.banter.billboardAt) return;
     const p = BB.plan.get(chunk.k);
     if (p) { try { ctx.banter.billboardAt(chunk, p.s, p.side, p.id); } catch (e) { console.error("[party] billboard", e); } }
 });
@@ -879,9 +911,18 @@ registerState("partyResults", {
 });
 
 // car controls while waiting / paused (the shared world never stops)
-function holdCtl(dt, speed) {
+function holdCtl(dt, speed, pullOver = false) {
     const car = ctx.car;
-    const c = autoDrive(dt, car.d > 3.5 ? 5.25 : car.d < -3.5 ? -5.25 : car.d < 0 ? -1.75 : 1.75, speed);
+    // (pullOver — paused in a party: onto the SHOULDER, not her lane. The shared cars run on the party clock and never
+    //  hold back behind a car stopped in a lane — a paused car was rear-ended (partyworld's "the car stops" red on slow
+    //  runners: more cars reach her in the same frames). Already stopped in a lane → she creeps over first.)
+    const side = car.d < 0 ? -1 : 1, edge = side * T.SHOULDER_D;
+    if (pullOver && Math.abs(car.d) < T.SHOULDER_D - 0.7 && car.vF > -0.2) {
+        const c = autoDrive(dt, edge, Math.max(3, Math.min(car.speed, 16)));
+        if (car.speed > 4) { c.throttle = 0; c.brake = car.vF > 0.6 ? 0.6 : 0; }
+        return c;
+    }
+    const c = autoDrive(dt, pullOver ? edge : car.d > 3.5 ? 5.25 : car.d < -3.5 ? -5.25 : car.d < 0 ? -1.75 : 1.75, speed);
     c.throttle = speed > 0 ? c.throttle : 0;
     // hold still: brake while she's still rolling forward, then the HANDBRAKE — never the brake pedal at a standstill
     // (the brake is also reverse: with the phone / pause up in a party the car backed down the highway)
@@ -1064,6 +1105,7 @@ ctx.party.worldRoad = () => !!T.PT.world;
 hook("update", (dt, P_, controlsOn) => {
     if (!inPartyRun()) {
         worldRoadTick(dt);
+        try { worldBoardsTick(dt); } catch (e) { console.error("[party] world boards", e); }
         if (ctx.traffic) ctx.traffic.leads = lightRoam() ? friendLeads() : null;
         if (lightRoam() && ctx.state === "playing") bonks(dt);      // (friends bump harmlessly on her own run too)
         return;
@@ -1289,7 +1331,7 @@ function copTick() {
 hook("hud", dt => {
     if (!N.want) return;
     // a paused party keeps the world going: ease to a stop, hold the lane
-    if (ctx.paused && driving()) updateDriving(dt, {}, false, ctx.state === "partyWait" ? waitCtl(dt) : holdCtl(dt, 0));
+    if (ctx.paused && driving()) updateDriving(dt, {}, false, ctx.state === "partyWait" ? waitCtl(dt) : holdCtl(dt, 0, !(ctx.town && ctx.town.active)));
     if (!driving()) { U.hideHud(); return; }
     P.hudT = (P.hudT || 0) - dt;
     if (P.hudT > 0) return;
@@ -2093,6 +2135,28 @@ on("party:player", e => {
     if (e.joined && performance.now() - N.connectedAt > 1500) H.toast(`🎉 ${nm(e.uid || e.p.uid)} joined`, "pink", { prio: 1, key: "party:roster" });
     else if (e.back && e.p.saidBye) { e.p.saidBye = false; H.toast(`📶 ${nm(e.uid || e.p.uid)} is back`, "pink", { prio: 1, key: "party:roster" }); }
 });
+/** 👯 NO GHOST GROUP (ci/friendsfix; the owner, 2026-11-29: "a friend goes to lobby and comes back … still in a party with
+ *  no one, and the friend isn't seeable again until leaving the party"): a group that HAD friends in it (or one she joined —
+ *  a friend's link / code / a reload's rejoin, N.expect) and is down to just her for SOLO_MS dissolves by itself — on her
+ *  own run she stays right where she is (ctx.group.leave), back in the everyone world where her friends can see her and
+ *  join her again. A host still waiting for her first friend is left alone. One quiet line, no pop-up. */
+const SOLO_MS = 15000;
+const SOLO = { since: 0 };
+function soloTick() {
+    if (!N.want || !N.connected) { SOLO.since = 0; return; }
+    if (NET.members().length >= 2) N.expect = true;
+    if (NET.othersHere()) { SOLO.since = 0; return; }
+    if (!N.expect || !(N.A && N.A.k === "roam")) { SOLO.since = 0; return; }   // (a game ends its own way; a host waits)
+    const t = performance.now();
+    if (!SOLO.since) { SOLO.since = t; return; }
+    if (t - SOLO.since < SOLO_MS) return;
+    SOLO.since = 0;
+    const own = openRun() || ctx.state === "interior";
+    if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
+    H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
+    emit("party:dissolved", { why: "alone" });
+}
+setInterval(() => { try { soloTick(); } catch (e) { console.error("[party] solo", e); } }, 1000);
 /** A dropped socket usually comes straight back: only say goodbye after 5 s. */
 function farewells() {
     const t = performance.now();

@@ -9,7 +9,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { TOW } from "./data.js";
-import { MINE, SHOW } from "./tow.js";
+import { MINE, SHOW, shareAt } from "./tow.js";
 
 /** Per page: the live delivery's record key, when the countdown started. */
 export const BRG = { key: null, due: null, away: false, log: [] };
@@ -64,7 +64,7 @@ export function stage(key, waiting = false) {
     if (!at) return null;
     if (!repairsOn()) { land({ data: { skin: key }, at, key: null }); return { at }; }
     const t = ctx.repairs.now(), since = t - (waiting ? 9000 : 2000);
-    const rec = { kind: "towbring", key: `towbring:${key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at, data: { skin: key } };
+    const rec = { kind: "towbring", key: `towbring:${key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at: shareAt(at), data: { skin: key } };
     MINE.add(rec.key); SHOW.add(rec.key);
     const r = ctx.repairs.note(rec);
     if (!r) { MINE.delete(rec.key); land({ data: { skin: key }, at, key: null }); return { at }; }
@@ -78,9 +78,8 @@ let HOOKS = null;
 export function land(r) {
     const k = r.data && r.data.skin;
     if (!k || !ctx.cars || !ctx.cars.leaveAt) return false;
-    const P = r.key && ctx.repairs ? ctx.repairs.where(r, {}) : r.at;
-    const h = r.at && r.at.h != null ? r.at.h : P.h;
-    ctx.cars.leaveAt(k, { kind: "left", legal: true, x: P.x, z: P.z, h });
+    const P = r.key && ctx.repairs ? ctx.repairs.where(r, {}) : r.at;      // (this screen's world spot of the record)
+    ctx.cars.leaveAt(k, { kind: "left", legal: true, x: P.x, z: P.z, h: P.h });
     if (r.key) MINE.delete(r.key);
     BRG.key = null; BRG.due = null; BRG.away = false;
     lg("delivered", { key: k });

@@ -42,6 +42,8 @@ export function mechTick(dt) {
     const O = UW.offer;
     if (O && O.kind === "velvel") { tickShack(O, dt); return; }
     if (!live() || ctx.state !== "playing" || inTown() || onFoot() || calm() || !/^(cruise|story)$/.test(mode())) return;
+    const PL = ctx.party && ctx.party.planNow ? ctx.party.planNow() : null;
+    if (PL && PL.world) { worldShackTick(PL); return; }
     UW.mechT -= dt * (damaged() || rideNow() ? 1.6 : 1);
     if (UW.mechT > 0 || UW.offer || chasing() || UW.runT < SPAWN.mechanic.first) return;
     UW.mechT = rand(SPAWN.mechanic.every[0], SPAWN.mechanic.every[1]);
@@ -49,10 +51,34 @@ export function mechTick(dt) {
     placeShack();
 }
 
-/** Velvel's shack `ahead` metres up the road (≥ 700: before its chunk is built, so the trees keep out). */
-export function placeShack(ahead = 720) {
+// 🌍 shared everything (golden rule 11 (a), 0 messages): online on the shared highway the shack stands at the WORLD plan's
+// spots — a chunk's place on the lap + its 10-minute block (ctx.party.planNow().chunk / .rng) — so everyone driving past
+// that lap metre in that block sees the same shack and the same Velvel. What he offers HER stays hers (the deal, the heat).
+// About one shack a lap (WORLD_SHACK a chunk), never in a chunk with a planned set piece; she still needs her first minutes.
+export const WORLD_SHACK = 0.0125;
+const SEEN = new Set();
+export function worldShackAt(PL, k) {
+    if (PL.road && PL.road.slot && PL.road.slot(k)) return null;
+    const ck = PL.chunk(k), r = PL.rng("velvel:" + ck);
+    if (r() >= WORLD_SHACK) return null;
+    return { key: ck, s: k * 200 + 50 + r() * 100 };
+}
+function worldShackTick(PL) {
+    if (UW.offer || chasing() || UW.runT < SPAWN.mechanic.first) return;
+    const car = ctx.car;
+    for (let k = Math.floor((car.s + 700) / 200); k <= Math.floor((car.s + 1100) / 200); k++) {
+        const sp = worldShackAt(PL, k);
+        if (!sp || SEEN.has(sp.key) || sp.s < car.s + 680) continue;
+        SEEN.add(sp.key);
+        if (SEEN.size > 64) SEEN.delete(SEEN.values().next().value);
+        placeShack(0, sp.s);
+        return;
+    }
+}
+/** Velvel's shack `ahead` metres up the road (≥ 700: before its chunk is built, so the trees keep out) — or at road metre `at`. */
+export function placeShack(ahead = 720, at = null) {
     if (UW.offer) return null;
-    const s = ahead >= 600 ? unbuiltAhead(ahead, 18) : ctx.car.s + ahead;
+    const s = at != null ? at : ahead >= 600 ? unbuiltAhead(ahead, 18) : ctx.car.s + ahead;
     const undo = reserve(s - 16, s + 16, 1, 8.5, 28);
     const q = pt(s, PAD_D);
     const O = { kind: "velvel", s, pad: makePad("#FFA000", 3.4), padAt: { x: q.x, z: q.z }, shack: null, p: null, t: 0, done: "", prompted: false, announced: false, undo,

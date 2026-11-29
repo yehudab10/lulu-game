@@ -45,9 +45,17 @@ export function byMp(id) {
     for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000) { const f = friend(fid); if (f) return labelOf(f); }
     return null;
 }
+/** …and that friend's id (features/together's ✋ RIDE WITH on her car). */
+export function fidByMp(id) {
+    if (!validM(id)) return null;
+    const t = Date.now();
+    for (const [fid, v] of seen) if (v.on && v.m === id && t - v.at < 45 * 60000 && friend(fid)) return fid;
+    return null;
+}
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
 /** Out in the open world (where a friend can land next to her). */
-const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun") && !ctx.dialogOpen; };
+// (ci/friendsfix: inside a room counts — a friend in a shop / a house answered "busy" and nobody could join her)
+const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun" || ctx.state === "interior") && !ctx.dialogOpen; };
 
 // ── my doorbell ───────────────────────────────────────────────────────────
 export function bellWanted() { return !S.hidden && S.list.length > 0 && !dinaMode() && !!(ctx.mp && ctx.mp.allowed); }

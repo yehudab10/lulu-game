@@ -30,7 +30,7 @@ import { kerbAt } from "../places/out.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CONTACT_EXTRAS } from "../cityhall/pay.js";
 import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
-import { registerTow, registerShow, SHOW } from "./tow.js";
+import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
 import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
@@ -159,7 +159,7 @@ on("cars:tow", e => {
     if (!me || Math.hypot(e.at.x - me.x, e.at.z - me.z) > TOW.near) return;
     const t = ctx.repairs.now(), since = t - 2000, key = `towaway:${e.key}:${Math.round(t).toString(36)}`;
     SHOW.add(key);
-    ctx.repairs.note({ kind: "towaway", key, since, until: since + TOW.dur * 1000, at: { x: e.at.x, z: e.at.z, h: e.at.h }, data: { skin: e.key } });
+    ctx.repairs.note({ kind: "towaway", key, since, until: since + TOW.dur * 1000, at: shareAt({ x: e.at.x, z: e.at.z, h: e.at.h }), data: { skin: e.key } });
     log("towaway", { key: e.key });
 });
 on("boot", () => {

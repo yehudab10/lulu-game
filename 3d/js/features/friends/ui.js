@@ -39,7 +39,10 @@ css("friends", `
   padding: 5px 14px; font: 700 14px var(--font); color: #fff; background: rgba(123,31,162,.9); box-shadow: 0 0 0 2px #CE93D8, 0 3px 8px rgba(0,0,0,.22);
   pointer-events: auto; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.tv #frChip { font-size: 20px; padding: 7px 18px; }
-@media (max-width: 600px) { #frChip { font-size: 12.5px; padding: 4px 11px; } }
+#frChip .frTxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#frChip .frAns { flex: none; min-width: 34px; height: 30px; border: 0; border-radius: 999px; font: 800 15px var(--font); color: #4A148C; background: #fff; cursor: pointer; }
+#frChip .frAns[data-yes="0"] { color: #fff; background: rgba(255,255,255,.22); }
+@media (max-width: 600px) { #frChip { font-size: 12.5px; padding: 4px 11px; } #frChip .frAns { min-width: 36px; height: 32px; } }
 `);
 
 // ── the 👯 app ────────────────────────────────────────────────────────────
@@ -396,7 +399,9 @@ let chipEl = null, chipKey = "";
 function chipTick() {
     const asks = BL.joinAsks(), pAsk = HS.incoming("party")[0];
     let html = "", tap = null;
-    if (asks.length) { const f = ST.friend(asks[0].f); if (f) { html = `🙋 ${esc(ST.labelOf(f))} wants to join you (📱 Friends)`; tap = "join"; } }
+    // (ci/friendsfix — fewer taps: ✓ / ✕ right on the chip, no phone needed; the rest of the chip still opens 👯)
+    let ask = "";
+    if (asks.length) { const f = ST.friend(asks[0].f); if (f) { ask = f.f; html = `<span class="frTxt">🙋 ${esc(ST.labelOf(f))} wants to join you</span><button class="frAns" data-yes="1" aria-label="Let her in">✓</button><button class="frAns" data-yes="0" aria-label="Not now">✕</button>`; tap = "join"; } }
     else if (pAsk) { const p = ctx.party && ctx.party.players.find(x => x.uid === pAsk.peer); html = `🤝 ${esc(p ? p.name : "A friend")} wants to be friends (📱 Friends)`; tap = "party"; }
     else if (VOTE.chipLine()) { html = esc(VOTE.chipLine()); tap = "party"; }               // (stage 2: a lobby game vote)
     else if (MIS.chipLine()) { html = esc(MIS.chipLine()); tap = "party"; }                 // (stage 2: a mission to join)
@@ -406,11 +411,16 @@ function chipTick() {
     chipKey = html;
     if (!chipEl) {
         chipEl = document.createElement("div"); chipEl.id = "frChip";
-        chipEl.addEventListener("click", () => openApp(chipEl.dataset.tap === "party" ? { party: 1 } : null));
+        chipEl.addEventListener("click", e => {
+            const b = e.target && e.target.closest ? e.target.closest(".frAns") : null;
+            if (b && chipEl.dataset.ask) { e.stopPropagation(); BL.answerJoin(chipEl.dataset.ask, b.dataset.yes === "1"); refresh(); return; }
+            openApp(chipEl.dataset.tap === "party" ? { party: 1 } : null);
+        });
         H.hudSlot("center").appendChild(chipEl);
         H.objective(chipEl, { prio: H.OBJ.mission + 5, id: "friendask" });      // (ci/hud: a friend waiting for her answer outranks a mission / Ima's list)
     }
     chipEl.dataset.tap = tap || "";
+    chipEl.dataset.ask = ask;
     chipEl.innerHTML = html;
     chipEl.style.display = html ? "flex" : "none";
 }

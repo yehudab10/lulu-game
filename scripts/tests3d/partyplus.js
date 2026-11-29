@@ -309,6 +309,9 @@ async function partyRun(t, guests) {
     roamGo = await waitOn(host === A ? A.page : t.page, `ctx.state === "playing" && ctx.party.activity.k === "roam"`, 30000);   // (quietly: the loop retries)
   }
   for (const p of pages) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "roam"`, "free roam: GO", 90000)) return;
+  // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town
+  //  meanwhile raced it)
+  for (const p of pages) await p.until(`!ctx.party.joining`, "free roam: the join settled", 30000);
   for (const p of pages) {
     await p.game(`(ctx.law.hold(9999), ctx.streets.debug.CHOP.nextT = 1e9, true)`);
     await p.until(`(ctx.town.load("lakewood"), ctx.town.debug.S.loaded)`, "town models", 90000);

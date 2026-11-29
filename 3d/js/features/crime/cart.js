@@ -13,6 +13,7 @@ import { input } from "../../input.js";
 import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, bakeBoxes, townSpot, streetAt,
     footCrime, payCapped, walking, onFoot, live, paidToday } from "./common.js";
 import { CHARGES } from "./data.js";
+import { PL, toLocal } from "../town/plan.js";
 
 const K = TUNE.cart;
 export const CART = { obj: null, home: null, geos: [], ride: null, spotRm: null, awayT: 0, rides: 0 };
@@ -167,7 +168,7 @@ function endRide(why) {
     CART.awayT = 0;
     // 🔧 left out in the street: the shop's stock boy will come and fetch it (repairs — no more rolling home by itself)
     if (repairsOn() && CART.home && CART.obj && Math.hypot(R.x - CART.home.x, R.z - CART.home.z) > 1.5)
-        ctx.repairs.damage("cart", cartKey(), { x: R.x, z: R.z, h: R.yaw || 0, park: { x: CART.home.x, z: CART.home.z, h: CART.home.yaw } }, { tipped: CART.obj.rotation.z !== 0 });
+        ctx.repairs.damage("cart", cartKey(), Object.assign(localAt(R.x, R.z, R.yaw || 0), { park: localAt(CART.home.x, CART.home.z, CART.home.yaw) }), { tipped: CART.obj.rotation.z !== 0 });
     if (why === "wall" || why === "car") lulu(pick(LINES.cart.crash), true);
     log("cart", { phase: "end", why, dist: Math.round(R.dist), n: R.n });
     if (why === "gone" || why === "abort" || why === "cop" || why === "lost") return;
@@ -204,6 +205,8 @@ export const cartPaidToday = () => paidToday("cart");
 // ── 🔧 the way back (features/repairs): the stock boy wheels it home ────────
 const repairsOn = () => !!(ctx.repairs && ctx.enabled("repairs"));
 const cartKey = () => `cart:${(ctx.town && ctx.town.id) || ""}`;
+/** World → the town's own frame (records are town-local: the same spot on every lap's copy — ci/lapkeys). */
+function localAt(x, z, h) { const l = toLocal(x, z, {}); return { town: (ctx.town && ctx.town.id) || "", lx: l.x, lz: l.z, lh: h - PL.ROT }; }
 const mine = r => r && r.key === cartKey() && CART.obj && !CART.ride;
 on("boot", () => {
     if (!ctx.repairs) return;

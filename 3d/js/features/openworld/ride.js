@@ -41,7 +41,6 @@ export function seatOf(uid) {
 }
 export function startRide(uid) {
     if (!roam() || RIDE.uid || !uid || uid === E.me()) return "Can't hop in right now";
-    if (ctx.foot && ctx.foot.active) return "Get back in a car first 🚗";
     const taken = seatOf(uid);
     if (taken && taken !== E.me()) return `💺 Seat's taken — ${E.nameOf(taken)} called shotgun`;
     const dp = ctx.party.peer(uid);
@@ -50,6 +49,15 @@ export function startRide(uid) {
     if (g && g.ph === "go" && g.ps.includes(E.me())) return "Not in the middle of a game!";
     const p = ctx.party.peer(uid);
     if (!p || !ctx.party.fresh(p)) return "📶 Can't see them right now";
+    // (after the checks: a "no" leaves her on her feet)
+    // (ci/friendsfix — the owner: "having to be on a car to join a friend": on foot she just hops in; her own car comes
+    //  along out of sight — the same as joining a friend — and is beside the driver when she hops out)
+    if (ctx.foot && ctx.foot.active) {
+        if (ctx.state !== "footRun" || (ctx.foot.phase && ctx.foot.phase !== "walk") || !ctx.foot.drive) return "Can't hop in right now";
+        const fp = ctx.foot.pos;
+        try { ctx.foot.drive({ own: true, x: fp.x, z: fp.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[ride] on foot → seat", e); }
+        if (ctx.foot.active) return "Can't hop in right now";
+    }
     if (E.zoneOfPeer(p) !== E.zone()) E.warpToFriend(uid);
     RIDE.uid = uid; RIDE.t = 0; RIDE.lost = 0; RIDE.gap = false; RIDE.ox = RIDE.oz = 0; RIDE.last = null; RIDE.vx = RIDE.vz = 0; RIDE.rcPrev = null;
     E.setRide(uid);
