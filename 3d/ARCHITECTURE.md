@@ -715,7 +715,9 @@ a refused bubble is still created, only hidden (`.calm-off`), so callers keep wo
 foot reached 13 pop-ups a minute) it's ONE shared budget for every voice around her (townsfolk, Lulu's own chatter, the
 yeshiva street, riders, ribbon cuttings…): one talker at a time on any screen, ≥ 8.5 s apart (14 s quiet), a speaker
 more than 12 m away (foot's `bubble` passes `{ d }`) waits 5 s longer so the nearest voice wins, and a bubble and a
-flavour toast are never within 3 s of each other; ✋ still makes anyone answer (`acted`). `acted` ignores the left
+flavour toast (the weather, golden hour…) share one turn — a toast spends the street's speech turn, and neither lands
+within 4 s of the other; the same words never show again inside 30 s and one speaker never twice inside 6 s (pass
+`{ text, who }`; every helper does, anywhere, not only on foot); ✋ still makes anyone answer (`acted`). `acted` ignores the left
 stick's menu-nav repeats (holding it forward to walk fired `up` every 0.16 s and switched the budget off on a pad). In
 the calm test every pop-up carries `data-src` (`H.popSrc`: the modules on the call stack, only while the test's
 sampler is on the page) and a minute over its limit fails listing them — read it to see whose line tipped it; add new

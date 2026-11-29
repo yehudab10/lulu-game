@@ -37,7 +37,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
     if (!anchor || !text) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
-    el.className = "fbub " + cls + (bubbleOk(secs, { d: herDist(anchor) }) ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
+    el.className = "fbub " + cls + (bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
     el.textContent = text;
     popSrc(el);
     root.appendChild(el);

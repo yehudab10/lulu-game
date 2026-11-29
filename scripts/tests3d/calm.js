@@ -245,6 +245,13 @@ function checks(t, results) {
   for (const k of Object.keys(results)) t.check(`${k}: pop-ups never cover more than a fifth of the screen`, results[k].coverMax <= 20, `${results[k].coverMax} %`);
   // filler texts don't happen any more (ci/hud landing 3: a text that doesn't need her makes no card) — the count of
   // text cards a minute can only have gone DOWN (it was 1–3 a minute on the highway / on foot before)
+  // never back-to-back (the coordinator: one street line came up three times in three seconds): the same bubble / speech
+  // words don't show again inside 30 s — whoever says them (hud.js › bubbleOk's SAME_LINE; a blinking bubble counts too)
+  for (const k of Object.keys(results)) {
+    const last = {}, rep = [];
+    for (const e of results[k].events) if (/^(bubble|speech)$/.test(e.kind)) { if (last[e.text] != null && e.t - last[e.text] < 30) rep.push(`${e.t}s "${e.text.slice(0, 40)}" ← ${e.src || "?"}`); last[e.text] = e.t; }
+    t.check(`${k}: no line twice inside 30 s`, rep.length === 0, rep.join(" | ") || "none");
+  }
   for (const k of ["solo", "foot", "footMidwood"]) if (results[k]) t.check(`${k}: at most 1 text card a minute (filler texts are silent)`, per1(results[k], "text") <= 1, JSON.stringify(results[k].by));
   // the persistent-chip limit (ci/hud — the owner: "too much going on"): on a phone ONE full objective at a time (the rest
   // are badges on its line), and at most CHIPS_MAX chips in the HUD's stacks at once (texts / calls / the radio are pop-ups)

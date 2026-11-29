@@ -74,17 +74,24 @@ const EARNED = /\+\s?\$?\d[\d,]*\s*(💰|🪙|coins?\b)/i;
  *  shared budget for every ambient line around her — one talker at a time on any screen, FOOT_GAP seconds between two
  *  (more when it's quiet), and a speaker farther than FOOT_NEAR metres (opts.d) waits longer still, so the nearest voice
  *  wins and the rest of the street stays silent (✋ still makes anybody answer: that's `acted`). */
-const BUB = { until: [], t: -99, shown: 0, dropped: 0 };
+const BUB = { until: [], t: -99, shown: 0, dropped: 0, said: new Map(), who: new WeakMap() };
 const FOOT_GAP = { normal: 8.5, quiet: 14, far: 5 }, FOOT_NEAR = 12;
+const SAME_LINE = 30, SAME_WHO = 6;     // (s) the same words never again this soon; one speaker never twice inside this
 export function bubbleOk(dur = 2.4, opts = {}) {
     const c = NT.calm() || {};
     BUB.until = BUB.until.filter(u => u > NT.now);
+    // never back-to-back: the same line again inside SAME_LINE s, or the same speaker inside SAME_WHO s, stays silent —
+    // whoever calls (ci/calmfoot: one street line came up three times in three seconds)
+    const said = opts.text && BUB.said.get(opts.text), who = opts.who && typeof opts.who === "object" ? BUB.who.get(opts.who) : null;
+    if (!c.acted && (said != null && NT.now - said < SAME_LINE || who != null && NT.now - who < SAME_WHO)) { BUB.dropped++; return false; }   // (✋ asking again still gets an answer)
     if (!c.acted) {
         const max = c.quiet || c.foot ? 1 : compact() ? 1 : 2;
         const gap = !c.foot ? (c.quiet ? 10 : 5) : (c.quiet ? FOOT_GAP.quiet : FOOT_GAP.normal) + (opts.d > FOOT_NEAR ? FOOT_GAP.far : 0);
         if (c.chase || BUB.until.length >= max || NT.now - BUB.t < gap || c.foot && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot: not on top of a flavour toast either)
     }
     BUB.t = NT.now; BUB.until.push(NT.now + Math.min(4, dur)); BUB.shown++;
+    if (opts.text) { BUB.said.set(opts.text, NT.now); if (BUB.said.size > 64) BUB.said.delete(BUB.said.keys().next().value); }
+    if (opts.who && typeof opts.who === "object") BUB.who.set(opts.who, NT.now);
     return true;
 }
 export const bubbleStats = () => ({ shown: BUB.shown, dropped: BUB.dropped });
@@ -163,8 +170,9 @@ export function toast(text, cls = "", opts = {}) {
     if (prio === 1) {
         // flavour: now or never — and not too often (much less with friends / strangers around)
         const up = NT.toasts.some(t => !t.out) || NT.waiting.length > 0;
-        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || c.foot && NT.now - BUB.t < 3) { NT.dropped++; return; }
+        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || c.foot && NT.now - BUB.t < 4) { NT.dropped++; return; }
         NT.loT = NT.now;
+        if (c.foot) BUB.t = NT.now;       // (on foot a flavour toast — the weather, golden hour… — spends the street's speech turn too)
     }
     NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();

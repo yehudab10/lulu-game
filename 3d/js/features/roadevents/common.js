@@ -182,7 +182,7 @@ const _v = new THREE.Vector3();
  * opts: t (s), y (height offset), cls ("pink" | "gold" | "red" | "cop" | "big")
  */
 export function bubble(text, target, { t = 2.4, y = 2.3, cls = "" } = {}) {
-    const calm = bubbleOk(t) ? "" : " calm-off";            // (the pop-up budget, hud.js: flavour bubbles are rationed)
+    const calm = bubbleOk(t, { text, who: target && typeof target === "object" ? target : null }) ? "" : " calm-off";            // (the pop-up budget, hud.js: flavour bubbles are rationed)
     for (const b of bubbles) if (b.target === target) { b.t = 0; b.dur = t; b.el.textContent = text; b.el.className = "re-bub " + cls + calm; popSrc(b.el); return b; }
     const el = document.createElement("div");
     el.className = "re-bub " + cls + calm;
