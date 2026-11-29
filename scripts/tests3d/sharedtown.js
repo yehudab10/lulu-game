@@ -1,0 +1,111 @@
+// 🌍 ONE STREET FOR EVERYONE ONLINE (ci/sharedtowns) — two strangers online (the LOCAL relay, never production) in Midwood.
+//   SAME PEOPLE   the townsfolk + the pizza line: the same model, colours and spot on both screens (the world seed)
+//   SAME GEESE    the grazing flock's poses at the same world time agree (a pure function of the world clock)
+//   SAME BIKES    the e-bikes' poses at the same world time agree; each screen's live bike sits where the clock says
+//   SAME PORCHES  the homes crowd's porch sitters: the same homes, the same kinds
+//   CAME ONLINE   a town entered offline re-seeds once the world clock is measured (the boot at home)
+//   OFFLINE       Settings › Play online OFF → the street's life stops following the clock (the game as it was)
+// Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+let relay = null;
+const PORT = 27000 + ((process.pid + 11) % 20000);
+const URL = `ws://127.0.0.1:${PORT}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,homes,atmos,phone&mpurl=${encodeURIComponent(url)}`;
+const S = `ctx.mp._debug`;
+const TD = `ctx.town.debug`;
+
+module.exports = {
+  name: "sharedtown",
+  viewport: { width: 960, height: 540 },
+  query: Q(URL),
+  save2d: { totalCoins: 100, ownedSkins: ["pink", "gold"], selectedSkin: "pink", mpName: "Kugel Kid" },
+  async run(t) {
+    relay = await startRelay(PORT);
+    setWallCap(6 * 60000);
+    const pages = [];
+    try { await body(t, pages); }
+    catch (e) { t.check("sharedtown threw", false, String(e && e.stack || e).slice(0, 400)); }
+    finally {
+      for (const g of pages) {
+        t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | "));
+        try { await g.page.close(); } catch (e) { }
+      }
+      relay.kill();
+    }
+  },
+};
+
+const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`;
+const INTO = id => `(() => { if (ctx.town.active) return true; return ctx.town.enter({ town: "${id}", exitS: ctx.town.exitOf("${id}"), speed: 0 }); })()`;
+const PORCHES = `(() => { const C = ctx.homes && ctx.homes.debug && ctx.homes.debug.CR; const peds = C ? C.peds : []; return peds.filter(p => p.kind === "porch").map(p => [p.home && p.home.id, p.type, p.look]).sort((a, b) => String(a).localeCompare(String(b))); })()`;
+
+async function into(P, label, town) {
+  await P.game(`(ctx.town.load("${town}"), true)`);
+  if (!await P.until(`ctx.town.loaded("${town}")`, `${label}: ${town}'s models`, 120000)) return false;
+  await P.game(INTO(town));
+  return P.until(`ctx.town.active && ctx.town.id === "${town}" && ${TD}.LIFE.on`, `${label}: in ${town}`, 60000);
+}
+
+async function body(t, pages) {
+  const A = hostPage(t), g = t.game;
+  await g(`L3.startRun({ mode: "cruise", quick: true })`);
+  if (!await A.until(`__lulu3d.state === "playing"`, "A: cruise starts")) return;
+  await g(HOLD);
+  // ── CAME ONLINE: A walks into Midwood before the clock is measured, then goes online ──
+  const early = await g(`!(ctx.mp.worldSky && ctx.mp.worldSky.on())`);
+  if (!await into(A, "A", "midwood")) return;
+  if (!await A.until(`${S}.connected && ctx.mp.worldSky && ctx.mp.worldSky.on()`, "A: online, the world clock measured", 90000)) return;
+  await A.frames(10);
+  const lifeA = await g(`({ shared: ${TD}.S.lifeShared, people: ${TD}.LIFE.people.length, geese: ${TD}.LIFE.geese.length, bikes: ${TD}.LIFE.bikes.length })`);
+  t.check(`A: the street is shared once the world clock is measured${early ? " (entered offline: re-seeded)" : ""}`, lifeA.shared && lifeA.people > 0, JSON.stringify(lifeA));
+
+  const B = await guestPage(t, "B", { totalCoins: 0, ownedSkins: ["pink", "gold"], selectedSkin: "gold", mpName: "Latke Legend" }, Q(URL));
+  pages.push(B);
+  await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
+  await B.game(`L3.startRun({ mode: "cruise", quick: true })`);
+  await B.until(`__lulu3d.state === "playing"`, "B: cruise starts");
+  await B.game(HOLD);
+  await B.until(`${S}.connected && ctx.mp.worldSky && ctx.mp.worldSky.on()`, "B: online", 90000);
+  if (!await into(B, "B", "midwood")) return;
+  await B.frames(10);
+
+  // the two screens' world clocks agree (both pages run on this machine)
+  const dc = await B.game(`ctx.worldClock.now() - Date.now()`) - await g(`ctx.worldClock.now() - Date.now()`);
+  t.check("the two screens' world clocks agree (≤ 150 ms)", Math.abs(dc) < 150, `${Math.round(dc)} ms`);
+
+  // ── SAME PEOPLE / GEESE / BIKES at one world time (A's clock reading) ──
+  const T0 = await g(`Math.round(ctx.worldClock.now())`);
+  const sa = await g(`${TD}.sharedAt(${T0})`), sb = await B.game(`${TD}.sharedAt(${T0})`);
+  t.check("both screens: the street is shared", sa.on && sb.on, JSON.stringify({ a: sa.on, b: sb.on }));
+  t.check(`the same townsfolk (model, colours, spot) on both screens (${sa.people.length})`, sa.people.length > 3 && JSON.stringify(sa.people) === JSON.stringify(sb.people),
+    JSON.stringify({ a: sa.people.slice(0, 4), b: sb.people.slice(0, 4) }));
+  t.check(`the same geese at the same spots at the same world time (${sa.geese.length})`, JSON.stringify(sa.geese) === JSON.stringify(sb.geese), JSON.stringify({ a: sa.geese.slice(0, 3), b: sb.geese.slice(0, 3) }));
+  t.check(`the same e-bikes at the same spots at the same world time (${sa.bikes.length})`, sa.bikes.length > 0 && sa.bikes.every(Boolean) && JSON.stringify(sa.bikes) === JSON.stringify(sb.bikes),
+    JSON.stringify({ a: sa.bikes.slice(0, 3), b: sb.bikes.slice(0, 3) }));
+  // a later moment too (the clock moves them, still the same)
+  const s2a = await g(`${TD}.sharedAt(${T0 + 37000})`), s2b = await B.game(`${TD}.sharedAt(${T0 + 37000})`);
+  t.check("…and 37 s later: moved on, still the same on both", JSON.stringify(s2a.bikes) === JSON.stringify(s2b.bikes) && JSON.stringify(s2a.bikes) !== JSON.stringify(sa.bikes), JSON.stringify({ a: s2a.bikes.slice(0, 2), was: sa.bikes.slice(0, 2) }));
+
+  // each screen's live bikes sit where the clock says (a frame's worth of clock apart at most: 12 m/s × ~0.2 s)
+  for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
+    const off = await P(`${TD}.bikeDrift()`);
+    t.check(`${nm}: each live e-bike rides where the world clock puts it (≤ 4 m: a frame + the corner ease)`, off.length > 0 && off.every(d => d >= 0 && d < 4), JSON.stringify(off));
+  }
+
+  // ── SAME PORCHES (the homes crowd) ──
+  if (await A.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR && ctx.homes.debug.CR.on)`, "A: the homes crowd", 60000) &&
+      await B.until(`!!(ctx.homes && ctx.homes.debug && ctx.homes.debug.CR && ctx.homes.debug.CR.on)`, "B: the homes crowd", 60000)) {
+    await A.frames(5); await B.frames(5);
+    const pa = await g(PORCHES), pb = await B.game(PORCHES);
+    // (B's quality may draw fewer: every porch B has, A has too)
+    const setA = new Set(pa.map(x => JSON.stringify(x)));
+    t.check(`the same porch sitters (homes, kinds) on both screens (${pa.length} / ${pb.length})`, pa.length > 0 && pb.length > 0 && pb.every(x => setA.has(JSON.stringify(x))), JSON.stringify({ a: pa.slice(0, 3), b: pb.slice(0, 3) }));
+  }
+  await t.shot("sharedtown-midwood");
+
+  // ── OFFLINE: back to the street's own life ──
+  await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = true; })), true)`);
+  const off = await A.until(`!${TD}.sharedAt(0).on`, "A offline: the street stops following the world clock", 60000);
+  await A.frames(30);
+  t.check("offline → the street's own life (not shared, still alive)", off && await g(`${TD}.LIFE.on && !${TD}.LIFE.shared`));
+}

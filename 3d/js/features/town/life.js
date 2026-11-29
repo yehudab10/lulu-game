@@ -17,6 +17,7 @@ import * as H from "../../hud.js";
 import * as SFX from "./sfx.js";
 import { PL, LANE, toLocal, toWorld, wH, streetOfS, streetPoint, streetCoords, nodeAlong, movesFrom, headingOf, segmentBlocked } from "./plan.js";
 import { C } from "./cars.js";
+import { shared, clock, rng, smooth } from "./shared.js";
 
 export const LIFE = { on: false, T: null, def: null, people: [], geese: [], bikes: [], said: new Set(), told: {}, gossipT: 0, visitN: -1, live: [],
     bumps: 0, stopsRun: 0, prev: null, appr: null, yellT: 3, sightT: 0, witness: false, talk: null, honkT: 0, firstLines: [], wrongT: 0, wrongSt: null, wrongCalm: 0 };
@@ -109,7 +110,7 @@ export function startLife(T, def) {
         const x = lake.x - 3 + Math.random() * 6, z = lake.z0 + Math.random() * (lake.z1 - lake.z0);
         g.position.copy(W(x, z)); g.rotation.y = Math.random() * 6;     // (a goose's h is LOCAL: rotation.y = wH(h) once it moves)
         T.root.parent.add(g);
-        LIFE.geese.push({ obj: g, x, z, h: g.rotation.y, home: { x, z }, mode: "graze", t: Math.random() * 5, honkT: 0, neck: findNodes(g, "Neck")[0], wings: [findNodes(g, "Wing_L")[0], findNodes(g, "Wing_R")[0]], legs: [findNodes(g, "Leg_L")[0], findNodes(g, "Leg_R")[0]], fly: 0 });
+        LIFE.geese.push({ obj: g, x, z, h: g.rotation.y, home: { x, z }, mode: "graze", t: Math.random() * 5, wa: Math.random() * 6.283, wb: Math.random() * 6.283, honkT: 0, neck: findNodes(g, "Neck")[0], wings: [findNodes(g, "Wing_L")[0], findNodes(g, "Wing_R")[0]], legs: [findNodes(g, "Leg_L")[0], findNodes(g, "Leg_R")[0]], fly: 0 });
     }
     // bochurim on e-bikes
     const rider = def.bikeRider || "town_bochur";
@@ -127,7 +128,7 @@ export function startLife(T, def) {
         T.root.parent.add(grp);
         // (bike + rider are ~20 draw calls: one far away — lod.js — and one in the MEDIUM / HIGH shadow pass)
         const lod = farLod(grp), shadow = shadowProxy(grp, { lod });
-        LIFE.bikes.push({ obj: grp, rider, lod, shadow, wheels: [...findNodes(bike, "Wheel_F"), ...findNodes(bike, "Wheel_R")], st, dir: k % 2 ? 1 : -1, along, d: 2.6, speed: 9 + Math.random() * 3, t: Math.random() * 9, hitT: 0, h: 0, lastNode: null });
+        LIFE.bikes.push({ obj: grp, rider, lod, shadow, wheels: [...findNodes(bike, "Wheel_F"), ...findNodes(bike, "Wheel_R")], st, dir: k % 2 ? 1 : -1, along, d: 2.6, speed: 9 + Math.random() * 3, t: Math.random() * 9, hitT: 0, h: 0, lastNode: null, k, tour: null });
     }
     // anchors for the jam's yelling
     LIFE.jamAnchors = [0, 1, 2].map(() => { const o = new THREE.Object3D(); T.root.add(o); return o; });
@@ -139,7 +140,8 @@ function addPerson(key, x, z, face, colors, info) {
     p.obj.position.copy(W(x, z));
     p.obj.rotation.y = wH(face);
     LIFE.T.root.parent.add(p.obj);
-    const rec = Object.assign({ p, x, z, face, k: 0, talkT: 0, heckleT: 0, idle: Math.random() * 6 }, info);
+    const idle = Math.random() * 6;
+    const rec = Object.assign({ p, key, colors, x, z, face, k: 0, talkT: 0, heckleT: 0, idle, idle0: idle }, info);
     LIFE.people.push(rec);
     return rec;
 }
@@ -186,13 +188,16 @@ export function tickLife(dt) {
     if (!LIFE.on) return;
     const T = LIFE.T, def = LIFE.def, L = def.lines, cam = ctx.camera.position;
     const lp = luluPos(), foot = onFoot(), car = ctx.car;
+    // (🌍 online: the street's life runs on the world clock — shared.js)
+    LIFE.shared = shared();
+    LIFE.now = LIFE.shared ? clock() : 0;
     // people: idle, talk, heckle her as she drives by; far ones are hidden (cheap LOD)
     for (const r of LIFE.people) {
         const o = r.p.obj, dc = Math.hypot(o.position.x - cam.x, o.position.z - cam.z);
         o.visible = dc < (r.extra ? 30 : 42);       // townsfolk are ~5k triangles each: only the near ones
         if (!o.visible) continue;
         if (r.talkT > 0) r.talkT -= dt;
-        r.idle += dt;
+        if (LIFE.shared) r.idle = (LIFE.now + r.idle0 * 97) % 3600; else r.idle += dt;   // (the same chat beat on every screen)
         r.p.update(dt, { talk: r.talkT > 0 || (r.extra && Math.sin(r.idle * 0.7) > 0.6), wave: r.waveT > 0, sit: !!r.sit });
         if (r.waveT > 0) r.waveT -= dt;
         if (!foot && r.lines && ctx.time > r.heckleT) {
@@ -279,13 +284,26 @@ function tickGeese(dt, lp, foot) {
             g.fly -= dt; sp = g.mode === "fly" ? 7 : 6; want = Math.atan2(-dx, -dz);
             if (g.fly <= 0) g.mode = "home";
         } else if (g.mode === "home") {
-            const hx = g.home.x - g.x, hz = g.home.z - g.z;
+            // (🌍 shared: home = where the world clock has it grazing right now)
+            const hm = LIFE.shared ? grazeAt(g, LIFE.now, _gz) : g.home;
+            const hx = hm.x - g.x, hz = hm.z - g.z;
             want = Math.atan2(hx, hz); sp = 2.4;
             if (Math.hypot(hx, hz) < 1) g.mode = "graze";
-        } else if (Math.sin(g.t * 0.6 + g.home.z) > 0.7) { sp = 0.6; want = g.h + Math.sin(g.t) * 0.02; }
+        } else if (LIFE.shared) { grazeAt(g, LIFE.now, _gz); g.blend = Math.min(1, (g.blend || 0) + dt); }
+        else if (Math.sin(g.t * 0.6 + g.home.z) > 0.7) { sp = 0.6; want = g.h + Math.sin(g.t) * 0.02; }
+        if (g.mode !== "graze" || !LIFE.shared) g.blend = 0;
+        if (g.mode === "graze" && LIFE.shared) {
+            // grazing online: the world clock's pose (eased in over a second after a chase / a scare — her own)
+            const k = g.blend >= 1 ? 1 : Math.min(1, dt * 4);
+            g.x += (_gz.x - g.x) * k; g.z += (_gz.z - g.z) * k;
+            let dh = _gz.h - g.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+            g.h += dh * (g.blend >= 1 ? 1 : k);
+            g.t = LIFE.now + g.wa * 10; sp = _gz.sp;
+        } else {
         let dh = want - g.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
         g.h += dh * Math.min(1, dt * 6);
         g.x += Math.sin(g.h) * sp * dt; g.z += Math.cos(g.h) * sp * dt;
+        }
         g.obj.visible = Math.hypot(g.obj.position.x - ctx.camera.position.x, g.obj.position.z - ctx.camera.position.z) < 70;
         const y = g.mode === "fly" ? Math.sin(Math.max(0, g.fly) / 1.4 * Math.PI) * 2.2 : 0;
         toWorld(g.x, g.z, _w);
@@ -297,6 +315,15 @@ function tickGeese(dt, lp, foot) {
         g.legs.forEach((l, i) => { if (l) l.rotation.x = sp > 0.3 ? Math.sin(g.t * 14 + i * Math.PI) * 0.7 : 0; });
     }
 }
+const _gz = { x: 0, z: 0, h: 0, sp: 0 };
+/** 🌍 A grazing goose's pose on the world clock (t s): a slow wander round its seeded spot on the shore. */
+export function grazeAt(g, t, o = {}) {
+    const a = 0.09 + (g.wa % 1) * 0.04, b = 0.07 + (g.wb % 1) * 0.04;
+    o.x = g.home.x + 1.4 * Math.sin(a * t + g.wa); o.z = g.home.z + 1.4 * Math.sin(b * t + g.wb);
+    const vx = 1.4 * a * Math.cos(a * t + g.wa), vz = 1.4 * b * Math.cos(b * t + g.wb);
+    o.h = Math.atan2(vx, vz); o.sp = Math.hypot(vx, vz);
+    return o;
+}
 /** Honking scatters the geese. */
 export function honked() {
     const lp = luluPos();
@@ -307,9 +334,79 @@ export function honked() {
 }
 
 // ── e-bikes ──────────────────────────────────────────────────────────────
+// 🌍 online (shared.js): each bike rides a seeded CLOSED TOUR of the town's streets — a random ride of ~24 crossings,
+// then the shortest way back to where it began — at a speed that is a pure function of the world clock, so its place
+// on the tour is too: the same bike at the same spot on every screen. Her close shave is a wobble on her own screen
+// only (it never slows the shared bike).
+const TOUR_MOVES = 24, CORNER = 3;
+/** A bike's tour: legs [{ st, dir, a0, len, u0 }] (street, travel direction, start along, length, start arc) + len. */
+export function buildTour(key) {
+    const R = rng("bike:" + key), nodes = PL.NODES || [];
+    if (!nodes.length) return null;
+    const n0 = nodes[Math.floor(R() * nodes.length)];
+    const legs = [];
+    const edge = (n, m) => ({ st: PL.STREETS[m.street], dir: m.dir, a0: nodeAlong(PL.STREETS[m.street], n), len: m.len, to: m.node });
+    let n = n0, prev = null;
+    for (let i = 0; i < TOUR_MOVES; i++) {
+        const ms = movesFrom(n).filter(m => m.node && !(prev && m.street === prev.street && m.dir === -prev.dir));
+        if (!ms.length) break;
+        const m = ms[Math.floor(R() * ms.length)];
+        legs.push(edge(n, m)); prev = m; n = m.node;
+    }
+    // home again: the fewest crossings back to n0 (breadth-first over the same moves)
+    if (n !== n0) {
+        const back = new Map([[n, null]]), q = [n];
+        while (q.length && !back.has(n0)) { const a = q.shift(); for (const m of movesFrom(a)) if (m.node && !back.has(m.node)) { back.set(m.node, { from: a, m }); q.push(m.node); } }
+        if (!back.has(n0)) return null;
+        const path = [];
+        for (let x = n0; x !== n; x = back.get(x).from) path.unshift(back.get(x));
+        for (const p of path) legs.push(edge(p.from, p.m));
+    }
+    if (!legs.length) return null;
+    let u = 0;
+    for (const L of legs) { L.u0 = u; u += L.len; }
+    return { legs, len: u, phase: R() * u, w: R() * 6.283 };
+}
+/** Distance ridden by time t (s): v(t) = 9 + 2.5 sin(0.3 t + w) → its integral. */
+const ridden = (T, t) => 9 * t - (2.5 / 0.3) * Math.cos(0.3 * t + T.w);
+const legPoint = (L, f, d, o) => streetPoint(L.st, L.a0 + L.dir * f, L.dir * d, o);
+const _b1 = {}, _b2 = {};
+/** 🌍 A bike's pose at world time t: { x, z (local), h, leg, f, speed, lane }. Pure. */
+export function bikeAt(b, t, o = {}) {
+    const T = b.tour, n = T.legs.length;
+    let u = ((ridden(T, t) + T.phase) % T.len + T.len) % T.len, i = 0;
+    while (i < n - 1 && u >= T.legs[i + 1].u0) i++;
+    const L = T.legs[i], f = u - L.u0;
+    // the weave: the lane edge, the parking lane, now and then the wrong side (eased across, never a jump)
+    const tt = t + T.w * 30, wrong = smooth((Math.sin(tt * 0.13) - 0.8) / 0.1);
+    const lane = (2.7 + Math.sin(tt * 0.55) * 1.3) * (1 - 2 * wrong);
+    legPoint(L, f, lane, o);
+    // round a corner: ease from this street onto the next (or off the last) over ±CORNER m
+    if (f > L.len - CORNER) { const N = T.legs[(i + 1) % n], w = smooth((f - (L.len - CORNER)) / (2 * CORNER)) ; legPoint(N, f - L.len, lane, _b1); o.x += (_b1.x - o.x) * w; o.z += (_b1.z - o.z) * w; }
+    else if (f < CORNER) { const P = T.legs[(i + n - 1) % n], w = 1 - smooth((f + CORNER) / (2 * CORNER)); legPoint(P, P.len + f, lane, _b2); o.x += (_b2.x - o.x) * w; o.z += (_b2.z - o.z) * w; }
+    o.h = headingOf(L.st, L.dir); o.leg = L; o.f = f; o.lane = lane;
+    o.speed = 9 + 2.5 * Math.sin(0.3 * t + T.w);
+    return o;
+}
+const _bp = {}, _bq = {};
+function tickBikeShared(b, dt, t) {
+    if (b.tour === null) b.tour = buildTour((LIFE.def ? LIFE.def.id : "") + ":" + b.k) || false;
+    if (!b.tour) return false;
+    bikeAt(b, t, _bp);
+    // (the heading from where it's going, so the corner ease turns it too)
+    bikeAt(b, t + 0.25, _bq);
+    const want = Math.hypot(_bq.x - _bp.x, _bq.z - _bp.z) > 0.05 ? Math.atan2(_bq.x - _bp.x, _bq.z - _bp.z) : _bp.h;
+    let dh = want - b.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
+    b.h += dh * Math.min(1, dt * 8);
+    // (kept in step for the offline ride: going offline carries on from here)
+    b.st = _bp.leg.st; b.dir = _bp.leg.dir; b.along = _bp.leg.a0 + _bp.leg.dir * _bp.f; b.d = _bp.leg.dir * _bp.lane; b.speed = _bp.speed; b.t = t;
+    b.lastNode = null;
+    return true;
+}
 function tickBikes(dt, lp, foot) {
     const car = ctx.car, Lb = LIFE.def.lines.BIKE_YELLS;
     for (const b of LIFE.bikes) {
+        if (LIFE.shared && tickBikeShared(b, dt, LIFE.now)) { bikeLook(b, dt, lp, foot, car, Lb); continue; }
         b.t += dt;
         const st = b.st;
         let along = b.along + b.dir * b.speed * dt;
@@ -340,21 +437,27 @@ function tickBikes(dt, lp, foot) {
         let dh = want - b.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2;
         b.h += dh * Math.min(1, dt * 5);
         b.obj.position.set(wx, 0, wz);
-        b.obj.rotation.y = wH(b.h);
-        b.hitT = Math.max(0, b.hitT - dt);
-        b.obj.rotation.z = b.hitT > 0 ? Math.sin(b.hitT * 18) * 0.25 : Math.sin(b.t * 0.55) * 0.06;
-        for (const w of b.wheels) w.rotation.x += b.speed * dt / 0.34;
-        b.rider.update(dt, { sit: true, talk: b.hitT > 0 });
-        // close shaves with Lulu
-        const dist = Math.hypot(wx - lp.x, wz - lp.z);
-        if (dist < (foot ? 1.2 : 2.0) && b.hitT <= 0) {
-            b.hitT = 1.6;
-            SFX.bell();
-            bubble(b.obj, pick(Lb), 1.8);
-            if (!foot && car.speed > 3) { A.sfxBump(); ctx.G.shake = Math.max(ctx.G.shake || 0, 0.18); car.vx *= 0.93; car.vz *= 0.93; }
-            emit("town:bike", {});
-        }
+        bikeLook(b, dt, lp, foot, car, Lb);
         b.speed = b.hitT > 0 ? 5 : 9 + Math.sin(b.t * 0.3) * 2.5;
+    }
+}
+/** Draw a bike at its pose (b.obj placed for the offline ride / from _bp online) + her close shaves (her own screen). */
+function bikeLook(b, dt, lp, foot, car, Lb) {
+    if (LIFE.shared && b.tour) { toWorld(_bp.x, _bp.z, _w); b.obj.position.set(_w.x, 0, _w.z); }
+    const wx = b.obj.position.x, wz = b.obj.position.z;
+    b.obj.rotation.y = wH(b.h);
+    b.hitT = Math.max(0, b.hitT - dt);
+    b.obj.rotation.z = b.hitT > 0 ? Math.sin(b.hitT * 18) * 0.25 : Math.sin(b.t * 0.55) * 0.06;
+    for (const w of b.wheels) w.rotation.x += b.speed * dt / 0.34;
+    b.rider.update(dt, { sit: true, talk: b.hitT > 0 });
+    // close shaves with Lulu
+    const dist = Math.hypot(wx - lp.x, wz - lp.z);
+    if (dist < (foot ? 1.2 : 2.0) && b.hitT <= 0) {
+        b.hitT = 1.6;
+        SFX.bell();
+        bubble(b.obj, pick(Lb), 1.8);
+        if (!foot && car.speed > 3) { A.sfxBump(); ctx.G.shake = Math.max(ctx.G.shake || 0, 0.18); car.vx *= 0.93; car.vz *= 0.93; }
+        emit("town:bike", {});
     }
 }
 
