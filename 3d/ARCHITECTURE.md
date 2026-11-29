@@ -479,11 +479,13 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   (hazards on, the hood smoking — `malfunction` with `parked`), at the same lap metre for everyone (`roadevents/party.js` ›
   `smallsAt`, its own dice `re2:` so the other picks never move). Nothing in the lanes: the shared cars drive on.
 - **One date + the sky's details (step A3):** online `ctx.worldDate()` (multiplayer) is New York's calendar day + wall time
-  from the relay's clock, as a Date whose local fields read New York's (offline: the device's date). The seasons calendar's
-  `now()` takes it (`setWorldDate`, so Shabbos / the holidays / meta's holiday follow), and the date-keyed shared content
-  does too: the day's household scenes (homes), the season of the crowds, the mayor's edict, the protest topic, parody days,
-  city hall's hour, the yeshiva's stares, the shul's day, the storefronts' week, life's season / cold / Friday bakery. A
-  player's own once-a-day caps (gifts, hearings, fees) keep the device's date. `ctx.mp.worldSky` adds the sky's details from
+  from the relay's clock, as a Date whose local fields read New York's (offline: the device's date). It's for what two
+  players standing together would otherwise see differently: the mayor's edict of the day (when she hasn't struck it down),
+  the protest topic, city hall's hour, the yeshiva street's "sometimes" (stares, the OTD guys), the storefronts' weekly
+  COMING SOON, life's season / cold. LEFT LOCAL on purpose (the owner): the Jewish calendar — Shabbos, Yom Tov, the
+  holidays, candle-lighting, the seasons decor, parody days' never-on-Shabbos rule, the Friday bakery steam — follows the
+  player's own date and place, never a server's time zone; and her own once-a-day caps (gifts, hearings, fees, the shul's
+  lollipop). Homes' day key is the town-engine agent's (it can call `ctx.worldDate()`). `ctx.mp.worldSky` adds the sky's details from
   the same 100 s blocks: ❄️ snow in some clear blocks on Chanukah, 🌈 a rainbow after rain, the wind's direction, the fair
   clouds, and ⚡ lightning — a strike time per 8 s slot in a heavy rain and a point in the 800 m cell, so neighbours see the
   same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).

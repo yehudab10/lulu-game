@@ -29,7 +29,7 @@ const ARON = { x: -5.5, z: -4.5 }, BIMAH = { x: -5.5, z: -0.6 };
 /** Her own little save: the lollipop's once-a-day. */
 export const SAVE = store("shul", { lastPop: "", pops: 0, visits: 0 });
 export const force = {};                             // tests: { kind, dayKey }
-const dayKey = () => force.dayKey || (() => { const d = (ctx.worldDate ? ctx.worldDate() : new Date()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
+const dayKey = () => force.dayKey || (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
 export const poppedToday = () => SAVE.lastPop === dayKey();
 
 /** What is happening in the shul right now — from the clock and the calendar (features/seasons). */

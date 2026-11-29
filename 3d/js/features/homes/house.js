@@ -38,7 +38,7 @@ export const RUN = { couch: new Set(), souvenir: new Set(), cholent: new Set(), 
 /** Couch coins found today (device-local date), saved — COUCH.dayCap across every house and every run. */
 const HS = store("homes", {});
 export function couchDay() {
-    const d = (ctx.worldDate ? ctx.worldDate() : new Date()), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     if (!HS.couchDay || HS.couchDay.d !== k || !(HS.couchDay.coins >= 0)) HS.couchDay = { d: k, coins: 0 };
     return HS.couchDay;
 }

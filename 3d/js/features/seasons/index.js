@@ -31,8 +31,7 @@ import { addCoins } from "../../core/driving.js";
 import { registerModels, ensureModels, models } from "../../models.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
-import { today, setDate, setForced, DAYS, setWorldDate } from "./calendar.js";
-setWorldDate(() => (ctx.worldDate ? ctx.worldDate() : new Date()));      // (📅 online: the world's date — multiplayer)
+import { today, setDate, setForced, DAYS } from "./calendar.js";
 import { RECIPES, KIND_DEFS, TUNE, AGAIN } from "./data.js";
 import { planChunk, planTown, recipesFor, groupsForTown, groupsForChunk } from "./places.js";
 import { D, KINDS, addSet, dropSet, dropAll, tick as dressTick, hasSet } from "./dress.js";

@@ -40,7 +40,7 @@ const q3 = (x, y, z) => _q.setFromEuler(_e.set(x, y, z, "XYZ"));
 const col = hex => new THREE.Color(hex);
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
 const luluPos = () => onFoot() ? ctx.foot.pos : ctx.car.pos;
-const season = () => { const m = (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth(); return m === 11 || m <= 1 ? "winter" : m >= 8 && m <= 10 ? "autumn" : "summer"; };
+const season = () => { const m = new Date().getMonth(); return m === 11 || m <= 1 ? "winter" : m >= 8 && m <= 10 ? "autumn" : "summer"; };
 
 // ── setup ────────────────────────────────────────────────────────────────
 /** Build the crowd for the town she just entered. homes: the door list (index.js), drives: driveway vans. */

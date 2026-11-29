@@ -77,7 +77,7 @@ export const LIFE = { force: null };
 export function gameHour() {
     if (LIFE.force && LIFE.force.hour != null) return LIFE.force.hour;
     const c = ctx.atmos && typeof ctx.atmos.clock === "number" ? ctx.atmos.clock : null;
-    if (c == null) { const d = (ctx.worldDate ? ctx.worldDate() : new Date()); return d.getHours() + d.getMinutes() / 60; }
+    if (c == null) { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
     return (7.3 + c * 24) % 24;
 }
 /** The atmos clock for an hour (tests / the debug hook). */
@@ -86,7 +86,7 @@ export const clockFor = h => ((((h - 7.3) / 24) % 1) + 1) % 1;
 export function when() {
     const F = LIFE.force || {};
     const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
-    const now = (ctx.worldDate ? ctx.worldDate() : new Date());
+    const now = new Date();
     const hour = gameHour();
     const wd = F.wd != null ? F.wd : d ? d.wd : now.getDay();
     const ids = F.ids || (d ? d.ids.slice() : []);
