@@ -882,9 +882,18 @@ registerState("partyResults", {
 });
 
 // car controls while waiting / paused (the shared world never stops)
-function holdCtl(dt, speed) {
+function holdCtl(dt, speed, pullOver = false) {
     const car = ctx.car;
-    const c = autoDrive(dt, car.d > 3.5 ? 5.25 : car.d < -3.5 ? -5.25 : car.d < 0 ? -1.75 : 1.75, speed);
+    // (pullOver — paused in a party: onto the SHOULDER, not her lane. The shared cars run on the party clock and never
+    //  hold back behind a car stopped in a lane — a paused car was rear-ended (partyworld's "the car stops" red on slow
+    //  runners: more cars reach her in the same frames). Already stopped in a lane → she creeps over first.)
+    const side = car.d < 0 ? -1 : 1, edge = side * T.SHOULDER_D;
+    if (pullOver && Math.abs(car.d) < T.SHOULDER_D - 0.7 && car.vF > -0.2) {
+        const c = autoDrive(dt, edge, Math.max(3, Math.min(car.speed, 16)));
+        if (car.speed > 4) { c.throttle = 0; c.brake = car.vF > 0.6 ? 0.6 : 0; }
+        return c;
+    }
+    const c = autoDrive(dt, pullOver ? edge : car.d > 3.5 ? 5.25 : car.d < -3.5 ? -5.25 : car.d < 0 ? -1.75 : 1.75, speed);
     c.throttle = speed > 0 ? c.throttle : 0;
     // hold still: brake while she's still rolling forward, then the HANDBRAKE — never the brake pedal at a standstill
     // (the brake is also reverse: with the phone / pause up in a party the car backed down the highway)
@@ -1224,7 +1233,7 @@ function copTick() {
 hook("hud", dt => {
     if (!N.want) return;
     // a paused party keeps the world going: ease to a stop, hold the lane
-    if (ctx.paused && driving()) updateDriving(dt, {}, false, ctx.state === "partyWait" ? waitCtl(dt) : holdCtl(dt, 0));
+    if (ctx.paused && driving()) updateDriving(dt, {}, false, ctx.state === "partyWait" ? waitCtl(dt) : holdCtl(dt, 0, !(ctx.town && ctx.town.active)));
     if (!driving()) { U.hideHud(); return; }
     P.hudT = (P.hudT || 0) - dt;
     if (P.hudT > 0) return;

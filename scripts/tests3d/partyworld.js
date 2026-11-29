@@ -189,8 +189,11 @@ async function roadTrip(t, guests) {
   const s0p = await g(`ctx.car.s`);
   await g(`(ctx.paused = true, true)`);
   await hostUntil(t, `window.__pv.n > 240`, "host: paused for 8 s of frames", 120000);
-  const pv = await g(`({ min: +window.__pv.min.toFixed(2), vF: +ctx.car.vF.toFixed(2), ds: +(ctx.car.s - ${"${s0p}"}).toFixed(1), n: window.__pv.n })`.replace("${s0p}", s0p));
+  const pv = await g(`({ min: +window.__pv.min.toFixed(2), vF: +ctx.car.vF.toFixed(2), ds: +(ctx.car.s - ${"${s0p}"}).toFixed(1), n: window.__pv.n, d: +ctx.car.d.toFixed(2) })`.replace("${s0p}", s0p));
   t.check("paused in a party (the 📱 phone): the car stops and never rolls backwards", pv.min > -0.3 && Math.abs(pv.vF) < 0.6 && pv.ds > -0.5, JSON.stringify(pv));
+  // …on the SHOULDER: the shared cars run on the party clock and don't hold back behind a car stopped in a lane (a paused
+  // car in a lane was rear-ended — this check's red on slow runners)
+  t.check("…and it pulls onto the shoulder, out of the traffic lanes", Math.abs(pv.d) > 7, JSON.stringify(pv));
   await g(`(ctx.paused = false, true)`);
   // a cameo scene too (Avigail's porch) — personal, the guest carries on
   await g(`ctx.cameos.trigger("porch")`);
