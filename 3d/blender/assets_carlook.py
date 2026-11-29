@@ -128,8 +128,13 @@ def bus_spec():
         coll, P, D, sp = c["coll"], c["parts"], c["D"], c["sp"]
         P.append(Part(coll, "routeSign", bm_box(1.6, 0.06, 0.32), mat("Neon_Route", "#FFB300", rough=0.3, emit=1.5), loc=(0, cab_end(c, 2.85) - 0.03, 2.85)))
         P.append(Part(coll, "roofpod", bm_box(1.8, 3.0, 0.3), c["PAINT"], loc=(0, 2.5, sp.roof + 0.12)).bevel(0.08, 1))
-        for s in (-1, 1):
-            P.append(Part(coll, "stripe", bm_box(0.03, 9.6, 0.2), YEL, loc=(s * (sp.W + 0.012), 0, 1.55)))
+        for s in (-1, 1):                                     # (the stripe stops at the doors: they open)
+            gaps = sorted((y0 - 0.04, y1 + 0.04) for (_, side, y0, y1, _) in sp.bus_doors if side == s)
+            a = -4.8
+            for (g0, g1) in gaps + [(4.8, 4.8)]:
+                if g0 - a > 0.05:
+                    P.append(Part(coll, "stripe", bm_box(0.03, g0 - a, 0.2), YEL, loc=(s * (sp.W + 0.012), (a + g0) / 2, 1.55)))
+                a = g1
     return Spec(name="FootBus", kind="bus", L=5.2, W=1.25, zb=0.45, belt=1.72, hood=1.72, deck=1.72, roof=3.0,
                 ws=(-5.16, -5.04), rw=(5.04, 5.16), tumble=0.03, nose_round=0.04, tail_round=0.04, box=10.0,
                 R=0.50, TW=0.34, track=1.05, FY=-3.60, RY=3.40, paint=("BusWhite", "#F5F5F5"), head=(0.80, 0.95, "rect"),
