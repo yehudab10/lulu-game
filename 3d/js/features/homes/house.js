@@ -9,6 +9,9 @@
 // her own: pepper spray, the horn, a disguise) and uses them on people — every item × resident has its own
 // cartoon reaction (data.js REACT). Crouch (D-pad ↓ / G / 🤫) to sneak: smaller cones, slower, and the couch
 // hides her. Loot is capped (couch coins once per house per run). Out the door, or out a window.
+// 🤸 The roll button (□ / X · C · 🤸 ROLL) is a QUIET ROLL in sneak mode (ci/roll): HOUSE_ROLL.dur s low and fast,
+// view cones don't catch her (only someone right next to her — HOUSE_ROLL.near — or the dog's nose), then a short
+// cooldown. A skill for slipping past a doorway while someone's looking. Her pose is posed here (luluPost), not people.js.
 import * as THREE from "three";
 import { ctx, emit, on } from "../../core/ctx.js";
 import { shared, store, saveSoon } from "../../core/save.js";
@@ -60,9 +63,74 @@ const DEF = defineInterior({
         o.scale.y += ((V.crouch ? 0.74 : 1) - o.scale.y) * 0.3;
         o.rotation.x = V.crouch ? 0.12 : 0;
         if (V.dizzyT > 0) o.rotation.z = Math.sin(rt.t * 9) * 0.12; else o.rotation.z = 0;
+        if (V.roll) rollPose(rt, V.roll);
     },
 });
+// ── 🤸 the quiet roll (sneak mode) ──
+/** dur: the roll (s) · v: its speed (m/s, before the engine's easing) · cool: before the next one (s) · near: a resident
+ *  this close still notices her mid-roll (m) · c: the roll's radius (her middle, m). */
+export const HOUSE_ROLL = { dur: 0.45, v: 6.6, cool: 1.1, near: 1.25, c: 0.42 };
+export const ROLLS = { n: 0, unseen: 0 };
+function canRoll(rt, V) {
+    return V.mode !== "guest" && !V.roll && !(V.rollCool > 0) && !(V.dizzyT > 0) && !V.catching && !ctx.dialogOpen
+        && rt.ready && !rt.busy && !rt.mode && !rt.lock && !rt.leaving && !rt.auto;
+}
+function startRoll(rt) {
+    const V = rt.data.V, o = rt.lulu.obj;
+    // the stick's direction (as the room's walking reads it), else the way she faces
+    const ix = input.moveX, iy = input.moveY;
+    let mx = 0, mz = 0;
+    if (Math.hypot(ix, iy) > 0.3) {
+        if (rt.orbiting && ctx.cam && ctx.cam.free) { const h = ctx.cam.free.yaw, fx = Math.sin(h), fz = Math.cos(h); mx = fx * -iy - fz * ix; mz = fz * -iy + fx * ix; }
+        else { const c = Math.cos(rt.yaw), sn = Math.sin(rt.yaw); mx = c * ix + sn * iy; mz = -sn * ix + c * iy; }
+    }
+    let l = Math.hypot(mx, mz);
+    if (l < 0.2) { mx = Math.sin(o.rotation.y); mz = Math.cos(o.rotation.y); l = 1; }
+    const R = V.roll = { t: 0, dx: mx / l, dz: mz / l, ox: 0, oy: 0, oz: 0, pose: { walk: 0 }, seen: false };
+    o.rotation.y = Math.atan2(R.dx, R.dz);
+    rt.luluPose = R.pose;
+    ROLLS.n++;
+    tone(200, 0.12, "triangle", 0.05, 110);         // a soft thump on the rug
+    rumble(0.1, 0.25, 80);
+    const end = r2 => {
+        if (V.roll !== R) return;
+        unpose(r2, R);
+        V.roll = null; V.rollCool = HOUSE_ROLL.cool;
+        if (r2.luluPose === R.pose) r2.luluPose = null;
+        if (!R.seen) ROLLS.unseen++;
+        emit("homes:roll", { seen: R.seen });
+    };
+    rt.runMode({
+        update(r2, dt) {
+            if (V.roll !== R) return true;
+            unpose(r2, R);
+            R.t += dt;
+            const k = Math.min(1, R.t / HOUSE_ROLL.dur), v = HOUSE_ROLL.v * (1 - 0.35 * k);
+            r2.vel.x = R.dx * v; r2.vel.z = R.dz * v;       // (the engine moves her + keeps her out of the furniture)
+            if (k >= 1) { end(r2); return true; }
+            return false;
+        },
+        stop(r2) { end(r2); },
+    });
+}
+/** Lift last frame's roll offset off her (before the engine moves her again). */
+function unpose(rt, R) {
+    const o = rt.lulu.obj;
+    o.position.x -= R.ox; o.position.y -= R.oy; o.position.z -= R.oz;
+    R.ox = R.oy = R.oz = 0;
+    o.rotation.x = 0; o.rotation.order = "XYZ";
+}
+/** A forward roll about her middle (after the engine's walk + luluPost's crouch). */
+function rollPose(rt, R) {
+    const o = rt.lulu.obj, k = Math.min(1, R.t / HOUSE_ROLL.dur), a = k * Math.PI * 2, c = HOUSE_ROLL.c;
+    o.rotation.order = "YXZ";
+    o.rotation.x = a;
+    o.scale.y = Math.min(o.scale.y, 0.8);
+    R.ox = -R.dx * c * Math.sin(a); R.oz = -R.dz * c * Math.sin(a); R.oy = c * (1 - Math.cos(a));
+    o.position.x += R.ox; o.position.y += R.oy; o.position.z += R.oz;
+}
 addTouchButton({ id: "homesSneak", emoji: "🤫", label: "SNEAK", action: "item", visible: () => !!(VISIT.cur && VISIT.cur.rt && VISIT.cur.rt.ready && ctx.state === "interior" && VISIT.cur.mode !== "guest") });
+addTouchButton({ id: "homesRoll", emoji: "🤸", label: "ROLL", action: "roll", visible: () => !!(VISIT.cur && VISIT.cur.rt && VISIT.cur.rt.ready && ctx.state === "interior" && VISIT.cur.V && VISIT.cur.V.mode !== "guest") });
 
 function kit(name) {
     const src = findNodes(models.homesKit, "Kit_" + name)[0];
@@ -329,7 +397,10 @@ function build(rt) {
         if (hm.via === "window") rt.bubble(pick(WINDOW_IN), rt.lulu.obj, 2.6);
         else if (hm.mode === "sneak") rt.bubble("*tiptoes in* ...hello? 🤫", rt.lulu.obj, 2.2);
         else if (hm.mode === "kid") rt.bubble("*whispers* Thanks, kiddo. 🤫", rt.lulu.obj, 2.2);
-        if (hm.mode !== "guest") H.toast(`🤫 ${glyph("item").replace(/<[^>]+>/g, "")} crouch to sneak · grab things · use them on people`, "pink", { key: "homes:hint" });
+        // (+ the quiet roll, the first few sneaks: one line, the same toast — ci/roll)
+        const rollTip = (HS.rollTips || 0) < 3 ? ` · ${input.device === "touch" ? "🤸" : glyph("footMove").replace(/<[^>]+>/g, "")} roll past a look` : "";
+        if (rollTip && hm.mode !== "guest") { HS.rollTips = (HS.rollTips || 0) + 1; saveSoon(); }
+        if (hm.mode !== "guest") H.toast(`🤫 ${glyph("item").replace(/<[^>]+>/g, "")} crouch to sneak · grab things · use them on people${rollTip}`, "pink", { key: "homes:hint" });
         else treat(rt);
     } });
     rt.extraEl.innerHTML = "";
@@ -713,6 +784,9 @@ function tick(rt, dt) {
     V.t += dt;
     const P = input.pressed || {};
     if (P.item && V.mode !== "guest" && !ctx.dialogOpen) { V.crouch = !V.crouch; tone(V.crouch ? 300 : 420, 0.06, "triangle", 0.05); }
+    // 🤸 the quiet roll: □ / X · C (the keyboard's C is "camera" off foot) · 🤸 ROLL
+    if (V.rollCool > 0) V.rollCool -= dt;
+    if ((P.roll || (P.camera && input.device === "keyboard")) && canRoll(rt, V)) startRoll(rt);
     rt.def.walkSpeed = V.dizzyT > 0 ? 0 : V.crouch ? 1.7 : 3.4;
     if (V.dizzyT > 0) { V.dizzyT -= dt; if (V.dizzyT <= 0) { rt.lock = false; if (V.luluStars) { V.luluStars.removeFromParent(); V.luluStars = null; } } }
     const frozen = ctx.dialogOpen || rt.leaving;
@@ -750,7 +824,9 @@ function tick(rt, dt) {
         // see her? (sneak mode only; a friendly resident / a guest visit never "spots" her)
         let seeing = false;
         if (!frozen && !r.friendly && V.mode !== "guest" && !V.catching) {
-            seeing = sees(rt, r) || (!V.crouch && moving && !K.animal && !r.sleep && Math.hypot(L.x - o.position.x, L.z - o.position.z) < 1.9);
+            // (mid-roll: the cones don't catch her — only someone right beside her, awake)
+            if (V.roll) { seeing = !r.sleep && Math.hypot(L.x - o.position.x, L.z - o.position.z) < HOUSE_ROLL.near; if (seeing) V.roll.seen = true; }
+            else seeing = sees(rt, r) || (!V.crouch && moving && !K.animal && !r.sleep && Math.hypot(L.x - o.position.x, L.z - o.position.z) < 1.9);
             if (K.nose && Math.hypot(L.x - o.position.x, L.z - o.position.z) < K.see) seeing = true;
             if (seeing) {
                 const d = Math.hypot(L.x - o.position.x, L.z - o.position.z);
@@ -1034,6 +1110,7 @@ export function roomInfo() {
     const V = c.V;
     return { name: V.home.name, mode: V.mode, crouch: V.crouch, rooms: V.rooms.map(r => r.type), held: V.held, spotted: V.spotted, reported: V.reported, callT: V.callT,
         scene: V.scene && V.scene.def ? V.scene.def.id : null, converted: V.converted || null, noPhone: V.noPhone, catching: V.catching || null,
+        roll: V.roll ? { t: +V.roll.t.toFixed(2), seen: V.roll.seen } : null, rollCool: +Math.max(0, V.rollCool || 0).toFixed(2),
         job: V.job ? { type: V.job.type, done: V.job.done, paid: V.job.paid, left: V.job.left, chaos: V.job.chaos } : null,
         cols: c.rt.cols.map(q => ({ id: q.id, x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1 })), bounds: Object.assign({}, c.rt.bounds),
         res: V.res.map(r => ({ id: r.id, kind: r.kind, state: r.state, sit: !!r.sit, sleep: !!r.sleep, lie: !!r.lie, y: +r.p.obj.position.y.toFixed(2), meter: +r.meter.toFixed(2), stun: +Math.max(0, r.stun).toFixed(2), fx: r.fx, friendly: r.friendly, x: +r.p.obj.position.x.toFixed(2), z: +r.p.obj.position.z.toFixed(2),

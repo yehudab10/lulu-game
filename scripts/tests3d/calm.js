@@ -1,7 +1,7 @@
 // 🧘 A CALM SCREEN (ci/calm) — how many pop-ups a player actually sees, measured in four situations, against the
 // LOCAL relay (never production):
 //   (a) SOLO   a minute on the highway in a cruise (every feature on: &enable=all)
-//   (b) FOOT   a minute on foot in Lakewood
+//   (b) FOOT   a minute on foot in Lakewood, then one in Midwood (its far longer shopping streets)
 //   (c) FRIENDS a minute with a friend in a 🌍 Free Roam town (2 real pages) — strangers around too
 //   (d) ONLINE a minute on the highway with strangers' ghosts around (fake riders: emotes, honks, records)
 // The sampler (in the page) looks at every overlay a feature can pop up — toasts, banners, speech bubbles, floaters,
@@ -10,13 +10,18 @@
 // the screen they cover. Checks (phone-sized pages): a solo highway minute shows ≤ LIMIT.solo pop-ups and never two
 // toasts at once; a stranger never produces a toast / banner / record line, in a party or not.
 // + (ci/hud) the PERSISTENT chips: on a phone one full objective at a time and ≤ CHIPS_MAX chips in the HUD's stacks at once.
-// CALM_SECS=<n> shortens the minute (local runs); CALM_REPORT=1 only prints (no checks — the "before" numbers).
+// CALM_SECS=<n> shortens the minute (local runs); CALM_REPORT=1 only prints (no checks — the "before" numbers);
+// CALM_ONLY=solo,foot,friends,online runs only those parts (local runs).
+// Every pop-up is tagged with WHO made it (hud.js › popSrc: the first modules on the call stack, only while this sampler
+// is on the page) — a minute over its limit fails with the whole list, so the next agent sees whose line tipped it.
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
 const PORT = 28000 + (process.pid % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
 const Q = `&enable=all&mpurl=${encodeURIComponent(URL)}`;
 const SECS = +(process.env.CALM_SECS || 60);
 const REPORT_ONLY = !!process.env.CALM_REPORT;
+const ONLY = process.env.CALM_ONLY ? process.env.CALM_ONLY.split(",") : null;
+const want = k => !ONLY || ONLY.includes(k);
 const LIMIT = { solo: 18, foot: 12, friends: 12, online: 12 };   // (one random minute swings: before ≈ 25 / 17 / 21 / 14, after ≈ 16 / 8 / 9 / …)     // pop-ups a minute (overlays a player has to read)
 const PHONE = { width: 844, height: 390 };
 const CHIPS_MAX = 3;      // persistent chips on a phone at once (the objective + ON FOOT / a status chip or two)
@@ -31,7 +36,7 @@ const SAMPLER = `(() => {
     ["text", ".jtext"], ["call", ".jphone"], ["mp", "#mpOverlay .toasts > div"], ["mp", "#mpOverlay .ban"], ["chip", "#owChip"], ["chip", "#frChip"],
     ["toast", ".lp-toast"], ["bubble", ".dl-bubble"], ["floater", ".dl-float"], ["prompt", "#prompt"],
   ];
-  const C = window.__calm = { on: false, t0: 0, events: [], seen: new Map(), maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, toastsNow: 0 };
+  const C = window.__calm = { on: false, t0: 0, events: [], seen: new Map(), last: new Map(), maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, toastsNow: 0 };
   const L3 = () => window.__lulu3d;
   const gt = () => (L3() ? L3().frames : 0) / 30;
   const vis = el => {
@@ -57,7 +62,12 @@ const SAMPLER = `(() => {
       if (kind === "toast" || kind === "meta" || kind === "law" && el.classList.contains("law-toast") || kind === "mp") toasts++;
       // an APPEARANCE = this kind + text wasn't on screen a moment ago (a re-rendered overlay isn't a new pop-up)
       const key = kind === "call" ? "call" : /^(text|caption|radio)$/.test(kind) ? kind + "|#" + (el.id || el.className) : kind + "|" + v.tx.replace(/\\s*×\\d+/g, "");   // (a card whose lines change is one pop-up; ringing → talking is ONE call; a merged toast's ×N count going up is the SAME pop-up)
-      if (!prevKeys.has(key) && !keys.has(key)) C.events.push({ t: +(gt() - C.t0).toFixed(1), kind, text: v.tx.slice(0, 80) });
+      // (…and one that comes back with the same words inside 3 s of game time is the SAME pop-up: the fast test clock steps
+      //  the game in bursts between paints, and a bubble can miss a paint — the game itself never says a line twice inside
+      //  30 s, hud.js › bubbleOk's SAME_LINE, checked below)
+      const back = C.last.get(key);
+      if (!prevKeys.has(key) && !keys.has(key) && !(back != null && gt() - back < 3)) C.events.push({ t: +(gt() - C.t0).toFixed(1), kind, text: v.tx.slice(0, 80), src: el.dataset.src || "" });
+      C.last.set(key, gt());
       keys.add(key);
       C.seen.set(el, v.tx);
     }
@@ -73,7 +83,7 @@ const SAMPLER = `(() => {
       C.maxChips = Math.max(C.maxChips, n); }
   };
   requestAnimationFrame(tick);
-  window.__calmStart = () => { prevKeys = new Set(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
+  window.__calmStart = () => { prevKeys = new Set(); C.last.clear(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
   window.__calmStop = () => { C.on = false; const secs = Math.max(1, gt() - C.t0); const by = {}; for (const e of C.events) by[e.kind] = (by[e.kind] || 0) + 1;
     const pop = C.events.filter(e => e.kind !== "prompt" && e.kind !== "chip").length;
     return { secs: +secs.toFixed(1), perMin: +(pop * 60 / secs).toFixed(1), pop, by, maxOn: C.maxOn, maxToasts: C.maxToasts, maxFull: C.maxFull, maxChips: C.maxChips,
@@ -130,7 +140,9 @@ module.exports = {
   },
 };
 
-const SHOW = (name, r) => console.log(`   CALM ${name} ${JSON.stringify({ perMin: r.perMin, pop: r.pop, secs: r.secs, maxOn: r.maxOn, maxToasts: r.maxToasts, maxFull: r.maxFull, maxChips: r.maxChips, coverMax: r.coverMax, coverAvg: r.coverAvg, by: r.by })}\n     ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text}`).slice(0, 40).join("\n     ")}`);
+const SHOW = (name, r) => console.log(`   CALM ${name} ${JSON.stringify({ perMin: r.perMin, pop: r.pop, secs: r.secs, maxOn: r.maxOn, maxToasts: r.maxToasts, maxFull: r.maxFull, maxChips: r.maxChips, coverMax: r.coverMax, coverAvg: r.coverAvg, by: r.by })}\n     ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text}${e.src ? `   [${e.src}]` : ""}`).slice(0, 40).join("\n     ")}`);
+/** Who popped up, in order (a failing minute's detail: whose line tipped it). */
+const WHO = r => r.events.filter(e => e.kind !== "prompt" && e.kind !== "chip").map(e => `${e.t}s ${e.kind} "${e.text.slice(0, 40)}" ← ${e.src || "?"}`).join(" | ");
 const STRANGER = /\b(Red|Blue|Green|Gold|Pink|Purple|Orange|Black|Rider) \d\d\b|set a record/;
 
 async function minute(P, secs = SECS) {
@@ -147,6 +159,7 @@ async function body(t, pages, riders) {
   await g(`L3.startRun({ mode: "cruise", quick: true })`);
   if (!await A.until(`__lulu3d.state === "playing"`, "solo: cruise starts")) return;
   await g(`(ctx.mp && ctx.mp.setOnline(false), ctx.banter.autopilot = { d: 1.75, speed: 24 }, ctx.G.invT = 20, true)`);
+  if (want("solo")) {
   results.solo = await minute(A);
   SHOW("solo highway (phone landscape)", results.solo);
   // portrait: the same drive, a while
@@ -154,22 +167,30 @@ async function body(t, pages, riders) {
   results.soloPortrait = await minute(A, Math.min(SECS, 30));
   SHOW("solo highway (phone portrait)", results.soloPortrait);
   await t.page.setViewportSize(PHONE);
+  }
 
-  // ── (b) FOOT in Lakewood: walking about ──
-  await g(`ctx.town.load("lakewood")`);
-  if (await A.until(`ctx.town.loaded("lakewood")`, "Lakewood loads", 120000)) {
+  // ── (b) FOOT in Lakewood, then Midwood: walking about ──
+  if (want("foot")) for (const town of ["lakewood", "midwood"]) {
+  const key = town === "lakewood" ? "foot" : "footMidwood", Name = town[0].toUpperCase() + town.slice(1);
+  if (await g(`ctx.foot.active || L3.state !== "playing"`)) { await g(`(L3.setState("playing"), true)`); await A.frames(3); }
+  if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("quiet"), true)`); await A.frames(3); }
+  await g(`ctx.town.load("${town}")`);
+  if (await A.until(`ctx.town.loaded("${town}")`, `${Name} loads`, 120000)) {
     // (the stand-alone town, like town.js: an attached one is placed by the interchange and can leave her by the highway)
-    await g(`(ctx.banter.autopilot = null, ctx.town.enter({ town: "lakewood", speed: 0 }), true)`);
-    await A.until(`ctx.town.active && !ctx.town.transitioning`, "in Lakewood", 60000);
+    await g(`(ctx.banter.autopilot = null, ctx.town.enter({ town: "${town}", speed: 0 }), true)`);
+    await A.until(`ctx.town.active && ctx.town.id === "${town}" && !ctx.town.transitioning`, `in ${Name}`, 60000);
     await g(`ctx.foot.start("parked")`);
     await A.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "on foot", 60000);
     await t.L(`(window.__walk = setInterval(() => { const a = (Date.now() / 4000) % (Math.PI * 2); __pad.axes[0] = Math.sin(a) * 0.6; __pad.axes[1] = -0.8; }, 200), true)`);
-    results.foot = await minute(A);
+    results[key] = await minute(A);
     await t.L(`(clearInterval(window.__walk), __pad.axes[0] = 0, __pad.axes[1] = 0, true)`);
-    SHOW("on foot in Lakewood (phone landscape)", results.foot);
+    SHOW(`on foot in ${Name} (phone landscape)`, results[key]);
   }
+  }
+  if (!want("friends") && !want("online")) return checks(t, results);
 
   // ── (c) FRIENDS: a 🌍 Free Roam hangout in town, a friend beside me, strangers around ──
+  if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("quiet"), true)`); await A.frames(3); }
   await g(`(L3.setState("title"), true)`);
   await A.frames(5);
   await g(`(ctx.mp.setOnline(true), ctx.party.hostRoam(), true)`);
@@ -206,22 +227,37 @@ async function body(t, pages, riders) {
   await O.until(`ctx.mp.near >= 3`, "online: ghosts around", 60000);
   results.online = await minute(O);
   SHOW("online with strangers (phone landscape)", results.online);
+  return checks(t, results);
+}
 
+function checks(t, results) {
   if (REPORT_ONLY) { t.check("report only (CALM_REPORT)", true); return; }
   const per = r => r ? r.perMin : 0;
   const per1 = (r, kind) => (r.by[kind] || 0) * 60 / Math.max(1, r.secs);
-  t.check(`solo highway: ≤ ${LIMIT.solo} pop-ups a minute`, per(results.solo) <= LIMIT.solo, JSON.stringify(results.solo.by));
-  t.check("solo highway: never two toasts at once on a phone", results.solo.maxToasts <= 1 && results.soloPortrait.maxToasts <= 1, `${results.solo.maxToasts} / ${results.soloPortrait.maxToasts}`);
-  if (results.foot) t.check(`on foot in town: ≤ ${LIMIT.foot} pop-ups a minute`, per(results.foot) <= LIMIT.foot, JSON.stringify(results.foot.by));
-  t.check(`with a friend: ≤ ${LIMIT.friends} pop-ups a minute`, per(results.friends) <= LIMIT.friends, JSON.stringify(results.friends.by));
-  t.check(`online with strangers: ≤ ${LIMIT.online} pop-ups a minute`, per(results.online) <= LIMIT.online, JSON.stringify(results.online.by));
+  // (over the limit → the detail is EVERY pop-up of that minute with who made it)
+  const over = (r, lim) => per(r) <= lim ? JSON.stringify(r.by) : `${per(r)} > ${lim} — ${JSON.stringify(r.by)} — WHO: ${WHO(r)}`;
+  if (results.solo) {
+    t.check(`solo highway: ≤ ${LIMIT.solo} pop-ups a minute`, per(results.solo) <= LIMIT.solo, over(results.solo, LIMIT.solo));
+    t.check("solo highway: never two toasts at once on a phone", results.solo.maxToasts <= 1 && results.soloPortrait.maxToasts <= 1, `${results.solo.maxToasts} / ${results.soloPortrait.maxToasts}`);
+  }
+  if (results.foot) t.check(`on foot in Lakewood: ≤ ${LIMIT.foot} pop-ups a minute`, per(results.foot) <= LIMIT.foot, over(results.foot, LIMIT.foot));
+  if (results.footMidwood) t.check(`on foot in Midwood: ≤ ${LIMIT.foot} pop-ups a minute`, per(results.footMidwood) <= LIMIT.foot, over(results.footMidwood, LIMIT.foot));
+  if (results.friends) t.check(`with a friend: ≤ ${LIMIT.friends} pop-ups a minute`, per(results.friends) <= LIMIT.friends, over(results.friends, LIMIT.friends));
+  if (results.online) t.check(`online with strangers: ≤ ${LIMIT.online} pop-ups a minute`, per(results.online) <= LIMIT.online, over(results.online, LIMIT.online));
   const fromStrangers = r => r.events.filter(e => e.kind !== "bubble" && e.kind !== "floater" && STRANGER.test(e.text));
-  t.check("a stranger never produces a toast / banner / record line (party)", fromStrangers(results.friends).length === 0, JSON.stringify(fromStrangers(results.friends)));
-  t.check("a stranger never produces a toast / banner / record line (solo online)", fromStrangers(results.online).length === 0, JSON.stringify(fromStrangers(results.online)));
+  if (results.friends) t.check("a stranger never produces a toast / banner / record line (party)", fromStrangers(results.friends).length === 0, JSON.stringify(fromStrangers(results.friends)));
+  if (results.online) t.check("a stranger never produces a toast / banner / record line (solo online)", fromStrangers(results.online).length === 0, JSON.stringify(fromStrangers(results.online)));
   for (const k of Object.keys(results)) t.check(`${k}: pop-ups never cover more than a fifth of the screen`, results[k].coverMax <= 20, `${results[k].coverMax} %`);
   // filler texts don't happen any more (ci/hud landing 3: a text that doesn't need her makes no card) — the count of
   // text cards a minute can only have gone DOWN (it was 1–3 a minute on the highway / on foot before)
-  for (const k of ["solo", "foot"]) if (results[k]) t.check(`${k}: at most 1 text card a minute (filler texts are silent)`, per1(results[k], "text") <= 1, JSON.stringify(results[k].by));
+  // never back-to-back (the coordinator: one street line came up three times in three seconds): the same bubble / speech
+  // words don't show again inside 30 s — whoever says them (hud.js › bubbleOk's SAME_LINE; a blinking bubble counts too)
+  for (const k of Object.keys(results)) {
+    const last = {}, rep = [];
+    for (const e of results[k].events) if (/^(bubble|speech)$/.test(e.kind)) { if (last[e.text] != null && e.t - last[e.text] < 30) rep.push(`${e.t}s "${e.text.slice(0, 40)}" ← ${e.src || "?"}`); last[e.text] = e.t; }
+    t.check(`${k}: no line twice inside 30 s`, rep.length === 0, rep.join(" | ") || "none");
+  }
+  for (const k of ["solo", "foot", "footMidwood"]) if (results[k]) t.check(`${k}: at most 1 text card a minute (filler texts are silent)`, per1(results[k], "text") <= 1, JSON.stringify(results[k].by));
   // the persistent-chip limit (ci/hud — the owner: "too much going on"): on a phone ONE full objective at a time (the rest
   // are badges on its line), and at most CHIPS_MAX chips in the HUD's stacks at once (texts / calls / the radio are pop-ups)
   for (const k of Object.keys(results)) t.check(`${k}: one full objective at a time on a phone, ≤ ${CHIPS_MAX} chips at once`,

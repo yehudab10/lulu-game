@@ -62,9 +62,9 @@ export const MOVES = [
       how: { pad: "tap a cruiser's rear corner", key: "tap a cruiser's rear corner", touch: "tap a cruiser's rear corner" },
       stars: [S => [S.n.pit || 0, 1, "one PIT"], S => [S.n.pit || 0, 8, "8 PITs"], S => [S.best.pitCombo || 0, 2, "2 in one combo"]] },
     { id: "roll", icon: "🤸", name: "Dodge roll", where: "foot",
-      blurb: "On foot: roll out of the way — a split second where cars can't touch her. Roll right past a car's bumper for a MATADOR!",
+      blurb: "On foot: roll out of the way — a split second where cars can't touch her. Roll right past a car's bumper for a MATADOR! A cop who grabs for her misses if she rolls as he lunges. Roll into a thief on the run to tackle him. In a stranger's house, a quick roll slips past a look.",
       how: { pad: "on foot: {footMove}", key: "on foot: C", touch: "on foot: ROLL (or tap the road)" },
-      stars: [S => [S.n.roll || 0, 1, "one roll"], S => [S.q.matador || 0, 1, "a MATADOR"], S => [S.q.matador || 0, 10, "10 matadors"]] },
+      stars: [S => [S.n.roll || 0, 1, "one roll"], S => [S.q.dodge || 0, 1, "make a cop miss"], S => [S.q.matador || 0, 10, "10 matadors"]] },
     { id: "slide", icon: "🏃‍♀️", name: "Sprint slide", where: "foot",
       blurb: "Sprinting? The same button slides — fast, low and untouchable for a moment. Slide into a vault to chain them.",
       how: { pad: "sprint ({boost}) + {footMove} · {jump} mid-slide = LONG JUMP", key: "Shift + C · Space mid-slide = LONG JUMP", touch: "full-tilt stick + ROLL · JUMP mid-slide = LONG JUMP" },
@@ -85,7 +85,7 @@ export const MOVES = [
 export const MOVE = Object.fromEntries(MOVES.map(m => [m.id, m]));
 /** Which move-page entry a combo move id counts toward (headon → nearmiss, wrongway → nearmiss…). */
 export const FAMILY = { drift: "drift", rocket: "rocket", slingshot: "slingshot", nearmiss: "nearmiss", headon: "nearmiss", wrongway: "nearmiss",
-    air: "air", bootleg: "bootleg", pit: "pit", roll: "roll", matador: "roll", slide: "slide", vault: "vault",
+    air: "air", bootleg: "bootleg", pit: "pit", roll: "roll", matador: "roll", dodge: "roll", tackle: "roll", slide: "slide", vault: "vault",
     hop: "jump", perch: "jump", longjump: "jump" };
 export function starsOf(m) {
     let n = 0;

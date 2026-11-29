@@ -57,23 +57,29 @@ function thingParts(what) {
 }
 
 /** Start a ribbon cutting near her now (tests: force). → bool */
-export function startRibbon() {
+export function startRibbon(at = null) {
     if (RUN.ribbon || !inTown()) return false;
     const lp = herPos(), road = ctx.world && ctx.world.road;
     if (!lp || !road || !road.town) return false;
-    const n = road.nearest(lp.x, lp.z, undefined, {}), st = n.street;
-    if (!st) return false;
-    const town = townId(), list = RIBBONS[town] || RIBBONS.lakewood, it = list[(S.ribbons + C.n) % list.length];
-    // up the sidewalk she's walking, near–far m ahead (whichever way along is longer); in the middle of a block
-    const along = n.s - st.base, dir = (st.a1 - along) > (along - st.a0) ? 1 : -1;
-    const sd = Math.sign(n.d) || 1, s = n.s + dir * rand(K.near[0], K.near[1]);
+    let st, sd, s, it;
+    const town = townId(), list = RIBBONS[town] || RIBBONS.lakewood;
+    if (at) { st = at.st; sd = at.sd; s = at.s; it = list[at.item % list.length]; }     // (🌍 the world's — worldSpot)
+    else {
+        const n = road.nearest(lp.x, lp.z, undefined, {});
+        st = n.street;
+        if (!st) return false;
+        it = list[(S.ribbons + C.n) % list.length];
+        // up the sidewalk she's walking, near–far m ahead (whichever way along is longer); in the middle of a block
+        const along = n.s - st.base, dir = (st.a1 - along) > (along - st.a0) ? 1 : -1;
+        sd = Math.sign(n.d) || 1; s = n.s + dir * rand(K.near[0], K.near[1]);
+    }
     const P = road.point(s, sd * (st.curb + 1.4), {}), Q = road.point(s + 2, sd * (st.curb + 1.4), {});
     if (!P || !Q || !isFinite(P.x)) return false;
     const yaw = Math.atan2(Q.x - P.x, Q.z - P.z);            // along the sidewalk
     const ux = Math.sin(yaw), uz = Math.cos(yaw);            // along
     const Sx = road.point(s, sd * st.curb, {});
     const nx = Sx.x - P.x, nz = Sx.z - P.z, nl = Math.hypot(nx, nz) || 1;      // toward the street
-    const R = RUN.ribbon = { town, what: it.what, speech: it.speech, x: P.x, z: P.z, ux, uz, nx: nx / nl, nz: nz / nl, t: 0, phase: "wait", seen: false,
+    const R = RUN.ribbon = { world: at ? at.t0 : null, wkey: at ? at.key : null, town, what: it.what, speech: it.speech, x: P.x, z: P.z, ux, uz, nx: nx / nl, nz: nz / nl, t: 0, phase: "wait", seen: false,
         snipped: false, held: false, group: null, halves: [], people: [], mayor: null, rm: null, cheerT: 0 };
     const g = R.group = new THREE.Group();
     g.position.set(P.x, 0, P.z);
@@ -164,9 +170,42 @@ export function endRibbon(why = "") {
     log("end", { why });
 }
 
+// 🌍 ONLINE (golden rule 11 (a)): ONE ribbon cutting per town every W.EVERY on the world clock, at a seeded spot on one of
+// the town's streets — everyone near sees the same mayor open the same absurd thing, the speech and the SNIP at the same
+// moment (the phases follow the clock: wait 6 s · speech 7 s · snip · cut 14 s). Her ✋ (hold the end / a photo) stays hers.
+// Her own random ones stand down online. 0 messages.
+const W = { EVERY: 240000, LIVE: 60000, NEAR: 120 };
+const wOn = () => !!(ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock) && !(ctx.party && ctx.party.active);
+function wh(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+const townNo = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
+/** The world's ribbon cutting in this town for world time `now` (pure — tests compare screens): { key, t0, s, sd, item } | null. */
+export function worldSpot(now, plan = ctx.town && ctx.town.plan, town = townId()) {
+    const sts = plan && plan.STREETS ? plan.STREETS.filter(st => !st.approach && st.a1 - st.a0 > 90) : [];
+    if (!sts.length) return null;
+    const slot = Math.floor(now / W.EVERY), tn = townNo(town);
+    const st = sts[Math.floor(wh(slot, tn) * sts.length)];
+    const along = st.a0 + 30 + wh(slot, tn + 1) * (st.a1 - st.a0 - 60);
+    return { key: town + ":" + slot, t0: slot * W.EVERY + 20000, st, s: st.base + along, sd: wh(slot, tn + 2) < 0.5 ? -1 : 1, item: Math.floor(wh(slot, tn + 3) * 1000) };
+}
+function worldTick() {
+    const now = ctx.worldClock.now(), sp = worldSpot(now), R = RUN.ribbon;
+    if (R && R.world != null && (!sp || R.wkey !== sp.key)) { endRibbon("slot"); return; }
+    if (R || !sp || now < sp.t0 || now > sp.t0 + W.LIVE) return;
+    const road = ctx.world && ctx.world.road, lp = herPos();
+    if (!road || !lp) return;
+    const P = road.point(sp.s, sp.sd * (sp.st.curb + 1.4), {});
+    if (P && Math.hypot(P.x - lp.x, P.z - lp.z) < W.NEAR) startRibbon(sp);
+}
+
 /** Called from index.js every frame (hud hook). */
 export function ribbonTick(dt) {
-    const R = RUN.ribbon;
+    let R = RUN.ribbon;
+    if (inTown() && onFoot() && ctx.enabled(ID) && wOn()) {
+        worldTick();
+        R = RUN.ribbon;
+        if (R && R.world != null) R.t = Math.max(0, (ctx.worldClock.now() - R.world) / 1000);      // (the clock's phases)
+        if (!R) return;
+    }
     if (!R) {
         if (!inTown() || !onFoot() || !ctx.enabled(ID) || (ctx.party && ctx.party.active && !(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns()))) return;
         if (ctx.dialogOpen || (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing)) return;
@@ -183,7 +222,7 @@ export function ribbonTick(dt) {
     const d = lp ? Math.hypot(lp.x - R.x, lp.z - R.z) : 1e9;
     if (!inTown() || d > 90 || R.t > K.life + 30 || (!onFoot() && ctx.state !== "interior")) { endRibbon(!inTown() ? "town" : "gone"); return; }
     if (ctx.state !== "footRun" || ctx.paused) return;
-    if (!R.asking) R.t += dt;
+    if (!R.asking && R.world == null) R.t += dt;
     // the people: the mayor talks / waves the scissors, the crowd idles then claps after the snip
     R.cheerT = Math.max(0, R.cheerT - dt);
     R.people.forEach((p, i) => {
@@ -191,14 +230,14 @@ export function ribbonTick(dt) {
         else p.update(dt, { cheer: R.cheerT > 0 && (i % 2 === 0), wave: R.cheerT > 0 && i % 2 === 1 });
     });
     if (!R.seen && d < 26) { R.seen = true; if (Math.random() < 0.7) say(ctx.foot.obj, pick(RIBBON_LULU), 2.6); }
-    if (R.phase === "wait" && (d < 16 || R.t > 6)) {
+    if (R.phase === "wait" && (R.world != null ? R.t > 6 : (d < 16 || R.t > 6))) {
         R.phase = "speech"; R.speechT = 0;
         const T = TOWNS[R.town] || TOWNS.lakewood;
         if (R.mayor) say(R.mayor.obj, `${T.mayor.short} opens ${R.what}! ${R.speech}`, 3.6);
     } else if (R.phase === "speech") {
         R.speechT += dt;
         if (R.speechT > 1.8 && !R.crowdSaid && R.people[2]) { R.crowdSaid = true; say(R.people[2].obj, pick(RIBBON_CROWD), 1.8); }
-        if (R.speechT > 7 && !R.asking) snip(R);
+        if (R.world != null ? R.t > 13 : (R.speechT > 7 && !R.asking)) snip(R);
     } else if (R.phase === "cut") {
         R.cutT += dt;
         if (R.cutT < 0.1) R.cheerT = 3.2;
