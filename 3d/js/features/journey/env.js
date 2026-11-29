@@ -377,8 +377,8 @@ function dryPlaces() {
                         s0 = Math.min(s0, q.s); s1 = Math.max(s1, q.s); dMax = Math.max(dMax, q.d);
                     }
                     if (dMax > 0) r = { s0, s1, d: dMax + DRY_GAP };
+                    dryCache.set(key, r);           // (only a real answer is kept: no placement yet → asked again next chunk)
                 }
-                dryCache.set(key, r);
             }
             if (r) out.push(r);
         }
