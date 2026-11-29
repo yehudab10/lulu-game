@@ -17,13 +17,14 @@ import "./car.js";                 // (her improved car: ctx.carBuild)
 const Q = new URLSearchParams(location.search);
 const OFF = Q.get("look") === "0";
 /** ctx.lulu = { on (not killed by ?look=0), live (the look panel can flip it), info() } */
-export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0 };
+export const LULU = { on: !OFF, live: !OFF, spawned: 0, fallback: 0, cap: null };
 ctx.lulu = LULU;
 
 // person key → the skinned model (its model key)
 const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPerson_avigail: "luluRigAvigail" };
 const FILES = { luluRig: "lulu_rig", luluRigBouncy: "lulu_rig_bouncy", luluRigAvigail: "lulu_rig_avigail" };
 const CAP = { low: 3, medium: 10, high: 64 };
+LULU.cap = CAP;                  // (ctx.lulu.cap — scripts/looktest/crowd.js measures other budgets with it)
 const LIVE = new Set();          // the skinned Lulus alive now (handOff() runs on them every frame)
 
 if (!OFF) {
