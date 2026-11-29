@@ -440,7 +440,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   crossing guard, a duck parade (roadevents' `blockers`, `ctx.roadevents.stops()`) — also stops the shared cars: they queue
   behind it in the hold-back (gap 3 m). Online a 🚂 railroad crossing comes from the world's plan and keeps a TIMETABLE on the
   world clock (a freight every 150 s, each crossing on its own beat; the plan seeds its consist), so everyone at the gates
-  sees the same train at the same moment. The 🎫 toll is off online until shared cars can merge through its booths.
+  sees the same train at the same moment. Where the lanes narrow (`ctx.roadevents.funnels()`: a 🎫 toll's open booths, a
+  work zone's one open lane) the shared cars merge over to the nearest open lane at the funnel's speed, behind whoever's in it,
+  then drift back to their lane and onto the clock. Online the toll comes from the world's plan too (its open booths seeded:
+  the same lanes for everyone).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

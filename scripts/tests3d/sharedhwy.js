@@ -85,14 +85,22 @@ async function body(t, pages) {
   const eb = await B.game(`ctx.roadevents.party.plan(${2000 + LAP}, ${4000 + LAP}).map(e => [e.key, ${LM}(e.s), e.ev])`);
   const sa = new Set(ea.map(x => JSON.stringify(x))), sb = new Set(eb.map(x => JSON.stringify(x)));
   t.check("C1: both screens plan the same road events at the same lap metres (world plan)", ea.length >= 3 && JSON.stringify(ea) === JSON.stringify(eb), JSON.stringify({ n: ea.length, onlyA: ea.filter(x => !sb.has(JSON.stringify(x))), onlyB: eb.filter(x => !sa.has(JSON.stringify(x))) }));
-  // …and A's screen builds them from that plan as she comes up to them (parked: the ones just ahead of her)
-  const fired = await A.until(`ctx.roadevents.party.log.length >= 1`, "A: a planned event built near her", 20000);
+  // …and A's screen builds them from that plan as she comes up to them: she's put 100 m short of the next planned thing
+  const nextIt = ea.find(x => x[1] > 2480 && !/train|toll|iceCream|driveThru|gas/.test(x[2]));
+  if (nextIt) { await g(PLACE(nextIt[1] - 100, 5.25)); await g(PARK); }
+  const fired = await A.until(`ctx.roadevents.party.log.length >= 1`, "A: a planned event built near her", 30000);
+  await g(PLACE(2400, 5.25)); await g(PARK); await A.frames(20);
   const logA = await g(`ctx.roadevents.party.log.slice(0, 4)`);
   t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
   // ── STAGE C2: a road event that stops the traffic (a train at a crossing just ahead of A) → the shared cars queue at its gates
   await g(`(ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => ctx.worldClock.now() + 5000, rand: () => 0.3 }), true)`);
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
   t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", queued, JSON.stringify(await g(`({ stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
+  // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it
+  await g(`(ctx.roadevents.spawn("toll", { s: ctx.car.s + 420, open: [1] }), true)`);
+  // (any narrowing on her screen counts — a work zone of her own may be out there too)
+  const merged = await A.until(`ctx.roadevents.funnels().some(f => [...ctx.party._debug.traffic.cars.values()].some(c => c.dir > 0 && f.s - c.s > 2 && f.s - c.s < f.len - 20 && f.lanes.some(l => Math.abs(l - c.d) < 0.3) && c.speed <= f.speed + 0.5))`, "A: a shared car through the toll's open booth", 60000);
+  t.check("C2: at a toll the shared cars merge into the open booth's lane and slow down", merged, JSON.stringify(await g(`({ f: ctx.roadevents.funnels(), cars: [...ctx.party._debug.traffic.cars.values()].filter(c => c.dir > 0).map(c => [Math.round(c.s - ctx.car.s), +c.d.toFixed(2), +c.speed.toFixed(1)]) })`)));
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));

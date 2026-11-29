@@ -57,7 +57,7 @@ function h32(a, b, c) {
 export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, gone: new Set(),
     // 🛣️ world: the shared highway (configureWorld) — clockFn its clock (ms), aroundS the s claims are drawn near,
     // block: [{ s, d }] the players a car holds back behind on this screen (set by the driver every frame)
-    world: false, clockFn: null, aroundS: 0, block: [], deadAt: new Map(), expT: 0,
+    world: false, clockFn: null, aroundS: 0, block: [], funnels: [], deadAt: new Map(), expT: 0,
     // CLAIMED cars: pulled out of the conveyor, braking onto the shoulder and parked there — the same on every screen
     // (claimPose is a pure function of the claim + the clock). key → { T0 (party ms), L (stop distance, m), dS (the d it
     // parks at), by (uid), mine, hail }. ccars: this screen's car objects for them. dead: jacked / taken for good.
@@ -147,7 +147,7 @@ function paintCar(obj, kind, hex) {
 function ai(dt, c) {
     const D = c.data;
     const conv = D.u + c.dir * D.v * PT.t;
-    c.d = c.dTarget = D.lane;
+    if (!PT.world) c.d = c.dTarget = D.lane;
     // (the clock time since this car last moved — a slow page's frame step is capped well below it, and the shared car
     //  must keep up with the CLOCK, not the frame)
     const dtr = D.at != null && PT.tms >= D.at ? Math.min(2, (PT.tms - D.at) / 1000) : dt;
@@ -157,12 +157,28 @@ function ai(dt, c) {
     // 🛣️ the shared highway: on the clock, except behind a slower player in its lane — it holds ~9 m back on THIS screen
     // and then slides back onto the clock (≤ 6 m/s faster than its lane), so it never rear-ends anyone. Along its way:
     const a = c.dir * conv, prev = c.dir * c.s;
-    if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
-    let lim = Math.min(a, prev + (D.v + 6) * dt);
+    if (!(dt > 0) || Math.abs(a - prev) > 40) { c.s = conv; c.d = c.dTarget = D.lane; c.speed = D.v; D.held = false; return; }   // (spawned / a long pause: on the clock)
+    let lim = Math.min(a, prev + (D.v + 6) * dt), wantD = D.lane;
+    // where the lanes narrow (a toll's booths, a work zone): over to the nearest open lane, at the funnel's speed, behind
+    // whoever's already in it; afterwards back to its own lane and onto the clock (each screen; roadevents' funnels)
+    if (c.dir > 0) for (const f of PT.funnels) {
+        const g = f.s - c.s;
+        if (g <= -6 || g >= f.len || !f.lanes.length) continue;
+        wantD = f.lanes.reduce((x, l) => (Math.abs(l - D.lane) < Math.abs(x - D.lane) ? l : x), f.lanes[0]);
+        lim = Math.min(lim, prev + f.speed * dt);
+        for (const o of PT.cars.values()) {
+            if (o === c || o.dir !== c.dir || Math.abs(o.d - wantD) > 1.8) continue;
+            const ahead = c.dir * (o.s - c.s);
+            if (ahead > 0 && ahead < 14) lim = Math.min(lim, c.dir * o.s - 8);
+        }
+        break;
+    }
+    c.dTarget = wantD;
+    c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), 1.8 * dt);
     for (const b of PT.block) {
         // a player: { s, d } (its lane); a road event's stop: { s, d0, d1, dir, gap } (lanes d0…d1, one direction or both)
-        if (b.d0 != null) { if ((b.dir && b.dir !== c.dir) || D.lane < b.d0 - 1.4 || D.lane > b.d1 + 1.4) continue; }
-        else if (Math.abs(b.d - D.lane) > 2.3) continue;
+        if (b.d0 != null) { if ((b.dir && b.dir !== c.dir) || c.d < b.d0 - 1.4 || c.d > b.d1 + 1.4) continue; }
+        else if (Math.abs(b.d - c.d) > 2.3) continue;
         const bA = c.dir * b.s, gap = b.gap || 9;
         if (bA > prev - 3 && bA - prev < 45 + gap) lim = Math.min(lim, bA - gap);
     }

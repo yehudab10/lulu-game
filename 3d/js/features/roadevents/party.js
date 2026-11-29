@@ -29,8 +29,10 @@ const BIG = {
     iceCream: { ev: "iceCream", lead: 950 },
     driveThru: { ev: "driveThru", lead: 950 },
     gas: { ev: "gasStation", lead: 950 },
-    // 🛣️ online only (the world's plan): a railroad crossing on its world-clock timetable
+    // 🛣️ online only (the world's plan): a railroad crossing on its world-clock timetable, a toll plaza (the shared cars merge
+    //  through its open booths — party/traffic.js funnels)
     train: { ev: "train", lead: 950 },
+    toll: { ev: "toll", lead: 950 },
 };
 // a crossing's timetable: a freight every TRAIN_EVERY, each crossing on its own beat (ms of the world clock)
 const TRAIN_EVERY = 150000;
@@ -47,8 +49,7 @@ const PARTY_PLAN = { chunk: k => String(k), get rng() { return ctx.party.rng; },
 /** The plan that says what happens where right now: the party's, the world's, or none (solo: the random scheduler). */
 export const planNow = () => (partyRun() && ctx.party.road ? PARTY_PLAN : worldRun() ? ctx.party.worldPlan : null);
 /** The kinds the plan places (the scheduler leaves them alone online — index.js). */
-export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan", "train",
-    "toll"]);      // (the toll: off online until the shared cars can merge through its booths — stage C2's next step)
+export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan", "train", "toll"]);
 const full = A => !!A && (A.k === "trip" || A.k === "roam");
 
 // register the big kinds with the party's road plan (boot: ctx.party exists by then on every screen,
@@ -60,6 +61,7 @@ on("boot", () => {
         driveThru: A => (full(A) ? 1 : 0),
         gas: A => (full(A) ? 0.6 : 0),
         train: A => (A && A.world ? 0.5 : 0),      // (the world's plan only: a party's conveyor has no queue)
+        toll: A => (A && A.world ? 0.4 : 0),
     });
 });
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
@@ -126,6 +128,11 @@ hook("update", (dt, _P, controlsOn) => {
         if (!modelsReady(B.ev)) continue;
         const o = { s: sl.s, side: sl.side };
         if (sl.kind === "train") { o.rand = PL.rng("train:" + sl.key); o.at = trainAt(((sl.s % LAP) + LAP) % LAP); }
+        if (sl.kind === "toll") {      // (which booths are open: the same for everyone — a seeded shuffle, the same in every browser)
+            const r = PL.rng("toll:" + sl.key), order = [0, 1, 2];
+            for (let i = 2; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+            o.open = order.slice(0, r() < 0.5 ? 1 : 2);
+        }
         fire(B.ev, o, sl.key, sl.s);
         if (sl.kind === "gas") {
             // the station's nitro cans out on the road just past it (the same lanes for everyone)

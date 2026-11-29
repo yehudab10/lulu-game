@@ -16,7 +16,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { SPAWN_CONFIG, OWN_SPAWNS, MIN_TIME, RATES, PAY } from "./config.js";
 import { EVENTS, R, live, tally, canSpawn } from "./state.js";
-import { ID, loadAll, need, rnd, clamp, governTraffic, updateBubbles, resetCommon, blockers } from "./common.js";
+import { ID, loadAll, need, rnd, clamp, governTraffic, updateBubbles, resetCommon, blockers, funnels } from "./common.js";
 import { seat, seatRider, unseatRider, ridersBonus, resetPassengers, honkHitch, honkScarePeds } from "./passengers.js";
 import "./toll.js";
 import "./train.js";
@@ -256,5 +256,8 @@ const svc = {
     /** 🛣️ What stops the traffic right now (a train's gates, a parade, a stopped school bus…): [{ s, d0, d1, dir }] — the shared
      *  highway's cars queue behind these too (party/index.js › worldRoadTick; the road's own cars: governTraffic). */
     stops() { const out = []; for (const b of blockers) { if (b.active && !b.active()) continue; out.push({ s: b.s, d0: b.d0, d1: b.d1, dir: b.dir || 0 }); } return out; },
+    /** 🛣️ Where the lanes narrow (a toll's open booths, a work zone's one open lane): [{ s (its end), len, lanes, speed }] — our
+     *  direction only. The shared highway's cars merge through them too (party/traffic.js ai). */
+    funnels() { return [...funnels].map(f => ({ s: f.s, len: f.len, lanes: f.lanes.slice(), speed: f.speed || 9 })); },
 };
 ctx.roadevents = svc;

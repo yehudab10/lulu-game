@@ -988,6 +988,7 @@ function worldRoadTick(dt) {
     // …and whatever stops the road's traffic here (a train's gates, a parade, a stopped school bus): the queue forms the same way
     if (ctx.roadevents && ctx.roadevents.stops) { try { for (const b of ctx.roadevents.stops()) B.push({ s: b.s, d0: b.d0, d1: b.d1, dir: b.dir, gap: 3 }); } catch (e) { /* not mine */ } }
     T.PT.block = B;
+    T.PT.funnels = ctx.roadevents && ctx.roadevents.funnels ? (() => { try { return ctx.roadevents.funnels(); } catch (e) { return []; } })() : [];
     T.syncTraffic(me.s);
 }
 ctx.party.worldRoad = () => !!T.PT.world;
