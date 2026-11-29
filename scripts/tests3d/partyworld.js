@@ -290,7 +290,8 @@ async function freeRoam(t, guests) {
   const cm = [];
   for (const p of pages) cm.push(JSON.stringify(await p.game(`ctx.community.debug.party.cruisersAt(${T0}).map(c => [c.key, c.org, +c.x.toFixed(2), +c.z.toFixed(2)])`)));
   const cmA = JSON.parse(cm[0]);
-  t.check("community: the same org cruisers at the same places on both screens (party time)", cm[0] === cm[1] && cmA.length >= 3 && new Set(cmA.map(c => c[1])).size >= 3, `${cmA.length} cars: ${cmA.map(c => c[0]).join(" ")}`);
+  const cmd = cm[0] === cm[1] ? "" : " · " + JSON.stringify(await Promise.all(pages.map(p => p.game(`({ n: ctx.community.debug.party.cruisersAt(${T0}).length, live: ctx.community.debug.party.live().length, act: ctx.party.activity && ctx.party.activity.k, mode: ctx.G.mode, st: ctx.state, zone: ctx.openworld.zone, town: !!(ctx.town && ctx.town.active), T: Math.round(ctx.party.clock()) })`))));
+  t.check("community: the same org cruisers at the same places on both screens (party time)", cm[0] === cm[1] && cmA.length >= 3 && new Set(cmA.map(c => c[1])).size >= 3, `${cmA.length} cars: ${cmA.map(c => c[0]).join(" ")}${cmd}`);
   let bad = 0, n = 0;
   for (const p of pages) {
     const live = await p.game(`ctx.community.debug.party.live().map(c => { const w = ctx.community.debug.party.cruisersAt(c.at).find(x => x.key === c.key); return !!w && Math.hypot(w.x - c.x, w.z - c.z) < 0.05; })`);
