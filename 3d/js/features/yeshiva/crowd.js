@@ -24,6 +24,7 @@ function pile(parts) {
         let g;
         if (kind === "box") { g = new THREE.BoxGeometry(a[0], a[1], a[2]); g.translate(a[3], a[4], a[5]); }
         else if (kind === "cyl") { g = new THREE.CylinderGeometry(a[0], a[1], a[2], a[6] || 8); g.translate(a[3], a[4], a[5]); }
+        else if (kind === "cap") { g = new THREE.IcosahedronGeometry(a[0], 0); g.scale(1, 0.55, 1); g.translate(a[1], a[2], a[3]); }
         else { g = new THREE.IcosahedronGeometry(a[0], 0); g.translate(a[1], a[2], a[3]); }
         return paint(g.index ? g.toNonIndexed() : g, hex);
     });
@@ -46,7 +47,7 @@ const STAND = () => pile([
     ["box", [0.38, 0.78, 0.2, 0, 0.39, 0], "#16161A"],                  // legs (one box: a crowd, not a catwalk)
     ["box", [0.4, 0.08, 0.3, 0, 0.04, 0.05], "#0B0B0D"],
 ]);
-const HEAD = () => pile([["ball", [0.13, 0, 0, 0], "#E9B98F"]]);
+const HEAD = () => pile([["ball", [0.13, 0, 0, 0], "#E9B98F"], ["cap", [0.138, 0, 0.055, -0.015], "#1B1410"]]);      // (+ dark hair: bare heads read as bald rocks)
 const HAT = () => pile([["cyl", [0.2, 0.2, 0.03, 0, 0.1, 0, 6], "#0E0E11"], ["box", [0.22, 0.13, 0.22, 0, 0.17, 0], "#0E0E11"]]);
 const ARM = () => pile([["box", [0.12, 0.36, 0.12, 0, -0.18, 0], "#1D1D22"], ["ball", [0.06, 0, -0.38, 0], "#E9B98F"]]);   // pivot = the shoulder
 const BOOK = () => pile([["box", [0.52, 0.03, 0.34, 0, 0, 0], "#F1E9D6"], ["box", [0.56, 0.02, 0.38, 0, -0.025, 0], "#3B2412"]]);

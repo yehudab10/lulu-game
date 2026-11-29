@@ -198,6 +198,7 @@ function build(rt) {
     const dining = [[-19.0, -10.6], [-19.0, -14.2], [-19.0, -17.8]];
     for (const [x, z] of dining) tables.push([x, z]);
     V.dining = dining;
+    V.tables = tables;
     const it = new THREE.InstancedMesh(own(tableGeo()), own(VC()), tables.length);
     tables.forEach(([x, z], i) => { M4.compose(PV.set(x, 0, z), Q.identity(), SC); it.setMatrixAt(i, M4); col("tbl" + i, x - TBL_L / 2, x + TBL_L / 2, z - 1.15, z + 1.15); });
     add(it);
@@ -274,7 +275,7 @@ function cast(rt, V, P) {
 
 /** Two of the cast stand in the lobby as crowd members (cheap), with their own ✋ and lines. */
 export const SPECIAL = {
-    carguy: { id: "carguy", x: -5.2, z: 8.0, ry: 0, act: "talk", tint: "#ffffff", name: "The guy who knows every car" },
+    carguy: { id: "carguy", x: -6.0, z: 2.2, ry: Math.PI / 2, act: "talk", tint: "#ffffff", name: "The guy who knows every car" },
     shid: { id: "shid", x: 12.0, z: 2.6, ry: Math.PI / 2, act: "phone", tint: "#dfe7f0", name: "The shidduch-list guy" },
 };
 const AT = (sp, y = 0.4) => new THREE.Vector3(sp.x, y, sp.z);
@@ -317,9 +318,10 @@ function waveTick(rt, V, dt) {
     // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
     if (V.beat < 1 && L.z < ZF - 2.4) {
         V.beat = 1; V.beats[1] = V.t;
-        [AT(SPECIAL.carguy), AT(SPECIAL.shid), rt.byId.pizza && rt.byId.pizza.p.obj].forEach((at, i) => { if (at) rt.bubble(D.BEAT.lobby[i % 3], at, 2.6); });
+        // (one at a time — all at once they piled up into one unreadable stack on a phone)
+        [rt.byId.pizza && rt.byId.pizza.p.obj, AT(SPECIAL.shid), AT(SPECIAL.carguy)].forEach((at, i) => { if (at) rt.wait(0.2 + i * 0.85).then(() => { if (!rt.disposed) rt.bubble(D.BEAT.lobby[i % 3], at, 1.6); }); });
         if (rt.byId.pizza) rt.byId.pizza.stop = 2.6;
-        rt.wait(0.9).then(() => { if (!rt.disposed) rt.bubble(pick(D.BEAT.hush), new THREE.Vector3(-3.7, 0.4, 4.9), 3.2, { size: 1.25 }); });
+        rt.wait(2.9).then(() => { if (!rt.disposed) rt.bubble(pick(D.BEAT.hush), new THREE.Vector3(0, 0.2, ZARCH + 3), 3.0, { size: 1.15 }); });
     }
     // beat 2 — heads snap to their Gemaras: the hall, as she reaches the columns
     if (V.beat < 2 && L.z < ZARCH + 3.5) { V.beat = 2; V.beats[2] = V.t; rt.bubble(D.BEAT.snap, new THREE.Vector3(0, 0.2, ZARCH - 5), 3.6, { size: 1.35 }); if (rt.byId.cA) rt.byId.cA.pose = { sit: true }; if (rt.byId.cB) rt.byId.cB.pose = { sit: true }; }
@@ -390,7 +392,7 @@ function hotspots(rt, V, P) {
     rt.hot({ id: "kitchen", x: DX0 + 1.7, z: -14.4, r: 1.5, label: "🍲 The kitchen hatch", action: rt => rt.say("The kitchen hatch", line("kit" + (P.lunch ? 1 : 0), P.lunch ? D.DINING.hatch : D.DINING.closed), { emoji: "🍲", color: "#6D4C41" }) });
     rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 The lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
     rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 A little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
-    rt.hot({ id: "carguy", x: SPECIAL.carguy.x, z: SPECIAL.carguy.z + 0.9, r: 1.5, label: "🚐 The guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
+    rt.hot({ id: "carguy", x: SPECIAL.carguy.x + 0.95, z: SPECIAL.carguy.z, r: 1.5, label: "🚐 The guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
     rt.hot({ id: "shid", x: SPECIAL.shid.x - 0.95, z: SPECIAL.shid.z, r: 1.5, label: "📑 The shidduch-list guy", action: rt => rt.say(SPECIAL.shid.name, line("shid", D.SHIDDUCH), { emoji: "📑" }) });
     if (has("pizza")) rt.hot({ id: "pizza", who: "pizza", track: true, r: 1.5, label: "🍕 The pizza guy", action: async rt => {
         const i = await rt.choose("The pizza guy", line("pizza", D.PIZZA), ["🍕 How's business?", "🧭 Directions to… somewhere"], { person: rt.byId.pizza, emoji: "🍕" });

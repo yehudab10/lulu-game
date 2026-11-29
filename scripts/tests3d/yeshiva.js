@@ -329,6 +329,54 @@ module.exports = {
       await g(`(ctx.yeshiva.debug.force.always = false, ctx.yeshiva.debug.force.night = null, true)`);
     });
 
+    // ════ 9. (ci/yeshiva2 — the owner: "Bmg is too empty and glitchy") packed from the door, the wave on every fresh visit,
+    //        nobody inside anything ════
+    if (P === 1 && want("packed")) await step("packed", async () => {
+      if (!await town("lakewood")) return;
+      await g(`(${kinds.weekday}, ctx.yeshiva.debug.force.hour = 13, ctx.yeshiva.debug.force.lunch = false, true)`);
+      for (const [name, w, h, min] of [["phone", 390, 844, 60], ["laptop", 1280, 720, 100]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+        if (!await walkIn()) return;
+        await t.frames(30);
+        const r0 = await room(`({ x: r.lulu.obj.position.x, z: r.lulu.obj.position.z, ry: r.lulu.obj.rotation.y, view: ctx.yeshiva.debug.inView(r, r.data.V), beat: r.data.V.beat })`);
+        t.check(`${name}: she comes in AT the door, facing the hall (z ${r0.z.toFixed(1)}, facing ${Math.cos(r0.ry).toFixed(2)})`, r0.z > 5 && Math.cos(r0.ry) < -0.9);
+        t.check(`${name}: the hall reads full from the door (${r0.view} bochurim on screen ≥ ${min})`, r0.view >= min);
+        await t.shot(`yeshiva2-door-${name}`);
+        // the wave fires just by walking in (a fresh visit): a couple of steps in, the hush spreads, the hum drops
+        await t.page.keyboard.down("ArrowUp"); await t.frames(45); await t.page.keyboard.up("ArrowUp"); await t.frames(60);
+        const w1 = await room(`({ beat: r.data.V.beat, inn: r.data.V.in, react: r.data.V.stats.staring + r.data.V.stats.buried, hum: ctx.yeshiva.debug.hum() })`);
+        t.check(`${name}: walking in, the reaction fires (beat ${w1.beat}, ${w1.react} heads turned / buried ≥ 80)`, w1.beat >= 1 && w1.inn && w1.react >= 80);
+        t.check(`${name}: …and the room's hum hushes (${w1.hum.toFixed(2)} < 0.5)`, w1.hum < 0.5);
+        await t.shot(`yeshiva2-hush-${name}`);
+        await walkOut();
+      }
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
+      // nobody inside anything: every seat, every stander, every rig (weekday + lunch)
+      for (const lunch of [false, true]) {
+        await g(`(ctx.yeshiva.debug.force.lunch = ${lunch}, true)`);
+        if (!await walkIn()) return;
+        const bad = await room(`(() => {
+          const V = r.data.V, cols = r.cols.filter(c => c.on), bad = [];
+          const inside = (x, z, c, pad) => x > c.x0 + pad && x < c.x1 - pad && z > c.z0 + pad && z < c.z1 - pad;
+          for (const m of V.mem) {
+            for (const c of cols) {
+              if (m.kind === "stand" && c.id === "st" + m.bi) continue;          // (its own footprint)
+              if (m.kind === "sit" && /^tbl/.test(c.id)) continue;               // (a seat is on the bench, inside the table's footprint)
+              if (inside(m.x, m.z, c, 0.1)) { bad.push(m.kind + " @" + m.x.toFixed(1) + "," + m.z.toFixed(1) + " in " + c.id); break; }
+            }
+            if (m.kind === "sit") { const T = V.tables.reduce((a, t) => (Math.hypot(t[0] - m.x, t[1] - m.z) < Math.hypot(a[0] - m.x, a[1] - m.z) ? t : a)); if (Math.abs(T[1] - m.z) < 0.6 || Math.abs(T[0] - m.x) > 2.5) bad.push("sit ON a table @" + m.x.toFixed(1) + "," + m.z.toFixed(1)); }
+            if (m.x < r.bounds.x0 || m.x > r.bounds.x1 || m.z < r.bounds.z0 || m.z > r.bounds.z1) bad.push("outside the walls @" + m.x.toFixed(1) + "," + m.z.toFixed(1));
+          }
+          for (let i = 0; i < V.mem.length; i++) for (let j = i + 1; j < V.mem.length; j++) if (Math.hypot(V.mem[i].x - V.mem[j].x, V.mem[i].z - V.mem[j].z) < 0.42) bad.push("two in one spot @" + V.mem[i].x.toFixed(1) + "," + V.mem[i].z.toFixed(1));
+          for (const q of r.people) { const p = q.p.obj.position; if (!q.p.obj.visible && !q.far) continue; for (const m of V.mem) if (Math.hypot(m.x - p.x, m.z - p.z) < 0.42) bad.push(q.id + " sits on a crowd member's seat"); }
+          return bad;
+        })()`);
+        t.check(`${lunch ? "lunch" : "weekday"}: nobody inside a table, a pillar, a wall or anybody else (every seat + stander + rig checked: ${bad.length ? bad.slice(0, 4).join(" · ") : "ok"})`, bad.length === 0);
+        await walkOut();
+      }
+      await g(`(ctx.yeshiva.debug.force.lunch = null, true)`);
+    });
+
     // ════ 8. phone portrait / landscape + TV ════
     if (P === 2 && want("layouts")) await step("layouts", async () => {
       if (!await town("lakewood")) return;

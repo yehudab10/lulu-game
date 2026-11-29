@@ -9,6 +9,8 @@
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import "./models.js";
 import { outsideDebug } from "./outside.js";
+import { inView } from "./crowd.js";
+import * as HUM from "./hum.js";
 import { yeshivaDef, plan, force, SAVE } from "./room.js";
 import { NAMES, PASS } from "./data.js";
 import { ST, talk, contest, nearNpc, scan, wanted } from "./street.js";
@@ -81,5 +83,5 @@ ctx.yeshiva = {
     spot, enter, plan,
     get here() { return !!spot(); },
     get staring() { return ST.n; },
-    debug: { force, SAVE, C, def: yeshivaDef, ST, talk, contest, nearNpc, scan, wanted, outside: outsideDebug },
+    debug: { force, SAVE, C, def: yeshivaDef, ST, talk, contest, nearNpc, scan, wanted, outside: outsideDebug, inView, hum: () => HUM.now() },
 };
