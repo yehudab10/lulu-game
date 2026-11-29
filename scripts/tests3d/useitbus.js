@@ -117,10 +117,10 @@ async function body(t, pages) {
   await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5;
       F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
   await A.frames(6);
+  const psR0 = await B.game(PQ);
   t.check("the bus waits at the stop: 🚌 RIDE THE BUS", (await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`)) === "🚌 RIDE THE BUS");
   await t.key("e");
   if (!t.check("…she's on the bus", await A.until(`!!${BD}.B.riding && !ctx.foot.debug.F.lulu.obj.visible`, "A on the bus", 10000))) return;
-  const psR0 = await B.game(PQ);
   await B.frames(40);
   const onB = true;
   const psR1 = await B.game(PQ);
