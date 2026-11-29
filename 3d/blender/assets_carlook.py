@@ -102,12 +102,17 @@ def bus_spec():
         coll, P, D, sp = c["coll"], c["parts"], c["D"], c["sp"]
         P.append(Part(coll, "routeSign", bm_box(1.6, 0.06, 0.32), mat("Neon_Route", "#FFB300", rough=0.3, emit=1.5), loc=(0, c["end_y"](0, 2.85) - 0.02, 2.85)))
         P.append(Part(coll, "roofpod", bm_box(1.8, 3.0, 0.3), c["PAINT"], loc=(0, 2.5, sp.roof + 0.12)).bevel(0.08, 1))
+        # a bus's windscreen + rear window: big flat panes on its ends
+        TINT = c["M"].TINT
+        yf, yr = c["end_y"](0, 2.2), c["end_y"](0, 2.2, False)
+        P.append(Part(coll, "windscreen", bm_box(2 * sp.W - 0.22, 0.04, 1.15), TINT, loc=(0, yf - 0.01, 2.15)).bevel(0.05, 1))
+        P.append(Part(coll, "rearWindow", bm_box(2 * sp.W - 0.5, 0.04, 0.70), TINT, loc=(0, yr + 0.01, 2.30)).bevel(0.05, 1))
         for s in (-1, 1):
             P.append(Part(coll, "stripe", bm_box(0.03, 9.6, 0.2), YEL, loc=(s * (sp.W + 0.012), 0, 1.55)))
     return Spec(name="FootBus", kind="bus", L=5.2, W=1.25, zb=0.45, belt=1.72, hood=1.72, deck=1.72, roof=3.0,
-                ws=(-5.12, -4.98), rw=(4.98, 5.12), tumble=0.04, nose_round=0.25, tail_round=0.2, box=9.0,
+                ws=(-5.16, -5.04), rw=(5.04, 5.16), tumble=0.03, nose_round=0.04, tail_round=0.04, box=10.0,
                 R=0.50, TW=0.34, track=1.05, FY=-3.60, RY=3.40, paint=("BusWhite", "#F5F5F5"), head=(0.80, 0.95, "rect"),
-                tail=(0.95, 1.10), tail_size=(0.30, 0.40), grille=(1.30, 0.20), bumper="dark", doors=[], handles=[],
+                tail=(0.95, 1.10), tail_size=(0.30, 0.40), grille=(0.90, 0.10), bumper="dark", doors=[], handles=[],
                 mirrors=True, windows=[(-3.2, -1.6), (-1.5, 0.1), (0.2, 1.8), (1.9, 3.5), (3.6, 4.7)],
                 band=(BLUE, -5.3, 5.3, 0.45, 0.95), extras=bus,
                 bus_doors=[("Door_F", -1, -4.45, -3.35, mat("GlassTint", "#2B3A42", rough=0.08)), ("Door_R", -1, 0.9, 2.0, mat("GlassTint", "#2B3A42", rough=0.08))])
@@ -120,14 +125,16 @@ def ambulance_spec():
         LRED, LBLUE = mat("LightRed", "#FF1744", rough=0.3, emit=3.0), mat("LightBlue", "#2979FF", rough=0.3, emit=3.0)
         P.append(Part(coll, "lightRed", bm_box(0.55, 0.30, 0.16), LRED, loc=(-0.4, -1.3, 2.6)).bevel(0.04, D["bev"]))
         P.append(Part(coll, "lightBlue", bm_box(0.55, 0.30, 0.16), LBLUE, loc=(0.4, -1.3, 2.6)).bevel(0.04, D["bev"]))
+        c0, c1, cw = sp.cargo[0], sp.cargo[1], sp.cargo[2]
         for s in (-1, 1):
+            P.append(Part(coll, "stripe", bm_box(0.03, c1 - c0 - 0.1, 0.25), RED, loc=(s * (cw + 0.012), (c0 + c1) / 2, 1.15)))
             P.append(Part(coll, "crossV", bm_box(0.03, 0.30, 0.90), RED, loc=(s * 1.07, 1.0, 1.95)))
             P.append(Part(coll, "crossH", bm_box(0.03, 0.90, 0.30), RED, loc=(s * 1.07, 1.0, 1.95)))
     return Spec(name="FootAmbulance", kind="box", L=3.25, W=1.0, zb=0.42, belt=1.20, hood=0.95, deck=1.2, roof=1.95,
                 ws=(-2.45, -2.05), rw=(-0.95, -0.85), tumble=0.06, nose_round=0.55, tail_round=0.0, box=4.5,
                 R=0.40, TW=0.28, track=0.88, FY=-2.20, RY=1.80, paint=("AmbWhite", "#FAFAFA"), head=(0.62, 0.82, "rect"),
                 tail=(0.85, 0.95), tail_size=(0.25, 0.30), grille=(0.90, 0.16), bumper="dark", doors=[(-1.90,), (-0.95,)],
-                handles=[-1.2], cargo=(-0.85, 2.72, 1.05, 0.55, 2.50, mat("AmbWhite", "#FAFAFA", rough=0.4)),
+                handles=[-1.2], cargo=(-0.85, 2.72, 1.05, 0.55, 2.50, mat("AmbWhite", "#FAFAFA", rough=0.4)), cargo_style="doors",
                 band=(RED, -3.4, -0.85, 0.95, 1.18), extras=amb)
 
 
