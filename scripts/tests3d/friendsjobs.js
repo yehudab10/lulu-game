@@ -115,9 +115,11 @@ async function body(t, pages) {
   t.check("A offers 🎲 Double dare", off2 === "", off2);
   if (!await B.until(`(ctx.group.offerNow() || {}).id === "partners.dare"`, "B: the dare offer arrives", 30000)) return;
   await B.game(`ctx.group.joinOffer()`);
+  // (ci/crimefix: the plan stays on the objective line — "🎲 Double dare with <partner>" — instead of a 5-second banner)
+  const PLAN = `(() => { const b = document.querySelector(".pz-plan.on"); return b ? b.textContent : ""; })()`;
   const BAN = `(() => { const b = document.getElementById("banner"); return b && !b.classList.contains("hidden") ? b.textContent : ""; })()`;
-  const ba = await A.until(`/Double dare/.test(${BAN})`, "A: the dare briefing", 30000), bb = await B.until(`/Double dare/.test(${BAN})`, "B: the dare briefing", 30000);
-  const bt = await B.L(BAN);
+  const ba = await A.until(`/Double dare/.test(${PLAN})`, "A: the dare briefing", 30000), bb = await B.until(`/Double dare/.test(${PLAN})`, "B: the dare briefing", 30000);
+  const bt = await B.L(PLAN);
   t.check("both get the 🎲 briefing, naming the partner", ba && bb && /Kugel Kid/.test(bt), bt);
 
   // ── 📝 Ima's list together: A's list, B helps ──
