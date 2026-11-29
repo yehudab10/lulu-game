@@ -156,6 +156,10 @@ async function body(t, guests) {
   const hostPays0 = await g(`ctx.crime.debug.log.filter(e => e.ev === "pay").length`), hostCoins0 = await g(`ctx.G.coins`);
   await A.game(`(() => { const o = ctx.crime.debug.CART.obj; ctx.foot.debug.F.pos.set(o.position.x + 0.8, 0.05, o.position.z + 0.8); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
   await A.frames(4);
+  // (my car a little way off, looking at her: the picture shows her cart from my side)
+  const cart0 = await A.game(`(o => ({ x: o.position.x, z: o.position.z }))(ctx.crime.debug.CART.obj)`);
+  await g(`(() => { const st = ctx.town.curbSpot({ near: { x: ${cart0.x}, z: ${cart0.z} }, minD: 10, maxD: 40, len: 6 }); if (!st) return false; const h = Math.atan2(${cart0.x} - st.x, ${cart0.z} - st.z); ctx.car.place(st.x, st.z, h); ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return true; })()`);
+  await t.frames(6);
   t.check("the friend hops in the shopping cart", await A.game(`ctx.crime.start("cart")`));
   await A.frames(40);
   const cartAt = await A.game(`(o => ({ x: o.position.x, z: o.position.z }))(ctx.crime.debug.CART.obj)`);
