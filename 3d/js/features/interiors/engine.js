@@ -91,6 +91,12 @@ body.lulu-interior #hud .hud-top, body.lulu-interior #hud .hud-br, body.lulu-int
 body.lulu-interior #touch .pedals { display: none !important; }
 body.lulu-interior #stickZone span { visibility: hidden; }
 .int-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+/* (a phone held sideways: the room's chip — the title, the hint, a house's sneak meter — sat top-centre, right where a
+   centred Lulu's speech bubble floats, and covered her line (ci/safes' human-pace check). On short landscape screens it
+   moves to the top-left under the coin pill, a little smaller: the middle of the room stays clear for the bubbles.) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.lulu-interior .int-chip { position: fixed; left: 10px; top: 96px; align-items: flex-start; transform: scale(.82); transform-origin: top left; max-width: 46vw; }
+}
 .int-title { background: rgba(43,27,46,.78); color: #FFE082; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 16px;
   letter-spacing: .04em; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
 .int-hint { background: rgba(255,248,238,.9); color: var(--ink); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 13px;
