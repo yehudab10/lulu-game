@@ -6,7 +6,7 @@
 module.exports = {
   name: "roomuse",
   viewport: { width: 844, height: 390 },
-  query: "&enable=usables,town,law,atmos,world,day,foot,seasons",
+  query: "&enable=usables,useit,shops,town,law,atmos,world,day,foot,seasons",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     const g = t.game;
@@ -115,6 +115,30 @@ module.exports = {
       t.check("🎓 at lunch the dining seats aren't offered (the crowd's in them)", lunch);
       await g(`(ctx.yeshiva.debug.force.lunch = null, ${R}.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, "out of the yeshiva", 30000);
+    });
+    // ── 🧊🍬 the makolet's front (no room — its counter is on the street): a freezer + a gumball machine as OUTDOOR props
+    //    (ci/useit's foot spots: one ✋, the nearest thing she faces), a coin each, quietly ──
+    await step("makolet", async () => {
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000); }
+      const MK = `ctx.shops.debug.makolet.M`;
+      if (!await t.until(`!!__lulu3d.ctx.shops.debug.makolet.M.freezer`, "the makolet's props are built", 20000)) return;
+      const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+      for (const [k, want] of [["freezer", /ice pop/], ["gumball", /gumball/]]) {
+        await g(`(() => { const c = ${MK}.${k}, F = ctx.foot.debug.F; F.pos.set(c.x, 0.05, c.z); F.lulu.obj.position.set(c.x, 0, c.z); F.lulu.obj.rotation.y = Math.atan2(c.px - c.x, c.pz - c.z); ctx.foot.facing = F.lulu.obj.rotation.y; F.phase = "walk"; return true; })()`);
+        await t.tap(11);              // (R3: the camera back behind her — the picture shows what she's facing)
+        await t.frames(20);
+        const prompt = await t.L(`((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`);
+        t.check(`🛒 makolet ${k}: the one ✋ is it ("${prompt.trim()}")`, want.test(prompt));
+        const c0 = await coins(), s0 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        await t.tap(0);
+        await t.frames(12);
+        const mid = k === "freezer" ? await g(`${MK}.hinge.rotation.x`) : null;
+        await t.frames(60);
+        const c1 = await coins(), s1 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        t.check(`🛒 makolet ${k}: a coin (${c0} → ${c1})${k === "freezer" ? `, the lid swings up (${mid != null ? mid.toFixed(2) : "?"})` : ""}, no toast`, c1 === c0 - 1 && (k !== "freezer" || mid < -0.4) && s1 === s0);
+        await t.shot("roomuse-makolet-" + k);
+      }
     });
     // ── the entry title card never shares the screen with a speech bubble (ci/roomtitle): walk in → sit within 2 s →
     //    the card steps aside for her line; the room's own hello waits for the card (sampled every few frames) ──
