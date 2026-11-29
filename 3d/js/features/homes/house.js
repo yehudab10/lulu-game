@@ -523,8 +523,10 @@ export function applyItem(rt, r, id) {
     const tab0 = (REACT[id] && (REACT[id][r.kind] || REACT[id][r.K.like] || REACT[id]["*"])) || { line: "...?!", lulu: "Oops." };
     const tab = Object.assign({}, tab0, { line: dressLine(r, tab0.line) });
     const fx = tab.fx || it.fx;
-    rt.luluPose = { point: true };
-    rt.timers.push({ once: true, t: 0.45, gate: false, fn: () => { rt.luluPose = null; } });
+    // her gesture: a swing, a spray, a squeeze… (core/people.js › GESTURES) — pointing only for the things with none
+    const gest = USE_GESTURE[it.sfx] || (fx === "eat" ? "give" : fx === "dizzy" ? "swing" : fx === "wet" ? "toss" : fx === "feathers" ? "swat" : fx === "sneeze" ? "spray" : "");
+    if (gest && rt.lulu.act) rt.lulu.act(gest);
+    else { rt.luluPose = { point: true }; rt.timers.push({ once: true, t: 0.45, gate: false, fn: () => { rt.luluPose = null; } }); }
     rt.faceTo = { x: r.p.obj.position.x, z: r.p.obj.position.z };
     playItem(it.sfx);
     rumble(0.3, 0.5, 120);
@@ -572,6 +574,7 @@ function stars(rt, r) {
     r.starsObj = g;
     return g;
 }
+const USE_GESTURE = { bonk: "swing", spray: "spray", squeak: "squeeze", nom: "give", blower: "blow", splash: "toss", poof: "swat" };
 function playItem(kind) {
     if (kind === "bonk") { tone(180, 0.25, "triangle", 0.2, 90); tone(1200, 0.4, "sine", 0.06, 900, 0.02); }
     else if (kind === "spray") { tone(2200, 0.4, "sawtooth", 0.025, 1200); }

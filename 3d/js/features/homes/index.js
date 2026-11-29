@@ -595,6 +595,8 @@ ctx.homes = {
     householdAt(x, z, r = 6) { let b = null, bd = r; for (const h of HS.homes) { const d = Math.hypot(h.ap.x - x, h.ap.z - z); if (d < bd) { bd = d; b = h; } } return b ? ctx.homes.household(b.key) : null; },
     /** Does a family live behind door `id` right now? (false: claimed / moved out / not a door of this town) */
     livedIn: id => { const h = HS.byId.get(id); return !!h && lived(h); },
+    /** The lived-in front doors of the town she's in: [{ id, name, ap: {x, z} }] (features/earn's shifts). */
+    doors: () => HS.homes.filter(h => lived(h)).map(h => ({ id: h.key, name: h.name, ap: { x: h.ap.x, z: h.ap.z } })),
     /** Mark doors as someone else's: fn(id, home) → null (the family's) | a status string ("mine", "listed", "packing",
      *  "empty", "rented", "friend"…). Homes gives those doors up entirely. Returns an unregister function. */
     /** features/houseitems: a pickup in every house's rooms (two a house): id, { name, emoji, verb, fx, stun, uses, sfx, surface:

@@ -51,7 +51,8 @@ module.exports = {
       t.check(`✅ ${id} ticks off`, await g(`ctx.day.done("${id}")`));
     }
     const w1 = await g(`L3.wallet.coins`);
-    t.check("each item pays once (3 × 15)", w1 - w0 === 45, `${w0} → ${w1}`);
+    const PAY = await g(`ctx.day.PAY`);
+    t.check(`each item pays once (3 × ${PAY.item})`, w1 - w0 === 3 * PAY.item, `${w0} → ${w1}`);
     // a repeat doesn't pay again
     await g(`L3.emit("hustle:end", { id: "cab", result: "pass" })`);
     t.check("a repeat pays nothing", (await g(`L3.wallet.coins`)) === w1);
@@ -71,7 +72,8 @@ module.exports = {
     await g(`(() => { const P = ctx.places.home.park; ctx.car.place(P.x, P.z, P.h); ctx.car.vx = ctx.car.vz = 0; })()`);
     t.check("home for dinner ends the day", await t.until(`__lulu3d.ctx.day.home`, "home", 3000));
     const w2 = await g(`L3.wallet.coins`);
-    t.check("the dinner bonus (+40, once)", w2 - w1 === 40, `${w1} → ${w2}`);
+    const good = !(await g(`ctx.day.debug.DAY.bad`));
+    t.check(`the dinner bonus (+${PAY.home}${good ? ` + a good day ${PAY.good}` : ""}, once)`, w2 - w1 === PAY.home + (good ? PAY.good : 0), `${w1} → ${w2}`);
     t.check("the day's ending: the home beat", (await g(`ctx.state`)) === "worldHomeBeat", await g(`ctx.state`));
     await t.frames(40);
     await t.shot("home-for-dinner");
