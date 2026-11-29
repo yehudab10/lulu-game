@@ -70,17 +70,15 @@ async function body(t, pages) {
   const K = JSON.stringify(key);
   t.check("both screens agree which house has a safe", await B.game(`!!${X}.safeOf(ctx.homes.debug.byId(${K}))`));
 
-  // ── CLAIM ──
-  const ca = await g(`${SHD}.claim(${K}).then(ok => ({ ok, held: ${SHD}.SH.held, claims: [...ctx.mp.claims().keys()] }))`);
+  // ── CLAIM (A then B straight after — sharedhwy's way: the relay referees) ──
+  const ca = await g(`${SHD}.claim(${K}).then(ok => ({ ok, held: ${SHD}.SH.held }))`);
+  const cb = await B.game(`${SHD}.claim(${K}).then(ok => ({ ok, claims: [...ctx.mp.claims().entries()] }))`);
   t.check("CLAIM: A takes the dial (a real claim)", ca.ok && !!ca.held, JSON.stringify(ca));
-  await B.frames(20);
-  const aSees = await g(`({ me: ctx.mp._debug && ctx.mp._debug.myId, claims: [...ctx.mp.claims().entries()], room: ctx.mp.room })`);
-  const cb = await B.game(`ctx.mp.claim(ctx.mp.memKey("sf", ${K}), "take", { ttl: 60000 }).then(r => ({ ok: !(r && r.ok === false), r, me: ctx.mp._debug && ctx.mp._debug.myId, room: ctx.mp.room, aSees: ${JSON.stringify("")} }))`);
-  cb.aSees = aSees;
-  t.check("…B at the same safe: someone's already at it", cb.ok === false, JSON.stringify(cb));
+  t.check("…B at the same safe straight after: someone's already at it", cb.ok === false, JSON.stringify({ cb, aNow: await g(`[...ctx.mp.claims().entries()]`) }));
   await g(`(${SHD}.drop(), true)`);
-  await B.frames(30);
-  t.check("…A lets go → B can", (await B.game(`${SHD}.claim(${K})`)) === true);
+  let bOk = false;
+  for (let k = 0; k < 10 && !bOk; k++) { await B.frames(10); bOk = await B.game(`${SHD}.claim(${K})`); }
+  t.check("…A lets go → B can", bOk === true);
   await B.game(`(${SHD}.drop(), true)`);
 
   // ── OPEN: A cracks it (the room note) ──
