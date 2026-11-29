@@ -336,7 +336,7 @@ function actor() {
             if (P.itemSwap) { swap(); syncProp(true); }
             // the item button: once = use (after a beat), twice quickly = swap
             // (the window: 0.3 s or 8 frames, whichever is longer — a slow phone's frames are long)
-            if (P.item && cur() && !(busy() && R.pressT < 0)) {          // (mid-action: her hands are busy — the press waits)
+            if (P.item && cur()) {          // (mid-action too: the new use simply takes over — the button never feels dead)
                 if (R.pressT >= 0) { R.pressT = -1; swap(); syncProp(true); }
                 else { R.pressT = 0; R.pressF = 0; }
             } else if (R.pressT >= 0) {
