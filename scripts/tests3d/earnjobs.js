@@ -1,6 +1,6 @@
-// 💰 ci/earn stage 3 — 📦 deliveries (Feldman's depot → a shop in the next town: paid at its door, 80–120 by how
+// 💰 ci/earn stage 3 — 📦 deliveries (Feldman's depot → a shop in the next town: paid at its door, DELIVERY.pay by how
 // quickly, 4 a real day) · 🙋 rides in town (someone on the pavement waves; pull up, then drop them at their door:
-// 40–60, 6 a real day) · three more 🕐 shift places (the bakery, the clothes shop, the realtor's) — still 3 shifts a day.
+// TOWN_RIDE.pay, 6 a real day) · three more 🕐 shift places (the bakery, the clothes shop, the realtor's) — still 3 shifts a day.
 // Stage 4: 👛 lost & found (3 a day) · 📸 photos for the local paper (2 a day) · 👨‍👩‍👧 family asks (2 a day).
 const Q = "&enable=town,world,foot,earn,homes,phone,hustle,storefronts";
 module.exports = {
@@ -36,6 +36,9 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.storefronts.fronts().length > 0`, "into town", 30000)) return;
     await t.frames(10);
 
+    const PAY = await g(`ctx.earn.debug.PAY`), FJ = await g(`ctx.earn.debug.FIRST_JOB`);
+    const inR = (got, [lo, hi]) => got >= lo && got <= hi;
+    await g(`ctx.earn.debug.firstJob(false)`);
     await step("delivery done", async () => {
       await t.until(`!!(__lulu3d.ctx.earnDeliveries.cur || {}).shop`, "the shop is picked", 5000);
       const j = await g(`${DV}.cur`);
@@ -45,7 +48,8 @@ module.exports = {
       await g(`(L3.setState("playing"), ctx.car.place(${door.x}, ${door.z}, ctx.car.h), ctx.car.vx = ctx.car.vz = 0, true)`);
       await t.frames(4);
       const got = (await coins()) - c0;
-      t.check(`delivered at its door: +${got} (80–120)`, got >= 80 && got <= 120 && !(await g(`${DV}.cur`)));
+      t.check(`delivered at its door: +${got} = the delivery (${PAY.DELIVERY.join("–")}) + 🌅 the first job of the day (${FJ})`, inR(got - FJ, PAY.DELIVERY) && !(await g(`${DV}.cur`)));
+      t.check("…and only once today", await g(`ctx.earn.firstJobPaid()`));
       t.check("…3 left today", (await g(`${DV}.left()`)) === 3);
     });
 
@@ -68,7 +72,7 @@ module.exports = {
       await g(`(ctx.car.place(${r.to.x}, ${r.to.z}, ctx.car.h), ctx.car.vx = ctx.car.vz = 0, true)`);
       await t.frames(4);
       const got = (await coins()) - c0;
-      t.check(`dropped at the door: +${got} (40–60)`, got >= 40 && got <= 60 && !(await g(`${RD}.ride`)));
+      t.check(`dropped at the door: +${got} (${PAY.TOWN_RIDE.join("–")}, no second 🌅 bonus)`, inR(got, PAY.TOWN_RIDE) && !(await g(`${RD}.ride`)));
       t.check("…5 rides left today", (await g(`${RD}.left()`)) === 5);
       await g(`(${RD}.debug.L().n = 6, true)`);
       await g(`(${RD}.debug.RD.next = 0, true)`);
@@ -102,7 +106,7 @@ module.exports = {
       await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${c.owner.x}, 0.05, ${c.owner.z}); return true; })()`);
       await t.frames(4);
       const got = (await coins()) - c0;
-      t.check(`…returned: +${got} (40–80)`, got >= 40 && got <= 80 && !(await g(`${OD}.carrying`)) && (await g(`${OD}.lostLeft()`)) === 2);
+      t.check(`…returned: +${got} (${PAY.LOST.join("–")})`, inR(got, PAY.LOST) && !(await g(`${OD}.carrying`)) && (await g(`${OD}.lostLeft()`)) === 2);
     });
     await step("photos", async () => {
       const a = await g(`${OD}.asks(ctx.town.id)`);
@@ -112,7 +116,7 @@ module.exports = {
       const c0 = await coins();
       await emit("photo:snap", { url: "" }); await t.frames(2);
       const got = (await coins()) - c0;
-      t.check(`…a snap near ${a[0].name}: +${got} (60–100)`, got >= 60 && got <= 100);
+      t.check(`…a snap near ${a[0].name}: +${got} (${PAY.PHOTO.join("–")})`, inR(got, PAY.PHOTO));
       const c1 = await coins();
       await emit("photo:snap", { url: "" }); await t.frames(2);
       t.check("…the same place twice: nothing", (await coins()) === c1);
@@ -121,7 +125,7 @@ module.exports = {
       const c0 = await coins();
       await emit("stat", { id: "yeshivaLunches", n: 1 }); await t.frames(2);
       const got = (await coins()) - c0;
-      t.check(`👨‍👩‍👧 Yossi's lunch: +${got} (60–100)`, got >= 60 && got <= 100);
+      t.check(`👨‍👩‍👧 Yossi's lunch: +${got} (${PAY.FAMILY.join("–")})`, inR(got, PAY.FAMILY));
       const c1 = await coins();
       await emit("stat", { id: "yeshivaLunches", n: 1 }); await t.frames(2);
       t.check("…once a day", (await coins()) === c1);

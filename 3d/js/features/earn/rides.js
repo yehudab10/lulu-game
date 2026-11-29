@@ -4,13 +4,12 @@
 // TOWN_RIDE.perDay a real day. Driving away from a waving person (or leaving town) lets them go; nothing lost.
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { addCoins } from "../../core/driving.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { TOWN_RIDE as R } from "./data.js";
-import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams } from "./common.js";
+import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams, payJob } from "./common.js";
 
 const NAMES = ["Mrs. Gold", "Reb Berel", "Chaya Sara", "Mr. Kaufman", "Bubby Rose", "Yitzy", "Mrs. Blum", "Shaindy"];
 const LOOKS = [
@@ -67,10 +66,10 @@ function arrive() {
     hideBeacon("earn:rd");
     const pay = payBy(R.pay, r.t, R.quick, R.slow), led = L();
     led.n++; led.coins += pay; saveSoon();
-    addCoins(pay, "earn:ride");
+    const extra = payJob(pay, "earn:ride");
     emit("stat", { id: "earnRides", n: 1 });
     emit("earn:job", { kind: "ride", phase: "done", pay });
-    H.toast(`🙋 ${pick(OUT)} +${pay} 💰`, "gold", { key: "earn:rd", prio: 3 });
+    H.toast(`🙋 ${pick(OUT)} +${pay} 💰${extra}`, "gold", { key: "earn:rd", prio: 3 });
 }
 hook("hud", dt => {
     const ok = live() && inTown();

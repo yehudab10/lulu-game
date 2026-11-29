@@ -8,6 +8,9 @@ import { wallet } from "../../core/save.js";
 import { say, choose } from "../../core/dialog.js";
 import { liveCourses, toWorld, COURSE } from "../parking/course.js";
 import { DEPOT, GOODS, KINDS, BAKE } from "./data.js";
+import { DELIVERY } from "../earn/data.js";
+import { spawnPerson } from "../../core/people.js";
+import { depotBuild, depotDoorTick, DEPOT_COLS } from "./look.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const who = { emoji: DEPOT.emoji, color: "#795548" };
@@ -22,20 +25,18 @@ export const boxCost = g => (GOODS[g].baked ? GOODS[g].cost * BAKE.perBatch : GO
 
 function stand() {
     const g = new THREE.Group(); g.name = "PS_Depot";
-    const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
-    const box = (w, h, d, c, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; g.add(m); return m; };
-    box(2.4, 0.14, 1.4, "#8D6E63", 0, 0.07, 0);
-    [[-0.6, 0.38, -0.2], [0.1, 0.38, 0.2], [0.75, 0.38, -0.25], [-0.25, 0.98, 0], [0.45, 0.98, 0.05]].forEach(([x, y, z], i) => box(0.6, 0.48, 0.5, ["#C8A165", "#BF9A5E", "#D1AB70"][i % 3], x, y, z, i * 0.17));
-    box(0.08, 2.4, 0.08, "#455A64", -1.4, 1.2, -0.6);
+    depotBuild(g);                       // 🏭 ci/shops2: a real little warehouse (look.js / models.js) — the ✋ is in front of its door
     const c = document.createElement("canvas"); c.width = 512; c.height = 192;
     const x = c.getContext("2d");
     x.fillStyle = "#4E342E"; x.fillRect(0, 0, 512, 192); x.strokeStyle = "#FFE082"; x.lineWidth = 8; x.strokeRect(6, 6, 500, 180);
     x.fillStyle = "#FFE082"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "bold 50px sans-serif"; x.fillText("📦 FELDMAN'S", 256, 66);
     x.fillStyle = "#FFFFFF"; x.font = "bold 34px sans-serif"; x.fillText("WHOLESALE · shop owners only", 256, 136);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    // (readable from both sides: two faces back to back, never a mirrored one)
-    const sm = new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), sgeo = new THREE.PlaneGeometry(2.0, 0.75);
-    for (const ry of [0, Math.PI]) { const sg = new THREE.Mesh(sgeo, sm); sg.position.set(-1.4, 2.55, -0.6 + (ry ? -0.01 : 0.01)); sg.rotation.y = ry; g.add(sg); }
+    // the sign over the door, facing the lot (−X)
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.82), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+    sg.position.set(-0.2, 2.86, 0); sg.rotation.y = -Math.PI / 2; g.add(sg);
+    // Mr. Feldman in his doorway
+    try { const p = spawnPerson("npcMan", { colors: { Shirt: "#795548" } }); p.obj.position.set(-0.55, 0.12, 0.45); p.obj.rotation.y = -Math.PI / 2; g.add(p.obj); D.feldman = p; } catch (e) { /* no models yet */ }
     return g;
 }
 /** Keep the stand at the live course nearest her (one stand; cheap). */
@@ -51,8 +52,17 @@ export function depotTick() {
         D.group.position.set(w.x, 0, w.z);
         D.group.rotation.y = best.phi;
         D.at = best;
+        // (the warehouse is solid on foot: its walls, the pallets + the forklift — once per lot, on the lot's own chunk)
+        if (best.chunk && best.chunk.addCollider && best.chunk !== best.depotChunk) {
+            best.depotChunk = best.chunk;
+            for (const [x, z, r] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house" }); }
+        }
     }
     if (!D.group.parent && ctx.scene) ctx.scene.add(D.group);
+    // her near the door → the roll-up door goes up (Feldman's open); she walks off → down
+    const s = spotOf(best);
+    depotDoorTick(!!p && Math.hypot(s.x - p.x, s.z - p.z) < 14);
+    if (D.feldman) D.feldman.update(0.5, { talk: !!D.busy });
 }
 const spotOf = c => toWorld(c, AT.x - 1.6, AT.z, {});
 export const depotSpot = {
@@ -76,7 +86,7 @@ async function talk() {
         // 📦 ci/earn: anyone can run a box into town for him (deliveries — features/earn/deliveries.js)
         const dv = ctx.earnDeliveries && ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina" ? ctx.earnDeliveries : null;
         if (dv && !dv.cur && dv.left() > 0) {
-            const rows = ["📦 Take a delivery to town — 80–120 💰"].concat(kinds.length ? ["🏪 Buy stock for my shop"] : [], ["✖ Not now"]);
+            const rows = [`📦 Take a delivery to town — ${DELIVERY.pay[0]}–${DELIVERY.pay[1]} 💰`].concat(kinds.length ? ["🏪 Buy stock for my shop"] : [], ["✖ Not now"]);
             const i = await choose(DEPOT.who, kinds.length ? "Stock for your shop? Or I've got a box going to town, if you're driving that way." : "You're not a shop owner. But I've got a box that needs to get to a shop in town. Interested?", rows, who);
             if (i === 0) { const town = dv.take(); if (town) await say(DEPOT.who, `It goes to a shop in ${town}. I'll call ahead. Quick is good — they tip for quick.`, who); return; }
             if (!kinds.length || i !== 1) return;
@@ -102,3 +112,5 @@ async function talk() {
     } finally { D.busy = false; }
 }
 export { D as DEPOT_STATE, talk as depotTalk };
+/** (tests) where the ✋ stands at the depot she's near → { x, z } | null */
+export const depotSpotAt = () => (D.at ? spotOf(D.at) : null);

@@ -193,7 +193,7 @@ ctx.party = {
     /** My car jumped somewhere new (a warp, another frame): friends snap behind a poof instead of sliding. */
     respawned() { P.rs = (P.rs + 1) % 1000; P.lastS = ctx.car ? ctx.car.s : P.lastS; P.lastT = clock(); },
     visuals: { CarVisual: R.CarVisual, NameTag: R.NameTag, Bubble: R.Bubble },
-    _debug: { lightFlag: (c, L = 10) => lightFlag(c, L), N, P, cars: R.cars, clockInfo: NET.clockInfo, blink: NET.blink, setA: NET.setA, start: hostStart, toLobby: hostToLobby, trace: on => {
+    _debug: { lightFlag: (c, L = 10) => lightFlag(c, L), N, P, cars: R.cars, clockInfo: NET.clockInfo, clockC: NET.clockState, allSettled: NET.allSettled, blink: NET.blink, setA: NET.setA, start: hostStart, toLobby: hostToLobby, trace: on => {
         P.trace = on ? [] : null; for (const rc of R.cars.values()) rc.trace = on ? [] : null; return true; },
         /** tests: put my car at (s, d) rolling at speed (a respawn: friends see a poof, not a slide) */
         place(s, d = 1.75, speed = 0) { if (lightRoam() && ctx.town && ctx.town.active) ctx.town.leave("highway"); placeCar(s, d, speed); return true; },   // (🌍 on her own run she may start in her home town)
@@ -417,8 +417,27 @@ addMenuItem("pause", { id: "partyLeave", order: 88, cls: "purple", label: "🚪 
     action: () => { if (lightRoam()) { resume(); leave(false); H.toast("You're playing on your own now.", "", { prio: 1 }); } else leave(); } });   // (on her own run: she stays right where she is)
 
 // ── host actions ─────────────────────────────────────────────────────────
-function hostStart(k = P.pick, extra = null) {
+// 🕐 (ci/partyclock) a start waits until every screen's party clock has settled (net.js allSettled — each snapshot says
+// so), with a quiet "getting everyone in sync…" line instead of a silent mis-start; SYNC_WAIT s at most (an older page
+// that never says counts as settled, one that's stuck doesn't hold everyone forever)
+const SYNC_WAIT = 8000, SYNC_LINE = "⏳ Getting everyone in sync…";
+function syncLine(on) {
+    const st = document.getElementById("pt_status");
+    if (st && on) st.textContent = SYNC_LINE;
+    if (!st || !st.offsetParent) { if (on) H.prompt(SYNC_LINE); else if (P.syncPrompt) H.prompt(""); P.syncPrompt = on; }
+}
+function syncTick() {
+    const w = P.syncWait;
+    if (!w) return;
+    if (!N.isHost || !N.connected) { P.syncWait = null; syncLine(false); return; }
+    const ok = NET.allSettled(), late = performance.now() - w.since > SYNC_WAIT;
+    if (ok || late) { if (!ok) P.syncLate = (P.syncLate | 0) + 1; hostStart(w.k, w.extra, true); }
+    else syncLine(true);
+}
+function hostStart(k = P.pick, extra = null, force = false) {
     if (!N.isHost || !ACTS[k]) return false;
+    if (!force && !NET.allSettled()) { if (!P.syncWait) P.syncWait = { k, extra, since: performance.now() }; else Object.assign(P.syncWait, { k, extra }); syncLine(true); return true; }
+    if (P.syncWait) { P.syncWait = null; syncLine(false); }
     const A = N.A, ps = NET.members(), t0 = Math.round(clock() + (ACTS[k].noGrid ? 300 : 5200)), id = (A.id | 0) + 1;
     const next = { k, id, ph: "go", t0, seed: (Math.random() * 4294967295) >>> 0, ps, pick: k, fin: {}, arr: {} };
     if (extra && typeof extra === "object") Object.assign(next, extra);       // (features/friends' votes: { fromRoam: 1 })
@@ -495,6 +514,14 @@ function followActivity() {
     if (!ACTS[A.k]) return;
     if (A.id !== P.actId) {
         if (!NET.clockSynced()) return;                // timed things wait for the party clock
+        // (joining one that's already running: wait — ≤ 4 s — for a friend's live pose in it first, so she slots in WITH the
+        //  convoy; with the relay's clock she's synced the moment the host's first packet lands, before any pose has come in)
+        // (🌍 Free Roam's light join has its own hop-to-the-friend — retried while her snapshots come in: not this wait)
+        if (A.ph === "go" && !(ACTS[A.k] && ACTS[A.k].lightJoin) && ((A.ps || []).indexOf(N.uid) < 0 || clock() > A.t0 + 1500) && !convoyKnown(A)) {
+            if (!P.lateWait) P.lateWait = performance.now();
+            if (performance.now() - P.lateWait < 4000) return;
+        }
+        P.lateWait = 0;
         P.actId = A.id;
         if (A.ph === "done") { showResults(A); return; }
         enterActivity(A);
@@ -601,6 +628,11 @@ function disposeChunks() {
 }
 
 /** Late to a road trip: slot in right behind the convoy, rolling at their speed. */
+/** A friend in activity A whose live pose has come in (slotIn / a light join place her by it). */
+function convoyKnown(A) {
+    for (const p of N.players.values()) if (p.aid === A.id && NET.fresh(p) && p.samples.length) return true;
+    return false;
+}
 function slotIn(A) {
     const t = clock();
     let minS = Infinity, vs = 0, n = 0;
@@ -1516,7 +1548,7 @@ function refreshLobbyBits() {
     const ready = guests.filter(p => p.ready).length;
     const act = ACTS[N.isHost ? P.pick : (N.A.pick || P.pick)] || ACTS.trip;
     set("pt_go", N.isHost ? `▶ Start ${act.emoji} ${act.name} ${glyph("confirm")}` : P.ready ? `✓ Ready! <small class="d">waiting for the host</small>` : `✓ I'm ready! ${glyph("confirm")}`);
-    set("pt_status", N.isHost
+    set("pt_status", N.isHost && P.syncWait ? SYNC_LINE : N.isHost
         ? (guests.length ? `${ready} of ${guests.length} friend${guests.length === 1 ? "" : "s"} ready · start whenever you like` : `Share the code — friends can join any time`)
         : `👑 ${U.esc(displayName(N.host))} is hosting · ${info.length}/${NET.MAX_PLAYERS} here`);
     // the 3D lineup
@@ -1670,7 +1702,7 @@ function publishExtras(m, foot) {
     XP.at = w;
     const inRun = m >= 2 && m <= 4 || m === 7;
     const F = inRun ? ctx.foot : null, car = ctx.car;
-    NET.setX("f", foot && F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null);     // (f[2]: her feet's height, dm — a jump, a bench, a car roof)
+    NET.setX("f", foot && F ? (pc => pc >= 0 ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0, pc] : [F.animCode | 0, F.lookCode | 0, F.heightCode | 0])(F.propCode != null ? F.propCode : -1) : null);     // (f[2]: her feet's height, dm — a jump, a bench, a car roof)
     { const HI = foot && ctx.houseitems ? ctx.houseitems : null, hi = HI && (HI.shown || HI.worn) ? [HI.shown || "", HI.worn || ""] : null; NET.setX("hi", hi); }   // (her hand item / worn item: friends see the props)
     { const k = ctx.car && ctx.car.skinKey; let ev = null, cc = null;              // (her car's look: a Tushla's configuration + car care's dirt / dents)
       try { ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; cc = k && ctx.carcare && ctx.carcare.look ? ctx.carcare.look(k) : null; } catch (e) { /* not loaded */ }
@@ -2060,6 +2092,7 @@ function frame() {
         if (N.isHost) hostTick();
         // hosted straight into an activity (🌍 Hang out): start it the moment we're the connected host
         if (P.autoAct && N.isHost && N.connected && N.A && N.A.k === "lobby" && NET.clockSynced()) { const k = P.autoAct; P.autoAct = null; hostStart(k); }
+        syncTick();
         followActivity();
         // (joined from the title / after a game: her own run just started at home — now the teleport to the friend)
         if (P.lightPending && openRun() && N.A && N.A.id === P.lightPending.id) lightEnter(P.lightPending);
