@@ -342,7 +342,8 @@ async function body(t, guests) {
   await t.game(`ctx.party.join(${JSON.stringify(code)})`);
   if (!await hostUntil(t, `ctx.state === "playing" && ctx.party.activity.k === "trip" && ctx.G.mode === "party"`, "late joiner slots into the road trip", 60000)) return;
   const gap = await t.game(`(() => { const ss = [...ctx.party._debug.cars.values()].filter(rc => rc.shown).map(rc => rc.s); return ss.length ? Math.min(...ss.map(s => Math.abs(s - ctx.car.s))) : -1; })()`);
-  t.check("late joiner lands with the convoy (not back at the start)", gap >= 0 && gap < 80, `${gap.toFixed ? gap.toFixed(1) : gap} m from the nearest friend`);
+  const diag = gap >= 0 && gap < 80 ? "" : " · " + JSON.stringify(await t.game(`({ ci: ctx.party._debug.clockInfo(), T: Math.round(ctx.party.clock()), s: Math.round(ctx.car.s), cars: [...ctx.party._debug.cars.values()].map(rc => [rc.shown, rc.st && Math.round(rc.st.delay)]), ps: [...ctx.party._debug.N.players.values()].map(p => [p.samples.length, p.samples.length ? Math.round(p.samples[0].t) : null, p.samples.length ? Math.round(p.samples[p.samples.length - 1].t) : null, p.cs, p.ck, p.left]) })`));
+  t.check("late joiner lands with the convoy (not back at the start)", gap >= 0 && gap < 80, `${gap.toFixed ? gap.toFixed(1) : gap} m from the nearest friend${diag}`);
   await t.game(`(ctx.banter.autopilot = { d: 5.25, speed: 22 }, true)`);
   await sleep(2000);
   await t.shot("roadtrip");
