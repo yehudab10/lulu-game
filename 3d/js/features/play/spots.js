@@ -19,7 +19,7 @@ import { addRamp, removeChunk as dropRamps, RAMP } from "./ramps.js";
 const RAMP_CHANCE = 0.22, TRUCK_CHANCE = 0.12, PATTERN_CHANCE = 0.6;
 /** Of the old dreidel patterns, the share that are laid as coins (a separate seeded roll per chunk, so the ramps /
  *  trucks and the patterns' places are exactly what they were) — tuned so the swap keeps the road's coin rate. */
-export const COIN_KEEP = 0.5;
+export const COIN_KEEP = 0.42;
 const FIRST_S = 400;              // keep the first stretch of every drive clean
 const TRUCK_PAINT = ["#ECEFF1", "#90CAF9", "#FFCC80", "#A5D6A7", "#F48FB1", "#B39DDB"];
 

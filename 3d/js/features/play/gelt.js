@@ -9,9 +9,9 @@
 // carries the flag; a code with no 3D part keeps this device's flag. Never below zero; the count itself is kept (history).
 // One quiet gold toast the first time she's somewhere a toast shows — no pop-up.
 import { ctx, on } from "../../core/ctx.js";
-import { wallet } from "../../core/save.js";
+import { wallet, saveNow, flushShared } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SAVE, saveSoon, stat } from "./common.js";
+import { SAVE, stat } from "./common.js";
 
 export const RATE = 2;
 export const CAP = 3000;
@@ -19,15 +19,16 @@ export const CAP = 3000;
 /** Coins for n dreidels. */
 export const geltFor = n => Math.max(0, Math.min(CAP, Math.floor(Math.max(0, +n || 0)) * RATE));
 
-let pending = null;
+let pending = null, shown = "";
 /** Convert once (idempotent). → { n, coins } paid now, or null. */
 export function convert() {
     if (SAVE.gelt && SAVE.gelt.done) return null;
     const n = Math.max(0, Math.floor(+SAVE.dreidels || 0)), coins = geltFor(n);
     SAVE.gelt = { done: true, n, coins, at: Date.now() };
-    saveSoon();
+    saveNow();                  // (the flag is on disk BEFORE the coins are: a tab closed in between can't pay twice)
     if (coins > 0) {
         wallet.add(coins);
+        flushShared();
         stat("dreidelGelt", coins);
         pending = { n, coins };
     }
@@ -40,7 +41,8 @@ on("state", ({ to }) => {
     if (!pending || !/^(title|playing|footRun)$/.test(to)) return;
     const { n, coins } = pending;
     pending = null;
-    H.toast(`✨ Your ${n.toLocaleString()} golden dreidel${n === 1 ? "" : "s"} became ${coins.toLocaleString()} coins`, "gold", { key: "dreidel-gelt" });
+    shown = `✨ Your ${n.toLocaleString()} golden dreidel${n === 1 ? "" : "s"} became ${coins.toLocaleString()} coins`;
+    H.toast(shown, "gold", { key: "dreidel-gelt" });
 });
 
-export const geltDebug = { convert, get pending() { return pending; }, RATE, CAP, geltFor };
+export const geltDebug = { convert, get pending() { return pending; }, /** the toast this page showed ("" = none) */ get shown() { return shown; }, RATE, CAP, geltFor };

@@ -33,17 +33,17 @@ module.exports = {
     const gelt = await G(`ctx.play.save.gelt`);
     t.check("an old save's 16 golden dreidels → 32 coins (2 each), once", gelt && gelt.n === 16 && gelt.coins === 32, JSON.stringify(gelt));
     await t.until(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0) === 132`, "…into the shared wallet (100 → 132)", 20000);
-    t.check("…said once, quietly: a gold toast \"✨ Your 16 golden dreidels became 32 coins\"", await t.L(`document.body.innerText.includes("Your 16 golden dreidels became 32 coins")`));
+    t.check("…said once, quietly: a gold toast \"✨ Your 16 golden dreidels became 32 coins\"", (await G(`ctx.play.debug.gelt.shown`)) === "✨ Your 16 golden dreidels became 32 coins", await G(`ctx.play.debug.gelt.shown`));
     t.check("…no dreidel model is loaded, no dreidel chip on the HUD", await G(`!L3.ctx.scene.getObjectByName("playDreidels") && !document.querySelector(".pl-chip")`));
     // a reload doesn't pay again
     await t.boot();
     await t.frames(10);
-    t.check("a reload doesn't pay twice (still 132, no toast)", (await wallet2d()) === 132 && !(await t.L(`document.body.innerText.includes("golden dreidels became")`)), String(await wallet2d()));
+    t.check("a reload doesn't pay twice (still 132, no toast)", (await wallet2d()) === 132 && (await G(`ctx.play.debug.gelt.shown`)) === "", String(await wallet2d()));
     // a 💾 save code restored from BEFORE the change (its own wallet + 50 dreidels, no flag) converts once; one from after doesn't
-    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", lulu3d: { f: { play: { dreidels: 50 } } } }), true))`);
+    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 1, lulu3d: { f: { play: { dreidels: 50 } } } }), true))`);
     await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "the restored save boots", 120000);
     await t.until(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0) === 600`, "a restored code from before the change: its 50 dreidels → +100 (500 → 600)", 20000);
-    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 700, ownedSkins: ["pink"], selectedSkin: "pink", lulu3d: { f: { play: { dreidels: 50, gelt: { done: true, n: 50, coins: 100 } } } } }), true))`);
+    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 700, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 1, lulu3d: { f: { play: { dreidels: 50, gelt: { done: true, n: 50, coins: 100 } } } } }), true))`);
     await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "the second restored save boots", 120000);
     await t.frames(30);
     t.check("a restored code from after the change pays nothing (700 stays 700)", (await wallet2d()) === 700, String(await wallet2d()));
