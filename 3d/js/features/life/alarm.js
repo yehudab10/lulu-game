@@ -3,7 +3,8 @@
 // alarm carries on (WHOOP-WHOOP-WHOOP… BEEP BEEP BEEP — positional, it follows the car, ⚙️ 🐦 Street sounds), and
 // the owner shows up in a speech bubble — whoever's standing nearest ("Nu?! That's MY car!"), or a window in the
 // nearest house ("Turn that thing OFF! People are SLEEPING!"). Never a toast; the line shares life's line budget.
-// The lights are glows in puffs.js' mesh (no extra draw call). Local + cosmetic (a party: only the bumper sees it).
+// The lights are glows in puffs.js' mesh (no extra draw call). Cosmetic; online, the players near her see + hear it too
+// (one `alarm` event — SHARE below).
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { L, stats, soundsOn, npcLine, homeWorld, rand, countSound } from "./common.js";
@@ -44,15 +45,43 @@ function start(e, hw) {
     if (!ctx.enabled("life") || !e || !e.obj) return null;
     let a = AL.list.find(x => x.obj === e.obj);
     if (a) { a.t = Math.min(a.t, 0.6); a.said = false; a.hw = hw; a.tried = false; if (hw && a.tail) stop(a); return a; }
-    if (AL.list.length >= 2) stop(AL.list.shift());
+    if (AL.list.length >= 2) { const o = AL.list.shift(); stop(o); if (o.remote && o.obj.parent) o.obj.parent.remove(o.obj); }
     a = { obj: e.obj, c: corners(e.key || "", e.obj), t: 0, tail: null, said: false, hw, anchor: new THREE.Object3D() };
     AL.list.push(a);
     AL.alarms++; stats.alarms = AL.alarms;
     return a;
 }
-on("town:parkedHit", e => { if (e && e.alarm) start(e, false); });
+on("town:parkedHit", e => { if (e && e.alarm) share(start(e, false), false); });
 // a fumbled hotwire (in town or a car on the highway's shoulder): no shove whoops before it — the alarm starts at once
-on("foot:hotwireFail", e => { const a = start(e, true); if (a) { a.t = Math.max(a.t, ALARM.tailAt - 0.15); AL.hotwires++; } });
+on("foot:hotwireFail", e => { const a = start(e, true); if (a) { a.t = Math.max(a.t, ALARM.tailAt - 0.15); AL.hotwires++; share(a, true); } });
+
+// 🌍 shared everything (golden rule 11 (c)): online, the players near her hear the same alarm and see the same hazards —
+// ONE reliable event per alarm (`alarm` { a: [x, z, heading, hotwire] }, world metres; ≤ 1 per SHARE.gap s), and on
+// their screens a stand-in at that spot (the lamps at a parked car's corners) runs the same 5 s: lights, the alarm, the
+// owner's line. Nothing else changes for them (no shove, no charge — it's HER business). Offline: nothing sent.
+export const SHARE = { gap: 8, near: 90, sent: 0, got: 0, at: -99 };
+const _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+function share(a, hw) {
+    if (!a || a.remote || !ctx.mp || !ctx.mp.event || !(ctx.mp.worldSky && ctx.mp.worldSky.on())) return;
+    if (ctx.time - SHARE.at < SHARE.gap) return;
+    SHARE.at = ctx.time;
+    a.obj.updateMatrixWorld(true);
+    a.obj.getWorldPosition(_w); a.obj.getWorldQuaternion(_q); _e.setFromQuaternion(_q, "YXZ");
+    try { ctx.mp.event("alarm", { a: [Math.round(_w.x * 10) / 10, Math.round(_w.z * 10) / 10, Math.round(_e.y * 100) / 100, hw ? 1 : 0] }); SHARE.sent++; } catch (e) { console.error("[life] alarm share", e); }
+}
+on("mp:event", e => {
+    if (!e || e.k !== "alarm" || e.late || !e.d || !Array.isArray(e.d.a) || !ctx.scene) return;
+    const [x, z, h, hw] = e.d.a;
+    if (![x, z, h].every(Number.isFinite) || !L.on || Math.hypot(x - L.x, z - L.z) > SHARE.near) return;
+    if (AL.list.some(q => q.remote && Math.hypot(q.obj.position.x - x, q.obj.position.z - z) < 3)) return;
+    const stand = new THREE.Object3D();
+    stand.rotation.order = "YXZ"; stand.position.set(x, 0, z); stand.rotation.y = h;
+    ctx.scene.add(stand); stand.updateMatrixWorld(true);
+    const a = start({ obj: stand, key: "__stand" }, !!hw);
+    if (!a) { ctx.scene.remove(stand); return; }
+    a.remote = true; a.t = Math.max(a.t, ALARM.tailAt - 0.15);
+    SHARE.got++;
+});
 function stop(a) { if (a && a.tail) { a.tail = a.tail.stop(0.15) || null; } }
 /** Who answers: the nearest townsperson, else a window of the nearest house. */
 function owner(a) {
@@ -73,7 +102,7 @@ export function tickAlarm(dt) {
     for (let i = AL.list.length - 1; i >= 0; i--) {
         const a = AL.list[i];
         a.t += dt;
-        if (a.t > ALARM.dur || !a.obj.parent || !L.on) { stop(a); AL.list.splice(i, 1); continue; }
+        if (a.t > ALARM.dur || !a.obj.parent || !L.on) { stop(a); AL.list.splice(i, 1); if (a.remote && a.obj.parent) a.obj.parent.remove(a.obj); continue; }
         if (!a.tail && !a.tried && a.t >= ALARM.tailAt && a.t < ALARM.tailAt + 0.5 && soundsOn() && !L.quiet) { a.tried = true; AL.tails++; a.tail = play("lifeAlarm", a.obj, { gain: rand(0.9, 1) }); if (a.tail) countSound("lifeAlarm"); }
         if (!a.said && a.t >= ALARM.lineAt) { a.said = true; if (owner(a)) AL.lines++; }
         if ((a.t % ALARM.blink) > ALARM.onFor) continue;
@@ -83,5 +112,5 @@ export function tickAlarm(dt) {
         AL.blinks++;
     }
 }
-export function alarmClear() { for (const a of AL.list) stop(a); AL.list.length = 0; }
-export function alarmInfo() { return { live: AL.list.length, lit: AL.list.some(a => (a.t % ALARM.blink) <= ALARM.onFor), alarms: AL.alarms, hotwires: AL.hotwires, tails: AL.tails, lines: AL.lines, blinks: AL.blinks, tail: AL.list.some(a => a.tail && a.tail.alive) }; }
+export function alarmClear() { for (const a of AL.list) { stop(a); if (a.remote && a.obj.parent) a.obj.parent.remove(a.obj); } AL.list.length = 0; }
+export function alarmInfo() { return { live: AL.list.length, lit: AL.list.some(a => (a.t % ALARM.blink) <= ALARM.onFor), alarms: AL.alarms, hotwires: AL.hotwires, tails: AL.tails, lines: AL.lines, blinks: AL.blinks, tail: AL.list.some(a => a.tail && a.tail.alive), remote: AL.list.filter(a => a.remote).length, shared: SHARE.sent, heard: SHARE.got }; }

@@ -104,7 +104,7 @@ export function spawnFlock(kind = "ground", opts = {}) {
         f.x = (ax + bx) / 2; f.z = (az + bz) / 2;
     } else {
         // a V of geese crossing ahead, high up
-        const s = car.s + rand(160, 260), side = Math.random() < 0.5 ? -1 : 1;
+        const s = opts.s != null ? opts.s : car.s + rand(160, 260), side = Math.random() < 0.5 ? -1 : 1;
         const p = road.point(s, side * 150, P0), q = road.point(s + rand(-40, 80), -side * 150, {});
         const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, sp = rand(8, 11);
         const y0 = rand(34, 48), yaw = Math.atan2(ux, uz);
@@ -506,9 +506,63 @@ function updateLeaves(dt) {
     if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
 }
 
+// ═══ 🌍 shared sky (shared everything, golden rule 11 (a), 0 messages) ═════
+// Online on the shared highway — and in a 🎉 party — the critters come from the road's plan (ctx.party.planNow()): a flock
+// pecking by the road, birds on a wire and a balloon off in the fields stand at a chunk's own lap metre, built with that
+// spot's own dice (PL.seeded), so whoever drives past sees the same birds in the same place; a V of geese crosses on the
+// world clock's 90-s slots over a 400-m stretch of the lap. Scaring them is still each screen's own (a honk, her car).
+// The banner plane stays hers: it flies along with HER car so she can read it (nothing for a stranger to see in step).
+const WSKY = { seen: new Set(), geese: -1, n: 0 };
+const WCRIT = { ground: [0.17, 110], wire: [0.2, 110], balloon: [0.055, 320] };      // share of chunks · metres ahead it's built
+export function skyAt(PL, k, kind) {
+    const C = WCRIT[kind], r = PL.rng("sky:" + kind + ":" + PL.chunk(k));
+    return r() < C[0] ? { key: kind + ":" + PL.chunk(k), s: k * 200 + r() * 200 } : null;
+}
+function worldCritters(PL, day, calm) {
+    const car = ctx.car;
+    for (let k = Math.floor((car.s + 100) / 200); k <= Math.floor((car.s + 700) / 200); k++) {
+        for (const kind in WCRIT) {
+            const sp = skyAt(PL, k, kind);
+            if (!sp || WSKY.seen.has(sp.key)) continue;
+            const rel = sp.s - car.s, lead = WCRIT[kind][1];
+            if (rel > lead + 90) continue;
+            WSKY.seen.add(sp.key);
+            if (WSKY.seen.size > 120) WSKY.seen.delete(WSKY.seen.values().next().value);
+            if (rel < lead - 10) continue;                       // (came online right by it: that one's gone by)
+            const ok = kind === "ground" ? day && S.rain < 0.3 && S.biome !== "strip" : kind === "wire" ? S.rain < 0.4 && S.night < 0.6 : day && calm && balloons.length < 2 && S.biome !== "strip";
+            if (!ok) continue;
+            try {
+                PL.seeded("sky:" + sp.key, () => kind === "balloon" ? spawnBalloon({ ahead: rel }) : kind === "wire" ? spawnFlock("wire", { s: Math.ceil(sp.s / 46) * 46 }) : spawnFlock("ground", { ahead: rel }));
+                WSKY.n++;
+            } catch (e) { console.error("[atmos] shared sky", e); }
+        }
+    }
+    // the geese: the world clock's 90-s slots (a world plan only — a party's clock is its own)
+    if (PL.world && ctx.worldClock && ctx.worldClock.synced && day && calm && S.biome !== "strip") {
+        const now = ctx.worldClock.now(), sl = Math.floor(now / 90000);
+        if (sl !== WSKY.geese) {
+            const r = PL.rng("geese@" + sl), go = r() < 0.75, at = sl * 90000 + r() * 60000;
+            if (!go) WSKY.geese = sl;
+            else if (now >= at) {
+                WSKY.geese = sl;
+                if (now - at < 3000) { const s0 = Math.ceil((car.s + 160) / 400) * 400; try { PL.seeded("geese@" + sl + ":" + Math.round(s0), () => spawnFlock("sky", { s: s0 + 30 })); WSKY.n++; } catch (e) { console.error("[atmos] geese", e); } }
+            }
+        }
+    }
+}
+export const sharedSky = () => ({ n: WSKY.n, seen: WSKY.seen.size });
+on("run:start", () => { WSKY.seen.clear(); WSKY.geese = -1; });
+
 // ═══ the schedule ═════════════════════════════════════════════════════════
 function schedule(dt) {
     if (!ctx.enabled("atmos") || !(ctx.state === "playing" || ctx.state === "footRun")) return;
+    const PL = ctx.party && ctx.party.planNow ? ctx.party.planNow() : null;
+    const calm0 = S.rain < 0.1 && S.fog < 0.15 && S.snow < 0.3, day0 = S.day > 0.6 && S.night < 0.4;
+    if (PL && ctx.state === "playing" && !(ctx.town && ctx.town.active)) {
+        worldCritters(PL, day0, calm0);
+        if ((T.plane -= dt) < 0) { T.plane = rand(110, 210); if (day0 && calm0 && !(ctx.party && ctx.party.active)) spawnPlane(); }
+        return;
+    }
     if (ctx.party && ctx.party.active) return;     // random flocks / planes / balloons would differ per friend in a party
     const calm = S.rain < 0.1 && S.fog < 0.15 && S.snow < 0.3;
     const day = S.day > 0.6 && S.night < 0.4;
