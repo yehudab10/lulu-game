@@ -20,7 +20,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock } from "../town/shared.js";
+import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 
@@ -177,6 +177,13 @@ function blockRing(b) {
 }
 /** A walker's local pose on its ring at world time t (s). */
 function ringAt(p, t, o) {
+    if (p.blk.lane) {
+        // up and down one street's sidewalk (the town's entry road: no block to go round)
+        const L = p.blk, len = L.a1 - L.a0, x = (p.ph + p.base * t) / len, f = ((x % 2) + 2) % 2, dir = f < 1 ? 1 : -1;
+        const pt = streetPoint(L.st, L.a0 + tri(x) * len, L.side * L.lat, o);
+        o.x = pt.x + p.jx; o.z = pt.z + p.jz; o.h = headingLocal(L.st, dir);
+        return o;
+    }
     const L = p.blk, P = L.pts;
     let u = ((p.ph + p.rdir * p.base * t) % L.len + L.len) % L.len;
     for (let k = 0; k < 4; k++) {
@@ -194,6 +201,12 @@ function ringAt(p, t, o) {
 function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
     const rings = [];
     PL.BLOCKS.forEach((b, bi) => { const r = blockRing(b); if (r) rings.push({ b, bi, r }); });
+    // the town's entry road (an attached town's approach): its sidewalks get walkers going up and down it
+    const AP = PL.APPROACH;
+    if (AP && AP.walk - AP.outer > 1.5) for (const side of [-1, 1]) {
+        const a0 = AP.a0 + 8, a1 = AP.a1 - 8;
+        if (a1 - a0 > 30) rings.push({ b: { key: `ap${side}`, st: AP }, bi: 900 + (side > 0 ? 1 : 0), r: { lane: true, st: AP, a0, a1, side, lat: (AP.outer + AP.walk) / 2, len: a1 - a0, area: (a1 - a0) * 14 } });
+    }
     if (!rings.length) return false;
     // (the FULL density: a lower-quality screen keeps a seeded subset of the same walkers — never different ones)
     const dens = cfg.walkers / (Math.PI * DENS_R * DENS_R);
@@ -207,9 +220,10 @@ function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
             if (bi * 16 + k < must.length * 3 && k === 0 && must[bi % must.length]) type = must[bi % must.length];   // (the signature walkers turn up somewhere)
             const ring = { ph: R() * r.len, rdir: R() < 0.5 ? 1 : -1, jx: (R() - 0.5) * 0.7, jz: (R() - 0.5) * 0.7 }, keep = R();
             if (keep > scale) continue;
-            const p = addWalker(type, PL.STREETS[b.sides.s], 0, 1, 1, R);
+            const p = addWalker(type, b.st || PL.STREETS[b.sides.s], 0, 1, 1, R);
             if (!p) continue;
             Object.assign(p, ring, { blk: r, ox: 0, oz: 0, id: 100000 + bi * 16 + k });
+            if (r.lane) p.ph = R() * 2 * r.len;
             ringStep(p, 0, sharedClock());
             made++;
         }
