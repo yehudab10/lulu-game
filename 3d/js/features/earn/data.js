@@ -35,6 +35,11 @@ export const FIRSTS = {
     footInteriors: { pay: 50, text: "Your first walk into a shop" },
     passengers: { pay: 50, text: "Your first hitchhiker" },
 };
+/** 🪑 SMALL FIRSTS for other features (ci/useit, ci/safes — the first sit on a bench, the first stone skipped, the first
+ *  hoop…): `ctx.earn.first(id, text)` pays SMALL_FIRST once for good per id — no registering here. They count toward
+ *  DAY_CAP like every first, and at most SMALL_DAY of them a real day (so a room full of props can't eat the day's cap). */
+export const SMALL_FIRST = 12;
+export const SMALL_DAY = 60;
 /** At most this many coins of firsts (places + things together) a real day — the rest wait for another day. */
 export const DAY_CAP = 300;
 /** Rooms that pay through a more exact event (one shared storefront room is many shops — storefronts:enter). */

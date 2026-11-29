@@ -12,7 +12,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
-import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS, FIRST_JOB, SHIFT, DELIVERY, TOWN_RIDE, LOST, CREW, PHOTO, FAMILY, VALET } from "./data.js";
+import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS, SMALL_FIRST, SMALL_DAY, FIRST_JOB, SHIFT, DELIVERY, TOWN_RIDE, LOST, CREW, PHOTO, FAMILY, VALET } from "./data.js";
 import { dayLedger } from "./common.js";
 import "./shifts.js";            // 🕐 stage 2: short paid shifts at real places in town (HELP WANTED signs + 📱 💼 Jobs)
 import "./deliveries.js";        // 📦 stage 3: Feldman's depot → a box to a shop in town
@@ -24,7 +24,7 @@ import "./shown.js";             // 🎭 her earn business shown to players near
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 if (!E.since) { E.since = Date.now(); saveSoon(); }
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-function ledger() { const k = dayKey(); if (E.d !== k) { E.d = k; E.paid = 0; } return E; }
+function ledger() { const k = dayKey(); if (E.d !== k) { E.d = k; E.paid = 0; E.small = 0; } return E; }
 const live = () => ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina";
 const townId = () => (ctx.town && ctx.town.active && ctx.town.id) || "road";
 
@@ -46,7 +46,21 @@ on("storefronts:enter", e => { if (e && e.shop) first(`shop:${e.town || townId()
 on("world:visit", e => { if (e && e.id) first(`stop:${e.id}`, PLACE, "📍 First time here"); });
 on("stat", e => { const F = e && FIRSTS[e.id]; if (F && (e.n || 1) > 0) first(`do:${e.id}`, F.pay, `⭐ ${F.text}`); });
 
+/** 🪑 A small first from another feature: once for good per id, SMALL_FIRST coins, ≤ SMALL_DAY of them a real day. */
+function small(id, text) {
+    if (typeof id !== "string" || !/^[a-z0-9_.:-]{1,40}$/i.test(id) || !live()) return 0;
+    const L = ledger();
+    if ((L.small | 0) + SMALL_FIRST > SMALL_DAY) return 0;            // (not recorded: it pays another day)
+    const pay = first(`use:${id}`, SMALL_FIRST, `⭐ ${String(text || "A first").slice(0, 60)}`);
+    if (pay) { L.small = (L.small | 0) + pay; saveSoon(); }
+    return pay;
+}
+
 ctx.earn = {
+    /** 🪑 For other features: the first time she does `id` (e.g. "bench", "stoneSkip", "hoop", "piano") → SMALL_FIRST coins
+     *  once for good, a gold "⭐ <text> +12 💰" toast (text = "Your first sit on a bench"). → coins paid (0 = had it / today's
+     *  cap / earn off / Dina's mode). No registering: call it, that's all. */
+    first: small,
     /** The firsts she's had: [{ key, at }] */
     firsts: () => Object.entries(E.seen).map(([key, at]) => ({ key, at })),
     /** Today's firsts so far: { paid, cap } */

@@ -41,6 +41,17 @@ module.exports = {
     await emit("stat", { id: "crashes", n: 1 }); await t.frames(2);
     t.check("a stat that isn't a first pays nothing", (await coins()) === c0);
 
+    // 🪑 a small first from another feature (ctx.earn.first — ci/useit, ci/safes): once, SMALL_FIRST, ≤ SMALL_DAY a day
+    const SM = await g(`(() => import("./js/features/earn/data.js").then(m => ({ pay: m.SMALL_FIRST, day: m.SMALL_DAY })))()`);
+    t.check(`🪑 ctx.earn.first("bench") → +${SM.pay}`, (await g(`ctx.earn.first("bench", "Your first sit on a bench")`)) === SM.pay && (await coins()) - c0 === SM.pay);
+    t.check("…not twice", (await g(`ctx.earn.first("bench", "Your first sit on a bench")`)) === 0);
+    t.check("…a bad id pays nothing", (await g(`ctx.earn.first("<b>x</b>", "x")`)) === 0);
+    let smallN = 1;
+    for (let k = 0; k < 12; k++) if (await g(`ctx.earn.first("prop${k}", "A prop")`)) smallN++;
+    t.check(`…at most ${SM.day} of them a real day (${smallN} paid)`, smallN * SM.pay <= SM.day && smallN === Math.floor(SM.day / SM.pay));
+    t.check("…and the capped ones aren't marked as had", await g(`!ctx.earn.firsts().some(f => f.key === "use:prop11")`));
+    c0 = await coins();
+
     // the daily cap: past it a first isn't recorded (it pays another day)
     await g(`(ctx.earn.debug.E.paid = ctx.earn.debug.DAY_CAP - 10, true)`);
     await emit("interior:enter", { id: "hospital" }); await t.frames(2);
