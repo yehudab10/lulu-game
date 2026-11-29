@@ -74,7 +74,14 @@ const partyTowns = () => !!(ctx.party && ctx.party.active && ctx.openworld && ct
 /** 🌍 ci/sharedtowns: online, the world's loops carry the town's traffic (openworld's world town loops + its extras) —
  *  each screen keeps only its own cop (the law is personal). */
 const worldLoops = () => !partyTowns() && sharedTown() && !!(ctx.openworld && ctx.openworld.worldTowns && ctx.enabled("openworld"));
-const ownTraffic = () => (worldLoops() ? { cop: (S.def && S.def.traffic && S.def.traffic.cop) || 0 } : (S.def && S.def.traffic) || {});
+/** 🚏 offline / solo: openworld runs the city bus on its loop (features/useit's stops) — the town doesn't run its own. */
+const soloBus = () => !!(ctx.openworld && ctx.openworld.soloBus && ctx.enabled("openworld") && ctx.openworld.soloBus());
+const ownTraffic = () => {
+    if (worldLoops()) return { cop: (S.def && S.def.traffic && S.def.traffic.cop) || 0 };
+    const t = (S.def && S.def.traffic) || {};
+    if (!soloBus() || !t.town_citybus) return t;
+    const o = Object.assign({}, t); delete o.town_citybus; return o;
+};
 
 /** Load a town's models (lazily, as her car nears its exit). S.loaded / S.ready: the first town's (Lakewood's).
  *  Landmark models other features build (the town's `uses`) are optional — without them the use's fallback stands there. */
@@ -464,7 +471,7 @@ function enterTown(e = null, opts = {}) {
     const wl = worldLoops();
     const pre = en && opts.drove && !party && !wl ? convertAmbient(en) : 0;
     if (en) disposeAmbient(en);
-    if (!party) for (const [kind, n] of Object.entries(wl ? { cop: (def.traffic || {}).cop || 0 } : def.traffic || {})) for (let i = kind === AMB.KIND ? Math.min(pre, n) : 0; i < n; i++) {
+    if (!party) for (const [kind, n] of Object.entries(wl ? { cop: (def.traffic || {}).cop || 0 } : soloBus() ? ownTraffic() : def.traffic || {})) for (let i = kind === AMB.KIND ? Math.min(pre, n) : 0; i < n; i++) {
         const sp = randomSpot(36, kind, !!(en && opts.drove)) || randomSpot(36, kind);
         if (sp) spawnDriver(kind, sp.street, sp.along, sp.dir, { speed: 6 });
     }
@@ -682,6 +689,7 @@ function tick(dt) {
         S.tendT = 1;
         // (🌍 online: the town's own drivers bar the cop are on the world's loops — the ones from before go as they're out of sight)
         if (worldLoops()) dropOwnDrivers(k => k !== "cop", 60);
+        else if (soloBus()) dropOwnDrivers(k => k === "town_citybus", 60);       // (offline: the loop's bus took over)
         tendDrivers(1, Object.assign({}, ownTraffic(), { cop: ctx.law && ctx.law.chasing ? 0 : (S.def.traffic.cop || 0) }));
     }
     for (const k of T.cranes) k.obj.rotation.y += k.speed * dt * (Math.sin(ctx.time * 0.1 + k.speed * 50) > -0.3 ? 1 : 0);
