@@ -40,7 +40,7 @@ module.exports = {
         const after = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return { used: u.used, sitting: r.data.sitting ? r.data.sitting.id : "", pose: !!(r.luluPose && r.luluPose.sit), off: (u.cols || []).every(c => !c.on) }; })()`);
         if (u.kind === "sit" ? !(after.sitting === u.id && after.pose && after.off) : !(after.used >= 1)) noUse.push(`${u.id} ${JSON.stringify(after)}`);
         if (u.kind === "sit" && after.sitting === u.id && !list.some(x => x.shot)) { u.shot = true; await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-sit`); }
-        if (["fridge", "gumball", "jukebox", "mirror"].includes(u.id)) { await t.frames(6); await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-${u.id}`); }
+        if (["fridge", "gumball", "jukebox", "mirror"].includes(u.id)) { await t.frames(u.id === "mirror" ? 24 : 6); await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-${u.id}`); }
         if (u.kind === "sit") {
           await g(`(() => { const r = ${R}; ctx.usables.use(r, r.data.usables.find(x => x.id === ${JSON.stringify(u.id)})); return true; })()`);
           await t.frames(4);
@@ -62,6 +62,23 @@ module.exports = {
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
       await checkRoom("🎳 the lanes", 9);
+      // 🎵 the jukebox: a coin → a radio song becomes the alley's music; another player's pick = the same song here; the
+      //    Three Weeks: it rests (no coin, no song)
+      const J = `${R}.data.usables.find(u => u.id === "jukebox")`;
+      const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+      const src = () => t.L(`import("./js/audio.js").then(A => A.musicSrc() || "")`);
+      const c0 = await coins();
+      await g(`(ctx.usables.use(${R}, ${J}), true)`); await t.frames(6);
+      const s1 = await src(), c1 = await coins();
+      t.check(`🎵 the jukebox plays a radio song for a coin (${s1}; ${c0} → ${c1})`, /assets\/music\/|wedding|story-electric|luludriving/.test(s1) && c1 === c0 - 1);
+      await t.L(`import("./js/core/ctx.js").then(m => m.emit("mp:event", { k: "ljuke", d: { i: 2 }, peer: null }))`); await t.frames(4);
+      const s2 = await src();
+      t.check(`🎵 …another player in the alley picks one: the same song here (${s2})`, s2 !== s1 || /story-electric/.test(s2));
+      await g(`(window.__rq0 = ctx.seasons.radioQuiet, ctx.seasons.radioQuiet = () => true, true)`);
+      const c2 = await coins();
+      await g(`(ctx.usables.use(${R}, ${J}), true)`); await t.frames(4);
+      t.check("🎵 …in the Three Weeks it rests (no coin, no song)", (await coins()) === c2 && (await src()) === s2);
+      await g(`(ctx.seasons.radioQuiet = window.__rq0, true)`);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the lanes", 30000);
     });
     // ── 👗 the clothing shops (Midwood's + Lakewood's: the same room, dressed per shop) ──
@@ -134,6 +151,15 @@ module.exports = {
       if (!await t.until(inRoom(id), `into ${name}`, 60000)) return;
       await t.frames(30);
       await checkRoom(name, min);
+      if (id === "shopsPizza") {
+        const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+        const F = `${R}.data.usables.find(u => u.id === "fridge")`;
+        await g(`(() => { const u = ${F}; if (u.state) ctx.usables.use(${R}, u); return true; })()`); await t.frames(4);
+        const c0 = await coins();
+        await g(`(ctx.usables.use(${R}, ${F}), true)`); await t.frames(10);
+        const f = await g(`(() => { const u = ${F}; return { st: u.state, ry: u.part.rotation.y }; })()`);
+        t.check(`🥤 the soda fridge opens (its door swings) and a soda is a coin (${c0} → ${await coins()})`, f.st === 1 && Math.abs(f.ry) > 1 && (await coins()) === c0 - 1, JSON.stringify(f));
+      }
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, `out of ${name}`, 30000);
     });
   },

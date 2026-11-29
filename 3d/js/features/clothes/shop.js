@@ -250,8 +250,14 @@ function useThings(rt, box, cyl, col, M, R) {
     U.attach(rt, { id: "mirror", kind: "mirror", what: "mirror", x: mx + 0.75, z: mz, r: 0.65,
         onUse: (r, u, s, remote) => {
             if (remote) return;
+            // (the fitting room's mirror view: she turns to it — the camera IS the mirror — a twirl in what she has on, a
+            //  sparkle, then the room's own camera back; stage.js mirrorOn)
             const o = r.lulu.obj;
-            if (ctx.anim && ctx.anim.to) ctx.anim.to(o, { "rotation.y": o.rotation.y + Math.PI * 2 }, { dur: 0.7, ease: "inOut", key: "twirl" });
+            o.rotation.y = 0;
+            mirrorOn(r, true);
+            if (ctx.anim && ctx.anim.to) ctx.anim.to(o, { "rotation.y": Math.PI * 2 }, { dur: 0.8, ease: "inOut", key: "twirl" });
+            r.timers.push({ once: true, t: 0.45, gate: false, fn: () => { if (!r.disposed) r.burst({ x: o.position.x, y: 1.2, z: o.position.z + 0.3 }, ["#FFFFFF", "#FFD1E8", "#FFE082"], 10, 1.2, 0.04); } });
+            r.timers.push({ once: true, t: 2.0, gate: false, fn: () => { if (!r.disposed) { mirrorOn(r, false); o.rotation.y = -Math.PI / 2; } } });
             if (u.used === 1) r.bubble(pick(["*twirls* …yes. YES. Whoever's looking: you're welcome.", "*checks the mirror* …the outfit works. The hair? Negotiable."]), o, 2.6);
         } });
 }

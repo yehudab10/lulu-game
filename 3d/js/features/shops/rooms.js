@@ -133,8 +133,16 @@ function build(rt, kind) {
         const door = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.76, 1.7, 0.04)), M("#CFE8F2", { transparent: true, opacity: 0.4, roughness: 0.05 }));
         door.position.set(0.38, 0.9, 0); hinge.add(door);
         col("fridge", fx - 0.42, fx + 0.42, -D / 2, fz + 0.34);
-        ctx.usables.attach(rt, { id: "fridge", kind: "open", what: "soda fridge", obj: hinge, part: hinge, hinge: { axis: "y", angle: -1.7 }, x: fx, z: fz + 1.0, r: 0.7,
-            onUse: (r, u, st, remote) => { if (!remote && st && u.used === 1) r.bubble(pick(["*opens it* …the cold air! Forty flavours of seltzer and one Coke, way at the back.", "*peeks in* …cream soda. In THIS economy."]), r.lulu.obj, 2.8); } });
+        ctx.usables.attach(rt, { id: "fridge", kind: "open", what: "soda fridge", label: s => (s ? "✋ Close the soda fridge" : "🥤 A soda · 1 💰"), obj: hinge, part: hinge, hinge: { axis: "y", angle: -1.7 }, x: fx, z: fz + 1.0, r: 0.7,
+            onUse: (r, u, st, remote) => {
+                if (remote || !st) return;
+                if (!wallet.spend(1)) { r.bubble("*looks in* …no coin for a soda. She closes the door. Slowly. With dignity.", r.lulu.obj, 2.6); return; }
+                can.material.color.set(pick(["#E53935", "#43A047", "#FB8C00", "#8E24AA"])); can.position.set(fx, 1.0, fz + 0.45); can.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(can, { "position.y": 1.35 }, { dur: 0.4, ease: "out", key: "can" });
+                r.timers.push({ once: true, t: 1.3, gate: false, fn: () => { can.visible = false; } });
+                r.bubble(pick(["*clink* 1 💰 … *psssht* — a cream soda. In THIS economy.", "*clink* 1 💰 … *psssht* — black cherry. The good one.", "*clink* 1 💰 … *psssht* — the very last Coke, from the very back."]), r.lulu.obj, 2.6);
+            } });
+        const can = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 10)), M("#E53935")); can.visible = false; rt.add(can);
         // 🍬 the gumball machine against the left wall (a 1-coin treat: the knob turns, a gumball rolls down; by a wall, so the
         //    camera behind her is out in the room — by the front window it sat inside the glass globe)
         const gx = -W / 2 + 0.32, gz = -0.7;
