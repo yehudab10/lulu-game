@@ -117,7 +117,7 @@ function build(rt) {
     }
     B.put("Desk", BR + 0.6, 1.4, Math.PI, 1.6, 0.8);
     // 🎨 ci/shops2: the kind's own props, the look, the goods as models, the till, the oven, the shutter
-    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS, room: c ? "ps:" + c.id : null });
+    dress(rt, kindId, B, SF, BR, sh, { owner, units: V.unitAt, levels: LEVELS, room: c ? "ps:" + String(c.id).replace(/^shop:/, "").replace(/^(midwood|lakewood):/, (m, t) => t[0] + ":") : null });      // (≤ 24 chars: the relay note keeps 24)
     recallRoom();
     // 🧑‍💼 Mrs. Zissel minds the counter when she's hired (she walks to the shelves and back)
     if ((owner && sh && sh.clerk) || (c && c.friend && c.friend.clerk && !c.friend.at)) {
