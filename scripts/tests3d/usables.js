@@ -5,7 +5,7 @@
 // a time; a line only the first time; ci/earn's first go per thing; a friend's open fridge shows on her screen (x.uz).
 module.exports = {
   name: "usables",
-  viewport: { width: 1280, height: 720 },
+  viewport: process.env.PHONE ? { width: 844, height: 390 } : { width: 1280, height: 720 },
   query: `&enable=usables,homes,town,law,foot,atmos,interiors,seasons,memory`,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
@@ -44,6 +44,7 @@ module.exports = {
     await step("sit", async () => {
       await use("couch1");
       const s = await g(`(() => { const rt = ${C}.rt; return { sitting: rt.data.sitting && rt.data.sitting.id, pose: rt.luluPose, lock: rt.lock, col: rt.cols.filter(c => c.id === "Couch").map(c => c.on) }; })()`);
+      await t.frames(10); await t.shot("sit");
       t.check("🛋️ SIT: she's on the couch (sitting pose, its collider steps aside)", s.sitting === "couch1" && s.pose && s.pose.sit && s.lock && s.col.length && s.col.every(x => !x), JSON.stringify(s));
       await g(`(ctx.usables.standUp(${C}.rt), true)`);
       const s2 = await g(`(() => { const rt = ${C}.rt; return { sitting: !!rt.data.sitting, lock: rt.lock, col: rt.cols.filter(c => c.id === "Couch").map(c => c.on) }; })()`);
@@ -54,6 +55,7 @@ module.exports = {
       const r0 = await g(`${U("fridge")}.part.rotation.y`);
       await use("fridge");
       const f = await g(`(() => { const u = ${U("fridge")}; return { ry: u.part.rotation.y, state: u.state }; })()`);
+      await t.shot("fridge");
       t.check("🧊 the fridge OPENS (its door swings on a hinge — the shared tween)", f.state === 1 && Math.abs(f.ry - r0) > 1.2, JSON.stringify({ r0, f }));
       await use("fridge");
       t.check("…and shuts", await g(`Math.abs(${U("fridge")}.part.rotation.y - ${r0}) < 0.05`));

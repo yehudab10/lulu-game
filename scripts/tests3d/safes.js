@@ -5,7 +5,7 @@
 // 📱 💬 Messages › 🔐 Notes. SAFES_STEP=<name> runs one step.
 module.exports = {
   name: "safes",
-  viewport: { width: 1280, height: 720 },
+  viewport: process.env.PHONE ? { width: 844, height: 390 } : { width: 1280, height: 720 },
   query: `&enable=safes,homes,town,law,foot,atmos,interiors,seasons,memory,phone,houseitems`,
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
@@ -64,6 +64,7 @@ module.exports = {
       const st = await g(`(() => { const s = ${C}.V.safe; return s && { where: s.where, obj: !!s.obj, looks: s.looks, sf: !!s.sf }; })()`);
       t.check("the house has its peek spot + look spots", st && st.sf && st.looks.length >= 2 && !!(await g(`!!${hot("safe_peek")}`)), JSON.stringify(st));
       await act("safe_peek");
+      await t.shot("found");
       t.check("🖼️ the peek → a SAFE (drawn, in her notes)", await g(`!!${C}.V.safe.obj && ${X}.S.h[${K}].seen === 1`));
       t.check("…📱 💬 Messages › 🔐 Notes shows", await g(`ctx.phone.pins().includes("safes")`));
       for (const L of st.looks) { await calm(); await act("look_" + L.spot); }
@@ -94,6 +95,7 @@ module.exports = {
       await pressAll(wrong);
       await t.frames(3);
       const tr = await g(`${C}.V.safe.tries.slice(-1)[0]`);
+      await t.shot("dial");
       t.check("a wrong try clicks once per digit in the right place", tr && tr.s === wrong && tr.k === code.length - 1, JSON.stringify(tr));
       t.check("…and the CLUNK is heard (a resident's meter rose)", await g(`${C}.V.res.some(r => r.meter > 0.3)`));
       await calm();
@@ -101,6 +103,7 @@ module.exports = {
       const c0 = await g(`ctx.G.coins`);
       await pressAll(code);
       t.check("the right code → it swings open (the cash in an envelope)", await t.until(`__lulu3d.ctx.homes.debug.VISIT.cur.V.safe.open && !${dialUp}`, "open", 6000));
+      await t.frames(40); await t.shot("open");
       const cash = await g(`${C}.V.safe.cash`);
       t.check("…120–320, not paid yet (only once she's out of the door)", cash >= 120 && cash <= 320 && (await g(`ctx.G.coins`)) === c0, JSON.stringify({ cash }));
       await leave("door");
