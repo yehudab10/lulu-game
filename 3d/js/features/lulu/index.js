@@ -4,7 +4,7 @@
 //   · `?look=0` — the kill switch (for a week, in case a phone struggles): nothing here loads, today's Lulu everywhere;
 //   · a hairstyle without a skinned model (anything but the sheitel, BIG & BOUNCY and THE 'AVIGAIL');
 //   · a model still downloading (the first time a friend shows up with another style: the next spawn is skinned);
-//   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 10 ·
+//   · over the BUDGET for this graphics level: her own Lulu always, then whoever comes first up to LOW 7 · MEDIUM 7 ·
 //     HIGH 64 at once — LOW 7 since the measurement below (measured in 3d/docs/looktest/README.md: skinning is per vertex, every frame).
 // Spawns go through core/people.js › setPersonFactory; nothing else in the game had to change.
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -25,7 +25,9 @@ const RIGS = { luluPerson: "luluRig", luluPerson_bouncy: "luluRigBouncy", luluPe
 const FILES = { luluRig: "lulu_rig", luluRigBouncy: "lulu_rig_bouncy", luluRigAvigail: "lulu_rig_avigail" };
 // (LOW 7 = her + the 6 other players the game draws at most: measured 2026-11-29, her + 6 animated near her on LOW vs
 //  today's — two interleaved pairs, 143 / 136 ms → 155 / 130 ms, inside the noise: 3d/docs/looktest/perf/lulu-low6.json)
-const CAP = { low: 7, medium: 10, high: 64 };
+// (MEDIUM 7 too: the only Lulus in the game are hers, the ≤ 6 players drawn and a cutscene's — 10 bought nothing but cost
+//  the 30-Lulu stress crowd ~+17 % on MEDIUM; scripts/tests3d/luluperf.js holds the ceiling)
+const CAP = { low: 7, medium: 7, high: 64 };
 LULU.cap = CAP;                  // (ctx.lulu.cap — scripts/looktest/crowd.js measures other budgets with it)
 const LIVE = new Set();          // the skinned Lulus alive now (handOff() runs on them every frame)
 
