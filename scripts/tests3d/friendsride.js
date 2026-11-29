@@ -79,9 +79,17 @@ async function body(t, pages) {
   // B walks up to A's stopped car
   await B.game(`(ctx.foot.start("parked", { noIntro: true }), true)`);
   if (!await B.until(`ctx.state === "footRun" && ctx.foot.phase === "walk"`, "B: on foot", 30000)) return;
+  // (beside A's car: left, right, behind — whichever she can stand on: after a ride her OWN car is parked right there
+  //  and pushes her out of it)
   const nextToA = async () => {
     const pa = await A.game(`({ x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h })`);
-    await B.game(`(() => { const F = ctx.foot.debug.F, h = ${pa.h}; F.pos.set(${pa.x} - Math.cos(h) * 2.4, 0.05, ${pa.z} + Math.sin(h) * 2.4); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+    for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1]]) {
+      await B.game(`(() => { const F = ctx.foot.debug.F, h = ${pa.h}, c = Math.cos(h), s = Math.sin(h); F.pos.set(${pa.x} + c * ${ox} + s * ${oz}, 0.05, ${pa.z} - s * ${ox} + c * ${oz}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+      await B.frames(8);
+      const d = await B.game(`Math.hypot(ctx.foot.pos.x - ${pa.x}, ctx.foot.pos.z - ${pa.z})`);
+      if (d < 3.2) return d;
+    }
+    return -1;
   };
   await nextToA();
   const seen = await B.until(`(() => { const L = ${LABEL}; return /RIDE WITH/.test(L); })()`, "B: ✋ RIDE WITH shows beside A's car", 60000);
