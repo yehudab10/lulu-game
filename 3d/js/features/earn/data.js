@@ -112,3 +112,8 @@ export const PHOTO = { perDay: 2, pay: [60, 100], r: 45,
 /** 👨‍👩‍👧 FAMILY ASKS: the family's own errands now pay a little (once each a real day, perDay of them): a stat → the line. */
 export const FAMILY = { perDay: 2, pay: [60, 100],
     stats: { yeshivaLunches: "🥪 Yossi's mother sends a thank-you.", familyCircle: "👩‍👧 Fayge slips you something for the help." } };
+/** 🔑 WEDDING VALET at the Avenue M Ballroom (Midwood, on its wedding evenings — features/family › hallNow): ✋ the VALET
+ *  podium → a guest's car pulls up → ✋ take the keys → park it at the marked kerb around the block → 20 a car, perNight. */
+export const VALET = { perNight: 5, pay: 20, around: [55, 90], reach: 6, lose: 260,
+    hand: ["Keys. Don't scratch it. It's leased.", "Park it gentle, sweetheart, it's older than you.", "The car's new. The marriage is new. Be careful with both."],
+    done: ["Parked! Not a scratch. (One scratch. It was there before.)", "Parked. The valet captain nods. High praise."] };
