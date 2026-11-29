@@ -7,12 +7,13 @@
 // a door she's walking at still wins). Lines go through ctx.foot.say (the shared speech budget); nothing pays out.
 //
 //   ctx.useit.seats(fn)   another feature adds seats: fn() → [{ x, z, rot, kind, id, front?, seat?, label?, first?, firstText?,
-//                         onSit?(b, lulu), cam?: { from, look } }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
+//                         onSit?(b, lulu), cam?: { from, look }, y? (a raised seat's floor) }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
 // Seat ids (what other screens get with ctx.foot.pose 11 — 0–4095): Main Street 0–639 (lap chunk × 8 + j) · Midwood's mall
 // 1000–1099 · the lawn chair 1100 · city hall's benches 1200/1201 · the dorm's 1210 · the Lookout 2000–2079 · in-season
-// chunk seats 2100–3379 · town seats in season 3500–3563 · the home sukkah 3599 · bus stops 3600+ · the bus 3700.
+// chunk seats 2100–3379 · town seats in season 3500–3563 · the porch 3598 · the home sukkah 3599 · bus stops 3600+ · the bus 3700 ·
+// the trains 3720+ · station benches 3730+ · swings 3800+ · see-saw ends 3810+.
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
@@ -92,10 +93,12 @@ function sit(b) {
                 const k = Math.min(1, dt * (b.front > 1.2 || b.stand ? 4 : 8));
                 const tx = up < 0 ? seatX : b.sx, tz = up < 0 ? seatZ : b.sz;
                 o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k;
+                if (b.y) o.position.y += ((up < 0 ? b.y : 0) - o.position.y) * k;      // (a raised seat: the porch's deck)
                 o.rotation.y = b.rot;
                 L.update(dt, { sit: up < 0, talk: up < 0 && t > TUNE.LEAN_AFTER && Math.sin(t * 0.7) > 0.85 });
                 if (up < 0 && t - dt < TUNE.WALK_IN + 0.05) seated(b);
             } else {
+                o.position.y = 0;
                 F.pos.set(o.position.x, 0, o.position.z);
                 U.sitting = null;
                 pose(0);
@@ -105,7 +108,7 @@ function sit(b) {
             F.pos.set(o.position.x, 0, o.position.z);
             return true;
         },
-        abort() { U.sitting = null; pose(0); },
+        abort() { U.sitting = null; pose(0); if (b.y) L.obj.position.y = 0; },
         // (a seat inside something — a sukkah — brings its own shot: from outside, looking in)
         camera(dt) {
             if (!b.cam || !ctx.cam || !ctx.cam.cinematic || t < TUNE.WALK_IN * 0.6 || (up >= 0 && t - up > 0.1)) return false;

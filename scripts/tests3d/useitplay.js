@@ -91,6 +91,22 @@ module.exports = {
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    // 🪑 her own porch bench (raised: the deck)
+    const pb = await t.L(`import("./js/features/world/home.js").then(m => { const c = __lulu3d.ctx, h = m.home.house; if (!h || !h.visible) return null; const l = c.useit.debug.seatsNear(c.foot.pos.x, c.foot.pos.z, 1e6).find(b => b.id === 3598); if (!l) return null;
+        const F = c.foot.debug.F, x = l.stand.x + (l.stand.x - l.x) * 0.15, z = l.stand.z + (l.stand.z - l.z) * 0.15; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(l.x - x, l.z - z); return { x: l.x, z: l.z }; })`);
+    if (pb) {
+      await t.frames(6);
+      t.check("at the foot of her porch steps facing the bench: 🪑 SIT ON THE PORCH", (await label()) === "🪑 SIT ON THE PORCH", String(await label()));
+      await t.key("e");
+      if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits on the porch", 8000)) {
+        await t.frames(60);
+        const y = await g(`ctx.foot.debug.F.lulu.obj.position.y`);
+        await t.shot("useit-porch-midwood");
+        t.check(`…up on the deck (${y.toFixed(2)} m), not sunk into it`, y > 0.3, String(y));
+        await g(`ctx.useit.debug.standUp()`);
+        t.check("…and back down when she gets up", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.lulu.obj.position.y < 0.05`, "up", 10000));
+      }
+    }
     // 🚦 a crosswalk button
     await t.L(`import("./js/core/ctx.js").then(m => { window.__xw = 0; m.on("useit:crosswalk", () => { window.__xw++; }); return true; })`);
     const xb = await g(`(() => { const D = ctx.useit.debug.crosswalk; D.ensure(); const b = D.X.list[0]; if (!b) return null; const l = Math.hypot(b.fx, b.fz), F = ctx.foot.debug.F, x = b.x + b.fx / l * 1.2, z = b.z + b.fz / l * 1.2;
