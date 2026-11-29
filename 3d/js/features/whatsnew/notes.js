@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
+        text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "safes", date: "2026-11-29", kind: "big", emoji: "🔐", title: "Some houses keep a safe",
@@ -29,6 +31,8 @@ export const NOTES = [
         text: "Look for HELP WANTED boards, deliveries, rides and lost wallets. There's work all over town now." },
     { id: "use-things", date: "2026-11-29", kind: "small", emoji: "🪑", title: "Sit, skip and ride",
         text: "Sit on a bench, skip a stone on the lake, ride the Midwood bus, flop on a bunk bed. If it looks like you can use it, try." },
+    { id: "room-seats", date: "2026-11-29", kind: "small", emoji: "🎳", title: "Pull up a chair in town",
+        text: "Sit at the pizza shop, wait your turn on City Hall's bench, grab a stool at the lanes and heft a bowling ball." },
     { id: "new-songs", date: "2026-11-29", kind: "small", emoji: "🎵", title: "New songs on the radio",
         text: "Fifteen new songs and a brand-new station. Turn it up!" },
     { id: "roll", date: "2026-11-29", kind: "small", emoji: "🤸", title: "Roll out of reach",

@@ -10,11 +10,10 @@ import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { GESTURES } from "../../core/people.js";
 import { findNodes } from "../../models.js";
-import * as A from "../../audio.js";
 import { input } from "../../input.js";
 import { home } from "../world/home.js";
 import { D as SEASON } from "../seasons/dress.js";
-import { addUse, facing, useAt, U, footF, pose, TUNE } from "./index.js";
+import { addUse, facing, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 import { modelPt } from "./town.js";
 
 const say = (o, text, dur = 2.6) => { if (o && ctx.foot.say) ctx.foot.say(o, text, dur); };
@@ -58,9 +57,11 @@ function townSeats(out) {
 function seasonSeats(out) {
     for (const [key, set] of SEASON.sets) {
         if (!set.items || (set.vis && !set.vis())) continue;
-        const base = key === "town" ? 9000 : key[0] === "c" ? 3000 + ((((+key.slice(1)) % 80) + 80) % 80) * 64 : -1;
+        // (seat ids for other screens, inside ctx.foot.pose's 0–4095: a chunk's items 2100 + lap chunk × 16 + j, the town's 3500 + j)
+        const base = key === "town" ? 3500 : key[0] === "c" ? 2100 + ((((+key.slice(1)) % 80) + 80) % 80) * 16 : -1;
         if (base < 0) continue;
         set.items.forEach((it, j) => {
+            if (j >= 16 && key !== "town") return;
             if (j >= 64) return;
             if (it.kind === "sukkah" && !(it.y > 0.5)) {
                 // (assets_seasons.py: 2.6 × 2.4, the doorway on the front's +x half, a table at (0.2, −0.3): she sits at its side)
@@ -85,7 +86,7 @@ function homeSeats(out) {
     h.updateMatrixWorld();
     const s = h.localToWorld(_v.set(7.55, 0, 7.0)), sx = s.x, sz = s.z, st = h.localToWorld(_v.set(7.55, 0, 8.9)), stx = st.x, stz = st.z;
     const cf = h.localToWorld(_v.set(8.6, 1.9, 11.6)), cfx = cf.x, cfz = cf.z;
-    out.push({ x: sx, z: sz, rot: h.rotation.y + Math.PI / 2, kind: "sukkah", id: 2999, seat: 0, stand: { x: stx, z: stz }, label: "🌿 SIT IN THE SUKKAH",
+    out.push({ x: sx, z: sz, rot: h.rotation.y + Math.PI / 2, kind: "sukkah", id: 3599, seat: 0, stand: { x: stx, z: stz }, label: "🌿 SIT IN THE SUKKAH",
         cam: { from: { x: cfx, y: 1.9, z: cfz }, look: { x: sx + 0.0, y: 0.95, z: sz } },
         first: "sukkah", firstText: "Your first sit in a sukkah", onSit: (b, L) => L && say(L.obj, pick(LSUK)) });
 }
@@ -122,12 +123,12 @@ addUse({ id: "bike", short: "BIKE", label: () => (BK.up ? "🔔 RING THE BELL" :
     if (!n) return;
     if (BK.up) {
         let rung = 0;
-        useAt(c, { g: "tap", at: 0.25, dur: 1.4,
-            beat(t, o) { if (rung < 2 && t > 0.45 + rung * 0.25) { rung++; try { A.sfxSelect(); } catch (e) { /* no audio */ } if (rung === 2) say(o, "Ring ring! 🔔", 1.6); } },
+        useAt(c, { g: "tap", at: 0.25, dur: 1.4, kind: "standup",
+            beat(t, o) { if (rung < 2 && t > 0.45 + rung * 0.25) { rung++; if (rung === 2) cue("bell"); if (rung === 2) say(o, "Ring ring! 🔔", 1.6); } },
             end(o) { if (o) emit("useit:bell", {}); } });
         return;
     }
-    useAt(c, { g: "place", at: 0.3, dur: 1.7,
+    useAt(c, { g: "place", at: 0.3, dur: 1.7, code: 12,
         beat(t) { const k = Math.min(1, Math.max(0, (t - 0.5) / 0.6)); n.quaternion.slerpQuaternions(BK.q0, BK.q1, k * k * (3 - 2 * k)); },
         end(o) {
             if (!o) { n.quaternion.copy(BK.q0); return; }
@@ -212,7 +213,7 @@ function upSpot() {
 }
 addUse({ id: "lookup", short: "LOOK", label: c => (c.what === "flag" ? "👀 LOOK UP AT THE FLAG" : "👀 LOOK UP"), find: upSpot, act(c) {
     let said = false;
-    useAt(c, { g: "lookup", at: 0.25, dur: 2.5,
+    useAt(c, { g: "lookup", at: 0.25, dur: 2.5, kind: "lookup",
         beat(t, o) { if (!said && t > 0.9) { said = true; say(o, pick(c.what === "flag" ? LFLAG : LLAUNDRY), 2.2); } },
         end(o) { if (o) emit("useit:lookup", { what: c.what }); } });
 } });

@@ -257,16 +257,18 @@ shops as OPENING SOON again.
 | `POST /shops/thumb` | `{ pid, sec, id }` | `{ ok }` — once a day, only after buying there |
 | `POST /shops/name` / `/shops/report` | `{ pid, sec, id, name }` / `{ pid, sec, id }` | the username rules; 3 reports from different accounts → the name is reset |
 
-**The caps (a net sink, never a coin pump):** the owner earns at most `ownerDayProfit` (300) a real day above what her
-stock cost; a buyer spends at most `buyerPerOwner` (150) a day at one owner's shops and buys at most `buysPerShop` (3)
-a day in one shop; nobody buys from her own shop; **stage 3 — who minds the shop:** it sells only while the owner was seen in the last `mindMs` (10 min) or she has hired the clerk (`clerkShare`, 10 % of each sale the clerk makes, out of the owner's share); the owner AT her counter can be tipped 5 or 10 (`tips`; the buyer's coins, inside the buyer's 150); a buyer needs a username and an account at least `minDays` (3) old;
-prices sit inside cost × 1.2–1.8; the town keeps 15 %. Midwood allows 1 shop a player (2 when the game says the court
-struck the mayor's edict down), Lakewood 3, 4 in all; a few licences per kind per town. Writes: one per 600 ms per
+**The caps (a net sink, never a coin pump; v2 = ci/shops2, the owner 2026-11-29 "less limits"):** the owner earns at most `ownerDayProfit` (750) a real day above what her
+stock cost; a buyer spends at most `buyerPerOwner` (400) a day at one owner's shops and buys at most `buysPerShop` (8)
+a day in one shop (two friends trading both ways at these caps lose ≈ 510 a day as a pair — tested); nobody buys from her own shop; **stage 3 — who minds the shop:** it sells only while the owner was seen in the last `mindMs` (10 min) or she has hired the clerk (`clerkShare`, 10 % of each sale the clerk makes, out of the owner's share); the owner AT her counter can be tipped 5 or 10 (`tips`; the buyer's coins, inside the buyer's 150); a buyer needs a username and an account at least `minDays` (3) old;
+prices sit inside cost × 1.2–1.8; the town keeps 15 %. Midwood allows 3 shops a player, Lakewood 5, 8 in all (v1: 1 — 2 with `edictStruck` —, 3, 4); 4–6 licences per kind per
+town; 36 shelf spots × 6 (v1: 24 × 4; `/shops/config` says which, and the game lists only that much). Writes: one per 600 ms per
 account, 200 ms per IP. **Ghost shops:** an owner unseen for 14 days → her shops are under renovation (sell nothing) for
 7 days, then gone. Deleting an account (`/acct/delete`) gives its shops back. **Requests (the free plan):** ≈ 1 per
 visit, per purchase, per restock, per till collection; a town's list on the way in + every 2 minutes while in town; an
 owner's hello every 5 minutes out in the world (+ ≤ 4 views of her own shops). 500 sales a day ≈ 1,500 requests ≈
 1.5 % of the daily allowance.
+
+**📦 Wholesale (ci/shops2 stage 4, under the same approved /shops exception):** `POST /shops/wsell` `{ pid, sec, id, list: [{ s 0–3, g, n ≤ 6, p, st }] }` — her boxes on offer to other shops (replaces the list; a price inside cost × `ws.min`–`ws.max` = 1.1–1.3; only her kind's goods), shown in `/shops/view` as `ws`; `POST /shops/wbuy` `{ pid, sec, id, slot, p }` — another owner whose kind sells that good buys the WHOLE box (her coins move on her phone after the yes); the town keeps 15 %; a buyer spends ≤ `ws.buyerDay` (200) a day on wholesale, a seller takes ≤ `ws.sellerDay` (200). A seller's best profit is ≈ 0.1 × cost a piece — a sink, never a pump. Stored as `shop_stock` rows at slot 100–103 (no new table); `/shops/stock` and the retail `/shops/buy` never touch them. Requests: one per offer change, one per box bought.
 
 **Tests:** `node server/test-shops.mjs` (local relay, small caps via the dev-only `SHOPS_CFG`; a dev clock
 `POST /shops/_clock` and `/shops/_made` that the worker does NOT have) · `node server/test-shops.mjs --url https://…`

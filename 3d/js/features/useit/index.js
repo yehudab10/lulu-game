@@ -10,6 +10,9 @@
 //                         onSit?(b, lulu), cam?: { from, look } }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
+// Seat ids (what other screens get with ctx.foot.pose 11 — 0–4095): Main Street 0–639 (lap chunk × 8 + j) · Midwood's mall
+// 1000–1099 · the lawn chair 1100 · city hall's benches 1200/1201 · the dorm's 1210 · the Lookout 2000–2079 · in-season
+// chunk seats 2100–3379 · town seats in season 3500–3563 · the home sukkah 3599 · bus stops 3600+ · the bus 3700.
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
@@ -122,7 +125,7 @@ export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot
 function sitSpot(id) {
     for (const fn of U.spots) { try { const r = fn(id); if (r) return r; } catch (e) { /* its own problem */ } }
     const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
-    if (id >= 1000) {
+    if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
         if (!b) return null;
         townToWorld(b.x, b.z, _tw);
@@ -137,9 +140,28 @@ function sitSpot(id) {
     const sn = best && best.seat != null ? best.seat : 0.18;
     return best ? { x: best.x + Math.sin(best.rot) * sn, y: best.y || 0, z: best.z + Math.cos(best.rot) * sn, h: best.rot } : null;
 }
-if (ctx.mp) ctx.mp.sitSpot = sitSpot; else on("boot", () => { if (ctx.mp) ctx.mp.sitSpot = sitSpot; });
+// ctx.mp.sitSpot is ONE slot two engines fill: the houses' rooms (homes/usables-house.js assigns its seats when a room
+// attaches) and these outdoor seats. Their prop numbers overlap, so it's a dispatcher: an assignment keeps the room's
+// resolver, which answers while THIS screen is inside a room (a friend sitting there is in the same room); outdoors ours
+// answers first, then the assigned one (null clears it).
+let roomSeat = null;
+function seatDispatch(id) {
+    const room = () => { if (!roomSeat) return null; try { return roomSeat(id) || null; } catch (e) { return null; } };
+    if (ctx.state === "interior") return room();
+    return sitSpot(id) || room();          // (outdoors: ours, then whatever else was assigned)
+}
+function installSitSpot() {
+    if (!ctx.mp) return;
+    const cur = Object.getOwnPropertyDescriptor(ctx.mp, "sitSpot");
+    if (cur && cur.get === getSeat) return;
+    if (cur && typeof cur.value === "function" && cur.value !== sitSpot) roomSeat = cur.value;
+    Object.defineProperty(ctx.mp, "sitSpot", { get: getSeat, set: fn => { if (fn === seatDispatch) return; roomSeat = typeof fn === "function" ? fn : null; }, configurable: true, enumerable: true });
+}
+function getSeat() { return seatDispatch; }
+installSitSpot(); on("boot", installSitSpot);
 function seated(b) {
     if (b.id != null) pose(11, { prop: b.id });
+    cue("creak");
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
     if (ctx.earn && ctx.earn.first) ctx.earn.first(b.first || "bench", b.firstText || "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)
@@ -179,7 +201,10 @@ export const footF = () => ctx.foot.debug && ctx.foot.debug.F;
 export { U };
 /** A short use: she steps to c's spot (c.x, c.z), turns to the thing (c.px, c.pz), plays gesture `g` at `at` s (others see a
  *  pose: 13 toss · 14 lean · else 12 reach), holds `dur` s. `beat(t, obj)` every frame, `end(obj)` once (obj null = cut short). */
-export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, beat, end }) {
+/** The shared table (features/usables › KINDS): a kind's pose code + its sound cue, indoors and out the same. */
+export const kindOf = k => (k && ctx.usables && ctx.usables.KINDS && ctx.usables.KINDS[k]) || null;
+export function cue(name) { try { if (name && ctx.usables && ctx.usables.sound) ctx.usables.sound(name); } catch (e) { /* no audio */ } }
+export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, kind = null, beat, end }) {
     const F = footF(), P = F && F.lulu;
     if (!P) return false;
     U.busy = true;
@@ -192,7 +217,7 @@ export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, cod
             o.position.x += (c.x - o.position.x) * Math.min(1, dt * 7); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 7);
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 9);
-            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); pose(code != null ? code : g === "toss" ? 13 : 12); }
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : 12); if (K) cue(K.sound); }
             P.update(dt, { talk: talk && t > at, stop: t < at, cheer: cheer && t > cheer });
             if (beat) beat(t, o, dt);
             F.pos.set(o.position.x, 0, o.position.z);

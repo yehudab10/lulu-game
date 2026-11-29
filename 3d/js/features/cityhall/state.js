@@ -2,6 +2,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { ID } from "./data.js";
+import { hourNow } from "../../core/daytime.js";
 
 export { saveSoon };
 /** 3D-only save (the classic 2D game never sees it). */
@@ -16,7 +17,9 @@ export const RUN = { ribbon: null };
 
 export const inTown = () => !!(ctx.town && ctx.town.active);
 export const townId = () => (inTown() && ctx.town.id) || "lakewood";
-export const hour = () => (force.hour != null ? force.hour : (ctx.worldDate ? ctx.worldDate() : new Date()).getHours());
+// (the hour of DAY off the game's clock — the sky she sees, the 📱, the shop doors — core/daytime.js; no game day running:
+//  the real hour; which DAY it is stays real everywhere)
+export const hour = () => { if (force.hour != null) return force.hour; const g = hourNow(); return g != null ? Math.floor(g) : (ctx.worldDate ? ctx.worldDate() : new Date()).getHours(); };
 /** Which window says BACK IN 5 MINUTES right now (changes with the hour). */
 export const closedWindow = () => {
     if (force.closed != null) return force.closed;

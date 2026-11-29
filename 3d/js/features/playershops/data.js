@@ -5,8 +5,13 @@
 export const ID = "playershops";
 
 // ── how many shops a player may hold (homes don't count; never more than TOTAL) ──
-export const CAP = { midwood: 1, lakewood: 3 };
-export const TOTAL = 4;
+/** Shops per player (ci/shops2 stage 1, the owner 2026-11-29: "less limits" — was Midwood 1 / Lakewood 3 / 4 in all). */
+export const CAP = { midwood: 3, lakewood: 5 };
+export const TOTAL = 8;
+/** 🧾 Mayor Marxdani's PEOPLE'S PRICE CEILING (Midwood; the edict no longer caps how many shops — it caps PRICES): the top
+ *  of the band is `top` × cost there until Courtroom 2B strikes it down (cityhall EDICTS id "shops"). Client-side: the
+ *  relay keeps the town-wide band (1.2–1.8 ×). */
+export const CEILING = { town: "midwood", top: 1.5 };
 /** How many plain storefronts in a town stand FOR LEASE at any time (the rest stay what they are). */
 export const FOR_LEASE = { midwood: 4, lakewood: 6 };
 
@@ -29,15 +34,15 @@ export const TAX_RATE = 0.002;            // of the building's price per played 
 /** Midwood: Mayor Marxdani's edict (his voice). Lakewood: Mayor Kugelman's (the opposite). */
 export const EDICT = {
     midwood: {
-        title: "The People's Retail Fairness Edict",
-        poster: ["PEOPLE'S RETAIL", "FAIRNESS EDICT", "ONE SHOP PER PERSON", "— Mayor Marxdani"],
-        refuse: "One shop per person. That's the Edict. Mayor Marxdani says if you have two shops, you're a CHAIN, and chains are how it starts.",
-        sign: "Mayor Marxdani's office stamps the lease: 'One shop. ONE. The People are watching. Also me.'",
+        title: "The People's Price Ceiling",
+        poster: ["PEOPLE'S PRICE", "CEILING", "NOTHING OVER 1½ × COST", "— Mayor Marxdani"],
+        refuse: "Three shops in Midwood. That's the limit. Mayor Marxdani says a fourth would be a MALL, and malls are how it starts.",
+        sign: "Mayor Marxdani's office stamps the lease: 'Welcome. Your prices belong to the People now. Nothing over one and a half times cost. The People are watching. Also me.'",
     },
     lakewood: {
         title: "Mayor Kugelman's Open For Business Order",
         poster: ["OPEN FOR BUSINESS", "BUY A SHOP!", "SHOPS = PARKING FEES", "— Mayor Kugelman"],
-        refuse: "Three shops is the limit even here. Mayor Kugelman wanted no limit, but the parking authority ran out of meters.",
+        refuse: "Five shops is the limit even here. Mayor Kugelman wanted no limit, but the parking authority ran out of meters.",
         sign: "Mayor Kugelman sends a fruit basket: 'Welcome to business! Customers need parking. Parking needs meters. You see where this is going.'",
     },
 };
@@ -52,8 +57,8 @@ export const KINDS = {
     carcare: { name: "car care", emoji: "🔧", bake: false, color: "#1565C0", goods: ["washToken", "airFresh"] },
 };
 export const LICENCES = {
-    midwood: { kugel: 2, sushi: 1, carcare: 1, party: 1, handy: 1, cake: 1 },
-    lakewood: { kugel: 3, sushi: 2, carcare: 2, party: 2, handy: 2, cake: 2 },
+    midwood: { kugel: 5, sushi: 4, carcare: 4, party: 4, handy: 4, cake: 4 },
+    lakewood: { kugel: 6, sushi: 5, carcare: 5, party: 5, handy: 5, cake: 5 },
 };
 
 // ── goods: a houseitems item where one exists (the buyer gets THAT item — ci/houseitems' verbs); `item: null` = a
@@ -93,15 +98,15 @@ export const CARRY = [
 export const HANDS = 3;
 
 // ── the shop inside ──
-export const SHELF = { slots: 24, perSlot: 4 };     // 24 slots × up to 4 units each
-export const STOCKROOM = 30;                        // boxes the back room holds
+export const SHELF = { slots: 36, perSlot: 6 };     // 6 shelf units × 6 spots × up to 6 units each (shops2: was 24 × 4)
+export const STOCKROOM = 60;                        // boxes the back room holds (shops2: was 30)
 export const BAKE = { secs: 30, perBatch: 4, steps: 3 };   // one ingredients box → 4 baked units, 1–3 ⭐
 
 // ── stage 2 (the relay — waiting for the owner's OK; the numbers the server would keep) ──
 export const SALES = {
-    ownerDayProfit: 300,   // an owner earns at most this a real day across all her shops
-    buyerPerOwner: 150,    // a buyer spends at most this a real day at one owner's shops
-    buysPerShop: 3,        // … and buys at most this many times a day in one shop
+    ownerDayProfit: 750,   // an owner earns at most this a real day across all her shops (shops2: was 300)
+    buyerPerOwner: 400,    // a buyer spends at most this a real day at one owner's shops (was 150)
+    buysPerShop: 8,        // … and buys at most this many times a day in one shop (was 3)
     minDays: 3,            // a buyer needs a username + this many played days
     clerkShare: 0.10,      // the clerk is paid this share of the day's sales (no sales → no wage)
     selfUse: 3,            // the owner may take this many of her own goods a day, at cost
@@ -111,25 +116,77 @@ export const SALES = {
 // ── stage 4: MIDWOOD'S HEARING — a second shop in Midwood means striking Mayor Marxdani's Retail Fairness Edict down in
 //    Courtroom 2B (the Midwood courthouse). She files it with the landlord when he turns her away; the judge decides. ──
 export const HEARING = {
-    edict: "shops",                  // (cityhall/data.js › EDICTS: striking it is what lets Midwood allow two)
+    edict: "shops",                  // (cityhall/data.js › EDICTS: striking it lifts Midwood's price ceiling)
     win: 0.5,                        // the court's odds
     retryDays: 7,                    // lose → she may try again after this many real days
-    title: "SHOPKEEPER v. THE PEOPLE'S RETAIL FAIRNESS EDICT",
-    label: "⚖️ Appeal the one-shop edict",
-    docket: "📋 NOW: a shopkeeper v. the People's Retail Fairness Edict (one shop per person)",
+    title: "SHOPKEEPER v. THE PEOPLE'S PRICE CEILING",
+    label: "⚖️ Appeal the price ceiling",
+    docket: "📋 NOW: a shopkeeper v. the People's Price Ceiling (nothing over 1½ × cost)",
     counsel: { name: "THE PEOPLE'S LAWYER", emoji: "📢", color: "#8E2B2B" },
-    open: "Case 2B: a shopkeeper asks the court to strike down the People's Retail Fairness Edict. One shop per person. All rise. One at a time.",
-    people: ["Your honour, two shops is a CHAIN. Chains are how it starts. First two shops, then three, then a FOOD COURT.",
-        "The mayor asks the court to note: he once owned two lemonade stands. It changed him. He doesn't want that for anyone."],
-    ask: "So. You already have a shop in Midwood. Why should you have two?",
+    open: "Case 2B: a shopkeeper asks the court to strike down the People's Price Ceiling. Nothing in Midwood may cost more than one and a half times what it cost. All rise. At a fair price.",
+    people: ["Your honour, a kugel is a kugel. Why should one kugel cost more than another kugel? Because it's BETTER? That's how it starts.",
+        "The mayor asks the court to note: he once paid two dollars for a bagel. It changed him. He doesn't want that for anyone."],
+    ask: "So. The People say one and a half times cost is plenty. Why should you charge more?",
     args: [
-        { label: "🥘 \"Two kugel shops are not a chain. They're a craving.\"", judge: "The court has had the kugel. The court… understands." },
-        { label: "🚶‍♀️ \"Half of Midwood walks twenty minutes for my rugelach.\"", judge: "Twenty minutes. On Shabbos that's a whole journey. Noted." },
-        { label: "📜 \"The edict says one shop per PERSON. My second one is for my car.\"", judge: "…That is not how persons work. But it was brave." },
+        { label: "🥘 \"My kugel has three stars. The People's kugel has one.\"", judge: "The court has tasted both. The court… understands." },
+        { label: "🧾 \"Feldman raised his prices. Is Feldman under the ceiling?\"", judge: "Feldman is on the highway. The highway is not Midwood. But it's a point." },
+        { label: "📜 \"The ceiling says 'cost'. Whose cost? My time costs too.\"", judge: "…The court's time also costs. Briefly, then." },
     ],
-    win_: "The court strikes down the Retail Fairness Edict. Midwood may have TWO shops per person. Not three. Don't push it.",
-    lose: "The edict stands. For now. The court suggests the shopkeeper try again next week, with better kugel.",
-    filed: "Fine. FINE. Take it to the judge — Courtroom 2B, the Midwood courthouse. If you win, I have another shop for you. If you lose, I have tissues.",
-    file: "⚖️ Take the edict to court (Courtroom 2B, Midwood)",
-    wait: d => `The court just said no. Mr. Gelbfish says try again in ${d} day${d === 1 ? "" : "s"}. "Judges forget. Eventually."`,
+    win_: "The court strikes down the People's Price Ceiling. Midwood's shops may charge what the town allows everywhere else. Not more. Don't push it.",
+    lose: "The ceiling stands. For now. The court suggests the shopkeeper try again next week, with better kugel.",
+    filed: "Fine. FINE. Take it to the judge — Courtroom 2B, the Midwood courthouse. If you win, charge what you like. Within reason. If you lose, I have tissues.",
+    file: "⚖️ Take the price ceiling to court (Courtroom 2B, Midwood)",
+    wait: d => `The court just said no. The clerk says try again in ${d} day${d === 1 ? "" : "s"}. "Judges forget. Eventually."`,
+    /** 📋 the licence waiting list (shops2): Mr. Gelbfish's line in 📱 💬 Messages when a licence frees — never a pop-up */
+    waitFrom: "MR. GELBFISH", waitThread: "gelbfish",
+    waitAdd: k => `Every ${k} licence in town is taken. I'll put you on the list — the minute one frees up, I'll text you. Don't call me. I'll call you. I mean text.`,
+    waitText: (k, town) => `A ${k} licence just freed up in ${town}. It's yours if you want it — come see me at any FOR LEASE door. Don't dawdle. Lists move.`,
+};
+
+// ── 📋 ORDERS FROM THE WORLD (ci/shops2 stage 3; the owner 2026-11-29: "more potential to earn in different ways") ──────
+// The shelves stay real-players-only; these are ORDERS a shopkeeper fulfils herself with her own stock, her hands and her
+// car: accept (📱 💼 Jobs or her counter) → ✋ LOAD IT at her shop door (the car parked nearby) → drive → ✋ DELIVER at the
+// door. Pay = units × cost × mult × her reputation + a fee; what it cost her came from Feldman's (the sink). Deadlines in
+// REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
+export const ORDERS = {
+    dayProfit: 450,              // all orders together: at most this much PROFIT (pay − what the units cost) a real day
+    late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
+    expire: 2,                   // × its minutes and it's called off (the goods stay in her car)
+    loadReach: 30,               // her car within this (m) of the door she loads / delivers at
+    at: 3.2,                     // ✋ reach at the door (m)
+    rep: { steps: [0, 5, 15, 30, 60], mult: [1, 1.05, 1.1, 1.18, 1.25] },     // 👍 + orders on time → pay ×
+    // 💍 catering — once each a real day; `kinds` = shop kinds that can do it; `at` = a town spot + how far along it the
+    //    delivery door is (the kiddush room's side door — never inside the shul; the hall's kitchen; the yeshiva's kitchen)
+    catering: {
+        ballroom: { name: "the Avenue M Ballroom", short: "the ballroom", emoji: "💍", towns: { midwood: { spot: "simchaHall", along: -6 } }, when: "wedding",
+            kinds: ["kugel", "cake", "sushi"], n: [12, 16], mult: 1.7, fee: 30, mins: 45,
+            ask: "The Avenue M Ballroom: a wedding tonight and the caterer's van broke down. They need trays. Lots of trays.",
+            done: "The caterer hugs you. The mother of the bride hugs you. Someone you don't know hugs you. Mazel tov!" },
+        kiddush: { name: "the kiddush", short: "the kiddush room", emoji: "🕍", towns: { midwood: { spot: "shul", along: 7 }, lakewood: { spot: "yeshiva", along: 7 } }, when: "erevShabbos",
+            kinds: ["kugel", "cake"], n: [12, 14], mult: 1.7, fee: 30, mins: 60,
+            ask: "The shul's kiddush committee: the kugel sponsor forgot. Trays to the kiddush room's side door, before Shabbos.",
+            done: "The kiddush committee signs for it. Three times. Committees.", door: "🚪 KIDDUSH ROOM — DELIVERIES" },
+        yeshiva: { name: "the yeshiva's lunch", short: "the yeshiva kitchen", emoji: "🎓", towns: { lakewood: { spot: "campus", along: 9 } }, when: "weekday",
+            kinds: ["kugel", "sushi"], n: [14, 16], mult: 1.65, fee: 25, mins: 45,
+            ask: "The yeshiva's cook is out. A hundred and fifty bochurim, one hour, and they will eat anything. Please bring something.",
+            done: "The cook's assistant takes the trays and says 'finally'. Somewhere, a hundred and fifty bochurim stop being hungry." },
+    },
+    // 🚪 standing orders: households in her shop's town (homes' lived-in doors) — the same 2 things, every day
+    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,
+        lines: ["The {fam}' usual: two of your {good}. They pay on the porch.", "The {fam} want their {good} again. 'Same as always,' they say. They say that a lot."] },
+    // ⏱️ special orders: a set number by a set time (real minutes); early = full pay, late = SPECIAL.late of it
+    special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 15, mins: [20, 40],
+        lines: ["{n} {good} for a bris at the {fam}'. In {m} minutes. A bris does not wait.", "{n} {good} for the {fam}' simcha. In {m} minutes — the guests are already parking.",
+            "The {fam} need {n} {good}. In {m} minutes. Don't ask why. They didn't say."] },
+    // 🧺 the Friday stall / a seasonal market: neighbours' PRE-ORDERS — a fixed list at a fixed price, collected at her
+    //    stall outside her shop (not open shelves: the owner approved it as an order, 2026-11-29)
+    stall: { n: 8, pick: 4, mult: 1.6, fee: 20, fridayBefore: 13, seasons: ["purimPrep", "purim", "chanukah", "pesachPrep"],
+        names: ["Mrs. Gross", "the Katzes", "Rivky", "Mr. Blum", "the Weisses", "Chaya Sara", "Mrs. Lerner", "the Rosens"] },
+    // 🛠️ upgrades (sinks; two presses at the keys): more orders, orders from the other town, a bigger back room
+    upgrades: {
+        counter: { name: "a second counter", emoji: "🛎️", cost: 1500, blurb: "+1 standing order and +1 special order a day" },
+        sign: { name: "a bigger sign", emoji: "🪧", cost: 2000, blurb: "orders from the other town too" },
+        stockroom: { name: "a bigger back room", emoji: "📦", cost: 800, blurb: "twice the boxes" },
+    },
+    lookCost: [0, 300, 900],     // the three looks per kind (look.js › LOOKS): the first is free
 };

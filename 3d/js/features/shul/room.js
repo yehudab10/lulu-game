@@ -426,6 +426,16 @@ function hotspots(rt, V) {
     rt.hot({ id: "memorial", x: LP - 0.85, z: -2.2, r: 1.5, label: "🕯️ The memorial board", action: rt => rt.say("Lulu", line("mem", D.MEMORIAL), { emoji: "🕯️", color: "#6D4C41" }) });
     if (has("candy")) rt.hot({ id: "candy", who: "candy", x: 4.35, z: -0.75, r: 1.4, label: "🍭 The candy man", action: candyAction });
 
+    // ✋ a chair at the end of the kiddush table (ci/roomuse — features/usables; nothing in either sanctuary section)
+    if (ctx.usables && ctx.usables.attach) {
+        const cm = rt.own(new THREE.MeshStandardMaterial({ color: "#5D4037", roughness: 0.8 }));
+        const ch = new THREE.Group(), seat = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.44, 0.06, 0.44)), cm), back = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.44, 0.5, 0.05)), cm);
+        seat.position.y = 0.45; back.position.set(0, 0.72, -0.2); ch.add(seat, back);       // (turned to the table: its back away from it)
+        for (const [lx, lz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) { const l = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.04, 0.45, 0.04)), cm); l.position.set(lx, 0.22, lz); ch.add(l); }
+        ch.position.set(8.0, 0, 2.35); ch.rotation.y = Math.PI; rt.add(ch);
+        ctx.usables.attach(rt, { id: "kchair", kind: "sit", what: "chair", obj: ch, x: 8.0, z: 3.1, r: 0.6, seat: { x: 8.0, z: 2.35, ry: Math.PI },
+            enabled: () => !P.quiet });           // (people are davening: only quiet things to do — a creaky chair can wait)
+    }
     // the kiddush room
     rt.hot({ id: "table", x: 6.95, z: -0.8, r: 1.6, label: "🍽️ The kiddush table",
         action: rt => rt.say("Lulu", line("tbl" + P.kind, P.kind === "kiddush" ? D.TABLE.kiddush : P.kind === "friday" ? D.TABLE.setup : P.fast ? D.TABLE.bare : D.TABLE.plain), { emoji: "🥣", color: "#8D6E63" }) });
