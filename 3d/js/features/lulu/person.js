@@ -252,10 +252,12 @@ export function lookPerson(template, clips, { colors = null, scale = 1, outfit }
 // ── her shadow in ONE draw ────────────────────────────────────────────────────────────────────────────────────────
 // Her model is ~11 skinned parts (one per material); casting each would be 11 shadow draws a person (today's people
 // share ONE batched shadow draw — lod.js — which can't bend with a skeleton). So every skinned Lulu gets one extra,
-// shadow-only skinned mesh: all her parts merged (positions + skin weights only), on layer 1, which the main camera
-// never draws and the sun's shadow camera does (index.js turns layer 1 on for it). 11 → 1 shadow draw a person.
+// shadow-only skinned mesh: all her parts merged (positions + skin weights only). Its material is INVISIBLE, so no
+// camera draws it — except during the shadow pass, when index.js turns it visible (it wraps renderer.shadowMap.render;
+// three.js tests a shadow caster's layers against the MAIN camera, so a layer trick can't do this). 11 → 1 shadow draw a person.
 const SHADOW_GEO = new WeakMap();
-const SHADOW_MAT = new THREE.MeshBasicMaterial({ colorWrite: false });
+export const SHADOW_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+SHADOW_MAT.visible = false;
 function shadowCaster(template, obj) {
     const parts = [];
     obj.traverse(o => { if (o.isSkinnedMesh) parts.push(o); });
@@ -278,7 +280,6 @@ function shadowCaster(template, obj) {
     sm.position.copy(first.position); sm.quaternion.copy(first.quaternion); sm.scale.copy(first.scale);
     sm.bind(first.skeleton, first.bindMatrix);
     sm.castShadow = true; sm.receiveShadow = false; sm.frustumCulled = false;
-    sm.layers.set(1);
     first.parent.add(sm);
     return sm;
 }

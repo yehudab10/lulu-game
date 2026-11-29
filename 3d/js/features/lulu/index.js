@@ -11,7 +11,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { models, registerModels, modelClips, ensureModels } from "../../models.js";
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
-import { lookPerson } from "./person.js";
+import { lookPerson, SHADOW_MAT } from "./person.js";
 import "./car.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
@@ -61,7 +61,13 @@ if (!OFF) {
         LULU.spawned++;
         return p;
     });
-    on("boot", () => { if (ctx.lights && ctx.lights.sun) ctx.lights.sun.shadow.camera.layers.enable(1); });   // (the one-draw shadow, person.js)
+    // the one-draw shadow (person.js › shadowCaster): its material is visible only while the shadow maps are drawn
+    on("boot", () => {
+        const sm = ctx.renderer && ctx.renderer.shadowMap;
+        if (!sm || sm.__luluShadow) return;
+        const render = sm.render; sm.__luluShadow = true;
+        sm.render = function () { SHADOW_MAT.visible = true; try { return render.apply(this, arguments); } finally { SHADOW_MAT.visible = false; } };
+    });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
     hook("prerender", () => {
         for (const p of LIVE) {

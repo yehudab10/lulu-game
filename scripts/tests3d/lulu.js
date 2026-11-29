@@ -25,6 +25,11 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     await t.frames(40);
     t.check("on foot she's the skinned Lulu", await g(`!!ctx.foot.debug.F.lulu.look`));
+    // her shadow: the merged shadow-only mesh is drawn in the shadow pass, never by the camera (a missing shadow was a bug)
+    await g(`(() => { const s = ctx.foot.debug.F.lulu.shadow; window.__shad = { sh: 0, cam: 0 }; s.onBeforeShadow = () => __shad.sh++; s.onBeforeRender = () => __shad.cam++; return true; })()`);
+    await t.frames(10);
+    const sh = await g(`__shad`);
+    t.check("she casts a shadow (one shadow-only draw), the camera never draws it", sh.sh > 0 && sh.cam === 0, JSON.stringify(sh));
     await t.page.keyboard.down("KeyW"); await t.frames(45);
     t.check("walking → Walk", (await g(`ctx.foot.debug.F.lulu.w.walk`)) > 0.8);
     await t.page.keyboard.down("ShiftLeft"); await t.frames(45);
