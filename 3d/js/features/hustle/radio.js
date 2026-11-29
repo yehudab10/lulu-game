@@ -2,11 +2,13 @@
 //
 //   LULU FM (default: whatever the game plays — each Story leg's music, the Cruise track)
 //   🕺 SIMCHA 101.3 · 🍸 SMOOTH 88.8 · 🎙️ KVETCH 1450 AM (talk + call-ins) ·
-//   🎤 DOVID DOV FM (the whole of 'I Don't Wanna Be Frum', on a loop) · 📴 off
+//   🎤 DOVID DOV FM (the whole of 'I Don't Wanna Be Frum', on a loop) · 🤠 ROUTE 9 COUNTRY 99.9 · 📴 off
 //
-// The first three reuse the music the game already ships; DOVID DOV FM has its own
+// The first three started on the music the game already ships and now have songs of their own too
+// (3d/assets/music — see data.js › SONGS); ROUTE 9 COUNTRY is all its own songs; DOVID DOV FM has its own
 // song (the mystery singer is Lulu's brother — she says so, quietly, when it comes
-// on; the DJ has no idea). DJ chatter,
+// on; the DJ has no idea). A station plays a song to its END, then the next one from its start; the first time
+// she tunes in it's on whichever song is "on" (a random one — on Chanukah SIMCHA's Chanukah song). DJ chatter,
 // parody ads and call-in shows appear as a small, short-lived TICKER under the pause
 // button (top right: sky, never the road); Settings › Lulu's chatter → Quiet means
 // fewer ads and less talk, HUD style Clean hides the ticker (.hud-secondary).
@@ -44,11 +46,11 @@ const R = {
 };
 
 export const station = () => BY_ID[S.station] || BY_ID.auto;
-// 🕯️ the Three Weeks / Nine Days (features/seasons): the music stations (SIMCHA, SMOOTH, DOVID DOV FM) stay on air but
+// 🕯️ the Three Weeks / Nine Days (features/seasons): the music stations (SIMCHA, SMOOTH, DOVID DOV FM, ROUTE 9 COUNTRY) stay on air but
 // play no music — their DJs just talk (with the talk station's babble). LULU FM (the game's own soundtrack) and KVETCH
 // 1450 AM are unchanged.
 const quiet = () => { try { return !!(ctx.seasons && ctx.seasons.radioQuiet && ctx.seasons.radioQuiet()); } catch (e) { return false; } };
-const silenced = st => (st.id === "simcha" || st.id === "lounge" || st.id === "dovid") && quiet();
+const silenced = st => (st.id === "simcha" || st.id === "lounge" || st.id === "dovid" || st.id === "country") && quiet();
 const QUIET_LINES = {
     simcha: ["SIMCHA 101.3 — no music till after Tisha B'Av. DJ Shloimy's still here to keep you company. Quietly.",
         "It's the Three Weeks, so no hora remix today. Here's the traffic instead, read nice and slow.",
@@ -59,16 +61,33 @@ const QUIET_LINES = {
         "Velvet Yossi here. No songs till after Tisha B'Av — a slow merge is still a classy merge."],
     dovid: ["DOVID DOV FM — no songs till after Tisha B'Av. Even the mystery singer takes the Three Weeks off.",
         "DJ Ploni here. No music, no clues. Same as usual, really — minus the music."],
+    country: ["Route 9 Country — no songs till after Tisha B'Av. Tex Teitelbaum's still here. So is the traffic.",
+        "No music in the Three Weeks, folks. Here's the Route 9 traffic report instead: yes."],
 };
 /** Providers of topical DJ lines: fn(station) → a line | null (radio.topical(fn) — features/life's weather + sunset). */
 const TOPICAL = [];
 const chatter = () => CHATTER[(save3d.settings && save3d.settings.chatter) || "normal"] || CHATTER.normal;
 const vol = st => (st.bed || 0.32);
 export function inCar() { return IN_CAR.has(ctx.state) && !(ctx.foot && ctx.foot.active) && !ctx.view; }
+/** A station's playlist right now: a seasonal song first (data.js `seasonal` — SIMCHA's Chanukah song on Chanukah), then its own. */
+const SEASON = { at: -1e9, on: {} };       // (the calendar is asked every few seconds, not every frame)
+function seasonOn(id) {
+    const now = performance.now();
+    if (now - SEASON.at > 4000) { SEASON.at = now; SEASON.on = {}; }
+    if (!(id in SEASON.on)) { try { SEASON.on[id] = !!(ctx.seasons && ctx.seasons.is && ctx.seasons.is(id)); } catch (e) { SEASON.on[id] = false; } }
+    return SEASON.on[id];
+}
+function tracksOf(st) {
+    if (!st.tracks || !st.tracks.length) return [];
+    if (st.seasonal) for (const id in st.seasonal) if (seasonOn(id)) return st.seasonal[id].concat(st.tracks);
+    return st.tracks;
+}
 function track(st) {
-    if (!st.tracks || !st.tracks.length || silenced(st)) return null;
-    const i = (R.idx[st.id] || 0) % st.tracks.length;
-    return st.tracks[i];
+    const list = tracksOf(st);
+    if (!list.length || silenced(st)) return null;
+    // the first time she tunes in this session the station is on whichever song is "on": any of its songs (a seasonal one first)
+    if (R.idx[st.id] == null) R.idx[st.id] = list.length > st.tracks.length ? 0 : Math.floor(Math.random() * list.length);
+    return list[R.idx[st.id] % list.length];
 }
 const musicSrc = () => (typeof A.musicSrc === "function" ? A.musicSrc() : R.ov.src);
 
@@ -124,7 +143,7 @@ export function tune(id) {
 /** Put a line on the ticker for `secs` (game time). */
 function say(st, html, secs, force = false) {
     if (!force && (!inCar() || ctx.state !== "playing" || ctx.paused)) return false;
-    tickerShow(st, html, st.id === "simcha" ? "#FF80AB" : st.id === "lounge" ? "#B39DDB" : st.id === "talk" ? "#FFD54F" : st.id === "dovid" ? "#A5D6A7" : st.id === "off" ? "#90A4AE" : "#80DEEA");
+    tickerShow(st, html, st.id === "simcha" ? "#FF80AB" : st.id === "lounge" ? "#B39DDB" : st.id === "talk" ? "#FFD54F" : st.id === "dovid" ? "#A5D6A7" : st.id === "country" ? "#FFCC80" : st.id === "off" ? "#90A4AE" : "#80DEEA");
     R.showT = secs;
     R.log.push({ st: st.id, text: html.replace(/<[^>]+>/g, ""), t: +ctx.time.toFixed(1) });
     if (R.log.length > 20) R.log.shift();
@@ -179,15 +198,19 @@ export function radioTick(dt, P) {
     if (st.id === "dovid" && !silenced(st) && R.dovT > 0 && (R.dovT -= dt) <= 0 && R.dovCool <= 0 && !ctx.dialogOpen && ctx.banter && ctx.banter.say) {
         try { if (ctx.banter.say(pick(DOVID.lulu))) R.dovCool = DOVID.every; } catch (e) { /* no bubble: fine */ }
     }
-    // song rotation: fade out, next track, the DJ says what's on
-    if (st.tracks && st.tracks.length > 1 && !silenced(st)) {
+    // song rotation: a song plays to its end (or RADIO.songLen for a very long track), then: fade out, the next track from
+    // its start, the DJ says what's on
+    const list = tracksOf(st);
+    if (list.length > 1 && !silenced(st)) {
         R.songT -= dt;
-        if (R.songT <= 0 && !R.fade) {
+        const left = R.ov.on && musicSrc() === R.ov.src && typeof A.musicLeft === "function" ? A.musicLeft() : null;
+        if ((R.songT <= 0 || (left != null && left < 1.5)) && !R.fade) {
             R.songT = rand(...RADIO.songLen);
             const v = vol(st);
             R.fade = { t: 0, dur: 1.2, from: v, to: 0.02, then: () => {
-                R.idx[st.id] = ((R.idx[st.id] || 0) + 1) % st.tracks.length;
+                R.idx[st.id] = ((R.idx[st.id] || 0) + 1) % tracksOf(st).length;
                 apply();
+                if (typeof A.restartMusic === "function") A.restartMusic();
                 A.duckMusic(0.02);
                 R.fade = { t: 0, dur: 1.4, from: 0.02, to: v };
                 if (ctx.enabled("hustle")) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
@@ -249,6 +272,12 @@ export const radio = {
         R.showT = 0;
         return showNext(st);
     },
+    /** A station's playlist right now (its seasonal song first when it's that time of year). */
+    playlist(id) { const st = BY_ID[id]; return st ? tracksOf(st).slice() : []; },
+    /** Tests: the song is over — on to the next one now. */
+    debugNextSong() { R.songT = 0; return true; },
+    /** Tests: forget what the calendar said (after a season preview changes). */
+    debugSeason() { SEASON.at = -1e9; R.idx = {}; return true; },
     /** Tests: fast-forward the message clock. */
     debugMsgT(v) { R.msgT = v; return true; },
 };

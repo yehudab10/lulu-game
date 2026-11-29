@@ -334,6 +334,15 @@ export function musicPlaying() { return { canFade, fading: fadeOuts.size, playin
 
 /** The music track playing now (its url as passed to setMusic) or null. */
 export function musicSrc() { return music ? music.dataset.src : null; }
+/** Seconds until the track that's playing reaches its end (it loops), or null while its length isn't known yet.
+ *  The 📻 radio uses it to play a song to its end and then start the next one (features/hustle/radio.js). */
+export function musicLeft() {
+    if (!music) return null;
+    const d = music.duration;
+    return isFinite(d) && d > 0 ? Math.max(0, d - music.currentTime) : null;
+}
+/** Start the track that's playing from its beginning (the radio's next song starts at the top, not where it was left). */
+export function restartMusic() { if (music) { try { music.currentTime = 0; } catch (e) { /* not seekable yet: it starts at 0 anyway */ } } }
 
 /** Music on / off to match the save (⚙️ 🎵 Music OFF came back ON after a reload — nothing read it back; ci/sweep-phone). */
 export function setMusicOn(on) { if (!!on !== musicOn) toggleMusic(); return musicOn; }

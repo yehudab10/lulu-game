@@ -210,7 +210,10 @@ export const OFFERS = {
 };
 
 // ── 📻 THE RADIO ──────────────────────────────────────────────────────────
-// The first three stations reuse music the game already ships (repo root mp3s).
+// The first three stations started on music the game already ships (repo root mp3s); since 2026-11-29 the radio
+// also has its own songs, written for it (3d/assets/music/*.mp3, lyrics about the game's world): two more on
+// SIMCHA, two on SMOOTH, a whole new station (ROUTE 9 COUNTRY) and a Chanukah song SIMCHA only plays on Chanukah
+// (a station's `seasonal: { <ctx.seasons id>: [tracks] }`). A song plays to its end, then the next one starts.
 // DOVID DOV FM plays one real song — 'I Don't Wanna Be Frum' by Dovid Dov, the
 // anonymous singer who (in the game's world) is Lulu's brother: Lulu, the family
 // and her close friends know; strangers, DJs and billboards don't. Keep it that way
@@ -225,11 +228,20 @@ export const SONGS = {
     "../avigail.mp3": "'Frenemies Forever' — Avi & the Gails",
     "../lulu.mp3": "the KVETCH 1450 hold music",
     "../dont-wanna-be-frum.mp3": "'I Don't Wanna Be Frum' — Dovid Dov",
+    "assets/music/merge-left.mp3": "'Mazel Tov, Merge Left' — The Lakewood Five",
+    "assets/music/table-nine.mp3": "'Table Nine' — The Singles Table",
+    "assets/music/dreidel-drop.mp3": "'The Dreidel Drop' — DJ Kugel",
+    "assets/music/slow-merge.mp3": "'Slow Merge' — Velvet Yossi & the Turn Signals",
+    "assets/music/linen-candle.mp3": "'Candle That Smells Like Linen' — The Brunch Committee",
+    "assets/music/minivan-left-me.mp3": "'My Minivan Left Me' — Dusty Rosenblatt",
+    "assets/music/stuck-on-route-9.mp3": "'Stuck on Route 9' — The Shoulder Riders",
+    "assets/music/cholent-tailgate.mp3": "'Cholent on the Tailgate' — Big Shmuli & the Crock-Pots",
 };
 export const STATIONS = [
     { id: "auto", name: "LULU FM", emoji: "🎵", tag: "the trip's own soundtrack" },
     { id: "simcha", name: "SIMCHA 101.3", emoji: "🕺", tag: "all hora, all the time", dj: "DJ Shloimy",
-        tracks: ["../wedding.mp3", "../story-electric.mp3", "../luludriving.mp3"],
+        tracks: ["../wedding.mp3", "assets/music/merge-left.mp3", "../story-electric.mp3", "assets/music/table-nine.mp3", "../luludriving.mp3"],
+        seasonal: { chanukah: ["assets/music/dreidel-drop.mp3"] },
         lines: [
             "That was the hora remix. Your bubbe's hip is FINE — she's DANCING.",
             "Shout-out to table nine. Yes, the singles table. We're rooting for you.",
@@ -238,15 +250,19 @@ export const STATIONS = [
             "Request line's open! No, Uncle Moishe, we will NOT play the Macarena again.",
             "If you can hear this, you're too close to the speakers. Back up. Mazel tov.",
             "Third request today for that Dovid Dov song. Who IS this guy? Dovid Dov, call in. We have questions.",
+            "'Mazel Tov, Merge Left' — the only song that's a hora AND a driving lesson.",
+            "Table nine called. They'd like more rolls. Somebody bring table nine more rolls.",
         ] },
     { id: "lounge", name: "SMOOTH 88.8", emoji: "🍸", tag: "music to schmooze by", dj: "Velvet Yossi",
-        tracks: ["../story-relax.mp3", "../story-beach.mp3", "../salon.mp3", "../avigail.mp3"],
+        tracks: ["../story-relax.mp3", "assets/music/slow-merge.mp3", "../story-beach.mp3", "assets/music/linen-candle.mp3", "../salon.mp3", "../avigail.mp3"],
         lines: [
             "Smooth 88.8 — music for people who own a candle that smells like 'linen'.",
             "Lean back. Unclench your jaw. You've been clenching since Tuesday.",
             "This one goes out to whoever's eating kugel in their car right now. Bold. Respect.",
             "Velvet Yossi here, reminding you: a slow merge is a classy merge.",
             "It's four o'clock somewhere. Specifically here. It's four o'clock here.",
+            "Yes, 'Slow Merge' is my own record. It's my show. I'm allowed.",
+            "A listener asks what linen smells like. Nobody knows. That's why it's relaxing.",
         ] },
     { id: "talk", name: "KVETCH 1450 AM", emoji: "🎙️", tag: "talk radio for people with opinions", dj: "Dr. Feh", bed: 0.09,
         tracks: ["../lulu.mp3"],
@@ -279,6 +295,18 @@ export const STATIONS = [
             "Unconfirmed rumour: Dovid Dov has a sister with a pink convertible. Wildly unconfirmed.",
             "If you ARE Dovid Dov: honk twice. …That could've been anyone. Never mind.",
         ] },
+    { id: "country", name: "ROUTE 9 COUNTRY 99.9", emoji: "🤠", tag: "three chords and a minivan", dj: "Tex Teitelbaum",
+        tracks: ["assets/music/stuck-on-route-9.mp3", "assets/music/minivan-left-me.mp3", "assets/music/cholent-tailgate.mp3"],
+        lines: [
+            "Route 9 Country — three chords, the truth, and a minivan with a dent in it.",
+            "That one goes out to everybody on Route 9 right now. You're not stuck in traffic. You ARE the traffic.",
+            "Tex Teitelbaum here. Never been to Texas. Been to Lakewood twice today.",
+            "A fella called in for a song about his truck. Sir, that's a leased minivan. We'll allow it.",
+            "Coming up: forty minutes of songs about dogs, trucks, and whose turn it is to do carpool.",
+            "Yee-haw. …My producer says I have to say it like I mean it. YEE-haw.",
+            "Weather on Route 9: same as the traffic. Not moving.",
+            "Tuvia from Tuvia's Towing says he's heard the minivan song. He says sixty dollars is sixty dollars.",
+        ] },
     { id: "off", name: "RADIO OFF", emoji: "📴", tag: "just the engine and your thoughts" },
 ];
 export const ADS = [
@@ -304,7 +332,9 @@ export const NEWS = {
 };
 /** How Settings › Lulu's chatter shapes the radio talk (gap between messages × , ad odds ×). */
 export const CHATTER = { chatty: { gap: 0.6, ads: 1.2 }, normal: { gap: 1, ads: 1 }, quiet: { gap: 2.4, ads: 0.35 } };
-export const RADIO = { gap: [16, 26], songLen: [95, 140], firstMsg: [6, 10] };
+// songLen: the longest a song stays on before the next one (the radio's own songs are ~2½ min and play to their end;
+// the older, longer tracks are cut here).
+export const RADIO = { gap: [16, 26], songLen: [150, 165], firstMsg: [6, 10] };
 /** What Lulu says when her brother's song comes on (she knows; the DJ doesn't). At most one per `every` seconds. */
 export const DOVID = { every: 150, lulu: [
     "That's my BROTHER. …You didn't hear that from me.",

@@ -26,6 +26,7 @@ import { resume } from "../../core/screens.js";
 import { J, startJob, finishJob, abandonJob, jobsTick, registerJob } from "./jobs.js";
 import { M, offersTick, spawnMarker, phoneOffer, clearMarker, offerCooldown } from "./markers.js";
 import { radio, radioTick } from "./radio.js";
+import { score, scoreTick } from "./score.js";
 import { updateBeacons, hideBeacons, beacons } from "./beacon.js";
 import { updateOwnSeat, clearOwnSeat } from "./rider.js";
 import { cabHold } from "./cab.js";
@@ -47,6 +48,8 @@ hook("update", (dt, P, controlsOn) => {
     if (ctx.state === "playing") offersTick(dt, controlsOn);
 }, -5);
 hook("controls", ctl => cabHold(ctl), 2);
+// 🎼 music for a moment (a chase, in the car AND on foot): every frame, whatever the state
+hook("tick", () => { try { scoreTick(); } catch (e) { console.error("[hustle] score", e); } });
 
 // ── lifecycle ─────────────────────────────────────────────────────────────
 hook("runStart", () => {
@@ -102,6 +105,7 @@ ctx.hustle = {
     /** The registered extra job ids the 💼 Jobs app lists right now. */
     listed() { return [...EXTRA].filter(([, fn]) => { try { return !fn || !!fn(); } catch (e) { return false; } }).map(([id]) => id); },
     radio,
+    score,
     log: LOG,
     openLog,
     /** Tests / debug: internals. */
