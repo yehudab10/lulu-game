@@ -83,7 +83,9 @@ export function use(rt, u) {
     emit("stat", { id: "thingsUsed", n: 1 });
     return next;
 }
-/** The THING's motion for state `s` (0 = rest). */
+/** The THING's motion for state `s` (0 = rest) — ctx.anim (core/anim.js: throttled by graphics level) when it's there,
+ *  else the plain shared tween. */
+const go = (p, props, o) => (ctx.anim && ctx.anim.to ? ctx.anim.to(p, props, o) : tween(p, props, o));
 function motion(u, s) {
     const p = u.part, R = u.rest;
     if (!p || !R) return;
@@ -91,18 +93,18 @@ function motion(u, s) {
     if (m === "hinge") {
         const h = u.hinge || { axis: "y", angle: -1.6 };
         const key = "r" + h.axis;
-        tween(p, { [`rotation.${h.axis}`]: s ? R[key] + h.angle : R[key] }, { dur: 0.45, ease: s ? "back" : "out", key: "use" });
+        go(p, { [`rotation.${h.axis}`]: s ? R[key] + h.angle : R[key] }, { dur: 0.45, ease: s ? "back" : "out", key: "use" });
     } else if (m === "slide") {
         const d = u.slide != null ? u.slide : 0.32;
-        tween(p, { "position.z": s ? R.pz + d : R.pz }, { dur: 0.3, ease: "out", key: "use" });
+        go(p, { "position.z": s ? R.pz + d : R.pz }, { dur: 0.3, ease: "out", key: "use" });
     } else if (m === "lift") {
-        tween(p, { "scale.y": s ? 0.25 : R.sy }, { dur: 0.5, ease: "inOut", key: "use" });
+        go(p, { "scale.y": s ? 0.25 : R.sy }, { dur: 0.5, ease: "inOut", key: "use" });
     } else if (m === "rock") {
-        tween(p, { "rotation.z": R.rz + 0.12 }, { dur: 0.45, ease: "inOut", yoyo: true, loop: 2, key: "use" });
+        go(p, { "rotation.z": R.rz + 0.12 }, { dur: 0.45, ease: "inOut", yoyo: true, loop: 2, key: "use" });
     } else if (m === "bob") {
-        tween(p, { "position.y": R.py + 0.06 }, { dur: 0.12, ease: "out", yoyo: true, key: "use" });
+        go(p, { "position.y": R.py + 0.06 }, { dur: 0.12, ease: "out", yoyo: true, key: "use" });
     } else if (m === "press") {
-        tween(p, { "position.y": R.py - 0.01 }, { dur: 0.06, yoyo: true, key: "use" });
+        go(p, { "position.y": R.py - 0.01 }, { dur: 0.06, yoyo: true, key: "use" });
     }
 }
 // ── her: reach / sit / lie ────────────────────────────────────────────────

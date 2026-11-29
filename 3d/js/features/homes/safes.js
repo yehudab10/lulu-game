@@ -444,7 +444,7 @@ function opened(rt, st) {
     saveSoon();
     sfx.coin && sfx.coin();
     tone(523, 0.1, "triangle", 0.1); tone(659, 0.1, "triangle", 0.1, 0, 0.1); tone(784, 0.18, "triangle", 0.1, 0, 0.2);
-    if (st.door) tween(st.door, { "rotation.y": -1.9 }, { dur: 0.7, ease: "back", key: "door" });
+    if (st.door) { if (ctx.anim && ctx.anim.hinge) ctx.anim.hinge(st.door, "y", -1.9, { dur: 0.7, ease: "back", key: "door" }); else tween(st.door, { "rotation.y": -1.9 }, { dur: 0.7, ease: "back", key: "door" }); }
     // the cash (a fat envelope) + the personal things she can't take
     const k = new Kit();
     k.box(0.22, 0.05, 0.12, "#81C784", 0, 0, 0); k.box(0.22, 0.05, 0.12, "#66BB6A", 0.01, 0.05, 0.005); k.box(0.24, 0.012, 0.13, "#FFF59D", 0, 0.026, 0);
@@ -486,7 +486,7 @@ SH.onShut = (key, line) => {
     if (!st || st.home.key !== key || !st.obj || st.rt.disposed) return;
     const who = st.V.res.find(r => r.K && r.K.adult) || null;
     st.rt.bubble(line, who ? who.p.obj : st.obj, 3.2);
-    if (st.door) tween(st.door, { "rotation.y": 0 }, { dur: 0.6, ease: "out", key: "door" });
+    if (st.door) tween(st.door, { "rotation.y": 0 }, { dur: 0.6, ease: "out", key: "door" });     // (absolute: a safe shown already open was SET open — anim.hinge would take that as its rest)
     st.open = false; st.other = false;
 };
 
