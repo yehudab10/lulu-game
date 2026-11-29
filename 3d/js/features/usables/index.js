@@ -60,11 +60,41 @@ export function attach(rt, spec) {
     if (!rt || !K || !spec.id) return null;
     const L = list(rt);
     if (L.some(u => u.id === spec.id)) return null;
+    // (its ✋ spot: on free floor inside the room, ≥ SPACING from every other ✋ — never inside furniture / a wall, never
+    //  stacked on a grab item; nowhere like that → the thing simply isn't usable here. QA 2026-11-29: a plant's spot inside
+    //  the wall, a chair's under the table, the leaf blower's grab on top of the plant)
+    const at = placeSpot(rt, spec);
+    if (!at) { log("unplaced", { id: spec.id }); return null; }
+    spec = Object.assign({}, spec, at);
     const part = spec.part || spec.obj || null;
     const u = Object.assign({ r: 0.85 }, spec, { K, part, state: 0, i: L.length, used: 0, rest: part ? { px: part.position.x, py: part.position.y, pz: part.position.z, rx: part.rotation.x, ry: part.rotation.y, rz: part.rotation.z, sy: part.scale.y } : null, remote: 0 });
     L.push(u);
+    // (a seat: its ✋ reaches the seat too — sitting there, the prompt is "🧍 Stand up")
+    if (K.hold && spec.seat) u.r = Math.max(u.r, Math.hypot(spec.seat.x - spec.x, spec.seat.z - spec.z) + 0.25);
     u.hot = rt.hot({ id: "use_" + spec.id, x: spec.x, z: spec.z, r: u.r, label: () => labelOf(u), enabled: r2 => (!spec.enabled || spec.enabled(r2)) && !r2.data.sitting || r2.data.sitting === u, action: r2 => use(r2, u) });
     return u;
+}
+export const SPACING = 0.6;
+/** Free floor for her (her radius, the room's colliders, inside its bounds)? */
+export function floorOk(rt, x, z) {
+    const B = rt.bounds;
+    if (B && (x < B.x0 + 0.05 || x > B.x1 - 0.05 || z < B.z0 + 0.05 || z > B.z1 - 0.05)) return false;
+    const q = { x, z };
+    try { rt.collide(q, 0.32); } catch (e) { return true; }
+    return Math.hypot(q.x - x, q.z - z) < 0.02;
+}
+/** Where a thing's ✋ goes: the asked spot if it's free floor and clear of other ✋, else the first such point around the
+ *  thing (8 directions × 3 distances, starting from the asked side) → { x, z } | null. */
+function placeSpot(rt, spec) {
+    const clear = (x, z) => !rt.hots.some(h => !h.track && Math.hypot(h.x - x, h.z - z) < SPACING);
+    if (floorOk(rt, spec.x, spec.z) && clear(spec.x, spec.z)) return { x: spec.x, z: spec.z };
+    const o = spec.obj && spec.obj.position ? spec.obj.position : { x: spec.x, z: spec.z };
+    const a0 = Math.atan2(spec.x - o.x, spec.z - o.z) || 0;
+    for (const r of [0.7, 0.95, 1.2]) for (let k = 0; k < 8; k++) {
+        const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 4, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r;
+        if (floorOk(rt, x, z) && clear(x, z)) return { x, z };
+    }
+    return null;
 }
 /** The ✋ label: the thing's own (`spec.label`: a string or (state) → string — "🎳 Pick up a ball") before its kind's. */
 function labelOf(u) {
@@ -139,21 +169,22 @@ function sitDown(rt, u) {
     o.rotation.y = s.ry || 0;
     rt.luluPose = { sit: true };
     rt.vel.x = 0; rt.vel.z = 0;
-    rt.lock = true;
+    // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
+    //  her in place in tick() instead — QA 2026-11-29, stuck in a house after "Flop on the bed")
+    rt.data.seat = { x: s.x, z: s.z };
     try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(11, { prop: u.i }); } catch (e) { /* */ }
     if (u.kind === "lie") rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && rt.data.sitting === u) rt.bubble("zzz…", o, 1.6); } });
     log("sit", { id: u.id, kind: u.kind });
 }
-export function standUp(rt) {
+export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
     if (!u) return;
-    rt.data.sitting = null;
+    rt.data.sitting = null; rt.data.seat = null;
     const o = rt.lulu.obj, f = rt.data.sitFrom;
-    if (f) o.position.set(f.x, 0, f.z);
+    if (f && !stay) o.position.set(f.x, 0, f.z);
     for (const c of u.cols || []) c.on = true;
     u.cols = [];
     rt.luluPose = {};
-    rt.lock = false;
     u.state = 0;
     try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(0); } catch (e) { /* */ }
     log("stand", { id: u.id });
@@ -163,8 +194,15 @@ export function standUp(rt) {
 export function tick(rt, dt, P) {
     const L = rt.data.usables;
     if (!L || !L.length) return;
-    // (sitting: the stick / ○ stands her up — the ✋ says "Stand up" too)
-    if (rt.data.sitting && (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5 || (P && (P.back || P.interact || P.confirm)))) { standUp(rt); if (P) { P.back = false; P.interact = false; } }
+    // sitting: the stick stands her up; ○ / B stands her up AND (the room already asked) "Head back outside?" — never
+    // swallowed; the seat's own ✋ says "Stand up"; anything that moved her off the seat (🆘 unstuck, a cut) ends the sit
+    const sat = rt.data.sitting;
+    if (sat) {
+        const o = rt.lulu.obj, S = rt.data.seat;
+        if (S && Math.hypot(o.position.x - S.x, o.position.z - S.z) > 0.35) standUp(rt, { stay: true });
+        else if (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5 || (P && P.back)) standUp(rt);
+        else if (S) { o.position.x = S.x; o.position.z = S.z; rt.vel.x = 0; rt.vel.z = 0; }
+    }
     UZ.friendT += dt;
     if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); }
 }
@@ -203,4 +241,4 @@ export function panel(rt, w, h, d, color, at) {
     return o;
 }
 
-ctx.usables = { attach, use, tick, standUp, seatOf, panel, sound, KINDS, debug: { UZ } };
+ctx.usables = { attach, use, tick, standUp, seatOf, panel, sound, floorOk, KINDS, debug: { UZ } };
