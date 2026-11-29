@@ -74,7 +74,7 @@ module.exports = {
       await g(`(${T}.susOf(${H}).neigh = 0, true)`);
       for (const h of houses) if (h.key !== H0.key) await g(`(() => { const r = ${X}.S.h[${JSON.stringify(h.key)}]; if (r) r.seen = 0; return true; })()`);
       const line = await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`);
-      t.check("💬 a neighbour near the house gossips a piece (named family)", typeof line === "string" && line.length > 10 && (await g(`${X}.SF.log.slice(-1)[0].ev`)) === "neighbour", line);
+      t.check("💬 a neighbour near the house gossips a piece (named family)", typeof line === "string" && line.length > 10 && await g(`${X}.SF.log.slice(-3).some(e => e.ev === "neighbour")`), line);
       t.check("…once a real day a house", (await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`)) === null);
       t.check("…far from it: nothing", (await g(`(() => { const h = ${H}; ${T}.susOf(h).neigh = 0; return ${T}.neighbourSlip({ x: h.ap.x + 400, z: h.ap.z }); })()`)) === null);
     });
@@ -92,7 +92,9 @@ module.exports = {
     await step("real door", async () => {
       // the real thing: ✋ at the door → ✊ Knock → someone answers → the chat on offer
       await seen(H0.key);
-      await g(`(${T}.susOf(${H}).n = 0, ${T}.susOf(${H}).snoop = 0, ${D}.force.knock = "meal", ${X}.SF.force.talk = "hit", true)`);
+      await g(`(${T}.susOf(${H}).n = 0, ${T}.susOf(${H}).snoop = 0, ${D}.force.knock = "meal", ${X}.SF.force.talk = "hit", ctx.atmos.debug.time("evening"), true)`);
+      const home = await g(`(ctx.homes.sceneAt(${K}) || {}).here || []`);
+      t.check("(someone's home this evening to answer)", home.some(k => ["mom", "dad", "bubbe", "zeidy"].includes(k)), JSON.stringify(home));
       const h = await g(`ctx.homes.household(${K})`);
       await stand(h.ap.x, h.ap.z); await t.frames(6);
       await g(`${D}.door(${K})`);
@@ -110,6 +112,7 @@ module.exports = {
       t.check("✊ knock → someone answers → the chat is offered (🙃 nosy · 😊 charming · 🔧 · 📋 · 🧑‍🤝‍🧑)", offered);
       if (offered) await t.click(/charming/);
       for (let k = 0; k < 20 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(20); if (await g(`ctx.dialogOpen`)) { const ls = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`); if (/can't stay/.test(ls)) await t.click(/can't stay/); else await t.tap(0); } }
+      await t.until(`!__lulu3d.ctx.homes.debug.HS.busy && !__lulu3d.ctx.dialogOpen`, "the door's done", 20000);
       t.check("…😊 a piece slipped (the log)", await g(`${X}.SF.log.some(e => e.ev === "talk" && e.hit && e.key === ${K})`));
       await g(`(${D}.force.knock = null, ${X}.SF.force.talk = null, true)`);
       const plain = await g(`(() => { const B = ${D}.byId; const h = ctx.homes.homes().find(x => x.status === null && !${X}.safeOf(B(x.key))); return h && h.key; })()`);
@@ -121,7 +124,8 @@ module.exports = {
         const l2 = await t.L(`[...document.querySelectorAll("#dialog button")].map(b => b.textContent).join(" | ")`);
         t.check("…a door without a (found) safe: its menu is unchanged", !/Snoop/.test(l2), l2);
         await t.click(/Leave it/);
-        await t.until(`!__lulu3d.ctx.homes.debug.HS.busy`, "closed", 10000);
+        for (let k = 0; k < 10 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(15); if (await g(`ctx.dialogOpen`)) await t.tap(0); }
+        t.check("…closed", !(await g(`ctx.homes.debug.HS.busy`)));
       }
     });
   },

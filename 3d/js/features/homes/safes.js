@@ -17,6 +17,7 @@ import { glyph } from "../../input.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { tween } from "../../core/tween.js";
+import { SH, SHARED, claim, hold, drop, shareOpen, openByOther, pot } from "./safes-shared.js";
 import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
 
 export const SF = { log: [], force: {}, cur: null };
@@ -278,6 +279,7 @@ function freeSpot(rt, x, z) {
 function safeLabel(st) {
     const r = S.h[st.home.key];
     if (st.open && st.cracked) return "🔐 The open safe";
+    if (st.other) return "🔐 The safe (open… and EMPTY — someone beat you to it)";
     if (r && emptyNow(r)) return "🔐 The safe (empty — for now)";
     if (st.open) return "🔐 The safe (open)";
     if (st.V.mode === "guest") return "🔐 The safe (not with them RIGHT THERE)";
@@ -338,15 +340,19 @@ function showSafe(st) {
     if (st.door) st.door.position.set(-0.19, 0.22, 0.2);
     const r = S.h[st.home.key];
     if (r && emptyNow(r)) { st.open = true; if (st.door) st.door.rotation.y = -1.9; }
+    else if (openByOther(st.home)) { st.open = true; st.other = true; if (st.door) st.door.rotation.y = -1.9; }
 }
 
 /** The dial: a small card (keypad · TRY · leave) — touch, keys, pad. Residents keep living while she turns it. */
 async function openDial(rt, st) {
     const r = S.h[st.home.key], home = st.home;
+    if (st.other) { rt.bubble("*peers in* …EMPTY. Somebody beat her to it. Today of all days.", rt.lulu.obj, 2.8); return; }
     if (st.open) { rt.bubble(st.cash ? "*the cash is already in her pocket* …let's not push it." : pick(KEEPSAKES).replace(/^/, "Just "), rt.lulu.obj, 2.6); return; }
     if (r && emptyNow(r)) { rt.bubble(DIAL.hit, rt.lulu.obj, 2.8); return; }
     if (st.V.mode === "guest") { rt.bubble("…not with them RIGHT THERE. Later. Maybe.", rt.lulu.obj, 2.4); return; }
     if ((dayCount() >= SAFE.dayCap || S.day.cash >= SAFE.dayCash) && !SF.force.noCap) { rt.bubble(DIAL.capped, rt.lulu.obj, 3); log("capped", { key: home.key }); return; }
+    // (🌍 one cracker at a time: someone else at this very safe → wait your turn)
+    if (!(await claim(home.key))) { rt.bubble("…someone's already at this safe. 👀 Not now.", rt.lulu.obj, 2.6); return; }
     const { code, n } = codeOf(home);
     const D = st.dial = { entry: "", n, code, busy: 0, done: false, ok: false };
     const card = H.showScreen(dialHtml(st), [{ label: `Leave it ${glyph("back")}`, cls: "secondary", action: () => { D.done = true; } }], { onBack: () => { D.done = true; }, cls: "safe-card", focus: 0 });
@@ -365,6 +371,7 @@ async function openDial(rt, st) {
     log("dial", { key: home.key });
     await rt.runMode({
         update(r2, dt, P) {
+            hold(dt);
             if (D.busy > 0) D.busy -= dt;
             if (!H.screenOpen() || !H.screenCard().querySelector(".sd")) D.done = true;
             else if (!D.busy) H.menuInput(P);
@@ -373,6 +380,7 @@ async function openDial(rt, st) {
         },
     });
     window.removeEventListener("keydown", onKey, true);
+    drop();
     if (H.screenOpen() && H.screenCard().querySelector(".sd")) H.hideScreen();
     st.dial = null;
     if (D.ok) opened(rt, st);
@@ -447,6 +455,7 @@ function opened(rt, st) {
     rt.bubble(pick(DIAL.open), rt.lulu.obj, 1.6);
     rt.timers.push({ once: true, t: 1.7, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`💰 ${st.cash} in an envelope… and ${keep.join(", and ")}. She leaves those. Obviously.`, rt.lulu.obj, 4.2); } });
     rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (st.cashObj) { st.cashObj.removeFromParent(); st.cashObj = null; } } });
+    try { shareOpen(home); } catch (e) { console.error("[safes] share", e); }
     log("open", { key: home.key, cash: st.cash, tries: st.tries.length });
     emit("stat", { id: "safesCracked", n: 1 });
 }
@@ -462,7 +471,7 @@ export function exitPay(L) {
     const s = L && L.safe;
     if (!s || !s.cracked || !(s.cash > 0)) return 0;
     let pay = s.cash;
-    try { if (ctx.homes && ctx.homes.splitSafe) pay = ctx.homes.splitSafe(s, pay); } catch (e) { /* solo */ }
+    try { pay = pot(s.key, pay); } catch (e) { /* solo */ }
     addCoins(pay, "safe");
     sfx.coin && sfx.coin();
     H.toast(`💰 +${pay} — the ${plural(L.name || "family")}' safe`, "gold", { key: "safes:pay" });
@@ -470,6 +479,16 @@ export function exitPay(L) {
     emit("stat", { id: "safeCash", n: pay });
     return pay;
 }
+
+// the room's note ran out while she's IN that house: the family finds it open and shuts it (never a silent reset)
+SH.onShut = (key, line) => {
+    const st = SF.cur;
+    if (!st || st.home.key !== key || !st.obj || st.rt.disposed) return;
+    const who = st.V.res.find(r => r.K && r.K.adult) || null;
+    st.rt.bubble(line, who ? who.p.obj : st.obj, 3.2);
+    if (st.door) tween(st.door, { "rotation.y": 0 }, { dur: 0.6, ease: "out", key: "door" });
+    st.open = false; st.other = false;
+};
 
 // ── boot: court + the notes ───────────────────────────────────────────────
 on("boot", () => {
@@ -499,4 +518,4 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 document.head.appendChild(st0);
 
 /** API for tests + other features. */
-export const SAFES = { S, SF, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
+export const SAFES = { S, SF, SH, shared: SHARED, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
