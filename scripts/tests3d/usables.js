@@ -45,7 +45,7 @@ module.exports = {
       await use("couch1");
       const s = await g(`(() => { const rt = ${C}.rt; return { sitting: rt.data.sitting && rt.data.sitting.id, pose: rt.luluPose, lock: rt.lock, col: rt.cols.filter(c => c.id === "Couch").map(c => c.on) }; })()`);
       await t.frames(10); await t.shot("sit");
-      t.check("🛋️ SIT: she's on the couch (sitting pose, its collider steps aside)", s.sitting === "couch1" && s.pose && s.pose.sit && s.lock && s.col.length && s.col.every(x => !x), JSON.stringify(s));
+      t.check("🛋️ SIT: she's on the couch (sitting pose, its collider steps aside, the room NOT locked — B still answers)", s.sitting === "couch1" && s.pose && s.pose.sit && !s.lock && s.col.length && s.col.every(x => !x), JSON.stringify(s));
       await g(`(ctx.usables.standUp(${C}.rt), true)`);
       const s2 = await g(`(() => { const rt = ${C}.rt; return { sitting: !!rt.data.sitting, lock: rt.lock, col: rt.cols.filter(c => c.id === "Couch").map(c => c.on) }; })()`);
       t.check("…up again: the couch's collider is back", !s2.sitting && !s2.lock && s2.col.every(x => x), JSON.stringify(s2));
