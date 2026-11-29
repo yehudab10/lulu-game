@@ -63,29 +63,33 @@ module.exports = {
     t.check("…it's hers: a kugel shop on a lease", !!sh && sh.kind === "kugel" && sh.how === "lease", JSON.stringify(sh && { kind: sh.kind, how: sh.how }));
     t.check("…the deposit taken (300)", c0 - await g(`L3.wallet.coins`) === 300, `${c0} → ${await g(`L3.wallet.coins`)}`);
     t.check("…City Hall wants a permit", await g(`!!(ctx.cityhall && ctx.cityhall.permits && ctx.cityhall.permits.PM && JSON.stringify(ctx.cityhall.permits.PM).includes('"shop"'))`) || await g(`JSON.stringify(ctx.cityhall.debug.S.permits || {}).includes('"shop"')`));
-    t.check("licences: Midwood has 2 kugel licences → 1 left", await g(`${P}.licencesLeft("midwood", "kugel")`) === 1);
+    t.check("licences: Midwood has 5 kugel licences → 4 left (shops2)", await g(`${P}.licencesLeft("midwood", "kugel")`) === 4);
     await t.frames(20);
     await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } window.__camAt = [${F.ap.x} + (${F.nx}) * 9, 3.4, ${F.ap.z} + (${F.nz}) * 9, ${F.ap.x} - (${F.nx}) * 2, 2.0, ${F.ap.z} - (${F.nz}) * 2]; return true; })()`);
     await t.frames(10);
     await t.shot("my-shop-front");
     await t.L(`(window.__camAt = null, true)`);
 
-    // the cap: Midwood allows one (the edict) — struck down in court → two
-    t.check("Midwood: a second shop is refused (Marxdani's edict)", /One shop per person/.test(await g(`${P}.capBlock("midwood")`)));
-    // stage 4: the landlord turns her away → she files an appeal → Courtroom 2B (Midwood) → the judge rules
-    const F2 = await g(`${P}.leasable().find(f => f.id !== ${JSON.stringify(F.id)}).id`);
-    await g(`(${P}.debug.landlord(${P}.debug.frontById(${JSON.stringify(F2)})), true)`);
-    t.check("…the landlord offers: ⚖️ take the edict to court", await flow([/Take the edict to court/]));
-    await drain();
+    // shops2: Midwood allows 3, Lakewood 5 — Marxdani's edict caps PRICES now (the People's Price Ceiling, 1½ × cost)
+    t.check("Midwood: a second (and third) shop allowed now", (await g(`${P}.capBlock("midwood")`)) === "" && await g(`${P}.capOf("midwood")`) === 3);
+    t.check("Lakewood allows 5", await g(`${P}.capOf("lakewood")`) === 5);
+    const bands = await g(`({ mw: ${P}.band("kugel", 3, "midwood"), lw: ${P}.band("kugel", 3, "lakewood"), on: ${P}.ceilingOn("midwood") })`);
+    t.check(`🧾 the People's Price Ceiling: a 3⭐ kugel tops out at 18 in Midwood, 21 in Lakewood (${JSON.stringify(bands)})`, bands.on && bands.mw[1] === 18 && bands.lw[1] === 21);
+    // she files an appeal (the price tag's row in Midwood) → Courtroom 2B (Midwood) → the judge rules
+    t.check("…she files an appeal", await g(`${P}.debug.HR.file()`));
     const CS = `ctx.civic.courts.caseById("playershops:edict")`;
     t.check("…filed: the appeal is on Courtroom 2B's docket (Midwood)", await g(`!!${CS} && ${CS}.town === "midwood" && ${CS}.available()`));
     await g(`(${P}.debug.HR.ROLL.force = 0, ${CS}.acts.ruling({}), true)`);
     await drain();
-    t.check("…the judge says no: the edict stands, she may try again in a week", await g(`${P}.capOf("midwood")`) === 1 && /try again in 7 days/.test(await g(`${P}.debug.HR.fileBlock()`)) && !(await g(`${CS}.available()`)));
+    t.check("…the judge says no: the ceiling stands, she may try again in a week", await g(`${P}.ceilingOn("midwood")`) && /try again in 7 days/.test(await g(`${P}.debug.HR.fileBlock()`)) && !(await g(`${CS}.available()`)));
     await g(`(${P}.debug.S.met.hearing.lost = ${P}.debug.today() - 7, ${P}.debug.HR.file(), ${P}.debug.HR.ROLL.force = 1, ${CS}.acts.ruling({}), true)`);
     await drain();
-    t.check("…a week later she wins: the edict is struck → Midwood allows 2", await g(`${P}.capOf("midwood")`) === 2 && (await g(`${P}.capBlock("midwood")`)) === "" && await g(`ctx.cityhall.mayor31.struck("shops")`));
-    t.check("Lakewood allows 3", await g(`${P}.capOf("lakewood")`) === 3);
+    t.check("…a week later she wins: the ceiling is struck → Midwood's band tops out like Lakewood's", !(await g(`${P}.ceilingOn("midwood")`)) && (await g(`${P}.band("kugel", 3, "midwood")[1]`)) === 21 && await g(`ctx.cityhall.mayor31.struck("shops")`));
+    // 📋 the licence waiting list: a line in 📱 💬 Messages when one frees — never a pop-up
+    const toasts0 = await g(`(ctx.calm && ctx.calm.stats ? ctx.calm.stats().shown : 0)`);
+    await g(`(${P}.debug.waitList("midwood").sushi = Date.now(), ${P}.debug.waitTick(), true)`);
+    const wl = await g(`({ msg: (ctx.phone.inbox.msgs || []).filter(m => /GELBFISH/i.test(m.from)).map(m => m.msg).pop() || "", left: Object.keys(${P}.debug.waitList("midwood")).length, toasts: ctx.calm && ctx.calm.stats ? ctx.calm.stats().shown : 0 })`);
+    t.check("📋 the waiting list: a licence frees → Mr. Gelbfish's line in 💬 Messages, off the list, no pop-up", /sushi bar licence/.test(wl.msg) && wl.left === 0 && wl.toasts === toasts0, JSON.stringify(wl));
 
     // the depot: what her car holds, two presses a box
     t.check("what her car holds: a regular car 6", await g(`${P}.carCap()`) === 6);

@@ -64,6 +64,10 @@ export async function list(town) {
     return SV.list;
 }
 const wire = id => String(id).replace(/^shop:/, "");
+/** What the relay takes on a shelf: its spots + units a spot (a v1 relay: 24 × 4; v2: 36 × 6 — from /shops/config). Her
+ *  shelf may hold more (shops2): what's past this isn't listed, and isn't counted as sold either. */
+export const lim = () => ({ slots: (SV.cfg && SV.cfg.slots) | 0 || 24, per: (SV.cfg && SV.cfg.perSlot) | 0 || 4 });
+const listed = (x, s) => { const L = lim(); return x && s < L.slots ? Math.min(L.per, x.n) : 0; };
 /** Claim before the coins move. → { ok, why, o } (relay off: { ok: true, local: true }) */
 export async function claim(id, kind, edictStruck) {
     if (!SV.on) return { ok: true, local: true };
@@ -82,7 +86,7 @@ export async function pushTick(S) {
     for (const id of ids) {
         const sh = S.shops[id];
         if (!sh) continue;
-        const shelf = sh.shelf.map((x, s) => (x && x.n > 0 ? { s, g: x.g, n: Math.min(4, x.n), p: x.price, st: x.stars || 0 } : null)).filter(Boolean);
+        const shelf = sh.shelf.map((x, s) => (x && x.n > 0 && listed(x, s) > 0 ? { s, g: x.g, n: listed(x, s), p: x.price, st: x.stars || 0 } : null)).filter(Boolean);
         try { const r = await req("/shops/stock", { id: wire(id), shelf }); log("stock", { id, ok: !!(r.j && r.j.ok), why: r.j && r.j.why }); } catch (e) { SV.dirty.add(id); }
     }
 }
@@ -100,8 +104,10 @@ export async function hello(S) {
             const sh = S.shops[id], byS = new Map(v.shelf.map(x => [x.s, x]));
             sh.shelf.forEach((x, s) => {
                 if (!x || SV.dirty.has(id)) return;
+                const on = listed(x, s);                         // (what the relay was told; the rest stayed behind the counter)
+                if (on <= 0) return;
                 const left = byS.has(s) ? byS.get(s).n : 0;
-                if (left < x.n) { sold += x.n - left; x.n = left; if (left <= 0) sh.shelf[s] = null; }
+                if (left < on) { sold += on - left; x.n -= on - left; if (x.n <= 0) sh.shelf[s] = null; }
             });
             sh.thumbs = v.shop.t | 0;
         }

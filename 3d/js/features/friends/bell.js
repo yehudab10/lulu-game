@@ -55,7 +55,10 @@ export function fidByMp(id) {
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
 /** Out in the open world (where a friend can land next to her). */
 // (ci/friendsfix: inside a room counts — a friend in a shop / a house answered "busy" and nobody could join her)
-const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun" || ctx.state === "interior") && !ctx.dialogOpen; };
+// (…and on her own open run — a Story Trip, the Shabbos Rush or a parking challenge has its own goal: a friend's "always" join
+//  ended it on the spot and dropped her on the old lobby screen. Those answer "busy"; a group's Road Trip is fine.)
+const openMode = () => !!ctx.G && !ctx.G.ended && (ctx.G.mode === "cruise" || ctx.G.mode === "party");
+const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun" || ctx.state === "interior") && openMode() && !ctx.dialogOpen; };
 
 // ── my doorbell ───────────────────────────────────────────────────────────
 export function bellWanted() { return !S.hidden && S.list.length > 0 && !dinaMode() && !!(ctx.mp && ctx.mp.allowed); }
