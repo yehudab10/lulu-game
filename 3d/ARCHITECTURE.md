@@ -753,7 +753,20 @@ on the same bench on each screen). Lines go through `ctx.foot.say`; nothing pays
 props (`street.js`, `ctx.streets.near(x, z, r, kinds)`) · 🏧 the bank's ATM (the screen shows her wallet; no money
 moves) · 🚐 Lakewood's gold minivan (RUB FOR LUCK) · 🫡 the mayor's statue on each city hall plaza (`town.js`; model
 points via the town spot's `cx, cz, rot` — `modelPt`) · 🔭 the Lookout's binoculars on foot (`ctx.places.live(id)`) · 🏀
-the garage hoop at home (`places.js`). Test `useit`.
+the garage hoop at home (`places.js`). Batch 2 (`yard.js`): seats take `front` / `stand` / `seat` / `label` / `first` /
+`onSit` / `cam` — Lakewood's spot-saving lawn chair (its owner objects), city hall's two plaza benches, the yeshiva dorm's
+bench, a sukkah in season (seasons' `D.sets` items + the home's `Deco_sukkah`; she sits at its table, "It's so nice in
+here." — nothing holy as a prop or a joke; a shot from outside its open front), the Lag BaOmer log benches (facing the
+fire) · 🚲 Dina's bike (STAND IT UP — it stays up — then RING THE BELL) · 😎 LEAN on a lamp post (Main Street's
+`chunk.useLamps`, the towns' `T.lamps`; held until she moves) · 👀 LOOK UP at city hall's flags / the dorm's laundry line.
+Batch 3: 💧 a code-built drinking fountain on each city hall plaza (`fountain.js`) · 🪙 parking meters between two
+shopfronts on streets with a parking lane (`meters.js`, instanced; 1-coin sink; paid for `METER.secs`; crime's Malka asks
+`ctx.useit.meterPaid(x, z)` before she walks up — her kerb is already legal for Tuvia's tow check) · 🚏 Midwood's line-18
+stops (`busstop.js`, online — the town's loop traffic): `openworld/towntraffic.js` plans two stops on the city bus's loop
+and EVERY car on that loop waits `STOP_DWELL` s at each, folded into the loop's period (`loopAt(L, phase, v, t)` → { u,
+wait, stop }, `loopEta(…, k)`): still a pure function of the world clock, identical on every screen; shelters
+(`rides_busstop`), their seats, a timetable counting down from the same clock, ✋ RIDE THE BUS while it waits → on it to
+the NEXT stop (free; seat id 5100 = the bus, `ctx.useit.spot(fn)` places a friend there). Tests `useit`, `useitbus`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
