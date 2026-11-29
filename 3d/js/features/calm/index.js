@@ -23,16 +23,20 @@ function busy() {
 }
 // she pressed a button: a toast in the next second answers it (the budget treats it as normal, not flavour)
 let pressT = -9;
-const pressedNow = () => { const P = input.pressed; if (P) for (const k in P) if (P[k]) return true; return false; };
+// (not the left stick's menu-navigation repeats: walking with the stick held forward fires `up` every 0.16 s — that
+//  counted as "she pressed a button" the whole walk and switched the bubble budget off on a controller; ci/calmfoot)
+const NAV = new Set(["up", "down"]);
+const pressedNow = () => { const P = input.pressed; if (P) for (const k in P) if (P[k] && !NAV.has(k)) return true; return false; };
 hook("update", () => { if (pressedNow()) pressT = ctx.time; }, 1000);
 // Lulu just said a line (banter): that IS the moment's pop-up — a flavour toast right after it is dropped (one pop-up per moment)
 let lineT = -9;
 on("banter:line", () => { lineT = ctx.time; });
-const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false };
+const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false, foot: false };
 H.setCalmGate(() => {
     gate.quiet = quiet(); gate.busy = busy(); gate.chase = !!(ctx.law && ctx.law.chasing);
     gate.call = !!(ctx.phone && ctx.phone.active);              // a phone call's card is up
     gate.acted = pressedNow() || ctx.time - pressT < 1;
+    gate.foot = ctx.state === "footRun";                        // on foot: the street's one shared speech budget (hud.js › bubbleOk)
     gate.line = ctx.time - lineT < 1.2;
     return gate;
 });

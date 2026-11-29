@@ -3,8 +3,8 @@
 // by projecting a world point through whichever camera is rendering (the road
 // camera on foot, the wedding set's camera at the chuppah).
 import * as THREE from "three";
-import { css } from "../../core/ctx.js";
-import { bubbleOk } from "../../hud.js";
+import { css, ctx } from "../../core/ctx.js";
+import { bubbleOk, popSrc } from "../../hud.js";
 
 css("foot-bubbles", `
 #footBubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
@@ -37,8 +37,9 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
     if (!anchor || !text) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
-    el.className = "fbub " + cls + (bubbleOk(secs) ? "" : " calm-off");     // (the pop-up budget, hud.js)
+    el.className = "fbub " + cls + (bubbleOk(secs, { d: herDist(anchor) }) ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
     el.textContent = text;
+    popSrc(el);
     root.appendChild(el);
     const b = { el, anchor, y, until: now() + secs, t0: now(), float: false };
     live.push(b);
@@ -52,10 +53,19 @@ export function floater(anchor, text, color = "#FFE082", secs = 1.4, y = 2.3, op
     const el = document.createElement("div");
     el.className = "ffloat" + (opts.flavour && !bubbleOk(secs) ? " calm-off" : "");
     el.textContent = text;
+    popSrc(el);
     el.style.color = color;
     root.appendChild(el);
     const at = anchor.isVector3 ? anchor.clone() : anchor;
     live.push({ el, anchor: at, y, until: now() + secs, t0: now(), float: true, secs });
+}
+
+/** How far the speaker is from her (on foot; 0 = Lulu herself / unknown). */
+function herDist(anchor) {
+    const p = ctx.foot && ctx.foot.active && ctx.foot.pos;
+    if (!p || !anchor || anchor === ctx.foot.obj) return 0;
+    if (anchor.isVector3) _v.copy(anchor); else if (anchor.getWorldPosition) anchor.getWorldPosition(_v); else return 0;
+    return Math.hypot(_v.x - p.x, _v.z - p.z);
 }
 
 export function hasBubble(anchor) { return live.some(b => b.anchor === anchor && !b.float); }
@@ -80,7 +90,11 @@ export function updateBubbles(dt, camera) {
         if (b.float) { const k = (clock - b.t0) / b.secs; y += k * 1.1; b.el.style.opacity = String(Math.min(1, 2.2 * (1 - k))); }
         _v.y += y;
         _v.project(camera);
-        if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > 1.2 || Math.abs(_v.y) > 1.2) { b.el.style.display = "none"; continue; }
+        // (only hidden when the speaker is behind the camera or well off the side: a head just above the top of a phone held
+        //  sideways kept the bubble at the top edge — it used to blink off and on as the camera swung, and every blink read
+        //  as a new pop-up; ci/calmfoot. Once shown, a little more slack before it hides.)
+        const lim = b.el.style.display === "none" ? 1.2 : 1.45;
+        if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > lim || _v.y < -lim || _v.y > 2.4) { b.el.style.display = "none"; continue; }
         b.el.style.display = "";
         // (kept whole on the screen: a speaker near the edge of a phone held upright had half her line cut off — the
         //  bubble's own half-width, measured once it's shown; ci/sweep-phone)

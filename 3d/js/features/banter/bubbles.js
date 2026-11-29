@@ -8,7 +8,7 @@
 // left of the screen instead.
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
-import { bubbleOk, phoneHud, dockSpot, inClearWindow } from "../../hud.js";
+import { bubbleOk, phoneHud, dockSpot, inClearWindow, popSrc } from "../../hud.js";
 import { CAMS } from "../../core/camera.js";
 import { clamp } from "./util.js";
 
@@ -163,6 +163,7 @@ export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "" } = {}) {
     b.el.className = "bn-b bn-npc " + cls + (bubbleOk(dur) ? "" : " calm-off");     // (the pop-up budget, hud.js)
     b.on = true; b.t = 0; b.dur = dur; b.target = target; b.y = y; b.text = text;
     pop(b.inner);
+    popSrc(b.el);
     return b;
 }
 export function npcBubbles() { return npc; }

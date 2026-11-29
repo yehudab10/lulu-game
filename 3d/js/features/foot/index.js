@@ -298,6 +298,8 @@ function start(reason = "carWreck", opts = {}) {
     return true;
 }
 
+// (she stepped out herself / was let out — the LULU ON FOOT hint is shown once for these; a wreck always says it)
+const CHOSE_FOOT = ["parked", "copWalk", "droveOff", "jailbreak", "discharged", "home", "knockout"];
 function introPool(reason, opts) {
     if (reason === "home") return [""];
     if (reason === "knockout") return L.FOOT_INTRO_LINES.knockout;
@@ -962,7 +964,8 @@ function updateIntro(dt) {
     const prog = t / T;
     if (!F.titleShown && prog > 0.2 && F.reason !== "droveOff" && F.reason !== "knockout") {
         F.titleShown = true;
-        H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600);
+        // (a hint: once she's seen it, it isn't repeated every time she steps out — ci/calmfoot. A wreck still says so.)
+        if (!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
     }
     if (!F.introSaid && prog > 0.32) { F.introSaid = true; bubble(o, F.introLine, 3.2); }
     // (she's hers again as soon as she's on her feet — the banner and her line carry on while she walks)

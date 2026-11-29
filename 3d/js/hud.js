@@ -69,19 +69,43 @@ const SPENT = /[−\-]\s?\$?\d[\d,]*\s*(💰|🪙|coins?\b)|💸|\bfine\b|\bbill
 const EARNED = /\+\s?\$?\d[\d,]*\s*(💰|🪙|coins?\b)/i;
 /** Speech bubbles over other people's heads (townsfolk, hitchhikers, other drivers): flavour too. A bubble may show if
  *  she isn't in a chase, at most one at a time on a phone (two elsewhere, one when it's quiet), not too close to the last
- *  one — unless it answers something she just did. → true: show it (callers hide the bubble otherwise: nothing breaks). */
+ *  one — unless it answers something she just did. → true: show it (callers hide the bubble otherwise: nothing breaks).
+ *  ON FOOT (ci/calmfoot — the owner's biggest complaint is pop-ups; a town on foot had 11–13 bubbles a minute): ONE
+ *  shared budget for every ambient line around her — one talker at a time on any screen, FOOT_GAP seconds between two
+ *  (more when it's quiet), and a speaker farther than FOOT_NEAR metres (opts.d) waits longer still, so the nearest voice
+ *  wins and the rest of the street stays silent (✋ still makes anybody answer: that's `acted`). */
 const BUB = { until: [], t: -99, shown: 0, dropped: 0 };
-export function bubbleOk(dur = 2.4) {
+const FOOT_GAP = { normal: 8.5, quiet: 14, far: 5 }, FOOT_NEAR = 12;
+export function bubbleOk(dur = 2.4, opts = {}) {
     const c = NT.calm() || {};
     BUB.until = BUB.until.filter(u => u > NT.now);
     if (!c.acted) {
-        const max = c.quiet ? 1 : compact() ? 1 : 2;
-        if (c.chase || BUB.until.length >= max || NT.now - BUB.t < (c.quiet ? 10 : 5)) { BUB.dropped++; return false; }
+        const max = c.quiet || c.foot ? 1 : compact() ? 1 : 2;
+        const gap = !c.foot ? (c.quiet ? 10 : 5) : (c.quiet ? FOOT_GAP.quiet : FOOT_GAP.normal) + (opts.d > FOOT_NEAR ? FOOT_GAP.far : 0);
+        if (c.chase || BUB.until.length >= max || NT.now - BUB.t < gap || c.foot && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot: not on top of a flavour toast either)
     }
     BUB.t = NT.now; BUB.until.push(NT.now + Math.min(4, dur)); BUB.shown++;
     return true;
 }
 export const bubbleStats = () => ({ shown: BUB.shown, dropped: BUB.dropped });
+/** Tests only (the calm test's sampler is on the page): tag a pop-up's element with WHO made it — the first two
+ *  modules on the call stack past the pop-up plumbing — so a test over its budget can name whose line tipped it. */
+export function popSrc(el, src) {
+    if (el && window.__calm) el.dataset.src = src != null ? src : srcNow();
+}
+function srcNow() {
+    if (!window.__calm) return "";
+    try {
+        const out = [];
+        for (const ln of String(new Error().stack).split("\n").slice(1)) {
+            const m = /\/js\/([^\s)?]+?)(?:\?[^\s):]*)?:(\d+):\d+\)?\s*$/.exec(ln);
+            if (!m || /^(hud|core\/ctx|main)\.js$/.test(m[1]) || /\/bubbles\.js$|roadevents\/common\.js$/.test(m[1]) || /\bsay\b/.test(ln) && /foot\/index\.js$/.test(m[1])) continue;
+            out.push(m[1].replace(/^features\//, "") + ":" + m[2]);
+            if (out.length >= 2) break;
+        }
+        return out.join(" ← ");
+    } catch (e) { return ""; }
+}
 /** A toast's priority (see THE BUDGET above). */
 function prioOf(text, cls, opts) {
     if (opts.prio) return opts.prio;
@@ -139,10 +163,10 @@ export function toast(text, cls = "", opts = {}) {
     if (prio === 1) {
         // flavour: now or never — and not too often (much less with friends / strangers around)
         const up = NT.toasts.some(t => !t.out) || NT.waiting.length > 0;
-        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal)) { NT.dropped++; return; }
+        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || c.foot && NT.now - BUB.t < 3) { NT.dropped++; return; }
         NT.loT = NT.now;
     }
-    NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio });
+    NT.waiting.push({ text, cls, key, n: 1, age: 0, summed: false, prio, src: srcNow() });
     pumpToasts();
 }
 /** Take a toast down early (its words stopped being true — e.g. the cops' "you're not hidden" once she IS hidden). */
@@ -160,6 +184,7 @@ function pumpToasts() {
         const lo = w.prio === 1;
         const t = { el: document.createElement("div"), key: w.key, text: w.text, cls: w.cls + (lo ? " lo" : ""), n: w.n, summed: w.summed, t: 0, out: false, life: lo ? TOAST_LIFE_LO : TOAST_LIFE, prio: w.prio };
         NT.shown++;
+        popSrc(t.el, w.src);
         paintToast(t);
         el.toasts.appendChild(t.el);
         NT.toasts.push(t);
@@ -169,7 +194,7 @@ function pumpToasts() {
 /** A banner: compact under the trip bar while driving / walking, centre stage elsewhere.
  *  ms ≤ 0 → stays until hideBanner(). opts: { prio: 1 | 2 | 3, key }. */
 export function banner(html, ms = 2200, opts = {}) {
-    const b = { html, ms, prio: opts.prio || 1, key: opts.key || "", age: 0, t: 0 };
+    const b = { html, ms, prio: opts.prio || 1, key: opts.key || "", age: 0, t: 0, src: srcNow() };
     if (NT.cur && b.key && NT.cur.key === b.key && !popupsBlocked()) { showBanner(b); return; }
     const qi = b.key ? NT.bq.findIndex(x => x.key === b.key) : -1;
     if (qi >= 0) NT.bq.splice(qi, 1);
@@ -194,6 +219,7 @@ function showBanner(b) {
     NT.cur = b;
     placeBanner();
     el.banner.innerHTML = b.html;
+    popSrc(el.banner, b.src);
     el.banner.classList.remove("hidden", "held");
     el.banner.style.animation = "none"; void el.banner.offsetWidth; el.banner.style.animation = "";
     if (el.banner.classList.contains("compact")) fitHud();      // (ducks under the chips from its first frame)
