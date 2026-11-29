@@ -7,7 +7,7 @@
 // before she's away) → "GANEF! The HERRING!": he snatches it back — and a cop who SEES it gives the ⚠️ look, then a chase
 // for PETTY HERRING THEFT.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { PAY, TUNE, LINES, log, stat, pick, lulu, bubble, mustSee, bakeBoxes, townSpot, footCrime, payCapped, live, onFoot, luluPos, paidToday } from "./common.js";
 import { CHARGES } from "./data.js";
 import { Character } from "./street.js";
@@ -42,6 +42,8 @@ export function buildHerring() {
     HER.buddy = new Character({ key: "npcMan", colors: { Shirt: "#ECEFF1", Pants: "#263238" }, name: "Shmerel" });
     HER.buddy.place(at.x - at.nx * 0.6 + at.ux * 1.9, at.z - at.nz * 0.6 + at.uz * 1.9, at.yaw - Math.PI / 2);
     HER.carry = null; HER.gone = false; HER.look = 0; HER.lookT = K.lookTurn[0];
+    // (🔧 repairs: swiped earlier and the fresh jar's not out yet → no jar on the table)
+    if (ctx.repairs && ctx.enabled("repairs") && ctx.repairs.broken(herKey())) { HER.gone = true; HER.jar.removeFromParent(); }
     if (ctx.foot && ctx.foot.addSpot) HER.spotRm = ctx.foot.addSpot(spot);
     log("herring", { phase: "built", key: at.key });
     return true;
@@ -130,6 +132,29 @@ function clean() {
     const paid = payCapped("herring", PAY.herring.pay, PAY.herring.perDay);
     mustSee(M.clean + (paid > 0 ? ` · +${paid} 💰` : ""), paid > 0 ? "gold" : "", "crime:herring");
     log("herring", { phase: "clean", paid });
-    // (a fresh jar on the table next time she's in town — the club always has more)
+    // (a fresh jar on the table next time she's in town — the club always has more; 🔧 with repairs: a club member brings
+    //  one out of the hall, seen)
+    if (ctx.repairs && ctx.enabled("repairs") && HER.at) {
+        const a = HER.at;
+        ctx.repairs.damage("herring", herKey(), { x: a.x, z: a.z, h: a.yaw, park: { x: a.x - a.nx * 5 - a.ux * 2, z: a.z - a.nz * 5 - a.uz * 2, h: a.yaw } }, {});
+    }
 }
+const herKey = () => `herring:${(ctx.town && ctx.town.id) || ""}`;
+on("boot", () => {
+    if (!ctx.repairs) return;
+    ctx.repairs.add("herring", {
+        dur: 300, lead: 40,
+        vehicle: null, models: ["npcMan"],
+        crew: () => [{ model: "npcMan", colors: { Shirt: "#FFFFFF", Pants: "#111111", Hat: "#111111" }, role: "work" }],
+        park: r => r.at.park,
+        spot: (r, P) => { const a = HER.at; return a ? { x: P.x - a.nx * 0.9, z: P.z - a.nz * 0.9 } : { x: P.x, z: P.z }; },
+        fix: r => { if (r.key !== herKey() || !HER.table || !HER.gone || !HER.jar) return; HER.table.add(HER.jar); HER.jar.position.set(0.18, 0.78, 0); HER.gone = false; },
+        lines: {
+            arrive: ["Who took the herring? WHO TAKES HERRING?", "Good thing I keep a spare. Two spares. It's a kiddush."],
+            work: ["The matjes. Not the cream sauce. Never the cream sauce.", "A kiddush without herring is a meeting."],
+            again: ["AGAIN?! I just put it DOWN!"],
+            done: ["There. L'chaim.", "Now nobody touch it till after Mussaf."],
+        },
+    });
+});
 export const herringPaidToday = () => paidToday("herring");

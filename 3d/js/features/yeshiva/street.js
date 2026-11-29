@@ -53,7 +53,7 @@ function staring(dt) {
     ST.n = n; ST.peak = Math.max(ST.peak, n);
     if (n >= 4 && !ST.badge) { ST.badge = true; emit("stat", { id: "lsdPeak", n: 1 }); }
     // Lulu notices (rarely; her own chatter setting rations it — a bubble, never a toast)
-    if (n >= 2 && ctx.time - ST.lastLine > 75 && ctx.foot && ctx.foot.active && ctx.foot.say && ctx.foot.obj && !ctx.dialogOpen) {
+    if (n >= 2 && ctx.time - ST.lastLine > 150 && ctx.foot && ctx.foot.active && ctx.foot.say && ctx.foot.obj && !ctx.dialogOpen) {
         ST.lastLine = ctx.time;
         const pool = (ctx.houseitems && ctx.houseitems.debug && ctx.houseitems.debug.worn && ctx.houseitems.debug.worn()) ? STARE.lampshade : r_pool(p);
         ctx.foot.say(ctx.foot.obj, pool[Math.floor(Math.random() * pool.length)], 3.0);

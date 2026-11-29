@@ -23,16 +23,20 @@ function busy() {
 }
 // she pressed a button: a toast in the next second answers it (the budget treats it as normal, not flavour)
 let pressT = -9;
-const pressedNow = () => { const P = input.pressed; if (P) for (const k in P) if (P[k]) return true; return false; };
+// (not the left stick's menu-navigation repeats: walking with the stick held forward fires `up` every 0.16 s — that
+//  counted as "she pressed a button" the whole walk and switched the bubble budget off on a controller; ci/calmfoot)
+const NAV = new Set(["up", "down"]);
+const pressedNow = () => { const P = input.pressed; if (P) for (const k in P) if (P[k] && !NAV.has(k)) return true; return false; };
 hook("update", () => { if (pressedNow()) pressT = ctx.time; }, 1000);
 // Lulu just said a line (banter): that IS the moment's pop-up — a flavour toast right after it is dropped (one pop-up per moment)
 let lineT = -9;
 on("banter:line", () => { lineT = ctx.time; });
-const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false };
+const gate = { quiet: false, busy: false, chase: false, acted: false, call: false, line: false, foot: false };
 H.setCalmGate(() => {
     gate.quiet = quiet(); gate.busy = busy(); gate.chase = !!(ctx.law && ctx.law.chasing);
     gate.call = !!(ctx.phone && ctx.phone.active);              // a phone call's card is up
     gate.acted = pressedNow() || ctx.time - pressT < 1;
+    gate.foot = ctx.state === "footRun";                        // on foot: the street's one shared speech budget (hud.js › bubbleOk)
     gate.line = ctx.time - lineT < 1.2;
     return gate;
 });
@@ -51,5 +55,11 @@ on("settings", e => { if (e && e.id === "chatter") { delete S().chatterAuto; sav
 ctx.calm = {
     /** Is it "quiet" now (friends / strangers around)? */ get quiet() { return quiet(); },
     /** Is she busy (chase, scene, dialogue)? */ get busy() { return busy(); },
+    /** THE AMBIENT BUDGET (ci/calmfoot) — ask before any ambient line / callout that isn't already a speech bubble:
+     *  `ctx.calm.ambient({ text, who, d, dur })` → true = say it now, false = stay silent (don't queue it). The bubble
+     *  helpers (ctx.foot.say / foot `bubble`, banter `npcBubble`, roadevents `bubble`) already ask it themselves — on foot
+     *  that's one talker at a time, ≥ 8.5 s apart, the nearest voice wins, no line twice inside 30 s, no speaker twice
+     *  inside 6 s, and a flavour toast spends the same turn (hud.js › bubbleOk). */
+    ambient: ({ text = "", who = null, d = 0, dur = 2.4 } = {}) => H.bubbleOk(dur, { text, who, d }),
     /** The budget's counters (tests): toasts + bubbles shown / dropped. */ stats: () => { const n = H.notifyState(); return { shown: n.shown, dropped: n.dropped, bubbles: H.bubbleStats() }; },
 };
