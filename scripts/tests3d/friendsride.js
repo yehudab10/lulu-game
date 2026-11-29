@@ -120,8 +120,9 @@ async function body(t, pages) {
   const chip = await A.L(`(() => { const c = document.getElementById("frChip"); return c && c.offsetParent !== null ? c.textContent : ""; })()`);
   t.check("A = ask me: ONE quiet chip on A (no pop-up)", asked && /wants to join/.test(chip), chip);
   if (asked) {
-    const fb = await A.game(`ctx.friends.list[0].f`);
-    await A.game(`ctx.friends.answerJoin(${JSON.stringify(fb)}, true)`);
+    // (✓ right on the chip — one tap, no phone)
+    const tapped = await A.L(`(() => { const b = document.querySelector('#frChip .frAns[data-yes="1"]'); if (!b) return false; b.click(); return true; })()`);
+    t.check("…the chip has its own ✓ (one tap, no phone)", tapped && !(await A.game(`!!(ctx.phone && ctx.phone.isOpen)`)));
     t.check("…A ✓ → B rides with A", await B.until(`ctx.party.active && !!ctx.openworld.riding`, "B: riding (ask me)", 120000));
   }
   await B.game(`(ctx.openworld.stopRide && ctx.openworld.stopRide(), true)`); await B.frames(20);
