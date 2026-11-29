@@ -28,7 +28,7 @@ import { D, updateDozer, endDozer, commandeer } from "./dozer.js";
 import { busChatter } from "./school.js";
 import { updateDrivers, checkHonkMoves, politeDodges, tickFenderBenders, resetDrivers } from "./drivers.js";
 import "./roadside.js";
-import { partyDebug } from "./party.js";
+import { partyDebug, worldRun, PLANNED } from "./party.js";
 import { resetZones, updateZones, scheduleZone, buffs, nitro, courage, updateBuffs, resetBuffs } from "./zones.js";
 
 // ── SPAWN_CONFIG timers (2D initSpawnTimers / tickSpawn) ────────────────────
@@ -77,46 +77,49 @@ function resetTimers() {
 }
 
 function scheduler(dt) {
+    // (online on the shared highway the road plan places these kinds — the same for everyone: party.js worldRun / PLANNED;
+    //  zone crowds with their own kind stay this screen's)
+    const W = worldRun(), sp = (n, o) => (W && PLANNED.has(n) && !(o && o.kind) ? null : spawn(n, o));
     const G = ctx.G, t = G.runTime, car = ctx.car, zone = R.zone;
     for (const name of OWN_SPAWNS) {
         if (!tickSpawn(name, dt) || t <= MIN_TIME[name]) continue;
         if (name !== "pedestrian" && busy(name)) continue;
         if ((name === "driveThru" || name === "iceCream") && ctx.engaged()) continue;      // (ci/hud: no new offer mid-activity)
-        spawn(name);
+        sp(name);
     }
     const speedFactor = 1 - clamp((car.speed - 18) / 35, 0, 1) * 0.4;
-    if ((T.cone -= dt) <= 0) { T.cone = rnd(...RATES.cone) * speedFactor; if (car.speed > 6) spawn("cone"); }
-    if ((T.puddle -= dt) <= 0) { T.puddle = rnd(...RATES.puddle) * speedFactor; if (car.speed > 6) spawn(Math.random() < (zone === "construction" ? 0.6 : 0.15) ? "pothole" : "puddle"); }
+    if ((T.cone -= dt) <= 0) { T.cone = rnd(...RATES.cone) * speedFactor; if (car.speed > 6) sp("cone"); }
+    if ((T.puddle -= dt) <= 0) { T.puddle = rnd(...RATES.puddle) * speedFactor; if (car.speed > 6) sp(Math.random() < (zone === "construction" ? 0.6 : 0.15) ? "pothole" : "puddle"); }
     if ((T.animal -= dt) <= 0) {
         T.animal = rnd(...RATES.animal);
-        if (t > 45 && Math.random() < RATES.duckParade && !busy("duckParade")) spawn("duckParade");
-        else if (t >= 30) spawn("animal");
+        if (t > 45 && Math.random() < RATES.duckParade && !busy("duckParade")) sp("duckParade");
+        else if (t >= 30) sp("animal");
     }
-    if ((T.hitch -= dt) <= 0 && t > 20 && !busy("hitchhiker")) { T.hitch = rnd(...RATES.hitch); spawn("hitchhiker"); }
+    if ((T.hitch -= dt) <= 0 && t > 20 && !busy("hitchhiker")) { T.hitch = rnd(...RATES.hitch); sp("hitchhiker"); }
     const school = zone === "school", market = zone === "market";
-    if (t > 18 && !busy("iceTruck") && Math.random() < dt * RATES.iceTruck * (school || market ? 4.17 : 1)) spawn("iceTruck");
-    if (t > 25 && !busy("busStop") && Math.random() < dt * (school ? 0.10 : RATES.busStop)) spawn("busStop");
-    if (t > 25 && !busy("crossingGuard") && Math.random() < dt * (school ? 0.09 : RATES.guard)) spawn("crossingGuard");
+    if (t > 18 && !busy("iceTruck") && Math.random() < dt * RATES.iceTruck * (school || market ? 4.17 : 1)) sp("iceTruck");
+    if (t > 25 && !busy("busStop") && Math.random() < dt * (school ? 0.10 : RATES.busStop)) sp("busStop");
+    if (t > 25 && !busy("crossingGuard") && Math.random() < dt * (school ? 0.09 : RATES.guard)) sp("crossingGuard");
     const busN = ctx.traffic.cars.filter(c => c.kind === "roadevents_bus").length;
-    if (t > 15 && busN < 1 && T.convoy <= 0 && !busy("schoolBus") && Math.random() < dt * (school ? 0.22 : RATES.schoolBus)) spawn("schoolBus");
+    if (t > 15 && busN < 1 && T.convoy <= 0 && !busy("schoolBus") && Math.random() < dt * (school ? 0.22 : RATES.schoolBus)) sp("schoolBus");
     if (T.convoy <= 0 && busN === 0 && t > 40 && Math.random() < dt * (school ? 0.05 : RATES.convoy)) { T.convoy = 6; T.convoyNext = 0; H.toast("🚌 Field-trip convoy!", "gold"); }
-    if (T.convoy > 0) { T.convoy -= dt; T.convoyNext -= dt; if (T.convoyNext <= 0 && busN < 4) { T.convoyNext = rnd(0.9, 1.4); spawn("schoolBus"); } }
+    if (T.convoy > 0) { T.convoy -= dt; T.convoyNext -= dt; if (T.convoyNext <= 0 && busN < 4) { T.convoyNext = rnd(0.9, 1.4); sp("schoolBus"); } }
     // (not in the middle of an activity — a chase, a road-rager, a job: "pull over for the ambulance" landed on top of it; ci/sweep-logic2's note)
-    if (!busy("ambulance") && !ctx.engaged() && !ctx.traffic.cars.some(c => c.kind === "roadevents_ambulance") && Math.random() < dt * (zone === "hospital" ? 0.5 : RATES.ambulance)) spawn("ambulance");
+    if (!busy("ambulance") && !ctx.engaged() && !ctx.traffic.cars.some(c => c.kind === "roadevents_ambulance") && Math.random() < dt * (zone === "hospital" ? 0.5 : RATES.ambulance)) sp("ambulance");
     if (t > 12) tickFenderBenders(dt);
     // steamrollers trundling by (common in construction, rare elsewhere)
     if ((T.dozer -= dt) <= 0) {
         const inC = zone === "construction";
-        if (inC && Math.random() < 0.5) { spawn("rollerNpc", { d: 1.75 }); T.dozer = rnd(7, 13); }
-        else if (!inC && Math.random() < RATES.dozerNpc) { spawn("rollerNpc"); T.dozer = rnd(45, 85); }
+        if (inC && Math.random() < 0.5) { sp("rollerNpc", { d: 1.75 }); T.dozer = rnd(7, 13); }
+        else if (!inC && Math.random() < RATES.dozerNpc) { sp("rollerNpc"); T.dozer = rnd(45, 85); }
         else T.dozer = inC ? rnd(3, 6) : rnd(10, 18);
     }
     // zone crowds: road workers, kids crossing, tipsy patrons; nitro cans at the gas station
-    if (zone === "construction" && t > 8 && Math.random() < dt * 0.5) spawn("pedestrian", { kind: "worker", cross: true });
-    if (zone === "construction" && Math.random() < dt * 0.4) spawn("cone");
-    if (school && t > 5 && Math.random() < dt * 0.35) spawn("pedestrian", { kind: "kid", cross: true });
-    if (zone === "bars" && t > 5 && Math.random() < dt * 0.5) spawn("pedestrian", { kind: "drunk" });
-    if (zone === "gas" && live("fuelCan") + (pending.fuelCan || 0) < 2 && Math.random() < dt * RATES.fuel) spawn("fuelCan");
+    if (zone === "construction" && t > 8 && Math.random() < dt * 0.5) sp("pedestrian", { kind: "worker", cross: true });
+    if (zone === "construction" && Math.random() < dt * 0.4) sp("cone");
+    if (school && t > 5 && Math.random() < dt * 0.35) sp("pedestrian", { kind: "kid", cross: true });
+    if (zone === "bars" && t > 5 && Math.random() < dt * 0.5) sp("pedestrian", { kind: "drunk" });
+    if (zone === "gas" && live("fuelCan") + (pending.fuelCan || 0) < 2 && Math.random() < dt * RATES.fuel) sp("fuelCan");
 }
 
 // ── run lifecycle ───────────────────────────────────────────────────────────

@@ -431,7 +431,9 @@ offline, or on an old relay, everything below falls back to how it was.
 - **🛣️ One shared highway** (`ci/sharedhighway`, roadmap 47): online on the highway (not in a town, no party activity) the
   traffic is the party conveyor on the world clock — the same cars at the same LAP METRES on every screen, nothing sent
   (ARCHITECTURE › Traffic › One shared highway). Other players are drawn by lap metre too (`net.js` › `lapNear`: a stranger
-  a whole lap ahead at the same lap metre is right there). Claims on its cars are the same `tcl` / `tj` events.
+  a whole lap ahead at the same lap metre is right there). Claims on its cars are the same `tcl` / `tj` events (+ `d.cl`: her
+  ≤ 2 live claims on her state, for whoever arrives after the event). The planned road events (stands, cones, potholes,
+  animals, walkers…) come from the world's road plan — the same at the same lap metre for everyone, nothing sent.
 
 ### Step 3 — rooms by place (built on `ci/oneserver-place`; switched on only with `place: 1` in /world/config, after the owner moves to the Paid plan)
 

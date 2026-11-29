@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -79,6 +79,16 @@ async function body(t, pages) {
     // (only a car right behind a stopped player holds back — never most of them: a slow page's frame step doesn't drag them behind the clock)
     t.check(`${nm}: every live shared car sits where the world clock puts it`, live.length >= 3 && !bad.length && held <= 3, JSON.stringify({ n: live.length, held, bad: bad.slice(0, 3) }));
   }
+  // ── STAGE C1: the road's planned events — the same things at the same lap metres for everyone on that stretch ──
+  const LM = `(s => +(((s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(1))`;
+  const ea = await g(`ctx.roadevents.party.plan(2000, 4000).map(e => [e.key, ${LM}(e.s), e.ev])`);
+  const eb = await B.game(`ctx.roadevents.party.plan(${2000 + LAP}, ${4000 + LAP}).map(e => [e.key, ${LM}(e.s), e.ev])`);
+  const sa = new Set(ea.map(x => JSON.stringify(x))), sb = new Set(eb.map(x => JSON.stringify(x)));
+  t.check("C1: both screens plan the same road events at the same lap metres (world plan)", ea.length >= 3 && JSON.stringify(ea) === JSON.stringify(eb), JSON.stringify({ n: ea.length, onlyA: ea.filter(x => !sb.has(JSON.stringify(x))), onlyB: eb.filter(x => !sa.has(JSON.stringify(x))) }));
+  // …and A's screen builds them from that plan as she comes up to them (parked: the ones just ahead of her)
+  const fired = await A.until(`ctx.roadevents.party.log.length >= 1`, "A: a planned event built near her", 20000);
+  const logA = await g(`ctx.roadevents.party.log.slice(0, 4)`);
+  t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
   // ── OTHER LAP ──
   t.check("A sees B — a lap away at the same lap metre is the same place", await A.until(`Object.values(${S}.peers).some(p => p.onScreen && p.w && p.w.z === "")`, "A sees B (other lap)", 60000),
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));

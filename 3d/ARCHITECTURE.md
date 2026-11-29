@@ -430,8 +430,14 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - A crash she causes costs what it costs alone (solo rules; `onCrash` → undefined); a hard ram, flagging one down on foot,
   stepping out in front of one or jacking one is the towns' world claim (`tcl` / `tj` reliable events, `worldClaims()`).
 - Offline / an old relay / a town / a party race: `releaseWorld()` → her own traffic again (a 3 s grace over a reconnect).
+- **The road's events (stage C1):** online on the shared highway the road events the party plan already places — 🍦 ice-cream
+  stands · 🍔 drive-thrus · ⛽ gas stations (+ their nitro cans) · 🚧 cones · 💦 puddles · 🕳️ potholes · 🦆 animals · 🚶 walkers ·
+  🙋 hitchhikers — come from the WORLD's road plan (`party/plan.js` › `worldPlan`: one world seed + the chunk's place on the lap +
+  a 10-minute time block, staggered per chunk; its fixed-place check compares by lap metre), the same thing at the same lap metre
+  for everyone; `roadevents/party.js` › `planNow()` serves the party's plan or the world's, and the random scheduler skips those
+  kinds online (`PLANNED`; zone crowds with their own kind stay each screen's). What you do with one stays yours.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
-hold-back, offline → her own traffic).
+hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
 ## Lulu's car (`js/car.js`)
 `car.pos (Vector3) car.h car.vx car.vz car.vF car.speed car.s car.d car.spin car.boosting`,

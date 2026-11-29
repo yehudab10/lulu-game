@@ -32,6 +32,14 @@ const BIG = {
 };
 const P = { done: new Set(), log: [], seen: 0 };
 export const partyRun = () => !!(ctx.party && ctx.party.active && ctx.G.mode === "party");
+// 🛣️ online on the shared highway (ci/sharedhighway stage C): the same planned events for everyone on that stretch, from the
+// WORLD's road plan (party/plan.js worldPlan — the lap place + a time block); the random scheduler skips these kinds (index.js)
+export const worldRun = () => !partyRun() && !!(ctx.party && ctx.party.worldRoad && ctx.party.worldRoad() && ctx.party.worldPlan);
+const PARTY_PLAN = { chunk: k => String(k), get rng() { return ctx.party.rng; }, get seeded() { return ctx.party.seeded; }, get road() { return ctx.party.road; }, get activity() { return ctx.party.activity || {}; } };
+/** The plan that says what happens where right now: the party's, the world's, or none (solo: the random scheduler). */
+export const planNow = () => (partyRun() && ctx.party.road ? PARTY_PLAN : worldRun() ? ctx.party.worldPlan : null);
+/** The kinds the plan places (the scheduler leaves them alone online — index.js). */
+export const PLANNED = new Set(["cone", "puddle", "pothole", "animal", "duckParade", "pedestrian", "hitchhiker", "iceCream", "driveThru", "gasStation", "fuelCan"]);
 const full = A => !!A && (A.k === "trip" || A.k === "roam");
 
 // register the big kinds with the party's road plan (boot: ctx.party exists by then on every screen,
@@ -49,32 +57,33 @@ on("run:start", () => { P.done.clear(); P.log.length = 0; });
 const modelsReady = name => (EVENTS[name] ? EVENTS[name].models : []).every(k => models[K(k)] || models[k]);
 
 /** The small things planned in chunk k: [{ key, ev, s, opts, at(car) → spawn now? }] (pure). */
-export function smallsAt(k) {
-    const party = ctx.party, A = party.activity || {};
-    const sp = party.road.span, out = [];
+export function smallsAt(k, PL = planNow()) {
+    const out = [];
+    if (!PL) return out;
+    const A = PL.activity || {}, sp = PL.road.span, ck = PL.chunk(k);
     const s0 = k * CH;
     if (s0 + CH < Math.max(240, sp.s0 - 300) || s0 > sp.s1) return out;
-    const big = party.road.slot(k);
+    const big = PL.road.slot(k);
     const clear = s => !big || Math.abs(s - big.s) > 70;
-    const r = party.rng("re:" + k);
+    const r = PL.rng("re:" + ck);
     // hazards on the road: up to three sub-slots
     for (let i = 0; i < 3; i++) {
         const on_ = r() < 0.5, kr = r(), s = s0 + 18 + i * 62 + r() * 40, oncoming = r() < 0.2, lane = r(), jit = r() - 0.5, n = r() < 0.25 ? 2 : 1;
         if (!on_ || !clear(s)) continue;
         const d = (oncoming ? LANES_ONCOMING : LANES_OURS)[lane < 0.5 ? 0 : 1] + jit * 1.4;
-        if (kr < 0.45) out.push({ key: `cone:${k}:${i}`, ev: "cone", s, opts: { s, d, n, oncoming }, ahead: 150 });
-        else if (kr < 0.75) out.push({ key: `puddle:${k}:${i}`, ev: "puddle", s, opts: { s, d }, ahead: 150 });
-        else out.push({ key: `pothole:${k}:${i}`, ev: "pothole", s, opts: { s, d }, ahead: 150 });
+        if (kr < 0.45) out.push({ key: `cone:${ck}:${i}`, ev: "cone", s, opts: { s, d, n, oncoming }, ahead: 150 });
+        else if (kr < 0.75) out.push({ key: `puddle:${ck}:${i}`, ev: "puddle", s, opts: { s, d }, ahead: 150 });
+        else out.push({ key: `pothole:${ck}:${i}`, ev: "pothole", s, opts: { s, d }, ahead: 150 });
     }
     // an animal crossing
     const ar = r(), type = ["duck", "raccoon", "ostrich"][Math.floor(r() * 3)], side = r() < 0.5 ? -1 : 1, v = r(), as = s0 + 40 + r() * 120;
-    if (ar < 0.3 && k >= 4 && clear(as)) out.push({ key: `animal:${k}`, ev: "animal", s: as, opts: { s: as, type, side, v: v }, animal: true });
+    if (ar < 0.3 && (k >= 4 || PL.world) && clear(as)) out.push({ key: `animal:${ck}`, ev: "animal", s: as, opts: { s: as, type, side, v: v }, animal: true });
     if (full(A)) {
         // a stroller on the right edge (honk-scare / pick up as a passenger) and a hitchhiker
         const pr = r(), ps = s0 + 30 + r() * 140, pk = r(), pd = 5.6 + r(), pv = 1 + r() * 0.6;
-        if (pr < 0.2 && clear(ps)) out.push({ key: `ped:${k}`, ev: "pedestrian", s: ps, opts: { s: ps, d: pd, kind: "walker", cross: false, model: ["npcWoman", "npcMan", "npcWoman", "npcMan", "npcKid"][Math.floor(pk * 5)], vs: pv, colors: party.seeded("rePed:" + k, () => personColors()) }, ahead: 150 });
+        if (pr < 0.2 && clear(ps)) out.push({ key: `ped:${ck}`, ev: "pedestrian", s: ps, opts: { s: ps, d: pd, kind: "walker", cross: false, model: ["npcWoman", "npcMan", "npcWoman", "npcMan", "npcKid"][Math.floor(pk * 5)], vs: pv, colors: PL.seeded("rePed:" + ck, () => personColors()) }, ahead: 150 });
         const hr = r(), hs = s0 + 40 + r() * 120, hside = r() < 0.5 ? -1 : 1;
-        if (hr < 0.12 && clear(hs)) out.push({ key: `hitch:${k}`, ev: "hitchhiker", s: hs, opts: { s: hs, side: hside }, ahead: 170 });
+        if (hr < 0.12 && clear(hs)) out.push({ key: `hitch:${ck}`, ev: "hitchhiker", s: hs, opts: { s: hs, side: hside }, ahead: 170 });
     }
     return out;
 }
@@ -92,9 +101,12 @@ function fire(name, opts, key, s) {
 }
 
 hook("update", (dt, _P, controlsOn) => {
-    if (!partyRun() || !controlsOn || ctx.state !== "playing" || !ctx.enabled("roadevents") || !ctx.party.road) return;
+    const PL = planNow();
+    if (!PL || !controlsOn || ctx.state !== "playing" || !ctx.enabled("roadevents")) return;
     if (ctx.roadevents && ctx.roadevents.auto === false) return;
-    const car = ctx.car, road = ctx.party.road;
+    // (online, the planned things only out on the highway's own stretch: not inside a town / a district's streets)
+    if (PL.world && ctx.G && ctx.G.roadeventsOff) return;
+    const car = ctx.car, road = PL.road;
     // the big ones (set pieces): far enough out that their reservations beat the chunk builder
     for (let k = Math.floor((car.s - 40) / CH); k <= Math.floor((car.s + 1000) / CH); k++) {
         const sl = road.slot(k);
@@ -105,13 +117,13 @@ hook("update", (dt, _P, controlsOn) => {
         fire(B.ev, { s: sl.s, side: sl.side }, sl.key, sl.s);
         if (sl.kind === "gas") {
             // the station's nitro cans out on the road just past it (the same lanes for everyone)
-            const r = ctx.party.rng("gas:" + k);
+            const r = PL.rng("gas:" + PL.chunk(k));
             for (let i = 0; i < 2; i++) { const s = sl.s + 45 + i * 38 + r() * 20, d = LANES_OURS[r() < 0.5 ? 0 : 1] + (r() - 0.5); fire("fuelCan", { s, d }, sl.key + ":can" + i, s); }
         }
     }
     // the small ones: just ahead of the car (the same distance out for everyone)
     for (let k = Math.floor((car.s - 20) / CH); k <= Math.floor((car.s + 260) / CH); k++) {
-        for (const it of smallsAt(k)) {
+        for (const it of smallsAt(k, PL)) {
             if (P.done.has(it.key)) continue;
             if (it.s < car.s + 25) { P.done.add(it.key); continue; }          // too late: it's yours to miss
             let ahead = it.ahead || 150;
@@ -134,12 +146,13 @@ export const partyDebug = {
     smallsAt,
     /** Every planned roadevents thing (big + small) with s in [s0, s1], sorted. */
     plan(s0, s1) {
-        if (!ctx.party || !ctx.party.road) return [];
+        const PL = planNow() || (ctx.party && ctx.party.road ? PARTY_PLAN : null);
+        if (!PL) return [];
         const out = [];
         for (let k = Math.floor(s0 / CH); k <= Math.floor(s1 / CH); k++) {
-            const sl = ctx.party.road.slot(k);
+            const sl = PL.road.slot(k);
             if (sl && sl.id === "roadevents" && sl.s >= s0 && sl.s <= s1) out.push({ key: sl.key, ev: BIG[sl.kind].ev, s: Math.round(sl.s * 10) / 10 });
-            for (const it of smallsAt(k)) if (it.s >= s0 && it.s <= s1) out.push({ key: it.key, ev: it.ev, s: Math.round(it.s * 10) / 10 });
+            for (const it of smallsAt(k, PL)) if (it.s >= s0 && it.s <= s1) out.push({ key: it.key, ev: it.ev, s: Math.round(it.s * 10) / 10 });
         }
         return out.sort((a, b) => a.s - b.s);
     },

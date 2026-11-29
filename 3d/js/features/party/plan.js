@@ -18,6 +18,7 @@
 //
 // Small stuff (roadevents' cones / puddles / animals…) hashes its own sub-slots with h01.
 import { ctx, on } from "../../core/ctx.js";
+import { LAP } from "../../world.js";
 import { N, worldSeed } from "./net.js";
 
 const CHUNK = 200;
@@ -51,11 +52,14 @@ function span() {
     return { s0: 560, s1: A.k === "trip" ? tripEnd() - 650 : 1e9 };
 }
 /** Something fixed is already there (a pull-in place, a town exit's ramp, a seeded rest area — features/exits)? */
-function busyAt(s0, s1) {
-    if (ctx.town && ctx.town.exits) for (const e of ctx.town.exits) if (e.s > s0 - 520 && e.s < s1 + 260) return true;
-    if (ctx.exits && ctx.exits.rests) { try { for (const r of ctx.exits.rests) if (r.s + 500 > s0 && r.s - 260 < s1) return true; } catch (e) { /* none */ } }
+function busyAt(s0, s1, lap = false) {
+    // (lap: the world plan — every screen knows these places on ITS lap only, so compare by lap metre: `at` moves each
+    //  place to the copy nearest the chunk)
+    const at = lap ? s => s + LAP * Math.round((s0 - s) / LAP) : s => s;
+    if (ctx.town && ctx.town.exits) for (const e of ctx.town.exits) { const s = at(e.s); if (s > s0 - 520 && s < s1 + 260) return true; }
+    if (ctx.exits && ctx.exits.rests) { try { for (const r of ctx.exits.rests) { const s = at(r.s); if (s + 500 > s0 && s - 260 < s1) return true; } } catch (e) { /* none */ } }
     if (ctx.places && ctx.places.list) {
-        for (const p of ctx.places.list()) for (const s of ctx.places.at(p.id)) if (s > s0 - 160 && s < s1 + 160) return true;
+        for (const p of ctx.places.list()) for (const s0p of ctx.places.at(p.id)) { const s = at(s0p); if (s > s0 - 160 && s < s1 + 160) return true; }
     }
     return false;
 }
@@ -66,29 +70,74 @@ function slot(k) {
     if (seed !== cacheSeed || A.id !== cacheAct) { cache.clear(); cacheSeed = seed; cacheAct = A.id; }
     const key = k | 0;
     if (cache.has(key)) return cache.get(key);
+    const out = pick(key, rng("slot:" + key), A, span(), String(key));
+    cache.set(key, out);
+    return out;
+}
+/** Chunk `key`'s big thing from its own random stream (r), for activity A within span sp; `id` names the chunk in keys. */
+function pick(key, r, A, sp, id) {
     let out = null;
-    const r = rng("slot:" + key);
-    const s = key * CHUNK + 55 + r() * 90, sp = span();
-    if (r() < DENSITY && s > sp.s0 && s < sp.s1 && !busyAt(key * CHUNK, key * CHUNK + CHUNK)) {
+    const s = key * CHUNK + 55 + r() * 90;
+    if (r() < DENSITY && s > sp.s0 && s < sp.s1 && !busyAt(key * CHUNK, key * CHUNK + CHUNK, !!A.world)) {
         const ws = REG.map(e => { let w = 0; try { w = typeof e.w === "function" ? +e.w(A) || 0 : +e.w || 0; } catch (err) { w = 0; } return Math.max(0, w); });
         const tot = ws.reduce((a, b) => a + b, 0);
         if (tot > 0) {
             let x = r() * tot;
             for (let i = 0; i < REG.length; i++) {
                 x -= ws[i];
-                if (x < 0 || i === REG.length - 1) { out = { id: REG[i].id, kind: REG[i].kind, k: key, s, side: r() < 0.5 ? -1 : 1, key: `${REG[i].id}:${REG[i].kind}:${key}` }; break; }
+                if (x < 0 || i === REG.length - 1) { out = { id: REG[i].id, kind: REG[i].kind, k: key, s, side: r() < 0.5 ? -1 : 1, key: `${REG[i].id}:${REG[i].kind}:${id}` }; break; }
             }
         }
     }
-    cache.set(key, out);
     return out;
 }
 
+// ── 🛣️ the WORLD's road plan (ci/sharedhighway, stage C) ──────────────────
+// Online on the shared highway (ctx.party.worldRoad()), what happens WHERE is the same for everyone on that stretch: one world
+// seed + the chunk's place on the LAP (the lap repeats: chunk k and k + LAP/CHUNK are the same place) + a time block, so a
+// chunk's events still change over the day (each chunk re-rolls every WBLOCK, on its own staggered beat — never the whole
+// road at once). Nothing is sent: every screen asks the same question of the world clock. Its own seed and its own keys —
+// the party's plan (and what exits / streets seed from it) is untouched.
+const WSEED = 0x7A11C0DE, WBLOCK = 10 * 60000, NCH = LAP / CHUNK;
+const wnow = () => (ctx.worldClock && ctx.worldClock.synced ? ctx.worldClock.now() : Date.now());
+/** The world name of chunk k: its place on the lap + its current time block ("37@4790821"). */
+export function worldChunk(k) {
+    const kl = ((Math.floor(k) % NCH) + NCH) % NCH;
+    const phase = ((kl * 0.6180339887) % 1) * WBLOCK;
+    return kl + "@" + Math.floor((wnow() + phase) / WBLOCK);
+}
+const wrng = key => mulberry(hashStr(String(key)) ^ WSEED);
+const wcache = new Map();
+const WORLD_A = { k: "roam", world: true };
+function wslot(k) {
+    const key = k | 0, id = worldChunk(key), ck = key + "|" + id;
+    if (wcache.has(ck)) return wcache.get(ck);
+    if (wcache.size > 400) wcache.clear();
+    const out = pick(key, wrng("slot:" + id), WORLD_A, { s0: 0, s1: 1e12 }, id);
+    wcache.set(ck, out);
+    return out;
+}
+export const worldPlan = {
+    world: true,
+    chunk: worldChunk,
+    rng: wrng,
+    h01: (key, k = 0) => wrng(key + "#" + k)(),
+    seeded(key, fn) { const orig = Math.random; Math.random = wrng(key); try { return fn(); } finally { Math.random = orig; } },
+    activity: WORLD_A,
+    road: {
+        slot: wslot,
+        get span() { return { s0: 0, s1: 1e12 }; },
+        list(s0, s1) { const out = []; for (let k = Math.floor(s0 / CHUNK); k <= Math.floor(s1 / CHUNK); k++) { const sl = wslot(k); if (sl && sl.s >= s0 && sl.s <= s1) out.push(sl); } return out; },
+        CHUNK,
+    },
+};
+
 // a new run re-plans the exits (town) the slots steer clear of: ask again
-on("run:start", () => cache.clear());
+on("run:start", () => { cache.clear(); wcache.clear(); });
 
 /** Install on the party service (index.js calls this once). */
 export function install(svc) {
+    svc.worldPlan = worldPlan;
     svc.rng = rng;
     svc.seeded = seeded;
     svc.h01 = h01;
