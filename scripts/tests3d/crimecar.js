@@ -85,7 +85,7 @@ async function body(t, guests) {
     const r = await g(`({ v: ctx.car.vF, t: ctx.time })`);
     tNow = r.t;
     if (tStop == null && r.v <= 0.6) tStop = r.t;
-    if (tStop != null) { if (r.t - tStop > 0.45) break; minV = Math.min(minV, r.v); }
+    if (tStop != null) { minV = Math.min(minV, r.v); if (r.t - tStop > 0.25) break; }      // (well inside the 0.6 s pause, even on a slow machine's big steps)
     await t.frames(1);
   }
   await t.hold(6, 0);
@@ -94,6 +94,7 @@ async function body(t, guests) {
   t.check(`brake held through a stop (from ${v0.toFixed(1)} m/s): it stops there for a moment, no reverse`, v0 > 6 && tStop != null && minV > -0.3, `lowest ${minV.toFixed(2)} m/s in the ${tStop != null ? (tNow - tStop).toFixed(2) : "?"} s after the stop`);
   t.check("…and stays stopped once she lets go (no rolling back)", Math.abs(vAfter) < 0.2, `${vAfter.toFixed(2)} m/s`);
   // a fresh press from a standstill: reverse at once (half a second of game time)
+  for (let i = 0; i < 200 && Math.abs(await g(`ctx.car.vF`)) > 0.05; i++) await t.frames(1);
   const t0 = await g(`ctx.time`);
   await t.hold(6, 1);
   let vRev = 0;
