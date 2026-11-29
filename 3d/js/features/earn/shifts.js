@@ -207,12 +207,24 @@ function chipTick(cur) {
 }
 function clearChip() { if (SH.chip) { SH.chip.remove(); SH.chip = null; SH.chipText = ""; } }
 
+// walking by, a board she hasn't been called from today speaks up once (a bubble over it: in the world, no pop-up)
+function callout() {
+    if (!onFoot() || !left() || !ctx.foot.say) return;
+    const p = ctx.foot.pos, L = ledger(); L.called = L.called || [];
+    for (const [id, s] of SH.signs) {
+        if (L.called.includes(id) || !left(id) || Math.hypot(s.at.x - p.x, s.at.z - p.z) > SHIFT.callout) continue;
+        L.called.push(id); saveSoon();
+        ctx.foot.say(s.g.children[1] || s.g, `${SHIFTS[id].emoji} ${SHIFT.calls[Math.floor(Math.random() * SHIFT.calls.length)]}`, 3.2);
+        emit("earn:callout", { id });
+        return;
+    }
+}
 hook("hud", dt => {
     // the signs follow the town she's in
     const tid = live() && inTown() ? townId() : null;
     if (tid !== SH.town) { if (tid) buildSigns(); else dropSigns(); }
     const cur = SH.cur;
-    if (!cur) return;
+    if (!cur) { callout(); return; }
     const S = SHIFTS[cur.id];
     if (!live()) return void end(null);
     if (townId() !== cur.town) return void end("you left town.");
