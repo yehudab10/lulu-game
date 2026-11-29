@@ -719,7 +719,15 @@ box / fence / phone booth lies there — no more shrink-out — until a city tru
 the fruit stand: its vendor) · 🚗 **parked** (a town car she shoved: its owner walks up and eases it back into its spot —
 in Midwood two neighbours watch; back in the merge at until) · 🍂 **leaves** (a burst raked pile: the neighbour rakes it
 again, complaining). Keys: street props `sp:<chunk>:<i>` (`streets/props.js`), parked cars `pk:<town>:<i>`
-(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). **Round 2** (each registered by the feature that owns
+(`town/parked.js`), leaf piles `lf:<town>:<lx>:<lz>` (`life/puddles.js`). **One town on every lap (`ci/lapkeys`):** a town
+stands where its interchange copy is — the same turn on every lap (the bends repeat), a lap's shift away (~15 km) — so
+anything shared INSIDE a town is kept in the town's own frame and placed per screen: a town record's `at` is
+`{ town, lx, lz, lh, park: { lx, lz, lh } }` (`ctx.repairs.pt(p, town)` → world on this screen; a record for a town she's
+not in is far away — never drawn, still fixed at until). Already town-local: the shared life (`town/shared.js`), the
+crowd's rings, the loop cars, door ids (`town:lx:lz`), parked-car keys, multiplayer's position in a town (an offset from
+the town's origin — right because the turn is the same on every lap). Test `scripts/tests3d/townlaps.js` (two pages a
+lap apart in Midwood: life, walkers, doors, parked spots, the drawn stranger, a repair crew — all at the same town-local
+spots; + driving in from the ramp: every minivan seen from it is a loop car right there). **Round 2** (each registered by the feature that owns
 the thing, on boot): 🛒 **cart** (`crime/cart.js`: left out in the street it no longer rolls home by itself — the shop's
 stock boy comes out of the door, rights it and wheels it home in front of him, `step`), 🅿️ **parkgone** (`repairs/
 recipes.js` + `town/parked.js` › `restoreTaken`: a parked car she drove off in leaves an empty spot — kept empty on a
