@@ -1508,7 +1508,7 @@ function updateChase(dt) {
     // 🙅‍♀️ close in, he LUNGES (a tell, then a dive) — a roll started inside it makes him sprawl (./lunge.js, ci/roll)
     if (stunned || ch.sprayed) { if (ch.lg) { ch.lg = 0; lungeClear(ch); } }
     else if (lungeTick(F, ch, dt, Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z), () => caught())) {
-        if (F.chase === ch) ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z);
+        if (F && F.chase === ch) ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z);
         return;
     }
     const speed = stunned ? 0 : Math.min(6.9, 6.0 + F.level * 0.06);

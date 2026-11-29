@@ -120,10 +120,22 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "interior" && ${R.replace("ctx", "__lulu3d.ctx")} && ${R.replace("ctx", "__lulu3d.ctx")}.res.length > 0`, "inside the house", 60000)) return;
       await t.frames(20);
       const vis = () => t.L(`(() => { const b = document.getElementById("tx_homesRoll"); return !!b && getComputedStyle(b).display !== "none"; })()`);
-      await t.L(`document.body.classList.add("touch")`);
-      await t.frames(2);
-      t.check("sneaking: the 🤸 ROLL touch button is there", await vis());
-      await t.L(`document.body.classList.remove("touch")`);
+      // a phone, upright and sideways: the room's touch buttons (✋ · 🚪 · 🤫 · 🤸 …) all on screen, none on another, none on the stick
+      const fit = () => t.L(`(() => { const W = innerWidth, H = innerHeight, bs = [...document.querySelectorAll("#touchExtra button, #stickBase")].filter(e => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 4).map(e => { const r = e.getBoundingClientRect(); return { id: e.id, l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+        const off = bs.filter(a => a.l < -1 || a.t < -1 || a.r > W + 1 || a.b > H + 1).map(a => a.id), over = [];
+        for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i], b = bs[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) over.push(a.id + "×" + b.id); }
+        return { n: bs.length, ids: bs.map(a => a.id), off, over }; })()`);
+      for (const [w, h, lbl] of [[390, 844, "upright"], [844, 390, "sideways"]]) {
+        await t.page.setViewportSize({ width: w, height: h });
+        await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+        await t.frames(6);
+        const f = await fit();
+        t.check(`phone ${lbl}: the 🤸 ROLL button shows while sneaking, every room button on screen, none overlapping`, (await vis()) && f.ids.includes("tx_homesRoll") && !f.off.length && !f.over.length, JSON.stringify(f));
+        await t.shot(`house-phone-${lbl}`);
+      }
+      await t.page.setViewportSize({ width: 1280, height: 720 });
+      await t.L(`(() => { const e = new Event("gamepadconnected"); e.gamepad = window.__pad; window.dispatchEvent(e); return 0; })()`);
+      await t.frames(4);
       const who = (await g(`${R}.res.find(r => ["bubbe", "dad", "mom", "boy", "girl"].includes(r.kind) && !r.sleep && !r.friendly)`)) || (await g(`${R}.res[0]`));
       const W = JSON.stringify(who.kind);
       // freeze him where he stands (no routine walking off mid-test)
@@ -136,17 +148,30 @@ module.exports = {
       t.check(`standing in ${who.kind}'s look: the meter rises`, stood > 0, String(stood));
       // the same spot, rolling sideways across his look: nothing
       await g(pin);
-      await g(`ctx.homes.debug.near(${W}, 2.2)`);
-      await t.stick(1, 0);
+      // (no stick: she rolls the way she faces — across his line of sight, not into him)
+      // (a clear spot 2.2 m from him with a clear 2.5 m lane across his look; he turns to face her)
+      const placed = await g(`(() => { const c = ctx.homes.debug.VISIT.cur, rt = c.rt, r = c.V.res.find(q => q.kind === ${W}), o = rt.lulu.obj, q = r.p.obj.position, B = rt.bounds;
+        const free = (x, z) => x > B.x0 + 0.5 && x < B.x1 - 0.5 && z > B.z0 + 0.5 && z < B.z1 - 0.5 && !rt.cols.some(k => k.on && x > k.x0 - 0.45 && x < k.x1 + 0.45 && z > k.z0 - 0.45 && z < k.z1 + 0.45)
+          && !c.V.res.some(k => k !== r && Math.hypot(k.p.obj.position.x - x, k.p.obj.position.z - z) < 2.6);
+        for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, x = q.x + Math.sin(a) * 2.2, z = q.z + Math.cos(a) * 2.2;
+          if (!free(x, z)) continue;
+          for (const sd of [1, -1]) { const px = Math.cos(a) * sd, pz = -Math.sin(a) * sd; let ok = true;
+            for (let k = 0.5; k <= 2.5 && ok; k += 0.5) ok = free(x + px * k, z + pz * k);
+            if (!ok) continue;
+            o.position.set(x, o.position.y, z); o.rotation.y = Math.atan2(px, pz); rt.vel.x = rt.vel.z = 0; r.p.obj.rotation.y = a; return { a: +a.toFixed(2), d: 2.2 }; } }
+        return null; })()`);
+      if (!t.check("(a clear spot in his look to roll across)", !!placed)) return;
       await t.tap(2);
-      await t.stick(0, 0);
       const r1 = await g(`${R}.roll`);
       t.check("□ while sneaking → a quiet roll", !!r1, JSON.stringify(r1));
-      await t.frames(3);
-      await t.shot("house-roll");
-      const mid = await g(`${R}.res.find(r => r.kind === ${W}).meter`);
-      await t.until(`!__lulu3d.ctx.homes.debug.room().roll`, "the house roll ends", 3000);
-      t.check("…mid-roll his look doesn't catch her (the meter stays 0)", mid === 0, String(mid));
+      // every frame of the roll: his meter (he's looking right at where she is)
+      let mid = 0, shot = false;
+      for (let k = 0; k < 30 && await g(`!!${R}.roll`); k++) {
+        mid = Math.max(mid, await g(`${R}.res.find(r => r.kind === ${W}).meter`));
+        if (!shot && k === 2) { shot = true; await t.shot("house-roll"); }
+        await t.frames(1);
+      }
+      t.check("…mid-roll his look doesn't catch her (the meter stays 0 the whole roll)", mid === 0, String(mid));
       const ev = await evs(/homes:roll/);
       t.check("…unseen", ev.length === 1 && /"seen":false/.test(ev[0]), ev.join(" | "));
       // straight away again: the cooldown
@@ -170,17 +195,22 @@ module.exports = {
     // ── 🙅‍♀️ the cop's lunge ──
     await step("lunge", async () => {
       const F = `ctx.foot.debug.F`;
-      const chase = () => g(`${F}.chase && { lg: ${F}.chase.lg || 0, dist: +(${F}.chase.dist || 0).toFixed(2), again: +(${F}.chase.again || 0).toFixed(2) }`);
+      const chase = () => g(`${F} && ${F}.chase && { lg: ${F}.chase.lg || 0, dist: +(${F}.chase.dist || 0).toFixed(2), again: +(${F}.chase.again || 0).toFixed(2) }`);
       const LG = () => t.L(`import("./js/features/foot/lunge.js").then(m => Object.assign({}, m.LG))`);
+      // (the pictures: the camera behind her, looking at him, a little from above)
+      const look = () => g(`(() => { const F = ${F}; if (!F || !F.chase || !ctx.cam.free) return false; const o = F.chase.p.obj.position; ctx.cam.free.yaw = Math.atan2(o.x - F.pos.x, o.z - F.pos.z) + 0.5; ctx.cam.free.pitch = 0.35; return true; })()`);
+      const wind0 = await t.L(`import("./js/features/foot/lunge.js").then(m => { const w = m.LUNGE.wind; m.LUNGE.wind = 3; return w; })`);   // (held for the picture)
       await g(`(ctx.foot.debug.F.chaseCool = 0, true)`);
       await g(`(() => { const p = ctx.foot.pos; return ctx.foot.startChase({ x: p.x + 5, z: p.z + 1 }); })()`);
       if (!await t.until(`!!__lulu3d.ctx.foot.debug.F.chase`, "a cop on her tail", 10000)) return;
       // she stands: he closes in and LUNGES — the tell
       if (!await t.until(`__lulu3d.ctx.foot.debug.F.chase && __lulu3d.ctx.foot.debug.F.chase.lg === 1`, "he winds up to grab", 8000)) return;
+      await t.frames(8);
       const tell = await t.L(`(document.querySelector(".foot-chase") || {}).textContent || ""`);
-      t.check("the tell: the chase box says ROLL while he winds up", /grabbing.*ROLL/i.test(tell), tell);
-      await t.frames(2);
+      t.check("the tell: the chase box says ROLL while he winds up (+ he leans back)", /grabbing.*ROLL/i.test(tell) && (await g(`${F}.chase.p.obj.rotation.x`)) < -0.2, tell);
+      await look(); await t.frames(2);
       await t.shot("lunge-tell");
+      await t.L(`import("./js/features/foot/lunge.js").then(m => { m.LUNGE.wind = ${wind0}; })`);
       await face(...(await g(`(() => { const o = ${F}.chase.p.obj.position, p = ctx.foot.pos; return [p.x + (p.x - o.x), p.z + (p.z - o.z) + 3]; })()`)));
       await t.tap(2);
       if (!await t.until(`__lulu3d.ctx.foot.debug.F.chase && __lulu3d.ctx.foot.debug.F.chase.lg === 3`, "a roll in his lunge: he sprawls", 4000)) {
@@ -188,6 +218,7 @@ module.exports = {
         return;
       }
       await t.frames(6);
+      await look(); await t.frames(2);
       await t.shot("cop-sprawl");
       const s = await g(`({ st: L3.state, stars: !!${F}.chase.p.obj.getObjectByName("lungeStars"), x: +${F}.chase.p.obj.rotation.x.toFixed(2), q: ${M}.save.q.dodge || 0 })`);
       t.check("🙅‍♀️ DODGED: he's face-down with stars, she's still free", s.st === "footRun" && s.stars && s.x > 1 && s.q >= 1, JSON.stringify(s));
@@ -200,20 +231,21 @@ module.exports = {
       t.check("…up again, and he won't fall for it again for a while", up && up.again > 3 && !(await g(`!!${F}.chase.p.obj.getObjectByName("lungeStars")`)), JSON.stringify(up));
 
       // roll-spam: a roll that's already running when he winds up doesn't count
-      await g(`(${F}.chase.again = 0, ${F}.chase.lgCool = 0, true)`);
+      await g(`(${F}.chase.again = 99, true)`);      // (held off until her roll is going)
       const lg0 = await LG();
       await face(...(await g(`(() => { const o = ${F}.chase.p.obj.position, p = ctx.foot.pos; return [p.x + (p.x - o.x), p.z + (p.z - o.z)]; })()`)));
       await t.tap(2);
-      await g(`(() => { const o = ${F}.chase.p.obj.position, p = ctx.foot.pos, h = ${F}.lulu.obj.rotation.y; o.x = p.x + Math.sin(h) * 2.0; o.z = p.z + Math.cos(h) * 2.0; return true; })()`);
+      // (he's put right behind her mid-roll: he winds up while her roll is already going)
+      await g(`(() => { const o = ${F}.chase.p.obj.position, p = ctx.foot.pos, h = ${F}.lulu.obj.rotation.y; o.x = p.x - Math.sin(h) * 1.8; o.z = p.z - Math.cos(h) * 1.8; ${F}.chase.again = 0; ${F}.chase.lgCool = 0; return true; })()`);
       await t.until(`__lulu3d.ctx.foot.debug.F.chase && __lulu3d.ctx.foot.debug.F.chase.lg >= 1`, "he lunges mid-roll", 3000);
-      await t.until(`!__lulu3d.ctx.foot.debug.F.chase || __lulu3d.ctx.foot.debug.F.chase.lg === 4 || __lulu3d.ctx.foot.debug.F.chase.lg === 3 || __lulu3d.state !== "footRun"`, "his lunge ends", 3000);
+      await t.until(`(() => { const F = __lulu3d.ctx.foot.debug.F; return !F || !F.chase || F.chase.lg >= 3 || __lulu3d.state !== "footRun"; })()`, "his lunge ends", 3000);
       const lg1 = await LG(), c1 = await chase();
       t.check("a roll that started BEFORE his lunge doesn't trip him", lg1.dodged === lg0.dodged, JSON.stringify({ lg0, lg1, c1 }));
 
       // standing still: caught (the chase stays losable)
-      await g(`(() => { const F = ${F}; if (F.chase) { F.chase.again = 0; F.chase.lgCool = 0; } return true; })()`);
-      await t.until(`__lulu3d.state !== "footRun" || !__lulu3d.ctx.foot.debug.F || !__lulu3d.ctx.foot.debug.F.chase`, "standing still, he catches her", 15000);
-      const arrested = (await evs(/law:arrest/)).length > 0, lg2 = await LG();
+      await g(`(() => { const F = ${F}; if (F && F.chase) { F.chase.again = 0; F.chase.lgCool = 0; } return true; })()`);
+      await t.until(`(() => { const F = __lulu3d.ctx.foot.debug.F; return __lulu3d.state !== "footRun" || !F || !F.chase; })()`, "standing still, he catches her", 15000);
+      const arrested = (await evs(/law:arrest/)).length > 0 || /arrest/i.test(await g(`L3.state`)), lg2 = await LG();
       t.check("…standing still she's caught all the same (by the lunge or the old touch)", arrested, JSON.stringify({ lg2, st: await g(`L3.state`) }));
     });
   },

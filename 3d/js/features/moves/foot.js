@@ -109,7 +109,7 @@ function begin(F) {
     dx /= l; dz /= l;
     M.F = F;
     M.dx = dx; M.dz = dz; M.t = 0; M.ole = false; M.yaw = Math.atan2(dx, dz);
-    M.tackled = false; M.splashed = false; M.splashT = 0;
+    M.tackled = false; M.splashed = false; M.splashT = 0; M.dodged = false;
     const o = F.lulu.obj;
     M.baseScale = o.scale.y;
     const running = sp > FOOT.runV || input.boost || (input.device === "gamepad" && input.throttle > 0.5) || (touch() && Math.hypot(input.moveX, input.moveY) > 0.9);
@@ -240,9 +240,10 @@ function finish(F) {
     M.on = false; M.F = null;
     const G = ctx.G;
     G.invT = Math.max(G.invT || 0, 0.25);       // a breath to get clear of a bumper
-    const name = M.kind === "vault" ? "🧗‍♀️ VAULT!" : M.kind === "slide" ? "🏃‍♀️ SLIDE!" : M.landRoll ? "🛬 LANDING ROLL!" : "🤸 ROLL!";
+    // (a move that tripped a cop / tackled a crook keeps THAT name up: its own callout landed mid-move — ci/roll)
+    const name = M.dodged ? "🙅‍♀️ DODGED!" : M.tackled ? "🏈 ROLL TACKLE!" : M.kind === "vault" ? "🧗‍♀️ VAULT!" : M.kind === "slide" ? "🏃‍♀️ SLIDE!" : M.landRoll ? "🛬 LANDING ROLL!" : "🤸 ROLL!";
     M.landRoll = false;
-    addMove(M.kind, M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100, name, { foot: true, color: "#80DEEA" });
+    addMove(M.kind, M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100, name, { foot: true, color: M.dodged || M.tackled ? "gold" : "#80DEEA" });
     if (M.ole) {
         quality("matador");
         addMove("matador", 400, "🐂 MATADOR!", { foot: true, color: "pink" });
@@ -292,6 +293,7 @@ export const footInfo = () => ({ on: M.on, kind: M.kind, n: M.n, tackles: M.tack
 // 🙅‍♀️ a cop's lunge missed because she rolled (features/foot/lunge.js)
 on("foot:dodge", () => {
     M.dodges++;
+    if (M.on) M.dodged = true;
     quality("dodge");
     addMove("dodge", 300, "🙅‍♀️ DODGED!", { foot: true, color: "gold" });
 });

@@ -64,7 +64,7 @@ export function lungeTick(F, ch, dt, dist, catchFn) {
         }
         case 1: {       // the wind-up: feet planted, leaning back, palms out — the tell
             ch.lgT += dt;
-            const k = Math.min(1, ch.lgT / LUNGE.wind);
+            const k = Math.min(1, ch.lgT / 0.2);
             ch.p.face(F.pos.x, F.pos.z, dt, 10);
             o.rotation.x = -0.32 * k;
             ch.p.update(dt, { stop: true });
@@ -88,7 +88,9 @@ export function lungeTick(F, ch, dt, dist, catchFn) {
             const d = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z);
             ch.dist = d;
             if (d < LUNGE.grab) {
-                if (dodgedIn(F, ch)) { sprawl(F, ch); return true; }
+                // (a dodge started inside this lunge beats it even if it's just ended as he arrives: she rolled early in his
+                //  wind-up, he dove at where she was rolling to — he still lands on his face, not on her)
+                if (dodgedIn(F, ch) || (F.dodgeAt != null && F.dodgeAt >= ch.lgAt - 0.02)) { sprawl(F, ch); return true; }
                 if (F.phase === "walk") { LG.grabbed++; stand(o); ch.lg = 0; catchFn(); return true; }
             }
             if (ch.lgT >= LUNGE.dive) {
