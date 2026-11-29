@@ -25,6 +25,7 @@ import { showTitle } from "../../core/screens.js";
 import * as N from "./net.js";
 import * as WC from "./worldclock.js";
 import * as MEMORY from "./memory.js";
+import "./roommem.js";      // (🧠 ctx.roomMemory — a room remembers, golden rule 11 (d))
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
 import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
 import * as U from "./ui.js";

@@ -131,12 +131,31 @@ async function snack(rt) {
     emit("lanes:knish", {});
     rt.bubble(pick(LINES.knish), rv.p.obj, 3);
 }
+// 🧠 somebody brought it back today (ctx.roomMemory — a room note): it's in the case for everyone a while; then Sheldon
+// carries it to the back to polish it (the way back to normal — never a silent reset)
+const ROOM_KEY = "lanes:midwood";
+const sharedTrophy = () => !!(ctx.roomMemory && ctx.roomMemory.recall(ROOM_KEY, "trophy"));
+on("room:mem", ({ room, key, data }) => {
+    const rt = V.rt;
+    if (room !== ROOM_KEY || key !== "trophy" || !rt || rt.disposed || !rt.data.trophy || S.trophy) return;
+    const sh = rt.byId && rt.byId.sheldon;
+    if (data) { rt.data.trophy.visible = true; if (sh) rt.bubble("WHO brought it back?! The 1994 trophy! In MY case!", sh.p.obj, 3.4); }
+});
+on("boot", () => ctx.roomMemory && ctx.roomMemory.onRestore(ROOM_KEY, key => {
+    const rt = V.rt;
+    if (key !== "trophy" || !rt || rt.disposed || !rt.data.trophy || S.trophy) return;
+    const sh = rt.byId && rt.byId.sheldon;
+    if (sh) rt.bubble("*Sheldon carries the trophy to the back. To polish it. Again.*", sh.p.obj, 3.4);
+    setTimeout(() => { if (!rt.disposed && !S.trophy && !sharedTrophy()) rt.data.trophy.visible = false; }, 2500);
+}));
 async function trophyCase(rt) {
     const sh = rt.byId.sheldon;
     if (hasTrophy() && !S.trophy) {
         if (!takeTrophy()) return;
         S.trophy = true; saveSoon();
         rt.data.trophy.visible = true;
+        // 🧠 the alley remembers (golden rule 11 (d)): for half an hour everyone who walks in sees it back in the case
+        if (ctx.roomMemory) ctx.roomMemory.remember(ROOM_KEY, "trophy", { back: 1 }, { mins: 30 });
         rt.burst({ x: CASE.x + 0.4, y: 1.6, z: CASE.z }, ["#FFD54F", "#FFFFFF", "#FF4F9A"], 18, 2.2, 0.06);
         tone(523, 0.12, "triangle", 0.1); tone(659, 0.12, "triangle", 0.1, 0, 0.13); tone(784, 0.3, "triangle", 0.1, 0, 0.26);
         emit("stat", { id: "lanesTrophy", n: 1 });
@@ -161,7 +180,7 @@ async function shimmyTalk(rt) {
 // ── the room's own setup (room.js builds the place; this adds the people + the spots) ──
 V.build = rt => {
     G.game = null; G.joining = false; G.done = false; LG.streak = 0;
-    rt.data.trophy.visible = !!S.trophy;
+    rt.data.trophy.visible = !!S.trophy || sharedTrophy();
     const now = LG.force.when || when();
     const house = addHouse(rt, now);
     // Shimmy hangs around by lane 1 (league night: he's watching from the bench)
