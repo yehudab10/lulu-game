@@ -66,8 +66,8 @@ async function body(t, guests) {
   t.check("guest: the host's front says ✋ 👀 LOOK ROUND <host>'S SHOP", /LOOK ROUND/.test(lab), lab + " " + JSON.stringify(why));
   await A.game(`(ctx.playershops.debug.enterShop(ctx.playershops.debug.frontById(${FJ}), "visit", ctx.playershops.debug.SHOP_PARTY.cache.find(x => x.id === ${FJ})), true)`);
   if (await A.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "guest inside the host's shop", 30000)) {
-    const R = await A.game(`(() => { const r = window.__interiors.room; return { hots: r.hots.map(h => h.id), goods: r.data.V.slots.length }; })()`);
-    t.check("inside: her shelves as she stocked them (one stack of kugel)", R.goods === 1, JSON.stringify(R));
+    const R = await A.game(`(() => { const r = window.__interiors.room; return { hots: r.hots.map(h => h.id), goods: (ctx.playershops.look.stats() || {}).units || 0 }; })()`);
+    t.check("inside: her shelves as she stocked them (one stack of 4 kugel, as models)", R.goods === 4, JSON.stringify(R));
     t.check("…no keys for the guest", !R.hots.includes("keys"), JSON.stringify(R.hots));
     await A.game(`(window.__interiors.room.leave(), true)`);
     await A.until(`ctx.state === "footRun"`, "guest out", 15000);
