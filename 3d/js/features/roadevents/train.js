@@ -17,7 +17,10 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { PAY, ENGINEER_LINES } from "./config.js";
 import { defineEvent, inc, count } from "./state.js";
+import { LAP } from "../../world.js";
 import { K, need, pt, place, rnd, rint, pick, clamp, claimSlot, reserve, makePiece, cloneOwn, findNodes, blockers, bubble, sfx, stat, roadPaint, builtEnd, loop, copWitness, models, cloneWithColors } from "./common.js";
+/** The smashed gate arms waiting for the railroad's crew (repairs' "gatearm" recipe — shared.js): key → put a new arm on. */
+export const GATE_FIX = new Map();
 
 const TRAIN_V = 24;            // m/s
 const HALF_W = 1.55;           // train half width
@@ -299,7 +302,20 @@ export async function spawnTrain(opts = {}) {
     };
     function smashGate(sg) {
         sg.smashed = true;
-        const arm = sg.arm;
+        const arm = sg.arm, pivot = arm.parent, p0 = arm.position.clone(), q0 = arm.quaternion.clone(), sc0 = arm.scale.clone();
+        // 🔧 a way back to normal (features/repairs): the railroad's van comes and fits a new arm — not a silent reset
+        if (ctx.repairs && ctx.repairs.damage && ctx.enabled("repairs")) {
+            const lapS = ((Math.round(sg.s) % LAP) + LAP) % LAP, key = "ga:" + lapS + ":" + (sg.d > 0 ? "r" : "l");
+            GATE_FIX.set(key, () => {
+                if (!pivot || !models[K("rail_arm")]) return;
+                const fresh = cloneWithColors(models[K("rail_arm")]);
+                fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.scale.copy(sc0);
+                fresh.traverse(o => { if (o.isMesh && o.material.name === "LampA" && sg.mats) o.material = sg.mats.LampA; });
+                pivot.add(fresh);
+                sg.arm = fresh; sg.smashed = false;
+            });
+            try { ctx.repairs.damage("gatearm", key, { s: lapS, d: sg.d }, {}); } catch (e) { console.error("[roadevents] gate repair", e); }
+        }
         const wp = arm.getWorldPosition(new THREE.Vector3()), wq = arm.getWorldQuaternion(new THREE.Quaternion());
         arm.parent.remove(arm);
         arm.position.copy(wp); arm.quaternion.copy(wq);

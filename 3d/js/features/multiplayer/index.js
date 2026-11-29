@@ -341,23 +341,28 @@ export function setOnline(on) {
 function encounterCars() {
     const car = ctx.car, tr = ctx.traffic;
     if (!car || !tr || !car.pos) return null;
-    const list = [];
+    const list = [], px = car.pos.x, pz = car.pos.z;
+    const push = (kind, x, z, h) => { const dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz; if (d2 < 110 * 110 && Number.isFinite(dx) && Number.isFinite(dz) && Number.isFinite(h)) list.push({ kind, dx, dz, h, d2 }); };
     for (const c of tr.cars) {
-        const D = c.data || {};
-        if (D.party || D.partyClaim || D.law || D.spawned) continue;
-        const ki = N.ENC_KINDS.indexOf(c.kind);
-        if (ki < 0 || (c.kind === "cop" && !(D.underworld || D.heist))) continue;
-        const dx = c.x - car.pos.x, dz = c.z - car.pos.z, d2 = dx * dx + dz * dz;
-        if (d2 < 110 * 110 && Number.isFinite(dx) && Number.isFinite(c.h)) list.push({ ki, dx, dz, h: c.h, d2 });
+        const D = c.data || {}, reg = N.ENC_REG.get(c.kind);
+        if (!reg || !reg.traffic || D.party || D.partyClaim || D.law || D.spawned || (reg.only && !reg.only(D))) continue;
+        push(c.kind, c.x, c.z, c.h);
+    }
+    for (const [kind, reg] of N.ENC_REG) {
+        if (!reg.source) continue;
+        let out = null;
+        try { out = reg.source(); } catch (e) { out = null; }
+        if (Array.isArray(out)) for (const o of out.slice(0, 3)) if (o) push(kind, o.x, o.z, o.h || 0);
     }
     if (!list.length) return null;
     list.sort((a, b) => a.d2 - b.d2);
     const out = [];
-    for (const e of list.slice(0, 3)) out.push(e.ki, Math.round(e.dx * 10), Math.round(e.dz * 10), Math.round((((e.h % 6.2832) + 6.2832) % 6.2832) * 100));
+    for (const e of list.slice(0, 3)) out.push(e.kind, Math.round(e.dx * 10), Math.round(e.dz * 10), Math.round((((e.h % 6.2832) + 6.2832) % 6.2832) * 100));
     return out;
 }
 ctx.mp.setOnline = setOnline;
-ctx.mp.encDebug = encDebug;             // (tests: the other players' encounter puppets drawn here)
+ctx.mp.encDebug = encDebug;
+ctx.mp.showMine = N.showMine;           // (any feature: show her business to the players near her — net.js)             // (tests: the other players' encounter puppets drawn here)
 ctx.mp.peersIn = N.peersIn;
 // 🌍 One sky for everyone online (ci/friends, the world clock's client half): the Cruise day + weather from the relay's
 // clock and one world seed — every player on the road sees the same time of day and the same rain, in a group or not.

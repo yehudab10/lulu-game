@@ -490,7 +490,7 @@ function sendState() {
     if (me.hn) d.hn = me.hn;
     if (me.cl) d.cl = me.cl;                          // (her world claims still standing — party/index.js worldClaimList)
     if (me.ch) d.ch = me.ch;                          // (a police chase: her heat — the cops on her tail are drawn by each screen)
-    if (me.ec) d.ec = me.ec;                          // (her encounter's cars near her — ENC_KINDS index, dx×10, dz×10, heading×100 — ≤ 3)
+    if (me.ec) d.ec = me.ec;                          // (her business near her — a registered kind, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
     if (me.in) d.in = me.in;
     if (me.hi) d.hi = me.hi;                          // (what's in her hand on foot / worn on her head — houseitems ids)
@@ -759,16 +759,29 @@ export function scoresList() {
 /** Where a peer is relative to me, in 2D px of road (+ ahead). A 3D rider's exact place wins over the 2D ring
  *  (no ring aliasing: someone 5 km down the road isn't "here"); a rider in another zone is far away. */
 /** Highway spot `s` on the lap of `near` (the lap repeats: the same lap metre is the same place — ci/sharedhighway). */
-// 🎭 SHARED EVERYTHING (step B): the cars of an encounter built around ONE player — a road-rager, gang cars, the crooked cop on
-// the shoulder, a robbery's getaway car + its cops, the cab job's "follow that car", Avigail's coupe — ride on her update as
-// puppets for whoever's near (ghosts.js encTick): where they are relative to her, nothing else. Harmless (scenery: no
-// collisions, no rewards for anyone else), and only a fixed list of kinds (old copies ignore the field; never free text).
-export const ENC_KINDS = ["underworld_rager", "underworld_gangcar", "heist_getaway", "hustle_mark", "avigail", "cop"];
+// 🎭 HER BUSINESS, SHOWN (shared everything step B): the things built around ONE player — a road-rager, gang cars, a
+// crooked cop, a getaway car, the cab job's mark, Avigail's coupe; Tuvia's tow truck, a job in progress, a crime for two…
+// — ride on her update as `d.ec`: ≤ 3 × [kind, dx×10, dz×10, heading×100] relative to her, the nearest within 110 m.
+// Whoever's near draws them as puppets (ghosts.js encTick): scenery — no collisions, nothing to earn, nothing a stranger
+// can steer. A kind must be REGISTERED (the same name on every screen; an unknown one is skipped, never drawn):
+//   ctx.mp.showMine(kind, { model?, colors?, bar?, traffic?, source? })
+//     traffic: true → her own ctx.traffic cars of that kind are shown (not shared / claimed / law's / spawner cars)
+//     source() → [{ x, z, h }] for things that aren't traffic cars (a tow truck on a hook, a job's prop…)
+//     model / colors → what the puppet is (default: the traffic kind's model); bar: true → a flashing light bar
+export const ENC_REG = new Map();
+export function showMine(kind, def = {}) {
+    if (typeof kind !== "string" || !/^[a-z0-9_]{1,24}$/.test(kind) || ENC_REG.size >= 40) return false;
+    ENC_REG.set(kind, Object.assign({ traffic: !def.source }, def));
+    return true;
+}
+for (const k of ["underworld_rager", "underworld_gangcar", "heist_getaway", "hustle_mark", "avigail"]) showMine(k, { traffic: true });
+showMine("cop", { traffic: true, bar: true, only: D => !!(D.underworld || D.heist) });     // (only underworld / heist cops: law's own units are d.ch's)
 export function validEc(ec) {
     if (!Array.isArray(ec) || !ec.length || ec.length > 12 || ec.length % 4) return null;
-    for (let i = 0; i < ec.length; i++) if (!Number.isInteger(ec[i])) return null;
     for (let i = 0; i < ec.length; i += 4) {
-        if (ec[i] < 0 || ec[i] >= ENC_KINDS.length || Math.abs(ec[i + 1]) > 1200 || Math.abs(ec[i + 2]) > 1200 || ec[i + 3] < 0 || ec[i + 3] > 700) return null;
+        if (typeof ec[i] !== "string" || !/^[a-z0-9_]{1,24}$/.test(ec[i])) return null;
+        for (let j = 1; j < 4; j++) if (!Number.isInteger(ec[i + j])) return null;
+        if (Math.abs(ec[i + 1]) > 1200 || Math.abs(ec[i + 2]) > 1200 || ec[i + 3] < 0 || ec[i + 3] > 700) return null;
     }
     return ec;
 }

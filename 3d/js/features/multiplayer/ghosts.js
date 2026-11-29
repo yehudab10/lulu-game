@@ -13,7 +13,7 @@ import { ctx } from "../../core/ctx.js";
 import { models, registerModels, ensureModels, cloneWithColors, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
-import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M, lapNear, ENC_KINDS } from "./net.js";
+import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M, lapNear, ENC_REG } from "./net.js";
 import { kindSpec } from "../../traffic.js";
 import { nameSprite } from "../parking/lot.js";
 import { CarVisual, NameTag, Bubble, personKey, carHairKey, LOOKS, poseWalker, decorOk, decorReady } from "../party/remote.js";
@@ -386,12 +386,14 @@ function chaseTick(dt, show) {
 // (no collisions, nothing to earn: her business). ≤ ENC_MAX puppets for the nearest players (one baked draw each).
 const ENC = new Map(), ENC_MAX = 4;
 function encPuppet(kind) {
-    const sp = kindSpec(kind), mk = kind === "cop" ? "cop" : (sp && sp.model) || kind;
+    const reg = ENC_REG.get(kind);
+    if (!reg) return null;                         // (a kind this copy doesn't know: never drawn)
+    const sp = kindSpec(kind), mk = reg.model || (kind === "cop" ? "cop" : (sp && sp.model) || kind);
     if (!models[mk]) { ensureModels([mk]).catch(() => { }); return null; }
-    const src = cloneWithColors(models[mk], sp && sp.colors);
+    const src = cloneWithColors(models[mk], reg.colors || (sp && sp.colors));
     const obj = new THREE.Group();
     obj.add(bakedRide(src, "enc:" + kind) || src);
-    const bar = kind === "cop" && ctx.law && ctx.law.lightBar ? ctx.law.lightBar(obj) : null;
+    const bar = reg.bar && ctx.law && ctx.law.lightBar ? ctx.law.lightBar(obj) : null;
     ctx.scene.add(obj);
     return { obj, bar, kind, placed: false, seen: 0 };
 }
@@ -406,7 +408,8 @@ function encTick(dt, show) {
     want.sort((a, b) => a.d - b.d);
     const keep = new Set();
     for (const w of want.slice(0, ENC_MAX)) {
-        const kind = ENC_KINDS[w.e[0]];
+        const kind = w.e[0];
+        if (!ENC_REG.has(kind)) continue;
         let P = ENC.get(w.key);
         if (P && P.kind !== kind) { P.obj.removeFromParent(); ENC.delete(w.key); P = null; }
         if (!P) { P = encPuppet(kind); if (!P) continue; ENC.set(w.key, P); }
