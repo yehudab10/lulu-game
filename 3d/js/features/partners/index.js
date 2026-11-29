@@ -55,7 +55,10 @@ function payShare(kind, n, withUid, extra = "") {
     if (kind === "ring") { if (R.ring >= J.perRun) cut = 0; else R.ring++; }
     if (cut > 0) { addCoins(cut, "partners:" + kind); S.coins += cut; }
     S.jobs++; saveSoon();
-    H.toast(`🔗 ${J.name}${extra} — with ${nameOf(withUid)}${cut > 0 ? ` · +${cut} 💰 (your half)` : ""}`, "gold", { prio: 3, key: "partners" });
+    // (ONE line: law's "🔗 PARTNERS IN CRIME" toast lands in the same moment for the same job — it stands down for this
+    //  one (ctx.partners.recentJob), so a phone shows one readable line instead of two cut-off ones; ci/crimefix)
+    R.jobAt = performance.now();
+    H.toast(`🔗 ${J.name}${extra} with ${nameOf(withUid)}${cut > 0 ? ` · +${cut} 💰 (your half)` : ""} · partners now`, "gold", { prio: 3, key: "partners" });
     emit("partners:job", { kind, with: withUid, coins: cut });
     emit("stat", { id: "partnerJobs", n: 1 });
     return cut;
@@ -205,6 +208,8 @@ function frame() {
 requestAnimationFrame(frame);
 
 ctx.partners = {
+    /** A crime for two just paid (≤ 4 s ago): law's crew toast stands down (its line would be the second pop-up). */
+    recentJob: () => !!R.jobAt && performance.now() - R.jobAt < 4000,
     PAY, TUNE,
     /** homes' door menu: ring the bell of house `key` to cover for the friend sneaking around inside. → bool */
     ring: key => ring(key),

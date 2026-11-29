@@ -15,7 +15,7 @@
 // the hats are InstancedMeshes; ≤ 10 people rigs, hidden beyond 36 m.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, emit, on } from "../../core/ctx.js";
 import { worldNow } from "../storefronts/hours.js";
 import { store, saveSoon } from "../../core/save.js";
 import { textPlane } from "../../core/sets.js";
@@ -86,6 +86,7 @@ const SEATX = [-1.95, -0.65, 0.65, 1.95];
 
 // ── build ────────────────────────────────────────────────────────────────
 function build(rt) {
+    ROOM.rt = rt;
     const P = rt.data.P = plan();
     const V = rt.data.V = { P, t: 0, beat: 0, beats: {}, front: 0, in: false, settled: false, mem: [], walkers: [], vape: 0, nod: 0, stats: { staring: 0, buried: 0 }, lunch: !!SAVE.lunch, pop: [], said: pool(["Whoa. It's… a lot of hats.", "Okay. Big building. Very… brown. Everyone's very busy.", "Walk in like you belong. Walk in like you belong."]) };
     rt.root.visible = false;
@@ -308,11 +309,12 @@ function standers(P, rnd) {
 // ── the five beats ───────────────────────────────────────────────────────
 function say(rt, id, text, secs = 2.6) { const r = rt.byId[id]; if (r && r.p.obj.visible) rt.bubble(text, r.p.obj, secs); }
 function waveTick(rt, V, dt) {
+    if (V.guest) return guestTick(rt, V, dt);             // (the room is reacting to SOMEONE ELSE walking in: her own beats wait)
     const L = rt.lulu.obj.position, P = V.P;
     // (ci/yeshiva2: it used to start only once she was IN the beis, at seats 5–16 m off to the sides — on a phone you
     //  barely saw it. Now the hush starts a step inside the front door and spreads out from HER through the lobby, the
     //  colonnade and down the whole hall: every head turns to look, then snaps down into the Gemara as it passes.)
-    if (!V.in && L.z < ZF - 2.4 && !V.settled) { V.in = true; V.front = 0; }
+    if (!V.in && L.z < ZF - 2.4 && !V.settled) { V.in = true; V.front = 0; shareWave(V); }
     if (V.in) V.front += dt * 8.5;
     if (V.in && !V.settled) HUM.level(V.front > 6 ? 0.14 : 1 - V.front / 7);
     // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
@@ -373,6 +375,81 @@ async function mashgiachAsks(rt, V) {
     } finally { rt.busy = false; }
 }
 const L2 = rt => rt.lulu.obj.position;
+
+// ── 👀 the wave is seen by EVERYONE in the room (ci/yeshivawave — the owner: "every single aspect is multiplayer viewable")
+// When she walks in, ONE small reliable event (multiplayer's ctx.mp.event; the relay keeps it 20 s for late joiners) says
+// so, stamped on the shared world clock. Every other screen whose player is inside the same town's yeshiva runs the
+// same beats for the NEWCOMER — the lobby stops mid-word, the hush rolls out from her, the hall snaps into its books,
+// the mashgiach walks over to HER (not to the one watching), then the room hums back — timed from that world-clock
+// stamp, not from when the event arrived, so both screens hush, snap and recover together. The walker's own entry line
+// and the mashgiach's question stay hers; the watcher only sees them happen. Pays nothing; once per entry.
+const ROOM = { rt: null };
+const GUEST = { snap: 2.2, mash: 7, end: 17, walk: 1.4, late: 18 };          // (s after the newcomer's step inside)
+const zoneNow = () => (ctx.town && ctx.town.active ? ctx.town.id || "" : "");
+const wnow = () => (ctx.worldClock ? ctx.worldClock.now() : Date.now());
+function shareWave(V) {
+    if (V.sent) return;
+    V.sent = true;
+    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ywave", { r: "", z: zoneNow(), t0: Math.round(wnow()) }); } catch (e) { console.error("[yeshiva] share", e); }
+}
+/** Someone else walked in: start the room's reaction to her on my screen (if I'm inside the same yeshiva and calm). */
+export function guestWave(d, peer = null) {
+    const rt = ROOM.rt;
+    if (!rt || rt.disposed || !rt.ready || ctx.state !== "interior" || !d || typeof d.t0 !== "number") return false;
+    if ((d.z || "") !== zoneNow() || (d.r || "") !== "") return false;                 // (another town's / another copy's yeshiva)
+    const pin = peer && peer.in;
+    if (Array.isArray(pin) && pin[0] && pin[0] !== "yeshiva") return false;            // (she's in another room by now)
+    const V = rt.data.V, el = (wnow() - d.t0) / 1000;
+    if (el > GUEST.late || el < -5) return false;                                    // (too old: she's long settled in)
+    if (V.guest || (V.in && !V.settled) || rt.busy || ctx.dialogOpen) return false;   // (my own wave is still on — we walked in together — or one already runs)
+    V.guest = { t0: d.t0, id: peer && peer.id, focus: new THREE.Vector3(0, 0, ZF - 3.4), beat: 0, was: { in: V.in, settled: V.settled, front: V.front } };
+    V.focus = V.guest.focus;
+    V.in = true; V.settled = false; V.front = 0;
+    V.guests = (V.guests || 0) + 1; V.lastGuest = V.guest;
+    return true;
+}
+on("mp:event", e => { try { if (e && e.k === "ywave") guestWave(e.d, e.peer); } catch (err) { console.error("[yeshiva] wave in", err); } });
+
+function guestTick(rt, V, dt) {
+    const G = V.guest, el = Math.max(0, (wnow() - G.t0) / 1000), F = G.focus;
+    // where she is: her published spot in the room when we have it, else walking in from the door at a walking pace
+    const p = G.id != null && ctx.mp && ctx.mp.peerById ? ctx.mp.peerById(G.id) : null, a = p && p.in;
+    if (Array.isArray(a) && a[0] === "yeshiva" && Number.isFinite(a[2]) && Number.isFinite(a[3])) F.set(a[2] / 100, 0, a[3] / 100);
+    else F.set(0, 0, Math.max(ZARCH + 2, ZF - 3.4 - el * GUEST.walk));
+    V.front = el * 8.5;
+    HUM.level(V.front > 6 ? 0.14 : 1 - V.front / 7);
+    if (G.beat < 1) {
+        G.beat = 1;
+        [rt.byId.pizza && rt.byId.pizza.p.obj, AT(SPECIAL.shid), AT(SPECIAL.carguy)].forEach((at, i) => { const w = 0.2 + i * 0.85 - el; if (at && w > -0.5) rt.wait(Math.max(0, w)).then(() => { if (!rt.disposed) rt.bubble(D.BEAT.lobby[i % 3], at, 1.6); }); });
+        if (el < 2.9) rt.wait(2.9 - el).then(() => { if (!rt.disposed && V.guest === G) rt.bubble(pick(D.BEAT.hush), new THREE.Vector3(0, 0.2, ZARCH + 3), 3.0, { size: 1.15 }); });
+    }
+    if (G.beat < 2 && el >= GUEST.snap) { G.beat = 2; rt.bubble(D.BEAT.snap, new THREE.Vector3(0, 0.2, ZARCH - 5), 3.6, { size: 1.35 }); }
+    // the mashgiach goes to the NEWCOMER (her question is hers — here he's just seen walking over and asking)
+    const mg = rt.byId.mash;
+    if (G.beat < 3 && el >= GUEST.mash && mg) {
+        G.beat = 3; mg.stay = null;
+        if (!mg.p.obj.visible) { mg.p.obj.visible = true; mg.p.obj.position.set(2.8, 0, ZARCH + 0.4); }
+        G.mg = true;
+    }
+    if (G.mg && mg && G.beat < 4) {
+        const o = mg.p.obj, dx = F.x - o.position.x, dz = F.z - o.position.z, dd = Math.hypot(dx, dz);
+        if (dd > 2.2) { const st = Math.min(2.6 * dt, dd - 2.0); o.position.x += dx / dd * st; o.position.z += dz / dd * st; o.rotation.y = Math.atan2(dx, dz); mg.pose = { walk: 2.4 }; }
+        else { mg.pose = {}; o.rotation.y = Math.atan2(dx, dz); G.beat = 4; rt.bubble(D.MASHGIACH.hello, o, 3.4); }
+    }
+    // …and the room hums back (or she left: the same)
+    const gone = a && a[0] !== "yeshiva" && el > 3;
+    if (el >= GUEST.end || gone) endGuest(rt, V);
+}
+function endGuest(rt, V) {
+    const G = V.guest;
+    if (!G) return;
+    V.guest = null; V.focus = null;
+    V.in = G.was.in; V.settled = true; V.front = G.was.front;
+    HUM.level(1);
+    const mg = rt.byId.mash;
+    if (mg && mg.p.obj.visible) mg.stay = { x: G.focus.x + 1.4, z: G.focus.z + 1.0 };     // (he stays with the newcomer)
+    V.guestsDone = (V.guestsDone || 0) + 1;
+}
 
 // ── hot-spots (✋ lines) ─────────────────────────────────────────────────
 const pools = {};
@@ -467,10 +544,10 @@ function tick(rt, dt) {
             }
         }
         if (r.path && !r.go) {
-            const hushed = V.in && !V.settled && Math.hypot(o.position.x - L.x, o.position.z - L.z) < 13;
+            const F = V.focus || L, hushed = V.in && !V.settled && Math.hypot(o.position.x - F.x, o.position.z - F.z) < 13;
             if (hushed) {                                       // (frozen: back turned to her, very interested in the nearest pillar)
                 if (!r.froze) { r.froze = true; if (Math.random() < 0.6) rt.bubble(pick(D.BEAT.freeze), o, 2.6); }
-                const want = Math.atan2(o.position.x - L.x, o.position.z - L.z);
+                const want = Math.atan2(o.position.x - F.x, o.position.z - F.z);
                 let dy = want - o.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
                 o.rotation.y += dy * Math.min(1, dt * 5); r.pose = {};
             } else {
@@ -504,7 +581,7 @@ function tick(rt, dt) {
     // pillar guy: stand idle (a quiet bochur at a pillar) until beat 3
 }
 
-export function dispose(rt) { HUM.stop(); /* (the engine frees the set; the instanced meshes + textures were rt.own'd) */ }
+export function dispose(rt) { if (ROOM.rt === rt) ROOM.rt = null; HUM.stop(); /* (the engine frees the set; the instanced meshes + textures were rt.own'd) */ }
 
 export const yeshivaDef = defineInterior({
     id: "yeshiva", name: D.NAMES.name, short: D.NAMES.short, emoji: "🎓", title: D.NAMES.title, tagline: "",

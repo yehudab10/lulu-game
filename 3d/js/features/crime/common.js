@@ -50,10 +50,22 @@ export const inTown = () => !!(ctx.town && ctx.town.active);
 export const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun");
 export const walking = () => onFoot() && ctx.foot.phase === "walk";
 const mode = () => (ctx.G && ctx.G.mode) || "";
-/** Solo first: a Cruise (▶ PLAY) / Story run IN A TOWN, never in a party (partners' crimes for two cover friends), never Dina. */
+/** A Cruise (▶ PLAY) / Story run IN A TOWN, never Dina. With friends (ci/crimefix, the coordinator 2026-11-29): a 🎉
+ *  party's 🏡 Road Trip / 🌍 Free Roam in the world too — never while a party game she's in is on. Each crime is the
+ *  business of whoever started it: her own screen, her own caps + pay (payCapped) + charges (footCrime); friends see the
+ *  moving bits (show.js) and earn / risk nothing — unless they do it together (features/partners' crimes for two). */
+export function partyOk() {
+    const pt = ctx.party;
+    if (!pt || !pt.active || !pt.inWorld) return false;
+    const k = pt.activity && pt.activity.k;
+    if (k !== "trip" && k !== "roam") return false;
+    const ow = ctx.openworld, g = ow && ow.debug && ow.debug.getG ? ow.debug.getG() : null;
+    return !(g && g.ph === "go" && Array.isArray(g.ps) && g.ps.includes(pt.uid));
+}
 export function live() {
-    if (!ctx.enabled(ID) || inParty() || !inTown()) return false;
-    if (!/^(cruise|story)$/.test(mode())) return false;
+    if (!ctx.enabled(ID) || !inTown()) return false;
+    if (inParty()) { if (!partyOk()) return false; }
+    else if (!/^(cruise|story)$/.test(mode())) return false;
     if (ctx.G && ctx.G.tutorial) return false;
     return true;
 }

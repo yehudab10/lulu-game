@@ -26,6 +26,7 @@ import { TUNE, PAY, PROPS, ROBBER_NAMES, STORE_NAMES, ROBBERY } from "./data.js"
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, hold, setChip, setBeacon, fmtM, sfx, confetti, burst, inTown, g, inParty, partyFree } from "./common.js";
 import { PR, bindRobbery, partyTick } from "./party.js";
+import { pubOn, robKey, catchKey, heldByOther, takePlace, holdPlace, dropPlace, split, newPot } from "./public.js";
 
 registerKind("heist_getaway", { len: 4.6, halfW: 0.92, circles: [1.3, -1.3], r: 0.95, mass: 1.3, model: "heistGetaway", paint: false });
 const MODELS = ["heistGetaway", "heistRobber", "heistProps", "copPerson"];
@@ -90,6 +91,7 @@ function townSpot(force = null) {
     for (const n of names) {
         const sp = ctx.town.spot(n);
         if (!sp) continue;
+        if (!force && heldByOther(ctx.town.id, n)) continue;            // 🌐 somebody else's robbery (or heist) is on there
         const d = distTo(sp.x, sp.z), R0 = onFoot() ? T.footR : T.townR;     // (on foot: a door she can run to)
         if (force || (d > R0[0] && d < R0[1])) out.push({ name: n, sp, d });
     }
@@ -114,6 +116,18 @@ export function stage(opts = {}) {
         ev.door = new THREE.Vector3(ts.sp.x, 0, ts.sp.z);
         ev.label = ts.name === "bank" ? bankName() : STORE_NAMES[ts.name] || "the shop";
         ev.trig = true;
+        // 🌐 in the shared world the place is hers while it runs (public.js): a refusal = someone beat her to it → it
+        // quietly never starts; no answer (claims off) → today's rules
+        if (pubOn()) {
+            ev.pot = newPot();
+            ev.lease = { k: robKey(ctx.town.id, ts.name), d: { k: "npc", t: ctx.town.id, s: ts.name, id: ev.id, pot: ev.pot }, ok: false };
+            ev.leaseWait = true;
+            takePlace(ev.lease).then(res => {
+                ev.leaseWait = false;
+                if (res && !res.ok) { ev.lease.refused = true; if (R.ev === ev && ev.phase === "staged") cleanup(); return; }
+                ev.lease.ok = !!(res && res.ok);
+            });
+        }
     } else {
         const s = opts.s || unbuiltAhead(TUNE.robbery.storeAhead);
         ev.storeS = s;
@@ -314,7 +328,7 @@ function onRam(ev, e, by = "") {
     if ((e.impact || 0) < 1.2 || ev.ramT > ctx.time) return;
     ev.ramT = ctx.time + 0.6;
     ev.rams++;
-    if (by) ev.helpers.add(by); else ev.helpers.add("me");
+    if (by) ev.helpers.add(by); else { ev.helpers.add("me"); helped(ev); }
     ev.lastBy = by;
     sfx.pop();
     burst(ev.car.x, 1.0, ev.car.z, 10, 3, [1, 0.85, 0.3], 0.3, 0.6);
@@ -330,6 +344,7 @@ export function friendHit(ev, uid, how) {
 function tackle(ev, by = "") {
     if (R.ev !== ev || ev.phase !== "run" || !ev.robber) return;
     ev.helpers.add(by || "me");
+    if (!by) helped(ev);
     ev.tackled = true;
     const o = ev.robber.obj;
     o.rotation.order = "YXZ";
@@ -345,8 +360,39 @@ function tackle(ev, by = "") {
     foil(ev, "tackle", by);
 }
 
+/** 🌐 She touched it (a ram / a tackle): the claim says so at once — a stranger who catches him now leaves her ⅓. */
+function helped(ev) { if (ev.lease && !ev.lease.d.h) { ev.lease.d.h = 1; holdPlace(ev.lease, true); } }
+/** 🌐 Her own catch in the shared world: first take the catch (the relay says who was first) — a refusal means a
+ *  stranger got him a moment earlier (strangerCaught); no answer (claims off) = hers, as today. */
+function gateCatch(ev, how, by) {
+    if (ev.asking) return;
+    ev.asking = true;
+    const k = catchKey(ev.lease.d.t, ev.lease.d.s, ev.id);
+    const ask = k && ctx.mp && ctx.mp.claim ? ctx.mp.claim(k, "take", { ttl: 60000 }) : Promise.resolve(null);
+    ask.then(res => {
+        ev.asking = false;
+        if (R.ev !== ev || ev.phase === "foiled" || ev.phase === "done") return;
+        if (res && !res.ok) { strangerCaught(ev, res.by); return; }
+        ev.caught = "me";
+        foil(ev, how, by);
+    });
+}
+/** 🌐 Another player caught HER robber (the catch claim's change, or her own refused take). */
+function strangerCaught(ev, by) {
+    if (R.ev !== ev || ev.caught || ev.phase === "foiled" || ev.phase === "done") return;
+    ev.caught = by == null ? "?" : String(by);
+    if (ev.spotRm) { ev.spotRm(); ev.spotRm = null; }
+    foil(ev, "stranger", ev.caught);
+}
+on("mp:claim", e => {
+    const ev = R.ev;
+    if (!ev || !ev.lease || !e || e.mine || e.by == null) return;
+    if (e.k === catchKey(ev.lease.d.t, ev.lease.d.s, ev.id)) strangerCaught(ev, e.by);
+});
+
 function foil(ev, how, by = "") {
     if (ev.phase === "foiled" || ev.phase === "done") return;
+    if (how !== "stranger" && ev.lease && ev.lease.ok && !ev.caught) { gateCatch(ev, how, by); return; }
     ev.phase = "foiled"; ev.t = 0; ev.how = how; ev.by = by;
     if (ev.where === "town" && ev.car && ev.car.data.town) ev.car.data.town.cruise = 0;
     // the robber out of the car (unless he never got in), hands up
@@ -378,6 +424,17 @@ function foil(ev, how, by = "") {
     if (how === "tackle") pay += PAY.tackle;
     pay = Math.round(pay / 5) * 5;
     ev.pay = pay;
+    if (how === "stranger") {
+        // 🌐 another player got him first: her part of the pot (⅓) only if she helped — the catcher's screen pays the rest
+        const part = split(ev.pot || 0, !!(ev.lease && ev.lease.d.h)).owner;
+        ev.pay = part;
+        if (part > 0) addCoins(part, "heist:foilPart");
+        H.banner(`<b>🦸 Somebody caught him first!${part ? ` +${part} 💰` : ""}</b><small>${part ? "your part — you helped" : "another player got there first"} · the cops take it from here</small>`, 3000, { key: "heist:robbery", prio: 3 });
+        if (p) npcSays(p.obj, pick(ROBBERY.foiled).replace("{prop}", ev.prop.name.toLowerCase()), 2.6);
+        R.log.push({ how, pay: part, where: ev.where });
+        emit("heist:robbery", { phase: "foiled", where: ev.where, how, pay: part, clean, by });
+        return;
+    }
     // with friends the reward is SPLIT among the crew that stopped it (never multiplied) — the party's host checks
     // the claim and hands out the shares (heist/party.js); solo it's all hers, as before
     if (inParty()) { PR.foiled(ev, how, pay); if (p) npcSays(p.obj, pick(ROBBERY.foiled).replace("{prop}", ev.prop.name.toLowerCase()), 2.6); emit("heist:robbery", { phase: "foiled", where: ev.where, how, pay, clean, by }); return; }
@@ -417,9 +474,10 @@ function tick(dt) {
             const rel = ev.storeS - ctx.car.s;
             if (rel < -60) { cleanup(); return; }                   // she drove past before it began
             if (ev.trig || rel < T.trigger) begin(ev);
-        } else begin(ev);
+        } else if (!ev.leaseWait || ev.t > 6) begin(ev);           // (🌐 waits for the relay's answer — ≤ 5 s)
         return;
     }
+    if (ev.lease && (ev.phase === "run" || ev.phase === "flee")) holdPlace(ev.lease);
     if (!ev.car || !ctx.traffic.cars.includes(ev.car)) { if (ev.phase !== "done") { ev.phase = "done"; } cleanup(); return; }
     const c = ev.car, gap = distTo(c.x, c.z);
     if (ev.phase === "run") runRobber(dt, ev);
@@ -474,6 +532,7 @@ export function cleanup() {
     setChip(null); setBeacon(null);
     if (!ev) return;
     if (ev.spotRm) { try { ev.spotRm(); } catch (e) { /* */ } }
+    if (ev.lease) dropPlace(ev.lease);
     if (ev.siren) { try { ev.siren.stop(); } catch (e) { /* */ } }
     if (ev.robber && ev.robber.obj.parent) ev.robber.obj.parent.remove(ev.robber.obj);
     if (ev.copPerson && ev.copPerson.obj.parent) ev.copPerson.obj.parent.remove(ev.copPerson.obj);
@@ -518,3 +577,12 @@ hook("runStart", () => { cleanup(); if (R.store && R.store.actor) R.store.alive 
 on("title", () => cleanup());
 export const robberyTick = tick;
 bindRobbery(R, (ev, uid, how) => friendHit(ev, uid, how));
+// 🌐 the robber himself rides on her update too (the getaway car already does: net.js registers heist_getaway) — only
+// while he's out on the pavement with the bag; in the car, the car is what they see
+on("boot", () => {
+    if (ctx.mp && ctx.mp.showMine) ctx.mp.showMine("heist_robber", { model: "heistRobber", source: () => {
+        const ev = R.ev, p = ev && ev.robber;
+        if (!ev || ev.where !== "town" || !p || p.seated || (ev.phase !== "run" && ev.phase !== "foiled") || !p.obj.parent) return null;
+        return [{ x: p.obj.position.x, z: p.obj.position.z, h: p.obj.rotation.y }];
+    } });
+});

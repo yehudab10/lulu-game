@@ -23,6 +23,7 @@ import * as H from "../../hud.js";
 import { HEIST, PLANS, JOB, TUNE, BANK } from "./data.js";
 import { models, need, live, rand, pick, inTown, onFoot, distTo, stat, best, remember, luluSays, hold,
     setChip, setBeacon, fmtM, sfx, confetti, burst } from "./common.js";
+import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace } from "./public.js";
 
 export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0 });
 export const J = { plan: null, job: null, done: false, tipT: 0, tipping: false, bypass: false };
@@ -66,7 +67,28 @@ function arrivalCheck() {
     if (!sp) return;
     if (p.town && ctx.town.id !== p.town) return;
     const car = ctx.car;
-    if (Math.hypot(car.pos.x - sp.x, car.pos.z - sp.z) < HEIST.arriveR && car.speed < HEIST.arriveV) startJob();
+    if (!(Math.hypot(car.pos.x - sp.x, car.pos.z - sp.z) < HEIST.arriveR && car.speed < HEIST.arriveV)) return;
+    // 🌐 in the shared world the bank is ONE robber's at a time (the relay's rob:<town>:bank claim — public.js)
+    if (pubOn()) {
+        if (J.asking) return;
+        if (heldByOther(ctx.town.id, "bank")) { busyLine(); return; }
+        J.asking = true;
+        const lease = { k: robKey(ctx.town.id, "bank"), d: { k: "job", t: ctx.town.id, s: "bank" }, ok: false };
+        takePlace(lease).then(res => {
+            J.asking = false;
+            if (res && !res.ok) { busyLine(); return; }
+            lease.ok = !!(res && res.ok);
+            if (startJob()) J.lease = lease; else dropPlace(lease);
+        });
+        return;
+    }
+    startJob();
+}
+let busyAt = -99;
+function busyLine() {
+    if (ctx.time - busyAt < 10) return;
+    busyAt = ctx.time;
+    H.toast("🙅 Someone's already robbing this one — come back in a few minutes.", "", { key: "heist:busy", prio: 2 });
 }
 export function startJob() {
     const p = J.plan, sp = bankSpot();
@@ -325,6 +347,7 @@ hook("update", (dt, P, controlsOn) => {
 hook("hud", dt => {
     if (ctx.paused || (ctx.state !== "playing" && ctx.state !== "footRun")) return;
     try { getawayTick(dt); planHud(); } catch (e) { console.error("[heist job hud]", e); }
+    if (J.lease) { if (J.job) holdPlace(J.lease); else if (!J.asking) { dropPlace(J.lease); J.lease = null; } }      // (🌐 the bank's hers while the job runs)
 });
 hook("runStart", () => { J.plan = null; J.job = null; J.done = false; J.tipT = rand(30, 60); J.tipping = false; caption("", ""); });
 on("run:end", () => { if (J.job) failed(J.job, "quit"); J.plan = null; });
