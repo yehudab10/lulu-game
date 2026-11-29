@@ -54,7 +54,7 @@ async function body(t, pages) {
   const A = hostPage(t), g = t.game;
   A.label = "A";
   await toLakewood(A);
-  await g(NEAR_BANK(-14));
+  await g(NEAR_BANK(-40));        // (far enough that her own car never boxes the getaway car in: the strangers are to catch him)
   const B = await guestPage(t, "B", { totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }, Q(URL), { width: 844, height: 390 });
   const C = await guestPage(t, "C", { totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Blintz Boss" }, Q(URL), { width: 640, height: 360 });
   pages.push(B, C);
@@ -72,6 +72,9 @@ async function body(t, pages) {
   const c0 = { A: await g(`ctx.G.coins`), B: await B.game(`ctx.G.coins`), C: await C.game(`ctx.G.coins`) };
   await g(`(${HOLD}, ctx.heist.debug.robbery({ where: "town", spot: "bank" }))`);
   t.check("A: a robbery at the bank, the place claimed (rob:lakewood:bank)", await A.until(`!!(ctx.heist.robbery && ctx.heist.robbery.lease && ctx.heist.robbery.lease.ok)`, "A: lease ok", 20000));
+  // (the getaway car waits at the kerb once it's out — the test's strangers need it near; nobody boxes it in from 40 m)
+  await A.until(`!!(ctx.heist.robbery && ctx.heist.robbery.car)`, "A: the getaway car is out", 20000);
+  await g(`(() => { const ev = ctx.heist.robbery; if (ev && ev.car && ev.car.data.town) ev.car.data.town.cruise = 0; return true; })()`);
   t.check("C: the relay told her it's A's (late arrivals read claims())", await C.until(`!!${P}.heldByOther("lakewood", "bank")`, "C: held by other", 10000));
   // C's own heist pulls up at the bank → refused
   await C.game(`(ctx.heist.debug.bypass(true), ctx.heist.planHeist("lakewood", "classic", "debug"), true)`);
