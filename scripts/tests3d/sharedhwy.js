@@ -146,8 +146,10 @@ async function body(t, pages) {
   // ── A2: wrecks + breakdowns on the shoulder from the world plan — the same spots for both, and her screen parks them there ──
   // (asked of the world plan itself — wherever the test has her parked right now: a town's ramp isn't the shared highway)
   const WK = (k0) => `(() => { const out = []; for (let k = ${k0}; k < ${k0} + ${LAP / 200}; k++) for (const it of ctx.roadevents.party.smallsAt(k, ctx.party.worldPlan)) if (/^(wreck|brk):/.test(it.key)) out.push([it.key, ${LM}(it.s)]); return out; })()`;
-  const wkA = await g(WK(0)), wkB = await B.game(WK(LAP / 200));
-  t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4) }));
+  // (a chunk's 10-min block can flip between the two questions: ask again, up to 3 times)
+  let wkA = [], wkB = [null];
+  for (let i = 0; i < 3 && JSON.stringify(wkA) !== JSON.stringify(wkB); i++) { wkA = await g(WK(0)); wkB = await B.game(WK(LAP / 200)); }
+  t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4), b: (wkB || []).slice(0, 4) }));
   const doneW = await g(`[...ctx.roadevents.party.done]`), atW = await g(`ctx.car.s`);
   let wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600 && !doneW.includes(x[0]) && Math.abs(x[1] - atW) > 400);
   {
@@ -329,13 +331,12 @@ async function body(t, pages) {
   const gA = await g(GQ), gB = await B.game(GQ);
   t.check("🍂 online the gusts come from the world clock: the same moments, directions, strengths and flyers on both screens", JSON.stringify(gA) === JSON.stringify(gB) && gA.filter(Boolean).length >= 3, JSON.stringify({ gA, gB }));
   // ── 📋 the billboards: online they come from the world seed + the lap metre — the same joke at the same spot for both ──
-  // (the plan is the shared part: a chunk already built when she arrived — a teleport — just has no board)
-  const BBQ = `(() => { const B = ctx.party.worldBoards.debug, out = []; for (const [k, p] of B.plan) if (p) out.push([Math.round(((p.s % ${LAP}) + ${LAP}) % ${LAP}), p.side, p.id]); return out.sort((a, b) => a[0] - b[0]); })()`;
-  await A.until(`ctx.party.worldBoards() && ctx.party.worldBoards.debug.plan.size >= 3`, "A: the world's board plan", 30000);
-  await B.until(`ctx.party.worldBoards() && ctx.party.worldBoards.debug.plan.size >= 3`, "B: the world's board plan", 30000);
+  // (the plan is the shared part — ctx.party.worldBoardAt(k), pure; a chunk already built when she arrived — a teleport —
+  //  or a spot another set piece holds just has no board)
+  const BBQ = `Array.from({ length: ${LAP / 200} }, (_, k) => (b => b && [Math.round(((b.s % ${LAP}) + ${LAP}) % ${LAP}), b.side, b.id])(ctx.party.worldBoardAt(k))).filter(Boolean)`;
   const bbA = await g(BBQ), bbB = await B.game(BBQ);
-  const cA = bbA.filter(x => bbB.some(y => y[0] === x[0])), cB = bbB.filter(x => bbA.some(y => y[0] === x[0]));
-  t.check("📋 online the billboards come from the world: the boards planned at the same lap metres are the same jokes on the same side on both screens", cA.length >= 1 && JSON.stringify(cA) === JSON.stringify(cB), JSON.stringify({ bbA, bbB, hungA: await g(`ctx.banter.activeBillboards().length`) }));
+  const hung = await g(`(() => { const B = ctx.party.worldBoards.debug; for (const [k, p] of B.plan) { if (!p) continue; const w = ctx.party.worldBoardAt(k); if (!w || Math.abs(w.s - p.s) > 0.01 || w.id !== p.id) return false; } return ctx.party.worldBoards(); })()`);
+  t.check("📋 online the billboards come from the world: the same jokes at the same lap metres on both screens, and her plan is that world plan", bbA.length >= 10 && JSON.stringify(bbA) === JSON.stringify(bbB) && hung === true, JSON.stringify({ n: bbA.length, same: JSON.stringify(bbA) === JSON.stringify(bbB), hung }));
   const pd0 = await g(`ctx.banter.npc.peds`); await A.frames(600);
   const bs = await g(`({ queued: ctx.banter.billboards.queued, booked: ctx.banter.billboards.booked, peds: ctx.banter.npc.peds })`);
   t.check("…and banter's own random planner + roadside walkers stand down online (the world plan's walkers are everyone's)", bs.queued === 0 && bs.booked === 0 && bs.peds === pd0, JSON.stringify({ pd0, bs }));

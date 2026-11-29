@@ -704,6 +704,16 @@ function bbReserveAhead(upto, from = ctx.car ? ctx.car.s : 0) {
 // the same spot read the same joke. Off again → her own boards (banter plans as before).
 ctx.party.worldBoards = () => BB.world;
 ctx.party.worldBoards.debug = BB;
+/** The world's board at chunk k (pure: before any spot reservation) → { s, side, id } | null. */
+ctx.party.worldBoardAt = k => {
+    const ids = ctx.banter && ctx.banter.staticAds ? ctx.banter.staticAds() : [];
+    const NCH = Math.round(LAP / 200), kh = ((k % NCH) + NCH) % NCH, seed = 0xB111B0A5;
+    if (!ids.length || h01(seed, kh) >= 0.34) return null;
+    let s = k * 200 + 40 + h01(seed + 1, kh) * 120;
+    const side = h01(seed + 2, kh) < 0.5 ? -1 : 1;
+    if (side > 0) { const m = ((s % 46) + 46) % 46; if (m < 17) s += 17 - m; else if (m > 29) s += 46 - m + 17; }
+    return { s, side, id: ids[Math.floor(h01(seed + 3, kh) * ids.length)] };
+};
 function worldBoardsTick(dt) {
     const want = !!(T.PT.world && ctx.banter && ctx.banter.billboardAt && ctx.state === "playing");
     if (want !== BB.world) { bbClear(); BB.world = want; BB.wT = 0; }
