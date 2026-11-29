@@ -325,13 +325,13 @@ async function body(t, pages) {
   const gA = await g(GQ), gB = await B.game(GQ);
   t.check("🍂 online the gusts come from the world clock: the same moments, directions, strengths and flyers on both screens", JSON.stringify(gA) === JSON.stringify(gB) && gA.filter(Boolean).length >= 3, JSON.stringify({ gA, gB }));
   // ── 📋 the billboards: online they come from the world seed + the lap metre — the same joke at the same spot for both ──
-  const BBQ = `(ctx.banter.activeBillboards().map(b => [((b.s % ${LAP}) + ${LAP}) % ${LAP}, b.side, b.key]).sort((a, b) => a[0] - b[0]))`;
-  await A.until(`ctx.party.worldBoards() && ctx.banter.activeBillboards().length >= 1`, "A: a world billboard", 30000);
-  await B.until(`ctx.party.worldBoards() && ctx.banter.activeBillboards().length >= 1`, "B: a world billboard", 30000);
+  // (the plan is the shared part: a chunk already built when she arrived — a teleport — just has no board)
+  const BBQ = `(() => { const B = ctx.party.worldBoards.debug, out = []; for (const [k, p] of B.plan) if (p) out.push([Math.round(((p.s % ${LAP}) + ${LAP}) % ${LAP}), p.side, p.id]); return out.sort((a, b) => a[0] - b[0]); })()`;
+  await A.until(`ctx.party.worldBoards() && ctx.party.worldBoards.debug.plan.size >= 3`, "A: the world's board plan", 30000);
+  await B.until(`ctx.party.worldBoards() && ctx.party.worldBoards.debug.plan.size >= 3`, "B: the world's board plan", 30000);
   const bbA = await g(BBQ), bbB = await B.game(BBQ);
-  const lapA = await g(`((ctx.car.s % ${LAP}) + ${LAP}) % ${LAP}`), common = (bb, o) => bb.filter(x => Math.abs(x[0] - lapA) < 250 && o.some(y => Math.abs(y[0] - x[0]) < 1));
-  const cA = common(bbA, bbB), cB = common(bbB, bbA);
-  t.check("📋 online the billboards come from the world: the boards both screens have built near the same lap metre are the same jokes in the same spots", cA.length >= 1 && JSON.stringify(cA) === JSON.stringify(cB), JSON.stringify({ lapA, bbA, bbB }));
+  const cA = bbA.filter(x => bbB.some(y => y[0] === x[0])), cB = bbB.filter(x => bbA.some(y => y[0] === x[0]));
+  t.check("📋 online the billboards come from the world: the boards planned at the same lap metres are the same jokes on the same side on both screens", cA.length >= 1 && JSON.stringify(cA) === JSON.stringify(cB), JSON.stringify({ bbA, bbB, hungA: await g(`ctx.banter.activeBillboards().length`) }));
   const pd0 = await g(`ctx.banter.npc.peds`); await A.frames(600);
   const bs = await g(`({ queued: ctx.banter.billboards.queued, booked: ctx.banter.billboards.booked, peds: ctx.banter.npc.peds })`);
   t.check("…and banter's own random planner + roadside walkers stand down online (the world plan's walkers are everyone's)", bs.queued === 0 && bs.booked === 0 && bs.peds === pd0, JSON.stringify({ pd0, bs }));

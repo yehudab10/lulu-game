@@ -703,6 +703,7 @@ function bbReserveAhead(upto, from = ctx.car ? ctx.car.s : 0) {
 // seed + the lap metre too (banter stands its random planner down — ctx.party.worldBoards), so two strangers driving past
 // the same spot read the same joke. Off again → her own boards (banter plans as before).
 ctx.party.worldBoards = () => BB.world;
+ctx.party.worldBoards.debug = BB;
 function worldBoardsTick(dt) {
     const want = !!(T.PT.world && ctx.banter && ctx.banter.billboardAt && ctx.state === "playing");
     if (want !== BB.world) { bbClear(); BB.world = want; BB.wT = 0; }

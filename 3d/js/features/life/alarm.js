@@ -7,6 +7,7 @@
 // (one `alarm` event — SHARE below).
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
+import { LAP } from "../../world.js";
 import { L, stats, soundsOn, npcLine, homeWorld, rand, countSound } from "./common.js";
 import { play } from "./sounds.js";
 import { glow } from "./puffs.js";
@@ -67,12 +68,20 @@ function share(a, hw) {
     SHARE.at = ctx.time;
     a.obj.updateMatrixWorld(true);
     a.obj.getWorldPosition(_w); a.obj.getWorldQuaternion(_q); _e.setFromQuaternion(_q, "YXZ");
-    try { ctx.mp.event("alarm", { a: [Math.round(_w.x * 10) / 10, Math.round(_w.z * 10) / 10, Math.round(_e.y * 100) / 100, hw ? 1 : 0] }); SHARE.sent++; } catch (e) { console.error("[life] alarm share", e); }
+    // (+ her road metre: the world repeats every LAP, and a player on another lap's copy of this place shifts it onto hers)
+    const rs = ctx.car && Number.isFinite(ctx.car.s) ? Math.round(ctx.car.s) : 0;
+    try { ctx.mp.event("alarm", { a: [Math.round(_w.x * 10) / 10, Math.round(_w.z * 10) / 10, Math.round(_e.y * 100) / 100, hw ? 1 : 0, rs] }); SHARE.sent++; } catch (e) { console.error("[life] alarm share", e); }
 }
 on("mp:event", e => {
     if (!e || e.k !== "alarm" || e.late || !e.d || !Array.isArray(e.d.a) || !ctx.scene) return;
-    const [x, z, h, hw] = e.d.a;
-    if (![x, z, h].every(Number.isFinite) || !L.on || Math.hypot(x - L.x, z - L.z) > SHARE.near) return;
+    let [x, z, h, hw, rs] = e.d.a;
+    if (![x, z, h].every(Number.isFinite) || !L.on) return;
+    // (another lap's copy of the same place: move it by the road's offset between the two copies)
+    if (Number.isFinite(rs) && ctx.world && ctx.world.road && ctx.car && Number.isFinite(ctx.car.s)) {
+        const my = rs + LAP * Math.round((ctx.car.s - rs) / LAP);
+        if (my !== rs) { const a = ctx.world.road.point(rs, 0, {}), b = ctx.world.road.point(my, 0, {}); x += b.x - a.x; z += b.z - a.z; }
+    }
+    if (Math.hypot(x - L.x, z - L.z) > SHARE.near) return;
     if (AL.list.some(q => q.remote && Math.hypot(q.obj.position.x - x, q.obj.position.z - z) < 3)) return;
     const stand = new THREE.Object3D();
     stand.rotation.order = "YXZ"; stand.position.set(x, 0, z); stand.rotation.y = h;
