@@ -73,6 +73,21 @@ module.exports = {
       t.check(`…shots went up (${ft && ft.made} for ${ft && ft.shots}) and no balls are left lying about`, !!ft && ft.shots >= 2 && await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`), JSON.stringify(ft));
     }
 
+    // 🍞 the geese: crumbs buy a truce
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__geese = null; m.on("useit:geese", e => { window.__geese = e; }); return true; })`);
+    const gz = await t.L(`import("./js/features/town/life.js").then(m => { const c = __lulu3d.ctx, L = m.LIFE, g = L.geese[0]; if (!g) return null; const F = c.foot.debug.F, o = g.obj.position, x = o.x + 6, z = o.z;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(o.x - x, o.z - z); return { n: L.geese.length }; })`);
+    if (t.check("Lakewood has geese by the lake", !!gz, JSON.stringify(gz))) {
+      await t.frames(4);
+      t.check("near a goose: 🍞 FEED THE GEESE", (await label()) === "🍞 FEED THE GEESE", String(await label()));
+      await t.key("e");
+      await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she feeds them", 8000);
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "fed", 10000);
+      const ev = await t.L(`window.__geese`), modes = await t.L(`import("./js/features/town/life.js").then(m => m.LIFE.geese.map(g => g.mode))`);
+      t.check(`…the geese stop charging to eat the crumbs (${ev && ev.n} came: ${modes.join(" ")})`, !!ev && ev.n > 0 && modes.includes("eat"), JSON.stringify({ ev, modes }));
+      await t.shot("useit-geese-lakewood");
+    }
+
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));

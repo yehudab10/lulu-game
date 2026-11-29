@@ -267,7 +267,7 @@ function tickGeese(dt, lp, foot) {
                 if (Math.random() < 0.3) bubble(g.obj, pick(LIFE.def.lines.GOOSE), 1.4);
                 if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); gossip("geese"); emit("town:geese", {}); }
             }
-        } else if (g.mode === "graze" && dist < 24 && ctx.enabled("town")) { g.mode = "charge"; g.chaseT = 0; if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); } }
+        } else if (g.mode === "graze" && dist < 24 && ctx.enabled("town") && !((g.calmT = (g.calmT || 0) - dt) > 0)) { g.mode = "charge"; g.chaseT = 0; if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); } }
         let sp = 0, want = g.h;
         if (g.mode === "charge") {
             g.chaseT += dt;
@@ -285,6 +285,13 @@ function tickGeese(dt, lp, foot) {
             }
             if (g.chaseT > 11 || dist > 46) g.mode = "home";
         } else if (g.mode === "peck") { g.peckT -= dt; want = Math.atan2(dx, dz); if (g.peckT <= 0) g.mode = dist < 3 ? "charge" : "home"; }
+        else if (g.mode === "eat") {
+            // 🍞 crumbs on the ground (features/useit: she fed them): waddle over, peck, forget all about her for a while
+            g.eatT -= dt;
+            const ex = g.food.x - g.x, ez = g.food.z - g.z, ed = Math.hypot(ex, ez);
+            if (ed > 0.6) { want = Math.atan2(ex, ez); sp = 2.2; }
+            if (g.eatT <= 0) { g.mode = "home"; g.calmT = 6; }
+        }
         else if (g.mode === "fly" || g.mode === "flee") {
             g.fly -= dt; sp = g.mode === "fly" ? 7 : 6; want = Math.atan2(-dx, -dz);
             if (g.fly <= 0) g.mode = "home";
@@ -315,12 +322,26 @@ function tickGeese(dt, lp, foot) {
         g.obj.position.set(_w.x, y, _w.z);
         g.obj.rotation.y = wH(g.h);
         const flap = g.mode === "charge" || g.mode === "fly" || g.mode === "flee";
-        if (g.neck) g.neck.rotation.x = g.mode === "charge" ? -0.7 + Math.sin(g.t * 9) * 0.15 : g.mode === "peck" ? -1.0 + Math.abs(Math.sin(g.t * 12)) * 0.6 : Math.sin(g.t * 1.3) * 0.4 - 0.2;
+        if (g.neck) g.neck.rotation.x = g.mode === "charge" ? -0.7 + Math.sin(g.t * 9) * 0.15 : g.mode === "peck" || (g.mode === "eat" && Math.hypot(g.food.x - g.x, g.food.z - g.z) < 0.8) ? -1.0 + Math.abs(Math.sin(g.t * 12)) * 0.6 : Math.sin(g.t * 1.3) * 0.4 - 0.2;
         g.wings.forEach((w, i) => { if (w) w.rotation.y = flap ? (i ? -1 : 1) * (0.4 + Math.sin(g.t * 18) * 0.5) : 0; });
         g.legs.forEach((l, i) => { if (l) l.rotation.x = sp > 0.3 ? Math.sin(g.t * 14 + i * Math.PI) * 0.7 : 0; });
     }
 }
 const _gz = { x: 0, z: 0, h: 0, sp: 0 };
+/** 🍞 Crumbs at world (x, z): every goose within `r` m stops whatever it was doing (a charge included) to eat them for a
+ *  while, then wanders home and leaves her alone a few seconds more (features/useit's FEED THE GEESE). → how many came. */
+export function feedGeese(x, z, r = 22) {
+    if (LIFE.timid) return 0;
+    toLocal(x, z, _l);
+    let n = 0;
+    LIFE.geese.forEach((g, i) => {
+        if (Math.hypot(g.x - _l.x, g.z - _l.z) > r) return;
+        const a = i * 2.4;
+        g.mode = "eat"; g.eatT = 7 + (i % 3); g.food = { x: _l.x + Math.cos(a) * 0.7, z: _l.z + Math.sin(a) * 0.7 };
+        n++;
+    });
+    return n;
+}
 /** 🌍 A grazing goose's pose on the world clock (t s): a slow wander round its seeded spot on the shore. */
 export function grazeAt(g, t, o = {}) {
     const a = 0.09 + (g.wa % 1) * 0.04, b = 0.07 + (g.wb % 1) * 0.04;

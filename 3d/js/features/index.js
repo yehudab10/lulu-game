@@ -85,5 +85,6 @@ import "./useit/meters.js";       // 🪙 parking meters on the shopping streets
 import "./useit/busstop.js";      // 🚏 Midwood's line-18 stops (online): shelters, seats, a live timetable, ride to the next stop
 import "./useit/play.js";         // 🛝⚖️🟨🏀 the school yards' swing set + see-saw, Midwood's chalk hopscotch, the depot half-court
 import "./useit/horse.js";        // 🐴 H-O-R-S-E for two at the depot court (online: the room's events)
+import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a truce
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
