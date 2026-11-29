@@ -15,6 +15,9 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "impound-ways", date: "2026-11-29", kind: "secret", emoji: "🔩", title: "More ways out of the impound",
+        text: "Impound break-in: hide Bruno's sandwich, flip the camera's fuse, or grab his keys and drive out. 3 tries a day.",
+        hint: "Bruno the night guard has a weakness. It's on rye." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "safes", date: "2026-11-29", kind: "big", emoji: "🔐", title: "Some houses keep a safe",

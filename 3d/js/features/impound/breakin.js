@@ -17,6 +17,9 @@ import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { TUNE, CHARGE, L } from "./data.js";
 import { tone } from "../interiors/fx.js";
+import { cloneWithColors } from "../../models.js";
+import { SKINS } from "../../car.js";
+import { kerbAt } from "../places/out.js";
 
 const K = TUNE;
 export const BR = { built: false, town: "", F: null, guard: null, gT: 0, gU: 0, gDir: 1, gYaw: 0, look: 0, meter: 0, camYaw: 0, camT: 0,
@@ -63,7 +66,10 @@ function build() {
     BR.panel = buildPanel(Fr);
     BR.booth = buildBooth(Fr);
     BR.meterObj = buildMeter();
-    ctx.scene.add(BR.panel, BR.booth, BR.meterObj);
+    BR.camObj = buildCamera(Fr);
+    BR.fuseObj = buildFuse(Fr);
+    ctx.scene.add(BR.panel, BR.booth, BR.meterObj, BR.camObj, BR.fuseObj);
+    BR.hidSandwich = false; BR.camOff = 0; BR.fuseCool = 0; BR.keysTaken = false;
     BR.ph = 0; BR.phT = 0;
     BR.gU = K.guard.right; BR.gDir = -1; BR.look = 0; BR.meter = 0;
     ensureModels(["heistGuard", "npcMan"]).then(() => {
@@ -78,10 +84,10 @@ function build() {
 function clearProps() {
     if (BR.run) endRun("reset");
     if (BR.rm) { BR.rm(); BR.rm = null; }
-    for (const o of [BR.fanG, BR.fanC, BR.panel, BR.booth, BR.meterObj, BR.guard && BR.guard.obj]) if (o && o.parent) o.parent.remove(o);
+    for (const o of [BR.fanG, BR.fanC, BR.panel, BR.booth, BR.meterObj, BR.camObj, BR.fuseObj, BR.guard && BR.guard.obj]) if (o && o.parent) o.parent.remove(o);
     for (const g of BR.geos) g.dispose(); for (const m of BR.mats) m.dispose();
     BR.geos.length = BR.mats.length = 0;
-    Object.assign(BR, { built: false, town: "", guard: null, fanG: null, fanC: null, panel: null, booth: null, meterObj: null, Fr: null });
+    Object.assign(BR, { built: false, town: "", guard: null, fanG: null, fanC: null, panel: null, booth: null, meterObj: null, camObj: null, fuseObj: null, keysObj: null, Fr: null });
 }
 export function breakReset() { clearProps(); }
 
@@ -135,6 +141,10 @@ function buildBooth(Fr) {
     box(1.1, 0.06, 0.25, roof, 0, 1.12, -0.82);          // the sill
     BR.sandwich = box(0.28, 0.1, 0.16, new THREE.MeshLambertMaterial({ color: "#D7A86E" }), 0.25, 1.2, -0.82);
     BR.mats.push(BR.sandwich.material);
+    // 🔑 the keys on their hook, by the window (ci/impoundfix batch 2)
+    box(0.04, 0.12, 0.04, roof, -0.6, 1.62, -0.72);
+    BR.keysObj = box(0.12, 0.16, 0.03, new THREE.MeshLambertMaterial({ color: "#FFD54F" }), -0.6, 1.5, -0.74);
+    BR.mats.push(BR.keysObj.material);
     const p = at(Fr, B.f, B.u);
     g.position.set(p.x, 0, p.z);
     g.rotation.y = Math.atan2(Fr.fx, Fr.fz);              // (its window, at -z, toward the back of the lot)
@@ -204,11 +214,48 @@ function blocked(ox, oz, x, z) {
     }
     return false;
 }
+/** 📹 The camera on the front-right corner post (code-built — before, only its light was drawn): it DROOPS when its fuse
+ *  is off, a red light when it's on. */
+function buildCamera(Fr) {
+    const g = new THREE.Group(), head = new THREE.Group();
+    const body = new THREE.MeshLambertMaterial({ color: "#ECEFF1" }), dark = new THREE.MeshLambertMaterial({ color: "#263238" }), led = new THREE.MeshBasicMaterial({ color: "#FF1744" });
+    BR.mats.push(body, dark, led);
+    const box = (w, h, d, m, x, y, z, par = g) => { const geo = new THREE.BoxGeometry(w, h, d); BR.geos.push(geo); const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; };
+    box(0.08, 0.3, 0.08, dark, 0, 2.55, 0);
+    box(0.22, 0.2, 0.46, body, 0, 0, 0.12, head);
+    box(0.14, 0.14, 0.06, dark, 0, 0, 0.37, head);
+    g.userData.led = box(0.05, 0.05, 0.05, led, 0.08, 0.08, 0.36, head);
+    head.position.y = 2.4;
+    g.add(head);
+    g.userData.head = head;
+    const c = at(Fr, K.lot.half, K.lot.half);
+    g.position.set(c.x, 0, c.z);
+    return g;
+}
+/** ⚡ The camera's fuse box, on the inside of the front fence left of the gate (a grey box, a yellow bolt plate). */
+function buildFuse(Fr) {
+    const g = new THREE.Group();
+    const grey = new THREE.MeshLambertMaterial({ color: "#78909C" }), yel = new THREE.MeshLambertMaterial({ color: "#FFEB3B" });
+    BR.mats.push(grey, yel);
+    const b = new THREE.BoxGeometry(0.42, 0.55, 0.16), pl = new THREE.BoxGeometry(0.2, 0.2, 0.02); BR.geos.push(b, pl);
+    const o = new THREE.Mesh(b, grey); o.position.y = 1.25; g.add(o);
+    const p2 = new THREE.Mesh(pl, yel); p2.position.set(0, 1.3, -0.09); g.add(p2);
+    const p = at(Fr, K.fuse.f, K.fuse.u);
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = Math.atan2(Fr.fx, Fr.fz);         // (its plate toward the lot)
+    return g;
+}
+const camIsOff = () => BR.camOff > ctx.time;
+/** Where the keys hang / the sandwich sits (world), for her reach. */
+function boothPart(o) { if (!o) return null; o.updateMatrixWorld(true); const v = new THREE.Vector3(); o.getWorldPosition(v); return { x: v.x, z: v.z }; }
+
+/** Break-ins tried today (three a REAL day — ci/impoundfix: it was one). */
+function triesToday() { const S = SV(); return S && S.tries && S.tries.day === today() ? S.tries.n : 0; }
 const panel = {
     r: K.panel.reach, short: L.panelShort,
     pos() { return BR.built && !BR.run && ctx.impound && ctx.impound.held && !ctx.impound.released ? panelSpot() : null; },
-    label() { return awake() ? `${L.panel} · ${L.panelAwake}` : L.panel; },
-    act() { startBreakIn(); },
+    label() { return triesToday() >= K.tries ? `${L.panel} · 🔒` : awake() ? `${L.panel} · ${L.panelAwake}` : L.panel; },
+    act() { if (triesToday() >= K.tries) { sayLulu(L.zipTied); return; } startBreakIn(); },
 };
 
 // ── the guard + the camera (always, while the lot is built) ──────────────
@@ -227,8 +274,13 @@ function guardTick(dt) {
         BR.gU += dir * G.walk * dt; walking = true; BR.gDir = dir || BR.gDir;
         if ((dir > 0 && BR.gU >= to) || (dir < 0 && BR.gU <= to) || dir === 0) { BR.gU = to; BR.ph++; BR.phT = 0; }
     } else {
-        const len = ph === "lookL" ? G.lookL * (aw ? 1.6 : 1) : ph === "lookR" ? G.lookR : aw ? 0 : G.snack;
-        if (BR.phT >= len) { BR.ph++; BR.phT = 0; }
+        // (his sandwich was moved: the break turns into a SEARCH — longer, his light all over the right side)
+        if (ph === "snack" && BR.phT === dt && BR.hidSandwich) { BR.searching = true; guardSay(pick(L.sandwichWhere)); logIt("search"); }
+        const len = ph === "lookL" ? G.lookL * (aw ? 1.6 : 1) : ph === "lookR" ? G.lookR : BR.searching ? K.sandwich.search : aw ? 0 : G.snack;
+        if (BR.phT >= len) {
+            if (ph === "snack" && BR.searching) { BR.searching = false; BR.hidSandwich = false; guardSay(pick(L.sandwichFound)); if (BR.sandwich) BR.sandwich.position.set(0.25, 1.2, -0.82); }
+            BR.ph++; BR.phT = 0;
+        }
     }
     ph = PH[BR.ph % PH.length];
     BR.phase = ph;
@@ -237,6 +289,7 @@ function guardTick(dt) {
     let ty;
     if (BR.lookAt && BR.look > ctx.time) ty = Math.atan2(BR.lookAt.x - p.x, BR.lookAt.z - p.z);
     else if (ph === "walkL" || ph === "walkR") ty = dirYaw(Fr, 0, BR.gDir) + (aw ? Math.sin(ctx.time * 0.9) * 0.6 : 0);
+    else if (ph === "snack" && BR.searching) ty = dirYaw(Fr, Math.sin(BR.phT * 0.9) * 0.9 - 0.3, 1);      // (looking all over the right side for it)
     else if (ph === "snack") { const b = at(Fr, K.booth.f, K.booth.u); ty = Math.atan2(b.x - p.x, b.z - p.z); }
     // (a look: at the left end he checks BEHIND the cars — toward the back-left corner; at the right end, the front.
     //  His left-end look used to point at the front: straight down the only way in from the panel — nowhere to wait)
@@ -247,7 +300,7 @@ function guardTick(dt) {
         g.obj.position.set(p.x, 0, p.z); g.obj.rotation.y = BR.gYaw;
         g.update(dt, { walk: walking ? G.walk : 0, talk: ph === "snack" && Math.sin(ctx.time * 3) > 0.6 });
     }
-    if (BR.sandwich) BR.sandwich.visible = ph !== "snack";                   // (it's in his hand)
+    if (BR.sandwich) BR.sandwich.visible = BR.hidSandwich || ph !== "snack";      // (in his hand on his break; hidden: wherever she put it)
     BR.fanG.position.set(p.x, K.fanY, p.z); BR.fanG.rotation.y = BR.gYaw;
     // the camera on the front-right corner post, sweeping across the lot
     const c = at(Fr, K.lot.half, K.lot.half);
@@ -255,6 +308,16 @@ function guardTick(dt) {
     BR.camYaw = Math.atan2(-Fr.fx - Fr.ux * 0.6, -Fr.fz - Fr.uz * 0.6) + Math.sin(BR.camT * K.cam.sweep) * K.cam.arc;
     BR.fanC.position.set(c.x, K.fanY + 0.01, c.z); BR.fanC.rotation.y = BR.camYaw;
     BR.cam = c;
+    // the camera itself: it turns with its light; fuse off → it droops, dark, no light on the ground; then it reboots
+    const off = camIsOff();
+    if (BR.wasOff && !off) { guardSay(L.fuseBack, ""); BR.wasOff = false; }
+    BR.fanC.visible = !off;
+    if (BR.camObj) {
+        const hd = BR.camObj.userData.head;
+        hd.rotation.y = BR.camYaw;
+        hd.rotation.x += ((off ? 0.9 : 0.25) - hd.rotation.x) * Math.min(1, dt * 3);
+        BR.camObj.userData.led.visible = !off && Math.sin(ctx.time * 6) > -0.3;
+    }
 }
 function inCone(ox, oz, yaw, r, deg, x, z) {
     const dx = x - ox, dz = z - oz, d = Math.hypot(dx, dz);
@@ -269,7 +332,7 @@ export function seen(x, z, crouch = false) {
     const g = guardPos(), aw = awake(), k = crouch ? K.hide.crouchSee : 1;
     // (a parked car or the booth between the light and her: the light doesn't reach — ci/impoundfix)
     if (g && inCone(g.x, g.z, BR.gYaw, (aw ? K.guard.awakeR : K.guard.r) * k, aw ? K.guard.awakeDeg : K.guard.deg, x, z) && !blocked(g.x, g.z, x, z)) return "guard";
-    if (BR.cam && inCone(BR.cam.x, BR.cam.z, BR.camYaw, K.cam.r * k, K.cam.deg, x, z) && !blocked(BR.cam.x, BR.cam.z, x, z)) return "camera";
+    if (BR.cam && !camIsOff() && inCone(BR.cam.x, BR.cam.z, BR.camYaw, K.cam.r * k, K.cam.deg, x, z) && !blocked(BR.cam.x, BR.cam.z, x, z)) return "camera";
     return false;
 }
 
@@ -291,13 +354,91 @@ export function startBreakIn() {
     const F = ctx.foot.debug && ctx.foot.debug.F;
     if (F) { F.pos.x = R.x; F.pos.z = R.z; F.lulu.obj.position.set(R.x, 0, R.z); R.scale0 = F.lulu.obj.scale.y; }
     logIt("in", { awake: awake() });
-    const S = SV(); if (S) { S.breakDay = today(); S.breaks = (S.breaks || 0) + 1; saveSoon(); }
+    const S = SV(); if (S) { S.breakDay = today(); S.breaks = (S.breaks || 0) + 1; S.tries = { day: today(), n: triesToday() + 1 }; saveSoon(); }
+    BR.keysTaken = false; BR.camOff = 0; BR.fuseCool = 0;
     emitStat("impoundBreakIns");
     return true;
 }
 function sayLulu(t) { try { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, t, 2.2); } catch (e) { /* none */ } }
 function guardSay(t, cls = "cop") { try { if (BR.guard && ctx.foot.say) ctx.foot.say(BR.guard.obj, t, 2.6, { cls }); } catch (e) { /* none */ } }
 function logIt(phase, d = {}) { try { const I = ctx.impound.debug.IM; I.log.push(Object.assign({ ev: "breakin", t: +ctx.time.toFixed(2), phase }, d)); } catch (e) { /* none */ } emit("impound:breakin", Object.assign({ phase }, d)); }
+
+/** 🔑 DRIVING OUT with Bruno's keys: her car (a clone, her at the wheel) backs out of its bay, rolls to the gate — which
+ *  slides open — and out to the kerb; there the real car takes over and she's driving (no "it rolls out by itself"). */
+function startDrive(R, F) {
+    const Fr = BR.Fr, sp = ctx.civic && ctx.civic.spot("impound"), real = ctx.civic.impound.car();
+    if (!Fr || !sp || !real) return;
+    const k = sp.kerbAt ? sp.kerbAt(3) : kerbAt(sp, 3);
+    const key = ctx.impound.held && ctx.impound.held.key, sk = SKINS[key] || SKINS.pink;
+    const car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark });
+    car.position.copy(real.position); car.rotation.y = real.rotation.y;
+    ctx.scene.add(car);
+    real.visible = false;
+    F.lulu.obj.visible = false;
+    const back = at(Fr, -0.2, local(Fr, real.position.x, real.position.z).u), gateIn = at(Fr, 3.6, 0), gateOut = at(Fr, K.lot.half + 1.6, 0);
+    R.drive = { t: 0, car, real, k, pts: [{ x: real.position.x, z: real.position.z }, back, gateIn, gateOut, { x: k.x, z: k.z }], gate: findGate() };
+    sayLulu(pick(L.drove));
+    logIt("drive");
+}
+/** The lot's sliding gate: the town bakes the lot model into its merged meshes, so the gate isn't an object of its own —
+ *  but its vertices are the only ones in a thin slab 0.12 m outside the front fence, across the 4.4 m opening (the
+ *  model: assets_places.py › build_impound). Those vertices slide along the fence to open it, and back. */
+function findGate() {
+    const Fr = BR.Fr, out = [], v = new THREE.Vector3(), c = new THREE.Vector3();
+    ctx.scene.traverse(o => {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position || o.isSkinnedMesh || o.isInstancedMesh) return;
+        const g = o.geometry, pos = g.attributes.position;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        o.updateMatrixWorld(true);
+        c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+        if (Math.hypot(c.x - Fr.cx, c.z - Fr.cz) > g.boundingSphere.radius + 12) return;
+        const idx = [];
+        for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+            const l = local(Fr, v.x, v.z);
+            if (l.f > 6.03 && l.f < 6.2 && Math.abs(l.u) <= 2.25 && v.y > 0.05 && v.y < 1.95) idx.push(i);
+        }
+        if (!idx.length) return;
+        const inv = new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
+        out.push({ o, pos, idx, base: idx.map(i => [pos.getX(i), pos.getY(i), pos.getZ(i)]), inv });
+    });
+    return out.length ? out : null;
+}
+/** Slide the gate open by d metres along the fence (0 = shut). */
+function slideGate(G, d) {
+    if (!G) return;
+    const Fr = BR.Fr, w = new THREE.Vector3();
+    for (const m of G) {
+        w.set(Fr.ux * d, 0, Fr.uz * d).applyMatrix3(m.inv);
+        m.idx.forEach((i, k) => m.pos.setXYZ(i, m.base[k][0] + w.x, m.base[k][1] + w.y, m.base[k][2] + w.z));
+        m.pos.needsUpdate = true;
+    }
+}
+function driveTick(dt, F, R) {
+    const D = R.drive, Fr = BR.Fr, k = Math.min(1, (D.t += dt) / K.drive.dur);
+    // along the path (equal time per leg, eased), the car facing the way it moves (reversing out of the bay first)
+    const n = D.pts.length - 1, u = k * n, i = Math.min(n - 1, Math.floor(u)), f = u - i, e = f * f * (3 - 2 * f);
+    const a = D.pts[i], b = D.pts[i + 1], x = a.x + (b.x - a.x) * e, z = a.z + (b.z - a.z) * e;
+    const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+    D.car.position.set(x, 0, z);
+    const ty = i === 0 ? yaw + Math.PI : yaw;
+    D.car.rotation.y += Math.atan2(Math.sin(ty - D.car.rotation.y), Math.cos(ty - D.car.rotation.y)) * Math.min(1, dt * 6);
+    // the gate slides open along the fence as she reaches it
+    if (D.gate) slideGate(D.gate, 4.4 * Math.min(1, Math.max(0, (u - 1.2) / 0.7)));
+    if (k < 1) return true;
+    // at the kerb: the real car takes over, she's driving it
+    if (D.gate) { const G = D.gate; setTimeout(() => { try { slideGate(G, 0); } catch (e) { /* gone */ } }, 2500); }      // (it rolls shut behind her)
+    if (D.car.parent) D.car.parent.remove(D.car);
+    F.lulu.obj.visible = true;
+    R.drive = null;
+    logIt("clean", { how: "keys" });
+    endRun("keys");
+    const S = SV(); if (S) { S.clean = (S.clean || 0) + 1; saveSoon(); }
+    emitStat("impoundBreakClean");
+    ctx.impound.release("keys");
+    try { ctx.foot.hopInto({ own: true, x: D.k.x, z: D.k.z, h: D.k.h }); } catch (e) { console.error("[impound] drive", e); }
+    return false;
+}
 
 /** The squeeze under the panel (in or out): she crouches, lifts it, slides through — ~1 s, no input. */
 function squeezeTick(dt, F, R) {
@@ -322,6 +463,14 @@ const _cp = new THREE.Vector3(), _cl = new THREE.Vector3();
 function runCamera(dt, R) {
     const Fr = BR.Fr, cam = ctx.camera;
     if (!Fr || !cam) return false;
+    if (R.drive && R.drive.car) {
+        // (driving out: behind + above her car, through the gate to the kerb)
+        const c = R.drive.car.position, h = R.drive.car.rotation.y;
+        _cp.set(c.x - Math.sin(h) * 7, 3.6, c.z - Math.cos(h) * 7);
+        _cl.set(c.x + Math.sin(h) * 3, 0.8, c.z + Math.cos(h) * 3);
+        cam.position.lerp(_cp, Math.min(1, dt * 3)); cam.lookAt(_cl);
+        return true;
+    }
     const V = K.view;
     _cp.set(Fr.cx + Fr.fx * (K.lot.half + V.back), V.up, Fr.cz + Fr.fz * (K.lot.half + V.back));
     _cl.set(Fr.cx + Fr.fx * 0.4, 0, Fr.cz + Fr.fz * 0.4);
@@ -337,6 +486,7 @@ function runTick(dt, P, F, R) {
     const Fr = BR.Fr;
     R.t += dt;
     if (R.sq) return squeezeTick(dt, F, R);
+    if (R.drive) return driveTick(dt, F, R);
     if (R.grace > 0) R.grace -= dt;
     // move: the stick, camera-relative (up = away from the camera)
     const mx = ctx.dialogOpen ? 0 : input.moveX, my = ctx.dialogOpen ? 0 : input.moveY;
@@ -372,11 +522,43 @@ function runTick(dt, P, F, R) {
     // at her car: ✋ HOTWIRE (held while unseen) · at the panel: ✋ back out
     const nearCar = car && Math.hypot(car.position.x - R.x, car.position.z - R.z) < 2.0;
     const pn = inside(Fr), nearPanel = Math.hypot(pn.x - R.x, pn.z - R.z) < 1.4;
-    if (nearCar) {
+    const press = !!P.interact && !R.piPrev; R.piPrev = !!P.interact;      // (one-shot ✋ actions: a press, not a hold)
+    const near = (q, r) => !!q && Math.hypot(q.x - R.x, q.z - R.z) < r;
+    const keysAt = !BR.keysTaken && boothPart(BR.keysObj), sillAt = !BR.hidSandwich && BR.sandwich && BR.sandwich.visible && boothPart(BR.sandwich);
+    const fuseAt = at(Fr, K.fuse.f - 0.55, K.fuse.u);
+    if (nearCar && BR.keysTaken) {
+        // 🔑 with Bruno's keys: no hotwire — she drives it out, the gate slides open
+        H.prompt(`✋ ${L.driveOut}`);
+        if (press || BR.force.drive) { H.prompt(""); startDrive(R, F); }
+    } else if (nearCar) {
         if (P.interact || R.wire > 0 || BR.force.wire) R.wire += dt;
         H.prompt(`✋ ${L.car}${R.wire > 0 ? ` · ${Math.min(100, Math.round(R.wire / K.hotwire * 100))}%` : ""}`);
         if (R.wire > 0 && R.wire - dt <= 0.05) sayLulu(pick(L.wiring));
         if (R.wire >= K.hotwire) { H.prompt(""); getaway(R); return false; }
+    } else if (near(keysAt, K.keys.reach) && !(near(sillAt, K.sandwich.reach) && Math.hypot(sillAt.x - R.x, sillAt.z - R.z) < Math.hypot(keysAt.x - R.x, keysAt.z - R.z))) {
+        R.wire = 0;
+        const ok = BR.gU < K.keys.far;
+        H.prompt(`✋ ${ok ? L.keysGrab : L.keysFar}`);
+        if (press && ok) { BR.keysTaken = true; if (BR.keysObj) BR.keysObj.visible = false; sayLulu(pick(L.keysGot)); logIt("keys"); emitStat("impoundKeys"); }
+    } else if (near(sillAt, K.sandwich.reach)) {
+        R.wire = 0;
+        H.prompt(`✋ ${L.sandwichTake}`);
+        if (press) {
+            // she tucks it on a cruiser's roof at the back (where he'll find it… eventually)
+            BR.hidSandwich = true;
+            const b = bays()[2], inv = BR.booth.worldToLocal(new THREE.Vector3(b.x, 1.62, b.z));
+            BR.sandwich.position.copy(inv);
+            sayLulu(pick(L.sandwichHid)); logIt("sandwich"); emitStat("impoundSandwich");
+        }
+    } else if (near(fuseAt, K.fuse.reach)) {
+        R.wire = 0;
+        const ready = !camIsOff() && ctx.time >= BR.fuseCool;
+        H.prompt(`✋ ${ready ? L.fuseFlip : L.fuseWait}`);
+        if (press && ready) {
+            BR.camOff = ctx.time + K.fuse.off; BR.fuseCool = BR.camOff + K.fuse.cool; BR.wasOff = true;
+            try { tone(1400, 0.02, "square", 0.05); tone(200, 0.4, "sawtooth", 0.03, 60, 0.05); } catch (e) { /* no audio */ }
+            sayLulu(pick(L.fuseOff)); logIt("fuse"); emitStat("impoundFuse");
+        }
     } else {
         R.wire = 0;
         H.prompt(nearPanel ? "✋ 🔩 sneak back out" : BR.meter > 0.05 ? `👀 ${"?".repeat(1 + Math.floor(BR.meter * 3))}` : "");
