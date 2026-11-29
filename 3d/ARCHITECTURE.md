@@ -466,6 +466,14 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   built from it like a party's (their solo timers stand down online; Avigail's coupe and the phone's own ring stay hers); the
   world plan gives no slots to a roadside Avigail (she's at her house — features/family) or to paint garages (their solo booths
   are already at fixed spots, the same for everyone).
+- **The road's own vehicles (step A1):** online the world's traffic carries 🚌 school buses, 🚑 ambulances (siren + lights),
+  🚧 steamrollers and 🍺 drunk drivers (`roadevents/shared.js` › `WORLD_KINDS`, through `ctx.party.addTrafficKind(kind, w,
+  on, opts)`). `opts` are new in party/traffic.js: `v` — a SLOW mover's own speed (the slots' second look in `trafficAt`
+  finds it where its speed puts it; the cars coming up behind it in its lane merge round it — `PT.moverF`, a moving funnel);
+  `dir` — only in lanes going that way; `weave` — a lateral drift that's a pure function of the clock. The scheduler's own
+  ice-cream truck / school bus / convoy / ambulance / steamroller / fender benders stand down online (`index.js` ›
+  `WORLD_OWN`; rides' off-duty ice-cream truck, ambulance, bus and taxi were already in the world's traffic). What one asks
+  of HER stays hers: the ambulance held behind her → "pull aside", and +50 when she clears it (≤ 5 an hour).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

@@ -39,11 +39,17 @@ const WORLD_MAX = 14;
  *  same order on every screen — and drawn by a hash of their own (r5), so the plain sedan / van / truck picks never
  *  move when one is added. on() must answer the same on every screen (a feature switch, never a dice roll). */
 const EXTRA = [];
-export function addKind(kind, w, on = () => true) {
+/**
+ * opts (all optional, all the same on every screen): v — its own speed (m/s; a SLOW mover like a steamroller: the cars
+ * behind merge round it — moverFunnels), dir — only in lanes going this way (1 / -1), weave — { amp (m), w (rad/s) }: it
+ * drifts across its lane as a pure function of the clock (a drunk driver).
+ */
+export function addKind(kind, w, on = () => true, opts = {}) {
     if (!kind || EXTRA.some(e => e.kind === kind)) return false;
-    EXTRA.push({ kind, w: Math.max(0, +w || 0), on });
+    EXTRA.push({ kind, w: Math.max(0, +w || 0), on, v: opts.v > 0 ? +opts.v : 0, dir: opts.dir || 0, weave: opts.weave || null });
     return true;
 }
+const SLOW = () => EXTRA.filter(e => e.v > 0);
 export const extraKinds = () => EXTRA.map(e => e.kind);
 /** Where a claimed car parks: the shoulder on its own side of the road (lawStop's 7.9). */
 export const SHOULDER_D = 7.9;
@@ -57,7 +63,7 @@ function h32(a, b, c) {
 export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, gone: new Set(),
     // 🛣️ world: the shared highway (configureWorld) — clockFn its clock (ms), aroundS the s claims are drawn near,
     // block: [{ s, d }] the players a car holds back behind on this screen (set by the driver every frame)
-    world: false, clockFn: null, aroundS: 0, block: [], funnels: [], deadAt: new Map(), expT: 0,
+    world: false, clockFn: null, aroundS: 0, block: [], funnels: [], moverF: [], deadAt: new Map(), expT: 0,
     // CLAIMED cars: pulled out of the conveyor, braking onto the shoulder and parked there — the same on every screen
     // (claimPose is a pure function of the claim + the clock). key → { T0 (party ms), L (stop distance, m), dS (the d it
     // parks at), by (uid), mine, hail }. ccars: this screen's car objects for them. dead: jacked / taken for good.
@@ -111,10 +117,12 @@ function slotCar(Li, k) {
     for (const [kk, w] of KINDS) { acc += w; if (r3 < acc) { kind = kk; break; } }
     if (EXTRA.length) {           // now and then a special vehicle instead (a hash of its own: the plain picks never move)
         let r5 = h32(PT.seed + 313, Li * 31 + 5, kk * 7 + 3);
-        for (const e of EXTRA) { if (!e.w || !e.on()) continue; if (r5 < e.w) { kind = e.kind; extra = true; break; } r5 -= e.w; }
+        for (const e of EXTRA) { if (!e.w || !e.on() || (e.dir && e.dir !== L.dir)) continue; if (r5 < e.w) { kind = e.kind; extra = e; break; } r5 -= e.w; }
     }
-    const v = L.v;   // one speed per lane: the conveyor never closes up
-    return { key: Li + ":" + kk, lane: Li, k, u, v, d: L.d, dir: L.dir, kind, extra, paint: extra ? null : PAINTS[Math.floor(r4 * PAINTS.length)] };
+    // one speed per lane (the conveyor never closes up) — but for a slow mover, its own (the others merge round it)
+    const v = extra && extra.v ? extra.v : L.v, wv = extra && extra.weave;
+    return { key: Li + ":" + kk, lane: Li, k, u, v, d: L.d, dir: L.dir, kind, extra: !!extra, slow: !!(extra && extra.v), weave: wv ? { amp: wv.amp, w: wv.w, ph: r4 * 6.283 } : null,
+        paint: extra ? null : PAINTS[Math.floor(r4 * PAINTS.length)] };
 }
 
 /** Every party car with s in [s0, s1] at party time T (ms). Pure — the test compares screens with it. */
@@ -123,11 +131,22 @@ export function trafficAt(Tms, s0, s1) {
     LANES.forEach((L, Li) => {
         // s = u + dir·v·t  →  u ∈ [s0 − dir·v·t, s1 − dir·v·t] (a little slack for trucks' slower v)
         const a = s0 - L.dir * L.v * t - 60, b = s1 - L.dir * L.v * t + 60;
+        const push = c => {
+            const s = c.u + c.dir * c.v * t;
+            if (s >= s0 && s <= s1) out.push({ key: c.key, s, u: c.u, d: c.d, kind: c.kind, dir: c.dir, v: c.v, paint: c.paint, extra: c.extra, slow: c.slow, weave: c.weave });
+        };
         for (let k = Math.floor(a / L.slot); k <= Math.ceil(b / L.slot); k++) {
             const c = slotCar(Li, k);
-            if (!c) continue;
-            const s = c.u + c.dir * c.v * t;
-            if (s >= s0 && s <= s1) out.push({ key: c.key, s, u: c.u, d: c.d, kind: c.kind, dir: c.dir, v: c.v, paint: c.paint, extra: c.extra });
+            if (c && !c.slow) push(c);
+        }
+        // the slow movers are somewhere else on their slots' clock: a second look at the slots their speed puts here
+        for (const e of SLOW()) {
+            if (!e.on() || (e.dir && e.dir !== L.dir)) continue;
+            const a2 = s0 - L.dir * e.v * t - 20, b2 = s1 - L.dir * e.v * t + 20;
+            for (let k = Math.floor(a2 / L.slot); k <= Math.ceil(b2 / L.slot); k++) {
+                const c = slotCar(Li, k);
+                if (c && c.slow && c.kind === e.kind) push(c);
+            }
         }
     });
     return out;
@@ -161,7 +180,7 @@ function ai(dt, c) {
     let lim = Math.min(a, prev + (D.v + 6) * dt), wantD = D.lane;
     // where the lanes narrow (a toll's booths, a work zone): over to the nearest open lane, at the funnel's speed, behind
     // whoever's already in it; afterwards back to its own lane and onto the clock (each screen; roadevents' funnels)
-    if (c.dir > 0) for (const f of PT.funnels) {
+    if (c.dir > 0 && !D.slow) for (const f of PT.funnels.length ? PT.funnels.concat(PT.moverF) : PT.moverF) {
         const g = f.s - c.s;
         if (g <= -6 || g >= f.len || !f.lanes.length) continue;
         wantD = f.lanes.reduce((x, l) => (Math.abs(l - D.lane) < Math.abs(x - D.lane) ? l : x), f.lanes[0]);
@@ -173,8 +192,9 @@ function ai(dt, c) {
         }
         break;
     }
+    if (D.weave && wantD === D.lane) wantD = D.lane + D.weave.amp * Math.sin(PT.t * D.weave.w + D.weave.ph);   // (a drunk: the same drift on every screen)
     c.dTarget = wantD;
-    c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), 1.8 * dt);
+    c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), (D.weave ? 2.6 : 1.8) * dt);
     for (const b of PT.block) {
         // a player: { s, d } (its lane); a road event's stop: { s, d0, d1, dir, gap } (lanes d0…d1, one direction or both)
         if (b.d0 != null) { if ((b.dir && b.dir !== c.dir) || c.d < b.d0 - 1.4 || c.d > b.d1 + 1.4) continue; }
@@ -211,7 +231,7 @@ export function syncTraffic(aroundS) {
         if (w.extra && !modelFor(w.kind)) continue;          // (its model is still loading: it joins a moment late, still on the clock)
         const c = tr.add(w.kind, w.s, w.d, w.dir, w.v, {
             ai, keep: true, immune: true,
-            data: { party: w.key, u: w.u, v: w.v, lane: w.d, at: PT.tms },
+            data: { party: w.key, u: w.u, v: w.v, lane: w.d, at: PT.tms, slow: !!w.slow, weave: w.weave || null },
             onRemove: car => { if (PT.cars.get(car.data.party) === car) PT.cars.delete(car.data.party); },
         });
         if (w.paint) paintCar(c.obj, w.kind, w.paint);
@@ -221,6 +241,13 @@ export function syncTraffic(aroundS) {
         PT.cars.set(w.key, c);
     }
     for (const [key, c] of PT.cars) if (!keep.has(key)) { PT.cars.delete(key); tr.remove(c); }
+    // a slow mover (a steamroller): the cars coming up behind it in its lane merge over to the next lane and round it
+    PT.moverF.length = 0;
+    if (PT.world) for (const c of PT.cars.values()) {
+        if (!c.data.slow || c.dir < 0) continue;
+        const other = LANES.filter(L => L.dir === c.dir && Math.abs(L.d - c.data.lane) > 1).map(L => L.d);
+        if (other.length) PT.moverF.push({ s: c.s + 9, len: 75, lanes: other, speed: 30 });
+    }
     syncClaims(aroundS);
     // 🛣️ on the shared highway only the core spawner's random cars go (they'd be on ONE screen); every feature's own car
     // (a cop, a road event, a job's car…) stays that screen's own for now — ARCHITECTURE › One shared highway

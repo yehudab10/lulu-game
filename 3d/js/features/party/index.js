@@ -180,7 +180,7 @@ ctx.party = {
     claimPose: (key, Tms) => T.claimPose(key, Tms, {}),
     /** A special vehicle joins the SHARED traffic now and then (rides' fleet, streets' coupe): call at boot (the same
      *  order on every screen). w = its share of all cars; on() → is it on (a feature switch, the same on every screen). */
-    addTrafficKind: (kind, w, on) => T.addKind(kind, w, on),
+    addTrafficKind: (kind, w, on, opts) => T.addKind(kind, w, on, opts),
     /** Friends' cars as this screen draws them (for cosmetic contact: streets' props): [{ x, z, vx, vz }]. */
     friendCars() { const out = []; for (const rc of R.cars.values()) if (rc.shown && !rc.foot) out.push({ x: rc.x, z: rc.z, vx: rc.vx, vz: rc.vz }); return out; },
     displayName: uid => displayName(uid),

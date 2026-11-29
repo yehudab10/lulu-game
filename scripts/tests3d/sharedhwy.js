@@ -115,13 +115,36 @@ async function body(t, pages) {
   const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   t.check("C4: the zones come from the world's plan — the same ones on both screens", zA.some(Boolean) && JSON.stringify(zA) === JSON.stringify(zB), JSON.stringify({ a: zA, b: zB }));
+  // ── SHARED EVERYTHING A1: the road's own vehicles in the world's traffic — school buses, ambulances, steamrollers, drunks ──
+  const RK = `/^roadevents_(bus|ambulance|roller|drunk)$/`;
+  const T2 = await g(`Math.round(ctx.worldClock.now())`);
+  const rvA = await g(`ctx.party._debug.trafficAt(${T2}, 0, ${LAP}).filter(c => ${RK}.test(c.kind)).map(c => [c.key, c.kind, ${LM}(c.s)])`);
+  const rvB = await B.game(`ctx.party._debug.trafficAt(${T2}, ${LAP}, ${2 * LAP}).filter(c => ${RK}.test(c.kind)).map(c => [c.key, c.kind, ${LM}(c.s)])`);
+  const kinds = new Set(rvA.map(x => x[1]));
+  t.check("A1: the road's own vehicles ride in the world's traffic — the same ones in the same places on both screens", kinds.size >= 2 && rvA.length >= 4 && JSON.stringify(rvA.sort()) === JSON.stringify(rvB.sort()), JSON.stringify({ kinds: [...kinds], n: rvA.length, a: rvA.slice(0, 3) }));
+  const rl = await g(`(k => { const f = T => ctx.party._debug.trafficAt(T, 0, ${LAP}).find(c => c.key === k); const a = f(${T2}), b = f(${T2} + 10000); return a && b ? [a.kind, +(b.s - a.s).toFixed(1)] : null; })(${JSON.stringify((rvA.find(x => x[1] === "roadevents_roller") || [])[0] || "")})`);
+  t.check("A1: a steamroller crawls (its own slow speed, on the clock)", !rl || (rl[0] === "roadevents_roller" && Math.abs(rl[1] - 45) < 1), JSON.stringify(rl));
+  const roller = rvA.find(x => x[1] === "roadevents_roller");
+  if (roller) {        // she's parked beside it, in the other lane up ahead: the cars coming up behind it pull out round it
+    const back0 = await g(`[ctx.car.s, ctx.car.d]`);
+    const rs = await g(`(k => { const c = ctx.party._debug.trafficAt(Math.round(ctx.worldClock.now()), 0, ${LAP}).find(c => c.key === k); return c ? [c.s, c.d] : null; })(${JSON.stringify(roller[0])})`);
+    if (rs) {
+      await g(PLACE(rs[0] + 60, rs[1] > 3.5 ? 1.75 : 5.25)); await g(PARK); await A.frames(10);
+      const merged = await A.until(`(() => { const T = ctx.party._debug.traffic, r = [...T.cars.values()].find(c => c.data.party === ${JSON.stringify(roller[0])}); if (!r || !T.moverF.length) return false;
+        return [...T.cars.values()].some(c => c !== r && c.dir > 0 && Math.abs(c.data.lane - r.data.lane) < 1 && Math.abs(c.d - c.data.lane) > 1.2 && c.s < r.s + 12 && c.s > r.s - 80); })()`, "A: a car pulls out round the steamroller", 60000);
+      t.check("A1: the cars behind a steamroller merge round it (never through it)", merged);
+      await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
+    }
+  }
+  t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── the world plan's other kinds (cameos, payphones / job boards): the same slots for both, and her screen builds them ──
   const slA = await g(`ctx.party.worldPlan.road.list(0, ${LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
   const slB = await B.game(`ctx.party.worldPlan.road.list(${LAP}, ${2 * LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
   t.check("world plan: the same cameos + payphones / job boards for both (the whole lap)", slA.length >= 1 && JSON.stringify(slA) === JSON.stringify(slB), JSON.stringify({ n: slA.length, a: slA.slice(0, 4), b: slB.slice(0, 4) }));
   t.check("world plan: no roadside Avigail / paint-garage slots online", !(await g(`ctx.party.worldPlan.road.list(0, ${LAP}).some(sl => sl.kind === "avigail" || sl.kind === "paint")`)));
   const backS = await g(`ctx.car.s`), backD = await g(`ctx.car.d`);
-  const cam = slA.find(x => x[0].startsWith("cameos") && x[2] > 400 && x[2] < LAP - 600);
+  const doneK = await g(`[...ctx.cameos.party.done]`);
+  const cam = slA.find(x => x[0].startsWith("cameos") && x[2] > 400 && x[2] < LAP - 600 && !doneK.includes(x[0]));
   if (cam) {
     await g(PLACE(cam[2] - 330, 5.25)); await g(PARK); await A.frames(10);
     await g(PLACE(cam[2] - 150, 5.25)); await g(PARK);
@@ -134,7 +157,10 @@ async function body(t, pages) {
     JSON.stringify(await g(`Object.values(${S}.peers).map(p => ({ rel: Math.round(p.rel), on: p.onScreen, ca: p.w && p.w.ca }))`)));
   // ── HOLD BACK: A stopped in the slow lane — the shared cars coming up behind her hold back instead of hitting her ──
   await g(`(window.__crashes = [], L3.on("crash", e => window.__crashes.push({ fault: e.fault, impact: +e.impact.toFixed(1), shared: !!(e.car && e.car.data && e.car.data.party) })), true)`);
-  const held = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && Math.abs(c.d - ctx.car.d) < 1 && (ctx.car.s - c.s) > 3 && (ctx.car.s - c.s) < 20)`, "A: a shared car holds back behind her", 90000);
+  const HELD = `[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && Math.abs(c.d - ctx.car.d) < 1 && (ctx.car.s - c.s) > 3 && (ctx.car.s - c.s) < 20)`;
+  // (a work zone / a toll / a steamroller just behind her sends the cars into the other lane: then a clear stretch further on)
+  let held = await waitOn(t.page, `(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return ${HELD}; })()`, 45000);
+  if (!held) { await g(PLACE(Math.round(await g(`ctx.car.s`)) + 1300, 5.25)); await g(PARK); held = await A.until(HELD, "A: a shared car holds back behind her", 90000); }
   const cr = await g(`window.__crashes.filter(e => e.shared)`);
   t.check("a shared car never rear-ends her: it holds back behind her (this screen)", held && !cr.length, JSON.stringify({ held, crashes: cr.slice(0, 3) }));
   // ── STAGE B: what one does to the road, the other sees — one small event each ──
