@@ -16,7 +16,7 @@ export const RUN = { ribbon: null };
 
 export const inTown = () => !!(ctx.town && ctx.town.active);
 export const townId = () => (inTown() && ctx.town.id) || "lakewood";
-export const hour = () => (force.hour != null ? force.hour : new Date().getHours());
+export const hour = () => (force.hour != null ? force.hour : (ctx.worldDate ? ctx.worldDate() : new Date()).getHours());
 /** Which window says BACK IN 5 MINUTES right now (changes with the hour). */
 export const closedWindow = () => {
     if (force.closed != null) return force.closed;

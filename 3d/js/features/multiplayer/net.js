@@ -315,6 +315,7 @@ function applyState(id, d, snap, src = LEGACY) {
         const k = d.cl.join(","); if (k !== p.clKey) { p.clKey = k; try { ctx.party.applyWorldClaims(p.id || "", d.cl); } catch (e) { /* not mine to fix */ } }
     }
     p.ch = Number.isFinite(d.ch) ? Math.max(0, Math.min(5, d.ch | 0)) : 0;                    // (in a police chase: her heat)
+    p.ec = validEc(d.ec);                                                                            // (her encounter's cars, as puppets)
     p.dc = typeof d.dc === "string" && /^[a-z0-9_]{1,16}$/.test(d.dc) ? d.dc : null;          // (her bling decoration)
     p.hn = typeof d.hn === "string" && /^[a-z0-9_]{1,16}$/.test(d.hn) ? d.hn : null;          // (her horn)
     p.ot = typeof d.ot === "string" && d.ot.length <= 160 && /^[a-z0-9_,-]*$/i.test(d.ot) ? d.ot : null;   // (her outfit: ids only)
@@ -489,6 +490,7 @@ function sendState() {
     if (me.hn) d.hn = me.hn;
     if (me.cl) d.cl = me.cl;                          // (her world claims still standing — party/index.js worldClaimList)
     if (me.ch) d.ch = me.ch;                          // (a police chase: her heat — the cops on her tail are drawn by each screen)
+    if (me.ec) d.ec = me.ec;                          // (her encounter's cars near her — ENC_KINDS index, dx×10, dz×10, heading×100 — ≤ 3)
     if (me.f) d.f = me.f;                             // (on foot: her move / look / height — the friends' foot code, party/remote.js)                          // (her salon hairdo — the default sheitel is never sent)
     if (me.in) d.in = me.in;
     if (me.hi) d.hi = me.hi;                          // (what's in her hand on foot / worn on her head — houseitems ids)
@@ -757,6 +759,19 @@ export function scoresList() {
 /** Where a peer is relative to me, in 2D px of road (+ ahead). A 3D rider's exact place wins over the 2D ring
  *  (no ring aliasing: someone 5 km down the road isn't "here"); a rider in another zone is far away. */
 /** Highway spot `s` on the lap of `near` (the lap repeats: the same lap metre is the same place — ci/sharedhighway). */
+// 🎭 SHARED EVERYTHING (step B): the cars of an encounter built around ONE player — a road-rager, gang cars, the crooked cop on
+// the shoulder, a robbery's getaway car + its cops, the cab job's "follow that car", Avigail's coupe — ride on her update as
+// puppets for whoever's near (ghosts.js encTick): where they are relative to her, nothing else. Harmless (scenery: no
+// collisions, no rewards for anyone else), and only a fixed list of kinds (old copies ignore the field; never free text).
+export const ENC_KINDS = ["underworld_rager", "underworld_gangcar", "heist_getaway", "hustle_mark", "avigail", "cop"];
+export function validEc(ec) {
+    if (!Array.isArray(ec) || !ec.length || ec.length > 12 || ec.length % 4) return null;
+    for (let i = 0; i < ec.length; i++) if (!Number.isInteger(ec[i])) return null;
+    for (let i = 0; i < ec.length; i += 4) {
+        if (ec[i] < 0 || ec[i] >= ENC_KINDS.length || Math.abs(ec[i + 1]) > 1200 || Math.abs(ec[i + 2]) > 1200 || ec[i + 3] < 0 || ec[i + 3] > 700) return null;
+    }
+    return ec;
+}
 export const lapNear = (s, near) => s + LAP * Math.round((near - s) / LAP);
 function relOf(p, M) {
     if (p.pt && p.pt === M.pt) return RING / 2;          // a friend in my 🎉 party: the party draws them (a real car)
