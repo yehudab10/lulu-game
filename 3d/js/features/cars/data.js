@@ -34,13 +34,13 @@ export const L = {
     // Tuvia's Towing (📞 + the message when he tows)
     tuvia: "Tuvia's Towing", tuviaTag: "brings your car home · {fee} 💰", tuviaEmoji: "🚛",
     towed: {
-        highway: "Hey, it's Tuvia. Your {name} was sitting on the highway shoulder — that's a no-no. It's at the {town} impound now. {fee} coins at the gate. 🚛",
-        zone: "Tuvia here. Your {name} was parked in a no-parking spot in {from}. Towed it to the {town} impound. {fee} coins at the gate, the window's open. 🚛",
-        days: "Tuvia here. Your {name} sat in {from} for {days} days and the neighbours called. It's at the {town} impound — {fee} coins at the gate. 🚛",
+        highway: "Hey, it's Tuvia. Your {name} was sitting on the highway shoulder — that's a no-no. It's at the {town} impound now. {fee} coins — pay on your 📱 Map and I'll bring it right to you. 🚛",
+        zone: "Tuvia here. Your {name} was parked in a no-parking spot in {from}. Towed it to the {town} impound. {fee} coins — pay on your 📱 Map and I'll bring it to you. 🚛",
+        days: "Tuvia here. Your {name} sat in {from} for {days} days and the neighbours called. It's at the {town} impound — {fee} coins on your 📱 Map and I'll bring it to you. 🚛",
     },
     wreck: "Chaverim towed your wrecked {name} home — no charge, give tzedakah. 🔧 (Abba says it's fine. Mostly.)",
     rowHead: "Your cars out there:", rowBring: "🚛 Bring my {name} home — {fee} 💰", rowArm: "Tap again — {fee} 💰 to bring it home",
-    rowImp: "{name}: at the {town} impound — that's the police lot, I can't touch it", rowNone: "All your cars are home or with you. Call me when they're not! 🚛",
+    rowImp: "{name}: at the {town} impound — pay the release on your 📱 Map and I'll bring it to you", rowNone: "All your cars are home or with you. Call me when they're not! 🚛",
     rowBroke: "That's {fee} coins, honey. You've got {have}.",
     delivered: "Your {name} is at Ima's — parked on her street. She says hi. And that it's blocking the recycling. 🚛",
     minivan: ["No car at home… Ima's minivan it is. 🙄", "Ima's minivan. Again. (Bring it back with gas in it!)"],

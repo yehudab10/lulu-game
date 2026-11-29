@@ -287,7 +287,7 @@ registerState("parking", {
 // the controls: her real car, with the lot's speed governor (2D's 60 / 42 px/s), reverse from a stop
 function lotCtl(hold = false) {
     const car = ctx.car, thr = input.throttle, brk = input.brake, vF = car.vF;
-    if (hold) return { steer: 0, throttle: 0, brake: 1, handbrake: false, analog: true };
+    if (hold) return { steer: 0, throttle: 0, brake: 1, handbrake: false, analog: true, hold: true };   // (held still while it judges — never a creep back; car.js › hold)
     return {
         steer: clamp(input.steer * (save3d.settings.steerSens || 1), -1, 1),
         throttle: thr * 0.5 * clamp((MAXF - vF) / 1.2, 0, 1),
