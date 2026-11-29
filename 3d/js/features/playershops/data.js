@@ -142,3 +142,51 @@ export const HEARING = {
     waitAdd: k => `Every ${k} licence in town is taken. I'll put you on the list — the minute one frees up, I'll text you. Don't call me. I'll call you. I mean text.`,
     waitText: (k, town) => `A ${k} licence just freed up in ${town}. It's yours if you want it — come see me at any FOR LEASE door. Don't dawdle. Lists move.`,
 };
+
+// ── 📋 ORDERS FROM THE WORLD (ci/shops2 stage 3; the owner 2026-11-29: "more potential to earn in different ways") ──────
+// The shelves stay real-players-only; these are ORDERS a shopkeeper fulfils herself with her own stock, her hands and her
+// car: accept (📱 💼 Jobs or her counter) → ✋ LOAD IT at her shop door (the car parked nearby) → drive → ✋ DELIVER at the
+// door. Pay = units × cost × mult × her reputation + a fee; what it cost her came from Feldman's (the sink). Deadlines in
+// REAL minutes. Never on Shabbos / Yom Tov / a fast. Solo pay, offline, never in Dina's mode. Every number here.
+export const ORDERS = {
+    dayProfit: 450,              // all orders together: at most this much PROFIT (pay − what the units cost) a real day
+    late: 0.5,                   // a late delivery pays this share of its profit (special orders: SPECIAL.late)
+    expire: 2,                   // × its minutes and it's called off (the goods stay in her car)
+    loadReach: 30,               // her car within this (m) of the door she loads / delivers at
+    at: 3.2,                     // ✋ reach at the door (m)
+    rep: { steps: [0, 5, 15, 30, 60], mult: [1, 1.05, 1.1, 1.18, 1.25] },     // 👍 + orders on time → pay ×
+    // 💍 catering — once each a real day; `kinds` = shop kinds that can do it; `at` = a town spot + how far along it the
+    //    delivery door is (the kiddush room's side door — never inside the shul; the hall's kitchen; the yeshiva's kitchen)
+    catering: {
+        ballroom: { name: "the Avenue M Ballroom", short: "the ballroom", emoji: "💍", towns: { midwood: { spot: "simchaHall", along: -6 } }, when: "wedding",
+            kinds: ["kugel", "cake", "sushi"], n: [12, 16], mult: 1.7, fee: 30, mins: 45,
+            ask: "The Avenue M Ballroom: a wedding tonight and the caterer's van broke down. They need trays. Lots of trays.",
+            done: "The caterer hugs you. The mother of the bride hugs you. Someone you don't know hugs you. Mazel tov!" },
+        kiddush: { name: "the kiddush", short: "the kiddush room", emoji: "🕍", towns: { midwood: { spot: "shul", along: 7 }, lakewood: { spot: "yeshiva", along: 7 } }, when: "erevShabbos",
+            kinds: ["kugel", "cake"], n: [12, 14], mult: 1.7, fee: 30, mins: 60,
+            ask: "The shul's kiddush committee: the kugel sponsor forgot. Trays to the kiddush room's side door, before Shabbos.",
+            done: "The kiddush committee signs for it. Three times. Committees.", door: "🚪 KIDDUSH ROOM — DELIVERIES" },
+        yeshiva: { name: "the yeshiva's lunch", short: "the yeshiva kitchen", emoji: "🎓", towns: { lakewood: { spot: "campus", along: 9 } }, when: "weekday",
+            kinds: ["kugel", "sushi"], n: [14, 16], mult: 1.65, fee: 25, mins: 45,
+            ask: "The yeshiva's cook is out. A hundred and fifty bochurim, one hour, and they will eat anything. Please bring something.",
+            done: "The cook's assistant takes the trays and says 'finally'. Somewhere, a hundred and fifty bochurim stop being hungry." },
+    },
+    // 🚪 standing orders: households in her shop's town (homes' lived-in doors) — the same 2 things, every day
+    standing: { perDay: 3, n: 2, mult: 1.6, fee: 8, mins: 40,
+        lines: ["The {fam}' usual: two of your {good}. They pay on the porch.", "The {fam} want their {good} again. 'Same as always,' they say. They say that a lot."] },
+    // ⏱️ special orders: a set number by a set time (real minutes); early = full pay, late = SPECIAL.late of it
+    special: { perDay: 2, n: [4, 6], mult: 1.8, late: 0.9, fee: 15, mins: [20, 40],
+        lines: ["{n} {good} for a bris at the {fam}'. In {m} minutes. A bris does not wait.", "{n} {good} for the {fam}' simcha. In {m} minutes — the guests are already parking.",
+            "The {fam} need {n} {good}. In {m} minutes. Don't ask why. They didn't say."] },
+    // 🧺 the Friday stall / a seasonal market: neighbours' PRE-ORDERS — a fixed list at a fixed price, collected at her
+    //    stall outside her shop (not open shelves: the owner approved it as an order, 2026-11-29)
+    stall: { n: 8, pick: 4, mult: 1.6, fee: 20, fridayBefore: 13, seasons: ["purimPrep", "purim", "chanukah", "pesachPrep"],
+        names: ["Mrs. Gross", "the Katzes", "Rivky", "Mr. Blum", "the Weisses", "Chaya Sara", "Mrs. Lerner", "the Rosens"] },
+    // 🛠️ upgrades (sinks; two presses at the keys): more orders, orders from the other town, a bigger back room
+    upgrades: {
+        counter: { name: "a second counter", emoji: "🛎️", cost: 1500, blurb: "+1 standing order and +1 special order a day" },
+        sign: { name: "a bigger sign", emoji: "🪧", cost: 2000, blurb: "orders from the other town too" },
+        stockroom: { name: "a bigger back room", emoji: "📦", cost: 800, blurb: "twice the boxes" },
+    },
+    lookCost: [0, 300, 900],     // the three looks per kind (look.js › LOOKS): the first is free
+};

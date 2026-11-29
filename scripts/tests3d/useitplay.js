@@ -1,0 +1,97 @@
+// 🛝 NEW THINGS TO PLAY ON (ci/useit, the owner's approved props) — Lakewood + Midwood, on foot.
+//   SWING       the school yard's swing set: ✋ SWING → she sits, it swings, ✋ taps pump it higher, up when she moves
+//   SEE-SAW     ✋ SEE-SAW → she sits on an end, a kid runs over for the other end, the beam goes up and down
+//   FREE THROWS Lakewood's depot half-court: ✋ → shots, some go in, she stops when she moves
+//   HOPSCOTCH   Midwood's chalk: ✋ → ten hops on a beat, taps score, the court's best is chalked (room memory)
+module.exports = {
+  name: "useitplay",
+  query: "&enable=useit,foot,town,law",
+  save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
+  async run(t) {
+    const g = t.game, PD = `ctx.useit.debug.play`, PW = `__lulu3d.ctx.useit.debug.play`;   // (PW: t.until runs in the window, not the game)
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
+    const into = async id => {
+      await g(`(ctx.town.load("${id}"), true)`);
+      if (!await t.until(`__lulu3d.ctx.town.loaded("${id}")`, `${id}'s models`, 120000)) return false;
+      await g(`(ctx.foot.end && ctx.foot.end("test"), ctx.town.active ? ctx.town.leave("reset") : 0, L3.setState("playing"), ctx.town.enter({ town: "${id}", exitS: ctx.town.exitOf("${id}"), speed: 0 }))`);
+      if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "${id}"`, `in ${id}`, 60000)) return false;
+      await g(`(ctx.foot.start("droveOff"), true)`);
+      return t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, `on foot in ${id}`, 20000);
+    };
+    /** stand her 1.5 m back from where she'd use it (local point lx, lz of the yard / court frame), facing it */
+    const put = (which, lx, lz, flx, flz) => g(`(() => { const D = ${PD}, F = ctx.foot.debug.F, Fr = ${which}; if (!Fr) return null; const a = D.at(Fr, ${lx}, ${lz}), f = D.at(Fr, ${flx}, ${flz});
+        const dx = a.x - f.x, dz = a.z - f.z, d = Math.hypot(dx, dz) || 1, x = a.x + dx / d * 0.6, z = a.z + dz / d * 0.6;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(f.x - x, f.z - z); return { x, z }; })()`);
+
+    // ── LAKEWOOD: the cheder's yard + the depot court ──
+    if (!await into("lakewood")) return;
+    if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
+    // 🛝 swing
+    await put(`D.P.yardF`, -4.05, 1.0, -4.05, 0);
+    await t.frames(8);
+    t.check("at the swing set facing a swing: 🛝 SWING", (await label()) === "🛝 SWING", String(await label()));
+    await t.key("e");
+    if (await t.until(`!!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.useit.sitting.kind === "swing"`, "she's on the swing", 8000)) {
+      for (let k = 0; k < 8; k++) { await t.frames(14); await t.key("e"); }
+      await t.frames(20);
+      const amp = await g(`Math.max(...${PD}.P.swings.map(s => Math.abs(s.th)))`);
+      await t.shot("useit-swing-lakewood");
+      t.check(`…it swings with her on it, ✋ taps pumping it (${amp.toFixed(2)} rad)`, amp > 0.2, String(amp));
+      await g(`ctx.useit.debug.standUp()`);
+      t.check("…and off when she moves (back on her feet)", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the swing", 15000));
+    }
+    // ⚖️ see-saw
+    await put(`D.P.yardF`, 3.0 - 2.6, 0, 3.0 - 1.75, 0);
+    await t.frames(8);
+    t.check("at the see-saw facing an end: ⚖️ SEE-SAW", (await label()) === "⚖️ SEE-SAW", String(await label()));
+    await t.key("e");
+    if (await t.until(`!!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.useit.sitting.kind === "seesaw"`, "she's on the see-saw", 8000)) {
+      await t.frames(150);
+      const s1 = await g(`({ kid: !!${PD}.P.kid, a: ${PD}.P.saw.a })`);
+      await t.frames(25);
+      const a2 = await g(`${PD}.P.saw.a`);
+      await t.shot("useit-seesaw-lakewood");
+      t.check(`…a kid runs over for the other end and the beam goes up and down (${s1.a.toFixed(2)} → ${a2.toFixed(2)})`, s1.kid && Math.abs(a2 - s1.a) > 0.05, JSON.stringify({ s1, a2 }));
+      await g(`ctx.useit.debug.standUp()`);
+      t.check("…off again, the kid waves and goes", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk" && !${PW}.P.kid`, "off the see-saw", 15000));
+    }
+    // 🏀 free throws
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__ft = null; m.on("useit:freethrows", e => { window.__ft = e; }); return true; })`);
+    await put(`D.P.court.F`, 0, -6.5 + 5.8 + 0.5, 0, -6.1);
+    await t.frames(8);
+    t.check("on the free-throw line facing the hoop: 🏀 30-SECOND FREE THROWS", (await label()) === "🏀 30-SECOND FREE THROWS", String(await label()));
+    await t.key("e");
+    if (await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she starts shooting", 8000)) {
+      await t.frames(30 * 9);
+      await t.shot("useit-freethrows-lakewood");
+      await g(`ctx.useit.debug.standUp()`);
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "done shooting", 10000);
+      const ft = await t.L(`window.__ft`);
+      t.check(`…shots went up (${ft && ft.made} for ${ft && ft.shots}) and no balls are left lying about`, !!ft && ft.shots >= 2 && await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`), JSON.stringify(ft));
+    }
+
+    // ── MIDWOOD: the school's yard + the chalk ──
+    if (!await into("midwood")) return;
+    t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__hop = null; m.on("useit:hop", e => { window.__hop = e; }); return true; })`);
+    const hp = await g(`(() => { const h = ${PD}.P.hops[0], F = ctx.foot.debug.F, x = h.x0 - h.ux * 1.2, z = h.z0 - h.uz * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(h.ux, h.uz); return { room: h.room }; })()`);
+    await t.frames(8);
+    t.check("at a chalk court facing along it: 🟨 HOPSCOTCH", (await label()) === "🟨 HOPSCOTCH", String(await label()));
+    await t.key("e");
+    if (await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she hops", 8000)) {
+      const q0 = await g(`(() => { const o = ctx.foot.debug.F.lulu.obj; return [o.position.x, o.position.z]; })()`);
+      for (let k = 0; k < 14; k++) { await t.frames(9); await t.key("e"); }
+      const q1 = await g(`(() => { const o = ctx.foot.debug.F.lulu.obj; return [o.position.x, o.position.z, Math.sin(o.rotation.y), Math.cos(o.rotation.y), ctx.useit.debug.U.busy]; })()`);
+      const mv = [q1[0] - q0[0], q1[1] - q0[1]], fw = (mv[0] * q1[2] + mv[1] * q1[3]) / (Math.hypot(mv[0], mv[1]) || 1);
+      t.check(`…she faces the way she hops (${fw.toFixed(2)})`, !q1[4] || fw > 0.7, JSON.stringify({ q0, q1 }));
+      await t.shot("useit-hopscotch-midwood");
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "the hops are done", 15000);
+      const ev = await t.L(`window.__hop`);
+      const best = await g(`(ctx.roomMemory.recall(${JSON.stringify(hp.room)}, "best") || {}).data || null`);
+      t.check(`…ten hops, scored (${ev && ev.hits}/10); a best is chalked for the court (${best && best.n})`, !!ev && ev.hits >= 1 && best && best.n === ev.hits, JSON.stringify({ ev, best }));
+    }
+  },
+};

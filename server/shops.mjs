@@ -43,7 +43,14 @@ export const CONFIG = {
   // sells while the owner isn't at the counter); the owner AT the counter (counterMs after her last ping) can be tipped
   mindMs: 10 * 60000, clerkShare: 0.10, counterMs: 90000, tips: [5, 10],
   writeGapMs: 600, ipGapMs: 200, sweepGapMs: 60 * 1000, maxShops: 2000,
+  // 📦 shops2 stage 4 — WHOLESALE between players' shops (additive): an owner lists up to wsSlots boxes from her back room
+  // at cost × [wsMin, wsMax] a unit; another owner whose kind sells that good buys a whole box (into her own stock). The
+  // town keeps salesTax; a buyer spends ≤ wsBuyerDay a day on it, a seller takes ≤ wsSellerDay a day from it. A seller's
+  // profit is ≤ 0.85 × 1.3 − 1 ≈ 0.1 × cost a unit, so it's a net sink and never a pump. Stored as shop_stock rows at slot
+  // WS + s (no new table).
+  ws: { min: 1.1, max: 1.3, slots: 4, perBox: 6, buyerDay: 200, sellerDay: 200 },
 };
+const WS = 100;      // (a wholesale box's row in shop_stock: slot WS + its index)
 export const GOODS = { kugel: 12, kugelSweet: 14, cake: 14, rugelach: 10, sushi: 22, pan: 30, seltzer: 12, pillow: 18, blower: 40, balloon: 6, chicken: 10, giftbox: 20, washToken: 15, airFresh: 8 };
 export const KIND_GOODS = { kugel: ["kugel", "kugelSweet"], cake: ["cake", "rugelach"], sushi: ["sushi"], handy: ["pan", "seltzer", "pillow", "blower"], party: ["balloon", "chicken", "giftbox"], carcare: ["washToken", "airFresh"] };
 
@@ -100,7 +107,9 @@ export function createShops(q, opts = {}) {
   const minded = (r, now) => !!(r.clerk || r.seen > now - cfg.mindMs);
   const pub = (r, now = clock()) => ({ id: r.id, k: r.kind, n: r.name || "", o: (opts.nameOf && opts.nameOf(r.owner)) || "", z: r.seized ? 1 : 0, t: r.thumbs | 0,
     c: r.clerk ? 1 : 0, op: minded(r, now) ? 1 : 0, at: r.counter > now ? 1 : 0 });
-  const shelf = (id) => q("SELECT slot, good, n, price, stars FROM shop_stock WHERE id = ? AND n > 0 ORDER BY slot", id).map((r) => ({ s: r.slot, g: r.good, n: r.n, p: r.price, st: r.stars }));
+  const shelf = (id) => q("SELECT slot, good, n, price, stars FROM shop_stock WHERE id = ? AND n > 0 AND slot < ? ORDER BY slot", id, WS).map((r) => ({ s: r.slot, g: r.good, n: r.n, p: r.price, st: r.stars }));
+  const wsList = (id) => q("SELECT slot, good, n, price, stars FROM shop_stock WHERE id = ? AND n > 0 AND slot >= ? ORDER BY slot", id, WS).map((r) => ({ s: r.slot - WS, g: r.good, n: r.n, p: r.price, st: r.stars }));
+  const wsBand = (g) => [Math.ceil(GOODS[g] * cfg.ws.min), Math.floor(GOODS[g] * cfg.ws.max)];
   const ok = (b) => ({ status: 200, body: b });
   const no = (why, extra = {}) => ok(Object.assign({ ok: false, why }, extra));
 
@@ -111,7 +120,7 @@ export function createShops(q, opts = {}) {
     const on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/shops/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
-    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000), slots: cfg.slots, perSlot: cfg.perSlot } });
+    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000), slots: cfg.slots, perSlot: cfg.perSlot, ws: cfg.ws } });
     if (method === "GET" && path === "/shops/list") {
       const town = String(query.town || "");
       if (!cfg.cap[town]) return { status: 400, body: { error: "bad town" } };
@@ -123,7 +132,7 @@ export function createShops(q, opts = {}) {
       // (a spot is sold out for today when one more would take the owner past her day's profit cap)
       const op = getC(day, "op:" + r.owner), out = (x) => op + Math.max(0, Math.floor(x.p * (1 - cfg.salesTax)) - GOODS[x.g]) > cfg.ownerDayProfit;
       const sh = r.seized ? [] : shelf(id).map((x) => Object.assign(x, out(x) ? { so: 1 } : {}));
-      return ok({ ok: true, shop: pub(r, now), shelf: sh, soldOut: sh.length > 0 && sh.every((x) => x.so) });
+      return ok({ ok: true, shop: pub(r, now), shelf: sh, soldOut: sh.length > 0 && sh.every((x) => x.so), ws: r.seized ? [] : wsList(id) });
     }
     if (method !== "POST") return { status: 404, body: { error: "not found" } };
     const pid = await auth(body);
@@ -170,9 +179,47 @@ export function createShops(q, opts = {}) {
         if (p < lo || p > hi) return no("price", { s, lo, hi });
         clean.push({ s, g, n, p, st: Math.max(0, Math.min(3, x.st | 0)) });
       }
-      q("DELETE FROM shop_stock WHERE id = ?", id);
+      q("DELETE FROM shop_stock WHERE id = ? AND slot < ?", id, WS);
       for (const x of clean) q("INSERT INTO shop_stock (id, slot, good, n, price, stars) VALUES (?, ?, ?, ?, ?, ?)", id, x.s, x.g, x.n, x.p, x.st);
       return ok({ ok: true, n: clean.length });
+    }
+    // 📦 wholesale: her boxes on offer to other shops (replaces the list)
+    if (path === "/shops/wsell") {
+      if (!mineRow || mineRow.seized) return no("not yours");
+      const list = Array.isArray(body.list) ? body.list.slice(0, cfg.ws.slots) : null;
+      if (!list) return { status: 400, body: { error: "bad list" } };
+      const goods = new Set(KIND_GOODS[mineRow.kind]), clean = [];
+      for (const x of list) {
+        const s = x && Number.isInteger(x.s) ? x.s : -1, g = x && x.g, n = x && Number.isInteger(x.n) ? x.n : 0, p = x && Number.isInteger(x.p) ? x.p : 0;
+        if (s < 0 || s >= cfg.ws.slots || !goods.has(g) || n < 1 || n > cfg.ws.perBox) return no("bad box", { s });
+        const [lo, hi] = wsBand(g);
+        if (p < lo || p > hi) return no("price", { s, lo, hi });
+        clean.push({ s, g, n, p, st: Math.max(0, Math.min(3, x.st | 0)) });
+      }
+      q("DELETE FROM shop_stock WHERE id = ? AND slot >= ?", id, WS);
+      for (const x of clean) q("INSERT INTO shop_stock (id, slot, good, n, price, stars) VALUES (?, ?, ?, ?, ?, ?)", id, WS + x.s, x.g, x.n, x.p, x.st);
+      return ok({ ok: true, n: clean.length });
+    }
+    // 📦 wholesale: a shop owner buys a whole box from another's (her coins move on her phone after this says yes)
+    if (path === "/shops/wbuy") {
+      if (!row || row.seized) return no("closed");
+      if (row.owner === pid) return no("yours");
+      const made = opts.madeOf ? opts.madeOf(pid) : 0;
+      if (!made || now - made < cfg.minDays * DAY) return no("new");
+      const slot = Number.isInteger(body.slot) && body.slot >= 0 && body.slot < cfg.ws.slots ? body.slot : -1;
+      const it = slot >= 0 ? q("SELECT good, n, price, stars FROM shop_stock WHERE id = ? AND slot = ?", id, WS + slot)[0] : null;
+      if (!it || it.n < 1) return no("gone");
+      if (body.p !== it.price) return no("price", { p: it.price });
+      const mineKinds = new Set(q("SELECT kind FROM shops WHERE owner = ? AND seized = 0", pid).map((r) => r.kind));
+      if (![...mineKinds].some((k) => (KIND_GOODS[k] || []).includes(it.good))) return no("kind");     // (only a shop that sells it)
+      const total = it.n * it.price, share = Math.floor(total * (1 - cfg.salesTax));
+      const kB = `wb:${pid}`, kS = `ws:${row.owner}`;
+      if (getC(day, kB) + total > cfg.ws.buyerDay) return no("spent");
+      if (getC(day, kS) + share > cfg.ws.sellerDay) return no("soldout");
+      q("DELETE FROM shop_stock WHERE id = ? AND slot = ?", id, WS + slot);
+      addC(day, kB, total); addC(day, kS, share);
+      q("INSERT INTO shop_till (owner, coins) VALUES (?, ?) ON CONFLICT (owner) DO UPDATE SET coins = coins + excluded.coins", row.owner, share);
+      return ok({ ok: true, g: it.good, n: it.n, st: it.stars, p: it.price, total });
     }
     if (path === "/shops/buy") {
       // (everything below is synchronous — no other request runs in between: the Durable Object / one Node thread)
@@ -181,7 +228,7 @@ export function createShops(q, opts = {}) {
       if (!minded(row, now)) return no("unminded");                         // (nobody minding the shop: no owner around, no clerk)
       const made = opts.madeOf ? opts.madeOf(pid) : 0;
       if (!made || now - made < cfg.minDays * DAY) return no("new");
-      const slot = Number.isInteger(body.slot) ? body.slot : -1;
+      const slot = Number.isInteger(body.slot) && body.slot < WS ? body.slot : -1;
       const it = q("SELECT good, n, price, stars FROM shop_stock WHERE id = ? AND slot = ?", id, slot)[0];
       if (!it || it.n < 1) return no("gone");
       if (body.p !== it.price) return no("price", { p: it.price });         // (she saw an old price: show the new one)

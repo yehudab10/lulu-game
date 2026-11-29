@@ -268,6 +268,8 @@ visit, per purchase, per restock, per till collection; a town's list on the way 
 owner's hello every 5 minutes out in the world (+ ≤ 4 views of her own shops). 500 sales a day ≈ 1,500 requests ≈
 1.5 % of the daily allowance.
 
+**📦 Wholesale (ci/shops2 stage 4, under the same approved /shops exception):** `POST /shops/wsell` `{ pid, sec, id, list: [{ s 0–3, g, n ≤ 6, p, st }] }` — her boxes on offer to other shops (replaces the list; a price inside cost × `ws.min`–`ws.max` = 1.1–1.3; only her kind's goods), shown in `/shops/view` as `ws`; `POST /shops/wbuy` `{ pid, sec, id, slot, p }` — another owner whose kind sells that good buys the WHOLE box (her coins move on her phone after the yes); the town keeps 15 %; a buyer spends ≤ `ws.buyerDay` (200) a day on wholesale, a seller takes ≤ `ws.sellerDay` (200). A seller's best profit is ≈ 0.1 × cost a piece — a sink, never a pump. Stored as `shop_stock` rows at slot 100–103 (no new table); `/shops/stock` and the retail `/shops/buy` never touch them. Requests: one per offer change, one per box bought.
+
 **Tests:** `node server/test-shops.mjs` (local relay, small caps via the dev-only `SHOPS_CFG`; a dev clock
 `POST /shops/_clock` and `/shops/_made` that the worker does NOT have) · `node server/test-shops.mjs --url https://…`
 (production: the read-only config + list, then a throw-away zz_test account claims a shop at a lot no town has, stocks
