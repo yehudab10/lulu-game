@@ -2506,8 +2506,15 @@ same porches), and **Midwood's trains** (`rail.js` › `railProfile` / `railAt`:
 dwell, a run every run + 31 s, each train on its own seeded beat — the station chimes fire as it pulls in, on every
 screen). Entered offline (the boot at home), the street re-seeds once when the clock is measured (`town:shared` → the
 homes crowd rebuilds). Offline / an old relay / a party / Dina: the game as it was. Test `scripts/tests3d/sharedtown.js`
-(two strangers). Still each screen's own (next stages): the crowd's walkers + delivery bikes, the extra town drivers,
-the Purim music van, homes' scenes.
+(two strangers). **Stage 2:** the town's **extra drivers** (`def.traffic`, bar the cop — the law stays each player's own)
+ride the world's loops too (openworld `planLoops(…, extra)`: each on a seeded loop with room, at that loop's speed; the
+town's own drivers go once out of sight — `cars.js` › `dropOwnDrivers`); the **Purim music van** is the world's loop
+minivan with the lowest key, dressed (`seasons/musicvan.js`); the homes crowd's **walkers** go round their block's
+sidewalk on the world clock (`crowd.js` › `blockRing` / `ringAt`: each block's walkers at the density she used to see
+around her, each from its own seeded generator — a lower-quality screen keeps a subset; no more recycling around her;
+drawn only within `TUNE.RING_FAR` 75 m, so the draw budget holds — a scatter from her car is an offset that eases back)
+and the **delivery bikes** ride seeded tours (`life.js` › `buildTour` / `bikeAt`). Still each screen's own: homes' scenes
+inside houses, the ice-cream jingle.
 
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No
