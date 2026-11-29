@@ -474,6 +474,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   ice-cream truck / school bus / convoy / ambulance / steamroller / fender benders stand down online (`index.js` ›
   `WORLD_OWN`; rides' off-duty ice-cream truck, ambulance, bus and taxi were already in the world's traffic). What one asks
   of HER stays hers: the ambulance held behind her → "pull aside", and +50 when she clears it (≤ 5 an hour).
+- **Wrecks + breakdowns (step A2):** online the world plan's smalls add, on our side's shoulder, a 💥 wreck (two cars nose to
+  tail, the drivers arguing and maybe a cop — `fenderBender(a, b, { parked, rand })`, its scene seeded) or a 🔧 breakdown
+  (hazards on, the hood smoking — `malfunction` with `parked`), at the same lap metre for everyone (`roadevents/party.js` ›
+  `smallsAt`, its own dice `re2:` so the other picks never move). Nothing in the lanes: the shared cars drive on.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

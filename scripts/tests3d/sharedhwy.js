@@ -136,6 +136,18 @@ async function body(t, pages) {
       await g(PLACE(back0[0], back0[1])); await g(PARK); await A.frames(10);
     }
   }
+  // ── A2: wrecks + breakdowns on the shoulder from the world plan — the same spots for both, and her screen parks them there ──
+  const wkA = await g(`ctx.roadevents.party.plan(0, ${LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
+  const wkB = await B.game(`ctx.roadevents.party.plan(${LAP}, ${2 * LAP}).filter(e => /^(wreck|brk):/.test(e.key)).map(e => [e.key, ${LM}(e.s)])`);
+  t.check("A2: wrecks + breakdowns come from the world's plan — the same spots on both screens", wkA.length >= 1 && JSON.stringify(wkA) === JSON.stringify(wkB), JSON.stringify({ n: wkA.length, a: wkA.slice(0, 4) }));
+  const wk = wkA.find(x => x[1] > 600 && x[1] < LAP - 600);
+  if (wk) {
+    const b0 = await g(`[ctx.car.s, ctx.car.d]`);
+    await g(PLACE(wk[1] - 200, 5.25)); await g(PARK);
+    const ok = await A.until(`ctx.roadevents.party.log.some(e => e.key === ${JSON.stringify(wk[0])}) && ctx.traffic.cars.some(c => Math.abs(c.s - ${wk[1]}) < 12 && c.d > 7.5 && c.speed < 0.5)`, "A: the planned wreck / breakdown is parked on the shoulder", 30000);
+    t.check("A2: her screen parks the planned wreck / breakdown on the shoulder (stopped, off the lanes)", ok);
+    await g(PLACE(b0[0], b0[1])); await g(PARK); await A.frames(10);
+  }
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── the world plan's other kinds (cameos, payphones / job boards): the same slots for both, and her screen builds them ──
   const slA = await g(`ctx.party.worldPlan.road.list(0, ${LAP}).filter(sl => sl.id === "cameos" || sl.id === "hustle").map(sl => [sl.key, sl.kind, ${LM}(sl.s)])`);
