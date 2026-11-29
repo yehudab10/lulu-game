@@ -1496,6 +1496,24 @@ nothing spent. A cop who sees one → crime's `footCrime("firework", "ILLEGAL FI
 a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChase("FIRING A ROCKET AT A POLICE CRUISER")`.
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
+**What using a thing LOOKS like (features/houseitems `act.js` + `core/people.js` › `GESTURES`, 2026-11-29 — the owner:
+"nothing happens visually really"):** every use plays an ACTION on top of its bubble. (1) **Gestures:** `person.act(name,
+dur?)` plays a one-shot gesture OVER whatever `update()` is asked for (walking, a room's pose) — `swing swat spray blow eat
+give toss place wear show sweep squeeze` and the reactions `flinch dizzy thanks`; each is `fn(k, t, g)` writing arm angles
+and a lean / sway / twist (the torso bends at the hips and the arms go with the shoulders); `person.acting` = its name.
+Any feature may call it (homes' `applyItem` does: a swing / spray / squeeze instead of pointing; garage's pepper on foot →
+`spray` through the `item:use` event). (2) **Actions:** `play(kind, opts)` — `BONK SPRITZ THWUMP BLOW SPLOOSH SWEEP · EAT
+DROP SQUEAK GIVE WEAR UNWEAR SHOW · CRUMBS FLIP PUSH STEAM PEPPER` — = the gesture + beats on a little timeline (the
+"tick" hook: street, room and car alike): the thing is thrown in an arc and bursts / lands (`fly()`), handed over, eaten
+bite by bite (a copy shrinking in her hand), popped onto her head when her hand gets there, held up the right way round;
+particles where it lands (the world's one pool on the street — `streetEnv()` — a room's own — `roomEnv(rt)`), a comic
+word over whoever got it (foot's floaters: BONK! 💫 · PSSHT! 💦), the target's own gesture (`target.person`: a bonked cop
+is `dizzy` for as long as he's stunned), a sound, a controller rumble. `index.js` still decides what a use DOES and does
+it at once (tests read it synchronously); `act()` there only shows it, and hides whatever is next in the bag until the
+action is over. A `contexts.js` row names its action with `fx`. Worn things: `placeWorn` — the house's own props go on
+upside down (the pan as a helmet), code-built ones the right way up at `wear: { y }` (they used to sit INSIDE her head).
+Other players don't see her gestures yet (only the thing in her hand / on her head travels). Test `itemfx`.
+
 **Fayge's family (features/family, roadmap 32 — `fayge.js`, `scenes.js`, `data.js`):** Lulu's older married sister Fayge,
 her husband Ash (a mashgiach at a Lakewood catering hall; four words a day) and Chani (2) live in the BASEMENT of the
 landlords' house on East 15th St, Midwood (Avenue M → L; the house at town-local (26, −21) — the landlords stay an
