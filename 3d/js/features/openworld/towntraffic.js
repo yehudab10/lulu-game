@@ -223,14 +223,16 @@ export const townClaims = {
 on("run:start", () => { TT.claims.clear(); TT.dead.clear(); });
 
 /** In a party town: make sure every loop car exists (call each frame; cheap when nothing changed). */
-export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null) {
+export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, only = null) {
     const tr = ctx.traffic;
     if (!tr || !plan) return;
     TT.clock = clockFn;                                   // (null = the party clock; 🌍 online without a group: the world clock)
-    if (TT.town !== town || TT.seed !== seed || TT.plan !== plan) {
+    if (TT.town !== town || TT.seed !== seed || TT.plan !== plan || TT.only !== only) {
         clearTownTraffic();
-        TT.town = town; TT.seed = seed; TT.plan = plan;
+        TT.town = town; TT.seed = seed; TT.plan = plan; TT.only = only;
         TT.loops = planLoops(plan, seed, town, extra);
+        // (offline: only one kind rides — the city bus — on the loop and with the stops it would have online)
+        if (only) for (const L of TT.loops) L.cars = L.cars.filter(c => c.kind === only);
     }
     for (const L of TT.loops) for (const k of L.cars) {
         if (TT.dead.has(k.key)) continue;                  // taken for good (jacked)
@@ -262,7 +264,7 @@ export function clearTownTraffic() {
     const tr = ctx.traffic;
     for (const c of TT.cars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
     TT.cars.clear();
-    TT.loops = []; TT.town = null; TT.plan = null;
+    TT.loops = []; TT.town = null; TT.plan = null; TT.only = null;
 }
 /** Live cars: [{key, x, z, at, claimed}] (tests compare them with townCarsAt(at) / townClaims.pose(key, at)). */
 export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, claimed: !!c.data.partyClaim })); }
