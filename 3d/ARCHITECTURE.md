@@ -639,7 +639,7 @@ chase each other down the screen); held upright (`H.PORTRAIT`) it stays put and 
 over the car):** a top band (hearts, coins, 📱) and a bottom band (touch controls) as before, and between them ONE
 **objective line** (`#objLine`): the chip that matters most right now, by `H.OBJ` priority — `chase` 50 > `timed` 40 (a
 side job, the 🅿️ challenge) > `mission` 30 (a robbery to foil / a snatcher / a game / Shomrim) > `errand` 20 (a story task, a
-test drive, a ride) > `list` 10 (📝 Ima's list, a shop marker, a friend's ask) > `bonus` 5 (2× coins, nitro turbo, dreidels) >
+test drive, a ride) > `list` 10 (📝 Ima's list, a shop marker, a friend's ask) > `bonus` 5 (2× coins, nitro turbo) >
 `info` 2 (the next-exit chip, no badge). Everything else that's on folds (`.obj-folded`) into a small icon **badge** on that
 line (a number on the first two — ⏱ 0:42, 0/3, 30s; a tap shows that chip for 5 s; the 📱 has the detail). On a phone
 (≤ 600 px wide or ≤ 520 px tall) that's the ONE full chip, drawn as one compact line (its meters inside it; a long one
@@ -925,7 +925,7 @@ patrols, popups, tutorials, daily-gift dialogs) with `ctx.enabled("<id>")`. It's
 the real game; in `?test` runs it's false unless the test opts in with `query: "&enable=<id>"` in
 its module export. Never put a blocking modal in the title → Story Trip → playing path.
 The same gate keeps a 🎉 **party** fair: during a party `ctx.enabled()` is false for the features in party's
-`OFF` set (see the parity table below), so every friend's world stays identical (traffic, ramps, dreidels and
+`OFF` set (see the parity table below), so every friend's world stays identical (traffic, ramps, play's coin patterns and
 billboards come from the party seed; atmos takes its clock + weather from `ctx.party`). The features that are ON
 in a party are party-AWARE: what everyone sees comes from the seed, what you do is yours. Anything random you add
 must check `ctx.enabled("<id>")` and, if friends could see it, take its dice from the party in a party:
@@ -1052,7 +1052,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.parking` | parking | the 🅿️ Parking Challenge on a REAL lot (`features/parking/course.js`: a course in every rest area's truck lot). `start({ challenge: true, from, level })` — at a course's START box (in her car, state `playing`) the run begins (state `parking`: a DRIVING state — `updateDriving` with the lot governor, its own camera); anywhere else the nearest / next course is MARKED (a beacon over the START box) · `active` · `phase` (`setup` · `drive` · `result` · `box`) · `here()` · `mark()` · `holdsStop()` (foot's get-out stands down in a START box) · `pose()` → null (the roadside lot's party poses are gone) · `debug.{toBox, place, bay, local, courses, autopark, endRun, unlock, CO}` · events `parking:run` {phase, level, victory, why}, `parking:result`, `parking:unlock` |
 | `ctx.journey` | journey | `stop()` (current stop def), `stopIndex`, `mode`, `start(i, extra)` (a story run at leg i; `extra` = more startRun opts — onegame's `home` / `homeAt` / `rolling`). The trip card's way out is 🏠 Head home (`ctx.onegame.home`) and a map launch goes through `ctx.onegame.roadTrip` (no 3-2-1) |
 | `ctx.garage` | garage | `items()` (counts), `use(id)` |
-| `ctx.play` | play | `dreidels` (lifetime ✨), `jump` (live stunt-jump state or null), `photo`, `openPhoto(from)` — 📸 photo mode is state `playPhoto` (it freezes the current state WITHOUT `setState`: no exit/enter/`state` event, restored exactly on exit) |
+| `ctx.play` | play | `save` (f.play: jumps, photos… + `dreidels` / `gelt` — her old golden dreidels, paid out ONCE as coins, 2 each capped at 3,000: `features/play/gelt.js`), `jump` (live stunt-jump state or null), `photo`, `openPhoto(from)` — 📸 photo mode is state `playPhoto` (it freezes the current state WITHOUT `setState`: no exit/enter/`state` event, restored exactly on exit). The road's golden dreidels are gone (2026-11-29): their seeded spots lay ordinary road coins into the chunk's own `coins` (`spots.js` › `addCoin`, thinned by `COIN_KEEP`), so they're collected, counted and shared exactly like the scenery's trails |
 | `ctx.banter` | banter | `say(cat, opts)` · `billboard(…)` · `reply(car)` · `gesture(name)` · `bubble(text, object3D, {dur, y, cls})` (a pooled speech bubble over anyone) · `addAd(def)` (another feature's billboard design, never random) · `billboardAt(chunk, s, side, id)` — Lulu's one-liners (`banter:line` {cat, text}) and the in-car rig |
 | `ctx.atmos` | atmos | `night` (0–1), `clock` (0–1, the Cruise day), `weather`, `info()` · `debug.{time(name\|t), freeze, weather(kind, strength, instant), rainbow, strike, flock(kind), plane(text), balloon}` — in Cruise it blends the sky/fog/sun over journey's per-leg palette (Story keeps the leg's lighting), wets/snows the road + ground materials, lights house windows; all restored on the title. A run may drive the Cruise-style day itself: set `G.atmosClock = () => 0..1` (+ `G.atmosClear = true` for a clear sky) and atmos runs its day/lamps off that clock in any mode, skips the phase toasts, and puts the Cruise clock back afterwards (shabbos uses it: the sunset IS the deadline) · `look()` (the sky + light + weather the driving scene last showed) · `dress(set, {lamps, sky, stars, fog, lights, weather})` / `undress(set)` — an OUTDOOR cutscene set wears that sky (dome, stars, fog, light, rain/snow + its sound, lamps after dark); the clock stands still behind a set, so walking in and out match (`features/atmos/dress.js`; the precinct steps, the roadside parking lot, Avigail's porch, the wedding, the beach) |
 | `ctx.accounts` | accounts | 🪪 accounts + usernames (server/accounts.mjs): `on` (the server answered) · `name` (hers, or null) · `view` (the last hello: `me` {name, gen, ask, next, who}, `friends`, `inReq`, `outReq`, `blocks`, `badge`) · `hideNames` (⚙️ other players' names off) · `off` (she deleted her account) · `rules` (rules.js) · `hello(force)` · `check(n)` → {ok, why, sugg} · `ideas(base)` · `setName(n)` · `nextChange()` · `needsName()` · `ticketFor(room, rid)` (my signed ticket for a relay connection) · `ghostName(room, rid, ticket, {always})` (another player's name from the server, or null) · `report({f} \| {t, room, rid})` · `deleteAccount()` · `call(path, body)` · `addHelloExtra(fn)`. Events `accounts:me`, `accounts:view`, `accounts:names`, `accounts:deleted` |
@@ -2768,7 +2768,7 @@ no per-player cost (the peer loop is empty). **Nothing personal leaves the devic
 skin, where Lulu is in the GAME world, and (in a party) a random id — no location, no contacts, no device or account info, no
 free text. **👯 Friends** (the title item, id `party`; `party/index.js openHub`): 📤 Invite friends (`hostRoam`: straight into 🌍 Free Roam,
 friends who open the link land beside you — from mid-drive the solo run is banked first) · 🔑 Join with a code · 🎮 Party games
-(the lobby: races, road trip, dreidel dash, cop tag — what can't be a spot invitation yet) · 🌐 Play online on/off · 🕹️ Classic 2D
+(the lobby: races, road trip, gelt dash, cop tag — what can't be a spot invitation yet) · 🌐 Play online on/off · 🕹️ Classic 2D
 friends (the Shared Road screen: a 2D-compatible code room + your rider name) + a line saying who's around. The phone's 👯 app is
 there solo too (who's near you, 📤 invite, 🌐 go solo). **Strangers vs friends on screen (stage 3 of roadmap 25, "no ghosts", owner
 2026-11-27 — landed 2026-11-28):** everyone is drawn SOLID — her car in her paint + hair colour (baked into one mesh), or
@@ -2850,7 +2850,7 @@ group; 👯 › **🚪 Leave the group** is one tap and she carries on ALONE FRO
 + `ctx.onegame.home({ via: "group" })`, not the title screen; friends keep playing; the list stays). Pulling into a town none
 of her friends are in (≥ 12 s, once per town, ~9 s) shows ONE quiet chip "🚪 Your friends are in Midwood — leave the group?"
 (`ctx.group.away`, the friends chip; a tap opens 👯 — never automatic). **Step 4 (the lobby games as invitations, `vote.js`):** in 🌍 Free Roam 👯 › Games
-also lists 🏁 Race · 🏡 Road trip · 🕎 Dreidel dash · 🚓 Cop tag "(everyone)": anyone asks (`ctx.group.vote.propose(k)`),
+also lists 🏁 Race · 🏡 Road trip · 🪙 Gelt dash · 🚓 Cop tag "(everyone)": anyone asks (`ctx.group.vote.propose(k)`),
 everyone who hasn't answered gets ONE quiet chip ("🏁 Kugel Kid wants a race — 1/3 in · 📱 👯") + a ✅ I'm in row, and the
 HOST starts it (`ctx.party.hostStart(k, { fromRoam: 1 })`) only when EVERY member said yes within 40 s (a party shares one
 activity — a maybe never pulls anyone in); the asker can ✖ call it off. Votes are reliable host events (`gvp` / `gvy` /

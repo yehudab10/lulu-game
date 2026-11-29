@@ -1,19 +1,25 @@
 // features/play — where the playground things go. Each 200 m road chunk is
 // planned with its OWN seeded random (so a rebuilt chunk looks the same and
 // the shared chunk `rnd` other features use is untouched): maybe a stunt ramp
-// (in a lane or on the shoulder, with sky-dreidels along a good jump), or a
-// parked truck with a dreidel tucked just past its nose; plus maybe a dreidel
-// pattern — a line on the shoulder, a weave across our lanes, or a risky trio
-// in the oncoming lane. All of it only when ctx.enabled("play").
+// (in a lane or on the shoulder), or a parked truck with a few coins tucked
+// just past its nose; plus, now and then, a COIN pattern — a line on the
+// shoulder, a weave across our lanes, or a risky trio in the oncoming lane.
+// (These were ✨ golden dreidels until 2026-11-29 — the owner: "dreidels in the
+// road seem pointless — remove them". The spots stayed, as ordinary road coins
+// in the chunk's own coin list, so every screen of the shared highway has the
+// same ones; a separate seeded roll thins them so the road-coin rate barely
+// moves — see COIN_KEEP.) All of it only when ctx.enabled("play").
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { mulberry32, CHUNK } from "../../world.js";
 import { enabled, worldTick, onWorldTick } from "./common.js";
-import { addDreidelAt, removeChunk as dropDreidels } from "./dreidels.js";
-import { addRamp, removeChunk as dropRamps, arcY, RAMP } from "./ramps.js";
+import { addRamp, removeChunk as dropRamps, RAMP } from "./ramps.js";
 
 const RAMP_CHANCE = 0.22, TRUCK_CHANCE = 0.12, PATTERN_CHANCE = 0.6;
+/** Of the old dreidel patterns, the share that are laid as coins (a separate seeded roll per chunk, so the ramps /
+ *  trucks and the patterns' places are exactly what they were) — tuned so the swap keeps the road's coin rate. */
+export const COIN_KEEP = 0.5;
 const FIRST_S = 400;              // keep the first stretch of every drive clean
 const TRUCK_PAINT = ["#ECEFF1", "#90CAF9", "#FFCC80", "#A5D6A7", "#F48FB1", "#B39DDB"];
 
@@ -36,6 +42,8 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
         return true;
     };
     const coinsIn = (a, b, dMin, dMax) => chunk.coins.some(c => c.s > a - 5 && c.s < b + 5 && c.d >= dMin && c.d <= dMax);
+    const keep = mulberry32(k * 104723 + 911)() < COIN_KEEP;     // (its own roll: `r`'s sequence is unchanged)
+    const coin = (s, d, kind) => { if (keep) addCoin(chunk, world, s, d, kind); };
 
     // 1. a stunt ramp, or a parked truck hiding a dreidel
     const roll = r();
@@ -62,26 +70,36 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
         }
     }
 
-    // 2. a dreidel pattern
+    // 2. a coin pattern (the old dreidel spots)
     if (r() < PATTERN_CHANCE) {
         const kind = r(), s = s0 + 20 + r() * 130, side = r();
         if (kind < 0.4) {                                           // a line on the shoulder
             const d = side < 0.8 ? 8.0 : -8.0;
-            if (free(s - 4, s + 32, true)) for (let i = 0; i < 5; i++) addDreidelAt(s + i * 7, d, k, d < 0 ? "risky" : "line");
+            if (free(s - 4, s + 32, true)) for (let i = 0; i < 5; i++) coin(s + i * 7, d, d < 0 ? "risky" : "line");
         } else if (kind < 0.7) {                                    // a weave across our lanes
             if (free(s - 4, s + 44) && !coinsIn(s, s + 40, 0, 7)) {
-                for (let i = 0; i < 6; i++) addDreidelAt(s + i * 8, 3.5 + Math.sin(i / 5 * Math.PI * 2 + side * 6) * 2.1, k, "line");
+                for (let i = 0; i < 6; i++) coin(s + i * 8, 3.5 + Math.sin(i / 5 * Math.PI * 2 + side * 6) * 2.1, "line");
             }
         } else {                                                    // risky: the oncoming lane
             const d = side < 0.5 ? -1.75 : -5.25;
-            if (free(s - 4, s + 18) && !coinsIn(s, s + 14, d - 2, d + 2)) for (let i = 0; i < 3; i++) addDreidelAt(s + i * 7, d, k, "risky");
+            if (free(s - 4, s + 18) && !coinsIn(s, s + 14, d - 2, d + 2)) for (let i = 0; i < 3; i++) coin(s + i * 7, d, "risky");
         }
     }
 });
 
-on("chunk:dispose", ({ chunk }) => { dropDreidels(chunk.k); dropRamps(chunk.k); });
+/** A road coin in the chunk's own list (world.js builds its instanced mesh after the chunk:build listeners; collected,
+ *  counted and shared with friends exactly like the scenery's coin trails). A risky spot pays 2. `play` marks it. */
+export function addCoin(chunk, world, s, d, kind = "line") {
+    if (!chunk || !chunk.coins) return null;
+    const p = world.road.point(s, d, {});
+    const c = { x: p.x, z: p.z, s, d, taken: false, value: kind === "risky" ? 2 : 1, play: kind };
+    chunk.coins.push(c);
+    return c;
+}
 
-// ── the ramp set piece: ramp + sky dreidels + chevrons + a sign ──────────
+on("chunk:dispose", ({ chunk }) => { dropRamps(chunk.k); });
+
+// ── the ramp set piece: ramp + chevrons + a sign ──────────
 let chevMat = null, chevGeo = null;
 function chevrons() {
     if (chevMat) return;
@@ -105,9 +123,6 @@ function chevrons() {
 export function placeRamp(chunk, world, s, d, k) {
     const ramp = addRamp(chunk, s, d, k);
     if (!ramp) return null;
-    const lip = s + RAMP.L / 2;
-    // sky dreidels along a ~28 m/s jump (y = the dreidel's tip; its body centre lines up with the car's)
-    for (const x of [11, 19, 27]) addDreidelAt(lip + x, d, k, "air", Math.max(0.35, arcY(x) + 0.22));
     if (chunk) {
         chevrons();
         for (const back of [9, 17]) {
@@ -126,7 +141,7 @@ export function placeRamp(chunk, world, s, d, k) {
     return ramp;
 }
 
-// ── a parked truck on the shoulder, hazards blinking, a dreidel past its nose ──
+// ── a parked truck on the shoulder, hazards blinking, a few coins past its nose ──
 let hazard = null;
 export function placeTruck(chunk, world, s, k, paint = "#ECEFF1") {
     if (!models.truck) return;
@@ -147,10 +162,12 @@ export function placeTruck(chunk, world, s, k, paint = "#ECEFF1") {
         const q = world.road.point(s + off, d, {});
         chunk.addCollider({ x: q.x, z: q.z, r: 1.25, kind: "playTruck", top: 3.4 });
     }
-    // "tucked behind": just past the cab, where you only see it once you're level with the truck
-    addDreidelAt(s + 5.8, 8.25, k, "risky");
-    addDreidelAt(s + 9.6, 7.85, k, "line");
-    addDreidelAt(s + 13.4, 7.45, k, "line");
+    // "tucked behind": just past the cab, where you only see them once you're level with the truck
+    // (a truck placed after the chunk was built — tests — has no coin mesh slot for them: none then)
+    if (chunk.coinMesh) return;
+    addCoin(chunk, world, s + 5.8, 8.25, "risky");
+    addCoin(chunk, world, s + 9.6, 7.85, "line");
+    addCoin(chunk, world, s + 13.4, 7.45, "line");
 }
 onWorldTick(time => { if (hazard) hazard.emissiveIntensity = Math.sin(time * 6.5) > 0 ? 4 : 0.25; });
 

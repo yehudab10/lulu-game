@@ -67,14 +67,14 @@ async function clickSel(t, sel) { const ok = await t.L(`(() => { const b = docum
 /** party clock − wall clock, averaged — same machine, so the pages' answers must agree. */
 const OFFSET = `(() => { let a = 0; for (let i = 0; i < 5; i++) a += ctx.party.clock() - (performance.timeOrigin + performance.now()); return a / 5; })()`;
 
-/** Per built road chunk: its billboards, golden dreidels and ramps (all must match across screens). */
+/** Per built road chunk: its billboards, play's coin patterns and ramps (all must match across screens). */
 const WORLD = `(() => {
   const out = {};
   // (a far chunk is built a step a frame — world.js Chunk.advance — so one screen can be a few frames behind another
   //  on the newest one: compare the chunks that are finished)
   for (const ch of ctx.world.activeChunks()) if (!ch.building) out[ch.k] = { bb: [], dr: [], rp: [] };
   for (const b of ctx.banter.activeBillboards()) { const k = Math.floor(b.chunkS / 200); if (out[k]) out[k].bb.push(b.key + "@" + b.s + ":" + b.side); }
-  for (const d of ctx.play.debug.dreidels) if (out[d.k]) out[d.k].dr.push(d.s.toFixed(1) + ":" + d.d.toFixed(2));
+  for (const c of ctx.play.debug.coins()) if (out[c.k]) out[c.k].dr.push(c.i + "@" + c.s.toFixed(1) + ":" + c.d.toFixed(2) + "x" + c.value);
   for (const r of ctx.play.debug.ramps) if (out[r.k]) out[r.k].rp.push(r.s.toFixed(1) + ":" + r.d.toFixed(2));
   for (const k in out) for (const x of ["bb", "dr", "rp"]) out[k][x].sort();
   return out;
@@ -267,14 +267,14 @@ async function body(t, guests) {
   t.check("random features off in a party", await t.game(`!ctx.enabled("roadevents") && !ctx.enabled("cameos") && !ctx.enabled("law") && ctx.enabled("party")`));
   const skies = [];
   for (const p of pages) skies.push(await p.game(`ctx.atmos ? { c: ctx.atmos.clock, w: ctx.atmos.weather, m: ctx.atmos.info().mode, pc: ctx.party.atmosClock(), pw: ctx.party.atmosWeather().kind } : null`));
-  // the rest of the shared world: banter's billboards (party-seeded spots), play's ramps + golden dreidels (seeded per chunk)
+  // the rest of the shared world: banter's billboards (party-seeded spots), play's ramps + coin patterns (seeded per chunk)
   const sameWorld = async label => {
     const worlds = [];
     for (const p of pages) worlds.push(await p.game(WORLD));
     const common = worlds.map(w => Object.keys(w)).reduce((a, b) => a.filter(k => b.includes(k)));
     const pick = w => JSON.stringify(common.map(k => w[k]));
     const n = common.reduce((acc, k) => acc + worlds[0][k].bb.length + worlds[0][k].dr.length + worlds[0][k].rp.length, 0);
-    t.check(`same world (${label}): billboards, ramps + golden dreidels identical on every screen`, common.length >= 3 && worlds.every(w => pick(w) === pick(worlds[0])),
+    t.check(`same world (${label}): billboards, ramps + play's coin patterns identical on every screen (same coin index too)`, common.length >= 3 && worlds.every(w => pick(w) === pick(worlds[0])),
       `${common.length} shared chunks, ${n} set pieces`);
   };
   await sameWorld("start");
@@ -356,7 +356,7 @@ async function body(t, guests) {
   await sleep(1500);
   await t.shot("arrival");
 
-  // ── DREIDEL DASH: first claim wins (both grab the same dreidel at once) ──
+  // ── 🪙 GELT DASH: first claim wins (both grab the same gelt at once) ──
   const uids = { [await pages[0].game(`ctx.party.uid`)]: pages[0], [await NH.game(`ctx.party.uid`)]: NH, [await OG.game(`ctx.party.uid`)]: OG };
   // (whoever hosts NOW: a slow runner can hand hosting over again during the arrival scene)
   let starter = NH;
@@ -365,7 +365,8 @@ async function body(t, guests) {
   for (const p of trio) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "dash"`, "dash: GO", 40000)) return;
   const spots = await NH.game(`ctx.party._debug.dash().map(x => [x.s, x.d])`);
   const sameSpots = JSON.stringify(await OG.game(`ctx.party._debug.dash().map(x => [x.s, x.d])`)) === JSON.stringify(spots);
-  t.check("dash: the golden dreidels are in the same places on every screen", sameSpots && spots.length > 20);
+  t.check("gelt dash: the golden gelt is in the same places on every screen", sameSpots && spots.length > 20);
+  t.check("gelt dash: the gelt are road coins (no dreidel model)", await NH.game(`!!ctx.scene.getObjectByName("partyGelt") && !ctx.scene.getObjectByName("playDreidels")`));
   await OG.game(`ctx.party._debug.place(${spots[0][0] - 1}, ${spots[0][1]}, 3)`);
   await pages[0].game(`ctx.party._debug.place(${spots[1][0]}, ${spots[1][1]}, 0)`);
   await NH.game(`ctx.party._debug.place(${spots[1][0]}, ${spots[1][1]}, 0)`);
@@ -373,11 +374,11 @@ async function body(t, guests) {
   const gots = [];
   for (const p of trio) gots.push(JSON.stringify(await p.game(`[ctx.party.activity.got[0], ctx.party.activity.got[1]]`)));
   const g01 = JSON.parse(gots[0]);
-  t.check("dash: the host's call is final and everyone agrees (one winner per dreidel)", gots.every(x => x === gots[0]) && g01[0] === await OG.game(`ctx.party.uid`) && !!uids[g01[1]], gots[0]);
+  t.check("gelt dash: the host's call is final and everyone agrees (one winner per gelt)", gots.every(x => x === gots[0]) && g01[0] === await OG.game(`ctx.party.uid`) && !!uids[g01[1]], gots[0]);
   await t.shot("dash");
   await NH.game(`ctx.party._debug.setA(Object.assign({}, ctx.party.activity, { dur: 1 }))`);
   for (const p of trio) if (!await p.until(`ctx.state === "partyResults" && ctx.party.activity.k === "dash"`, "dash: results", 40000)) return;
-  t.check("dash: results rank by dreidels", await t.L(`/✨ 1/.test(document.querySelector("#screenCard .pt-res").textContent)`));
+  t.check("gelt dash: results rank by gelt", await t.L(`/🪙 1/.test(document.querySelector("#screenCard .pt-res").textContent)`));
 
   // ── COP TAG: the cop bumps a friend → they're the cop ──
   await NH.game(`ctx.party._debug.start("tag")`);
