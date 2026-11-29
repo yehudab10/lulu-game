@@ -220,6 +220,16 @@ export function depotDoorTick(near) {
 }
 export const depotOpen = () => (DP.door ? 1 - DP.door.scale.y : 0);
 export const depotParts = () => (DP.group ? DP.parts : 0);
+/** The warehouse's walls + the pallets + the forklift as foot colliders: [[x, z, r]] in the depot's own frame (the door
+ *  — z −1.1…1.1 on the front at x ≈ 0 — stays open: she can step into the doorway to Feldman). */
+export const DEPOT_COLS = (() => {
+    const c = [];
+    for (let z = -2.9; z <= 2.91; z += 0.7) c.push([4.25, z, 0.45]);
+    for (let x = 0.2; x <= 4.0; x += 0.7) { c.push([x, -2.95, 0.45]); c.push([x, 2.95, 0.45]); }
+    for (const z of [-2.6, -1.9, -1.35, 1.35, 1.9, 2.6]) c.push([-0.1, z, 0.4]);
+    c.push([-1.2, 2.3, 0.75], [-1.4, -2.4, 0.75], [-2.6, 3.6, 0.85], [-3.2, 3.6, 0.5]);
+    return c;
+})();
 
 /** For tests + the owner's pictures. */
 export function stats() {

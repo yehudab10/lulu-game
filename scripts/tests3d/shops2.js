@@ -45,7 +45,7 @@ module.exports = {
       }
       await t.shot(`shop-${kind}`);
       // (a wider view for the owner's pictures: from above the door, the whole shop floor)
-      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && (c === __lulu3d.ctx.camera || (window.__interiors && __interiors.room && __interiors.room.set && c === __interiors.room.set.camera))) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
       await g(`(() => { const V = __interiors.room.data.V, x = V.SF; window.__camAt = [x + 0.6, 3.9, 4.4, x - 0.1, 0.7, -1.3]; return true; })()`);
       await t.frames(120);
       await t.shot(`wide-${kind}`);
@@ -104,8 +104,8 @@ module.exports = {
         if (look) t.check("…a real little warehouse (walls, a roll-up door, pallets, a forklift, Feldman)", await g(`${P}.look.depotParts() >= 5`));
         if (look) t.check("…its roll-up door goes up as she walks up", await g(`${P}.look.debug.depotDoor() > 0.5`));
         await g(`(() => { const s = ${P}.debug.depotSpotAt(), D = ${P}.debug.DEPOT_STATE; const c = D.at; const R = __lulu3d.renderer;
-          window.__camAt = [s.x + Math.cos(c.phi) * 7 + Math.sin(c.phi) * 3, 3.2, s.z - Math.sin(c.phi) * 7 + Math.cos(c.phi) * 3, s.x, 1.4, s.z]; return true; })()`);
-        await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
+          window.__camAt = [s.x - Math.cos(c.phi) * 7 + Math.sin(c.phi) * 3.5, 3.4, s.z + Math.sin(c.phi) * 7 + Math.cos(c.phi) * 3.5, s.x + Math.cos(c.phi) * 1.5, 1.4, s.z - Math.sin(c.phi) * 1.5]; return true; })()`);
+        await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && (c === __lulu3d.ctx.camera || (window.__interiors && __interiors.room && __interiors.room.set && c === __interiors.room.set.camera))) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
         await t.frames(6);
         await t.shot("depot");
         await t.L(`(window.__camAt = null, true)`);

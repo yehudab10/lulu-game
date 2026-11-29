@@ -128,18 +128,20 @@ export const KIND_PROPS = {
     party(k, glass, glow) {
         // a cloud of balloons on the ceiling + strings, streamers across, a piñata
         const C = ["#E91E63", "#29B6F6", "#FFEB3B", "#66BB6A", "#AB47BC", "#FF7043"];
-        for (let i = 0; i < 16; i++) { const x = -2.4 + (i % 8) * 0.7, z = -2.2 + Math.floor(i / 8) * 1.6 + (i % 3) * 0.2; k.ball(0.17, C[i % C.length], x, 2.38 - (i % 3) * 0.07, z, 1, 1.15, 1, 8); k.box(0.006, 0.4, 0.006, "#ECEFF1", x, 2.0 - (i % 3) * 0.07, z); }
+        for (let i = 0; i < 16; i++) { const x = -2.4 + (i % 8) * 0.7, z = -2.4 + Math.floor(i / 8) * 1.0 + (i % 3) * 0.15; k.ball(0.17, C[i % C.length], x, 2.5 - (i % 3) * 0.06, z, 1, 1.15, 1, 8); k.box(0.006, 0.3, 0.006, "#ECEFF1", x, 2.18 - (i % 3) * 0.06, z); }
         for (let i = 0; i < 12; i++) k.box(0.48, 0.06, 0.01, C[i % C.length], -2.6 + i * 0.48, 2.55 - (i % 2) * 0.08, 0.6, 0, 0, (i % 2 ? 0.18 : -0.18));
         k.box(0.5, 0.35, 0.3, "#FF4081", 2.4, 1.9, -2.0).cone(0.08, 0.2, "#FFEB3B", 2.65, 1.95, -2.0, 6, 0, 0, -Math.PI / 2).box(0.01, 0.5, 0.01, "#795548", 2.4, 2.35, -2.0);
-        // a balloon arch by the counter
-        for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; k.ball(0.12, C[i % C.length], 2.6 + Math.cos(a) * 0.5 - 0.5, 0.95 + Math.sin(a) * 1.0, 1.45, 1, 1, 1, 8); }
-        return [[1.95, 2.85, 1.3, 1.6]];
+        // a balloon bouquet tied to a weight in the back-right corner
+        for (let i = 0; i < 7; i++) { const a = i * 0.9; k.ball(0.14, C[i % C.length], 2.6 + Math.cos(a) * 0.22, 1.55 + (i % 3) * 0.2, -1.1 + Math.sin(a) * 0.22, 1, 1.15, 1, 8); k.box(0.006, 1.3, 0.006, "#ECEFF1", 2.6, 0.75, -1.1); }
+        k.box(0.2, 0.15, 0.2, "#455A64", 2.6, 0.075, -1.1);
+        return [[2.4, 2.8, -1.3, -0.9]];
     },
     carcare(k, glass, glow) {
         // a tyre stack, a parts rack of oil cans, a hanging pine freshener on the wall
         for (let s = 0; s < 2; s++) for (let i = 0; i < 4; i++) k.torus(0.28, 0.11, "#212121", 2.0 + s * 0.75, 0.11 + i * 0.22, -2.3, Math.PI / 2, 0, 0, 14).cyl(0.17, 0.17, 0.2, "#9E9E9E", 2.0 + s * 0.75, 0.11 + i * 0.22, -2.3, 10);
-        k.box(0.5, 1.8, 1.6, "#455A64", 2.8, 0.9, -0.95);
-        for (let lv = 0; lv < 4; lv++) for (let i = 0; i < 4; i++) k.cyl(0.07, 0.07, 0.22, ["#FBC02D", "#1565C0", "#D32F2F", "#2E7D32"][(i + lv) % 4], 2.62, 0.25 + lv * 0.42, -1.55 + i * 0.4, 8);
+        k.box(0.04, 1.8, 1.6, "#455A64", 3.02, 0.9, -0.95);
+        for (const z of [-1.75, -0.15]) k.box(0.45, 1.8, 0.04, "#455A64", 2.8, 0.9, z);
+        for (let lv = 0; lv < 4; lv++) { k.box(0.45, 0.03, 1.6, "#607D8B", 2.8, 0.13 + lv * 0.42, -0.95); for (let i = 0; i < 4; i++) k.cyl(0.07, 0.07, 0.22, ["#FBC02D", "#1565C0", "#D32F2F", "#2E7D32"][(i + lv) % 4], 2.8, 0.255 + lv * 0.42, -1.5 + i * 0.37, 8); }
         k.cone(0.4, 0.8, "#2E7D32", 1.1, 1.75, -2.7, 3, 0, 0, 0).box(0.02, 0.4, 0.01, "#FFFFFF", 1.1, 2.3, -2.7);
         k.box(1.2, 0.6, 0.02, "#1565C0", 0.3, 1.9, -2.72);
         return [[1.65, 3.15, -2.65, -1.95], [2.5, 3.1, -1.8, -0.1]];

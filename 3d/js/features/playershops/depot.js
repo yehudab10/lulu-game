@@ -10,7 +10,7 @@ import { liveCourses, toWorld, COURSE } from "../parking/course.js";
 import { DEPOT, GOODS, KINDS, BAKE } from "./data.js";
 import { DELIVERY } from "../earn/data.js";
 import { spawnPerson } from "../../core/people.js";
-import { depotBuild, depotDoorTick } from "./look.js";
+import { depotBuild, depotDoorTick, DEPOT_COLS } from "./look.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const who = { emoji: DEPOT.emoji, color: "#795548" };
@@ -52,6 +52,11 @@ export function depotTick() {
         D.group.position.set(w.x, 0, w.z);
         D.group.rotation.y = best.phi;
         D.at = best;
+        // (the warehouse is solid on foot: its walls, the pallets + the forklift — once per lot, on the lot's own chunk)
+        if (best.chunk && best.chunk.addCollider && best.chunk !== best.depotChunk) {
+            best.depotChunk = best.chunk;
+            for (const [x, z, r] of DEPOT_COLS) { const q = toWorld(best, AT.x + x, AT.z + z, {}); best.chunk.addCollider({ x: q.x, z: q.z, r, kind: "house" }); }
+        }
     }
     if (!D.group.parent && ctx.scene) ctx.scene.add(D.group);
     // her near the door → the roll-up door goes up (Feldman's open); she walks off → down
