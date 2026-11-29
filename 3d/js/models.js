@@ -28,6 +28,33 @@ registerModels({
 // Used by the journey's first stop.
 registerModels({ bubbeHouse: "bubbe_house", bubbe: "bubbe" }, { preload: true });
 
+// 🚗 ci/carlook — the fleet in the look test's improved car style, by GRAPHICS LEVEL (phones first: the owner, 2026-11-29):
+// a key registered here loads its improved build instead of its old file on MEDIUM / HIGH; LOW (weak phones, TVs) keeps
+// the old model. The choice is made when the key first loads (the tier is set before boot loads anything), so every copy
+// of a vehicle on one screen is the same build. `?carlook=0` = the old fleet everywhere (a kill switch).
+//   look: the traffic build (many on screen) · full: the one SHE drives (fullOf(key) → its key, loaded lazily)
+const LOOK = {};
+const LOOK_OFF = new URLSearchParams(location.search).get("carlook") === "0";
+/** key → { look: file, full: file } (see above). */
+export function registerLook(map) {
+    for (const [k, v] of Object.entries(map)) {
+        LOOK[k] = v;
+        if (v.full) FILES[k + "__full"] = v.full;
+    }
+}
+const lookOn = key => !!LOOK[key] && !LOOK_OFF && !(ctx.gfx && ctx.gfx.tier === "low");
+/** The key of a vehicle's FULL build for the one she drives (null: none / LOW / the old fleet). */
+export function fullOf(key) { return LOOK[key] && LOOK[key].full && lookOn(key) ? key + "__full" : null; }
+/** Is key's improved build what loaded? (tests / the perf probe) */
+export const lookLoaded = key => !!(models[key] && models[key].userData.look);
+registerLook({
+    sedan: { look: "carlook_sedan", full: "carlook_sedan_full" },
+    cop: { look: "carlook_cop", full: "carlook_cop_full" },
+    van: { look: "carlook_van", full: "carlook_van_full" },
+    truck: { look: "carlook_truck", full: "carlook_truck_full" },
+    town_minivan: { look: "carlook_minivan", full: "carlook_minivan_full" },
+});
+
 export const models = {};
 const CLIPS = {};
 /** A model's animation clips (by model key; [] for the many without). */
@@ -44,15 +71,21 @@ export function registerModels(map, { preload = false } = {}) {
 }
 
 /** Every registered model key → its asset path (tests: the iOS bundle must hold them all). */
-export function modelFiles() { return Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, `assets/${f}.glb`])); }
+export function modelFiles() {
+    const out = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, `assets/${f}.glb`]));
+    for (const [k, v] of Object.entries(LOOK)) out[k + "__look"] = `assets/${v.look}.glb`;      // (the improved builds ship too)
+    return out;
+}
 
 function loadOne(key) {
     if (models[key]) return Promise.resolve(models[key]);
     if (pending.has(key)) return pending.get(key);
-    const file = FILES[key];
+    const look = lookOn(key) ? LOOK[key].look : null;
+    const file = look || FILES[key];
     if (!file) return Promise.reject(new Error(`unknown model "${key}" (registerModels first)`));
     const p = loader.loadAsync(`assets/${file}.glb`).then(gltf => {
         models[key] = prepare(gltf.scene);
+        if (look || /__full$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
         warmShaders(models[key]);

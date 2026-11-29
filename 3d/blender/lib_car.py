@@ -64,6 +64,10 @@ class Spec:
         self.wheel_extras = None
         self.cargo = None                   # kind "box": (y0, y1, half w, z0, z1, material)
         self.windows = None                 # bus / van side windows: [(y0, y1)] — else one band
+        self.side_glass = None              # a material for the SIDE windows (the town minivan's clear glass: its car seats show)
+        self.band = None                    # (material, y0, y1, z0, z1): body sides painted another colour (a cop car's white doors)
+        self.tail_size = (0.30, 0.12)       # taillight width, height
+        self.rails = False                  # roof rails
         for k, v in kw.items():
             setattr(self, k, v)
 
@@ -227,12 +231,13 @@ def good_wheel(coll, root, name, loc, R, W, D, M, rim_mat=None):
         groove = -0.01 if (D["inside"] and k in (3, 6, 9)) else 0.0
         pr.append((R * (0.80 + 0.20 * bulge) + groove, -W / 2 + W * t))
     pr = [(R * 0.62, -W / 2 + 0.01)] + pr + [(R * 0.62, W / 2 - 0.01)]
-    RIM = rim_mat or M.RIM
+    RIM = rim_mat or (M.RIM if D["inside"] else M.CHROME)        # (traffic: two materials a wheel, as the old wheels)
+    DISH = M.DARK if D["inside"] else M.TIRE
     parts = [Part(coll, name + "_tire", bm_lathe(pr, D["wseg"]), M.TIRE, loc=loc)]
     ox = s * (W / 2 - 0.035)
     if D["inside"]:
         parts.append(Part(coll, name + "_lip", bm_torus(R * 0.66, 0.018, D["wseg"], 4), M.CHROME, loc=(x + ox, y, z), rot=(0, math.pi / 2, 0)))
-    parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, max(10, D["wseg"] - 2), "X"), M.DARK, loc=(x + ox - s * 0.03, y, z)))
+    parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, max(10, D["wseg"] - 2), "X"), DISH, loc=(x + ox - s * 0.03, y, z)))
     for k in range(D["spokes"]):
         a = 2 * math.pi * k / D["spokes"]
         parts.append(Part(coll, name + "_spoke%d" % k, bm_box(0.03, R * 0.15, R * 0.56), RIM,
@@ -241,6 +246,12 @@ def good_wheel(coll, root, name, loc, R, W, D, M, rim_mat=None):
     if D["inside"]:
         parts.append(Part(coll, name + "_disc", bm_cyl(R * 0.5, R * 0.5, 0.02, 14, "X"), M.CHROME, loc=(x - s * 0.03, y, z)))
     return bake_at(parts, name, coll, root, loc)
+
+
+def _recolor(m, hexcol):
+    b = m.node_tree.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = lin(hexcol)
+    m.diffuse_color = lin(hexcol)
 
 
 # ── the vehicle ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -256,9 +267,13 @@ def build_vehicle(sp, detail="traffic", M=None):
     coll = scene_coll(sp.name + ("_full" if detail == "full" else ""))
     root = root_empty(coll, sp.name)
     PAINT = mat(*sp.paint[:2], rough=0.32, metal=0.05) if isinstance(sp.paint, tuple) else sp.paint
+    if isinstance(sp.paint, tuple):          # (materials are shared by NAME in a file: each vehicle is exported right after
+        _recolor(PAINT, sp.paint[1])         #  it's built, so its own paint colour is set now — a silver minivan, a blue sedan)
     TINT, DARK, CHROME, HEAD, TAIL = M.TINT, M.DARK, M.CHROME, M.HEAD, M.TAIL
     BUMP = {"dark": DARK, "chrome": CHROME, "paint": PAINT}[sp.bumper]
-    AMBER = mat("Indicator", "#FFB300", rough=0.3, emit=0.6)
+    # (the traffic build draws in the OLD model's materials only — every extra material is a draw call per car on the
+    #  road: its indicators are headlight-white, its plate chrome-grey; the full build has its own amber + plate white)
+    AMBER = mat("Indicator", "#FFB300", rough=0.3, emit=0.6) if D["inside"] else HEAD
     parts = []
     ctx = dict(sp=sp, D=D, M=M, coll=coll, root=root, PAINT=PAINT, parts=parts, half_x=lambda y, z: half_x(sp, y, z),
                end_y=lambda x, z, front=True: end_y(sp, x, z, front))
@@ -276,6 +291,13 @@ def build_vehicle(sp, detail="traffic", M=None):
                     loc=(x * ((sp.W + 0.2) + (sp.track - sp.TW / 2 - 0.04)) / 2, y, sp.R + 0.02))
         arch.ob.display_type = "WIRE"
         body.cut(arch)
+    if sp.band:
+        BM, by0, by1, bz0, bz1 = sp.band
+        body.ob.data.materials.append(BM)
+        for poly in body.ob.data.polygons:
+            c = poly.center
+            if by0 < c.y < by1 and bz0 < c.z < bz1 and abs(c.x) > sp.W * 0.55:
+                poly.material_index = 1
     parts.append(body)
     for x, y in ((1, sp.FY), (-1, sp.FY), (1, sp.RY), (-1, sp.RY)):
         parts.append(Part(coll, "liner", bm_arch_liner(sp.R + 0.065, sp.R + 0.085, sp.track - sp.TW / 2 - 0.04, sp.W + 0.03, D["arch"]), DARK,
@@ -311,9 +333,16 @@ def build_vehicle(sp, detail="traffic", M=None):
                 return any(a0 < y < a1 for (a0, a1) in sp.windows)
             return True
         for f in cbm.faces:
-            f.material_index = 1 if glass(f.calc_center_median()) else 0
+            c = f.calc_center_median()
+            f.material_index = (2 if sp.side_glass and sp.ws[1] < c.y < sp.rw[0] else 1) if glass(c) else 0
         cab = Part(coll, "cabin", cbm, PAINT)
         cab.ob.data.materials.append(TINT)
+        if sp.side_glass:
+            cab.ob.data.materials.append(sp.side_glass)
+        if sp.rails:
+            for s in (-1, 1):
+                ww = cab_ring((sp.ws[1] + sp.rw[0]) / 2)[0]
+                parts.append(Part(coll, "rail", bm_box(0.05, (sp.rw[0] - sp.ws[1]) * 0.85, 0.05), DARK, loc=(s * (ww - 0.18), (sp.ws[1] + sp.rw[0]) / 2, sp.roof + 0.06)).bevel(0.015, 1))
         parts.append(cab)
 
     # 3. trim: the rocker, door lines, handles, mirrors
@@ -350,8 +379,9 @@ def build_vehicle(sp, detail="traffic", M=None):
         parts.append(Part(coll, "indicator", bm_box(0.11, 0.03, 0.04), AMBER, loc=(s * (hx + 0.02), end_y(sp, s * (hx + 0.02), iz) + 0.012, iz)).bevel(0.012, 1))
         tx, tz = sp.tail
         ty = end_y(sp, s * tx, tz, front=False) if sp.kind != "box" else sp.cargo[1]
-        parts.append(Part(coll, "taillight", bm_box(0.30, 0.06, 0.12), TAIL, loc=(s * tx, ty + 0.012, tz)).bevel(0.03, D["bev"]))
-        parts.append(Part(coll, "tlRim", bm_box(0.34, 0.04, 0.16), CHROME, loc=(s * tx, ty - 0.004, tz)).bevel(0.035, D["bev"]))
+        tw, th = sp.tail_size
+        parts.append(Part(coll, "taillight", bm_box(tw, 0.06, th), TAIL, loc=(s * tx, ty + 0.012, tz)).bevel(0.03, D["bev"]))
+        parts.append(Part(coll, "tlRim", bm_box(tw + 0.04, 0.04, th + 0.04), CHROME, loc=(s * tx, ty - 0.004, tz)).bevel(0.035, D["bev"]))
     gw, gh = sp.grille
     gz = hz - 0.02
     gy = end_y(sp, 0, gz) + 0.01
@@ -372,7 +402,7 @@ def build_vehicle(sp, detail="traffic", M=None):
         parts.append(Part(coll, "bumper", bm_sweep(pts, 0.065, 0.08, D["sweep"] + 1), BUMP))
     if sp.plate:
         py = end_y(sp, 0, sp.zb + 0.30, front=False) if sp.kind != "box" else sp.cargo[1]
-        parts.append(Part(coll, "plate", bm_box(0.50, 0.02, 0.15), M.PLATE, loc=(0, py + 0.012, sp.zb + 0.30)))
+        parts.append(Part(coll, "plate", bm_box(0.50, 0.02, 0.15), M.PLATE if D["inside"] else CHROME, loc=(0, py + 0.012, sp.zb + 0.30)))
 
     # 5. a box truck's cargo box: ribs + a roll-up door + rear lights
     if sp.kind == "box":

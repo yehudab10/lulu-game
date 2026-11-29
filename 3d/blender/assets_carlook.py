@@ -22,7 +22,65 @@ def sedan_spec(name="Sedan", paint=("Paint", "#42A5F5")):
                 tail=(0.60, 0.80), grille=(0.70, 0.12), bumper="dark", doors=[(-0.42,), (0.45,), (1.20,)], handles=[-0.15, 0.75])
 
 
+def cop_spec():
+    def bar(c):
+        coll, P, D = c["coll"], c["parts"], c["D"]
+        RED = mat("LightRed", "#FF1744", rough=0.3, emit=3.0)
+        BLUE = mat("LightBlue", "#2979FF", rough=0.3, emit=3.0)
+        sp = c["sp"]
+        z = sp.roof + 0.04
+        P.append(Part(coll, "barBase", bm_box(1.20, 0.30, 0.06), S.DARK, loc=(0, 0.28, z)).bevel(0.02, 1))
+        P.append(Part(coll, "barRed", bm_box(0.52, 0.26, 0.12), RED, loc=(-0.31, 0.28, z + 0.08)).bevel(0.04, D["bev"]))
+        P.append(Part(coll, "barBlue", bm_box(0.52, 0.26, 0.12), BLUE, loc=(0.31, 0.28, z + 0.08)).bevel(0.04, D["bev"]))
+        P.append(Part(coll, "pushBar", bm_box(1.0, 0.08, 0.30), S.DARK, loc=(0, c["end_y"](0, 0.55) - 0.22, 0.58)).bevel(0.03, 1))
+    sp = sedan_spec("CopCar", paint=("CopPaint", "#1A1A1A"))
+    sp.band = (mat("CopWhite", "#F5F5F5", rough=0.4), -0.85, 1.15, 0.42, 0.93)
+    sp.extras = bar
+    return sp
+
+
+def van_spec():
+    return Spec(name="Van", kind="van", L=2.45, W=0.97, zb=0.32, belt=1.12, hood=1.00, deck=1.14, roof=1.92,
+                ws=(-1.62, -0.98), rw=(2.22, 2.40), tumble=0.06, nose_round=0.55, tail_round=0.2, box=4.5,
+                R=0.36, TW=0.26, track=0.84, FY=-1.60, RY=1.65, head=(0.62, 0.86, "rect"), tail=(0.80, 1.10),
+                tail_size=(0.18, 0.46), grille=(0.80, 0.16), bumper="dark", doors=[(-0.95,), (-0.15,), (1.95,)],
+                handles=[-0.55, 0.30], windows=[(-0.90, -0.22), (-0.05, 0.95), (1.10, 2.05)], rails=True)
+
+
+def truck_spec():
+    return Spec(name="Truck", kind="box", L=3.80, W=1.10, zb=0.55, belt=1.62, hood=1.30, deck=1.6, roof=2.32,
+                ws=(-3.55, -3.30), rw=(-1.95, -1.82), tumble=0.05, nose_round=0.35, tail_round=0.0, box=5.0,
+                R=0.48, TW=0.34, track=0.92, FY=-2.70, RY=2.00, head=(0.75, 1.02, "rect"), tail=(1.05, 1.00),
+                tail_size=(0.18, 0.30), grille=(1.10, 0.30), bumper="chrome", doors=[(-3.20,), (-1.95,)], handles=[-2.30],
+                cargo=(-1.65, 3.55, 1.20, 0.80, 3.35, mat("Cargo", "#FAFAFA", rough=0.6)), plate=True)
+
+
+def minivan_spec():
+    def seats(c):
+        coll, P = c["coll"], c["parts"]
+        A, B = mat("CarSeat", "#EC407A", rough=0.8), mat("CarSeatB", "#42A5F5", rough=0.8)
+        for r, y in enumerate((-0.35, 0.55, 1.45)):          # nine car seats in three rows (it's Lakewood)
+            for k, x in enumerate((-0.55, 0, 0.55)):
+                m = A if (r + k) % 2 == 0 else B
+                P.append(Part(coll, "seat", bm_box(0.40, 0.40, 0.40), m, loc=(x, y + 0.08, 1.30)).bevel(0.06, 1))
+                P.append(Part(coll, "seatback", bm_box(0.40, 0.12, 0.36), m, loc=(x, y + 0.26, 1.56)).bevel(0.04, 1))
+    return Spec(name="TownMinivan", kind="van", L=2.50, W=0.98, zb=0.34, belt=1.18, hood=1.02, deck=1.16, roof=1.90,
+                ws=(-1.55, -0.85), rw=(2.18, 2.42), tumble=0.08, nose_round=0.7, tail_round=0.3, box=4.0,
+                R=0.36, TW=0.26, track=0.84, FY=-1.62, RY=1.68, paint=("Paint", "#C3C8CE"), head=(0.62, 0.90, "rect"),
+                tail=(0.84, 1.15), tail_size=(0.18, 0.50), grille=(0.80, 0.14), bumper="dark",
+                doors=[(-0.85,), (-0.20,), (1.95,)], handles=[-0.45, 0.25], rails=True, extras=seats,
+                side_glass=mat("Glass", "#9FD8FF", rough=0.05))
+
+
 ASSETS = [
     ("carlook_sedan", lambda: build_vehicle(sedan_spec(), "traffic")),
     ("carlook_sedan_full", lambda: build_vehicle(sedan_spec(), "full")),
+    ("carlook_cop", lambda: build_vehicle(cop_spec(), "traffic")),
+    ("carlook_cop_full", lambda: build_vehicle(cop_spec(), "full")),
+    ("carlook_van", lambda: build_vehicle(van_spec(), "traffic")),
+    ("carlook_van_full", lambda: build_vehicle(van_spec(), "full")),
+    ("carlook_truck", lambda: build_vehicle(truck_spec(), "traffic")),
+    ("carlook_truck_full", lambda: build_vehicle(truck_spec(), "full")),
+    ("carlook_minivan", lambda: build_vehicle(minivan_spec(), "traffic")),
+    ("carlook_minivan_full", lambda: build_vehicle(minivan_spec(), "full")),
 ]
