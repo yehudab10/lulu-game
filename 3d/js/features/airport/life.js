@@ -13,6 +13,8 @@ import * as A from "../../audio.js";
 import { CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
 import * as LY from "./layout.js";
 import * as L from "./lines.js";
+import { kerbSchedule } from "./kerbclock.js";
+import { shared as worldShared, clock as worldClock, h01 } from "../town/shared.js";
 
 export const VEH = { taxis: 5, shuttles: 2, speed: 8, kerbSpeed: 6, dwellTaxi: 34, dwellShuttle: 7, yieldLon: 11, yieldLat: 2.7 };
 /** Her car vs. the kerb vehicles (traffic.js's numbers: a town minivan is mass 1.5, a school bus 5): circles along each
@@ -22,6 +24,9 @@ export const KERB_HIT = {
     shuttle: { circles: [-3.1, -1.05, 1.05, 3.1], r: 1.3, mass: 5, knock: 9, spinMax: 2 },
     settle: 2.2, back: 1.6, sayGap: 5,
 };
+/** 🌍 ci/jfkkerb: the kerb on the world clock (kerbclock.js) — online with the world clock (town/shared.js's `shared()`),
+ *  else the loop below as it always was. `force`: tests (true = shared on this page's own clock, or `t` if set). */
+export const KERB = { force: null, t: null, catchUp: 3 };
 export const JOKE = { near: 1.6, nearCar: 3.6, hold: 0.7, cool: 25, maxVisit: 2, againGap: 10 };
 const GUARD_MODELS = ["airport_guard", "airport_segway"];
 
@@ -54,7 +59,7 @@ function loopAt(VL, v, out) {
     const l = Math.hypot(out.tx, out.tz) || 1; out.tx /= l; out.tz /= l;
     return out;
 }
-const _a = {}, _b = {}, _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _v3 = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1);
+const _a = {}, _b = {}, _w = {}, _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _v3 = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1);
 
 export function makeVehicles(G, scene) {
     if (!models.airport_taxi || !models.airport_shuttle) return null;
@@ -82,8 +87,88 @@ export function makeVehicles(G, scene) {
     const lat = (c, v) => Math.max(-3.5, lat0(c, v) + (c.side || 0));
     const V = { group, cars, dyn, taxi, bus, stats: { stops: 0, taxisOut: 0, bumps: 0, knocked: 0 }, anchor: new THREE.Object3D() };
     group.add(V.anchor);
+    // ── 🌍 shared (ci/jfkkerb): every vehicle's place = the world clock's (kerbclock.js) minus a LOCAL lag ──
+    const sched = kerbSchedule(VL, VEH.taxis, VEH.shuttles, h01("airport:kerb"));
+    const KS = { on: false };
+    V.sched = sched;
+    V.isShared = () => { if (KERB.force != null) return !!KERB.force; try { return worldShared(); } catch (e) { return false; } };
+    const nowS = () => (KERB.force ? (KERB.t != null ? KERB.t : 1.7e9 + (ctx.time || 0)) : worldClock());      // (forced: tests, on GAME time)
+    const schedOf = (c, t) => (c.kind === "taxi" ? sched.taxi(c.i, t) : sched.shuttle(c.i, t));
+    const sgn = vv => { const d = (((vv - vS + Lv / 2) % Lv) + Lv) % Lv; return d - Lv / 2; };      // (signed m from the shuttle stand)
+    // a lapping taxi passes the shuttle stand in the middle lane (a shuttle may be standing there)
+    const latS = (c, vv, lapping) => c.kind === "taxi" ? (lapping ? -3.5 * Math.min(smooth01((sgn(vv) + 34) / 12), smooth01((18 - sgn(vv)) / 12)) : 0) + (c.side || 0) : lat(c, vv);
+    function poseAt(c, v, lapping, out) {
+        loopAt(VL, v, _b);
+        const vv = ((v % Lv) + Lv) % Lv, la = Math.max(-3.5, c.kind === "taxi" ? latS(c, vv, lapping) : lat0(c, vv) + (c.side || 0));
+        out.x = _b.x - _b.tz * la; out.z = _b.z + _b.tx * la; out.h = Math.atan2(_b.tx, _b.tz);
+        return out;
+    }
+    /** Pure: every vehicle's shared pose at world time t (s) → [[kind, i, x·10, z·10]] (the two-stranger test compares). */
+    V.sharedAt = t => cars.map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return [c.kind, c.i, Math.round(o.x * 10), Math.round(o.z * 10)]; });
+    /** How far each live vehicle is from its shared place right now (m). */
+    V.drift = () => { const t = nowS(); return cars.filter(c => !c.lifted && !c.gone && !c.hit).map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return +Math.hypot(o.x - c.x, o.z - c.z).toFixed(2); }); };
+    function updateShared(dt) {
+        const t = nowS();
+        if (!KS.on) {          // (first shared frame: everyone onto the clock's place)
+            KS.on = true;
+            for (const c of cars) { const P = schedOf(c, t); c.v = P.v; c.speed = P.sp; c.lag = 0; c.atStop = null; c.wait = 0; c.lastStop = null; c.shStop = P.stop; }
+        }
+        const lp = luluPos();
+        const still = ctx.car && !onFoot() && ctx.car.speed < 0.6 ? ctx.car.pos : null;
+        for (const c of cars) {
+            const P = schedOf(c, t);
+            if (c.shStop && !P.stop) { V.stats.stops++; if (c.kind === "taxi") V.stats.taxisOut++; }
+            c.shStop = P.stop; c.lapping = P.lap;
+            if (c.hit) { tickHit(c, dt); c.lag = P.v - c.v; continue; }
+            if (c.lifted || c.gone) { c.speed = 0; c.lag = P.v - c.v; continue; }
+            const vv = ((c.v % Lv) + Lv) % Lv;
+            // this screen's reasons to hold back (the loop's own, as before): the one ahead, her, her parked car, a cop
+            let cap = Infinity, gap = 1e9;
+            for (const o of cars) {
+                if (o === c || o.gone) continue;
+                const d = (((o.v - c.v) % Lv) + Lv) % Lv;
+                if (d <= 0 || d > 60) continue;
+                if (Math.abs(latS(o, ((o.v % Lv) + Lv) % Lv, o.lapping) - latS(c, vv, c.lapping)) > 2) continue;
+                gap = Math.min(gap, d - (o.len + c.len) / 2);
+            }
+            if (gap < 9) cap = Math.max(0, (gap - 2.2) * 1.2);
+            loopAt(VL, c.v, _a);
+            const l0 = latS(c, vv, c.lapping), px = _a.x - _a.tz * l0, pz = _a.z + _a.tx * l0;
+            const block = (x, z, far = 0) => { const dx = x - px, dz = z - pz, lon = dx * _a.tx + dz * _a.tz, la = -dx * _a.tz + dz * _a.tx; return lon > 0 && lon < VEH.yieldLon + c.len / 2 + far && Math.abs(la) < VEH.yieldLat; };
+            let parked = false;
+            if (still && block(still.x, still.z, 22)) parked = true;
+            for (const tc of ctx.traffic ? ctx.traffic.cars : []) if (tc.data && tc.data.footStub && block(tc.x, tc.z, 22)) parked = true;
+            if (parked || (c.side && c.passT > 0)) { if (parked) c.passT = 2.5; cap = Math.min(cap, 4); }
+            c.passT = Math.max(0, (c.passT || 0) - dt);
+            c.side = (c.side || 0) + Math.max(-2.2 * dt, Math.min(2.2 * dt, (c.passT > 0 ? -3.5 : 0) - (c.side || 0)));
+            if (!parked && lp && block(lp.x, lp.z)) cap = 0;
+            for (const tc of ctx.traffic ? ctx.traffic.cars : []) if (tc.data && tc.data.law && block(tc.x, tc.z)) cap = 0;
+            for (const o of cars) if (o.hit && o !== c && block(o.x, o.z, 4)) cap = 0;
+            if (c.hold != null) cap = Math.min(cap, c.hold);
+            // on the clock's place unless something here holds it back; a lag catches up (≤ KERB.catchUp m/s faster)
+            let lag = P.v - c.v;
+            if (lag > Lv * 2 || lag < -1) { c.v = P.v; lag = 0; }          // (a long hold-up or a clock jump: back on the clock)
+            if (cap >= P.sp && lag < 0.05) { c.v = P.v; c.speed = P.sp; }
+            else {
+                const want = Math.min(cap, P.sp + Math.min(KERB.catchUp, lag * 0.8));
+                c.speed += Math.max(-6 * dt, Math.min(2.2 * dt, want - c.speed));
+                if (c.speed < 0) c.speed = 0;
+                c.v = Math.min(P.v, c.v + c.speed * dt);
+            }
+            c.lag = P.v - c.v;
+            c.atStop = P.stop && c.lag < 0.5 ? P.stop : null;
+            const o = poseAt(c, c.v, c.lapping, _w);
+            c.x = o.x; c.z = o.z; c.h = o.h;
+            place(c);
+        }
+        taxi.finish(); bus.finish();
+        const walking = onFoot();
+        for (const d of dyn) d.off = !walking || !!d.away;
+    }
     V.update = (dt, active) => {
         if (!active) return;
+        if (V.isShared()) { updateShared(dt); return; }
+        KS.on = false;
         const lp = luluPos();
         cars.sort((a, b) => ((a.v % Lv) + Lv) % Lv - ((b.v % Lv) + Lv) % Lv);
         for (let k = 0; k < cars.length; k++) {

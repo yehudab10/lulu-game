@@ -15,8 +15,8 @@
 // What she drives away in is just a car (foot's drive / hopIn): the airport's roads + on-ramp, fuel, care, ctx.cars.
 // Nothing pays coins; the JFK taxi JOB (stage3-taxi.js) is her own car's fixed fares, untouched.
 // 🌍 Multiplayer (golden rule 11): a LOT car she drives away is gone for everyone at JFK — one reliable event ("jfklot",
-// the seeded lot's index). A kerb taxi / shuttle she takes is gone on HER screen only: the kerb loop is each screen's own
-// (not on the world clock yet — AGENTS › ci/jfkcars says what sharing it needs). Her driving is her own car to others.
+// the seeded lot's index). A kerb taxi / shuttle she takes: online the kerb runs on the world clock (kerbclock.js — the
+// same vehicle i on every screen), so one reliable event ("jfkveh") takes it off everyone's kerb; offline it's her own.
 import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { registerKind, kindSpec } from "../../traffic.js";
@@ -146,6 +146,26 @@ export function makeBorrow(S, sec) {
         const c = S.G.cars[e.d.i | 0];
         if (c && Number.isInteger(e.d.i)) goneElsewhere(c);
     });
+    // ── 🌍 …and a kerb taxi / shuttle she takes, once the kerb runs on the world clock (life.js › V.isShared: the same
+    //    vehicle i on every screen) — one reliable event per vehicle taken ("jfkveh"); otherwise each screen's loop is its own ──
+    function shareVeh(v) {
+        const V = S.veh;
+        if (!V || !V.isShared || !V.isShared() || !(ctx.mp && ctx.mp.event)) return;
+        try { ctx.mp.event("jfkveh", { e: S.E, k: v.kind === "taxi" ? 0 : 1, i: v.i }); } catch (e) { console.error("[airport] share", e); }
+    }
+    on("mp:event", e => {
+        const V = S.veh;
+        if (!e || e.k !== "jfkveh" || !e.d || !V || !S.G || e.d.e !== S.E || !V.isShared || !V.isShared()) return;
+        const kind = e.d.k === 0 ? "taxi" : e.d.k === 1 ? "shuttle" : null;
+        const v = kind && V.cars.find(c => c.kind === kind && c.i === e.d.i);
+        if (!v || v.gone) return;
+        const c = B.stand.get(v);
+        if (c && c.data && c.data.streetsJack) return;          // (she's yanking that very driver out right now: hers wins here)
+        if (c) { B.stand.delete(v); if (ctx.traffic && ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); }
+        if (B.hail && B.hail.v === v) { v.hold = null; B.hail = null; }
+        V.hide(v, true);
+        B.stats.goneElsewhere = (B.stats.goneElsewhere || 0) + 1;
+    });
     function tickLot(me) {
         const G = S.G, low = isLow();
         if (me && ctx.foot.addParked) for (const c of G.cars) {
@@ -193,7 +213,7 @@ export function makeBorrow(S, sec) {
             if (!inT) {
                 B.stand.delete(v);
                 if (c.data && c.data.streetsJack) {
-                    V.hide(v, true); B.stats.jacked++;
+                    V.hide(v, true); B.stats.jacked++; shareVeh(v);
                     emit("airport:borrow", { kind: v.kind, how: "jack" });
                     if (Math.random() < 0.5) setTimeout(() => luluSays(pick(L.BORROW.lulu[v.kind]), 2.6), 1600);
                 } else V.show(v);
@@ -267,7 +287,7 @@ export function makeBorrow(S, sec) {
         const colors = v.kind === "shuttle" ? { Paint: "#F5F5F5", Stripe: "#1E5AA8" } : null;
         const ride = { vtype: R ? R.vtype : "car", key: R ? R.model : "sedan", colors, x: v.x, z: v.z, h: v.h, how: "hail", handling: R ? R.handling : null };
         ctx.foot.hopInto(ride, {
-            before: () => { if (S.veh && S.veh.cars.includes(v)) S.veh.hide(v, true); },
+            before: () => { if (S.veh && S.veh.cars.includes(v)) { S.veh.hide(v, true); shareVeh(v); } },
             after: () => {
                 B.stats.hailed++;
                 if (ctx.law && ctx.law.changeLook && !ctx.law.chasing) { try { ctx.law.changeLook("car"); } catch (e) { console.error(e); } }   // (a stranger's ride: not what they're looking for)

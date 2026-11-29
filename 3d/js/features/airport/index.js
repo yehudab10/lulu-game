@@ -39,7 +39,7 @@ import * as L from "./lines.js";
 import { AIR, PLANNING, findSpot, searchSteps, geometry, inLand, fits, frameAt, zones } from "./plan.js";
 import { buildSteps, BUILD_MODELS, lookMats, setLow } from "./build.js";
 import { makePlanes, PLANES } from "./planes.js";
-import { makeVehicles, doorSpot, makeJoke, nearFence, luluSays, sayOver, VEH, JOKE, KERB_HIT } from "./life.js";
+import { makeVehicles, doorSpot, makeJoke, nearFence, luluSays, sayOver, VEH, JOKE, KERB_HIT, KERB } from "./life.js";
 import { makeSecurity, TUNE as SEC } from "./security.js";
 import { makeBorrow, BORROW, SEE } from "./borrow.js";
 import { makeNet, copRoute, copSight, routeOnNet, nearestOnNet, pullOverSpot, copShove, kerbHold, KERB_EDGE } from "./chase.js";
@@ -425,6 +425,14 @@ ctx.airport = {
         planes: () => S.planes ? S.planes.live.map(p => Object.assign({}, p)) : [],
         vehicles: () => S.veh ? S.veh.cars.map(c => ({ kind: c.kind, x: c.x, z: c.z, h: c.h, speed: c.speed, wait: c.wait, atStop: c.atStop || null, hit: !!c.hit, i: c.i, lifted: !!c.lifted, gone: !!c.gone })) : [],
         kerbStats: () => S.veh ? Object.assign({}, S.veh.stats) : null,
+        /** 🌍 ci/jfkkerb: the kerb on the world clock — `kerbShared(true)` forces it on this page's clock (tests; null = the
+         *  real rule: online with the world clock) · `kerbAt(ms)` every vehicle's shared pose at world time ms (pure) ·
+         *  `kerbDrift()` how far each live one is from its shared place now (m) · `kerbIsShared()`. */
+        kerbShared(v = true, t = null) { KERB.force = v; KERB.t = t; return true; },
+        kerbAt: ms => S.veh ? S.veh.sharedAt(ms / 1000) : null,
+        kerbDrift: () => S.veh ? S.veh.drift() : null,
+        kerbIsShared: () => !!(S.veh && S.veh.isShared()),
+        kerbLags: () => S.veh ? S.veh.cars.map(c => +(c.lag || 0).toFixed(1)) : [],
         /** The chase's road net: a route from world (fx, fz) to (tx, tz) → { gap, legs: [piece ids] } (tests). */
         route(fx, fz, tx, tz) { const r = S.net && routeOnNet(S.net, fx, fz, tx, tz); return r ? { gap: +r.gap.toFixed(1), legs: r.legs.map(l => l.pc.id) } : null; },
         routes: () => S.routes || 0,
