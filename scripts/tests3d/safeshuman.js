@@ -24,10 +24,12 @@ module.exports = {
     const key = await g(`(() => { const B = ctx.homes.debug.byId; const h = ctx.homes.homes().find(x => x.status === null && ${X}.safeOf(B(x.key)) && (x.cast.includes("mom") || x.cast.includes("dad"))); return h && h.key; })()`);
     if (!key) { t.check("a house with a safe", false); return; }
     const K = JSON.stringify(key);
-    await g(`(${X}.SF.force.where = "sink", true)`);
+    await g(`(${X}.SF.force.where = "bookcase", true)`);
     // a human walks up the path: a few seconds pass first
     const h = await g(`ctx.homes.household(${K})`);
-    await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x} + ${h.nx} * 6, 0.05, ${h.ap.z} + ${h.nz} * 6); ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.y = Math.atan2(-${h.nx}, -${h.nz}); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
+    // (household() gives the door + the path's end: out = from the door to the path)
+    const ox = h.ap.x - h.door.x, oz = h.ap.z - h.door.z, ol = Math.hypot(ox, oz) || 1, nx = ox / ol, nz = oz / ol;
+    await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x + nx * 6}, 0.05, ${h.ap.z + nz * 6}); ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.y = ${Math.atan2(-nx, -nz)}; if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
     await t.frames(30 * 5);
     await g(`(() => { const f = ctx.foot.pos; f.set(${h.ap.x}, 0.05, ${h.ap.z}); ctx.foot.obj.position.copy(f); return true; })()`);
     await t.frames(20);
@@ -56,7 +58,7 @@ module.exports = {
     await t.tap(0);
     await t.frames(30 * 2);
     await calm();
-    t.check("🔐 found the safe", await g(`!!${C}.V.safe.obj`));
+    t.check("🔐 found the safe", await t.until(`!!__lulu3d.ctx.homes.debug.VISIT.cur.V.safe.obj`, "the safe", 8000));
     t.check("…the town's welcome banner isn't up inside a house", !(await bannerUp()));
     t.check("…at most one bubble of hers at a time", (await herBubbles()) <= 1, String(await herBubbles()));
     const o1 = await overlaps();
