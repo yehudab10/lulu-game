@@ -48,6 +48,7 @@ async function body(t) {
       return false;
     }
     const home = async () => { await g(`ctx.onegame.home({ via: "test" })`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.active`, "home again", 60000); await t.frames(10); };
+    const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
     const where = () => g(`({ state: L3.state, town: ctx.town.active ? ctx.town.id : "HIGHWAY", foot: !!ctx.foot.active, s: Math.round(ctx.car.s), mode: ctx.G.mode })`);
 
     // ▶ PLAY: at home, on foot, in Midwood
@@ -84,12 +85,14 @@ async function body(t) {
       await t.frames(30);
       await t.L(`window.__ev.length = 0; window.__states.length = 0`);
       console.log("   before:", JSON.stringify(await where()));
+      const c0 = await coins();
       await g(`ctx.law.arrest(["RECKLESS ENDANGERMENT"])`);
       if (!await t.until(`__lulu3d.state === "lawArrest"`, "car: the arrest", 20000)) return;
       if (!await toCourt("car", "dismissed")) { console.log("   states:", (await states()).join(","), JSON.stringify(await where())); return; }
       console.log("   after:", JSON.stringify(await where()), (await states()).join(","));
       console.log("   events:", (await evs()).join(" | "));
       await outCheck("car → dismissed", "court");
+      t.check(`car → dismissed: costs NOTHING, start to finish (💰${c0} → ${await coins()})`, (await coins()) === c0);
       await t.shot("arrestfix-out-of-court");
     });
 
@@ -136,6 +139,7 @@ async function body(t) {
       if (!await t.until(`__lulu3d.state === "lawArrest"`, "reload: the arrest", 20000)) return;
       if (!await talk(CELL, "reload: booked")) return;
       await t.frames(30);
+      const rc0 = await coins();
       await t.page.reload();
       await t.until(`!!(window.__lulu3d && __lulu3d.ctx && __lulu3d.state)`, "reload: the game boots again", 120000);
       await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; window.__states = []; m.on("state", e => __states.push(e.to)); for (const n of ["town:enter", "town:leave", "law:arrest", "law:verdict", "places:out", "run:start", "run:end"]) m.on(n, e => __ev.push(n + ":" + JSON.stringify(e || {}).slice(0, 140))); })`);
@@ -151,6 +155,7 @@ async function body(t) {
       console.log("   events:", (await evs()).join(" | "));
       await t.shot("arrestfix-reload-out");
       await outCheck("reload → dismissed", "court");
+      t.check(`reload → dismissed: costs NOTHING (💰${rc0} → ${await coins()})`, (await coins()) === rc0);
     });
 
     // ── 1f. RELOAD in LAKEWOOD's cell → bail → out of LAKEWOOD's precinct door (never the highway) ──
