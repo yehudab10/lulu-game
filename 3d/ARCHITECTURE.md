@@ -2394,6 +2394,27 @@ driveway); the others stand on Ima's kerb spaces (`kerbSlots`: picked once with 
 a house she owns (`ctx.home.startAt`, door id `town:lx:lz`) starts with a car left within `TUNE.atHouse` of it. Tests
 `scripts/tests3d/cars.js` (stages 1–2) + `cars2.js` (tows, Tuvia, the impound, the minivan).
 
+**A stopped car stays stopped (ci/crimefix, 2026-11-29):** in car.js "brake" from a standstill is reverse — so a scene
+that held her car still with `brake: 1` (the bank job's cutscene, the getaway job, the Story trip, the Shabbos rush,
+the parking lot's judging, an arrest) backed it away up the street. Now a controls object can say `hold: true`: the brake
+brings the car to rest and keeps it there (car.js › `held`). `updateDriving` sets it for every call with the controls
+OFF, so a scene can only ever slow her car and hold it. Her OWN brake held through a stop: the car stops there for
+`BRAKE_STOP` (0.6 s, core/driving.js) before the same pedal reverses (a fresh press from a standstill reverses at once;
+the touch pedal says BRAKE meanwhile). In a town, stopped at the kerb / in the parking lane offers "Get out & walk"
+(foot › `atTownKerb`; it used to need the car up on the pavement). Test `crimecar` (two pages, a phone).
+
+**The bank job together (heist/crew.js, ci/crimefix):** 👯 › Missions › The bank job — saying yes IS joining
+(`fromMission`): every friend who said yes is in the crew at once with a part — two: 🔓 the vault + 🏎️ the driver; three:
++ 🗣️ the talker; four: + 👀 the lookout. Phases: MEET (the bank lit — the Map's ping from the road, the cone at the door
+/ the kerb; each screen reports "I'm there" — `hjh`; in when everyone is, or the leader's ✋ "Start the job now", or
+whoever's there after `MEET_S`) → INSIDE (each part's ✋; the driver = parked along the bank's kerb, `DRIVER_R`) → the
+ALARM (law's 🔗 partnership forms here, not before — its tag would take a phone's one objective slot) → THE GETAWAY (the
+inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, one passenger a car; the driver waits ≤
+`RIDE_WAIT` s before her chase starts) → the host splits the take (unchanged). ONE line all the way (the objective slot;
+inside the bank the same two lines under the room's name — `.heist-room`): what we're doing, my part, each friend's
+part, who we're waiting for. ❚❚ › Leave the bank job (`hjl`) any time; nobody left = it's off for the leader too.
+The vault's own invitation (in the lobby, `INVITE_S`) still works for friends standing there. Test `bankjob`.
+
 **The car-care row (carcare, `features/carcare` — ci/carcare, roadmap 43 b):** 🧽 storefronts keeps Midwood's Coney Island
 Ave row + both Minivan Washes for us (`NAMED` rows with `reserved: "carcare"`); on the way into a town carcare CLAIMS the
 named ones (`ctx.storefronts.claim(id, { label, enter })` — the ✋ at that door is ours) and stands an attendant at each
