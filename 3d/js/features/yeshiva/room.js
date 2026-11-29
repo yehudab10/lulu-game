@@ -229,7 +229,7 @@ function build(rt) {
     emit("yeshiva:enter", { kind: P.key });
     HUM.start(P.quiet ? 0.018 : P.party ? 0.07 : 0.05);              // (the hum of a hundred arguments — quieter on Shabbos / a fast)
     SAVE.visits++; saveSoon();
-    rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(V.said(), rt.lulu.obj, 3.2); });
+    rt.wait(4.2).then(() => { if (!rt.disposed && (V.beats[2] == null || V.t - V.beats[2] > 3.5)) rt.bubble(V.said(), rt.lulu.obj, 3.2); });      // (after the lobby's lines + the hush: not on top of them)
 }
 
 // ── small props (code-built, shared per room) ─────────────────────────────
