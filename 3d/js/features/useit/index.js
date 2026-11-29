@@ -137,7 +137,23 @@ function sitSpot(id) {
     const sn = best && best.seat != null ? best.seat : 0.18;
     return best ? { x: best.x + Math.sin(best.rot) * sn, y: best.y || 0, z: best.z + Math.cos(best.rot) * sn, h: best.rot } : null;
 }
-if (ctx.mp) ctx.mp.sitSpot = sitSpot; else on("boot", () => { if (ctx.mp) ctx.mp.sitSpot = sitSpot; });
+// ctx.mp.sitSpot is ONE slot two engines fill: the houses' rooms (homes/usables-house.js assigns its seats when a room
+// attaches) and these outdoor seats. Their prop numbers overlap, so it's a dispatcher: an assignment keeps the room's
+// resolver, which answers while THIS screen is inside a room (a friend sitting there is in the same room); outdoors, ours.
+let roomSeat = null;
+function seatDispatch(id) {
+    if (roomSeat && (ctx.state === "interior" || ctx.state === "homeVisit")) { try { const r = roomSeat(id); if (r) return r; } catch (e) { /* the room's own */ } return null; }
+    return sitSpot(id);
+}
+function installSitSpot() {
+    if (!ctx.mp) return;
+    const cur = Object.getOwnPropertyDescriptor(ctx.mp, "sitSpot");
+    if (cur && cur.get === getSeat) return;
+    if (cur && typeof cur.value === "function" && cur.value !== sitSpot) roomSeat = cur.value;
+    Object.defineProperty(ctx.mp, "sitSpot", { get: getSeat, set: fn => { roomSeat = typeof fn === "function" && fn !== seatDispatch ? fn : roomSeat; }, configurable: true, enumerable: true });
+}
+function getSeat() { return seatDispatch; }
+installSitSpot(); on("boot", installSitSpot);
 function seated(b) {
     if (b.id != null) pose(11, { prop: b.id });
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
