@@ -517,7 +517,8 @@ async function visitShop(f, x) {
         if (!v || !v.ok) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, "Closed. The sign says 'back in 5 minutes'. It always says that.", 2.6); return; }
         const shelf = new Array(SHELF.slots).fill(null);
         for (const it of v.shelf || []) if (it.s >= 0 && it.s < SHELF.slots && GOODS[it.g]) shelf[it.s] = { g: it.g, n: it.n, price: it.p, stars: it.st, so: !!it.so };
-        return enterShop(f, "shop", { id: f.id, name: v.shop.o || x.name, shopName: v.shop.n, kind: v.shop.k, shelf, thumbs: v.shop.t | 0, at: !!v.shop.at, clerk: !!v.shop.c });
+        const ws = (v.ws || []).filter(b => b && GOODS[b.g]).map(b => ({ s: b.s, g: b.g, n: b.n, p: b.p, st: b.st | 0 }));     // 📦 shops2: her wholesale boxes
+        return enterShop(f, "shop", { id: f.id, name: v.shop.o || x.name, shopName: v.shop.n, kind: v.shop.k, shelf, ws, thumbs: v.shop.t | 0, at: !!v.shop.at, clerk: !!v.shop.c });
     }
     return goIn(f, "visit", x);
 }
@@ -574,7 +575,7 @@ function serverTick() {
 }
 
 // ── the API ──────────────────────────────────────────────────────────────────────────────────────────────────────
-bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi });
+bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
 bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });
