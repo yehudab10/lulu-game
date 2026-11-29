@@ -296,7 +296,7 @@ async function car(t, g, Hp, A, hostUid, guestUid) {
   await A.game(`(() => { const rc = ctx.party.remoteCar(${HU}); ctx.foot.debug.F.pos.set(rc.x - Math.cos(rc.h) * 1.6, 0.05, rc.z + Math.sin(rc.h) * 1.6); return true; })()`);
   await A.frames(4);
   const lbl = await A.game(`(ctx.foot.debug.interactables() || {}).label || ""`);
-  t.check("✋ at a friend's passenger door: 🚗 HOP IN with <name>", /HOP IN with Kugel Kid/.test(lbl), lbl);
+  t.check("✋ by a friend's car: 🚗 RIDE WITH <name>", /RIDE WITH Kugel Kid/.test(lbl), lbl);
   // the driver's side is not a hop-in (theirs)
   t.check("…only at the passenger side (the door point is on their right)", await A.game(`(() => { const rc = ctx.party.remoteCar(${HU}), d = ctx.together.debug.hop(); if (!d) return false; const rx = -Math.cos(rc.h), rz = Math.sin(rc.h); return (d.x - rc.x) * rx + (d.z - rc.z) * rz > 1; })()`));
   await A.game(`(() => { const s = ctx.foot.debug.interactables(); s.ent.act(); return true; })()`);

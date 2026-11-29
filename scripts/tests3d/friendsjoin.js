@@ -53,6 +53,8 @@ async function body(t, pages) {
   if (!await play(A)) return;
   await A.game(REC);
   await A.game(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), true)`);
+  let B;
+  if (!process.env.FJ_ROOM) {
   // ── A hosts from on foot ──
   await A.game(`(ctx.party.hostRoam(), true)`);
   if (!await A.until(`ctx.party.connected && ctx.party.code && ctx.party.activity && ctx.party.activity.k === "roam"`, "A: hosting (Play with a friend)", 120000)) return;
@@ -61,7 +63,7 @@ async function body(t, pages) {
   t.check("A hosts from ON FOOT and stays on foot (her run goes on, no lobby, no car)", await A.game(`ctx.state === "footRun" && ctx.foot.active`) && !/partyLobby|title/.test(aSt), aSt);
   const code = await A.game(`ctx.party.code`), aUid = await A.game(`ctx.party.uid`);
   // ── B: ▶ PLAY, on foot, joins with the code ──
-  const B = await guestPage(t, "B", { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q, VP);
+  B = await guestPage(t, "B", { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q, VP);
   pages.push(B);
   if (!await B.until(`window.__lulu3d && __lulu3d.state === "title"`, "B boots", 120000)) return;
   if (!await play(B)) return;
@@ -95,6 +97,13 @@ async function body(t, pages) {
   t.check("title round-trip: no group of one with a ghost on either screen", gone && !(after.a.active && after.a.n === 1) && !(after.b.active && after.b.n === 1), JSON.stringify(after));
   t.check("…A carried on where she was (her run, on foot, no lobby)", after.aSt === "footRun");
 
+  } else {
+    B = await guestPage(t, "B", { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink", "blue"], selectedSkin: "blue", mpName: "Latke Legend" }, Q, VP);
+    pages.push(B);
+    if (!await B.until(`window.__lulu3d && __lulu3d.state === "title"`, "B boots", 120000)) return;
+    if (!await play(B)) return;
+    await B.game(REC);
+  }
   // ── A inside a room (Ima's house — private) hosts; B joins from on foot → at that house's door, on foot ──
   await A.game(`(ctx.party.active && ctx.group.leave(), true)`); await B.game(`(ctx.party.active && ctx.group.leave(), true)`);
   await A.frames(10);
@@ -120,6 +129,8 @@ async function body(t, pages) {
   await B.game(`(window.__st.length = 0, ctx.party.join(${JSON.stringify(code2)}, { with: ${JSON.stringify(aUid2)} }), true)`);
   const in2 = await B.until(`ctx.party.connected && ctx.party.players.length === 2 && ctx.state === "footRun" && ctx.foot.phase === "walk"`, "B: from a room into A's group, out walking", 120000);
   await B.frames(90);
+  console.log("   diag B→A:", JSON.stringify(await B.game(`(() => { const p = ctx.party.peer(${JSON.stringify(aUid2)}); return { m: p && p.m, x: p && p.x, n: p && p.samples ? p.samples.length : -1, aid: p && p.aid, act: ctx.party.activity && ctx.party.activity.id, pend: !!(ctx.party._debug.P.lightPending), ff: ctx.openworld.debug && ctx.openworld.debug.findFriend ? ctx.openworld.debug.findFriend(ctx.party.activity) : "n/a", why: ctx.openworld.debug.goWhy, st: ctx.state, ph: ctx.foot.phase }; })()`)));
+  console.log("   diag A:", JSON.stringify(await A.game(`({ st: ctx.state, m: ctx.party._debug.N.mode, foot: !!ctx.foot.active, fp: ctx.foot.pos ? [ctx.foot.pos.x, ctx.foot.pos.z] : null })`)));
   const bSt2 = await B.game(`window.__st.join(" › ")`), pb2 = await B.game(POS);
   const d2 = Math.hypot(pb2.x - door.x, pb2.z - door.z);
   console.log("   room → room:", JSON.stringify({ pb2, door, d2: +d2.toFixed(1), bSt2 }));

@@ -1,5 +1,5 @@
 // features/together — 🚗 IN THE SAME CAR: on foot by a friend's car (stopped or crawling), its PASSENGER door is a ✋
-// spot — "🚗 HOP IN with Dina" — never their driver's door (that's theirs: no carjacking a friend). One hop (foot's
+// spot — "🚗 RIDE WITH Dina" (anywhere around the car — ci/friendsfix) — never their driver's door (that's theirs: no carjacking a friend). One hop (foot's
 // hop-in beat, no cut) and she's riding with them (openworld/ride.js: the seat, the camera, everyone sees her in it).
 // Her own car comes along on every ride — hop out and it's right there (parked by the door if the car was slow, or
 // she's back in it alongside if it was moving), so it's never lost. One passenger a car: a taken seat says so.
@@ -23,28 +23,28 @@ function doorOf(rc) {
     return { x: rc.x - Math.cos(rc.h) * k, z: rc.z + Math.sin(rc.h) * k };
 }
 const spot = {
-    r: 2.2, short: "HOP IN",
+    r: 3.4, short: "RIDE",       // (ci/friendsfix: reach the car from anywhere around it, not one door — the hop still goes in her passenger side)
     pos() {
         S.near = null;
         if (!roam() || !ctx.foot || !ctx.foot.active || !ctx.foot.pos || ctx.state !== "footRun") return null;
         const g = ctx.openworld && ctx.openworld.game;
         if (g && g.ph === "go" && (g.ps || []).includes(ctx.party.uid)) return null;          // (mid-game: no rides)
         const f = ctx.foot.pos;
-        let best = null, bd = 6;
+        let best = null, bd = 3.4;
         for (const uid of friends()) {
             const rc = ctx.party.remoteCar(uid), p = ctx.party.peer(uid);
             if (!rc || !rc.shown || rc.foot || !p || (p.x && (p.x.rd || p.x.v)) || Math.abs(rc.speed) > CRAWL) continue;
-            const d = doorOf(rc), dist = Math.hypot(d.x - f.x, d.z - f.z);
+            const d = doorOf(rc), dist = Math.hypot(rc.x - f.x, rc.z - f.z);
             if (dist < bd) { bd = dist; best = { uid, rc, d }; }
         }
         S.near = best;
-        return best ? best.d : null;
+        return best ? { x: best.rc.x, z: best.rc.z } : null;
     },
     label() {
         const n = S.near;
         if (!n) return null;
         const taken = seatOf(n.uid);
-        return taken ? `💺 SEAT'S TAKEN (${ctx.party.displayName(taken)})` : `🚗 HOP IN with ${ctx.party.displayName(n.uid)}`;
+        return taken ? `💺 SEAT'S TAKEN (${ctx.party.displayName(taken)})` : `🚗 RIDE WITH ${ctx.party.displayName(n.uid)}`;
     },
     act() {
         const n = S.near;

@@ -556,9 +556,11 @@ function lightEnter(A) {
     // (the teleport needs the friend's position: until her snapshots are in, keep it pending — tried each frame, ~20 s max)
     const first = !P.lightTry;
     if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
+    if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
     let done = true;
     try { done = ACTS.roam.lightJoin(A) !== false; } catch (e) { console.error("[party] join", e); }
     if (done || performance.now() - P.lightTry > 20000) { P.lightPending = null; P.lightTry = 0; }
+    else P.lightPending = A;       // (ci/friendsfix: not yet — retried each frame; from inside her run nothing re-tried it: a joiner in a room / with no position yet stayed put)
 }
 /** A fresh party run at (s, d): seeded world, our props, the car placed (rolling at `speed`). */
 function beginRun(s, d, speed) {
