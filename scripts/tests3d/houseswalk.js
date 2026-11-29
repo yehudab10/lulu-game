@@ -17,7 +17,7 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(9999), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.homes.debug.force.noCatch = true, true)`);
-    const calm = () => g(`(() => { const c = ${C}; if (!c) return false; for (const r of c.V.res) { r.meter = 0; r.state = "routine"; } c.V.spotted = false; return true; })()`);
+    const calm = () => g(`(() => { const c = ${C}; if (!c) return false; for (const r of c.V.res) { r.meter = 0; r.state = "routine"; if (r.fight) r.fight.t = 0; } c.V.spotted = false; if (c.V.dizzyT > 0) c.V.dizzyT = 0.001; return true; })()`);
     // the floor reachable from where she stands (her size, the room's colliders, people ignored): → { hotIndex: point | null }
     const flood = () => g(`(() => { const r = ${C}.rt, B = r.bounds, S = 0.15, nx = Math.ceil((B.x1 - B.x0) / S) + 1, nz = Math.ceil((B.z1 - B.z0) / S) + 1;
       const ok = (x, z) => { const p = { x, z }; r.collide(p, 0.32); return Math.hypot(p.x - x, p.z - z) < 0.02; };
@@ -82,6 +82,16 @@ module.exports = {
           // (anything a ✋ started — a dialog, a mode — is put away so the walk goes on)
           for (let k = 0; k < 6 && await g(`ctx.dialogOpen || !!(${C} && ${C}.rt.mode)`); k++) { await t.tap(1); await t.frames(10); }
           if (await g(`L3.state`) !== "interior") break;
+        }
+        // dizzy from Bubbe's rolling pin (rt.lock) — B still asks to leave (QA: "B asks to leave" never came)
+        if (await g(`L3.state`) === "interior") {
+          await calm(); await t.frames(4);
+          await g(`(() => { const c = ${C}, r = c.rt; c.V.dizzyT = 1.3; r.lock = true; return true; })()`);
+          await t.tap(1); await t.frames(10);
+          const asked = await g(`ctx.dialogOpen && /outside/i.test((document.querySelector("#dialog") || {}).textContent || "")`);
+          if (!asked) problems.push(`${tag}: dizzy (locked), B didn't ask to leave`);
+          if (await g(`ctx.dialogOpen`)) { await t.tap(1); await t.frames(8); }
+          await t.frames(40);
         }
         // leave: B → "Head back outside?" → Leave
         if (await g(`L3.state`) === "interior") {
