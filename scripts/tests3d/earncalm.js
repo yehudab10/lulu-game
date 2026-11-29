@@ -39,7 +39,7 @@ module.exports = {
         const b = await t.L(`({ seen: window.__bot.seen, did: window.__bot.did, coins: window.__bot.coins })`);
         r.earnOwn = r.events.filter(e => EARN_RE.test(e.text)).length * 60 / Math.max(1, r.secs);
         out[`${town}:${when}:${mode}`] = r;
-        console.log(`   EARNCALM ${town} ${mode} earn ${when === "after" ? "ON " : "OFF"}: ${r.perMin}/min ${JSON.stringify(r.by)} · met ${JSON.stringify(b.seen)} · ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text}`).slice(0, 14).join(" | ")}`);
+        console.log(`   EARNCALM ${town} ${mode} earn ${when === "after" ? "ON " : "OFF"}: ${r.perMin}/min ${JSON.stringify(r.by)} · met ${JSON.stringify(b.seen)} · \n     ${r.events.map(e => `${e.t}s ${e.kind}: ${e.text.slice(0, 60)}${e.src ? `   [${e.src}]` : ""}`).join("\n     ")}`);
       }
     }
     for (const town of ["lakewood", "midwood"]) for (const mode of ["drive", "walk"]) {
