@@ -21,7 +21,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes, ensureModels, registerModels } from "../../models.js";
-import { spawnPerson } from "../../core/people.js";
+import { spawnPerson, GESTURES } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
 import { makeDecor, attachToModel, animateDecor, disposeDecor, loadDecor } from "../garage/decor.js";
 import { now, clock, N, fresh } from "./net.js";
@@ -629,12 +629,15 @@ function setForm(rc, p) {
 function animateWalker(rc, dt, sp, o, honk) { if (rc.walker) poseWalker(rc, rc.walker, dt, sp, rc.anim, rc.footY, honk, rc.prop); }
 /** Play a walking Lulu's foot code: st keeps the move's state (rollA, jy, emote); a = anim, footY = her feet's height (m).
  *  Shared by friends' walkers and everyone's (multiplayer/ghosts.js) — one look for the same move. */
-export const POSE = { acts: 0, sits: 0, seats: 0, last: 0 };     // (tests: the prop poses other players' walkers played)
+export const POSE = { acts: 0, sits: 0, seats: 0, last: 0 };
+// (12 reach · 13 toss · 14 lean → the person's gestures; "reach" / "lean" once core/people.js has them — the skinned Lulu's
+//  roll-out — else today's nearest: "give" / "place")
+const POSE_ACT = { 12: () => (GESTURES.reach ? "reach" : "give"), 13: () => "toss", 14: () => (GESTURES.lean ? "lean" : "place") };     // (tests: the prop poses other players' walkers played)
 export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     const rc = st, ob = w.obj;
     rc.footY = footY;
     // 🌍 a prop pose (ctx.foot.pose: 11 sit · 12 reach · 13 toss · 14 lean): a one-shot plays its gesture ONCE as it arrives
-    if (a >= 12 && a <= 14 && rc.lastPoseA !== a && w.act) { w.act(a === 12 ? "give" : a === 13 ? "toss" : "place"); POSE.acts++; POSE.last = a; }
+    if (a >= 12 && a <= 14 && rc.lastPoseA !== a && w.act) { w.act(POSE_ACT[a]()); POSE.acts++; POSE.last = a; }
     if (a === 11 && rc.lastPoseA !== 11) POSE.sits++;
     rc.lastPoseA = a;
     // …a sit on a known prop snaps to that seat on this screen too (ctx.mp.sitSpot(prop) → { x, y, z, h }: the prop's owner)
