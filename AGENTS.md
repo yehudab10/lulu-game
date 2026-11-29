@@ -558,6 +558,10 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   never looks at her car's size. Re-run once before blaming your change; the fix belongs to community (widen the hold to ~8.5 m
   or park at 6 m), not to a test.
 
+- `places` flaked twice on the ci/animate merge head (2026-11-29; passed 2 of 4 runs as they are and once with `?look=0`): "back out
+  of the court (footRun)" timed out in `interior` the first time in Lakewood's courthouse (the later checks see her outside),
+  and once "a dismissal costs nothing" lost 45 coins during the court scene. Re-run once before blaming your change.
+
 - `together` is FLAKY on `main` itself (2026-11-20, run 44837224568: 1 of 2 identical jobs failed): after the town ride,
   `ctx.openworld.hopOut({ moving: false })` sometimes leaves the guest in `playing` (her own car) instead of on foot → "guest on
   foot in town" times out, then the courthouse step throws on `ctx.foot.pos`. Re-run once before blaming your change.
