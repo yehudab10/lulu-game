@@ -2505,8 +2505,10 @@ the three-cup table's idle shuffle + Berel's "wins" (`monte.js` › `idleTick(t)
 Reb Getzel's turns to argue about the kichel = the same window to swipe (`herring.js` › `lookAt(t)`; caught = he watches
 HER for 6 s on her screen only), the porch pirate = a slot per DOOR (`porch.js` › `slotAt(key, t)`: every `slot` s,
 staggered per door, on with chance `slotP`, seen up to `late` s in; his walk + run follow the clock, his way down the
-street is the slot's; no per-run cap — the pay keeps its per-day one). A reported / folded table stays folded only on
-that screen for now (a room-state helper on the relay's notes is coming). Test `crimeshare` (two strangers, local relay).
+street is the slot's; no per-run cap — the pay keeps its per-day one). A REPORTED table stays packed up for everyone
+there for `foldMins` (`ctx.roomMemory.remember("cups:<town>", "folded")` — one room note; a screen that gets it folds
+him up and he walks off), and when it runs out every screen with the record sees Yanky set it back up (`onRestore`);
+a table folded because a cop's in sight stays that screen's own. Test `crimeshare` (two strangers, local relay).
 
 **The car-care row (carcare, `features/carcare` — ci/carcare, roadmap 43 b):** 🧽 storefronts keeps Midwood's Coney Island
 Ave row + both Minivan Washes for us (`NAMED` rows with `reserved: "carcare"`); on the way into a town carcare CLAIMS the
