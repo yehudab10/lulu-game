@@ -78,7 +78,7 @@ async function body(t, pages) {
   const sa = await g(`${TD}.sharedAt(${T0})`), sb = await B.game(`${TD}.sharedAt(${T0})`);
   t.check("both screens: the street is shared", sa.on && sb.on, JSON.stringify({ a: sa.on, b: sb.on }));
   t.check(`the same townsfolk (model, colours, spot) on both screens (${sa.people.length})`, sa.people.length > 3 && JSON.stringify(sa.people) === JSON.stringify(sb.people),
-    JSON.stringify({ a: sa.people.slice(0, 4), b: sb.people.slice(0, 4) }));
+    JSON.stringify((() => { const i = sa.people.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(sb.people[k])); return { at: i, a: sa.people.slice(Math.max(0, i), i + 3), b: sb.people.slice(Math.max(0, i), i + 3), na: sa.people.length, nb: sb.people.length }; })()));
   t.check(`the same geese at the same spots at the same world time (${sa.geese.length})`, JSON.stringify(sa.geese) === JSON.stringify(sb.geese), JSON.stringify({ a: sa.geese.slice(0, 3), b: sb.geese.slice(0, 3) }));
   t.check(`the same e-bikes at the same spots at the same world time (${sa.bikes.length})`, sa.bikes.length > 0 && sa.bikes.every(Boolean) && JSON.stringify(sa.bikes) === JSON.stringify(sb.bikes),
     JSON.stringify({ a: sa.bikes.slice(0, 3), b: sb.bikes.slice(0, 3) }));

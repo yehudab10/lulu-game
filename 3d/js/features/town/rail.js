@@ -13,6 +13,7 @@ import { models } from "../../models.js";
 import { Merger } from "./kit.js";
 import { PL, toLocal, toWorld } from "./plan.js";
 import * as SFX from "./sfx.js";
+import { shared, clock, h01 } from "./shared.js";
 
 export const RAIL_MODELS = ["town_mw_station", "town_mw_train", "town_mw_pigeon"];
 const CAR_LEN = 15.2, PIECE = 40;
@@ -167,19 +168,63 @@ function bulletTex(letter, color) {
     return t;
 }
 
+// 🌍 ONLINE: A TIMETABLE ON THE WORLD CLOCK (ci/sharedtowns). Each train's run (the same braking for each station, a
+// fixed 7.5 s dwell) is worked out once as a profile; a run starts every `P` s (the run + a 31 s wait — the average of
+// the old 18–44 s), each train on its own seeded beat — so the Q pulls into Avenue J at the same moment on every screen.
+const DT = 0.1, WAIT = 31, DWELL = 7.5;
+/** A train's run profile: z / v / dwelling every DT s from leaving its end of the line until past the other. Pure. */
+export function railProfile(tr) {
+    const dir = tr.cfg.dir, zs = [], vs = [], st = [];
+    let z = dir > 0 ? tr.z0 : tr.z1, v = tr.vmax, dwell = 0;
+    const served = new Set(), h = 0.025;
+    for (let t = 0, k = 0; t < 900; t += h, k++) {
+        if (k % 4 === 0) { zs.push(z); vs.push(v); st.push(dwell > 0 ? 1 : 0); }
+        if (dwell > 0) { dwell -= h; continue; }
+        let next = null, gap = 1e9;
+        for (const s of tr.stops) { const g = (s - z) * dir; if (g > -0.5 && g < gap && !served.has(s)) { gap = g; next = s; } }
+        let want = tr.vmax;
+        if (next != null) want = Math.min(want, Math.sqrt(2 * 1.4 * Math.max(0, gap)) + 0.4);
+        v += Math.max(-3.5 * h, Math.min(1.6 * h, want - v));
+        z += v * dir * h;
+        if (next != null && gap < 0.6) { served.add(next); z = next; v = 0; dwell = DWELL; }
+        if ((dir > 0 && z > tr.z1) || (dir < 0 && z < tr.z0)) break;
+    }
+    const dur = zs.length * DT, P = dur + WAIT;
+    return { zs, vs, st, dur, P, off: h01(`rail:${tr.cfg.line}:${tr.cfg.dir}:${tr.cfg.track}`) * P };
+}
+/** 🌍 Where train tr is at world time t (s): { on (running), z, v, dwell } — the same on every screen. */
+export function railAt(tr, t, o = {}) {
+    const R = tr.prof || (tr.prof = railProfile(tr)), ph = ((t + R.off) % R.P + R.P) % R.P;
+    o.on = ph < R.dur;
+    if (!o.on) return o;
+    const f = ph / DT, i = Math.min(R.zs.length - 1, Math.floor(f)), j = Math.min(R.zs.length - 1, i + 1), u = f - i;
+    o.z = R.zs[i] + (R.zs[j] - R.zs[i]) * u; o.v = R.vs[i] + (R.vs[j] - R.vs[i]) * u; o.dwell = R.st[i] === 1;
+    return o;
+}
+const _ra = {};
+
 /** Per frame: run the trains. listen(x, z) → the camera / Lulu (world); hooks: { onPass(train), onStop(train, station) }. */
 export function tickRail(T, dt, cam, hooks = {}) {
     if (!T.trains.length) return;
     const cl = toLocal(cam.x, cam.z, {}), _w = {};
+    const sh = shared(), now = sh ? clock() : 0;
     let loud = 0;
     for (const tr of T.trains) {
         const dir = tr.cfg.dir;
-        if (tr.state === "wait") {
+        if (sh) {
+            // 🌍 on the timetable: the state follows the clock (the station chimes fire on the way in / out, as before)
+            const r = railAt(tr, now, _ra);
+            if (!r.on) { if (tr.state !== "wait") { tr.state = "wait"; tr.t = 1; tr.obj.visible = false; } continue; }
+            if (tr.state === "wait") { tr.state = "run"; tr.served = new Set(); tr.obj.visible = true; }
+            if (r.dwell && tr.state !== "dwell") { tr.state = "dwell"; tr.served.add(r.z); if (hooks.onStop) hooks.onStop(tr, r.z); }
+            else if (!r.dwell && tr.state === "dwell") { tr.state = "run"; if (hooks.onDepart) hooks.onDepart(tr); }
+            tr.z = r.z; tr.v = r.v;
+        } else if (tr.state === "wait") {
             tr.t -= dt;
             if (tr.t <= 0) { tr.state = "run"; tr.z = dir > 0 ? tr.z0 : tr.z1; tr.v = tr.vmax; tr.obj.visible = true; tr.served = new Set(); }
             else continue;
         }
-        if (tr.state === "dwell") {
+        if (sh) { /* (placed from the timetable above) */ } else if (tr.state === "dwell") {
             tr.t -= dt;
             if (tr.t <= 0) { tr.state = "run"; if (hooks.onDepart) hooks.onDepart(tr); }
         } else {

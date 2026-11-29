@@ -17,7 +17,7 @@ import * as H from "../../hud.js";
 import * as SFX from "./sfx.js";
 import { PL, LANE, toLocal, toWorld, wH, streetOfS, streetPoint, streetCoords, nodeAlong, movesFrom, headingOf, segmentBlocked } from "./plan.js";
 import { C } from "./cars.js";
-import { shared, clock, rng, smooth } from "./shared.js";
+import { shared, clock, rng, smooth, seeded } from "./shared.js";
 
 export const LIFE = { on: false, T: null, def: null, people: [], geese: [], bikes: [], said: new Set(), told: {}, gossipT: 0, visitN: -1, live: [],
     bumps: 0, stopsRun: 0, prev: null, appr: null, yellT: 3, sightT: 0, witness: false, talk: null, honkT: 0, firstLines: [], wrongT: 0, wrongSt: null, wrongCalm: 0 };
@@ -80,11 +80,15 @@ export function startLife(T, def) {
     LIFE.visitN++;
     Object.assign(LIFE, { on: true, T, def, said: new Set(), told: {}, gossipT: ctx.time + 3, bumps: 0, stopsRun: 0, prev: null, appr: null, yellT: 2, sightT: 0, witness: false, talk: null, wrongT: 0, wrongSt: null, wrongCalm: 0 });
     const L = def.lines;
+    // (🌍 online: each person / goose rolls from its OWN world-seeded generator — the same on every screen however
+    //  the rest of the game used its randoms first)
+    const sh = shared() && !(ctx.party && ctx.party.active);
+    const own = (key, fn) => (sh ? seeded(def.id + ":" + key, fn) : fn());
     // people at their spots
-    for (const p of def.people || []) {
+    for (const p of def.people || []) own("p:" + p.id + ":" + p.at, () => {
         const spot = T.spots[p.at];
         const who = L.PEOPLE[p.id];
-        if (!spot || !who) continue;
+        if (!spot || !who) return;
         const [u, n] = p.off || [0, 0];
         let base = spot.ux != null ? { x: spot.x + spot.ux * u + spot.nx * n, z: spot.z + spot.uz * u + spot.nz * n } : { x: spot.x + u, z: spot.z + n };
         let face = spot.cx != null ? Math.atan2(spot.cx - base.x, spot.cz - base.z) : spot.nx != null ? Math.atan2(spot.nx, spot.nz) : (spot.rot || 0) + Math.PI;
@@ -100,18 +104,18 @@ export function startLife(T, def) {
             }
             if (person) person.face = Math.atan2(spot.ux, spot.uz);
         }
-    }
+    });
     // geese on the shore (or the town's own flock: { model, spot, n, timid })
     const FL = def.flock || { model: "town_goose", spot: "lake", n: def.geese || 0 };
     const lake = T.spots[FL.spot];
     LIFE.timid = !!FL.timid;
-    if (lake && models[FL.model]) for (let k = 0; k < (FL.n || 0); k++) {
+    if (lake && models[FL.model]) for (let k = 0; k < (FL.n || 0); k++) own("g:" + k, () => {
         const g = cloneWithColors(models[FL.model]);
         const x = lake.x - 3 + Math.random() * 6, z = lake.z0 + Math.random() * (lake.z1 - lake.z0);
         g.position.copy(W(x, z)); g.rotation.y = Math.random() * 6;     // (a goose's h is LOCAL: rotation.y = wH(h) once it moves)
         T.root.parent.add(g);
         LIFE.geese.push({ obj: g, x, z, h: g.rotation.y, home: { x, z }, mode: "graze", t: Math.random() * 5, wa: Math.random() * 6.283, wb: Math.random() * 6.283, honkT: 0, neck: findNodes(g, "Neck")[0], wings: [findNodes(g, "Wing_L")[0], findNodes(g, "Wing_R")[0]], legs: [findNodes(g, "Leg_L")[0], findNodes(g, "Leg_R")[0]], fly: 0 });
-    }
+    });
     // bochurim on e-bikes
     const rider = def.bikeRider || "town_bochur";
     if (models.town_ebike && models[rider]) for (let k = 0; k < (def.bikes || 0); k++) {
