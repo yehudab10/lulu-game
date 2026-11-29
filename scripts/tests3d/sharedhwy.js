@@ -234,6 +234,22 @@ async function body(t, pages) {
   const footSeen = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "test_cart")`, "B: A's on-foot thing drawn", 30000);
   const fd = await B.game(`ctx.mp.encDebug()`), fp = await g(`[ctx.foot.pos.x, ctx.foot.pos.z]`);
   t.check("B: on foot too — A's shown thing is drawn on B's screen, beside where she walks", footSeen, JSON.stringify({ fd, fp }));
+  // 🪑 a prop pose (ctx.foot.pose — ci/useit's benches, ci/safes' couches): A sits on prop 7 → B's copy of her sits, snapped to
+  // that prop's seat (ctx.mp.sitSpot); a toss plays once on B's walker. 0 extra messages: it rides on her foot code (d.f).
+  await B.game(`(ctx.mp.sitSpot = i => i === 7 ? { x: 1, y: 0, z: 2, h: 0.5 } : null, true)`);
+  const PQ = `import("./js/features/party/remote.js").then(m => Object.assign({}, m.POSE))`;
+  const ps0 = await B.game(PQ);
+  await g(`ctx.foot.pose(11, { prop: 7 })`);
+  const satB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 11 && p.f[3] === 7)`, "B: A sitting on prop 7", 20000);
+  await B.frames(20);
+  const ps1 = await B.game(PQ);
+  t.check("🪑 A sits on a prop → B sees her sitting, snapped to the same seat (d.f = [11, …, prop])", satB && ps1.sits > ps0.sits && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1 }));
+  await g(`ctx.foot.pose(13)`);
+  const tossB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 13)`, "B: A's toss", 20000);
+  await B.frames(10);
+  const ps2 = await B.game(PQ);
+  t.check("🪨 a toss (13) plays once on B's walker; reach 12 / lean 14 the same way", tossB && ps2.acts > ps1.acts && ps2.last === 13, JSON.stringify(ps2));
+  await g(`(ctx.foot.pose(0), true)`); await B.game(`(ctx.mp.sitSpot = null, true)`);
   await g(`(window.__srcOn = false, ctx.foot.end ? ctx.foot.end("test") : null, L3.state !== "playing" && L3.setState("playing"), true)`);
   await A.until(`ctx.state === "playing" && !ctx.foot.active`, "A back in the car", 20000);
   // ── SHARED EVERYTHING C: a honk → the shared cars just ahead of the honker flinch inside their lane — the same cars, the

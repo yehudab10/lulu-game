@@ -206,7 +206,8 @@ async function body(t, guests) {
   const offs = [], gos = [];
   for (const p of pages) { offs.push(await p.game(OFFSET)); gos.push(await p.game(`ctx.party._debug.P.goAt`)); }
   const spread = Math.max(...offs) - Math.min(...offs);
-  t.check("synced start: every screen agrees on the party clock (≤ 30 ms)", spread < 30, `offset spread ${spread.toFixed(1)} ms`);
+  t.check("synced start: every screen agrees on the party clock (≤ 30 ms)", spread < 30, `offset spread ${spread.toFixed(1)} ms · ${JSON.stringify(await Promise.all(pages.map(p => p.game(`(i => [i.world, i.settled, i.samples, Math.round(i.rtt)])(ctx.party._debug.clockInfo())`))))}`);
+  t.check("synced start: the start waited for every clock to settle (never the 8 s safety valve)", !(await t.game(`ctx.party._debug.P.syncLate | 0`)), String(await t.game(`ctx.party._debug.P.syncLate | 0`)));
   t.check("synced start: same scheduled GO everywhere", gos.every(g => g && g.t0 === gos[0].t0), JSON.stringify(gos.map(g => g && g.t0)));
   // (the first frame at/after t0 — in software WebGL with three pages that can be a while; never early)
   t.check("synced start: GO never fires early on any screen", gos.every(g => g && g.party >= g.t0 - 1), `first frame after t0: ${JSON.stringify(gos.map(g => g && Math.round(g.party - g.t0)))} ms`);
@@ -341,7 +342,8 @@ async function body(t, guests) {
   await t.game(`ctx.party.join(${JSON.stringify(code)})`);
   if (!await hostUntil(t, `ctx.state === "playing" && ctx.party.activity.k === "trip" && ctx.G.mode === "party"`, "late joiner slots into the road trip", 60000)) return;
   const gap = await t.game(`(() => { const ss = [...ctx.party._debug.cars.values()].filter(rc => rc.shown).map(rc => rc.s); return ss.length ? Math.min(...ss.map(s => Math.abs(s - ctx.car.s))) : -1; })()`);
-  t.check("late joiner lands with the convoy (not back at the start)", gap >= 0 && gap < 80, `${gap.toFixed ? gap.toFixed(1) : gap} m from the nearest friend`);
+  const diag = gap >= 0 && gap < 80 ? "" : " · " + JSON.stringify(await t.game(`({ ci: ctx.party._debug.clockInfo(), T: Math.round(ctx.party.clock()), s: Math.round(ctx.car.s), cars: [...ctx.party._debug.cars.values()].map(rc => [rc.shown, rc.st && Math.round(rc.st.delay)]), ps: [...ctx.party._debug.N.players.values()].map(p => [p.samples.length, p.samples.length ? Math.round(p.samples[0].t) : null, p.samples.length ? Math.round(p.samples[p.samples.length - 1].t) : null, p.cs, p.ck, p.left]) })`));
+  t.check("late joiner lands with the convoy (not back at the start)", gap >= 0 && gap < 80, `${gap.toFixed ? gap.toFixed(1) : gap} m from the nearest friend${diag}`);
   await t.game(`(ctx.banter.autopilot = { d: 5.25, speed: 22 }, true)`);
   await sleep(2000);
   await t.shot("roadtrip");
