@@ -1,8 +1,9 @@
-// features/playershops/hearing.js — ⚖️ STAGE 4: MIDWOOD'S HEARING. Midwood allows ONE shop per player (Mayor Marxdani's
-// People's Retail Fairness Edict, cityhall/data.js › EDICTS id "shops"). When the landlord turns her away for a second,
-// she can FILE an appeal; it's on Courtroom 2B's docket in the Midwood courthouse (ctx.civic.courts — a case is data):
-// the People's lawyer, her argument, the judge's ruling — the court's odds (HEARING.win). Win → the edict is struck
-// (ctx.cityhall.mayor31.strike) and Midwood allows two (index.js › capOf). Lose → she may try again after a week.
+// features/playershops/hearing.js — ⚖️ STAGE 4: MIDWOOD'S HEARING. Since ci/shops2 Mayor Marxdani's edict
+// (cityhall/data.js › EDICTS id "shops") is the PEOPLE'S PRICE CEILING: nothing in a Midwood shop over 1½ × cost. Pricing a
+// shelf in Midwood (room.js › pricePick) offers one row to FILE an appeal; it's on Courtroom 2B's docket in the Midwood
+// courthouse (ctx.civic.courts — a case is data): the People's lawyer, her argument, the judge's ruling — the court's odds
+// (HEARING.win). Win → the edict is struck (ctx.cityhall.mayor31.strike) and Midwood's band tops out like everywhere
+// else (index.js › ceilingOn / band). Lose → she may try again after a week.
 // Nothing pays; nothing is taken.
 import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";

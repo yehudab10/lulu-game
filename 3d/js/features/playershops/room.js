@@ -12,7 +12,7 @@ import { input } from "../../input.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, W, D } from "../realestate/rooms.js";
 import { SHARED } from "../together/rooms.js";
-import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE } from "./data.js";
+import { GOODS, KINDS, SHELF, BAKE, LEASE, SELL_FEE, SALES, HEARING } from "./data.js";
 import { dress, layGoods, layBoxes, oven, till, clerkTick, undress, lookOf } from "./look.js";      // 🎨🎞️ ci/shops2: how it looks + moves
 
 let API = null;
@@ -69,7 +69,9 @@ const shelfOf = () => {
 
 // ── the room ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // four shelf units on the shop floor: [x, z, ry] (room 0's centre is cx[0]); each holds 3 columns × 2 shelves
-const UNITS = [[-2.0, -D / 2 + 0.35, 0], [0.0, -D / 2 + 0.35, 0], [-W / 2 + 0.35, -0.3, Math.PI / 2], [-W / 2 + 0.35, 1.5, Math.PI / 2]];
+// (shops2: + two back to back as an island in the middle — 36 spots)
+const UNITS = [[-2.0, -D / 2 + 0.35, 0], [0.0, -D / 2 + 0.35, 0], [-W / 2 + 0.35, -0.3, Math.PI / 2], [-W / 2 + 0.35, 1.5, Math.PI / 2],
+    [-0.9, 1.0, 0], [-0.9, 0.5, Math.PI]];
 const LEVELS = [0.62, 1.22];
 function build(rt) {
     const c = ROOM.cur, owner = c && c.mode === "owner";
@@ -180,13 +182,25 @@ async function addTo(rt, slot, cur) {
     const it = opts[i].x;
     const p = cur ? cur.price : await pricePick(rt, slot, it.g, it.stars);
     if (!p) return;
-    if (!API.shelve(c.id, opts[i].k, slot, p)) await say(rt, "It won't fit. Four to a spot — I'm not running a jenga shop.");
+    if (!API.shelve(c.id, opts[i].k, slot, p)) await say(rt, `It won't fit. ${SHELF.perSlot} to a spot — I'm not running a jenga shop.`);
     else if (rt.lulu && rt.lulu.act) rt.lulu.act("place");
 }
 async function pricePick(rt, slot, g, stars) {
-    const [lo, hi] = API.band(g, stars);
+    const town = ROOM.cur && ROOM.cur.f && ROOM.cur.f.town;
+    const [lo, hi] = API.band(g, stars, town);
     const steps = [...new Set([lo, Math.round(lo + (hi - lo) / 3), Math.round(lo + 2 * (hi - lo) / 3), hi])];
-    const i = await rt.choose("The price tag", `${GOODS[g].emoji} ${GOODS[g].name}: the town allows ${lo}–${hi} coins each.`, steps.map(p => `🏷️ ${p} 💰`).concat(["‹ Back"]));
+    // 🧾 Midwood: Marxdani's People's Price Ceiling caps the top — one row to take it to Courtroom 2B (never a pop-up)
+    const ceil = API.ceilingOn && API.ceilingOn(town), HR = API.HR;
+    const appeal = ceil && HR && !HR.struck() ? (HR.filed() ? "⚖️ (your appeal is on the docket — Courtroom 2B)" : HEARING.file) : null;
+    const rows = steps.map(p => `🏷️ ${p} 💰`).concat(appeal ? [appeal] : [], ["‹ Back"]);
+    const i = await rt.choose("The price tag", `${GOODS[g].emoji} ${GOODS[g].name}: the town allows ${lo}–${hi} coins each.${ceil ? " (The People's Price Ceiling: nothing over 1½ × cost in Midwood.)" : ""}`, rows);
+    if (appeal && i === steps.length) {
+        if (HR.filed()) { await say(rt, "It's on the docket. Courtroom 2B, the Midwood courthouse. I should go argue."); return 0; }
+        const wait = HR.fileBlock();
+        if (wait) { await say(rt, wait); return 0; }
+        if (HR.file()) await rt.say("Lulu", HEARING.filed, { emoji: "💁‍♀️" });
+        return 0;
+    }
     return i >= 0 && i < steps.length ? steps[i] : 0;
 }
 async function lookShelf(rt, k) {
@@ -250,7 +264,7 @@ async function buyMenu(rt, k) {
         if (why === "price" && r.p) { x.price = r.p; await say(rt, `The price changed to ${fmt(r.p)}. Shops!`); return; }
         await say(rt, why === "new" ? "Shops only sell to players who've been around a few days. Come back soon!"
             : why === "spent" ? "That's all I can spend at her shops today. Tomorrow!"
-            : why === "buys" ? "Three from one shop a day. That's the town's rule. (Fairness. Apparently.)"
+            : why === "buys" ? `${SALES.buysPerShop} from one shop a day. That's the town's rule. (Fairness. Apparently.)`
             : why === "soldout" ? "Sold out for today!"
             : why === "gone" ? "Somebody just bought the last one. Shopping is a contact sport."
             : why === "unminded" ? "Nobody's minding the shop right now. Come back when she's around."
