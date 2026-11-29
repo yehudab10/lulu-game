@@ -73,6 +73,14 @@ async function talk() {
     D.busy = true;
     try {
         const kinds = [...new Set(API.mine().map(s => s.kind))];
+        // 📦 ci/earn: anyone can run a box into town for him (deliveries — features/earn/deliveries.js)
+        const dv = ctx.earnDeliveries && ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina" ? ctx.earnDeliveries : null;
+        if (dv && !dv.cur && dv.left() > 0) {
+            const rows = ["📦 Take a delivery to town — 80–120 💰"].concat(kinds.length ? ["🏪 Buy stock for my shop"] : [], ["✖ Not now"]);
+            const i = await choose(DEPOT.who, kinds.length ? "Stock for your shop? Or I've got a box going to town, if you're driving that way." : "You're not a shop owner. But I've got a box that needs to get to a shop in town. Interested?", rows, who);
+            if (i === 0) { const town = dv.take(); if (town) await say(DEPOT.who, `It goes to a shop in ${town}. I'll call ahead. Quick is good — they tip for quick.`, who); return; }
+            if (!kinds.length || i !== 1) return;
+        } else if (dv && dv.cur && !kinds.length) { await say(DEPOT.who, "You've still got my box in the car. Town's that way. Go, go.", who); return; }
         if (!kinds.length) { await say(DEPOT.who, "Wholesale is for shop owners, sweetheart. Get a shop first — FOR LEASE signs in town. Then come see me.", who); return; }
         let n = 0;
         while (n < DEPOT.perVisit) {

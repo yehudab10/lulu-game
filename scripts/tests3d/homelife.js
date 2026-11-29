@@ -233,13 +233,14 @@ module.exports = {
       for (let k = 0; k < 6 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(30); if (await g(`ctx.dialogOpen`)) await t.tap(0); }
       await t.until(`!__lulu3d.ctx.homes.debug.HS.busy`, "delivered", 20000);
       const j = await g(`ctx.homes.jobs()`);
-      t.check("delivered: +5 coins, both families remember the favour", j.n.mail === 1 && j.coins === 5 && (ctx => true)() && await g(`(ctx.homes.family(${JSON.stringify(a)}) || {}).favours >= 1 && (ctx.homes.family(${JSON.stringify(b)}) || {}).favours >= 1`), JSON.stringify(j));
+      const JP = await g(`ctx.homes.jobs().table.mail.pay`), CAP = await g(`ctx.homes.jobs().cap`);
+      t.check(`delivered: +${JP} coins, both families remember the favour`, j.n.mail === 1 && j.coins === JP && (ctx => true)() && await g(`(ctx.homes.family(${JSON.stringify(a)}) || {}).favours >= 1 && (ctx.homes.family(${JSON.stringify(b)}) || {}).favours >= 1`), JSON.stringify(j));
       const pays = [];
       for (let k = 0; k < 3; k++) { await g(`${D}.job(${JSON.stringify(a)}, "mail", ${JSON.stringify(b)})`); pays.push(await g(`${D}.deliver(${JSON.stringify(b)})`)); }
-      t.check("mail pays at most 3 times a real day (the 4th: thanks only)", pays.join() === "5,5,0", pays.join());
-      await g(`(${D}.VISITS.S.jobs.coins = 36, true)`);
+      t.check("mail pays at most 3 times a real day (the 4th: thanks only)", pays.join() === [JP, JP, 0].join(), pays.join());
+      await g(`(${D}.VISITS.S.jobs.coins = ${CAP - 4}, true)`);
       await g(`${D}.job(${JSON.stringify(a)}, "dish", ${JSON.stringify(b)})`);
-      t.check("all homes jobs: at most 40 coins a real day", await g(`${D}.deliver(${JSON.stringify(b)})`) === 4);
+      t.check(`all homes jobs: at most ${CAP} coins a real day`, await g(`${D}.deliver(${JSON.stringify(b)})`) === 4);
       t.check("a family she's done favours for greets her BY NAME from the porch (and waves her in)", /lulu/i.test(await g(`(${D}.VISITS.porchSaid.clear(), ${D}.porch(${JSON.stringify(b)}))`) || ""));
     });
     await step("porch pirate", async () => {
@@ -279,7 +280,7 @@ module.exports = {
       if (!await g(`ctx.town.active`) || !await jobIn("groceries", `h => h.cast.includes("mom")`)) return;
       for (let k = 0; k < 3; k++) { await hotAct("job_bag"); await t.frames(2); await hotAct("job_put"); await t.frames(2); }
       const j = await g(`${D}.room().job`);
-      t.check("🛍️ three bags door → counter: done, +8", j && j.done && j.paid === 8, JSON.stringify(j));
+      t.check("🛍️ three bags door → counter: done, +" + (await g(`ctx.homes.jobs().table.groceries.pay`)), j && j.done && j.paid === (await g(`ctx.homes.jobs().table.groceries.pay`)), JSON.stringify(j));
       await leave();
       t.check("…a favour remembered", await g(`Object.values(${D}.S.fam).some(f => f.favours >= 1)`));
     });
@@ -288,7 +289,7 @@ module.exports = {
       const ids = await g(`ctx.homes.debug.VISIT.cur.rt.hots.filter(h => /^job_look_/.test(h.id)).map(h => h.id)`);
       for (const id of ids) { if ((await g(`${D}.room().job`)).done) break; await hotAct(id); await t.frames(2); }
       const j = await g(`${D}.room().job`);
-      t.check("👓 looked in up to four places: found, +5", ids.length >= 3 && j.done && j.paid === 5, JSON.stringify(j) + " " + ids.join());
+      t.check("👓 looked in up to four places: found, +" + (await g(`ctx.homes.jobs().table.glasses.pay`)), ids.length >= 3 && j.done && j.paid === (await g(`ctx.homes.jobs().table.glasses.pay`)), JSON.stringify(j) + " " + ids.join());
       await leave();
     });
     await step("babysit", async () => {
@@ -302,7 +303,7 @@ module.exports = {
       await g(`(ctx.homes.debug.VISIT.cur.V.job.left = 0.05, ctx.homes.debug.VISIT.cur.V.job.chaos = 0, true)`);
       await t.frames(6);
       const j = await g(`${D}.room().job`);
-      t.check("…sixty seconds later, a calm house: +15", j.done && j.paid === 15, JSON.stringify(j));
+      t.check("…sixty seconds later, a calm house: +" + (await g(`ctx.homes.jobs().table.babysit.pay`)), j.done && j.paid === (await g(`ctx.homes.jobs().table.babysit.pay`)), JSON.stringify(j));
       await leave();
     });
 

@@ -43,7 +43,7 @@ export function seasonNow() {
         const q = new URLSearchParams(location.search).get("lifeSeason");
         if (q) return q;
     } catch (e) { /* no location */ }
-    const d = new Date(), m = d.getMonth() + 1, day = d.getDate(), md = m * 100 + day;
+    const d = (ctx.worldDate ? ctx.worldDate() : new Date()), m = d.getMonth() + 1, day = d.getDate(), md = m * 100 + day;
     if (md >= 920 && md <= 1212) return "autumn";       // the leaves come down (Sukkos → Chanukah-ish)
     if (md >= 325 && md <= 515) return "spring";        // blossom petals
     if (md >= 516 && md < 920) return "summer";
@@ -95,7 +95,7 @@ export function coldNow() {
     if (coldPin != null) return coldPin;
     try { const q = new URLSearchParams(location.search).get("lifeCold"); if (q === "1" || q === "0") return q === "1"; } catch (e) { /* no location */ }
     if (L.snow || L.season === "winter") return true;
-    const m = new Date().getMonth();          // Nov (10) … Mar (2)
+    const m = (ctx.worldDate ? ctx.worldDate() : new Date()).getMonth();          // Nov (10) … Mar (2)
     return m >= 10 || m <= 2;
 }
 /** A model-local point (lx along the model's +X, lz out of its front) → the world, for a house from ctx.town.homes

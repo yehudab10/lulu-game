@@ -82,6 +82,18 @@ async function body(t, pages) {
   t.check(`the same geese at the same spots at the same world time (${sa.geese.length})`, JSON.stringify(sa.geese) === JSON.stringify(sb.geese), JSON.stringify({ a: sa.geese.slice(0, 3), b: sb.geese.slice(0, 3) }));
   t.check(`the same e-bikes at the same spots at the same world time (${sa.bikes.length})`, sa.bikes.length > 0 && sa.bikes.every(Boolean) && JSON.stringify(sa.bikes) === JSON.stringify(sb.bikes),
     JSON.stringify({ a: sa.bikes.slice(0, 3), b: sb.bikes.slice(0, 3) }));
+  // the town's traffic: the world's loops carry the extra drivers too (Midwood's car services, city bus, sweeper), the same
+  // on both screens; each screen keeps only its own cop
+  await A.frames(120); await B.frames(120);
+  const la = await g(`ctx.openworld.debug.townCarsAt(${T0}).map(c => [c.key, c.kind, Math.round(c.x * 10), Math.round(c.z * 10)])`);
+  const lb = await B.game(`ctx.openworld.debug.townCarsAt(${T0}).map(c => [c.key, c.kind, Math.round(c.x * 10), Math.round(c.z * 10)])`);
+  const extras = la.filter(c => /:x\d+$/.test(c[0]));
+  t.check(`the same loop cars on both screens, the extra drivers among them (${la.length} cars, ${extras.length} extras: ${[...new Set(extras.map(c => c[1]))].join(" ")})`,
+    la.length > 3 && extras.length > 0 && JSON.stringify(la) === JSON.stringify(lb), JSON.stringify({ a: la.length, b: lb.length, ex: extras.slice(0, 3) }));
+  for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
+    const own = await P(`${TD}.C.cars.filter(c => !c.data.town.hazard && !c.data.town.own && c.kind !== "cop" && Math.hypot(c.x - ctx.car.pos.x, c.z - ctx.car.pos.z) > 70).length`);
+    t.check(`${nm}: no screen-only extra drivers out of sight (the loops have them)`, own === 0, String(own));
+  }
   // the Q / B trains: the same place on the timetable at the same world time (and over the next 3 minutes, at least one running)
   t.check(`the trains at the same spot on the timetable on both screens (${sa.trains.length})`, sa.trains.length > 0 && JSON.stringify(sa.trains) === JSON.stringify(sb.trains), JSON.stringify({ a: sa.trains, b: sb.trains }));
   let running = 0;
@@ -109,6 +121,22 @@ async function body(t, pages) {
     const pa = await g(PORCHES), pb = await B.game(PORCHES);
     // (B's quality may draw fewer: every porch B has, A has too)
     const setA = new Set(pa.map(x => JSON.stringify(x)));
+    // the sidewalk crowd: the same walkers round the same blocks + the same delivery bikes at the same world time
+    const ca = await g(`ctx.homes.debug.crowdShared(${T0 / 1000})`), cb = await B.game(`ctx.homes.debug.crowdShared(${T0 / 1000})`);
+    const ids = new Set(ca.walkers.map(w => w[0])), common = cb.walkers.filter(w => ids.has(w[0]));
+    const same = common.length > 0 && common.every(w => JSON.stringify(w) === JSON.stringify(ca.walkers.find(x => x[0] === w[0])));
+    t.check(`the same walkers round the same blocks at the same moment (${ca.walkers.length} / ${cb.walkers.length}; B's a subset of A's)`, ca.walkers.length > 10 && same && common.length === cb.walkers.length,
+      JSON.stringify({ a: ca.walkers.slice(0, 2), b: cb.walkers.slice(0, 2), common: common.length }));
+    t.check(`the same delivery bikes at the same spots (${ca.bikes.length})`, ca.bikes.length > 0 && JSON.stringify(ca.bikes) === JSON.stringify(cb.bikes), JSON.stringify({ a: ca.bikes.slice(0, 2), b: cb.bikes.slice(0, 2) }));
+    const apW = await g(`ctx.homes.debug.CR.peds.filter(p => p.blk && p.blk.lane).length`), hasAp = await g(`!!(ctx.town.plan && ctx.town.plan.APPROACH)`);
+    t.check(`the town's entry road has walkers of its own too (${apW})`, !hasAp || apW > 0, JSON.stringify({ apW, hasAp }));
+    // (stand by a walker: the entry road can be far from any sidewalk ring)
+    await g(`(() => { const w = ctx.homes.debug.CR.peds.find(p => p.blk); if (!w) return false; ctx.car.place(w.x + 6, w.z + 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+    await A.frames(60);
+    const drawn = await g(`(() => { const C = ctx.homes.debug.CR, cam = ctx.camera.position; let md = 1e9; for (const p of C.peds) if (p.blk) md = Math.min(md, Math.hypot(p.x - cam.x, p.z - cam.z));
+      return { near: C.stats.near, far: C.stats.far, hidden: C.stats.hidden, all: C.peds.length, minD: Math.round(md), night: ctx.atmos && ctx.atmos.night, rain: ctx.atmos && ctx.atmos.weather }; })()`);
+    console.log("   CROWD shared:", JSON.stringify(drawn));
+    t.check("…and the drawn crowd stays in the old budget (some drawn, ≤ 26 near, ≤ 140 far)", drawn.near + drawn.far > 0 && drawn.near <= 26 && drawn.far <= 140, JSON.stringify(drawn));
     t.check(`the same porch sitters (homes, kinds) on both screens (${pa.length} / ${pb.length})`, pa.length > 0 && pb.length > 0 && pb.every(x => setA.has(JSON.stringify(x))), JSON.stringify({ a: pa.slice(0, 3), b: pb.slice(0, 3) }));
   }
   await t.shot("sharedtown-midwood");

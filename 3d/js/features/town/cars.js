@@ -345,6 +345,17 @@ export function randomSpot(minD = 60, kind = "town_van", unseen = false) {
 }
 
 /** Keep the town busy: respawn wrecked / stuck drivers somewhere out of the way. */
+/** 🌍 Remove the town's own drivers of kinds `which(kind)` once they're more than `far` m from her (not hazards / another feature's). */
+export function dropOwnDrivers(which, far = 60) {
+    const car = ctx.car;
+    for (let i = C.cars.length - 1; i >= 0; i--) {
+        const c = C.cars[i], T = c.data.town;
+        if (!T || T.hazard || T.own || !which(c.kind)) continue;
+        if (Math.hypot(c.x - car.pos.x, c.z - car.pos.z) < far || c === ctx.car) continue;
+        if (C.patrol === c) C.patrol = null;
+        ctx.traffic.remove(c); C.cars.splice(i, 1);
+    }
+}
 export function tendDrivers(dt, want) {
     const car = ctx.car;
     for (let i = C.cars.length - 1; i >= 0; i--) {
