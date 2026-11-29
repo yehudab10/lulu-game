@@ -802,7 +802,7 @@ function finishGame(g) {
 function showResults() {
     const app = roam() ? "owparty" : "nearby";
     const ok = ctx.phone && ctx.phone.openPhone && ctx.state === "playing" && ctx.phone.openPhone(app, { results: true });
-    if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Party" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
+    if (!ok) H.banner(`<b>${CL.lastTitle}</b><small>📱 ${roam() ? "👯 Friends" : "📍 Nearby"} for the scoreboard + rematch</small>`, 4200, { key: "ow", prio: 2 });
 }
 
 // ── markers: beacons + roof props + the cop's siren ──────────────────────
