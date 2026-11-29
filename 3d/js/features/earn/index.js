@@ -1,0 +1,45 @@
+// features/earn — 💰 MORE WAYS TO EARN (ci/earn; the owner: "2× as easy to make money on average, through more
+// opportunities that don't mess up the UI"). Stage 1: FIRSTS — the first time she walks into a place (PLACE coins) or
+// does a thing (FIRSTS) she gets a small one-time reward, a gold toast like any other coin line. No button, no pop-up.
+// Every number in data.js. Golden rule 5: each first pays ONCE for good; DAY_CAP coins a real day of them (past the cap
+// the first isn't recorded, so it pays on a later day). Never in Dina's mode; asleep in ?test unless &enable=earn.
+//
+// Service: ctx.earn { firsts(), today(), debug }. Events: earn:first { key, pay }.
+import { ctx, on, emit } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import { addCoins } from "../../core/driving.js";
+import * as H from "../../hud.js";
+import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS } from "./data.js";
+
+const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
+if (!E.since) { E.since = Date.now(); saveSoon(); }
+const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function ledger() { const k = dayKey(); if (E.d !== k) { E.d = k; E.paid = 0; } return E; }
+const live = () => ctx.enabled("earn") && ctx.G && ctx.G.mode !== "dina";
+const townId = () => (ctx.town && ctx.town.active && ctx.town.id) || "road";
+
+/** Pay a first once: → coins paid (0 = already had it / today's cap is spent / not now). */
+function first(key, pay, line) {
+    if (!live() || !key || E.seen[key]) return 0;
+    const L = ledger();
+    if (L.paid + pay > DAY_CAP) return 0;           // (not recorded: it pays on another day)
+    E.seen[key] = Date.now(); L.paid += pay;
+    saveSoon();
+    addCoins(pay, "earn:first");
+    emit("earn:first", { key, pay });
+    if (!ctx.skipping) H.toast(`${line} +${pay} 💰`, "gold", { prio: 3, key: "earn:first" });
+    return pay;
+}
+
+on("interior:enter", e => { if (e && e.id && !SKIP_ROOMS.has(e.id)) first(`room:${townId()}:${e.id}`, PLACE, "📍 First time here"); });
+on("storefronts:enter", e => { if (e && e.shop) first(`shop:${e.town || townId()}:${e.shop}`, PLACE, "📍 First time here"); });
+on("world:visit", e => { if (e && e.id) first(`stop:${e.id}`, PLACE, "📍 First time here"); });
+on("stat", e => { const F = e && FIRSTS[e.id]; if (F && (e.n || 1) > 0) first(`do:${e.id}`, F.pay, `⭐ ${F.text}`); });
+
+ctx.earn = {
+    /** The firsts she's had: [{ key, at }] */
+    firsts: () => Object.entries(E.seen).map(([key, at]) => ({ key, at })),
+    /** Today's firsts so far: { paid, cap } */
+    today: () => ({ paid: ledger().paid, cap: DAY_CAP }),
+    debug: { E, first, PLACE, FIRSTS, DAY_CAP },
+};

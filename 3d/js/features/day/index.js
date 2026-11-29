@@ -34,7 +34,9 @@ import * as H from "../../hud.js";
 import "./together.js";            // 👯 Ima's list with friends (a 👯 › Missions invitation)
 
 const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0 });
-export const PAY = { item: 15, home: 40 };
+export const PAY = { item: 25, home: 60, good: 100 };          // (ci/earn: was 15 / 40; `good` is new)
+// 🌟 A GOOD DAY (ci/earn): home for dinner on a day with no wreck, no arrest, no ticket, no ER and no speed-camera
+// flash → Ima adds PAY.good, once a real day (the same `paid` ledger as the rest of the list).
 
 const ITEMS = {
     errand: [
@@ -82,7 +84,7 @@ function ensureToday() {
         if (i >= 0) { DAY.list[i] = listFor(d)[0]; saveSoon(); }
         return;
     }
-    DAY.day = d; DAY.list = listFor(d); DAY.prog = {}; DAY.paid = []; DAY.home = false;
+    DAY.day = d; DAY.list = listFor(d); DAY.prog = {}; DAY.paid = []; DAY.home = false; DAY.bad = null;
     saveSoon();
 }
 const isDone = id => (DAY.prog[id] || 0) >= ((byId(id) || {}).n || 1);
@@ -141,6 +143,13 @@ on("hustle:end", e => { if (e && e.result === "pass") for (const id of DAY.list)
 const EVS = new Set();
 function listenEv(ev) { if (EVS.has(ev)) return; EVS.add(ev); on(ev, () => { for (const id of DAY.list) { const it = byId(id); if (it && it.kind === "event" && it.ev === ev) bump(id); } }); }
 for (const x of ALL) if (x.kind === "event") listenEv(x.ev);
+// 🌟 what spoils a good day (only in her own game — never Dina's mode)
+function spoil(why) { if (ctx.G && ctx.G.mode === "dina") return; ensureToday(); if (!DAY.bad) { DAY.bad = why; saveSoon(); } }
+on("wreck", () => spoil("wreck"));
+on("law:arrest", () => spoil("arrest"));
+on("law:bust", e => { if (e && e.outcome !== "free") spoil("ticket"); });
+on("er:admit", () => spoil("er"));
+on("stat", e => { if (e && e.id === "camFlashes") spoil("camera"); });
 on("stat", e => { if (!e) return; for (const id of DAY.list) { const it = byId(id); if (it && it.kind === "stat" && it.stat === e.id) bump(id, e.n || 1); } });
 
 // ── the HUD chip + the light column ──────────────────────────────────────
@@ -255,14 +264,17 @@ function homeTick(dt) {
     saveSoon();
     let pay = 0;
     if (!DAY.paid.includes("home")) { DAY.paid.push("home"); pay = PAY.home; addCoins(pay, "dayHome"); }
+    let good = 0;
+    if (!DAY.bad && !DAY.paid.includes("good")) { DAY.paid.push("good"); good = PAY.good; addCoins(good, "dayGood"); emit("stat", { id: "dayGood", n: 1 }); }
+    saveSoon();
     emit("stat", { id: "dayDone", n: 1 });
     if (!ctx.skipping && A.sfxFanfare) A.sfxFanfare();
     const said = pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
-    const banner = `🏠 <b>HOME FOR DINNER!</b><small>Ima: “${said}”${pay ? ` · +${pay} 💰` : ""}</small>`;
+    const banner = `🏠 <b>HOME FOR DINNER!</b><small>Ima: “${said}”${pay ? ` · +${pay} 💰` : ""}</small>${good ? `<small>🌟 A good day — no wrecks, no tickets: +${good}</small>` : ""}`;
     // the day's ending: park, walk up to the porch, the title (world's beat) — or just the banner without it
     // (with friends: just the banner — the beat ends in a fresh solo run at home, and the group stays together)
     if (S.group || !(ctx.places.home.comeHome && ctx.places.home.comeHome({ line: banner }))) H.banner(banner, 3400, { prio: 2 });
-    emit("day:home", { pay });
+    emit("day:home", { pay, good });
     S.active = false;
     clearChip(); hideBeacon();
 }
@@ -293,7 +305,7 @@ ctx.day = {
         return true;
     },
     debug: {
-        DAY, S,
+        DAY, S, spoil,
         /** Pretend it's another day (yyyymmdd) — or null for the real date. */
         date(v) { S.dateOverride = v == null ? null : v; ensureToday(); return DAY.list.slice(); },
         target: () => { const t = target(); return t && { kind: t.kind, s: t.s, x: t.x, z: t.z, label: t.label }; },

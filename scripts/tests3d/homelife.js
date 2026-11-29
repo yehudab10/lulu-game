@@ -233,13 +233,14 @@ module.exports = {
       for (let k = 0; k < 6 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(30); if (await g(`ctx.dialogOpen`)) await t.tap(0); }
       await t.until(`!__lulu3d.ctx.homes.debug.HS.busy`, "delivered", 20000);
       const j = await g(`ctx.homes.jobs()`);
-      t.check("delivered: +5 coins, both families remember the favour", j.n.mail === 1 && j.coins === 5 && (ctx => true)() && await g(`(ctx.homes.family(${JSON.stringify(a)}) || {}).favours >= 1 && (ctx.homes.family(${JSON.stringify(b)}) || {}).favours >= 1`), JSON.stringify(j));
+      const JP = await g(`ctx.homes.jobs().table.mail.pay`), CAP = await g(`ctx.homes.jobs().cap`);
+      t.check(`delivered: +${JP} coins, both families remember the favour`, j.n.mail === 1 && j.coins === JP && (ctx => true)() && await g(`(ctx.homes.family(${JSON.stringify(a)}) || {}).favours >= 1 && (ctx.homes.family(${JSON.stringify(b)}) || {}).favours >= 1`), JSON.stringify(j));
       const pays = [];
       for (let k = 0; k < 3; k++) { await g(`${D}.job(${JSON.stringify(a)}, "mail", ${JSON.stringify(b)})`); pays.push(await g(`${D}.deliver(${JSON.stringify(b)})`)); }
-      t.check("mail pays at most 3 times a real day (the 4th: thanks only)", pays.join() === "5,5,0", pays.join());
-      await g(`(${D}.VISITS.S.jobs.coins = 36, true)`);
+      t.check("mail pays at most 3 times a real day (the 4th: thanks only)", pays.join() === [JP, JP, 0].join(), pays.join());
+      await g(`(${D}.VISITS.S.jobs.coins = ${CAP - 4}, true)`);
       await g(`${D}.job(${JSON.stringify(a)}, "dish", ${JSON.stringify(b)})`);
-      t.check("all homes jobs: at most 40 coins a real day", await g(`${D}.deliver(${JSON.stringify(b)})`) === 4);
+      t.check(`all homes jobs: at most ${CAP} coins a real day`, await g(`${D}.deliver(${JSON.stringify(b)})`) === 4);
       t.check("a family she's done favours for greets her BY NAME from the porch (and waves her in)", /lulu/i.test(await g(`(${D}.VISITS.porchSaid.clear(), ${D}.porch(${JSON.stringify(b)}))`) || ""));
     });
     await step("porch pirate", async () => {
