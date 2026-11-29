@@ -1,6 +1,7 @@
 // Lulu's Road Trip 3D — the game: renderer, boot + main loop. Loaded by
 // main.js once WebGL is known to work. Game rules live in core/ (driving,
 // screens, camera…) and features/ (journey, law, garage, on foot, Dina…).
+import { stepTweens } from "./core/tween.js";
 import * as THREE from "three";
 import { ctx, emit, on, setState, setChromeHandler, trackCamera, syncAllCameras, runHooks } from "./core/ctx.js";
 import { save3d, shared, wallet } from "./core/save.js";
@@ -257,6 +258,7 @@ function step(dt, P) {
         console.error("Lulu3D frame error", e);
     }
     runHooks("tick", dt);               // (cheap per-frame accumulators: features/unstuck checks every 0.5 s)
+    if (!ctx.paused) stepTweens(dt);    // (core/tween.js: every drawer / door / switch — game time, frozen by a pause)
 
     const cur = ctx.states[ctx.state] || def;
     if (!ctx.view && ctx.world) {
