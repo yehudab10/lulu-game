@@ -375,6 +375,7 @@ addUse({ id: "hopscotch", short: "HOP", label: "🟨 HOPSCOTCH", find: hopSpot, 
 // ── 🏀 30-second free throws ──
 function ftSpot() {
     if (!ensure() || !P.court) return null;
+    if (ctx.useit.debug.horse && ctx.useit.debug.horse.HZ.g) return null;      // (a H-O-R-S-E game on: its own ✋s)
     const F = P.court.F, Pp = ctx.foot.pos, st = at(F, P.court.line.lx, P.court.line.lz), r = at(F, P.court.rim.lx, P.court.rim.lz);
     if (Math.hypot(st.x - Pp.x, st.z - Pp.z) > 2.4 || !facing(r.x, r.z, 0.3)) return null;
     return { x: st.x, z: st.z, rx: r.x, rz: r.z };

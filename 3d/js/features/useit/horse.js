@@ -135,10 +135,9 @@ function shotSpot() {
     const g = HZ.g;
     if (!g || g.over || !court() || !onCourt() || g.p[shooter(g)] !== ME) return null;
     const sp = SPOTS[g.spot], w = at(sp[0], sp[1]), r = at(0, -6.1), P = ctx.foot.pos;
-    if (Math.hypot(w.x - P.x, w.z - P.z) > 3.2) return { x: w.x, z: w.z, px: r.x, pz: r.z, far: true };
     return { x: w.x, z: w.z, px: r.x, pz: r.z };
 }
-addUse({ id: "horseShot", short: "SHOOT", label: c => (HZ.g && HZ.g.phase === "match" ? "🏀 MATCH THE SHOT" : "🏀 YOUR SHOT"), r: 3.6, find: shotSpot, act(c) {
+addUse({ id: "horseShot", short: "SHOOT", label: c => (HZ.g && HZ.g.phase === "match" ? "🏀 MATCH THE SHOT" : "🏀 YOUR SHOT"), r: 11, find: shotSpot, act(c) {      // (r 11: your turn reaches from anywhere on the court — she walks to the spot)
     const g = HZ.g, n = g.n, sp = SPOTS[g.spot];
     const dist = Math.hypot(sp[0], sp[1] + 6.1);
     const made = HZ.force.length ? !!HZ.force.shift() : Math.random() < Math.max(0.3, 0.7 - dist * 0.05);
