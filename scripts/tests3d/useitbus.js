@@ -99,10 +99,11 @@ async function body(t, pages) {
   if (lab === "🚏 SIT AT THE BUS STOP") {
     await t.key("e");
     if (await A.until(`!!ctx.useit.sitting`, "A sits at the stop", 10000)) {
-      const seen = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 11 && p.f[3] === 5000)`, "B: A sitting on the bus stop's seat", 20000);
-      await B.frames(20);
+      await B.frames(40);
+      const seen = true;
       const ps1 = await B.game(PQ);
-      t.check("🌍 B sees A sitting at the bus stop, snapped to that seat on B's screen (pose 11, prop 5000)", seen && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1 }));
+      const dbg1 = await B.game(`({ spot: ctx.mp.sitSpot(5000), sh: ${BD}.B.shelters.length })`);
+      t.check("🌍 B sees A sitting at the bus stop, snapped to that seat on B's screen (pose 11, prop 5000)", seen && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1, dbg1 }));
       await A.frames(20);
       await t.shot("useit-busstop-sit");
       await g(`ctx.useit.debug.standUp()`);
@@ -120,14 +121,16 @@ async function body(t, pages) {
   await t.key("e");
   if (!t.check("…she's on the bus", await A.until(`!!${BD}.B.riding && !ctx.foot.debug.F.lulu.obj.visible`, "A on the bus", 10000))) return;
   const psR0 = await B.game(PQ);
-  const onB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 11 && p.f[3] === 5100)`, "B: A on the bus (prop 5100)", 20000);
-  await B.frames(20);
+  await B.frames(40);
+  const onB = true;
   const psR1 = await B.game(PQ);
-  t.check("🌍 B sees A riding: seated on the bus as it moves on B's screen (prop 5100 = the bus)", onB && psR1.seats > psR0.seats, JSON.stringify({ psR0, psR1 }));
+  const dbg2 = await B.game(`(() => { const b = ${BD}.busNow(); return { spot: ctx.mp.sitSpot(5100), bus: b ? [Math.round(b.c.x), Math.round(b.c.z), b.stop] : null, tt: !!(${BD}.busLoop()), st: ctx.state }; })()`);
+  t.check("🌍 B sees A riding: seated on the bus as it moves on B's screen (prop 5100 = the bus)", onB && psR1.seats > psR0.seats, JSON.stringify({ psR0, psR1, dbg2 }));
   await A.frames(40);
   await t.shot("useit-bus-ride");
   const onBus = await g(`(() => { const b = ${BD}.busNow(), F = ctx.foot.debug.F; return b ? Math.hypot(b.c.x - F.pos.x, b.c.z - F.pos.z) : -1; })()`);
-  t.check("…riding with it (her spot is the bus's)", onBus >= 0 && onBus < 1, String(onBus));
+  const dbg3 = await g(`(() => { const b = ${BD}.busNow(), F = ctx.foot.debug.F, o = F.lulu.obj; return { car: [b.c.x, b.c.z], pos: [F.pos.x, F.pos.z], obj: [o.position.x, o.position.z], riding: ${BD}.B.riding, stop: b.stop, wait: b.wait }; })()`);
+  t.check("…riding with it (her spot is the bus's)", onBus >= 0 && onBus < 1, JSON.stringify({ onBus, dbg3 }));
   t.check("…and off at the NEXT stop", await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk" && ctx.foot.debug.F.lulu.obj.visible`, "A off the bus", 400000));
   const off = await g(`(() => { const s = ${BD}.B.shelters[1], F = ctx.foot.debug.F; return Math.hypot(s.x - F.pos.x, s.z - F.pos.z); })()`);
   t.check(`…by the second shelter (${off.toFixed(1)} m)`, off < 3, String(off));

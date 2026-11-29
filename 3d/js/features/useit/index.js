@@ -122,7 +122,7 @@ export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot
 function sitSpot(id) {
     for (const fn of U.spots) { try { const r = fn(id); if (r) return r; } catch (e) { /* its own problem */ } }
     const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
-    if (id >= 1000) {
+    if (id >= 1000 && id < 1100) {          // (Midwood's mall benches: T.benches[id − 1000])
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
         if (!b) return null;
         townToWorld(b.x, b.z, _tw);
