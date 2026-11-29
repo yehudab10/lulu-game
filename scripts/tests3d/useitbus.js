@@ -113,6 +113,6 @@ async function body(t, pages) {
   t.check("…riding with it (her spot is the bus's)", onBus >= 0 && onBus < 1, String(onBus));
   t.check("…and off at the NEXT stop", await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk" && ctx.foot.debug.F.lulu.obj.visible`, "A off the bus", 400000));
   const off = await g(`(() => { const s = ${BD}.B.shelters[1], F = ctx.foot.debug.F; return Math.hypot(s.x - F.pos.x, s.z - F.pos.z); })()`);
-  t.check(`…by the second shelter (${off.toFixed(1)} m)`, off < 14, String(off));
+  t.check(`…by the second shelter (${off.toFixed(1)} m)`, off < 3, String(off));
   await t.shot("useit-bus-off");
 }

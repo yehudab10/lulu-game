@@ -100,7 +100,7 @@ export function planLoops(plan, seed, town = "", extra = null) {
             const st = plan.STREETS.find(q => q.axis === "ns" ? Math.abs(o.h % Math.PI) < 0.1 && Math.abs(q.c - cx) < 1.5 && cz > Math.min(q.a0, q.a1) && cz < Math.max(q.a0, q.a1)
                 : q.axis === "ew" ? Math.abs(Math.abs(o.h) - Math.PI / 2) < 0.1 && Math.abs(q.c - cz) < 1.5 && cx > Math.min(q.a0, q.a1) && cx < Math.max(q.a0, q.a1) : false);
             if (!st || st.outer == null) continue;
-            L.stops.push({ u, x: o.x, z: o.z, h: o.h, cx, cz, rx, rz, outer: st.outer, walk: st.walk, street: st.name });
+            L.stops.push({ u, x: o.x, z: o.z, h: o.h, cx, cz, rx, rz, curb: st.curb, outer: st.outer, walk: st.walk, street: st.name });
         }
         if (L.stops.length) { L.stops.sort((a, b) => a.u - b.u); L.dwell = STOP_DWELL; } else delete L.stops;
     }

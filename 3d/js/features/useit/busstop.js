@@ -38,8 +38,8 @@ function ensure() {
     if (!models.rides_busstop) { if (!B.asked) { B.asked = true; ensureModels(["rides_busstop"]).catch(() => { B.asked = false; }); } return null; }
     B.key = key;
     bl.L.stops.forEach((S, k) => {
-        // (the shelter's front — the kerb, its pole — half a metre past the outer kerb, its back to the buildings)
-        const off = S.outer + 0.5, lx = S.cx + S.rx * off, lz = S.cz + S.rz * off;
+        // (the shelter's front — the kerb, its pole — half a metre past the kerb: a sidewalk, or Ocean Parkway's tree mall)
+        const off = (S.curb != null ? S.curb : S.outer) + 0.5, lx = S.cx + S.rx * off, lz = S.cz + S.rz * off;
         const p = world(lx, lz), rot = TT.plan.wh(Math.atan2(-S.rx, -S.rz));
         const obj = models.rides_busstop.clone();
         obj.position.set(p.x, 0, p.z); obj.rotation.set(0, rot, 0);
@@ -136,13 +136,15 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
                 if (b.stop >= 0 && b.stop !== c.from && b.wait > 1) {
                     phase = "off"; offT = t;
                     const d = door(b.c); o.position.set(d.x, 0, d.z); o.visible = true; pose(0);
-                    B.riding.off = { x: d.x + (d.x - b.c.x) * 0.25, z: d.z + (d.z - b.c.z) * 0.25 };
+                    const sh = B.shelters[b.stop];      // (she walks over to that stop's shelter, onto the sidewalk / the mall)
+                    B.riding.off = sh ? local(sh, 0.9, 0.4) : { x: d.x + (d.x - b.c.x) * 0.25, z: d.z + (d.z - b.c.z) * 0.25 };
                 }
             } else {
                 const q = B.riding.off;
-                o.position.x += (q.x - o.position.x) * Math.min(1, dt * 4); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 4);
-                L.update(dt, { walk: 1.2 });
-                if (t - offT > 0.9) {
+                o.position.x += (q.x - o.position.x) * Math.min(1, dt * 3); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 3);
+                L.update(dt, { walk: 1.4 });
+                L.face(q.x, q.z, dt, 8);
+                if (t - offT > 1.6 || Math.hypot(q.x - o.position.x, q.z - o.position.z) < 0.15) {
                     if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick(LOFF), 2.2);
                     F.pos.set(o.position.x, 0, o.position.z);
                     emit("useit:busOff", {});
