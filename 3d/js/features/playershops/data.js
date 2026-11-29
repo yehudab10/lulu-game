@@ -136,7 +136,7 @@ export const HEARING = {
     lose: "The ceiling stands. For now. The court suggests the shopkeeper try again next week, with better kugel.",
     filed: "Fine. FINE. Take it to the judge — Courtroom 2B, the Midwood courthouse. If you win, charge what you like. Within reason. If you lose, I have tissues.",
     file: "⚖️ Take the price ceiling to court (Courtroom 2B, Midwood)",
-    wait: d => `The court just said no. Try again in ${d} day${d === 1 ? "" : "s"}. "Judges forget. Eventually."`,
+    wait: d => `The court just said no. The clerk says try again in ${d} day${d === 1 ? "" : "s"}. "Judges forget. Eventually."`,
     /** 📋 the licence waiting list (shops2): Mr. Gelbfish's line in 📱 💬 Messages when a licence frees — never a pop-up */
     waitFrom: "MR. GELBFISH", waitThread: "gelbfish",
     waitAdd: k => `Every ${k} licence in town is taken. I'll put you on the list — the minute one frees up, I'll text you. Don't call me. I'll call you. I mean text.`,
