@@ -83,4 +83,5 @@ import "./useit/yard.js";        // 🪑🚲😎👀 the lawn chair, plaza + dor
 import "./useit/fountain.js";     // 💧 a drinking fountain on each city hall plaza
 import "./useit/meters.js";       // 🪙 parking meters on the shopping streets (a 1-coin sink Malka respects)
 import "./useit/busstop.js";      // 🚏 Midwood's line-18 stops (online): shelters, seats, a live timetable, ride to the next stop
+import "./useit/play.js";         // 🛝⚖️🟨🏀 the school yards' swing set + see-saw, Midwood's chalk hopscotch, the depot half-court
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
