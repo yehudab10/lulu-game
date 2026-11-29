@@ -32,7 +32,7 @@ import { CONTACT_EXTRAS } from "../cityhall/pay.js";
 import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
 import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
-import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
+import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
 import { SKINS } from "../../car.js";
 import { lapPlaces } from "../world/lapmap.js";
@@ -260,6 +260,12 @@ function yardName() {
     return p ? p.name.replace(/ \+ .*/, "") + "'s yard" : "the yard";
 }
 // ── the objective line's lowest slot + the 📱 Map (ctx.pins, when ci/hud has it) ──
+/** On foot by the lot holding her car (≤ 60 m): the objective line mentions the loose panel (ci/impoundfix). */
+function nearLot() {
+    if (!inTown() || !heldHere() || !onFoot()) return false;
+    const sp = ctx.civic && ctx.civic.spot && ctx.civic.spot("impound"), me = ctx.foot.pos;
+    return !!(sp && me && Math.hypot(sp.x - me.x, sp.z - me.z) < 60);
+}
 function chipTick() {
     // (ci/towhome: on foot with her car impounded — the one line, "pay and Tuvia brings it"; a delivery on its way also
     //  while she drives — "get out anywhere")
@@ -268,8 +274,8 @@ function chipTick() {
     const bringOk = carsOn() && IM.held && IM.held.key;
     const txt = !want ? "" : coming ? `${fill(TL.coming, { car: carName(SAVE.bring) })}<small>${ctx.state === "footRun" ? TL.comingSub : TL.comingDrive}</small>`
         : IM.released ? `${L.chipReady}<small>${L.chipReadySub}</small>`
-        : bringOk ? `${L.chip}<small>${whereLine(IM.held.key, true)}</small>`
-        : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}</small>`;
+        : bringOk ? `${L.chip}<small>${whereLine(IM.held.key, true)}${nearLot() ? ` ${L.panelHint}` : ""}</small>`
+        : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}${nearLot() ? ` ${L.panelHint}` : ""}</small>`;
     if (!IM.chip && want) {
         IM.chip = document.createElement("div"); IM.chip.className = "day-chip impound-chip";
         H.hudSlot("left").appendChild(IM.chip);
@@ -287,9 +293,22 @@ function chipTick() {
     } catch (e) { /* no pins */ }
 }
 let acc = 0;
+/** 🚗 THE CAR IS THERE (ci/impoundfix — the owner: "the car wasn't appearing there despite it supposedly being there"):
+ *  whenever a car of hers is held in the lot of the town she's in, it stands behind the fence, in its own paint. It used
+ *  to be put there only on an arrest's walk-out or the moment IM.held changed / she entered the town — before the lot was
+ *  built — so a car TOWED there while she was away was never drawn (and the hotwire, which needs it, was unwinnable). */
+function ensureShown() {
+    if (!live() || !IM.held || !heldHere() || !ctx.civic || !ctx.civic.impound || !ctx.civic.spot) return;
+    const sp = ctx.civic.spot("impound");
+    if (!sp || sp.cx == null && !sp.car) return;
+    const o = carObj(), sk = IM.held.key && SKINS[IM.held.key];
+    let ok = !!(o && o.parent);
+    if (ok && sk) { let col = null; o.traverse(m => { if (!col && m.isMesh && m.material && m.material.name === "Body") col = m.material.color; }); ok = !col || col.getHexString() === sk.body.slice(1).toLowerCase(); }
+    if (!ok) { ctx.civic.impound.show(true); log("shown", { key: IM.held.key || null }); }
+}
 hook("hud", dt => {
     if ((acc += dt) < 0.25) return; acc = 0;
-    try { syncHeld(); chipTick(); } catch (e) { console.error("[impound] chip", e); }
+    try { syncHeld(); chipTick(); ensureShown(); } catch (e) { console.error("[impound] chip", e); }
     try { if (live() && carsOn()) { if (SAVE.bring && (ctx.cars.where(SAVE.bring) || {}).kind !== "impound") { SAVE.bring = null; saveSoon(); cancelBring(); } bringTick(SAVE.bring, { done: delivered }); } } catch (e) { console.error("[impound] bring", e); }
 });
 on("state", ({ to }) => { if (to === "footRun" || to === "playing") return; if (IM.chip && IM.chipTxt) { IM.chipTxt = ""; IM.chip.innerHTML = ""; IM.chip.classList.add("hidden"); } });
@@ -308,5 +327,5 @@ ctx.impound = {
     feeFor, payFor, whereLine, stage, dropSpot,
     /** The break-in (breakin.js): the loose panel's spot (world) · start it now (tests). */
     panel: panelSpot, breakIn: startBreakIn,
-    debug: { IM, SAVE, BR, BRG, get log() { return IM.log; } },
+    debug: { IM, SAVE, BR, BRG, brk: breakApi, get log() { return IM.log; } },
 };

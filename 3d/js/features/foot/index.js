@@ -374,13 +374,18 @@ function end(why = "end") {
     T.config.ours = f.savedOurs;
     const car = ctx.car;
     const driving = why === "car" || why === "hail" || why === "own";
-    if (f.car && f.car.stub && T.cars.includes(f.car.stub) && !driving) {
+    const hasStub = !!(f.car && f.car.stub && T.cars.includes(f.car.stub));
+    if (hasStub && !driving) {
         // she's not driving anything else: put the real car back where she left it
         const c = f.car.stub;
         car.place(c.x, c.z, c.h);
         T.remove(c);
     }
-    if (!driving) { car.obj.visible = true; car.showDriver(true); }
+    // (caught ON FOOT: the law walks up to HER where she stands — she is never put back behind the wheel first: her own
+    //  parked car stays where it was, empty; no car of hers here (impounded / elsewhere) → none appears. It used to pop
+    //  her into the car — "transferring me to a car before arresting me" — ci/impoundfix)
+    if (why === "arrest") { car.obj.visible = hasStub; car.showDriver(false); }
+    else if (!driving) { car.obj.visible = true; car.showDriver(true); }
     emit("foot:end", { why, reason: f.reason, coins: f.coins });
 }
 
