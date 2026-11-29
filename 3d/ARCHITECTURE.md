@@ -784,7 +784,13 @@ more than 12 m away (foot's `bubble` passes `{ d }`) waits 5 s longer so the nea
 flavour toast (the weather, golden hour…) share one turn — a toast spends the street's speech turn, and neither lands
 within 4 s of the other; the same words never show again inside 30 s and one speaker never twice inside 6 s (pass
 `{ text, who }`; every helper does, anywhere, not only on foot); ✋ still makes anyone answer (`acted`). Anything ambient
-that isn't a bubble asks **`ctx.calm.ambient({ text, who, d, dur })`** first (true = now, false = stay silent, never queue). `acted` ignores the left
+that isn't a bubble asks **`ctx.calm.ambient({ text, who, d, dur })`** first (true = now, false = stay silent, never queue).
+**Driving** (ci/calmdrive — a town from the car read 13–17 a minute, the highway 15–23) is the same one shared turn, town or
+highway: one talker, ≥ 12 s apart while she's moving (9 s slow, 16 s quiet), flavour toasts (weather, time of day,
+"X went flying") spend it too, and Lulu's own small talk (banter's prio < 3) + a town's remarks for her (all but her
+arrival line) ask it; a moment that matters (prio 3, a chase, an answer to a press) still speaks. `ctx.banter.resetThrottle()`
+also resets it (`H.bubbleReset`). One incident = one banner: Shomrim's chase puts up one (its first-time explainer is that
+banner's small line; the cops' own banner says "called it in"), Heshy is one banner, not a toast + a banner. `acted` ignores the left
 stick's menu-nav repeats (holding it forward to walk fired `up` every 0.16 s and switched the budget off on a pad). In
 the calm test every pop-up carries `data-src` (`H.popSrc`: the modules on the call stack, only while the test's
 sampler is on the page) and a minute over its limit fails listing them — read it to see whose line tipped it; add new

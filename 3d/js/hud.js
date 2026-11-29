@@ -101,6 +101,8 @@ export function bubbleOk(dur = 2.4, opts = {}) {
     return true;
 }
 export const bubbleStats = () => ({ shown: BUB.shown, dropped: BUB.dropped });
+/** Tests: forget the shared speech turn (its clock, who spoke, what was said) — "reset the throttle" means all of it. */
+export function bubbleReset() { BUB.until.length = 0; BUB.t = -99; BUB.said.clear(); BUB.who = new WeakMap(); NT.loT = -99; }
 /** Tests only (the calm test's sampler is on the page): tag a pop-up's element with WHO made it — the first two
  *  modules on the call stack past the pop-up plumbing — so a test over its budget can name whose line tipped it. */
 export function popSrc(el, src) {
