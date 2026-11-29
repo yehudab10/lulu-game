@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { home } from "../world/home.js";
-import { addUse, facing, useAt, U } from "./index.js";
+import { addUse, facing, useAt, U, cue } from "./index.js";
 
 const say = (o, text, dur = 2.6) => { if (o && ctx.foot.say) ctx.foot.say(o, text, dur); };
 const first = (id, text) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id, text); };
@@ -30,7 +30,7 @@ function scopeSpot() {
 }
 addUse({ id: "view", short: "VIEW", label: "🔭 ENJOY THE VIEW", find: scopeSpot, act(c) {
     let said = false;
-    useAt(c, { g: "place", at: 0.3, dur: 3.4, code: 14,
+    useAt(c, { g: "place", at: 0.3, dur: 3.4, kind: "peek",
         beat(t, o) {
             // (bent to the eyepieces for a while: the "place" lean held)
             const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
@@ -82,7 +82,7 @@ function shoot(c) {
     SAVE.shots++;
     if (made) { SAVE.made++; SAVE.streak++; SAVE.best = Math.max(SAVE.best, SAVE.streak); } else SAVE.streak = 0;
     saveSoon();
-    useAt(c, { g: "shoot", at: 0.1, dur: 3.0, cheer: made ? 1.8 : 0,
+    useAt(c, { g: "shoot", at: 0.1, dur: 3.0, cheer: made ? 1.8 : 0, kind: "shoot",
         beat(t, o, fdt) {
             const k = (t - RELEASE) / FLY;
             if (k < 0) return;
@@ -100,7 +100,7 @@ function shoot(c) {
             }
             const dt = Math.min(0.05, fdt || 1 / 60);
             vy -= 9.8 * dt; bx += vx * dt; by += vy * dt; bz += vz * dt;
-            if (by < 0.12) { by = 0.12; vy = Math.abs(vy) * 0.55; vx *= 0.7; vz *= 0.7; }
+            if (by < 0.12) { if (vy < -1.5) cue("bounce"); by = 0.12; vy = Math.abs(vy) * 0.55; vx *= 0.7; vz *= 0.7; }
             ball.position.set(bx, by, bz);
             if (!said && k > 1.25) {
                 said = true;

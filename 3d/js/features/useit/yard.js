@@ -10,11 +10,10 @@ import * as THREE from "three";
 import { ctx, emit, pick } from "../../core/ctx.js";
 import { GESTURES } from "../../core/people.js";
 import { findNodes } from "../../models.js";
-import * as A from "../../audio.js";
 import { input } from "../../input.js";
 import { home } from "../world/home.js";
 import { D as SEASON } from "../seasons/dress.js";
-import { addUse, facing, useAt, U, footF, pose, TUNE } from "./index.js";
+import { addUse, facing, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 import { modelPt } from "./town.js";
 
 const say = (o, text, dur = 2.6) => { if (o && ctx.foot.say) ctx.foot.say(o, text, dur); };
@@ -122,12 +121,12 @@ addUse({ id: "bike", short: "BIKE", label: () => (BK.up ? "🔔 RING THE BELL" :
     if (!n) return;
     if (BK.up) {
         let rung = 0;
-        useAt(c, { g: "tap", at: 0.25, dur: 1.4,
-            beat(t, o) { if (rung < 2 && t > 0.45 + rung * 0.25) { rung++; try { A.sfxSelect(); } catch (e) { /* no audio */ } if (rung === 2) say(o, "Ring ring! 🔔", 1.6); } },
+        useAt(c, { g: "tap", at: 0.25, dur: 1.4, kind: "standup",
+            beat(t, o) { if (rung < 2 && t > 0.45 + rung * 0.25) { rung++; if (rung === 2) cue("bell"); if (rung === 2) say(o, "Ring ring! 🔔", 1.6); } },
             end(o) { if (o) emit("useit:bell", {}); } });
         return;
     }
-    useAt(c, { g: "place", at: 0.3, dur: 1.7,
+    useAt(c, { g: "place", at: 0.3, dur: 1.7, code: 12,
         beat(t) { const k = Math.min(1, Math.max(0, (t - 0.5) / 0.6)); n.quaternion.slerpQuaternions(BK.q0, BK.q1, k * k * (3 - 2 * k)); },
         end(o) {
             if (!o) { n.quaternion.copy(BK.q0); return; }
@@ -212,7 +211,7 @@ function upSpot() {
 }
 addUse({ id: "lookup", short: "LOOK", label: c => (c.what === "flag" ? "👀 LOOK UP AT THE FLAG" : "👀 LOOK UP"), find: upSpot, act(c) {
     let said = false;
-    useAt(c, { g: "lookup", at: 0.25, dur: 2.5,
+    useAt(c, { g: "lookup", at: 0.25, dur: 2.5, kind: "lookup",
         beat(t, o) { if (!said && t > 0.9) { said = true; say(o, pick(c.what === "flag" ? LFLAG : LLAUNDRY), 2.2); } },
         end(o) { if (o) emit("useit:lookup", { what: c.what }); } });
 } });

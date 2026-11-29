@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { TT, loopAt, loopEta } from "../openworld/towntraffic.js";
-import { addUse, useAt, U, footF, pose, TUNE } from "./index.js";
+import { addUse, useAt, U, footF, pose, TUNE, cue } from "./index.js";
 
 const B = { key: null, shelters: [], asked: false, lastT: 0, riding: null };
 const LSIT = ["Next bus in {t}. Allegedly.", "Line 18. Every few minutes. In theory.", "Bus stop people-watching. Elite.", "{t}. I can wait. I'm patient. I'm not patient."];
@@ -123,7 +123,7 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
                 L.face(b.c.x, b.c.z, dt, 8);
                 L.update(dt, { walk: 1.3 });
                 if (t > 0.8) {
-                    phase = "ride"; o.visible = false;
+                    phase = "ride"; o.visible = false; cue("hiss");
                     pose(11, { prop: 5100 });
                     emit("useit:bus", { from: c.from });
                     if (ctx.earn && ctx.earn.first) ctx.earn.first("bus", "Your first ride on the city bus");

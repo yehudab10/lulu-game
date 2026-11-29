@@ -158,6 +158,7 @@ function getSeat() { return seatDispatch; }
 installSitSpot(); on("boot", installSitSpot);
 function seated(b) {
     if (b.id != null) pose(11, { prop: b.id });
+    cue("creak");
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
     if (ctx.earn && ctx.earn.first) ctx.earn.first(b.first || "bench", b.firstText || "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)
@@ -197,7 +198,10 @@ export const footF = () => ctx.foot.debug && ctx.foot.debug.F;
 export { U };
 /** A short use: she steps to c's spot (c.x, c.z), turns to the thing (c.px, c.pz), plays gesture `g` at `at` s (others see a
  *  pose: 13 toss · 14 lean · else 12 reach), holds `dur` s. `beat(t, obj)` every frame, `end(obj)` once (obj null = cut short). */
-export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, beat, end }) {
+/** The shared table (features/usables › KINDS): a kind's pose code + its sound cue, indoors and out the same. */
+export const kindOf = k => (k && ctx.usables && ctx.usables.KINDS && ctx.usables.KINDS[k]) || null;
+export function cue(name) { try { if (name && ctx.usables && ctx.usables.sound) ctx.usables.sound(name); } catch (e) { /* no audio */ } }
+export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, kind = null, beat, end }) {
     const F = footF(), P = F && F.lulu;
     if (!P) return false;
     U.busy = true;
@@ -210,7 +214,7 @@ export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, cod
             o.position.x += (c.x - o.position.x) * Math.min(1, dt * 7); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 7);
             let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
             o.rotation.y += dy * Math.min(1, dt * 9);
-            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); pose(code != null ? code : g === "toss" ? 13 : 12); }
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); const K = kindOf(kind); pose(code != null ? code : K && K.pose ? K.pose : g === "toss" ? 13 : 12); if (K) cue(K.sound); }
             P.update(dt, { talk: talk && t > at, stop: t < at, cheer: cheer && t > cheer });
             if (beat) beat(t, o, dt);
             F.pos.set(o.position.x, 0, o.position.z);
