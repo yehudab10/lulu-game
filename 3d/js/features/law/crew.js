@@ -300,7 +300,8 @@ function tick(dt) {
         if (chasingNow() || opted || CUSTODY.has(ctx.state)) {
             C.adopted = c.n; C.busted = 0;
             const m = mates(c);
-            H.toast(`🔗 PARTNERS IN CRIME — you & ${names(m)}${c.why ? ` · ${c.why}` : ""}: one wanted level`, "gold", { prio: 3, key: "crew" });
+            // (a crime for two that just paid already said "partners now" — one pop-up, not two; ci/crimefix)
+            if (!(ctx.partners && ctx.partners.recentJob && ctx.partners.recentJob())) H.toast(`🔗 PARTNERS IN CRIME — you & ${names(m)}${c.why ? ` · ${c.why}` : ""}: one wanted level`, "gold", { prio: 3, key: "crew" });
             emit("law:crewFormed", { n: c.n, ps: c.ps.slice(), why: c.why, mates: m });
             emit("stat", { id: "crewFormed", n: 1 });
         } else { C.refused.add(c.n); P().sendEvent("pzx", c.n); }

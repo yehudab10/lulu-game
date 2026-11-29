@@ -17,7 +17,7 @@ import { CHARGES } from "./data.js";
 const K = TUNE.cart;
 export const CART = { obj: null, home: null, geos: [], ride: null, spotRm: null, awayT: 0, rides: 0 };
 
-function makeCart() {
+export function makeCart(geos = CART.geos) {
     const wire = "#B0BEC5", red = "#E53935", dark = "#37474F";
     const parts = [
         // the basket (a hollow box from 5 slabs) + the child seat flap
@@ -44,7 +44,7 @@ function makeCart() {
         { w: 0.4, h: 0.16, d: 0.02, x: 0, y: 0.74, z: 0.475, color: "#FFEB3B" },
     ];
     const g = new THREE.Group();
-    g.add(bakeBoxes(parts, CART.geos));
+    g.add(bakeBoxes(parts, geos));
     g.name = "crimeCart";
     return g;
 }

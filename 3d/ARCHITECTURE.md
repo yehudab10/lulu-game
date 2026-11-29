@@ -457,7 +457,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   kind, start, length, or none (12 %) — seeded from its place + time block; `nextWorldZone` picks the next one past the built
   road). The zone's set pieces get a seeded `rand` (`startWorkZone(s0, s1, rand)`: the work zone's closed lanes alternate the
   same way for everyone — the shared cars merge through the same open lane; the gas station's side, the parked roller). A zone
-  planned before she went online plays out first. The road's other set pieces that stop traffic are world-plan BIG slots too
+  planned before she went online plays out first. The zones' CROWDS too (shared everything): road workers crossing a
+  work zone, kids crossing a school zone, tipsy walkers along the bar district are world-plan smalls (`party.js`
+  `smallsAt` › `zc:` via `zones.js` `worldZoneAt`) — the same people at the same lap metres for everyone; the scheduler's
+  own stand down online. The road's other set pieces that stop traffic are world-plan BIG slots too
   (`roadevents/party.js` › `BIG`): 🎉 a parade / marathon (its kind seeded), 🚌 a stopped school bus (whether Dina's on it,
   seeded), 🦺 a crossing guard — so the shared cars wait at the same ones for everyone; the scheduler leaves them alone
   online (`PLANNED`).
@@ -2475,6 +2478,40 @@ inside roles run to the driver's car and ✋ HOP IN — openworld/ride.js, one p
 inside the bank the same two lines under the room's name — `.heist-room`): what we're doing, my part, each friend's
 part, who we're waiting for. ❚❚ › Leave the bank job (`hjl`) any time; nobody left = it's off for the leader too.
 The vault's own invitation (in the lobby, `INVITE_S`) still works for friends standing there. Test `bankjob`.
+
+**Robberies in the shared world (heist/public.js, ci/crimefix):** out in EVERYONE (not a 🎉 party — that's heist/party.js)
+a town robbery is still one player's, but the relay's claims (`ctx.mp.claim`, MULTIPLAYER.md › Step 4) referee who's
+first. `rob:<town>:<spot>` = one robber per place: the player whose robbery it is TAKES it when it's staged (refused →
+it quietly never starts; `townSpot` skips a place someone else holds), HOLDS it every ~40 s (≤ 3 min), drops it at the end;
+`d = { k: "npc" | "job", t, s, id, pot, h }` — `h: 1` once she's rammed / tackled it herself. Lulu's own 💰 heist takes the
+same key for the bank ("Someone's already robbing this one — come back in a few minutes."). `catch:<town>:<spot>:<id>` =
+the first catcher, ONE take (her own catch takes it too before it pays; refused → "Someone already caught him."). The
+robber (`heist_robber`, `showMine` source) and the getaway car (`heist_getaway`) ride on her update as puppets; a stranger
+in the same town reads the live claims (late arrivals included) → the chip + beacon, ✋ TACKLE the robber puppet or pass
+through the getaway puppet at speed 3× = a ram. Pay: her own catch = today's foil; a stranger's = ⅔ of the pot to the
+catcher (all of it if she never touched it, ≤ `PUB.catchDay` paid catches a real day) + ⅓ to her only if she helped —
+never more than the pot, never × bystanders. Claims off (the flag, offline, a party) → every call is null → today's
+robbery. Test `robpublic` (three pages on the local relay).
+
+**Town crimes with friends around (crime/show.js, ci/crimefix):** crime's `live()` also runs in a 🎉 party's Road Trip /
+Free Roam in the world (never while a party game she's in is on). Each crime is the business of whoever started it — her
+screen, her caps (`payCapped`), her charges (`footCrime`); a friend who watches earns nothing and is never charged (law's
+crew only ever adopts a screen whose own player is in trouble), unless they do one TOGETHER (features/partners). What
+moves (the 🛒 cart she rides, the 📦 porch pirate near her) is shown: to strangers via `ctx.mp.showMine("crime_cart" /
+"crime_pirate")`, to party friends (the party sends no `d.ec`) via `d.x.cs` = ≤ 3 × [code, x×10, z×10, h×100], drawn by
+show.js. Test `crimecar` › 5.
+
+**The street's crime, the same for everyone there (crime/sync.js, ci/crimefix):** what isn't anybody's doing runs on a common
+clock + seed — online with no group the WORLD's (town/shared.js: the world seed, `ctx.worldClock`), in a 🎉 party's Road
+Trip / Free Roam the PARTY's (`ctx.party.h01` / `clock()`), solo / offline each piece's own timers as before — 0 messages:
+the three-cup table's idle shuffle + Berel's "wins" (`monte.js` › `idleTick(t)`; her own game at the table stays hers),
+Reb Getzel's turns to argue about the kichel = the same window to swipe (`herring.js` › `lookAt(t)`; caught = he watches
+HER for 6 s on her screen only), the porch pirate = a slot per DOOR (`porch.js` › `slotAt(key, t)`: every `slot` s,
+staggered per door, on with chance `slotP`, seen up to `late` s in; his walk + run follow the clock, his way down the
+street is the slot's; no per-run cap — the pay keeps its per-day one). A REPORTED table stays packed up for everyone
+there for `foldMins` (`ctx.roomMemory.remember("cups:<town>", "folded")` — one room note; a screen that gets it folds
+him up and he walks off), and when it runs out every screen with the record sees Yanky set it back up (`onRestore`);
+a table folded because a cop's in sight stays that screen's own. Test `crimeshare` (two strangers, local relay).
 
 **The car-care row (carcare, `features/carcare` — ci/carcare, roadmap 43 b):** 🧽 storefronts keeps Midwood's Coney Island
 Ave row + both Minivan Washes for us (`NAMED` rows with `reserved: "carcare"`); on the way into a town carcare CLAIMS the

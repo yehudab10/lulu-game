@@ -119,6 +119,8 @@ function scheduler(dt) {
         else T.dozer = inC ? rnd(3, 6) : rnd(10, 18);
     }
     // zone crowds: road workers, kids crossing, tipsy patrons; nitro cans at the gas station
+    // (online the zone's crowd comes from the world plan — party.js smallsAt: the same people for everyone)
+    if (W) return;
     if (zone === "construction" && t > 8 && Math.random() < dt * 0.5) sp("pedestrian", { kind: "worker", cross: true });
     if (zone === "construction" && Math.random() < dt * 0.4) sp("cone");
     if (school && t > 5 && Math.random() < dt * 0.35) sp("pedestrian", { kind: "kid", cross: true });

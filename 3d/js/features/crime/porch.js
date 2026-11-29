@@ -15,9 +15,10 @@ import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble,
     walking, onFoot, live, chasing, luluPos } from "./common.js";
 import { CHARGES } from "./data.js";
 import { sendCop } from "./street.js";
+import { mode as syncMode, now as syncNow, h01 } from "./sync.js";
 
 const K = TUNE.porch, M = LINES.porch;
-export const PORCH = { E: null, nextT: K.firstAfter, n: 0, geos: [], spotRm: [], anchors: [] };
+export const PORCH = { E: null, nextT: K.firstAfter, n: 0, geos: [], spotRm: [], anchors: [], seen: new Set(), shT: 0 };
 const tmp = {};
 
 /** The household at a door — ci/homelife's stable id + family name when it's there (ctx.homes.householdAt), else the door's
@@ -60,11 +61,37 @@ export function dropPorch() {
 export function porchTick(dt, on) {
     const E = PORCH.E;
     if (E) { tick(dt, E); return; }
+    if (syncMode()) { sharedSched(dt, on); return; }
     if (!on || PORCH.n >= K.perRun || !walking() || chasing() || ctx.dialogOpen || ctx.engaged()) return;
     PORCH.nextT -= dt;
     if (PORCH.nextT > 0) return;
     PORCH.nextT = K.gap[0] + Math.random() * (K.gap[1] - K.gap[0]);
     spawn();
+}
+
+/** 🌍 Shared (sync.js): no timer of her own — a door near her whose slot is on RIGHT NOW (a few seconds in at most).
+ *  (no per-run cap here: whether he shows up isn't hers to ration — what he pays is, per real day) */
+function sharedSched(dt, on) {
+    if ((PORCH.shT -= dt) > 0) return;
+    PORCH.shT = 0.5;
+    if (!on || !walking() || chasing() || ctx.dialogOpen || ctx.engaged() || !ctx.homes || !ctx.homes.homes) return;
+    const t = syncNow(), lp = luluPos();
+    if (t == null) return;
+    for (const h of ctx.homes.homes()) {
+        const d = Math.hypot(h.ap.x - lp.x, h.ap.z - lp.z);
+        if (d < K.doorMin || d > K.doorMax) continue;
+        const sl = slotAt(h.key, t);
+        if (!sl.on || t - sl.start > K.late || PORCH.seen.has(sl.id) || !livedIn(h)) continue;
+        PORCH.seen.add(sl.id);
+        if (PORCH.seen.size > 200) PORCH.seen.clear();
+        spawn({ home: h, sh: sl });
+        return;
+    }
+}
+/** Door `key`'s slot at world time t: { on, start, n, dir, id }. */
+export function slotAt(key, t) {
+    const k = "porch:" + key, off = h01(k, -1) * K.slot, n = Math.floor((t + off) / K.slot);
+    return { on: h01(k, n) < K.slotP, start: n * K.slot - off, n, dir: h01(k, n + 0.5) < 0.5 ? -1 : 1, id: key + "#" + n };
 }
 
 function makeBox() {
@@ -80,7 +107,7 @@ export async function spawn(opts = {}) {
     if (PORCH.E || !ctx.homes || !ctx.homes.homes) return false;
     const lp = luluPos();
     const doors = ctx.homes.homes().filter(h => { const d = Math.hypot(h.ap.x - lp.x, h.ap.z - lp.z); return d > K.doorMin && d < K.doorMax && livedIn(h); });
-    const h = opts.i != null ? ctx.homes.homes().find(x => x.i === opts.i) : doors[Math.floor(Math.random() * doors.length)];
+    const h = opts.home || (opts.i != null ? ctx.homes.homes().find(x => x.i === opts.i) : doors[Math.floor(Math.random() * doors.length)]);
     if (!h) { log("porch", { phase: "noDoor" }); return false; }
     PORCH.E = { loading: true };
     await need(["uw_pickpocket", "npcMan"]);
@@ -95,16 +122,18 @@ export async function spawn(opts = {}) {
     const anchor = new THREE.Object3D();
     anchor.position.set(h.ap.x, 1.8, h.ap.z);
     ctx.scene.add(anchor);
-    const E = PORCH.E = { home: h, p, box, anchor, phase: "approach", t: 0, pt: 0, x: h.ap.x, z: h.ap.z, s: 0, d: 0, dir: 1, runT: 0, result: "", fam: famOf(h), shomer: null };
+    const E = PORCH.E = { home: h, p, box, anchor, phase: "approach", t: 0, pt: 0, x: h.ap.x, z: h.ap.z, s: 0, d: 0, dir: 1, runT: 0, result: "", fam: famOf(h), shomer: null, sh: opts.sh || null };
     PORCH.n++;
     PORCH.spotRm.push(ctx.foot.addSpot(tackleSpot), ctx.foot.addSpot(boxSpot), ctx.foot.addSpot(returnSpot));
     stat("crimePorchPirates");
-    log("porch", { phase: "spawn", key: h.key, fam: E.fam });
+    log("porch", { phase: "spawn", key: h.key, fam: E.fam, shared: !!E.sh });
     return true;
 }
 
 function tick(dt, E) {
     if (E.loading) return;
+    // 🌍 shared: his clock is the world's — a screen that arrived a little late catches up (a few frames), never runs ahead
+    if (E.sh && E.phase !== "tackled" && E.phase !== "held") { const t = syncNow(); if (t != null) dt = Math.max(0, Math.min(0.25, t - E.sh.start - E.t)); }
     E.t += dt; E.pt += dt;
     const p = E.p, road = ctx.world.road, lp = luluPos();
     switch (E.phase) {
@@ -118,7 +147,7 @@ function tick(dt, E) {
                 road.nearest(E.x, E.z, undefined, tmp);
                 const ls = road.nearest(lp.x, lp.z, tmp.s, {}).s;
                 E.s = tmp.s; E.d = Math.sign(tmp.d || 1) * (Math.abs(tmp.d) > 0 ? Math.min(Math.abs(tmp.d), (tmp.street ? tmp.street.walk - 1 : 9)) : 8);
-                E.dir = Math.sign(tmp.s - ls) || 1;
+                E.dir = E.sh ? E.sh.dir : Math.sign(tmp.s - ls) || 1;      // (shared: the slot's way, the same for everyone)
                 bubble(pick(M.grab), p.obj, { y: 2.2, cls: "angry", dur: 2.2 });
                 const near = Math.hypot(lp.x - E.x, lp.z - E.z) < 50;
                 if (near) { bubble(M.spotted, E.anchor, { y: 0.4, cls: "nice", dur: 2.2 }); lulu(pick(M.lulu), true); }
