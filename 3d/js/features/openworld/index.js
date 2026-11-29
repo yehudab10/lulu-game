@@ -28,6 +28,7 @@
 //    A.g = the game (host state) · reliable events: owg (start) owf (finish) owb (bust)
 //    owd (delivered) owk (kugel pass) owp (snap) · party:bc "k" keys "c-1:i" = town coins
 // ─────────────────────────────────────────────────────────────────────────
+import { current as roomNow } from "../interiors/engine.js";
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -203,16 +204,34 @@ function lightJoin(A) {
     if (ctx.party.isHost) return true;
     const t = findFriend(A);
     if (!t) return false;
-    if (onFoot() && ctx.foot.drive) { const p = ctx.foot.pos; try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[openworld] join: back in her car", e); } }
-    if (t.zone) { warpTo(t, t.foot ? 8 : 14); if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
-    else { warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22); if (t.foot) afterWarp(() => joinOnFoot(t)); }
+    if (!goToFriend(t)) return false;
     H.toast(`👯 You're with ${HUD.esc(nameOf(t.uid))}`, "pink", { prio: 2 });
     return true;
 }
-/** The friend I joined is walking: climb out beside them (a parked car behind her, like any walk). */
+/** 👯 Take her to friend t WHATEVER SHE'S DOING (ci/friendsfix — the owner: "having to be on a car to join a friend, from
+ *  both sides"): out of a room first (its own door); on foot → into her own car for the cut (a warp moves a car — the
+ *  dissolve hides it); she arrives ON FOOT beside the friend when the friend is walking / indoors (no climb-out scene),
+ *  in her car just behind when the friend drives. → true once on her way, false = not yet (the caller tries again). */
+let roomOutAt = 0;
+function goToFriend(t) {
+    if (ctx.state === "interior") {
+        if (performance.now() - roomOutAt > 4000) { roomOutAt = performance.now(); const r = roomNow(); try { if (r && r.leave) r.leave(); } catch (e) { console.error("[openworld] out of the room", e); } }
+        return false;
+    }
+    if (ctx.state !== "playing" && ctx.state !== "footRun") return false;
+    if (onFoot()) {
+        if (ctx.foot.phase && ctx.foot.phase !== "walk") return false;
+        if (ctx.foot.drive) { const p = ctx.foot.pos; try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[openworld] join: her car for the cut", e); } }
+        if (onFoot()) return false;
+    }
+    if (t.zone) { if (!warpTo(t, t.foot ? 8 : 14)) return false; if (t.foot) afterWarp(() => joinOnFoot(t), t.zone); }
+    else { if (!warpTo({ zone: "", s: t.s, d: t.d }, t.foot ? 10 : 22)) return false; if (t.foot) afterWarp(() => joinOnFoot(t)); }
+    return true;
+}
+/** The friend I joined is walking: she's on her feet beside them (no climb-out scene — the cut already moved her). */
 function joinOnFoot(t) {
     if (!ctx.foot || !ctx.foot.start || ctx.state !== "playing" || onFoot()) return;
-    try { ctx.foot.start("droveOff", { line: `There's ${nameOf(t.uid)}! 👋` }); } catch (e) { console.error("[openworld] join on foot", e); }
+    try { ctx.foot.start("droveOff", { line: `There's ${nameOf(t.uid)}! 👋`, noIntro: true }); } catch (e) { console.error("[openworld] join on foot", e); }
     besideFriend(t.uid);
 }
 /** Out of her car: if the friend is off the street (her porch, a lot), walk-cut right beside them — the first surely
@@ -320,11 +339,16 @@ function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 
 function warpToFriend(uid, quiet = false) {
     const p = roam() && members().includes(uid) ? ctx.party.peer(uid) : null;
     if (!p || !p.samples || !p.samples.length) { H.toast("📶 Can't see where they are yet", "red"); return false; }
-    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p);
-    const at = z ? { zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw } : { zone: "", s: sm.s, d: sm.d };
-    const ok = warpTo(at, 12);
-    if (ok && !quiet) { H.toast(`🚀 Caught up with ${nameOf(uid)}!`, "pink"); emit("stat", { id: "owWarps", n: 1 }); }
-    return ok;
+    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f));
+    const t = z ? { uid, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, foot } : { uid, zone: "", s: sm.s, d: sm.d, foot };
+    // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
+    const said = () => { if (!quiet) { H.toast(`🚀 Caught up with ${nameOf(uid)}!`, "pink"); emit("stat", { id: "owWarps", n: 1 }); } };
+    if (goToFriend(t)) { said(); return true; }
+    if (ctx.state !== "interior") return false;
+    let n = 0;
+    const retry = () => { if (++n > 40 || !roam()) return; if (goToFriend(t)) said(); else setTimeout(retry, 200); };
+    setTimeout(retry, 200);
+    return true;
 }
 
 // ── zones: entering / leaving a town ─────────────────────────────────────

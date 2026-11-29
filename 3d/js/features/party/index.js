@@ -91,7 +91,8 @@ const inPartyRun = () => N.want && ctx.G.mode === "party";
 // no party run, no reseed — her hearts, coins, car, errand, cops, the ER as when alone; her friends drawn in her world.
 // Joining = a teleport to the friend (openworld's roam lightJoin), leaving = she stays where she is. Only an opt-in GAME
 // (race, dash, cop tag, road trip) still starts a party run with its own shared world + rules.
-const openRun = () => !!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && (ctx.state === "playing" || ctx.state === "footRun");
+// (ci/friendsfix: inside a room is still her run — joining / hosting from a shop or a house threw her to the lobby)
+const openRun = () => !!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && (ctx.state === "playing" || ctx.state === "footRun" || ctx.state === "interior");
 const lightRoam = () => N.want && !!N.A && N.A.k === "roam" && !!ctx.G && ctx.G.mode === "cruise";
 const driving = () => N.want && (ctx.state === "partyGrid" || ctx.state === "partyWait" || (ctx.state === "playing" && ctx.G.mode === "party"));
 const tripEnd = () => { try { if (ctx.journey && ctx.journey.stopS) return ctx.journey.stopS(0); } catch (e) { /* fall back */ } return 4800; };
@@ -2025,6 +2026,28 @@ on("party:player", e => {
     if (e.joined && performance.now() - N.connectedAt > 1500) H.toast(`🎉 ${nm(e.uid || e.p.uid)} joined`, "pink", { prio: 1, key: "party:roster" });
     else if (e.back && e.p.saidBye) { e.p.saidBye = false; H.toast(`📶 ${nm(e.uid || e.p.uid)} is back`, "pink", { prio: 1, key: "party:roster" }); }
 });
+/** 👯 NO GHOST GROUP (ci/friendsfix; the owner, 2026-11-29: "a friend goes to lobby and comes back … still in a party with
+ *  no one, and the friend isn't seeable again until leaving the party"): a group that HAD friends in it (or one she joined —
+ *  a friend's link / code / a reload's rejoin, N.expect) and is down to just her for SOLO_MS dissolves by itself — on her
+ *  own run she stays right where she is (ctx.group.leave), back in the everyone world where her friends can see her and
+ *  join her again. A host still waiting for her first friend is left alone. One quiet line, no pop-up. */
+const SOLO_MS = 15000;
+const SOLO = { since: 0 };
+function soloTick() {
+    if (!N.want || !N.connected) { SOLO.since = 0; return; }
+    const n = NET.members().length;
+    if (n >= 2) { N.expect = true; SOLO.since = 0; return; }
+    if (!N.expect || !(N.A && N.A.k === "roam")) { SOLO.since = 0; return; }   // (a game ends its own way; a host waits)
+    const t = performance.now();
+    if (!SOLO.since) { SOLO.since = t; return; }
+    if (t - SOLO.since < SOLO_MS) return;
+    SOLO.since = 0;
+    const own = openRun() || ctx.state === "interior";
+    if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
+    H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
+    emit("party:dissolved", { why: "alone" });
+}
+setInterval(() => { try { soloTick(); } catch (e) { console.error("[party] solo", e); } }, 1000);
 /** A dropped socket usually comes straight back: only say goodbye after 5 s. */
 function farewells() {
     const t = performance.now();

@@ -47,7 +47,8 @@ export function byMp(id) {
 }
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
 /** Out in the open world (where a friend can land next to her). */
-const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun") && !ctx.dialogOpen; };
+// (ci/friendsfix: inside a room counts — a friend in a shop / a house answered "busy" and nobody could join her)
+const inWorld = () => { const d = ctx.states[ctx.state] || {}; return !!(d.driving || ctx.state === "footRun" || ctx.state === "interior") && !ctx.dialogOpen; };
 
 // ── my doorbell ───────────────────────────────────────────────────────────
 export function bellWanted() { return !S.hidden && S.list.length > 0 && !dinaMode() && !!(ctx.mp && ctx.mp.allowed); }

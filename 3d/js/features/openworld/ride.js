@@ -41,7 +41,14 @@ export function seatOf(uid) {
 }
 export function startRide(uid) {
     if (!roam() || RIDE.uid || !uid || uid === E.me()) return "Can't hop in right now";
-    if (ctx.foot && ctx.foot.active) return "Get back in a car first 🚗";
+    // (ci/friendsfix — the owner: "having to be on a car to join a friend": on foot she just hops in; her own car comes
+    //  along out of sight — the same as joining a friend — and is beside the driver when she hops out)
+    if (ctx.foot && ctx.foot.active) {
+        if (ctx.state !== "footRun" || (ctx.foot.phase && ctx.foot.phase !== "walk") || !ctx.foot.drive) return "Can't hop in right now";
+        const p = ctx.foot.pos;
+        try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[ride] on foot → seat", e); }
+        if (ctx.foot.active) return "Can't hop in right now";
+    }
     const taken = seatOf(uid);
     if (taken && taken !== E.me()) return `💺 Seat's taken — ${E.nameOf(taken)} called shotgun`;
     const dp = ctx.party.peer(uid);
