@@ -14,6 +14,7 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { SHIFT, SHIFTS } from "./data.js";
+import { fams } from "./common.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -147,7 +148,7 @@ export function start(id) {
 function target(cur = SH.cur) {
     if (!cur) return null;
     const S = SHIFTS[cur.id];
-    if (S.kind === "doors") { const t = cur.targets[cur.n]; return t ? { x: t.x, z: t.z, label: `${t.name}s' door` } : null; }
+    if (S.kind === "doors") { const t = cur.targets[cur.n]; return t ? { x: t.x, z: t.z, label: `the ${fams(t.name)}' door` } : null; }
     return cur.carrying ? { x: cur.door.x, z: cur.door.z, label: "the shop door" } : { x: cur.truck.x, z: cur.truck.z, label: "the truck" };
 }
 function end(why) {
@@ -214,7 +215,7 @@ function callout() {
     for (const [id, s] of SH.signs) {
         if (L.called.includes(id) || !left(id) || Math.hypot(s.at.x - p.x, s.at.z - p.z) > SHIFT.callout) continue;
         L.called.push(id); saveSoon();
-        ctx.foot.say(s.g.children[1] || s.g, `${SHIFTS[id].emoji} ${SHIFT.calls[Math.floor(Math.random() * SHIFT.calls.length)]}`, 3.2);
+        s.pulse = 4;                        // (a silent cue: the board bounces + glints — no bubble, no toast)
         emit("earn:callout", { id });
         return;
     }
@@ -224,6 +225,13 @@ hook("hud", dt => {
     const tid = live() && inTown() ? townId() : null;
     if (tid !== SH.town) { if (tid) buildSigns(); else dropSigns(); }
     const cur = SH.cur;
+    for (const sg of SH.signs.values()) if (sg.pulse > 0) {
+        sg.pulse -= dt;
+        const k = sg.pulse > 0 ? 1 + 0.14 * Math.abs(Math.sin(sg.pulse * 7)) : 1;
+        sg.g.scale.set(k, k, k);
+        if (!sg.glint) { sg.glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: "#FFD54F" })); sg.glint.position.set(0.5, 1.6, 0); sg.g.add(sg.glint); }
+        sg.glint.visible = sg.pulse > 0; sg.glint.rotation.y += dt * 6;
+    }
     if (!cur) { callout(); return; }
     const S = SHIFTS[cur.id];
     if (!live()) return void end(null);
@@ -279,5 +287,15 @@ JOB_EXTRAS.push({
 ctx.earnShifts = {
     get cur() { const c = SH.cur; return c ? { id: c.id, n: c.n, of: SHIFTS[c.id].n, t: c.t, carrying: c.carrying, target: target(c) } : null; },
     left, start, offer,
+    /** The nearest HELP WANTED board in the town she's in with a shift left today: { id, x, z, emoji, name } | null
+     *  (features/day points Ima's "side job" at it while she's in town). */
+    nearest(p = null) {
+        if (!live() || !left()) return null;
+        const q = p || (onFoot() ? ctx.foot.pos : ctx.car && ctx.car.pos);
+        if (!q) return null;
+        let best = null, bd = 1e9;
+        for (const [id, sg] of SH.signs) { if (!left(id)) continue; const d = Math.hypot(sg.at.x - q.x, sg.at.z - q.z); if (d < bd) { bd = d; best = { id, x: sg.at.x, z: sg.at.z, emoji: SHIFTS[id].emoji, name: SHIFTS[id].name }; } }
+        return best;
+    },
     debug: { SH, ledger, signAt, end, nearSign, buildSigns },
 };

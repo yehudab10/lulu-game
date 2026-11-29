@@ -13,7 +13,7 @@ import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { LOST, CREW, PHOTO, FAMILY } from "./data.js";
-import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey } from "./common.js";
+import { dayLedger, live, inTown, townId, onFoot, busy, dist, chip, dayKey, fams } from "./common.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -62,7 +62,7 @@ const lfSpot = {
         const it = LF.item; if (!it) return;
         LF.carry = { emoji: it.emoji, name: it.name, owner: it.owner, town: townId() };
         lfDrop();
-        say(luluObj(), `Someone's ${it.name}… there's an address inside. The ${it.owner.fam}s.`);
+        say(luluObj(), `Someone's ${it.name}… there's an address inside. The ${fams(it.owner.fam)}.`);
     },
 };
 function lfTick(dt) {
@@ -71,11 +71,11 @@ function lfTick(dt) {
         if (!ok || townId() !== LF.carry.town) { LF.carry = null; hideBeacon("earn:lf"); chip(LF.c, "lost", "👛", null); return; }
         const o = LF.carry.owner, p = onFoot() ? ctx.foot.pos : ctx.car.pos, m = Math.hypot(o.x - p.x, o.z - p.z);
         beacon("earn:lf", o.x, o.z, "#FFCA28", 1.0, 14);
-        chip(LF.c, "lost", LF.carry.emoji, `${LF.carry.emoji} The ${o.fam}s' ${LF.carry.name}<small>${dist(m)}</small>`);
+        chip(LF.c, "lost", LF.carry.emoji, `${LF.carry.emoji} The ${fams(o.fam)}' ${LF.carry.name}<small>${dist(m)}</small>`);
         if (onFoot() && m < LOST.reach) {
             const c = LF.carry; LF.carry = null; hideBeacon("earn:lf"); chip(LF.c, "lost", "👛", null);
             say(luluObj(), `"${pick(LOST.thanks)}"`, 3);
-            paid("lf", rint(LOST.pay[0], LOST.pay[1]), "lost", `${c.emoji} The ${o.fam}s got their ${c.name} back.`);
+            paid("lf", rint(LOST.pay[0], LOST.pay[1]), "lost", `${c.emoji} The ${fams(o.fam)} got their ${c.name} back.`);
         }
         return;
     }

@@ -452,6 +452,8 @@ function tapOk(e) {
 window.addEventListener("pointerdown", e => { TAP.x = e.clientX; TAP.y = e.clientY; TAP.t = performance.now(); TAP.id = e.pointerId; }, true);
 window.addEventListener("pointerup", e => {
     if (e.pointerId !== TAP.id || performance.now() - TAP.t > 350 || Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) > 12 || !tapOk(e)) return;
+    // (ci/friendsfix: a tap on a FRIEND's car she's standing beside → ride with her — features/together; else the driver card)
+    if (ctx.together && ctx.together.tapCar && ctx.together.tapCar(e)) return;
     const id = ghostAt(e.clientX, e.clientY), p = id && MP.peers[id];
     if (!p || !ctx.phone || !ctx.phone.openPhone) return;
     ctx.phone.openPhone("nearby", { driver: p.id || id, name: p.name });   // (the relay id — in place mode the key is "S:…")

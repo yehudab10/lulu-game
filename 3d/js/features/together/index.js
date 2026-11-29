@@ -27,6 +27,7 @@ import * as MAP from "./map.js";
 import * as ROOMS from "./rooms.js";
 import * as OUT from "./outside.js";
 import { hopDebug } from "./car.js";
+import { tapCar, rideDebug } from "./hopfriend.js";
 
 const S = store("together", { pointers: true, dests: 0, met: 0 });
 const T = { dest: "", destT: 0, metT: 0, door: null, list: [], listT: 0 };
@@ -128,4 +129,6 @@ const SVC = {
     shared: () => Object.keys(ROOMS.SHARED), notShared: () => Object.assign({}, ROOMS.NOT_SHARED),
     debug: { T, S, hop: () => hopDebug(), room: () => ROOMS.debug(), stepping: () => OUT.stepping(), mapDots: () => MAP.dots(), pointers: () => PTR.debug(), avoid: () => PTR.avoidRects(), tick: dt => tick(dt || 1 / 30) },
 };
+SVC.tapCar = e => tapCar(e);             // (multiplayer's tap handler: a tap on a friend's car beside her → ride with her)
+SVC.debug.ride = rideDebug;
 ctx.together = SVC;

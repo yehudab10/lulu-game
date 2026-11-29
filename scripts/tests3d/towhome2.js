@@ -8,7 +8,7 @@ let relay = null;
 const PORT = 27000 + ((process.pid + 23) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
 const Q = url => `&enable=multiplayer,impound,cars,repairs,cityhall,town,foot,law,places,community,phone,pins,world&mpurl=${encodeURIComponent(url)}`;
-const S = `ctx.mp._debug`;
+const S = `ctx.mp._debug`, LAP = 16000;
 const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`;
 
 module.exports = {
@@ -85,4 +85,26 @@ async function body(t, pages) {
   await A.until(`ctx.cars.debug.rec("purple").kind === "left"`, "A: the car is down", 30000);
   const gone = await B.until(`!ctx.mp.encDebug().some(e => /^tow_/.test(e.kind))`, "B: the truck's gone from B's screen after it leaves", 40000);
   t.check("B: Tuvia's truck leaves B's screen when it leaves A's", gone);
+
+  // ── A LAP APART (ci/lapkeys): B in "the same" Lakewood one lap round (~16 km off in world x / z). A tow record is kept in
+  //    the town's own frame, so with the same record (the shared notes' shape) B stages the truck at the SAME kerb ──
+  await B.game(`(() => { if (ctx.town.active) ctx.town.leave("reset"); const e0 = ctx.town.exitOf("lakewood"); return ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood", e0 + ${LAP} - 100), speed: 0 }); })()`);
+  if (!await B.until(`ctx.town.active && ctx.town.id === "lakewood"`, "B: in Lakewood a lap round", 60000)) return;
+  const rec = await t.L(`import("./js/features/impound/tow.js").then(m => { const ctx = __lulu3d.ctx, t = ctx.repairs.now(); return { kind: "towbring", key: "towbring:lap:" + Math.round(t), since: t - 2000, until: t + 14000, at: m.shareAt(ctx.impound.dropSpot()), data: { skin: "purple" } }; })`);
+  t.check("the record is town-local (no world x / z in it)", !!rec.at && rec.at.town === "lakewood" && rec.at.lx != null && rec.at.x == null, JSON.stringify(rec.at));
+  const mid = rec.since + 8000;
+  await g(`(ctx.repairs.debug.R.clock = () => ${mid}, ctx.repairs.note(${JSON.stringify(rec)}), true)`);
+  // B stands at that kerb on ITS copy of the town
+  await B.game(`(() => { const T = ctx.town.debug.PL, lx = ${rec.at.lx}, lz = ${rec.at.lz}, x = T.ORIGIN.x + lx * T.COS + lz * T.SIN + 6, z = T.ORIGIN.z - lx * T.SIN + lz * T.COS; ctx.car.place(x, z, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+  await B.game(`(ctx.repairs.debug.R.clock = () => ${mid}, ctx.repairs.note(${JSON.stringify(rec)}), true)`);
+  await A.frames(20); await B.frames(20);
+  const sa = await A.until(`(s => !!(s && s.key === "${rec.key}" && s.veh && s.vehAt[2]))(ctx.repairs.scene)`, "A: the lap test truck is on A's screen", 20000);
+  const sb = await B.until(`(s => !!(s && s.key === "${rec.key}" && s.veh && s.vehAt[2]))(ctx.repairs.scene)`, "B: the same truck on B's screen, a lap round", 20000);
+  if (sa && sb) {
+    const loc = P => P.game(`(s => { const T = ctx.town.debug.PL, dx = s.vehAt[0] - T.ORIGIN.x, dz = s.vehAt[1] - T.ORIGIN.z; return { lx: dx * T.COS - dz * T.SIN, lz: dx * T.SIN + dz * T.COS, x: s.vehAt[0], z: s.vehAt[1] }; })(ctx.repairs.scene)`);
+    const la = await loc(A), lb = await loc(B);
+    const dl = Math.hypot(la.lx - lb.lx, la.lz - lb.lz), dw = Math.hypot(la.x - lb.x, la.z - lb.z);
+    t.check(`a lap apart: the truck at the same town-local kerb on both screens (${dl.toFixed(2)} m; the two copies ${(dw / 1000).toFixed(1)} km apart in world x / z)`, dl < 0.2 && dw > 5000, JSON.stringify({ la, lb }));
+  }
+  await g(`(ctx.repairs.debug.R.clock = () => 1e12 + ctx.time * 1000, true)`);
 }

@@ -75,6 +75,8 @@ module.exports = {
       // (Ima's list today has "a side job" on it — a shift ticks it)
       await g(`(() => { const D = ctx.day.debug; D.S.active = true; D.DAY.list = ["job"]; D.DAY.prog = {}; D.DAY.paid = []; return true; })()`);
       const item = await g(`ctx.day.PAY.item`);
+      const tg = await g(`ctx.day.debug.target()`);
+      t.check("📝 Ima's \"side job\" in town points at the nearest HELP WANTED board (the light column + the chip)", !!tg && tg.kind === "job" && tg.x != null && /HELP WANTED/.test(tg.label || ""), JSON.stringify(tg));
       const c0 = await coins();
       t.check("the pizza shift starts (2 houses)", await g(`${SH}.start("pizza")`));
       for (let k = 0; k < 2; k++) { const d = await g(`${SH}.cur.target`); await at(d.x, d.z); await t.frames(3); }

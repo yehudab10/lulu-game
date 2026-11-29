@@ -155,7 +155,9 @@ on("mp:status", e => {
     if (!(e && e.connected) || !cryptoOk() || !ST.S.list.length || ST.S.hidden) return;
     setTimeout(() => {
         const M = ctx.mp;
-        if (!M || !M.connected || M.room !== "lobby" || M.myId === lastLobbyId || Date.now() - lastLobbyCheck < 60000) return;
+        // (ci/friendsfix: 15 s, was 60 — back from a group both get new ids in the everyone world: for a minute nobody knew
+        //  which car was their friend's — no 👯 name, no ✋ RIDE WITH)
+        if (!M || !M.connected || M.room !== "lobby" || M.myId === lastLobbyId || Date.now() - lastLobbyCheck < 15000) return;
         lastLobbyId = M.myId; lastLobbyCheck = Date.now();
         BL.checkAll();
     }, ctx.TEST ? 300 : 2000);

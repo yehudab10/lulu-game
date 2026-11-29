@@ -56,8 +56,8 @@ export function registerRecipes(api) {
             ? [{ model: "npcMan", colors: SUIT, role: "work" }, { model: "npcMan", colors: VEST, role: "watch" }, { model: "npcWoman", role: "watch" }]
             : [{ model: "npcMan", colors: SUIT, role: "work" }],
         // (no truck: the owner walks up from down the block — the "door" is a few metres along the kerb)
-        park: (r, P) => { const pk = r.at && r.at.park; const h = pk ? pk.h : P.h; return { x: (pk ? pk.x : P.x) + Math.sin(h) * 6, z: (pk ? pk.z : P.z) + Math.cos(h) * 6, h }; },
-        spot: (r, P) => { const pk = r.at && r.at.park; return pk ? { x: pk.x - Math.cos(pk.h) * 1.6, z: pk.z + Math.sin(pk.h) * 1.6 } : { x: P.x, z: P.z }; },
+        park: (r, P) => { const pk = ctx.repairs.pt(r.at && r.at.park, r.at && r.at.town) || P; const h = pk.h; return { x: pk.x + Math.sin(h) * 6, z: pk.z + Math.cos(h) * 6, h }; },
+        spot: (r, P) => { const pk = ctx.repairs.pt(r.at && r.at.park, r.at && r.at.town); return pk ? { x: pk.x - Math.cos(pk.h) * 1.6, z: pk.z + Math.sin(pk.h) * 1.6 } : { x: P.x, z: P.z }; },
         work: (r, f) => easeParked(r.key, Math.min(1, f * 1.15)),
         fix: r => restoreParked(r.key),
         lines: {

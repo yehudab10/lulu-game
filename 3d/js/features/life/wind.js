@@ -21,7 +21,7 @@ export const WIND = {
     drift: 0.9,                             // fall: leaves drifting down per second around her
 };
 const MAX_LEAVES = 120, MAX_PILES = 36, MAX_FLYERS = 3;
-export const WS = { gustT: 12, g: null, prevail: Math.random() * Math.PI * 2, wx: 0, wz: 0, drift: 0, flyers: [], lineT: 0, readT: 0, said: new Set(), pileLine: false, gusts: 0 };
+export const WS = { gustT: 12, g: null, prevail: Math.random() * Math.PI * 2, wx: 0, wz: 0, drift: 0, flyers: [], lineT: 0, readT: 0, said: new Set(), pileLine: false, gusts: 0, wsl: -1, world: 0 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 
 // ── leaves ────────────────────────────────────────────────────────────────
@@ -172,7 +172,7 @@ const PILE_LINES = ["Couldn't resist. 🍂", "Sorry, Mr. Rosenberg!", "Who raked
 function kickPile(p, car) {
     p.kicked = 1; p.raking = false; stats.kicked++;
     // 🔧 ci/repairs: the neighbour who raked it will be out to rake it again (and say so)
-    if (p.key && ctx.repairs && ctx.enabled("repairs")) ctx.repairs.damage("leaves", p.key, { x: p.x, z: p.z, h: p.h });
+    if (p.key && ctx.repairs && ctx.enabled("repairs")) ctx.repairs.damage("leaves", p.key, p.lx != null ? { town: p.town, lx: p.lx, lz: p.lz, lh: p.lh || 0 } : { x: p.x, z: p.z, h: p.h });
     const cols = COLS.autumn, n = car ? 30 : 18;
     const bx = car ? car.vx * 0.35 : 0, bz = car ? car.vz * 0.35 : 0;
     for (let k = 0; k < n; k++) {
@@ -239,12 +239,13 @@ function ensureFlyers() {
     return flyerMesh;
 }
 let flyerNext = 0;
-export function spawnFlyer(dirX, dirZ, idx = -1, latIn = null) {
+export function spawnFlyer(dirX, dirZ, idx = -1, latIn = null, at = null) {
     if (WS.flyers.length >= MAX_FLYERS) return null;
     ensureFlyers();
     const i = idx >= 0 ? idx % FLYERS.length : (flyerNext++ + Math.floor(Math.random() * 3)) % FLYERS.length;
     const px = -dirZ, pz = dirX, lat = latIn != null ? latIn : rand(-1.6, 1.6);
-    const f = { i, x: L.x - dirX * 13 + px * lat, y: rand(1.2, 2.4), z: L.z - dirZ * 13 + pz * lat, vx: dirX * 5, vy: 0, vz: dirZ * 5, t: 0, ground: 0, life: 16,
+    const ox = at ? at.x : L.x - dirX * 13, oz = at ? at.z : L.z - dirZ * 13;
+    const f = { i, x: ox + px * lat, y: rand(1.2, 2.4), z: oz + pz * lat, vx: dirX * 5, vy: 0, vz: dirZ * 5, t: 0, ground: 0, life: 16,
         rx: rand(0, 6), ry: rand(0, 6), rz: rand(0, 6), ph: rand(0, 6), read: false };
     WS.flyers.push(f);
     stats.flyers++;
@@ -294,10 +295,44 @@ function tickFlyers(dt) {
 
 // ── gusts ─────────────────────────────────────────────────────────────────
 const where = () => L.on && (L.town || L.foot) && !/desert/.test(L.biome);
+// 🌍 shared everything (golden rule 11 (a), 0 messages): online the gusts come from the WORLD CLOCK — a 12-s slot has a
+// gust or not (the same share as the offline gaps), at the same second, from the sky's wind direction this block
+// (ctx.mp.worldSky.wind), with the same strength and the same paper flyer on the same line for everyone near — so two
+// friends on a street feel the same gust, see the same flyer tumble past and either can read it. The leaves stay each
+// screen's own handful around her (the same moment, the same direction).
+const GUST_SLOT = 12;
+const wh01 = (a, b) => { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+function worldGusts() { return !!(ctx.mp && ctx.mp.worldSky && ctx.mp.worldSky.on() && ctx.worldClock && ctx.worldClock.synced); }
+/** The world gust of slot `sl` (or null): { at (world ms), dir, peak, flyer, flyerIdx, flyerLat }. */
+export function worldGust(sl) {
+    const gap = L.season === "autumn" ? WIND.gapAutumn : WIND.gap, mean = (gap[0] + gap[1]) / 2;
+    if (wh01(0x9057, sl) >= GUST_SLOT / mean) return null;
+    let base = WS.prevail;
+    try { const w = ctx.mp.worldSky.wind(); if (w && (w[0] || w[1])) base = Math.atan2(w[0], w[1]); } catch (e) { /* (her own) */ }
+    return { at: (sl * GUST_SLOT + wh01(0x9058, sl) * (GUST_SLOT - WIND.dur)) * 1000, dir: base + (wh01(0x9059, sl) - 0.5) * 1.2,
+        peak: WIND.speed[0] + wh01(0x905A, sl) * (WIND.speed[1] - WIND.speed[0]), flyer: wh01(0x905B, sl) < WIND.flyerChance,
+        flyerIdx: Math.floor(wh01(0x905C, sl) * 1000), flyerLat: (wh01(0x905D, sl) - 0.5) * 3.2 };
+}
+function tickWorldGust() {
+    const now = ctx.worldClock.now(), sl = Math.floor(now / 1000 / GUST_SLOT);
+    if (WS.wsl === sl) return;
+    const g = worldGust(sl);
+    if (!g) { WS.wsl = sl; return; }
+    if (now < g.at) return;
+    WS.wsl = sl;
+    if (now - g.at > 2000 || WS.g) return;                  // (came back from a pause: that one's gone by)
+    // the flyer starts upwind on a line fixed in the world (8-m lanes across the wind, 26-m cells along it): everyone in
+    // the same cell sees the same paper on the same path, and it still passes within a few metres of her
+    const dx = Math.sin(g.dir), dz = Math.cos(g.dir), px = -dz, pz = dx;
+    const along = Math.floor((L.x * dx + L.z * dz) / 26) * 26 - 13, lat = Math.round((L.x * px + L.z * pz) / 8) * 8;
+    const flyer = g.flyer && L.town && L.rain < 0.15 && !L.snow;
+    gust({ dir: g.dir, peak: g.peak, flyer, flyerIdx: g.flyerIdx, flyerLat: g.flyerLat, flyerAt: { x: dx * along + px * lat, z: dz * along + pz * lat } });
+    WS.world++;
+}
 /** Start a gust now (tests / debug): its wind turns up over ~1 s, holds, dies away. */
 export function gust(opts = {}) {
     const a = opts.dir != null ? opts.dir : WS.prevail + rand(-0.6, 0.6);
-    const g = WS.g = { t: 0, dur: WIND.dur, dx: Math.sin(a), dz: Math.cos(a), peak: rand(WIND.speed[0], WIND.speed[1]) };
+    const g = WS.g = { t: 0, dur: WIND.dur, dx: Math.sin(a), dz: Math.cos(a), peak: opts.peak != null ? opts.peak : rand(WIND.speed[0], WIND.speed[1]) };
     WS.gusts++; stats.gusts++;
     ensureLeaves();
     const n = opts.leaves != null ? opts.leaves : WIND.leaves[L.season] || 0;
@@ -306,7 +341,7 @@ export function gust(opts = {}) {
         const lat = rand(-12, 12), back = rand(3, 14), y = Math.random() < 0.4 ? rand(2.5, 6) : rand(0.06, 0.6);
         addLeaf(L.x - g.dx * back + px * lat, y, L.z - g.dz * back + pz * lat, g.dx * rand(2, 4), y < 1 ? rand(0.5, 1.8) : 0, g.dz * rand(2, 4), rand(7, 11));
     }
-    if (opts.flyer || (opts.flyer == null && L.town && L.rain < 0.15 && !L.snow && Math.random() < WIND.flyerChance)) { ensureFlyers(); spawnFlyer(g.dx, g.dz, opts.flyerIdx != null ? opts.flyerIdx : -1); }
+    if (opts.flyer || (opts.flyer == null && L.town && L.rain < 0.15 && !L.snow && Math.random() < WIND.flyerChance)) { ensureFlyers(); spawnFlyer(g.dx, g.dz, opts.flyerIdx != null ? opts.flyerIdx : -1, opts.flyerLat != null ? opts.flyerLat : null, opts.flyerAt || null); }
     if (soundsOn() && !L.quiet) play("lifeGust", point(L.x - g.dx * 9, 2, L.z - g.dz * 9), { gain: rand(0.7, 1), rate: rand(0.85, 1.1) });
     emit("life:gust", { dir: a });
     return g;
@@ -321,8 +356,8 @@ export function tickWind(dt) {
         if (u >= 1) { WS.g = null; WS.wx = WS.wz = 0; }
     }
     if (where()) {
-        WS.gustT -= dt;
-        if (WS.gustT <= 0) {
+        if (worldGusts()) tickWorldGust();
+        else if ((WS.gustT -= dt) <= 0) {
             const gap = L.season === "autumn" ? WIND.gapAutumn : WIND.gap;
             WS.gustT = rand(gap[0], gap[1]);
             if (!WS.g) gust();
@@ -356,7 +391,7 @@ export function windClear() {
 }
 export function gustNow() { return WS.g ? Math.hypot(WS.wx, WS.wz) : 0; }
 export function windInfo() {
-    return { gusts: WS.gusts, gust: !!WS.g, wind: +gustNow().toFixed(1), leaves: LV.n, leavesDrawn: leafMesh ? leafMesh.count : 0, flyers: WS.flyers.length,
+    return { gusts: WS.gusts, gust: !!WS.g, wind: +gustNow().toFixed(1), leaves: LV.n, leavesDrawn: leafMesh ? leafMesh.count : 0, flyers: WS.flyers.length, world: WS.world,
         piles: livePiles.length, pilesKicked: PS.piles.filter(p => p.kicked).length, pilesVisible: !!(pileMesh && pileMesh.visible), nextGust: +WS.gustT.toFixed(1) };
 }
 /** Tests: the nearest live pile → {x, z, r, kicked} or null. */

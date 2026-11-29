@@ -8,6 +8,7 @@
 // for PETTY HERRING THEFT.
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
+import { PL, toLocal } from "../town/plan.js";
 import { PAY, TUNE, LINES, log, stat, pick, lulu, bubble, mustSee, bakeBoxes, townSpot, footCrime, payCapped, live, onFoot, luluPos, paidToday } from "./common.js";
 import { CHARGES } from "./data.js";
 import { Character } from "./street.js";
@@ -155,8 +156,9 @@ function clean() {
     // (a fresh jar on the table next time she's in town — the club always has more; 🔧 with repairs: a club member brings
     //  one out of the hall, seen)
     if (ctx.repairs && ctx.enabled("repairs") && HER.at) {
-        const a = HER.at;
-        ctx.repairs.damage("herring", herKey(), { x: a.x, z: a.z, h: a.yaw, park: { x: a.x - a.nx * 5 - a.ux * 2, z: a.z - a.nz * 5 - a.uz * 2, h: a.yaw } }, {});
+        // (town-local: the same table on every lap's copy of the town — ci/lapkeys)
+        const a = HER.at, L = (x, z, h) => { const l = toLocal(x, z, {}); return { lx: l.x, lz: l.z, lh: h - PL.ROT }; };
+        ctx.repairs.damage("herring", herKey(), Object.assign({ town: (ctx.town && ctx.town.id) || "" }, L(a.x, a.z, a.yaw), { park: L(a.x - a.nx * 5 - a.ux * 2, a.z - a.nz * 5 - a.uz * 2, a.yaw) }), {});
     }
 }
 const herKey = () => `herring:${(ctx.town && ctx.town.id) || ""}`;

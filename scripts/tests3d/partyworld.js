@@ -189,8 +189,11 @@ async function roadTrip(t, guests) {
   const s0p = await g(`ctx.car.s`);
   await g(`(ctx.paused = true, true)`);
   await hostUntil(t, `window.__pv.n > 240`, "host: paused for 8 s of frames", 120000);
-  const pv = await g(`({ min: +window.__pv.min.toFixed(2), vF: +ctx.car.vF.toFixed(2), ds: +(ctx.car.s - ${"${s0p}"}).toFixed(1), n: window.__pv.n })`.replace("${s0p}", s0p));
+  const pv = await g(`({ min: +window.__pv.min.toFixed(2), vF: +ctx.car.vF.toFixed(2), ds: +(ctx.car.s - ${"${s0p}"}).toFixed(1), n: window.__pv.n, d: +ctx.car.d.toFixed(2) })`.replace("${s0p}", s0p));
   t.check("paused in a party (the 📱 phone): the car stops and never rolls backwards", pv.min > -0.3 && Math.abs(pv.vF) < 0.6 && pv.ds > -0.5, JSON.stringify(pv));
+  // …on the SHOULDER: the shared cars run on the party clock and don't hold back behind a car stopped in a lane (a paused
+  // car in a lane was rear-ended — this check's red on slow runners)
+  t.check("…and it pulls onto the shoulder, out of the traffic lanes", Math.abs(pv.d) > 7, JSON.stringify(pv));
   await g(`(ctx.paused = false, true)`);
   // a cameo scene too (Avigail's porch) — personal, the guest carries on
   await g(`ctx.cameos.trigger("porch")`);
@@ -252,6 +255,9 @@ async function freeRoam(t, guests) {
   const hp2 = await g(`ctx.party.isHost`) ? pages[0] : A;
   await hp2.game(`ctx.party._debug.start("roam")`);
   for (const p of pages) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "roam"`, "free roam: GO", 60000)) return;
+  // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town
+  //  meanwhile raced it)
+  for (const p of pages) await p.until(`!ctx.party.joining`, "free roam: the join settled", 30000);
   for (const p of pages) await p.game(`(ctx.banter.autopilot = { d: 5.25, speed: 0 }, ctx.hustle.hold(900), true)`);
   // the long road: every kind of slot shows up, the same on both screens — and the big ones build the same
   // (each screen plans the road as features reserve their slots: on a slow runner one can still be catching up — compare

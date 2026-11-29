@@ -60,7 +60,7 @@ module.exports = {
       const me = await herXZ();
       const recd = await t.until(`(k => !!k && !!__lulu3d.ctx.repairs.get(k))(__lulu3d.ctx.impound.debug.BRG.key)`, `${label}: the truck sets off (a towbring record)`, 30000);
       if (!recd) return false;
-      const rec = await g(`(r => r && { x: r.at.x, z: r.at.z, key: r.key })(ctx.repairs.get(${I}.BRG.key))`);
+      const rec = await g(`(r => r && (P => ({ x: P.x, z: P.z, key: r.key }))(ctx.repairs.where(r, {})))(ctx.repairs.get(${I}.BRG.key))`);
       const d = Math.hypot(rec.x - me.x, rec.z - me.z);
       t.check(`${label}: it comes to where she stands (the car goes down ${d.toFixed(1)} m from her)`, d < maxM);
       await t.until(`(s => !!(s && s.key === "${rec.key}" && s.veh && s.vehAt[2]))(__lulu3d.ctx.repairs.scene)`, `${label}: the truck is on screen`, 12000);

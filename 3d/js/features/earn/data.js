@@ -46,8 +46,7 @@ export const SKIP_ROOMS = new Set(["storefront"]);
 //    kind "doors": take something to `n` lived-in front doors in this town (a beacon at each, on foot or in the car);
 //    kind "boxes": carry `n` boxes one at a time from the truck at the kerb to the door. ──
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [100, 140], reach: 3.5, carReach: 7,
-    callout: 40,          // walking past within this many metres, the board calls out once a real day (a bubble over it — no pop-up)
-    calls: ["HELP WANTED! Ask inside — it pays today.", "Need a few coins? We need a few hands!", "Short-staffed! Ten minutes of help, paid in cash."] };
+    callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
 export const SHIFTS = {
     pizza: {
         spot: "pizza", emoji: "🍕", name: "Pizza delivery shift", kind: "doors", n: 2, secs: 200, far: [60, 260],

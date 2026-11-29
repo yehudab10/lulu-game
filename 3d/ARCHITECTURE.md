@@ -555,6 +555,29 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   the same mayor open the same absurd thing, the speech and the SNIP at the same moment — the phases follow the clock (wait
   6 s · speech 7 s · snip · cut). Her ✋ (hold the other end / a photo) stays hers; her own random ones stand down online.
   0 messages.
+- **🚒 A smashed street prop, everyone's (the owner's hydrant case — golden rule 11 (d)):** online with the relay's memory on,
+  a smash (`streets/props.js` `smash`) is a room note (`shareSmash`: `{ sp: key, r: hydrant | prop, a, b, pk, at }`) → every
+  screen there gets the same repairs record (the same crew at the same time) and breaks the prop if it's built there (the
+  hydrant sprays); a chunk built later builds it broken (`ctx.repairs.broken`). 1 message a smash (the relay caps 6 a minute).
+- **🍂 Gusts + flyers on the world clock (golden rule 11 (a)):** online a 12-s slot has a gust or not (the offline gaps'
+  share), at the same second, from the sky's wind this block (`ctx.mp.worldSky.wind`), with the same strength + the same
+  paper flyer on a line fixed in the world (8-m lanes across the wind, 26-m cells along it) — `life/wind.js` `worldGust(sl)`,
+  pure. Two friends on a street feel the same gust and either can read the flyer; the leaves stay each screen's handful. 0 messages.
+- **🚨 A car alarm, heard by the players near (golden rule 11 (c)):** a bumped parked car / a fumbled hotwire sends ONE
+  reliable `alarm` event `{ a: [x, z, heading, hotwire] }` (≤ 1 per 8 s); within 90 m a stand-in at that spot runs the
+  same 5 s there — the hazards at a car's corners, the alarm, the owner's line (`life/alarm.js` `SHARE`). A few an hour.
+- **📋 World billboards (a):** online the boards come from a world seed + the chunk's place on the LAP (`party/index.js`
+  `worldBoardsTick` → `bbReserveAhead`, `ctx.party.worldBoards()`), the same joke at the same lap metre all day; banter's
+  random planner stands down (`seededBoards`), and so do its random roadside walkers (the world plan's `smallsAt` walkers are
+  everyone's). 0 messages.
+- **🔧 The underworld on the plan (a):** online Velvel's shack stands at the world plan's spots (`underworld/mechanic.js`
+  `worldShackAt(PL, k)`: ~1 a lap, the chunk's 10-min block, never in a set-piece chunk) — the deal stays hers; the
+  road-rager's extra speed trap is gone online / in a party (the plan's next trap is the cop to lead him past —
+  `badguys.js` `E.planTrap`); Krupnik's cruiser is already shown to the players near (a `d.ec` puppet). 0 messages.
+- **🐦 The sky's critters (a):** online / in a 🎉 party a flock by the road, birds on a wire and a balloon stand at the
+  plan's lap spots, built with that spot's own dice (`atmos/life.js` `skyAt(PL, k, kind)` + `PL.seeded`); a V of geese
+  crosses on the world clock's 90-s slots over a 400-m stretch. Scaring them stays each screen's own; the banner plane
+  stays hers (it flies along with HER car so she can read it). 0 messages.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
@@ -696,7 +719,15 @@ box / fence / phone booth lies there — no more shrink-out — until a city tru
 the fruit stand: its vendor) · 🚗 **parked** (a town car she shoved: its owner walks up and eases it back into its spot —
 in Midwood two neighbours watch; back in the merge at until) · 🍂 **leaves** (a burst raked pile: the neighbour rakes it
 again, complaining). Keys: street props `sp:<chunk>:<i>` (`streets/props.js`), parked cars `pk:<town>:<i>`
-(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). **Round 2** (each registered by the feature that owns
+(`town/parked.js`), leaf piles `lf:<town>:<lx>:<lz>` (`life/puddles.js`). **One town on every lap (`ci/lapkeys`):** a town
+stands where its interchange copy is — the same turn on every lap (the bends repeat), a lap's shift away (~15 km) — so
+anything shared INSIDE a town is kept in the town's own frame and placed per screen: a town record's `at` is
+`{ town, lx, lz, lh, park: { lx, lz, lh } }` (`ctx.repairs.pt(p, town)` → world on this screen; a record for a town she's
+not in is far away — never drawn, still fixed at until). Already town-local: the shared life (`town/shared.js`), the
+crowd's rings, the loop cars, door ids (`town:lx:lz`), parked-car keys, multiplayer's position in a town (an offset from
+the town's origin — right because the turn is the same on every lap). Test `scripts/tests3d/townlaps.js` (two pages a
+lap apart in Midwood: life, walkers, doors, parked spots, the drawn stranger, a repair crew — all at the same town-local
+spots; + driving in from the ramp: every minivan seen from it is a loop car right there). **Round 2** (each registered by the feature that owns
 the thing, on boot): 🛒 **cart** (`crime/cart.js`: left out in the street it no longer rolls home by itself — the shop's
 stock boy comes out of the door, rights it and wheels it home in front of him, `step`), 🅿️ **parkgone** (`repairs/
 recipes.js` + `town/parked.js` › `restoreTaken`: a parked car she drove off in leaves an empty spot — kept empty on a

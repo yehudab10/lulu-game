@@ -191,6 +191,13 @@ function target() {
         }
         return { kind: "home", s: P.s, x: P.x, z: P.z, label: "🏠 Home for dinner!" };
     }
+    // (in town with "a side job" still to do: the nearest 🕐 HELP WANTED board — ci/earn's shifts are a job, and they're right here)
+    const job = todo.find(it => it.kind === "job"), T0 = ctx.town;
+    const board = job && T0 && T0.active && ctx.earnShifts && ctx.earnShifts.nearest ? ctx.earnShifts.nearest() : null;
+    if (board) {
+        const me = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos;
+        return { kind: "job", x: board.x, z: board.z, far: Math.hypot(board.x - me.x, board.z - me.z), label: `${job.icon} ${job.text} · ${board.emoji} HELP WANTED`, it: job };
+    }
     const place = todo.find(it => it.kind === "place");
     if (place) {
         const s = nearestS(place.place);
