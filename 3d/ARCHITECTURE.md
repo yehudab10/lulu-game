@@ -2657,6 +2657,17 @@ calls / ≤ 90k triangles on the phone tier (test). Tests `yeshiva` § 9 (in at 
 screen from the door, the reaction + the hush on every fresh visit, nobody inside a table / pillar / wall / anybody — every seat,
 stander and rig, weekday + lunch) + the old sections.
 
+**The wave, seen by everyone** (ci/yeshivawave — the owner: "every single aspect is multiplayer viewable"). When she steps
+inside, `room.js › shareWave` sends ONE reliable event, `ctx.mp.event("ywave", { r: "", z: <town>, t0: <world clock ms> })`
+(the relay keeps it 20 s for late joiners). Every screen whose player is inside the same town's yeshiva and calm
+(`guestWave`: her own wave settled, no dialogue, not already watching one, the stamp ≤ 18 s old) runs the reaction for
+the NEWCOMER: `V.focus` (her published spot in the room — multiplayer's `peer.in` — or a walk in from the door) replaces
+Lulu as the point the crowd (`crowd.js`) and the walkers react to; the lobby lines, the hush, the snap into the books,
+the hum down, the mashgiach walking over to HER (his question stays the walker's — the watcher sees him ask), then the
+hum back at 17 s or when she leaves — all timed from `t0` on the world clock, so both screens hush and recover
+together. Two walking in together each run their own (the second's event is ignored mid-wave). Pays nothing. Test
+`yeshivawave` (two pages on the local relay).
+
 **Everyone in one world (ci/everyone, roadmap 11 — `features/multiplayer`):** out in the open world (driving, or on foot
 outside: `def.driving` or `footRun`) the game is **online by default**: `index.js` `ambientTick` joins the relay's EVERYONE
 room (`lobby`, the one the Classic 2D game uses; the relay caps a room at 24 → close 4001 → straight on to `lobby2` …
