@@ -87,7 +87,7 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "the hops are done", 15000);
       const ev = await t.L(`window.__hop`);
       const best = await g(`(ctx.roomMemory.recall(${JSON.stringify(hp.room)}, "best") || {}).data || null`);
-      t.check(`…ten hops, scored (${ev && ev.hits}/10); a best is chalked for the court (${best && best.n})`, !!ev && ev.hits >= 0 && (ev.hits === 0 || (best && best.n === ev.hits)), JSON.stringify({ ev, best }));
+      t.check(`…ten hops, scored (${ev && ev.hits}/10); a best is chalked for the court (${best && best.n})`, !!ev && ev.hits >= 1 && best && best.n === ev.hits, JSON.stringify({ ev, best }));
     }
   },
 };
