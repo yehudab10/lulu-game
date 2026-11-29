@@ -558,7 +558,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   never looks at her car's size. Re-run once before blaming your change; the fix belongs to community (widen the hold to ~8.5 m
   or park at 6 m), not to a test.
 
-- `places` flaked twice on the ci/animate merge head (2026-11-29; passed 2 of 4 runs as they are and once with `?look=0`): "back out
+- `places` flaked on the ci/animate merge head (2026-11-29: the court exit failed 2 of 4 runs, a whole run passed 1 of 4; with `?look=0` 2 of 2 passed): "back out
   of the court (footRun)" timed out in `interior` the first time in Lakewood's courthouse (the later checks see her outside),
   and once "a dismissal costs nothing" lost 45 coins during the court scene. Re-run once before blaming your change.
 
