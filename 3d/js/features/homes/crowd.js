@@ -20,7 +20,8 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng } from "../town/shared.js";
+import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock } from "../town/shared.js";
+import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
@@ -30,7 +31,7 @@ const MAXR = { man: 12, woman: 14, kid: 14, bochur: 10, mail: 2, delivery: 6 };
 const PROPS = { Stroller: 6, Scooter: 6, Rocker: 8, Newspaper: 8, LemonadeStand: 3, Bucket: 4, Rake: 4, Shovel: 4, Hose: 4, HoseCoil: 4, LeafPile: 4, SnowPile: 4, MailBag: 2, DeliveryBag: 6, Kickball: 4 };
 /** Hooks other homes modules set: porch(p, d) → a line (a wave-in / her name) | null. */
 export const HOOKS = { porch: null };
-export const TUNE = { NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
+export const TUNE = { RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
 
 export const C = { on: false, peds: [], rigs: {}, props: {}, dog: null, bike: null, lod: null, blobs: null, leash: null, lights: null, group: null,
     frame: 0, stats: { peds: 0, near: 0, far: 0, hidden: 0, ms: 0 }, said: 0, honkT: 0, kidsLoop: null, kidsAnchor: null, jingleT: 30, anchors: [], talk: null };
@@ -91,7 +92,10 @@ export function startCrowd(T, def, homes, opts = {}) {
         const mix = Object.entries(cfg.mix), mixW = mix.reduce((a, [, w]) => a + w, 0);
         // every town gets the signature walkers at least (a dice roll once left Lakewood with no dog at all)
         const must = ["dog", "dog", "stroller", "scooter", "mail"].filter(t => cfg.mix[t]);
-        for (let i = 0; i < nW; i++) {
+        // 🌍 online (ci/sharedtowns): the walkers live on the WORLD — round their block's sidewalk on the world clock,
+        // spread over the whole town at the density she used to see around her (only the nearest are drawn, as before)
+        if (sharedTown() && spawnShared(def, cfg, nW, mix, mixW, must, scale)) { /* walkers placed */ }
+        else for (let i = 0; i < nW; i++) {
             let r = R() * total, st = streets[0];
             for (let k = 0; k < streets.length; k++) { r -= len[k]; if (r <= 0) { st = streets[k]; break; } }
             let w = R() * mixW, type = mix[0][0];
@@ -115,7 +119,9 @@ export function startCrowd(T, def, homes, opts = {}) {
         // delivery e-bikes (not in a party: they'd ride through the shared traffic)
         if (!party && C.bike && C.rigs.delivery) for (let i = 0; i < Math.round(cfg.bikes * scale); i++) {
             const st = PL.STREETS[Math.floor(R() * PL.STREETS.length)];
-            addBike(st, st.a0 + 10 + R() * (st.a1 - st.a0 - 20), R() < 0.5 ? 1 : -1, R);
+            const b = addBike(st, st.a0 + 10 + R() * (st.a1 - st.a0 - 20), R() < 0.5 ? 1 : -1, R);
+            // (🌍 shared: a seeded closed tour of the streets on the world clock — town/life.js's e-bike rides)
+            if (b && sharedTown()) { const tour = buildTour(`${def.id}:delivery:${i}`); if (tour) { b.tour = tour; b.colors = colorsFor("delivery", sharedRng(`dlv:${def.id}:${i}`)); } }
         }
     };
     if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn);
@@ -154,6 +160,83 @@ function colorsFor(type, R) {
 function basePed(o) {
     return Object.assign({ id: C.peds.length, x: 0, z: 0, h: 0, speed: 0, phase: Math.random() * 6, t: Math.random() * 9, acc: 0, waveT: 0, talkT: 0, pointT: 0, jumpT: 0,
         flee: null, sayT: 0, waved: -99, gossiped: false, dist: 1e9, occ: false, lod: 2 }, o);
+}
+
+// ── 🌍 shared walkers: round the block on the world clock (ci/sharedtowns) ──
+const DENS_R = 80;          // (her old crowd: nW walkers kept within ~80 m of her — the shared town gets that density everywhere)
+/** A block's sidewalk ring (local): a rectangle inset by each side street's sidewalk middle → { pts, len } | null. */
+function blockRing(b) {
+    if (!b.sides || b.quad || (b.poly && b.poly.length !== 4)) return null;
+    const side = id => { const st = PL.STREETS[id]; return st && st.axis !== "diag" && st.walk - st.outer > 1.5 ? (st.outer + st.walk) / 2 : null; };
+    const w = side(b.sides.w), e = side(b.sides.e), so = side(b.sides.s), n = side(b.sides.n);
+    if (w == null || e == null || so == null || n == null) return null;
+    const X0 = b.x0 + w, X1 = b.x1 - e, Z0 = b.z0 + so, Z1 = b.z1 - n;
+    if (X1 - X0 < 6 || Z1 - Z0 < 6) return null;
+    const pts = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]];
+    return { pts, len: 2 * (X1 - X0 + Z1 - Z0), area: (b.x1 - b.x0) * (b.z1 - b.z0) };
+}
+/** A walker's local pose on its ring at world time t (s). */
+function ringAt(p, t, o) {
+    const L = p.ring, P = L.pts;
+    let u = ((p.ph + p.rdir * p.base * t) % L.len + L.len) % L.len;
+    for (let k = 0; k < 4; k++) {
+        const a = P[k], b = P[(k + 1) % 4], sl = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+        if (u <= sl || k === 3) {
+            const f = Math.min(1, u / sl);
+            o.x = a[0] + (b[0] - a[0]) * f + p.jx; o.z = a[1] + (b[1] - a[1]) * f + p.jz;
+            o.h = Math.atan2((b[0] - a[0]) * p.rdir, (b[1] - a[1]) * p.rdir);
+            return o;
+        }
+        u -= sl;
+    }
+    return o;
+}
+function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
+    const rings = [];
+    PL.BLOCKS.forEach((b, bi) => { const r = blockRing(b); if (r) rings.push({ b, bi, r }); });
+    if (!rings.length) return false;
+    // (the FULL density: a lower-quality screen keeps a seeded subset of the same walkers — never different ones)
+    const dens = cfg.walkers / (Math.PI * DENS_R * DENS_R);
+    let made = 0;
+    for (const { b, bi, r } of rings) {
+        const n = Math.min(14, Math.round(r.area * dens + sharedRng(`walk:${def.id}:${b.key}`)() - 0.5));
+        for (let k = 0; k < n; k++) {
+            const R = sharedRng(`walk:${def.id}:${b.key}:${k}`);          // (each walker its own generator)
+            let w = R() * mixW, type = mix[0][0];
+            for (const [t, ww] of mix) { w -= ww; if (w <= 0) { type = t; break; } }
+            if (bi * 16 + k < must.length * 3 && k === 0 && must[bi % must.length]) type = must[bi % must.length];   // (the signature walkers turn up somewhere)
+            const ring = { ph: R() * r.len, rdir: R() < 0.5 ? 1 : -1, jx: (R() - 0.5) * 0.7, jz: (R() - 0.5) * 0.7 }, keep = R();
+            if (keep > scale) continue;
+            const p = addWalker(type, PL.STREETS[b.sides.s], 0, 1, 1, R);
+            if (!p) continue;
+            Object.assign(p, ring, { ring: r, ox: 0, oz: 0, id: 100000 + bi * 16 + k });
+            ringStep(p, 0, sharedClock());
+            made++;
+        }
+    }
+    return made > 0;
+}
+const _rp = {};
+/** Place a ring walker for world time t (a scatter from her car is her own: an offset that eases back). */
+function ringStep(p, dt, t) {
+    ringAt(p, t, _rp);
+    if (p.flee) { p.flee.t -= dt; p.ox += p.flee.vx * dt; p.oz += p.flee.vz * dt; if (p.flee.t <= 0) p.flee = null; }
+    else if (p.ox || p.oz) { const k = Math.exp(-1.6 * dt); p.ox *= k; p.oz *= k; if (Math.abs(p.ox) + Math.abs(p.oz) < 0.01) p.ox = p.oz = 0; }
+    toWorld(_rp.x, _rp.z, p);
+    p.x += p.ox; p.z += p.oz;
+    p.lh = wH(_rp.h);
+    p.speed = p.base;
+}
+const _tb = {}, _tb2 = {};
+/** A delivery bike on its tour for world time t. */
+function tourStep(p, dt, t) {
+    bikeAt(p, t, _tb); bikeAt(p, t + 0.25, _tb2);
+    const w = toWorld(_tb.x, _tb.z, {}), w2 = toWorld(_tb2.x, _tb2.z, {});
+    p.x = w.x; p.z = w.z;
+    const want = Math.hypot(w2.x - w.x, w2.z - w.z) > 0.05 ? Math.atan2(w2.x - w.x, w2.z - w.z) : p.h;
+    let d = want - p.h; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+    p.h += d * Math.min(1, dt * 8);
+    p.speed = _tb.speed; p.spin += p.speed * dt / 0.34;
 }
 
 // ── walkers ──────────────────────────────────────────────────────────────
@@ -335,7 +418,7 @@ export function tickCrowd(dt) {
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
     C.lod.begin();
-    let blobs = 0, leashes = 0;
+    let blobs = 0, leashes = 0, wt = 0;
     const lpos = C.leash.geometry.attributes.position;
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
@@ -345,21 +428,23 @@ export function tickCrowd(dt) {
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
-        if ((p.kind === "walker" || p.kind === "bike") && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
+        if ((p.kind === "walker" || p.kind === "bike") && !p.ring && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
         const near = d < TUNE.NEAR && nNear < nearCap;
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
-            if (p.kind === "walker") stepWalker(p, sdt);
+            if (p.ring) ringStep(p, sdt, wt || (wt = sharedClock()));
+            else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
+            else if (p.kind === "walker") stepWalker(p, sdt);
             else if (p.kind === "bike") stepBike(p, sdt, lp);
             p.t += sdt;
             react(p, sdt, lp, foot, fast, cfx, cfz);
             if (d > 22 && (C.frame + i) % 6 === 0) { toLocal(cam.x, cam.z, _cl); toLocal(p.x, p.z, _pl); p.occ = sightBlocked(_cl.x, _cl.z, _pl.x, _pl.z); }
             else if (d <= 22) p.occ = false;
         }
-        if (d > TUNE.FAR || p.occ) { nHid++; continue; }
+        if (d > TUNE.FAR || p.occ || (p.ring && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
-        if (p.kind === "walker") { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
+        if (p.kind === "walker") { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.ring ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
         const y = p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0;
         if (p.jumpT > 0) p.jumpT -= dt;
@@ -648,6 +733,13 @@ function tickSound(dt, lp, night, wet) {
 }
 
 /** Debug / tests: counts and the render footprint. */
+/** 🌍 The shared crowd at world time t (s), pure (tests): ring walkers [id, type, x×100, z×100] + tour bikes [x×100, z×100]. */
+export function crowdShared(t) {
+    const r = v => Math.round(v * 100), o = {}, w = {};
+    const walkers = C.peds.filter(p => p.ring).map(p => { ringAt(p, t, o); toWorld(o.x, o.z, w); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
+    const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); toWorld(o.x, o.z, w); return [r(w.x), r(w.z)]; });
+    return { walkers, bikes, all: C.peds.length };
+}
 export function crowdInfo() {
     const rigs = {};
     let tris = 0;
