@@ -87,7 +87,8 @@ async function body(t, pages) {
   const left = await A.until(`!ctx.party.active`, "A: out of the group", 30000);
   let two = true;
   for (const P of [B, C]) two = (await P.until(`ctx.party.active && ctx.party.connected && ctx.party.players.length === 2`, `${P.label}: carries on with the other`, 90000)) && two;
-  const lead = (await B.game(`ctx.party.isHost`)) !== (await C.game(`ctx.party.isHost`));
+  let lead = false;
+  for (let i = 0; i < 60 && !lead; i++) { lead = (await B.game(`ctx.party.isHost`)) !== (await C.game(`ctx.party.isHost`)); if (!lead) await B.frames(15); }
   t.check("the LEADER leaves: the other two carry on together, one of them leads", left && two && lead, JSON.stringify({ b: await B.game(PARTY), c: await C.game(PARTY) }));
   for (const P of all) { const s = await sts(P), st = await P.game(`ctx.state`); t.check(`${P.label}: carries on where she was (${st})`, /footRun|playing|interior/.test(st) && !/partyLobby|title/.test(s), s); }
   for (const P of all) await seg("the leader left", P);
@@ -99,18 +100,19 @@ async function body(t, pages) {
   for (const P of all) again = (await P.until(`ctx.party.connected && ctx.party.players.length === 3 && !ctx.party.joining`, `${P.label}: three again`, 120000)) && again;
   t.check("A joins again with the same code → three again", again, JSON.stringify(await Promise.all(all.map(P => P.game(PARTY)))));
 
-  // ── B reloads ──
+  // ── B (leading now) reloads: a reload mid-group rejoins as the same player → back out in the world with her friends ──
+  const leadB = await B.game(`ctx.party.isHost`);
   B.reloaded = true;
   await B.page.reload();
-  if (!await B.until(`window.__lulu3d && __lulu3d.state === "title"`, "B: back on the title after a reload", 120000)) return;
-  if (!await play(B)) return;
-  await B.game(HOLD);
-  const settle = await B.until(`!ctx.party.joining && (!ctx.party.active || ctx.party.players.length >= 2)`, "B: no group of one after the reload", 90000);
-  const ac = await A.until(`ctx.party.active && ctx.party.players.length >= 2`, "A: still with C", 30000) && await C.until(`ctx.party.active && ctx.party.players.length >= 2`, "C: still with A", 30000);
-  const r = { a: await A.game(PARTY), b: await B.game(PARTY), c: await C.game(PARTY) };
+  await B.until(`!!(window.__lulu3d && __lulu3d.ctx && __lulu3d.state)`, "B: boots again after the reload", 120000);
+  await B.game(REC);
+  const backB = await B.until(`(ctx.state === "footRun" || ctx.state === "playing") && ctx.party.active && ctx.party.players.length === 3 && !ctx.party.joining`, "B: back in the world with A + C after her reload", 150000);
+  const ac = await A.until(`ctx.party.active && ctx.party.players.length === 3`, "A: sees B again", 30000) && await C.until(`ctx.party.active && ctx.party.players.length === 3`, "C: sees B again", 30000);
+  const leaders = (await A.game(`ctx.party.isHost`) ? 1 : 0) + (await B.game(`ctx.party.isHost`) ? 1 : 0) + (await C.game(`ctx.party.isHost`) ? 1 : 0);
+  const r = { leadB, a: await A.game(PARTY), b: await B.game(PARTY), c: await C.game(PARTY), bSt: await sts(B), leaders };
   console.log("   after B's reload:", JSON.stringify(r));
-  t.check("B reloads: no group of one on her screen, A + C still together", settle && ac && !(r.b.active && r.b.n === 1), JSON.stringify(r));
-  await W.install(WB);
+  t.check(`B reloads${leadB ? " (she was leading)" : ""}: back out in the world with A + C, one leader, never stuck on a lobby screen`, backB && ac && leaders === 1, JSON.stringify(r));
+  if (backB) { await B.game(HOLD); await W.install(WB); }
 
   // ── C in the background for 30 s ──
   await C.L(`(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); window.dispatchEvent(new Event("pagehide")); return true; })()`);
