@@ -434,6 +434,14 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 
 ## 7. Backlog / known rough edges (good next tasks)
 
+- **RED on main since 2026-11-29 ~10:15–11:15 (for whoever owns town's parked cars — `ci/repairs2` / `ci/crimefix` /
+  the shared towns landed in that window): `qaweekend` › "a parked car rammed 8 times… but it still gets shoved (it
+  moved)"** — on main 1708e9f7 the car the test rams is `live: false` at the same spot all 8 times (`moved: 0`, one
+  alarm); at b3c721e1 (09:54) the same test passes locally (`moved: 10.3`, a `live` car sliding ~1.5 m a ram). Not the
+  item gestures (`ci/itemfx`) and not the roll (`ci/roll`): neither touches town's parked cars. Also red before both, on
+  c4184676: `multiplayer` › "emote 😱 sent as d.em = [nonce, 2]", `qa17` › "…and it's free (coins 23080 → 23130)" (+50
+  from somewhere), `qa20` › "the bed and rug she'd picked are up in it", `qa9` › "the second press buys: coins − price"
+  + the forty signatures. Flat-picture checks (`sweepcamera`, `unstuck`, `sweeproad3`) are the known fast-clock ones.
 - **FIXED (ci/doors 1a83dd66; qa7 back on the fast clock, 4/4 green) — from `ci/fasttests` (2026-11-28) — the ON-FOOT camera went inside Lulu's OWN house's wall** (for `ci/sweep-health` / the camera agent): `qa7`'s "no flat glitch" on her lot (Midwood, E 34th St) fails ~3 runs in 4 on the fast test clock (the old clock samples other frames). At f468 the camera [-495.6, 3.1, 2787.9] looking [0.95, -0.23, -0.21] (6 m behind Lulu, 3 m up) is 0.4–1.2 m inside `WorldHome_body_1` (HomeWalls; a ray hits its BACK side) → one flat dark picture. Her lot is an open lot, exempt from the town's block occluders, so the camera clip doesn't know the house (`features/world/home.js` › buildTownHome). Routed to the doors/camera agent; `qa7` keeps `fast: false` until it's fixed. (The same-commit fast/slow pair also showed calm 19 vs 18 pop-ups a minute, exits 242k vs 86k + 80k triangles at the Lakewood T, qol's parking hint, qa4's ✋ — all already in `3d/docs/sweeps/sweep-health.md`.)
 - **Friends (`ci/friends`, roadmap 19) — stage 1 (a lasting list, presence, one-tap join) is `features/friends`; known
   limits (no server memory):** no "last seen", nothing waits while you're offline (no stored request or invitation); adding
