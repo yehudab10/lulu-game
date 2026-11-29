@@ -2,6 +2,9 @@
 //   PROMPT   facing a Main Street bench on foot: the one ✋ is 🪑 SIT; facing away: no SIT
 //   SIT      ✋ → she steps in, turns and sits (held by a foot script), sore feet cleared; she gets up when she moves
 //   MIDWOOD  Ocean Parkway's mall benches: the same
+//   STREET   mailbox / newsbox (1 coin) / trash can / phone booth (1 coin) · LAKE a stone skip
+//   PLACES   the garage hoop at home, the Lookout's binoculars + bench
+//   TOWN     the bank's ATM, Lakewood's gold minivan, the mayor's statue (both towns): prompt, animation, effect once
 module.exports = {
   name: "useit",
   query: "&enable=useit,foot,streets,town,law",
@@ -11,6 +14,14 @@ module.exports = {
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+    // ── HOME: the garage hoop (the run starts by the house) ──
+    await g(`(ctx.foot.start("droveOff"), true)`);
+    if (await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot at home", 20000)) {
+      await townUse("the garage hoop", HOOP_AT, "🏀 SHOOT A HOOP", "hoop");
+      t.check("…the ball's gone again", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "SphereGeometry" && o.geometry.parameters.radius === 0.12)`));
+    }
+    await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), true)`);
+    await t.frames(10);
     // hop up the road until a Main Street block (benches) is built near her
     let found = false;
     for (let k = 0; k < 20 && !found; k++) {
@@ -27,6 +38,31 @@ module.exports = {
         const fx = Math.sin(b.rot), fz = Math.cos(b.rot), x = b.x + fx * 2.1, z = b.z + fz * 2.1;
         F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz) + (${face} ? 0 : Math.PI); return { x: b.x, z: b.z, rot: b.rot }; })()`);
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
+
+    // ── a town thing: stand her a step out from it facing it, the ✋ label, ✋ → busy → done, its event once ──
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__useN = {}; for (const e of ["atm", "luck", "salute", "view", "hoop"]) m.on("useit:" + e, () => { window.__useN[e] = (window.__useN[e] || 0) + 1; }); return true; })`);
+    const townUse = async (name, where, lab, evt) => {
+      const at = await t.L(`Promise.all([import("./js/features/useit/town.js"), import("./js/features/town/plan.js"), import("./js/features/useit/places.js"), import("./js/features/world/home.js")]).then(([T, P, X, H]) => { const c = __lulu3d.ctx, F = c.foot.debug.F;
+          const w = (${where})(T.townDebug, P, c, X.placesDebug, H); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
+      if (!t.check(`${name}: there is one here`, !!at)) return;
+      await t.frames(8);
+      t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
+      const n0 = await t.L(`(window.__useN["${evt}"] || 0)`);
+      await t.key("e");
+      t.check(`…${name}: the animation starts`, await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, `using ${name}`, 8000));
+      await t.frames(40);
+      await t.shot("useit-" + evt + "-" + (await g(`ctx.town.active ? ctx.town.id : "road"`)));
+      t.check(`…and ends, back to walking`, await t.until(`!__lulu3d.ctx.useit.debug.U.busy && __lulu3d.ctx.foot.debug.F.phase === "walk"`, `done with ${name}`, 15000));
+      await t.frames(10);
+      t.check(`…${name}: its effect happened once`, (await t.L(`(window.__useN["${evt}"] || 0)`)) === n0 + 1);
+    };
+    const ATM_AT = `(T, P, c) => { const sp = c.town.spot("bank"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, T.ATM.x, T.ATM.z), w = T.modelPt(sp, T.ATM.x, T.ATM.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    const STAT_AT = `(T, P, c) => { const sp = c.town.spot("cityhall"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, T.STAT.x, T.STAT.z), w = T.modelPt(sp, T.STAT.x, T.STAT.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    const LUCK_AT = `(T, P, c) => { const C = P.PL.circle; if (!C || !C.statue) return null; const a = P.toWorld(C.x, C.z, {}), w = P.toWorld(C.x, C.z - C.r - 1.3, {}); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
+    const HOOP_AT = `(T, P, c, X, H) => { const h = H.home.house; if (!h || !h.visible) return null; h.updateMatrixWorld(); const a = h.localToWorld(X.HOOP.clone()), s = h.localToWorld(X.STAND.clone());
+        const dx = s.x - a.x, dz = s.z - a.z, d = Math.hypot(dx, dz); return { x: s.x + dx / d * 0.7, z: s.z + dz / d * 0.7, px: a.x, pz: a.z }; }`;
+    const VIEW_AT = `(T, P, c, X) => { const l = c.places.live("lookout"); if (!l.length) return null; const sp = l[0], at = (mx, mz) => ({ x: sp.x + mx * Math.cos(sp.rot) + mz * Math.sin(sp.rot), z: sp.z - mx * Math.sin(sp.rot) + mz * Math.cos(sp.rot) });
+        const a = at(X.SCOPE.x, X.SCOPE.z), w = at(X.SCOPE.x, X.SCOPE.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     const b = await put(false);
     await t.frames(6);
     t.check("facing AWAY from a bench: no 🪑 SIT", (await label()) !== "🪑 SIT", String(await label()));
@@ -42,6 +78,17 @@ module.exports = {
     await t.shot("useit-bench-mainst");
     await g(`ctx.useit.debug.standUp()`);
     t.check("…and up she gets when she moves", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "she stands", 10000));
+
+    // ── THE LOOKOUT: its binoculars, its bench ──
+    const lk = await g(`(ctx.places.at("lookout") || [])[0]`);
+    if (t.check("the Lookout is on this road", lk != null, String(lk))) {
+      await g(`(() => { const F = ctx.foot.debug.F, q = ctx.world.road.point(${lk}, 12, {}); F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = ${lk}; ctx.world.prebuild && ctx.world.prebuild(${lk}); return true; })()`);
+      if (await t.until(`__lulu3d.ctx.places.live("lookout").length > 0`, "the Lookout built", 30000)) {
+        await townUse("the Lookout's binoculars", VIEW_AT, "🔭 ENJOY THE VIEW", "view");
+        const lb = await g(`(() => { const F = ctx.foot.debug.F, l = ctx.useit.debug.seatsNear(F.pos.x, F.pos.z, 12).filter(b => b.id >= 2000); return l[0] || null; })()`);
+        t.check("…and the Lookout's bench is a seat", !!lb, JSON.stringify(lb));
+      }
+    }
 
     // ── STREET PROPS: post / paper / toss / call ──
     await g(`(ctx.streets && ctx.streets.debug && ctx.streets.debug.loadProps && ctx.streets.debug.loadProps(), true)`);
@@ -90,6 +137,10 @@ module.exports = {
           t.check(`…a stone skipped (her best ${n1.best})`, n1.skips === n0 + 1 && n1.best >= 1, JSON.stringify({ n0, n1 }));
           t.check("…and no ripple / stone left behind in the scene", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "RingGeometry")`));
         }
+        await townUse("the bank's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
+        t.check("…the ATM's screen is gone again", !(await t.L(`import("./js/features/useit/town.js").then(() => __lulu3d.ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "PlaneGeometry" && o.material && o.material.map && o.material.map.image && o.material.map.image.width === 256 && o.material.map.image.height === 170))`)));
+        await townUse("the gold minivan", LUCK_AT, "🚐 RUB FOR LUCK", "luck");
+        await townUse("the mayor's statue", STAT_AT, "🫡 SALUTE", "salute");
       }
     }
 
@@ -112,5 +163,7 @@ module.exports = {
       await g(`ctx.useit.debug.standUp()`);
       t.check("…sat and got up again in Midwood", await t.until(`!__lulu3d.ctx.useit.sitting`, "up", 10000));
     }
+    await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
+    await townUse("Midwood's mayor statue", STAT_AT, "🫡 SALUTE", "salute");
   },
 };

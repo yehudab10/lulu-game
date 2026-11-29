@@ -12,6 +12,7 @@
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
 import { ctx, on, emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
+import { GESTURES } from "../../core/people.js";
 import { PL, toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 
 export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35 };
@@ -117,9 +118,10 @@ function sitSpot(id) {
         const h = townWH(b.rot);
         return { x: _tw.x + Math.sin(h) * 0.18, y: 0, z: _tw.z + Math.cos(h) * 0.18, h };
     }
-    // (Main Street: the bench with that id in a chunk near her — the copy on her lap)
+    // (Main Street + every other provider's seats: the bench with that id near her — the copy on her lap)
     let best = null, bd = Infinity;
     const l = []; streetSeats(l);
+    for (const fn of U.providers) { try { const m = fn(); if (m) l.push(...m); } catch (e) { /* a provider's own problem */ } }
     for (const b of l) if (b.id === id) { const d = Math.hypot(b.x - H.x, b.z - H.z); if (d < bd) { bd = d; best = b; } }
     return best ? { x: best.x + Math.sin(best.rot) * 0.18, y: 0, z: best.z + Math.cos(best.rot) * 0.18, h: best.rot } : null;
 }
@@ -162,6 +164,51 @@ export function facing(x, z, min = TUNE.FACE) {
 }
 export const footF = () => ctx.foot.debug && ctx.foot.debug.F;
 export { U };
+/** A short use: she steps to c's spot (c.x, c.z), turns to the thing (c.px, c.pz), plays gesture `g` at `at` s (others see a
+ *  pose: 13 toss · 14 lean · else 12 reach), holds `dur` s. `beat(t, obj)` every frame, `end(obj)` once (obj null = cut short). */
+export function useAt(c, { g, at = 0.35, dur = 1.6, talk = false, cheer = 0, code = null, beat, end }) {
+    const F = footF(), P = F && F.lulu;
+    if (!P) return false;
+    U.busy = true;
+    let t = 0, played = false;
+    const face = Math.atan2(c.px - c.x, c.pz - c.z);
+    const ok = ctx.foot.script({
+        update(dt) {
+            t += dt;
+            const o = P.obj;
+            o.position.x += (c.x - o.position.x) * Math.min(1, dt * 7); o.position.z += (c.z - o.position.z) * Math.min(1, dt * 7);
+            let dy = face - o.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+            o.rotation.y += dy * Math.min(1, dt * 9);
+            if (!played && t >= at && g) { played = true; if (P.act) P.act(g); pose(code != null ? code : g === "toss" ? 13 : 12); }
+            P.update(dt, { talk: talk && t > at, stop: t < at, cheer: cheer && t > cheer });
+            if (beat) beat(t, o, dt);
+            F.pos.set(o.position.x, 0, o.position.z);
+            if (t < dur) return true;
+            U.busy = false;
+            pose(0);
+            if (end) end(o);
+            return false;
+        },
+        abort() { U.busy = false; pose(0); if (end) end(null, true); },
+    });
+    if (!ok) U.busy = false;
+    return ok;
+}
+// a few gestures of her own for the world's things (on top of core/people.js's: the skinned Lulu reads the same g fields)
+const _e = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+Object.assign(GESTURES, {
+    // a hand on it, rubbing round (a statue's lucky spot)
+    rub: { dur: 1.3, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = -1.35 * Math.min(1, u * 2.5) + Math.sin(t * 13) * 0.08 * u; g.armRz = 0.12 + Math.cos(t * 13) * 0.1 * u; g.lean = 0.2 * u; } },
+    // a crisp salute: hand to the brow, held, down
+    salute: { dur: 1.2, beat: 0.25, fn(k, t, g) { const u = k < 0.2 ? _e(k / 0.2) : k > 0.82 ? 1 - _e((k - 0.82) / 0.18) : 1; g.armR = -2.45 * u; g.armRz = 0.95 * u; g.lean = -0.05 * u; } },
+    // a finger on a screen, tap tap tap
+    tap: { dur: 1.1, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI); g.armR = (-1.45 + Math.max(0, Math.sin(k * Math.PI * 8)) * 0.12) * Math.min(1, u * 3); g.armRz = 0.1; g.lean = 0.08 * u; } },
+    // two hands up, a set shot
+    shoot: { dur: 0.9, beat: 0.5, fn(k, t, g) {
+        if (k < 0.45) { const u = _e(k / 0.45); g.armR = g.armL = -1.2 - 1.2 * u; g.armRz = 0.25; g.armLz = -0.25; g.lean = -0.08 * u; }
+        else { const u = _e((k - 0.45) / 0.2), w = 1 - _e((k - 0.7) / 0.3); g.armR = (-2.4 - 0.6 * u) * w; g.armL = -2.4 * (1 - u) * w; g.armRz = 0.2 * w; g.armLz = -0.25 * w; g.lean = -0.08 * w; }
+    } },
+});
 addUse({ id: "bench", short: "SIT", label: "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
 on("boot", () => { booted = true; if (ctx.foot && ctx.foot.addSpot) for (const d of USES) spotFor(d); });
 on("run:start", () => { U.sitting = null; });
