@@ -148,7 +148,7 @@ function tickPiles(dt) {
     // walk / drive into one: it bursts
     const car = ctx.car, carR = L.foot ? 0 : 1.3;
     for (const p of livePiles) {
-        if (p.kicked) { if (p.flat < 1) p.flat = Math.min(1, p.flat + dt * 3); continue; }
+        if (p.kicked) { if (p.flat < 1 && !p.raking) p.flat = Math.min(1, p.flat + dt * 3); continue; }
         const dx = L.x - p.x, dz = L.z - p.z, d = Math.hypot(dx, dz);
         const hit = L.foot ? d < p.r * 0.95 && (L.speed > 1.2 || ctx.foot.airborne) : d < p.r + carR && L.speed > 2.5;
         if (hit) kickPile(p, L.foot ? null : car);
@@ -164,9 +164,15 @@ function tickPiles(dt) {
     m.visible = n > 0;
     m.instanceMatrix.needsUpdate = true;
 }
+// 🔧 ci/repairs: the re-raking (f: 0 → 1 across the job) and the done pile
+const pileByKey = key => PS.piles.find(p => p.key === key) || null;
+export function rakePile(key, f) { const p = pileByKey(key); if (!p || !p.kicked) return false; p.raking = true; p.flat = Math.max(0, 1 - f); return true; }
+export function restorePile(key) { const p = pileByKey(key); if (!p) return false; p.kicked = 0; p.flat = 0; p.raking = false; return true; }
 const PILE_LINES = ["Couldn't resist. 🍂", "Sorry, Mr. Rosenberg!", "Who raked this? …oops."];
 function kickPile(p, car) {
-    p.kicked = 1; stats.kicked++;
+    p.kicked = 1; p.raking = false; stats.kicked++;
+    // 🔧 ci/repairs: the neighbour who raked it will be out to rake it again (and say so)
+    if (p.key && ctx.repairs && ctx.enabled("repairs")) ctx.repairs.damage("leaves", p.key, { x: p.x, z: p.z, h: p.h });
     const cols = COLS.autumn, n = car ? 30 : 18;
     const bx = car ? car.vx * 0.35 : 0, bz = car ? car.vz * 0.35 : 0;
     for (let k = 0; k < n; k++) {
