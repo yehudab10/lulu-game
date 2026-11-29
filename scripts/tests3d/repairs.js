@@ -54,10 +54,10 @@ async function body(t, pages) {
   await t.frames(5);
   const n = await g(`ctx.streets.smashNear(${hy.x}, ${hy.z}, 1)`);
   const rec = await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); return r && { kind: r.kind, dur: (r.until - r.since) / 1000, phase: ctx.repairs.phaseOf(r) }; })()`);
-  t.check("smashing a hydrant leaves a damage record (kind hydrant, ~3 min, broken)", n >= 1 && rec && rec.kind === "hydrant" && Math.abs(rec.dur - 180) < 1 && rec.phase === "broken", JSON.stringify({ n, rec }));
+  t.check("smashing a hydrant leaves a damage record (kind hydrant, ~6 min, broken)", n >= 1 && rec && rec.kind === "hydrant" && Math.abs(rec.dur - 360) < 1 && rec.phase === "broken", JSON.stringify({ n, rec }));
   await t.frames(240);           // (past the 7 s geyser)
   t.check("…it keeps spraying while she's near (no crew yet)", await g(`ctx.streets.debug.geysersOn() > 0`));
-  // shorten it: the crew's window starts now (lead 70 s > what's left) — until in 40 s
+  // shorten it: the crew's window starts now (lead 120 s > what's left) — until in 40 s
   await g(`(() => { const r = ctx.repairs.get(${JSON.stringify(hy.key)}); r.until = ${NOW} + 40000; return true; })()`);
   if (!await t.until(`!!(__lulu3d.ctx.repairs.scene && __lulu3d.ctx.repairs.scene.kind === "hydrant")`, "the water department's crew scene", 30000)) return;
   await t.until(`(() => { const s = __lulu3d.ctx.repairs.scene; return s && s.crew.some(c => c[3]); })()`, "the van parks and the worker gets out", 30000);

@@ -13,7 +13,7 @@ export function registerRecipes(api) {
 
     // 🚒 a fire hydrant: it sprays until the water department's van comes and a worker with a wrench shuts it off
     api.add("hydrant", {
-        dur: 180, lead: 70,
+        dur: 360, lead: 120,
         vehicle: { model: "van" }, models: ["npcMan"],
         crew: () => [{ model: "npcMan", colors: WATER, role: "work" }],
         near: r => { if (streets().keepSpray) streets().keepSpray(r.key); },
@@ -30,7 +30,7 @@ export function registerRecipes(api) {
     // a city truck and a worker set it back up (the fruit stand: its vendor, who has OPINIONS)
     const NAMES = { mailbox: "mailbox", trashcan: "trash can", newsbox: "newspaper box", fence: "fence", fruitstand: "stand", phonebooth: "phone booth" };
     api.add("prop", {
-        dur: 240, lead: 75,
+        dur: 420, lead: 120,
         vehicle: { model: "truck" }, models: ["npcMan"],
         crew: r => r.data && r.data.kind === "fruitstand"
             ? [{ model: "npcMan", colors: { Shirt: "#2E7D32", Pants: "#3E2723" }, role: "work" }]
