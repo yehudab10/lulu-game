@@ -467,7 +467,11 @@ def build_vehicle(sp, detail="traffic", M=None):
             y = c0 + (c1 - c0) * k / n
             for s in (-1, 1):
                 parts.append(Part(coll, "rib", bm_box(0.03, 0.05, cz1 - cz0 - 0.1), CHROME, loc=(s * (cw + 0.01), y, (cz0 + cz1) / 2)))
-        parts.append(Part(coll, "doorRoll", bm_box(2 * cw - 0.2, 0.03, cz1 - cz0 - 0.25), DARK, loc=(0, c1 + 0.005, (cz0 + cz1) / 2 - 0.05)))
+        # the roll-up door: the box's own colour with dark slats (a big dark slab read as a hole from behind)
+        parts.append(Part(coll, "doorRoll", bm_box(2 * cw - 0.2, 0.03, cz1 - cz0 - 0.25), CM, loc=(0, c1 + 0.005, (cz0 + cz1) / 2 - 0.05)))
+        for k in range(1, 7 if not D["inside"] else 11):
+            n = 7 if not D["inside"] else 11
+            parts.append(Part(coll, "slat", bm_box(2 * cw - 0.22, 0.02, 0.02), DARK, loc=(0, c1 + 0.022, cz0 + 0.07 + (cz1 - cz0 - 0.25) * k / n)))
         parts.append(Part(coll, "chassis", bm_box(1.5, c1 - y1 + 0.2, 0.22), DARK, loc=(0, (y1 + c1) / 2, cz0 - 0.15)))
         parts.append(Part(coll, "bumperR", bm_box(2 * cw - 0.1, 0.16, 0.16), DARK, loc=(0, c1 + 0.08, cz0 - 0.2)).bevel(0.04, 1))
 
