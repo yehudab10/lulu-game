@@ -16,7 +16,7 @@ import { kindSpec } from "../../traffic.js";
 import { models, ensureModels } from "../../models.js";
 const ASKED = new Set();   // models asked for once (a loop car waits for its own)
 
-const LANE = 1.75, R = 5.5, V = 7, BUS_V = 5.6, FAR = 140;
+const LANE = 1.75, R = 5.5, V = 7, BUS_V = 5.6, FAR = 140, STOP_DWELL = 8;
 export const TT = { town: null, seed: 0, loops: [], cars: new Map(), plan: null, claims: new Map(), dead: new Set(), clock: null };
 
 function h01(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
@@ -81,8 +81,59 @@ export function planLoops(plan, seed, town = "", extra = null) {
             x++;
         }
     }
+    // 🚏 the city bus's STOPS (features/useit's shelters): two, mid-way along the loop's two longest opposite sides, a
+    // DWELL each — every car on that loop waits there too, so nobody drives through the bus; the dwell is folded into the
+    // loop's period (loopU), so a car's pose is still a pure function of the clock. Only when the loop's cars are spaced
+    // far enough apart that one never reaches a stop while the one ahead still waits there.
+    for (const L of loops) {
+        if (!L.cars.some(c => c.kind === "town_citybus")) continue;
+        const v = L.cars[0].v, ph = L.cars.map(c => c.phase).sort((a, b) => a - b);
+        let gap = L.len;
+        for (let k = 0; k < ph.length; k++) gap = Math.min(gap, ((ph[(k + 1) % ph.length] - ph[k]) + L.len) % L.len || L.len);
+        if (gap / v < STOP_DWELL + 4) continue;
+        const pair = L.segs[0].len + L.segs[4].len >= L.segs[2].len + L.segs[6].len ? [0, 4] : [2, 6];
+        L.stops = [];
+        for (const j of pair) {
+            const sg = L.segs[j], u = sg.u0 + sg.len / 2, o = loopPoint(L, u, {});
+            // (the street it runs along: its centre line is LANE to the driver's left; the sidewalk past its outer kerb)
+            const rx = -Math.cos(o.h), rz = Math.sin(o.h), cx = o.x - rx * LANE, cz = o.z - rz * LANE;
+            const st = plan.STREETS.find(q => q.axis === "ns" ? Math.abs(o.h % Math.PI) < 0.1 && Math.abs(q.c - cx) < 1.5 && cz > Math.min(q.a0, q.a1) && cz < Math.max(q.a0, q.a1)
+                : q.axis === "ew" ? Math.abs(Math.abs(o.h) - Math.PI / 2) < 0.1 && Math.abs(q.c - cz) < 1.5 && cx > Math.min(q.a0, q.a1) && cx < Math.max(q.a0, q.a1) : false);
+            if (!st || st.outer == null) continue;
+            L.stops.push({ u, x: o.x, z: o.z, h: o.h, cx, cz, rx, rz, outer: st.outer, walk: st.walk, street: st.name });
+        }
+        if (L.stops.length) { L.stops.sort((a, b) => a.u - b.u); L.dwell = STOP_DWELL; } else delete L.stops;
+    }
     return loops;
 }
+
+/** Where a loop car is along its loop at time t (s) — the arc length, with the bus stops' dwells folded in (a car at a
+ *  stop waits there STOP_DWELL s; the loop's period grows by that much per stop). → { u, wait: s left at a stop or 0 } */
+export function loopAt(L, phase, v, t, out = {}) {
+    if (!L.stops || !L.dwell) { out.u = phase + v * t; out.wait = 0; out.stop = -1; return out; }
+    const D = L.dwell, P = L.len / v + D * L.stops.length;
+    const tt = (((phase / v + t) % P) + P) % P;
+    let lastT = 0, lastU = 0;
+    for (let k = 0; k < L.stops.length; k++) {
+        const S = L.stops[k], ta = lastT + (S.u - lastU) / v;
+        if (tt < ta) { out.u = lastU + v * (tt - lastT); out.wait = 0; out.stop = -1; return out; }
+        if (tt < ta + D) { out.u = S.u; out.wait = ta + D - tt; out.stop = k; return out; }
+        lastT = ta + D; lastU = S.u;
+    }
+    out.u = lastU + v * (tt - lastT); out.wait = 0; out.stop = -1;
+    return out;
+}
+/** Seconds until the car reaches stop k (0 while it's there), at time t. */
+export function loopEta(L, phase, v, t, k) {
+    if (!L.stops || !L.dwell || !L.stops[k]) return Infinity;
+    const D = L.dwell, P = L.len / v + D * L.stops.length;
+    const tt = (((phase / v + t) % P) + P) % P;
+    let ta = 0, lastU = 0;
+    for (let j = 0; j <= k; j++) { ta += (L.stops[j].u - lastU) / v + (j < k ? D : 0); lastU = L.stops[j].u; }
+    if (tt >= ta && tt < ta + D) return 0;
+    return ((ta - tt) % P + P) % P;
+}
+const _la = {};
 
 /** A loop's pose at arc length u (local): out {x, z, h}. */
 export function loopPoint(L, u, out) {
@@ -107,7 +158,7 @@ export function townCarsAt(Tms) {
     const out = [], p = {}, t = Tms / 1000;
     for (const L of TT.loops) for (const c of L.cars) {
         if (TT.claims.has(c.key) || TT.dead.has(c.key)) continue;     // (off its loop: claimed / taken)
-        loopPoint(L, c.phase + c.v * t, p);
+        loopPoint(L, loopAt(L, c.phase, c.v, t, _la).u, p);
         worldPose(p);
         out.push({ key: c.key, kind: c.kind, x: p.x, z: p.z, h: p.h });
     }
@@ -121,9 +172,9 @@ const smooth = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t);
 /** A loop car's pose at party time T (ms): on its loop, or — claimed — braking to a stop and easing to the kerb. */
 function poseAt(L, phase, v, key, Tms, out) {
     const cl = TT.claims.get(key);
-    if (!cl) { loopPoint(L, phase + v * Tms / 1000, out); out.speed = v; return out; }
+    if (!cl) { loopAt(L, phase, v, Tms / 1000, _la); loopPoint(L, _la.u, out); out.speed = _la.wait > 0 ? 0 : v; out.wait = _la.wait; return out; }
     const Ls = Math.max(3, cl.L), Ts = 2 * Ls / v, tau = Math.max(0, (Tms - cl.T0) / 1000), tt = Math.min(tau, Ts);
-    loopPoint(L, phase + v * cl.T0 / 1000 + v * tt - v * v * tt * tt / (4 * Ls), out);
+    loopPoint(L, loopAt(L, phase, v, cl.T0 / 1000, _la).u + v * tt - v * v * tt * tt / (4 * Ls), out);
     const off = cl.dS * smooth(tau / Ts);                 // toward the kerb (the block is on the driver's right)
     out.x += -Math.cos(out.h) * off; out.z += Math.sin(out.h) * off;
     out.speed = tau >= Ts ? 0 : v - v * v * tau / (2 * Ls);

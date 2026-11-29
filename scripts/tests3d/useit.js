@@ -8,7 +8,7 @@
 //   TOWN     the bank's ATM, Lakewood's gold minivan, the mayor's statue (both towns): prompt, animation, effect once
 module.exports = {
   name: "useit",
-  query: "&enable=useit,foot,streets,town,law,seasons",
+  query: "&enable=useit,foot,streets,town,law,seasons,world",
   save2d: { totalCoins: 200, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -18,10 +18,10 @@ module.exports = {
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
 
     // ── a town thing: stand her a step out from it facing it, the ✋ label, ✋ → busy → done, its event once ──
-    await t.L(`import("./js/core/ctx.js").then(m => { window.__useN = {}; for (const e of ["atm", "luck", "salute", "view", "hoop", "bike", "bell", "lookup", "lean", "sit"]) m.on("useit:" + e, () => { window.__useN[e] = (window.__useN[e] || 0) + 1; }); return true; })`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__useN = {}; for (const e of ["atm", "luck", "salute", "view", "hoop", "bike", "bell", "lookup", "lean", "sit", "drink"]) m.on("useit:" + e, () => { window.__useN[e] = (window.__useN[e] || 0) + 1; }); return true; })`);
     const townUse = async (name, where, lab, evt) => {
-      const at = await t.L(`Promise.all([import("./js/features/useit/town.js"), import("./js/features/town/plan.js"), import("./js/features/useit/places.js"), import("./js/features/world/home.js"), import("./js/features/useit/yard.js")]).then(([T, P, X, H, Y]) => { const c = __lulu3d.ctx, F = c.foot.debug.F;
-          const w = (${where})(T.townDebug, P, c, X.placesDebug, H, Y.yardDebug); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
+      const at = await t.L(`Promise.all([import("./js/features/useit/town.js"), import("./js/features/town/plan.js"), import("./js/features/useit/places.js"), import("./js/features/world/home.js"), import("./js/features/useit/yard.js"), import("./js/features/useit/fountain.js")]).then(([T, P, X, H, Y, W]) => { const c = __lulu3d.ctx, F = c.foot.debug.F;
+          const w = (${where})(T.townDebug, P, c, X.placesDebug, H, Y.yardDebug, W.fountainDebug); if (!w) return null; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(w.px - w.x, w.pz - w.z); return w; })`);
       if (!t.check(`${name}: there is one here`, !!at)) return;
       await t.frames(8);
       t.check(`facing ${name}: the ✋ is ${lab}`, (await label()) === lab, String(await label()));
@@ -41,6 +41,7 @@ module.exports = {
         const dx = s.x - a.x, dz = s.z - a.z, d = Math.hypot(dx, dz); return { x: s.x + dx / d * 0.7, z: s.z + dz / d * 0.7, px: a.x, pz: a.z }; }`;
     const BIKE_AT = `(T, P, c, X, H, Y) => { const h = H.home.house; if (!h || !h.visible) return null; Y.bikeSpot(); const n = Y.BK.node; if (!n) return null; const v = n.getWorldPosition(n.position.clone()), r = h.rotation.y;
         return { x: v.x + Math.sin(r) * 1.5, z: v.z + Math.cos(r) * 1.5, px: v.x, pz: v.z }; }`;
+    const DRINK_AT = `(T, P, c, X, H, Y, W) => { const sp = c.town.spot("cityhall"); if (!sp || sp.cx == null || !W.ensure()) return null; const a = T.modelPt(sp, W.AT.x, W.AT.z), w = T.modelPt(sp, W.AT.x, W.AT.stand + 0.8); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     const FLAG_AT = `(T, P, c) => { const sp = c.town.spot("cityhall"); if (!sp || sp.cx == null) return null; const a = T.modelPt(sp, 8.2, 7.0), w = T.modelPt(sp, 8.2, 10.0); return { x: w.x, z: w.z, px: a.x, pz: a.z }; }`;
     /** a seat of `kind` near her (any provider): put her a step out from where she'd stand to sit, facing it. */
     const seatUse = async (name, kind, lab) => {
@@ -116,6 +117,7 @@ module.exports = {
         t.check("…and the Lookout's bench is a seat", !!lb, JSON.stringify(lb));
       }
     }
+    if (await g(`ctx.state !== "footRun"`)) { await g(`(ctx.foot.start("droveOff"), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "back on foot", 20000); }
 
     // ── STREET PROPS: post / paper / toss / call ──
     await g(`(ctx.streets && ctx.streets.debug && ctx.streets.debug.loadProps && ctx.streets.debug.loadProps(), true)`);
@@ -209,6 +211,23 @@ module.exports = {
     }
     await townUse("Midwood's ATM", ATM_AT, "🏧 CHECK BALANCE", "atm");
     await townUse("Midwood's mayor statue", STAT_AT, "🫡 SALUTE", "salute");
+    await townUse("Midwood's city hall fountain", DRINK_AT, "💧 TAKE A DRINK", "drink");
+    // 🪙 a parking meter: 1 coin in, the kerb's paid (Malka asks ctx.useit.meterPaid)
+    const mt = await t.L(`import("./js/features/useit/meters.js").then(m => { const c = __lulu3d.ctx, F = c.foot.debug.F; m.meterDebug.ensure(); const l = m.meterDebug.M.list; if (!l.length) return null;
+        const k = l[Math.floor(l.length / 2)], x = k.x - k.nx * 1.5, z = k.z - k.nz * 1.5; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(k.x - x, k.z - z); return { n: l.length, x: k.x, z: k.z }; })`);
+    if (t.check("Midwood's shopping streets have parking meters", !!mt, JSON.stringify(mt))) {
+      await t.frames(8);
+      t.check("facing a meter: the ✋ is 🪙 FEED THE METER · 1 💰", (await label()) === "🪙 FEED THE METER · 1 💰", String(await label()));
+      t.check("…not paid yet", !(await g(`ctx.useit.meterPaid(${mt.x}, ${mt.z})`)));
+      const c0 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
+      await t.key("e");
+      await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "feeding the meter", 8000);
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "fed", 10000);
+      await t.frames(30);
+      const c1 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
+      t.check(`…paid (1 coin: ${c0} → ${c1}) and the kerb's covered for Malka`, (c0 - c1 === 1 || (c1 - c0 + 1) % 12 === 0) && await g(`ctx.useit.meterPaid(${mt.x}, ${mt.z})`), JSON.stringify({ c0, c1 }));
+      await t.shot("useit-meter-midwood");
+    }
     // 🌿 a sukkah (a Sukkos preview: Midwood's front yards)
     await g(`(ctx.seasons && ctx.seasons.debug.season("sukkos", 2), true)`);
     if (await t.until(`(__lulu3d.ctx.seasons.debug.items("sukkah") || []).length > 0`, "sukkahs up (Sukkos preview)", 60000)) await seatUse("a sukkah", "sukkah", "🌿 SIT IN THE SUKKAH");

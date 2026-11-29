@@ -7,17 +7,18 @@
 // a door she's walking at still wins). Lines go through ctx.foot.say (the shared speech budget); nothing pays out.
 //
 //   ctx.useit.seats(fn)   another feature adds seats: fn() → [{ x, z, rot, kind, id, front?, seat?, label?, first?, firstText?,
-//                         onSit?(b, lulu) }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
+//                         onSit?(b, lulu), cam?: { from, look } }] (world; rot = the way she faces sat; front = where she stands to sit (or stand: { x, z }), seat = how far in)
 //   ctx.useit.sitting     she's on a seat right now ({ kind, x, z } | null)
 //
 // Batch 1: 🪑 benches (Main Street's, Midwood's Ocean Parkway mall).
+import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { input } from "../../input.js";
 import { GESTURES } from "../../core/people.js";
 import { PL, toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 
 export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35 };
-const U = { providers: [], sitting: null, stats: { sits: 0 } };
+const U = { providers: [], spots: [], sitting: null, stats: { sits: 0 } };
 const live = () => ctx.enabled("useit");
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
 
@@ -102,15 +103,24 @@ function sit(b) {
             return true;
         },
         abort() { U.sitting = null; pose(0); },
+        // (a seat inside something — a sukkah — brings its own shot: from outside, looking in)
+        camera(dt) {
+            if (!b.cam || !ctx.cam || !ctx.cam.cinematic || t < TUNE.WALK_IN * 0.6 || (up >= 0 && t - up > 0.1)) return false;
+            _cf.set(b.cam.from.x, b.cam.from.y, b.cam.from.z); _cl.set(b.cam.look.x, b.cam.look.y, b.cam.look.z);
+            ctx.cam.cinematic(_cf, _cl, dt, 2.2, 50);
+            return true;
+        },
     });
     if (!ok) U.sitting = null;
     return ok;
 }
+const _cf = new THREE.Vector3(), _cl = new THREE.Vector3();
 const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-watching. It's research.", "This bench has seen things."];
 /** 🌍 multiplayer (ci/partyclock): others see her pose — 11 sit on prop `i` · 12 reach · 13 toss · 14 lean · 0 clear. */
 export function pose(code, opts) { try { if (ctx.foot && ctx.foot.pose) ctx.foot.pose(code, opts); } catch (e) { /* no pose sync yet */ } }
 /** Where seat `id` is on THIS screen (another player sat on it): world { x, y, z, h } | null. */
 function sitSpot(id) {
+    for (const fn of U.spots) { try { const r = fn(id); if (r) return r; } catch (e) { /* its own problem */ } }
     const H = ctx.foot && ctx.foot.pos || (ctx.car && ctx.car.pos) || { x: 0, z: 0 };
     if (id >= 1000) {
         const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T, b = T && T.benches && T.benches[id - 1000];
@@ -219,6 +229,10 @@ on("run:start", () => { U.sitting = null; });
 ctx.useit = {
     seats(fn) { U.providers.push(fn); return () => { const i = U.providers.indexOf(fn); if (i >= 0) U.providers.splice(i, 1); }; },
     get sitting() { return U.sitting; },
+    /** A moving seat's place on this screen (the bus): fn(id) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
+    spot(fn) { U.spots.push(fn); },
     tune: TUNE,
+    /** A paid parking meter within a few metres of (x, z)? (meters.js fills it in; crime's Malka asks) */
+    meterPaid: () => false,
     debug: { U, pickSeat, seatsNear, sit, standUp: () => { U.wantUp = true; return !!U.sitting; } },
 };
