@@ -279,5 +279,15 @@ JOB_EXTRAS.push({
 ctx.earnShifts = {
     get cur() { const c = SH.cur; return c ? { id: c.id, n: c.n, of: SHIFTS[c.id].n, t: c.t, carrying: c.carrying, target: target(c) } : null; },
     left, start, offer,
+    /** The nearest HELP WANTED board in the town she's in with a shift left today: { id, x, z, emoji, name } | null
+     *  (features/day points Ima's "side job" at it while she's in town). */
+    nearest(p = null) {
+        if (!live() || !left()) return null;
+        const q = p || (onFoot() ? ctx.foot.pos : ctx.car && ctx.car.pos);
+        if (!q) return null;
+        let best = null, bd = 1e9;
+        for (const [id, sg] of SH.signs) { if (!left(id)) continue; const d = Math.hypot(sg.at.x - q.x, sg.at.z - q.z); if (d < bd) { bd = d; best = { id, x: sg.at.x, z: sg.at.z, emoji: SHIFTS[id].emoji, name: SHIFTS[id].name }; } }
+        return best;
+    },
     debug: { SH, ledger, signAt, end, nearSign, buildSigns },
 };

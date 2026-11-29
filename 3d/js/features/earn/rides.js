@@ -103,7 +103,7 @@ hook("hud", dt => {
     RD.next -= dt;
     if (RD.next > 0) return;
     RD.next = R.every[0] + Math.random() * (R.every[1] - R.every[0]);
-    spawn();
+    if (!spawn()) RD.next = 4;          // (no door ahead on this street / the model still loading: look again in a moment)
 });
 on("town:leave", () => { drop(); });
 // 🎭 golden rule 11 — her business, shown: whoever's near sees the person waving for HER ride (a puppet: scenery, nothing

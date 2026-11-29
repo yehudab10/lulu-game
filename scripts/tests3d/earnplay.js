@@ -50,8 +50,8 @@ module.exports = {
 
 // ── one session ─────────────────────────────────────────────────────────
 const PERSONA = {
-    casual: { secs: 600, take: { rider: 0.7, lost: 0.8, board: 0.4, crew: 0.5, shop: 0.3, depot: 0 }, shifts: 1, plan: [["walk", 150], ["drive", 120], ["highway", 270], ["town", 0], ["drive", 60]] },
-    mixed: { secs: 3600, take: { rider: 0.9, lost: 1, board: 0.9, crew: 0.9, shop: 0.35, depot: 1 }, shifts: 3,
+    casual: { secs: 600, follow: 0.6, take: { rider: 0.7, lost: 0.8, board: 0.4, crew: 0.5, shop: 0.3, depot: 0 }, shifts: 1, plan: [["walk", 150], ["drive", 120], ["highway", 270], ["town", 0], ["drive", 60]] },
+    mixed: { secs: 3600, follow: 0.9, take: { rider: 0.9, lost: 1, board: 0.9, crew: 0.9, shop: 0.35, depot: 1 }, shifts: 3,
         plan: [["walk", 420], ["drive", 360], ["highway", 600, { rest: [200, 450] }], ["town", 0], ["drive", 480], ["walk", 600], ["highway", 480, { rest: [240] }], ["town", 0], ["drive", 360], ["walk", 300]] },
 };
 async function session(t, g, who, when) {
@@ -59,7 +59,7 @@ async function session(t, g, who, when) {
   // a fresh day + a fresh run, at home (the title's PLAY)
   await g(`(() => { const c = ctx; if (c.foot && c.foot.active) c.foot.end("test"); return true; })()`);
   await g(`(L3.setState("title"), true)`); await t.frames(10);
-  await t.L(`window.__bot.reset(${JSON.stringify({ who, when, take: P.take, shifts: P.shifts })})`);
+  await t.L(`window.__bot.reset(${JSON.stringify({ who, when, take: P.take, shifts: P.shifts, follow: P.follow })})`);
   await t.click(/PLAY/);
   if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "at home in Midwood", 60000)) return null;
   await g(`(ctx.G.invT = 1e9, ctx.law && ctx.law.hold && ctx.law.hold(1e9), true)`);
@@ -99,7 +99,7 @@ function install() {
     const seen = (k, key) => { if (B.decided.has("seen:" + key)) return; B.decided.add("seen:" + key); B.seen[k] = (B.seen[k] || 0) + 1; };
     const take = (k, key) => { const dk = "take:" + key; if (B.decided.has(dk)) return B.decided.has("yes:" + key); B.decided.add(dk); const y = rnd() < (B.cfg.take[k] || 0); if (y) { B.decided.add("yes:" + key); B.did[k] = (B.did[k] || 0) + 1; } return y; };
     B.reset = cfg => {
-      Object.assign(B, { t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0 });
+      Object.assign(B, { t: 0, mode: "idle", opt: {}, err: null, total: 0, coins: {}, seen: {}, did: {}, decided: new Set(), cfg, w: null, goto: null, inside: 0, restT: 0, follow: rnd() < (cfg.follow || 0) });
       // a fresh real day for every daily cap (the test's own: the earn ledgers, Ima's list, homes)
       try { const E = ctx.earn && ctx.earn.debug && ctx.earn.debug.E; if (E) for (const k of Object.keys(E)) if (k !== "seen" && k !== "since") delete E[k]; if (E) E.seen = {}; } catch (e) { }
       try { const D = ctx.day.debug.DAY; D.day = -1; D.list = []; } catch (e) { }
@@ -226,6 +226,9 @@ function install() {
         seen("shop", "shop:" + lbl);
         if (take("shop", "shop:" + lbl)) { try { o.ent.act(); B.inside = 20; B.w = null; log("in " + lbl); } catch (e) { } return; }
       }
+      // she follows Ima's list (the chip + the light column) — some players do, some don't (the persona's chance, once a session)
+      const tg = B.follow && ctx.day && ctx.day.debug && ctx.day.debug.target ? ctx.day.debug.target() : null;
+      if (tg && tg.x != null && tg.kind !== "home" && Math.hypot(tg.x - F.pos.x, tg.z - F.pos.z) < 450) { B.w = null; goTo(dt, tg.x, tg.z, 2.2, true, 2.5); return; }
       walk(dt, 1.5, true);
     }
     function inCarTick(dt) {
@@ -280,6 +283,15 @@ function install() {
         if (B.mode === "drive") { if (ctx.state === "footRun") { if (ctx.earnOdd && ctx.earnOdd.carrying) return onFootTick(dt); toCar(); return; } if (ctx.state !== "playing") return; return inCarTick(dt); }
       } catch (e) { B.err = String(e && e.stack || e).slice(0, 400); }
     });
+    // (a screen the bot didn't ask for — a side job's result, a scene's card — gets its first button pressed, like a player
+    //  tapping through: on the page's clock, whatever the state)
+    setInterval(() => {
+      if (!B.cfg || B.mode === "idle" || B.mode === "done") return;
+      try {
+        const card = document.querySelector("#screenCard");
+        if (card && card.offsetParent !== null && !/^(playing|footRun|interior)$/.test(ctx.state)) { const b = card.querySelector("button.btn, button"); if (b) b.click(); }
+      } catch (e) { }
+    }, 1500);
     B.go0 = B.go;
     B.go = (mode, opt) => { const o = Object.assign({}, opt, { t0: B.t }); return B.go0(mode, o); };
     return true;
