@@ -340,7 +340,7 @@ export class CarVisual {
         if (this.decorObj) disposeDecor(this.decorObj);
     }
 }
-const _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+const _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _seatV = new THREE.Vector3(), _seatQ = new THREE.Quaternion(), _seatE = new THREE.Euler();
 
 // ── emoji pop (📣 on a honk) ─────────────────────────────────────────────
 class Pop extends Label {
@@ -610,7 +610,8 @@ function setForm(rc, p) {
         // (what's in her hand / on her head — features/houseitems; not in a disguise / the jumpsuit)
         const hi = look0(f) && p.x && Array.isArray(p.x.hi) ? p.x.hi : null, idOk = v => typeof v === "string" && /^[a-z0-9_]{1,24}$/.test(v) ? v : null;
         if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(rc.walker, hi ? idOk(hi[0]) : null, hi ? idOk(hi[1]) : null);
-        rc.anim = f[0] | 0;
+        rc.anim = Math.max(0, Math.min(14, f[0] | 0));
+        rc.prop = f.length > 3 && Number.isInteger(f[3]) && f[3] >= 0 && f[3] < 4096 ? f[3] : -1;
         rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
     }
     if (foot !== rc.foot) {
@@ -625,12 +626,27 @@ function setForm(rc, p) {
         rc.v.setRide(v ? v[0] : null, v && typeof v[1] === "string" ? v[1].slice(0, 9) : null);
     }
 }
-function animateWalker(rc, dt, sp, o, honk) { if (rc.walker) poseWalker(rc, rc.walker, dt, sp, rc.anim, rc.footY, honk); }
+function animateWalker(rc, dt, sp, o, honk) { if (rc.walker) poseWalker(rc, rc.walker, dt, sp, rc.anim, rc.footY, honk, rc.prop); }
 /** Play a walking Lulu's foot code: st keeps the move's state (rollA, jy, emote); a = anim, footY = her feet's height (m).
  *  Shared by friends' walkers and everyone's (multiplayer/ghosts.js) — one look for the same move. */
-export function poseWalker(st, w, dt, sp, a, footY, honk) {
+export const POSE = { acts: 0, sits: 0, seats: 0, last: 0 };     // (tests: the prop poses other players' walkers played)
+export function poseWalker(st, w, dt, sp, a, footY, honk, prop = -1) {
     const rc = st, ob = w.obj;
     rc.footY = footY;
+    // 🌍 a prop pose (ctx.foot.pose: 11 sit · 12 reach · 13 toss · 14 lean): a one-shot plays its gesture ONCE as it arrives
+    if (a >= 12 && a <= 14 && rc.lastPoseA !== a && w.act) { w.act(a === 12 ? "give" : a === 13 ? "toss" : "place"); POSE.acts++; POSE.last = a; }
+    if (a === 11 && rc.lastPoseA !== 11) POSE.sits++;
+    rc.lastPoseA = a;
+    // …a sit on a known prop snaps to that seat on this screen too (ctx.mp.sitSpot(prop) → { x, y, z, h }: the prop's owner)
+    let seat = null;
+    if (a === 11 && prop >= 0 && ctx.mp && typeof ctx.mp.sitSpot === "function") { try { seat = ctx.mp.sitSpot(prop); } catch (e) { seat = null; } }
+    if (seat && ob.parent && Number.isFinite(seat.x) && Number.isFinite(seat.z)) {
+        ob.parent.updateMatrixWorld(); _seatV.set(seat.x, seat.y || 0, seat.z); ob.parent.worldToLocal(_seatV);
+        ob.position.x = _seatV.x; ob.position.z = _seatV.z;
+        if (Number.isFinite(seat.h)) { ob.parent.getWorldQuaternion(_seatQ); _seatE.setFromQuaternion(_seatQ, "YXZ"); ob.rotation.y = seat.h - _seatE.y; }
+        if (!rc.seated) POSE.seats++;
+        rc.seated = true;
+    } else if (rc.seated) { rc.seated = false; ob.position.x = 0; ob.position.z = 0; }
     const ease = k => Math.min(1, dt * k);
     let rx = 0;
     if (a === 1) { rc.rollA = (rc.rollA || 0) + dt * 12.5; rx = rc.rollA; }
@@ -645,7 +661,7 @@ export function poseWalker(st, w, dt, sp, a, footY, honk) {
         if (em.hop) ob.position.y += Math.abs(Math.sin(em.t * 7)) * em.hop;
         return;
     }
-    w.update(dt, { walk: a === 0 || a === 3 ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8, talk: a === 9, cheer: a === 3, air: a === 10 ? 1 : 0 });
+    w.update(dt, { walk: a === 0 || a === 3 || a >= 12 ? sp : 0, dance: a === 5, wave: a === 6 || honk, point: a === 7, sit: a === 8 || a === 11, talk: a === 9, cheer: a === 3, air: a === 10 ? 1 : 0 });
 }
 
 // a friend's emote (emotes.js reads d.x.e and sets rc.emote = { i, t, dur, pose, hop })

@@ -1698,7 +1698,7 @@ function publishExtras(m, foot) {
     XP.at = w;
     const inRun = m >= 2 && m <= 4 || m === 7;
     const F = inRun ? ctx.foot : null, car = ctx.car;
-    NET.setX("f", foot && F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null);     // (f[2]: her feet's height, dm — a jump, a bench, a car roof)
+    NET.setX("f", foot && F ? (pc => pc >= 0 ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0, pc] : [F.animCode | 0, F.lookCode | 0, F.heightCode | 0])(F.propCode != null ? F.propCode : -1) : null);     // (f[2]: her feet's height, dm — a jump, a bench, a car roof)
     { const HI = foot && ctx.houseitems ? ctx.houseitems : null, hi = HI && (HI.shown || HI.worn) ? [HI.shown || "", HI.worn || ""] : null; NET.setX("hi", hi); }   // (her hand item / worn item: friends see the props)
     { const k = ctx.car && ctx.car.skinKey; let ev = null, cc = null;              // (her car's look: a Tushla's configuration + car care's dirt / dents)
       try { ev = k && ctx.dealers && ctx.dealers.myCfg ? ctx.dealers.myCfg(k) : null; cc = k && ctx.carcare && ctx.carcare.look ? ctx.carcare.look(k) : null; } catch (e) { /* not loaded */ }
