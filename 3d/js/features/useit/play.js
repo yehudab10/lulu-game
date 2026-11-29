@@ -21,8 +21,8 @@ const first = (id, text) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id,
 const SAVE = store("useitPlay", { hopBest: 0, ftBest: 0, pumpTip: 0 });
 // where each town has what: a spot (ctx.town.spot, world, with its axes) + u along the face, b back from the sidewalk
 const SITES = {
-    lakewood: { yard: { spot: "yeshiva", u: -24, b: 9 }, court: { spot: "buses", u: 27, b: 11 } },
-    midwood: { yard: { spot: "school", u: -26, b: 9 }, hop: 3 },
+    lakewood: { yard: { spot: "yeshiva", u: -22, b: 9 }, court: { spot: "buses", u: 27, b: 11 } },
+    midwood: { yard: { spot: "school", u: -27, b: 9 }, hop: 3 },
 };
 // seat ids other screens get (ctx.foot.pose 11; 0–4095): swings 3800 + town × 4 + i, see-saw ends 3810 + town × 2 + end
 const TOWN_I = { lakewood: 0, midwood: 1 };
@@ -59,30 +59,31 @@ function drop() {
 }
 
 // ── the school yard: the swing set + the see-saw ──
-const PIV = 2.35, ROPE = 1.85;
+const PIV = 2.35, ROPE = 1.85, SWX = -3.0, SAWX = 3.0;
 function buildYard(root, F, ti) {
     const M = mats(), g = new THREE.Group();
     g.position.set(F.x, 0, F.z); g.rotation.y = F.rot;
     const X = v => v * F.s;
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(11, 0.04, 5.2), M.mulch); pad.position.set(X(1.4), 0.02, 0); pad.receiveShadow = true; g.add(pad);
+    // (centred on the site: the swings at x −3, the see-saw at +3 — 10.4 m in all, clear of the corner and the building)
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.04, 5.0), M.mulch); pad.position.set(0, 0.02, 0); pad.receiveShadow = true; g.add(pad);
     // the A-frames + the top bar
-    for (const sx of [-2.3, 2.3]) for (const sz of [-0.7, 0.7]) { const l = cyl(g, M.steel, 0.05, 2.5, X(sx), 1.2, sz * 0.5); l.rotation.x = sz > 0 ? 0.28 : -0.28; }
-    const bar = cyl(g, M.steel, 0.06, 4.8, 0, PIV, 0); bar.rotation.z = Math.PI / 2;
+    for (const sx of [-2.3, 2.3]) for (const sz of [-0.7, 0.7]) { const l = cyl(g, M.steel, 0.05, 2.5, X(SWX + sx), 1.2, sz * 0.5); l.rotation.x = sz > 0 ? 0.28 : -0.28; }
+    const bar = cyl(g, M.steel, 0.06, 4.8, X(SWX), PIV, 0); bar.rotation.z = Math.PI / 2;
     const swings = [];
-    [-1.05, 1.05].forEach((sx, i) => {
+    [SWX - 1.05, SWX + 1.05].forEach((sx, i) => {
         const pv = new THREE.Group(); pv.position.set(X(sx), PIV, 0); g.add(pv);
         for (const cx of [-0.22, 0.22]) box(pv, M.chain, 0.025, ROPE, 0.025, cx, -ROPE / 2, 0);
         box(pv, M.blue, 0.55, 0.06, 0.28, 0, -ROPE, 0);
         swings.push({ i, pv, th: 0, om: 0, busy: false, id: 3800 + ti * 4 + i, lx: sx });
     });
     // the see-saw: a beam along the face on a little stand
-    const sw = new THREE.Group(); sw.position.set(X(5.2), 0.55, 0); g.add(sw);
-    box(g, M.steel, 0.3, 0.55, 0.4, X(5.2), 0.27, 0);
+    const sw = new THREE.Group(); sw.position.set(X(SAWX), 0.55, 0); g.add(sw);
+    box(g, M.steel, 0.3, 0.55, 0.4, X(SAWX), 0.27, 0);
     const beam = new THREE.Group(); sw.add(beam);
     box(beam, M.yellow, 4.0, 0.08, 0.32, 0, 0, 0);
     for (const e of [-1, 1]) { box(beam, M.blue, 0.4, 0.06, 0.4, e * 1.75, 0.07, 0); box(beam, M.steel, 0.05, 0.35, 0.3, e * 1.45, 0.25, 0); }
     root.add(g);
-    return { g, swings, saw: { beam, lx: 5.2, a: 0, busy: false, ids: [3810 + ti * 2, 3811 + ti * 2] } };
+    return { g, swings, saw: { beam, lx: SAWX, a: 0, busy: false, ids: [3810 + ti * 2, 3811 + ti * 2] } };
 }
 
 // ── the half-court ──
@@ -130,7 +131,7 @@ function buildHops(root) {
         const can = document.createElement("canvas"); can.width = 160; can.height = 512;
         const tex = new THREE.CanvasTexture(can); if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 4.0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-        m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, Math.atan2(ux, uz) + Math.PI, 0);
+        m.rotation.order = "YXZ"; m.rotation.set(-Math.PI / 2, Math.atan2(ux, uz), 0);       // (the "1" end at the start, the "10" end along)
         // (the strip runs along the sidewalk: its "1" end at the start, the "10" end 4 m along)
         m.position.set(p.x + ux * 2.0, 0.035, p.z + uz * 2.0);
         root.add(m);
@@ -432,5 +433,5 @@ function freethrows(c) {
 }
 addUse({ id: "freethrows", short: "SHOOT", label: "🏀 30-SECOND FREE THROWS", find: ftSpot, act: freethrows });
 
-export const playDebug = { P, SAVE, SITES, ensure, at, swingSpot, sawSpot, hopSpot, ftSpot, chalk };
+export const playDebug = { P, SAVE, SITES, SWX, SAWX, ensure, at, swingSpot, sawSpot, hopSpot, ftSpot, chalk };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.play = playDebug;

@@ -30,7 +30,7 @@ module.exports = {
     if (!await into("lakewood")) return;
     if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
     // 🛝 swing
-    await put(`D.P.yardF`, -1.05, 1.0, -1.05, 0);
+    await put(`D.P.yardF`, -4.05, 1.0, -4.05, 0);
     await t.frames(8);
     t.check("at the swing set facing a swing: 🛝 SWING", (await label()) === "🛝 SWING", String(await label()));
     await t.key("e");
@@ -44,7 +44,7 @@ module.exports = {
       t.check("…and off when she moves (back on her feet)", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the swing", 15000));
     }
     // ⚖️ see-saw
-    await put(`D.P.yardF`, 5.2 - 2.6, 0, 5.2 - 1.75, 0);
+    await put(`D.P.yardF`, 3.0 - 2.6, 0, 3.0 - 1.75, 0);
     await t.frames(8);
     t.check("at the see-saw facing an end: ⚖️ SEE-SAW", (await label()) === "⚖️ SEE-SAW", String(await label()));
     await t.key("e");
