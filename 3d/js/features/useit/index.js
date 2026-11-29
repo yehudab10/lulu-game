@@ -105,6 +105,7 @@ const LINES = ["Ahh.", "Just a minute. Just one.", "My feet thank me.", "People-
 function seated(b) {
     emit("useit:sit", { kind: b.kind || "bench", x: b.x, z: b.z });
     emit("stat", { id: "useitSits", n: 1 });
+    if (ctx.earn && ctx.earn.first) ctx.earn.first("bench", "Your first sit on a bench");      // (ci/earn: pays once for good, capped a day)
     // a rest: her feet are better (foot's sore feet, if she had them)
     const F = ctx.foot.debug && ctx.foot.debug.F;
     if (F && F.bx && F.bx.sore) { F.bx.sore = false; F.bx.aim = Math.max(0, (F.bx.aim || 0) - 30); }
