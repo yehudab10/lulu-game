@@ -95,6 +95,7 @@ async function body(t, pages) {
   };
   await nextToA();
   const seen = await B.until(`(() => { const L = ${LABEL}; return /RIDE WITH/.test(L); })()`, "B: ✋ RIDE WITH shows beside A's car", 60000);
+  if (!seen) console.log("   diag:", JSON.stringify(await diag(A, B)));
   const lbl = await B.game(LABEL);
   t.check(`beside a friend's stopped car: ✋ "${lbl}"`, seen && /RIDE WITH Kugel Kid/.test(lbl), lbl);
   await B.game(`(ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone(), true)`);
