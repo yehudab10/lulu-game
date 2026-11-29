@@ -268,6 +268,7 @@ export function updateGhosts(dt, me, show) {
         g.obj.visible = true; g.shown = true; p.onScreen = true; shown++;
         g.obj.position.set(at.x, 0, at.z);
         g.obj.rotation.y = at.h;
+        p.drawnX = at.x; p.drawnZ = at.z;          // (where she's drawn on THIS screen — a honk scatters the pigeons there: life/pigeons.js)
         p.ws = at.x; p.wd = at.z;
         const mps = at.mps;
         // one emote system: a gesture (p.emG — the party's 8, party/emotes.js) → her walker plays its pose, its FIXED phrase

@@ -50,11 +50,12 @@ export const MUFFLERS = {
 
 /** The fronts (by the name on their sign — storefronts' NAMED rows kept for us) → which shop it is. hours: storefronts' format. */
 export const SHOPS = {
-    "MIDWOOD MINIVAN WASH": { kind: "wash", emoji: "🧽", who: ["npcMan", "Hershel", { Top: "#0277BD", Bottom: "#263238" }], hours: "0-4 7-21; 5 7-14; 6 20-24" },
-    "MINIVAN WASH": { kind: "wash", emoji: "🧽", who: ["npcWoman", "Gitty", { Top: "#00897B", Bottom: "#37474F" }], hours: "0-4 7-21; 5 7-14; 6 20-24" },
-    "BUMPER TO BUMPER BODY SHOP": { kind: "body", emoji: "🔧", who: ["npcMan", "Big Mottel", { Top: "#455A64", Bottom: "#212121" }], hours: "0-4 7-19; 5 7-13" },
-    "TIRE-D OF IT TIRES": { kind: "tires", emoji: "🛞", who: ["npcMan", "Yossi Tread", { Top: "#F9A825", Bottom: "#3E2723" }], hours: "0-4 7-20; 5 7-13" },
-    "CONEY ISLAND AVE MUFFLER": { kind: "muffler", emoji: "🔊", who: ["npcMan", "Shaya", { Top: "#B71C1C", Bottom: "#212121" }], hours: "0-4 8-20; 5 8-13" },
+    // (ci/longday: a 30-min day's night is ~8.5 real minutes — the row stays open to 11 pm, the wash round the clock Sun–Thu)
+    "MIDWOOD MINIVAN WASH": { kind: "wash", emoji: "🧽", who: ["npcMan", "Hershel", { Top: "#0277BD", Bottom: "#263238" }], hours: "0-4 0-24; 5 0-14; 6 20-24" },
+    "MINIVAN WASH": { kind: "wash", emoji: "🧽", who: ["npcWoman", "Gitty", { Top: "#00897B", Bottom: "#37474F" }], hours: "0-4 0-24; 5 0-14; 6 20-24" },
+    "BUMPER TO BUMPER BODY SHOP": { kind: "body", emoji: "🔧", who: ["npcMan", "Big Mottel", { Top: "#455A64", Bottom: "#212121" }], hours: "0-4 7-23; 5 7-13; 6 20-23" },
+    "TIRE-D OF IT TIRES": { kind: "tires", emoji: "🛞", who: ["npcMan", "Yossi Tread", { Top: "#F9A825", Bottom: "#3E2723" }], hours: "0-4 7-23; 5 7-13; 6 20-23" },
+    "CONEY ISLAND AVE MUFFLER": { kind: "muffler", emoji: "🔊", who: ["npcMan", "Shaya", { Top: "#B71C1C", Bottom: "#212121" }], hours: "0-4 8-23; 5 8-13; 6 20-23" },
     "24 HR GAS & GOSSIP": { kind: "gossip", emoji: "⛽", who: ["npcWoman", "Bracha", { Top: "#6A1B9A", Bottom: "#424242" }], hours: "0-6 0-24" },
 };
 

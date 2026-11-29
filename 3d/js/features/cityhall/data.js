@@ -419,9 +419,9 @@ export const EDICTS = [
     { id: "bread", title: "The People's Loaf", notice: "📜 EDICT 10: All bread in the borough will now be one standard shape: the People's Loaf (a brick).",
         signs: ["BREAD SHOULD NOT BE A BRICK", "LET BAKERS BAKE", "SHAPES ARE GOOD"], chant: ["WHAT DO WE WANT?", "SHAPES!", "WHAT DO WE GET?", "BRICKS!"],
         about: "Every bakery now has to bake the same shape: a brick. The bakers are furious. The bread is also furious." },
-    { id: "shops", title: "The People's Retail Fairness Edict", notice: "📜 EDICT: The People's Retail Fairness Edict. ONE shop per person. Two shops is a chain. Chains are how it starts.",
-        signs: ["LET ME OPEN A SECOND KUGEL SHOP", "ONE SHOP IS NOT A CHAIN", "TWO IS NOT A CHAIN EITHER"], chant: ["HOW MANY SHOPS?", "MORE THAN ONE!", "IS IT A CHAIN?", "IT'S TWO!"],
-        about: "One shop per person, says the Edict (features/playershops: Midwood's cap). Strike it down in court and Midwood lets you run two." },
+    { id: "shops", title: "The People's Price Ceiling", notice: "📜 EDICT: The People's Price Ceiling. Nothing in a Midwood shop may cost more than one and a half times what it cost. A kugel is a kugel.",
+        signs: ["MY KUGEL HAS THREE STARS", "A KUGEL IS NOT JUST A KUGEL", "LET ME CHARGE FOR CRISPY EDGES"], chant: ["WHAT'S THE PRICE?", "TOO LOW!", "WHO SAYS SO?", "THE PEOPLE!"],
+        about: "Nothing over 1½ × cost in a Midwood shop, says the Edict (features/playershops: Midwood's price ceiling — shops2). Strike it down in court and Midwood's shops charge what the town allows everywhere else." },
 ];
 export const MAYOR31 = {
     complaint: { opt: "📜 The mayor's latest edict", reply: e => `About "${e.title}"? You and the whole neighbourhood. This window got four hundred today. Fine — yours goes to Courtroom 2B. The judge will hear you. Bring the neighbours.` },

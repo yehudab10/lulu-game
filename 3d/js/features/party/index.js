@@ -60,6 +60,7 @@ import * as U from "./ui.js";
 import * as PLAN from "./plan.js";
 import "./emotes.js";
 import { tone } from "../parking/sfx.js";
+import * as DT from "../../core/daytime.js";
 
 const QS = new URLSearchParams(location.search);
 export const GRID_S = 60;            // the front row of the grid
@@ -212,11 +213,11 @@ ctx.party = {
 PLAN.install(ctx.party);      // rng / seeded / h01 / road (the seeded road plan: plan.js)
 
 // the sky: atmos runs its Cruise day + weather from these in a party (same for everyone)
-const DAY_S = 540, WX_BLOCK = 100;
+const WX_BLOCK = 200;                                                // (the day's length + curve: core/daytime.js)
 ctx.party.atmosClock = () => {
     const seed = NET.worldSeed();
     const start = 0.04 + ((seed % 1000) / 1000) * 0.3;              // every party starts in daylight
-    return ((start + clock() / 1000 / DAY_S) % 1 + 1) % 1;
+    return DT.clockAt(DT.realFrac(start) + clock() / 1000 / DT.DAY_S);
 };
 ctx.party.atmosWeather = () => {
     const b = Math.floor(clock() / 1000 / WX_BLOCK);
