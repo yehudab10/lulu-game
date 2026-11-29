@@ -491,9 +491,11 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).
 - **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
   (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
-  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 cars within 110 m, each
-  `[ENC_KINDS index, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc` —
-  a fixed list of kinds, never free text; not in a group, not law's own units — `d.ch` draws those). Whoever's near draws them
+  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 things within 110 m,
+  each `[kind, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
+  a group, not law's own units — `d.ch` draws those). Any feature shows its own with `ctx.mp.showMine(kind, { traffic:
+  true })` (her `ctx.traffic` cars of that kind) or `{ source: () => [{ x, z, h }], model, colors, bar }` (anything else);
+  a kind a copy hasn't registered is never drawn (net.js `ENC_REG`). Whoever's near draws them
   as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
   earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
 - **Honks (step C):** a honk on the shared highway makes the shared cars 4–30 m ahead of the honker in her lane flinch — a

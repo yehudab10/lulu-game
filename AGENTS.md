@@ -215,6 +215,18 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 10. **Interface text follows `3d/docs/words.md`** (one page): short whole sentences, everyday words, buttons
     that start with a verb, one emoji at most, no `X › Y › ➕` chains. Characters' lines, signs and jokes are the
     game's voice. Leave them alone.
+11. **Everything is multiplayer-viewable** (owner, 2026-11-29: "every single aspect is multiplayer viewable"). Online,
+    everything a player does or causes is visible to the players near her, friends and strangers alike — unless it's
+    her own result (coins, a ticket, a line said to her) or would let someone hurt her. New features ship
+    multiplayer-viewable or say why not (in their ARCHITECTURE row). Four ways, cheapest first (3d/MULTIPLAYER.md › top):
+    (a) **world clock + place — 0 messages** for scenery + schedules: `ctx.worldClock.now()` while `ctx.mp.worldSky.on()`,
+    seeds `ctx.party.worldPlan.rng(key)` / `.h01(key, k)` / `.seeded(key, fn)`, `ctx.worldDate()` (NOT for Shabbos /
+    holidays: those stay on her own date); (b) **her business as puppets — a field on her existing update, 0 messages**:
+    `ctx.mp.showMine(kind, { traffic | source, model, colors, bar })` (≤ 3 things × ~20 bytes, drawn within 110 m);
+    (c) **a one-time change — one small reliable event**: `ctx.mp.event(k, d)` (≤ a few an hour per player);
+    (d) **who's first / things that outlast a visit — the relay's claims + room notes** (MULTIPLAYER.md › Steps 4 + 5;
+    keys `a-z0-9:_` ≤ 32), with a `ctx.repairs` record so nothing silently resets. Report extra messages per
+    player-hour before landing anything past (b); anything streaming (more than a few a minute) needs the coordinator.
 
 ## 4. Setup and tests
 
