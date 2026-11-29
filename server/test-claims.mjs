@@ -35,13 +35,44 @@ function relay(port, env) {
 }
 async function up(base) { for (let k = 0; k < 60; k++) { try { if ((await fetch(base + "/health")).ok) return; } catch (e) { /* not yet */ } await sleep(150); } }
 
+/** A deployment with the flags ON: two throw-away players in a throw-away place room — a claim won + refused, a note
+ *  set, seen by a late joiner, cleared; everything released / cleared at the end. */
+async function prodOn(base) {
+  const room = "WZZP" + Math.floor(Math.random() * 1e6);
+  const SA = "prodcheckA" + Math.floor(Math.random() * 1e6), SB = "prodcheckB" + Math.floor(Math.random() * 1e6);
+  const A = client(base, room), B = client(base, room, "Latke Legend");
+  await A.join(); await B.join();
+  let r = await A.ask({ t: "c", k: "zz:check", op: "take", s: SA, ttl: 20000 }, "ca", 4000);
+  check("live: A's claim is won", r && r.ok && r.by === A.id, JSON.stringify(r));
+  const heard = await B.wait((m) => m.t === "c" && m.k === "zz:check" && m.by === A.id, 4000);
+  check("live: …B hears who holds it", !!heard);
+  r = await B.ask({ t: "c", k: "zz:check", op: "take", s: SB }, "ca", 4000);
+  check("live: B's claim on the same key is refused (with who holds it)", r && !r.ok && r.by === A.id, JSON.stringify(r));
+  r = await A.ask({ t: "m", k: "zz:note", d: { check: 1 }, ttl: 60000, s: SA }, "ma", 4000);
+  check("live: A sets a note", r && r.ok, JSON.stringify(r));
+  const C = client(base, room, "Babka Baron"); const hc = await C.join();
+  check("live: a late joiner's hello has the note + the claim", hc && (hc.m || []).some((x) => x.k === "zz:note" && x.d.check === 1) && (hc.c || []).some((x) => x.k === "zz:check" && x.by === A.id), JSON.stringify(hc && { c: hc.c, m: hc.m }));
+  check("live: no secret ever reaches anyone", ![...B.msgs, ...C.msgs].some((m) => JSON.stringify(m).includes(SA)));
+  const cleared = C.next((m) => m.t === "m" && m.k === "zz:note" && m.d === null, 4000);
+  r = await A.ask({ t: "m", k: "zz:note", x: 1, s: SA }, "ma", 4000);
+  check("live: A clears the note → the room hears it", r && r.ok && !!(await cleared));
+  r = await A.ask({ t: "c", k: "zz:check", op: "drop", s: SA }, "ca", 4000);
+  check("live: A releases the claim", r && r.ok);
+  for (const x of [A, B, C]) await x.close();
+  const D = client(base, room); const hd = await D.join();
+  check("live: afterwards the room holds nothing of the check", hd && !(hd.m || []).length && !(hd.c || []).length, JSON.stringify(hd));
+  await D.close();
+}
+
 const procs = [];
 try {
   // ── the flags OFF (production today; a second local relay with the defaults) ──
   const OFF = REMOTE || `http://127.0.0.1:${PORT + 1}`;
-  if (!REMOTE && !ONURL) procs.push(relay(PORT + 1, {}));
+  if (!REMOTE && !ONURL) procs.push(relay(PORT + 1, { WORLD_CLAIMS: "0", WORLD_MEMORY: "0" }));
   if (!ONURL) await up(OFF);
-  console.log(`▶ claims + room memory (${REMOTE ? "REMOTE " + OFF + " — flags must be off" : "local relays"})`);
+  const live = REMOTE ? (await fetch(OFF + "/world/config").then((r) => r.json())).world || {} : {};
+  console.log(`▶ claims + room memory (${REMOTE ? "REMOTE " + OFF + (live.claims && live.memory ? " — flags ON" : " — flags must be off") : "local relays"})`);
+  if (REMOTE && live.claims && live.memory) { await prodOn(OFF); throw "done"; }
   if (!ONURL) {
   const cfg = await fetch(OFF + "/world/config").then((r) => r.json());
   check("flags off: /world/config says claims 0 + memory 0", cfg.world && !cfg.world.claims && !cfg.world.memory, JSON.stringify(cfg.world));

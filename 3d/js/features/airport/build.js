@@ -437,8 +437,10 @@ export function* buildSteps(G, group, out) {
         const tpl = models[c.key];
         if (!tpl) continue;
         F.world(c.f, c.r, _p);
-        const args = [tpl, matAt(_p.x, _p.z, F.yaw(0, c.face)), { Paint: c.color, Body: c.color }, { at: [_p.x, _p.z], noShadow: true }];
-        if (c.low === false) addLow(...args); else mg.add(...args);
+        // (each car its own tag too: borrow.js lifts it out of the merge when she walks up — ci/jfkcars)
+        c.tag = {};
+        const args = [tpl, matAt(_p.x, _p.z, F.yaw(0, c.face)), { Paint: c.color, Body: c.color }, { at: [_p.x, _p.z], noShadow: true, tag: c.low === false ? [lowTag, c.tag] : c.tag }];
+        if (c.low === false) later.push(args); else mg.add(...args);
     }
     yield "cars";
     // the interchange's props: the gantry, the gore's crash cushion, the advisory, rail ends, the ramp's guide sign
