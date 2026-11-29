@@ -59,7 +59,7 @@ async function body(t, pages) {
   // already friends: swap cards + one shared secret (what the 🤝 handshake ends with)
   const card = P => P.L(`import("./js/features/friends/handshake.js").then(m => m.myCard())`);
   const ca = await card(A), cb = await card(B);
-  const secret = "s" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + "xyzXYZ";
+  const secret = await A.L(`import("./js/features/friends/crypto.js").then(m => m.b64(crypto.getRandomValues(new Uint8Array(32))))`);
   await A.L(`import("./js/features/friends/store.js").then(m => m.addFriend(${JSON.stringify(cb)}, ${JSON.stringify(secret)}))`);
   await B.L(`import("./js/features/friends/store.js").then(m => m.addFriend(${JSON.stringify(ca)}, ${JSON.stringify(secret)}))`);
   t.check("A and B are friends", (await A.game(`ctx.friends.list.length`)) === 1 && (await B.game(`ctx.friends.list.length`)) === 1);
