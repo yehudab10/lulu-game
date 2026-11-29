@@ -12,7 +12,8 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import * as H from "../../hud.js";
-import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS } from "./data.js";
+import { PLACE, FIRSTS, DAY_CAP, SKIP_ROOMS, FIRST_JOB, SHIFT, DELIVERY, TOWN_RIDE, LOST, CREW, PHOTO, FAMILY, VALET } from "./data.js";
+import { dayLedger } from "./common.js";
 import "./shifts.js";            // 🕐 stage 2: short paid shifts at real places in town (HELP WANTED signs + 📱 💼 Jobs)
 import "./deliveries.js";        // 📦 stage 3: Feldman's depot → a box to a shop in town
 import "./rides.js";             // 🙋 stage 3: someone on the pavement waves for a ride in town
@@ -50,5 +51,8 @@ ctx.earn = {
     firsts: () => Object.entries(E.seen).map(([key, at]) => ({ key, at })),
     /** Today's firsts so far: { paid, cap } */
     today: () => ({ paid: ledger().paid, cap: DAY_CAP }),
-    debug: { E, first, PLACE, FIRSTS, DAY_CAP },
+    /** 🌅 Has today's first-job bonus been paid? */
+    firstJobPaid: () => dayLedger("fj").n > 0,
+    debug: { E, first, PLACE, FIRSTS, DAY_CAP, FIRST_JOB, PAY: { SHIFT: SHIFT.pay, DELIVERY: DELIVERY.pay, TOWN_RIDE: TOWN_RIDE.pay, LOST: LOST.pay, CREW: CREW.pay, PHOTO: PHOTO.pay, FAMILY: FAMILY.pay, VALET: VALET.pay },
+        /** (tests) spend / give back today's first-job bonus */ firstJob(used) { const L = dayLedger("fj"); L.n = used ? 1 : 0; L.coins = used ? FIRST_JOB : 0; return true; } },
 };

@@ -8,13 +8,12 @@
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { addCoins } from "../../core/driving.js";
 import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { SHIFT, SHIFTS } from "./data.js";
-import { fams } from "./common.js";
+import { fams, payJob } from "./common.js";
 
 const E = store("earn", { seen: {}, d: "", paid: 0, since: 0 });
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -166,9 +165,9 @@ function end(why) {
         pay = Math.round(SHIFT.pay[0] + (SHIFT.pay[1] - SHIFT.pay[0]) * frac);
         L.coins += pay;
         saveSoon();
-        addCoins(pay, "earn:shift");
+        const extra = payJob(pay, "earn:shift");
         emit("stat", { id: "earnShifts", n: 1 });
-        H.toast(`${S.emoji} ${S.done} +${pay} 💰`, "gold", { key: "earn:shift", prio: 3 });
+        H.toast(`${S.emoji} ${S.done} +${pay} 💰${extra}`, "gold", { key: "earn:shift", prio: 3 });
     } else if (why === "late") H.toast(`${S.emoji} ${S.late}`, "", { key: "earn:shift", prio: 3 });
     else if (why) H.toast(`${S.emoji} Shift's off: ${why}`, "", { key: "earn:shift", prio: 3 });
     emit("earn:shift", { id: cur.id, phase: why === "done" ? "done" : "off", why, pay });
