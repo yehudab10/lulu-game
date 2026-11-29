@@ -13,7 +13,8 @@ import { ctx } from "../../core/ctx.js";
 import { models, registerModels, ensureModels, cloneWithColors, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
-import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M, lapNear } from "./net.js";
+import { MP, DI_PER_M, X_PER_M, X_MID, VIS_M, lapNear, ENC_KINDS } from "./net.js";
+import { kindSpec } from "../../traffic.js";
 import { nameSprite } from "../parking/lot.js";
 import { CarVisual, NameTag, Bubble, personKey, carHairKey, LOOKS, poseWalker, decorOk, decorReady } from "../party/remote.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -315,6 +316,7 @@ export function updateGhosts(dt, me, show) {
         if (!MP.peers[id] || !g || MP.clock - (g.seenAt || 0) > KEEP) { if (g) disposeGhost(g); delete ghosts[id]; }
     }
     chaseTick(dt, show);
+    encTick(dt, show);
     updateSelf(dt, show);
 }
 
@@ -379,6 +381,49 @@ function chaseTick(dt, show) {
     }
 }
 
+// ── 🎭 another player's ENCOUNTER (d.ec — shared everything step B): the road-rager tailing her, the gang cars, the crooked
+// cop, a robbery's getaway car, the cab job's mark, Avigail's coupe — drawn where she says they are around her, as scenery
+// (no collisions, nothing to earn: her business). ≤ ENC_MAX puppets for the nearest players (one baked draw each).
+const ENC = new Map(), ENC_MAX = 4;
+function encPuppet(kind) {
+    const sp = kindSpec(kind), mk = kind === "cop" ? "cop" : (sp && sp.model) || kind;
+    if (!models[mk]) { ensureModels([mk]).catch(() => { }); return null; }
+    const src = cloneWithColors(models[mk], sp && sp.colors);
+    const obj = new THREE.Group();
+    obj.add(bakedRide(src, "enc:" + kind) || src);
+    const bar = kind === "cop" && ctx.law && ctx.law.lightBar ? ctx.law.lightBar(obj) : null;
+    ctx.scene.add(obj);
+    return { obj, bar, kind, placed: false, seen: 0 };
+}
+function encTick(dt, show) {
+    const want = [];
+    if (show) for (const id in ghosts) {
+        const g = ghosts[id], p = MP.peers[id];
+        if (!g || !g.shown || !g.obj.visible || !p || !p.ec) continue;
+        const d = g.obj.position.distanceToSquared(ctx.camera.position);
+        for (let i = 0; i < p.ec.length; i += 4) want.push({ key: id + ":" + (i / 4), g, e: p.ec.slice(i, i + 4), d });
+    }
+    want.sort((a, b) => a.d - b.d);
+    const keep = new Set();
+    for (const w of want.slice(0, ENC_MAX)) {
+        const kind = ENC_KINDS[w.e[0]];
+        let P = ENC.get(w.key);
+        if (P && P.kind !== kind) { P.obj.removeFromParent(); ENC.delete(w.key); P = null; }
+        if (!P) { P = encPuppet(kind); if (!P) continue; ENC.set(w.key, P); }
+        keep.add(w.key);
+        const at = w.g.obj.position, tx = at.x + w.e[1] / 10, tz = at.z + w.e[2] / 10, h = w.e[3] / 100;
+        const o = P.obj, k = P.placed ? Math.min(1, dt * 6) : 1;
+        o.position.x += (tx - o.position.x) * k; o.position.z += (tz - o.position.z) * k; o.position.y = 0;
+        let dh = ((h - o.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        o.rotation.y += P.placed ? dh * Math.min(1, dt * 5) : dh;
+        P.placed = true;
+        if (P.bar) P.bar.set(true, MP.clock);
+    }
+    for (const [key, P] of ENC) if (!keep.has(key)) { P.obj.removeFromParent(); ENC.delete(key); }
+}
+function encClear() { for (const P of ENC.values()) P.obj.removeFromParent(); ENC.clear(); }
+export const encDebug = () => [...ENC.entries()].map(([k, P]) => ({ key: k, kind: P.kind, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) }));
+
 /** Where a shown ghost's name tag is on screen (client px) + its half size, or null. */
 export function tagOnScreen(id) {
     const g = ghosts[id], cam = ctx.camera, cv = ctx.renderer && ctx.renderer.domElement;
@@ -405,6 +450,7 @@ export function ghostAt(cx, cy) {
 
 export function clearGhosts() {
     chaseClear();
+    encClear();
     for (const id of Object.keys(ghosts)) { if (ghosts[id]) disposeGhost(ghosts[id]); delete ghosts[id]; }
 }
 

@@ -466,6 +466,46 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   built from it like a party's (their solo timers stand down online; Avigail's coupe and the phone's own ring stay hers); the
   world plan gives no slots to a roadside Avigail (she's at her house — features/family) or to paint garages (their solo booths
   are already at fixed spots, the same for everyone).
+- **The road's own vehicles (step A1):** online the world's traffic carries 🚌 school buses, 🚑 ambulances (siren + lights),
+  🚧 steamrollers and 🍺 drunk drivers (`roadevents/shared.js` › `WORLD_KINDS`, through `ctx.party.addTrafficKind(kind, w,
+  on, opts)`). `opts` are new in party/traffic.js: `v` — a SLOW mover's own speed (the slots' second look in `trafficAt`
+  finds it where its speed puts it; the cars coming up behind it in its lane merge round it — `PT.moverF`, a moving funnel);
+  `dir` — only in lanes going that way; `weave` — a lateral drift that's a pure function of the clock. The scheduler's own
+  ice-cream truck / school bus / convoy / ambulance / steamroller / fender benders stand down online (`index.js` ›
+  `WORLD_OWN`; rides' off-duty ice-cream truck, ambulance, bus and taxi were already in the world's traffic). What one asks
+  of HER stays hers: the ambulance held behind her → "pull aside", and +50 when she clears it (≤ 5 an hour).
+- **Wrecks + breakdowns (step A2):** online the world plan's smalls add, on our side's shoulder, a 💥 wreck (two cars nose to
+  tail, the drivers arguing and maybe a cop — `fenderBender(a, b, { parked, rand })`, its scene seeded) or a 🔧 breakdown
+  (hazards on, the hood smoking — `malfunction` with `parked`), at the same lap metre for everyone (`roadevents/party.js` ›
+  `smallsAt`, its own dice `re2:` so the other picks never move). Nothing in the lanes: the shared cars drive on.
+- **One date + the sky's details (step A3):** online `ctx.worldDate()` (multiplayer) is New York's calendar day + wall time
+  from the relay's clock, as a Date whose local fields read New York's (offline: the device's date). It's for what two
+  players standing together would otherwise see differently: the mayor's edict of the day (when she hasn't struck it down),
+  the protest topic, city hall's hour, the yeshiva street's "sometimes" (stares, the OTD guys), the storefronts' weekly
+  COMING SOON, life's season / cold. LEFT LOCAL on purpose (the owner): the Jewish calendar — Shabbos, Yom Tov, the
+  holidays, candle-lighting, the seasons decor, parody days' never-on-Shabbos rule, the Friday bakery steam — follows the
+  player's own date and place, never a server's time zone; and her own once-a-day caps (gifts, hearings, fees, the shul's
+  lollipop). Homes' day key is the town-engine agent's (it can call `ctx.worldDate()`). `ctx.mp.worldSky` adds the sky's details from
+  the same 100 s blocks: ❄️ snow in some clear blocks on Chanukah, 🌈 a rainbow after rain, the wind's direction, the fair
+  clouds, and ⚡ lightning — a strike time per 8 s slot in a heavy rain and a point in the 800 m cell, so neighbours see the
+  same bolt and hear the same thunder (atmos/weather.js `strike(x, z)`).
+- **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
+  (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
+  "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 cars within 110 m, each
+  `[ENC_KINDS index, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc` —
+  a fixed list of kinds, never free text; not in a group, not law's own units — `d.ch` draws those). Whoever's near draws them
+  as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
+  earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
+- **Honks (step C):** a honk on the shared highway makes the shared cars 4–30 m ahead of the honker in her lane flinch — a
+  sway of ≤ 0.55 m inside their OWN lane for 1.4 s, to the side their key picks (party/traffic.js `honkAt`; ai's `D.flinch`).
+  Her own honk + every honk the room already hears (multiplayer's rate-limited "honk" event → party's `mp:honk`), so the
+  same cars sway the same way on every screen near, at 0 extra messages. It can't slow a car, move it out of its lane or into
+  anyone — not a griefing tool.
+- **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
+  `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
+  walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
+  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
