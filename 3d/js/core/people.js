@@ -13,7 +13,73 @@ import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
-const _q = new THREE.Quaternion(), _e = new THREE.Euler();
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
+const ARMS = ["Arm_L", "Arm_R"];
+
+// ── one-shot GESTURES (person.act(name)) ─────────────────────────────────
+// A short gesture played ON TOP of whatever update() is asked for (walking, standing, a room's pose): using the thing
+// in her hand (features/houseitems, features/homes), a reaction (a bonked cop sees stars). Each is fn(k, t, g): k = 0..1
+// through the gesture, t = the person's clock; it writes what it wants into g — armR / armL (− = forward and up,
+// −π = straight up), armRz / armLz (the right arm: − = out to her side, + = across her body; the left arm mirrored),
+// lean (+ = forward), sway (side to side), turn (twist). A part it leaves alone keeps doing what it was doing.
+const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+export const GESTURES = {
+    // overhead and DOWN (a frying pan, a rolling pin): the hit lands at `beat`
+    swing: { dur: 0.6, beat: 0.33, fn(k, t, g) {
+        if (k < 0.4) { const u = ease(k / 0.4); g.armR = lerp(-0.5, -3.1, u); g.lean = -0.16 * u; }
+        else if (k < 0.56) { const u = (k - 0.4) / 0.16; g.armR = lerp(-3.1, -0.7, u * u); g.lean = lerp(-0.16, 0.32, u); }
+        else { const u = (k - 0.56) / 0.44; g.armR = -0.7 - Math.sin(u * Math.PI) * 0.3 * (1 - u); g.lean = 0.32 * (1 - ease(u)); }
+        g.armRz = -0.04;
+    } },
+    // a wide sideways swat (a pillow)
+    swat: { dur: 0.6, beat: 0.3, fn(k, t, g) {
+        g.armR = -1.45;
+        if (k < 0.38) { const u = ease(k / 0.38); g.armRz = lerp(-0.1, -1.25, u); g.turn = -0.35 * u; }
+        else if (k < 0.58) { const u = (k - 0.38) / 0.2; g.armRz = lerp(-1.25, 0.75, u * u); g.turn = lerp(-0.35, 0.45, u); }
+        else { const u = (k - 0.58) / 0.42; g.armRz = 0.75 * (1 - ease(u)); g.turn = 0.45 * (1 - ease(u)); }
+        g.lean = 0.1;
+    } },
+    // arm straight out, a little recoil (a spray bottle, the seltzer, the pepper spray)
+    spray: { dur: 0.95, beat: 0.15, fn(k, t, g) { g.armR = -1.5 + Math.sin(t * 46) * 0.035; g.armRz = -0.03; g.lean = -0.06; } },
+    // two hands on something that kicks (the leaf blower)
+    blow: { dur: 1.25, beat: 0.15, fn(k, t, g) {
+        const j = Math.sin(t * 52) * 0.04;
+        g.armR = -1.3 + j; g.armL = -1.2 - j; g.armRz = 0.28; g.armLz = -0.3; g.lean = -0.14 + j * 0.5; g.sway = Math.sin(t * 9) * 0.03;
+    } },
+    // hand to her mouth, three bites
+    eat: { dur: 1.35, beat: 0.3, fn(k, t, g) {
+        const bite = Math.max(0, Math.sin(k * Math.PI * 6 - 0.6));
+        g.armR = -2.2 + bite * 0.12; g.armRz = 0.62; g.lean = 0.05 + bite * 0.1;
+    } },
+    // holds it out to someone
+    give: { dur: 0.9, beat: 0.32, fn(k, t, g) { const u = ease(k / 0.3); g.armR = lerp(-0.4, -1.5, u); g.armRz = -0.02; g.lean = 0.2 * u; } },
+    // an overarm throw: back behind her head, then forward — let go at `beat`
+    toss: { dur: 0.62, beat: 0.3, fn(k, t, g) {
+        if (k < 0.36) { const u = ease(k / 0.36); g.armR = lerp(-0.6, -3.55, u); g.lean = -0.2 * u; g.turn = -0.25 * u; }
+        else if (k < 0.54) { const u = (k - 0.36) / 0.18; g.armR = lerp(-3.55, -1.15, u); g.lean = lerp(-0.2, 0.3, u); g.turn = lerp(-0.25, 0.2, u); }
+        else { const u = ease((k - 0.54) / 0.46); g.armR = lerp(-1.15, -0.5, u); g.lean = 0.3 * (1 - u); g.turn = 0.2 * (1 - u); }
+        g.armRz = -0.1;
+    } },
+    // bends and sets it down
+    place: { dur: 0.75, beat: 0.36, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.lean = 0.55 * u; g.armR = -0.75 * u; g.armL = -0.3 * u; } },
+    // up to her head (a lampshade, a hat, a pan)
+    wear: { dur: 0.75, beat: 0.36, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.armR = lerp(-0.4, -2.95, ease(u)); g.armRz = 0.34 * u; g.lean = -0.04 * u; } },
+    // held up high: "behold"
+    show: { dur: 1.35, beat: 0.3, fn(k, t, g) { g.armR = -3.02 + Math.sin(t * 5) * 0.05; g.armRz = -0.14; g.armL = 0.25; g.armLz = 0.5; g.lean = -0.09; g.sway = Math.sin(t * 5) * 0.04; } },
+    // two hands, side to side, twice (a broom)
+    sweep: { dur: 1.15, beat: 0.28, fn(k, t, g) {
+        const w = Math.sin(k * Math.PI * 4);
+        g.armR = -0.9; g.armL = -0.8; g.armRz = 0.18 + w * 0.5; g.armLz = -0.2 + w * 0.5; g.lean = 0.24; g.turn = w * 0.3; g.sway = w * 0.07;
+    } },
+    // both hands, a squeeze or two (the rubber chicken)
+    squeeze: { dur: 0.7, beat: 0.16, fn(k, t, g) { const c = Math.abs(Math.sin(k * Math.PI * 2)); g.armR = g.armL = -1.3; g.armRz = 0.2 + c * 0.3; g.armLz = -0.2 - c * 0.3; g.lean = 0.06 * c; } },
+    // ── reactions (whoever it was used on) ──
+    flinch: { dur: 0.75, beat: 0, fn(k, t, g) { const u = 1 - ease(k); g.armR = g.armL = -2.35; g.armRz = 0.42; g.armLz = -0.42; g.lean = -0.34 * u; } },
+    dizzy: { dur: 1.8, beat: 0, fn(k, t, g) { g.sway = Math.sin(t * 6.5) * 0.24; g.lean = Math.cos(t * 5) * 0.1; g.armR = -0.5 + Math.sin(t * 7) * 0.3; g.armL = -0.5 - Math.sin(t * 7) * 0.3; g.armRz = -0.55; g.armLz = 0.55; } },
+    thanks: { dur: 0.9, beat: 0, fn(k, t, g) { g.armR = g.armL = -1.35; g.armRz = 0.3; g.armLz = -0.3; g.lean = 0.12 * Math.sin(k * Math.PI); } },
+};
+const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
 export class Person {
     constructor(obj) {
@@ -26,7 +92,19 @@ export class Person {
         this.phase = Math.random() * 6;
         this.t = Math.random() * 10;
         this.waveT = 0;
+        this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
     }
+
+    /** Play a one-shot gesture on top of whatever she's doing (GESTURES above) → false if there's no such gesture.
+     *  `dur` overrides its length (a longer daze). A new one replaces the one that's playing. */
+    act(name, dur = 0) {
+        const G = GESTURES[name];
+        if (!G) return false;
+        this.action = { name, fn: G.fn, t: 0, dur: dur > 0 ? dur : G.dur };
+        return true;
+    }
+    /** The gesture that's playing (its name) or null. */
+    get acting() { return this.action ? this.action.name : null; }
 
     /**
      * opts: walk (m/s, 0 = idle), wave (bool), talk (bool), cheer (bool, both arms up),
@@ -63,6 +141,24 @@ export class Person {
             const up = opts.air > 0;
             legL = -0.95; legR = 0.35; armL = armR = up ? -2.5 : -1.6; armLz = up ? 0.3 : 0.9; armRz = -armLz;
         }
+        // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
+        let lean = 0, sway = 0, turn = 0;
+        if (this.action) {
+            const a = this.action;
+            a.t += dt;
+            const k = a.t / a.dur;
+            if (k >= 1) this.action = null;
+            else {
+                const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
+                g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+                a.fn(k, this.t, g);
+                if (g.armR != null) armR += (g.armR - armR) * w;
+                if (g.armL != null) armL += (g.armL - armL) * w;
+                if (g.armRz != null) armRz += (g.armRz - armRz) * w;
+                if (g.armLz != null) armLz += (g.armLz - armLz) * w;
+                lean = g.lean * w; sway = g.sway * w; turn = g.turn * w;
+            }
+        }
         rot(L.Leg_L, legL); rot(L.Leg_R, legR);
         rot(L.Arm_L, armL, armLz); rot(L.Arm_R, armR, armRz);
         if (L.Body) {
@@ -72,8 +168,27 @@ export class Person {
             rot(L.Body, opts.facepalm ? 0.2 : opts.talk ? Math.sin(this.t * 6) * 0.03 : 0, opts.dance ? Math.sin(this.t * 7) * 0.12 : opts.facepalm ? Math.sin(this.t * 5) * 0.06 : 0);
         }
         // arms ride along with the body's sit offset
-        for (const k of ["Arm_L", "Arm_R"]) {
-            if (L[k]) L[k].position.y = L[k].userData.basePos.y - (opts.sit ? 0.35 : 0);
+        for (const k of ARMS) {
+            const n = L[k];
+            if (n) { const b = n.userData.basePos; n.position.set(b.x, b.y - (opts.sit ? 0.35 : 0), b.z); }
+        }
+        // a gesture's lean / sway / twist: the torso bends at the HIPS and the shoulders (the arms) go with it
+        if (lean || sway || turn) {
+            const sh = L.Arm_R || L.Arm_L, hipY = sh ? sh.userData.basePos.y * 0.6 : 0.78;
+            _lq.setFromEuler(_e.set(lean, turn, sway, "YXZ"));
+            if (L.Body) {
+                const B = L.Body;
+                _v.set(0, hipY - B.userData.basePos.y, 0); _v2.copy(_v).applyQuaternion(_lq);
+                B.position.add(_v).sub(_v2);
+                B.quaternion.premultiply(_lq);
+            }
+            for (const k of ARMS) {
+                const n = L[k];
+                if (!n) continue;
+                _v.copy(n.position); _v.y -= hipY; _v.applyQuaternion(_lq);
+                n.position.set(_v.x, _v.y + hipY, _v.z);
+                n.quaternion.premultiply(_lq);
+            }
         }
     }
 

@@ -61,6 +61,9 @@ export function jackable(c) {
     // (🌍 with friends on her own run, a car a friend flagged down for her — features/party lightFlag: parked, jackable)
     if (c && c.data && c.data.lightClaim) return !c.hit && !!RIDES[c.kind];
     if (c && c.data && c.data.party) return partyOn() && !c.hit && !c.data.owTown && !!RIDES[c.kind];
+    // (another feature's standing vehicle handed to the traffic just to be jacked — the JFK kerb's taxis + shuttles,
+    //  features/airport/borrow.js: free-placed + held, like a claimed car)
+    if (c && c.data && c.data.jackParked) return !c.hit && !c.data.streetsJack && !!RIDES[c.kind];
     // (a shared car she CLAIMED in a party — features/party — is parked for her; a town loop car's is free-placed)
     const claimed = !!(c && c.data && c.data.partyClaim);
     if (!c || c.hit || (c.free && !claimed) || (c.ai && !(c.data && c.data.streetsHold)) || !RIDES[c.kind]) return false;

@@ -10,6 +10,7 @@
 //   WEAR   on her head for a joke (again → off).
 //   SHOW   hold it up: a reaction.
 // `uses`: how many times before it's gone (0 = forever). Nothing here pays coins.
+// `wear: { y }`: a code-built thing worn the right way up, its base at this height on her (index.js › placeWorn).
 
 export const ID = "houseitems";
 export const BAG_MAX = 3;
@@ -28,9 +29,9 @@ export const ITEMS = {
     rollingpin: { name: "rolling pin", emoji: "🪵", make: "rollingpin", verbs: ["BONK", "SHOW"], uses: 0, pickup: "counter" },
     rugelach: { name: "rugelach", emoji: "🥐", make: "rugelach", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true, pickup: "table", car: "GIVE_AVIGAIL" },
     challah: { name: "challah", emoji: "🍞", make: "challah", verbs: ["GIVE", "EAT", "DROP"], uses: 1, food: true, pickup: "table", car: "TOSS" },
-    lampshade: { name: "lampshade", emoji: "💡", make: "lampshade", verbs: ["WEAR", "SHOW"], uses: 0, pickup: "couch", car: "WEAR" },
+    lampshade: { name: "lampshade", emoji: "💡", make: "lampshade", verbs: ["WEAR", "SHOW"], uses: 0, pickup: "couch", car: "WEAR", wear: { y: 1.55 } },
     trophy: { name: "bowling trophy", emoji: "🏆", make: "trophy", verbs: ["GIVE", "SHOW"], uses: 1, pickup: "shelf", giveOwnerOnly: true },
-    hat: { name: "black hat", emoji: "🎩", make: "hat", verbs: ["GIVE", "WEAR"], uses: 1, pickup: "coat", giveOwnerOnly: true, car: "WEAR" },
+    hat: { name: "black hat", emoji: "🎩", make: "hat", verbs: ["GIVE", "WEAR"], uses: 1, pickup: "coat", giveOwnerOnly: true, car: "WEAR", wear: { y: 1.71 } },
     broom: { name: "broom", emoji: "🧹", make: "broom", verbs: ["BONK", "SHOW"], uses: 0, pickup: "coat", bonk: "SWEEP" },
     spray: { name: "spray bottle", emoji: "🧴", make: "spray", verbs: ["BONK", "SHOW"], uses: 5, pickup: "sink", bonk: "SPRITZ" },
 };

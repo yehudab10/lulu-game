@@ -1004,12 +1004,27 @@ function claimRepair(key, cl) {
     if (!end) return;
     const kind = cl.hail ? "hwyleave" : "hwytow";
     T.PT.repaired.add(key);
-    R.note({ kind, key: repairKey(key), since: cl.T0, until: cl.T0 + T.WORLD_LIFE, at: { s: ((end.s % LAP_M) + LAP_M) % LAP_M, d: end.d }, data: { slot: key } });
+    const rk = repairKey(key);
+    R.note({ kind, key: rk, since: cl.T0, until: cl.T0 + T.WORLD_LIFE, at: { s: ((end.s % LAP_M) + LAP_M) % LAP_M, d: end.d }, data: { slot: key } });
+    // 🌍 online with the relay's memory on: her own claim is a note the room keeps until the tow's done — a player who
+    // comes by after she's gone still sees the car on the shoulder and Tuvia taking it (golden rule 11 (d))
+    if (cl.mine && ctx.mp && ctx.mp.note && ctx.mp.memoryOn && ctx.mp.memoryOn()) {
+        const left = cl.T0 + T.WORLD_LIFE - ctx.worldClock.now();
+        if (left > 5000) ctx.mp.note(rk, { c: [String(key), Math.round(cl.T0), Math.round(cl.L * 10), Math.round(cl.dS * 10), cl.hail ? 1 : 0] }, left + 60000);
+    }
 }
+// somebody's claim note (or one in a hello): the same pull-over (+ its tow) on this screen
+on("mp:note", ({ k, d, by }) => {
+    if (!d || !Array.isArray(d.c) || d.c.length !== 5 || !/^hc:/.test(k) || !worldClaims()) return;
+    try { applyClaims({ uid: "mp:" + by }, d.c); } catch (e) { console.error("[party] claim note", e); }
+});
 const LAP_M = 16000;
 on("boot", () => {
     T.PT.onClaim = claimRepair;
-    T.PT.onKill = key => { if (ctx.repairs && ctx.repairs.clear) ctx.repairs.clear(repairKey(key)); };
+    T.PT.onKill = key => {
+        if (ctx.repairs && ctx.repairs.clear) ctx.repairs.clear(repairKey(key));
+        if (ctx.mp && ctx.mp.unnote && ctx.mp.memoryOn && ctx.mp.memoryOn()) ctx.mp.unnote(repairKey(key));     // (her own note: no tow for an empty spot)
+    };
     const R = ctx.repairs;
     if (!R || !R.add) return;
     const lift = (r, f) => { const c = T.claimObj(r.data && r.data.slot); if (c && c.obj) c.obj.rotation.x = -0.12 * Math.min(1, f * 1.4); };

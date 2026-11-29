@@ -102,7 +102,8 @@ export class Merger {
      * Add a template at world matrix `m`. tints: { MatName: "#hex" | THREE.Color }.
      * opts: { dark: windows stay dark at night, skip: RegExp of node names to leave out, at: [x, z] cluster position,
      *         noShadow: casts no shadow (parked cars, the woods: their many triangles stay out of the shadow pass),
-     *         tag: an object — build() fills tag.parts with [{ mesh, start, count }] (its vertex ranges, so one piece can be hidden later) }
+     *         tag: an object — build() fills tag.parts with [{ mesh, start, count }] (its vertex ranges, so one piece can be hidden later);
+     *               an array of tags: each one gets the ranges (the airport's lot cars: LOW's cut + their own, ci/jfkcars) }
      */
     add(template, m, tints = null, opts = {}) {
         const parts = partsOf(template);
@@ -137,7 +138,7 @@ export class Merger {
                 if (!list.length) continue;
                 const tagged = [];
                 let at = 0;
-                for (const x of list) { const n = x.attributes.position.count; if (x.userData.tag) tagged.push({ tag: x.userData.tag, start: at, count: n }); at += n; }
+                for (const x of list) { const n = x.attributes.position.count; if (x.userData.tag) for (const tg of [].concat(x.userData.tag)) tagged.push({ tag: tg, start: at, count: n }); at += n; }
                 // (a big cluster — a row of woods, a kerb of parked cars — is merged a slice at a time: index.js builds a
                 //  town over many frames, and one mergeGeometries of 100k+ vertices is a frame on its own)
                 let g = null;
