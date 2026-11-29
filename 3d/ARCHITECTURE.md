@@ -776,7 +776,17 @@ in Lakewood's cheder yard (`spot("yeshiva")`, the open ground before the buildin
 (`spot("school")`); 🟨 chalk hopscotch on three Midwood sidewalks (ten hops on a 0.55 s beat, a tap near each scores; the
 court's best through `ctx.roomMemory.remember("hop:<town>:<k>", "best", …)` — chalked beside it for everyone there); 🏀 a
 half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot; 30-second free throws). Code-built,
-one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). Tests `useit`, `useitbus`, `useithuman` (844×390 touch, human pace), `useitplay`.
+one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). **Round 5:** 🐴 H-O-R-S-E for two at the depot
+court (`horse.js`, online: the room's reliable events `ctx.mp.event("horse", …)` — open / join / shot {n, made} / leave —
+so both screens apply the same ordered list; only the player whose turn it is sends a shot; the street kid on the see-saw
+steps off when a real player sits on the other end (her figure asks `ctx.mp.sitSpot` for that end every frame) · 🍞 feed
+Lakewood's geese (`geese.js` + `town/life.js` › `feedGeese`: an `eat` mode, then a short truce) · 🍎 the fruit stands
+(1-coin apple, eaten) · 🚦 push-to-walk buttons on the avenue crossings (`crosswalk.js`) · 🪑 her own porch bench (seats
+take `y`, a raised floor) · 🚇 Midwood's B/Q stations (`station.js`): the trains run on their timetable EVERYWHERE now
+(`town/rail.js` › `railNow` — the world clock online, the device's clock offline; `railEta(tr, z, t)`), a departures board
+per station house (repainted once a second within 70 m), a bench, ✋ RIDE THE Q while it stands in the station → off at
+the next one (seat 3720 + the train for friends). Two-player test `useitplay2` (swings, see-saw, H-O-R-S-E, the hopscotch
+best). Tests `useit`, `useitbus`, `useithuman` (844×390 touch, human pace), `useitplay`, `useitplay2`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
