@@ -34,9 +34,13 @@ async function film(query, dir, label) {
   }
   for (const k of ["KeyW", "KeyA", "KeyD", "ShiftLeft"]) await s.page.keyboard.up(k);
   await s.g(`(ctx.hold = false, true)`);
-  // up to her car's side and ✋ in: put her 2.4 m beside the driver's door, the camera on the car
-  await s.g(`(() => { const c = ctx.car, F = ctx.foot.debug.F, h = c.h; F.pos.set(c.pos.x + Math.cos(h) * 2.4, 0.05, c.pos.z - Math.sin(h) * 2.4); F.vel.set(0, 0, 0); return true; })()`);
-  await L.pinCamera(s, { pos: [5.5, 2.4, 3.5], look: [0, 0.8, 0], fov: 46, follow: "car" });
+  // up to her parked car's driver side (the car she got out of: foot's stub) and ✋ in; the camera fixed on the car
+  const at = await s.g(`(() => { const F = ctx.foot.debug.F, o = F.car && F.car.stub && F.car.stub.obj; if (!o) return null;
+    const h = o.rotation.y, x = o.position.x + Math.cos(h) * 2.0, z = o.position.z - Math.sin(h) * 2.0;
+    F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); F.lulu.obj.position.set(x, 0.05, z); F.lulu.obj.rotation.y = h - Math.PI / 2;
+    const cx = o.position.x + Math.cos(h) * 5.5 + Math.sin(h) * 3.5, cz = o.position.z - Math.sin(h) * 5.5 + Math.cos(h) * 3.5;
+    return { pos: [cx, 2.3, cz], look: [o.position.x, 0.8, o.position.z] }; })()`);
+  if (at) await L.pinCamera(s, { pos: at.pos, look: at.look, fov: 46, world: true });
   await s.g(`(ctx.hold = true, true)`);
   for (let i = 0; i < 6; i++) await shot();
   await s.g(`(ctx.hold = false, true)`);

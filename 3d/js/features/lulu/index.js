@@ -36,11 +36,18 @@ if (!OFF) {
     registerModels(FILES);
     setPersonFactory((key, opts, dresser) => {
         if (!LULU.live) return null;
-        const rk = RIGS[key];
+        const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
+        let rk = RIGS[key];
+        // her own Lulu asked for as the plain one: features ask for "luluPerson_<style>" only once today's model for that
+        // style has loaded — the skinned one for her saved style is what she should be
+        if (hers && key === "luluPerson") {
+            const st = (() => { try { return shared.get().luluHairStyle || "sheitel"; } catch (e) { return "sheitel"; } })();
+            const mine = RIGS["luluPerson_" + st];
+            if (mine && models[mine]) rk = mine;
+        }
         if (!rk) return null;                                   // (another style: today's Lulu)
         if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
         for (const p of LIVE) if (!p.obj.parent) LIVE.delete(p);
-        const hers = opts.outfit === undefined;                 // (people.js' own rule: no outfit given = HER outfit = her)
         const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
         if (!hers) {
             let others = 0;
