@@ -76,7 +76,10 @@ export function block(fid, name) {
 }
 export function unblock(fid) { const i = S.blocked.findIndex(x => x.f === fid); if (i >= 0) { S.blocked.splice(i, 1); saveSoon(); } }
 export function setJoin(v) { if (JOIN.includes(v)) { S.join = v; saveSoon(); } }
-export function setHidden(v) { S.hidden = !!v; saveSoon(); }
+// (onHide: features/friends/index.js — going 🙈 offline takes a fresh ghost in the everyone world, so a friend's screen can't
+//  keep putting her name over the car it saw a minute ago)
+export const hideHooks = [];
+export function setHidden(v) { const was = !!S.hidden; S.hidden = !!v; saveSoon(); if (S.hidden !== was) for (const f of hideHooks) { try { f(S.hidden); } catch (e) { console.error("[friends] hide", e); } } }
 
 /** "Kugel Kid #37" — 12 curated names are shared by many players, so the list adds a stable little number. */
 export const tagOf = tagOfId;              // (the same "#37" as ctx.player.label())

@@ -66,7 +66,7 @@ module.exports = {
       t.check("phone: beside a JFK lot car the ✋ HAND button offers the hotwire (the town's prompt)", /HOTWIRE/.test(p), p);
       t.check("the lot car lifted out of the merge into foot's parked cars", await g(`ctx.airport.debug.lotCars()[${quiet.i}].live && ctx.foot.debug.F.parked.some(pc => pc.ext && pc.ext.taken)`));
       await t.shot("lot-hotwire-prompt");
-      await g(`(ctx.foot.force.hotwire = true, window.__sent = [], ctx.mp = ctx.mp || {}, window.__ev0 = ctx.mp.event, ctx.mp.event = (k, d) => { window.__sent.push([k, d]); return null; }, true)`);
+      await g(`(ctx.foot.force.hotwire = true, true)`);
       await tapHand();
       if (await t.until(`__lulu3d.ctx.foot.phase === "hotwire"`, "the hotwire minigame starts", 20000)) {
         for (let i = 0; i < 8 && await g(`ctx.foot.phase === "hotwire"`); i++) await tapHand();
@@ -77,15 +77,15 @@ module.exports = {
       t.check("the lot car is gone from the lot (its colliders off)", after.gone && after.cols, JSON.stringify(after));
       t.check("…and nobody saw (the back of the lot: no chase)", !after.chasing, JSON.stringify(after));
       // 🌍 online: one small event says which lot car is gone (the lot is seeded — car i is the same on every screen)…
-      const sent = await g(`(ctx.mp.event = window.__ev0, window.__sent)`);
-      t.check("🌍 taking it sends ONE small event (jfklot: the airport + the car's index)", sent.length === 1 && sent[0][0] === "jfklot" && sent[0][1].i === quiet.i && sent[0][1].e === E, JSON.stringify(sent));
+      const note = await g(`({ r: ctx.roomMemory.recall("jfk:${E}", "l${quiet.i}"), n: ctx.airport.debug.borrow.stats.notes })`);
+      t.check("🌍 taking it leaves ONE room note (jfk:<exit> › l<i>: everyone at JFK now + whoever comes later, for a while)", !!note.r && note.r.mine && note.n === 1 && note.r.until - note.r.since >= 60000, JSON.stringify(note));
       // …and another player's event takes that car off MY lot (here: a car she hasn't touched)
       const other = lot.find(c => c.i !== quiet.i && !c.gone && c.low !== false);
-      await g(`(L3.emit("mp:event", { from: "x:test", k: "jfklot", d: { e: ${E}, i: ${other.i} }, late: false }), true)`);
-      t.check("🌍 another player took a lot car → it's gone from the lot here too (colliders off)", await g(`ctx.airport.debug.lotCars()[${other.i}].gone && ctx.airport.debug.G().cars[${other.i}].cols.every(c => c.off)`));
+      await g(`(L3.emit("mp:note", { k: ctx.mp.memKey("rm", "jfk:${E}" + "_" + "l${other.i}"), d: { rm: ["jfk:${E}", "l${other.i}"], v: { g: 1 }, a: Date.now(), b: Date.now() + 600000 }, mine: false }), true)`);
+      t.check("🌍 another player took a lot car (their room note) → it's gone from the lot here too (colliders off)", await g(`ctx.airport.debug.lotCars()[${other.i}].gone && ctx.airport.debug.G().cars[${other.i}].cols.every(c => c.off)`));
       const third = lot.find(c => c.i !== quiet.i && c.i !== other.i);
-      await g(`(L3.emit("mp:event", { from: "x:test", k: "jfklot", d: { e: ${E + 1}, i: ${third.i} }, late: false }), true)`);
-      t.check("🌍 …an event for another airport spot is ignored", !await g(`ctx.airport.debug.lotCars()[${third.i}].gone`));
+      await g(`(L3.emit("mp:note", { k: ctx.mp.memKey("rm", "jfk:${E + 1}" + "_" + "l${third.i}"), d: { rm: ["jfk:${E + 1}", "l${third.i}"], v: { g: 1 }, a: Date.now(), b: Date.now() + 600000 }, mine: false }), true)`);
+      t.check("🌍 …a note for another airport spot is ignored", !await g(`ctx.airport.debug.lotCars()[${third.i}].gone`));
       lot.forEach(c => { if (c.i === other.i) c.gone = true; });
       await t.shot("lot-driving");
       // her OWN car: she got out in the lot and drove off in another — ctx.cars knows it's at JFK (📱 🗺️ Map › Your cars)
