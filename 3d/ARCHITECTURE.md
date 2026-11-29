@@ -444,6 +444,13 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   work zone's one open lane) the shared cars merge over to the nearest open lane at the funnel's speed, behind whoever's in it,
   then drift back to their lane and onto the clock. Online the toll comes from the world's plan too (its open booths seeded:
   the same lanes for everyone).
+- **The law on it (stage C3):** online law's own dice stay off (no random trap / patrol of her own — `cops.js` ›
+  `updateRandom`'s `shared`): 🚓 cruisers are a `cop` kind IN the shared traffic (`ctx.party.addTrafficKind("cop", 0.035, …)`,
+  world only — about 7 on the lap, the same ones for everyone), and one that sees her speeding does what a patrol does
+  (`sharedPatrols`: a WARNING, a chase if she keeps it up — the chase is HER units, seen by others through `d.ch`; the shared
+  cruiser drives on). 📸 Speed traps are a BIG slot in the world's plan (`roadevents/party.js` › `BIG.trap`, law: true):
+  `ctx.law.trap(0, side, at)` parks one at the plan's lap metre, so the trap is in the same bush for everyone; what it
+  clocks is each player's own. Zero messages.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
