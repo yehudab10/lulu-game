@@ -559,6 +559,25 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   a smash (`streets/props.js` `smash`) is a room note (`shareSmash`: `{ sp: key, r: hydrant | prop, a, b, pk, at }`) → every
   screen there gets the same repairs record (the same crew at the same time) and breaks the prop if it's built there (the
   hydrant sprays); a chunk built later builds it broken (`ctx.repairs.broken`). 1 message a smash (the relay caps 6 a minute).
+- **🍂 Gusts + flyers on the world clock (golden rule 11 (a)):** online a 12-s slot has a gust or not (the offline gaps'
+  share), at the same second, from the sky's wind this block (`ctx.mp.worldSky.wind`), with the same strength + the same
+  paper flyer on a line fixed in the world (8-m lanes across the wind, 26-m cells along it) — `life/wind.js` `worldGust(sl)`,
+  pure. Two friends on a street feel the same gust and either can read the flyer; the leaves stay each screen's handful. 0 messages.
+- **🚨 A car alarm, heard by the players near (golden rule 11 (c)):** a bumped parked car / a fumbled hotwire sends ONE
+  reliable `alarm` event `{ a: [x, z, heading, hotwire] }` (≤ 1 per 8 s); within 90 m a stand-in at that spot runs the
+  same 5 s there — the hazards at a car's corners, the alarm, the owner's line (`life/alarm.js` `SHARE`). A few an hour.
+- **📋 World billboards (a):** online the boards come from a world seed + the chunk's place on the LAP (`party/index.js`
+  `worldBoardsTick` → `bbReserveAhead`, `ctx.party.worldBoards()`), the same joke at the same lap metre all day; banter's
+  random planner stands down (`seededBoards`), and so do its random roadside walkers (the world plan's `smallsAt` walkers are
+  everyone's). 0 messages.
+- **🔧 The underworld on the plan (a):** online Velvel's shack stands at the world plan's spots (`underworld/mechanic.js`
+  `worldShackAt(PL, k)`: ~1 a lap, the chunk's 10-min block, never in a set-piece chunk) — the deal stays hers; the
+  road-rager's extra speed trap is gone online / in a party (the plan's next trap is the cop to lead him past —
+  `badguys.js` `E.planTrap`); Krupnik's cruiser is already shown to the players near (a `d.ec` puppet). 0 messages.
+- **🐦 The sky's critters (a):** online / in a 🎉 party a flock by the road, birds on a wire and a balloon stand at the
+  plan's lap spots, built with that spot's own dice (`atmos/life.js` `skyAt(PL, k, kind)` + `PL.seeded`); a V of geese
+  crosses on the world clock's 90-s slots over a 400-m stretch. Scaring them stays each screen's own; the banner plane
+  stays hers (it flies along with HER car so she can read it). 0 messages.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
