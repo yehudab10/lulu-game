@@ -139,6 +139,7 @@ function bump(id, n = 1) {
 }
 on("world:visit", e => { for (const id of DAY.list) { const it = byId(id); if (it && it.kind === "place" && e && e.id === it.place) bump(id); } });
 on("hustle:end", e => { if (e && e.result === "pass") for (const id of DAY.list) if ((byId(id) || {}).kind === "job") bump(id); });
+on("earn:shift", e => { if (e && e.phase === "done") for (const id of DAY.list) if ((byId(id) || {}).kind === "job") bump(id); });     // (a 🕐 shift in town is a job too — ci/earn)
 // (kind "event": done when its event fires — e.g. town:exit, she took an exit into a town)
 const EVS = new Set();
 function listenEv(ev) { if (EVS.has(ev)) return; EVS.add(ev); on(ev, () => { for (const id of DAY.list) { const it = byId(id); if (it && it.kind === "event" && it.ev === ev) bump(id); } }); }
