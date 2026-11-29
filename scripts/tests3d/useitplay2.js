@@ -120,6 +120,7 @@ async function body(t, pages) {
   if (!await into(A, "A", "midwood") || !await into(B, "B", "midwood")) return;
   await g(`(() => { const h = ${PD}.P.hops[0], F = ctx.foot.debug.F, x = h.x0 - h.ux * 0.7, z = h.z0 - h.uz * 0.7; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(h.ux, h.uz); return true; })()`);
   await A.frames(8);
+  t.check("A at a chalk court: 🟨 HOPSCOTCH", (await label(A)) === "🟨 HOPSCOTCH", String(await label(A)));
   await t.key("e");
   if (await A.until(`!!ctx.useit.debug.U.busy`, "A hops", 8000)) {
     for (let k = 0; k < 14; k++) { await A.frames(9); await t.key("e"); }
