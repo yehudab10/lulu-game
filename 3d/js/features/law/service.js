@@ -100,17 +100,19 @@ export const law = {
         return true;
     },
     /**
-     * She hit someone (a walker, a parade marcher, a hitchhiker…) and a cop SAW it. Outside a chase: the arrest, as
-     * before. MID-CHASE (the owner, 2026-11-27: "cops shouldn't be able to pull a player over automatically if the
-     * player hits a person while being chased"): never an automatic bust — the charges go on the chase's sheet, the
-     * heat goes up a star, and the chase carries on; she's caught only the usual ways (boxed in / stopped / a net /
-     * wrecked with a cruiser on her tail). → "chase" (piled on) | "arrest"
+     * She hit someone (a walker, a parade marcher, a hitchhiker…) and a cop SAW it. NEVER an automatic arrest (the
+     * owner, 2026-11-27 mid-chase: "cops shouldn't be able to pull a player over automatically if the player hits a
+     * person while being chased" — and 2026-11-29 outside one: "when hitting a person it had a cop automatically arrest
+     * me? I thought we fixed that?"): a chase she can run from — HIT AND RUN on the sheet, two stars (mid-chase: piled on,
+     * a star up). She's caught only the usual ways (boxed in / stopped beside a cruiser / a net / wrecked with a cruiser
+     * on her tail). → "chase"
      */
     struck(charges = ["HIT AND RUN"], opts = {}) {
         const ch = (charges && charges.length ? charges : ["HIT AND RUN"]).slice();
         if (L.chase) { beginChase(ch[0], { charges: ch, msg: opts.msg || "🚨 HIT AND RUN — MORE UNITS!" }); return "chase"; }
-        law.arrest(ch, opts);
-        return "arrest";
+        if (!DRIVING_OK.has(ctx.state)) { addWanted(ch); return "chase"; }        // (no chase possible right now: a warrant on file)
+        beginChase(ch[0], { charges: ch, heat: 2, msg: opts.msg || "🚨 HIT AND RUN — THEY SAW THAT!" });
+        return "chase";
     },
     get wanted() {
         if (L.chase) return L.chase.heat;

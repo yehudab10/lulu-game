@@ -11,7 +11,8 @@ const ONLINE = process.env.ARREST_ONLINE === "1";
 const PORT = 27000 + ((process.pid + 23) % 20000);
 let relay = null;
 const ONLY = (process.env.ARREST_ONLY || "").split(",").filter(Boolean);
-const want = k => !ONLY.length || ONLY.includes(k);
+const DEFAULT = ["car", "reload", "reloadBail", "bump", "loop"];
+const want = k => (ONLY.length ? ONLY : DEFAULT).includes(k);
 
 module.exports = {
   name: "arrestfix",
@@ -150,6 +151,93 @@ async function body(t) {
       console.log("   events:", (await evs()).join(" | "));
       await t.shot("arrestfix-reload-out");
       await outCheck("reload → dismissed", "court");
+    });
+
+    // ── 1f. RELOAD in LAKEWOOD's cell → bail → out of LAKEWOOD's precinct door (never the highway) ──
+    if (want("reloadBail")) await step("reload bail", async () => {
+      await home();
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(4);
+      if (await g(`L3.state`) !== "playing") await g(`(L3.setState("playing"), true)`);
+      await g(`(ctx.town.leave("reset"), ctx.town.load("lakewood"), true)`);
+      await t.until(`__lulu3d.ctx.town.loaded("lakewood")`, "reload bail: Lakewood loads", 120000);
+      await g(`(L3.state !== "playing" && L3.setState("playing"), ctx.town.enter({ town: "lakewood", speed: 0 }))`);
+      if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood"`, "reload bail: in Lakewood", 15000)) return;
+      await t.frames(10);
+      await g(`ctx.law.arrest(["DOUBLE PARKING (TRIPLE, ACTUALLY)"])`);
+      if (!await t.until(`__lulu3d.state === "lawArrest"`, "reload bail: the arrest", 20000)) return;
+      if (!await talk(CELL, "reload bail: booked")) return;
+      await t.page.reload();
+      await t.until(`!!(window.__lulu3d && __lulu3d.ctx && __lulu3d.state)`, "reload bail: boots again", 120000);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; window.__states = []; m.on("state", e => __states.push(e.to)); })`);
+      await t.until(`__lulu3d.state === "lawJail"`, "reload bail: back in the cell", 60000);
+      if (!await talk(CELL, "reload bail: the cell menu")) return;
+      await t.L(`document.querySelector("#lawBail").click()`);
+      await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "reload bail: out", 90000);
+      await t.frames(20);
+      const w = await where();
+      t.check("reload bail: out in LAKEWOOD, never the highway", w.town === "lakewood", JSON.stringify(w));
+      const d = await g(`(() => { const sp = ctx.civic.spot("precinct"), p = ctx.foot.pos; return sp && p && ctx.town.active ? +Math.hypot(sp.x - p.x, sp.z - p.z).toFixed(1) : -1; })()`);
+      t.check(`reload bail: at the precinct's front door (${d} m)`, d >= 0 && d < 7);
+      t.check("reload bail: …and still WANTED till court (the bail rule)", await g(`ctx.law.warrants.length > 0`));
+    });
+
+    // ── 2. A BUMP: a patrol sees her hit a walker at speed, no chase on → a chase she can run from, never an arrest ──
+    if (want("bump")) await step("bump", async () => {
+      await home();
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(4);
+      await g(`(() => { if (ctx.town.active) ctx.town.leave("reset"); const s = 7000, p = ctx.world.road.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.world.prebuild(s); L3.state !== "playing" && L3.setState("playing"); return true; })()`);
+      await t.frames(20);
+      await g(`(ctx.law.standDown && ctx.law.standDown("test"), ${D}.L.grace = 0, ${D}.spawnPatrol({ fast: false, oncoming: false }), true)`);
+      await t.frames(4);
+      const fast = `(ctx.car.vx = Math.sin(ctx.car.h) * 30, ctx.car.vz = Math.cos(ctx.car.h) * 30, ctx.car.vF = 30, ctx.G.invT = 0, true)`;
+      await g(`(() => { const u = ${D}.L.units[0]; if (!u || !u.car) return false; const c = ctx.car; u.car.free = true; u.car.ai = () => {}; u.car.x = c.pos.x - Math.sin(c.h) * 9; u.car.z = c.pos.z - Math.cos(c.h) * 9; return true; })()`);
+      await g(fast);
+      t.check("bump: a patrol right behind her sees it", await g(`ctx.law.copSees(ctx.car.pos.x, ctx.car.pos.z, 70)`));
+      await g(`(${D}.L.grace = 0, L3.emit("crash", { kind: "ped" }), true)`);
+      await t.frames(30);
+      const b = await g(`({ state: L3.state, chasing: ctx.law.chasing, heat: ctx.law.wanted })`);
+      t.check("bump: hitting a walker in front of a cop (no chase on) → a CHASE, not an arrest", b.state === "playing" && b.chasing, JSON.stringify(b));
+      // the roadside walker / the parade marcher the same way (law.struck — chased or not)
+      t.check("bump: law.struck (the bonked walker, the parade) never arrests", (await g(`ctx.law.struck(["HIT AND RUN", "RECKLESS ENDANGERMENT"])`)) === "chase");
+      await t.frames(20);
+      t.check("bump: still driving, still chased", await g(`L3.state === "playing" && ctx.law.chasing`), await g(`L3.state`));
+      // a cop in the car, pepper-sprayed: three stars, no arrest
+      await g(`(() => { const u = ${D}.L.units.find(u => u.car); if (u) { const c = ctx.car; u.car.x = c.pos.x + Math.sin(c.h) * 8; u.car.z = c.pos.z + Math.cos(c.h) * 8; } return true; })()`);
+      await g(`L3.emit("item:use", { id: "pepper", x: ctx.car.pos.x + Math.sin(ctx.car.h) * 8, z: ctx.car.pos.z + Math.cos(ctx.car.h) * 8 })`);
+      await t.frames(20);
+      t.check("bump: pepper-spraying a cop → 3★, never an automatic arrest", await g(`L3.state === "playing" && ctx.law.wanted >= 3`), JSON.stringify(await g(`({ s: L3.state, w: ctx.law.wanted })`)));
+      await g(`(ctx.law.standDown("test"), ctx.law.clearHeat(""), true)`);
+      await t.frames(10);
+    });
+
+    // ── 3. THE LOOP: from the old drop spot (metre 12) back past 0, and over a lap's end — no end, no start, no reset ──
+    if (want("loop")) await step("loop", async () => {
+      await home();
+      await g(`(ctx.foot.end("test"), true)`); await t.frames(4);
+      await t.L(`window.__ev.length = 0`);
+      const drive = async (s0, dir, metres, label) => {
+        await g(`(() => { if (ctx.town.active) ctx.town.leave("reset"); const s = ${s0}, p = ctx.world.road.point(s, ${dir > 0 ? 1.75 : -1.75}, {}); const h = ${dir > 0} ? p.h : p.h + Math.PI; ctx.car.place(p.x, p.z, h); ctx.car.s = s; ctx.car.d = ${dir > 0 ? 1.75 : -1.75}; ctx.car.vx = Math.sin(h) * 25; ctx.car.vz = Math.cos(h) * 25; ctx.car.vF = 25; ctx.world.prebuild(s); ctx.law.hold(999); ctx.G.invT = 999; L3.state !== "playing" && L3.setState("playing"); return true; })()`);
+        const rows = [];
+        for (let i = 0; i < 90; i++) {
+          // (cruise control: keep her at ~90 km/h along the road, the way she's facing)
+          await g(`(() => { const c = ctx.car, n = ctx.world.road.nearest(c.pos.x, c.pos.z, c.s, {}); const h = ${dir > 0} ? n.h : n.h + Math.PI; const p = ctx.world.road.point(n.s, ${dir > 0 ? 1.75 : -1.75}, {}); c.place(p.x, p.z, h); c.s = n.s; c.vx = Math.sin(h) * 25; c.vz = Math.cos(h) * 25; c.vF = 25; return true; })()`);
+          await t.frames(6);
+          const r = await g(`(() => { const c = ctx.car, w = ctx.world, k = Math.floor(c.s / 200); return { s: Math.round(c.s), st: L3.state, d: +c.d.toFixed(1), built: !!(w.chunks && (w.chunks.has ? w.chunks.has(k) : w.chunks[k])), y: +c.pos.y.toFixed(2) }; })()`);
+          rows.push(r);
+          if (Math.abs(r.s - s0) > metres) break;
+        }
+        const bad = rows.filter(r => r.st !== "playing" || !r.built || Math.abs(r.d) > 4 || !Number.isFinite(r.s) || r.y < -1);
+        const moved = rows.length ? Math.abs(rows[rows.length - 1].s - s0) : 0;
+        t.check(`loop: ${label} — the road is there all the way, she keeps driving (${moved} m)`, moved > metres * 0.6 && !bad.length, JSON.stringify({ bad: bad.slice(0, 3), first: rows[0], last: rows[rows.length - 1] }));
+        return rows;
+      };
+      // (the lap's seam: every 16 km — seamless both ways; the road's very FIRST metre is a real edge: reported to the
+      //  coordinator — a court drop no longer puts her anywhere near it, see "reload")
+      await drive(16000 - 300, 1, 600, "forwards over a lap's end (16 km)");
+      await drive(16000 + 300, -1, 600, "backwards over a lap's end");
+      await drive(2 * 16000 - 300, 1, 600, "forwards over the next lap's end (32 km)");
+      const runs = (await evs()).filter(e => /^run:(start|end)/.test(e));
+      t.check("loop: no run reset / no trip end on the way", !runs.length, JSON.stringify(runs));
     });
 
     // ── 1d. HUMAN PACE: in her car in Midwood, sitting in the cell + the court a while before tapping ──

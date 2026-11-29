@@ -4,7 +4,7 @@
 //     the chase's sheet, the heat up a star
 //   • an animal, a cone, a parked car hit mid-chase → no arrest either
 //   • the normal bust still works: she stops beside the cruiser → the BUSTED meter fills → the arrest
-//   • outside a chase the old rule stands: seen hitting a pedestrian at speed → arrested
+//   • outside a chase too (ci/arrestfix, 2026-11-29): seen hitting a pedestrian at speed → a chase she can run from
 module.exports = {
   name: "lawstruck",
   query: "&enable=law,roadevents,atmos",
@@ -59,7 +59,13 @@ module.exports = {
       await g(`(() => { const u = ${D}.L.units[0]; if (!u || !u.car) return false; const c = ctx.car; u.car.free = true; u.car.ai = () => {}; u.car.x = c.pos.x - Math.sin(c.h) * 9; u.car.z = c.pos.z - Math.cos(c.h) * 9; return true; })()`);
       await g(fast);
       await g(`(${D}.L.grace = 0, L3.emit("crash", { kind: "ped" }), true)`);
-      t.check("NOT chased + seen hitting a pedestrian at speed → arrested (as before)", await t.until(`__lulu3d.state === "lawArrest"`, "the arrest (no chase)", 10000), await g(`L3.state`));
+      // (ci/arrestfix, the owner 2026-11-29: "when hitting a person it had a cop automatically arrest me? I thought we
+      //  fixed that?" — the patrol seeing it outside a chase was still an instant arrest)
+      await t.frames(20);
+      const b = await g(`({ state: L3.state, chasing: ctx.law.chasing, heat: ctx.law.wanted, charges: ${D}.L.chase ? ${D}.L.chase.charges.slice() : null })`);
+      t.check("NOT chased + seen hitting a pedestrian at speed → a CHASE she can run from, never an automatic arrest", b.state === "playing" && b.chasing, JSON.stringify(b));
+      t.check("…HIT AND RUN on the sheet, two stars", !!b.charges && b.charges.includes("HIT AND RUN") && b.heat >= 2, JSON.stringify(b));
+      t.check("law.struck never arrests, chased or not", (await g(`ctx.law.struck(["HIT AND RUN"])`)) === "chase" && await g(`L3.state === "playing"`));
     }
   },
 };

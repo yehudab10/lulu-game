@@ -28,7 +28,7 @@ import { pullOver } from "./bust.js";
 import "./arrest.js";
 import "./jail.js";
 import "./court.js";
-import { S } from "./rules.js";
+import { S, addWanted } from "./rules.js";
 import { law, run, setPullOver, captureRide } from "./service.js";
 import { crewApi, partnersApi } from "./crew.js";
 import { PEPPER_COP } from "./data.js";
@@ -153,14 +153,18 @@ hook("wreck", info => {
     return true;
 }, 30);
 
-// ── pepper-spraying a cop is a one-way ticket downtown ───────────────────
+// ── pepper-spraying a cop: a THREE-STAR chase (ci/arrestfix — the owner's standing rule: nothing arrests her
+//    automatically; he's rubbing his eyes, the radio isn't: every unit's after her, and she can still run for it) ──
+const PEPPER_CH = ["ASSAULTING AN OFFICER", "PEPPER-SPRAYING A COP"];
 on("item:use", e => {
     if (!e || e.id !== "pepper") return;
     const car = ctx.car;
     const x = e.x != null ? e.x : car.pos.x + Math.sin(car.h) * 8, z = e.z != null ? e.z : car.pos.z + Math.cos(car.h) * 8;
     if (!copNear(x, z, 14)) return;
     UI.say(PEPPER_COP, "red");
-    law.arrest(["ASSAULTING AN OFFICER", "PEPPER-SPRAYING A COP"]);
+    const foot = ctx.foot && ctx.foot.active && ctx.state === "footRun";
+    if (foot && ctx.foot.startChase && ctx.foot.startChase({ x, z }, { charges: PEPPER_CH })) return;
+    if (!beginChase(PEPPER_CH[0], { charges: PEPPER_CH.slice(), heat: 3, msg: "🚨 YOU PEPPER-SPRAYED A COP?!" })) addWanted(PEPPER_CH);
 });
 
 // ── hit and run (only if a cop SEES it) ──────────────────────────────────
