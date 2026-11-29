@@ -133,16 +133,30 @@ export class Room {
     this.rate = new Map();
     this.recentEv = [];                 // 🌍 reliable events of the last 20 s (world.mjs)
     this.relRate = new Map();           // 🌍 per-socket reliable-event limit
-    this.count = { ws: 0, conn: 0, at: Date.now() };   // 🌍 the free-plan budget: what this room received, told to the Board now and then
+    this.count = { ws: 0, conn: 0, save: 0, at: Date.now() };   // 🌍 the free-plan budget: what this room received, told to the Board now and then
+    this.world = new W.RoomWorld();     // 🌍 steps 4 + 5: claims (memory only) + the room's notes (saved, world.mjs)
+    this.marksLoaded = false;
+    this.cslot = new Map();             // 🌍 per-socket claim / note rate windows
   }
+
+  // 🌍 step 5: the room's notes, read once when the room wakes (one storage read)
+  async ensureMarks() {
+    if (this.marksLoaded || !W.WORLD.memory) return;
+    this.marksLoaded = true;
+    try { this.world.loadMarks(await this.state.storage.get("marks"), Date.now()); } catch (_) { /* none yet */ }
+  }
+  async saveMarks() {
+    try { await this.state.storage.put("marks", this.world.dumpMarks()); this.tally("save"); } catch (_) { /* best-effort: still in memory */ }
+  }
+  slotOf(ws) { let s = this.cslot.get(ws); if (!s) this.cslot.set(ws, (s = {})); return s; }
 
   // 🌍 tell the Board what this room received (every 2,000 messages or 10 minutes — ~1 % more requests)
   tally(kind) {
     const c = this.count;
     c[kind]++;
     if (c.ws + c.conn < 2000 && Date.now() - c.at < 600000) return;
-    const body = JSON.stringify({ ws: c.ws, conn: c.conn });
-    this.count = { ws: 0, conn: 0, at: Date.now() };
+    const body = JSON.stringify({ ws: c.ws, conn: c.conn, save: c.save });
+    this.count = { ws: 0, conn: 0, save: 0, at: Date.now() };
     try {
       const stub = this.env.BOARD.get(this.env.BOARD.idFromName("global"));
       this.state.waitUntil(stub.fetch("https://relay/world/_count", { method: "POST", body }).catch(() => {}));
@@ -275,6 +289,8 @@ export class Room {
         const hello = { t: "h", id, peers, st: now };
         const rec = W.recent(this.recentEv, now);
         if (rec.length) hello.r = rec;
+        if (W.WORLD.claims) { const cl = this.world.claimsList(now); if (cl.length) hello.c = cl; }     // 🌍 step 4
+        if (W.WORLD.memory) { await this.ensureMarks(); const ml = this.world.marksList(now); if (ml.length) hello.m = ml; }   // 🌍 step 5
         this.send(ws, hello);
 
         // "+" peer-joined -> everyone else (a listener is never announced)
@@ -322,6 +338,28 @@ export class Room {
         return;
       }
 
+      case "c": {
+        // 🌍 step 4: a claim — the first one wins (world.mjs › RoomWorld.claim)
+        if (!joined || attach.lo) return;
+        const res = this.world.claim(msg, { id: attach.id, slot: this.slotOf(ws) }, Date.now());
+        if (!res) return;
+        this.send(ws, res.reply);
+        if (res.change) this.broadcast(ws, res.change);
+        return;
+      }
+
+      case "m": {
+        // 🌍 step 5: a note the room keeps (world.mjs › RoomWorld.mark)
+        if (!joined || attach.lo || !W.WORLD.memory) return;
+        await this.ensureMarks();
+        const res = this.world.mark(msg, { id: attach.id, slot: this.slotOf(ws) }, Date.now());
+        if (!res) return;
+        this.send(ws, res.reply);
+        if (res.change) this.broadcast(ws, res.change);
+        if (res.save) await this.saveMarks();
+        return;
+      }
+
       default:
         return; // unknown message type — drop
     }
@@ -351,9 +389,11 @@ export class Room {
     const attach = ws.deserializeAttachment();
     this.rate.delete(ws);
     this.relRate.delete(ws);
+    this.cslot.delete(ws);
     if (attach && attach.id && !attach.lo) {
       // announce departure to remaining members
       this.broadcast(ws, { t: "-", id: attach.id });
+      for (const ch of this.world.left(attach.id, Date.now())) this.broadcast(ws, ch);   // 🌍 step 4: her claims end after the grace
     }
     try {
       ws.close();
@@ -437,6 +477,20 @@ export class Board {
     }
     return this.use;
   }
+  // 🌍 step 5: the rooms' note saves today (their own table — the usage row's shape stays as it was)
+  savesToday() {
+    try {
+      this.sql.exec("CREATE TABLE IF NOT EXISTS world_saves (day TEXT PRIMARY KEY, n INTEGER)");
+      const r = this.sql.exec("SELECT n FROM world_saves WHERE day = ?", W.dayOf(Date.now())).toArray()[0];
+      return r ? r.n : 0;
+    } catch (_) { return 0; }
+  }
+  savesAdd(n) {
+    try {
+      this.sql.exec("CREATE TABLE IF NOT EXISTS world_saves (day TEXT PRIMARY KEY, n INTEGER)");
+      this.sql.exec("INSERT INTO world_saves (day, n) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET n = n + excluded.n", W.dayOf(Date.now()), n);
+    } catch (_) { /* best-effort */ }
+  }
   usageAdd(ws, conn, http, flush) {
     try {
       const u = this.usageRow();
@@ -483,11 +537,13 @@ export class Board {
     if (path === "/world/_count" && method === "POST") {
       const b = await this.readBody(request);
       this.usageAdd(Math.max(0, Number(b && b.ws) || 0), Math.max(0, Number(b && b.conn) || 0), 1, true);
+      const sv = Math.max(0, Number(b && b.save) || 0);
+      if (sv) this.savesAdd(sv);            // 🌍 step 5: the rooms' note saves (a separate free allowance: rows written)
       return corsJson({ ok: true });
     }
     this.usageAdd(0, 0, 1, false);
     if (path === "/world/usage") {
-      const u = W.usageOf(this.usageRow(), Date.now());
+      const u = W.usageOf(Object.assign({}, this.usageRow(), { save: this.savesToday() }), Date.now());
       if (url.searchParams.get("text")) return new Response(W.usageText(u), { headers: { ...CORS_HEADERS, "content-type": "text/plain; charset=utf-8" } });
       return corsJson(u);
     }

@@ -464,14 +464,26 @@ server.on("upgrade", (req, socket, head) => {
 
 // --- 🌍 one shared world (world.mjs — the SAME code the worker runs): the clock, reliable events, the budget ---------
 let W = null;
-const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0; return m; });
+const worldP = import("./world.mjs").then((m) => { W = m; if (process.env.WORLD_KEEP_MS) m.REL.keepMs = Number(process.env.WORLD_KEEP_MS); if (process.env.WORLD_PLACE === "0") m.WORLD.place = 0;
+  if (process.env.WORLD_CLAIMS) m.WORLD.claims = Number(process.env.WORLD_CLAIMS); if (process.env.WORLD_MEMORY) m.WORLD.memory = Number(process.env.WORLD_MEMORY);   // (tests)
+  if (process.env.WORLD_CLAIM_GRACE) m.CLAIM.grace = Number(process.env.WORLD_CLAIM_GRACE); if (process.env.WORLD_SAVES_PER_HOUR) m.MEM.savesPerHour = Number(process.env.WORLD_SAVES_PER_HOUR); if (process.env.WORLD_MEM_PER_MIN) m.MEM.perMin = Number(process.env.WORLD_MEM_PER_MIN);
+  return m; });
 const roomEvents = new Map();          // room → recent reliable events
-const usage = { day: "", ws: 0, conn: 0, http: 0 };
-function count(kind) { if (!W) return; const d = W.dayOf(Date.now()); if (usage.day !== d) Object.assign(usage, { day: d, ws: 0, conn: 0, http: 0 }); usage[kind]++; }
+// 🌍 steps 4 + 5: each room's claims + notes (world.mjs › RoomWorld); `roomSaved` stands in for the worker's durable storage
+const roomWorlds = new Map(), roomSaved = new Map();
+function worldOf(room) {
+  let w = roomWorlds.get(room);
+  if (!w) { w = new W.RoomWorld(); w.loadMarks(roomSaved.get(room) || [], Date.now()); roomWorlds.set(room, w); }
+  return w;
+}
+const usage = { day: "", ws: 0, conn: 0, http: 0, save: 0 };
+function count(kind) { if (!W) return; const d = W.dayOf(Date.now()); if (usage.day !== d) Object.assign(usage, { day: d, ws: 0, conn: 0, http: 0, save: 0 }); usage[kind]++; }
 function handleWorld(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   worldP.then(() => {
     if (pathname === "/world/config") { sendBoard(res, 200, { world: W.WORLD, st: Date.now() }); return; }
+    // (tests only: a room "restarts" — its memory goes, its saved notes stay, as when the worker's object is evicted)
+    if (pathname === "/world/_restart" && process.env.WORLD_TEST === "1") { const q = new URL(req.url, "http://x").searchParams.get("room") || ""; roomWorlds.delete(sanitizeRoom(q)); sendBoard(res, 200, { ok: true }); return; }
     count("http");
     if (pathname === "/world/usage") {
       if (process.env.WORLD_RESTING === "1") { sendBoard(res, 503, { resting: 1, resetAt: W.usageOf(null, Date.now()).resetAt }); return; }
@@ -536,6 +548,8 @@ function handleConnection(ws) {
         const now = Date.now();
         const hello = { t: "h", id, peers, st: now };            // 🌍 step 1: the server's clock
         if (W) { const rec = W.recent(roomEvents.get(ws._room) || [], now); if (rec.length) hello.r = rec; }   // 🌍 step 2
+        if (W && W.WORLD.claims) { const cl = worldOf(ws._room).claimsList(now); if (cl.length) hello.c = cl; }   // 🌍 step 4
+        if (W && W.WORLD.memory) { const ml = worldOf(ws._room).marksList(now); if (ml.length) hello.m = ml; }    // 🌍 step 5
         sendJson(ws, hello);
         if (!lo) broadcast(set, ws, { t: "+", id, name: ws._meta.name, sk: ws._meta.sk });
         return;
@@ -580,6 +594,30 @@ function handleConnection(ws) {
         return;
       }
 
+      case "c": {
+        // 🌍 step 4: a claim — the first one wins (world.mjs)
+        if (!joined || !W || ws._meta.lo) return;
+        ws._cs = ws._cs || {};
+        const res = worldOf(ws._room).claim(msg, { id: ws._meta.id, slot: ws._cs }, Date.now());
+        if (!res) return;
+        sendJson(ws, res.reply);
+        if (res.change) broadcast(set, ws, res.change);
+        return;
+      }
+
+      case "m": {
+        // 🌍 step 5: a note the room keeps (world.mjs)
+        if (!joined || !W || ws._meta.lo) return;
+        ws._cs = ws._cs || {};
+        const w = worldOf(ws._room);
+        const res = w.mark(msg, { id: ws._meta.id, slot: ws._cs }, Date.now());
+        if (!res) return;
+        sendJson(ws, res.reply);
+        if (res.change) broadcast(set, ws, res.change);
+        if (res.save) { roomSaved.set(ws._room, JSON.parse(JSON.stringify(w.dumpMarks()))); count("save"); }
+        return;
+      }
+
       default:
         return;
     }
@@ -588,7 +626,11 @@ function handleConnection(ws) {
   const cleanup = () => {
     if (!set.has(ws)) return;
     set.delete(ws);
-    if (ws._meta && ws._meta.id && !ws._meta.lo) broadcast(set, ws, { t: "-", id: ws._meta.id });
+    if (ws._meta && ws._meta.id && !ws._meta.lo) {
+      broadcast(set, ws, { t: "-", id: ws._meta.id });
+      const w = W && roomWorlds.get(ws._room);
+      if (w) for (const ch of w.left(ws._meta.id, Date.now())) broadcast(set, ws, ch);   // 🌍 step 4: her claims end after the grace
+    }
     if (set.size === 0) { rooms.delete(ws._room); roomEvents.delete(ws._room); }
   };
 

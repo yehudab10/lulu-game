@@ -242,3 +242,19 @@ account is still on Free, and set a spending alert (Cloudflare → Billing → n
 - **The lobby bridge** for old copies sends every 2 s (about +10 %) and can go once old copies have updated.
 - **Budget with step 3:** about +25–30 % per player-hour while driving. The Free plan's daily cap drops from about 110
   to about **85 player-hours a day**. Watch `/world/usage?text=1`.
+
+## Steps 4 + 5 built (2026-11-29)
+
+- **Why now:** the owner wants the world shared "as much as possible" (2026-11-29). The friends agent's audit found what
+  needs a referee or a memory on the server: a public robbery (one robber, who caught him), who took the steamroller,
+  a room's changed state that outlasts a visit, a pulled-over / jacked car or a smashed prop for a late arriver.
+- **What was built (the smallest piece):** two messages on the room socket she already has — `c` (claims: first one
+  wins, ≤ 60 s renewable, ended 20 s after the holder leaves unless she takes it back with her page's secret; memory
+  only) and `m` (notes a room keeps after everyone leaves, ≤ 30 min, saved as one value per room). The hello carries
+  both. No new connection, no Board call, nothing per second. Wire: `MULTIPLAYER.md` › Steps 4 + 5.
+- **Switches:** `claims` and `memory` in `/world/config`, both **0** when deployed. They go to 1 in a second, announced
+  deploy once `ci/friends`' game side has landed and its two-stranger tests pass.
+- **Cost:** ≈ 30 messages a player-hour in normal play ≈ 1.5 requests (+0.2 %); note saves ≈ 10 a player-hour, on their
+  own free allowance (100,000 rows written a day), ≤ 120 an hour per room.
+- **Tested:** `server/test-claims.mjs` — 46 checks on the local relay, the flags-on checks against the real worker
+  under `wrangler dev`, and notes surviving a real worker restart (claims don't, as designed).
