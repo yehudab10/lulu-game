@@ -54,9 +54,11 @@ module.exports = {
       let ok = false;
       for (let k = 0; k < 20 && !ok; k++) { ok = await g(`${RD}.debug.spawn(true)`); if (!ok) await t.frames(15); }
       t.check("🙋 someone on the pavement waves for a ride", ok && !!(await g(`${RD}.waiting`)));
-      await t.frames(30);
-      await t.shot("waving");
       const w = await g(`${RD}.waiting`);
+      await g(`(() => { const rd = ctx.world.road, n = rd.nearest(${w.x}, ${w.z}, ctx.car.s, {}), p = rd.point(n.s - 14, Math.sign(n.d) * 1.6, {}); ctx.car.place(p.x, p.z, Math.atan2(${w.x} - p.x, ${w.z} - p.z)); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+      await t.frames(30);
+      t.check("…still waving while she looks (14 m away)", !!(await g(`${RD}.waiting`)));
+      await t.shot("waving");
       await g(`(ctx.car.place(${w.x} + 1.5, ${w.z} + 1.5, ctx.car.h), ctx.car.vx = ctx.car.vz = 0, true)`);
       await t.frames(4);
       const r = await g(`${RD}.ride`);
