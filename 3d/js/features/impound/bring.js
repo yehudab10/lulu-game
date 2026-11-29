@@ -9,7 +9,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { TOW } from "./data.js";
-import { MINE } from "./tow.js";
+import { MINE, SHOW } from "./tow.js";
 
 /** Per page: the live delivery's record key, when the countdown started. */
 export const BRG = { key: null, due: null, away: false, log: [] };
@@ -65,7 +65,7 @@ export function stage(key, waiting = false) {
     if (!repairsOn()) { land({ data: { skin: key }, at, key: null }); return { at }; }
     const t = ctx.repairs.now(), since = t - (waiting ? 9000 : 2000);
     const rec = { kind: "towbring", key: `towbring:${key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at, data: { skin: key } };
-    MINE.add(rec.key);
+    MINE.add(rec.key); SHOW.add(rec.key);
     const r = ctx.repairs.note(rec);
     if (!r) { MINE.delete(rec.key); land({ data: { skin: key }, at, key: null }); return { at }; }
     BRG.key = rec.key;

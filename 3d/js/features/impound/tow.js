@@ -20,6 +20,8 @@ import { TOW, TL } from "./data.js";
 
 /** The keys of the records THIS page made (her own deliveries): only those turn into a real car at `until`. */
 export const MINE = new Set();
+/** Her own tow scenes (deliveries + tow-aways of HER cars): shown to other players near her (ctx.mp.showMine). */
+export const SHOW = new Set();
 const TUVIA = { Shirt: TOW.color, Pants: "#37474F" };
 const ease = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 
@@ -117,4 +119,32 @@ export function registerTow(api, land) {
         step: stepAway,
         lines: TL.awayLines,
     }));
+}
+
+// ── 🌐 everyone near her sees it (the friends agent's helper, `ctx.mp.showMine`: her business rides on her own online
+//    update as ≤ 3 puppets — 0 extra messages; no collisions, nothing a stranger can steer). Registered the same on every
+//    screen: the truck (Tuvia's yellow, its light bar flashing) + her car in each paint (it rides on the hook / stands
+//    where it went down, wherever the scene puts it). Only HER scenes (SHOW) are sent. When the room-memory notes feed
+//    the repairs records to everyone (ci/oneserver-claims), a bystander stages the identical scene from the record.
+const _w = new THREE.Vector3();
+function mine() {
+    const sc = ctx.repairs && ctx.repairs.debug && ctx.repairs.debug.R.scene;
+    return sc && sc.veh && sc.veh.visible && SHOW.has(sc.rec.key) ? sc : null;
+}
+export function registerShow(mp) {
+    if (!mp || !mp.showMine) return false;
+    mp.showMine("tow_truck", { model: "truck", colors: { Paint: TOW.color }, bar: true, source: () => { const sc = mine(); return sc ? [{ x: sc.veh.position.x, z: sc.veh.position.z, h: sc.veh.rotation.y }] : null; } });
+    for (const k of Object.keys(SKINS)) {
+        const sk = SKINS[k];
+        mp.showMine("tow_car_" + k, {
+            model: "lulu", colors: { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark },
+            source: () => {
+                const sc = mine(), car = sc && sc.veh.userData.towCar;
+                if (!car || !car.visible || (sc.rec.data && sc.rec.data.skin) !== k) return null;
+                car.getWorldPosition(_w);
+                return [{ x: _w.x, z: _w.z, h: sc.veh.rotation.y + car.rotation.y }];
+            },
+        });
+    }
+    return true;
 }

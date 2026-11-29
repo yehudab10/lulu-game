@@ -30,7 +30,7 @@ import { kerbAt } from "../places/out.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CONTACT_EXTRAS } from "../cityhall/pay.js";
 import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
-import { registerTow } from "./tow.js";
+import { registerTow, registerShow, SHOW } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
 import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
@@ -157,11 +157,15 @@ on("cars:tow", e => {
     //  crew scene draws when she's within the repairs engine's range, so walking back toward it she catches Tuvia at it)
     const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     if (!me || Math.hypot(e.at.x - me.x, e.at.z - me.z) > TOW.near) return;
-    const t = ctx.repairs.now(), since = t - 2000;
-    ctx.repairs.note({ kind: "towaway", key: `towaway:${e.key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at: { x: e.at.x, z: e.at.z, h: e.at.h }, data: { skin: e.key } });
+    const t = ctx.repairs.now(), since = t - 2000, key = `towaway:${e.key}:${Math.round(t).toString(36)}`;
+    SHOW.add(key);
+    ctx.repairs.note({ kind: "towaway", key, since, until: since + TOW.dur * 1000, at: { x: e.at.x, z: e.at.z, h: e.at.h }, data: { skin: e.key } });
     log("towaway", { key: e.key });
 });
-on("boot", () => { try { if (ctx.repairs && ctx.repairs.add) registerTow(ctx.repairs, land); } catch (e) { console.error("[impound] tow recipes", e); } });
+on("boot", () => {
+    try { if (ctx.repairs && ctx.repairs.add) registerTow(ctx.repairs, land); } catch (e) { console.error("[impound] tow recipes", e); }
+    try { registerShow(ctx.mp); } catch (e) { console.error("[impound] tow shown", e); }      // (🌐 other players see Tuvia's truck)
+});
 
 // ── the gate (places' ✋ at the impound lot asks us first) ─────────────────
 /** The car rolls out to the kerb in front of the gate; she's beside it, on foot, ready to get in. */
