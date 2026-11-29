@@ -91,6 +91,8 @@ body.lulu-interior #hud .hud-top, body.lulu-interior #hud .hud-br, body.lulu-int
 body.lulu-interior #touch .pedals { display: none !important; }
 body.lulu-interior #stickZone span { visibility: hidden; }
 .int-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+/* (a phone held sideways: the chip lives in the LEFT slot — see the HUD chip below — left-aligned and a little smaller) */
+.hud-slot.left .int-chip { align-items: flex-start; transform: scale(.85); transform-origin: top left; }
 .int-title { background: rgba(43,27,46,.78); color: #FFE082; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 16px;
   letter-spacing: .04em; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
 .int-hint { background: rgba(255,248,238,.9); color: var(--ink); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 13px;
@@ -349,7 +351,10 @@ export class Room {
         set.add(this.lulu.obj);
 
         // HUD chip
-        const slot = H.hudSlot("center");
+        // (a phone held sideways: top-centre is where a centred Lulu's speech bubble floats — the chip goes to the left
+        //  slot under the hearts / coins instead, so it never covers a line; ci/safes' human-pace check)
+        const short = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+        const slot = H.hudSlot(short ? "left" : "center");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
         this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-hint">${this.hintHtml()}</div><div class="int-extra"></div>`;
@@ -640,6 +645,7 @@ export class Room {
             if (q.post) q.post(q.p, dt, this.t, this);
         }
         if (this.def.tick) this.def.tick(this, dt);
+        if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
         // timers
         for (let i = this.timers.length - 1; i >= 0; i--) {
             const tm = this.timers[i];
