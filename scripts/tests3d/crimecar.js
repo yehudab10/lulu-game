@@ -144,6 +144,28 @@ async function body(t, guests) {
     t.check("the bank job: her car waits right where she left it (it used to reverse up the street the whole time)", far < 0.1, `${far.toFixed(2)} m`);
     await g(`(ctx.law && ctx.law.endChase && ctx.law.endChase("test"), ctx.law && ctx.law.hold && ctx.law.hold(99999), true)`);
   } else t.check("a kerb by the bank", false);
+
+  // ══ 5. town crimes with a friend by (the coordinator, 2026-11-29): her crime is HER business — it runs in a party, the
+  //       friend SEES it (the cart she rides, as a puppet), she earns / risks nothing from it ══
+  for (const P of [Hp, A]) await P.game(`(ctx.crime.debug.force.cop = false, true)`);
+  t.check("a party's Free Roam in town: crime is on for both", await g(`ctx.crime.active`) && await A.game(`ctx.crime.active`));
+  const hostPays0 = await g(`ctx.crime.debug.log.filter(e => e.ev === "pay").length`), hostCoins0 = await g(`ctx.G.coins`);
+  await A.game(`(() => { const o = ctx.crime.debug.CART.obj; ctx.foot.debug.F.pos.set(o.position.x + 0.8, 0.05, o.position.z + 0.8); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
+  await A.frames(4);
+  t.check("the friend hops in the shopping cart", await A.game(`ctx.crime.start("cart")`));
+  await A.frames(40);
+  const cartAt = await A.game(`(o => ({ x: o.position.x, z: o.position.z }))(ctx.crime.debug.CART.obj)`);
+  const seenCart = await Hp.until(`ctx.crime.debug.show.puppets().some(p => p.code === 1)`, "host: sees her cart", 15000);
+  const pup = seenCart ? (await g(`ctx.crime.debug.show.puppets().find(p => p.code === 1)`)) : null;
+  t.check("…and I see her riding it (her cart drawn on my screen, where she is)", !!pup && dist(pup, cartAt) < 3, JSON.stringify({ pup, cartAt }));
+  for (const P of [Hp, A]) { try { await P.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", `crimecar-cart-${P.label}.png`) }); } catch (e) { /* */ } }
+  await A.until(`!ctx.crime.debug.CART.ride`, "guest: the ride ends", 40000);
+  await A.frames(10);
+  const aPay = await A.game(`ctx.crime.debug.log.filter(e => e.ev === "pay").slice(-1)[0] || null`);
+  t.check("the ride pays HER (capped like solo)", !!aPay && aPay.kind === "cart" && aPay.paid > 0, JSON.stringify(aPay));
+  t.check("…and me nothing, no charge, no chase", await g(`ctx.crime.debug.log.filter(e => e.ev === "pay").length`) === hostPays0
+    && await g(`!(ctx.law.chasing || ctx.foot.chasing)`) && await g(`ctx.G.coins`) === hostCoins0);
+  t.check("her cart puppet goes when the ride's over", await Hp.until(`!ctx.crime.debug.show.puppets().some(p => p.code === 1)`, "host: cart puppet gone", 10000));
   const res = await W.report(t); W.log(res);
   W.check(t, "crimecar (host)", res, ["nan", "flat", "underground"]);
   const ra = await W.report(AW); W.log(ra);

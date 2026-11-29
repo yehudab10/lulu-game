@@ -14,8 +14,9 @@
 //                   footCrime() (on foot: ⚠️ look → foot chase), payCapped(), bubbles, cheap baked props
 //    data.js        every knob (PAY, TUNE), the charges, every line
 //
-//  Gating: ctx.enabled("crime") (?test opt-in), solo only (friends have features/partners), a Cruise / Story run, IN A
-//  TOWN, not in the tutorial; never in Dina's mode (no town there). The pop-up budget: one must-see toast per crime
+//  Gating: ctx.enabled("crime") (?test opt-in), a Cruise / Story run or a 🎉 party's Road Trip / Free Roam (each crime is
+//  the business of whoever started it — show.js shows friends / strangers the moving bits; crimes TOGETHER are
+//  features/partners), IN A TOWN, not in the tutorial; never in Dina's mode (no town there). The pop-up budget: one must-see toast per crime
 //  (its payout / its bust), everything else is bubbles. Nothing always-on: the props are built on town:enter and
 //  disposed on town:leave; the per-frame work is a street lookup while she walks / stands.
 //
@@ -32,6 +33,7 @@ import { othersEnter, othersLeave, othersRun, othersTick, othersDebug } from "./
 import { TAGS, maybeTip, rip, tagsTick, clearTags } from "./tags.js";
 import { HER, buildHerring, clearHerring, herringTick, swipe, getzelSees } from "./herring.js";
 import { AIR, buildAir, clearAir, airTick, start as airStart, airEnd } from "./air.js";
+import { showDebug } from "./show.js";
 import { CO, corruptTick, corruptReset, spawnScene, snap, handIn, ticket, corruption } from "./corrupt.js";
 
 // ── the charges (once the law is there) ──────────────────────────────────
@@ -105,7 +107,7 @@ ctx.crime = {
     start(kind) { return kind === "cart" ? startRide() : kind === "park" ? parkStart() : kind === "air" ? airStart() : kind === "herring" ? swipe() : false; },
     /** Street-level corruption for city hall (ci/cityhall): who(id) · list() · evidence. Event crime:corrupt {who, act}. */
     corruption,
-    debug: { CR, SAVE, CART, JAY, PARK, settleJay, parkEnd, today, day: null, others: othersDebug,
+    debug: { CR, SAVE, CART, JAY, PARK, settleJay, parkEnd, today, day: null, others: othersDebug, show: showDebug,
         s3: { TAGS, maybeTip, rip, clearTags, HER, swipe, getzelSees, AIR, airEnd, CO, spawnScene, snap, handIn, ticket },
         rebuild() { if (CR.town) { leaveTown(); enterTown(); } return !!CR.town; }, get log() { return CR.log; }, get force() { return CR.force; } },
 };
