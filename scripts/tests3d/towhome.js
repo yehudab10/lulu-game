@@ -115,6 +115,13 @@ module.exports = {
       const row = await t.L(`import("./js/features/phone/apps.js").then(m => m.MAP_EXTRAS.find(x => x.id === "cars").html())`);
       t.check("📱 Map › Your cars: the impounded car says where it is + what to do, in one line", /Lakewood impound/.test(row) && /Tuvia brings it/.test(row), row.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 200));
       t.check("…with one button: 🚛 Bring it to me — 60", /Bring it to me — 60/.test(row));
+      if (shots) {
+        // (the owner's picture: the 📱 Map with the row in view)
+        await g(`(ctx.phone.openPhone("lapmap"), true)`); await t.frames(8);
+        await t.L(`(e => e && e.scrollIntoView({ block: "center" }))(document.querySelector(".cars-bring"))`); await t.frames(4);
+        await pic("map-row");
+        await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`); await t.frames(4);
+      }
       const chip = await t.L(`(document.querySelector(".impound-chip") || {}).textContent || ""`);
       t.check("the objective line says the same on foot", /impounded/i.test(chip) && /Tuvia brings it/.test(chip), chip);
       const c0 = await coins();
