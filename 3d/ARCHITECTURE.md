@@ -527,7 +527,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   until the tow's done — a late arrival sees the car on the shoulder + Tuvia taking it; jacked → unnoted); a gate / toll arm
   she ran is a note (`roadevents/mend.js` `shareDamage` → `{ r, a, b, s, d }`) → the same repairs record on every screen, and
   a set piece built while it's broken is built broken. Messages: 1 per claim / smash (+ 1 unnote when a claimed car is
-  driven off) — a few a player-hour.
+  driven off) — a few a player-hour. The work zone's ONE parked 🚜 steamroller: whoever hops in first has it
+  (`dozer.js` `commandeer(vkey)`, claim `veh:roller_<lap m>`, held every 40 s while she drives, dropped when she's out); on
+  other screens it's gone from the zone meanwhile and back once it's free and out of sight (2 messages a minute while
+  driving one, 0 otherwise).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

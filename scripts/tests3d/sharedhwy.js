@@ -167,6 +167,13 @@ async function body(t, pages) {
     const c1 = await g(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`), c2 = await B.game(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`);
     t.check("🌍 claims: the first one wins, the second is told who has it", !!c1 && c1.ok && !!c2 && !c2.ok, JSON.stringify({ c1, c2 }));
     await g(`ctx.mp.claim("veh:test1", "drop")`);
+    // the work zone's ONE steamroller: A hops in (the roadevents' commandeer with its key) → on B's screen somebody holds it
+    const vk = await g(`ctx.mp.memKey("veh", "roller_4321")`);
+    await g(`import("./js/features/roadevents/dozer.js").then(m => { m.commandeer(${JSON.stringify(vk)}); return true; })`);
+    const heldB = await B.until(`(c => !!c && c.by != null)(ctx.mp.claims().get(${JSON.stringify(vk)}))`, "B: A's steamroller claim", 20000);
+    await g(`import("./js/features/roadevents/dozer.js").then(m => { m.endDozer(null); return true; })`);
+    const freeB = await B.until(`!ctx.mp.claims().get(${JSON.stringify(vk)})`, "B: the steamroller is free again", 20000);
+    t.check("🌍 the work zone's one steamroller: A drives it → it's A's on B's screen; out of it → free again", heldB && freeB);
     t.check("🌍 claim keys: memKey maps any id to the relay's rule", await g(`["veh:Roller-37@2993222", "sp:12.5:-3", "x".repeat(60)].map(r => ctx.mp.memKey("k", r)).every(k => /^[a-z0-9:_]{1,32}$/.test(k))`));
   }
   t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));

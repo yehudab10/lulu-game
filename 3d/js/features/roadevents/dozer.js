@@ -19,6 +19,7 @@ import { PAY, DOZER_TOP, CRUSH_LINES } from "./config.js";
 import { defineEvent, inc, count } from "./state.js";
 import { K, need, pt, place, rnd, pick, clamp, claimSlot, reserve, findNodes, marker, sfx, stat, burst, smoke, loop, copWitness, models, cloneWithColors } from "./common.js";
 import { addCone } from "./construction.js";
+import { LAP } from "../../world.js";
 
 const drivers = new WeakSet();   // pooled roller objects that already have a worker in the cab
 let nearRoller = false;
@@ -39,6 +40,9 @@ function beaconMat() {
 export function blinkBeacons(t) { const b = beaconMat(); if (b) for (const m of b) m.emissiveIntensity = Math.sin(t * 9) > 0 ? 3.2 : 0.3; }
 
 // ── a parked steamroller you can commandeer ────────────────────────────────
+/** The work zones' parked rollers on this screen (vkey → its state), and whether somebody else drives one right now. */
+const ROLLERS = new Map();
+const otherHolds = k => { if (!k || !ctx.mp || !ctx.mp.claims) return false; const c = ctx.mp.claims().get(k); return !!(c && c.by != null && String(c.by) !== String(ctx.mp.myId)); };
 export async function spawnParkedRoller(opts = {}) {
     await need(["steamroller", "cone", "luluPerson"]);
     const slot = claimSlot(30, 30, opts);
@@ -49,7 +53,11 @@ export async function spawnParkedRoller(opts = {}) {
     ctx.scene.add(obj);
     for (const [a, b] of [[-3.6, -1.9], [-3.6, 1.9], [3.4, -1.9], [3.4, 1.9]]) addCone(s + a, d + b, { zone: true });
     const label = marker("🚜 <small>DRIVE IN!</small>", obj, 4.2);
-    const E = { s, d, taken: false, t: 0, prompted: false };
+    // 🌍 online (the relay's claims, golden rule 11 (d)): ONE steamroller per work zone for everyone — whoever hops in first
+    // has it ("veh:roller_<lap m>"); on other screens it's gone from the zone while she drives it, back once it's free + out of sight
+    const lapS = ((Math.round(s) % LAP) + LAP) % LAP, vkey = ctx.mp && ctx.mp.memKey ? ctx.mp.memKey("veh", "roller_" + lapS) : null;
+    const E = { s, d, taken: false, t: 0, prompted: false, vkey, away: false };
+    ROLLERS.set(vkey, E);
     inc("steamroller");
     count("rollersParked");
     addActor({
@@ -58,6 +66,11 @@ export async function spawnParkedRoller(opts = {}) {
             E.t += dt;
             const car = ctx.car, ahead = s - car.s;
             if (E.taken) return car.s < s + 60;
+            // (somebody else is driving the zone's roller: not here; it comes back once it's free and she isn't looking)
+            const held = otherHolds(vkey);
+            if (held && !E.away) { E.away = true; obj.visible = false; label.el.style.display = "none"; if (E.prompted) { H.prompt(""); E.prompted = false; } }
+            else if (!held && E.away && Math.abs(car.s - s) > 150) { E.away = false; obj.visible = true; label.el.style.display = ""; }
+            if (E.away) { nearRoller = false; return car.s < s + 160; }
             label.el.style.visibility = Math.sin(E.t * 6) > -0.3 ? "visible" : "hidden";
             const dx = obj.position.x - car.pos.x, dz = obj.position.z - car.pos.z, dist = Math.hypot(dx, dz);
             const near = ahead > -6 && ahead < 45 && ctx.state === "playing" && !D.active;
@@ -72,19 +85,24 @@ export async function spawnParkedRoller(opts = {}) {
                 H.prompt("");
                 label.remove();
                 obj.visible = false;
-                commandeer();
+                commandeer(vkey);
             }
             return car.s < s + 160;
         },
-        dispose() { nearRoller = false; if (obj.parent) obj.parent.remove(obj); label.remove(); slot.release(); inc("steamroller", -1); if (E.prompted) H.prompt(""); },
+        dispose() { nearRoller = false; if (obj.parent) obj.parent.remove(obj); label.remove(); slot.release(); inc("steamroller", -1); if (E.prompted) H.prompt(""); ROLLERS.delete(vkey); },
     });
     return E;
 }
 defineEvent("steamroller", { label: "Steamroller (commandeer)", emoji: "🚜", models: ["steamroller", "cone"], spawn: spawnParkedRoller, setPiece: true });
 
 /** Lulu climbs into the steamroller (her car becomes it until the diesel runs out). */
-export function commandeer() {
+export function commandeer(vkey = null) {
     if (D.active) return;
+    // (online: the zone's one roller is hers — taken + held while she drives, dropped when she's out; a race lost = still
+    //  hers on her screen this once, the others see whoever the relay says)
+    D.vkey = vkey && ctx.mp && ctx.mp.claimsOn && ctx.mp.claimsOn() ? vkey : null;
+    D.holdT = 40;
+    if (D.vkey) ctx.mp.claim(D.vkey, "take", { ttl: 60000 });
     const car = ctx.car, G = ctx.G;
     D.active = true;
     D.t = D.max = PAY.dozerSecs;
@@ -118,6 +136,8 @@ export function commandeer() {
 export function endDozer(msg) {
     if (!D.active) return;
     D.active = false;
+    if (D.vkey && ctx.mp && ctx.mp.claim) ctx.mp.claim(D.vkey, "drop");
+    D.vkey = null;
     const car = ctx.car, G = ctx.G;
     if (D.stats) car.stats = D.stats;
     if (car.model) car.model.visible = true;
@@ -191,6 +211,7 @@ function flatten(c) {
 export function updateDozer(dt, controlsOn) {
     blinkBeacons(ctx.time);
     if (!D.active) return;
+    if (D.vkey && (D.holdT -= dt) <= 0) { D.holdT = 40; ctx.mp.claim(D.vkey, "hold", { ttl: 60000 }); }      // (still hers)
     const car = ctx.car;
     if (car.model && car.model.visible) car.model.visible = false;
     if (D.drum) D.drum.rotation.x += car.vF * dt / 0.72;
