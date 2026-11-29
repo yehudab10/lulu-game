@@ -86,20 +86,20 @@
  "high-today": {
   "street": {
    "frames": 63,
-   "frameMs": 268.8,
-   "jsMs": 5.6,
+   "frameMs": 288.5,
+   "jsMs": 6.75,
    "gl": 130,
    "calls": 111,
-   "tris": 76451,
+   "tris": 76686,
    "tier": "high"
   },
   "crowd": {
-   "frames": 63,
-   "frameMs": 520.9,
-   "jsMs": 7.79,
+   "frames": 62,
+   "frameMs": 645,
+   "jsMs": 10.05,
    "gl": 1228,
-   "calls": 915,
-   "tris": 340365,
+   "calls": 914,
+   "tris": 340210,
    "tier": "high"
   },
   "errors": []
@@ -107,20 +107,20 @@
  "high-lulu": {
   "street": {
    "frames": 63,
-   "frameMs": 357.4,
-   "jsMs": 6.95,
+   "frameMs": 313.5,
+   "jsMs": 6.68,
    "gl": 121,
    "calls": 101,
-   "tris": 78952,
+   "tris": 78884,
    "tier": "high"
   },
   "crowd": {
    "frames": 62,
-   "frameMs": 722.2,
-   "jsMs": 10.22,
+   "frameMs": 799.4,
+   "jsMs": 11.3,
    "gl": 1232,
    "calls": 811,
-   "tris": 543929,
+   "tris": 543867,
    "tier": "high"
   },
   "errors": []
