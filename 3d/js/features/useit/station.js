@@ -1,0 +1,177 @@
+// features/useit — 🚇 MIDWOOD'S B/Q STATIONS (town/rail.js builds the line; the trains run on its timetable — the world clock
+// online, the device's clock offline — railNow / railEta). At every station house down at street level:
+//   📋 a departures board on the wall between the doors: the next Q (and the B, on weekdays, where it stops) counting down
+//   🪑 a bench beside the doors (a seat: friends see her sitting)
+//   🚇 ✋ RIDE THE Q while the Q stands in this station: up the stairs, on the train (hidden inside; friends see her seated
+//      on it — seat id 3720 + the train), and off at the NEXT station, out of its door. Free (no turnstile drama — it's a
+//      ride, not a crime). Her car stays where she parked it (features/cars).
+// Light: the boards repaint once a second only while she's within 70 m; nothing runs per frame when nobody's near.
+import * as THREE from "three";
+import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
+import { toWorld, wH } from "../town/plan.js";
+import { railAt, railEta, railNow } from "../town/rail.js";
+import { addUse, U, footF, pose, cue } from "./index.js";
+
+const SEAT_TRAIN = 3720, SEAT_BENCH = 3730;
+const LRIDE = ["Stand clear of the closing doors! …that's me. I'm the doors.", "Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q."];
+const LOFF = ["My stop! Excuse me. EXCUSE me.", "That was fast. For the Q.", "Out the doors, down the stairs, back on the street."];
+const ST = { town: null, list: [], group: null, lastT: 0, riding: null };
+
+const TT = () => ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
+function drop() { if (ST.group) { ST.group.removeFromParent(); ST.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); } Object.assign(ST, { town: null, list: [], group: null }); }
+function ensure() {
+    const T = TT();
+    if (!T || !T.rail || !T.rail.stations || !T.rail.stations.length || !ctx.enabled("useit")) { if (ST.town) drop(); return false; }
+    if (ST.town === ctx.town.id && ST.group) return true;
+    drop();
+    ST.town = ctx.town.id;
+    const g = new THREE.Group(); g.name = "useit_stations";
+    const wood = new THREE.MeshStandardMaterial({ color: "#6D4C41", roughness: 0.8 }), iron = new THREE.MeshStandardMaterial({ color: "#37474F", metalness: 0.4, roughness: 0.6 });
+    T.rail.stations.forEach((s, i) => {
+        const sp = s.spot, fz = sp.nz, sz = sp.z - fz * 2.4, x = T.rail.x;
+        const W = (lx, lz) => toWorld(lx, lz, {});
+        const face = wH(sp.rot);
+        // the board on the wall between the doors
+        const can = document.createElement("canvas"); can.width = 320; can.height = 160;
+        const tex = new THREE.CanvasTexture(can); if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+        const bp = W(x, sz + fz * 0.47); board.position.set(bp.x, 2.05, bp.z); board.rotation.y = face; g.add(board);
+        // the bench by the house's end
+        const bc = W(x - 5.1, sz + fz * 0.75), bench = new THREE.Group(); bench.position.set(bc.x, 0, bc.z); bench.rotation.y = face; g.add(bench);
+        const box = (m, w, h, d, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.castShadow = true; bench.add(o); };
+        box(wood, 1.6, 0.07, 0.42, 0, 0.45, 0); box(wood, 1.6, 0.4, 0.06, 0, 0.72, -0.22);
+        for (const lx of [-0.7, 0.7]) box(iron, 0.06, 0.45, 0.4, lx, 0.22, 0);
+        const door = W(sp.x, sp.z), seatW = W(x - 5.1, sz + fz * 0.75 + fz * 0.05);
+        ST.list.push({ i, name: s.name, zc: s.zc, express: s.express, door, face, can, tex, last: "",
+            seat: { x: seatW.x, z: seatW.z, rot: face, kind: "bench", id: SEAT_BENCH + i, seat: 0.05, label: "🪑 SIT AND WAIT FOR THE Q" } });
+    });
+    ctx.scene.add(g);
+    ST.group = g;
+    paint(true);
+    return true;
+}
+const fmt = s => (!isFinite(s) ? "—" : s <= 0 ? "NOW" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`);
+const trains = () => (TT() && TT().trains) || [];
+function paint(force = false) {
+    const t = railNow();
+    for (const s of ST.list) {
+        const rows = [];
+        for (const tr of trains()) {
+            if (!tr.cfg.local && !s.express) continue;
+            if (tr.cfg.weekdays && !tr.obj) continue;
+            rows.push([tr.cfg.line, tr.cfg.color, railEta(tr, s.zc, t)]);
+        }
+        const key = rows.map(r => r[0] + fmt(r[2])).join("|");
+        if (!force && key === s.last) continue;
+        s.last = key;
+        const g = s.can.getContext("2d");
+        g.fillStyle = "#101418"; g.fillRect(0, 0, 320, 160);
+        g.fillStyle = "#FFFFFF"; g.font = "bold 22px monospace"; g.textAlign = "left"; g.fillText(s.name, 12, 30);
+        rows.forEach((r, k) => {
+            const y = 70 + k * 40;
+            g.fillStyle = r[1]; g.beginPath(); g.arc(28, y - 8, 14, 0, Math.PI * 2); g.fill();
+            g.fillStyle = r[0] === "Q" ? "#111" : "#FFF"; g.font = "bold 18px sans-serif"; g.textAlign = "center"; g.fillText(r[0], 28, y - 2);
+            g.textAlign = "left"; g.fillStyle = r[2] <= 0 ? "#69F0AE" : "#FFD54F"; g.font = "bold 24px monospace";
+            g.fillText(r[2] <= 0 ? "BOARDING" : fmt(r[2]), 56, y);
+        });
+        if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText("no trains. it happens.", 12, 90); }
+        s.tex.needsUpdate = true;
+    }
+}
+hook("prerender", () => {
+    if (!ensure()) return;
+    const P = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+    if (!P || ctx.time - ST.lastT < 1) return;
+    ST.lastT = ctx.time;
+    if (ST.list.some(s => Math.hypot(s.door.x - P.x, s.door.z - P.z) < 70)) paint();
+});
+on("town:leave", drop);
+if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => ST.list.map(s => s.seat));
+
+// ── 🚇 ride the Q ──
+const _w = new THREE.Vector3(), _r = {};
+/** The local train (the Q) standing in station s right now → { tr, i } | null. */
+function qIn(s) {
+    const t = railNow();
+    let i = 0;
+    for (const tr of trains()) { if (tr.cfg.local) { const r = railAt(tr, t, _r); if (r.on && r.dwell && Math.abs(r.z - s.zc) < 1) return { tr, i }; } i++; }
+    return null;
+}
+function rideSpot() {
+    if (ST.riding || !ensure()) return null;
+    const P = ctx.foot.pos;
+    for (const s of ST.list) {
+        if (Math.hypot(s.door.x - P.x, s.door.z - P.z) > 3) continue;
+        const q = qIn(s);
+        if (!q) continue;
+        return { x: s.door.x, z: s.door.z, s, q };
+    }
+    return null;
+}
+addUse({ id: "train", short: "RIDE", label: "🚇 RIDE THE Q", find: rideSpot, act(c) {
+    const Fd = footF(), L = Fd && Fd.lulu;
+    if (!L) return;
+    U.busy = true;
+    const from = c.s, tr = c.q.tr;
+    ST.riding = { from: from.i, tr };
+    let t = 0, phase = "in", offT = 0, said = false, out = null;
+    const end = o => { o.visible = true; o.position.y = 0; ST.riding = null; U.busy = false; pose(0); };
+    ctx.foot.script({
+        update(dt) {
+            t += dt;
+            const o = L.obj, r = railAt(tr, railNow(), _r);
+            if (phase === "in") {
+                // into the station house and up the stairs
+                o.position.x += (from.door.x - o.position.x) * Math.min(1, dt * 5); o.position.z += (from.door.z - o.position.z) * Math.min(1, dt * 5);
+                L.update(dt, { walk: 1.3 });
+                if (t > 0.7) {
+                    phase = "ride"; o.visible = false; cue("hiss");
+                    pose(11, { prop: SEAT_TRAIN + c.q.i });
+                    emit("useit:train", { from: from.name });
+                    if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
+                }
+            } else if (phase === "ride") {
+                if (!r.on) { out = nearestDoor(o); phase = "out"; offT = t; o.visible = true; pose(0); }
+                else {
+                    tr.obj.getWorldPosition(_w);
+                    o.position.set(_w.x, 0, _w.z);
+                    L.update(dt, { sit: true });
+                    if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick(LRIDE), 2.4); }
+                    // (off at the next station on the run: the train standing at a station that isn't the one she got on at)
+                    if (r.dwell && Math.abs(r.z - from.zc) > 5) {
+                        const s = ST.list.reduce((a, b) => (Math.abs(b.zc - r.z) < Math.abs(a.zc - r.z) ? b : a));
+                        out = s.door; phase = "out"; offT = t; cue("hiss");
+                        o.position.set(out.x, 0, out.z); o.visible = true; pose(0);
+                    }
+                }
+            } else {
+                // out of the door and a step onto the sidewalk
+                const q = { x: out.x + Math.sin(from.face) * 1.2, z: out.z + Math.cos(from.face) * 1.2 };
+                o.position.x += (q.x - o.position.x) * Math.min(1, dt * 4); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 4);
+                L.update(dt, { walk: 1.2 });
+                if (t - offT > 1.0) {
+                    if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick(LOFF), 2.2);
+                    Fd.pos.set(o.position.x, 0, o.position.z);
+                    emit("useit:trainOff", {});
+                    end(o);
+                    return false;
+                }
+            }
+            Fd.pos.set(o.position.x, 0, o.position.z);
+            return true;
+        },
+        abort() { end(L.obj); },
+    });
+    function nearestDoor(o) { return ST.list.reduce((a, b) => (Math.hypot(b.door.x - o.position.x, b.door.z - o.position.z) < Math.hypot(a.door.x - o.position.x, a.door.z - o.position.z) ? b : a)).door; }
+} });
+// (friends' screens: her seat on train i = that train, wherever it is here)
+if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
+    if (id < SEAT_TRAIN || id >= SEAT_TRAIN + 8) return null;
+    const tr = trains()[id - SEAT_TRAIN];
+    if (!tr || !tr.obj.visible) return null;
+    tr.obj.getWorldPosition(_w);
+    return { x: _w.x, y: 0, z: _w.z, h: 0 };
+});
+
+export const stationDebug = { ST, ensure, qIn, rideSpot, paint };
+if (ctx.useit && ctx.useit.debug) ctx.useit.debug.station = stationDebug;

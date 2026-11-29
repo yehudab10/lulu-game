@@ -204,12 +204,27 @@ export function railAt(tr, t, o = {}) {
     return o;
 }
 const _ra = {};
+/** The clock the trains run on (s): the world clock online, the device's clock otherwise. */
+export const railNow = () => (shared() ? clock() : Date.now() / 1000);
+/** Seconds until train tr next stands at the station at local z (0 while it's there), at time t. */
+export function railEta(tr, zc, t) {
+    const R = tr.prof || (tr.prof = railProfile(tr));
+    let i0 = -1;
+    for (let i = 0; i < R.zs.length; i++) if (R.st[i] === 1 && Math.abs(R.zs[i] - zc) < 0.8) { i0 = i; break; }
+    if (i0 < 0) return Infinity;
+    let i1 = i0; while (i1 + 1 < R.zs.length && R.st[i1 + 1] === 1) i1++;
+    const ph = ((t + R.off) % R.P + R.P) % R.P, a = i0 * DT, b = (i1 + 1) * DT;
+    if (ph >= a && ph < b) return 0;
+    return ((a - ph) % R.P + R.P) % R.P;
+}
 
 /** Per frame: run the trains. listen(x, z) → the camera / Lulu (world); hooks: { onPass(train), onStop(train, station) }. */
 export function tickRail(T, dt, cam, hooks = {}) {
     if (!T.trains.length) return;
     const cl = toLocal(cam.x, cam.z, {}), _w = {};
-    const sh = shared(), now = sh ? clock() : 0;
+    // (🚇 the timetable runs everywhere — online the world clock, offline the device's own: features/useit's station boards
+    //  and the ride to the next station read the same clock through railNow(); the old free-running branch below is unused)
+    const sh = true, now = railNow();
     let loud = 0;
     for (const tr of T.trains) {
         const dir = tr.cfg.dir;

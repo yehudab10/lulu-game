@@ -105,6 +105,22 @@ module.exports = {
       await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "pushed", 10000);
       t.check("…beep beep beep, WAIT then WALK (and the traffic doesn't care)", (await t.L(`window.__xw`)) === 1);
     }
+    // 🚇 the station houses: boards + benches, then ride the Q one stop
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__tr = []; m.on("useit:train", e => window.__tr.push("on")); m.on("useit:trainOff", e => window.__tr.push("off")); return true; })`);
+    if (t.check("Midwood's three stations have a departures board + a bench", await t.until(`(() => { const D = __lulu3d.ctx.useit.debug.station; return D.ensure() && D.ST.list.length === 3 && D.ST.list.every(s => s.last); })()`, "the boards", 20000))) {
+      const boards = await g(`ctx.useit.debug.station.ST.list.map(s => s.name + " " + s.last)`);
+      t.check(`…the boards count down to the next train (${boards.join(" · ")})`, boards.every(b => /Q/.test(b)), JSON.stringify(boards));
+      if (await t.until(`__lulu3d.ctx.useit.debug.station.ST.list.some(s => !!__lulu3d.ctx.useit.debug.station.qIn(s))`, "the Q stands in a station", 240000)) {
+        await g(`(() => { const D = ctx.useit.debug.station, s = D.ST.list.find(s => !!D.qIn(s)), F = ctx.foot.debug.F, x = s.door.x + Math.sin(s.face) * 1.5, z = s.door.z + Math.cos(s.face) * 1.5;
+            F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = s.face + Math.PI; return s.name; })()`);
+        await t.frames(4);
+        t.check("at the station house while the Q is in: 🚇 RIDE THE Q", (await label()) === "🚇 RIDE THE Q", String(await label()));
+        await t.key("e");
+        t.check("…she's on the Q", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding && !__lulu3d.ctx.foot.debug.F.lulu.obj.visible`, "on the train", 10000));
+        t.check("…and off at the next station, out of its door", await t.until(`!__lulu3d.ctx.useit.debug.station.ST.riding && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the train", 200000) && (await t.L(`window.__tr.join(",")`)) === "on,off", await t.L(`window.__tr.join(",")`));
+        await t.shot("useit-train-off-midwood");
+      }
+    }
     await t.L(`import("./js/core/ctx.js").then(m => { window.__hop = null; m.on("useit:hop", e => { window.__hop = e; }); return true; })`);
     const hp = await g(`(() => { const h = ${PD}.P.hops[0], F = ctx.foot.debug.F, x = h.x0 - h.ux * 1.2, z = h.z0 - h.uz * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(h.ux, h.uz); return { room: h.room }; })()`);
     await t.frames(8);

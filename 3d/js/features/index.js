@@ -87,5 +87,6 @@ import "./useit/play.js";         // 🛝⚖️🟨🏀 the school yards' swing 
 import "./useit/horse.js";        // 🐴 H-O-R-S-E for two at the depot court (online: the room's events)
 import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a truce
 import "./useit/crosswalk.js";    // 🚦 push-to-walk buttons on the avenue crossings (the traffic doesn't care)
+import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a departures board, a bench, ride the Q to the next station
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
