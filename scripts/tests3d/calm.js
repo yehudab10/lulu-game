@@ -36,7 +36,7 @@ const SAMPLER = `(() => {
     ["text", ".jtext"], ["call", ".jphone"], ["mp", "#mpOverlay .toasts > div"], ["mp", "#mpOverlay .ban"], ["chip", "#owChip"], ["chip", "#frChip"],
     ["toast", ".lp-toast"], ["bubble", ".dl-bubble"], ["floater", ".dl-float"], ["prompt", "#prompt"],
   ];
-  const C = window.__calm = { on: false, t0: 0, events: [], seen: new Map(), maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, toastsNow: 0 };
+  const C = window.__calm = { on: false, t0: 0, events: [], seen: new Map(), last: new Map(), maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, toastsNow: 0 };
   const L3 = () => window.__lulu3d;
   const gt = () => (L3() ? L3().frames : 0) / 30;
   const vis = el => {
@@ -62,7 +62,12 @@ const SAMPLER = `(() => {
       if (kind === "toast" || kind === "meta" || kind === "law" && el.classList.contains("law-toast") || kind === "mp") toasts++;
       // an APPEARANCE = this kind + text wasn't on screen a moment ago (a re-rendered overlay isn't a new pop-up)
       const key = kind === "call" ? "call" : /^(text|caption|radio)$/.test(kind) ? kind + "|#" + (el.id || el.className) : kind + "|" + v.tx.replace(/\\s*×\\d+/g, "");   // (a card whose lines change is one pop-up; ringing → talking is ONE call; a merged toast's ×N count going up is the SAME pop-up)
-      if (!prevKeys.has(key) && !keys.has(key)) C.events.push({ t: +(gt() - C.t0).toFixed(1), kind, text: v.tx.slice(0, 80), src: el.dataset.src || "" });
+      // (…and one that comes back with the same words inside 3 s of game time is the SAME pop-up: the fast test clock steps
+      //  the game in bursts between paints, and a bubble can miss a paint — the game itself never says a line twice inside
+      //  30 s, hud.js › bubbleOk's SAME_LINE, checked below)
+      const back = C.last.get(key);
+      if (!prevKeys.has(key) && !keys.has(key) && !(back != null && gt() - back < 3)) C.events.push({ t: +(gt() - C.t0).toFixed(1), kind, text: v.tx.slice(0, 80), src: el.dataset.src || "" });
+      C.last.set(key, gt());
       keys.add(key);
       C.seen.set(el, v.tx);
     }
@@ -78,7 +83,7 @@ const SAMPLER = `(() => {
       C.maxChips = Math.max(C.maxChips, n); }
   };
   requestAnimationFrame(tick);
-  window.__calmStart = () => { prevKeys = new Set(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
+  window.__calmStart = () => { prevKeys = new Set(); C.last.clear(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
   window.__calmStop = () => { C.on = false; const secs = Math.max(1, gt() - C.t0); const by = {}; for (const e of C.events) by[e.kind] = (by[e.kind] || 0) + 1;
     const pop = C.events.filter(e => e.kind !== "prompt" && e.kind !== "chip").length;
     return { secs: +secs.toFixed(1), perMin: +(pop * 60 / secs).toFixed(1), pop, by, maxOn: C.maxOn, maxToasts: C.maxToasts, maxFull: C.maxFull, maxChips: C.maxChips,
