@@ -19,7 +19,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { SKINS } from "../../car.js";
 import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMIT_KIND, TAX_RATE, EDICT, KINDS, LICENCES, GOODS,
-    BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING } from "./data.js";
+    BAND, DEPOT, CARRY, HANDS, SHELF, STOCKROOM, ID, HEARING, CEILING } from "./data.js";
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM } from "./room.js";
@@ -34,8 +34,10 @@ if (!S.shops || typeof S.shops !== "object") S.shops = {};
 if (!Array.isArray(S.car)) S.car = [];
 if (!Array.isArray(S.home)) S.home = [];
 if (!S.met) S.met = {};
+// (shops2: 24 → 36 shelf spots — an older shop's shelf grows the new units empty)
+for (const sh of Object.values(S.shops)) if (sh && Array.isArray(sh.shelf) && sh.shelf.length < SHELF.slots) while (sh.shelf.length < SHELF.slots) sh.shelf.push(null);
 const fmt = n => Math.round(n).toLocaleString("en-US");
-const EDICT_ID = "shops";      // (cityhall/data.js › EDICTS — Marxdani's Retail Fairness Edict)
+const EDICT_ID = "shops";      // (cityhall/data.js › EDICTS — Marxdani's edict: the People's Price Ceiling since shops2)
 const LANDLORD = { who: "Mr. Gelbfish", emoji: "🧔", color: "#6D4C41" };
 const o = { emoji: LANDLORD.emoji, color: LANDLORD.color };
 export const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor(Date.now() / 86400000));
@@ -133,11 +135,12 @@ export function licencesLeft(town, kind) {
     const used = inTown(town).filter(s => s.kind === kind).length + others().filter(x => x.town === town && x.kind === kind).length;
     return Math.max(0, all - used);
 }
-/** How many shops a town allows her: Midwood's one becomes two once the court strikes Marxdani's edict down. */
-export function capOf(town) {
-    let n = CAP[town] || 1;
-    try { if (town === "midwood" && ctx.cityhall && ctx.cityhall.mayor31 && ctx.cityhall.mayor31.struck && ctx.cityhall.mayor31.struck(EDICT_ID)) n += 1; } catch (e) { /* */ }
-    return n;
+/** How many shops a town allows her (shops2: Midwood 3, Lakewood 5 — Marxdani's edict caps prices now, not shops). */
+export const capOf = town => CAP[town] || 1;
+/** 🧾 Is Midwood's People's Price Ceiling on (not struck down in Courtroom 2B)? */
+export function ceilingOn(town) {
+    if (town !== CEILING.town) return false;
+    try { return !(ctx.cityhall && ctx.cityhall.mayor31 && ctx.cityhall.mayor31.struck && ctx.cityhall.mayor31.struck(EDICT_ID)); } catch (e) { return true; }
 }
 /** Why she can't take another shop in `town` ("" = she can). */
 export function capBlock(town) {
@@ -155,18 +158,7 @@ async function landlord(f) {
         const town = f.town, E = EDICT[town] || EDICT.lakewood;
         await say(LANDLORD.who, `${f.address}. A lovely shop. The last tenant sold umbrellas. In a drought. Lease it or buy the building.`, o);
         const why = capBlock(town);
-        if (why) {
-            await say(LANDLORD.who, why, o);
-            // (Midwood's one-shop edict: she can appeal it in Courtroom 2B — stage 4, hearing.js)
-            if (town === "midwood" && inTown(town).length >= capOf(town) && mine().length < TOTAL && !HR.struck()) {
-                if (HR.filed()) { await say(LANDLORD.who, "Your appeal's on the docket. Courtroom 2B, the Midwood courthouse. Go! Argue! Win!", o); return; }
-                const wait = HR.fileBlock();
-                if (wait) { await say(LANDLORD.who, wait, o); return; }
-                const k = await choose(LANDLORD.who, "Unless… you take the edict to court. People have won. People have also lost. It's a court.", [HEARING.file, "✖ Not today"], o);
-                if (k === 0 && HR.file()) await say(LANDLORD.who, HEARING.filed, o);
-            }
-            return;
-        }
+        if (why) { await say(LANDLORD.who, why, o); return; }
         const price = BUY[town] || BUY.lakewood;
         const i = await choose(LANDLORD.who, `Lease: ${fmt(LEASE.deposit)} deposit now, then ${LEASE.perDay} a day you play. Buy: ${fmt(price)} for the whole building.`,
             [`📝 Lease it — ${fmt(LEASE.deposit)} 💰 now`, `🏦 Buy the building — ${fmt(price)} 💰`, "✖ Not today"], o);
@@ -176,11 +168,29 @@ async function landlord(f) {
 }
 /** What will she sell? → kind | null (only kinds the town still licenses) */
 async function pickKind(f) {
-    const town = f.town, ids = Object.keys(KINDS).filter(k => licencesLeft(town, k) > 0);
-    if (!ids.length) { await say(LANDLORD.who, "The licence office says every kind of shop is taken in this town. Ask again next week.", o); return null; }
-    const i = await choose(LANDLORD.who, "And what will you sell? The licence office only allows a few of each kind.",
-        ids.map(k => `${KINDS[k].emoji} A ${KINDS[k].name} (${licencesLeft(town, k)} licence${licencesLeft(town, k) === 1 ? "" : "s"} left)`).concat(["✖ Never mind"]), o);
-    return i >= 0 && i < ids.length ? ids[i] : null;
+    const town = f.town, all = Object.keys(KINDS), ids = all.filter(k => licencesLeft(town, k) > 0), full = all.filter(k => !ids.includes(k));
+    // (a kind that's full: 📋 the waiting list — Mr. Gelbfish texts her in 📱 💬 Messages when one frees; never a pop-up)
+    const W8 = waitList(town);
+    const rows = ids.map(k => `${KINDS[k].emoji} A ${KINDS[k].name} (${licencesLeft(town, k)} licence${licencesLeft(town, k) === 1 ? "" : "s"} left)`)
+        .concat(full.map(k => `📋 ${KINDS[k].emoji} ${KINDS[k].name}: all taken — ${W8[k] ? "you're on the list" : "join the waiting list"}`), ["✖ Never mind"]);
+    const i = await choose(LANDLORD.who, ids.length ? "And what will you sell? The licence office only allows a few of each kind." : "Every kind of shop is taken in this town right now. I keep a waiting list.", rows, o);
+    if (i >= 0 && i < ids.length) return ids[i];
+    const k = full[i - ids.length];
+    if (k) { if (!W8[k]) { W8[k] = Date.now(); saveSoon(); } await say(LANDLORD.who, HEARING.waitAdd(KINDS[k].name), o); }
+    return null;
+}
+/** 📋 The licence waiting list: { town: { kind: since } } (kept in her save). */
+function waitList(town) { const w = S.met.wait || (S.met.wait = {}); return w[town] || (w[town] = {}); }
+/** A licence freed for a kind she's waiting on → Mr. Gelbfish's line in 📱 💬 Messages (stored quietly — no bubble). */
+function waitTick() {
+    const w = S.met.wait; if (!w) return;
+    for (const town of Object.keys(w)) for (const k of Object.keys(w[town])) {
+        if (licencesLeft(town, k) <= 0) continue;
+        delete w[town][k]; saveSoon();
+        const T = town === "midwood" ? "Midwood" : "Lakewood";
+        try { if (ctx.phone && ctx.phone.inbox && ctx.phone.inbox.post) ctx.phone.inbox.post({ from: HEARING.waitFrom, emoji: "🔑", color: "#6D4C41", thread: HEARING.waitThread, msg: HEARING.waitText(KINDS[k].name, T), need: true }); } catch (e) { /* no phone */ }
+        log("waitFreed", { town, kind: k });
+    }
 }
 async function lease(f) {
     const kind = await pickKind(f);
@@ -225,7 +235,7 @@ async function buyBuilding(f, price) {
 }
 /** The world-wide registry says yes first (taken / the edict / licences / the cap) — before any coin moves. */
 async function serverClaim(f, kind) {
-    const c = await SVR.claim(f.id, kind, capOf("midwood") > (CAP.midwood || 1));
+    const c = await SVR.claim(f.id, kind, true);          // (edictStruck: a v1 relay's Midwood cap of 1 + 1 — v2 ignores it)
     if (c.ok) return true;
     const E = EDICT[f.town] || EDICT.lakewood;
     const line = c.why === "taken" ? `Oy. ${c.o || "Somebody"} JUST signed for this one. A minute ago. The ink's still wet.`
@@ -348,11 +358,12 @@ export function loadCar(g, ing = false) {
     saveSoon();
     return true;
 }
-/** The price band for good g (and stars). → [lo, hi] */
-export function band(g, stars = 0) {
+/** The price band for good g (and stars) in `town` (Midwood's 🧾 price ceiling while it stands). → [lo, hi] */
+export function band(g, stars = 0, town = null) {
     const c = GOODS[g].cost;
-    const top = GOODS[g].baked ? BAND.starTop[Math.max(0, Math.min(2, (stars || 1) - 1))] : BAND.max;
-    return [Math.ceil(c * BAND.min), Math.floor(c * top)];
+    let top = GOODS[g].baked ? BAND.starTop[Math.max(0, Math.min(2, (stars || 1) - 1))] : BAND.max;
+    if (town && ceilingOn(town)) top = Math.min(top, CEILING.top);
+    return [Math.ceil(c * BAND.min), Math.max(Math.ceil(c * BAND.min), Math.floor(c * top))];
 }
 /** Shelve: the back room's stock item `k` → shelf slot `slot` at `price` (≤ perSlot units). → bool */
 export function shelve(id, k, slot, price) {
@@ -360,7 +371,7 @@ export function shelve(id, k, slot, price) {
     if (!it || it.ing || slot < 0 || slot >= SHELF.slots) return false;
     const cur = sh.shelf[slot];
     if (cur && (cur.g !== it.g || (cur.stars || 0) !== (it.stars || 0))) return false;
-    const [lo, hi] = band(it.g, it.stars);
+    const [lo, hi] = band(it.g, it.stars, sh.town);
     const p = Math.max(lo, Math.min(hi, Math.round(price)));
     const have = cur ? cur.n : 0, take = Math.min(SHELF.perSlot - have, it.n);
     if (take <= 0) return false;
@@ -562,12 +573,12 @@ function serverTick() {
 }
 
 // ── the API ──────────────────────────────────────────────────────────────────────────────────────────────────────
-bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR });
+bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR });
 bindParty(S);
 HR.bindHearing({ S, today, log });
 bindDepot({ mine, carBoxes, carCap, loadCar });
 ctx.playershops = {
-    mine, owns, others, fronts, leasable, licencesLeft, capBlock, capOf, carCap, carBoxes, taxed, permitted,
+    mine, owns, others, fronts, leasable, licencesLeft, capBlock, capOf, ceilingOn, band, carCap, carBoxes, taxed, permitted,
     /** ci/storefronts: is this storefront ours? → null | { state: "lease" | "player", name, kind, owner } */
     claim(frontId) {
         const id = String(frontId).startsWith("shop:") ? frontId : "shop:" + frontId;
@@ -578,7 +589,7 @@ ctx.playershops = {
     kinds: KINDS,
     /** 🎨🎞️ ci/shops2: how her shop looks + moves (look.js) */
     look: { stats: LOOK.stats, oven: LOOK.oven, till: LOOK.till, shelfPop: LOOK.shelfPop, depotParts: LOOK.depotParts, looks: LOOK.LOOKS, debug: LOOK.lookDebug },
-    debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, depotSpotAt, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },
+    debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, depotSpotAt, waitList, waitTick, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },
 };
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) for (const sp of [leaseSpot, shopSpot, friendSpot, depotSpot]) ctx.foot.addSpot(sp);
@@ -592,7 +603,7 @@ hook("hud", dt => {
     W.t = 0;
     // (each step on its own: one failing never stops the others — the claims must follow the party / the relay)
     const step = (name, fn) => { try { fn(); } catch (e) { W.err = `${name}: ${e && e.message}`; console.error("[playershops] " + name, e); } };
-    if (ctx.state === "playing" || ctx.state === "footRun") { step("day", dayTick); step("pay", payTick); }
+    if (ctx.state === "playing" || ctx.state === "footRun") { step("day", dayTick); step("pay", payTick); step("wait", waitTick); }
     step("party", publish);            // (first: friends' shops as they are NOW, then the signs + claims follow them)
     if (townId()) { step("layout", layout); step("claims", syncClaims); } else { step("clear", () => { if (W.group) clearSigns(); if (CL.size) dropClaims(); }); }
     step("depot", depotTick);

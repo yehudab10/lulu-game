@@ -29,13 +29,15 @@
 // Storage: q(sql, ...args) → rows (the worker's doSql / node:sqlite in the local relay + tests).
 import * as R from "../3d/js/features/accounts/rules.js";
 
-/** Keep in step with 3d/js/features/playershops/data.js (CAP, TOTAL, LICENCES, GOODS[*].cost, BAND, SALES_TAX, SALES). */
+/** Keep in step with 3d/js/features/playershops/data.js (CAP, TOTAL, LICENCES, GOODS[*].cost, BAND, SALES_TAX, SALES, SHELF).
+ *  v2 = ci/shops2 (the owner 2026-11-29: "less limits"): about 2–2.5× everywhere; still a net sink — the owner's profit
+ *  per sale is at most 0.85·p − cost ≤ 0.29·p (p ≤ 1.8 × cost), so buyers lose ≥ 3.4 coins for each one an owner gains. */
 export const CONFIG = {
-  v: 1,
-  cap: { midwood: 1, lakewood: 3 }, total: 4,
-  licences: { midwood: { kugel: 2, sushi: 1, carcare: 1, party: 1, handy: 1, cake: 1 }, lakewood: { kugel: 3, sushi: 2, carcare: 2, party: 2, handy: 2, cake: 2 } },
-  bandMin: 1.2, bandMax: 1.8, salesTax: 0.15, slots: 24, perSlot: 4,
-  ownerDayProfit: 300, buyerPerOwner: 150, buysPerShop: 3, minDays: 3,
+  v: 2,
+  cap: { midwood: 3, lakewood: 5 }, total: 8,
+  licences: { midwood: { kugel: 5, sushi: 4, carcare: 4, party: 4, handy: 4, cake: 4 }, lakewood: { kugel: 6, sushi: 5, carcare: 5, party: 5, handy: 5, cake: 5 } },
+  bandMin: 1.2, bandMax: 1.8, salesTax: 0.15, slots: 36, perSlot: 6,
+  ownerDayProfit: 750, buyerPerOwner: 400, buysPerShop: 8, minDays: 3,
   idleDays: 14, holdDays: 7, reportsToReset: 3,
   // stage 3: who minds the shop — the owner (seen in the game within mindMs) or a hired clerk (clerkShare of each sale she
   // sells while the owner isn't at the counter); the owner AT the counter (counterMs after her last ping) can be tipped
@@ -109,7 +111,7 @@ export function createShops(q, opts = {}) {
     const on = opts.on ? !!opts.on() : true;
     if (method === "GET" && path === "/shops/config" && !on) return ok({ v: cfg.v, off: 1 });
     if (!on) return { status: 503, body: { ok: false, why: "off" } };
-    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000) } });
+    if (method === "GET" && path === "/shops/config") return ok({ v: cfg.v, cfg: { cap: cfg.cap, total: cfg.total, licences: cfg.licences, ownerDayProfit: cfg.ownerDayProfit, buyerPerOwner: cfg.buyerPerOwner, buysPerShop: cfg.buysPerShop, salesTax: cfg.salesTax, clerkShare: cfg.clerkShare, tips: cfg.tips, mindMin: Math.round(cfg.mindMs / 60000), slots: cfg.slots, perSlot: cfg.perSlot } });
     if (method === "GET" && path === "/shops/list") {
       const town = String(query.town || "");
       if (!cfg.cap[town]) return { status: 400, body: { error: "bad town" } };
@@ -141,7 +143,7 @@ export function createShops(q, opts = {}) {
       if (!SHOP_RE.test(id) || !KIND_GOODS[kind]) return { status: 400, body: { error: "bad shop" } };
       if (row) return no(row.owner === pid ? "mine" : "taken", { o: pub(row, now).o });
       const have = q("SELECT town FROM shops WHERE owner = ?", pid);
-      const capTown = (cfg.cap[town] || 1) + (town === "midwood" && body.edictStruck === true ? 1 : 0);
+      const capTown = (cfg.cap[town] || 1) + (cfg.v < 2 && town === "midwood" && body.edictStruck === true ? 1 : 0);   // (v2: Midwood's edict caps prices — the game's business, not a shop count)
       if (have.length >= cfg.total) return no("cap");
       if (have.filter((h) => h.town === town).length >= capTown) return no("edict");
       const used = q("SELECT COUNT(*) AS c FROM shops WHERE town = ? AND kind = ?", town, kind)[0].c;
