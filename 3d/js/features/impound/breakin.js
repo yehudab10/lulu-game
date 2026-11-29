@@ -106,7 +106,10 @@ function buildPanel(Fr) {
     const b = new THREE.Mesh(top, rust); b.position.y = -P.h; hinge.add(b);
     for (const k of [-1, 1]) { const sd = new THREE.Mesh(side, rust); sd.position.set(k * P.w / 2, -P.h / 2, 0); hinge.add(sd); }
     const grid = mk(new THREE.PlaneGeometry(P.w, P.h, 7, 9), wire); grid.position.y = -P.h / 2; hinge.add(grid);
-    const rag = mk(new THREE.BoxGeometry(0.16, 0.34, 0.03), new THREE.MeshLambertMaterial({ color: "#FF7043" })); rag.position.set(P.w / 2 - 0.05, -P.h + 0.25, 0.04); rag.rotation.z = 0.35; hinge.add(rag);
+    // (the rag: big and flapping, so the eye catches it from across the road on a phone — no marker floating over it)
+    const ragG = new THREE.PlaneGeometry(0.34, 0.62); ragG.translate(0, -0.31, 0);
+    const rag = mk(ragG, new THREE.MeshLambertMaterial({ color: "#FF5722", side: THREE.DoubleSide })); rag.position.set(P.w / 2 - 0.02, -0.12, 0.05); hinge.add(rag);
+    hinge.userData.rag = rag;
     hinge.position.y = P.h + 0.05;
     g.add(hinge);
     const p = at(Fr, K.lot.half + 0.42, P.u);
@@ -121,6 +124,8 @@ function panelTick(dt, lift = 0) {
     if (!pn) return;
     const P = K.panel, sw = Math.sin(ctx.time * P.swayHz * Math.PI * 2 / 3);
     pn.userData.hinge.rotation.x = -(P.bend + sw * P.sway + lift * 0.85);
+    const rag = pn.userData.hinge.userData.rag;
+    if (rag) { rag.rotation.y = Math.sin(ctx.time * 5.3) * 0.7; rag.rotation.z = 0.25 + Math.sin(ctx.time * 3.1) * 0.18; }
     // a creak now and then when she's near (no sound elsewhere — it's not a beacon)
     const me = ctx.foot && ctx.foot.active && ctx.foot.pos;
     BR.creakT -= dt;
@@ -252,7 +257,7 @@ function boothPart(o) { if (!o) return null; o.updateMatrixWorld(true); const v 
 /** Break-ins tried today (three a REAL day — ci/impoundfix: it was one). */
 function triesToday() { const S = SV(); return S && S.tries && S.tries.day === today() ? S.tries.n : 0; }
 const panel = {
-    r: K.panel.reach, short: L.panelShort,
+    r: K.panel.reach, short: L.panelShort, ahead: true,       // (ahead: foot's "a door she's walking at" hint names it from a few metres)
     pos() { return BR.built && !BR.run && ctx.impound && ctx.impound.held && !ctx.impound.released ? panelSpot() : null; },
     label() { return triesToday() >= K.tries ? `${L.panel} · 🔒` : awake() ? `${L.panel} · ${L.panelAwake}` : L.panel; },
     act() { if (triesToday() >= K.tries) { sayLulu(L.zipTied); return; } startBreakIn(); },
@@ -421,6 +426,7 @@ function driveTick(dt, F, R) {
     const a = D.pts[i], b = D.pts[i + 1], x = a.x + (b.x - a.x) * e, z = a.z + (b.z - a.z) * e;
     const yaw = Math.atan2(b.x - a.x, b.z - a.z);
     D.car.position.set(x, 0, z);
+    F.pos.x = x; F.pos.z = z;          // (her position goes with the car — players nearby see her leave in it, not stand in the bay)
     const ty = i === 0 ? yaw + Math.PI : yaw;
     D.car.rotation.y += Math.atan2(Math.sin(ty - D.car.rotation.y), Math.cos(ty - D.car.rotation.y)) * Math.min(1, dt * 6);
     // the gate slides open along the fence as she reaches it

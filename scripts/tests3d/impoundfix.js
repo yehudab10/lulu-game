@@ -91,8 +91,17 @@ module.exports = {
       const P = await g(`(() => { const p = ctx.impound.panel(), sp = ctx.civic.spot("impound"); return { x: p.x, z: p.z, nx: sp.nx, nz: sp.nz }; })()`);
       t.check("the loose panel is built on the fence (bent out, swaying)", await g(`(pn => !!(pn && pn.parent && pn.visible && pn.userData.hinge.rotation.x < -0.2))(${D}.BR.panel)`));
       // from across the pavement, 7 m out, looking at it
-      await standAt(P.x + P.nx * 6, P.z + P.nz * 6); await t.frames(4); await look(P.x, P.z, 0.22); await t.frames(20);
+      // (the owner's picture: across the pavement, a step to the side so she doesn't stand in front of it)
+      await standAt(P.x + P.nx * 6.5 - P.nz * 2.6, P.z + P.nz * 6.5 + P.nx * 2.6); await t.frames(4); await look(P.x, P.z, 0.18); await t.frames(80);
       await pic("panel-from-the-street");
+      await standAt(P.x + P.nx * 6, P.z + P.nz * 6); await g(`(ctx.foot.debug.F.lulu.obj.rotation.y = Math.atan2(${-P.nx}, ${-P.nz}), true)`); await t.frames(20);
+      t.check("walking at the panel from across the pavement, the prompt names IT (not the gate)", /LOOSE FENCE PANEL/.test(await prompt()), await prompt());
+      // right AT the panel: its ✋; at the gate: the gate's
+      await standAt(P.x + P.nx * 1.0, P.z + P.nz * 1.0); await t.frames(30);
+      t.check("right at the panel: the one prompt is the panel's", /LOOSE FENCE PANEL — sneak in/.test(await prompt()), await prompt());
+      const G = await g(`(sp => ({ x: sp.x, z: sp.z }))(ctx.civic.spot("impound"))`);
+      await standAt(G.x, G.z); await t.frames(30);
+      t.check("at the gate: the gate's prompt", /IMPOUND|YOUR CAR/.test(await prompt()) && !/PANEL/.test(await prompt()), await prompt());
       const chip = await t.L(`(document.querySelector(".impound-chip") || {}).textContent || ""`);
       t.check("the objective line: …or there's a loose panel in the fence", /loose panel/.test(chip), chip);
       // walking up: the ✋ from a couple of metres out

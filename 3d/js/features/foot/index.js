@@ -1750,18 +1750,24 @@ function doorAhead() {
     const p = F.pos, y = F.lulu.obj.rotation.y, v = F.vel, sp0 = Math.hypot(v.x, v.z);
     const fx = sp0 > 0.4 ? v.x / sp0 : Math.sin(y), fz = sp0 > 0.4 ? v.z / sp0 : Math.cos(y);
     let best = null, bd = 1e9;
-    const look = (x, z, reach, label) => {
+    // (the one she's walking most straight AT wins — distance × how far off her line it is: the impound's gate zone is
+    //  nearer than its loose panel, but facing the panel she means the panel)
+    //  (facing is measured to the THING — the door's middle, the panel — distance to its ✋ reach, which reaches toward her)
+    const look = (x, z, reach, label, tx = x, tz = z) => {
         const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-        if (d > reach + AHEAD.d || d < 0.01 || (dx * fx + dz * fz) / d < AHEAD.cos || d >= bd) return;
-        bd = d; best = label;
+        const ax = tx - p.x, az = tz - p.z, ad = Math.hypot(ax, az), c = ad > 0.01 ? (ax * fx + az * fz) / ad : -1;
+        if (d > reach + AHEAD.d || d < 0.01 || c < AHEAD.cos) return;
+        const sc = d * (1.3 - c);
+        if (sc >= bd) return;
+        bd = sc; best = label;
     };
     for (const sp of spotList) {
-        if (!sp.door) continue;
+        if (!sp.door && !sp.ahead) continue;           // (a door — or a spot that asks to be named the same way: the impound's loose panel)
         let at = null, lbl = null;
         try { at = sp.pos ? sp.pos() : sp; lbl = at && (typeof sp.label === "function" ? sp.label() : sp.label); } catch (e) { continue; }
         if (!at || !lbl) continue;
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
-        look(r.x, r.z, sp.r || 2.0, lbl);
+        look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
     for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
     return best;
