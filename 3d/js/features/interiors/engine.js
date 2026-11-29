@@ -24,6 +24,7 @@ import { spawnPerson } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
+import { roomMusic } from "../../score.js";
 import * as H from "../../hud.js";
 import { Particles, Bubbles, sfx, tone } from "./fx.js";
 
@@ -366,7 +367,7 @@ export class Room {
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
             this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });
         }
-        if (def.music) A.setMusic(def.music);
+        { const m = roomMusic(def); if (m) A.setMusic(m); }          // (which room plays what: js/score.js › ROOM_MUSIC)
         // (the free camera starts behind her as she comes in through the door, at the pitch it had outside — ci/doors)
         if (this.orbitOn() && ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = this.lulu.obj.rotation.y; ctx.cam.free.release(); }
         // the way out (stage 2): walking back into the door spot, heading out, IS leaving — armed once she's stepped in

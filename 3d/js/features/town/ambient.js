@@ -14,6 +14,7 @@ import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { PL, LANE, streetPoint, toWorld, wH } from "./plan.js";
 import { spawnDriver } from "./cars.js";
+import { shared, clock, rng, tri } from "./shared.js";
 
 export const AMB = { N: 5, FROM: 520, STREETS: 3, NEAR: 230, SPEED: [7, 10.5], KIND: "town_van", PAINT: "#BEC3C9" };
 
@@ -50,7 +51,6 @@ function bodyGeo() {
 /** The LOD minivan (one geometry + its material) — cars.js draws far town minivans with it too. */
 export function lodBody() { const g = bodyGeo(); return g ? { geo: g, mat } : null; }
 
-const rnd = (a, b) => a + Math.random() * (b - a);
 /** Start an entry's ambient cars (call under its plan): the streets nearest the join, cars spread along their near ends. */
 function start(en) {
     const g = bodyGeo();
@@ -73,11 +73,14 @@ function start(en) {
     const im = new THREE.InstancedMesh(g, mat, AMB.N);
     im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.name = "townAmbient";
     const cars = [];
+    // (🌍 online: each van's stretch, phase and speed from the world seed — it then runs on the world clock in step)
+    const sh = shared();
     for (let i = 0; i < AMB.N; i++) {
         const n = use[i % use.length], st = n.st;
         const lo = Math.max(st.a0 + 8, n.at - 120), hi = Math.min(st.a1 - 8, n.at + 120);
         if (hi <= lo) continue;
-        cars.push({ street: st.id, lo, hi, along: rnd(lo, hi), dir: Math.random() < 0.5 ? -1 : 1, v: rnd(...AMB.SPEED) });
+        const R = sh ? rng(`amb:${en.def.id}:${i}`) : Math.random;
+        cars.push({ street: st.id, lo, hi, along: lo + R() * (hi - lo), dir: R() < 0.5 ? -1 : 1, v: AMB.SPEED[0] + R() * (AMB.SPEED[1] - AMB.SPEED[0]), ph: R() * 2 });
     }
     im.count = cars.length;
     ctx.scene.add(im);
@@ -86,10 +89,17 @@ function start(en) {
 const _p = {}, _w = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 /** Move + draw an entry's ambient cars (call under its plan). */
 function step(A, dt) {
+    const sh = shared(), t = sh ? clock() : 0;
     A.cars.forEach((c, i) => {
         const st = PL.STREETS[c.street];
+        if (sh) {
+            // 🌍 up and down its stretch on the world clock: the same van at the same spot for everyone
+            const L = c.hi - c.lo, x = c.ph + c.v * t / L, f = ((x % 2) + 2) % 2;
+            c.along = c.lo + tri(x) * L; c.dir = f < 1 ? 1 : -1;
+        } else {
         c.along += c.dir * c.v * dt;
         if (c.along > c.hi) { c.along = c.hi; c.dir = -1; } else if (c.along < c.lo) { c.along = c.lo; c.dir = 1; }   // (a U-turn at the end of its stretch — far away)
+        }
         streetPoint(st, c.along, c.dir * LANE, _p);
         toWorld(_p.x, _p.z, _w);
         _e.set(0, wH(st.h + (c.dir < 0 ? Math.PI : 0)), 0);

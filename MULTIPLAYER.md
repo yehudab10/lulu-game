@@ -440,6 +440,9 @@ offline, or on an old relay, everything below falls back to how it was.
   drivers in the world's traffic, wrecks + breakdowns on the shoulder — all nothing sent. Her encounter's cars (a rager,
   gang cars, a crooked cop, a getaway car, the cab's mark, Avigail's coupe) ride on her update as `d.ec` (≤ 3 ×
   `[kind index, dx×10, dz×10, heading×100]`; kinds: net.js `ENC_KINDS`) → puppets on the screens near her.
+- **🌍 One street for everyone** (`ci/sharedtowns`, the town half): online in a town (no group) the townsfolk, the geese,
+  the e-bikes, the ambient minivans by the ramp, the homes' porch sitters and Midwood's trains come from the world seed +
+  the world clock (`features/town/shared.js`; ARCHITECTURE › One street for everyone online) — nothing sent.
 
 ### Step 3 — rooms by place (live since 2026-11-28, `place: 1` in /world/config; approved on the Free plan)
 

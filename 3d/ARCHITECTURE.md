@@ -629,6 +629,26 @@ for drivers going down the lap (world/places, `addSign({ back: true })`, RIGHT�
 boards + "exit on the other side" boards (exits are still only taken from the up-lap side — round 2). A ping takes the
 shorter way round the lap and says the route in words (pins › `way()`, `target()`). Test `pinroute`.
 
+**🔧 A way back to normal (`features/repairs`, `ci/repairs`, 2026-11-29 — the owner: "instead of stuff randomly being
+fixed … at some point, construction workers come to fix it, etc for everything else in the world").** THE RULE: nothing
+in the world silently resets — every temporary change is a DAMAGE RECORD `{ kind, key, since, until, at, data }` and the
+right crew turns up, does the job and leaves; the thing is whole exactly at `until`. `ctx.repairs.note(rec)` takes a
+record from anywhere (the shared room-memory notes online, once they exist; the same key + a later `until` = smashed
+again: the crew stays, says its line, the clock restarts — ≤ 3 restarts / 10 min); `ctx.repairs.damage(kind, key, at,
+data)` is a feature's own local record (since = now, until = now + the recipe's `dur`: solo players get repairs too);
+`ctx.repairs.broken(key)` lets a feature rebuild the thing still broken (a chunk, a town visit); `ctx.repairs.add(kind,
+recipe)` registers a recipe (who comes, in what, where they park / stand, a few seeded lines, `near` while broken, `work`
+across the job, `fix` at until). Timing comes ONLY from the record (`times`: the crew drives in at until − lead, parks,
+walks over, works, walks back, drives off), every choice is seeded from the key — every screen with the record stages
+the same scene, 0 messages. Phones first: ONE crew scene, the nearest within 140 m; bubbles only; no colliders (a crew
+never blocks or pushes); nothing pays. Recipes (`recipes.js`): 🚒 **hydrant** (the highway's street props: sprays while
+she's near until the water department's van + a worker with a wrench come) · 📮 **prop** (a mailbox / trash can / news
+box / fence / phone booth lies there — no more shrink-out — until a city truck + two workers, one supervising, set it up;
+the fruit stand: its vendor) · 🚗 **parked** (a town car she shoved: its owner walks up and eases it back into its spot —
+in Midwood two neighbours watch; back in the merge at until) · 🍂 **leaves** (a burst raked pile: the neighbour rakes it
+again, complaining). Keys: street props `sp:<chunk>:<i>` (`streets/props.js`), parked cars `pk:<town>:<i>`
+(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). Test `scripts/tests3d/repairs.js`.
+
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
@@ -781,6 +801,20 @@ Kinds (defined by `features/feel/kinds.js`): `siren` `sirenYelp` `rotor` `ambula
 Users: law (one siren loop per lit cruiser, `spatialSirens()`; the chopper's rotor), banter (`npcHorn(kind, vol,
 beeps, obj)`), roadevents (`sfx.bell/trainHorn/jingle/honk/ambulance(…, at)`), feel (passing traffic, the
 dragging bumper, the hubcap). For an ambience bed (a town square, a fountain) use `loop(kind, {x, y, z})`.
+**The score — the 3D game's own music (2026-11-29):** 15 tracks in `3d/assets/music/` (written for the game; 64–80 kbps,
+levelled to the root tracks; the app bundle takes the folder with `3d/assets`). `js/score.js` is the one table:
+`TRACK` (chase · sneak/tiptoe · home · shops · office · bowling · terminal), `ROOM_MUSIC` (an interiors def id → its
+track: the lanes, the JFK terminal, city hall / the bank / the realtor's = hold music, Ima's + her own homes, the small
+shops) — the interiors engine asks `roomMusic(def)` when she walks in, so a room's music changes in that one file — and
+`MOMENTS`, played by `features/hustle/score.js` (`ctx.hustle.score.state()`): **a police chase** → 'Left Lane Getaway'
+replaces the plain driving / walking track (in the car only on LULU FM — a station she picked keeps playing — and on
+foot) and the old track comes back when `cop:chase` ends; **a stranger's house** (`homes:enter`) → the tiptoe theme
+(sneaking) or the home theme (a guest). A scene that sets its own music always wins. The other 8 tracks are the 📻
+radio's songs (`features/hustle/data.js` › `SONGS`): two more on SIMCHA, two on SMOOTH, 🤠 ROUTE 9 COUNTRY 99.9 (a new
+station, all its own) and 'The Dreidel Drop', which SIMCHA plays first on Chanukah (a station's `seasonal`). The radio
+plays a song to its end (`A.musicLeft()`), then the next from its start (`A.restartMusic()`); the first tune-in of a
+session lands on any of the station's songs. Test `score`.
+
 **Music muffle:** `A.setMusicMuffle(0..1)` routes the music `<audio>` through a MediaElementSource → lowpass
 (only once a muffle is first asked for; cheap to call every frame); `A.musicMuffleInfo()`. Feel muffles it
 while Lulu is on foot. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
@@ -1268,7 +1302,7 @@ drivers (`ctx.town.addDriver("van")`) with the `SpeakerKit` on its roof, a sign 
 synthesized freylekhs (`A.spatial.define("seasonsMusicVan")`, a loop on the van); taken off again in its `onRemove`
 (traffic cars are pooled); solo only (a party town's traffic is the party's). **The radio** (`features/hustle/radio.js`):
 `ctx.seasons.radioQuiet()` (the Three Weeks / Nine Days / the fasts in them, and only while the setting is on) → SIMCHA
-101.3, SMOOTH 88.8 and DOVID DOV FM play no music, their DJs only talk (Three-Weeks lines + the talk station's babble); LULU FM (the
+101.3, SMOOTH 88.8, DOVID DOV FM and ROUTE 9 COUNTRY play no music, their DJs only talk (Three-Weeks lines + the talk station's babble); LULU FM (the
 game's soundtrack) and KVETCH 1450 AM are unchanged. **meta's car menorah** is built by `features/meta/menorah.js`
 `slimMenorah()` (2 body meshes + 1 instanced flame mesh + 1 glow Points: 34 draw calls + 7 shadow → 4 + 2, the same
 look; Lulu's window menorah on the home street uses it too).
@@ -2524,6 +2558,22 @@ in the past between the relay's timestamped updates, emotes + town-loop claims a
 minivans the same on every screen (`ctx.openworld.worldTowns()`; each screen keeps its own extra drivers). Test: `scripts/tests3d/mpworld.js` (offline
 boot · two pages with no code see each other · a hostile stranger · the cap with 14 riders · a rider in town · ⚙️ Play online ·
 Dina · the 👯 hub · a party still sees strangers · a friend drawn once, as a friend · the phone's go solo).
+
+**🌍 One street for everyone online (`ci/sharedtowns`, roadmap 47's town half — `features/town/shared.js`).** Online with
+no group (`shared()`: worldSky on, a Cruise, not a party), a town's street life comes from the WORLD SEED + the WORLD
+CLOCK + the place — 0 relay messages: **townsfolk** + the pizza line (each one rolled from its own world-seeded generator:
+`seeded(key, fn)`, so the rest of the game's randoms can't shift them; the chat beat on the clock), **geese** (the flock's
+spots seeded; grazing is a pure wander on the clock — `life.js` › `grazeAt`; a charge / a scare at HER is her own and
+eases back onto the shared pose), **e-bikes** (each rides a seeded CLOSED TOUR of the streets — `buildTour`: ~24 random
+crossings, then the shortest way home — at a speed whose integral is closed-form, so `bikeAt(b, t)` is pure; her close
+shave is a wobble on her screen only), the **ambient minivans** by the ramp (`ambient.js`: up and down their stretch on the
+clock), the homes crowd's **porches** (each home decides by its own seed — a lower-quality screen draws a subset of the
+same porches), and **Midwood's trains** (`rail.js` › `railProfile` / `railAt`: one run simulated once with a fixed 7.5 s
+dwell, a run every run + 31 s, each train on its own seeded beat — the station chimes fire as it pulls in, on every
+screen). Entered offline (the boot at home), the street re-seeds once when the clock is measured (`town:shared` → the
+homes crowd rebuilds). Offline / an old relay / a party / Dina: the game as it was. Test `scripts/tests3d/sharedtown.js`
+(two strangers). Still each screen's own (next stages): the crowd's walkers + delivery bikes, the extra town drivers,
+the Purim music van, homes' scenes.
 
 **A friends list that lasts (friends, ci/friends, roadmap 19 stage 1 — `features/friends`):** the owner (2026-11-20):
 "combine party mode into the main world so friends could just friend each other and teleport and join their friends". No

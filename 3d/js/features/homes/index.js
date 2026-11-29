@@ -178,6 +178,8 @@ on("town:enter", () => {
         crowdActor();
     }).catch(e => console.warn("[homes] crowd models", e));
 });
+// 🌍 the town's street went shared mid-visit (she came online): the crowd + porches re-seed from the world (ci/sharedtowns)
+on("town:shared", () => { if (CR.on && ctx.town && ctx.town.active && ctx.enabled("homes")) { stopCrowd(); startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] }); crowdActor(); } });
 /** The crowd's per-frame tick (an actor that ends itself once the crowd stops — so (re)start it with every crowd). */
 function crowdActor() {
     if (HS.actor) return;

@@ -20,6 +20,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
+import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng } from "../town/shared.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
@@ -102,11 +103,14 @@ export function startCrowd(T, def, homes, opts = {}) {
         const pm = Object.entries(cfg.porchMix), pmW = pm.reduce((a, [, w]) => a + w, 0);
         const cap = Math.round(40 * scale);
         let n = 0;
+        // (🌍 shared: each home decides by its own seed — a lower-quality screen draws a subset of the same porches)
+        const sh = sharedTown();
         for (const h of homes) {
-            if (n >= cap || R() > cfg.porches * scale) continue;
-            let w = R() * pmW, type = pm[0][0];
+            const HR = sh ? sharedRng("porch:" + h.id) : R;
+            if (n >= cap || HR() > cfg.porches * scale) continue;
+            let w = HR() * pmW, type = pm[0][0];
             for (const [t, ww] of pm) { w -= ww; if (w <= 0) { type = t; break; } }
-            if (addPorch(type, h, R, opts.drives || [])) n++;
+            if (addPorch(type, h, HR, opts.drives || [])) n++;
         }
         // delivery e-bikes (not in a party: they'd ride through the shared traffic)
         if (!party && C.bike && C.rigs.delivery) for (let i = 0; i < Math.round(cfg.bikes * scale); i++) {
@@ -114,7 +118,9 @@ export function startCrowd(T, def, homes, opts = {}) {
             addBike(st, st.a0 + 10 + R() * (st.a1 - st.a0 - 20), R() < 0.5 ? 1 : -1, R);
         }
     };
-    if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn); else spawn();
+    if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn);
+    else if (sharedTown()) sharedSeeded(def.id + ":crowd", spawn);       // (🌍 online: the same porches + crowd for everyone)
+    else spawn();
     C.stats.peds = C.peds.length;
     return true;
 }

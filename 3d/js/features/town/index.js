@@ -39,16 +39,17 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
-import { tickRail } from "./rail.js";
+import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers } from "./cars.js";
-import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot } from "./life.js";
+import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour } from "./life.js";
 import { dissolve } from "../../core/transition.js";
 import { blocksSight, copRoute, copSpawn, hideSpot, searchPoint, prowlPoint } from "./cops.js";
 import { PK, setupParked, tickParked, clearParked } from "./parked.js";
 import { X, FIT, exitClear, exitFitS, planExit, clearExits, exitAt, rampPhase, SPAN, HALF as RAMP_HALF, onRampSpot, rampRoute, laneAt, crossRoads, X_FAR, ACC1 } from "./exit.js";
 import { propsOf, railsOf } from "./exitbuild.js";
 import { tendAmbient, convertAmbient, disposeAmbient, AMB } from "./ambient.js";
+import { shared as sharedTown, seeded as sharedSeeded } from "./shared.js";
 import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } from "./towns/index.js";
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
@@ -465,7 +466,11 @@ function enterTown(e = null, opts = {}) {
     // (a 🎉 party: seeded townsfolk + geese; the e-bikes start in seeded spots and then ride their own way on each
     // friend's screen — personal, like the geese that charge HER: nothing anyone else's world depends on)
     if (party) ctx.openworld.seeded(def.id, () => startLife(T, def));
+    // (🌍 online, no group: the same townsfolk, geese and e-bikes for everyone — the world seed; they then live on the
+    //  world clock, shared.js)
+    else if (sharedTown()) sharedSeeded(def.id + ":life", () => startLife(T, def));
     else startLife(T, def);
+    S.lifeShared = !party && sharedTown();
     addActor({ foot: true, update: dt => { try { tick(dt); } catch (err) { console.error("[town] tick", err); } return S.active; } });
     // the trip bar becomes the street chip
     S.savedTrip = ctx.trip;
@@ -656,6 +661,13 @@ function tick(dt) {
     const T = S.T, car = ctx.car, G = ctx.G;
     G.lastS = Infinity;
     for (let i = S.timers.length - 1; i >= 0; i--) if (ctx.time >= S.timers[i].at) { const t = S.timers.splice(i, 1)[0]; try { t.fn(); } catch (e) { console.error(e); } }
+    // 🌍 she came online in town (the boot at home, a reconnect): the street's people re-seed from the world, once a
+    // visit — the homes crowd follows on "town:shared" (shared.js)
+    if (!S.lifeShared && LIFE.on && !partyTowns() && sharedTown()) {
+        S.lifeShared = true;
+        stopLife(); sharedSeeded(S.def.id + ":life", () => startLife(T, S.def));
+        emit("town:shared", { town: S.def.id });
+    }
     tickLife(dt);
     lodDrivers(ctx.camera.position);
     tickParked(dt);
@@ -1179,6 +1191,23 @@ ctx.town = {
     },
     debug: {
         S, C, LIFE, PL, X, PK, gossip, luluSay, crime,
+        /** 🌍 ci/sharedtowns: is the street shared right now, and what it holds at world time `ms` — the townsfolk (where
+         *  they stand), the grazing geese and the e-bikes (pure poses on the world clock), local metres ×100. Tests. */
+        sharedAt(ms) {
+            const t = ms / 1000, r = v => Math.round(v * 100);
+            const people = LIFE.people.map(p => [p.id || (p.extra ? "x" : ""), p.key || "", p.colors && p.colors.Top || "", r(p.x), r(p.z)]);
+            const geese = LIFE.geese.map(g => { const o = grazeAt(g, t); return [r(o.x), r(o.z)]; });
+            const bikes = LIFE.bikes.map(b => { if (b.tour === null) b.tour = buildTour(LIFE.def.id + ":" + b.k) || false; if (!b.tour) return null; const o = bikeAt(b, t); return [r(o.x), r(o.z)]; });
+            const trains = ((S.T && S.T.trains) || []).map(tr => { const o = railAt(tr, t); return o.on ? [r(o.z), o.dwell ? 1 : 0] : null; });
+            return { on: sharedTown(), people, geese, bikes, trains };
+        },
+        /** 🌍 Each live e-bike's distance (m) from where the world clock puts it right now (tests). */
+        /** 🌍 Each running train's distance (m) from the timetable right now (tests). */
+        trainDrift() { const t = ctx.worldClock.now() / 1000; return ((S.T && S.T.trains) || []).map(tr => { const o = railAt(tr, t); return o.on && tr.obj.visible !== false ? +Math.abs(tr.z - o.z).toFixed(2) : -1; }); },
+        bikeDrift() {
+            const t = ctx.worldClock.now() / 1000, l = {};
+            return LIFE.bikes.map(b => { if (!b.tour) return -1; const o = bikeAt(b, t); toLocal(b.obj.position.x, b.obj.position.z, l); return +Math.hypot(l.x - o.x, l.z - o.z).toFixed(2); });
+        },
         /** Start the ramp's transition now ("leave" from inside a town; "enter" needs an exit `e`): tests. */
         trans: (kind, e = null) => { beginTrans(kind, e); return !!S.trans; },
         /** Plan an exit `ahead` metres in front of her NOW (rebuilds the chunks it touches): one town's own exit (`id`,
