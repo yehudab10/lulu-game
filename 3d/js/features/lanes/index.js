@@ -206,6 +206,9 @@ function useThings(rt) {
                 if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6);
             } });
     });
+    // the jukebox (room.js): ✋ a song — the alley's music swells for a moment, her one line the first time
+    U.attach(rt, { id: "jukebox", kind: "play", what: "jukebox", label: "🎵 Pick a song", x: -5.5 + 1.25, z: 3.0, r: 0.7,
+        onUse: (r, u, s, remote) => { if (!remote && u.used === 1) r.bubble(pick(["*punches B7* …'Bowling Shoes of Love', 1979. A classic. Probably.", "*drops a coin in* …it plays the same song as last time. And the time before."]), r.lulu.obj, 2.8); } });
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;

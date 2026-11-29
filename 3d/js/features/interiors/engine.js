@@ -385,6 +385,7 @@ export class Room {
         }
         this.updateCamera(0, true);
         H.banner(`${def.emoji} <b>${def.name}</b>${def.tagline ? `<small>${def.tagline}</small>` : ""}`, 2200, { key: "room" });
+        this.cardT = 6;               // (ci/roomtitle: for a few seconds the card yields to any bubble already up — update())
     }
 
     hintHtml() {
@@ -609,6 +610,12 @@ export class Room {
         if (this.disposed) return;
         this.t += dt;
         if (!this.ready) return;
+        // (the title card arrived late — behind another banner — while somebody's bubble is up: it steps aside, so the card
+        //  never draws over a speech bubble; ci/roomtitle)
+        if (this.cardT > 0) {
+            this.cardT -= dt;
+            if (this.bubbles && this.bubbles.list.length) { const b = H.notifyState().banner; if (b && b.key === "room") { H.dropBanners(x => x.key === "room"); this.cardT = 0; } }
+        }
         // features/houseitems: the thing in her hand / her pepper / a rocket, in THIS room (not homes' houses: there the
         // item button is SNEAK) — a context of its own, or "no rockets indoors"
         if (P && (P.item || P.fire) && this.def.id !== "home" && ctx.houseitems && ctx.houseitems.inRoom) {

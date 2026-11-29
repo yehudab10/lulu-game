@@ -242,6 +242,18 @@ function useThings(rt, box, cyl, col, M, R) {
     hs.position.set(hx, 0, hz); rt.add(hs);
     col("hatstand", hx - 0.22, hx + 0.22, hz - 0.22, hz + 0.22);
     U.attach(rt, { id: "hatstand", kind: "coat", what: "hat stand", obj: hs, x: hx - 0.7, z: hz - 0.1, r: 0.7 });
+    // 🪞 a standing mirror on the left wall: she checks the outfit — a little twirl
+    const mx = -W / 2 + 0.2, mz = -0.2;
+    box(0.06, 1.7, 0.7, M(R.trim, { roughness: 0.5 }), mx, 0.95, mz);
+    box(0.03, 1.55, 0.58, M("#CFE6EE", { roughness: 0.08, metalness: 0.7 }), mx + 0.05, 0.97, mz);
+    col("mirror", mx - 0.1, mx + 0.12, mz - 0.4, mz + 0.4);
+    U.attach(rt, { id: "mirror", kind: "mirror", what: "mirror", x: mx + 0.75, z: mz, r: 0.65,
+        onUse: (r, u, s, remote) => {
+            if (remote) return;
+            const o = r.lulu.obj;
+            if (ctx.anim && ctx.anim.to) ctx.anim.to(o, { "rotation.y": o.rotation.y + Math.PI * 2 }, { dur: 0.7, ease: "inOut", key: "twirl" });
+            if (u.used === 1) r.bubble(pick(["*twirls* …yes. YES. Whoever's looking: you're welcome.", "*checks the mirror* …the outfit works. The hair? Negotiable."]), o, 2.6);
+        } });
 }
 
 /** Try a piece on (free): into the fitting room → change → the mirror → buy it / wear it / take it off. */

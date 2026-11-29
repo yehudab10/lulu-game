@@ -40,6 +40,7 @@ module.exports = {
         const after = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return { used: u.used, sitting: r.data.sitting ? r.data.sitting.id : "", pose: !!(r.luluPose && r.luluPose.sit), off: (u.cols || []).every(c => !c.on) }; })()`);
         if (u.kind === "sit" ? !(after.sitting === u.id && after.pose && after.off) : !(after.used >= 1)) noUse.push(`${u.id} ${JSON.stringify(after)}`);
         if (u.kind === "sit" && after.sitting === u.id && !list.some(x => x.shot)) { u.shot = true; await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-sit`); }
+        if (["fridge", "gumball", "jukebox", "mirror"].includes(u.id)) { await t.frames(6); await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-${u.id}`); }
         if (u.kind === "sit") {
           await g(`(() => { const r = ${R}; ctx.usables.use(r, r.data.usables.find(x => x.id === ${JSON.stringify(u.id)})); return true; })()`);
           await t.frames(4);
@@ -60,7 +61,7 @@ module.exports = {
       await g(`ctx.lanes.enter(${back})`);
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
-      await checkRoom("🎳 the lanes", 8);
+      await checkRoom("🎳 the lanes", 9);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the lanes", 30000);
     });
     // ── 👗 the clothing shops (Midwood's + Lakewood's: the same room, dressed per shop) ──
@@ -69,7 +70,7 @@ module.exports = {
       await g(`ctx.clothes.enterAs(${JSON.stringify(id)}, ${back})`);
       if (!await t.until(inRoom("clothesShop"), `into the ${id} clothes shop`, 60000)) return;
       await t.frames(10);
-      await checkRoom(`👗 the ${id} clothes shop`, 3);
+      await checkRoom(`👗 the ${id} clothes shop`, 4);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the shop", 30000);
     });
     // ── 🎓 the yeshiva (a weekday afternoon: the dining room's free) ──
@@ -111,7 +112,8 @@ module.exports = {
         for (let k = 0; k < 40; k++) {
           if (k === 15 && !sat) { sat = true; await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.kind === "sit"); if (u) { r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); } return true; })()`); }
           await t.frames(3);
-          const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length }; })()`);
+          const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length, what: r.bubbles.list.map(b => (b.text || "") + "|" + (b.at && b.at.name || "")).join(" / "), banner: cur && cur.text }; })()`);
+          if (o.card && o.bub > 0 && process.env.ROOMUSE_DEBUG) console.log("   OVERLAP", k, JSON.stringify(o));
           if (o.card) cardSeen++;
           if (o.card && o.bub > 0) both++;
         }
@@ -123,7 +125,7 @@ module.exports = {
       }
     });
     // ── batch 2: the other owners' rooms (an attach + placement each), entered from the street in Lakewood ──
-    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 6], ["shopsBakery", "🥖 the bakery", 6], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
+    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 8], ["shopsBakery", "🥖 the bakery", 8], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
       ["hospital", "🏥 urgent care", 3], ["police", "🚓 the precinct", 3], ["courthouse", "⚖️ the courthouse hallway", 1], ["shul", "🕍 the shul's kiddush room", 1]];
     for (const [id, name, min] of OTHERS) await step(id, async () => {
       if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
