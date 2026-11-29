@@ -88,7 +88,7 @@ let busyAt = -99;
 function busyLine() {
     if (ctx.time - busyAt < 10) return;
     busyAt = ctx.time;
-    H.toast("🙅 Someone's already robbing this one — come back in a few minutes.", "", { key: "heist:busy" });
+    H.toast("🙅 Someone's already robbing this one — come back in a few minutes.", "", { key: "heist:busy", prio: 2 });
 }
 export function startJob() {
     const p = J.plan, sp = bankSpot();

@@ -111,7 +111,8 @@ function caughtBy(cur, how) {
         if (!res) return;                                         // (claims went off: nothing happened)
         S.done.add(tag);
         S.bumps = 0;
-        if (!res.ok) { H.toast("🙅 Someone already caught him.", "", { key: "heist:pub" }); S.log.push({ how, ok: false, d: cur.d }); return; }
+        // (the answer to what she just did: always shown, never dropped as flavour)
+        if (!res.ok) { H.toast("🙅 Someone already caught him.", "", { key: "heist:pub", prio: 2 }); S.log.push({ how, ok: false, d: cur.d }); return; }
         // (the claim as it stands NOW — she may have rammed it a moment ago: her ⅓ is part of the same pot)
         const now = mp().claims().get(cur.k), d = now && now.d && now.d.id === cur.d.id ? now.d : cur.d;
         const share = split(d.pot || 0, !!d.h).catcher, paid = today() < PUB.catchDay ? share : 0;

@@ -92,16 +92,19 @@ async function body(t, pages) {
   const SH = `{ on: true, start: ${start}, n: 0, dir: 1, id: "test" }`;
   for (const X of [A, B]) await X.game(`(ctx.crime.debug.others.dropPorch(), ctx.crime.debug.others.spawnPorch({ home: ctx.homes.homes().find(h => h.key === ${JSON.stringify(key)}), sh: ${SH} }), true)`);
   for (const X of [A, B]) await X.until(`!!(ctx.crime.debug.others.PORCH.E && ctx.crime.debug.others.PORCH.E.p)`, `${X.label}: the pirate's there`, 20000);
-  const gaps = [];
+  const gaps = [], path = [];
   for (let i = 0; i < 5; i++) {
     await A.frames(30);
     const at = `(() => { const E = ctx.crime.debug.others.PORCH.E; return E && E.p ? { x: E.x, z: E.z, ph: E.phase, t: ${SY}.now() - E.sh.start, et: E.t } : null; })()`;
     const pa = await g(at), pb = await B.game(at);
     if (!pa || !pb) { gaps.push(99); continue; }
+    path.push(pa);
     // (compare at the same world moment: each is where the clock says at ITS reading — project by the time between reads)
     gaps.push(+Math.hypot(pa.x - pb.x, pa.z - pb.z).toFixed(2) - Math.abs(pa.et - pb.et) * 5);
   }
   t.check("PORCH: the pirate walks up + runs off in step on both screens (≤ 1.5 m apart)", gaps.every(d => d < 1.5), JSON.stringify(gaps));
+  const moved = path.length > 1 ? Math.hypot(path[path.length - 1].x - path[0].x, path[path.length - 1].z - path[0].z) : 0;
+  t.check("PORCH: …and he really goes somewhere (walks up, grabs, runs)", moved > 2 && path.some(p => p.ph === "run"), JSON.stringify({ moved: +moved.toFixed(1), ph: path.map(p => p.ph) }));
   const dirs = await g(`ctx.crime.debug.others.PORCH.E && ctx.crime.debug.others.PORCH.E.dir`) === await B.game(`ctx.crime.debug.others.PORCH.E && ctx.crime.debug.others.PORCH.E.dir`);
   t.check("PORCH: …the same way down the street", dirs);
 }
