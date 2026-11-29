@@ -70,7 +70,8 @@ async function body(t, pages) {
     cups.push(!!a && JSON.stringify(a) === JSON.stringify(b));
   }
   t.check("CUPS: the same shuffle at the same world moment", cups.every(Boolean), JSON.stringify(cups));
-  const moving = await g(`(() => { const a = ${SY}.monte(${T} + 0.2), b = ${SY}.monte(${T} + 1.3); return JSON.stringify(a) !== JSON.stringify(b); })()`);
+  // (over one whole cycle — the shuffle + the reveal pause — the cups take many different places)
+  const moving = await g(`new Set(Array.from({ length: 30 }, (_, i) => JSON.stringify(${SY}.monte(${T} + i * 0.29)))).size > 5`);
   t.check("CUPS: …and they really move", moving);
   // ── HERRING ──
   const la = await g(`Array.from({ length: 60 }, (_, i) => ${SY}.herring(${T} + i))`), lb = await B.game(`Array.from({ length: 60 }, (_, i) => ${SY}.herring(${T} + i))`);
