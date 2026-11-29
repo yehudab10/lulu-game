@@ -88,3 +88,12 @@ export const SECURITY = {
     lulu: ["Is he… is he keeping UP?", "A Segway?! You've GOT to be kidding me.", "Rex, buddy, let go of my shoelace!"],
     gone: ["She got away! …Rex, did you see where she went?", "Next time, ma'am! NEXT TIME!"],
 };
+/** ci/jfkcars — JFK's cars drive like any other cars (the owner, 2026-11-29). Speech bubbles only. */
+export const BORROW = {
+    hailNo: { taxi: ["Off duty! (I'm ON duty. Just not for YOU.)", "Line's back THERE, lady!", "I only go to Jersey. Kidding. I go NOWHERE."], shuttle: [] },
+    hailYes: { taxi: ["Hop in! Wait — the DRIVER'S seat?! …Fine, I'm on break.", "You drive, I'll nap. Meter's still running."],
+        shuttle: ["Shuttle stops for EVERYONE. Even… drivers? Keys are in it. I'm on my break."] },
+    lulu: { taxi: ["A real NYC cab. I feel tougher already.", "Where to? Wherever I want!"], shuttle: ["Next stop: wherever Lulu says!", "Everybody hold on to your bagels!"],
+        lot: ["Long-term parking. VERY long-term now.", "Someone's coming back from Florida to a surprise."] },
+    seen: "🚨 AIRPORT SECURITY SAW THAT!",
+};

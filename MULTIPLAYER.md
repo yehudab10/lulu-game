@@ -466,7 +466,7 @@ offline, or on an old relay, everything below falls back to how it was.
 | the game | `features/multiplayer/place.js` (room naming, the listener + bridge sockets), `net.js` (place mode: peers keyed by room / sid, prune on hello, splits on 4001, the kill switch back to `lobby`); `ctx.mp.room` stays `"lobby"` for the rest of the game, `ctx.mp.placeRoom` names the place room |
 | budget | the lobby bridge (every 0.5 s + honks while an old copy is in the lobby, else every 10 s) + ≈ +15 % for new connections at highway speed (one per room change, ~3 per 2 km); listening itself is free |
 
-### Steps 4 + 5 — claims + room memory (`ci/oneserver-claims`; flags `claims` / `memory`, both 0 until the game side lands)
+### Steps 4 + 5 — claims + room memory (`ci/oneserver-claims`; flags `claims` / `memory` — ON since 2026-11-29; game side `features/multiplayer/memory.js`)
 
 Both ride on the room socket a player already has (any room, place rooms first). The relay only referees "who's first"
 and keeps small notes — coins / pay splits stay the game's own rules. Code: `server/world.mjs` › `RoomWorld` (shared by

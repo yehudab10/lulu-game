@@ -22,25 +22,31 @@
 // everyone — their chases stay their own, no pay); strangers are never part of it (only party members, only in the
 // shared lobby). Wire (existing relay protocol): the leader's d.x.hj; broadcasts hjin (join) · hjd (a role done) · hjx (my
 // result) · hja (host: the shares); reliable hjo (leader → host).
-import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { ctx, on, emit, hook, addMenuItem } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { HEIST, PLANS, JOB } from "./data.js";
 import { J, S as JS, blocked } from "./job.js";
 import { current } from "../interiors/engine.js";
+import { seatOf as rideSeat } from "../openworld/ride.js";
 import { setChip, setBeacon, sfx, confetti, stat, inParty, partyFree, inTown, onFoot, luluSays, pick, fmtM, distTo } from "./common.js";
 
-const INVITE_S = ctx.TEST ? 40 : 20;       // the invitation stays open this long (party seconds; a crawling ?test page gets longer)
-const ROLES_S = ctx.TEST ? 120 : 45;       // …and the inside part, before the alarm goes anyway
+const INVITE_S = ctx.TEST ? 40 : 20;       // an invitation made AT the vault stays open this long (party seconds)
+const MEET_S = ctx.TEST ? 240 : 180;       // getting everyone to the bank: after this, whoever's there goes in (or it's off)
+const ROLES_S = ctx.TEST ? 120 : 60;       // …and the inside part, before the alarm goes anyway
+const DRIVER_R = 32;                       // m from the bank's door: "parked out front" for the crew's driver (the kerb either side)
+const RIDE_WAIT = 12;                      // s the driver waits out front for the crew to hop in before the cops come for her
 const RESULT_S = 420;                      // a getaway with no result after this long: the job's off for whoever hasn't reported
 export const MAX_TAKE = Math.round((Math.max(...Object.values(HEIST.base)) * Math.max(...PLANS.map(p => p.mul)) + HEIST.heatBonus * 5) / 5) * 5;
-const ORDER = ["vault", "talker", "driver", "lookout"];
+// the roles by crew size (in join order; the one who started it is first): two friends = the vault + the driver, so the
+// getaway is one car — the driver waits out front, the vault hops in (openworld/ride.js: one passenger a car)
+const ORDER = ["vault", "driver", "talker", "lookout"];
 export const ROLE = {
-    vault: { emoji: "🔓", name: "THE VAULT", task: "crack the vault (at the vault door)" },
-    talker: { emoji: "🗣️", name: "THE TALKER", task: "distract the teller (at the window)" },
-    driver: { emoji: "🏎️", name: "THE DRIVER", task: "get your car and pull up out front" },
-    lookout: { emoji: "👀", name: "THE LOOKOUT", task: "keep watch at the door" },
+    vault: { emoji: "🔓", name: "the vault", task: "Crack the vault (✋ at the vault, inside)", doing: "cracking the vault", inside: true },
+    talker: { emoji: "🗣️", name: "the talker", task: "Distract the teller (✋ at the window, inside)", doing: "distracting the teller", inside: true },
+    driver: { emoji: "🏎️", name: "the driver", task: "Park your car right out front", doing: "parking out front", inside: false },
+    lookout: { emoji: "👀", name: "the lookout", task: "Keep watch (✋ by the guard, inside)", doing: "keeping watch", inside: true },
 };
 const STORIES = ["My cousin's goat ate my bank card. The WHOLE card. Do you have a goat form?",
     "I need to open an account for my pet rock. He's very responsible. Never spends anything.",
@@ -48,20 +54,25 @@ const STORIES = ["My cousin's goat ate my bank card. The WHOLE card. Do you have
     "Can I pay in kugel? It's a family recipe. It's VERY valuable. Ask anyone in Lakewood."];
 const CRACK = ["*click*… *click*…", "Left… left… RIGHT… a little more…", "*CLUNK!* It's open! Nobody breathe."];
 
-const C = { lead: null, mine: null, paid: new Set(), host: { seen: new Set(), n: new Map() }, sent: "", sendT: 0 };
-// C.lead (I'm the leader): { id, plan, town, ph: "in" | "inside" | "getaway" | "done", until, crew: [uid], roles: {uid: role}, done: {role: 1}, res: {uid: "ok" | "busted" | "gone"} }
-// C.mine (I'm in a crew, leader or not): { leader, id, role, ph, result, chased, startAt }
+const C = { lead: null, mine: null, paid: new Set(), host: { seen: new Set(), n: new Map() }, sent: "", sendT: 0, hereSent: "", hereT: 0, pinged: "" };
+// C.lead (I'm the leader): { id, plan, town, ph: "meet" | "inside" | "getaway" | "done", until, open, crew: [uid], roles: {uid: role},
+//                            done: {role: 1}, here: {uid: 1}, res: {uid: "ok" | "busted" | "gone"} }
+// C.mine (I'm in a crew, leader or not): { leader, id, role, ph, result, chased, gT }
 
 const me = () => (ctx.party ? ctx.party.uid : "");
 const now = () => (ctx.party ? ctx.party.clock() : 0);
 const members = () => (ctx.party && ctx.party.active ? ctx.party.members() : []);
 const fresh = p => !!p && ctx.party.fresh(p, 8000);
-const name = u => (ctx.party ? ctx.party.displayName(u) : "a friend");
+const name = u => (u === me() ? "you" : ctx.party ? ctx.party.displayName(u) : "your friend");
 const roam = () => inParty() && partyFree() && !!(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
+const townName = id => { const d = ctx.town && ctx.town.towns && ctx.town.towns[id]; return d ? d.name : id; };
+/** Who sits in driver uid's passenger seat (openworld/ride.js, read only) — or null. */
+const seatOf = uid => { try { return rideSeat(uid); } catch (e) { return null; } };
+const inBank = () => { try { const rt = current(); return !!(rt && rt.def && rt.def.id === "bank"); } catch (e) { return false; } };
 
 /** A crew job someone's leading (as this screen sees it): { leader, a } (a = their d.x.hj) — or null. */
 function crewOn() {
-    if (C.lead) return { leader: me(), a: pubArr() };
+    if (C.lead && C.lead.ph !== "done") return { leader: me(), a: pubArr() };
     for (const u of members()) {
         if (u === me()) continue;
         const p = ctx.party.peer(u), a = p && p.x && Array.isArray(p.x.hj) ? p.x.hj : null;
@@ -69,26 +80,29 @@ function crewOn() {
     }
     return null;
 }
-/** The leader's job, published: [id, ph, plan, town, crew csv, roles csv, done csv, results csv, until (party ms)]. */
+/** The leader's job, published: [id, ph, plan, town, crew csv, roles csv, done csv, results csv, until (party ms), here csv, open]. */
 function pubArr() {
     const L = C.lead;
     if (!L) return null;
     return [L.id, L.ph, L.plan, L.town, L.crew.join(","), L.crew.map(u => L.roles[u] || "").join(","), Object.keys(L.done).join(","),
-        L.crew.map(u => L.res[u] || "").join(","), Math.round(L.until)];
+        L.crew.map(u => L.res[u] || "").join(","), Math.round(L.until), L.crew.map(u => (L.here[u] ? 1 : 0)).join(","), L.open ? 1 : 0];
 }
 const parse = a => ({ id: a[0], ph: a[1], plan: PLANS.find(p => p.id === a[2]) || PLANS[1], town: a[3], crew: String(a[4] || "").split(",").filter(Boolean),
-    roles: String(a[5] || "").split(","), done: String(a[6] || "").split(",").filter(Boolean), res: String(a[7] || "").split(","), until: +a[8] || 0 });
+    roles: String(a[5] || "").split(","), done: String(a[6] || "").split(",").filter(Boolean), res: String(a[7] || "").split(","), until: +a[8] || 0,
+    here: String(a[9] || "").split(",").map(x => x === "1"), open: !!a[10] });
+const roleOf = (j, u) => { const i = j.crew.indexOf(u); return i >= 0 ? j.roles[i] || "" : ""; };
+const driverOf = j => { const i = j.roles.indexOf("driver"); return i >= 0 ? j.crew[i] : null; };
 
 // ── the vault in a party (bank.js asks): what the ✋ there does ─────────────────────────
 /** The vault hotspot's label with friends. */
 export function vaultLabel() {
     const on = crewOn();
-    if (!on) return "💰 Plan a job with the crew";
+    if (!on) return "💰 Plan a bank job with your friends";
     const j = parse(on.a);
-    if (j.ph === "in" && !j.crew.includes(me())) return `💰 Join ${name(on.leader)}'s job (${j.crew.length}/4)`;
-    if (j.ph === "in" && on.leader === me()) return j.crew.length > 1 ? `▶ Go now (${j.crew.length} in the crew)` : "💰 Waiting for the crew…";
+    if (j.ph === "meet" && j.open && !j.crew.includes(me())) return `💰 Join ${name(on.leader)}'s bank job`;
+    if (j.ph === "meet" && on.leader === me()) return j.crew.length > 1 ? "▶ Start the job now" : "💰 Waiting for a friend to join…";
     const my = C.mine && C.mine.role;
-    if (j.ph === "inside" && my === "vault") return "🔓 Crack the vault";
+    if (j.ph === "inside" && my === "vault" && !j.done.includes("vault")) return "🔓 Crack the vault";
     return "🔒 The vault";
 }
 /** ✋ at the vault with friends. rt = the bank's Room. */
@@ -99,23 +113,22 @@ export async function vaultAct(rt) {
         if (why) { await rt.say("Lulu", why, { emoji: "⏳" }); return; }
         if (!roam()) { await rt.say("Lulu", "Not now — not in the middle of a game.", { emoji: "⏳" }); return; }
         const opts = PLANS.map(p => `${p.emoji} ${p.name} <small>(${p.blurb})</small>`).concat(["😇 Nah"]);
-        const i = await rt.choose("The crew's plan", "A job — WITH the crew? Friends in the lobby can hop in (nobody has to).", opts, { emoji: "💰", color: "#2E7D32" });
+        const i = await rt.choose("Plan a bank job", "Friends in the bank can join you. Nobody has to.", opts, { emoji: "💰", color: "#2E7D32" });
         if (rt.disposed || i < 0 || i >= PLANS.length) return;
-        lead(PLANS[i].id);
+        lead(PLANS[i].id, [me()], true);
         return;
     }
     const j = parse(on.a);
-    if (j.ph === "in" && !j.crew.includes(me())) {
+    if (j.ph === "meet" && j.open && !j.crew.includes(me())) {
         const why = blocked();
         if (why) { await rt.say("Lulu", why, { emoji: "⏳" }); return; }
         if (j.crew.length >= 4) { await rt.say("Lulu", "Four's a crew. Five's a parade.", { emoji: "🙅‍♀️" }); return; }
         ctx.party.broadcast("hjin", on.leader, j.id);
-        C.mine = { leader: on.leader, id: j.id, role: "", ph: "in", result: "", chased: false, startAt: 0 };
-        H.toast(`✅ You're in ${name(on.leader)}'s crew — roles at GO`, "gold", { key: "heist:crew" });
+        C.mine = { leader: on.leader, id: j.id, role: "", ph: "meet", result: "", chased: false };
         sfx.pop();
         return;
     }
-    if (j.ph === "in" && on.leader === me()) { if (j.crew.length > 1) launch(); return; }
+    if (j.ph === "meet" && on.leader === me()) { if (j.crew.length > 1) goInside(); return; }
     if (j.ph === "inside" && C.mine && C.mine.role === "vault" && !j.done.includes("vault")) {
         rt.data.open = true;
         for (const l of CRACK) { await rt.say("Lulu", l, { emoji: "🔓", color: "#2E7D32" }); if (rt.disposed) return; }
@@ -124,7 +137,7 @@ export async function vaultAct(rt) {
     }
     await rt.say("Lulu", "Nice vault. Very… vaulty.", { emoji: "🔒" });
 }
-/** The other roles' ✋ in the lobby: "talker" at the window, "lookout" at the door (bank.js adds the hotspots). */
+/** The other roles' ✋ in the lobby: "talker" at the window, "lookout" by the guard (bank.js adds the hotspots). */
 export function roleLabel(role) {
     const m = C.mine, on = crewOn();
     if (!m || !on || m.role !== role) return null;
@@ -144,32 +157,50 @@ export async function roleAct(rt, role) {
     roleDone(role);
 }
 
-// ── the leader ───────────────────────────────────────────────────────────────────────────
-function lead(planId) {
-    C.lead = { id: 1 + Math.floor(Math.random() * 1e6), plan: planId, town: ctx.town ? ctx.town.id : "", ph: "in", until: now() + INVITE_S * 1000,
-        crew: [me()], roles: {}, done: {}, res: {} };
-    C.mine = { leader: me(), id: C.lead.id, role: "", ph: "in", result: "", chased: false, startAt: 0 };
-    H.toast(`💰 Crew job: friends in the lobby can join at the vault (${INVITE_S} s)`, "gold", { key: "heist:crew" });
-    emit("heist:crew", { phase: "invite", id: C.lead.id, plan: planId });
+// ── starting it: from 👯 › Missions (everyone who said yes is in, roles at once) or at the vault ──
+/** The bank's town for a job started out on the road: the one she's in, else her home town (the first exit). */
+function jobTown() { return inTown() ? ctx.town.id : (ctx.town && ctx.town.home) || "midwood"; }
+/** Start a crew job as the LEADER. crew = everyone in it (me first); open = others in the bank can still join (the vault's invitation). */
+function lead(planId, crew, open = false) {
+    const L = C.lead = { id: 1 + Math.floor(Math.random() * 1e6), plan: planId, town: jobTown(), ph: "meet", until: now() + (open ? INVITE_S : MEET_S) * 1000, open,
+        crew: crew.slice(0, 4), roles: {}, done: {}, here: {}, res: {} };
+    assign();
+    C.mine = { leader: me(), id: L.id, role: L.roles[me()], ph: "meet", result: "", chased: false };
+    emit("heist:crew", { phase: "meet", id: L.id, plan: planId, crew: L.crew.slice() });
 }
-function launch() {
+function assign() { const L = C.lead; L.roles = {}; L.crew.forEach((u, i) => { L.roles[u] = ORDER[i] || "lookout"; }); }
+/** 👯 › Missions: the bank job started on every participant's screen at once. */
+export function fromMission({ members: crew, me: mine, by }) {
+    if (!Array.isArray(crew) || crew.length < 2) return;
+    if (mine === by) lead("classic", [by].concat(crew.filter(u => u !== by)), false);
+    else C.adopt = { leader: by, until: performance.now() + 15000 };      // (the leader's job shows up in its snapshot: memberTick adopts it)
+}
+function goInside() {
     const L = C.lead;
-    if (!L || L.ph !== "in") return;
+    if (!L || L.ph !== "meet") return;
     L.crew = L.crew.filter(u => u === me() || members().includes(u));
-    if (L.crew.length < 2) { L.ph = "done"; H.toast("💰 Nobody hopped in — a crew job needs a friend. Maybe next time 😇", "", { key: "heist:crew" }); C.mine = null; return; }
-    L.crew.forEach((u, i) => { L.roles[u] = ORDER[i] || "lookout"; });
-    // (the driver's task is outside: with 2 there's no driver — the vault + the talker, then everyone runs for a car)
-    L.ph = "inside"; L.until = now() + ROLES_S * 1000;
+    if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); emit("heist:crew", { phase: "off", id: L.id }); return; }
+    assign();
+    L.open = false; L.ph = "inside"; L.until = now() + ROLES_S * 1000;
     emit("heist:crew", { phase: "inside", id: L.id, crew: L.crew.slice() });
 }
+/** Everyone where their part starts: the inside roles in the bank, the driver in a car in the bank's town. */
+const allHere = L => L.crew.every(u => L.here[u]);
 function leaderTick() {
     const L = C.lead;
     if (!L) return;
     const t = now();
     // a crew member gone from the party: off the crew (no share), never holding the rest up
-    for (const u of L.crew) if (u !== me() && !members().includes(u) && !L.res[u]) L.res[u] = "gone";
-    if (L.ph === "in" && t >= L.until) launch();
-    else if (L.ph === "inside") {
+    for (const u of L.crew) if (u !== me() && !members().includes(u) && !L.res[u]) {
+        if (L.ph === "meet") { L.crew = L.crew.filter(x => x !== u); assign(); }
+        else { L.res[u] = "gone"; if (L.roles[u]) L.done[L.roles[u]] = 1; }
+    }
+    if (L.ph === "meet") {
+        if (!L.open && L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); setChip("💰 The bank job's off", "Nobody's left in your crew.", null, "#9E9E9E"); C.offT = 4; emit("heist:crew", { phase: "off", id: L.id }); return; }
+        if (L.open && t >= L.until) { L.open = false; L.until = t + MEET_S * 1000; if (L.crew.length < 2) { L.ph = "done"; C.mine = null; clearMarks(); return; } }
+        if (!L.open && L.crew.length >= 2 && allHere(L)) goInside();
+        else if (!L.open && t >= L.until) { if (L.here[me()] && L.crew.some(u => u !== me() && L.here[u])) goInside(); else { L.ph = "done"; C.mine = null; clearMarks(); emit("heist:crew", { phase: "off", id: L.id }); } }
+    } else if (L.ph === "inside") {
         const need = L.crew.map(u => L.roles[u]);
         if (need.every(r => L.done[r]) || t >= L.until) { L.ph = "getaway"; L.until = t + RESULT_S * 1000; emit("heist:crew", { phase: "alarm", id: L.id }); }
     } else if (L.ph === "getaway") {
@@ -181,7 +212,7 @@ function leaderTick() {
 function settle() {
     const L = C.lead;
     if (!L || L.ph === "done") return;
-    L.ph = "done";
+    L.ph = "done"; L.settling = true;
     const plan = PLANS.find(p => p.id === L.plan) || PLANS[1];
     const base = HEIST.base[L.town] || HEIST.base.lakewood;
     const take = Math.round((base * plan.mul + HEIST.heatBonus * plan.stars) / 5) * 5;
@@ -196,7 +227,6 @@ function roleDone(role) {
     if (!m) return;
     if (m.leader === me()) { if (C.lead) C.lead.done[role] = 1; }
     else ctx.party.broadcast("hjd", m.leader, m.id, role);
-    H.toast(`${ROLE[role].emoji} ${ROLE[role].name}: done!`, "gold", { key: "heist:crew:role" });
     sfx.pop();
     stat("heistCrewRoles", 1);
 }
@@ -208,53 +238,176 @@ function report(result) {
     else ctx.party.broadcast("hjx", m.leader, m.id, result);
     emit("heist:crew", { phase: "result", id: m.id, result });
 }
+/** Am I where my part starts? (the inside roles: in the bank; the driver: in a car in the bank's town) */
+function amHere(j, role) {
+    if (!inTown() || ctx.town.id !== j.town) return false;
+    return ROLE[role] && ROLE[role].inside ? inBank() : ctx.state === "playing" && !onFoot();
+}
+function sendHere(j, m, dt) {
+    const here = amHere(j, m.role) ? "1" : "0";
+    C.hereT -= dt;
+    if (here === C.hereSent && C.hereT > 0) return;
+    C.hereSent = here; C.hereT = 3;
+    if (m.leader === me()) { if (C.lead) { if (here === "1") C.lead.here[me()] = 1; else delete C.lead.here[me()]; } }
+    else ctx.party.broadcast("hjh", m.leader, m.id, here === "1" ? 1 : 0);
+}
+/** Leave the job (❚❚ › Leave the bank job): no penalty beyond what she'd have solo — a chase she's in stays hers. */
+export function leaveJob() {
+    const m = C.mine;
+    if (!m) return false;
+    if (m.leader === me()) {
+        const L = C.lead;
+        if (L && L.ph !== "getaway") { L.ph = "done"; emit("heist:crew", { phase: "off", id: L.id }); }
+        else if (L) { L.res[me()] = L.res[me()] || "gone"; }
+    } else ctx.party.broadcast("hjl", m.leader, m.id);
+    C.mine = null; clearMarks();
+    emit("heist:crew", { phase: "left", id: m.id });
+    return true;
+}
+function clearMarks() {
+    setChip(null); setBeacon(null); roomLine(null);
+    if (C.pinged && ctx.pins && ctx.pins.current === C.pinged && ctx.pins.clear) { try { ctx.pins.clear(); } catch (e) { /* no pins */ } }
+    C.pinged = "";
+}
+/** Light the place to go: the bank on the 📱 Map (the beam + the edge pointer) while she's not in its town; the cone over
+ *  the door / the kerb / the driver's car once she's there. */
+function markTo(where, j) {
+    if (where === "bank" && !(inTown() && ctx.town.id === j.town)) {
+        const id = `${j.town}:bank`;
+        if (C.pinged !== id && ctx.pins && ctx.pins.ping) { try { if (ctx.pins.ping(id, { from: "heist" })) C.pinged = id; } catch (e) { /* no pins */ } }
+        setBeacon(null);
+        return;
+    }
+    if (C.pinged && ctx.pins && ctx.pins.current === C.pinged && ctx.pins.clear) { try { ctx.pins.clear(); } catch (e) { /* */ } }
+    C.pinged = "";
+    if (where && where.x != null) { setBeacon(where, "#66BB6A"); return; }
+    const sp = inTown() && ctx.town.spot("bank");
+    if (!sp || inBank()) { setBeacon(null); return; }
+    if (where === "kerb") setBeacon({ x: sp.x + sp.nx * 7, y: 0, z: sp.z + sp.nz * 7, lift: 4.5 }, "#66BB6A");
+    else setBeacon({ x: sp.x, y: 0, z: sp.z, lift: 5.5 }, "#66BB6A");
+}
+/** The one line on the objective slot: what we're doing, MY part, my friends' parts, what's next. */
+function others(j, fn) { return j.crew.filter(u => u !== me()).map(u => fn(u, roleOf(j, u))).filter(Boolean).join(" "); }
+function distOf(u, j) {
+    const rc = ctx.party.remoteCar && ctx.party.remoteCar(u);
+    const sp = inTown() && ctx.town.id === j.town && ctx.town.spot("bank");
+    return rc && rc.shown && sp ? Math.hypot(rc.x - sp.x, rc.z - sp.z) : null;
+}
+function lineMeet(j, m) {
+    const role = ROLE[m.role] || ROLE.lookout, here = j.here[j.crew.indexOf(me())];
+    const title = `💰 The bank job: you're ${role.name}`;
+    let sub;
+    if (!here) sub = !(inTown() && ctx.town.id === j.town) ? `Head to ${townName(j.town)}'s bank.` : role.inside ? "Go into the bank." : "Get in your car and drive to the bank.";
+    else {
+        const wait = j.crew.filter((u, i) => u !== me() && !j.here[i]);
+        sub = wait.length ? `Waiting for ${wait.map(u => { const d = distOf(u, j); return name(u) + (d != null && d > 25 ? ` (${fmtM(d)} away)` : ""); }).join(" and ")}.` : "Everyone's here!";
+    }
+    return [title, sub];
+}
+function lineInside(j, m) {
+    const role = ROLE[m.role] || ROLE.lookout, done = j.done.includes(m.role);
+    const rest = j.crew.filter((u, i) => u !== me() && !j.done.includes(j.roles[i]));
+    if (!done) return [`${role.emoji} Your part: ${role.task}`, others(j, (u, r) => ROLE[r] ? `${name(u)} is ${j.done.includes(r) ? "done ✓" : ROLE[r].doing}.` : "")];
+    return [`✓ Your part's done`, rest.length ? `Waiting for ${rest.map(u => `${name(u)} (${ROLE[roleOf(j, u)].doing})`).join(" and ")}.` : "Here comes the alarm…"];
+}
+function lineGetaway(j, m) {
+    const drv = driverOf(j), riding = ctx.openworld && ctx.openworld.riding;
+    const chasing = ctx.law && ctx.law.chasing;
+    if (riding && riding !== me()) return [`🚗 Riding with ${name(riding)}`, "Hang on! Lose the cops together and you both get a share."];
+    if (m.role === "driver") {
+        const seat = seatOf(me());
+        const want = j.crew.filter(u => u !== me() && ROLE[roleOf(j, u)] && ROLE[roleOf(j, u)].inside && !j.res[j.crew.indexOf(u)]);
+        if (!seat && want.length && !m.chased) return ["🏎️ Wait out front!", `${want.map(u => name(u)).join(" and ")} ${want.length > 1 ? "are" : "is"} running out to your car.`];
+        return ["🏎️ Lose the cops!", seat ? `${name(seat)}'s in your car. Shake them and you both get a share.` : "Shake them and you get your share."];
+    }
+    if (drv && !chasing) {
+        const seat = seatOf(drv);
+        if (!seat) return [`🚗 Run out to ${name(drv)}'s car!`, `✋ hop in the passenger seat. ${name(drv)} drives.`];
+        return ["🚗 Run to your own car!", `${name(drv)}'s car is full. Lose the cops to get your share.`];
+    }
+    return ["🚨 Lose the cops!", "Get away clean to get your share."];
+}
+/** The line, everywhere she can see it: the objective line out in the world; inside the bank (where the street HUD is the
+ *  room's), the same two lines under the room's title (the interiors engine's .int-extra slot). */
+function line(t1, t2, frac = null, color = "#66BB6A") {
+    setChip(t1, t2, frac, color);
+    roomLine(t1, t2);
+}
+function roomLine(t1, t2) {
+    let rt = null;
+    try { rt = current(); } catch (e) { rt = null; }
+    const ex = rt && rt.def && rt.def.id === "bank" && rt.extraEl;
+    if (C.roomEl && (!ex || C.roomEl.parentElement !== ex || !t1)) { C.roomEl.remove(); C.roomEl = null; }
+    if (!ex || !t1) return;
+    if (!C.roomEl) { C.roomEl = document.createElement("div"); C.roomEl.className = "int-meter heist-room"; ex.appendChild(C.roomEl); }
+    const html = `${t1}${t2 ? `<div style="font-weight:600;font-size:.86em;opacity:.92;margin-top:3px">${t2}</div>` : ""}`;
+    if (C.roomEl.dataset.h !== html) { C.roomEl.dataset.h = html; C.roomEl.innerHTML = html; }
+}
 function memberTick(dt) {
+    // 👯 › Missions said yes on this screen: take the leader's job once it shows up
+    if (!C.mine && C.adopt) {
+        if (performance.now() > C.adopt.until) C.adopt = null;
+        else {
+            const p = ctx.party.peer(C.adopt.leader), a = p && p.x && Array.isArray(p.x.hj) ? p.x.hj : null;
+            if (a && fresh(p)) { const j = parse(a); if (j.crew.includes(me())) { C.mine = { leader: C.adopt.leader, id: j.id, role: roleOf(j, me()), ph: j.ph, result: "", chased: false }; C.adopt = null; } }
+        }
+    }
     const m = C.mine;
     if (!m) return;
     const p = m.leader === me() ? null : ctx.party.peer(m.leader);
     const a = m.leader === me() ? pubArr() : (p && p.x && Array.isArray(p.x.hj) ? p.x.hj : null);
     // the leader left / stopped publishing: the job's off (my chase, if any, stays my own — no pay)
-    if (!a || (m.leader !== me() && (!members().includes(m.leader) || !fresh(p)))) { off("the leader left"); return; }
+    if (!a || (m.leader !== me() && (!members().includes(m.leader) || !fresh(p)))) { off(`${m.leader === me() ? "" : name(m.leader)} called it off`); return; }
     const j = parse(a);
     if (j.id !== m.id) { off(""); return; }
+    if (j.ph === "done" && !m.result && m.ph !== "getaway") { off(`${name(m.leader)} called it off`); return; }
     const i = j.crew.indexOf(me());
-    if (i < 0 && j.ph !== "in") { off(""); return; }
+    if (i < 0 && j.ph !== "meet") { off(""); return; }
     m.role = i >= 0 ? j.roles[i] || "" : "";
     if (j.ph !== m.ph) {
-        const was = m.ph;
         m.ph = j.ph;
-        // (in it together: ask the law for the partnership on MY screen — my own consent; every crew member does the same)
-        if (j.ph === "inside" && i >= 0 && !m.partnered && ctx.law && ctx.law.crew && ctx.law.crew.partners) { m.partnered = true; try { ctx.law.crew.partners(j.crew.slice(), CRIME); } catch (e) { console.error("[heist crew] partners", e); } }
-        if (j.ph === "inside") H.banner(`<b>${ROLE[m.role] ? ROLE[m.role].emoji + " YOU'RE " + ROLE[m.role].name : "💰 THE JOB"}</b><small>${ROLE[m.role] ? ROLE[m.role].task : ""}</small>`, 3400, { key: "heist:crew", prio: 3 });
-        if (j.ph === "getaway") alarm();
-        if (j.ph === "done" && was !== "done") { /* the shares come from the host (hja) */ }
+        // (in it together: ask the law for the partnership on MY screen — my own consent; every crew member does the same).
+        //  At the ALARM, not before: law's 🔗 PARTNERS tag takes a phone's one objective slot, and inside the bank that slot
+        //  is the crew's line — "your part / your friend's part" (ci/crimefix)
+        if (j.ph === "getaway" && i >= 0 && !m.partnered && ctx.law && ctx.law.crew && ctx.law.crew.partners) { m.partnered = true; try { ctx.law.crew.partners(j.crew.slice(), CRIME); } catch (e) { console.error("[heist crew] partners", e); } }
+        if (j.ph === "getaway") alarm(j, m);
     }
+    if (j.ph === "meet" && i >= 0) sendHere(j, m, dt);
     // the driver: pulled up out front = done
     if (j.ph === "inside" && m.role === "driver" && !j.done.includes("driver") && ctx.state === "playing" && !onFoot()) {
         const sp = inTown() && ctx.town.spot("bank");
-        if (sp && distTo(sp.x, sp.z) < HEIST.arriveR && ctx.car.speed < HEIST.arriveV) roleDone("driver");
+        // (out front = anywhere along the bank's kerb: the spaces right at the door are usually taken by parked cars)
+        if (sp && distTo(sp.x, sp.z) < DRIVER_R && ctx.car.speed < HEIST.arriveV) roleDone("driver");
     }
-    // the getaway: my own chase starts once I'm driving (a cop on foot if I'm still walking after a few seconds)
     if (j.ph === "getaway" && !m.result) {
         m.gT = (m.gT || 0) + dt;
         const riding = ctx.openworld && ctx.openworld.riding;
+        const drv = driverOf(j);
         if (riding) {
             // a passenger shares the driver's fate
             const r = riding === me() ? "" : riderResult(riding, j);
             if (r) report(r);
-        } else if (!m.chased) m.chased = crewChase(j, m);
+        } else if (!m.chased) {
+            // the driver waits out front for the crew to hop in (or RIDE_WAIT s); the others get a moment to reach the car
+            const seat = m.role === "driver" && seatOf(me());
+            const wantRide = m.role !== "driver" && drv && !seatOf(drv);
+            if (m.role === "driver" ? (seat || m.gT > RIDE_WAIT) : (!wantRide || m.gT > RIDE_WAIT)) m.chased = crewChase(j, m);
+        }
         // shook them (a car chase that ended, or the cop on foot gave up): no chase of any kind for 3 s = got away
         const chasing = !!(ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || !!(ctx.foot && ctx.foot.chasing);
         if (m.chased && !chasing && (ctx.state === "playing" || ctx.state === "footRun")) { m.calmT = (m.calmT || 0) + dt; if (m.calmT > 3) report("ok"); }
         else m.calmT = 0;
-        const left = Math.max(0, Math.round((j.until - now()) / 1000));
-        setChip("💰 THE GETAWAY · with the crew", `lose the cops · ${j.crew.length} in the crew${left < 60 ? ` · ${left} s` : ""}`, ctx.law && ctx.law.chasing ? ctx.law.searchProgress : null, "#66BB6A");
+        const [t1, t2] = lineGetaway(j, m);
+        line(t1, t2, ctx.law && ctx.law.chasing ? ctx.law.searchProgress : null);
+        const rc = drv && drv !== me() && !riding && !(ctx.law && ctx.law.chasing) && ctx.party.remoteCar ? ctx.party.remoteCar(drv) : null;
+        markTo(rc && rc.shown && !rc.foot ? { x: rc.x, y: 0, z: rc.z, lift: 3.2 } : null, j);
     } else if (j.ph === "inside" && m.role) {
-        const done = j.done.includes(m.role);
-        setChip(`${ROLE[m.role].emoji} ${ROLE[m.role].name}${done ? " ✓" : ""}`, done ? `waiting for the crew · ${j.done.length}/${j.crew.length}` : ROLE[m.role].task, null, "#66BB6A");
-        if (m.role === "driver" && !done) { const sp = inTown() && ctx.town.spot("bank"); setBeacon(sp ? { x: sp.x, y: 0, z: sp.z, lift: 5.5 } : null, "#66BB6A"); } else setBeacon(null);
-    } else if (j.ph === "in") {
-        setChip(`💰 ${name(m.leader)}'s crew · ${j.crew.length}/4`, `roles at GO · ${Math.max(0, Math.round((j.until - now()) / 1000))} s`, null, "#66BB6A");
+        const [t1, t2] = lineInside(j, m);
+        line(t1, t2);
+        if (m.role === "driver" && !j.done.includes("driver")) markTo("kerb", j); else setBeacon(null);
+    } else if (j.ph === "meet") {
+        if (i < 0) line(`💰 ${name(m.leader)}'s bank job`, "You'll get your part when it starts.");
+        else { const [t1, t2] = lineMeet(j, m); line(t1, t2); markTo(ROLE[m.role] && !ROLE[m.role].inside ? "bank" : "bank", j); }
     }
 }
 /**
@@ -269,8 +422,6 @@ const CRIME = "BANK ROBBERY";
 function crewChase(j, m) {
     const LC = ctx.law && ctx.law.crew;
     const msg = `🚨 ${"★".repeat(j.plan.stars)} BANK ROBBERY — WITH A CREW!`;
-    // law's one call for a crime for a crew (car → her pursuit, on foot → a foot cop at once; the partnership; idempotent per id;
-    // it reports back with law:crew { id, uid, result })
     const PC = ctx.law && ctx.law.partners;
     if (PC && typeof PC.crime === "function") return !!PC.crime({ id: "heist:" + j.id, crew: j.crew.slice(), charge: CRIME, heat: j.plan.stars, msg });
     const inCrew = !!(LC && LC.current && LC.current());
@@ -290,10 +441,12 @@ function riderResult(driver, j) {
     if (i >= 0 && j.res[i]) return j.res[i] === "gone" ? "" : j.res[i];
     return C.seenRes.get(driver) || "";
 }
-function alarm() {
+function alarm(j, m) {
     sfx.bell(10);
     confetti(ctx.car.pos.x, 2.2, ctx.car.pos.z, 30);
-    H.banner(`<b>🚨 THE ALARM! (Bubbe's hearing aid)</b><small>out the door — to the cars! Lose the cops to get your share</small>`, 3200, { key: "heist:crew", prio: 3 });
+    const drv = driverOf(j);
+    const next = m.role === "driver" ? "Wait out front for your crew, then lose the cops." : drv && drv !== me() ? `Run out to ${name(drv)}'s car!` : "Out the door and lose the cops!";
+    H.banner(`<b>🚨 THE ALARM! (Bubbe's hearing aid)</b><small>${next}</small>`, 3200, { key: "heist:crew", prio: 3 });
     luluSays(pick(JOB.lulu), true);
     // out of the lobby (the soft cut back to the street at the bank's door)
     try { const rt = current(); if (rt && rt.def && rt.def.id === "bank" && !rt.leaving) rt.leave(); } catch (e) { /* */ }
@@ -303,8 +456,8 @@ function alarm() {
 function off(why) {
     const m = C.mine;
     C.mine = null;
-    setChip(null); setBeacon(null);
-    if (why && m) H.toast(`💰 The job's off — ${why}`, "", { key: "heist:crew" });
+    clearMarks();
+    if (why && m) { setChip(`💰 The bank job's off`, why.charAt(0).toUpperCase() + why.slice(1) + ".", null, "#9E9E9E"); C.offT = 4; }
 }
 C.seenRes = new Map();
 
@@ -312,7 +465,12 @@ C.seenRes = new Map();
 on("party:bc", ({ p, k, a }) => {
     if (!inParty() || !p || !Array.isArray(a)) return;
     const L = C.lead;
-    if (k === "hjin" && L && a[0] === me() && a[1] === L.id && L.ph === "in" && L.crew.length < 4 && members().includes(p.uid) && !L.crew.includes(p.uid)) { L.crew.push(p.uid); H.toast(`💰 ${name(p.uid)} is in!`, "gold", { key: "heist:crewin" }); }
+    if (k === "hjin" && L && a[0] === me() && a[1] === L.id && L.ph === "meet" && L.open && L.crew.length < 4 && members().includes(p.uid) && !L.crew.includes(p.uid)) { L.crew.push(p.uid); assign(); }
+    else if (k === "hjh" && L && a[0] === me() && a[1] === L.id && L.crew.includes(p.uid)) { if (a[2]) L.here[p.uid] = 1; else delete L.here[p.uid]; }
+    else if (k === "hjl" && L && a[0] === me() && a[1] === L.id && L.crew.includes(p.uid)) {
+        if (L.ph === "meet") { L.crew = L.crew.filter(u => u !== p.uid); delete L.here[p.uid]; assign(); }
+        else { L.res[p.uid] = L.res[p.uid] || "gone"; if (L.roles[p.uid]) L.done[L.roles[p.uid]] = 1; }
+    }
     else if (k === "hjd" && L && a[0] === me() && a[1] === L.id && L.ph === "inside" && L.roles[p.uid] === a[2]) L.done[a[2]] = 1;
     else if (k === "hjx") {
         if (["ok", "busted"].includes(a[2])) C.seenRes.set(p.uid, a[2]);
@@ -352,13 +510,15 @@ function payShare(a) {
     if (!mine) return;
     C.paid.add(key);
     const n = Math.max(0, Math.min(MAX_TAKE, mine[1] | 0)), got = shares.filter(s => s[2] === "ok").length;
+    // who got what, in one line: "Riva got away with 60 coins. Moishe was caught."
+    const who = shares.filter(s => Array.isArray(s) && s[0] !== me()).map(s => s[2] === "ok" ? `${name(s[0])} got ${s[1] | 0} coins.` : s[2] === "busted" ? `${name(s[0])} was caught.` : s[2] === "cap" ? `${name(s[0])} already had a share today.` : `${name(s[0])} left.`).join(" ");
     if (n > 0) {
         addCoins(n, "heist:crew");
         if (ctx.law && ctx.law.addWarrant) ctx.law.addWarrant([HEIST.warrant]);
         sfx.yay();
-        H.banner(`<b>💰 +${n} — your share!</b><small>${got > 1 ? `split ${got} ways` : "the whole take"} · the warrant goes on file</small>`, 3400, { key: "heist:crew", prio: 3 });
+        H.banner(`<b>💰 You got away! +${n} coins</b><small>${who || "The whole take is yours."} The bank job goes on your record.</small>`, 4200, { key: "heist:crew", prio: 3 });
         stat("heistCrewClean", 1);
-    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "Your share's spent for today's party" : "The job's over"}</b><small>${got ? `${got} of the crew got away` : "nobody got away with it"}</small>`, 2800, { key: "heist:crew", prio: 2 });
+    } else H.banner(`<b>💰 ${mine[2] === "busted" ? "Caught — no share this time" : mine[2] === "cap" ? "You already had a share today" : "The bank job's over"}</b><small>${who || (got ? `${got} of the crew got away.` : "Nobody got away with it.")}</small>`, 3600, { key: "heist:crew", prio: 2 });
     emit("heist:crewPaid", { id, leader, pay: n, got });
     if (C.mine && C.mine.id === id) { C.mine = null; setChip(null); setBeacon(null); }
     if (C.lead && C.lead.id === id) C.lead = null;
@@ -374,14 +534,23 @@ function publish(dt) {
     if (k !== C.sent) { C.sent = k; ctx.party.setX("hj", a); }
 }
 export function crewTick(dt) {
-    if (!inParty()) { if (C.lead || C.mine) { C.lead = null; off(""); } return; }
-    try { leaderTick(); memberTick(dt); publish(dt); } catch (e) { console.error("[heist crew]", e); }
+    if (!inParty()) { if (C.lead || C.mine) { C.lead = null; off(""); } C.adopt = null; return; }
+    try {
+        leaderTick(); memberTick(dt); publish(dt);
+        if (C.offT > 0 && !C.mine) { C.offT -= dt; if (C.offT <= 0) setChip(null); }
+        // (a job called off before the getaway: publish "done" a few seconds so every screen sees it, then forget it)
+        if (C.lead && C.lead.ph === "done" && !C.lead.settling) { C.lead.dT = (C.lead.dT || 0) + dt; if (C.lead.dT > 5) C.lead = null; }
+    } catch (e) { console.error("[heist crew]", e); }
 }
+// ❚❚ › Leave the bank job — any time, no penalty beyond what she'd have solo (a chase she's already in stays hers)
+addMenuItem("pause", { id: "heistLeave", order: 86, cls: "alt", label: "💰 Leave the bank job", visible: () => !!C.mine && C.mine.ph !== "done" && !C.mine.result,
+    action: () => { leaveJob(); } });
 hook("hud", dt => { if (!ctx.paused) crewTick(dt); });
 // (inside the bank the HUD hook runs too — interiors have hud: true)
 on("party:status", e => { if (e && e.want === false) { C.lead = null; C.mine = null; C.host.seen.clear(); C.host.n.clear(); } });
 export const crewDebug = {
-    C, MAX_TAKE, launch: () => launch(), lead: id => lead(id || "classic"),
+    C, MAX_TAKE, ROLE, launch: () => goInside(), lead: id => lead(id || "classic", [me()], true), fromMission, leave: () => leaveJob(),
+    line: () => { const m = C.mine, on = crewOn(); if (!m || !on) return null; const j = parse(on.a); return j.ph === "meet" ? lineMeet(j, m) : j.ph === "inside" ? lineInside(j, m) : j.ph === "getaway" ? lineGetaway(j, m) : null; },
     done: role => roleDone(role), result: r => report(r), settle: () => settle(),
     get on() { const o = crewOn(); return o ? Object.assign({ leader: o.leader }, parse(o.a)) : null; },
 };

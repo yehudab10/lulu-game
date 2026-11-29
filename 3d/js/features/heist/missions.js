@@ -1,10 +1,13 @@
 // features/heist — 💰 the bank job with friends as a 👯 › Missions entry (ci/friends stage 2, step 3: ctx.group.invitable).
-// The job itself is unchanged (crew.js: planned at a bank's vault, roles, the alarm, the getaway, the host-split take);
-// the mission is the invitation + the plan: the one who offered is the LEADER, everyone who says yes is told where to
-// meet and what to tap. Joining still needs each friend's OWN heist rules at the vault (one a run, the cooldown).
+// ci/crimefix (owner, 2026-11-29: "it also feels difficult to understand how to do something like commit a bank robbery
+// together"): saying yes IS joining. Everyone who said yes is in the crew at once with their part (crew.js › fromMission):
+// the one who offered it leads; the bank to meet at is lit on the 📱 Map; the objective line says what to do next, what
+// each friend is doing, and who we're waiting for. No second invitation at the vault, no banner to read in 5 seconds.
+// Joining still needs each friend's OWN heist rules (one a run, the cooldown) — checked on the offerer's screen here and
+// by every screen's own heist when it goes in.
 import { ctx, on } from "../../core/ctx.js";
-import * as H from "../../hud.js";
 import { blocked } from "./job.js";
+import { fromMission } from "./crew.js";
 
 const why = () => {
     if (!ctx.enabled("heist")) return "This is off right now.";
@@ -12,19 +15,10 @@ const why = () => {
     if (!(p && p.active && p.activity && p.activity.k === "roam")) return "You can only do this with friends.";
     return blocked() || "";
 };
-function brief({ me, by }) {
-    let n = "your friend";
-    try { n = ctx.party.displayName(by); } catch (e) { /* a name is a nicety */ }
-    const town = ctx.town && ctx.town.active ? ctx.town.name || "" : "";
-    const where = town ? `${town}'s bank` : "a bank in town";
-    const line = me === by ? `Meet your friends in ${where}. Go to the vault and choose Plan a job with the crew.`
-        : `Meet ${n} in ${where}. Go to the vault and choose Join ${n}'s job.`;
-    H.banner(`<b>💰 The bank job</b><small>${line}</small>`, 5600, { key: "heist" });
-}
 let reg = false;
 function register() {
     if (reg || !ctx.group || !ctx.group.invitable) return reg;
-    ctx.group.invitable({ id: "heist.bank", icon: "💰", title: "The bank job", blurb: "Plan it at a bank's vault. You split the money.", max: 4, canStart: why, start: brief });
+    ctx.group.invitable({ id: "heist.bank", icon: "💰", title: "The bank job", blurb: "Rob a bank together. Each of you gets a part, and you split the money.", max: 4, canStart: why, start: fromMission });
     return (reg = true);
 }
 if (!register()) on("boot", register);

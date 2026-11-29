@@ -24,6 +24,8 @@
 //   nocontrol control taken away for more than 4 s outside a skippable scene / a dialog / a set / the pause menu
 //   invisible the stick pushed hard for ~2/3 s, she isn't moving, and nothing solid (a collider, a car) is within reach
 //   inside    Lulu standing inside a solid collider (circle / town block) for more than ~1/2 s while walking
+//   water     Lulu (on foot) or the car standing over the sea (the coast's ocean mesh straight below) — the ground turned to
+//             water (scripts/tests3d/drywater.js has the cause); not in the Story Trip (its beach stop)
 //
 // W.opts (page-side window.__qa.opts) tune the thresholds; W.allow(t, kind, re) ignores a known, explained case.
 const SRC = String.raw`
@@ -49,6 +51,7 @@ const SRC = String.raw`
   // (the game cuts a tree's leaves away around the lens + along the line to her — core/seethrough.js: with that on, a
   //  camera passing through a canopy shows her, not a green screen)
   import("./js/core/seethrough.js").then(m => { Q.SEE = m.SEE; }).catch(() => { });
+  import("three").then(T => { Q.T = T; }).catch(() => { });
   // declared cuts: a town swap (the real ramp hides it behind a soft cut; a test's ctx.town.enter() doesn't)
   for (const ev of ["town:enter", "town:leave"]) L3.on(ev, () => { Q.cutF = ctx.frames + 1; });
   const fin = v => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
@@ -175,6 +178,16 @@ const SRC = String.raw`
     if (cov.length) { Q.overlayF += dF; if (ctl) Q.overlayCtl += dF; else Q.overlayCtl = 0; } else { Q.overlayF = 0; Q.overlayCtl = 0; }
     if (Q.overlayF > Q.opts.overlaySecs * 30) flag("overlay", cov.join("+") + " covers the screen for " + (Q.overlayF / 30).toFixed(1) + " s", "overlay:long");
     if (Q.overlayCtl > 30) flag("overlay", cov.join("+") + " covers the screen while she has control (" + (Q.overlayCtl / 30).toFixed(1) + " s)", "overlay:ctl");
+    // water: the sea straight under her / the car (the coast's ocean ran under the lap's towns — "the map floor can turn
+    // into water", owner 2026-11-29). Off in the Story Trip, whose beach stop walks her down to the waterline on purpose.
+    if (Q.T && f % 15 === 0 && (st === "playing" || st === "footRun") && !(ctx.G && ctx.G.mode === "story")) {
+      const p = foot || car;
+      if (!Q.sea || f - Q.seaF > 150) { Q.sea = []; Q.seaF = f; ctx.scene.traverse(m => { if (m.isMesh && m.material && m.material.name === "journeyOcean") Q.sea.push(m); }); }
+      if (p && Q.sea.length) {
+        Q.rc = Q.rc || new Q.T.Raycaster(); Q.rc.set(new Q.T.Vector3(p.x, 60, p.z), new Q.T.Vector3(0, -1, 0)); Q.rc.far = 120;
+        if (Q.rc.intersectObjects(Q.sea, false).length) flag("water", (foot ? "Lulu" : "the car") + " is over the sea at " + JSON.stringify(P(p)) + (ctx.town && ctx.town.active ? " (in a town)" : ""), "water");
+      }
+    }
     // camera
     if (!ctx.view && (st === "playing" || st === "footRun" || st === "parking")) {
       if (camP.y < 0.15) flag("underground", "camera y " + camP.y.toFixed(2), "ug");
@@ -243,7 +256,7 @@ module.exports = {
   async moved(t) { return t.L(`(window.__qa.cutF = __lulu3d.ctx.frames + 2, window.__qa.last = null, true)`); },
   async pause(t, on = false) { return t.L(`(window.__qa.on = ${!!on}, window.__qa.last = null, true)`); },
   /** One check per glitch kind in `kinds` (default: all) for a segment; prints every issue as detail. */
-  check(t, label, r, kinds = ["jump", "nan", "overlay", "flat", "underground", "inwall", "hidden", "stuck", "nocontrol", "inside", "invisible"]) {
+  check(t, label, r, kinds = ["jump", "nan", "overlay", "flat", "underground", "inwall", "hidden", "stuck", "nocontrol", "inside", "invisible", "water"]) {
     let ok = true;
     for (const k of kinds) {
       const its = r.issues.filter(i => i.kind === k);

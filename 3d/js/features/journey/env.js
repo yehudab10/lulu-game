@@ -307,6 +307,7 @@ function mats() {
     waves.repeat.set(6, 1);
     M.water = new THREE.MeshStandardMaterial({ map: waves, roughness: 0.18, metalness: 0.1, color: "#ffffff",
         polygonOffset: true, polygonOffsetFactor: -0.6, polygonOffsetUnits: -0.6 });
+    M.water.name = "journeyOcean";               // (scripts/tests3d/drywater.js looks for it under the towns)
     M.foam = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.7, depthWrite: false });
     M.wet = new THREE.MeshStandardMaterial({ color: "#D8BB82", roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -0.55, polygonOffsetUnits: -0.55 });
     M.poolWater = new THREE.MeshStandardMaterial({ color: "#5ED0FA", roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.88 });
@@ -349,6 +350,51 @@ function shoreAt(s) {
     const base = 32 + Math.sin(s / 95) * 5 + Math.sin(s / 37) * 1.5;
     const B = stopS(2, m), bay = 12 * Math.exp(-(((s - B) / 45) ** 2));   // room for the beach set
     return base + bay + (1 - inn) * 260 + out * 260;
+}
+/** 🌊 Dry land for the places beside the road (owner, 2026-11-29: "the map floor can turn into water sometimes"): on the
+ *  one world's lap the coast's ocean ran under Lakewood (exit ≈ 12 km), lap 2's Midwood (≈ 19.6 km) and the 14.2 km rest
+ *  area — a town has no ground of its own (its lawns are the world's grass), so the sea drew over them wherever the
+ *  highway's chunks were drawn. Now the shore steps back behind every town footprint and rest area on the right: the
+ *  beach + sea start DRY_GAP past its far side, easing in and out over DRY_RAMP. Kept per place (fixed planned data). */
+const DRY_GAP = 60, DRY_RAMP = 450, REST_D = 150;
+const dryCache = new Map();
+function dryPlaces() {
+    const out = [];
+    const T = ctx.town, hw = ctx.world && ctx.world.highway;
+    try {
+        if (T && T.exits && T.debug && T.debug.placeAt && hw) for (const e of T.exits) {
+            const key = e.id + "@" + Math.round(e.s);
+            let r = dryCache.get(key);
+            if (r === undefined) {
+                r = null;
+                const P = T.debug.placeAt(e.id, e.s, e.branch || 0);
+                if (P && P.box) {
+                    const { at, box: b } = P, co = Math.cos(at.rot), si = Math.sin(at.rot), q = {};
+                    let s0 = 1e9, s1 = -1e9, dMax = -1e9;
+                    for (const fx of [0, 0.25, 0.5, 0.75, 1]) for (const fz of [0, 0.25, 0.5, 0.75, 1]) {
+                        const lx = b.x0 + (b.x1 - b.x0) * fx, lz = b.z0 + (b.z1 - b.z0) * fz;
+                        hw.nearest(at.x + lx * co + lz * si, at.z - lx * si + lz * co, e.s, q);
+                        s0 = Math.min(s0, q.s); s1 = Math.max(s1, q.s); dMax = Math.max(dMax, q.d);
+                    }
+                    if (dMax > 0) r = { s0, s1, d: dMax + DRY_GAP };
+                    dryCache.set(key, r);           // (only a real answer is kept: no placement yet → asked again next chunk)
+                }
+            }
+            if (r) out.push(r);
+        }
+    } catch (err) { /* no towns */ }
+    try { if (ctx.exits && ctx.exits.spans) for (const o of ctx.exits.spans()) out.push({ s0: o.a, s1: o.b, d: REST_D + DRY_GAP }); } catch (err) { /* no rest areas */ }
+    return out;
+}
+/** The shore with every place's dry land (≥ the plain shore). */
+function shoreDry(s, places) {
+    let sh = shoreAt(s);
+    for (const p of places) {
+        const out = s < p.s0 ? p.s0 - s : s > p.s1 ? s - p.s1 : 0;
+        if (out >= DRY_RAMP) continue;
+        sh = Math.max(sh, sh + (p.d - sh) * smooth(1 - out / DRY_RAMP));
+    }
+    return sh;
 }
 function coastRange() {
     const m = layoutMult();
@@ -705,11 +751,11 @@ on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
     const [c0, c1] = coastRange();
     if (s1 > c0 && s0 < c1) {
         const a = Math.max(s0, c0), b = Math.min(s1, c1);
-        const MM = mats();
-        chunk.addMesh(band(road, a, b, s => shoreAt(s) - 4.5, s => shoreAt(s), 0.011, 10), MM.wet);
-        const foam = chunk.addMesh(band(road, a, b, s => shoreAt(s) - 1.0, s => shoreAt(s) + 1.2, 0.016, 10), MM.foam);
+        const MM = mats(), dry = dryPlaces(), sh = s => shoreDry(s, dry);
+        chunk.addMesh(band(road, a, b, s => sh(s) - 4.5, s => sh(s), 0.011, 10), MM.wet);
+        const foam = chunk.addMesh(band(road, a, b, s => sh(s) - 1.0, s => sh(s) + 1.2, 0.016, 10), MM.foam);
         foam.renderOrder = 1;
-        chunk.addMesh(band(road, a, b, s => shoreAt(s), s => shoreAt(s) + 340, 0.013, 40), MM.water);
+        chunk.addMesh(band(road, a, b, s => sh(s), s => sh(s) + 340, 0.013, 20), MM.water);
         const ph = rnd() * 6;
         chunk.onAnimate(t => {
             MM.water.map.offset.y = -t * 0.03;
@@ -719,7 +765,7 @@ on("chunk:build", ({ chunk, world, rnd, s0, s1 }) => {
         if (models.journey_umbrella && reg === "coast") {
             const n = 2 + Math.floor(rnd() * 4), list = [];
             for (let k = 0; k < n; k++) {
-                const s = s0 + rnd() * (s1 - s0), sh = shoreAt(s);
+                const s = s0 + rnd() * (s1 - s0), sh = shoreDry(s, dry);
                 if (sh > 80 || Math.abs(s - stopS(2, m)) < 90) continue;
                 const d = 13 + rnd() * Math.max(2, sh - 20);
                 if (ctx.world && ctx.world.isReserved && ctx.world.isReserved(s, d, 3)) continue;      // (a showroom's forecourt, a pull-off: kept clear)

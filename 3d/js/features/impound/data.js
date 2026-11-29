@@ -55,3 +55,41 @@ export const L = {
     clean: "🚗 Got her car back — no fee, no witnesses",
     out: ["Come to mama.", "Nobody saw that. Right? RIGHT?"],
 };
+
+// ── 🚛 Tuvia brings it to her (ci/towhome; the owner 2026-11-29: "is there an animation of the car coming by tow truck to
+//    the player so they can see it happen and hop in? … every single aspect is multiplayer viewable") ──
+export const TOW = {
+    eta: 14,                // s from paying (or the moment she's back on foot in the world) to the truck turning into her street
+    dur: 16,                // s of the repairs record: the truck drives in, parks, Tuvia walks over, the car goes down / up
+    gap: 6.3,               // m from the truck's middle back to the car's middle on the ground
+    hook: { z: -6.05, y: 0.42, pitch: -0.2 },     // the car on the hook, in the truck's frame (its front lifted)
+    lost: 160,              // m: a delivery still driving in, she's this far from its spot → it comes to where she is now
+    near: 260,              // m: a tow of a car of hers drawn this close (features/cars' far) is SEEN — Tuvia comes and hooks it
+    kerb: [4, 30],          // m: the kerb spot a delivery looks for near her in town (min, max; widened when none)
+    color: "#F9A825",       // Tuvia's yellow
+};
+
+export const TL = {
+    // one line, the same everywhere: the Map, the objective line, the lot, City Hall, 📞 (only {fee} / {where} / {car} change)
+    where: "{car} is at the {where} impound. Pay {fee} and Tuvia brings it to you.",
+    whereShort: "at the {where} impound · {fee} 💰 and Tuvia brings it",
+    coming: "🚛 Tuvia's bringing your {car}", comingSub: "stay on foot — he'll find you",
+    comingDrive: "get out anywhere — he'll find you",
+    comingRow: "on Tuvia's truck — coming to you",
+    // the moment she pays (City Hall's window / 📞): one plain choice, "bring it" first
+    bring: "🚛 Bring it to me", collect: "🚧 I'll get it from the lot",
+    phoneBring: "Tap again to pay {fee} — Tuvia brings it to you", phoneCollect: "or pay and collect it at the lot",
+    mapBring: "🚛 Bring it to me — {fee} 💰", mapArm: "Tap again — {fee} 💰, Tuvia brings it", mapPing: "📍 The lot",
+    paidBring: "Paid. Tuvia's on his way with your {car}. 🚛",
+    // Tuvia's lines (bubbles over him — never a pop-up)
+    bringLines: {
+        arrive: ["Tuvia's Towing — special delivery!", "Somebody order a car? Pink, slightly used?", "Door-to-door service. Don't tell the police, they think I'm a tow truck."],
+        work: ["Easy… easy… this is the gentle part.", "Down she goes. Like a baby. A heavy pink baby.", "Not a scratch. Well. Not a NEW scratch."],
+        done: ["There she is. Park it somewhere legal, eh?", "All yours. Try not to see me again.", "Delivered. Five stars, tell your friends."],
+    },
+    awayLines: {
+        arrive: ["Tuvia's Towing! …oh. It's YOUR car. Awkward.", "Three days, the neighbours called. Rules are rules.", "Don't look at me like that, I just drive the truck."],
+        work: ["Hook… chain… lift…", "If it helps, it's a very nice car.", "It's going to a good home. The impound."],
+        done: ["See you at the lot! Or call me, I deliver.", "Bye-bye, pink car."],
+    },
+};

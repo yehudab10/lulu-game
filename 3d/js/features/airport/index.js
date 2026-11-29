@@ -41,6 +41,7 @@ import { buildSteps, BUILD_MODELS, lookMats, setLow } from "./build.js";
 import { makePlanes, PLANES } from "./planes.js";
 import { makeVehicles, doorSpot, makeJoke, nearFence, luluSays, sayOver, VEH, JOKE, KERB_HIT } from "./life.js";
 import { makeSecurity, TUNE as SEC } from "./security.js";
+import { makeBorrow, BORROW, SEE } from "./borrow.js";
 import { makeNet, copRoute, copSight, routeOnNet, nearestOnNet, pullOverSpot, copShove, kerbHold, KERB_EDGE } from "./chase.js";
 
 // ── the switch (stage 1: off unless asked for) ───────────────────────────
@@ -62,6 +63,7 @@ const joke = makeJoke(S);
 S.joke = joke;
 const sec = makeSecurity(S, { over: sayOver, lulu: luluSays });
 const doors = doorSpot(S);
+const borrow = makeBorrow(S, sec);      // (ci/jfkcars: the lot's cars + the kerb's taxis / shuttles drive like any other cars)
 
 function partyRoam() { const A = ctx.party && ctx.party.active && ctx.party.activity; return !!A && A.k === "roam"; }
 function eligible() {
@@ -156,6 +158,7 @@ function addDynColliders() {
 
 // ── the build (in slices) + the living bits ──────────────────────────────
 function unbuild() {
+    try { borrow.reset(); } catch (e) { console.error("[airport] borrow", e); }
     if (S.planes) { S.planes.dispose(); S.planes = null; }
     if (S.veh) { S.veh.dispose(); S.veh = null; }
     if (S.group) {
@@ -224,6 +227,7 @@ function tick(dt) {
     const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || car.pos;
     const inside = !town && inLand(G, p.x, p.z, 4);
     if (S.veh) { try { S.veh.update(dt, !town && Math.abs(ds) < 900); S.veh.group.visible = !town; } catch (e) { console.error("[airport] kerb", e); } }
+    try { borrow.tick(dt); } catch (e) { console.error("[airport] borrow", e); }
     try { if (!sec.busy) joke.update(dt); } catch (e) { console.error("[airport] joke", e); }
     arrive(inside);
     try { sec.update(dt); } catch (e) { console.error("[airport] security", e); }
@@ -233,7 +237,7 @@ function tick(dt) {
  *  the bottom fence's trees, the windsock, the facade's trim) — and what it doesn't draw doesn't collide either. */
 function lowTier() {
     const G = S.G, low = !!(ctx.gfx && ctx.gfx.tier === "low");
-    if (G && low !== S.lowCol) { S.lowCol = low; for (const c of G.col) if (c.notLow) c.off = low; }
+    if (G && low !== S.lowCol) { S.lowCol = low; for (const c of G.col) if (c.notLow) c.off = low || !!c.gone; }   // (gone: a lot car she drove away — borrow.js)
     if (S.ready && low !== S.lowDrawn) { S.lowDrawn = low; S.lowTris = setLow(S.out, low); }
 }
 
@@ -346,7 +350,7 @@ on("boot", () => {
     // (the sign atlas's first line of text in this font + its first ✈ glyph cost a long frame once a page: pay it while
     //  the game boots, not when the airport builds in the middle of a drive)
     if (S.on) try { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.font = `700 24px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`; g.fillText("✈ JFK ½ ↗ ↖ 🥘 😩 🥯 🤷 🚕 🚌 📱 ⚠", 2, 30); } catch (e) { /* fine */ }
-    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(doors);
+    if (ctx.foot && ctx.foot.addSpot) { ctx.foot.addSpot(doors); ctx.foot.addSpot(borrow.hailSpot); }
     // no world fence inside the landside: its own fence keeps her in
     if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.free) ctx.foot.bounds.free.push((x, z) => !!S.G && inLand(S.G, x, z, 2));
     // …and Rex (airport security) has her shoelace: she's slow while he's at her heels (security.js)
@@ -384,7 +388,9 @@ ctx.airport = {
         get dep() { return LY.KERBS.dep.slice(); }, get arr() { return LY.KERBS.arr.slice(); },
     },
     debug: {
-        S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, joke, sec,
+        S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, joke, sec, borrow, BORROW, SEE,
+        /** ci/jfkcars: the lot's cars as data ({ i, key, x, z, h, low, gone, live }) — tests walk up to one. */
+        lotCars: () => S.G ? S.G.cars.map((c, i) => { const p = S.G.F.world(c.f, c.r, {}); return { i, key: c.key, x: p.x, z: p.z, h: S.G.F.yaw(0, c.face), low: c.low, gone: !!c.gone, live: !!c.live }; }) : [],
         /** Airport security at the kerb: { phase, on (s beside her), radioed, holding } */
         security: () => ({ phase: sec.phase, on: +(sec.on || 0).toFixed(1), radioed: !!sec.radioed, holding: sec.holding(), dog: !!sec.dog }),
         /** Switch it on / off for this page (tests use ?enable=airport). */
@@ -417,7 +423,7 @@ ctx.airport = {
         roads: () => S.G ? Object.fromEntries(S.G.roads.map(r => [r.id, r.pts])) : null,
         G: () => S.G,
         planes: () => S.planes ? S.planes.live.map(p => Object.assign({}, p)) : [],
-        vehicles: () => S.veh ? S.veh.cars.map(c => ({ kind: c.kind, x: c.x, z: c.z, h: c.h, speed: c.speed, wait: c.wait, atStop: c.atStop || null, hit: !!c.hit })) : [],
+        vehicles: () => S.veh ? S.veh.cars.map(c => ({ kind: c.kind, x: c.x, z: c.z, h: c.h, speed: c.speed, wait: c.wait, atStop: c.atStop || null, hit: !!c.hit, i: c.i, lifted: !!c.lifted, gone: !!c.gone })) : [],
         kerbStats: () => S.veh ? Object.assign({}, S.veh.stats) : null,
         /** The chase's road net: a route from world (fx, fz) to (tx, tz) → { gap, legs: [piece ids] } (tests). */
         route(fx, fz, tx, tz) { const r = S.net && routeOnNet(S.net, fx, fz, tx, tz); return r ? { gap: +r.gap.toFixed(1), legs: r.legs.map(l => l.pc.id) } : null; },
