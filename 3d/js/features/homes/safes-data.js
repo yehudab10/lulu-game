@@ -91,3 +91,50 @@ export const SAFE_CHARGE = "SAFE-CRACKING";
 export const SAFE_COURT = { key: "SAFE-CRACKING", cop: ["She cracked the Goldbergs' safe, your honor. With their ANNIVERSARY. They're getting counselling.", "A family safe. Behind the KUGELS. She knew where to look.", "The family's statement: \"she knew our anniversary better than my HUSBAND does\"."],
     lulu: ["I didn't CRACK it. I GUESSED it. That's different!", "Their code was their anniversary! That's not a safe, that's a GREETING CARD!", "I was checking it was SAFE. It wasn't. You're welcome."] };
 export const SAFE_DEFENSE = { key: "SAFE-CRACKING", arg: "my client merely reminded the family of their own anniversary, your honor. The marriage has never been stronger." };
+
+// ── stage 2: TALKING (at the door after a knock) · SNOOPING (around the front) · the NEIGHBOURS ─────────────────────────
+/** The ways in at the door: base odds, who it works on best (× the family's opinion of her), how much a miss costs. */
+export const TALK = {
+    nosy: { label: "🙃 Be nosy", odds: 0.3, best: { boy: 0.75, girl: 0.75 }, sus: 1,
+        ask: ["So… any SECRETS in this house? Ha ha. Ha. …any?", "Nice house! Where do you keep the valuables? I'm asking for a… quiz."],
+        miss: ["…why do you want to know?", "That's a very strange question, sheifele."] },
+    charm: { label: "😊 Be charming", odds: 0.4, best: { bubbe: 0.55, zeidy: 0.55 }, liked: 0.78, sus: 1,
+        ask: ["You look WONDERFUL. Is that new? It's new. And the house! Gorgeous. Tell me everything.", "I just had to say — your garden is the nicest on the street. Honestly."],
+        miss: ["…thank you? Is there something you need?", "Flattery! At MY door! What are you selling?"] },
+    gas: { label: "🔧 \"Gas company — just the meter!\"", odds: 0.25, best: { dad: 0.6, mom: 0.4 }, sus: 2,
+        ask: ["*clipboard* Gas company! Routine check. I'll need… the meter. And your security details. For safety. Gas safety.", "Hi! Brooklyn Gas! We're updating our records — any new appliances? Safes? Gas-powered safes?"],
+        miss: ["We're ELECTRIC.", "…the gas company wears a uniform. You're wearing pink.", "Funny, the gas company was here yesterday. Also in pink. Also YOU."] },
+    survey: { label: "📋 \"Quick survey for the Kvetch!\"", odds: 0.3, best: { mom: 0.6, bubbe: 0.5 }, sus: 1,
+        ask: ["Quick survey for the Kvetch! Question one: what's your favourite date? Like on a calendar. Any special ones?", "Survey! Two minutes! What's the most important number in your life? For… science."],
+        miss: ["I don't do surveys. Last time I did a survey I got a TIMESHARE.", "*closes the door a little* …two minutes is too many minutes."] },
+    cousin: { label: "🧑‍🤝‍🧑 \"It's me — your long-lost cousin!\"", odds: 0.25, best: { bubbe: 0.75, zeidy: 0.75 }, sus: 1,
+        ask: ["It's ME! From the OTHER side of the family! Remember? The wedding? The fish?", "Cousin! Finally! Ma said if I'm ever in the neighbourhood… how's everyone? How's the family? Tell me all the dates!"],
+        miss: ["…we don't HAVE an other side of the family.", "My cousins are all in Monsey. And they call first."] },
+};
+export const SUS = { clam: 2, change: 3 };           // misses at one door in a real day: 2 → they keep it short today · 3 → they change the code
+export const CLAM = ["*the door closes to a crack* \"…we're very busy today.\"", "\"Is everything OK, sheifele? You're asking a LOT of questions.\""];
+export const CHANGED = "📱 The Shomrim group: \"PSA from the {name}s — someone's been asking funny questions on our street. We changed EVERYTHING. Stay safe!\"";
+
+/** What a family lets slip about a fact (a hit at the door; a neighbour's gossip). */
+export const SLIP = {
+    anniv: ["Our anniversary? {date}. He forgot it TWICE. Now it's on everything. EVERYTHING.", "{date}! The best day of my life. Ask him — he'll say the date wrong."],
+    bday: ["{kid}? Born {date}. We have a party every year. The whole street hears it.", "{kid}'s birthday's {date} — the day of the blackout, can you imagine?"],
+    houseno: ["We're number {num}. The 9 fell off once and we were a 6 for a year.", "{num}! The good number. My father picked it."],
+    year: ["{yearWhat}? {year}. He tells the story every Shabbos. Every. Shabbos.", "{year}. That's when it all started. Don't get him going."],
+    phone: ["Bubbe's old number? Ending {num}. She still answers \"…{num}?\" when the phone rings.", "…{num}. Same last digits for sixty years. She dials it in her sleep."],
+};
+export const KID_SLIP = ["*whispers* My Tatty's secret number ends in {d}. Don't TELL.", "*whispers* I know the secret number! It starts with {d}! …I'm not supposed to know."];
+export const NEIGH = ["The {name}s? Lovely people. ", "Oh, the {name}s two doors down? ", "You know the {name}s? "];
+
+/** Snooping around the front (≤ once a real day a house): what she finds, by the piece it gives. */
+export const SNOOP = {
+    "val:anniv": ["📬 The mailbox: an anniversary card, peeking out — \"Happy {date}!\"", "♻️ The recycling: a torn card — \"…{date}, 30 YEARS!\""],
+    "val:bday": ["📏 The door frame: pencil marks — \"{kid}, {date}\" and a height. Getting tall!", "📬 The mailbox: a birthday card for {kid} — \"{date}\""],
+    "val:houseno": ["🔢 The brass numbers by the door: {num}. (Polished. Someone's proud.)"],
+    "val:year": ["🪧 A little plaque by the door: \"EST. {year}\"."],
+    "val:phone": ["♻️ The recycling: an ancient phone bill, Bubbe's old number ending …{num}."],
+    "half:a": ["♻️ The recycling: a torn note — \"safe starts {d}…\" Somebody should shred things."],
+    "half:b": ["📬 Under the mat: a note for the cleaner — \"…{d}. Don't touch the safe.\""],
+    none: ["🔎 She snoops around the front… a rake, a lost shoe, a very judgmental cat.", "🔎 Nothing out here today but a recycling bin full of seltzer bottles."],
+    seen: "\"Can I HELP you?\" — someone at the window. She studies the hedges intently.",
+};
