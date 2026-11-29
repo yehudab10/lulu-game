@@ -24,6 +24,11 @@ const CH = 200;
 const P = { done: new Set(), log: [] };
 const partyRun = () => !!(ctx.party && ctx.party.active && ctx.G.mode === "party");
 const full = A => !!A && (A.k === "trip" || A.k === "roam");
+// 🛣️ online on the shared highway the WORLD's plan places them too (ci/sharedhighway): the same cameo at the same lap metre for
+// everyone on that stretch; what happens at it stays personal (as with friends)
+const planNow = () => (ctx.party && ctx.party.planNow ? ctx.party.planNow() : null);
+/** Online, the world plan places the roadside cameos (index.js skips their solo timers). */
+export const worldCameos = () => { const PL = planNow(); return !!(PL && PL.world); };
 
 // how far ahead each one is set up (the solo spawners' own distances)
 const KINDS = {
@@ -36,14 +41,15 @@ const KINDS = {
 on("boot", () => {
     if (!ctx.party || !ctx.party.road) return;
     const kinds = {};
-    for (const [k, def] of Object.entries(KINDS)) kinds[k] = A => (full(A) ? def.w : 0);
+    // (no roadside Avigail in the world's plan: she's at HER house now — features/family; a party keeps its own)
+    for (const [k, def] of Object.entries(KINDS)) kinds[k] = A => (full(A) && !(A.world && k === "avigail") ? def.w : 0);
     ctx.party.road.claim("cameos", kinds);
 });
 on("run:start", () => { P.done.clear(); P.log.length = 0; });
 
 /** The spot for slot sl, the same on every screen (seeded dice over the same chunks). */
-function spotFor(sl) {
-    const seeded = fn => ctx.party.seeded("cameo:" + sl.key, fn);
+function spotFor(sl, PL = planNow() || ctx.party) {
+    const seeded = fn => PL.seeded("cameo:" + sl.key, fn);
     switch (sl.kind) {
         case "salon": return seeded(() => {
             for (let k = 0; k < 8; k++) {
@@ -59,19 +65,19 @@ function spotFor(sl) {
     }
 }
 
-function fire(sl) {
+function fire(sl, PL) {
     P.done.add(sl.key);
     let p = null;
     if (sl.kind === "avigail") {
         if (AV.avigailOut() || AV.rideActive()) return;          // she's already with me (personal)
         p = AV.spawnAvigailWalker({ s: sl.s });
     } else {
-        const spot = spotFor(sl);
+        const spot = spotFor(sl, PL);
         P.log.push({ key: sl.key, kind: sl.kind, s: Math.round(sl.s * 10) / 10, spot: spot ? [Math.round(spot.s * 10) / 10, Math.round(spot.d * 10) / 10] : null });
         if (!spot) return;
         if (sl.kind === "salon" && !SL.salonShopOut()) p = SL.spawnSalonShop({ spot });
         else if (sl.kind === "heshy" && !RS.heshyOut()) p = RS.spawnHeshy({ spot });
-        else if (sl.kind === "uncle" && !RS.uncleOut()) p = RS.spawnUncle({ spot, id: RS.UNCLES[Math.floor(ctx.party.h01("uncle", sl.k) * RS.UNCLES.length)].id });
+        else if (sl.kind === "uncle" && !RS.uncleOut()) p = RS.spawnUncle({ spot, id: RS.UNCLES[Math.floor(PL.h01("uncle", PL.chunk(sl.k)) * RS.UNCLES.length)].id });
         else if (sl.kind === "sasquatch" && !RS.sasquatchOut()) p = RS.spawnSasquatch({ spot });
     }
     if (sl.kind === "avigail") P.log.push({ key: sl.key, kind: sl.kind, s: Math.round(sl.s * 10) / 10, spot: null });
@@ -80,16 +86,18 @@ function fire(sl) {
 }
 
 hook("update", (dt, _P, controlsOn) => {
-    if (!partyRun() || !controlsOn || ctx.state !== "playing" || !ctx.enabled("cameos") || !ctx.party.road) return;
+    const PL = planNow();
+    if (!PL || !controlsOn || ctx.state !== "playing" || !ctx.enabled("cameos")) return;
     if (ctx.cameos && ctx.cameos.auto === false) return;
+    if (PL.world && ctx.G && ctx.G.roadeventsOff) return;        // (online: out on the highway's own stretch only)
     const car = ctx.car;
     for (let k = Math.floor((car.s - 40) / CH); k <= Math.floor((car.s + 400) / CH); k++) {
-        const sl = ctx.party.road.slot(k);
+        const sl = PL.road.slot(k);
         if (!sl || sl.id !== "cameos" || P.done.has(sl.key)) continue;
         const ahead = (KINDS[sl.kind] || {}).ahead || 250;
         if (sl.s - car.s < 40) { P.done.add(sl.key); continue; }      // too close to set up now: missed
         if (sl.s - car.s > ahead) continue;
-        fire(sl);
+        fire(sl, PL);
     }
 }, 3);
 

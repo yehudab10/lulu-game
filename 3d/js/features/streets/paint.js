@@ -66,7 +66,7 @@ function addGarage(s, reserve, party = null) {
 const partyRun = () => !!(ctx.party && ctx.party.active && ctx.party.road && ctx.G && ctx.G.mode === "party");
 const fullAct = A => !!A && (A.k === "trip" || A.k === "roam");
 on("boot", () => {
-    if (ctx.party && ctx.party.road) ctx.party.road.claim("streets", { paint: A => (fullAct(A) && live() ? 0.9 : 0) });
+    if (ctx.party && ctx.party.road) ctx.party.road.claim("streets", { paint: A => (fullAct(A) && !A.world && live() ? 0.9 : 0) });   // (online the solo booths are already at fixed spots — the same for everyone; no world slots)
 });
 function planParty() {
     const s = ctx.car.s;
