@@ -255,6 +255,9 @@ async function freeRoam(t, guests) {
   const hp2 = await g(`ctx.party.isHost`) ? pages[0] : A;
   await hp2.game(`ctx.party._debug.start("roam")`);
   for (const p of pages) if (!await p.until(`ctx.state === "playing" && ctx.party.activity.k === "roam"`, "free roam: GO", 60000)) return;
+  // (a joiner's hop to the friend settles first — tried for up to ~20 s while her snapshots come in; moving her into a town
+  //  meanwhile raced it)
+  for (const p of pages) await p.until(`!ctx.party.joining`, "free roam: the join settled", 30000);
   for (const p of pages) await p.game(`(ctx.banter.autopilot = { d: 5.25, speed: 0 }, ctx.hustle.hold(900), true)`);
   // the long road: every kind of slot shows up, the same on both screens — and the big ones build the same
   // (each screen plans the road as features reserve their slots: on a slow runner one can still be catching up — compare
