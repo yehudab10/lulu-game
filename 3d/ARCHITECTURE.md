@@ -493,7 +493,8 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Other players' encounters (step B):** the cars of an encounter built around ONE player — the road-rager / gang cars
   (underworld), the crooked cop or the shomrim (underworld `cop`s), a robbery's getaway car + its cops (heist), the cab job's
   "follow that car" (hustle), Avigail's coupe (cameos) — ride on her EXISTING update as `d.ec`: ≤ 3 things within 110 m,
-  each `[kind, dx×10, dz×10, heading×100]` relative to her (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
+  each `[kind, dx×10, dz×10, heading×100]` relative to her — in her car or ON FOOT (measured from `ctx.foot.pos`, where her
+  figure is drawn: a delivery while she walks, a robbery, a job on foot) (multiplayer/index.js `encounterCars`, net.js `validEc`; not in
   a group, not law's own units — `d.ch` draws those). Any feature shows its own with `ctx.mp.showMine(kind, { traffic:
   true })` (her `ctx.traffic` cars of that kind) or `{ source: () => [{ x, z, h }], model, colors, bar }` (anything else);
   a kind a copy hasn't registered is never drawn (net.js `ENC_REG`). Whoever's near draws them
@@ -508,7 +509,10 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
   terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
-  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
+  the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
+  (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
+  and the passengers walking out of arrivals to their greeters (18 s, seeded) follow the world clock too. Left local: the
+  kerb's taxis + shuttles (an agent loop with gaps and dwells — a pure clock version is a rewrite of `airport/life.js`).
 - **A way back to normal (repairs, step E1):** a shared car stopped / rammed / flagged on the highway no longer quietly
   refills its slot out of sight after 3 minutes: its claim makes a features/repairs record (`party/index.js` `claimRepair`,
   key `hc:<lane>_<slot>` — the relay's key rule; since / until = the claim's T0 / T0 + 3 min; at = where it parks) —
@@ -528,7 +532,14 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   until the tow's done — a late arrival sees the car on the shoulder + Tuvia taking it; jacked → unnoted); a gate / toll arm
   she ran is a note (`roadevents/mend.js` `shareDamage` → `{ r, a, b, s, d }`) → the same repairs record on every screen, and
   a set piece built while it's broken is built broken. Messages: 1 per claim / smash (+ 1 unnote when a claimed car is
-  driven off) — a few a player-hour.
+  driven off) — a few a player-hour. The work zone's ONE parked 🚜 steamroller: whoever hops in first has it
+  (`dozer.js` `commandeer(vkey)`, claim `veh:roller_<lap m>`, held every 40 s while she drives, dropped when she's out); on
+  other screens it's gone from the zone meanwhile and back once it's free and out of sight (2 messages a minute while
+  driving one, 0 otherwise).
+- **🎳 The alley in public (bucket 2):** out of a group, her own game rides on her EVERYONE update as `d.bw` = `[lane, gid,
+  frames, her balls, Shimmy's balls]` (`lanes/net.js` `publicWire`; ≤ ~260 bytes, only while she's bowling — 0 extra
+  messages: the update she already sends) and everyone in the alley (`ctx.mp.roomPeers()`) sees it on its lane
+  (`syncPublic`, grey). Strangers WATCH — they can't join (joining stays friends-only, in a group).
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 
