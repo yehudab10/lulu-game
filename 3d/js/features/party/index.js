@@ -892,9 +892,11 @@ function holdCtl(dt, speed, pullOver = false) {
     // (pullOver — paused in a party: onto the SHOULDER, not her lane. The shared cars run on the party clock and never
     //  hold back behind a car stopped in a lane — a paused car was rear-ended (partyworld's "the car stops" red on slow
     //  runners: more cars reach her in the same frames). Already stopped in a lane → she creeps over first.)
+    // (aims a little past the shoulder line and stops creeping 0.9 m short of it: steering in at a crawl only ever
+    //  APPROACHES its target — aimed at the line itself she crept at 3 m/s a centimetre short of it for ever; partyworld)
     const side = car.d < 0 ? -1 : 1, edge = side * T.SHOULDER_D;
-    if (pullOver && Math.abs(car.d) < T.SHOULDER_D - 0.7 && car.vF > -0.2) {
-        const c = autoDrive(dt, edge, Math.max(3, Math.min(car.speed, 16)));
+    if (pullOver && Math.abs(car.d) < T.SHOULDER_D - 0.9 && car.vF > -0.2) {
+        const c = autoDrive(dt, side * (T.SHOULDER_D + 0.3), Math.max(3, Math.min(car.speed, 16)));
         if (car.speed > 4) { c.throttle = 0; c.brake = car.vF > 0.6 ? 0.6 : 0; }
         return c;
     }
