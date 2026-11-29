@@ -96,7 +96,8 @@ module.exports = {
         const F = c.foot.debug.F, x = l.stand.x + (l.stand.x - l.x) * 0.15, z = l.stand.z + (l.stand.z - l.z) * 0.15; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(l.x - x, l.z - z); return { x: l.x, z: l.z }; })`);
     if (pb) {
       await t.frames(6);
-      t.check("at the foot of her porch steps facing the bench: 🪑 SIT ON THE PORCH", (await label()) === "🪑 SIT ON THE PORCH", String(await label()));
+      const pdbg = await g(`(() => { const D = ctx.useit.debug, P = ctx.foot.pos, b = D.seatsNear(P.x, P.z, 1e6).find(b => b.id === 3598); return { pick: (D.pickSeat() || {}).id, busy: D.U.busy, sit: D.U.sitting, phase: ctx.foot.phase, active: ctx.foot.active, p: [P.x, P.z], b: b && [b.x, b.z, b.stand.x, b.stand.z], face: ctx.foot.facing, en: ctx.enabled("useit") }; })()`);
+      t.check("at the foot of her porch steps facing the bench: 🪑 SIT ON THE PORCH", (await label()) === "🪑 SIT ON THE PORCH", String(await label()) + " " + JSON.stringify(pdbg));
       await t.key("e");
       if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits on the porch", 8000)) {
         await t.frames(60);
