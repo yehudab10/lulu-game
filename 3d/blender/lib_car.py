@@ -64,6 +64,7 @@ class Spec:
         self.extras = None                  # fn(ctx) → more Parts on the body (a siren bar, a taxi sign…)
         self.wheel_extras = None
         self.cargo = None                   # kind "box": (y0, y1, half w, z0, z1, material)
+        self.no_cabin = False               # a school bus / a sweeper: the box carries the windows (extras)
         self.cargo_style = "roll"           # "roll": a box truck (ribs + a roll-up door) · "doors": two back doors (an ambulance)
         self.windows = None                 # bus / van side windows: [(y0, y1)] — else one band
         self.side_glass = None              # a material for the SIDE windows (the town minivan's clear glass: its car seats show)
@@ -102,13 +103,15 @@ def _ends(sp, y, rnd):
     return max(0.0, 1 - abs(y / (sp.L + 0.001)) ** (3 + 6 * (1 - rnd))) ** (0.12 + 0.2 * rnd)
 
 
-def bm_loft(rings_fn, nl, nr, n, y0, y1, dense_ends=True):
-    """A closed lofted shell along Y: rings_fn(y) → (half width, z bottom, z top, end shrink)."""
+def bm_loft(rings_fn, nl, nr, n, y0, y1, dense_ends=True, ys=None):
+    """A closed lofted shell along Y: rings_fn(y) → (half width, z bottom, z top, end shrink). `ys`: the ring positions
+    themselves (a bus cab needs rings exactly on its short windscreen / rear-window slopes)."""
     bm = bmesh.new()
     rings = []
-    for i in range(nl + 1):
-        t = i / nl
-        y = y0 + (y1 - y0) * ((0.5 - 0.5 * math.cos(math.pi * t)) if dense_ends else t)
+    if ys is None:
+        ys = [y0 + (y1 - y0) * ((0.5 - 0.5 * math.cos(math.pi * i / nl)) if dense_ends else i / nl) for i in range(nl + 1)]
+    nl = len(ys) - 1
+    for y in ys:
         w, b, tp, e = rings_fn(y)
         zc, h = (b + tp) / 2, (tp - b) / 2
         ring = []
@@ -357,15 +360,21 @@ def build_vehicle(sp, detail="traffic", M=None):
 
     # 2. the cabin (the greenhouse): ONE painted shell whose window faces are tinted glass — so the windows sit flush and
     #    the pillars + roof are simply the paint left between them (the look test's convertible has none: this is new)
-    if sp.kind in ("car", "van", "box", "bus"):
+    if sp.kind in ("car", "van", "box", "bus") and not sp.no_cabin:
         cy0, cy1 = sp.ws[0], sp.rw[1]
         def cab_ring(y):
             w, _, _ = _body_prof(sp, y)
             top = _cab_top(sp, y)
             k = (top - sp.belt) / max(0.01, sp.roof - sp.belt)
-            base = min(w - 0.03, half_x(sp, y, sp.belt - 0.06) + 0.004)     # (no shelf: as wide as the body at the belt)
+            yb = max(-sp.L + 0.35, min(sp.L - 0.35, y)) if sp.kind == "bus" else y   # (a bus cab doesn't pinch at its ends)
+            base = min(w - 0.03, half_x(sp, yb, sp.belt - 0.06) + 0.004)    # (no shelf: as wide as the body at the belt)
             return base - sp.tumble * k, sp.belt - 0.04, top, 1.0
-        cbm = bm_loft(cab_ring, D["cnl"], D["cnr"], max(sp.box, 6.0), cy0, cy1, dense_ends=False)
+        cys = None
+        if sp.kind == "bus":                                  # rings exactly on the ends' slopes + the window edges
+            keys = {cy0, cy1, sp.ws[1], sp.rw[0]} | {a for w in (sp.windows or ()) for a in w}
+            cys = sorted(keys | {cy0 + (cy1 - cy0) * i / D["cnl"] for i in range(D["cnl"] + 1)})
+            cys = [y for k, y in enumerate(cys) if k == 0 or y - cys[k - 1] > 0.03 or y in keys]
+        cbm = bm_loft(cab_ring, D["cnl"], D["cnr"], max(sp.box, 6.0), cy0, cy1, dense_ends=False, ys=cys)
         bposts = [yb[0] for yb in sp.doors[1:]] if sp.kind != "bus" else []
         def glass(c):
             x, y, z = c
@@ -407,8 +416,10 @@ def build_vehicle(sp, detail="traffic", M=None):
         if D["inside"]:
             parts.append(Part(coll, "rocker", bm_sweep(rk, 0.02, 0.035, D["sweep"]), DARK))
         zd = (sp.zb + sp.belt) / 2 + 0.05
-        for (yd,) in sp.doors:
-            parts.append(Part(coll, "doorline", bm_box(0.012, 0.012, sp.belt - sp.zb - 0.16), DARK, loc=(s * (half_x(sp, yd, zd) + 0.003), yd, zd)))
+        for (yd,) in sp.doors:                                # a door seam that follows the body's side (a straight box
+            za, zz = sp.zb + 0.10, sp.belt - 0.06             #  stood off the tumblehome and read as a stick)
+            pts = [(s * (half_x(sp, yd, za + (zz - za) * k / 4) + 0.002), yd, za + (zz - za) * k / 4) for k in range(5)]
+            parts.append(Part(coll, "doorline", bm_sweep(pts, 0.007, 0.007, 4), DARK, smooth=False))
         for yh in (sp.handles if not D["inside"] or sp.kind == "bus" else ()):
             zh = sp.belt - 0.10
             parts.append(Part(coll, "handle", bm_box(0.03, 0.15, 0.03), CHROME, loc=(s * (half_x(sp, yh, zh) + 0.012), yh, zh)).bevel(0.01, 1))
@@ -463,7 +474,9 @@ def build_vehicle(sp, detail="traffic", M=None):
     if sp.kind == "box":
         c0, c1, cw, cz0, cz1, CM = sp.cargo
         parts.append(Part(coll, "box", bm_box(2 * cw, c1 - c0, cz1 - cz0), CM, loc=(0, (c0 + c1) / 2, (cz0 + cz1) / 2)).bevel(0.06, D["bev"]))
-        if sp.cargo_style == "roll":
+        if sp.cargo_style == "plain":
+            pass
+        elif sp.cargo_style == "roll":
             for k in range(1, 6 if not D["inside"] else 9):
                 n = 6 if not D["inside"] else 9
                 y = c0 + (c1 - c0) * k / n
@@ -502,7 +515,9 @@ def build_vehicle(sp, detail="traffic", M=None):
         build_doors(sp, coll, root, PAINT, CHROME)
     for (name, side, y0, y1, DM) in sp.bus_doors:
         z0, z1 = sp.zb + 0.12, sp.roof - 0.18
-        hx = half_x(sp, y0, (sp.zb + sp.belt) / 2)
+        hx = sp.cargo[2] if (sp.cargo and y0 >= sp.cargo[0]) else half_x(sp, y0, (sp.zb + sp.belt) / 2)
+        if sp.cargo and y0 >= sp.cargo[0]:
+            z0, z1 = sp.cargo[3] + 0.05, sp.cargo[4] - 0.35
         pivot = (side * (hx + 0.01), y0, (z0 + z1) / 2)
         dp = [Part(coll, name + "_panel", bm_box(0.05, y1 - y0 - 0.04, z1 - z0), DM, loc=(side * (hx + 0.03), (y0 + y1) / 2, (z0 + z1) / 2)).bevel(0.02, 1),
               Part(coll, name + "_frame", bm_box(0.06, 0.05, z1 - z0), DARK, loc=(side * (hx + 0.035), (y0 + y1) / 2, (z0 + z1) / 2))]

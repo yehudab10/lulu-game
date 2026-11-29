@@ -71,6 +71,15 @@ registerLook({
     van: { look: "carlook_van", full: "carlook_van_full" },
     truck: { look: "carlook_truck", full: "carlook_truck_full" },
     town_minivan: { look: "carlook_minivan", full: "carlook_minivan_full" },
+    // batch (b): the taxis, buses, the ambulance, the sweeper, the sports car, the airport's taxis + shuttles
+    rides_taxi: { look: "carlook_taxi", full: "carlook_taxi_full" },
+    foot_bus: { look: "carlook_bus", full: "carlook_bus_full" },
+    foot_ambulance: { look: "carlook_ambulance", full: "carlook_ambulance_full" },
+    roadevents_school_bus: { look: "carlook_schoolbus", full: "carlook_schoolbus_full" },
+    town_mw_sweeper: { look: "carlook_sweeper", full: "carlook_sweeper_full" },
+    streets_sports: { look: "carlook_sports", full: "carlook_sports_full" },
+    airport_taxi: { look: "carlook_airtaxi", full: "carlook_airtaxi_full" },
+    airport_shuttle: { look: "carlook_shuttle", full: "carlook_shuttle_full" },
 });
 
 export const models = {};
