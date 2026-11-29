@@ -721,6 +721,20 @@ function tickSound(dt, lp, night, wet) {
         if (!C.kidsLoop || !C.kidsLoop.alive) C.kidsLoop = A.spatial.loop("homesKids", C.kidsAnchor, { gain: 0.9 });
     } else if (C.kidsLoop) { try { C.kidsLoop.stop(); } catch (e) { /* gone */ } C.kidsLoop = null; }
     // now and then, a distant ice-cream truck (somewhere 70–110 m off)
+    // (🌍 online: the town's truck is on the world clock — one jingle a minute at a seeded street spot, heard by everyone
+    //  within earshot of it, at the same moment)
+    if (sharedTown()) {
+        const t = sharedClock(), blk = Math.floor(t / 60), R = sharedRng(`jingle:${C.def.id}:${blk}`), at = blk * 60 + 5 + R() * 45;
+        if (C.jingleBlk !== blk && t >= at && t < at + 3) {
+            C.jingleBlk = blk;
+            const st = PL.STREETS[Math.floor(R() * PL.STREETS.length)], pt = st ? streetPoint(st, st.a0 + R() * (st.a1 - st.a0), (R() < 0.5 ? -1 : 1) * 2, {}) : null;
+            const w = pt ? toWorld(pt.x, pt.z, {}) : null;
+            if (w && night < 0.5 && !wet && Math.hypot(w.x - lp.x, w.z - lp.z) < 140 && A.spatial.has && A.spatial.has("jingle")) {
+                A.spatial.play("jingle", { x: w.x, y: 1.5, z: w.z }, { gain: 0.55 });
+                emit("homes:jingle", { x: w.x, z: w.z, blk });
+            }
+        }
+    } else {
     C.jingleT -= dt;
     if (C.jingleT <= 0) {
         C.jingleT = 45 + Math.random() * 40;
@@ -729,6 +743,7 @@ function tickSound(dt, lp, night, wet) {
             A.spatial.play("jingle", { x: lp.x + Math.cos(a) * r, y: 1.5, z: lp.z + Math.sin(a) * r }, { gain: 0.55 });
             emit("homes:jingle", {});
         }
+    }
     }
 }
 
