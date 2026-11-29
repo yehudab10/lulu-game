@@ -117,6 +117,8 @@ on("state", ({ from, to, data }) => {
             booted = true;
             // an unfinished sentence survives a refresh (like the 2D lockup): drop her right back in
             const lk = S.lockup;
+            // (ci/arrestfix: the building she was in — the town's precinct / a roadside post — not "no place, the highway")
+            if (lk && (lk.mode === "cell" || lk.mode === "serving") && lk.place && ctx.civic && ctx.civic.restore) { try { ctx.civic.restore(lk.place); } catch (e) { console.error("[law] restore place", e); } }
             if (lk && lk.mode === "cell") { run.mode = lk.mode3d || "cruise"; setState("lawJail", { resume: lk }); }
             else if (lk && lk.mode === "serving") { run.mode = lk.mode3d || "cruise"; setState("lawJail", { serve: { days: lk.days || 0, total: lk.total || 45, persisted: true } }); }
         }

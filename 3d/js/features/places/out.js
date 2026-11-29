@@ -57,6 +57,35 @@ export function claim(kind = "law") {
     return STAY.place;
 }
 export function clear() { STAY.place = null; }
+/** What to remember of the place across a reload (the lockup carries it — law/rules.js saveLockup): { kind, id, hw } | null. */
+export function record() {
+    const P = STAY.place;
+    return P ? { kind: P.kind, id: P.id, hw: P.hw || null } : null;
+}
+/**
+ * ci/arrestfix (the owner, 2026-11-29: "after my case was dismissed it put me in the highway"): a cell that came back
+ * after a reload (a phone that switched apps, an update) had no place any more — so the release did the OLD thing: a
+ * brand-new run on the highway's first metre. Take her back to the SAME building: the town's (its copy on the first
+ * lap — built in slices while she's in the cell, like a highway arrest) or the roadside place. → the place | null.
+ */
+export function restore(rec) {
+    STAY.place = null;
+    if (!rec || !rec.id || !ctx.town) return null;
+    const kind = rec.kind || "law";
+    if (rec.hw) {
+        const R = BY_ID[rec.hw];
+        if (!R) return null;
+        STAY.place = { kind, id: rec.hw, hw: rec.hw, s: copyS(R, 0), here: false };
+        return STAY.place;
+    }
+    if (!hosts(rec.id) || !ctx.town.exitOf) return null;
+    let exitS = null;
+    try { exitS = ctx.town.exitOf(rec.id, 0); } catch (e) { exitS = null; }
+    if (exitS == null) return null;
+    STAY.place = { kind, id: rec.id, exitS, here: false, restored: true };
+    if (ctx.town.load) ctx.town.load(rec.id);
+    return STAY.place;
+}
 
 /** Per frame while she's in a set (the cell, court, the ER): build the town she'll walk out into, ~3 ms a frame. */
 export function tick() {
