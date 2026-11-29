@@ -23,6 +23,8 @@
 //          vehicle: { model, colors } | null, crew: (rec, R) → [{ model, colors, role: "work" | "watch" }],
 //          spot(rec, P) → where the worker stands to work ({ x, z } world; default: the thing itself),
 //          park(rec, P) → { x, z, h } the vehicle's spot (default: by the road), lines: { arrive, work, again, done },
+//          vehicle.build(rec) → its own Object3D instead of a model · step(rec, sc, t, T, dt) → per frame while the scene
+//          is drawn (sc.veh, sc.park; T = the phase times A P W F B L),
 //          fix(rec) → put the thing back (called exactly at until, near or far), near(rec, dt, d) → per frame while broken
 //          and near (≤ DRAW m: e.g. a hydrant keeps spraying), work(rec, f, dt) → the job's own animation (0…1) }
 //
@@ -144,8 +146,10 @@ function buildScene(r) {
     const park = (rc.park && rc.park(r, P)) || defaultPark(r, P);
     const sc = { rec: r, rc, P, park, veh: null, people: [], said: {}, lineT: 0, againAt: 0, ready: false };
     const vm = rc.vehicle && models[rc.vehicle.model];
-    if (vm) {
-        sc.veh = cloneWithColors(vm, rc.vehicle.colors || null);
+    // (a recipe can build its own vehicle — features/impound's tow truck with a car on the hook: vehicle.build(rec))
+    const built = rc.vehicle && rc.vehicle.build ? rc.vehicle.build(r) : null;
+    if (built || vm) {
+        sc.veh = built || cloneWithColors(vm, rc.vehicle.colors || null);
         sc.veh.traverse(o => { if (o.isMesh) o.castShadow = false; });
         sc.veh.visible = false;
         ctx.scene.add(sc.veh);
@@ -190,7 +194,8 @@ function stepScene(sc, t, dt) {
     // the vehicle: drives in from 45 m back, parks, drives off 55 m on
     if (sc.veh) {
         let u = 0, vis = true;
-        if (t < T.P) u = -45 * (1 - ease((t - T.A) / (T.P - T.A)));
+        if (t < T.A) vis = false;
+        else if (t < T.P) u = -45 * (1 - ease((t - T.A) / (T.P - T.A)));
         else if (t > T.B) { const k = (t - T.B) / (T.L - T.B); u = 55 * k * k; vis = k < 1; }
         sc.veh.position.set(pk.x + fx * u, 0, pk.z + fz * u);
         sc.veh.rotation.y = pk.h;
@@ -221,6 +226,8 @@ function stepScene(sc, t, dt) {
         m.p.update(dt, { walk: walk && k > 0 && k < 1 ? walk : 0, talk: m.role === "watch" && atJob && Math.sin(t / 900 + m.i) > 0.4 });
         o.rotation.x = working ? 0.28 + Math.sin(t / 160 + m.i) * 0.06 : 0;
     }
+    // a recipe's own per-frame staging (features/impound: the car on the hook — its pose by the phase times)
+    if (sc.rc.step) { try { sc.rc.step(sc.rec, sc, t, T, dt); } catch (e) { console.error("[repairs] step", e); } }
     // the job's own animation (0…1 across the work)
     if (sc.rc.work && t >= T.W && t < T.F) { try { sc.rc.work(sc.rec, (t - T.W) / Math.max(1, T.F - T.W), dt); } catch (e) { console.error("[repairs] work", e); } }
     // a few lines: arriving, now and then while working, the again-line, done
@@ -270,6 +277,9 @@ function tick(dt) {
     if (R.scene) stepScene(R.scene, t, dt);
 }
 hook("update", dt => { if (!live()) return; try { tick(dt); } catch (e) { console.error("[repairs] tick", e); } });
+// (the "update" hook runs only while she drives — on foot the crews froze mid-walk and nothing was fixed at `until`: the
+//  leaf piles, the shoved cars' owners, Tuvia's truck bringing her car. On foot the frame's hud hook drives it. ci/towhome)
+hook("hud", dt => { if (!live() || ctx.state !== "footRun") return; try { tick(dt); } catch (e) { console.error("[repairs] tick", e); } });
 // (a new run / the title: the scene goes; the records stay — a smashed hydrant is still smashed after a reload of the
 //  run, until its crew comes; the world's own resets ask broken(key))
 on("title", () => dropScene());

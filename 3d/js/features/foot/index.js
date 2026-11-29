@@ -497,6 +497,18 @@ on("pause", e => {   // keep our overlays off the pause menu
 });
 
 // ── pulling onto the shoulder and climbing out (the 2D "EXIT" button) ────
+/** In a town: stopped at the kerb (in the parking lane, or against the kerb of a street without one) — where people get
+ *  out of cars. The highway's |d| > 6.4 is the pavement in a town: she had to mount it before "Get out" showed, and
+ *  backing on and off the kerb read as "the car reverses" (ci/crimefix). */
+const _tk = {};
+function atTownKerb(car) {
+    const T = ctx.town;
+    if (!T || !T.active || !ctx.world.road || !ctx.world.road.nearest) return false;
+    const n = ctx.world.road.nearest(car.pos.x, car.pos.z, null, _tk), st = n && n.street;
+    if (!st) return false;
+    const inner = st.parkLane ? st.park - 1.0 : 3.5 * (st.lanes || 1) - 1.0;
+    return Math.abs(n.d) >= inner;
+}
 function updateDriveOff(dt, P, controlsOn) {
     const car = ctx.car, G = ctx.G;
     // (✕ is also the gas button on a pad, so act on the prompt that was showing BEFORE this press)
@@ -507,7 +519,7 @@ function updateDriveOff(dt, P, controlsOn) {
         return;
     }
     const ok = ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
-        Math.abs(car.d) > 6.4 && car.speed < 0.8 && input.throttle < 0.05 &&
+        (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
     const show = driveOff.t > 1.3;
@@ -1716,6 +1728,29 @@ function interactables() {
     return out[0] || null;
 }
 
+/** A door just past its ✋ reach (≤ AHEAD.d m beyond it) that she's facing / walking toward → its label | null. */
+const AHEAD = { d: 4.5, cos: 0.55 };
+function doorAhead() {
+    const p = F.pos, y = F.lulu.obj.rotation.y, v = F.vel, sp0 = Math.hypot(v.x, v.z);
+    const fx = sp0 > 0.4 ? v.x / sp0 : Math.sin(y), fz = sp0 > 0.4 ? v.z / sp0 : Math.cos(y);
+    let best = null, bd = 1e9;
+    const look = (x, z, reach, label) => {
+        const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
+        if (d > reach + AHEAD.d || d < 0.01 || (dx * fx + dz * fz) / d < AHEAD.cos || d >= bd) return;
+        bd = d; best = label;
+    };
+    for (const sp of spotList) {
+        if (!sp.door) continue;
+        let at = null, lbl = null;
+        try { at = sp.pos ? sp.pos() : sp; lbl = at && (typeof sp.label === "function" ? sp.label() : sp.label); } catch (e) { continue; }
+        if (!at || !lbl) continue;
+        const r = doorReach(at, sp.door === true ? null : sp.door, p);
+        look(r.x, r.z, sp.r || 2.0, lbl);
+    }
+    for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
+    return best;
+}
+
 // ── the moves coach: the first few walks, the empty prompt line says what the buttons do — until she's done each ──
 function coachDid(k) { const n = S.coach[k] || 0; if (n < 99) { S.coach[k] = n + 1; saveSoon(); } }
 function coachHint() {
@@ -1752,8 +1787,11 @@ function interact(P, dt = 1 / 60) {
     F.prompt = pr;
     F.nearT = (F.nearT || 0) - 1;
     if (F.nearT <= 0) { F.nearT = 8; F.near = (S.coach.perch || 0) < 3 ? nearLow() : ""; }
-    const coach = pr ? "" : coachHint();
-    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
+    // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
+    //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
+    const ahead = pr ? null : doorAhead();
+    const coach = pr || ahead ? "" : coachHint();
+    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
         const has = !!pr, html = has ? `👉<small>${(pr.kind === "spot" && pr.ent.short) || HAND_WORD[pr.kind] || pr.kind.toUpperCase()}</small>` : `✋<small>HAND</small>`;
@@ -2338,7 +2376,7 @@ ctx.foot = {
         get F() { return F; },
         spawnParked: o => F && spawnParked(o), spawnPed: o => F && spawnPed(o), spawnAnimal: o => F && spawnAnimal(o),
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
-        interactables: () => F && interactables(), nextDoorAt, weddingState, allDoors,
+        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
         /** Hop into her own car (as ✋ GET IN would) — tests. */
         getIn: () => { if (!F || !F.car || !F.car.drivable || !F.car.stub) return false; doInteract({ kind: "own", ent: F.car.stub }); return true; },
