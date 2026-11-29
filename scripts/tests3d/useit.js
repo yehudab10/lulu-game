@@ -43,10 +43,57 @@ module.exports = {
     await g(`ctx.useit.debug.standUp()`);
     t.check("…and up she gets when she moves", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "she stands", 10000));
 
+    // ── STREET PROPS: post / paper / toss / call ──
+    await g(`(ctx.streets && ctx.streets.debug && ctx.streets.debug.loadProps && ctx.streets.debug.loadProps(), true)`);
+    for (const [kind, id, label, cost] of [["mailbox", "mailbox", "📮 POST A LETTER", 0], ["newsbox", "paper", "📰 BUY A PAPER · 1 💰", 1], ["trashcan", "trash", "🗑️ TOSS A WRAPPER", 0], ["phonebooth", "payphone", "☎️ CALL IMA · 1 💰", 1]]) {
+      let p = null;
+      for (let k = 0; k < 16 && !p; k++) {
+        p = await g(`(() => { const F = ctx.foot.debug.F; const l = ctx.streets.near(F.pos.x, F.pos.z, 400, ["${kind}"]); l.sort((a, b) => Math.hypot(a.x - F.pos.x, a.z - F.pos.z) - Math.hypot(b.x - F.pos.x, b.z - F.pos.z)); return l[0] || null; })()`);
+        if (!p) { await g(`(() => { const F = ctx.foot.debug.F, s = (F.s || ctx.car.s) + 300, q = ctx.world.road.point(s, 9, {}); F.pos.set(q.x, 0, q.z); F.lulu.obj.position.set(q.x, 0, q.z); F.s = s; ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`); await t.frames(40); }
+      }
+      if (!t.check(`a standing ${kind} near her`, !!p)) continue;
+      await g(`(() => { const F = ctx.foot.debug.F, fx = Math.sin(${p.rot}), fz = Math.cos(${p.rot}), x = ${p.x} + fx * 1.9, z = ${p.z} + fz * 1.9; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-fx, -fz); return true; })()`);
+      await t.frames(6);
+      t.check(`facing a ${kind}: the ✋ is ${label}`, (await label()) === label, String(await label()));
+      const c0 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
+      await t.key("e");
+      await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, `using the ${kind}`, 8000);
+      await t.until(`!__lulu3d.ctx.useit.debug.U.busy && __lulu3d.ctx.foot.debug.F.phase === "walk"`, `…done with the ${kind}`, 15000);
+      await t.frames(30);
+      const c1 = await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0)`);
+      // (an earn "first" may pay 12 the first time: the cost is the sink, nothing else moves)
+      t.check(`…${kind}: used, and it cost ${cost} (${c0} → ${c1})`, c0 - c1 === cost || (c1 - c0 + cost) % 12 === 0, JSON.stringify({ c0, c1 }));
+    }
+
+    // ── LAKEWOOD: skip a stone ──
+    await g(`(ctx.town.load("lakewood"), true)`);
+    if (await t.until(`__lulu3d.ctx.town.loaded("lakewood")`, "Lakewood's models", 120000)) {
+      await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), ctx.town.enter({ town: "lakewood", exitS: ctx.town.exitOf("lakewood"), speed: 0 }))`);
+      if (await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "lakewood"`, "in Lakewood", 60000)) {
+        await g(`(ctx.foot.start("droveOff"), true)`);
+        await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot in Lakewood", 20000);
+        const ok = await t.L(`import("./js/features/town/plan.js").then(m => { const c = __lulu3d.ctx, W = c.town.def.water && c.town.def.water[0]; if (!W) return false; const F = c.foot.debug.F, w = m.toWorld(W.x0 + 1.8, (W.z0 + W.z1) / 2, {});
+          F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = m.wH(Math.PI / 2); return true; })`);
+        if (t.check("Lakewood has its lake", ok)) {
+          await t.frames(6);
+          t.check("at the water's edge facing the lake: 🪨 SKIP A STONE", (await label()) === "🪨 SKIP A STONE", String(await label()));
+          const n0 = await t.L(`import("./js/features/useit/lake.js").then(m => m.lakeDebug.SAVE.skips)`);
+          await t.key("e");
+          await t.until(`!!__lulu3d.ctx.useit.debug.U.busy`, "she throws", 8000);
+          await t.frames(45);
+          await t.shot("useit-stone-skip");
+          await t.until(`!__lulu3d.ctx.useit.debug.U.busy`, "the stone's done", 20000);
+          const n1 = await t.L(`import("./js/features/useit/lake.js").then(m => ({ skips: m.lakeDebug.SAVE.skips, best: m.lakeDebug.SAVE.best }))`);
+          t.check(`…a stone skipped (her best ${n1.best})`, n1.skips === n0 + 1 && n1.best >= 1, JSON.stringify({ n0, n1 }));
+          t.check("…and no ripple / stone left behind in the scene", await g(`!ctx.scene.children.some(o => o.isMesh && o.geometry && o.geometry.type === "RingGeometry")`));
+        }
+      }
+    }
+
     // ── MIDWOOD: the mall benches ──
     await g(`(ctx.town.load("midwood"), true)`);
     if (!await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 120000)) return;
-    await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("playing"), ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 }))`);
+    await g(`(ctx.foot.end && ctx.foot.end("test"), ctx.town.active ? ctx.town.leave("reset") : 0, L3.setState("playing"), ctx.town.enter({ town: "midwood", exitS: ctx.town.exitOf("midwood"), speed: 0 }))`);
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.debug.S.T && __lulu3d.ctx.town.debug.S.T.benches`, "in Midwood with its mall benches", 60000)) return;
     await g(`(ctx.foot.start("droveOff"), true)`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot in Midwood", 20000)) return;

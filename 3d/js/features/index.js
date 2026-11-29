@@ -74,4 +74,6 @@ import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan 
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
 import "./repairs/index.js";
 import "./useit/index.js";        // ✋ the world's things are for using: benches to sit on (Main Street, Midwood's mall) — one ✋ for the nearest thing she faces, a short animation, a small harmless effect      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)
+import "./useit/lake.js";         // 🪨 skip a stone at a town's lake
+import "./useit/street.js";       // 📮📰🗑️☎️ the highway's mailboxes, news boxes, trash cans + phone booths: post, read, toss, call
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it

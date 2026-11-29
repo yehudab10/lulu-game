@@ -112,17 +112,35 @@ function seated(b) {
     if (Math.random() < 0.4 && ctx.foot.say && F && F.lulu) ctx.foot.say(F.lulu.obj, LINES[U.stats.sits % LINES.length], 2.2);
 }
 
-// ── the ✋ ────────────────────────────────────────────────────────────────
-function register() {
-    if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({
-        r: TUNE.REACH, short: "SIT",
-        pos() { const b = pickSeat(); return b ? { x: b.sx, z: b.sz } : null; },
-        label() { return nearSeat ? "🪑 SIT" : null; },
-        act() { const b = nearSeat || pickSeat(); if (b) sit(b); },
+// ── the ✋: one foot spot per kind of use ────────────────────────────────
+/** Another use: { id, short, r, find() → the thing she'd use now ({ x, z } where the ✋ sits + its own fields) | null,
+ *  label(c), act(c) }. Only while she's free on foot (not sitting, not in another script). */
+const USES = [];
+export function addUse(def) {
+    USES.push(def);
+    if (ctx.foot && ctx.foot.addSpot && booted) spotFor(def);
+    return def;
+}
+let booted = false;
+function spotFor(def) {
+    let cur = null;
+    def.rm = ctx.foot.addSpot({
+        r: def.r || TUNE.REACH, short: def.short,
+        pos() { cur = null; if (!live() || !onFoot() || U.sitting || U.busy || (ctx.foot.phase && ctx.foot.phase !== "walk")) return null; try { cur = def.find(); } catch (e) { console.error("[useit] find", def.id, e); } return cur ? { x: cur.x, z: cur.z } : null; },
+        label() { return cur ? (typeof def.label === "function" ? def.label(cur) : def.label) : null; },
+        act() { const c = cur || def.find(); if (c) { try { def.act(c); } catch (e) { console.error("[useit] act", def.id, e); } } },
     });
 }
-on("boot", () => register());
+/** Facing (x, z) from her spot: true when it's ahead of her (or she's right on it). */
+export function facing(x, z, min = TUNE.FACE) {
+    const P = ctx.foot.pos, fh = typeof ctx.foot.facing === "number" ? ctx.foot.facing : 0;
+    const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz);
+    return d < 0.6 || (dx * Math.sin(fh) + dz * Math.cos(fh)) / d >= min;
+}
+export const footF = () => ctx.foot.debug && ctx.foot.debug.F;
+export { U };
+addUse({ id: "bench", short: "SIT", label: "🪑 SIT", find: () => { const b = pickSeat(); return b ? Object.assign(b, { x: b.sx, z: b.sz, bx: b.x, bz: b.z }) : null; }, act: c => sit(Object.assign({}, c, { x: c.bx, z: c.bz })) });
+on("boot", () => { booted = true; if (ctx.foot && ctx.foot.addSpot) for (const d of USES) spotFor(d); });
 on("run:start", () => { U.sitting = null; });
 
 ctx.useit = {
