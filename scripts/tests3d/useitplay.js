@@ -26,6 +26,27 @@ module.exports = {
         const dx = a.x - f.x, dz = a.z - f.z, d = Math.hypot(dx, dz) || 1, x = a.x + dx / d * 0.6, z = a.z + dz / d * 0.6;
         F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(f.x - x, f.z - z); return { x, z }; })()`);
 
+    // ── MIDWOOD first, fresh: her own porch bench (a second copy of the town far down the test's lap trips the fields' edge) ──
+    if (!await into("midwood")) return;
+    // 🪑 her own porch bench (raised: the deck) — walk over to her house on East 34th first (its street draws once she's near)
+    await t.L(`import("./js/features/world/home.js").then(m => { const c = __lulu3d.ctx, h = m.home.house; if (!h) return false; const v = h.getWorldPosition(h.position.clone()), F = c.foot.debug.F, x = v.x + Math.sin(h.rotation.y) * 12, z = v.z + Math.cos(h.rotation.y) * 12; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return true; })`);
+    await t.frames(40);
+    const pb = await t.L(`import("./js/features/world/home.js").then(m => { const c = __lulu3d.ctx, h = m.home.house; const vis = o => { for (let x = o; x; x = x.parent) if (!x.visible) return (x.name || x.type) + " hidden"; return "drawn"; }; const diag = () => { const v = h && h.getWorldPosition(h.position.clone()); return { hp: m.home.hp, gp: m.home.group && [m.home.group.position.x, m.home.group.position.z], site: m.home.site, ready: m.home.ready, house: !!h, vis: h && vis(h), hw: v && [v.x, v.z], p: [c.foot.pos.x, c.foot.pos.z], cam: [c.camera.position.x, c.camera.position.z], seats: c.useit.debug.seatsNear(c.foot.pos.x, c.foot.pos.z, 200).map(b => b.id).slice(0, 12) }; }; if (!h || !h.visible) return { fail: diag() }; const l = c.useit.debug.seatsNear(c.foot.pos.x, c.foot.pos.z, 1e6).find(b => b.id === 3598); if (!l) return { fail: diag() };
+        const F = c.foot.debug.F, x = l.stand.x + (l.stand.x - l.x) * 0.15, z = l.stand.z + (l.stand.z - l.z) * 0.15; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(l.x - x, l.z - z); return { x: l.x, z: l.z }; })`);
+    if (t.check("her house is drawn nearby", !!pb && !pb.fail, JSON.stringify(pb))) {
+      await t.frames(6);
+      const pdbg = await g(`(() => { const D = ctx.useit.debug, P = ctx.foot.pos, b = D.seatsNear(P.x, P.z, 1e6).find(b => b.id === 3598); return { pick: (D.pickSeat() || {}).id, busy: D.U.busy, sit: D.U.sitting, phase: ctx.foot.phase, active: ctx.foot.active, p: [P.x, P.z], b: b && [b.x, b.z, b.stand.x, b.stand.z], face: ctx.foot.facing, en: ctx.enabled("useit") }; })()`);
+      t.check("at the foot of her porch steps facing the bench: 🪑 SIT ON THE PORCH", (await label()) === "🪑 SIT ON THE PORCH", String(await label()) + " " + JSON.stringify(pdbg));
+      await t.key("e");
+      if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits on the porch", 8000)) {
+        await t.frames(60);
+        const y = await g(`ctx.foot.debug.F.lulu.obj.position.y`);
+        await t.shot("useit-porch-midwood");
+        t.check(`…up on the deck (${y.toFixed(2)} m), not sunk into it`, y > 0.3, String(y));
+        await g(`ctx.useit.debug.standUp()`);
+        t.check("…and back down when she gets up", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.lulu.obj.position.y < 0.05`, "up", 10000));
+      }
+    }
     // ── LAKEWOOD: the cheder's yard + the depot court ──
     if (!await into("lakewood")) return;
     if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
@@ -91,25 +112,6 @@ module.exports = {
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
-    // 🪑 her own porch bench (raised: the deck) — walk over to her house on East 34th first (its street draws once she's near)
-    await t.L(`import("./js/features/world/home.js").then(m => { const c = __lulu3d.ctx, h = m.home.house; if (!h) return false; const v = h.getWorldPosition(h.position.clone()), F = c.foot.debug.F, x = v.x + Math.sin(h.rotation.y) * 12, z = v.z + Math.cos(h.rotation.y) * 12; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return true; })`);
-    await t.frames(40);
-    const pb = await t.L(`import("./js/features/world/home.js").then(m => { const c = __lulu3d.ctx, h = m.home.house; if (!h || !h.visible) return null; const l = c.useit.debug.seatsNear(c.foot.pos.x, c.foot.pos.z, 1e6).find(b => b.id === 3598); if (!l) return null;
-        const F = c.foot.debug.F, x = l.stand.x + (l.stand.x - l.x) * 0.15, z = l.stand.z + (l.stand.z - l.z) * 0.15; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(l.x - x, l.z - z); return { x: l.x, z: l.z }; })`);
-    if (t.check("her house is drawn nearby", !!pb, JSON.stringify(pb))) {
-      await t.frames(6);
-      const pdbg = await g(`(() => { const D = ctx.useit.debug, P = ctx.foot.pos, b = D.seatsNear(P.x, P.z, 1e6).find(b => b.id === 3598); return { pick: (D.pickSeat() || {}).id, busy: D.U.busy, sit: D.U.sitting, phase: ctx.foot.phase, active: ctx.foot.active, p: [P.x, P.z], b: b && [b.x, b.z, b.stand.x, b.stand.z], face: ctx.foot.facing, en: ctx.enabled("useit") }; })()`);
-      t.check("at the foot of her porch steps facing the bench: 🪑 SIT ON THE PORCH", (await label()) === "🪑 SIT ON THE PORCH", String(await label()) + " " + JSON.stringify(pdbg));
-      await t.key("e");
-      if (await t.until(`!!__lulu3d.ctx.useit.sitting`, "she sits on the porch", 8000)) {
-        await t.frames(60);
-        const y = await g(`ctx.foot.debug.F.lulu.obj.position.y`);
-        await t.shot("useit-porch-midwood");
-        t.check(`…up on the deck (${y.toFixed(2)} m), not sunk into it`, y > 0.3, String(y));
-        await g(`ctx.useit.debug.standUp()`);
-        t.check("…and back down when she gets up", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.lulu.obj.position.y < 0.05`, "up", 10000));
-      }
-    }
     // 🚦 a crosswalk button
     await t.L(`import("./js/core/ctx.js").then(m => { window.__xw = 0; m.on("useit:crosswalk", () => { window.__xw++; }); return true; })`);
     const xb = await g(`(() => { const D = ctx.useit.debug.crosswalk; D.ensure(); const b = D.X.list[0]; if (!b) return null; const l = Math.hypot(b.fx, b.fz), F = ctx.foot.debug.F, x = b.x + b.fx / l * 1.2, z = b.z + b.fz / l * 1.2;
