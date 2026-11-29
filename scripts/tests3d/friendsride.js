@@ -102,7 +102,9 @@ async function body(t, pages) {
   await B.game(`(ctx.phone && ctx.phone.isOpen && ctx.phone.closePhone(), true)`);
   // ── always: one ✋ → in her passenger seat ──
   await A.game(`(ctx.friends.join = "always", true)`);
-  await B.L(`(() => { const b = document.getElementById("tx_foot_hand"); if (!b) return false; const o = { bubbles: true, pointerId: 9, pointerType: "touch" }; b.dispatchEvent(new PointerEvent("pointerdown", o)); setTimeout(() => b.dispatchEvent(new PointerEvent("pointerup", o)), 60); return true; })()`);
+  // (held for a few game frames: a slow page can miss a 60 ms press between two frames)
+  const HAND = ev => `(() => { const b = document.getElementById("tx_foot_hand"); if (!b) return false; b.dispatchEvent(new PointerEvent("${ev}", { bubbles: true, pointerId: 9, pointerType: "touch" })); return true; })()`;
+  await B.L(HAND("pointerdown")); await B.frames(4); await B.L(HAND("pointerup"));
   const rode = await B.until(`ctx.party.active && ctx.openworld && !!ctx.openworld.riding`, "B: riding with A (always)", 120000);
   t.check("A = always: one ✋ → B is in A's group, in her passenger seat (no phone, no menu)", rode && (await B.game(`ctx.party.players.length`)) === 2);
   t.check("…and the phone never opened", !(await B.game(`!!(ctx.phone && ctx.phone.isOpen)`)));
