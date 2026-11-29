@@ -94,24 +94,25 @@ export function makeVehicles(G, scene) {
     V.isShared = () => { if (KERB.force != null) return !!KERB.force; try { return worldShared(); } catch (e) { return false; } };
     const nowS = () => (KERB.force ? (KERB.t != null ? KERB.t : 1.7e9 + (ctx.time || 0)) : worldClock());      // (forced: tests, on GAME time)
     const schedOf = (c, t) => (c.kind === "taxi" ? sched.taxi(c.i, t) : sched.shuttle(c.i, t));
-    const sgn = vv => { const d = (((vv - vS + Lv / 2) % Lv) + Lv) % Lv; return d - Lv / 2; };      // (signed m from the shuttle stand)
-    // a lapping taxi passes the shuttle stand in the middle lane (a shuttle may be standing there)
-    const latS = (c, vv, lapping) => c.kind === "taxi" ? (lapping ? -3.5 * Math.min(smooth01((sgn(vv) + 34) / 12), smooth01((18 - sgn(vv)) / 12)) : 0) + (c.side || 0) : lat(c, vv);
+    // (shared: the lanes keep the schedules apart — the taxis in the kerb lane, the shuttles in the middle lane all the
+    //  way round, double-parked at their stand: a lapping taxi never meets a shuttle)
+    const latS = c => Math.max(-3.5, (c.kind === "taxi" ? 0 : -3.5) + (c.side || 0));
     function poseAt(c, v, lapping, out) {
         loopAt(VL, v, _b);
-        const vv = ((v % Lv) + Lv) % Lv, la = Math.max(-3.5, c.kind === "taxi" ? latS(c, vv, lapping) : lat0(c, vv) + (c.side || 0));
+        const la = latS(c);
         out.x = _b.x - _b.tz * la; out.z = _b.z + _b.tx * la; out.h = Math.atan2(_b.tx, _b.tz);
         return out;
     }
     /** Pure: every vehicle's shared pose at world time t (s) → [[kind, i, x·10, z·10]] (the two-stranger test compares). */
-    V.sharedAt = t => cars.map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return [c.kind, c.i, Math.round(o.x * 10), Math.round(o.z * 10)]; });
-    /** How far each live vehicle is from its shared place right now (m). */
-    V.drift = () => { const t = nowS(); return cars.filter(c => !c.lifted && !c.gone && !c.hit).map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return +Math.hypot(o.x - c.x, o.z - c.z).toFixed(2); }); };
+    V.sharedAt = t => cars.slice().sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : a.i - b.i)).map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return [c.kind, c.i, Math.round(o.x * 10), Math.round(o.z * 10)]; });
+    /** How far each live vehicle is from its shared place, as of its last update (m). */
+    V.drift = () => { const t = KS.t != null ? KS.t : nowS(); return cars.filter(c => !c.lifted && !c.gone && !c.hit).map(c => { const P = schedOf(c, t), o = poseAt({ kind: c.kind, i: c.i, side: 0 }, P.v, P.lap, {}); return +Math.hypot(o.x - c.x, o.z - c.z).toFixed(2); }); };
     function updateShared(dt) {
-        const t = nowS();
+        const t = nowS(), dtc = Math.max(0, Math.min(2, KS.t != null ? t - KS.t : dt));     // (the clock's step: a slow frame moves them as far)
+        KS.t = t;
         if (!KS.on) {          // (first shared frame: everyone onto the clock's place)
             KS.on = true;
-            for (const c of cars) { const P = schedOf(c, t); c.v = P.v; c.speed = P.sp; c.lag = 0; c.atStop = null; c.wait = 0; c.lastStop = null; c.shStop = P.stop; }
+            for (const c of cars) { const P = schedOf(c, t); c.v = P.v; c.pv = P.v; c.speed = P.sp; c.lag = 0; c.atStop = null; c.wait = 0; c.lastStop = null; c.shStop = P.stop; }
         }
         const lp = luluPos();
         const still = ctx.car && !onFoot() && ctx.car.speed < 0.6 ? ctx.car.pos : null;
@@ -119,21 +120,26 @@ export function makeVehicles(G, scene) {
             const P = schedOf(c, t);
             if (c.shStop && !P.stop) { V.stats.stops++; if (c.kind === "taxi") V.stats.taxisOut++; }
             c.shStop = P.stop; c.lapping = P.lap;
-            if (c.hit) { tickHit(c, dt); c.lag = P.v - c.v; continue; }
-            if (c.lifted || c.gone) { c.speed = 0; c.lag = P.v - c.v; continue; }
+            const adv = c.pv != null ? Math.max(0, P.v - c.pv) : 0;           // (how far the clock moved it since last frame)
+            c.pv = P.v;
+            if (c.hit) { tickHit(c, dt); c.lag = (c.lag || 0) + adv; continue; }
+            if (c.lifted || c.gone) { c.speed = 0; c.lag = (c.lag || 0) + adv; continue; }
             const vv = ((c.v % Lv) + Lv) % Lv;
             // this screen's reasons to hold back (the loop's own, as before): the one ahead, her, her parked car, a cop
             let cap = Infinity, gap = 1e9;
             for (const o of cars) {
                 if (o === c || o.gone) continue;
+                // (two of a kind both on the clock are spaced by the schedule itself: only a local hold-up — a lag, a knock,
+                //  a stand-in — or a taxi meeting a shuttle needs a gap here)
+                if (o.kind === c.kind && !o.hit && !o.lifted && (o.lag || 0) < 0.3 && (c.lag || 0) < 0.3) continue;
                 const d = (((o.v - c.v) % Lv) + Lv) % Lv;
                 if (d <= 0 || d > 60) continue;
-                if (Math.abs(latS(o, ((o.v % Lv) + Lv) % Lv, o.lapping) - latS(c, vv, c.lapping)) > 2) continue;
+                if (Math.abs(latS(o) - latS(c)) > 2) continue;
                 gap = Math.min(gap, d - (o.len + c.len) / 2);
             }
             if (gap < 9) cap = Math.max(0, (gap - 2.2) * 1.2);
             loopAt(VL, c.v, _a);
-            const l0 = latS(c, vv, c.lapping), px = _a.x - _a.tz * l0, pz = _a.z + _a.tx * l0;
+            const l0 = latS(c), px = _a.x - _a.tz * l0, pz = _a.z + _a.tx * l0;
             const block = (x, z, far = 0) => { const dx = x - px, dz = z - pz, lon = dx * _a.tx + dz * _a.tz, la = -dx * _a.tz + dz * _a.tx; return lon > 0 && lon < VEH.yieldLon + c.len / 2 + far && Math.abs(la) < VEH.yieldLat; };
             let parked = false;
             if (still && block(still.x, still.z, 22)) parked = true;
@@ -145,17 +151,20 @@ export function makeVehicles(G, scene) {
             for (const tc of ctx.traffic ? ctx.traffic.cars : []) if (tc.data && tc.data.law && block(tc.x, tc.z)) cap = 0;
             for (const o of cars) if (o.hit && o !== c && block(o.x, o.z, 4)) cap = 0;
             if (c.hold != null) cap = Math.min(cap, c.hold);
-            // on the clock's place unless something here holds it back; a lag catches up (≤ KERB.catchUp m/s faster)
-            let lag = P.v - c.v;
-            if (lag > Lv * 2 || lag < -1) { c.v = P.v; lag = 0; }          // (a long hold-up or a clock jump: back on the clock)
-            if (cap >= P.sp && lag < 0.05) { c.v = P.v; c.speed = P.sp; }
+            // on the clock's place unless something here holds it back; a lag catches up (≤ KERB.catchUp m/s faster).
+            // The lag is the state (the clock's step in, what it drove out), so a slow frame — a tab in the background —
+            // doesn't leave it behind
+            let lag = c.lag || 0;
+            if (lag > Lv * 2) lag = 0;                                     // (a very long hold-up: back on the clock)
+            if (cap >= P.sp && lag < 0.05) { lag = 0; c.speed = P.sp; }
             else {
                 const want = Math.min(cap, P.sp + Math.min(KERB.catchUp, lag * 0.8));
-                c.speed += Math.max(-6 * dt, Math.min(2.2 * dt, want - c.speed));
+                c.speed += Math.max(-6 * dtc, Math.min(2.2 * dtc, want - c.speed));
                 if (c.speed < 0) c.speed = 0;
-                c.v = Math.min(P.v, c.v + c.speed * dt);
+                lag = Math.max(0, lag + adv - c.speed * dtc);
             }
-            c.lag = P.v - c.v;
+            c.lag = lag;
+            c.v = P.v - lag;
             c.atStop = P.stop && c.lag < 0.5 ? P.stop : null;
             const o = poseAt(c, c.v, c.lapping, _w);
             c.x = o.x; c.z = o.z; c.h = o.h;
@@ -168,7 +177,7 @@ export function makeVehicles(G, scene) {
     V.update = (dt, active) => {
         if (!active) return;
         if (V.isShared()) { updateShared(dt); return; }
-        KS.on = false;
+        KS.on = false; KS.t = null;
         const lp = luluPos();
         cars.sort((a, b) => ((a.v % Lv) + Lv) % Lv - ((b.v % Lv) + Lv) % Lv);
         for (let k = 0; k < cars.length; k++) {
@@ -269,7 +278,7 @@ export function makeVehicles(G, scene) {
             // ease back onto its loop pose (it's stopped: its place round the loop hasn't moved)
             H.rec = Math.min(1, H.rec + dt / KERB_HIT.back);
             loopAt(VL, c.v, _b);
-            const la = lat(c, ((c.v % Lv) + Lv) % Lv), tx = _b.x - _b.tz * la, tz = _b.z + _b.tx * la, th = Math.atan2(_b.tx, _b.tz);
+            const la = KS.on ? latS(c) : lat(c, ((c.v % Lv) + Lv) % Lv), tx = _b.x - _b.tz * la, tz = _b.z + _b.tx * la, th = Math.atan2(_b.tx, _b.tz);
             const k = smooth01(H.rec);
             let dh = th - H.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
             c.x = H.x + (tx - H.x) * k; c.z = H.z + (tz - H.z) * k; c.h = H.h + dh * k;
