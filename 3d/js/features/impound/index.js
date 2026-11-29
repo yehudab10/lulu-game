@@ -29,21 +29,29 @@ import * as H from "../../hud.js";
 import { kerbAt } from "../places/out.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CONTACT_EXTRAS } from "../cityhall/pay.js";
-import { ID, FEE, CHARGE, L } from "./data.js";
+import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
+import { registerTow } from "./tow.js";
+import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
 import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
 import { SKINS } from "../../car.js";
 import { lapPlaces } from "../world/lapmap.js";
 
-export const SAVE = store(ID, { paid: 0, breakDay: "", breaks: 0, clean: 0, slip: null });
+export const SAVE = store(ID, { paid: 0, breakDay: "", breaks: 0, clean: 0, slip: null, bring: null });
 /** Per run: where her car is held + whether the release is paid. */
 export const IM = { held: null, released: false, log: [], chip: null, chipTxt: "", pinRm: null };
 export function log(ev, d = {}) { IM.log.push(Object.assign({ ev, t: +ctx.time.toFixed(2) }, d)); if (IM.log.length > 60) IM.log.shift(); emit("impound:" + ev, d); }
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const carName = k => (k && SKINS[k] ? SKINS[k].name : "car");
 const inTown = () => !!(ctx.town && ctx.town.active);
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.state === "footRun");
 export const fee = () => (IM.held && IM.held.why === "tow" ? TOW_FEE : SAVE.paid > 0 ? FEE.normal : FEE.first);
+/** The release of car `key` (a tow: TOW_FEE; an arrest: the first-time / normal price). */
+export function feeFor(key) {
+    const r = key && ctx.cars && ctx.cars.where ? ctx.cars.where(key) : null;
+    return r && r.why === "tow" ? TOW_FEE : SAVE.paid > 0 ? FEE.normal : FEE.first;
+}
 /** features/cars keeps where every car is: then the impound holds whichever cars ctx.cars says (any number, kept across
  *  runs and reloads — no auto-return), a paid slip is saved per car, and a tow (not an arrest) costs TOW_FEE. */
 const carsOn = () => !!(ctx.cars && ctx.cars.held && ctx.enabled("cars"));
@@ -93,8 +101,8 @@ on("town:leave", () => breakReset());
 on("state", ({ to }) => { if (!carsOn() && IM.held && to === "playing" && ctx.foot && !ctx.foot.active && ctx.foot.ownCar !== "gone") { IM.held = null; IM.released = false; } });
 
 // ── paying ────────────────────────────────────────────────────────────────
-/** Pay the release (where: gate | cityhall | phone). → "paid" | "broke" | "none" (nothing held / already paid). */
-export function pay(where) {
+/** Pay the release (where: gate | cityhall | phone | map; bring: Tuvia brings it to her). → "paid" | "broke" | "none". */
+export function pay(where, bring = false) {
     if (!IM.held || IM.released) return "none";
     const f = fee();
     if (wallet.coins < f || !wallet.spend(f)) { log("broke", { where, fee: f, have: wallet.coins }); return "broke"; }
@@ -103,9 +111,57 @@ export function pay(where) {
     if (IM.held.why !== "tow") SAVE.paid++;
     saveSoon();
     emit("stat", { id: "impoundPaid", n: 1 });
-    log("paid", { where, fee: f });
+    log("paid", { where, fee: f, bring: !!bring });
+    if (bring && carsOn() && IM.held.key) orderBring(IM.held.key);
     return "paid";
 }
+/** Pay for car `key` (the 📱 Map's row names it — it may not be the one IM.held picked). */
+export function payFor(key, where, bring = true) {
+    if (!carsOn()) return pay(where, bring);
+    const r = ctx.cars.where(key);
+    if (!r || r.kind !== "impound") return "none";
+    if (SAVE.slip === key) { if (bring && SAVE.bring !== key) orderBring(key); return "none"; }
+    IM.held = { town: r.town, key, why: r.why || "arrest", at: ctx.time }; IM.released = false;
+    return pay(where, bring);
+}
+
+// ── 🚛 "Bring it to me" (bring.js + tow.js: Tuvia's truck brings the paid-for car to where she is) ──
+function orderBring(key) {
+    SAVE.bring = key; SAVE.slip = key; saveSoon();
+    BRG.due = null; BRG.away = false;
+    log("order", { key });
+}
+/** The car is down beside her: nothing held any more (its lot shows no car), the slip + the order spent. */
+function delivered(key) {
+    if (SAVE.bring === key) SAVE.bring = null;
+    if (SAVE.slip === key) SAVE.slip = null;
+    saveSoon();
+    if (IM.held && IM.held.key === key) { IM.held = null; IM.released = false; }
+    try { if (ctx.civic && ctx.civic.impound && carObj() && !(ctx.cars.held(hereKey()))) ctx.civic.impound.show(false); } catch (e) { /* no lot here */ }
+    emit("stat", { id: "impoundDelivered", n: 1 });
+    log("delivered", { key });
+}
+/** Where car `key` is and what to do, in one line (the Map, the objective line, the lot, City Hall, 📞 — the same words). */
+export function whereLine(key, short = false) {
+    const r = key && ctx.cars && ctx.cars.where ? ctx.cars.where(key) : IM.held;
+    if (!r) return "";
+    if (SAVE.bring && SAVE.bring === key) return TL.comingRow;
+    const sk = key && SKINS[key], car = sk ? sk.name : "Your car";
+    const t = String(r.town || ""), where = t.startsWith("hw:") ? yardName() : (ctx.town && ctx.town.towns && ctx.town.towns[t] ? ctx.town.towns[t].name : t);
+    return fill(short ? TL.whereShort : TL.where, { car, where, fee: feeFor(key) });
+}
+// a car of hers towed while she's near (features/cars: the 3-day rule, a no-parking spot): she SEES Tuvia hook it
+on("cars:tow", e => {
+    if (!live() || !e || !e.at || !ctx.repairs || !ctx.repairs.note || !ctx.enabled("repairs")) return;
+    // (at = it was drawn near her — features/cars builds her parked cars inside ~230 m: the truck comes for it there; the
+    //  crew scene draws when she's within the repairs engine's range, so walking back toward it she catches Tuvia at it)
+    const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+    if (!me || Math.hypot(e.at.x - me.x, e.at.z - me.z) > TOW.near) return;
+    const t = ctx.repairs.now(), since = t - 2000;
+    ctx.repairs.note({ kind: "towaway", key: `towaway:${e.key}:${Math.round(t).toString(36)}`, since, until: since + TOW.dur * 1000, at: { x: e.at.x, z: e.at.z, h: e.at.h }, data: { skin: e.key } });
+    log("towaway", { key: e.key });
+});
+on("boot", () => { try { if (ctx.repairs && ctx.repairs.add) registerTow(ctx.repairs, land); } catch (e) { console.error("[impound] tow recipes", e); } });
 
 // ── the gate (places' ✋ at the impound lot asks us first) ─────────────────
 /** The car rolls out to the kerb in front of the gate; she's beside it, on foot, ready to get in. */
@@ -122,6 +178,7 @@ export function release(how) {
     const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;
     IM.held = null; IM.released = false;
     if (SAVE.slip) { SAVE.slip = null; saveSoon(); }
+    if (SAVE.bring) { SAVE.bring = null; cancelBring(); }      // (Tuvia was on his way: she collected it herself after all)
     log("release", { how, ok });
     emit("stat", { id: how === "breakin" ? "impoundBreakOuts" : "impoundReleases", n: 1 });
     return ok;
@@ -145,10 +202,14 @@ export const gateLabel = () => (live() && heldHere() ? (IM.released ? L.gateRead
 addWindowHook("permits", async (rt, who, name) => {
     if (!IM.held || IM.released) return false;
     const f = fee(), o = { emoji: "📝", person: who };
-    const i = await rt.choose(name, fill(L.winAsk, { fee: f }), [fill(L.winYes, { fee: f }), L.winNo], o);
-    if (rt.disposed || i !== 0) return true;
-    const r = pay("cityhall");
-    await rt.say(name, r === "paid" ? L.winDone : brokeLine(), o);
+    // (the choice is one plain line at the moment she pays — "bring it to me" first; ci/towhome)
+    const bringOk = carsOn() && !!IM.held.key;
+    const opt = bringOk ? [`${fill(L.winYes, { fee: f })} · ${TL.bring}`, `${fill(L.winYes, { fee: f })} · ${TL.collect}`, L.winNo] : [fill(L.winYes, { fee: f }), L.winNo];
+    const i = await rt.choose(name, bringOk ? `${fill(L.winAsk, { fee: f })} ${whereLine(IM.held.key)}` : fill(L.winAsk, { fee: f }), opt, o);
+    if (rt.disposed || i === opt.length - 1 || i < 0) return true;
+    const car = IM.held.key && SKINS[IM.held.key] ? SKINS[IM.held.key].name : "car";
+    const r = pay("cityhall", bringOk && i === 0);
+    await rt.say(name, r === "paid" ? (bringOk && i === 0 ? fill(TL.paidBring, { car }) : L.winDone) : brokeLine(), o);
     return true;
 }, 30);
 
@@ -156,20 +217,29 @@ addWindowHook("permits", async (rt, who, name) => {
 const PH = { armed: false };
 CONTACT_EXTRAS.push({
     html() {
+        if (SAVE.bring) return `<p class="lp-note">${fill(TL.coming, { car: carName(SAVE.bring) })}</p>`;
         if (!IM.held || IM.released) return IM.released ? `<p class="lp-note">${L.phoneDone}</p>` : "";
-        const f = fee();
-        return `<button class="btn lp-row" id="imPay"><span class="lp-av">🚗</span><span class="lp-tx"><b>${PH.armed ? fill(L.phoneArm, { fee: f }) : L.phoneRow}</b><small>${fill(L.phoneSub, { fee: f })}</small></span></button>`;
+        const f = fee(), bringOk = carsOn() && !!IM.held.key;
+        // (ci/towhome: the same one line as the Map; two taps = pay + Tuvia brings it; the small row under it = collect)
+        const sub = bringOk ? whereLine(IM.held.key) : fill(L.phoneSub, { fee: f });
+        return `<button class="btn lp-row" id="imPay"><span class="lp-av">🚗</span><span class="lp-tx"><b>${PH.armed ? fill(bringOk ? TL.phoneBring : L.phoneArm, { fee: f }) : L.phoneRow}</b><small>${sub}</small></span></button>`
+            + (bringOk && PH.armed ? `<button class="btn lp-row im-collect" id="imCollect"><span class="lp-tx"><small>${TL.phoneCollect}</small></span></button>` : "");
     },
     bind(el, rerender) {
         const b = el.querySelector("#imPay");
         if (!b) return;
+        const go = bring => {
+            PH.armed = false;
+            const r = pay("phone", bring && carsOn());
+            if (r === "broke") { const p = el.querySelector("#imPay small"); if (p) p.textContent = brokeLine(); return; }
+            if (r === "paid" && !(bring && carsOn())) { try { if (ctx.phone && ctx.phone.inbox) ctx.phone.inbox.post({ from: "City Hall", emoji: "🏛️", color: "#455A64", msg: L.phoneDone, thread: "City Hall", need: true }); } catch (e) { /* no phone */ } }
+            rerender();
+        };
+        const c = el.querySelector("#imCollect");
+        if (c) c.addEventListener("click", () => go(false));
         b.addEventListener("click", () => {
             if (!PH.armed) { PH.armed = true; rerender(); const nb = el.querySelector("#imPay"); if (nb) nb.focus(); return; }
-            PH.armed = false;
-            const r = pay("phone");
-            if (r === "broke") { const p = el.querySelector("#imPay small"); if (p) p.textContent = brokeLine(); return; }
-            try { if (r === "paid" && ctx.phone && ctx.phone.inbox) ctx.phone.inbox.post({ from: "City Hall", emoji: "🏛️", color: "#455A64", msg: L.phoneDone, thread: "City Hall", need: true }); } catch (e) { /* no phone */ }
-            rerender();
+            go(true);
         });
     },
 });
@@ -187,8 +257,15 @@ function yardName() {
 }
 // ── the objective line's lowest slot + the 📱 Map (ctx.pins, when ci/hud has it) ──
 function chipTick() {
-    const want = !!IM.held && !ctx.dialogOpen && (ctx.state === "footRun" || ctx.state === "playing");
-    const txt = !want ? "" : IM.released ? `${L.chipReady}<small>${L.chipReadySub}</small>` : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}</small>`;
+    // (ci/towhome: on foot with her car impounded — the one line, "pay and Tuvia brings it"; a delivery on its way also
+    //  while she drives — "get out anywhere")
+    const coming = !!SAVE.bring && carsOn();
+    const want = !ctx.dialogOpen && (coming ? (ctx.state === "footRun" || ctx.state === "playing") : !!IM.held && ctx.state === "footRun");
+    const bringOk = carsOn() && IM.held && IM.held.key;
+    const txt = !want ? "" : coming ? `${fill(TL.coming, { car: carName(SAVE.bring) })}<small>${ctx.state === "footRun" ? TL.comingSub : TL.comingDrive}</small>`
+        : IM.released ? `${L.chipReady}<small>${L.chipReadySub}</small>`
+        : bringOk ? `${L.chip}<small>${whereLine(IM.held.key, true)}</small>`
+        : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}</small>`;
     if (!IM.chip && want) {
         IM.chip = document.createElement("div"); IM.chip.className = "day-chip impound-chip";
         H.hudSlot("left").appendChild(IM.chip);
@@ -206,7 +283,11 @@ function chipTick() {
     } catch (e) { /* no pins */ }
 }
 let acc = 0;
-hook("hud", dt => { if ((acc += dt) < 0.25) return; acc = 0; try { syncHeld(); chipTick(); } catch (e) { console.error("[impound] chip", e); } });
+hook("hud", dt => {
+    if ((acc += dt) < 0.25) return; acc = 0;
+    try { syncHeld(); chipTick(); } catch (e) { console.error("[impound] chip", e); }
+    try { if (live() && carsOn()) { if (SAVE.bring && (ctx.cars.where(SAVE.bring) || {}).kind !== "impound") { SAVE.bring = null; saveSoon(); cancelBring(); } bringTick(SAVE.bring, { done: delivered }); } } catch (e) { console.error("[impound] bring", e); }
+});
 on("state", ({ to }) => { if (to === "footRun" || to === "playing") return; if (IM.chip && IM.chipTxt) { IM.chipTxt = ""; IM.chip.innerHTML = ""; IM.chip.classList.add("hidden"); } });
 
 // ── the break-in's per-frame tick (on foot, in the town that holds her car) ──
@@ -217,7 +298,11 @@ ctx.impound = {
     get held() { return IM.held ? Object.assign({}, IM.held) : null; },
     get released() { return IM.released; },
     fee, pay, gate, gateLabel, release,
+    /** 🚛 ci/towhome: the car Tuvia's bringing her (its key) · a car's release · pay for car `key` (+ have it brought) ·
+     *  the one line "where it is + what to do" · start the truck now (tests) · where the car would go down (tests). */
+    get bringing() { return SAVE.bring || null; },
+    feeFor, payFor, whereLine, stage, dropSpot,
     /** The break-in (breakin.js): the loose panel's spot (world) · start it now (tests). */
     panel: panelSpot, breakIn: startBreakIn,
-    debug: { IM, SAVE, BR, get log() { return IM.log; } },
+    debug: { IM, SAVE, BR, BRG, get log() { return IM.log; } },
 };
