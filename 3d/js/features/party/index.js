@@ -920,8 +920,9 @@ function holdCtl(dt, speed, pullOver = false) {
     //  APPROACHES its target — aimed at the line itself she crept at 3 m/s a centimetre short of it for ever; partyworld)
     const side = car.d < 0 ? -1 : 1, edge = side * T.SHOULDER_D;
     if (pullOver && Math.abs(car.d) < T.SHOULDER_D - 0.9 && car.vF > -0.2) {
-        const c = autoDrive(dt, side * (T.SHOULDER_D + 0.3), Math.max(3, Math.min(car.speed, 16)));
-        if (car.speed > 4) { c.throttle = 0; c.brake = car.vF > 0.6 ? 0.6 : 0; }
+        // (keeps ~5–6 m/s while she steers over: at a crawl the lane change took longer than a phone check — partyworld)
+        const c = autoDrive(dt, side * (T.SHOULDER_D + 0.3), Math.max(5, Math.min(car.speed, 16)));
+        if (car.speed > 6) { c.throttle = 0; c.brake = car.vF > 0.6 ? 0.6 : 0; }
         return c;
     }
     const c = autoDrive(dt, pullOver ? edge : car.d > 3.5 ? 5.25 : car.d < -3.5 ? -5.25 : car.d < 0 ? -1.75 : 1.75, speed);

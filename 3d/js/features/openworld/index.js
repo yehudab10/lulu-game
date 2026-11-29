@@ -310,9 +310,10 @@ function findFriend(A) {
             const n = ctx.world.highway ? ctx.world.highway.nearest(x, z, ctx.car.s, {}) : ctx.world.road.nearest(x, z, ctx.car.s, {});
             return { uid: u, zone: "", s: n.s, d: n.d, vs: 0, x: 0, z: 0, h: 0, foot: true, door: { x, z } };
         }
-        // (m 7 = she's inside somewhere — a shop, a house: her last pose is where she went in; the joiner lands there on foot)
-        if (!p || !p.samples || !p.samples.length || (A && p.aid !== A.id) || ((p.m < 2 || p.m > 4) && p.m !== 7)) continue;
-        const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || p.m === 7;
+        // (m 7 WITHOUT a door = away on a screen — a game's results, a cutscene: not a place to land — the join waits for her.
+        //  Counting it as "on foot" put a joiner on her feet next to a friend about to drive off — partyworld's town cars)
+        if (!p || !p.samples || !p.samples.length || (A && p.aid !== A.id) || p.m < 2 || p.m > 4) continue;
+        const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f));
         if (z) return { uid: u, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, s: 0, d: 0, vs: 0, foot };
         return { uid: u, zone: "", s: sm.s, d: sm.d, vs: sm.vs, x: 0, z: 0, h: 0, foot };
     }
@@ -383,7 +384,7 @@ function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 
 function warpToFriend(uid, quiet = false) {
     const p = roam() && members().includes(uid) ? ctx.party.peer(uid) : null;
     if (!p || !p.samples || !p.samples.length) { H.toast("📶 Can't see where they are yet", "red"); return false; }
-    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || p.m === 7;   // (7: indoors)
+    const sm = p.samples[p.samples.length - 1], z = zoneOfPeer(p), foot = !!(p.x && Array.isArray(p.x.f)) || (p.m === 7 && !!(p.x && Array.isArray(p.x.at)));   // (7 + a door: indoors)
     const t = z ? { uid, zone: z, ex: (p.x && p.x.ex) || 0, x: -sm.d, z: sm.s - OFF, h: sm.yaw, foot } : { uid, zone: "", s: sm.s, d: sm.d, foot };
     // (ci/friendsfix: from on foot / a room too — it waits for her to be out of the room, ≤ 8 s)
     const said = () => { if (!quiet) { H.toast(`🚀 Caught up with ${nameOf(uid)}!`, "pink"); emit("stat", { id: "owWarps", n: 1 }); } };
