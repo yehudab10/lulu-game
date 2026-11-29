@@ -19,6 +19,7 @@ module.exports = {
       m.traverse(o => { if (o.isMesh) { tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.material.name === "Body" && /LuluCar_body/.test(o.parent.name + o.name)) body = true; } });
       return { w: c.wheels.length, f: c.wheels.filter(w => w.front).length, sw: !!c.steeringWheel, tl: c.taillights.length, a: Object.keys(c.anchors).length, d: !!c.driver, ws: !!m.getObjectByName("ws"), body, tris }; })()`);
     t.check("her improved car by default, every hook there", car.tris > 20000 && car.w === 4 && car.f === 2 && car.sw && car.tl >= 1 && car.a === 9 && car.d && car.ws && car.body, JSON.stringify(car));
+    t.check("ctx.carBuild.extraTris(): what the town tests allow for her car (HIGH: the full build's ~17.5k over today's)", (n => n > 15000 && n < 20000)(await g(`ctx.carBuild.extraTris()`)), String(await g(`ctx.carBuild.extraTris()`)));
     await g(`(ctx.car.setSkin("red"), true)`);
     t.check("…a repaint recolours it", await g(`(() => { let c = null; ctx.car.model.traverse(o => { if (o.isMesh && o.material.name === "Body") c = o.material.color.getHexString(); }); return c === "f44336"; })()`));
     await g(`ctx.foot.start("droveOff")`);
@@ -104,6 +105,6 @@ module.exports = {
     await g(`ctx.foot.start("droveOff")`);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000)) return;
     t.check("…today's Lulu on foot", await g(`!ctx.foot.debug.F.lulu.look`));
-    t.check("…and today's car (lulu_car: < 20k triangles in the scene)", await g(`(() => { let n = 0; ctx.car.model.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n < 20000 && ctx.carBuild.pick(true) === "base"; })()`));
+    t.check("…and today's car (lulu_car: < 20k triangles in the scene)", await g(`(() => { let n = 0; ctx.car.model.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n < 20000 && ctx.carBuild.pick(true) === "base" && ctx.carBuild.extraTris() === 0; })()`));
   },
 };

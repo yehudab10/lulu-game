@@ -30,7 +30,21 @@ export function pick(driven) {
     if (tier === "medium") return driven ? "full" : "lite";
     return driven ? "lite" : "base";
 }
-ctx.carBuild = { pick, get on() { return CARS.live; } };
+const TRIS = new Map();
+function tris(m) {
+    if (!m) return 0;
+    if (!TRIS.has(m)) { let n = 0; m.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); TRIS.set(m, n); }
+    return TRIS.get(m);
+}
+/** How many more triangles the build drawn for the car she drives has than today's lulu_car (0 when it IS today's) — the
+ *  allowance the town tests add to their scene ceilings, so the town's own budget stays exactly as strict. */
+function extraTris() {
+    const b = pick(true);
+    if (b === "base" || !real) return 0;
+    const m = b === "full" ? (models.luluCarFull || models.luluCarLite) : (models.luluCarLite || models.luluCarFull);
+    return Math.max(0, Math.round(tris(m) - tris(real)));
+}
+ctx.carBuild = { pick, extraTris, get on() { return CARS.live; } };
 
 if (!OFF) {
     registerModels({ luluCarFull: "lulu_car_full", luluCarLite: "lulu_car_lite" }, { preload: true });
