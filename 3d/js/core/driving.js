@@ -295,8 +295,9 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     // the kerb to get out no longer backs her up the street — ci/crimefix); a fresh press from a standstill reverses at once
     if (controlsOn && !ctlOverride) {
         const L = BRAKE_LATCH;
+        const vf = car.vx * Math.sin(car.h) + car.vz * Math.cos(car.h);      // (her forward speed NOW — car.vF is the last step's)
         if (ctl.brake > 0.1) {
-            if (car.vF > 0.6) { L.on = true; L.t = 0; }
+            if (vf > 0.6) { L.on = true; L.t = 0; }
             else if (L.on) { L.t += dt; if (L.t < BRAKE_STOP) ctl.hold = true; else L.on = false; }
         } else L.on = false;
     }
