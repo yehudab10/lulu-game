@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
+        text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "safes", date: "2026-11-29", kind: "big", emoji: "🔐", title: "Some houses keep a safe",
