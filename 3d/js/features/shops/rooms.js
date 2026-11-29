@@ -122,6 +122,12 @@ function build(rt, kind) {
     rt.hot({ id: "eater", x: -3.4 + 0.2, z: 2.3, who: "eater", r: 1.2, label: `💬 Talk to the ${R.eater.name.toLowerCase()}`,
         action: () => rt.bubble(EATER(), rt.byId.eater.p.obj, 3) });
     rt.hot({ id: "wall", x: 4.0, z: -2.4, r: 1.1, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3) });
+    // ✋ the free chairs at the tables (ci/roomuse — features/usables: sit, her pose, friends see her sitting; the eater's is his)
+    if (ctx.usables && ctx.usables.attach) for (const [x, z] of [[-3.4, 1.2], [-0.8, 1.9], [1.6, 0.9]]) for (const sd of [-1, 1]) {
+        if (x === -3.4 && sd === 1) continue;
+        const cxs = x + sd * 0.85;
+        ctx.usables.attach(rt, { id: `chair${x}${sd > 0 ? "R" : "L"}`, kind: "sit", what: "chair", x: x + sd * 1.45, z, r: 0.65, seat: { x: cxs, z, ry: sd > 0 ? -Math.PI / 2 : Math.PI / 2 } });
+    }
     // (the wall of fame / the tzedakah box)
     const fame = canvasPlane(rt.set, 1.4, 1.0, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6D4C41"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); drawLines(g, R.wall2.sign, w / 2, h / 2, Math.round(h / 5), "#4E342E"); }, { px: 256 });
     rt.add(fame.mesh); fame.mesh.position.set(W / 2 - 0.08, 1.7, -2.4); fame.mesh.rotation.y = -Math.PI / 2;

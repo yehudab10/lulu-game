@@ -358,6 +358,8 @@ export default defineInterior({
         } });
         rt.hot({ id: "confess", spot: "confess", r: 1.3, label: "🙊 Step into the confession box", action: rt => rt.say("Confession box", CONFESS(), CONF_S) });
         rt.hot({ id: "fan", spot: "fan", r: 0.9, label: "🌀 Look up at the ceiling fan", action: rt => rt.say("Ceiling fan", FAN(), FAN_S) });
+        // ✋ the waiting bench by the front wall (ci/roomuse — features/usables: two seats, friends see her sitting)
+        if (ctx.usables && ctx.usables.attach) for (const [k, x] of [[0, -4.6], [1, -3.4]]) ctx.usables.attach(rt, { id: "bench" + k, kind: "sit", what: "bench", x, z: 2.75, r: 0.6, seat: { x, z: 3.55, ry: Math.PI }, col: "bench" });
 
         // ── ambient precinct life ──
         rt.every(6, 12, rt => { rt.data.phoneT = rand(2, 3.5); }, { first: rand(4, 8) });
