@@ -10,6 +10,7 @@ import { SCHOOL } from "../cameras/data.js";
 import { SHOPS as STORE } from "../storefronts/data.js";
 import { parse, holyNow } from "../storefronts/hours.js";
 import { now as clock } from "../seasons/calendar.js";      // (the REAL hour: the gossip is today's schedule — the protests' hours, a new tip each real hour — not the sky's ~9-minute day that shop doors follow)
+import { hourNow } from "../../core/daytime.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const ap = h => { h = ((h % 24) + 24) % 24; const hh = Math.floor(h), mm = Math.round((h - hh) * 60), a = hh < 12 ? "am" : "pm"; return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${a}`; };
@@ -18,7 +19,7 @@ const title = s => String(s).split(" ").map(w => w.charAt(0) + w.slice(1).toLowe
 
 /** Everything true about today right now: [{ id, text }]. */
 export function facts(date = clock()) {
-    const out = [], h = date.getHours() + date.getMinutes() / 60, wd = date.getDay();
+    const gh = hourNow(), out = [], h = gh != null ? gh : date.getHours() + date.getMinutes() / 60, wd = date.getDay();   // (the hour of day: the game's — core/daytime.js; the day: real)
     const holy = holyNow();
     const C = ctx.cityhall;
     const add = (id, text) => { if (text) out.push({ id, text }); };

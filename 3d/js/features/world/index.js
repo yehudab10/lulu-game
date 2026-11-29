@@ -40,21 +40,14 @@ import { placesApi, reservePlaces } from "./places.js";
 import { openFamilyMap } from "./map.js";
 import "./lapsigns.js";        // 🌍 ci/onemap: real distances on the highway's boards
 import "./uturn.js";           // ↺ ci/twoway: a painted U-turn crossover before each exit, for drivers coming down the lap
+import { clockFor } from "../../core/daytime.js";
 
 registerModels({ world_home: "world_home" }, { preload: true });
 registerModels({ world_gas: "world_gas", world_lookout: "world_lookout" });
 
-// ── the device's local time → the atmos day clock (0 morning · .18 noon · .41 golden · .7 night · .9 dawn) ──
-const CLOCK = [[7, 0.03], [9.5, 0.09], [12.5, 0.18], [16, 0.31], [18.3, 0.41], [19.3, 0.48], [20, 0.535], [21, 0.6], [28.5, 0.83], [29.6, 0.9], [30.3, 0.95], [31, 1.03]];
-export function localClock(date = new Date()) {
-    let h = date.getHours() + date.getMinutes() / 60;
-    if (h < 7) h += 24;
-    for (let i = 0; i < CLOCK.length - 1; i++) {
-        const [a, ca] = CLOCK[i], [b, cb] = CLOCK[i + 1];
-        if (h >= a && h <= b) return ((ca + (cb - ca) * (h - a) / (b - a)) % 1 + 1) % 1;
-    }
-    return 0.03;
-}
+// ── the device's local time → the atmos day clock: the game's one hour formula (core/daytime.js clockFor — the 📱, the
+//    shop doors and the households read the same hour off the sky) ──
+export function localClock(date = new Date()) { return clockFor(date.getHours() + date.getMinutes() / 60); }
 let clockOverride = null;
 
 on("boot", () => {

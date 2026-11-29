@@ -141,6 +141,15 @@ async function body(t, pages) {
   const r = await B.L(`import("./js/features/together/hopfriend.js").then(m => m.rideDebug.S.near ? m.rideDebug.ride(m.rideDebug.S.near) : "none")`);
   await B.frames(20);
   t.check("A = nobody: B isn't let in (no group), she's told in one line", r === false && !(await B.game(`ctx.party.active`)), String(r));
+  // ── A on a run with its own goal (the Shabbos Rush / a Story Trip): "always" doesn't pull her out — she's busy ──
+  await A.game(`(ctx.friends.join = "always", window.__mode0 = ctx.G.mode, ctx.G.mode = "shabbos", true)`);
+  await nextToA();
+  await B.until(`/RIDE WITH/.test(${LABEL})`, "B: RIDE WITH (A on the rush)", 60000);
+  const rb = await B.L(`import("./js/features/together/hopfriend.js").then(m => m.rideDebug.S.near ? m.rideDebug.ride(m.rideDebug.S.near) : "none")`);
+  await B.frames(20);
+  t.check("A on the Shabbos Rush (her own goal): \"always\" doesn't end it — B is told she's busy, nobody joins", rb === false && !(await B.game(`ctx.party.active`)) && !(await A.game(`ctx.party.active`)) && (await A.game(`ctx.state`)) === "playing", String(rb));
+  await A.game(`(ctx.G.mode = window.__mode0, ctx.friends.join = "nobody", true)`);
+
   // ── a moving car: no RIDE ──
   await A.game(`(ctx.car.vx = Math.sin(ctx.car.h) * 15, ctx.car.vz = Math.cos(ctx.car.h) * 15, ctx.car.vF = 15, true)`);
   await A.frames(30);

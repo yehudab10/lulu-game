@@ -105,6 +105,9 @@ function goodMesh(V, g) {
     V.rt.add(m); V.goods.set(g, m);
     return m;
 }
+const HCACHE = new Map();
+/** A good's height (its model's bounding box) — for stacking a second layer. */
+function goodH(g) { if (HCACHE.has(g)) return HCACHE.get(g); const geo = goodGeo(g); if (!geo.boundingBox) geo.computeBoundingBox(); const h = geo.boundingBox.max.y - Math.min(0, geo.boundingBox.min.y); HCACHE.set(g, h); return h; }
 const slotPop = new Map();        // slot → scale 0…1 (a tween in progress)
 /** Lay the goods out from the shelf array ([{ g, n }] per slot). Slots whose count grew pop in. */
 export function layGoods(shelf, force = false) {
@@ -130,7 +133,9 @@ function writeGoods() {
         unit.updateMatrix();
         const m = goodMesh(V, x.g), k = slotPop.has(i) ? slotPop.get(i) : 1;
         for (let n = 0; n < Math.min(SHELF.perSlot, x.n); n++) {
-            const lx = -0.44 + col * 0.44 + ((n % 2) * 0.2 - 0.1), ly = V.levels[lev] + 0.025 + Math.floor(n / 2) * 0.0, lz = 0.02 + (Math.floor(n / 2) ? 0.1 : -0.06);
+            // 2 across × 2 deep, then a second layer on top (shops2: 6 a spot)
+            const row = Math.floor(n / 2) % 2, layer = Math.floor(n / 4);
+            const lx = -0.44 + col * 0.44 + ((n % 2) * 0.2 - 0.1), ly = V.levels[lev] + 0.025 + layer * (goodH(x.g) + 0.01), lz = 0.02 + (row ? 0.1 : -0.06);
             _l.compose(_v.set(lx, ly, lz), _q.setFromEuler(_e.set(0, (n * 0.37) % 0.4 - 0.2, 0)), _s.setScalar(Math.max(0.001, k)));
             _m.multiplyMatrices(unit.matrix, _l);
             if (m.count < m.instanceMatrix.count) m.setMatrixAt(m.count++, _m);

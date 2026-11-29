@@ -57,7 +57,7 @@ async function body(t, guests) {
   const cA = await A.game(`L3.wallet.coins`);
   t.check("guest: sees it as the host's shop (d.x.ps)", await A.until(`ctx.playershops.debug.SHOP_PARTY.cache.some(x => x.id === ${FJ} && x.kind === "kugel" && x.shelf[0] && x.shelf[0].n === 4)`, "the host's shop on the guest's screen", 30000));
   t.check("…not FOR LEASE for the guest", !(await A.game(`ctx.playershops.leasable().some(f => f.id === ${FJ})`)));
-  t.check("…the licence counts for both (Lakewood: 3 kugel → 2 left)", await A.game(`ctx.playershops.licencesLeft("lakewood", "kugel")`) === 2);
+  t.check("…the licence counts for both (Lakewood: 6 kugel → 5 left)", await A.game(`ctx.playershops.licencesLeft("lakewood", "kugel")`) === 5);
   await A.game(`(() => { const Fp = ctx.foot.debug.F, n = ctx.world.road.nearest(${F.ap.x}, ${F.ap.z}, Fp.s, {}); Fp.pos.set(${F.ap.x} - ${F.nx} * 0.4, 0.05, ${F.ap.z} - ${F.nz} * 0.4); Fp.s = n.s; Fp.d = n.d; ctx.foot.obj.position.copy(Fp.pos); return true; })()`);
   await A.until(`(() => { const P = ctx.playershops.debug, f = P.frontById(${FJ}); return !!(f && f.sid && /^other:/.test(P.CL.get(f.sid) || "")); })()`, "the guest's storefront ✋ follows the host's shop", 20000);
   // (the host's own front, as the storefronts ✋ labels it on the guest's screen — next door may be FOR LEASE)
