@@ -148,6 +148,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    game references) and `node scripts/sw-version.js` (the installed game's key for every model / vendor / audio /
    image file — commit `sw.json` if it changed; the Smoke workflow fails while it's stale). Run the tests for what
    you touched (§4).
+   ✨ **What's new:** when you land something a player would notice, add ONE entry to
+   `3d/js/features/whatsnew/notes.js` in the house style (its header; 3d/docs/words.md) — or mark it `secret` with a
+   teasing `hint`. Not for fixes nobody would notice; ≤ 2 entries a landing; newest first, a new unique id, today's date.
    📥 **Service worker emergency** (`/sw.js`, roadmap 46): set `"off": true` in `/sw.json` and push — every player's
    worker removes itself + its caches at their next start · one player: `?sw=off` · last resort: replace `/sw.js` with
    one that calls `skipWaiting()` on install and unregisters itself on activate (the recipe is in sw.js's header).

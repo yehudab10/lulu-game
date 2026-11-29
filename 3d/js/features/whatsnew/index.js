@@ -144,6 +144,7 @@ css("whatsnew", `
 .wn-empty { text-align: center; }
 body.tv .wn-card { max-width: 900px; } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; } body.tv .wn-ic { font-size: 36px; }
 @media (max-height: 430px) { .wn-list { max-height: 52vh; } .wn-ic { font-size: 22px; } }
+@media (max-aspect-ratio: 3/4) { .wn-list { max-height: 64vh; } }
 `);
 
 ctx.whatsnew = {
