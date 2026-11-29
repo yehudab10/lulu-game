@@ -79,9 +79,13 @@ function seasonSeats(out) {
     }
 }
 const _v = new THREE.Vector3();
+/** Drawn: the object and every parent visible (the home street hides its whole group once she's far off). */
+function drawn(o) { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }
 function homeSeats(out) {
     const h = home.house;
-    if (!h || !home.ready || !h.visible) return;
+    if (!h || !home.ready || !drawn(h)) return;
+    const P = ctx.foot && ctx.foot.pos;
+    if (P) { h.getWorldPosition(_v); if (Math.hypot(_v.x - P.x, _v.z - P.z) > 60) return; }
     // her own porch bench (assets_world.py › build_home: the deck 0.4 m up, the bench at house-local (−2.0, 5.9) facing the
     // street); she comes up from the foot of the porch steps
     h.updateMatrixWorld();
