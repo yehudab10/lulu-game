@@ -419,8 +419,12 @@ function tuviaRender(el) {
     if (S.tv.msg) h += `<p class="lp-note cars-tv-msg">${S.tv.msg}</p>`;
     h += out.length ? `<div class="lp-note">${L.rowHead}</div>` + out.map(k => `<button class="btn lp-row cars-tow" data-tow="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${S.tv.arm === k ? fill(L.rowArm, { fee }) : fill(L.rowBring, { name: nameOf(k), fee })}</b><small>${whereLine(k)}</small></span></button>`).join("")
         : `<p class="lp-empty">${L.rowNone}</p>`;
-    h += imp.map(k => `<p class="lp-note">${fill(L.rowImp, { name: nameOf(k), town: townName(rec(k).town) })}</p>`).join("");
+    // (an impounded car: the same two taps as the Map — pay the release, Tuvia brings it; ci/towhome)
+    h += imp.map(k => impoundOn() && ctx.impound.bringing !== k
+        ? `<button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(S.mapArm === k ? IL.mapArm : IL.mapBring, { fee: ctx.impound.feeFor(k) })}</b><small>${nameOf(k)}: ${whereLine(k)}</small></span></button>${S.mapMsg && S.mapMsg.k === k ? `<p class="lp-note">${S.mapMsg.t}</p>` : ""}`
+        : `<p class="lp-note">${impoundOn() ? `${nameOf(k)}: ${whereLine(k)}` : fill(L.rowImp, { name: nameOf(k), town: townName(rec(k).town) })}</p>`).join("");
     el.innerHTML = h;
+    el.querySelectorAll("[data-imbring]").forEach(b => b.addEventListener("click", () => { bringTap(b.dataset.imbring); tuviaRender(el); }));
     el.querySelectorAll("[data-tow]").forEach(b => b.addEventListener("click", () => {
         const k = b.dataset.tow;
         if (S.tv.arm !== k) { S.tv.arm = k; S.tv.msg = ""; } else { S.tv.arm = null; deliver(k); }
@@ -577,6 +581,13 @@ function impoundBtns(k) {
     return `<div class="cars-imp"><button class="btn lp-row cars-bring" data-imbring="${k}"><span class="lp-av">🚛</span><span class="lp-tx"><b>${fill(arm ? IL.mapArm : IL.mapBring, { fee })}</b>${msg}</span></button>`
         + (ctx.pins && ctx.pins.get && ctx.pins.get("impound") ? `<button class="btn lp-row cars-ping" data-imping="${k}"><span class="lp-tx"><b>${IL.mapPing}</b></span></button>` : "") + `</div>`;
 }
+/** The 🚛 Bring it to me button: the first tap arms it, the second pays + Tuvia brings it. */
+function bringTap(k, where = "tuvia") {
+    if (S.mapArm !== k) { S.mapArm = k; S.mapMsg = null; return; }
+    S.mapArm = null;
+    const r = ctx.impound.payFor(k, where, true);
+    S.mapMsg = r === "broke" ? { k, t: fill(L.rowBroke, { fee: ctx.impound.feeFor(k), have: wallet.coins }) } : null;
+}
 MAP_EXTRAS.push({
     id: "cars",
     html() {
@@ -589,16 +600,7 @@ MAP_EXTRAS.push({
         }).join("");
     },
     bind(el, api) {
-        el.querySelectorAll("[data-imbring]").forEach(b => b.addEventListener("click", () => {
-            const k = b.dataset.imbring;
-            if (S.mapArm !== k) { S.mapArm = k; S.mapMsg = null; }
-            else {
-                S.mapArm = null;
-                const r = ctx.impound.payFor(k, "map", true);
-                S.mapMsg = r === "broke" ? { k, t: fill(L.rowBroke, { fee: ctx.impound.feeFor(k), have: wallet.coins }) } : null;
-            }
-            if (api && api.refresh) api.refresh();
-        }));
+        el.querySelectorAll("[data-imbring]").forEach(b => b.addEventListener("click", () => { bringTap(b.dataset.imbring, "map"); if (api && api.refresh) api.refresh(); }));
         el.querySelectorAll("[data-imping]").forEach(b => b.addEventListener("click", () => {
             try { ctx.pins.ping("impound", { from: "cars" }); } catch (e) { /* no pins */ }
             if (api && api.close) api.close();
