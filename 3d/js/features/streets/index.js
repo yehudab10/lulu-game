@@ -28,7 +28,7 @@ import { live, need, flushCrimes, PROP_KINDS, models } from "./common.js";
 import { bot, sim } from "./lab.js";
 import { J, RIDES, BIG_CAM, force, jackSpot, currentRide, canBail, bail, bailHint, startJack, nearestCandidate, jackable } from "./jack.js";
 import { HEAT, spawnRoadblock, layStrip, puncture, repairTyres } from "./heat.js";
-import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn } from "./props.js";
+import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn, restoreProp, keepSpray, propAt } from "./props.js";
 import { PAINT, cost as paintCost, start as paintStart, garageAhead, nearestGarage, paintCar, restorePaint } from "./paint.js";
 import { CHOP, chopRequest, chopShopAhead } from "./chop.js";
 
@@ -100,6 +100,8 @@ ctx.streets = {
     get damage() { return (ctx.G && ctx.G.streetDamage) || 0; },
     /** Smash every street prop within r of (x, z) — explosions, a getaway through a market… → count. */
     smashNear,
+    /** 🔧 repairs (ci/repairs): put a smashed prop back · keep a broken hydrant spraying · a prop's spot. */
+    restoreProp, keepSpray, propAt,
     // ── 🔧 chop shop ──
     chop: { request: chopRequest, get job() { return CHOP.job; } },
     /** Test knobs: { reaction: "fist"|"yell"|"chase"|"call", jack: true (spot without the gate), bail: true } */

@@ -589,6 +589,26 @@ for drivers going down the lap (world/places, `addSign({ back: true })`, RIGHT�
 boards + "exit on the other side" boards (exits are still only taken from the up-lap side — round 2). A ping takes the
 shorter way round the lap and says the route in words (pins › `way()`, `target()`). Test `pinroute`.
 
+**🔧 A way back to normal (`features/repairs`, `ci/repairs`, 2026-11-29 — the owner: "instead of stuff randomly being
+fixed … at some point, construction workers come to fix it, etc for everything else in the world").** THE RULE: nothing
+in the world silently resets — every temporary change is a DAMAGE RECORD `{ kind, key, since, until, at, data }` and the
+right crew turns up, does the job and leaves; the thing is whole exactly at `until`. `ctx.repairs.note(rec)` takes a
+record from anywhere (the shared room-memory notes online, once they exist; the same key + a later `until` = smashed
+again: the crew stays, says its line, the clock restarts — ≤ 3 restarts / 10 min); `ctx.repairs.damage(kind, key, at,
+data)` is a feature's own local record (since = now, until = now + the recipe's `dur`: solo players get repairs too);
+`ctx.repairs.broken(key)` lets a feature rebuild the thing still broken (a chunk, a town visit); `ctx.repairs.add(kind,
+recipe)` registers a recipe (who comes, in what, where they park / stand, a few seeded lines, `near` while broken, `work`
+across the job, `fix` at until). Timing comes ONLY from the record (`times`: the crew drives in at until − lead, parks,
+walks over, works, walks back, drives off), every choice is seeded from the key — every screen with the record stages
+the same scene, 0 messages. Phones first: ONE crew scene, the nearest within 140 m; bubbles only; no colliders (a crew
+never blocks or pushes); nothing pays. Recipes (`recipes.js`): 🚒 **hydrant** (the highway's street props: sprays while
+she's near until the water department's van + a worker with a wrench come) · 📮 **prop** (a mailbox / trash can / news
+box / fence / phone booth lies there — no more shrink-out — until a city truck + two workers, one supervising, set it up;
+the fruit stand: its vendor) · 🚗 **parked** (a town car she shoved: its owner walks up and eases it back into its spot —
+in Midwood two neighbours watch; back in the merge at until) · 🍂 **leaves** (a burst raked pile: the neighbour rakes it
+again, complaining). Keys: street props `sp:<chunk>:<i>` (`streets/props.js`), parked cars `pk:<town>:<i>`
+(`town/parked.js`), leaf piles `lf:<x>:<z>` (`life/puddles.js`). Test `scripts/tests3d/repairs.js`.
+
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
