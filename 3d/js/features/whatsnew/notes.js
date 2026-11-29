@@ -15,6 +15,11 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "shop-orders", date: "2026-11-29", kind: "big", emoji: "🏪", title: "Your shop got busy",
+        text: "The wedding hall wants trays, the neighbours want rugelach, and your shelves finally look like a shop." },
+    { id: "secret-wholesale", date: "2026-11-29", kind: "secret", emoji: "📦", title: "Shop owners trade",
+        text: "ci/shops2: wholesale between players' shops (the back room's offer menu, the crate in another's shop), upgrades + looks at the keys.",
+        hint: "Shop owners have a back room deal or two. Check behind the counter." },
     { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
         text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
