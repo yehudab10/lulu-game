@@ -557,6 +557,11 @@ function lightEnter(A) {
     const first = !P.lightTry;
     if (first) { P.lightTry = performance.now(); if (ctx.traffic) ctx.traffic.config.enabled = true; NET.sendEvent("in", A.id); }
     if (ctx.state === "interior") P.lightTry = performance.now();      // (ci/friendsfix: walking out of a room first — the ~20 s start once she's out)
+    // (…but she went somewhere else on her own meanwhile — into a town, out of one: that's her answer, no late teleport back.
+    //  partyworld's town checks: a still-pending join pulled the guest out of Lakewood a few seconds after she drove in)
+    const zoneNow = ctx.openworld && typeof ctx.openworld.zone === "string" ? ctx.openworld.zone : "";
+    if (first || ctx.state === "interior") P.lightZone = zoneNow;
+    else if (zoneNow !== P.lightZone) { P.lightPending = null; P.lightTry = 0; return; }
     let done = true;
     try { done = ACTS.roam.lightJoin(A) !== false; } catch (e) { console.error("[party] join", e); }
     if (done || performance.now() - P.lightTry > 20000) { P.lightPending = null; P.lightTry = 0; }
