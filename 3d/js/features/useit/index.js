@@ -57,7 +57,7 @@ function pickSeat() {
     if (!live() || !onFoot() || U.sitting) return null;
     const P = ctx.foot.pos, fh = typeof ctx.foot.facing === "number" ? ctx.foot.facing : 0, fx = Math.sin(fh), fz = Math.cos(fh);
     let best = null, bd = TUNE.REACH;
-    for (const b of seatsNear(P.x, P.z, TUNE.REACH + 1.5)) {
+    for (const b of seatsNear(P.x, P.z, TUNE.REACH + 4.5)) {      // (a seat with its own stand point — the porch, a sukkah — can be a few metres from it)
         const fr = b.front != null ? b.front : TUNE.FRONT, sx = b.stand ? b.stand.x : b.x + Math.sin(b.rot) * fr, sz = b.stand ? b.stand.z : b.z + Math.cos(b.rot) * fr;
         const dx = sx - P.x, dz = sz - P.z, d = Math.hypot(dx, dz);
         if (d > bd) continue;
