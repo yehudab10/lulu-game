@@ -280,7 +280,7 @@ module.exports = {
       if (!await g(`ctx.town.active`) || !await jobIn("groceries", `h => h.cast.includes("mom")`)) return;
       for (let k = 0; k < 3; k++) { await hotAct("job_bag"); await t.frames(2); await hotAct("job_put"); await t.frames(2); }
       const j = await g(`${D}.room().job`);
-      t.check("🛍️ three bags door → counter: done, +8", j && j.done && j.paid === 8, JSON.stringify(j));
+      t.check("🛍️ three bags door → counter: done, +" + (await g(`ctx.homes.jobs().table.groceries.pay`)), j && j.done && j.paid === (await g(`ctx.homes.jobs().table.groceries.pay`)), JSON.stringify(j));
       await leave();
       t.check("…a favour remembered", await g(`Object.values(${D}.S.fam).some(f => f.favours >= 1)`));
     });
@@ -289,7 +289,7 @@ module.exports = {
       const ids = await g(`ctx.homes.debug.VISIT.cur.rt.hots.filter(h => /^job_look_/.test(h.id)).map(h => h.id)`);
       for (const id of ids) { if ((await g(`${D}.room().job`)).done) break; await hotAct(id); await t.frames(2); }
       const j = await g(`${D}.room().job`);
-      t.check("👓 looked in up to four places: found, +5", ids.length >= 3 && j.done && j.paid === 5, JSON.stringify(j) + " " + ids.join());
+      t.check("👓 looked in up to four places: found, +" + (await g(`ctx.homes.jobs().table.glasses.pay`)), ids.length >= 3 && j.done && j.paid === (await g(`ctx.homes.jobs().table.glasses.pay`)), JSON.stringify(j) + " " + ids.join());
       await leave();
     });
     await step("babysit", async () => {
@@ -303,7 +303,7 @@ module.exports = {
       await g(`(ctx.homes.debug.VISIT.cur.V.job.left = 0.05, ctx.homes.debug.VISIT.cur.V.job.chaos = 0, true)`);
       await t.frames(6);
       const j = await g(`${D}.room().job`);
-      t.check("…sixty seconds later, a calm house: +15", j.done && j.paid === 15, JSON.stringify(j));
+      t.check("…sixty seconds later, a calm house: +" + (await g(`ctx.homes.jobs().table.babysit.pay`)), j.done && j.paid === (await g(`ctx.homes.jobs().table.babysit.pay`)), JSON.stringify(j));
       await leave();
     });
 
