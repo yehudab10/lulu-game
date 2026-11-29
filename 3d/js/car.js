@@ -197,8 +197,13 @@ export class PlayerCar {
         } else if (this.boosting) {
             a += st.nitroAcc || 9;
         }
+        // (ctl.hold: a STOP, not a reverse — a scene / a cutscene holding her car still, or her own brake held through a
+        //  stop for a moment: the brake brings the car to rest and keeps it there. Without it "brake" from a standstill is
+        //  reverse — the bank job's cutscene held the brake for 11 s and her parked car backed away up the street; ci/crimefix)
+        let held = false;
         if (ctl.brake > 0.02) {
             if (vF > 0.6) a -= 26 * st.brake * ctl.brake;
+            else if (ctl.hold) held = true;
             else if (vF > -9) a -= 7 * ctl.brake;          // reverse
         }
         // drag: rolling + air + engine braking + grass
@@ -211,6 +216,7 @@ export class PlayerCar {
             vF = Math.abs(vF) <= dv && a === 0 ? 0 : vF - Math.sign(vF) * Math.min(dv, Math.abs(vF));
         }
         if (vF > top) vF -= (vF - top) * Math.min(1, 1.8 * dt);
+        if (held && vF <= 0.6) { vF *= Math.exp(-10 * dt); if (Math.abs(vF) < 0.05) vF = 0; }
         this.accelLong = (vF - prevVF) / dt;
 
         // ── steering ──

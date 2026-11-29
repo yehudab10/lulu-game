@@ -497,6 +497,18 @@ on("pause", e => {   // keep our overlays off the pause menu
 });
 
 // ── pulling onto the shoulder and climbing out (the 2D "EXIT" button) ────
+/** In a town: stopped at the kerb (in the parking lane, or against the kerb of a street without one) — where people get
+ *  out of cars. The highway's |d| > 6.4 is the pavement in a town: she had to mount it before "Get out" showed, and
+ *  backing on and off the kerb read as "the car reverses" (ci/crimefix). */
+const _tk = {};
+function atTownKerb(car) {
+    const T = ctx.town;
+    if (!T || !T.active || !ctx.world.road || !ctx.world.road.nearest) return false;
+    const n = ctx.world.road.nearest(car.pos.x, car.pos.z, null, _tk), st = n && n.street;
+    if (!st) return false;
+    const inner = st.parkLane ? st.park - 1.0 : 3.5 * (st.lanes || 1) - 1.0;
+    return Math.abs(n.d) >= inner;
+}
 function updateDriveOff(dt, P, controlsOn) {
     const car = ctx.car, G = ctx.G;
     // (✕ is also the gas button on a pad, so act on the prompt that was showing BEFORE this press)
@@ -507,7 +519,7 @@ function updateDriveOff(dt, P, controlsOn) {
         return;
     }
     const ok = ctx.state === "playing" && controlsOn && !chaseActive && !G.arrived && !(ctx.law && ctx.law.chasing) &&
-        Math.abs(car.d) > 6.4 && car.speed < 0.8 && input.throttle < 0.05 &&
+        (Math.abs(car.d) > 6.4 || atTownKerb(car)) && car.speed < 0.8 && input.throttle < 0.05 &&
         !(ctx.parking && ctx.parking.holdsStop && ctx.parking.holdsStop());      // (stopped in the 🅿️ START box: that's the challenge)
     driveOff.t = ok ? driveOff.t + dt : 0;
     const show = driveOff.t > 1.3;

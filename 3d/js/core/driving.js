@@ -275,6 +275,9 @@ export function roadPos() {
  * One frame of driving. controlsOn = the player has the wheel (false during the
  * countdown, wrecks and cutscenes; ctlOverride lets a state drive the car).
  */
+/** Holding the brake through a stop: how long the car stays stopped before the pedal reverses (s). */
+export const BRAKE_STOP = 0.6;
+const BRAKE_LATCH = { on: false, t: 0 };
 export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
     const G = ctx.G, { car, world, traffic } = ctx;
     if (controlsOn) G.runTime += dt;
@@ -286,7 +289,18 @@ export function updateDriving(dt, P, controlsOn, ctlOverride = null) {
         analog: input.device !== "keyboard",
     } : { steer: 0, throttle: 0, brake: 0.25, handbrake: false, analog: true });
     ctl.steer = Math.max(-1, Math.min(1, ctl.steer));
-    if (controlsOn) { runHooks("controls", ctl, dt); setBrakePedal(car.vF); }
+    // a scene driving her car (controls off) only ever slows it and holds it still — never backs it up (car.js › hold)
+    if (!controlsOn && ctl.hold == null) ctl.hold = true;
+    // her own brake held through a stop: the car STOPS there for a moment before the same pedal reverses (stopping at
+    // the kerb to get out no longer backs her up the street — ci/crimefix); a fresh press from a standstill reverses at once
+    if (controlsOn && !ctlOverride) {
+        const L = BRAKE_LATCH;
+        if (ctl.brake > 0.1) {
+            if (car.vF > 0.6) { L.on = true; L.t = 0; }
+            else if (L.on) { L.t += dt; if (L.t < BRAKE_STOP) ctl.hold = true; else L.on = false; }
+        } else L.on = false;
+    }
+    if (controlsOn) { runHooks("controls", ctl, dt); setBrakePedal(car.vF, ctl.hold ? "brake" : undefined); }
 
     // nitro
     const wantBoost = controlsOn && input.boost && !G.noBoost && !G.evCar && !G.fuelDry;   // (no nitro in an electric car — features/dealers — or an empty tank — features/fuel)
