@@ -17,6 +17,25 @@ import { ctx } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes } from "../../models.js";
 import { SKINS } from "../../car.js";
 import { TOW, TL } from "./data.js";
+import { toLocal, lH } from "../town/plan.js";
+import { LAP } from "../../world.js";
+
+/** A world spot as a record can share it (ci/lapkeys: a town on another lap is the same town ~15 km away in world x / z):
+ *  in a town { town, lx, lz, lh } (its own frame — placed per screen by ctx.repairs), on the highway { s, d, h } (lap
+ *  metres — the copy nearest each screen), else the world spot itself. */
+export function shareAt(w) {
+    if (!w) return w;
+    if (ctx.town && ctx.town.active && ctx.town.id) {
+        const l = toLocal(w.x, w.z, {});
+        return { town: ctx.town.id, lx: +l.x.toFixed(2), lz: +l.z.toFixed(2), lh: +lH(w.h || 0).toFixed(4) };
+    }
+    const rd = ctx.world && ctx.world.road;
+    if (!rd) return w;
+    const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, hint = ctx.foot && ctx.foot.active && F && Number.isFinite(F.s) ? F.s : ctx.car ? ctx.car.s : 0;
+    const n = rd.nearest(w.x, w.z, hint, {});
+    const s = ((n.s % LAP) + LAP) % LAP;
+    return { s: +s.toFixed(2), d: +n.d.toFixed(2), h: +(w.h || 0).toFixed(4) };
+}
 
 /** The keys of the records THIS page made (her own deliveries): only those turn into a real car at `until`. */
 export const MINE = new Set();
@@ -84,7 +103,7 @@ function pose(r, sc, k) {
     if (!car) return;
     const v = sc.veh, th = v.rotation.y, c = Math.cos(th), s = Math.sin(th);
     const dx = sc.P.x - v.position.x, dz = sc.P.z - v.position.z;
-    const gx = dx * c - dz * s, gz = dx * s + dz * c, gy = (r.at.h != null ? r.at.h : sc.P.h) - th;
+    const gx = dx * c - dz * s, gz = dx * s + dz * c, gy = sc.P.h - th;
     const H = TOW.hook;
     car.position.set(gx * (1 - k), H.y * k, gz + (H.z - gz) * k);
     car.rotation.set(H.pitch * k, gy * (1 - k), 0, "YXZ");

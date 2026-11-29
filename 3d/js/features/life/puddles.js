@@ -53,8 +53,10 @@ export function ensureSites() {
                 if (r2 < 0.12 && !st.boulevard) {
                     const lp = streetPt(st, u + (j2 - 0.5) * 4, side * (st.outer + 0.8), _sp), w = plan.world(lp.x, lp.z, {});
                     // (🔧 ci/repairs: kicked on an earlier visit and not re-raked yet → still flat)
-                    const key = `lf:${Math.round(w.x)}:${Math.round(w.z)}`, flat = ctx.repairs && ctx.enabled("repairs") && ctx.repairs.broken(key) ? 1 : 0;
-                    P.piles.push({ x: w.x, z: w.z, h: plan.wh(st.h) + (j2 - 0.5) * 0.8, r: 0.9 + j2 * 0.5, seed: j2, kicked: flat, flat, _d: 0, key });
+                    // (keyed by the TOWN-LOCAL spot: the same pile on every lap's copy of the town — ci/lapkeys)
+                    const town = (plan.def && plan.def.id) || (ctx.town && ctx.town.id) || "";
+                    const key = `lf:${town}:${Math.round(lp.x)}:${Math.round(lp.z)}`, flat = ctx.repairs && ctx.enabled("repairs") && ctx.repairs.broken(key) ? 1 : 0;
+                    P.piles.push({ x: w.x, z: w.z, h: plan.wh(st.h) + (j2 - 0.5) * 0.8, r: 0.9 + j2 * 0.5, seed: j2, kicked: flat, flat, _d: 0, key, town, lx: lp.x, lz: lp.z, lh: st.h });
                 }
             }
         }

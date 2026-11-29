@@ -69,7 +69,11 @@ export async function spawnBadCar(kind, opts = {}) {
         if (kind === "rager") banner(RAGER.banner, again ? `${rival.name} is BACK · ${RAGER.sub}` : RAGER.sub, 2800, "uw:enc");
         else banner(fill(GANG.banner, { color: E.paint }), again ? `${rival.name} again · ${GANG.sub}` : GANG.sub, 2800, "uw:enc");
         // a cop up the road makes "lead him past a cop" a real option (not every time)
-        if (ctx.law && ctx.law.trap && (UW.force.trap != null ? UW.force.trap : Math.random() < 0.55)) ctx.law.trap(UW.force.trapAhead || rand(520, 700), 1);
+        // (🌍 online / a 🎉 party the road's traps come from the shared plan — roadevents parks the same one on every screen —
+        //  so no extra cop of her own: the plan's next trap up the road, if there is one, is the cop to lead him past)
+        const PL = ctx.party && ctx.party.planNow ? ctx.party.planNow() : null;
+        if (PL && PL.road && UW.force.trap == null) E.planTrap = PL.road.list(ctx.car.s + 150, ctx.car.s + 1600).some(sl => sl.id === "roadevents" && sl.kind === "trap");
+        else if (ctx.law && ctx.law.trap && (UW.force.trap != null ? UW.force.trap : Math.random() < 0.55)) ctx.law.trap(UW.force.trapAhead || rand(520, 700), 1);
         stat(kind === "rager" ? "uwRagers" : "uwGangs");
         log("encounter", { kind, rival: rival && rival.name, again: !!again });
     }

@@ -7,8 +7,10 @@
 //
 //   record  { kind, key, since, until, at, data }   kind = a registered recipe · key = what it is (stable: the same
 //           thing has the same key on every screen — it also seeds every choice) · since / until = world-clock ms ·
-//           at = where: in a town { x, z, h } (world) — optionally park: { x, z, h } for the crew's vehicle — or on the
-//           highway { s, d, h } (lap metres; drawn at the copy nearest her) · data = the recipe's own extras
+//           at = where: in a town { town, lx, lz, lh } (TOWN-LOCAL — the town stands at a different world x / z on every
+//           lap's copy; each screen places it in the town she's in) — optionally park: { lx, lz, lh } for the crew's
+//           vehicle — or on the highway { s, d, h } (lap metres; drawn at the copy nearest her); a plain world { x, z, h }
+//           still works for a one-off near her (not shared) · data = the recipe's own extras
 //   ctx.repairs.note(rec)     a record from anywhere (the shared room-memory notes online; a feature's own damage
 //                             offline): the same key with a later `until` = smashed again (the crew's one line, the
 //                             clock restarts)
@@ -37,6 +39,7 @@ import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { models, cloneWithColors, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { LAP } from "../../world.js";
+import { toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 import { registerRecipes } from "./recipes.js";
 
 export const TUNE = { DRAW: 140, SAY: 34, ARRIVE: 6, WALK: 3.5, DRIVE_OFF: 7, LEAD: 75, DUR: 180, MAX: 80, AGAIN: 3, AGAIN_WIN: 600, WORK_LINE: 16 };
@@ -110,8 +113,24 @@ export function phaseOf(r, t = now()) {
 // ── where ────────────────────────────────────────────────────────────────
 const _w = {};
 /** A record's world spot { x, z, h } (the highway: the lap copy nearest her). */
+/** A town-local point { lx, lz, lh } of town `town` → world { x, z, h } on THIS screen (the town she's in), else null.
+ *  (A town stands where its interchange copy is — another lap, another world x / z — so anything shared inside a town is
+ *  kept in the town's own frame and placed per screen: ci/lapkeys.) A world point passes through. */
+export function pt(p, town) {
+    if (!p) return null;
+    if (p.lx == null) return p;
+    if (!(ctx.town && ctx.town.active && ctx.town.id === town)) return null;
+    const w = townToWorld(p.lx, p.lz, {});
+    return { x: w.x, z: w.z, h: townWH(p.lh || 0) };
+}
 export function where(r, o = {}) {
     const a = r.at || {};
+    if (a.town != null && a.lx != null) {
+        const w = pt(a, a.town);
+        if (!w) { o.x = o.z = 1e9; o.h = 0; o.s = null; return o; }          // (that town isn't the one she's in: far away)
+        o.x = w.x; o.z = w.z; o.h = w.h; o.s = null;
+        return o;
+    }
     if (a.abs && a.x != null) {
         // (a thing on ONE copy of the lap — a chunk's seeded street prop: its own world spot; s / d for the crew's parking)
         o.x = a.x; o.z = a.z; o.h = a.h || 0; o.s = a.s != null ? a.s : null; o.d = a.d || 0;
@@ -131,7 +150,7 @@ function herPos() { const f = ctx.foot && ctx.foot.active && ctx.foot.pos; retur
 // ── the crew scene (one at a time) ──────────────────────────────────────
 const ease = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 function defaultPark(r, P) {
-    if (r.at && r.at.park) return r.at.park;
+    if (r.at && r.at.park) return pt(r.at.park, r.at.town) || r.at.park;
     if (P.s != null && ctx.world && ctx.world.road) {
         // the highway: on the shoulder of the thing's side, a few car lengths before it, facing that side's traffic
         const side = Math.sign(P.d) || 1, p = {};
@@ -143,7 +162,8 @@ function defaultPark(r, P) {
 }
 function buildScene(r) {
     const rc = R.recipes.get(r.kind), P = where(r, {});
-    const park = (rc.park && rc.park(r, P)) || defaultPark(r, P);
+    let park = (rc.park && rc.park(r, P)) || defaultPark(r, P);
+    if (park && park.lx != null) park = pt(park, r.at && r.at.town) || { x: P.x, z: P.z, h: P.h };       // (a recipe handed back town-local)
     const sc = { rec: r, rc, P, park, veh: null, people: [], said: {}, lineT: 0, againAt: 0, ready: false };
     const vm = rc.vehicle && models[rc.vehicle.model];
     // (a recipe can build its own vehicle — features/impound's tow truck with a car on the hook: vehicle.build(rec))
@@ -286,7 +306,7 @@ on("title", () => dropScene());
 on("run:start", () => dropScene());
 
 ctx.repairs = {
-    add, note, damage, get, broken, clear, clearAll, phaseOf, where, seedPick, now,
+    add, note, damage, get, broken, clear, clearAll, phaseOf, where, seedPick, now, pt,
     /** Records near her (tests / a debug HUD): [{ kind, key, phase, until, d }]. */
     list() { const t = now(), hp = herPos(); return [...R.recs.values()].map(r => { const P = where(r, {}); return { kind: r.kind, key: r.key, phase: phaseOf(r, t), until: r.until, fixed: r.fixed, n: r.n, d: Math.round(Math.hypot(P.x - hp.x, P.z - hp.z)) }; }); },
     get scene() { const s = R.scene; return s ? { kind: s.rec.kind, key: s.rec.key, people: s.people.length, veh: !!s.veh, vehAt: s.veh ? [s.veh.position.x, s.veh.position.z, s.veh.visible] : null, crew: s.people.map(m => [m.role, +m.p.obj.position.x.toFixed(2), +m.p.obj.position.z.toFixed(2), m.p.obj.visible]) } : null; },

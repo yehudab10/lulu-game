@@ -763,10 +763,10 @@ function tickSound(dt, lp, night, wet) {
 
 /** Debug / tests: counts and the render footprint. */
 /** 🌍 The shared crowd at world time t (s), pure (tests): ring walkers [id, type, x×100, z×100] + tour bikes [x×100, z×100]. */
-export function crowdShared(t) {
-    const r = v => Math.round(v * 100), o = {}, w = {};
-    const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); toWorld(o.x, o.z, w); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
-    const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); toWorld(o.x, o.z, w); return [r(w.x), r(w.z)]; });
+export function crowdShared(t, local = false) {
+    const r = v => Math.round(v * 100), o = {}, w = {}, put = (x, z) => (local ? (w.x = x, w.z = z, w) : toWorld(x, z, w));     // (local: the town's own frame — the same on every lap's copy)
+    const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); put(o.x, o.z); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
+    const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); put(o.x, o.z); return [r(w.x), r(w.z)]; });
     return { walkers, bikes, all: C.peds.length };
 }
 export function crowdInfo() {
