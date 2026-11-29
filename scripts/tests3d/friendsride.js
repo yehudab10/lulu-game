@@ -159,6 +159,7 @@ async function body(t, pages) {
     if (await A.game(`Math.hypot(ctx.foot.pos.x - ${pb.x}, ctx.foot.pos.z - ${pb.z}) < 3.2`)) { near = true; break; }
   }
   const seenA = near && await A.until(`/RIDE WITH/.test(${LABEL})`, "A: ✋ RIDE WITH beside B's car", 60000);
+  if (!seenA) console.log("   diag (A beside B's car):", JSON.stringify({ near, ...(await diag(B, A)) }));
   if (seenA) await T.tap(0);
   t.check("with a controller: ✋ (A / ✕) beside a friend's stopped car → riding with her", seenA && await A.until(`ctx.party.active && !!ctx.openworld.riding`, "A: riding with B (controller)", 120000));
 }
