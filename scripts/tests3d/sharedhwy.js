@@ -182,6 +182,16 @@ async function body(t, pages) {
   t.check("B: A's encounter car is drawn on B's screen (her business: a puppet, no car in B's traffic)", encSeen && await B.game(`!ctx.traffic.cars.some(c => c.data && c.data.underworld === "test")`), JSON.stringify(encInfo));
   await g(`(ctx.traffic.remove(window.__enc), true)`);
   t.check("B: …and gone once A's encounter is over", await B.until(`!(ctx.mp.encDebug() || []).length`, "B: A's encounter puppet gone", 30000));
+  // ── SHARED EVERYTHING C: a honk → the shared cars just ahead of the honker flinch inside their lane — the same cars, the
+  //    same side on both screens (honkAt is pure given the spot; the honk itself is the room's existing event)
+  const HK = `(key => { const T = ctx.party._debug.traffic, c = [...T.cars.values()].find(c => c.data.party === key); if (!c) return null;
+    T.cars.forEach(o => { o.data.flinch = null; }); ctx.party._debug.honkAt(c.s - 15, c.d);
+    return [...T.cars.values()].filter(o => o.data.flinch).map(o => [o.data.party, o.data.flinch.side]).sort(); })`;
+  const hkKey = await g(`([...ctx.party._debug.traffic.cars.values()].find(c => c.dir > 0 && !c.data.slow && !c.data.held) || { data: {} }).data.party || null`);
+  const hA = hkKey && await g(`${HK}(${JSON.stringify(hkKey)})`), hB = hkKey && await B.game(`${HK}(${JSON.stringify(hkKey)})`);
+  t.check("C: a honk → the shared cars just ahead flinch inside their lane — the same cars + sides on both screens", !!hA && hA.length >= 1 && JSON.stringify(hA) === JSON.stringify(hB), JSON.stringify({ hkKey, hA, hB }));
+  const swayOk = await A.until(`(() => { const T = ctx.party._debug.traffic; return [...T.cars.values()].every(c => Math.abs(c.d - c.data.lane) < 1.0 || c.data.held || c.data.weave || ctx.party._debug.traffic.funnels.length || T.moverF.length); })()`, "A: every flinch stays inside its lane", 5000);
+  t.check("C: a flinch never takes a car out of its lane", swayOk);
   // ── HOLD BACK: A stopped in the slow lane — the shared cars coming up behind her hold back instead of hitting her ──
   await g(`(window.__crashes = [], L3.on("crash", e => window.__crashes.push({ fault: e.fault, impact: +e.impact.toFixed(1), shared: !!(e.car && e.car.data && e.car.data.party) })), true)`);
   const HELD = `[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && Math.abs(c.d - ctx.car.d) < 1 && (ctx.car.s - c.s) > 3 && (ctx.car.s - c.s) < 20)`;

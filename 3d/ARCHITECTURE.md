@@ -494,6 +494,11 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   a fixed list of kinds, never free text; not in a group, not law's own units — `d.ch` draws those). Whoever's near draws them
   as baked puppets around her ghost (ghosts.js `encTick`, ≤ 4 for the nearest players): scenery — no collisions, nothing to
   earn, nothing a stranger can steer. 0 extra messages (a few bytes on the update while one's on).
+- **Honks (step C):** a honk on the shared highway makes the shared cars 4–30 m ahead of the honker in her lane flinch — a
+  sway of ≤ 0.55 m inside their OWN lane for 1.4 s, to the side their key picks (party/traffic.js `honkAt`; ai's `D.flinch`).
+  Her own honk + every honk the room already hears (multiplayer's rate-limited "honk" event → party's `mp:honk`), so the
+  same cars sway the same way on every screen near, at 0 extra messages. It can't slow a car, move it out of its lane or into
+  anyone — not a griefing tool.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

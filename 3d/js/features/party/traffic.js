@@ -101,7 +101,7 @@ export function releaseWorld() {
 }
 const laneP = L => (PT.world ? L.pw : L.p);
 /** The same place on the lap of `near`: s moved by whole laps to within half a lap of `near`. */
-const lapNear = (s, near) => s + LAP * Math.round((near - s) / LAP);
+export const lapNear = (s, near) => s + LAP * Math.round((near - s) / LAP);
 
 /** The car in lane L slot k, or null. Pure. Slot k and k + LAP/slot are the same car a lap apart (key: its slot on the lap). */
 function slotCar(Li, k) {
@@ -193,6 +193,11 @@ function ai(dt, c) {
         break;
     }
     if (D.weave && wantD === D.lane) wantD = D.lane + D.weave.amp * Math.sin(PT.t * D.weave.w + D.weave.ph);   // (a drunk: the same drift on every screen)
+    if (D.flinch) {          // a honk behind it: a startled sway inside its own lane (honkAt), then straight on
+        const tau = (PT.tms - D.flinch.t0) / 1000;
+        if (tau > FLINCH_S || tau < 0) D.flinch = null;
+        else if (wantD === D.lane) wantD = D.lane + D.flinch.side * FLINCH_M * Math.sin(Math.PI * tau / FLINCH_S);
+    }
     c.dTarget = wantD;
     c.d += Math.sign(wantD - c.d) * Math.min(Math.abs(wantD - c.d), (D.weave ? 2.6 : 1.8) * dt);
     for (const b of PT.block) {
@@ -206,6 +211,26 @@ function ai(dt, c) {
     D.held = nA < a - 0.05;
     c.speed = dt > 0 ? Math.max(0, (nA - prev) / dt) : D.v;
     c.s = c.dir * nA;
+}
+
+// 🛣️ a HONK on the shared highway (shared everything step C): the shared cars just ahead of the honker in her lane flinch —
+// a sway of ≤ FLINCH_M inside their OWN lane (never out of it, never slower), to the side their key picks (the same on every
+// screen). Her own honk + every honk the room already hears (multiplayer's "honk" event, ≤ 1 per 0.5 s a player — 0 extra
+// messages), so everyone near sees the same flinch, give or take the event's trip. It can't push a car into anyone.
+const FLINCH_S = 1.4, FLINCH_M = 0.55;
+export function honkAt(s, d) {
+    if (!PT.world || !Number.isFinite(s) || !Number.isFinite(d)) return 0;
+    const dir = d >= 0 ? 1 : -1;
+    let n = 0;
+    for (const c of PT.cars.values()) {
+        if (c.dir !== dir || c.data.slow) continue;
+        const ahead = dir * (c.s - s);
+        if (ahead < 4 || ahead > 30 || Math.abs(c.d - d) > 2.2) continue;
+        const [Li, kk] = String(c.data.party).split(":").map(Number);
+        c.data.flinch = { t0: PT.tms, side: h32(PT.seed + 919, Li, kk) < 0.5 ? -1 : 1 };
+        n++;
+    }
+    return n;
 }
 
 /**
