@@ -42,7 +42,7 @@ module.exports = {
       await g(`(() => { const E = ${U}.E, F = ctx.foot.debug.F; E.runT = 8; const n = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}); const p = ctx.world.road.point(n.s - E.dir * 2.3, n.d, {});
         F.pos.set(p.x, 0.05, p.z); F.lulu.obj.position.copy(F.pos); return true; })()`);
       const d0 = await g(`(() => { const E = ${U}.E, F = ctx.foot.pos; return +Math.hypot(E.x - F.x, E.z - F.z).toFixed(2); })()`);
-      await g(`(() => { const E = ${U}.E; const F = ctx.foot.debug.F; F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(E.x - F.pos.x, E.z - F.pos.z); return true; })()`);
+      await g(`(() => { const E = ${U}.E; const F = ctx.foot.debug.F; F.vel.set(0, 0, 0); const n = ctx.world.road.nearest(E.x, E.z, ctx.car.s, {}), q = ctx.world.road.point(n.s + E.dir * 1.2, n.d, {}); F.lulu.obj.rotation.y = Math.atan2(q.x - F.pos.x, q.z - F.pos.z); return true; })()`);
       await t.tap(2);
       t.check("□ behind a fleeing pickpocket → a roll", (await footInfo()).kind === "roll", JSON.stringify(await footInfo()));
       await t.frames(3);

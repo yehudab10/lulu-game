@@ -26,7 +26,7 @@ import { landed as puddleLanded } from "../life/puddles.js";
 
 export const FOOT = {
     roll: { dur: 0.5, speed: 7.8 },
-    tackleR: 1.5,          // 🏈 rolling / sliding this close to a crook on the run tackles him
+    tackleR: 1.7,          // 🏈 rolling / sliding this close to a crook on the run tackles him
     splashEvery: 0.1,      // 💦 how often a move looks for a puddle under her (s)
     slide: { dur: 0.75, speed: 11, end: 0.55 },
     vault: { dur: 0.55, h: 1.25, reach: 2.6 },
