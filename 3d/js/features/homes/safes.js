@@ -16,6 +16,7 @@ import * as H from "../../hud.js";
 import { glyph } from "../../input.js";
 import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
+import { tween } from "../../core/tween.js";
 import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
 
 export const SF = { log: [], force: {}, cur: null };
@@ -435,7 +436,7 @@ function opened(rt, st) {
     saveSoon();
     sfx.coin && sfx.coin();
     tone(523, 0.1, "triangle", 0.1); tone(659, 0.1, "triangle", 0.1, 0, 0.1); tone(784, 0.18, "triangle", 0.1, 0, 0.2);
-    if (st.door) swing(st.door, 0, -1.9, 0.7);
+    if (st.door) tween(st.door, { "rotation.y": -1.9 }, { dur: 0.7, ease: "back", key: "door" });
     // the cash (a fat envelope) + the personal things she can't take
     const k = new Kit();
     k.box(0.22, 0.05, 0.12, "#81C784", 0, 0, 0); k.box(0.22, 0.05, 0.12, "#66BB6A", 0.01, 0.05, 0.005); k.box(0.24, 0.012, 0.13, "#FFF59D", 0, 0.026, 0);
@@ -449,13 +450,6 @@ function opened(rt, st) {
     log("open", { key: home.key, cash: st.cash, tries: st.tries.length });
     emit("stat", { id: "safesCracked", n: 1 });
 }
-/** A tiny tween for the door (core/tween.js takes over in stage 4). */
-function swing(o, a, b, dur) {
-    const t0 = performance.now();
-    const step = () => { const k = Math.min(1, (performance.now() - t0) / (dur * 1000)); o.rotation.y = a + (b - a) * (1 - Math.pow(1 - k, 3)); if (k < 1 && o.parent) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-}
-
 /** The house is closing (house.js dispose): what the visit carries out. */
 export function leave(V) {
     const st = V && V.safe;
