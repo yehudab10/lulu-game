@@ -75,7 +75,7 @@ export function buildCrowd(rt, V, { tables, fill, skip, standers, rnd, bookAt = 
     for (const m of mem) (byPair[m.pair] || (byPair[m.pair] = [])).push(m);
     for (const k in byPair) { const g = byPair[k]; if (g.length === 2 && rnd() < 0.42) { g[0].act = g[1].act = "argue"; g[0].partner = g[1]; g[1].partner = g[0]; } }
     for (const m of mem) if (m.act === "learn") { const r = rnd(); m.act = r < 0.07 ? "phone" : r < 0.12 ? "sip" : r < 0.27 ? "turn" : "learn"; }
-    for (const s of standers || []) mem.push({ kind: "stand", x: s.x, z: s.z, ry: s.ry, act: s.act || (rnd() < 0.5 ? "argue" : rnd() < 0.5 ? "phone" : "talk"), ph: rnd() * 6.28, hat: rnd() < 0.8, group: s.group || null });
+    for (const s of standers || []) mem.push({ kind: "stand", x: s.x, z: s.z, ry: s.ry, act: s.act || (rnd() < 0.5 ? "argue" : rnd() < 0.5 ? "phone" : "talk"), ph: rnd() * 6.28, hat: s.id ? true : rnd() < 0.8, group: s.group || null, id: s.id || null, tint: s.tint || null });
     for (const m of mem) Object.assign(m, { st: 0, t: 0, calm: 0, yaw: m.ry, pit: 0, lean: 0, arm: 0, look: 0 });
     V.mem = mem;
     const nSit = mem.filter(m => m.kind === "sit").length, nStand = mem.length - nSit;
@@ -91,7 +91,7 @@ export function buildCrowd(rt, V, { tables, fill, skip, standers, rnd, bookAt = 
     let iS = 0, iT = 0;
     for (const m of mem) {
         if (m.kind === "sit") { m.bi = iS++; C.sit.setColorAt(m.bi, _c.set(tints[m.bi % 5])); }
-        else { m.bi = iT++; C.stand.setColorAt(m.bi, _c.set(tints[m.bi % 5])); }
+        else { m.bi = iT++; C.stand.setColorAt(m.bi, _c.set(m.tint || tints[m.bi % 5])); }
     }
     // the books (static): open on the table in front of every seat
     for (const m of mem) if (m.kind === "sit") {

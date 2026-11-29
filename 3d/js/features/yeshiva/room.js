@@ -167,8 +167,12 @@ function build(rt) {
     const furn = new THREE.Mesh(own(F.geo()), own(VC())); add(furn);
 
     // the chalk on the blackboard + the notice board's notes (canvas planes)
-    const bb = textPlane(D.BOARD, { w: 5.0, h: 2.0, bg: "#2E3B33", fg: "#F5F5EF", font: 46 }); bb.position.set(10.6, 2.4, ZB + 0.2); own(bb.material, bb.material.map); add(bb);
-    const nb = textPlane(["LOST: one chavrusa", "FOUND: 99 hats", "FREE: mini-fridge", "(works. sometimes.)"], { w: 4.6, h: 1.8, bg: "#EFE6C8", fg: "#4E342E", font: 40 });
+    // (ci/yeshiva2: the shiur's topic, the blackboard and the notice board change with the real day — the same for everyone)
+    const day = Math.floor(Date.now() / 864e5);
+    V.topic = D.SHIUR[day % D.SHIUR.length];
+    const bb = textPlane(V.topic.board || D.BOARD, { w: 5.0, h: 2.0, bg: "#2E3B33", fg: "#F5F5EF", font: 46 }); bb.position.set(10.6, 2.4, ZB + 0.2); own(bb.material, bb.material.map); add(bb);
+    const notes = [0, 1, 2, 3].map(i => D.NOTICE_SHORT[(day * 3 + i * 5) % D.NOTICE_SHORT.length]);
+    const nb = textPlane(notes, { w: 4.6, h: 1.8, bg: "#EFE6C8", fg: "#4E342E", font: 34 });
     nb.rotation.y = -Math.PI / 2; nb.position.set(X1 - 0.16, 1.9, 5.4); own(nb.material, nb.material.map); add(nb);
 
     // ── instanced: the tables + the crowd + the hats ──
@@ -206,6 +210,15 @@ function build(rt) {
     rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(V.said(), rt.lulu.obj, 3.2); });
 }
 
+// ── small props (code-built, shared per room) ─────────────────────────────
+function prop(kind) {
+    const P = new Pile();
+    if (kind === "book") P.box(0.22, 0.04, 0.3, 0, 0, 0, "#3B2412").box(0.2, 0.05, 0.28, 0, 0.02, 0, "#F1E9D6");
+    else for (let i = 0; i < 7; i++) P.cyl(0.045, 0.1, 0, 0.09 * i, 0, i % 2 ? "#FFFFFF" : "#F5F0E8", 6, 0.055);      // a leaning tower of coffee cups
+    const m = new THREE.Mesh(P.geo(), VC()); m.castShadow = false;
+    return m;
+}
+
 // ── people ───────────────────────────────────────────────────────────────
 const BLK = { Top: "#1D1D22", Bottom: "#1D1D22", Shoes: "#111111", Kippah: "#111111" };
 function cast(rt, V, P) {
@@ -213,8 +226,7 @@ function cast(rt, V, P) {
     const shirt = c => ({ Top: c, Bottom: "#1D1D22", Shoes: "#111111", Kippah: "#111111" });
     const mash = mk("mash", "hillelPerson", 10.5, -3.0, Math.PI, { name: "The mashgiach", colors: { Top: "#26262B", Bottom: "#26262B", Tie: "#4E342E" } });
     mash.p.obj.visible = false; rt.hold(mash.p, "Clipboard", { y: -0.45, z: 0.1 });
-    mk("carguy", "npcMan", -5.2, 8.0, 0, { name: "A bochur at the window", colors: shirt("#F4F4F6") });
-    mk("shid", "npcMan", 12.4, 5.2, Math.PI / 2, { name: "The shidduch-list guy", colors: shirt("#E3EAF3") });
+    // (the car-knower + the shidduch-list guy are crowd members now — standers.SPECIAL: a rig is ~17 draw calls)
     if (!P.quiet) mk("pizza", "npcMan", 6.6, 5.6, -Math.PI / 2, { name: "The pizza guy", colors: { Top: "#C62828", Bottom: "#37474F" } });
     mk("vape", "npcMan", 10.2, -1.45, -Math.PI / 2, { name: "A bochur on the stairs", colors: shirt("#E3EAF3"), pose: { sit: true }, y: 0.95 });      // (on the 4th step: its top is 1.28 m)
     mk("cA", "npcMan", -3.55, -19.3, Math.PI, { name: "A chavrusa", colors: shirt("#F4F4F6"), pose: { sit: true, talk: true }, y: 0.12 });
@@ -224,15 +236,34 @@ function cast(rt, V, P) {
     mk("pillar", "npcMan", -4.2, -11.7, -Math.PI / 2, { name: "A bochur", colors: shirt("#F4F4F6") });
     const hid = mk("hider", "npcMan", 3.0, -16.5, Math.PI, { name: "A bochur (a shtender)", colors: shirt("#E3EAF3") }); hid.p.obj.visible = false;
     if (P.shiur) { const rosh = mk("rosh", "hillelPerson", PLAT.x + 4.8, PLAT.z + 0.55, Math.PI, { name: "The rosh yeshiva", colors: { Top: "#202024", Bottom: "#202024", Tie: "#202024" }, pose: { sit: true, talk: true }, y: 0.4 }); rosh.p.obj.rotation.y = Math.PI; }
+    // people who WALK (ci/yeshiva2): a bochur pacing with a sefer down the aisle, someone carrying a tower of coffee cups
+    // from the coffee room into the beis and back; the hush stops them in their tracks (they turn away, very interested
+    // in a pillar), then they carry on. And a head that pops out of the dorm door upstairs (the dorm peek).
+    const pacer = mk("pacer", "npcMan", 1.75, -13, Math.PI, { name: "A bochur pacing", colors: shirt("#E9EEF5") });
+    pacer.path = [[1.75, -12.5], [1.75, -43]]; pacer.speed = 0.75; rt.hold(pacer.p, prop("book"), { y: -0.36, z: 0.18, rx: -0.9 });
+    if (!P.fast) {
+        const cups = mk("cups", "npcMan", -8.2, -2.4, Math.PI / 2, { name: "The coffee run", colors: shirt("#F4F4F6") });
+        cups.path = [[-8.6, -2.0], [-1.75, -3.0], [-1.75, -15.6], [-1.75, -24.0], [-1.75, -3.0]]; cups.speed = 1.05; cups.loop = true;
+        rt.hold(cups.p, prop("cups"), { y: -0.22, z: 0.22, rx: -1.45 });
+    }
+    const dorm = mk("dormguy", "npcMan", 12.4, -5.3, 0, { name: "A head (upstairs)", colors: shirt("#F4F4F6"), y: 3.2 });
+    dorm.p.obj.visible = false; dorm.hide = true;
     V.cast = true;
 }
 
+/** Two of the cast stand in the lobby as crowd members (cheap), with their own ✋ and lines. */
+export const SPECIAL = {
+    carguy: { id: "carguy", x: -5.2, z: 8.0, ry: 0, act: "talk", tint: "#ffffff", name: "The guy who knows every car" },
+    shid: { id: "shid", x: 12.0, z: 2.6, ry: Math.PI / 2, act: "phone", tint: "#dfe7f0", name: "The shidduch-list guy" },
+};
+const AT = (sp, y = 0.4) => new THREE.Vector3(sp.x, y, sp.z);
 // ── the standing crowd (crowd.js): groups in the lobby, the aisle, at the pillars, a queue in the coffee room ──
 // (the walk from the door down the middle stays clear: |x| < 1.6)
 function standers(P, rnd) {
     const out = [], g = (pts, act, face) => { const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
         for (const [x, z] of pts) out.push({ x, z, ry: face != null ? face : Math.atan2(cx - x, cz - z), act: typeof act === "function" ? act() : act }); };
     const any = () => { const r = rnd(); return r < 0.45 ? "argue" : r < 0.7 ? "phone" : "talk"; };
+    for (const sp of Object.values(SPECIAL)) out.push(Object.assign({}, sp));
     // the lobby
     g([[-3.6, 4.4], [-4.5, 5.2], [-3.0, 5.6]], any);                                  // three by the bench
     g([[-11.2, 8.7], [-10.3, 9.0], [-10.8, 7.9]], any);                               // by the hat wall's end
@@ -242,7 +273,7 @@ function standers(P, rnd) {
     // the coffee room: the line for the urn (facing the counter) + two at the fridge
     if (!P.fast) { for (let i = 0; i < 4; i++) out.push({ x: -12.6 + i * 0.85, z: -4.2, ry: Math.PI, act: i % 2 ? "phone" : "talk" }); g([[-12.0, -1.2], [-11.2, -0.8]], any); }
     // the hall's aisle: pairs arguing at the table ends (both sides, never on the middle walk)
-    for (const [x, z] of [[-2.3, -12.9], [2.3, -17.0], [-2.3, -26.5], [2.3, -30.4], [-2.3, -40.1]]) g([[x, z + 0.45], [x, z - 0.45]], "argue");
+    for (const [x, z] of [[-2.5, -12.9], [2.5, -17.0], [-2.5, -26.5], [2.5, -30.4], [-2.5, -40.1]]) g([[x, z + 0.45], [x, z - 0.45]], "argue");
     // at the pillars (a bochur with a sefer, a conversation)
     for (const [x, z] of [[-8.25, -11.7], [8.25, -18.5], [-8.25, -25.3], [8.25, -32.1], [-8.25, -38.9]]) out.push({ x, z: z + 0.75, ry: Math.PI, act: "book" });
     // by the platform (not in the shiur: a knot of bochurim with a question nobody can answer)
@@ -265,7 +296,8 @@ function waveTick(rt, V, dt) {
     // beat 1 — the doorway: the nearest stop mid-word, the lobby goes quiet
     if (V.beat < 1 && L.z < ZF - 2.4) {
         V.beat = 1; V.beats[1] = V.t;
-        ["carguy", "shid", "pizza"].forEach((id, i) => { const r = rt.byId[id]; if (r) { r.stop = 2.6; rt.bubble(D.BEAT.lobby[i % 3], r.p.obj, 2.6); } });
+        [AT(SPECIAL.carguy), AT(SPECIAL.shid), rt.byId.pizza && rt.byId.pizza.p.obj].forEach((at, i) => { if (at) rt.bubble(D.BEAT.lobby[i % 3], at, 2.6); });
+        if (rt.byId.pizza) rt.byId.pizza.stop = 2.6;
         rt.wait(0.9).then(() => { if (!rt.disposed) rt.bubble(pick(D.BEAT.hush), new THREE.Vector3(-3.7, 0.4, 4.9), 3.2, { size: 1.25 }); });
     }
     // beat 2 — heads snap to their Gemaras: the hall, as she reaches the columns
@@ -329,11 +361,14 @@ function hotspots(rt, V, P) {
     rt.hot({ id: "notice", x: X1 - 1.2, z: 5.4, r: 1.7, label: "📋 The notice board", action: rt => rt.say("The notice board", line("notice", D.NOTICE), { emoji: "📋", color: "#6D4C41" }) });
     rt.hot({ id: "hats", x: X0 + 1.2, z: 5.4, r: 1.9, label: "🎩 The coat-and-hat wall", action: hatsAction });
     rt.hot({ id: "coffee", x: -8.4, z: -3.6, r: 1.7, label: "☕ The coffee room", action: rt => rt.say("Lulu", line("coffee", P.fast ? D.COFFEE.closed : D.COFFEE.open), { emoji: "☕", color: "#6D4C41" }) });
-    rt.hot({ id: "dorm", x: 6.2, z: -1.5, r: 1.8, label: "🪜 The dorm stairs", action: rt => rt.say("Lulu", line("dorm", D.DORM), { emoji: "🪜", color: "#4E342E" }) });
+    rt.hot({ id: "dorm", x: 6.2, z: -1.5, r: 1.8, label: "🪜 Peek up the dorm stairs", action: dormPeek });
+    rt.hot({ id: "group1", x: -2.4, z: 4.6, r: 1.5, label: "🗣️ A group by the bench", action: rt => rt.say("A group by the bench", line("g1", D.GROUPS.bench), { emoji: "🗣️", color: "#37474F" }) });
+    rt.hot({ id: "group2", x: 8.5, z: 8.0, r: 1.5, label: "🗣️ The ride-board crowd", action: rt => rt.say("By the notice board", line("g2", D.GROUPS.rides), { emoji: "🚐", color: "#37474F" }) });
+    rt.hot({ id: "group3", x: -4.4, z: -1.8, r: 1.5, label: "☕ The coffee line (outside)", action: rt => rt.say("Waiting for coffee", line("g3", D.GROUPS.line), { emoji: "☕", color: "#37474F" }) });
     rt.hot({ id: "fridge", x: -11.5, z: 1.8, r: 1.4, label: "🥪 The lunch fridge", action: rt => rt.say("Lulu", D.FRIDGE[0], { emoji: "🥪" }) });
     rt.hot({ id: "vort", x: 11.0, z: -8.3, r: 1.9, label: "🥂 A little l'chaim", action: rt => rt.say("Lulu", line("lchaim", D.LCHAIM[P.kind === "purim" ? "purim" : P.kind === "simchas" ? "simchas" : "plain"]), { emoji: "🥂" }) });
-    if (has("carguy")) rt.hot(who("carguy", "The guy who knows every car", D.CARS, "cars", "🚐"));
-    if (has("shid")) rt.hot(who("shid", "The shidduch-list guy", D.SHIDDUCH, "shid", "📑"));
+    rt.hot({ id: "carguy", x: SPECIAL.carguy.x, z: SPECIAL.carguy.z + 0.9, r: 1.5, label: "🚐 The guy who knows every car", action: rt => rt.say(SPECIAL.carguy.name, line("cars", D.CARS), { emoji: "🚐" }) });
+    rt.hot({ id: "shid", x: SPECIAL.shid.x - 0.95, z: SPECIAL.shid.z, r: 1.5, label: "📑 The shidduch-list guy", action: rt => rt.say(SPECIAL.shid.name, line("shid", D.SHIDDUCH), { emoji: "📑" }) });
     if (has("pizza")) rt.hot({ id: "pizza", who: "pizza", track: true, r: 1.5, label: "🍕 The pizza guy", action: async rt => {
         const i = await rt.choose("The pizza guy", line("pizza", D.PIZZA), ["🍕 How's business?", "🧭 Directions to… somewhere"], { person: rt.byId.pizza, emoji: "🍕" });
         if (i === 1) await rt.say("The pizza guy", line("dirs", D.DIRECTIONS), { person: rt.byId.pizza, emoji: "🧭" });
@@ -346,6 +381,17 @@ function hotspots(rt, V, P) {
     if (P.shiur) {
         rt.hot({ id: "shiur", who: "rosh", x: 2.4, z: -46.2, r: 2.9, label: "🎓 Listen to the shiur", action: shiurAction });
     } else rt.hot({ id: "chair", x: 2.4, z: -46.2, r: 2.9, label: "🪑 The rosh yeshiva's chair", action: rt => rt.say("Lulu", line("chair", D.SHIUR_NO), { emoji: "🪑" }) });
+}
+async function dormPeek(rt) {
+    const d = rt.byId.dormguy;
+    rt.focusAt = new THREE.Vector3(12.4, 3.8, ZARCH + 0.6);
+    await rt.wait(0.7);
+    if (d && !rt.disposed) { d.peek = true; d.p.obj.position.set(12.4, 3.2, ZARCH + 0.75); d.p.obj.rotation.y = -Math.PI * 0.75; rt.bubble(line("dorm1", D.DORM_PEEK), d.p.obj, 3.4); }
+    await rt.wait(2.6);
+    if (rt.disposed) return;
+    if (d) d.peek = false;
+    rt.focusAt = null;
+    return rt.say("Lulu", line("dorm", D.DORM), { emoji: "🪜", color: "#4E342E" });
 }
 async function hatsAction(rt) {
     const S = store("homes", { fam: {}, souvenirs: [] }), V = rt.data.V;
@@ -370,10 +416,10 @@ async function sleepAction(rt) {
     return rt.say("Yossi (asleep)", line("sleep", D.SLEEPER), { person: rt.byId.sleep, emoji: "😴" });
 }
 async function shiurAction(rt) {
-    const V = rt.data.V, topic = V.topic || (V.topic = pick(D.SHIUR)), n = V.step = Math.min(topic.steps.length, (V.step || 0));
+    const V = rt.data.V, topic = V.topic || (V.topic = D.SHIUR[Math.floor(Date.now() / 864e5) % D.SHIUR.length]), n = V.step = Math.min(topic.steps.length, (V.step || 0));
     await rt.say(`🎓 ${topic.title}`, topic.steps[n], { person: rt.byId.rosh, emoji: "🎓", color: "#37474F" });
     V.step = n + 1;
-    if (V.step >= topic.steps.length) { V.step = 0; V.topic = null; SAVE.shiurs++; saveSoon(); emit("stat", { id: "yeshivaShiurs", n: 1 }); }
+    if (V.step >= topic.steps.length) { V.step = 0; SAVE.shiurs++; saveSoon(); emit("stat", { id: "yeshivaShiurs", n: 1 }); }
 }
 
 // ── per frame ────────────────────────────────────────────────────────────
@@ -385,7 +431,7 @@ function tick(rt, dt) {
     // rigs: freeze on beat 1, walk-ons, LOD
     for (const r of rt.people) {
         const o = r.p.obj, d = Math.hypot(o.position.x - L.x, o.position.z - L.z);
-        if (r.far) o.visible = r.id === "mash" ? o.visible : r.id === "hider" ? (o.visible && true) : d < 36;
+        if (r.far) o.visible = r.id === "mash" ? o.visible : r.id === "hider" ? (o.visible && true) : d < 24;      // (the crowd fills the far end: rigs ≈ 17 draw calls each)
         if (r.stop > 0) { r.stop -= dt; }
         if (r.go && !r.go.follow) {
             const g = r.go, dx = g.x - o.position.x, dz = g.z - o.position.z, dd = Math.hypot(dx, dz);
@@ -395,6 +441,25 @@ function tick(rt, dt) {
                 if (g.then === "bonk") { rt.bubble(pick(D.BEAT.pillar), o, 3.0); rt.burst(new THREE.Vector3(o.position.x, 1.7, o.position.z), ["#FFD740", "#FFFFFF"], 8, 1.2, 0.05); o.position.x += 0.35; emit("stat", { id: "yeshivaBonks", n: 1 }); }
             }
         }
+        if (r.path && !r.go) {
+            const hushed = V.in && !V.settled && Math.hypot(o.position.x - L.x, o.position.z - L.z) < 13;
+            if (hushed) {                                       // (frozen: back turned to her, very interested in the nearest pillar)
+                if (!r.froze) { r.froze = true; if (Math.random() < 0.6) rt.bubble(pick(D.BEAT.freeze), o, 2.6); }
+                const want = Math.atan2(o.position.x - L.x, o.position.z - L.z);
+                let dy = want - o.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+                o.rotation.y += dy * Math.min(1, dt * 5); r.pose = {};
+            } else {
+                r.froze = false;
+                const T = r.path[r.pi || 0], dx = T[0] - o.position.x, dz = T[1] - o.position.z, dd = Math.hypot(dx, dz);
+                if (dd < 0.3) { r.pi = ((r.pi || 0) + 1) % r.path.length; if (!r.loop && r.pi === 0) r.path.reverse(); r.wait = 0.8 + Math.random() * 1.5; }
+                else if ((r.wait = (r.wait || 0) - dt) <= 0) {
+                    const sp = r.speed || 1; o.position.x += dx / dd * sp * dt; o.position.z += dz / dd * sp * dt;
+                    let dy = Math.atan2(dx, dz) - o.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+                    o.rotation.y += dy * Math.min(1, dt * 6); r.pose = { walk: sp * 1.1 };
+                } else r.pose = {};
+            }
+        }
+        if (r.hide) o.visible = !!r.peek;
         if (r.id === "mash" && r.stay && !r.go) { const dx = r.stay.x - o.position.x, dz = r.stay.z - o.position.z; if (Math.hypot(dx, dz) > 0.4) { o.position.x += dx * 0.6 * dt; o.position.z += dz * 0.6 * dt; r.pose = { walk: 0.8 }; } else r.pose = {}; }
         if (r.stop > 0 && !r.go) r.pose = Object.assign({}, r.pose, { talk: false, walk: 0 });
     }

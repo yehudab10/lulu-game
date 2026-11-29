@@ -189,7 +189,7 @@ module.exports = {
         const info = await room(`({ key: r.data.P.key, shiur: r.data.P.shiur, rigs: r.people.map(q => q.id), hots: r.hots.filter(h => !h.enabled || h.enabled(r)).map(h => h.id), mem: r.data.V.mem.length })`);
         const wantKey = kind === "shiur" ? "shiur" : kind;
         t.check(`${kind}: the clock + calendar say "${wantKey}" (got ${info.key})`, info.key === wantKey);
-        t.check(`${kind}: a handful of real characters (${info.rigs.length} rigs ≤ 12)`, info.rigs.length <= 12);
+        t.check(`${kind}: a handful of real characters (${info.rigs.length} rigs ≤ 15 — the crowd is instanced; rigs past 36 m are hidden)`, info.rigs.length <= 15);
         if (kind === "shiur") t.check("shiur: the rosh yeshiva is on his platform + there's something to listen to", info.rigs.includes("rosh") && info.hots.includes("shiur"));
         else t.check(`${kind}: no shiur now (the chair is empty)`, !info.rigs.includes("rosh") && info.hots.includes("chair"));
         if (kind === "shabbos" || kind === "fast") t.check(`${kind}: no pizza guy on a quiet day`, !info.rigs.includes("pizza"));
