@@ -5,9 +5,10 @@
 // picks up speed, then slows by itself). Townsfolk she rolls past scatter ("My challah!"). It ends when it stops, hits a
 // building front or a car (she tumbles out — nobody is hurt). Pays PAY.cart (base + distance + scatters, ≤ maxRide a ride,
 // only the first ridesPerDay rides of a REAL day pay). The risk: a cop who sees the cart in the street gives a ⚠️ look,
-// a second look = a foot chase for GRAND THEFT SHOPPING CART. The cart rolls itself home when she's walked off.
+// a second look = a foot chase for GRAND THEFT SHOPPING CART. The cart rolls itself home when she's walked off — or, with
+// 🔧 features/repairs (ci/repairs round 2), the shop's stock boy comes out, rights it and wheels it back (a visible way back).
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { input } from "../../input.js";
 import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, bakeBoxes, townSpot, streetAt,
     footCrime, payCapped, walking, onFoot, live, paidToday } from "./common.js";
@@ -16,7 +17,7 @@ import { CHARGES } from "./data.js";
 const K = TUNE.cart;
 export const CART = { obj: null, home: null, geos: [], ride: null, spotRm: null, awayT: 0, rides: 0 };
 
-function makeCart() {
+export function makeCart(geos = CART.geos) {
     const wire = "#B0BEC5", red = "#E53935", dark = "#37474F";
     const parts = [
         // the basket (a hollow box from 5 slabs) + the child seat flap
@@ -43,7 +44,7 @@ function makeCart() {
         { w: 0.4, h: 0.16, d: 0.02, x: 0, y: 0.74, z: 0.475, color: "#FFEB3B" },
     ];
     const g = new THREE.Group();
-    g.add(bakeBoxes(parts, CART.geos));
+    g.add(bakeBoxes(parts, geos));
     g.name = "crimeCart";
     return g;
 }
@@ -164,6 +165,9 @@ function endRide(why) {
     }
     if (CART.obj) { CART.obj.rotation.z = why === "wall" || why === "car" ? 0.35 : 0; CART.parked = { x: R.x, z: R.z }; }
     CART.awayT = 0;
+    // 🔧 left out in the street: the shop's stock boy will come and fetch it (repairs — no more rolling home by itself)
+    if (repairsOn() && CART.home && CART.obj && Math.hypot(R.x - CART.home.x, R.z - CART.home.z) > 1.5)
+        ctx.repairs.damage("cart", cartKey(), { x: R.x, z: R.z, h: R.yaw || 0, park: { x: CART.home.x, z: CART.home.z, h: CART.home.yaw } }, { tipped: CART.obj.rotation.z !== 0 });
     if (why === "wall" || why === "car") lulu(pick(LINES.cart.crash), true);
     log("cart", { phase: "end", why, dist: Math.round(R.dist), n: R.n });
     if (why === "gone" || why === "abort" || why === "cop" || why === "lost") return;
@@ -187,6 +191,7 @@ export function cartTick(dt) {
         return;
     }
     if (!CART.obj) return;
+    if (repairsOn() && ctx.repairs.get(cartKey())) return;      // (🔧 the stock boy's coming for it)
     const p = CART.parked, h = CART.home;
     if (!p || !h || (Math.abs(p.x - h.x) < 0.05 && Math.abs(p.z - h.z) < 0.05)) return;
     const lp = onFoot() ? ctx.foot.pos : ctx.car.pos;
@@ -195,4 +200,40 @@ export function cartTick(dt) {
     if (CART.awayT > 12) { home(); CART.awayT = 0; log("cart", { phase: "home" }); }
 }
 export const cartPaidToday = () => paidToday("cart");
+
+// ── 🔧 the way back (features/repairs): the stock boy wheels it home ────────
+const repairsOn = () => !!(ctx.repairs && ctx.enabled("repairs"));
+const cartKey = () => `cart:${(ctx.town && ctx.town.id) || ""}`;
+const mine = r => r && r.key === cartKey() && CART.obj && !CART.ride;
+on("boot", () => {
+    if (!ctx.repairs) return;
+    ctx.repairs.add("cart", {
+        dur: 100, lead: 45,
+        vehicle: null, models: ["npcMan"],
+        crew: () => [{ model: "npcMan", colors: { Shirt: "#C62828", Pants: "#263238" }, role: "work" }],
+        // (he comes out of the shop's door — the cart's home spot — and stands at the handle)
+        park: r => r.at.park,
+        spot: (r, P) => ({ x: P.x - Math.sin(P.h) * 0.9, z: P.z - Math.cos(P.h) * 0.9 }),
+        // the job: set it back on its wheels
+        work: (r, f) => { if (mine(r)) CART.obj.rotation.z = (r.data && r.data.tipped ? 0.35 : 0) * (1 - Math.min(1, f * 2.5)); },
+        // walking back he pushes it in front of him; at the door it's home
+        step: (r, sc, t, T) => {
+            if (!mine(r) || t < T.F) return;
+            const m = sc.people[0];
+            if (t >= T.B || !m) { home(); return; }
+            const o = m.p.obj;
+            CART.obj.rotation.set(0, o.rotation.y + Math.PI, 0);
+            CART.obj.position.set(o.position.x + Math.sin(o.rotation.y) * 0.95, 0, o.position.z + Math.cos(o.rotation.y) * 0.95);
+            CART.parked = { x: CART.obj.position.x, z: CART.obj.position.z };
+        },
+        // (at until — near or far: righted; with nobody watching it's simply home)
+        fix: r => { if (!mine(r)) return; CART.obj.rotation.z = 0; const sc = ctx.repairs.scene; if (!(sc && sc.key === r.key)) home(); },
+        lines: {
+            arrive: ["Again with the cart? Every DAY with the cart.", "That's store property! …it's fine. It's fine."],
+            work: ["This cart's seen more of Brooklyn than I have.", "Four wheels. Three work."],
+            again: ["I'm STANDING right here holding it!", "Lady. LADY."],
+            done: ["Back where it lives.", "Next time take a basket."],
+        },
+    });
+});
 export { CR };

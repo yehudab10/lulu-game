@@ -101,11 +101,19 @@ async function body(t, guests) {
   await g(`ctx.party._debug.place(400, 1.75, 0)`); await A.game(`ctx.party._debug.place(412, -1.75, 0)`);
   await all(p => p.frames(12));
   h0 = await coins(Hp); g0 = await coins(A);
+  // (the plan from 👯 › Missions — ci/crimefix: it stays on the line until it's done, not a 5 s banner)
+  const HUID = await g(`ctx.party.uid`), AUID = await A.game(`ctx.party.uid`), MEM = JSON.stringify([HUID, AUID]);
+  await g(`${PZ}.plan.start("partners.grab", { members: ${MEM}, me: ${JSON.stringify(HUID)}, by: ${JSON.stringify(HUID)} })`);
+  await A.game(`${PZ}.plan.start("partners.grab", { members: ${MEM}, me: ${JSON.stringify(AUID)}, by: ${JSON.stringify(HUID)} })`);
+  await all(p => p.frames(40));
+  const pl = await Promise.all(both.map(p => p.game(`(() => { const e = document.querySelector(".pz-plan.on"); return e ? e.textContent : ""; })()`)));
+  t.check("FLAG & GRAB plan: on both screens, what to do + where the partner is (stays up)", pl.every(x => /Flag & grab with/.test(x) && /waves a car down/.test(x) && /(right here|m away)/.test(x)), JSON.stringify(pl));
   await A.game(`${PZ}.debug.flag("pt:test:1")`);
   await A.frames(20);
   if (await Hp.until(`${PZ}.debug.R.flags.has("pt:test:1")`, "host hears the flag", 30000)) await g(`${PZ}.debug.jack("pt:test:1")`);
   const grab = await Promise.all([Hp.until(`${PZ}.debug.R.grab >= 1`, "host: FLAG & GRAB", 30000), A.until(`${PZ}.debug.R.grab >= 1`, "guest: FLAG & GRAB", 30000)]);
   if (!grab.every(Boolean)) t.check("FLAG & GRAB: why not", false, JSON.stringify(await g(`({ why: ${PZ}.debug.R.why, flags: [...${PZ}.debug.R.flags.entries()], me: ctx.car.pos })`)));
+  if (grab.every(Boolean)) t.check("FLAG & GRAB done: the plan's line goes on both screens", (await Promise.all(both.map(p => p.game(`!${PZ}.plan.M.on`)))).every(Boolean));
   if (grab.every(Boolean)) t.check(`FLAG & GRAB: 15 + 15 (host +${(await coins(Hp)) - h0}, guest +${(await coins(A)) - g0})`, (await coins(Hp)) - h0 === 15 && (await coins(A)) - g0 === 15);
   const crewG = await Promise.all(both.map(p => p.until(`!!${CR}.current() && ${CR}.current().why === "FLAG & GRAB"`, `${p.label}: partners for the FLAG & GRAB`, 40000)));
   if (crewG.every(Boolean)) t.check("…and they're partners (one crew)", true);

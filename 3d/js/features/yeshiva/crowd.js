@@ -111,7 +111,7 @@ export function buildCrowd(rt, V, { tables, fill, skip, standers, rnd, bookAt = 
 export function crowdUpdate(rt, V, dt, force = false) {
     const C = V.cr;
     if (!C) return;
-    const L = rt.lulu.obj.position, t = V.t, Pl = V.P, cam = rt.set.camera.position;
+    const L = V.focus || rt.lulu.obj.position, t = V.t, Pl = V.P, cam = rt.set.camera.position;     // (V.focus: someone else walking in — room.js › guestWave)
     let stare = 0, buried = 0;
     V.crFrame = (V.crFrame || 0) + 1;
     for (let i = 0; i < V.mem.length; i++) {

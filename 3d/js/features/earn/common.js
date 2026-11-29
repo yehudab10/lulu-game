@@ -26,3 +26,5 @@ export function chip(c, id, emoji, html) {
         H.objective(c.el, { prio: H.OBJ.errand, id, icon: emoji, badge: false }); }
     if (html !== c.text) { c.text = html; c.el.innerHTML = html; }
 }
+/** A family's name in the plural: the Goldbergs, the Grosses, the Katzes. */
+export const fams = n => (/(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s");

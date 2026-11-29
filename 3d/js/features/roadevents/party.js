@@ -22,7 +22,8 @@ import { ctx, hook, on } from "../../core/ctx.js";
 import { LANES_OURS, LANES_ONCOMING, LAP } from "../../world.js";
 import { EVENTS } from "./state.js";
 import { K, models, personColors } from "./common.js";
-import { addPed } from "./passengers.js";
+import { addPed, pedModel } from "./passengers.js";
+import { worldZoneAt } from "./zones.js";
 
 const CH = 200;
 const BIG = {
@@ -111,6 +112,19 @@ export function smallsAt(k, PL = planNow()) {
         const r2 = PL.rng("re2:" + ck), wr = r2(), ws = s0 + 30 + r2() * 140, wseed = r2() * 4294967296 >>> 0, kind = r2() < 0.5 ? "breakdown" : "flat";
         if (wr < 0.035 && clear(ws)) out.push({ key: `wreck:${ck}`, ev: "fenderBender", s: ws, opts: { s: ws, parked: true, rand: PL.rng("wreck:" + ck + ":" + wseed) }, ahead: 260 });
         else if (wr < 0.08 && clear(ws)) out.push({ key: `brk:${ck}`, ev: "malfunction", s: ws, opts: { s: ws, parked: true, kind }, ahead: 260 });
+        // the zone's crowd (stage A, shared everything): road workers crossing a work zone, kids crossing in a school zone,
+        // tipsy walkers along the bar district — the same people at the same lap metres for everyone (their own dice)
+        const zk = worldZoneAt(s0 + CH / 2), CROWD = { construction: ["worker", pedModel("worker"), 3], school: ["kid", pedModel("kid"), 3], bars: ["drunk", pedModel("drunk"), 2] }[zk];
+        if (CROWD) {
+            const r3 = PL.rng("zc:" + ck);
+            for (let i = 0; i < CROWD[2]; i++) {
+                const on3 = r3(), zs = s0 + 15 + r3() * (CH - 30), side = r3() < 0.5 ? -1 : 1, v = r3(), dd = r3();
+                if (on3 > 0.6 || !clear(zs)) continue;
+                const o = CROWD[0] === "drunk" ? { s: zs, d: 5.6 + dd, vs: 0.8 + v * 0.6, kind: "drunk", model: CROWD[1] }
+                    : { s: zs, d: side * (5.5 + dd * 3.3), vx: -side * (1 + v * 0.5), kind: CROWD[0], model: CROWD[1] };
+                out.push({ key: `zc:${ck}:${i}`, ev: "pedestrian", s: zs, opts: o, ahead: 130 });
+            }
+        }
     }
     return out;
 }

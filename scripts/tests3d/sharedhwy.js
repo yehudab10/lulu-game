@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle,interiors,repairs&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle,interiors,repairs,lanes,together&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -116,6 +116,9 @@ async function body(t, pages) {
   // ── STAGE C4: the road's zones from the world plan — the same kind, place and length a lap apart ──
   const zA = await g(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s)).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
   const zB = await B.game(`[0, 3000, 7000, 11000].map(s => ctx.roadevents.worldZone(s + ${LAP})).map(z => z && [z.kind, ${LM}(z.s), Math.round(z.len)])`);
+  const ZC = k0 => `(() => { const out = []; for (let k = ${k0}; k < ${k0} + ${LAP / 200}; k++) for (const it of ctx.roadevents.party.smallsAt(k, ctx.party.worldPlan)) if (/^zc:/.test(it.key)) out.push([it.key, ${LM}(it.s), it.opts.kind]); return out; })()`;
+  const zcA = await g(ZC(0)), zcB = await B.game(ZC(LAP / 200));
+  t.check("C4: the zones' crowds (workers, school kids, tipsy walkers) come from the world plan — the same on both screens", JSON.stringify(zcA) === JSON.stringify(zcB), JSON.stringify({ n: zcA.length, a: zcA.slice(0, 3) }));
   t.check("C4: the zones come from the world's plan — the same ones on both screens", zA.some(Boolean) && JSON.stringify(zA) === JSON.stringify(zB), JSON.stringify({ a: zA, b: zB }));
   // ── SHARED EVERYTHING A1: the road's own vehicles in the world's traffic — school buses, ambulances, steamrollers, drunks ──
   const RK = `/^roadevents_(bus|ambulance|roller|drunk)$/`;
@@ -167,8 +170,24 @@ async function body(t, pages) {
     const c1 = await g(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`), c2 = await B.game(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`);
     t.check("🌍 claims: the first one wins, the second is told who has it", !!c1 && c1.ok && !!c2 && !c2.ok, JSON.stringify({ c1, c2 }));
     await g(`ctx.mp.claim("veh:test1", "drop")`);
+    // the work zone's ONE steamroller: A hops in (the roadevents' commandeer with its key) → on B's screen somebody holds it
+    const vk = await g(`ctx.mp.memKey("veh", "roller_4321")`);
+    await g(`import("./js/features/roadevents/dozer.js").then(m => { m.commandeer(${JSON.stringify(vk)}); return true; })`);
+    const heldB = await B.until(`(c => !!c && c.by != null)(ctx.mp.claims().get(${JSON.stringify(vk)}))`, "B: A's steamroller claim", 20000);
+    await g(`import("./js/features/roadevents/dozer.js").then(m => { m.endDozer(null); return true; })`);
+    const freeB = await B.until(`!ctx.mp.claims().get(${JSON.stringify(vk)})`, "B: the steamroller is free again", 20000);
+    t.check("🌍 the work zone's one steamroller: A drives it → it's A's on B's screen; out of it → free again", heldB && freeB);
     t.check("🌍 claim keys: memKey maps any id to the relay's rule", await g(`["veh:Roller-37@2993222", "sp:12.5:-3", "x".repeat(60)].map(r => ctx.mp.memKey("k", r)).every(k => /^[a-z0-9:_]{1,32}$/.test(k))`));
   }
+  // ✈️ JFK's departures board + arrivals door on the world clock: the same flights, flips and arrivals for both
+  const BQ = `import("./js/features/airport/terminal.js").then(m => JSON.stringify([0, 9000, 42000, 99000].map(o => m.boardAt(1795940000000 + o))))`;
+  const bA = await A.L(BQ).catch(e => String(e)), bB = await B.L(BQ).catch(e => String(e));
+  t.check("✈️ JFK's board + arrivals follow the world clock — the same on both screens", typeof bA === "string" && bA.startsWith("[") && bA === bB, String(bA).slice(0, 200));
+  // ✂️ the mayor's ribbon cuttings online: one per town every 4 min at a seeded street spot — the same for both
+  const RQ = `import("./js/features/cityhall/ribbon.js").then(m => { const plan = { STREETS: [{ a0: 0, a1: 300, base: 1000, curb: 5.6 }, { a0: 0, a1: 220, base: 5000, curb: 5.6 }, { a0: 10, a1: 400, base: 9000, curb: 6.1 }] };
+    return JSON.stringify([0, 240000, 480000, 720000].map(o => (r => r && [r.key, r.t0, Math.round(r.s), r.sd, r.item])(m.worldSpot(1795940000000 + o, plan, "midwood")))); })`;
+  const rA = await A.L(RQ).catch(e => String(e)), rB = await B.L(RQ).catch(e => String(e));
+  t.check("✂️ the mayor's ribbon cuttings follow the world clock + a seeded street spot — the same on both screens", typeof rA === "string" && rA.startsWith("[[") && rA === rB, String(rA).slice(0, 200));
   t.check("🔧 every repairs key the highway makes passes the relay's key rule", ["hc:0_183", "hc:3_2", "ga:15999:r", "ga:0:l", "ta:9275:2"].every(k => /^[a-z0-9:_]{1,32}$/.test(k)));
   t.check("A1: no random one-screen bus / ambulance / steamroller online", await g(`!ctx.traffic.cars.some(c => ${RK}.test(c.kind) && !(c.data && (c.data.party || c.data.partyClaim)))`));
   // ── 📅 one date online: New York's day + time from the world clock (the same for two players in different time zones) ──
@@ -203,6 +222,16 @@ async function body(t, pages) {
   t.check("B: A's encounter car is drawn on B's screen (her business: a puppet, no car in B's traffic)", encSeen && await B.game(`!ctx.traffic.cars.some(c => c.data && c.data.underworld === "test")`), JSON.stringify(encInfo));
   await g(`(ctx.traffic.remove(window.__enc), true)`);
   t.check("B: …and gone once A's encounter is over", await B.until(`!(ctx.mp.encDebug() || []).length`, "B: A's encounter puppet gone", 30000));
+  // …and ON FOOT too (a delivery while she walks, a robbery): a `source` kind, measured from where she walks
+  await g(`(ctx.mp.showMine("test_cart", { source: () => window.__srcOn && ctx.foot.active ? [{ x: ctx.foot.pos.x + 4, z: ctx.foot.pos.z + 2, h: 0 }] : [], model: "sedan" }), true)`);
+  await B.game(`(ctx.mp.showMine("test_cart", { source: () => [], model: "sedan" }), true)`);
+  await g(`(ctx.foot.start("parked", { noIntro: true }), window.__srcOn = true, true)`);
+  await A.until(`ctx.foot.active`, "A on foot", 20000);
+  const footSeen = await B.until(`(ctx.mp.encDebug() || []).some(e => e.kind === "test_cart")`, "B: A's on-foot thing drawn", 30000);
+  const fd = await B.game(`ctx.mp.encDebug()`), fp = await g(`[ctx.foot.pos.x, ctx.foot.pos.z]`);
+  t.check("B: on foot too — A's shown thing is drawn on B's screen, beside where she walks", footSeen, JSON.stringify({ fd, fp }));
+  await g(`(window.__srcOn = false, ctx.foot.end ? ctx.foot.end("test") : null, L3.state !== "playing" && L3.setState("playing"), true)`);
+  await A.until(`ctx.state === "playing" && !ctx.foot.active`, "A back in the car", 20000);
   // ── SHARED EVERYTHING C: a honk → the shared cars just ahead of the honker flinch inside their lane — the same cars, the
   //    same side on both screens (honkAt is pure given the spot; the honk itself is the room's existing event)
   const HK = `(key => { const T = ctx.party._debug.traffic, c = [...T.cars.values()].find(c => c.data.party === key); if (!c) return null;
@@ -273,6 +302,29 @@ async function body(t, pages) {
       t.check("🔧 at the record's end the tow truck takes the car: the claim ends, the slot waits out of sight", towed);
     }
   }
+  // ── 🎳 the alley in public: A's game is on its lane on B's screen — a stranger watches, never joins ──
+  // (in the game both would be in Midwood's relay room; here they're out on the highway — put them on the same stretch first)
+  await g(PLACE(1200, 5.25)); await g(PARK); await B.game(PLACE(1200 + LAP, 1.75)); await B.game(PARK);
+  await A.until(`ctx.mp.placeRoom === "WL0"`, "A in WL0", 40000); await B.until(`ctx.mp.placeRoom === "WL0"`, "B in WL0", 40000);
+  const LE = `(ctx.lanes.enter({ exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`;
+  await g(LE); await B.game(LE);
+  const inA2 = await A.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "A: in the alley", 40000), inB2 = await B.until(`!!(ctx.lanes.debug.V.rt && !ctx.lanes.debug.V.rt.disposed)`, "B: in the alley", 40000);
+  if (inA2 && inB2) {
+    await g(`(ctx.lanes.debug.play.startGame(2, { frames: 3 }), true)`);
+    const seen = await B.until(`(L => !!(L && L.game && L.game.stranger))(ctx.lanes.debug.V.lanes[2])`, "B: A's game on lane 2", 30000);
+    t.check("🎳 in public, A's game is on its lane on B's screen (watch only)", seen && await B.game(`!ctx.lanes.debug.joinable(2)`), JSON.stringify(await g(`ctx.lanes.publicWire()`)));
+    // 🧠 a room remembers: A brings the 1994 trophy back → it's in the case on B's screen; at the note's end Sheldon takes it to the back
+    await B.game(`(ctx.lanes.debug.S.trophy = false, ctx.lanes.debug.V.rt.data.trophy.visible = false, true)`);
+    await g(`(ctx.roomMemory.remember("lanes:midwood", "trophy", { back: 1 }, { mins: 5 }), true)`);
+    const trB = await B.until(`!!ctx.roomMemory.recall("lanes:midwood", "trophy") && ctx.lanes.debug.V.rt.data.trophy.visible`, "B: the trophy back in the case", 20000);
+    t.check("🧠 a room remembers: the trophy A brought back is in the case on B's screen (a room note)", trB, trB ? "" : JSON.stringify({
+      aOn: await g(`ctx.mp.memoryOn()`), aRoom: await g(`ctx.mp.placeRoom`), bRoom: await B.game(`ctx.mp.placeRoom`), aNotes: await g(`[...ctx.mp.notes().keys()]`), bNotes: await B.game(`[...ctx.mp.notes().keys()]`),
+      bRec: await B.game(`[...ctx.roomMemory.debug.REC.keys()]`), aSent: await g(`ctx.mp.memDebug.MEM.sent`) }));
+    await B.game(`([...ctx.roomMemory.debug.REC.values()].forEach(r => { if (r.key === "trophy") r.until = Date.now() - 1; }), true)`);
+    const back = await B.until(`!ctx.roomMemory.recall("lanes:midwood", "trophy") && !ctx.lanes.debug.V.rt.data.trophy.visible`, "B: Sheldon takes it to the back", 20000);
+    t.check("🧠 …and at its end the room puts it right on screen (Sheldon takes it to the back), never a silent reset", back);
+  }
+  for (const P of [A, B]) { await P.L(`(window.__interiors && __interiors.room && __interiors.room.leave(), true)`); await P.until(`!(window.__interiors && __interiors.room)`, P.label + ": out of the alley", 30000); await P.game(`(L3.state !== "playing" && L3.setState("playing"), true)`).catch(() => null); }
   // ── OFFLINE ──
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = true; })), true)`);
   const off = await A.until(`!ctx.party.worldRoad() && !ctx.traffic.shared`, "A offline: back to her own traffic", 60000);

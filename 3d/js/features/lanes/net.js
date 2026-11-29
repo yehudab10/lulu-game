@@ -7,7 +7,7 @@
 //               roster (who's bowling, in order); a bowler gone > 6 s is skipped (the game goes on without her)
 import { ctx } from "../../core/ctx.js";
 import { friends, zoneOf, myZone, friendHex } from "../together/where.js";
-import { readWire, wireOf, order, BOT, MAX_BOWLERS } from "./game.js";
+import { readWire, wireOf, order, BOT, MAX_BOWLERS, packBalls, unpackBalls } from "./game.js";
 import { G } from "./play.js";
 import { V, showGame } from "./room.js";
 
@@ -106,6 +106,34 @@ export function sync() {
         showGame(k, pg, "peer", { color: friendHex(own.uid) });
     }
 }
+// 🎳 IN PUBLIC (golden rule 11 — shared everything): out of a group, her own game rides on her EVERYONE update (d.bw) and
+// everyone in the alley watches it on its lane — strangers can WATCH, never join (joining stays friends-only)
+/** Her game for the public update: [lane, gid, frames, her balls, Shimmy's balls] | null. */
+export function publicWire() {
+    if (ctx.party && ctx.party.active) return null;
+    const g = G.game, inRoom = ctx.state === "interior" && V.rt && !V.rt.disposed;
+    if (!inRoom || !g || g.owner !== G.me) return null;
+    return [g.lane, String(g.gid).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "g", g.frames, packBalls(g.balls[G.me] || []).slice(0, 126), g.roster.includes(BOT) ? packBalls(g.balls[BOT] || []).slice(0, 126) : ""];
+}
+const PUB = { games: new Map() };
+/** Strangers' games in the alley → their lanes (watch-only). */
+export function syncPublic() {
+    if (!V.rt || V.rt.disposed || (ctx.party && ctx.party.active) || !ctx.mp || !ctx.mp.roomPeers) return;
+    const g = G.game, taken = new Set();
+    for (const p of ctx.mp.roomPeers()) {
+        const w = p.bw, k = w && w[0];
+        if (!w || !V.lanes[k] || (g && g.lane === k) || V.lanes[k].src === "house" || taken.has(k)) continue;
+        if (V.lanes[k].src === "peer" && V.lanes[k].game && !V.lanes[k].game.stranger) continue;      // (a friend's game is there)
+        taken.add(k);
+        const owner = "mp:" + (p.id || ""), bot = !!w[4];
+        let pg = PUB.games.get(k);
+        if (!pg || pg.gid !== w[1] || pg.owner !== owner) { pg = { lane: k, gid: w[1], frames: w[2], owner, roster: bot ? [owner, BOT] : [owner], balls: {}, stranger: true }; PUB.games.set(k, pg); }
+        setBalls(pg, owner, unpackBalls(w[3]));
+        if (bot) setBalls(pg, BOT, unpackBalls(w[4]));
+        showGame(k, pg, "peer", { color: "#90A4AE" });
+    }
+    for (const [k, pg] of PUB.games) if (!taken.has(k)) { PUB.games.delete(k); if (V.lanes[k] && V.lanes[k].game === pg) showGame(k, null, ""); }
+}
 /** A lane nobody's using (mine, a player's or the house's) → k | 0. */
 export function freeLane(peers = peersHere()) {
     for (let k = 1; k < V.lanes.length; k++) {
@@ -120,9 +148,9 @@ export function freeLane(peers = peersHere()) {
 /** The game a player here owns on lane k, if I can join it: { w, uid } | null. */
 export function joinable(k) {
     const L = V.lanes[k];
-    if (!L || L.src !== "peer" || !L.game || G.game) return null;
+    if (!L || L.src !== "peer" || !L.game || G.game || L.game.stranger) return null;     // (a stranger's game: watch only)
     const pg = L.game;
     if (pg.roster.includes(BOT) || pg.roster.length >= MAX_BOWLERS || !order(pg).next) return null;
     return { uid: pg.owner, w: { lane: k, gid: pg.gid, frames: pg.frames, roster: pg.roster.slice(), balls: (pg.balls[pg.owner] || []).slice() } };
 }
-export const netDebug = { N, peersHere };
+export const netDebug = { N, peersHere, PUB, publicWire };

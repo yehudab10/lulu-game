@@ -11,7 +11,7 @@ import "./models.js";
 import { outsideDebug } from "./outside.js";
 import { inView } from "./crowd.js";
 import * as HUM from "./hum.js";
-import { yeshivaDef, plan, force, SAVE } from "./room.js";
+import { yeshivaDef, plan, force, SAVE, guestWave } from "./room.js";
 import { NAMES, PASS } from "./data.js";
 import { ST, talk, contest, nearNpc, scan, wanted } from "./street.js";
 
@@ -73,7 +73,7 @@ hook("hud", dt => {                                      // walking past: one li
         const sp = spot(), p = herPos(), o = ctx.foot.obj;
         if (sp && p && Math.hypot(sp.x - p.x, sp.z - p.z) < 14) {
             C.said = true;
-            if (o && ctx.foot.say && Math.random() < 0.6) ctx.foot.say(o, PASS[Math.floor(Math.random() * PASS.length)], 2.8);
+            if (o && ctx.foot.say && Math.random() < 0.35) ctx.foot.say(o, PASS[Math.floor(Math.random() * PASS.length)], 2.8);   // (ci/calmfoot: rarer — the street's one speech budget decides the rest)
         }
     } catch (e) { console.error("[yeshiva] pass", e); }
 });
@@ -83,5 +83,5 @@ ctx.yeshiva = {
     spot, enter, plan,
     get here() { return !!spot(); },
     get staring() { return ST.n; },
-    debug: { force, SAVE, C, def: yeshivaDef, ST, talk, contest, nearNpc, scan, wanted, outside: outsideDebug, inView, hum: () => HUM.now() },
+    debug: { force, SAVE, C, def: yeshivaDef, ST, guestWave, talk, contest, nearNpc, scan, wanted, outside: outsideDebug, inView, hum: () => HUM.now() },
 };

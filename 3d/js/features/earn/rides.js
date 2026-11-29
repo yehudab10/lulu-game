@@ -10,7 +10,7 @@ import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
 import { beacon, hideBeacon } from "../openworld/marks.js";
 import { TOWN_RIDE as R } from "./data.js";
-import { dayLedger, live, inTown, townId, busy, payBy, dist, chip } from "./common.js";
+import { dayLedger, live, inTown, townId, busy, payBy, dist, chip, fams } from "./common.js";
 
 const NAMES = ["Mrs. Gold", "Reb Berel", "Chaya Sara", "Mr. Kaufman", "Bubby Rose", "Yitzy", "Mrs. Blum", "Shaindy"];
 const LOOKS = [
@@ -39,7 +39,7 @@ function spawn(anywhere = false) {
     const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h);
     const cands = doors.filter(d => { const dx = d.ap.x - c.pos.x, dz = d.ap.z - c.pos.z, m = Math.hypot(dx, dz); return anywhere ? m < 300 : m > R.ahead[0] && m < R.ahead[1] && (dx * fx + dz * fz) / m > 0.75; });
     if (!cands.length) return false;
-    const d = pick(cands), look = pick(LOOKS);
+    const d = pick(cands), li = Math.floor(Math.random() * LOOKS.length), look = LOOKS[li];
     if (!models[look.key]) { ensureModels([look.key]).catch(() => { }); return false; }
     const n = ctx.world.road.nearest(d.ap.x, d.ap.z, c.s, {});
     const k = ctx.world.road.point(n.s, n.d * 0.62, {});         // (out on the pavement, toward the kerb)
@@ -47,7 +47,7 @@ function spawn(anywhere = false) {
     p.obj.position.set(k.x, 0, k.z);
     p.obj.name = "EarnRider";
     ctx.scene.add(p.obj);
-    RD.who = { p, x: k.x, z: k.z, from: d.id, name: pick(NAMES), said: false };
+    RD.who = { p, x: k.x, z: k.z, from: d.id, name: pick(NAMES), said: false, look: li };
     return true;
 }
 function board() {
@@ -56,10 +56,9 @@ function board() {
     if (!doors.length) { drop(); return; }
     const to = pick(doors);
     RD.ride = { name: w.name, to: { x: to.ap.x, z: to.ap.z, fam: to.name }, t: 0, town: townId() };
-    if (ctx.foot && ctx.foot.say) ctx.foot.say(ctx.car.obj || w.p.obj, pick(IN), 2.6);
     w.p.obj.removeFromParent(); RD.who = null;
     hideBeacon("earn:rd");
-    H.toast(`🙋 ${RD.ride.name} gets in. To the ${RD.ride.to.fam}s'.`, "", { key: "earn:rd" });
+    H.toast(`🙋 ${RD.ride.name} gets in: "${pick(IN)}" To the ${fams(RD.ride.to.fam)}'.`, "", { key: "earn:rd" });
     emit("earn:job", { kind: "ride", phase: "start" });
 }
 function arrive() {
@@ -82,7 +81,7 @@ hook("hud", dt => {
         if (def && def.hud && !ctx.dialogOpen) RD.ride.t += dt;
         const c = ctx.car, to = RD.ride.to, m = Math.hypot(to.x - c.pos.x, to.z - c.pos.z);
         beacon("earn:rd", to.x, to.z, "#26A69A", 1.2, 16);
-        chip(RD.c, "ride", "🙋", `🙋 ${RD.ride.name} → the ${to.fam}s'<small>${dist(m)}</small>`);
+        chip(RD.c, "ride", "🙋", `🙋 ${RD.ride.name} → the ${fams(to.fam)}'<small>${dist(m)}</small>`);
         if (driving() && m < R.drop && Math.abs(c.speed) < 3) arrive();
         return;
     }
@@ -94,7 +93,7 @@ hook("hud", dt => {
         w.p.face(c.pos.x, c.pos.z, dt, 3);
         w.p.update(dt, { wave: true });
         beacon("earn:rd", w.x, w.z, "#26A69A", 0.7, 3.2);
-        if (!w.said && m < 40 && ctx.foot && ctx.foot.say) { w.said = true; ctx.foot.say(w.p.obj, pick(HI), 2.8); }
+        // (no bubble: the arm up + the small teal beacon are the cue — the on-foot talk budget stays for people who talk to HER)
         if (m < R.pickup && Math.abs(c.speed) < 3) board();
         return;
     }
@@ -103,9 +102,17 @@ hook("hud", dt => {
     RD.next -= dt;
     if (RD.next > 0) return;
     RD.next = R.every[0] + Math.random() * (R.every[1] - R.every[0]);
-    spawn();
+    if (!spawn()) RD.next = 4;          // (no door ahead on this street / the model still loading: look again in a moment)
 });
 on("town:leave", () => { drop(); });
+// 🎭 golden rule 11 — her business, shown: whoever's near sees the person waving for HER ride (a puppet: scenery, nothing
+// to earn). One kind per look (the same names + models on every screen); d.ec goes out only while she drives — which is
+// when someone waves. Once they're in her car there's nothing more to show.
+on("boot", () => {
+    if (!ctx.mp || !ctx.mp.showMine) return;
+    LOOKS.forEach((lk, i) => ctx.mp.showMine(`earn_rider${i}`, { model: lk.key, colors: lk.colors,
+        source: () => (RD.who && RD.who.look === i ? [{ x: RD.who.x, z: RD.who.z, h: RD.who.p.obj.rotation.y }] : []) }));
+});
 on("run:start", () => { drop(); RD.ride = null; });
 
 ctx.earnRides = { left, get waiting() { return RD.who ? { x: RD.who.x, z: RD.who.z, name: RD.who.name } : null; }, get ride() { return RD.ride ? Object.assign({}, RD.ride) : null; }, debug: { RD, spawn, board, arrive, drop, L } };

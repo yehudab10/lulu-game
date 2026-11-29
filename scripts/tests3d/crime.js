@@ -253,7 +253,7 @@ module.exports = {
     // ════ off where it should be ════
     await step("off", async () => {
       const off = await g(`(() => { const p = ctx.party; const was = Object.getOwnPropertyDescriptor(p, "active"); Object.defineProperty(p, "active", { configurable: true, get: () => true }); const a = ctx.crime.active; if (was) Object.defineProperty(p, "active", was); else delete p.active; return a; })()`);
-      t.check("solo only: off in a 🎉 party (friends have partners' crimes)", off === false);
+      t.check("a 🎉 party that isn't on a Road Trip / Free Roam in the world: off", off === false);
     });
   },
 };
