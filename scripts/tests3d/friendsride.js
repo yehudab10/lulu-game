@@ -144,6 +144,20 @@ async function body(t, pages) {
   await A.frames(30);
   await nextToA(); await B.frames(10);
   t.check("A's car going faster than a crawl: no RIDE prompt", !/RIDE WITH/.test(await B.game(LABEL)), await B.game(LABEL));
+  // ── 🙈 B appears offline → A's screen no longer knows which ghost is B (no 👯 name, no RIDE) ──
+  const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => !!bl.fidByMp(p.id)))`;
+  const knew = await A.L(KNOWN);
+  const id0 = await B.game(`ctx.mp.myId`);
+  await B.game(`(ctx.friends.hidden = true, true)`);
+  await B.until(`ctx.mp.connected && ctx.mp.myId && ctx.mp.myId !== ${JSON.stringify(id0)}`, "B: a fresh ghost once she's offline", 60000);
+  await A.frames(60);
+  const still = await A.L(KNOWN);
+  t.check("🙈 B appears offline: A's screen stops putting B's name on her (no 👯 label, no ✋ RIDE)", knew && !still, JSON.stringify({ knew, still }));
+  await B.game(`(ctx.friends.hidden = false, true)`);
+  let again = false;
+  for (let i = 0; i < 40 && !again; i++) { again = await A.L(KNOWN); if (!again) await new Promise(res => setTimeout(res, 1500)); }
+  t.check("…back online: A knows her again", again);
+
   // ── with a CONTROLLER (A's page holds the fake pad): A on foot beside B's stopped car, ✋ = the pad's A / ✕ → A rides ──
   await A.game(`(ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
   await B.game(`(ctx.friends.join = "always", true)`);
