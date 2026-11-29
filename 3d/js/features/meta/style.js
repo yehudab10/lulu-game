@@ -114,7 +114,7 @@ body.title-mode .card.meta-book, body.title-mode .card.meta-quests { width: min(
 .mb-bk-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .mb-bk-row .btn { width: min(260px, 100%); font-size: 16px; }
 .mb-code { display: block; width: 100%; min-height: 110px; max-height: 190px; resize: vertical; border-radius: 12px; border: 2px solid #8D6E63; padding: 10px;
-  font: 12px/1.35 ui-monospace, "Courier New", monospace; color: #3E2723; background: #FFFDF5; word-break: break-all; user-select: text; -webkit-user-select: text; }
+  font: 16px/1.35 ui-monospace, "Courier New", monospace;   /* (≥ 16 px: iOS zooms into a smaller field) */ color: #3E2723; background: #FFFDF5; word-break: break-all; user-select: text; -webkit-user-select: text; }
 .meta-code p, .meta-code h2 { color: #3E2723; text-align: center; }
 .meta-code .quote { text-align: center; }
 .mb-err { color: #B71C1C; font-weight: 700; text-align: center; min-height: 1.4em; margin-top: 6px; }

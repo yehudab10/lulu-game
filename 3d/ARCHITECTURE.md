@@ -20,6 +20,7 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/core/platform.js                       PS5 / console / TV detection, TV mode
   js/features/dualsense/                    DualSense light bar + adaptive triggers + heart LEDs (WebHID)
   js/features/native/                       the iOS app (Capacitor): AdMob + ATT, Taptic haptics — a no-op on the web
+  js/features/nozoom/                       📱 no system gestures on a long press / pinch / double tap (the CSS half: style3d.css)
   js/features/install/                      📥 install on this PC / phone (optional): registers /sw.js after the title, one quiet ⚙️ row
   js/features/looktest/                     🎨 the LOOK TEST — asleep unless ?look=2: an improved car (+ a lite phone build), a skinned Lulu (walk / run / idle), better light by tier, a 🎨 panel to flip TODAY ↔ NEW + fps (3d/docs/looktest/README.md)
   js/features/heist/                        🏦 banks in the towns, cartoon robberies to foil, Lulu's own heist, road snatchers, the cops' stun nets + spike strips

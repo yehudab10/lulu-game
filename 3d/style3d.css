@@ -794,3 +794,12 @@ body.tv .home-tiles[data-n="2"] .tile { min-height: 84px; }
     body.tv .tile.hero#play { min-height: 106px; } body.tv .tile.hero#play .t-ic { font-size: 54px; } body.tv .tile.hero#play .t-l { font-size: 38px; }
     body.tv .home-tiles[data-n="2"] .tile { min-height: 64px; }
 }
+
+/* ── 📱 nothing a held thumb does may start a system gesture (owner, 2026-11-29: "when holding down somewhere it
+   doesn't bring up any zoom feature") — no text magnifier / selection / copy callout / drag sheet on anything but a
+   real text field; the JS side (contextmenu, selectstart, Safari's pinch "gesture" events, double-tap) is
+   features/nozoom; the page itself can't zoom (the viewport meta: maximum-scale=1, user-scalable=no) ── */
+*, *::before, *::after { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, a, canvas, svg { -webkit-user-drag: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* (iOS zooms the page into any text field under 16 px: every field is ≥ 16 px — scripts/tests3d/nozoom.js checks) */
