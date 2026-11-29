@@ -6,7 +6,7 @@
 //   HOLD BACK   a shared car never rear-ends a stopped player: it holds back behind her on that screen
 //   OFFLINE     Settings › Play online OFF → back to the spawner's own traffic within a few seconds
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
-const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/party3d.js");
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
@@ -93,7 +93,13 @@ async function body(t, pages) {
   const logA = await g(`ctx.roadevents.party.log.slice(0, 4)`);
   t.check("C1: her screen builds the planned events (not random ones) online", fired && logA.every(e => ea.some(x => x[0] === e.key) || /@/.test(e.key)), JSON.stringify(logA));
   // ── STAGE C2: a road event that stops the traffic (a train at a crossing just ahead of A) → the shared cars queue at its gates
-  await g(`(ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => ctx.worldClock.now() + 5000, rand: () => 0.3 }), true)`);
+  // (the spot may already hold something the world plan put there this time block — try a few stretches)
+  for (const off of [0, 900, 1800, 2700]) {
+    if (off) { await g(PLACE(2400 + off, 5.25)); await g(PARK); await A.frames(10); }
+    await g(`(ctx.roadevents.spawn("train", { s: ctx.car.s + 170, at: () => ctx.worldClock.now() + 5000, rand: () => 0.3 }), true)`);
+    if (await waitOn(t.page, `window.__lulu3d.ctx.roadevents.live.train > 0`, 15000)) break;
+    console.log("   (no train at", off, ":", JSON.stringify(await g(`({ live: ctx.roadevents.live, zone: ctx.roadevents.zonePlan && ctx.roadevents.zonePlan.kind })`)), ")");
+  }
   const queued = await A.until(`[...ctx.party._debug.traffic.cars.values()].some(c => c.data.held && c.dir > 0 && c.s > ctx.car.s + 40 && c.s < ctx.car.s + 166)`, "A: a shared car waits at the crossing's gates", 60000);
   t.check("C2: the shared cars queue at a train crossing's gates (never through the train)", queued, JSON.stringify(await g(`({ stops: ctx.roadevents.stops(), cars: [...ctx.party._debug.traffic.cars.values()].map(c => [Math.round(c.s - ctx.car.s), c.d, !!c.data.held]) })`)));
   // …and where the lanes narrow (a toll plaza just ahead: its open booths), they merge over and slow down through it

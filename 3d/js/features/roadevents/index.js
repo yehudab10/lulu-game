@@ -238,6 +238,8 @@ const svc = {
     /** Current road zone (construction, school, gas, market, bars, downtown, hospital) or null. */
     get zone() { return R.zone; },
     get zonePlan() { return R.zoneSched; },
+    /** How many of each event are live right now ({ train: 1, … }; tests). */
+    get live() { return Object.assign({}, R.live); },
     /** 🛣️ online: the world plan's next zone from absolute metre s ({ kind, s, len, id } or null) — the same for everyone. */
     worldZone: s => { const z = nextWorldZone(s); return z && { kind: z.kind, s: z.s, len: z.len, id: z.id }; },
     setZone: (kind, opts) => scheduleZone(kind, opts),
