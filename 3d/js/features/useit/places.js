@@ -64,6 +64,11 @@ function hoopSpot() {
     home.house.updateMatrixWorld();
     home.house.localToWorld(_s.copy(STAND));
     if (Math.hypot(_s.x - P.x, _s.z - P.z) > 2.4) return null;
+    // (her own car parked in the driveway right under the hoop: facing the car, its ✋ GET IN wins — the hoop's spot is
+    //  right where she stands, so by distance it beat the car at every step and the day couldn't start; ci/friendsfix triage:
+    //  sweepphone "DRIVE vs OWN", qaweekend "GET IN")
+    const pc = ctx.foot.parkedCar;
+    if (pc && Number.isFinite(pc.x) && Math.hypot(pc.x - P.x, pc.z - P.z) < 3.6 && facing(pc.x, pc.z, 0.4)) return null;
     home.house.localToWorld(_h.copy(HOOP));
     if (!facing(_h.x, _h.z, 0.3)) return null;
     return { x: _s.x, z: _s.z, px: _h.x, pz: _h.z, hy: _h.y };
