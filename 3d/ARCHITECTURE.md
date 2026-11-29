@@ -506,6 +506,13 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
   terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
   the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport.
+- **A way back to normal (repairs, step E1):** a shared car stopped / rammed / flagged on the highway no longer quietly
+  refills its slot out of sight after 3 minutes: its claim makes a features/repairs record (`party/index.js` `claimRepair`,
+  key `hc:<lane>_<slot>` — the relay's key rule; since / until = the claim's T0 / T0 + 3 min; at = where it parks) —
+  🚛 Tuvia's tow truck pulls up in front of it, hooks it (its nose lifts) and takes it at the record's end (`hwytow`), or a
+  car she flagged for a ride: the driver pulls away (`hwyleave`). `traffic.js` `endClaim` ends the claim then; its slot waits
+  out of sight to rejoin the conveyor (`PT.towed`). A car somebody drove off (jacked) clears its record — no tow for an
+  empty spot. The same record from the claim's own times on every screen: 0 messages. Without repairs: the old expiry.
 Test: `sharedhwy` (two strangers, a lap apart: the same cars at the same lap metres, live cars where the clock says, the
 hold-back, a pull-over / jack seen by both, the same planned road events, offline → her own traffic).
 

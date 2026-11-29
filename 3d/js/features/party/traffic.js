@@ -64,6 +64,9 @@ export const PT = { seed: 1, U0s: 0, t0: 0, on: false, cars: new Map(), t: 0, go
     // 🛣️ world: the shared highway (configureWorld) — clockFn its clock (ms), aroundS the s claims are drawn near,
     // block: [{ s, d }] the players a car holds back behind on this screen (set by the driver every frame)
     world: false, clockFn: null, aroundS: 0, block: [], funnels: [], moverF: [], deadAt: new Map(), expT: 0,
+    // 🔧 the world claims features/repairs ends (a tow truck / the driver pulling away — index.js): repaired = keys it owns,
+    // towed = ended, waiting to rejoin the conveyor out of sight; onClaim(key, cl) = a new world claim
+    repaired: new Set(), towed: new Set(), onClaim: null, onKill: null,
     // CLAIMED cars: pulled out of the conveyor, braking onto the shoulder and parked there — the same on every screen
     // (claimPose is a pure function of the claim + the clock). key → { T0 (party ms), L (stop distance, m), dS (the d it
     // parks at), by (uid), mine, hail }. ccars: this screen's car objects for them. dead: jacked / taken for good.
@@ -351,6 +354,7 @@ export function addClaim(key, T0, L, dS, by, mine = false, hail = false) {
     const cl = { T0: Math.round(T0), L: Math.max(4, Math.min(120, +L || 30)), dS: Math.max(-9, Math.min(9, +dS || 0)), by, mine: !!mine, hail: !!hail };
     PT.claims.set(key, cl);
     PT.gone.add(key);
+    if (PT.world && PT.onClaim) { try { PT.onClaim(key, cl); } catch (e) { console.error("[party] onClaim", e); } }
     PT.tms = now(); PT.t = PT.tms / 1000;
     const conv = PT.cars.get(key) || null;
     if (conv) PT.cars.delete(key);
@@ -361,6 +365,7 @@ export function addClaim(key, T0, L, dS, by, mine = false, hail = false) {
 /** A claimed car is gone for good (jacked / driven off): forget its car on this screen. Returns that car (or null). */
 export function killClaim(key) {
     PT.dead.add(key); PT.gone.add(key);
+    if (PT.repaired.delete(key) && PT.onKill) { try { PT.onKill(key); } catch (e) { console.error("[party] onKill", e); } }   // (driven off: no tow truck for an empty spot)
     if (PT.world) PT.deadAt.set(key, now());
     const c = PT.ccars.get(key) || null;
     PT.ccars.delete(key);
@@ -377,8 +382,10 @@ function slotNear(key, aroundS, r) {
     return Math.abs(lapNear(c.u + c.dir * c.v * PT.t, aroundS) - aroundS) < r;
 }
 function expireWorld(aroundS) {
+    // (a towed / driven-off car — repairs' recipe ended its claim: its slot rejoins the conveyor once it's out of sight)
+    for (const key of PT.towed) if (!slotNear(key, aroundS, 1100)) { PT.towed.delete(key); PT.gone.delete(key); }
     for (const [key, cl] of PT.claims) {
-        if (PT.tms - cl.T0 < WORLD_LIFE || PT.dead.has(key)) continue;
+        if (PT.tms - cl.T0 < WORLD_LIFE || PT.dead.has(key) || PT.repaired.has(key)) continue;   // (repairs ends it — towed / drives off)
         const c = PT.ccars.get(key);
         if (c && (c.data.streetsJack || c.data.claimHeld || c.data.local)) continue;
         const p = claimPose(key, PT.tms, _ex);
@@ -391,6 +398,26 @@ function expireWorld(aroundS) {
         PT.deadAt.delete(key); PT.dead.delete(key); PT.gone.delete(key); PT.claims.delete(key);
     }
 }
+/** repairs' recipe: the claimed car at `key` is gone now (hooked + towed, or it drove off) — the claim ends; the slot
+ *  rejoins the conveyor once it's out of sight. `leave`: the car drives off down its lane instead of vanishing. */
+export function endClaim(key, leave = false) {
+    const c = PT.ccars.get(key);
+    PT.claims.delete(key); PT.repaired.delete(key); PT.ccars.delete(key);
+    PT.towed.add(key); PT.gone.add(key);
+    if (!c || !ctx.traffic || !ctx.traffic.cars.includes(c) || c.data.streetsJack || c.data.local) return;
+    if (!leave) { ctx.traffic.remove(c); return; }
+    // the driver finishes his call and pulls away: up to his lane's speed, back into his lane, gone round the bend
+    const v = Math.max(14, c.data.v || 20), lane = c.data.lane != null ? c.data.lane : (c.dir > 0 ? 5.25 : -5.25);
+    c.ai = (dt, car) => {
+        car.speed = Math.min(v, car.speed + 3.2 * dt);
+        car.s += car.dir * car.speed * dt;
+        car.d += Math.sign(lane - car.d) * Math.min(Math.abs(lane - car.d), 1.2 * dt);
+        car.dTarget = car.d;
+        if (Math.abs(car.s - PT.aroundS) > 700) ctx.traffic.remove(car);
+    };
+}
+/** The claimed car's object on this screen (repairs: the tow truck's hook lifts its nose). */
+export const claimObj = key => PT.ccars.get(key) || null;
 function syncClaims(aroundS) {
     if (PT.world && (PT.expT -= 1) <= 0) { PT.expT = 60; expireWorld(aroundS); }
     if (!PT.claims.size) return;

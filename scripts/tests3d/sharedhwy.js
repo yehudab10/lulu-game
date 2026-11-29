@@ -10,7 +10,7 @@ const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle,interiors&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,party,openworld,foot,town,atmos,phone,streets,roadevents,law,cameos,hustle,interiors,repairs&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const LAP = 16000;
 
@@ -224,6 +224,10 @@ async function body(t, pages) {
     const qb = await B.game(`(() => { const p = ctx.party._debug.claimPose(${KJ}, ${Tq}, {}); return p && [+(((p.s % ${LAP}) + ${LAP}) % ${LAP}).toFixed(2), +p.d.toFixed(2), +p.speed.toFixed(2)]; })()`);
     t.check("B sees the same car pull over the same way (same lap metre, lane, speed at one moment)", gotB && !!qa && JSON.stringify(qa) === JSON.stringify(qb), JSON.stringify({ qa, qb }));
     // two players can't take the same car: on B's screen it's A's, not B's to claim or jack
+    // 🔧 the way back to normal: the same repairs record on both screens (Tuvia's tow truck at the claim's end), a key the relay takes
+    const RKEY = "hc:" + K.replace(/[^0-9]/g, "_"), RQ = `(r => r ? [r.kind, r.since, r.until] : null)(ctx.repairs.debug.R.recs.get(${JSON.stringify(RKEY)}))`;
+    const rpA = await g(RQ), rpB = await B.game(RQ);
+    t.check("🔧 a stopped shared car gets the same repairs record on both screens (a tow at the claim's end); its key passes the relay's rule", !!rpA && rpA[0] === "hwytow" && JSON.stringify(rpA) === JSON.stringify(rpB) && /^[a-z0-9:_]{1,32}$/.test(RKEY), JSON.stringify({ RKEY, rpA, rpB }));
     t.check("…and it's A's: B can't claim it", await B.game(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); return !c || !ctx.party.canClaim(c); })()`));
     // A drives off in it (the carjack's last step): gone for everyone
     await A.until(`!!ctx.party._debug.traffic.ccars.get(${KJ})`, "A: the claimed car is on her screen", 20000);
@@ -231,9 +235,19 @@ async function body(t, pages) {
     const took = await g(`(() => { const c = ctx.party._debug.traffic.ccars.get(${KJ}); if (!c || !ctx.party.claimTraffic(c)) return false; ctx.traffic.remove(c); return import("./js/core/ctx.js").then(m => (m.emit("streets:carjack", {}), true)); })()`);
     const goneB = took && await B.until(`ctx.party._debug.traffic.dead.has(${KJ}) && !ctx.traffic.cars.some(c => c.data && (c.data.party === ${KJ} || c.data.partyClaim === ${KJ}))`, "B: the car A took is gone", 30000);
     t.check("A takes it → gone from B's road too", goneB, JSON.stringify({ took }));
+    t.check("🔧 …and no tow truck comes for a car that was driven off (the record's gone on both)", await A.until(`!ctx.repairs.debug.R.recs.has(${JSON.stringify(RKEY)})`, "A: tow record cleared", 20000) && await B.until(`!ctx.repairs.debug.R.recs.has(${JSON.stringify(RKEY)})`, "B: tow record cleared", 20000));
     const n1 = await g(`({ sent: ${S}.sentN || 0, rel: ${S}.relN || 0 })`);
     t.check("the two interactions cost two small reliable events (a pull-over + a jack), nothing more", n1.rel - n0.rel === 2, JSON.stringify({ n0, n1 }));
     console.log(`   MSGS stage B: ${n1.rel - n0.rel} reliable events for 1 pull-over + 1 jack (states as before: ${n1.sent - n0.sent - (n1.rel - n0.rel)} in the same time)`);
+    // a second stopped car: at its record's end the tow truck takes it — the claim ends, its slot waits out of sight to rejoin
+    const K2 = await g(`(() => { const T = ctx.party._debug.traffic; const c = [...T.cars.values()].filter(c => !c.data.held && ctx.party.canClaim(c)).sort((a, b) => Math.abs(a.s - ctx.car.s - 60) - Math.abs(b.s - ctx.car.s - 60))[0]; if (!c) return null; const k = c.data.party; return ctx.party.claim(c, { how: "stop" }) ? k : null; })()`);
+    if (K2) {
+      const RK2 = "hc:" + K2.replace(/[^0-9]/g, "_");
+      await A.until(`ctx.repairs.debug.R.recs.has(${JSON.stringify(RK2)})`, "A: the second car's tow record", 20000);
+      await g(`(r => { r.until = ctx.repairs.now() + 1500; r.since = r.until - 180000; return true; })(ctx.repairs.debug.R.recs.get(${JSON.stringify(RK2)}))`);
+      const towed = await A.until(`!ctx.party._debug.traffic.claims.has(${JSON.stringify(K2)}) && ctx.party._debug.traffic.towed.has(${JSON.stringify(K2)}) && !ctx.party._debug.traffic.ccars.has(${JSON.stringify(K2)})`, "A: towed at the record's end", 30000);
+      t.check("🔧 at the record's end the tow truck takes the car: the claim ends, the slot waits out of sight", towed);
+    }
   }
   // ── OFFLINE ──
   await g(`(import("./js/core/save.js").then(m => m.shared.update(s => { s.mpAutoOff = true; })), true)`);
