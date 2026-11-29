@@ -22,6 +22,9 @@
 //         homesKnocks, homesGuest, homesCholent, homesSouvenirs, homesScatters, homesGossip, homesChats, homesLemonade
 //  Random content (the crowd, ambient sound) is gated by ctx.enabled("homes").
 // ─────────────────────────────────────────────────────────────────────────
+import { exitPay, SAFES } from "./safes.js";
+import { canChat, canSnoop, doorChat, snoop, TALKS } from "./safes-talk.js";
+import { SAFE_CHARGE } from "./safes-data.js";
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -329,6 +332,13 @@ async function doorMenu(home) {
             H.toast(changed ? "🔒 They changed the LOCKS. Since... you." : pick(LOCKED), "pink");
             sc.done = true; return true;
         });
+        // 🔐 a house whose safe she found: the mailbox, the recycling, the door frame (safes-talk.js; once a real day)
+        if (canSnoop(home)) add("🔎 Snoop around the front", async () => {
+            const watching = !isNight() && presentCast(home, scn, scn.w).some(k => KINDS[k] && KINDS[k].adult);
+            const r = snoop(home, watching);
+            await say("Lulu", r.line, { emoji: r.seen ? "😬" : "🔎" });
+            sc.done = true; return true;
+        });
         add("🪟 Sneak in a window", () => { sc.go = { home, mode: "sneak", via: "window", scene: scn }; return true; });
         add("✖ Leave it", () => { sc.done = true; return true; });
         const line = pal ? `${pal} is in there right now.` : [job ? offerHint(home, job) : "", doorLine(home, scn, rec)].filter(Boolean).join(" ");
@@ -423,9 +433,15 @@ async function knock(home, sc) {
     emit("homes:knock", { key: home.key, outcome, who: kind, scene: sd.id });
     if (outcome.startsWith("again")) emit("homes:recognized", { key: home.key, how: "knock", good: outcome === "again_good" });
     HS.log.push({ ev: "knock", outcome, key: home.key });
+    let slammed = false;
     for (const l of lines) {
-        if (l === "*SLAM*" || l.startsWith("*SLAM*")) { tone(110, 0.2, "square", 0.2, 70); clearAns(sc); H.toast(`🚪 ${l}`, "pink"); continue; }
+        if (l === "*SLAM*" || l.startsWith("*SLAM*")) { slammed = true; tone(110, 0.2, "square", 0.2, 70); clearAns(sc); H.toast(`🚪 ${l}`, "pink"); continue; }
         await say(who, l, { emoji: kind ? KINDS[kind].emoji : sd.emoji || "🏠" });
+        if (sc.done) return;
+    }
+    // 🔐 a house whose safe she found: a little more chat at the door (safes-talk.js — nosy / charming / the gas company…)
+    if (kind && !slammed && outcome !== "again_bad" && outcome !== "sleepy" && canChat(home)) {
+        try { await doorChat(home, { say, choose, who, emoji: KINDS[kind].emoji, kind, opinion: opinion(rec, home) }); } catch (e) { console.error("[homes] safe chat", e); }
         if (sc.done) return;
     }
     if (outcome === "again_bad" && Math.random() < 0.5) reportCall(home, [CHARGE], { msg: CALL_MSG(home.name), quiet: false, from: "knock" });
@@ -493,6 +509,7 @@ function go(home, mode, via, scene = null, job = null) {
     if (job && job.type === "babysit") cast = home.cast.filter(k => !(KINDS[k] && KINDS[k].adult));      // (the parents stepped out)
     if (job && job.type === "glasses" && !cast.some(k => k === "bubbe" || k === "zeidy")) cast = cast.concat(home.cast.filter(k => k === "bubbe" || k === "zeidy").slice(0, 1));
     if (!job) shareScene([home.key, sc.def.id, Math.round((sc.w ? sc.w.hour : 12) * 10), home.cast.reduce((m, k, i) => m | (cast.includes(k) ? 1 << i : 0), 0)]);
+    try { H.hideBanner(); } catch (e) { /* */ }       // (a town's WELCOME banner never sits on top of a house — the owner's pop-up rule)
     prepare({ home, mode, via, recognized, fam: rec || null, noCatch: !!HS.force.noCatch, scene: job ? { def: SCENES.ordinary, seed: sc.seed, w: sc.w } : sc, cast, job });
     HS.inside = home;
     // where she comes back out (foot's resume reads road coords; backOutside() fine-tunes it)
@@ -545,8 +562,10 @@ function backOutside() {
     HS.log.push({ ev: "exit", key: home.key, exit: L.exit, reported: L.reported });
     // the group chat always knows
     if (L.spotted && broke) groupText(L.reported ? `🚨 The ${plural(home.name)} just called the Shomrim. Someone was IN THEIR HOUSE. With a ${L.used[0] || "seltzer"}.` : `👀 Chani says somebody was creeping around the ${plural(home.name)}'. Lock your doors, ladies.`);
+    // 🔐 what she walked out of the safe with is hers now (safes.js)
+    try { exitPay(L); } catch (e) { console.error("[homes] safe pay", e); }
     if (L.reported) {
-        const charges = [CHARGE, ...L.used.map(u => CHARGE_EXTRA[u]).filter(Boolean), ...(L.charges.includes("cholent") ? [CHARGE_EXTRA.cholent] : [])];
+        const charges = [...(L.safe && L.safe.cracked ? [SAFE_CHARGE] : []), CHARGE, ...L.used.map(u => CHARGE_EXTRA[u]).filter(Boolean), ...(L.charges.includes("cholent") ? [CHARGE_EXTRA.cholent] : [])];
         reportCall(home, [...new Set(charges)], { msg: CALL_MSG(home.name) });
     }
 }
@@ -639,6 +658,7 @@ ctx.homes = {
     crowd: () => crowdInfo(),
     debug: {
         HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared,
+        byId: k => HS.byId.get(k) || null, safes: SAFES, talk: TALKS,
         /** Use item `id` on the resident of `kind` in the house she's in (tests). */
         use(id, kind) { const c = VISIT.cur; const r = c && c.V.res.find(q => q.kind === kind); return r ? applyItem(c.rt, r, id) : null; },
         /** Put Lulu right in front of a resident (tests). */

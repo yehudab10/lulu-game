@@ -162,6 +162,14 @@ on("mp:status", e => {
         BL.checkAll();
     }, ctx.TEST ? 300 : 2000);
 });
+// 🙈 appear offline: friends knew which ghost in the everyone world was mine (sealed, up to 45 min) — still a 👯 name over my
+// car and a ✋ RIDE WITH on their screens after I went offline. Going offline re-joins the room as a fresh ghost: the old
+// link points at nobody. (Coming back: the new id goes out with the usual round on mp:status.)
+ST.hideHooks.push(hidden => {
+    const N = ctx.mpNet, M = N && N.MP;
+    if (hidden && M && M.want && M.connected && M.room) { lastLobbyId = ""; N.switchRoom(M.room, M.roomKind); }
+    else if (!hidden) { lastLobbyId = ""; lastLobbyCheck = 0; if (ST.S.list.length) BL.checkAll(); }
+});
 on("friends:made", e => {
     if (!e) return;
     const msg = e.result === "full" ? `👯 Your friends list is full (${ST.CAP})` : e.result === "added" ? `🤝 You and ${ST.labelOf({ n: e.n, f: e.f })} are friends!` : e.result === "updated" ? `🤝 ${ST.labelOf({ n: e.n, f: e.f })} — still friends` : "";
