@@ -254,6 +254,54 @@ def _recolor(m, hexcol):
     m.diffuse_color = lin(hexcol)
 
 
+def bm_door(sp, side, y0, y1, z0, z1, ny=8, nz=5, t=0.035):
+    """A door skin: the body's side surface between y0..y1, z0..z1, lifted 6 mm off it, with a thickness."""
+    bm = bmesh.new()
+    outer, inner = [], []
+    for i in range(ny + 1):
+        y = y0 + (y1 - y0) * i / ny
+        ro, ri = [], []
+        for j in range(nz + 1):
+            z = z0 + (z1 - z0) * j / nz
+            x = half_x(sp, y, z) + 0.006
+            ro.append(bm.verts.new((side * x, y, z)))
+            ri.append(bm.verts.new((side * (x - t), y, z)))
+        outer.append(ro); inner.append(ri)
+    for G in (outer, inner):
+        for i in range(ny):
+            for j in range(nz):
+                bm.faces.new((G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]))
+    for i in range(ny):                                                        # the edges round it
+        for (a, b) in ((0, 0), (nz, nz)):
+            bm.faces.new((outer[i][a], inner[i][a], inner[i + 1][a], outer[i + 1][a]))
+    for j in range(nz):
+        for i in (0, ny):
+            bm.faces.new((outer[i][j], outer[i][j + 1], inner[i][j + 1], inner[i][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def build_doors(sp, coll, root, PAINT, CHROME):
+    """Door_FL / FR (+ RL / RR where it has rear doors): separate objects, pivot on the hinge line (the door's front edge),
+    for the animation pass to open (`ctx.anim.hinge(obj, "y", angle)`). The full build only: on the road a door is a
+    draw call per car, and nobody gets in or out of a passing car."""
+    lines = [d[0] for d in sp.doors]
+    spans = [("F", lines[0], lines[1])] + ([("R", lines[1], lines[2])] if len(lines) > 2 else [])
+    z0, z1 = sp.zb + 0.10, sp.belt - 0.03
+    out = []
+    for tag, y0, y1 in spans:
+        for side, sname in ((1, "L"), (-1, "R")):
+            name = "Door_%s%s" % (tag, sname)
+            hx = half_x(sp, y0 + 0.01, (z0 + z1) / 2)
+            pivot = (side * (hx + 0.006), y0 + 0.012, (z0 + z1) / 2)
+            parts = [Part(coll, name + "_skin", bm_door(sp, side, y0 + 0.012, y1 - 0.012, z0, z1), PAINT)]
+            yh = y0 + (y1 - y0) * 0.72
+            zh = z1 - 0.08
+            parts.append(Part(coll, name + "_handle", bm_box(0.03, 0.15, 0.03), CHROME, loc=(side * (half_x(sp, yh, zh) + 0.02), yh, zh)).bevel(0.01, 1))
+            out.append(bake_at(parts, name, coll, root, pivot))
+    return out
+
+
 # ── the vehicle ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def build_vehicle(sp, detail="traffic", M=None):
     """Build vehicle `sp` at `detail` into its own collection (see the module doc)."""
@@ -262,8 +310,8 @@ def build_vehicle(sp, detail="traffic", M=None):
     S0 = shared()
     M = M or S0
     for o in list(bpy.data.objects):                         # (several vehicles per file: free the hook names)
-        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith("Wheel_") and o.parent and o.parent.name == sp.name:
-            o.name = "prev_" + o.name
+        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith(("Wheel_", "Door_")):
+            o.name = "prev_" + o.name                        # (each model is exported right after it's built)
     coll = scene_coll(sp.name + ("_full" if detail == "full" else ""))
     root = root_empty(coll, sp.name)
     PAINT = mat(*sp.paint[:2], rough=0.32, metal=0.05) if isinstance(sp.paint, tuple) else sp.paint
@@ -355,7 +403,7 @@ def build_vehicle(sp, detail="traffic", M=None):
         zd = (sp.zb + sp.belt) / 2 + 0.05
         for (yd,) in sp.doors:
             parts.append(Part(coll, "doorline", bm_box(0.012, 0.012, sp.belt - sp.zb - 0.16), DARK, loc=(s * (half_x(sp, yd, zd) + 0.003), yd, zd)))
-        for yh in sp.handles:
+        for yh in (sp.handles if not D["inside"] or sp.kind == "bus" else ()):
             zh = sp.belt - 0.10
             parts.append(Part(coll, "handle", bm_box(0.03, 0.15, 0.03), CHROME, loc=(s * (half_x(sp, yh, zh) + 0.012), yh, zh)).bevel(0.01, 1))
         if sp.mirrors:
@@ -432,6 +480,8 @@ def build_vehicle(sp, detail="traffic", M=None):
     if sp.extras:
         sp.extras(ctx)
     bake(parts, sp.name + "_body", coll, parent=root, sharp_deg=50)
+    if D["inside"] and sp.kind in ("car", "van", "box") and len(sp.doors) >= 2:
+        build_doors(sp, coll, root, PAINT, CHROME)
     for nm, x, y in (("Wheel_FL", sp.track, sp.FY), ("Wheel_FR", -sp.track, sp.FY), ("Wheel_RL", sp.track, sp.RY), ("Wheel_RR", -sp.track, sp.RY)):
         good_wheel(coll, root, nm, (x, y, sp.R), sp.R, sp.TW, D, M)
     if sp.wheel_extras:
