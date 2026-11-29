@@ -205,7 +205,10 @@ export function railAt(tr, t, o = {}) {
 }
 const _ra = {};
 /** The clock the trains run on (s): the world clock online, the device's clock otherwise. */
-export const railNow = () => (shared() ? clock() : Date.now() / 1000);
+let OFFLINE_SKIP = 0;
+export const railNow = () => (shared() ? clock() : Date.now() / 1000 + OFFLINE_SKIP);
+/** Tests: move the OFFLINE timetable on by `sec` (the world clock online is nobody's to move). */
+export function railSkip(sec) { OFFLINE_SKIP += +sec || 0; return OFFLINE_SKIP; }
 /** Seconds until train tr next stands at the station at local z (0 while it's there), at time t. */
 export function railEta(tr, zc, t) {
     const R = tr.prof || (tr.prof = railProfile(tr));
