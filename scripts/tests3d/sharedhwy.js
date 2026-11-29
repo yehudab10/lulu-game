@@ -310,6 +310,10 @@ async function body(t, pages) {
     const spB = await B.until(`!!ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)})`, "B: A's smashed prop", 20000);
     const sA = await g(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)}))`), sB = await B.game(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get(${JSON.stringify(spk)}))`);
     t.check("🚒 a street prop A smashed is broken on B's screen too, with the same crew time (a room note)", spB && JSON.stringify(sA) === JSON.stringify(sB), JSON.stringify({ spk, sA, sB }));
+    // (the lap is one place: B, a lap ahead at the same lap metre, has the SAME prop under the same key — broken there too)
+    const pB = await B.game(`import("./js/features/streets/props.js").then(m => m.propAt(${JSON.stringify(spk)}))`);
+    if (pB) t.check("🚒 …and B (a lap ahead, the same lap metre) has the same prop, broken (the lap's props are one place)", pB.state !== "idle", JSON.stringify(pB));
+    else console.log("   (B hasn't built that stretch — the same-prop check skipped)");
   } else console.log("   (no street prop near A to smash — skipped)");
   // ── 🎳 the alley in public: A's game is on its lane on B's screen — a stranger watches, never joins ──
   // (in the game both would be in Midwood's relay room; here they're out on the highway — put them on the same stretch first)
