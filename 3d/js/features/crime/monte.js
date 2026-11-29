@@ -14,7 +14,7 @@
 //      CONSPIRACY TO MONTE. Yanky remembers a partner (he waves her over next time).
 //   🚶‍♀️ Walk away.
 import * as THREE from "three";
-import { ctx } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { PAY, TUNE, LINES, log, stat, pick, fill, lulu, bubble, mustSee, bakeBoxes, townSpot, copWatching, footCrime, payCapped,
     walking, onFoot, live, paidToday, luluPos } from "./common.js";
@@ -66,6 +66,8 @@ export function buildMonte() {
     MONTE.berel = new Character({ key: "npcMan", colors: { Shirt: "#F9A825", Pants: "#37474F" }, name: "Berel" });
     MONTE.berel.place(at.x + at.nx * 0.75 + at.ux * 0.5, at.z + at.nz * 0.75 + at.uz * 0.5, at.yaw + Math.PI);
     MONTE.state = mem("yanky").mood === "snitch" ? "wary" : "open";
+    // 🧠 somebody reported him a little while ago (ctx.roomMemory — a note the place keeps): still packed up
+    if (roomMem() && ctx.roomMemory.recall(room(), "folded")) { MONTE.state = "busted"; MONTE.reported = true; hideTable(true); }
     if (ctx.foot && ctx.foot.addSpot) MONTE.spotRm = ctx.foot.addSpot(spot);
     log("monte", { phase: "built", key: at.key });
     return true;
@@ -183,6 +185,8 @@ export function report(via = "person") {
         hideTable(true);
         if (y.obj) bubble(pick(M.nabbed), y.obj, { y: 2.1, dur: 2.4 });
         remember("yanky", "reported", "snitch");
+        // 🧠 …and the corner remembers: folded for everyone there for a while (one room note), then he's back
+        if (roomMem()) ctx.roomMemory.remember(room(), "folded", { by: "report" }, { mins: K.foldMins });
         const paid = payCapped("monte:report", PAY.monte.report, PAY.monte.report);
         stat("crimeReports");
         mustSee(paid > 0 ? `${M.reportDone} · +${paid} 💰` : M.reportDone, paid > 0 ? "gold" : "", "crime:monte");
@@ -193,6 +197,39 @@ export function report(via = "person") {
     if (via === "person" && ctx.community && ctx.community.callOut) ctx.community.callOut("police", M.call911, go);
     else go();
     return true;
+}
+
+// ── 🧠 the corner remembers (ctx.roomMemory, features/multiplayer/roommem.js): reported = folded for everyone there ──
+const roomMem = () => !!(ctx.roomMemory && ctx.roomMemory.remember);
+const room = () => `cups:${(ctx.town && ctx.town.id) || ""}`;
+// someone else's report reached this screen while the table's up: he folds and makes himself scarce
+on("room:mem", e => {
+    if (!e || e.room !== room() || e.key !== "folded" || !MONTE.table) return;
+    const rec = ctx.roomMemory.recall(room(), "folded");
+    if (!e.data || !rec || rec.mine || MONTE.state === "busted") return;
+    if (MONTE.game) MONTE.game = null;
+    if (MONTE.shift) endShift("folded");
+    if (MONTE.yanky && MONTE.yanky.obj) bubble(pick(M.fold), MONTE.yanky.obj, { y: 2.1, dur: 2 });
+    MONTE.state = "busted"; MONTE.reported = true;
+    hideTable(true);
+    log("monte", { phase: "foldedRoom" });
+});
+// the way back to normal — on every screen at the same time: if she's there, she SEES him set up again
+on("boot", () => {
+    if (!roomMem() || !ctx.roomMemory.onRestore) return;
+    ctx.roomMemory.onRestore(`cups:lakewood`, () => restore("lakewood"));
+    ctx.roomMemory.onRestore(`cups:midwood`, () => restore("midwood"));
+});
+function restore(town) {
+    if (!MONTE.table || (ctx.town && ctx.town.id) !== town || MONTE.state !== "busted") return;
+    MONTE.state = mem("yanky").mood === "snitch" ? "wary" : "open";
+    MONTE.reported = false;
+    hideTable(false);
+    MONTE.yanky.p && (MONTE.yanky.p.obj.visible = true);
+    MONTE.berel.p && (MONTE.berel.p.obj.visible = true);
+    const lp = luluPos(), y = MONTE.yanky;
+    if (y.obj && Math.hypot(lp.x - y.x, lp.z - y.z) < 40) bubble(pick(M.back), y.obj, { y: 2.1, dur: 2.6 });
+    log("monte", { phase: "backRoom" });
 }
 
 // ── 🤝 the shill ──────────────────────────────────────────────────────────

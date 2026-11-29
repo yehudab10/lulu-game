@@ -4,6 +4,8 @@
 //   CUPS     the three-cup table's idle shuffle: the same cups in the same places at the same world moment
 //   HERRING  Reb Getzel's turns (the window to swipe): the same over a minute of the clock
 //   PORCH    each door's pirate slot is the same on both; a pirate in a slot walks up / runs off in step on both screens
+//   FOLDED   one reports the cups table → it's packed up on the other screen too (ctx.roomMemory, a room note); when the note
+//            runs out, both see Yanky set it back up
 //   SOLO     offline / no world clock → mode "" (each screen's own timers, exactly as before)
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
@@ -19,6 +21,7 @@ module.exports = {
   query: Q(URL),
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },
   async run(t) {
+    Object.assign(process.env, { WORLD_CLAIMS: "1", WORLD_MEMORY: "1" });     // (room notes on: the folded cups table)
     relay = await startRelay(PORT);
     setWallCap(6 * 60000);
     const pages = [];
@@ -108,4 +111,15 @@ async function body(t, pages) {
   t.check("PORCH: …and he really goes somewhere (walks up, grabs, runs)", moved > 2 && path.some(p => p.ph === "run"), JSON.stringify({ moved: +moved.toFixed(1), ph: path.map(p => p.ph) }));
   const dirs = await g(`ctx.crime.debug.others.PORCH.E && ctx.crime.debug.others.PORCH.E.dir`) === await B.game(`ctx.crime.debug.others.PORCH.E && ctx.crime.debug.others.PORCH.E.dir`);
   t.check("PORCH: …the same way down the street", dirs);
+
+  // ── FOLDED: a report packs the table up for everyone there; then he's back on both ──
+  const MT = `ctx.crime.debug.others.MONTE`;
+  for (const X of [A, B]) await X.game(`(() => { const t = ${MT}.table.position, at = ${MT}.at; ctx.foot.debug.F.pos.set(t.x + at.nx * 4, 0.05, t.z + at.nz * 4); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
+  for (const X of [A, B]) await X.until(`${MT}.state === "open" && !!(${MT}.yanky && ${MT}.yanky.p)`, `${X.label}: the table's up`, 20000);
+  await g(`ctx.crime.debug.others.reportMonte("phone")`);
+  t.check("FOLDED: the one who called it in — packed up, the cop's got him", await A.until(`${MT}.state === "busted"`, "A: busted", 40000));
+  t.check("FOLDED: …and on the other screen too (the place remembers)", await B.until(`${MT}.state === "busted" && !!ctx.roomMemory.recall("cups:lakewood", "folded")`, "B: folded", 15000));
+  for (const X of [A, B]) await X.game(`(() => { for (const r of ctx.roomMemory.debug.REC.values()) if (r.room === "cups:lakewood") r.until = 1; return true; })()`);
+  const backA = await A.until(`${MT}.state === "open" || ${MT}.state === "wary"`, "A: back", 10000), backB = await B.until(`${MT}.state === "open" || ${MT}.state === "wary"`, "B: back", 10000);
+  t.check("FOLDED: when it runs out, he sets the table back up on both screens", backA && backB && await B.game(`${MT}.table.rotation.x === 0 && ${MT}.cups.every(c => c.visible)`));
 }

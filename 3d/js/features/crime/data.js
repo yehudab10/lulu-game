@@ -29,7 +29,7 @@ export const TUNE = {
     // 🅿️ double-parking: stopped in a travel lane on a shop street; a honk = a town car stuck behind her
     park: { stopFor: 1.6, honkR: 26, honkEvery: 3.2, orderAt: 24, midwoodGrace: 40, lakewoodGrace: 14 },
     // 🥄 the cups: a cop this close folds the table; back after backAfter s clear; the shill's marks
-    monte: { copR: 40, backAfter: 45, swaps: 6, swapSec: 0.38, markEvery: 5, marks: 4 },
+    monte: { copR: 40, backAfter: 45, swaps: 6, swapSec: 0.38, markEvery: 5, marks: 4, foldMins: 10 },   // (foldMins: reported → packed up for everyone there)
     // ⌚ the watch guy paces a stretch of sidewalk; a cop this close and he's gone for a while
     watch: { copR: 34, pace: 9, speed: 0.9, backAfter: 60 },
     // 📦 the porch pirate: the first after firstAfter s of walking in town, then every gap s, ≤ perRun a run
@@ -208,6 +208,9 @@ export const LINES = {
         fold: ["Cheese it! It's the cops!", "*folds the table in one move* …nice weather, huh?", "Nothing to see! Just a man and his… table."],
         snitch: ["Not YOU again.", "Oh no. The SNITCH. Table's closed.", "I don't know you. I've never had a table in my life."],
         phoneLabel: "Report the three-cup game", phoneSub: "on the corner · \"find the kugel\"",
+        // 🧠 somebody reported him: folded for everyone there a while (ctx.roomMemory), then he's back to set up again
+        gone: "🥄 The cups table's gone — somebody called it in",
+        back: ["*unfolds the table* What cops? I never left.", "Bail's paid, the kugel's hot! FIND THE KUGEL!", "Back in business! Berel — look natural."],
     },
     watch: {
         name: "SHMULY ROLECKS",
