@@ -57,11 +57,11 @@ export function startShomrim(reason, opts = {}) {
     sfx.bloop();
     // (ONE banner per incident — ci/calmdrive: a Shomrim chase used to put up three or four in a minute. The first time
     //  ever, its small line is the explainer instead of a second banner.)
-    const first = !!(CM.save && CM.save.hints && !CM.save.hints.shomrim);
-    if (first) { CM.save.hints.shomrim = true; if (CM.saveSoon) CM.saveSoon(); }
-    const sub = first ? "they can't arrest you — but they WILL call the cops" : null;
-    if (opts.join) H.banner(`<b>${SHOMRIM.join}</b><small>${sub || "they radio everything to the cops"}</small>`, first ? 3400 : 2200, { key: "community-sh", prio: 2 });
-    else H.banner(`<b>${opts.msg || pick(SHOMRIM.start)}</b><small>${sub || `${reason} · ${pick(SHOMRIM.startSub)}`}</small>`, first ? 3400 : 2400, { key: "community-sh", prio: 2 });
+    const firstTime = !!(CM.save && CM.save.hints && !CM.save.hints.shomrim);
+    if (firstTime) { CM.save.hints.shomrim = true; if (CM.saveSoon) CM.saveSoon(); }
+    const sub = firstTime ? "they can't arrest you — but they WILL call the cops" : null;
+    if (opts.join) H.banner(`<b>${SHOMRIM.join}</b><small>${sub || "they radio everything to the cops"}</small>`, firstTime ? 3400 : 2200, { key: "community-sh", prio: 2 });
+    else H.banner(`<b>${opts.msg || pick(SHOMRIM.start)}</b><small>${sub || `${reason} · ${pick(SHOMRIM.startSub)}`}</small>`, firstTime ? 3400 : 2400, { key: "community-sh", prio: 2 });
     emit("community:shomrim", { active: true, reason: ch.reason, lead, join: !!opts.join });
     stat("communityShomrimChases", 1);
     // sometimes the real cops were already on the way
