@@ -75,6 +75,62 @@ def minivan_spec():
                 side_glass=mat("Glass", "#9FD8FF", rough=0.05))
 
 
+def taxi_spec(name="RidesTaxi", paint=("Paint", "#FFC107"), check=("TaxiCheck", "#FAFAFA"), ink=("TaxiInk", "#1B1B1B"), sign=("Neon_Taxi", "#FFF3C4")):
+    def taxi(c):
+        coll, P, D, sp = c["coll"], c["parts"], c["D"], c["sp"]
+        INK, CHK, SIGN = mat(*ink, rough=0.5), mat(*check, rough=0.5), mat(*sign, rough=0.3, emit=1.6)
+        z = sp.roof + 0.03
+        P.append(Part(coll, "signBase", bm_box(0.78, 0.36, 0.05), INK, loc=(0, 0.28, z)))
+        P.append(Part(coll, "sign", bm_box(0.72, 0.30, 0.22), SIGN, loc=(0, 0.28, z + 0.13)).bevel(0.04, D["bev"]))
+        for s in (-1, 1):                                    # the checker band along each side
+            for k in range(12 if D["inside"] else 8):
+                n = 12 if D["inside"] else 8
+                y = -0.9 + 2.1 * (k + 0.5) / n
+                for row in (0, 1):
+                    m = CHK if (k + row) % 2 == 0 else INK
+                    zz = 0.78 + row * 0.07
+                    P.append(Part(coll, "chk", bm_box(0.012, 2.1 / n, 0.07), m, loc=(s * (c["half_x"](y, zz) + 0.004), y, zz), smooth=False))
+    sp = sedan_spec(name, paint=paint)
+    sp.extras = taxi
+    return sp
+
+
+def bus_spec():
+    YEL = mat("BusYellow", "#FFC107", rough=0.45)
+    BLUE = mat("BusBlue", "#1565C0", rough=0.45)
+    def bus(c):
+        coll, P, D, sp = c["coll"], c["parts"], c["D"], c["sp"]
+        P.append(Part(coll, "routeSign", bm_box(1.6, 0.06, 0.32), mat("Neon_Route", "#FFB300", rough=0.3, emit=1.5), loc=(0, c["end_y"](0, 2.85) - 0.02, 2.85)))
+        P.append(Part(coll, "roofpod", bm_box(1.8, 3.0, 0.3), c["PAINT"], loc=(0, 2.5, sp.roof + 0.12)).bevel(0.08, 1))
+        for s in (-1, 1):
+            P.append(Part(coll, "stripe", bm_box(0.03, 9.6, 0.2), YEL, loc=(s * (sp.W + 0.012), 0, 1.55)))
+    return Spec(name="FootBus", kind="bus", L=5.2, W=1.25, zb=0.45, belt=1.72, hood=1.72, deck=1.72, roof=3.0,
+                ws=(-5.12, -4.98), rw=(4.98, 5.12), tumble=0.04, nose_round=0.25, tail_round=0.2, box=9.0,
+                R=0.50, TW=0.34, track=1.05, FY=-3.60, RY=3.40, paint=("BusWhite", "#F5F5F5"), head=(0.80, 0.95, "rect"),
+                tail=(0.95, 1.10), tail_size=(0.30, 0.40), grille=(1.30, 0.20), bumper="dark", doors=[], handles=[],
+                mirrors=True, windows=[(-3.2, -1.6), (-1.5, 0.1), (0.2, 1.8), (1.9, 3.5), (3.6, 4.7)],
+                band=(BLUE, -5.3, 5.3, 0.45, 0.95), extras=bus,
+                bus_doors=[("Door_F", -1, -4.45, -3.35, mat("GlassTint", "#2B3A42", rough=0.08)), ("Door_R", -1, 0.9, 2.0, mat("GlassTint", "#2B3A42", rough=0.08))])
+
+
+def ambulance_spec():
+    RED = mat("AmbRed", "#E53935", rough=0.45)
+    def amb(c):
+        coll, P, D, sp = c["coll"], c["parts"], c["D"], c["sp"]
+        LRED, LBLUE = mat("LightRed", "#FF1744", rough=0.3, emit=3.0), mat("LightBlue", "#2979FF", rough=0.3, emit=3.0)
+        P.append(Part(coll, "lightRed", bm_box(0.55, 0.30, 0.16), LRED, loc=(-0.4, -1.3, 2.6)).bevel(0.04, D["bev"]))
+        P.append(Part(coll, "lightBlue", bm_box(0.55, 0.30, 0.16), LBLUE, loc=(0.4, -1.3, 2.6)).bevel(0.04, D["bev"]))
+        for s in (-1, 1):
+            P.append(Part(coll, "crossV", bm_box(0.03, 0.30, 0.90), RED, loc=(s * 1.07, 1.0, 1.95)))
+            P.append(Part(coll, "crossH", bm_box(0.03, 0.90, 0.30), RED, loc=(s * 1.07, 1.0, 1.95)))
+    return Spec(name="FootAmbulance", kind="box", L=3.25, W=1.0, zb=0.42, belt=1.20, hood=0.95, deck=1.2, roof=1.95,
+                ws=(-2.45, -2.05), rw=(-0.95, -0.85), tumble=0.06, nose_round=0.55, tail_round=0.0, box=4.5,
+                R=0.40, TW=0.28, track=0.88, FY=-2.20, RY=1.80, paint=("AmbWhite", "#FAFAFA"), head=(0.62, 0.82, "rect"),
+                tail=(0.85, 0.95), tail_size=(0.25, 0.30), grille=(0.90, 0.16), bumper="dark", doors=[(-1.90,), (-0.95,)],
+                handles=[-1.2], cargo=(-0.85, 2.72, 1.05, 0.55, 2.50, mat("AmbWhite", "#FAFAFA", rough=0.4)),
+                band=(RED, -3.4, -0.85, 0.95, 1.18), extras=amb)
+
+
 ASSETS = [
     ("carlook_sedan", lambda: build_vehicle(sedan_spec(), "traffic")),
     ("carlook_sedan_full", lambda: build_vehicle(sedan_spec(), "full")),
@@ -86,4 +142,10 @@ ASSETS = [
     ("carlook_truck_full", lambda: build_vehicle(truck_spec(), "full")),
     ("carlook_minivan", lambda: build_vehicle(minivan_spec(), "traffic")),
     ("carlook_minivan_full", lambda: build_vehicle(minivan_spec(), "full")),
+    ("carlook_taxi", lambda: build_vehicle(taxi_spec(), "traffic")),
+    ("carlook_taxi_full", lambda: build_vehicle(taxi_spec(), "full")),
+    ("carlook_bus", lambda: build_vehicle(bus_spec(), "traffic")),
+    ("carlook_bus_full", lambda: build_vehicle(bus_spec(), "full")),
+    ("carlook_ambulance", lambda: build_vehicle(ambulance_spec(), "traffic")),
+    ("carlook_ambulance_full", lambda: build_vehicle(ambulance_spec(), "full")),
 ]

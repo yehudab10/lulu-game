@@ -69,6 +69,8 @@ class Spec:
         self.band = None                    # (material, y0, y1, z0, z1): body sides painted another colour (a cop car's white doors)
         self.tail_size = (0.30, 0.12)       # taillight width, height
         self.rails = False                  # roof rails
+        self.bus_doors = []                 # [(name, side, y0, y1, material)]: separate door panels in EVERY build (a bus /
+                                            #  an ambulance: people get on and off at the stop) — pivot on the hinge line
         for k, v in kw.items():
             setattr(self, k, v)
 
@@ -484,8 +486,15 @@ def build_vehicle(sp, detail="traffic", M=None):
     if sp.extras:
         sp.extras(ctx)
     bake(parts, sp.name + "_body", coll, parent=root, sharp_deg=50)
-    if D["inside"] and sp.kind in ("car", "van", "box") and len(sp.doors) >= 2:
+    if D["inside"] and sp.kind in ("car", "van", "box") and len(sp.doors) >= 2 and not sp.bus_doors:
         build_doors(sp, coll, root, PAINT, CHROME)
+    for (name, side, y0, y1, DM) in sp.bus_doors:
+        z0, z1 = sp.zb + 0.12, sp.roof - 0.18
+        hx = half_x(sp, y0, (sp.zb + sp.belt) / 2)
+        pivot = (side * (hx + 0.01), y0, (z0 + z1) / 2)
+        dp = [Part(coll, name + "_panel", bm_box(0.05, y1 - y0 - 0.04, z1 - z0), DM, loc=(side * (hx + 0.03), (y0 + y1) / 2, (z0 + z1) / 2)).bevel(0.02, 1),
+              Part(coll, name + "_frame", bm_box(0.06, 0.05, z1 - z0), DARK, loc=(side * (hx + 0.035), (y0 + y1) / 2, (z0 + z1) / 2))]
+        bake_at(dp, name, coll, root, pivot)
     for nm, x, y in (("Wheel_FL", sp.track, sp.FY), ("Wheel_FR", -sp.track, sp.FY), ("Wheel_RL", sp.track, sp.RY), ("Wheel_RR", -sp.track, sp.RY)):
         good_wheel(coll, root, nm, (x, y, sp.R), sp.R, sp.TW, D, M)
     if sp.wheel_extras:
