@@ -51,7 +51,7 @@ const mats = () => MAT || (MAT = {
 const box = (g, m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 const cyl = (g, m, r, h, x, y, z) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 8), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 
-const P = { town: null, group: null, swings: [], saw: null, court: null, hops: [], kid: null };
+const P = { town: null, group: null, swings: [], saw: null, court: null, hops: [], kid: null, peerSeat: {} };
 function drop() {
     if (P.kid) { P.kid.obj.removeFromParent(); P.kid = null; }
     if (P.group) { P.group.removeFromParent(); P.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
@@ -170,6 +170,7 @@ on("town:leave", drop);
 // (friends' screens: a swing / see-saw seat id → where it is here)
 if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     if (!P.yardF) return null;
+    P.peerSeat[id] = ctx.time;           // (a friend's figure asks every frame she sits there — the see-saw reads it)
     const s = P.swings.find(q => q.id === id);
     if (s) { const w = at(P.yardF, s.lx, 0); return { x: w.x, y: 0, z: w.z, h: P.yardF.rot }; }
     if (P.saw && P.saw.ids.includes(id)) { const e = id === P.saw.ids[0] ? -1 : 1, w = at(P.yardF, P.saw.lx + e * 1.75, 0); return { x: w.x, y: 0.1, z: w.z, h: P.yardF.rot + (e < 0 ? Math.PI / 2 : -Math.PI / 2) * P.yardF.s }; }
@@ -272,8 +273,10 @@ function seesaw(c) {
                 o.rotation.y = faceIn; L.update(dt, { walk: 1.2 });
                 if (t + dt >= 0.6) { pose(11, { prop: S.ids[e < 0 ? 0 : 1] }); cue("creak"); emit("useit:seesaw", {}); first("seesaw", "Your first see-saw"); }
             } else {
-                // alone: a kid from the street runs over for the other end (gone again when she gets off)
-                if (kidT < 0 && !P.kid && models.npcKid) {
+                // a real player on the other end (her figure sits there on this screen) → the street kid steps off; alone → he runs over
+                const peer = ctx.time - (P.peerSeat[S.ids[other < 0 ? 0 : 1]] || -9) < 0.6;
+                if (peer && P.kid && kidT < 99) { const k = P.kid; P.kid = null; kidT = 99; ctx.foot.say(k.obj, "Oh — you've got someone. Bye!", 1.6); setTimeout(() => k.obj.removeFromParent(), 1200); }
+                if (!peer && kidT < 0 && !P.kid && models.npcKid) {
                     try { P.kid = spawnPerson("npcKid", { colors: { Shirt: pick(["#E91E63", "#43A047", "#FB8C00", "#5E35B1"]) } }); const k0 = at(F, S.lx + other * 6, 3); P.kid.obj.position.set(k0.x, 0, k0.z); P.group.add(P.kid.obj); kidT = 0; } catch (err) { kidT = 99; }
                 }
                 const kid = P.kid;
@@ -285,7 +288,7 @@ function seesaw(c) {
                     else { ko.rotation.y = faceIn + Math.PI; kid.update(dt, { sit: true, cheer: Math.sin(t * 2.6) > 0.8 }); }
                     if (!said && kidT > 1.2) { said = true; ctx.foot.say(ko, pick(["Can I go on the other side?", "Me! Me! I'll do the other end!"]), 2.2); }
                 }
-                const going = kid && kidT >= 2.5 && up < 0;
+                const going = ((kid && kidT >= 2.5 && kidT < 99) || peer) && up < 0;
                 S.a = going ? Math.sin((t - 0.6) * 2.6) * 0.3 : S.a + (-e * F.s * 0.22 - S.a) * Math.min(1, dt * 3);     // (alone: her end rests down)
                 S.beam.rotation.z = S.a;
                 const myY = Math.sin(S.a) * 1.75 * e;            // (her end's height: the beam tilts round its pivot)
