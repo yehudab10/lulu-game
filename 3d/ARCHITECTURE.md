@@ -766,7 +766,16 @@ stops (`busstop.js`, online — the town's loop traffic): `openworld/towntraffic
 and EVERY car on that loop waits `STOP_DWELL` s at each, folded into the loop's period (`loopAt(L, phase, v, t)` → { u,
 wait, stop }, `loopEta(…, k)`): still a pure function of the world clock, identical on every screen; shelters
 (`rides_busstop`), their seats, a timetable counting down from the same clock, ✋ RIDE THE BUS while it waits → on it to
-the NEXT stop (free; seat id 3700 = the bus, `ctx.useit.spot(fn)` places a friend there; every seat id fits ctx.foot.pose's 0–4095 — the table is in useit/index.js). Tests `useit`, `useitbus`.
+the NEXT stop (free; seat id 3700 = the bus, `ctx.useit.spot(fn)` places a friend there; every seat id fits ctx.foot.pose's 0–4095 — the table is in useit/index.js). **The shared table:** each use names its `ctx.usables.KINDS` kind (post · buy · toss · ring · screen · rub · salute · peek ·
+shoot · standup · lookup · drink · ride; sit) — `useAt(c, { kind })` takes the kind's pose code + plays its synth cue
+(`ctx.usables.sound`). `ctx.mp.sitSpot` is one slot for two engines: a dispatcher — inside a room the houses' resolver,
+outdoors ours first (then any assigned one). **New things to play on (`play.js`, the owner approved them):** 🛝 a
+two-seat swing set (✋ taps pump it higher; a pendulum) + ⚖️ a see-saw (alone, a kid from the street takes the other end)
+in Lakewood's cheder yard (`spot("yeshiva")`, the open ground before the building) and Midwood's school yard
+(`spot("school")`); 🟨 chalk hopscotch on three Midwood sidewalks (ten hops on a 0.55 s beat, a tap near each scores; the
+court's best through `ctx.roomMemory.remember("hop:<town>:<k>", "best", …)` — chalked beside it for everyone there); 🏀 a
+half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot; 30-second free throws). Code-built,
+one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). Tests `useit`, `useitbus`, `useithuman` (844×390 touch, human pace), `useitplay`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
