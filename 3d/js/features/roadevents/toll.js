@@ -18,8 +18,8 @@ import { PAY, SPAWN_CONFIG, TOLL_LINES, TOLL_CRASH } from "./config.js";
 import { defineEvent, inc, live, count } from "./state.js";
 import { K, M, need, place, pt, rnd, pick, claimSlot, reserve, makePiece, cloneOwn, findNodes, funnels, solid, bubble, sfx, stat, roadPaint, builtEnd, personColors, models } from "./common.js";
 import { LAP } from "../../world.js";
-/** The smashed toll arms waiting for the Thruway crew (repairs' "tollarm" recipe — shared.js): key → put a new arm on. */
-export const TOLL_FIX = new Map();
+import { TOLL_FIX, shareDamage, broken, repairsOn } from "./mend.js";
+export { TOLL_FIX };
 
 export const TOLL_LANES = [2.3, 6.5, 10.7];
 const ISLANDS = [0.2, 4.4, 8.6, 12.8];
@@ -188,25 +188,28 @@ export async function spawnToll(opts = {}) {
         dispose() { P.disposePiece(); inc("toll", -1); for (const bt of booths) if (bt.who.obj.parent) bt.who.obj.parent.remove(bt.who.obj); },
     };
 
+    // 🔧 a way back to normal (features/repairs + mend.js): the toll authority's truck brings a new arm (the lane closes again)
+    const tollKey = bt => "ta:" + (((Math.round(s) % LAP) + LAP) % LAP) + ":" + bt.i;
+    function tollFix(bt) {
+        const arm = bt.arm, pivot = arm.parent, p0 = arm.position.clone(), q0 = arm.quaternion.clone(), rz = arm.rotation.z;
+        TOLL_FIX.set(tollKey(bt), () => {
+            if (!pivot) return;
+            const fresh = models[K("toll_arm")].clone();
+            fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.rotation.z = rz;
+            pivot.add(fresh);
+            bt.arm = fresh; bt.smashed = false;
+            const j = funnel.lanes.indexOf(TOLL_LANES[bt.i]);
+            if (j >= 0 && !bt.open) funnel.lanes.splice(j, 1);
+        });
+    }
+    // (somebody ran this toll before she got here and the crew isn't done: that booth's arm is off, its lane open)
+    if (repairsOn()) for (const bt of booths) if (broken(tollKey(bt))) { tollFix(bt); bt.arm.parent.remove(bt.arm); bt.smashed = true; if (!funnel.lanes.includes(TOLL_LANES[bt.i])) funnel.lanes.push(TOLL_LANES[bt.i]); }
     function smash(bt) {
         bt.smashed = true;
         const car = ctx.car;
         const slow = car.speed < 4;
-        const arm = bt.arm, pivot = arm.parent, p0 = arm.position.clone(), q0 = arm.quaternion.clone(), rz = arm.rotation.z;
-        // 🔧 a way back to normal (features/repairs): the toll authority's truck brings a new arm (and the lane closes again)
-        if (ctx.repairs && ctx.repairs.damage && ctx.enabled("repairs")) {
-            const lapS = ((Math.round(s) % LAP) + LAP) % LAP, key = "ta:" + lapS + ":" + bt.i;
-            TOLL_FIX.set(key, () => {
-                if (!pivot) return;
-                const fresh = models[K("toll_arm")].clone();
-                fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.rotation.z = rz;
-                pivot.add(fresh);
-                bt.arm = fresh; bt.smashed = false;
-                const j = funnel.lanes.indexOf(TOLL_LANES[bt.i]);
-                if (j >= 0 && !bt.open) funnel.lanes.splice(j, 1);
-            });
-            try { ctx.repairs.damage("tollarm", key, { s: lapS, d: (bt.d0 + bt.d1) / 2 }, {}); } catch (e) { console.error("[roadevents] toll repair", e); }
-        }
+        const arm = bt.arm;
+        if (repairsOn()) { tollFix(bt); shareDamage("tollarm", tollKey(bt), { s: ((Math.round(s) % LAP) + LAP) % LAP, d: (bt.d0 + bt.d1) / 2 }); }
         const wp = arm.getWorldPosition(new THREE.Vector3());
         const wq = arm.getWorldQuaternion(new THREE.Quaternion());
         arm.parent.remove(arm);
