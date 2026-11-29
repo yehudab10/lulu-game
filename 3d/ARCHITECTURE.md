@@ -3121,7 +3121,10 @@ in-place sorts); the `life` test measures it on vs off in Lakewood in the rain i
   flocks within 75 m are simulated + drawn (≤ 72 birds, ONE InstancedMesh, the wing flap in the vertex shader like atmos' birds). A `honk`
   within 35 m, running (> 4.2 m/s) within 3.6 m of a gang, the car > 8 m/s within 8 m (> 15 m/s within 13 m) → they burst up (a flutter,
   event `life:pigeons` {x, z, why, kind, n}), circle the block, and glide back to the same perch once she's ≥ 14 m off (roofs: 10 m). A coo
-  from a flock within 18 m every 7–15 s (not at night / in the rain).
+  from a flock within 18 m every 7–15 s (not at night / in the rain). 🌍 Online the same triggers fire for the OTHER players drawn on
+  this screen (`ctx.mp.drawnPeers()` — strangers' ghosts — + `ctx.party.friendMovers()` — friends in a party: `{x, z, mps, foot}`, read 4× a
+  second; a peer's honk via `mp:honk` at her drawn spot): a friend running / driving fast through a gang sends it up on every screen that
+  draws her — 0 messages (ci/samestreet2).
 - 💨 **Smoke + steam** (`puffs.js`, tune `PUFF`): ONE InstancedMesh of camera-facing soft puffs (a small shader, premultiplied blending so
   the alarm's glows are additive in the same draw; typed arrays, ≤ 220 + 16). Chimney smoke on a COLD day (`coldNow()`: snow, winter, or
   Nov–Mar by the device's date; `?lifeCold=1|0`) from ~50 % of the chimneys (75 % at night) — `CHIMNEY` tops per model (the duplex, the

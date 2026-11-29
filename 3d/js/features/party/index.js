@@ -185,6 +185,8 @@ ctx.party = {
     addTrafficKind: (kind, w, on, opts) => T.addKind(kind, w, on, opts),
     /** Friends' cars as this screen draws them (for cosmetic contact: streets' props): [{ x, z, vx, vz }]. */
     friendCars() { const out = []; for (const rc of R.cars.values()) if (rc.shown && !rc.foot) out.push({ x: rc.x, z: rc.z, vx: rc.vx, vz: rc.vz }); return out; },
+    /** Friends drawn on THIS screen (car or foot) with their speed: [{ x, z, mps, foot }] (life/pigeons.js). */
+    friendMovers(out = []) { for (const rc of R.cars.values()) if (rc.shown) out.push({ x: rc.x, z: rc.z, mps: Math.hypot(rc.vx || 0, rc.vz || 0), foot: !!rc.foot }); return out; },
     displayName: uid => displayName(uid),
     skinOf: uid => skinOf(uid),
     skinHex: key => R.skinHex(key),
