@@ -2448,6 +2448,16 @@ moves (the 🛒 cart she rides, the 📦 porch pirate near her) is shown: to str
 "crime_pirate")`, to party friends (the party sends no `d.ec`) via `d.x.cs` = ≤ 3 × [code, x×10, z×10, h×100], drawn by
 show.js. Test `crimecar` › 5.
 
+**The street's crime, the same for everyone there (crime/sync.js, ci/crimefix):** what isn't anybody's doing runs on a common
+clock + seed — online with no group the WORLD's (town/shared.js: the world seed, `ctx.worldClock`), in a 🎉 party's Road
+Trip / Free Roam the PARTY's (`ctx.party.h01` / `clock()`), solo / offline each piece's own timers as before — 0 messages:
+the three-cup table's idle shuffle + Berel's "wins" (`monte.js` › `idleTick(t)`; her own game at the table stays hers),
+Reb Getzel's turns to argue about the kichel = the same window to swipe (`herring.js` › `lookAt(t)`; caught = he watches
+HER for 6 s on her screen only), the porch pirate = a slot per DOOR (`porch.js` › `slotAt(key, t)`: every `slot` s,
+staggered per door, on with chance `slotP`, seen up to `late` s in; his walk + run follow the clock, his way down the
+street is the slot's; no per-run cap — the pay keeps its per-day one). A reported / folded table stays folded only on
+that screen for now (a room-state helper on the relay's notes is coming). Test `crimeshare` (two strangers, local relay).
+
 **The car-care row (carcare, `features/carcare` — ci/carcare, roadmap 43 b):** 🧽 storefronts keeps Midwood's Coney Island
 Ave row + both Minivan Washes for us (`NAMED` rows with `reserved: "carcare"`); on the way into a town carcare CLAIMS the
 named ones (`ctx.storefronts.claim(id, { label, enter })` — the ✋ at that door is ours) and stands an attendant at each
