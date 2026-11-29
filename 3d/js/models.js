@@ -53,7 +53,9 @@ function pick(driven) {
     const tier = ctx.gfx ? ctx.gfx.tier : "high";
     return driven ? (tier === "low" ? "lite" : "full") : (tier === "low" ? "base" : "lite");
 }
-const lookOn = key => !!LOOK[key] && pick(false) !== "base";
+// (`lite: false`: the improved build only for the one she drives — the airport's instanced kerb taxis + shuttles keep
+//  today's models, its triangle budget holds)
+const lookOn = key => !!LOOK[key] && LOOK[key].lite !== false && pick(false) !== "base";
 /** The model key for the vehicle SHE drives (her borrowed / carjacked / hailed ride): its full build, its lite one on LOW
  *  (loaded lazily), or null = the same model the road uses. */
 export function fullOf(key) {
@@ -78,8 +80,8 @@ registerLook({
     roadevents_school_bus: { look: "carlook_schoolbus", full: "carlook_schoolbus_full" },
     town_mw_sweeper: { look: "carlook_sweeper", full: "carlook_sweeper_full" },
     streets_sports: { look: "carlook_sports", full: "carlook_sports_full" },
-    airport_taxi: { look: "carlook_airtaxi", full: "carlook_airtaxi_full" },
-    airport_shuttle: { look: "carlook_shuttle", full: "carlook_shuttle_full" },
+    airport_taxi: { look: "carlook_airtaxi", full: "carlook_airtaxi_full", lite: false },
+    airport_shuttle: { look: "carlook_shuttle", full: "carlook_shuttle_full", lite: false },
 });
 
 export const models = {};

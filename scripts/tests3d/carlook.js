@@ -32,7 +32,7 @@ module.exports = {
       const THREE = await import("three"); const out = {};
       for (const k of ${JSON.stringify(KEYS)}) { const b = new THREE.Box3().setFromObject(models[k]), s = b.getSize(new THREE.Vector3());
         let tris = 0; models[k].traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-        out[k] = { look: lookLoaded(k), w: +s.x.toFixed(2), l: +s.z.toFixed(2), h: +s.y.toFixed(2), tris: Math.round(tris) }; }
+        out[k] = { mk, kerbLook: lookLoaded(k), look: lookLoaded(mk), w: +s.x.toFixed(2), l: +s.z.toFixed(2), h: +s.y.toFixed(2), tris: Math.round(tris) }; }
       return out; })()`);
     for (const k of KEYS) t.check(`${k}: the improved build loaded on MEDIUM`, M[k] && M[k].look, JSON.stringify(M[k]));
     const OLD = { sedan: [1.8, 4.6], cop: [1.8, 4.6], van: [1.95, 5.1], truck: [2.4, 7.6], town_minivan: [1.96, 5.2] };
@@ -43,9 +43,13 @@ module.exports = {
 
     // BATCH (b): loaded, today's size, the hooks + the bus doors
     const KB = ["rides_taxi", "foot_bus", "foot_ambulance", "roadevents_school_bus", "town_mw_sweeper", "streets_sports", "airport_taxi", "airport_shuttle"];
-    const MB = await g(`(async () => { const { models, lookLoaded, ensureModels } = await import("./js/models.js"); await ensureModels(${JSON.stringify(KB)});
+    // (the airport's taxi + shuttle: the kerb's instanced copies keep today's model — the improved build is only the one
+    //  she drives, its FULL build; models.js › lite: false)
+    const DRIVEN = ["airport_taxi", "airport_shuttle"];
+    const MB = await g(`(async () => { const { models, lookLoaded, ensureModels, fullOf } = await import("./js/models.js"); await ensureModels(${JSON.stringify(KB)});
+      const D = ${JSON.stringify(DRIVEN)}; await ensureModels(D.map(fullOf));
       const THREE = await import("three"); const out = {};
-      for (const k of ${JSON.stringify(KB)}) { const m = models[k]; const b = new THREE.Box3(), s = new THREE.Vector3();
+      for (const k of ${JSON.stringify(KB)}) { const mk = D.includes(k) ? fullOf(k) : k; const m = models[mk]; const b = new THREE.Box3(), s = new THREE.Vector3();
         m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && !/^Wheel_/.test(o.name) && !(o.parent && /^Wheel_/.test(o.parent.name))) b.expandByObject(o); }); b.getSize(s);
         const names = []; m.traverse(o => names.push(o.name)); let tris = 0; m.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
         const door = m.getObjectByName("Door_F");
@@ -60,7 +64,8 @@ module.exports = {
       const m = MB[k] || {}, [w, l] = OLDB[k];
       t.check(`${k}: the improved build loaded on MEDIUM, 4 wheels`, m.look && m.wheels === 4, JSON.stringify(m));
       t.check(`${k}: about today's size (width ${m.w} vs ${w}, length ${m.l} vs ${l}; ± 10 %)`, Math.abs(m.w - w) / w < 0.1 && Math.abs(m.l - l) / l < 0.1, JSON.stringify(m));
-      t.check(`${k}: a traffic build (≤ 6.5k triangles)`, m.tris <= 6500, JSON.stringify(m));
+      if (DRIVEN.includes(k)) t.check(`${k}: the kerb's copies keep today's model; she drives its full build (${m.mk})`, !m.kerbLook && /__full$/.test(m.mk), JSON.stringify(m));
+      else t.check(`${k}: a traffic build (≤ 6.5k triangles)`, m.tris <= 6500, JSON.stringify(m));
     }
     t.check("the school bus keeps its STOP arm (its own node — roadevents swings it, town's depot leaves it out)", MB.roadevents_school_bus.arm, JSON.stringify(MB.roadevents_school_bus));
     t.check("the airport shuttle keeps its sign anchor", MB.airport_shuttle.anchor, JSON.stringify(MB.airport_shuttle));
