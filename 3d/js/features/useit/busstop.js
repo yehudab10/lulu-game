@@ -4,7 +4,7 @@
 // (✋ SIT), a timetable that counts down to the bus from the same clock, and ✋ RIDE THE BUS while it waits — she gets on,
 // rides to the next stop and steps off there. Free, no coins either way; others see her seated on the bus (pose 11).
 import * as THREE from "three";
-import { ctx, on, emit, pick } from "../../core/ctx.js";
+import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { TT, loopAt, loopEta } from "../openworld/towntraffic.js";
 import { addUse, useAt, U, footF, pose, TUNE } from "./index.js";
@@ -77,7 +77,7 @@ function paint(force = false) {
         sh.tex.needsUpdate = true;
     }
 }
-on("tick", () => {
+hook("prerender", () => {
     if (!ctx.enabled("useit")) return;
     if (!ensure()) return;
     if (ctx.time - B.lastT > 0.5) { B.lastT = ctx.time; paint(); }

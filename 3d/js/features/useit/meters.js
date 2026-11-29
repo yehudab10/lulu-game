@@ -4,7 +4,7 @@
 // days are 9 real minutes). Between two shopfronts (clear of the doors' ✋). Malka the meter maid reads it (crime/corrupt.js asks ctx.useit.meterPaid before she walks up).
 // Nothing pays; the first coin is an earn "first".
 import * as THREE from "three";
-import { ctx, on, emit, pick } from "../../core/ctx.js";
+import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { addUse, facing, useAt } from "./index.js";
 
@@ -68,7 +68,7 @@ on("town:leave", drop);
 const paidNow = key => (M.paid.get(key) || 0) > ctx.time;
 function recolor() { if (!M.head) return; M.list.forEach((m, j) => M.head.setColorAt(j, paidNow(m.key) ? GREEN : GREY)); M.head.instanceColor.needsUpdate = true; }
 let lastTick = 0;
-on("tick", () => { if (M.head && ctx.time - lastTick > 2) { lastTick = ctx.time; recolor(); } });
+hook("prerender", () => { if (M.head && ctx.time - lastTick > 2) { lastTick = ctx.time; recolor(); } });
 
 /** Is there a paid meter within METER.near m of (x, z)? (crime's Malka asks before she walks up) */
 export function meterPaid(x, z) {
