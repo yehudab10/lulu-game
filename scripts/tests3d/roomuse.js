@@ -1,0 +1,97 @@
+// ✋ THE PUBLIC ROOMS' THINGS ARE FOR USING (ci/roomuse — the owner: "if there's any items or props that Lulu could use but
+// aren't usable in any way — plz make them usable with animation as well"). In each room, EVERY attached usable thing
+// (features/usables): its stand spot is clear of the room's colliders, standing there facing it the ONE ✋ prompt is
+// that thing (at 844×390), ✋ uses it (a seat: she sits, its collider steps aside; ✋ again: up, the collider back),
+// and using it puts up no toast / banner (her one line is a bubble). A phone-sized picture per room (--shots).
+module.exports = {
+  name: "roomuse",
+  viewport: { width: 844, height: 390 },
+  query: "&enable=usables,town,law,atmos,world,day,foot,seasons",
+  save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
+  async run(t) {
+    const g = t.game;
+    const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
+    const R = `window.__interiors.room`;
+    const inRoom = id => `__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(id)}`;
+    const back = `{ exit: () => L3.setState("footRun", { resume: "interior" }) }`;
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "a run")) return;
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law.hold(9999), true)`);
+
+    /** Every usable in the room she's in. */
+    async function checkRoom(name, min) {
+      const list = await g(`${R}.data.usables ? ${R}.data.usables.map(u => ({ id: u.id, kind: u.kind, x: u.x, z: u.z, sx: u.seat ? u.seat.x : null, sz: u.seat ? u.seat.z : null, ox: u.obj ? u.obj.getWorldPosition(new u.obj.position.constructor()).x : null, oz: u.obj ? u.obj.getWorldPosition(new u.obj.position.constructor()).z : null })) : []`);
+      t.check(`${name}: ${list.length} things to use (≥ ${min}): ${list.map(u => u.id).join(", ")}`, list.length >= min);
+      const bad = [], noPrompt = [], noUse = [], pops = [];
+      for (const u of list) {
+        // the stand spot is clear (her radius 0.25 — never inside a table / a wall)
+        const inside = await g(`${R}.cols.filter(c => c.on && ${u.x} > c.x0 - 0.2 && ${u.x} < c.x1 + 0.2 && ${u.z} > c.z0 - 0.2 && ${u.z} < c.z1 + 0.2).map(c => c.id)`);
+        if (inside.length) bad.push(`${u.id} in ${inside.join("/")}`);
+        // stand there, facing the thing (its seat, or the object)
+        const tx = u.sx != null ? u.sx : u.ox != null ? u.ox : u.x, tz = u.sz != null ? u.sz : u.oz != null ? u.oz : u.z - 1;
+        await g(`(() => { const r = ${R}, o = r.lulu.obj; o.position.set(${u.x}, 0, ${u.z}); o.rotation.y = Math.atan2(${tx} - ${u.x}, ${tz} - ${u.z}); r.vel.set(0, 0, 0); return true; })()`);
+        await t.frames(3);
+        const near = await g(`${R}.near ? ${R}.near.id : ""`);
+        const prompt = await t.L(`((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`);
+        if (near !== "use_" + u.id || !prompt) noPrompt.push(`${u.id} → ${near || "none"}`);
+        const s0 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); ctx.usables.use(r, u); return true; })()`);
+        await t.frames(8);
+        const after = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return { used: u.used, sitting: r.data.sitting ? r.data.sitting.id : "", pose: !!(r.luluPose && r.luluPose.sit), off: (u.cols || []).every(c => !c.on) }; })()`);
+        if (u.kind === "sit" ? !(after.sitting === u.id && after.pose && after.off) : !(after.used >= 1)) noUse.push(`${u.id} ${JSON.stringify(after)}`);
+        if (u.kind === "sit" && after.sitting === u.id && !list.some(x => x.shot)) { u.shot = true; await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-sit`); }
+        if (u.kind === "sit") {
+          await g(`(() => { const r = ${R}; ctx.usables.use(r, r.data.usables.find(x => x.id === ${JSON.stringify(u.id)})); return true; })()`);
+          await t.frames(4);
+          const up = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return !r.data.sitting && !r.lock && (u.cols || []).length === 0; })()`);
+          if (!up) noUse.push(`${u.id} won't stand up`);
+        }
+        const s1 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        if (s1 > s0) pops.push(u.id);
+      }
+      t.check(`${name}: every stand spot is clear of the furniture`, !bad.length, bad.join(" | "));
+      t.check(`${name}: facing each thing, the ONE prompt is that thing`, !noPrompt.length, noPrompt.join(" | "));
+      t.check(`${name}: ✋ uses each (a seat: she sits, its collider steps aside; ✋ again: up)`, !noUse.length, noUse.join(" | "));
+      t.check(`${name}: using things puts up no toast (her line is one bubble)`, !pops.length, pops.join(", "));
+    }
+
+    // ── 🎳 East Midwood Lanes ──
+    await step("lanes", async () => {
+      await g(`ctx.lanes.enter(${back})`);
+      if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
+      await t.frames(10);
+      await checkRoom("🎳 the lanes", 6);
+      await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the lanes", 30000);
+    });
+    // ── 👗 the clothing shops (Midwood's + Lakewood's: the same room, dressed per shop) ──
+    for (const id of ["midwood", "lakewood"]) await step("clothes " + id, async () => {
+      await g(`(L3.state !== "playing" ? L3.setState("playing") : 0, true)`); await t.frames(3);
+      await g(`ctx.clothes.enterAs(${JSON.stringify(id)}, ${back})`);
+      if (!await t.until(inRoom("clothesShop"), `into the ${id} clothes shop`, 60000)) return;
+      await t.frames(10);
+      await checkRoom(`👗 the ${id} clothes shop`, 3);
+      await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the shop", 30000);
+    });
+    // ── 🎓 the yeshiva (a weekday afternoon: the dining room's free) ──
+    await step("yeshiva", async () => {
+      await g(`(L3.state !== "playing" ? L3.setState("playing") : 0, true)`); await t.frames(3);
+      await g(`(ctx.seasons.debug.season("none"), ctx.yeshiva.debug.force.hour = 16, ctx.yeshiva.debug.force.lunch = false, true)`);
+      await g(`ctx.town.load("lakewood")`);
+      if (!await t.until(`__lulu3d.ctx.town.loaded("lakewood")`, "Lakewood loads", 120000)) return;
+      await g(`ctx.town.enter({ town: "lakewood", speed: 0 })`);
+      await t.until(`__lulu3d.ctx.town.active && !__lulu3d.ctx.town.transitioning`, "in Lakewood", 30000);
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000);
+      await g(`(() => { const sp = ctx.yeshiva.spot(); const F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 1.2, 0.05, sp.z + sp.nz * 1.2); F.phase = "walk"; return true; })()`);
+      await t.frames(6);
+      await g(`ctx.yeshiva.enter()`);
+      if (!await t.until(inRoom("yeshiva"), "into the yeshiva", 60000)) return;
+      // (her own wave first: settled, so nothing else is going on)
+      await g(`(() => { const V = ${R}.data.V; V.in = true; V.settled = true; V.beat = 5; return true; })()`);
+      await t.frames(10);
+      await checkRoom("🎓 the yeshiva", 3);
+      // at lunch the dining room's seats are taken: not offered
+      await g(`(ctx.yeshiva.debug.force.lunch = null, true)`);
+    });
+  },
+};

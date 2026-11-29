@@ -159,6 +159,7 @@ function build(rt) {
     rt.hot({ id: "counter", x: cx, z: cz + 0.95, who: "clerk", r: 1.25, label: R.counter.label, action: () => counterTalk(rt) });
     rt.hot({ id: "fitting", x: FIT.x, z: fz + 0.75, r: 1.1, label: "🚪 The fitting room", action: () => fittingRoom(rt) });
     rt.hot({ id: "wall", x: -4.2, z: -1.3, r: 1.0, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3.4) });
+    useThings(rt, box, cyl, col, M, R);
     rt.every(9, 15, () => { const s = rt.byId.clerk; if (s && !rt.busy) rt.bubble(pick(R.look), s.p.obj, 2.4); });
     setTimeout(() => { if (!rt.disposed) rt.bubble(HELLO(), clerk.p.obj, 3.2); }, 700);
 }
@@ -222,6 +223,25 @@ async function outOfFitting(rt) {
     mirrorOn(rt, false);
     rt.faceTo = null;
     if (!rt.disposed) await walkPath(rt, FIT.x, -0.6, 3);
+}
+
+/** ✋ the things to use (ci/roomuse): the waiting bench outside the fitting room (sit — where somebody always waits for
+ *  somebody) and the hat stand by the door (try a hat — the stand wobbles). features/usables: one ✋, her pose, friends. */
+function useThings(rt, box, cyl, col, M, R) {
+    const U = ctx.usables;
+    if (!U || !U.attach) return;
+    const bx = W / 2 - 0.42, bz = 0.55;
+    box(0.5, 0.42, 1.7, M(R.counter), bx, 0.21, bz);
+    box(0.52, 0.08, 1.74, M(R.curtain, { roughness: 0.95 }), bx, 0.46, bz);
+    col("bench", bx - 0.27, bx + 0.27, bz - 0.88, bz + 0.88);
+    for (const [k, dz] of [[0, -0.42], [1, 0.42]]) U.attach(rt, { id: "bench" + k, kind: "sit", what: "bench", x: bx - 0.75, z: bz + dz, r: 0.65, seat: { x: bx - 0.02, z: bz + dz, ry: -Math.PI / 2 }, col: "bench" });
+    const hs = new THREE.Group(), hx = 1.85, hz = 2.55;
+    const pole = cyl(0.03, 0.03, 1.75, M(R.rack, { metalness: 0.5, roughness: 0.4 }), 0, 0.88, 0); hs.add(pole);
+    const foot = cyl(0.25, 0.28, 0.05, M(R.rack, { metalness: 0.5, roughness: 0.4 }), 0, 0.03, 0); hs.add(foot);
+    for (const [a, c] of [[0, "#1D1D22"], [2.1, "#8D6E63"], [4.2, R.curtain]]) { const h = cyl(0.17, 0.17, 0.03, M(c), Math.sin(a) * 0.16, 1.62 - a * 0.03, Math.cos(a) * 0.16); const cr = cyl(0.1, 0.11, 0.12, M(c), 0, 0.07, 0); h.add(cr); hs.add(h); }
+    hs.position.set(hx, 0, hz); rt.add(hs);
+    col("hatstand", hx - 0.22, hx + 0.22, hz - 0.22, hz + 0.22);
+    U.attach(rt, { id: "hatstand", kind: "coat", what: "hat stand", obj: hs, x: hx - 0.7, z: hz - 0.1, r: 0.7 });
 }
 
 /** Try a piece on (free): into the fitting room → change → the mirror → buy it / wear it / take it off. */

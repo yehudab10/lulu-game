@@ -16,6 +16,7 @@
 // Save: store("lanes") { best, games, strikes, shirt, trophy, knishDay } (in the 💾 save code with the rest of the 3D save).
 // Pays: NOTHING. The lane (and the shoes) is a small sink; a first 200+ game → the LANES bowling shirt (features/clothes)
 // + a badge; her best on the board with her username. Dina's mode: never here (no Lulu).
+import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { pick } from "../interiors/engine.js";
@@ -177,6 +178,34 @@ async function shimmyTalk(rt) {
     await goBowl(rt);
 }
 
+// ── ✋ the things to use (ci/roomuse — the owner: "if there's any items or props that Lulu could use… make them usable
+//    with animation"): the orange benches behind each pair of lanes (sit, facing the lanes) and two stools at Rivky's
+//    snack bar (new: a chrome stool that turns a little when she sits). features/usables does the rest (one ✋, her pose,
+//    friends see her sitting, ci/earn's capped first go). ──
+function useThings(rt) {
+    const U = ctx.usables;
+    if (!U || !U.attach) return;
+    const BENCH_Z = 4.4;
+    [laneX(1) + 0.875, laneX(3) + 0.875].forEach((bx, b) => {
+        for (const s of [-1, 1]) {
+            const x = bx + s * 0.85;
+            U.attach(rt, { id: `bench${b}${s > 0 ? "R" : "L"}`, kind: "sit", what: "bench", x, z: BENCH_Z - 0.75, r: 0.7, seat: { x, z: BENCH_Z - 0.02, ry: Math.PI }, col: b ? "benchB" : "benchA" });
+        }
+    });
+    const legM = rt.own(new THREE.MeshStandardMaterial({ color: "#B0BEC5", metalness: 0.8, roughness: 0.3 }));
+    const topM = rt.own(new THREE.MeshStandardMaterial({ color: "#E53935", roughness: 0.5 }));
+    const legG = rt.own(new THREE.CylinderGeometry(0.035, 0.05, 0.66, 8)), topG = rt.own(new THREE.CylinderGeometry(0.2, 0.18, 0.09, 14));
+    for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
+        const st = new THREE.Group(), leg = new THREE.Mesh(legG, legM), top = new THREE.Mesh(topG, topM);
+        leg.position.y = 0.33; top.position.y = 0.7; st.add(leg, top);
+        const x = SNACK.x - 0.78, z = SNACK.z + dz;
+        st.position.set(x, 0, z); rt.add(st);
+        rt.cols.push({ id: "stool" + i, x0: x - 0.2, x1: x + 0.2, z0: z - 0.2, z1: z + 0.2, on: true });
+        U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", obj: st, part: top, x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i,
+            onUse: (r, u, s) => { if (s && ctx.anim && ctx.anim.to) ctx.anim.to(top, { "rotation.y": top.rotation.y + 0.9 }, { dur: 0.5, ease: "out", key: "spin" }); } });
+    }
+}
+
 // ── the room's own setup (room.js builds the place; this adds the people + the spots) ──
 V.build = rt => {
     G.game = null; G.joining = false; G.done = false; LG.streak = 0;
@@ -193,6 +222,7 @@ V.build = rt => {
         rt.hot({ id: "lane" + k, x: laneX(k), z: APPROACH_Z + 1.0, r: 1.0, label: () => laneLabel(k), action: r => laneSpot(r, k),
             enabled: () => (G.game && G.game.lane === k) || !!joinable(k) });
     }
+    useThings(rt);
     // the camera at her lane (the room's own camera otherwise)
     const base = rt.updateCamera.bind(rt);
     rt.updateCamera = (dt, snap) => (G.cam && G.game ? laneCamera(rt, dt, snap) : base(dt, snap));
