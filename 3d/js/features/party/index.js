@@ -516,7 +516,8 @@ function followActivity() {
         if (!NET.clockSynced()) return;                // timed things wait for the party clock
         // (joining one that's already running: wait — ≤ 4 s — for a friend's live pose in it first, so she slots in WITH the
         //  convoy; with the relay's clock she's synced the moment the host's first packet lands, before any pose has come in)
-        if (A.ph === "go" && ((A.ps || []).indexOf(N.uid) < 0 || clock() > A.t0 + 1500) && !convoyKnown(A)) {
+        // (🌍 Free Roam's light join has its own hop-to-the-friend — retried while her snapshots come in: not this wait)
+        if (A.ph === "go" && !(ACTS[A.k] && ACTS[A.k].lightJoin) && ((A.ps || []).indexOf(N.uid) < 0 || clock() > A.t0 + 1500) && !convoyKnown(A)) {
             if (!P.lateWait) P.lateWait = performance.now();
             if (performance.now() - P.lateWait < 4000) return;
         }
