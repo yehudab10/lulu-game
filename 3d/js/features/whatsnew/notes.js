@@ -14,23 +14,6 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
-    // ── 2026-11-29 ──
-    { id: "ride-the-q", date: "2026-11-29", kind: "small", emoji: "🚇", title: "Ride the Q",
-        text: "Midwood's stations have a board counting down to the next train. Hop on the Q and ride it to the next stop!" },
-    { id: "playground", date: "2026-11-29", kind: "small", emoji: "🛝", title: "Swings, a see-saw and a hoop",
-        text: "The school yards have swings and a see-saw now, and there's a court by Lakewood's bus depot. Bring a friend!" },
-    { id: "secret-hopscotch", date: "2026-11-29", kind: "secret", emoji: "🟨", title: "Chalk on the sidewalk",
-        text: "Chalk hopscotch on three Midwood sidewalks: ten hops on a beat; the court's best is chalked for everyone (features/useit/play.js).",
-        hint: "Somebody chalked a hopscotch on a Midwood sidewalk. Their score is still there." },
-    { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
-        text: "She walks, runs, sits and waves with real knees and elbows now. Her car got a glow-up too." },
-    { id: "shop-orders", date: "2026-11-29", kind: "big", emoji: "🏪", title: "Your shop got busy",
-        text: "The wedding hall wants trays, the neighbours want rugelach, and your shelves finally look like a shop." },
-    { id: "secret-wholesale", date: "2026-11-29", kind: "secret", emoji: "📦", title: "Shop owners trade",
-        text: "ci/shops2: wholesale between players' shops (the back room's offer menu, the crate in another's shop), upgrades + looks at the keys.",
-        hint: "Shop owners have a back room deal or two. Check behind the counter." },
-    { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
-        text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
@@ -44,6 +27,8 @@ export const NOTES = [
         text: "The family knows the code. You don't. Yet." },
     { id: "earn-more", date: "2026-11-29", kind: "big", emoji: "💰", title: "More ways to earn coins",
         text: "Look for HELP WANTED boards, deliveries, rides and lost wallets. There's work all over town now." },
+    { id: "ride-the-q", date: "2026-11-29", kind: "small", emoji: "🚇", title: "Ride the Q",
+        text: "Midwood's stations count down to the next train. Hop on the Q to the next stop! Lakewood's geese will take bread, too." },
     { id: "playground", date: "2026-11-29", kind: "small", emoji: "🛝", title: "Out to play",
         text: "Swings and a see-saw in the school yards, and a hoop past Lakewood's bus depot for free throws." },
     { id: "room-seats", date: "2026-11-29", kind: "small", emoji: "🪑", title: "Sit, skip and ride",
