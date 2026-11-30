@@ -448,6 +448,9 @@ function updateGetIn(dt) {
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
+    // 🎞️ the springs take her weight as she drops in: a 6 cm dip and back (ci/animate)
+    const C = ctx.car;
+    if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
 
 function attachShell(v) {
