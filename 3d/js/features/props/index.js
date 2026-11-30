@@ -8,8 +8,9 @@
 // shopfronts, doorways already baked open) for one overlay to look right — the real fix is the town kit keeping its
 // door panels as their own instanced mesh so each real door can turn (a town-engine change, proposed).
 import { ctx, on } from "../../core/ctx.js";
+import { flags } from "./flags.js";
 
-export const PROPS = { doors: 0, on: true, doorSwing: false };
+export const PROPS = { doors: 0, on: true, doorSwing: false, flags };
 ctx.props = PROPS;
 
 on("foot:outOfDoor", e => {
