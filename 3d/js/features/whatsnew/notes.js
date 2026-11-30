@@ -14,6 +14,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-11-30 ──
+    { id: "safes-easier", date: "2026-11-30", kind: "big", emoji: "🔐", title: "Safes are easier to spot",
+        text: "Look for the little Shmira Safes sign by a front path. And listen to the neighbours." },
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },

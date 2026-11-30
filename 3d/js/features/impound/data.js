@@ -24,6 +24,8 @@ export const TUNE = {
     fuse: { f: 5.25, u: -2.6, reach: 1.15, off: 20, cool: 20 },   // ⚡ the camera's fuse box (inside the front fence, left of the gate): off for `off` s, then it reboots
     keys: { reach: 1.25, far: 0.5 },        // 🔑 the keys on the booth's hook: only when Bruno's on the far (left) half (his u < far)
     drive: { dur: 4.2 },                    // s: she drives her car out through the gate, which slides open
+    // 💬 a friend (or anyone) keeps Bruno talking at the fence by his booth (ci/impoundfix (e))
+    chat: { r: 2.6, dur: 15, others: 45, lotNear: 40, bustWin: 60, spotF: 1.0 },   // reach · s he's busy · another player within m (else no spot) · build the lot within m of it · a chase within s of a chat shares it (friends) · the spot: m outside the fence
     seeFill: 1.0, seeDrain: 0.9,            // the "?" meter: s of being seen to fill (× the inverse), drain per s
     lookLife: 25,                           // s a guard's ⚠️ look stays live (a second spot = the chase)
     // 🔩 the loose panel (ci/impoundfix — the owner: "there was no visual opening… I had to just walk close to it")
@@ -42,6 +44,18 @@ export const CHARGE = {
         { who: "PROSECUTOR", p: "prosecutor", text: "The defendant broke into a police impound lot at night and hotwired a pink convertible." },
         { who: "PROSECUTOR", p: "prosecutor", text: "…the registered owner of which is… *flips page* …the defendant. *flips back* Hm." },
         { who: "JUDGE", p: "judge", text: "Is the victim in the courtroom? *looks at her* …Does the victim wish to press charges against herself?" },
+    ],
+};
+
+/** The helper's charge (a friend who kept Bruno talking, when Bruno then chased her partner) — law's court lines. */
+export const AID = {
+    key: "AIDING AND ABETTING (A SANDWICH CONVERSATION)", name: "AIDING AND ABETTING (A SANDWICH CONVERSATION)", weight: 1, nudge: "help",
+    cop: ["You kept the night guard talking about his SANDWICH while your friend broke in.", "A diversion. With deli meats."],
+    lulu: ["I was asking about his MOTHER'S HIP. That's just manners!", "Is it a crime to be interested in rye bread?"],
+    defense: "your honor, my client asked a lonely man about his sandwich. If kindness is a crime, lock us all up.",
+    court: [
+        { who: "PROSECUTOR", p: "prosecutor", text: "The defendant engaged the night guard in a fifteen-minute conversation about corned beef." },
+        { who: "JUDGE", p: "judge", text: "…was it good corned beef?" },
     ],
 };
 
@@ -82,6 +96,12 @@ export const L = {
     fuseBack: "*bzzt* …CAMERA REBOOTING…", fuseWait: "⚡ the fuse is warm — give it a minute",
     keysGrab: "🔑 Grab the keys off the hook", keysGot: ["(keys! Bruno, you sweet, trusting man.)", "(jingle… shh. SHH.)"], keysFar: "🔑 the keys — when Bruno's at the far end",
     driveOut: "🔑 DRIVE OUT — the gate opens", drove: ["Bye, Bruno! Enjoy your sandwich!", "Thanks for keeping her warm!"],
+    chatSpot: "💬 Chat up Bruno through the fence", chatShort: "CHAT",
+    chatLulu: ["Hiii Bruno! How's the sandwich? Is that RYE?", "Bruno! Long time! How's your mother's hip?", "Excuse me, sir, I'm doing a survey about night guards…"],
+    chatBruno: ["Oh, you want to hear about my sandwich? Pull up a chair…", "My mother? Don't get me STARTED.", "A survey? Nobody ever asks the night guard anything!"],
+    chatBusy: "(Bruno's still talking. And talking.)",
+    bustStranger: "And YOU — …eh. You just asked about my sandwich. Go home.",
+    aid: "AIDING AND ABETTING (A SANDWICH CONVERSATION)",
     out: ["Come to mama.", "Nobody saw that. Right? RIGHT?"],
 };
 
