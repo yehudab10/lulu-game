@@ -285,8 +285,8 @@ function bragger(home) {
 /** Fill a lead line for safe house `to` (heard at `from`). */
 export function leadText(s, to, from = null) {
     const F = factsOf(to);
-    return s.replace(/\{name\}/g, to.name || "").replace(/\{num\}/g, (F.houseno && F.houseno.num) || "").replace(/\{street\}/g, streetName(to))
-        .replace(/\{who\}/g, bragger(to)).replace(/\{from\}/g, (from && from.name) || "neighbour");
+    return s.replace(/\{name\}s\b/g, plural(to.name || "")).replace(/\{name\}/g, to.name || "").replace(/\{num\}/g, (F.houseno && F.houseno.num) || "").replace(/\{street\}/g, streetName(to))
+        .replace(/\{who\}/g, bragger(to)).replace(/\{from\}s\b/g, plural((from && from.name) || "neighbour")).replace(/\{from\}/g, (from && from.name) || "neighbour");
 }
 /** The nearest house with a safe she could still crack (not this one, not emptied lately) → { home, say, note } | null. */
 export function leadFor(from, { r = 1e9, list = null } = {}) {
@@ -391,7 +391,7 @@ async function doPeek(rt, st) {
         const L = leadFor(st.home);
         rt.bubble(pick(pl.empty) + (L ? " " + L.say : ""), rt.lulu.obj, L ? 4.4 : 2.6);
         if (L) giveLead(L.home, L.note);
-        log("peek", { key: st.home.key, safe: false, lead: L ? L.home.key : null });
+        log("peek", { key: st.home.key, safe: false, lead: L ? L.home.key : null, say: L ? L.say : null });
         return;
     }
     rt.bubble(pl.line, rt.lulu.obj, 2.8);

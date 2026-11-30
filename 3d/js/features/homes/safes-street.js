@@ -1,6 +1,7 @@
 // features/homes — 🔐 SAFES FROM THE STREET (ci/safefind; the owner 2026-11-30: "Where are safes? I couldn't find any in any
 // homes?"). Readable tells, never a floating marker:
-//   · a little SHMIRA SAFES sticker by the front door of every house with a safe (seeded per door — safes.js safeOf — so
+//   · a little SHMIRA SAFES sticker by the front door + the company's yard sign on a stake by the front path, at every house
+//     with a safe (seeded per door — safes.js safeOf — so
 //     every screen and every friend sees the same stickers); one instanced mesh for the whole town
 //   · now and then the Shmira Safes van at a safe house's kerb (a ctx.repairs scene: the van, the installer to the door, a
 //     line or two — timed by the WORLD clock and seeded by the town + the slot, so it's the same van on every screen)
@@ -39,28 +40,37 @@ function stickers() {
     const list = doors().filter(h => safeOf(h));
     ST.keys = list.map(h => h.key);
     if (!list.length || !ctx.scene) return;
-    const geo = new THREE.PlaneGeometry(STICKER.w, STICKER.h);
+    const Y = STICKER.yard, n = list.length;
     const mat = new THREE.MeshBasicMaterial({ map: stickerTex(), transparent: true, toneMapped: false });
-    const m = new THREE.InstancedMesh(geo, mat, list.length);
-    m.name = "SafeStickers";
+    // three instanced meshes, one draw each for the whole town: the door stickers, the yard signs' faces, their stakes
+    const door = new THREE.InstancedMesh(new THREE.PlaneGeometry(STICKER.w, STICKER.h), mat, n);
+    const sign = new THREE.InstancedMesh(new THREE.PlaneGeometry(Y.w, Y.h), mat, n);
+    const stake = new THREE.InstancedMesh(new THREE.BoxGeometry(0.035, Y.y, 0.035), new THREE.MeshLambertMaterial({ color: "#546E7A" }), n * 2);
+    const back = new THREE.InstancedMesh(new THREE.BoxGeometry(Y.w + 0.03, Y.h + 0.03, 0.02), new THREE.MeshLambertMaterial({ color: "#1565C0" }), n);
     const o = new THREE.Object3D();
+    const put = (m, i, x, y, z, ry) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); };
     list.forEach((h, i) => {
-        // by the door: a hand's width to the side, at chest height, just proud of the wall, facing the street
-        const ux = h.ux != null ? h.ux : 1, uz = h.uz != null ? h.uz : 0, nx = h.nx != null ? h.nx : 0, nz = h.nz != null ? h.nz : 1;
-        o.position.set(h.door.x - ux * STICKER.side + nx * STICKER.out, STICKER.y, h.door.z - uz * STICKER.side + nz * STICKER.out);
-        o.rotation.set(0, Math.atan2(nx, nz), 0);
-        o.updateMatrix();
-        m.setMatrixAt(i, o.matrix);
+        const ux = h.ux != null ? h.ux : 1, uz = h.uz != null ? h.uz : 0, nx = h.nx != null ? h.nx : 0, nz = h.nz != null ? h.nz : 1, ry = Math.atan2(nx, nz);
+        // by the door: to the side, at eye level for the door (below the porch light), just proud of the wall, facing the street
+        put(door, i, h.door.x - ux * STICKER.side + nx * STICKER.out, Math.max(1.1, (h.lightY || 2.3) - STICKER.below), h.door.z - uz * STICKER.side + nz * STICKER.out, ry);
+        // the yard sign: beside the front path, a step in from the sidewalk
+        const sx = h.ap.x + ux * Y.side - nx * Y.back, sz = h.ap.z + uz * Y.side - nz * Y.back;
+        put(sign, i, sx + nx * 0.012, Y.y + Y.h / 2, sz + nz * 0.012, ry);
+        put(back, i, sx, Y.y + Y.h / 2, sz, ry);
+        put(stake, i * 2, sx - ux * (Y.w / 2 - 0.05), Y.y / 2, sz - uz * (Y.w / 2 - 0.05), ry);
+        put(stake, i * 2 + 1, sx + ux * (Y.w / 2 - 0.05), Y.y / 2, sz + uz * (Y.w / 2 - 0.05), ry);
     });
-    m.instanceMatrix.needsUpdate = true;
-    m.frustumCulled = false;
-    ctx.scene.add(m);
-    ST.mesh = m; ST.n = list.length;
+    const g = new THREE.Group(); g.name = "SafeStickers";
+    for (const m of [door, sign, stake, back]) { m.instanceMatrix.needsUpdate = true; m.frustumCulled = false; g.add(m); }
+    ctx.scene.add(g);
+    ST.mesh = g; ST.n = n;
 }
 function dropStickers() {
     if (!ST.mesh) return;
     if (ST.mesh.parent) ST.mesh.parent.remove(ST.mesh);
-    ST.mesh.geometry.dispose(); ST.mesh.material.dispose();
+    const mats = new Set();
+    for (const m of ST.mesh.children) { m.geometry.dispose(); mats.add(m.material); }
+    for (const m of mats) m.dispose();
     ST.mesh = null; ST.n = 0;
 }
 

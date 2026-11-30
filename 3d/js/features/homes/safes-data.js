@@ -10,10 +10,11 @@
 // Nothing holy is a prop or a clue; the families stay likeable — Lulu is a cartoon cat-burglar.
 
 export const SAFE = {
-    // a door's odds of a safe: 26 % a couple · +5 % a person · ≤ 50 % (ci/safefind, the owner 2026-11-30: "Where are safes? I
+    // a door's odds of a safe: 20 % a couple · +4 % a person · ≤ 40 % — with one a block, about one house in three (ci/safefind,
+    //  the owner 2026-11-30: "Where are safes? I
     //  couldn't find any" — was 14 % / ≤ 32 %: 4 of 30 houses walked, none of 15 in Midwood). The day caps below are unchanged,
     //  so earnings don't move — only FINDING one stopped being luck.
-    chance: 0.26, perPerson: 0.05, maxChance: 0.5,
+    chance: 0.2, perPerson: 0.04, maxChance: 0.4,
     // …and never a block without one: the town's doors in their street order, in runs of ≤ `run` (a gap over `gap` m starts a
     //  new run) — a run whose doors all rolled "no" gives its safe to one of them (seeded: the same door on every screen)
     block: { run: 6, gap: 30 },
@@ -169,7 +170,10 @@ export const LEAD = {
     neighR: 70,
 };
 /** The little sticker by the front door of every safe house (seeded: the same doors on every screen). */
-export const STICKER = { line1: "SHMIRA SAFES", line2: "protected — mostly", w: 0.24, h: 0.15, y: 1.32, side: 0.62, out: 0.07 };
+// (y: below the porch light — just above the door, so a stoop's raised door gets it at its own eye level: lightY − below)
+export const STICKER = { line1: "SHMIRA SAFES", line2: "protected — mostly", w: 0.36, h: 0.23, below: 1.0, side: 0.68, out: 0.07,
+    // …and the company's little yard sign on a stake beside the front path (readable from the sidewalk, like any alarm company's)
+    yard: { w: 0.62, h: 0.4, y: 0.72, side: 1.1, back: 0.15 } };
 /** The Shmira Safes van, now and then at a safe house's kerb (a ctx.repairs scene: the same on every screen — world clock). */
 export const VAN = { slotMin: 12, chance: 0.6, stay: 150,
     lines: { arrive: ["Shmira Safes! Your safe is ready, Mrs. {n}!", "Delivery for the {n}s — one safe, VERY heavy, VERY discreet."],
