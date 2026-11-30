@@ -29,7 +29,7 @@ import * as H from "../../hud.js";
 import { kerbAt } from "../places/out.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CONTACT_EXTRAS } from "../cityhall/pay.js";
-import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
+import { ID, FEE, CHARGE, AID, L, TOW, TL, TUNE } from "./data.js";
 import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
 import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi } from "./breakin.js";
@@ -250,7 +250,7 @@ CONTACT_EXTRAS.push({
 on("phone:close", () => { PH.armed = false; });
 
 // ── the charge (court lines) ─────────────────────────────────────────────
-on("boot", () => { try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { /* no law */ } });
+on("boot", () => { try { if (ctx.law && ctx.law.addCharge) { ctx.law.addCharge(CHARGE); ctx.law.addCharge(AID); } } catch (e) { /* no law */ } });
 
 /** Where the gate is, for the chip: a town's precinct, or a roadside yard by name (ci/roadside). */
 function yardName() {
@@ -315,7 +315,13 @@ on("state", ({ to }) => { if (to === "footRun" || to === "playing") return; if (
 
 // ── the break-in's per-frame tick (on foot, in the town that holds her car) ──
 // (towns only: the loose panel + Bruno are built round a town lot — a roadside yard is paid at its gate)
-hook("hud", dt => { try { breakTick(dt, live() && inTown() && heldHere() && onFoot()); } catch (e) { console.error("[impound] break-in", e); } });
+// (the lot's people + props also stand for anyone on foot by it — a friend outside keeps Bruno talking: ci/impoundfix (e))
+const byLot = () => { const sp = ctx.civic && ctx.civic.spot && ctx.civic.spot("impound"), me = ctx.foot && ctx.foot.pos; return !!(sp && me && Math.hypot(sp.x - me.x, sp.z - me.z) < TUNE.chat.lotNear); };
+hook("hud", dt => { try { breakTick(dt, live() && inTown() && onFoot() && (heldHere() || byLot())); } catch (e) { console.error("[impound] break-in", e); } });
+on("mp:event", e => {
+    if (!e || !live()) return;
+    try { if (e.k === "imp_chat") breakApi.chatHeard(e); else if (e.k === "imp_bust") breakApi.bustHeard(e); } catch (err) { console.error("[impound] mp", err); }
+});
 
 ctx.impound = {
     get held() { return IM.held ? Object.assign({}, IM.held) : null; },

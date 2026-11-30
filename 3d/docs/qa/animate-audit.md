@@ -89,9 +89,9 @@ stiff Lulu, on purpose:
 - **A hairstyle with no skinned model** — only the sheitel, BIG & BOUNCY and THE 'AVIGAIL' have one; any later style falls
   back until `3d/blender/assets_lulu.py` builds it.
 - **The first spawn while a model downloads** (e.g. a friend shows up with a style not loaded yet) — the next spawn is skinned.
-- **Over the graphics level's budget** — her own Lulu is always skinned; then whoever comes first, up to LOW 3 · MEDIUM 10 ·
+- **Over the graphics level's budget** — her own Lulu is always skinned; then whoever comes first, up to LOW 7 · MEDIUM 7 ·
   HIGH 64 at once. Past that a figure is today's Lulu (never fewer frames). Other players are only drawn for the nearest 6
-  (multiplayer's rule), so friends are normally all skinned. Skinned figures far away update less often (every 2nd frame from
+  (multiplayer's rule), so on every level every player on screen is animated (LOW + MEDIUM 7 = her + 6, measured). Skinned figures far away update less often (every 2nd frame from
   18 m, every 4th from 40 m, not at all off screen) and drop their shadow past 30 m.
 - **`?look=0`** — the kill switch: today's Lulu and today's car everywhere.
 - **The 74 townspeople** — still today's figures; the next step is the generator change in `lib_people.py` for near people.

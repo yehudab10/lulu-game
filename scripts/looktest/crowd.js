@@ -33,18 +33,19 @@ async function measure(s) {
     return { frames: n, frameMs: +((performance.now() - P.t0) / n).toFixed(1), jsMs: +(P.js / n).toFixed(2), gl: Math.round(P.gl / n), calls: Math.round(P.calls / n), tris: Math.round(P.tris / n), tier: __lulu3d.gfx.tier }; })()`);
 }
 
-const CROWD = `import("/3d/js/core/people.js").then(async P => {
+const CROWD = () => `import("/3d/js/core/people.js").then(async P => {
   const M = await import("/3d/js/models.js"), THREE = await import("three"), C = await import("/3d/js/core/ctx.js");
   const c = __lulu3d.ctx, F = c.foot.debug.F, me = F.lulu.obj, h = me.rotation.y, fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h);
   const people = [], cars = [];
-  for (let i = 0; i < 30; i++) {
+  if (${JSON.stringify(process.env.LOOK_CAP || "")} && c.lulu && c.lulu.cap) c.lulu.cap[__lulu3d.gfx.tier] = +${JSON.stringify(process.env.LOOK_CAP || "0")};
+  for (let i = 0; i < ${+(process.env.LOOK_PEOPLE || 30)}; i++) {
     const p = P.spawnPerson("luluPerson", { outfit: false });
     const lane = (i % 6) - 2.5, row = Math.floor(i / 6);
     p.base = { x: me.position.x + rx * lane * 1.6 + fx * (8 + row * 7), z: me.position.z + rz * lane * 1.6 + fz * (8 + row * 7) };
     p.dir = i % 2 ? 1 : -1; p.sp = i % 3 === 0 ? 6.5 : 2.6; p.k = (i * 7.3) % 20;
     c.scene.add(p.obj); people.push(p);
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < ${+(process.env.LOOK_CARS ?? 12)}; i++) {
     const o = M.cloneWithColors(M.models.lulu, { Body: ["#E91E63", "#2196F3", "#8BC34A", "#FFC107"][i % 4] });
     o.userData.lane = (i % 2 ? 1 : -1) * (5 + (i % 3) * 3.2); o.userData.k = i * 9; c.scene.add(o); cars.push(o);
   }
@@ -77,7 +78,7 @@ const CROWD = `import("/3d/js/core/people.js").then(async P => {
     await L.clean(s);
     await L.pinCamera(s, { pos: [0, 4.5, -7], look: [0, 1.2, 14], fov: 60, follow: "foot", hideCar: true });   // (behind her, looking down the street)
     const street = await measure(s);
-    await s.L(CROWD);
+    await s.L(CROWD());
     await s.frames(10);
     const crowd = await measure(s);
     await L.shot(s, path.join(L.OUT, `crowd-${tier}-${id}.jpg`));
