@@ -36,6 +36,8 @@ export const NOTES = [
         text: "The family knows the code. You don't. Yet." },
     { id: "earn-more", date: "2026-11-29", kind: "big", emoji: "💰", title: "More ways to earn coins",
         text: "Look for HELP WANTED boards, deliveries, rides and lost wallets. There's work all over town now." },
+    { id: "ride-the-q", date: "2026-11-29", kind: "small", emoji: "🚇", title: "Ride the Q",
+        text: "Midwood's stations count down to the next train. Hop on the Q to the next stop! Lakewood's geese will take bread, too." },
     { id: "playground", date: "2026-11-29", kind: "small", emoji: "🛝", title: "Out to play",
         text: "Swings and a see-saw in the school yards, and a hoop past Lakewood's bus depot for free throws." },
     { id: "room-seats", date: "2026-11-29", kind: "small", emoji: "🪑", title: "Sit, skip and ride",

@@ -146,6 +146,7 @@ const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl =
 /** An open lot inside a town block (features/shops' car lot): walkable, the camera may stand over it. */
 const openLot = (x, z) => !!(ctx.shops && ctx.shops.onLot && ctx.shops.onLot(x, z))
     || !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(x, z))
+    || !!(ctx.useit && ctx.useit.onLot && ctx.useit.onLot(x, z))       // (useit's half-court past Lakewood's bus depot)
     || !!(ctx.town && ctx.town.onDrive && ctx.town.onDrive(x, z));      // (a house's driveway: its minivan stands on it — sweep-health)      // (and her own lot on E 34th St: the camera stops at its hedge, not in the neighbours' houses)     // (pad < her radius: walking ALONG a wall the camera behind her stays out; closer than ~1.5 m it rises over her head — core/camera.js orbit)
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;

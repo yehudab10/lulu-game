@@ -21,7 +21,7 @@ const first = (id, text) => { if (ctx.earn && ctx.earn.first) ctx.earn.first(id,
 const SAVE = store("useitPlay", { hopBest: 0, ftBest: 0, pumpTip: 0 });
 // where each town has what: a spot (ctx.town.spot, world, with its axes) + u along the face, b back from the sidewalk
 const SITES = {
-    lakewood: { yard: { spot: "yeshiva", u: -22, b: 9 }, court: { spot: "buses", u: 27, b: 11 } },
+    lakewood: { yard: { spot: "yeshiva", u: -22, b: 9 }, court: { spot: "buses", u: 54, b: 11 } },
     midwood: { yard: { spot: "school", u: -27, b: 9 }, hop: 3 },
 };
 // seat ids other screens get (ctx.foot.pose 11; 0–4095): swings 3800 + town × 4 + i, see-saw ends 3810 + town × 2 + end
@@ -51,7 +51,7 @@ const mats = () => MAT || (MAT = {
 const box = (g, m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 const cyl = (g, m, r, h, x, y, z) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 8), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
 
-const P = { town: null, group: null, swings: [], saw: null, court: null, hops: [], kid: null };
+const P = { town: null, group: null, swings: [], saw: null, court: null, hops: [], kid: null, peerSeat: {} };
 function drop() {
     if (P.kid) { P.kid.obj.removeFromParent(); P.kid = null; }
     if (P.group) { P.group.removeFromParent(); P.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
@@ -87,16 +87,36 @@ function buildYard(root, F, ti) {
 }
 
 // ── the half-court ──
+// the court's half-width (12 m wide: it fits the open strip past the depot's back lot) + its fence's
+const CW = 6, FW = 6.4;
+let _fence = null;
+/** The chain-link: a small diamond pattern on a canvas, see-through between the wires. */
+function fenceMat() {
+    if (_fence) return _fence;
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const x = c.getContext("2d"); x.strokeStyle = "#B0BEC5"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 32); x.moveTo(32, 0); x.lineTo(0, 32); x.stroke();
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(36, 6); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace;
+    _fence = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, metalness: 0.4, roughness: 0.6 });
+    return _fence;
+}
 function buildCourt(root, F) {
     const M = mats(), g = new THREE.Group();
     g.position.set(F.x, 0, F.z); g.rotation.y = F.rot;
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(14, 0.05, 13), M.court); pad.position.y = 0.025; pad.receiveShadow = true; g.add(pad);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(CW * 2, 0.05, 13), M.court); pad.position.y = 0.025; pad.receiveShadow = true; g.add(pad);
     const ln = (w, d, x, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, 0.01, d), M.line); o.position.set(x, 0.055, z); g.add(o); };
-    ln(14, 0.08, 0, 6.46); ln(14, 0.08, 0, -6.46); ln(0.08, 13, 7, 0); ln(0.08, 13, -7, 0);         // the edges
+    ln(CW * 2, 0.08, 0, 6.46); ln(CW * 2, 0.08, 0, -6.46); ln(0.08, 13, CW, 0); ln(0.08, 13, -CW, 0);         // the edges
     ln(3.6, 0.08, 0, -6.5 + 5.8); ln(0.08, 5.8, -1.8, -6.5 + 2.9); ln(0.08, 5.8, 1.8, -6.5 + 2.9);   // the key + the free-throw line
     cyl(g, M.steel, 0.07, 3.3, 0, 1.65, -6.9);
     box(g, M.board, 1.8, 1.05, 0.06, 0, 3.35, -6.45);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 6, 16), M.rim); rim.rotation.x = Math.PI / 2; rim.position.set(0, 3.05, -6.1); g.add(rim);
+    // a chain-link fence round its sides + back (the way in is the street side; the block's back gardens stay out of reach)
+    const link = fenceMat(), FH = 2.4;
+    for (const [w, x, z, ry] of [[FW * 2, 0, -7.3, 0], [14.6, -FW, 0, Math.PI / 2], [14.6, FW, 0, Math.PI / 2]]) {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(w, FH), link); f.position.set(x, FH / 2, z); f.rotation.y = ry; g.add(f);
+        const rail = cyl(g, M.steel, 0.03, w, x, FH, z); rail.rotation.z = Math.PI / 2; rail.rotation.y = ry;
+        for (let k = -3; k <= 3; k++) { const o = k * w / 6; cyl(g, M.steel, 0.04, FH, x + (ry ? 0 : o), FH / 2, z + (ry ? o : 0)); }
+    }
     root.add(g);
     return { g, rim: { lx: 0, y: 3.05, lz: -6.1 }, line: { lx: 0, lz: -6.5 + 5.8 + 0.5 } };
 }
@@ -124,8 +144,8 @@ function buildHops(root) {
     for (let k = 0; k < SITES.midwood.hop; k++) {
         const h = T.homes[(17 + k * 47) % T.homes.length];
         if (!h || h.nx == null) continue;
-        // (on the sidewalk, 2.2 m out from the lot line, 3.5 m along from the front path)
-        const lx = h.lotX + h.nx * 2.2 + h.ux * 3.5, lz = h.lotZ + h.nz * 2.2 + h.uz * 3.5;
+        // (on the sidewalk, 2.2 m out from the lot line, 5 m along from the front path — clear of the door's ✋)
+        const lx = h.lotX + h.nx * 2.2 + h.ux * 5.0, lz = h.lotZ + h.nz * 2.2 + h.uz * 5.0;
         const p = toWorld(lx, lz, {}), q = toWorld(lx + h.ux, lz + h.uz, {});
         const ux = q.x - p.x, uz = q.z - p.z;
         const can = document.createElement("canvas"); can.width = 160; can.height = 512;
@@ -170,6 +190,7 @@ on("town:leave", drop);
 // (friends' screens: a swing / see-saw seat id → where it is here)
 if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     if (!P.yardF) return null;
+    P.peerSeat[id] = ctx.time;           // (a friend's figure asks every frame she sits there — the see-saw reads it)
     const s = P.swings.find(q => q.id === id);
     if (s) { const w = at(P.yardF, s.lx, 0); return { x: w.x, y: 0, z: w.z, h: P.yardF.rot }; }
     if (P.saw && P.saw.ids.includes(id)) { const e = id === P.saw.ids[0] ? -1 : 1, w = at(P.yardF, P.saw.lx + e * 1.75, 0); return { x: w.x, y: 0.1, z: w.z, h: P.yardF.rot + (e < 0 ? Math.PI / 2 : -Math.PI / 2) * P.yardF.s }; }
@@ -272,8 +293,10 @@ function seesaw(c) {
                 o.rotation.y = faceIn; L.update(dt, { walk: 1.2 });
                 if (t + dt >= 0.6) { pose(11, { prop: S.ids[e < 0 ? 0 : 1] }); cue("creak"); emit("useit:seesaw", {}); first("seesaw", "Your first see-saw"); }
             } else {
-                // alone: a kid from the street runs over for the other end (gone again when she gets off)
-                if (kidT < 0 && !P.kid && models.npcKid) {
+                // a real player on the other end (her figure sits there on this screen) → the street kid steps off; alone → he runs over
+                const peer = ctx.time - (P.peerSeat[S.ids[other < 0 ? 0 : 1]] || -9) < 0.6;
+                if (peer && P.kid && kidT < 99) { const k = P.kid; P.kid = null; kidT = 99; ctx.foot.say(k.obj, "Oh — you've got someone. Bye!", 1.6); setTimeout(() => k.obj.removeFromParent(), 1200); }
+                if (!peer && kidT < 0 && !P.kid && models.npcKid) {
                     try { P.kid = spawnPerson("npcKid", { colors: { Shirt: pick(["#E91E63", "#43A047", "#FB8C00", "#5E35B1"]) } }); const k0 = at(F, S.lx + other * 6, 3); P.kid.obj.position.set(k0.x, 0, k0.z); P.group.add(P.kid.obj); kidT = 0; } catch (err) { kidT = 99; }
                 }
                 const kid = P.kid;
@@ -285,7 +308,7 @@ function seesaw(c) {
                     else { ko.rotation.y = faceIn + Math.PI; kid.update(dt, { sit: true, cheer: Math.sin(t * 2.6) > 0.8 }); }
                     if (!said && kidT > 1.2) { said = true; ctx.foot.say(ko, pick(["Can I go on the other side?", "Me! Me! I'll do the other end!"]), 2.2); }
                 }
-                const going = kid && kidT >= 2.5 && up < 0;
+                const going = ((kid && kidT >= 2.5 && kidT < 99) || peer) && up < 0;
                 S.a = going ? Math.sin((t - 0.6) * 2.6) * 0.3 : S.a + (-e * F.s * 0.22 - S.a) * Math.min(1, dt * 3);     // (alone: her end rests down)
                 S.beam.rotation.z = S.a;
                 const myY = Math.sin(S.a) * 1.75 * e;            // (her end's height: the beam tilts round its pivot)
@@ -372,6 +395,7 @@ addUse({ id: "hopscotch", short: "HOP", label: "🟨 HOPSCOTCH", find: hopSpot, 
 // ── 🏀 30-second free throws ──
 function ftSpot() {
     if (!ensure() || !P.court) return null;
+    if (ctx.useit.debug.horse && ctx.useit.debug.horse.HZ.g) return null;      // (a H-O-R-S-E game on: its own ✋s)
     const F = P.court.F, Pp = ctx.foot.pos, st = at(F, P.court.line.lx, P.court.line.lz), r = at(F, P.court.rim.lx, P.court.rim.lz);
     if (Math.hypot(st.x - Pp.x, st.z - Pp.z) > 2.4 || !facing(r.x, r.z, 0.3)) return null;
     return { x: st.x, z: st.z, rx: r.x, rz: r.z };
@@ -433,5 +457,40 @@ function freethrows(c) {
 }
 addUse({ id: "freethrows", short: "SHOOT", label: "🏀 30-SECOND FREE THROWS", find: ftSpot, act: freethrows });
 
-export const playDebug = { P, SAVE, SITES, SWX, SAWX, ensure, at, swingSpot, sawSpot, hopSpot, ftSpot, chalk };
+// ── the half-court is open ground inside its block (past the bus depot): never "inside the block" for features/unstuck's
+//    rescue, the free camera's walls or the QA watchdog (without this the rescue lifted her off the free-throw line) ──
+/** World (x, z) → a frame's own (lx, lz) (the inverse of at()). */
+function inFrame(F, x, z) { const c = Math.cos(F.rot), n = Math.sin(F.rot), dx = x - F.x, dz = z - F.z; return { lx: (dx * c - dz * n) * F.s, lz: dx * n + dz * c }; }
+// …and a way IN from the sidewalk: the block's frontage circles (a row of r 1.25 "house" circles along its front line) stood
+//    right across the court's street side — she couldn't walk onto it. Switched off in front of the pad (re-done whenever
+//    the town's colliders are rebuilt: a new copy of the town on another lap)
+const GAP = { T: null, n: 0 };
+function openGap() {
+    const C = P.court, T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
+    if (!C || !C.F || !T || !T.colliders || (GAP.T === T && GAP.len === T.colliders.length)) return GAP.n;
+    if (GAP.T !== T) {
+        // the fence's solids (small circles along its three sides, as the town's hedges are), once per copy of the town
+        GAP.n = 0;
+        for (const [ax, az, bx, bz] of [[-FW, -7.3, FW, -7.3], [-FW, -7.3, -FW, 6.5], [FW, -7.3, FW, 6.5]]) {
+            const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.6);
+            for (let i = 0; i <= n; i++) { const w = at(C.F, ax + (bx - ax) * i / n, az + (bz - az) * i / n); T.addCollider({ x: w.x, z: w.z, r: 0.35, kind: "house", useitFence: true }); }
+        }
+    }
+    GAP.T = T; GAP.len = T.colliders.length;
+    for (const k of T.colliders) {
+        if (k.useitFence) continue;
+        if (k.off || k.kind !== "house" || k.r > 2) continue;
+        const q = inFrame(C.F, k.x, k.z);
+        if (Math.abs(q.lx) < FW - 0.1 && q.lz > 3.5 && q.lz < 10) { k.off = true; k.useitGap = true; GAP.n++; }
+    }
+    return GAP.n;
+}
+hook("prerender", () => { if (P.court) openGap(); });
+if (ctx.useit && ctx.useit.lots) ctx.useit.lots((x, z) => {
+    const C = P.court;
+    if (!C || !C.F || !ctx.town || !ctx.town.active) return false;
+    const q = inFrame(C.F, x, z);
+    return Math.abs(q.lx) < FW + 0.3 && q.lz > -7.4 && q.lz < 7.2;       // (the pad, 12 × 13, + a little round the edges)
+});
+export const playDebug = { GAP, openGap, inFrame, P, SAVE, SITES, SWX, SAWX, ensure, at, swingSpot, sawSpot, hopSpot, ftSpot, chalk };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.play = playDebug;

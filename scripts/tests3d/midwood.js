@@ -175,7 +175,8 @@ module.exports = {
       // ── 6. the B/Q: a Q comes in to Avenue M and stops ──────────────────
       await g(`${D}.place("Avenue M", 8, 1.75, 0, 1)`);
       const zm = await g(`${D}.S.T.rail.stations.find(s => s.name === "AVENUE M").zc`);
-      await g(`(() => { const tr = ${D}.S.T.trains.find(t => t.cfg.local); tr.state = "run"; tr.served = new Set(); tr.z = ${zm} - 70 * tr.cfg.dir; tr.v = 9; tr.obj.visible = true; window.__tr = tr; return true; })()`);
+      // (the trains run on their timetable — offline the device's clock: move it on until the Q is a few seconds out of Avenue M)
+      await t.L(`import("./js/features/town/rail.js").then(m => { const D = __lulu3d.ctx.town.debug, tr = D.S.T.trains.find(t => t.cfg.local); const e = m.railEta(tr, ${zm}, m.railNow()); if (isFinite(e) && e > 5) m.railSkip(e - 4); window.__tr = tr; return true; })`);
       t.check("the Q pulls into Avenue M and stops (dwell)", await t.until(`window.__tr.state === "dwell"`, "Q dwells at Ave M", 20000));
       t.check("…at the platform", await g(`Math.abs(window.__tr.z - ${zm}) < 1`), String(await g(`window.__tr.z.toFixed(1)`)));
       await t.shot("bq-station");

@@ -466,10 +466,22 @@ function attachShell(v) {
     const obj = cloneWithColors(tpl, v.colors || null);
     ctx.car.tilt.add(obj);
     ctx.car.model.visible = false;
-    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]) };
+    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]), at: ctx.time };
+    shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
+}
+/** 🎞️ The driver's door swings shut behind her as she settles in (ci/animate): only vehicles whose build has a door
+ *  node (ci/carlook's FULL builds: Door_FL on the +X, driver's side, its origin the hinge, closed at rotation 0 — LOW's
+ *  lite builds have none: nothing happens). */
+function shutDoorBehind(obj) {
+    if (!ctx.anim || !obj) return;
+    const d = obj.getObjectByName("Door_FL");
+    if (!d) return;
+    d.userData.animRest = { x: d.rotation.x, y: 0, z: d.rotation.z };
+    d.rotation.y = -1.1;
+    ctx.anim.hinge(d, "y", 0, { dur: 0.4, delay: 0.12, ease: "inOut", key: "door" });
 }
 /** The full build arrived while she's still in that vehicle: swap its body under her (the same paint, nothing else changes). */
 function swapShellFull(key, fk) {
@@ -480,6 +492,7 @@ function swapShellFull(key, fk) {
     parent.remove(shell.obj);
     parent.add(obj);
     shell.obj = obj; shell.full = true;
+    if (ctx.time - (shell.at || 0) < 1.2) shutDoorBehind(obj);         // (the full build arrived as she sat down: its door too)
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
 }

@@ -69,6 +69,10 @@ export function gossip(kind, force = false) {
     emit("stat", { id: "townGossip", n: 1 });
     return true;
 }
+/** 🌍 A line over someone everyone nearby sees: online the words come from the shared clock (ctx.mp.pick — the same
+ *  on every screen in that slot), offline the dice as before. key: a TOWN-LOCAL id (never world x, z: a town stands
+ *  somewhere else on another lap). */
+const sharedPick = (key, list, every = 3) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`${(LIFE.def && (LIFE.def.base ? LIFE.def.base.id : LIFE.def.id)) || "town"}:${key}`, list, { every }) : pick(list));
 function bubble(obj, text, dur = 2.6, cls = "angry") {
     if (!obj || !text || ctx.skipping) return;
     if (onFoot() && ctx.foot.say) { ctx.foot.say(obj, text, dur); return; }
@@ -264,16 +268,16 @@ function tickGeese(dt, lp, foot) {
             // pigeons don't charge: they burst up when she gets close, and come back to the same spot (it's THEIR spot)
             if ((g.mode === "graze" || g.mode === "home") && dist < (foot ? 3.2 : 9)) {
                 g.mode = "fly"; g.fly = 1.6 + Math.random() * 0.8; SFX.coo(Math.max(0.2, 1 - dist / 30));
-                if (Math.random() < 0.3) bubble(g.obj, pick(LIFE.def.lines.GOOSE), 1.4);
+                if (Math.random() < 0.3) bubble(g.obj, sharedPick("g:" + LIFE.geese.indexOf(g), LIFE.def.lines.GOOSE, 1.4), 1.4);
                 if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); gossip("geese"); emit("town:geese", {}); }
             }
-        } else if (g.mode === "graze" && dist < 24 && ctx.enabled("town")) { g.mode = "charge"; g.chaseT = 0; if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); } }
+        } else if (g.mode === "graze" && dist < 24 && ctx.enabled("town") && !((g.calmT = (g.calmT || 0) - dt) > 0)) { g.mode = "charge"; g.chaseT = 0; if (!LIFE.said.has("geese")) { LIFE.said.add("geese"); luluSay("geese", true); } }
         let sp = 0, want = g.h;
         if (g.mode === "charge") {
             g.chaseT += dt;
             want = Math.atan2(dx, dz); sp = 5.2;
             g.honkT -= dt;
-            if (g.honkT <= 0) { g.honkT = 0.7 + Math.random() * 0.6; SFX.goose(Math.max(0.15, 1 - dist / 40)); if (Math.random() < 0.35) bubble(g.obj, pick(LIFE.def.lines.GOOSE), 1.4); }
+            if (g.honkT <= 0) { g.honkT = 0.7 + Math.random() * 0.6; SFX.goose(Math.max(0.15, 1 - dist / 40)); if (Math.random() < 0.35) bubble(g.obj, sharedPick("g:" + LIFE.geese.indexOf(g), LIFE.def.lines.GOOSE, 1.4), 1.4); }
             if (dist < (foot ? 1.0 : 2.0)) {
                 // contact: the goose wins (no damage, all dignity)
                 if (!foot && car.speed > 6) { g.mode = "fly"; g.fly = 1.4; car.fx.burst(g.obj.position.x, 0.8, g.obj.position.z, 14, 3, [0.9, 0.9, 0.88], 0.4, 0.9); }
@@ -285,6 +289,13 @@ function tickGeese(dt, lp, foot) {
             }
             if (g.chaseT > 11 || dist > 46) g.mode = "home";
         } else if (g.mode === "peck") { g.peckT -= dt; want = Math.atan2(dx, dz); if (g.peckT <= 0) g.mode = dist < 3 ? "charge" : "home"; }
+        else if (g.mode === "eat") {
+            // 🍞 crumbs on the ground (features/useit: she fed them): waddle over, peck, forget all about her for a while
+            g.eatT -= dt;
+            const ex = g.food.x - g.x, ez = g.food.z - g.z, ed = Math.hypot(ex, ez);
+            if (ed > 0.6) { want = Math.atan2(ex, ez); sp = 2.2; }
+            if (g.eatT <= 0) { g.mode = "home"; g.calmT = 6; }
+        }
         else if (g.mode === "fly" || g.mode === "flee") {
             g.fly -= dt; sp = g.mode === "fly" ? 7 : 6; want = Math.atan2(-dx, -dz);
             if (g.fly <= 0) g.mode = "home";
@@ -315,12 +326,26 @@ function tickGeese(dt, lp, foot) {
         g.obj.position.set(_w.x, y, _w.z);
         g.obj.rotation.y = wH(g.h);
         const flap = g.mode === "charge" || g.mode === "fly" || g.mode === "flee";
-        if (g.neck) g.neck.rotation.x = g.mode === "charge" ? -0.7 + Math.sin(g.t * 9) * 0.15 : g.mode === "peck" ? -1.0 + Math.abs(Math.sin(g.t * 12)) * 0.6 : Math.sin(g.t * 1.3) * 0.4 - 0.2;
+        if (g.neck) g.neck.rotation.x = g.mode === "charge" ? -0.7 + Math.sin(g.t * 9) * 0.15 : g.mode === "peck" || (g.mode === "eat" && Math.hypot(g.food.x - g.x, g.food.z - g.z) < 0.8) ? -1.0 + Math.abs(Math.sin(g.t * 12)) * 0.6 : Math.sin(g.t * 1.3) * 0.4 - 0.2;
         g.wings.forEach((w, i) => { if (w) w.rotation.y = flap ? (i ? -1 : 1) * (0.4 + Math.sin(g.t * 18) * 0.5) : 0; });
         g.legs.forEach((l, i) => { if (l) l.rotation.x = sp > 0.3 ? Math.sin(g.t * 14 + i * Math.PI) * 0.7 : 0; });
     }
 }
 const _gz = { x: 0, z: 0, h: 0, sp: 0 };
+/** 🍞 Crumbs at world (x, z): every goose within `r` m stops whatever it was doing (a charge included) to eat them for a
+ *  while, then wanders home and leaves her alone a few seconds more (features/useit's FEED THE GEESE). → how many came. */
+export function feedGeese(x, z, r = 22) {
+    if (LIFE.timid) return 0;
+    toLocal(x, z, _l);
+    let n = 0;
+    LIFE.geese.forEach((g, i) => {
+        if (Math.hypot(g.x - _l.x, g.z - _l.z) > r) return;
+        const a = i * 2.4;
+        g.mode = "eat"; g.eatT = 7 + (i % 3); g.food = { x: _l.x + Math.cos(a) * 0.7, z: _l.z + Math.sin(a) * 0.7 };
+        n++;
+    });
+    return n;
+}
 /** 🌍 A grazing goose's pose on the world clock (t s): a slow wander round its seeded spot on the shore. */
 export function grazeAt(g, t, o = {}) {
     const a = 0.09 + (g.wa % 1) * 0.04, b = 0.07 + (g.wb % 1) * 0.04;
@@ -460,7 +485,7 @@ function bikeLook(b, dt, lp, foot, car, Lb) {
     if (dist < (foot ? 1.2 : 2.0) && b.hitT <= 0) {
         b.hitT = 1.6;
         SFX.bell();
-        bubble(b.obj, pick(Lb), 1.8);
+        bubble(b.obj, sharedPick("b:" + LIFE.bikes.indexOf(b), Lb, 2), 1.8);
         if (!foot && car.speed > 3) { A.sfxBump(); ctx.G.shake = Math.max(ctx.G.shake || 0, 0.18); car.vx *= 0.93; car.vz *= 0.93; }
         emit("town:bike", {});
     }
@@ -470,18 +495,26 @@ function bikeLook(b, dt, lp, foot, car, Lb) {
 function tickJam(dt, lp, foot) {
     const T = LIFE.T;
     if (!T.jam.length) return;
-    LIFE.yellT -= dt;
-    if (LIFE.yellT > 0) return;
-    LIFE.yellT = 5 + Math.random() * 4;      // (was 2.2–4.7 s: a jam's yells were ~half of a minute's pop-ups on foot — ci/polish)
+    // 🌍 online: WHEN a jam car yells, which one and what it yells come from the shared clock (ctx.mp.beat / pick) — two
+    //    players stuck in the same jam hear the same driver say the same thing; offline: her own timer + dice as before
+    const n = ctx.mp && ctx.mp.beat ? ctx.mp.beat("jam", 7) : null;
+    if (n != null) { if (n === LIFE.jamN) return; LIFE.jamN = n; }
+    else {
+        LIFE.yellT -= dt;
+        if (LIFE.yellT > 0) return;
+        LIFE.yellT = 5 + Math.random() * 4;      // (was 2.2–4.7 s: a jam's yells were ~half of a minute's pop-ups on foot — ci/polish)
+    }
     toLocal(lp.x, lp.z, _l);
-    const close = T.jam.filter(j => Math.hypot(j.x - _l.x, j.z - _l.z) < 55);
+    const idx = n != null ? T.jam.indexOf(sharedPick("jamCar", T.jam, 7)) : -1;
+    const close = idx >= 0 ? [T.jam[idx]].filter(j => Math.hypot(j.x - _l.x, j.z - _l.z) < 55) : T.jam.filter(j => Math.hypot(j.x - _l.x, j.z - _l.z) < 55);
     if (!close.length) return;
-    const j = pick(close), a = LIFE.jamAnchors[Math.floor(Math.random() * LIFE.jamAnchors.length)];
+    const j = idx >= 0 ? close[0] : pick(close), a = LIFE.jamAnchors[Math.floor(Math.random() * LIFE.jamAnchors.length)];
     a.position.set(j.x, 2.1, j.z);
     a.updateMatrixWorld(true);
     SFX.minivanHorn(Math.max(0.2, 1 - Math.hypot(j.x - _l.x, j.z - _l.z) / 60));
     // (never the same yell twice running — "THERE'S NO LIGHT, WHY ARE WE STOPPED?!" came back 5 s later)
-    if (Math.random() < 0.6) { const Y = LIFE.def.lines.JAM_YELLS, y = pick(Y.length > 1 ? Y.filter(x => x !== LIFE.lastYell) : Y); LIFE.lastYell = y; bubble(a, y, 2.2); }
+    if (n != null) { if (sharedPick("jamSay", [1, 1, 1, 0, 0], 7)) { const y = sharedPick("jamYell", LIFE.def.lines.JAM_YELLS, 7); LIFE.lastYell = y; bubble(a, y, 2.2); } }
+    else if (Math.random() < 0.6) { const Y = LIFE.def.lines.JAM_YELLS, y = pick(Y.length > 1 ? Y.filter(x => x !== LIFE.lastYell) : Y); LIFE.lastYell = y; bubble(a, y, 2.2); }
 }
 
 // ── speed bumps ──────────────────────────────────────────────────────────
