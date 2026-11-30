@@ -180,6 +180,10 @@ function checkRefs() {
         if (/^\s*(\/\/|\*)/.test(src.slice(lineStart, m.index))) continue;
         for (const p of m[1].matchAll(/[\w$]+\s*:\s*["']([\w-]+)["']/g)) need(path.join(www3d, "assets", p[1] + ".glb"), file, "registerModels");
       }
+      // registerLook({ key: { look: "file", full: "file" }, … }) (ci/carlook's improved fleet) → assets/<file>.glb too
+      for (const m of src.matchAll(/registerLook\(\s*\{([\s\S]*?)\}\s*\)/g)) {
+        for (const p of m[1].matchAll(/\b(?:look|full)\s*:\s*["']([\w-]+)["']/g)) need(path.join(www3d, "assets", p[1] + ".glb"), file, "registerLook");
+      }
     }
     // (vendored three.js: imports only — its doc comments are full of example paths)
     if ((ext === ".js" || ext === ".mjs") && !/^vendor[\\/]/.test(path.relative(www3d, file))) {

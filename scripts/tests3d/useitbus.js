@@ -119,6 +119,12 @@ async function body(t, pages) {
   await A.frames(6);
   const psR0 = await B.game(PQ);
   t.check("the bus waits at the stop: 🚌 RIDE THE BUS", (await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`)) === "🚌 RIDE THE BUS");
+  {
+    // 🚪 its doors (ci/carlook's model: Door_F / Door_R) stand open while it waits — skipped on a build without door nodes
+    await A.frames(40);
+    const dr = await g(`(() => { const b = ${BD}.busNow(), o = b && b.c && b.c.obj, d = o && o.getObjectByName("Door_F"); return d ? { y: +d.rotation.y.toFixed(2), stop: b.stop, wait: +b.wait.toFixed(1) } : { none: true }; })()`);
+    t.check("…its front door stands open at the stop (or this bus has no door parts)", !!dr && (dr.none || Math.abs(dr.y) > 0.5 || dr.wait <= 1), JSON.stringify(dr));
+  }
   await t.key("e");
   if (!t.check("…she's on the bus", await A.until(`!!${BD}.B.riding && !ctx.foot.debug.F.lulu.obj.visible`, "A on the bus", 10000))) return;
   let psR1 = psR0;
