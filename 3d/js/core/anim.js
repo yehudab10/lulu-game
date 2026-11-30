@@ -12,6 +12,7 @@
 //   ctx.anim.ok(obj)                                     would it animate now (near enough + within budget)?
 //   ctx.anim.stop(obj, key) · ctx.anim.busy(obj, key)    stopTweens / tweening
 //   ctx.anim.door({ wall: { x, z }, from })              a door swinging in a wall (merged buildings' walk-ins)
+//   ctx.anim.pulseAt(instancedMesh, j, { from, to })     pop ONE instance (+ ease its colour) — meter heads, lamps…
 // Every call returns tween()'s handle { stop(jump), done } (a jumped one is already done).
 import * as THREE from "three";
 import { ctx } from "./ctx.js";
@@ -129,5 +130,25 @@ function door(opts = {}) {
     return g;
 }
 
-export const anim = { to, hinge, pulse, shake, ok, stop: stopTweens, busy: tweening, door, wallAt, doors: DOORS, LEVEL };
+/** A squash-pop of ONE instance of an InstancedMesh (a meter head, a street lamp…) — and, with `from` / `to` colours,
+ *  its instance colour eased across. Far / over budget → straight to the end colour, no pop. */
+const _ip = new THREE.Vector3(), _iq = new THREE.Quaternion(), _is = new THREE.Vector3(), _im = new THREE.Matrix4();
+function pulseAt(im, j, { amount = 0.18, dur = 0.32, from = null, to: toC = null } = {}) {
+    if (!im || !im.isInstancedMesh || j < 0 || j >= im.count) return null;
+    const m0 = new THREE.Matrix4(); im.getMatrixAt(j, m0);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); m0.decompose(p, q, sc);
+    const cA = from ? new THREE.Color(from) : null, cB = toC ? new THREE.Color(toC) : null, cc = new THREE.Color();
+    _ip.copy(p).applyMatrix4(im.matrixWorld);
+    const L = level(), near = ctx.camera && _ip.distanceToSquared(ctx.camera.position) <= L.far * L.far && TW.list.length < L.max;
+    const set = k => {
+        const f = 1 + amount * Math.sin(Math.PI * k);
+        im.setMatrixAt(j, _im.compose(p, q, _is.copy(sc).multiplyScalar(f))); im.instanceMatrix.needsUpdate = true;
+        if (cA && cB && im.instanceColor) { im.setColorAt(j, cc.copy(cA).lerp(cB, Math.min(1, k * 1.6))); im.instanceColor.needsUpdate = true; }
+    };
+    const st = { k: 0 };
+    if (!near) { set(1); return null; }
+    return tween(st, { k: 1 }, { dur, ease: "linear", onUpdate: () => set(st.k), onDone: () => set(1) });
+}
+
+export const anim = { to, hinge, pulse, pulseAt, shake, ok, stop: stopTweens, busy: tweening, door, wallAt, doors: DOORS, LEVEL };
 ctx.anim = anim;
