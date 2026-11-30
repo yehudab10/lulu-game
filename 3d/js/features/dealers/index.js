@@ -50,7 +50,7 @@ for (const [id, c] of Object.entries(LUX_CARS)) {
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const LUX_AT = [];
-for (let n = 0; n * LAP < 400000; n++) LUX_AT.push(n * LAP + LAP_M);
+for (let n = -25; n * LAP < 400000; n++) LUX_AT.push(n * LAP + LAP_M);
 const D = { spots: [], cars: [], sal: null, saidHi: false, busy: false };
 const dead = new WeakSet();
 on("chunk:dispose", ({ chunk }) => { dead.add(chunk); D.spots = D.spots.filter(s => s.chunk !== chunk); });

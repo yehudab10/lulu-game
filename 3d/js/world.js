@@ -72,6 +72,7 @@ function mulberry32(a) {
 }
 
 // ── road centre-line ───────────────────────────────────────────────────
+const _S = { x: 0, z: 0, h: 0 };
 export class Road {
     constructor(seed) {
         const r = mulberry32(seed);
@@ -108,11 +109,36 @@ export class Road {
         }
     }
 
+    /**
+     * 🔁 NO START, NO END (ci/looproad): the road repeats every LAP up to one fixed move (the LAP VECTOR — where lap 0's
+     * end sits from its start), so below metre 0 it simply carries on: sample i < 0 is sample i + k·N of lap 0, moved back
+     * k lap vectors. Metres ≥ 0 are the samples as they always were (bit for bit); nothing in the world is ever moved.
+     */
+    lapVec() {
+        if (!this.lv) { this.ensure(LAP + STEP * 4); const n = LAP / STEP; this.lv = { x: this.x[n] - this.x[0], z: this.z[n] - this.z[0] }; }
+        return this.lv;
+    }
+    /** Sample i (any integer, below 0 too) → _S { x, z, h }. */
+    sample(i, o = _S) {
+        if (i >= 0) { this.ensure((i + 2) * STEP); o.x = this.x[i]; o.z = this.z[i]; o.h = this.h[i]; return o; }
+        const n = LAP / STEP, L = Math.floor(i / n), j = i - L * n, v = this.lapVec();
+        o.x = this.x[j] + L * v.x; o.z = this.z[j] + L * v.z; o.h = this.h[j];
+        return o;
+    }
     /** Centre point + heading at distance s (linear between samples). */
     at(s, out = {}) {
+        const f = s / STEP;
+        let i = Math.floor(f), t = f - i;
+        if (i < 0) {
+            // (below metre 0: the same lap-0 samples, k lap vectors back)
+            const n = LAP / STEP, L = Math.floor(i / n), v = this.lapVec();
+            i -= L * n;
+            out.x = this.x[i] + (this.x[i + 1] - this.x[i]) * t + L * v.x;
+            out.z = this.z[i] + (this.z[i + 1] - this.z[i]) * t + L * v.z;
+            out.h = this.h[i] + (this.h[i + 1] - this.h[i]) * t;
+            return out;
+        }
         this.ensure(s + STEP * 2);
-        const f = Math.max(0, s / STEP);
-        const i = Math.floor(f), t = f - i;
         out.x = this.x[i] + (this.x[i + 1] - this.x[i]) * t;
         out.z = this.z[i] + (this.z[i + 1] - this.z[i]) * t;
         out.h = this.h[i] + (this.h[i + 1] - this.h[i]) * t;
@@ -129,20 +155,29 @@ export class Road {
 
     /** Closest road position to (x, z): {s, d, h}. `hint` is a previous s. */
     nearest(x, z, hint, out = {}) {
-        let i0 = Math.max(0, Math.floor(hint / STEP));
-        this.ensure((i0 + 200) * STEP);
+        const i0 = Math.floor((hint || 0) / STEP);
+        this.ensure((Math.max(0, i0) + 200) * STEP);
         let best = 1e18, bi = i0;
         const span = 60;
-        for (let i = Math.max(0, i0 - span); i <= i0 + span; i++) {
-            const dx = x - this.x[i], dz = z - this.z[i];
-            const d2 = dx * dx + dz * dz;
-            if (d2 < best) { best = d2; bi = i; }
+        if (i0 - span >= 0) {
+            for (let i = i0 - span; i <= i0 + span; i++) {
+                const dx = x - this.x[i], dz = z - this.z[i];
+                const d2 = dx * dx + dz * dz;
+                if (d2 < best) { best = d2; bi = i; }
+            }
+        } else {
+            // (at or below metre 0: the same search through sample(), which carries on past the lap's start)
+            for (let i = i0 - span; i <= i0 + span; i++) {
+                const p = this.sample(i), dx = x - p.x, dz = z - p.z;
+                const d2 = dx * dx + dz * dz;
+                if (d2 < best) { best = d2; bi = i; }
+            }
         }
-        const h = this.h[bi];
+        const p = this.sample(bi), h = p.h;
         const fx = Math.sin(h), fz = Math.cos(h);
-        const dx = x - this.x[bi], dz = z - this.z[bi];
+        const dx = x - p.x, dz = z - p.z;
         const lon = dx * fx + dz * fz;
-        out.s = Math.max(0, bi * STEP + lon);
+        out.s = bi * STEP + lon;
         out.d = dx * -Math.cos(h) + dz * Math.sin(h);
         out.h = h;
         return out;
@@ -406,7 +441,7 @@ class Chunk {
 
     tooCloseToRoad(road, x, z, s, minD) {
         const tmp = {};
-        for (let ss = Math.max(0, s - 140); ss <= s + 140; ss += 10) {
+        for (let ss = s - 140; ss <= s + 140; ss += 10) {
             road.at(ss, tmp);
             const dx = x - tmp.x, dz = z - tmp.z;
             if (dx * dx + dz * dz < minD * minD) return true;
@@ -418,7 +453,7 @@ class Chunk {
     *build(world) {
         const { road } = world;
         const M = materials(), G = geometry();
-        const rnd = mulberry32((this.k % (LAP / CHUNK)) * 7919 + world.seed);   // (the same trees every lap)
+        const rnd = mulberry32((((this.k % (LAP / CHUNK)) + LAP / CHUNK) % (LAP / CHUNK)) * 7919 + world.seed);   // (the same trees every lap)
         const p = {};
 
         // road + shoulders
@@ -428,7 +463,7 @@ class Chunk {
         for (const g of sh) g.dispose();
         const drives = [];
 
-        const nearStart = this.s0 < 120;
+        const nearStart = lapS(this.s0) < 120;     // (the lap's first metres: the same every lap — ci/looproad)
         const biome = world.biomeAt(this.s0 + CHUNK / 2);
         this.biome = biome;
         const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3();
@@ -590,7 +625,7 @@ class Chunk {
         }
 
         // speed trap: a parked cop with a speed-limit sign 170 m before it
-        if (world.config.speedTraps && this.k % 6 === 4 && !world.isReserved(this.s0 + 120, 10.4, 8)) {
+        if (world.config.speedTraps && ((this.k % 6) + 6) % 6 === 4 && !world.isReserved(this.s0 + 120, 10.4, 8)) {
             const s = this.s0 + 120;
             this.addSign(world, { s: s - 170, d: 10.2, lines: ["SPEED", "LIMIT", "70"], bg: "#ffffff", fg: "#111111", w: 1.6, h: 2.0, tw: 256, th: 320 });
             road.point(s, 10.4, p);
@@ -763,6 +798,7 @@ export class World {
         this.config = { speedTraps: true };
         this.drawScale = 1;          // × the fog's far distance = how far chunks are drawn (core/quality.js: Low pulls it in)
         this.reserved = [];
+        this.lapFns = []; this.lapsSeen = new Set();
         // Road signs: {s, d, lines, bg, fg, w, h}. Add yours with addSign() before
         // the chunk at that distance is built (i.e. at init or ~700 m ahead).
         this.signs = [
@@ -815,6 +851,21 @@ export class World {
     clearReserved() { this.reserved.length = 0; }
 
     addSign(def) { this.signs.push(def); }
+
+    /**
+     * 🔁 Lap by lap (ci/looproad): fn(n) is called once for each lap n of the highway the moment the world first streams
+     * near it (her lap and the ones either side — up OR down the road, for ever), and at once for the laps already met.
+     * For lap-periodic set pieces that reserve roadside or keep per-lap objects: nothing is made for laps nobody visits.
+     */
+    onLap(fn) { this.lapFns.push(fn); for (const n of this.lapsSeen) fn(n); }
+    ensureLaps(s) {
+        const n0 = lapOf(s);
+        for (let n = n0 - 1; n <= n0 + 1; n++) {
+            if (this.lapsSeen.has(n)) continue;
+            this.lapsSeen.add(n);
+            for (const fn of this.lapFns) { try { fn(n); } catch (e) { console.error("[world] onLap", e); } }
+        }
+    }
 
     /** Sky gradient + fog colour (journey: dusk at the beach, night in Vegas…). */
     setSky({ top, mid, bottom, fog, fogNear, fogFar } = {}) {
@@ -904,10 +955,11 @@ export class World {
         // (a district that keeps the highway — an attached town — streams the highway round where she left it, every
         //  chunk in slices: she isn't on it, so nothing is "near her")
         if (D) playerS = D.highwayS;
+        this.ensureLaps(playerS);
         // (keepBehind: a feature with a big place beside the road — the airport — keeps the chunks behind her a while longer)
         // (ci/twoway: travelling DOWN the lap the window flips — AHEAD of her is lower s; `dir` is set by app.js)
         const back = this.dir === -1;
-        const kMin = Math.max(0, Math.floor((playerS - (back ? AHEAD : BEHIND + (this.keepBehind || 0))) / CHUNK));
+        const kMin = Math.floor((playerS - (back ? AHEAD : BEHIND + (this.keepBehind || 0))) / CHUNK);
         const kMax = Math.floor((playerS + (back ? BEHIND + (this.keepBehind || 0) : AHEAD)) / CHUNK);
         for (const [k, c] of this.chunks) {
             if (k < kMin || k > kMax) { c.dispose(this.scene); this.chunks.delete(k); }

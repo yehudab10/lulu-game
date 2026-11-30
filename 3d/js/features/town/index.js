@@ -253,7 +253,7 @@ FIT.fits = (s, towns) => {
         const P = placeAt(towns[k], s, k, two);
         if (!P) continue;
         const b = boxOf(P.def);
-        for (let t = Math.max(0, s - 3000); t < s + 4000; t += 12) {
+        for (let t = s - 3000; t < s + 4000; t += 12) {
             hw.at(t, q); localIn(P.at, q.x, q.z, p);
             if (inBox(b, p, 100)) return false;
         }
@@ -804,6 +804,18 @@ function planRoute(s0, s1) {
         if (e) e.routeK = k;
     }
 }
+/** 🔁 (ci/looproad) …and back DOWN the road: the exits below the first one planned, down to s0 (the road has no start —
+ *  driving down from home she meets the last lap's Lakewood, the lap before's Midwood, …). */
+function planBack(s0) {
+    const first = X.exits[0];
+    if (!first || first.routeK == null) return;
+    for (let n = 0, k = first.routeK - 1; n < 8; n++, k--) {
+        const r = routeAt(k);
+        if (r.s < s0) break;
+        const e = planExit(r.s, [r.town]);
+        if (e) e.routeK = k;
+    }
+}
 hook("runStart", G => {
     if (S.active) leaveTown("reset");
     dropAllBuilt(true);          // (home stays standing: the run starts there — ci/hometown)
@@ -816,7 +828,7 @@ hook("runStart", G => {
     if (eligible()) {
         // the route (towns/index.js ROUTE): each town's own exit, at fixed metres — the same for every run and every friend.
         // Plan from just behind where this run starts (an exit she starts beside still has its ramps) to two exits ahead.
-        planRoute(Math.max(0, (G.startS || 0) - 1500), (G.startS || 0) + PLAN_AHEAD);
+        planRoute((G.startS || 0) - 1500, (G.startS || 0) + PLAN_AHEAD);
         for (const e of X.exits) if (e.s > (G.startS || 0) - 200) { load(e.town); break; }
     }
 }, 20);
@@ -872,6 +884,7 @@ hook("update", (dt, P, controlsOn) => {
     // plan the next exit well ahead (before its chunks are built), drop the ones far behind
     const last = X.exits[X.exits.length - 1];
     if (eligible() && car.s > last.s - PLAN_AHEAD) planRoute(last.s, car.s + PLAN_AHEAD);
+    if (eligible() && car.s < X.exits[0].s + PLAN_AHEAD) planBack(car.s - PLAN_AHEAD);
     if (ctx.state !== "playing" || !controlsOn || S.trans) { if (S.cue) cue(null); return; }
     // committed to a branch: she drives on down it to the STOP sign at its T-junction (the gas station, the
     // welcome sign, the first houses) and the town fades in there — or as soon as she leaves the branch / dawdles
@@ -1117,11 +1130,12 @@ ctx.town = {
     exitOf(id, from = null) {
         if (!TOWNS[id] || !ctx.world || !ctx.world.highway) return null;
         const s0 = from != null ? from : (ctx.car ? hwS() : 0);
+        if (X.exits.length && s0 < X.exits[0].s) planBack(s0 - 60);
         for (let n = 0; n < 4; n++) {
             const e = X.exits.find(e => e.s >= s0 - 60 && e.branches.some(b => b.town.id === id));
             if (e) return e.s;
             const last = X.exits[X.exits.length - 1];
-            planRoute(last ? last.s : Math.max(0, s0 - 1500), Math.max(s0, last ? last.s : 0) + ROUTE.period);
+            planRoute(last ? last.s : s0 - 1500, (last ? Math.max(s0, last.s) : s0) + ROUTE.period);
         }
         return null;
     },
