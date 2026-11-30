@@ -146,7 +146,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 1. **Finished work goes straight to `main`** (that's how the site updates — the
    owner's standing instruction; don't wait for approval). Unfinished work goes
    on a **`ci/<name>` branch** — push it often (see §5).
-2. Before every push to `main`: `node build.js --check`,
+2. Before every push to `main`: `node scripts/guard.js` (under a second: fails on a git conflict marker in any tracked
+   .js / .mjs / .html / .json / .md / .css file and on any module / script / JSON that doesn't parse — **always after
+   merging main into your branch**; a merge once pushed `<<<<<<<` lines in `whatsnew/notes.js` to the live site), `node build.js --check`,
    `node scripts/copy-web.js` (it fails if the iOS bundle would miss a file the 3D
    game references) and `node scripts/sw-version.js` (the installed game's key for every model / vendor / audio /
    image file — commit `sw.json` if it changed; the Smoke workflow fails while it's stale). Run the tests for what
@@ -154,6 +156,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    ✨ **What's new:** when you land something a player would notice, add ONE entry to
    `3d/js/features/whatsnew/notes.js` in the house style (its header; 3d/docs/words.md) — or mark it `secret` with a
    teasing `hint`. Not for fixes nobody would notice; ≤ 2 entries a landing; newest first, a new unique id, today's date.
+   `notes.js` is a HOT file (every landing touches it): put a new note at the TOP of its day's list, on its own lines,
+   never in the middle of another entry — so two branches' notes merge cleanly — and run `node scripts/guard.js` after
+   every merge of main.
    📥 **Service worker emergency** (`/sw.js`, roadmap 46): set `"off": true` in `/sw.json` and push — every player's
    worker removes itself + its caches at their next start · one player: `?sw=off` · last resort: replace `/sw.js` with
    one that calls `skipWaiting()` on install and unregisters itself on activate (the recipe is in sw.js's header).
@@ -247,6 +252,7 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 > 5. In a test, wait with `t.frames(n)` / `t.until(…)` — never a real-time sleep; a file that measures draws says `fast: false`.
 
 ```bash
+node scripts/guard.js                 # no conflict markers + every module / script / JSON parses (< 1 s)
 node build.js --check                 # 2D game.js in sync with src/
 node scripts/copy-web.js              # stage www/ for iOS + check every 3D file reference
 node scripts/sw-version.js            # sw.json's key for every cache-first file (--check: fail if stale)
