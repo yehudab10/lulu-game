@@ -251,6 +251,9 @@ async function body(t, pages) {
   await B.frames(20);
   const ps1 = await B.game(PQ);
   t.check("🪑 A sits on a prop → B sees her sitting, snapped to the same seat (d.f = [11, …, prop])", satB && ps1.sits > ps0.sits && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1 }));
+  // (🎞️ ci/animate: the walker B draws for her is the animated Lulu — the poses above drive its bones, not today's stiff one)
+  const anB = await B.game(`ctx.lulu && ctx.lulu.on ? ctx.mp.ghostStats().skinned : -1`);
+  if (anB >= 0) t.check("🎞️ …and B draws her as the animated Lulu (a skinned walker the poses drive)", anB >= 1, String(anB));
   await g(`ctx.foot.pose(13)`);
   const tossB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 13)`, "B: A's toss", 20000);
   await B.frames(10);

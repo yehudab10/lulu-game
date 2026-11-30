@@ -207,7 +207,8 @@ export const ghostStats = () => {
     const feet = Object.keys(ghosts).filter(id => ghosts[id] && ghosts[id].shown && ghosts[id].person).map(id => (MP.peers[id] && MP.peers[id].f) || [0, 0, 0]);   // (their foot codes)
     const gestures = Object.values(ghosts).reduce((n, g) => n + ((g && g.gestures) || 0), 0);   // (strangers' gestures played)
     const decked = Object.keys(ghosts).filter(id => { const G = ghosts[id], p = MP.peers[id]; return G && G.shown && p && decorOk(p.dc) && G.kind.includes(":" + p.dc + ":"); }).length;   // (her bling drawn)
-    return { built: Object.keys(ghosts).length, shown: lastShown, cap: CAP, kinds, seeThrough, hands, styled, feet, decked, gestures, chaseCops: CH.cops.length };
+    const skinned = Object.values(ghosts).filter(g => g && g.shown && g.person && g.person.mixer).length;   // (🎞️ drawn as the animated Lulu: features/lulu)
+    return { built: Object.keys(ghosts).length, shown: lastShown, cap: CAP, kinds, seeThrough, hands, styled, feet, decked, gestures, skinned, chaseCops: CH.cops.length };
 };
 
 /** Where to draw peer p (→ out {x, z, h}, or false). */
