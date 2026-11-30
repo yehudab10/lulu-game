@@ -122,3 +122,21 @@ pops or stands still (file:line where it happens → the small fix, ≤ 0.5 s, `
 
 Lower priority / unsure: the binoculars' scope, the hotwire (a DOM slider), carcare's DIY dents (check `carcare/look.js`),
 public-room coolers (motion: null).
+
+### Done (ci/animate, 2026-11-30 — `features/props`, `ctx.anim`; test `props` + checks in `impound`)
+- toll arms: an open lane's lifts as she drives up + comes down behind her; the repair crew's new arm swings down (toll.js)
+- the impound gate rolls open for a PAID release + shuts behind her (breakin.js › rollGate; the break-in already slid it)
+- the parking meter's head pops as the coin drops, grey → green eased (`ctx.anim.pulseAt` — one instance of an InstancedMesh)
+- the mailbox / newsbox / bin / payphone wobble when used (`ctx.streets.jiggle` — streets' own prop matrix, exactly back)
+- the fountain's water arcs out of the spout + falls back (it blinked)
+- city hall's two flags are cloth and wave (`props/flags.js`; the hall model no longer bakes the boxes)
+- the storefront OPEN / CLOSED card flips round when the hour turns (near ones; far = the plain swap)
+- the kerb EV charger's lamp breathes while she charges; brake lights ease (~0.1 s, hers + friends'); the car wash
+  fades the grime off under the foam (~1 s)
+- building doors: `ctx.anim.door` (a wall overlay) was tried + switched off (facades differ too much) — the real doors are
+  the DOORS agent's (ci/realdoors: the town kit keeps door panels as their own instanced meshes)
+
+### Still to do
+car doors on get in / out (a door slab on her car + friends'), the bus door, the home garage door, house front doors
+(with ci/realdoors), gas pumps (no object of their own — a nozzle prop?), the ATM screen fade, the binoculars, the
+suspension dip on get-in, indicators, the room seat lerp (ci/roomuse's file — offered).
