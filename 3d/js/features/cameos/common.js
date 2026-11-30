@@ -219,7 +219,7 @@ function rrect(g, x, y, w, h, r) {
 css("cameos", `
 #cameosFade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 30; transition: opacity .6s; }
 #cameosCap { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 31;
-  display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; width: min(92vw, 720px); }
+  display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; width: max-content; max-width: min(92vw, 720px); }   /* (hugs its captions: no invisible 720 px strip over the scene) */
 #cameosCap .cap { background: rgba(43,27,46,.84); color: #fff; border-radius: 18px; padding: 9px 18px; font-weight: 700; font-size: 18px;
   text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2); animation: camPop .3s ease-out; }
 #cameosCap .cap.gold { color: #FFE082; } #cameosCap .cap.pink { color: #FFC1E0; } #cameosCap .cap.mint { color: #B2DFDB; }
