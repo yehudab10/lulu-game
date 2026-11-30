@@ -5,7 +5,7 @@
 module.exports = {
   name: "realdoors3",
   viewport: { width: 844, height: 390 },
-  query: "&enable=town,foot,homes",
+  query: "&enable=town,foot,homes,storefronts",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" } },
   async run(t) {
@@ -62,6 +62,27 @@ module.exports = {
       // climbing in by the window: the front door the walk-in swung is put back shut
       await g(`(() => { ctx.doors.open(${e.i}, false, "in"); L3.emit("homes:enter", { key: ${JSON.stringify(h)}, mode: "sneak", via: "window" }); return true; })()`);
       t.check(`${id}: in by the window → the front door stays shut`, await g(`!ctx.doors.debug.D.live.has(${e.i}) && ctx.doors.debug.D.log.some(x => x.ev === "shut" && x.why === "window")`));
+      // 🚶 a passer-by: a sidewalk walker right in front of an OPEN shop's door sometimes pops in (forced odds here) —
+      // the door opens ~1.2 s and shuts; never a house's door; at most one every 20 s
+      if (id === "midwood") {
+        await t.until(`__lulu3d.ctx.doors.passby.debug.crowd && __lulu3d.ctx.doors.passby.debug.crowd.on && __lulu3d.ctx.doors.passby.debug.crowd.peds.some(p => p.kind === "walker")`, "the sidewalk crowd", 20000);
+        const pb = await g(`(() => { const S = ctx.storefronts, F = ctx.foot.debug.F, P = ctx.doors.passby, C = P.debug.crowd;
+          const f = S.fronts().find(f => f.door && f.state === "open"); if (!f) return { none: true };
+          const i = ctx.doors.nearest(f.door.x, f.door.z, 7); if (i < 0) return { noDoor: true };
+          const w = ctx.doors.list()[i]; F.pos.set(w.x + w.nx * 6, 0.05, w.z + w.nz * 6);
+          const p = { id: 7, kind: "walker", x: w.x + w.nx * 1.6, z: w.z + w.nz * 1.6 }; P.debug.fake = [p];
+          P.tune.odds = 1; P.debug.last = -99; P.debug.log.length = 0; return { i, pid: p.id, name: f.name }; })()`);
+        if (pb && pb.i != null) {
+          await t.until(`__lulu3d.ctx.doors.passby.debug.log.length > 0`, "a passer-by pops into the shop", 8000);
+          t.check(`a passer-by in front of ${pb.name} pops in: its door opens`, await g(`ctx.doors.passby.debug.log.some(e => e.i === ${pb.i}) && ctx.doors.debug.D.log.some(e => e.why === "passer" && e.i === ${pb.i})`));
+          await t.until(`!__lulu3d.ctx.doors.debug.D.live.has(${pb.i})`, "…and it shuts again", 8000);
+          // the same walker in front of a HOUSE door: nothing (and the 20 s gap holds anyway — reset it)
+          const hk = await g(`(() => { const H = ctx.homes.homes()[3], P = ctx.doors.passby, p = P.debug.fake[0]; p.x = H.door.x + (H.door.nx || 0) * 1.6; p.z = H.door.z + (H.door.nz || 1) * 1.6; ctx.foot.debug.F.pos.set(p.x, 0.05, p.z); P.debug.last = -99; P.debug.log.length = 0; return H.key; })()`);
+          await t.frames(60);
+          t.check("…but never a house's front door", await g(`ctx.doors.passby.debug.log.length === 0`));
+        }
+        await g(`(ctx.doors.passby.tune.odds = 0.18, ctx.doors.passby.debug.fake = [], true)`);
+      }
     }
   },
 };

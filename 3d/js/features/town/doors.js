@@ -302,3 +302,41 @@ export function imaFront() {
 }
 on("interior:enter", () => imaFront());
 ctx.doors.ima = { front: imaFront, debug: HM };
+
+// ── 🚶 a passer-by and a shop door (the town agent's rules: shops only, never a house; rare; the same on every screen) ──
+// Nobody in town really goes in yet; so now and then a walker of the sidewalk crowd (features/homes › crowd, read only)
+// passing right in front of an OPEN shop's door "pops in" — the door opens ~1.2 s and shuts. At most one every 20 s near
+// her. Online the walkers stand where the world clock puts them, and the dice are (walker id × a 20 s clock slot), so
+// every screen opens the same door with nothing sent.
+export const PASSBY = { every: 0.5, near: 40, front: 6.2, side: 0.75,      // (the walkers keep to the middle of the sidewalk: ~5.3 m out from a shop door)
+    odds: 0.18, gap: 20, hold: 1.2 };
+const PB = { t: 0, last: -99, crowd: null, log: [], fake: [] };      // (fake: walkers a test stands somewhere)
+import("../homes/crowd.js").then(M => { PB.crowd = M.C; }).catch(() => { /* no homes */ });
+const hash01 = (a, b) => { let h = 2166136261 ^ a; h = Math.imul(h ^ (b + 0x9e3779b9), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+hook("hud", dt => {
+    if ((PB.t += dt) < PASSBY.every) return;
+    PB.t = 0;
+    const C = PB.crowd, L = doorsHere(), me = ctx.foot && ctx.foot.active ? ctx.foot.pos : ctx.car && ctx.car.pos;
+    if (!((C && C.on) || PB.fake.length) || !L || !me || ctx.time - PB.last < PASSBY.gap) return;
+    const S = ctx.storefronts; if (!S || !S.fronts) return;
+    const shops = S.fronts().filter(f => f.door && f.state === "open" && Math.hypot(f.door.x - me.x, f.door.z - me.z) < PASSBY.near);
+    if (!shops.length) return;
+    for (const f of shops) {
+        const i = nearestDoor(f.door.x, f.door.z, 7);
+        if (i < 0 || D.live.has(i)) continue;
+        const w = wpos(L[i]), tx = w.nz, tz = -w.nx;           // (n: the street side; t: along the front)
+        for (const p of PB.fake.length ? PB.fake : C.peds) {
+            if (p.kind !== "walker" || p.flee) continue;
+            const dx = p.x - w.x, dz = p.z - w.z, out = dx * w.nx + dz * w.nz, along = dx * tx + dz * tz;
+            if (out < 0 || out > PASSBY.front || Math.abs(along) > PASSBY.side) continue;
+            const slot = ctx.mp && ctx.mp.beat ? ctx.mp.beat("door" + p.id, PASSBY.gap) : null;
+            const r = slot == null ? Math.random() : hash01(p.id | 0, slot);
+            if (r > PASSBY.odds) continue;
+            PB.last = ctx.time;
+            openDoor(i, false, "passer", { x: p.x, z: p.z }, { hold: PASSBY.hold });
+            PB.log.push({ i, who: p.id, t: +ctx.time.toFixed(2) }); if (PB.log.length > 20) PB.log.shift();
+            return;
+        }
+    }
+});
+ctx.doors.passby = { debug: PB, tune: PASSBY };
