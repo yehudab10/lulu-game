@@ -168,11 +168,24 @@ on("honk", () => {
     const R2 = PIG.honkR * PIG.honkR;
     for (const f of PG.live) { const dx = f.x - L.x, dz = f.z - L.z; if (dx * dx + dz * dz < R2) scatter(f, L.x, L.z, "honk"); }
 });
-function triggers() {
+/** Would a mover at distance d (on foot or in a car, at speed mps) send a pavement flock up? */
+const scares = (d, foot, mps) => foot ? (d < PIG.runR && mps > 4.2) || d < 1.2 : (d < PIG.carR && mps > 8) || (d < PIG.carFastR && mps > 15);
+// 🌍 the other players drawn here (strangers' ghosts + friends in a party): a flock scatters for HER run / fast car on
+// every screen that draws her, not just her own — no message, her drawn spot + speed (read 4× a second: ≤ 6 + friends)
+const MOVERS = [];
+let moversT = 0;
+function triggers(dt) {
+    moversT -= dt;
+    if (moversT <= 0) {
+        moversT = 0.25; MOVERS.length = 0;
+        if (ctx.mp && ctx.mp.drawnPeers) ctx.mp.drawnPeers(MOVERS);
+        if (ctx.party && ctx.party.active && ctx.party.friendMovers) ctx.party.friendMovers(MOVERS);
+    }
     for (const f of PG.live) {
         if (f.away > 0 || f.cool > 0 || f.kind !== "ground") continue;
         const d = Math.hypot(f.x - L.x, f.z - L.z);
-        if (L.foot ? (d < PIG.runR && L.speed > 4.2) || d < 1.2 : (d < PIG.carR && L.speed > 8) || (d < PIG.carFastR && L.speed > 15)) scatter(f, L.x, L.z, L.foot ? "run" : "car");
+        if (scares(d, L.foot, L.speed)) { scatter(f, L.x, L.z, L.foot ? "run" : "car"); continue; }
+        for (const m of MOVERS) if (scares(Math.hypot(f.x - m.x, f.z - m.z), m.foot, m.mps)) { scatter(f, m.x, m.z, m.foot ? "run" : "car"); PG.remote = (PG.remote | 0) + 1; break; }
     }
 }
 
@@ -261,7 +274,7 @@ export function tickPigeons(dt) {
     if (!want) { pigeonsHide(); return; }
     PG.scanT -= dt;
     if (PG.scanT <= 0 || Math.abs(L.x - PG.sx) + Math.abs(L.z - PG.sz) > 8) { PG.scanT = 0.5; PG.sx = L.x; PG.sz = L.z; pickLive(); }
-    triggers();
+    triggers(dt);
     const m = ensureMesh(), fa = PG.flap.array;
     let n = 0;
     for (const f of PG.live) {
