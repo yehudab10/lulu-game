@@ -207,10 +207,33 @@ function cardUVs(force = false) {
         const open = stateOf(f) === "open", c = open ? 0 : 1;
         if (!force && f.cardOpen === open) continue;
         f.cardOpen = open; dirty = true;
-        const u0 = c / 4 + 0.004, u1 = (c + 1) / 4 - 0.004;
-        uvA.setXY(f.card, u0, 0); uvA.setXY(f.card + 1, u1, 0); uvA.setXY(f.card + 2, u1, 1); uvA.setXY(f.card + 3, u0, 1);
+        const setUV = () => { const u0 = c / 4 + 0.004, u1 = (c + 1) / 4 - 0.004;
+            uvA.setXY(f.card, u0, 0); uvA.setXY(f.card + 1, u1, 0); uvA.setXY(f.card + 2, u1, 1); uvA.setXY(f.card + 3, u0, 1); uvA.needsUpdate = true; };
+        if (force || !flipCard(m, f, setUV)) setUV();
     }
     if (dirty) uvA.needsUpdate = true;
+}
+/** 🎞️ the card on the door FLIPS round as the shop opens / closes (ci/animate — it used to swap in one frame): narrowed to
+ *  nothing about its middle, the other side swapped in half-way, opened back out — 0.32 s. Near + within the level's
+ *  budget only (else the plain swap). → false = not animated. */
+const _cc = new THREE.Vector3();
+function flipCard(m, f, swap) {
+    if (!ctx.anim || !ctx.camera) return false;
+    const P = m.geometry.attributes.position, i = f.card;
+    const base = f.cardPos || (f.cardPos = [0, 1, 2, 3].map(k => [P.getX(i + k), P.getY(i + k), P.getZ(i + k)]));
+    _cc.set((base[0][0] + base[2][0]) / 2, (base[0][1] + base[2][1]) / 2, (base[0][2] + base[2][2]) / 2);
+    const L = ctx.anim.LEVEL[ctx.gfx && ctx.gfx.tier] || ctx.anim.LEVEL.medium;
+    if (_cc.distanceTo(ctx.camera.position) > Math.min(40, L.far)) return false;
+    const st = { k: 0 }, cx = _cc.x, cz = _cc.z;
+    let swapped = false;
+    const put = () => {
+        const w = Math.abs(Math.cos(Math.PI * st.k));
+        if (!swapped && st.k >= 0.5) { swapped = true; swap(); }
+        for (let k = 0; k < 4; k++) P.setXYZ(i + k, cx + (base[k][0] - cx) * w, base[k][1], cz + (base[k][2] - cz) * w);
+        P.needsUpdate = true;
+    };
+    ctx.anim.to(st, { k: 1 }, { dur: 0.32, ease: "inOut", key: "card" + i, onUpdate: put, onDone: () => { st.k = 1; put(); if (!swapped) swap(); } });
+    return true;
 }
 hook("hud", dt => { if (F.group && (F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); } });
 

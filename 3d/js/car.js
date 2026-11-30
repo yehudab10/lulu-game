@@ -307,7 +307,9 @@ export class PlayerCar {
             this.steeringWheel.quaternion.copy(this.swBase).multiply(_swq.setFromAxisAngle(_UPY, this.steerVal * 1.6));
         }
         const braking = ctl.brake > 0.1 && this.vF > 0.5;
-        for (const m of this.taillights) m.emissiveIntensity = braking ? 4.5 : 1.2;
+        // (🎞️ ci/animate: the brake lights come up / die down over ~0.1 s, like a real bulb — they used to snap)
+        const tl = braking ? 4.5 : 1.2, tk = Math.min(1, dt * 28);
+        for (const m of this.taillights) m.emissiveIntensity += (tl - m.emissiveIntensity) * tk;
 
         this.obj.visible = !invincible || Math.floor(time * 12) % 2 === 0;
 

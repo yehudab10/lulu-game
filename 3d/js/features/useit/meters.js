@@ -91,7 +91,9 @@ addUse({ id: "meter", short: "METER", label: c => (paidNow(c.m.key) ? "🪙 TOP 
     const F = ctx.foot.debug && ctx.foot.debug.F, o0 = F && F.lulu && F.lulu.obj;
     if (!wallet.spend || !wallet.spend(1)) { if (o0 && ctx.foot.say) ctx.foot.say(o0, pick(LBROKE), 2.2); return; }
     useAt(c, { g: "reach", at: 0.25, dur: 1.5, kind: "buy",
-        beat(t) { if (t > 0.7 && !c.done) { c.done = true; M.paid.set(c.m.key, Math.max(ctx.time, M.paid.get(c.m.key) || 0) + METER.secs); recolor(); } },
+        beat(t) { if (t > 0.7 && !c.done) { c.done = true; const was = paidNow(c.m.key); M.paid.set(c.m.key, Math.max(ctx.time, M.paid.get(c.m.key) || 0) + METER.secs); recolor();
+            // 🎞️ the head pops as the coin drops, its light easing grey → green (ci/animate)
+            if (ctx.anim && ctx.anim.pulseAt && M.head) ctx.anim.pulseAt(M.head, M.list.indexOf(c.m), { amount: 0.22, dur: 0.34, from: was ? GREEN : GREY, to: GREEN }); } },
         end(o) {
             if (!o) return;
             if (Math.random() < 0.7 && ctx.foot.say) ctx.foot.say(o, pick(LFEED), 2.2);
