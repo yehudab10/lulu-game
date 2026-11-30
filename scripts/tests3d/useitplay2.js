@@ -89,7 +89,7 @@ async function body(t, pages) {
   await A.until(`!ctx.useit.sitting`, "A off", 15000); await B.until(`!ctx.useit.sitting`, "B off", 15000);
 
   // ── H-O-R-S-E ──
-  await put(A, `D.P.court.F`, 6.2, -4.6, 6.2, -6.4); await put(B, `D.P.court.F`, 6.2 - 1.2, -4.4, 6.2, -6.4);
+  await put(A, `D.P.court.F`, 5.2, -4.6, 5.2, -6.4); await put(B, `D.P.court.F`, 5.2 - 1.2, -4.4, 5.2, -6.4);
   await A.frames(10); await B.frames(10);
   t.check("A at the court's scoreboard: 🐴 PLAY H-O-R-S-E", (await label(A)) === "🐴 PLAY H-O-R-S-E", String(await label(A)));
   await key(A, "e");

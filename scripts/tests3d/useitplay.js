@@ -5,7 +5,7 @@
 //   HOPSCOTCH   Midwood's chalk: ✋ → ten hops on a beat, taps score, the court's best is chalked (room memory)
 module.exports = {
   name: "useitplay",
-  query: "&enable=useit,foot,town,law,world",
+  query: "&enable=useit,foot,town,law,world,unstuck",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, PD = `ctx.useit.debug.play`, PW = `__lulu3d.ctx.useit.debug.play`;   // (PW: t.until runs in the window, not the game)
@@ -79,6 +79,23 @@ module.exports = {
       await g(`ctx.useit.debug.standUp()`);
       t.check("…off again, the kid waves and goes", await t.until(`!__lulu3d.ctx.useit.sitting && __lulu3d.ctx.foot.debug.F.phase === "walk" && !${PW}.P.kid`, "off the see-saw", 15000));
     }
+    // 🏀 the half-court stands on OPEN ground (QA: it had been drawn half inside a building past the depot, and the stuck
+    //    rescue lifted her off its free-throw line): nothing of the town's over its pad, a walk in from the sidewalk reaches
+    //    the line, and features/unstuck lets her stand there
+    const clear = await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, D = c.useit.debug.play, F = D.P.court && D.P.court.F; if (!F) return null; const rc = new THREE.Raycaster(), tg = [];
+      c.scene.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh) { for (let p = o; p; p = p.parent) if (p.name === "useit_play") return; tg.push(o); } });
+      const tall = []; for (let lz = -6; lz <= 6; lz += 1.5) for (let lx = -5.5; lx <= 5.5; lx += 1.5) { const w = D.at(F, lx, lz); rc.set(new THREE.Vector3(w.x, 40, w.z), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObjects(tg, false)[0]; if (h && h.point.y > 0.4) tall.push([lx, lz, +h.point.y.toFixed(1)]); }
+      return { n: tall.length, ex: tall.slice(0, 4) }; })`);
+    t.check("the half-court's pad: nothing of the town stands on it", !!clear && clear.n === 0, JSON.stringify(clear));
+    await g(`(() => { const D = ${PD}, a = D.at(D.P.court.F, 0, 10.5), h = D.at(D.P.court.F, 0, -6), F = ctx.foot.debug.F; F.pos.set(a.x, 0.05, a.z); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); const yaw = Math.atan2(h.x - a.x, h.z - a.z); F.camFree = true; if (ctx.cam.free) ctx.cam.free.yaw = yaw; F.lulu.obj.rotation.y = yaw; return true; })()`);
+    await t.frames(4); await t.stick(0, -1);
+    let walkLz = 99;
+    for (let k = 0; k < 14 && walkLz > -0.5; k++) { await t.frames(10); walkLz = await g(`(() => { const D = ${PD}, q = D.inFrame(D.P.court.F, ctx.foot.pos.x, ctx.foot.pos.z); return +q.lz.toFixed(1); })()`); }
+    await t.stick(0, 0);
+    t.check(`…walking in from the sidewalk she gets onto the court, past the free-throw line (court z ${walkLz})`, walkLz < 0, String(walkLz));
+    await t.frames(120);
+    const still = await g(`(() => { const D = ${PD}, q = D.inFrame(D.P.court.F, ctx.foot.pos.x, ctx.foot.pos.z), U = ctx.unstuck && ctx.unstuck.debug; return { lz: +q.lz.toFixed(1), bad: U ? U.badNow() : "no unstuck", lot: U ? U.onLot(ctx.foot.pos.x, ctx.foot.pos.z) : null }; })()`);
+    t.check("…and she stays there: the stuck rescue sees open ground, not the inside of a block", Math.abs(still.lz - walkLz) < 0.6 && !still.bad && still.lot === true, JSON.stringify(still));
     // 🏀 free throws
     await t.L(`import("./js/core/ctx.js").then(m => { window.__ft = null; m.on("useit:freethrows", e => { window.__ft = e; }); return true; })`);
     await put(`D.P.court.F`, 0, -6.5 + 5.8 + 0.5, 0, -6.1);

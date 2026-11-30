@@ -22,7 +22,7 @@ import { GESTURES } from "../../core/people.js";
 import { PL, toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 
 export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35 };
-const U = { providers: [], spots: [], sitting: null, stats: { sits: 0 } };
+const U = { providers: [], spots: [], lots: [], sitting: null, stats: { sits: 0 } };
 const live = () => ctx.enabled("useit");
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
 
@@ -259,6 +259,10 @@ ctx.useit = {
     get sitting() { return U.sitting; },
     /** A moving seat's place on this screen (the bus): fn(id) → world { x, y, z, h } | null — ctx.mp.sitSpot asks these first. */
     spot(fn) { U.spots.push(fn); },
+    /** Open ground of ours inside a town block (Lakewood's half-court): fn(x, z) → true there. ctx.useit.onLot(x, z) is
+     *  what features/unstuck, the free camera's walls (foot/jump.js) and the QA watchdog ask — "not inside the block". */
+    lots(fn) { U.lots.push(fn); },
+    onLot(x, z) { for (const f of U.lots) if (f(x, z)) return true; return false; },
     tune: TUNE,
     /** A paid parking meter within a few metres of (x, z)? (meters.js fills it in; crime's Malka asks) */
     meterPaid: () => false,

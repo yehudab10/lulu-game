@@ -79,7 +79,7 @@ function board() {
         const can = document.createElement("canvas"); can.width = 256; can.height = 128;
         const tex = new THREE.CanvasTexture(can); if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
         SB = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-        SB.position.set(6.2 * C.F.s, 2.0, -6.4);
+        SB.position.set(5.2 * C.F.s, 2.0, -6.4);
         SB.userData.can = can; SB.userData.tex = tex;
         C.g.add(SB);
     }
@@ -108,7 +108,7 @@ function openSpot() {
 }
 /** The ✋ to start / join: at the scoreboard by the court's side (the free-throw line keeps its own ✋). */
 function boardSpot() {
-    const P = ctx.foot.pos, w = at(6.2, -4.6), b = at(6.2, -6.4);
+    const P = ctx.foot.pos, w = at(5.2, -4.6), b = at(5.2, -6.4);
     if (Math.hypot(w.x - P.x, w.z - P.z) > 2.2 || !facing(b.x, b.z, 0.2)) return null;
     return { x: w.x, z: w.z };
 }
