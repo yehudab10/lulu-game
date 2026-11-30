@@ -289,7 +289,14 @@ async function town(t) {
       await g(`(() => { for (const f of ctx.life.debug.PG.live) if (f.kind === "ground") f.cool = 0; return ${D}.scatter("ground"); })()`);
       await t.frames(60);
       await t.shot("pigeons-up");
-      await standAt(t, fl.x + fl.ux / ul * 28, fl.z + fl.uz / ul * 28, { x: fl.x, z: fl.z, pitch: -0.1 });     // (she walks on: they come back)
+      // (she walks on: they come back) — 28 m on along the street, or the nearest distance that is still open ground: past a
+      //  T-junction the street's direction runs on into a block of houses, and a teleport there put her (+ the camera)
+      //  INSIDE block@38,38 for the rest of the step — somewhere she can't walk to — QA's "no in-wall / inside glitch"
+      const on = await g(`(() => { const PL = ctx.town.plan, fl = ${JSON.stringify(fl)}, ul = ${ul};
+          for (const k of [28, -28, 24, -24, 20, -20, 16, -16, 12, -12]) { const x = fl.x + fl.ux / ul * k, z = fl.z + fl.uz / ul * k, q = PL.local(x, z, {});
+            if (!PL.OCCLUDERS.some(r => q.x > r.x0 - 1 && q.x < r.x1 + 1 && q.z > r.z0 - 1 && q.z < r.z1 + 1)) return { x, z, k }; }
+          return null; })()`);
+      await standAt(t, on ? on.x : fl.x + fl.ux / ul * 28, on ? on.z : fl.z + fl.uz / ul * 28, { x: fl.x, z: fl.z, pitch: -0.1 });
       await t.frames(330);
       const hit = await t.L(`(window.__pgOn = false, window.__pgHit)`);
       t.check("scattered pavement pigeons circle + come back without flying through the houses", hit.n === 0 && hit.frames > 100, JSON.stringify(hit));
