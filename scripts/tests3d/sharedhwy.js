@@ -174,8 +174,14 @@ async function body(t, pages) {
   t.check("🔧 the highway's repair crews are registered (tow truck / pull-away, railroad gate arm, toll arm)", await g(`["hwytow", "hwyleave", "gatearm", "tollarm"].every(k => ctx.repairs.debug.R.recipes.has(k))`));
   // 🌍 a gate arm she ran: the room's note → the same broken arm + the same crew on B's screen; claims: first one wins
   if (await g(`ctx.mp.memoryOn()`)) {
+    // (a room note reaches the players in HER room: A was just moved down the lap for A2 — on a slow box her place room may
+    //  still be switching; wait till both are in one room, as two players side by side would be)
+    const RM = `[ctx.mp.placeRoom, ctx.mp.connected]`;
+    let rooms = null;
+    for (let i = 0; i < 40; i++) { rooms = [await g(RM), await B.game(RM)]; if (rooms[0][1] && rooms[1][1] && rooms[0][0] === rooms[1][0]) break; await A.frames(15); }
     await g(`import("./js/features/roadevents/mend.js").then(m => !!m.shareDamage("gatearm", "ga:1234:r", { s: 1234, d: 9.4 }))`);
     const ga = await B.until(`!!ctx.repairs.debug.R.recs.get("ga:1234:r")`, "B: the gate arm A ran", 20000);
+    if (!ga) console.log("   gate arm: rooms (A, B) when it was sent", JSON.stringify(rooms), "now", JSON.stringify([await g(RM), await B.game(RM)]));
     const gA = await g(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`), gB = await B.game(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`);
     t.check("🌍 a gate arm she ran is the same broken arm + the same crew time on B's screen (a room note)", ga && JSON.stringify(gA) === JSON.stringify(gB), JSON.stringify({ gA, gB }));
     const c1 = await g(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`), c2 = await B.game(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`);
