@@ -884,7 +884,7 @@ hook("update", (dt, P, controlsOn) => {
     // plan the next exit well ahead (before its chunks are built), drop the ones far behind
     const last = X.exits[X.exits.length - 1];
     if (eligible() && car.s > last.s - PLAN_AHEAD) planRoute(last.s, car.s + PLAN_AHEAD);
-    if (eligible() && car.s < X.exits[0].s + PLAN_AHEAD) planBack(car.s - PLAN_AHEAD);
+    if (eligible() && X.exits.length && car.s < X.exits[0].s + PLAN_AHEAD) planBack(car.s - PLAN_AHEAD);
     if (ctx.state !== "playing" || !controlsOn || S.trans) { if (S.cue) cue(null); return; }
     // committed to a branch: she drives on down it to the STOP sign at its T-junction (the gas station, the
     // welcome sign, the first houses) and the town fades in there — or as soon as she leaves the branch / dawdles
