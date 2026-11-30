@@ -49,7 +49,8 @@ const tripEnd = () => { try { if (ctx.journey && ctx.journey.stopS) return ctx.j
 /** Where the plan may put things: past the grid's first stretch, short of Bubbe's on a road trip. */
 function span() {
     const A = N.A || {};
-    return { s0: 560, s1: A.k === "trip" ? tripEnd() - 650 : 1e9 };
+    // (🌍 Free Roam has no grid: the road goes on below metre 0 — ci/looproad — so does its plan)
+    return { s0: A.k === "roam" ? -1e12 : 560, s1: A.k === "trip" ? tripEnd() - 650 : 1e9 };
 }
 /** Something fixed is already there (a pull-in place, a town exit's ramp, a seeded rest area — features/exits)? */
 function busyAt(s0, s1, lap = false) {

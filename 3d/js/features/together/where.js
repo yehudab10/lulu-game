@@ -93,7 +93,7 @@ export function locate(uid) {
     if (!Z) {
         // I'm on the highway, they're in a town: their exit
         const road = ctx.world && ctx.world.road, ex = +x.ex || 0;
-        let s = ex > 0 ? ex : 0;
+        let s = Number.isFinite(ex) && ex !== 0 ? ex : 0;        // (ci/looproad: an exit can be below metre 0)
         if (!s && ctx.town && ctx.town.exits) { const e = ctx.town.exits.filter(e => e.town === pz).sort((a, b) => Math.abs(a.s - ctx.car.s) - Math.abs(b.s - ctx.car.s))[0]; if (e) s = e.s; }
         if (!road || !s) return null;
         road.point(s, 7, _p);
