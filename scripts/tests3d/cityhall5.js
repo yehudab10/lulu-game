@@ -64,6 +64,12 @@ module.exports = {
       return false;
     }
     const drain = async (n = 16) => { for (let i = 0; i < n && await g(`ctx.dialogOpen`); i++) { if ((await opts()).length) return; await t.tap(0); await t.frames(2); } };
+    const perf = async frames => {
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
+        window.__pf = { n: 0, maxCalls: 0, maxTris: 0 }; })()`);
+      await t.frames(frames);
+      return t.L(`(() => { const P = window.__pf; window.__pf = null; return { frames: P.n, maxCalls: P.maxCalls, maxTris: P.maxTris }; })()`);
+    };
     const inside = () => t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "cityhall"`, "inside city hall", 60000);
 
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
@@ -207,10 +213,16 @@ module.exports = {
       await t.frames(20);
       const who = await g(`Object.keys(__interiors.room.byId).filter(k => /^pcn_/.test(k))`);
       const plan = await g(`${P}.pcnPlan().cranks`);
-      t.check(`the meeting: two cranks (${plan.join(" + ")}), their neighbours, Pothole Phil`, who.length === 5 && plan.every(c => who.includes("pcn_" + c)) && who.includes("pcn_linda") && who.includes("pcn_tom") && who.includes("pcn_phil"), who.join(","));
+      const aud = await g(`Object.keys((__interiors.room.data.CN || {}).audience || {})`);
+      t.check(`the meeting: two cranks (${plan.join(" + ")}) + Pothole Phil speak; their neighbours (${aud.join(", ")}) sit in the audience`, who.length === 3 && plan.every(c => who.includes("pcn_" + c)) && who.includes("pcn_phil") && aud.includes("linda") && aud.includes("tom"), who.join(","));
       t.check("the mic + the agenda are ✋ spots; every window is still there", await g(`["pcn_mic", "pcn_agenda", "win_permits", "win_taxes", "win_complaints"].every(id => __interiors.room.hots.some(h => h.id === id))`));
       await g(`(__interiors.room.lulu.obj.position.set(${"__interiors.room.hots.find(h => h.id === 'pcn_mic').x"}, 0, 1.0), __interiors.room.updateCamera(0, true), true)`);
       await t.frames(30); await t.shot("cityhall5-comment");
+      // the phone budget holds on comment night too (the same as any night in city hall: ≤ 8 people rigs, ≤ 200 draw calls)
+      await g(`(__interiors.room.lulu.obj.position.set(0, 0, 2.0), __interiors.room.updateCamera(0, true), true)`); await t.frames(20);
+      const nRigs = await g(`__interiors.room.people.length`), pf = await perf(24);
+      console.log("   PERF cityhall5 comment night", JSON.stringify(Object.assign({ rigs: nRigs, people: await g(`__interiors.room.people.map(q => q.id).join(",")`) }, pf)));
+      t.check(`comment night stays inside the phone budget (${nRigs} rigs ≤ 8 · ${pf.maxCalls} draw calls ≤ 200 · ${pf.maxTris} tris ≤ 80k)`, nRigs <= 8 && pf.maxCalls <= 200 && pf.maxTris <= 80000);
       await t.until(`__lulu3d.ctx.cityhall.parody.CNS.log.filter(l => l.ev === "line").length >= 2`, "the meeting goes on", 20000);
       t.check("the meeting talks on its own (bubbles)", await g(`${P}.CNS.log.filter(l => l.ev === "line").length >= 2`));
       const c0 = await coins();
@@ -227,6 +239,7 @@ module.exports = {
       if (await inside()) {
         await t.frames(10);
         t.check("a night without it: no meeting in the lobby", await g(`!Object.keys(__interiors.room.byId).some(k => /^pcn_/.test(k))`));
+        if (process.env.CH5_LOG) { await g(`(__interiors.room.lulu.obj.position.set(0, 0, 2.0), __interiors.room.updateCamera(0, true), true)`); await t.frames(20); const pf0 = await perf(24); console.log("   PERF cityhall5 normal night", JSON.stringify(Object.assign({ rigs: await g(`__interiors.room.people.length`) }, pf0))); }
         await g(`(__interiors.room.leave(), true)`);
         await t.until(`__lulu3d.state === "footRun"`, "back outside", 15000);
       }
