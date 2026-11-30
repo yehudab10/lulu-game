@@ -26,7 +26,8 @@ function build(sp) {
     const sp1 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.1, 8), mats.steel); sp1.position.set(0, 0.98, 0.12); g.add(sp1);
     // the arc of water (shown while she drinks): a thin bent tube
     const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 1.02, 0.12), new THREE.Vector3(0, 1.2, 0.2), new THREE.Vector3(0, 0.96, 0.3));
-    W.stream = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.012, 5, false), mats.water);
+    W.stream = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.012, 5, false).translate(0, -1.02, -0.12), mats.water);
+    W.stream.position.set(0, 1.02, 0.12);          // (its pivot at the spout: it grows out of it — ci/animate)
     W.stream.visible = false;
     g.add(W.stream);
     const p = modelPt(sp, AT.x, AT.z);
@@ -67,11 +68,13 @@ addUse({ id: "fountain", short: "DRINK", label: "💧 TAKE A DRINK", find: spot,
         beat(t, o) {
             const F = ctx.foot.debug && ctx.foot.debug.F, L = F && F.lulu;
             if (L && t > 0.55 && t < 1.7 && L.acting !== "place") L.act("place", 1.3);          // (bent to it a while)
-            if (W.stream) W.stream.visible = t > 0.5 && t < 1.75;
+            // 🎞️ the water arcs out of the spout and falls back (it used to blink on / off): scaled from the spout end
+            if (W.stream) { const k = Math.min(1, Math.max(0, (t - 0.5) / 0.18)) * Math.min(1, Math.max(0, (1.75 - t) / 0.18)), e = k * k * (3 - 2 * k);
+                W.stream.visible = e > 0.01; W.stream.scale.set(1, 0.3 + 0.7 * e, 0.15 + 0.85 * e); }
             if (!said && t > 1.8) { said = true; if (Math.random() < 0.7) ctx.foot.say(o, pick(LDRINK), 2.2); }
         },
         end(o) {
-            if (W.stream) W.stream.visible = false;
+            if (W.stream) { W.stream.visible = false; W.stream.scale.set(1, 1, 1); }
             if (!o) return;
             emit("useit:drink", {});
             if (ctx.earn && ctx.earn.first) ctx.earn.first("fountain", "Your first sip from the city hall fountain");

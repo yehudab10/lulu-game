@@ -579,6 +579,19 @@ export function keepSpray(key) {
     return true;
 }
 /** A prop's live pose (a crew walks up to it): { x, z, kind, state } | null. */
+/** 🎞️ A standing prop's little reaction (ci/animate — useit's ✋: a letter in the mailbox, a paper out of the box, a
+ *  wrapper in the bin, a call on the payphone): a wobble about its base + a slight squash, then exactly back. */
+export function jiggleProp(key, { amount = 0.06, dur = 0.45, pop = 0.05 } = {}) {
+    const pr = byKey(key);
+    if (!pr || pr.state !== "idle" || pr.slot < 0 || !ctx.anim) return false;
+    if (pr.jig) return true;
+    const rz0 = pr.rz, sc0 = pr.sc, st = { k: 0 };
+    pr.jig = true;
+    const set = () => { const k = st.k; pr.rz = rz0 + amount * Math.sin(k * Math.PI * 5) * (1 - k); pr.sc = sc0 * (1 + pop * Math.sin(k * Math.PI)); writeProp(pr); };
+    ctx.anim.to(st, { k: 1 }, { dur, ease: "linear", key: "jiggle", onUpdate: set,
+        onDone: () => { pr.jig = false; if (pr.state === "idle" && pr.slot >= 0) { pr.rz = rz0; pr.sc = sc0; writeProp(pr); } } });
+    return true;
+}
 export function propAt(key) { const pr = byKey(key); return pr ? { x: pr.hx, z: pr.hz, kind: pr.kind, state: pr.state } : null; }
 
 // ── run lifecycle: everything back on its feet, debris gone ─────────────

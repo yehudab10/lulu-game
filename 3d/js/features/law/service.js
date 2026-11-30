@@ -4,7 +4,7 @@
 //   ctx.law.wanted                     — heat 0–5 (chase stars / fugitive stars / 1 with open warrants)
 // plus: chasing · fugitive · warrants · addWarrant()/addWanted() · clearHeat() · copNear() · report() · pullOver() · hold() · config
 // and resumeDriving(), which every "you're free" exit uses to put Lulu back on the road.
-import { ctx, setState } from "../../core/ctx.js";
+import { ctx, setState, hook } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
@@ -100,17 +100,19 @@ export const law = {
         return true;
     },
     /**
-     * She hit someone (a walker, a parade marcher, a hitchhiker…) and a cop SAW it. Outside a chase: the arrest, as
-     * before. MID-CHASE (the owner, 2026-11-27: "cops shouldn't be able to pull a player over automatically if the
-     * player hits a person while being chased"): never an automatic bust — the charges go on the chase's sheet, the
-     * heat goes up a star, and the chase carries on; she's caught only the usual ways (boxed in / stopped / a net /
-     * wrecked with a cruiser on her tail). → "chase" (piled on) | "arrest"
+     * She hit someone (a walker, a parade marcher, a hitchhiker…) and a cop SAW it. NEVER an automatic arrest (the
+     * owner, 2026-11-27 mid-chase: "cops shouldn't be able to pull a player over automatically if the player hits a
+     * person while being chased" — and 2026-11-29 outside one: "when hitting a person it had a cop automatically arrest
+     * me? I thought we fixed that?"): a chase she can run from — HIT AND RUN on the sheet, two stars (mid-chase: piled on,
+     * a star up). She's caught only the usual ways (boxed in / stopped beside a cruiser / a net / wrecked with a cruiser
+     * on her tail). → "chase"
      */
     struck(charges = ["HIT AND RUN"], opts = {}) {
         const ch = (charges && charges.length ? charges : ["HIT AND RUN"]).slice();
         if (L.chase) { beginChase(ch[0], { charges: ch, msg: opts.msg || "🚨 HIT AND RUN — MORE UNITS!" }); return "chase"; }
-        law.arrest(ch, opts);
-        return "arrest";
+        if (!DRIVING_OK.has(ctx.state)) { addWanted(ch); return "chase"; }        // (no chase possible right now: a warrant on file)
+        beginChase(ch[0], { charges: ch, heat: 2, msg: opts.msg || "🚨 HIT AND RUN — THEY SAW THAT!" });
+        return "chase";
     },
     get wanted() {
         if (L.chase) return L.chase.heat;
@@ -229,7 +231,8 @@ export function goExit(data) {
     else setState("lawExit", data);
 }
 export function walkOutOf(door, { fugitive = false, banner = "", car = carBack(), reason = "copWalk", line = "", side = 0 } = {}) {
-    if (!run.live || !ctx.civic || !ctx.civic.place || !ctx.civic.walkOut) return false;
+    if (!ctx.civic || !ctx.civic.place || !ctx.civic.walkOut) return false;
+    if (!run.live) return walkOutFresh(door, { fugitive, banner, car, reason, line, side });
     if (ctx.foot && ctx.foot.dropRide) ctx.foot.dropRide();
     run.ride = null;
     const G = ctx.G;
@@ -244,6 +247,46 @@ export function walkOutOf(door, { fugitive = false, banner = "", car = carBack()
     if (banner) H.toast(banner, "pink");
     return true;
 }
+
+// ── ci/arrestfix: out of the door with no run to go back to (a reload in the cell) ──────────────────────────────
+// The owner, 2026-11-29: "after getting arrested in midwood, I went to court and after my case was dismissed it put me in
+// the highway? … I thought the highway is one loop rather then having a start and end point?" — a cell that came back
+// after a reload had no run and no place: the release started a brand-new run at the highway's first metre (the 3-2-1, a
+// fresh trip bar). Now the run that starts here starts AT the door: the same building (the lockup remembers it —
+// places' record / restore), on foot, her car at the kerb if it's hers. Only with no building at all: the old way.
+const FRESH = { out: null };
+function walkOutFresh(door, o) {
+    const rec = ctx.civic.record ? ctx.civic.record() : null;
+    if (!rec) return false;
+    FRESH.out = { rec, door, o, ok: false };
+    // (a run "a lap's start away" from home: wantsDeparture never takes it for the home start; the town builds where it is)
+    const P = ctx.civic.place;
+    startRun({ mode: run.mode || "cruise", s: P && Number.isFinite(P.exitS) ? Math.max(80, P.exitS - 200) : P && Number.isFinite(P.s) ? Math.max(80, P.s - 60) : 80, fromLockup: true });
+    const ok = FRESH.out ? FRESH.out.ok : false;
+    FRESH.out = null;
+    return ok;
+}
+hook("runStart", (G, opts) => {
+    const F = FRESH.out;
+    if (!F || !opts || !opts.fromLockup) return;
+    G.introStart = () => {
+        // (run:start cleared the place: the same one again)
+        if (!ctx.civic.restore(F.rec)) { console.warn("[law] walk out after a reload: no place", F.rec); return false; }
+        if (ctx.civic.tick) for (let i = 0; i < 400 && !ctx.civic.ready(); i++) ctx.civic.tick();     // (finish its build now — under the courtroom's last frame)
+        if (!ctx.civic.ready()) { console.warn("[law] walk out after a reload: the town isn't built", F.rec); }
+        const o = F.o;
+        G.hearts = Math.max(G.hearts, 1);
+        L.units.length = 0;
+        L.grace = 6; L.wantedSpot = 0; L.apbCool = Math.max(L.apbCool, 8); L.wantedPatrolT = Math.max(L.wantedPatrolT, 5);
+        if (o.fugitive) { if (!L.fug) startFugitive(0); } else if (L.fug) endFugitive();
+        F.ok = !!ctx.civic.walkOut({ door: F.door, car: !!o.car, reason: o.fugitive && !o.car ? "jailbreak" : o.reason, line: o.line, impound: !o.car, soft: false, side: o.side });
+        if (!F.ok) { console.warn("[law] walk out after a reload failed", F.rec, F.door); return false; }
+        prisonClothes(!!L.fug);
+        G.invT = Math.max(G.invT || 0, 2);
+        if (o.banner) H.toast(o.banner, "pink");
+        return true;
+    };
+}, -130);
 
 /**
  * Back on the road after the station / court / a jailbreak. Continues the run

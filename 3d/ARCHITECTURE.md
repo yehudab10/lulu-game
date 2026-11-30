@@ -776,8 +776,22 @@ two-seat swing set (✋ taps pump it higher; a pendulum) + ⚖️ a see-saw (alo
 in Lakewood's cheder yard (`spot("yeshiva")`, the open ground before the building) and Midwood's school yard
 (`spot("school")`); 🟨 chalk hopscotch on three Midwood sidewalks (ten hops on a 0.55 s beat, a tap near each scores; the
 court's best through `ctx.roomMemory.remember("hop:<town>:<k>", "best", …)` — chalked beside it for everyone there); 🏀 a
-half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot; 30-second free throws). Code-built,
-one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). Tests `useit`, `useitbus`, `useithuman` (844×390 touch, human pace), `useitplay`.
+half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot, at u 54 / 11 m in: the open corner strip —
+checked clear of the town's buildings by `useitplay`; 12 × 13 m, chain-link on three sides with small solids, the block's
+frontage circles in front of it switched off so she walks in; `ctx.useit.lots(fn)` / `ctx.useit.onLot(x, z)` mark its pad
+open ground for features/unstuck's rescue, the free camera's walls (foot/jump.js `openLot`) and the QA watchdog — like a
+driveway; 30-second free throws). Code-built,
+one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). **Round 5:** 🐴 H-O-R-S-E for two at the depot
+court (`horse.js`, online: the room's reliable events `ctx.mp.event("horse", …)` — open / join / shot {n, made} / leave —
+so both screens apply the same ordered list; only the player whose turn it is sends a shot; the street kid on the see-saw
+steps off when a real player sits on the other end (her figure asks `ctx.mp.sitSpot` for that end every frame) · 🍞 feed
+Lakewood's geese (`geese.js` + `town/life.js` › `feedGeese`: an `eat` mode, then a short truce) · 🍎 the fruit stands
+(1-coin apple, eaten) · 🚦 push-to-walk buttons on the avenue crossings (`crosswalk.js`) · 🪑 her own porch bench (seats
+take `y`, a raised floor) · 🚇 Midwood's B/Q stations (`station.js`): the trains run on their timetable EVERYWHERE now
+(`town/rail.js` › `railNow` — the world clock online, the device's clock offline; `railEta(tr, z, t)`), a departures board
+per station house (repainted once a second within 70 m), a bench, ✋ RIDE THE Q while it stands in the station → off at
+the next one (seat 3720 + the train for friends). Two-player test `useitplay2` (swings, see-saw, H-O-R-S-E, the hopscotch
+best). Tests `useit`, `useitbus`, `useithuman` (844×390 touch, human pace), `useitplay`, `useitplay2`.
 **Storefronts (`features/storefronts`, `ci/storefronts`, 2026-11-27 — the owner: "fill every building and property with
 something … some of them can be under renovation — or closed … I don't necessarily want a bunch of stores repeating
 themselves … this could clutter the map … done smartly"):** every shopfront (town_shop / town_mw_store — Midwood 165,
@@ -900,7 +914,7 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   **Inside, the same camera as outside** (stage 1, `features/interiors/engine.js` › ORBIT): every room uses the free
   on-foot rig (`ctx.cam.orbit(obj, { camera: room's camera, clip })` — same yaw / pitch / look settings / stick
   directions, run on boost), clipped to the room's box, its ceiling (`def.ceil`, default 3 m) and its big shell meshes;
-  furniture-sized meshes between the lens and her fade; a chat turns it over her shoulder. `def.cam` is now only a hint;
+  furniture-sized meshes between the lens and her fade; a chat turns it over her shoulder. **The use shot** (ci/roomcam, `useFrame` / `SHOT`): while she uses a usable (`rt.useShot`, set by features/usables, ~2.8 s; let go the moment she steps 0.6 m off) or sits, the camera swings to the side of the room with space and the fewest people and frames her + the thing (a seat: from in front, 3/4), ≥ 2.3 m back where there's room; the player's own look always wins; afterwards it eases back. A person ≤ ~1.15 m from the lens or on the line to her fades (`fadePeople`, `PEOPLE_FADE`); her own line's bubble keeps its normal size (`fx.js` › `cap`). A usable merged into a room's kit gets an empty anchor `obj` so the shot knows where it is. `def.cam` is now only a hint;
   `def.cam.fixed: true` (and any `rt.mode` mini-game) keeps the old from-above follow. **No cut** (stage 2): a spot with
   `walkIn: { id, n? }` (id = its interior) is entered by walking into the doorway — the room was warmed from ~24 m; not
   ready → the handle rattles; ready → the swap happens on that frame, no dissolve (`ctx.foot.walkingIn`). Inside, walking
@@ -1923,7 +1937,14 @@ and in one piece (law's `carBack()` / the ER's `noCar`), else she walks and — 
 behind the IMPOUND LOT's fence beside the precinct (`impoundedCar()`; ✋ at the gate: "🚗 YOUR CAR (IMPOUNDED)") — it
 comes back as before (the next run / the next knock-out); nothing about impound / fine / bail / warrants / the bill
 changed. Every way out is a SOFT cut (`goExit` / `ctx.dissolve`), never a black dip; if the town isn't built yet she
-waits in the set with a "processing your release…" caption (≤ 40 s, then the old way). Events `places:enter` {kind, town},
+waits in the set with a "processing your release…" caption (after 12 s the build is finished on the spot — a slow phone
+never gives up on a town; ≤ 40 s, then the old way, logged + `places:fallback` {why}). **A RELOAD in the cell**
+(ci/arrestfix, the owner 2026-11-29: "after my case was dismissed it put me in the highway"): the lockup saves the place
+(`saveLockup` › `place: ctx.civic.record()` = `{kind, id, hw}`), the resumed cell restores it (`ctx.civic.restore(rec)`:
+the town's first-lap copy / the roadside post, built in slices like a highway arrest), and with no run to go back to the
+release starts a run whose FIRST moment is the walk-out (law/service.js `walkOutFresh` — a `runStart` hook's
+`G.introStart`), never a fresh run at the highway's metre 12 (which also read as the road's start: the road begins at s 0).
+The walk-out's town entry is `quiet` (no "WELCOME TO …" card). Events `places:enter` {kind, town},
 `places:arrive`, `places:out` {kind, door, town, car, here}; stats `placesVisits`, `placesWalkOuts`, `placesBeeps`. Ads
 (golden rule 4b): the jail ad's quiet moment in the cell is untouched (the cell is the same state). Test:
 `scripts/tests3d/places.js` (`PLACES_PART=3` runs only the arrests / court / ER part).
@@ -2607,6 +2628,16 @@ driveway); the others stand on Ima's kerb spaces (`kerbSlots`: picked once with 
 — walk up + ✋ GET IN is the picker (the 🔑 MY CARS card in `shops/home.js` steps aside while `cars` is on). A day that starts at
 a house she owns (`ctx.home.startAt`, door id `town:lx:lz`) starts with a car left within `TUNE.atHouse` of it. Tests
 `scripts/tests3d/cars.js` (stages 1–2) + `cars2.js` (tows, Tuvia, the impound, the minivan).
+
+**Nothing arrests her automatically (ci/arrestfix, 2026-11-29 — the owner: "when hitting a person it had a cop
+automatically arrest me? I thought we fixed that?"):** the earlier fix (2026-11-27) only covered a hit MID-chase; outside
+one, a patrol / a trap that saw her hit a walker at speed (law/index.js' crash handler › `law.struck`), a parade marcher
+and a bonked roadside walker (roadevents parade.js / passengers.js, which called `law.arrest` directly) were still instant
+arrests. Now `law.struck` is ALWAYS a chase — HIT AND RUN on the sheet, two stars (mid-chase: piled on, a star up); no
+state to chase in → a warrant on file; pepper-spraying a cop is a 3★ chase (on foot: a foot chase). She's arrested only
+when a cop actually catches her: the bust (boxed in / stopped beside a cruiser), a net, wrecked with a cruiser on her
+tail, a foot chase lost, the Shomrim's hold handed to the cops, a cop face to face (an Internal Affairs sting, airport
+security), or her own choice (911 › turn herself in). Tests `lawstruck`, `law`, `arrestfix` › bump.
 
 **A stopped car stays stopped (ci/crimefix, 2026-11-29):** in car.js "brake" from a standstill is reverse — so a scene
 that held her car still with `brake: 1` (the bank job's cutscene, the getaway job, the Story trip, the Shabbos rush,

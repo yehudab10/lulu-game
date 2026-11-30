@@ -53,12 +53,13 @@ const SAMPLER = `(() => {
     requestAnimationFrame(tick);
     if (!C.on) return;
     let on = 0, toasts = 0, area = 0;
-    const now = new Set(), keys = new Set();
+    const now = new Set(), keys = new Set(), parts = [];
     for (const [kind, sel] of SEL) for (const el of document.querySelectorAll(sel)) {
       const v = vis(el);
       if (!v) continue;
       now.add(el);
-      if (kind !== "prompt" && kind !== "chip") { on++; area += Math.min(v.r.width, innerWidth) * Math.min(v.r.height, innerHeight); }
+      if (kind !== "prompt" && kind !== "chip") { on++; const a = Math.min(v.r.width, innerWidth) * Math.min(v.r.height, innerHeight); area += a;
+        parts.push(kind + " " + (a * 100 / (innerWidth * innerHeight)).toFixed(1) + "% " + JSON.stringify(v.tx.slice(0, 40))); }
       if (kind === "toast" || kind === "meta" || kind === "law" && el.classList.contains("law-toast") || kind === "mp") toasts++;
       // an APPEARANCE = this kind + text wasn't on screen a moment ago (a re-rendered overlay isn't a new pop-up)
       const key = kind === "call" ? "call" : /^(text|caption|radio)$/.test(kind) ? kind + "|#" + (el.id || el.className) : kind + "|" + v.tx.replace(/\\s*×\\d+/g, "");   // (a card whose lines change is one pop-up; ringing → talking is ONE call; a merged toast's ×N count going up is the SAME pop-up)
@@ -75,6 +76,7 @@ const SAMPLER = `(() => {
     for (const el of [...C.seen.keys()]) if (!now.has(el)) C.seen.delete(el);
     C.maxOn = Math.max(C.maxOn, on); C.maxToasts = Math.max(C.maxToasts, toasts); C.toastsNow = toasts;
     const cov = area / (innerWidth * innerHeight);
+    if (cov > C.cover) C.coverAt = { t: +(gt() - C.t0).toFixed(1), parts };    // (what was on screen at the biggest moment — printed when a minute is over its budget)
     C.cover = Math.max(C.cover, cov); C.coverSum += cov; C.samples++;
     // PERSISTENT chips (ci/hud): the full objectives on the line + every other chip in the HUD's stacks, at once
     const H = L3() && L3().H, ob = H && H.objectives ? H.objectives() : null;
@@ -83,11 +85,11 @@ const SAMPLER = `(() => {
       C.maxChips = Math.max(C.maxChips, n); }
   };
   requestAnimationFrame(tick);
-  window.__calmStart = () => { prevKeys = new Set(); C.last.clear(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
+  window.__calmStart = () => { prevKeys = new Set(); C.last.clear(); Object.assign(C, { on: true, t0: gt(), events: [], maxOn: 0, maxToasts: 0, cover: 0, coverAt: null, coverSum: 0, samples: 0, maxFull: 0, maxChips: 0 }); C.seen.clear(); return true; };
   window.__calmStop = () => { C.on = false; const secs = Math.max(1, gt() - C.t0); const by = {}; for (const e of C.events) by[e.kind] = (by[e.kind] || 0) + 1;
     const pop = C.events.filter(e => e.kind !== "prompt" && e.kind !== "chip").length;
     return { secs: +secs.toFixed(1), perMin: +(pop * 60 / secs).toFixed(1), pop, by, maxOn: C.maxOn, maxToasts: C.maxToasts, maxFull: C.maxFull, maxChips: C.maxChips,
-      coverMax: +(C.cover * 100).toFixed(1), coverAvg: +(C.coverSum / Math.max(1, C.samples) * 100).toFixed(1), events: C.events.slice(0, 60) }; };
+      coverMax: +(C.cover * 100).toFixed(1), coverAt: C.coverAt, coverAvg: +(C.coverSum / Math.max(1, C.samples) * 100).toFixed(1), events: C.events.slice(0, 60) }; };
   return true;
 })()`;
 
@@ -247,7 +249,7 @@ function checks(t, results) {
   const fromStrangers = r => r.events.filter(e => e.kind !== "bubble" && e.kind !== "floater" && STRANGER.test(e.text));
   if (results.friends) t.check("a stranger never produces a toast / banner / record line (party)", fromStrangers(results.friends).length === 0, JSON.stringify(fromStrangers(results.friends)));
   if (results.online) t.check("a stranger never produces a toast / banner / record line (solo online)", fromStrangers(results.online).length === 0, JSON.stringify(fromStrangers(results.online)));
-  for (const k of Object.keys(results)) t.check(`${k}: pop-ups never cover more than a fifth of the screen`, results[k].coverMax <= 20, `${results[k].coverMax} %`);
+  for (const k of Object.keys(results)) t.check(`${k}: pop-ups never cover more than a fifth of the screen`, results[k].coverMax <= 20, `${results[k].coverMax} %` + (results[k].coverMax > 20 ? ` at ${JSON.stringify(results[k].coverAt)}` : ""));
   // filler texts don't happen any more (ci/hud landing 3: a text that doesn't need her makes no card) — the count of
   // text cards a minute can only have gone DOWN (it was 1–3 a minute on the highway / on foot before)
   // never back-to-back (the coordinator: one street line came up three times in three seconds): the same bubble / speech

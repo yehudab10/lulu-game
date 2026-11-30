@@ -14,7 +14,7 @@
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
 import { FRONTS } from "./fronts.js";
 import * as THREE from "three";
-import { models, findNodes } from "../../models.js";
+import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
@@ -115,7 +115,7 @@ export function* buildTownSteps(def) {
     };
     /** Place a model (local coords) into the merge. */
     const place = (key, x, z, rot, tints = null, opts = {}) => {
-        const m = models[key];
+        const m = staticOf(key);       // (a vehicle in the improved look merges as today's model: parked scenery stays light)
         if (!m) return null;
         if (!DOORS_OFF && DOOR_KEYS.has(key) && !opts.doors) opts = Object.assign({ doors: true }, opts);     // (🚪 its door panel moves: kit.js › DOOR_MATS)
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);

@@ -114,6 +114,8 @@ export function use(rt, u) {
     sound(K.sound);
     // the thing moves
     motion(u, next);
+    // the room's camera frames her + the thing while she uses it (interiors' use shot — ci/roomcam; a seat: while she sits)
+    rt.useShot = K.hold ? null : { u, t: 2.8 };
     // she does it
     if (K.hold) { if (next) sitDown(rt, u); else standUp(rt); }
     else { reach(rt, K.pose); }
@@ -170,8 +172,8 @@ function sitDown(rt, u) {
     // (the furniture's own collider would push her straight back off it: off while she sits)
     u.cols = u.col ? rt.cols.filter(c => c.id === u.col && Math.abs((c.x0 + c.x1) / 2 - s.x) < 1.6 && Math.abs((c.z0 + c.z1) / 2 - s.z) < 1.6 && c.on) : [];
     for (const c of u.cols) c.on = false;
-    o.position.set(s.x, 0, s.z);
-    o.rotation.y = s.ry || 0;
+    // 🎞️ she eases onto the seat (0.25 s) instead of snapping there — tick() moves her; the seat hold waits (ci/animate)
+    rt.data.seatGlide = { x0: o.position.x, z0: o.position.z, r0: o.rotation.y, x1: s.x, z1: s.z, r1: s.ry || 0, t: 0, dur: 0.25, lx: o.position.x, lz: o.position.z };
     rt.luluPose = { sit: true };
     rt.vel.x = 0; rt.vel.z = 0;
     // (NOT rt.lock: a locked room shows no ✋ and doesn't answer B — she must always be able to leave; the seat holds
@@ -184,9 +186,10 @@ function sitDown(rt, u) {
 export function standUp(rt, { stay = false } = {}) {
     const u = rt.data.sitting;
     if (!u) return;
-    rt.data.sitting = null; rt.data.seat = null;
+    rt.data.sitting = null; rt.data.seat = null; rt.data.seatGlide = null;
     const o = rt.lulu.obj, f = rt.data.sitFrom;
-    if (f && !stay) o.position.set(f.x, 0, f.z);
+    // 🎞️ back up onto her feet where she stood, eased (0.18 s) — the stick cuts it short
+    if (f && !stay) rt.data.standGlide = { x0: o.position.x, z0: o.position.z, x1: f.x, z1: f.z, t: 0, dur: 0.18, lx: o.position.x, lz: o.position.z };
     for (const c of u.cols || []) c.on = true;
     u.cols = [];
     rt.luluPose = {};
@@ -202,6 +205,29 @@ export function tick(rt, dt, P) {
     // sitting: the stick stands her up; ○ / B stands her up AND (the room already asked) "Head back outside?" — never
     // swallowed; the seat's own ✋ says "Stand up"; anything that moved her off the seat (🆘 unstuck, a cut) ends the sit
     const sat = rt.data.sitting;
+    // 🎞️ the glides onto / off the seat (sitDown / standUp): eased, then the seat hold below takes over
+    const gl = sat ? rt.data.seatGlide : rt.data.standGlide;
+    if (gl) {
+        const o = rt.lulu.obj;
+        // (someone else moved her — 🆘 unstuck, a cut, a test, the next ✋ — or she's walking off: the glide lets go)
+        // (onto the seat the glide owns her, as the old hold did — the room's own nudges are overwritten; only the glide
+        //  back off it lets go when something else moves her)
+        const moved = !sat && gl.lx != null && Math.hypot(o.position.x - gl.lx, o.position.z - gl.lz) > 0.05;
+        if (moved || (!sat && Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5)) { if (sat) rt.data.seatGlide = null; else rt.data.standGlide = null; }
+        else {
+            gl.t += dt;
+            const k = Math.min(1, gl.t / gl.dur), e = 1 - Math.pow(1 - k, 3);
+            o.position.x = gl.x0 + (gl.x1 - gl.x0) * e; o.position.z = gl.z0 + (gl.z1 - gl.z0) * e; gl.lx = o.position.x; gl.lz = o.position.z;
+            if (gl.r1 != null) { let d = gl.r1 - gl.r0; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y = gl.r0 + d * e; }
+            rt.vel.x = 0; rt.vel.z = 0;
+            if (k >= 1) { if (sat) rt.data.seatGlide = null; else rt.data.standGlide = null; }
+            else if (sat) {
+                if (Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5 || (P && P.back)) standUp(rt);     // (changed her mind mid-way)
+                UZ.friendT += dt; if (UZ.friendT > 0.5) { UZ.friendT = 0; friends(rt); }
+                return;
+            }
+        }
+    }
     if (sat) {
         const o = rt.lulu.obj, S = rt.data.seat;
         if (S && Math.hypot(o.position.x - S.x, o.position.z - S.z) > 0.35) standUp(rt, { stay: true });
