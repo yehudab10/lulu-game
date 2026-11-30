@@ -20,6 +20,9 @@ import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
+/** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
+export const DOOR_KEYS = new Set(["town_mw_store"]);
+const DOORS_OFF = typeof location !== "undefined" && /[?&]doors=0\b/.test(location.search || "");   // (?doors=0: today's still doors)
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
@@ -114,6 +117,7 @@ export function* buildTownSteps(def) {
     const place = (key, x, z, rot, tints = null, opts = {}) => {
         const m = models[key];
         if (!m) return null;
+        if (!DOORS_OFF && DOOR_KEYS.has(key) && !opts.doors) opts = Object.assign({ doors: true }, opts);     // (🚪 its door panel moves: kit.js › DOOR_MATS)
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);
         merge.add(m, M, tints, opts);
         return M;
@@ -570,6 +574,8 @@ export function* buildTownSteps(def) {
     yield* merge.buildSteps(mats, merged);
     yield* mergeFar.buildSteps(mats, merged);
     for (const m of merged) { root.add(m); own.push(m.geometry); }
+    T.doors = merge.doorList.concat(mergeFar.doorList);        // (🚪 features/town/doors.js opens + closes them)
+    merge.doorList = []; mergeFar.doorList = [];
     yield "merged";
     const signMesh = yield* atlas.meshSteps();
     yield "atlas";
