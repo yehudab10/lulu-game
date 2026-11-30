@@ -4,7 +4,7 @@
 //     after 0.5 s); a CLOSED lane's stays down (it's smashed, as ever); a toll far ahead keeps its arms down
 module.exports = {
   name: "props",
-  query: "&enable=roadevents,atmos",
+  query: "&enable=roadevents,atmos,streets,useit,foot",
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { best: 1000, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -40,6 +40,20 @@ module.exports = {
     await t.frames(20);
     const pe = await sc();
     t.check("ctx.anim.pulseAt: the instance pops (mid-way bigger) and settles at its own size, its colour now the new one", pm[0] > 1.05 && Math.abs(pe[0] - 1) < 1e-3 && pe[1] === "43a047", JSON.stringify({ pm, pe }));
+    // a standing street prop's wobble (useit's ✋: the mailbox, the newsbox, the bin, the payphone): it moves, then exactly back
+    await t.L(`import("./js/features/streets/props.js").then(m => (window.__SP = m, true))`);
+    await g(`(() => { const c = ctx.car, q = { x: c.pos.x + Math.sin(c.h) * 8 + Math.cos(c.h) * 4, z: c.pos.z + Math.cos(c.h) * 8 - Math.sin(c.h) * 4 }; ctx.streets.debug.addLooseProp("mailbox", q.x, q.z, c.h); return true; })()`);
+    await t.until(`window.__SP && __SP.PROPS.all.some(p => p.state === "idle" && p.slot >= 0)`, "a standing street prop", 30000);
+    const jg = await t.L(`import("./js/features/streets/props.js").then(async m => {
+      const c = __lulu3d.ctx, pr = m.PROPS.all.find(p => p.state === "idle" && p.slot >= 0);
+      if (!pr) return { none: true };
+      const rz0 = pr.rz, sc0 = pr.sc, ok = c.streets.jiggle(pr.key);
+      await new Promise(r => { const f0 = __lulu3d.frames; const k = () => __lulu3d.frames - f0 >= 4 ? r() : setTimeout(k, 20); k(); });
+      const mid = { rz: pr.rz, sc: pr.sc };
+      await new Promise(r => { const f0 = __lulu3d.frames; const k = () => __lulu3d.frames - f0 >= 30 ? r() : setTimeout(k, 20); k(); });
+      return { ok, kind: pr.kind, moved: Math.abs(mid.rz - rz0) > 1e-4 || Math.abs(mid.sc - sc0) > 1e-4, back: Math.abs(pr.rz - rz0) < 1e-9 && Math.abs(pr.sc - sc0) < 1e-9 };
+    })`);
+    t.check("a standing street prop wobbles when used (ctx.streets.jiggle) and ends exactly where it stood", !jg.none && jg.ok && jg.moved && jg.back, JSON.stringify(jg));
     t.check("ctx.anim.door exists (the wall-door overlay — off in features/props until the town kit keeps real doors)", await g(`typeof ctx.anim.door === "function" && ctx.props && ctx.props.doorSwing === false`));
   },
 };
