@@ -68,6 +68,10 @@ module.exports = {
       await g(`L3.startRun({ mode: "cruise", quick: true })`);
       if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 120000)) return;
     }
+    // (the walk below needs the clear noon it asked for: the title's live street used to put the device's hour back on
+    //  the sky and the loading screen dropped the pinned weather — a 1 am run walked Midwood's doors at night in the rain)
+    t.check("the sky is still the clear noon it pinned (after ▶ PLAY / the cruise start)", await g(`ctx.atmos.info().night < 0.1 && ctx.atmos.weather === "clear"`),
+      JSON.stringify(await g(`({ clock: ctx.atmos.info().clock, night: ctx.atmos.info().night, weather: ctx.atmos.weather })`)));
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
     await W.reset(t);
     await CJ.install(t);

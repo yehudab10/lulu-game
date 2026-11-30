@@ -271,7 +271,7 @@ function setSurfaces(wet, cover) {
 }
 
 // ── the scheduler ─────────────────────────────────────────────────────────
-export const W = { kind: "clear", t: 60, strength: 1, fairCloud: 0.3, rainT: 0, snowT: 0, fogT: 0, rainbowT: 0, strikeT: -99, nextStrike: 9, thunderAt: -1, thunderNear: 0.5, forced: false, fp: false };
+export const W = { kind: "clear", t: 60, strength: 1, fairCloud: 0.3, rainT: 0, snowT: 0, fogT: 0, rainbowT: 0, strikeT: -99, nextStrike: 9, thunderAt: -1, thunderNear: 0.5, forced: false, pinned: null, fp: false };
 let holT = -99, holV = null;
 /** Today's holiday id from the meta feature (checked every few seconds, not every frame). */
 const holiday = () => {
@@ -287,6 +287,7 @@ export function weatherReset() {
     S.cloud = W.fairCloud = rand(0.12, 0.42);
     S.wind.set(rand(-1.5, 1.5), 0, rand(-1.5, 1.5));
     if (holiday() === "chanukah" && Math.random() < 0.5) W.t = rand(15, 30);   // Chanukah: snow comes sooner
+    if (W.pinned) { W.forced = true; startWeather(W.pinned.kind, W.pinned.strength, true, 9999); }     // (a debug pin outlives the reset)
 }
 
 function weightsFor(biome) {

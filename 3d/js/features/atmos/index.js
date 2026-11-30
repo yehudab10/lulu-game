@@ -73,7 +73,7 @@ function tick(dt) {
         try { S.clock = ((ctx.G.atmosClock() % 1) + 1) % 1; } catch (e) { /* keep the last clock */ }
     } else if (ownClock !== null) { S.clock = ownClock; ownClock = null; }
     const mode = st === "loading" || (st === "title" && titleClock == null) ? "off" : ctx.G.mode === "cruise" || party || own || titleClock != null ? "cruise" : "base";
-    if (titleClock != null) S.clock = ((titleClock % 1) + 1) % 1;
+    if (titleClock != null && !frozen) S.clock = ((titleClock % 1) + 1) % 1;      // (a debug freeze holds on the title too: the device's hour isn't the test's noon)
     S.mode = mode;
     if (mode === "off") {
         if (!offDone) {
@@ -99,8 +99,10 @@ function tick(dt) {
     // the clock runs while you drive (or walk) in Cruise
     if (sky && !own) {
         if (ctx.G.mode !== "party" && ownClock === null) ownClock = S.clock;
-        S.clock = sky.clock();
-        const pw = sky.weather();
+        // (a test's / dev's debug pin — debug.freeze(), debug.weather(kind) — wins over the shared sky: sweepcamera's
+        //  "a clear noon" walked into the world clock's night + rain online, a dark street the watchdog read as 'flat')
+        if (!frozen) S.clock = sky.clock();
+        const pw = W.pinned ? null : sky.weather();
         if (pw && (pw.kind !== W.kind || !W.forced)) { W.forced = true; W.party = true; startWeather(pw.kind, pw.strength, false, 9999); }
         // 🌍 the world's sky details (multiplayer's worldSky: the rainbow, the wind, the clouds, the lightning — weather.js)
         W.sky = world ? sky : null;
@@ -198,8 +200,8 @@ ctx.atmos = {
         freeze(on = true) { frozen = !!on; return frozen; },
         /** weather("rain" | "fog" | "snow" | "clear", strength, instant) — pins it until weather(null). */
         weather(kind, strength = 1, instant = true) {
-            if (kind == null) { W.forced = false; return "auto"; }
-            W.forced = true;
+            if (kind == null) { W.forced = false; W.pinned = null; return "auto"; }
+            W.forced = true; W.pinned = { kind, strength };     // (kept through weatherReset — the loading screen — and over the shared sky)
             startWeather(kind, strength, instant, 9999);
             return kind;
         },
