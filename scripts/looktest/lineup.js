@@ -33,7 +33,7 @@ const LINEUP = ({ skin, n = 0, base = "", spread = 1 }) => `(async () => {
     add("kid", 1.4, 8.6, { cheer: true }, 0, col("#FB8C00", "#5E35B1", "#3E2723"));
     add("man", 5.0, 3.6, { sit: true, talk: true }, 0, col("#6D4C41", "#212121", "#9E9E9E"));
   }
-  const L = window.__lineup = { rigs, people, skin: ${skin}, grp, off: false };
+  const L = window.__lineup = { rigs, people, skin: ${skin}, grp, off: false, frame: { fx, fz, rx, rz } };
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
   C.hook("tick", dt => {
     if (L.off) return;
@@ -41,7 +41,7 @@ const LINEUP = ({ skin, n = 0, base = "", spread = 1 }) => `(async () => {
     for (const p of people) {
       p.t += dt;
       if (p.walk > 0.05) { p.phase += dt * (2.2 + p.walk * 2.4); p.x0 += dt * p.walk * p.dir; const W = 11 * ${spread}; if (p.x0 > W) p.x0 = -W; if (p.x0 < -W) p.x0 = W; }
-      const x = ox + rx * p.x0 + fx * p.d, z = oz + rz * p.x0 + fz * p.d;
+      const x = ox + rx * p.x0 + fx * p.d, z = oz + rz * p.x0 + fz * p.d; p.wx = x; p.wz = z;
       const face = p.walk > 0.05 ? h + (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : h + Math.PI;
       _m.compose(_v.set(x, 0.05, z), _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), face), _s.setScalar(p.look === "kid" ? 1 : 1));
       CR.poseCrowdPerson(rigs[p.look], p, _m, Object.assign({ walk: p.walk }, p.o));

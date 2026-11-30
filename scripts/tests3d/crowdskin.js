@@ -49,6 +49,58 @@ module.exports = {
     t.check("a walker: a knee bends as the leg swings through, the elbows carry a bend", pose.knee > 0.3 && pose.elbow > 0.15, JSON.stringify(pose));
     t.check("a wave: the right arm goes up", pose.wave < -2, JSON.stringify(pose));
     t.check("the baked template knows its limbs (body, 2 arms, 2 legs) + has vertices past the joints", [0, 1, 2, 3, 4].every(k => pose.parts.includes(k)) && pose.bent > 50, JSON.stringify(pose));
+    // ── no stretched triangles: the shader's own vertex maths, on the CPU, for every template × every pose the crowd uses
+    //    (a vertex bound to the wrong limb / a zero-length joint would stretch an edge far past its rest length) ──
+    const st = await t.L(`(async () => {
+      const CR = await import("./js/features/homes/crowd.js"), SK = await import("./js/features/homes/skinrig.js"), M = await import("./js/models.js"), THREE = await import("three");
+      const keys = ["npcMan", "npcWoman", "npcKid", "town_bochur", "homesMail", "homesDelivery"];
+      await M.ensureModels(keys);
+      const col = { top: new THREE.Color(), bot: new THREE.Color(), hair: new THREE.Color() }, I = new THREE.Matrix4();
+      const poses = [{ sit: true }, { wave: true }, { read: true }, { push: true }, { cheer: true }, { kick: true }, { rake: true }, { scrub: true }, { bike: true }, { point: true, talk: true }];
+      for (let k = 0; k < 8; k++) poses.push({ walk: k % 2 ? 1.4 : 4.0, _phase: k * Math.PI / 4 });
+      const out = { worst: 0, where: "", nan: 0, checked: 0 };
+      const v = new THREE.Vector3(), rx = new THREE.Matrix4(), rz = new THREE.Matrix4(), lo = new THREE.Matrix4();
+      for (const key of keys) {
+        if (!M.models[key] || !SK.skinnable(M.models[key])) continue;
+        const r = new SK.SkinRig(M.models[key], 1, { name: "st" }), g = r.geo.attributes, pos = g.position.array, sp = g.sp.array, pv = g.pv.array, idx = r.geo.index.array;
+        const n = pos.length / 3, P = new Float32Array(n * 3);
+        for (const o of poses) {
+          const p = { phase: o._phase || 0, t: 0.7, colors: col, hopT: 0 };
+          r.begin(); CR.poseCrowdPerson(r, p, I, o); r.end();
+          const A = g.iA.array, B = g.iB.array, C = g.iC.array;
+          for (let i = 0; i < n; i++) {
+            const part = Math.round(sp[i * 3 + 1]), w = sp[i * 3 + 2];
+            v.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+            if (part >= 1 && part <= 4) {
+              const arm = part <= 2, left = part === 1 || part === 3;
+              const a = arm ? (left ? A[0] : A[2]) : (left ? B[0] : B[1]), az = arm ? (left ? A[1] : A[3]) : 0, l = arm ? -(left ? C[2] : C[3]) : (left ? C[0] : C[1]);
+              v.x -= pv[i * 4]; v.y -= pv[i * 4 + 1]; v.z -= pv[i * 4 + 2];
+              if (w > 0) { const j = pv[i * 4 + 3], q = v.clone(); q.y -= j; q.applyMatrix4(lo.makeRotationX(l)); q.y += j; v.lerp(q, w); }
+              v.applyMatrix4(rz.makeRotationZ(az)).applyMatrix4(rx.makeRotationX(a));
+              v.x += pv[i * 4]; v.y += pv[i * 4 + 1] + (arm ? B[3] : 0); v.z += pv[i * 4 + 2];
+            } else if (part === 0) {
+              v.x -= pv[i * 4]; v.y -= pv[i * 4 + 1]; v.z -= pv[i * 4 + 2];
+              v.applyMatrix4(rx.makeRotationX(B[2]));
+              v.x += pv[i * 4]; v.y += pv[i * 4 + 1] + B[3]; v.z += pv[i * 4 + 2];
+            }
+            P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+          }
+          for (let f = 0; f < idx.length; f += 3) for (let e = 0; e < 3; e++) {
+            const a = idx[f + e], b = idx[f + (e + 1) % 3];
+            const r0 = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
+            const r1 = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+            if (!isFinite(r1)) { out.nan++; continue; }
+            if (r0 < 0.004) continue;                       // (degenerate slivers in the source mesh itself)
+            out.checked++;
+            const ratio = r1 / r0;
+            if (ratio > out.worst) { out.worst = +ratio.toFixed(2); out.where = key + " " + JSON.stringify(o) + " part " + Math.round(sp[a * 3 + 1]) + "/" + Math.round(sp[b * 3 + 1]); }
+          }
+        }
+        r.dispose();
+      }
+      return out;
+    })()`);
+    t.check(`no stretched triangles: every edge of every template in every pose ≤ 2× its rest length (worst ${st.worst}: ${st.where})`, st.nan === 0 && st.checked > 10000 && st.worst <= 2, JSON.stringify(st));
     await t.shot("crowdskin-town");
     // ── townspeople spawned one by one (features/lulu/npc.js): a Person like any other, skinned, knees from the pose ──
     const npc = await t.L(`(async () => {
