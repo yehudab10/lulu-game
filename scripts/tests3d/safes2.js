@@ -23,8 +23,9 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000)) return;
     await g(`(ctx.homes.debug.stopCrowd(), true)`);
     const stand = (x, z) => g(`(() => { if (window.__qa) window.__qa.cutF = ctx.frames + 4; const f = ctx.foot.pos; f.set(${x}, 0.05, ${z}); ctx.foot.obj.position.copy(f); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
-    const houses = await g(`(() => { const B = ${D}.byId; return ctx.homes.homes().filter(h => h.status === null && ${X}.safeOf(B(h.key))).map(h => ({ key: h.key, cast: h.cast })); })()`);
-    const H0 = houses.find(h => (h.cast.includes("boy") || h.cast.includes("girl")) && (h.cast.includes("mom") || h.cast.includes("dad"))) || houses[0];
+    const houses = await g(`(() => { const B = ${D}.byId; return ctx.homes.homes().filter(h => h.status === null && ${X}.safeOf(B(h.key))).map(h => ({ key: h.key, cast: h.cast, dark: !!B(h.key).dark })); })()`);
+    // (a lit house: a "dark" one is out every evening by design — life.js — and the real door step knocks at sunset)
+    const H0 = houses.find(h => !h.dark && (h.cast.includes("boy") || h.cast.includes("girl")) && (h.cast.includes("mom") || h.cast.includes("dad"))) || houses.find(h => !h.dark) || houses[0];
     if (!H0) { t.check("a house with a safe in Midwood", false); return; }
     const K = JSON.stringify(H0.key), H = `${D}.byId(${K})`;
     const seen = k => g(`(() => { const r = ${X}.S.h[${JSON.stringify(k)}] || (${X}.S.h[${JSON.stringify(k)}] = { n: "x", t: "midwood", c: {}, at: Date.now() }); r.seen = 1; r.c = r.c || {}; r.sus = null; return true; })()`);
@@ -75,7 +76,10 @@ module.exports = {
       for (const h of houses) if (h.key !== H0.key) await g(`(() => { const r = ${X}.S.h[${JSON.stringify(h.key)}]; if (r) r.seen = 0; return true; })()`);
       const line = await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`);
       t.check("💬 a neighbour near the house gossips a piece (named family)", typeof line === "string" && line.length > 10 && await g(`${X}.SF.log.slice(-3).some(e => e.ev === "neighbour")`), line);
-      t.check("…once a real day a house", (await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`)) === null);
+      // (a second SAY HI the same day: not this house's gossip again — at most a lead to ANOTHER safe house, ci/safefind)
+      const n1 = await g(`${X}.SF.log.filter(e => e.ev === "neighbour").length`);
+      await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`);
+      t.check("…once a real day a house", (await g(`${X}.SF.log.filter(e => e.ev === "neighbour").length`)) === n1 && !(await g(`${X}.SF.log.slice(-2).some(e => e.ev === "neighbourLead" && e.key === ${K})`)));
       t.check("…far from it: nothing", (await g(`(() => { const h = ${H}; ${T}.susOf(h).neigh = 0; return ${T}.neighbourSlip({ x: h.ap.x + 400, z: h.ap.z }); })()`)) === null);
     });
 
@@ -92,9 +96,9 @@ module.exports = {
     await step("real door", async () => {
       // the real thing: ✋ at the door → ✊ Knock → someone answers → the chat on offer
       await seen(H0.key);
-      await g(`(${T}.susOf(${H}).n = 0, ${T}.susOf(${H}).snoop = 0, ${D}.force.knock = "meal", ${X}.SF.force.talk = "hit", ctx.atmos.debug.time("evening"), true)`);
+      await g(`(${T}.susOf(${H}).n = 0, ${T}.susOf(${H}).snoop = 0, ${D}.force.knock = "meal", ${X}.SF.force.talk = "hit", ctx.atmos.debug.time("sunset"), true)`);
       const home = await g(`(ctx.homes.sceneAt(${K}) || {}).here || []`);
-      t.check("(someone's home this evening to answer)", home.some(k => ["mom", "dad", "bubbe", "zeidy"].includes(k)), JSON.stringify(home));
+      t.check("(someone's home at sunset to answer)", home.some(k => ["mom", "dad", "bubbe", "zeidy"].includes(k)), JSON.stringify(home));
       const h = await g(`ctx.homes.household(${K})`);
       await stand(h.ap.x, h.ap.z); await t.frames(6);
       await g(`${D}.door(${K})`);

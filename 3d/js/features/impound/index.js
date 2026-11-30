@@ -29,10 +29,10 @@ import * as H from "../../hud.js";
 import { kerbAt } from "../places/out.js";
 import { addWindowHook } from "../cityhall/lobby.js";
 import { CONTACT_EXTRAS } from "../cityhall/pay.js";
-import { ID, FEE, CHARGE, L, TOW, TL } from "./data.js";
+import { ID, FEE, CHARGE, AID, L, TOW, TL, TUNE } from "./data.js";
 import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
-import { BR, breakTick, breakReset, panelSpot, startBreakIn } from "./breakin.js";
+import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi, rollGate } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
 import { SKINS } from "../../car.js";
 import { lapPlaces } from "../world/lapmap.js";
@@ -179,12 +179,13 @@ export function release(how) {
     if (carsOn() && IM.held && IM.held.key) ctx.cars.fromImpound(IM.held.key);     // (that car; the one she came in stays parked)
     if (ctx.foot.active) ctx.foot.end("impound");
     c.place(k.x, k.z, k.h); c.s = k.s; c.d = k.d; c.vx = c.vz = 0; if ("vF" in c) c.vF = 0;
-    const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;
+    const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;     // ("keys": breakin.js hops her straight in)
     IM.held = null; IM.released = false;
+    if (how !== "breakin" && how !== "keys") { try { rollGate(); } catch (e) { console.error("[impound] gate", e); } }    // (🎞️ the gate rolls open + shut; a break-in drives it itself)
     if (SAVE.slip) { SAVE.slip = null; saveSoon(); }
     if (SAVE.bring) { SAVE.bring = null; cancelBring(); }      // (Tuvia was on his way: she collected it herself after all)
     log("release", { how, ok });
-    emit("stat", { id: how === "breakin" ? "impoundBreakOuts" : "impoundReleases", n: 1 });
+    emit("stat", { id: how === "breakin" || how === "keys" ? "impoundBreakOuts" : "impoundReleases", n: 1 });
     return ok;
 }
 export async function gate() {
@@ -250,7 +251,7 @@ CONTACT_EXTRAS.push({
 on("phone:close", () => { PH.armed = false; });
 
 // ── the charge (court lines) ─────────────────────────────────────────────
-on("boot", () => { try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHARGE); } catch (e) { /* no law */ } });
+on("boot", () => { try { if (ctx.law && ctx.law.addCharge) { ctx.law.addCharge(CHARGE); ctx.law.addCharge(AID); } } catch (e) { /* no law */ } });
 
 /** Where the gate is, for the chip: a town's precinct, or a roadside yard by name (ci/roadside). */
 function yardName() {
@@ -260,6 +261,12 @@ function yardName() {
     return p ? p.name.replace(/ \+ .*/, "") + "'s yard" : "the yard";
 }
 // ── the objective line's lowest slot + the 📱 Map (ctx.pins, when ci/hud has it) ──
+/** On foot by the lot holding her car (≤ 60 m): the objective line mentions the loose panel (ci/impoundfix). */
+function nearLot() {
+    if (!inTown() || !heldHere() || !onFoot()) return false;
+    const sp = ctx.civic && ctx.civic.spot && ctx.civic.spot("impound"), me = ctx.foot.pos;
+    return !!(sp && me && Math.hypot(sp.x - me.x, sp.z - me.z) < 60);
+}
 function chipTick() {
     // (ci/towhome: on foot with her car impounded — the one line, "pay and Tuvia brings it"; a delivery on its way also
     //  while she drives — "get out anywhere")
@@ -268,8 +275,8 @@ function chipTick() {
     const bringOk = carsOn() && IM.held && IM.held.key;
     const txt = !want ? "" : coming ? `${fill(TL.coming, { car: carName(SAVE.bring) })}<small>${ctx.state === "footRun" ? TL.comingSub : TL.comingDrive}</small>`
         : IM.released ? `${L.chipReady}<small>${L.chipReadySub}</small>`
-        : bringOk ? `${L.chip}<small>${whereLine(IM.held.key, true)}</small>`
-        : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}</small>`;
+        : bringOk ? `${L.chip}<small>${whereLine(IM.held.key, true)}${nearLot() ? ` ${L.panelHint}` : ""}</small>`
+        : `${L.chip}<small>${fill(L.chipSub, { fee: fee(), where: yardName() })}${nearLot() ? ` ${L.panelHint}` : ""}</small>`;
     if (!IM.chip && want) {
         IM.chip = document.createElement("div"); IM.chip.className = "day-chip impound-chip";
         H.hudSlot("left").appendChild(IM.chip);
@@ -287,16 +294,35 @@ function chipTick() {
     } catch (e) { /* no pins */ }
 }
 let acc = 0;
+/** 🚗 THE CAR IS THERE (ci/impoundfix — the owner: "the car wasn't appearing there despite it supposedly being there"):
+ *  whenever a car of hers is held in the lot of the town she's in, it stands behind the fence, in its own paint. It used
+ *  to be put there only on an arrest's walk-out or the moment IM.held changed / she entered the town — before the lot was
+ *  built — so a car TOWED there while she was away was never drawn (and the hotwire, which needs it, was unwinnable). */
+function ensureShown() {
+    if (!live() || !IM.held || !heldHere() || !ctx.civic || !ctx.civic.impound || !ctx.civic.spot) return;
+    const sp = ctx.civic.spot("impound");
+    if (!sp || sp.cx == null && !sp.car) return;
+    const o = carObj(), sk = IM.held.key && SKINS[IM.held.key];
+    let ok = !!(o && o.parent);
+    if (ok && sk) { let col = null; o.traverse(m => { if (!col && m.isMesh && m.material && m.material.name === "Body") col = m.material.color; }); ok = !col || col.getHexString() === sk.body.slice(1).toLowerCase(); }
+    if (!ok) { ctx.civic.impound.show(true); log("shown", { key: IM.held.key || null }); }
+}
 hook("hud", dt => {
     if ((acc += dt) < 0.25) return; acc = 0;
-    try { syncHeld(); chipTick(); } catch (e) { console.error("[impound] chip", e); }
+    try { syncHeld(); chipTick(); ensureShown(); } catch (e) { console.error("[impound] chip", e); }
     try { if (live() && carsOn()) { if (SAVE.bring && (ctx.cars.where(SAVE.bring) || {}).kind !== "impound") { SAVE.bring = null; saveSoon(); cancelBring(); } bringTick(SAVE.bring, { done: delivered }); } } catch (e) { console.error("[impound] bring", e); }
 });
 on("state", ({ to }) => { if (to === "footRun" || to === "playing") return; if (IM.chip && IM.chipTxt) { IM.chipTxt = ""; IM.chip.innerHTML = ""; IM.chip.classList.add("hidden"); } });
 
 // ── the break-in's per-frame tick (on foot, in the town that holds her car) ──
 // (towns only: the loose panel + Bruno are built round a town lot — a roadside yard is paid at its gate)
-hook("hud", dt => { try { breakTick(dt, live() && inTown() && heldHere() && onFoot()); } catch (e) { console.error("[impound] break-in", e); } });
+// (the lot's people + props also stand for anyone on foot by it — a friend outside keeps Bruno talking: ci/impoundfix (e))
+const byLot = () => { const sp = ctx.civic && ctx.civic.spot && ctx.civic.spot("impound"), me = ctx.foot && ctx.foot.pos; return !!(sp && me && Math.hypot(sp.x - me.x, sp.z - me.z) < TUNE.chat.lotNear); };
+hook("hud", dt => { try { breakTick(dt, live() && inTown() && onFoot() && (heldHere() || byLot())); } catch (e) { console.error("[impound] break-in", e); } });
+on("mp:event", e => {
+    if (!e || !live()) return;
+    try { if (e.k === "imp_chat") breakApi.chatHeard(e); else if (e.k === "imp_bust") breakApi.bustHeard(e); } catch (err) { console.error("[impound] mp", err); }
+});
 
 ctx.impound = {
     get held() { return IM.held ? Object.assign({}, IM.held) : null; },
@@ -308,5 +334,5 @@ ctx.impound = {
     feeFor, payFor, whereLine, stage, dropSpot,
     /** The break-in (breakin.js): the loose panel's spot (world) · start it now (tests). */
     panel: panelSpot, breakIn: startBreakIn,
-    debug: { IM, SAVE, BR, BRG, get log() { return IM.log; } },
+    debug: { IM, SAVE, BR, BRG, brk: breakApi, get log() { return IM.log; } },
 };

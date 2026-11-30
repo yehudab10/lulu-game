@@ -179,3 +179,10 @@ hook("hud", dt => {
 });
 
 export const chargeDebug = { C, chargers, evHere, buyHome, end, buildPosts, myHomes };
+
+// 🎞️ while she's charging, the kerb posts' lamp breathes (ci/animate — it used to sit there lit, the same as idle); it
+// settles back to its idle glow when she's done
+hook("tick", dt => {
+    const want = C.s ? 1.5 + 1.1 * Math.sin(ctx.time * 4.5) : 1.2;
+    lampMat.emissiveIntensity += (want - lampMat.emissiveIntensity) * Math.min(1, dt * 10);
+});

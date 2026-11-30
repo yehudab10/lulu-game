@@ -318,7 +318,7 @@ export class CarVisual {
         }
         if (this.ride) for (const w of this.rideWheels) w.rotation.x = this.roll;
         if (this.sw) { _q.setFromAxisAngle(_up, this.steer * 1.6); this.sw.quaternion.copy(this.swBase).multiply(_q); }
-        for (const m of this.taillights) m.emissiveIntensity = brake ? 4.5 : 1.2;
+        { const tl = brake ? 4.5 : 1.2, tk = Math.min(1, dt * 28); for (const m of this.taillights) m.emissiveIntensity += (tl - m.emissiveIntensity) * tk; }   // (🎞️ eased like hers: car.js)
         this.flames.visible = !!boost;
         if (boost) { const f = 0.75 + Math.random() * 0.5; for (const c of this.flames.children) c.scale.set(0.55 * f, 0.55 * f, 1); }
         const tp = THREE.MathUtils.clamp(-accel * 0.0035, -0.06, 0.05), tr = THREE.MathUtils.clamp(-lat * 0.0042, -0.07, 0.07);

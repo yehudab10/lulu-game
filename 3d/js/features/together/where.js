@@ -69,6 +69,12 @@ export function locate(uid) {
         // inside somewhere in my zone: the door
         if (p.m === 7) {
             out.inside = true;
+            // (held in jail / court / the ER in my town — openworld's d.x.cv [building, town]: that building's door, first —
+            //  her parked car is wherever she left it; she was on no pointer at all, ci/friendsfix)
+            if (Array.isArray(x.cv) && x.cv[1] === Z && ctx.civic && ctx.civic.spot) {
+                const sp = ctx.civic.spot(String(x.cv[0]));
+                if (sp && Number.isFinite(sp.x)) return done("door", sp.x, sp.z, what || "inside");
+            }
             const at = Array.isArray(x.dr) ? x.dr : Array.isArray(x.at) ? x.at : Array.isArray(x.pc) ? x.pc : null;
             if (at) return done("door", at[0] / 10, at[1] / 10, what || "inside");
         }

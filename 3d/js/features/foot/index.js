@@ -22,7 +22,7 @@ import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d } from "../../core/save.js";
 import { updateActors, addCoins, heal, resetRun, knockout as runKnockout } from "../../core/driving.js";
-import { models, registerModels, ensureModels, cloneWithColors, findNodes } from "../../models.js";
+import { models, registerModels, ensureModels, cloneWithColors, findNodes, fullOf } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { registerKind, kindSpec } from "../../traffic.js";
 import { SKINS } from "../../car.js";
@@ -316,7 +316,9 @@ function introPool(reason, opts) {
 // slow down and steer round it (and so a later crash into it is a real crash).
 function makeCarStub(pos, h, { drivable, ai = null, hazards = true }) {
     const T = ctx.traffic, rd = road();
-    const key = shell ? shell.key : "lulu";
+    // (the car left standing is the build she drove: its FULL build when that's all that loaded — ci/carlook)
+    const fk = shell && shell.full ? fullOf(shell.key) : null;
+    const key = shell ? (!models[shell.key] && fk && models[fk] ? fk : shell.key) : "lulu";
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink;
     const colors = shell ? shell.colors : { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark };
     const kind = "foot_wreck_" + key;
@@ -342,7 +344,7 @@ function makeCarStub(pos, h, { drivable, ai = null, hazards = true }) {
         }
         c.obj.userData.footHaz = haz;
     }
-    return { stub: c, drivable, wrecked: !drivable, key, colors, vtype: shell ? shell.vtype : null };
+    return { stub: c, drivable, wrecked: !drivable, key: shell ? shell.key : key, colors, vtype: shell ? shell.vtype : null };
 }
 
 /** Tear the session down. why: car | hail | own | gameover | er | arrest | title | runStart | restart … */
@@ -374,13 +376,18 @@ function end(why = "end") {
     T.config.ours = f.savedOurs;
     const car = ctx.car;
     const driving = why === "car" || why === "hail" || why === "own";
-    if (f.car && f.car.stub && T.cars.includes(f.car.stub) && !driving) {
+    const hasStub = !!(f.car && f.car.stub && T.cars.includes(f.car.stub));
+    if (hasStub && !driving) {
         // she's not driving anything else: put the real car back where she left it
         const c = f.car.stub;
         car.place(c.x, c.z, c.h);
         T.remove(c);
     }
-    if (!driving) { car.obj.visible = true; car.showDriver(true); }
+    // (caught ON FOOT: the law walks up to HER where she stands — she is never put back behind the wheel first: her own
+    //  parked car stays where it was, empty; no car of hers here (impounded / elsewhere) → none appears. It used to pop
+    //  her into the car — "transferring me to a car before arresting me" — ci/impoundfix)
+    if (why === "arrest") { car.obj.visible = hasStub; car.showDriver(false); }
+    else if (!driving) { car.obj.visible = true; car.showDriver(true); }
     emit("foot:end", { why, reason: f.reason, coins: f.coins });
 }
 
@@ -443,18 +450,38 @@ function updateGetIn(dt) {
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
+    // 🎞️ the springs take her weight as she drops in: a 6 cm dip and back (ci/animate)
+    const C = ctx.car;
+    if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
 
 function attachShell(v) {
-    const tpl = models[v.key];
+    // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
+    //  under her when it arrives; until then, and on LOW, the one every car on the road uses)
+    const fk = fullOf(v.key);
+    if (fk && !models[fk]) ensureModels([fk]).then(() => swapShellFull(v.key, fk)).catch(() => {});
+    if (fk && !models[v.key]) ensureModels([v.key]).catch(() => {});     // (the plain build too: what's left parked / wrecked after)
+    const tpl = (fk && models[fk]) || models[v.key];
     if (!tpl) return;
     const obj = cloneWithColors(tpl, v.colors || null);
     ctx.car.tilt.add(obj);
     ctx.car.model.visible = false;
-    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null };
+    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]) };
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
+}
+/** The full build arrived while she's still in that vehicle: swap its body under her (the same paint, nothing else changes). */
+function swapShellFull(key, fk) {
+    if (!shell || shell.key !== key || shell.full || !shell.obj.parent || !models[fk]) return;
+    const parent = shell.obj.parent, obj = cloneWithColors(models[fk], shell.colors || null);
+    obj.position.copy(shell.obj.position); obj.rotation.copy(shell.obj.rotation); obj.scale.copy(shell.obj.scale);
+    for (const k of Object.keys(shell.obj.userData)) if (k !== "look") obj.userData[k] = shell.obj.userData[k];      // (streets' ride, paint…)
+    parent.remove(shell.obj);
+    parent.add(obj);
+    shell.obj = obj; shell.full = true;
+    shell.wheels = findNodes(obj, "Wheel_");
+    for (const w of shell.wheels) w.rotation.order = "YXZ";
 }
 function restoreCar() {
     const car = ctx.car;
@@ -615,6 +642,8 @@ function resume(data) {
         }
         const y = F.lulu.obj.rotation.y; F.vel.set(Math.sin(y) * WALK, 0, Math.cos(y) * WALK); F.camFree = true;
     }
+    // (out of a door onto the street: features/props swings the door shut behind her — ci/animate)
+    if (kind === "interior") { const y = F.lulu.obj.rotation.y; emit("foot:outOfDoor", { x: F.pos.x, z: F.pos.z, nx: Math.sin(y), nz: Math.cos(y), walked: stepOut }); }
     F.walkInAt = null;
     if (ctx.cam) { ctx.cam.snap(); if (ctx.cam.free) ctx.cam.free.yaw = F.lulu.obj.rotation.y; }
 }
@@ -1745,18 +1774,24 @@ function doorAhead() {
     const p = F.pos, y = F.lulu.obj.rotation.y, v = F.vel, sp0 = Math.hypot(v.x, v.z);
     const fx = sp0 > 0.4 ? v.x / sp0 : Math.sin(y), fz = sp0 > 0.4 ? v.z / sp0 : Math.cos(y);
     let best = null, bd = 1e9;
-    const look = (x, z, reach, label) => {
+    // (the one she's walking most straight AT wins — distance × how far off her line it is: the impound's gate zone is
+    //  nearer than its loose panel, but facing the panel she means the panel)
+    //  (facing is measured to the THING — the door's middle, the panel — distance to its ✋ reach, which reaches toward her)
+    const look = (x, z, reach, label, tx = x, tz = z) => {
         const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-        if (d > reach + AHEAD.d || d < 0.01 || (dx * fx + dz * fz) / d < AHEAD.cos || d >= bd) return;
-        bd = d; best = label;
+        const ax = tx - p.x, az = tz - p.z, ad = Math.hypot(ax, az), c = ad > 0.01 ? (ax * fx + az * fz) / ad : -1;
+        if (d > reach + AHEAD.d || d < 0.01 || c < AHEAD.cos) return;
+        const sc = d * (1.3 - c);
+        if (sc >= bd) return;
+        bd = sc; best = label;
     };
     for (const sp of spotList) {
-        if (!sp.door) continue;
+        if (!sp.door && !sp.ahead) continue;           // (a door — or a spot that asks to be named the same way: the impound's loose panel)
         let at = null, lbl = null;
         try { at = sp.pos ? sp.pos() : sp; lbl = at && (typeof sp.label === "function" ? sp.label() : sp.label); } catch (e) { continue; }
         if (!at || !lbl) continue;
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
-        look(r.x, r.z, sp.r || 2.0, lbl);
+        look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
     for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
     return best;

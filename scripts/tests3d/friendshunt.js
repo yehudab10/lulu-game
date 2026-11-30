@@ -163,5 +163,8 @@ async function body(t, pages) {
     const cAt = await C.game(`(() => { const sp = ctx.civic.spot("precinct"), f = ctx.foot.pos; return { town: ctx.town.id, d: sp && f ? +Math.hypot(sp.x - f.x, sp.z - f.z).toFixed(1) : -1 }; })()`);
     console.log("   join a friend in jail:", JSON.stringify({ held, cAt }));
     t.check(`joining a friend IN A CELL → on foot outside her precinct (${cAt.d} m from its door)`, inC && !!held && cAt.town === held.id && cAt.d >= 0 && cAt.d < 8, JSON.stringify({ held, cAt }));
+    // …and the friend finder points C at that door (a friend held inside used to be on no pointer at all)
+    const loc = await C.game(`(() => { const l = ctx.together.locate(${JSON.stringify(aUidNow)}), sp = ctx.civic.spot("precinct"); return l ? { kind: l.kind, d: sp ? +Math.hypot(l.x - sp.x, l.z - sp.z).toFixed(1) : -1 } : null; })()`);
+    t.check("…the friend finder points at the precinct's door", !!loc && loc.kind === "door" && loc.d >= 0 && loc.d < 1, JSON.stringify(loc));
   }
 }

@@ -7,6 +7,7 @@
 //   OFFLINE     Settings › Play online OFF → back to the spawner's own traffic within a few seconds
 // Waits are in GAME frames (scripts/lib/party3d.js), never wall time.
 const { startRelay, guestPage, hostPage, setWallCap, waitOn } = require("../lib/party3d.js");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 let relay = null;
 const PORT = 27000 + ((process.pid + 7) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
@@ -76,6 +77,12 @@ async function body(t, pages) {
   // (both pages run on this machine: each one's world clock minus its own Date.now() is the same offset when they agree)
   const dc = await B.game(`ctx.worldClock.now() - Date.now()`) - await g(`ctx.worldClock.now() - Date.now()`);
   t.check("the two screens' world clocks agree (≤ 150 ms)", Math.abs(dc) < 150, `${Math.round(dc)} ms`);
+  // 🗣️ one line for everyone (ci/samestreet2): ctx.mp.pick / beat agree across the screens (a slot of 30 s — never on its edge here)
+  const LINES = `["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]`;
+  const PK = `(() => { const T = ctx.worldClock.now() / 1000; if (T % 30 < 1 || T % 30 > 29) return null; return { n: ctx.mp.beat("wreck:123", 30), w: ["wreck:123", "duck:9", "parade:4400", "x"].map(k => ctx.mp.pick(k, ${LINES}, { every: 30 })).join("") }; })()`;
+  let pk = [null, null];
+  for (let i = 0; i < 6 && (!pk[0] || !pk[1] || pk[0].n !== pk[1].n); i++) { pk = [await g(PK), await B.game(PK)]; if (!pk[0] || !pk[1]) await sleep(1200); }
+  t.check("🗣️ one line for everyone: the same pick + beat on both screens (the world clock, nothing sent)", !!pk[0] && JSON.stringify(pk[0]) === JSON.stringify(pk[1]), JSON.stringify(pk));
   // each screen's live cars sit where the clock says (a held car aside)
   for (const [P, nm] of [[g, "A"], [c => B.game(c), "B"]]) {
     const live = await P(LIVE);
@@ -167,8 +174,14 @@ async function body(t, pages) {
   t.check("🔧 the highway's repair crews are registered (tow truck / pull-away, railroad gate arm, toll arm)", await g(`["hwytow", "hwyleave", "gatearm", "tollarm"].every(k => ctx.repairs.debug.R.recipes.has(k))`));
   // 🌍 a gate arm she ran: the room's note → the same broken arm + the same crew on B's screen; claims: first one wins
   if (await g(`ctx.mp.memoryOn()`)) {
+    // (a room note reaches the players in HER room: A was just moved down the lap for A2 — on a slow box her place room may
+    //  still be switching; wait till both are in one room, as two players side by side would be)
+    const RM = `[ctx.mp.placeRoom, ctx.mp.connected]`;
+    let rooms = null;
+    for (let i = 0; i < 40; i++) { rooms = [await g(RM), await B.game(RM)]; if (rooms[0][1] && rooms[1][1] && rooms[0][0] === rooms[1][0]) break; await A.frames(15); }
     await g(`import("./js/features/roadevents/mend.js").then(m => !!m.shareDamage("gatearm", "ga:1234:r", { s: 1234, d: 9.4 }))`);
     const ga = await B.until(`!!ctx.repairs.debug.R.recs.get("ga:1234:r")`, "B: the gate arm A ran", 20000);
+    if (!ga) console.log("   gate arm: rooms (A, B) when it was sent", JSON.stringify(rooms), "now", JSON.stringify([await g(RM), await B.game(RM)]));
     const gA = await g(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`), gB = await B.game(`(r => r && [r.kind, r.since, r.until])(ctx.repairs.debug.R.recs.get("ga:1234:r"))`);
     t.check("🌍 a gate arm she ran is the same broken arm + the same crew time on B's screen (a room note)", ga && JSON.stringify(gA) === JSON.stringify(gB), JSON.stringify({ gA, gB }));
     const c1 = await g(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`), c2 = await B.game(`ctx.mp.claim("veh:test1", "take", { ttl: 20000 })`);
@@ -244,6 +257,9 @@ async function body(t, pages) {
   await B.frames(20);
   const ps1 = await B.game(PQ);
   t.check("🪑 A sits on a prop → B sees her sitting, snapped to the same seat (d.f = [11, …, prop])", satB && ps1.sits > ps0.sits && ps1.seats > ps0.seats, JSON.stringify({ ps0, ps1 }));
+  // (🎞️ ci/animate: the walker B draws for her is the animated Lulu — the poses above drive its bones, not today's stiff one)
+  const anB = await B.game(`ctx.lulu && ctx.lulu.on ? ctx.mp.ghostStats().skinned : -1`);
+  if (anB >= 0) t.check("🎞️ …and B draws her as the animated Lulu (a skinned walker the poses drive)", anB >= 1, String(anB));
   await g(`ctx.foot.pose(13)`);
   const tossB = await B.until(`Object.values(${S}.peers).some(p => p.f && p.f[0] === 13)`, "B: A's toss", 20000);
   await B.frames(10);

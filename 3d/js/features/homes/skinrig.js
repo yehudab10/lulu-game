@@ -1,0 +1,248 @@
+// features/homes — THE SKINNED CROWD RIG (ci/animate, the owner: "More animation… anything that doesn't have animation
+// should be added"). The town's walking people (lib_people templates: Body + Arm_L/R + Leg_L/R) get KNEES and ELBOWS
+// and a body that bends — and cost FEWER draw calls than before: a whole template is ONE InstancedMesh (the old Rig
+// is one per part, ~6), skinned in the vertex shader.
+//
+// How: the template is baked once, in its root frame, into one geometry that knows for every vertex which limb it
+// belongs to, that limb's pivot (shoulder / hip / the body's own origin) and, below the elbow / knee, how much it
+// follows the lower limb (the joint's height under the pivot + a 0..1 weight that blends over a band around the joint —
+// a soft elbow, not a hinge). Each drawn person sets a few angles per frame (the same ones
+// crowd.js's poseRig always computed — arms forward / out, legs, the body's lean, the bob — plus the knee and elbow
+// bends), as instanced attributes; the shader turns its limbs. No skeleton, no animation clip, no per-person CPU
+// skinning: a hundred people cost what one does on the CPU.
+//
+// Same API as rig.js's Rig (begin / add / end / dispose / group / tris) + posePerson(i, root, angles) → the right
+// arm's frame (for a held prop, as Rig.pose's matrix was). MEDIUM + HIGH only — LOW keeps the old Rig exactly.
+import * as THREE from "three";
+
+const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
+/** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): DEFAULT false until the
+ *  owner has seen 3d/docs/qa/crowd-skin.mp4 — ?crowdskin=1 turns it on meanwhile, ?crowdskin=0 / ?look=0 off. */
+export const TOWNSKIN = { DEFAULT: false };
+export function townSkinWanted() {
+    const Q = new URLSearchParams(location.search);
+    if (Q.get("look") === "0") return false;
+    return Q.get("crowdskin") === "1" || (TOWNSKIN.DEFAULT && Q.get("crowdskin") !== "0");
+}
+const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
+let MAT = null;
+/** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
+export function skinMaterial() {
+    if (MAT) return MAT;
+    MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
+    MAT.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader
+            .replace("#include <common>", `#include <common>
+attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec3 iHair;
+attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
+mat3 skRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
+mat3 skRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }`)
+            .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+mat3 skR = mat3(1.0); vec3 skT = position;
+int skPt = int(sp.y + 0.5); vec3 piv = pv.xyz; float skW = sp.z; vec3 skJ = vec3(0.0, pv.w, 0.0);
+if (skPt >= 1 && skPt <= 4) {
+    bool skArm = skPt <= 2, skLeft = (skPt == 1 || skPt == 3);
+    float skA = skArm ? (skLeft ? iA.x : iA.z) : (skLeft ? iB.x : iB.y);
+    float skAz = skArm ? (skLeft ? iA.y : iA.w) : 0.0;
+    float skLo = skArm ? -(skLeft ? iC.z : iC.w) : (skLeft ? iC.x : iC.y);
+    vec3 skP = position - piv;
+    mat3 skL = skRX(skLo);
+    if (skW > 0.0) skP = mix(skP, skL * (skP - skJ) + skJ, skW);
+    mat3 skM = skRX(skA) * skRZ(skAz);
+    skT = skM * skP + piv + vec3(0.0, skArm ? iB.w : 0.0, 0.0);
+    skR = skW > 0.5 ? skM * skL : skM;
+} else if (skPt == 0) {
+    skR = skRX(iB.z);
+    skT = skR * (position - piv) + piv + vec3(0.0, iB.w, 0.0);
+}
+objectNormal = skR * objectNormal;`)
+            .replace("#include <begin_vertex>", "vec3 transformed = skT;")
+            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
+    };
+    MAT.customProgramCacheKey = () => "homesCrowdSkin2";
+    return MAT;
+}
+
+const _v = new THREE.Vector3(), _n3 = new THREE.Matrix3(), _c = new THREE.Color(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(),
+    _q = new THREE.Quaternion(), _e = new THREE.Euler(), _one = new THREE.Vector3(1, 1, 1), _I = new THREE.Matrix4();
+const near = (m, eps = 1e-3) => m.elements.every((x, k) => Math.abs(x - _I.elements[k]) < eps);
+
+/** Can this template be skinned here? (its five parts found, each unturned + unscaled in the root's frame) */
+export function skinnable(template) {
+    try { return !!plan(template); } catch (e) { return false; }
+}
+function plan(template) {
+    template.updateMatrixWorld(true);
+    const rootInv = template.matrixWorld.clone().invert(), nodes = {};
+    for (const p in PARTS) {
+        let found = null;
+        template.traverse(o => { if (!found && o.name && o.name.startsWith(p) && o !== template) found = o; });
+        if (!found) return null;
+        // the part's frame relative to the root: a pure translation (lib_people builds them that way)
+        _m.multiplyMatrices(rootInv, found.matrixWorld);
+        const t = new THREE.Vector3().setFromMatrixPosition(_m);
+        _m2.makeTranslation(-t.x, -t.y, -t.z).multiply(_m);
+        if (!near(_m2)) return null;
+        nodes[p] = { node: found, piv: t };
+    }
+    return { rootInv, nodes };
+}
+
+/** Bake a lib_people template for skinning, in its root's frame: { geo (position, normal, color, sp, pv, index), joint,
+ *  nodes ({part: {node, piv}}), tris }. `colors` ({material name: hex}) recolours as it bakes (spawnPerson's colours). */
+export function bakeSkin(template, colors = null) {
+        const P = plan(template);
+        if (!P) throw new Error("bakeSkin: template can't be skinned");
+        const { rootInv, nodes } = P, out = { nodes, joint: {} };
+        const owner = mesh => { let o = mesh; while (o && o !== template) { for (const p in nodes) if (nodes[p].node === o) return p; o = o.parent; } return null; };
+        const list = [];
+        template.traverse(o => { if (o.isMesh) list.push({ mesh: o, p: owner(o), m: rootInv.clone().multiply(o.matrixWorld) }); });
+        // each limb's lowest point (root frame) → its length → the elbow / knee halfway down
+        const low = {};
+        for (const { mesh, p, m } of list) {
+            if (!p || p === "Body") continue;
+            const pos = mesh.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(m); low[p] = Math.min(low[p] ?? 1e9, _v.y); }
+        }
+        out.joint = {};
+        for (const p of ["Arm_L", "Arm_R", "Leg_L", "Leg_R"]) {
+            const len = Math.max(0.05, nodes[p].piv.y - (low[p] ?? nodes[p].piv.y - 0.6));
+            out.joint[p] = { y: -len * (p.startsWith("Arm") ? 0.47 : 0.5), len };   // (relative to the pivot)
+        }
+        // bake: position, normal, color, slot, part, piv, bend
+        let nv = 0, ni = 0;
+        for (const { mesh } of list) { const g = mesh.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+        // (attributes are scarce — WebGL guarantees 16, the instance matrix takes 4: sp = slot, part, bend weight ·
+        //  pv = the limb's pivot + its joint's height below it)
+        const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SP = new Float32Array(nv * 3), PV = new Float32Array(nv * 4);
+        const IDX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+        let ov = 0, oi = 0;
+        for (const { mesh, p, m } of list) {
+            const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
+            const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+            _c.copy(mat.color || _c.set(1, 1, 1));
+            if (colors && colors[mat.name]) _c.set(colors[mat.name]);
+            const slot = SLOT[mat.name] || 0, part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
+            _n3.getNormalMatrix(m);
+            for (let i = 0; i < n; i++) {
+                const k = ov + i;
+                _v.fromBufferAttribute(pos, i).applyMatrix4(m);
+                POS[k * 3] = _v.x; POS[k * 3 + 1] = _v.y; POS[k * 3 + 2] = _v.z;
+                if (J) {   // below the joint follows the lower limb, blended over ±16 % of the limb's length
+                    const rel = _v.y - piv.y, band = J.len * 0.16;
+                    const t = Math.min(1, Math.max(0, (J.y - rel) / (2 * band) + 0.5));
+                    PV[k * 4 + 3] = J.y; SP[k * 3 + 2] = t * t * (3 - 2 * t);
+                }
+                if (piv) { PV[k * 4] = piv.x; PV[k * 4 + 1] = piv.y; PV[k * 4 + 2] = piv.z; }
+                if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
+                COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
+                SP[k * 3] = slot; SP[k * 3 + 1] = part;
+            }
+            if (g.index) for (let j = 0; j < g.index.count; j++) IDX[oi + j] = g.index.getX(j) + ov;
+            else for (let j = 0; j < n; j++) IDX[oi + j] = ov + j;
+            oi += g.index ? g.index.count : n;
+            ov += n;
+        }
+        const geo = out.geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(POS, 3));
+        geo.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(COL, 3));
+        geo.setAttribute("sp", new THREE.BufferAttribute(SP, 3));
+        geo.setAttribute("pv", new THREE.BufferAttribute(PV, 4));
+        geo.setIndex(new THREE.BufferAttribute(IDX, 1));
+        geo.computeBoundingSphere();
+        out.tris = IDX.length / 3;
+        return out;
+}
+
+export class SkinRig {
+    constructor(template, max, { name = "skin" } = {}) {
+        const B = bakeSkin(template);
+        this.max = max;
+        this.skinned = true;
+        this.group = new THREE.Group();
+        this.group.name = "HomesSkin:" + name;
+        const nodes = B.nodes, geo = this.geo = B.geo;
+        this.joint = B.joint;
+
+        this.tris = B.tris;
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
+            const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, a);
+        }
+        const im = this.im = new THREE.InstancedMesh(geo, skinMaterial(), max);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.count = 0;
+        im.name = name + ":skin";
+        this.group.add(im);
+        this.pivR = nodes.Arm_R.piv.clone();
+        this.parts = { skin: { im, geo } };     // (crowd.js reads rig.parts._rest — none here)
+        this.list = [this.parts.skin];
+        this.n = 0;
+        this.owners = new Array(max).fill(null);
+        this.dirtyColor = false;
+    }
+    begin() { this.n = 0; }
+    add(owner, colors) {
+        if (this.n >= this.max) return -1;
+        const i = this.n++;
+        if (this.owners[i] !== owner) {
+            this.owners[i] = owner;
+            if (colors) { const a = this.geo.attributes; a.iTop.setXYZ(i, colors.top.r, colors.top.g, colors.top.b); a.iBot.setXYZ(i, colors.bot.r, colors.bot.g, colors.bot.b); a.iHair.setXYZ(i, colors.hair.r, colors.hair.g, colors.hair.b); }
+            this.dirtyColor = true;
+        }
+        return i;
+    }
+    /** One person: `root` (world) + the angles (radians; crowd.js's poseRig) → the right arm's frame (shoulder, turned, with
+     *  the forearm's bend) for a prop held in the hand. a = { armL, armLz, armR, armRz, legL, legR, bodyX, bodyDy (the arms
+     *  ride it too), kneeL, kneeR, elbowL, elbowR }. */
+    posePerson(i, root, a) {
+        const g = this.geo.attributes;
+        g.iA.setXYZW(i, a.armL || 0, a.armLz || 0, a.armR || 0, a.armRz || 0);
+        g.iB.setXYZW(i, a.legL || 0, a.legR || 0, a.bodyX || 0, a.bodyDy || 0);
+        g.iC.setXYZW(i, a.kneeL || 0, a.kneeR || 0, a.elbowL || 0, a.elbowR || 0);
+        this.im.setMatrixAt(i, root);
+        // the right arm's frame: root · T(shoulder + dy) · R(armR, armRz) · [about the elbow] Rx(−elbowR)
+        const J = this.joint.Arm_R.y;
+        _m.compose(_v.set(this.pivR.x, this.pivR.y + (a.bodyDy || 0), this.pivR.z), _q.setFromEuler(_e.set(a.armR || 0, 0, a.armRz || 0, "XYZ")), _one);
+        _m2.makeTranslation(0, J, 0).multiply(new THREE.Matrix4().makeRotationX(-(a.elbowR || 0))).multiply(new THREE.Matrix4().makeTranslation(0, -J, 0));
+        return _m.premultiply(root).multiply(_m2);
+    }
+    still(i, root) { this.posePerson(i, root, {}); }
+    end() {
+        const im = this.im, g = this.geo.attributes;
+        im.count = this.n; im.visible = this.n > 0;
+        if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = true; }
+        if (this.dirtyColor) { g.iTop.needsUpdate = g.iBot.needsUpdate = g.iHair.needsUpdate = true; this.dirtyColor = false; }
+    }
+    dispose() { this.geo.dispose(); this.im.dispose(); if (this.group.parent) this.group.parent.remove(this.group); }
+}
+
+// ── does it work HERE? (the coordinator: "detect, don't assume — never a black or missing crowd") ──
+// Compiles the skinned material once on a tiny instanced mesh and asks WebGL whether the program linked; any error →
+// false, and crowd.js builds today's Rig. Cached per renderer.
+let works = null;
+export function skinWorks(renderer, camera) {
+    if (works !== null) return works;
+    works = false;
+    try {
+        if (!renderer || !renderer.compile) return works;
+        const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+        g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+        for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
+        const im = new THREE.InstancedMesh(g, skinMaterial(), 1), sc = new THREE.Scene();
+        sc.add(im);
+        renderer.compile(sc, camera || new THREE.PerspectiveCamera());
+        const progs = renderer.properties.get(skinMaterial()).programs;
+        let ok = !!(progs && progs.size);
+        if (progs) for (const p of progs.values()) {
+            p.getUniforms();                                   // (three checks the shaders on first use)
+            if (p.diagnostics && p.diagnostics.runnable === false) ok = false;
+            const gl = renderer.getContext();
+            if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) ok = false;
+        }
+        g.dispose(); im.dispose();
+        works = ok;
+    } catch (e) { console.warn("[homes] skinned crowd off:", e); works = false; }
+    return works;
+}
