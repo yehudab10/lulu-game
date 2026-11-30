@@ -1,6 +1,6 @@
 // features/play — shared plumbing for the playground: the save namespace, a
 // tiny WebAudio synth (chimes, shutter, whoosh, thump), road helpers and the
-// per-frame "world tick" the dreidels / ramps / confetti hang off.
+// per-frame "world tick" the ramps / confetti hang off.
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { store, saveSoon, save3d } from "../../core/save.js";
@@ -11,8 +11,9 @@ export const ID = "play";
 
 /** 3D-only progress (lulu3dSave → f.play). The photo album keeps small JPEG thumbnails. */
 export const SAVE = store(ID, {
-    dreidels: 0,        // lifetime golden dreidels
-    milestones: 0,      // CHAI! rewards earned (every 18)
+    dreidels: 0,        // lifetime golden dreidels (gone from the road since 2026-11-29: kept as history; gelt.js paid them out)
+    milestones: 0,      // CHAI! rewards earned (every 18 — history)
+    gelt: null,         // { done, n, coins, at }: the one-time dreidels → coins payout (gelt.js)
     jumps: 0, bestAir: 0, spins: 0, leapfrogs: 0,
     photos: 0,
     album: [],          // [{ img: "data:image/jpeg…", t, place, filter, frame }] newest first, max ALBUM_MAX
@@ -21,11 +22,11 @@ export const SAVE = store(ID, {
 export const ALBUM_MAX = 6;
 export { saveSoon };
 
-/** Random roadside content (dreidels, ramps, parked trucks) only when the feature is on. */
+/** Random roadside content (ramps, parked trucks, coin patterns) only when the feature is on. */
 export const enabled = () => ctx.enabled(ID);
 
 // Models are part of the driving set pieces (built in chunk:build) → load them at boot.
-registerModels({ play_dreidel: "play_dreidel", play_ramp: "play_ramp" }, { preload: true });
+registerModels({ play_ramp: "play_ramp" }, { preload: true });
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -92,14 +93,14 @@ function noise(dur, vol = 0.2, when = 0, f0 = 1200, f1 = 0, type = "bandpass", q
 
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 export const sfx = {
-    /** Golden dreidel pickup: a little bell that climbs with the streak. */
+    /** A little bell that climbs with a streak (Dina's run). */
     chime(n = 0) {
         const base = 880 * Math.pow(2, PENTA[Math.min(PENTA.length - 1, n)] / 12);
         tone(base, 0.5, "sine", 0.11);
         tone(base * 2.01, 0.32, "sine", 0.045, 0.004);
         tone(base * 1.5, 0.4, "triangle", 0.04, 0.05);
     },
-    /** CHAI! milestone jingle. */
+    /** A happy jingle (the ice-cream truck's tune). */
     jingle() {
         [0, 4, 7, 12, 16].forEach((s, i) => tone(660 * Math.pow(2, s / 12), 0.35, "triangle", 0.09, i * 0.08));
         tone(1320 * Math.pow(2, 7 / 12), 0.8, "sine", 0.06, 0.42);
@@ -149,6 +150,3 @@ export function radialTexture(inner = "rgba(0,0,0,0.55)", outer = "rgba(0,0,0,0)
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
-
-/** Inline SVG of a little gold dreidel (HUD chip, toasts). */
-export const DREIDEL_SVG = `<svg class="pl-dr" viewBox="0 0 24 30" aria-hidden="true"><rect x="10.5" y="0.5" width="3" height="6" rx="1.4" fill="#E0A100"/><rect x="4" y="6" width="16" height="15" rx="3" fill="#FFC233" stroke="#B37400" stroke-width="1.2"/><path d="M5 20.5 L12 29 L19 20.5 Z" fill="#F0A800" stroke="#B37400" stroke-width="1.2" stroke-linejoin="round"/><text x="12" y="17.5" font-size="10" font-weight="700" text-anchor="middle" fill="#2340B8" font-family="Arial, sans-serif">ג</text></svg>`;

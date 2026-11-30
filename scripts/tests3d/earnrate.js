@@ -16,11 +16,22 @@ module.exports = {
     await t.L(`import("./js/core/ctx.js").then(m => {
       window.__road = 0; window.__keen = false;
       m.on("coin", e => { if (e && e.why === "road") window.__road += e.n; });
+      // (both drivers change lanes around a slow car or a wreck in theirs, as any player would — a lane-holding bot used to
+      //  plough into the car ahead, wreck it, and sit pushing the wreck forever: run 46307621685)
+      const dodge = (c, want) => { const L = [1.75, 5.25], cs = c.car.s;
+        const blocked = d => c.traffic.cars.some(o => Math.abs((o.d || 0) - d) < 2.4 && o.s - cs > -4 && o.s - cs < 38 && (o.hit || (o.speed || 0) < 24));
+        if (!blocked(want)) return want;
+        const free = L.filter(l => !blocked(l)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want));
+        return free.length ? free[0] : want; };
       m.hook("hud", () => {
-        const c = __lulu3d.ctx, ap = c.banter.autopilot; if (!ap || !window.__keen) return;
-        let best = null, bs = 1e9;
-        for (const ch of c.world.chunks.values()) for (const k of ch.coins || []) { const ds = k.s - c.car.s; if (!k.taken && ds > 6 && ds < 70 && ds < bs) { bs = ds; best = k; } }
-        if (best) ap.d = best.d;
+        const c = __lulu3d.ctx, ap = c.banter.autopilot; if (!ap) return;
+        let want = 1.75;
+        if (window.__keen) {
+          let best = null, bs = 1e9;
+          for (const ch of c.world.chunks.values()) for (const k of ch.coins || []) { const ds = k.s - c.car.s; if (!k.taken && ds > 6 && ds < 70 && ds < bs) { bs = ds; best = k; } }
+          if (best) want = best.d;
+        }
+        ap.d = dodge(c, want);
       });
       return true;
     })`);
