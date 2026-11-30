@@ -98,6 +98,22 @@ module.exports = {
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
       await checkRoom("🎳 the lanes", 9);
+      // 🎥 walking off mid-shot: the shot lets go at once and the camera glides (no snap), back toward where it was
+      {
+        const u = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === "jukebox"); return { x: u.x, z: u.z }; })()`);
+        await g(`(() => { const r = ${R}, o = r.lulu.obj; o.position.set(${u.x}, 0, ${u.z}); o.rotation.y = -Math.PI / 2; r.vel.set(0, 0, 0); ctx.usables.use(r, r.data.usables.find(x => x.id === "jukebox")); return true; })()`);
+        await framing(); await t.frames(4);
+        await g(`(() => { const r = ${R}; r.lulu.obj.position.x += 1.0; return true; })()`);
+        let jump = 0, on = true, prev = null;
+        for (let i = 0; i < 14; i++) {
+          await t.frames(1);
+          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, on: !!(r.camShot && r.camShot.on) }; })()`);
+          if (process.env.ROOMUSE_DEBUG) console.log("walkoff", JSON.stringify(await g(`(() => { const r = ${R}, S = r.useShot, L = r.lulu.obj.position; return { S: S && { t: S.t, x: S.x, z: S.z }, L: [L.x, L.z], sit: !!r.data.sitting, act: !!r.active, foc: !!r.focusAt, dlg: !!ctx.dialogOpen }; })()`)));
+          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z));
+          prev = c; if (i === 3) on = c.on;
+        }
+        t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);
+      }
       // 🎵 the jukebox: a coin → a radio song becomes the alley's music; another player's pick = the same song here; the
       //    Three Weeks: it rests (no coin, no song)
       const J = `${R}.data.usables.find(u => u.id === "jukebox")`;

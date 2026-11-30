@@ -900,7 +900,7 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   **Inside, the same camera as outside** (stage 1, `features/interiors/engine.js` › ORBIT): every room uses the free
   on-foot rig (`ctx.cam.orbit(obj, { camera: room's camera, clip })` — same yaw / pitch / look settings / stick
   directions, run on boost), clipped to the room's box, its ceiling (`def.ceil`, default 3 m) and its big shell meshes;
-  furniture-sized meshes between the lens and her fade; a chat turns it over her shoulder. `def.cam` is now only a hint;
+  furniture-sized meshes between the lens and her fade; a chat turns it over her shoulder. **The use shot** (ci/roomcam, `useFrame` / `SHOT`): while she uses a usable (`rt.useShot`, set by features/usables, ~2.8 s; let go the moment she steps 0.6 m off) or sits, the camera swings to the side of the room with space and the fewest people and frames her + the thing (a seat: from in front, 3/4), ≥ 2.3 m back where there's room; the player's own look always wins; afterwards it eases back. A person ≤ ~1.15 m from the lens or on the line to her fades (`fadePeople`, `PEOPLE_FADE`); her own line's bubble keeps its normal size (`fx.js` › `cap`). A usable merged into a room's kit gets an empty anchor `obj` so the shot knows where it is. `def.cam` is now only a hint;
   `def.cam.fixed: true` (and any `rt.mode` mini-game) keeps the old from-above follow. **No cut** (stage 2): a spot with
   `walkIn: { id, n? }` (id = its interior) is entered by walking into the doorway — the room was warmed from ~24 m; not
   ready → the handle rattles; ready → the swap happens on that frame, no dissolve (`ctx.foot.walkingIn`). Inside, walking

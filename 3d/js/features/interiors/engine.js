@@ -1022,8 +1022,10 @@ export class Room {
      *  its own framing. → { dist, piv } or null. */
     useFrame(dt) {
         const F = ctx.cam.free, C = this.camShot || (this.camShot = { on: false, back: 0 });
-        const S = this.useShot;
+        const S = this.useShot, L0 = this.lulu.obj.position;
         if (S && S.t > 0) S.t -= dt;
+        // (she walked off from the thing: the shot lets go now — it never steers the camera while she's on her way)
+        if (S && S.t > 0) { if (S.x == null) { S.x = L0.x; S.z = L0.z; } else if (Math.hypot(L0.x - S.x, L0.z - S.z) > 0.6) S.t = 0; }
         const sit = this.data.sitting || null;
         const u = sit || (S && S.t > 0 ? S.u : null);
         if (!u || this.active || this.focusAt || ctx.dialogOpen || this.mode) {
@@ -1066,7 +1068,10 @@ export class Room {
                     if (!o || !o.visible) continue;
                     const px = o.position.x - cx, pz = o.position.z - cz, sx = L.x - cx, sz = L.z - cz, S2 = sx * sx + sz * sz || 1;
                     const t = Math.max(0, Math.min(1, (px * sx + pz * sz) / S2));
-                    if (Math.hypot(px, pz) < 1.2 || (t < 0.85 && Math.hypot(px - sx * t, pz - sz * t) < 0.45)) n++;
+                    const dl = Math.hypot(px, pz);
+                    // (in the lens / on the line to her: a full mark; big in a corner of the picture — under 2 m: half)
+                    if (dl < 1.2 || (t < 0.85 && Math.hypot(px - sx * t, pz - sz * t) < 0.45)) n++;
+                    else if (dl < 2.0) n += 0.5;
                 }
                 return n;
             };
