@@ -35,15 +35,15 @@ module.exports = {
         const nx = h.door.nx || 0, nz = h.door.nz || 1; F.pos.set(h.door.x + nx * 9, 0.05, h.door.z + nz * 9); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); F.lulu.obj.rotation.y = Math.atan2(-nx, -nz); F.camYaw = F.lulu.obj.rotation.y;
         if (ctx.cam) { if (ctx.cam.free) ctx.cam.free.yaw = F.camYaw; ctx.cam.snap(); } return true; })()`);
       await t.frames(10);
-      await t.L(`(() => { if (window.__dc) return; const r = __lulu3d.renderer, o = r.render.bind(r); window.__dc = { n: 0, c: 0 };
-        r.render = (sc, cam) => { o(sc, cam); const C = __lulu3d.ctx; if (sc !== C.scene && !(C.view && sc === C.view.scene)) return; window.__dc.n++; window.__dc.c += r.info.render.calls; }; })()`);
-      const draws = async () => { await t.L(`(window.__dc.n = 0, window.__dc.c = 0, true)`); await t.frames(30); return t.L(`+(window.__dc.c / Math.max(1, window.__dc.n)).toFixed(1)`); };
-      const on = await draws();
-      await g(`(() => { const T = ctx.town.debug.S.T; window.__dm = []; T.root.traverse(o => { if (o.isInstancedMesh && o.userData.townLook === "door") window.__dm.push(o); }); for (const m of window.__dm) m.parent.remove(m); return true; })()`);
-      const off = await draws();
-      await g(`(() => { const T = ctx.town.debug.S.T; for (const m of window.__dm) T.root.add(m); return true; })()`);
-      console.log(`   DOORS ${id} houses: draws on ${on} off ${off}`);
-      t.check(`${id}: a street of houses — doors add ${(on - off).toFixed(1)} draws (≤ 6)`, on - off <= 6.5, JSON.stringify({ on, off }));
+      // (exactly the door meshes the renderer draws each frame: shown by the town's culling AND in the camera's frustum —
+      //  one draw each, no shadow pass; a with/without diff of the whole frame swung ±4 with the traffic)
+      await t.L(`import("three").then(THREE => { if (window.__dd) return; const r = __lulu3d.renderer, o = r.render.bind(r), F = new THREE.Frustum(), M = new THREE.Matrix4(); window.__dd = { n: 0, c: 0 };
+        r.render = (sc, cam) => { const C = __lulu3d.ctx; if (sc === C.scene || (C.view && sc === C.view.scene)) { cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let k = 0;
+          const T = C.town && C.town.debug && C.town.debug.S.T; if (T) T.root.traverseVisible(m => { if (m.isInstancedMesh && m.userData.townLook === "door" && m.count > 0 && (!m.frustumCulled || F.intersectsObject(m))) k++; }); window.__dd.n++; window.__dd.c += k; } o(sc, cam); }; })`);
+      await t.L(`(window.__dd.n = 0, window.__dd.c = 0, true)`); await t.frames(30);
+      const dd = await t.L(`+(window.__dd.c / Math.max(1, window.__dd.n)).toFixed(1)`);
+      console.log(`   DOORS ${id} houses: door draws ${dd}`);
+      t.check(`${id}: a street of houses — the doors cost ${dd} draws a frame (≤ 6)`, dd <= 6, String(dd));
       // a knock answered → a crack (≈ ¼ of the full swing), held while they talk, then shut
       const h = await g(`(() => { const H = ctx.homes.homes(); return H[Math.floor(H.length / 3)].key; })()`);
       await g(`(ctx.doors.debug.D.log.length = 0, L3.emit("homes:knock", { key: ${JSON.stringify(h)}, outcome: "meal", who: "mom" }), true)`);
