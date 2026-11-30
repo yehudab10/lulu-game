@@ -53,8 +53,12 @@ async function body(t, pages) {
 
   // ── ACROSS: both below 0, side by side, driving up through it ──
   await g(HOLD); await B.game(HOLD);
-  await g(PLACE(-120, 1.75)); await B.game(PLACE(-100, 5.25));
-  await A.frames(10); await B.frames(10);
+  // (a join's "beside her friend" teleport can land a moment after this on a slow box: place again until both are below 0)
+  for (let i = 0; i < 8; i++) {
+    await g(PLACE(-120, 1.75)); await B.game(PLACE(-100, 5.25));
+    await A.frames(20); await B.frames(20);
+    if ((await g(`ctx.car.s`)) < -60 && (await B.game(`ctx.car.s`)) < -60) break;
+  }
   for (const [P, o] of [[B, uA], [A, uB]]) if (!await P.until(`(rc => !!rc && rc.shown)(ctx.party.remoteCar(${JSON.stringify(o)}))`, `${P.label} draws her friend below 0`, 60000)) return;
   await B.game(`(ctx.party.remoteCar(${JSON.stringify(uA)}).trace = [], true)`);
   await g(`(ctx.party.remoteCar(${JSON.stringify(uB)}).trace = [], true)`);
