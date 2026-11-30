@@ -85,7 +85,7 @@ async function body(t, pages) {
   //  and pushes her out of it)
   const nextToA = async () => {
     const pa = await A.game(`({ x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h })`);
-    for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1], [0, 3.1]]) {
+    for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1], [0, 3.1], [-2.2, -1.6], [2.2, -1.6], [-2.2, 1.6], [2.2, 1.6], [-2.9, 0], [2.9, 0]]) {
       await B.game(`(() => { const F = ctx.foot.debug.F, h = ${pa.h}, c = Math.cos(h), s = Math.sin(h); F.pos.set(${pa.x} + c * ${ox} + s * ${oz}, 0.05, ${pa.z} - s * ${ox} + c * ${oz}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
       await B.frames(8);
       const d = await B.game(`Math.hypot(ctx.foot.pos.x - ${pa.x}, ctx.foot.pos.z - ${pa.z})`);
