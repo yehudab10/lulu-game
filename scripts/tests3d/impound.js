@@ -155,6 +155,7 @@ module.exports = {
       const c0 = await coins();
       await press(`!!${D}.BR.run`);
       t.check("she squeezes in (the guard + the camera are on duty)", await g(`!!${D}.BR.run && !!${D}.BR.fanG`));
+      await t.until(`!!${DU}.BR.run && !${DU}.BR.run.sq`, "…under the panel (the squeeze takes a second)", 6000);
       // unseen: straight to her car, ✋ hotwire
       await g(`(${D}.BR.force.seen = false, (() => { const car = ctx.civic.impound.car().position, R = ${D}.BR.run; R.x = car.x + 1.4; R.z = car.z; return true; })())`);
       await t.frames(4);

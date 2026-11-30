@@ -21,7 +21,7 @@
 //  Everyone sees the same world: party traffic is a pure function of the
 //  party seed + clock (traffic.js), random features are switched off for the
 //  session (ctx.enabled → false for them), billboards are placed from the
-//  party seed, ramps + dreidels are already seeded per chunk.
+//  party seed, ramps + play's coin patterns are already seeded per chunk.
 //
 //  Everything you can do alone works too, PERSONAL to each player: walking (foot), the
 //  interiors, the law (her own cops, jail, court), carjacking + bailing out, every ride's
@@ -48,8 +48,7 @@ import * as H from "../../hud.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
-import { signTexture, lapWorld, LAP } from "../../world.js";
-import { models, instanced } from "../../models.js";
+import { signTexture, lapWorld, LAP, coinParts } from "../../world.js";
 import * as NET from "./net.js";
 import { N, clock } from "./net.js";
 import * as R from "./remote.js";
@@ -70,7 +69,7 @@ const TRIP_GRACE = 150000;           // ms after the first arrival before the tr
 const ACTS = {
     trip: { emoji: "🏡", name: "Road Trip", blurb: "Convoy to Bubbe's together", go: "Convoy to Bubbe's house!" },
     race: { emoji: "🏁", name: "Race", blurb: "Grid start · 2.5 km to the flag", go: "First to the flag wins!" },
-    dash: { emoji: "✨", name: "Dreidel Dash", blurb: "75 s · grab the most golden dreidels", go: "Grab the golden dreidels!" },
+    dash: { emoji: "🪙", name: "Gelt Dash", blurb: "75 s · grab the most golden gelt", go: "Grab the golden gelt!" },
     tag: { emoji: "🚓", name: "Cop Tag", blurb: "Bump to tag · least time as cop wins", go: "Don't get caught!" },
 };
 const ORDER = ["trip", "race", "dash", "tag"];
@@ -768,11 +767,10 @@ on("chunk:build", ({ chunk }) => {
     if (p) { try { ctx.banter.billboardAt(chunk, p.s, p.side, p.id); } catch (e) { console.error("[party] billboard", e); } }
 });
 
-// ── shared pickups: a coin / golden dreidel a friend grabs is gone for everyone ──
-// Coins + dreidels are seeded per chunk, so "chunk k, coin i" names the same coin on
-// every screen. New takes go out as one ephemeral broadcast; late chunks catch up on build.
+// ── shared pickups: a coin a friend grabs is gone for everyone ──
+// Coins are seeded per chunk (the scenery's trails + play's patterns, in a fixed order), so "chunk k, coin i" names the
+// same coin on every screen. New takes go out as one ephemeral broadcast; late chunks catch up on build.
 const PK = { seen: new Set(), out: [] };
-const dreidelKey = dr => "g" + dr.k + ":" + Math.round(dr.s * 10) + ":" + Math.round(dr.d * 10);
 function scanPickups() {
     const car = ctx.car, out = PK.out;
     out.length = 0;
@@ -787,27 +785,17 @@ function scanPickups() {
             if (!PK.seen.has(key)) { PK.seen.add(key); out.push(key); }
         }
     }
-    const dl = ctx.play && ctx.play.debug && ctx.play.debug.dreidels;
-    if (dl) for (const dr of dl) {
-        if (!dr.taken || dr._pk || dr.k < 0) continue;
-        dr._pk = true;
-        const key = dreidelKey(dr);
-        if (!PK.seen.has(key)) { PK.seen.add(key); out.push(key); }
-    }
     if (out.length) NET.broadcast("k", ...out);
 }
 function applyPickup(key) {
     if (key[0] === "c") {
         const j = key.indexOf(":"), ch = ctx.world.chunks.get(+key.slice(1, j)), c = ch && ch.coins[+key.slice(j + 1)];
         if (c && !c.taken) { c.taken = true; c._pk = true; }
-    } else if (key[0] === "g") {
-        const dl = ctx.play && ctx.play.debug && ctx.play.debug.dreidels;
-        if (dl) for (const dr of dl) if (!dr.taken && dreidelKey(dr) === key) { dr.taken = true; dr._pk = true; dr.pop = 0.25; }
     }
 }
 function reapplyPickups(k) {
-    const pc = "c" + k + ":", pg = "g" + k + ":";
-    for (const key of PK.seen) if (k == null || key.startsWith(pc) || key.startsWith(pg)) applyPickup(key);
+    const pc = "c" + k + ":";
+    for (const key of PK.seen) if (k == null || key.startsWith(pc)) applyPickup(key);
 }
 on("party:bc", ({ k, a }) => {
     if (k !== "k" || !inPartyRun()) return;
@@ -1006,7 +994,7 @@ on("state", ({ from, to }) => {
         reapplyPickups(null);
         sparkle(c.pos.x, c.pos.z);
         setState(P.me.finished || P.me.arrived ? "partyWait" : "playing");
-        H.toast("🎉 Back with the party!", "pink");
+        H.toast("👯 Back with your friends!", "pink");
         return;
     }
     if (to === "intro" && P.respawn && N.want) {
@@ -1257,7 +1245,7 @@ function bonks(dt) {
 function sparkle(x, z) { if (ctx.car && ctx.car.fx) ctx.car.fx.burst(x, 1.2, z, 26, 4, [1, 0.85, 1], 0.6, 0.9); }
 R.setPoof(sparkle);
 
-// ── Dreidel Dash + Cop Tag ───────────────────────────────────────────────
+// ── 🪙 Gelt Dash + Cop Tag ───────────────────────────────────────────────
 function scoreRows(A) {
     const rows = (A.ps || []).filter(u => u === N.uid || N.players.has(u)).map(u => ({ uid: u, name: displayName(u), sk: skinOf(u), me: u === N.uid, cop: A.k === "tag" && A.cop === u, n: 0 }));
     if (A.k === "dash") { for (const i in A.got || {}) { const r = rows.find(x => x.uid === A.got[i]); if (r) r.n++; } rows.sort((a, b) => b.n - a.n); }
@@ -1268,10 +1256,11 @@ function scoreRows(A) {
     return rows;
 }
 
-// the golden dreidels: seeded spots (same everywhere), one instanced mesh, the host says who got each
+// the golden gelt: seeded spots (same everywhere), one instanced mesh of road coins, the host says who got each
+// (it was "Dreidel Dash" with golden dreidels until 2026-11-29 — same rules, same spots, same "dash" id on the wire)
 const DASH = { inst: null, spots: [], id: -1, m: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), sc: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), pop: [] };
 function dashSetup(A) {
-    if (DASH.inst) { DASH.inst.group.removeFromParent(); DASH.inst.dispose(); DASH.inst = null; }
+    if (DASH.inst) { DASH.inst.removeFromParent(); DASH.inst.dispose(); DASH.inst = null; }
     DASH.spots.length = 0; DASH.id = -1;
     if (!A) return;
     DASH.id = A.id;
@@ -1283,12 +1272,13 @@ function dashSetup(A) {
     }
     const road = ctx.world.road;
     for (const sp of DASH.spots) { const p = road.point(sp.s, sp.d, {}); sp.x = p.x; sp.z = p.z; }
-    if (models.play_dreidel) {
-        DASH.inst = instanced(models.play_dreidel, DASH_N, []);
-        DASH.inst.finish();
-        for (const im of DASH.inst.group.children) im.frustumCulled = false;   // spread over 2 km: no stale bounding sphere
-        ctx.scene.add(DASH.inst.group);
-    }
+    const C = coinParts();
+    DASH.inst = new THREE.InstancedMesh(C.geo, C.mat, DASH_N);
+    DASH.inst.name = "partyGelt";
+    DASH.inst.castShadow = true;
+    DASH.inst.frustumCulled = false;      // spread over 2 km: no stale bounding sphere
+    DASH.inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    ctx.scene.add(DASH.inst);
     DASH.pop = new Array(DASH_N).fill(0);
 }
 function dashTaken(i) { const A = N.A; return (A.got && A.got[i] != null) || !!(P.me.pend && P.me.pend[i]); }
@@ -1309,18 +1299,18 @@ function dashClaims() {
 }
 function dashTick(dt) {
     const A = N.A;
-    if (!DASH.inst || A.k !== "dash" || A.id !== DASH.id || ctx.view) { if (DASH.inst) DASH.inst.group.visible = false; return; }
-    DASH.inst.group.visible = true;
+    if (!DASH.inst || A.k !== "dash" || A.id !== DASH.id || ctx.view) { if (DASH.inst) DASH.inst.visible = false; return; }
+    DASH.inst.visible = true;
     const t = ctx.time;
     for (let i = 0; i < DASH.spots.length; i++) {
         const sp = DASH.spots[i];
         let sc = 1;
         if (dashTaken(i)) { DASH.pop[i] = Math.max(0, DASH.pop[i] - dt); sc = DASH.pop[i] > 0 ? 1 + (0.35 - DASH.pop[i]) * 2 : 0; }
         DASH.q.setFromAxisAngle(DASH.up, t * 4 + i);
-        DASH.m.compose(DASH.v.set(sp.x, 0.9 + Math.sin(t * 3 + i) * 0.18, sp.z), DASH.q, DASH.sc.setScalar(sc * 1.6));
-        DASH.inst.set(i, DASH.m);
+        DASH.m.compose(DASH.v.set(sp.x, 1.05 + Math.sin(t * 3 + i) * 0.18, sp.z), DASH.q, DASH.sc.setScalar(sc * 1.6));
+        DASH.inst.setMatrixAt(i, DASH.m);
     }
-    for (const im of DASH.inst.group.children) im.instanceMatrix.needsUpdate = true;
+    DASH.inst.instanceMatrix.needsUpdate = true;
     // someone else got one I was going for
     if (A.got) for (const i in P.me.pend) if (A.got[i] != null && A.got[i] !== N.uid) { delete P.me.pend[i]; H.toast(`⚡ ${displayName(A.got[i])} got it first!`, ""); }
 }
@@ -1384,10 +1374,10 @@ hook("hud", dt => {
         const left = Math.max(0, (A.t0 + A.dur - clock()) / 1000);
         const clockTxt = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
         const rows = scoreRows(A);
-        const board = `<div class="t">${ACTS[A.k].emoji} ${A.k === "dash" ? "DREIDELS" : "TIME AS COP"}</div>` + rows.map(r => `<div class="r${r.me ? " me" : ""}"><i style="background:${R.skinHex(r.sk)}"></i><span class="n">${r.cop ? "🚓 " : ""}${U.esc(r.name)}</span><span class="v">${A.k === "dash" ? "✨ " + r.n : Math.round(r.n / 1000) + "s"}</span></div>`).join("");
+        const board = `<div class="t">${ACTS[A.k].emoji} ${A.k === "dash" ? "GELT" : "TIME AS COP"}</div>` + rows.map(r => `<div class="r${r.me ? " me" : ""}"><i style="background:${R.skinHex(r.sk)}"></i><span class="n">${r.cop ? "🚓 " : ""}${U.esc(r.name)}</span><span class="v">${A.k === "dash" ? "🪙 " + r.n : Math.round(r.n / 1000) + "s"}</span></div>`).join("");
         let chip = "", cls = "";
         if (ctx.state === "partyGrid") chip = "";
-        else if (A.k === "dash") { const me = rows.find(r => r.me); chip = `✨ You've got <b>${me ? me.n : 0}</b>${left < 10 ? ` · ${clockTxt}!` : ""}`; cls = "gold"; }
+        else if (A.k === "dash") { const me = rows.find(r => r.me); chip = `🪙 You've got <b>${me ? me.n : 0}</b>${left < 10 ? ` · ${clockTxt}!` : ""}`; cls = "gold"; }
         else if (A.cop === N.uid) { chip = clock() < A.guard ? `🚓 YOU'RE THE COP! (head start…)` : `🚓 YOU'RE THE COP! Bump a friend`; cls = "pink"; }
         else { chip = `🚓 Avoid ${U.esc(displayName(A.cop))}!`; cls = ""; }
         U.hud(board, chip, cls);
@@ -1597,7 +1587,7 @@ function resultRows(A) {
     }
     if (A.k === "dash" || A.k === "tag") {
         const rows = scoreRows(A);
-        return rows.map((r, i) => Object.assign(r, { place: i, t: 1, val: A.k === "dash" ? `✨ ${r.n}` : `🚓 ${Math.round(r.n / 1000)}s as cop` }));
+        return rows.map((r, i) => Object.assign(r, { place: i, t: 1, val: A.k === "dash" ? `🪙 ${r.n}` : `🚓 ${Math.round(r.n / 1000)}s as cop` }));
     }
     const arr = A.arr || {};
     const rows = (A.ps || []).map(u => ({ uid: u, name: displayName(u), sk: skinOf(u), me: u === N.uid, t: arr[u] ? arr[u][0] - A.t0 : null, coins: arr[u] ? arr[u][1] : 0 }));
@@ -1617,7 +1607,7 @@ function renderResults(force) {
     const title = A.k === "trip" ? (all ? "🏡 Everyone made it to Bubbe's!" : "🏡 At Bubbe's house!")
         : A.k === "race" && !(rows[0] && rows[0].t != null) ? "🏁 Race over!"
         : won ? `🏆 You win${A.k === "race" ? " the race" : ""}!` : `${ACTS[A.k].emoji} ${rows[0] ? U.esc(rows[0].name) : ""} wins!`;
-    const sub = A.k === "race" ? "Party race · 2.5 km" : A.k === "dash" ? "Dreidel Dash · most golden dreidels" : A.k === "tag" ? "Cop Tag · least time as the cop" : `"Come in, come in — the cholent's hot!" — Bubbe 👵`;
+    const sub = A.k === "race" ? "Party race · 2.5 km" : A.k === "dash" ? "Gelt Dash · most golden gelt" : A.k === "tag" ? "Cop Tag · least time as the cop" : `"Come in, come in — the cholent's hot!" — Bubbe 👵`;
     const list = `<div class="pt-res">${rows.map(r => `<div class="${r.me ? "me" : ""}"><b>${A.k !== "trip" && r.t != null ? (medal[r.place] || r.place + 1) : A.k === "trip" && r.t != null ? r.place + 1 : "·"}</b><span class="n"><i style="background:${R.skinHex(r.sk)}"></i>${U.esc(r.name)}${r.me ? " (you)" : ""}</span><span class="t">${r.val}</span></div>`).join("")}</div>`;
     const html = `<h2>${title}</h2><p class="pt-sub">${sub}</p>${list}${N.isHost ? "" : `<div class="pt-status">👑 ${U.esc(displayName(N.host))} picks what's next…</div>`}`;
     const btns = [];
@@ -2099,7 +2089,7 @@ function frame() {
         if (P.lightPending && openRun() && N.A && N.A.id === P.lightPending.id) lightEnter(P.lightPending);
         // full? (the host's roster has no room for us)
         if (N.connected && N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid) && performance.now() - N.connectedAt > 4000) {
-            leave(); H.toast("😕 That party is full (8 friends max)", "red"); return;
+            leave(); H.toast("😕 Too many friends there already (8 max)", "red"); return;
         }
         onRoad = !ctx.view && N.A.k !== "lobby";
         R.updateCars(dt, showCar, decorate, frameOf);
@@ -2161,6 +2151,10 @@ function autoJoin() {
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
 on("party:host", e => {
     if (!N.want) return;
+    // (playing together in the world, who leads changes nothing a player can see — no "host" toasts; a race / Road Trip
+    //  still says who runs the lobby)
+    const roamNow = N.A && N.A.k === "roam";
+    if (roamNow) { if (ctx.state === "partyResults") renderResults(true); return; }
     if (e && e.me && !e.fresh) H.toast("👑 You're the host now!", "gold");
     else if (e && e.host && !e.me && N.everConnected && performance.now() - N.connectedAt > 3000) H.toast(`👑 ${displayName(e.host)} is the host now`, "");
     if (ctx.state === "partyResults") renderResults(true);

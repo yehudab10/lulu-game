@@ -7,11 +7,30 @@ export const FEE = { normal: 120, first: 60 };
 export const TUNE = {
     lot: { half: 5.6 },                     // m: the lot's walkable half-size inside the fence (the model is 12 × 12)
     sneak: 2.2, run: 3.6,                   // m/s inside (a stick, the run button)
-    hotwire: 2.2,                           // s at her car, unseen
-    guard: { r: 7.5, deg: 70, turn: [3.2, 5.5], walk: 1.1, awakeR: 9.5, awakeDeg: 95 },
-    cam: { r: 9, deg: 40, sweep: 0.55, arc: 1.2 },
-    seeFill: 1.6, seeDrain: 0.9,            // the "?" meter: s of being seen to fill (× the inverse), drain per s
+    hotwire: 3.0,                           // s at her car (ci/impoundfix: long enough that WHEN matters)
+    // (ci/impoundfix — "the guard sees me right away": the old cones (7.5 m × 70°, the camera 9 m) covered most of a 12 × 12
+    //  lot, and "extra awake" (9.5 m × 95°, sweeping) almost all of it; drawn UNDER the asphalt, so she couldn't see them)
+    guard: { r: 5.5, deg: 60, walk: 1.0, awakeR: 6.5, awakeDeg: 75,
+        aisle: 0.3, left: -4.2, right: 3.4,     // his beat: the aisle in front of the cars (f), from the left end to the booth
+        lookL: 2.6, lookR: 1.6, snack: 5.5 },   // s: a look toward the front at the left end, at the right end, his sandwich at the booth
+    cam: { r: 7, deg: 34, sweep: 0.45, arc: 1.0 },
+    fanY: 0.11,                             // m: the light on the ground (above the asphalt — it's 0.06 thick)
+    hide: { car: 1.05, crouchR: 2.3, crouchSee: 0.75 },   // a parked car blocks the light (its circles' r); hugging one (≤ crouchR, not running) she crouches → seen only at × crouchSee range
+    booth: { f: 3.6, u: 4.55 },             // Bruno's booth: inside, by the front-right corner
+    meterY: 2.25,                           // m: the "?" meter over her head
+    // ── more ways out (ci/impoundfix batch 2 — the owner: "what are all the ways to get the car once inside?") ──
+    tries: 3,                               // break-ins a REAL day (was one) — then the panel's zip-tied till tomorrow
+    sandwich: { reach: 1.3, search: 12 },   // 🥪 move Bruno's sandwich off the sill → his next break he goes LOOKING (s), light on the right side
+    fuse: { f: 5.25, u: -2.6, reach: 1.15, off: 20, cool: 20 },   // ⚡ the camera's fuse box (inside the front fence, left of the gate): off for `off` s, then it reboots
+    keys: { reach: 1.25, far: 0.5 },        // 🔑 the keys on the booth's hook: only when Bruno's on the far (left) half (his u < far)
+    drive: { dur: 4.2 },                    // s: she drives her car out through the gate, which slides open
+    seeFill: 1.0, seeDrain: 0.9,            // the "?" meter: s of being seen to fill (× the inverse), drain per s
     lookLife: 25,                           // s a guard's ⚠️ look stays live (a second spot = the chase)
+    // 🔩 the loose panel (ci/impoundfix — the owner: "there was no visual opening… I had to just walk close to it")
+    panel: { u: -4.3, w: 1.4, h: 1.75, bend: 0.32, sway: 0.07, swayHz: 1.6, reach: 3.0, creakR: 9, creakEvery: 3.2 },
+    squeeze: 1.0,                           // s to lift the panel and squeeze under (in or out) — an animation, not a teleport
+    grace: 2.5,                             // s after squeezing in when nothing can see her (she gets her bearings)
+    view: { back: 5.5, up: 9.5, ease: 3 },        // the camera inside: high over the front fence, the whole lot in view
 };
 
 export const CHARGE = {
@@ -29,6 +48,7 @@ export const CHARGE = {
 export const L = {
     // the chip on the objective line (the lowest priority)
     chip: "🚗 Your car is impounded", chipSub: "City Hall or {where} · {fee} 💰",
+    panelHint: "…or there's a loose panel in the fence",
     chipReady: "🚗 Release slip ✓", chipReadySub: "go to the impound gate",
     // the gate
     gateLabel: "🚗 YOUR CAR (IMPOUNDED)", gateReady: "🧾 SHOW THE RELEASE — get your car",
@@ -53,6 +73,15 @@ export const L = {
     look: ["HEY! …huh. Must've been a raccoon.", "Who's there?! …I've got a flashlight and I'm not afraid to point it!"],
     caught: "HEY! THAT'S A POLICE IMPOUND! …and that's YOUR car, isn't it. STOP!",
     clean: "🚗 Got her car back — no fee, no witnesses",
+    // batch 2: the new ways (a secret — the What's new note only hints)
+    zipTied: "(the panel's zip-tied now… Bruno's onto me. Tomorrow.)",
+    sandwichTake: "🥪 Hide Bruno's sandwich", sandwichHid: ["(sorry, Bruno. It's for a good cause.)", "(rye. Corned beef. Respect.)"],
+    sandwichWhere: ["Where's my SANDWICH?!", "Who took my corned beef?! Show yourself!", "My sandwich… it had PICKLES…"],
+    sandwichFound: ["THERE you are. Come to papa.", "Found it. Nobody saw that."],
+    fuseFlip: "⚡ Flip the camera's fuse", fuseOff: ["(*click* …nighty-night, camera.)", "(*click* — and darkness.)"],
+    fuseBack: "*bzzt* …CAMERA REBOOTING…", fuseWait: "⚡ the fuse is warm — give it a minute",
+    keysGrab: "🔑 Grab the keys off the hook", keysGot: ["(keys! Bruno, you sweet, trusting man.)", "(jingle… shh. SHH.)"], keysFar: "🔑 the keys — when Bruno's at the far end",
+    driveOut: "🔑 DRIVE OUT — the gate opens", drove: ["Bye, Bruno! Enjoy your sandwich!", "Thanks for keeping her warm!"],
     out: ["Come to mama.", "Nobody saw that. Right? RIGHT?"],
 };
 

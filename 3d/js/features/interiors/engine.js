@@ -553,9 +553,12 @@ export class Room {
 
     // ── leaving ──
     async askLeave() {
+        if (this.asking || this.leaving || this.disposed) return;
+        this.asking = true;
         this.busy = true;
-        const i = await this.choose(this.def.name, "Head back outside?", [`🚪 Leave ${this.def.short || ""}`.trim(), "💬 Stay a bit"], { emoji: this.def.emoji });
-        this.busy = false;
+        let i = 1;
+        try { i = await this.choose(this.def.name, "Head back outside?", [`🚪 Leave ${this.def.short || ""}`.trim(), "💬 Stay a bit"], { emoji: this.def.emoji }); }
+        finally { this.asking = false; this.busy = !!this.active; }      // (a ✋ still running keeps the room busy)
         if (i === 0) this.leave();
     }
     async leave() {
@@ -653,7 +656,9 @@ export class Room {
         if (free) {
             if (P.back) this.askLeave();
             else if ((P.interact || P.confirm) && this.near) this.use(this.near);
-        }
+        } else if (P.back && !ctx.dialogOpen && !this.mode && !this.leaving && !this.asking) this.askLeave();
+        // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
+        //  safe's dial) takes B itself and closes, and the next B asks)
         H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;

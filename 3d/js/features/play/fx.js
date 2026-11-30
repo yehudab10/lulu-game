@@ -1,5 +1,5 @@
 // features/play — effects: a pooled confetti burst (one InstancedMesh of
-// tumbling paper bits) and the sparkle point-cloud shader the dreidels use.
+// tumbling paper bits) and a sparkle point-cloud shader.
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 
