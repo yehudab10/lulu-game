@@ -32,7 +32,7 @@ import { CONTACT_EXTRAS } from "../cityhall/pay.js";
 import { ID, FEE, CHARGE, AID, L, TOW, TL, TUNE } from "./data.js";
 import { registerTow, registerShow, SHOW, shareAt } from "./tow.js";
 import { BRG, bringTick, cancelBring, land, stage, dropSpot } from "./bring.js";
-import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi } from "./breakin.js";
+import { BR, breakTick, breakReset, panelSpot, startBreakIn, breakApi, rollGate } from "./breakin.js";
 import { TOW_FEE, L as CL } from "../cars/data.js";
 import { SKINS } from "../../car.js";
 import { lapPlaces } from "../world/lapmap.js";
@@ -181,6 +181,7 @@ export function release(how) {
     c.place(k.x, k.z, k.h); c.s = k.s; c.d = k.d; c.vx = c.vz = 0; if ("vF" in c) c.vF = 0;
     const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;     // ("keys": breakin.js hops her straight in)
     IM.held = null; IM.released = false;
+    if (how !== "breakin" && how !== "keys") { try { rollGate(); } catch (e) { console.error("[impound] gate", e); } }    // (🎞️ the gate rolls open + shut; a break-in drives it itself)
     if (SAVE.slip) { SAVE.slip = null; saveSoon(); }
     if (SAVE.bring) { SAVE.bring = null; cancelBring(); }      // (Tuvia was on his way: she collected it herself after all)
     log("release", { how, ok });
