@@ -5,18 +5,21 @@
 // upgrades + the looks at her keys (two presses), and nothing ever below zero.
 module.exports = {
   name: "shops2orders",
-  viewport: { width: 1280, height: 720 },
+  viewport: { width: 844, height: 390 },     // (phone-sized: the owner's pictures)
   query: "&enable=world,foot,day,town,decor,cityhall,places,parking,onegame,exits,homes,playershops,shul,yeshiva,family",
   save2d: { totalCoins: 20000 },
   async run(t) {
     const g = t.game, P = "ctx.playershops", OR = "ctx.playershops.orders";
     const coins = () => g(`L3.wallet.coins`);
+    // (the owner's pictures: a camera placed by hand for one shot — from (x, y, z) at her)
+    const aim = async (fromJs) => { await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`); await g(`(window.__camAt = ${fromJs}, true)`); };
+    const unaim = () => g(`(window.__camAt = null, true)`);
     const step = async (name, fn) => { try { await fn(); } catch (e) { t.check(`${name}: no exception`, false, String(e && e.stack || e).slice(0, 300)); } };
     await g(`L3.setState("title")`);
     await t.frames(10);
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.id === "midwood"`, "home in Midwood", 60000)) return;
-    await g(`(${P}.debug.clear(), true)`);
+    await g(`(${P}.debug.clear(), ctx.traffic && (ctx.traffic.config.enabled = false, ctx.traffic.clear()), true)`);     // (a clear kerb for the pictures)
     await t.frames(30);
     // a Thursday, 11 am (not Shabbos, not a holiday): a kugel shop in Midwood, 30 kugel in the back
     await g(`(Object.assign(${OR}.debug.OF.force, { date: "2026-12-03T11:00:00", hour: 11, holy: false, wedding: false, stall: false, carNear: true }), true)`);
@@ -83,6 +86,17 @@ module.exports = {
       await t.frames(10);
       const lab = await g(`((ctx.foot.debug.interactables() || {}).label || "")`);
       t.check(`✋ DELIVER — KIDDUSH ROOM — DELIVERIES (${lab})`, /KIDDUSH ROOM/.test(lab), lab);
+      // (a picture: she carries the trays to the kiddush room's side door — stepped back a few metres, at human pace)
+      await g(`(() => { const F = ctx.foot.debug.F, T = ${OR}.target(), s = ctx.town.spot("shul"); F.pos.set(T.x + s.nx * 3.2 - s.ux * 1.5, 0.05, T.z + s.nz * 3.2 - s.uz * 1.5); ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(T.x - F.pos.x, T.z - F.pos.z); F.h = ctx.foot.obj.rotation.y; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+      await t.frames(40);
+      t.check("🍽️ she carries the trays (on her own screen too)", await g(`!!${OR}.debug.O.held`));
+      await t.frames(150);          // (the last order's toast fades first)
+      await aim(`(() => { const P = ctx.foot.pos, s = ctx.town.spot("shul"); const T = ctx.playershops.orders.target(); return [T.x - s.nx * 0.3 - s.ux * 1.2, 2.5, T.z - s.nz * 0.3 - s.uz * 1.2, P.x, 1.15, P.z]; })()`);
+      await t.frames(6);
+      await t.shot("kiddush-trays");
+      await unaim();
+      await g(`(() => { const F = ctx.foot.debug.F, T = ${OR}.target(); F.pos.set(T.x, 0.05, T.z); return true; })()`);
+      await t.frames(6);
       const p = await g(`${OR}.deliver()`);
       t.check(`…paid ${p} and she's still outside (state ${await g(`ctx.state`)})`, p > 0 && (await g(`ctx.state`)) === "footRun");
       t.check("…once a day", !(await g(`${OR}.offers().some(o => o.venue === "kiddush")`)));
@@ -100,7 +114,11 @@ module.exports = {
       for (let k = 0; k < 4; k++) {
         if (!await t.until(`!!(__lulu3d.ctx.playershops.orders.debug.O.stall && __lulu3d.ctx.playershops.orders.debug.O.stall.who && !__lulu3d.ctx.playershops.orders.debug.O.stall.who.walk)`, `neighbour ${k + 1} walks up`, 30000)) break;
         if (k === 0) { await g(`(() => { const F = ctx.foot.debug.F, S = ${OR}.debug.O.stall; F.pos.set(S.at.x, 0.05, S.at.z); return true; })()`); await t.frames(6);
-          t.check(`✋ HAND OVER …'S ORDER (${await g(`((ctx.foot.debug.interactables() || {}).label || "")`)})`, /HAND OVER/.test(await g(`((ctx.foot.debug.interactables() || {}).label || "")`))); await t.shot("stall"); }
+          t.check(`✋ HAND OVER …'S ORDER (${await g(`((ctx.foot.debug.interactables() || {}).label || "")`)})`, /HAND OVER/.test(await g(`((ctx.foot.debug.interactables() || {}).label || "")`)));
+          await g(`(() => { const F = ctx.foot.debug.F, S = ${OR}.debug.O.stall, f = S.f; F.pos.set(S.at.x + f.nx * 1.3 + (f.ux || 1) * 1.2, 0.05, S.at.z + f.nz * 1.3 + (f.uz || 0) * 1.2); ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(S.at.x - F.pos.x, S.at.z - F.pos.z); F.h = ctx.foot.obj.rotation.y; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+          await t.frames(30);
+          await aim(`(() => { const S = ${OR}.debug.O.stall, f = S.f; return [f.door.x + f.nx * 0.4 - (f.ux || 1) * 1.6, 2.4, f.door.z + f.nz * 0.4 - (f.uz || 0) * 1.6, S.at.x + f.nx * 0.6, 0.95, S.at.z + f.nz * 0.6]; })()`);
+          await t.frames(6); await t.shot("stall"); await unaim(); }
         await g(`${OR}.stallHand()`); handed++;
       }
       t.check(`4 neighbours collected → paid once (+${(await coins()) - c0})`, handed === 4 && (await coins()) > c0 && !(await g(`${OR}.cur`)));

@@ -24,6 +24,7 @@ import { chip } from "../earn/common.js";
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { ORDERS, GOODS, KINDS, STOCKROOM } from "./data.js";
 import { LOOKS } from "./look.js";
+import { goodGeo } from "./models.js";
 
 let API = null;          // index.js: { S, mine, fronts, frontById, carCap, log }
 export function bindOrders(api) { API = api; }
@@ -269,6 +270,9 @@ function stallOpen(c) {
     const m = new THREE.MeshStandardMaterial({ color: "#8D6E63", roughness: 0.8 }), cl = new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.9 });
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.7), cl); top.position.y = 0.78; g.add(top);
     for (const [x, z] of [[-0.72, -0.3], [0.72, -0.3], [-0.72, 0.3], [0.72, 0.3]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.05), m); l.position.set(x, 0.39, z); g.add(l); }
+    // the pre-orders on the table: the good itself, as its little model (models.js)
+    const gm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
+    for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(goodGeo(c.g), gm); q.position.set(-0.55 + i * 0.36, 0.81, (i % 2) * 0.12 - 0.06); q.scale.setScalar(1.3); g.add(q); }
     const at = { x: f.door.x + f.nx * 2.2, z: f.door.z + f.nz * 2.2 };
     g.position.set(at.x, 0, at.z); g.rotation.y = Math.atan2(f.nx, f.nz);
     ctx.scene.add(g);
@@ -358,9 +362,20 @@ function chipTick() {
     if (t && t.what !== "stall") beacon("ps:order", t.x, t.z, "#8D6E63"); else hideBeacon("ps:order");
     if (Date.now() > c.due + c.mins * 60000 * (ORDERS.expire - 1) && c.type !== "stall") { cancel(); H.toast("📋 The order was called off — too late. The goods are back in your car.", "", { key: "ps:order" }); }
 }
+// 🍽️ the trays in her arms on her own screen: on foot, a loaded order, within 30 m of where it's going
+function heldTick() {
+    const c = curO(), L = luluP(), t = c && c.loaded && c.type !== "stall" && onFoot() ? target() : null;
+    const want = !!(t && L && L.obj && near(t, 30));
+    if (want && !O.held) {
+        const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#B0BEC5", metalness: 0.4, roughness: 0.4 }), f = new THREE.MeshStandardMaterial({ color: "#D9A441", roughness: 0.7 });
+        for (let i = 0; i < 2; i++) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.36), m); tr.position.set(0, 1.12 + i * 0.1, 0.32); g.add(tr); const k = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.3), f); k.position.set(0, 1.16 + i * 0.1, 0.32); g.add(k); }
+        g.name = "PS_heldTrays"; L.obj.add(g); O.held = g;
+    } else if (!want && O.held) { O.held.removeFromParent(); O.held = null; }
+}
 let tAcc = 0;
 hook("hud", dt => {
     stallTick(dt || 0);
+    try { heldTick(); } catch (e) { /* */ }
     if ((tAcc += dt || 0) < 0.5) return;
     tAcc = 0;
     try { chipTick(); } catch (e) { console.error("[playershops orders]", e); }

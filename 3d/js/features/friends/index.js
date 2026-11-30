@@ -208,7 +208,15 @@ ctx.friends = {
     incoming: chan => HS.incoming(chan),
     outgoing: (chan, peer) => HS.outgoing(chan, peer),
     remove: fid => { const ok = ST.removeFriend(fid); BL.seen.delete(fid); SV.removed(fid); UI.refresh(); return ok; },
-    block: (fid, name) => { ST.block(fid, name); BL.seen.delete(fid); SV.blocked(fid); UI.refresh(); },
+    block: (fid, name) => {
+        ST.block(fid, name); BL.seen.delete(fid); SV.blocked(fid); UI.refresh();
+        // (blocked while we're in a group together: I step out of it — her own run goes on, nothing else changes)
+        const P = ctx.party;
+        if (P && P.active && P.players.some(p => { const q = P.peer(p.uid); return q && q.x && q.x.fid === fid; }) && ctx.group && ctx.group.leave) {
+            ctx.group.leave();
+            H.toast("🚫 Blocked — you've left the group", "", { prio: 1, key: "party:roster" });
+        }
+    },
     unblock: fid => { ST.unblock(fid); SV.unblocked(fid); UI.refresh(); },
     // (ci/accounts) friend requests on the server — they wait for a player who is offline
     get requests() { return SV.requests(); },

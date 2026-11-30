@@ -275,8 +275,14 @@ function install() {
       ctx.banter.autopilot = ctx.banter.autopilot || { d: 1.75, speed: 30 };
       // part of the time she steers for the coin trails (a keen-ish player)
       const keen = (Math.floor(B.t / 20) % 3) === 0;
-      if (keen) { let best = null, bs = 1e9; for (const ch of ctx.world.chunks.values()) for (const k of ch.coins || []) { const ds = k.s - ctx.car.s; if (!k.taken && ds > 6 && ds < 70 && ds < bs) { bs = ds; best = k; } } if (best) ctx.banter.autopilot.d = best.d; }
-      else ctx.banter.autopilot.d = 1.75;
+      let want = 1.75;
+      if (keen) { let best = null, bs = 1e9; for (const ch of ctx.world.chunks.values()) for (const k of ch.coins || []) { const ds = k.s - ctx.car.s; if (!k.taken && ds > 6 && ds < 70 && ds < bs) { bs = ds; best = k; } } if (best) want = best.d; }
+      // (around a slow car or a wreck in her lane, like a player — a lane-holding bot used to wedge behind the wreck it made)
+      ctx.banter.autopilot.d = ((c, want) => { const L = [1.75, 5.25], cs = c.car.s;
+        const blocked = d => c.traffic.cars.some(o => Math.abs((o.d || 0) - d) < 2.4 && o.s - cs > -4 && o.s - cs < 38 && (o.hit || (o.speed || 0) < 24));
+        if (!blocked(want)) return want;
+        const free = L.filter(l => !blocked(l)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want));
+        return free.length ? free[0] : want; })(ctx, want);
       // a rest-area stop (simulated: 45 s parked, Mr. Feldman's box if she wants one)
       const rest = (B.opt.rest || []).find(s => B.t - B.opt.t0 >= s && !B.decided.has("rest:" + s));
       if (rest != null) {
