@@ -71,6 +71,12 @@ export function locate(uid) {
             out.inside = true;
             const at = Array.isArray(x.dr) ? x.dr : Array.isArray(x.at) ? x.at : Array.isArray(x.pc) ? x.pc : null;
             if (at) return done("door", at[0] / 10, at[1] / 10, what || "inside");
+            // (held in jail / court / the ER in my town — openworld's d.x.cv [building, town]: its door; she was on no
+            //  pointer at all, ci/friendsfix)
+            if (Array.isArray(x.cv) && x.cv[1] === Z && ctx.civic && ctx.civic.spot) {
+                const sp = ctx.civic.spot(String(x.cv[0]));
+                if (sp && Number.isFinite(sp.x)) return done("door", sp.x, sp.z, what || "inside");
+            }
         }
         const rc = ctx.party.remoteCar(uid);
         if (rc && rc.shown) return done("here", rc.x, rc.z, what);
