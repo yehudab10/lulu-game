@@ -143,7 +143,8 @@ module.exports = {
       const s0 = await g(`Math.round(ctx.foot.debug.F.s)`);
       let lo = s0;
       for (let i = 0; i < 80 && lo > -40; i++) {
-        await g(`(() => { const F = ctx.foot.debug.F, R = ctx.world.highway, n = R.nearest(F.pos.x, F.pos.z, F.s, {}), a = R.at(n.s, {}); const h = a.h + Math.PI; F.vel.x = Math.sin(h) * 6; F.vel.z = Math.cos(h) * 6; return true; })()`);
+        // (2.5 m down the verge, then real frames: the old "s < 4" wall pushed her straight back to metre 4)
+        await g(`(() => { const F = ctx.foot.debug.F, R = ctx.world.highway, n = R.nearest(F.pos.x, F.pos.z, F.s, {}), p = R.point(n.s - 2.5, 9.8, {}); F.pos.x = p.x; F.pos.z = p.z; F.vel.x = F.vel.z = 0; return true; })()`);
         await t.frames(4);
         lo = Math.min(lo, await g(`Math.round(ctx.foot.debug.F.s)`));
       }
@@ -154,28 +155,35 @@ module.exports = {
       await t.frames(10);
     });
 
-    // ── CHASE: a cop chase down across metre 0 ──
+    // ── CHASE: a cop chase down across metre 0 — the cop follows her through it (she can still escape a chase anywhere:
+    //    up to 3 tries for one where he's still on her when she gets there) ──
     await step("chase", async () => {
-      await g(`(() => { if (L3.state !== "playing") L3.setState("playing"); const s = 400, p = ctx.world.road.point(s, -1.75, {}); const h = p.h + Math.PI; ctx.car.place(p.x, p.z, h); ctx.car.s = s; ctx.car.d = -1.75; ctx.car.vx = Math.sin(h) * 25; ctx.car.vz = Math.cos(h) * 25; ctx.world.prebuild(s); return true; })()`);
-      await g(`(ctx.law._dbg.L.hold = 0, true)`);
-      await g(`ctx.law.startChase("speeding")`);
-      await t.frames(20);
-      t.check("CHASE: a chase starts at 400 m", await g(`!!ctx.law.chasing`));
-      for (let i = 0; i < 16; i++) {
-        await g(`(() => { const c = ctx.car, n = ctx.world.road.nearest(c.pos.x, c.pos.z, c.s, {}), s = n.s - 40; const p = ctx.world.road.point(s, -1.75, {}); const h = p.h + Math.PI; c.place(p.x, p.z, h); c.s = s; c.d = -1.75; c.vx = Math.sin(h) * 25; c.vz = Math.cos(h) * 25; c.vF = 25; ctx.G.invT = 999; return true; })()`);
-        await t.frames(5);
+      let seen = null, log = [];
+      for (let k = 0; k < 3 && !seen; k++) {
+        await g(`(() => { if (L3.state !== "playing") L3.setState("playing"); const s = 400, p = ctx.world.road.point(s, -1.75, {}); const h = p.h + Math.PI; ctx.car.place(p.x, p.z, h); ctx.car.s = s; ctx.car.d = -1.75; ctx.car.vx = Math.sin(h) * 25; ctx.car.vz = Math.cos(h) * 25; ctx.world.prebuild(s); ctx.law._dbg.L.hold = 0; return true; })()`);
+        await g(`ctx.law.startChase("speeding")`);
+        await t.frames(10);
+        if (k === 0) t.check("CHASE: a chase starts at 400 m", await g(`!!ctx.law.chasing`));
+        log = [];
+        for (let i = 0; i < 80 && (await g(`ctx.car.s`)) > -250; i++) {
+          await g(`(() => { const c = ctx.car, n = ctx.world.road.nearest(c.pos.x, c.pos.z, c.s, {}), p = ctx.world.road.point(n.s, -1.75, {}); const h = p.h + Math.PI; c.place(p.x, p.z, h); c.s = n.s; c.d = -1.75; c.vx = Math.sin(h) * 25; c.vz = Math.cos(h) * 25; c.vF = 25; ctx.G.invT = 999; return true; })()`);
+          await t.frames(10);
+          const r = await g(`(() => { const L = ctx.law._dbg.L, us = L.units.filter(u => u.car && u.mode === "chase"); return { s: Math.round(ctx.car.s), chasing: !!L.chase, cops: us.map(u => Math.round(u.car.s)) }; })()`);
+          log.push(r);
+          if (r.s < -60 && r.chasing && r.cops.some(c => c < -20 && Math.abs(c - r.s) < 120)) { seen = r; break; }
+          if (!r.chasing) break;
+        }
+        await g(`(ctx.law.lose("lost"), ctx.law.clearHeat(""), ctx.law.hold(900), true)`);
+        await t.frames(20);
       }
-      const c = await g(`(() => { const L = ctx.law._dbg.L, us = L.units.filter(u => u.car && u.mode === "chase"); return { s: Math.round(ctx.car.s), chasing: !!ctx.law.chasing, st: L3.state, cops: us.map(u => Math.round(u.car.s)), near: us.filter(u => Math.abs(u.car.s - ctx.car.s) < 400).length }; })()`);
-      t.check("CHASE: still chased below metre 0, the cops on the road behind her", c.s < -150 && c.chasing && c.near > 0 && c.cops.every(s => Number.isFinite(s)), JSON.stringify(c));
-      await g(`(ctx.law.lose("lost"), ctx.law.clearHeat(""), ctx.law.hold(900), true)`);
-      await t.frames(10);
+      t.check("CHASE: the cop chases her on through metre 0 (both below it, him right behind her)", !!seen, JSON.stringify(seen || log.slice(-4)));
     });
 
     // ── TOW: her car left on the shoulder below 0 is towed (its lap frame) ──
     await step("tow", async () => {
       const ok = await g(`!!(ctx.cars && ctx.cars.debug && ctx.cars.debug.poseOf)`);
       if (!ok) { t.check("TOW: the cars feature", false); return; }
-      const f = await g(`(() => { const R = ctx.world.highway, p = R.point(-2500, 9.5, {}); return ctx.cars.debug.poseOf({ x: p.x, z: p.z, h: p.h }); })()`);
+      const f = await g(`(() => { const R = ctx.world.highway, q = R.point(-2470, 1.75, {}); ctx.car.place(q.x, q.z, q.h); ctx.car.s = -2470; const p = R.point(-2500, 9.5, {}); return ctx.cars.debug.poseOf({ x: p.x, z: p.z, h: p.h }); })()`);
       const back = await g(`(() => { const r = { hw: ${JSON.stringify(f.hw || null)} }; if (!r.hw) return null; ctx.car.s = -2400; const w = ctx.cars.debug.worldOf(r); const p = ctx.world.highway.point(-2500, 9.5, {}); return w && { d: +Math.hypot(w.x - p.x, w.z - p.z).toFixed(3), s: Math.round(w.s) }; })()`);
       t.check("TOW: a car left below 0 is saved in the lap's frame (lap metre 13.5 km) and found again in place", !!f.hw && Math.abs(f.hw.ls - 13500) < 1 && back && back.d < 0.05 && back.s === -2500, JSON.stringify({ f, back }));
     });
