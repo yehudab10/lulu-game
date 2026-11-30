@@ -1304,6 +1304,22 @@ The 📱 🗺️ Map is the `lapmap` app solo in a lap world (the story `map` hi
 draws the same ring with friends as dots. `world/lapsigns.js`: just past each town's and JFK's on-ramp a green board lists
 the next three big places in real miles (added 1.2–4.2 km ahead, once per lap per board). Next stage: hooks.
 
+**🔁 No start, no end (`ci/looproad`; the owner: "I thought the highway is one loop rather than having a start and end
+point?"):** the road repeats every lap up to ONE fixed move — the LAP VECTOR (`Road.lapVec()`, where lap 0's end sits from
+its start) — so it simply carries on BELOW metre 0: `Road.sample(i)` / `at(s)` for i, s < 0 are lap 0's samples moved back
+k lap vectors (metres ≥ 0 are the same samples as always, bit for bit; `nearest()` searches through 0 the same way and
+never clamps). Nothing in the world is ever moved: `s` may be negative, and everything keyed by the lap metre (`lapS`,
+`lapOf`, `lapAt`, the lap-keyed records, the multiplayer `lapNear`) already reads it right. Down the road she meets the
+last lap's places like any other: chunks stream below 0 (`World.update`, `k` modulo the lap for the trees), the town
+engine plans exits BACK as well as on (`town/index.js` › `planBack`; `routeFrom` unclamped), the rest areas plan ±6 km
+(`exits` › `planLap`), the world plan's span runs both ways (`party/plan.js`), and the fixed pull-ins' lists start 25 laps
+down (`n = -25`: Gas 'n' Go, the Lookout, the roadside places, the dealers, the U-turns). Per-lap set pieces that reserve
+roadside register `world.onLap(fn)` (called once per lap the first time the world streams near it — up or down, for
+ever): the storefront blocks (`foot/street.js`). On foot the old "s < 4" wall is gone on the highway (`foot/index.js`,
+`foot/bounds.js`). ✈ JFK (`airport/plan.js` › `zones`) still plans from lap 0 upward only — the airport's own files (a
+note for its owner). Tests `looproad` (seam, 3 laps down + 3 up from Midwood's exit, a town below 0, foot, a chase, a
+tow, a repair, perf) + `looproad2` (two strangers crossing metre 0 in opposite directions).
+
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
 (Midwood @ 3600, Lakewood @ 7600, every 8 km), `routeAt(k)` → the k-th stop `{town, s}`, `routeFrom(s)`. The planner

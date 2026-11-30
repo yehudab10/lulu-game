@@ -258,7 +258,7 @@ function colliders(R, F) {
 
 // ── on the road: a pull-off with its model, a sign 190 m before, a short hello if she stops in the bay ──
 const AT = {};
-for (const R of ROADSIDE) { AT[R.id] = []; for (let n = 0; n * LAP < 400000; n++) AT[R.id].push(n * LAP + R.m); }
+for (const R of ROADSIDE) { AT[R.id] = []; for (let n = -25; n * LAP < 400000; n++) AT[R.id].push(n * LAP + R.m); }
 for (const R of ROADSIDE) {
     addPlace({
         id: "roadside_" + R.id, kind: "roadside", name: R.name, icon: R.emoji, verb: `stop at ${R.short}`,

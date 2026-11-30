@@ -30,7 +30,7 @@ for (const [id, c] of Object.entries(EV_CARS)) {
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const EV_AT = [];
-for (let n = 0; n * LAP < 400000; n++) EV_AT.push(n * LAP + LAP_M);
+for (let n = -25; n * LAP < 400000; n++) EV_AT.push(n * LAP + LAP_M);
 const E = { spots: [], cars: [], at: null, armed: null, postT: 8 };
 wrapKit(KITS);                 // (her own Tushlas wear their configuration — config.js)
 CF.E = () => E;

@@ -74,12 +74,17 @@ on("boot", () => {
         s = cur + 420 + rnd() * 380;
     }
     const lap1 = blocks.slice();
-    for (let n = 1; n * LAP < 120000; n++) for (const b0 of lap1) {
-        const o = n * LAP, b = Object.assign({}, b0, { k: b0.k + n * 1000, s0: b0.s0 + o, s1: b0.s1 + o, ok: null, shops: b0.shops.map(sh => Object.assign({}, sh, { s: sh.s + o })) });
-        world.reserve(b.s0 - 4, b.s1 + 4, b.side, WALK0 - 0.2, 34);
-        mine.add(world.reserved[world.reserved.length - 1]);
-        blocks.push(b);
-    }
+    // (🔁 ci/looproad: every OTHER lap's copy is made the first time the world streams near that lap — up or down the
+    //  road, for ever; lap 0's are the blocks above)
+    world.onLap(n => {
+        if (n === 0) return;
+        for (const b0 of lap1) {
+            const o = n * LAP, b = Object.assign({}, b0, { k: b0.k + n * 1000, s0: b0.s0 + o, s1: b0.s1 + o, ok: null, shops: b0.shops.map(sh => Object.assign({}, sh, { s: sh.s + o })) });
+            world.reserve(b.s0 - 4, b.s1 + 4, b.side, WALK0 - 0.2, 34);
+            mine.add(world.reserved[world.reserved.length - 1]);
+            blocks.push(b);
+        }
+    });
 });
 
 /** Does another feature reserve this stretch (a journey stop, a toll plaza…)? Then skip the block. */
@@ -238,8 +243,9 @@ export function refreshDoors() {
 
 /** Test helper: the nearest block's first door at or after distance s (built or not). */
 export function nextDoorAt(s, kind) {
+    let best = null;
     for (const b of blocks) for (const shop of b.shops) {
-        if (shop.s >= s && (!kind || shop.kind === kind) && b.ok !== false) return { s: shop.s, side: b.side, kind: shop.kind };
+        if (shop.s >= s && (!kind || shop.kind === kind) && b.ok !== false && (!best || shop.s < best.s)) best = { s: shop.s, side: b.side, kind: shop.kind };
     }
-    return null;
+    return best;
 }

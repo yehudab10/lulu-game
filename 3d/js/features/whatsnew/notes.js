@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-30 ──
+    { id: "endless-road", date: "2026-11-30", kind: "small", emoji: "🔁", title: "The highway never ends",
+        text: "Drive either way for as long as you like. The road goes round and round, towns and all." },
     { id: "real-doors", date: "2026-11-30", kind: "small", emoji: "🚪", title: "Doors open. Actual doors.",
         text: "Shop doors, the shul, City Hall and the yeshiva now swing open when you walk in, and shut behind you. A closed shop just rattles." },
     { id: "room-camera", date: "2026-11-30", kind: "small", emoji: "🎥", title: "A better look indoors",
