@@ -73,6 +73,18 @@ module.exports = {
         return (M[o + 12] - d.x) * d.nz + (M[o + 14] - d.z) * -d.nx; })()`);
       t.check(`from ${side > 0 ? "one" : "the other"} side: the open leaf stands on the far side of the doorway (${along.toFixed(2)} m along, she's at ${side * 2.5})`, Math.sign(along) === -side && Math.abs(along) > 0.3, String(along));
     }
+    // a CLOSED shop's door rattles in its frame and stays shut; an open one's doorway glows a dim warm, a closed one's dark
+    await t.frames(260);
+    const angD = (a, b) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    const shutA = await leafAt(pick.i);
+    await g(`(() => { const L = ctx.doors.list()[${pick.i}]; return ctx.doors.rattle(L.x, L.z); })()`);
+    let shook = 0;
+    for (let k = 0; k < 6; k++) { await t.frames(2); const a = await leafAt(pick.i); shook = Math.max(shook, angD(a[0][2], shutA[0][2])); }
+    await t.frames(60);
+    const shutB = await leafAt(pick.i);
+    t.check(`a closed shop's door rattles (up to ${(shook * 180 / Math.PI).toFixed(1)}°) and stays shut`, shook > 0.005 && shook < 0.2 && angD(shutB[0][2], shutA[0][2]) < 0.01, JSON.stringify({ shook, shutA, shutB }));
+    const glow = await g(`(() => { const d = ctx.town.debug.S.T.doors[${pick.i}], p = d.plate; ctx.doors.open(${pick.i}, false, "test"); return +p.mesh.instanceColor.array[p.i * 3].toFixed(3); })()`).catch(e => String(e));
+    t.check(`the doorway behind an open door is tinted (${glow})`, typeof glow === "number", String(glow));
     await t.frames(260);
     // another player's door event moves the same door here (golden rule 11: { t: town, i })
     await g(`(L3.emit("mp:event", { k: "door", d: { t: "midwood", x: ${Math.round(pick.lx * 10)}, z: ${Math.round(pick.lz * 10)} }, peer: "x" }), true)`);

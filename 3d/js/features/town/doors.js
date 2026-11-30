@@ -15,7 +15,9 @@ import { doorMatrix } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
 
-export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70 };
+export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55,
+    lit: "#5a3d1e", dark: "#17120e" };       // (the doorway behind an open door: a shop that's OPEN glows a dim warm, else dark)
+const LIT = new THREE.Color(DOORS.lit), DARK = new THREE.Color(DOORS.dark);
 const D = { live: new Map(), log: [] };      // index → { t, target, until, door }
 const _m = new THREE.Matrix4();
 const lg = (ev, d = {}) => { D.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(2) }, d)); if (D.log.length > 40) D.log.shift(); emit("doors:" + ev, d); };
@@ -58,11 +60,33 @@ export function openDoor(i, share = true, why = "walk", who = null) {
     const fresh = !s || s.target === 0;
     if (!s) { s = { t: 0, target: 1, until: 0, door: L[i] }; D.live.set(i, s); }
     if (s.t <= 0) { const f = typeof who === "boolean" ? who : flipFor(L[i], who); for (const r of L[i].leaves) r.flip = f && r.kind === "swing"; s.flip = !!f; }
-    s.target = 1; s.until = ctx.time + DOORS.hold;
-    if (fresh) { sound(L[i]); lg("open", { i, why }); }
+    s.target = 1; s.until = ctx.time + DOORS.hold; s.rattle = 0;
+    if (fresh) { sound(L[i]); lg("open", { i, why }); tint(L[i]); }
     // (keyed town-locally, like homes' door ids: the door's own metres ×10 in its town — a town stands somewhere else on
     //  every lap, and friends a lap apart (or on a build with other doors) still find the same door)
     if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10), f: s.flip ? 1 : 0 }); } catch (e) { /* offline */ } }
+    return true;
+}
+// (an open shop's doorway glows a dim warm, a shut / closed one stays dark — storefronts' hours know which)
+function frontAt(door) {
+    const S = ctx.storefronts; if (!S || !S.fronts) return null;
+    const w = wpos(door); let best = null, bd = 7;
+    for (const f of S.fronts()) { const p = f.door; if (!p) continue; const d = Math.hypot(p.x - w.x, p.z - w.z); if (d < bd) { bd = d; best = f; } }
+    return best;
+}
+function tint(door) {
+    const pl = door.plate; if (!pl) return;
+    let open = true;
+    try { const f = frontAt(door); if (f) open = f.state === "open" || f.state === "claimed"; } catch (e) { /* no storefronts */ }
+    pl.mesh.setColorAt(pl.i, open ? LIT : DARK); if (pl.mesh.instanceColor) pl.mesh.instanceColor.needsUpdate = true;
+}
+/** A shut shop's door rattles in its frame (and stays shut): ✋ at a CLOSED storefront. x, z: world, near the door. */
+export function rattleDoor(x, z) {
+    const i = nearestDoor(x, z, 7), L = doorsHere();
+    if (i < 0 || (D.live.get(i) && D.live.get(i).target)) return false;
+    D.live.set(i, { t: 0, target: 0, until: 0, rattle: ctx.time + DOORS.rattle, door: L[i] });
+    try { for (let k = 0; k < 4; k++) tone(90 + k * 7, 0.05, "square", 0.025, 0, k * 0.11); } catch (e) { /* no audio */ }
+    lg("rattle", { i });
     return true;
 }
 function pose(s) {
@@ -75,6 +99,12 @@ hook("hud", dt => {
     if (!D.live.size) return;
     if (!doorsHere()) { D.live.clear(); return; }
     for (const [i, s] of D.live) {
+        if (s.rattle) {                 // (a shut door shaking in its frame: a few degrees, back and forth)
+            const left = s.rattle - ctx.time;
+            pose({ door: s.door, t: left > 0 ? 0.035 * Math.abs(Math.sin(ctx.time * 38)) : 0 });
+            if (left <= 0) { D.live.delete(i); }
+            continue;
+        }
         if (s.target === 1 && ctx.time > s.until) s.target = 0;
         const sp = s.target ? 1 / DOORS.open : 1 / DOORS.close, t0 = s.t;
         s.t = s.target ? Math.min(1, s.t + dt * sp) : Math.max(0, s.t - dt * sp);
@@ -109,4 +139,4 @@ on("mp:event", e => {
 });
 on("town:leave", () => D.live.clear());
 
-ctx.doors = { open: openDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };
+ctx.doors = { open: openDoor, rattle: rattleDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };

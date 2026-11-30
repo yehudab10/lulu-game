@@ -34,7 +34,7 @@ export function partsOf(template) {
  *  door material per cluster (+1–3 draws a cluster, none without doors), so each door can turn on its hinge / slide /
  *  roll up (features/town/doors.js). kind: swing (a door wider than 2 m = a double door, two leaves) · slide · roll. */
 export const DOOR_MATS = { Door: "swing", GlassDoor: "swing", DoorGlass: "slide", GarageDoor: "roll" };
-const DOORWAY = new THREE.Color("#17120e");         // (the dark inside behind an open door)
+const DOORWAY = new THREE.Color("#17120e");         // (the dark inside behind an open door — doors.js warms it for an OPEN shop)
 const _dq = new THREE.Quaternion(), _dy = new THREE.Vector3(0, 1, 0), _dm = new THREE.Matrix4(), _dt = new THREE.Matrix4();
 /** A door leaf's instance matrix at open amount t (0 shut … 1 open). rec: { W, c, s, hx, dir, kind } (kit build). */
 export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
@@ -173,7 +173,7 @@ export class Merger {
         if (!gr) { gr = { mat: p.name, kind, recs: [], cell: { x0: ci * this.cell, z0: cj * this.cell, x1: (ci + 1) * this.cell, z1: (cj + 1) * this.cell } }; this.doorGroups.set(key, gr); }
         const door = { leaves: [], kind, mat: p.name };
         for (const l of leaves) { const r = Object.assign({ W, kind, color: col, door }, l); gr.recs.push(r); door.leaves.push(r); }
-        if (kind !== "roll") gr.recs.push(Object.assign({ W, kind: "plate", color: DOORWAY, door }, back));
+        if (kind !== "roll") { const pl = Object.assign({ W, kind: "plate", color: DOORWAY, door }, back); gr.recs.push(pl); door.plate = pl; }
         // the door's middle in the world (for who's passing through)
         const wc = c.clone().applyMatrix4(W);
         const out = new THREE.Vector3(0, 0, -inward).transformDirection(W);
