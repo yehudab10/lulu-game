@@ -22,6 +22,8 @@ export const NOTES = [
     { id: "court-front-door", date: "2026-11-30", kind: "small", emoji: "⚖️", title: "Out of court, out the front door",
         text: "Case dismissed? You walk right out of that town's courthouse, even if your phone napped while you waited." },
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
+    { id: "shiny-traffic", date: "2026-11-29", kind: "small", emoji: "🚕", title: "Shinier cars on the road",
+        text: "Taxis, buses, cop cars and the minivans next to you got rounder, with real wheels and chrome. Hop in one to see it up close." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
@@ -34,6 +36,8 @@ export const NOTES = [
         text: "The family knows the code. You don't. Yet." },
     { id: "earn-more", date: "2026-11-29", kind: "big", emoji: "💰", title: "More ways to earn coins",
         text: "Look for HELP WANTED boards, deliveries, rides and lost wallets. There's work all over town now." },
+    { id: "ride-the-q", date: "2026-11-29", kind: "small", emoji: "🚇", title: "Ride the Q",
+        text: "Midwood's stations count down to the next train. Hop on the Q to the next stop! Lakewood's geese will take bread, too." },
     { id: "playground", date: "2026-11-29", kind: "small", emoji: "🛝", title: "Out to play",
         text: "Swings and a see-saw in the school yards, and a hoop past Lakewood's bus depot for free throws." },
     { id: "room-seats", date: "2026-11-29", kind: "small", emoji: "🪑", title: "Sit, skip and ride",

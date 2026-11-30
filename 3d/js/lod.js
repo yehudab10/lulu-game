@@ -18,6 +18,18 @@ export const LOD = { dist: 60 };
 const LIVE = /^(Headlight|LightRed|LightBlue|Neon|Siren|Beacon|Glass|Lamp)/;
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
 MAT.name = "LodFar";
+// 🚗 ci/carlook: a vehicle in its improved build keeps TODAY's model as its STAND-IN — the far copy and the shadow are
+// made from it (the improved detail is only visible up close; far away and in a shadow it's the same silhouette, at
+// today's cost). models.js registers each improved template's geometries here → today's template.
+export const LOD_BASE = new Map();
+function baseOf(root) { let b = null; root.traverse(o => { if (!b && o.isMesh && o.geometry && LOD_BASE.has(o.geometry)) b = LOD_BASE.get(o.geometry); }); return b; }
+/** Today's model's parts passing `test`, placed in its root's space: [{ o, m }]. */
+function baseList(base, test) {
+    base.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(base.matrixWorld).invert(), out = [];
+    base.traverse(o => { if (test(o)) out.push({ o, m: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld) }); });
+    return out;
+}
 const cache = new Map();          // signature → merged geometry (shared, never disposed: a handful of models × paints)
 const live = new Set();
 const _inv = new THREE.Matrix4(), _m = new THREE.Matrix4(), _c = new THREE.Color();
@@ -48,10 +60,21 @@ class FarLod {
         root.traverse(o => { if (mergeable(o)) { parts.push(o); sig.push(o.geometry.uuid + o.material.color.getHexString()); } });
         this.parts = parts;
         if (parts.length < 3) return false;      // nothing to gain
+        // (an improved vehicle: the far copy is today's model, in THIS copy's colours — matched by material name)
+        const base = baseOf(root);
+        let src = null;
+        if (base) {
+            const col = new Map();
+            for (const o of parts) if (!col.has(o.material.name)) col.set(o.material.name, o.material.color);
+            src = baseList(base, o => mergeable(o)).map(({ o, m }) => ({ g: o.geometry, m, c: col.get(o.material.name) || o.material.color }));
+            sig.length = 0; sig.push("base");
+            for (const e of src) sig.push(e.g.uuid + e.c.getHexString());
+        }
         const key = sig.join("|");
         let geo = cache.get(key);
         if (!geo) {
-            const list = parts.map(o => bake(o.geometry, _m.multiplyMatrices(_inv, o.matrixWorld), _c.copy(o.material.color)));
+            const list = src ? src.map(e => bake(e.g, e.m, _c.copy(e.c)))
+                : parts.map(o => bake(o.geometry, _m.multiplyMatrices(_inv, o.matrixWorld), _c.copy(o.material.color)));
             geo = mergeGeometries(list, false);
             for (const g of list) g.dispose();
             if (!geo) return false;
@@ -174,10 +197,23 @@ class ShadowProxy {
         };
         walk(root);
         if (sig.length < 3) return false;          // nothing to gain
+        // (an improved vehicle casts today's model's shadow — the same silhouette, a third of the triangles)
+        const base = baseOf(root);
+        let baseSides = null;
+        if (base) {
+            baseSides = new Map();
+            for (const e of baseList(base, o => shCastable(o) && !(this.skip && this.skip(o)))) {
+                const side = e.o.material.side;
+                if (!baseSides.has(side)) baseSides.set(side, []);
+                baseSides.get(side).push(e);
+            }
+            sig.length = 0; sig.push("base");
+            for (const l of baseSides.values()) for (const e of l) sig.push(e.o.geometry.uuid);
+        }
         const key = sig.join("|");
         let entry = SH.cache.get(key);
         if (!entry) {
-            entry = { users: 0, built: [...bySide].map(([side, list]) => ({ side, geo: shGeometry(list) })).filter(b => b.geo) };
+            entry = { users: 0, built: [...(baseSides || bySide)].map(([side, list]) => ({ side, geo: shGeometry(list) })).filter(b => b.geo) };
             SH.cache.set(key, entry);
             // (bounded: a handful of models × layouts; unused ones are freed — GPU memory too — past 64)
             if (SH.cache.size > 64) for (const [k, en] of SH.cache) {
