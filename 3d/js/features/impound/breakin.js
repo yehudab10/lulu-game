@@ -15,7 +15,7 @@ import { saveSoon } from "../../core/save.js";
 import { ensureModels, models, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
-import { TUNE, CHARGE, L } from "./data.js";
+import { TUNE, CHARGE, AID, L } from "./data.js";
 import { tone } from "../interiors/fx.js";
 import { cloneWithColors } from "../../models.js";
 import { SKINS } from "../../car.js";
@@ -79,11 +79,13 @@ function build() {
         BR.guard = spawnPerson(key, {});
         ctx.scene.add(BR.guard.obj);
     }).catch(() => {});
-    if (ctx.foot && ctx.foot.addSpot) BR.rm = ctx.foot.addSpot(panel);
+    if (ctx.foot && ctx.foot.addSpot) { BR.rm = ctx.foot.addSpot(panel); BR.rmChat = ctx.foot.addSpot(chatSpot); }
+    BR.gF = K.guard.aisle; BR.chatUntil = 0;
 }
 function clearProps() {
     if (BR.run) endRun("reset");
     if (BR.rm) { BR.rm(); BR.rm = null; }
+    if (BR.rmChat) { BR.rmChat(); BR.rmChat = null; }
     for (const o of [BR.fanG, BR.fanC, BR.panel, BR.booth, BR.meterObj, BR.camObj, BR.fuseObj, BR.guard && BR.guard.obj]) if (o && o.parent) o.parent.remove(o);
     for (const g of BR.geos) g.dispose(); for (const m of BR.mats) m.dispose();
     BR.geos.length = BR.mats.length = 0;
@@ -254,6 +256,48 @@ const camIsOff = () => BR.camOff > ctx.time;
 /** Where the keys hang / the sandwich sits (world), for her reach. */
 function boothPart(o) { if (!o) return null; o.updateMatrixWorld(true); const v = new THREE.Vector3(); o.getWorldPosition(v); return { x: v.x, z: v.z }; }
 
+// ── 💬 SOMEONE KEEPS BRUNO TALKING (ci/impoundfix (e)): a player outside the fence by his booth ✋ chats him up → on every
+//    nearby screen running this lot, Bruno walks over to the fence and talks for K.chat.dur s — his light on the
+//    front-right corner, the rest of the lot dark. One reliable event (ctx.mp.event "imp_chat"); offline it's just a chat.
+//    If Bruno then CHASES the one inside, a FRIEND who was helping (the same party) gets her own chase — AIDING AND
+//    ABETTING — and law's crew rules join them; a stranger only gets Bruno's line. Nobody else's screen is ever made to
+//    do anything it wouldn't for its own player.
+const othersNear = () => !!(BR.force.others || (ctx.mp && ctx.mp.near > 0));
+const chatSpot = {
+    r: K.chat.r, short: L.chatShort,
+    pos() { return BR.built && !BR.run && BR.Fr && othersNear() ? at(BR.Fr, K.lot.half + K.chat.spotF, K.booth.u) : null; },
+    label() { return L.chatSpot; },
+    act() { startChat(); },
+};
+export function startChat() {
+    if (!BR.built) return false;
+    if (BR.chatUntil > ctx.time) { sayLulu(L.chatBusy); return false; }
+    BR.chatUntil = ctx.time + K.chat.dur; BR.chattedAt = ctx.time;
+    sayLulu(pick(L.chatLulu));
+    setTimeout(() => guardSay(pick(L.chatBruno), ""), 1400);
+    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("imp_chat", { t: BR.town }); } catch (e) { /* offline */ }
+    logIt("chat", { me: true });
+    return true;
+}
+/** Someone else near this lot chatted Bruno up (their event). */
+export function chatHeard(e) {
+    if (!BR.built || !e || !e.d || e.d.t !== BR.town) return;
+    BR.chatUntil = ctx.time + K.chat.dur; BR.chatAt = ctx.time; BR.chatFrom = e.from || null;
+    setTimeout(() => guardSay(pick(L.chatBruno), ""), 600);
+    logIt("chat", { me: false });
+}
+/** Bruno chased the one inside (her event): did I keep him talking? A friend shares the chase; a stranger, a line. */
+export function bustHeard(e) {
+    if (!e || !e.d || !BR.chattedAt || ctx.time - BR.chattedAt > K.chat.bustWin) return;
+    if (ctx.town && ctx.town.active && e.d.t !== ctx.town.id) return;
+    let friend = !!BR.force.friend;
+    try { const MP = ctx.mp && ctx.mp._debug, p = e.peer; friend = friend || !!(p && p.pt && MP && MP.me && MP.me.pt && p.pt === MP.me.pt); } catch (err) { /* no mp */ }
+    BR.chattedAt = 0;
+    if (!friend) { if (BR.guard) guardSay(L.bustStranger, "cop"); else sayLulu(L.bustStranger); logIt("aid", { friend: false }); return; }
+    logIt("aid", { friend: true });
+    try { const Fr = BR.Fr || frame(); if (ctx.foot && ctx.foot.active) ctx.foot.startChase(Fr ? { x: Fr.gx, z: Fr.gz } : undefined, { charges: [AID.name] }); } catch (err) { console.error("[impound] aid", err); }
+}
+
 /** Break-ins tried today (three a REAL day — ci/impoundfix: it was one). */
 function triesToday() { const S = SV(); return S && S.tries && S.tries.day === today() ? S.tries.n : 0; }
 const panel = {
@@ -268,11 +312,26 @@ const panel = {
 // a look toward the front there, back to the right end, a look, then his sandwich at the booth (his back to the lot) —
 // round again (~25 s). Extra awake (a day he chased her): his light sweeps as he walks, no sandwich, longer looks.
 const PH = ["walkL", "lookL", "walkR", "lookR", "snack"];
-const guardPos = () => (BR.Fr ? at(BR.Fr, K.guard.aisle, BR.gU) : null);
+const guardPos = () => (BR.Fr ? at(BR.Fr, BR.gF != null ? BR.gF : K.guard.aisle, BR.gU) : null);
 const dirYaw = (Fr, f, u) => Math.atan2(Fr.fx * f + Fr.ux * u, Fr.fz * f + Fr.uz * u);
 function guardTick(dt) {
     const Fr = BR.Fr, g = BR.guard, aw = awake(), G = K.guard;
     let ph = PH[BR.ph % PH.length], walking = false;
+    // 💬 someone's chatting him up: over to the fence by his booth, facing it, talking — his beat waits
+    const chatting = BR.chatUntil > ctx.time, cf = K.lot.half - 0.9, cu = K.booth.u - 1.3;
+    if (chatting || BR.gF !== G.aisle) {
+        const tf = chatting ? cf : G.aisle, tu = chatting ? cu : BR.gU;
+        const df = tf - BR.gF, du = tu - BR.gU, dl = Math.hypot(df, du), st = G.walk * dt;
+        if (dl > st) { BR.gF += df / dl * st; BR.gU += du / dl * st; walking = true; } else { BR.gF = tf; BR.gU = tu; }
+        BR.phase = chatting ? "chat" : "back";
+        const p = guardPos();
+        const ty = chatting && !walking ? dirYaw(Fr, 1, 0.15) : Math.atan2(at(Fr, tf, tu).x - p.x, at(Fr, tf, tu).z - p.z);
+        BR.gYaw += Math.atan2(Math.sin(ty - BR.gYaw), Math.cos(ty - BR.gYaw)) * Math.min(1, dt * 4);
+        if (g) { g.obj.position.set(p.x, 0, p.z); g.obj.rotation.y = BR.gYaw; g.update(dt, { walk: walking ? G.walk : 0, talk: chatting && !walking }); }
+        BR.fanG.position.set(p.x, K.fanY, p.z); BR.fanG.rotation.y = BR.gYaw;
+        camTick(dt, Fr);
+        return;
+    }
     BR.phT += dt;
     if (ph === "walkL" || ph === "walkR") {
         const to = ph === "walkL" ? G.left : G.right, dir = Math.sign(to - BR.gU);
@@ -307,6 +366,9 @@ function guardTick(dt) {
     }
     if (BR.sandwich) BR.sandwich.visible = BR.hidSandwich || ph !== "snack";      // (in his hand on his break; hidden: wherever she put it)
     BR.fanG.position.set(p.x, K.fanY, p.z); BR.fanG.rotation.y = BR.gYaw;
+    camTick(dt, Fr);
+}
+function camTick(dt, Fr) {
     // the camera on the front-right corner post, sweeping across the lot
     const c = at(Fr, K.lot.half, K.lot.half);
     BR.camT += dt;
@@ -580,6 +642,8 @@ function spotted(R, who) {
         guardSay(L.caught, "cop");
         logIt("chase", Object.assign({ who }, where));
         { const S = SV(); if (S) { S.chaseDay = today(); saveSoon(); } }
+        // (someone was keeping Bruno talking: tell them — a friend shares the chase on her own screen)
+        if (BR.chatAt && ctx.time - BR.chatAt < K.chat.bustWin) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("imp_bust", { t: BR.town }); } catch (e) { /* offline */ } }
         endRun("chase");
         putOutside();
         try { ctx.foot.startChase({ x: BR.Fr.gx, z: BR.Fr.gz }, { charges: [CHARGE.name] }); } catch (e) { console.error("[impound] chase", e); }
@@ -618,4 +682,4 @@ function endRun(why) {
 }
 function emitStat(id) { emit("stat", { id, n: 1 }); }
 /** For tests (a careful-player bot): what the lights see, the bays, the lot frame. */
-export const breakApi = { seen, bays, blockers, local: (x, z) => (BR.Fr ? local(BR.Fr, x, z) : null), at: (f, u) => (BR.Fr ? at(BR.Fr, f, u) : null), inside: () => BR.Fr && inside(BR.Fr) };
+export const breakApi = { startChat, chatHeard, bustHeard, seen, bays, blockers, local: (x, z) => (BR.Fr ? local(BR.Fr, x, z) : null), at: (f, u) => (BR.Fr ? at(BR.Fr, f, u) : null), inside: () => BR.Fr && inside(BR.Fr) };

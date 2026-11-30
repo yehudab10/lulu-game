@@ -1,0 +1,86 @@
+{
+ "low-today-a": {
+  "street": {
+   "frames": 63,
+   "frameMs": 114,
+   "jsMs": 4.58,
+   "gl": 102,
+   "calls": 102,
+   "tris": 68843,
+   "tier": "low"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 143.3,
+   "jsMs": 5.51,
+   "gl": 205,
+   "calls": 205,
+   "tris": 103228,
+   "tier": "low"
+  },
+  "errors": []
+ },
+ "low-six-a": {
+  "street": {
+   "frames": 63,
+   "frameMs": 116.9,
+   "jsMs": 4.99,
+   "gl": 96,
+   "calls": 96,
+   "tris": 69519,
+   "tier": "low"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 155.1,
+   "jsMs": 5.83,
+   "gl": 163,
+   "calls": 163,
+   "tris": 112990,
+   "tier": "low"
+  },
+  "errors": []
+ },
+ "low-today-b": {
+  "street": {
+   "frames": 62,
+   "frameMs": 114.4,
+   "jsMs": 4.55,
+   "gl": 107,
+   "calls": 107,
+   "tris": 72983,
+   "tier": "low"
+  },
+  "crowd": {
+   "frames": 62,
+   "frameMs": 135.5,
+   "jsMs": 4.14,
+   "gl": 210,
+   "calls": 210,
+   "tris": 107998,
+   "tier": "low"
+  },
+  "errors": []
+ },
+ "low-six-b": {
+  "street": {
+   "frames": 62,
+   "frameMs": 105.3,
+   "jsMs": 2.97,
+   "gl": 96,
+   "calls": 96,
+   "tris": 62994,
+   "tier": "low"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 130.2,
+   "jsMs": 3.88,
+   "gl": 164,
+   "calls": 164,
+   "tris": 104062,
+   "tier": "low"
+  },
+  "errors": []
+ }
+}
