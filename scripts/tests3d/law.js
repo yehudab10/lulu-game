@@ -3,7 +3,7 @@
 // → the cell (lawyer menu, lockpick jailbreak) → fugitive run (stars, K9,
 // missile, chopper) → refresh keeps the fugitive lockup → arrest → court
 // (plea bargain) → back on the road; jail verdict → serving time → walk out;
-// a wreck caused by a cop is claimed by law; pepper-spraying a cop = arrest.
+// a wreck caused by a cop is claimed by law; pepper-spraying a cop = a 3★ chase (never an automatic arrest).
 const D = `ctx.law._dbg`;
 module.exports = {
   name: "law",
@@ -290,9 +290,14 @@ module.exports = {
     await t.game(`(${D}.L.grace = 99, ${D}.spawnPatrol({ fast: true, oncoming: false }))`);
     await t.game(`(() => { const u = ${D}.L.units[0]; const c = ctx.car; u.car.free = true; u.car.ai = () => {}; u.car.x = c.pos.x + Math.sin(c.h) * 8; u.car.z = c.pos.z + Math.cos(c.h) * 8; })()`);
     await t.game(`L3.emit("item:use", { id: "pepper", x: ctx.car.pos.x + Math.sin(ctx.car.h) * 8, z: ctx.car.pos.z + Math.cos(ctx.car.h) * 8 })`);
-    await t.until(`__lulu3d.state === "lawArrest"`, "pepper-spraying a cop gets her arrested", 30000);
-    t.check("pepper-spraying a cop gets her arrested", await st() === "lawArrest");
-    t.check("…for ASSAULTING AN OFFICER", (await log("law:arrest")).length >= 0 && await t.L(`/ASSAULTING/.test(document.querySelector("#lawUI .law-head").textContent)`));
+    // (ci/arrestfix — the owner's standing rule: NOTHING arrests her automatically: a three-star chase she can run from)
+    await t.frames(6);
+    t.check("pepper-spraying a cop → a 3★ chase (never an automatic arrest)", await t.game(`L3.state === "playing" && ctx.law.chasing && ctx.law.wanted >= 3`), JSON.stringify(await t.game(`({ st: L3.state, w: ctx.law.wanted })`)));
+    t.check("…for ASSAULTING AN OFFICER", await t.game(`${D}.L.chase && ${D}.L.chase.charges.some(c => /ASSAULTING/.test(c))`));
+    // (…and when they DO catch her: the arrest, for that)
+    await t.game(`ctx.law.arrest(${D}.L.chase.charges.slice())`);
+    await t.until(`__lulu3d.state === "lawArrest"`, "caught after the pepper spray", 30000);
+    t.check("caught → arrested for ASSAULTING AN OFFICER", await t.L(`/ASSAULTING/.test(document.querySelector("#lawUI .law-head").textContent)`));
     // straight to court (skip the cinematic + booking with ✕)
     await toCell("booked again");
     const before = await save2d();

@@ -471,6 +471,21 @@ function findGate() {
     });
     return out.length ? out : null;
 }
+/** 🎞️ The paid release (index.js › release, ci/animate): the gate rolls open (0.5 s), stays while she walks to her car,
+ *  rolls shut — it used to stay shut while her car appeared at the kerb. → false when there's no gate here. */
+export function rollGate({ open = 0.5, stay = 2.6, shut = 0.9 } = {}) {
+    if (!ctx.anim) return false;
+    const Fr = frame();
+    if (!Fr) return false;
+    if (!BR.run) BR.Fr = Fr;                       // (this town's lot — a break-in in progress keeps its own)
+    const G = findGate();
+    if (!G) return false;
+    BR.rolled = (BR.rolled || 0) + 1; BR.gate = G;
+    const st = { d: 0 }, move = () => { try { slideGate(G, st.d); } catch (e) { /* the town's gone */ } };
+    ctx.anim.to(st, { d: 4.4 }, { dur: open, ease: "inOut", key: "impoundGate", onUpdate: move,
+        onDone: () => { move(); ctx.anim.to(st, { d: 0 }, { dur: shut, delay: stay, ease: "inOut", key: "impoundGate", onUpdate: move, onDone: move }); } });
+    return true;
+}
 /** Slide the gate open by d metres along the fence (0 = shut). */
 function slideGate(G, d) {
     if (!G) return;

@@ -28,7 +28,7 @@ import { live, need, flushCrimes, PROP_KINDS, models } from "./common.js";
 import { bot, sim } from "./lab.js";
 import { J, RIDES, BIG_CAM, force, jackSpot, currentRide, canBail, bail, bailHint, startJack, nearestCandidate, jackable } from "./jack.js";
 import { HEAT, spawnRoadblock, layStrip, puncture, repairTyres } from "./heat.js";
-import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn, restoreProp, keepSpray, propAt } from "./props.js";
+import { PROPS, loadProps, smashNear, addLooseProp, debrisCount, geysersOn, restoreProp, keepSpray, propAt, jiggleProp } from "./props.js";
 import { PAINT, cost as paintCost, start as paintStart, garageAhead, nearestGarage, paintCar, restorePaint } from "./paint.js";
 import { CHOP, chopRequest, chopShopAhead } from "./chop.js";
 
@@ -102,6 +102,8 @@ ctx.streets = {
     smashNear,
     /** 🔧 repairs (ci/repairs): put a smashed prop back · keep a broken hydrant spraying · a prop's spot. */
     restoreProp, keepSpray, propAt,
+    /** 🎞️ a standing prop's little wobble (ci/animate: useit's ✋ uses) → false if it isn't standing. */
+    jiggle: (key, opts) => jiggleProp(key, opts),
     /** ✋ useit (ci/useit): the standing street props of `kinds` within r m of (x, z) → [{ kind, x, z, rot }] (world). */
     near(x, z, r, kinds) { const out = []; for (const p of PROPS.all) { if (p.state !== "idle" || p.spent || p.slot < 0 || (kinds && !kinds.includes(p.kind))) continue; if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r) out.push({ kind: p.kind, x: p.x, z: p.z, rot: p.ry, key: p.key }); } return out; },
     // ── 🔧 chop shop ──

@@ -15,9 +15,15 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-30 ──
+    { id: "things-move", date: "2026-11-30", kind: "small", emoji: "🚩", title: "Little things move now",
+        text: "Toll gates lift as you drive up, city hall's flags wave, and shop signs flip round when they open." },
     { id: "safes-easier", date: "2026-11-30", kind: "big", emoji: "🔐", title: "Safes are easier to spot",
         text: "Look for the little Shmira Safes sign by a front path. And listen to the neighbours." },
+    { id: "court-front-door", date: "2026-11-30", kind: "small", emoji: "⚖️", title: "Out of court, out the front door",
+        text: "Case dismissed? You walk right out of that town's courthouse, even if your phone napped while you waited." },
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
+    { id: "shiny-traffic", date: "2026-11-29", kind: "small", emoji: "🚕", title: "Shinier cars on the road",
+        text: "Taxis, buses, cop cars and the minivans next to you got rounder, with real wheels and chrome. Hop in one to see it up close." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",

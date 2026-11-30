@@ -324,7 +324,11 @@ function washCard(f, t) {
             buy: () => {
                 const r = buyExtra(ID, "wash", PRICE.wash);
                 if (!r.ok) return r;
+                const d0 = c.dirt;
                 wash(t.key); foam(t.obj); t.obj.userData.careSig = null; dress(t.obj, t.key);
+                // 🎞️ the grime washes off over ~1 s under the foam (it used to vanish in one frame) — ci/animate
+                if (ctx.anim && d0 > 0.05 && t.obj) { const st = { d: d0 }; paintLook(t.obj, d0, 0);
+                    ctx.anim.to(st, { d: 0 }, { dur: 0.9, ease: "inOut", key: "wash", onUpdate: () => paintLook(t.obj, st.d, 1 - st.d / d0), onDone: () => paintLook(t.obj, 0, 1) }); }
                 served("wash", t.key, "wash", PRICE.wash);
                 staffSay(f, pick(L.washed), 4.5);
                 cardSay(pick(L.washed));

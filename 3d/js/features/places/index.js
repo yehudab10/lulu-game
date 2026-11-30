@@ -16,7 +16,7 @@ import police from "../interiors/police.js";
 import hospital from "../interiors/hospital.js";
 import { lobbyDef, nameLobby } from "./lobby.js";
 import { NAMES, PASS, IMPOUND_GATE, IMPOUND_MINE } from "./data.js";
-import { STAY, claim, clear, tick, ready, walkOut, arrive, impoundedCar, showImpounded } from "./out.js";
+import { STAY, claim, clear, tick, ready, walkOut, arrive, impoundedCar, showImpounded, record, restore } from "./out.js";
 import { dissolving } from "../../core/transition.js";
 import { counsel, courtsDebug, hearingToday, caseDone, addCase, caseById, caseIn, progress } from "./courts.js";
 import { ROADSIDE, BY_ID, hwSpot, hwNames, nearest as nearestPlace } from "./roadside.js";
@@ -191,6 +191,8 @@ ctx.civic = {
      *  { kind, id, hw, s } (a roadside place on the highway, roadside.js) | null. */
     get place() { return STAY.place; },
     claim, clear, tick, ready, walkOut, arrive,
+    /** ci/arrestfix: the place as the lockup saves it (record) → the same place again after a reload (restore(rec)). */
+    record, restore,
     // ── the courthouses' own stories (courts.js) ──
     /** law/court.js: who is her counsel in the court she's tried in (Midwood: Abba) — null = the usual lawyer. */
     counsel,
