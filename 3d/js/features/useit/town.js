@@ -53,6 +53,8 @@ function atmScreen(sp, coins) {
     atmMesh.position.set(p.x, ATM.screenY, p.z);
     atmMesh.rotation.set(0, sp.rot, 0);
     ctx.scene.add(atmMesh);
+    // 🎞️ it switches ON like an old screen: a thin bright line that opens up (ci/animate — it used to pop)
+    if (ctx.anim) { atmMesh.scale.set(1, 0.04, 1); ctx.anim.to(atmMesh, { "scale.y": 1 }, { dur: 0.2, ease: "out", key: "atmOn" }); }
 }
 addUse({ id: "atm", short: "ATM", label: "🏧 CHECK BALANCE", find: atmSpot, act(c) {
     const coins = Math.floor(wallet.coins || 0);
