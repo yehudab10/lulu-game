@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { toWorld, wH } from "../town/plan.js";
-import { railAt, railEta, railNow } from "../town/rail.js";
+import { railAt, railEta, railNow, weekday } from "../town/rail.js";
 import { addUse, U, footF, pose, cue } from "./index.js";
 
 const SEAT_TRAIN = 3720, SEAT_BENCH = 3730;
@@ -58,7 +58,7 @@ function paint(force = false) {
         const rows = [];
         for (const tr of trains()) {
             if (!tr.cfg.local && !s.express) continue;
-            if (tr.cfg.weekdays && !tr.obj) continue;
+            if (tr.cfg.weekdays && !weekday()) continue;
             rows.push([tr.cfg.line, tr.cfg.color, railEta(tr, s.zc, t)]);
         }
         const key = rows.map(r => r[0] + fmt(r[2])).join("|");

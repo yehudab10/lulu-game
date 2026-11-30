@@ -119,7 +119,8 @@ export function* buildRail(B) {
     }
     // the trains: each one merged group (a few draw calls), moved every frame
     if (models.town_mw_train) for (const tc of RL.trains || []) {
-        if (tc.weekdays && !weekday()) continue;
+        // (the B is BUILT every day and runs only on a weekday — railAt asks each time: a town built offline on the device's
+        //  date then shared on New York's would otherwise disagree with a friend's about whether it runs)
         const m = new Merger(1e6);
         for (let k = 0; k < tc.cars; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeTranslation(0, 0, (k - (tc.cars - 1) / 2) * CAR_LEN), { Bullet: tc.color });
         const grp = new THREE.Group();
@@ -145,7 +146,7 @@ export function* buildRail(B) {
     }
 }
 // (🌍 online: New York's weekday from the world clock — two players on the platform agree whether the B runs)
-const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
+export const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
 
 function bermGeo(x, za, zb, hb, hd, h) {
     // the two grassy slopes (the top is a ballast slab, the ends are abutments or open)
@@ -196,6 +197,7 @@ export function railProfile(tr) {
 }
 /** 🌍 Where train tr is at world time t (s): { on (running), z, v, dwell } — the same on every screen. */
 export function railAt(tr, t, o = {}) {
+    if (tr.cfg && tr.cfg.weekdays && !weekday()) { o.on = false; return o; }       // (the B: weekdays only)
     const R = tr.prof || (tr.prof = railProfile(tr)), ph = ((t + R.off) % R.P + R.P) % R.P;
     o.on = ph < R.dur;
     if (!o.on) return o;
