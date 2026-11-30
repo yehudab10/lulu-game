@@ -163,11 +163,6 @@ function build(rt) {
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
     const ph = kit("Picture"); ph.position.set(LCX - 0.8, 1.75, -D / 2); rt.add(ph);
     const ph2 = kit("Picture"); ph2.position.set(LCX + 2.2, 1.6, -D / 2); ph2.scale.setScalar(0.8); rt.add(ph2);
-    // ✋ the family house's things are usable too (features/usables via homes' mapping: sit on the couch, the fridge, the
-    //  TV, the lamp, the tap…) — she's at home: a guest's quiet, no family running to the door
-    if (ctx.enabled("usables")) try {
-        houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: null, surf: { sink: { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
-    } catch (e) { console.error("[decor] usables", e); }
     // Lulu's room: the nightstand, the shelf unit, the sign
     const fur = new Kit();
     fur.box(0.5, 0.5, 0.4, "#FAFAFA", RCX - 0.6, 0.27, -2.45);
@@ -221,6 +216,13 @@ function build(rt) {
 
     // ── the front door (no redecorate spots — roadmap 23) ──
     rt.hot({ id: "door", x: SPOTS.door.x, z: SPOTS.door.z, r: SPOTS.door.r, label: "🚪 Front door", action: frontDoor });
+    // ✋ the family house's things are usable too (features/usables via homes' mapping: sit on the couch, the fridge, the
+    //  TV, the lamp, the tap…) — she's at home: a guest's quiet, no family running to the door.
+    //  (after the people + the room's own ✋: a usable's spot steps around Ima at the stove — ci/housefix)
+    if (ctx.enabled("usables")) try {
+        rt.data.usablesAvoidPeople = true;
+        houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: null, surf: { sink: { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
+    } catch (e) { console.error("[decor] usables", e); }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(DOOR_X, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;

@@ -86,7 +86,12 @@ export function floorOk(rt, x, z) {
 /** Where a thing's ✋ goes: the asked spot if it's free floor and clear of other ✋, else the first such point around the
  *  thing (8 directions × 3 distances, starting from the asked side) → { x, z } | null. */
 function placeSpot(rt, spec) {
-    const clear = (x, z) => !rt.hots.some(h => !h.track && Math.hypot(h.x - x, h.z - z) < SPACING);
+    // (clear of every fixed ✋ — and, in a room whose people stay put (rt.data.usablesAvoidPeople: Ima at the stove), of
+    //  where they stand: her ✋ follows her, so a spot on top of her is two prompts at once. A stranger's family walks
+    //  about — their spawn spots aren't avoided.)
+    const still = rt.data.usablesAvoidPeople ? (rt.people || []) : [];
+    const clear = (x, z) => !rt.hots.some(h => !h.track && Math.hypot(h.x - x, h.z - z) < SPACING)
+        && !still.some(q => q.p && q.p.obj && Math.hypot(q.p.obj.position.x - x, q.p.obj.position.z - z) < SPACING);
     if (floorOk(rt, spec.x, spec.z) && clear(spec.x, spec.z)) return { x: spec.x, z: spec.z };
     const o = spec.obj && spec.obj.position ? spec.obj.position : { x: spec.x, z: spec.z };
     const a0 = Math.atan2(spec.x - o.x, spec.z - o.z) || 0;
