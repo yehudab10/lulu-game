@@ -163,7 +163,10 @@ export class Merger {
         //  are solid, so a swing door opens OUT, toward the street, over a dark doorway plate laid just in front of the
         //  wall — hidden behind the shut panel, the shop's dark inside once it opens)
         const inward = c.z < 0 ? 1 : -1;
-        const leaves = kind === "swing" && s.x > 2.0
+        const leaves = kind === "slide" && s.x > 2.0        // (a wide sliding entrance: two panels that part from the middle)
+            ? [{ c: new THREE.Vector3(c.x - s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: 0, dir: -0.9 },
+               { c: new THREE.Vector3(c.x + s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: 0, dir: 0.9 }]
+            : kind === "swing" && s.x > 2.0
             ? [{ c: new THREE.Vector3(c.x - s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x - s.x / 2, dir: inward },
                { c: new THREE.Vector3(c.x + s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x + s.x / 2, dir: -inward }]
             : [{ c, s, hx: c.x - s.x / 2, dir: kind === "slide" ? 1 : inward }];
@@ -243,7 +246,9 @@ const DOOR_MAT_CACHE = {};
 function doorMaterial(name) {
     if (DOOR_MAT_CACHE[name]) return DOOR_MAT_CACHE[name];
     const glass = /Glass/.test(name);
-    return (DOOR_MAT_CACHE[name] = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: glass ? 0.12 : 0.7, metalness: glass ? 0.3 : 0, transparent: name === "DoorGlass", opacity: name === "DoorGlass" ? 0.7 : 1 }));
+    // (the hospital's sliding glass stays opaque with a faint glow, as its merged panel was — the doorway behind shows only once it parts)
+    return (DOOR_MAT_CACHE[name] = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: glass ? 0.12 : 0.7, metalness: glass ? 0.3 : 0,
+        emissive: name === "DoorGlass" ? "#BFE7F5" : "#000000", emissiveIntensity: name === "DoorGlass" ? 0.15 : 0 }));
 }
 
 /** Hide (or show again) one tagged piece of a merged mesh: its vertices collapse onto its first one (no draw-call change). */
