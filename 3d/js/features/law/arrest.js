@@ -62,6 +62,16 @@ registerState("lawArrest", {
         }
         st.unit.siren = true;
         if (!st.unit.car.ai) { st.unit.car.free = true; st.unit.car.ai = (dt, c) => driveUnit(dt, c, st.unit); }
+        // (caught ON FOOT: she's standing right there from the first frame, while the cruiser pulls up and the cop walks
+        //  over — not in her car / nowhere until the cop arrived; ci/impoundfix)
+        if (data.onFoot && data.x != null) {
+            const l = lulu(false);
+            l.obj.position.set(data.x, 0, data.z); l.obj.rotation.y = data.h || 0;
+            ctx.scene.add(l.obj);
+            st.lulu = l;
+            if (ctx.car && ctx.car.showDriver) ctx.car.showDriver(false);
+        }
+        emit("law:arrestScene", { onFoot: !!data.onFoot, standing: !!st.lulu, x: data.x, z: data.z, driver: !!(ctx.car && ctx.car.obj.visible && ctx.car.driver && ctx.car.driver.visible) });
         ctx.cam.blend(0.6);
         X.chirp();
         X.wompWomp();
@@ -121,9 +131,20 @@ registerState("lawArrest", {
             _a.set(c.x - Math.sin(c.h) * 9 + Math.cos(c.h) * 3.5, 3.6, c.z - Math.cos(c.h) * 9 - Math.sin(c.h) * 3.5);
             _b.set(c.x + Math.sin(c.h) * 3, 1.2, c.z + Math.cos(c.h) * 3);
             ctx.cam.cinematic(_a, _b, dt, 3, 52);
-        } else if (st.lulu && st.phase !== "pull") {
+        } else if (st.lulu && (st.phase !== "pull" || st.data.onFoot)) {          // (on foot: on HER from the first frame)
             const p = st.lulu.obj.position, car = ctx.car, h = car.h;
-            _a.set(p.x + Math.cos(h) * 4.6 + Math.sin(h) * 3.2, 2.0, p.z - Math.sin(h) * 4.6 + Math.cos(h) * 3.2);
+            if (st.data.onFoot) {
+                // (on foot she can be anywhere — by a fence, a wall: the camera stands on the STREET side of her, toward the
+                //  road's middle where it's open, a little along it; off the car's heading it was inside the impound fence)
+                if (!st.footCam) {
+                    const rd = ctx.world.road, n = rd.nearest(p.x, p.z, ctx.car.s, {}), q = rd.point(n.s, 0, {}), q2 = rd.point(n.s + 1, 0, {});
+                    let dx = q.x - p.x, dz = q.z - p.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+                    let ax = q2.x - q.x, az = q2.z - q.z; const al = Math.hypot(ax, az) || 1; ax /= al; az /= al;
+                    st.footCam = { dx, dz, ax, az };
+                }
+                const c = st.footCam;
+                _a.set(p.x + c.dx * 5.2 + c.ax * 2.2, 2.3, p.z + c.dz * 5.2 + c.az * 2.2);
+            } else _a.set(p.x + Math.cos(h) * 4.6 + Math.sin(h) * 3.2, 2.0, p.z - Math.sin(h) * 4.6 + Math.cos(h) * 3.2);
             _b.set(p.x, 1.1, p.z);
             ctx.cam.cinematic(_a, _b, dt, 1.8, 46);
         } else roadsideShot(dt);
@@ -158,7 +179,7 @@ async function script(f) {
         const ws = windowSpot(_a);
         st.walkers.push({ p: cast.cop, x: ws.x + Math.cos(car.h) * 0.7 - Math.sin(car.h) * 1.3, z: ws.z - Math.sin(car.h) * 0.7 - Math.cos(car.h) * 1.3, speed: 1.6 });
     }
-    const l = lulu(false);
+    const l = st.lulu || lulu(false);
     if (d.onFoot && d.x != null) { l.obj.position.set(d.x, 0, d.z); l.obj.rotation.y = d.h || 0; }
     else {
         const ws = windowSpot(_b);

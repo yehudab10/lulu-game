@@ -10,7 +10,9 @@
 //     marks them seen. Instant + offline (the notes are code: notes.js).
 //   • always reachable: ⚙️ More › ✨ What's new (the latest notes, seen or not).
 //   • a brand-new player starts with everything marked seen (she never reads about things from before her time).
-//   • save: lulu3dSave › f.whatsnew { played, seen (the newest note id she saw), seenDate } — it rides in the 💾 save code.
+//   • save: lulu3dSave › f.whatsnew { played, ids (every note id she's seen — secrets and same-day notes are never skipped),
+//     seen / seenDate (the newest, kept for old copies) } — it rides in the 💾 save code.
+//   • a day whose only news is a new SECRET still shows the chip: the card shows the latest real notes + that secret's hint.
 //   • ?test: off unless &enable=whatsnew (other tests' titles stay as they are).
 //   ctx.whatsnew = { unseen(), chipShown(), open(from), markSeen(), returning(), debug }
 import { ctx, on, addMenuItem, css } from "../../core/ctx.js";
@@ -20,12 +22,13 @@ import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { NOTES } from "./notes.js";
 
-const S = store("whatsnew", { played: false, seen: "", seenDate: "" });
+const S = store("whatsnew", { played: false, seen: "", seenDate: "", ids: null });
 const CAP = 6, CAP_LONG = 10, WEEK = 7;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const day = d => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
 const today = () => { const n = new Date(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), 12) / 864e5); };
-const NEWEST = NOTES[0] || null;
+const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
+const visibleNotes = () => NOTES.filter(n => !n.date || day(n.date) <= today());      // (a note dated ahead waits for its day)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {
@@ -33,27 +36,29 @@ const RETURNING = (() => {
     const m = save3d.f && save3d.f.meta;
     return (save3d.best || 0) > 0 || (save3d.arrivals || 0) > 0 || !!(m && m.tutorialDone);
 })();
-// a brand-new player: everything up to now counts as seen (she starts from here)
-if (!RETURNING && !S.seen && NEWEST) { S.seen = NEWEST.id; S.seenDate = NEWEST.date; saveSoon(); }
+// SEEN = the ids of the notes she's seen (never "the newest date": a secret, or a note added later the same day, would be
+// skipped). Saves from before (seen = the newest id she saw / seenDate) are turned into ids once.
+if (!Array.isArray(S.ids)) {
+    if (S.seen || S.seenDate) {
+        const i = NOTES.findIndex(n => n.id === S.seen);
+        S.ids = (i >= 0 ? NOTES.slice(i) : NOTES.filter(n => S.seenDate && n.date <= S.seenDate)).map(n => n.id);
+    } else S.ids = RETURNING ? [] : visibleNotes().map(n => n.id);      // a brand-new player starts from here; an existing one gets the latest batch
+    saveSoon();
+}
 on("run:start", () => { if (!S.played) { S.played = true; saveSoon(); } });
 
-const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
-const visibleNotes = () => NOTES.filter(n => !n.date || day(n.date) <= today());      // (a note dated ahead waits for its day)
-
-/** Notes newer than the last one she saw (newest first). The first time for an existing player: the latest batch. */
-export function unseen() {
-    const list = visibleNotes();
-    if (!S.seen) return list;
-    const i = list.findIndex(n => n.id === S.seen);
-    if (i >= 0) return list.slice(0, i);
-    return S.seenDate ? list.filter(n => n.date > S.seenDate) : list;          // (her note was retired: by date)
-}
+/** Notes she hasn't seen (newest first). The first time for an existing player: all of them (the card caps it). */
+export function unseen() { const seen = new Set(S.ids); return visibleNotes().filter(n => !seen.has(n.id)); }
 const unseenShown = () => unseen().filter(n => n.kind !== "secret");
-export function chipShown() { return on_() && RETURNING && unseenShown().length > 0 && ctx.state === "title"; }
+/** The chip: a returning player with anything unseen — a new secret alone counts (its hint is the news). */
+export function chipShown() { return on_() && RETURNING && unseen().length > 0 && ctx.state === "title"; }
 export function markSeen() {
+    const known = new Set(NOTES.map(n => n.id)), ids = new Set(S.ids.filter(id => known.has(id)));      // (retired notes drop out)
+    for (const n of visibleNotes()) ids.add(n.id);
+    S.ids = [...ids];
     const top = visibleNotes()[0];
-    if (!top) return;
-    S.seen = top.id; S.seenDate = top.date; saveSoon();
+    if (top) { S.seen = top.id; S.seenDate = top.date; }
+    saveSoon();
 }
 
 /** What the card shows: { groups: [{ head, items }], tease, long }. */
@@ -70,9 +75,10 @@ function pick(list) {
         const week = items.filter(n => t - day(n.date) < WEEK), older = items.filter(n => t - day(n.date) >= WEEK);
         groups = [{ head: "This week", items: week }, { head: "Earlier", items: older }].filter(g => g.items.length);
     }
-    // the one teasing line: a hint from the secrets in this batch, picked by the date (the same all day)
+    // the one teasing line: a NEW secret's hint first (the newest she hasn't seen); else one of this batch's, by the date
     const secrets = list.filter(n => n.kind === "secret" && n.hint);
-    const tease = secrets.length ? secrets[t % secrets.length].hint : "";
+    const fresh = new Set(unseen().map(n => n.id)), news = secrets.filter(n => fresh.has(n.id));
+    const tease = news.length ? news[0].hint : secrets.length ? secrets[t % secrets.length].hint : "";
     return { groups, tease, long };
 }
 
@@ -87,8 +93,9 @@ export function open(from = "chip", back = () => showTitle(true)) {
     let head = "✨ Since you were gone";
     if (from !== "chip" || !list.some(n => n.kind !== "secret")) {
         const all = visibleNotes(), top = all[0];
-        // (nothing unread: the latest notes — this week's, or the newest few)
-        list = top ? all.filter(n => day(top.date) - day(n.date) < WEEK) : [];
+        // (nothing unread but a new secret, or from ⚙️ More: the latest real notes — this week's — + the new secret's hint)
+        const recent = top ? all.filter(n => day(top.date) - day(n.date) < WEEK) : [];
+        list = [...recent, ...list.filter(n => !recent.includes(n))];
         head = "✨ What's new";
     }
     const P = pick(list);

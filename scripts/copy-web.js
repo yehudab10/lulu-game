@@ -42,6 +42,7 @@ const ROOT_FILES = [
   "manifest.webmanifest",
   "icon-192.svg",
   "icon-512.svg",
+  "icon-192.png",        // the 2.0 icon (the 3D page's favicon; scripts/gen-icons.js)
   "lulu.mp3",
   "luludriving.mp3",
   "dina.mp3",

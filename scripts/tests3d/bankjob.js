@@ -138,7 +138,7 @@ async function body(t, guests) {
   await g(`(() => { const rc = ctx.party.remoteCar(${GU}), F = ctx.foot.debug.F, k = 1.45; F.pos.set(rc.x - Math.cos(rc.h) * k, 0.05, rc.z + Math.sin(rc.h) * k); F.vel.set(0, 0, 0); return true; })()`);
   await t.frames(10);
   const hop = await g(`(() => { const s = ctx.foot.debug.interactables && ctx.foot.debug.interactables(); return s && s.ent ? String(typeof s.ent.label === "function" ? s.ent.label() : s.ent.label) : ""; })()`).catch(() => "");
-  t.check("host at the driver's passenger door: ✋ HOP IN with Latke Legend", /HOP IN with Latke Legend/.test(hop), hop);
+  t.check("host at the driver's passenger door: ✋ RIDE WITH Latke Legend", /RIDE WITH Latke Legend/.test(hop), hop);   // (ci/friendsfix: the owner's words, "✋ RIDE WITH <name>")
   await t.tap(0);
   const rides = await Hp.until(`ctx.openworld.riding === ${GU}`, "host: riding with the driver", 20000);
   t.check("✋ → she's in her friend's passenger seat", rides);

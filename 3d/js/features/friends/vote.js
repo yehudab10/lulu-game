@@ -1,4 +1,4 @@
-// features/friends — 👯 STAGE 2 step 4: the old LOBBY games (🏁 race, 🏡 road trip, 🕎 dreidel dash, 🚓 cop tag) as
+// features/friends — 👯 STAGE 2 step 4: the old LOBBY games (🏁 race, 🏡 road trip, 🪙 gelt dash, 🚓 cop tag) as
 // INVITATIONS from 🌍 Free Roam. Anyone proposes one from 👯 › Games; everyone else gets ONE quiet chip (and a ✅ row in
 // 👯); it starts only when EVERY friend in the group said yes within 40 s — a party shares one activity, so a "maybe"
 // never pulls anyone off what they're doing — and when it's over the results offer 🌍 Back to Free Roam (no lobby).
@@ -9,7 +9,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 export const LOBBY = {
     race: { emoji: "🏁", name: "Race", blurb: "a grid start, first to the line" },
     trip: { emoji: "🏡", name: "Road trip", blurb: "a convoy to Bubbe's" },
-    dash: { emoji: "🕎", name: "Dreidel dash", blurb: "grab the most golden dreidels" },
+    dash: { emoji: "🪙", name: "Gelt dash", blurb: "grab the most golden gelt" },
     tag: { emoji: "🚓", name: "Cop tag", blurb: "one cop, everyone else runs" },
 };
 const LIFE = 40000;
