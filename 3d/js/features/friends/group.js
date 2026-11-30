@@ -34,7 +34,9 @@ export const group = {
         if (!p || !p.active) return false;
         // on her own run (🌍 with friends — party lightRoam) she just stays where she is, alone, same run; out of a
         // party run (an opt-in game) she carries on from home
-        const own = !!ctx.G && ctx.G.mode !== "party" && (ctx.state === "playing" || ctx.state === "footRun" || ctx.state === "interior");   // (in a room: she stays in it)
+        // (in a room / a cell / the courtroom / the ER — any scene of her own run — she stays in it: ci/arrestfix, a group
+        //  dissolving mid-court sent her home and the trial with it)
+        const own = !!ctx.G && ctx.G.mode !== "party" && !ctx.G.ended && ctx.state !== "title" && !/^party/.test(ctx.state);     // (the party's own screens: partyLobby / Grid / Wait / Results)
         if (own) p.leave(false);
         else if (ctx.onegame && ctx.onegame.home) { p.leave(false); ctx.onegame.home({ via: "group" }); }
         else p.leave();

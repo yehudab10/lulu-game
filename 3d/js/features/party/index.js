@@ -2184,7 +2184,9 @@ function soloTick() {
     if (!SOLO.since) { SOLO.since = t; return; }
     if (t - SOLO.since < SOLO_MS) return;
     SOLO.since = 0;
-    const own = openRun() || ctx.state === "interior";
+    // (her OWN run goes on in any scene of it — a cell, the courtroom, the ER, a cutscene: ci/arrestfix — a group that
+    //  dissolved mid-court went to the TITLE, the trial and her run with it; partners2's "court alone → out")
+    const own = openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title");
     if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
     H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
     emit("party:dissolved", { why: "alone" });

@@ -1923,7 +1923,14 @@ and in one piece (law's `carBack()` / the ER's `noCar`), else she walks and — 
 behind the IMPOUND LOT's fence beside the precinct (`impoundedCar()`; ✋ at the gate: "🚗 YOUR CAR (IMPOUNDED)") — it
 comes back as before (the next run / the next knock-out); nothing about impound / fine / bail / warrants / the bill
 changed. Every way out is a SOFT cut (`goExit` / `ctx.dissolve`), never a black dip; if the town isn't built yet she
-waits in the set with a "processing your release…" caption (≤ 40 s, then the old way). Events `places:enter` {kind, town},
+waits in the set with a "processing your release…" caption (after 12 s the build is finished on the spot — a slow phone
+never gives up on a town; ≤ 40 s, then the old way, logged + `places:fallback` {why}). **A RELOAD in the cell**
+(ci/arrestfix, the owner 2026-11-29: "after my case was dismissed it put me in the highway"): the lockup saves the place
+(`saveLockup` › `place: ctx.civic.record()` = `{kind, id, hw}`), the resumed cell restores it (`ctx.civic.restore(rec)`:
+the town's first-lap copy / the roadside post, built in slices like a highway arrest), and with no run to go back to the
+release starts a run whose FIRST moment is the walk-out (law/service.js `walkOutFresh` — a `runStart` hook's
+`G.introStart`), never a fresh run at the highway's metre 12 (which also read as the road's start: the road begins at s 0).
+The walk-out's town entry is `quiet` (no "WELCOME TO …" card). Events `places:enter` {kind, town},
 `places:arrive`, `places:out` {kind, door, town, car, here}; stats `placesVisits`, `placesWalkOuts`, `placesBeeps`. Ads
 (golden rule 4b): the jail ad's quiet moment in the cell is untouched (the cell is the same state). Test:
 `scripts/tests3d/places.js` (`PLACES_PART=3` runs only the arrests / court / ER part).
@@ -2607,6 +2614,16 @@ driveway); the others stand on Ima's kerb spaces (`kerbSlots`: picked once with 
 — walk up + ✋ GET IN is the picker (the 🔑 MY CARS card in `shops/home.js` steps aside while `cars` is on). A day that starts at
 a house she owns (`ctx.home.startAt`, door id `town:lx:lz`) starts with a car left within `TUNE.atHouse` of it. Tests
 `scripts/tests3d/cars.js` (stages 1–2) + `cars2.js` (tows, Tuvia, the impound, the minivan).
+
+**Nothing arrests her automatically (ci/arrestfix, 2026-11-29 — the owner: "when hitting a person it had a cop
+automatically arrest me? I thought we fixed that?"):** the earlier fix (2026-11-27) only covered a hit MID-chase; outside
+one, a patrol / a trap that saw her hit a walker at speed (law/index.js' crash handler › `law.struck`), a parade marcher
+and a bonked roadside walker (roadevents parade.js / passengers.js, which called `law.arrest` directly) were still instant
+arrests. Now `law.struck` is ALWAYS a chase — HIT AND RUN on the sheet, two stars (mid-chase: piled on, a star up); no
+state to chase in → a warrant on file; pepper-spraying a cop is a 3★ chase (on foot: a foot chase). She's arrested only
+when a cop actually catches her: the bust (boxed in / stopped beside a cruiser), a net, wrecked with a cruiser on her
+tail, a foot chase lost, the Shomrim's hold handed to the cops, a cop face to face (an Internal Affairs sting, airport
+security), or her own choice (911 › turn herself in). Tests `lawstruck`, `law`, `arrestfix` › bump.
 
 **A stopped car stays stopped (ci/crimefix, 2026-11-29):** in car.js "brake" from a standstill is reverse — so a scene
 that held her car still with `brake: 1` (the bank job's cutscene, the getaway job, the Story trip, the Shabbos rush,
