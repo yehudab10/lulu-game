@@ -406,6 +406,9 @@ function applyWorld(p, w, st = null) {
     const a = fin(w[1], -1e7, 1e7), b = fin(w[2], -1e7, 1e7), h = fin(w[3], -10, 10);
     if (a === null || b === null) return;
     const W = p.w || (p.w = { z: "", a, b, h: 0, va: 0, vb: 0, ca: a, cb: b, at: MP.clock });
+    // (ci/looproad: the endless highway shifts her s by a whole LAP at the seam — the same lap metre, the same place: carry
+    //  her track over by that much so the watcher sees her drive on, not a warp)
+    if (w[0] === "" && W.z === "") { const k = Math.round((a - W.a) / LAP); if (k && Math.abs(a - W.a - k * LAP) < 60) unwrapTrack(W, k * LAP); }
     const dt = MP.clock - W.at;
     if (W.z !== w[0] || dt > 2 || Math.hypot(a - W.a, b - W.b) > 60) { W.va = W.vb = 0; W.ca = a; W.cb = b; }
     else if (dt > 0.05) { W.va = (a - W.a) / dt; W.vb = (b - W.b) / dt; }
@@ -416,6 +419,12 @@ function applyWorld(p, w, st = null) {
         const B = W.buf || (W.buf = []);
         if (!B.length || st > B[B.length - 1].t) { B.push({ t: st, a, b }); if (B.length > 10) B.shift(); }
     }
+}
+/** Move a highway track by `by` metres (a whole number of laps): its last point, its drawn point, its timestamped buffer. */
+function unwrapTrack(W, by) {
+    W.a += by; W.ca += by;
+    if (W.buf) for (const e of W.buf) e.a += by;
+    MP.lapUnwraps = (MP.lapUnwraps | 0) + 1;
 }
 /** Where peer track W is at world time T (ms) from its timestamped updates → writes W.ca / W.cb, true; or false (too few / too old). */
 const DELAY = 150;

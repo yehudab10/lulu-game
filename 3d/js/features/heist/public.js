@@ -89,6 +89,9 @@ function find() {
         const d = c && c.d;
         if (!d || d.k !== "npc" || d.t !== town || !k.startsWith("rob:") || isMine(c.by) || S.done.has(`${k}:${d.id}`)) continue;
         if (c.until && c.until < Date.now()) continue;
+        // (somebody already caught him — the catch claim is taken: it's over here too, nothing left to chase)
+        const ck = catchKey(d.t, d.s, d.id), cc = ck ? m.claims().get(ck) : null;
+        if (cc && cc.by != null && !isMine(cc.by)) continue;
         let robber = null, car = null;
         for (const p of pups) if (WHO.includes(p.kind) && p.key.slice(0, p.key.lastIndexOf(":")) === String(c.by)) { if (p.kind === "heist_robber") robber = p; else car = p; }
         const sp = ctx.town.spot && ctx.town.spot(d.s);
@@ -134,13 +137,17 @@ function spot() {
 let acc = 0;
 hook("hud", dt => {
     if (ctx.paused || (ctx.state !== "playing" && ctx.state !== "footRun")) return;
-    if ((acc += dt) < 0.1 && !S.on) return;
+    if ((acc += dt) < 0.1 && !S.on && !S.saw) return;
     acc = 0;
     const busy = ctx.heist && ctx.heist.busy && ctx.heist.busy();
     const cur = pubOn() && !busy && !(ctx.law && ctx.law.chasing) ? find() : null;
     if (!cur || (S.on && (S.on.k !== cur.k || S.on.d.id !== cur.d.id))) S.bumps = 0;
     S.on = cur;
-    if (!cur) return;
+    if (!cur) {
+        if (S.saw && ctx.time < S.saw.until) { setChip("🦸‍♀️ CAUGHT!", `${S.saw.who} got him first`, null, "#FF4081"); setBeacon(null); }
+        else if (S.saw) { S.saw = null; setChip(""); }
+        return;
+    }
     spot();
     // a ram: her car right on the getaway puppet, moving (the puppets don't collide — a close pass at speed counts)
     if (cur.car && !onFoot() && ctx.car && !S.asking) {
@@ -160,5 +167,17 @@ hook("hud", dt => {
     setChip(what, sub, null, "#FF4081");
     setBeacon(tgt ? { x: tgt.x, y: 0, z: tgt.z, lift: cur.robber ? 2.9 : 2.6 } : { x: cur.at.x, y: 0, z: cur.at.z, lift: 4 }, "#FF4081");
 });
-on("town:leave", () => { S.on = null; S.bumps = 0; });
+on("town:leave", () => { S.on = null; S.bumps = 0; S.saw = null; });
+// 🌐 someone ELSE caught the robber she's watching (the catch claim, as the relay hands it out): her chip says so for a few
+// seconds — the same chip, not a pop-up — and it's off her list (golden rule 11: everyone near sees who foiled it)
+on("mp:claim", e => {
+    const cur = S.on;
+    if (!cur || !e || e.mine || e.by == null || S.asking) return;
+    if (e.k !== catchKey(cur.d.t, cur.d.s, cur.d.id)) return;
+    S.done.add(`${cur.k}:${cur.d.id}`);
+    const p = mp() && mp().peerById ? mp().peerById(e.by) : null;
+    S.saw = { who: (p && p.name) || "another driver", until: ctx.time + 3 };
+    S.on = null; S.bumps = 0;
+    S.log.push({ how: "seen", ok: false, by: String(e.by), d: cur.d });
+});
 export const pubDebug = { PUB, S, FD, split, find: () => find(), pubOn, robKey, catchKey, heldByOther, caught: how => S.on && caughtBy(S.on, how) };

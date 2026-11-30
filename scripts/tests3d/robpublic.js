@@ -110,6 +110,14 @@ async function body(t, pages) {
   const d = { A: await g(`ctx.G.coins`) - c0.A, W: await W.game(`ctx.G.coins`) - (W === B ? c0.B : c0.C), L: await L.game(`ctx.G.coins`) - (L === B ? c0.B : c0.C) };
   t.check(`SPLIT: catcher ⅔ (${sp.catcher}), A ⅓ (${sp.owner}), the late one 0 — of a ${pot} pot`, d.W === sp.catcher && d.A === sp.owner && d.L === 0, JSON.stringify(d));
   t.check("SPLIT: never more than the pot", d.A + d.W + d.L <= pot, JSON.stringify(d));
+  // ── SEEN: a bystander watching a robbery when SOMEONE ELSE catches him: her chip says who got him (golden rule 11),
+  //    then it's off her list. (The late one above raced for it — her own answer is the plain line; here she's only watching.)
+  const sawIt = await L.L(`import("./js/core/ctx.js").then(m => { const C = __lulu3d.ctx, P = C.heist.debug.pub; P.S.saw = null;
+      P.S.on = { k: "rob:lakewood:pizza", d: { k: "npc", t: "lakewood", s: "pizza", id: 777 }, at: { x: 0, z: 0 }, dist: 10 };
+      m.emit("mp:claim", { k: P.catchKey("lakewood", "pizza", 777), by: "zz9", mine: false }); return !P.S.on && P.S.done.has("rob:lakewood:pizza:777"); })`);
+  await L.frames(6);
+  const chipTxt = await L.L(`(e => e ? e.textContent : "")(document.querySelector("[class*=heist].on"))`);
+  t.check("SEEN: a bystander's chip says the robber was caught by someone else (then it's off her list)", sawIt && /CAUGHT/.test(chipTxt), JSON.stringify({ sawIt, chipTxt }));
   await shot(t, W, "robpublic-catcher");
   await shot(t, A, "robpublic-owner");
 
