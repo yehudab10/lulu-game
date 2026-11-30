@@ -26,6 +26,11 @@ module.exports = {
         const dx = a.x - f.x, dz = a.z - f.z, d = Math.hypot(dx, dz) || 1, x = a.x + dx / d * 0.6, z = a.z + dz / d * 0.6;
         F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(f.x - x, f.z - z); return { x, z }; })()`);
 
+    /** the swing set + see-saw's ground (the yard frame, lx −6..6, lz −1.5..1.5): nothing of the town's taller than 0.4 m on it */
+    const yardClear = () => t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, D = c.useit.debug.play, F = D.P.yardF; if (!F) return null; const rc = new THREE.Raycaster(), tg = [];
+      c.scene.traverse(o => { if (o.isMesh && o.visible && !o.isInstancedMesh && !o.isSkinnedMesh) { for (let p = o; p; p = p.parent) if (p.name === "useit_play") return; tg.push(o); } });
+      const tall = []; for (let lz = -1.5; lz <= 1.5; lz += 1.5) for (let lx = -6; lx <= 6; lx += 1) { const w = D.at(F, lx, lz); rc.set(new THREE.Vector3(w.x, 40, w.z), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObjects(tg, false)[0]; if (h && h.point.y > 0.4) tall.push([lx, lz, +h.point.y.toFixed(1)]); }
+      return { n: tall.length, ex: tall.slice(0, 4) }; })`);
     // ── MIDWOOD first, fresh: her own porch bench (a second copy of the town far down the test's lap trips the fields' edge) ──
     if (!await into("midwood")) return;
     // 🪑 her own porch bench (raised: the deck) — walk over to her house on East 34th first (its street draws once she's near)
@@ -50,6 +55,7 @@ module.exports = {
     // ── LAKEWOOD: the cheder's yard + the depot court ──
     if (!await into("lakewood")) return;
     if (!t.check("Lakewood: the school yard + the half-court are built", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.court)`, "the yard + court", 20000))) return;
+    { const yc = await yardClear(); t.check("Lakewood's yard: nothing of the town stands where the swings + see-saw are", !!yc && yc.n === 0, JSON.stringify(yc)); }
     // 🛝 swing
     await put(`D.P.yardF`, -4.05, 1.0, -4.05, 0);
     await t.frames(8);
@@ -129,6 +135,7 @@ module.exports = {
     // ── MIDWOOD: the school's yard + the chalk ──
     if (!await into("midwood")) return;
     t.check("Midwood: the school yard + three hopscotch courts", await t.until(`!!(${PW}.P.yardF && ${PW}.P.swings.length === 2 && ${PW}.P.hops.length === 3)`, "the yard + chalk", 20000));
+    { const yc = await yardClear(); t.check("Midwood's yard: nothing of the town stands where the swings + see-saw are", !!yc && yc.n === 0, JSON.stringify(yc)); }
     // 🚦 a crosswalk button
     await t.L(`import("./js/core/ctx.js").then(m => { window.__xw = 0; m.on("useit:crosswalk", () => { window.__xw++; }); return true; })`);
     const xb = await g(`(() => { const D = ctx.useit.debug.crosswalk; D.ensure(); const b = D.X.list[0]; if (!b) return null; const l = Math.hypot(b.fx, b.fz), F = ctx.foot.debug.F, x = b.x + b.fx / l * 1.2, z = b.z + b.fz / l * 1.2;
