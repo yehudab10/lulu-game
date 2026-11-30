@@ -984,3 +984,5 @@ export class World {
 
 // helpers for features building their own roadside set pieces
 export { ribbon, signTexture, facingRoad, materials as worldMaterials, mulberry32, canvasTex };
+/** The road coin's look (shared geometry + material): the party's 🪙 Gelt Dash draws the same coins. */
+export const coinParts = () => ({ geo: geometry().coin, mat: materials().coin });

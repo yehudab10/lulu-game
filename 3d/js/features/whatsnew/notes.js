@@ -18,6 +18,11 @@ export const NOTES = [
     { id: "court-front-door", date: "2026-11-30", kind: "small", emoji: "⚖️", title: "Out of court, out the front door",
         text: "Case dismissed? You walk right out of that town's courthouse, even if your phone napped while you waited." },
     // ── 2026-11-29 ──
+    { id: "impound-ways", date: "2026-11-29", kind: "secret", emoji: "🔩", title: "More ways out of the impound",
+        text: "Impound break-in: hide Bruno's sandwich, flip the camera's fuse, or grab his keys and drive out. 3 tries a day.",
+        hint: "Bruno the night guard has a weakness. It's on rye." },
+    { id: "dreidels-to-gelt", date: "2026-11-29", kind: "small", emoji: "🪙", title: "Dreidels became coins",
+        text: "The golden dreidels are off the road, with coins in their place. Any you'd saved went straight into your wallet." },
     { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
         text: "She walks, runs, sits and waves with real knees and elbows now. Her car got a glow-up too." },
     { id: "shop-orders", date: "2026-11-29", kind: "big", emoji: "🏪", title: "Your shop got busy",

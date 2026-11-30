@@ -68,7 +68,7 @@ on("run:end", () => { run.live = false; });
 hook("update", (dt, P, controlsOn) => { partyStandDown(); update(dt, P, controlsOn); });
 /**
  * In a 🎉 party the law is personal (each player's own cops; friends see the cruisers on her tail as puppets),
- * but it stands down for the party's games: a Race / Dreidel Dash / Cop Tag, and any 🌍 Free Roam game she's
+ * but it stands down for the party's games: a Race / Gelt Dash / Cop Tag, and any 🌍 Free Roam game she's
  * playing (🚓 Cops & Robbers has its own cop) — no new heat, and a pursuit already on winds down.
  */
 function partyStandDown() {

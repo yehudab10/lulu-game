@@ -194,33 +194,33 @@ something else, keep the answers honest and accept its result — don't change a
 - **Sign-in required:** No (uncheck "Sign-in required").
 - **Contact:** [first name] [last name] · [phone] · [email]
 - **Attachment:** the ATT screen recording (see `store/OWNER_TODO.md` step 7).
-- **Notes** (paste):
+- **Notes** (paste — ≤ 4000 characters; this is 3938):
 ```
-Lulu's Road Trip 2.0 is a 3D open-world comedy game built with web technology (Capacitor + WebKit). No login, email or password; online players pick a made-up username (optional — "Later" skips it). It works fully offline (online play is optional and on by default).
+Lulu's Road Trip 2.0 is a 3D open-world comedy game built with web technology (Capacitor + WebKit). No login, email or password; online players pick a made-up username (optional — "Later" skips it). It works fully offline; online play is optional and on by default.
 
 SEEING EVERYTHING IN 2 MINUTES
-1. Launch: the App Tracking Transparency prompt appears over the loading/title screen about 1-2 seconds in (either answer is fine). Then tap the big PLAY.
+1. Launch: the App Tracking Transparency prompt appears over the loading/title screen 1-2 seconds in (either answer is fine). Then tap the big PLAY.
 2. You start at home on foot (Midwood). Walk with the on-screen stick; the hand button interacts (doors, people). The pink car is in the driveway: walk up to it and tap GET IN to drive.
-3. Drive onto the highway; the exits lead to the towns (Midwood, Lakewood), the airport (Exit 12, parody airlines) and rest areas. In town, park anywhere and walk into the open doors: shops, the pizza place, the shul, the police precinct, the courthouse, the hospital.
-4. The phone button in the corner opens Lulu's phone: Jobs, Friends, Messages, the radio and the camera.
+3. Drive onto the highway; the exits lead to the towns (Midwood, Lakewood), the airport (Exit 12, parody airlines) and rest areas. In town, park anywhere and walk into the open doors: shops, the pizza place, the bowling alley, the shul, the police precinct, the courthouse, the hospital.
+4. The phone button in the corner opens Lulu's phone: Map, Jobs, Friends, Messages, the radio and the camera.
 5. The pause button: settings, "I'm stuck", and under More the Classic 2D game.
 
 ONLINE PLAY (the only user-generated content is a filtered username)
-- USERNAMES: the first time the game reaches the title screen online, it asks for a made-up username (three one-tap suggestions, or type one; "Don't use your real name"; "Later" skips it — the game is fully playable without one). No email, no password, no real name. Every name is checked on our server: rude words (also spelled with numbers or stretched letters), slurs, sexual words, pretending to be staff ("admin", "official"…) and contact details (phone numbers, social media) are refused.
+- USERNAMES: the first time the game reaches the title screen online it asks for a made-up username (three one-tap suggestions, or type one; "Don't use your real name"; "Later" skips it). No email, password or real name. Every name is checked on our server: rude words (also spelled with numbers or stretched letters), slurs, sexual words, staff impersonation ("admin", "official") and contact details are refused.
 - Other players who are online appear in the same world as ordinary cars and people labelled with their username (Settings > Your name > Other players' names: Off shows a colour and a number instead). They cannot touch, push or follow you.
-- The only way to communicate is a wheel of 8 preset gestures with fixed captions (a wave "Hi!", "Follow me!", "Wait up!", a cheer, a dance, "Oy vey!", "Mazel tov!", "GG!"). There is no text chat, no voice, no photos or other content shared. The username is the only text a player types.
-- REPORT / BLOCK: tap a player's car (or open Phone > Nearby) > "Report this name" — hidden on your screen at once; several reports from different accounts replace the name automatically and its owner must pick another. Friend requests: "No thanks", "Block", "Report this name". Friends > Remove or block. Friends > "Friend requests from: Everyone / Friends of friends / Nobody". "Who can join me" can be set to nobody.
-- Friends: add by username (the request waits until the other player opens the game and says yes), with a code or link, or from Nearby — both must agree.
+- The only way to communicate is a wheel of 8 preset gestures with fixed captions ("Hi!", "Follow me!", "Wait up!", a cheer, a dance, "Oy vey!", "Mazel tov!", "GG!"). No text chat, no voice, no photos or other shared content.
+- REPORT / BLOCK: tap a player's car (or Phone > Nearby) > "Report this name" — hidden on your screen at once; several reports from different accounts replace the name and its owner must pick another. Friend requests: "No thanks", "Block", "Report this name". Friends > Remove or block; "Friend requests from: Everyone / Friends of friends / Nobody"; "Who can join me" can be nobody.
+- Friends: add by username, with a code or link, or from Nearby — both must agree.
 - ACCOUNT DELETION (5.1.1(v)): Settings > Your name > Delete my online account deletes the username, friends list, requests, blocks and reports from the server at once.
-- Settings > Play online turns all online play off. Online play is always off in Dina's mode (a small extra for younger players: the DINA'S ROOM door inside Lulu's house).
+- Settings > Play online turns all online play off. It is always off in Dina's mode (a small extra for younger players).
 
 ADS
-- Google AdMob. An occasional full-screen ad only at a stop in play: after every second knock-out (once Lulu is back on her feet) and at most once during a jail stay; never while driving, never during a scene or dialogue, never with friends, never in Dina's mode. The game is fully paused while an ad is up.
+- Google AdMob. An occasional full-screen ad only at a stop in play: after every second knock-out (once Lulu is back on her feet) and at most once during a jail stay; never while driving, during a scene or dialogue, with friends, or in Dina's mode. The game is fully paused while an ad is up.
 - An optional "Watch an ad for 50 coins" button after a knock-out.
 - Tracking permission is asked before ads start; "Ask App Not to Track" works normally (non-personalised ads).
 
 UPDATES OF THE GAME CONTENT
-The app contains the complete game. Like other Capacitor / web-based games, it can download newer versions of its own HTML/JavaScript/models (interpreted code run by WebKit, per section 3.3.1(B) of the Developer Program License Agreement) from our server, so content fixes reach players without an App Store update. These updates only change the game itself (same game, same features as described), never add native code or capabilities, run inside the WebKit sandbox, and fall back to the bundled version if anything fails. New features will continue to be described in these notes with each App Store version.
+The app contains the complete game. Like other Capacitor / web-based games it can download newer versions of its own HTML/JavaScript/models (interpreted code run by WebKit, per section 3.3.1(B) of the Developer Program License Agreement), so content fixes reach players without an App Store update. These updates only change the game itself, never add native code or capabilities, run inside the WebKit sandbox, and fall back to the bundled version if anything fails.
 
 The game is a family comedy set in the Orthodox Jewish neighbourhoods of Brooklyn and Lakewood; all crime is cartoon slapstick played for laughs.
 ```

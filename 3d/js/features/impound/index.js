@@ -179,12 +179,12 @@ export function release(how) {
     if (carsOn() && IM.held && IM.held.key) ctx.cars.fromImpound(IM.held.key);     // (that car; the one she came in stays parked)
     if (ctx.foot.active) ctx.foot.end("impound");
     c.place(k.x, k.z, k.h); c.s = k.s; c.d = k.d; c.vx = c.vz = 0; if ("vF" in c) c.vF = 0;
-    const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;
+    const ok = ctx.foot.start("droveOff", { at, face, noIntro: true, drivable: true, line: how === "breakin" ? pick(L.out) : undefined }) !== false;     // ("keys": breakin.js hops her straight in)
     IM.held = null; IM.released = false;
     if (SAVE.slip) { SAVE.slip = null; saveSoon(); }
     if (SAVE.bring) { SAVE.bring = null; cancelBring(); }      // (Tuvia was on his way: she collected it herself after all)
     log("release", { how, ok });
-    emit("stat", { id: how === "breakin" ? "impoundBreakOuts" : "impoundReleases", n: 1 });
+    emit("stat", { id: how === "breakin" || how === "keys" ? "impoundBreakOuts" : "impoundReleases", n: 1 });
     return ok;
 }
 export async function gate() {

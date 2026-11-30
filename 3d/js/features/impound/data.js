@@ -18,6 +18,12 @@ export const TUNE = {
     hide: { car: 1.05, crouchR: 2.3, crouchSee: 0.75 },   // a parked car blocks the light (its circles' r); hugging one (≤ crouchR, not running) she crouches → seen only at × crouchSee range
     booth: { f: 3.6, u: 4.55 },             // Bruno's booth: inside, by the front-right corner
     meterY: 2.25,                           // m: the "?" meter over her head
+    // ── more ways out (ci/impoundfix batch 2 — the owner: "what are all the ways to get the car once inside?") ──
+    tries: 3,                               // break-ins a REAL day (was one) — then the panel's zip-tied till tomorrow
+    sandwich: { reach: 1.3, search: 12 },   // 🥪 move Bruno's sandwich off the sill → his next break he goes LOOKING (s), light on the right side
+    fuse: { f: 5.25, u: -2.6, reach: 1.15, off: 20, cool: 20 },   // ⚡ the camera's fuse box (inside the front fence, left of the gate): off for `off` s, then it reboots
+    keys: { reach: 1.25, far: 0.5 },        // 🔑 the keys on the booth's hook: only when Bruno's on the far (left) half (his u < far)
+    drive: { dur: 4.2 },                    // s: she drives her car out through the gate, which slides open
     seeFill: 1.0, seeDrain: 0.9,            // the "?" meter: s of being seen to fill (× the inverse), drain per s
     lookLife: 25,                           // s a guard's ⚠️ look stays live (a second spot = the chase)
     // 🔩 the loose panel (ci/impoundfix — the owner: "there was no visual opening… I had to just walk close to it")
@@ -67,6 +73,15 @@ export const L = {
     look: ["HEY! …huh. Must've been a raccoon.", "Who's there?! …I've got a flashlight and I'm not afraid to point it!"],
     caught: "HEY! THAT'S A POLICE IMPOUND! …and that's YOUR car, isn't it. STOP!",
     clean: "🚗 Got her car back — no fee, no witnesses",
+    // batch 2: the new ways (a secret — the What's new note only hints)
+    zipTied: "(the panel's zip-tied now… Bruno's onto me. Tomorrow.)",
+    sandwichTake: "🥪 Hide Bruno's sandwich", sandwichHid: ["(sorry, Bruno. It's for a good cause.)", "(rye. Corned beef. Respect.)"],
+    sandwichWhere: ["Where's my SANDWICH?!", "Who took my corned beef?! Show yourself!", "My sandwich… it had PICKLES…"],
+    sandwichFound: ["THERE you are. Come to papa.", "Found it. Nobody saw that."],
+    fuseFlip: "⚡ Flip the camera's fuse", fuseOff: ["(*click* …nighty-night, camera.)", "(*click* — and darkness.)"],
+    fuseBack: "*bzzt* …CAMERA REBOOTING…", fuseWait: "⚡ the fuse is warm — give it a minute",
+    keysGrab: "🔑 Grab the keys off the hook", keysGot: ["(keys! Bruno, you sweet, trusting man.)", "(jingle… shh. SHH.)"], keysFar: "🔑 the keys — when Bruno's at the far end",
+    driveOut: "🔑 DRIVE OUT — the gate opens", drove: ["Bye, Bruno! Enjoy your sandwich!", "Thanks for keeping her warm!"],
     out: ["Come to mama.", "Nobody saw that. Right? RIGHT?"],
 };
 
