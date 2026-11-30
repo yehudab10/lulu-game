@@ -59,7 +59,10 @@ module.exports = {
     t.check("…⚙️ More › ✨ What's new is there", (await t.titleItems()).some(l => /What's new/.test(l)));
 
     // ── 3. a returning player with unread notes ──
-    const older = NOTES.find(n => n.date < NOTES[0].date) || NOTES[NOTES.length - 1];
+    // (the note she last saw: far enough back that ≥ 3 shown notes + a secret are newer — a day with one note mustn't
+    //  leave her a one-row card)
+    const older = NOTES.find((n, i) => n.date < NOTES[0].date && NOTES.slice(0, i).filter(m => m.kind !== "secret").length >= 3
+      && NOTES.slice(0, i).some(m => m.kind === "secret")) || NOTES[NOTES.length - 1];
     await setSave(`m.save3d.f.whatsnew = { played: true, seen: ${JSON.stringify(older.id)}, seenDate: ${JSON.stringify(older.date)} }`);
     await reboot();
     await t.frames(10);
