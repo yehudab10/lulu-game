@@ -439,6 +439,10 @@ function build(rt) {
     K.box(0.7, 1.05, 2.4, "#00897B", SNACK.x, 0.52, SNACK.z).box(0.8, 0.06, 2.5, "#FFE082", SNACK.x, 1.07, SNACK.z);
     K.box(0.45, 0.35, 0.5, "#B0BEC5", SNACK.x, 1.27, SNACK.z - 0.6, { metal: 0.6 }).box(0.36, 0.06, 0.4, "#D4A055", SNACK.x, 1.2, SNACK.z - 0.6);
     col("snack", SNACK.x - 0.4, W, SNACK.z - 1.25, SNACK.z + 1.25);
+    // the jukebox on the left wall, behind the approach (merged, in colours the room already draws: no extra draws)
+    K.box(0.5, 1.35, 0.85, "#4E342E", -W / 2 + 0.35, 0.68, 3.0).box(0.12, 0.5, 0.7, "#FF4F9A", -W / 2 + 0.62, 1.05, 3.0, { emissive: true })
+        .box(0.1, 0.18, 0.7, "#6FE3FF", -W / 2 + 0.62, 0.55, 3.0, { emissive: true }).box(0.52, 0.12, 0.88, "#FFC107", -W / 2 + 0.35, 1.41, 3.0);
+    col("jukebox", -W / 2, -W / 2 + 0.62, 2.55, 3.45);
     // two chrome stools at the snack bar (merged into the room: no extra draws — ci/roomuse makes them seats, index.js)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
