@@ -6,7 +6,7 @@
 module.exports = {
   name: "roomuse",
   viewport: { width: 844, height: 390 },
-  query: "&enable=usables,town,law,atmos,world,day,foot,seasons",
+  query: "&enable=usables,useit,shops,town,law,atmos,world,day,foot,seasons",
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   async run(t) {
     const g = t.game;
@@ -40,6 +40,7 @@ module.exports = {
         const after = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return { used: u.used, sitting: r.data.sitting ? r.data.sitting.id : "", pose: !!(r.luluPose && r.luluPose.sit), off: (u.cols || []).every(c => !c.on) }; })()`);
         if (u.kind === "sit" ? !(after.sitting === u.id && after.pose && after.off) : !(after.used >= 1)) noUse.push(`${u.id} ${JSON.stringify(after)}`);
         if (u.kind === "sit" && after.sitting === u.id && !list.some(x => x.shot)) { u.shot = true; await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-sit`); }
+        if (["fridge", "gumball", "jukebox", "mirror"].includes(u.id)) { await t.frames(u.id === "mirror" ? 24 : 6); await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-${u.id}`); }
         if (u.kind === "sit") {
           await g(`(() => { const r = ${R}; ctx.usables.use(r, r.data.usables.find(x => x.id === ${JSON.stringify(u.id)})); return true; })()`);
           await t.frames(4);
@@ -60,7 +61,24 @@ module.exports = {
       await g(`ctx.lanes.enter(${back})`);
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
-      await checkRoom("🎳 the lanes", 8);
+      await checkRoom("🎳 the lanes", 9);
+      // 🎵 the jukebox: a coin → a radio song becomes the alley's music; another player's pick = the same song here; the
+      //    Three Weeks: it rests (no coin, no song)
+      const J = `${R}.data.usables.find(u => u.id === "jukebox")`;
+      const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+      const src = () => t.L(`import("./js/audio.js").then(A => A.musicSrc() || "")`);
+      const c0 = await coins();
+      await g(`(ctx.usables.use(${R}, ${J}), true)`); await t.frames(6);
+      const s1 = await src(), c1 = await coins();
+      t.check(`🎵 the jukebox plays a radio song for a coin (${s1}; ${c0} → ${c1})`, /assets\/music\/|wedding|story-electric|luludriving/.test(s1) && c1 === c0 - 1);
+      await t.L(`import("./js/core/ctx.js").then(m => m.emit("mp:event", { k: "ljuke", d: { i: 2 }, peer: null }))`); await t.frames(4);
+      const s2 = await src();
+      t.check(`🎵 …another player in the alley picks one: the same song here (${s2})`, s2 !== s1 || /story-electric/.test(s2));
+      await g(`(window.__rq0 = ctx.seasons.radioQuiet, ctx.seasons.radioQuiet = () => true, true)`);
+      const c2 = await coins();
+      await g(`(ctx.usables.use(${R}, ${J}), true)`); await t.frames(4);
+      t.check("🎵 …in the Three Weeks it rests (no coin, no song)", (await coins()) === c2 && (await src()) === s2);
+      await g(`(ctx.seasons.radioQuiet = window.__rq0, true)`);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the lanes", 30000);
     });
     // ── 👗 the clothing shops (Midwood's + Lakewood's: the same room, dressed per shop) ──
@@ -69,7 +87,7 @@ module.exports = {
       await g(`ctx.clothes.enterAs(${JSON.stringify(id)}, ${back})`);
       if (!await t.until(inRoom("clothesShop"), `into the ${id} clothes shop`, 60000)) return;
       await t.frames(10);
-      await checkRoom(`👗 the ${id} clothes shop`, 3);
+      await checkRoom(`👗 the ${id} clothes shop`, 4);
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, "out of the shop", 30000);
     });
     // ── 🎓 the yeshiva (a weekday afternoon: the dining room's free) ──
@@ -98,6 +116,30 @@ module.exports = {
       await g(`(ctx.yeshiva.debug.force.lunch = null, ${R}.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, "out of the yeshiva", 30000);
     });
+    // ── 🧊🍬 the makolet's front (no room — its counter is on the street): a freezer + a gumball machine as OUTDOOR props
+    //    (ci/useit's foot spots: one ✋, the nearest thing she faces), a coin each, quietly ──
+    await step("makolet", async () => {
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
+      if (await g(`L3.state !== "footRun"`)) { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 30000); }
+      const MK = `ctx.shops.debug.makolet.M`;
+      if (!await t.until(`!!__lulu3d.ctx.shops.debug.makolet.M.freezer`, "the makolet's props are built", 20000)) return;
+      const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+      for (const [k, want] of [["freezer", /ice pop/], ["gumball", /gumball/]]) {
+        await g(`(() => { const c = ${MK}.${k}, F = ctx.foot.debug.F; F.pos.set(c.x, 0.05, c.z); F.lulu.obj.position.set(c.x, 0, c.z); F.lulu.obj.rotation.y = Math.atan2(c.px - c.x, c.pz - c.z); ctx.foot.facing = F.lulu.obj.rotation.y; F.phase = "walk"; return true; })()`);
+        await t.tap(11);              // (R3: the camera back behind her — the picture shows what she's facing)
+        await t.frames(20);
+        const prompt = await t.L(`((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`);
+        t.check(`🛒 makolet ${k}: the one ✋ is it ("${prompt.trim()}")`, want.test(prompt));
+        const c0 = await coins(), s0 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        await t.tap(0);
+        await t.frames(12);
+        const mid = k === "freezer" ? await g(`${MK}.hinge.rotation.x`) : null;
+        await t.frames(60);
+        const c1 = await coins(), s1 = await g(`ctx.calm ? ctx.calm.stats().shown : 0`);
+        t.check(`🛒 makolet ${k}: a coin (${c0} → ${c1})${k === "freezer" ? `, the lid swings up (${mid != null ? mid.toFixed(2) : "?"})` : ""}, no toast`, c1 === c0 - 1 && (k !== "freezer" || mid < -0.4) && s1 === s0);
+        await t.shot("roomuse-makolet-" + k);
+      }
+    });
     // ── the entry title card never shares the screen with a speech bubble (ci/roomtitle): walk in → sit within 2 s →
     //    the card steps aside for her line; the room's own hello waits for the card (sampled every few frames) ──
     await step("title card", async () => {
@@ -111,7 +153,8 @@ module.exports = {
         for (let k = 0; k < 40; k++) {
           if (k === 15 && !sat) { sat = true; await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.kind === "sit"); if (u) { r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); } return true; })()`); }
           await t.frames(3);
-          const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length }; })()`);
+          const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length, what: r.bubbles.list.map(b => (b.text || "") + "|" + (b.at && b.at.name || "")).join(" / "), banner: cur && cur.text }; })()`);
+          if (process.env.ROOMUSE_DEBUG && (o.bub > 0 || o.card) && k < 12) console.log("   SAMPLE", id, k, JSON.stringify(o));
           if (o.card) cardSeen++;
           if (o.card && o.bub > 0) both++;
         }
@@ -123,7 +166,7 @@ module.exports = {
       }
     });
     // ── batch 2: the other owners' rooms (an attach + placement each), entered from the street in Lakewood ──
-    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 6], ["shopsBakery", "🥖 the bakery", 6], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
+    const OTHERS = [["shopsPizza", "🍕 the pizza shop", 8], ["shopsBakery", "🥖 the bakery", 8], ["cityhall", "🏛️ City Hall", 2], ["realty", "🏘️ the realtor's", 2],
       ["hospital", "🏥 urgent care", 3], ["police", "🚓 the precinct", 3], ["courthouse", "⚖️ the courthouse hallway", 1], ["shul", "🕍 the shul's kiddush room", 1]];
     for (const [id, name, min] of OTHERS) await step(id, async () => {
       if (await g(`L3.state !== "footRun"`)) { await g(`(L3.state === "interior" ? window.__interiors.room.leave() : 0, true)`); await t.frames(20); }
@@ -132,6 +175,15 @@ module.exports = {
       if (!await t.until(inRoom(id), `into ${name}`, 60000)) return;
       await t.frames(30);
       await checkRoom(name, min);
+      if (id === "shopsPizza") {
+        const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+        const F = `${R}.data.usables.find(u => u.id === "fridge")`;
+        await g(`(() => { const u = ${F}; if (u.state) ctx.usables.use(${R}, u); return true; })()`); await t.frames(4);
+        const c0 = await coins();
+        await g(`(ctx.usables.use(${R}, ${F}), true)`); await t.frames(10);
+        const f = await g(`(() => { const u = ${F}; return { st: u.state, ry: u.part.rotation.y }; })()`);
+        t.check(`🥤 the soda fridge opens (its door swings) and a soda is a coin (${c0} → ${await coins()})`, f.st === 1 && Math.abs(f.ry) > 1 && (await coins()) === c0 - 1, JSON.stringify(f));
+      }
       await g(`(${R}.leave(), true)`); await t.until(`__lulu3d.state !== "interior"`, `out of ${name}`, 30000);
     });
   },

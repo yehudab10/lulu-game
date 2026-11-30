@@ -28,6 +28,8 @@ export function bump(field, n = 1) { shared.update(s => { s[field] = (s[field] |
 
 /** Persist an unfinished stretch (same shape as the 2D saveLockup). */
 export function saveLockup(mode, charges, bail, days, total, fugT, escFails, escUsed, extra = {}) {
+    // (ci/arrestfix: which building she's held in — a reload brings her back to the SAME one, never the highway)
+    if (extra.place === undefined && mode !== "fugitive") { try { extra = Object.assign({ place: ctx.civic && ctx.civic.record ? ctx.civic.record() : null }, extra); } catch (e) { /* no places */ } }
     shared.update(s => {
         s.lockup = Object.assign({ mode, charges: charges || [], bail: bail || 0, days: days || 0, total: total || 30, fugT: fugT || 0,
             escFails: escFails || 0, escUsed: !!escUsed }, extra);

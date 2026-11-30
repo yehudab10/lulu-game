@@ -184,6 +184,8 @@ ctx.party = {
     addTrafficKind: (kind, w, on, opts) => T.addKind(kind, w, on, opts),
     /** Friends' cars as this screen draws them (for cosmetic contact: streets' props): [{ x, z, vx, vz }]. */
     friendCars() { const out = []; for (const rc of R.cars.values()) if (rc.shown && !rc.foot) out.push({ x: rc.x, z: rc.z, vx: rc.vx, vz: rc.vz }); return out; },
+    /** Friends drawn on THIS screen (car or foot) with their speed: [{ x, z, mps, foot }] (life/pigeons.js). */
+    friendMovers(out = []) { for (const rc of R.cars.values()) if (rc.shown) out.push({ x: rc.x, z: rc.z, mps: Math.hypot(rc.vx || 0, rc.vz || 0), foot: !!rc.foot }); return out; },
     displayName: uid => displayName(uid),
     skinOf: uid => skinOf(uid),
     skinHex: key => R.skinHex(key),
@@ -2182,7 +2184,9 @@ function soloTick() {
     if (!SOLO.since) { SOLO.since = t; return; }
     if (t - SOLO.since < SOLO_MS) return;
     SOLO.since = 0;
-    const own = openRun() || ctx.state === "interior";
+    // (her OWN run goes on in any scene of it — a cell, the courtroom, the ER, a cutscene: ci/arrestfix — a group that
+    //  dissolved mid-court went to the TITLE, the trial and her run with it; partners2's "court alone → out")
+    const own = openRun() || ctx.state === "interior" || (!!ctx.G && ctx.G.mode === "cruise" && !ctx.G.ended && ctx.state !== "title");
     if (ctx.group && ctx.group.leave && own) ctx.group.leave(); else leave(!own);
     H.toast("👯 Nobody else is here now — you're playing on your own.", "", { prio: 1, key: "party:roster" });
     emit("party:dissolved", { why: "alone" });

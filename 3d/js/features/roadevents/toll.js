@@ -104,7 +104,7 @@ export async function spawnToll(opts = {}) {
         const arm = models[K("toll_arm")].clone();
         const anc = findNodes(b, "Anchor_arm")[0];
         (anc || b).add(arm);
-        arm.rotation.z = isOpen ? -1.35 : 0;
+        arm.rotation.z = isOpen && !ctx.anim ? -1.35 : 0;      // (ci/animate: an open lane's arm lifts as she drives up — update())
         // the attendant
         const who = spawnPerson(Math.random() < 0.5 ? "npcWoman" : "npcMan", { colors: personColors() });
         const at = findNodes(b, "Anchor_attendant")[0];
@@ -149,6 +149,11 @@ export async function spawnToll(opts = {}) {
                 m.LampGreen.emissiveIntensity = isOpen ? 3.2 : 0.1;
                 m.LampRed.emissiveIntensity = isOpen ? 0.12 : blink ? 3.2 : 0.4;
                 bt.who.update(dt, { talk: Math.abs(ahead) < 12, wave: bt.waveT > 0 });
+                // 🎞️ an open lane's arm lifts as she drives up (0.5 s) and comes down behind her (ctx.anim: far / over budget → it just is)
+                if (bt.open && !bt.smashed && ctx.anim && bt.arm) {
+                    const up = ahead < 45 && ahead > -12;
+                    if (up !== !!bt.armUp) { bt.armUp = up; ctx.anim.hinge(bt.arm, "z", up ? -1.35 : 0, { dur: up ? 0.5 : 0.7, ease: up ? "out" : "inOut" }); }
+                }
                 if (bt.waveT > 0) bt.waveT -= dt;
             }
             if (!T.warned && ahead < 230 && ahead > 0 && ctx.state === "playing") {
@@ -197,6 +202,8 @@ export async function spawnToll(opts = {}) {
             const fresh = models[K("toll_arm")].clone();
             fresh.position.copy(p0); fresh.quaternion.copy(q0); fresh.rotation.z = rz;
             pivot.add(fresh);
+            // 🎞️ the new arm swings down into place (it used to just appear)
+            if (ctx.anim) { fresh.userData.animRest = { x: fresh.rotation.x, y: fresh.rotation.y, z: rz }; fresh.rotation.z = rz - 1.35; ctx.anim.hinge(fresh, "z", 0, { dur: 0.6, ease: "inOut" }); }
             bt.arm = fresh; bt.smashed = false;
             const j = funnel.lanes.indexOf(TOLL_LANES[bt.i]);
             if (j >= 0 && !bt.open) funnel.lanes.splice(j, 1);

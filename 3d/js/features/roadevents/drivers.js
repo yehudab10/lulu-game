@@ -15,7 +15,7 @@ import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import { RATES, DRUNK_QUIPS, RUDE_QUIPS, DODGE_QUIPS, RAGE_QUIPS, HONK_REACT, CAR_ARGUE, DRAMA_COP_LINES, CRASH_FLOATERS } from "./config.js";
 import { defineEvent, R, count } from "./state.js";
-import { K, need, pt, rnd, pick, clamp, bubble, sfx, stat, smoke, personColors, models, cloneWithColors, tone } from "./common.js";
+import { K, need, pt, rnd, pick, clamp, bubble, sfx, stat, smoke, personColors, models, cloneWithColors, tone, lapKey, sayPick, beat } from "./common.js";
 
 registerKind("roadevents_ambulance", { len: 5.8, halfW: 1.1, circles: [1.6, -1.6], r: 1.1, mass: 2.5, model: K("ambulance"), paint: false });
 const NORMAL = new Set(["sedan", "van", "truck"]);
@@ -196,7 +196,8 @@ export function fenderBender(a, b, o2 = {}) {
         ctx.car.fx.burst(mx, 0.9, mz, 18, 4, [1, 0.8, 0.4], 0.5, 0.6);
         bubble(pick(CRASH_FLOATERS), a.obj, { t: 2.2, y: 2.8, cls: "red big" });
     }
-    const drama = { a, b, t: 0, drivers: [], cop: null, lineT: 1, who: 0, smokeT: 0 };
+    // (key: the wreck's lap-local spot — online the argument runs on the shared clock: the same lines, the same turns)
+    const drama = { a, b, t: 0, drivers: [], cop: null, lineT: 1, who: 0, smokeT: 0, key: "wreck:" + lapKey(Number.isFinite(o2.s) ? o2.s : a.s), n: null };
     count("fenderBenders");
     stat("fenderBenders", 1);
     dramas.push(drama);
@@ -237,15 +238,22 @@ export function fenderBender(a, b, o2 = {}) {
                 drama.cop = { cop, lights, officer, said: false };
             }
             if (drama.drivers.length === 2) {
+                // 🗣️ online: whose turn + the line from the shared clock (every 1.8 s) — offline its own timer, as before
+                const n = beat(drama.key, 1.8);
                 drama.lineT -= dt;
-                if (drama.lineT <= 0) { drama.who ^= 1; drama.lineT = 1.8; if (Math.abs(a.s - ctx.car.s) < 90) bubble(pick(CAR_ARGUE), drama.drivers[drama.who].obj, { t: 1.7, y: 2.2, cls: "red" }); }
+                const turn = n != null ? n !== drama.n : drama.lineT <= 0;
+                if (turn) {
+                    if (n != null) { drama.n = n; drama.who = n & 1; } else drama.who ^= 1;
+                    drama.lineT = 1.8;
+                    if (Math.abs(a.s - ctx.car.s) < 90) bubble(sayPick(drama.key + ":" + drama.who, CAR_ARGUE, 1.8), drama.drivers[drama.who].obj, { t: 1.7, y: 2.2, cls: "red" });
+                }
                 drama.drivers.forEach((p, i) => { const o = drama.drivers[1 - i]; p.face(o.obj.position.x, o.obj.position.z, dt, 4); p.update(dt, { talk: drama.who === i, point: drama.who === i }); });
             }
             if (drama.cop) {
                 const t = ctx.time;
                 drama.cop.lights.forEach((m, i) => { m.emissiveIntensity = Math.sin(t * 10 + i * Math.PI) > 0 ? 4 : 0.3; });
                 if (drama.cop.officer) { drama.cop.officer.update(dt, { talk: true }); drama.cop.officer.face(a.x, a.z, dt, 3); }
-                if (!drama.cop.said && Math.abs(a.s - ctx.car.s) < 80) { drama.cop.said = true; bubble(pick(DRAMA_COP_LINES), drama.cop.officer ? drama.cop.officer.obj : drama.cop.cop, { t: 2.4, y: 2.3, cls: "cop" }); }
+                if (!drama.cop.said && Math.abs(a.s - ctx.car.s) < 80) { drama.cop.said = true; bubble(sayPick(drama.key + ":cop", DRAMA_COP_LINES, 30), drama.cop.officer ? drama.cop.officer.obj : drama.cop.cop, { t: 2.4, y: 2.3, cls: "cop" }); }
             }
             return a.s - ctx.car.s > -150;
         },

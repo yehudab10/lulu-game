@@ -139,7 +139,8 @@ async function body(t) {
   await t.hold(4, 0);
   await t.frames(3);
   await t.L(`(__pad.axes[2] = 0, __pad.axes[3] = 0)`);
-  await peer.pump(2500);
+  // (the emote rides on her next state packet — a slow runner's page sends one every couple of seconds: pump till it's there)
+  for (let i = 0; i < 4 && !peer.got.some(d => d.em && d.em[1] === 2); i++) await peer.pump(2500);
   t.check("emote 😱 sent as d.em = [nonce, 2]", peer.got.some(d => d.em && d.em[1] === 2));
 
   // party record toast from the 2D player

@@ -13,6 +13,7 @@ import * as H from "../../hud.js";
 import { defineInterior, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
 import { ROOMS } from "./data.js";
+import { wallet } from "../../core/save.js";
 
 // ── the "set": two empties (the room is built in build()) ───────────────
 const DOOR = { x: 3.2, z: 3.0 };
@@ -124,6 +125,43 @@ function build(rt, kind) {
     rt.hot({ id: "wall", x: 4.0, z: -2.4, r: 1.1, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3) });
     // ✋ the free chairs at the tables (ci/roomuse — features/usables: sit, her pose, friends see her sitting; the eater's is his)
     if (ctx.usables && ctx.usables.attach) {
+        // 🥤 the soda fridge (back wall, right): its glass door swings open on a hinge
+        const fx = 2.7, fz = -D / 2 + 0.38;
+        box(0.8, 1.8, 0.6, M("#ECEFF1", { roughness: 0.4 }), fx, 0.9, fz);
+        for (const [y, c] of [[0.55, "#E53935"], [0.95, "#43A047"], [1.35, "#FB8C00"]]) for (let i = 0; i < 4; i++) box(0.12, 0.26, 0.12, M(c), fx - 0.24 + i * 0.16, y, fz + 0.12);
+        const hinge = new THREE.Group(); hinge.position.set(fx - 0.38, 0, fz + 0.31); rt.add(hinge);
+        const door = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.76, 1.7, 0.04)), M("#CFE8F2", { transparent: true, opacity: 0.4, roughness: 0.05 }));
+        door.position.set(0.38, 0.9, 0); hinge.add(door);
+        col("fridge", fx - 0.42, fx + 0.42, -D / 2, fz + 0.34);
+        ctx.usables.attach(rt, { id: "fridge", kind: "open", what: "soda fridge", label: s => (s ? "✋ Close the soda fridge" : "🥤 A soda · 1 💰"), obj: hinge, part: hinge, hinge: { axis: "y", angle: -1.7 }, x: fx, z: fz + 1.0, r: 0.7,
+            onUse: (r, u, st, remote) => {
+                if (remote || !st) return;
+                if (!wallet.spend(1)) { r.bubble("*looks in* …no coin for a soda. She closes the door. Slowly. With dignity.", r.lulu.obj, 2.6); return; }
+                can.material.color.set(pick(["#E53935", "#43A047", "#FB8C00", "#8E24AA"])); can.position.set(fx, 1.0, fz + 0.45); can.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(can, { "position.y": 1.35 }, { dur: 0.4, ease: "out", key: "can" });
+                r.timers.push({ once: true, t: 1.3, gate: false, fn: () => { can.visible = false; } });
+                r.bubble(pick(["*clink* 1 💰 … *psssht* — a cream soda. In THIS economy.", "*clink* 1 💰 … *psssht* — black cherry. The good one.", "*clink* 1 💰 … *psssht* — the very last Coke, from the very back."]), r.lulu.obj, 2.6);
+            } });
+        const can = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 10)), M("#E53935")); can.visible = false; rt.add(can);
+        // 🍬 the gumball machine against the left wall (a 1-coin treat: the knob turns, a gumball rolls down; by a wall, so the
+        //    camera behind her is out in the room — by the front window it sat inside the glass globe)
+        const gx = -W / 2 + 0.32, gz = -0.7;
+        cyl(0.05, 0.12, 0.75, M("#C62828"), gx, 0.38, gz, 10);
+        box(0.3, 0.22, 0.3, M("#C62828"), gx, 0.86, gz);
+        cyl(0.17, 0.17, 0.28, M("#E1F5FE", { transparent: true, opacity: 0.45, roughness: 0.05 }), gx, 1.12, gz, 14);
+        const knob = cyl(0.05, 0.05, 0.05, M("#B0BEC5", { metalness: 0.7, roughness: 0.3 }), gx + 0.17, 0.86, gz, 8); knob.rotation.z = Math.PI / 2;
+        const gum = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.035, 8, 6)), M("#EC407A")); gum.visible = false; rt.add(gum);
+        col("gumball", gx - 0.2, gx + 0.2, gz - 0.2, gz + 0.2);
+        ctx.usables.attach(rt, { id: "gumball", kind: "buy", what: "gumball", label: "🍬 A gumball · 1 💰", x: gx + 0.72, z: gz, r: 0.6,
+            onUse: (r, u, st, remote) => {
+                if (remote) return;
+                if (!wallet.spend(1)) { r.bubble("*pats her pockets* …not even one coin. The gumballs judge her.", r.lulu.obj, 2.6); return; }   // (the coin, quietly — her line says so: no toast)
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(knob, { "rotation.x": knob.rotation.x + Math.PI }, { dur: 0.45, ease: "inOut", key: "knob" });
+                gum.material.color.set(pick(["#EC407A", "#42A5F5", "#FFEE58", "#66BB6A"])); gum.position.set(gx + 0.2, 0.8, gz); gum.visible = true;
+                if (ctx.anim && ctx.anim.to) ctx.anim.to(gum, { "position.y": 0.72 }, { dur: 0.3, ease: "out", key: "gum" });
+                r.timers.push({ once: true, t: 1.2, gate: false, fn: () => { gum.visible = false; } });
+                r.bubble(pick(["*clink* 1 💰 … *chomp* — it tastes like 1987.", "*clink* 1 💰 … a blue one. Her tongue is blue now. Forever.", "*clink* 1 💰 … *chews* — a classic."]), r.lulu.obj, 2.4);
+            } });
         const nd = box(0.16, 0.14, 0.1, M("#B0BEC5"), 1.6, 0.86, 0.9);
         ctx.usables.attach(rt, { id: "napkins", kind: "take", what: "napkin", label: "🧻 Take a napkin", obj: nd, x: 1.6, z: 1.75, r: 0.6,
             onUse: (r, u, s, remote) => { if (!remote && u.used === 1) r.bubble(pick(["*pulls one* …it comes out as forty. Of course it does.", "*takes a napkin* …just in case. Pizza is a contact sport."]), r.lulu.obj, 2.6); } });

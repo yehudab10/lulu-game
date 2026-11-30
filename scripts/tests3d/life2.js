@@ -134,6 +134,15 @@ module.exports = {
       await t.L(`import("./js/core/ctx.js").then(m => (m.emit("mp:honk", { peer: { onScreen: true, drawnX: ${f.x} + 3, drawnZ: ${f.z} } }), true))`);
       await t.frames(18);
       t.check("🌍 another player's honk by them scatters them here too (0 messages: her honk event)", (await info()).pigeons.scattered > s2, JSON.stringify((await info()).pigeons));
+      // 🌍 another player RUNS through them (drawn here, on foot, fast — no honk, no message): they go up on this screen too
+      await standAt(f.x + ux * 22, f.z + uz * 22, { x: f.x, z: f.z, pitch: 0.1 });
+      for (let i = 0, ok = false; i < 30 && !ok; i++) { await t.frames(15); ok = (await g(`${D}.flock("ground")`)).away === 0; }
+      const s3 = (await info()).pigeons.scattered;
+      await g(`(() => { const had = !!ctx.mp, M = ctx.mp || (ctx.mp = {}); window.__dpOrig = [had, M.drawnPeers]; M.drawnPeers = (out = []) => (out.push({ x: ${f.x} + 1.5, z: ${f.z}, mps: 6, foot: true }), out); return true; })()`);
+      await t.frames(24);
+      const ranAt = await info();
+      await g(`(() => { const [had, fn] = window.__dpOrig; if (had) ctx.mp.drawnPeers = fn; else delete ctx.mp; return true; })()`);
+      t.check("🌍 another player running through a gang scatters it here too (0 messages: her drawn spot + speed)", ranAt.pigeons.scattered > s3, JSON.stringify(ranAt.pigeons));
     });
 
     // ── 4. the crowd answers a honk (homes' crowd, one reaction each) ──

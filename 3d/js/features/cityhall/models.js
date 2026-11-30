@@ -107,7 +107,7 @@ function buildHall() {
         const x = sx * 8.2, z = 7.0;
         cyl(g, pole, 0.07, 0.1, 9, x, 4.5, z, 6);
         cyl(g, mat("Gold", "#D4AF37", { metalness: 0.6, roughness: 0.3 }), 0.14, 0.14, 0.2, x, 9.05, z, 6);
-        box(g, mat("Flag" + fc, fc, { side: THREE.DoubleSide }), 0.04, 1.1, 1.7, x, 8.2, z + 0.9);
+        // (the flag itself is cloth now: features/props/flags.js waves one here — ci/animate)
     }
     // the plaza: two benches, two planters with hedges, and THE STATUE (the mayor, on a plinth, pointing at nothing)
     for (const sx of [-1, 1]) {
