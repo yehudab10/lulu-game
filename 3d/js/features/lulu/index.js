@@ -12,6 +12,7 @@ import { models, registerModels, modelClips, ensureModels } from "../../models.j
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
+import { npcFactory, npcHandOff, NPC } from "./npc.js";
 import "./car.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@ if (!OFF) {
             const mine = RIGS["luluPerson_" + st];
             if (mine && models[mine]) rk = mine;
         }
-        if (!rk) return null;                                   // (another style: today's Lulu)
+        if (!rk) return key.startsWith("luluPerson") ? null : npcFactory(key, models[key], opts);   // (another hairstyle: today's Lulu · a townsperson: npc.js)
         if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
         for (const p of LIVE) if (!p.obj.parent) LIVE.delete(p);
         const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
@@ -75,12 +76,14 @@ if (!OFF) {
     });
     // right before every frame is drawn: what features turned on her limb sockets goes to her bones (person.js › handOff)
     hook("prerender", () => {
+        npcHandOff();
         for (const p of LIVE) {
             if (!p.obj.parent) { LIVE.delete(p); continue; }
             try { p.handOff(); } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
     });
 }
+LULU.npc = NPC;
 LULU.info = () => ({ on: LULU.on, live: LULU.live, alive: LIVE.size, spawned: LULU.spawned, fallback: LULU.fallback, cap: CAP[ctx.gfx ? ctx.gfx.tier : "high"] });
 /** The look panel's 🚶‍♀️ toggle (features/looktest): new spawns are skinned or today's from now on. */
 export function setLuluLive(on) { LULU.live = !!on && !OFF; }

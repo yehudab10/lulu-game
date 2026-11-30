@@ -16,6 +16,14 @@
 import * as THREE from "three";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
+/** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): DEFAULT false until the
+ *  owner has seen 3d/docs/qa/crowd-skin.mp4 — ?crowdskin=1 turns it on meanwhile, ?crowdskin=0 / ?look=0 off. */
+export const TOWNSKIN = { DEFAULT: false };
+export function townSkinWanted() {
+    const Q = new URLSearchParams(location.search);
+    if (Q.get("look") === "0") return false;
+    return Q.get("crowdskin") === "1" || (TOWNSKIN.DEFAULT && Q.get("crowdskin") !== "0");
+}
 const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
 let MAT = null;
 /** The one material every skinned crowd template shares (vertex colours + per-instance slot colours + the limb turns). */
@@ -80,15 +88,12 @@ function plan(template) {
     return { rootInv, nodes };
 }
 
-export class SkinRig {
-    constructor(template, max, { name = "skin" } = {}) {
+/** Bake a lib_people template for skinning, in its root's frame: { geo (position, normal, color, sp, pv, index), joint,
+ *  nodes ({part: {node, piv}}), tris }. `colors` ({material name: hex}) recolours as it bakes (spawnPerson's colours). */
+export function bakeSkin(template, colors = null) {
         const P = plan(template);
-        if (!P) throw new Error("SkinRig: template can't be skinned");
-        this.max = max;
-        this.skinned = true;
-        this.group = new THREE.Group();
-        this.group.name = "HomesSkin:" + name;
-        const { rootInv, nodes } = P;
+        if (!P) throw new Error("bakeSkin: template can't be skinned");
+        const { rootInv, nodes } = P, out = { nodes, joint: {} };
         const owner = mesh => { let o = mesh; while (o && o !== template) { for (const p in nodes) if (nodes[p].node === o) return p; o = o.parent; } return null; };
         const list = [];
         template.traverse(o => { if (o.isMesh) list.push({ mesh: o, p: owner(o), m: rootInv.clone().multiply(o.matrixWorld) }); });
@@ -99,10 +104,10 @@ export class SkinRig {
             const pos = mesh.geometry.attributes.position;
             for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(m); low[p] = Math.min(low[p] ?? 1e9, _v.y); }
         }
-        this.joint = {};
+        out.joint = {};
         for (const p of ["Arm_L", "Arm_R", "Leg_L", "Leg_R"]) {
             const len = Math.max(0.05, nodes[p].piv.y - (low[p] ?? nodes[p].piv.y - 0.6));
-            this.joint[p] = { y: -len * (p.startsWith("Arm") ? 0.47 : 0.5), len };   // (relative to the pivot)
+            out.joint[p] = { y: -len * (p.startsWith("Arm") ? 0.47 : 0.5), len };   // (relative to the pivot)
         }
         // bake: position, normal, color, slot, part, piv, bend
         let nv = 0, ni = 0;
@@ -116,7 +121,8 @@ export class SkinRig {
             const g = mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count;
             const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
             _c.copy(mat.color || _c.set(1, 1, 1));
-            const slot = SLOT[mat.name] || 0, part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && this.joint[p];
+            if (colors && colors[mat.name]) _c.set(colors[mat.name]);
+            const slot = SLOT[mat.name] || 0, part = p ? PARTS[p] : 5, piv = p ? nodes[p].piv : null, J = p && out.joint[p];
             _n3.getNormalMatrix(m);
             for (let i = 0; i < n; i++) {
                 const k = ov + i;
@@ -137,7 +143,7 @@ export class SkinRig {
             oi += g.index ? g.index.count : n;
             ov += n;
         }
-        const geo = this.geo = new THREE.BufferGeometry();
+        const geo = out.geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(POS, 3));
         geo.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
         geo.setAttribute("color", new THREE.BufferAttribute(COL, 3));
@@ -145,7 +151,21 @@ export class SkinRig {
         geo.setAttribute("pv", new THREE.BufferAttribute(PV, 4));
         geo.setIndex(new THREE.BufferAttribute(IDX, 1));
         geo.computeBoundingSphere();
-        this.tris = IDX.length / 3;
+        out.tris = IDX.length / 3;
+        return out;
+}
+
+export class SkinRig {
+    constructor(template, max, { name = "skin" } = {}) {
+        const B = bakeSkin(template);
+        this.max = max;
+        this.skinned = true;
+        this.group = new THREE.Group();
+        this.group.name = "HomesSkin:" + name;
+        const nodes = B.nodes, geo = this.geo = B.geo;
+        this.joint = B.joint;
+
+        this.tris = B.tris;
         for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
             const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, a);
         }

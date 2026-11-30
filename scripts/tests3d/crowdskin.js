@@ -50,6 +50,24 @@ module.exports = {
     t.check("a wave: the right arm goes up", pose.wave < -2, JSON.stringify(pose));
     t.check("the baked template knows its limbs (body, 2 arms, 2 legs) + has vertices past the joints", [0, 1, 2, 3, 4].every(k => pose.parts.includes(k)) && pose.bent > 50, JSON.stringify(pose));
     await t.shot("crowdskin-town");
+    // ── townspeople spawned one by one (features/lulu/npc.js): a Person like any other, skinned, knees from the pose ──
+    const npc = await t.L(`(async () => {
+      const P = await import("./js/core/people.js"), M = await import("./js/models.js"), c = __lulu3d.ctx;
+      await M.ensureModels(["npcMan", "copPerson"]);
+      const a = P.spawnPerson("npcMan"), b = P.spawnPerson("copPerson", { colors: { Top: "#00ff00" } });
+      for (const p of [a, b]) { p.obj.position.set(c.camera.position.x + 2, 0, c.camera.position.z + 2); c.scene.add(p.obj); }
+      const limbs = Object.keys(a.limbs).sort().join(",");
+      for (let i = 0; i < 20; i++) { a.update(1 / 30, { walk: 1.4 }); b.update(1 / 30, { sit: true }); }
+      a.act("wave"); a.update(1 / 30, { walk: 1.4 });
+      await new Promise(r => { const f0 = __lulu3d.frames; const k = () => __lulu3d.frames - f0 >= 3 ? r() : setTimeout(k, 30); k(); });
+      const out = { npc: !!a.npc && !!b.npc, limbs, armMoved: !a.U.uM.value[2].equals(new (a.U.uM.value[2].constructor)()), sitKnees: [b.U.uB.value.x, b.U.uB.value.y], green: false, castShadow: false };
+      b.obj.traverse(o => { if (o.isMesh) { out.castShadow = o.castShadow; const col = o.geometry.attributes.color.array; for (let i = 0; i < col.length; i += 3) if (col[i] < 0.01 && col[i + 1] > 0.99 && col[i + 2] < 0.01) { out.green = true; break; } } });
+      c.scene.remove(a.obj); c.scene.remove(b.obj);
+      return out;
+    })()`);
+    t.check("a townsperson spawned on its own is skinned + still a Person (Body / arms / legs to turn)", npc.npc && npc.limbs === "Arm_L,Arm_R,Body,Leg_L,Leg_R", JSON.stringify(npc));
+    t.check("…a limb turned by update() / act() reaches the GPU (its matrix isn't the rest)", npc.armMoved, JSON.stringify(npc));
+    t.check("…sitting: the knees bend so the shins hang down; its colours (Top) are baked in; it casts a shadow", npc.sitKnees.every(k => k > 1.2) && npc.green && npc.castShadow, JSON.stringify(npc));
     // LOW → today's rig, every part
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "low"; __lulu3d.ctx.applySettings(); return true; })`);
     await g(`ctx.homes.refresh()`); await t.frames(10);
@@ -96,6 +114,7 @@ module.exports = {
       if (!await t.boot(`&enable=homes,town,atmos,foot${q}`)) return;
       if (!await inTown()) return;
       t.check(why, (await g(`ctx.homes.crowd().skin`)) === want);
+      t.check(`${why.split(" →")[0]} → a spawned townsperson ${want ? "is" : "isn't"} skinned too`, (await t.L(`import("./js/core/people.js").then(P => !!P.spawnPerson("npcMan").npc)`)) === want);
     }
   },
 };

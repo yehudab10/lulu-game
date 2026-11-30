@@ -21,7 +21,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
-import { SkinRig, skinnable, skinWorks } from "./skinrig.js";
+import { SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN } from "./skinrig.js";
 import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
@@ -51,14 +51,13 @@ const season = () => { const m = new Date().getMonth(); return m === 11 || m <= 
 // 🎞️ The skinned crowd (ci/animate: knees + elbows, one draw a template — skinrig.js) on MEDIUM + HIGH; LOW keeps today's
 // rig exactly. Off with ?look=0 (the animated-Lulu kill switch) or ?crowdskin=0, and by itself when this device's WebGL
 // can't build its shader (skinWorks). SKIN.force: tests / the look test flip it (null = the rule below).
-// DEFAULT: false until the owner has seen the before / after clip (3d/docs/qa/crowd-skin.mp4) — ?crowdskin=1 turns it on
-// meanwhile; flipping DEFAULT to true is the whole roll-out.
-export const SKIN = { force: null, on: false, DEFAULT: false };
+// Wanted or not: skinrig.js › townSkinWanted (TOWNSKIN.DEFAULT: false until the owner has seen the before / after clip
+// 3d/docs/qa/crowd-skin.mp4 — ?crowdskin=1 meanwhile; flipping DEFAULT to true is the whole roll-out).
+export const SKIN = { force: null, on: false, get DEFAULT() { return TOWNSKIN.DEFAULT; } };
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
-    const Q = new URLSearchParams(location.search), want = Q.get("crowdskin") === "1" || (SKIN.DEFAULT && Q.get("crowdskin") !== "0");
     const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
-    SKIN.on = want && Q.get("look") !== "0" && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
+    SKIN.on = townSkinWanted() && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
     return SKIN.on;
 }
 export function startCrowd(T, def, homes, opts = {}) {
