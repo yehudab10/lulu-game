@@ -20,9 +20,12 @@ async function gateWait(page, spec, maxFrames = 0, wallCap = Date.now() + 30 * 6
   const others = [...PAGES].filter(p => p !== page);
   await Promise.all(others.map(p => ev(p, `window.__lulu3d && __lulu3d.runAdd ? __lulu3d.runAdd(1) : 0`, 0)));
   try {
-    for (;;) {
+    for (let last = f0; ;) {
       const st = await ev(page, `[__lulu3d.gateHit(), __lulu3d.frames]`, [false, -1]);
       if (st[0]) return true;
+      // (the page reloaded under us — a restored save, a test's own goto: the gate went with the old page → poll instead)
+      if (st[1] >= 0 && st[1] < last) return null;
+      if (st[1] >= 0) last = st[1];
       if ((maxFrames && st[1] >= 0 && st[1] - f0 > maxFrames) || Date.now() > wallCap) return false;
       await pause(8);
     }

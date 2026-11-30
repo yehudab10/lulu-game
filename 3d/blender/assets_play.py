@@ -1,13 +1,10 @@
 """
-Playground (feature "play"): the Golden Dreidel collectible and the wooden
-stunt ramp.
+Playground (feature "play"): the wooden stunt ramp. (The Golden Dreidel
+collectible was retired 2026-11-29 — the owner removed the road's dreidels.)
 
 Conventions (see 3d/ARCHITECTURE.md): metres, FRONT = Blender -Y (= +Z in
 three.js), Blender +X = the model's LEFT. Every file is prefixed play_.
 
-  play_dreidel  a chunky gold dreidel (נ ג ה ש on its four faces), origin at
-                the tip; two materials (DreidelGold, DreidelInk) so the road's
-                InstancedMeshes stay at two draw calls.
   play_ramp     a candy-striped kicker ramp, 5 m long, 3 m wide, 1.15 m lip.
                 The car drives along -Y (three.js +Z): the low edge is at
                 Blender y = +2.5, the lip at y = -2.5. The deck follows
@@ -50,38 +47,6 @@ def text_part(coll, body, size, m, loc, rot, extrude=0.012, res=3):
 
 
 # ── the Golden Dreidel ───────────────────────────────────────────────────
-def build_dreidel():
-    coll = scene_coll("PlayDreidel")
-    root = root_empty(coll, "PlayDreidel")
-    GOLD = mat("DreidelGold", "#FFC233", rough=0.22, metal=0.85)
-    INK = mat("DreidelInk", "#2340B8", rough=0.35, metal=0.2)
-    parts = []
-    B, BH, BZ = 0.46, 0.50, 0.62                      # body width, height, centre z
-    parts.append(Part(coll, "body", bm_box(B, B, BH), GOLD, loc=(0, 0, BZ)).bevel(0.06, 2))
-    # square pyramid point (create_cone: radius1 at the bottom)
-    tip = Part(coll, "tip", bm_cyl(0.0, B * 0.66, 0.34, 4), GOLD, loc=(0, 0, BZ - BH / 2 - 0.15), rot=(0, 0, math.pi / 4), smooth=False)
-    parts.append(tip)
-    parts.append(Part(coll, "tipBall", bm_sphere(0.035, 0.035, 0.035, 10, 6), GOLD, loc=(0, 0, 0.05)))
-    # shoulder, stem and knob
-    parts.append(Part(coll, "cap", bm_box(B * 0.72, B * 0.72, 0.06), GOLD, loc=(0, 0, BZ + BH / 2 + 0.02)).bevel(0.025, 2))
-    parts.append(Part(coll, "stem", bm_cyl(0.05, 0.05, 0.24, 12), GOLD, loc=(0, 0, BZ + BH / 2 + 0.16)))
-    parts.append(Part(coll, "knob", bm_sphere(0.075, 0.075, 0.06, 14, 8), GOLD, loc=(0, 0, BZ + BH / 2 + 0.3)))
-    # blue trim bands top and bottom of the body
-    for z in (BZ + BH / 2 - 0.045, BZ - BH / 2 + 0.045):
-        parts.append(Part(coll, "band", bm_box(B + 0.012, B + 0.012, 0.035), INK, loc=(0, 0, z)).bevel(0.012, 1))
-    # the four letters: nun, gimel, hei, shin - one per face
-    h = B / 2 + 0.004
-    faces = [("נ", (0, -h, BZ), (math.pi / 2, 0, 0)),          # front (-Y)
-             ("ג", (h, 0, BZ), (math.pi / 2, 0, math.pi / 2)),  # +X
-             ("ה", (0, h, BZ), (math.pi / 2, 0, math.pi)),      # back (+Y)
-             ("ש", (-h, 0, BZ), (math.pi / 2, 0, -math.pi / 2))]  # -X
-    for ch, loc, rot in faces:
-        parts.append(text_part(coll, ch, 0.3, INK, loc, rot, extrude=0.014))
-    bake(parts, "Dreidel", coll, parent=root)
-    return coll
-
-
-# ── the stunt ramp ───────────────────────────────────────────────────────
 def ramp_z(u):
     return RAMP_H * (u ** RAMP_EXP)
 
@@ -145,4 +110,4 @@ def build_ramp():
     return coll
 
 
-ASSETS = [("play_dreidel", build_dreidel), ("play_ramp", build_ramp)]
+ASSETS = [("play_ramp", build_ramp)]
