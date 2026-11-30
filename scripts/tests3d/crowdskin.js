@@ -10,7 +10,7 @@ const { LINEUP } = require("../looktest/lineup.js");
 module.exports = {
   name: "crowdskin",
   fast: false,          // (the perf part needs every frame drawn)
-  query: "&enable=homes,town,atmos,foot",
+  query: "&enable=homes,town,atmos,foot&crowdskin=1",      // (on by default once the owner has seen the clip: crowd.js › SKIN.DEFAULT)
   save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { best: 1000, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -91,10 +91,11 @@ module.exports = {
     t.check(`the scene's render + GPU time ≤ today's +15 % (${A.ms.toFixed(1)} → ${B.ms.toFixed(1)} ms)`, B.ms <= A.ms * 1.15, info);
 
     // ── the kill switches ──
-    for (const q of ["&crowdskin=0", "&look=0"]) {
+    const DEF = await t.L(`import("./js/features/homes/crowd.js").then(m => m.SKIN.DEFAULT)`);
+    for (const [q, want, why] of [["", DEF, `no ?crowdskin → the default (${DEF ? "on" : "off until the owner OKs the clip"})`], ["&crowdskin=0", false, "?crowdskin=0 → today's crowd"], ["&crowdskin=1&look=0", false, "?look=0 wins → today's crowd"]]) {
       if (!await t.boot(`&enable=homes,town,atmos,foot${q}`)) return;
       if (!await inTown()) return;
-      t.check(`${q} → today's crowd`, (await g(`ctx.homes.crowd().skin`)) === false);
+      t.check(why, (await g(`ctx.homes.crowd().skin`)) === want);
     }
   },
 };

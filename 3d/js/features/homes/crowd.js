@@ -50,13 +50,15 @@ const season = () => { const m = new Date().getMonth(); return m === 11 || m <= 
 /** Build the crowd for the town she just entered. homes: the door list (index.js), drives: driveway vans. */
 // 🎞️ The skinned crowd (ci/animate: knees + elbows, one draw a template — skinrig.js) on MEDIUM + HIGH; LOW keeps today's
 // rig exactly. Off with ?look=0 (the animated-Lulu kill switch) or ?crowdskin=0, and by itself when this device's WebGL
-// can't build its shader (skinWorks). SKIN.force: tests / the look test flip it (null = the rule above).
-export const SKIN = { force: null, on: false };
+// can't build its shader (skinWorks). SKIN.force: tests / the look test flip it (null = the rule below).
+// DEFAULT: false until the owner has seen the before / after clip (3d/docs/qa/crowd-skin.mp4) — ?crowdskin=1 turns it on
+// meanwhile; flipping DEFAULT to true is the whole roll-out.
+export const SKIN = { force: null, on: false, DEFAULT: false };
 function skinOn(q) {
     if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
-    const Q = new URLSearchParams(location.search);
+    const Q = new URLSearchParams(location.search), want = Q.get("crowdskin") === "1" || (SKIN.DEFAULT && Q.get("crowdskin") !== "0");
     const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
-    SKIN.on = Q.get("look") !== "0" && Q.get("crowdskin") !== "0" && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
+    SKIN.on = want && Q.get("look") !== "0" && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
     return SKIN.on;
 }
 export function startCrowd(T, def, homes, opts = {}) {

@@ -1572,7 +1572,16 @@ vehicles there (guarded) instead of growing abilities here.
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a
 rocker, chatters, a family on the stoop, a dad washing a driveway minivan from `ctx.town.drives`, a lemonade stand, season yard work —
 raking (Sep–Nov), shovelling (Dec–Feb or snow), watering — and kids playing ball), plus delivery e-bikes in the street (not in a
-party). Every figure is an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
+party). **The skinned crowd** (`skinrig.js`, ci/animate; behind `SKIN.DEFAULT` — off until the owner OKs the clip
+`3d/docs/qa/crowd-skin.mp4`, `?crowdskin=1` meanwhile; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
+`skinWorks()` compiles its shader once and falls back to the Rig by itself on any error): a person template (Body + Arm_L/R + Leg_L/R)
+is baked into ONE geometry that knows per vertex its limb, the limb's pivot and how far past the elbow / knee it sits (`sp` = slot,
+part, bend weight · `pv` = pivot + the joint's height — 15 attributes in all, WebGL's floor is 16); each drawn person's angles (poseRig's
+own + knees + elbows, `poseSkin`) ride as instanced attributes and the vertex shader turns the limbs — ONE draw per template instead
+of ~6, knees that bend through a step, shins that hang down when sitting. `posePerson()` returns the right arm's frame incl. the
+forearm's bend, so a held prop follows. Seasons' own rigs (groups, the parade) are untouched. Test `crowdskin` (incl. a MEDIUM lineup
+of 26 posed by the crowd's code: draws ≤ +5 %, render ≤ +15 % vs today's — measured 176 → 156 draws, 306 → 304 ms);
+`scripts/looktest/lineup.js` + `crowdclip.js`. Every figure is otherwise an **instanced rig**: a template (lib_people's Body / Arm / Leg pivots, the dog's legs + tail, a prop's
 `Prop_` sub-root) is baked once into one vertex-coloured geometry per moving part, one `InstancedMesh` each, sharing ONE material
 whose shader swaps per-instance `Top` / `Bottom` / `Hair` colours by a vertex slot; each frame `begin → add → end` fills only what's
 drawn. Full rigs within `TUNE.NEAR` (30 m, ≤ `MAX_NEAR` 26 of them), a ~70-triangle LOD figure (one draw call for the whole town) to
