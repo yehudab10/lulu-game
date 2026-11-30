@@ -39,6 +39,7 @@ const LINEUP = ({ skin, n = 0, base = "", spread = 1 }) => `(async () => {
     if (L.off) return;
     for (const r of Object.values(rigs)) r.begin();
     for (const p of people) {
+      if (L.only != null && people[L.only] !== p) continue;     // (a still of one person: the others step out)
       p.t += dt;
       if (p.walk > 0.05) { p.phase += dt * (2.2 + p.walk * 2.4); p.x0 += dt * p.walk * p.dir; const W = 11 * ${spread}; if (p.x0 > W) p.x0 = -W; if (p.x0 < -W) p.x0 = W; }
       const x = ox + rx * p.x0 + fx * p.d, z = oz + rz * p.x0 + fz * p.d; p.wx = x; p.wz = z;

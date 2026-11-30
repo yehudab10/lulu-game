@@ -42,6 +42,7 @@ async function film(skin, dir, label) {
   // close stills: the man sitting (8) and the stroller push (4), from the side
   for (const [i, nm] of [[8, "sit"], [4, "push"]]) {
     const at = await s.L(`(() => { const p = __lineup.people[${i}], F = __lineup.frame; return { pos: [p.wx + F.rx * 2.0 - F.fx * 1.4, 1.05, p.wz + F.rz * 2.0 - F.fz * 1.4], look: [p.wx, 0.75, p.wz] }; })()`);
+    await s.L(`(__lineup.only = ${i}, true)`);
     await s.g(`(ctx.hold = false, true)`);          // (pinCamera waits for frames: never while held)
     await L.pinCamera(s, { pos: at.pos, look: at.look, fov: 42, world: true, hideCar: true });
     await s.frames(2); await s.g(`(ctx.hold = true, true)`);
