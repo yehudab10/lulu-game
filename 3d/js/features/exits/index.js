@@ -212,7 +212,7 @@ function planParty() {
         return;
     }
     // 🌍 Free Roam: the lap's rest areas (fixed data — the same metres on every screen)
-    if (A.k === "roam") { planLap((ctx.car ? ctx.car.s : 0) - 2500, (ctx.car ? ctx.car.s : 0) + 6000); return; }
+    if (A.k === "roam") { planLap((ctx.car ? ctx.car.s : 0) - (ctx.world && ctx.world.dir === -1 ? 2500 : 2000), (ctx.car ? ctx.car.s : 0) + 6000); return; }
     const T = ctx.town;
     if (!T || !T.exits) return;
     const seen = new Set();
@@ -238,7 +238,7 @@ on("title", resetState);
 
 hook("update", (dt, P, controlsOn) => {
     if (partyOk() && !(ctx.town && ctx.town.active)) planParty();
-    if (eligible() && lapMode() && !(ctx.town && ctx.town.active)) planLap(ctx.car.s - 2500, ctx.car.s + 6000);     // (DOWN the road too, 2.5 km before she's there: the world streams 640 m ahead — ci/looproad)
+    if (eligible() && lapMode() && !(ctx.town && ctx.town.active)) planLap(ctx.car.s - (ctx.world.dir === -1 ? 2500 : 500), ctx.car.s + 6000);     // (heading DOWN the road: 2.5 km below her, before the world streams there (640 m ahead) — ci/looproad; heading up, as before)
     if (!RS.list.length || (ctx.town && ctx.town.active)) { if (RS.cue) cue(""); return; }
     const car = ctx.car, last = RS.list[RS.list.length - 1];
     if (eligible() && lapMode()) { /* (planned above) */ }

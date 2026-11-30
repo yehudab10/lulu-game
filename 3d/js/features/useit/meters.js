@@ -1,7 +1,7 @@
 // features/useit — BATCH 3: 🪙 PARKING METERS on the towns' shopping streets (code-built, instanced: one post + one head
 // mesh per town visit). Outside every other shop with a parking lane, at the kerb. ✋ FEED THE METER · 1 → a 1-coin SINK:
 // she taps a coin in, the head flips green, and that stretch of kerb is paid for TUNE.secs (a "meter hour" — the game's
-// days are 9 real minutes). Between two shopfronts (clear of the doors' ✋). Malka the meter maid reads it (crime/corrupt.js asks ctx.useit.meterPaid before she walks up).
+// days run on the atmos clock). Between two shopfronts (clear of the doors' ✋). Malka the meter maid reads it (crime/corrupt.js asks ctx.useit.meterPaid before she walks up).
 // Nothing pays; the first coin is an earn "first".
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";

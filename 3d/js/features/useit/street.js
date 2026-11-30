@@ -73,4 +73,25 @@ addUse({ id: "payphone", short: SHORT.phonebooth, label: NAMES.phonebooth, find:
         beat(t, o) { if (t > 0.45 && !c.jig) { c.jig = true; jig(c, { amount: 0.03, pop: 0.03 }); } if (t > 0.9 && !said) { said = true; say(o, pick(L.ima)); } },
         end(o) { if (!o) return; emit("useit:call", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("payphone", "Your first call from a payphone"); } });
 } });
+// 🍎 1 coin at the fruit stand, an apple, a crunch (a sink; it heals nothing)
+const LAPPLE = ["Crunch. Now THAT's an apple.", "Organic. Probably.", "An apple a day keeps Ima's lectures away. Not really.", "Fresh! …ish."];
+let appleGeo = null, appleMat = null;
+addUse({ id: "apple", short: "APPLE", label: "🍎 BUY AN APPLE · 1 💰", find: () => nearest("fruitstand"), act(c) {
+    const F = footF();
+    if (!wallet.spend || !wallet.spend(1)) { say(F && F.lulu && F.lulu.obj, pick(L.broke)); return; }
+    appleGeo = appleGeo || new THREE.SphereGeometry(0.06, 10, 8); appleMat = appleMat || new THREE.MeshStandardMaterial({ color: "#D32F2F", roughness: 0.5 });
+    const apple = new THREE.Mesh(appleGeo, appleMat); apple.visible = false; ctx.scene.add(apple);
+    let ate = false;
+    use(c, { g: "reach", at: 0.25, dur: 2.6, kind: "buy",
+        beat(t, o) {
+            const P = footF() && footF().lulu;
+            if (!ate && t > 0.9 && P && P.act) { ate = true; P.act("eat"); }
+            // (in her hand: out in front, then up at her mouth while she eats)
+            const up = t > 0.9 ? 1.45 : 1.1, fw = t > 0.9 ? 0.18 : 0.35;
+            apple.visible = t > 0.55 && t < 2.3;
+            apple.position.set(o.position.x + Math.sin(o.rotation.y) * fw, up, o.position.z + Math.cos(o.rotation.y) * fw);
+            apple.scale.setScalar(t > 1.6 ? Math.max(0.3, 1 - (t - 1.6)) : 1);
+        },
+        end(o) { apple.removeFromParent(); if (!o) return; say(o, pick(LAPPLE)); emit("useit:apple", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("apple", "Your first apple from a fruit stand"); } });
+} });
 export const streetDebug = { nearest, NAMES };

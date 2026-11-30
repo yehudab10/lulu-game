@@ -112,7 +112,7 @@ export function roundRect(g, x, y, w, h, r) {
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
-    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1 } = {}) {
+    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false } = {}) {
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
         const W = 640, fs = 44, font = `700 ${fs}px Fredoka, Arial, sans-serif`;
@@ -145,7 +145,7 @@ export class Bubbles {
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, text: String(text).slice(0, 80) };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, text: String(text).slice(0, 80) };
         this.list.push(b);
         const p = at.isVector3 ? at : at.position;
         sp.position.set(p.x, p.y + yOff, p.z);
@@ -168,7 +168,10 @@ export class Bubbles {
             const dz = (P.x - cam.position.x) * FW.x + (P.y - cam.position.y) * FW.y + (P.z - cam.position.z) * FW.z;
             const d = Math.max(0.3, dz > 0.3 ? dz : cam.position.distanceTo(P));
             vh = 2 * d * tn;
-            k = Math.min(1, (vh * cam.aspect * 0.9) / (b.w * b.fill), (vh * 0.34) / b.h);
+            // (her own line — b.cap — at most its normal size: ~60 % of a landscape view's width, a quarter of its height;
+            //  ci/roomcam)
+            const wk = b.cap && cam.aspect >= 1 ? 0.6 : 0.9, hk = b.cap ? 0.25 : 0.34;
+            k = Math.min(1, (vh * cam.aspect * wk) / (b.w * b.fill), (vh * hk) / b.h);
             b.sp.scale.set(b.w * k, b.h * k, 1);
         };
         size();

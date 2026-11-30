@@ -136,7 +136,10 @@ public-room coolers (motion: null).
 - building doors: `ctx.anim.door` (a wall overlay) was tried + switched off (facades differ too much) — the real doors are
   the DOORS agent's (ci/realdoors: the town kit keeps door panels as their own instanced meshes)
 
-### Still to do
-car doors on get in / out (a door slab on her car + friends'), the bus door, the home garage door, house front doors
-(with ci/realdoors), gas pumps (no object of their own — a nozzle prop?), the ATM screen fade, the binoculars, the
-suspension dip on get-in, indicators, the room seat lerp (ci/roomuse's file — offered).
+- the car's springs take her weight as she hops in (`ctx.car.settle`, car.js); the ATM screen switches on like an old CRT
+
+### Still to do (each needs a MODEL part first — no separate object to move today)
+car doors on get in / out (her convertible has no door part: she hops over the side — `assets_lulu.py` would need a
+`Door_L` in all four builds), the bus door (rides' bus: one baked "doors" box), the home garage door (world/home.js has no
+door mesh), gas pumps (no nozzle / hose), house front doors (ci/realdoors). Smaller: the binoculars, indicators, the room
+seat lerp (ci/roomuse's file — offered).
