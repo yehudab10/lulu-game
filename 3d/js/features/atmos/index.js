@@ -201,7 +201,7 @@ ctx.atmos = {
         /** weather("rain" | "fog" | "snow" | "clear", strength, instant) — pins it until weather(null). */
         weather(kind, strength = 1, instant = true) {
             if (kind == null) { W.forced = false; W.pinned = null; return "auto"; }
-            W.forced = true; W.pinned = { kind, strength };     // (kept through weatherReset — the loading screen — and over the shared sky)
+            W.forced = true; W.pinned = { kind, strength };     // (over the shared sky; a reset — the title / the loading screen — clears it, like forced)
             startWeather(kind, strength, instant, 9999);
             return kind;
         },
