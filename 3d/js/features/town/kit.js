@@ -34,6 +34,7 @@ export function partsOf(template) {
  *  door material per cluster (+1–3 draws a cluster, none without doors), so each door can turn on its hinge / slide /
  *  roll up (features/town/doors.js). kind: swing (a door wider than 2 m = a double door, two leaves) · slide · roll. */
 export const DOOR_MATS = { Door: "swing", GlassDoor: "swing", DoorGlass: "slide", GarageDoor: "roll" };
+const DOOR_CELLS = 2;                                // (a door group = 2 × 2 merge clusters)
 const DOORWAY = new THREE.Color("#17120e");         // (the dark inside behind an open door — doors.js warms it for an OPEN shop)
 const _dq = new THREE.Quaternion(), _dy = new THREE.Vector3(0, 1, 0), _dm = new THREE.Matrix4(), _dt = new THREE.Matrix4();
 /** A door leaf's instance matrix at open amount t (0 shut … 1 open). rec: { W, c, s, hx, dir, kind } (kit build). */
@@ -57,6 +58,24 @@ export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
         out.elements[12] += hx; out.elements[14] += c.z;
     }
     return out.premultiply(rec.W);
+}
+
+/** 🚪 A door part's geometry → one Box3 per welded piece (vertices joined by position, to the millimetre). */
+function doorBoxes(g) {
+    const P = g.attributes.position, n = P.count, par = new Int32Array(n), key = new Map();
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+    for (let i = 0; i < n; i++) {
+        par[i] = i;
+        const k = Math.round(P.getX(i) * 1000) + "," + Math.round(P.getY(i) * 1000) + "," + Math.round(P.getZ(i) * 1000);
+        const j = key.get(k); if (j == null) key.set(k, i); else join(i, j);
+    }
+    const ix = g.index;
+    const tri = ix ? ix.count : n;
+    for (let t = 0; t < tri; t += 3) { const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2; join(a, b); join(b, c); }
+    const boxes = new Map(), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { const r = find(i); let b = boxes.get(r); if (!b) boxes.set(r, b = new THREE.Box3()); b.expandByPoint(v.fromBufferAttribute(P, i)); }
+    return [...boxes.values()];
 }
 
 /** Which merged look a material goes to. */
@@ -140,7 +159,7 @@ export class Merger {
         const e = m.elements, bx = opts.at ? opts.at[0] : e[12], bz = opts.at ? opts.at[1] : e[14];
         for (const p of parts) {
             if (opts.skip && opts.skip.test(p.node)) continue;
-            if (opts.doors && DOOR_MATS[p.name]) { this.addDoor(p, m, tints, bx, bz); continue; }
+            if (opts.doors && DOOR_MATS[p.name] && (opts.doors === true || opts.doors.includes(p.name))) { this.addDoor(p, m, tints, bx, bz); continue; }
             let look = lookOf(p.mat);
             if (look === "glow" && opts.dark) look = "solid";
             if (look === "solid" && opts.noShadow) look = "flat";
@@ -155,8 +174,13 @@ export class Merger {
     }
     /** 🚪 A door part of a template placed at `m`: recorded (its box in template space + the placement), not merged. */
     addDoor(p, m, tints, bx, bz) {
-        if (!p.bb) { p.g.computeBoundingBox(); p.bb = p.g.boundingBox.clone(); }
-        const W = new THREE.Matrix4().multiplyMatrices(m, p.local), bb = p.bb, kind = DOOR_MATS[p.name];
+        // (one part can hold SEVERAL door boxes — a duplex's two, a townhouse row's three, baked into one primitive: each
+        //  welded piece is its own door)
+        if (!p.bbs) p.bbs = doorBoxes(p.g);
+        for (const bb of p.bbs) this.addDoorBox(p, bb, m, tints, bx, bz);
+    }
+    addDoorBox(p, bb, m, tints, bx, bz) {
+        const W = new THREE.Matrix4().multiplyMatrices(m, p.local), kind = DOOR_MATS[p.name];
         const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
         const t = tints && tints[p.name], col = new THREE.Color().copy(t ? new THREE.Color(t) : p.mat.color);
         // (which way is "in": the panel stands on the front face — toward the template's middle along z. The walls behind
@@ -171,9 +195,11 @@ export class Merger {
                { c: new THREE.Vector3(c.x + s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x + s.x / 2, dir: -inward }]
             : [{ c, s, hx: c.x - s.x / 2, dir: kind === "slide" ? 1 : inward }];
         const back = { c: new THREE.Vector3(c.x, c.y - s.y * 0.01, c.z + inward * (s.z / 2 - 0.02)), s: new THREE.Vector3(s.x * 0.97, s.y * 0.98, 0.02), hx: 0, dir: 0, plate: true };
-        const ci = Math.floor(bx / this.cell), cj = Math.floor(bz / this.cell), key = p.name + ":" + ci + "," + cj;
+        // (a door group spans 2 × 2 clusters: a street of houses has a door every ~10 m, and a group per 60 m cell cost ~7
+        //  draws in a residential view — per 120 m it's ~2; the town still culls it by its own (bigger) cell)
+        const dc = this.cell * DOOR_CELLS, ci = Math.floor(bx / dc), cj = Math.floor(bz / dc), key = p.name + ":" + ci + "," + cj;
         let gr = this.doorGroups.get(key);
-        if (!gr) { gr = { mat: p.name, kind, recs: [], cell: { x0: ci * this.cell, z0: cj * this.cell, x1: (ci + 1) * this.cell, z1: (cj + 1) * this.cell } }; this.doorGroups.set(key, gr); }
+        if (!gr) { gr = { mat: p.name, kind, recs: [], cell: { x0: ci * dc, z0: cj * dc, x1: (ci + 1) * dc, z1: (cj + 1) * dc } }; this.doorGroups.set(key, gr); }
         const door = { leaves: [], kind, mat: p.name };
         for (const l of leaves) { const r = Object.assign({ W, kind, color: col, door }, l); gr.recs.push(r); door.leaves.push(r); }
         if (kind !== "roll") { const pl = Object.assign({ W, kind: "plate", color: DOORWAY, door }, back); gr.recs.push(pl); door.plate = pl; }
