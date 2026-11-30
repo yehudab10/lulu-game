@@ -240,13 +240,14 @@ async function town(t) {
       window.__pc = best; return best ? { x0: best.x, z0: best.z } : null; })()`);
   t.check("a parked car to ram", !!ram);
   let bumpLog = [];
+  await t.L(`import("./js/core/ctx.js").then(m => { window.__crash = []; m.on("crash", e => { if (window.__crash.length < 30) window.__crash.push([+(e.impact || 0).toFixed(1), e.kind, !!(e.collider && e.collider.onHit)]); }); return true; })`);
   if (ram) {
     for (let i = 0; i < 8; i++) {
       await tp(t, `(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = ${DD}.PL.world(p.x, p.z, {}), n = r.nearest(P.x, P.z, ctx.car.s, {});
           const q = r.point(n.s, 0, {}), dx = P.x - q.x, dz = P.z - q.z, L = Math.hypot(dx, dz) || 1, h = Math.atan2(dx, dz), back = Math.max(0, L - 6);
           ctx.car.place(q.x + dx / L * back * 0.3, q.z + dz / L * back * 0.3, h); ctx.car.vx = Math.sin(h) * 9; ctx.car.vz = Math.cos(h) * 9; ctx.car.vF = 9; ctx.car.s = n.s; ctx.cam.snap && ctx.cam.snap(); return true; })()`);
       await t.hold(7, 1); await t.frames(30); await t.hold(7, 0); await t.hold(6, 1); await t.frames(15); await t.hold(6, 0);
-      bumpLog.push(await g(`(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN; return { x: +(p.x).toFixed(1), z: +(p.z).toFixed(1), live: !!p.live }; })()`));
+      bumpLog.push(await g(`(() => { const p = window.__pc, w = ${DD}.PL.world(p.x, p.z, {}), c = ctx.car; return { x: +(p.x).toFixed(1), z: +(p.z).toFixed(1), live: !!p.live, gap: +Math.hypot(w.x - c.pos.x, w.z - c.pos.z).toFixed(1), v: +Math.hypot(c.vx, c.vz).toFixed(1), st: ctx.state, pk: !!${DD}.PK.T, pkT: ${DD}.PK.T === ${DD}.S.T, crash: (window.__crash || []).splice(0) }; })()`));
     }
     const pc = await g(`(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, PL = ${DD}.PL; const inBlock = PL.OCCLUDERS.some(r => p.x > r.x0 - 0.5 && p.x < r.x1 + 0.5 && p.z > r.z0 - 0.5 && p.z < r.z1 + 0.5);
         return { moved: +Math.hypot(p.x - ${ram.x0}, p.z - ${ram.z0}).toFixed(1), inBlock, alarms: ctx.life.info().alarm.alarms }; })()`);
