@@ -47,7 +47,9 @@ app"), a copy that doesn't start is rolled back automatically, and if a bad chan
    GitHub → Actions → "App updates (stable channel)" shows a green tick after each green "Smoke test".
 
 2. **Build in Codemagic.** codemagic.io → Lulu's Road Trip → workflow `ios-capacitor` → **Start new build** (branch
-   `main`). What you should see and the three likely first-time errors: `IOS_BUILD.md` › *Press Start in Codemagic*.
+   `main`). (The **new 2.0 icon** — Lulu in her pink convertible, 2026-11-30 — is part of the app itself: it only
+   shows on phones and in the App Store from a build made after that date. Nothing to upload by hand: App Store
+   Connect takes the icon from the build.) What you should see and the three likely first-time errors: `IOS_BUILD.md` › *Press Start in Codemagic*.
    If it fails, copy the red step's log and paste it to an agent. (From now on Codemagic builds by itself only
    when something *native* changes; game changes go over the air.)
    **How to tell whether you need to press Start yourself:** in the app, ⚙️ More → 📱 App 2.0.0 (build N) — if it
@@ -66,6 +68,9 @@ app"), a copy that doesn't start is rolled back automatically, and if a bad chan
 
 5. **App Store Connect → the app → App Information**: subtitle, categories, content rights, privacy policy URL —
    `STORE_LISTING.md` §1. **Age Rating** → Edit → answer item by item from §5 (it should come out **13+**).
+   ⚠️ One answer needs your decision first (2026-11-30): **Simulated Gambling** — the street cups con lets Lulu bet 3
+   coins (she always loses). Either answer "Infrequent" (still 13+ worldwide; some countries may show 18+), or ask
+   an agent to remove the bet so the answer is "None" — see the note under the table in §5.
 
 6. **App Privacy** (needs the Account Holder / Admin): answer item by item from `STORE_LISTING.md` §4, then
    **Publish**.

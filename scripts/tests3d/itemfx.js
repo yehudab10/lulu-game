@@ -34,7 +34,8 @@ module.exports = {
     // ── helpers ──────────────────────────────────────────────────────────────
     const P = `ctx.foot.debug.F.lulu`;
     /** How far her right arm is from hanging at her side (radians). */
-    const arm = () => g(`(() => { const a = ${P}.limbs.Arm_R; return +(2 * Math.acos(Math.min(1, Math.abs(a.quaternion.dot(a.userData.base))))).toFixed(2); })()`);
+    //  (the animated Lulu — features/lulu — turns the real upper-arm bone, not the Arm_R socket: measured from its rest)
+    const arm = () => g(`(() => { const p = ${P}, a = p.look ? p.bones.UpperArmR : p.limbs.Arm_R, r = p.look ? a.userData.rest : a.userData.base; return +(2 * Math.acos(Math.min(1, Math.abs(a.quaternion.dot(r))))).toFixed(2); })()`);
     /** How many particles the actions have put in the air so far. */
     const live = () => g(`${I}.debug.act().puffs`);
     /** A screenshot from her side (the free camera swung round), so the gesture and what it hits are both in view. */
@@ -219,9 +220,10 @@ module.exports = {
     // ── on the move: the gesture rides on top of walking ─────────────────────
     await step("walking", async () => {
       // (a body of her own, stepped by hand: walking at 3 m/s with a swing on top)
-      const r = await g(`(() => { const p = ${P}; const angle = n => 2 * Math.acos(Math.min(1, Math.abs(n.quaternion.dot(n.userData.base))));
+      const r = await g(`(() => { const p = ${P}; const angle = n => 2 * Math.acos(Math.min(1, Math.abs(n.quaternion.dot(n.userData.rest || n.userData.base))));
+        const LEG = p.look ? p.bones.ThighL : p.limbs.Leg_L, ARM = p.look ? p.bones.UpperArmR : p.limbs.Arm_R;   // (the animated Lulu: her bones)
         let leg = 0, armUp = 0; p.act("swing");
-        for (let i = 0; i < 12; i++) { p.update(0.016, { walk: 3 }); leg = Math.max(leg, angle(p.limbs.Leg_L)); armUp = Math.max(armUp, angle(p.limbs.Arm_R)); }
+        for (let i = 0; i < 12; i++) { p.update(0.016, { walk: 3 }); leg = Math.max(leg, angle(LEG)); armUp = Math.max(armUp, angle(ARM)); }
         const name = p.acting; p.action = null; return { leg: +leg.toFixed(2), armUp: +armUp.toFixed(2), name }; })()`);
       t.check("a swing while walking: the legs keep walking, the arm swings over them", r.name === "swing" && r.leg > 0.2 && r.armUp > 1.5, JSON.stringify(r));
       await done();

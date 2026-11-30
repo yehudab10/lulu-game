@@ -1,6 +1,7 @@
 // features/cityhall/comment.js — 🎤 "PUBLIC COMMENT NIGHT" (roadmap 38, the owner's request, guardrails in data.js +
 // ARCHITECTURE › City hall). Lakewood City Hall, evenings, on COMMENT_NIGHT.rate of the eligible real days (parodyday.js —
-// never a Friday, Shabbos, Yom Tov, a fast or the eve of one): the lobby has a mic stand, folding chairs and an agenda easel
+// never a Friday, Shabbos, Yom Tov, a fast or the eve of one): the lobby has a mic stand, a row of chairs and an agenda easel
+// (inside the room's phone budget: only the speakers are full people, the seated neighbours are one instanced crowd)
 // — ITEM 1: THE POTHOLE ON MINIVAN WAY. Two of three recurring CRANKS (named people: Gary, Darlene, Ron — rotating by the
 // day, their lines too) give the "they're taking over" speech, and it collapses under its own evidence ("they bought the
 // house next to mine… and then they MOVED IN"); the clerk keeps saying "sir, the item is the pothole"; Mayor Kugelman is
@@ -9,13 +10,18 @@
 //   ✋ 🎤 the mic: her turn (read the pothole's dimensions · yield her time to the pothole · ask Gary about the cholent) →
 //   the vote → deferred. ✋ 📋 the agenda · 💬 anyone. Nothing pays; no pop-ups (the meeting is bubbles while she's inside);
 //   the windows room is untouched (she can still pay a ticket).
+import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
+import { models } from "../../models.js";
+import { Rig } from "../homes/rig.js";
 import { COMMENT_NIGHT as CN } from "./data.js";
 import { LOBBY_BUILDERS } from "./lobby.js";
 import { stat } from "./state.js";
 import { now, dayKey, onNow, rng, shuffled } from "./parodyday.js";
 
 export const CNS = { log: [], rt: null };
+const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _dp = new THREE.Vector3();
 function log(ev, d = {}) { CNS.log.push(Object.assign({ ev }, d)); if (CNS.log.length > 60) CNS.log.shift(); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -53,25 +59,56 @@ function dress(rt, B, info) {
     B.box(0.04, 1.5, 0.04, "#6D4C41", ex - 0.4, 0.75, ez); B.box(0.04, 1.5, 0.04, "#6D4C41", ex + 0.4, 0.75, ez);
     B.sign(CN.agenda, ex, 1.3, ez + 0.04, 1.0, 0.8, { bg: "#FFFFFF", fg: ["#C62828", "#1A237E", "#1A237E"], font: 60, border: "#455A64" });
     B.col("pcnEasel", ex - 0.5, ex + 0.5, ez - 0.15, ez + 0.15);
-    const seats = [[LB - 1.75, 1.45], [LB - 1.1, 1.45], [LB + 0.95, 1.45]];
-    for (const [x, z] of seats) B.put("Chair", x, z, Math.PI);
+    // ── the phone budget (≤ 8 people rigs, ≤ 200 draw calls, like any night in city hall): the two who've been waiting since
+    //    Chanukah step out for the meeting; only the SPEAKERS are full people (the two cranks — one at the mic, the next in
+    //    line — and Pothole Phil); the neighbours in the audience are one instanced, posed-once crowd (no per-frame cost) on
+    //    plain chairs baked into the room's one mesh ──
+    for (const id of ["wait0", "wait1"]) {
+        const q = rt.byId[id];
+        if (!q) continue;
+        q.p.obj.removeFromParent(); rt.people.splice(rt.people.indexOf(q), 1); delete rt.byId[id];
+        for (let k = rt.hots.length - 1; k >= 0; k--) if (rt.hots[k].id === id) rt.hots.splice(k, 1);
+    }
+    const seats = [[LB - 1.45, 1.45], [LB + 1.0, 1.45]];
+    for (const [x, z] of seats) {
+        B.box(0.46, 0.05, 0.44, "#5D4037", x, 0.46, z); B.box(0.46, 0.46, 0.05, "#5D4037", x, 0.71, z + 0.2);
+        for (const [lx, lz] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) B.box(0.04, 0.44, 0.04, "#4E342E", x + lx, 0.22, z + lz);
+    }
     // the people (no collisions: the doorway, the benches and the windows room stay free)
     const P = (id, key, x, z, ry, opts) => { try { return rt.person(id, key === "woman" ? "npcWoman" : "npcMan", { x, z, ry }, Object.assign({ collide: false, faceLulu: false }, opts)); } catch (e) { return null; } };
     const [c0, c1] = plan.cranks, A = CN.cranks[c0], Bc = CN.cranks[c1];
     V.mic = { x: mx, z: mz - 0.35, ry: 0 };
-    V.seat = { x: seats[0][0], z: seats[0][1], ry: Math.PI };
+    V.seat = { x: LB - 0.35, z: mz - 0.2, ry: 0.35 };          // (next in line, standing beside the mic)
     P("pcn_" + c0, A.look, V.mic.x, V.mic.z, 0, { name: A.name, colors: A.colors, pose: {} });
-    P("pcn_" + c1, Bc.look, V.seat.x, V.seat.z, Math.PI, { name: Bc.name, colors: Bc.colors, pose: { sit: true }, y: 0.05 });
-    const nb = Object.entries(CN.neighbours);
-    nb.forEach(([id, N], k) => P("pcn_" + id, N.look, seats[k + 1][0], seats[k + 1][1], Math.PI, { name: N.name, colors: N.colors, pose: { sit: true }, y: 0.05 }));
+    P("pcn_" + c1, Bc.look, V.seat.x, V.seat.z, V.seat.ry, { name: Bc.name, colors: Bc.colors, pose: {} });
     P("pcn_phil", CN.regular.look, LB + 2.35, -0.55, -Math.PI / 2, { name: CN.regular.name, colors: CN.regular.colors, pose: {} });
+    const nb = Object.entries(CN.neighbours);
+    V.audience = {};
+    nb.forEach(([id, N], k) => {
+        const [x, z] = seats[k];
+        const key = N.look === "woman" ? "npcWoman" : "npcMan";
+        const anchor = new THREE.Object3D(); anchor.position.set(x, 0, z); rt.add(anchor);
+        V.audience[id] = { anchor, x, z };
+        if (!models[key]) return;
+        const rig = new Rig(models[key], PERSON, 1, { name: "pcn-" + id });
+        rt.add(rig.group); rt.own(rig);
+        const c = { top: new THREE.Color(N.colors.Top), bot: new THREE.Color(N.colors.Bottom), hair: new THREE.Color(N.colors.Hair) };
+        rig.begin();
+        const i = rig.add(anchor, c);
+        _m.compose(_v.set(x, 0.12, z), _q.setFromEuler(_e.set(0, Math.PI, 0)), _s);
+        rig.pose(i, "Body", _m, null, _dp.set(0, -0.35, 0));
+        for (const arm of ["Arm_L", "Arm_R"]) rig.pose(i, arm, _m, _q2.setFromEuler(_e.set(-0.5, 0, arm === "Arm_L" ? 0.06 : -0.06)), _dp.set(0, -0.35, 0));
+        for (const leg of ["Leg_L", "Leg_R"]) rig.pose(i, leg, _m, _q2.setFromEuler(_e.set(-1.4, 0, 0)));
+        if (rig.parts._rest) rig.pose(i, "_rest", _m);
+        rig.end();
+    });
     // ✋
     rt.hot({ id: "pcn_mic", x: mx, z: mz + 0.75, r: 0.8, label: CN.mic.spot, action: mic });
     rt.hot({ id: "pcn_agenda", x: ex, z: ez + 0.9, r: 0.7, label: CN.agendaSpot, action: r => r.say("Lulu", CN.lulu.agendaRead, { emoji: "📋" }) });
     for (const id of plan.cranks) rt.hot({ id: "pcn_hot_" + id, x: 0, z: 0, r: 0.7, who: "pcn_" + id, label: `💬 ${CN.cranks[id].name}`,
         enabled: () => !!rt.byId["pcn_" + id], action: r => crankTalk(r, id) });
-    nb.forEach(([id, N]) => rt.hot({ id: "pcn_hot_" + id, x: rt.byId["pcn_" + id] ? rt.byId["pcn_" + id].home.x : 0, z: 1.95, r: 0.6, who: "pcn_" + id, label: `💬 ${N.name}`,
-        action: r => r.say(N.name, pick(Object.values(N.to).flat()), { emoji: "🙄", person: r.byId["pcn_" + id] }) }));
+    nb.forEach(([id, N]) => rt.hot({ id: "pcn_hot_" + id, x: V.audience[id].x, z: 1.95, r: 0.6, label: `💬 ${N.name}`,
+        action: r => r.say(N.name, pick(Object.values(N.to).flat()), { emoji: "🙄" }) }));
     rt.hot({ id: "pcn_hot_phil", x: LB + 2.35, z: 0.1, r: 0.6, who: "pcn_phil", label: `💬 ${CN.regular.name}`,
         action: r => r.say(CN.regular.name, pick(CN.regular.lines), { emoji: "🕳️", person: r.byId.pcn_phil }) });
     placeHots(rt);
@@ -92,7 +129,7 @@ function swap(rt, c) {
     if (!V || V.speaker === c) return;
     const up = rt.byId["pcn_" + c], down = rt.byId["pcn_" + V.speaker];
     if (up) { up.p.obj.position.set(V.mic.x, 0, V.mic.z); up.p.obj.rotation.y = 0; up.pose = {}; up.home = Object.assign({}, V.mic); }
-    if (down) { down.p.obj.position.set(V.seat.x, 0.05, V.seat.z); down.p.obj.rotation.y = Math.PI; down.pose = { sit: true }; down.home = Object.assign({}, V.seat); }
+    if (down) { down.p.obj.position.set(V.seat.x, 0, V.seat.z); down.p.obj.rotation.y = V.seat.ry; down.pose = {}; down.home = Object.assign({}, V.seat); }
     V.speaker = c;
     placeHots(rt);
 }
@@ -100,6 +137,8 @@ function speakerOf(rt, who) {
     if (who === "clerk") return rt.byId.secretary;
     if (who === "mayor") return rt.byId.mayor;
     if (who === "phil") return rt.byId.pcn_phil;
+    const au = rt.data.CN && rt.data.CN.audience && rt.data.CN.audience[who];
+    if (au) return { p: { obj: au.anchor } };
     return rt.byId["pcn_" + who];
 }
 function beat(rt) {

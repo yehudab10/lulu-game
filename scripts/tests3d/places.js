@@ -112,7 +112,8 @@ module.exports = {
         // the chase camera in the street in front of the civic block (the town / midwood tests hold the town-wide budgets)
         await carAt("precinct", 6, false);
         await t.frames(6);
-        const pf = await perf(20), cap = id === "midwood" ? 120000 : 115000;
+        const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car: features/lulu/car.js — the town's own budget is unchanged)
+        const pf = await perf(20), cap = (id === "midwood" ? 120000 : 115000) + carX;
         console.log(`   PERF places ${id} at the precinct`, JSON.stringify(pf), "static town tris", await g(`Math.round(ctx.town.debug.S.T.tris)`));
         t.check(`${id}: perf at the precinct stays inside the town budget (≤ 240 calls, ≤ ${cap / 1000}k tris)`, pf.maxCalls <= 240 && pf.maxTris <= cap, JSON.stringify(pf));
       });

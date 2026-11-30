@@ -894,6 +894,8 @@ function* placeFace(B, kind, fr, counters) {
             const sx = fr.ox + fr.ux * (it.u + 9) - fr.nx * 0.6, sz = fr.oz + fr.uz * (it.u + 9) - fr.nz * 0.6;
             poleAt(merge, sx - fr.ux * 1.8, sz - fr.uz * 1.8, 1.8); poleAt(merge, sx + fr.ux * 1.8, sz + fr.uz * 1.8, 1.8);
             sign({ lines: S.buses, bg: "#FFC107", fg: ["#1B1B1B", "#3E2723"], w: 1024, h: 256 }, sx, 2.3, sz, fr.rot, 4.2, 1.05, true);
+            // (its spot on the sidewalk in front — features/useit puts a half-court on the open ground past the sign)
+            if (!T.spots.buses) { const lx = fr.ox + fr.ux * it.u, lz = fr.oz + fr.uz * it.u; T.spots.buses = { x: lx + fr.nx * 2.6, z: lz + fr.nz * 2.6, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, free: fr.len - it.u }; }
             continue;
         }
         if (it.key === "lot") {        // an empty lot (see layoutFace): only its spot — in local coords like every spot

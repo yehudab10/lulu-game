@@ -72,6 +72,7 @@ import "./cars/index.js";         // 🚗 every car she owns is somewhere: left 
 import "./carcare/index.js";      // 🧽 the car-care row: the Minivan Wash (dirt), Bumper to Bumper (dents), Tire-d of It (tires), the Muffler shop, Gas & Gossip (one true thing a real hour) — each car's condition saved with ctx.cars
 import "./cameras/index.js";      // 📸 speed cameras: Ocean Parkway (25, fires above 35) + every school block in school hours (15, fires above 25) — the flash + a photo, the ticket comes in the mail at her home, City Hall's ledger, then late fee → summons (Courtroom 2B) → a bench warrant
 import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan — a parody campus in Lakewood: the reaction wave when Lulu walks in, the bochurim, the parody shiur, L.S.D. (staring) in the streets, the OTD guys
+import "./lulu/index.js";          // 🎞️ the ANIMATED LULU: every Lulu on foot has a skeleton (walk / run / idle, the old poses + gestures on top), a budget by graphics level; ?look=0 = today's
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
 import "./repairs/index.js";
 import "./useit/index.js";        // ✋ the world's things are for using: benches to sit on (Main Street, Midwood's mall) — one ✋ for the nearest thing she faces, a short animation, a small harmless effect      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)
@@ -83,5 +84,6 @@ import "./useit/yard.js";        // 🪑🚲😎👀 the lawn chair, plaza + dor
 import "./useit/fountain.js";     // 💧 a drinking fountain on each city hall plaza
 import "./useit/meters.js";       // 🪙 parking meters on the shopping streets (a 1-coin sink Malka respects)
 import "./useit/busstop.js";      // 🚏 Midwood's line-18 stops (online): shelters, seats, a live timetable, ride to the next stop
+import "./useit/play.js";         // 🛝⚖️🟨🏀 the school yards' swing set + see-saw, Midwood's chalk hopscotch, the depot half-court
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
