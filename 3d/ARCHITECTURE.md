@@ -1634,7 +1634,10 @@ a rocket from the car that hits a cruiser (`missile:hit`) → `ctx.law.startChas
 Pepper on a cop stays what law already says. Nothing pays coins; hearts stay capped; Dina's mode untouched.
 
 **🔐 Safes (homes — `safes.js`, `safes-data.js`, `safes-talk.js`, `safes-shared.js`; ci/safes, the owner 2026-11-29):** about one
-house in five has a safe (`safeOf(home)`: pure, the door's stable id; 14 % a couple, +5 % a person, ≤ 32 %), somewhere that
+house in three has a safe (`safeOf(home)`: pure, the door's stable id; 20 % a couple, +4 % a person, ≤ 40 % — and NEVER A
+BLOCK WITHOUT ONE: `setDoors()` gets the town's doors in street order from homes/index.js, `runsOf()` cuts them into runs of
+≤ 6 (a gap > 30 m starts a new run), a run where nobody rolled one gives it to its seeded door — the town's data, so every
+screen + lap agrees), somewhere that
 fits the family (`PLACES`: behind the dining-room picture, behind the big books, under the sink, at the bottom of the toy box,
 in Bubbe's freezer). Every house has one 🔎 peek spot (a funny find where there's no safe) + two or three LOOK spots (the fridge
 door, under the wall phone, the homework, the mail, the album, a photo). **The code** is one of the family's facts (`FACTS`:
@@ -1659,6 +1662,19 @@ dial); an open safe is a room note (`ctx.roomMemory`, "sf:<door>" › "open", 20
 never a silent reset: the same record is a 🔑 locksmith on `ctx.repairs` (his van at the kerb) and anyone inside when the
 note runs out sees the family find it open and shut it; friends in one house: ONE pot, split when the cracker walks out
 (party state `x.sp = [id, each, uids]`, credited once each). Tests `safes`, `safes2`, `safes3` (two strangers online).
+
+**🔎 Finding a safe house (ci/safefind, the owner 2026-11-30: "Where are safes? I couldn't find any"):** the hunt for the
+CODE is the game; finding a safe HOUSE isn't luck. ① Every EMPTY peek ends her one bubble with the nearest house that has
+one ("…no safe. The Katzes at 14 East 15th St got one though — Mrs. Katz won't stop talking about it.", `leadFor` /
+`leadText`) + a 🔎 lead under that family in 📱 Notes (`giveLead`). ② Outside, `safes-street.js`: a SHMIRA SAFES yard sign on
+a stake by the front path + a sticker by the door of every safe house (three instanced meshes a town; seeded = the same
+doors for everyone), and now and then the Shmira Safes van at one's kerb (a `ctx.repairs` recipe "shmira", the slot +
+house seeded by the world clock — the same van on every screen). ③ A neighbour's 💬 SAY HI with no safe of hers in the
+works nearby names a real one within 70 m half the time (`neighbourLead`, once a real day a house). ④ The warm first time:
+the first house she ever sneaks into (solo, never having found a safe; `S.warm`, hers only) has one, coded to the
+anniversary, with the fridge calendar + "the safe = our anniversary" inside (`isWarm`). Numbers: `LEAD` / `STICKER` /
+`VAN` / `WARM` in `safes-data.js`; the day caps are unchanged. Test `safefind` (30 houses both towns, every empty peek's
+breadcrumb, every block, the stickers, the van, the warm house).
 
 **✋ Everything that looks usable is usable (features/usables — `kinds.js`, `index.js`; homes/`usables-house.js`; ci/safes
 stage 4, the owner 2026-11-29):** ONE table of kinds shared indoors and out (`KINDS`: sit · lie · open (a hinge) · drawer (a
