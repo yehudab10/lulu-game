@@ -272,8 +272,11 @@ export function build(rt, V, api) {
 }
 /** Nudge a hotspot clear of the room's others (≥ 0.9 m) along x. */
 function freeSpot(rt, x, z) {
-    const clear = (px, pz) => !rt.hots.some(h => Math.hypot(h.x - px, h.z - pz) < 0.9);
-    for (const dx of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3]) if (clear(x + dx, z)) return { x: x + dx, z };
+    // (clear of every other ✋ AND on free floor she can stand on — never inside furniture / a wall; QA 2026-11-29)
+    const floor = (px, pz) => (ctx.usables && ctx.usables.floorOk ? ctx.usables.floorOk(rt, px, pz) : true);
+    const clear = (px, pz) => !rt.hots.some(h => !h.track && Math.hypot(h.x - px, h.z - pz) < 0.9) && floor(px, pz);
+    for (const dz of [0, 0.4, 0.8]) for (const dx of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3]) if (clear(x + dx, z + dz)) return { x: x + dx, z: z + dz };
+    for (const dx of [0, 0.5, -0.5]) if (floor(x + dx, z + 0.4)) return { x: x + dx, z: z + 0.4 };
     return { x, z: z + 0.4 };
 }
 function safeLabel(st) {
