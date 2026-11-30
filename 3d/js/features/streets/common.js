@@ -78,9 +78,14 @@ export function crime(charge, x, z, { msg = "🚨 A COP SAW THAT!", r = 45, forc
     const law = ctx.law;
     if (!law) return false;
     const sees = law.copSees || law.copNear;
-    if (!force && !(sees && sees.call(law, x, z, r))) return false;
-    if (ctx.state === "playing" || ctx.state === "intro") law.startChase(charge, { msg, at: { x, z } });
-    else pendingCrimes.push({ charge, msg, at: { x, z } });
+    const w = !force && sees ? sees.call(law, x, z, r) : null;
+    if (!force && !w) return false;
+    // (the cop who SAW it leads the chase — kept from this moment: a jack ends with her still on foot, so the chase starts
+    //  a few frames later, when her new car / the traffic may already stand between him and the spot and a fresh look
+    //  would miss him — 1 in 4 on main)
+    const unit = w && w.car && w.mode !== "pull" && w.mode !== "haul" ? w : undefined;
+    if (ctx.state === "playing" || ctx.state === "intro") law.startChase(charge, { msg, at: { x, z }, unit });
+    else pendingCrimes.push({ charge, msg, at: { x, z }, unit });
     emit("streets:crime", { charge, seen: true });
     return true;
 }
@@ -99,7 +104,7 @@ export const pendingCrimes = [];
 export function flushCrimes() {
     if (!pendingCrimes.length || ctx.state !== "playing" || !ctx.law) return;
     const list = pendingCrimes.splice(0);
-    for (const c of list) ctx.law.startChase(c.charge, { msg: c.msg, at: c.at });
+    for (const c of list) ctx.law.startChase(c.charge, { msg: c.msg, at: c.at, unit: c.unit && c.unit.car && !c.unit.car.hit ? c.unit : undefined });
 }
 
 // ── HUD helpers ─────────────────────────────────────────────────────────
