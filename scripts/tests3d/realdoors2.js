@@ -15,7 +15,7 @@ module.exports = {
     const g = t.game;
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts");
-    const want = { midwood: ["SHUL", "CITY HALL", "HOSPITAL"], lakewood: ["SHUL", "CITY HALL", "YESHIVA", "HOSPITAL"] };
+    const want = { midwood: ["SHUL", "CITY HALL", "HOSPITAL", "POLICE", "COURT"], lakewood: ["SHUL", "CITY HALL", "YESHIVA", "HOSPITAL", "POLICE", "COURT"] };
     for (const id of Object.keys(want)) {
       await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.active && ctx.town.leave("reset"), true)`);
       await t.frames(5);

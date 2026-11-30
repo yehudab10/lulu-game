@@ -78,6 +78,17 @@ export function doorBoxes(g) {
     return [...boxes.values()];
 }
 
+/** Two door boxes side by side (a gap ≤ 15 cm, the same height and depth) are the halves of ONE double door. */
+function joinHalves(boxes) {
+    const out = boxes.slice().sort((a, b) => a.min.x - b.min.x), res = [];
+    for (const b of out) {
+        const p = res[res.length - 1];
+        if (p && b.min.x - p.max.x < 0.15 && b.min.x - p.max.x > -0.01 && Math.abs(b.min.y - p.min.y) < 0.05 && Math.abs(b.max.y - p.max.y) < 0.05 && Math.abs(b.min.z - p.min.z) < 0.05) p.union(b);
+        else res.push(b.clone());
+    }
+    return res;
+}
+
 /** Which merged look a material goes to. */
 export function lookOf(mat) {
     const n = mat.name || "";
@@ -176,7 +187,7 @@ export class Merger {
     addDoor(p, m, tints, bx, bz) {
         // (one part can hold SEVERAL door boxes — a duplex's two, a townhouse row's three, baked into one primitive: each
         //  welded piece is its own door)
-        if (!p.bbs) p.bbs = doorBoxes(p.g);
+        if (!p.bbs) p.bbs = joinHalves(doorBoxes(p.g));
         for (const bb of p.bbs) this.addDoorBox(p, bb, m, tints, bx, bz);
     }
     addDoorBox(p, bb, m, tints, bx, bz) {
@@ -194,7 +205,9 @@ export class Merger {
             ? [{ c: new THREE.Vector3(c.x - s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x - s.x / 2, dir: inward },
                { c: new THREE.Vector3(c.x + s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x + s.x / 2, dir: -inward }]
             : [{ c, s, hx: c.x - s.x / 2, dir: kind === "slide" ? 1 : inward }];
-        const back = { c: new THREE.Vector3(c.x, c.y - s.y * 0.01, c.z + inward * (s.z / 2 - 0.02)), s: new THREE.Vector3(s.x * 0.97, s.y * 0.98, 0.02), hx: 0, dir: 0, plate: true };
+        // (the plate sits just behind the door's FRONT face: hidden while it's shut, and in front of any frame / surround
+        //  standing behind the door — the courthouse's doorframe, the precinct's stone surround — once it opens)
+        const back = { c: new THREE.Vector3(c.x, c.y - s.y * 0.01, c.z - inward * (s.z / 2 - 0.02)), s: new THREE.Vector3(s.x * 0.97, s.y * 0.98, 0.02), hx: 0, dir: 0, plate: true };
         // (a door group spans 2 × 2 clusters: a street of houses has a door every ~10 m, and a group per 60 m cell cost ~7
         //  draws in a residential view — per 120 m it's ~2; the town still culls it by its own (bigger) cell)
         const dc = this.cell * DOOR_CELLS, ci = Math.floor(bx / dc), cj = Math.floor(bz / dc), key = p.name + ":" + ci + "," + cj;

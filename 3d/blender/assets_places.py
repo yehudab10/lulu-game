@@ -43,7 +43,7 @@ def build_precinct():
     WALL = mat("Walls", "#9E5A43", rough=0.9)          # brick (tinted per town)
     TRIM = mat("Trim", "#D9D4C7", rough=0.85)          # limestone
     ROOF = mat("Roof", "#3A3D42", rough=0.95)
-    DOOR = mat("Accent", "#1A237E", rough=0.5)
+    DOOR = mat("Door", "#1A237E", rough=0.5)            # (its own material: the town kit swings it — features/town/doors.js)
     WIN = mat("Window", "#9AD3EE", rough=0.15, emit=0.25)
     GLOBE = mat("Globe", "#7FC0FF", rough=0.3, emit=1.2)
     DARK = mat("Iron", "#2B2F33", rough=0.6)
@@ -61,8 +61,7 @@ def build_precinct():
     parts.append(P(coll, "surround", bm_box(4.4, 0.5, 4.6), TRIM, (0, fy - 0.25, 2.3)))
     parts.append(P(coll, "lintel", bm_box(5.0, 0.7, 0.5), TRIM, (0, fy - 0.35, 4.75)))
     for s in (-1, 1):
-        parts.append(P(coll, "door", bm_box(1.25, 0.12, 2.7), DOOR, (s * 0.66, fy - 0.55, 2.25)))
-        parts.append(P(coll, "doorwin", bm_box(0.7, 0.14, 0.9), WIN, (s * 0.66, fy - 0.57, 2.85)))
+        parts.append(P(coll, "door", bm_box(1.25, 0.12, 2.7), DOOR, (s * 0.66, fy - 0.55, 2.25)))   # (plain leaves: they swing open)
     parts.append(P(coll, "transom", bm_box(2.6, 0.14, 0.5), WIN, (0, fy - 0.57, 3.9)))
     parts.append(P(coll, "signband", bm_box(9.6, 0.2, 1.0), TRIM, (0, fy - 0.1, 5.65)))
     # steps up to the doors (the base is 0.9 m high)
@@ -99,7 +98,7 @@ def build_court():
     TRIM = mat("Trim", "#F7F3EA", rough=0.7)
     ROOF = mat("Roof", "#5B6B7A", rough=0.85)
     COL = mat("Column", "#FBF8F0", rough=0.6)
-    DOOR = mat("Accent", "#6D4C2E", rough=0.45)
+    DOOR = mat("Door", "#6D4C2E", rough=0.45)           # (its own material: the town kit swings it — features/town/doors.js)
     WIN = mat("Window", "#8FCDEB", rough=0.15, emit=0.2)
     GOLD = mat("Gold", "#E8B923", rough=0.35, metal=0.7)
     STEP = mat("Concrete", "#D2CCBF", rough=0.95)

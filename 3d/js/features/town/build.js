@@ -22,9 +22,10 @@ import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
 export const DOOR_KEYS = new Set(["town_mw_store", "town_mw_shul", "town_yeshiva", "cityhall_hall", "yeshiva_hall", "yeshiva_wing", "places_hospital",
-    "town_mw_house", "town_mw_rowhouse", "town_duplex", "town_townhouses"]);
+    "town_mw_house", "town_mw_rowhouse", "town_duplex", "town_townhouses", "places_precinct", "places_court"]);
 /** …and which of a building's door materials move (the houses: the front door — a garage door nothing drives through stays merged). */
-export const DOOR_ONLY = { town_mw_house: ["Door"], town_mw_rowhouse: ["Door"], town_duplex: ["Door"], town_townhouses: ["Door"] };
+export const DOOR_ONLY = { town_mw_house: ["Door"], town_mw_rowhouse: ["Door"], town_duplex: ["Door"], town_townhouses: ["Door"],
+    places_precinct: ["Door"], places_court: ["Door"] };
 const DOORS_OFF = typeof location !== "undefined" && /[?&]doors=0\b/.test(location.search || "");   // (?doors=0: today's still doors)
 
 const UP = new THREE.Vector3(0, 1, 0);

@@ -34,7 +34,7 @@ module.exports = {
     // a shop you can walk into (a ✋ walk-in door spot) and the door panel at it
     const pick = await g(`(() => { const L = ctx.doors.list(); let best = null;
       ctx.foot.spots().forEach((sp, k) => { if (!sp.walkIn || !sp.door) return; let at = null; try { at = sp.pos ? sp.pos() : sp; } catch (e) { return; } if (!at || at.nx == null) return;
-        for (const d of L) { const k2 = Math.hypot(d.x - at.x, d.z - at.z); if (k2 < 6 && (!best || k2 < best.fromSpot)) best = Object.assign({ fromSpot: +k2.toFixed(2), spot: k, sx: at.x, sz: at.z, snx: at.nx, snz: at.nz, short: sp.short || "" }, d); } });
+        for (const d of L) { const k2 = Math.hypot(d.x - at.x, d.z - at.z); if (d.w < 2 && k2 < 6 && (!best || k2 < best.fromSpot)) best = Object.assign({ fromSpot: +k2.toFixed(2), spot: k, sx: at.x, sz: at.z, snx: at.nx, snz: at.nz, short: sp.short || "" }, d); } });
       return best || Object.assign({ fromSpot: null }, L[Math.floor(L.length / 2)]); })()`);
     t.check(`a walk-in shop's own door is one of them (${pick.short} — ${pick.fromSpot} m from its ✋)`, pick.fromSpot != null, JSON.stringify(pick));
     // stand her on the pavement facing it, the camera behind her
