@@ -56,7 +56,7 @@ export class PlayerCar {
         this.steerVal = 0;
         this.slip = 0;
         this.accelLong = 0; this.latAcc = 0;
-        this.pitch = 0; this.roll = 0; this.bump = 0;
+        this.pitch = 0; this.roll = 0; this.bump = 0; this.settle = 0;
         this.offroad = 0;
         this.boosting = false;
         this.blink = 0;
@@ -295,8 +295,8 @@ export class PlayerCar {
         const sp = this.speed;
         const bumpAmp = this.offroad > 0 ? 0.05 * Math.min(1, sp / 15) : 0.004 * Math.min(1, sp / 30);
         this.bump = Math.sin(time * 31) * Math.sin(time * 17.3) * bumpAmp;
-        this.tilt.rotation.set(this.pitch + this.bump * 0.6, 0, this.roll);
-        this.tilt.position.y = this.bump;
+        this.tilt.rotation.set(this.pitch + this.bump * 0.6 - (this.settle || 0) * 0.5, 0, this.roll);
+        this.tilt.position.y = this.bump + (this.settle || 0);      // (settle: the springs taking her weight as she drops in — foot's hop, ci/animate)
 
         for (const w of this.wheels) {
             w.roll += this.vF * dt / WHEEL_R;

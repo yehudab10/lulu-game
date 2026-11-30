@@ -187,7 +187,9 @@ module.exports = {
     await g(`(ctx.banter.knobs.always = true, true)`);
     const said = async (combo, chatter, since) => {
       await setChat(chatter);
-      return g(`(() => { const D = ctx.banter.lulu, n = D.count; D.cd = {}; D.gap = 8; D.last = ${since === null ? -99 : `ctx.time - ${since}`};
+      // (banter's own spacing is what's measured: the road's shared speech turn — ci/calmdrive, 12 s while moving, the same
+      //  speaker ≥ 6 s apart — is reset first, or any line in the last 12 s, anyone's, made this a coin toss on CI)
+      return g(`(() => { ctx.banter.resetThrottle(); const D = ctx.banter.lulu, n = D.count; D.cd = {}; D.gap = 8; D.last = ${since === null ? -99 : `ctx.time - ${since}`};
         L3.emit("closeCall", { oncoming: false, combo: ${combo} }); return D.count > n; })()`);
     };
     await t.until(`!__lulu3d.ctx.banter.line`, "no bubble up", 20000);

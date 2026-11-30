@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx } from "./core/ctx.js";
+import { LOD_BASE } from "./lod.js";
 
 const FILES = {};
 const PRELOAD = new Set();
@@ -28,6 +29,65 @@ registerModels({
 // Used by the journey's first stop.
 registerModels({ bubbeHouse: "bubbe_house", bubbe: "bubbe" }, { preload: true });
 
+// 🚗 ci/carlook — the fleet in the look test's improved car style, by GRAPHICS LEVEL (phones first: the owner, 2026-11-29).
+// ONE rule with her own car (ci/animate's `ctx.carBuild.pick(driven)` → "full" | "lite" | "base"; the same fallback here
+// until it lands): the vehicle SHE drives — MEDIUM / HIGH its full build, LOW its lite one; every other copy — MEDIUM /
+// HIGH the lite ("traffic") build, LOW today's model. (Traffic is many cars at once: its copies stay lite even on HIGH —
+// pick(false)'s "full" there is for her own car's few copies.) `?carlook=0` / `?look=0` = today's fleet everywhere.
+// The copies' choice is made when a key first loads (the tier is set before boot loads anything).
+const LOOK = {};
+const QS = new URLSearchParams(location.search);
+const LOOK_OFF = QS.get("carlook") === "0" || QS.get("look") === "0";
+/** key → { look: the lite / traffic file, full: the full file } (see above). */
+export function registerLook(map) {
+    for (const [k, v] of Object.entries(map)) {
+        LOOK[k] = v;
+        if (v.full) FILES[k + "__full"] = v.full;
+        FILES[k + "__lite"] = v.look;
+    }
+}
+function pick(driven) {
+    if (LOOK_OFF) return "base";
+    const P = ctx.carBuild && ctx.carBuild.pick;
+    if (P) { try { const r = P(driven); if (r === "full" || r === "lite" || r === "base") return r; } catch (e) { /* fallback */ } }
+    const tier = ctx.gfx ? ctx.gfx.tier : "high";
+    return driven ? (tier === "low" ? "lite" : "full") : (tier === "low" ? "base" : "lite");
+}
+// (`lite: false`: the improved build only for the one she drives — the airport's instanced kerb taxis + shuttles keep
+//  today's models, its triangle budget holds)
+const lookOn = key => !!LOOK[key] && LOOK[key].lite !== false && pick(false) !== "base";
+/** The model key for the vehicle SHE drives (her borrowed / carjacked / hailed ride): its full build, its lite one on LOW
+ *  (loaded lazily), or null = the same model the road uses. */
+export function fullOf(key) {
+    if (!LOOK[key]) return null;
+    const b = pick(true);
+    if (b === "full" && LOOK[key].full) return key + "__full";
+    if (b === "lite" && !lookOn(key)) return key + "__lite";
+    return null;
+}
+/** The model to merge into STATIC scenery (a town's parked buses at the depot…): today's model when key loaded its
+ *  improved build — parked scenery stays light, only vehicles that move get the improved look (ci/carlook). */
+const BASE_T = {};
+export const staticOf = key => BASE_T[key] || models[key];
+/** Is key's improved build what loaded? (tests / the perf probe) */
+export const lookLoaded = key => !!(models[key] && models[key].userData.look);
+registerLook({
+    sedan: { look: "carlook_sedan", full: "carlook_sedan_full" },
+    cop: { look: "carlook_cop", full: "carlook_cop_full" },
+    van: { look: "carlook_van", full: "carlook_van_full" },
+    truck: { look: "carlook_truck", full: "carlook_truck_full" },
+    town_minivan: { look: "carlook_minivan", full: "carlook_minivan_full" },
+    // batch (b): the taxis, buses, the ambulance, the sweeper, the sports car, the airport's taxis + shuttles
+    rides_taxi: { look: "carlook_taxi", full: "carlook_taxi_full" },
+    foot_bus: { look: "carlook_bus", full: "carlook_bus_full" },
+    foot_ambulance: { look: "carlook_ambulance", full: "carlook_ambulance_full" },
+    roadevents_school_bus: { look: "carlook_schoolbus", full: "carlook_schoolbus_full" },
+    town_mw_sweeper: { look: "carlook_sweeper", full: "carlook_sweeper_full" },
+    streets_sports: { look: "carlook_sports", full: "carlook_sports_full" },
+    airport_taxi: { look: "carlook_airtaxi", full: "carlook_airtaxi_full", lite: false },
+    airport_shuttle: { look: "carlook_shuttle", full: "carlook_shuttle_full", lite: false },
+});
+
 export const models = {};
 const CLIPS = {};
 /** A model's animation clips (by model key; [] for the many without). */
@@ -44,15 +104,24 @@ export function registerModels(map, { preload = false } = {}) {
 }
 
 /** Every registered model key → its asset path (tests: the iOS bundle must hold them all). */
-export function modelFiles() { return Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, `assets/${f}.glb`])); }
+export function modelFiles() {
+    const out = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, `assets/${f}.glb`]));
+    for (const [k, v] of Object.entries(LOOK)) out[k + "__look"] = `assets/${v.look}.glb`;      // (the improved builds ship too)
+    return out;
+}
 
 function loadOne(key) {
     if (models[key]) return Promise.resolve(models[key]);
     if (pending.has(key)) return pending.get(key);
-    const file = FILES[key];
+    const look = lookOn(key) ? LOOK[key].look : null;
+    const file = look || FILES[key];
     if (!file) return Promise.reject(new Error(`unknown model "${key}" (registerModels first)`));
-    const p = loader.loadAsync(`assets/${file}.glb`).then(gltf => {
+    // (an improved build also loads TODAY's model: its stand-in far away + in the shadow pass — lod.js › LOD_BASE)
+    const base = look && FILES[key] ? loader.loadAsync(`assets/${FILES[key]}.glb`).then(g => prepare(g.scene), () => null) : Promise.resolve(null);
+    const p = Promise.all([loader.loadAsync(`assets/${file}.glb`), base]).then(([gltf, baseT]) => {
         models[key] = prepare(gltf.scene);
+        if (baseT) { models[key].traverse(o => { if (o.isMesh && o.geometry) LOD_BASE.set(o.geometry, baseT); }); BASE_T[key] = baseT; }
+        if (look || /__(full|lite)$/.test(key)) models[key].userData.look = true;
         if (gltf.animations && gltf.animations.length) CLIPS[key] = gltf.animations;   // (only the look test's skinned Lulu has any)
         pending.delete(key);
         warmShaders(models[key]);

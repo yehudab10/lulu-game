@@ -210,7 +210,9 @@ function useThings(rt) {
     });
     // the jukebox (room.js): ✋ a coin → a song off the radio's playlists becomes the alley's music (everyone in the alley
     // hears the same one: one small reliable event); in the Three Weeks it rests like the radio does
-    U.attach(rt, { id: "jukebox", kind: "play", what: "jukebox", label: `🎵 Pick a song · ${JUKE_COIN} 💰`, x: -5.5 + 1.25, z: 3.0, r: 0.7,
+    // (it's merged into the room's kit: an empty anchor where it stands, so the room's use shot frames her + IT — ci/roomcam)
+    const jk = new THREE.Object3D(); jk.position.set(-5.5 + 0.35, 0, 3.0); rt.set.add(jk);
+    U.attach(rt, { id: "jukebox", kind: "play", what: "jukebox", obj: jk, label: `🎵 Pick a song · ${JUKE_COIN} 💰`, x: -5.5 + 1.25, z: 3.0, r: 0.7,
         onUse: (r, u, s, remote) => { if (!remote) jukebox(r); } });
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {

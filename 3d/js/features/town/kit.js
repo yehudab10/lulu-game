@@ -29,6 +29,36 @@ export function partsOf(template) {
     return parts;
 }
 
+/** 🚪 DOOR PANELS (ci/realdoors — the owner: "anything that doesn't have animation should be added"): a part whose
+ *  material is a door is kept OUT of the merge when add() is asked (opts.doors) and drawn as one instanced box per
+ *  door material per cluster (+1–3 draws a cluster, none without doors), so each door can turn on its hinge / slide /
+ *  roll up (features/town/doors.js). kind: swing (a door wider than 2 m = a double door, two leaves) · slide · roll. */
+export const DOOR_MATS = { Door: "swing", GlassDoor: "swing", DoorGlass: "slide", GarageDoor: "roll" };
+const DOORWAY = new THREE.Color("#17120e");         // (the dark inside behind an open door — doors.js warms it for an OPEN shop)
+const _dq = new THREE.Quaternion(), _dy = new THREE.Vector3(0, 1, 0), _dm = new THREE.Matrix4(), _dt = new THREE.Matrix4();
+/** A door leaf's instance matrix at open amount t (0 shut … 1 open). rec: { W, c, s, hx, dir, kind } (kit build). */
+export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
+    const c = rec.c, s = rec.s;
+    if (rec.kind === "plate") {
+        out.makeScale(s.x, s.y, s.z).setPosition(c.x, c.y, c.z);
+    } else if (rec.kind === "slide") {
+        out.makeScale(s.x, s.y, s.z).setPosition(c.x + rec.dir * s.x * 0.95 * t, c.y, c.z);
+    } else if (rec.kind === "roll") {
+        const k = 1 - 0.92 * t;
+        out.makeScale(s.x, s.y * k, s.z).setPosition(c.x, c.y + s.y * (1 - k) / 2, c.z);
+    } else {
+        // turn about the hinge edge (x = hx, at the panel's depth), the free edge swinging OUT to the street; rec.flip:
+        // hung on the other edge this time (doors.js picks the edge away from whoever walks through, so they pass the gap)
+        const hx = rec.flip ? 2 * c.x - rec.hx : rec.hx, dir = rec.flip ? -rec.dir : rec.dir;
+        _dm.makeScale(s.x, s.y, s.z).setPosition(c.x - hx, c.y, 0);
+        _dq.setFromAxisAngle(_dy, dir * 1.35 * t);
+        _dt.makeRotationFromQuaternion(_dq);
+        out.multiplyMatrices(_dt, _dm);
+        out.elements[12] += hx; out.elements[14] += c.z;
+    }
+    return out.premultiply(rec.W);
+}
+
 /** Which merged look a material goes to. */
 export function lookOf(mat) {
     const n = mat.name || "";
@@ -90,7 +120,7 @@ function* mergeSteps(list) {
 export class Merger {
     /** cell: cluster size (m). Small cells let the town cull by distance and by its blocks (index.js), and keep
      *  the shadow pass around her to a few clusters. */
-    constructor(cell = 60) { this.cell = cell; this.clusters = new Map(); this.tris = 0; }
+    constructor(cell = 60) { this.cell = cell; this.clusters = new Map(); this.tris = 0; this.doorGroups = new Map(); this.doorList = []; }
     list(x, z, look) {
         const c = this.cell, i = Math.floor(x / c), j = Math.floor(z / c);
         const k = look + ":" + i + "," + j;
@@ -110,6 +140,7 @@ export class Merger {
         const e = m.elements, bx = opts.at ? opts.at[0] : e[12], bz = opts.at ? opts.at[1] : e[14];
         for (const p of parts) {
             if (opts.skip && opts.skip.test(p.node)) continue;
+            if (opts.doors && DOOR_MATS[p.name]) { this.addDoor(p, m, tints, bx, bz); continue; }
             let look = lookOf(p.mat);
             if (look === "glow" && opts.dark) look = "solid";
             if (look === "solid" && opts.noShadow) look = "flat";
@@ -121,6 +152,33 @@ export class Merger {
             this.list(bx, bz, look).push(bg);
             this.tris += (p.g.index ? p.g.index.count : p.g.attributes.position.count) / 3;
         }
+    }
+    /** 🚪 A door part of a template placed at `m`: recorded (its box in template space + the placement), not merged. */
+    addDoor(p, m, tints, bx, bz) {
+        if (!p.bb) { p.g.computeBoundingBox(); p.bb = p.g.boundingBox.clone(); }
+        const W = new THREE.Matrix4().multiplyMatrices(m, p.local), bb = p.bb, kind = DOOR_MATS[p.name];
+        const c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+        const t = tints && tints[p.name], col = new THREE.Color().copy(t ? new THREE.Color(t) : p.mat.color);
+        // (which way is "in": the panel stands on the front face — toward the template's middle along z. The walls behind
+        //  are solid, so a swing door opens OUT, toward the street, over a dark doorway plate laid just in front of the
+        //  wall — hidden behind the shut panel, the shop's dark inside once it opens)
+        const inward = c.z < 0 ? 1 : -1;
+        const leaves = kind === "swing" && s.x > 2.0
+            ? [{ c: new THREE.Vector3(c.x - s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x - s.x / 2, dir: inward },
+               { c: new THREE.Vector3(c.x + s.x / 4, c.y, c.z), s: new THREE.Vector3(s.x / 2, s.y, s.z), hx: c.x + s.x / 2, dir: -inward }]
+            : [{ c, s, hx: c.x - s.x / 2, dir: kind === "slide" ? 1 : inward }];
+        const back = { c: new THREE.Vector3(c.x, c.y - s.y * 0.01, c.z + inward * (s.z / 2 - 0.02)), s: new THREE.Vector3(s.x * 0.97, s.y * 0.98, 0.02), hx: 0, dir: 0, plate: true };
+        const ci = Math.floor(bx / this.cell), cj = Math.floor(bz / this.cell), key = p.name + ":" + ci + "," + cj;
+        let gr = this.doorGroups.get(key);
+        if (!gr) { gr = { mat: p.name, kind, recs: [], cell: { x0: ci * this.cell, z0: cj * this.cell, x1: (ci + 1) * this.cell, z1: (cj + 1) * this.cell } }; this.doorGroups.set(key, gr); }
+        const door = { leaves: [], kind, mat: p.name };
+        for (const l of leaves) { const r = Object.assign({ W, kind, color: col, door }, l); gr.recs.push(r); door.leaves.push(r); }
+        if (kind !== "roll") { const pl = Object.assign({ W, kind: "plate", color: DOORWAY, door }, back); gr.recs.push(pl); door.plate = pl; }
+        // the door's middle in the world (for who's passing through)
+        const wc = c.clone().applyMatrix4(W);
+        const out = new THREE.Vector3(0, 0, -inward).transformDirection(W);
+        door.x = wc.x; door.z = wc.z; door.w = s.x; door.nx = out.x; door.nz = out.z;      // (n: the street side)
+        this.doorList.push(door);
     }
     /** Add raw geometry (already in world space, with a colour attribute) to a look. */
     addGeometry(g, look, x, z) { this.list(x, z, look).push(g); this.tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }
@@ -160,7 +218,32 @@ export class Merger {
             }
         }
         this.clusters.clear();
+        // 🚪 the doors: one instanced box per door material per cluster
+        for (const gr of this.doorGroups.values()) {
+            const geo = new THREE.BoxGeometry(1, 1, 1);
+            const mesh = new THREE.InstancedMesh(geo, doorMaterial(gr.mat), gr.recs.length);
+            gr.recs.forEach((r, i) => { r.mesh = mesh; r.i = i; mesh.setMatrixAt(i, doorMatrix(r, 0)); mesh.setColorAt(i, r.color); });
+            mesh.instanceMatrix.needsUpdate = true;
+            if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+            // (the bounds padded by the widest leaf: a swung / slid / rolled leaf leaves the shut doors' sphere, and the
+            //  frustum test would drop an opening door at a screen edge; still culled off-screen — no frustumCulled = false)
+            mesh.computeBoundingSphere();
+            mesh.boundingSphere.radius += gr.recs.reduce((a, r) => Math.max(a, r.s.x, r.s.y), 0) + 0.3;
+            mesh.castShadow = false; mesh.receiveShadow = true;     // (a panel flush with its wall: no shadow-pass draw)
+            mesh.matrixAutoUpdate = false;
+            mesh.userData.townLook = "door"; mesh.userData.cell = gr.cell;
+            out.push(mesh);
+            yield "doors:" + gr.mat;
+        }
+        this.doorGroups.clear();
     }
+}
+/** The door panels' materials (shared per kind of door — white × each door's instance colour). */
+const DOOR_MAT_CACHE = {};
+function doorMaterial(name) {
+    if (DOOR_MAT_CACHE[name]) return DOOR_MAT_CACHE[name];
+    const glass = /Glass/.test(name);
+    return (DOOR_MAT_CACHE[name] = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: glass ? 0.12 : 0.7, metalness: glass ? 0.3 : 0, transparent: name === "DoorGlass", opacity: name === "DoorGlass" ? 0.7 : 1 }));
 }
 
 /** Hide (or show again) one tagged piece of a merged mesh: its vertices collapse onto its first one (no draw-call change). */

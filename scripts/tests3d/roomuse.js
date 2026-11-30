@@ -22,7 +22,7 @@ module.exports = {
     async function checkRoom(name, min) {
       const list = await g(`${R}.data.usables ? ${R}.data.usables.map(u => ({ id: u.id, kind: u.kind, x: u.x, z: u.z, sx: u.seat ? u.seat.x : null, sz: u.seat ? u.seat.z : null, ox: u.obj ? u.obj.getWorldPosition(new u.obj.position.constructor()).x : null, oz: u.obj ? u.obj.getWorldPosition(new u.obj.position.constructor()).z : null })) : []`);
       t.check(`${name}: ${list.length} things to use (≥ ${min}): ${list.map(u => u.id).join(", ")}`, list.length >= min);
-      const bad = [], noPrompt = [], noUse = [], pops = [];
+      const bad = [], noPrompt = [], noUse = [], pops = [], frame = [];
       for (const u of list) {
         // the stand spot is clear (her radius 0.25 — never inside a table / a wall)
         const inside = await g(`${R}.cols.filter(c => c.on && ${u.x} > c.x0 - 0.2 && ${u.x} < c.x1 + 0.2 && ${u.z} > c.z0 - 0.2 && ${u.z} < c.z1 + 0.2).map(c => c.id)`);
@@ -39,6 +39,10 @@ module.exports = {
         await t.frames(8);
         const after = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === ${JSON.stringify(u.id)}); return { used: u.used, sitting: r.data.sitting ? r.data.sitting.id : "", pose: !!(r.luluPose && r.luluPose.sit), off: (u.cols || []).every(c => !c.on) }; })()`);
         if (u.kind === "sit" ? !(after.sitting === u.id && after.pose && after.off) : !(after.used >= 1)) noUse.push(`${u.id} ${JSON.stringify(after)}`);
+        // 🎥 the use shot (ci/roomcam): while she uses it, the camera frames HER + THE THING — her head ≤ 25 % of the
+        // frame's height, the thing on screen, nobody's head in the lens (a person ≤ 1 m from it is see-through)
+        const fr = await framing();
+        if (!fr.ok) frame.push(`${u.id} ${fr.why}`);
         if (u.kind === "sit" && after.sitting === u.id && !list.some(x => x.shot)) { u.shot = true; await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-sit`); }
         if (["fridge", "gumball", "jukebox", "mirror"].includes(u.id)) { await t.frames(u.id === "mirror" ? 24 : 6); await t.shot(`roomuse-${name.replace(/\W+/g, "-").toLowerCase()}-${u.id}`); }
         if (u.kind === "sit") {
@@ -54,6 +58,38 @@ module.exports = {
       t.check(`${name}: facing each thing, the ONE prompt is that thing`, !noPrompt.length, noPrompt.join(" | "));
       t.check(`${name}: ✋ uses each (a seat: she sits, its collider steps aside; ✋ again: up)`, !noUse.length, noUse.join(" | "));
       t.check(`${name}: using things puts up no toast (her line is one bubble)`, !pops.length, pops.join(", "));
+      t.check(`${name}: using each, the camera frames her + the thing (head ≤ 25 % of the frame, the thing on screen, no one in the lens)`, !frame.length, frame.join(" | "));
+    }
+    /** The use shot right now, once it has swung round (≤ ~1.5 s): { ok, why }. */
+    async function framing() {
+      let last = null;
+      for (let i = 0; i < 30; i++) {
+        last = await g(`(() => { const r = ${R}, cam = r.set.camera, C = r.camShot || {}, F = ctx.cam.free, L = r.lulu.obj.position, V = cam.position.constructor;
+          if (!C.on) return { on: false };
+          cam.updateMatrixWorld();
+          const a = new V(L.x, L.y + 1.78, L.z).project(cam), b = new V(L.x, L.y + 1.42, L.z).project(cam);
+          const head = Math.abs(a.y - b.y) / 2;
+          const sit = !!r.data.sitting, o = C.u && (C.u.obj || C.u.part), p = new V();
+          if (o && !sit) { o.getWorldPosition(p); p.y = Math.max(p.y, 0) + 0.9; } else p.set(L.x, L.y + 0.9, L.z);
+          const q = p.clone().project(cam), on = q.z < 1 && Math.abs(q.x) < 0.97 && Math.abs(q.y) < 0.97;
+          const dw = Math.abs(((C.yaw - F.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          const lens = r.people.filter(x => x.p.obj.visible && !(x.camA < 0.5) && Math.hypot(x.p.obj.position.x - cam.position.x, x.p.obj.position.z - cam.position.z) < 0.8).map(x => x.id);
+          const blocked = r.debugBlocked();
+          return { on: true, settled: dw < 0.12, head: +head.toFixed(3), on: true, thing: on, tx: +q.x.toFixed(2), ty: +q.y.toFixed(2), lens, blocked, d: +Math.hypot(cam.position.x - L.x, cam.position.z - L.z).toFixed(2) };
+        })()`);
+        if (!last.on) break;
+        if (last.settled) break;
+        await t.frames(2);
+      }
+      if (!last || !last.on) return { ok: false, why: "no use shot" };
+      const why = [];
+      if (!last.settled) why.push("never swung round");
+      if (last.head > 0.25) why.push(`her head ${Math.round(last.head * 100)} % of the frame (lens ${last.d} m)`);
+      if (!last.thing) why.push(`the thing off screen (${last.tx}, ${last.ty})`);
+      if (last.lens.length) why.push(`in the lens: ${last.lens.join(",")}`);
+      if (last.blocked) why.push(`blocked: ${last.blocked}`);
+      if (process.env.ROOMUSE_DEBUG) console.log("framing", JSON.stringify(last));
+      return { ok: !why.length, why: why.join("; ") };
     }
 
     // ── 🎳 East Midwood Lanes ──
@@ -62,6 +98,22 @@ module.exports = {
       if (!await t.until(inRoom("lanes"), "into the lanes", 60000)) return;
       await t.frames(10);
       await checkRoom("🎳 the lanes", 9);
+      // 🎥 walking off mid-shot: the shot lets go at once and the camera glides (no snap), back toward where it was
+      {
+        const u = await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.id === "jukebox"); return { x: u.x, z: u.z }; })()`);
+        await g(`(() => { const r = ${R}, o = r.lulu.obj; o.position.set(${u.x}, 0, ${u.z}); o.rotation.y = -Math.PI / 2; r.vel.set(0, 0, 0); ctx.usables.use(r, r.data.usables.find(x => x.id === "jukebox")); return true; })()`);
+        await framing(); await t.frames(4);
+        await g(`(() => { const r = ${R}; r.lulu.obj.position.x += 1.0; return true; })()`);
+        let jump = 0, on = true, prev = null;
+        for (let i = 0; i < 14; i++) {
+          await t.frames(1);
+          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, on: !!(r.camShot && r.camShot.on) }; })()`);
+          if (process.env.ROOMUSE_DEBUG) console.log("walkoff", JSON.stringify(await g(`(() => { const r = ${R}, S = r.useShot, L = r.lulu.obj.position; return { S: S && { t: S.t, x: S.x, z: S.z }, L: [L.x, L.z], sit: !!r.data.sitting, act: !!r.active, foc: !!r.focusAt, dlg: !!ctx.dialogOpen }; })()`)));
+          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z));
+          prev = c; if (i === 3) on = c.on;
+        }
+        t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);
+      }
       // 🎵 the jukebox: a coin → a radio song becomes the alley's music; another player's pick = the same song here; the
       //    Three Weeks: it rests (no coin, no song)
       const J = `${R}.data.usables.find(u => u.id === "jukebox")`;

@@ -79,9 +79,21 @@ function seasonSeats(out) {
     }
 }
 const _v = new THREE.Vector3();
+/** Drawn: the object and every parent visible (the home street hides its whole group once she's far off). */
+function drawn(o) { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }
 function homeSeats(out) {
-    const h = home.house, d = home.deco && home.deco.sukkah;
-    if (!h || !home.ready || !h.visible || !d || !d.visible) return;
+    const h = home.house;
+    if (!h || !home.ready || !drawn(h)) return;
+    const P = ctx.foot && ctx.foot.pos;
+    if (P) { h.getWorldPosition(_v); if (Math.hypot(_v.x - P.x, _v.z - P.z) > 60) return; }
+    // her own porch bench (assets_world.py › build_home: the deck 0.4 m up, the bench at house-local (−2.0, 5.9) facing the
+    // street); she comes up from the foot of the porch steps
+    h.updateMatrixWorld();
+    { const b = h.localToWorld(_v.set(-2.0, 0, 5.9)), bx = b.x, bz = b.z, st = h.localToWorld(_v.set(0.6, 0, 9.4));      // (a metre out from the steps: their collider pushes her off any closer)
+      out.push({ x: bx, z: bz, rot: h.rotation.y, kind: "bench", id: 3598, y: 0.4, stand: { x: st.x, z: st.z }, label: "🪑 SIT ON THE PORCH",
+        onSit: (bb, L) => L && Math.random() < 0.6 && say(L.obj, pick(["Home sweet porch.", "Five minutes on the porch. Then the world.", "Ima's going to ask what I'm doing. Sitting, Ima."]), 2.4) }); }
+    const d = home.deco && home.deco.sukkah;
+    if (!d || !d.visible) return;
     // (assets_world.py: the yard sukkah's table at house-local (8.6, 7.0), open toward the street: she sits at its side)
     h.updateMatrixWorld();
     const s = h.localToWorld(_v.set(7.55, 0, 7.0)), sx = s.x, sz = s.z, st = h.localToWorld(_v.set(7.55, 0, 8.9)), stx = st.x, stz = st.z;

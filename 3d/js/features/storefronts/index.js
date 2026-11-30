@@ -107,7 +107,7 @@ function act(f) {
     if ((s === "open" || s === "claimed") && hunted()) { say("Not with the police right behind her!"); return true; }
     if (s === "open") return enter(f);
     if (s === "claimed") { const c = F.claims.get(f.id); try { return c && c.enter ? c.enter(f) : false; } catch (e) { console.error("[storefronts] claim", e); return false; } }
-    if (s === "closed") { say(`"${R.shut || "CLOSED"}"${nextOpen(R.hours) ? " — " + nextOpen(R.hours) : ""}`); return true; }
+    if (s === "closed") { say(`"${R.shut || "CLOSED"}"${nextOpen(R.hours) ? " — " + nextOpen(R.hours) : ""}`); if (f.door && ctx.doors) ctx.doors.rattle(f.door.x, f.door.z); return true; }   // (🚪 its door rattles, stays shut)
     if (s === "soon") { say(f.st.bowling ? "East Midwood Lanes! Bowling! In MIDWOOD! …'Strike while the iron is hot.' They're very proud of that one." : `"COMING SOON: ${soonLines()[1]}." ${pick(LULU_AT.soon)}`); return true; }
     if (s === "use" && R && R.shut) { say(`"${R.shut}" — ${pick(LULU_AT.use)}`); return true; }
     say(pick(LULU_AT[s] || LULU_AT.lease));

@@ -233,8 +233,43 @@ function dropFade(m, f) {
     if (f.tw) { m.remove(f.tw); f.tw = null; }
     m.userData.selfFade = null;
 }
+/** Anyone (her, a person in the room) see-through (a < 1) or solid again (their own materials back; `drop`: the room is
+ *  going) — a depth-only twin per faded part, so only the nearest surface shows. → is it faded now? */
+function fadeObj(o, a, drop = false) {
+    const solid = drop || a > 0.985;
+    if (solid && !o.userData.fadedNow) return false;
+    o.userData.fadedNow = !solid;
+    const meshes = [];
+    o.traverse(m => { if (m.isMesh && !m.userData.depthTwin) meshes.push(m); });
+    for (const m of meshes) {
+        let f = m.userData.selfFade;
+        // (her clothes changed under it — the fitting room re-dresses her: start again from what she wears now)
+        if (f && m.material !== f.mat) { dropFade(m, f); f = null; }
+        if (solid) { if (f) { m.material = f.m0; dropFade(m, f); } continue; }
+        if (!f) {
+            const m0 = m.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(x => { const c = x.clone(); c.transparent = true; c.depthWrite = false; return c; });
+            f = m.userData.selfFade = { m0, ms, mat: Array.isArray(m0) ? ms : ms[0], tw: null };
+            m.material = f.mat;
+            // (a depth-only twin drawn after the room's solids: only her NEAREST surface shows through — without it the
+            //  see-through head showed her face from behind, a ghost staring back at the camera; ci/sweep-camera)
+            if (!m.isSkinnedMesh) {
+                const tw = f.tw = new THREE.Mesh(m.geometry, DEPTH_ONLY);
+                tw.userData.depthTwin = true; tw.renderOrder = 999; tw.castShadow = tw.receiveShadow = false; tw.name = "selfFadeDepth";
+                m.add(tw);
+            }
+        }
+        for (const c of f.ms) c.opacity = a;
+    }
+    return !solid;
+}
 /** A node's true heading (rad, about +y) from its quaternion — rotation.y alone reads 180° as 0 (see build). */
 const yawOf = o => { const q = o.quaternion; return Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x)); };
+// 🎥 the USE SHOT (ci/roomcam): while she uses a thing (and while she sits) the camera frames HER + THE THING from the open
+// side of the room — off her shoulder by one of these (rad, nicest first), at most `want` m back, never under `min` when
+// another side has room; the pivot slides this far toward the thing (m). A seat is framed from in front (3/4).
+const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want: 3.4, min: 2.3, lean: 0.7, k: 3.5, back: 0.9 };
+// a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
+const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12 };
 // the camera clip also looks from her chest (this far under the rig's pivot) to the lens
 const CHEST_DROP = 0.4, CHEST_NEAR = 1.0;     // (…and pulls in only for an edge this close to the lens)
 
@@ -537,7 +572,10 @@ export class Room {
             if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
             else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
         }
-        this.bubbles.say(text, at, secs, opts);
+        // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
+        //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
+        const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
+        this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : opts);
     }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
 
@@ -602,6 +640,7 @@ export class Room {
         if (this.bubbles) this.bubbles.clear();
         if (this.faded) { for (const [o, f] of this.faded) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); }
         this.fadeSelf(1, true);
+        try { this.fadePeople(0, true); } catch (e) { /* */ }
         if (this.orbiting && ctx.cam && ctx.cam.free) ctx.cam.free.release();      // (outside, the street's rig starts fresh)
         if (this.set) {
             this.set.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
@@ -916,13 +955,15 @@ export class Room {
         if (snap) F.release();          // (a snap: the rig's follow point jumps to her this frame)
         // a chat / a look-at: over her shoulder toward them (only while the player leaves the look alone)
         let auto = null, dist = C.orbitDist || ORBIT.dist;
+        const shot = this.useFrame(snap ? 0 : dt);
         const who = this.active && this.active.who && this.byId[this.active.who];
         const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
         const nw = !at && this.near && this.near.who && this.byId[this.near.who];
         const at2 = at || (nw ? nw.p.obj.position : null);
-        if (at2 && Math.hypot(at2.x - L.x, at2.z - L.z) > 0.3) {
+        if (shot) dist = Math.min(dist, shot.dist);
+        else if (at2 && Math.hypot(at2.x - L.x, at2.z - L.z) > 0.3) {
             const to = Math.atan2(at2.x - L.x, at2.z - L.z);
             // (a person: over the shoulder — on the side with room for the camera; straight on when neither side has
             //  room (a cramped kitchen: squeezed into a corner the camera rose over her head); a thing — a rack, a focus
@@ -931,9 +972,10 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
-        ctx.cam.orbit(this.lulu.obj, { camera: cam, dist, look: ORBIT.look, fov: this.def.fov || ORBIT.fov, auto,
+        ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: this.def.fov || ORBIT.fov, auto,
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
         this.fadeOccluders();
+        this.fadePeople(snap ? 1 : dt);
         // 📱 a phone held upright in a small room (a shopfront, a stranger's hallway): the walls pull the lens in right behind
         // her and her head + back filled half the screen, hiding who she talks to — close in, she turns see-through
         // (ci/sweep-phone). Landscape / a big room: the camera sits far enough back, she stays solid.
@@ -947,32 +989,105 @@ export class Room {
     fadeSelf(a, drop = false) {
         const o = this.lulu && this.lulu.obj;
         if (!o) return;
-        const solid = drop || a > 0.985;
-        if (solid && !this.selfFaded) return;
-        this.selfFaded = !solid;
-        const meshes = [];
-        o.traverse(m => { if (m.isMesh && !m.userData.depthTwin) meshes.push(m); });
-        for (const m of meshes) {
-            let f = m.userData.selfFade;
-            // (her clothes changed under it — the fitting room re-dresses her: start again from what she wears now)
-            if (f && m.material !== f.mat) { dropFade(m, f); f = null; }
-            if (solid) { if (f) { m.material = f.m0; dropFade(m, f); } continue; }
-            if (!f) {
-                const m0 = m.material, ms = (Array.isArray(m0) ? m0 : [m0]).map(x => { const c = x.clone(); c.transparent = true; c.depthWrite = false; return c; });
-                f = m.userData.selfFade = { m0, ms, mat: Array.isArray(m0) ? ms : ms[0], tw: null };
-                m.material = f.mat;
-                // (a depth-only twin drawn after the room's solids: only her NEAREST surface shows through — without it the
-                //  see-through head showed her face from behind, a ghost staring back at the camera; ci/sweep-camera)
-                if (!m.isSkinnedMesh) {
-                    const tw = f.tw = new THREE.Mesh(m.geometry, DEPTH_ONLY);
-                    tw.userData.depthTwin = true; tw.renderOrder = 999; tw.castShadow = tw.receiveShadow = false; tw.name = "selfFadeDepth";
-                    m.add(tw);
+        this.selfFaded = fadeObj(o, a, drop);
+    }
+    /** 🎥 People in the way (ci/roomcam): anyone closer than PEOPLE_FADE.lens to the lens, or standing on the line from it
+     *  to her head, fades out (eased), like the furniture does; solid again once clear. `drop`: the room is going. */
+    fadePeople(dt, drop = false) {
+        const cam = this.set.camera.position, L = this.lulu.obj.position;
+        const hx = L.x, hy = L.y + 1.35, hz = L.z, sx = hx - cam.x, sz = hz - cam.z, S2 = sx * sx + sz * sz, SL = Math.sqrt(S2);
+        for (const q of this.people) {
+            const o = q.p && q.p.obj;
+            if (!o) continue;
+            let want = 1;
+            if (!drop && o.visible) {
+                const px = o.position.x, pz = o.position.z, top = o.position.y + 1.75 * (o.scale.y || 1);
+                const dy = cam.y > top ? cam.y - top : cam.y < o.position.y ? o.position.y - cam.y : 0;
+                if (Math.hypot(px - cam.x, pz - cam.z, dy) < PEOPLE_FADE.lens) want = PEOPLE_FADE.to;
+                else if (S2 > 0.25) {
+                    const t = ((px - cam.x) * sx + (pz - cam.z) * sz) / S2;
+                    // (on the line, nearer the lens than her by half a metre, and the line passes below their head)
+                    if (t > 0 && t < 1 - 0.5 / SL && cam.y + (hy - cam.y) * t < top + 0.1 && Math.hypot(cam.x + sx * t - px, cam.z + sz * t - pz) < PEOPLE_FADE.line) want = PEOPLE_FADE.to;
                 }
             }
-            for (const c of f.ms) c.opacity = a;
+            q.camA = q.camA == null ? 1 : drop ? 1 : q.camA + (want - q.camA) * Math.min(1, dt * PEOPLE_FADE.k);
+            if (drop || q.camA < 0.985 || o.userData.fadedNow) fadeObj(o, q.camA, drop);
         }
     }
-
+    /** 🎥 THE USE SHOT (ci/roomcam; the coordinator from roomprops' pictures: at the jukebox the lens sat in the back of her
+     *  head, at the mirror a customer's head filled the frame): while she uses a thing (usables: rt.useShot, ~2.8 s) or sits
+     *  (rt.data.sitting), the camera swings to the side of the room with space and frames HER + THE THING — her back 3/4
+     *  and the thing beside her, or a seat from in front; the pivot leans toward the thing. The player's own look always
+     *  wins (a look = the shot lets go, no ease back); afterwards it eases back to the yaw it had. A chat / a look-at keeps
+     *  its own framing. → { dist, piv } or null. */
+    useFrame(dt) {
+        const F = ctx.cam.free, C = this.camShot || (this.camShot = { on: false, back: 0 });
+        const S = this.useShot, L0 = this.lulu.obj.position;
+        if (S && S.t > 0) S.t -= dt;
+        // (she walked off from the thing: the shot lets go now — it never steers the camera while she's on her way)
+        if (S && S.t > 0) { if (S.x == null) { S.x = L0.x; S.z = L0.z; } else if (Math.hypot(L0.x - S.x, L0.z - S.z) > 0.6) S.t = 0; }
+        const sit = this.data.sitting || null;
+        const u = sit || (S && S.t > 0 ? S.u : null);
+        if (!u || this.active || this.focusAt || ctx.dialogOpen || this.mode) {
+            if (C.on) { C.on = false; C.back = C.looked ? 0 : SHOT.back; C.u = null; }
+            if (C.back > 0) {
+                C.back -= dt;
+                if (F.idle > 0.25) F.yaw = F.yaw + wrapAngle(C.yaw0 - F.yaw) * Math.min(1, dt * 3.2); else C.back = 0;
+            }
+            return null;
+        }
+        const L = this.lulu.obj.position;
+        if (!C.on) { C.yaw0 = C.back > 0 ? C.yaw0 : F.yaw; C.looked = false; }
+        if (!C.on || C.u !== u) { C.on = true; C.u = u; C.pick = 0; C.side = 0; C.back = 0; }
+        if (F.idle < 0.25) C.looked = true;      // (the player looked: the camera is theirs again)
+        // where the thing is, and which way the shot looks
+        let base, ks, piv = C.piv || (C.piv = new THREE.Vector3());
+        piv.copy(L);
+        if (sit) { base = yawOf(this.lulu.obj) + Math.PI; ks = SHOT.sit; }
+        else {
+            const o = u.obj || u.part;
+            // (a thing merged into the room's kit — the lanes' jukebox — has no object: it's what she faces, an arm's length on)
+            if (o && o.getWorldPosition) o.getWorldPosition(V2);
+            else { const h = yawOf(this.lulu.obj); V2.set(L.x + Math.sin(h) * 0.6, 0, L.z + Math.cos(h) * 0.6); }
+            const dx = V2.x - L.x, dz = V2.z - L.z, d = Math.hypot(dx, dz);
+            base = d > 0.15 ? Math.atan2(dx, dz) : yawOf(this.lulu.obj);
+            ks = SHOT.use;
+            if (d > 0.15) { const m = Math.min(SHOT.lean, d * 0.45) / d; piv.x += dx * m; piv.z += dz * m; }
+        }
+        // (pick the side with space — again every ~0.6 s; the side it's on is kept unless the other has clearly more)
+        if ((C.pick -= dt) <= 0) {
+            C.pick = 0.6;
+            const tgt = { x: piv.x, y: L.y + ORBIT.look, z: piv.z }, cp = Math.cos(F.pitch), sp = Math.sin(F.pitch);
+            const room = y => Math.min(SHOT.want, this.camClip(tgt, -Math.sin(y) * cp, sp, -Math.cos(y) * cp, SHOT.want * 1.3).d);
+            // (…and around people: a side whose lens would stand in someone, or look through them at her, scores less)
+            const crowd = (y, r) => {
+                const cx = tgt.x - Math.sin(y) * cp * r, cz = tgt.z - Math.cos(y) * cp * r;
+                let n = 0;
+                for (const q of this.people) {
+                    const o = q.p && q.p.obj;
+                    if (!o || !o.visible) continue;
+                    const px = o.position.x - cx, pz = o.position.z - cz, sx = L.x - cx, sz = L.z - cz, S2 = sx * sx + sz * sz || 1;
+                    const t = Math.max(0, Math.min(1, (px * sx + pz * sz) / S2));
+                    const dl = Math.hypot(px, pz);
+                    // (in the lens / on the line to her: a full mark; big in a corner of the picture — under 2 m: half)
+                    if (dl < 1.2 || (t < 0.85 && Math.hypot(px - sx * t, pz - sz * t) < 0.45)) n++;
+                    else if (dl < 2.0) n += 0.5;
+                }
+                return n;
+            };
+            let best = null;
+            ks.forEach((k, i) => {
+                for (const sg of k ? [1, -1] : [1]) {
+                    const y = base + sg * k, r = room(y);
+                    const score = Math.min(r, SHOT.min + 0.6) - i * 0.12 + (C.side === sg ? 0.25 : 0) + (r >= SHOT.min ? 1 : 0) - crowd(y, r) * 0.7;
+                    if (!best || score > best.score) best = { y, r, sg, score };
+                }
+            });
+            C.yaw = best.y; C.side = best.sg; C.dist = Math.max(SHOT.min, Math.min(SHOT.want, best.r));
+        }
+        if (!C.looked) F.yaw = F.yaw + wrapAngle(C.yaw - F.yaw) * Math.min(1, dt * SHOT.k);
+        return { dist: C.dist, piv };
+    }
     /** Which over-the-shoulder offset (rad) has room for the camera behind her, looking along `to` (re-checked every
      *  ~10 frames; the side it's on is kept unless the other has clearly more room). */
     shoulderOff(to, dist) {

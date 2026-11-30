@@ -82,8 +82,22 @@ function paint(force = false) {
 hook("prerender", () => {
     if (!ctx.enabled("useit")) return;
     if (!ensure()) return;
-    if (ctx.time - B.lastT > 0.5) { B.lastT = ctx.time; paint(); }
+    if (ctx.time - B.lastT > 0.5) { B.lastT = ctx.time; paint(); doors(); }
 });
+// 🚪 the bus's doors (ci/carlook's model: Door_F + Door_R, hinged at their front edge on the kerb side, open = +y) swing
+//    open while it stands at a stop and shut a moment before it pulls away — the same on every screen (the loop's clock).
+//    LOW / ?carlook=0 keep the old bus with no door nodes: nothing to swing.
+const BUS_DOOR = { open: 1.2, shutBefore: 0.8 };
+function doors() {
+    const b = busNow(), o = b && b.c && b.c.obj;
+    const want = !!(o && b.stop >= 0 && b.wait > BUS_DOOR.shutBefore);
+    if (o !== B.doorObj) { B.doorObj = o; B.doorsOpen = null; }
+    if (!o || want === B.doorsOpen || !ctx.anim || !ctx.anim.hinge) return;
+    B.doorsOpen = want;
+    let any = false;
+    for (const n of ["Door_F", "Door_R"]) { const d = o.getObjectByName(n); if (d) { ctx.anim.hinge(d, "y", want ? BUS_DOOR.open : 0, { dur: 0.45, key: "busdoor" }); any = true; } }
+    if (any && o.visible) { const P = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos); if (P && Math.hypot(b.c.x - P.x, b.c.z - P.z) < 40) cue("hiss"); }
+}
 on("town:leave", drop);
 if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => B.shelters.map(sh => sh.seat));
 
@@ -163,5 +177,5 @@ addUse({ id: "bus", short: "RIDE", label: "🚌 RIDE THE BUS", r: 5, find: rideS
 // (on other screens: a friend's seat SEAT_BUS = the bus, wherever it is there)
 if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => { if (id !== SEAT_BUS) return null; const b = busNow(); return b ? { x: b.c.x, y: 0, z: b.c.z, h: b.c.h } : null; });
 
-export const busDebug = { B, busLoop, busNow, ensure, eta, door, rideSpot, clockS };
+export const busDebug = { doors, BUS_DOOR, B, busLoop, busNow, ensure, eta, door, rideSpot, clockS };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.bus = busDebug;

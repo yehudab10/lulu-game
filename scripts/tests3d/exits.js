@@ -327,6 +327,14 @@ module.exports = {
           for (const ch of c.world.chunks.values()) for (const co of ch.colliders) { const n = near(co.x, co.z, R); if (n.s < R - 220 || n.s > R + 450 || co.kind === "car") continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - R) + "," + n.d.toFixed(1)); }
           return { signs, cols, bad }; })`);
       t.check("no sign, prop or collider stands on a rest area's lanes", !scan.bad.length && scan.cols > 40, JSON.stringify(scan).slice(0, 400));
+      // (📦 Feldman's depot by the parking course: its warehouse footprint, wall by wall, off the lanes — whether or not
+      //  she's near enough for it to be built yet; it once stood with its back wall on the drive lane)
+      const dep = await t.L(`Promise.all([import("./js/world.js"), import("./js/features/parking/course.js"), import("./js/features/playershops/look.js"), import("./js/features/playershops/depot.js")]).then(([W, C, L, Dp]) => {
+          const c = C.courseAt(${RSs}), H = __lulu3d.ctx.world.highway, AT = Dp.depotDebug && Dp.depotDebug.AT; if (!c || !AT) return { skip: !AT ? "no depotDebug.AT" : "no course" };
+          const bad = []; for (const [x, z, r] of L.DEPOT_COLS) { const q = C.toWorld(c, AT.x + x, AT.z + z, {}); let n = H.nearest(q.x, q.z, ${RSs} + 150, {}); for (let k = 0; k < 3; k++) n = H.nearest(q.x, q.z, n.s, {});
+            if (!W.offLanes(n.s, n.d, Math.max(0.15, r * 0.8), Math.max(0.15, r * 0.8))) bad.push(Math.round(n.s - ${RSs}) + "," + n.d.toFixed(1)); }
+          return { n: L.DEPOT_COLS.length, bad }; })`);
+      t.check("📦 Feldman's depot stands on the lot, not on the rest area's lanes", !!dep && !dep.skip && !dep.bad.length, JSON.stringify(dep));
     });
 
     await step("perf", async () => {
