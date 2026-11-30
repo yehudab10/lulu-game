@@ -1,5 +1,6 @@
-// Playground: ✨ golden dreidels (run counter, lifetime total, the CHAI! reward
-// every 18), 🛹 stunt ramps (visual lift-off, mid-air spin, LEAPFROG over a car,
+// Playground: 🪙 her old golden dreidels → coins, ONCE (the road's dreidels are gone since 2026-11-29: an old save's 16
+// pay 2 each on the first load, a reload doesn't pay again, a restored save code from before the change pays once, one
+// from after it doesn't), 🛹 stunt ramps (visual lift-off, mid-air spin, LEAPFROG over a car,
 // a harmless landing, she keeps driving), and 📸 photo mode from the pause menu
 // (stick orbit, zoom, filters, frames, poses, save → PNG download + album entry,
 // and ○ back to the EXACT paused run: camera, HUD, car, run clock).
@@ -26,28 +27,32 @@ module.exports = {
     await t.tap(1);
     await t.until(`__lulu3d.state === "title" && !!document.querySelector("#screenCard .logo")`, "○ goes back to the title screen");
 
+    // ── 🪙 her 16 old golden dreidels became coins, once ──
+    const wallet2d = () => t.L(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0) + 0`);
+    await t.until(`(${save3}).f && (${save3}).f.play && (${save3}).f.play.gelt && (${save3}).f.play.gelt.done`, "the conversion is saved (f.play.gelt)", 20000);
+    const gelt = await G(`ctx.play.save.gelt`);
+    t.check("an old save's 16 golden dreidels → 32 coins (2 each), once", gelt && gelt.n === 16 && gelt.coins === 32, JSON.stringify(gelt));
+    await t.until(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0) === 132`, "…into the shared wallet (100 → 132)", 20000);
+    t.check("…said once, quietly: a gold toast \"✨ Your 16 golden dreidels became 32 coins\"", (await G(`ctx.play.debug.gelt.shown`)) === "✨ Your 16 golden dreidels became 32 coins", await G(`ctx.play.debug.gelt.shown`));
+    t.check("…no dreidel model is loaded, no dreidel chip on the HUD", await G(`!L3.ctx.scene.getObjectByName("playDreidels") && !document.querySelector(".pl-chip")`));
+    // a reload doesn't pay again
+    await t.boot();
+    await t.frames(10);
+    t.check("a reload doesn't pay twice (still 132, no toast)", (await wallet2d()) === 132 && (await G(`ctx.play.debug.gelt.shown`)) === "", String(await wallet2d()));
+    // a 💾 save code restored from BEFORE the change (its own wallet + 50 dreidels, no flag) converts once; one from after doesn't
+    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 1, lulu3d: { f: { play: { dreidels: 50 } } } }), true))`);
+    await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "the restored save boots", 120000);
+    await t.until(`(JSON.parse(localStorage.getItem("luluSaveV2") || "{}").totalCoins || 0) === 600`, "a restored code from before the change: its 50 dreidels → +100 (500 → 600)", 20000);
+    await t.L(`import("./js/features/meta/screens.js").then(m => (m.applySave({ totalCoins: 700, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 1, lulu3d: { f: { play: { dreidels: 50, gelt: { done: true, n: 50, coins: 100 } } } } }), true))`);
+    await t.until(`window.__lulu3d && __lulu3d.state === "title"`, "the second restored save boots", 120000);
+    await t.frames(30);
+    t.check("a restored code from after the change pays nothing (700 stays 700)", (await wallet2d()) === 700, String(await wallet2d()));
+    t.check("the rate: 2 a dreidel, capped at 3,000", await G(`ctx.play.debug.gelt.geltFor(214) === 428 && ctx.play.debug.gelt.geltFor(5000) === 3000 && ctx.play.debug.gelt.geltFor(-3) === 0`));
+
     // ── drive ──
     await G(`L3.startRun({ mode: "cruise" })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
     await G(`(ctx.traffic.config.enabled = false, ctx.traffic.clear())`);
-
-    // ── ✨ golden dreidels: a line of 4 in her lane ──
-    const life0 = await G(`ctx.play.dreidels`);
-    const coins0 = await G(`ctx.G.coins`);
-    await place(14, 1.75, 6);
-    await G(`ctx.play.debug.spawnDreidels(22, 1.75, 4, 6)`);
-    await t.frames(4);
-    await t.shot("dreidels");
-    await t.hold(7, 0.7);
-    await t.until(`__lulu3d.ctx.G.playDreidels >= 4`, "drives through 4 golden dreidels", 20000);
-    t.check("the run counter counts them", (await G(`ctx.G.playDreidels`)) === 4, String(await G(`ctx.G.playDreidels`)));
-    t.check("the lifetime total goes up by 4", (await G(`ctx.play.dreidels`)) === life0 + 4, `${life0} → ${await G(`ctx.play.dreidels`)}`);
-    t.check("HUD chip shows ✨ 4", await t.L(`(() => { const c = document.querySelector(".pl-chip"); return !!c && c.offsetParent !== null && c.querySelector("b").textContent === "4"; })()`));
-    t.check("18 lifetime → CHAI! milestone (+36 coins, golden trail)", (await G(`ctx.G.coins`)) >= coins0 + 36 && await G(`ctx.G.playTrail === true`),
-      `coins ${coins0} → ${await G(`ctx.G.coins`)}`);
-    await t.frames(6);
-    await t.shot("dreidel-chai");
-    await t.until(`(${save3}).f && (${save3}).f.play && (${save3}).f.play.dreidels === ${life0 + 4}`, "lifetime total saved (lulu3dSave → f.play.dreidels)");
 
     // ── 🛹 a stunt ramp in her lane, with a sedan to leapfrog ──
     await t.hold(7, 0);
@@ -100,7 +105,6 @@ module.exports = {
     await G(`ctx.traffic.clear()`);
     await place(120, 1.75, 0);
     await t.frames(20);
-    await G(`ctx.play.debug.spawnDreidels(9, 5.25, 3, 4)`);
     // let the chase camera settle completely (it keeps easing while paused) so "exactly" is checkable
     await G(`(ctx.cam.snap(), ctx.camera.fov = 60, ctx.camera.updateProjectionMatrix())`);
     await t.frames(4);
@@ -163,7 +167,7 @@ module.exports = {
     await t.tap(1);
     t.check("○ closes the album (still in photo mode)", await G(`ctx.state === "playPhoto"`) && !(await t.L(`!document.getElementById("screen").classList.contains("hidden")`)));
 
-    // close-ups for the screenshots: each pose from the front, a dreidel, the ramp, a clean (UI hidden) frame
+    // close-ups for the screenshots: each pose from the front, the ramp, a clean (UI hidden) frame
     const aim = (code, label, n = 8) => G(`(() => { const s = ctx.play.photo.state; s.t = 2; s.roll = 0; ${code} })()`).then(() => t.frames(n)).then(() => t.shot(label));
     await G(`(${P}.setFilter("natural"), ${P}.setFrame("none"))`);
     for (const p of ["wave", "peace", "shades", "hands"]) {
@@ -173,8 +177,6 @@ module.exports = {
     const pd = await G(`ctx.play.debug.pose()`);
     t.check("hands-up: both baked arms hidden (shirt + hands), two posable arms", pd && pd.id === "hands" && pd.arms.length === 2 &&
       pd.swaps.some(s => /Shirt/.test(s.mat) && s.removed > 0) && pd.swaps.some(s => s.mat === "Skin" && s.removed > 0), JSON.stringify(pd));
-    await aim(`const d = ctx.play.debug.dreidels.find(x => !x.taken && x.k !== -2 && Math.abs(x.s - ctx.car.s) < 30) || ctx.play.debug.dreidels[0];
-      s.target.set(d.x, d.y + 0.6, d.z); s.yaw = ctx.car.h + 2.6; s.pitch = 0.12; s.dist = 2.6; s.rise = 0;`, "closeup-dreidel", 10);
     await G(`ctx.play.debug.spawnRamp(30, 1.75)`);
     await aim(`const r = ctx.play.debug.ramps[ctx.play.debug.ramps.length - 1].obj;
       s.target.set(r.position.x, 0.6, r.position.z); s.yaw = r.rotation.y + Math.PI + 0.75; s.pitch = 0.32; s.dist = 9; s.rise = 0;`, "closeup-ramp", 10);
@@ -214,11 +216,11 @@ module.exports = {
     await t.hold(7, 0.6); await t.frames(10); await t.hold(7, 0);
     t.check("…and the run clock ticks again", (await G(`ctx.G.runTime`)) > before.rt);
 
-    // ── the planner scatters dreidels / ramps / trucks down the road ──
+    // ── the planner scatters coin patterns (the old dreidel spots) / ramps / trucks down the road ──
     await place(1900, 1.75, 0);
     await t.frames(40);
-    const planned = await G(`({ dreidels: ctx.play.debug.dreidels.filter(d => d.k >= 0).length, ramps: ctx.play.debug.ramps.filter(r => r.k >= 0).length })`);
-    t.check("random spots: golden dreidels down the road", planned.dreidels > 0, JSON.stringify(planned));
+    const planned = await G(`({ coins: ctx.play.debug.coins().length, risky2: ctx.play.debug.coins().filter(c => c.play === "risky").every(c => c.value === 2), ramps: ctx.play.debug.ramps.filter(r => r.k >= 0).length })`);
+    t.check("random spots: coin patterns down the road (ordinary road coins; a risky one pays 2)", planned.coins > 0 && planned.risky2, JSON.stringify(planned));
 
     // ── photo mode on foot: Lulu poses with the people.js gestures, and the walk resumes ──
     if (await G(`!!(ctx.foot && ctx.foot.start)`)) {
