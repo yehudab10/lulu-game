@@ -212,7 +212,7 @@ function planParty() {
         return;
     }
     // 🌍 Free Roam: the lap's rest areas (fixed data — the same metres on every screen)
-    if (A.k === "roam") { planLap((ctx.car ? ctx.car.s : 0) - 6000, (ctx.car ? ctx.car.s : 0) + 6000); return; }
+    if (A.k === "roam") { planLap((ctx.car ? ctx.car.s : 0) - 2500, (ctx.car ? ctx.car.s : 0) + 6000); return; }
     const T = ctx.town;
     if (!T || !T.exits) return;
     const seen = new Set();
@@ -231,14 +231,14 @@ hook("runStart", G => {
     RS.tripTried = false; RS.done = new Set(); RS.lapTried = new Set();
     const party = partyOk();
     if (!eligible() && !party) return;
-    if (party) planParty(); else if (lapMode()) planLap((G.startS || 0) - 6000, (G.startS || 0) + 9000); else planRest((G.startS || 0) + REST.first);
+    if (party) planParty(); else if (lapMode()) planLap((G.startS || 0) - 1500, (G.startS || 0) + 9000); else planRest((G.startS || 0) + REST.first);
     addActor({ foot: true, update: dt => { try { tick(dt); } catch (e) { console.error("[exits] tick", e); } return true; } });
 }, 10);
 on("title", resetState);
 
 hook("update", (dt, P, controlsOn) => {
     if (partyOk() && !(ctx.town && ctx.town.active)) planParty();
-    if (eligible() && lapMode() && !(ctx.town && ctx.town.active)) planLap(ctx.car.s - 6000, ctx.car.s + 6000);     // (both ways: driving DOWN the road meets them too — ci/looproad)
+    if (eligible() && lapMode() && !(ctx.town && ctx.town.active)) planLap(ctx.car.s - 2500, ctx.car.s + 6000);     // (DOWN the road too, 2.5 km before she's there: the world streams 640 m ahead — ci/looproad)
     if (!RS.list.length || (ctx.town && ctx.town.active)) { if (RS.cue) cue(""); return; }
     const car = ctx.car, last = RS.list[RS.list.length - 1];
     if (eligible() && lapMode()) { /* (planned above) */ }
