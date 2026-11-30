@@ -267,9 +267,9 @@ function bonk(ped) {
     count("bonks");
     emit("roadevents:bonk", { reckless, witness: !!witness });
     if (reckless && witness && ctx.law) {
-        // (mid-chase: no automatic bust — law.struck piles the charges on and the walker flies on as usual)
-        if (ctx.law.struck && ctx.law.chasing) ctx.law.struck(["HIT AND RUN", "RECKLESS ENDANGERMENT"], { source: "roadevents" });
-        else if (ctx.law.arrest) { ctx.law.arrest(["HIT AND RUN", "RECKLESS ENDANGERMENT"], { source: "roadevents" }); return; }
+        // (never an automatic bust — chased or not, ci/arrestfix: law.struck starts / piles onto a chase she can run from;
+        //  the walker flies on as usual)
+        if (ctx.law.struck) ctx.law.struck(["HIT AND RUN", "RECKLESS ENDANGERMENT"], { source: "roadevents" });
         else if (ctx.law.startChase) ctx.law.startChase("reckless");
     }
     flyIntoCar(ped.p, { who: "walker" });

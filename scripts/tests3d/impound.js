@@ -84,6 +84,7 @@ module.exports = {
       await answer(/Pay the release/, `L3.state === "footRun" && !ctx.impound.held && ctx.foot.ownCar === "parked"`);
       await outAtKerb("the gate's window");
       t.check(`paid the first-time price once (${c0} → ${await coins()}: 60)`, c0 - (await coins()) === 60);
+      t.check("🎞️ the lot's gate rolled open for her (and shuts behind): its vertices were found + moved", await t.L(`import("./js/features/impound/breakin.js").then(m => (m.BR.rolled || 0) >= 1 && !!m.BR.gate && m.BR.gate.some(q => q.idx.length > 0))`));
       // ✋ into her own car and away
       await g(`(() => { const F = ctx.foot.debug.F, c = F.car.stub; F.pos.x = c.x + Math.cos(c.h) * 1.6; F.pos.z = c.z - Math.sin(c.h) * 1.6; F.lulu.obj.position.set(F.pos.x, 0, F.pos.z); return true; })()`);
       await t.frames(4);

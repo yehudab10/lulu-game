@@ -31,7 +31,7 @@ function nearest(kind) {
     for (const p of ctx.streets.near(P.x, P.z, 3.5, [kind])) {
         const x = p.x + Math.sin(p.rot) * FRONT, z = p.z + Math.cos(p.rot) * FRONT, d = Math.hypot(x - P.x, z - P.z);
         if (d >= bd || !facing(p.x, p.z, 0.2)) continue;
-        bd = d; best = { x, z, px: p.x, pz: p.z, rot: p.rot, kind };
+        bd = d; best = { x, z, px: p.x, pz: p.z, rot: p.rot, kind, key: p.key };
     }
     return best;
 }
@@ -39,13 +39,15 @@ function nearest(kind) {
 let envGeo = null, envMat = null;
 const use = useAt;
 const say = (o, text) => { if (o && ctx.foot.say) ctx.foot.say(o, text, 2.6); };
+// 🎞️ the prop itself reacts (ci/animate): a wobble + squash at the moment it's used
+const jig = (c, opts) => { if (c && c.key && ctx.streets && ctx.streets.jiggle) ctx.streets.jiggle(c.key, opts); };
 
 // 📮 a letter into the slot
 addUse({ id: "mailbox", short: SHORT.mailbox, label: NAMES.mailbox, find: () => nearest("mailbox"), act(c) {
     envGeo = envGeo || new THREE.BoxGeometry(0.22, 0.02, 0.14); envMat = envMat || new THREE.MeshStandardMaterial({ color: "#FAFAFA" });
     const env = new THREE.Mesh(envGeo, envMat); env.visible = false; ctx.scene.add(env);
     use(c, { g: "reach", at: 0.3, dur: 1.5, kind: "post",
-        beat(t, o) { const k = Math.min(1, Math.max(0, (t - 0.35) / 0.45)); env.visible = t > 0.35 && k < 1;
+        beat(t, o) { const k = Math.min(1, Math.max(0, (t - 0.35) / 0.45)); env.visible = t > 0.35 && k < 1; if (k >= 1 && !c.jig) { c.jig = true; jig(c, { amount: 0.04 }); }
             env.position.set(o.position.x + (c.px - o.position.x) * k, 1.0 + 0.1 * k, o.position.z + (c.pz - o.position.z) * k); env.rotation.y = o.rotation.y; },
         end(o) { env.removeFromParent(); if (!o) return; say(o, pick(L.mailbox)); emit("useit:post", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("mailbox", "Your first letter posted"); } });
 } });
@@ -55,12 +57,12 @@ addUse({ id: "paper", short: SHORT.newsbox, label: NAMES.newsbox, find: () => ne
     if (!wallet.spend || !wallet.spend(1)) { say(F && F.lulu && F.lulu.obj, pick(L.broke)); return; }
     let shown = false;
     use(c, { g: "reach", at: 0.3, dur: 2.2, kind: "buy",
-        beat(t) { if (t > 1.0 && !shown) { shown = true; const P = footF(); if (P && P.lulu && P.lulu.act) P.lulu.act("show"); } },
+        beat(t) { if (t > 0.55 && !c.jig) { c.jig = true; jig(c, { amount: 0.05 }); } if (t > 1.0 && !shown) { shown = true; const P = footF(); if (P && P.lulu && P.lulu.act) P.lulu.act("show"); } },
         end(o) { if (!o) return; say(o, "📰 " + pick(L.paper)); emit("useit:paper", {}); emit("stat", { id: "useitPapers", n: 1 }); if (ctx.earn && ctx.earn.first) ctx.earn.first("paper", "Your first newspaper"); } });
 } });
 // 🗑️ a wrapper into the can
 addUse({ id: "trash", short: SHORT.trashcan, label: NAMES.trashcan, find: () => nearest("trashcan"), act(c) {
-    use(c, { g: "toss", at: 0.3, dur: 1.2, kind: "toss", end(o) { if (!o) return; if (Math.random() < 0.6) say(o, pick(L.trash)); emit("useit:trash", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("trash", "Your first wrapper in the bin"); } });
+    use(c, { g: "toss", at: 0.3, dur: 1.2, kind: "toss", beat(t) { if (t > 0.55 && !c.jig) { c.jig = true; jig(c, { amount: 0.09, pop: 0.07 }); } }, end(o) { if (!o) return; if (Math.random() < 0.6) say(o, pick(L.trash)); emit("useit:trash", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("trash", "Your first wrapper in the bin"); } });
 } });
 // ☎️ 1 coin, Ima
 addUse({ id: "payphone", short: SHORT.phonebooth, label: NAMES.phonebooth, find: () => nearest("phonebooth"), act(c) {
@@ -68,7 +70,7 @@ addUse({ id: "payphone", short: SHORT.phonebooth, label: NAMES.phonebooth, find:
     if (!wallet.spend || !wallet.spend(1)) { say(F && F.lulu && F.lulu.obj, pick(L.broke)); return; }
     let said = false;
     use(c, { g: "reach", at: 0.3, dur: 3.2, talk: true, kind: "ring",
-        beat(t, o) { if (t > 0.9 && !said) { said = true; say(o, pick(L.ima)); } },
+        beat(t, o) { if (t > 0.45 && !c.jig) { c.jig = true; jig(c, { amount: 0.03, pop: 0.03 }); } if (t > 0.9 && !said) { said = true; say(o, pick(L.ima)); } },
         end(o) { if (!o) return; emit("useit:call", {}); if (ctx.earn && ctx.earn.first) ctx.earn.first("payphone", "Your first call from a payphone"); } });
 } });
 export const streetDebug = { nearest, NAMES };
