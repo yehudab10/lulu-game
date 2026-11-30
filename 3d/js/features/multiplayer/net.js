@@ -429,6 +429,8 @@ function trackAt(W, T) {
     if (s1 === s0) {                                  // past the newest: extrapolate ≤ 0.3 s on the last step's speed, then hold
         const p = B[B.length - 2], dtm = Math.max(1, s0.t - p.t), k = Math.min(300, T - s0.t) / dtm;
         W.ca = s0.a + (s0.a - p.a) * k; W.cb = s0.b + (s0.b - p.b) * k;
+        if (T - s0.t > 300) W.T = 0;                  // (holding — her next update is late: this frame is off the track; when it
+                                                      //  lands she moves on to where she really is — tests judge that step by direction)
         return true;
     }
     const u = Math.max(0, Math.min(1, (T - s0.t) / Math.max(1, s1.t - s0.t)));
@@ -835,6 +837,9 @@ export function tick(dt, me) {
             const W = p.w;
             const pa = W.ca, pb = W.cb;
             if (!(WC.flag("clock") && ctx.worldClock && ctx.worldClock.synced && trackAt(W, WC.now() - DELAY))) {
+                // (off the timestamped track — her updates are late / too few: the eased guess draws her. W.T = 0 says so:
+                //  this frame isn't on the world clock's track, so nothing judges it against a track time it never had)
+                W.T = 0;
                 const age = Math.min(1, MP.clock - W.at), k = Math.min(1, dt * 6); W.ca = pa + (W.a + W.va * age - pa) * k; W.cb = pb + (W.b + W.vb * age - pb) * k;
             }
         }
