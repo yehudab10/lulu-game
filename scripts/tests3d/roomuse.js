@@ -154,7 +154,7 @@ module.exports = {
           if (k === 15 && !sat) { sat = true; await g(`(() => { const r = ${R}, u = r.data.usables.find(x => x.kind === "sit"); if (u) { r.lulu.obj.position.set(u.x, 0, u.z); ctx.usables.use(r, u); } return true; })()`); }
           await t.frames(3);
           const o = await t.L(`(async () => { const H = await import("./js/hud.js"); const r = window.__interiors.room; const cur = H.notifyState().banner; return { card: !!(cur && cur.key === "room" && !cur.held), bub: r.bubbles.list.length, what: r.bubbles.list.map(b => (b.text || "") + "|" + (b.at && b.at.name || "")).join(" / "), banner: cur && cur.text }; })()`);
-          if (o.card && o.bub > 0 && process.env.ROOMUSE_DEBUG) console.log("   OVERLAP", k, JSON.stringify(o));
+          if (process.env.ROOMUSE_DEBUG && (o.bub > 0 || o.card) && k < 12) console.log("   SAMPLE", id, k, JSON.stringify(o));
           if (o.card) cardSeen++;
           if (o.card && o.bub > 0) both++;
         }
