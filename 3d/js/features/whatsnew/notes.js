@@ -15,6 +15,9 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-29 ──
+    { id: "impound-ways", date: "2026-11-29", kind: "secret", emoji: "🔩", title: "More ways out of the impound",
+        text: "Impound break-in: hide Bruno's sandwich, flip the camera's fuse, or grab his keys and drive out. 3 tries a day.",
+        hint: "Bruno the night guard has a weakness. It's on rye." },
     { id: "dreidels-to-gelt", date: "2026-11-29", kind: "small", emoji: "🪙", title: "Dreidels became coins",
         text: "The golden dreidels are off the road, with coins in their place. Any you'd saved went straight into your wallet." },
     { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
