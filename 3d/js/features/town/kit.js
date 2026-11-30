@@ -35,7 +35,7 @@ export function partsOf(template) {
  *  roll up (features/town/doors.js). kind: swing (a door wider than 2 m = a double door, two leaves) · slide · roll. */
 export const DOOR_MATS = { Door: "swing", GlassDoor: "swing", DoorGlass: "slide", GarageDoor: "roll" };
 const DOORWAY = new THREE.Color("#17120e");         // (the dark inside behind an open door)
-const _dq = new THREE.Quaternion(), _dy = new THREE.Vector3(0, 1, 0), _dm = new THREE.Matrix4(), _dt = new THREE.Matrix4(), _ds = new THREE.Vector3();
+const _dq = new THREE.Quaternion(), _dy = new THREE.Vector3(0, 1, 0), _dm = new THREE.Matrix4(), _dt = new THREE.Matrix4();
 /** A door leaf's instance matrix at open amount t (0 shut … 1 open). rec: { W, c, s, hx, dir, kind } (kit build). */
 export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
     const c = rec.c, s = rec.s;
@@ -47,13 +47,14 @@ export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
         const k = 1 - 0.92 * t;
         out.makeScale(s.x, s.y * k, s.z).setPosition(c.x, c.y + s.y * (1 - k) / 2, c.z);
     } else {
-        // turn about the hinge edge (x = hx, at the panel's depth), the free edge swinging OUT to the street
-        _ds.set(s.x, s.y, s.z);
-        _dm.makeScale(_ds.x, _ds.y, _ds.z).setPosition(c.x - rec.hx, c.y, c.z - c.z);
-        _dq.setFromAxisAngle(_dy, rec.dir * 1.35 * t);
+        // turn about the hinge edge (x = hx, at the panel's depth), the free edge swinging OUT to the street; rec.flip:
+        // hung on the other edge this time (doors.js picks the edge away from whoever walks through, so they pass the gap)
+        const hx = rec.flip ? 2 * c.x - rec.hx : rec.hx, dir = rec.flip ? -rec.dir : rec.dir;
+        _dm.makeScale(s.x, s.y, s.z).setPosition(c.x - hx, c.y, 0);
+        _dq.setFromAxisAngle(_dy, dir * 1.35 * t);
         _dt.makeRotationFromQuaternion(_dq);
         out.multiplyMatrices(_dt, _dm);
-        out.elements[12] += rec.hx; out.elements[14] += c.z;
+        out.elements[12] += hx; out.elements[14] += c.z;
     }
     return out.premultiply(rec.W);
 }
@@ -224,7 +225,10 @@ export class Merger {
             gr.recs.forEach((r, i) => { r.mesh = mesh; r.i = i; mesh.setMatrixAt(i, doorMatrix(r, 0)); mesh.setColorAt(i, r.color); });
             mesh.instanceMatrix.needsUpdate = true;
             if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+            // (the bounds padded by the widest leaf: a swung / slid / rolled leaf leaves the shut doors' sphere, and the
+            //  frustum test would drop an opening door at a screen edge; still culled off-screen — no frustumCulled = false)
             mesh.computeBoundingSphere();
+            mesh.boundingSphere.radius += gr.recs.reduce((a, r) => Math.max(a, r.s.x, r.s.y), 0) + 0.3;
             mesh.castShadow = false; mesh.receiveShadow = true;     // (a panel flush with its wall: no shadow-pass draw)
             mesh.matrixAutoUpdate = false;
             mesh.userData.townLook = "door"; mesh.userData.cell = gr.cell;

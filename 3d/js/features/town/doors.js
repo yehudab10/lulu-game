@@ -42,18 +42,27 @@ function sound(door) {
         else { tone(240, 0.28, "sawtooth", 0.022, 170); tone(200, 0.22, "sawtooth", 0.018, 290, 0.22); }                // (a creak)
     } catch (e) { /* no audio */ }
 }
-/** Open door i (it shuts again by itself). share: tell the others nearby. */
-export function openDoor(i, share = true, why = "walk") {
+const _inv = new THREE.Matrix4(), _v = new THREE.Vector3();
+/** Which edge to hang a single door on so `who` (world x, z) passes the open gap, not the leaf: the edge away from her. */
+function flipFor(door, who) {
+    if (!who || door.leaves.length !== 1 || door.kind !== "swing") return false;
+    const r = door.leaves[0], l = toLocal(who.x, who.z, {});
+    _v.set(l.x, r.c.y, l.z).applyMatrix4(_inv.copy(r.W).invert());
+    return _v.x < r.c.x;            // (she's on the default hinge's side → hang it on the other edge)
+}
+/** Open door i (it shuts again by itself). share: tell the others nearby. who: the opener's {x, z} (world) | flip. */
+export function openDoor(i, share = true, why = "walk", who = null) {
     const L = doorsHere();
     if (!L || !L[i]) return false;
     let s = D.live.get(i);
     const fresh = !s || s.target === 0;
     if (!s) { s = { t: 0, target: 1, until: 0, door: L[i] }; D.live.set(i, s); }
+    if (s.t <= 0) { const f = typeof who === "boolean" ? who : flipFor(L[i], who); for (const r of L[i].leaves) r.flip = f && r.kind === "swing"; s.flip = !!f; }
     s.target = 1; s.until = ctx.time + DOORS.hold;
     if (fresh) { sound(L[i]); lg("open", { i, why }); }
     // (keyed town-locally, like homes' door ids: the door's own metres ×10 in its town — a town stands somewhere else on
     //  every lap, and friends a lap apart (or on a build with other doors) still find the same door)
-    if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10) }); } catch (e) { /* offline */ } }
+    if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10), f: s.flip ? 1 : 0 }); } catch (e) { /* offline */ } }
     return true;
 }
 function pose(s) {
@@ -77,8 +86,8 @@ hook("hud", dt => {
 
 // ── who opens doors ──
 // she walks into a building through its doorway (foot's no-cut walk-in) / ✋ into one: the door she's at
-on("doors:walkIn", () => { D.inT = ctx.time; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in"); } });
-on("interior:enter", () => { if (ctx.time - (D.inT || -9) < 1) return; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in"); } });
+on("doors:walkIn", () => { D.inT = ctx.time; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in", p); } });
+on("interior:enter", () => { if (ctx.time - (D.inT || -9) < 1) return; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in", p); } });
 // she comes back out: the door opens and shuts behind her (checked on the next frame, once foot has put her on the step)
 on("interior:exit", () => { D.outAt = ctx.time; });
 hook("hud", () => {
@@ -87,7 +96,7 @@ hook("hud", () => {
     if (!(ctx.foot && ctx.foot.active && ctx.state === "footRun")) return;
     D.outAt = null;
     const p = ctx.foot.pos, i = p ? nearestDoor(p.x, p.z, 6) : -1;
-    if (i >= 0) openDoor(i, true, "out");
+    if (i >= 0) openDoor(i, true, "out", p);
 });
 // another player opened one
 on("mp:event", e => {
@@ -96,7 +105,7 @@ on("mp:event", e => {
     if (!L || !isFinite(x) || !isFinite(z)) return;
     let best = -1, bd = 0.6;
     for (let i = 0; i < L.length; i++) { const d = Math.hypot(L[i].x - x, L[i].z - z); if (d < bd) { bd = d; best = i; } }
-    if (best >= 0) openDoor(best, false, "peer");
+    if (best >= 0) openDoor(best, false, "peer", !!e.d.f);
 });
 on("town:leave", () => D.live.clear());
 

@@ -61,6 +61,19 @@ module.exports = {
     const shut1 = await leafAt(pick.i);
     t.check("…and it shuts behind her by itself (back where it was)", shut1.every((o, k) => Math.abs(o[0] - shut0[k][0]) < 0.02 && Math.abs(o[1] - shut0[k][1]) < 0.02 && Math.abs(o[2] - shut0[k][2]) < 0.02), JSON.stringify({ shut0, shut1 }));
     t.check("the log: open → shut", await g(`(L => L.some(e => e.ev === "open") && L.some(e => e.ev === "shut"))(ctx.doors.debug.D.log)`));
+    // she passes THROUGH the gap: coming along the pavement from either side, the leaf hangs on the edge away from her
+    for (const side of [1, -1]) {
+      await t.frames(260);
+      const r = await g(`(() => { const T = ctx.town.debug.S.T, d = T.doors[${pick.i}], tx = d.nz, tz = -d.nx;      // (along the front, town metres)
+        const L = ctx.doors.list()[${pick.i}], wx = L.nz, wz = -L.nx;                                                 // (the same, world)
+        const who = { x: L.x + L.nx * 1.0 + wx * ${side} * 2.5, z: L.z + L.nz * 1.0 + wz * ${side} * 2.5 };
+        ctx.doors.open(${pick.i}, false, "test", who); return { tx, tz }; })()`);
+      await t.frames(40);
+      const along = await g(`(() => { const T = ctx.town.debug.S.T, d = T.doors[${pick.i}], q = d.leaves[0], M = q.mesh.instanceMatrix.array, o = q.i * 16;
+        return (M[o + 12] - d.x) * d.nz + (M[o + 14] - d.z) * -d.nx; })()`);
+      t.check(`from ${side > 0 ? "one" : "the other"} side: the open leaf stands on the far side of the doorway (${along.toFixed(2)} m along, she's at ${side * 2.5})`, Math.sign(along) === -side && Math.abs(along) > 0.3, String(along));
+    }
+    await t.frames(260);
     // another player's door event moves the same door here (golden rule 11: { t: town, i })
     await g(`(L3.emit("mp:event", { k: "door", d: { t: "midwood", x: ${Math.round(pick.lx * 10)}, z: ${Math.round(pick.lz * 10)} }, peer: "x" }), true)`);
     await t.frames(20);

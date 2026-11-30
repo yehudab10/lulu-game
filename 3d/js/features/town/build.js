@@ -573,7 +573,7 @@ export function* buildTownSteps(def) {
     const merged = [];
     yield* merge.buildSteps(mats, merged);
     yield* mergeFar.buildSteps(mats, merged);
-    for (const m of merged) { root.add(m); own.push(m.geometry); }
+    for (const m of merged) { root.add(m); own.push(m.geometry); if (m.isInstancedMesh) own.push(m); }     // (🚪 a door mesh frees its instance buffers too)
     T.doors = merge.doorList.concat(mergeFar.doorList);        // (🚪 features/town/doors.js opens + closes them)
     merge.doorList = []; mergeFar.doorList = [];
     yield "merged";
