@@ -76,7 +76,10 @@ module.exports = {
       for (const h of houses) if (h.key !== H0.key) await g(`(() => { const r = ${X}.S.h[${JSON.stringify(h.key)}]; if (r) r.seen = 0; return true; })()`);
       const line = await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`);
       t.check("💬 a neighbour near the house gossips a piece (named family)", typeof line === "string" && line.length > 10 && await g(`${X}.SF.log.slice(-3).some(e => e.ev === "neighbour")`), line);
-      t.check("…once a real day a house", (await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`)) === null);
+      // (a second SAY HI the same day: not this house's gossip again — at most a lead to ANOTHER safe house, ci/safefind)
+      const n1 = await g(`${X}.SF.log.filter(e => e.ev === "neighbour").length`);
+      await g(`(() => { const h = ${H}; return ${T}.neighbourSlip({ x: h.ap.x + 6, z: h.ap.z + 4 }); })()`);
+      t.check("…once a real day a house", (await g(`${X}.SF.log.filter(e => e.ev === "neighbour").length`)) === n1 && !(await g(`${X}.SF.log.slice(-2).some(e => e.ev === "neighbourLead" && e.key === ${K})`)));
       t.check("…far from it: nothing", (await g(`(() => { const h = ${H}; ${T}.susOf(h).neigh = 0; return ${T}.neighbourSlip({ x: h.ap.x + 400, z: h.ap.z }); })()`)) === null);
     });
 

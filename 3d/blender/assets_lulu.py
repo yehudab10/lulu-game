@@ -6,6 +6,8 @@ improved car graphics").
     lulu_car_full   the improved convertible (assets_looktest.build_good_car): ≤ 27k triangles incl. Lulu + hair (~4k)
     lulu_car_lite   the same script with LITE = True: ≤ 15k — seg(full, lite) halves every curve / ring / segment count,
                     every bevel gets 1 segment, the tiny interior bits (dials, piping, wheel nuts) are dropped
+    lulu_car_far    LITE + FAR: ~0.6 × lite's counts, no wheel trim (≈ today's 9.3k) — MEDIUM's copies past ~40 m swap to it
+                    in place (features/lulu/car.js: same part names + materials as lite, only the shapes change)
     lulu_car        (assets_core) today's car = the "base" build: weak phones' other copies, ?look=0
   Which build is drawn: features/lulu/car.js › ctx.carBuild.pick(driven) — HIGH full · MEDIUM full for the car she
   drives, lite for every copy · LOW lite for the car she drives, base for every copy · ?look=0 base.
@@ -45,6 +47,7 @@ def setup():
 ASSETS = [
     ("lulu_car_full", LT.build_good_car),
     ("lulu_car_lite", LT.build_good_car_lite),
+    ("lulu_car_far", LT.build_good_car_far),
     ("lulu_rig", lambda: LT.build_rigged_lulu("LuluRig", None, 0.0)),
     ("lulu_rig_bouncy", lambda: LT.build_rigged_lulu("LuluRigBouncy", C.hair_bouncy, 0.0)),
     ("lulu_rig_avigail", lambda: LT.build_rigged_lulu("LuluRigAvigail", C.hair_avigail, 0.0)),

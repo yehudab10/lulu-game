@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+// 🛡️ THE PUSH GUARD — run before every push to main (AGENTS.md › before every push) and as the Smoke workflow's first
+// step. Fast (a few seconds), no browser:
+//   1. no git CONFLICT MARKERS (a line starting "<<<<<<< ", exactly "=======", or ">>>>>>> ") in any tracked
+//      .js / .mjs / .html / .json / .md / .css file — a merge pushed with them once served broken code for a minute
+//   2. every module PARSES (parsed, never run): 3d/js/** + server/*.mjs as ES modules, the other tracked scripts as
+//      classic scripts / CommonJS (src/ fragments aren't valid JS alone — build.js --check covers game.js; vendor/ is
+//      third-party)
+//   3. every tracked .json parses
+// Exit 1 with every problem listed (file:line).
+//   node scripts/guard.js
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const { execFileSync, spawnSync } = require("child_process");
+
+// (ES modules parse through vm.SourceTextModule, which Node keeps behind a flag: re-run with it)
+if (!vm.SourceTextModule) {
+  const r = spawnSync(process.execPath, ["--experimental-vm-modules", "--no-warnings", __filename, ...process.argv.slice(2)], { stdio: "inherit" });
+  process.exit(r.status == null ? 1 : r.status);
+}
+
+const ROOT = path.resolve(__dirname, "..");
+const t0 = Date.now();
+let files;
+try { files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, maxBuffer: 64 << 20 }).toString().split("\0").filter(Boolean); }
+catch (e) { console.error("guard: needs git (git ls-files)"); process.exit(1); }
+
+const bad = [];
+const TEXT = /\.(js|mjs|cjs|html|json|md|css)$/;
+const MARK = /^(<<<<<<< |=======$|>>>>>>> )/;
+const SKIP = /^(node_modules|www|ios|android)\//;
+let nText = 0, nMod = 0, nScript = 0, nJson = 0;
+for (const f of files) {
+  if (!TEXT.test(f) || SKIP.test(f)) continue;
+  const full = path.join(ROOT, f);
+  let src;
+  try { src = fs.readFileSync(full, "utf8"); } catch (e) { continue; }       // (deleted in the working tree)
+  nText++;
+  // 1. conflict markers
+  if (src.includes("=======") || src.includes("<<<<<<<") || src.includes(">>>>>>>")) {
+    const lines = src.split(/\r?\n/);
+    lines.forEach((l, i) => { if (MARK.test(l)) bad.push(`${f}:${i + 1}: a git conflict marker: ${l.slice(0, 40)}`); });
+  }
+  // 2. parse
+  const isMod = (f.startsWith("3d/js/") && f.endsWith(".js")) || f.endsWith(".mjs");
+  const isScript = !isMod && /\.(js|cjs)$/.test(f) && !/^(src\/|3d\/vendor\/|vendor\/)/.test(f) && !/\.min\.js$/.test(f);
+  if (isMod) {
+    nMod++;
+    try { new vm.SourceTextModule(src, { identifier: f }); }
+    catch (e) { bad.push(`${f}: doesn't parse as a module: ${e.message}${modLine(src)}`); }
+  } else if (isScript) {
+    nScript++;
+    const body = src.replace(/^#![^\n]*/, "");
+    try { new vm.Script(body, { filename: f }); }
+    catch (e) {
+      // (CommonJS: a top-level return is legal inside the module wrapper)
+      try { new vm.Script("(function (exports, require, module, __filename, __dirname) {" + body + "\n})", { filename: f }); }
+      catch (e2) {
+        // (an ES module with a .js name outside 3d/js — server/mp-worker.js runs as a module worker)
+        let ok = false;
+        if (/import statement|export|import\.meta/i.test(e.message)) try { new vm.SourceTextModule(body, { identifier: f }); ok = true; } catch (e3) { e2 = e3; }
+        if (!ok) bad.push(`${f}: doesn't parse: ${where(e2)}${e2 && !/^\S+:\d+/.test(e2.stack || "") ? modLine(body) : ""}`);
+      }
+    }
+  }
+  // 3. JSON
+  if (f.endsWith(".json")) {
+    nJson++;
+    try { JSON.parse(src); } catch (e) { bad.push(`${f}: isn't valid JSON: ${e.message}`); }
+  }
+}
+function where(e) { const m = /^[^\n]*:(\d+)\n/.exec(e.stack || ""); return (e.message || String(e)) + (m ? ` (line ${m[1]})` : ""); }
+/** Only when a module failed: where (vm.SourceTextModule doesn't say) — `node --check` on a temporary .mjs copy does. */
+function modLine(src) {
+  try {
+    const tmp = path.join(require("os").tmpdir(), `guard-${process.pid}.mjs`);
+    fs.writeFileSync(tmp, src);
+    const r = spawnSync(process.execPath, ["--check", tmp], { encoding: "utf8" });
+    fs.unlinkSync(tmp);
+    const m = /\.mjs:(\d+)/.exec(r.stderr || "");
+    return m ? ` (line ${m[1]})` : "";
+  } catch (e) { return ""; }
+}
+
+const secs = ((Date.now() - t0) / 1000).toFixed(1);
+if (bad.length) {
+  console.error(`guard: ✗ ${bad.length} problem(s) — fix before pushing:\n  ` + bad.join("\n  "));
+  process.exit(1);
+}
+console.log(`guard: ✓ no conflict markers in ${nText} files · ${nMod} modules + ${nScript} scripts parse · ${nJson} JSON files valid (${secs} s)`);
