@@ -232,15 +232,17 @@ async function town(t) {
   I = await info(t);
   console.log("   life after the puddle drive", JSON.stringify({ carSplashes: I.carSplashes, soaked: I.soaked, puddles: I.puddles }));
   // ram parked cars, again and again (a kid would): the shoved car stays out of the houses and the lanes clear of nonsense
+  // (the town's own frame: PL.world — a town attached at its interchange is ROTATED, so ORIGIN + local aimed her car beside
+  //  the parked one after a real drive-in from home: 0 m moved on every try; the test-start stand-alone town has ROT 0)
   const DD = "ctx.town.debug";
   const ram = await g(`(() => { const T = ${DD}.S.T, O = ${DD}.PL.ORIGIN, car = ctx.car; let best = null, bd = 1e9;
-      for (const p of T.pcars) { if (p.gone || p.live || ${DD}.PL.OCCLUDERS.some(r => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5)) continue; const d = Math.hypot(O.x + p.x - car.pos.x, O.z + p.z - car.pos.z); if (d > 8 && d < bd) { bd = d; best = p; } }
+      for (const p of T.pcars) { if (p.gone || p.live || ${DD}.PL.OCCLUDERS.some(r => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5)) continue; const w = ${DD}.PL.world(p.x, p.z, {}), d = Math.hypot(w.x - car.pos.x, w.z - car.pos.z); if (d > 8 && d < bd) { bd = d; best = p; } }
       window.__pc = best; return best ? { x0: best.x, z0: best.z } : null; })()`);
   t.check("a parked car to ram", !!ram);
   let bumpLog = [];
   if (ram) {
     for (let i = 0; i < 8; i++) {
-      await tp(t, `(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = { x: O.x + p.x, z: O.z + p.z }, n = r.nearest(P.x, P.z, ctx.car.s, {});
+      await tp(t, `(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = ${DD}.PL.world(p.x, p.z, {}), n = r.nearest(P.x, P.z, ctx.car.s, {});
           const q = r.point(n.s, 0, {}), dx = P.x - q.x, dz = P.z - q.z, L = Math.hypot(dx, dz) || 1, h = Math.atan2(dx, dz), back = Math.max(0, L - 6);
           ctx.car.place(q.x + dx / L * back * 0.3, q.z + dz / L * back * 0.3, h); ctx.car.vx = Math.sin(h) * 9; ctx.car.vz = Math.cos(h) * 9; ctx.car.vF = 9; ctx.car.s = n.s; ctx.cam.snap && ctx.cam.snap(); return true; })()`);
       await t.hold(7, 1); await t.frames(30); await t.hold(7, 0); await t.hold(6, 1); await t.frames(15); await t.hold(6, 0);
