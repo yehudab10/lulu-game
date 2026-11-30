@@ -776,7 +776,11 @@ two-seat swing set (✋ taps pump it higher; a pendulum) + ⚖️ a see-saw (alo
 in Lakewood's cheder yard (`spot("yeshiva")`, the open ground before the building) and Midwood's school yard
 (`spot("school")`); 🟨 chalk hopscotch on three Midwood sidewalks (ten hops on a 0.55 s beat, a tap near each scores; the
 court's best through `ctx.roomMemory.remember("hop:<town>:<k>", "best", …)` — chalked beside it for everyone there); 🏀 a
-half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot; 30-second free throws). Code-built,
+half-court past Lakewood's bus depot (`spot("buses")`, the town build's new spot, at u 54 / 11 m in: the open corner strip —
+checked clear of the town's buildings by `useitplay`; 12 × 13 m, chain-link on three sides with small solids, the block's
+frontage circles in front of it switched off so she walks in; `ctx.useit.lots(fn)` / `ctx.useit.onLot(x, z)` mark its pad
+open ground for features/unstuck's rescue, the free camera's walls (foot/jump.js `openLot`) and the QA watchdog — like a
+driveway; 30-second free throws). Code-built,
 one group per town visit; seat ids 3800+ (swings) / 3810+ (see-saw ends). **Round 5:** 🐴 H-O-R-S-E for two at the depot
 court (`horse.js`, online: the room's reliable events `ctx.mp.event("horse", …)` — open / join / shot {n, made} / leave —
 so both screens apply the same ordered list; only the player whose turn it is sends a shot; the street kid on the see-saw
