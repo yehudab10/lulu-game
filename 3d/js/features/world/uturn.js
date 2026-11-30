@@ -57,7 +57,7 @@ addPlace({
     where: mode => {
         if (mode !== "cruise" && mode !== "party") return [];
         const out = [];
-        for (const u of uturnMetres()) for (let n = 0; n * LAP < 400000; n++) out.push(n * LAP + u.m);
+        for (const u of uturnMetres()) for (let n = -25; n * LAP < 400000; n++) out.push(n * LAP + u.m);
         return out;
     },
     // (on the far carriageway's inner lane, turned to run along the road; never a pull-in bay)

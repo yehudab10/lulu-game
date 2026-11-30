@@ -208,14 +208,14 @@ function layout(F, force) {
     if (!force && cell === V.cell && isDry === V.biome && low === V.low) return;
     V.cell = cell; V.low = low;
     if (isDry !== V.biome) { V.biome = isDry; tintFor(isDry); }
-    const rd = road(), w = ctx.world;
+    const rd = road(), w = ctx.world, lo = rd === w.highway ? -Infinity : 4;     // (the highway has no start — ci/looproad)
     // fence: 4 m sections, 60 m behind → 90 m ahead
     let n = 0;
     const f0 = Math.floor((F.s - 60) / 4);
     for (const side of [-1, 1]) {
         for (let k = 0; k < FENCE_N / 2 && n < FENCE_N; k++) {
             const s = (f0 + k) * 4 + 2;
-            if (s < 4 || w.isReserved(s, side * EDGE.fence, 3)) continue;
+            if (s < lo || w.isReserved(s, side * EDGE.fence, 3)) continue;
             rd.point(s, side * EDGE.fence, _p);
             place(V.fence, n++, _p.x, _p.z, facingRoad(_p.h, side), 1);
         }
@@ -230,7 +230,7 @@ function layout(F, force) {
             for (let j = 0; j < per && n < GRASS_N; j++) {
                 const h1 = hash(c * 2 + j, side + 7), h2 = hash(c * 2 + j, side + 19), h3 = hash(c * 2 + j, side + 31);
                 const s = c * 3 + h1 * 3, d = side * (EDGE.grass + 0.5 + h2 * (EDGE.mudFull - EDGE.grass));
-                if (s < 4 || w.isReserved(s, d, 2)) continue;
+                if (s < lo || w.isReserved(s, d, 2)) continue;
                 rd.point(s, d, _p);
                 if (nearHouse(_p.x, _p.z, 6.4)) continue;
                 const edge = smooth(EDGE.grass, EDGE.grassFull, Math.abs(d));
@@ -246,7 +246,7 @@ function layout(F, force) {
         for (let k = 0; k < MUD_N / 2 && n < MUD_N; k++) {
             const c = m0 + k, h1 = hash(c, side + 101), h2 = hash(c, side + 113);
             const s = c * 7 + h1 * 3, d = side * (EDGE.mud + 2.6 + h2 * 3.2);
-            if (s < 4 || w.isReserved(s, d, 3)) continue;
+            if (s < lo || w.isReserved(s, d, 3)) continue;
             rd.point(s, d, _p);
             place(V.mud, n++, _p.x, _p.z, _p.h + Math.PI / 2 + (h2 - 0.5) * 0.6, 1 + h1 * 0.45);
         }

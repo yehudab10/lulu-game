@@ -219,7 +219,7 @@ function placeOf(p, me, road, out) {
         if (W.z === "~" || W.z !== me.zone) return false;
         if (W.z === "") {
             if (!road) return false;
-            road.point(Math.max(1, lapNear(W.ca, me.s || 0)), W.cb, tmp);     // (on HER lap: the same lap metre is the same place)
+            road.point(lapNear(W.ca, me.s || 0), W.cb, tmp);     // (on HER lap: the same lap metre is the same place)
             out.x = tmp.x; out.z = tmp.z; out.h = tmp.h + (W.h || 0);
         } else {
             const T = ctx.town, O = T && T.active && T.plan && T.plan.ORIGIN;
@@ -230,7 +230,7 @@ function placeOf(p, me, road, out) {
         return true;
     }
     if (me.zone !== "" || !road) return false;          // a 2D rider is on the highway
-    const s = Math.max(1, me.s + p.rel / DI_PER_M), d = (p.x - X_MID) / X_PER_M;
+    const s = me.s + p.rel / DI_PER_M, d = (p.x - X_MID) / X_PER_M;
     road.point(s, d, tmp);
     out.x = tmp.x; out.z = tmp.z; out.h = tmp.h;
     out.mps = (p.sp || 0) / DI_PER_M;
