@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-11-30 ──
+    { id: "safes-easier", date: "2026-11-30", kind: "big", emoji: "🔐", title: "Safes are easier to spot",
+        text: "Look for the little Shmira Safes sign by a front path. And listen to the neighbours." },
     { id: "court-front-door", date: "2026-11-30", kind: "small", emoji: "⚖️", title: "Out of court, out the front door",
         text: "Case dismissed? You walk right out of that town's courthouse, even if your phone napped while you waited." },
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
@@ -48,6 +50,9 @@ export const NOTES = [
         text: "When someone dives to grab you on foot, roll at the last second. Timing is everything." },
     { id: "calm-drive", date: "2026-11-29", kind: "small", emoji: "🧘", title: "A calmer drive",
         text: "Fewer lines pop up while you drive through town, so you can just enjoy the ride." },
+    { id: "secret-jukebox", date: "2026-11-29", kind: "secret", emoji: "🎵", title: "The lanes' jukebox",
+        text: "A jukebox at the lanes (a coin = a radio song for the whole alley), a soda fridge + gumball machine, a mirror (ci/roomprops).",
+        hint: "The lanes got a jukebox. It only has one good song. Find it." },
     { id: "impound-ways", date: "2026-11-29", kind: "secret", emoji: "🔩", title: "More ways out of the impound",
         text: "Impound break-in: hide Bruno's sandwich, flip the camera's fuse, or grab his keys and drive out. 3 tries a day.",
         hint: "Bruno the night guard has a weakness. It's on rye." },

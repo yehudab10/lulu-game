@@ -24,6 +24,10 @@ jobs:
         with:
           node-version: 22
 
+      # No git conflict markers anywhere + every module / script / JSON parses (scripts/guard.js, < 1 s).
+      - name: no conflict markers, every module parses
+        run: node scripts/guard.js
+
       - name: game.js matches src/
         run: node build.js --check
 

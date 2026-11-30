@@ -22,7 +22,8 @@
 //         homesKnocks, homesGuest, homesCholent, homesSouvenirs, homesScatters, homesGossip, homesChats, homesLemonade
 //  Random content (the crowd, ambient sound) is gated by ctx.enabled("homes").
 // ─────────────────────────────────────────────────────────────────────────
-import { exitPay, SAFES } from "./safes.js";
+import { exitPay, SAFES, setDoors as safeDoors } from "./safes.js";
+import { streetOn as safeStreetOn, streetOff as safeStreetOff, STREET as SAFE_STREET } from "./safes-street.js";
 import { canChat, canSnoop, doorChat, snoop, TALKS } from "./safes-talk.js";
 import { SAFE_CHARGE } from "./safes-data.js";
 import * as THREE from "three";
@@ -122,6 +123,7 @@ function buildDoors() {
     });
     if (mig) { (S.mig = S.mig || {})[def.id] = 1; saveSoon(); }
     markNeighbours();
+    try { safeDoors(HS.homes); } catch (e) { console.error("[homes] safes' doors", e); }       // (🔐 never a block without one)
     // households other features bring (features/family: Fayge's basement) — their own door, cast, scenes and door menu
     for (const fn of SPECIAL) {
         let list = [];
@@ -173,6 +175,7 @@ function crowdHomes() { return HS.homes.filter(h => lived(h) && !h.special); }
 // ── town in / out ────────────────────────────────────────────────────────
 on("town:enter", () => {
     buildDoors();
+    if (ctx.enabled("safes")) try { safeStreetOn(); } catch (e) { console.error("[homes] safes' street", e); }       // (🔐 the stickers + the van)
     ensureModels(["copPerson"]).catch(() => { });      // (a foot chase from a house: the cop on foot)
     if (!ctx.enabled("homes")) return;
     const id = HS.town, visit = (HS.visit = (HS.visit || 0) + 1);
@@ -191,7 +194,7 @@ function crowdActor() {
     addActor({ foot: true, update: dt => { try { tickCrowd(dt); } catch (e) { console.error("[homes] crowd", e); } if (!CR.on) HS.actor = false; return CR.on; },
         dispose() { HS.actor = false; } });      // (cleared from outside — a new run: the next crowd adds it again)
 }
-on("town:leave", () => { shareScene(null); stopCrowd(); HS.homes = []; HS.byId = new Map(); HS.visit = (HS.visit || 0) + 1; });
+on("town:leave", () => { try { safeStreetOff(); safeDoors([]); } catch (e) { /* */ } shareScene(null); stopCrowd(); HS.homes = []; HS.byId = new Map(); HS.visit = (HS.visit || 0) + 1; });
 on("run:start", () => { RUN.couch.clear(); RUN.souvenir.clear(); RUN.cholent.clear(); RUN.coins = 0; RUN.hearts = 0; CR.burgled = null; });
 on("honk", () => { if (CR.on) crowdHonk(); });
 // 📦 features/crime's porch pirate: the family remembers how it went (she got it back · she kept it · it's gone)
@@ -658,7 +661,7 @@ ctx.homes = {
     crowd: () => crowdInfo(),
     debug: {
         HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared,
-        byId: k => HS.byId.get(k) || null, safes: SAFES, talk: TALKS,
+        byId: k => HS.byId.get(k) || null, safes: SAFES, talk: TALKS, safeStreet: SAFE_STREET,
         /** Use item `id` on the resident of `kind` in the house she's in (tests). */
         use(id, kind) { const c = VISIT.cur; const r = c && c.V.res.find(q => q.kind === kind); return r ? applyItem(c.rt, r, id) : null; },
         /** Put Lulu right in front of a resident (tests). */

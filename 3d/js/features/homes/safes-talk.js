@@ -11,8 +11,8 @@
 // Every line is a speech bubble / the dialogue she's already in — no pop-ups.
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
-import { SAFES, SF, rec, safeOf, codeOf, learn, note, has, outsideOf, fillText, dayKey, verOf } from "./safes.js";
-import { TALK, SUS, CLAM, CHANGED, SLIP, KID_SLIP, NEIGH, SNOOP, FACTS } from "./safes-data.js";
+import { SAFES, SF, rec, safeOf, codeOf, learn, note, has, outsideOf, fillText, dayKey, verOf, leadFor, leadText, giveLead, emptyNow } from "./safes.js";
+import { TALK, SUS, CLAM, CHANGED, SLIP, KID_SLIP, NEIGH, SNOOP, FACTS, LEAD } from "./safes-data.js";
 
 const S = SAFES.S;
 const pick = (a, R = Math.random) => a[Math.floor(R() * a.length)];
@@ -129,7 +129,7 @@ export function neighbourSlip(at) {
         const d = Math.hypot(home.ap.x - at.x, home.ap.z - at.z);
         if (d < bd && !susOf(home).neigh) { bd = d; best = home; }
     }
-    if (!best) return null;
+    if (!best) return neighbourLead(at);
     const piece = nextPiece(best, false);
     susOf(best).neigh = 1; saveSoon();
     if (!piece) return null;
@@ -141,4 +141,20 @@ export function neighbourSlip(at) {
     return said;
 }
 
-export const TALKS = { susOf, canChat, canSnoop, doorChat, snoop, neighbourSlip, changeCode };
+/** ci/safefind: no safe of hers in the works close by → now and then the neighbour names a real safe house near here (one
+ *  she hasn't found yet; once a real day a house) + a lead in 📱 Notes | null. */
+export function neighbourLead(at) {
+    if (!SF.force.lead && Math.random() >= LEAD.neighChance) return null;
+    const k = dayKey(), led = S.leads && S.leads.d === k ? S.leads : (S.leads = { d: k, h: {} });
+    const L = leadFor({ key: "", ap: at }, { r: LEAD.neighR });
+    if (!L) return null;
+    const h = L.home, r = S.h[h.key];
+    if (led.h[h.key] || (r && r.seen) || emptyNow(r)) return null;
+    led.h[h.key] = 1; saveSoon();
+    const said = leadText(pick(LEAD.neigh), h);
+    giveLead(h, leadText(LEAD.neighNote, h));
+    log("neighbourLead", { key: h.key });
+    return said;
+}
+
+export const TALKS = { susOf, canChat, canSnoop, doorChat, snoop, neighbourSlip, neighbourLead, changeCode };
