@@ -128,6 +128,14 @@ async function body(t, guests) {
     await B.L(`__lulu3d.ctx.playershops.debug.visitShop(__lulu3d.ctx.playershops.debug.frontById(${FJ}), __lulu3d.ctx.playershops.others().find(x => x.id === ${FJ}))`);
     if (await B.until(`ctx.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "B inside A's shop (wholesale)", 30000)) {
       t.check("…a 📦 Wholesale boxes crate in A's shop", await B.game(`window.__interiors.room.hots.some(h => h.id === "wholesale")`));
+      if (process.argv.includes("--shots")) {      // (the owner's picture: B at A's wholesale crate)
+        await B.game(`(() => { const r = window.__interiors.room, h = r.hots.find(h => h.id === "wholesale"), x = h.x - 1.9, z = h.z - 0.5; r.lulu.obj.position.set(x, 0, z); r.lulu.obj.rotation.y = Math.atan2(h.x + 0.5 - x, h.z - 0.3 - z); if (ctx.cam && ctx.cam.free && ctx.cam.free.recentre) ctx.cam.free.recentre(r.lulu.obj.rotation.y); return true; })()`);
+        await B.L(`(() => { const r = __lulu3d.renderer; if (!window.__camWrap) { const o = r.render.bind(r); window.__camWrap = true; r.render = (s, c) => { const V = window.__camAt; if (V && window.__interiors && __interiors.room && c === __interiors.room.set.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
+        await B.game(`(() => { const r = window.__interiors.room, h = r.hots.find(h => h.id === "wholesale"); window.__camAt = [h.x - 2.6, 2.7, h.z + 0.9, h.x + 0.4, 0.5, h.z - 0.3]; return true; })()`);
+        await B.frames(160);
+        await B.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "3d-shops2-wholesale.png") });
+        await B.L(`(window.__camAt = null, true)`);
+      }
       await B.game(`(r => { r.hots.find(h => h.id === "wholesale").action(r); return true; })(window.__interiors.room)`);
       t.check("B: the box → ✅ Buy the box (84)", await pickOpt(/kugel.*84/) && await pickOpt(/Buy the box/));
       t.check("…84 of her coins, the box in her car", await B.until(`L3.wallet.coins === ${cB3} - 84 && ctx.playershops.debug.S.car.length === ${car0} + 1`, "B bought the box", 20000), `${cB3} → ${await B.game(`L3.wallet.coins`)}`);

@@ -18,6 +18,13 @@ export const NOTES = [
     { id: "dreidels-to-gelt", date: "2026-11-30", kind: "small", emoji: "🪙", title: "Dreidels became coins",
         text: "The golden dreidels are off the road, with coins in their place. Any you'd saved went straight into your wallet." },
     // ── 2026-11-29 ──
+    { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
+        text: "She walks, runs, sits and waves with real knees and elbows now. Her car got a glow-up too." },
+    { id: "shop-orders", date: "2026-11-29", kind: "big", emoji: "🏪", title: "Your shop got busy",
+        text: "The wedding hall wants trays, the neighbours want rugelach, and your shelves finally look like a shop." },
+    { id: "secret-wholesale", date: "2026-11-29", kind: "secret", emoji: "📦", title: "Shop owners trade",
+        text: "ci/shops2: wholesale between players' shops (the back room's offer menu, the crate in another's shop), upgrades + looks at the keys.",
+        hint: "Shop owners have a back room deal or two. Check behind the counter." },
     { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
         text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
