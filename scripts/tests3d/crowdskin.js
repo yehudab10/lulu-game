@@ -1,0 +1,100 @@
+// 🎞️ The skinned crowd (features/homes/skinrig.js, ci/animate): the town's walking people with knees + elbows, ONE draw
+// per template, skinned in the vertex shader. On MEDIUM + HIGH; LOW keeps today's instanced Rig exactly; off with
+// ?look=0 or ?crowdskin=0; and off by itself if this device's WebGL can't build the shader (skinWorks). Checks:
+//   • in town the crowd's person rigs are skinned (one InstancedMesh each), the shader probe passed, no page errors
+//   • the same people + colours: the crowd's own poseRig drives them (a walker's leg + knee, a wave's arm)
+//   • LOW (and SKIN.force = false) → today's Rig, with every part; the kill switches
+//   • perf on MEDIUM, a lineup of 26 townspeople posed by the crowd's code, today's Rig vs skinned, A / B / A / B:
+//     draw calls ≤ +5 %, the scene's render + GPU time ≤ +15 % (the coordinator's ceilings)
+const { LINEUP } = require("../looktest/lineup.js");
+module.exports = {
+  name: "crowdskin",
+  fast: false,          // (the perf part needs every frame drawn)
+  query: "&enable=homes,town,atmos,foot",
+  save2d: { totalCoins: 100, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: { best: 1000, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game;
+    const crowdMod = `import("./js/features/homes/crowd.js")`;
+    const inTown = async () => {
+      await g(`L3.startRun({ mode: "cruise", quick: true })`);
+      if (!await t.until(`__lulu3d.state === "playing"`, "drives")) return false;
+      await g(`ctx.town.load()`);
+      await t.until(`__lulu3d.ctx.town.debug.S.loaded`, "town models", 120000);
+      await g(`ctx.town.enter({ speed: 0 })`);
+      if (!await t.until(`__lulu3d.ctx.town.active`, "into town", 10000)) return false;
+      return t.until(`__lulu3d.ctx.homes.crowd().on && __lulu3d.ctx.homes.crowd().peds > 0`, "the crowd is out", 60000);
+    };
+    if (!await inTown()) return;
+    await t.frames(30);
+    const rigs = async () => t.L(`${crowdMod}.then(m => Object.fromEntries(Object.entries(m.C.rigs).map(([k, r]) => [k, { skinned: !!r.skinned, meshes: r.group.children.length }])))`);
+    let R = await rigs();
+    t.check("HIGH: the crowd is skinned (the shader probe passed)", (await g(`ctx.homes.crowd().skin`)) === true, JSON.stringify(R));
+    t.check("…every person template is ONE instanced mesh (the old rig: one per part)", ["man", "woman", "kid", "bochur"].every(k => R[k] && R[k].skinned && R[k].meshes === 1), JSON.stringify(R));
+    // the crowd's own pose code on a skinned rig: a walker's knee + a wave really move vertices
+    const pose = await t.L(`(async () => {
+      const CR = await import("./js/features/homes/crowd.js"), SK = await import("./js/features/homes/skinrig.js"), M = await import("./js/models.js"), THREE = await import("three");
+      const r = new SK.SkinRig(M.models.npcMan, 2, { name: "t" }), col = { top: new THREE.Color("#f00"), bot: new THREE.Color("#00f"), hair: new THREE.Color("#000") };
+      const m = new THREE.Matrix4(), p = { phase: Math.PI, t: 0, colors: col, hopT: 0 };
+      r.begin(); CR.poseCrowdPerson(r, p, m, { walk: 1.5 }); r.end();
+      const C = r.geo.attributes.iC.array.slice(0, 4), A = r.geo.attributes.iA.array.slice(0, 4);
+      const q = { phase: 0, t: 0, colors: col, hopT: 0 };
+      r.begin(); CR.poseCrowdPerson(r, q, m, { wave: true }); r.end();
+      const W = r.geo.attributes.iA.array.slice(0, 4);
+      const parts = new Set(Array.from(r.geo.attributes.sp.array).filter((_, i) => i % 3 === 1));
+      const bent = Array.from(r.geo.attributes.sp.array).filter((v, i) => i % 3 === 2 && v > 0.5).length;
+      r.dispose();
+      return { knee: Math.max(C[0], C[1]), elbow: Math.max(C[2], C[3]), arm: A[2], wave: W[2], parts: [...parts].sort(), bent };
+    })()`);
+    t.check("a walker: a knee bends as the leg swings through, the elbows carry a bend", pose.knee > 0.3 && pose.elbow > 0.15, JSON.stringify(pose));
+    t.check("a wave: the right arm goes up", pose.wave < -2, JSON.stringify(pose));
+    t.check("the baked template knows its limbs (body, 2 arms, 2 legs) + has vertices past the joints", [0, 1, 2, 3, 4].every(k => pose.parts.includes(k)) && pose.bent > 50, JSON.stringify(pose));
+    await t.shot("crowdskin-town");
+    // LOW → today's rig, every part
+    await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "low"; __lulu3d.ctx.applySettings(); return true; })`);
+    await g(`ctx.homes.refresh()`); await t.frames(10);
+    R = await rigs();
+    t.check("LOW: today's crowd exactly (the instanced Rig, a mesh per part)", (await g(`ctx.homes.crowd().skin`)) === false && ["man", "woman"].every(k => R[k] && !R[k].skinned && R[k].meshes >= 5), JSON.stringify(R));
+    // the switch the look test / a bug report can flip
+    await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "medium"; __lulu3d.ctx.applySettings(); return true; })`);
+    await t.L(`${crowdMod}.then(m => { m.SKIN.force = false; return true; })`); await g(`ctx.homes.refresh()`); await t.frames(10);
+    t.check("SKIN.force = false → today's crowd", (await g(`ctx.homes.crowd().skin`)) === false);
+    await t.L(`${crowdMod}.then(m => { m.SKIN.force = null; return true; })`); await g(`ctx.homes.refresh()`); await t.frames(10);
+    t.check("MEDIUM: skinned again", (await g(`ctx.homes.crowd().skin`)) === true);
+
+    // ── perf (MEDIUM): 26 townspeople posed by the crowd's code, today's Rig vs skinned, interleaved ──
+    await g(`ctx.foot.start("droveOff")`);
+    await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F.lulu`, "on foot", 30000);
+    await t.frames(30);
+    await t.L(`(() => { const R = __lulu3d.renderer, c = __lulu3d.ctx, gl = R.getContext(), px = new Uint8Array(4);
+      const W = window.__cp = { on: false, n: 0, calls: 0, ms: [] };
+      const o = R.render; R.render = function (sc, cam) {
+        if (!(W.on && sc === c.scene)) return o.apply(this, arguments);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); const x = o.apply(this, arguments); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        W.ms.push(performance.now() - t0); W.n++; W.calls += R.info.render.calls; return x; };
+      return true; })()`);
+    const sample = async (skin) => {
+      const info = await t.L(LINEUP({ skin, n: 26 }));
+      await t.frames(20);
+      await t.L(`Object.assign(__cp, { on: true, n: 0, calls: 0, ms: [] })`);
+      await t.frames(50);
+      const r = await t.L(`(() => { const W = __cp; W.on = false; const f = W.ms.slice().sort((a, b) => a - b); return { n: W.n, calls: Math.round(W.calls / Math.max(1, W.n)), ms: +(f[Math.floor(f.length / 2)] || 0).toFixed(1) }; })()`);
+      return Object.assign(r, { skinned: info.skinned });
+    };
+    const A1 = await sample(false), B1 = await sample(true), A2 = await sample(false), B2 = await sample(true);
+    await t.L(`(window.__lineup && (__lineup.off = true, Object.values(__lineup.rigs).forEach(r => r.dispose())), true)`);
+    const A = { calls: (A1.calls + A2.calls) / 2, ms: (A1.ms + A2.ms) / 2 }, B = { calls: (B1.calls + B2.calls) / 2, ms: (B1.ms + B2.ms) / 2 };
+    const info = JSON.stringify({ today: [A1, A2], skinned: [B1, B2] });
+    console.log("   PERF crowdskin MEDIUM lineup of 26", info);
+    t.check("the lineup really is today's rig vs the skinned one", !A1.skinned && B1.skinned, info);
+    t.check(`draw calls ≤ today's +5 % (${A.calls} → ${B.calls})`, B.calls <= A.calls * 1.05 + 2, info);
+    t.check(`the scene's render + GPU time ≤ today's +15 % (${A.ms.toFixed(1)} → ${B.ms.toFixed(1)} ms)`, B.ms <= A.ms * 1.15, info);
+
+    // ── the kill switches ──
+    for (const q of ["&crowdskin=0", "&look=0"]) {
+      if (!await t.boot(`&enable=homes,town,atmos,foot${q}`)) return;
+      if (!await inTown()) return;
+      t.check(`${q} → today's crowd`, (await g(`ctx.homes.crowd().skin`)) === false);
+    }
+  },
+};

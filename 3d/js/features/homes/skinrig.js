@@ -4,9 +4,9 @@
 // is one per part, ~6), skinned in the vertex shader.
 //
 // How: the template is baked once, in its root frame, into one geometry that knows for every vertex which limb it
-// belongs to (`part`), that limb's pivot (`piv`: shoulder / hip / the body's own origin) and, below the elbow / knee,
-// how much it follows the lower limb (`bend`: the joint, relative to the pivot, + a 0..1 weight that blends over a
-// band around the joint — a soft elbow, not a hinge). Each drawn person sets a few angles per frame (the same ones
+// belongs to, that limb's pivot (shoulder / hip / the body's own origin) and, below the elbow / knee, how much it
+// follows the lower limb (the joint's height under the pivot + a 0..1 weight that blends over a band around the joint —
+// a soft elbow, not a hinge). Each drawn person sets a few angles per frame (the same ones
 // crowd.js's poseRig always computed — arms forward / out, legs, the body's lean, the bob — plus the knee and elbow
 // bends), as instanced attributes; the shader turns its limbs. No skeleton, no animation clip, no per-person CPU
 // skinning: a hundred people cost what one does on the CPU.
@@ -25,14 +25,13 @@ export function skinMaterial() {
     MAT.onBeforeCompile = sh => {
         sh.vertexShader = sh.vertexShader
             .replace("#include <common>", `#include <common>
-attribute float slot; attribute vec3 iTop; attribute vec3 iBot; attribute vec3 iHair;
-attribute float part; attribute vec3 piv; attribute vec4 bend;
-attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec4 iD;
+attribute vec3 sp; attribute vec4 pv; attribute vec3 iTop; attribute vec3 iBot; attribute vec3 iHair;
+attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
 mat3 skRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 skRZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }`)
             .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
 mat3 skR = mat3(1.0); vec3 skT = position;
-int skPt = int(part + 0.5);
+int skPt = int(sp.y + 0.5); vec3 piv = pv.xyz; float skW = sp.z; vec3 skJ = vec3(0.0, pv.w, 0.0);
 if (skPt >= 1 && skPt <= 4) {
     bool skArm = skPt <= 2, skLeft = (skPt == 1 || skPt == 3);
     float skA = skArm ? (skLeft ? iA.x : iA.z) : (skLeft ? iB.x : iB.y);
@@ -40,19 +39,19 @@ if (skPt >= 1 && skPt <= 4) {
     float skLo = skArm ? -(skLeft ? iC.z : iC.w) : (skLeft ? iC.x : iC.y);
     vec3 skP = position - piv;
     mat3 skL = skRX(skLo);
-    if (bend.w > 0.0) skP = mix(skP, skL * (skP - bend.xyz) + bend.xyz, bend.w);
+    if (skW > 0.0) skP = mix(skP, skL * (skP - skJ) + skJ, skW);
     mat3 skM = skRX(skA) * skRZ(skAz);
-    skT = skM * skP + piv + vec3(0.0, skArm ? iD.x : 0.0, 0.0);
-    skR = bend.w > 0.5 ? skM * skL : skM;
+    skT = skM * skP + piv + vec3(0.0, skArm ? iB.w : 0.0, 0.0);
+    skR = skW > 0.5 ? skM * skL : skM;
 } else if (skPt == 0) {
     skR = skRX(iB.z);
     skT = skR * (position - piv) + piv + vec3(0.0, iB.w, 0.0);
 }
 objectNormal = skR * objectNormal;`)
             .replace("#include <begin_vertex>", "vec3 transformed = skT;")
-            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (slot > 0.5) vColor.xyz = slot < 1.5 ? iTop : (slot < 2.5 ? iBot : iHair);\n#endif");
+            .replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_COLOR\nif (sp.x > 0.5) vColor.xyz = sp.x < 1.5 ? iTop : (sp.x < 2.5 ? iBot : iHair);\n#endif");
     };
-    MAT.customProgramCacheKey = () => "homesCrowdSkin1";
+    MAT.customProgramCacheKey = () => "homesCrowdSkin2";
     return MAT;
 }
 
@@ -108,8 +107,9 @@ export class SkinRig {
         // bake: position, normal, color, slot, part, piv, bend
         let nv = 0, ni = 0;
         for (const { mesh } of list) { const g = mesh.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
-        const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SL = new Float32Array(nv),
-            PT = new Float32Array(nv), PV = new Float32Array(nv * 3), BD = new Float32Array(nv * 4);
+        // (attributes are scarce — WebGL guarantees 16, the instance matrix takes 4: sp = slot, part, bend weight ·
+        //  pv = the limb's pivot + its joint's height below it)
+        const POS = new Float32Array(nv * 3), NOR = new Float32Array(nv * 3), COL = new Float32Array(nv * 3), SP = new Float32Array(nv * 3), PV = new Float32Array(nv * 4);
         const IDX = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
         let ov = 0, oi = 0;
         for (const { mesh, p, m } of list) {
@@ -125,13 +125,12 @@ export class SkinRig {
                 if (J) {   // below the joint follows the lower limb, blended over ±16 % of the limb's length
                     const rel = _v.y - piv.y, band = J.len * 0.16;
                     const t = Math.min(1, Math.max(0, (J.y - rel) / (2 * band) + 0.5));
-                    BD[k * 4 + 1] = J.y; BD[k * 4 + 3] = t * t * (3 - 2 * t);
-                    BD[k * 4 + 2] = 0;      // (the joint's z: on the limb's line)
+                    PV[k * 4 + 3] = J.y; SP[k * 3 + 2] = t * t * (3 - 2 * t);
                 }
-                if (piv) { PV[k * 3] = piv.x; PV[k * 3 + 1] = piv.y; PV[k * 3 + 2] = piv.z; }
+                if (piv) { PV[k * 4] = piv.x; PV[k * 4 + 1] = piv.y; PV[k * 4 + 2] = piv.z; }
                 if (nor) { _v.fromBufferAttribute(nor, i).applyMatrix3(_n3).normalize(); NOR[k * 3] = _v.x; NOR[k * 3 + 1] = _v.y; NOR[k * 3 + 2] = _v.z; }
                 COL[k * 3] = _c.r; COL[k * 3 + 1] = _c.g; COL[k * 3 + 2] = _c.b;
-                SL[k] = slot; PT[k] = part;
+                SP[k * 3] = slot; SP[k * 3 + 1] = part;
             }
             if (g.index) for (let j = 0; j < g.index.count; j++) IDX[oi + j] = g.index.getX(j) + ov;
             else for (let j = 0; j < n; j++) IDX[oi + j] = ov + j;
@@ -142,14 +141,12 @@ export class SkinRig {
         geo.setAttribute("position", new THREE.BufferAttribute(POS, 3));
         geo.setAttribute("normal", new THREE.BufferAttribute(NOR, 3));
         geo.setAttribute("color", new THREE.BufferAttribute(COL, 3));
-        geo.setAttribute("slot", new THREE.BufferAttribute(SL, 1));
-        geo.setAttribute("part", new THREE.BufferAttribute(PT, 1));
-        geo.setAttribute("piv", new THREE.BufferAttribute(PV, 3));
-        geo.setAttribute("bend", new THREE.BufferAttribute(BD, 4));
+        geo.setAttribute("sp", new THREE.BufferAttribute(SP, 3));
+        geo.setAttribute("pv", new THREE.BufferAttribute(PV, 4));
         geo.setIndex(new THREE.BufferAttribute(IDX, 1));
         geo.computeBoundingSphere();
         this.tris = IDX.length / 3;
-        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4], ["iD", 4]]) {
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) {
             const a = new THREE.InstancedBufferAttribute(new Float32Array(max * size), size); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nm, a);
         }
         const im = this.im = new THREE.InstancedMesh(geo, skinMaterial(), max);
@@ -176,18 +173,17 @@ export class SkinRig {
         return i;
     }
     /** One person: `root` (world) + the angles (radians; crowd.js's poseRig) → the right arm's frame (shoulder, turned, with
-     *  the forearm's bend) for a prop held in the hand. a = { armL, armLz, armR, armRz, legL, legR, bodyX, bodyDy, armDy,
-     *  kneeL, kneeR, elbowL, elbowR }. */
+     *  the forearm's bend) for a prop held in the hand. a = { armL, armLz, armR, armRz, legL, legR, bodyX, bodyDy (the arms
+     *  ride it too), kneeL, kneeR, elbowL, elbowR }. */
     posePerson(i, root, a) {
         const g = this.geo.attributes;
         g.iA.setXYZW(i, a.armL || 0, a.armLz || 0, a.armR || 0, a.armRz || 0);
         g.iB.setXYZW(i, a.legL || 0, a.legR || 0, a.bodyX || 0, a.bodyDy || 0);
         g.iC.setXYZW(i, a.kneeL || 0, a.kneeR || 0, a.elbowL || 0, a.elbowR || 0);
-        g.iD.setXYZW(i, a.armDy || 0, 0, 0, 0);
         this.im.setMatrixAt(i, root);
         // the right arm's frame: root · T(shoulder + dy) · R(armR, armRz) · [about the elbow] Rx(−elbowR)
         const J = this.joint.Arm_R.y;
-        _m.compose(_v.set(this.pivR.x, this.pivR.y + (a.armDy || 0), this.pivR.z), _q.setFromEuler(_e.set(a.armR || 0, 0, a.armRz || 0, "XYZ")), _one);
+        _m.compose(_v.set(this.pivR.x, this.pivR.y + (a.bodyDy || 0), this.pivR.z), _q.setFromEuler(_e.set(a.armR || 0, 0, a.armRz || 0, "XYZ")), _one);
         _m2.makeTranslation(0, J, 0).multiply(new THREE.Matrix4().makeRotationX(-(a.elbowR || 0))).multiply(new THREE.Matrix4().makeTranslation(0, -J, 0));
         return _m.premultiply(root).multiply(_m2);
     }
@@ -195,8 +191,38 @@ export class SkinRig {
     end() {
         const im = this.im, g = this.geo.attributes;
         im.count = this.n; im.visible = this.n > 0;
-        if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = g.iD.needsUpdate = true; }
+        if (this.n) { im.instanceMatrix.needsUpdate = true; g.iA.needsUpdate = g.iB.needsUpdate = g.iC.needsUpdate = true; }
         if (this.dirtyColor) { g.iTop.needsUpdate = g.iBot.needsUpdate = g.iHair.needsUpdate = true; this.dirtyColor = false; }
     }
     dispose() { this.geo.dispose(); this.im.dispose(); if (this.group.parent) this.group.parent.remove(this.group); }
+}
+
+// ── does it work HERE? (the coordinator: "detect, don't assume — never a black or missing crowd") ──
+// Compiles the skinned material once on a tiny instanced mesh and asks WebGL whether the program linked; any error →
+// false, and crowd.js builds today's Rig. Cached per renderer.
+let works = null;
+export function skinWorks(renderer, camera) {
+    if (works !== null) return works;
+    works = false;
+    try {
+        if (!renderer || !renderer.compile) return works;
+        const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+        g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+        for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
+        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 3], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
+        const im = new THREE.InstancedMesh(g, skinMaterial(), 1), sc = new THREE.Scene();
+        sc.add(im);
+        renderer.compile(sc, camera || new THREE.PerspectiveCamera());
+        const progs = renderer.properties.get(skinMaterial()).programs;
+        let ok = !!(progs && progs.size);
+        if (progs) for (const p of progs.values()) {
+            p.getUniforms();                                   // (three checks the shaders on first use)
+            if (p.diagnostics && p.diagnostics.runnable === false) ok = false;
+            const gl = renderer.getContext();
+            if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) ok = false;
+        }
+        g.dispose(); im.dispose();
+        works = ok;
+    } catch (e) { console.warn("[homes] skinned crowd off:", e); works = false; }
+    return works;
 }

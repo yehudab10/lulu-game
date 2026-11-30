@@ -21,6 +21,7 @@ import { PL, streetPoint, streetCoords, otherAt, nodeAlong, headingOf as heading
 /** A street direction's WORLD heading (the town can stand turned at its interchange). */
 const headingOf = (st, dir) => wH(headingLocal(st, dir));
 import { Rig, LodCrowd, crowdMaterial } from "./rig.js";
+import { SkinRig, skinnable, skinWorks } from "./skinrig.js";
 import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
@@ -47,6 +48,17 @@ const season = () => { const m = new Date().getMonth(); return m === 11 || m <= 
 
 // ── setup ────────────────────────────────────────────────────────────────
 /** Build the crowd for the town she just entered. homes: the door list (index.js), drives: driveway vans. */
+// 🎞️ The skinned crowd (ci/animate: knees + elbows, one draw a template — skinrig.js) on MEDIUM + HIGH; LOW keeps today's
+// rig exactly. Off with ?look=0 (the animated-Lulu kill switch) or ?crowdskin=0, and by itself when this device's WebGL
+// can't build its shader (skinWorks). SKIN.force: tests / the look test flip it (null = the rule above).
+export const SKIN = { force: null, on: false };
+function skinOn(q) {
+    if (SKIN.force !== null) return (SKIN.on = !!SKIN.force && skinWorks(ctx.renderer, ctx.camera));
+    const Q = new URLSearchParams(location.search);
+    const tier = ctx.gfx ? ctx.gfx.tier : (q === "low" ? "low" : "medium");
+    SKIN.on = Q.get("look") !== "0" && Q.get("crowdskin") !== "0" && tier !== "low" && q !== "low" && skinWorks(ctx.renderer, ctx.camera);
+    return SKIN.on;
+}
 export function startCrowd(T, def, homes, opts = {}) {
     stopCrowd();
     if (!models.npcMan || !models.homesStreet) return false;
@@ -56,7 +68,13 @@ export function startCrowd(T, def, homes, opts = {}) {
     const scale = (q === "low" ? 0.6 : 1) * (party ? 0.7 : 1) * (opts.density || 1);
     C.group = new THREE.Group(); C.group.name = "HomesCrowd";
     ctx.scene.add(C.group);
-    for (const [k, key] of Object.entries(LOOKS)) if (models[key]) { C.rigs[k] = new Rig(models[key], PERSON, MAXR[k], { name: k }); C.group.add(C.rigs[k].group); }
+    const skin = skinOn(q);
+    for (const [k, key] of Object.entries(LOOKS)) if (models[key]) {
+        let r = null;
+        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], MAXR[k], { name: k }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
+        C.rigs[k] = r || new Rig(models[key], PERSON, MAXR[k], { name: k });
+        C.group.add(C.rigs[k].group);
+    }
     if (models.homesDog) { C.dog = new Rig(models.homesDog, ["Body", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR", "Tail"], 6, { name: "dog" }); C.group.add(C.dog.group); }
     if (models.town_ebike) { C.bike = new Rig(models.town_ebike, ["Wheel_F", "Wheel_R"], 6, { name: "ebike" }); C.group.add(C.bike.group); }
     models.homesStreet.updateMatrixWorld(true);
@@ -563,6 +581,7 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
     const i = rig.add(p, p.colors);
     if (i < 0) return;
+    if (rig.skinned) return poseSkin(rig, i, p, root, o, phase, t);
     const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase);
     let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
     if (walk > 0.05) bob = Math.abs(Math.cos(phase)) * 0.035 * Math.min(1, walk);
@@ -586,6 +605,34 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (am) _arm.copy(am);
     rig.pose(i, "Leg_L", root, q3(legL, 0, 0)); rig.pose(i, "Leg_R", root, q3(legR, 0, 0));
     if (rig.parts._rest) rig.pose(i, "_rest", root);
+}
+/** (tests + scripts/looktest/lineup.js: pose a crowd person exactly as the crowd does, on either rig) */
+export { poseRig as poseCrowdPerson, LOOKS as CROWD_LOOKS, PERSON as CROWD_PERSON };
+/** The skinned rig's pose: poseRig's angles (the same, line for line) + knees + elbows — skinrig.js turns the limbs. */
+function poseSkin(rig, i, p, root, o, phase, t) {
+    const walk = o.walk || 0, swing = walk > 0.05 ? Math.min(0.75, 0.25 + walk * 0.22) : 0, s = Math.sin(phase), c = Math.cos(phase);
+    let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
+    // knees bend as the leg swings through (most when running), elbows carry a little bend, more as the arm comes forward
+    const kk = walk > 0.05 ? (walk > 3.5 ? 1.05 : 0.65) * Math.min(1, swing / 0.5) : 0;
+    let kneeL = 0.04 + kk * Math.max(0, -c), kneeR = 0.04 + kk * Math.max(0, c);
+    let elbowL = 0.14 + (walk > 0.05 ? 0.18 + 0.35 * Math.max(0, -armL) : 0), elbowR = 0.14 + (walk > 0.05 ? 0.18 + 0.35 * Math.max(0, -armR) : 0);
+    if (walk > 0.05) bob = Math.abs(c) * 0.035 * Math.min(1, walk);
+    bob += Math.sin(t * 2.2) * 0.015;
+    if (o.sit) { legL = legR = -1.4; armL = armR = -0.5; kneeL = kneeR = 1.4; elbowL = elbowR = 0.5; }
+    if (o.push) { armL = armR = -1.15; armLz = 0.12; armRz = -0.12; elbowL = elbowR = 0.45; }
+    if (o.kick) { legL = 0.1; legR = Math.sin(t * 5) > 0 ? 0.55 : -0.25; kneeL = 0.2; kneeR = legR < 0 ? 0.45 : 0.1; armL = armR = -1.0; elbowL = elbowR = 0.5; swing && (bob = 0); }
+    if (o.read) { armL = armR = -1.25; armLz = 0.32; armRz = -0.32; elbowL = elbowR = 0.9; }
+    if (o.scrub) { armR = -1.2 + Math.sin(t * 7) * 0.35; armRz = -0.2 + Math.cos(t * 7) * 0.2; armL = -0.4; bodyX = 0.12; elbowR = 0.55 + Math.sin(t * 7) * 0.25; }
+    if (o.rake) { armL = armR = -0.75 + Math.sin(t * 2.6) * 0.35; bodyX = 0.15 + Math.sin(t * 2.6) * 0.08; armLz = 0.25; armRz = -0.05; elbowL = elbowR = 0.35; kneeL = kneeR = 0.12; }
+    if (o.water) { armR = -0.9 + Math.sin(t * 0.7) * 0.15; armRz = -0.1 + Math.sin(t * 0.5) * 0.3; elbowR = 0.25; }
+    if (o.bike) { armL = armR = -1.2; armLz = 0.18; armRz = -0.18; elbowL = elbowR = 0.4; }
+    if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
+    if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
+    if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
+    const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
+    const am = rig.posePerson(i, root, { armL, armLz, armR, armRz, legL, legR, kneeL, kneeR, elbowL, elbowR,
+        bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0) });
+    if (am) _arm.copy(am);
 }
 
 // ── reactions ────────────────────────────────────────────────────────────
@@ -777,7 +824,7 @@ export function crowdInfo() {
     const rigs = {};
     let tris = 0;
     for (const [k, r] of Object.entries(C.rigs)) { rigs[k] = r.n; tris += r.tris * r.n; }
-    return { on: C.on, peds: C.peds.length, walkers: C.peds.filter(p => p.kind === "walker").length, porch: C.peds.filter(p => p.kind === "porch").length,
+    return { on: C.on, skin: SKIN.on, peds: C.peds.length, walkers: C.peds.filter(p => p.kind === "walker").length, porch: C.peds.filter(p => p.kind === "porch").length,
         bikes: C.peds.filter(p => p.kind === "bike").length, dogs: C.peds.filter(p => p.type === "dog").length, strollers: C.peds.filter(p => p.type === "stroller").length,
         near: C.stats.near, far: C.stats.far, hidden: C.stats.hidden, ms: +C.stats.ms.toFixed(3), rigs, nearTris: Math.round(tris), types: [...new Set(C.peds.map(p => p.type))],
         ...crowdDraw() };
