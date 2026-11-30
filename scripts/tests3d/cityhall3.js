@@ -97,10 +97,10 @@ module.exports = {
       await useHot("win_" + await g(`${CH}.permits.stampWindow()`));
       await drain(); await t.frames(10);
       t.check("step 2: stamped", await g(`${CH}.permits.PM.open.some(p => p.step === 2)`));
-      const c0 = await coins();
+      const c0 = await coins(), e0 = await t.game(`ctx.earn ? ctx.earn.today().paid : 0`);   // (earn's firsts — a first permit — may pay on the way)
       await useHot("win_permits"); await drain(); await t.frames(10);
       t.check("step 3: PERMIT GRANTED", await g(`${CH}.permits.has(${JSON.stringify(home)}) && !${CH}.permits.open().length`));
-      t.check(`…and it's free (coins ${c0} → ${await coins()})`, await coins() === c0);
+      t.check(`…and it's free (coins ${c0} → ${await coins()})`, await coins() - c0 === (await t.game(`ctx.earn ? ctx.earn.today().paid : 0`)) - e0);
       // the stamp moves to Complaints when Taxes is out
       await g(`(${CH}.debug.force.closed = 1, true)`);
       t.check("Taxes out → the stamp is at Complaints", await g(`${CH}.permits.stampWindow() === "complaints"`));

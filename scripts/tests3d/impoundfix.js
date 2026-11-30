@@ -187,6 +187,7 @@ module.exports = {
       await g(`(${D}.BR.ph = 4, ${D}.BR.phT = 0, true)`);
       await t.until(`${DU}.BR.searching`, "…his break: he goes LOOKING for it", 3000);
       await t.frames(30);
+      await pic("sandwich-search");
       t.check("…his light searches the right side (the left half dark)", await g(`(() => { const A = ${D}.brk, B = ${D}.BR, p = A.at(-3, -3.5); return !A.seen(p.x, p.z, false); })()`));
       await t.until(`!${DU}.BR.searching && !${DU}.BR.hidSandwich`, "…and finds it", 30000);
       // ⚡ the fuse box

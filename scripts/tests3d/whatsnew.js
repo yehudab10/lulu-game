@@ -108,6 +108,31 @@ module.exports = {
     t.check("nothing new: ⚙️ More › ✨ What's new opens the latest notes", await L(`(() => { const c = document.querySelector(".wn-card"); return !!c && /What's new/.test(c.innerText) && c.querySelectorAll(".wn-item").length > 0; })()`));
     await t.tap(1); await t.frames(4);
 
+    // a day whose only news is a NEW SECRET (ci/impoundfix: the newest note was a secret dated today): the chip still shows,
+    // the card shows the latest real notes + THAT secret's hint (it takes the teaser slot first)
+    const vis = NOTES.filter(n => Date.parse(n.date + "T00:00:00Z") <= Date.now());
+    const sec = vis.find(n => n.kind === "secret");
+    await setSave(`m.save3d.f.whatsnew = { played: true, ids: ${JSON.stringify(vis.filter(n => n !== sec).map(n => n.id))} }`);
+    await reboot(); await t.frames(10);
+    t.check("only a new secret since last time: the chip still shows", !!(await chip()), sec.id);
+    await L(`document.getElementById("wnChip").click()`); await t.frames(4);
+    const sc = await L(`(() => { const c = document.querySelector(".wn-card"); return c ? { text: c.innerText, items: c.querySelectorAll(".wn-item").length } : null; })()`);
+    t.check("…the card: the latest real notes + that secret's hint (never its text)", !!sc && sc.items > 0 && sc.text.includes(sec.hint) && !sc.text.includes(sec.text), sc && sc.text.slice(-160));
+    await t.tap(0); await t.frames(4);
+    t.check("…✋ Got it: the chip is gone", !(await chip()));
+    // a note added LATER the same day (below today's others in the file): seen is by id, so it's never skipped
+    const late = vis.filter(n => n.kind !== "secret" && n.date === vis[0].date).slice(-1)[0];
+    await setSave(`m.save3d.f.whatsnew = { played: true, ids: ${JSON.stringify(vis.filter(n => n !== late).map(n => n.id))} }`);
+    await reboot(); await t.frames(10);
+    t.check("a note added later the same day: the chip", !!(await chip()), late.id);
+    await L(`document.getElementById("wnChip").click()`); await t.frames(4);
+    t.check("…and the card shows that note", await L(`(document.querySelector(".wn-card") || {}).innerText || ""`).then(x => x.includes(late.title)), late.title);
+    await t.tap(0); await t.frames(4);
+    // an old save (seen = the newest id, from before ids): turned into ids once, nothing re-shown
+    await setSave(`m.save3d.f.whatsnew = { played: true, seen: ${JSON.stringify(NOTES[0].id)}, seenDate: ${JSON.stringify(NOTES[0].date)} }`);
+    await reboot(); await t.frames(10);
+    t.check("an old save that had seen the newest note: no chip after the change to ids", !(await chip()) && await G(`Array.isArray(ctx.whatsnew.debug.S.ids) && ctx.whatsnew.debug.S.ids.length === ${NOTES.length}`));
+
     // ── 4. a player from before this feature: the latest batch, capped ──
     await setSave(`m.save3d.best = 1200; delete m.save3d.f.whatsnew`);
     await reboot();

@@ -994,7 +994,7 @@ on("state", ({ from, to }) => {
         reapplyPickups(null);
         sparkle(c.pos.x, c.pos.z);
         setState(P.me.finished || P.me.arrived ? "partyWait" : "playing");
-        H.toast("🎉 Back with the party!", "pink");
+        H.toast("👯 Back with your friends!", "pink");
         return;
     }
     if (to === "intro" && P.respawn && N.want) {
@@ -2089,7 +2089,7 @@ function frame() {
         if (P.lightPending && openRun() && N.A && N.A.id === P.lightPending.id) lightEnter(P.lightPending);
         // full? (the host's roster has no room for us)
         if (N.connected && N.host && !N.isHost && N.roster.length >= NET.MAX_PLAYERS && !N.roster.includes(N.uid) && performance.now() - N.connectedAt > 4000) {
-            leave(); H.toast("😕 That party is full (8 friends max)", "red"); return;
+            leave(); H.toast("😕 Too many friends there already (8 max)", "red"); return;
         }
         onRoad = !ctx.view && N.A.k !== "lobby";
         R.updateCars(dt, showCar, decorate, frameOf);
@@ -2151,6 +2151,10 @@ function autoJoin() {
 on("party:status", () => { if (ctx.state === "partyLobby") renderLobby(false); });
 on("party:host", e => {
     if (!N.want) return;
+    // (playing together in the world, who leads changes nothing a player can see — no "host" toasts; a race / Road Trip
+    //  still says who runs the lobby)
+    const roamNow = N.A && N.A.k === "roam";
+    if (roamNow) { if (ctx.state === "partyResults") renderResults(true); return; }
     if (e && e.me && !e.fresh) H.toast("👑 You're the host now!", "gold");
     else if (e && e.host && !e.me && N.everConnected && performance.now() - N.connectedAt > 3000) H.toast(`👑 ${displayName(e.host)} is the host now`, "");
     if (ctx.state === "partyResults") renderResults(true);
