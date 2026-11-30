@@ -523,7 +523,19 @@ export class Room {
         return ok;
     }
     burst(at, colors = CONFETTI, n = 14, speed = 2.4, size = 0.06) { this.particles.burst(at, colors, n, speed, size); }
-    bubble(text, at, secs, opts) { this.bubbles.say(text, at, secs, opts); }
+    /** A speech bubble in the room. The room's entry title card (a banner, top-centre) never shares the screen with
+     *  one (ci/roomtitle — the owner's biggest complaint is pop-ups on top of each other): when LULU speaks, the card
+     *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
+     *  gone (≤ 2.6 s, re-checked every 0.25 s). */
+    bubble(text, at, secs, opts, waited = 0) {
+        const cur = H.notifyState().banner;
+        if (cur && cur.key === "room" && !this.disposed) {
+            const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
+            if (hers) H.dropBanners(b => b.key === "room");
+            else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
+        }
+        this.bubbles.say(text, at, secs, opts);
+    }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
 
     /** Walk Lulu to a point (cutscene-style). Resolves on arrival (or after maxT). */

@@ -2,7 +2,9 @@
 
 Everything to paste into App Store Connect for the **2.0** update of the existing app (`boats.lulu.game`).
 Character limits are checked (the counts are in brackets). The step-by-step order is in
-`store/OWNER_TODO.md`; screenshots are in `store/screenshots/` (captions in `store/screenshots/CAPTIONS.md`).
+`store/OWNER_TODO.md`; screenshots are in `store/screenshots/` (captions in `store/screenshots/CAPTIONS.md`); the
+app icon is `icon-1024.png` (= `assets/icon.png`, a copy in `store/icon/app-icon-1024.png`).
+_Text last checked against the game: 2026-11-30 (other players are drawn solid, 8 preset gestures, the new places)._
 
 ---
 
@@ -43,26 +45,32 @@ ONE WORLD, NO MENUS
 • Drive the highway between Midwood and Lakewood — each town has its own exit
 • Take Exit 12 to the airport: taxi runs from the kerb, a lost suitcase, planes overhead and Kugel Air at the check-in desk
 • Park and walk: knock on doors, go into houses, shops, the pizza place, the bakery, the shul and city hall
-• Every place is real in the game: the police precinct, the courthouse and the hospital are buildings you can walk into
-• Rest areas, side jobs, deliveries and the parking challenge all start from places in the world
+• Go bowling at East Midwood Lanes, try on outfits at the clothing shops, take a number at City Hall
+• The police precinct, the courthouse and the hospital are real buildings you can walk into
+• Fill up at the gas station, wash the car, get a dent fixed
+• Rest areas, side jobs, shifts, deliveries and the parking challenge all start from places in the world
 
 CARTOON TROUBLE
 • Jaywalking sprees, shopping-cart joyrides, double-parking empires and other very small crimes
 • The cops notice — then it's a chase, a night in a cartoon cell and a day in court (Abba might be your lawyer)
-• Crooked meter maids, a towing racket and a garage that asks no questions
+• Speed cameras that mail you the photo, crooked meter maids, a towing racket and a garage that asks no questions
+• Pick things up and use them: a frying pan, a rubber chicken, a lampshade for a hat
 Everything is slapstick: no blood, nothing realistic, all played for laughs.
 
 FRIENDS
-• Other players who are online are simply there, as see-through ghosts — no lobby, no chat
+• Other players who are online are simply there, in the same world — no lobby, no chat
 • Add friends with a code or a link and join them in one tap
 • Do things together: missions for friends, share a wanted level, get caught together, break out together
-• Online play is safe by design: preset emoji reactions only, no chat, made-up usernames checked by our server, report and block, strangers can't touch you. One switch turns online play off.
+• Online play is safe by design: preset gestures only, no chat, made-up usernames checked by our server, report and block, strangers can't touch you. One switch turns online play off.
 
 YOUR STUFF
-• Earn coins, buy cars at Uncle Refael's Pre-Loved Cars, add horns and decorations
-• Decorate Lulu's house and her room
-• Buy homes in town with a mortgage from the bank (and watch out for the city's funny rules)
+• Earn coins, then buy cars at Uncle Refael's Pre-Loved Cars, the luxury showroom or the electric-car dealer
+• Add horns, decorations and outfits
+• Buy homes in town with a mortgage from the bank, and decorate them (watch out for the city's funny rules)
 • Your coins, cars and progress from earlier versions carry over
+
+ON THE RADIO
+Six stations with original songs: wedding-band horas, smooth lounge, talk radio with call-ins, and Route 9 Country.
 
 ALL YEAR ROUND
 The town follows the real Jewish calendar: menorahs in the windows at Chanukah, a Purim parade, sukkahs going up before Sukkos, Friday stalls before Shabbos.
@@ -86,9 +94,10 @@ open world,driving,car,town,friends,multiplayer,funny,family,jewish,brooklyn,lak
 Lulu's Road Trip 2.0 — the whole game rebuilt as a 3D world.
 
 • Start at home in Midwood and go anywhere: the highway, Lakewood, the airport, rest areas
-• Walk into houses, shops, the pizza place, the shul, the courthouse and the hospital
+• Walk into houses, shops, the pizza place, the bowling alley, the shul, the courthouse and the hospital
 • Friends: add each other and play in the same world
-• Buy cars at Uncle Refael's, decorate Lulu's house
+• Buy cars, homes and outfits; pick things up and use them
+• A car radio with six stations of original songs
 • Game controller support, portrait and landscape, iPad
 • Your coins, cars and progress carry over
 • The game now gets new things and fixes without waiting for an App Store update
@@ -145,14 +154,14 @@ Apple's 2025 ratings are 4+, 9+, 13+, 16+, 18+ (12+ no longer exists). The game'
 | Age Assurance | No | — |
 | Unrestricted Web Access | **No** | the game never opens arbitrary web pages; links go to its own pages only |
 | User-Generated Content | **Yes** (since 2026-11-26) | the only thing a player types is a USERNAME (3–16 letters / numbers / _), shown to other players. It is filtered on the server (rude words incl. spelled-around ones, slurs, sexual words, staff impersonation, phone numbers / social media), every player can 🚩 report a name (several reports from different accounts replace it automatically), block a player, hide other players' names, and turn friend requests or online play off. No other text, images or content |
-| Messaging and Chat | **No** | no chat or messages; online players can only show 6 preset emoji reactions |
+| Messaging and Chat | **No** | no chat or messages; online players can only show 8 preset gestures with fixed captions ("Hi!", "Mazel tov!"…) |
 | Social Media | No | — |
 | Shared Location | **No** | the game never uses the device's location; other players see only where your car is in the game |
 | Advertising | **Yes** | Google AdMob interstitial + opt-in rewarded ads |
 | Cartoon or Fantasy Violence | **Frequent** | car crashes, chases, knock-outs, pepper spray, cartoon "missiles", stun nets, bumping — slapstick, no blood |
 | Realistic Violence | None | nothing realistic |
 | Prolonged Graphic or Sadistic Realistic Violence | None | — |
-| Guns or Other Weapons | **Infrequent** | water pistols, a banana pointed like a gun, cartoon missiles from a van, pepper spray — no real guns are used by the player |
+| Guns or Other Weapons | **Infrequent** | water pistols, a banana pointed like a gun, cartoon missiles from a van (on foot they only go straight up as a firework), pepper spray, a frying pan / rolling pin bonk — no real guns are used by the player |
 | Profanity or Crude Humor | **Infrequent** | mild insults and slapstick ("idiot", "shut up", bathroom-ish jokes); no swear words |
 | Mature or Suggestive Themes | **Infrequent** | crime played for laughs (robbing a bingo hall's jackpot, burglary jokes, crooked cops, bribes), a bar with tipsy regulars who flirt clumsily, a wedding |
 | Horror / Fear Themes | None | — |
@@ -162,13 +171,21 @@ Apple's 2025 ratings are 4+, 9+, 13+, 16+, 18+ (12+ no longer exists). The game'
 | Sexual Content or Nudity | None | — |
 | Graphic Sexual Content and Nudity | None | — |
 | Dating and Relationships | No | (that question is about dating apps) |
-| Simulated Gambling | **None** | no betting, casino or games of chance for coins: the bingo hall is a place in a cartoon robbery (no bingo is played), golden dreidels are collectibles (not spun for stakes), and the precinct coffee machine "jackpot" is a joke line |
+| Simulated Gambling | **Infrequent** ⚠️ (was "None" — see the note under this table) | the street "Find the Kugel" three-cup con (features/crime `monte.js`): Lulu can put 3 in-game coins on it, at most 3 times a real day, and always loses (it's rigged — the joke is that it's a con she can report). Nothing else: the bingo hall is a place in a cartoon robbery (no bingo is played), golden dreidels are collectibles (not spun for stakes), the precinct coffee machine "jackpot" is a joke line |
 | Gambling (real money) | No | — |
 | Loot Boxes | No | no paid random rewards (coins are earned in play; there are no in-app purchases) |
 | Contests | None | leaderboards only, no prizes |
 
 Calculated: **13+** (Infrequent alcohol → 13+, Frequent cartoon violence → 13+). If Apple's calculator shows
 something else, keep the answers honest and accept its result — don't change answers to get a lower rating.
+
+> ⚠️ **Simulated gambling (found 2026-11-30).** The cups con was added after this table was first written, and
+> betting in-game coins on it fits Apple's definition ("betting or wagering without real money"). "Infrequent"
+> keeps the worldwide rating at 13+ (Apple: infrequent simulated gambling = 13+, frequent = 18+), but Apple applies
+> stricter REGIONAL ratings for simulated gambling in some countries (Australia, South Korea), so the game could
+> show as 18+ there. Two honest ways out — the owner's choice: (a) answer **Infrequent** and accept the regional
+> ratings; (b) take the "play" bet out of the cups table (the con stays: she can report it or be the shill), and the
+> answer goes back to **None** — a small change an agent can make before the build.
 
 ---
 
@@ -177,33 +194,33 @@ something else, keep the answers honest and accept its result — don't change a
 - **Sign-in required:** No (uncheck "Sign-in required").
 - **Contact:** [first name] [last name] · [phone] · [email]
 - **Attachment:** the ATT screen recording (see `store/OWNER_TODO.md` step 7).
-- **Notes** (paste):
+- **Notes** (paste — ≤ 4000 characters; this is 3938):
 ```
-Lulu's Road Trip 2.0 is a 3D open-world comedy game built with web technology (Capacitor + WebKit). No login, email or password; online players pick a made-up username (optional — "Later" skips it). It works fully offline (online play is optional and on by default).
+Lulu's Road Trip 2.0 is a 3D open-world comedy game built with web technology (Capacitor + WebKit). No login, email or password; online players pick a made-up username (optional — "Later" skips it). It works fully offline; online play is optional and on by default.
 
 SEEING EVERYTHING IN 2 MINUTES
-1. Launch: the App Tracking Transparency prompt appears over the loading/title screen about 1-2 seconds in (either answer is fine). Then tap the big PLAY.
+1. Launch: the App Tracking Transparency prompt appears over the loading/title screen 1-2 seconds in (either answer is fine). Then tap the big PLAY.
 2. You start at home on foot (Midwood). Walk with the on-screen stick; the hand button interacts (doors, people). The pink car is in the driveway: walk up to it and tap GET IN to drive.
-3. Drive onto the highway; the exits lead to the towns (Midwood, Lakewood), the airport (Exit 12, parody airlines) and rest areas. In town, park anywhere and walk into the open doors: shops, the pizza place, the shul, the police precinct, the courthouse, the hospital.
-4. The phone button in the corner opens Lulu's phone: Jobs, Friends, Messages, the radio and the camera.
+3. Drive onto the highway; the exits lead to the towns (Midwood, Lakewood), the airport (Exit 12, parody airlines) and rest areas. In town, park anywhere and walk into the open doors: shops, the pizza place, the bowling alley, the shul, the police precinct, the courthouse, the hospital.
+4. The phone button in the corner opens Lulu's phone: Map, Jobs, Friends, Messages, the radio and the camera.
 5. The pause button: settings, "I'm stuck", and under More the Classic 2D game.
 
 ONLINE PLAY (the only user-generated content is a filtered username)
-- USERNAMES: the first time the game reaches the title screen online, it asks for a made-up username (three one-tap suggestions, or type one; "Don't use your real name"; "Later" skips it — the game is fully playable without one). No email, no password, no real name. Every name is checked on our server: rude words (also spelled with numbers or stretched letters), slurs, sexual words, pretending to be staff ("admin", "official"…) and contact details (phone numbers, social media) are refused.
-- Other players who are online appear as see-through "ghost" cars/people labelled with their username (Settings > Your name > Other players' names: Off shows a colour and a number instead). They cannot touch, push or follow you.
-- The only way to communicate is 6 preset emoji reactions. There is no text chat, no voice, no photos or other content shared. The username is the only text a player types.
-- REPORT / BLOCK: tap a player's car (or open Phone > Nearby) > "Report this name" — hidden on your screen at once; several reports from different accounts replace the name automatically and its owner must pick another. Friend requests: "No thanks", "Block", "Report this name". Friends > Remove or block. Friends > "Friend requests from: Everyone / Friends of friends / Nobody". "Who can join me" can be set to nobody.
-- Friends: add by username (the request waits until the other player opens the game and says yes), with a code or link, or from Nearby — both must agree.
+- USERNAMES: the first time the game reaches the title screen online it asks for a made-up username (three one-tap suggestions, or type one; "Don't use your real name"; "Later" skips it). No email, password or real name. Every name is checked on our server: rude words (also spelled with numbers or stretched letters), slurs, sexual words, staff impersonation ("admin", "official") and contact details are refused.
+- Other players who are online appear in the same world as ordinary cars and people labelled with their username (Settings > Your name > Other players' names: Off shows a colour and a number instead). They cannot touch, push or follow you.
+- The only way to communicate is a wheel of 8 preset gestures with fixed captions ("Hi!", "Follow me!", "Wait up!", a cheer, a dance, "Oy vey!", "Mazel tov!", "GG!"). No text chat, no voice, no photos or other shared content.
+- REPORT / BLOCK: tap a player's car (or Phone > Nearby) > "Report this name" — hidden on your screen at once; several reports from different accounts replace the name and its owner must pick another. Friend requests: "No thanks", "Block", "Report this name". Friends > Remove or block; "Friend requests from: Everyone / Friends of friends / Nobody"; "Who can join me" can be nobody.
+- Friends: add by username, with a code or link, or from Nearby — both must agree.
 - ACCOUNT DELETION (5.1.1(v)): Settings > Your name > Delete my online account deletes the username, friends list, requests, blocks and reports from the server at once.
-- Settings > Play online turns all online play off. Online play is always off in Dina's mode (a small extra for younger players: the DINA'S ROOM door inside Lulu's house).
+- Settings > Play online turns all online play off. It is always off in Dina's mode (a small extra for younger players).
 
 ADS
-- Google AdMob. An occasional full-screen ad only at a stop in play: after every second knock-out (once Lulu is back on her feet) and at most once during a jail stay; never while driving, never during a scene or dialogue, never with friends, never in Dina's mode. The game is fully paused while an ad is up.
+- Google AdMob. An occasional full-screen ad only at a stop in play: after every second knock-out (once Lulu is back on her feet) and at most once during a jail stay; never while driving, during a scene or dialogue, with friends, or in Dina's mode. The game is fully paused while an ad is up.
 - An optional "Watch an ad for 50 coins" button after a knock-out.
 - Tracking permission is asked before ads start; "Ask App Not to Track" works normally (non-personalised ads).
 
 UPDATES OF THE GAME CONTENT
-The app contains the complete game. Like other Capacitor / web-based games, it can download newer versions of its own HTML/JavaScript/models (interpreted code run by WebKit, per section 3.3.1(B) of the Developer Program License Agreement) from our server, so content fixes reach players without an App Store update. These updates only change the game itself (same game, same features as described), never add native code or capabilities, run inside the WebKit sandbox, and fall back to the bundled version if anything fails. New features will continue to be described in these notes with each App Store version.
+The app contains the complete game. Like other Capacitor / web-based games it can download newer versions of its own HTML/JavaScript/models (interpreted code run by WebKit, per section 3.3.1(B) of the Developer Program License Agreement), so content fixes reach players without an App Store update. These updates only change the game itself, never add native code or capabilities, run inside the WebKit sandbox, and fall back to the bundled version if anything fails.
 
 The game is a family comedy set in the Orthodox Jewish neighbourhoods of Brooklyn and Lakewood; all crime is cartoon slapstick played for laughs.
 ```

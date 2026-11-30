@@ -24,7 +24,7 @@ const CLEAN = 0.62;                     // landing within ±35° of a whole turn
 
 export const rampHeight = u => RAMP.H * Math.pow(clamp(u, 0, 1), RAMP.EXP);
 export const rampSlope = u => RAMP.H * RAMP.EXP * Math.pow(clamp(u, 0, 1), RAMP.EXP - 1) / RAMP.L;
-/** Height of a nominal 28 m/s jump x metres past the lip (sky dreidels follow it). */
+/** Height of a nominal 28 m/s jump x metres past the lip. */
 export function arcY(x, v = 28) {
     const vy = rampSlope(1) * v, t = x / v;
     return RAMP.H + vy * t - GRAV / 2 * t * t;

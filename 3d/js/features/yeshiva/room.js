@@ -211,7 +211,7 @@ function build(rt) {
     add(ih); V.hats = ih;
     // the crowd (ci/yeshiva2, crowd.js): every seat of every table + standing groups — packed, moving, ~8 draw calls
     let rs = 11; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
-    const RIG_SEATS = [[-3.55, -19.3], [-3.55, -21.1], [3.55, -36.3]];          // (the chavrusas + Yossi sit HERE — nobody else)
+    const RIG_SEATS = [[-3.55, -19.3], [-3.55, -21.1], [3.55, -36.3], ...USE_SEATS.map(s => [s.x, s.z])];          // (the chavrusas + Yossi sit HERE — nobody else; + the seats she can take, ci/roomuse)
     V.rigSeats = RIG_SEATS;
     V.plat = { x: PLAT.x + 5, z: PLAT.z };
     const dinSeat = (x, z) => x < X0;
@@ -223,6 +223,7 @@ function build(rt) {
     // ── the cast ──
     cast(rt, V, P);
     hotspots(rt, V, P);
+    useThings(rt, V, P);
     rt.spots.door = { x: 0, z: ZF - 0.7, ry: Math.PI };
     // (ci/yeshiva2: she walked in and appeared 10 m inside, mid-lobby, FACING THE STREET DOOR — not one bochur on screen.
     //  She comes in at the door, facing the hall; the camera starts behind her.)
@@ -449,6 +450,24 @@ function endGuest(rt, V) {
     const mg = rt.byId.mash;
     if (mg && mg.p.obj.visible) mg.stay = { x: G.focus.x + 1.4, z: G.focus.z + 1.0 };     // (he stays with the newcomer)
     V.guestsDone = (V.guestsDone || 0) + 1;
+}
+
+// ── ✋ seats she can take (ci/roomuse): one quiet seat in the back row of the beis medrash (sitting quietly at the
+//    back — nothing else in there is a prop), and two in the dining room when it isn't lunch (at lunch they're taken).
+//    features/usables: one ✋, her pose, friends see her sitting; nothing holy is touched. ──
+const USE_SEATS = [
+    { id: "backrow", x: 6.15, z: -9.1, ry: Math.PI, sz: -8.5, tbl: [5.5, -10] },
+    { id: "dining0", x: -19.65, z: -13.3, ry: Math.PI, sz: -12.7, tbl: [-19.0, -14.2], dining: true },
+    { id: "dining1", x: -18.35, z: -15.1, ry: 0, sz: -15.7, tbl: [-19.0, -14.2], dining: true },
+];
+function useThings(rt, V, P) {
+    const U = ctx.usables;
+    if (!U || !U.attach) return;
+    for (const s of USE_SEATS) {
+        const ti = V.tables.findIndex(([x, z]) => x === s.tbl[0] && z === s.tbl[1]);
+        U.attach(rt, { id: s.id, kind: "sit", what: s.dining ? "dining chair" : "seat", x: s.x, z: s.sz, r: 0.6, seat: { x: s.x, z: s.z, ry: s.ry }, col: ti >= 0 ? "tbl" + ti : null,
+            enabled: () => !(s.dining && P.lunch) });
+    }
 }
 
 // ── hot-spots (✋ lines) ─────────────────────────────────────────────────

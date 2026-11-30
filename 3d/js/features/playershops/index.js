@@ -25,6 +25,7 @@ import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM } from "./room.js";
 import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt } from "./depot.js";
 import * as LOOK from "./look.js";
+import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
 import * as SVR from "./server.js";
 import * as HR from "./hearing.js";
@@ -345,7 +346,7 @@ export const carBoxes = () => S.car.length;
 export function carryIn(id) {
     const sh = S.shops[id];
     if (!sh || !S.car.length) return 0;
-    const room = STOCKROOM - (sh.stock || []).length;
+    const room = stockCap(sh) - (sh.stock || []).length;
     const n = Math.max(0, Math.min(HANDS, S.car.length, room));
     for (let k = 0; k < n; k++) { const b = S.car.shift(); sh.stock.push({ g: b.g, n: b.n, stars: b.stars || 0, day: b.day || today(), ing: !!b.ing }); }
     if (n) { log("carry", { id, n }); saveSoon(); }
@@ -388,7 +389,7 @@ export function shelve(id, k, slot, price) {
 export function unshelve(id, slot) {
     const sh = S.shops[id], x = sh && sh.shelf[slot];
     if (!x) return false;
-    if (sh.stock.length >= STOCKROOM) return false;
+    if (sh.stock.length >= stockCap(sh)) return false;
     sh.stock.push({ g: x.g, n: x.n, stars: x.stars, day: x.day });
     sh.shelf[slot] = null;
     saveSoon();
@@ -516,7 +517,8 @@ async function visitShop(f, x) {
         if (!v || !v.ok) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, "Closed. The sign says 'back in 5 minutes'. It always says that.", 2.6); return; }
         const shelf = new Array(SHELF.slots).fill(null);
         for (const it of v.shelf || []) if (it.s >= 0 && it.s < SHELF.slots && GOODS[it.g]) shelf[it.s] = { g: it.g, n: it.n, price: it.p, stars: it.st, so: !!it.so };
-        return enterShop(f, "shop", { id: f.id, name: v.shop.o || x.name, shopName: v.shop.n, kind: v.shop.k, shelf, thumbs: v.shop.t | 0, at: !!v.shop.at, clerk: !!v.shop.c });
+        const ws = (v.ws || []).filter(b => b && GOODS[b.g]).map(b => ({ s: b.s, g: b.g, n: b.n, p: b.p, st: b.st | 0 }));     // 📦 shops2: her wholesale boxes
+        return enterShop(f, "shop", { id: f.id, name: v.shop.o || x.name, shopName: v.shop.n, kind: v.shop.k, shelf, ws, thumbs: v.shop.t | 0, at: !!v.shop.at, clerk: !!v.shop.c });
     }
     return goIn(f, "visit", x);
 }
@@ -573,7 +575,8 @@ function serverTick() {
 }
 
 // ── the API ──────────────────────────────────────────────────────────────────────────────────────────────────────
-bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR });
+bindRoom({ S, shelve, unshelve, band, bakeDone, release, permitted, today, SVR, ceilingOn, HR, orders: ordersApi, carCap });
+bindOrders({ S, mine, fronts, frontById, carCap, today, log, dirty: id => SVR.dirty(id) });
 bindParty(S);
 HR.bindHearing({ S, today, log });
 bindDepot({ mine, carBoxes, carCap, loadCar });
@@ -587,6 +590,8 @@ ctx.playershops = {
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
     kinds: KINDS,
+    /** 📋 shops2 stage 3: orders from the world (orders.js) */
+    orders: ordersApi,
     /** 🎨🎞️ ci/shops2: how her shop looks + moves (look.js) */
     look: { stats: LOOK.stats, oven: LOOK.oven, till: LOOK.till, shelfPop: LOOK.shelfPop, depotParts: LOOK.depotParts, looks: LOOK.LOOKS, debug: LOOK.lookDebug },
     debug: { S, W, CL, syncClaims, helloNow, SVR, HR, others, visitShop, fronts, landlord, enterShop, depotTalk, DEPOT_STATE, depotSpotAt, waitList, waitTick, capOf, open, release, loadCar, carryIn, shelve, unshelve, bakeDone, band, dayTick, layout, ROOM, today, frontById, SHOP_PARTY, clear() { S.shops = {}; S.car = []; S.home = []; S.day = null; saveSoon(); W.built = ""; return true; } },

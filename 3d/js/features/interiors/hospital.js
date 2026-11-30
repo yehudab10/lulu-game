@@ -211,6 +211,10 @@ export default defineInterior({
         } });
         rt.hot({ id: "fish", spot: "fish", r: 1.3, label: "🐟 Look at the fish tank", action: rt => { tone(700, 0.07, "sine", 0.09, 480); return rt.say("Dr. Gills", FISH(), FISH_S); } });
         rt.hot({ id: "tv", spot: "tv", r: 1.4, label: "📺 Watch the waiting-room TV", action: rt => { tone(280, 0.06, "square", 0.08); return rt.say("Waiting-room TV", TV(), TV_S); } });
+        // ✋ a free waiting-room chair in each row (ci/roomuse — features/usables: sit and wait; the patient + Heshy keep theirs)
+        if (ctx.usables && ctx.usables.attach) ctx.usables.attach(rt, { id: "cooler", kind: "drink", what: "water cooler", label: "💧 A cup from the cooler", x: -2.55, z: -3.85, r: 0.65,
+            onUse: (r, u, s, remote) => { if (!remote && u.used === 1) r.bubble("*glug glug* …the big bottle burps. Everyone in the waiting room looks up.", r.lulu.obj, 2.8); } });
+        if (ctx.usables && ctx.usables.attach) for (const [k, x, z] of [[0, -4.0, 0.55], [1, -6.3, 2.55]]) ctx.usables.attach(rt, { id: "chair" + k, kind: "sit", what: "chair", x, z: z + 0.95, r: 0.6, seat: { x, z: z + 0.05, ry: 0 }, col: "chairs" + k });
 
         // ── ambient life ──
         d.cough = 0;
