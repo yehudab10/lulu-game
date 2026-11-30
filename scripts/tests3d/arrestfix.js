@@ -11,7 +11,7 @@ const ONLINE = process.env.ARREST_ONLINE === "1";
 const PORT = 27000 + ((process.pid + 23) % 20000);
 let relay = null;
 const ONLY = (process.env.ARREST_ONLY || "").split(",").filter(Boolean);
-const DEFAULT = ["car", "reload", "reloadBail", "bump", "loop"];
+const DEFAULT = ["car", "reload", "reloadBail", "covered", "bump", "loop"];
 const want = k => (ONLY.length ? ONLY : DEFAULT).includes(k);
 
 module.exports = {
@@ -187,6 +187,31 @@ async function body(t) {
     });
 
     // ── 2. A BUMP: a patrol sees her hit a walker at speed, no chase on → a chase she can run from, never an arrest ──
+    // ── 2b. COVERED: the plea question closed / covered by another line before she picks (CI: −45, a bribe picked for her)
+    //        → a plain defence, never the bribe or the plea deal: a dismissal costs NOTHING (3 tries: the options are random) ──
+    if (want("covered")) await step("covered", async () => {
+      for (let k = 0; k < 3; k++) {
+        await home();
+        await g(`(${D}.FORCE.verdict = "dismissed", ctx.law.arrest(["JAYWALKING WITH ATTITUDE"], { skipCinematic: true }))`);
+        if (!await talk(CELL, `covered ${k}: the cell`)) return;
+        const c0 = await coins();
+        await t.L(`document.querySelector("#lawCourtBtn").click()`);
+        if (!await t.until(`__lulu3d.state === "lawCourt"`, `covered ${k}: to court`, 30000)) return;
+        // skip the lines up to the plea question, then close it under her (another feature's line would do the same)
+        let first = null;
+        for (let i = 0; i < 400; i++) {
+          const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
+          if (o.length >= 4) { first = o[0]; break; }
+          await t.tap(0); await t.frames(2);
+        }
+        await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
+        if (!await talk(`__lulu3d.state === "footRun"`, `covered ${k}: the trial → out`, /^(?!.*(💰|Plea|plea|[Bb]ribe|costs)).*/)) return;
+        const c1 = await coins();
+        t.check(`covered ${k}: nobody picked → a plain defence, dismissed, costs NOTHING (${c0} → ${c1}; option 1 was "${(first || "").slice(0, 40)}")`, c1 === c0);
+        await t.frames(10);
+      }
+    });
+
     if (want("bump")) await step("bump", async () => {
       await home();
       await g(`(ctx.foot.end("test"), true)`); await t.frames(4);

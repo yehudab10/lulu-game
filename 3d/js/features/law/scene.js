@@ -52,7 +52,8 @@ export async function ask(f, who, text, options, opts = {}) {
     const sp = SPEAKERS[who] || { name: who, emoji: "💬", color: "#555" };
     const i = await dlgChoose(opts.name || sp.name, text, options, { emoji: opts.emoji || sp.emoji, color: sp.color });
     check(f);
-    return Math.max(0, i);
+    // (-1: the question was closed or another feature's line covered it — nobody picked: opts.fallback, never a guess at 0)
+    return i >= 0 ? i : Math.max(0, opts.fallback != null ? opts.fallback : 0);
 }
 
 // ── people ───────────────────────────────────────────────────────────────
