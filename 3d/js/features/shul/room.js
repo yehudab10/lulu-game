@@ -73,7 +73,7 @@ function cast(P) {
         kid({ loop: { cx: BIMAH.x, cz: BIMAH.z, rx: 2.5, rz: 1.9, w: 1.05 } });
         candy(); rebb(2.15, 2.2);
     } else if (k === "friday") {
-        man("gabbai", 7.6, 0.5, 0, { name: "The gabbai", model: "hillelPerson", colors: { Top: "#2B2B30", Bottom: "#2B2B30", Tie: "#1B5E20" }, walker: { x0: 6.95, z0: -2.6, x1: 6.95, z1: 1.9, T: 13 }, collide: false });
+        man("gabbai", 6.95, 0.5, 0, { name: "The gabbai", model: "hillelPerson", colors: { Top: "#2B2B30", Bottom: "#2B2B30", Tie: "#1B5E20" }, walker: { x0: 6.95, z0: -2.6, x1: 6.95, z1: 1.9, T: 13 }, collide: false });
         man("set1", 9.1, -1.4, -Math.PI / 2, { name: "Someone setting up", pose: { talk: true } });
         // (round the kiddush table: its far end runs down the MIDDLE of the 0.35 m gap between the table (z -3.45) and the
         //  counter (z -3.8) — at rz 2.9 it brushed the table's end: shul "nobody stands inside a wall (kid)" — sweep-health;
