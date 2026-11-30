@@ -69,6 +69,8 @@ on("boot", () => {
 });
 hook("titleCamera", (dt, camera) => titleCamera(dt, camera), -1000);
 hook("update", dt => { tendSite(dt); streetVisibility(); }, -90);
+// (on foot the driving update doesn't run: re-check near / far there too, or a house left hidden while she drove away stays hidden when she walks back)
+hook("prerender", () => { if (ctx.state === "footRun") streetVisibility(); });
 hook("hud", dt => { if (!home.ready) tendSite(dt); });
 on("state", ({ from, to }) => {
     if (to === "title") onTitle(from);

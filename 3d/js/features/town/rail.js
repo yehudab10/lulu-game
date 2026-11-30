@@ -119,7 +119,8 @@ export function* buildRail(B) {
     }
     // the trains: each one merged group (a few draw calls), moved every frame
     if (models.town_mw_train) for (const tc of RL.trains || []) {
-        if (tc.weekdays && !weekday()) continue;
+        // (the B is BUILT every day and runs only on a weekday — railAt asks each time: a town built offline on the device's
+        //  date then shared on New York's would otherwise disagree with a friend's about whether it runs)
         const m = new Merger(1e6);
         for (let k = 0; k < tc.cars; k++) m.add(models.town_mw_train, new THREE.Matrix4().makeTranslation(0, 0, (k - (tc.cars - 1) / 2) * CAR_LEN), { Bullet: tc.color });
         const grp = new THREE.Group();
@@ -145,7 +146,7 @@ export function* buildRail(B) {
     }
 }
 // (🌍 online: New York's weekday from the world clock — two players on the platform agree whether the B runs)
-const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
+export const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
 
 function bermGeo(x, za, zb, hb, hd, h) {
     // the two grassy slopes (the top is a ballast slab, the ends are abutments or open)
@@ -196,6 +197,7 @@ export function railProfile(tr) {
 }
 /** 🌍 Where train tr is at world time t (s): { on (running), z, v, dwell } — the same on every screen. */
 export function railAt(tr, t, o = {}) {
+    if (tr.cfg && tr.cfg.weekdays && !weekday()) { o.on = false; return o; }       // (the B: weekdays only)
     const R = tr.prof || (tr.prof = railProfile(tr)), ph = ((t + R.off) % R.P + R.P) % R.P;
     o.on = ph < R.dur;
     if (!o.on) return o;
@@ -204,12 +206,30 @@ export function railAt(tr, t, o = {}) {
     return o;
 }
 const _ra = {};
+/** The clock the trains run on (s): the world clock online, the device's clock otherwise. */
+let OFFLINE_SKIP = 0;
+export const railNow = () => (shared() ? clock() : Date.now() / 1000 + OFFLINE_SKIP);
+/** Tests: move the OFFLINE timetable on by `sec` (the world clock online is nobody's to move). */
+export function railSkip(sec) { OFFLINE_SKIP += +sec || 0; return OFFLINE_SKIP; }
+/** Seconds until train tr next stands at the station at local z (0 while it's there), at time t. */
+export function railEta(tr, zc, t) {
+    const R = tr.prof || (tr.prof = railProfile(tr));
+    let i0 = -1;
+    for (let i = 0; i < R.zs.length; i++) if (R.st[i] === 1 && Math.abs(R.zs[i] - zc) < 0.8) { i0 = i; break; }
+    if (i0 < 0) return Infinity;
+    let i1 = i0; while (i1 + 1 < R.zs.length && R.st[i1 + 1] === 1) i1++;
+    const ph = ((t + R.off) % R.P + R.P) % R.P, a = i0 * DT, b = (i1 + 1) * DT;
+    if (ph >= a && ph < b) return 0;
+    return ((a - ph) % R.P + R.P) % R.P;
+}
 
 /** Per frame: run the trains. listen(x, z) → the camera / Lulu (world); hooks: { onPass(train), onStop(train, station) }. */
 export function tickRail(T, dt, cam, hooks = {}) {
     if (!T.trains.length) return;
     const cl = toLocal(cam.x, cam.z, {}), _w = {};
-    const sh = shared(), now = sh ? clock() : 0;
+    // (🚇 the timetable runs everywhere — online the world clock, offline the device's own: features/useit's station boards
+    //  and the ride to the next station read the same clock through railNow(); the old free-running branch below is unused)
+    const sh = true, now = railNow();
     let loud = 0;
     for (const tr of T.trains) {
         const dir = tr.cfg.dir;
