@@ -16,8 +16,8 @@ import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
 
 export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55, deep: 12, side: 3.6,
-    lit: "#5a3d1e", dark: "#17120e" };       // (the doorway behind an open door: a shop that's OPEN glows a dim warm, else dark)
-const LIT = new THREE.Color(DOORS.lit), DARK = new THREE.Color(DOORS.dark);
+    lit: "#5a3d1e", dark: "#17120e", lobby: "#9fb2b8" };   // (…a sliding entrance: a bright lobby behind)       // (the doorway behind an open door: a shop that's OPEN glows a dim warm, else dark)
+const LIT = new THREE.Color(DOORS.lit), DARK = new THREE.Color(DOORS.dark), LOBBY = new THREE.Color(DOORS.lobby);
 const D = { live: new Map(), log: [] };      // index → { t, target, until, door }
 const _m = new THREE.Matrix4();
 const lg = (ev, d = {}) => { D.log.push(Object.assign({ ev, t: +(ctx.time || 0).toFixed(2) }, d)); if (D.log.length > 40) D.log.shift(); emit("doors:" + ev, d); };
@@ -39,7 +39,8 @@ function sound(door) {
     const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos), w = wpos(door);
     if (!me || Math.hypot(w.x - me.x, w.z - me.z) > 25) return;
     try {
-        if (/Glass/.test(door.mat)) { tone(1760, 0.5, "sine", 0.05); tone(2350, 0.45, "sine", 0.035, 0, 0.08); }        // (a shop bell)
+        if (door.kind === "slide") { tone(520, 0.35, "sine", 0.03, 380); tone(880, 0.12, "sine", 0.025, 0, 0.02); }      // (a whoosh + a soft chime)
+        else if (/Glass/.test(door.mat)) { tone(1760, 0.5, "sine", 0.05); tone(2350, 0.45, "sine", 0.035, 0, 0.08); }        // (a shop bell)
         else if (door.kind === "roll") tone(140, 0.7, "sawtooth", 0.02, 220);
         else { tone(240, 0.28, "sawtooth", 0.022, 170); tone(200, 0.22, "sawtooth", 0.018, 290, 0.22); }                // (a creak)
     } catch (e) { /* no audio */ }
@@ -78,7 +79,7 @@ function tint(door) {
     const pl = door.plate; if (!pl) return;
     let open = true;
     try { const f = frontAt(door); if (f) open = f.state === "open" || f.state === "claimed"; } catch (e) { /* no storefronts */ }
-    pl.mesh.setColorAt(pl.i, open ? LIT : DARK); if (pl.mesh.instanceColor) pl.mesh.instanceColor.needsUpdate = true;
+    pl.mesh.setColorAt(pl.i, door.kind === "slide" ? LOBBY : open ? LIT : DARK); if (pl.mesh.instanceColor) pl.mesh.instanceColor.needsUpdate = true;
 }
 /** A shut shop's door rattles in its frame (and stays shut): ✋ at a CLOSED storefront. x, z: world, near the door. */
 export function rattleDoor(x, z) {
