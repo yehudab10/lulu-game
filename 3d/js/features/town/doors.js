@@ -15,7 +15,7 @@ import { doorMatrix } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
 
-export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55,
+export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55, deep: 12, side: 3.6,
     lit: "#5a3d1e", dark: "#17120e" };       // (the doorway behind an open door: a shop that's OPEN glows a dim warm, else dark)
 const LIT = new THREE.Color(DOORS.lit), DARK = new THREE.Color(DOORS.dark);
 const D = { live: new Map(), log: [] };      // index → { t, target, until, door }
@@ -115,17 +115,44 @@ hook("hud", dt => {
 });
 
 // ── who opens doors ──
-// she walks into a building through its doorway (foot's no-cut walk-in) / ✋ into one: the door she's at
-on("doors:walkIn", () => { D.inT = ctx.time; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in", p); } });
-on("interior:enter", () => { if (ctx.time - (D.inT || -9) < 1) return; const p = ctx.foot && ctx.foot.pos; if (p) { const i = nearestDoor(p.x, p.z, 6); if (i >= 0) openDoor(i, true, "in", p); } });
-// she comes back out: the door opens and shuts behind her (checked on the next frame, once foot has put her on the step)
+// she walks into a building through its doorway (foot's no-cut walk-in) / ✋ into one: the door IN FRONT of her — a
+// civic portico's door stands ~9 m behind its ✋ (steps, columns), a shop's ~3 m to one side: the door that lines up
+// with where she faces (small sideways offset, any depth to 12 m) wins over a nearer neighbour's
+function doorFor(x, z, nx, nz) {
+    const L = doorsHere();
+    if (!L) return -1;
+    if (nx == null) return nearestDoor(x, z, 6);
+    const p = toLocal(x, z, {}), q = toLocal(x - nx, z - nz, {}), ix = q.x - p.x, iz = q.z - p.z;      // (inward, town metres)
+    let best = -1, bs = 1e9;
+    for (let i = 0; i < L.length; i++) {
+        const dx = L[i].x - p.x, dz = L[i].z - p.z, dep = dx * ix + dz * iz, lat = Math.abs(dx * iz - dz * ix);
+        if (dep < -1.5 || dep > DOORS.deep || lat > DOORS.side + L[i].w / 2) continue;
+        const sc = lat * 2 + Math.abs(dep);
+        if (sc < bs) { bs = sc; best = i; }
+    }
+    return best >= 0 ? best : nearestDoor(x, z, 6);
+}
+function goingIn() {
+    const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, p = ctx.foot && ctx.foot.pos;
+    if (!p) return;
+    const W = F && F.walkInAt, i = W ? doorFor(W.x, W.z, W.nx, W.nz) : doorFor(p.x, p.z);
+    if (i < 0) return;
+    D.lastIn = { i, town: ctx.town && ctx.town.id };
+    openDoor(i, true, "in", p);
+}
+on("doors:walkIn", () => { D.inT = ctx.time; goingIn(); });
+on("interior:enter", () => { if (ctx.time - (D.inT || -9) < 1) return; goingIn(); });
+// she comes back out: the same door opens and shuts behind her (checked on the next frame, once foot has put her on the step)
 on("interior:exit", () => { D.outAt = ctx.time; });
 hook("hud", () => {
     if (D.outAt == null) return;
     if (ctx.time - D.outAt > 3) { D.outAt = null; return; }
     if (!(ctx.foot && ctx.foot.active && ctx.state === "footRun")) return;
     D.outAt = null;
-    const p = ctx.foot.pos, i = p ? nearestDoor(p.x, p.z, 6) : -1;
+    const p = ctx.foot.pos, last = D.lastIn; D.lastIn = null;
+    let i = last && ctx.town && last.town === ctx.town.id ? last.i : -1;
+    if (i >= 0 && p) { const w = wpos(doorsHere()[i] || {}); if (!isFinite(w.x) || Math.hypot(w.x - p.x, w.z - p.z) > DOORS.deep + 2) i = -1; }
+    if (i < 0 && p) i = nearestDoor(p.x, p.z, 6);
     if (i >= 0) openDoor(i, true, "out", p);
 });
 // another player opened one

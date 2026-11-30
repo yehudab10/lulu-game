@@ -21,7 +21,7 @@ import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetC
 import { buildRail, RAIL_MODELS } from "./rail.js";
 import { buildBoulevards, buildStrip, buildSkyline, buildBarricades, wholeBlock, LANDMARK_MODELS } from "./landmarks.js";
 /** 🚪 The buildings whose door panels MOVE (ci/realdoors — rolled out a building type at a time). */
-export const DOOR_KEYS = new Set(["town_mw_store"]);
+export const DOOR_KEYS = new Set(["town_mw_store", "town_mw_shul", "town_yeshiva", "cityhall_hall", "yeshiva_hall", "yeshiva_wing"]);
 const DOORS_OFF = typeof location !== "undefined" && /[?&]doors=0\b/.test(location.search || "");   // (?doors=0: today's still doors)
 
 const UP = new THREE.Vector3(0, 1, 0);
