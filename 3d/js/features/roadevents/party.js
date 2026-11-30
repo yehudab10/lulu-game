@@ -83,7 +83,8 @@ export function smallsAt(k, PL = planNow()) {
     if (!PL) return out;
     const A = PL.activity || {}, sp = PL.road.span, ck = PL.chunk(k);
     const s0 = k * CH;
-    if (s0 + CH < Math.max(240, sp.s0 - 300) || s0 > sp.s1) return out;
+    // (a race / a trip starts past its grid; the world road + Free Roam have no start — ci/looproad: below metre 0 too)
+    if (s0 + CH < (sp.s0 < 0 ? -Infinity : Math.max(240, sp.s0 - 300)) || s0 > sp.s1) return out;
     const big = PL.road.slot(k);
     const clear = s => !big || Math.abs(s - big.s) > 70;
     const r = PL.rng("re:" + ck);
