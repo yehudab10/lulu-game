@@ -95,3 +95,51 @@ stiff Lulu, on purpose:
   18 m, every 4th from 40 m, not at all off screen) and drop their shadow past 30 m.
 - **`?look=0`** — the kill switch: today's Lulu and today's car everywhere.
 - **The 74 townspeople** — still today's figures; the next step is the generator change in `lib_people.py` for near people.
+
+## Still static after ci/roomuse + ci/useit (re-checked 2026-11-30) — the prop batches' work list
+Indoor usables (fridge, oven, drawers, blinds, lamps…: `usables/index.js` + `homes/usables-house.js`), safe doors, the
+player-shop shutter / oven / till, swings, the see-saw, Dina's bike, the stone skip and the hoop now animate. What still
+pops or stands still (file:line where it happens → the small fix, ≤ 0.5 s, `ctx.anim`):
+
+| batch | thing | where | fix |
+|---|---|---|---|
+| 1 doors | building / shop doors on ENTER (and the locked rattle) | foot/index.js 1923–1950, 1662 | `ctx.anim.hinge` ~1.6 rad 0.35 s · `shake` when locked |
+| 1 doors | a house's front door (answer, ring, try, sneak in / out) | homes/index.js ~280–331 | hinge open 0.4 s, closed after |
+| 1 doors | car door on get in / out | foot/index.js 424–452, ~249 / 966 | a door slab out ~1.1 rad + back, 0.3 s each |
+| 1 doors | the bus door (riders blink in / out) | useit/busstop.js 128 / 140, rides/bus.js 131 | slide / fold 0.3 s |
+| 2 barriers | the impound gate (the car just appears at the kerb) | impound/index.js 172–186 | gate swings / slides 0.5 s first |
+| 2 barriers | toll arms (paid lanes never move; the repair crew's arm pops in) | roadevents/toll.js 107, 197–199 | lift 0 → −1.35 rad 0.4 s; lower on repair |
+| 2 barriers | the home garage door (MY CARS) | shops/home.js 18–29, world/home.js | roll up (scale.y) 0.5 s |
+| 3 street | mailbox flap · newsbox lid · trash can · payphone | useit/street.js 44–66 | hinge / pulse / shake |
+| 3 street | parking meter head grey → green | useit/meters.js 69, 93–95 | pulse + colour ease 0.3 s |
+| 3 street | ATM screen pops on · fountain stream toggles | useit/town.js 42–61 · useit/fountain.js 70 | fade · scale.y 0 → 1 0.2 s |
+| 3 street | flags, awnings, laundry | (none move) | a sin sway, instanced where many |
+| 3 street | the storefront OPEN / CLOSED card (a UV swap) | storefronts/index.js 199–215 | a 0.25 s flip |
+| 4 car | fuel pump / EV charger (static) | fuel/index.js 108, fuel/charge.js 100–114 | pulse on start + a lamp pulse while filling |
+| 4 car | brake lights pop · no indicators · the car wash's dirt goes at once | car.js 310, party/remote.js 321 · carcare/index.js 303 | emissive ease 0.1 s · dirt fades 0.5 s |
+| 4 car | suspension dip on get in · the trunk (none) | — | a 0.2 s dip · later |
+| 5 rooms | sitting snaps onto the seat | usables/index.js 165–175 | a 0.25 s lerp (ci/roomuse's file — offer it to them) |
+
+Lower priority / unsure: the binoculars' scope, the hotwire (a DOM slider), carcare's DIY dents (check `carcare/look.js`),
+public-room coolers (motion: null).
+
+### Done (ci/animate, 2026-11-30 — `features/props`, `ctx.anim`; test `props` + checks in `impound`)
+- toll arms: an open lane's lifts as she drives up + comes down behind her; the repair crew's new arm swings down (toll.js)
+- the impound gate rolls open for a PAID release + shuts behind her (breakin.js › rollGate; the break-in already slid it)
+- the parking meter's head pops as the coin drops, grey → green eased (`ctx.anim.pulseAt` — one instance of an InstancedMesh)
+- the mailbox / newsbox / bin / payphone wobble when used (`ctx.streets.jiggle` — streets' own prop matrix, exactly back)
+- the fountain's water arcs out of the spout + falls back (it blinked)
+- city hall's two flags are cloth and wave (`props/flags.js`; the hall model no longer bakes the boxes)
+- the storefront OPEN / CLOSED card flips round when the hour turns (near ones; far = the plain swap)
+- the kerb EV charger's lamp breathes while she charges; brake lights ease (~0.1 s, hers + friends'); the car wash
+  fades the grime off under the foam (~1 s)
+- building doors: `ctx.anim.door` (a wall overlay) was tried + switched off (facades differ too much) — the real doors are
+  the DOORS agent's (ci/realdoors: the town kit keeps door panels as their own instanced meshes)
+
+- the car's springs take her weight as she hops in (`ctx.car.settle`, car.js); the ATM screen switches on like an old CRT
+
+### Still to do (each needs a MODEL part first — no separate object to move today)
+car doors on get in / out (her convertible has no door part: she hops over the side — `assets_lulu.py` would need a
+`Door_L` in all four builds), the bus door (rides' bus: one baked "doors" box), the home garage door (world/home.js has no
+door mesh), gas pumps (no nozzle / hose), house front doors (ci/realdoors). Smaller: the binoculars, indicators, the room
+seat lerp (ci/roomuse's file — offered).

@@ -232,19 +232,29 @@ async function town(t) {
   I = await info(t);
   console.log("   life after the puddle drive", JSON.stringify({ carSplashes: I.carSplashes, soaked: I.soaked, puddles: I.puddles }));
   // ram parked cars, again and again (a kid would): the shoved car stays out of the houses and the lanes clear of nonsense
+  // (the town's own frame: PL.world — a town attached at its interchange is ROTATED, so ORIGIN + local aimed her car beside
+  //  the parked one after a real drive-in from home: 0 m moved on every try; the test-start stand-alone town has ROT 0)
   const DD = "ctx.town.debug";
+  // (behind the wheel first: an earlier step can leave her on foot — her car wrecked by the rams, or out at a puddle — and
+  //  then every "ram" only moved a car she wasn't driving: 0 m on CI, st footRun on all 8 tries)
+  if (await g(`ctx.foot.active || L3.state !== "playing"`)) {
+    await g(`(ctx.foot.active && ctx.foot.end("test"), L3.state !== "playing" ? L3.setState("playing") : 0, ctx.G.hearts = ctx.G.maxHearts || ctx.G.hearts, true)`);
+    await t.frames(10);
+  }
   const ram = await g(`(() => { const T = ${DD}.S.T, O = ${DD}.PL.ORIGIN, car = ctx.car; let best = null, bd = 1e9;
-      for (const p of T.pcars) { if (p.gone || p.live || ${DD}.PL.OCCLUDERS.some(r => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5)) continue; const d = Math.hypot(O.x + p.x - car.pos.x, O.z + p.z - car.pos.z); if (d > 8 && d < bd) { bd = d; best = p; } }
+      for (const p of T.pcars) { if (p.gone || p.live || ${DD}.PL.OCCLUDERS.some(r => p.x > r.x0 - 1.5 && p.x < r.x1 + 1.5 && p.z > r.z0 - 1.5 && p.z < r.z1 + 1.5)) continue; const w = ${DD}.PL.world(p.x, p.z, {}), d = Math.hypot(w.x - car.pos.x, w.z - car.pos.z); if (d > 8 && d < bd) { bd = d; best = p; } }
       window.__pc = best; return best ? { x0: best.x, z0: best.z } : null; })()`);
   t.check("a parked car to ram", !!ram);
   let bumpLog = [];
+  await t.L(`import("./js/core/ctx.js").then(m => { window.__crash = []; m.on("crash", e => { if (window.__crash.length < 30) window.__crash.push([+(e.impact || 0).toFixed(1), e.kind, !!(e.collider && e.collider.onHit)]); }); return true; })`);
   if (ram) {
     for (let i = 0; i < 8; i++) {
-      await tp(t, `(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = { x: O.x + p.x, z: O.z + p.z }, n = r.nearest(P.x, P.z, ctx.car.s, {});
+      await tp(t, `(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, r = ctx.world.road, P = ${DD}.PL.world(p.x, p.z, {}), n = r.nearest(P.x, P.z, ctx.car.s, {});
           const q = r.point(n.s, 0, {}), dx = P.x - q.x, dz = P.z - q.z, L = Math.hypot(dx, dz) || 1, h = Math.atan2(dx, dz), back = Math.max(0, L - 6);
           ctx.car.place(q.x + dx / L * back * 0.3, q.z + dz / L * back * 0.3, h); ctx.car.vx = Math.sin(h) * 9; ctx.car.vz = Math.cos(h) * 9; ctx.car.vF = 9; ctx.car.s = n.s; ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+      await g(`(ctx.G.hearts = ctx.G.maxHearts || ctx.G.hearts, true)`);      // (eight rams wreck a car: keep her driving)
       await t.hold(7, 1); await t.frames(30); await t.hold(7, 0); await t.hold(6, 1); await t.frames(15); await t.hold(6, 0);
-      bumpLog.push(await g(`(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN; return { x: +(p.x).toFixed(1), z: +(p.z).toFixed(1), live: !!p.live }; })()`));
+      bumpLog.push(await g(`(() => { const p = window.__pc, w = ${DD}.PL.world(p.x, p.z, {}), c = ctx.car; return { x: +(p.x).toFixed(1), z: +(p.z).toFixed(1), live: !!p.live, gap: +Math.hypot(w.x - c.pos.x, w.z - c.pos.z).toFixed(1), v: +Math.hypot(c.vx, c.vz).toFixed(1), st: ctx.state, pk: !!${DD}.PK.T, pkT: ${DD}.PK.T === ${DD}.S.T, crash: (window.__crash || []).splice(0) }; })()`));
     }
     const pc = await g(`(() => { const p = window.__pc, O = ${DD}.PL.ORIGIN, PL = ${DD}.PL; const inBlock = PL.OCCLUDERS.some(r => p.x > r.x0 - 0.5 && p.x < r.x1 + 0.5 && p.z > r.z0 - 0.5 && p.z < r.z1 + 0.5);
         return { moved: +Math.hypot(p.x - ${ram.x0}, p.z - ${ram.z0}).toFixed(1), inBlock, alarms: ctx.life.info().alarm.alarms }; })()`);
@@ -287,7 +297,14 @@ async function town(t) {
       await g(`(() => { for (const f of ctx.life.debug.PG.live) if (f.kind === "ground") f.cool = 0; return ${D}.scatter("ground"); })()`);
       await t.frames(60);
       await t.shot("pigeons-up");
-      await standAt(t, fl.x + fl.ux / ul * 28, fl.z + fl.uz / ul * 28, { x: fl.x, z: fl.z, pitch: -0.1 });     // (she walks on: they come back)
+      // (she walks on: they come back) — 28 m on along the street, or the nearest distance that is still open ground: past a
+      //  T-junction the street's direction runs on into a block of houses, and a teleport there put her (+ the camera)
+      //  INSIDE block@38,38 for the rest of the step — somewhere she can't walk to — QA's "no in-wall / inside glitch"
+      const on = await g(`(() => { const PL = ctx.town.plan, fl = ${JSON.stringify(fl)}, ul = ${ul};
+          for (const k of [28, -28, 24, -24, 20, -20, 16, -16, 12, -12]) { const x = fl.x + fl.ux / ul * k, z = fl.z + fl.uz / ul * k, q = PL.local(x, z, {});
+            if (!PL.OCCLUDERS.some(r => q.x > r.x0 - 1 && q.x < r.x1 + 1 && q.z > r.z0 - 1 && q.z < r.z1 + 1)) return { x, z, k }; }
+          return null; })()`);
+      await standAt(t, on ? on.x : fl.x + fl.ux / ul * 28, on ? on.z : fl.z + fl.uz / ul * 28, { x: fl.x, z: fl.z, pitch: -0.1 });
       await t.frames(330);
       const hit = await t.L(`(window.__pgOn = false, window.__pgHit)`);
       t.check("scattered pavement pigeons circle + come back without flying through the houses", hit.n === 0 && hit.frames > 100, JSON.stringify(hit));

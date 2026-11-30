@@ -210,6 +210,8 @@ const SRC = String.raw`
       const look = ctx.camera.getWorldDirection(Q._dir || (Q._dir = camP.clone()));
       if (f % Q.opts.flatEvery === 0 && !cov.length && !soft && look.y > -0.55) {      // (looking straight down at a lot / a lawn is flat on purpose)
         const fl = flatFrame();
+        // (the first flat frame of a segment is kept as a picture: W.check writes it to smoke-shots/ when the check fails)
+        if (fl && fl.sd < Q.opts.flatStd && !Q.flatShot) try { Q.flatShot = { f, url: ctx.renderer.domElement.toDataURL("image/png"), sinceCut: f - Q.cutF, sinceState: f - Q.stateChangeF, town: ctx.town && ctx.town.active ? ctx.town.id : null }; } catch (e) { }
         if (fl && fl.sd < Q.opts.flatStd) flag("flat", "the picture is one flat colour (mean " + fl.m + ", sd " + fl.sd + ") cam " + JSON.stringify(P(camP)) + " look " + JSON.stringify([+look.x.toFixed(2), +look.y.toFixed(2), +look.z.toFixed(2)]) +
           " (paused " + !!ctx.paused + ", body." + [...document.body.classList].filter(c => /open|paused|view|card/.test(c)).join(".") + ", screen " + !!(L3.H && L3.H.screenOpen && L3.H.screenOpen()) + ", foot " + (F ? F.phase : "-") + ", cam mode " + (ctx.cam && ctx.cam.mode) + (foot ? ", Lulu " + JSON.stringify(P(foot)) : "") + ")", "flat");
       }
@@ -248,8 +250,8 @@ module.exports = {
   // (+ the device clock pinned to a Wednesday noon: on a real Friday afternoon Ima's door ask turns a home start into the
   //  Erev Shabbos Rush, which ends at Bubbe's — a sweep's route must not depend on the day it runs)
   async install(t) { const r = await t.L(SRC); await t.L(`(__lulu3d.ctx.shabbos && __lulu3d.ctx.shabbos.debug && __lulu3d.ctx.shabbos.debug.date("2026-11-18T12:00"), true)`); return r; },
-  async reset(t) { return t.L(`(window.__qa.issues = [], window.__qa.counts = {}, window.__qa.ep = {}, window.__qa.last = null, window.__qa.overlayF = window.__qa.noCtl = window.__qa.hidF = window.__qa.insideF = 0, window.__qa.stateSince = __lulu3d.ctx.time, true)`); },
-  async report(t) { return t.L(`({ issues: window.__qa.issues.map(i => ({ kind: i.kind, f: i.f, t: i.t, state: i.state, msg: i.msg, n: i.n })), counts: window.__qa.counts })`); },
+  async reset(t) { return t.L(`(window.__qa.issues = [], window.__qa.counts = {}, window.__qa.ep = {}, window.__qa.last = null, window.__qa.flatShot = null, window.__qa.overlayF = window.__qa.noCtl = window.__qa.hidF = window.__qa.insideF = 0, window.__qa.stateSince = __lulu3d.ctx.time, true)`); },
+  async report(t) { return t.L(`({ issues: window.__qa.issues.map(i => ({ kind: i.kind, f: i.f, t: i.t, state: i.state, msg: i.msg, n: i.n })), counts: window.__qa.counts, flatShot: window.__qa.flatShot })`); },
   /** Ignore a known, explained case: kind + a regex source on the message. */
   async allow(t, kind, re) { return t.L(`(window.__qa.allow.push({ kind: ${JSON.stringify(kind)}, re: new RegExp(${JSON.stringify(re)}) }), true)`); },
   /** The test itself just moved her / the car (a debug teleport): that's a declared cut, not a glitch. */
@@ -262,7 +264,13 @@ module.exports = {
       const its = r.issues.filter(i => i.kind === k);
       if (!its.length) continue;
       ok = false;
-      t.check(`${label}: no ${k} glitch`, false, its.slice(0, 4).map(i => `f${i.f} ${i.state}: ${i.msg}${i.n > 1 ? " ×" + i.n : ""}`).join(" | "));
+      let pic = "";
+      if (k === "flat" && r.flatShot && r.flatShot.url) try {
+        const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "..", "..", "smoke-shots"), file = `flat-${String(label).replace(/\W+/g, "_")}-f${r.flatShot.f}.png`;
+        fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, file), Buffer.from(r.flatShot.url.split(",")[1], "base64"));
+        pic = ` (picture: smoke-shots/${file}; ${r.flatShot.sinceCut} frames after a cut, ${r.flatShot.sinceState} after a state change, town ${r.flatShot.town})`;
+      } catch (e) { }
+      t.check(`${label}: no ${k} glitch`, false, its.slice(0, 4).map(i => `f${i.f} ${i.state}: ${i.msg}${i.n > 1 ? " ×" + i.n : ""}`).join(" | ") + pic);
     }
     if (ok) t.check(`${label}: the watchdog saw nothing wrong`, true);
     return ok;

@@ -15,7 +15,9 @@ import { depotBuild, depotDoorTick, DEPOT_COLS } from "./look.js";
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const who = { emoji: DEPOT.emoji, color: "#795548" };
 /** Where the stand is in a course's frame (local X, Z): past the booth, on the lot. */
-const AT = { x: COURSE.booth.x + 4.2, z: COURSE.booth.z + 0.6 };
+// (+3.2, not +4.2: the warehouse's back wall — DEPOT_COLS x 4.25 — then stands at d ≈ 31.6, on the lot, clear of the rest
+//  area's drive lane that ends at d ≈ 30.5; at +4.2 its wall circles stood on that lane — exits "rest area's lanes")
+const AT = { x: COURSE.booth.x + 3.2, z: COURSE.booth.z + 0.6 };
 const D = { list: [], near: null, busy: false, group: null, at: null };
 let API = null;
 export function bindDepot(api) { API = api; }
@@ -114,3 +116,6 @@ async function talk() {
 export { D as DEPOT_STATE, talk as depotTalk };
 /** (tests) where the ✋ stands at the depot she's near → { x, z } | null */
 export const depotSpotAt = () => (D.at ? spotOf(D.at) : null);
+
+/** (tests: where the depot stands in its course frame) */
+export const depotDebug = { AT, D };

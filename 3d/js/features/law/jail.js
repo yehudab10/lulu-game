@@ -458,6 +458,7 @@ function hire(tier, fee) {
     goCourt(tier);
 }
 function goCourt(tier) {
+    if (!st || !st.j) return;          // (a press on a card that's already gone — the court clock got there first)
     H.hideScreen();
     st.cellDone = true;
     setState("lawCourt", { charges: st.j.charges, lawyer: tier, sResume: st.sResume });
@@ -868,7 +869,10 @@ registerState("lawExit", {
             if (wait && !xst.waitShown) { xst.waitShown = true; UI.caption("🔗 Waiting for " + wait + "…", "you walk out together"); }
             if (!xst.out && !wait && ctx.civic.ready()) { townOut(); return; }      // (she's out: this state is gone — xst too)
             if (!xst.out && !xst.held) { xst.held = true; jailShow(); J.me.obj.visible = false; UI.caption("🗂️ Processing your release…", "forms in triplicate · then you're out the front door"); }
-            if (xst && !xst.out && xst.t > 40) { xst.town = false; ctx.civic.clear(); xflow = runFlow(f => exitScript(f, xst.data)); }   // (no town after all: the old way)
+            // (ci/arrestfix: a slow phone still building the town she was taken to — finish it now, under the "processing"
+            //  card, rather than giving up on it: the highway is never where a town arrest walks out)
+            if (xst && !xst.out && xst.t > 12 && !xst.forced) { xst.forced = true; for (let i = 0; i < 400 && !ctx.civic.ready(); i++) ctx.civic.tick(); }
+            if (xst && !xst.out && xst.t > 40) { console.warn("[law] walk-out: the place never got ready — the old way", ctx.civic.place); emit("places:fallback", { why: "notReady", place: ctx.civic.place }); xst.town = false; ctx.civic.clear(); xflow = runFlow(f => exitScript(f, xst.data)); }   // (no building after all: the old way)
             return;
         }
         if (xflow) xflow.tick(dt, P);
@@ -885,7 +889,7 @@ function townOut() {
     const d = xst.data, drive = d.dest === "drive";
     UI.caption("");
     const ok = walkOutOf(d.kind === "court" ? "court" : "precinct", { car: drive, banner: d.caption, reason: d.footReason || "copWalk", line: (!drive && d.note) || "", side: doorSide() });
-    if (!ok) { xst.town = false; ctx.civic.clear(); xflow = runFlow(f => exitScript(f, d)); }
+    if (!ok) { console.warn("[law] walk-out failed — the old way", ctx.civic.place); emit("places:fallback", { why: "walkOut", place: ctx.civic.place }); xst.town = false; ctx.civic.clear(); xflow = runFlow(f => exitScript(f, d)); }
 }
 async function exitScript(f, data) {
     try { await ensureModels(["lawStation", "copPerson"]); } catch (e) { /* ok */ }
