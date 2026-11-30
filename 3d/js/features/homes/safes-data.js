@@ -10,7 +10,13 @@
 // Nothing holy is a prop or a clue; the families stay likeable — Lulu is a cartoon cat-burglar.
 
 export const SAFE = {
-    chance: 0.14, perPerson: 0.05, maxChance: 0.32,     // a door's odds of a safe: 14 % a couple · +5 % a person · ≤ 32 %
+    // a door's odds of a safe: 26 % a couple · +5 % a person · ≤ 50 % (ci/safefind, the owner 2026-11-30: "Where are safes? I
+    //  couldn't find any" — was 14 % / ≤ 32 %: 4 of 30 houses walked, none of 15 in Midwood). The day caps below are unchanged,
+    //  so earnings don't move — only FINDING one stopped being luck.
+    chance: 0.26, perPerson: 0.05, maxChance: 0.5,
+    // …and never a block without one: the town's doors in their street order, in runs of ≤ `run` (a gap over `gap` m starts a
+    //  new run) — a run whose doors all rolled "no" gives its safe to one of them (seeded: the same door on every screen)
+    block: { run: 6, gap: 30 },
     // (the owner 2026-11-29, "more generous": 4 a day, each again after 3 days, 120–320 — still a score, not a salary)
     cash: { min: 120, max: 320, base: 120, perPerson: 45, jitter: 25 },   // per safe, by how many live there (2 → ~120, 4 → ~210, 6 → ~300)
     dayCap: 4,                                          // safes opened a REAL day
@@ -145,3 +151,30 @@ export const SNOOP = {
     none: ["🔎 She snoops around the front… a rake, a lost shoe, a very judgmental cat.", "🔎 Nothing out here today but a recycling bin full of seltzer bottles."],
     seen: "\"Can I HELP you?\" — someone at the window. She studies the hedges intently.",
 };
+
+// ── ci/safefind: making a safe HOUSE findable (the hunt for the CODE is the game) ─────────────────────────────────────
+/** An empty peek points at the nearest house that HAS one (her bubble, after the funny find) + a lead in 📱 Notes.
+ *  {name} the family · {num} {street} the address · {who} who in that family brags about it. */
+export const LEAD = {
+    say: ["…no safe. The {name}s at {num} {street} got one though — {who} won't stop talking about it.",
+        "…no safe here. But the {name}s, {num} {street}? {who} showed the WHOLE shul their new safe.",
+        "…nothing. Meanwhile the {name}s at {num} {street} put in a safe — {who} tells everyone. EVERYONE."],
+    who: { mom: "Mrs. {name}", dad: "Mr. {name}", bubbe: "Bubbe {name}", zeidy: "Zeidy {name}", boy: "their boy", girl: "their girl" },
+    note: "🔎 A lead: the {name}s, {num} {street} — a safe? (heard at the {from}s')",
+    // a neighbour's 💬 SAY HI with no safe of hers in the works: now and then names a real safe house close by
+    neigh: ["The {name}s at {num}? They got a SAFE. Shmira Safes. The van was here a WEEK.", "You know the {name}s, {num} {street}? New safe. Mrs. {name} keeps saying \"don't tell anyone\" — to everyone.",
+        "Between us: the {name}s at {num} have a safe. The installer parked on my lawn."],
+    neighNote: "🔎 A lead: the {name}s, {num} {street} — a safe (a neighbour says)",
+    neighChance: 0.5,                                    // a SAY HI near a lead-able safe house (≤ 70 m): this often, once a real day a house
+    neighR: 70,
+};
+/** The little sticker by the front door of every safe house (seeded: the same doors on every screen). */
+export const STICKER = { line1: "SHMIRA SAFES", line2: "protected — mostly", w: 0.24, h: 0.15, y: 1.32, side: 0.62, out: 0.07 };
+/** The Shmira Safes van, now and then at a safe house's kerb (a ctx.repairs scene: the same on every screen — world clock). */
+export const VAN = { slotMin: 12, chance: 0.6, stay: 150,
+    lines: { arrive: ["Shmira Safes! Your safe is ready, Mrs. {n}!", "Delivery for the {n}s — one safe, VERY heavy, VERY discreet."],
+        work: ["Don't use the anniversary. Everyone uses the anniversary.", "*thunk* …it's in. Pick a code NOBODY knows.", "Shmira Safes: protected — mostly."],
+        again: ["Again?!"], done: ["Enjoy your safe! Tell NO ONE.", "All set. Shmira Safes — we're very discreet. *honks*"] } };
+/** The warm first time: the first house she sneaks into (solo, before she's ever found a safe) has one, with the easy route —
+ *  the fridge calendar's anniversary + "the safe = our anniversary" somewhere in the house. Her one bubble once inside: */
+export const WARM = { line: "*a Shmira Safes sticker by the door…* …so there's a SAFE in here somewhere. 🔎", wait: 2.2 };
