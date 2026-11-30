@@ -14,28 +14,10 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
-<<<<<<< HEAD
     // ── 2026-11-30 ──
     { id: "safes-easier", date: "2026-11-30", kind: "big", emoji: "🔐", title: "Safes are easier to spot",
         text: "Look for the little Shmira Safes sign by a front path. And listen to the neighbours." },
-    // ── 2026-11-29 ──
-    { id: "impound-ways", date: "2026-11-29", kind: "secret", emoji: "🔩", title: "More ways out of the impound",
-        text: "Impound break-in: hide Bruno's sandwich, flip the camera's fuse, or grab his keys and drive out. 3 tries a day.",
-        hint: "Bruno the night guard has a weakness. It's on rye." },
-    { id: "dreidels-to-gelt", date: "2026-11-29", kind: "small", emoji: "🪙", title: "Dreidels became coins",
-        text: "The golden dreidels are off the road, with coins in their place. Any you'd saved went straight into your wallet." },
-    { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
-        text: "She walks, runs, sits and waves with real knees and elbows now. Her car got a glow-up too." },
-    { id: "shop-orders", date: "2026-11-29", kind: "big", emoji: "🏪", title: "Your shop got busy",
-        text: "The wedding hall wants trays, the neighbours want rugelach, and your shelves finally look like a shop." },
-    { id: "secret-wholesale", date: "2026-11-29", kind: "secret", emoji: "📦", title: "Shop owners trade",
-        text: "ci/shops2: wholesale between players' shops (the back room's offer menu, the crate in another's shop), upgrades + looks at the keys.",
-        hint: "Shop owners have a back room deal or two. Check behind the counter." },
-    { id: "longer-days", date: "2026-11-29", kind: "big", emoji: "🌇", title: "Longer days",
-        text: "A day in town now lasts about half an hour, with a long golden evening. The night is short. Mostly." },
-=======
     // ── 2026-11-29 ── (the day's six headlines first: a returning player's card shows the big ones)
->>>>>>> origin/main
     { id: "shared-street", date: "2026-11-29", kind: "big", emoji: "🌍", title: "Everyone on the same street",
         text: "Other players now share your towns and your highway, in their own cars and their own clothes. Give them a honk hello!" },
     { id: "lulu-moves", date: "2026-11-29", kind: "big", emoji: "💃", title: "Lulu moves like Lulu",
