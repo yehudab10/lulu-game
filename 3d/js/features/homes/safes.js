@@ -18,7 +18,7 @@ import { tone, sfx } from "../interiors/fx.js";
 import { Kit } from "../decor/props.js";
 import { tween } from "../../core/tween.js";
 import { SH, SHARED, claim, hold, drop, shareOpen, openByOther, pot } from "./safes-shared.js";
-import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE } from "./safes-data.js";
+import { SAFE, NOTES, MONTHS, FACTS, PLACES, LOOKS, CLUE_TEXT, DIAL, KEEPSAKES, SAFE_CHARGE, SAFE_COURT, SAFE_DEFENSE, LEAD, WARM } from "./safes-data.js";
 
 export const SF = { log: [], force: {}, cur: null };
 const S = store("safes", { h: {}, day: { d: "", n: 0 }, off: {} });
@@ -38,13 +38,63 @@ export function dayIdx() { const d = new Date(); return Math.floor((d.getTime() 
 export const emptyNow = r => !!r && r.hit != null && dayIdx() - r.hit < SAFE.again;
 const people = home => (home.cast || []).filter(k => k !== "cat" && k !== "dog").length;
 
-/** Does this door's family have a safe? → { key, cash, people } | null (pure: the door's stable id). */
+/** The door's own roll (pure: its stable id + how many live there). */
+function rolled(home) {
+    const p = Math.min(SAFE.maxChance, SAFE.chance + SAFE.perPerson * Math.max(0, people(home) - 2));
+    return rngOf(hash(home.key + ":safe"))() < p;
+}
+const regular = h => !!h && !!h.key && !h.family && !h.special && !h.menu;
+// ── never a block without one (ci/safefind): the town's doors in street order (homes' own list), in runs of ≤ block.run
+//    (a gap over block.gap m starts a new run); a run where nobody rolled a safe gives one to its seeded door. The doors'
+//    order + spacing are the town's data → every screen (and every lap's copy) agrees. ──
+let DOORS = [], BLOCK = new Set();
+/** homes/index.js: the town's doors (raw households, in street order) — on every town visit. */
+export function setDoors(list) { DOORS = (list || []).filter(regular); BLOCK = blockOf(DOORS); }
+export const doors = () => DOORS;
+/** The runs ("block faces") of `list` → [[home…]…]. */
+export function runsOf(list) {
+    const B = SAFE.block, out = [];
+    let run = [];
+    for (const h of list) {
+        const prev = run[run.length - 1];
+        if (prev && (run.length >= B.run || Math.hypot(prev.ap.x - h.ap.x, prev.ap.z - h.ap.z) > B.gap)) { out.push(run); run = []; }
+        run.push(h);
+    }
+    if (run.length) out.push(run);
+    return out;
+}
+function blockOf(list) {
+    const set = new Set();
+    for (const run of runsOf(list)) {
+        if (run.some(rolled)) continue;
+        let best = null, bv = -1;
+        for (const h of run) { const v = hash(h.key + ":block"); if (v > bv) { bv = v; best = h; } }
+        if (best) set.add(best.key);
+    }
+    return set;
+}
+/** Does this door's family have a safe? → { key, cash, people } | null (pure: the door's stable id + its block). */
 export function safeOf(home) {
-    if (!home || !home.key || home.family || home.special || home.menu) return null;
+    if (!regular(home)) return null;
     if (SF.force.all) return { key: home.key, people: people(home) };
+    if (SF.force.none) return null;
     const n = people(home);
-    const p = Math.min(SAFE.maxChance, SAFE.chance + SAFE.perPerson * Math.max(0, n - 2));
-    return rngOf(hash(home.key + ":safe"))() < p ? { key: home.key, people: n } : null;
+    return rolled(home) || BLOCK.has(home.key) || warmKey() === home.key ? { key: home.key, people: n } : null;
+}
+
+// ── 🌤️ the warm first time (ci/safefind): the first house she sneaks into — solo, never having found a safe — has one, with
+//    the easy route (the fridge calendar's anniversary + "the safe = our anniversary" somewhere inside). Hers only (her save;
+//    a 🎉 party's shared house never gets one — friends see the same safes). Once. ──
+const warmKey = () => (S.warm && S.warm.key) || "";
+export const isWarm = home => !!home && !!warmKey() && warmKey() === home.key && verOf(home.key) === 0;
+function maybeWarm(home, V) {
+    if (S.warm || (ctx.TEST && !SF.force.warm)) return;
+    if (V.mode === "guest" || !regular(home) || (ctx.party && ctx.party.active)) return;
+    if (Object.keys(S.h).some(k => S.h[k].seen)) { S.warm = { key: "", had: 1 }; saveSoon(); return; }      // (she's found one before)
+    if (!FACTS.anniv.fits(home.cast || [])) return;                                                        // (the next house, then)
+    S.warm = { key: home.key, at: Date.now() };
+    saveSoon();
+    log("warm", { key: home.key });
 }
 /** The family's facts (pure): only the ones that fit who lives there. */
 export function factsOf(home) {
@@ -68,7 +118,7 @@ export const verOf = key => (S.off[key] | 0);
 /** The code right now → { t (the fact), code, n }. */
 export function codeOf(home) {
     const F = factsOf(home), types = Object.keys(F);
-    const t = types[(hash(home.key + ":code") + verOf(home.key)) % types.length];
+    const t = isWarm(home) && F.anniv ? "anniv" : types[(hash(home.key + ":code") + verOf(home.key)) % types.length];
     return { t, code: F[t].code, n: F[t].code.length, F };
 }
 /** Cash in it (seeded by the door + her version): 90–220 by how many live there. */
@@ -80,6 +130,13 @@ export function cashOf(home) {
 /** Where her clue pieces are for this version: inside (two pieces from different routes + a decoy), the rest outside. */
 export function planOf(home, spots) {
     const { t, F } = codeOf(home), v = verOf(home.key);
+    if (isWarm(home) && t === "anniv") {          // (the warm first house: both pieces of the easy route inside)
+        const inside = [];
+        if (spots.includes("fridge")) inside.push({ piece: "val:anniv", spot: "fridge" });
+        const w = ["phone", "mail", "album", "photo", "desk"].find(k => spots.includes(k) && textFor("which", k));
+        if (w) inside.push({ piece: "which", spot: w });
+        return { t, inside, outside: ["half:a", "half:b"], free: spots.filter(k => !inside.some(x => x.spot === k)), warm: true };
+    }
     const R = rngOf(hash(home.key + ":clues:" + v));
     const r1 = R() < 0.5 ? ["which", "val:" + t] : ["val:" + t, "which"];
     const r2 = R() < 0.5 ? ["half:a", "half:b"] : ["half:b", "half:a"];
@@ -105,6 +162,7 @@ function textFor(piece, spot) {
 }
 /** The pieces this version leaves for OUTSIDE the house (the door, snooping, the neighbours) — planOf's other halves. */
 export function outsideOf(home) {
+    if (isWarm(home) && codeOf(home).t === "anniv") return ["half:a", "half:b"];
     const { t } = codeOf(home), R = rngOf(hash(home.key + ":clues:" + verOf(home.key)));
     const r1 = R() < 0.5 ? ["which", "val:" + t] : ["val:" + t, "which"];
     const r2 = R() < 0.5 ? ["half:a", "half:b"] : ["half:b", "half:a"];
@@ -218,11 +276,45 @@ function homeFor(key, r) {
     return r && r.cast ? { key, name: r.n, town: r.t, cast: r.cast, names: r.names || {}, ap: { x: 0, z: 0 } } : null;
 }
 
+// ── 🔎 leads (ci/safefind): where's the nearest house with a safe? ──────────
+/** Who in a family brags about the safe ("Mrs. Katz"). */
+function bragger(home) {
+    const k = ["mom", "dad", "bubbe", "zeidy", "boy", "girl"].find(x => (home.cast || []).includes(x));
+    return (LEAD.who[k] || "the whole family").replace("{name}", home.name || "");
+}
+/** Fill a lead line for safe house `to` (heard at `from`). */
+export function leadText(s, to, from = null) {
+    const F = factsOf(to);
+    return s.replace(/\{name\}s\b/g, plural(to.name || "")).replace(/\{name\}/g, to.name || "").replace(/\{num\}/g, (F.houseno && F.houseno.num) || "").replace(/\{street\}/g, streetName(to))
+        .replace(/\{who\}/g, bragger(to)).replace(/\{from\}s\b/g, plural((from && from.name) || "neighbour")).replace(/\{from\}/g, (from && from.name) || "neighbour");
+}
+/** The nearest house with a safe she could still crack (not this one, not emptied lately) → { home, say, note } | null. */
+export function leadFor(from, { r = 1e9, list = null } = {}) {
+    let best = null, bd = r;
+    for (const h of list || DOORS) {
+        if (h.key === from.key || !safeOf(h) || emptyNow(S.h[h.key])) continue;
+        const d = Math.hypot(h.ap.x - from.ap.x, h.ap.z - from.ap.z);
+        if (d < bd) { bd = d; best = h; }
+    }
+    if (!best) return null;
+    const R = rngOf(hash(from.key + ">" + best.key));
+    return { home: best, d: bd, say: leadText(pick(LEAD.say, R), best, from), note: leadText(LEAD.note, best, from) };
+}
+/** A lead lands in her 📱 Notes (a reminder under that family — never the code). */
+export function giveLead(home, text) {
+    const r = rec(home);
+    r.cast = r.cast || (home.cast || []).slice(); r.names = r.names || Object.assign({}, home.names || {});
+    r.lead = 1;
+    note(home, text);
+    log("lead", { key: home.key });
+}
+
 // ── the house (house.js calls build(rt, V, api)) ─────────────────────────
 /**
  * api: { surf, rooms, noise(r), D, W }  — lays the peek spot (every house: one, seeded), two or three look spots, the safe.
  */
 export function build(rt, V, api) {
+    maybeWarm(V.home, V);
     const home = V.home, sf = safeOf(home);
     const { surf, D } = api;
     const room = t => V.rooms.find(r => r.type === t);
@@ -256,6 +348,7 @@ export function build(rt, V, api) {
     rt.hot({ id: "safe_peek", x: peek.x, z: peek.z, r: 1.05, label: () => st.obj ? safeLabel(st) : pl.peek,
         action: r2 => st.obj ? openDial(r2, st) : doPeek(r2, st) });
     if (sf && seen) showSafe(st);
+    if (sf && !seen && isWarm(home)) rt.wait(WARM.wait).then(() => { if (!rt.disposed && !rt.leaving) rt.bubble(WARM.line, rt.lulu.obj, 3.4); });
     // ── the looks: two in a house without a safe (just the family's life), three with one (two pieces + a decoy) ──
     const lk = Object.keys(looks);
     const plan = sf ? planOf(home, lk) : null;
@@ -272,8 +365,11 @@ export function build(rt, V, api) {
 }
 /** Nudge a hotspot clear of the room's others (≥ 0.9 m) along x. */
 function freeSpot(rt, x, z) {
-    const clear = (px, pz) => !rt.hots.some(h => Math.hypot(h.x - px, h.z - pz) < 0.9);
-    for (const dx of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3]) if (clear(x + dx, z)) return { x: x + dx, z };
+    // (clear of every other ✋ AND on free floor she can stand on — never inside furniture / a wall; QA 2026-11-29)
+    const floor = (px, pz) => (ctx.usables && ctx.usables.floorOk ? ctx.usables.floorOk(rt, px, pz) : true);
+    const clear = (px, pz) => !rt.hots.some(h => !h.track && Math.hypot(h.x - px, h.z - pz) < 0.9) && floor(px, pz);
+    for (const dz of [0, 0.4, 0.8]) for (const dx of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3]) if (clear(x + dx, z + dz)) return { x: x + dx, z: z + dz };
+    for (const dx of [0, 0.5, -0.5]) if (floor(x + dx, z + 0.4)) return { x: x + dx, z: z + 0.4 };
     return { x, z: z + 0.4 };
 }
 function safeLabel(st) {
@@ -290,7 +386,14 @@ async function doPeek(rt, st) {
     const pl = PLACES[st.where];
     await rt.wait(0.6);
     st.api.noise(SAFE.lookNoise);
-    if (!st.sf) { rt.bubble(pick(pl.empty), rt.lulu.obj, 2.6); log("peek", { key: st.home.key, safe: false }); return; }
+    if (!st.sf) {
+        // (every empty peek is a breadcrumb: the nearest house that HAS one, in her bubble + a lead in 📱 Notes — ci/safefind)
+        const L = leadFor(st.home);
+        rt.bubble(pick(pl.empty) + (L ? " " + L.say : ""), rt.lulu.obj, L ? 4.4 : 2.6);
+        if (L) giveLead(L.home, L.note);
+        log("peek", { key: st.home.key, safe: false, lead: L ? L.home.key : null, say: L ? L.say : null });
+        return;
+    }
     rt.bubble(pl.line, rt.lulu.obj, 2.8);
     const r = rec(st.home);
     const first = !r.seen;
@@ -521,4 +624,4 @@ st0.textContent = `.safe-card .sd{text-align:center}.safe-card .sd-head{font-wei
 document.head.appendChild(st0);
 
 /** API for tests + other features. */
-export const SAFES = { S, SF, SH, shared: SHARED, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };
+export const SAFES = { S, SF, SH, shared: SHARED, setDoors, doors, runsOf, leadFor, giveLead, leadText, isWarm, outsideOf, has, fillText, safeOf, factsOf, codeOf, cashOf, planOf, known, learn, clueLine, verOf, weekNo, dayIdx, emptyNow, note, tryCode, dayCount: () => dayCount(), store: S };

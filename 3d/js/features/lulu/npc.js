@@ -1,0 +1,135 @@
+// 🎞️ TOWNSPEOPLE SPAWNED ONE BY ONE (ci/animate) — cameos, people in rooms, cutscenes: every spawnPerson(key) of a
+// lib_people template (not a Lulu: index.js does those) gets knees + elbows on the same baked skin as the crowd
+// (homes/skinrig.js › bakeSkin), behind the townspeople's switch (skinrig.js › townSkinWanted: off until the owner OKs
+// the clip; ?crowdskin=1 meanwhile) on MEDIUM + HIGH within a budget; anything else = today's person.
+//
+// It's still a core/people.js Person: its Body / Arm_L / Arm_R / Leg_L / Leg_R are plain empty nodes at the template's
+// pivots, so update() / act() / every feature that turns a limb, sets a pose or hangs a prop on a hand works unchanged.
+// Right before each frame is drawn (index.js' prerender hook → npcHandOff) each limb's current transform relative to its
+// rest goes to the GPU as one matrix (5 uniforms), with the knee / elbow bends worked out from the pose; the vertex
+// shader moves the baked vertices — with no bends it's exactly today's figure. One mesh + its own small material each
+// (so a feature that fades / flashes one person doesn't touch the others); its shadow uses the same skin.
+import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
+import { Person } from "../../core/people.js";
+import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
+
+const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
+/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). */
+export const NPC = { cap: { low: 0, medium: 24, high: 64 }, live: new Set(), spawned: 0, fallback: 0, force: null };
+const BAKES = new WeakMap();          // template → Map(colours key → bake)
+
+const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
+mat3 npcRX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
+vec3 npcMove(vec3 p, out mat3 R) {
+    R = mat3(1.0);
+    int k = int(sp.y + 0.5);
+    if (k > 4) return p;
+    if (k >= 1 && sp.z > 0.0) {
+        float lo = k == 1 ? -uB.z : (k == 2 ? -uB.w : (k == 3 ? uB.x : uB.y));
+        vec3 J = pv.xyz + vec3(0.0, pv.w, 0.0);
+        mat3 L = npcRX(lo);
+        p = mix(p, L * (p - J) + J, sp.z);
+        if (sp.z > 0.5) R = L;
+    }
+    mat4 M = k == 0 ? uM[0] : (k == 1 ? uM[1] : (k == 2 ? uM[2] : (k == 3 ? uM[3] : uM[4])));
+    R = mat3(M) * R;
+    return (M * vec4(p, 1.0)).xyz;
+}`;
+function hook(mat, U, withNormal) {
+    mat.onBeforeCompile = sh => {
+        sh.uniforms.uM = U.uM; sh.uniforms.uB = U.uB;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + HEAD);
+        if (withNormal) sh.vertexShader = sh.vertexShader
+            .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nmat3 npcR; vec3 npcT = npcMove(position, npcR); objectNormal = npcR * objectNormal;")
+            .replace("#include <begin_vertex>", "vec3 transformed = npcT;");
+        else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "mat3 npcR; vec3 transformed = npcMove(position, npcR);");
+    };
+    mat.customProgramCacheKey = () => withNormal ? "npcSkin1" : "npcSkinDepth1";
+}
+
+const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
+class NpcPerson extends Person {
+    constructor(template, B, scale) {
+        const obj = new THREE.Group();
+        obj.name = template.name;
+        const U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() } };
+        const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
+        hook(mat, U, true);
+        const mesh = new THREE.Mesh(B.geo, mat);
+        mesh.name = "NpcSkin"; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
+        const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); hook(depth, U, false);
+        mesh.customDepthMaterial = depth;
+        obj.add(mesh);
+        const piv = {};
+        for (const p of PARTS) { const s = new THREE.Object3D(); s.name = p; s.position.copy(B.nodes[p].piv); obj.add(s); piv[p] = B.nodes[p].piv.clone(); }
+        obj.scale.setScalar(scale);
+        super(obj);
+        this.look = false; this.npc = true;
+        this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
+    }
+    /** Right before the frame is drawn: each limb's transform (relative to its rest) + the knees / elbows → the shader. */
+    handOff() {
+        const L = this.limbs, M = this.U.uM.value;
+        PARTS.forEach((p, i) => {
+            const n = L[p]; if (!n) return;
+            n.updateMatrix();
+            M[i].multiplyMatrices(n.matrix, _m.makeTranslation(-this.piv[p].x, -this.piv[p].y, -this.piv[p].z));
+        });
+        // knees: down when the thigh's forward (sitting); through a step while walking · elbows: a little, more as the arm comes forward
+        const ang = n => { if (!n) return 0; _q.copy(n.userData.base).invert().multiply(n.quaternion); _e.setFromQuaternion(_q, "XYZ"); return _e.x; };
+        const walking = Math.abs(this.phase - this.lastPhase) > 1e-4; this.lastPhase = this.phase;
+        const c = Math.cos(this.phase), lL = ang(L.Leg_L), lR = ang(L.Leg_R), aL = ang(L.Arm_L), aR = ang(L.Arm_R);
+        const knee = (x, side) => x < -0.9 ? Math.min(1.45, -x) : walking ? 0.04 + 0.6 * Math.max(0, side * c) : 0.04;
+        const elbow = x => Math.min(0.7, 0.12 + (walking ? 0.16 : 0) + 0.3 * Math.max(0, -x));
+        this.U.uB.value.set(knee(lL, -1), knee(lR, 1), elbow(aL), elbow(aR));
+    }
+}
+
+/** spawnPerson's factory, for a non-Lulu key → a skinned townsperson, or null (today's person). */
+export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
+    if (!template) return null;
+    if (NPC.force === false) return null;
+    if (NPC.force !== true && !townSkinWanted()) return null;
+    const tier = ctx.gfx ? ctx.gfx.tier : "high";
+    if (NPC.live.size >= (NPC.cap[tier] ?? 0)) { NPC.fallback++; return null; }
+    if (!skinnable(template) || !skinWorks(ctx.renderer, ctx.camera) || !npcWorks()) return null;
+    let by = BAKES.get(template); if (!by) BAKES.set(template, by = new Map());
+    const ck = colors ? JSON.stringify(colors) : "";
+    let B = by.get(ck);
+    if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); }
+    const p = new NpcPerson(template, B, scale);
+    NPC.live.add(p); NPC.spawned++;
+    return p;
+}
+/** index.js' prerender hook. */
+export function npcHandOff() {
+    for (const p of NPC.live) {
+        // (out of the scene: kept ~5 s — just spawned and not added yet, or put back — then it no longer counts)
+        if (!p.obj.parent) { if (++p.gone > 300) NPC.live.delete(p); continue; }
+        p.gone = 0;
+        try { p.handOff(); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
+    }
+}
+// does ITS shader build here? (once; any error → today's people)
+let works = null;
+function npcWorks() {
+    if (works !== null) return works;
+    works = false;
+    try {
+        const R = ctx.renderer, U = { uM: { value: PARTS.map(() => new THREE.Matrix4()) }, uB: { value: new THREE.Vector4() } };
+        const g = new THREE.BoxGeometry(0.1, 0.1, 0.1), n = g.attributes.position.count;
+        g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+        g.setAttribute("sp", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+        g.setAttribute("pv", new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+        const m = new THREE.MeshStandardMaterial({ vertexColors: true }); hook(m, U, true);
+        const sc = new THREE.Scene(); sc.add(new THREE.Mesh(g, m));
+        R.compile(sc, ctx.camera || new THREE.PerspectiveCamera());
+        const progs = R.properties.get(m).programs, gl = R.getContext();
+        let ok = !!(progs && progs.size);
+        if (progs) for (const pr of progs.values()) { pr.getUniforms(); if ((pr.diagnostics && pr.diagnostics.runnable === false) || !gl.getProgramParameter(pr.program, gl.LINK_STATUS)) ok = false; }
+        g.dispose(); m.dispose();
+        works = ok;
+    } catch (e) { console.warn("[lulu] skinned townspeople off:", e); works = false; }
+    return works;
+}

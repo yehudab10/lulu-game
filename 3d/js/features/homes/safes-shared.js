@@ -39,7 +39,7 @@ export function hold(dt) {
 export function drop() { if (!SH.held) return; try { ctx.mp.claim(SH.held.k, "drop"); } catch (e) { /* */ } SH.held = null; }
 
 /** Where the house is, in its town's own frame (so a record is right on every lap's copy of the town). */
-function at(home) {
+export function at(home) {
     const yaw = Math.atan2(home.nx || 0, home.nz || 1), along = Math.atan2(home.ux || 1, home.uz || 0);
     const d = toLocal(home.ap.x, home.ap.z, {}), p = toLocal(home.ap.x + (home.nx || 0) * 4.2, home.ap.z + (home.nz || 0) * 4.2, {});
     return { town: home.town || (ctx.town && ctx.town.id) || "", lx: d.x, lz: d.z, lh: yaw - PL.ROT, park: { lx: p.x, lz: p.z, lh: along - PL.ROT } };

@@ -16,7 +16,7 @@ import { rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import { PAY, DUCK_SAYS, ANIMAL_HIT, ANIMAL_HONK } from "./config.js";
 import { defineEvent, inc, count, live } from "./state.js";
-import { K, need, pt, rnd, pick, clamp, findNodes, carTouches, blockers, bubble, sfx, stat, tone, burst, models, cloneWithColors } from "./common.js";
+import { K, need, pt, rnd, pick, clamp, findNodes, carTouches, blockers, bubble, sfx, stat, tone, burst, models, cloneWithColors, lapKey, sayPick, beat } from "./common.js";
 
 const SPEC = {
     duck:    { model: "duck", scale: 2.2, r: 0.4, v: [1.6, 2.4], feathers: [1, 0.92, 0.3], swing: 0.6, freq: 11 },
@@ -50,7 +50,7 @@ function addAnimal(type, s, d, vx, opts = {}) {
     holder.scale.setScalar(sc);
     ctx.scene.add(holder);
     const R = rig(obj);
-    const A = { type, s, d, vx, sc, holder, inner, R, phase: Math.random() * 6, hit: false, t: 0, flyV: null, dazed: 0, trip: opts.trip || 0, parade: opts.parade || null, mama: !!opts.mama, gone: false };
+    const A = { s0: s, type, s, d, vx, sc, holder, inner, R, phase: Math.random() * 6, hit: false, t: 0, flyV: null, dazed: 0, trip: opts.trip || 0, parade: opts.parade || null, mama: !!opts.mama, gone: false };
     inc("animal");
     const actor = {
         foot: true, animal: A,
@@ -90,8 +90,10 @@ function addAnimal(type, s, d, vx, opts = {}) {
             holder.rotation.y = p.h + (A.vx > 0 ? -Math.PI / 2 : Math.PI / 2);
             animate(A, Math.abs(v), dt);
             if (A.mama && A.parade && !A.parade.done) {
+                // (🗣️ online: when she quacks + what, from the shared clock — the same on every screen; offline her own 4 s timer)
+                const dk = "duck:" + lapKey(A.s0), dn = beat(dk, 4);
                 A.sayT = (A.sayT == null ? 1.5 : A.sayT) - dt;
-                if (A.sayT <= 0) { A.sayT = 4; bubble(pick(DUCK_SAYS), holder, { t: 2.6, y: 1.1 * sc, cls: "gold" }); sfx.quack(); }
+                if (dn != null ? dn !== A.sayN : A.sayT <= 0) { A.sayT = 4; A.sayN = dn; bubble(sayPick(dk, DUCK_SAYS, 4), holder, { t: 2.6, y: 1.1 * sc, cls: "gold" }); sfx.quack(); }
             }
             return Math.abs(A.d) < 15 && A.s - car.s > -80 && A.s - car.s < 900;
         },

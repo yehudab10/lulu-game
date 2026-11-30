@@ -367,6 +367,7 @@ export class Room {
         // slot of the world clock, so everyone walking in sees the same people at the same tables. What happens after is each
         // player's own (the dice go back to Math.random once it's built).
         const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
+        this.cardPending = true;      // (lines said while the room builds wait for its title card too — bubble())
         if (seedKey) withSeed(seedKey, () => def.build(this)); else def.build(this);
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
@@ -385,6 +386,8 @@ export class Room {
         }
         this.updateCamera(0, true);
         H.banner(`${def.emoji} <b>${def.name}</b>${def.tagline ? `<small>${def.tagline}</small>` : ""}`, 2200, { key: "room" });
+        this.cardPending = false;
+        this.cardT = 6;               // (ci/roomtitle: for a few seconds the card yields to any bubble already up — update())
     }
 
     hintHtml() {
@@ -529,9 +532,9 @@ export class Room {
      *  gone (≤ 2.6 s, re-checked every 0.25 s). */
     bubble(text, at, secs, opts, waited = 0) {
         const cur = H.notifyState().banner;
-        if (cur && cur.key === "room" && !this.disposed) {
+        if ((this.cardPending || (cur && cur.key === "room")) && !this.disposed) {
             const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
-            if (hers) H.dropBanners(b => b.key === "room");
+            if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
             else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
         }
         this.bubbles.say(text, at, secs, opts);
@@ -550,9 +553,12 @@ export class Room {
 
     // ── leaving ──
     async askLeave() {
+        if (this.asking || this.leaving || this.disposed) return;
+        this.asking = true;
         this.busy = true;
-        const i = await this.choose(this.def.name, "Head back outside?", [`🚪 Leave ${this.def.short || ""}`.trim(), "💬 Stay a bit"], { emoji: this.def.emoji });
-        this.busy = false;
+        let i = 1;
+        try { i = await this.choose(this.def.name, "Head back outside?", [`🚪 Leave ${this.def.short || ""}`.trim(), "💬 Stay a bit"], { emoji: this.def.emoji }); }
+        finally { this.asking = false; this.busy = !!this.active; }      // (a ✋ still running keeps the room busy)
         if (i === 0) this.leave();
     }
     async leave() {
@@ -609,6 +615,12 @@ export class Room {
         if (this.disposed) return;
         this.t += dt;
         if (!this.ready) return;
+        // (the title card arrived late — behind another banner — while somebody's bubble is up: it steps aside, so the card
+        //  never draws over a speech bubble; ci/roomtitle)
+        if (this.cardT > 0) {
+            this.cardT -= dt;
+            if (this.bubbles && this.bubbles.list.length) { const b = H.notifyState().banner; if (b && b.key === "room") { H.dropBanners(x => x.key === "room"); this.cardT = 0; } }
+        }
         // features/houseitems: the thing in her hand / her pepper / a rocket, in THIS room (not homes' houses: there the
         // item button is SNEAK) — a context of its own, or "no rockets indoors"
         if (P && (P.item || P.fire) && this.def.id !== "home" && ctx.houseitems && ctx.houseitems.inRoom) {
@@ -644,7 +656,9 @@ export class Room {
         if (free) {
             if (P.back) this.askLeave();
             else if ((P.interact || P.confirm) && this.near) this.use(this.near);
-        }
+        } else if (P.back && !ctx.dialogOpen && !this.mode && !this.leaving && !this.asking) this.askLeave();
+        // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
+        //  safe's dial) takes B itself and closes, and the next B asks)
         H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;

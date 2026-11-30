@@ -36,7 +36,9 @@ def setup():
 
 
 LITE = False      # the phone version (looktest_car_lite): fewer rings / segments / bevels, no tiny interior bits
-seg = lambda full, lite: lite if LITE else full
+FAR = False       # (implies LITE) the far copies (lulu_car_far, ci/animate): ~0.45 × lite's counts, no wheel trim — same
+                  # part names + materials as lite, so features/lulu/car.js can swap a copy's shapes in place past ~40 m
+seg = lambda full, lite: max(3, int(round(lite * 0.45))) if FAR else (lite if LITE else full)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -203,7 +205,7 @@ def good_wheel(coll, root, name, loc, TIRE, RIM, CHROME, DARK, BODY):
     parts = [Part(coll, name + "_tire", bm_lathe(pr, seg(28, 16)), TIRE, loc=loc)]
     # rim: a dish + a chrome lip, 5 spokes, a centre cap, lug nuts, a brake disc behind
     ox = s * (W / 2 - 0.035)
-    parts.append(Part(coll, name + "_lip", bm_torus(R * 0.66, 0.018, seg(24, 14), seg(5, 4)), CHROME, loc=(x + ox, y, z), rot=(0, math.pi / 2, 0)))
+    if not FAR: parts.append(Part(coll, name + "_lip", bm_torus(R * 0.66, 0.018, seg(24, 14), seg(5, 4)), CHROME, loc=(x + ox, y, z), rot=(0, math.pi / 2, 0)))
     parts.append(Part(coll, name + "_dish", bm_cyl(R * 0.64, R * 0.64, 0.03, seg(30, 14), "X"), DARK, loc=(x + ox - s * 0.03, y, z)))
     for k in range(5):
         a = 2 * math.pi * k / 5
@@ -213,7 +215,7 @@ def good_wheel(coll, root, name, loc, TIRE, RIM, CHROME, DARK, BODY):
                           loc=(x + ox + s * 0.012, y + math.sin(a + 0.63) * R * 0.17, z + math.cos(a + 0.63) * R * 0.17)))
     parts.append(Part(coll, name + "_cap", bm_sphere(0.012, R * 0.12, R * 0.12, 12, 6), RIM, loc=(x + ox + s * 0.015, y, z)))
     parts.append(Part(coll, name + "_rimhub", bm_cyl(R * 0.2, R * 0.2, 0.04, 16, "X"), RIM, loc=(x + ox, y, z)))
-    parts.append(Part(coll, name + "_disc", bm_cyl(R * 0.5, R * 0.5, 0.02, seg(18, 10), "X"), CHROME, loc=(x - s * 0.03, y, z)))
+    if not FAR: parts.append(Part(coll, name + "_disc", bm_cyl(R * 0.5, R * 0.5, 0.02, seg(18, 10), "X"), CHROME, loc=(x - s * 0.03, y, z)))
     return bake_at(parts, name, coll, root, loc)
 
 
@@ -229,13 +231,22 @@ def build_good_car_lite():
         LITE = False
 
 
+def build_good_car_far():
+    global FAR
+    FAR = True
+    try:
+        return build_good_car_lite()
+    finally:
+        FAR = False
+
+
 def build_good_car():
     import bpy
     # (built after another car in this file: free the names the game looks for)
     for o in list(bpy.data.objects):
         if o.name in ("ws", "LuluCar_body", "SteeringWheel", "Driver", "Hair_sheitel") or o.name.startswith(("Wheel_", "Anchor_")):
             o.name = "prev_" + o.name
-    coll = scene_coll("LookCarLite" if LITE else "LookCar")
+    coll = scene_coll(("LookCarFar" if FAR else "LookCarLite") if LITE else "LookCar")
     root = root_empty(coll, "LookCar")
     BODY = mat("Body", "#E91E63", rough=0.28, metal=0.05)
     LIGHT = mat("BodyLight", "#F48FB1", rough=0.4)

@@ -73,7 +73,7 @@ module.exports = {
       c.scene.remove(d.obj);
       // the budget on a weak phone: her + 2 others skinned, the rest today's Lulu
       const tier0 = __lulu3d.gfx.tier; __lulu3d.gfx.tier = "low";
-      const many = []; for (let i = 0; i < 6; i++) { const p = P.spawnPerson("luluPerson", { outfit: false }); c.scene.add(p.obj); many.push(p); }
+      const many = []; for (let i = 0; i < 9; i++) { const p = P.spawnPerson("luluPerson", { outfit: false }); c.scene.add(p.obj); many.push(p); }
       out.lowSkinned = many.filter(p => p.look).length;
       for (const p of many) c.scene.remove(p.obj);
       __lulu3d.gfx.tier = tier0;
@@ -84,7 +84,26 @@ module.exports = {
     t.check("a gesture (swing) moves her arm", r.gesture > 0.05, String(r.gesture));
     t.check("a cutscene's limb turn moves the real bone", r.post > 0.1 && r.socketBack, JSON.stringify({ post: r.post, back: r.socketBack }));
     t.check("sit bends her knees", r.knee > 0.1, String(r.knee));
-    t.check("LOW: the budget keeps the rest as today's Lulu (2 others + her)", r.lowSkinned <= 2, String(r.lowSkinned));
+    t.check("LOW: her + the 6 other players the game draws are animated, the rest today's Lulu", r.lowSkinned >= 1 && r.lowSkinned <= 6, String(r.lowSkinned));
+    // ── the far tier (MEDIUM): a copy of her car past ~40 m swaps its shapes for lulu_car_far's, its paint and parts stay ──
+    const far = await t.L(`(async () => {
+      const M = await import("./js/models.js"), C = await import("./js/features/lulu/car.js"), THREE = await import("three"), c = __lulu3d.ctx;
+      await M.ensureModels(["luluCarLite", "luluCarFar"]);
+      const G = __lulu3d.gfx, t0 = G.tier; G.tier = "medium";
+      const o = M.cloneWithColors(M.models.lulu, { Body: "#00ff00" });
+      const tris = () => { let n = 0; o.traverse(m => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; };
+      const green = () => { let ok = false; o.traverse(m => { if (m.isMesh && m.material.name === "Body") ok = m.material.color.getHexString() === "00ff00"; }); return ok; };
+      const wheels = () => { let n = 0; o.traverse(m => { if (/^Wheel_(FL|FR|RL|RR)$/.test(m.name.replace(/\d{3}$/, ""))) n++; }); return n; };
+      const cam = c.camera, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+      const at = d => { o.position.copy(cam.position).addScaledVector(dir, d); o.position.y = 0; };
+      const wait = () => new Promise(r => { const f0 = __lulu3d.frames; const k = () => __lulu3d.frames - f0 >= 25 ? r() : setTimeout(k, 30); k(); });
+      at(10); c.scene.add(o); await wait(); const near = tris();
+      at(80); await wait(); const farT = tris(), farGreen = green(), farWheels = wheels(), tracked = C.FARTIER.copies.has(o);
+      at(10); await wait(); const back = tris();
+      c.scene.remove(o); G.tier = t0;
+      return { near, far: farT, back, farGreen, farWheels, tracked, copyOfLite: near > 13000 && near < 16000 };
+    })()`);
+    t.check("MEDIUM: a far copy of her car swaps to the far build (fewer triangles), keeps its paint + wheels, and swaps back near", far.tracked && far.copyOfLite && far.far < far.near - 2500 && far.far > 9500 && far.back === far.near && far.farGreen && far.farWheels === 4, JSON.stringify(far));
     // ── ctx.anim (core/anim.js on core/tween.js): a hinge really turns over time and ends where it should ──
     await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, d = new THREE.Object3D(); d.position.copy(c.foot.debug.F.pos); c.scene.add(d); window.__door = d; c.anim.hinge(d, "y", -1.5, { dur: 0.5 }); })`);
     await t.frames(6);

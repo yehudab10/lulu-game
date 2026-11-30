@@ -85,7 +85,7 @@ async function body(t, pages) {
   //  and pushes her out of it)
   const nextToA = async () => {
     const pa = await A.game(`({ x: ctx.car.pos.x, z: ctx.car.pos.z, h: ctx.car.h })`);
-    for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1], [0, 3.1]]) {
+    for (const [ox, oz] of [[-2.4, 0], [2.4, 0], [0, -3.1], [0, 3.1], [-2.2, -1.6], [2.2, -1.6], [-2.2, 1.6], [2.2, 1.6], [-2.9, 0], [2.9, 0]]) {
       await B.game(`(() => { const F = ctx.foot.debug.F, h = ${pa.h}, c = Math.cos(h), s = Math.sin(h); F.pos.set(${pa.x} + c * ${ox} + s * ${oz}, 0.05, ${pa.z} - s * ${ox} + c * ${oz}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
       await B.frames(8);
       const d = await B.game(`Math.hypot(ctx.foot.pos.x - ${pa.x}, ctx.foot.pos.z - ${pa.z})`);
@@ -151,10 +151,13 @@ async function body(t, pages) {
   await A.game(`(ctx.G.mode = window.__mode0, ctx.friends.join = "nobody", true)`);
 
   // ── a moving car: no RIDE ──
-  await A.game(`(ctx.car.vx = Math.sin(ctx.car.h) * 15, ctx.car.vz = Math.cos(ctx.car.h) * 15, ctx.car.vF = 15, true)`);
-  await A.frames(30);
-  await nextToA(); await B.frames(10);
-  t.check("A's car going faster than a crawl: no RIDE prompt", !/RIDE WITH/.test(await B.game(LABEL)), await B.game(LABEL));
+  // (kept driving at 12 m/s by the test autopilot — one push of speed coasted down to a crawl before B looked)
+  await A.game(`(ctx.banter.autopilot = { d: 5.25, speed: 12 }, true)`);
+  await A.until(`ctx.car.speed > 9`, "A: driving", 30000);
+  let ridePrompt = "";
+  for (let i = 0; i < 4; i++) { await nextToA(); await B.frames(10); const L = await B.game(LABEL); if (/RIDE WITH/.test(L)) ridePrompt = L; }
+  t.check("A's car going faster than a crawl: no RIDE prompt", !ridePrompt, ridePrompt || await B.game(LABEL));
+  await A.game(`(ctx.banter.autopilot = null, ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, true)`);
   // ── 🙈 B appears offline → A's screen no longer knows which ghost is B (no 👯 name, no RIDE) ──
   const KNOWN = `import("./js/features/friends/bell.js").then(bl => Object.values(__lulu3d.ctx.mp._debug.peers).some(p => !!bl.fidByMp(p.id)))`;
   const knew = await A.L(KNOWN);
@@ -188,4 +191,11 @@ async function body(t, pages) {
   if (!seenA) console.log("   diag (A beside B's car):", JSON.stringify({ near, ...(await diag(B, A)) }));
   if (seenA) await T.tap(0);
   t.check("with a controller: ✋ (A / ✕) beside a friend's stopped car → riding with her", seenA && await A.until(`ctx.party.active && !!ctx.openworld.riding`, "A: riding with B (controller)", 120000));
+  // ── 🚫 A blocks B while they're together (A riding in B's car) → A steps out of the group, her own run goes on ──
+  if (await A.game(`ctx.party.active`)) {
+    const fb = await A.game(`ctx.friends.list[0] && ctx.friends.list[0].f`);
+    await A.game(`(ctx.friends.block(${JSON.stringify(fb)}, "Latke Legend"), true)`);
+    const out = await A.until(`!ctx.party.active && !ctx.openworld.riding`, "A: out of the group after blocking B", 30000);
+    t.check("🚫 blocking a friend you're in a group with → you leave that group (your run goes on, no lobby)", out && /playing|footRun/.test(await A.game(`ctx.state`)) && (await A.game(`ctx.friends.list.length`)) === 0, await A.game(`ctx.state`));
+  }
 }

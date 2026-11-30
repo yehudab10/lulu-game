@@ -27,6 +27,8 @@ import { ALL, countOf } from "./pins.js";
 import { order, BOT } from "./game.js";
 import { V, LANES_DEF, laneX, APPROACH_Z, COUNTER, SNACK, CASE, drawBoard, addHouse, showGame } from "./room.js";
 import { G, startGame, joinGame, endGame, atLane, tickBot, laneCamera, myId, playDebug } from "./play.js";
+import { STATIONS, SONGS } from "../hustle/data.js";
+import * as A from "../../audio.js";
 import { sync, publish, freeLane, joinable, peersHere, netDebug, publicWire, syncPublic } from "./net.js";
 import { ID, NAME, TUNE, LINES, SHIMMY, DOOR } from "./data.js";
 import { toW } from "../together/where.js";
@@ -206,12 +208,39 @@ function useThings(rt) {
                 if (u.used === 1) r.bubble(pick(["*hefts it* …eleven pounds of pure potential.", "*picks it up* …the finger holes are for a giant. A giant named Sheldon.", "*hefts it* …ooh, heavy. Respect."]), r.lulu.obj, 2.6);
             } });
     });
+    // the jukebox (room.js): ✋ a coin → a song off the radio's playlists becomes the alley's music (everyone in the alley
+    // hears the same one: one small reliable event); in the Three Weeks it rests like the radio does
+    U.attach(rt, { id: "jukebox", kind: "play", what: "jukebox", label: `🎵 Pick a song · ${JUKE_COIN} 💰`, x: -5.5 + 1.25, z: 3.0, r: 0.7,
+        onUse: (r, u, s, remote) => { if (!remote) jukebox(r); } });
     // the snack bar's two stools (room.js builds them into the merged room)
     for (const [i, dz] of [[0, -0.75], [1, 0.75]]) {
         const x = SNACK.x - 0.78, z = SNACK.z + dz;
         U.attach(rt, { id: "stool" + i, kind: "sit", what: "stool", x: x - 0.6, z, r: 0.65, seat: { x, z, ry: Math.PI / 2 }, col: "stool" + i });
     }
 }
+
+// 🎵 the jukebox's songs: the radio's own (SIMCHA + ROUTE 9 COUNTRY), titles from its SONGS table
+const JUKE = [...((STATIONS.find(s => s.id === "simcha") || {}).tracks || []), ...((STATIONS.find(s => s.id === "country") || {}).tracks || [])];
+const JUKE_COIN = 1;
+const JK = { i: -1 };
+const radioQuiet = () => { try { return !!(ctx.seasons && ctx.seasons.radioQuiet && ctx.seasons.radioQuiet()); } catch (e) { return false; } };
+function playJuke(i) {
+    if (!JUKE.length) return false;
+    JK.i = ((i % JUKE.length) + JUKE.length) % JUKE.length;
+    A.setMusic(JUKE[JK.i]);
+    return true;
+}
+function jukebox(rt) {
+    if (radioQuiet()) { rt.bubble("A card taped on the glass: 'RESTING TILL AFTER TISHA B'AV. — Sheldon'", rt.lulu.obj, 3.0); return; }
+    if (!wallet.spend(JUKE_COIN)) { rt.bubble("*pats her pockets* …the jukebox wants a coin. She has feelings, not coins.", rt.lulu.obj, 2.6); return; }
+    const i = JK.i + 1 + Math.floor(Math.random() * Math.max(1, JUKE.length - 1));
+    playJuke(i);
+    const title = String(SONGS[JUKE[JK.i]] || "a song").split(" — ")[0].replace(/^'|'$/g, "");
+    rt.bubble(`*clink* ${JUKE_COIN} 💰 … 🎵 ${title}`, rt.lulu.obj, 2.8);
+    try { if (ctx.mp && ctx.mp.event) ctx.mp.event("ljuke", { i: JK.i }); } catch (e) { /* offline */ }
+}
+// (another player in the alley picked a song: the same one here — only while she's in the lanes too)
+on("mp:event", e => { try { if (e && e.k === "ljuke" && e.d && Number.isFinite(e.d.i) && ctx.state === "interior" && V.rt && !V.rt.disposed && !radioQuiet()) playJuke(e.d.i | 0); } catch (err) { /* */ } });
 
 // ── the room's own setup (room.js builds the place; this adds the people + the spots) ──
 V.build = rt => {

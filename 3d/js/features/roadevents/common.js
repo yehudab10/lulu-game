@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { ctx, on, emit, css, MPH } from "../../core/ctx.js";
 import { registerModels, ensureModels, models, cloneWithColors, findNodes } from "../../models.js";
-import { LANES_OURS } from "../../world.js";
+import { LANES_OURS, LAP } from "../../world.js";
 import { save3d } from "../../core/save.js";
 import { bubbleOk, popSrc } from "../../hud.js";
 import * as A from "../../audio.js";
@@ -52,6 +52,12 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const rint = (a, b) => Math.floor(rnd(a, b + 1));
 export const pick = l => l[Math.floor(Math.random() * l.length)];
+// 🗣️ one line for everyone (ci/samestreet2): a line over someone every nearby player sees comes from ctx.mp.pick — a hash of
+// (key, a shared clock slot), the same words on every screen online; offline it's pick(). key: the event's LAP-LOCAL spot
+// (lapKey(s)) so a friend a lap ahead hears the same; beat(key, every) → the shared slot number (null offline: own timer)
+export const lapKey = s => Math.round(((s % LAP) + LAP) % LAP);
+export const sayPick = (key, list, every = 6) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(key, list, { every }) : pick(list));
+export const beat = (key, every) => (ctx.mp && ctx.mp.beat ? ctx.mp.beat(key, every) : null);
 export const driving = () => ctx.state === "playing";
 
 /** Where the furthest built chunk ends (set pieces go beyond it so no tree is in the way). */

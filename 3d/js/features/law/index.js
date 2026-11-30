@@ -28,7 +28,7 @@ import { pullOver } from "./bust.js";
 import "./arrest.js";
 import "./jail.js";
 import "./court.js";
-import { S } from "./rules.js";
+import { S, addWanted } from "./rules.js";
 import { law, run, setPullOver, captureRide } from "./service.js";
 import { crewApi, partnersApi } from "./crew.js";
 import { PEPPER_COP } from "./data.js";
@@ -68,7 +68,7 @@ on("run:end", () => { run.live = false; });
 hook("update", (dt, P, controlsOn) => { partyStandDown(); update(dt, P, controlsOn); });
 /**
  * In a 🎉 party the law is personal (each player's own cops; friends see the cruisers on her tail as puppets),
- * but it stands down for the party's games: a Race / Dreidel Dash / Cop Tag, and any 🌍 Free Roam game she's
+ * but it stands down for the party's games: a Race / Gelt Dash / Cop Tag, and any 🌍 Free Roam game she's
  * playing (🚓 Cops & Robbers has its own cop) — no new heat, and a pursuit already on winds down.
  */
 function partyStandDown() {
@@ -117,6 +117,8 @@ on("state", ({ from, to, data }) => {
             booted = true;
             // an unfinished sentence survives a refresh (like the 2D lockup): drop her right back in
             const lk = S.lockup;
+            // (ci/arrestfix: the building she was in — the town's precinct / a roadside post — not "no place, the highway")
+            if (lk && (lk.mode === "cell" || lk.mode === "serving") && lk.place && ctx.civic && ctx.civic.restore) { try { ctx.civic.restore(lk.place); } catch (e) { console.error("[law] restore place", e); } }
             if (lk && lk.mode === "cell") { run.mode = lk.mode3d || "cruise"; setState("lawJail", { resume: lk }); }
             else if (lk && lk.mode === "serving") { run.mode = lk.mode3d || "cruise"; setState("lawJail", { serve: { days: lk.days || 0, total: lk.total || 45, persisted: true } }); }
         }
@@ -151,14 +153,18 @@ hook("wreck", info => {
     return true;
 }, 30);
 
-// ── pepper-spraying a cop is a one-way ticket downtown ───────────────────
+// ── pepper-spraying a cop: a THREE-STAR chase (ci/arrestfix — the owner's standing rule: nothing arrests her
+//    automatically; he's rubbing his eyes, the radio isn't: every unit's after her, and she can still run for it) ──
+const PEPPER_CH = ["ASSAULTING AN OFFICER", "PEPPER-SPRAYING A COP"];
 on("item:use", e => {
     if (!e || e.id !== "pepper") return;
     const car = ctx.car;
     const x = e.x != null ? e.x : car.pos.x + Math.sin(car.h) * 8, z = e.z != null ? e.z : car.pos.z + Math.cos(car.h) * 8;
     if (!copNear(x, z, 14)) return;
     UI.say(PEPPER_COP, "red");
-    law.arrest(["ASSAULTING AN OFFICER", "PEPPER-SPRAYING A COP"]);
+    const foot = ctx.foot && ctx.foot.active && ctx.state === "footRun";
+    if (foot && ctx.foot.startChase && ctx.foot.startChase({ x, z }, { charges: PEPPER_CH })) return;
+    if (!beginChase(PEPPER_CH[0], { charges: PEPPER_CH.slice(), heat: 3, msg: "🚨 YOU PEPPER-SPRAYED A COP?!" })) addWanted(PEPPER_CH);
 });
 
 // ── hit and run (only if a cop SEES it) ──────────────────────────────────

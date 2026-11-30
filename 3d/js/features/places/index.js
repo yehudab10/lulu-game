@@ -16,7 +16,7 @@ import police from "../interiors/police.js";
 import hospital from "../interiors/hospital.js";
 import { lobbyDef, nameLobby } from "./lobby.js";
 import { NAMES, PASS, IMPOUND_GATE, IMPOUND_MINE } from "./data.js";
-import { STAY, claim, clear, tick, ready, walkOut, arrive, impoundedCar, showImpounded } from "./out.js";
+import { STAY, claim, clear, tick, ready, walkOut, arrive, impoundedCar, showImpounded, record, restore } from "./out.js";
 import { dissolving } from "../../core/transition.js";
 import { counsel, courtsDebug, hearingToday, caseDone, addCase, caseById, caseIn, progress } from "./courts.js";
 import { ROADSIDE, BY_ID, hwSpot, hwNames, nearest as nearestPlace } from "./roadside.js";
@@ -162,7 +162,9 @@ on("boot", () => {
             // (a roadside place's colliders follow its walls — roadside.js colliders(): the town's walk-in push works there too)
             ctx.foot.addSpot({ pos: () => doorPos(kind), r: 2.6, door: true, walkIn: { id: () => roomId(kind, spot(kind)) }, label: D.label, short: D.short, act: () => enter(kind) });
         }
-        ctx.foot.addSpot({ pos: gatePos, r: 2.4, door: { w: 2.4 }, label: () => (ctx.impound && ctx.impound.gateLabel && ctx.impound.gateLabel()) || (impounded() ? "🚗 YOUR CAR (IMPOUNDED)" : "🚧 THE IMPOUND LOT"), short: "IMPOUND", act: gate });
+        // (the gate's ✋ spans the gate itself — wider, it covered the impound's loose fence panel 4.3 m along: "it said
+        //  YOUR CAR (IMPOUNDED) when I got close" — ci/impoundfix)
+        ctx.foot.addSpot({ pos: gatePos, r: 2.4, door: { w: 1.5 }, label: () => (ctx.impound && ctx.impound.gateLabel && ctx.impound.gateLabel()) || (impounded() ? "🚗 YOUR CAR (IMPOUNDED)" : "🚧 THE IMPOUND LOT"), short: "IMPOUND", act: gate });
     }
 });
 on("town:enter", () => { C.said.clear(); nameInteriors(); });
@@ -189,6 +191,8 @@ ctx.civic = {
      *  { kind, id, hw, s } (a roadside place on the highway, roadside.js) | null. */
     get place() { return STAY.place; },
     claim, clear, tick, ready, walkOut, arrive,
+    /** ci/arrestfix: the place as the lockup saves it (record) → the same place again after a reload (restore(rec)). */
+    record, restore,
     // ── the courthouses' own stories (courts.js) ──
     /** law/court.js: who is her counsel in the court she's tried in (Midwood: Abba) — null = the usual lawyer. */
     counsel,

@@ -153,11 +153,11 @@ async function body(t, riders) {
   if (!rec) return;
   await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${rec.ax} + ${rec.nx} * 0.4, 0.05, ${rec.az} + ${rec.nz} * 0.4); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(${rec.dx} - F.pos.x, ${rec.dz} - F.pos.z); return true; })()`);
   await t.frames(6);
-  const c0 = await g(`L3.wallet.coins`);
+  const c0 = await g(`L3.wallet.coins`), e0 = await g(`ctx.earn ? ctx.earn.today().paid : 0`);   // (earn's one-time firsts may pay on the way — a first home)
   await t.tap(0);
   if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id !== "luluHome"`, "inside her own home", 30000)) {
     const P = await g(`ctx.realestate.debug.S.decor[${JSON.stringify(rec.id)}] || null`);
-    t.check("…the bed and rug she'd picked are up in it, without paying again", !!P && P.bed === "fluffy" && P.rug === "round" && (await g(`L3.wallet.coins`)) === c0, JSON.stringify(P));
+    t.check("…the bed and rug she'd picked are up in it, without paying again", !!P && P.bed === "fluffy" && P.rug === "round" && (await g(`L3.wallet.coins`)) - c0 === (await g(`ctx.earn ? ctx.earn.today().paid : 0`)) - e0, JSON.stringify(P));
     await t.shot("first-own-home");
     await g(`(window.__interiors.room.leave(), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "out of her home", 30000);

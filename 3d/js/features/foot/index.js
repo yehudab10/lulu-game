@@ -376,13 +376,18 @@ function end(why = "end") {
     T.config.ours = f.savedOurs;
     const car = ctx.car;
     const driving = why === "car" || why === "hail" || why === "own";
-    if (f.car && f.car.stub && T.cars.includes(f.car.stub) && !driving) {
+    const hasStub = !!(f.car && f.car.stub && T.cars.includes(f.car.stub));
+    if (hasStub && !driving) {
         // she's not driving anything else: put the real car back where she left it
         const c = f.car.stub;
         car.place(c.x, c.z, c.h);
         T.remove(c);
     }
-    if (!driving) { car.obj.visible = true; car.showDriver(true); }
+    // (caught ON FOOT: the law walks up to HER where she stands — she is never put back behind the wheel first: her own
+    //  parked car stays where it was, empty; no car of hers here (impounded / elsewhere) → none appears. It used to pop
+    //  her into the car — "transferring me to a car before arresting me" — ci/impoundfix)
+    if (why === "arrest") { car.obj.visible = hasStub; car.showDriver(false); }
+    else if (!driving) { car.obj.visible = true; car.showDriver(true); }
     emit("foot:end", { why, reason: f.reason, coins: f.coins });
 }
 
@@ -445,6 +450,9 @@ function updateGetIn(dt) {
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
+    // 🎞️ the springs take her weight as she drops in: a 6 cm dip and back (ci/animate)
+    const C = ctx.car;
+    if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
 
 function attachShell(v) {
@@ -634,6 +642,8 @@ function resume(data) {
         }
         const y = F.lulu.obj.rotation.y; F.vel.set(Math.sin(y) * WALK, 0, Math.cos(y) * WALK); F.camFree = true;
     }
+    // (out of a door onto the street: features/props swings the door shut behind her — ci/animate)
+    if (kind === "interior") { const y = F.lulu.obj.rotation.y; emit("foot:outOfDoor", { x: F.pos.x, z: F.pos.z, nx: Math.sin(y), nz: Math.cos(y), walked: stepOut }); }
     F.walkInAt = null;
     if (ctx.cam) { ctx.cam.snap(); if (ctx.cam.free) ctx.cam.free.yaw = F.lulu.obj.rotation.y; }
 }
@@ -1764,18 +1774,24 @@ function doorAhead() {
     const p = F.pos, y = F.lulu.obj.rotation.y, v = F.vel, sp0 = Math.hypot(v.x, v.z);
     const fx = sp0 > 0.4 ? v.x / sp0 : Math.sin(y), fz = sp0 > 0.4 ? v.z / sp0 : Math.cos(y);
     let best = null, bd = 1e9;
-    const look = (x, z, reach, label) => {
+    // (the one she's walking most straight AT wins — distance × how far off her line it is: the impound's gate zone is
+    //  nearer than its loose panel, but facing the panel she means the panel)
+    //  (facing is measured to the THING — the door's middle, the panel — distance to its ✋ reach, which reaches toward her)
+    const look = (x, z, reach, label, tx = x, tz = z) => {
         const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-        if (d > reach + AHEAD.d || d < 0.01 || (dx * fx + dz * fz) / d < AHEAD.cos || d >= bd) return;
-        bd = d; best = label;
+        const ax = tx - p.x, az = tz - p.z, ad = Math.hypot(ax, az), c = ad > 0.01 ? (ax * fx + az * fz) / ad : -1;
+        if (d > reach + AHEAD.d || d < 0.01 || c < AHEAD.cos) return;
+        const sc = d * (1.3 - c);
+        if (sc >= bd) return;
+        bd = sc; best = label;
     };
     for (const sp of spotList) {
-        if (!sp.door) continue;
+        if (!sp.door && !sp.ahead) continue;           // (a door — or a spot that asks to be named the same way: the impound's loose panel)
         let at = null, lbl = null;
         try { at = sp.pos ? sp.pos() : sp; lbl = at && (typeof sp.label === "function" ? sp.label() : sp.label); } catch (e) { continue; }
         if (!at || !lbl) continue;
         const r = doorReach(at, sp.door === true ? null : sp.door, p);
-        look(r.x, r.z, sp.r || 2.0, lbl);
+        look(r.x, r.z, sp.r || 2.0, lbl, at.x, at.z);
     }
     for (const dr of allDoors()) if (ctx.interiors && ctx.interiors[dr.id]) look(dr.x, dr.z, 3.2, `🚪 ENTER ${L.FOOT_DOOR_NAME[dr.id] || dr.id.toUpperCase()}`);
     return best;

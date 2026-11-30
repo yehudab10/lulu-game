@@ -1,0 +1,86 @@
+{
+ "medium-today-a": {
+  "street": {
+   "frames": 63,
+   "frameMs": 190.2,
+   "jsMs": 5.89,
+   "gl": 101,
+   "calls": 93,
+   "tris": 57934,
+   "tier": "medium"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 427,
+   "jsMs": 8.53,
+   "gl": 1168,
+   "calls": 899,
+   "tris": 318956,
+   "tier": "medium"
+  },
+  "errors": []
+ },
+ "medium-new-a": {
+  "street": {
+   "frames": 62,
+   "frameMs": 193.9,
+   "jsMs": 5.78,
+   "gl": 105,
+   "calls": 96,
+   "tris": 66716,
+   "tier": "medium"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 535,
+   "jsMs": 9.85,
+   "gl": 1272,
+   "calls": 918,
+   "tris": 371246,
+   "tier": "medium"
+  },
+  "errors": []
+ },
+ "medium-today-b": {
+  "street": {
+   "frames": 63,
+   "frameMs": 201.7,
+   "jsMs": 6.65,
+   "gl": 123,
+   "calls": 115,
+   "tris": 88354,
+   "tier": "medium"
+  },
+  "crowd": {
+   "frames": 62,
+   "frameMs": 412.9,
+   "jsMs": 8.02,
+   "gl": 1183,
+   "calls": 914,
+   "tris": 346757,
+   "tier": "medium"
+  },
+  "errors": []
+ },
+ "medium-new-b": {
+  "street": {
+   "frames": 63,
+   "frameMs": 193.4,
+   "jsMs": 5.24,
+   "gl": 112,
+   "calls": 103,
+   "tris": 76765,
+   "tier": "medium"
+  },
+  "crowd": {
+   "frames": 63,
+   "frameMs": 452,
+   "jsMs": 8.7,
+   "gl": 1276,
+   "calls": 922,
+   "tris": 376077,
+   "tier": "medium"
+  },
+  "errors": []
+ }
+}
