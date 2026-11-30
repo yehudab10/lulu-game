@@ -59,6 +59,10 @@ const lifeLeft = t => t.L(`import("./js/spatial.js").then(m => { const C = __lul
   const mesh = C.scene.children.filter(o => /^life/.test(o.name || "") && o.visible).map(o => o.name);
   return { snd, mesh, loops: m.spatial.stats().loopsActive }; })`);
 async function standAt(t, x, z, look) {
+  // (a test teleport, not a walk: say so when the spot isn't somewhere she could stand — the watchdog's "inside" then
+  //  isn't the game's; ctx.unstuck.normal(x, z, "foot") → why not, or "" when it's fine)
+  const why = await t.game(`(() => { try { return ctx.unstuck && ctx.unstuck.normal ? (ctx.unstuck.normal(${x}, ${z}, "foot") || "") : ""; } catch (e) { return ""; } })()`);
+  if (why) console.log(`   standAt (${(+x).toFixed(1)}, ${(+z).toFixed(1)}) isn't a normal spot: ${why}`);
   await t.game(`(() => { const f = ctx.foot.pos; f.set(${x}, 0.05, ${z}); ctx.foot.vel.set(0, 0, 0); ctx.foot.obj.position.copy(f); ctx.cam.snap && ctx.cam.snap(); if (window.__qa) { window.__qa.cutF = ctx.frames + 3; window.__qa.last = null; } return true; })()`);
   if (look) await t.game(`(() => { const F = ctx.cam.free; F.yaw = Math.atan2(${look.x} - ${x}, ${look.z} - ${z}); F.pitch = ${look.pitch == null ? -0.12 : look.pitch}; F.idle = 0; if (window.__qa) { window.__qa.cutF = ctx.frames + 12; window.__qa.last = null; } return true; })()`);
   await t.frames(3);
