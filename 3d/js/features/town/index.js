@@ -741,10 +741,10 @@ const RAIL_HOOKS = {
 // ── culling: a block of houses hides everything behind it ──────────────
 // (the frustum alone sees "through" the whole town from any street). Per merged cluster: hidden when
 // it's past its look's distance, or when every sample point is behind some other block.
-const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700, door: 140 };
+const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700, door: 300 };
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
-const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 160 };
+const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 380 };
 const SAMPLES = [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
 /** A cluster's sample points (local): its cell's corners / edges / centre, PLUS every street point inside it (the kerbs,
  *  the parking lanes, the centre line, every 10 m) — what a cluster shows lines the streets, and a cell's own 9 points can

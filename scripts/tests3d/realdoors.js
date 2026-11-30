@@ -62,7 +62,7 @@ module.exports = {
     t.check("…and it shuts behind her by itself (back where it was)", shut1.every((o, k) => Math.abs(o[0] - shut0[k][0]) < 0.02 && Math.abs(o[1] - shut0[k][1]) < 0.02 && Math.abs(o[2] - shut0[k][2]) < 0.02), JSON.stringify({ shut0, shut1 }));
     t.check("the log: open → shut", await g(`(L => L.some(e => e.ev === "open") && L.some(e => e.ev === "shut"))(ctx.doors.debug.D.log)`));
     // another player's door event moves the same door here (golden rule 11: { t: town, i })
-    await g(`(L3.emit("mp:event", { k: "door", d: { t: "midwood", i: ${pick.i} }, peer: "x" }), true)`);
+    await g(`(L3.emit("mp:event", { k: "door", d: { t: "midwood", x: ${Math.round(pick.lx * 10)}, z: ${Math.round(pick.lz * 10)} }, peer: "x" }), true)`);
     await t.frames(20);
     t.check("another player opening it → it opens on this screen", await g(`ctx.doors.debug.D.log.some(e => e.ev === "open" && e.why === "peer")`));
     // 📊 the draw budget: every GL draw a frame (shadow pass included), doors as they are vs taken out of the scene

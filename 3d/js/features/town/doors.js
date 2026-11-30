@@ -5,7 +5,7 @@
 //   • she walks through a door (foot's walk-in — `doors:walkIn` — or ✋ into a building) → that door swings in, then
 //     shuts behind her; walking OUT of a building (interior:exit → she's back on its step) → it opens and shuts again;
 //   • another player nearby opens one → the same door moves on this screen (golden rule 11: one tiny reliable event,
-//     `ctx.mp.event("door", { t: town, i })` — the door's index is the same on every screen that built the town);
+//     `ctx.mp.event("door", { t: town, x, z })` — the door's spot in its town's own metres, ×10);
 //   • a creak for a wooden door, a shop bell for a glass one (code-synth, no files).
 // Cheap: only the doors that are moving are touched (a few instance matrices a frame); far from the camera a door just
 // snaps; nothing is ever checked per door per frame while it's shut.
@@ -51,11 +51,15 @@ export function openDoor(i, share = true, why = "walk") {
     if (!s) { s = { t: 0, target: 1, until: 0, door: L[i] }; D.live.set(i, s); }
     s.target = 1; s.until = ctx.time + DOORS.hold;
     if (fresh) { sound(L[i]); lg("open", { i, why }); }
-    if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, i }); } catch (e) { /* offline */ } }
+    // (keyed town-locally, like homes' door ids: the door's own metres ×10 in its town — a town stands somewhere else on
+    //  every lap, and friends a lap apart (or on a build with other doors) still find the same door)
+    if (share && fresh) { try { if (ctx.mp && ctx.mp.event) ctx.mp.event("door", { t: ctx.town.id, x: Math.round(L[i].x * 10), z: Math.round(L[i].z * 10) }); } catch (e) { /* offline */ } }
     return true;
 }
 function pose(s) {
-    const cam = ctx.camera, w = cam ? wpos(s.door) : null, far = cam && Math.hypot(w.x - cam.position.x, w.z - cam.position.z) > DOORS.near;
+    // (ctx.anim's budget by graphics level: past its `far` a door snaps instead of swinging — LOW 28 m, MEDIUM 50, HIGH 90)
+    const A = ctx.anim, lv = A && A.LEVEL ? (A.LEVEL[ctx.gfx && ctx.gfx.tier] || A.LEVEL.medium) : null, near = lv ? lv.far : DOORS.near;
+    const cam = ctx.camera, w = cam ? wpos(s.door) : null, far = cam && Math.hypot(w.x - cam.position.x, w.z - cam.position.z) > near;
     for (const r of s.door.leaves) { r.mesh.setMatrixAt(r.i, doorMatrix(r, far ? Math.round(s.t) : s.t, _m)); r.mesh.instanceMatrix.needsUpdate = true; }
 }
 hook("hud", dt => {
@@ -86,7 +90,14 @@ hook("hud", () => {
     if (i >= 0) openDoor(i, true, "out");
 });
 // another player opened one
-on("mp:event", e => { if (!e || e.k !== "door" || !e.d || !ctx.town || !ctx.town.active || e.d.t !== ctx.town.id) return; const i = e.d.i | 0; openDoor(i, false, "peer"); });
+on("mp:event", e => {
+    if (!e || e.k !== "door" || !e.d || !ctx.town || !ctx.town.active || e.d.t !== ctx.town.id) return;
+    const L = doorsHere(), x = e.d.x / 10, z = e.d.z / 10;
+    if (!L || !isFinite(x) || !isFinite(z)) return;
+    let best = -1, bd = 0.6;
+    for (let i = 0; i < L.length; i++) { const d = Math.hypot(L[i].x - x, L[i].z - z); if (d < bd) { bd = d; best = i; } }
+    if (best >= 0) openDoor(best, false, "peer");
+});
 on("town:leave", () => D.live.clear());
 
 ctx.doors = { open: openDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };
