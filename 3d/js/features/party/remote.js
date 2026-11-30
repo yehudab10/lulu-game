@@ -23,7 +23,6 @@ import { ctx } from "../../core/ctx.js";
 import { models, cloneWithColors, findNodes, ensureModels, registerModels } from "../../models.js";
 import { spawnPerson, GESTURES } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
-import { LAP } from "../../world.js";
 import { makeDecor, attachToModel, animateDecor, disposeDecor, loadDecor } from "../garage/decor.js";
 import { now, clock, N, fresh } from "./net.js";
 
@@ -534,10 +533,7 @@ function step(rc, p, dt, road, cam) {
     if (Math.abs(st.errS) < 1e-4) st.errS = 0;
     if (Math.abs(st.errD) < 1e-4) st.errD = 0;
     st.rawS = o.s; st.rawD = o.d; st.vS = o.vs; st.vD = o.vd;
-    // (ci/looproad: on the highway she's drawn on MY lap — the same lap metre is the same place, whichever of us has just
-    //  crossed the endless road's seam and had her s shifted by a LAP)
-    const s0 = Math.max(0, o.s + st.errS), d = o.d + st.errD;
-    const s = ctx.world && road === ctx.world.road && ctx.car && Number.isFinite(ctx.car.s) ? s0 + LAP * Math.round((ctx.car.s - s0) / LAP) : s0;
+    const s = o.s + st.errS, d = o.d + st.errD;        // (ci/looproad: the highway goes on below metre 0 — never clamp)
     road.point(s, d, tmpP);
     // her road FRAME changed on my screen (the highway ↔ a town's own grid at the town line, a zone switch): the same
     // (s, d) lands somewhere else — glide from where she was last drawn, like a restart

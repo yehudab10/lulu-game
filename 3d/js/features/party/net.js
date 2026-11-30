@@ -31,7 +31,6 @@
 //                the roster order claims epoch + 1; higher epoch wins, ties go to
 //                roster order. The old host steps down if it comes back.
 import { ctx, emit } from "../../core/ctx.js";
-import { LAP } from "../../world.js";
 import { shared } from "../../core/save.js";
 
 const QS = new URLSearchParams(location.search);
@@ -286,9 +285,6 @@ function applySnap(rid, d, hello) {
 function pushSample(p, s) {
     const S = p.samples;
     if (S.length && s.t <= S[S.length - 1].t) s.t = S[S.length - 1].t + 1;   // keep time strictly increasing
-    // (ci/looproad: her s jumped by a whole LAP at the endless highway's seam — the same lap metre: keep her track continuous
-    //  in the numbering this screen already has; remote.js draws it on MY lap — lapNear — so nothing snaps or poofs)
-    if (S.length) { const prev = S[S.length - 1].s, k = Math.round((s.s - prev) / LAP); if (k && Math.abs(s.s - prev - k * LAP) < 60) { s.s -= k * LAP; N.lapUnwraps = (N.lapUnwraps | 0) + 1; } }
     S.push(s);
     if (S.length > 12) S.shift();
     p.lastSampleWall = now();

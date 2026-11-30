@@ -255,11 +255,7 @@ export function syncTraffic(aroundS) {
     const keep = new Set();
     for (const w of want) {
         keep.add(w.key);
-        // (ci/looproad: the same car a whole LAP from where this screen has it — her s just shifted at the endless road's
-        //  seam: the same slot, the same lap metre — move it onto this lap with her, never drop + respawn it)
-        const have = PT.cars.get(w.key);
-        if (have && have.data && Math.abs(w.u - have.data.u) > LAP / 2) { have.data.u = w.u; have.s = w.s; PT.lapMoves = (PT.lapMoves | 0) + 1; }
-        if (have || PT.gone.has(w.key)) continue;
+        if (PT.cars.has(w.key) || PT.gone.has(w.key)) continue;
         if (w.extra && !modelFor(w.kind)) continue;          // (its model is still loading: it joins a moment late, still on the clock)
         const c = tr.add(w.kind, w.s, w.d, w.dir, w.v, {
             ai, keep: true, immune: true,

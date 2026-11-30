@@ -10,9 +10,6 @@
 // Nothing here sends anything — it reads what the party already publishes (d.w / the flat frame, d.x.z, d.x.ex,
 // d.x.at, d.x.pc, d.x.pr) plus `d.x.in` (features/together's own: a friend inside a shared room).
 import { ctx } from "../../core/ctx.js";
-import { LAP } from "../../world.js";
-// (ci/looproad: a highway metre from another screen is drawn on MY lap — the same lap metre is the same place)
-const onMyLap = s => (ctx.car && Number.isFinite(ctx.car.s) ? s + LAP * Math.round((ctx.car.s - s) / LAP) : s);
 
 const OFF = 20000;                         // openworld's flat frame (a town's pose: s = z + OFF, d = −x)
 const _p = {};
@@ -87,7 +84,7 @@ export function locate(uid) {
         if (sm && p.m >= 2 && p.m <= 4) {
             if (pz) return done("track", -sm.d, sm.s - OFF, what);
             const road = ctx.world && ctx.world.road;
-            if (road) { road.point(onMyLap(sm.s), sm.d, _p); return done("track", _p.x, _p.z, what); }
+            if (road) { road.point(sm.s, sm.d, _p); return done("track", _p.x, _p.z, what); }
         }
         return null;
     }
@@ -96,10 +93,10 @@ export function locate(uid) {
     if (!Z) {
         // I'm on the highway, they're in a town: their exit
         const road = ctx.world && ctx.world.road, ex = +x.ex || 0;
-        let s = ex > 0 ? ex : 0;
+        let s = Number.isFinite(ex) && ex !== 0 ? ex : 0;        // (ci/looproad: an exit can be below metre 0)
         if (!s && ctx.town && ctx.town.exits) { const e = ctx.town.exits.filter(e => e.town === pz).sort((a, b) => Math.abs(a.s - ctx.car.s) - Math.abs(b.s - ctx.car.s))[0]; if (e) s = e.s; }
         if (!road || !s) return null;
-        road.point(onMyLap(s), 7, _p);
+        road.point(s, 7, _p);
         return done("exit", _p.x, _p.z, `${where} · take the ${townName(pz)} exit`);
     }
     // I'm in a town, they're elsewhere: the nearest way out
