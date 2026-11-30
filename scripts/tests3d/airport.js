@@ -345,7 +345,8 @@ module.exports = {
       await setTier("medium"); await t.frames(20); await t.shot("tower-kerb");
       await setTier("medium");
       const m = tiers.medium, l = tiers.low;
-      t.check(`MEDIUM: draw calls ≤ ${BUDGET.calls} (${m.maxCalls}), triangles ≤ ${BUDGET.tris / 1000}k (${m.maxTris})`, m.maxCalls <= BUDGET.calls && m.maxTris <= BUDGET.tris, JSON.stringify(m));
+      const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car on MEDIUM: features/lulu/car.js — the airport's own budget is unchanged)
+      t.check(`MEDIUM: draw calls ≤ ${BUDGET.calls} (${m.maxCalls}), triangles ≤ ${BUDGET.tris / 1000}k + her car's ${carX} (${m.maxTris})`, m.maxCalls <= BUDGET.calls && m.maxTris <= BUDGET.tris + carX, JSON.stringify(m));
       // LOW is LIGHTER than MEDIUM at the kerb (ci/airport-polish): two of the three jets, every other parked car + lamp, the
       // bottom fence's trees, the windsock and the facade's trim are left out (draw ranges: no extra draw call on MEDIUM),
       // and no shadow pass at all
