@@ -620,6 +620,8 @@ function resume(data) {
         }
         const y = F.lulu.obj.rotation.y; F.vel.set(Math.sin(y) * WALK, 0, Math.cos(y) * WALK); F.camFree = true;
     }
+    // (out of a door onto the street: features/props swings the door shut behind her — ci/animate)
+    if (kind === "interior") { const y = F.lulu.obj.rotation.y; emit("foot:outOfDoor", { x: F.pos.x, z: F.pos.z, nx: Math.sin(y), nz: Math.cos(y), walked: stepOut }); }
     F.walkInAt = null;
     if (ctx.cam) { ctx.cam.snap(); if (ctx.cam.free) ctx.cam.free.yaw = F.lulu.obj.rotation.y; }
 }
