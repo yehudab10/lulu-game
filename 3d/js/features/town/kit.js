@@ -61,7 +61,7 @@ export function doorMatrix(rec, t, out = new THREE.Matrix4()) {
 }
 
 /** 🚪 A door part's geometry → one Box3 per welded piece (vertices joined by position, to the millimetre). */
-function doorBoxes(g) {
+export function doorBoxes(g) {
     const P = g.attributes.position, n = P.count, par = new Int32Array(n), key = new Map();
     const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
     const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };

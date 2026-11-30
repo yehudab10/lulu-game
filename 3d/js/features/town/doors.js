@@ -11,7 +11,7 @@
 // snaps; nothing is ever checked per door per frame while it's shut.
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
-import { doorMatrix } from "./kit.js";
+import { doorMatrix, doorBoxes } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
 
@@ -154,7 +154,8 @@ hook("hud", () => {
     if (ctx.time - D.outAt > 3) { D.outAt = null; return; }
     if (!(ctx.foot && ctx.foot.active && ctx.state === "footRun")) return;
     D.outAt = null;
-    if (ctx.time - (D.noOutT || -9) < 3) return;          // (out the window: the front door stays shut)
+    if (ctx.time - (D.noOutT || -9) < 3) return;
+    if (imaFront()) return;                                   // (back out of Ima's front door)          // (out the window: the front door stays shut)
     const p = ctx.foot.pos, last = D.lastIn; D.lastIn = null;
     let i = last && ctx.town && last.town === ctx.town.id ? last.i : -1;
     if (i >= 0 && p) { const w = wpos(doorsHere()[i] || {}); if (!isFinite(w.x) || Math.hypot(w.x - p.x, w.z - p.z) > DOORS.deep + 2) i = -1; }
@@ -192,3 +193,112 @@ on("homes:exit", e => { if (!e || e.exit !== "window") return; D.outAt = null; D
 on("town:leave", () => D.live.clear());
 
 ctx.doors = { open: openDoor, rattle: rattleDoor, nearest: nearestDoor, list: () => (doorsHere() || []).map((d, i) => Object.assign({ i, w: d.w, kind: d.kind, mat: d.mat, lx: d.x, lz: d.z }, wpos(d))), debug: { D, DOORS } };
+
+// ── 🏠 Ima's house (features/world/home.js — a cloned model, not the town kit) ──────────────────────────────────────
+// the GARAGE rolls up when she walks (or drives) onto the driveway and back down when she's gone; the pink FRONT DOOR
+// swings out when she goes inside / comes out. The front door shares its piece with the mailbox flag, so it's cut out of
+// a private copy of that geometry (kit.js › doorBoxes) and hung on a hinge as its own leaf — once, when the house is seen.
+export const IMA = { near: 7.5, far: 11, roll: 0.9, frontHold: 2.4 };
+const HM = { house: null, g: null, f: null };
+function imaParts(house) {
+    HM.house = house; HM.g = null; HM.f = null;
+    let gar = null, hd = null;
+    house.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const n = o.material && o.material.name; if (n === "GarageDoor" && !gar) gar = o; else if (n === "HomeDoor" && !hd) hd = o; });
+    if (gar) {
+        gar.geometry.computeBoundingBox();
+        const bb = gar.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+        HM.g = { m: gar, top: bb.max.y, y0: gar.position.y, t: 0, target: 0, c };
+        // (the panel lines are TRIM laid in front of the door — cut them out of the house's trim and roll them with it)
+        house.traverse(o => {
+            if (!o.isMesh || Array.isArray(o.material) || !o.material || o.material.name !== "Trim" || o.parent !== gar.parent || HM.g.trim) return;
+            const ng = cutPieces(o, b => b.min.x >= bb.min.x - 0.05 && b.max.x <= bb.max.x + 0.05 && b.min.y >= bb.min.y - 0.05 && b.max.y <= bb.max.y + 0.05 && b.min.z >= bb.min.z - 0.05 && b.min.z <= bb.max.z + 0.3);
+            if (ng) { const tm = new THREE.Mesh(ng, o.material); tm.position.sub(gar.position); gar.add(tm); HM.g.trim = tm; }
+        });
+        // (the dark garage inside, just behind the door's front face — hidden while it's shut; the wall behind is solid)
+        const inside = new THREE.Mesh(new THREE.BoxGeometry(s.x * 0.98, s.y * 0.99, 0.01), new THREE.MeshStandardMaterial({ color: DOORS.dark, roughness: 1 }));
+        // (just inside the door's front face: in front of the solid trim frame that stands behind it)
+        const zf = bb.max.z > -bb.min.z ? bb.max.z - 0.015 : bb.min.z + 0.015;
+        inside.position.set(c.x, c.y, zf); inside.position.add(gar.position); inside.name = "GarageInside";
+        if (gar.parent) gar.parent.add(inside);
+        HM.g.inside = inside;
+    }
+    if (hd) {
+        const boxes = doorBoxes(hd.geometry), bb = boxes.slice().sort((a, b) => (b.max.y - b.min.y) - (a.max.y - a.min.y))[0];
+        if (bb && bb.max.y - bb.min.y > 1.5) {
+            // (its own copy of the geometry with the door's vertices folded away — the other houses' clones keep theirs)
+            const g = hd.geometry.clone(), P = g.attributes.position, v = new THREE.Vector3();
+            let k0 = -1;
+            for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); if (bb.containsPoint(v)) { if (k0 < 0) k0 = i; P.setXYZ(i, P.getX(k0), P.getY(k0), P.getZ(k0)); } }
+            P.needsUpdate = true; hd.geometry = g;
+            const s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+            const pivot = new THREE.Group(); pivot.position.set(bb.min.x, c.y, c.z);
+            const leaf = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), hd.material); leaf.position.set(s.x / 2, 0, 0);
+            pivot.add(leaf); hd.add(pivot);
+            HM.f = { pivot, leaf, t: 0, target: 0, until: 0, c, out: c.z >= 0 ? 1 : -1, mesh: hd };
+        }
+    }
+}
+/** Cut the welded pieces of `mesh` that `keep(box)` picks out of it: the mesh gets a private copy with them folded away,
+ *  → a new geometry of just those pieces (same frame, same attributes) | null. */
+function cutPieces(mesh, keep) {
+    const g = mesh.geometry, P = g.attributes.position, n = P.count, par = new Int32Array(n), key = new Map(), ix = g.index;
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+    for (let i = 0; i < n; i++) { par[i] = i; const k = Math.round(P.getX(i) * 1000) + "," + Math.round(P.getY(i) * 1000) + "," + Math.round(P.getZ(i) * 1000); const j = key.get(k); if (j == null) key.set(k, i); else join(i, j); }
+    const tri = ix ? ix.count : n, vi = t => ix ? ix.getX(t) : t;
+    for (let t = 0; t < tri; t += 3) { join(vi(t), vi(t + 1)); join(vi(t + 1), vi(t + 2)); }
+    const boxes = new Map(), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { const r = find(i); let b = boxes.get(r); if (!b) boxes.set(r, b = new THREE.Box3()); b.expandByPoint(v.fromBufferAttribute(P, i)); }
+    const take = new Set(); for (const [r, b] of boxes) if (keep(b)) take.add(r);
+    if (!take.size) return null;
+    // the pieces' triangles → a new non-indexed geometry with every attribute the mesh has
+    const names = Object.keys(g.attributes), out = {}, list = [];
+    for (let t = 0; t < tri; t += 3) if (take.has(find(vi(t)))) list.push(vi(t), vi(t + 1), vi(t + 2));
+    for (const nm of names) { const A = g.attributes[nm], arr = new Float32Array(list.length * A.itemSize); list.forEach((k, j) => { for (let c = 0; c < A.itemSize; c++) arr[j * A.itemSize + c] = A.array[k * A.itemSize + c]; }); out[nm] = new THREE.BufferAttribute(arr, A.itemSize, A.normalized); }
+    const ng = new THREE.BufferGeometry(); for (const nm of names) ng.setAttribute(nm, out[nm]);
+    // …and the mesh keeps everything else
+    const cg = g.clone(), CP = cg.attributes.position; let k0 = -1;
+    for (let i = 0; i < n; i++) if (take.has(find(i))) { if (k0 < 0) k0 = i; CP.setXYZ(i, CP.getX(k0), CP.getY(k0), CP.getZ(k0)); }
+    CP.needsUpdate = true; mesh.geometry = cg;
+    return ng;
+}
+const _hw = new THREE.Vector3();
+function imaWorld(o, local) { return _hw.copy(local).applyMatrix4(o.matrixWorld); }
+function imaHere() {
+    const H = imaHome.home;
+    if (!H || !H.ready || !H.house || !H.group || !H.group.visible) return false;
+    if (HM.house !== H.house) imaParts(H.house);
+    return true;
+}
+const imaHome = { home: null };
+import("../world/home.js").then(M => { imaHome.home = M.home; }).catch(() => { /* no world */ });
+hook("hud", dt => {
+    if (!imaHere()) return;
+    const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+    const G = HM.g;
+    if (G && me) {
+        const w = imaWorld(G.m, G.c), d = Math.hypot(w.x - me.x, w.z - me.z);
+        if (d < IMA.near && !G.target) { G.target = 1; try { tone(110, 0.9, "sawtooth", 0.018, 150); } catch (e) { } lg("garage", { up: 1 }); }
+        else if (d > IMA.far && G.target) { G.target = 0; lg("garage", { up: 0 }); }
+        const t0 = G.t; G.t = G.target ? Math.min(1, G.t + dt / IMA.roll) : Math.max(0, G.t - dt / IMA.roll);
+        if (G.t !== t0) { const k = 1 - 0.9 * G.t; G.m.scale.y = k; G.m.position.y = G.y0 + G.top * (1 - k); }
+    }
+    const Fd = HM.f;
+    if (Fd) {
+        if (Fd.target && ctx.time > Fd.until) Fd.target = 0;
+        const t0 = Fd.t; Fd.t = Fd.target ? Math.min(1, Fd.t + dt / DOORS.open) : Math.max(0, Fd.t - dt / DOORS.close);
+        if (Fd.t !== t0) { const e = Fd.target ? 1 - (1 - Fd.t) * (1 - Fd.t) : Fd.t * Fd.t; Fd.pivot.rotation.y = -Fd.out * 1.35 * e; }
+    }
+});
+/** Ima's front door: open it (it shuts behind her). → true when it's there. */
+export function imaFront() {
+    if (!imaHere() || !HM.f) return false;
+    const me = ctx.foot && ctx.foot.pos, w = imaWorld(HM.f.mesh, HM.f.c);
+    if (me && Math.hypot(w.x - me.x, w.z - me.z) > 9) return false;
+    if (!HM.f.target) { try { tone(240, 0.28, "sawtooth", 0.022, 170); tone(200, 0.22, "sawtooth", 0.018, 290, 0.22); } catch (e) { /* no audio */ } }
+    HM.f.target = 1; HM.f.until = ctx.time + IMA.frontHold;
+    lg("open", { i: -1, why: "ima" });
+    return true;
+}
+on("interior:enter", () => imaFront());
+ctx.doors.ima = { front: imaFront, debug: HM };
