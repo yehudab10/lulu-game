@@ -53,7 +53,11 @@ function fakeCapacitor() {
   const CapacitorUpdater = {
     current: async () => ({ bundle: cur(), native: "2.0.0" }),
     list: async () => ({ bundles: Object.entries(st.bundles).map(([id, b]) => ({ id, version: b.version, status: b.status })) }),
-    notifyAppReady: async () => { ulog.push("ready"); if (st.current !== "builtin") { st.bundles[st.current].status = "success"; st.fallback = st.current; saveSt(); } return { bundle: cur() }; },
+    notifyAppReady: async () => { ulog.push("ready"); if (window.__otaMarker === "next") {
+        // Observe the normal Play gate without mutating the save by starting a run.
+        const { ctx } = await import(location.origin + dirOf(st.current) + "3d/js/core/ctx.js");
+        ctx.playGate = () => { window.__continued = (window.__continued || 0) + 1; };
+      } if (st.current !== "builtin") { st.bundles[st.current].status = "success"; st.fallback = st.current; saveSt(); } return { bundle: cur() }; },
     download: async ({ url, version, manifest }) => {
       ulog.push("download:" + version);
       const own = await (await fetch("/www/ota-build.json")).json();          // the bundled copy's files
@@ -338,12 +342,13 @@ module.exports = {
       t.check("ota: a new copy downloads", await g(`ctx.native.ota.check()`) === "downloaded", await g(`ctx.native.ota.debug.state.log.slice(-2).join(" | ")`));
       t.check("ota: only the changed file came down (the rest reused from the app)", (await otaLog()).includes("fetched:1"), (await otaLog()).join(","));
       t.check("ota: the running game is left alone", await t.L(`location.pathname === "/www/3d/" && !window.__otaMarker`));
-      // the next launch switches it in, before the title
-      await t.page.goto(`${origin}/www/3d/?test&otaManifest=/www-ota-test/next.json`);
-      const booted = await t.until(`location.pathname.startsWith("/www-ota-next/") && window.__lulu3d && __lulu3d.state === "title"`, "ota: the next launch boots from the downloaded copy", 120000);
+      // Play switches without a relaunch, then continues once on the new copy.
+      await t.L('document.getElementById("play").click()');
+      const booted = await t.until(`location.pathname.startsWith("/www-ota-next/") && window.__lulu3d && __lulu3d.state === "title"`, "ota: Play boots the downloaded copy", 120000);
       if (booted) {
         t.check("ota: it is the new copy", await t.L(`window.__otaMarker === "next"`));
         await t.until(`(window.__otaLog || []).includes("ready") && !__lulu3d.ctx.native.ota.debug.state.trying`, "ota: the new copy says ready", 60000);
+        await t.until("window.__continued === 1", "ota: Play continues after ready", 30000);
         const f = await fake();
         t.check("ota: …and the updater keeps it", f.bundles[f.current].status === "success" && f.bundles[f.current].version === "test-next");
         t.check("ota: the save is untouched across the update", (await saveNow()) === saveBefore, (await saveNow()) + " vs " + saveBefore);
@@ -363,7 +368,7 @@ module.exports = {
       // a copy that never reaches the title: rolled back to the last good copy, never tried again
       await open("/www-ota-test/bad.json", "ota: relaunch");
       t.check("ota: the broken copy downloads", await g(`ctx.native.ota.check()`) === "downloaded");
-      await t.page.goto(`${origin}/www/3d/?test&otaManifest=/www-ota-test/bad.json`);
+      await t.L('document.getElementById("play").click()');
       const back = await t.until(`location.pathname.startsWith("/www-ota-next/") && window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.native.ota.debug.state.bad.includes("test-bad")`,
         "ota: a copy that never reaches the title is rolled back to the last good one", 180000);
       if (back) {

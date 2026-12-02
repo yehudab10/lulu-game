@@ -24,7 +24,7 @@ compliance" · the store listing + review notes: `STORE_LISTING.md` · the owner
 |------|---------|
 | `package.json`            | Capacitor + plugins; `version` = the APP version Codemagic stamps in; `ota.minNative` = the lowest app version the web game on this commit can run in |
 | `capacitor.config.json`   | App id, name, AdMob config and the updater's config (fully self-hosted: every Capgo URL blank). `webDir` is `www/`. |
-| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch at the next launch, roll back + remember bad copies |
+| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch on Play, roll back + remember bad copies |
 | `scripts/ota-channel.js` + `.github/workflows/app-updates.yml` | Publish the **stable** channel (`stable.json` on the bot-only `ota` branch) after main's Smoke test is green; the PAUSE / REVERT / PIN / RESUME brakes |
 | `scripts/ios-configure.sh` + `ios-config/` | Run by Codemagic after `cap sync`: app version, export compliance, SKAdNetwork ids, the app's privacy manifest, plugin + icon checks |
 | `scripts/copy-web.js`     | Stages the runtime web assets into `www/` for bundling **and fails if a file the 3D game references is missing** |
@@ -234,9 +234,9 @@ from the server and used from the next launch, so the app follows the website wi
      usually a few MB), each one SHA-256-checked natively; finished files are kept, so an interrupted download
      **resumes**. Up to **30 MB on any connection**; bigger waits for **Wi-Fi**; over **150 MB** never comes over
      the air (that's an App Store release).
-   - It is switched in at the **next launch**, during the loading screen — **never under a running game**. (The
-     plugin's own `next()` would apply it on a background/foreground cycle, which could reload a paused game,
-     so `ota.js` uses `set()` at launch instead.)
+   - Title Play waits for any active check or checks stable immediately. It shows download progress and
+     recent public notes from that commit, then calls set() and continues Play after the new copy confirms
+     readiness. Failed checks offer Retry or solo play. Background downloads never interrupt a run.
    - The new copy calls **`notifyAppReady()`** when it reaches its first screen. If it doesn't within **40 s**
      (`appReadyTimeout`), the plugin's **native** timer throws it away and goes back to the last good copy;
      `ota.js` remembers that version as bad and never tries it again. The **bundled copy** is always the last

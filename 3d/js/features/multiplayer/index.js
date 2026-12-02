@@ -41,7 +41,7 @@ const partyWheel = () => !!ctx.emotes && ctx.enabled("party");
 ctx.mp = {
     open: from => U.openSharedRoad(from),
     connect: (room = "lobby") => N.connect(room, room === "lobby" ? "everyone" : "friend"),
-    disconnect: () => N.disconnect(true),
+    disconnect: (optOut = true) => N.disconnect(optOut),
     emote: idx => N.sendEmote(idx),
     /** One of the party's 8 gestures (party/emotes.js) to everyone around — on the emote event already sent. */
     gesture: g => N.sendGesture(g),

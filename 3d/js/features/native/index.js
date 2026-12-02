@@ -5,7 +5,7 @@
 //               (the game HOLDS while any ad is up — AGENTS rule 4b), the opt-in 📺 rewarded · ctx.ads
 //   haptics.js  touch-play rumble → the Taptic engine (@capacitor/haptics) · ctx.haptics
 //   ota.js      updates of the web game from the server (the stable channel): download in the background,
-//               switch at the next launch, roll back a copy that never reaches the title · ctx.native.ota
+//               switch on Play, roll back a copy that never reaches the title · ctx.native.ota
 //   cap.js      isNative() / plugin(name) — Capacitor.Plugins, like the 2D game
 // See IOS_BUILD.md for the build + App Review side.
 import { ctx, addMenuItem } from "../../core/ctx.js";
@@ -32,8 +32,8 @@ addMenuItem("title", {
     action: () => {
         H.toast("📱 Checking for an update…", "", { prio: 3, key: "ota-check" });
         Promise.resolve(ota.check()).then(r => {
-            const say = { "up to date": "The game is up to date", downloaded: "An update is ready — it starts next time you open the app",
-                "already downloaded": "An update is ready — it starts next time you open the app", offline: "No internet right now",
+            const say = { "up to date": "The game is up to date", downloaded: "An update is ready — press Play to start it",
+                "already downloaded": "An update is ready — press Play to start it", offline: "No internet right now",
                 "needs a newer app": "The game needs a newer app — update from the App Store", paused: "Updates are paused for now",
                 revert: "Going back to the built-in game next time", "bundled copy is newer": "The game is up to date",
                 "waiting for Wi-Fi": "An update is waiting for Wi-Fi" }[r] || "Couldn't check right now";

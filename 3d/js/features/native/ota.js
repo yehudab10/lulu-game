@@ -11,7 +11,7 @@
 //      download it. The plugin fetches ONLY files whose fingerprint the phone doesn't have yet (the bundled
 //      copy's files and earlier downloads are reused), checks every file's SHA-256 natively, keeps finished
 //      files so an interrupted download resumes, and accepts HTTPS only;
-//   3. the new copy is switched in at the NEXT launch, while the loading screen is up — never under a running
+//   3. the new copy is switched in on Play, before starting the run — never under a running
 //      game — and calls notifyAppReady() once it reaches its first screen. If it never does, the plugin's
 //      native timer (appReadyTimeout, 40 s) throws it away and goes back to the last good copy; this file then
 //      remembers that version as bad and never tries it again.
@@ -87,7 +87,7 @@ export function validManifest(m) {
 
 const U = () => plugin("CapacitorUpdater");
 let cur = { id: "builtin", version: "", status: "" };   // the copy running right now
-let readySent = false, busy = false, lastCheck = 0, info = null;
+let readySent = false, flight = null, lastCheck = 0, info = null;
 const dbg = { checks: 0, last: "", get state() { return S; }, get current() { return cur; } };
 
 async function fetchJSON(url) {
@@ -136,15 +136,20 @@ async function launch() {
         await call(u, "reset", { toLastSuccessful: false });  // reloads into the bundled copy
         return;
     }
+    // Pending copies are revalidated on Play, including the pause/revert switches.
+}
+
+async function installPending() {
+    const u = U();
     if (S.pending && !S.trying && cur.id !== S.pending.id) {
         const p = S.pending;
         const list = await call(u, "list");
         const b = list && (list.bundles || []).find(x => x.id === p.id);
         if (!b || b.status === "error" || S.bad.includes(p.version)) { note(`dropped pending ${p.version}`); S.pending = null; save(); return; }
-        S.trying = { id: p.id, version: p.version, at: Date.now() };
+        S.trying = { id: p.id, version: p.version, at: Date.now(), play: true };
         S.pending = null;
         note(`switching to ${p.version}`);
-        try { await u.set({ id: p.id }); }                    // the page reloads into the new copy
+        try { await u.set({ id: p.id }); return true; }                    // the page reloads into the new copy
         catch (e) { note(`switch failed: ${e && e.message}`); S.bad.push(p.version); S.trying = null; save(); }
     }
 }
@@ -155,21 +160,29 @@ function ready() {
     readySent = true;
     const u = U();
     if (!u) return;
-    launched.then(() => call(u, "notifyAppReady")).then(() => {
+    confirmed = launched.then(() => u.notifyAppReady()).then(() => {
+        const resume = S.trying?.play && cur.id === S.trying.id && Date.now() - S.trying.at < 120000;
         if (S.trying && cur.id === S.trying.id) { note(`running ${S.trying.version}`); S.good = S.trying.version; S.trying = null; save(); }
-    });
+        if (resume && ctx.state === "title") setTimeout(() => {
+            if (ctx.state === "title" && !panel) ctx.resumeUpdatedPlay?.();
+        }, 0);
+        return true;
+    }).catch(() => false);
     setTimeout(() => check(), OTA.firstCheckMs);
 }
 
 // ── the check: read the stable manifest, decide, download in the background ────────────────────────────────
 async function check(force) {
     const u = U();
-    if (!u || busy) return dbg.last;
+    await launched;
+    if (!u) return dbg.last;
+    if (flight) return flight;
     if (!force && Date.now() - lastCheck < OTA.everyMs - 1000) return dbg.last;
-    busy = true; lastCheck = Date.now(); dbg.checks++;
-    try { return (dbg.last = await decide(u)); }
-    catch (e) { return (dbg.last = "error: " + (e && e.message || e)); }
-    finally { busy = false; }
+    lastCheck = Date.now(); dbg.checks++;
+    updateView("Checking for updates…");
+    flight = decide(u).catch(e => "error: " + (e && e.message || e))
+        .then(result => dbg.last = result).finally(() => { flight = null; });
+    return flight;
 }
 
 async function decide(u) {
@@ -187,7 +200,7 @@ async function decide(u) {
     if (m.paused) { if (S.pending) { note("paused: dropped the pending copy"); S.pending = null; save(); } return "paused"; }
 
     if (m.version === cur.version || (cur.id === "builtin" && m.commit && S.builtin && m.commit === S.builtin)) return "up to date";
-    if (S.pending && S.pending.version === m.version) return "already downloaded";
+
     // an app built from a NEWER commit than stable keeps its own copy (unless the server pinned this one on purpose)
     if (cur.id === "builtin" && !m.hold && S.builtinAt && m.committed && Date.parse(m.committed) < Date.parse(S.builtinAt)) return "bundled copy is newer";
     if (S.bad.includes(m.version)) return "known bad";
@@ -201,6 +214,10 @@ async function decide(u) {
         return "needs a newer app";
     }
 
+    if (S.pending && S.pending.version === m.version) {
+        updateView("Update ready", m, 100);
+        return "already downloaded";
+    }
     const have = haveSet();
     let bytes = 0;
     for (const k in m.files) if (!have.has(short(m.files[k][0]))) bytes += m.files[k][1];
@@ -217,24 +234,109 @@ async function decide(u) {
     }));
     note(`downloading ${m.version} (~${mb.toFixed(1)} MB new)`);
     let b;
+    updateView("Downloading update…", m);
+    let listener;
+    try {
+        listener = await u.addListener("download", event => {
+            if (event.bundle?.version === m.version && Number.isFinite(event.percent))
+                updateView("Downloading update…", m, Math.min(100, Math.max(0, event.percent)));
+        });
+    } catch (_) { /* older plugins show an indeterminate bar */ }
     try { b = await u.download({ url: m.base + "index.html", version: m.version, manifest }); }
     catch (e) {
         const n = S.fails[m.version] = (S.fails[m.version] || 0) + 1;
         note(`download of ${m.version} failed (${n}): ${String(e && e.message || e).slice(0, 120)}`);
-        if (n >= 3 && !S.bad.includes(m.version)) S.bad.push(m.version);    // a bad file list: stop retrying it
+        // A dropped connection is retryable. Only failed boots blacklist a version.
         save(); return "download failed";
     }
+    finally { if (listener) call(listener, "remove"); }
     if (!b || !b.id) { note("download returned nothing"); return "download failed"; }
     if (S.pending && S.pending.id !== b.id) await call(u, "delete", { id: S.pending.id });   // a newer one replaces it
     S.pending = { id: b.id, version: m.version, commit: m.commit || "" };
     addHave(m.files);
-    note(`ready for next launch: ${m.version}`);
+    note(`ready for Play: ${m.version}`);
     save();
     return "downloaded";
 }
 
 // ── wiring ──────────────────────────────────────────────────────────────────────────────────────────────────
-let launched = Promise.resolve();
+let launched = Promise.resolve(), confirmed, panel, view, solo = false;
+function updateView(label, manifest, percent) {
+    view = { label, manifest, percent };
+    if (!panel) return;
+    panel.label.textContent = label + (percent == null ? "" : " " + Math.round(percent) + "%");
+    if (percent == null) panel.bar.removeAttribute("value"); else panel.bar.value = percent;
+    if (panel.manifest === manifest) return;
+    panel.manifest = manifest;
+    panel.notes.replaceChildren();
+    if (!manifest) return;
+    const heading = document.createElement("h3");
+    heading.textContent = "What's new";
+    panel.notes.append(heading);
+    const entries = Array.isArray(manifest.notes) ? manifest.notes.slice(0, 4).filter(n => n && n.kind !== "secret" && typeof n.text === "string") : [];
+    if (!entries.length) panel.notes.append("No patch notes for this update.");
+    for (const item of entries) {
+        const title = document.createElement("strong"), body = document.createElement("p");
+        title.textContent = String(item.title || "").slice(0, 80);
+        body.textContent = item.text.slice(0, 180);
+        panel.notes.append(title, body);
+    }
+}
+
+// Play owns the switch. A cancelled wait may finish downloading but cannot reload a run.
+async function play(go) {
+    if (!ota.active) return go();
+    if (panel) return;
+    const box = document.createElement("dialog");
+    box.style.cssText = "margin:auto;width:min(86vw,440px);max-height:80vh;overflow:auto;box-sizing:border-box;border:3px solid #ffcf54;border-radius:22px;padding:20px;background:#20204a;color:white;font:16px/1.4 system-ui;touch-action:pan-y";
+    box.setAttribute("aria-label", "Game update");
+    box.innerHTML = '<strong role="status"></strong><progress aria-label="Update progress" max="100" style="display:block;width:100%;height:22px;accent-color:#ffcf54"></progress><section style="max-height:40vh;overflow:auto;touch-action:pan-y"></section><footer></footer>';
+    const [label, bar, notes, buttons] = box.children;
+    const ui = panel = { label, bar, notes };
+    const button = (name, fn) => {
+        const b = document.createElement("button");
+        b.style.cssText = "font:inherit;min-height:44px;border:0;border-radius:12px;padding:6px 14px;margin:8px 6px 0 0;background:#ffcf54;color:#20204a";
+        b.textContent = name; b.onclick = fn; buttons.append(b);
+    };
+    const close = () => { panel = null; box.close(); box.remove(); };
+    const enter = offline => {
+        close(); solo = offline;
+        if (solo) ctx.mp?.disconnect(false);
+        go();
+    };
+    button("Back", close);
+    box.oncancel = ev => { ev.preventDefault(); if (buttons.childElementCount) close(); };
+    document.body.append(box); box.showModal();
+    if (flight && view) updateView(view.label, view.manifest, view.percent);
+    else updateView("Checking for updates…");
+    let result;
+    try {
+        ready();
+        if (await confirmed) result = await check(true);
+        if (panel !== ui) return;
+        if (ctx.state !== "title") return close();
+        if (["up to date", "bundled copy is newer", "paused"].includes(result) || (result === "revert" && cur.id === "builtin")) return enter(false);
+        if (result === "downloaded" || result === "already downloaded" || result === "revert") {
+            buttons.replaceChildren();
+            updateView("Starting updated game…", view.manifest, 100);
+            if (result === "revert") { await U().reset({ toLastSuccessful: false }); return; }
+            if (await installPending()) return;
+        }
+    } catch (_) { /* keep the installed copy playable */ }
+    if (panel !== ui) return;
+    bar.style.display = "none";
+    label.textContent = ({
+        "waiting for Wi-Fi": "Connect to Wi-Fi to download this update.",
+        "needs a newer app": "Update the app in the App Store to play online.",
+        "too big": "This update needs a newer App Store build.",
+        "known bad": "This update couldn't start. Your previous game is safe.",
+        offline: "Can't reach the update server."
+    })[result] || "Couldn't finish the update.";
+    buttons.replaceChildren();
+    button("Retry", () => { close(); play(go); });
+    button("Play solo", () => enter(true));
+    button("Back", close);
+}
 if (isNative() && U()) {
     launched = launch().catch(e => note("launch: " + (e && e.message || e)));
     on("state", e => { if (e && e.to && e.to !== "loading") ready(); });
@@ -243,6 +345,7 @@ if (isNative() && U()) {
 
 /** ctx.native.ota — read-only status + a manual check (tests; ⚙️ could show it one day). */
 export const ota = {
+    play, get solo() { return solo; },
     get active() { return isNative() && !!U(); },
     /** For ⚙️ More: the app's version + build, which game copy runs, and whether the game now needs a newer app. */
     status() {
