@@ -17,6 +17,8 @@
 name: 3D full suite
 
 on:
+  push:
+    branches: [ci/play-recovery-tests]
   workflow_dispatch:
     inputs:
       only:
@@ -49,7 +51,7 @@ jobs:
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
-          GROUPS: ${{ inputs.groups }}
+          GROUPS: 'native;overflow;worldclock;multiplayer;mpworld'
           CLOCK: ${{ inputs.clock }}
         run: |
           node -e '
