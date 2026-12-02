@@ -16,8 +16,8 @@
 // 3. Updates from the server (features/native/ota.js) against a fake updater plugin that behaves like
 //    @capgo/capacitor-updater (reuses unchanged bundled files, SHA-256-checks every downloaded one, set() =
 //    reload into the copy, a copy that never calls notifyAppReady() is rolled back after a timeout):
-//      • offline first launch boots normally; • a copy is downloaded (only the changed file) and boots at the
-//      next launch; • the save is untouched; • a corrupted download is rejected; • a manifest that needs a
+//      • offline first launch boots normally; • a copy is downloaded (only the changed file) and boots on
+//      Play; • the save is untouched; • a corrupted download is rejected; • a manifest that needs a
 //      newer app is ignored (one App Store note); • a copy that never reaches the title is rolled back and
 //      never tried again.
 const fs = require("fs");
@@ -58,7 +58,12 @@ function fakeCapacitor() {
         const { ctx } = await import(location.origin + dirOf(st.current) + "3d/js/core/ctx.js");
         ctx.playGate = () => { window.__continued = (window.__continued || 0) + 1; };
       } if (st.current !== "builtin") { st.bundles[st.current].status = "success"; st.fallback = st.current; saveSt(); } return { bundle: cur() }; },
+    addListener: async (event, fn) => { window.__progress = fn; return { remove() { delete window.__progress; } }; },
     download: async ({ url, version, manifest }) => {
+      if (window.__holdDownload) {
+        window.__progress({ bundle: { version }, percent: 41 });
+        await new Promise(resolve => { window.__releaseDownload = resolve; });
+      }
       ulog.push("download:" + version);
       const own = await (await fetch("/www/ota-build.json")).json();          // the bundled copy's files
       let fetched = 0;
@@ -314,6 +319,7 @@ module.exports = {
       fs.mkdirSync(OTA_DIRS[2], { recursive: true });
       const put = (f, m) => fs.writeFileSync(path.join(OTA_DIRS[2], f), JSON.stringify(m));
       const next = manifestOf("www-ota-next", origin);
+      next.notes = [{ title: "Road news", text: "A new road!" }];
       put("next.json", next);
       const corrupt = JSON.parse(JSON.stringify(next));
       corrupt.version = "test-corrupt"; corrupt.files["3d/index.html"][0] = "f".repeat(64);
@@ -339,7 +345,12 @@ module.exports = {
 
       // a new copy: downloaded in the background, only the changed file, NOT switched under the running game
       await open("/www-ota-test/next.json", "ota: launches the bundled copy");
-      t.check("ota: a new copy downloads", await g(`ctx.native.ota.check()`) === "downloaded", await g(`ctx.native.ota.debug.state.log.slice(-2).join(" | ")`));
+      await t.L('(window.__holdDownload = true, window.__transfer = __lulu3d.ctx.native.ota.check(), true)');
+      await t.until('!!window.__releaseDownload', "ota: transfer begins");
+      await t.L('document.getElementById("play").click()');
+      t.check("ota: Play shows live progress and incoming notes", await t.L('document.querySelector("dialog progress")?.value === 41 && document.querySelector("dialog").textContent.includes("A new road!")'));
+      await t.L('(document.querySelector("dialog button").click(), window.__releaseDownload())');
+      t.check("ota: a new copy downloads", await t.L('window.__transfer') === "downloaded", await g(`ctx.native.ota.debug.state.log.slice(-2).join(" | ")`));
       t.check("ota: only the changed file came down (the rest reused from the app)", (await otaLog()).includes("fetched:1"), (await otaLog()).join(","));
       t.check("ota: the running game is left alone", await t.L(`location.pathname === "/www/3d/" && !window.__otaMarker`));
       // Play switches without a relaunch, then continues once on the new copy.

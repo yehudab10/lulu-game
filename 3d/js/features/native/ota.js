@@ -27,7 +27,7 @@ export const OTA = {
     manifestUrl: "https://raw.githubusercontent.com/yehudab10/lulu-game/ota/stable.json",
     // files may only come from these (every one is SHA-256 checked anyway)
     bases: ["https://raw.githubusercontent.com/yehudab10/lulu-game/", "https://lulu.boats/"],
-    firstCheckMs: 20000,       // after the game is up (not during the loading screen)
+    firstCheckMs: 1000,       // after the game is up (not during the loading screen)
     everyMs: 30 * 60000,       // then at most this often while the app is open
     anyNetMB: 30,              // download up to this much on any connection
     maxMB: 150,                // more than anyNetMB waits for Wi-Fi; more than this never comes over the air
@@ -313,6 +313,8 @@ async function play(go) {
     try {
         ready();
         if (await confirmed) result = await check(true);
+        // A long background transfer may have been superseded or paused.
+        while (result === "downloaded" && panel === ui) result = await check(true);
         if (panel !== ui) return;
         if (ctx.state !== "title") return close();
         if (["up to date", "bundled copy is newer", "paused"].includes(result) || (result === "revert" && cur.id === "builtin")) return enter(false);

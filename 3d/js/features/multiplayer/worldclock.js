@@ -42,9 +42,10 @@ export async function config(force = false) {
         const t0 = performance.now(), at0 = Date.now();
         const r = await fetch(WC.base + "/world/config", { cache: "no-store" });
         const rtt = performance.now() - t0;
-        if (!r.ok) { WC.flags = null; return null; }
+        if (!r.ok) return WC.flags; // a transient HTTP error is not a room-policy change
         const j = await r.json();
-        WC.flags = j && j.world && typeof j.world === "object" ? j.world : null;
+        if (!j || !j.world || typeof j.world !== "object" || Array.isArray(j.world)) return WC.flags;
+        WC.flags = j.world;
         if (j && typeof j.st === "number") addSample(j.st, rtt, at0 + rtt, true);   // (HTTP: weaker than a socket ping)
         emit("world:flags", { flags: WC.flags });
     } catch (e) { /* offline: keep what we had */ }

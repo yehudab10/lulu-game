@@ -181,6 +181,7 @@ function openSocket() {
         if (MP.sock) { try { MP.sock.onclose = null; MP.sock.close(); } catch (e) { } MP.sock = null; }
         const ws = new WebSocket(MP_URL + "/room/" + encodeURIComponent(roomPath()));
         MP.sock = ws;
+        heardAt = Date.now(); MP.piAt = 0;
         ws.onopen = () => { if (MP.sock !== ws) return; try { onOpen(); } catch (e) { } };
         ws.onmessage = ev => { if (MP.sock !== ws) return; try { onMessage(ev); } catch (e) { console.error("[mp]", e); } };
         ws.onclose = ev => { try { onClose(ws, ev); } catch (e) { } };
@@ -214,6 +215,7 @@ function onClose(ws, ev) {
     scheduleReconnect();
 }
 // Keep playing in overflow until the relay actually admits us to the primary.
+let heardAt = 0;
 let probeAt = Infinity, stopProbe = null;
 function compactRoom() {
     if (!MP.connected || !MP.want || MP.clock < probeAt || stopProbe || !allowed()) return;
@@ -266,6 +268,7 @@ function onMessage(ev) {
 const SID_RE = /^[a-z0-9]{6,12}$/;
 const pkey = (src, id) => (src.prefix && MP.alias[src.prefix + id]) || src.prefix + id;
 function handle(msg, src) {
+    if (src.main) heardAt = Date.now();
     const key = id => pkey(src, id);
     if (msg.t === "h") {
         if (src.main) {
@@ -860,6 +863,13 @@ export function tick(dt, me) {
     M.di = me.s * DI_PER_M;
     M.x = Math.round(Math.max(4, Math.min(476, X_MID + me.d * X_PER_M)));
     M.sp = (me.sp || 0) * DI_PER_M;
+    // Mobile handoffs can leave a silent socket marked OPEN indefinitely.
+    // Allow two missed 25-second heartbeats before rejoining from the primary.
+    if (MP.want && MP.sock && !document.hidden && Date.now() - heardAt > 65000) {
+        const stale = MP.sock;
+        onClose(stale, null);
+        stale.close();
+    }
     if (MP.want && (!MP.sock || MP.sock.readyState >= 2) && MP.clock >= MP.reconnectAt) openSocket();
     if (sockOpen()) { MP.pingT += dt; if (MP.pingT >= 25) { MP.pingT = 0; pingRelay(); } }
     if (MP.connected && MP.quickPings > 0 && !MP.piAt && MP.clock >= MP.quickAt) { MP.quickPings--; MP.quickAt = MP.clock + 0.4; pingRelay(); }   // 🌍 step 1
@@ -930,7 +940,7 @@ function placeSub(room, opts) {
 function placeTick(dt) {
     if ((PS.at -= dt) > 0) return;
     PS.at = 0.5;
-    if (!WC.flags && MP.connected) WC.config();       // (the kill switches never arrived — offline at boot: ask again, every 15 s at most)
+    if (MP.connected) WC.config();       // (the kill switches never arrived — offline at boot: ask again, every 15 s at most)
     const on = WC.flag("place") && MP.want && (MP.roomKind === "place" || (MP.roomKind === "everyone" && MP.room === "lobby"));
     if (!on) {
         if (MP.roomKind === "place" && MP.want) switchRoom("lobby", "everyone");     // (the kill switch went off: back to the lobby)
