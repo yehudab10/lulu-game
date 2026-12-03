@@ -184,14 +184,32 @@ the template's `LaunchScreen.storyboard` with `assets/splash.png` (2732×2732) o
 ### Privacy manifest (`PrivacyInfo.xcprivacy`)
 Apple requires one per app (and per SDK). What ships:
 - **Capacitor** ships its own (nothing collected, no required-reason APIs).
-- **Google Mobile Ads** (12.14.x, pulled in by the AdMob plugin) ships its own — its tracking domains and the
-  advertising data it collects.
+- **Google Mobile Ads** (12.14.x) and Google's consent SDK (3.1.x), pulled in by the AdMob plugin, ship their
+  own inside their frameworks — the advertising data they collect. Neither declares `NSPrivacyTracking` or any
+  tracking domain (checked in the SDK files).
 - **The app's own** — `ios-config/PrivacyInfo.xcprivacy`, added to the App target by `ios-configure.sh`:
-  tracking **yes** (AdMob, only after the ATT "Allow"); data the game itself sends = a random **User ID** and
-  **Gameplay Content** (the online world, friends, leaderboards), not linked to the person, not for tracking,
-  App Functionality only; and the required-reason APIs of the updater plugin, which ships no manifest of its
-  own: UserDefaults `CA92.1`, file timestamps `C617.1`, disk space `E174.1`.
+  data the game itself sends = a random **User ID** and **Gameplay Content** (the online world, friends,
+  leaderboards), not linked to the person, not for tracking, App Functionality only; and the required-reason
+  APIs of the updater plugin, which ships no manifest of its own: UserDefaults `CA92.1`, file timestamps
+  `C617.1`, disk space `E174.1`.
 - AdMob, Haptics, App and Network plugins use no required-reason API themselves (checked in their sources).
+
+**The tracking keys (why builds 22 + 23 came back "Invalid Binary", ITMS-91064).** Apple's rule (technote
+TN3181): `NSPrivacyTracking` = **true** is only valid with an `NSPrivacyTrackingDomains` array that lists at
+least one real tracking domain — and iOS then blocks every connection to those domains for a player who
+answers "Ask App Not to Track". Our file said *true* with an empty list (build 22), then *true* with no list
+(build 23): both invalid. Google publishes no tracking-only domains (its ad servers also serve the
+non-personalised ads), so there is nothing truthful to list, and listing an ad domain would switch ads off for
+everyone who declines. So the app's file says **`NSPrivacyTracking` = false and has no
+`NSPrivacyTrackingDomains` key** — the form TN3181 prescribes when there are no tracking domains. That the app
+shows ads which may be personalised *with permission* is declared where Apple asks for it: the tracking prompt
+(`NSUserTrackingUsageDescription`) and the **App Privacy** answers in App Store Connect (`STORE_LISTING.md`:
+Device ID → Third-Party Advertising → used for tracking). Don't change those answers because of this.
+
+`scripts/ios-privacy.py` enforces Apple's rules three times, and only ever reads: `check` on the repo's file
+(first thing in `ios-configure.sh` — a wrong file fails in seconds), `prepare` on the copy inside the built app
+(an Xcode build phase, before signing: it must be the repo's file) and `verify` on the copy inside the signed
+`.ipa` (a `codemagic.yaml` step, before the upload). Try it anywhere: `python3 scripts/ios-privacy.py check`.
 
 ### Export compliance (`ITSAppUsesNonExemptEncryption = NO`)
 The game uses encryption only through what iOS itself provides: HTTPS / secure WebSockets (lulu.boats, the
