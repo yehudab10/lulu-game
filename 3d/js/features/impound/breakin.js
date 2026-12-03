@@ -432,7 +432,7 @@ function logIt(phase, d = {}) { try { const I = ctx.impound.debug.IM; I.log.push
 
 /** 🔑 DRIVING OUT with Bruno's keys: her car (a clone, her at the wheel) backs out of its bay, rolls to the gate — which
  *  slides open — and out to the kerb; there the real car takes over and she's driving (no "it rolls out by itself"). */
-function startDrive(R, F) {
+function startDrive(R, F, how = "keys") {
     const Fr = BR.Fr, sp = ctx.civic && ctx.civic.spot("impound"), real = ctx.civic.impound.car();
     if (!Fr || !sp || !real) return;
     const k = sp.kerbAt ? sp.kerbAt(3) : kerbAt(sp, 3);
@@ -443,7 +443,7 @@ function startDrive(R, F) {
     real.visible = false;
     F.lulu.obj.visible = false;
     const back = at(Fr, -0.2, local(Fr, real.position.x, real.position.z).u), gateIn = at(Fr, 3.6, 0), gateOut = at(Fr, K.lot.half + 1.6, 0);
-    R.drive = { t: 0, car, real, k, pts: [{ x: real.position.x, z: real.position.z }, back, gateIn, gateOut, { x: k.x, z: k.z }], gate: findGate() };
+    R.drive = { t: 0, car, real, k, how, pts: [{ x: real.position.x, z: real.position.z }, back, gateIn, gateOut, { x: k.x, z: k.z }], gate: findGate() };
     sayLulu(pick(L.drove));
     logIt("drive");
 }
@@ -514,11 +514,11 @@ function driveTick(dt, F, R) {
     if (D.car.parent) D.car.parent.remove(D.car);
     F.lulu.obj.visible = true;
     R.drive = null;
-    logIt("clean", { how: "keys" });
-    endRun("keys");
+    logIt("clean", { how: D.how });
+    endRun(D.how);
     const S = SV(); if (S) { S.clean = (S.clean || 0) + 1; saveSoon(); }
     emitStat("impoundBreakClean");
-    ctx.impound.release("keys");
+    ctx.impound.release(D.how);
     try { ctx.foot.hopInto({ own: true, x: D.k.x, z: D.k.z, h: D.k.h }); } catch (e) { console.error("[impound] drive", e); }
     return false;
 }
@@ -609,7 +609,7 @@ function runTick(dt, P, F, R) {
         if (P.interact || R.wire > 0 || BR.force.wire) R.wire += dt;
         H.prompt(`✋ ${L.car}${R.wire > 0 ? ` · ${Math.min(100, Math.round(R.wire / K.hotwire * 100))}%` : ""}`);
         if (R.wire > 0 && R.wire - dt <= 0.05) sayLulu(pick(L.wiring));
-        if (R.wire >= K.hotwire) { H.prompt(""); getaway(R); return false; }
+        if (R.wire >= K.hotwire) { H.prompt(""); startDrive(R, F, "breakin"); return true; }
     } else if (near(keysAt, K.keys.reach) && !(near(sillAt, K.sandwich.reach) && Math.hypot(sillAt.x - R.x, sillAt.z - R.z) < Math.hypot(keysAt.x - R.x, keysAt.z - R.z))) {
         R.wire = 0;
         const ok = BR.gU < K.keys.far;
@@ -663,14 +663,6 @@ function spotted(R, who) {
     guardSay(pick(L.look));
     logIt("look", Object.assign({ who }, where));
     H.banner(`<b>🔦 ${pick(L.look)}</b><small>break-in · seen once more and he chases</small>`, 2400, { key: "impound", prio: 2 });
-}
-function getaway(R) {
-    logIt("clean");
-    endRun("clean");
-    const S = SV(); if (S) { S.clean = (S.clean || 0) + 1; saveSoon(); }
-    emitStat("impoundBreakClean");
-    ctx.impound.release("breakin");
-    H.toast(L.clean, "gold", { prio: 3, key: "impound" });
 }
 function putOutside() {
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, Fr = BR.Fr;

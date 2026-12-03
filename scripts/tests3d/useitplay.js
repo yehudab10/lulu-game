@@ -162,6 +162,12 @@ module.exports = {
         t.check("at the station house while the Q is in: 🚇 RIDE THE Q", (await label()) === "🚇 RIDE THE Q", String(await label()));
         await t.key("e");
         t.check("…she's on the Q", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding && !__lulu3d.ctx.foot.debug.F.lulu.obj.visible`, "on the train", 10000));
+        t.check("passenger camera rides at window height above the tracks", await g(`(() => {
+          const tr = ctx.useit.debug.station.ST.riding?.tr;
+          if (!tr) return false;
+          const eye = tr.obj.worldToLocal(ctx.camera.position.clone());
+          return Math.abs(eye.y - 2.1) < .15;
+        })()`));
         t.check("…and off at the next station, out of its door", await t.until(`!__lulu3d.ctx.useit.debug.station.ST.riding && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the train", 200000) && (await t.L(`window.__tr.join(",")`)) === "on,off", await t.L(`window.__tr.join(",")`));
         await t.shot("useit-train-off-midwood");
       }

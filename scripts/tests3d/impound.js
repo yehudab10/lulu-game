@@ -163,7 +163,7 @@ module.exports = {
       await t.frames(4);
       for (let i = 0; i < 4; i++) { await t.tap(0); await t.frames(2); }
       // No force shortcut: the actual interact press must start the getaway.
-      await outAtKerb("a clean break-in");
+      await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.impound.held`, "hotwiring puts the player in the driver’s seat", 15000);
       t.check(`clean getaway: her car, no fee (${c0} → ${await coins()})`, (await coins()) === c0 && await g(`${D}.log.some(e => e.ev === "breakin" && e.phase === "clean")`));
       await g(`(${D}.BR.force = {}, true)`);
     });
