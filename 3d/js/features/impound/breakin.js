@@ -415,7 +415,7 @@ export function startBreakIn() {
     if (BR.run || !BR.built || !ctx.foot || !ctx.foot.active || ctx.state !== "footRun") return false;
     const Fr = BR.Fr, start = inside(Fr), from = outside(Fr);
     const R = BR.run = { t: 0, x: from.x, z: from.z, wire: 0, spots: 0, sq: { t: 0, dir: "in", from, to: start }, grace: 0 };
-    const ok = ctx.foot.script({ update: (dt, P, F) => runTick(dt, P, F, R), camera: dt => runCamera(dt, R), abort: why => endRun(why || "abort") });
+    const ok = ctx.foot.script({ hand: true, update: (dt, P, F) => runTick(dt, P, F, R), camera: dt => runCamera(dt, R), abort: why => endRun(why || "abort") });
     if (!ok) { BR.run = null; return false; }
     BR.meter = 0;
     const F = ctx.foot.debug && ctx.foot.debug.F;
@@ -554,15 +554,7 @@ function runCamera(dt, R) {
         cam.position.lerp(_cp, Math.min(1, dt * 3)); cam.lookAt(_cl);
         return true;
     }
-    const V = K.view;
-    _cp.set(Fr.cx + Fr.fx * (K.lot.half + V.back), V.up, Fr.cz + Fr.fz * (K.lot.half + V.back));
-    _cl.set(Fr.cx + Fr.fx * 0.4, 0, Fr.cz + Fr.fz * 0.4);
-    // (squeezing in: from wherever the camera was, eased up there; then held — the lot doesn't move)
-    const k = R.camSet ? Math.min(1, dt * V.ease) : 1 - Math.pow(0.001, dt);
-    R.camSet = true;
-    cam.position.lerp(_cp, R.sq && R.sq.dir === "in" ? Math.min(1, dt * V.ease) : k);
-    cam.lookAt(_cl);
-    return true;
+    return false; // Let foot use the normal follow/orbit camera inside the fence.
 }
 function runTick(dt, P, F, R) {
     if (BR.run !== R || !BR.Fr) return false;
@@ -603,7 +595,7 @@ function runTick(dt, P, F, R) {
     meterTick(R);
     if (BR.meter >= 1) { spotted(R, who); if (BR.run !== R) return false; }
     // at her car: ✋ HOTWIRE (held while unseen) · at the panel: ✋ back out
-    const nearCar = car && Math.hypot(car.position.x - R.x, car.position.z - R.z) < 2.0;
+    const nearCar = car && Math.hypot(car.position.x - R.x, car.position.z - R.z) < 2.85;
     const pn = inside(Fr), nearPanel = Math.hypot(pn.x - R.x, pn.z - R.z) < 1.4;
     const press = !!P.interact && !R.piPrev; R.piPrev = !!P.interact;      // (one-shot ✋ actions: a press, not a hold)
     const near = (q, r) => !!q && Math.hypot(q.x - R.x, q.z - R.z) < r;

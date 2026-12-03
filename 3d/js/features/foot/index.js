@@ -697,7 +697,7 @@ function footUpdate(dt, P) {
     car.vx = car.vz = 0;
     car.obj.visible = false;
     F.camYaw += wrapAngle(F.h - F.camYaw) * Math.min(1, dt * 2);
-    if (P.recentre && F.phase === "walk" && ctx.cam && ctx.cam.free) ctx.cam.free.recentre(F.lulu.obj.rotation.y);
+    if (P.recentre && (F.phase === "walk" || F.script?.hand) && ctx.cam && ctx.cam.free) ctx.cam.free.recentre(F.lulu.obj.rotation.y);
 
     trafficStep(dt);
     if (!F) return;
@@ -2273,7 +2273,7 @@ on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
-        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire") });
+        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
     exitBtn = addTouchButton({ id: "foot_exit", emoji: "🚶‍♀️", label: "WALK", action: "interact",
         visible: () => ctx.state === "playing" && driveOff.shown });
 });

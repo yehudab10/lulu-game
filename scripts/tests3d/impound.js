@@ -157,11 +157,12 @@ module.exports = {
       await press(`!!${D}.BR.run`);
       t.check("she squeezes in (the guard + the camera are on duty)", await g(`!!${D}.BR.run && !!${D}.BR.fanG`));
       await t.until(`!!${DU}.BR.run && !${DU}.BR.run.sq`, "…under the panel (the squeeze takes a second)", 6000);
+      t.check("normal foot camera and hand in the lot", await g("ctx.foot.debug.F.script.hand && ctx.foot.debug.F.script.camera(0) === false"));
       // unseen: straight to her car, ✋ hotwire
       await g(`(${D}.BR.force.seen = false, (() => { const car = ctx.civic.impound.car().position, R = ${D}.BR.run; R.x = car.x + 1.4; R.z = car.z; return true; })())`);
       await t.frames(4);
       for (let i = 0; i < 4; i++) { await t.tap(0); await t.frames(2); }
-      await g(`(${D}.BR.force.wire = true, true)`);
+      // No force shortcut: the actual interact press must start the getaway.
       await outAtKerb("a clean break-in");
       t.check(`clean getaway: her car, no fee (${c0} → ${await coins()})`, (await coins()) === c0 && await g(`${D}.log.some(e => e.ev === "breakin" && e.phase === "clean")`));
       await g(`(${D}.BR.force = {}, true)`);

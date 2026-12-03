@@ -15,6 +15,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-02 ──
+    { id: "house-friends", date: "2026-12-02", kind: "small", emoji: "🏠", title: "Company in the kitchen",
+        text: "Visit a house together and watch the same family move around. See what your friend picks up, and slip in without getting stuck." },
+    { id: "impound-hand", date: "2026-12-02", kind: "small", emoji: "🚗", title: "Back behind the wheel",
+        text: "The camera follows Lulu into the impound. Walk up to your car and tap the hand to get it back." },
     { id: "play-update", date: "2026-12-02", kind: "small", emoji: "📱", title: "Ready for the road",
         text: "Tap Play on iPhone to see what's new while the game updates. Lulu heads out when it's ready!" },
     // ── 2026-11-30 ──

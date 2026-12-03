@@ -467,7 +467,7 @@ function sceneNow(home) {
     const w = when();
     if (!force && home.scene) { try { force = home.scene(w, home) || null; } catch (e) { force = null; } }
     let mask = null;
-    if (!force) { const f = friendScene(home); if (f) { force = f[1]; if (typeof f[2] === "number") w.hour = f[2] / 10; if (typeof f[3] === "number") mask = f[3]; } }
+    { const f = friendScene(home); if (f) { force = f[1]; if (typeof f[2] === "number") w.hour = f[2] / 10; if (typeof f[3] === "number") mask = f[3]; } }
     const sc = sceneFor(home, w, force);
     if (mask != null) sc.mask = mask;          // (exactly who's home on their screen — our own day may not have arrived yet)
     return sc;
@@ -505,13 +505,13 @@ function go(home, mode, via, scene = null, job = null) {
     const rec = S.fam[home.key];
     const recognized = !!(rec && rec.seen > 0);
     if (recognized) emit("homes:recognized", { key: home.key, how: "inside" });
-    const sc = scene || (HS.doorScene && HS.doorScene.key === home.key && HS.doorScene.sc) || sceneNow(home);
+    const sc = friendScene(home) ? sceneNow(home) : scene || (HS.doorScene && HS.doorScene.key === home.key && HS.doorScene.sc) || sceneNow(home);
     HS.doorScene = null;
     let cast = sc.mask != null ? home.cast.filter((k, i) => sc.mask & (1 << i)) : presentCast(home, sc, sc.w);
-    if (mode === "kid" && !cast.some(k => k === "boy" || k === "girl")) cast = cast.concat(home.cast.filter(k => k === "boy" || k === "girl").slice(0, 1));
+    if (sc.mask == null && mode === "kid" && !cast.some(k => k === "boy" || k === "girl")) cast = cast.concat(home.cast.filter(k => k === "boy" || k === "girl").slice(0, 1));
     if (job && job.type === "babysit") cast = home.cast.filter(k => !(KINDS[k] && KINDS[k].adult));      // (the parents stepped out)
     if (job && job.type === "glasses" && !cast.some(k => k === "bubbe" || k === "zeidy")) cast = cast.concat(home.cast.filter(k => k === "bubbe" || k === "zeidy").slice(0, 1));
-    if (!job) shareScene([home.key, sc.def.id, Math.round((sc.w ? sc.w.hour : 12) * 10), home.cast.reduce((m, k, i) => m | (cast.includes(k) ? 1 << i : 0), 0)]);
+    shareScene([home.key, job ? "ordinary" : sc.def.id, Math.round((sc.w ? sc.w.hour : 12) * 10), home.cast.reduce((m, k, i) => m | (cast.includes(k) ? 1 << i : 0), 0)]);
     try { H.hideBanner(); } catch (e) { /* */ }       // (a town's WELCOME banner never sits on top of a house — the owner's pop-up rule)
     prepare({ home, mode, via, recognized, fam: rec || null, noCatch: !!HS.force.noCatch, scene: job ? { def: SCENES.ordinary, seed: sc.seed, w: sc.w } : sc, cast, job });
     HS.inside = home;

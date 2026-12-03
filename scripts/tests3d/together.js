@@ -182,6 +182,16 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
   await A.until(`ctx.together.debug.room().mates.some(m => m.uid === ${HU})`, "guest sees the host come in", 60000);
   t.check("same room on both screens (the house's key)", (await g(`ctx.together.debug.room().inst`)) === (await A.game(`ctx.together.debug.room().inst`)) && (await g(`ctx.together.debug.room().room`)) === "home");
   t.check("…only party members are in there with me (no strangers)", await g(`ctx.together.debug.room().mates.every(m => ctx.party.members().includes(m.uid))`));
+  const visit = "ctx.homes.debug.VISIT.cur.V";
+  const layout = visit + ".rooms.map(r=>r.type).join() + '/' + " + visit + ".res.map(r=>r.id).join()";
+  t.check("friends see the same layout and residents", await g(layout) === await A.game(layout));
+  const grabId = await A.game('(() => {const {rt,V}=ctx.homes.debug.VISIT.cur; rt.hots.find(h=>h.id.startsWith("grab_")).action(rt); return V.held})()');
+  const item = visit + ".items[" + JSON.stringify(grabId) + "]";
+  await Hp.until(item + ".taken && !!" + item + ".carrier", "friend carries the same prop", 30000);
+  if (await g(visit + ".res.length")) {
+    const watcher = String(await g("ctx.party.uid")) > String(await A.game("ctx.party.uid")) ? Hp : A;
+    await watcher.until(visit + ".res.some(r=>r.following)", "one shared resident routine", 30000);
+  }
   // the guest walks across the room → the host sees her right there
   const spot = await A.game(`(() => { const rt = ctx.homes.debug.VISIT.cur.rt, B = rt.bounds; const x = (B.x0 + B.x1) / 2 + 1.1, z = 0.4; rt.lulu.obj.position.set(x, 0, z); return { x, z }; })()`);
   await Hp.until(`(() => { const m = ctx.together.debug.room().mates.find(m => m.uid === ${GU}); return !!m && Math.hypot(m.x - ${spot.x}, m.z - ${spot.z}) < 0.6; })()`, "host sees the guest where she walked (≤ 0.6 m)", 40000);
@@ -202,6 +212,7 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
   await A.until(`ctx.state === "footRun"`, "guest back outside", 40000);
   await Hp.until(`!ctx.together.debug.room().mates.some(m => m.uid === ${GU} && !m.leaving)`, "host: the guest heads out the door", 30000);
   await Hp.until(`ctx.together.debug.room().mates.length === 0`, "…and is gone", 30000);
+  t.check("prop returns when its carrier leaves", await g("!" + item + ".taken"));
   // the guest, outside, watches the host walk out and back in: she steps in through the door (no blink on the step)
   await A.game(`import("./js/core/ctx.js").then(m => { window.__step = []; m.on("together:stepin", e => window.__step.push(e.uid)); return true; })`);
   await g(`(() => { const c = ctx.homes.debug.VISIT.cur; c.V.exit = "door"; c.rt.leave(); return true; })()`);

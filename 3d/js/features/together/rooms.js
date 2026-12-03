@@ -197,6 +197,7 @@ function turn(o, want, dt, rate = 10) { o.rotation.y += wrap(want - o.rotation.y
 function clearMates() { for (const m of M.mates.values()) m.dispose(); M.mates.clear(); }
 
 /** Per frame (features/together's rAF). */
+import { shareVisit } from "../homes/sharedVisit.js";
 export function tick(dt) {
     const R = roomNow(), party = !!(ctx.party && ctx.party.active);
     // ── publish my spot (or stop) ──
@@ -214,6 +215,7 @@ export function tick(dt) {
     // ── a new room (or none): drop the old visitors ──
     const rt = R ? R.rt : null;
     if (rt !== M.rt) { clearMates(); M.rt = rt; M.id = R ? R.id : ""; M.inst = R ? R.inst : ""; M.t = 0; }
+    if (R?.id !== "home" && party) ctx.party.setX("hv", null);
     if (!R) return;
     M.t = (M.t || 0) + dt;
     if (!models.luluPerson) { ensureModels(["luluPerson"]).catch(() => { }); return; }
@@ -246,6 +248,10 @@ export function tick(dt) {
             if (M.t > 1.2) { tone(330, 0.08, "triangle", 0.08, 440); emit("together:in", { uid, room: R.id }); }       // (a friend walks in — not the ones already here when I did)
         }
         m.push(p.x.in);
+    }
+    if (R.id === "home" && (party || rt.data.V?.wasShared)) {
+        rt.data.V.wasShared = party;
+        shareVisit(rt, ctx.party, here, M.mates, dt);
     }
     for (const [uid, m] of M.mates) {
         if (!here.has(uid) && !m.leaving) { m.leaving = 1.6; emit("together:out", { uid, room: R.id }); }
