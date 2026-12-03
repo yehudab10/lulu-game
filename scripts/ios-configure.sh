@@ -50,7 +50,7 @@ echo "✓ Info.plist: encryption = exempt (NO), $i SKAdNetwork ids, AdMob id + A
 # 3. privacy manifest → ios/App/App/ + the App target's resources
 cp ios-config/PrivacyInfo.xcprivacy ios/App/App/PrivacyInfo.xcprivacy
 plutil -lint ios/App/App/PrivacyInfo.xcprivacy >/dev/null || fail "PrivacyInfo.xcprivacy is not a valid plist"
-if ! grep -q "PrivacyInfo.xcprivacy" "$PBX"; then
+
   ruby -e '
     begin
       require "xcodeproj"
@@ -61,11 +61,15 @@ if ! grep -q "PrivacyInfo.xcprivacy" "$PBX"; then
     project = Xcodeproj::Project.open("ios/App/App.xcodeproj")
     target = project.targets.find { |t| t.name == "App" } or abort("no App target")
     group = project.main_group.find_subpath("App", false) or abort("no App group")
-    ref = group.new_reference("PrivacyInfo.xcprivacy")
+    ref = group.files.find { |f| f.path == "PrivacyInfo.xcprivacy" } || group.new_reference("PrivacyInfo.xcprivacy")
     target.resources_build_phase.add_file_reference(ref, true)
+    name = "Prepare app privacy declaration"
+    phase = target.shell_script_build_phases.find { |p| p.name == name } || target.new_shell_script_build_phase(name)
+    phase.shell_script = %q{python3 "$SRCROOT/../../scripts/ios-privacy.py" prepare "$TARGET_BUILD_DIR/$WRAPPER_NAME"}
+    # The phase reads SDK bundles that Xcode resolves dynamically and updates the app resource before signing.
+    target.build_configurations.each { |cfg| cfg.build_settings["ENABLE_USER_SCRIPT_SANDBOXING"] = "NO" }
     project.save
   ' || fail "could not add PrivacyInfo.xcprivacy to the Xcode project (ruby gem 'xcodeproj' missing?)"
-fi
 grep -q "PrivacyInfo.xcprivacy in Resources" "$PBX" || fail "PrivacyInfo.xcprivacy is not in the App target's resources"
 echo "✓ privacy manifest in the App target"
 

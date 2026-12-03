@@ -36,6 +36,7 @@ workflows:
           - 'codemagic.yaml'
           - 'ios-config/**'
           - 'scripts/ios-configure.sh'
+          - 'scripts/ios-privacy.py'
           - 'assets/**'
     integrations:
       app_store_connect: Jogley   # <- your integration name (key J42D8594FA)
@@ -181,6 +182,9 @@ workflows:
           xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
+      - name: Verify tracking declarations in the signed app
+        script: |
+          for ipa in build/ios/ipa/*.ipa; do python3 scripts/ios-privacy.py verify "$ipa" || exit 1; done
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
