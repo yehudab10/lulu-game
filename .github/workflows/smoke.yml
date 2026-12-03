@@ -7,7 +7,7 @@ name: Smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [ci/house-lot-train-checks]
   pull_request:
   workflow_dispatch:
 
