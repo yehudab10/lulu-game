@@ -117,6 +117,9 @@ def verify(ipa):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):                  # (a build machine with an ASCII locale must not crash on a tick)
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["check", "prepare", "verify"])
     parser.add_argument("path", type=Path, nargs="?")

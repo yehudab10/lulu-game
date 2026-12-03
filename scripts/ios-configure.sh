@@ -68,7 +68,8 @@ plutil -lint ios/App/App/PrivacyInfo.xcprivacy >/dev/null || fail "PrivacyInfo.x
     name = "Prepare app privacy declaration"
     phase = target.shell_script_build_phases.find { |p| p.name == name } || target.new_shell_script_build_phase(name)
     phase.shell_script = %q{python3 "$SRCROOT/../../scripts/ios-privacy.py" prepare "$TARGET_BUILD_DIR/$WRAPPER_NAME"}
-    # The phase only READS (the app's root manifest must be the repo's + valid by Apple's rules; it lists the SDKs' own).
+    # The phase only READS: the root manifest in the app must equal the one in the repo and pass the tracking rules.
+    # (NO APOSTROPHES anywhere in this ruby block: it sits inside a single-quoted shell string.)
     target.build_configurations.each { |cfg| cfg.build_settings["ENABLE_USER_SCRIPT_SANDBOXING"] = "NO" }
     project.save
   ' || fail "could not add PrivacyInfo.xcprivacy to the Xcode project (ruby gem 'xcodeproj' missing?)"

@@ -7,6 +7,7 @@
 //      classic scripts / CommonJS (src/ fragments aren't valid JS alone — build.js --check covers game.js; vendor/ is
 //      third-party)
 //   3. every tracked .json parses
+//   4. the iOS build's finishing step dry-runs to the end (scripts/ios-configure-test.sh)
 // Exit 1 with every problem listed (file:line).
 //   node scripts/guard.js
 const fs = require("fs");
@@ -83,9 +84,19 @@ function modLine(src) {
   } catch (e) { return ""; }
 }
 
+// 4. the iOS build's finishing step, as a dry run (scripts/ios-configure-test.sh: stand-ins for the Mac tools). A
+//    build died there on 2026-12-03 — an apostrophe inside its single-quoted ruby block — and nothing above sees that.
+let ios = "";
+{
+  const r = spawnSync("bash", [path.join(ROOT, "scripts", "ios-configure-test.sh")], { cwd: ROOT, encoding: "utf8" });
+  if (r.error) ios = " · iOS step: skipped (no bash)";
+  else if (r.status !== 0) bad.push("scripts/ios-configure.sh (dry run): " + ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-3).join(" | "));
+  else ios = /skipped/.test(r.stdout || "") ? " · iOS step: skipped" : " · iOS finishing step dry-runs";
+}
+
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {
   console.error(`guard: ✗ ${bad.length} problem(s) — fix before pushing:\n  ` + bad.join("\n  "));
   process.exit(1);
 }
-console.log(`guard: ✓ no conflict markers in ${nText} files · ${nMod} modules + ${nScript} scripts parse · ${nJson} JSON files valid (${secs} s)`);
+console.log(`guard: ✓ no conflict markers in ${nText} files · ${nMod} modules + ${nScript} scripts parse · ${nJson} JSON files valid${ios} (${secs} s)`);
