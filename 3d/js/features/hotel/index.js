@@ -24,9 +24,10 @@ import * as THREE from "three";
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { AT, HEAD, NAME, LINES } from "./data.js";
+import { AT, HEAD, NAME, LINES, PLANE_LINES } from "./data.js";
 import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
 import { LOBBY_DEF } from "./lounge.js";
+import { PLANE_DEF } from "./plane.js";
 import { makeStays, deskTalk } from "./stay.js";
 import { installWake, WAKE } from "./wake.js";
 
@@ -122,6 +123,7 @@ function tick() {
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
     H_.mats.glass.emissiveIntensity = night * 1.1;
     H_.door = world(HEAD.door.x, HEAD.door.z);
+    if (H_.info && H_.info.stairs) H_.stairs = world(H_.info.stairs.x + 0.5, H_.info.stairs.z);
     // she's out front (first time: a quiet arrival line, never a pop-up)
     const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
     const near = !!p && Math.hypot(p.x - H_.door.x, p.z - H_.door.z) < 34;
@@ -163,7 +165,25 @@ export function enter({ wake = false } = {}) {
         : () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; };
     return ctx.interiors.hotelLobby.enter({ from: wake ? "hotel" : "foot", wake, exit });
 }
+// ── the plane's air stairs: ✋ → the Kugelstellation lounge ──
+function stairsPos() {
+    if (!H_.stairs || ctx.state !== "footRun" || !ctx.interiors.hotelPlane || dinaMode()) return null;
+    if ((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing)) return null;
+    const p = ctx.foot && ctx.foot.pos;
+    if (!p || Math.hypot(H_.stairs.x - p.x, H_.stairs.z - p.z) >= 20) return null;
+    if (H_.outAt && ctx.time < H_.outT && Math.hypot(p.x - H_.outAt.x, p.z - H_.outAt.z) < 3) return null;
+    const d = H_.F.dir(1, 0, {});
+    return { x: H_.stairs.x, z: H_.stairs.z, nx: d.x, nz: d.z, ux: d.z, uz: -d.x };
+}
+export function board() {
+    if (!H_.stairs || !ctx.interiors.hotelPlane) return false;
+    const at = { x: H_.stairs.x, z: H_.stairs.z };
+    emit("hotel:plane", {});
+    emit("stat", { id: "footInteriors", n: 1 });
+    return ctx.interiors.hotelPlane.enter({ from: "foot", exit: () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; } });
+}
 on("boot", () => {
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "🛎️ GO INTO THE TKA HOTEL", act: () => enter() });
     // 📍 on the 📱 Map with JFK's places
     if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "by Terminal 4½ · the sunken lounge", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
@@ -188,6 +208,8 @@ ctx.hotel = {
     /** Standing in the world now (the airport is built and the hotel with it). */
     get ready() { return !!H_.group; },
     enter,
+    /** Up the plane's air stairs into the Kugelstellation lounge. */
+    board,
     /** A COMPED stay (the casino's host): `{ nights (1–7), suite, from }` → the comp, kept until she checks in. */
     comp,
     /** The comps she hasn't used yet. */
@@ -200,7 +222,7 @@ ctx.hotel = {
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, stays, WAKE,
+        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         perf() { if (!H_.group) return null; let calls = 0, tris = 0; H_.group.traverse(o => { if (o.isMesh && o.visible) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris), ms: +H_.ms.toFixed(1) }; },

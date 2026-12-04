@@ -93,3 +93,28 @@ export const ROOM_SERVICE = [
     ["🍋 Fresh lemonade", "*sips* …it tastes like a 1962 summer."],
 ];
 export const BELLHOP = { name: "Manny (room service)", colors: { Shirt: "#C62828", Top: "#C62828", Pants: "#1A237E", Bottom: "#1A237E", Hair: "#212121" } };
+
+/** 🏊 The rooftop pool. */
+export const ATTENDANT = { name: "Ziggy (the pool)", colors: { Shirt: "#FFF8E1", Top: "#FFF8E1", Pants: "#C62828", Bottom: "#C62828", Hair: "#5D4037" } };
+export const POOL_LINES = {
+    arrive: ["A POOL. On the ROOF. Over the RUNWAY.", "Okay, this is the best place in New York.", "*sunglasses on* …I'm a different person up here."],
+    swim: ["*splash* …it's WARM!", "*floats* …a plane is taking off over my toes.", "*swims a length* …I'm basically an Olympian."],
+    towel: ["Towel? Free. Everything up here is free except the view. The view's also free.", "Fresh towels, folded in 1962. We don't rush.", "Sunscreen's on the cart. You'll want it — the sun up here has priority boarding."],
+    view: ["*a jet roars off the runway* …it's waving at me. I'm sure.", "That one's going to Florida. You can tell by how relaxed it looks.", "Runway 4½-Left. I made that up. It sounds right."],
+};
+/** 👰 The wedding photo shoot + 🧳 the tourists + ✈️ the flight crew in the lobby. */
+export const SHOOT = { name: "The photographer", lines: ["Okay, chosson — look at her like she just said the kugel is ready. PERFECT.", "Kallah, chin up — no, the OTHER up.", "Everyone freeze. The board is flipping behind you. MAGIC.", "One more! …one more. …last one. …okay one more."] };
+export const TOURISTS = ["*takes a photo of the ceiling* …honey, the CEILING.", "Excuse me, is this the airport or a museum? …Both? Wow.", "*selfie with the board* BUBBE'S HOUSE: DELAYED. Classic."];
+export const CREW = ["Welcome aboard the TKA! Seatbacks upright, kugel trays stowed.", "*fixes her pillbox hat* …it's 1962 forever in here, hon.", "We flew to CHELM once. Never again."];
+
+/** ✈️ The Kugelstellation lounge (the plane on the plaza): soft drinks only. */
+export const PLANE_BAR = {
+    name: "Lou (the plane's bar)", colors: { Shirt: "#FFF8E1", Top: "#FFF8E1", Pants: "#C62828", Bottom: "#C62828", Hair: "#BDBDBD" },
+    menu: [["🥛 An egg cream", 3, "*slurp* …no egg, no cream. It's a miracle."], ["🍒 A Shirley Temple", 3, "*three cherries* …Lou, you get me."], ["🫧 A seltzer, very fizzy", 2, "*FSSST* …it went up my nose. Worth it."]],
+};
+export const PLANE_LINES = {
+    lou: ["Welcome aboard! We don't go anywhere. That's the best part.", "This plane flew to Miami four hundred times. Now it just serves egg creams. Retirement, baby.", "Cocktail lounge, sure. Today's cocktail is seltzer with ambition."],
+    cockpit: ["*locked* …'NO PASSENGERS'. Rude, but fair.", "*knocks* …a voice: 'We are cruising at zero feet.'", "I bet there's a kugel in there. A pilot's kugel."],
+    tourist: ["*click* …honey, the WINDOWS are round!", "It's like flying in 1960, minus the smoking. Thank goodness.", "*whispers* is the plane… on? No? Okay good."],
+    stairs: "✈️ BOARD THE KUGELSTELLATION",
+};

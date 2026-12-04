@@ -66,6 +66,9 @@ module.exports = {
     if (!inn) return;
     await t.frames(40);
     await t.shot("lobby-in");
+    { const dc = await g(`(() => { const r = ctx.renderer; r.info.autoReset = false; r.info.reset(); const rt = __interiors.room; r.render(rt.set.scene, rt.set.camera); const o = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = true; return o; })()`);
+      console.log("  per person meshes:", JSON.stringify(await g(`__interiors.room.people.map(q => { let n = 0; q.p.obj.traverse(o => { if (o.isMesh && o.visible) n++; }); return q.id + ":" + n; })`)), "shadow:", await g(`ctx.renderer.shadowMap.enabled`), "lights:", await g(`(() => { let n = 0; __interiors.room.set.scene.traverse(o => { if (o.isLight && o.castShadow) n++; }); return n; })()`));
+      t.check(`the lobby draws in ${dc.calls} calls, ${dc.tris} triangles (≤ 130 calls, ≤ 150k)`, dc.calls <= 130 && dc.tris <= 150000, JSON.stringify(dc)); }
     // (a wider look over the lounge from beside the desk, for the report)
     await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(3.2, 0, 1.2); r.lulu.obj.rotation.y = Math.PI + 0.35; ctx.cam.free.yaw = Math.PI + 0.35; ctx.cam.free.pitch = 0.32; return true; })()`);
     await t.frames(30);
@@ -129,6 +132,24 @@ module.exports = {
     await use("roomDoor");
     await t.until(`!__interiors.room.data.inRoom`, "back down the tube", 20000);
     t.check("🚇 back in the lobby, by the tube", await g(`(() => { const o = __interiors.room.lulu.obj.position; return o.x > 6 && o.x < 13 && !__interiors.room.data.robeOn; })()`));
+    // 🏊 the rooftop pool: up the lift, into the water, a lounger, back down
+    await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < 0); h.action(r, h); return true; })()`);
+    await t.until(`__interiors.room.data.atPool`, "up the lift to the pool", 20000);
+    await t.frames(20);
+    const deck = await g(`(() => { const r = __interiors.room; return { x: +r.lulu.obj.position.x.toFixed(1), b: r.bounds.x1 }; })()`);
+    t.check(`🛗 up on the rooftop pool's deck (x ${deck.x})`, deck.x < -40 && deck.b < -30, JSON.stringify(deck));
+    await t.shot("pool-deck");
+    await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(-50, 0, 0.4); r.lulu.obj.rotation.y = Math.PI; ctx.cam.free.yaw = Math.PI; return true; })()`);
+    await t.stick(0, -1);
+    await t.frames(24);
+    await t.stick(0, 0);
+    await t.frames(10);
+    const swim = await g(`(() => { const r = __interiors.room, o = r.lulu.obj.position; return { y: +o.y.toFixed(2), z: +o.z.toFixed(2), swam: !!r.data.swam }; })()`);
+    t.check(`🏊 she walks into the pool and swims (y ${swim.y})`, swim.y < -0.5 && swim.swam, JSON.stringify(swim));
+    await t.shot("pool-swim");
+    await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < -30); h.action(r, h); return true; })()`);
+    await t.until(`!__interiors.room.data.atPool`, "back down", 20000);
+    t.check("🛗 back down in the lobby", await g(`__interiors.room.lulu.obj.position.x > -13 && __interiors.room.lulu.obj.position.x < 0`));
     // a comp from the casino: checked in for free
     await g(`(ctx.hotel.debug.stays.checkOut(), ctx.hotel.comp({ nights: 2, suite: true, from: "casino" }), true)`);
     const c1 = await g(`ctx.hotel.debug.wallet()`);
@@ -141,6 +162,28 @@ module.exports = {
     const back = await g(`(() => { const p = ctx.foot.pos; return { d: +Math.hypot(p.x - ${door.x}, p.z - ${door.z}).toFixed(1), inside: ctx.airport.inside }; })()`);
     t.check(`…out: the red carpet (${back.d} m), still on the landside`, back.d < 3 && back.inside, JSON.stringify(back));
 
+    // ── ✈️ the plane on the plaza: up its air stairs → the Kugelstellation lounge ──
+    const st = await g(`ctx.hotel.debug.H.stairs`);
+    await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${st.x}, 0.05, ${st.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+    await t.frames(6);
+    const pl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+    t.check(`✋ at the plane's stairs: ${pl}`, /KUGELSTELLATION/.test(pl));
+    await g(`ctx.hotel.board()`);
+    const aboard = await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelPlane"`, "aboard the plane", 60000);
+    t.check("…aboard: the Kugelstellation lounge", aboard);
+    if (aboard) {
+      await t.frames(30);
+      await t.shot("plane-in");
+      const c0 = await g(`ctx.hotel.debug.wallet(50)`);
+      await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "planeBar"); r.use(h); return true; })()`);
+      await t.until(`__lulu3d.ctx.dialogOpen`, "Lou asks", 10000);
+      await t.frames(30);
+      await t.click(/egg cream/); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/egg cream/);
+      await t.frames(20);
+      t.check(`🥛 an egg cream at Lou's bar: 3 coins (${c0} → ${await g(`ctx.hotel.debug.wallet()`)})`, await g(`ctx.hotel.debug.wallet()`) === c0 - 3);
+      await g(`(__interiors.room.leave(), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "back down the stairs", 30000);
+    }
     // ── the casino's hand-off + the map ──
     t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
   },

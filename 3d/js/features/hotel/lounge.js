@@ -15,8 +15,10 @@ import { ctx, emit } from "../../core/ctx.js";
 import { models, findNodes } from "../../models.js";
 import { defineInterior, pick, pool, current } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
+import { Crowd } from "../airport/terminal-crowd.js";
 import { buildRoom, roomHots, roomTick, goRoom, wakeUp } from "./room.js";
-import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, DATES, SHADCHAN, MOTHER } from "./data.js";
+import { buildPool, poolHots, poolTick, goPool, poolGround } from "./pool.js";
+import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, DATES, SHADCHAN, MOTHER, SHOOT, TOURISTS, CREW } from "./data.js";
 
 const W = 26, ZB = -12, ZF = 10, CEIL = 7.0;
 export const DOOR = { x: 0, z: ZF - 0.4 };
@@ -24,6 +26,7 @@ export const PIT = { x0: -6, x1: 6, z0: -9.6, z1: -3.4, y: -0.6, stepW: 2.2 };
 export const DESKP = { x: 8.6, z: 4.2 };
 export const BARP = { x: -8.8, z: 3.2 };
 export const BOARD = { x: 0, y: 3.9, z: -2.7, w: 6.6, h: 2.5 };
+export const LIFT_IN = { x: -12.5, z: -5.2 };      // (the lift up to the rooftop pool, on the left wall)
 export const TUBES = [{ x: -10.6, z: -8.6 }, { x: 10.6, z: -8.6 }];
 const TABLES = [{ x: -3.4, z: -6.6 }, { x: 3.4, z: -6.6 }, { x: 0, z: -8.4 }];
 
@@ -38,6 +41,7 @@ models.hotel_lobbykit = models.hotel_lobbykit || roomKit();
 
 /** The pit: the floor's height (m) — the engine walks her down the three steps at the front of it. */
 export function groundAt(x, z) {
+    if (x < -30) { const w = poolGround(x, z); return w == null ? 0 : w; }       // (the rooftop pool's zone — pool.js)
     if (x < PIT.x0 || x > PIT.x1 || z < PIT.z0 || z > PIT.z1 + 1.0) return 0;
     if (z <= PIT.z1) return PIT.y;
     return Math.abs(x) < PIT.stepW ? PIT.y * (1 - (z - PIT.z1) / 1.0) : 0;
@@ -151,16 +155,37 @@ export function boardRows(rand) {
     return out;
 }
 
-// ── the room ──
-const HATS = [];
-function hatOn(rt, person) {
-    const head = findNodes(person.p.obj, "Head")[0];
-    if (!head) return;
-    const m = rt.data.hatMat || (rt.data.hatMat = rt.own(new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.6 })));
-    const hat = new THREE.Group();
-    const brim = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14)), m); brim.position.y = 0.14;
-    const crown = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.12, 0.13, 0.14, 12)), m); crown.position.y = 0.22;
-    hat.add(brim, crown); head.add(hat); HATS.push(hat);
+// ── the room's background cast: the airport terminal's INSTANCED crowd (features/airport/terminal-crowd.js — homes' rigs:
+//    the whole cast in ~a dozen draw calls instead of ~16 a person) + black hats as one instanced mesh ──
+/** A cast member: { a (the crowd agent), p: { obj: its bubble anchor } } (the shape rt.person's records have for bubbles). */
+export function npc(rt, spec) {
+    const a = rt.data.crowd.add(Object.assign({ named: true, collide: false }, spec));
+    return { a, p: { obj: a.anchor }, id: spec.id };
+}
+const HAT = { y: 1.66, sit: -0.35, n: 10 };
+function makeHats(rt) {
+    const m = rt.own(new THREE.MeshStandardMaterial({ color: "#121214", roughness: 0.6 }));
+    const brim = new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), crown = new THREE.CylinderGeometry(0.12, 0.13, 0.15, 12);
+    crown.translate(0, 0.085, 0);
+    const g = rt.own(mergeGeometries([brim.toNonIndexed(), crown.toNonIndexed()], false));
+    brim.dispose(); crown.dispose();
+    const im = new THREE.InstancedMesh(g, m, HAT.n);
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.name = "hotel_hats"; im.count = 0;
+    rt.add(im);
+    return im;
+}
+const _hm = new THREE.Matrix4(), _hq = new THREE.Quaternion(), _hv = new THREE.Vector3(), _hs = new THREE.Vector3(1, 1, 1), _he = new THREE.Euler();
+function hatsTick(rt) {
+    const D = rt.data, im = D.hats;
+    if (!im) return;
+    let n = 0;
+    for (const a of D.crowd.agents) {
+        if (!a.hat || n >= HAT.n) continue;
+        _hq.setFromEuler(_he.set(0, a.ry, 0));
+        _hm.compose(_hv.set(a.x, a.y + (HAT.y + (a.pose.sit ? HAT.sit : 0)) * a.scale, a.z), _hq, _hs);
+        im.setMatrixAt(n++, _hm);
+    }
+    im.count = n; im.instanceMatrix.needsUpdate = true;
 }
 
 function build(rt) {
@@ -170,6 +195,8 @@ function build(rt) {
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const K = kit(rt);
+    D.crowd = new Crowd(rt.set, null, { fullMax: 16 });
+    D.hats = makeHats(rt);
     // the shell: the white floor (the pale terrazzo), the walls, the vault (the ceiling in white planes rising to the sides)
     K.box(W, 0.1, ZF - ZB, "#ECE7DD", 0, -0.05, (ZF + ZB) / 2);
     for (const s of [-1, 1]) K.box(0.3, CEIL + 2, ZF - ZB, "#F3EFE7", s * W / 2, (CEIL + 2) / 2, (ZF + ZB) / 2);
@@ -249,6 +276,9 @@ function build(rt) {
     for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-11.5, -2], [11.5, -2]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
     buildRoom(rt, K, col);
     D.goRoom = goRoom;
+    buildPool(rt, K, col);
+    // the lift's doors (brushed steel, a red frame) on the left wall
+    K.box(0.12, 2.5, 1.7, "#B0BEC5", -W / 2 + 0.2, 1.25, LIFT_IN.z, { metal: 0.6, rough: 0.3 }).box(0.14, 0.25, 2.1, "#C62828", -W / 2 + 0.2, 2.6, LIFT_IN.z);
     K.finish();
     // the signs: TO ROOMS over each tube, the hotel's name over the desk
     for (const t of TUBES) {
@@ -262,17 +292,25 @@ function build(rt) {
     D.slot = 0;
     rt.seeded("board0", () => D.board.set(boardRows(Math.random)));
     D.board.draw();
-    // the dates (two tables) + the mother two sofas away + a plane-spotter
+    // the cast (an instanced crowd) — the dates (two tables) + the mother two sofas away + a plane-spotter
     D.dates = [];
     const dateAt = (t, k) => {
-        const him = rt.person("dHim" + k, "npcMan", { x: t.x - 0.75, z: t.z, ry: Math.PI / 2 }, { name: "A bochur on a date", y: PIT.y + 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#FAFAFA", Bottom: "#212121", Shirt: "#FAFAFA", Pants: "#212121", Jacket: "#212121" } });
-        const her = rt.person("dHer" + k, "npcWoman", { x: t.x + 0.75, z: t.z, ry: -Math.PI / 2 }, { name: "A girl on a date", y: PIT.y + 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: k ? "#1A237E" : "#4A148C", Bottom: "#263238" } });
-        hatOn(rt, him);
+        const him = npc(rt, { id: "dHim" + k, look: "man", x: t.x - 0.75, z: t.z, ry: Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: "#FAFAFA", bot: "#212121", hair: "#212121", hat: true });
+        const her = npc(rt, { id: "dHer" + k, look: "woman", x: t.x + 0.75, z: t.z, ry: -Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: k ? "#1A237E" : "#4A148C", bot: "#263238", hair: k ? "#3E2723" : "#5D4037" });
         D.dates.push({ him, her, i: k * 2, t });
     };
     dateAt(TABLES[0], 0); dateAt(TABLES[1], 1);
-    D.mom = rt.person("mom", "npcWoman", { x: PIT.x1 - 0.35, z: TABLES[1].z - 1.6, ry: -Math.PI / 2 }, { name: "Somebody's mother", y: PIT.y + 0.42, pose: { sit: true }, faceLulu: false, collide: false, colors: { Top: "#5D4037", Bottom: "#3E2723" } });
-    D.spotter = rt.person("spotter", "npcMan", { x: -8.5, z: ZB + 1.5, ry: Math.PI }, { name: "A plane-spotter", faceLulu: false, colors: { Top: "#2E7D32", Bottom: "#5D4037" } });
+    D.mom = npc(rt, { id: "mom", look: "woman", x: PIT.x1 - 0.35, z: TABLES[1].z - 1.6, ry: -Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: "#5D4037", bot: "#3E2723", hair: "#212121" });
+    // 👰 a wedding photo shoot in front of the flipping board: the kallah, the chosson, the photographer
+    D.kallah = npc(rt, { id: "kallah", look: "woman", x: 4.3, z: -1.5, ry: 0.15, top: "#FFFFFF", bot: "#FFFFFF", hair: "#4E342E" });
+    D.chosson = npc(rt, { id: "chosson", look: "man", x: 5.2, z: -1.6, ry: -0.35, top: "#151515", bot: "#151515", hair: "#212121", hat: true });
+    D.photog = npc(rt, { id: "photog", look: "man", x: 4.9, z: 2.3, ry: Math.PI, top: "#37474F", bot: "#212121", pose: { point: true } });
+    D.flash = rt.pointLight("flash", "#FFFFFF", 0, 9, 1.6, true); D.flash.position.set(4.9, 2.0, 1.8);
+    // 🧳 tourists + ✈️ a flight crew in red
+    D.tourist = npc(rt, { id: "tourist", look: "woman", x: -4.2, z: 3.6, ry: Math.PI - 0.5, top: "#FF7043", bot: "#5D4037", pose: { phone: true } });
+    D.tourist2 = npc(rt, { id: "tourist2", look: "man", x: -3.3, z: 4.2, ry: Math.PI - 0.2, top: "#66BB6A", bot: "#795548", bag: "#1565C0" });
+    D.crew = npc(rt, { id: "crew", look: "woman", x: 4.8, z: 6.6, ry: Math.PI, top: "#C62828", bot: "#C62828", hair: "#F9A825" });
+    D.spotter = npc(rt, { id: "spotter", look: "man", x: -8.5, z: ZB + 1.5, ry: Math.PI, top: "#2E7D32", bot: "#5D4037", pose: { hold: true } });
     useThings(rt);
     hots(rt);
     life(rt);
@@ -321,7 +359,11 @@ function hots(rt) {
     for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: () => (stay() ? `🚇 Up to my room (${stay().room})` : "🚇 The tube to the rooms"),
         action: r => (stay() ? goRoom(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
     roomHots(rt, TUBES[1]);
-    rt.hot({ id: "window", who: "spotter", x: -6.5, z: ZB + 1.6, r: 1.5, label: "✈️ The plane-spotter",
+    rt.hot({ id: "poolLift", x: LIFT_IN.x + 1.0, z: LIFT_IN.z, r: 1.3, label: "🛗 Up to the rooftop pool", action: r => goPool(r) });
+    poolHots(rt, LIFT_IN);
+    rt.hot({ id: "shoot", x: 3.6, z: 2.6, r: 1.3, label: "📸 The wedding photos", action: r => r.say(SHOOT.name, "You! In the teal! Step left — you're in the shot. …Actually stay. You make it look busy. Mazel tov to THEM, not you.", { emoji: "📸", person: r.byId.photog }) });
+    rt.hot({ id: "crew", x: 4.8, z: 5.6, r: 1.3, label: "✈️ The stewardess", action: r => r.say("A TKA stewardess", pick(CREW), { emoji: "✈️", person: r.byId.crew }) });
+    rt.hot({ id: "window", x: -6.5, z: ZB + 1.6, r: 1.5, label: "✈️ The plane-spotter",
         action: r => r.say("A plane-spotter", pick(["That's a Kugel Air 7-Shmear-7. You can tell by the… everything.", "I've been coming here since 1974. The planes change. The carpet doesn't.", "Shh. A heavy is coming in. *lifts binoculars* …it's a seagull."]), { emoji: "🔭", person: r.byId.spotter }) });
 }
 
@@ -339,6 +381,9 @@ function life(rt) {
     }, { first: 3.5 });
     rt.every(19, 27, r => { const d = r.data.dates[Math.floor(Math.random() * r.data.dates.length)]; if (d) r.bubble(pick(SHADCHAN), d.her.p.obj, 3); }, { first: 14 });
     rt.every(15, 23, r => r.bubble(pick(MOTHER), r.data.mom.p.obj, 2.6), { first: 9 });
+    rt.every(11, 17, r => { r.bubble(pick(SHOOT.lines), r.data.photog.p.obj, 2.8); r.data.flashT = 0.12; }, { first: 6 });
+    rt.every(17, 25, r => r.bubble(pick(TOURISTS), Math.random() < 0.5 ? r.data.tourist.p.obj : r.data.tourist2.p.obj, 2.8), { first: 11 });
+    rt.every(26, 36, r => r.bubble(pick(CREW), r.data.crew.p.obj, 2.8), { first: 17 });
     rt.every(24, 34, r => r.bubble(pick(["*lowers binoculars* …gorgeous.", "Kugel Air 18, cleared for takeoff. I'm not ATC. I just say it.", "*writes in a little notebook*"]), r.data.spotter.p.obj, 2.6), { first: 20 });
 }
 
@@ -349,20 +394,30 @@ function tick(rt, dt) {
     rt.moment("board", FLAP.every * 0.8, FLAP.every * 1.2, dt, () => { D.slot++; D.board.set(boardRows(Math.random)); });
     D.board.tick(dt);
     roomTick(rt, dt);
+    poolTick(rt, dt);
+    // the cast: only the zone she's in is drawn (the lobby / the pool deck / her room — each out of the others' sight)
+    if (D.crowd) {
+        const zone = D.inRoom ? "room" : D.atPool ? "pool" : "lobby";
+        for (const a of D.crowd.agents) a.scale = (a.zone || "lobby") === zone ? 1 : 0.0001;
+        D.crowd.update(dt, rt.set.camera);
+        hatsTick(rt);
+    }
+    // the wedding shoot's flash
+    if (D.flashT > 0) { D.flashT -= dt; if (D.flash) D.flash.intensity = Math.max(0, D.flashT) * 40; }
     // the daters glance at each other, then away (people only — heads only)
     for (const d of D.dates) {
         const look = Math.sin(rt.t * 0.7 + d.t.x) > 0.6;
-        d.him.p.obj.rotation.y = Math.PI / 2 + (look ? 0 : 0.5);
-        d.her.p.obj.rotation.y = -Math.PI / 2 + (look ? 0 : -0.6);
+        d.him.a.ry = Math.PI / 2 + (look ? 0 : 0.5);
+        d.her.a.ry = -Math.PI / 2 + (look ? 0 : -0.6);
     }
 }
 
 export const LOBBY_DEF = defineInterior({
     id: "hotelLobby", name: NAME, short: "the hotel", emoji: "🛎️", title: "🛎️ THE TKA HOTEL", model: "hotel_lobbykit",
     tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
-    get ceil() { const r = current(); return r && r.data && r.data.inRoom ? 3.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
+    get ceil() { const r = current(), d = r && r.data; return d && d.inRoom ? 3.0 : d && d.atPool ? 9.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
     cam: { dist: 7.4, height: 4.4 }, walkSpeed: 3.4,
     ground: (x, z) => groundAt(x, z),
     build, tick,
-    dispose() { HATS.length = 0; },
+    dispose(rt) { if (rt && rt.data && rt.data.crowd) rt.data.crowd.dispose(); },
 });
