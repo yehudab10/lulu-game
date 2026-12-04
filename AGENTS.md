@@ -219,6 +219,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    kill tip/busk/pet farming). Rewards are capped or once-per-run.
    **One recorded exception (owner, 2026-12-04, roadmap 48): the casino's bets have no daily cap** — they are a wager
    with a real house edge, not a free source; never below 0, the bet is taken before the outcome shows.
+   **The lottery is under the same exception (owner, 2026-12-04, "maybe lottery tickets now that the game is 18+";
+   `features/lottery/`, `ci/lottery`)**: scratch-offs (return 0.66–0.71) + the nightly Kvetch 5 (≈ 0.5), the price taken
+   before anything shows, the outcome saved at purchase (a device ledger like the casino's), behind `ctx.adult`.
 6. **Party mode** (🎉 multiplayer): everything a solo drive has should work in a
    party except Story mode (`journey`) and Dina's mode (`dina`). Personal things
    (your cops, your scenes) must never desync shared traffic or freeze friends;
