@@ -3,7 +3,7 @@
 // (the interiors engine's `interior:enter` + `current()`), and listens to realestate:enter / day:home.
 //
 //   her own home (realestateHouse, mode "owner", no tenant):
-//     🛏️ the bed        → 😴 Rested (once a real day; the decorate spot becomes a two-way choice)
+//     🛏️ the bed        → 😴 Rested (once a real day; its own ✋ at the bed's side — decor's "change the bed" stays)
 //     🧊 the fridge     → 🍽️ Fed, a real meal (once a real day)
 //     📦 the boxes      → THE STASH: 12 slots shared by every home she owns (+ a hotel room), the houseitems bag ↔ the stash
 //     🚓 the hide-out   → walked in with the cops after her and none right behind (HIDE_CLOSE): they give up (ctx.law.clearHeat)
@@ -122,13 +122,8 @@ function wrap(rt, id, label, action) {
 function ownHome(rt) {
     const V = rt.data && rt.data.V;
     if (!V || !V.owner || V.tenant || RE_CUR.mode !== "owner") return;
-    // 🛏️ the bed — sleep, or (where she decorates) change it
-    const bedLabel = () => (once("bed", true) ? "🛏️ The bed — sleep (😴 rested)" : "🛏️ The bed");
-    if (!wrap(rt, "slot:bed", bedLabel, async (r, old) => {
-        const k = await r.choose("Lulu", "The bed.", [once("bed", true) ? "😴 Sleep (rested)" : "😴 Sleep", "🛏️ Change the bed", "‹ Never mind"], { emoji: "🛏️" });
-        if (k === 0) return sleep(r);
-        if (k === 1) return old(r);
-    })) rt.hot({ id: "perks:bed", x: V.bx - 1.7, z: -0.2, r: 1.3, label: bedLabel, action: r => sleep(r) });
+    // 🛏️ the bed — sleep (its own ✋ at the bed's side: the ✋ in front of it stays decor's "change the bed")
+    rt.hot({ id: "perks:bed", x: V.bx - 2.7, z: -0.9, r: 1.0, label: () => (once("bed", true) ? "😴 Sleep (rested)" : "🛏️ Lie down"), action: r => sleep(r) });
     // 🧊 the fridge → a real meal
     wrap(rt, "fridge", () => (once("meal", true) ? "🧊 The fridge — eat (🍽️ fed)" : "🧊 The fridge"), (r, old) => (once("meal", true) ? eat(r) : old(r)));
     // 📦 the boxes → the stash

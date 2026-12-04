@@ -1,6 +1,6 @@
 // features/perks/jfk.js — ✈️ WHY GO TO JFK (features/airport is the other account's: everything here goes through its public
 // hooks — the terminal's `addBuilder`, `ctx.airport.spans()` — and cars' `safeSpot`):
-//   🎫 LAY LOW — at any airline's check-in desk: a ticket out of town (JFK.layLow coins, once a real day): a comic "she was
+//   🎫 LAY LOW — the last-minute ticket stand by the departures board: a ticket out of town (JFK.layLow coins, once a real day): a comic "she was
 //      away" beat, she walks back in through ARRIVALS, the heat is gone (law's clearHeat), rested, hearts full. Not with a
 //      real cop already in the hall.
 //   🛍️ DUTY-FREE — a cart in the hall: ☕ an espresso (Coffee) · 🕶️ aviators (Low profile); through garage/buy.js (Charm applies).
@@ -37,9 +37,9 @@ export async function layLow(rt, api) {
     const d = rt.data || {}, Lw = d.law;
     if (Lw && (Lw.cops || Lw.caught)) { await rt.say("Lulu", L.layLowCops, { emoji: "😬" }); return false; }
     if (!once("layLow", true)) { await rt.say("Lulu", L.layLowDone, { emoji: "🎫" }); return false; }
-    const k = await rt.choose("Check-in", fill(L.layLowAsk, { n: JFK.layLow }), [`🎫 Fly out · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
+    const k = await rt.choose("Tickets", fill(L.layLowAsk, { n: JFK.layLow }), [`🎫 Fly out · ${JFK.layLow} 💰`, "‹ Not today"], AGENT);
     if (k !== 0 || rt.disposed) return false;
-    if (!wallet.spend(JFK.layLow)) { await rt.say("Check-in", "Your card says no. Your card says it LOUDLY.", AGENT); return false; }
+    if (!wallet.spend(JFK.layLow)) { await rt.say("Tickets", "Your card says no. Your card says it LOUDLY.", AGENT); return false; }
     once("layLow");
     // the beat: off she goes … and back through arrivals, three days of Boca later
     if (Lw) { d.law = null; try { rt.def.walkSpeed = api && api.tune ? api.tune.WALK : rt.def.walkSpeed; } catch (e) { /* */ } }
@@ -70,21 +70,15 @@ async function dutyFree(rt) {
 
 /** Where the duty-free cart stands (the terminal's hall: between the food court and the gate, clear of the seats). */
 export const CART = { dx: 0, dz: 3.4, from: "foodTalk", r: 1.3 };
+/** …and the last-minute ticket stand (landside: before security — a wanted Lulu can reach it). */
+export const TICKETS = { dx: 2.4, dz: 0.6, from: "board", r: 1.2 };
 function builder(rt, api) {
-    // every airline's check-in desk: a ticket out of town
-    for (const h of rt.hots) {
-        if (!/^desk_/.test(h.id)) continue;
-        const old = h.action, label = h.label;
-        h.label = typeof label === "function" ? () => label() + " · 🎫" : `${label} · 🎫`;
-        h.action = async r => {
-            const k = await r.choose("Check-in", "Checking in? Or checking OUT, if you know what I mean?", ["💬 Just checking in", `🎫 Lay low out of town · ${JFK.layLow} 💰`, "‹ Never mind"], AGENT);
-            if (k === 0) return old(r, h);
-            if (k === 1) return layLow(r, api);
-        };
-    }
+    // 🎫 last-minute tickets, beside the departures board (its own ✋: the desks + the board keep theirs)
+    const bd = rt.spot(TICKETS.from);
+    if (bd) rt.hot({ id: "perks:tickets", x: bd.x + TICKETS.dx, z: bd.z + TICKETS.dz, r: TICKETS.r, label: `🎫 Last-minute tickets · lay low`, action: r => layLow(r, api) });
     const s = rt.spot(CART.from);
     if (s) rt.hot({ id: "perks:dutyfree", x: s.x + CART.dx, z: s.z + CART.dz, r: CART.r, label: "🛍️ Duty-free cart", action: r => dutyFree(r) });
 }
 on("boot", () => { try { const T = ctx.airport && ctx.airport.terminal; if (T && T.addBuilder) T.addBuilder(builder); } catch (e) { console.warn("[perks] terminal", e); } });
 
-export const JFKX = { atJfk, layLow, dutyFree, CART };
+export const JFKX = { atJfk, layLow, dutyFree, CART, TICKETS };

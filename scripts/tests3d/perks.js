@@ -149,12 +149,13 @@ module.exports = {
       await g(`ctx.realestate.goIn(${JSON.stringify(home.id)}, "owner")`);
       if (!await t.until(`__lulu3d.state === "interior" && ${room} && ${room}.ready && ${room}.def.id === "realestateHouse"`, "inside her home", 30000)) return;
       await t.frames(10);
-      const bedId = await g(`${room}.hots.some(h => h.id === "slot:bed") ? "slot:bed" : "perks:bed"`);
+      const bedId = "perks:bed";
       t.check("🛏️ the bed offers sleep", /sleep/i.test(await label(bedId)), await label(bedId));
       t.check("🧊 the fridge offers a meal", /eat/.test(await label("fridge")), await label("fridge"));
       t.check("📦 the boxes are her stash", /stash \(0\/12\)/.test(await label("boxes") || await label("perks:stash") || ""));
       await at(bedId); await t.frames(3);
       t.check("…the bed's ✋ is the one she gets standing there", await near() === bedId, await near());
+      if (await at("slot:bed")) { await t.frames(3); t.check("…and decor's \"change the bed\" ✋ in front of it is still decor's", await near() === "slot:bed", await near()); await at(bedId); await t.frames(3); }
       await t.tap(0);
       await talk(`ctx.perks.has("rested")`, "sleeping in her bed makes her rested", /Sleep/);
       await closeAll();
@@ -263,13 +264,9 @@ module.exports = {
       await g(`(window.__entered = ctx.airport.debug.enterTerminal(), true)`);
       if (!await t.until(`__lulu3d.state === "interior" && ${room} && ${room}.def.id === "terminal" && ${room}.ready`, "in the terminal", 90000)) return;
       await t.frames(20);
-      const desks = await g(`${room}.hots.filter(h => /^desk_/.test(h.id)).map(h => typeof h.label === "function" ? h.label() : h.label)`);
-      t.check("🎫 every check-in desk sells a way out", desks.length > 0 && desks.every(l => /🎫/.test(l)), JSON.stringify(desks));
-      await at("perks:dutyfree"); await t.frames(3);
-      t.check("🛍️ the duty-free cart's ✋ is reachable", await near() === "perks:dutyfree", await near());
       const bad = [];
-      for (const id of await g(`${room}.hots.map(h => h.id)`)) { if (!(await at(id))) continue; await t.frames(2); const n = await near(); if (n !== id && id === "perks:dutyfree") bad.push(id + "→" + n); if (n === "perks:dutyfree" && id !== "perks:dutyfree") bad.push(id + "→" + n); }
-      t.check("…and it steals no other ✋", !bad.length, bad.join(", "));
+      for (const id of await g(`${room}.hots.filter(h => !h.enabled || h.enabled(${room})).map(h => h.id)`)) { if (!(await at(id))) continue; await t.frames(2); const n = await near(); if (n !== id && (/^perks:/.test(id) || /^perks:/.test(n || ""))) bad.push(id + "→" + n); }
+      t.check("🎫 the ticket stand + 🛍️ the duty-free cart: each ✋ reachable, and they steal no other", !bad.length && await g(`["perks:tickets", "perks:dutyfree"].every(id => ${room}.hots.some(h => h.id === id))`), bad.join(", "));
       let c0 = await coins();
       await at("perks:dutyfree"); await t.frames(3); await t.tap(0);
       await talk(`ctx.perks.has("coffee")`, "an espresso", /espresso/);
