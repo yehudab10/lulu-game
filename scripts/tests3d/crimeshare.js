@@ -163,7 +163,11 @@ async function body(t, pages) {
   // ── PIRATE: one pirate on a shared slot; A gets him → B sees who did, and it's A's box to bring back ──
   const PO = `ctx.crime.debug.others.PORCH`;
   const k2 = doors[Math.min(9, doors.length - 1)];
-  for (const X of [A, B]) await X.game(`(() => { const h = ctx.homes.homes().find(h => h.key === ${JSON.stringify(k2)}); ctx.foot.debug.F.pos.set(h.ap.x + 9, 0.05, h.ap.z + 9); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
+  // (on the pavement by the door — out of the traffic — facing the house: the pirate runs past both of them)
+  for (const [X, side] of [[A, 2.5], [B, -4]]) await X.game(`(() => { const h = ctx.homes.homes().find(h => h.key === ${JSON.stringify(k2)}), F = ctx.foot.debug.F;
+      const dx = h.ap.x - h.door.x, dz = h.ap.z - h.door.z, L = Math.hypot(dx, dz) || 1, px = -dz / L, pz = dx / L;
+      const x = h.ap.x + px * ${side}, z = h.ap.z + pz * ${side}, yaw = Math.atan2(h.door.x - x, h.door.z - z);
+      F.pos.set(x, 0.05, z); F.vel.set(0, 0, 0); F.h = yaw + Math.PI; ctx.cam.free.reset(yaw, 0.3); return true; })()`);
   const st2 = await g(`${SY}.now() - 0.5`);
   for (const X of [A, B]) await X.game(`(ctx.crime.debug.others.dropPorch(), ctx.crime.debug.others.spawnPorch({ home: ctx.homes.homes().find(h => h.key === ${JSON.stringify(k2)}), sh: { on: true, start: ${st2}, n: 1, dir: 1, id: "test2" } }), true)`);
   for (const X of [A, B]) await X.until(`!!(${PO}.E && ${PO}.E.p && ${PO}.E.phase === "run")`, `${X.label}: the pirate runs`, 30000);
@@ -172,6 +176,11 @@ async function body(t, pages) {
   t.check("PIRATE: B sees A got him (down on her screen too, the box is A's to bring back)", await B.until(`!!${PO}.E && ${PO}.E.result === "other" && ${PO}.other.length > 0`, "B: other", 10000),
     JSON.stringify(await B.game(`({ ph: ${PO}.E && ${PO}.E.phase, r: ${PO}.E && ${PO}.E.result, o: ${PO}.other })`)));
   t.check("PIRATE: B can't tackle him again", !(await B.game(`ctx.crime.debug.others.tacklePorch()`)));
+  // the news is the objective line's two-line chip — whole (never "…"), on screen, not a toast over the players
+  const fit = await B.L(`(() => { const e = document.querySelector(".crime-news.on"); if (!e) return null; const r = e.getBoundingClientRect();
+      return { title: e.querySelector("b").textContent, sub: e.querySelector("small").textContent, cut: [...e.children].some(c => c.scrollWidth > c.clientWidth + 1),
+        on: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; })()`);
+  t.check("PIRATE: B's news is a chip on the objective line, whole and on screen", !!fit && !fit.cut && fit.on && /PIRATE/.test(fit.title), JSON.stringify(fit));
   if (process.env.CRIMESHARE_SHOTS) {
     const dir = process.env.CRIMESHARE_SHOTS;
     await A.frames(4); await B.frames(4);
