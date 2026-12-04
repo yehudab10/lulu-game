@@ -206,6 +206,7 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
         await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
         const n1 = (await g(said)).n;
         await g(near); await Hp.frames(6);
+        console.log("    HOST bubbles", JSON.stringify(await g(`(() => { const c = ctx.homes.debug.VISIT.cur, B = c.rt.bubbles; return { n: B.list.length, list: B.list.map(b => ({ t: +b.t.toFixed(2), text: b.text, vis: b.sp && b.sp.visible, at: b.at && b.at.name })), skipping: !!ctx.skipping, said: c.V.ambSaid }; })()`)));
         await Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" });
         await A.until(`${said} && ${said}.n >= ${n1}`, "the guest's same slot", 30000);
         await A.game(near); await A.frames(6);
