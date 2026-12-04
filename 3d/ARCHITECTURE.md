@@ -2406,6 +2406,24 @@ camera stays over it: `foot/jump.js camClip` stops where the lot ends), and stop
 away). Events `shops:open` {place, town}, `shops:buy` {kind, id, price}, `shops:car` {id, how}, `shops:test` {id, phase};
 stats `shopsVisits`, `shopsTestDrives`, `skinsBought`. Test: `scripts/tests3d/shops.js` (`SHOPS_PART=guide,home,lot,…`).
 
+**The shop kit (ci/shops3: "improved shops in every way").** What every small shop shares is written once in
+`shops/kit.js` (+ `shops/goods.js`) and CALLED by the makolet + Shmerel's van (`counter.js`), the pizza shop + the bakery
+(`rooms.js`), the storefront walk-ins (`storefronts/room.js`: bell + owner hello / goodbye only) and the clothes shops (bell,
+till, the clerk watching). The day's stock: `special(place, ids)` = one good at 20–30 % off, a pure hash of the DATE + the
+place (`seasons/calendar.js` now — tests pin it; friends see the same), `KIT.special.max` a day at that price; the weekly
+RARE good (`rareOn(place)`: 2 days a week by a hash of the week, 1 a day, then SOLD OUT); a PUNCH CARD per place (`store
+("shops3").punch`: 5 paid buys → the next good ≤ `KIT.punch.cap` is free — goods, never coins); hours (`KIT.hours`,
+storefronts/hours.js: round the clock on weekdays, Friday early, Shabbos / Yom Tov closed → the ✋ says CLOSED); `bell()` /
+`till()`; the keeper (`react(person, place, ev, say, lines)` — a line + a GESTURE for enter / buy / free / poor / special /
+sold / bye / nothing; `watch()` turns him to her). `goodsTiles(place, opts)` makes the one buy card's tiles (card.js now
+takes a price FUNCTION, `was` (struck through), `chip`, `does` / `has` / `joke`, `try` → one 🎧 Try button, `onPoor`,
+`onClose(bought)`); `buyGood` pays through garage/buy.js (`buyItem(id, { price })` / `buyExtra`) and gives what a GOODS row
+says (`perk` → `ctx.perks.give`, `heal` once a run, `missiles`). `goods.js › shelf()` stands every good IN the world with a
+canvas price tag (yellow = special, red = can't afford, SOLD OUT, ✓ YOURS, 🎟️ FREE) — on a table by the makolet's door /
+the van's side door while she's near on foot, on the pizza / bakery counter (each good its own ✋ → the card on it). Every
+number + line: `shops/data.js` › `GOODS`, `ITEM_DOES`, `STOCK`, `KIT`. Events `shops:keeper` {place, ev}, `shops:good`
+{place, id, price, free, special}. Test `shops3`.
+
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
 white flash are gone; `parkingEnd` is gone). **The course** (`course.js`): one in every rest area, in the open corner of the truck
