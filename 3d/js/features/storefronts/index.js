@@ -25,6 +25,7 @@ import { SHOPS, NAMED, STREETS, LULU_AT, titleCase } from "./data.js";
 import { openAt, nextOpen, todayText } from "./hours.js";
 import { dress, ROOM_ID } from "./room.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
+import { canvasTex } from "../../world.js";
 
 setFrontNamer(nameFront);
 
@@ -162,6 +163,7 @@ function texture() {
     return (F.tex = t);
 }
 function clearLook() {
+    if (F.glow) { F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
     if (F.group) { F.group.removeFromParent(); F.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); F.group = null; }
     for (const b of F.boards) if (b.obj) { b.obj.removeFromParent(); b.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && o.material.map !== F.tex) { o.material.map.dispose(); o.material.dispose(); } }); }
     F.boards = [];
@@ -202,6 +204,7 @@ function buildLook() {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture(), side: THREE.DoubleSide, toneMapped: false }));
     m.name = "storefronts"; m.frustumCulled = false;
     F.group = new THREE.Group(); F.group.add(m);
+    buildGlow();
     ctx.scene.add(F.group);
     F.uvT = 0; cardUVs(true); shutters(true);
 }
@@ -228,6 +231,7 @@ function shutters(force = false) {
         if (!force && f.shutDown === down) continue;
         const was = f.shutDown;
         f.shutDown = down;
+        F.glowDirty = true;
         const fa = f.facade, near = !force && cam && fa && Math.hypot(fa.x - cam.x, fa.z - cam.z) < SHUT.near && ctx.anim && ctx.anim.to;
         if (!near) { for (const i of f.shut) shutPut(m, i, down ? 1 : 0); continue; }
         const st = { k: was ? 1 : 0 };
@@ -235,6 +239,59 @@ function shutters(force = false) {
             onUpdate: () => { for (const i of f.shut) shutPut(m, i, st.k); }, onDone: () => { for (const i of f.shut) shutPut(m, i, down ? 1 : 0); } });
     }
 }
+// ── 🌙 THE WINDOWS' LIGHT ON THE PAVEMENT (ci/nightlight): an open shop's lit windows throw a warm patch onto the
+// sidewalk in front of it at night — ONE additive instanced decal for the whole town (1 draw call, only after dark;
+// no real lights). A shop whose shutters are down throws none. Fades in with atmos' night.
+const GLOW = { w: 7.4, d: 3.4, out: 0.3, y: 0.075, max: 0.75, col: "#ffc98a" };
+let glowTex = null;
+function buildGlow() {
+    const L = F.list.filter(f => f.shut && f.facade);
+    if (!L.length) return;
+    if (!glowTex) glowTex = canvasTex(64, 64, (g, w, h) => {
+        // brightest along the window line (the top edge), falling off out over the pavement and at the sides
+        g.clearRect(0, 0, w, h);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const u = (x + 0.5) / w * 2 - 1, v = (y + 0.5) / h;
+            const a = Math.pow(1 - v, 1.6) * Math.max(0, 1 - Math.pow(Math.abs(u), 2.4));
+            g.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; g.fillRect(x, y, 1, 1);
+        }
+    }, false);
+    const geo = new THREE.PlaneGeometry(1, 1);
+    const mat = new THREE.MeshBasicMaterial({ map: glowTex, color: GLOW.col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    mat.name = "ShopGlow";
+    const im = new THREE.InstancedMesh(geo, mat, L.length);
+    im.name = "shopGlow"; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.renderOrder = 2; im.visible = false;
+    F.glow = { im, list: L };
+    F.group.add(im);
+    packGlow();
+}
+const _gm = new THREE.Matrix4(), _gx = new THREE.Vector3(), _gy = new THREE.Vector3(0, 0, 1), _gz = new THREE.Vector3();
+function packGlow() {
+    const G = F.glow;
+    if (!G) return;
+    G.list.forEach((f, k) => {
+        const fa = f.facade, on = !f.shutDown;
+        // the plane's x → along the shop front, its y → out over the pavement (lying flat)
+        _gx.set(f.ux, 0, f.uz).multiplyScalar(on ? GLOW.w : 0);
+        _gz.set(-f.nx, 0, -f.nz).multiplyScalar(on ? GLOW.d : 0);
+        // (PlaneGeometry lies in x / y facing +z: x → along the front, y → the texture's bright top edge toward the
+        //  windows, z → up)
+        _gm.makeBasis(_gx, _gz, _gy);
+        _gm.setPosition(fa.x + f.nx * (GLOW.out + GLOW.d / 2), GLOW.y, fa.z + f.nz * (GLOW.out + GLOW.d / 2));
+        G.im.setMatrixAt(k, _gm);
+    });
+    G.im.instanceMatrix.needsUpdate = true;
+}
+function tickGlow() {
+    const G = F.glow;
+    if (!G) return;
+    const n = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
+    const k = Math.min(1, Math.max(0, (n - 0.2) / 0.6));
+    G.im.visible = k > 0.01;
+    G.im.material.opacity = k * GLOW.max;
+}
+
 /** OPEN ↔ CLOSED on the door cards, as the hours turn (checked twice a minute). */
 function cardUVs(force = false) {
     const m = F.group && F.group.children[0];
@@ -274,7 +331,12 @@ function flipCard(m, f, swap) {
     ctx.anim.to(st, { k: 1 }, { dur: 0.32, ease: "inOut", key: "card" + i, onUpdate: put, onDone: () => { st.k = 1; put(); if (!swapped) swap(); } });
     return true;
 }
-hook("hud", dt => { if (F.group && (F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); shutters(); } });
+hook("hud", dt => {
+    if (!F.group) return;
+    if ((F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); shutters(); }
+    if (F.glowDirty) { F.glowDirty = false; packGlow(); }
+    tickGlow();
+});
 
 // ── the street directory: one board per shopping street ──────────────────
 function boardTex(street) {
@@ -384,5 +446,5 @@ ctx.storefronts = {
     stateOf: f => stateOf(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     enter: f => enter(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     directory, leasable, reservedFor, claim, release,
-    debug: { F, SHUT, shutters, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { F, SHUT, GLOW, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };

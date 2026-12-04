@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
+    { id: "night-light", date: "2026-12-04", kind: "big", emoji: "🌕", title: "Nights you can see in",
+        text: "Moonlight keeps Lulu, cars and the street easy to see after dark. Lamps, porches and late shops throw warm light on the pavement." },
     { id: "night-moments", date: "2026-12-04", kind: "secret", emoji: "🦝", title: "Garbage night",
         text: "Night moments: a raccoon in the trash cans, motion-sensor porch lights, a far train, the bakery's ovens before dawn (ci/nightlife).",
         hint: "Some houses put their trash out at night. Something lives in one of the cans." },
