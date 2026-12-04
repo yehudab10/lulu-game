@@ -141,7 +141,7 @@ export function startCrowd(T, def, homes, opts = {}) {
             const st = PL.STREETS[Math.floor(R() * PL.STREETS.length)];
             const b = addBike(st, st.a0 + 10 + R() * (st.a1 - st.a0 - 20), R() < 0.5 ? 1 : -1, R);
             // (🌍 shared: a seeded closed tour of the streets on the world clock — town/life.js's e-bike rides)
-            if (b && sharedTown()) { const tour = buildTour(`${def.id}:delivery:${i}`); if (tour) { b.tour = tour; b.colors = colorsFor("delivery", sharedRng(`dlv:${def.id}:${i}`)); } }
+            if (b && sharedTown()) { const tour = buildTour(`${def.id}:delivery:${i}`); if (tour) { b.tour = tour; b.tourKey = `dlv:${i}`; b.colors = colorsFor("delivery", sharedRng(`dlv:${def.id}:${i}`)); } }
         }
     };
     if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn);
@@ -282,7 +282,7 @@ function addWalker(type, st, along, dir, side, R) {
         base: type === "bochur" ? 1.75 + R() * 0.3 : type === "scooter" ? 2.8 + R() * 0.8 : type === "stroller" ? 1.0 : type === "mail" ? 1.1 : 1.2 + R() * 0.3 });
     p.speed = p.base;
     if (type === "pair") { p.buddy = { look: R() < 0.7 ? "woman" : "man", colors: colorsFor("woman", R) }; p.base = 1.0; p.speed = 1.0; }
-    if (type === "dog" && C.dog) p.dogColors = { top: col(pick(["#C8A27A", "#3E2723", "#F5F5F5", "#E0B070", "#8D6E63"])), bot: col("#6D4C41"), hair: col("#000") };
+    if (type === "dog" && C.dog) p.dogColors = { top: col((a => a[Math.floor(R() * a.length)])(["#C8A27A", "#3E2723", "#F5F5F5", "#E0B070", "#8D6E63"])), bot: col("#6D4C41"), hair: col("#000") };
     if (type === "dog" && R() < 0.5) { p.look = "man"; p.colors = colorsFor("man", R); }
     C.peds.push(p);
     place(p);
@@ -431,7 +431,7 @@ function stepBike(p, dt, lp) {
     p.along = along;
     p.spin += p.speed * dt / 0.34;
     bikePlace(p);
-    if (block && p.ring <= 0) { p.ring = 4; sayAt(p, pick(["DING DING!", "Move it, lady!", "Delivery! DELIVERY!", "*bell*"]), 1.6); }
+    if (block && p.ring <= 0) { p.ring = 4; sayAt(p, sayPick(p, "bell", ["DING DING!", "Move it, lady!", "Delivery! DELIVERY!", "*bell*"]), 1.6); }
     p.ring -= dt;
 }
 
@@ -652,7 +652,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
             const side = (dx * -cfz + dz * cfx) >= 0 ? 1 : -1;
             p.flee = { vx: -cfz * side * 4.2 + cfx * 1.2, vz: cfx * side * 4.2 + cfz * 1.2, t: 0.75 };
             p.jumpT = 0.45;
-            if (C.said <= 0) { C.said = 1.1; sayAt(p, pick(PED.scatter), 1.6, "angry"); emit("homes:scatter", { id: p.id }); emit("stat", { id: "homesScatters", n: 1 }); }
+            if (C.said <= 0) { C.said = 1.1; sayAt(p, sayPick(p, "scatter", PED.scatter), 1.6, "angry"); emit("homes:scatter", { id: p.id }); emit("stat", { id: "homesScatters", n: 1 }); }
         } else if (p.kind === "porch" && p.jumpT <= 0 && d < 6) { p.jumpT = 0.45; p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2; p.pointT = 1.5; }
         return;
     }
@@ -661,7 +661,7 @@ function react(p, dt, lp, foot, fast, cfx, cfz) {
     // the gossip: is that THE Lulu?
     if (!p.gossiped && d < 10 && notoriety() >= 1 && Math.random() < 0.02) {
         p.gossiped = true; C.said = 5;
-        const line = pick(PED.gossip).replace("{fam}", C.burgled ? (/(s|z|x|sh|ch)$/i.test(C.burgled) ? C.burgled + "es" : C.burgled + "s") : "Goldbergs");
+        const line = sayPick(p, "gossip", PED.gossip, 6).replace("{fam}", C.burgled ? (/(s|z|x|sh|ch)$/i.test(C.burgled) ? C.burgled + "es" : C.burgled + "s") : "Goldbergs");
         p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 3; p.pointT = 1.6;
         sayAt(p, line, 2.6, "nice");
         emit("homes:gossip", { line }); emit("stat", { id: "homesGossip", n: 1 });
@@ -689,13 +689,19 @@ export function crowdHonk() {
     for (const p of near) { p.lookAt = { x: lp.x, z: lp.z }; p.lookAtT = 2.5; if (p.look === "kid") { p.waveT = 1.8; p.jumpT = 0.3; } else { p.pointT = 1.8; p.jumpT = 0.4; } }
     if (near.length) {
         const p = near[0], kid = p.look === "kid";
-        sayAt(p, pick(kid ? PED.honkKid : Math.random() < 0.35 ? PED.honkNu : PED.honk), 2.2, kid ? "nice" : "angry");
+        sayAt(p, sayPick(p, "honk", kid ? PED.honkKid : sayPick(p, "nu", [true, false, false]) ? PED.honkNu : PED.honk), 2.2, kid ? "nice" : "angry");
         emit("homes:honked", { n: near.length, kid });
     }
     return near.length;
 }
 
 // ── speech bubbles: pooled anchors that follow the speaker ───────────────
+// 🌍 ONE LINE FOR EVERYONE (golden rule 11): a street person's reaction line (the bell, a scatter, the gossip, a honk) is
+// picked from a hash of THAT person's stable id + a world-clock slot (ctx.mp.pick) — two players by the same person hear the
+// same words; offline, today's dice. Lines said TO her (💬 SAY HI, the lemonade stand, a neighbour's gossip, a porch's
+// greeting, a wave) stay her own.
+const pkey = p => p.blk ? String(p.id) : p.home ? `porch:${p.home.key}:${p.look}` : p.tourKey || "p" + p.id;
+export const sayPick = (p, what, list, every = 4) => (ctx.mp && ctx.mp.pick ? ctx.mp.pick(`homes:${(C.def && C.def.id) || ""}:${pkey(p)}:${what}`, list, { every }) : pick(list));
 function sayAt(p, text, dur = 2.2, cls = "nice") {
     if (ctx.skipping) return;
     const a = C.anchors.find(x => x.t <= 0) || C.anchors[0];
