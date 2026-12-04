@@ -6,7 +6,7 @@
 // Built on town:enter (the people spawn only within ~90 m of her), gone on town:leave.
 import { ctx, on } from "../../core/ctx.js";
 import { live } from "./common.js";
-import { MONTE, buildMonte, clearMonte, monteTick, monteReason, report as reportMonte } from "./monte.js";
+import { MONTE, buildMonte, clearMonte, monteTick, monteReason, report as reportMonte , turnDebug } from "./monte.js";
 import { WATCH, buildWatch, clearWatch, watchTick, watchReason, report as reportWatch } from "./watches.js";
 import { PORCH, porchTick, porchReset, dropPorch, porchReason, spawn as spawnPorch, tackle as tacklePorch, shomrim as porchShomrim, famMem } from "./porch.js";
 import { COPS, copsTick, clearCops } from "./street.js";
@@ -34,4 +34,4 @@ export function wirePhone() {
 }
 on("boot", wirePhone);
 
-export const othersDebug = { MONTE, WATCH, PORCH, COPS, reportMonte, reportWatch, spawnPorch, tacklePorch, porchShomrim, famMem, dropPorch };
+export const othersDebug = { turn: turnDebug, MONTE, WATCH, PORCH, COPS, reportMonte, reportWatch, spawnPorch, tacklePorch, porchShomrim, famMem, dropPorch };

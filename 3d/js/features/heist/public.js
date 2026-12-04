@@ -236,4 +236,4 @@ on("mp:claim", e => {
         }
     }
 });
-export const pubDebug = { PUB, S, FD, RECENT, remember, split, find: () => find(), pubOn, robKey, catchKey, heldByOther, caught: how => S.on && caughtBy(S.on, how) };
+export const pubDebug = { PUB, S, FD, RECENT, remember, endPlace, split, find: () => find(), pubOn, robKey, catchKey, heldByOther, caught: how => S.on && caughtBy(S.on, how) };

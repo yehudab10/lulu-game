@@ -122,4 +122,41 @@ async function body(t, pages) {
   for (const X of [A, B]) await X.game(`(() => { for (const r of ctx.roomMemory.debug.REC.values()) if (r.room === "cups:lakewood") r.until = 1; return true; })()`);
   const backA = await A.until(`${MT}.state === "open" || ${MT}.state === "wary"`, "A: back", 10000), backB = await B.until(`${MT}.state === "open" || ${MT}.state === "wary"`, "B: back", 10000);
   t.check("FOLDED: when it runs out, he sets the table back up on both screens", backA && backB && await B.game(`${MT}.table.rotation.x === 0 && ${MT}.cups.every(c => c.visible)`));
+
+  // ── TURN (ci/streetshare): the cups are one at a time — A plays, B's Yanky says it's A's turn; a free game (no stake) ──
+  const TN = `ctx.crime.debug.others.turn`;
+  const cA0 = await coins(A);
+  await g(`(${TN}.takeTurn(), true)`);
+  const who = await B.until(`!!${TN}.turnHeldByOther()`, "B: sees A's turn", 10000) && await B.game(`${TN}.turnHeldByOther()`);
+  t.check("TURN: while A plays, B sees whose turn it is (and waits)", !!who && who !== "someone", String(who));
+  await g(`(${TN}.dropTurn(), true)`);
+  t.check("TURN: …and the table's free again when A's done", await B.until(`!${TN}.turnHeldByOther()`, "B: free", 10000));
+  t.check("TURN: playing costs nothing (no stake — a street gag)", (await coins(A)) === cA0);
+
+  // ── WATCH: Shmuly paces the same stretch at the same moment on both screens; a report → gone for both ──
+  const WT = `ctx.crime.debug.others.WATCH`;
+  for (const X of [A, B]) await X.game(`(() => { const g = ${WT}.guy; if (!g) return false; ctx.foot.debug.F.pos.set(g.x + 6, 0.05, g.z + 6); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
+  for (const X of [A, B]) await X.until(`${WT}.state === "out" && !!(${WT}.guy && ${WT}.guy.p)`, `${X.label}: Shmuly's out`, 20000);
+  await A.frames(10); await B.frames(10);
+  const wa = await g(`({ u: ${WT}.u, t: ${SY}.now() })`), wb = await B.game(`({ u: ${WT}.u, t: ${SY}.now() })`);
+  const K = await g(`({ pace: 9, speed: 0.9 })`);
+  // (compare at one world moment: project B's u to A's time along his beat — ≤ speed × the reading gap)
+  t.check("WATCH: Shmuly on the same spot of his beat on both screens", Math.abs(wa.u - wb.u) <= K.speed * Math.abs(wa.t - wb.t) + 0.5, JSON.stringify({ wa, wb }));
+  await g(`ctx.crime.debug.others.reportWatch("phone")`);
+  t.check("WATCH: A called it in — the cop's got him", await A.until(`${WT}.state === "busted"`, "A: busted", 40000));
+  t.check("WATCH: …gone on B's screen too (the place remembers)", await B.until(`${WT}.state === "busted"`, "B: gone", 15000));
+
+  // ── PIRATE: one pirate on a shared slot; A gets him → B sees who did, and it's A's box to bring back ──
+  const PO = `ctx.crime.debug.others.PORCH`;
+  const k2 = doors[Math.min(9, doors.length - 1)];
+  for (const X of [A, B]) await X.game(`(() => { const h = ctx.homes.homes().find(h => h.key === ${JSON.stringify(k2)}); ctx.foot.debug.F.pos.set(h.ap.x + 9, 0.05, h.ap.z + 9); ctx.foot.debug.F.vel.set(0, 0, 0); return true; })()`);
+  const st2 = await g(`${SY}.now() - 0.5`);
+  for (const X of [A, B]) await X.game(`(ctx.crime.debug.others.dropPorch(), ctx.crime.debug.others.spawnPorch({ home: ctx.homes.homes().find(h => h.key === ${JSON.stringify(k2)}), sh: { on: true, start: ${st2}, n: 1, dir: 1, id: "test2" } }), true)`);
+  for (const X of [A, B]) await X.until(`!!(${PO}.E && ${PO}.E.p && ${PO}.E.phase === "run")`, `${X.label}: the pirate runs`, 30000);
+  await g(`ctx.crime.debug.others.tacklePorch()`);
+  t.check("PIRATE: A got him", await A.until(`!!${PO}.E && (${PO}.E.phase === "tackled" || ${PO}.E.phase === "dropped" || ${PO}.E.phase === "carry")`, "A: tackled", 10000));
+  t.check("PIRATE: B sees A got him (down on her screen too, the box is A's to bring back)", await B.until(`!!${PO}.E && ${PO}.E.result === "other" && ${PO}.other.length > 0`, "B: other", 10000),
+    JSON.stringify(await B.game(`({ ph: ${PO}.E && ${PO}.E.phase, r: ${PO}.E && ${PO}.E.result, o: ${PO}.other })`)));
+  t.check("PIRATE: B can't tackle him again", !(await B.game(`ctx.crime.debug.others.tacklePorch()`)));
 }
+const coins = X => X.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
