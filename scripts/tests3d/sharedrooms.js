@@ -84,8 +84,9 @@ async function body(t, pages) {
   const ka = sA.map(x => x.join("|")), kb = sB.map(x => x.join("|"));
   let run = 0;
   for (let i = 0; i < ka.length; i++) for (let j = 0; j < kb.length; j++) { let n = 0; while (i + n < ka.length && j + n < kb.length && ka[i + n] === kb[j + n]) n++; run = Math.max(run, n); }
-  console.log(`   SAME LIFE: A heard ${sA.length} lines, B ${sB.length} · the longest run in the same order: ${run}`);
-  t.check("🏠 the room's people say the same lines in the same order on both screens (world-clock beats, the room's dice)", run >= Math.min(8, Math.min(sA.length, sB.length) - 2), JSON.stringify({ run, a: sA.slice(-6), b: sB.slice(-6) }));
+  const ST = `${RT}.then(m => { const S = m.SHARE_STATS; return { calls: S.calls, held: S.held, errs: S.errs, lastErr: S.lastErr || "", beats: S.beats, card: !!(m.current() && m.current().cardPending) }; })`;
+  console.log(`   SAME LIFE: A heard ${sA.length} lines, B ${sB.length} · the longest run in the same order: ${run} · A ${JSON.stringify(await g(ST))} · B ${JSON.stringify(await B.game(ST))}`);
+  t.check("🏠 the room's people say the same lines in the same order on both screens (world-clock beats, the room's dice)", sA.length >= 4 && sB.length >= 4 && run >= Math.min(8, Math.min(sA.length, sB.length) - 2), JSON.stringify({ run, a: sA.slice(-6), b: sB.slice(-6) }));
 
   // ── SEEN: A talks to someone → B sees that person turn to her and talk ──
   // (someone B can see right now — so the 💬 over them is on B's screen, not hidden)

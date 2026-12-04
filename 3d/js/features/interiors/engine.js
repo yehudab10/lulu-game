@@ -52,7 +52,7 @@ function dailyUsed() {
 }
 
 /** 🌍 tests: how many shared beats fired (ci/sharedrooms). */
-export const SHARE_STATS = { beats: 0, said: [], fired: [] };
+export const SHARE_STATS = { beats: 0, said: [], fired: [], calls: 0, held: 0, errs: 0 };
 /** Run fn with Math.random seeded from `key` (a string) — the same dice on every screen. */
 function withSeed(key, fn) {
     let h = 2166136261;
@@ -594,11 +594,12 @@ export class Room {
      *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
      *  gone (≤ 2.6 s, re-checked every 0.25 s). */
     bubble(text, at, secs, opts, waited = 0) {
+        if (this.shareKey && !waited) SHARE_STATS.calls++;
         const cur = H.notifyState().banner;
         if ((this.cardPending || (cur && cur.key === "room")) && !this.disposed) {
             const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
             if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
-            else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
+            else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
         }
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
@@ -803,7 +804,7 @@ export class Room {
                 if (tm.n == null || n < tm.n) { tm.n = n; continue; }        // (walked in mid-beat: the next beat, with everyone)
                 if (n === tm.n) continue;
                 tm.n = n;
-                if (!tm.gate || ctx.enabled("interiors")) { try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); } catch (e) { console.error("[interiors timer]", e); } }
+                if (!tm.gate || ctx.enabled("interiors")) { try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); } catch (e) { SHARE_STATS.errs++; SHARE_STATS.lastErr = String(e && e.message || e).slice(0, 160); console.error("[interiors timer]", e); } }
                 SHARE_STATS.beats++; SHARE_STATS.fired.push(tm.idx + ":" + n); if (SHARE_STATS.fired.length > 80) SHARE_STATS.fired.shift();
                 continue;
             }
