@@ -173,3 +173,88 @@ export const ROOMS = {
         },
     },
 };
+
+// ── ci/shops3: THE SHOP KIT (kit.js) — the day's stock, the punch card, hours, the keepers' reactions ──
+/** Goods that aren't in the garage catalogue (garage/data.js ITEMS): they pay through garage/buy.js › buyExtra and give a
+ *  ✨ boost (features/perks: `perk` + `mins`), heal (`heal`: a heart — once a run across every shop, `G.shopsSnack`) or
+ *  fireworks (`missiles`). `does` = what it DOES in plain words (the card says it). `look` = how it stands on the shelf /
+ *  the counter (goods.js). Never coins. */
+export const GOODS = {
+    coffee:   { icon: "☕", name: "Coffee to go", price: 5, perk: "coffee", does: "☕ walks + runs 15% faster for 8 min", look: "cup" },
+    bamba:    { icon: "🥜", name: "Family-size Bamba", price: 9, perk: "fed", mins: 20, does: "🍽️ Fed for 20 min — a lost heart comes back every minute", look: "bag" },
+    hoodie:   { icon: "🧥", name: "No-Questions Hoodie", price: 18, perk: "lowkey", does: "🕶️ low profile for 20 min — cops notice her slower", look: "hoodie" },
+    finale:   { icon: "🎇", name: "The Grand Finale (10)", price: 150, missiles: 10, does: "🚀 +10 'fireworks' (missiles) — 50 less than ten singles", look: "crate" },
+    slice:    { icon: "🍕", name: "A slice", price: 6, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "slice" },
+    knots:    { icon: "🧄", name: "Garlic knots", price: 8, perk: "fed", mins: 30, does: "🍽️ Fed for 30 min — a lost heart comes back every minute", look: "knots" },
+    pie:      { icon: "🥧", name: "Mendy's Everything Pie", price: 14, perk: "fed", mins: 75, does: "🍽️ Fed for 75 min (it's a WHOLE pie)", look: "pie" },
+    rugelach: { icon: "🥐", name: "A rugelach", price: 4, heal: true, does: "❤️ +1 heart (one snack a run, in any shop)", look: "rugelach" },
+    babka:    { icon: "🍫", name: "Chocolate babka", price: 10, perk: "fed", mins: 40, does: "🍽️ Fed for 40 min — a lost heart comes back every minute", look: "babka" },
+    challah:  { icon: "🍞", name: "The Giant Challah", price: 12, perk: "fed", mins: 75, does: "🍽️ Fed for 75 min (it's the size of a toddler)", look: "challah" },
+};
+/** What the garage catalogue's items DO, in plain words (the card's second line). */
+export const ITEM_DOES = {
+    pepper: "🌶️ +1 pepper spray — zaps an animal (or a person) off the road",
+    shield: "🛡️ +1 shield — pops instead of her: one crash absorbed",
+    distracted: "📱 unlocks Distracted Mode for good — reversed steering, 2× score (solo)",
+    missile: "🚀 +1 missile — blasts the car right ahead",
+    megapack: "🚀 +5 missiles — 16 each instead of 20",
+};
+/** What each place sells (garage ITEMS ids + GOODS ids), in tile order; `rare` = the weekly rare good (on KIT.rare.days a
+ *  week, KIT.rare.max a day, then SOLD OUT); `special` = the goods the daily special is picked from. */
+export const STOCK = {
+    makolet: { goods: ["pepper", "shield", "distracted", "coffee"], rare: "bamba", special: ["pepper", "shield", "coffee"] },
+    black:   { goods: ["missile", "megapack", "pepper", "hoodie"], rare: "finale", special: ["missile", "megapack", "hoodie"] },
+    pizza:   { goods: ["slice", "knots", "coffee"], rare: "pie", special: ["slice", "knots", "coffee"] },
+    bakery:  { goods: ["rugelach", "babka", "coffee"], rare: "challah", special: ["rugelach", "babka", "coffee"] },
+};
+export const KIT = {
+    special: { pcts: [20, 25, 30], max: 3 },          // today's special: % off, this many a day at that price (then the usual price)
+    rare: { days: 2, max: 1 },                       // the weekly rare good: on 2 days a week, 1 a day, then SOLD OUT
+    punch: { n: 6, cap: 30 },                        // 5 paid buys → the 6th free (a good costing ≤ cap)
+    // opening hours on the world clock (storefronts/hours.js format: "D-D h-h"; 0 = Sun; 26 = 2 am) — Shabbos / Yom Tov close all
+    hours: {
+        makolet: { lakewood: "0-4 6-25; 5 6-14; 6 20-25", midwood: "0-5 0-24; 6 20-24" },
+        black: { all: "0-5 6-27; 6 21-27" },
+        pizza: { all: "0-4 7-25; 5 7-14; 6 20-26" },
+        bakery: { all: "0-4 5-23; 5 5-15; 6 20-23" },
+    },
+    keeper: {
+        any: {
+            enter: ["Come in, come in!", "Welcome!"],
+            buy: ["Enjoy!", "Thank you, sweetheart!"],
+            free: ["Your card's full — this one's on the house!"],
+            poor: ["Not quite enough, motek."],
+            special: ["Today's special — look at that price!"],
+            nothing: ["Just looking? Looking is free. Today."],
+            bye: ["Bye now!"],
+            sold: ["All gone today — back tomorrow!"],
+        },
+        makolet: {
+            enter: ["Lulu! Milk's in the back, pepper spray's by the register. Don't mix them up.", "Welcome, welcome! We have everything. Except parking."],
+            nothing: ["Nothing? You came in for NOTHING? …Your mother does that too.", "Just looking. Sure. Say hi to your mother."],
+            special: ["Today only! Don't tell the makolet across the street. There is no makolet across the street."],
+            free: ["Six visits! Punch card's full — this one's on the house. Tell your mother."],
+        },
+        black: {
+            enter: ["*glances both ways* …Step into my office. The office is a van.", "Psst. You again. Good. Repeat customers don't ask questions."],
+            nothing: ["Window shopping. At a van. Bold.", "You saw nothing. I sold nothing. Perfect."],
+            special: ["Special today. Why? Don't ask why. It's a van."],
+            free: ["Loyalty card. Yes, a van has a loyalty card. This one's free. We never met."],
+            sold: ["Sold out. Supply chain issues. The supply chain is my cousin."],
+        },
+        pizza: {
+            enter: ["Hi! Take a number! …We don't have numbers. Just stand there.", "Lulu! The usual? You don't have a usual. Pick one!"],
+            nothing: ["You stood in line forty minutes for NOTHING? Respect.", "Not hungry? In a PIZZA shop? Okay…"],
+            special: ["Special today — don't tell the guy behind you."],
+            free: ["Six times! You're a regular! This one's on the house."],
+            sold: ["The last one went to a guy with nine kids in a minivan. Tomorrow!"],
+        },
+        bakery: {
+            enter: ["Come in, motek! Close the door, the challahs get cold.", "Lulu! You're too thin. Come, come."],
+            nothing: ["Nothing? Not even a rugelach? I'll pretend I didn't see.", "Go, go — tell your Bubbe I said hi."],
+            special: ["Today's special — I made too much. Don't tell anyone I made too much."],
+            free: ["Six! Your card is full. This one's from me — eat it in good health."],
+            sold: ["Gone! Erev-Shabbos people took them ALL. Tomorrow, early!"],
+        },
+    },
+};

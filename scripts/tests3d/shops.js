@@ -292,17 +292,19 @@ module.exports = {
       const l1 = await label();
       t.check(`${townId}: ✋ at the makolet door (${l1})`, /MAKOLET/.test(l1));
       await t.tap(0); await t.frames(6);
-      t.check(`${townId}: ✋ opens the makolet's card (pepper spray · bubble wrap · the phone plan)`, await cardUp() && await t.L(`[...document.querySelectorAll("#screenCard .dp-opt")].map(b => b.dataset.opt).join()`) === "pepper,shield,distracted");
-      const W0 = await coins(), P0 = (await save()).pepperSpray | 0;
-      await t.tap(0); await t.frames(2);
+      t.check(`${townId}: ✋ opens the makolet's card (pepper spray · bubble wrap · the phone plan · coffee…)`, await cardUp() && /^pepper,shield,distracted,coffee/.test(await t.L(`[...document.querySelectorAll("#screenCard .dp-opt")].map(b => b.dataset.opt).join()`)));
+      // (ci/shops3: today's price — the daily special / the punch card — comes from the shop kit)
+      const priceNow = (place, id) => g(`ctx.shops.debug.kit.offer(${JSON.stringify(place)}, ctx.shops.debug.kit.goodOf(${JSON.stringify(id)})).price`);
+      const W0 = await coins(), P0 = (await save()).pepperSpray | 0, pp = await priceNow("makolet", "pepper");
+      await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="pepper"]').click(), true)`); await t.frames(2);
       t.check(`${townId}: first ✕ asks, nothing spent`, await coins() === W0 && /Buy/.test(await tagOf("pepper")));
-      await t.tap(0); await t.frames(4);
+      await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="pepper"]').click(), true)`); await t.frames(4);
       const S1 = await save();
-      t.check(`${townId}: second ✕ buys a pepper spray: −15, pepperSpray +1 (the shared save, like the old Shop)`, await coins() === W0 - 15 && (S1.pepperSpray | 0) === P0 + 1, `${W0}→${await coins()} ${P0}→${S1.pepperSpray}`);
-      t.check(`${townId}: …the item turns on its stand by the door`, await t.until(`!!${C}.S.item`, "item on the stand", 15000));
+      t.check(`${townId}: second ✕ buys a pepper spray: −${pp} (today's price), pepperSpray +1 (the shared save, like the old Shop)`, await coins() === W0 - pp && (S1.pepperSpray | 0) === P0 + 1, `${W0}→${await coins()} ${P0}→${S1.pepperSpray}`);
+      t.check(`${townId}: …every good stands on the table by the door`, await t.until(`!!(${C}.R.rack && ${C}.R.rack.slots.length >= 4)`, "goods on the table", 15000));
       await t.shot(`makolet-${townId}`);
       await t.tap(1); await t.frames(6);
-      t.check(`${townId}: ○ closes it, the stand is put away`, !await cardUp() && await g(`!${C}.S.stand`));
+      t.check(`${townId}: ○ closes it`, !await cardUp() && await g(`!${C}.S.id`));
       // the van
       t.check(`${townId}: Shmerel's van has a place by the kerb`, await g(`!!${C}.vanSpot()`));
       await atCounter("black");
@@ -310,11 +312,11 @@ module.exports = {
       const l2 = await label();
       t.check(`${townId}: ✋ at the van (${l2})`, /SHMEREL/.test(l2));
       await t.tap(0); await t.frames(6);
-      t.check(`${townId}: the van's card: missile · Mega 5-Pack · pepper spray`, await cardUp() && await t.L(`[...document.querySelectorAll("#screenCard .dp-opt")].map(b => b.dataset.opt).join()`) === "missile,megapack,pepper");
-      const W1 = await coins(), M0 = (await save()).missiles | 0;
-      await t.tap(15); await t.frames(3);
-      await t.tap(0); await t.frames(2); await t.tap(0); await t.frames(4);
-      t.check(`${townId}: the Mega 5-Pack: −80, missiles +5`, await coins() === W1 - 80 && ((await save()).missiles | 0) === M0 + 5, `${W1}→${await coins()} ${M0}→${(await save()).missiles}`);
+      t.check(`${townId}: the van's card: missile · Mega 5-Pack · pepper spray · the hoodie…`, await cardUp() && /^missile,megapack,pepper,hoodie/.test(await t.L(`[...document.querySelectorAll("#screenCard .dp-opt")].map(b => b.dataset.opt).join()`)));
+      const W1 = await coins(), M0 = (await save()).missiles | 0, mp = await priceNow("black", "megapack");
+      await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="megapack"]').click(), true)`); await t.frames(2);
+      await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="megapack"]').click(), true)`); await t.frames(4);
+      t.check(`${townId}: the Mega 5-Pack: −${mp}, missiles +5`, await coins() === W1 - mp && ((await save()).missiles | 0) === M0 + 5, `${W1}→${await coins()} ${M0}→${(await save()).missiles}`);
       await t.shot(`van-${townId}`);
       await t.tap(1); await t.frames(6);
     };
@@ -392,14 +394,19 @@ module.exports = {
       await t.frames(10); await W.pause(t, true); await W.moved(t);
       return ok;
     };
-    const snackAt = async (name, price) => {
+    // (ci/shops3: the counter's ✋ opens the menu card on that good; two presses buy it at today's price)
+    const snackAt = async (name, place, id) => {
       await g(`(ctx.G.hearts = 1, ctx.G.shopsSnack = false, true)`);
-      const W0 = await coins(), h0 = await g(`ctx.G.hearts`);
-      await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "counter"); h.action(rt, h); return true; })()`);
-      await t.frames(4);
-      t.check(`${name}: buying it costs ${price} and heals one heart`, await coins() === W0 - price && await g(`ctx.G.hearts`) === h0 + 1, `${W0}→${await coins()} ❤️ ${h0}→${await g(`ctx.G.hearts`)}`);
-      await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "counter"); h.action(rt, h); return true; })()`);
-      await t.frames(4);
+      const W0 = await coins(), h0 = await g(`ctx.G.hearts`), price = await g(`ctx.shops.debug.kit.offer(${JSON.stringify(place)}, ctx.shops.debug.kit.goodOf(${JSON.stringify(id)})).price`);
+      const buyTwice = async () => {
+        await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "counter"); rt.use(h); return true; })()`);
+        await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="${id}"]')`, "the menu card", 5000);
+        for (let i = 0; i < 2; i++) { await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="${id}"]').click(), true)`); await t.frames(3); }
+        await t.tap(1); await t.frames(6);
+      };
+      await buyTwice();
+      t.check(`${name}: buying it costs ${price} (today's price) and heals one heart`, await coins() === W0 - price && await g(`ctx.G.hearts`) === h0 + 1, `${W0}→${await coins()} ❤️ ${h0}→${await g(`ctx.G.hearts`)}`);
+      await buyTwice();
       t.check(`${name}: …only once a run (the second: "you're full", no charge, no heart)`, await coins() === W0 - price && await g(`ctx.G.hearts`) === h0 + 1);
     };
     const walkOut = async (spotName) => {
@@ -416,7 +423,7 @@ module.exports = {
       t.check("Lakewood: the pizza shop is a walk-in room (soft cut in)", await walkIn("pizza", "shopsPizza", /PIZZA SHMIZZA/));
       t.check("…a counter, a line, someone at a table", await g(`["server", "line0", "line1", "eater"].every(id => !!__interiors.room.byId[id])`));
       await t.shot("pizza-lakewood");
-      await snackAt("a slice", 6);
+      await snackAt("a slice", "pizza", "slice");
       t.check("the pizza shop is a shared room with friends (together SHARED)", await t.L(`import("./js/features/together/rooms.js").then(m => !!m.SHARED.shopsPizza && !!m.SHARED.shopsBakery)`));
       await walkOut("pizza");
       if (!await town("midwood")) return;
@@ -426,8 +433,11 @@ module.exports = {
       await t.shot("bakery-midwood");
       await g(`(ctx.G.shopsSnack = true, true)`);
       const W0 = await coins();
-      await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "counter"); h.action(rt, h); return true; })()`);
-      t.check("…the snack cap is across every shop (had a slice: no rugelach this run)", await coins() === W0);
+      await g(`(() => { const rt = __interiors.room, h = rt.hots.find(x => x.id === "counter"); rt.use(h); return true; })()`);
+      await t.until(`!!document.querySelector('#screenCard .dp-opt[data-opt="rugelach"]')`, "the bakery's menu card", 5000);
+      for (let i = 0; i < 2; i++) { await t.L(`(document.querySelector('#screenCard .dp-opt[data-opt="rugelach"]').click(), true)`); await t.frames(3); }
+      t.check("…the snack cap is across every shop (had a slice: no rugelach this run — the tile says Full)", await coins() === W0 && /Full/.test(await tagOf("rugelach")));
+      await t.tap(1); await t.frames(6);
       await walkOut("bakery");
       { const r = await W.report(t); W.log(r); W.check(t, "walk-in shops", r); await W.reset(t); }
     });
