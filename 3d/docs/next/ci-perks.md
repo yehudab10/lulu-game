@@ -20,3 +20,20 @@
 
 ## Left
 - (filled as I go)
+
+## Hand-off to ci/hotel (features/hotel — don't need to read features/perks)
+A room in the hotel = a night in her own home. Three calls, all safe when `ctx.perks` is missing (`ctx.perks && …`):
+```js
+// she pays for the room (your price, your two-press confirm) → then:
+ctx.perks.stay({ place: "hotel", tier: 1 | 2 | 3, nights: 1, startAt: null });
+//   → 😴 Rested (tier 1: 2 h · 2: 3 h · 3: 4 h) + 🍽️ breakfast (Fed), and inStay("hotel") until checkout (nights × 24 h).
+//   startAt (optional): a ctx.home.startAt record ({ town, key, door: {x, z}, face, label }) — today the home start only
+//   knows TOWN doors, so leave it null unless the hotel lives in a town's frame.
+// in your room's build(rt) (the interiors engine), where her bed / closet / minibar stand:
+if (ctx.perks && ctx.perks.inStay("hotel")) ctx.perks.room(rt, { bed: { x, z }, stash: { x, z }, meal: { x, z } });
+//   → ✋ "😴 Sleep" (Rested, once a real day — shared with her homes' beds), ✋ "📦 Your stash" (the SAME 12-slot stash her
+//     homes open), ✋ "🍽️ Eat" (Fed, once a real day). Any key may be left out.
+// she walks into her room with the cops after her (your door code knows if one was right behind her):
+if (ctx.perks && !copRightBehind) ctx.perks.hideout();   // → law's clearHeat: the chase / fugitive stretch end
+```
+Make it visible where she pays: one line on the room card, e.g. "😴 rested · 🍽️ breakfast · 📦 your stash · 🚓 nobody follows you up".

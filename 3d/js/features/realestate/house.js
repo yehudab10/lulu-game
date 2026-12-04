@@ -188,7 +188,7 @@ async function talkDeal(rt) {
     if (CUR.bought) { await rt.say(R.name, "It's YOURS now, sweetheart. Go on — explore! I'll show myself out. (I'll be at the office. Selling.)", { emoji: R.emoji, person: who }); return; }
     const price = API.valueOf(rec);
     await rt.say(R.name, pick(VIEWING.close), { emoji: R.emoji, person: who });
-    const i = await rt.choose(R.name, `${rec.address} — ${fmt(price)} coins.`, [`💰 Buy it — ${fmt(price)} 💰`, "🏦 What about a mortgage?", "🚪 Not today — let's go out"], { emoji: R.emoji, person: who });
+    const i = await rt.choose(R.name, `${rec.address} — ${fmt(price)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, [`💰 Buy it — ${fmt(price)} 💰`, "🏦 What about a mortgage?", "🚪 Not today — let's go out"], { emoji: R.emoji, person: who });
     if (i === 0) { const ok = await API.buy(rec, { rt, who, realtor: R }); if (ok) { CUR.bought = true; } }
     else if (i === 1) await rt.say(R.name, API.mortgageLine ? API.mortgageLine(rec) : "The bank's on the high street — they LOVE paperwork. Talk to them!", { emoji: R.emoji, person: who });
     else if (i === 2) rt.leave();
