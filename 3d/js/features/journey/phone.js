@@ -169,7 +169,9 @@ export const phone = {
         // 📵 a call that rings by itself takes the road's one shared speech turn, and never rings over Lulu's own line (on a
         // phone her bubble docks in the same left column) — no turn now: the line is "busy", the caller tries later. A call
         // the player makes / that answers what she just did (`always`) rings anyway. (ci/calmphone)
-        if (!opts.always && ((ctx.banter && ctx.banter.line) || !H.bubbleOk(3, { text: "📞" + (opts.from || ""), who: CALL_WHO }))) return null;
+        // (`noTurn`: a beat of an activity she's IN — the Erev Shabbos rush's own calls — or a test's forced ring: the switch
+        //  above still applies, the turn doesn't)
+        if (!opts.always && !opts.noTurn && ((ctx.banter && ctx.banter.line) || !H.bubbleOk(3, { text: "📞" + (opts.from || ""), who: CALL_WHO }))) return null;
         cur = Object.assign({
             from: "UNKNOWN", emoji: "📞", color: "#FF80AB", lines: ["…"], ring: IMA_RING_DUR, talk: IMA_TALK_DUR,
             flip: false, declinable: true, doneDur: IMA_DONE_DUR,
@@ -256,7 +258,7 @@ export function imaCall(force = false) {
     const pool = IMA_CALL_LINES.slice(), lines = [];
     for (let i = 0; i < 3; i++) lines.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     return phone.call({
-        from: "IMA", emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines, ring: IMA_RING_DUR, talk: IMA_TALK_DUR, flip: true, declinable: true, always: force === true,
+        from: "IMA", emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines, ring: IMA_RING_DUR, talk: IMA_TALK_DUR, flip: true, declinable: true, noTurn: force === true,
         ringText: `📣 ${glyph("honk")} HONK = "I'm DRIVING, Ima!"`, ringSub: "…or let it ring to pick up",
         talkSub: "🔄 steering's flipped! · 📣 {honk} to hang up",
         doneText: r => r === "full" ? "Love you! Gas money's on the way 💸" : r === "declined" ? "Good girl — eyes on the road! 👀" : "Hung up on your MOTHER?! …drive safe. 💋",

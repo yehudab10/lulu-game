@@ -80,7 +80,7 @@ function textCard(opts, m, waited) {
     if (!big && !H.bubbleOk(TXT.dur, { text: "💬" + (opts.msg || ""), who: TEXT_WHO })) { TXT_STATS.inboxOnly++; return null; }
     const msg = String(opts.msg || ""), short = msg.length > TXT.clip ? msg.slice(0, TXT.clip - 1).replace(/\s+\S*$/, "") + "…" : msg;
     let el = null;
-    try { el = bubble(Object.assign({}, opts, { msg: short, dur: Math.min(opts.dur || TXT.dur, TXT.dur) })); } catch (e) { console.error("[phone] bubble", e); }
+    try { el = bubble(Object.assign({}, opts, { msg: short, dur: big && opts.dur ? opts.dur : Math.min(opts.dur || TXT.dur, TXT.dur) })); } catch (e) { console.error("[phone] bubble", e); }
     if (!el) return null;
     CARD.el = el; CARD.n = 1; TXT_STATS.shown++;
     if (el.addEventListener && m) {
