@@ -37,7 +37,9 @@ export const OPEN = { on: Q.get("hotel") !== "0" };
 const SAVE = store("hotel", { visits: 0, comps: [], seen: 0, stay: null, stays: 0 });
 const stays = makeStays(SAVE);
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const H_ = { E: null, F: null, group: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
+/** The near build within `near` m of the camera, the far one beyond (tests: `force` "near" | "far"). */
+export const LOD = { near: 80, force: null };
+const H_ = { E: null, F: null, group: null, far: null, farMats: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
 
 // ── the frame: hotel-local (x across the front, z back from the road) → the airport's (f, r) → world ──
 const fr = (x, z) => ({ f: AT.f + x, r: AT.r + z });
@@ -99,10 +101,16 @@ function build() {
     const px = AT.plane.f - AT.f, pz = AT.plane.r - AT.r;
     const r = buildShell({ planeAt: { x: px, z: pz }, low });
     H_.group = r.group; H_.mats = r.mats; H_.info = r.info;
+    // the FAR build (a fraction of the triangles): what the camera sees from the kerb's busy middle — the near one only up close
+    const f = buildShell({ planeAt: { x: px, z: pz }, low: true, far: true });
+    H_.far = f.group; H_.farMats = f.mats; H_.farTris = f.info.tris;
     const o = H_.F.world(AT.f, AT.r, {});
-    H_.group.position.set(o.x, 0, o.z);
-    H_.group.rotation.y = H_.F.h - Math.PI / 2;           // (local x → the frame's f, local z → its r)
-    ctx.scene.add(H_.group);
+    for (const g of [H_.group, H_.far]) {
+        g.position.set(o.x, 0, o.z);
+        g.rotation.y = H_.F.h - Math.PI / 2;               // (local x → the frame's f, local z → its r)
+        ctx.scene.add(g);
+    }
+    H_.far.visible = false;
     placeColliders();
     H_.built++;
     H_.ms = performance.now() - t0;
@@ -110,20 +118,25 @@ function build() {
 }
 function unbuild() {
     dropColliders();
-    if (H_.group) {
-        H_.group.removeFromParent();
-        H_.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; if (m.map) m.map.dispose(); m.dispose(); } });
+    for (const g of [H_.group, H_.far]) {
+        if (!g) continue;
+        g.removeFromParent();
+        g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; if (m.map) m.map.dispose(); m.dispose(); } });
     }
-    H_.group = null; H_.mats = null; H_.E = null; H_.F = null; H_.door = null;
+    H_.group = null; H_.far = null; H_.mats = null; H_.E = null; H_.F = null; H_.door = null;
 }
 function tick() {
     const ok = wanted();
     if (!ok) { if (H_.group) unbuild(); return; }
     if (!H_.group || H_.E !== ctx.airport.planned.s) build();
     const town = ctx.town && ctx.town.active;
-    H_.group.visible = !town;
+    // near or far build by the camera's distance to the head house
+    const cam = ctx.camera, c = world(0, 0);
+    const near0 = !!cam && Math.hypot(cam.position.x - c.x, cam.position.z - c.z) < LOD.near;
+    H_.group.visible = !town && (near0 || LOD.force === "near") && LOD.force !== "far";
+    H_.far.visible = !town && !H_.group.visible;
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    H_.mats.glass.emissiveIntensity = night * 1.1;
+    H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = night * 1.1;
     H_.door = world(HEAD.door.x, HEAD.door.z);
     if (H_.info && H_.info.stairs) H_.stairs = world(H_.info.stairs.x + 0.5, H_.info.stairs.z);
     // she's out front (first time: a quiet arrival line, never a pop-up)
@@ -227,6 +240,12 @@ ctx.hotel = {
         H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
-        perf() { if (!H_.group) return null; let calls = 0, tris = 0; H_.group.traverse(o => { if (o.isMesh && o.visible) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris), ms: +H_.ms.toFixed(1) }; },
+        LOD,
+        perf() {
+            if (!H_.group) return null;
+            const count = grp => { let calls = 0, tris = 0; grp.traverse(o => { if (o.isMesh) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris) }; };
+            const n = count(H_.group), f = count(H_.far);
+            return { calls: n.calls, tris: n.tris, farCalls: f.calls, farTris: f.tris, nearShown: H_.group.visible, ms: +H_.ms.toFixed(1) };
+        },
     },
 };

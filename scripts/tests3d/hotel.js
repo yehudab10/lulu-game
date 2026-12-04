@@ -25,7 +25,7 @@ module.exports = {
 
     // ── the outside: cheap, in the right place, solid ──
     const perf = await g(`ctx.hotel.debug.perf()`);
-    t.check(`the outside is cheap: ${perf.calls} draw calls (≤ 6), ${perf.tris} triangles (≤ 24k), built in ${perf.ms} ms`, perf.calls <= 6 && perf.tris <= 24000, JSON.stringify(perf));
+    t.check(`the outside is cheap: up close ${perf.calls} draw calls (≤ 6), ${perf.tris} triangles (≤ 12k); from the kerb's middle the far build: ${perf.farTris} triangles (≤ 3k); built in ${perf.ms} ms`, perf.calls <= 6 && perf.tris <= 12000 && perf.farCalls <= 6 && perf.farTris <= 3000, JSON.stringify(perf));
     const place = await g(`(() => { const cs = ctx.hotel.debug.colliders(); let rMin = 1e9, fMax = -1e9, fMin = 1e9, rMax = -1e9; for (const c of cs) { const q = ctx.airport.debug.local(c.x, c.z); rMin = Math.min(rMin, q.r); rMax = Math.max(rMax, q.r); fMax = Math.max(fMax, q.f); fMin = Math.min(fMin, q.f); } const inChunks = cs.filter(c => { const ch = ctx.world.chunks.get(Math.floor(c.s / 200)); return ch && ch.colliders.includes(c); }).length; return { n: cs.length, rMin: +rMin.toFixed(1), rMax: +rMax.toFixed(1), fMin: +fMin.toFixed(1), fMax: +fMax.toFixed(1), inChunks }; })()`);
     t.check(`its walls stand off the kerb road + the terminal, inside the fence (r ${place.rMin}…${place.rMax}, f ${place.fMin}…${place.fMax})`, place.rMin > 196 && place.rMax < 244 && place.fMax < -95.5 && place.fMin > -174.5, JSON.stringify(place));
     t.check(`its ${place.n} walls ride in the highway's chunks (${place.inChunks} there now)`, place.inChunks > place.n * 0.5, JSON.stringify(place));
@@ -37,7 +37,10 @@ module.exports = {
       await t.frames(20);
       await t.shot(name);
     }
-    await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
+    await g(`(ctx.hotel.debug.LOD.force = "far", ctx.states.playing.camera = () => { const a = ctx.hotel.at(60, -60), b = ctx.hotel.at(-10, 0); ctx.camera.position.set(a.x, 9, a.z); ctx.camera.lookAt(b.x, 6, b.z); return true; }, true)`);
+    await t.frames(20);
+    await t.shot("outside-far");
+    await g(`(ctx.hotel.debug.LOD.force = null, ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
 
     // ── out on foot at the kerb ──
     await g(`(() => { const p = ctx.airport.debug.world(-121, 193.5), h = ctx.airport.debug.G().F.yaw(1, 0); const n = ctx.world.highway.nearest(p.x, p.z, ctx.car.s, {}); ctx.car.place(p.x, p.z, h); ctx.car.s = n.s; ctx.car.d = n.d; ctx.cam.snap(); return true; })()`);
