@@ -75,6 +75,32 @@ module.exports = {
       await g(`(ctx.hustle.radio.tune("auto"), ctx.atmos.debug.weather("clear"), true)`);
     });
 
+    // ── 0b. …and IN TOWN too (ci/calmphone — the AGENTS backlog: in Lakewood the DJ's chatter clock stood still, the town
+    //     switches hustle off): driving in town his clock runs, he talks (the weather lines included), one shared turn ──
+    await step("radio in town", async () => {
+      if (!await inTown("lakewood")) return;
+      await g(`(L3.state !== "playing" ? L3.setState("playing") : 0, ctx.hustle.radio.tune("talk"), true)`);
+      await t.frames(10);
+      const m0 = (await g(`ctx.hustle.radio.state()`)).msgT;
+      await g(`ctx.hustle.radio.debugMsgT(30)`);
+      await t.frames(60);
+      const m1 = (await g(`ctx.hustle.radio.state()`)).msgT;
+      t.check(`in town the DJ's chatter clock runs (${m0} → 30 → ${m1})`, m1 < 30, JSON.stringify(await g(`ctx.hustle.radio.state()`)));
+      await g(`(ctx.atmos.debug.weather("rain"), true)`);
+      await t.frames(20);
+      const n0 = (await g(`ctx.hustle.radio.state()`)).log.length;
+      let said = null;
+      for (let i = 0; i < 40 && !said; i++) {
+        await g(`(ctx.banter && ctx.banter.resetThrottle ? ctx.banter.resetThrottle() : 0, ctx.hustle.radio.debugMsgT(0), true)`);
+        await t.frames(10);
+        const L = (await g(`ctx.hustle.radio.state()`)).log;
+        if (L.length > n0 && L.slice(n0).some(l => /rain|umbrella|wipers|puddle/i.test(l.text))) said = L.slice(n0).map(l => l.text);
+      }
+      t.check("…and he talks in town — the rain line too", !!said, JSON.stringify(said || (await g(`ctx.hustle.radio.state()`)).log.slice(-3)));
+      if (said) await t.shot("radio-town-rain");
+      await g(`(ctx.hustle.radio.tune("auto"), ctx.atmos.debug.weather("clear"), true)`);
+    });
+
     // ── 1. windows at dusk ──
     await step("windows", async () => {
       if (!await inTown("lakewood")) return;

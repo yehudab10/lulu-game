@@ -313,8 +313,7 @@ export default defineInterior({
             else if (s.t < 6) { if (s.cone.parent) s.cone.removeFromParent(); gull.position.lerp(d.gullHome, dt * 1.2); flap(gull, t * 12, 0.7); }
             else { gull.position.copy(d.gullHome); d.gullSteal = null; }
         } else {
-            d.gullT -= dt;
-            if (d.gullT <= 0) { d.gullT = rand(1.2, 3); d.hop = 0.35; gull.rotation.y += rand(-0.8, 0.8); }
+            rt.moment("gull", 1.2, 3, dt, () => { d.hop = 0.35; gull.rotation.y += rand(-0.8, 0.8); });     // (🌍 the same hop on every screen)
             if (d.hop > 0) { d.hop -= dt; gull.position.y = Math.sin((0.35 - d.hop) / 0.35 * Math.PI) * 0.18; }
             const fl2 = d.gullFlap > 0;
             if (fl2) d.gullFlap -= dt;

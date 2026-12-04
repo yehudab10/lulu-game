@@ -10,15 +10,15 @@
 //   📦 KEEP IT (walk off with the box / get in a car with it): she opens it (+PAY.porch.keep, ≤ keepPerDay) — but the
 //      family's doorbell camera saw: law.callIn("PORCH PACKAGE THEFT") and the family remembers THAT.
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
-import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, bakeBoxes, need, person, drop, payCapped,
+import { ctx, emit, on } from "../../core/ctx.js";
+import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, news, bakeBoxes, need, person, drop, payCapped,
     walking, onFoot, live, chasing, luluPos } from "./common.js";
 import { CHARGES } from "./data.js";
 import { sendCop } from "./street.js";
 import { mode as syncMode, now as syncNow, h01 } from "./sync.js";
 
 const K = TUNE.porch, M = LINES.porch;
-export const PORCH = { E: null, nextT: K.firstAfter, n: 0, geos: [], spotRm: [], anchors: [], seen: new Set(), shT: 0 };
+export const PORCH = { E: null, nextT: K.firstAfter, n: 0, geos: [], spotRm: [], anchors: [], seen: new Set(), shT: 0, other: [] };
 const tmp = {};
 
 /** The household at a door — ci/homelife's stable id + family name when it's there (ctx.homes.householdAt), else the door's
@@ -192,10 +192,52 @@ function tick(dt, E) {
     if ((E.phase === "dropped" || E.phase === "gone" || E.phase === "held" || E.phase === "done") && Math.hypot(lp.x - E.x, lp.z - E.z) > 90) dropPorch();
 }
 
+// 🌐 With other players there (ci/streetshare): the pirate on a shared slot is ONE pirate — the first player to get him
+// (her tackle / her Shomrim call) takes the catch (a relay claim, pcatch:<slot>); everyone else there sees who got him
+// (he goes down on their screen too, the box with him) and the box is the catcher's to bring back — one return paid,
+// on her own daily cap. Claims off (offline, a party): as before.
+const claimsOn = () => !!(ctx.mp && ctx.mp.claimsOn && ctx.mp.claimsOn() && ctx.mp.memKey && !(ctx.party && ctx.party.active));
+const catchKey = E => (E && E.sh && ctx.mp && ctx.mp.memKey ? ctx.mp.memKey("pcatch", E.sh.id) : null);
+/** Somebody else got him: down he goes here too, and it's theirs to bring back. */
+function otherCaught(E, by) {
+    if (!E || PORCH.E !== E || E.result || E.phase === "done") return;
+    E.result = "other";
+    const p = ctx.mp && ctx.mp.peerById ? ctx.mp.peerById(by) : null, who = (p && p.name) || "Someone";
+    if (E.phase === "run" && E.p) {
+        E.p.obj.remove(E.box);
+        E.box.position.set(E.x + 0.6, 0, E.z + 0.3);
+        ctx.scene.add(E.box);
+        bubble(pick(M.tackled), E.p.obj, { y: 1.2, dur: 2.6 });
+    }
+    E.phase = "done"; E.pt = 0;
+    news(M.otherGot, fill(M.otherBy, { who }));          // (the objective line, two lines — never a toast over the players)
+    PORCH.other.push({ who, id: E.sh && E.sh.id });
+    log("porch", { phase: "otherCaught" });
+}
+on("mp:claim", e => {
+    const E = PORCH.E;
+    if (!E || !e || e.mine || e.by == null || !E.sh) return;
+    if (e.k === catchKey(E)) otherCaught(E, e.by);
+});
 /** Got him. by: "lulu" | "shomrim". */
 export function tackle(by = "lulu") {
     const E = PORCH.E;
-    if (!E || E.phase !== "run") return false;
+    if (!E || E.phase !== "run" || E.claiming) return false;
+    // 🌐 a shared pirate: first ask the relay whether she's first (a refusal = somebody already got him)
+    if (E.sh && claimsOn() && !E.claimed) {
+        const k = catchKey(E);
+        if (k) {
+            E.claiming = true;
+            ctx.mp.claim(k, "take", { d: { b: by === "lulu" ? 1 : 2 }, ttl: 120000 }).then(res => {
+                E.claiming = false;
+                if (PORCH.E !== E) return;
+                if (res && !res.ok) { otherCaught(E, res.by); return; }
+                E.claimed = true;
+                tackle(by);
+            });
+            return true;
+        }
+    }
     E.phase = by === "lulu" ? "tackled" : "held"; E.pt = 0;
     // the box goes down where he went down
     E.p.obj.remove(E.box);

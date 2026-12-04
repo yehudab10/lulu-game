@@ -4,8 +4,10 @@
 // tiny kugel, and Berel the shill "winning" every few seconds. The table FOLDS the moment a cop turns the corner (a law
 // unit / the town patrol within sight of it) — Yanky strolls off whistling — and is back ~45 s after they've gone.
 // ✋ at the table → the card:
-//   🎲 PLAY (PAY.monte.bet 💰) — the cups shuffle; pick one. It's rigged (the kugel's up his sleeve): she loses the bet
-//      (≤ playsPerDay a real day — a tiny coin sink, never a source).
+//   🎲 PLAY — the cups shuffle; pick one. It's rigged (the kugel's up his sleeve) and it costs NOTHING: no stake, no
+//      prize, a street gag (ci/streetshare, 2026-12-04 — it was a 3-coin sink; the App Store's "simulated gambling"
+//      question: there is nothing to win or lose). ≤ playsPerDay a real day. With other players there it's one at a
+//      time: whoever's playing holds the table (a relay claim, cups:<town>), the others see whose turn it is.
 //   📞 REPORT HIM (or from the 📞 Phone › 911 while she's near) — a beat cop walks over; Yanky folds and runs, the cop
 //      nabs him: PAY.monte.report 💰 (once a REAL day). Yanky remembers (next time: "Not YOU again." — the table folds
 //      when she walks up).
@@ -73,6 +75,7 @@ export function buildMonte() {
     return true;
 }
 export function clearMonte() {
+    dropTurn();
     if (MONTE.spotRm) { MONTE.spotRm(); MONTE.spotRm = null; }
     if (MONTE.yanky) MONTE.yanky.clear();
     if (MONTE.berel) MONTE.berel.clear();
@@ -116,10 +119,14 @@ function play() {
     const y = MONTE.yanky;
     const n = (mem("yanky").playDay === paidDayKey() ? mem("yanky").plays || 0 : 0);
     if (n >= PAY.monte.playsPerDay) { bubble(M.noMore, y.obj, { y: 2.1 }); return; }
-    if (wallet.coins < PAY.monte.bet) { bubble(M.broke, y.obj, { y: 2.1 }); return; }
+    if (PAY.monte.bet > 0 && wallet.coins < PAY.monte.bet) { bubble(M.broke, y.obj, { y: 2.1 }); return; }
+    // 🌐 one at a time with other players at the table: hers while she plays
+    const other = turnHeldByOther();
+    if (other) { bubble(fill(pick(M.waitTurn), { who: other }), y.obj, { y: 2.1, dur: 2.2 }); return; }
+    takeTurn();
     const m = mem("yanky");
     m.playDay = paidDayKey(); m.plays = n + 1;
-    wallet.spend(PAY.monte.bet);
+    if (PAY.monte.bet > 0) wallet.spend(PAY.monte.bet);
     MONTE.game = { t: 0, swaps: 0, a: -1, b: -1, swapT: 0, done: false };
     bubble(pick(M.shuffle), y.obj, { y: 2.1, dur: 2.2 });
     log("monte", { phase: "play" });
@@ -133,6 +140,7 @@ async function pickCup() {
     lulu(pick(M.lost), true);
     if (MONTE.yanky && MONTE.yanky.obj) bubble(pick(M.sleeve), MONTE.yanky.obj, { y: 2.1, dur: 2.6 });
     log("monte", { phase: "lost", bet: PAY.monte.bet });
+    dropTurn();
     setTimeout(() => { if (c) c.position.y = 0.88; }, 1500);
 }
 function gameTick(dt) {
@@ -289,8 +297,32 @@ function fold(why) {
     log("monte", { phase: "fold", why });
 }
 
+// ── 🌐 whose turn: a relay claim on the table while she plays (cups:<town>); the others' Yanky says whose turn it is ──
+const TURN = { k: null, mine: false, said: "" };
+const claimsOn = () => !!(ctx.mp && ctx.mp.claimsOn && ctx.mp.claimsOn() && ctx.mp.memKey && !(ctx.party && ctx.party.active));
+const turnKey = () => (ctx.mp && ctx.mp.memKey ? ctx.mp.memKey("cups", (ctx.town && ctx.town.id) || "") : null);
+function turnHeldByOther() {
+    if (!claimsOn()) return null;
+    const k = turnKey(), c = k ? ctx.mp.claims().get(k) : null;
+    if (!c || c.by == null || (c.until && c.until < Date.now()) || String(c.by) === String(ctx.mp.myId)) return null;
+    const p = ctx.mp.peerById ? ctx.mp.peerById(c.by) : null;
+    return (p && p.name) || "someone";
+}
+function takeTurn() { if (!claimsOn()) return; const k = turnKey(); if (!k) return; TURN.k = k; TURN.mine = true; ctx.mp.claim(k, "take", { d: { p: 1 }, ttl: 30000 }); }
+function dropTurn() { if (TURN.mine && TURN.k && claimsOn()) ctx.mp.claim(TURN.k, "drop"); TURN.mine = false; }
+function turnTick() {
+    if (!claimsOn() || !MONTE.yanky || !MONTE.yanky.p) return;
+    const who = turnHeldByOther();
+    if (who && TURN.said !== who) {
+        TURN.said = who;
+        const lp = luluPos(), y = MONTE.yanky;
+        if (Math.hypot(lp.x - y.x, lp.z - y.z) < 22) bubble(fill(pick(M.turn), { who }), y.obj, { y: 2.1, dur: 2.4 });
+    } else if (!who) TURN.said = "";
+}
+export const turnDebug = { TURN, turnHeldByOther, takeTurn, dropTurn };
 export function monteTick(dt) {
     if (!MONTE.table) return;
+    turnTick();
     const on = MONTE.yanky.keep();
     MONTE.berel.keep();
     if (!on) return;
