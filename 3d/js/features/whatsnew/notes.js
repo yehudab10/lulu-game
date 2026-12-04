@@ -24,7 +24,7 @@ export const NOTES = [
         text: "After dark the strollers go home. Dog walkers stay out, night-shift workers head in, and a late crowd hangs round the pizza shop." },
     { id: "night-shutters", date: "2026-12-04", kind: "small", emoji: "🌙", title: "Shops close for the night",
         text: "When a shop closes, its shutters roll down. At night the street goes dark except the late places still open." },
-    { id: "tka-rooms", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Stay the night at the TKA", where: "jfk:hotel",
+    { id: "tka-rooms", date: "2026-12-04", kind: "small", emoji: "🛏️", title: "Stay the night at the TKA", where: "jfk:hotel",
         text: "Book a room, ride the red tube up, put on the robe, call room service, swim in the rooftop pool, and wake up at JFK." },
     { id: "tka-hotel", date: "2026-12-04", kind: "big", emoji: "🛎️", title: "A swoopy hotel at JFK", where: "jfk:hotel",
         text: "The TKA Hotel opened by Terminal 4½: sink into the red lounge, watch the flip board clatter, and spot a first date or two." },
