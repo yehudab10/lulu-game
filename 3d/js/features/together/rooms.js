@@ -44,6 +44,7 @@ export const SHARED = {
     terminal: () => "jfk",                                      // ✈️ the JFK terminal (features/airport): one hall
     clothesShop: () => (ctx.clothes && ctx.clothes.shopNow ? ctx.clothes.shopNow() : null),   // 👗 features/clothes: one per town (+ JFK's luxury house)
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
+    casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
     hotelLobby: () => "jfk", hotelPlane: () => "jfk",                                    // 🛎️ features/hotel: the TKA Hotel's lobby (one hotel, by JFK)
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)

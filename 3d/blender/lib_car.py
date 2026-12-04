@@ -63,6 +63,7 @@ class Spec:
         self.plate = True
         self.extras = None                  # fn(ctx) → more Parts on the body (a siren bar, a taxi sign…)
         self.wheel_extras = None
+        self.rim = None                     # a rim material (the gang car's + Avigail's gold rims)
         self.cargo = None                   # kind "box": (y0, y1, half w, z0, z1, material)
         self.no_cabin = False               # a school bus / a sweeper: the box carries the windows (extras)
         self.cargo_style = "roll"           # "roll": a box truck (ribs + a roll-up door) · "doors": two back doors (an ambulance)
@@ -317,7 +318,7 @@ def build_vehicle(sp, detail="traffic", M=None):
     S0 = shared()
     M = M or S0
     for o in list(bpy.data.objects):                         # (several vehicles per file: free the hook names)
-        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith(("Wheel_", "Door_", "Anchor_", "StopArm")):
+        if o.name == sp.name or o.name == sp.name + "_body" or o.name.startswith(("Wheel_", "Door_", "Anchor_", "StopArm", "Driver")):
             o.name = "prev_" + o.name                        # (each model is exported right after it's built)
     coll = scene_coll(sp.name + ("_full" if detail == "full" else ""))
     root = root_empty(coll, sp.name)
@@ -473,8 +474,23 @@ def build_vehicle(sp, detail="traffic", M=None):
     # 5. a box truck's cargo box: ribs + a roll-up door + rear lights
     if sp.kind == "box":
         c0, c1, cw, cz0, cz1, CM = sp.cargo
-        parts.append(Part(coll, "box", bm_box(2 * cw, c1 - c0, cz1 - cz0), CM, loc=(0, (c0 + c1) / 2, (cz0 + cz1) / 2)).bevel(0.06, D["bev"]))
-        if sp.cargo_style == "plain":
+        if sp.cargo_style != "bed":
+            parts.append(Part(coll, "box", bm_box(2 * cw, c1 - c0, cz1 - cz0), CM, loc=(0, (c0 + c1) / 2, (cz0 + cz1) / 2)).bevel(0.06, D["bev"]))
+        if sp.cargo_style == "bed":
+            # a pickup's open bed: a dark floor, painted sides + a front wall + a tailgate, flares over the rear wheels
+            t = 0.07
+            parts.append(Part(coll, "bedFloor", bm_box(2 * cw - 2 * t, c1 - c0 - t, 0.08), DARK, loc=(0, (c0 + c1) / 2, cz0 + 0.04)))
+            for s in (-1, 1):
+                parts.append(Part(coll, "bedSide", bm_box(t, c1 - c0, cz1 - cz0), CM, loc=(s * (cw - t / 2), (c0 + c1) / 2, (cz0 + cz1) / 2)).bevel(0.025, 1))
+                parts.append(Part(coll, "bedRail", bm_box(t + 0.02, c1 - c0, 0.035), DARK, loc=(s * (cw - t / 2), (c0 + c1) / 2, cz1 + 0.012)))
+                parts.append(Part(coll, "flare", bm_arch_liner(sp.R + 0.08, sp.R + 0.17, cw - 0.02, cw + 0.09, D["arch"]), DARK,
+                                  loc=(0, sp.RY, sp.R + 0.02), rot=(0, 0, 0 if s > 0 else math.pi)))
+            parts.append(Part(coll, "bedFront", bm_box(2 * cw, t, cz1 - cz0), CM, loc=(0, c0 + t / 2, (cz0 + cz1) / 2)).bevel(0.025, 1))
+            parts.append(Part(coll, "tailgate", bm_box(2 * cw, t, cz1 - cz0), CM, loc=(0, c1 - t / 2, (cz0 + cz1) / 2)).bevel(0.025, 1))
+            parts.append(Part(coll, "tailgateHandle", bm_box(0.3, 0.02, 0.06), CHROME, loc=(0, c1 + 0.005, cz1 - 0.12)))
+            for s in (-1, 1):
+                parts.append(Part(coll, "bedTail", bm_box(0.12, 0.04, 0.34), TAIL, loc=(s * (cw - 0.08), c1 + 0.01, cz1 - 0.24)))
+        elif sp.cargo_style == "plain":
             pass
         elif sp.cargo_style == "roll":
             for k in range(1, 6 if not D["inside"] else 9):
@@ -523,7 +539,7 @@ def build_vehicle(sp, detail="traffic", M=None):
               Part(coll, name + "_frame", bm_box(0.06, 0.05, z1 - z0), DARK, loc=(side * (hx + 0.035), (y0 + y1) / 2, (z0 + z1) / 2))]
         bake_at(dp, name, coll, root, pivot)
     for nm, x, y in (("Wheel_FL", sp.track, sp.FY), ("Wheel_FR", -sp.track, sp.FY), ("Wheel_RL", sp.track, sp.RY), ("Wheel_RR", -sp.track, sp.RY)):
-        good_wheel(coll, root, nm, (x, y, sp.R), sp.R, sp.TW, D, M)
+        good_wheel(coll, root, nm, (x, y, sp.R), sp.R, sp.TW, D, M, rim_mat=sp.rim)
     if sp.wheel_extras:
         sp.wheel_extras(ctx)
     return coll

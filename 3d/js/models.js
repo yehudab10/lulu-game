@@ -86,6 +86,15 @@ registerLook({
     streets_sports: { look: "carlook_sports", full: "carlook_sports_full" },
     airport_taxi: { look: "carlook_airtaxi", full: "carlook_airtaxi_full", lite: false },
     airport_shuttle: { look: "carlook_shuttle", full: "carlook_shuttle_full", lite: false },
+    // batch (c): the underworld's road-rager + gang car, the community's Shomrim / Chaverim / Hatzalah, the ice-cream
+    // truck (rides), Avigail's car (cameos)
+    uw_rager: { look: "carlook_rager", full: "carlook_rager_full" },
+    uw_gangcar: { look: "carlook_gangcar", full: "carlook_gangcar_full" },
+    community_shomrim: { look: "carlook_shomrim", full: "carlook_shomrim_full" },
+    community_chaverim: { look: "carlook_chaverim", full: "carlook_chaverim_full" },
+    community_hatzalah: { look: "carlook_hatzalah", full: "carlook_hatzalah_full" },
+    journey_icecream: { look: "carlook_icecream", full: "carlook_icecream_full" },
+    cameos_avigailCar: { look: "carlook_avigail", full: "carlook_avigail_full" },
 });
 
 export const models = {};

@@ -15,10 +15,17 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
-    { id: "tka-pool", date: "2026-12-04", kind: "small", emoji: "🏊", title: "A pool over the runway", where: "jfk:hotel",
-        text: "Take the TKA's lift to the rooftop pool and swim while jets take off, or climb into the old plane for an egg cream." },
+    { id: "casino-slots", date: "2026-12-04", kind: "big", emoji: "🎰", title: "Resorts Whirled opens by JFK", adult: true, where: "jfk:casino",
+        text: "A real casino on the airport's lot. Three slot machines, real coins, and a host who swears the tables open soon." },
+    { id: "night-moments", date: "2026-12-04", kind: "secret", emoji: "🦝", title: "Garbage night",
+        text: "Night moments: a raccoon in the trash cans, motion-sensor porch lights, a far train, the bakery's ovens before dawn (ci/nightlife).",
+        hint: "Some houses put their trash out at night. Something lives in one of the cans." },
+    { id: "night-crowd", date: "2026-12-04", kind: "small", emoji: "🍕", title: "Who's out at night",
+        text: "After dark the strollers go home. Dog walkers stay out, night-shift workers head in, and a late crowd hangs round the pizza shop." },
+    { id: "night-shutters", date: "2026-12-04", kind: "small", emoji: "🌙", title: "Shops close for the night",
+        text: "When a shop closes, its shutters roll down. At night the street goes dark except the late places still open." },
     { id: "tka-rooms", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Stay the night at the TKA", where: "jfk:hotel",
-        text: "Book a room at the front desk, ride the red tube up, put on the robe, call room service, and wake up at JFK." },
+        text: "Book a room, ride the red tube up, put on the robe, call room service, swim in the rooftop pool, and wake up at JFK." },
     { id: "tka-hotel", date: "2026-12-04", kind: "big", emoji: "🛎️", title: "A swoopy hotel at JFK", where: "jfk:hotel",
         text: "The TKA Hotel opened by Terminal 4½: sink into the red lounge, watch the flip board clatter, and spot a first date or two." },
     { id: "calm-phone", date: "2026-12-04", kind: "small", emoji: "📵", title: "A quieter phone",
