@@ -533,7 +533,7 @@ function step(rc, p, dt, road, cam) {
     if (Math.abs(st.errS) < 1e-4) st.errS = 0;
     if (Math.abs(st.errD) < 1e-4) st.errD = 0;
     st.rawS = o.s; st.rawD = o.d; st.vS = o.vs; st.vD = o.vd;
-    const s = Math.max(0, o.s + st.errS), d = o.d + st.errD;
+    const s = o.s + st.errS, d = o.d + st.errD;        // (ci/looproad: the highway goes on below metre 0 — never clamp)
     road.point(s, d, tmpP);
     // her road FRAME changed on my screen (the highway ↔ a town's own grid at the town line, a zone switch): the same
     // (s, d) lands somewhere else — glide from where she was last drawn, like a restart

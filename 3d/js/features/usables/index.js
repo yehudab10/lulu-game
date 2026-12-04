@@ -114,6 +114,8 @@ export function use(rt, u) {
     sound(K.sound);
     // the thing moves
     motion(u, next);
+    // the room's camera frames her + the thing while she uses it (interiors' use shot — ci/roomcam; a seat: while she sits)
+    rt.useShot = K.hold ? null : { u, t: 2.8 };
     // she does it
     if (K.hold) { if (next) sitDown(rt, u); else standUp(rt); }
     else { reach(rt, K.pose); }

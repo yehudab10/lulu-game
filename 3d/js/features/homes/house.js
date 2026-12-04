@@ -150,6 +150,28 @@ export function itemProp(name) {
 }
 
 // ── build ────────────────────────────────────────────────────────────────
+// A clear square behind a sofa can still be sealed off. Search FROM the
+// exit and choose the reachable point nearest the selected window.
+export function windowLanding(rt, w) {
+    const B = rt.bounds, door = rt.spots.door, step = 0.20;
+    const seen = new Set(), queue = [[0, 0]];
+    let best = door, distance = Infinity;
+    for (let i = 0; i < queue.length; i++) {
+        const [a, b] = queue[i], key = a + "," + b;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const x = door.x + a * step, z = door.z + b * step;
+        if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
+        if (rt.cols.some(c => c.on && x > c.x0 - .36 && x < c.x1 + .36 && z > c.z0 - .36 && z < c.z1 + .36)) continue;
+        const occupied = rt.people.some(q => q.collide && Math.hypot(x - q.p.obj.position.x, z - q.p.obj.position.z) < q.r + .38);
+        if (occupied && i) continue;
+        queue.push([a+1,b], [a-1,b], [a,b+1], [a,b-1]);
+        const d = (x-w.x)**2 + (z-w.z)**2;
+        if (!occupied && d < distance) { best = { x, z, ry: 0 }; distance = d; }
+    }
+    return best;
+}
+
 function build(rt) {
     const hm = HM || { home: { name: "Goldberg", key: "test:0", cast: ["bubbe", "dad", "boy"], seed: 1 }, fam: null, mode: "sneak", via: "door" };
     HM = null;
@@ -386,7 +408,7 @@ function build(rt) {
     if (sd.task) setupTask(rt, V, sd.task);
     // where she comes in
     let start = rt.spots.door;
-    if (hm.via === "window") { const w = pick(V.windows.filter(x => x.room !== "kids")) || V.windows[0]; start = { x: w.x, z: w.z, ry: 0 }; }
+    if (hm.via === "window") { const w = pick(V.windows.filter(x => x.room !== "kids")) || V.windows[0]; start = windowLanding(rt, w); }
     rt.lulu.obj.position.set(start.x, 0, start.z);
     rt.lulu.obj.rotation.y = start.ry;
     // the title + presence (friends in a 🎉 party see "🏠 in the Goldbergs' house")
@@ -846,7 +868,7 @@ function tick(rt, dt) {
         if (r.state === "suspicious" && r.meter <= 0.05) { r.state = "routine"; r.said.q = 0; }
         if (r.state !== "alarm" && r.meter >= 1) spot(rt, r);
         // move / act
-        if (r.state === "routine") routine(rt, r, dt);
+        if (r.state === "routine" && !r.following) routine(rt, r, dt);
         if (r.lie && r.state === "routine") { o.rotation.z = Math.PI / 2; r.rec.pose = {}; }
         else if (r.state === "suspicious") { faceTo(o, r.seen || L, dt, 4); r.rec.pose = r.sit ? { sit: true } : {}; if (r.sleep && r.meter > 0.6) { r.sleep = false; r.sit = false; } }
         else if (r.state === "alarm" || r.state === "calling") alarmAct(rt, r, dt);

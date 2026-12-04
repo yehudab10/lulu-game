@@ -85,6 +85,11 @@ function manifestFor(sha, hold, by) {
             hold: !!hold,
             base: `https://raw.githubusercontent.com/${REPO}/${sha}/`,
             bytes: list.bytes,
+            // Read only public notes from the same staged commit as the download.
+            notes: list.files["3d/js/features/whatsnew/notes.js"] ? JSON.parse(execFileSync(process.execPath, [
+                "--input-type=module", "-e",
+                "import fs from 'node:fs'; const {NOTES} = await import('data:text/javascript;base64,' + fs.readFileSync('www/3d/js/features/whatsnew/notes.js').toString('base64')); console.log(JSON.stringify(NOTES.filter(n => ['big','small'].includes(n.kind)).slice(0,4).map(n=>({title:n.emoji+' '+n.title,text:n.text}))));"
+            ], { cwd: dir, encoding: "utf8" })) : [],
             files: list.files,
         };
         history.push({ version: m.version, commit: sha, at: m.published, by });

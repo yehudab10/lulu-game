@@ -272,12 +272,17 @@ async function trial(f, data) {
     // how do you plead?
     const pool = DEFENSE_POOL.slice(), opts = [];
     for (let k = 0; k < 3 && pool.length; k++) opts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    // (always one plain defence that costs nothing — three bribes in a row left nothing free to fall back on)
+    if (!opts.some(o => !o.bribe)) { const plain = pool.find(o => !o.bribe); if (plain) opts[0] = plain; }
     const pleaFine = pleaFineFor(cl), bribeCost = bribeCostFor();
     opts.push({ label: "🤝 Plea bargain", says: "Fine, fine — I'll take the DEAL, your honor. 🤝", plea: true, cost: pleaFine });
     const labels = opts.map(o => o.plea ? `${o.label} <small>(💰${o.cost} fine, no strike)</small>` : o.bribe ? `${o.label} <small>(costs 💰${bribeCost})</small>` : o.label);
     st.speaker = "judge";
     C.shot.set(V(...SHOTS.plead[0]), V(...SHOTS.plead[1]), SHOTS.plead[2]);
-    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels);
+    // (a question nobody answered — closed, or covered by another line — is a plain defence: never the bribe or the plea
+    //  deal, which cost coins; "a dismissal costs nothing" — CI caught a covered question picking a 45-coin bribe)
+    const free = opts.findIndex(o => !o.bribe && !o.plea);
+    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels, { fallback: Math.max(0, free) });
     st.speaker = null;
     const opt = Object.assign({}, opts[pickI], opts[pickI].bribe ? { cost: bribeCost } : {});
     X.blip("lulu");

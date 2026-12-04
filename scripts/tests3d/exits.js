@@ -394,7 +394,7 @@ module.exports = {
         await g(`(() => { const p = ctx.world.highway.point(${s}, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = 5.25; return true; })()`);
         await t.frames(4);
       }
-      const per = await g(`(() => { const L = 16000, by = list => { const o = {}; for (const [k, s] of list) (o[k] = o[k] || new Set()).add(Math.round(s % L)); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); };
+      const per = await g(`(() => { const L = 16000, by = list => { const o = {}; for (const [k, s] of list) (o[k] = o[k] || new Set()).add(Math.round(((s % L) + L) % L)); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); };
           return { towns: by(ctx.town.exits.map(e => [e.town, e.s])), rests: by(ctx.exits.debug.RS.list.map(R => [R.name.short, R.s])), laps: Math.floor(ctx.exits.debug.RS.list.slice(-1)[0].s / L) + 1 }; })()`);
       const one = o => Object.values(o).every(v => v.length === 1);
       t.check("every town's exit is at the same lap metre every lap", one(per.towns) && Object.keys(per.towns).length === 2, JSON.stringify(per.towns));

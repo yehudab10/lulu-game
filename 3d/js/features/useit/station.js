@@ -90,6 +90,7 @@ if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => ST.list.map(s => s.seat)
 
 // ── 🚇 ride the Q ──
 const _w = new THREE.Vector3(), _r = {};
+const passengerEye = new THREE.Vector3(), windowView = new THREE.Vector3();
 /** The local train (the Q) standing in station s right now → { tr, i } | null. */
 function qIn(s) {
     const t = railNow();
@@ -134,7 +135,7 @@ addUse({ id: "train", short: "RIDE", label: "🚇 RIDE THE Q", find: rideSpot, a
                 if (!r.on) { out = nearestDoor(o); phase = "out"; offT = t; o.visible = true; pose(0); }
                 else {
                     tr.obj.getWorldPosition(_w);
-                    o.position.set(_w.x, 0, _w.z);
+                    o.position.copy(_w);
                     L.update(dt, { sit: true });
                     if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick(LRIDE), 2.4); }
                     // (off at the next station on the run: the train standing at a station that isn't the one she got on at)
@@ -160,6 +161,16 @@ addUse({ id: "train", short: "RIDE", label: "🚇 RIDE THE Q", find: rideSpot, a
             Fd.pos.set(o.position.x, 0, o.position.z);
             return true;
         },
+        camera() {
+            if (phase !== "ride" || !tr.obj.visible) return false;
+            // The train is an exterior mesh. Look out from its window at seated
+            // eye level. Both points inherit the moving train's world transform.
+            tr.obj.localToWorld(passengerEye.set(1.6, 2.1, 0));
+            tr.obj.localToWorld(windowView.set(10, 2.1, 4 * tr.cfg.dir));
+            ctx.camera.position.copy(passengerEye);
+            ctx.camera.lookAt(windowView);
+            return true;
+        },
         abort() { end(L.obj); },
     });
     function nearestDoor(o) { return ST.list.reduce((a, b) => (Math.hypot(b.door.x - o.position.x, b.door.z - o.position.z) < Math.hypot(a.door.x - o.position.x, a.door.z - o.position.z) ? b : a)).door; }
@@ -170,7 +181,7 @@ if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     const tr = trains()[id - SEAT_TRAIN];
     if (!tr || !tr.obj.visible) return null;
     tr.obj.getWorldPosition(_w);
-    return { x: _w.x, y: 0, z: _w.z, h: 0 };
+    return { x: _w.x, y: _w.y + 1.0, z: _w.z, h: 0 };
 });
 
 export const stationDebug = { ST, ensure, qIn, rideSpot, paint };

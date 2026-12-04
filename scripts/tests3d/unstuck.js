@@ -139,6 +139,9 @@ module.exports = {
     // 1 · the car into something solid by the road
     let sol = await solidNear(1);
     if (t.check("a solid thing by the highway", !!sol, JSON.stringify(sol))) {
+      // (the run starts at metre 12 and the road carries on below 0 since ci/looproad — its coin trail too: the lane she's
+      //  put back on may hold a coin she'd drive over. The purse check is about the rescue, so no loose coins round here)
+      await g(`(() => { for (const c of ctx.world.chunks.values()) for (const coin of c.coins) coin.taken = true; return true; })()`);
       const p0 = await purse(), from = { x: sol.x, z: sol.z };
       await putCar(sol.x, sol.z);
       await t.frames(3);

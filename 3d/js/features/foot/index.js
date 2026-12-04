@@ -219,8 +219,8 @@ function start(reason = "carWreck", opts = {}) {
     if (reason === "parked" || opts.parked) {   // her car is tucked in on the right shoulder
         rd.point(near.s, 8.0, _p);
         pos.set(_p.x, 0, _p.z); h = _p.h;
-    } else if (near.s < 6 && (reason === "knockout" || reason === "carWreck") && !ctx.world.district && !(ctx.town && ctx.town.active)) {
-        // (knocked out past the start of the HIGHWAY — the cul-de-sac's end: tow it back where she can walk to it)
+    } else if (near.s < 6 && rd !== ctx.world.highway && (reason === "knockout" || reason === "carWreck") && !ctx.world.district && !(ctx.town && ctx.town.active)) {
+        // (knocked out past the start of a road that HAS one — the highway has none since ci/looproad)
         rd.point(8, clamp(near.d, -8, 8), _p);
         pos.set(_p.x, 0, _p.z); h = _p.h;
         car.place(_p.x, _p.z, _p.h); car.s = 8;
@@ -697,7 +697,7 @@ function footUpdate(dt, P) {
     car.vx = car.vz = 0;
     car.obj.visible = false;
     F.camYaw += wrapAngle(F.h - F.camYaw) * Math.min(1, dt * 2);
-    if (P.recentre && F.phase === "walk" && ctx.cam && ctx.cam.free) ctx.cam.free.recentre(F.lulu.obj.rotation.y);
+    if (P.recentre && (F.phase === "walk" || F.script?.hand) && ctx.cam && ctx.cam.free) ctx.cam.free.recentre(F.lulu.obj.rotation.y);
 
     trafficStep(dt);
     if (!F) return;
@@ -773,7 +773,7 @@ function walk(dt, P = {}) {
     const g = collideStatic();
     const near = road().nearest(F.pos.x, F.pos.z, F.s, _n);
     B.limit(F, near, dt);        // safety net just inside the fence (the old far fence in the town / a party)
-    if (near.s < 4) { F.pos.x += Math.sin(near.h) * (4 - near.s); F.pos.z += Math.cos(near.h) * (4 - near.s); }
+    if (near.s < 4 && road() !== ctx.world.highway) { F.pos.x += Math.sin(near.h) * (4 - near.s); F.pos.z += Math.cos(near.h) * (4 - near.s); }
     // the jump (jump.js): up, over, onto — and the landing
     const canJump = !ctx.dialogOpen && !(F.buskT > 0) && !H.screenOpen();
     const was = F.air;
@@ -2258,7 +2258,7 @@ function hud() {
 // (ci/qaweekend: and on her own home street — the run starts there, and a kid mashing the gas from the driveway backed
 //  into the house with the chase cam inside it: one flat colour on screen. Past the first 160 m it's off again.)
 const carProbe = { s: 0 };
-const homeStreet = () => ctx.state === "playing" && !ctx.world.district && ctx.world.road === ctx.world.highway && ctx.car.s < 160;     // (not the scripted pull-out: its own shot)
+const homeStreet = () => ctx.state === "playing" && !ctx.world.district && ctx.world.road === ctx.world.highway && ctx.car.s >= 0 && ctx.car.s < 160;     // (not the scripted pull-out: its own shot)
 const carClipFn = (tgt, dx, dy, dz, D) => {
     // (ci/airport-polish: and the airport's buildings — ctx.airport.camClip: the terminal + the tower; null away from it)
     const air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
@@ -2273,7 +2273,7 @@ on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });
 on("boot", () => {
     handBtn = addTouchButton({ id: "foot_hand", emoji: "✋", label: "HAND", action: "interact",
-        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire") });
+        visible: () => ctx.state === "footRun" && !!F && (F.phase === "walk" || F.phase === "hotwire" || (F.phase === "script" && F.script?.hand)) });
     exitBtn = addTouchButton({ id: "foot_exit", emoji: "🚶‍♀️", label: "WALK", action: "interact",
         visible: () => ctx.state === "playing" && driveOff.shown });
 });

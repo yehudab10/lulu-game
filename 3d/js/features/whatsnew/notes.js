@@ -14,7 +14,22 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-02 ──
+    { id: "train-window", date: "2026-12-02", kind: "small", emoji: "🚇", title: "Window seat on the Q",
+        text: "Watch Midwood go by at window height when you ride the Q to the next station." },
+    { id: "house-friends", date: "2026-12-02", kind: "small", emoji: "🏠", title: "Company in the kitchen",
+        text: "Visit a house together and watch the same family move around. See what your friend picks up, and slip in without getting stuck." },
+    { id: "impound-hand", date: "2026-12-02", kind: "small", emoji: "🚗", title: "Back behind the wheel",
+        text: "The camera follows Lulu into the impound. Walk up to your car and tap the hand to get it back." },
+    { id: "play-update", date: "2026-12-02", kind: "small", emoji: "📱", title: "Ready for the road",
+        text: "Tap Play on iPhone to see what's new while the game updates. Lulu heads out when it's ready!" },
     // ── 2026-11-30 ──
+    { id: "endless-road", date: "2026-11-30", kind: "small", emoji: "🔁", title: "The highway never ends",
+        text: "Drive either way for as long as you like. The road goes round and round, towns and all." },
+    { id: "real-doors", date: "2026-11-30", kind: "small", emoji: "🚪", title: "Doors open. Actual doors.",
+        text: "Shop doors, the shul, City Hall and the yeshiva now swing open when you walk in, and shut behind you. A closed shop just rattles." },
+    { id: "room-camera", date: "2026-11-30", kind: "small", emoji: "🎥", title: "A better look indoors",
+        text: "Sit down or use something in a room and the camera steps back so you can see her and the thing. No more hair-cam." },
     { id: "things-move", date: "2026-11-30", kind: "small", emoji: "🚩", title: "Little things move now",
         text: "Toll gates lift as you drive up, city hall's flags wave, and shop signs flip round when they open." },
     { id: "safes-easier", date: "2026-11-30", kind: "big", emoji: "🔐", title: "Safes are easier to spot",

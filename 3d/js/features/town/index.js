@@ -51,6 +51,7 @@ import { propsOf, railsOf } from "./exitbuild.js";
 import { tendAmbient, convertAmbient, disposeAmbient, AMB } from "./ambient.js";
 import { shared as sharedTown, seeded as sharedSeeded } from "./shared.js";
 import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } from "./towns/index.js";
+import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -253,7 +254,7 @@ FIT.fits = (s, towns) => {
         const P = placeAt(towns[k], s, k, two);
         if (!P) continue;
         const b = boxOf(P.def);
-        for (let t = Math.max(0, s - 3000); t < s + 4000; t += 12) {
+        for (let t = s - 3000; t < s + 4000; t += 12) {
             hw.at(t, q); localIn(P.at, q.x, q.z, p);
             if (inBox(b, p, 100)) return false;
         }
@@ -740,10 +741,10 @@ const RAIL_HOOKS = {
 // ── culling: a block of houses hides everything behind it ──────────────
 // (the frustum alone sees "through" the whole town from any street). Per merged cluster: hidden when
 // it's past its look's distance, or when every sample point is behind some other block.
-const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700 };
+const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700, farglow: 700, door: 300 };
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
-const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700 };
+const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 380 };
 const SAMPLES = [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
 /** A cluster's sample points (local): its cell's corners / edges / centre, PLUS every street point inside it (the kerbs,
  *  the parking lanes, the centre line, every 10 m) — what a cluster shows lines the streets, and a cell's own 9 points can
@@ -804,6 +805,18 @@ function planRoute(s0, s1) {
         if (e) e.routeK = k;
     }
 }
+/** 🔁 (ci/looproad) …and back DOWN the road: the exits below the first one planned, down to s0 (the road has no start —
+ *  driving down from home she meets the last lap's Lakewood, the lap before's Midwood, …). */
+function planBack(s0) {
+    const first = X.exits[0];
+    if (!first || first.routeK == null) return;
+    for (let n = 0, k = first.routeK - 1; n < 8; n++, k--) {
+        const r = routeAt(k);
+        if (r.s < s0) break;
+        const e = planExit(r.s, [r.town]);
+        if (e) e.routeK = k;
+    }
+}
 hook("runStart", G => {
     if (S.active) leaveTown("reset");
     dropAllBuilt(true);          // (home stays standing: the run starts there — ci/hometown)
@@ -816,7 +829,7 @@ hook("runStart", G => {
     if (eligible()) {
         // the route (towns/index.js ROUTE): each town's own exit, at fixed metres — the same for every run and every friend.
         // Plan from just behind where this run starts (an exit she starts beside still has its ramps) to two exits ahead.
-        planRoute(Math.max(0, (G.startS || 0) - 1500), (G.startS || 0) + PLAN_AHEAD);
+        planRoute((G.startS || 0) - 1500, (G.startS || 0) + PLAN_AHEAD);
         for (const e of X.exits) if (e.s > (G.startS || 0) - 200) { load(e.town); break; }
     }
 }, 20);
@@ -872,6 +885,9 @@ hook("update", (dt, P, controlsOn) => {
     // plan the next exit well ahead (before its chunks are built), drop the ones far behind
     const last = X.exits[X.exits.length - 1];
     if (eligible() && car.s > last.s - PLAN_AHEAD) planRoute(last.s, car.s + PLAN_AHEAD);
+    // (…and the one below the first planned, only as she nears it driving DOWN — well before its chunks are built: the world
+    //  streams 640 m ahead; a run that never goes down plans exactly what it always did, home's exit first)
+    if (eligible() && X.exits.length && X.exits[0].routeK != null) { const r = routeAt(X.exits[0].routeK - 1); if (car.s < r.s + ACC1 + 3000) planBack(r.s - 1); }
     if (ctx.state !== "playing" || !controlsOn || S.trans) { if (S.cue) cue(null); return; }
     // committed to a branch: she drives on down it to the STOP sign at its T-junction (the gas station, the
     // welcome sign, the first houses) and the town fades in there — or as soon as she leaves the branch / dawdles
@@ -1117,11 +1133,12 @@ ctx.town = {
     exitOf(id, from = null) {
         if (!TOWNS[id] || !ctx.world || !ctx.world.highway) return null;
         const s0 = from != null ? from : (ctx.car ? hwS() : 0);
+        if (X.exits.length && s0 < X.exits[0].s) planBack(s0 - 60);
         for (let n = 0; n < 4; n++) {
             const e = X.exits.find(e => e.s >= s0 - 60 && e.branches.some(b => b.town.id === id));
             if (e) return e.s;
             const last = X.exits[X.exits.length - 1];
-            planRoute(last ? last.s : Math.max(0, s0 - 1500), Math.max(s0, last ? last.s : 0) + ROUTE.period);
+            planRoute(last ? last.s : s0 - 1500, (last ? Math.max(s0, last.s) : s0) + ROUTE.period);
         }
         return null;
     },

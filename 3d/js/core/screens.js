@@ -266,7 +266,12 @@ function playSub() {
     for (const p of playSubs) { try { const s = p.fn(); if (s) return s; } catch (e) { console.error("[title] play sub", e); } }
     return "Start at home and go anywhere.";
 }
-addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PLAY ${glyph("confirm")}`, sub: playSub, action: () => { const go = () => startRun({ mode: "cruise" }); if (ctx.playGate) ctx.playGate(go); else go(); } });
+function enterWorld() {
+    const go = () => startRun({ mode: "cruise" });
+    if (ctx.playGate) ctx.playGate(go); else go();
+}
+ctx.resumeUpdatedPlay = enterWorld;
+addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PLAY ${glyph("confirm")}`, sub: playSub, action: () => ctx.native?.ota?.active ? ctx.native.ota.play(enterWorld) : enterWorld() });
 addMenuItem("title", { id: "skin", order: 32, group: "garage", short: "Car", label: () => `🚗 Car: ${SKINS[ctx.car.skinKey].name}`,
     sub: () => { const n = ownedSkins().length, m = ownedSkins(true).length;
         return n > 1 ? (m > 1 ? `You have ${n} cars. ${glyph("confirm")} to switch.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });

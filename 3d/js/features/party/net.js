@@ -578,6 +578,7 @@ function sendSnap(t) {
         d.H = H;
     }
     let s = JSON.stringify({ t: "s", d });
+    if (s.length > 1900 && d.x?.hv) { delete d.x.hv; s = JSON.stringify({ t: "s", d }); }
     if (s.length > 1900 && d.x && hasXk) { d.x = Object.assign({}, N.extra, { pr: xk.pr }); s = JSON.stringify({ t: "s", d }); }   // the bulky extras go first (presence stays)
     // (the one-off broadcasts are the last to go: a ring's "pzs", a claim — repeated extras come back next packet)
     if (s.length > 1900 && d.x) { delete d.x; s = JSON.stringify({ t: "s", d }); N.slim = (N.slim | 0) + 1; }

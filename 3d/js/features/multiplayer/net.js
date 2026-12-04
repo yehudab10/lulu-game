@@ -78,7 +78,7 @@ export const MP = {
 /** Allowed to touch the network at all? (test runs must opt in) */
 /** Allowed to touch the network at all? A ?test page only ever talks to a relay the test points it at (&mpurl=):
  *  never the real one, even with &enable=all. */
-export function allowed() { return !!MP_URL && typeof WebSocket !== "undefined" && (!ctx.TEST || (ctx.enabled("multiplayer") && !!QS.get("mpurl"))); }
+export function allowed() { return !ctx.native?.ota?.solo && !!MP_URL && typeof WebSocket !== "undefined" && (!ctx.TEST || (ctx.enabled("multiplayer") && !!QS.get("mpurl"))); }
 export function myName() { return shared.get().mpName || CURATED_NAMES[0]; }
 export function setName(n) { if (CURATED_NAMES.includes(n)) shared.update(s => { s.mpName = n; }); }
 export function peerCount() { return Object.keys(MP.peers).length; }
@@ -139,6 +139,7 @@ export function connect(room, kind) {
 }
 
 export function disconnect(optOut = true) {
+    if (stopProbe) stopProbe();
     MP.want = false; MP.connected = false; MP.myId = null; MP.peers = {};
     MP.race = null; MP.forceSends = 0; MP.tag = null; MP.tagBanner = null; MP.switchTo = null;
     MP.convoy.active = false; MP.convoy.t = MP.convoy.grace = 0;
@@ -174,13 +175,15 @@ export function autoConnect() {
 }
 
 function openSocket() {
+    if (stopProbe) stopProbe();
     if (!allowed() || !MP.want) return;
     try {
         if (MP.sock) { try { MP.sock.onclose = null; MP.sock.close(); } catch (e) { } MP.sock = null; }
         const ws = new WebSocket(MP_URL + "/room/" + encodeURIComponent(roomPath()));
         MP.sock = ws;
-        ws.onopen = () => { try { onOpen(); } catch (e) { } };
-        ws.onmessage = ev => { try { onMessage(ev); } catch (e) { console.error("[mp]", e); } };
+        heardAt = Date.now(); MP.piAt = 0;
+        ws.onopen = () => { if (MP.sock !== ws) return; try { onOpen(); } catch (e) { } };
+        ws.onmessage = ev => { if (MP.sock !== ws) return; try { onMessage(ev); } catch (e) { console.error("[mp]", e); } };
         ws.onclose = ev => { try { onClose(ws, ev); } catch (e) { } };
         ws.onerror = () => { };
     } catch (e) {
@@ -195,6 +198,7 @@ function onOpen() {
 }
 function onClose(ws, ev) {
     if (ws !== MP.sock) return;
+    if (stopProbe) stopProbe();
     MP.sock = null; MP.connected = false;
     if (MP.roomKind !== "place") MP.peers = {};
     if (!MP.want) return;
@@ -202,10 +206,49 @@ function onClose(ws, ev) {
     if (ev && ev.code === 4001 && MP.roomKind === "place") { const nx = PL.nextSplit(MP.room); if (nx) { MP.room = nx; MP.reconnectAt = MP.clock; return; } }
     // EVERYONE is full (close 4001): straight on to the next shard — no waiting, no message
     if (ev && ev.code === 4001 && MP.room === "lobby" && MP.shard < SHARDS - 1) { MP.shard++; MP.reconnectAt = MP.clock; return; }
+    // On a lost connection (or after trying every split), start at the primary again.
+    if (MP.roomKind === "place") MP.room = PL.baseOf(MP.room);
+    if (MP.roomKind === "everyone") MP.shard = 0;
     // 🌍 the relay keeps refusing: if it's the free daily allowance, say so once (worldclock.js) — play goes on solo
     if (!MP.gotHello && ++MP.failRun === 4) WC.checkResting();
     MP.gotHello = false;
     scheduleReconnect();
+}
+// Keep playing in overflow until the relay actually admits us to the primary.
+let heardAt = 0;
+let probeAt = Infinity, stopProbe = null;
+function compactRoom() {
+    if (!MP.connected || !MP.want || MP.clock < probeAt || stopProbe || !allowed()) return;
+    const primary = MP.roomKind === "place" ? PL.baseOf(MP.room) :
+        MP.roomKind === "everyone" && MP.shard ? "lobby" : null;
+    if (!primary || primary === roomPath()) return;
+    probeAt = MP.clock + 75 + Math.random() * 30;
+    const previous = MP.sock;
+    let ws;
+    try { ws = new WebSocket(MP_URL + "/room/" + encodeURIComponent(primary)); }
+    catch (_) { return; }
+    const finish = () => { clearTimeout(timer); stopProbe = null; };
+    const cancel = () => { finish(); ws.onopen = ws.onmessage = ws.onclose = null; ws.close(); };
+    const timer = setTimeout(cancel, 10000);
+    stopProbe = cancel;
+    ws.onclose = finish;
+    ws.onopen = () => {
+        if (MP.sock !== previous || !MP.want) return cancel();
+        ws.send(JSON.stringify({ t: "j", v: 1, room: primary, name: myName(), sk: ctx.car ? ctx.car.skinKey : "pink" }));
+    };
+    ws.onmessage = ev => {
+        if (MP.sock !== previous || !MP.want) return cancel();
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (_) { return; }
+        if (!msg || msg.t !== "h") return;
+        finish();
+        MP.room = primary; MP.shard = 0; MP.sock = ws;
+        previous.close();
+        ws.onmessage = event => { if (MP.sock === ws) onMessage(event); };
+        ws.onclose = event => onClose(ws, event);
+        handle(msg, mainSrc());
+        MP.sendT = 1;
+    };
 }
 function scheduleReconnect() { MP.reconnectAt = MP.clock + MP.reconnectDelay; MP.reconnectDelay = Math.min(MP.reconnectDelay * 2, 10); }
 
@@ -225,9 +268,11 @@ function onMessage(ev) {
 const SID_RE = /^[a-z0-9]{6,12}$/;
 const pkey = (src, id) => (src.prefix && MP.alias[src.prefix + id]) || src.prefix + id;
 function handle(msg, src) {
+    if (src.main) heardAt = Date.now();
     const key = id => pkey(src, id);
     if (msg.t === "h") {
         if (src.main) {
+            probeAt = MP.clock + 45 + Math.random() * 15;
             MP.myId = msg.id; MP.connected = true; MP.switchTo = null;
             if (src.prefix) placePrune(); else MP.peers = {};
             MP.gotHello = true; MP.failRun = 0; WC.clearResting();
@@ -818,11 +863,19 @@ export function tick(dt, me) {
     M.di = me.s * DI_PER_M;
     M.x = Math.round(Math.max(4, Math.min(476, X_MID + me.d * X_PER_M)));
     M.sp = (me.sp || 0) * DI_PER_M;
+    // Mobile handoffs can leave a silent socket marked OPEN indefinitely.
+    // Allow two missed 25-second heartbeats before rejoining from the primary.
+    if (MP.want && MP.sock && !document.hidden && Date.now() - heardAt > 65000) {
+        const stale = MP.sock;
+        onClose(stale, null);
+        stale.close();
+    }
     if (MP.want && (!MP.sock || MP.sock.readyState >= 2) && MP.clock >= MP.reconnectAt) openSocket();
     if (sockOpen()) { MP.pingT += dt; if (MP.pingT >= 25) { MP.pingT = 0; pingRelay(); } }
     if (MP.connected && MP.quickPings > 0 && !MP.piAt && MP.clock >= MP.quickAt) { MP.quickPings--; MP.quickAt = MP.clock + 0.4; pingRelay(); }   // 🌍 step 1
     if (MP.relOut.size) relTick();
     placeTick(dt);
+    compactRoom();
     raceUpdate(dt);
     if (MP.connected && (me.sending || me.hidden || MP.race)) {
         MP.sendT += dt;
@@ -887,7 +940,7 @@ function placeSub(room, opts) {
 function placeTick(dt) {
     if ((PS.at -= dt) > 0) return;
     PS.at = 0.5;
-    if (!WC.flags && MP.connected) WC.config();       // (the kill switches never arrived — offline at boot: ask again, every 15 s at most)
+    if (MP.connected) WC.config();       // (the kill switches never arrived — offline at boot: ask again, every 15 s at most)
     const on = WC.flag("place") && MP.want && (MP.roomKind === "place" || (MP.roomKind === "everyone" && MP.room === "lobby"));
     if (!on) {
         if (MP.roomKind === "place" && MP.want) switchRoom("lobby", "everyone");     // (the kill switch went off: back to the lobby)

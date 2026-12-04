@@ -8,8 +8,8 @@ Store app with bundle id **`boats.lulu.game`** (never change it — AGENTS.md go
 **Codemagic** workflow `ios-capacitor` in `codemagic.yaml`.
 
 **Since 2.0 the app updates itself from the server**: the web game inside it follows the website's
-**stable** channel (every commit whose Smoke test is green), downloaded in the background and switched in at
-the next launch — see "Updates from the server" below. A new App Store build is only needed when something
+**stable** channel (every commit whose Smoke test is green), downloaded in the background and switched in when
+the player taps Play — see "Updates from the server" below. A new App Store build is only needed when something
 **native** changes.
 
 **Jump to:** "Press Start in Codemagic — the checklist" · "What can ship over the air" · "App Review
@@ -24,7 +24,7 @@ compliance" · the store listing + review notes: `STORE_LISTING.md` · the owner
 |------|---------|
 | `package.json`            | Capacitor + plugins; `version` = the APP version Codemagic stamps in; `ota.minNative` = the lowest app version the web game on this commit can run in |
 | `capacitor.config.json`   | App id, name, AdMob config and the updater's config (fully self-hosted: every Capgo URL blank). `webDir` is `www/`. |
-| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch at the next launch, roll back + remember bad copies |
+| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch on Play, roll back + remember bad copies |
 | `scripts/ota-channel.js` + `.github/workflows/app-updates.yml` | Publish the **stable** channel (`stable.json` on the bot-only `ota` branch) after main's Smoke test is green; the PAUSE / REVERT / PIN / RESUME brakes |
 | `scripts/ios-configure.sh` + `ios-config/` | Run by Codemagic after `cap sync`: app version, export compliance, SKAdNetwork ids, the app's privacy manifest, plugin + icon checks |
 | `scripts/copy-web.js`     | Stages the runtime web assets into `www/` for bundling **and fails if a file the 3D game references is missing** |
@@ -184,14 +184,32 @@ the template's `LaunchScreen.storyboard` with `assets/splash.png` (2732×2732) o
 ### Privacy manifest (`PrivacyInfo.xcprivacy`)
 Apple requires one per app (and per SDK). What ships:
 - **Capacitor** ships its own (nothing collected, no required-reason APIs).
-- **Google Mobile Ads** (12.14.x, pulled in by the AdMob plugin) ships its own — its tracking domains and the
-  advertising data it collects.
+- **Google Mobile Ads** (12.14.x) and Google's consent SDK (3.1.x), pulled in by the AdMob plugin, ship their
+  own inside their frameworks — the advertising data they collect. Neither declares `NSPrivacyTracking` or any
+  tracking domain (checked in the SDK files).
 - **The app's own** — `ios-config/PrivacyInfo.xcprivacy`, added to the App target by `ios-configure.sh`:
-  tracking **yes** (AdMob, only after the ATT "Allow"); data the game itself sends = a random **User ID** and
-  **Gameplay Content** (the online world, friends, leaderboards), not linked to the person, not for tracking,
-  App Functionality only; and the required-reason APIs of the updater plugin, which ships no manifest of its
-  own: UserDefaults `CA92.1`, file timestamps `C617.1`, disk space `E174.1`.
+  data the game itself sends = a random **User ID** and **Gameplay Content** (the online world, friends,
+  leaderboards), not linked to the person, not for tracking, App Functionality only; and the required-reason
+  APIs of the updater plugin, which ships no manifest of its own: UserDefaults `CA92.1`, file timestamps
+  `C617.1`, disk space `E174.1`.
 - AdMob, Haptics, App and Network plugins use no required-reason API themselves (checked in their sources).
+
+**The tracking keys (why builds 22 + 23 came back "Invalid Binary", ITMS-91064).** Apple's rule (technote
+TN3181): `NSPrivacyTracking` = **true** is only valid with an `NSPrivacyTrackingDomains` array that lists at
+least one real tracking domain — and iOS then blocks every connection to those domains for a player who
+answers "Ask App Not to Track". Our file said *true* with an empty list (build 22), then *true* with no list
+(build 23): both invalid. Google publishes no tracking-only domains (its ad servers also serve the
+non-personalised ads), so there is nothing truthful to list, and listing an ad domain would switch ads off for
+everyone who declines. So the app's file says **`NSPrivacyTracking` = false and has no
+`NSPrivacyTrackingDomains` key** — the form TN3181 prescribes when there are no tracking domains. That the app
+shows ads which may be personalised *with permission* is declared where Apple asks for it: the tracking prompt
+(`NSUserTrackingUsageDescription`) and the **App Privacy** answers in App Store Connect (`STORE_LISTING.md`:
+Device ID → Third-Party Advertising → used for tracking). Don't change those answers because of this.
+
+`scripts/ios-privacy.py` enforces Apple's rules three times, and only ever reads: `check` on the repo's file
+(first thing in `ios-configure.sh` — a wrong file fails in seconds), `prepare` on the copy inside the built app
+(an Xcode build phase, before signing: it must be the repo's file) and `verify` on the copy inside the signed
+`.ipa` (a `codemagic.yaml` step, before the upload). Try it anywhere: `python3 scripts/ios-privacy.py check`.
 
 ### Export compliance (`ITSAppUsesNonExemptEncryption = NO`)
 The game uses encryption only through what iOS itself provides: HTTPS / secure WebSockets (lulu.boats, the
@@ -209,7 +227,7 @@ encryption within Apple's operating system".)
 
 **The idea:** the app still carries a full copy of the game (it works offline and on first launch), but a
 newer copy of the WEB game — anything in `3d/`, the root page, the classic game, music, models — is downloaded
-from the server and used from the next launch, so the app follows the website without an App Store release.
+from the server and activated on Play, so the app follows the website without an App Store release.
 
 ### How it works
 1. **The stable channel.** `.github/workflows/app-updates.yml` runs after every **green** "Smoke test" of a push
@@ -228,15 +246,21 @@ from the server and used from the next launch, so the app follows the website wi
    `raw.githubusercontent.com/yehudab10/lulu-game/` or `lulu.boats` (allow-list in `ota.js`), HTTPS only.
 3. **In the app** (`3d/js/features/native/ota.js` + the open-source plugin **`@capgo/capacitor-updater` 8.54.2**,
    MPL-2.0, pinned exactly):
-   - 20 s after the game reaches its first screen (then at most every 30 min while open), it reads the
+   - 1 s after the game reaches its first screen (then at most every 30 min while open), it reads the
      manifest. New + compatible + not known-bad → the plugin downloads it **in the background**: only files
      whose fingerprint the phone doesn't have (the bundled copy's files and earlier downloads are reused —
      usually a few MB), each one SHA-256-checked natively; finished files are kept, so an interrupted download
      **resumes**. Up to **30 MB on any connection**; bigger waits for **Wi-Fi**; over **150 MB** never comes over
      the air (that's an App Store release).
-   - It is switched in at the **next launch**, during the loading screen — **never under a running game**. (The
-     plugin's own `next()` would apply it on a background/foreground cycle, which could reload a paused game,
-     so `ota.js` uses `set()` at launch instead.)
+   - Title Play waits for any active check or checks stable immediately. It shows download progress and
+     recent public notes from that commit, then calls set() and continues Play after the new copy confirms
+     readiness. Failed checks offer Retry or solo play. Background downloads never interrupt a run.
+     **The box is never a dead end:** a check or a download that stops moving for 10 s (`OTA.soloAfterMs` — a
+     slow connection, a stalled transfer) adds **Play solo** next to Back (the download carries on behind the
+     game and is switched in at the next Play); a switch that hasn't reloaded the page after 15 s
+     (`OTA.switchMs`) ends in the same Retry / Play solo / Back. Solo = no online play until a Play that finds
+     the game up to date. A controller and the keyboard answer the box through the menu's own input
+     (`hud.js › setModal`): the title behind it never moves.
    - The new copy calls **`notifyAppReady()`** when it reaches its first screen. If it doesn't within **40 s**
      (`appReadyTimeout`), the plugin's **native** timer throws it away and goes back to the last good copy;
      `ota.js` remembers that version as bad and never tries it again. The **bundled copy** is always the last
@@ -316,7 +340,7 @@ plugin. Never raise `minNative` for a web-only change — that freezes every ins
 `scripts/tests3d/native.js` part 3 runs the updater against a fake plugin that behaves like the real one
 (reuses bundled files, SHA-256-checks downloads, `set()` = reload into the copy, rolls back a copy that never
 says ready): offline first launch boots; a copy downloads only the changed file and is NOT used until the next
-launch; the next launch boots it; the save is untouched; a corrupted download is rejected; a copy needing a
+launch; Play boots it; the save is untouched; a corrupted download is rejected; a copy needing a
 newer app is ignored with one note; a copy that never reaches the title is rolled back and never retried. The
 real plugin's native parts (hash checks, the timer) are its own code.
 

@@ -43,7 +43,7 @@ export function routeAt(k) {
     return { k, town: st.town, s: st.at + Math.floor(k / n) * ROUTE.period };
 }
 /** The first route index whose exit is at or past s. */
-export function routeFrom(s) { let k = Math.max(0, Math.floor((s - ROUTE.stops[0].at) / ROUTE.period) * ROUTE.stops.length); while (routeAt(k).s < s) k++; return k; }
+export function routeFrom(s) { let k = Math.floor((s - ROUTE.stops[0].at) / ROUTE.period) * ROUTE.stops.length; while (routeAt(k).s < s) k++; return k; }
 
 /** Fill a sign line for a set of towns: {no} → "91 · 9", {label} → "LAKEWOOD · BROOKLYN", {no1} → the second town's… */
 export function fillLine(line, towns) {

@@ -49,7 +49,8 @@ const tripEnd = () => { try { if (ctx.journey && ctx.journey.stopS) return ctx.j
 /** Where the plan may put things: past the grid's first stretch, short of Bubbe's on a road trip. */
 function span() {
     const A = N.A || {};
-    return { s0: 560, s1: A.k === "trip" ? tripEnd() - 650 : 1e9 };
+    // (🌍 Free Roam has no grid: the road goes on below metre 0 — ci/looproad — so does its plan)
+    return { s0: A.k === "roam" ? -1e12 : 560, s1: A.k === "trip" ? tripEnd() - 650 : 1e9 };
 }
 /** Something fixed is already there (a pull-in place, a town exit's ramp, a seeded rest area — features/exits)? */
 function busyAt(s0, s1, lap = false) {
@@ -113,7 +114,7 @@ function wslot(k) {
     const key = k | 0, id = worldChunk(key), ck = key + "|" + id;
     if (wcache.has(ck)) return wcache.get(ck);
     if (wcache.size > 400) wcache.clear();
-    const out = pick(key, wrng("slot:" + id), WORLD_A, { s0: 0, s1: 1e12 }, id);
+    const out = pick(key, wrng("slot:" + id), WORLD_A, { s0: -1e12, s1: 1e12 }, id);
     wcache.set(ck, out);
     return out;
 }
@@ -126,7 +127,7 @@ export const worldPlan = {
     activity: WORLD_A,
     road: {
         slot: wslot,
-        get span() { return { s0: 0, s1: 1e12 }; },
+        get span() { return { s0: -1e12, s1: 1e12 }; },
         list(s0, s1) { const out = []; for (let k = Math.floor(s0 / CHUNK); k <= Math.floor(s1 / CHUNK); k++) { const sl = wslot(k); if (sl && sl.s >= s0 && sl.s <= s1) out.push(sl); } return out; },
         CHUNK,
     },
