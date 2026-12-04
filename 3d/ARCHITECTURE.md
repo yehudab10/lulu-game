@@ -513,7 +513,17 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
   `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
-  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  terminal sees the same people at the same spots. **And what happens after (ci/sharedrooms — ONE ROOM FOR EVERYONE):** a
+  public room entered online gets `rt.shareKey` (def id + together/rooms.js' instance, via `setShareInst`); every repeating
+  `rt.every` moment fires on the world clock's beat (every (min + max) / 2 s, a per-timer phase) with dice seeded by
+  (room, timer, beat) — the same line from the same person, the same kid running past, on every screen (`{ mine: true }`
+  keeps one personal); rooms' tick code uses `rt.moment(key, min, max, dt, fn)` (a countdown → a shared beat + seeded dice;
+  offline the old countdown), `rt.beat(key, every)`, `rt.seeded(key, fn)`, `rt.shared` — converted: the yeshiva's
+  chavrusas + vaper, city hall's ding, the bank guard's snore, the school's bell rush, the beach gull. What one player does to
+  a person (a hotspot with `who`) → the engine's `interiors:served` → together/rooms.js sends ONE room event `rx` {room,
+  instance, who} (≤ 1 / 2 s) → everyone else in that room sees that person turn to her (the player drawn nearest) and talk,
+  with a 💬; the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
+  homes/sharedVisit.js shares residents among friends. Test `sharedrooms`. JFK's planes overhead run on
   the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
   (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
   and the passengers walking out of arrivals to their greeters (18 s, seeded) follow the world clock too. Left local: the

@@ -78,8 +78,8 @@ const def = defineInterior({
     tick(rt, dt) {
         const d = rt.data;
         if (d.wheel) d.wheel.rotation.y += dt * 0.15;
-        d.zzT -= dt;
-        if (d.zzT <= 0 && rt.byId.guard) { d.zzT = 3.2; rt.bubble(pick(["Zzz…", "zzZ…", "*snore*"]), rt.byId.guard.p.obj, 2.0, { color: "#1F3A5F" }); }
+        // (🌍 a shared room: the guard snores on the world clock, the same snore on every screen — rt.moment)
+        if (rt.byId.guard) rt.moment("zz", 3.2, 3.2, dt, () => rt.bubble(pick(["Zzz…", "zzZ…", "*snore*"]), rt.byId.guard.p.obj, 2.0, { color: "#1F3A5F" }));
         if (d.alarmT > 0) {
             d.alarmT -= dt;
             if (d.alarm) d.alarm.intensity = Math.sin(ctx.time * 18) > 0 ? 9 : 0;
