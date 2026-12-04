@@ -196,6 +196,8 @@ function blockedAhead(c, T) {
     return false;
 }
 const _lb = {};
+/** (tests) why the solo bus would / wouldn't hold now: its loop points ahead + what's near them */
+export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
     const D = c.data, L = D.loop;
     let T = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
@@ -245,8 +247,6 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
     if (!tr || !plan) return;
     // (null = the party clock; 🌍 online without a group: the world clock; offline (`only`): the device's clock less the
     //  time the solo bus has held behind something in its lane — TT.holdMs, see blockedAhead)
-    TT.solo = !!only;
-    TT.clock = only && clockFn ? () => clockFn() - TT.holdMs : clockFn;
     if (TT.town !== town || TT.seed !== seed || TT.plan !== plan || TT.only !== only) {
         clearTownTraffic();
         TT.town = town; TT.seed = seed; TT.plan = plan; TT.only = only;
@@ -254,6 +254,8 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
         // (offline: only one kind rides — the city bus — on the loop and with the stops it would have online)
         if (only) for (const L of TT.loops) L.cars = L.cars.filter(c => c.kind === only);
     }
+    TT.solo = !!only;
+    TT.clock = only && clockFn ? () => clockFn() - TT.holdMs : clockFn;
     for (const L of TT.loops) for (const k of L.cars) {
         if (TT.dead.has(k.key)) continue;                  // taken for good (jacked)
         let c = TT.cars.get(k.key);
@@ -281,6 +283,7 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
     for (const c of TT.cars.values()) c.obj.visible = Math.abs(c.x - cam.x) < FAR && Math.abs(c.z - cam.z) < FAR;
 }
 export function clearTownTraffic() {
+    TT.clears = (TT.clears || 0) + 1; TT.lastClear = new Error().stack.split("\n").slice(2, 4).join(" | ");
     const tr = ctx.traffic;
     for (const c of TT.cars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
     TT.cars.clear();
