@@ -284,10 +284,13 @@ module.exports = {
       Object.assign(u.car, { free: true, ai: () => {}, x: q.x, z: q.z, h: q.h, speed: 0 }); window.__wit = u; return true; })()`);
     await t.frames(3);
     t.check("a cop in plain view can see the jack (ctx.law.copSees)", await g(`ctx.law.copSees(window.__v2.x, window.__v2.z, 45)`));
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__jk = null; m.on("streets:carjack", e => { window.__jk = { witnessed: e.witnessed, x: Math.round(e.x), z: Math.round(e.z) }; }); return true; })`);
     t.check("ctx.streets.carjack() with a patrol watching", await g(`ctx.streets.carjack(window.__v2)`));
     if (await t.until(`__lulu3d.state === "playing"`, "…she drives off in it", 30000)) {
       t.check("a cop SAW it → an instant chase (CARJACKING), led by the cop who saw it",
-        await g(`ctx.law.chasing && /CARJACK/.test(${D}.L.chase.reason) && window.__wit.mode === "chase"`), await g(`${D}.L.chase && ${D}.L.chase.reason`));
+        await g(`ctx.law.chasing && /CARJACK/.test(${D}.L.chase.reason) && window.__wit.mode === "chase"`),
+        JSON.stringify(await g(`(() => { const L = ${D}.L, w = window.__wit; return { chase: L.chase && L.chase.reason, witMode: w.mode, witIn: L.units.includes(w), witHit: !!(w.car && w.car.hit),
+          units: L.units.map(u => u.mode + (u === w ? "*" : "")), jack: (window.__jk || null), st: ctx.state }; })()`)));
     }
   },
 };
