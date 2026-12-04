@@ -95,10 +95,11 @@ html, body {
 }
 #tripLabel .xs-body { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
 #tripLabel .xs-sep { display: none; }      /* (kept in the text for readers: "EXIT 9 · BROOKLYN · 1.8 mi") */
-#tripLabel .xs-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#tripLabel .xs-main { display: inline-flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.05; }
+#tripLabel .xs-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
 #tripLabel .xs-tab { flex: none; font-size: .72em; padding: 1px 5px; border: 1.5px solid currentColor; border-radius: 4px; letter-spacing: .04em; }
 #tripLabel .xs-dist { flex: none; font-variant-numeric: tabular-nums; }
-#tripLabel .xs-sub { flex: none; font-size: .72em; opacity: .9; text-transform: uppercase; letter-spacing: .06em; }
+#tripLabel .xs-sub { font-size: .62em; opacity: .9; letter-spacing: .06em; }
 #tripLabel.near .xs-dist { font-size: 1.25em; line-height: 1; }
 #tripLabel.quiet { opacity: .6; }
 /* the services sign */

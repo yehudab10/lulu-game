@@ -49,8 +49,7 @@ function signHtml(o) {
     if (o.kind === "place" && o.html) return o.html;
     let h = "";
     if (o.tab) h += `<span class="xs-tab">${esc(o.tab)}</span>${SEP}`;
-    h += `<span class="xs-name">${esc(o.name)}</span>`;
-    if (o.sub) h += SEP + `<span class="xs-sub">${esc(o.sub)}</span>`;
+    h += `<span class="xs-main"><span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}</span>`;
     if (o.dist) h += SEP + `<span class="xs-dist">${esc(o.dist)}</span>`;
     return h;
 }

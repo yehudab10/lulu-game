@@ -77,7 +77,7 @@ ctx.G            // per-run state: mode, hearts, maxHearts, coins, score, closeC
                  // invT (invincible seconds), runTime, startS, distance, tickets, crashes… add your own fields in hooks.runStart
 ctx.state ctx.stateT ctx.stateData ctx.paused ctx.dialogOpen ctx.time ctx.frames ctx.TEST ctx.tv ctx.platform
 ctx.view         // null → render the driving scene; {scene,camera} → render your set instead
-ctx.trip         // { label(), progress() } for the HUD trip bar (journey owns it)
+ctx.trip         // { label(), progress(), prio?, blade()? } for the road sign at the top (journey owns it; ci/exitsign)
 ```
 
 ### Events (`on(name, fn)` / `emit(name, payload)`)
@@ -662,8 +662,20 @@ in its slot: `H.objective(el, { prio: H.OBJ.timed, id, icon?, badge?: ".tm" | el
 it into the line or back to its slot and folds it; never position an objective yourself. `H.objectives()` → `{ main, badges,
 full }` (tests). **The trip bar** is the line's quiet default on a phone: it shows only while nothing outranks it —
 `ctx.trip.prio` (a getter; none = 9, a town's street name: just under Ima's list; journey's story leg `errand`; the Shabbos
-countdown and a party race `timed`); on the open road (`ctx.trip.label()` → null) app.js labels it with the next exit / rest
-stop on the lap and how far ("🛣️ Lakewood exit in 1.2 mi") and fills the bar from the last place to the next. **The clear
+countdown and a party race `timed`); on the open road (`ctx.trip.label()` → null) app.js shows the next exit / rest
+stop on the lap and how far. **The road sign (`ci/exitsign`, 2026-12-04 — the pink trip bar is gone):** the top band's
+middle is ONE element, `#tripLabel.xsign` in `.hud-top`, drawn like a real road sign so it belongs to the world —
+`H.setSign({ kind, tab, name, sub, dist, near, loud, frac })` (hud.js; the DOM is rewritten only when what it SAYS changes —
+the distance in 0.1 mi —, the progress line only when its rounded % does). Kinds: `hw` the open road's green guide sign
+(`app.js › roadSign`: [EXIT 9] MIDWOOD 1.8 mi, "↗" from 320 m, "other side" heading down the lap) · `rest` the blue services
+sign (a rest area ahead / the one she's in, `ctx.exits.inside`) · `blade` a town's street-name blade (`ctx.trip.blade()` →
+`{ street, town }`, town/index.js; fades to 14 % after 3.5 s on one street, back on a new one) · `place` JFK while
+`ctx.airport.inside`, and any place's title card: `H.banner(html, ms, { sign: true })` lands ON the sign while she's playing
+outdoors (the airport's arrival, a rest area's, a town's WELCOME / BACK ON THE HIGHWAY) — never a second card under it ·
+`route` any other `ctx.trip.label()` (a story leg, the Shabbos countdown, a party game): the label as the sign's text + a 2 px
+progress line inside it. A sign is LOUD (full) for a few seconds when it changes meaningfully (a new exit, 1 mi, ½ mi, the
+ramp; a new street; a new place) and QUIET (60 %) in between; past a ramp the next exit comes up quiet. The exits feature's
+old "next exit" chip is gone (the sign says it). `H.sign()` → `{ kind, text, quiet }`. Test `exitsign`. **The clear
 window** `H.clearWindow()` (screen fractions: upright x 0.26–0.74, y 0.36–0.68; on its side x 0.3–0.7, y 0.4–1) holds
 no persistent HUD, ever — Lulu's car and the road ahead; the ✋ prompt keeps its one place, bubbles and toasts are pop-ups.
 On its side `#touchExtra` (BAIL, 🚀…) is a column beside the stick, not a row under the car. Tests:

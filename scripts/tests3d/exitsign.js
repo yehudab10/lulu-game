@@ -31,7 +31,7 @@ module.exports = {
       for (const e of document.querySelectorAll("#hud .hud-tl .pill, #pauseBtn, #phoneBtn, #objLine:not(.empty) > *, #slot-left > *, #slot-right > *, #slot-center > *:not(#objLine), #hud .speedo, #stickBase, #touch .pedals .tbtn, #touchExtra button, .room-title, .int-title")) {
         if (!vis(e)) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
         const ox = Math.min(r.right, S.right) - Math.max(r.left, S.left), oy = Math.min(r.bottom, S.bottom) - Math.max(r.top, S.top);
-        if (ox > 1 && oy > 1) out.push((e.id || String(e.className).split(" ")[0]) + ":" + (e.textContent || "").trim().slice(0, 16)); }
+        if (ox > 1 && oy > 1) out.push((e.id || String(e.className).split(" ")[0]) + ":" + (e.textContent || "").trim().slice(0, 16).replace(/\\s+/g, " ") + " [" + [r.left, r.top, r.right, r.bottom].map(Math.round) + "] vs sign [" + [S.left, S.top, S.right, S.bottom].map(Math.round) + "] " + document.getElementById("tripLabel").className); }
       return out; })()`);
     const VIEWS = [["portrait", 390, 844], ["landscape", 844, 390]];
 
@@ -40,7 +40,9 @@ module.exports = {
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     if (!await t.until(`__lulu3d.ctx.town.exits.length > 0`, "the towns' exits are planned", 30000)) return;
-    const E = await g(`(() => { const e = ctx.town.exits.slice().sort((a, b) => a.s - b.s).find(e => e.s > ctx.car.s + 3200) || ctx.town.exits[0]; return { s: e.s, no: e.no, name: e.name }; })()`);
+    const E = await g(`(() => { const e = ctx.town.exits.slice().sort((a, b) => a.s - b.s).find(e => e.s > ctx.car.s + 3200) || ctx.town.exits[0]; return { s: e.s, no: e.no, name: e.name, label: e.label || e.name }; })()`);
+    // (the sign uses the name the green boards out there use — Midwood's exit says BROOKLYN — with the town small under it)
+    const SAYS = `EXIT ${E.no} · ${E.label.toUpperCase()}${E.label.toUpperCase() !== E.name.toUpperCase() ? " · " + E.name : ""}`;
 
     t.check("the pink trip bar is gone: no .trip / #tripCar, one sign (#tripLabel.xsign) in the top band", await t.L(`!document.querySelector("#hud .trip, #tripCar, .trip-bar") && document.querySelectorAll("#hud .hud-top > *").length === 1 && !!document.querySelector("#tripLabel.xsign")`));
 
@@ -50,7 +52,7 @@ module.exports = {
         await t.page.setViewportSize({ width: w, height: h });
         await place(E.s - 1.6 * 1609);
         const s = await sign();
-        const want = new RegExp(`EXIT ${E.no} · ${E.name.toUpperCase()} · 1\\.[56] mi`);
+        const want = new RegExp(`^${SAYS} · 1\\.[56] mi$`);
         t.check(`${v}: the next exit on a green guide sign ("${s.text}")`, want.test(s.text) && /\bhw\b/.test(s.cls) && /rgb\(31, 110, 67\)/.test(s.bg) && s.shown, JSON.stringify(s));
         t.check(`${v}: the sign fits the screen + its text isn't cut off`, s.l >= 0 && s.r <= s.W && s.fits, JSON.stringify(s));
         const c = await clashes();
@@ -84,7 +86,7 @@ module.exports = {
         await place(E.s - 1609);
         await place(E.s - 180);
         const s = await sign();
-        t.check(`${v}: at the ramp it changes like a real sign: EXIT ${E.no} · ${E.name.toUpperCase()} · ↗ ("${s.text}")`, /↗/.test(s.text) && /near/.test(s.cls) && !/quiet/.test(s.cls), s.text + " " + s.cls);
+        t.check(`${v}: at the ramp it changes like a real sign: ${SAYS} · ↗ ("${s.text}")`, s.text === SAYS + " · ↗" && /near/.test(s.cls) && !/quiet/.test(s.cls), s.text + " " + s.cls);
         const c = await clashes();
         t.check(`${v}: nothing sits on the ramp sign`, c.length === 0, c.join(" | "));
         await t.shot(`near-${v}`);
@@ -117,7 +119,7 @@ module.exports = {
       await t.frames(30 * 4);
       for (const [v, wd, h] of VIEWS) {
         await t.page.setViewportSize({ width: wd, height: h });
-        await t.frames(4);
+        await t.frames(10);      // (hud.js › fitHud re-lays out the top band every 0.2 s of game time: 6 frames after a rotation)
         const s = await sign();
         t.check(`${v}: a street-name blade: the street, MIDWOOD small under it ("${s.text}")`, /\bblade\b/.test(s.cls) && / · MIDWOOD$/.test(s.text), s.text + " " + s.cls);
         const c = await clashes();
@@ -153,7 +155,7 @@ module.exports = {
       t.check(`arriving: "✈ JFK International · Terminal 4½" is the sign's own card ("${c1.text.slice(0, 50)}"), no banner`, /\bplace\b/.test(c1.cls) && /JFK/i.test(c1.text) && await t.L(`document.getElementById("banner").classList.contains("hidden") || !/JFK/.test(document.getElementById("banner").textContent)`), c1.text + " " + c1.cls);
       for (const [v, w, h] of VIEWS) {
         await t.page.setViewportSize({ width: w, height: h });
-        await t.frames(4);
+        await t.frames(10);      // (hud.js › fitHud re-lays out the top band every 0.2 s of game time: 6 frames after a rotation)
         const s = await sign();
         t.check(`${v}: JFK's sign fits (${Math.round(s.l)}–${Math.round(s.r)} of ${s.W})`, s.l >= 0 && s.r <= s.W, JSON.stringify(s));
         const c = await clashes();

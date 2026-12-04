@@ -349,10 +349,10 @@ function nextPlace(s) {
     if (NP.v && Math.abs(ctx.time - NP.t) < 0.25) return NP.v;
     const LAP = 16000, mod = x => ((x % LAP) + LAP) % LAP, here = mod(s), pts = [];
     try { const T = ctx.town; if (T && T.exits) for (const e of T.exits) { const k = mod(e.s); const p = pts.find(q => Math.abs(q.s - k) < 5);
-        if (p) { if (!p.names.includes(e.name)) { p.names.push(e.name); p.nos.push(e.no); } } else pts.push({ s: k, names: [e.name], nos: [e.no], kind: "exit" }); } } catch (e) { /* no towns */ }
+        if (p) { if (!p.names.includes(e.name)) { p.names.push(e.name); p.nos.push(e.no); p.labels.push(e.label || e.name); } } else pts.push({ s: k, names: [e.name], nos: [e.no], labels: [e.label || e.name], kind: "exit" }); } } catch (e) { /* no towns */ }
     try { if (ctx.exits && ctx.exits.rests) for (const r of ctx.exits.rests) pts.push({ s: mod(r.s), kind: "rest" }); } catch (e) { /* no rest areas */ }
     // ✈ the JFK exit (features/airport — its own EXIT 12 boards count down to it: the trip bar used to skip it)
-    try { const ap = ctx.airport && ctx.airport.on && ctx.airport.planned; if (ap) pts.push({ s: mod(ap.s), names: [ap.name], nos: [ap.no], kind: "exit" }); } catch (e) { /* no airport */ }
+    try { const ap = ctx.airport && ctx.airport.on && ctx.airport.planned; if (ap) pts.push({ s: mod(ap.s), names: [ap.name], nos: [ap.no], labels: [ap.name], kind: "exit" }); } catch (e) { /* no airport */ }
     let v;
     if (!pts.length) v = { frac: here / LAP, label: "On the highway" };
     else {
@@ -370,7 +370,10 @@ function nextPlace(s) {
         // (the sign's pieces: ci/exitsign)
         const nos = (nx.nos || []).filter(Boolean);
         v.kind = nx.kind === "rest" ? "rest" : "hw"; v.a = a; v.down = down;
-        v.name = nx.kind === "rest" ? "REST AREA" : nx.names.join(" & ").toUpperCase();
+        // (the name the green boards out there use — Midwood's exit says BROOKLYN — with the town small under it)
+        const labels = nx.kind === "rest" ? [] : [...new Set((nx.labels || nx.names || []).map(x => String(x).toUpperCase()))];
+        v.name = nx.kind === "rest" ? "REST AREA" : labels.join(" & ");
+        v.town = nx.kind === "rest" || labels.join() === nx.names.join().toUpperCase() ? null : nx.names.join(" & ");
         v.tab = nx.kind === "rest" || !nos.length ? null : (nos.length > 1 ? "EXITS " + nos.join("·") : "EXIT " + nos[0]);
     }
     NP.t = ctx.time; NP.v = v;
@@ -392,7 +395,8 @@ function roadSign(s) {
     const stage = near ? "ramp" : mi <= 0.55 ? "half" : mi <= 1.05 ? "one" : "far";
     const quietNow = rampWas && !near;          // (past the ramp the next exit's sign comes up quiet)
     rampWas = near;
-    return { kind: n.kind, tab: n.tab, name: n.name, dist, sub: n.down ? "other side" : null, near, quietNow, frac: null, loud: n.name + "|" + stage };
+    const sub = [n.town, n.down ? "other side" : null].filter(Boolean).join(" · ") || null;
+    return { kind: n.kind, tab: n.tab, name: n.name, dist, sub, near, quietNow, frac: null, loud: n.name + "|" + stage };
 }
 
 // The coin counter on screen is her WALLET — every coin she has, the same number the shops and the title show — not
@@ -419,7 +423,7 @@ function updateHud(dt) {
     // the open road's next-exit guide sign — one element, drawn like the real thing (hud.js › setSign).
     const tr = ctx.trip, tl = tr ? tr.label() : null;
     if (tr && tr.blade) { const b = tr.blade(); H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "blade", name: b.street, sub: b.town, frac: null }, dt); }
-    else if (tl == null) { H.tripPrio(0); H.setSign(roadSign(car.s), dt); }
+    else if (tl == null) { H.tripPrio(0); let sg; try { sg = roadSign(car.s); } catch (e) { sg = { kind: "hw", name: "ON THE HIGHWAY", frac: null }; } H.setSign(sg, dt); }
     else { H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "route", name: tl, frac: tr.progress(), loud: 0 }, dt); }
     let hint = "";
     if (ctx.state === "playing" && !ctx.TEST) {
