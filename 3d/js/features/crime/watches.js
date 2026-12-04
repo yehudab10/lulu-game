@@ -135,7 +135,7 @@ export function watchReason() {
 }
 
 // ── 🧠 the corner remembers: reported = gone for everyone there (ctx.roomMemory), then back on every screen at once ──
-const roomMem = () => !!(ctx.roomMemory && ctx.roomMemory.remember);
+const roomMem = () => !!(ctx.roomMemory && ctx.roomMemory.remember) && !!syncMode();     // (only with other players there: solo, he's simply back next visit — a snitch-wary Shmuly, as before)
 const room = () => `watch:${(ctx.town && ctx.town.id) || ""}`;
 on("room:mem", e => {
     if (!e || e.room !== room() || e.key !== "busted" || !WATCH.guy) return;

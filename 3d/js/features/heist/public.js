@@ -212,6 +212,8 @@ on("mp:claim", e => {
     if (!e || e.mine || e.by == null || !e.k) return;
     remember();
     if (e.k.startsWith("catch:")) {
+        // (the one on her chip counts even if it never made the list — a puppet out of sight, a claim she only just met)
+        if (S.on && !RECENT.has(S.on.k)) RECENT.set(S.on.k, { d: S.on.d, by: S.on.c ? S.on.c.by : null, x: S.on.at ? S.on.at.x : null, z: S.on.at ? S.on.at.z : null, seen: Date.now() });
         for (const [k, r] of RECENT) {
             if (r.d.k !== "npc" || e.k !== catchKey(r.d.t, r.d.s, r.d.id) || S.done.has(`${k}:${r.d.id}`)) continue;
             if (S.asking && S.on && S.on.k === k) return;             // (her own catch is in flight: caughtBy answers)
