@@ -13,6 +13,7 @@ import { defineInterior, pick, pool } from "../interiors/engine.js";
 import { rooms, movingBoxes, W, D } from "./rooms.js";
 import { VIEWING, MINE, PATTER, TENANTS } from "./data.js";
 import { realtorOf } from "./office.js";
+import { TYPES as HOUSE_TYPES } from "../homes/types.js";
 import { S } from "./registry.js";
 import { slotById, optOf } from "../decor/data.js";
 import { buildOption, disposeObj, wallTex, couchCover, Kit } from "../decor/props.js";
@@ -56,12 +57,16 @@ function build(rt) {
     const owner = mode === "owner" || visit;          // (a visit: a friend's home, looked at, not redecorated)
     const wallM = rt.own(new THREE.MeshStandardMaterial({ color: owner ? "#FAFAFA" : "#DCE8E0", roughness: 0.9 }));
     rt.data.wallM = wallM;
+    // (a viewing: the sellers' house still looks like its TYPE — Bubbe's mauve carpet, the new-build's white oak — homes/types.js)
+    const ty = !owner && rec && ctx.homes && ctx.homes.typeOf ? ctx.homes.typeOf(rec.id) : null, TT = ty && ty.id !== "classic" ? HOUSE_TYPES[ty.id] : null;
+    const tf = k => { const f = TT && TT.floors && TT.floors[k === "bedroom" ? "living" : k]; return f ? (f.tile ? f.tile[0] : f.c) : null; };
+    if (TT && TT.palette) wallM.color.set(TT.palette[0][1]);
     const B = rooms(rt, n, {
-        floors: n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
-        walls: owner ? (n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
+        floors: TT ? kinds.map(k => tf(k) || "#B58457") : n === 3 ? ["#ECEFF1", "#B58457", "#C79A6A"] : ["#B58457", "#C79A6A"],
+        walls: owner ? (n === 3 ? ["#FAFAFA", "#FAFAFA", wallM] : ["#FAFAFA", wallM]) : TT && TT.palette ? (n === 3 ? [TT.palette[0][0], TT.palette[0][0], wallM] : [TT.palette[0][0], wallM]) : n === 3 ? ["#FFF1D6", "#E8DCC6", wallM] : ["#E8DCC6", wallM],
         door: li, doorDx: 1.3,
     });
-    const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null };
+    const V = rt.data.V = { kinds, cx: B.cx, room: -1, said: new Set(), lastLine: 0, owner, target: null, type: ty ? ty.id : null };
     const bz = -D / 2;
     // ── the kitchen corner (its own room in a big house; the living room's back wall in a cozy one) ──
     const kx = n === 3 ? B.cx[0] : B.cx[li] - 1.4;
@@ -148,6 +153,8 @@ function build(rt) {
         try {
             rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: B.doorX - 1.2, z: D / 2 - 1.3, ry: Math.PI }, { name: R.name, colors: R.colors, pose: {}, collide: false });
             rt.hot({ id: "realtor", who: "realtor", track: true, r: 1.5, label: () => `💬 ${R.name.split(" ")[0]} — make an offer`, action: talkDeal });
+            const tl = ty && TYPE_PITCH[ty.id];
+            if (tl) rt.wait(1.4).then(() => { if (!rt.disposed && rt.byId.realtor) rt.bubble(tl, rt.byId.realtor.p.obj, 3.4); });
         } catch (e) { console.warn("[realestate] viewing realtor", e); }
     }
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
@@ -155,6 +162,15 @@ function build(rt) {
     rt.wait(0.8).then(() => { if (!rt.disposed && owner) rt.bubble(visit ? pick([`${CUR.owner}'s place! Nice echo. 👯`, `Okay, ${CUR.owner}, where's the snack cabinet?`]) : pick(MINE.inside), rt.lulu.obj, 2.8); });
 }
 
+/** The realtor's first line in a viewing, by the house's type (homes/types.js — what it was like when a family lived here). */
+const TYPE_PITCH = {
+    bubbe: "A Bubbe's house! The plastic covers come off. Eventually. The smell of chicken soup is permanent.",
+    starter: "A starter! Cozy. Intimate. You can reach the fridge from the couch. That's a FEATURE.",
+    bigfamily: "A big-family house! Room for everyone. The crayon on the walls is a mural. It stays.",
+    basement: "A garden-level gem! Garden-level means basement. The pipes are vintage.",
+    newbuild: "Brand-new build! Open plan — no walls, no secrets. The island is marble. MARBLE.",
+    twofamily: "A classic two-family! The porch, the radiators, the high ceilings. The upstairs tenant is... a personality.",
+};
 /** Which room she's in (index) from her x. */
 const roomAt = (V, x) => { let best = 0; V.cx.forEach((c, i) => { if (Math.abs(x - c) < Math.abs(x - V.cx[best])) best = i; }); return best; };
 

@@ -39,6 +39,14 @@ module.exports = {
     t.check("a door's type is pure (the same asked twice)", mix.same);
     t.check(`${town} has several kinds of house (≥ 4 types among its doors)`, Object.keys(mix.n).length >= 4, JSON.stringify(mix.n));
 
+    // the OUTSIDE: every house its own front (town/housefronts.js) — neighbours differ, and a picture of a street
+    const fronts = await t.L(`import("./js/features/town/housefronts.js").then(m => { const hs = __lulu3d.ctx.town.homes || []; const sig = hs.map(h => { let n = 0; const k = m.dressFront(h.key, h.x, h.z, g => { n++; g.dispose(); }); return h.key + JSON.stringify(m.frontTints(h.key, h.x, h.z)) + ":" + n; });
+      let same = 0; for (let i = 1; i < sig.length; i++) if (sig[i] === sig[i - 1]) same++; return { n: sig.length, uniq: new Set(sig).size, same }; })`);
+    console.log(`    fronts: ${JSON.stringify(fronts)}`);
+    t.check(`house fronts differ (${fronts.uniq} different of ${fronts.n}; next-door twins ${fronts.same})`, fronts.n > 10 && fronts.uniq >= fronts.n * 0.8 && fronts.same <= fronts.n * 0.05, JSON.stringify(fronts));
+    await g(`(() => { const h = ctx.homes.homes()[4], f = ctx.foot.pos; f.set(h.ap.x + h.ap.nx * 7, 0.05, h.ap.z + h.ap.nz * 7); ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.y = Math.atan2(-h.ap.nx, -h.ap.nz); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(-h.ap.nx, -h.ap.nz) + Math.PI + 0.5; return true; })()`);
+    await t.frames(40);
+    await t.shot("fronts");
     const calm = () => g(`(() => { const c = ${C}; if (!c) return false; for (const r of c.V.res) { r.meter = 0; r.state = "routine"; if (r.fight) r.fight.t = 0; } c.V.spotted = false; return true; })()`);
     const flood = () => g(`(() => { const r = ${C}.rt, B = r.bounds, S = 0.15, nx = Math.ceil((B.x1 - B.x0) / S) + 1, nz = Math.ceil((B.z1 - B.z0) / S) + 1;
       const ok = (x, z) => { const p = { x, z }; r.collide(p, 0.32); return Math.hypot(p.x - x, p.z - z) < 0.02; };
