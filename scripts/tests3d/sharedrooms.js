@@ -73,7 +73,14 @@ async function body(t, pages) {
   const CLR = `${RT}.then(m => { m.SHARE_STATS.said.length = 0; m.SHARE_STATS.fired.length = 0; return true; })`;
   await g(CLR); await B.game(CLR);
   const overlaps = [];
-  for (let i = 0; i < 20; i++) { await sleep(2000); for (const P of [A, B]) for (const o of await P.game(OVER)) overlaps.push([P.label].concat(o)); }
+  // (waits in GAME frames on both pages, never wall time: a CI runner with two pages can pause one that nobody drives — the
+  //  room stopped, 0 lines heard. ≥ 20 steps of 60 frames each, and on until both screens have heard ≥ 6 lines, ≤ 60 steps)
+  const nSaid = P => P.game(`${RT}.then(m => m.SHARE_STATS.said.length)`);
+  for (let i = 0; i < 60; i++) {
+    await Promise.all([A.frames(60), B.frames(60)]);
+    for (const P of [A, B]) for (const o of await P.game(OVER)) overlaps.push([P.label].concat(o));
+    if (i >= 19 && (await nSaid(A)) >= 6 && (await nSaid(B)) >= 6) break;
+  }
   // the beats that fired (timer # : beat #) — the same moments on both screens (the window's ends may differ by one)
   const fA = await g(`${RT}.then(m => m.SHARE_STATS.fired.slice())`), fB = await B.game(`${RT}.then(m => m.SHARE_STATS.fired.slice())`);
   const both = fA.filter(x => fB.includes(x)), any = new Set(fA.concat(fB));
