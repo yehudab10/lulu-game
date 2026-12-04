@@ -202,11 +202,12 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
       for (let k = 0; k < 12; k++) { sa = await g(said); sb = await A.game(said); if (sa && sb && sa.n === sb.n) break; await Hp.frames(20); }
       if (process.env.TOGETHER_SHOTS) {        // (a two-screen picture: each screen shot the moment IT says the slot's line)
         const near = `(() => { const c = ctx.homes.debug.VISIT.cur, V = c.V, r = V.res.find(q => q.id === V.ambSaid.who); if (!r) return false; const o = r.p.obj.position, L = c.rt.lulu.obj; L.position.set(o.x + 1.3, 0, o.z + 1.3); L.rotation.y = Math.atan2(o.x - L.position.x, o.z - L.position.z); c.rt.vel.set(0, 0, 0); return true; })()`;
+        // (a resident's bubble waits ≤ 2.6 s while the room's title banner is up — the host walked in last: let it go first)
+        await Hp.until(`!(() => { const b = document.getElementById("banner"); return !!b && !b.classList.contains("hidden") && b.offsetParent !== null; })()`, "the host's house banner goes", 30000);
         const n0 = (await g(said)).n;
         await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
         const n1 = (await g(said)).n;
         await g(near); await Hp.frames(6);
-        console.log("    HOST bubbles", JSON.stringify(await g(`(() => { const c = ctx.homes.debug.VISIT.cur, B = c.rt.bubbles; return { n: B.list.length, list: B.list.map(b => ({ t: +b.t.toFixed(2), text: b.text, vis: b.sp && b.sp.visible, at: b.at && b.at.name })), skipping: !!ctx.skipping, said: c.V.ambSaid }; })()`)));
         await Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" });
         await A.until(`${said} && ${said}.n >= ${n1}`, "the guest's same slot", 30000);
         await A.game(near); await A.frames(6);
