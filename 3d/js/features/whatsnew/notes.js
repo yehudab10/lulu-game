@@ -15,13 +15,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
-<<<<<<< HEAD
     { id: "same-rooms", date: "2026-12-04", kind: "small", emoji: "🍺", title: "One bar for everyone",
         text: "In shops and the bar, everyone sees the same people say the same thing. Chat with the bartender and your friend sees him turn to you." },
-=======
     { id: "street-together", date: "2026-12-04", kind: "small", emoji: "🦹", title: "Street crime, with company",
         text: "Catch a porch pirate or a robber and everyone nearby sees who did it. Yanky's cups take turns now, and it's free. He still always wins." },
->>>>>>> origin/main
     // ── 2026-12-02 ──
     { id: "train-window", date: "2026-12-02", kind: "small", emoji: "🚇", title: "Window seat on the Q",
         text: "Watch Midwood go by at window height when you ride the Q to the next station." },
