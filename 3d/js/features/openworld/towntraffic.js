@@ -17,7 +17,7 @@ import { models, ensureModels } from "../../models.js";
 const ASKED = new Set();   // models asked for once (a loop car waits for its own)
 
 const LANE = 1.75, R = 5.5, V = 7, BUS_V = 5.6, FAR = 140, STOP_DWELL = 8;
-export const TT = { town: null, seed: 0, loops: [], cars: new Map(), plan: null, claims: new Map(), dead: new Set(), clock: null };
+export const TT = { town: null, seed: 0, loops: [], cars: new Map(), plan: null, claims: new Map(), dead: new Set(), clock: null, holdMs: 0, solo: false };
 
 function h01(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
 
@@ -180,8 +180,37 @@ function poseAt(L, phase, v, key, Tms, out) {
     out.speed = tau >= Ts ? 0 : v - v * v * tau / (2 * Ls);
     return out;
 }
+/** 🚌 OFFLINE ONLY (the solo city bus — nobody else's screen to agree with): something in its lane just ahead — a town
+ *  driver waiting at a stop sign, Lulu (in her car or on foot), a parked car shoved into the lane — and it waits instead of
+ *  driving through it: its clock holds (TT.holdMs), which the stops' boards, the doors and the ride read the same way. */
+function blockedAhead(c, T) {
+    // (along the loop itself — round its corners too: points 3, 6 and 9 m on from where it is now)
+    const D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, _lb).u, pts = [];
+    for (const k of [3, 6, 9]) pts.push(worldPose(loopPoint(L, u + k, {})));
+    const near = (x, z, r) => pts.some(p => Math.hypot(p.x - x, p.z - z) < r);
+    for (const o of ctx.traffic.cars) if (o !== c && !(o.data && o.data.loop) && near(o.x, o.z, 2.2)) return true;
+    const onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
+    if (P && near(P.x, P.z, onFoot ? 1.5 : 2.2)) return true;
+    const TN = ctx.town && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
+    if (TN && TN.near) for (const p of pts) for (const k of TN.near(p.x, p.z)) if (!k.off && k.kind === "car" && Math.hypot(k.x - p.x, k.z - p.z) < (k.r || 1) + 1.1) return true;
+    return false;
+}
+const _lb = {};
+/** (tests) why the solo bus would / wouldn't hold now: its loop points ahead + what's near them */
+export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
     const D = c.data, L = D.loop;
+    // (offline: once a frame, if any solo car is blocked at the pose it was last drawn at, the clock holds for ALL the real
+    //  time since — a long frame (a hitch) must not let the bus leap through what's in front of it)
+    if (TT.solo && TT.rawClock && TT.holdF !== ctx.frames) {
+        TT.holdF = ctx.frames;
+        const raw = TT.rawClock();
+        if (TT.lastRaw != null && raw > TT.lastRaw) {
+            const Tprev = TT.lastRaw - TT.holdMs;
+            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; break; }
+        }
+        TT.lastRaw = raw;
+    }
     const T = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
     c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed;
@@ -226,7 +255,8 @@ on("run:start", () => { TT.claims.clear(); TT.dead.clear(); });
 export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, only = null) {
     const tr = ctx.traffic;
     if (!tr || !plan) return;
-    TT.clock = clockFn;                                   // (null = the party clock; 🌍 online without a group: the world clock)
+    // (null = the party clock; 🌍 online without a group: the world clock; offline (`only`): the device's clock less the
+    //  time the solo bus has held behind something in its lane — TT.holdMs, see blockedAhead)
     if (TT.town !== town || TT.seed !== seed || TT.plan !== plan || TT.only !== only) {
         clearTownTraffic();
         TT.town = town; TT.seed = seed; TT.plan = plan; TT.only = only;
@@ -234,6 +264,9 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
         // (offline: only one kind rides — the city bus — on the loop and with the stops it would have online)
         if (only) for (const L of TT.loops) L.cars = L.cars.filter(c => c.kind === only);
     }
+    TT.solo = !!only;
+    TT.rawClock = only ? clockFn : null;
+    TT.clock = only && clockFn ? () => clockFn() - TT.holdMs : clockFn;
     for (const L of TT.loops) for (const k of L.cars) {
         if (TT.dead.has(k.key)) continue;                  // taken for good (jacked)
         let c = TT.cars.get(k.key);
@@ -264,7 +297,7 @@ export function clearTownTraffic() {
     const tr = ctx.traffic;
     for (const c of TT.cars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
     TT.cars.clear();
-    TT.loops = []; TT.town = null; TT.plan = null; TT.only = null;
+    TT.loops = []; TT.town = null; TT.plan = null; TT.only = null; TT.holdMs = 0; TT.solo = false; TT.lastRaw = null; TT.rawClock = null;
 }
 /** Live cars: [{key, x, z, at, claimed}] (tests compare them with townCarsAt(at) / townClaims.pose(key, at)). */
 export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, claimed: !!c.data.partyClaim })); }

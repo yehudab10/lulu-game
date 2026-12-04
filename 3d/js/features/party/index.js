@@ -1802,7 +1802,8 @@ function claimFeedback(c, how) {
 }
 /** On foot: she's out in front of a shared car (it can still stop) → claimed. */
 function claimStepTick(fp) {
-    if (CLAIM.cool > 0 || !claimRunOk() || ctx.foot.phase !== "walk") return;
+    // (walking — or knocked flat in the street: a town loop car still stops for her, on every screen)
+    if (CLAIM.cool > 0 || !claimRunOk() || (ctx.foot.phase !== "walk" && ctx.foot.phase !== "knock")) return;
     for (const c of ctx.traffic.cars) {
         const D = c.data;
         const mine = !!(D && D.partyLane && D.partyLocal && !D.laneStop);       // a car only I have (Shmuel's target): a plain stop
@@ -1811,7 +1812,11 @@ function claimStepTick(fp) {
         if (Math.abs(dx) > 60 || Math.abs(dz) > 60) continue;
         const fx = Math.sin(c.h), fz = Math.cos(c.h), lon = dx * fx + dz * fz, lat = dx * fz - dz * fx;
         const need = c.speed * c.speed / 18 + 6, far = D.owTown ? 30 : 46;
-        if (Math.abs(lat) >= 1.7 || lon <= need || lon >= far) continue;
+        // (a town loop car: even inside its easy stopping distance it brakes hard rather than drive through her — the
+        //  others see it stop at her figure instead of passing through it; the highway's keep the easy-stop rule)
+        const nearOk = D.owTown && lon > 2.5;
+        if (Math.abs(lat) >= 1.7 || (lon <= need && !nearOk) || lon >= far) continue;
+        if (lon <= need) { if (canClaim(c) && claimShared(c, { L: Math.max(2.5, lon - 3), how: "step" })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); } return; }
         if (mine) { laneStop(c, lon - 6); claimFeedback(c, "step"); return; }
         if (canClaim(c) && claimShared(c, { L: lon - 6, how: "step" })) { CLAIM.cool = 2.5; claimFeedback(c, "step"); }
         return;
