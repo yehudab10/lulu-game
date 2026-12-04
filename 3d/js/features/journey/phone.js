@@ -153,6 +153,7 @@ function tick(dt, P) {
     }
 }
 
+const CALL_WHO = { calls: true };
 export const phone = {
     /**
      * THE ONE SWITCH (owner, 2026-11-22: "pause random phone calls from NPCs"): while false, nothing rings BY ITSELF —
@@ -165,6 +166,10 @@ export const phone = {
     call(opts = {}) {
         if (cur) return null;
         if (!phone.randomCalls && !opts.always) return null;
+        // 📵 a call that rings by itself takes the road's one shared speech turn, and never rings over Lulu's own line (on a
+        // phone her bubble docks in the same left column) — no turn now: the line is "busy", the caller tries later. A call
+        // the player makes / that answers what she just did (`always`) rings anyway. (ci/calmphone)
+        if (!opts.always && ((ctx.banter && ctx.banter.line) || !H.bubbleOk(3, { text: "📞" + (opts.from || ""), who: CALL_WHO }))) return null;
         cur = Object.assign({
             from: "UNKNOWN", emoji: "📞", color: "#FF80AB", lines: ["…"], ring: IMA_RING_DUR, talk: IMA_TALK_DUR,
             flip: false, declinable: true, doneDur: IMA_DONE_DUR,
@@ -238,15 +243,20 @@ function imaTick(dt) {
     if (imaTimer > 0) return;
     imaTimer = rand(IMA_SPAWN.every[0], IMA_SPAWN.every[1]);
     const bias = ctx.journey && ctx.journey.spawnBias ? ctx.journey.spawnBias("imaCall") : 1;
-    if (Math.random() < Math.min(0.95, IMA_SPAWN.chance * bias) && imaCanStart()) imaCall();
+    if ((imaOwed || Math.random() < Math.min(0.95, IMA_SPAWN.chance * bias)) && imaCanStart()) {
+        // (no shared turn right now — someone's talking: she tries again in a few seconds instead of a whole interval later)
+        imaOwed = !imaCall() && phone.randomCalls;
+        if (imaOwed) imaTimer = 6;
+    }
 }
+let imaOwed = false;
 
-/** Ring Lulu right now (also used by tests). */
-export function imaCall() {
+/** Ring Lulu right now (also used by tests: `force` rings whatever the shared turn says). */
+export function imaCall(force = false) {
     const pool = IMA_CALL_LINES.slice(), lines = [];
     for (let i = 0; i < 3; i++) lines.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     return phone.call({
-        from: "IMA", emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines, ring: IMA_RING_DUR, talk: IMA_TALK_DUR, flip: true, declinable: true,
+        from: "IMA", emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines, ring: IMA_RING_DUR, talk: IMA_TALK_DUR, flip: true, declinable: true, always: force === true,
         ringText: `📣 ${glyph("honk")} HONK = "I'm DRIVING, Ima!"`, ringSub: "…or let it ring to pick up",
         talkSub: "🔄 steering's flipped! · 📣 {honk} to hang up",
         doneText: r => r === "full" ? "Love you! Gas money's on the way 💸" : r === "declined" ? "Good girl — eyes on the road! 👀" : "Hung up on your MOTHER?! …drive safe. 💋",

@@ -80,4 +80,4 @@ on("run:start", ({ mode }) => {
 });
 
 // test hooks (scripts/tests3d/journey.js) — harmless in the real game
-ctx.journey.debug = Object.assign({ imaCall, startStory, openMap }, storyDebug);
+ctx.journey.debug = Object.assign({ imaCall: () => imaCall(true), startStory, openMap }, storyDebug);

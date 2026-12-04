@@ -36,25 +36,60 @@ const S = store("phone", { hinted: false });
 // ── ctx.phone: extend journey's (or stand alone without it) ────────────────
 const phone = ctx.phone || (ctx.phone = { busy: () => false });
 const bubble = phone.text ? phone.text.bind(phone) : null;
-/** A text: the driving bubble (journey) AND the inbox. opts { from, emoji, color, msg, dur, thread?, need? }
+/** A text: the driving bubble (journey) AND the inbox. opts { from, emoji, color, msg, dur, thread?, need?, prio? }
  *  ci/hud landing 3: a text that doesn't need her (inbox.js › needs) doesn't happen at all — no inbox line AND no card
- *  on the HUD (it would only move the clutter onto the road); the "phone:text" event (quiet: true) still fires. → the
- *  card, or null. */
+ *  on the HUD (it would only move the clutter onto the road); the "phone:text" event (quiet: true) still fires.
+ *  📵 ci/calmphone (the owner: pop-ups are "my biggest complaint"): a text's CARD is a pop-up like any line — it takes the
+ *  road's one shared speech turn (hud.js bubbleOk: foot / drive gaps; the player's own act passes); no turn → no card, the
+ *  message is in 💬 Messages and the 📱 badge says so. A card already up takes the next text as "2 new" instead of a second
+ *  card; a card waits (≤ 3 s) while Lulu's own bubble or a call card is up — on a phone her bubble docks in the same left
+ *  column — and is shorter (≤ TXT.dur s, the line clipped; the whole one in Messages). `prio: 3` = must-see: no turn
+ *  needed (still never over her bubble). → the card, or null. */
+const TXT = { dur: 3.6, clip: 90, wait: 3 };
+const TEXT_WHO = { texts: true };
+const CARD = { el: null, n: 0 };
+const TXT_STATS = { shown: 0, batched: 0, held: 0, inboxOnly: 0 };
+const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const herLine = () => { try { return !!(ctx.banter && ctx.banter.line); } catch (e) { return false; } };
+const cardUp = () => !!(CARD.el && CARD.el.isConnected && !CARD.el.classList.contains("out") && !/jphOut/.test(CARD.el.style.animation || ""));
 phone.text = function text(opts = {}) {
     const m = post(opts);
     // (opts.react: a line that answers something she JUST did — Ima when she walks off the road — shows its card, isn't
     //  kept, and never while she's in an activity)
     if (!m && !(opts.react && !(ctx.engaged && ctx.engaged()))) return null;
+    return textCard(opts, m, 0);
+};
+function textCard(opts, m, waited) {
+    if (!bubble) { H.toast(`💬 ${m ? m.from : opts.from}: ${m ? m.msg : opts.msg}`, "pink"); return null; }
+    const big = (opts.prio || 0) >= 3 || !!opts.react;
+    // a card up: this one joins it ("2 new") — kept messages only; an answer that isn't kept just goes
+    if (cardUp()) {
+        if (!m) return null;
+        CARD.n++; TXT_STATS.batched++;
+        CARD.el.innerHTML = `<b>💬 ${CARD.n} new messages</b>${esc(m.from)} and ${CARD.n > 2 ? "others" : "one more"} · in 📱 Messages`;
+        CARD.el.style.setProperty("--acc", "#E91E63");
+        return CARD.el;
+    }
+    // never over Lulu's own line, nor on top of a call card: it waits a moment, then it's Messages only
+    if (herLine() || (phone.busy && phone.busy())) {
+        if (waited < TXT.wait) { setTimeout(() => { try { textCard(opts, m, waited + 0.5); } catch (e) { /* */ } }, 500); TXT_STATS.held++; return null; }
+        TXT_STATS.inboxOnly++;
+        return null;
+    }
+    // the shared turn (a must-see / an answer to what she just did doesn't wait for one)
+    if (!big && !H.bubbleOk(TXT.dur, { text: "💬" + (opts.msg || ""), who: TEXT_WHO })) { TXT_STATS.inboxOnly++; return null; }
+    const msg = String(opts.msg || ""), short = msg.length > TXT.clip ? msg.slice(0, TXT.clip - 1).replace(/\s+\S*$/, "") + "…" : msg;
     let el = null;
-    if (bubble) { try { el = bubble(opts); } catch (e) { console.error("[phone] bubble", e); } }
-    else H.toast(`💬 ${m.from}: ${m.msg}`, "pink");
-    if (el && el.addEventListener && m) {
+    try { el = bubble(Object.assign({}, opts, { msg: short, dur: Math.min(opts.dur || TXT.dur, TXT.dur) })); } catch (e) { console.error("[phone] bubble", e); }
+    if (!el) return null;
+    CARD.el = el; CARD.n = 1; TXT_STATS.shown++;
+    if (el.addEventListener && m) {
         el.style.cursor = "pointer";
         el.title = "Open in Messages";
-        el.addEventListener("click", e => { e.stopPropagation(); if (!PH.open) openPhone("messages", { thread: m.k }); });
+        el.addEventListener("click", e => { e.stopPropagation(); if (!PH.open) openPhone("messages", CARD.n > 1 ? undefined : { thread: m.k }); });
     }
     return el;
-};
+}
 Object.assign(phone, {
     addApp, openPhone, closePhone,
     /** A pinned row in 💬 Messages instead of an app (the phone stays one 3 × 3 screen) — see inbox.js › addPin. */
@@ -64,7 +99,7 @@ Object.assign(phone, {
     /** Pinned rows showing in 💬 Messages now (ids). */
     pins,
     inbox: { post, unread, threads, markRead, clear: clearInbox, get msgs() { return INBOX.msgs; }, familyLines, needs, shown },
-    _dbg: { PH, APPS, view, canOpen, openApp, refresh },
+    _dbg: { PH, APPS, view, canOpen, openApp, refresh, TXT, TXT_STATS, CARD },
 });
 Object.defineProperty(phone, "isOpen", { get: () => PH.open, configurable: true });
 
