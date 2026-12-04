@@ -466,7 +466,7 @@ function attachShell(v) {
     const obj = cloneWithColors(tpl, v.colors || null);
     ctx.car.tilt.add(obj);
     ctx.car.model.visible = false;
-    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]), at: ctx.time };
+    shell = { obj, key: v.key, colors: v.colors || null, vtype: v.vtype, wheels: findNodes(obj, "Wheel_"), handling: v.handling || null, full: !!(fk && models[fk]), at: ctx.time, parts: [...obj.children] };
     shutDoorBehind(obj);
     for (const w of shell.wheels) w.rotation.order = "YXZ";
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
@@ -486,12 +486,14 @@ function shutDoorBehind(obj) {
 /** The full build arrived while she's still in that vehicle: swap its body under her (the same paint, nothing else changes). */
 function swapShellFull(key, fk) {
     if (!shell || shell.key !== key || shell.full || !shell.obj.parent || !models[fk]) return;
-    const parent = shell.obj.parent, obj = cloneWithColors(models[fk], shell.colors || null);
-    obj.position.copy(shell.obj.position); obj.rotation.copy(shell.obj.rotation); obj.scale.copy(shell.obj.scale);
-    for (const k of Object.keys(shell.obj.userData)) if (k !== "look") obj.userData[k] = shell.obj.userData[k];      // (streets' ride, paint…)
-    parent.remove(shell.obj);
-    parent.add(obj);
-    shell.obj = obj; shell.full = true;
+    // the SAME shell object, its model parts swapped inside it: every feature holding ctx.foot.shellObj (rides' ride,
+    // streets' carjack, the siren rig, the door swing) keeps a live reference — a new object read as a new ride
+    const obj = shell.obj, nu = cloneWithColors(models[fk], shell.colors || null);
+    for (const ch of shell.parts || []) obj.remove(ch);
+    shell.parts = [...nu.children];
+    for (const ch of shell.parts) obj.add(ch);
+    obj.userData.look = true;
+    shell.full = true;
     if (ctx.time - (shell.at || 0) < 1.2) shutDoorBehind(obj);         // (the full build arrived as she sat down: its door too)
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
