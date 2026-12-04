@@ -1,0 +1,103 @@
+// 🌙 NIGHT LIFE (ci/nightlife — the owner: "make the towns feel different after dark", the SAME for every player off the
+// shared day clock). In each town, by the sky's hour (atmos' clock) and the real calendar (seasons/calendar.js setDate):
+//   1. the shops close: a closed shop's window shutters are down, an open (late) one's rolled up and its windows lit
+//   2. who's out: at noon nobody night-only; at 10 pm the night shift (hi-vis) + the late crowd at the pizza shop are out,
+//      strollers / scooters / shoppers / the mail have gone home; Friday night (Shabbos) the late crowd stays in
+//   3. a night picture that still reads on a phone + the town's draw budget at night on the phone tier (LOW and MEDIUM)
+// Budgets: the towns' (240 draw calls / 120k triangles in a busy view).
+const Q = "&enable=town,world,foot,atmos,discover,life,homes,seasons";
+const LIMIT = { calls: 240, tris: 120000 };
+
+module.exports = {
+  name: "nightlife",
+  viewport: { width: 844, height: 390 },
+  query: Q,
+  async run(t) {
+    const g = t.game;
+    const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
+    const setDate = iso => t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate(${JSON.stringify(iso)}), true))`);
+    const hour = async h => { await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(${h})), ctx.atmos.debug.freeze(true), true)`); await t.frames(12); };
+    const town = async id => {
+      if (await g(`ctx.town.active && ctx.town.id === ${JSON.stringify(id)}`)) return true;
+      if (await g(`ctx.town.active`)) { await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.leave("reset"), L3.setState("playing"), true)`); await t.frames(6); }
+      await g(`ctx.town.load(${JSON.stringify(id)})`);
+      await t.until(`__lulu3d.ctx.town.loaded(${JSON.stringify(id)})`, `${id} models`, 90000);
+      await g(`(L3.state !== "playing" ? L3.setState("playing") : 0, ctx.town.enter({ town: ${JSON.stringify(id)}, speed: 0 }), true)`);
+      return t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === ${JSON.stringify(id)} && __lulu3d.ctx.storefronts.fronts().length > 0 && __lulu3d.ctx.homes.crowd().on`, `in ${id}`, 60000);
+    };
+    const perf = async frames => {
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.calls += r.info.render.calls; P.tris += r.info.render.triangles; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
+        window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0, maxTris: 0 }; })()`);
+      await t.frames(frames);
+      return t.L(`(() => { const P = window.__pf; window.__pf = null; return { frames: P.n, calls: Math.round(P.calls / P.n), maxCalls: P.maxCalls, tris: Math.round(P.tris / P.n), maxTris: P.maxTris }; })()`);
+    };
+    const quality = q => t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = ${JSON.stringify(q)}; __lulu3d.ctx.applySettings(); return true; })`);
+
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "a run")) return;
+    await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.law && ctx.law.hold && ctx.law.hold(9999), true)`);
+
+    for (const id of ["lakewood", "midwood"]) {
+      await step(`${id}: the shops and who's out, by the clock`, async () => {
+        if (!await town(id)) return;
+        await setDate("2026-11-24T12:00");          // a Tuesday
+        await hour(12);
+        await t.until(`__lulu3d.ctx.atmos.night < 0.05 && __lulu3d.ctx.homes.crowd().night.out === 0`, "…the night has gone", 15000);
+        let N = await g(`ctx.homes.crowd().night`);
+        t.check(`${id} at noon: nobody night-only is out, nobody's gone home for the night (${JSON.stringify(N)})`, N.out === 0 && N.home === 0 && N.shift === 2 && N.late >= 4);
+        await hour(22);
+        await t.until(`__lulu3d.ctx.atmos.night > 0.9`, "…full night", 15000);
+        await t.frames(4);
+        await g(`ctx.storefronts.debug.shutters(true)`);
+        N = await g(`ctx.homes.crowd().night`);
+        t.check(`${id} at 10 pm: the night shift + the late crowd at the pizza shop are out, strollers / scooters / shoppers / the mail have gone home (${JSON.stringify(N)})`, N.out === N.shift + N.late && N.home > 0);
+        const sh = await g(`(() => { const L = ctx.storefronts.debug.F.list.filter(f => f.shut); return { down: L.filter(f => f.shutDown).length, up: L.filter(f => !f.shutDown).length }; })()`);
+        t.check(`${id} at 10 pm: most shops have rolled their shutters down, a few late ones are open (${JSON.stringify(sh)})`, sh.down > 0 && sh.up > 0 && sh.down > sh.up);
+        await setDate("2026-11-27T22:00");          // Friday night: Shabbos
+        await t.frames(12);
+        N = await g(`ctx.homes.crowd().night`);
+        await g(`ctx.storefronts.debug.shutters(true)`);
+        const sf = await g(`ctx.storefronts.debug.F.list.filter(f => f.shut && !f.shutDown).length`);
+        t.check(`${id} on Friday night (Shabbos): nobody hangs round a shut pizza shop, every shutter's down (${JSON.stringify(N)}; ${sf} open)`, N.out === 0 && sf === 0);
+        await setDate("2026-11-24T22:00");
+        await t.frames(6);
+      });
+    }
+
+    // ── a night picture that reads on a phone + the budget at night (Midwood's Avenue M, the shopping street) ──
+    await step("night picture + budget", async () => {
+      if (!await town("midwood")) return;
+      await setDate("2026-11-24T22:00");
+      await hour(22);
+      await g(`ctx.foot.start("droveOff", { noIntro: true })`);
+      if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000)) return;
+      await g(`ctx.storefronts.debug.shutters(true)`);
+      const spot = await g(`(() => { const L = ctx.storefronts.debug.F.list.filter(f => f.shut && f.facade);
+        let best = null; for (const f of L) { const near = L.filter(x => Math.hypot(x.facade.x - f.facade.x, x.facade.z - f.facade.z) < 26); const c = near.filter(x => x.shutDown).length, o = near.length - c; const s = Math.min(c, o) * 2 + near.length; if (!best || s > best.s) best = { s, f }; }
+        const f = best.f; return { x: f.facade.x + f.nx * 11, z: f.facade.z + f.nz * 11, lx: f.facade.x, lz: f.facade.z }; })()`);
+      await g(`(() => { const F = ctx.foot.pos; F.set(${spot.x}, 0.05, ${spot.z}); ctx.foot.vel.set(0, 0, 0); ctx.foot.obj.position.copy(F); const C = ctx.cam.free; C.yaw = Math.atan2(${spot.lx} - ${spot.x}, ${spot.lz} - ${spot.z}); C.pitch = 0.05; C.release && C.release(); return true; })()`);
+      await t.L(`__lulu3d.H && __lulu3d.H.hideBanner && __lulu3d.H.hideBanner()`);
+      await t.frames(30);
+      // (readable on a phone: the picture's average brightness isn't a black screen)
+      // (read right after a render — a WebGL canvas reads back black otherwise)
+      await t.L(`(() => { const r = __lulu3d.renderer; if (window.__lumWrap) return true; window.__lumWrap = true; const o = r.render.bind(r);
+        r.render = (sc, c) => { o(sc, c); if (!window.__lumWant) return; window.__lumWant = false; const gl = r.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(W * H * 4);
+          gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); let s = 0, n = 0; for (let i = 0; i < px.length; i += 4 * 17) { s += px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; n++; } window.__lum = +(s / n / 255).toFixed(3); }; return true; })()`);
+      await t.L(`(window.__lumWant = true, window.__lum = null, true)`);
+      await t.frames(3);
+      const lum = await t.L(`window.__lum`);
+      t.check(`the night street still reads on a phone (average brightness ${lum}, not a black screen)`, lum > 0.08);
+      await t.shot("night-avenue-m");
+      const out = {};
+      for (const q of ["low", "medium"]) {
+        await quality(q);
+        await t.frames(20);
+        out[q] = await perf(40);
+        t.check(`night on ${q.toUpperCase()}: the town's budget holds (${out[q].maxCalls} draw calls ≤ ${LIMIT.calls}, ${Math.round(out[q].maxTris / 1000)}k triangles ≤ ${LIMIT.tris / 1000}k)`, out[q].maxCalls <= LIMIT.calls && out[q].maxTris <= LIMIT.tris, JSON.stringify(out[q]));
+      }
+      console.log("nightlife budget", JSON.stringify(out));
+      await quality("auto");
+    });
+    await setDate(null);
+  },
+};

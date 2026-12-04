@@ -143,6 +143,8 @@ export function startCrowd(T, def, homes, opts = {}) {
             // (🌍 shared: a seeded closed tour of the streets on the world clock — town/life.js's e-bike rides)
             if (b && sharedTown()) { const tour = buildTour(`${def.id}:delivery:${i}`); if (tour) { b.tour = tour; b.colors = colorsFor("delivery", sharedRng(`dlv:${def.id}:${i}`)); } }
         }
+        // 🌙 who's out only after dark (ci/nightlife)
+        addNight(def, sh ? sharedRng("night:" + def.id) : R, streets, len, total);
     };
     if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn);
     else if (sharedTown()) sharedSeeded(def.id + ":crowd", spawn);       // (🌍 online: the same porches + crowd for everyone)
@@ -359,6 +361,51 @@ function respawnNear(p, lp, _d) {
 const toLocalXZ = (x, z) => toLocal(x, z, _l);
 const _cl = {}, _pl = {};
 
+// ── 🌙 NIGHT LIFE (ci/nightlife — the owner: "make the towns feel different after dark", the SAME for every player): who's
+// out changes as the sky gets dark (atmos.night, off the shared day clock). Strollers, scooters, shoppers and the mail go
+// home with the kids; dog walkers, bochurim and the delivery e-bikes stay out; and a few people come out ONLY at night —
+// night-shift workers in hi-vis on their way, the late crowd hanging round outside the pizza shop. Built with the rest of the
+// crowd from the town's seed (online: the shared seed), so every screen has the same ones. Never on Shabbos / Yom Tov / a
+// fast (the town's own quiet, ctx.seasons) — nobody's hanging round a shut pizza shop then.
+export const NIGHT = { at: 0.5, home: new Set(["stroller", "scooter", "shopper", "mail"]), stay: new Set(["dog", "bochur"]), shift: 2, late: 4 };
+function quietDay() {
+    try { const d = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null; return !!(d && (d.shabbos || d.yomtov || d.fast)); } catch (e) { return false; }
+}
+function addNight(def, R, streets, len, total) {
+    // the night shift: a man in a hi-vis vest walking to work (two a town; online: round a block on the world clock, like
+    // the shared walkers — the same two, in the same place, on every screen)
+    const rings = [];
+    if (sharedTown()) PL.BLOCKS.forEach((b, bi) => { const r = blockRing(b); if (r) rings.push({ b, bi, r }); });
+    if (streets && streets.length && C.rigs.man) for (let i = 0; i < NIGHT.shift; i++) {
+        let p = null;
+        if (rings.length) {
+            const RR = sharedRng(`night:${def.id}:shift:${i}`), g = rings[Math.floor(RR() * rings.length)];
+            p = addWalker("man", g.b.st || PL.STREETS[g.b.sides.s], 0, 1, 1, RR);
+            if (p) { Object.assign(p, { ph: RR() * g.r.len, rdir: RR() < 0.5 ? 1 : -1, jx: 0, jz: 0, blk: g.r, ox: 0, oz: 0, id: 200000 + i }); ringStep(p, 0, sharedClock()); }
+        } else {
+            let r = R() * total, st = streets[0];
+            for (let k = 0; k < streets.length; k++) { r -= len[k]; if (r <= 0) { st = streets[k]; break; } }
+            p = addWalker("man", st, st.a0 + 6 + R() * (st.a1 - st.a0 - 12), R() < 0.5 ? 1 : -1, R() < 0.5 ? 1 : -1, R);
+        }
+        if (!p) continue;
+        p.nightOnly = true; p.shift = true;
+        p.colors = { top: col("#FF8F00"), bot: col(i % 2 ? "#37474F" : "#1A237E"), hair: p.colors.hair };
+    }
+    // the late crowd outside the pizza shop: four friends on the pavement by its door, talking
+    const T = ctx.town, sp = T && T.spot ? T.spot("pizza") : null;
+    if (sp && sp.nx != null && C.rigs.man) {
+        const k = sp.cx != null ? (((sp.cx - sp.x) * sp.nx + (sp.cz - sp.z) * sp.nz) > 0 ? -1 : 1) : 1, ox = sp.nx * k, oz = sp.nz * k;
+        const cx = sp.x + ox * 2.6, cz = sp.z + oz * 2.6, look = ["man", "man", "bochur", "woman"];
+        for (let i = 0; i < NIGHT.late; i++) {
+            const a = (i / NIGHT.late) * Math.PI * 2 + R() * 0.4, rr = 0.75 + R() * 0.2;
+            const x = cx + Math.cos(a) * rr * (sp.ux || 1) * 1.2, z = cz + Math.sin(a) * rr;
+            const lk = C.rigs[look[i]] ? look[i] : "man";
+            const p = basePed({ kind: "porch", type: "late", look: lk, colors: colorsFor(lk, R), x, z, h: Math.atan2(cx - x, cz - z), still: true, chat: true, nightOnly: true, late: true });
+            C.peds.push(p);
+        }
+    }
+}
+
 // ── porches / lawns / driveways (they stay put) ─────────────────────────
 function addPorch(type, h, R, drives) {
     const O = (u, n) => ({ x: h.lot.x + h.ux * u + h.nx * n, z: h.lot.z + h.uz * u + h.nz * n });
@@ -443,11 +490,12 @@ export function tickCrowd(dt) {
     const cam = ctx.camera.position, lp = luluPos(), car = ctx.car, foot = onFoot();
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
     const wet = ctx.atmos && (ctx.atmos.weather === "rain" || ctx.atmos.weather === "storm");
+    const nightOut = night > NIGHT.at && !quietDay();
     C.honkT -= dt; C.said -= dt;
     const fast = !foot && car.speed > TUNE.SCATTER_V;
     const cfx = Math.sin(car.h), cfz = Math.cos(car.h);
     const nearCap = TUNE.MAX_NEAR;
-    let nNear = 0, nFar = 0, nHid = 0;
+    let nNear = 0, nFar = 0, nHid = 0, nNight = 0, nHome = 0;
     for (const r of Object.values(C.rigs)) r.begin();
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
@@ -457,8 +505,10 @@ export function tickCrowd(dt) {
     for (let i = 0; i < C.peds.length; i++) {
         const p = C.peds[i];
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
-        const out = !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade)) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0)) || (wet && p.kind === "porch" && !p.sit));
-        if (!out) { nHid++; continue; }
+        const out = p.nightOnly ? nightOut
+            : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
+        if (!out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
+        if (p.nightOnly) nNight++;
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
@@ -510,7 +560,7 @@ export function tickCrowd(dt) {
     C.lights.visible = night > 0.08; C.lights.material.opacity = Math.min(1, night * 1.4);
     tickAnchors(dt);
     tickSound(dt, lp, night, wet);
-    Object.assign(C.stats, { near: nNear, far: nFar, hidden: nHid, ms: C.stats.ms * 0.9 + (performance.now() - t0) * 0.1 });
+    Object.assign(C.stats, { near: nNear, far: nFar, hidden: nHid, nightOut: nNight, home: nHome, ms: C.stats.ms * 0.9 + (performance.now() - t0) * 0.1 });
 }
 const UP = new THREE.Vector3(0, 1, 0), _v2 = new THREE.Vector3();
 const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47, kid: 0.34 };
@@ -827,6 +877,7 @@ export function crowdInfo() {
     for (const [k, r] of Object.entries(C.rigs)) { rigs[k] = r.n; tris += r.tris * r.n; }
     return { on: C.on, skin: SKIN.on, peds: C.peds.length, walkers: C.peds.filter(p => p.kind === "walker").length, porch: C.peds.filter(p => p.kind === "porch").length,
         bikes: C.peds.filter(p => p.kind === "bike").length, dogs: C.peds.filter(p => p.type === "dog").length, strollers: C.peds.filter(p => p.type === "stroller").length,
+        night: { shift: C.peds.filter(p => p.shift).length, late: C.peds.filter(p => p.late).length, out: C.stats.nightOut || 0, home: C.stats.home || 0 },
         near: C.stats.near, far: C.stats.far, hidden: C.stats.hidden, ms: +C.stats.ms.toFixed(3), rigs, nearTris: Math.round(tris), types: [...new Set(C.peds.map(p => p.type))],
         ...crowdDraw() };
 }
