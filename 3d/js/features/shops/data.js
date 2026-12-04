@@ -62,9 +62,9 @@ export const GARAGE_LINES = {
 export const PLACES = [
     { id: "dealer", icon: "🚗", name: "Uncle Refael's Pre-Loved Cars", sells: "Cars (all 7 for sale) · test drives",
       towns: { lakewood: "Route 9, the first thing in town", midwood: "Coney Island Ave, Brooklyn" }, spot: "dealer" },
-    { id: "makolet", icon: "🛒", name: "The makolet (grocery + pharmacy)", sells: "🌶️ Pepper spray · 🛡️ bubble wrap for cars (the shield) · 📱 the Distracted phone plan",
+    { id: "makolet", icon: "🛒", name: "The makolet (grocery + pharmacy)", sells: "🌶️ Pepper spray · 🛡️ bubble wrap for cars (the shield) · 📱 the Distracted phone plan · ☕ coffee · a daily special",
       towns: { lakewood: "Zissy's, on Main St", midwood: "Yanky's 24-Hour, on Avenue J" }, spot: "makolet" },
-    { id: "black", icon: "😈", name: "Shmerel's van (the black market)", sells: "🚀 Missiles · 🎆 the Mega 5-Pack · 🌶️ pepper spray",
+    { id: "black", icon: "😈", name: "Shmerel's van (the black market)", sells: "🚀 Missiles · 🎆 the Mega 5-Pack · 🌶️ pepper spray · 🧥 the no-questions hoodie",
       towns: { lakewood: "by the construction site on 14th St", midwood: "outside the car service on Coney Island Ave" }, spot: "shopsBlack" },
     { id: "bling", icon: "✨", name: "Refael's Bling Bay", sells: "📯 6 horns (hear them first) · 🎀 7 car decorations (fitted on your car)",
       towns: { lakewood: "at Uncle Refael's on Route 9 — the pink neon door", midwood: "at Uncle Refael's on Coney Island Ave" }, spot: "bling" },
