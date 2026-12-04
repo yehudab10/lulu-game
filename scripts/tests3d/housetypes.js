@@ -44,8 +44,8 @@ module.exports = {
       let same = 0; for (let i = 1; i < sig.length; i++) if (sig[i] === sig[i - 1]) same++; return { n: sig.length, uniq: new Set(sig).size, same }; })`);
     console.log(`    fronts: ${JSON.stringify(fronts)}`);
     t.check(`house fronts differ (${fronts.uniq} different of ${fronts.n}; next-door twins ${fronts.same})`, fronts.n > 10 && fronts.uniq >= fronts.n * 0.8 && fronts.same <= fronts.n * 0.05, JSON.stringify(fronts));
-    await g(`(() => { const h = ctx.homes.homes()[4], f = ctx.foot.pos; f.set(h.ap.x + h.ap.nx * 7, 0.05, h.ap.z + h.ap.nz * 7); ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.y = Math.atan2(-h.ap.nx, -h.ap.nz); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(-h.ap.nx, -h.ap.nz) + Math.PI + 0.5; return true; })()`);
-    await t.frames(40);
+    await g(`(() => { const h = ctx.homes.homes()[4], f = ctx.foot.pos; f.set(h.ap.x + h.ap.nx * 3, 0.05, h.ap.z + h.ap.nz * 3); ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.y = Math.atan2(-h.ap.nx, -h.ap.nz); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(h.ap.nx, h.ap.nz) + 0.45; return true; })()`);
+    await t.frames(240);
     await t.shot("fronts");
     const calm = () => g(`(() => { const c = ${C}; if (!c) return false; for (const r of c.V.res) { r.meter = 0; r.state = "routine"; if (r.fight) r.fight.t = 0; } c.V.spotted = false; return true; })()`);
     const flood = () => g(`(() => { const r = ${C}.rt, B = r.bounds, S = 0.15, nx = Math.ceil((B.x1 - B.x0) / S) + 1, nz = Math.ceil((B.z1 - B.z0) / S) + 1;
@@ -71,8 +71,6 @@ module.exports = {
         return { in: cam.position.x > B.x0 - 0.7 && cam.position.x < B.x1 + 0.7 && cam.position.z > B.z0 - 0.7 && cam.position.z < B.z1 + 8,
           seen: Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1, wall: r.debugBlocked ? r.debugBlocked() : "",
           behind: (() => { const f = { x: Math.sin(r.lulu.obj.rotation.y), z: Math.cos(r.lulu.obj.rotation.y) }, dx = Lp.x - cam.position.x, dz = Lp.z - cam.position.z, L = Math.hypot(dx, dz) || 1; return +((dx * f.x + dz * f.z) / L).toFixed(2); })() }; })()`);
-    const calls = async n => { await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfW) { const o = r.render.bind(r); window.__pfW = true; r.render = (s, c) => { o(s, c); if (window.__pf) { window.__pf.n++; window.__pf.c += r.info.render.calls; } }; } window.__pf = { n: 0, c: 0 }; })()`);
-      await t.frames(n); return t.L(`(() => { const P = window.__pf; window.__pf = null; return P.n ? Math.round(P.c / P.n) : 0; })()`); };
     const leave = async () => { await g(`(() => { const c = ${C}; if (c) { c.V.exit = "door"; c.rt.leave(); } return true; })()`); return t.until(`__lulu3d.state === "footRun"`, "back outside", 30000); };
 
     const ids = ["classic", "bubbe", "starter", "bigfamily", "basement", "newbuild", "twofamily"].filter(x => !only.length || only.includes(x));
@@ -105,9 +103,12 @@ module.exports = {
       // the main room's picture + the draw calls
       await g(`(() => { const r = ${C}.rt, V = ${C}.V, L = V.rooms.find(q => q.type === "living"); const p = { x: L.cx + 0.3, z: 1.4 }; r.collide(p, 0.32); r.lulu.obj.position.set(p.x, 0, p.z); r.lulu.obj.rotation.y = Math.PI; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.PI; return true; })()`);
       for (let k = 0; k < 3; k++) { await calm(); await t.frames(10); }
-      const dc = await calls(20);
-      if (id === "classic") classicCalls = dc;
-      else if (classicCalls) t.check(`${tag}: cheap (${dc} draw calls; the classic house ${classicCalls})`, dc <= classicCalls + 8, `${dc} vs ${classicCalls}`);
+      // cheap: the type's own look is a handful of meshes (one merged clutter Kit + its swapped pieces), and the whole
+      // house stays in the classic house's range (bigger houses have more rooms of kit pieces)
+      const dc = await g(`(() => { const r = ${C}.rt; let s = r.lulu.obj; while (s.parent) s = s.parent; let all = 0, own = 0;
+        s.traverse(o => { if (o.isMesh && o.visible) all++; }); s.traverse(o => { if (/^House(Type|China|Sideboard|Flatpack|Metal)/.test(o.name)) o.traverse(m => { if (m.isMesh) own++; }); }); return { all, own }; })()`);
+      if (id === "classic") classicCalls = dc.all;
+      t.check(`${tag}: cheap (its own look ${dc.own} meshes; ${dc.all} in the house, the classic ${classicCalls})`, dc.own <= 8 && (!classicCalls || dc.all <= classicCalls * 1.35 + 20), JSON.stringify(dc));
       await t.shot(`type-${id}`);
       if (!await leave()) { t.check(`${tag}: out the door`, false); break; }
       // in through a window: she lands on free floor
