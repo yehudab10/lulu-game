@@ -222,7 +222,7 @@ module.exports = {
       const pos = await g(`(() => { const h = ctx.homes.homes()[${house}], f = ctx.foot.pos; return Math.hypot(f.x - h.ap.x, f.z - h.ap.z); })()`);
       t.check("…landing within a few metres of the house", pos < 9, pos.toFixed(1));
       // (…and the camera looks at her from the STREET side — behind her it sat in the side yard's bushes)
-      const camSide = await g(`(() => { const h = ctx.homes.homes()[${house}], f = ctx.foot.pos, c = ctx.camera.position; return (c.x - f.x) * h.nx + (c.z - f.z) * h.nz; })()`);
+      const camSide = await g(`(() => { const h = ctx.homes.homes()[${house}], f = ctx.foot.pos, c = ctx.camera.position; return (c.x - f.x) * h.ap.nx + (c.z - f.z) * h.ap.nz; })()`);
       t.check("…the camera on the street side of her, not in the yard", camSide > 0.5, camSide.toFixed(2));
       const rep = (await evs(/homes:report/)).pop() || "";
       t.check("the report: BURGLARY, a call-in (no cop around)", /BURGLARY/.test(rep) && /"chase":false/.test(rep), rep);
