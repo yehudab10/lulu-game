@@ -139,7 +139,24 @@ function gapAhead(c, T, st) {
     const px = onFoot ? onFoot.x : car.pos.x, pz = onFoot ? onFoot.z : car.pos.z;
     const dx = px - c.x, dz = pz - c.z, f = dx * Math.sin(c.h) + dz * Math.cos(c.h), lat = Math.abs(-dx * Math.cos(c.h) + dz * Math.sin(c.h));
     if (f > 0 && f < 30 && lat < (onFoot ? 1.8 : 2.3)) gap = Math.min(gap, f - (onFoot ? 2.5 : 0));
+    // …and the other players drawn on THIS screen (a friend, a stranger online) standing or lying in the lane: a driver
+    // brakes for them as for her (their own screen bumps them; this one just never drives through their figure)
+    for (const w of otherWalkers()) {
+        const ox = w.x - c.x, oz = w.z - c.z, of = ox * Math.sin(c.h) + oz * Math.cos(c.h), ol = Math.abs(-ox * Math.cos(c.h) + oz * Math.sin(c.h));
+        if (of > 0 && of < 30 && ol < 1.8) gap = Math.min(gap, of - 2.5);
+    }
     return gap;
+}
+/** Other players on foot drawn on this screen (party friends + strangers online), once a frame: [{ x, z }]. */
+const OW = { f: -1, list: [] };
+export function otherWalkers() {
+    if (OW.f === ctx.frames) return OW.list;
+    OW.f = ctx.frames; OW.list.length = 0;
+    try {
+        if (ctx.party && ctx.party.friendMovers) for (const p of ctx.party.friendMovers([])) if (p.foot) OW.list.push(p);
+        if (ctx.mp && ctx.mp.drawnPeers) for (const p of ctx.mp.drawnPeers([])) if (p.foot) OW.list.push(p);
+    } catch (e) { /* (no multiplayer) */ }
+    return OW.list;
 }
 
 /** Lulu on foot: a driver who stopped for her (she stepped out in front) waits a couple of seconds after she

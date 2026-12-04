@@ -200,8 +200,18 @@ const _lb = {};
 export function holdDebug(c) { const T = TT.clock ? TT.clock() : 0, D = c.data, L = D.loop, u = loopAt(L, D.phase, D.v, T / 1000, {}).u; return { blocked: blockedAhead(c, T), u, pts: [3, 6, 9].map(k => { const p = worldPose(loopPoint(L, u + k, {})); return [+p.x.toFixed(1), +p.z.toFixed(1)]; }), car: [c.x, c.z], solo: TT.solo, planSame: TT.plan === (ctx.town && ctx.town.plan) }; }
 function ai(dt, c) {
     const D = c.data, L = D.loop;
-    let T = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
-    if (TT.solo && dt > 0 && TT.holdF !== ctx.frames && !TT.claims.has(D.key) && blockedAhead(c, T)) { TT.holdF = ctx.frames; TT.holdMs += dt * 1000; T = TT.clock(); }
+    // (offline: once a frame, if any solo car is blocked at the pose it was last drawn at, the clock holds for ALL the real
+    //  time since — a long frame (a hitch) must not let the bus leap through what's in front of it)
+    if (TT.solo && TT.rawClock && TT.holdF !== ctx.frames) {
+        TT.holdF = ctx.frames;
+        const raw = TT.rawClock();
+        if (TT.lastRaw != null && raw > TT.lastRaw) {
+            const Tprev = TT.lastRaw - TT.holdMs;
+            for (const cc of TT.cars.values()) if (cc.data && cc.data.loop && !TT.claims.has(cc.data.key) && blockedAhead(cc, Tprev)) { TT.holdMs += raw - TT.lastRaw; break; }
+        }
+        TT.lastRaw = raw;
+    }
+    const T = TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
     worldPose(poseAt(L, D.phase, D.v, D.key, T, _p));
     c.x = _p.x; c.z = _p.z; c.h = _p.h; c.speed = _p.speed;
     D.at = T;
@@ -255,6 +265,7 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
         if (only) for (const L of TT.loops) L.cars = L.cars.filter(c => c.kind === only);
     }
     TT.solo = !!only;
+    TT.rawClock = only ? clockFn : null;
     TT.clock = only && clockFn ? () => clockFn() - TT.holdMs : clockFn;
     for (const L of TT.loops) for (const k of L.cars) {
         if (TT.dead.has(k.key)) continue;                  // taken for good (jacked)
@@ -283,11 +294,10 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
     for (const c of TT.cars.values()) c.obj.visible = Math.abs(c.x - cam.x) < FAR && Math.abs(c.z - cam.z) < FAR;
 }
 export function clearTownTraffic() {
-    TT.clears = (TT.clears || 0) + 1; TT.lastClear = new Error().stack.split("\n").slice(2, 4).join(" | ");
     const tr = ctx.traffic;
     for (const c of TT.cars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
     TT.cars.clear();
-    TT.loops = []; TT.town = null; TT.plan = null; TT.only = null; TT.holdMs = 0; TT.solo = false;
+    TT.loops = []; TT.town = null; TT.plan = null; TT.only = null; TT.holdMs = 0; TT.solo = false; TT.lastRaw = null; TT.rawClock = null;
 }
 /** Live cars: [{key, x, z, at, claimed}] (tests compare them with townCarsAt(at) / townClaims.pose(key, at)). */
 export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, claimed: !!c.data.partyClaim })); }

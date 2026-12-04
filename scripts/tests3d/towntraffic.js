@@ -28,18 +28,17 @@ module.exports = {
       await t.until(`(() => { const b = __lulu3d.ctx.useit.debug.bus.busNow(); return !!b && b.stop < 0 && b.c.speed > 1; })()`, "the bus driving", 60000);
       // (7 m on along the bus's own loop — round a corner if it's turning)
       const put = await t.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx, D = c.useit.debug.bus, b = D.busNow(), bl = b.bl, L = bl.L, u = M.loopAt(L, bl.car.phase, bl.car.v, D.clockS(), {}).u;
-          const p = M.loopPoint(L, u + 7, {}), w = c.town.plan.world(p.x, p.z, {}), h = c.town.plan.wh(p.h); c.car.place(w.x, w.z, h); c.car.vx = c.car.vz = 0; c.car.vF = 0; c.car.speed = 0; return { x: w.x, z: w.z, h }; })`);
+          const p = M.loopPoint(L, u + 7, {}), w = c.town.plan.world(p.x, p.z, {}), h = c.town.plan.wh(p.h);
+          c.car.place(w.x, w.z, h); c.car.vx = c.car.vz = 0; c.car.vF = 0; c.car.speed = 0; return { x: w.x, z: w.z, h }; })`);
       const bs = await g(`(() => { const b = ${BD}.busNow(); return [b.c.x, b.c.z]; })()`);
       let minD = 1e9, busMoved = 0, carMoved = 0;
       for (let k = 0; k < 12; k++) {
         await t.frames(10);
         const r = await g(`(() => { const b = ${BD}.busNow(); ctx.car.place(${put.x}, ${put.z}, ${put.h}); ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return [Math.hypot(b.c.x - ${put.x}, b.c.z - ${put.z}), Math.hypot(b.c.x - ${bs[0]}, b.c.z - ${bs[1]})]; })()`);
         minD = Math.min(minD, r[0]); busMoved = Math.max(busMoved, r[1]);
-        console.log("HD", JSON.stringify(await t.L(`import(\"./js/features/openworld/towntraffic.js\").then(M => { const b = __lulu3d.ctx.useit.debug.bus.busNow(), d = M.holdDebug(b.c); return { b: d.blocked, pts: d.pts, bus: d.car.map(v => +v.toFixed(1)), me: [+__lulu3d.ctx.car.pos.x.toFixed(1), +__lulu3d.ctx.car.pos.z.toFixed(1)], stop: b.stop, wait: +b.wait.toFixed(1), hold: Math.round(M.TT.holdMs) }; })`)));
       }
       await g(`(() => { const b = ${BD}.busNow(), c = b.c; if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
       await t.shot("towntraffic-bus-waits");
-      console.log("CLR", JSON.stringify(await t.L(`import(\"./js/features/openworld/towntraffic.js\").then(M => ({ clears: M.TT.clears, last: M.TT.lastClear, solo: M.TT.solo, hold: M.TT.holdMs, zone: __lulu3d.ctx.openworld.zone, solob: __lulu3d.ctx.openworld.soloBus() }))`)));
       t.check(`🚌 with her car stopped in its lane, the bus waits behind it (closest ${minD.toFixed(1)} m, it crept ${busMoved.toFixed(1)} m), never through it`, minD > 3.5 && busMoved < 3, JSON.stringify({ minD, busMoved, put }));
       const b0 = await g(`(() => { const b = ${BD}.busNow(); return [b.c.x, b.c.z]; })()`);
       // she drives off: the bus goes on
