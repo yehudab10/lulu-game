@@ -24,12 +24,12 @@
 //  shared clock); a jackpot rings the bell on every screen in the casino (ctx.mp.event "cjack" — rare: ≥ 100 × the bet).
 //  Her bets / coins are her own result (golden rule 11's exception).
 // ─────────────────────────────────────────────────────────────────────────
-import { ctx, on, emit, setState } from "../../core/ctx.js";
+import { ctx, on, hook, emit, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { pick } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { ID, NAME, FULL, MACHINES, LINES, CAST } from "./data.js";
-import { place, doorAt, buildingDebug } from "./building.js";
+import { place, doorAt, chase, buildingDebug } from "./building.js";
 import { roomV, BANKS, CAGE, TABLES, BJ_TABLE, CASINO_DEF } from "./room.js";
 import { playSlots, slotsDebug } from "./slots.js";
 import { playBlackjack, bjDebug } from "./blackjack.js";
@@ -44,6 +44,7 @@ const C = { outAt: null, outT: 0, pinned: false, said: 0, boot: false };
 // ── the building: kept on the landside while it's built (~once a second, like the terminal's shop sign) ──
 function tick() { place(!dina(), !ctx.adult); }
 setInterval(() => { try { tick(); } catch (e) { /* the airport's own business */ } }, 800);
+hook("hud", () => { try { chase(ctx.time); } catch (e) { /* */ } });      // (the marquee's bulbs chase)
 
 // ── the door ──
 function doorFrame() {
@@ -87,7 +88,7 @@ on("boot", () => {
 // ── the room's people + spots (room.js builds the place) ──
 async function machine(rt, id) {
     if (!open()) return;
-    await playSlots(rt, id);
+    await playSlots(rt, id, BANKS.find(b => b.id === id));
 }
 async function cage(rt) {
     const p = rt.byId.cage;
@@ -107,6 +108,10 @@ async function table(rt) {
     await playBlackjack(rt);
 }
 roomV.build = rt => {
+    // (one title at a time — the coordinator's clutter send-back: the room's banner says the name and fades; the engine's
+    //  name pill + the controls hint at the top go; the controls hint shows at the bottom, the first visit only)
+    if (rt.chip) for (const k of [".int-title", ".int-hint"]) { const e = rt.chip.querySelector(k); if (e) e.style.display = "none"; }
+    if (!S.hinted) { S.hinted = true; H.padHint(rt.hintHtml()); rt.timers.push({ once: true, t: 7, gate: false, fn: () => H.padHint("") }); }
     visitStart();
     emit("casino:enter", {});
     emit("shops:open", { place: "casino", town: "jfk" });

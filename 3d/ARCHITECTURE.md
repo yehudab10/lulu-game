@@ -2189,7 +2189,7 @@ each), the buffet's door, Lenny the host, Big Shmuel, Mrs. Feder, Gittel's chang
 never below 0, no credit), THEN the outcome is drawn (`odds.js`, the crypto RNG — never a seed in the save), and the result is
 settled in the 3D save at once (`casino.pending` holds the win until the reels show it: `collect()`; a reload mid-spin pays it —
 on the way out or at the next boot). NO DAILY CAP (golden rule 5's one recorded exception); every game has a real house edge
-(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **The
+(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **Slots on the machine** (landing 2, the coordinator's send-back): ✋ at a bank → she steps up to its third cabinet, the camera comes in on it (`machineCam`), and ONE canvas plane on the cabinet is its screen — the paytable on the glass, three reels scrolling a weighted strip (`stripOf`) that ease onto the drawn symbols, the payline, a printed slip for the joke notice — + one lamp box that flashes on a win while coins pour into the tray; the controls are a slim strip at the bottom (`#screenCard.cz-strip`). The engine's name pill + hint are hidden in this room (one banner that fades; the controls hint at the bottom, first visit only). **The
 ledger:** `localStorage.luluCasinoLedger` (NOT in the 💾 save code) = {id, seq, net} of every settled bet; at boot, a save whose
 casino count is behind it (an older code restored on this device) gets the difference applied again — an old code can't
 un-lose a bet (on ANOTHER device it can't be caught without relay state: needs the owner). **The joke warning:** lost over 80 %

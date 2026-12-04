@@ -246,6 +246,11 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     (d) **who's first / things that outlast a visit — the relay's claims + room notes** (MULTIPLAYER.md › Steps 4 + 5;
     keys `a-z0-9:_` ≤ 32), with a `ctx.repairs` record so nothing silently resets. Report extra messages per
     player-hour before landing anything past (b); anything streaming (more than a few a minute) needs the coordinator.
+    *Exception (coordinator, 2026-12-04, for `ci/casino`):* the casino's SHARED ROULETTE wheel (and, if used, one shared craps
+    table) may send ONE small event per spin — drawn by the player longest in the room, only AFTER every bet for that spin is
+    locked (hers included), only while at least one player has a bet down (nobody betting = the wheel idles, no events), alone /
+    offline = a local wheel with no events, the next-longest takes over if the drawer leaves (tested); hard ceiling 1 event a
+    minute per room, shared between roulette and craps.
 
 ## 4. Setup and tests
 

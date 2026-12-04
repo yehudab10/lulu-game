@@ -70,13 +70,13 @@ export const HOST = {
 
 // ── the people ──
 export const CAST = {
-    host: { name: "Lenny", full: "Lenny Lefkowitz, casino host", key: "npcMan", colors: { Shirt: "#4A148C", Pants: "#212121" } },
-    guard: { name: "Big Shmuel", key: "npcMan", colors: { Shirt: "#263238", Pants: "#263238" } },
-    feder: { name: "Mrs. Feder", key: "npcWoman", colors: { Top: "#F8BBD0", Skirt: "#5D4037" } },
-    change: { name: "Gittel", key: "npcWoman", colors: { Top: "#FFC107", Skirt: "#3E2723" } },
-    dealer: { name: "Dovi", full: "Dovi the dealer", key: "npcMan", colors: { Shirt: "#FAFAFA", Pants: "#212121" } },
-    stick: { name: "Shloimy", full: "Stickman Shloimy", key: "npcMan", colors: { Shirt: "#B71C1C", Pants: "#212121" } },
-    cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Shirt: "#ECEFF1", Pants: "#37474F" } },
+    host: { name: "Lenny", full: "Lenny Lefkowitz, casino host", key: "npcMan", colors: { Top: "#4A148C", Bottom: "#212121" } },
+    guard: { name: "Big Shmuel", key: "npcMan", colors: { Top: "#263238", Bottom: "#263238" } },
+    feder: { name: "Mrs. Feder", key: "npcWoman", colors: { Top: "#F8BBD0", Bottom: "#5D4037" } },
+    change: { name: "Gittel", key: "npcWoman", colors: { Top: "#FFC107", Bottom: "#3E2723" } },
+    dealer: { name: "Dovi", full: "Dovi the dealer", key: "npcMan", colors: { Top: "#FAFAFA", Bottom: "#212121" } },
+    stick: { name: "Shloimy", full: "Stickman Shloimy", key: "npcMan", colors: { Top: "#B71C1C", Bottom: "#212121" } },
+    cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
 };
 
 export const LINES = {
