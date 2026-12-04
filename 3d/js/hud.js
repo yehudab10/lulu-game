@@ -693,6 +693,7 @@ function move(dx, dy) {
 
 /** Feed edge-triggered input to the open menu. Returns true if a menu is open. */
 export function menuInput(P) {
+    if (modal) { modalInput(P); return true; }
     if (!menu) return false;
     refreshFocus(true);
     if (P.pause && !P.back && menu.onPause) { sfxMove(); menu.onPause(); }
@@ -706,6 +707,35 @@ export function menuInput(P) {
     } else if (P.back && menu.onBack) { sfxMove(); menu.onBack(); }
     else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
     return true;
+}
+
+// A feature's own pop-up OVER a menu (the app's update box, features/native/ota.js): while one is set, the menu's
+// input goes to ITS buttons and never to the card behind it — so a controller / the keyboard can answer it.
+//   list() → the buttons showing right now, in order · back() = ○ / Esc · pick(list) → the button to start on, or
+//   null for none (then ✕ does nothing until she moves onto one). setModal(null) = off.
+let modal = null;
+export function setModal(m) {
+    if (modal && modal.focusEl) modal.focusEl.classList.remove("focus");
+    modal = m || null;
+}
+function modalInput(P) {
+    const list = modal.list().filter(b => !b.disabled);
+    const put = (b, sound) => {
+        if (modal.focusEl) modal.focusEl.classList.remove("focus");
+        modal.focusEl = b || null;
+        if (b) { b.classList.add("focus"); b.scrollIntoView({ block: "nearest", inline: "nearest" }); if (sound) sfxMove(); }
+    };
+    const names = list.map(b => b.textContent).join("|");
+    if (modal.seen !== names) {                                  // (its buttons changed: start again)
+        modal.seen = names;
+        put(modal.pick ? modal.pick(list) : list[0], false);
+    }
+    const i = list.indexOf(modal.focusEl), n = list.length;
+    if (!n) { if ((P.back || P.pause) && modal.back) modal.back(); return; }
+    if (P.up || P.navLeft) put(list[i < 0 ? 0 : (i - 1 + n) % n], true);
+    else if (P.down || P.navRight) put(list[i < 0 ? 0 : (i + 1) % n], true);
+    else if (P.confirm || P.start) { if (i >= 0) list[i].click(); }
+    else if ((P.back || P.pause) && modal.back) { sfxMove(); modal.back(); }
 }
 
 /** Update a button label in place (e.g. "Music: ON"). */

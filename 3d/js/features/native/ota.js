@@ -32,6 +32,8 @@ export const OTA = {
     anyNetMB: 30,              // download up to this much on any connection
     maxMB: 150,                // more than anyNetMB waits for Wi-Fi; more than this never comes over the air
     fetchMs: 20000,
+    soloAfterMs: 10000,        // ▶ PLAY's update box: nothing moved for this long (a slow check, a stalled download) → "Play solo" is offered
+    switchMs: 15000,           // …and a switch that never reloads the page stops being the only thing on screen
 };
 const KEY = "luluOtaV1";
 const P = new URLSearchParams(location.search);
@@ -41,6 +43,8 @@ if (ctx.TEST) {
     if (P.get("otaManifest")) OTA.manifestUrl = new URL(P.get("otaManifest"), location.href).href;
     OTA.bases.push(location.origin + "/");
     OTA.firstCheckMs = +(P.get("otaFirst") || 600000);    // a test runs a check by hand unless it asks
+    if (P.get("otaSolo")) OTA.soloAfterMs = +P.get("otaSolo");
+    if (P.get("otaSwitch")) OTA.switchMs = +P.get("otaSwitch");
 }
 
 // ── local state (its own key, next to the save — never inside it) ───────────────────────────────────────────
@@ -266,6 +270,7 @@ function updateView(label, manifest, percent) {
     if (!panel) return;
     panel.label.textContent = label + (percent == null ? "" : " " + Math.round(percent) + "%");
     if (percent == null) panel.bar.removeAttribute("value"); else panel.bar.value = percent;
+    if (panel.moved) panel.moved();                            // (something moved: the "nothing is happening" clock starts again)
     if (panel.manifest === manifest) return;
     panel.manifest = manifest;
     panel.notes.replaceChildren();
@@ -284,29 +289,73 @@ function updateView(label, manifest, percent) {
 }
 
 // Play owns the switch. A cancelled wait may finish downloading but cannot reload a run.
+// The box is never a dead end: a check or a download that stops moving for OTA.soloAfterMs offers "Play solo" (the
+// download carries on behind the game and is switched in at the next ▶ PLAY), and a controller / the keyboard answer it
+// through the menu's own input (hud.js › setModal) instead of steering the title behind it.
+const SOLO_HINT = "Play solo: just you, no other players, until the game is up to date.";
 async function play(go) {
     if (!ota.active) return go();
     if (panel) return;
     const box = document.createElement("dialog");
     box.style.cssText = "margin:auto;width:min(86vw,440px);max-height:80vh;overflow:auto;box-sizing:border-box;border:3px solid #ffcf54;border-radius:22px;padding:20px;background:#20204a;color:white;font:16px/1.4 system-ui;touch-action:pan-y";
     box.setAttribute("aria-label", "Game update");
-    box.innerHTML = '<strong role="status"></strong><progress aria-label="Update progress" max="100" style="display:block;width:100%;height:22px;accent-color:#ffcf54"></progress><section style="max-height:40vh;overflow:auto;touch-action:pan-y"></section><footer></footer>';
-    const [label, bar, notes, buttons] = box.children;
+    box.innerHTML = '<style>dialog button:focus{outline:none}dialog button.focus{outline:3px solid #fff;outline-offset:2px}</style><strong role="status"></strong><progress aria-label="Update progress" max="100" style="display:block;width:100%;height:22px;accent-color:#ffcf54"></progress><small style="display:none;margin-top:6px;opacity:.85"></small><section style="max-height:40vh;overflow:auto;touch-action:pan-y"></section><footer></footer>';
+    const label = box.querySelector("strong"), bar = box.querySelector("progress"), hint = box.querySelector("small"), notes = box.querySelector("section"), buttons = box.querySelector("footer");
     const ui = panel = { label, bar, notes };
+    let stall = 0, waiting = true;
     const button = (name, fn) => {
         const b = document.createElement("button");
         b.style.cssText = "font:inherit;min-height:44px;border:0;border-radius:12px;padding:6px 14px;margin:8px 6px 0 0;background:#ffcf54;color:#20204a";
         b.textContent = name; b.onclick = fn; buttons.append(b);
+        return b;
     };
-    const close = () => { panel = null; box.close(); box.remove(); };
+    const close = () => {
+        clearTimeout(stall);
+        if (panel === ui) { panel = null; H.setModal(null); }
+        if (box.open) box.close();
+        box.remove();
+    };
     const enter = offline => {
         close(); solo = offline;
         if (solo) ctx.mp?.disconnect(false);
         go();
     };
+    const offerSolo = () => {
+        if (panel !== ui || !waiting || buttons.childElementCount > 1) return;
+        hint.textContent = "This is taking a while. " + SOLO_HINT; hint.style.display = "block";
+        button("Play solo", () => enter(true));
+    };
+    // (every result that isn't "go in" or "switch now" — and a switch that never reloaded the page: say why, offer the ways on)
+    const choices = result => {
+        if (panel !== ui) return;
+        waiting = false; clearTimeout(stall);
+        bar.style.display = "none";
+        label.textContent = ({
+            "waiting for Wi-Fi": "Connect to Wi-Fi to download this update.",
+            "needs a newer app": "Update the app in the App Store to play online.",
+            "too big": "This update needs a newer App Store build.",
+            "known bad": "This update couldn't start. Your previous game is safe.",
+            offline: "Can't reach the update server."
+        })[result] || "Couldn't finish the update.";
+        hint.textContent = SOLO_HINT; hint.style.display = "block";
+        buttons.replaceChildren();
+        button("Retry", () => { close(); play(go); });
+        button("Play solo", () => enter(true));
+        button("Back", close);
+    };
+    ui.moved = () => { clearTimeout(stall); if (waiting) stall = setTimeout(offerSolo, OTA.soloAfterMs); };
     button("Back", close);
     box.oncancel = ev => { ev.preventDefault(); if (buttons.childElementCount) close(); };
+    // (keys: the game's own input answers the box — H.setModal below — so a key never ALSO presses a focused button)
+    for (const type of ["keydown", "keyup"]) box.addEventListener(type, ev => ev.preventDefault());
     document.body.append(box); box.showModal();
+    try { document.activeElement?.blur?.(); } catch (_) { /* nothing was focused */ }
+    H.setModal({
+        list: () => [...buttons.children],
+        back: () => { if (buttons.childElementCount) close(); },
+        // a wait starts on nothing (a ✕ still held from ▶ PLAY can't press Back); the choices start on the way into the game
+        pick: list => list.find(b => /solo/i.test(b.textContent)) || (waiting ? null : list[0]),
+    });
     if (flight && view) updateView(view.label, view.manifest, view.percent);
     else updateView("Checking for updates…");
     let result;
@@ -319,25 +368,17 @@ async function play(go) {
         if (ctx.state !== "title") return close();
         if (["up to date", "bundled copy is newer", "paused"].includes(result) || (result === "revert" && cur.id === "builtin")) return enter(false);
         if (result === "downloaded" || result === "already downloaded" || result === "revert") {
+            waiting = false; clearTimeout(stall);
+            hint.style.display = "none";
             buttons.replaceChildren();
             updateView("Starting updated game…", view.manifest, 100);
+            // (the page reloads into the other copy; if it somehow doesn't, this box must not be the last thing she sees)
+            stall = setTimeout(() => choices("switch"), OTA.switchMs);
             if (result === "revert") { await U().reset({ toLastSuccessful: false }); return; }
             if (await installPending()) return;
         }
     } catch (_) { /* keep the installed copy playable */ }
-    if (panel !== ui) return;
-    bar.style.display = "none";
-    label.textContent = ({
-        "waiting for Wi-Fi": "Connect to Wi-Fi to download this update.",
-        "needs a newer app": "Update the app in the App Store to play online.",
-        "too big": "This update needs a newer App Store build.",
-        "known bad": "This update couldn't start. Your previous game is safe.",
-        offline: "Can't reach the update server."
-    })[result] || "Couldn't finish the update.";
-    buttons.replaceChildren();
-    button("Retry", () => { close(); play(go); });
-    button("Play solo", () => enter(true));
-    button("Back", close);
+    choices(result);
 }
 if (isNative() && U()) {
     launched = launch().catch(e => note("launch: " + (e && e.message || e)));

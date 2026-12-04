@@ -337,6 +337,22 @@ module.exports = {
       await t.page.route(offline, r => r.abort("internetdisconnected"));
       await open("https://raw.githubusercontent.com/yehudab10/lulu-game/ota/stable.json", "ota: offline first launch boots to the title");
       t.check("ota: offline, the check fails quietly", await g(`ctx.native.ota.check()`) === "offline");
+      // ▶ PLAY with no internet is never a dead end, and a controller answers the box (the title behind it stays put)
+      await t.tap(0);
+      await t.until(`document.querySelectorAll("dialog button").length === 3`, "ota: no internet → PLAY offers Retry / Play solo / Back", 30000);
+      await t.frames(3);
+      t.check("ota: …starting on Play solo, with what it means", await t.L(`document.querySelector("dialog button.focus")?.textContent === "Play solo" && /no other players/.test(document.querySelector("dialog small").textContent)`));
+      await t.tap(15);
+      t.check("ota: a controller moves inside the box, not the title behind it", await t.L(`document.querySelector("dialog button.focus")?.textContent === "Back" && document.querySelector("#screenCard .focus")?.id === "play"`),
+        await t.L(`(document.querySelector("dialog button.focus")?.textContent || "none") + " / " + (document.querySelector("#screenCard .focus")?.id || "none")`));
+      await t.tap(1); await t.frames(3);
+      t.check("ota: ○ closes the box, still on the title", await t.L(`!document.querySelector("dialog") && __lulu3d.state === "title"`));
+      await t.key("Enter");
+      await t.until(`document.querySelectorAll("dialog button").length === 3`, "ota: the keyboard opens it too", 30000);
+      await t.frames(3);
+      await t.key("Enter");
+      await t.until(`__lulu3d.state !== "title"`, "ota: Play solo starts the game", 60000);
+      t.check("ota: …solo: online play is off for this run", await g(`ctx.native.ota.solo === true`) && await t.L(`!document.querySelector("dialog")`));
       await t.page.unroute(offline);
 
       // an app built from a newer commit than stable never goes BACK to the older copy
@@ -344,11 +360,13 @@ module.exports = {
       t.check("ota: an older stable than the app's own copy is ignored", await g(`ctx.native.ota.check()`) === "bundled copy is newer");
 
       // a new copy: downloaded in the background, only the changed file, NOT switched under the running game
-      await open("/www-ota-test/next.json", "ota: launches the bundled copy");
+      await open("/www-ota-test/next.json&otaSolo=3000", "ota: launches the bundled copy");
+      t.check("ota: back online, the next PLAY is no longer solo", await g(`ctx.native.ota.solo === false`));
       await t.L('(window.__holdDownload = true, window.__transfer = __lulu3d.ctx.native.ota.check(), true)');
       await t.until('!!window.__releaseDownload', "ota: transfer begins");
       await t.L('document.getElementById("play").click()');
       t.check("ota: Play shows live progress and incoming notes", await t.L('document.querySelector("dialog progress")?.value === 41 && document.querySelector("dialog").textContent.includes("A new road!")'));
+      await t.until(`document.querySelectorAll("dialog button").length === 2 && /solo/i.test(document.querySelectorAll("dialog button")[1].textContent)`, "ota: a download that stops moving offers Play solo (never a dead end)", 20000);
       await t.L('(document.querySelector("dialog button").click(), window.__releaseDownload())');
       t.check("ota: a new copy downloads", await t.L('window.__transfer') === "downloaded", await g(`ctx.native.ota.debug.state.log.slice(-2).join(" | ")`));
       t.check("ota: only the changed file came down (the rest reused from the app)", (await otaLog()).includes("fetched:1"), (await otaLog()).join(","));

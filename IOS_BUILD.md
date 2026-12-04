@@ -255,6 +255,12 @@ from the server and activated on Play, so the app follows the website without an
    - Title Play waits for any active check or checks stable immediately. It shows download progress and
      recent public notes from that commit, then calls set() and continues Play after the new copy confirms
      readiness. Failed checks offer Retry or solo play. Background downloads never interrupt a run.
+     **The box is never a dead end:** a check or a download that stops moving for 10 s (`OTA.soloAfterMs` — a
+     slow connection, a stalled transfer) adds **Play solo** next to Back (the download carries on behind the
+     game and is switched in at the next Play); a switch that hasn't reloaded the page after 15 s
+     (`OTA.switchMs`) ends in the same Retry / Play solo / Back. Solo = no online play until a Play that finds
+     the game up to date. A controller and the keyboard answer the box through the menu's own input
+     (`hud.js › setModal`): the title behind it never moves.
    - The new copy calls **`notifyAppReady()`** when it reaches its first screen. If it doesn't within **40 s**
      (`appReadyTimeout`), the plugin's **native** timer throws it away and goes back to the last good copy;
      `ota.js` remembers that version as bad and never tries it again. The **bundled copy** is always the last
