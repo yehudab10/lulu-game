@@ -51,6 +51,8 @@ function dailyUsed() {
     return S.daily.used;
 }
 
+/** 🌍 tests: how many shared beats fired (ci/sharedrooms). */
+export const SHARE_STATS = { beats: 0, said: [], fired: [] };
 /** Run fn with Math.random seeded from `key` (a string) — the same dice on every screen. */
 function withSeed(key, fn) {
     let h = 2166136261;
@@ -60,6 +62,22 @@ function withSeed(key, fn) {
     Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     try { return fn(); } finally { Math.random = orig; }
 }
+// ── 🌍 ONE ROOM FOR EVERYONE (ci/sharedrooms; the owner: "everything should be the same for everyone and friends") ──
+// A public room entered online gets a shareKey (its def id + its instance — together/rooms.js says which copies are the same
+// room). Its people's ambient life then runs on the WORLD clock: every repeating rt.every() timer fires on the same beat on
+// every screen and rolls the same dice (who speaks, which line, where she walks); rooms' own tick code asks rt.beat /
+// rt.seeded for the same. Nothing is sent. A timer can stay hers with { mine: true }.
+let shareInst = null;
+/** together/rooms.js: which instance of a shared room this is (id → string), or null when the room isn't shared. */
+export function setShareInst(fn) { shareInst = fn; }
+/** The shared clock (ms) — the world clock online, the party clock in a 🎉 party — or null (offline: local timers). */
+export function roomClock() {
+    const WS = ctx.mp && ctx.mp.worldSky;
+    if (WS && WS.on() && ctx.worldClock) return ctx.worldClock.now();
+    if (ctx.party && ctx.party.active && ctx.party.synced) return ctx.party.clock();
+    return null;
+}
+const h01 = key => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
 export const GOLD = ["#FFD700", "#FFE082", "#FFF59D", "#FFB300"];
 export const CONFETTI = ["#FF4081", "#40C4FF", "#FFD740", "#7C4DFF", "#69F0AE"];
 export const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -404,6 +422,10 @@ export class Room {
         const WS = ctx.mp && ctx.mp.worldSky, seedKey = WS && WS.on() && ctx.worldClock ? `${def.id || def.name || def.title}|${Math.floor(ctx.worldClock.now() / 600000)}` : null;
         this.cardPending = true;      // (lines said while the room builds wait for its title card too — bubble())
         if (seedKey) withSeed(seedKey, () => def.build(this)); else def.build(this);
+        // (houses — "home", Ima's — are the houses agent's: homes/sharedVisit.js shares their residents among friends; a def can opt
+        //  out with sharedLife: false)
+        { const inst = shareInst ? shareInst(def.id) : null, mine = def.id === "home" || def.id === "luluHome" || def.id === "realestateHouse" || def.sharedLife === false;
+          this.shareKey = !mine && (seedKey || inst != null) ? `${def.id || def.name}|${inst == null ? "" : inst}` : null; }
         // a door hotspot for every interior
         if (this.spots.door && !this.hots.some(h => h.id === "door")) {
             this.hot({ id: "door", spot: "door", r: 1.5, label: `🚪 Leave ${def.short || def.name}`, action: rt => rt.leave() });
@@ -514,8 +536,9 @@ export class Room {
     }
 
     /** Repeating ambient timer: fn(rt) every rand(min,max) s. gate=true → only when ctx.enabled("interiors"). */
-    every(min, max, fn, { gate = true, first = null } = {}) {
-        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max) });
+    every(min, max, fn, { gate = true, first = null, mine = false } = {}) {
+        // (mine: true — a moment that's only hers, e.g. a line aimed at her; everything else is the room's, shared online)
+        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max), idx: (this.everyN = (this.everyN | 0) + 1), mine });
     }
 
     say(who, text, opts = {}) {
@@ -575,6 +598,7 @@ export class Room {
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
         const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
+        if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60)]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
         this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : opts);
     }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
@@ -588,6 +612,13 @@ export class Room {
         return new Promise(res => { this.mode = Object.assign({ done: res }, mode); if (mode.start) mode.start(this); });
     }
     wait(secs) { return new Promise(res => this.timers.push({ once: true, t: secs, fn: res, gate: false })); }
+    /** 🌍 Is this room's life on the shared clock right now (a public room, online)? */
+    get shared() { return !!this.shareKey && roomClock() != null; }
+    /** 🌍 The beat number of `key` every `every` s on the shared clock (the same on every screen) — or null (not shared:
+     *  the room's own timing). Rooms' tick code: act when it changes. */
+    beat(key, every) { const T = this.shareKey ? roomClock() : null; return T == null ? null : Math.floor((T / 1000 + h01(this.shareKey + "#" + key) * every) / every); }
+    /** 🌍 fn() with Math.random seeded from this room + key on every screen (synchronous code only) — or plain fn(). */
+    seeded(key, fn) { return this.shareKey && roomClock() != null ? withSeed(this.shareKey + "|" + key, fn) : fn(); }
 
     // ── leaving ──
     async askLeave() {
@@ -703,17 +734,32 @@ export class Room {
         const L = this.lulu.obj.position;
         for (const q of this.people) {
             const talking = this.talker === q && ctx.dialogOpen;
-            const pose = Object.assign({}, q.pose, talking ? { talk: true } : null);
-            if (q.faceLulu && !q.pose.sit && !q.pose.lie && (talking || (this.active && this.active.who === q.id))) q.p.face(L.x, L.z, dt, 5);
+            // 🌍 another player in this room is talking to / being served by this person (together/rooms.js › rx): turned to
+            //    her and talking for a few seconds, on this screen too
+            const other = q.rxT > 0 && !talking ? (q.rxT -= dt, true) : false;
+            const pose = Object.assign({}, q.pose, talking || other ? { talk: true } : null);
+            if (other && q.rxAt && q.rxAt.position && !q.pose.sit && !q.pose.lie) q.p.face(q.rxAt.position.x, q.rxAt.position.z, dt, 5);
+            else if (q.faceLulu && !q.pose.sit && !q.pose.lie && (talking || (this.active && this.active.who === q.id))) q.p.face(L.x, L.z, dt, 5);
             q.p.update(dt, pose);
             if (q.stool && pose.sit) for (const k of ["Leg_L", "Leg_R"]) if (q.p.limbs[k]) q.p.limbs[k].rotateX(0.75);   // feet dangle off a bar stool
             if (q.post) q.post(q.p, dt, this.t, this);
         }
         if (this.def.tick) this.def.tick(this, dt);
         if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
-        // timers
+        // timers (🌍 a shared room's repeating ones on the world clock's beat, with the room's dice — see roomClock)
+        const RC = this.shareKey ? roomClock() : null;
         for (let i = this.timers.length - 1; i >= 0; i--) {
             const tm = this.timers[i];
+            if (RC != null && !tm.once && !tm.mine && tm.max > 0) {
+                const per = Math.max(0.5, (tm.min + tm.max) / 2), ph = tm.ph != null ? tm.ph : (tm.ph = h01(this.shareKey + "#" + tm.idx) * per);
+                const n = Math.floor((RC / 1000 + ph) / per);
+                if (tm.n == null || n < tm.n) { tm.n = n; continue; }        // (walked in mid-beat: the next beat, with everyone)
+                if (n === tm.n) continue;
+                tm.n = n;
+                if (!tm.gate || ctx.enabled("interiors")) { try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); } catch (e) { console.error("[interiors timer]", e); } }
+                SHARE_STATS.beats++; SHARE_STATS.fired.push(tm.idx + ":" + n); if (SHARE_STATS.fired.length > 80) SHARE_STATS.fired.shift();
+                continue;
+            }
             tm.t -= dt;
             if (tm.t > 0) continue;
             if (tm.once) { this.timers.splice(i, 1); tm.fn(); continue; }
@@ -744,6 +790,8 @@ export class Room {
         const who = h.who && this.byId[h.who];
         const tx = who ? who.p.obj.position.x : h.x, tz = who ? who.p.obj.position.z : h.z;
         this.faceTo = { x: tx, z: tz };
+        // (🌍 a shared room: the others in it see that person turn to her and talk — together/rooms.js sends one event)
+        if (who && this.shareKey) emit("interiors:served", { rt: this, who: h.who, hot: h.id });
         Promise.resolve().then(() => h.action(this, h)).catch(e => console.error("[interiors action]", e)).finally(() => {
             this.busy = false; this.active = null; this.faceTo = null;
         });
