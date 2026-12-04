@@ -2197,9 +2197,16 @@ of the coins she walked in with (walked in with ≥ 40) → once a visit, a paro
 (no extra pop-up). No casino-only prizes; the 📺 rewarded ad only ever exists on the game-over card (never in here). **The 18+
 switch** (`ctx.adult`, core/ctx.js): off (the iPhone app until an 18+ build is approved — STORE_LISTING.md › 5b) → the building
 stands with a CLOSED FOR RENOVATIONS banner, its ✋ only says so, no bets, no pin, no note. Dina's mode: no building at all.
-**Next landings:** blackjack (+ Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
+**🃏 Blackjack** (`blackjack.js`, landing 2): Dovi's table at the back (the other tables stay roped off). An endless shoe (every
+card drawn fresh: nothing to count), NO hole card (the dealer's second card is drawn after Lulu is done — so a 💾 save code made
+mid-hand holds nothing to peek at), S17, 3 : 2, double on any two, no split / insurance, a dealer blackjack takes every bet on
+the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). DEAL = `purse.take` (the bet first), DOUBLE = a
+second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
+a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
+once. Test `casinobj`.
+**Next landings:** the host (Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
 `ci/hotel` has it — until then he just promises it), roulette (ONE wheel on the world clock for the room), craps, a poker room
-for friends, 2–3 parody games. Test `casino`; pictures `3d/docs/qa/casino-*`.
+for friends, 2–3 parody games. Tests `casino`, `casinobj`; pictures `3d/docs/qa/casino-*`.
 
 **City hall (cityhall, ci/cityhall — roadmap 17: "a town that governs (badly)"):** 🏛️ the owner: "Taxes. Banks. Annoying
 government regulation. Mayor. Protests… more corruption. More immersion." `features/cityhall/`, landed in stages.

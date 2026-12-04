@@ -127,7 +127,7 @@ export async function playSlots(rt, id) {
             if (r2.leaving) c.done = true;
             return c.done && !c.r;
         },
-        stop() { if (c.r) { collect(c.r); c.r = null; } },
+        stop() { if (c.r) { collect(c.r); c.r = null; } if (H.screenOpen() && H.screenCard().querySelector(".cz")) H.hideScreen(); },
     });
     if (c.r) { collect(c.r); c.r = null; }          // (left mid-spin: the outcome stands, the win is paid)
     if (H.screenOpen() && H.screenCard().querySelector(".cz")) H.hideScreen();
