@@ -280,7 +280,9 @@ module.exports = {
     await g(`(() => { const F = ctx.foot.debug.F; ctx.traffic.cars.filter(c => !c.data.footStub).forEach(c => ctx.traffic.remove(c));
       const c = ctx.traffic.add("sedan", F.s + 9, 5.25, 1, 0); c.want = 0; c.base = 0; window.__v2 = c;
       const p = ctx.world.road.point(c.s + 0.1, 5.25 - 1.6, {}); F.pos.set(p.x, 0, p.z);
-      const u = ${D}.spawnPatrol({ fast: true, oncoming: false }), q = ctx.world.road.point(c.s + 22, 1.75, {});
+      // (the witness parked at the kerb up the block — in the parking lane, out of the traffic: stood dead still in a travel
+      //  lane, a car rear-ended him on a slow machine before the jack was done, and a crashed cop sees nothing — 3 in 6 under load)
+      const u = ${D}.spawnPatrol({ fast: true, oncoming: false }), q = ctx.world.road.point(c.s + 22, 5.25, {});
       Object.assign(u.car, { free: true, ai: () => {}, x: q.x, z: q.z, h: q.h, speed: 0 }); window.__wit = u; return true; })()`);
     await t.frames(3);
     t.check("a cop in plain view can see the jack (ctx.law.copSees)", await g(`ctx.law.copSees(window.__v2.x, window.__v2.z, 45)`));
