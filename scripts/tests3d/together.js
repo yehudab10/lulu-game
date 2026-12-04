@@ -197,6 +197,11 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
     if (okSaid) {
       let sa = null, sb = null;
       for (let k = 0; k < 12; k++) { sa = await g(said); sb = await A.game(said); if (sa && sb && sa.n === sb.n) break; await Hp.frames(20); }
+      if (process.env.TOGETHER_SHOTS) {        // (a two-screen picture: both shot the moment a new line is said)
+        const n0 = (await g(said)).n;
+        await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
+        await Promise.all([Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" }), A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" })]);
+      }
       t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
     } else t.check("the house's chatter is shared", false, "nobody chatted (a scene with no ambient lines?)");
     // …and who has seen her: a resident the host's screen has in alarm shows "!" on the guest's screen too
