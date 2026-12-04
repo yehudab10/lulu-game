@@ -277,10 +277,9 @@ module.exports = {
 
     // ── 9. a carjack a cop actually SEES (close, in plain view): that cop gives chase on the spot ──
     await g(`(${D}.L.hold = 0, ${D}.L.grace = 0, true)`);
-    // (her empty car from the bail-out above is still rolling: wait for it to stop — left to roll, it ran into the witness
+    // (her empty car from the bail-out above may still be rolling: stop it — left to roll, it ran into the witness
     //  ("💥 Your empty car found a friend!"), a crashed cop sees nothing, and the check failed 2 in 7 even on a quiet machine)
-    if (!await t.until(`!ctx.traffic.cars.some(c => c.data && c.data.streetsCoast)`, "her empty car rolls to a stop", 30000))
-      await g(`(ctx.traffic.cars.filter(c => c.data && c.data.streetsCoast).forEach(c => { c.ai = () => { c.speed = 0; }; c.speed = 0; c.data.streetsCoast = false; }), true)`);
+    await g(`(ctx.traffic.cars.filter(c => c.data && c.data.streetsCoast).forEach(c => { c.ai = () => { c.speed = 0; }; c.speed = 0; c.data.streetsCoast = false; }), true)`);
     await g(`(() => { const F = ctx.foot.debug.F; ctx.traffic.cars.filter(c => !c.data.footStub).forEach(c => ctx.traffic.remove(c));
       const c = ctx.traffic.add("sedan", F.s + 9, 5.25, 1, 0); c.want = 0; c.base = 0; window.__v2 = c;
       const p = ctx.world.road.point(c.s + 0.1, 5.25 - 1.6, {}); F.pos.set(p.x, 0, p.z);
