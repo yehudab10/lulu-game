@@ -209,7 +209,10 @@ export function hudTick() {
     let h = "";
     if (MP.connected && (riderCount() > 1 || !inEveryone())) {   // (alone in EVERYONE: no chip — nothing to nag about)
         const n = riderCount();
-        h += `<div class="mpc riders${MP.chipPulse > 0.3 ? " pulse" : ""}">🌐 ${n} ${n === 1 ? "rider" : "riders"}</div>`;
+        // (the rider count is a DRIVING chip: on foot it sat on top of name tags and speech in the street, and inside a
+        //  room it sat on the room's title sign — owner's clutter rule, 2026-12-04)
+        if (ctx.state === "playing" && !(ctx.foot && ctx.foot.active))
+            h += `<div class="mpc riders${MP.chipPulse > 0.3 ? " pulse" : ""}">🌐 ${n} ${n === 1 ? "rider" : "riders"}</div>`;
         if (MP.convoy.active) h += `<div class="mpc convoy">🚗🚗 ×1.5</div>`;
         if (MP.draft.active) h += `<div class="mpc draft">💨 SLIPSTREAM</div>`;
         const T = MP.tag;
