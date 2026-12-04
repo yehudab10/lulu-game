@@ -3,6 +3,9 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-04 — 🏅 Name badges are live: a teal QA pill for usernames with "Shloim" in them, a gold ADMIN pill for
+  "Yehuda" — over the car / the player, in the friends list, on her own name card. Tied to the username (client
+  only): claim "Yehuda" in the game. Tests green (badges, accounts, friends, party, multiplayer world).
 - 2026-12-04 21:25 UTC — Three builders running: reasons to go places and own a home (`ci/perks`), house types
   (`ci/housetypes`), lottery tickets (`ci/lottery`). The name badges are built and being tested (`ci/badges`). The
   second wave's briefs (shops, the roll, animation) are in `3d/docs/next/WAVE2.md`. An hourly check-in restarts
