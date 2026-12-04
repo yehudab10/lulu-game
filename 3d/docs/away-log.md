@@ -1,3 +1,25 @@
+# While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
+
+More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
+animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
+
+- 2026-12-04 — ✨ A reason to own a home (and to visit the bar and JFK): sleep in your own bed (the next crash is
+  free), eat at home (lost hearts come back), a 12-thing stash, and the cops give up if you get home before they catch
+  you. Sol at the bar sells tips, a round makes everyone friendlier (10% off in shops), and there's darts. At JFK:
+  duty-free espresso and sunglasses, a ticket to "lay low" in Boca, and parking that never gets towed. Your boosts show
+  as small emojis next to your coins and in 📱 Messages › ✨ Boosts.
+
+- 2026-12-04 — 🏅 Name badges are live: a teal QA pill for usernames with "Shloim" in them, a gold ADMIN pill for
+  "Yehuda" — over the car / the player, in the friends list, on her own name card. Tied to the username (client
+  only): claim "Yehuda" in the game. Tests green (badges, accounts, friends, party, multiplayer world).
+- 2026-12-04 21:25 UTC — Three builders running: reasons to go places and own a home (`ci/perks`), house types
+  (`ci/housetypes`), lottery tickets (`ci/lottery`). The name badges are built and being tested (`ci/badges`). The
+  second wave's briefs (shops, the roll, animation) are in `3d/docs/next/WAVE2.md`. An hourly check-in restarts
+  anything a usage limit stops.
+- 2026-12-04 21:15 UTC — Started.
+
+---
+
 # While you were away (Shabbos, 2026-11-27 → 11-28)
 
 A fix sweep, not new features: bugs, logic flaws, inconsistencies and rough edges found by playing the game and reading
