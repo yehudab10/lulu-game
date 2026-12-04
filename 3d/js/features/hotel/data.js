@@ -83,6 +83,7 @@ Object.assign(LINES, {
     morning: ["*stretches* Good MORNING, JFK!", "I slept like a kugel. Dense. Wonderful."],
     rsMenu: "Room service, this is Manny! What can I bring you?",
     rsDone: "Room service! *knocks* …it's on the cart, enjoy!",
+    checkout: ["Good morning, JFK! Back to real life.", "Checked out. My robe misses me already.", "Okay. Real world. I can do this."],
     rsMax: "Manny says the kitchen's taking a nap. Like you should.",
 });
 export const ROOM_SERVICE = [

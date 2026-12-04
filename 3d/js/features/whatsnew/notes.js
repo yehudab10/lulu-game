@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
+    { id: "tka-rooms", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Stay the night at the TKA", where: "jfk:hotel",
+        text: "Book a room at the front desk, ride the red tube up, put on the robe, call room service, and wake up at JFK." },
     { id: "tka-hotel", date: "2026-12-04", kind: "big", emoji: "🛎️", title: "A swoopy hotel at JFK", where: "jfk:hotel",
         text: "The TKA Hotel opened by Terminal 4½: sink into the red lounge, watch the flip board clatter, and spot a first date or two." },
     { id: "calm-phone", date: "2026-12-04", kind: "small", emoji: "📵", title: "A quieter phone",

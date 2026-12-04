@@ -15,7 +15,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { models, findNodes } from "../../models.js";
 import { defineInterior, pick, pool, current } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { buildRoom, roomHots, roomTick, goRoom } from "./room.js";
+import { buildRoom, roomHots, roomTick, goRoom, wakeUp } from "./room.js";
 import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, DATES, SHADCHAN, MOTHER } from "./data.js";
 
 const W = 26, ZB = -12, ZF = 10, CEIL = 7.0;
@@ -276,6 +276,8 @@ function build(rt) {
     useThings(rt);
     hots(rt);
     life(rt);
+    // 🌅 a day that starts at the hotel (wake.js): she's in her room, it's morning
+    if (rt.opts && rt.opts.wake) wakeUp(rt);
 }
 
 /** ✋ to sit: the banquettes + the bar stools (features/usables: one ✋, her pose, friends see her sit). */

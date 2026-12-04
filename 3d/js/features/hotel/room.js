@@ -109,7 +109,7 @@ function robe(rt, on) {
 }
 
 /** The tube: lobby → her room, a soft cut. */
-export function goRoom(rt) {
+export function goRoom(rt, { cut = true } = {}) {
     const D = rt.data;
     if (D.inRoom || rt.disposed) return false;
     const st = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null;
@@ -124,7 +124,7 @@ export function goRoom(rt) {
         if (st.robe) robe(rt, true);
         rt.updateCamera(0, true);
     };
-    dissolve(swap);
+    if (cut) dissolve(swap);
     if (!D.inRoom) swap();         // (no renderer / skipping: dissolve calls swap anyway — this is a guard)
     emit("hotel:room", { room: st.room, suite: !!st.suite });
     rt.timers.push({ once: true, t: 0.9, gate: false, fn: () => { if (!rt.disposed && D.inRoom) rt.bubble(pick(LINES.room), rt.lulu.obj, 2.8); } });
@@ -235,4 +235,20 @@ async function sleep(rt) {
     rt.busy = false;
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LINES.morning), rt.lulu.obj, 2.8); } });
     rt.timers.push({ once: true, t: 4.2, gate: false, fn: () => { if (!rt.disposed && D.inRoom) { bellhop(rt); rt.bubble("Breakfast! Compliments of the TKA. *bows*", D.manny.p.obj, 2.8); } } });
+}
+
+/** 🌅 Her day starts here (wake.js): the lobby builds with her already in her room, in the morning — sunrise in the window,
+ *  her line, Manny with breakfast. */
+export function wakeUp(rt) {
+    const D = rt.data;
+    D.morning = true;
+    if (D.view) D.view.redraw(0);
+    goRoom(rt, { cut: false });
+    rt.lulu.obj.position.set(BED.x + 1.5, 0, BED.z + 0.9);
+    rt.lulu.obj.rotation.y = -Math.PI / 2;
+    if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = -Math.PI / 2;
+    rt.updateCamera(0, true);
+    rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LINES.morning), rt.lulu.obj, 2.8); } });
+    rt.timers.push({ once: true, t: 4.0, gate: false, fn: () => { if (!rt.disposed && D.inRoom) { bellhop(rt); rt.bubble("Good morning! Breakfast, compliments of the TKA. *bows*", D.manny.p.obj, 2.8); } } });
+    emit("hotel:wake", {});
 }

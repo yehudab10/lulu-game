@@ -28,6 +28,7 @@ import { AT, HEAD, NAME, LINES } from "./data.js";
 import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
 import { LOBBY_DEF } from "./lounge.js";
 import { makeStays, deskTalk } from "./stay.js";
+import { installWake, WAKE } from "./wake.js";
 
 const Q = new URLSearchParams(location.search);
 /** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
@@ -144,20 +145,32 @@ function doorPos() {
     const d = H_.F.dir(0, -1, {}), nx = d.x, nz = d.z;
     return { x: H_.door.x, z: H_.door.z, nx, nz, ux: nz, uz: -nx };
 }
-export function enter() {
+export function enter({ wake = false } = {}) {
     if (!H_.door || !ctx.interiors.hotelLobby) return false;
     const at = { x: H_.door.x, z: H_.door.z };
     SAVE.visits++; saveSoon();
-    emit("hotel:enter", {});
+    emit("hotel:enter", { wake });
     emit("stat", { id: "hotelVisits", n: 1 });
     emit("stat", { id: "footInteriors", n: 1 });
-    return ctx.interiors.hotelLobby.enter({ from: "foot", exit: () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; } });
+    // out again: back on foot on the carpet (a wake-up morning has no walk to resume — she starts one, her car at the kerb)
+    const exit = wake
+        ? () => {
+            const d = H_.F.dir(0, -1, {}), face = Math.atan2(d.x, d.z);
+            ctx.foot.start("droveOff", { at, noIntro: true, line: pick(LINES.checkout), face });
+            if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = face;
+            H_.outAt = at; H_.outT = ctx.time + 8;
+        }
+        : () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; };
+    return ctx.interiors.hotelLobby.enter({ from: wake ? "hotel" : "foot", wake, exit });
 }
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "🛎️ GO INTO THE TKA HOTEL", act: () => enter() });
     // 📍 on the 📱 Map with JFK's places
     if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "by Terminal 4½ · the sunken lounge", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
 });
+
+// 🌅 her day can start here after a night in her room (wake.js)
+installWake({ stays, build: () => { if (!wanted()) return false; build(); H_.door = world(HEAD.door.x, HEAD.door.z); return true; }, enter, dina: dinaMode });
 
 // ── 🎁 comps (the casino's hand-off, ci/casino): a stay the casino gives away. Stored; landing 2 (rooms + stays) spends them. ──
 function comp({ nights = 1, suite = false, from = "casino" } = {}) {
@@ -187,7 +200,7 @@ ctx.hotel = {
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, stays,
+        H: H_, SAVE, OPEN, LOBBY_DEF, stays, WAKE,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         perf() { if (!H_.group) return null; let calls = 0, tris = 0; H_.group.traverse(o => { if (o.isMesh && o.visible) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris), ms: +H_.ms.toFixed(1) }; },
