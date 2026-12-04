@@ -15,5 +15,15 @@
    SLIP shortcuts (town data `ducks: [...]`, a low gap in a fence / under a barrier arm, both ways; only a roll gets through).
 4. Test `scripts/tests3d/roll2.js` (each use changes the outcome; the label only when true; no speed exploit).
 
+## Landed (batch 1, 2026-12-04)
+DODGE a car (+ the cop's grab label) · TUMBLE (a hard landing > 10.5 m/s down now stumbles unless she rolls) · HIDE from a
+chasing cop behind cover (outdoors: trees, walls, houses, parked cars) · the chain · the breath / out-of-breath slide.
+Tests: `roll2` (each use changes the outcome, labels only when true, 100 m exploit), `movetouch` (the touch label).
+
 ## Left
-- (filled as I go)
+- 🕳️ DUCK / SLIP shortcuts: dropped for now — town colliders are a grid near her (`T.near`), and a real through-block
+  passage needs a geometry pass per block (probe: N–S lines between avenues, find side-yard gaps, add a fence-with-a-gap
+  whose colliders carry `duck: true` and have moves' `pushStatic` skip those during a roll). The USES table takes one row.
+- HIDE indoors (under a table in a stranger's house): wait for ci/housetypes; hook homes' view cone generically.
+- Pre-existing on main (not this branch): `roll.js` › "the keyboard's C rolls too" + "right beside him he notices" fail
+  on origin/main be72271d too (the in-house sneak roll — homes).
