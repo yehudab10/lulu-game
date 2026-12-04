@@ -637,6 +637,28 @@ export class Room {
         fn();
         return true;
     }
+    /** 🌍 Where someone who walks a fixed route is RIGHT NOW on the shared clock: path = [[x, z], …] walked at `speed` m/s,
+     *  `wait` s at each point, back and forth (loop: false) or round (loop: true), offset by a phase from `key` — a pure
+     *  function of the world clock, so every screen (and anyone walking in later) sees them at the same spot. → { x, z, h,
+     *  moving } (h: the heading they walk along), or null when the room isn't shared (the room's own walk code then). */
+    pathAt(key, path, { speed = 1, wait = 1.2, loop = false } = {}, out = {}) {
+        const T = this.shareKey ? roomClock() : null;
+        if (T == null || !path || path.length < 2) return null;
+        const pts = loop ? path.concat([path[0]]) : path.concat(path.slice(0, -1).reverse());
+        let total = 0;
+        const legs = [];
+        for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); legs.push({ a, b, len, t: len / Math.max(0.1, speed) }); total += wait + len / Math.max(0.1, speed); }
+        if (total <= 0) return null;
+        let u = ((T / 1000 + h01(this.shareKey + "#path:" + key) * total) % total + total) % total;
+        for (const L of legs) {
+            if (u < wait) { out.x = L.a[0]; out.z = L.a[1]; out.h = Math.atan2(L.b[0] - L.a[0], L.b[1] - L.a[1]); out.moving = false; return out; }
+            u -= wait;
+            if (u < L.t) { const f = L.t > 0 ? u / L.t : 1; out.x = L.a[0] + (L.b[0] - L.a[0]) * f; out.z = L.a[1] + (L.b[1] - L.a[1]) * f; out.h = Math.atan2(L.b[0] - L.a[0], L.b[1] - L.a[1]); out.moving = true; return out; }
+            u -= L.t;
+        }
+        const e = pts[pts.length - 1]; out.x = e[0]; out.z = e[1]; out.h = 0; out.moving = false;
+        return out;
+    }
     /** 🌍 fn() with Math.random seeded from this room + key on every screen (synchronous code only) — or plain fn(). */
     seeded(key, fn) { return this.shareKey && roomClock() != null ? withSeed(this.shareKey + "|" + key, fn) : fn(); }
 

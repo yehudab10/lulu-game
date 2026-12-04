@@ -9,7 +9,7 @@ const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.
 let relay = null;
 const PORT = 31000 + ((process.pid + 13) % 20000);
 const URL = `ws://127.0.0.1:${PORT}`;
-const Q = url => `&enable=multiplayer,interiors,foot,together,party,atmos&mpurl=${encodeURIComponent(url)}`;
+const Q = url => `&enable=multiplayer,interiors,foot,together,party,atmos,airport&mpurl=${encodeURIComponent(url)}`;
 const S = `ctx.mp._debug`;
 const RT = `import("./js/features/interiors/engine.js")`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -108,4 +108,17 @@ async function body(t, pages) {
   t.check("🏠 no room bubble ever covers the corner HUD (hearts / coins, ❚❚, 📱) on either screen", overlaps.length === 0, JSON.stringify(overlaps.slice(0, 5)));
   await t.shot("sharedrooms-A");
   await B.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "sharedrooms-B.png") }).catch(() => { });
+
+  // ── WALKERS: JFK's hall — everyone walking a route (the suitcase laps, the family, the guard's beat) is where the WORLD
+  //    clock says on every screen: the same start along the route (u0) for each walker on both screens, the same spot now ──
+  for (const P of [A, B]) await P.game(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
+  for (const P of [A, B]) await P.until(`__lulu3d.state !== "interior"`, `${P.label}: out of the bar`, 30000);
+  for (const P of [A, B]) await P.game(`(ctx.airport.debug.enterTerminal(), true)`);
+  for (const P of [A, B]) if (!await P.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "terminal" && window.__interiors.room.ready`, `${P.label}: inside the terminal`, 120000)) return;
+  await A.frames(30); await B.frames(30);
+  const WK = `(() => { const C = window.__interiors.room.data.crowd; return C.agents.filter(a => a.path && a.u0 != null).map(a => +(((a.u0 % 1000) + 1000) % 1000).toFixed(2)); })()`;
+  const wA = await g(WK), wB = await B.game(WK);
+  const same = wA.length >= 4 && wA.length === wB.length && wA.every((u, i) => Math.abs(u - wB[i]) < 0.05);
+  console.log(`   WALKERS: A ${JSON.stringify(wA.slice(0, 6))} · B ${JSON.stringify(wB.slice(0, 6))}`);
+  t.check("🏠 JFK's walkers are on the world clock: each one at the same point of her route on both screens", same, JSON.stringify({ wA, wB }));
 }

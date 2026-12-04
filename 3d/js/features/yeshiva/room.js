@@ -23,6 +23,7 @@ import { defineInterior, pick, pool } from "../interiors/engine.js";
 import * as D from "./data.js";
 import { buildCrowd, crowdUpdate, inView } from "./crowd.js";
 import * as HUM from "./hum.js";
+const PA = {};          // (🌍 rt.pathAt's answer, reused)
 
 export const X0 = -14, X1 = 14, ZF = 10, ZB = -50, CEIL = 6.2, ZARCH = -6, PLAT = { x: 0, z: -46.4 };
 // the dining wing (ci/yeshiva2): beyond the hall's left wall, x DX0…X0, z DZ0…DZ1; its doorway z DOOR0…DOOR1
@@ -569,6 +570,15 @@ function tick(rt, dt) {
                 const want = Math.atan2(o.position.x - F.x, o.position.z - F.z);
                 let dy = want - o.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
                 o.rotation.y += dy * Math.min(1, dt * 5); r.pose = {};
+            } else if (rt.shared && rt.pathAt(r.id, r.path0 || (r.path0 = r.path.map(p => p.slice())), { speed: r.speed || 1, wait: 1.55, loop: !!r.loop }, PA)) {
+                // 🌍 a shared room: where the world clock says this walker is on his route (the same spot on every screen);
+                //    eased there from wherever he stood — a snap when it's far (she just walked in)
+                r.froze = false;
+                const dx = PA.x - o.position.x, dz = PA.z - o.position.z, dd = Math.hypot(dx, dz);
+                if (dd > 3) { o.position.x = PA.x; o.position.z = PA.z; } else { const k = Math.min(1, dt * 6); o.position.x += dx * k; o.position.z += dz * k; }
+                let dy = PA.h - o.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+                if (PA.moving) o.rotation.y += dy * Math.min(1, dt * 6);
+                r.pose = PA.moving ? { walk: (r.speed || 1) * 1.1 } : {};
             } else {
                 r.froze = false;
                 const T = r.path[r.pi || 0], dx = T[0] - o.position.x, dz = T[1] - o.position.z, dd = Math.hypot(dx, dz);
