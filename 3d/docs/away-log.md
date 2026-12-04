@@ -3,6 +3,11 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-04 — 🎟️ Lottery tickets are live (web only — the iPhone app's machines say OUT OF ORDER): a lotto machine
+  beside both makolets and Midwood's Gas & Gossip. Four scratch-offs you really scratch with a finger, the stick or the
+  keys (2 · 5 · 20 · 50 coins), a Kvetch 5 quick pick drawn every night at 9 PM New York (the same numbers for everyone;
+  watch it in 📱 Messages › 🎟️), wins of 500+ claimed at City Hall's Taxes window minus a 10 % "fee". Every game keeps a
+  real cut (66–71 %, the draw 51 %). Tests green (lottery, core, platform, whatsnew, roomuse + the neighbours on CI).
 - 2026-12-04 — 🏅 Name badges are live: a teal QA pill for usernames with "Shloim" in them, a gold ADMIN pill for
   "Yehuda" — over the car / the player, in the friends list, on her own name card. Tied to the username (client
   only): claim "Yehuda" in the game. Tests green (badges, accounts, friends, party, multiplayer world).

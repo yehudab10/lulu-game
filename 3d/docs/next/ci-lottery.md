@@ -17,4 +17,7 @@
 8. Tests `scripts/tests3d/lottery.js`; rule 5 + STORE_LISTING 5b lines; batch 1 = scratch-offs, batch 2 = the draw + City Hall.
 
 ## Left
-- (building)
+- Landed in ONE landing (everything was built + tested together; a split would only have cost a second CI + smoke cycle).
+- The draw on the TVs (features/usables owns the TV screens — needs a public hook there; not done).
+- A third seller (the rest areas' pumps are drive-in only — no on-foot counter to put a machine by).
+- City Hall's Taxes window can be the "back in 5 minutes" one for an hour: a big win then waits (by design, a joke).
