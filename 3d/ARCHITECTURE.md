@@ -513,7 +513,17 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
 - **Rooms + JFK (step D, first part):** online a room's build — who's in it and where, the interiors engine's dice — runs on
   `Math.random` seeded by the room + a 10-minute slot of the world clock (`interiors/engine.js` `withSeed`): every player
   walking into the bar / the school / the hospital / the precinct / the beach / city hall's lobby / a courthouse / the
-  terminal sees the same people at the same spots; what happens after is each player's own. JFK's planes overhead run on
+  terminal sees the same people at the same spots. **And what happens after (ci/sharedrooms — ONE ROOM FOR EVERYONE):** a
+  public room entered online gets `rt.shareKey` (def id + together/rooms.js' instance, via `setShareInst`); every repeating
+  `rt.every` moment fires on the world clock's beat (every (min + max) / 2 s, a per-timer phase) with dice seeded by
+  (room, timer, beat) — the same line from the same person, the same kid running past, on every screen (`{ mine: true }`
+  keeps one personal); rooms' tick code uses `rt.moment(key, min, max, dt, fn)` (a countdown → a shared beat + seeded dice;
+  offline the old countdown), `rt.beat(key, every)`, `rt.seeded(key, fn)`, `rt.shared` — converted: the yeshiva's
+  chavrusas + vaper, city hall's ding, the bank guard's snore, the school's bell rush, the beach gull. What one player does to
+  a person (a hotspot with `who`) → the engine's `interiors:served` → together/rooms.js sends ONE room event `rx` {room,
+  instance, who} (≤ 1 / 2 s) → everyone else in that room sees that person turn to her (the player drawn nearest) and talk,
+  with a 💬; the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
+  homes/sharedVisit.js shares residents among friends. Test `sharedrooms`. JFK's planes overhead run on
   the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
   (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
   and the passengers walking out of arrivals to their greeters (18 s, seeded) follow the world clock too. Left local: the
@@ -1108,7 +1118,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.civic` | places | the civic buildings (precinct, courthouse, hospital, impound lot): `spot(kind)` (the door, world coords; `cx/cz` the model centre) · `here` · `names()` · `enter(kind)` (walk in) · `place` (where she's being taken: `{kind: law \| er, id, exitS, here}`) · `claim(kind)` · `tick()` · `ready()` · `walkOut({door, car, reason, impound, soft})` · `arrive({charges, sResume})` (the `placesArrive` beat) · `clear()` · `roadside` · `nearest(kind, lapM?)` (THE rule, ci/roadside) · `judgeLine()` · `debug.{impoundedCar(), STAY}`. ARCHITECTURE › Places, › Roadside places |
 | `ctx.crime` | crime | 🦹 town crimes (solo): `active` (in a town with the feature on) · `PAY` / `TUNE` (data.js — every cap and knob) · `paidToday(kind)` · `start(kind)` (`"cart"` beside the cart on foot · `"park"` stopped double-parked · `"air"` at the stand · `"herring"` at the kiddush table) · `corruption.{who(id), list(), evidence}` (for `ci/cityhall`: Malka / Tuvia / Pinchas — mood friendly · bribed · partner · nervous · gone) · `debug.{CR, SAVE, CART, JAY, PARK, force: {cop: true \| false}, settleJay(), parkEnd(), today(), day (a Date: tests), log}`. Events `crime:<ev>` (pay, warn, chase, cart, jaywalk, park, monte, watch, porch, tags, herring, air, malka, scene, evidence, hush, ia, cop) + `crime:corrupt` {who, act: bribe · cut · hush · exposed · wink} + `crime:porch` {id, fam, phase: back · kept · gone} (features/homes); stats `crimeCartRides`, `crimeCartMeters`, `crimeJaywalks`, `crimeJaywalkSprees`, `crimeDoubleParks`, `crimeChases`. ARCHITECTURE › Town crimes |
 | `ctx.avigail` | cameos | `rel()` 0–100 · `bump(d)` (writes shared `avigailRel`) |
-| `ctx.phone` | journey + phone | journey: `call({ from, emoji, lines, onAnswer, onDecline })` — the in-car call card (Ima's calls use it) · `text({ from, emoji, color, msg, dur, thread? })` · `active` / `talking` / `busy()` / `hangUp()` / `prop(on, pose)`. phone (`features/phone/`): the 📱 phone screen + apps — see **Lulu's phone** below |
+| `ctx.phone` | journey + phone | 📵 **Inside the calm budget** (ci/calmphone): a text's card takes the road's one shared speech turn (`H.bubbleOk`) — no turn → no card (it's in 💬 Messages, the 📱 badge counts it); a card up takes the next texts as one "N new messages" card; never over Lulu's own line or a call card (waits ≤ 3 s, then Messages only); clipped to ~90 chars, ≤ 3.6 s; `prio: 3` / `react` skip the turn. A call that rings by itself (`always` unset) takes the turn too and is never placed over her line — `call()` returns null (busy), callers retry. journey: `call({ from, emoji, lines, onAnswer, onDecline })` — the in-car call card (Ima's calls use it) · `text({ from, emoji, color, msg, dur, thread? })` · `active` / `talking` / `busy()` / `hangUp()` / `prop(on, pose)`. phone (`features/phone/`): the 📱 phone screen + apps — see **Lulu's phone** below |
 | `ctx.parking` | parking | the 🅿️ Parking Challenge on a REAL lot (`features/parking/course.js`: a course in every rest area's truck lot). `start({ challenge: true, from, level })` — at a course's START box (in her car, state `playing`) the run begins (state `parking`: a DRIVING state — `updateDriving` with the lot governor, its own camera); anywhere else the nearest / next course is MARKED (a beacon over the START box) · `active` · `phase` (`setup` · `drive` · `result` · `box`) · `here()` · `mark()` · `holdsStop()` (foot's get-out stands down in a START box) · `pose()` → null (the roadside lot's party poses are gone) · `debug.{toBox, place, bay, local, courses, autopark, endRun, unlock, CO}` · events `parking:run` {phase, level, victory, why}, `parking:result`, `parking:unlock` |
 | `ctx.journey` | journey | `stop()` (current stop def), `stopIndex`, `mode`, `start(i, extra)` (a story run at leg i; `extra` = more startRun opts — onegame's `home` / `homeAt` / `rolling`). The trip card's way out is 🏠 Head home (`ctx.onegame.home`) and a map launch goes through `ctx.onegame.roadTrip` (no 3-2-1) |
 | `ctx.garage` | garage | `items()` (counts), `use(id)` |
@@ -3247,6 +3257,26 @@ in-place sorts); the `life` test measures it on vs off in Lakewood in the rain i
   once a visit, the shared line budget).
 **Perf**: +1 draw call (the panes, only in town at dusk / night); see the `life3` test (Lakewood, night, cold, on foot).
 Test: `scripts/tests3d/life3.js`.
+
+**🌙 Night life (ci/nightlife, 2026-12-04):** the towns feel different after dark, the SAME for every player (the shared day
+clock + the town's seed / hashes; no relay messages). Never on Shabbos / Yom Tov / a fast (`ctx.seasons.day()`): those keep
+their own quiet. Dina's mode: life is off there.
+- 🏪 **Shops close** (`features/storefronts/index.js` › `shutters()`, tune `SHUT`): a shop with hours rolls its window shutters
+  down when it closes (its hours on the world clock, hours.js) and up when it opens — part of the storefronts' ONE mesh (a 5th
+  texture cell; a shutter that's up is folded into its roller, zero height), rolling ~1 s when she's within 45 m. Late places'
+  windows stay the town's night glow.
+- 🧍 **Who's out** (`features/homes/crowd.js` › `NIGHT`, `addNight`): over atmos `night` 0.55 strollers / scooters / shoppers /
+  the mail go home with the kids; dog walkers + bochurim stay out; night-only people come out over 0.5 — two night-shift workers
+  in hi-vis (online: round a block on the world clock like the shared walkers) and a late crowd of four by the pizza shop's door.
+  `ctx.homes.crowd().night` = { shift, late, out, home }.
+- 🌙 **Moments** (`features/life/night.js`, tune `NIGHT`): garbage night (≈ 8 % of houses put a can by the front walk — hashed by
+  house; walk / roll slowly up to one and, at most once a can a night, a raccoon pops out, stares, scurries off over the lawn; an
+  earn first "raccoon"), motion-sensor porch lights (≈ 1 house in 4: walk up its front path → a click + a warm lamp + a pool of
+  light for 22 s), a far train horn on the world clock (every 3½ min), the bakery's ovens before dawn (3:30–6:30 its vent puffs
+  twice as hard — `PUFF.dawnBake`). Three draw calls at most (cans, the raccoon, the lamps — the raccoon's eye-shine rides the
+  lamps' quads), only while dark and near. `ctx.life.info().night`.
+Test: `scripts/tests3d/nightlife.js` (the clock, Shabbos, the moments, a night picture that reads, the budget on LOW + MEDIUM:
+Midwood's Avenue M at 10 pm — LOW ~142 draw calls / ~110k triangles, MEDIUM ~141 / ~113k average, a passing B / Q train's frames peak ~121k).
 
 **Banks, heists & robberies (heist):** CARTOON ONLY (the owner's call; 12+): the robbers' "weapons" are a banana, a water
 pistol, a baguette and a confetti blaster (`heist_props` Prop_* nodes), nobody is ever shot, nobody is hurt beyond the

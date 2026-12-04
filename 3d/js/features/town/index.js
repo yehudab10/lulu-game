@@ -68,6 +68,9 @@ const TOWN_OK = new Set(["playing", "wrecked", "footRun", "lawBust", "lawStop", 
 const TOWN_OFF = new Set(["roadevents", "cameos", "foot", "interiors", "journey", "hustle", "play", "banter", "law", "dina", "memory", "world", "shabbos"]);
 const baseEnabled = ctx.enabled;
 ctx.enabled = id => (S.active && TOWN_OFF.has(id)) ? false : baseEnabled(id);
+/** What `ctx.enabled` says outside a town — for the few highway features that still have one thing to do in town (the car
+ *  radio's DJ: hustle is off in town, his voice isn't; ci/calmphone). */
+ctx.enabledBase = baseEnabled;
 
 /** A 🎉 party that drives the open world (openworld's 🌍 Free Roam): towns are on, but every friend must
  *  see the same town — no random drivers (openworld runs seeded block-loop traffic), seeded life, no e-bikes. */

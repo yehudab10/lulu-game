@@ -76,6 +76,32 @@ module.exports = {
       return { pz: +p.z.toFixed(2), z0: +b.min.z.toFixed(2), z1: +b.max.z.toFixed(2) }; })()`);
     t.check("…a bus door's pivot is on its hinge line (one end of the door, not its middle)", Math.min(Math.abs(hinge.pz - hinge.z0), Math.abs(hinge.pz - hinge.z1)) < 0.1, JSON.stringify(hinge));
 
+    // BATCH (c): loaded, today's size, their own hooks (the community bars' light materials, Avigail at the wheel)
+    const KC = ["uw_rager", "uw_gangcar", "community_shomrim", "community_chaverim", "community_hatzalah", "journey_icecream", "cameos_avigailCar"];
+    const MC = await g(`(async () => { const { models, lookLoaded, ensureModels } = await import("./js/models.js"); const out = {};
+      const THREE = await import("three");
+      for (const k of ${JSON.stringify(KC)}) { try { await ensureModels([k]); } catch (e) { out[k] = { err: String(e) }; continue; }
+        const m = models[k]; const b = new THREE.Box3(), s = new THREE.Vector3(); m.updateMatrixWorld(true);
+        m.traverse(o => { if (o.isMesh && !/^(Wheel_|Driver)/.test(o.name) && !(o.parent && /^(Wheel_|Driver)/.test(o.parent.name))) b.expandByObject(o); }); b.getSize(s);
+        const mats = new Set(); let tris = 0; m.traverse(o => { if (o.isMesh) { mats.add(o.material.name); tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+        const names = []; m.traverse(o => names.push(o.name));
+        out[k] = { look: lookLoaded(k), w: +s.x.toFixed(2), l: +s.z.toFixed(2), tris: Math.round(tris), mats: [...mats].sort(),
+          wheels: names.filter(n => /^Wheel_(FL|FR|RL|RR)$/.test(n)).length, driver: names.includes("Driver") }; }
+      return out; })()`);
+    const OLDC = { uw_rager: [2.46, 5.48], uw_gangcar: [2.06, 5.1], community_shomrim: [2.18, 5.7], community_chaverim: [2.06, 5.45],
+      community_hatzalah: [2.26, 6.01], journey_icecream: [2.64, 6.2], cameos_avigailCar: [1.92, 4.54] };
+    for (const k of KC) {
+      const m = MC[k] || {}, [w, l] = OLDC[k];
+      t.check(`${k}: the improved build loaded on MEDIUM, 4 wheels, a traffic build (≤ 6.5k triangles)`, m.look && m.wheels === 4 && m.tris <= 6500, JSON.stringify(m));
+      t.check(`${k}: about today's size (width ${m.w} vs ${w}, length ${m.l} vs ${l}; ± 12 %)`, Math.abs(m.w - w) / w < 0.12 && Math.abs(m.l - l) / l < 0.12, JSON.stringify(m));
+    }
+    const has = (k, list) => list.every(n => (MC[k].mats || []).includes(n));
+    t.check("the community cars keep the light materials their bars flash by (LightBlue / LightAmber / LightRed / LightWhite)",
+      has("community_shomrim", ["LightBlue", "LightAmber", "Livery"]) && has("community_chaverim", ["LightAmber", "Livery", "LiveryB"]) && has("community_hatzalah", ["LightRed", "LightWhite", "Livery"]),
+      JSON.stringify([MC.community_shomrim.mats, MC.community_chaverim.mats, MC.community_hatzalah.mats]));
+    t.check("Avigail's car keeps Avigail at the wheel (the Driver node she steps out of)", MC.cameos_avigailCar.driver, JSON.stringify(MC.cameos_avigailCar));
+    t.check("the underworld's cars keep the Paint they're repainted by", has("uw_rager", ["Paint", "NeonRager"]) && has("uw_gangcar", ["Paint", "NeonGang", "Gold"]));
+
     // HOOKS on real traffic cars
     const kinds = await g(`(() => { const out = {}; const kinds = { sedan: "sedan", cop: "cop", van: "van", truck: "truck", town_van: "town_minivan" };
       const p = ctx.car.s;

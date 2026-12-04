@@ -176,6 +176,19 @@ function showNext(st) {
     return ok;
 }
 
+/** Does the DJ talk? hustle's on — or she's driving in a TOWN (the town switches hustle's highway jobs off, not the car
+ *  radio: before ci/calmphone his chatter clock stood still in town, so the weather / sunset lines only played on the
+ *  highway). In town he talks less often and takes the road's one shared speech turn (hud.js bubbleOk via ctx.calm). */
+const inTown = () => !!(ctx.town && ctx.town.active);
+const talkOn = () => ctx.enabled("hustle") || (inTown() && !!ctx.enabledBase && ctx.enabledBase("hustle"));
+const TOWN_GAP = 1.6;
+
+const DJ_WHO = { dj: true };
+/** In town: the road's shared speech turn for the radio (one line at a time with every bubble / ambient line). */
+function turn(st, text) {
+    try { return !(ctx.calm && ctx.calm.ambient) || !!ctx.calm.ambient({ text: "📻" + st.id + ":" + text, who: DJ_WHO, dur: 4 }); } catch (e) { return true; }
+}
+
 /** Every driving frame (from index.js). */
 export function radioTick(dt, P) {
     if (P && P.radio && ctx.state === "playing" && inCar()) cycle(1);
@@ -213,18 +226,20 @@ export function radioTick(dt, P) {
                 if (typeof A.restartMusic === "function") A.restartMusic();
                 A.duckMusic(0.02);
                 R.fade = { t: 0, dur: 1.4, from: 0.02, to: v };
-                if (ctx.enabled("hustle")) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
+                if (talkOn() && (!inTown() || turn(st, SONGS[track(st)] || "up next"))) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
             } };
         }
     }
     // a line plays out (talk segments line by line), then the next message is a while away
     if (R.showT <= 0.15 && R.queue.length) { showNext(st); return; }
-    if (!ctx.enabled("hustle")) return;              // random chatter: tests opt in
+    if (!talkOn()) return;              // random chatter: tests opt in
     R.msgT -= dt;
     if (R.msgT > 0 || R.showT > 0) return;
     const ch = chatter();
-    R.msgT = rand(...RADIO.gap) * ch.gap;
+    R.msgT = rand(...RADIO.gap) * ch.gap * (inTown() ? TOWN_GAP : 1);
     if (ctx.dialogOpen || H.screenOpen()) return;
+    // (in town: not over someone's line — the shared turn; no turn now → he tries again in a few seconds)
+    if (inTown() && !turn(st, "dj")) { R.msgT = 4; return; }
     const m = nextMessage(st);
     if (!m) return;
     if (m.ad) R.queue.push({ ad: m.ad });

@@ -26,7 +26,7 @@ import { TUNE, PAY, PROPS, ROBBER_NAMES, STORE_NAMES, ROBBERY } from "./data.js"
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, hold, setChip, setBeacon, fmtM, sfx, confetti, burst, inTown, g, inParty, partyFree } from "./common.js";
 import { PR, bindRobbery, partyTick } from "./party.js";
-import { pubOn, robKey, catchKey, heldByOther, takePlace, holdPlace, dropPlace, split, newPot } from "./public.js";
+import { pubOn, robKey, catchKey, heldByOther, takePlace, holdPlace, dropPlace, endPlace, split, newPot } from "./public.js";
 
 registerKind("heist_getaway", { len: 4.6, halfW: 0.92, circles: [1.3, -1.3], r: 0.95, mass: 1.3, model: "heistGetaway", paint: false });
 const MODELS = ["heistGetaway", "heistRobber", "heistProps", "copPerson"];
@@ -460,6 +460,7 @@ function escaped(ev) {
     H.banner(`<b>${ROBBERY.escaped}</b><small>no harm done — and no reward</small>`, 2400, { key: "heist:robbery", prio: 2 });
     emit("heist:robbery", { phase: "escaped", where: ev.where });
     ev.escaped = true;
+    endPlace(ev.lease, "away");          // (🌐 whoever's near sees he got away)
 }
 
 // ── per frame ───────────────────────────────────────────────────────────

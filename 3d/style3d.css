@@ -164,6 +164,13 @@ html, body {
 .toast.pink { color: #FFC1E0; }
 .toast.red { color: #FF8A80; }
 .toast.big { font-size: 24px; }
+/* an answer that must be read whole (crime's mustSee): two lines, never "…" */
+.toast.wrap { white-space: normal; text-overflow: clip; line-height: 1.2; border-radius: 14px; }
+/* 📰 street news (crime/common.js news): a two-line chip on the objective line — someone ELSE did something here */
+.crime-news { display: none; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; margin-top: 6px; }
+.crime-news.on { display: flex; }
+.crime-news b { background: rgba(33,18,46,.84); color: #FFE082; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; border: 2px solid var(--hacc, #FFB300); }
+.crime-news small { background: rgba(255,248,238,.9); color: #2b1b2e; border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 12px; white-space: nowrap; }
 body.touch #toasts { top: 22%; }
 /* a bubble the pop-up budget held back (hud.js bubbleOk): still there for its feature, not drawn */
 .calm-off { display: none !important; }
