@@ -20,7 +20,7 @@ import { dress, current as wearing } from "../clothes/wear.js";
 // the hotel's robe is a clothes piece no shop sells (shop "hotel"): worn only in her room, through the clothes dresser
 // (every Lulu body — the animated one too — wears it the way it wears a bought robe)
 export const ROBE_ID = "tka_robe";
-if (!pieceById(ROBE_ID)) PIECES.push({ id: ROBE_ID, slot: "outer", shape: "robe", shop: "hotel", price: 0, color: "#F7F5F0", brand: "TKA", name: "The TKA Robe", icon: "🥋", line: "Softer than your whole life. Stays at the hotel." });
+if (!pieceById(ROBE_ID)) PIECES.push({ id: ROBE_ID, slot: "outer", shape: "robe", shop: "hotel", price: 0, prize: true, color: "#F7F5F0", brand: "TKA", name: "The TKA Robe", icon: "🥋", line: "Softer than your whole life. Stays at the hotel." });
 
 export const RX = 46;                                  // (the room's middle, along the lobby's x — far off its walls)
 const RW = 7.6, RD = 8.8, RC = 3.2;

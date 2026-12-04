@@ -56,6 +56,8 @@ function colliderSpecs() {
     for (let z = glassZ(18) + 1; z <= 8.6; z += 2.0) { add(-18.2, z, 1.2, "wall"); add(18.2, z, 1.2, "wall"); }
     for (let x = -17; x <= 17.01; x += 2.0) add(x, 8.6, 1.2, "wall");
     for (const [x, z] of [[-14.5, -8.5], [14.5, -8.5]]) add(x, z, 1.0, "pole");
+    // (inside the shell: solid all through, so nothing — 🆘 I'm stuck, a pushed car — ever counts a spot in there as open ground)
+    for (let x = -15; x <= 15.01; x += 3) for (let z = -7; z <= 6.01; z += 3) add(x, z, 1.9, "wall");
     // the plane (on the plaza): its gear, its stairs, along the fuselage (she can't walk through it; under the wings is fine)
     const px = AT.plane.f - AT.f, pz = AT.plane.r - AT.r, L = PLANE_DIM.len;
     for (let z = pz - L / 2 + 1.5; z <= pz + L / 2 - 1; z += 2.2) add(px, z, 1.25, "wall");
