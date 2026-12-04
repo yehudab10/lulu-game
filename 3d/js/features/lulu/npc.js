@@ -15,8 +15,10 @@ import { Person } from "../../core/people.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
-/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). */
-export const NPC = { cap: { low: 0, medium: 24, high: 64 }, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). Generous on purpose: a skinned
+ *  person is ONE mesh (+ one shadow draw) where today's is ~6 parts, so the cap is a safety net, not a look — set so a
+ *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). */
+export const NPC = { cap: { low: 0, medium: 40, high: 96 }, live: new Set(), spawned: 0, fallback: 0, force: null };
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
