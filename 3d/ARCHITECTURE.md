@@ -2212,7 +2212,7 @@ loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one r
 knows her name; Silver Shmear 6,000 → after a ≥ 600 night he waves her over, ≤ once in 3 real days, and invites her to the hotel
 next door: `ctx.hotel.comp({ nights, suite, from: "casino" })` — ci/hotel's hand-off; no hotel → a promise kept later; Platinum
 Pickle 25,000 → the suite, two nights). His lines wait until she's out of a game (never over a card). Nothing pays coins.
-**Next landings:** roulette (ONE wheel on the world clock for the room), craps, a poker room
+**Next landings:** roulette (ONE wheel for the room — the coordinator's event rules in AGENTS golden rule 11), a poker room
 for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`; pictures `3d/docs/qa/casino-*`.
 
 **City hall (cityhall, ci/cityhall — roadmap 17: "a town that governs (badly)"):** 🏛️ the owner: "Taxes. Banks. Annoying
