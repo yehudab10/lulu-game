@@ -47,6 +47,7 @@ import { tickWindows, windowsHide, windowsClear, windowInfo, nearestPane, neares
 import { tickRadio, radioInfo, radioOffer } from "./radio.js";
 import { tickStorm, stormClear, stormInfo } from "./storm.js";
 import { tickBreath, breathClear, breathInfo, setMistPin, BREATH, BR } from "./breath.js";
+import { tickNight, nightClear, nightHide, nightInfo, NIGHT as NIGHTS, NT } from "./night.js";
 
 let lastT = -1, seasonT = 0, wasOn = false, off = false;
 const dinaMode = () => /^dina/.test(ctx.state || "") || !!(ctx.G && ctx.G.mode === "dina");
@@ -99,19 +100,20 @@ function tick(dt) {
     try { tickWindows(L.dt); } catch (e) { console.error("[life] windows", e); }
     try { tickRadio(); } catch (e) { console.error("[life] radio", e); }
     try { tickStorm(); } catch (e) { console.error("[life] storm", e); }
+    try { tickNight(L.dt); } catch (e) { console.error("[life] night", e); }
     const ms = performance.now() - t0;
     stats.ms = stats.ms * 0.95 + ms * 0.05; stats.maxMs = Math.max(stats.maxMs, ms); stats.ticks++;
 }
-function hideAll() { windHide(); ambienceStop(); if (PUD.mesh) PUD.mesh.visible = false; puffsHide(); pigeonsHide(); alarmClear(); windowsHide(); }
+function hideAll() { windHide(); ambienceStop(); if (PUD.mesh) PUD.mesh.visible = false; puffsHide(); pigeonsHide(); alarmClear(); windowsHide(); nightHide(); }
 hook("hud", dt => tick(dt));
 hook("update", dt => { const def = ctx.states[ctx.state]; if (!def || !def.hud) tick(dt); }, -62);
 
 on("foot:land", () => { if (ctx.enabled("life") && L.on) try { landed(); } catch (e) { /* cosmetic */ } });
 on("run:start", () => { windClear(); ambienceStop(); WS.said.clear(); alarmClear(); PU.smelled.clear(); breathClear(); stormClear(); });
-on("town:leave", () => { windClear(); clearSites(); puffsClear(); pigeonsClear(); alarmClear(); windowsClear(); });
+on("town:leave", () => { windClear(); clearSites(); puffsClear(); pigeonsClear(); alarmClear(); windowsClear(); nightClear(); });
 on("town:enter", () => { windClear(); WS.gustT = Math.min(WS.gustT, 10); });
 on("state", ({ to } = {}) => {
-    if (to === "title") { windClear(); ambienceStop(); clearSites(); puffsClear(); pigeonsClear(); alarmClear(); windowsClear(); }
+    if (to === "title") { windClear(); ambienceStop(); clearSites(); puffsClear(); pigeonsClear(); alarmClear(); windowsClear(); nightClear(); }
     // (the title / a set / Dina's world tick none of our hooks: switch off now, not on the next world frame)
     if (!placeOK() && L.on) { L.on = false; wasOn = false; hideAll(); }
 });
@@ -137,10 +139,10 @@ ctx.life = {
             sounds: soundsOn(), steps: Object.assign({ n: stats.steps, kinds: Object.assign({}, stats.stepKinds) }, stepInfo()),
             puddles: puddleInfo(), wind: windInfo(), ambience: ambienceInfo(),
             splashes: stats.splashes, carSplashes: stats.carSplashes, soaked: stats.soaked, flyersRead: stats.read, pilesKicked: stats.kicked,
-            puffs: puffInfo(), pigeons: pigeonInfo(), alarm: alarmInfo(), friends: friendStepInfo(), windows: windowInfo(), breath: breathInfo(), radio: radioInfo(), storm: stormInfo(), lines: LINE.said };
+            puffs: puffInfo(), pigeons: pigeonInfo(), alarm: alarmInfo(), friends: friendStepInfo(), windows: windowInfo(), breath: breathInfo(), radio: radioInfo(), storm: stormInfo(), night: nightInfo(), lines: LINE.said };
     },
     debug: {
-        stats, L, WIND, SOUND_KINDS, PUFF, PIG, PG, ALARM, LINE, WIN, WN, BREATH, BR,
+        stats, L, WIND, SOUND_KINDS, PUFF, PIG, PG, ALARM, LINE, WIN, WN, BREATH, BR, NIGHT: NIGHTS, NT,
         /** Pin the puddles' water level 0..1 (null = follow the weather again). */
         rain(level = 1) { return forceLevel(level); },
         /** Pin the season ("autumn" | "spring" | "summer" | "winter"; null = the device's date). */
