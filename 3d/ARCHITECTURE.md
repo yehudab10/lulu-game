@@ -318,6 +318,19 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   has no bloom unless it opts in with `&enable=bloom` (`gfx`, `perf` do): in software WebGL it nearly doubles the
   frame time. Test: `scripts/tests3d/gfx.js` (the setting by pad / keys / touch, saved + reloaded, each tier, bloom
   fallback, AUTO's step-down).
+* **🌙 Night you can play in** (`core/nightlight.js`, ci/nightlight 2026-12-04): night was a black screen with lit shop
+  windows (Lulu a silhouette at 0.015 average brightness). Now, on every tier and for every player alike: (1) atmos' NIGHT
+  palette (`features/atmos/sky.js`) is a brighter, cooler moonlight — the hemisphere fill + the moon's key; the SKY colours
+  are unchanged, dusk + dawn blend through the same keyframes; (2) ONE cool directional light without a shadow, `nightKey`,
+  added at boot (a fixed light count: no recompiles when night falls), at intensity 0 by day and `NL.key` at full night,
+  aimed from over the camera's shoulder at Lulu / her car — so her back, the street ahead and the cars beside her read;
+  (3) Lulu's own materials get a small cool emissive lift at night (`NL.lift`) — her floor; (4) an open shop's windows
+  throw a warm patch on the pavement (`features/storefronts` › `GLOW`: one additive instanced decal for the town, 1 draw
+  only after dark, none for a shuttered shop); (5) atmos' headlight beams a little stronger (her car 0.36 → 0.44, traffic
+  0.3 → 0.36). The lamps' / porches' pools were already there (atmos, the towns, `features/life`). No real per-lamp
+  lights anywhere. Avenue M at 10 pm on LOW: Lulu 0.015 → 0.12 (noon 0.19), the street around her 0.11 → 0.18, her car
+  on the highway 0.11 → 0.22; the sky top stays 0.005. Tune `NL` in `core/nightlight.js`. Test `nightlight` (pictures
+  `3d/docs/qa/nightlight-*`).
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
