@@ -124,7 +124,15 @@ module.exports = {
       for (const q of ["low", "medium"]) {
         await quality(q); await t.frames(20);
         const m = await measure(await footSpec());
-        console.log("nightlight avenue-m", q, JSON.stringify(m));
+        // (frame cost at night on this tier: the render's median ms over 60 frames + the draw calls — before / after numbers)
+        const ms = await t.L(`(async () => { const r = __lulu3d.renderer, o = r.render; const L = []; let calls = 0;
+          r.render = function (s, c) { const t0 = performance.now(); o.call(this, s, c); if (s === __lulu3d.ctx.scene) { L.push(performance.now() - t0); calls += r.info.render.calls; } };
+          const f0 = __lulu3d.frames; while (__lulu3d.frames < f0 + 60) await new Promise(res => setTimeout(res, 30)); r.render = o;
+          L.sort((a, b) => a - b); return { renderMed: +L[L.length >> 1].toFixed(2), calls: Math.round(calls / L.length), n: L.length }; })()`);
+        console.log("nightlight avenue-m", q, JSON.stringify(m), "cost", JSON.stringify(ms));
+        if (process.env.NL_DEBUG) console.log("nl-draws", q, JSON.stringify(await t.L(`(() => { const r = __lulu3d.renderer, C = __lulu3d.ctx, L = r.renderLists.get(C.scene, 0); const by = {};
+          for (const k of ["opaque", "transmissive", "transparent"]) for (const it of (L[k] || [])) { if (!it || !it.object) continue; let a = it.object, n = ""; for (let i = 0; i < 5 && a && !n; i++) { n = a.name; a = a.parent; } n = (n || it.object.type) + "·" + (it.material && it.material.name || ""); by[n] = (by[n] || 0) + 1; }
+          return Object.entries(by).sort((a, b) => b[1] - a[1]); })()`)));
         await t.shot(`avenue-m-${q}`);
         t.check(`Avenue M at 10 pm on ${q.toUpperCase()}: Lulu reads (${m.lulu} ≥ ${FLOOR.lulu}), the street around her too (${avg(m, "groundL", "groundR")} ≥ ${FLOOR.ground}), and it's still night (sky ${m.sky} ≤ ${FLOOR.skyMax})`,
           m.lulu >= FLOOR.lulu && avg(m, "groundL", "groundR") >= FLOOR.ground && m.sky <= FLOOR.skyMax && m.night > 0.9, JSON.stringify(m));
