@@ -1,3 +1,12 @@
+# While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
+
+More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
+animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
+
+- 2026-12-04 21:15 UTC — Started.
+
+---
+
 # While you were away (Shabbos, 2026-11-27 → 11-28)
 
 A fix sweep, not new features: bugs, logic flaws, inconsistencies and rough edges found by playing the game and reading
