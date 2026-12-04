@@ -15,6 +15,12 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
+    { id: "calm-phone", date: "2026-12-04", kind: "small", emoji: "📵", title: "A quieter phone",
+        text: "Texts wait their turn: a few at once become one \"3 new\" card, and they never cover what Lulu is saying." },
+    { id: "radio-town", date: "2026-12-04", kind: "small", emoji: "📻", title: "The DJ drives into town",
+        text: "The radio's DJ keeps talking in Lakewood and Midwood now, rain jokes and sunsets included." },
+    { id: "same-rooms", date: "2026-12-04", kind: "small", emoji: "🍺", title: "One bar for everyone",
+        text: "In shops and the bar, everyone sees the same people say the same thing. Chat with the bartender and your friend sees him turn to you." },
     { id: "street-together", date: "2026-12-04", kind: "small", emoji: "🦹", title: "Street crime, with company",
         text: "Catch a porch pirate or a robber and everyone nearby sees who did it. Yanky's cups take turns now, and it's free. He still always wins." },
     // ── 2026-12-02 ──

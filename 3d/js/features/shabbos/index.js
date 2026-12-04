@@ -297,7 +297,7 @@ function luluSay(text, big = false) {
 function imaCall(i) {
     const def = IMA_CALLS[i];
     const c = ctx.phone.call({
-        from: "IMA", shabbos: true, emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines: def.lines, flip: true, declinable: true,
+        from: "IMA", shabbos: true, emoji: "📞", talkEmoji: "🗣️", color: "#FF80AB", lines: def.lines, flip: true, declinable: true, noTurn: true,
         ringText: `📣 ${glyph("honk")} HONK = "I'm DRIVING, Ima!"`, ringSub: "…or pick up: she can stall Bubbe (+0:10)",
         talkSub: "🔄 steering's flipped! · 📣 {honk} to hang up",
         doneText: r => def.done[r] || "",
