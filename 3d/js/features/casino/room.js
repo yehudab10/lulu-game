@@ -19,7 +19,9 @@ export const CAGE = { x: -8.6, z: 0 };
 export const BANKS = MACHINE_IDS.map((id, i) => ({ id, x: -5 + i * 5, z: -2.5 }));
 /** Dovi's blackjack table (open) + the roped-off corner where the next tables wait under covers. */
 export const BJ_TABLE = { x: -4.2, z: -9.6 };
-export const TABLES = { x0: -1.4, x1: 6.4, z0: -12, z1: -8.2 };
+export const TABLES = { x0: -1.4, x1: 2.4, z0: -12, z1: -8.2 };
+/** Shloimy's craps table (open). */
+export const CRAPS_TABLE = { x: 5.0, z: -9.8 };
 const V = { rt: null, build: null, tick: null, dispose: null };
 export const roomV = V;
 
@@ -132,13 +134,20 @@ function build(rt) {
     K.box(0.7, 0.08, 0.3, "#B71C1C", BJT.x, 0.95, BJT.z - 0.35).box(0.5, 0.09, 0.2, "#1565C0", BJT.x - 0.6, 0.95, BJT.z - 0.4).box(0.5, 0.09, 0.2, "#FFD54F", BJT.x + 0.6, 0.95, BJT.z - 0.4);
     for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
     col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);
-    for (const [x, z, w] of [[0.9, -10.4, 2.0], [4.4, -9.6, 2.6]]) {
-        K.box(w, 0.85, 1.2, "#3E2723", x, 0.42, z).box(w - 0.1, 0.06, 1.1, "#1B5E20", x, 0.88, z);
-        K.box(w - 0.2, 0.1, 1.0, "#9E9E9E", x, 0.96, z);            // the cover
-    }
+    // the roulette table, still under its cover behind the rope
+    K.box(2.0, 0.85, 1.2, "#3E2723", 0.5, 0.42, -10.4).box(1.9, 0.06, 1.1, "#1B5E20", 0.5, 0.88, -10.4).box(1.8, 0.1, 1.0, "#9E9E9E", 0.5, 0.96, -10.4);
+    // Shloimy's CRAPS table (open): a long tub with a rail, the felt, the stickman behind it
+    const CT = CRAPS_TABLE;
+    K.box(3.0, 0.8, 1.5, "#3E2723", CT.x, 0.4, CT.z).box(2.8, 0.05, 1.3, "#1B5E20", CT.x, 0.83, CT.z);
+    for (const dz of [-0.72, 0.72]) K.box(3.0, 0.16, 0.1, "#5D4037", CT.x, 0.95, CT.z + dz);
+    for (const dx of [-1.47, 1.47]) K.box(0.1, 0.16, 1.5, "#5D4037", CT.x + dx, 0.95, CT.z);
+    K.box(1.2, 0.02, 0.5, "#FFFFFF", CT.x - 0.5, 0.86, CT.z + 0.3).box(0.08, 0.08, 0.08, "#FAFAFA", CT.x + 0.4, 0.9, CT.z).box(0.08, 0.08, 0.08, "#FAFAFA", CT.x + 0.52, 0.9, CT.z + 0.05);
+    col("craps", CT.x - 1.55, CT.x + 1.55, CT.z - 0.8, CT.z + 0.8);
+    rt.person("stick", CAST.stick.key, { x: CT.x, z: CT.z - 1.15, ry: 0 }, { name: CAST.stick.name, colors: CAST.stick.colors });
     for (let x = T.x0; x <= T.x1 + 0.01; x += 1.8) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });
-    for (let z = T.z1 + 0.3; z >= ZBACK + 0.3; z -= 1.6) K.box(0.08, 0.9, 0.08, "#E0B23A", T.x0, 0.45, z, { metal: 0.7, rough: 0.3 });
-    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", (T.x0 + T.x1) / 2, 0.82, T.z1 + 0.3).box(0.07, 0.07, T.z1 + 0.3 - ZBACK, "#B71C1C", T.x0, 0.82, (T.z1 + 0.3 + ZBACK) / 2);
+    for (const xx of [T.x0, T.x1]) for (let z = T.z1 + 0.3; z >= ZBACK + 0.3; z -= 1.6) K.box(0.08, 0.9, 0.08, "#E0B23A", xx, 0.45, z, { metal: 0.7, rough: 0.3 });
+    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", (T.x0 + T.x1) / 2, 0.82, T.z1 + 0.3);
+    for (const xx of [T.x0, T.x1]) K.box(0.07, 0.07, T.z1 + 0.3 - ZBACK, "#B71C1C", xx, 0.82, (T.z1 + 0.3 + ZBACK) / 2);
     col("rope", T.x0 - 0.2, T.x1 + 0.2, T.z1 + 0.15, T.z1 + 0.45); col("tables", T.x0 - 0.2, T.x1 + 0.2, ZBACK, T.z1 + 0.3);
     const ts = canvasPlane(rt.set, 7.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
     ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);

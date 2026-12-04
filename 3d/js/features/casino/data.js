@@ -113,7 +113,7 @@ export const LINES = {
         "*Lenny, from across the floor* Having fun? Fun is free. Everything else is a little extra.",
         "*Lenny* Roulette opens soon. I've been saying that since Sukkos.",
     ],
-    tables: "BLACKJACK — OPEN · CRAPS · ROULETTE — COMING SOON",
+    tables: "BLACKJACK · CRAPS — OPEN · ROULETTE — COMING SOON",
     bj: {
         hello: ["*Dovi shuffles a deck that never ends* Blackjack pays three to two. Dealer stands on seventeen. Dovi stands on principle.",
             "*Dovi* Sit, sit. The cards are fresh. Every one of them. Don't ask how.",

@@ -2204,9 +2204,16 @@ the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). D
 second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
 a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
 once. Test `casinobj`.
-**Next landings:** the host (Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
-`ci/hotel` has it — until then he just promises it), roulette (ONE wheel on the world clock for the room), craps, a poker room
-for friends, 2–3 parody games. Tests `casino`, `casinobj`; pictures `3d/docs/qa/casino-*`.
+**🎲 Craps** (`craps.js`, landing 3): Stickman Shloimy's table at the back right. PASS LINE (come-out 7 / 11 wins, 2 / 3 / 12
+loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one roll; 2 pays 2 : 1, 12 pays 3 : 1; 2.78 %), exact
+(`odds.js` › `crapsEdge`). Every roll fresh from the crypto RNG after the stake is taken; a pass bet on a point is saved
+(`casino.craps`) and decided at the next boot after a reload (the dice roll on), or at once when she leaves the room. Test `casinocr`.
+**🤵 The host** (`host.js`, landing 2): Whirled Rewards tiers by her all-time bets (`HOST` in data.js: Bronze Bagel 1,500 → he
+knows her name; Silver Shmear 6,000 → after a ≥ 600 night he waves her over, ≤ once in 3 real days, and invites her to the hotel
+next door: `ctx.hotel.comp({ nights, suite, from: "casino" })` — ci/hotel's hand-off; no hotel → a promise kept later; Platinum
+Pickle 25,000 → the suite, two nights). His lines wait until she's out of a game (never over a card). Nothing pays coins.
+**Next landings:** roulette (ONE wheel on the world clock for the room), craps, a poker room
+for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`; pictures `3d/docs/qa/casino-*`.
 
 **City hall (cityhall, ci/cityhall — roadmap 17: "a town that governs (badly)"):** 🏛️ the owner: "Taxes. Banks. Annoying
 government regulation. Mayor. Protests… more corruption. More immersion." `features/cityhall/`, landed in stages.
