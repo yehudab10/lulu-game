@@ -1,5 +1,5 @@
 // 🦹 features/crime — stage 2: CRIME THAT ISN'T HERS (solo, Lakewood), with the QA watchdog on.
-//   🥄 the cups table: ✋ → play (rigged: −bet, capped plays a day) · a cop turns the corner → it folds, comes back ·
+//   🥄 the cups table: ✋ → play (rigged, no stake — nothing to win or lose; capped plays a day) · a cop turns the corner → it folds, comes back ·
 //      report (911 in person) → a beat cop nabs Yanky → paid once a day, he remembers (wary next time) ·
 //      be his shill → marks → paid (capped); a cop who sees it → the look + the table folds
 //   ⌚ the watch guy: buy (−price, once a day) · report → nabbed, paid · a snitch walks up → he's gone
@@ -87,7 +87,7 @@ module.exports = {
       await t.until(`!${OU}.MONTE.game`, "the cups shuffle", 8000);
       await answer(/Middle/);
       await t.frames(10);
-      t.check(`it's rigged: the bet is gone (${c0} → ${await coins()})`, c0 - (await coins()) === 3 && await logHas("monte", "lost"));
+      t.check(`it's rigged, and it costs nothing — a no-stake street gag (${c0} → ${await coins()})`, c0 === (await coins()) && await logHas("monte", "lost"));
       await g(`(${O}.MONTE.yanky && 0, (() => { const m = ${C}.SAVE.mem.yanky; m.plays = 3; return true; })())`);
       const c1 = await coins();
       await press(`ctx.dialogOpen`); await answer(/Play/); await t.frames(10);

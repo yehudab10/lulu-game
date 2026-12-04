@@ -62,10 +62,17 @@ export function takePlace(lease) {
 /** Every frame while it runs: hold it every PUB.hold s, ≤ PUB.max s in all (then it just lapses). */
 export function holdPlace(lease, force = false) {
     if (!lease || !lease.ok || lease.dropped || !mp() || !mp().claimsOn || !mp().claimsOn()) return;
-    if (ctx.time - lease.t0 > PUB.max) return;
+    if (!force && ctx.time - lease.t0 > PUB.max) return;
     if (!force && ctx.time - lease.tHold < PUB.hold) return;
     lease.tHold = ctx.time;
     mp().claim(lease.k, "hold", { d: lease.d, ttl: PUB.ttl });
+}
+/** How it ended, on the place's claim for everyone there (then the drop): "away" (the robber got away) · "done" (her
+ *  own job pulled off) · "busted" (her own job, caught). */
+export function endPlace(lease, end) {
+    if (!lease || !lease.ok || lease.dropped) return;
+    lease.d = Object.assign({}, lease.d, { end });
+    holdPlace(lease, true);
 }
 export function dropPlace(lease) {
     if (!lease || !lease.ok || lease.dropped) return;
@@ -144,7 +151,7 @@ hook("hud", dt => {
     if (!cur || (S.on && (S.on.k !== cur.k || S.on.d.id !== cur.d.id))) S.bumps = 0;
     S.on = cur;
     if (!cur) {
-        if (S.saw && ctx.time < S.saw.until) { setChip("🦸‍♀️ CAUGHT!", `${S.saw.who} got him first`, null, "#FF4081"); setBeacon(null); }
+        if (S.saw && ctx.time < S.saw.until) { setChip(S.saw.title || "🦸‍♀️ CAUGHT!", S.saw.title ? S.saw.who : `${S.saw.who} got him first`, null, "#FF4081"); setBeacon(null); }
         else if (S.saw) { S.saw = null; setChip(""); }
         return;
     }
@@ -170,14 +177,65 @@ hook("hud", dt => {
 on("town:leave", () => { S.on = null; S.bumps = 0; S.saw = null; });
 // 🌐 someone ELSE caught the robber she's watching (the catch claim, as the relay hands it out): her chip says so for a few
 // seconds — the same chip, not a pop-up — and it's off her list (golden rule 11: everyone near sees who foiled it)
+// (ci/streetshare, the owner 2026-12-04: "when a player foils (or pulls off) a robbery, the other players there see the
+//  ending too" — not only the one who had it on her chip: everyone NEAR it (≤ PUB.near of the robber / the place), with a
+//  burst where he's caught; the robbery's own claim carries how else it ended — `end`: "away" (he got away), "done" (her
+//  bank job pulled off), "busted" (her bank job caught) — set just before it's dropped. Nothing new is sent.)
+const RECENT = new Map();          // rob claim key → { d, by, x, z, seen } — the robberies here lately (gone claims too)
+const nameOf = by => { const p = mp() && mp().peerById ? mp().peerById(by) : null; return (p && p.name) || "another driver"; };
+function remember() {
+    const m = mp(), town = ctx.town && ctx.town.id;
+    if (!m || !m.claims || !town) return;
+    const pups = m.encDebug ? m.encDebug() : [];
+    for (const [k, c] of m.claims()) {
+        const d = c && c.d;
+        if (!d || !k.startsWith("rob:") || d.t !== town || isMine(c.by)) continue;
+        let at = null;
+        for (const p of pups) if (WHO.includes(p.kind) && p.key.slice(0, p.key.lastIndexOf(":")) === String(c.by)) { at = p; if (p.kind === "heist_robber") break; }
+        const sp = !at && ctx.town.spot ? ctx.town.spot(d.s) : null, w = at || sp, prev = RECENT.get(k);
+        RECENT.set(k, { d, by: c.by, x: w ? w.x : prev && prev.x, z: w ? w.z : prev && prev.z, seen: Date.now() });
+    }
+    for (const [k, r] of RECENT) if (Date.now() - r.seen > 90000) RECENT.delete(k);
+}
+const nearHer = r => { if (!r || r.x == null) return false; const me = luluPos(); return Math.hypot(r.x - me.x, r.z - me.z) <= PUB.near; };
+/** Show the ending on her chip (the same chip, never a pop-up) for a few seconds. */
+function sawEnd(r, kind, who) {
+    const job = r.d.k === "job";
+    const t = kind === "caught" ? (job ? ["🚔 BUSTED!", `${who} got caught robbing the bank`] : ["🦸‍♀️ CAUGHT!", `${who} got him first`])
+        : kind === "done" ? ["💰 GOT AWAY WITH IT", `${who} pulled off a bank job`] : ["🚓 HE GOT AWAY", "the cops have it from here"];
+    S.saw = { title: t[0], who: t[1], until: ctx.time + 3 };
+    if (kind === "caught" && r.x != null) { burst(r.x, 1.0, r.z, 12, 3, [1, 0.85, 0.3], 0.3, 0.6); confetti(r.x, 1.0, r.z, 14); }
+    S.log.push({ how: "seen", end: kind, ok: false, by: String(r.by), d: r.d });
+}
+hook("hud", () => { if (pubOn() && ctx.town && ctx.town.active && (ctx.state === "playing" || ctx.state === "footRun")) remember(); });
 on("mp:claim", e => {
-    const cur = S.on;
-    if (!cur || !e || e.mine || e.by == null || S.asking) return;
-    if (e.k !== catchKey(cur.d.t, cur.d.s, cur.d.id)) return;
-    S.done.add(`${cur.k}:${cur.d.id}`);
-    const p = mp() && mp().peerById ? mp().peerById(e.by) : null;
-    S.saw = { who: (p && p.name) || "another driver", until: ctx.time + 3 };
-    S.on = null; S.bumps = 0;
-    S.log.push({ how: "seen", ok: false, by: String(e.by), d: cur.d });
+    if (!e || e.mine || e.by == null || !e.k) return;
+    remember();
+    if (e.k.startsWith("catch:")) {
+        // (the one on her chip counts even if it never made the list — a puppet out of sight, a claim she only just met)
+        if (S.on && !RECENT.has(S.on.k)) RECENT.set(S.on.k, { d: S.on.d, by: S.on.c ? S.on.c.by : null, x: S.on.at ? S.on.at.x : null, z: S.on.at ? S.on.at.z : null, seen: Date.now() });
+        for (const [k, r] of RECENT) {
+            if (r.d.k !== "npc" || e.k !== catchKey(r.d.t, r.d.s, r.d.id) || S.done.has(`${k}:${r.d.id}`)) continue;
+            if (S.asking && S.on && S.on.k === k) return;             // (her own catch is in flight: caughtBy answers)
+            const had = S.on && S.on.k === k;
+            S.done.add(`${k}:${r.d.id}`);
+            if (had) { S.on = null; S.bumps = 0; }
+            if (had || nearHer(r)) sawEnd(r, "caught", nameOf(e.by));
+            return;
+        }
+        return;
+    }
+    if (e.k.startsWith("rob:") && e.d && e.d.end) {
+        const r = RECENT.get(e.k) || { d: e.d, by: e.by, x: null, z: null };
+        r.d = e.d;
+        const tag = `${e.k}:${e.d.id}:${e.d.end}`;
+        if (S.done.has(tag)) return;
+        S.done.add(tag);
+        // (a bank job: the whole town hears; a street robbery: whoever's near it)
+        if ((S.on && S.on.k === e.k) || nearHer(r) || (e.d.k === "job" && ctx.town && e.d.t === ctx.town.id)) {
+            if (S.on && S.on.k === e.k) { S.on = null; S.bumps = 0; }
+            sawEnd(r, e.d.end === "busted" ? "caught" : e.d.end === "done" ? "done" : "away", nameOf(e.by));
+        }
+    }
 });
-export const pubDebug = { PUB, S, FD, split, find: () => find(), pubOn, robKey, catchKey, heldByOther, caught: how => S.on && caughtBy(S.on, how) };
+export const pubDebug = { PUB, S, FD, RECENT, remember, endPlace, split, find: () => find(), pubOn, robKey, catchKey, heldByOther, caught: how => S.on && caughtBy(S.on, how) };
