@@ -203,7 +203,10 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
         await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
         const n1 = (await g(said)).n;
         await A.until(`${said}.n === ${n1}`, "the guest's next line", 30000);
-        await Promise.all([Hp.frames(8), A.frames(8)]);
+        // (both step up to whoever spoke, so the bubble is in both pictures — it stays up ~2.6 s)
+        const near = `(() => { const c = ctx.homes.debug.VISIT.cur, V = c.V, r = V.res.find(q => q.id === V.ambSaid.who); if (!r) return false; const o = r.p.obj.position, L = c.rt.lulu.obj; L.position.set(o.x + 1.3, 0, o.z + 1.3); L.rotation.y = Math.atan2(o.x - L.position.x, o.z - L.position.z); c.rt.vel.set(0, 0, 0); return true; })()`;
+        await Promise.all([g(near), A.game(near)]);
+        await Promise.all([Hp.frames(14), A.frames(14)]);
         await Promise.all([Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" }), A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" })]);
       }
       t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
