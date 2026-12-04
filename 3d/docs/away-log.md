@@ -8,6 +8,11 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   keys (2 · 5 · 20 · 50 coins), a Kvetch 5 quick pick drawn every night at 9 PM New York (the same numbers for everyone;
   watch it in 📱 Messages › 🎟️), wins of 500+ claimed at City Hall's Taxes window minus a 10 % "fee". Every game keeps a
   real cut (66–71 %, the draw 51 %). Tests green (lottery, core, platform, whatsnew, roomuse + the neighbours on CI).
+- 2026-12-04 — ✨ A reason to own a home (and to visit the bar and JFK): sleep in your own bed (the next crash is
+  free), eat at home (lost hearts come back), a 12-thing stash, and the cops give up if you get home before they catch
+  you. Sol at the bar sells tips, a round makes everyone friendlier (10% off in shops), and there's darts. At JFK:
+  duty-free espresso and sunglasses, a ticket to "lay low" in Boca, and parking that never gets towed. Your boosts show
+  as small emojis next to your coins and in 📱 Messages › ✨ Boosts.
 - 2026-12-04 — 🏅 Name badges are live: a teal QA pill for usernames with "Shloim" in them, a gold ADMIN pill for
   "Yehuda" — over the car / the player, in the friends list, on her own name card. Tied to the username (client
   only): claim "Yehuda" in the game. Tests green (badges, accounts, friends, party, multiplayer world).

@@ -41,7 +41,10 @@ export function countOf(id) {
 
 function pay(price) {
     if (price == null) return { ok: false, why: "unknown" };
-    if (wallet.coins < price || !wallet.spend(price)) return { ok: false, why: "poor" };
+    // (features/perks' 😎 Charm: a little off at the till — the card's price, less what `ctx.perks.discount` says; ≤ the price)
+    const off = price > 0 && ctx.perks && ctx.perks.discount ? Math.max(0, Math.min(price, ctx.perks.discount(price) | 0)) : 0;
+    if (wallet.coins < price - off || !wallet.spend(price - off)) return { ok: false, why: "poor" };
+    if (off && ctx.perks.discounted) ctx.perks.discounted(off);
     return { ok: true };
 }
 
