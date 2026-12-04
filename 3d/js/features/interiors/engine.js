@@ -593,18 +593,18 @@ export class Room {
      *  one (ci/roomtitle — the owner's biggest complaint is pop-ups on top of each other): when LULU speaks, the card
      *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
      *  gone (≤ 2.6 s, re-checked every 0.25 s). */
-    bubble(text, at, secs, opts, waited = 0) {
+    bubble(text, at, secs, opts, waited = 0, beatOf = SHARE_STATS.ctx) {
         if (this.shareKey && !waited) SHARE_STATS.calls++;
         const cur = H.notifyState().banner;
         if ((this.cardPending || (cur && cur.key === "room")) && !this.disposed) {
             const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
             if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
-            else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
+            else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25, beatOf); } }); return; }
         }
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
         const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
-        if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60)]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
+        if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60), beatOf || ""]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
         this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : opts);
     }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
@@ -633,7 +633,8 @@ export class Room {
             if (st[key] == null || b < st[key]) { st[key] = b; return false; }
             if (b === st[key]) return false;
             st[key] = b;
-            withSeed(`${this.shareKey}|m:${key}|${b}`, fn);
+            SHARE_STATS.ctx = "m:" + key + ":" + b;
+            try { withSeed(`${this.shareKey}|m:${key}|${b}`, fn); } finally { SHARE_STATS.ctx = null; }
             return true;
         }
         const k = "t:" + key;
@@ -804,7 +805,12 @@ export class Room {
                 if (tm.n == null || n < tm.n) { tm.n = n; continue; }        // (walked in mid-beat: the next beat, with everyone)
                 if (n === tm.n) continue;
                 tm.n = n;
-                if (!tm.gate || ctx.enabled("interiors")) { try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); } catch (e) { SHARE_STATS.errs++; SHARE_STATS.lastErr = String(e && e.message || e).slice(0, 160); console.error("[interiors timer]", e); } }
+                if (!tm.gate || ctx.enabled("interiors")) {
+                    SHARE_STATS.ctx = tm.idx + ":" + n;       // (lines said in this moment remember which beat made them — tests)
+                    try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); }
+                    catch (e) { SHARE_STATS.errs++; SHARE_STATS.lastErr = String(e && e.message || e).slice(0, 160); console.error("[interiors timer]", e); }
+                    finally { SHARE_STATS.ctx = null; }
+                }
                 SHARE_STATS.beats++; SHARE_STATS.fired.push(tm.idx + ":" + n); if (SHARE_STATS.fired.length > 80) SHARE_STATS.fired.shift();
                 continue;
             }

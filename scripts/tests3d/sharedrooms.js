@@ -80,13 +80,16 @@ async function body(t, pages) {
   console.log(`   SAME BEATS: A ${fA.length} · B ${fB.length} · in common ${both.length} of ${any.size}`);
   t.check("🏠 the room's moments fire on the same world-clock beats on both screens", both.length >= 4 && both.length >= any.size * 0.75, JSON.stringify({ fA, fB }));
   const sA = await g(SAID), sB = await B.game(SAID);
-  // (the two lists are read a moment apart: compare the longest run of lines both screens heard in the same order)
-  const ka = sA.map(x => x.join("|")), kb = sB.map(x => x.join("|"));
-  let run = 0;
-  for (let i = 0; i < ka.length; i++) for (let j = 0; j < kb.length; j++) { let n = 0; while (i + n < ka.length && j + n < kb.length && ka[i + n] === kb[j + n]) n++; run = Math.max(run, n); }
-  const ST = `${RT}.then(m => { const S = m.SHARE_STATS; return { calls: S.calls, held: S.held, errs: S.errs, lastErr: S.lastErr || "", beats: S.beats, card: !!(m.current() && m.current().cardPending) }; })`;
-  console.log(`   SAME LIFE: A heard ${sA.length} lines, B ${sB.length} · the longest run in the same order: ${run} · A ${JSON.stringify(await g(ST))} · B ${JSON.stringify(await B.game(ST))}`);
-  t.check("🏠 the room's people say the same lines in the same order on both screens (world-clock beats, the room's dice)", sA.length >= 4 && sB.length >= 4 && run >= Math.min(8, Math.min(sA.length, sB.length) - 2), JSON.stringify({ run, a: sA.slice(-6), b: sB.slice(-6) }));
+  // (each line remembers the beat that made it: for every beat both screens heard, the same person said the same line — the
+  //  ORDER they reach the log isn't compared: on a very slow runner two beats can land in one frame, a line can wait for
+  //  the room's title card — casino agent, CI 47404483767)
+  const byA = new Map(sA.filter(x => x[2]).map(x => [x[2] + "|" + x[1], x])), byB = new Map(sB.filter(x => x[2]).map(x => [x[2] + "|" + x[1], x]));
+  const beatsA = new Set(sA.filter(x => x[2]).map(x => x[2])), beatsB = new Set(sB.filter(x => x[2]).map(x => x[2]));
+  const common = [...beatsA].filter(b => beatsB.has(b));
+  const differ = common.filter(b => JSON.stringify(sA.filter(x => x[2] === b).map(x => x.slice(0, 2)).sort()) !== JSON.stringify(sB.filter(x => x[2] === b).map(x => x.slice(0, 2)).sort()));
+  const ST = `${RT}.then(m => { const S = m.SHARE_STATS; return { calls: S.calls, held: S.held, errs: S.errs, lastErr: S.lastErr || "", beats: S.beats }; })`;
+  console.log(`   SAME LIFE: A heard ${sA.length} lines, B ${sB.length} · beats both heard ${common.length}, the words differ in ${differ.length} · A ${JSON.stringify(await g(ST))} · B ${JSON.stringify(await B.game(ST))}`);
+  t.check("🏠 the room's people say the same lines on both screens — beat for beat (world-clock beats, the room's dice)", sA.length >= 4 && sB.length >= 4 && common.length >= 3 && differ.length === 0, JSON.stringify({ common: common.length, differ: differ.slice(0, 4), a: sA.slice(-5), b: sB.slice(-5) }));
 
   // ── SEEN: A talks to someone → B sees that person turn to her and talk ──
   // (someone B can see right now — so the 💬 over them is on B's screen, not hidden)
