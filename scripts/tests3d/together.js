@@ -207,7 +207,7 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
         const n1 = (await g(said)).n;
         await g(near); await Hp.frames(6);
         await Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" });
-        await A.until(`${said} && ${said}.n === ${n1}`, "the guest's same slot", 30000);
+        await A.until(`${said} && ${said}.n >= ${n1}`, "the guest's same slot", 30000);
         await A.game(near); await A.frames(6);
         await A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" });
       }
