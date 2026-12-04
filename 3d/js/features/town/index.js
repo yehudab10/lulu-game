@@ -490,7 +490,8 @@ function enterTown(e = null, opts = {}) {
     addActor({ foot: true, update: dt => { try { tick(dt); } catch (err) { console.error("[town] tick", err); } return S.active; } });
     // the trip bar becomes the street chip
     S.savedTrip = ctx.trip;
-    ctx.trip = { progress: () => 1, label: () => { const s = streetOfS(ctx.car.s); return `${def.emoji} ${s ? s.name : def.name} · ${def.name.toUpperCase()}`; } };
+    ctx.trip = { progress: () => 1, label: () => { const s = streetOfS(ctx.car.s); return `${def.emoji} ${s ? s.name : def.name} · ${def.name.toUpperCase()}`; },
+        blade: () => { const s = streetOfS(ctx.car.s); return { street: s ? s.name : def.name, town: def.name.toUpperCase() }; } };      // (the street-name blade at the top: ci/exitsign)
     const icon = document.querySelector(".trip-to");
     S.savedIcon = icon ? icon.textContent : null;
     if (icon) icon.textContent = def.emoji;
@@ -500,7 +501,7 @@ function enterTown(e = null, opts = {}) {
     if (ctx.cam && !(en && opts.drove)) ctx.cam.snap();
     // (quiet: she's simply there — the home start, a warp — no welcome sign, no lines, no visit counted)
     if (!opts.quiet) {
-        H.banner(`<b>${def.emoji} ${def.lines.SIGNS.welcome[0]}</b><small>${def.lines.SIGNS.welcome.slice(1).join(" · ")}</small>`, 2800, { key: "town", prio: 2 });
+        H.banner(`<b>${def.emoji} ${def.lines.SIGNS.welcome[0]}</b><small>${def.lines.SIGNS.welcome.slice(1).join(" · ")}</small>`, 2800, { key: "town", prio: 2, sign: true });
         later(1.4, () => luluSay("enter", true));
         later(5, () => gossip("enter"));
         if (!S.bubbe.has(def.id) && def.lines.BUBBE) { S.bubbe.add(def.id); later(11, () => phoneText(def.lines.BUBBE, 0)); later(26, () => phoneText(def.lines.BUBBE, 1, true)); }
@@ -615,7 +616,7 @@ function leaveTown(why = "highway", opts = {}) {
     }
     if (why === "reset") dropAllBuilt();
     if (why === "highway") {
-        H.banner(`<b>🛣️ BACK ON THE HIGHWAY</b><small>${def.name} is behind you. For now.</small>`, 2200, { key: "town", prio: 2 });
+        H.banner(`<b>🛣️ BACK ON THE HIGHWAY</b><small>${def.name} is behind you. For now.</small>`, 2200, { key: "town", prio: 2, sign: true });
         luluSay("leave", true);
         gossip("leave", true);
     }

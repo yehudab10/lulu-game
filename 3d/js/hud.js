@@ -4,7 +4,7 @@ import { sfxMove, sfxSelect } from "./audio.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
-for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostKey", "tripFill", "tripCar", "tripLabel",
+for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostKey", "tripFill", "tripLabel",
     "toasts", "banner", "padHint", "flash", "screen", "screenCard", "loading", "loadFill", "loadText", "touch"]) el[id] = $(id);
 
 export function showHud(on) { el.hud.classList.toggle("hidden", !on); }
@@ -23,18 +23,81 @@ export function setCoins(n) { if (n !== lastCoins) { lastCoins = n; el.coins.tex
 const scoreFmt = (() => { try { return new Intl.NumberFormat(); } catch (e) { return null; } })();
 export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString(); } }
 export function setSpeed(mph) { mph = Math.round(mph); if (mph !== lastMph) { lastMph = mph; el.mph.textContent = mph; } }
-let lastBoostW = "", lastBoostFull = null, lastTripF = -1;
+let lastBoostW = "", lastBoostFull = null;
 export function setBoost(frac, key) {
     const w = (Math.max(0, Math.min(1, frac)) * 100).toFixed(1) + "%", full = frac >= 0.999;
     if (w !== lastBoostW) { lastBoostW = w; el.boostFill.style.width = w; }     // (only real changes touch the DOM)
     if (full !== lastBoostFull) { lastBoostFull = full; el.boostFill.classList.toggle("full", full); }
     if (key !== undefined && el.boostKey.dataset.k !== key) { el.boostKey.dataset.k = key; el.boostKey.innerHTML = key; }
 }
-export function setTrip(frac, label) {
-    const f = Math.round(Math.max(0, Math.min(1, frac)) * 1000) / 10;
-    if (f !== lastTripF) { lastTripF = f; el.tripFill.style.width = f + "%"; el.tripCar.style.left = f + "%"; }
-    if (el.tripLabel.textContent !== label) el.tripLabel.textContent = label;
+// ── the sign at the top (ci/exitsign — replaced the pink trip bar) ──────────
+// ONE element (#tripLabel, inside .hud-top) drawn like a real road sign, so it belongs to the world, not the overlay:
+//  • "hw"    the open road: a green guide sign — [EXIT 9] MIDWOOD 1.8 mi; at the ramp the distance becomes ↗
+//  • "rest"  a rest area ahead / the one she's in: the blue services sign
+//  • "blade" in a town: the street-name blade off the poles (the street, the town small under it); it fades to almost
+//            nothing after a few seconds and comes back when the street changes
+//  • "place" JFK, a rest area, a town's welcome: the place's own title card (banner(…, { sign: true }) lands here)
+//  • "route" a Story Trip leg / the Shabbos countdown / a party game: the label as the sign's text + a slim progress line
+// The DOM is touched only when what the sign SAYS changes (the distance is rounded to 0.1 mi), the progress line only
+// when its rounded % changes. A sign is LOUD for a few seconds when it changes meaningfully, then QUIET (dimmer).
+const SG = { key: "", kind: "", f: -1, loudT: 0, quiet: null, place: null, body: null, prog: null, text: "" };
+const SIGN_LOUD = { hw: 5, rest: 5, blade: 3.5, place: 4.5, route: 1e9 };
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const SEP = '<span class="xs-sep"> · </span>';
+function signHtml(o) {
+    if (o.kind === "blade") return `<span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}`;
+    if (o.kind === "place" && o.html) return o.html;
+    let h = "";
+    if (o.tab) h += `<span class="xs-tab">${esc(o.tab)}</span>${SEP}`;
+    h += `<span class="xs-name">${esc(o.name)}</span>`;
+    if (o.sub) h += SEP + `<span class="xs-sub">${esc(o.sub)}</span>`;
+    if (o.dist) h += SEP + `<span class="xs-dist">${esc(o.dist)}</span>`;
+    return h;
 }
+/** Draw the sign. o = { kind: "hw"|"rest"|"blade"|"place"|"route", tab, name, sub, dist, near, loud (a milestone key:
+ *  a change of it = loud again), frac (route: 0..1 progress line; null = none), html (place) }. dt = seconds. */
+export function setSign(o, dt = 0) {
+    const s = el.tripLabel;
+    if (!s) return;
+    if (!SG.body) { SG.body = s.querySelector(".xs-body"); SG.prog = s.querySelector(".xs-prog"); if (!SG.body || !SG.prog) return; }
+    if (SG.place) {                     // a place's title card (banner(…, { sign: true })) holds the sign for its time
+        SG.place.t -= dt;
+        if (SG.place.t > 0) o = { kind: "place", html: SG.place.html, loud: SG.place.id, frac: null };
+        else SG.place = null;
+    }
+    const key = o.kind + "|" + (o.html || "") + "|" + (o.tab || "") + "|" + (o.name || "") + "|" + (o.sub || "") + "|" + (o.dist || "") + "|" + (o.near ? 1 : 0);
+    if (key !== SG.key) {
+        SG.key = key;
+        SG.body.innerHTML = signHtml(o);
+        if (o.kind !== SG.kind) { s.className = "xsign " + o.kind; SG.kind = o.kind; }
+        s.classList.toggle("near", !!o.near);
+        const t = SG.body.textContent;
+        if (t !== SG.text) { SG.text = t; s.setAttribute("aria-label", t); }
+    }
+    // loud again when the milestone changes (a new exit, 1 mi, ½ mi, the ramp; a new street; a new place)
+    const loudKey = o.kind + "|" + (o.loud != null ? o.loud : o.name);
+    if (loudKey !== SG.loudK) { SG.loudK = loudKey; SG.loudT = o.quietNow ? 0 : (SIGN_LOUD[o.kind] || 5); }
+    else SG.loudT -= dt;
+    const quiet = SG.loudT <= 0 && !o.near;
+    if (quiet !== SG.quiet) { SG.quiet = quiet; s.classList.toggle("quiet", quiet); }
+    const f = o.frac == null ? -1 : Math.round(Math.max(0, Math.min(1, o.frac)) * 100);
+    if (f !== SG.f) {
+        SG.f = f;
+        SG.prog.classList.toggle("on", f >= 0);
+        if (el.tripFill && f >= 0) el.tripFill.style.width = f + "%";
+    }
+}
+/** The old trip bar's call (a label + a fraction): a "route" sign — kept for anything that still calls it. */
+export function setTrip(frac, label) { setSign({ kind: "route", name: label, frac }); }
+/** A place's title card on the sign for `ms` (the airport, a rest area, a town's welcome) — see banner opts.sign. */
+export function placeSign(html, ms = 2600) { SG.place = { html, t: ms / 1000, id: (SG.place ? SG.place.id : 0) + 1 }; }
+/** The sign is up (playing / walking outdoors, the HUD on, not folded into a phone's objective line). */
+function signShows() {
+    const b = document.body.classList, top = el.tripLabel && el.tripLabel.closest(".hud-top");
+    return !!top && b.contains("in-play") && !b.contains("lulu-interior") && !el.hud.classList.contains("hidden") && !top.classList.contains("obj-folded");
+}
+/** What the sign says now (tests, other features): { kind, text, quiet }. */
+export function sign() { return { kind: SG.kind, text: SG.text, quiet: !!SG.quiet }; }
 
 // ── notifications: toasts + banners ────────────────────────────────────
 // A tiny manager so pop-ups never pile up:
@@ -210,6 +273,9 @@ function pumpToasts() {
 /** A banner: compact under the trip bar while driving / walking, centre stage elsewhere.
  *  ms ≤ 0 → stays until hideBanner(). opts: { prio: 1 | 2 | 3, key }. */
 export function banner(html, ms = 2200, opts = {}) {
+    // (a place's title card — JFK, a rest area, a town's welcome — goes on the road sign at the top, never a second card
+    //  under it: ci/exitsign. Only while playing / walking; centre stage elsewhere, as before.)
+    if (opts.sign && signShows()) { placeSign(html, ms); return; }
     const b = { html, ms, prio: opts.prio || 1, key: opts.key || "", age: 0, t: 0, src: srcNow() };
     if (NT.cur && b.key && NT.cur.key === b.key && !popupsBlocked()) { showBanner(b); return; }
     const qi = b.key ? NT.bq.findIndex(x => x.key === b.key) : -1;
