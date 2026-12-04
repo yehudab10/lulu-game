@@ -266,11 +266,12 @@ function profileCache() {
 on("shared:changed", () => { P.cache.at = -1; });
 
 function nameOf(uid) {
-    if (uid === N.uid) return (ctx.player && ctx.player.name && ctx.player.name()) || profileCache().name || NET.myName();
+    const tag = n => (ctx.accounts && ctx.accounts.tagged ? ctx.accounts.tagged(n) : n);      // (🏅 a badge on a USERNAME only)
+    if (uid === N.uid) return (ctx.player && ctx.player.name && tag(ctx.player.name())) || profileCache().name || NET.myName();
     const p = N.players.get(uid);
     // (features/accounts: their USERNAME — the server says whose ticket this is, never the text they sent)
     const un = p && p.x && p.x.un && p.rid && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(N.room, p.rid, p.x.un, { always: true }) : null;
-    if (un) return un;
+    if (un) return tag(un);
     return (p && NET.NAMES.includes(p.n) && p.n) || "Friend";
 }
 /** Display names: a duplicate gets a number so you can tell two Kugel Kids apart (cached, refreshed twice a second). */
