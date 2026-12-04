@@ -1602,8 +1602,7 @@ vehicles there (guarded) instead of growing abilities here.
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a
 rocker, chatters, a family on the stoop, a dad washing a driveway minivan from `ctx.town.drives`, a lemonade stand, season yard work —
 raking (Sep–Nov), shovelling (Dec–Feb or snow), watering — and kids playing ball), plus delivery e-bikes in the street (not in a
-party). **The skinned crowd** (`skinrig.js`, ci/animate; behind `SKIN.DEFAULT` — off until the owner OKs the clip
-`3d/docs/qa/crowd-skin.mp4`, `?crowdskin=1` meanwhile; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
+party). **The skinned crowd** (`skinrig.js`, ci/animate; ON by default since the owner's yes 2026-12-04 — `skinrig.js` › `TOWNSKIN.DEFAULT`; `?townskin=0` / `?crowdskin=0` / `?look=0` off; the same switch covers people spawned one by one, `features/lulu/npc.js`, cap MEDIUM 40 / HIGH 96; a busy Midwood street on MEDIUM measured 134 → 137 ms a frame, draws 112 → 103 — `3d/docs/looktest/perf/townskin-midwood.json`; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
 `skinWorks()` compiles its shader once and falls back to the Rig by itself on any error): a person template (Body + Arm_L/R + Leg_L/R)
 is baked into ONE geometry that knows per vertex its limb, the limb's pivot and how far past the elbow / knee it sits (`sp` = slot,
 part, bend weight · `pv` = pivot + the joint's height — 15 attributes in all, WebGL's floor is 16); each drawn person's angles (poseRig's

@@ -14,6 +14,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-04 ──
+    { id: "town-moves", date: "2026-12-04", kind: "big", emoji: "🚶", title: "The whole town walks for real",
+        text: "Neighbours now bend their knees as they walk, swing their elbows and really sit down on the porch." },
     // ── 2026-12-02 ──
     { id: "train-window", date: "2026-12-02", kind: "small", emoji: "🚇", title: "Window seat on the Q",
         text: "Watch Midwood go by at window height when you ride the Q to the next station." },
