@@ -297,7 +297,7 @@ on("mp:event", e => {
     let at = null, bd = 9;
     for (const m of M.mates.values()) { const o = m.person && m.person.obj; if (!o || !o.visible) continue; const d = Math.hypot(o.position.x - q.p.obj.position.x, o.position.z - q.p.obj.position.z); if (d < bd) { bd = d; at = o; } }
     q.rxT = 3; q.rxAt = at; RX.got++;
-    if (R.rt.bubble) R.rt.bubble("💬", q.p.obj, 1.6);
+    if (R.rt.bubble) R.rt.bubble("💬", q.p.obj, 1.6, { hideOff: true, size: 0.6 });     // (over their head, or hidden while they're off screen)
 });
 export const rxDebug = RX;
 /** My own emote inside a shared room (party/emotes.js asks): her phrase bubble · her pose on top of the room's. */

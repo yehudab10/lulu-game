@@ -39,6 +39,16 @@ module.exports = {
 const ENTER = `(ctx.foot && ctx.foot.active && ctx.foot.end("test"), ctx.interiors.bar.enter({ exit: () => L3.setState("playing") }), true)`;
 const INFO = `${RT}.then(m => { const rt = m.current(); return rt ? { key: rt.shareKey || null, shared: rt.shared, ready: !!rt.ready, people: rt.people.map(q => q.id) } : null; })`;
 const SAID = `${RT}.then(m => m.SHARE_STATS.said.slice())`;
+// every visible room bubble's box on screen (px) vs the corner HUD (pills, ❚❚, 📱) → the overlaps (the owner: no clutter)
+const OVER = `${RT}.then(m => { const rt = m.current(); if (!rt) return []; const cam = rt.set.camera, W = innerWidth, H = innerHeight, out = [];
+  const hud = [...document.querySelectorAll("#hud .hud-tl .pill, #pauseBtn, #phoneBtn, .int-chip")].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+  const V = rt.lulu.obj.position.constructor, R = new V().setFromMatrixColumn(cam.matrixWorld, 0), U = new V().setFromMatrixColumn(cam.matrixWorld, 1);
+  const px = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H, q.z]; };
+  for (const b of rt.bubbles.list) { if (b.mat.opacity < 0.05) continue; const P = b.sp.position, hw = b.sp.scale.x * b.fill / 2, hh = b.sp.scale.y / 2;
+    const l = px(P.clone().addScaledVector(R, -hw)), r = px(P.clone().addScaledVector(R, hw)), t = px(P.clone().addScaledVector(U, hh)), bo = px(P.clone().addScaledVector(U, -hh));
+    if (l[2] >= 1) continue; const box = { x0: l[0], x1: r[0], y0: t[1], y1: bo[1] };
+    for (const h of hud) if (box.x1 > h.left && box.x0 < h.right && box.y1 > h.top && box.y0 < h.bottom) out.push([b.text, Math.round(box.x0), Math.round(box.y0), Math.round(box.x1), Math.round(box.y1)]); }
+  return out; })`;
 
 async function body(t, pages) {
   const A = hostPage(t), g = t.game;
@@ -62,7 +72,8 @@ async function body(t, pages) {
   // ── SAME LIFE: the people's lines on both screens over ~40 s ──
   const CLR = `${RT}.then(m => { m.SHARE_STATS.said.length = 0; m.SHARE_STATS.fired.length = 0; return true; })`;
   await g(CLR); await B.game(CLR);
-  await sleep(40000);
+  const overlaps = [];
+  for (let i = 0; i < 20; i++) { await sleep(2000); for (const P of [A, B]) for (const o of await P.game(OVER)) overlaps.push([P.label].concat(o)); }
   // the beats that fired (timer # : beat #) — the same moments on both screens (the window's ends may differ by one)
   const fA = await g(`${RT}.then(m => m.SHARE_STATS.fired.slice())`), fB = await B.game(`${RT}.then(m => m.SHARE_STATS.fired.slice())`);
   const both = fA.filter(x => fB.includes(x)), any = new Set(fA.concat(fB));
@@ -77,12 +88,24 @@ async function body(t, pages) {
   t.check("🏠 the room's people say the same lines in the same order on both screens (world-clock beats, the room's dice)", run >= Math.min(8, Math.min(sA.length, sB.length) - 2), JSON.stringify({ run, a: sA.slice(-6), b: sB.slice(-6) }));
 
   // ── SEEN: A talks to someone → B sees that person turn to her and talk ──
-  const who = await g(`${RT}.then(m => { const rt = m.current(); const h = rt.hots.find(h => h.who && rt.byId[h.who]); if (!h) return null; rt.use(h); return h.who; })`);
+  // (someone B can see right now — so the 💬 over them is on B's screen, not hidden)
+  const onB = await B.game(`${RT}.then(m => { const rt = m.current(), cam = rt.set.camera; return rt.people.filter(q => { const v = q.p.obj.position.clone(); v.y += 1.8; v.project(cam); return v.z < 1 && Math.abs(v.x) < 0.8 && v.y > -0.6 && v.y < 0.6; }).map(q => q.id); })`);
+  const who = await g(`${RT}.then(m => { const rt = m.current(), seen = ${JSON.stringify(onB)}; const hs = rt.hots.filter(h => h.who && rt.byId[h.who]); const h = hs.find(h => seen.includes(h.who)) || hs[0]; if (!h) return null; rt.use(h); return h.who; })`);
+  console.log("   SEEN: B can see", JSON.stringify(onB), "· A talks to", who);
   t.check("A uses a hotspot with a person in it", !!who, String(who));
   const seen = await B.until(`${RT}.then(m => { const rt = m.current(); const q = rt && rt.byId[${JSON.stringify(who)}]; return !!(q && q.rxT > 0); })`, "B: that person turns and talks", 15000);
   const rx = { A: await g(`import("./js/features/together/rooms.js").then(m => Object.assign({}, m.rxDebug))`), B: await B.game(`import("./js/features/together/rooms.js").then(m => Object.assign({}, m.rxDebug))`) };
   t.check("🏠 SEEN: A talks to someone in the room → on B's screen they turn and talk too", seen && rx.B.got >= 1, JSON.stringify(rx));
   t.check("…for one room event (no streaming)", rx.A.sent === 1, JSON.stringify(rx));
+  // the 💬 on B: over that person's head (within ~15 % of the screen of it) or hidden — never in a corner on the HUD
+  await B.frames(6);
+  const mark = await B.game(`${RT}.then(m => { const rt = m.current(), cam = rt.set.camera, b = rt.bubbles.list.find(b => b.text === "💬"); if (!b) return { none: true };
+    const q = rt.byId[${JSON.stringify(who)}], head = q.p.obj.position.clone(); head.y += 2.0; const a = b.sp.position.clone().project(cam), h = head.project(cam);
+    return { off: !!b.off, op: b.mat.opacity, d: Math.hypot((a.x - h.x) / 2, (a.y - h.y) / 2) }; })`);
+  for (const o of await B.game(OVER)) overlaps.push(["B"].concat(o));
+  for (const o of await g(OVER)) overlaps.push(["A"].concat(o));
+  t.check("🏠 B's 💬 sits over that person's head (or is hidden while they're off screen)", !!mark && (mark.none || mark.off || mark.d < 0.15), JSON.stringify(mark));
+  t.check("🏠 no room bubble ever covers the corner HUD (hearts / coins, ❚❚, 📱) on either screen", overlaps.length === 0, JSON.stringify(overlaps.slice(0, 5)));
   await t.shot("sharedrooms-A");
   await B.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "sharedrooms-B.png") }).catch(() => { });
 }
