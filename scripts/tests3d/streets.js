@@ -277,6 +277,9 @@ module.exports = {
 
     // ── 9. a carjack a cop actually SEES (close, in plain view): that cop gives chase on the spot ──
     await g(`(${D}.L.hold = 0, ${D}.L.grace = 0, true)`);
+    // (her empty car from the bail-out above may still be rolling: stop it — left to roll, it ran into the witness
+    //  ("💥 Your empty car found a friend!"), a crashed cop sees nothing, and the check failed 2 in 7 even on a quiet machine)
+    await g(`(ctx.traffic.cars.filter(c => c.data && c.data.streetsCoast).forEach(c => { c.ai = () => { c.speed = 0; }; c.speed = 0; c.data.streetsCoast = false; }), true)`);
     await g(`(() => { const F = ctx.foot.debug.F; ctx.traffic.cars.filter(c => !c.data.footStub).forEach(c => ctx.traffic.remove(c));
       const c = ctx.traffic.add("sedan", F.s + 9, 5.25, 1, 0); c.want = 0; c.base = 0; window.__v2 = c;
       const p = ctx.world.road.point(c.s + 0.1, 5.25 - 1.6, {}); F.pos.set(p.x, 0, p.z);
@@ -284,10 +287,13 @@ module.exports = {
       Object.assign(u.car, { free: true, ai: () => {}, x: q.x, z: q.z, h: q.h, speed: 0 }); window.__wit = u; return true; })()`);
     await t.frames(3);
     t.check("a cop in plain view can see the jack (ctx.law.copSees)", await g(`ctx.law.copSees(window.__v2.x, window.__v2.z, 45)`));
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__jk = null; m.on("streets:carjack", e => { window.__jk = { witnessed: e.witnessed, x: Math.round(e.x), z: Math.round(e.z) }; }); return true; })`);
     t.check("ctx.streets.carjack() with a patrol watching", await g(`ctx.streets.carjack(window.__v2)`));
     if (await t.until(`__lulu3d.state === "playing"`, "…she drives off in it", 30000)) {
       t.check("a cop SAW it → an instant chase (CARJACKING), led by the cop who saw it",
-        await g(`ctx.law.chasing && /CARJACK/.test(${D}.L.chase.reason) && window.__wit.mode === "chase"`), await g(`${D}.L.chase && ${D}.L.chase.reason`));
+        await g(`ctx.law.chasing && /CARJACK/.test(${D}.L.chase.reason) && window.__wit.mode === "chase"`),
+        JSON.stringify(await g(`(() => { const L = ${D}.L, w = window.__wit; return { chase: L.chase && L.chase.reason, witMode: w.mode, witIn: L.units.includes(w), witHit: !!(w.car && w.car.hit),
+          units: L.units.map(u => u.mode + (u === w ? "*" : "")), jack: (window.__jk || null), st: ctx.state }; })()`)));
     }
   },
 };

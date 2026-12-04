@@ -598,7 +598,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
   of the court (footRun)" timed out in `interior` the first time in Lakewood's courthouse (the later checks see her outside),
   and once "a dismissal costs nothing" lost 45 coins during the court scene. Re-run once before blaming your change.
 
-- `streets`' "a cop SAW it → an instant chase (CARJACKING), led by the cop who saw it": **open — with the crime agent** (2026-12-04: red 2 of 7 local runs on plain main, no chase at all, the witness still on patrol; the same check was a real 1-in-4 bug once already, `ci/copsaw`). Not a flake.
+- `streets`' "a cop SAW it → an instant chase (CARJACKING), led by the cop who saw it": **fixed 2026-12-04 (`ci/copsaw2`) — the TEST, not the game**: her empty car from step 8's bail-out was still rolling and ran into the witness cop (`streets/jack.js` coast), and a crashed cop sees nothing by design. Step 9 now stops that car before staging the witness; 10 of 10 green (6 two-at-a-time, 4 alone).
 - `together` is FLAKY on `main` itself (2026-11-20, run 44837224568: 1 of 2 identical jobs failed): after the town ride,
   `ctx.openworld.hopOut({ moving: false })` sometimes leaves the guest in `playing` (her own car) instead of on foot → "guest on
   foot in town" times out, then the courthouse step throws on `ctx.foot.pos`. Re-run once before blaming your change.
