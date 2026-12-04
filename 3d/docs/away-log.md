@@ -3,6 +3,13 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
+  stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
+  a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), opening hours (closed on
+  Shabbos), a door bell and a till, and a shopkeeper who looks at you, reacts when you buy, and has something to say if
+  you walk out with nothing. New: coffee (faster on foot), garlic knots / babka (hearts come back), the van's hoodie
+  (cops notice you slower). Every little walk-in shop got the bell + a shopkeeper who says hi and goodbye too.
+
 - 2026-12-04 — ✨ A reason to own a home (and to visit the bar and JFK): sleep in your own bed (the next crash is
   free), eat at home (lost hearts come back), a 12-thing stash, and the cops give up if you get home before they catch
   you. Sol at the bar sells tips, a round makes everyone friendlier (10% off in shops), and there's darts. At JFK:

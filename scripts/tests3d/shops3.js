@@ -92,10 +92,10 @@ module.exports = {
     t.check("…what she HAS now shows on the card (the boost's minutes left)", /on now/.test(await t.L(`document.querySelector("#screenCard .dp-desc").textContent`)));
     // the punch card: 5 stamps → the next one is FREE (goods, never coins)
     await g(`(${K}.S.punch.makolet = 5, true)`);
-    await click("pepper"); await t.frames(2);
+    await g(`(ctx.shops.debug.card.repaint(), true)`); await t.frames(2);
     t.check("🎟️ a full punch card: the next good is FREE on its tile", /FREE/.test(await tile("pepper", "u.sp-ch")) && /Free/.test(await tile("pepper")));
     const W1 = await coins(), pep = (await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}")`)).pepperSpray | 0;
-    await click("pepper"); await t.frames(4);
+    await click("pepper"); await t.frames(2); await click("pepper"); await t.frames(4);
     t.check("…buying it costs nothing, gives the pepper spray, and the card starts again", await coins() === W1 && ((await t.L(`JSON.parse(localStorage.getItem("luluSaveV2") || "{}")`)).pepperSpray | 0) === pep + 1 && await g(`${K}.punches("makolet")`) === 0);
     t.check("…a big thing (the 1,000-coin phone plan) is never the free one", !/FREE/.test(await g(`${K}.offer("makolet", ${K}.goodOf("distracted")).chip`) || ""));
     // can't afford → the keeper says so; never below 0

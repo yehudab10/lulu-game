@@ -83,7 +83,7 @@ export function open(place) { return openAt(hoursOf(place)); }
 /** "CLOSED · opens 7 am" (for the ✋ label) */
 export function closedLine(place) { const n = nextOpen(hoursOf(place)); return `CLOSED${n ? " · " + n : ""}`; }
 /** "Open today 7 am–1 am" (the door sign / the card's head) */
-export function todayLine(place) { return todayText(hoursOf(place)); }
+export function todayLine(place) { return todayText(hoursOf(place)).replace(/^12 am–12 am$/, "open all day"); }
 
 // ── the room ─────────────────────────────────────────────────────────────
 export function bell() { sfx.bell(); }

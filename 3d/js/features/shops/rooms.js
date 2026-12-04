@@ -36,7 +36,7 @@ const townId = () => (inTown() && ctx.town.id) || "lakewood";
 const W = 10, D = 7.2, WALL = 3.0;
 
 /** The menu card (the one buy card), focused on `focus`: the room's server reacts; a heal snack keeps its old show. */
-function menu(rt, R, kind, focus) {
+function openMenu(rt, R, kind, focus) {
     const srv = rt.byId.server, o = srv ? srv.p.obj : rt.lulu.obj;
     const say = (t, sec = 2.6) => { if (!rt.disposed) rt.bubble(t, o, sec); };
     const react = ev => kit.react(srv && srv.p, kind, ev, t => say(t), { poor: R.poor });
@@ -146,7 +146,7 @@ function build(rt, kind) {
         const gd = kit.goodOf(id), x = gx0 + (i - (ids.length - 1) / 2) * gap;
         rt.hot({ id: i === 0 ? "counter" : "good:" + id, x, z: cz + 0.95, who: "server", r: 0.6,
             label: () => { const o = kit.offer(kind, gd); return o.sold ? `${gd.icon} ${gd.name} — sold out` : gd.def && gd.def.heal && ctx.G && ctx.G.shopsSnack ? `${gd.icon} ${gd.name} — you're full` : `${gd.icon} ${gd.name} · ${o.price ? o.price + " 💰" : "FREE"}${o.special ? " ⭐" : ""}`; },
-            action: () => menu(rt, R, kind, id) });
+            action: () => openMenu(rt, R, kind, id) });
     });
     // (the bell on the door; the server looks up — a line once the room's title card is down)
     kit.bell();
