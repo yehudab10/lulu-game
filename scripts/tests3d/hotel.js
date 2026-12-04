@@ -54,6 +54,13 @@ module.exports = {
     const after = await g(`ctx.hotel.debug.local(ctx.foot.pos.x, ctx.foot.pos.z)`);
     t.check(`walking at the glass front, she stops outside it (z ${before.z.toFixed(1)} → ${after.z.toFixed(1)}, the glass foot ≈ −11)`, after.z < -10.2, JSON.stringify({ before, after }));
 
+    // ── 🆘 I'm stuck knows it: stuck INSIDE the head house's walls → out on clear ground nearby ──
+    await g(`(() => { const a = ctx.hotel.at(0, -2); const F = ctx.foot.debug.F; F.pos.set(a.x, 0.05, a.z); F.vel.set(0, 0, 0); ctx.foot.obj.position.copy(F.pos); ctx.unstuck.debug.U.last = -1e9; ctx.unstuck.debug.U.autoLast = -1e9; return true; })()`);
+    await g(`(ctx.unstuck.now({}), true)`);
+    await t.frames(40);
+    const un = await g(`(() => { const F = ctx.foot.debug.F, q = ctx.hotel.debug.local(F.pos.x, F.pos.z); return { why: ctx.unstuck.normal(F.pos.x, F.pos.z, "foot"), x: +q.x.toFixed(1), z: +q.z.toFixed(1), inside: ctx.airport.inside }; })()`);
+    const outOfIt = un.z < -11 || un.z > 9.2 || Math.abs(un.x) > 18.6;
+    t.check(`🆘 stuck inside the hotel's shell → out on clear ground (hotel-local ${un.x}, ${un.z})`, un.why == null && outOfIt && Math.hypot(un.x, un.z + 2) < 90, JSON.stringify(un));
     // ── the door ──
     const door = await g(`ctx.hotel.debug.H.door`);
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x}, 0.05, ${door.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
