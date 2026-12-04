@@ -128,6 +128,8 @@ async function body(t, guests) {
   // the house farthest from the host, so the pointer has a long way to point
   const hi = await A.game(`(() => { const hs = ctx.homes.homes(); const c = ${JSON.stringify(await g(`({ x: ctx.car.pos.x, z: ctx.car.pos.z })`))}; let b = 0, bd = -1; hs.forEach((h, i) => { const d = Math.hypot(h.ap.x - c.x, h.ap.z - c.z); if (d > bd && d < 260) { bd = d; b = i; } }); const h = hs[b]; ctx.foot.debug.F.pos.set(h.ap.x, 0.05, h.ap.z); return b; })()`);
   await A.frames(4);
+  // (the picture run pins a talkative scene — the plumber's — so there's something to hear; plain runs take the clock's)
+  if (process.env.TOGETHER_SHOTS) await Promise.all([g(`(ctx.homes.debug.scene("plumber"), true)`), A.game(`(ctx.homes.debug.scene("plumber"), true)`)]);
   await A.game(`ctx.homes.enter(${hi}, "guest", "door")`);
   if (!await A.until(`ctx.state === "interior"`, "guest goes into the house", 60000)) return;
   await Hp.until(`(() => { const l = ctx.together.locate(${GU}); return !!l && l.kind === "door" && l.inside; })()`, "host: the guest is inside → the door", 40000);
