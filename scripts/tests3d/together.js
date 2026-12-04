@@ -191,6 +191,21 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
   if (await g(visit + ".res.length")) {
     const watcher = String(await g("ctx.party.uid")) > String(await A.game("ctx.party.uid")) ? Hp : A;
     await watcher.until(visit + ".res.some(r=>r.following)", "one shared resident routine", 30000);
+    // ci/sharedhomes: the house's chatter on the shared clock — the same resident, the same words, the same slot
+    const said = visit + ".ambSaid";
+    const okSaid = await Hp.until(`!!${said}`, "host: a resident chats", 60000) && await A.until(`!!${said}`, "guest: a resident chats", 60000);
+    if (okSaid) {
+      let sa = null, sb = null;
+      for (let k = 0; k < 12; k++) { sa = await g(said); sb = await A.game(said); if (sa && sb && sa.n === sb.n) break; await Hp.frames(20); }
+      t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
+    } else t.check("the house's chatter is shared", false, "nobody chatted (a scene with no ambient lines?)");
+    // …and who has seen her: a resident the host's screen has in alarm shows "!" on the guest's screen too
+    const ri = await g(`${visit}.res.findIndex(r => !r.K.animal)`);
+    if (ri >= 0) {
+      await g(`(() => { const V = ${visit}; const r = V.res[${ri}]; r.state = "alarm"; r.meter = 1; ctx.homes.debug.force.noCatch = true; return true; })()`);
+      t.check("a resident alarmed on one screen shows ❗ on the friend's screen", await A.until(`(() => { const r = ${visit}.res[${ri}]; return r.fRank >= 2 && /^!/.test(r.ind.key || ""); })()`, "guest sees the alarm", 30000));
+      await g(`(() => { const r = ${visit}.res[${ri}]; r.state = "routine"; r.meter = 0; return true; })()`);
+    }
   }
   // the guest walks across the room → the host sees her right there
   const spot = await A.game(`(() => { const rt = ctx.homes.debug.VISIT.cur.rt, B = rt.bounds; const x = (B.x0 + B.x1) / 2 + 1.1, z = 0.4; rt.lulu.obj.position.set(x, 0, z); return { x, z }; })()`);
