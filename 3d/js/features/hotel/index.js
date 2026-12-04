@@ -1,0 +1,186 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/hotel — 🛎️ THE TKA HOTEL BY JFK (roadmap 48 b; the owner, 2026-12-04: "the perfect idea for a hotel… Parody
+//  somewhat. But try to mimic it as close as possible… a real actual place and look similar").
+//
+//  A parody of the 1962 jet-age flight-centre hotel at JFK, mimicked as closely as low-poly allows, under its own parody
+//  name + airline (Trans Kugel Airlines — the jet-age parent of the airport's Kugel Air; no real names or marks):
+//    • OUTSIDE (shell.js, code-built, 4 draw calls): the white winged shell over a tilted glass front, a red carpet to the
+//      kerb, the TKA sign, two white tubes over the runway fence to the curved guest wing + its rooftop pool, and the old
+//      propeller plane on the plaza. It stands INSIDE the airport's fenced landside, west of Terminal 4½, facing the kerb
+//      road — she drives up the departures kerb and it's there; she walks in from the carpet.
+//    • THE LOBBY (lounge.js, the interiors engine): the sunken lounge, the split-flap board, the front desk, the bar, the
+//      tubes to the rooms; shidduch dates at the tulip tables; on the shared clock online (one lobby for everyone).
+//
+//  BUILT BESIDE THE AIRPORT (features/airport is the owner's other account's): nothing there is edited. It reads the
+//  airport's public bits only — `ctx.airport.planned` (its exit metre), `ready` / `inside`, `debug.frame(E)` (the airport's
+//  rigid frame: a pure function of the exit metre) — and puts its own colliders in the highway's chunks the way the
+//  airport does (chunk key = ⌊s / 200⌋ of the nearest highway point).
+//
+//  ctx.hotel = { open, enter(), comp({ nights, suite, from }), comps(), desk(rt)?, at(x, z), debug }
+//  Events: hotel:enter · hotel:board {rows} · hotel:sit {id} · hotel:order {what, cost} · hotel:comp {nights, suite, from}
+//  Stats: hotelVisits. Save: "hotel" (visits, comps).
+// ─────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
+import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import * as H from "../../hud.js";
+import { AT, HEAD, NAME, LINES } from "./data.js";
+import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
+import { LOBBY_DEF } from "./lounge.js";
+
+const Q = new URLSearchParams(location.search);
+/** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
+export const OPEN = { on: Q.get("hotel") !== "0" };
+const SAVE = store("hotel", { visits: 0, comps: [], seen: 0 });
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const H_ = { E: null, F: null, group: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
+
+// ── the frame: hotel-local (x across the front, z back from the road) → the airport's (f, r) → world ──
+const fr = (x, z) => ({ f: AT.f + x, r: AT.r + z });
+function world(x, z, out = {}) { const q = fr(x, z); return H_.F.world(q.f, q.r, out); }
+/** Hotel-local of a world point (tests, unstuck). */
+function local(wx, wz) { if (!H_.F) return null; const q = H_.F.local(wx, wz, {}); return { x: q.f - AT.f, z: q.r - AT.r }; }
+
+function dinaMode() { return !!(ctx.G && (ctx.G.mode === "dina" || ctx.G.dina)) || ctx.state === "dina"; }
+function wanted() { const A = ctx.airport; return OPEN.on && !!(A && A.on && A.ready && A.planned && ctx.scene && ctx.world && ctx.world.highway) && !dinaMode(); }
+
+// ── the colliders (the head house's walls + piers, the plane's gear + fuselage), in the highway's chunks ──
+function colliderSpecs() {
+    const out = [], add = (x, z, r, kind) => out.push({ x, z, r, kind });
+    // the glass front (its foot), with no gap: the ✋ at the carpet walks her in
+    for (let x = -18; x <= 18.01; x += 2.0) add(x, glassZ(x) + 0.9, 1.2, "wall");
+    for (let z = glassZ(18) + 1; z <= 8.6; z += 2.0) { add(-18.2, z, 1.2, "wall"); add(18.2, z, 1.2, "wall"); }
+    for (let x = -17; x <= 17.01; x += 2.0) add(x, 8.6, 1.2, "wall");
+    for (const [x, z] of [[-14.5, -8.5], [14.5, -8.5]]) add(x, z, 1.0, "pole");
+    // the plane (on the plaza): its gear, its stairs, along the fuselage (she can't walk through it; under the wings is fine)
+    const px = AT.plane.f - AT.f, pz = AT.plane.r - AT.r, L = PLANE_DIM.len;
+    for (let z = pz - L / 2 + 1.5; z <= pz + L / 2 - 1; z += 2.2) add(px, z, 1.25, "wall");
+    for (const ex of [-7.2, -3.6, 3.6, 7.2]) add(px + ex, pz - L * 0.06 - 1.0, 0.7, "pole");
+    if (H_.info && H_.info.stairs) add(H_.info.stairs.x - 0.9, H_.info.stairs.z, 0.8, "prop");
+    // the sign's posts
+    add(-7.3, -22.6, 0.3, "sign"); add(-0.9, -22.6, 0.3, "sign");
+    return out;
+}
+function placeColliders() {
+    dropColliders();
+    const road = ctx.world.highway, hint = H_.E + 330 + AT.f, q = {};
+    for (const c of colliderSpecs()) {
+        const p = world(c.x, c.z);
+        const s = road.nearest(p.x, p.z, hint, q).s;
+        H_.cols.push({ x: p.x, z: p.z, r: c.r, kind: c.kind, s, hotel: true });
+    }
+    // (the chunks already standing take theirs now; the rest on chunk:build)
+    for (const ch of ctx.world.chunks.values()) addTo(ch);
+}
+function addTo(chunk) {
+    for (const c of H_.cols) if (Math.floor(c.s / 200) === chunk.k && !chunk.colliders.includes(c)) chunk.colliders.push(c);
+}
+function dropColliders() {
+    for (const c of H_.cols) c.off = true;
+    if (ctx.world) for (const ch of ctx.world.chunks.values()) ch.colliders = ch.colliders.filter(c => !c.hotel);
+    H_.cols = [];
+}
+on("chunk:build", ({ chunk, world: w }) => { if (H_.cols.length && !(w && w.district && !w.district.keepHighway)) addTo(chunk); });
+
+// ── build / drop with the airport ──
+function build() {
+    const A = ctx.airport, E = A.planned.s;
+    const t0 = performance.now();
+    unbuild();
+    H_.E = E;
+    H_.F = A.debug.frame(E);
+    const low = !!(ctx.gfx && ctx.gfx.tier === "low");
+    const px = AT.plane.f - AT.f, pz = AT.plane.r - AT.r;
+    const r = buildShell({ planeAt: { x: px, z: pz }, low });
+    H_.group = r.group; H_.mats = r.mats; H_.info = r.info;
+    const o = H_.F.world(AT.f, AT.r, {});
+    H_.group.position.set(o.x, 0, o.z);
+    H_.group.rotation.y = H_.F.h - Math.PI / 2;           // (local x → the frame's f, local z → its r)
+    ctx.scene.add(H_.group);
+    placeColliders();
+    H_.built++;
+    H_.ms = performance.now() - t0;
+    emit("hotel:built", { ms: H_.ms, tris: H_.info.tris });
+}
+function unbuild() {
+    dropColliders();
+    if (H_.group) {
+        H_.group.removeFromParent();
+        H_.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; if (m.map) m.map.dispose(); m.dispose(); } });
+    }
+    H_.group = null; H_.mats = null; H_.E = null; H_.F = null; H_.door = null;
+}
+function tick() {
+    const ok = wanted();
+    if (!ok) { if (H_.group) unbuild(); return; }
+    if (!H_.group || H_.E !== ctx.airport.planned.s) build();
+    const town = ctx.town && ctx.town.active;
+    H_.group.visible = !town;
+    const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
+    H_.mats.glass.emissiveIntensity = night * 1.1;
+    H_.door = world(HEAD.door.x, HEAD.door.z);
+    // she's out front (first time: a quiet arrival line, never a pop-up)
+    const p = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+    const near = !!p && Math.hypot(p.x - H_.door.x, p.z - H_.door.z) < 34;
+    if (near && !H_.near && ctx.foot && ctx.foot.active && ctx.foot.say && !SAVE.seen) { SAVE.seen = 1; saveSoon(); try { ctx.foot.say(ctx.foot.obj, pick(LINES.arrive), 3); } catch (e) { /* */ } }
+    H_.near = near;
+    if (near && ctx.interiors.hotelLobby && ctx.interiors.hotelLobby.warm) ctx.interiors.hotelLobby.warm();
+}
+hook("hud", () => { try { tick(); } catch (e) { console.error("[hotel]", e); } });
+on("title", () => unbuild());
+on("run:start", () => unbuild());
+
+// ── the door: ✋ on the red carpet → the lobby (walking straight in works too) ──
+function doorPos() {
+    if (!H_.door || ctx.state !== "footRun" || !ctx.interiors.hotelLobby || dinaMode()) return null;
+    if ((ctx.law && (ctx.law.chasing || ctx.law.fugitive)) || (ctx.foot && ctx.foot.chasing)) return null;
+    const p = ctx.foot && ctx.foot.pos;
+    if (!p) return null;
+    if (H_.outAt && ctx.time < H_.outT && Math.hypot(p.x - H_.outAt.x, p.z - H_.outAt.z) < 4) return null;
+    if (Math.hypot(H_.door.x - p.x, H_.door.z - p.z) >= 30) return null;
+    // (out of the door = toward the road: the frame's −r)
+    const d = H_.F.dir(0, -1, {}), nx = d.x, nz = d.z;
+    return { x: H_.door.x, z: H_.door.z, nx, nz, ux: nz, uz: -nx };
+}
+export function enter() {
+    if (!H_.door || !ctx.interiors.hotelLobby) return false;
+    const at = { x: H_.door.x, z: H_.door.z };
+    SAVE.visits++; saveSoon();
+    emit("hotel:enter", {});
+    emit("stat", { id: "hotelVisits", n: 1 });
+    emit("stat", { id: "footInteriors", n: 1 });
+    return ctx.interiors.hotelLobby.enter({ from: "foot", exit: () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; } });
+}
+on("boot", () => {
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "🛎️ GO INTO THE TKA HOTEL", act: () => enter() });
+    // 📍 on the 📱 Map with JFK's places
+    if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "by Terminal 4½ · the sunken lounge", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
+});
+
+// ── 🎁 comps (the casino's hand-off, ci/casino): a stay the casino gives away. Stored; landing 2 (rooms + stays) spends them. ──
+function comp({ nights = 1, suite = false, from = "casino" } = {}) {
+    nights = Math.max(1, Math.min(7, Math.round(+nights || 1)));
+    const c = { nights, suite: !!suite, from: String(from).slice(0, 16), at: Date.now() };
+    SAVE.comps.push(c);
+    if (SAVE.comps.length > 5) SAVE.comps.shift();
+    saveSoon();
+    emit("hotel:comp", c);
+    return c;
+}
+
+ctx.hotel = {
+    get open() { return OPEN.on; },
+    /** Standing in the world now (the airport is built and the hotel with it). */
+    get ready() { return !!H_.group; },
+    enter,
+    /** A COMPED stay (the casino's host): `{ nights (1–7), suite, from }` → the comp, kept until she checks in. */
+    comp,
+    /** The comps she hasn't used yet. */
+    comps: () => SAVE.comps.slice(),
+    /** World {x, z} of a hotel-local point (null until it stands). */
+    at(x, z) { return H_.F ? world(x, z) : null; },
+    debug: {
+        H: H_, SAVE, OPEN, LOBBY_DEF, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
+        perf() { if (!H_.group) return null; let calls = 0, tris = 0; H_.group.traverse(o => { if (o.isMesh && o.visible) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris), ms: +H_.ms.toFixed(1) }; },
+    },
+};

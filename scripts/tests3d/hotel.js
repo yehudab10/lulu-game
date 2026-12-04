@@ -1,0 +1,104 @@
+// 🛎️ The TKA Hotel by JFK (features/hotel — roadmap 48 b):
+//   • it stands with the airport (built when JFK is), west of Terminal 4½, inside the landside, clear of the kerb road
+//   • the outside is cheap: ≤ 6 draw calls, ≤ 24k triangles; its walls are in the highway's chunks (the car + foot hit them)
+//   • ✋ GO INTO THE TKA HOTEL on the red carpet → the lobby: the sunken lounge (she walks DOWN into it), the split-flap
+//     board has rows and flips, the dates are there, a banquette is a seat; out = the same spot on the carpet
+//   • ctx.hotel.comp() keeps a comp for the casino's hand-off; 📍 the pin is on the map
+const W = require("../lib/qawatch.js");
+module.exports = {
+  name: "hotel",
+  viewport: { width: 844, height: 390 },
+  query: "&enable=airport,foot",
+  async run(t) {
+    const g = t.game;
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    await W.install(t);
+    if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await W.pause(t, false);        // (the test moves her into the landside: a declared teleport)
+    if (!await t.until(`!!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) return;
+    const E = await g(`ctx.airport.planned.s`);
+    await g(`(() => { const s = ${E} - 250, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
+    await t.frames(10);
+    await g(`ctx.airport.debug.buildNow()`);
+    if (!await t.until(`!!__lulu3d.ctx.airport.at(0, 200)`, "the landside built", 90000)) return;
+    if (!await t.until(`__lulu3d.ctx.hotel.ready`, "the hotel stands with it", 20000)) return;
+
+    // ── the outside: cheap, in the right place, solid ──
+    const perf = await g(`ctx.hotel.debug.perf()`);
+    t.check(`the outside is cheap: ${perf.calls} draw calls (≤ 6), ${perf.tris} triangles (≤ 24k), built in ${perf.ms} ms`, perf.calls <= 6 && perf.tris <= 24000, JSON.stringify(perf));
+    const place = await g(`(() => { const cs = ctx.hotel.debug.colliders(); let rMin = 1e9, fMax = -1e9, fMin = 1e9, rMax = -1e9; for (const c of cs) { const q = ctx.airport.debug.local(c.x, c.z); rMin = Math.min(rMin, q.r); rMax = Math.max(rMax, q.r); fMax = Math.max(fMax, q.f); fMin = Math.min(fMin, q.f); } const inChunks = cs.filter(c => { const ch = ctx.world.chunks.get(Math.floor(c.s / 200)); return ch && ch.colliders.includes(c); }).length; return { n: cs.length, rMin: +rMin.toFixed(1), rMax: +rMax.toFixed(1), fMin: +fMin.toFixed(1), fMax: +fMax.toFixed(1), inChunks }; })()`);
+    t.check(`its walls stand off the kerb road + the terminal, inside the fence (r ${place.rMin}…${place.rMax}, f ${place.fMin}…${place.fMax})`, place.rMin > 196 && place.rMax < 244 && place.fMax < -95.5 && place.fMin > -174.5, JSON.stringify(place));
+    t.check(`its ${place.n} walls ride in the highway's chunks (${place.inChunks} there now)`, place.inChunks > place.n * 0.5, JSON.stringify(place));
+
+    // ── the pictures (a fixed camera at the kerb: the front, the plane, the guest wing's rooftop pool) ──
+    await g(`(window.__hcam0 = ctx.states.playing.camera, document.body.classList.add("hotel-shot"), document.head.insertAdjacentHTML("beforeend", "<style id=hshot>body.hotel-shot #hud, body.hotel-shot #touch { visibility: hidden !important; }</style>"), true)`);
+    for (const [name, [cx, cz, cy], [lx, lz, ly]] of [["outside-front", [-4, -48, 6], [-4, 0, 6]], ["outside-plane", [-62, -32, 5], [-36, -6, 3]], ["outside-pool", [-14, 80, 34], [-14, 45, 22]]]) {
+      await g(`(ctx.states.playing.camera = () => { const a = ctx.hotel.at(${cx}, ${cz}), b = ctx.hotel.at(${lx}, ${lz}); ctx.camera.position.set(a.x, ${cy}, a.z); ctx.camera.lookAt(b.x, ${ly}, b.z); return true; }, true)`);
+      await t.frames(20);
+      await t.shot(name);
+    }
+    await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
+
+    // ── out on foot at the kerb ──
+    await g(`(() => { const p = ctx.airport.debug.world(-121, 193.5), h = ctx.airport.debug.G().F.yaw(1, 0); const n = ctx.world.highway.nearest(p.x, p.z, ctx.car.s, {}); ctx.car.place(p.x, p.z, h); ctx.car.s = n.s; ctx.car.d = n.d; ctx.cam.snap(); return true; })()`);
+    if (!await t.until(`__lulu3d.ctx.airport.inside`, "on the landside", 20000)) return;
+    await g(`ctx.foot.start("droveOff")`);
+    if (!await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "out on foot at the kerb", 30000)) return;
+    await t.frames(30);
+    const stand = (x, z, lx, lz, pitch = 0.12) => g(`(() => { const a = ctx.hotel.at(${x}, ${z}), b = ctx.hotel.at(${lx}, ${lz}); const F = ctx.foot.debug.F; F.pos.set(a.x, 0.05, a.z); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); const yaw = Math.atan2(b.x - a.x, b.z - a.z); ctx.foot.obj.rotation.y = yaw; ctx.cam.free.yaw = yaw; ctx.cam.free.pitch = ${pitch}; ctx.cam.snap(); return true; })()`);
+
+    // ── the walls are solid: walking into the glass stops her ──
+    await stand(8, -16, 8, 0);
+    const before = await g(`ctx.hotel.debug.local(ctx.foot.pos.x, ctx.foot.pos.z)`);
+    await t.stick(0, -1); await t.frames(90); await t.stick(0, 0);
+    const after = await g(`ctx.hotel.debug.local(ctx.foot.pos.x, ctx.foot.pos.z)`);
+    t.check(`walking at the glass front, she stops outside it (z ${before.z.toFixed(1)} → ${after.z.toFixed(1)}, the glass foot ≈ −11)`, after.z < -10.2, JSON.stringify({ before, after }));
+
+    // ── the door ──
+    const door = await g(`ctx.hotel.debug.H.door`);
+    await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x}, 0.05, ${door.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+    await t.frames(6);
+    const l = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+    t.check(`✋ on the red carpet: ${l}`, /TKA HOTEL/.test(l));
+    await t.tap(0);
+    const inn = await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "inside the lobby", 60000);
+    t.check("…in: the TKA lobby", inn);
+    if (!inn) return;
+    await t.frames(40);
+    await t.shot("lobby-in");
+    // (a wider look over the lounge from beside the desk, for the report)
+    await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(3.2, 0, 1.2); r.lulu.obj.rotation.y = Math.PI + 0.35; ctx.cam.free.yaw = Math.PI + 0.35; ctx.cam.free.pitch = 0.32; return true; })()`);
+    await t.frames(30);
+    await t.shot("lobby-over");
+    const lob = await g(`(() => { const r = __interiors.room, D = r.data; return { rows: D.board.rows.length, first: D.board.rows[0] && D.board.rows[0][0], dates: D.dates.length, seats: (r.data.usables || []).length, hots: r.hots.map(h => h.id) }; })()`);
+    t.check(`the split-flap board has ${lob.rows} rows (first: ${lob.first})`, lob.rows === 6);
+    t.check(`two shidduch dates at the tulip tables`, lob.dates === 2);
+    t.check(`the desk, the bar, the board and the tubes are ✋ spots (${lob.hots.join(", ")})`, ["desk", "bar", "board", "tube0"].every(k => lob.hots.includes(k)));
+    // the board flips on its own (≈ every 26 s)
+    const k0 = await g(`__interiors.room.data.slot`);
+    await t.until(`__interiors.room.data.slot > ${k0}`, "the board flips", 60000);
+    const flipped = await t.until(`!__interiors.room.data.board.flipping`, "…and settles", 20000);
+    t.check("the board flipped to new rows and settled", flipped && await g(`__interiors.room.data.slot > ${k0}`));
+    // down into the sunken lounge (the floor is lower in the pit)
+    await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(0, 0, -1.2); r.lulu.obj.rotation.y = Math.PI; return true; })()`);
+    await t.stick(0, -1); await t.frames(70); await t.stick(0, 0);
+    const pit = await g(`(() => { const o = __interiors.room.lulu.obj.position; return { y: +o.y.toFixed(2), z: +o.z.toFixed(2) }; })()`);
+    t.check(`she walks down the steps into the sunken lounge (y ${pit.y} at z ${pit.z})`, pit.y < -0.3 && pit.z < -3.4, JSON.stringify(pit));
+    // sit on a banquette (features/usables)
+    const sat = await g(`(() => { const r = __interiors.room, u = (r.data.usables || []).find(u => u.id === "bqFL"); if (!u) return "no seat"; ctx.usables.use(r, u); return !!r.data.sitting; })()`);
+    t.check(`a banquette is a seat: she sits (${sat})`, sat === true);
+    await t.frames(40);
+    await t.shot("lobby-lounge");
+    await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
+    await g(`(__interiors.room.leave(), true)`);
+    await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
+    await t.frames(10);
+    const back = await g(`(() => { const p = ctx.foot.pos; return { d: +Math.hypot(p.x - ${door.x}, p.z - ${door.z}).toFixed(1), inside: ctx.airport.inside }; })()`);
+    t.check(`…out: the red carpet (${back.d} m), still on the landside`, back.d < 3 && back.inside, JSON.stringify(back));
+
+    // ── the casino's hand-off + the map ──
+    const c = await g(`(() => { const c = ctx.hotel.comp({ nights: 2, suite: true, from: "casino" }); return { c, n: ctx.hotel.comps().length }; })()`);
+    t.check(`ctx.hotel.comp() keeps a comp (${JSON.stringify(c.c)})`, c.c.nights === 2 && c.c.suite && c.n >= 1);
+    t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
+  },
+};
