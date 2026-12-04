@@ -206,7 +206,7 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
         await Promise.all([Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" }), A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" })]);
       }
       t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
-    } else t.check("the house's chatter is shared", false, "nobody chatted (a scene with no ambient lines?)");
+    } else t.check("the house's chatter is shared", false, JSON.stringify(await g(`(() => { const V = ${visit}; return { scene: V.scene && V.scene.def.id, n: V.ambN, shared: V.ambShared, why: V.ambWhy, dialog: ctx.dialogOpen, yard: !!V.yard, res: V.res.map(r => r.kind + ":" + r.state) }; })()`)));
     // …and who has seen her: a resident the host's screen has in alarm shows "!" on the guest's screen too
     const ri = await g(`${visit}.res.findIndex(r => !r.K.animal)`);
     if (ri >= 0) {

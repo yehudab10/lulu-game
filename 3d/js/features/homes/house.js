@@ -493,13 +493,15 @@ function ambientBeat(rt, V, dt) {
     if (n == null || n === V.ambN) return;
     const first = V.ambN == null;
     V.ambN = n;
-    if (first || ctx.dialogOpen || rt.leaving) return;          // (walking in mid-slot: wait for the next one, like everyone)
+    if (first || ctx.dialogOpen || rt.leaving) { V.ambWhy = first ? "first" : "dialog"; return; }          // (walking in mid-slot: wait for the next one, like everyone)
     const R = rngOf(hash(V.home.key + ":amb:" + n));
     if (V.yard && (R() < 0.5 || !V.res.length)) { const L = sd.ambient.yard; if (L && L.length) rt.bubble(L[Math.floor(R() * L.length)], V.yard, 2.6); return; }
-    if (!V.res.length) return;
-    const r = V.res[Math.floor(R() * V.res.length)], lines = linesFor(sd.ambient, r.kind);
-    // (the same resident on every screen — or, if that one is busy here, nobody: never a different person)
-    if (!lines || !lines.length || r.state !== "routine" || r.stun > 0 || (r.sleep && r.kind !== "zeidy") || r.mischief) return;
+    // (who CAN talk in this scene — the same list on every screen: the cast + the scene's lines; then the slot's pick —
+    //  if that one is busy on this screen, nobody: never a different person)
+    const able = V.res.filter(q => { const L = linesFor(sd.ambient, q.kind); return L && L.length; });
+    if (!able.length) { V.ambWhy = "no lines"; return; }
+    const r = able[Math.floor(R() * able.length)], lines = linesFor(sd.ambient, r.kind);
+    if (r.state !== "routine" || r.stun > 0 || (r.sleep && r.kind !== "zeidy") || r.mischief) { V.ambWhy = `busy ${r.kind} ${r.state}`; return; }
     const line = dressLine(r, lines[Math.floor(R() * lines.length)]);
     rt.bubble(line, r.p.obj, 2.6);
     V.ambSaid = { n, who: r.id, line };          // (tests: what this screen's slot said)
