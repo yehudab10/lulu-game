@@ -13,8 +13,9 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { models, findNodes } from "../../models.js";
-import { defineInterior, pick, pool } from "../interiors/engine.js";
+import { defineInterior, pick, pool, current } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
+import { buildRoom, roomHots, roomTick, goRoom } from "./room.js";
 import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, DATES, SHADCHAN, MOTHER } from "./data.js";
 
 const W = 26, ZB = -12, ZF = 10, CEIL = 7.0;
@@ -246,10 +247,12 @@ function build(rt) {
     windowView(rt);
     // a few white planters + low tables round the lobby (the period look)
     for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-11.5, -2], [11.5, -2]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    buildRoom(rt, K, col);
+    D.goRoom = goRoom;
     K.finish();
     // the signs: TO ROOMS over each tube, the hotel's name over the desk
     for (const t of TUBES) {
-        const s = canvasPlane(rt.set, 3.0, 0.9, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, "TO THE ROOMS\n(coming soon)", w / 2, h / 2, Math.round(h * 0.3), "#FFF8E1", { maxW: w * 0.92 }); }, { px: 512 });
+        const s = canvasPlane(rt.set, 3.0, 0.9, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, "TO THE ROOMS\n(key from the desk)", w / 2, h / 2, Math.round(h * 0.3), "#FFF8E1", { maxW: w * 0.92 }); }, { px: 512 });
         s.mesh.position.set(t.x, 3.75, t.z + 0.25); rt.add(s.mesh);
     }
     { const s = canvasPlane(rt.set, 4.2, 0.8, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "TKA · FRONT DESK", w / 2, h / 2, Math.round(h * 0.42), "#C62828", { maxW: w * 0.94, font: "Georgia, serif" }); }, { px: 512 });
@@ -312,7 +315,10 @@ function hots(rt) {
         } });
     rt.hot({ id: "board", x: BOARD.x, z: BOARD.z + 1.6, r: 1.6, label: "🛫 Read the departures board",
         action: r => { const row = D.board.rows[Math.floor(Math.random() * D.board.rows.length)]; r.bubble(row ? `${row[0]}: ${row[2]}. …${boardLine()}` : boardLine(), r.lulu.obj, 3.2); emit("hotel:readBoard", {}); } });
-    for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: "🚇 The tube to the rooms", action: r => r.bubble(tubeLine(), r.lulu.obj, 2.8) });
+    const stay = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
+    for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: () => (stay() ? `🚇 Up to my room (${stay().room})` : "🚇 The tube to the rooms"),
+        action: r => (stay() ? goRoom(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
+    roomHots(rt, TUBES[1]);
     rt.hot({ id: "window", who: "spotter", x: -6.5, z: ZB + 1.6, r: 1.5, label: "✈️ The plane-spotter",
         action: r => r.say("A plane-spotter", pick(["That's a Kugel Air 7-Shmear-7. You can tell by the… everything.", "I've been coming here since 1974. The planes change. The carpet doesn't.", "Shh. A heavy is coming in. *lifts binoculars* …it's a seagull."]), { emoji: "🔭", person: r.byId.spotter }) });
 }
@@ -340,6 +346,7 @@ function tick(rt, dt) {
     // the board flips to a new set of rows every FLAP.every s (on the shared beat online)
     rt.moment("board", FLAP.every * 0.8, FLAP.every * 1.2, dt, () => { D.slot++; D.board.set(boardRows(Math.random)); });
     D.board.tick(dt);
+    roomTick(rt, dt);
     // the daters glance at each other, then away (people only — heads only)
     for (const d of D.dates) {
         const look = Math.sin(rt.t * 0.7 + d.t.x) > 0.6;
@@ -350,7 +357,8 @@ function tick(rt, dt) {
 
 export const LOBBY_DEF = defineInterior({
     id: "hotelLobby", name: NAME, short: "the hotel", emoji: "🛎️", title: "🛎️ THE TKA HOTEL", model: "hotel_lobbykit",
-    tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.8,
+    tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
+    get ceil() { const r = current(); return r && r.data && r.data.inRoom ? 3.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
     cam: { dist: 7.4, height: 4.4 }, walkSpeed: 3.4,
     ground: (x, z) => groundAt(x, z),
     build, tick,

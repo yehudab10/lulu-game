@@ -90,6 +90,51 @@ module.exports = {
     await t.frames(40);
     await t.shot("lobby-lounge");
     await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
+    await t.frames(10);
+
+    // ── 🛏️ a stay: check in at the desk (paid), up the tube to her room, the robe, room service, sleep till morning ──
+    await g(`(ctx.hotel.debug.SAVE.stay = null, ctx.hotel.debug.SAVE.comps.length = 0, true)`);
+    const coins0 = await g(`ctx.hotel.debug.wallet()`);
+    await g(`(ctx.hotel.debug.wallet(1000), true)`);
+    const booked = await g(`(() => { const r = ctx.hotel.debug.stays.checkIn({ suite: false }); return { ok: r.ok, room: r.stay && r.stay.room, coins: ctx.hotel.debug.wallet() }; })()`);
+    t.check(`a room for the night: paid 180 from the wallet (room ${booked.room}, ${booked.coins} left)`, booked.ok && booked.coins === 820, JSON.stringify(booked));
+    t.check("…a second booking while one is on isn't taken", await g(`ctx.hotel.debug.stays.checkIn({}).why === "booked"`));
+    await g(`(() => { const r = __interiors.room; return r.data.goRoom(r); })()`);
+    await t.until(`__interiors.room.data.inRoom`, "up the tube to her room", 20000);
+    await t.frames(30);
+    const inRoom = await g(`(() => { const r = __interiors.room, o = r.lulu.obj.position; return { x: +o.x.toFixed(1), z: +o.z.toFixed(1), b: r.bounds.x0 }; })()`);
+    t.check(`…in her room (x ${inRoom.x}, the room's walls now hold her)`, inRoom.x > 40 && inRoom.b > 40, JSON.stringify(inRoom));
+    await t.shot("room-in");
+    const use = id => g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "${id}"); if (!h) return "no " + "${id}"; h.action(r, h); return true; })()`);
+    await use("robe");
+    t.check("✋ the robe: she wears it", await g(`!!__interiors.room.data.robeOn && ctx.hotel.stay().robe === true`));
+    await use("view");
+    t.check("✋ the window: a jet slides past", await g(`__interiors.room.data.jetT > 0`));
+    await t.frames(30);
+    await t.shot("room-robe");
+    // room service (the menu: the first item)
+    const rs = g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "phone"); h.action(r, h); return true; })()`);
+    await rs;
+    await t.until(`__lulu3d.ctx.dialogOpen`, "the room-service menu", 10000);
+    await t.frames(30);
+    await t.click(/Pancakes/); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/Pancakes/);      // (the first tap finishes the typing)
+    await t.until(`!!(__interiors.room.data.manny && __interiors.room.data.manny.p.obj.visible)`, "Manny wheels it in", 20000);
+    t.check("📞 room service: Manny brings it", await g(`ctx.hotel.stay().rs === 1`));
+    // sleep till morning
+    await use("sleep");
+    await t.until(`__interiors.room.data.morning === true`, "morning", 20000);
+    t.check("😴 she sleeps till morning: sunrise in the window", await g(`ctx.hotel.stay().slept === 1`));
+    await t.frames(40);
+    await t.shot("room-morning");
+    await use("roomDoor");
+    await t.until(`!__interiors.room.data.inRoom`, "back down the tube", 20000);
+    t.check("🚇 back in the lobby, by the tube", await g(`(() => { const o = __interiors.room.lulu.obj.position; return o.x > 6 && o.x < 13 && !__interiors.room.data.robeOn; })()`));
+    // a comp from the casino: checked in for free
+    await g(`(ctx.hotel.debug.stays.checkOut(), ctx.hotel.comp({ nights: 2, suite: true, from: "casino" }), true)`);
+    const c1 = await g(`ctx.hotel.debug.wallet()`);
+    const comp = await g(`(() => { const r = ctx.hotel.debug.stays.checkIn({ comp: true }); return { ok: r.ok, suite: r.stay && r.stay.suite, room: r.stay && r.stay.room, hours: r.stay && Math.round((r.stay.until - Date.now()) / 3600000), comps: ctx.hotel.comps().length, coins: ctx.hotel.debug.wallet() }; })()`);
+    t.check(`🎁 a casino comp checks her into the suite for free (${comp.room}, ${comp.hours} h, coins ${c1} → ${comp.coins})`, comp.ok && comp.suite && comp.room === 1962 && comp.comps === 0 && comp.coins === c1 && comp.hours > 24, JSON.stringify(comp));
+    await g(`(ctx.hotel.debug.stays.checkOut(), ctx.hotel.debug.wallet(${coins0}), true)`);
     await g(`(__interiors.room.leave(), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "back out", 30000);
     await t.frames(10);
@@ -97,8 +142,6 @@ module.exports = {
     t.check(`…out: the red carpet (${back.d} m), still on the landside`, back.d < 3 && back.inside, JSON.stringify(back));
 
     // ── the casino's hand-off + the map ──
-    const c = await g(`(() => { const c = ctx.hotel.comp({ nights: 2, suite: true, from: "casino" }); return { c, n: ctx.hotel.comps().length }; })()`);
-    t.check(`ctx.hotel.comp() keeps a comp (${JSON.stringify(c.c)})`, c.c.nights === 2 && c.c.suite && c.n >= 1);
     t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
   },
 };

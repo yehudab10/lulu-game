@@ -16,22 +16,24 @@
 //  rigid frame: a pure function of the exit metre) — and puts its own colliders in the highway's chunks the way the
 //  airport does (chunk key = ⌊s / 200⌋ of the nearest highway point).
 //
-//  ctx.hotel = { open, enter(), comp({ nights, suite, from }), comps(), desk(rt)?, at(x, z), debug }
+//  ctx.hotel = { open, ready, enter(), comp({ nights, suite, from }), comps(), stay(), desk(rt), at(x, z), debug }
 //  Events: hotel:enter · hotel:board {rows} · hotel:sit {id} · hotel:order {what, cost} · hotel:comp {nights, suite, from}
 //  Stats: hotelVisits. Save: "hotel" (visits, comps).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
-import { store, saveSoon } from "../../core/save.js";
+import { store, saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { AT, HEAD, NAME, LINES } from "./data.js";
 import { buildShell, glassZ, PLANE_DIM } from "./shell.js";
 import { LOBBY_DEF } from "./lounge.js";
+import { makeStays, deskTalk } from "./stay.js";
 
 const Q = new URLSearchParams(location.search);
 /** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
 export const OPEN = { on: Q.get("hotel") !== "0" };
-const SAVE = store("hotel", { visits: 0, comps: [], seen: 0 });
+const SAVE = store("hotel", { visits: 0, comps: [], seen: 0, stay: null, stays: 0 });
+const stays = makeStays(SAVE);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const H_ = { E: null, F: null, group: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
 
@@ -177,10 +179,17 @@ ctx.hotel = {
     comp,
     /** The comps she hasn't used yet. */
     comps: () => SAVE.comps.slice(),
+    /** Her stay right now ({ day, until, suite, from, room, robe, rs, slept }) or null — booked at the desk, until noon the next real day. */
+    stay: () => stays.current(),
+    /** The front desk's check-in (lounge.js asks after Doris's hello). */
+    desk: rt => deskTalk(rt, stays, SAVE),
+    saveSoon,
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
+        H: H_, SAVE, OPEN, LOBBY_DEF, stays,
+        /** Tests: the shared wallet's coins (set them with a number). */
+        wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         perf() { if (!H_.group) return null; let calls = 0, tris = 0; H_.group.traverse(o => { if (o.isMesh && o.visible) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris), ms: +H_.ms.toFixed(1) }; },
     },
 };

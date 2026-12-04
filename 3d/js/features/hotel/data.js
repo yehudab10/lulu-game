@@ -48,7 +48,7 @@ export const LINES = {
     ],
     board: ["*clack-clack-clack* …it's so satisfying.", "BUBBE'S HOUSE: DELAYED. …accurate.", "Who flies to CHELM? …actually, don't answer.", "I could watch this board all day. I might."],
     lounge: ["*sinks into the red* …I live here now.", "This carpet is the reddest thing I've ever sat on.", "Sunken lounge. Sunken Lulu."],
-    tube: ["A red tube. To the rooms. Like a time machine with carpet.", "The rooms are down the tube. Coming soon, says the sign."],
+    tube: ["A red tube. To the rooms. Like a time machine with carpet.", "The rooms are up the tube — I need a key from the desk first."],
 };
 
 /** 💑 THE SHIDDUCH DATE — the affectionate comedy (people only, warm): two Cokes, long silences, the same three questions,
@@ -64,3 +64,31 @@ export const DATES = [
 ];
 export const SHADCHAN = ["*phone buzzes* …the shadchan wants a report. Already.", "\"Nu? Nu? NU?\" — the shadchan, from his pocket.", "*texts under the table* 'it's going ok i think he likes seltzer'"];
 export const MOTHER = ["*peers over the menu*", "*whispers* he's sitting up straight. Good.", "*pretends to read the menu upside down*"];
+
+/** 🛏️ Stays (a coin sink): a room for the night, the suite; checkout at noon the next real day. */
+export const STAY = { room: 180, suite: 600, checkoutHour: 12, rooms: [101, 214, 307, 342, 418, 512], suiteNo: 1962, roomService: 3 };
+Object.assign(LINES, {
+    deskOffer: "A room tonight, dear? Every one faces the runway. Soundproof. You'll see everything and hear nothing — like a wedding video on mute.",
+    deskComp: "Oh! The casino sent word — a COMP, for you! Shall I put it on your key?",
+    deskBack: room => `Room ${room}, welcome back! The tube's to your right. Wipe your feet, it's 1962 in there.`,
+    deskSuite: room => `The Saarinen Suite! Room ${room}! I'll have Manny bring the good robe.`,
+    key: (room, suite) => `${suite ? "The Saarinen Suite" : `Room ${room}`} — here's your key. A real key! On a big plastic thing so you don't take it home. You'll take it home.`,
+    checkedOut: "All checked out! Come back soon — the board will miss you.",
+    poor: "Ah — the wallet says 'not tonight'. The lounge is free, though. Sink in!",
+    room: ["*flops on the bed* …I'm never leaving.", "A ROTARY PHONE. I have so many questions.", "The view! Planes everywhere and not a single sound."],
+    robe: ["*in the robe* …I am a woman of leisure now.", "This robe is softer than my whole life.", "Robe on. Don't talk to me, I'm on vacation."],
+    robeOff: ["Fine. Back to being a regular person.", "*hangs it up gently* …see you tonight, robe."],
+    view: ["*a jet lifts off without a sound* …it's like watching TV on mute.", "That's a Kugel Air. They're always a little late. Like me.", "If I squint, the runway lights look like a menorah."],
+    sleep: ["*yawns* …wake me when it's morning.", "Goodnight, planes. Goodnight, rotary phone."],
+    morning: ["*stretches* Good MORNING, JFK!", "I slept like a kugel. Dense. Wonderful."],
+    rsMenu: "Room service, this is Manny! What can I bring you?",
+    rsDone: "Room service! *knocks* …it's on the cart, enjoy!",
+    rsMax: "Manny says the kitchen's taking a nap. Like you should.",
+});
+export const ROOM_SERVICE = [
+    ["🥞 Pancakes, a tower", "*a tower of pancakes* …this is architecture."],
+    ["🥪 The kugel club sandwich", "*kugel, in a sandwich* …who THOUGHT of this. Bless them."],
+    ["🍨 A sundae with a sparkler", "*the sparkler fizzles* …best. day. ever."],
+    ["🍋 Fresh lemonade", "*sips* …it tastes like a 1962 summer."],
+];
+export const BELLHOP = { name: "Manny (room service)", colors: { Shirt: "#C62828", Top: "#C62828", Pants: "#1A237E", Bottom: "#1A237E", Hair: "#212121" } };
