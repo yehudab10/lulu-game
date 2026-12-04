@@ -167,6 +167,11 @@ function boxBusy(node, self) {
         const T = o.data && o.data.town;
         if (T && T.mode === "turn" && T.turn.node === node) return true;
         if (!T && Math.hypot(o.x - nx, o.z - nz) < r) return true;
+        // (a loop car — the city bus on its clock, a world-loop van — never stops for the box: one heading in counts too)
+        if (!T && o.data && o.data.loop && o.speed > 0.5) {
+            const dx = nx - o.x, dz = nz - o.z, dd = Math.hypot(dx, dz);
+            if (dd < r + 14 && (dx * Math.sin(o.h) + dz * Math.cos(o.h)) / (dd || 1) > 0.5) return true;
+        }
         // a side street waits for the priority road's traffic coming up to the crossing
         if (side && T && T.mode === "drive" && o.speed > 2 && T.node === node && PL.STREETS[T.street].priority) {
             const ost = PL.STREETS[T.street], gap = (nodeAlong(ost, node) - (o.s - ost.base)) * T.dir;
