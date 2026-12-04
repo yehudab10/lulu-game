@@ -200,6 +200,9 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
       if (process.env.TOGETHER_SHOTS) {        // (a two-screen picture: both shot the moment a new line is said)
         const n0 = (await g(said)).n;
         await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
+        const n1 = (await g(said)).n;
+        await A.until(`${said}.n === ${n1}`, "the guest's next line", 30000);
+        await Promise.all([Hp.frames(8), A.frames(8)]);
         await Promise.all([Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" }), A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" })]);
       }
       t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
