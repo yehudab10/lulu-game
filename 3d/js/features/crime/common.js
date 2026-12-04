@@ -135,7 +135,32 @@ export function bubble(text, obj, { dur = 2.4, y = 2.1, cls = "" } = {}) {
     return false;
 }
 /** The ONE must-see line a crime gets (its payout / its bust) — everything else is bubbles. */
-export function mustSee(text, cls = "gold", key = "crime") { H.toast(text, cls, { prio: 3, key }); }
+// (the answer to what she did: shown, and never cut off — a toast that wraps to a second line instead of "…")
+export function mustSee(text, cls = "gold", key = "crime") { H.toast(text, `${cls || ""} wrap`.trim(), { prio: 3, key }); }
+/**
+ * 📰 Street NEWS — something another player did here (ci/streetshare: "📦 <name> got the porch pirate"): a two-line chip
+ * on the objective line (title + who), not a toast over the players — it queues with the other chips there (the line
+ * shows what outranks it first) and goes after `sec` seconds.
+ */
+let newsEl = null, newsT = 0;
+export function news(title, sub = "", sec = 3.5) {
+    if (!newsEl || !newsEl.isConnected) {
+        newsEl = document.createElement("div");
+        newsEl.className = "heist-chip crime-news";
+        newsEl.innerHTML = `<b></b><small class="hud-secondary"></small>`;
+        const slot = H.hudSlot && H.hudSlot("center");
+        if (slot) slot.appendChild(newsEl);
+        if (H.objective) H.objective(newsEl, { prio: H.OBJ ? H.OBJ.errand : 20, id: "crimeNews" });
+    }
+    newsEl.querySelector("b").textContent = title;
+    const sm = newsEl.querySelector("small"); sm.textContent = sub; sm.style.display = sub ? "" : "none";
+    newsEl.style.setProperty("--hacc", "#FFB300");
+    newsEl.classList.add("on");
+    newsT = ctx.time + sec;
+    NEWS.push({ title, sub });
+}
+export const NEWS = [];
+export function newsTick() { if (newsEl && newsEl.classList.contains("on") && ctx.time > newsT) newsEl.classList.remove("on"); }
 
 // ── people + models (lazy) ────────────────────────────────────────────────
 export async function need(keys) {

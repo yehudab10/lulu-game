@@ -236,7 +236,7 @@ export const LINES = {
         grab: ["Ooh, a box. Mine now.", "*whistles* Just picking up my… package.", "Is it a challah cover? I hope it's a challah cover."],
         run: ["Can't catch me!", "Finders keepers!", "It's MY package! My name is… Package!"],
         tackle: "📦 TACKLE THE PORCH PIRATE", tackled: ["Oof! Fine! FINE! Take your box!", "It was PROBABLY toilet paper anyway!"],
-        otherGot: "📦 {who} caught the porch pirate!",
+        otherGot: "📦 PIRATE CAUGHT", otherBy: "{who} got him",
         pick: "📦 Pick up the {fam}' package", carry: "📦 Return it to the {fam}' door", ret: "📦 RETURN",
         thanks: ["Our package! Oy, you're a LIFESAVER!", "The challah cover! Thank you, sweetheart! Take a rugelach!", "You got it BACK? Come in, come in — have a cholent!"],
         backDone: "📦 The {fam} got their package back",
