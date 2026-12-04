@@ -156,6 +156,7 @@ module.exports = {
     await t.frames(2);
     let cs = await cards();
     t.check(`three texts at once → ONE card that says 3 new (${JSON.stringify(cs)})`, cs.length === 1 && /3 new messages/.test(cs[0]));
+    await t.shot("text-batched");
     await clearCards();
     await g(`ctx.banter.say("custom") || ctx.banter.say("Testing, testing.")`);
     const her = await g(`!!ctx.banter.line`);
