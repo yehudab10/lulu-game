@@ -538,7 +538,12 @@ export class Room {
     /** Repeating ambient timer: fn(rt) every rand(min,max) s. gate=true → only when ctx.enabled("interiors"). */
     every(min, max, fn, { gate = true, first = null, mine = false } = {}) {
         // (mine: true — a moment that's only hers, e.g. a line aimed at her; everything else is the room's, shared online)
-        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max), idx: (this.everyN = (this.everyN | 0) + 1), mine });
+        // (its shared identity: WHAT it is — its code + timing — not the order it was made in: a room that makes a timer only on
+        //  some screens (a quality tier, a first visit) must not shift every other timer's beat + dice — CI saw exactly that)
+        const sig = String(min) + "|" + String(max) + "|" + String(fn).replace(/\s+/g, " ").slice(0, 400), seen = this._sigs || (this._sigs = {});
+        seen[sig] = (seen[sig] | 0) + 1;
+        const idx = (h01(sig) * 1e9 >>> 0).toString(36) + (seen[sig] > 1 ? "." + seen[sig] : "");
+        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max), idx, mine });
     }
 
     say(who, text, opts = {}) {
