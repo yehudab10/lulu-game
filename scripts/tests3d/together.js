@@ -193,7 +193,8 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
     await watcher.until(visit + ".res.some(r=>r.following)", "one shared resident routine", 30000);
     // ci/sharedhomes: the house's chatter on the shared clock — the same resident, the same words, the same slot
     const said = visit + ".ambSaid";
-    const okSaid = await Hp.until(`!!${said}`, "host: a resident chats", 60000) && await A.until(`!!${said}`, "guest: a resident chats", 60000);
+    const chatty = await g(`(() => { const V = ${visit}, sd = V.scene && V.scene.def; return !!(sd && sd.ambient) && V.res.some(r => { const A = sd.ambient, L = A[r.kind] || ((r.kind === "boy" || r.kind === "girl") ? A["*kid"] : null) || A["*"]; return L && L.length; }); })()`);
+    const okSaid = !chatty ? null :  await Hp.until(`!!${said}`, "host: a resident chats", 60000) && await A.until(`!!${said}`, "guest: a resident chats", 60000);
     if (okSaid) {
       let sa = null, sb = null;
       for (let k = 0; k < 12; k++) { sa = await g(said); sb = await A.game(said); if (sa && sb && sa.n === sb.n) break; await Hp.frames(20); }
@@ -206,7 +207,8 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
         await Promise.all([Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" }), A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" })]);
       }
       t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
-    } else t.check("the house's chatter is shared", false, JSON.stringify(await g(`(() => { const V = ${visit}; return { scene: V.scene && V.scene.def.id, n: V.ambN, shared: V.ambShared, why: V.ambWhy, dialog: ctx.dialogOpen, yard: !!V.yard, res: V.res.map(r => r.kind + ":" + r.state) }; })()`)));
+    } else if (okSaid === null) console.log("    (a quiet scene in this house — nobody has anything to say: the chatter check is skipped)");
+    else t.check("the house's chatter is shared", false, JSON.stringify(await g(`(() => { const V = ${visit}; return { scene: V.scene && V.scene.def.id, n: V.ambN, shared: V.ambShared, why: V.ambWhy, dialog: ctx.dialogOpen, yard: !!V.yard, res: V.res.map(r => r.kind + ":" + r.state) }; })()`)));
     // …and who has seen her: a resident the host's screen has in alarm shows "!" on the guest's screen too
     const ri = await g(`${visit}.res.findIndex(r => !r.K.animal)`);
     if (ri >= 0) {
