@@ -19,7 +19,9 @@
 5. Test `scripts/tests3d/perks.js`.
 
 ## Left
-- (filled as I go)
+- The hotel's own calls (ci/hotel — hand-off below).
+- "Her day starts at the hotel": the home start only knows town doors today (world/depart.js).
+- Charm's tip bonus was dropped (no clean pay hook that isn't a coin source); Charm = 10 % off in shops instead.
 
 ## Hand-off to ci/hotel (features/hotel — don't need to read features/perks)
 A room in the hotel = a night in her own home. Three calls, all safe when `ctx.perks` is missing (`ctx.perks && …`):
