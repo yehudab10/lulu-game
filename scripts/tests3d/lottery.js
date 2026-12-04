@@ -64,13 +64,10 @@ module.exports = {
     if (!await toMakolet()) return;
     const prompt = await t.L(`((document.querySelector("#slot-bottom .prompt") || {}).textContent || "")`);
     t.check(`✋ at the machine by the makolet: "${prompt.trim()}"`, /LOTTO/.test(prompt));
-    // (the picture: a few steps back, Lulu out of the way for one frame so the machine shows)
-    await g(`(() => { const m = ${D}.machine.MC.list.find(m => m.s.at === "makolet"), F = ctx.foot.debug.F, x = m.s.sx + m.s.ox * 1.4, z = m.s.sz + m.s.oz * 1.4; F.pos.set(x, 0.05, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(m.s.x - x, m.s.z - z); ctx.foot.facing = F.lulu.obj.rotation.y; return true; })()`);
-    await t.tap(11); await t.frames(30);
-    await g(`(ctx.foot.debug.F.lulu.obj.visible = false, true)`);
-    await t.frames(2);
+    // (the picture: a step to the side, facing the shop, so the machine stands beside her in the frame)
+    await g(`(() => { const m = ${D}.machine.MC.list.find(m => m.s.at === "makolet"), F = ctx.foot.debug.F, ux = -m.s.oz, uz = m.s.ox, x = m.s.sx + ux * 1.5 + m.s.ox * 1.0, z = m.s.sz + uz * 1.5 + m.s.oz * 1.0; F.pos.set(x, 0.05, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(-m.s.ox, -m.s.oz); ctx.foot.facing = F.lulu.obj.rotation.y; return true; })()`);
+    await t.tap(11); await t.frames(40);
     await t.shot("machine");
-    await g(`(ctx.foot.debug.F.lulu.obj.visible = true, true)`);
     await atMachine();
     const card = `document.querySelector("#screenCard")`;
     const openM = async () => { await t.tap(0); return t.until(`!!document.querySelector("#screenCard .lt-m")`, "the machine's card", 10000); };

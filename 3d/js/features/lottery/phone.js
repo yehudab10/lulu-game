@@ -13,19 +13,20 @@ import { S, waiting, bigWaiting } from "./purse.js";
 import { LAUNCH } from "./machine.js";
 
 css("lottery-phone", `
-.lt-ph .lp-card { margin-bottom: 8px; }
+.lt-ph .lt-box { display: block; background: #FFFFFF; color: #263238; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.14); font-size: 13px; line-height: 1.35; }
 .lt-ph h4 { margin: 0 0 4px; font-size: 14px; }
-.lt-balls { display: flex; gap: 6px; justify-content: center; margin: 8px 0 4px; min-height: 40px; }
-.lt-ball { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFF3C4 60%, #E0C068); color: #0D47A1;
-  font: 800 17px/38px Fredoka, Arial, sans-serif; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
-.lt-ball.q { background: rgba(255,255,255,.12); color: rgba(255,255,255,.4); box-shadow: none; }
+.lt-balls { display: flex; gap: 5px; justify-content: center; margin: 8px 0 4px; min-height: 40px; }
+.lt-ball { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFF3C4 60%, #E0C068); color: #0D47A1;
+  font: 800 16px/36px Fredoka, Arial, sans-serif; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.lt-ball.q { background: #ECEFF1; color: #90A4AE; box-shadow: none; }
 .lt-ball.pop { animation: lt-pop .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes lt-pop { 0% { transform: translateY(-30px) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .lt-host { text-align: center; font-size: 12px; font-style: italic; opacity: .85; min-height: 16px; }
 .lt-tix { font: 700 13px/1.5 ui-monospace, monospace; }
 .lt-tix span { display: inline-block; min-width: 24px; text-align: center; border-radius: 6px; }
 .lt-tix span.m { background: #FFC107; color: #3E2723; }
-.lt-ph .lp-fine { font-size: 11px; opacity: .7; }
+.lt-ph .lp-fine { display: block; font-size: 11px; opacity: .7; }
+.lt-ph .lt-watch { margin-top: 6px; }
 `);
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -45,10 +46,10 @@ function render(el) {
     let h = `<div class="lt-ph">`;
     if (LAUNCH.draw) {
         const mine = ticketsFor(next);
-        h += `<div class="lp-card"><h4>${DRAW.emoji} ${DRAW.name} — ${when(next)}</h4><div class="lp-fine">in ${until(drawAt(next), now)} · five numbers of 1–${DRAW.of}, the same draw for everyone</div>
+        h += `<div class="lt-box"><h4>${DRAW.emoji} ${DRAW.name} — ${when(next)}</h4><div class="lp-fine">in ${until(drawAt(next), now)} · five numbers of 1–${DRAW.of}, the same draw for everyone</div>
 ${mine.length ? `<div class="lp-fine" style="margin-top:4px">Your numbers:</div>${tixHtml(mine, null)}` : `<div class="lp-fine" style="margin-top:4px">No ticket yet — a quick pick is ${DRAW.price} at any lotto machine (the makolet, the gas station).</div>`}</div>`;
         const lastMine = ticketsFor(last);
-        h += `<div class="lp-card"><h4>📺 Last draw · ${last.slice(5).replace("-", "/")}</h4><div class="lt-host"></div>
+        h += `<div class="lt-box"><h4>📺 Last draw · ${last.slice(5).replace("-", "/")}</h4><div class="lt-host"></div>
 <div class="lt-balls">${[0, 1, 2, 3, 4].map(() => `<span class="lt-ball q">?</span>`).join("")}</div>
 <div class="lt-mine" data-day="${last}"></div>
 <button class="btn primary lt-watch" style="width:100%">▶ Watch the draw</button></div>`;
@@ -56,13 +57,13 @@ ${mine.length ? `<div class="lp-fine" style="margin-top:4px">Your numbers:</div>
     }
     const bag = waiting(), big = bigWaiting();
     if (bag.length || big.n) {
-        h += `<div class="lp-card">`;
+        h += `<div class="lt-box">`;
         if (bag.length) h += `<div>🪙 <b>${bag.length}</b> unscratched card${bag.length === 1 ? "" : "s"} in your bag (${bag.map(t => GAMES[t.g].emoji).join("")}) — scratch at any lotto machine.</div>`;
         if (big.n) h += `<div>🏛️ <b>${fmt(big.sum)}</b> to claim at City Hall's Taxes window (the city keeps ${fmt(big.fee)}).</div>`;
         h += `</div>`;
     }
     const past = S.t.filter(x => x.st !== "new" && x.st !== "big").slice(-5).reverse();
-    if (past.length) h += `<div class="lp-card"><h4>🧾 Lately</h4>${past.map(t => `<div class="lp-fine">${t.k === "d" ? DRAW.emoji + " " + DRAW.name : GAMES[t.g].emoji + " " + GAMES[t.g].name} · ${t.p} → ${t.win ? `<b>${fmt(t.win)}</b>` : "nothing"}</div>`).join("")}</div>`;
+    if (past.length) h += `<div class="lt-box"><h4>🧾 Lately</h4>${past.map(t => `<div class="lp-fine">${t.k === "d" ? DRAW.emoji + " " + DRAW.name : GAMES[t.g].emoji + " " + GAMES[t.g].name} · ${t.p} → ${t.win ? `<b>${fmt(t.win)}</b>` : "nothing"}</div>`).join("")}</div>`;
     h += `<div class="lp-fine" style="text-align:center">${NAME} · 18+ · every game keeps a cut — the lotto always wins.</div></div>`;
     el.innerHTML = h;
     const btn = el.querySelector(".lt-watch");
