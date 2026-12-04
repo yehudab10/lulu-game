@@ -126,6 +126,17 @@ module.exports = {
           const lab = await g(`ctx.storefronts.debug.label(${JSON.stringify(fid)})`);
           t.check(`a closed shop's ✋ says so + when it opens (${lab})`, /CLOSED/.test(lab) && /opens/.test(lab));
           t.check("…and walking into it does nothing (no room)", !(await g(`ctx.storefronts.enter(${JSON.stringify(fid)})`)) && await st() !== "interior");
+          // 🌙 ci/nightlife: a closed shop's window shutters are DOWN, an open one's rolled up out of sight (the same mesh)
+          const sh = async () => g(`(() => { const D = ctx.storefronts.debug, m = D.F.group && D.F.group.children[0]; D.shutters(true); if (!m) return null;
+            const P = m.geometry.attributes.position, hOf = f => f.shut ? +(P.getY(f.shut[0] + 2) - P.getY(f.shut[0])).toFixed(2) : null;
+            const out = {}; for (const f of D.F.list) if (f.shut && f.st && f.st.shop) out[f.st.shop] = hOf(f); return out; })()`);
+          const s13 = await sh();
+          await setDate("2026-11-24T11:00");
+          const s11 = await sh();
+          t.check(`🌙 a closed shop's shutters are down (Rugelach Rush at 1 pm: ${s13 && s13["RUGELACH RUSH"]} m), rolled up when it's open (11 am: ${s11 && s11["RUGELACH RUSH"]} m)`,
+            !!s13 && s13["RUGELACH RUSH"] > 1.5 && s11["RUGELACH RUSH"] < 0.01, JSON.stringify(s13));
+          const fri = (await setDate("2026-11-27T20:00"), await sh());
+          t.check("🌙 Friday night (Shabbos): every shop's shutters are down", !!fri && Object.values(fri).every(h => h > 1.5), JSON.stringify(fri));
         } else {
           const early = await S("2026-11-24T06:00"), late = await S("2026-11-24T08:00"), fri10 = await S("2026-11-27T10:00");
           t.check("Bagel Barn: open at 6 am, WE RAN OUT by 8", early["BAGEL BARN"] === "open" && late["BAGEL BARN"] === "closed", `${early["BAGEL BARN"]}/${late["BAGEL BARN"]}`);

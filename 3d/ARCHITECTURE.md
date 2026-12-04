@@ -3288,6 +3288,26 @@ in-place sorts); the `life` test measures it on vs off in Lakewood in the rain i
 **Perf**: +1 draw call (the panes, only in town at dusk / night); see the `life3` test (Lakewood, night, cold, on foot).
 Test: `scripts/tests3d/life3.js`.
 
+**🌙 Night life (ci/nightlife, 2026-12-04):** the towns feel different after dark, the SAME for every player (the shared day
+clock + the town's seed / hashes; no relay messages). Never on Shabbos / Yom Tov / a fast (`ctx.seasons.day()`): those keep
+their own quiet. Dina's mode: life is off there.
+- 🏪 **Shops close** (`features/storefronts/index.js` › `shutters()`, tune `SHUT`): a shop with hours rolls its window shutters
+  down when it closes (its hours on the world clock, hours.js) and up when it opens — part of the storefronts' ONE mesh (a 5th
+  texture cell; a shutter that's up is folded into its roller, zero height), rolling ~1 s when she's within 45 m. Late places'
+  windows stay the town's night glow.
+- 🧍 **Who's out** (`features/homes/crowd.js` › `NIGHT`, `addNight`): over atmos `night` 0.55 strollers / scooters / shoppers /
+  the mail go home with the kids; dog walkers + bochurim stay out; night-only people come out over 0.5 — two night-shift workers
+  in hi-vis (online: round a block on the world clock like the shared walkers) and a late crowd of four by the pizza shop's door.
+  `ctx.homes.crowd().night` = { shift, late, out, home }.
+- 🌙 **Moments** (`features/life/night.js`, tune `NIGHT`): garbage night (≈ 8 % of houses put a can by the front walk — hashed by
+  house; walk / roll slowly up to one and, at most once a can a night, a raccoon pops out, stares, scurries off over the lawn; an
+  earn first "raccoon"), motion-sensor porch lights (≈ 1 house in 4: walk up its front path → a click + a warm lamp + a pool of
+  light for 22 s), a far train horn on the world clock (every 3½ min), the bakery's ovens before dawn (3:30–6:30 its vent puffs
+  twice as hard — `PUFF.dawnBake`). Three draw calls at most (cans, the raccoon, the lamps — the raccoon's eye-shine rides the
+  lamps' quads), only while dark and near. `ctx.life.info().night`.
+Test: `scripts/tests3d/nightlife.js` (the clock, Shabbos, the moments, a night picture that reads, the budget on LOW + MEDIUM:
+Midwood's Avenue M at 10 pm — LOW ~142 draw calls / ~110k triangles, MEDIUM ~141 / ~113k average, a passing B / Q train's frames peak ~121k).
+
 **Banks, heists & robberies (heist):** CARTOON ONLY (the owner's call; 12+): the robbers' "weapons" are a banana, a water
 pistol, a baguette and a confetti blaster (`heist_props` Prop_* nodes), nobody is ever shot, nobody is hurt beyond the
 usual knock-down / heart rules, the cops bring a stun net and a spike strip. **The bank is town DATA**: `uses.bank` in

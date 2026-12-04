@@ -17,6 +17,13 @@ export const NOTES = [
     // ── 2026-12-04 ──
     { id: "casino-slots", date: "2026-12-04", kind: "big", emoji: "🎰", title: "Resorts Whirled opens by JFK", adult: true, where: "jfk:casino",
         text: "A real casino on the airport's lot. Three slot machines, real coins, and a host who swears the tables open soon." },
+    { id: "night-moments", date: "2026-12-04", kind: "secret", emoji: "🦝", title: "Garbage night",
+        text: "Night moments: a raccoon in the trash cans, motion-sensor porch lights, a far train, the bakery's ovens before dawn (ci/nightlife).",
+        hint: "Some houses put their trash out at night. Something lives in one of the cans." },
+    { id: "night-crowd", date: "2026-12-04", kind: "small", emoji: "🍕", title: "Who's out at night",
+        text: "After dark the strollers go home. Dog walkers stay out, night-shift workers head in, and a late crowd hangs round the pizza shop." },
+    { id: "night-shutters", date: "2026-12-04", kind: "small", emoji: "🌙", title: "Shops close for the night",
+        text: "When a shop closes, its shutters roll down. At night the street goes dark except the late places still open." },
     { id: "calm-phone", date: "2026-12-04", kind: "small", emoji: "📵", title: "A quieter phone",
         text: "Texts wait their turn: a few at once become one \"3 new\" card, and they never cover what Lulu is saying." },
     { id: "radio-town", date: "2026-12-04", kind: "small", emoji: "📻", title: "The DJ drives into town",
