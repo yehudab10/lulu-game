@@ -585,15 +585,15 @@ function tick(rt, dt) {
         if (r.stop > 0 && !r.go) r.pose = Object.assign({}, r.pose, { talk: false, walk: 0 });
     }
     // the chavrusas argue (a bubble each, a few seconds apart) until the wave hushes them
-    V.argueT = (V.argueT || 3) - dt;
-    if (V.argueT <= 0 && !V.settled && V.beat < 2 && !rt.busy && !V.P.quiet) {
-        V.argueT = 5.5 + Math.random() * 4; const a = Math.random() < 0.5 ? "cA" : "cB", r = rt.byId[a];
+    // (🌍 a shared room: on the world clock — the same chavrusa, the same line, on every screen — rt.moment)
+    if (!V.settled && V.beat < 2 && !rt.busy && !V.P.quiet) rt.moment("argue", 5.5, 9.5, dt, () => {
+        const a = Math.random() < 0.5 ? "cA" : "cB", r = rt.byId[a];
         const d = r ? Math.hypot(r.p.obj.position.x - L.x, r.p.obj.position.z - L.z) : 99;
-        if (r && d < 14) rt.bubble(pick(["It's YOUR turn!", "A SMALL one doesn't count!", "I bought LAST time!", "…no, read it again."]), r.p.obj, 2.4);
-    }
+        const line = pick(["It's YOUR turn!", "A SMALL one doesn't count!", "I bought LAST time!", "…no, read it again."]);
+        if (r && d < 14) rt.bubble(line, r.p.obj, 2.4);
+    });
     // the stair-vaper's humidifier (a thin cloud off the stairs)
-    V.vape -= dt;
-    if (V.vape <= 0) { V.vape = 3.2 + Math.random() * 2.5; const r = rt.byId.vape; if (r && r.p.obj.visible) rt.particles.emit(r.p.obj.position.x - 0.3, 1.5, r.p.obj.position.z, 0.1, 0.5, 0, 0.16, 1.8, "#F4F4F8", -0.2); }
+    rt.moment("vape", 3.2, 5.7, dt, () => { const r = rt.byId.vape; if (r && r.p.obj.visible) rt.particles.emit(r.p.obj.position.x - 0.3, 1.5, r.p.obj.position.z, 0.1, 0.5, 0, 0.16, 1.8, "#F4F4F8", -0.2); });
     // the crowd: the hush + everyone's small movements (crowd.js; far + calm ones every 3rd frame)
     crowdUpdate(rt, V, dt);
     HUM.tick(dt);

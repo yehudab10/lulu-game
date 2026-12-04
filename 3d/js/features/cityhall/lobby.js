@@ -221,12 +221,13 @@ function tick(rt, dt) {
         if (V.dingT <= 0) { V.display.material.map = V.tex37; V.display.material.needsUpdate = true; }
         return;
     }
-    V.ding -= dt;
-    if (V.ding <= 0 && !force.noDing) {
-        V.ding = 28 + Math.random() * 20; V.dingT = 1.6;
+    // (🌍 a shared room: the ding on the world clock — the same moment on every screen; rt.moment)
+    if (force.noDing) return;
+    rt.moment("ding", 28, 48, dt, () => {
+        V.dingT = 1.6;
         V.display.material.map = V.tex38; V.display.material.needsUpdate = true;
         const w = rt.byId.wait0;
         if (w && V.waiting[0] && /38/.test(V.waiting[0].name)) rt.bubble("THAT'S ME! …oh. Never mind.", w.p.obj, 2.2);
         else if (rt.byId.secretary) rt.bubble("*ding*", rt.byId.secretary.p.obj, 1.2);
-    }
+    });
 }

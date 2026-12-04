@@ -617,6 +617,26 @@ export class Room {
     /** 🌍 The beat number of `key` every `every` s on the shared clock (the same on every screen) — or null (not shared:
      *  the room's own timing). Rooms' tick code: act when it changes. */
     beat(key, every) { const T = this.shareKey ? roomClock() : null; return T == null ? null : Math.floor((T / 1000 + h01(this.shareKey + "#" + key) * every) / every); }
+    /** 🌍 A repeating moment in a room's tick code (rooms' "every rand(min, max) s, do X" countdowns): call every frame;
+     *  fn() runs when it's due — in a shared room on the world clock's beat (every (min + max) / 2 s) with the room's dice,
+     *  the same moment + the same picks on every screen; otherwise its own random countdown, as before. → true if it ran. */
+    moment(key, min, max, dt, fn) {
+        const st = this._mom || (this._mom = {});
+        const b = this.beat(key, Math.max(0.25, (min + max) / 2));
+        if (b != null) {
+            if (st[key] == null || b < st[key]) { st[key] = b; return false; }
+            if (b === st[key]) return false;
+            st[key] = b;
+            withSeed(`${this.shareKey}|m:${key}|${b}`, fn);
+            return true;
+        }
+        const k = "t:" + key;
+        st[k] = (st[k] != null ? st[k] : rand(min, max)) - dt;
+        if (st[k] > 0) return false;
+        st[k] = rand(min, max);
+        fn();
+        return true;
+    }
     /** 🌍 fn() with Math.random seeded from this room + key on every screen (synchronous code only) — or plain fn(). */
     seeded(key, fn) { return this.shareKey && roomClock() != null ? withSeed(this.shareKey + "|" + key, fn) : fn(); }
 
