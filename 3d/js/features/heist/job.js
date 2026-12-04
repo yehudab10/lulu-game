@@ -23,7 +23,7 @@ import * as H from "../../hud.js";
 import { HEIST, PLANS, JOB, TUNE, BANK } from "./data.js";
 import { models, need, live, rand, pick, inTown, onFoot, distTo, stat, best, remember, luluSays, hold,
     setChip, setBeacon, fmtM, sfx, confetti, burst } from "./common.js";
-import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace } from "./public.js";
+import { pubOn, robKey, heldByOther, takePlace, holdPlace, dropPlace, endPlace } from "./public.js";
 
 export const S = store("heist", { lastJob: 0, jobs: 0, clean: 0, busted: 0, best: 0, cased: 0 });
 export const J = { plan: null, job: null, done: false, tipT: 0, tipping: false, bypass: false };
@@ -262,6 +262,7 @@ function paid(job, how) {
     H.banner(JOB.paid(n, Math.max(1, job.maxStars)), 3400, { key: "heist:job", prio: 3 });
     remember("job", { town: job.town, plan: job.plan.id, pay: n, how, stars: job.maxStars });
     emit("heist:job", { phase: "escaped", town: job.town, plan: job.plan.id, pay: n, how, lost: job.lost, stars: job.maxStars });
+    endPlace(J.lease, "done");          // (🌐 everyone in town sees she pulled it off)
 }
 function failed(job, why) {
     if (J.job !== job) return;
@@ -271,6 +272,7 @@ function failed(job, why) {
     else H.banner(JOB.failed, 2400, { key: "heist:job", prio: 2 });
     remember("job", { town: job.town, plan: job.plan.id, pay: 0, how: why });
     emit("heist:job", { phase: why === "busted" ? "busted" : "failed", town: job.town, plan: job.plan.id, why });
+    if (why === "busted") endPlace(J.lease, "busted");      // (🌐 …and that she didn't)
 }
 on("cop:chase", e => {
     const job = J.job;

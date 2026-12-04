@@ -7,7 +7,8 @@ export const PAY = {
     jaywalk: { from: 2, each: 2, perDay: 12, name: "🚶‍♀️ JAYWALKING SPREE" },
     park: { perHonk: 1, maxStop: 8, order: 3, perDay: 16, name: "🅿️ DOUBLE-PARKING EMPIRE" },
     // ── stage 2: crime that isn't hers ──
-    monte: { bet: 3, playsPerDay: 3, report: 8, shill: 2, shillMax: 8, heat: 4, name: "🥄 FIND THE KUGEL" },
+    monte: { bet: 0, playsPerDay: 3,      // (bet 0 — ci/streetshare: a no-stake street gag, never a coin in or out)
+         report: 8, shill: 2, shillMax: 8, heat: 4, name: "🥄 FIND THE KUGEL" },
     watch: { price: 6, buysPerDay: 1, report: 6, name: "⌚ THE COAT OF WATCHES" },
     porch: { back: 6, perDay: 12, shomrim: 3, keep: 4, keepPerDay: 4, name: "📦 THE PORCH PIRATE" },
     // ── stage 3 ──
@@ -188,12 +189,14 @@ export const LINES = {
         spot: "🥄 \"Find the kugel!\"",
         pitch: ["Find the kugel, win the kugel! Three cups, one kugel, NO tricks!", "Step right up, sweetheart. Even Berel wins, and Berel is NOT smart.", "Keep your eye on the kugel. The KUGEL. Not my sleeves."],
         hiPartner: ["My favourite partner! Again? The marks LOVED you.", "Ah, the professional. Shift's open if you want it."],
-        play: "🎲 Play — {n} 💰", report: "📞 Report him (911)", shill: "🤝 Be his shill — split the take", leave: "🚶‍♀️ Walk away",
+        play: "🎲 Play — just for fun (nobody ever wins)", report: "📞 Report him (911)", shill: "🤝 Be his shill — split the take", leave: "🚶‍♀️ Walk away",
         shuffle: ["Round and round she goes…", "Watch closely. CLOSELY.", "Faster than a bochur at a kiddush!"],
         which: "Where's the kugel?", cups: ["⬅️ Left", "⬆️ Middle", "➡️ Right"],
         lost: ["…EMPTY?! I SAW it go in there!", "That's IMPOSSIBLE. I was watching!", "Rigged. One hundred percent rigged."],
         sleeve: ["So close! Again? *a lokshen pokes out of his sleeve*", "Ooh, unlucky! *pats his very lumpy sleeve*"],
         noMore: "Nah, you're too good for me today. Come back tomorrow. *sweats*",
+        turn: ["🎲 {who}'s turn! Watch the kugel, {who}…", "Step right up, {who}! Round and round…", "{who} thinks they've got a sharp eye. We'll see."],
+        waitTurn: ["One at a time! {who}'s playing.", "Wait your turn, sweetheart — {who}'s at the table."],
         broke: "No coins, no kugel, sweetheart.",
         bye: ["Your loss! Literally!", "Tell your friends! Not the ones in uniform."],
         nabbed: ["It's a GAME of SKILL, officer!", "I was just… FOLDING the table! For good!", "Berel! BEREL! …Berel's gone."],
