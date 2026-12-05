@@ -163,7 +163,7 @@ function texture() {
     return (F.tex = t);
 }
 function clearLook() {
-    if (F.glow) { F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
+    if (F.glow) { F.glow.im.removeFromParent(); F.glow.im.geometry.dispose(); F.glow.im.material.dispose(); F.glow.im.dispose(); F.glow = null; }
     if (F.group) { F.group.removeFromParent(); F.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); F.group = null; }
     for (const b of F.boards) if (b.obj) { b.obj.removeFromParent(); b.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && o.material.map !== F.tex) { o.material.map.dispose(); o.material.dispose(); } }); }
     F.boards = [];
@@ -263,7 +263,7 @@ function buildGlow() {
     const im = new THREE.InstancedMesh(geo, mat, L.length);
     im.name = "shopGlow"; im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.renderOrder = 2; im.visible = false;
     F.glow = { im, list: L };
-    F.group.add(im);
+    ctx.scene.add(im);          // (its own object beside F.group: the door cards stay ONE merged mesh)
     packGlow();
 }
 const _gm = new THREE.Matrix4(), _gx = new THREE.Vector3(), _gy = new THREE.Vector3(0, 0, 1), _gz = new THREE.Vector3();
