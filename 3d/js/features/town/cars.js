@@ -9,6 +9,8 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { registerKind } from "../../traffic.js";
 import { lodBody } from "./ambient.js";
+import { nearCarsMesh, setShapeAt } from "./carshape.js";
+import { skyUniforms } from "./nearcars.js";
 import { PL, LANE, streetPoint, streetOfS, movesFrom, nodeAhead, nodeAlong, headingOf, toLocal, toWorld, wH, blocked, rng, cutAt, otherAt, stopsAt, sightBlocked } from "./plan.js";
 
 registerKind("town_van", { len: 5.0, halfW: 0.98, circles: [1.5, -1.5], r: 1.0, mass: 1.5, model: "town_minivan", colors: { Paint: "#C3C8CE" } });
@@ -83,17 +85,31 @@ function lodMesh() {
     ctx.scene.add(lodIM);
     return lodIM;
 }
+// 🚗 ci/worldlook2 — LOW (weak phones, the PS5 / TV browser) drew every town minivan as today's old model, ~a dozen draw
+// calls each and a grey box to look at. There, a minivan in sight and nearer than LOD_D is the parked cars' NEAR build
+// instead (carshape.js, its minivan shape): all of them in ONE instanced draw, rounder than the model it stands in for.
+// A car she's hit (it rocks, it tilts) is the real model again.
+let lowIM = null;
+const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
+function lowMesh() {
+    if (lowIM) return lowIM;
+    lowIM = nearCarsMesh(24);
+    lowIM.frustumCulled = false; lowIM.castShadow = false; lowIM.receiveShadow = true; lowIM.name = "townLowCars";
+    ctx.scene.add(lowIM);
+    return lowIM;
+}
 export function lodDrivers(cam, far = 210, near = 45) {
     if ((lodN = (lodN + 1) % 3) === 1) {
         toLocal(cam.x, cam.z, _cl);
-        const im = lodMesh();
+        const im = lodMesh(), low = lowTier() && !!lowMesh();
         for (const c of C.cars) {
             const d = Math.hypot(c.x - cam.x, c.z - cam.z);
             let vis = d < near;
             if (!vis && d < far) { toLocal(c.x, c.z, _ol); vis = !sightBlocked(_cl.x, _cl.z, _ol.x, _ol.z); }
             const lod = !!im && vis && d > LOD_D && c.kind === "town_van" && !c.hit;
-            if (c.data && c.data.town) c.data.town.lod = lod;
-            c.obj.visible = vis && !lod;
+            const lw = low && vis && !lod && c.kind === "town_van" && !c.hit;
+            if (c.data && c.data.town) { c.data.town.lod = lod; c.data.town.low = lw; }
+            c.obj.visible = vis && !lod && !lw;
         }
     }
     drawLod();
@@ -110,12 +126,26 @@ function drawLod() {
     }
     lodIM.count = n;
     lodIM.instanceMatrix.needsUpdate = true;
+    if (!lowIM) return;
+    let k = 0;
+    if (lowTier()) for (const c of C.cars) {
+        if (!(c.data && c.data.town && c.data.town.low) || k >= 24 || c.hit || !ctx.traffic.cars.includes(c)) continue;
+        _m.compose(_v.set(c.x, 0, c.z), _q.setFromAxisAngle(UPV, c.h), _one);
+        lowIM.setMatrixAt(k, _m);
+        lowIM.setColorAt(k, LOW_PAINT);
+        setShapeAt(lowIM, k, "minivan");
+        k++;
+    }
+    lowIM.count = k;
+    if (k) { lowIM.instanceMatrix.needsUpdate = true; lowIM.instanceColor.needsUpdate = true; lowIM.geometry.attributes.ishape.needsUpdate = true; skyUniforms(); }
 }
+const LOW_PAINT = new THREE.Color("#C3C8CE");
 
 export function clearDrivers() {
     for (const c of C.cars) { c.obj.visible = true; if (c.data && c.data.town) c.data.town.lod = false; if (ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); }
     C.cars.length = 0; C.hazards.length = 0; C.patrol = null;
     if (lodIM) lodIM.count = 0;
+    if (lowIM) lowIM.count = 0;
 }
 
 /** Someone (or Lulu, on foot or driving) in this car's lane just ahead: the gap in metres. */

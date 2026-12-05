@@ -50,7 +50,7 @@ function release(N) {
 }
 
 /** The sky the glass + paint reflect (the hemisphere light's sky / ground, the fog at the horizon). */
-function skyUniforms() {
+export function skyUniforms() {
     const L = ctx.lights, hemi = L && L.hemi, fog = ctx.scene && ctx.scene.fog;
     if (hemi) {
         CAR_U.uSkyHi.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.8);
