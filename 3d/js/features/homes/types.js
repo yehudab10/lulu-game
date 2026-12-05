@@ -52,7 +52,9 @@ export const TYPES = {
     },
     starter: {
         label: "a starter apartment", D: 5.0, wall: 2.6, w: { living: 6.0, kitchen: 6.0, bedroom: 4.4 },
-        rooms: ["living", "kitchen", "bedroom"], open: ["kitchen"],
+        // (the door further along: in its shallow living room whoever stood by the TV was an arm's length from the door, and
+        //  the camera swung over her shoulder to them before she'd taken a step in — ci/housetypes' sweep)
+        rooms: ["living", "kitchen", "bedroom"], open: ["kitchen"], doorDx: 2.0,
         palette: [["#FAFAF7", "#EEF0F3"]],
         floors: { living: { c: "#CDB08A", r: 0.6 }, kitchen: { tile: ["#D9DCDF", "#F4F5F6"] }, bedroom: { c: "#CDB08A", r: 0.6 }, dining: { c: "#CDB08A", r: 0.6 }, kids: { c: "#B0BEC5", r: 1 } },
         tint: { Fabric: "#5C7FA3", Cushion: "#8FB3D9", Rug: "#D6D6D6", RugBorder: "#9E9E9E", Wood: "#E8D3A9", WoodLight: "#F0DDB8", WoodDark: "#CFB58A", Curtain: "#ECEFF1" },
@@ -363,9 +365,10 @@ function dressBasement(api) {
     const { k, rooms, room, D, wall, R } = api, bz = -D / 2, L = room("living"), K = room("kitchen");
     const xA = rooms[0].x0, xB = rooms[rooms.length - 1].x1;
     // the pipes + a duct along the ceiling, the whole way across (someone else's plumbing, very loud)
-    k.cyl(0.05, 0.05, xB - xA - 0.2, "#B0BEC5", (xA + xB) / 2, wall - 0.12, bz + 0.25, { rz: Math.PI / 2 });
-    k.cyl(0.035, 0.035, xB - xA - 0.2, "#B87333", (xA + xB) / 2, wall - 0.1, bz + 0.45, { rz: Math.PI / 2 });
-    k.box(xB - xA - 0.2, 0.22, 0.4, "#CFD8DC", (xA + xB) / 2, wall - 0.13, bz + 0.95);
+    // (all of it hugging the back wall: the camera rides under the low ceiling, and a duct out in the room filled its lens)
+    k.box(xB - xA - 0.2, 0.2, 0.22, "#CFD8DC", (xA + xB) / 2, wall - 0.12, bz + 0.13);
+    k.cyl(0.05, 0.05, xB - xA - 0.2, "#B0BEC5", (xA + xB) / 2, wall - 0.3, bz + 0.07, { rz: Math.PI / 2 });
+    k.cyl(0.035, 0.035, xB - xA - 0.2, "#B87333", (xA + xB) / 2, wall - 0.4, bz + 0.06, { rz: Math.PI / 2 });
     // a fluorescent tube per room
     for (const r of rooms) { k.box(1.2, 0.04, 0.12, "#ECEFF1", r.cx, wall - 0.04, 0.3); k.box(1.1, 0.03, 0.07, "#F1F8FF", r.cx, wall - 0.075, 0.3, { m: "glow" }); }
     // the pull-out (a folded blanket + a pillow on the couch, the bar's outline under the cushions)

@@ -16,4 +16,6 @@
    camera rules); homes.js keeps its checks.
 
 ## Left
-- (filled in as I go)
+- The fronts' little things (shutters, planters, porch chairs) show on HIGH only — MEDIUM / LOW keep just the colours
+  (the night town on a phone was already at its 120k-triangle budget).
+- Realestate's houses for sale take the type's colours + a realtor line; their floor plan is still the classic one.

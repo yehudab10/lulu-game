@@ -190,6 +190,9 @@ function build(rt) {
     // ── the floor plan: this door's house TYPE (types.js — seeded from the door's stable id, the family, the building) ──
     const plan = planOf(home, cast, sd, R), T = plan.T, D = plan.D, WALL = plan.wall;
     V.htype = plan.id; V.D = D; V.wall = WALL;
+    // (the camera's ceiling follows the type's: under a starter's 2.6 m or a basement's 2.25 m walls the default 3 m let
+    //  the lens rise over the back wall's top and look at it from behind; the family home keeps the engine's default)
+    DEF.ceil = WALL >= 2.7 ? undefined : WALL + 0.05;
     const total = plan.rooms.reduce((a, r) => a + r.w, 0), x0 = -total / 2;
     let acc = x0;
     const rooms = plan.rooms.map(r => { const o = { type: r.type, w: r.w, open: r.open, x0: acc, x1: acc + r.w, cx: acc + r.w / 2 }; acc += r.w; return o; });

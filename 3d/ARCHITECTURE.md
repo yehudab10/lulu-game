@@ -1823,7 +1823,11 @@ anchors (`BZ` from `V.D`), the pickups, the safe's peek / looks, the usables and
 `ctx.homes.typeOf(id)` → { id, label }; `ctx.homes.debug.htype(id)` pins one (tests). Realestate's viewings take the type's walls /
 floors + a realtor line. Outside, `housefronts.js` gives each house / door its own trim + door colours (tints on the model's own
 materials) and a few merged primitives (shutters, window boxes, an awning, porch chairs, planters, trash cans) — its own seeded rng
-(the build's shared R untouched), no colliders, no draw calls. Test `housetypes`.
+(the build's shared R untouched), no colliders. The tints are free on every tier; the primitives go to their own `"fronts"`
+clusters (no shadow), drawn on HIGH only and within 110 m (`town/index.js` › `cullClusters`) — the phone tiers keep the town's
+triangle budget. Inside, the type's merged clutter is marked furniture for the camera (`fadeOk`, never `wallLike`: it spans the
+house, and by size alone the engine would clip the lens to it), and a low-ceilinged type sets the room's camera ceiling
+(`DEF.ceil`). Test `housetypes`.
 
 **Households with a life (homes, roadmap 15 — `life.js`, `scenes.js`, `stage.js`, `visits.js`, `jobs.js`):** every door's family is
 a pure function of its STABLE id (`town:lx:lz`, the door in the town's own frame — the same id as features/realestate; a landmark
