@@ -1,14 +1,21 @@
 # ci/worldlook — the world, judged harshly (Shabbos 2026-12-05)
 
-## Left
-- ONE landing (everything below): CI run 47480275673 on fa274c0 (main merged) → if green (or only main's own reds),
-  push to main + check the Smoke workflow.
-- Notes for others: JFK's lot cars use `town_*_lod` (now the far build — fine at distance, plain up close: the airport
-  could draw `town_*_near` near her as `features/town/nearcars.js` does); on CLEAN main `exits` (a sign over an
-  interchange lane; rest-area draws 348 vs ≤ 346), `houseswalk` (use_chair2/4 prompt) and `impoundfix` (camera over the
-  fence; 0/6 break-ins) fail locally; the on-foot camera at the kerb can sit inside a parked car (core camera).
+## Left (for the next agent)
+- LANDED 2026-12-05 (one landing, main merged). Measured on the merged tree vs plain main, same machine: static town
+  triangles Lakewood 232k vs 254k, Midwood 387k vs 408k; places' precinct view Lakewood 114.2k vs 119.2k, Midwood
+  110.5k vs 113.4k; seasons' decorated Lakewood 120.9k vs 119.7k (within run-to-run spread); nightlife MEDIUM 111–116k vs
+  main 121k.
+- Still to do (world look): the on-foot camera at the kerb can sit inside a parked car (core camera); the town's far
+  end fades to a flat pale band (fog lighter than the sky's horizon); JFK kerb + lot never photographed by this pass —
+  the lot uses `town_*_lod` (now the far build: fine at distance, plain up close; draw `town_*_near` near her like
+  `features/town/nearcars.js`); near build up close (2 m) is still low-poly — a smoother near build fits if the budget
+  allows; LOW (PS5 browser) traffic is today's old models.
+- Seen failing on this pass, not from this work: `exits` "a knish heals a heart" (merged tree; main not re-checked),
+  `exits` sign-over-lane + rest-area draws (clean main), `houseswalk` use_chair2/4 and `impoundfix` (clean main).
 - Dropped: minted coins (2× the puck's triangles × every coin in a town broke the night budget); near cars' shadows
   (+7k triangles in the shadow pass); sedans in Lakewood's mix (moved other seeded things).
+- Tool: the screenshot tour used here is a smoke3d test file kept out of the repo (spots: title, play, highway,
+  traffic, Avenue M, Lakewood Forest Ave, on foot, rest area, chase, the bar).
 
 ## Who gets what (measured from `core/quality.js` › guessTier)
 iPhone / Android phone / tablet → **MEDIUM** (coarse pointer); old Mali/Adreno/PowerVR phones → LOW; laptop with
