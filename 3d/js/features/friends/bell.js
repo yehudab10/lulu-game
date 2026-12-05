@@ -124,7 +124,13 @@ export async function answerJoin(fid, yes) {
 async function letIn(f, pid, base) {
     const P = ctx.party;
     if (!P) return;
-    if (!P.active) { if (!P.hostRoam || P.hostRoam() === false) { reply(pid, await seal(f.s, Object.assign(base, { no: "busy" }))); return; } }
+    if (!P.active) {
+        if (!P.hostRoam || P.hostRoam() === false) { reply(pid, await seal(f.s, Object.assign(base, { no: "busy" }))); return; }
+        // (opening my group takes a moment — up to 12 s below — but a knock gives up after KNOCK_MS (6 s): on a slow
+        //  phone / a slow link "always" came back as "isn't playing right now" and she was left standing by my car.
+        //  "One moment" first — the same wait an ask-me answer sends, so her knock waits JOIN_MS — then the code)
+        reply(pid, await seal(f.s, Object.assign({}, base, { wait: 1, open: 1 })));
+    }
     const t0 = Date.now();
     while (!(P.connected && P.code && P.uid) && Date.now() - t0 < 12000) await new Promise(r => setTimeout(r, 200));
     if (!(P.connected && P.code)) { reply(pid, await seal(f.s, Object.assign(base, { no: "busy" }))); return; }
@@ -157,7 +163,7 @@ export function knock(f, q = "where", onWait = null) {
                 if (!mine) return;
                 const v = await open(f.s, mine.c);
                 if (!v || v.re !== nn) return;
-                if (v.wait) { if (!waiting) { waiting = true; clearTimeout(timer); timer = setTimeout(() => finish(Object.assign(v, { no: "ask", wait: 0 })), JOIN_MS); if (onWait) onWait(); } return; }
+                if (v.wait) { if (!waiting) { waiting = true; clearTimeout(timer); timer = setTimeout(() => finish(Object.assign(v, { no: v.open ? "busy" : "ask", wait: 0 })), JOIN_MS); if (onWait && !v.open) onWait(); } return; }      // (v.open: they're opening their group for me — nobody is being asked)
                 if (f.nb) f.nb = 0;                 // (my new doorbell went with the knock)
                 finish(v);
             },

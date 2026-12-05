@@ -169,6 +169,9 @@ const D = {
     tractor: [GREEN, GREY, GOLD, `<path class="a" d="M3.4 15.4V10h6.4l1.2-5h5.2l.8 6.6 3.6.8v3z"/><rect class="w" x="12" y="6.4" width="3.2" height="3.6" rx=".4"/><circle class="b" cx="7.4" cy="16.6" r="4.2"/><circle class="c" cx="7.4" cy="16.6" r="1.6"/><circle class="b" cx="18" cy="18" r="2.8"/><circle class="c" cx="18" cy="18" r="1"/><path class="n" d="M5.2 10V6.6" style="stroke-width:1.8"/>`],
     knish: ["#e8a64a", "#c9782e", 0, `<path class="a" d="M3.4 13.2c0-4.4 3.8-7.6 8.6-7.6s8.6 3.2 8.6 7.6c0 3.4-3.8 5.8-8.6 5.8s-8.6-2.4-8.6-5.8z"/><path class="n" d="M7.2 12.4c1.4-1.6 3-2.4 4.8-2.4s3.4.8 4.8 2.4" style="stroke-width:1.5;opacity:.55"/><path class="b" d="M10.4 11.6c.6-.4 1-.6 1.6-.6s1 .2 1.6.6c-.4.8-.9 1.2-1.6 1.2s-1.2-.4-1.6-1.2z" style="stroke:none"/><path class="h" d="M6 10.6a6.6 6.6 0 0 1 3.4-2.6l.4 1.1a5.4 5.4 0 0 0-2.8 2.2z"/>`],
     lollipop: [PINK, CREAM, 0, `<path class="n" d="M12 13.6v8.4" style="stroke:var(--ic-b,${CREAM});stroke-width:2.6"/><path class="n" d="M12 13.6v8.4" style="stroke-width:1"/><circle class="a" cx="12" cy="8.4" r="6.4"/><circle class="n" cx="12" cy="8.4" r="3.9" style="stroke:#fff;stroke-width:1.5;fill:none"/><circle class="n" cx="12" cy="8.4" r="1.5" style="stroke:#fff;stroke-width:1.5;fill:none"/>`],
+    swim: [BLUE, PINK, 0, `<path class="a" d="M2.6 16.4c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.4 0v4.4H2.6z"/><path class="n" d="M2.6 20.2c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.4 0" style="stroke:#fff;stroke-width:1.4;opacity:.8"/><circle class="b" cx="15.6" cy="7.4" r="3"/><path class="b" d="M4.4 13.2l5.4-4.6 4 2.6 3.8.6-1.4 2.4-3.6-.6-3-1.8-3.2 2.8z"/>`],
+    swirl: [PURPLE, 0, 0, `<path class="n" d="M13.2 12A1.5 1.5 0 0 0 10.2 12A3 3 0 0 0 16.2 12A4.5 4.5 0 0 0 7.2 12A6 6 0 0 0 19.2 12" style="stroke:var(--ic-a,${PURPLE});stroke-width:2.8"/>`],
+    polish: [PINK, GREY, 0, `<rect class="b" x="9.6" y="2.6" width="4.8" height="7" rx="1"/><path class="a" d="M6.6 13a3.4 3.4 0 0 1 3.4-3.4h4a3.4 3.4 0 0 1 3.4 3.4v6.4a2 2 0 0 1-2 2H8.6a2 2 0 0 1-2-2z"/><path class="h" d="M8.6 12.6h1.4v6.4H8.6z"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -226,6 +229,8 @@ export const EMOJI = {
     "💇‍♀️": "scissors", "🪧": "sign", "🚜": "tractor",
     "🥔": "knish", "🍭": "lollipop", "🍬": "lollipop", "🍞": "food", "🥯": "food", "🍩": "food", "🥨": "food", "🍪": "food", "🧇": "food",
     "🥞": "food", "🍰": "food", "🎂": "gift", "🧃": "cup", "🍷": "cup", "🫖": "coffee",
+    "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "⚽": "ball", "🧸": "gift",
+    "🐦": "paw", "🐟": "food", "🥒": "food", "🍋": "food", "🧊": "drop", "🛋️": "sit",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
