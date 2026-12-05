@@ -144,8 +144,13 @@ module.exports = {
       await g(`ctx.airport.planned || ctx.airport.debug.ahead(2600)`);       // (planned by the run's search, or 2.6 km ahead now)
       if (!await t.until(`!!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) return;
       const A = await g(`ctx.airport.planned`);
-      await place(A.s - 1.2 * 1609);
-      const s0 = await sign();
+      // (a town's exit can sit between: step closer until JFK is the NEXT exit — the sign always names the nearest one)
+      let s0 = null;
+      for (const mi of [1.2, 0.9, 0.6, 0.4]) {
+        await place(A.s - mi * 1609);
+        s0 = await sign();
+        if (/JFK/.test(s0.text)) break;
+      }
       t.check(`JFK ahead: EXIT ${A.no} · JFK + the drawn plane on the guide sign ("${s0.text}")`, new RegExp(`EXIT ${A.no} · JFK`).test(s0.text) && s0.svg === 1 && !s0.emoji, s0.text);
       await place(A.s - 250);
       await g(`ctx.airport.debug.buildNow()`);
