@@ -433,6 +433,8 @@ function tickBikeShared(b, dt, t) {
     b.lastNode = null;
     return true;
 }
+/** m: the e-bikes are drawn within this of her (the homes crowd's reach, crowd.js TUNE.FAR). */
+const BIKE_FAR = 96;
 function tickBikes(dt, lp, foot) {
     const car = ctx.car, Lb = LIFE.def.lines.BIKE_YELLS;
     for (const b of LIFE.bikes) {
@@ -478,10 +480,15 @@ function bikeLook(b, dt, lp, foot, car, Lb) {
     b.obj.rotation.y = wH(b.h);
     b.hitT = Math.max(0, b.hitT - dt);
     b.obj.rotation.z = b.hitT > 0 ? Math.sin(b.hitT * 18) * 0.25 : Math.sin(b.t * 0.55) * 0.06;
+    // (past BIKE_FAR from her it isn't drawn — the homes crowd's own e-bikes + walkers stop at the same reach (crowd.js
+    //  TUNE.FAR): a far copy of bike + rider is still ~5.5k triangles (the rider's whole figure), two of them down a long
+    //  street put Lakewood's precinct view over the town's triangle budget)
+    const dist = Math.hypot(wx - lp.x, wz - lp.z);
+    b.obj.visible = dist <= BIKE_FAR;
+    if (!b.obj.visible) return;
     for (const w of b.wheels) w.rotation.x += b.speed * dt / 0.34;
     b.rider.update(dt, { sit: true, talk: b.hitT > 0 });
     // close shaves with Lulu
-    const dist = Math.hypot(wx - lp.x, wz - lp.z);
     if (dist < (foot ? 1.2 : 2.0) && b.hitT <= 0) {
         b.hitT = 1.6;
         SFX.bell();
