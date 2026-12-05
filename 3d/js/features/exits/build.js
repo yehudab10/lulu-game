@@ -108,7 +108,18 @@ export function at(R, u, d, yaw = "road", out = {}) {
     out.yaw = typeof yaw === "number" ? _p.h + yaw : yaw === "along" ? _p.h : yaw === "back" ? _p.h + Math.PI : yaw === "right" ? _p.h - Math.PI / 2 : facingRoad(_p.h, 1);
     return out;
 }
-function matAt(R, u, d, yaw) { const q = at(R, u, d, yaw); return _m.makeRotationY(q.yaw).setPosition(q.x, 0, q.z).clone(); }
+// (a prop far out in the lot on a bend: the lot's ground + markings follow the curve, stretched along the road on the outside
+//  of it and squeezed on the inside (~7 % at 57 m on the lap's ~450 m bend), while a rigid model kept its true length — its ends
+//  sat up to ~0.75 m off the lot ("rest-area props sit slightly off on tight bends", the owner's glitch list). So a prop is
+//  stretched ALONG THE ROAD by the same local factor: M = T · R(road) · S(1, 1, k) · R(yaw − road). Straight road: k = 1.)
+const _sa = {}, _sb = {}, _mr = new THREE.Matrix4(), _ms = new THREE.Matrix4(), _my = new THREE.Matrix4();
+function matAt(R, u, d, yaw) {
+    const q = at(R, u, d, yaw), road = ctx.world.highway;
+    road.point(R.s + u - 1, d, _sa); road.point(R.s + u + 1, d, _sb);
+    const k = Math.max(0.85, Math.min(1.15, Math.hypot(_sb.x - _sa.x, _sb.z - _sa.z) / 2));
+    if (Math.abs(k - 1) < 0.005) return _m.makeRotationY(q.yaw).setPosition(q.x, 0, q.z).clone();
+    return _mr.makeRotationY(q.h).multiply(_ms.makeScale(1, 1, k)).multiply(_my.makeRotationY(q.yaw - q.h)).setPosition(q.x, 0, q.z).clone();
+}
 /** An anchor of a template placed with matrix m, in world coords. */
 function anchorWorld(tpl, name, m, out = new THREE.Vector3()) {
     tpl.updateMatrixWorld(true);

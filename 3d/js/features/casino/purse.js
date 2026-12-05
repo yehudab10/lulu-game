@@ -17,8 +17,9 @@ const LEDGER = "luluCasinoLedger";
 const hadStore = !!(save3d.f && save3d.f.casino);
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 /** The casino's own save: id (whose ledger), seq (bets settled), net (won − bet, all time), pending (a win the reels
- *  haven't shown yet), bet / won (totals), visits, best (biggest single win), big (biggest bet). */
-export const S = store("casino", { id: "", seq: 0, net: 0, pending: 0, bet: 0, won: 0, visits: 0, best: 0, big: 0 });
+ *  haven't shown yet), bet / won (totals), visits, best (biggest single win), big (biggest bet); host.js: tier, invited (the
+ *  real day of Lenny's last invitation), promise (he promised a stay before the hotel took guests); blackjack.js: hand. */
+export const S = store("casino", { id: "", seq: 0, net: 0, pending: 0, bet: 0, won: 0, visits: 0, best: 0, big: 0, tier: 0, invited: -99, promise: false, hand: null, craps: null });
 if (!S.id) S.id = newId();
 
 function readLedger() { try { const o = JSON.parse(localStorage.getItem(LEDGER) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; } }
@@ -36,6 +37,7 @@ export const BOOT = { held: 0, restored: 0 };
         if (d) wallet.add(d);              // (a loss: flushShared clamps the wallet at 0 — never below)
         S.seq = L.seq; S.net = L.net;
         if (S.pending > 0) S.pending = 0;  // (that code's unshown win is part of the history just re-applied)
+        S.hand = null; S.craps = null;     // (…and so are its open blackjack hand + its pass bet on a point)
     }
     if (S.pending > 0) { BOOT.held = S.pending; wallet.add(S.pending); S.pending = 0; }
     if (BOOT.restored || BOOT.held) flushShared();
@@ -46,27 +48,38 @@ export const BOOT = { held: 0, restored: 0 };
 /** Can she bet `n` right now? (the wallet only — the 18+ switch / Dina / the room are index.js's business) */
 export const canBet = n => Number.isFinite(n) && n > 0 && wallet.coins >= n;
 
+/** Take a stake (a bet, a double): it leaves the wallet NOW (written at once) and is on the ledger. → false (can't cover). */
+export function take(n, game = "slots") {
+    if (!Number.isFinite(n) || n <= 0 || (n | 0) !== n) return false;
+    if (!wallet.spend(n)) return false;
+    S.seq++; S.net -= n; S.bet += n;
+    if (n > S.big) S.big = n;
+    V.lost += n;
+    saveNow(); writeLedger();
+    emit("stat", { id: "casinoBets", n: 1 });
+    return true;
+}
+/** A settled win (coins paid back INCLUDING the stake): on the ledger + held in `pending` until it shows (collect). */
+export function give(n, game = "slots") {
+    n = Math.max(0, Math.round(n || 0));
+    if (!n) return 0;
+    S.seq++; S.net += n; S.won += n; S.pending += n;
+    if (n > S.best) S.best = n;
+    saveNow(); writeLedger();
+    return n;
+}
 /**
- * One bet: the bet is taken, THEN decide() → { win, ...anything } (win = coins paid back INCLUDING the stake, 0 = lost).
- * Returns that result, or null (she can't cover it). The win is NOT in the wallet yet: collect(result) when it shows.
+ * One bet in one go (a slot spin): the bet is taken, THEN decide() → { win, ...anything } (win = coins paid back INCLUDING
+ * the stake, 0 = lost). Returns that result, or null (she can't cover it). The win is NOT in the wallet yet: collect(result).
  */
 export function wager(bet, decide, game = "slots") {
-    if (!Number.isFinite(bet) || bet <= 0 || (bet | 0) !== bet) return null;
-    if (!wallet.spend(bet)) return null;
+    if (!take(bet, game)) return null;
     const r = decide() || { win: 0 };
-    const win = Math.max(0, Math.round(r.win || 0));
-    r.win = win; r.bet = bet; r.game = game; r.paid = false;
-    S.seq++; S.net += win - bet; S.bet += bet; S.won += win; S.pending += win;
-    if (win > S.best) S.best = win;
-    if (bet > S.big) S.big = bet;
-    saveNow();
-    writeLedger();
-    V.lost += bet;
-    emit("casino:bet", { game, bet, win });
-    emit("stat", { id: "casinoBets", n: 1 });
+    r.win = give(r.win, game); r.bet = bet; r.game = game; r.paid = false;
+    emit("casino:bet", { game, bet, win: r.win });
     return r;
 }
-/** The reels / the cards have shown it: the win goes into the wallet (once). */
+/** It has shown (the reels stopped, the dealer turned her cards): the win goes into the wallet (once). */
 export function collect(r) {
     if (!r || r.paid) return;
     r.paid = true;

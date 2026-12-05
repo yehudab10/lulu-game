@@ -8,6 +8,7 @@ import { glyph } from "../../input.js";
 import { showTitle } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
 import * as R from "./rules.js";
+import { html as badgeHtml, badgeOf } from "./badges.js";
 import { A, S, hello, check, ideas, setName, nextChange, needsName, deleteAccount, setHide } from "./index.js";
 
 const QS = new URLSearchParams(location.search);
@@ -16,6 +17,8 @@ const LATER_MS = 3 * 86400000;
 const U = { asked: false, open: false, seq: 0 };
 
 css("accounts", `
+.name-badge { display: inline-block; vertical-align: 0.12em; margin-left: 0.3em; padding: 0.08em 0.5em 0.1em; border-radius: 999px;
+  font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; line-height: 1.5; white-space: nowrap; }
 .acct-card h2 { margin-bottom: 4px; }
 .acct-card .acct-sub { margin: 0 0 8px; }
 .acct-ideas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 8px; }
@@ -136,6 +139,8 @@ on("state", e => { if (U.open && U.first && e && e.to !== "title") { U.seq++; U.
 on("accounts:view", () => { if (ctx.state === "title" && !U.asked) setTimeout(maybeAsk, 50); });
 
 // ── ⚙️ › 🪪 Your name ──
+// 🏅 what her badge is for, in her own ⚙️ card (badges.js)
+const BADGE_WHY = { qa: "🧪 QA tester: thank you for helping test the game!", admin: "🛡️ Admin: this is your game." };
 export function accountCard(back) {
     const name = ctx.player.name(), nx = nextChange(), wait = nx > Date.now();
     const again = () => accountCard(back);
@@ -154,7 +159,7 @@ export function accountCard(back) {
     if (!S.off && (name || A.on)) rows.push({ label: "🗑️ Delete my online account", id: "acctDel", action: () => deleteCard(back) });
     rows.push({ label: `Back ${glyph("back")}`, id: "acctBack", cls: "alt", action: () => back() });
     const sub = S.off ? "You deleted your online account. Pick a name to make a new one."
-        : name ? `Other players see you as <b>${esc(name)}</b>.` : A.on ? "You don't have a name yet." : "You don't have a name yet. You can pick one when you're online.";
+        : name ? `Other players see you as <b>${badgeHtml(name)}</b>.${badgeOf(name) ? ` <span class="fine">${BADGE_WHY[badgeOf(name).id] || ""}</span>` : ""}` : A.on ? "You don't have a name yet." : "You don't have a name yet. You can pick one when you're online.";
     return H.showScreen(`<h2>🪪 Your name</h2><p>${sub}</p><p class="fine">${S.hide ? "Other players show as a colour and a number." : "Names are checked, and you can report one from a player's page."}</p>`,
         rows, { onBack: () => back(), cls: "acct-card" });
 }
@@ -171,6 +176,6 @@ function deleteCard(back) {
 addMenuItem("settings", {
     id: "account", order: 57,
     visible: () => A.on || !!ctx.player.name() || !!S.off,
-    label: () => `🪪 Your name <b>${esc(ctx.player.name() || (S.off ? "Off" : "None yet"))}</b>`,
+    label: () => `🪪 Your name <b>${ctx.player.name() ? badgeHtml(ctx.player.name()) : S.off ? "Off" : "None yet"}</b>`,
     action: (b, back) => { setTimeout(() => accountCard(back || (() => H.hideScreen())), 0); return "card"; },
 });
