@@ -1,0 +1,246 @@
+// interiors/dress.js — SET DRESSING for a walk-in room (ci/roomdress): the static furniture + wall art that makes a room
+// read as its place (a precinct's counters and filing cabinets, a courtroom's panelling, an ER's joined chairs…), built in
+// code on top of a room's Blender set, cheap enough for a phone:
+//   • boxes / cylinders / spheres in plain colours go into CLUSTERS — each cluster is ONE merged, vertex-coloured mesh (one
+//     draw call; a cluster stays small, so the room camera fades it when it stands between the lens and her, as it does a
+//     Blender table). A cluster made with { wall: true } hugs a wall: the camera treats it as the wall (never faded).
+//   • painted things (lettering, posters, windows, frosted glass, screens) are quads on ONE canvas atlas per room: one mesh
+//     for the painted ones, one for the lit ones (windows, screens: unlit, they glow) — drawn, never emoji.
+//   • light pools on the floor (soft additive discs under the ceiling lights) — one mesh; glass — one see-through mesh.
+//   • colliders: rt.cols boxes, so she walks round the new furniture.
+// LOW (gfx tier "low": phones that struggle, consoles): `D.low` — a room skips its small props there, keeps the big shapes
+// and the paint. Everything is owned by the room (freed when she leaves).
+//
+//   const D = dresser(rt);
+//   D.cluster("desks"); D.box(1.6, 0.06, 0.8, "#795548", x, 0.76, z); …   (later parts go into the current cluster)
+//   const r = D.paint("sign", 512, 128, (g, w, h) => { … });   D.decal(r, 2, 0.5, x, y, z, { ry, lit });
+//   D.col(x0, x1, z0, z1);   D.pool(x, z, radius);   D.glass(w, h, d, x, y, z);   D.finish();
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { ctx } from "../../core/ctx.js";
+import { save3d } from "../../core/save.js";
+
+const ATLAS = 2048, PAD = 6;
+const noRay = () => { };
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+const BOX = new THREE.BoxGeometry(1, 1, 1), PLANE = new THREE.PlaneGeometry(1, 1);
+const CYL = new Map();
+const cylGeo = seg => { if (!CYL.has(seg)) CYL.set(seg, new THREE.CylinderGeometry(1, 1, 1, seg)); return CYL.get(seg); };
+const SPH = new THREE.SphereGeometry(1, 10, 7);
+
+/** Is the room drawing on the LOW tier (the same test as rt.pointLight's optional lights)? */
+export function lowTier() {
+    const q = save3d.settings.quality, pf = ctx.platform || {};
+    return ctx.gfx ? ctx.gfx.tier === "low" : q === "low" || (q === "auto" && (pf.console || pf.tv));
+}
+
+/** A copy of g (a unit shape) placed by matrix m, every vertex the colour c. */
+function bake(g, m, c) {
+    const o = g.clone().applyMatrix4(m);
+    const n = o.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    o.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    o.deleteAttribute("uv");
+    return o;
+}
+function matrix(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+    _q.setFromEuler(_e.set(rx, ry, rz, "YXZ"));
+    return _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz));
+}
+
+export function dresser(rt) {
+    const low = lowTier();
+    const clusters = new Map();
+    let cur = null;
+    const D = { low, pieces: 0 };
+    /** Start (or go back to) a cluster: later shapes merge into it. opts: { wall: hugs a wall · cast: casts a shadow (default
+     *  true, off for walls) · rough }. */
+    D.cluster = (name, opts = {}) => {
+        if (!clusters.has(name)) clusters.set(name, { name, geos: [], wall: !!opts.wall, cast: opts.cast != null ? opts.cast : !opts.wall, rough: opts.rough || 0.72 });
+        cur = clusters.get(name);
+        return D;
+    };
+    D.cluster("main");
+    const put = (g, m, color) => { cur.geos.push(bake(g, m, _c.set(color))); D.pieces++; };
+    /** A box w × h × d, its CENTRE at (x, y, z). opts: { ry, rx, rz } */
+    D.box = (w, h, d, color, x, y, z, o = {}) => put(BOX, matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz), color);
+    /** A box standing on y (its bottom at y). */
+    D.block = (w, h, d, color, x, y, z, o = {}) => D.box(w, h, d, color, x, y + h / 2, z, o);
+    /** A cylinder radius r, height h (along y unless rotated), centre (x, y, z). opts: { seg, rx, ry, rz, r2 (a cone's top) } */
+    D.cyl = (r, h, color, x, y, z, o = {}) => {
+        const g = o.r2 != null ? new THREE.CylinderGeometry(o.r2, r, 1, o.seg || 10) : cylGeo(o.seg || 10);
+        put(g, matrix(x, y, z, o.r2 != null ? 1 : r, h, o.r2 != null ? 1 : r, o.rx, o.ry, o.rz), color);
+        if (o.r2 != null) g.dispose();
+    };
+    /** A sphere (an ellipsoid with sx / sy / sz). */
+    D.sph = (r, color, x, y, z, o = {}) => put(SPH, matrix(x, y, z, r * (o.sx || 1), r * (o.sy || 1), r * (o.sz || 1)), color);
+
+    // ── the atlas: painted things ──
+    let canvas = null, g2 = null, sx = PAD, sy = PAD, rowH = 0;
+    const rects = new Map();
+    const quads = { paint: [], lit: [] };
+    /** Paint a w × h px picture onto the room's atlas once (cached by key): draw(g, w, h) in local px. → its rect */
+    D.paint = (key, w, h, draw) => {
+        if (rects.has(key)) return rects.get(key);
+        if (!canvas) {
+            canvas = document.createElement("canvas"); canvas.width = canvas.height = ATLAS;
+            g2 = canvas.getContext("2d");
+        }
+        w = Math.min(w, ATLAS - PAD * 2); h = Math.min(h, ATLAS - PAD * 2);
+        if (sx + w + PAD > ATLAS) { sx = PAD; sy += rowH + PAD; rowH = 0; }
+        if (sy + h + PAD > ATLAS) { console.warn("[dress] atlas full", key); return null; }
+        const r = { x: sx, y: sy, w, h };
+        g2.save(); g2.translate(sx, sy); g2.beginPath(); g2.rect(0, 0, w, h); g2.clip();
+        try { draw(g2, w, h); } catch (e) { console.error("[dress] paint", key, e); }
+        g2.restore();
+        // (the edge pixels smeared outwards: no seam bleeding in from a neighbour at a distance)
+        try {
+            g2.drawImage(canvas, sx, sy, w, 1, sx, sy - PAD / 2, w, PAD / 2);
+            g2.drawImage(canvas, sx, sy + h - 1, w, 1, sx, sy + h, w, PAD / 2);
+            g2.drawImage(canvas, sx, sy - PAD / 2, 1, h + PAD, sx - PAD / 2, sy - PAD / 2, PAD / 2, h + PAD);
+            g2.drawImage(canvas, sx + w - 1, sy - PAD / 2, 1, h + PAD, sx + w, sy - PAD / 2, PAD / 2, h + PAD);
+        } catch (e) { /* (a tainted / zero-size canvas in a test) */ }
+        sx += w + PAD; rowH = Math.max(rowH, h);
+        rects.set(key, r);
+        return r;
+    };
+    /** A flat quad w × h showing atlas rect r, centred at (x, y, z), facing +z turned by ry (rx tilts it: −π/2 = on the
+     *  floor). opts: { ry, rx, lit } */
+    D.decal = (r, w, h, x, y, z, o = {}) => {
+        if (!r) return;
+        const q = PLANE.clone().applyMatrix4(matrix(x, y, z, w, h, 1, o.rx, o.ry, o.rz));
+        const uv = q.attributes.uv;
+        for (let i = 0; i < uv.count; i++) {
+            const u = uv.getX(i), v = uv.getY(i);
+            uv.setXY(i, (r.x + u * r.w) / ATLAS, 1 - (r.y + (1 - v) * r.h) / ATLAS);
+        }
+        quads[o.lit ? "lit" : "paint"].push(q);
+        D.pieces++;
+    };
+
+    // ── soft pools of light on the floor ──
+    const pools = [];
+    D.pool = (x, z, rad, y = 0.012) => { pools.push(PLANE.clone().applyMatrix4(matrix(x, y, z, rad * 2, rad * 2, 1, -Math.PI / 2))); };
+    // ── glass (one see-through mesh) ──
+    const glass = [];
+    D.glass = (w, h, d, x, y, z, o = {}) => { glass.push(BOX.clone().applyMatrix4(matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz))); D.pieces++; };
+    // ── glowing fixtures (one emissive mesh) ──
+    const glow = [];
+    D.glow = (w, h, d, x, y, z, o = {}) => { glow.push(BOX.clone().applyMatrix4(matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz))); D.pieces++; };
+
+    // ── a new floor over the set's own (one mesh, a repeating painted tile) ──
+    let floorSpec = null;
+    /** Cover x0..x1 × z0..z1 with a tile painted by draw(g, px) (px × px canvas = `tile` metres square, repeated). */
+    D.floor = (x0, x1, z0, z1, tile, draw, { px = 256, y = 0.009, rough = 0.55 } = {}) => { floorSpec = { x0, x1, z0, z1, tile, draw, px, y, rough }; };
+
+    /** A collision box (world x0..x1 × z0..z1) she walks round. */
+    D.col = (x0, x1, z0, z1, id = "dress") => { rt.cols.push({ id, x0, x1, z0, z1, on: true }); };
+
+    const add = (mesh, { ray = true, wall = false, cast = false } = {}) => {
+        mesh.receiveShadow = true; mesh.castShadow = cast;
+        mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+        if (!ray) mesh.raycast = noRay;
+        if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; }
+        rt.add(mesh);
+        return mesh;
+    };
+    const merged = list => { const g = mergeGeometries(list, false); for (const x of list) x.dispose(); if (g) g.computeBoundingSphere(); return g; };
+
+    /** Build the meshes (call once, after the last piece). → { pieces, meshes } */
+    D.finish = () => {
+        const meshes = [];
+        const solid = new Map();
+        for (const C of clusters.values()) {
+            if (!C.geos.length) continue;
+            let m = solid.get(C.rough);
+            if (!m) solid.set(C.rough, m = rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.rough, metalness: 0.05 })));
+            const geo = rt.own(merged(C.geos));
+            const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low });
+            mesh.name = "Dress_" + C.name;
+            meshes.push(mesh);
+        }
+        if (canvas && (quads.paint.length || quads.lit.length)) {
+            const tex = rt.own(new THREE.CanvasTexture(canvas));
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            if (quads.paint.length) {
+                const mesh = add(new THREE.Mesh(rt.own(merged(quads.paint)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
+                mesh.name = "Dress_paint"; meshes.push(mesh);
+            }
+            if (quads.lit.length) {
+                const mesh = add(new THREE.Mesh(rt.own(merged(quads.lit)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
+                mesh.name = "Dress_lit"; meshes.push(mesh);
+            }
+        }
+        if (floorSpec) {
+            const F = floorSpec, c = document.createElement("canvas"); c.width = c.height = F.px;
+            try { F.draw(c.getContext("2d"), F.px); } catch (e) { console.error("[dress] floor", e); }
+            const tex = rt.own(new THREE.CanvasTexture(c));
+            tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+            const w = F.x1 - F.x0, d = F.z1 - F.z0;
+            tex.repeat.set(w / F.tile, d / F.tile);
+            const geo = rt.own(new THREE.PlaneGeometry(w, d)); geo.rotateX(-Math.PI / 2); geo.translate((F.x0 + F.x1) / 2, F.y, (F.z0 + F.z1) / 2);
+            const mesh = add(new THREE.Mesh(geo, rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: F.rough, metalness: 0 }))), { ray: false });
+            mesh.name = "Dress_floor"; meshes.push(mesh);
+        }
+        if (pools.length && !low) {
+            const mesh = add(new THREE.Mesh(rt.own(merged(pools)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(poolTexture()), color: "#fff4dc", transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))), { ray: false });
+            mesh.receiveShadow = false; mesh.renderOrder = 1; mesh.name = "Dress_pools"; meshes.push(mesh);
+        }
+        if (glass.length) {
+            const mesh = add(new THREE.Mesh(rt.own(merged(glass)), rt.own(new THREE.MeshStandardMaterial({ color: "#cfe9ff", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }))), { ray: false });
+            mesh.receiveShadow = false; mesh.renderOrder = 2; mesh.name = "Dress_glass"; meshes.push(mesh);
+        }
+        if (glow.length) {
+            const mesh = add(new THREE.Mesh(rt.own(merged(glow)), rt.own(new THREE.MeshStandardMaterial({ color: "#f4f8ff", emissive: "#f4f8ff", emissiveIntensity: 1.8, roughness: 0.5 }))), { ray: false });
+            mesh.name = "Dress_glow"; meshes.push(mesh);
+        }
+        rt.data.dress = { pieces: D.pieces, tier: low ? "low" : "full", meshes: meshes.length };
+        return rt.data.dress;
+    };
+    return D;
+}
+
+function poolTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "rgba(255,255,255,0.9)"); gr.addColorStop(0.45, "rgba(255,255,255,0.4)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
+// ── small painting helpers shared by the rooms' pictures ──
+/** Centred bold text that shrinks to fit maxW. */
+export function text(g, s, x, y, size, color, { maxW = 1e9, weight = 800, align = "center", font = "Fredoka, Arial, sans-serif", stroke = null } = {}) {
+    g.font = `${weight} ${size}px ${font}`;
+    const w = g.measureText(s).width;
+    if (w > maxW) g.font = `${weight} ${Math.floor(size * maxW / w)}px ${font}`;
+    g.textAlign = align; g.textBaseline = "middle";
+    if (stroke) { g.lineWidth = Math.max(2, size * 0.14); g.strokeStyle = stroke; g.lineJoin = "round"; g.strokeText(s, x, y); }
+    g.fillStyle = color; g.fillText(s, x, y);
+}
+export function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/** A window's view: a sky by the hour (day / dusk / night), a few roofs + lit windows at night, venetian blinds on top. */
+export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } = {}) {
+    const night = hour != null && (hour >= 20 || hour < 5.5), dusk = hour != null && !night && (hour >= 17.5 || hour < 7);
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    if (night) { sky.addColorStop(0, "#0d1640"); sky.addColorStop(1, "#2b3a78"); }
+    else if (dusk) { sky.addColorStop(0, "#5b6fb8"); sky.addColorStop(0.6, "#f29a74"); sky.addColorStop(1, "#ffd28a"); }
+    else { sky.addColorStop(0, "#6fb6f2"); sky.addColorStop(1, "#cfeaff"); }
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    if (!night) { g.fillStyle = "rgba(255,255,255,0.85)"; for (const [cx, cy, s] of [[0.25, 0.22, 1], [0.7, 0.3, 0.7]]) { g.beginPath(); g.ellipse(cx * w, cy * h, w * 0.12 * s, h * 0.05 * s, 0, 0, 7); g.ellipse(cx * w + w * 0.08 * s, cy * h - h * 0.02, w * 0.08 * s, h * 0.045 * s, 0, 0, 7); g.fill(); } }
+    else { g.fillStyle = "#fff8d0"; g.beginPath(); g.arc(w * 0.78, h * 0.18, w * 0.06, 0, 7); g.fill(); }
+    // the street's roofline across the way
+    const roofs = [[0, 0.62, 0.22], [0.2, 0.55, 0.18], [0.36, 0.66, 0.2], [0.55, 0.5, 0.17], [0.7, 0.6, 0.3]];
+    for (const [x0, top, ww] of roofs) {
+        g.fillStyle = night ? "#1a2040" : dusk ? "#6a4a5a" : "#b08e7a";
+        g.fillRect(x0 * w, top * h, ww * w + 1, h);
+        g.fillStyle = night ? "#ffd56a" : "rgba(255,255,255,0.55)";
+        for (let yy = top + 0.06; yy < 0.95; yy += 0.11) for (let xx = x0 + 0.03; xx < x0 + ww - 0.04; xx += 0.07)
+            if (!night || ((xx * 37 + yy * 91) % 1) > 0.45) g.fillRect(xx * w, yy * h, w * 0.035, h * 0.05);
+    }
+    if (blinds) { g.fillStyle = "rgba(245,240,230,0.55)"; for (let y = 0; y < h * 0.42; y += h * 0.045) g.fillRect(0, y, w, h * 0.028); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(w * 0.48, 0, w * 0.01, h * 0.44); }
+    g.strokeStyle = frame; g.lineWidth = Math.max(6, w * 0.04); g.strokeRect(0, 0, w, h);
+    g.lineWidth = Math.max(4, w * 0.025); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
+}

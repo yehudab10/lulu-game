@@ -35,6 +35,14 @@ module.exports = {
 async function body(t, guests) {
   const A = hostPage(t);
   const B = await guestPage(t, "B", { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }, Q);
+  // (CI once threw "Execution context was destroyed … navigation" right after B opened her shop (2026-12-05): nothing in the game
+  //  reloads a test page here (features/fresh needs ?enable=fresh AND a Last-Modified the harness server never sends; meta's two
+  //  reloads need ?enable=meta) — so if it happens again this says what navigated, and whether the renderer crashed instead)
+  for (const [nm, P] of [["A", A], ["B", B]]) {
+    P.page.on("framenavigated", f => { if (f === P.page.mainFrame()) console.log(`   NAV ${nm} → ${f.url().slice(0, 140)} @ ${new Date().toISOString().slice(11, 23)}`); });
+    P.page.on("crash", () => console.log(`   CRASH ${nm} (the renderer died) @ ${new Date().toISOString().slice(11, 23)}`));
+    P.page.on("pageerror", e => console.log(`   PAGEERROR ${nm}: ${String(e && e.message || e).slice(0, 200)}`));
+  }
   guests.push(B);
   if (!await B.until(`window.__lulu3d && __lulu3d.state === "title"`, "B boots", 120000)) return;
   const sleep = ms => new Promise(r => setTimeout(r, ms));

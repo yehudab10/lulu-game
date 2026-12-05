@@ -51,6 +51,7 @@ async function phone(t, label, store) {
 async function named(P, base) {
   const n = (base + letters(5)).slice(0, 15);
   const r = await P.game(`ctx.accounts.setName(${JSON.stringify(n)})`);
+  if (!(r && r.ok)) P.nameWhy = JSON.stringify({ n, r });
   return r && r.ok ? n : null;
 }
 async function play(P) {
@@ -74,7 +75,7 @@ module.exports = {
       // ── REQUEST while B is closed ──
       let A = await open("A"), B = await open("B");
       const nameA = await named(A, "zz_test_A"), nameB = await named(B, "zz_test_B");
-      t.check("A and B have names", !!nameA && !!nameB);
+      t.check("A and B have names", !!nameA && !!nameB, `${A.nameWhy || ""} ${B.nameWhy || ""}`);
       const idA = await A.game(`ctx.player.id()`), idB = await B.game(`ctx.player.id()`);
       let bStore = await close(B);
       await play(A);

@@ -298,6 +298,9 @@ export function hideTagged(tag, hide = true) {
         if (!hide && !p.saved) continue;
         if (hide) { const x = pos.array[p.start * 3], y = pos.array[p.start * 3 + 1], z = pos.array[p.start * 3 + 2]; for (let i = p.start; i < p.start + p.count; i++) pos.setXYZ(i, x, y, z); }
         else { pos.array.set(p.saved, p.start * 3); p.saved = null; }
+        // (only this piece's vertices are sent again, not the whole cluster — nearcars.js hides / shows kerb cars as she
+        //  passes: ci/worldlook2)
+        if (pos.addUpdateRange) pos.addUpdateRange(p.start * 3, p.count * 3);
         pos.needsUpdate = true;
     }
 }

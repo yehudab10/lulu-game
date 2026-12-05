@@ -230,8 +230,9 @@ export default {
     speedLimitMph: 25, speedingMph: 46,
     // parked cars: car-service sedans and minivans of every colour (Brooklyn isn't all silver)
     parked: [
-        { key: "town_mw_sedan_lod", w: 5, paints: ["#1C1C1E", "#2B2D31", "#20232A", "#F5F5F5", "#B0BEC5", "#7B1F1F", "#1E3A5F"] },
-        { key: "town_minivan_lod", w: 4, paints: ["#C3C8CE", "#1C1C1E", "#5D6D7E", "#F5F5F5", "#7B1F1F", "#B9BEC4"] },
+        // (ci/worldlook: the car-service blacks lifted a touch — matte #1C1C1E read as a hole in the picture, not a black car)
+        { key: "town_mw_sedan_lod", w: 5, paints: ["#26282D", "#33363C", "#2B2F36", "#F5F5F5", "#B0BEC5", "#7B1F1F", "#1E3A5F"] },
+        { key: "town_minivan_lod", w: 4, paints: ["#C3C8CE", "#2B2E33", "#5D6D7E", "#F5F5F5", "#7B1F1F", "#B9BEC4"] },
     ],
     parkRate: 0.88,                                                 // there is no parking: nearly every spot is taken
 

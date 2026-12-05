@@ -10,6 +10,8 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { hideTagged } from "./kit.js";
+import { NEAR_OF } from "./build.js";
+import { nearCarObject, shellOf } from "./carshape.js";
 import { PL, toLocal, toWorld, wH } from "./plan.js";
 import * as SFX from "./sfx.js";
 
@@ -91,10 +93,11 @@ export function clearParked() {
 /** Lift a parked car out of the merge: a real model in its place. */
 function lift(pc) {
     if (pc.live) return pc.live;
-    const tpl = models[pc.key];
-    if (!tpl || !PK.T) return null;
+    // (the near build: she's right beside it — ci/worldlook2: the very object the street draws, its shape + paint)
+    const tpl = pc.shape ? null : models[NEAR_OF[pc.key]] || models[pc.key];
+    if ((!pc.shape && !tpl) || !PK.T) return null;
     hideTagged(pc.tag, true);
-    const obj = cloneWithColors(tpl, { Paint: pc.paint });
+    const obj = pc.shape ? nearCarObject(pc.shape, pc.paint) : cloneWithColors(tpl, { Paint: pc.paint });
     obj.rotation.order = "YXZ";
     obj.position.set(pc.x, 0, pc.z);
     obj.rotation.y = pc.rot;
@@ -136,18 +139,18 @@ export function bump(pc, imp) {
     L.moved = true;
     PK.hits++;
     if (!(pc.alarmAt > ctx.time - 3)) { pc.alarmAt = ctx.time; SFX.alarm(Math.min(1, imp / 8)); }
-    emit("town:parkedHit", { impact: imp, key: pc.key, obj: L.obj, alarm: pc.alarmAt === ctx.time });     // (obj, alarm: features/life blinks its lights)
+    emit("town:parkedHit", { impact: imp, key: pc.shape ? "pk_" + pc.shape : pc.key, obj: L.obj, alarm: pc.alarmAt === ctx.time });     // (obj, alarm: features/life blinks its lights)
 }
 
 function footPc(pc) {
     const w = toWorld(pc.x, pc.z, {});
     return {
-        vtype: "car", key: shellKey(pc.key), colors: { Paint: pc.paint }, obj: pc.live.obj,
+        vtype: "car", key: pc.shape ? shellOf(pc.shape) : shellKey(pc.key), colors: { Paint: pc.paint }, obj: pc.live.obj,
         x: w.x, z: w.z, h: wH(pc.rot), circles: [pc.off, -pc.off], r: pc.sedan ? 0.95 : 1.0,
         ext: {
             taken: () => {        // she drove off in it: gone from the kerb for the rest of the visit
                 // (🔧 repairs: until somebody parks a car there again — a car pulls in, seen)
-                if (repairsOn() && pc.rkey) { const L = { lx: pc.hx, lz: pc.hz, lh: pc.hrot }; ctx.repairs.damage("parkgone", "pg:" + pc.rkey, Object.assign({ town: (ctx.town && ctx.town.id) || "", park: Object.assign({}, L) }, L), { model: shellKey(pc.key), paint: pc.paint }); }
+                if (repairsOn() && pc.rkey) { const L = { lx: pc.hx, lz: pc.hz, lh: pc.hrot }; ctx.repairs.damage("parkgone", "pg:" + pc.rkey, Object.assign({ town: (ctx.town && ctx.town.id) || "", park: Object.assign({}, L) }, L), { model: pc.shape ? shellOf(pc.shape) : shellKey(pc.key), paint: pc.paint }); }
                 pc.gone = true; pc.fp = null; pc.rm = null;
                 for (const c of pc.cols) c.off = true;
                 if (pc.live && pc.live.obj.parent) pc.live.obj.parent.remove(pc.live.obj);

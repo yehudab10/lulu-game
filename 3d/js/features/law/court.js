@@ -24,6 +24,7 @@ import { S, bump, rand, pick, clamp, bountyFor, worstCharge, courtLineFor, court
     lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit } from "./service.js";
+import { dressCourt } from "./setdress.js";
 import { cellMates, courtMates, courtTick, courtClear, mateVerdict, mateBubble, names as crewNames } from "./crew.js";
 
 registerModels({ lawCourt: "law_court", lawJudge: "law_judge", lawProsecutor: "law_prosecutor", lawLawyer: "law_lawyer", lawAbba: "law_abba" });
@@ -58,6 +59,7 @@ function build() {
     const fill = new THREE.PointLight("#ffe7c4", 8, 16, 1.3); fill.position.set(0, 4.2, 2.5); set.add(fill);
     const room = cloneWithColors(models.lawCourt);
     set.add(room);
+    try { dressCourt(set); } catch (e) { console.error("[law] court dress", e); }      // (ci/roomdress: panelling + a drape behind the judge)
     const gavel = findNodes(room, "Gavel")[0];
     const P = (key, colors, fb = "npcMan") => { const p = person(key, colors, fb); set.add(p.obj); return p; };
     const place = (p, [x, y, z, r]) => { p.obj.position.set(x, y, z); p.obj.rotation.y = r; return p; };

@@ -8,6 +8,7 @@ import { defineInterior, pool, pick } from "../interiors/engine.js";
 import { CLERK, BAILIFF, DOCKET, BENCH, DOORS, FOUNTAIN, DETECTOR, PORTRAIT } from "./data.js";
 import { BENCH_SHLOIME, BENCH_DONE_TODAY, BABY, MW_DOORS, MW_ABBA } from "./shloime.js";
 import { CS, caseDone, hearingToday, sitIn, warmCourt, caseIn, caseById, docketText } from "./courts.js";
+import { dressLobby } from "./lobby-set.js";
 
 registerModels({ placesCourtLobby: "places_courtlobby" });
 
@@ -32,6 +33,8 @@ export const lobbyDef = defineInterior({
         rt.pointLight("tube0", "#fff3dd", 6, 11);
         rt.pointLight("tube1", "#fff3dd", 6, 11, 1.6, true);
         d.beepT = 0;
+        // 🏛️ the lobby set-dressed (ci/roomdress): marble, mouldings, windows, the directory, security — lobby-set.js
+        try { dressLobby(rt); } catch (e) { console.error("[places] lobby dress", e); }
         // ── people ──
         rt.person("clerk", "npcWoman", "clerk", { name: "The Clerk", colors: { Top: "#B0BEC5", Hair: "#424242" }, faceLulu: false, collide: false });
         rt.person("bailiff", "copPerson", "bailiff", { name: "The Bailiff", collide: false });
