@@ -105,12 +105,56 @@ module.exports = {
       const r = m.UI_SOUNDS.map(n => m.ui(n)); const out = { any: r.some(Boolean), voices: m.uiVoices(), played: m.uiStats.played - p0 }; a.setMuted(false); return out; })`);
     t.check("Sound off: no voices created", !mute.any && mute.voices === 0 && mute.played === 0, JSON.stringify(mute));
 
-    // ── offline: the sounds themselves ──
-    const off = await t.L(`${U}.then(async m => { const bad = [];
-      for (const n of m.UI_SOUNDS) { const ac = new OfflineAudioContext(1, 48000, 48000); const gn = ac.createGain(); gn.gain.value = 1.8 * 0.8 * 0.9; gn.connect(ac.destination);
-        m.renderUi(ac, gn, n, { k: 0.5 }); const d = (await ac.startRendering()).getChannelData(0); let pk = 0, s = 0; for (const v of d) { pk = Math.max(pk, Math.abs(v)); s += v; }
-        if (20 * Math.log10(pk) > -6 || Math.abs(d[0]) > 1e-4 || Math.abs(d[d.length - 1]) > 1e-4 || Math.abs(s / d.length) > 1e-3 || pk < 1e-3) bad.push(n + ":" + (20 * Math.log10(pk)).toFixed(1)); }
+    // ── round 2: the engine starts when she sits down, the casino keeps the wallet quiet, a text field ticks ──
+    const CX = `import("./js/core/ctx.js")`;
+    const st0 = await t.L(`${U}.then(m => ({ ...m.S2 }))`);
+    await t.L(`${CX}.then(c => (c.emit("foot:seated", { door: true, hurry: false }), true))`);
+    const st1 = await t.L(`${U}.then(m => ({ ...m.S2 }))`);
+    t.check("sitting down in her car starts the engine (or a Tushla powers on)", st1.starts + st1.evStarts > st0.starts + st0.evStarts, JSON.stringify(st1));
+    const casino = await t.L(`Promise.all([${U}, ${CX}]).then(([m, c]) => { const was = c.ctx.casino; m.uiReset();
+      c.ctx.casino = { inside: true }; const r = ["coin", "chaching", "spend", "tick"].map(n => m.ui(n)); const pick = m.ui("pick");
+      c.ctx.casino = was; m.uiReset(); return { wallet: r.some(Boolean), pick }; })`);
+    t.check("in the casino the wallet's sounds stay quiet (its own win sounds speak)", !casino.wallet && casino.pick, JSON.stringify(casino));
+    const typed = await t.L(`${U}.then(m => { m.uiReset(); const i = document.createElement("input"); document.body.appendChild(i);
+      const n0 = m.uiStats.byName.type || 0; i.value = "a"; i.dispatchEvent(new Event("input", { bubbles: true })); i.remove(); return (m.uiStats.byName.type || 0) - n0; })`);
+    t.check("typing in a text field → a key tick", typed === 1, String(typed));
+
+    // ── the silent paths: Sound off (⚙️), an ad holding the sound, a suspended / interrupted context (iOS) ──
+    const silent = await t.L(`Promise.all([${U}, ${AU}]).then(async ([m, a]) => { const out = {};
+      const tryAll = () => { m.uiReset(); const p0 = m.uiStats.played; const any = m.UI_SOUNDS.some(n => m.ui(n)); return { any, played: m.uiStats.played - p0, voices: m.uiVoices() }; };
+      a.setMuted(true); out.off = tryAll(); a.setMuted(false);
+      a.holdAll(true); out.held = tryAll(); a.holdAll(false);
+      await new Promise(r => setTimeout(r, 50)); m.uiReset(); out.back = m.ui("pick");
+      return out; })`);
+    t.check("⚙️ Sound off: nothing sounds", !silent.off.any && silent.off.voices === 0, JSON.stringify(silent.off));
+    t.check("an ad holding the sound (the iOS app's interrupted path): nothing sounds", !silent.held.any && silent.held.voices === 0, JSON.stringify(silent.held));
+    t.check("…and sound comes back after", silent.back === true, JSON.stringify(silent));
+
+    // ── offline: the sounds themselves, objectively (nobody can listen) ──
+    const off = await t.L(`${U}.then(async m => { const bad = [], SR = 48000, LONG = new Set(["reward", "start"]), lvl = 1.8 * 0.8 * 0.9;
+      const comp = ac => { const c = ac.createDynamicsCompressor(); c.threshold.value = -6; c.knee.value = 6; c.ratio.value = 4; c.attack.value = 0.003; c.release.value = 0.25; return c; };
+      for (const n of m.UI_SOUNDS) {
+        const ac = new OfflineAudioContext(1, SR, SR); const gn = ac.createGain(); gn.gain.value = lvl; gn.connect(ac.destination);
+        m.renderUi(ac, gn, n, { k: 0.5 }); const d = (await ac.startRendering()).getChannelData(0);
+        let pk = 0, s = 0, first = -1, last = -1; for (const v of d) { pk = Math.max(pk, Math.abs(v)); s += v; }
+        for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk * 0.003) { if (first < 0) first = i; last = i; }
+        const w = Math.round(SR * 0.002); let head = 0, tail = 0;
+        for (let i = first; i < first + w; i++) head = Math.max(head, Math.abs(d[i]));
+        for (let i = last - w; i <= last; i++) tail = Math.max(tail, Math.abs(d[i]));
+        const db = 20 * Math.log10(pk), len = (last - first) / SR, why = [];
+        if (db > -12) why.push("peak " + db.toFixed(1));
+        if (Math.abs(s / d.length) > 1e-3) why.push("DC");
+        if (head > pk * 0.6) why.push("starts with a click");
+        if (tail > pk * 0.05 || Math.abs(d[d.length - 1]) > 1e-4) why.push("ends with a click");
+        if (len > (LONG.has(n) ? 0.8 : 0.6) || len < 0.02) why.push("length " + len.toFixed(3));
+        // three quick repeats (a mashed button) through the master limiter never pass −6 dBFS
+        const rc = new OfflineAudioContext(1, SR, SR), c = comp(rc), g2 = rc.createGain(); g2.gain.value = lvl * 0.9; g2.connect(c); c.connect(rc.destination);
+        for (const at of [0, 0.04, 0.08]) { const d2 = rc.createDelay(1); d2.delayTime.value = at; d2.connect(g2); m.renderUi(rc, d2, n, { k: 0.5 }); }
+        const r = (await rc.startRendering()).getChannelData(0); let rp = 0; for (const v of r) rp = Math.max(rp, Math.abs(v));
+        if (20 * Math.log10(rp) > -6) why.push("3 repeats " + (20 * Math.log10(rp)).toFixed(1));
+        if (why.length) bad.push(n + ": " + why.join(", "));
+      }
       return bad; })`);
-    t.check("offline: every sound ≤ −6 dBFS, silent at both ends, no DC", off.length === 0, off.join(" "));
+    t.check("offline: all " + "sounds ≤ −12 dBFS, no DC, ramp in + out (no click), ≤ 0.6 s, 3 quick repeats ≤ −6 dBFS through the limiter", off.length === 0, off.join(" · "));
   },
 };

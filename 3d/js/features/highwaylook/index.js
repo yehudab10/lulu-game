@@ -19,6 +19,8 @@ import { lapS, LAP, CHUNK, SHOULDER, mulberry32, pavedAt, facingRoad } from "../
 import { DENSITY, PLACE, BEND, MARKER_EVERY, ADS } from "./data.js";
 import { Builder, clump, hedge, woods, fence, guardrail, post, marker, farm, billboard, atlas } from "./props.js";
 import { GU, MASK, patchGround, drawMask } from "./ground.js";
+import { capPatch, capChunk, syncSnow } from "./caps.js";
+import { lookHooks } from "../../merge.js";
 import { RU, patchRoad, dressShoulder, syncShoulder } from "./road.js";
 import { env as JENV } from "../journey/env.js";
 
@@ -38,6 +40,8 @@ function material() {
     HW.mat = new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas(), roughness: 0.92, flatShading: true });
     HW.mat.name = "hwRoadside";
     seeThrough(HW.mat);     // (a clump's / hedge's leaves + trunks between the lens and her thin out, like the world's own trees)
+    capPatch(HW.mat);       // (snow on the tops while it's snowing)
+    if (lookHooks.leaf) lookHooks.leaf(HW.mat);     // (core/gfx.js' wind sway: our crowns carry a `sway` weight = height)
     return HW.mat;
 }
 
@@ -96,6 +100,7 @@ function build(ev) {
     if (world.district && !world.district.keepHighway) return;
     // the asphalt's shoulder: its own look (every tier — a shader only)
     dressShoulder(chunk);
+    capChunk(chunk);
     const D0 = DENSITY[tier()];
     if (!D0) return;
     const bn = (ev.biome && ev.biome.name) || "suburbs", farmy = FARMY.has(bn);
@@ -147,7 +152,7 @@ function build(ev) {
             billboard(B, p.x, p.z, rot + Math.sign(c.d) * 0.35, c.ad);
             const rx = Math.cos(rot), rz = -Math.sin(rot);
             solid.push([p.x + rx * 2.7, p.z + rz * 2.7, 0.3], [p.x - rx * 2.7, p.z - rz * 2.7, 0.3]);
-            items.push([s, c.d]);
+            items.push([s, c.d, "board"]);
         }
     }
     // reflector posts every 50 m (fixed lap metres), mile markers every quarter mile on the right
@@ -215,6 +220,7 @@ if (HW.on) {
         if (!w || !w.ground || !cam) return;
         if (!w.ground.material.userData.highwaylook) patchGround(w.ground.material);
         syncShoulder();
+        syncSnow();
         const D = w.district, lap = onLap(), townIn = !!(ctx.town && ctx.town.active);
         const want = lap && (!D || D.keepHighway) ? 1 : 0;
         const ease = Math.min(1, dt * 1.5);
