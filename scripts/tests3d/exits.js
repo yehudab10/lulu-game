@@ -152,7 +152,11 @@ module.exports = {
           for (const sg of c.world.signs) { if (sg.s < E - 1500 || sg.s > E + 480) continue; signs++; const d = sg.builtD != null ? sg.builtD : sg.d; if (!W.offLanes(sg.s, d, (sg.w || 4.2) / 2, 0.4)) bad.push("sign:" + sg.lines.join(" ").slice(0, 24) + "@" + Math.round(sg.s - E)); }
           // and every static collider the chunks built there (anybody's tree, pole, house, prop, sign)
           let cols = 0;
-          for (const ch of c.world.chunks.values()) for (const co of ch.colliders) { const n = near(co.x, co.z, E); if (n.s < E - 260 || n.s > E + 450 || co.kind === "car") continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
+          for (const ch of c.world.chunks.values()) for (const co of ch.colliders) { const n = near(co.x, co.z, E); if (n.s < E - 260 || n.s > E + 450 || co.kind === "car") continue;
+            // (a collider far out on the cross road (≥ 60 m off the highway) maps to the highway's frame with the road's curvature in it — the Welcome sign's
+            //  r 2.9 collider lands at u 165.4 or 166.3 or 167.0 depending on which exit / bend, while the cross road's lanes are drawn straight at u 172.2: right on
+            //  the edge, red on some exits, green on others. Those props are checked exactly, in the layout's own (u, d), by the props loop above.)
+            if (Math.abs(n.d) > 60) continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
           return { signs, cols, bad }; })`);
       t.check("no sign, prop, rail or collider overlaps the interchange's lanes (decel / ramps / gores / cross roads / on-ramp / accel)", !scan.bad.length && scan.cols > 20, JSON.stringify(scan).slice(0, 400));
       t.check("the exit-number tab rides on the advance signs", await g(`ctx.world.signs.some(s => s.tab === "EXIT 91")`));
@@ -244,10 +248,11 @@ module.exports = {
       await t.until(`__lulu3d.ctx.dialogOpen`, "the counter guy asks", 6000);
       await t.frames(30);
       await t.shot("food-court");
+      const menu = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
       await t.click(/knish/i);
       await t.frames(10);
       await dialogOut();
-      t.check("a knish heals a heart (exits:food)", (await g(`ctx.G.hearts`)) > h0 && (await evs()).some(e => e.startsWith("exits:food")), `${h0} → ${await g(`ctx.G.hearts`)}`);
+      t.check("a knish heals a heart (exits:food)", (await g(`ctx.G.hearts`)) > h0 && (await evs()).some(e => e.startsWith("exits:food")), `${h0} → ${await g(`ctx.G.hearts`)} · coins ${c0} → ${await g(`L3.wallet ? L3.wallet.coins : 0`)} · menu ${JSON.stringify(menu)} · events ${JSON.stringify((await evs()).filter(e => /exits:food/.test(e)))}`);
       // the restrooms
       await walkTo(67, 49.2);
       t.check("by the restrooms: ✋ RESTROOMS", /RESTROOMS/.test(await prompt()), await prompt());

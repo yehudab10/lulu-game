@@ -50,8 +50,16 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
     await shot("side-title");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
+    // the title's LOOK: drawn at golden hour whatever the device's hour; the real clock stays under it (and the game's)
+    const tl = await g(`(() => { const lc = ctx.places.debug.localClock(), lk = ctx.atmos.titleLook ? ctx.atmos.titleLook() : null, A = ctx.atmos.info();
+      return { lk, clock: +A.clock.toFixed(3), local: +lc.toFixed(3), night: +A.night.toFixed(2), street: ctx.places.debug.home.group.visible }; })()`);
+    t.check("the title is drawn at golden hour (the look), the real clock under it is the device's", tl.lk != null && Math.abs(tl.lk - 0.42) < 0.01 && Math.abs(tl.clock - tl.local) < 0.02 && tl.night < 0.35, JSON.stringify(tl));
+    t.check("the title shows the home street (not left hidden from the loading camera)", tl.street, JSON.stringify(tl));
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: starts on foot at home", 20000)) return;
+    await t.frames(30);
+    const tp = await g(`(() => { const lc = ctx.places.debug.localClock(), A = ctx.atmos.info(); let d = A.clock - lc; d -= Math.round(d); return { clock: +A.clock.toFixed(3), local: +lc.toFixed(3), d: +d.toFixed(3) }; })()`);
+    t.check("after PLAY the game's clock is the device's time (the title's look never leaks into it)", Math.abs(tp.d) < 0.05, JSON.stringify(tp));
     await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), true)`);
     await t.frames(20);
     const hud = await t.L(`(() => { const q = s => document.querySelector(s);

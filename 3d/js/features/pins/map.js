@@ -10,8 +10,8 @@ import * as PN from "./index.js";
 
 css("pins-map", `
 .lphone .pin-new { color: #E91E63; font-style: normal; font-size: 10px; vertical-align: middle; }
-.lphone .pin-filter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 2px 0 4px; }
-.lphone .pin-filter .btn.lp-mini { min-height: 40px; padding: 0 2px; font-size: 12px; width: auto; color: #2b1838; }
+.lphone .pin-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+.lphone .pin-filter .btn.lp-mini { flex: 1 1 auto; min-width: 44px; min-height: 40px; padding: 0 6px; font-size: 12px; width: auto; color: #2b1838; white-space: nowrap; }
 .lphone .pin-filter .btn.lp-mini.on { background: #fff; box-shadow: inset 0 0 0 2px var(--pink, #E91E63); }
 .lphone .btn.lp-mini.pin-go { background: #7C4DFF; color: #fff; }
 .pin-grp { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 2px 3px; font: 700 12px var(--font);

@@ -93,16 +93,20 @@ module.exports = {
     // 📊 the draw budget: every GL draw a frame (shadow pass included), doors as they are vs taken out of the scene
     await stand(9, 0.01); await t.frames(10);
     // (per render of the game's own scene: three's draw count + the render's time — the fast test clock skips frames' draws)
-    await t.L(`(() => { if (window.__dc) return; const r = __lulu3d.renderer, o = r.render.bind(r); window.__dc = { n: 0, c: 0, ms: 0 };
-      r.render = (sc, cam) => { const t0 = performance.now(); o(sc, cam); const C = __lulu3d.ctx; if (sc !== C.scene && !(C.view && sc === C.view.scene)) return; const D = window.__dc; D.n++; D.c += r.info.render.calls; D.ms += performance.now() - t0; }; })()`);
-    const draws = async n => { await t.L(`(Object.assign(window.__dc, { n: 0, c: 0, ms: 0 }), true)`); await t.frames(n); return t.L(`(D => ({ renders: D.n, draws: +(D.c / Math.max(1, D.n)).toFixed(1), renderMs: +(D.ms / Math.max(1, D.n)).toFixed(2) }))(window.__dc)`); };
+    // (+ the draws the door meshes THEMSELVES make in those renders, shadow pass included: the scene around them doesn't hold
+    //  still — a shopper walking out of a shop (features/town/shoppers.js, on the device's clock: a 30 s slot) is ~20 draws,
+    //  and the on / off windows below are different frames, so their difference measured whoever walked by, not the doors)
+    await t.L(`(() => { if (window.__dc) return; const r = __lulu3d.renderer, o = r.render.bind(r), ob = r.renderBufferDirect.bind(r); window.__dc = { n: 0, c: 0, ms: 0, door: 0, inR: false };
+      r.renderBufferDirect = (cam, sc, geo, mat, obj, grp) => { const D = window.__dc; if (D.inR && obj && obj.userData && obj.userData.townLook === "door") D.door++; return ob(cam, sc, geo, mat, obj, grp); };
+      r.render = (sc, cam) => { const C = __lulu3d.ctx, mine = sc === C.scene || (C.view && sc === C.view.scene), D = window.__dc, d0 = D.door; D.inR = mine; const t0 = performance.now(); o(sc, cam); D.inR = false; if (!mine) { D.door = d0; return; } D.n++; D.c += r.info.render.calls; D.ms += performance.now() - t0; }; })()`);
+    const draws = async n => { await t.L(`(Object.assign(window.__dc, { n: 0, c: 0, ms: 0, door: 0 }), true)`); await t.frames(n); return t.L(`(D => ({ renders: D.n, draws: +(D.c / Math.max(1, D.n)).toFixed(1), doorDraws: +(D.door / Math.max(1, D.n)).toFixed(1), renderMs: +(D.ms / Math.max(1, D.n)).toFixed(2) }))(window.__dc)`); };
     const on = await draws(40);
     await g(`(() => { const T = ctx.town.debug.S.T; window.__doorMeshes = []; T.root.traverse(o => { if (o.isInstancedMesh && o.userData.townLook === "door") window.__doorMeshes.push(o); }); for (const m of window.__doorMeshes) m.parent.remove(m); return window.__doorMeshes.length; })()`);
     const off = await draws(40);
     await g(`(() => { const T = ctx.town.debug.S.T; for (const m of window.__doorMeshes) T.root.add(m); return true; })()`);
     const vis = await g(`(() => { let n = 0; ctx.town.debug.S.T.root.traverse(o => { if (o.isInstancedMesh && o.userData.townLook === "door" && o.visible) n++; }); return n; })()`);
     console.log(`   DOORS draws on ${JSON.stringify(on)} off ${JSON.stringify(off)} door meshes shown ${vis} tier ${process.env.REALDOORS_TIER || "low"}`);
-    t.check(`the draw budget: doors add ${(on.draws - off.draws).toFixed(1)} draws a frame here (≤ 3 a cluster; ${vis} door clusters shown)`, on.draws - off.draws <= 3 * Math.max(1, vis) + 0.5, JSON.stringify({ on, off, vis }));
+    t.check(`the draw budget: doors add ${on.doorDraws} draws a frame here (≤ 3 a cluster; ${vis} door clusters shown; the whole frame ${on.draws} with them, ${off.draws} without)`, on.renders > 0 && on.doorDraws <= 3 * Math.max(1, vis) + 0.5 && off.doorDraws === 0, JSON.stringify({ on, off, vis }));
     // she walks in through the makolet's doorway → THAT door opens; she comes back out → it opens again behind her
     if (pick.fromSpot != null) {
       await g(`(ctx.foot.debug.F.parked = [], true)`);

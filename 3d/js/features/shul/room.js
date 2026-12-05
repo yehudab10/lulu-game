@@ -16,7 +16,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { worldNow } from "../storefronts/hours.js";
 import { models, findNodes } from "../../models.js";
 import { store, saveSoon } from "../../core/save.js";
-import { defineInterior, pick, pool } from "../interiors/engine.js";
+import { defineInterior, pick, pool, roomClock } from "../interiors/engine.js";
 import * as D from "./data.js";
 
 // ── the room's measurements (metres) ─────────────────────────────────────
@@ -284,8 +284,10 @@ function build(rt) {
     // ── the cast (people rigs) ──
     for (const [id, key, sp, o] of cast(P)) {
         const rec = rt.person(id, key, sp, Object.assign({ faceLulu: true }, o));
-        if (o.walker) V.walkers.push({ rec, w: o.walker, t: Math.random() * 30 });
-        if (o.loop) V.loops.push({ rec, l: o.loop, t: Math.random() * 6 });
+        // (🌍 a shared shul: each walker's / kid's phase is the room's dice — the same on every screen — and tick() reads the
+        //  world clock, so two people in the shul see the gabbai and the running kids at the same spot; alone: as before)
+        if (o.walker) { const ph = rt.seeded("walker:" + id + ":" + V.walkers.length, () => Math.random() * 30); V.walkers.push({ rec, w: o.walker, t: ph, t0: ph }); }
+        if (o.loop) { const ph = rt.seeded("loop:" + id + ":" + V.loops.length, () => Math.random() * 6); V.loops.push({ rec, l: o.loop, t: ph, t0: ph }); }
     }
     hotspots(rt, V);
     // first sight
@@ -488,10 +490,11 @@ function tick(rt, dt) {
     const V = rt.data.V;
     V.t += dt;
     const frozen = rt.busy || ctx.dialogOpen;
+    const clk = rt.shared ? roomClock() / 1000 : null;         // (the world clock, s — null when she's alone in it)
     for (const w of V.walkers) {
         const r = w.rec, o = r.p.obj, W = w.w;
         if (frozen && rt.active && rt.active.who === r.id) { r.pose = { walk: 0 }; continue; }
-        w.t += dt;
+        w.t = clk != null ? w.t0 + clk : w.t + dt;
         const s = 0.5 + 0.5 * Math.sin(w.t * Math.PI * 2 / W.T), ds = 0.5 * Math.cos(w.t * Math.PI * 2 / W.T) * Math.PI * 2 / W.T;
         const dx = W.x1 - W.x0, dz = W.z1 - W.z0, len = Math.hypot(dx, dz);
         o.position.x = W.x0 + dx * s; o.position.z = W.z0 + dz * s;
@@ -501,7 +504,7 @@ function tick(rt, dt) {
     }
     for (const l of V.loops) {
         const r = l.rec, o = r.p.obj, L = l.l;
-        l.t += dt * L.w;
+        if (clk != null) l.t = l.t0 + clk * L.w; else l.t += dt * L.w;
         const a = l.t;
         const c = Math.cos(a), sn = Math.sin(a), e = L.sq || 1, pw = (v) => Math.sign(v) * Math.pow(Math.abs(v), e);
         o.position.set(L.cx + pw(c) * L.rx, 0, L.cz + pw(sn) * L.rz);

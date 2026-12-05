@@ -119,6 +119,26 @@ function tick(dt) {
         if (saveT > 5) { saveT = 0; saved.clock = S.clock; saveSoon(); }
     }
 
+    // the title's LOOK (ci/icons): the title is always shown at its best light — ctx.atmos.titleLook() → a clock to DRAW,
+    // the real clock stays underneath (put back at the end of this tick: the game, saves, Shabbos, seasons never see the
+    // look). Leaving the title the drawn sky eases to the real time over LOOK_EASE s — a tiny time-lapse, never a snap.
+    const real = S.clock;
+    let lk = null;
+    if (st === "title" && !frozen && typeof ctx.atmos.titleLook === "function") { try { lk = ctx.atmos.titleLook(); } catch (e) { lk = null; } }
+    if (lk != null) { titleLk.from = lk; titleLk.t = 0; S.clock = lk; }
+    else if (titleLk.from != null) {
+        titleLk.t += Math.min(dt, 0.1);
+        const k = Math.min(1, titleLk.t / LOOK_EASE), e = k * k * (3 - 2 * k);
+        let d = real - titleLk.from; d -= Math.round(d);              // (the short way round the day)
+        S.clock = (((titleLk.from + d * e) % 1) + 1) % 1;
+        if (k >= 1) titleLk.from = null;
+    }
+    const looking = S.clock !== real;
+    try { lookedTick(st, mode, own, looking, real); } finally { S.clock = real; }
+}
+const LOOK_EASE = 1.5;
+const titleLk = { from: null, t: 0 };
+function lookedTick(st, mode, own, looking, real) {
     const vis = worldVisible();
     S.active = vis;
     if (!vis) { hideAll(); return; }     // an interior set / a menu-only scene: freeze, keep quiet
@@ -130,7 +150,8 @@ function tick(dt) {
     lightsTick(S.dt);
     weatherVisuals(S.dt);
     lifeTick(S.dt);
-    if (mode === "cruise" && !own) announcePhase();
+    if (looking) phase = phaseName(real);      // (the look's golden hour → the real night: no "night falls" toast)
+    else if (mode === "cruise" && !own) announcePhase();
     snapshotLook();          // what a cutscene set should look like if one opens now (dress.js)
 }
 

@@ -598,9 +598,15 @@ export function peopleTick(dt, mood = null) {
             lulu.face(spots.idle.x, spots.idle.z, dt, 10);
             lulu.update(dt, { walk: 1.6 });
         } else {
-            const d = home.anchors.dina;
-            lulu.face(d.x, d.z, dt, 3);
-            lulu.update(dt, { talk: Math.sin(t * 0.6) > -0.2, wave: Math.sin(t * 0.37 + 1) > 0.93 });
+            const d = home.anchors.dina, wave = Math.sin(t * 0.37 + 1) > 0.93;
+            if (ctx.state === "title" && ctx.camera) {
+                // the star of the title: three-quarters to the lens while she talks to Dina, and the wave is to us
+                const lp = lulu.obj.position, cp = ctx.camera.position;
+                const aD = Math.atan2(d.x - lp.x, d.z - lp.z), aC = Math.atan2(cp.x - lp.x, cp.z - lp.z);
+                const a = aD + wrap(aC - aD) * (wave ? 0.85 : 0.6);
+                lulu.face(lp.x + Math.sin(a), lp.z + Math.cos(a), dt, 3);
+            } else lulu.face(d.x, d.z, dt, 3);
+            lulu.update(dt, { talk: Math.sin(t * 0.6) > -0.2, wave });
         }
     }
 }
@@ -648,13 +654,15 @@ export function titleShot(pos, look, t = ctx.time) {
     const d = home.anchors.dina;
     look.set((P.x * 0.55 + d.x * 0.45), 1.5, (P.z * 0.55 + d.z * 0.45));
     if (home.site === "town") {
-        // from up the street (the house's +X side), over the far lane: the same framing as the old cul-de-sac shot
+        // (ci/icons) from across the street, facing the porch at three-quarters from the car's side: the front door, the
+        // steps where Lulu stands with Dina, and her car in the driveway in one picture (titleCamera fits the distance)
         const r = home.house.rotation.y, fx = Math.sin(r), fz = Math.cos(r), xx = Math.cos(r), xz = -Math.sin(r);
-        const sp = home.lotSpot, dr = sp && sp.drive ? sp.drive : P;
-        const out = (dr.x - P.x) * fx + (dr.z - P.z) * fz + (portrait ? 9 : 10.5);     // (across the street: the far kerb)
-        const back = (portrait ? 18 : 11) + sway;
-        pos.set(P.x + xx * back + fx * out, portrait ? 9.5 + Math.sin(t * 0.05) : 4.1 + Math.sin(t * 0.06) * 0.4, P.z + xz * back + fz * out);
-        if (portrait) look.y = 0.4;
+        const door = home.anchors.door || home.anchors.lulu || P;
+        const mx = door.x * 0.5 + P.x * 0.5, mz = door.z * 0.5 + P.z * 0.5;
+        const side = Math.sign((P.x - door.x) * xx + (P.z - door.z) * xz) || 1;
+        const out = portrait ? 17 : 13, across = side * (portrait ? 4 : 6) + sway * 0.6;
+        look.set(mx, 1.4, mz);
+        pos.set(mx + fx * out + xx * across, (portrait ? 5.2 : 3.4) + Math.sin(t * 0.06) * 0.3, mz + fz * out + xz * across);
         return { pos, look };
     }
     // (from the cul-de-sac side, looking up the street: a run's start then pushes straight in behind Lulu)
@@ -667,6 +675,31 @@ export function titleShot(pos, look, t = ctx.time) {
         pos.set(p.x, 4.1 + Math.sin(t * 0.06) * 0.4, p.z);
     }
     return { pos, look };
+}
+
+/** The free space on screen (NDC x0..x1, y0..y1) the title's own pieces leave: beside the menu column (sideways /
+ *  TV), between the logo + chips and the buttons (upright). The pinned logo and the corner chips count too. */
+const freeR = { t: -1, x0: -0.2, x1: 0.9, y0: -0.8, y1: 0.7 };
+export function freeRect() {
+    if (ctx.time - freeR.t < 0.5 && freeR.t >= 0) return freeR;
+    freeR.t = ctx.time;
+    const W = window.innerWidth, Hh = window.innerHeight;
+    const card = typeof document !== "undefined" && document.getElementById("screenCard");
+    const r = card && card.offsetParent !== null ? card.getBoundingClientRect() : null;
+    const toX = px => px / W * 2 - 1, toY = py => 1 - py / Hh * 2;
+    if (!r || r.width < 10) { Object.assign(freeR, { x0: -0.8, x1: 0.8, y0: -0.7, y1: 0.7 }); return freeR; }
+    let top = 0;
+    for (const q of [".home-bar", ".home .logo"]) {
+        const e = card.querySelector(q);
+        if (!e) continue;
+        const b = e.getBoundingClientRect();
+        const pinned = getComputedStyle(e).position === "fixed";
+        if (b.width > 2 && (pinned || q === ".home-bar")) top = Math.max(top, b.bottom + 6);
+    }
+    const right = W - r.right, below = Hh - r.bottom;
+    if (right * Hh >= below * W && right > W * 0.25) Object.assign(freeR, { x0: toX(r.right + 12), x1: toX(W - 12), y0: toY(Hh - 10), y1: toY(Math.max(top, 10)) });
+    else Object.assign(freeR, { x0: toX(12), x1: toX(W - 12), y0: toY(Math.min(r.top, Hh) - 8), y1: toY(Math.max(top, 10)) });
+    return freeR;
 }
 
 /** Where on screen the subject should sit (NDC): the middle of the biggest area the menu card leaves free. */
@@ -692,27 +725,63 @@ export function freeSpot() {
     return free;
 }
 
-/** titleCamera hook: owns the title-screen camera while the home street is up. */
+/** titleCamera hook: owns the title-screen camera while the home street is up. Composed (ci/icons, 2026-12-05): the
+ *  house's porch + front door, her car and LULU herself are measured on screen and fitted into the space the title's
+ *  pieces leave free (freeRect: beside the column sideways, between the logo and the buttons upright) — turned toward
+ *  it and pulled back when they don't fit; all eased, so the slow sway of titleShot reads as a drift. */
+export const FIT = { k: 1, sx: 0, sy: 0, init: false, last: null, off: (() => { try { return new URLSearchParams(location.search).get("titlefit") === "0"; } catch (e) { return false; } })() };
+const _fp = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 export function titleCamera(dt, camera) {
     if (!home.ready || ctx.state !== "title") return false;
-    const shot = titleShot(v2, v3);
+    // (the street's visibility was decided when the title opened — with the camera still wherever the loading left it,
+    //  > 900 m away: the house, Dina + Lulu hidden on an empty lot. The title runs no update hook: re-check it here.)
+    if (!home.group.visible) streetVisibility();
+    titleShot(v2, v3);
     const st = ctx.cam && ctx.cam.state;
     const snap = home.camSnap;
-    if (snap) { home.camPos.copy(v2); home.camLook.copy(v3); home.camSnap = false; }
+    if (snap) { home.camPos.copy(v2); home.camLook.copy(v3); home.camSnap = false; FIT.init = false; }
     home.camPos.lerp(v2, Math.min(1, dt * 1.6));
     home.camLook.lerp(v3, Math.min(1, dt * 1.8));
-    camera.position.copy(home.camPos);
-    camera.lookAt(home.camLook);
-    // turn the camera so the street sits in the space the menu card leaves free
-    const f = freeSpot(), tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    if (f.cx == null || snap) { f.cx = f.nx; f.cy = f.ny; }
-    f.cx += (f.nx - f.cx) * Math.min(1, dt * 3); f.cy += (f.ny - f.cy) * Math.min(1, dt * 3);
-    camera.rotateY(Math.atan(f.cx * tv * camera.aspect) * 0.92);
-    camera.rotateX(-Math.atan(f.cy * tv) * 0.92);
     camera.fov += (50 + (camera.aspect < 1 ? 12 : 0) - camera.fov) * Math.min(1, dt * 2);
+    if (snap) camera.fov = 50 + (camera.aspect < 1 ? 12 : 0);
+    // measure the subjects from the plain shot (before the fit's own turn: no feedback loop)
+    const fit = FIT.off ? { k: 1, sx: 0, sy: 0 } : fitOf(camera, home.camPos, home.camLook);
+    FIT.last = fit;
+    const g = FIT.init ? Math.min(1, dt * 2.2) : 1;
+    FIT.init = true;
+    FIT.k += (fit.k - FIT.k) * g; FIT.sx += (fit.sx - FIT.sx) * g; FIT.sy += (fit.sy - FIT.sy) * g;
+    camera.position.copy(home.camLook).addScaledVector(v1.subVectors(home.camPos, home.camLook), FIT.k);
+    camera.lookAt(home.camLook);
+    const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    camera.rotateY(Math.atan(FIT.sx * tv * camera.aspect));
+    camera.rotateX(-Math.atan(FIT.sy * tv));
     camera.updateProjectionMatrix();
     if (st) { st.pos.copy(camera.position); st.snap = false; }
     return true;
+}
+/** How to move the plain shot so the subjects sit in the free space: k = pull back (≥ 0.8), sx / sy = how far (NDC) to
+ *  move their middle. */
+function fitOf(camera, pos, look) {
+    const fr = freeRect();
+    camera.position.copy(pos); camera.lookAt(look); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    const P = home.park, A = home.anchors, pts = [];
+    pts.push(_fp[0].set(P.x, 0.2, P.z), _fp[1].set(P.x, 1.3, P.z));
+    if (A.door) pts.push(_fp[2].set(A.door.x, A.door.y + 2.6, A.door.z));
+    const L = home.people.lulu;
+    if (L && L.obj.visible) { pts.push(_fp[3].copy(L.obj.position)); pts.push(_fp[4].copy(L.obj.position).setY(L.obj.position.y + 1.7)); }
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const q of pts) {
+        const v = v1.copy(q).project(camera);
+        if (v.z > 1) continue;
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    if (x0 > x1) return { k: 1, sx: 0, sy: 0 };
+    // pull back so the group takes ≤ ~78 % of the free space (a little in when it's tiny), then centre it there
+    const need = Math.max((x1 - x0) / Math.max(0.1, (fr.x1 - fr.x0) * 0.76), (y1 - y0) / Math.max(0.1, (fr.y1 - fr.y0) * 0.8));
+    const k = Math.max(0.8, Math.min(2.4, need < 0.55 ? 0.85 : need > 1 ? need : 1));
+    // (pulling back by k shrinks offsets from the screen's middle by ~1/k)
+    const cx = (x0 + x1) / 2 / k, cy = (y0 + y1) / 2 / k;
+    return { k, sx: (fr.x0 + fr.x1) / 2 - cx, sy: (fr.y0 + fr.y1) / 2 - cy };
 }
 
 // ── lifecycle ────────────────────────────────────────────────────────────

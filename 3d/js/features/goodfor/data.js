@@ -80,6 +80,8 @@ export const LINES = [
     ["campus", "The coffee room → a free cup: faster on foot (once a day)"],
     // ci/perks (perks/jfk.js)
     ["hw:jfk", "Lay low (heat gone) · duty-free espresso + aviators · park, never towed"],
+    // hotel (hotel/room.js → ctx.perks.stay)
+    ["jfk:hotel", "A room for the night → Rested for hours + breakfast (hearts come back)"],
     // fuel (fuel/data.js + fuel/charge.js)
     [/^hw:fuel:/, "Fill the tank (an empty car coasts)"],
     [/^hw:charge:|:charger$/, "Charge a Tushla while it stands here"],
