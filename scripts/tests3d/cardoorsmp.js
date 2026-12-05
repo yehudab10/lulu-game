@@ -44,9 +44,12 @@ async function body(t, pages) {
   await g(HOLD); await g(PLACE(400, 1.75));
   if (!await A.until(`${S}.connected`, "A: online")) return;
 
-  const B = await guestPage(t, "B", { totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Door Opener" }, Q(URL));
+  // (B on MEDIUM like A: on AUTO a slow CI machine stepped B's page down to LOW — where there are no doors by design —
+  //  so she hopped out over the door and A's screen had no door to swing)
+  const B = await guestPage(t, "B", { totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Door Opener" }, Q(URL), undefined, { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } });
   pages.push(B);
   await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
+  t.check("B: graphics MEDIUM (never stepped down to LOW, where there are no doors)", await B.game(`ctx.gfx.tier`) === "medium", await B.game(`ctx.gfx.tier`));
   await B.game(`L3.startRun({ mode: "cruise", quick: true })`);
   await B.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "B: a run starts");
   if (await B.game(`ctx.foot.active`)) { await B.game(`(ctx.foot.end("test"), true)`); await B.frames(3); }
