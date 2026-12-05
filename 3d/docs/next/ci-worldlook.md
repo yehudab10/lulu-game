@@ -1,14 +1,14 @@
 # ci/worldlook — the world, judged harshly (Shabbos 2026-12-05)
 
 ## Left
-- Landing 1 (parked near/far cars, Lakewood colours, black paints, e-bike pedalling, horizon hills, rest-area lot cars,
-  coins, shade patch, LOW seated legs): CI run 47474319822 on e0bb044 → then merge main + land.
-- Landing 2 on the branch after e0bb044: grass patches (`world.js` ground shader), near cars cast sun shadows. Needs
-  its own CI run (affected groups) after landing 1.
+- ONE landing (everything below): CI run 47480275673 on fa274c0 (main merged) → if green (or only main's own reds),
+  push to main + check the Smoke workflow.
 - Notes for others: JFK's lot cars use `town_*_lod` (now the far build — fine at distance, plain up close: the airport
-  could draw `town_*_near` near her as `features/town/nearcars.js` does); `exits` fails 2 checks on CLEAN main (a sign
-  over an interchange lane; rest-area draws 348 vs ≤ 346); the on-foot camera at the kerb can sit inside a parked car
-  (core camera).
+  could draw `town_*_near` near her as `features/town/nearcars.js` does); on CLEAN main `exits` (a sign over an
+  interchange lane; rest-area draws 348 vs ≤ 346), `houseswalk` (use_chair2/4 prompt) and `impoundfix` (camera over the
+  fence; 0/6 break-ins) fail locally; the on-foot camera at the kerb can sit inside a parked car (core camera).
+- Dropped: minted coins (2× the puck's triangles × every coin in a town broke the night budget); near cars' shadows
+  (+7k triangles in the shadow pass); sedans in Lakewood's mix (moved other seeded things).
 
 ## Who gets what (measured from `core/quality.js` › guessTier)
 iPhone / Android phone / tablet → **MEDIUM** (coarse pointer); old Mali/Adreno/PowerVR phones → LOW; laptop with
@@ -35,7 +35,7 @@ MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_
 ## Decisions (owner away — the safe way)
 - Parked cars: a NEAR + FAR build of one shape instead of one heavier model — measured: Lakewood shows ~155 parked cars
   at once, so 740 tris each everywhere = 244k triangles (2× the budget). The far build (130–170 tris) replaces the old
-  boxes (168) in the merged clusters; the near one is drawn over it within 28 m as TWO instanced meshes refilled per
+  boxes (168) in the merged clusters (now ~125); the near one (~650) is drawn over it within 20 m as TWO instanced meshes refilled per
   frame (`features/town/nearcars.js`). First try was near "clusters" baked per 24 m cell: +11 draws and ~420k extra
   triangles baked per town (memory + build time on a phone) — dropped for the instanced version (+2 draws, nothing
   baked). LOW never draws the near build.
