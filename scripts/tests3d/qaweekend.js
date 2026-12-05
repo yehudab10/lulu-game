@@ -156,6 +156,9 @@ async function town(t) {
   await t.tap(0);
   if (!await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "✋ GET IN: driving", 30000)) return;
   const c0 = await coins(t);
+  // (every wallet change from here to the check at the end, with who made it — the economy rule below is about honk / splash / ram,
+  //  but the window is a whole mashed drive: a red must say WHO paid or took coins)
+  await t.L(`import("./js/core/ctx.js").then(m => { window.__wl = []; m.on("wallet", e => window.__wl.push([e.delta, new Error().stack.split("\\n").slice(2, 8).map(x => x.trim().replace(/^at /, "").replace(/\\(?https?:[^ )]*\\/js\\//, "(").replace(/\\)$/, "")).join(" < ")])); return true; })`);
   // backed up against her own house, the chase cam behind the car stays out of the house (it showed one flat colour)
   const hc = await g(`(() => { const hp = ctx.world.road.point(30, 21, {}); let best = null; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.kind === "house" && !c.off && c.r >= 2 && Math.hypot(c.x - hp.x, c.z - hp.z) < 14 && (!best || c.r > best.r)) best = { x: c.x, z: c.z, r: c.r }; return best; })()`);
   if (hc) {
@@ -315,7 +318,8 @@ async function town(t) {
     await W.reset(t);
   }
   const c1 = await coins(t);
-  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", c1 <= c0, `${c0} → ${c1}`);
+  const wl = await t.L(`window.__wl`);
+  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", c1 <= c0, `${c0} → ${c1} · wallet events: ${JSON.stringify(wl).slice(0, 1500)}`);
 
   // ── Midwood, the rain stopped: manholes, steam, mash on foot + in the car ──
   await g(`(ctx.atmos.debug.weather("clear"), ${D}.rain(0.6), true)`);

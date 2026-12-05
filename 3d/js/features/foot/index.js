@@ -2058,7 +2058,7 @@ function interact(P, dt = 1 / 60) {
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
     const ahead = pr ? null : doorAhead();
     const coach = pr || ahead ? "" : coachHint();
-    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
+    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
         const has = !!pr, html = has ? `👉<small>${(pr.kind === "spot" && pr.ent.short) || HAND_WORD[pr.kind] || pr.kind.toUpperCase()}</small>` : `✋<small>HAND</small>`;
@@ -2123,6 +2123,12 @@ function pet(a) {
     emit("stat", { id: "pets", n: 1 });
 }
 
+/** Are there people close enough to watch her dance? (the same ones busk() cheers — the hint is only offered then) */
+function crowdNear() {
+    const x = F.pos.x, z = F.pos.z;
+    for (const ped of F.peds) { const o = ped.p.obj.position; if ((o.x - x) ** 2 + (o.z - z) ** 2 < 144) return true; }
+    return false;
+}
 // With nothing nearby the hand button makes her busk/dance; passers-by cheer (applause only — no coins: it was spammable).
 function busk() {
     F.buskT = 1.6;
@@ -2704,7 +2710,7 @@ ctx.foot = {
         get F() { return F; },
         spawnParked: o => F && spawnParked(o), spawnPed: o => F && spawnPed(o), spawnAnimal: o => F && spawnAnimal(o),
         spawnAvigail: o => F && spawnAvigail(o), spawnBooth: o => F && spawnBooth(o), startChase: o => F && startFootChase(o),
-        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), nextDoorAt, weddingState, allDoors,
+        interactables: () => F && interactables(), doorAhead: () => F && doorAhead(), crowdNear: () => F && crowdNear(), nextDoorAt, weddingState, allDoors,
         wedding: (o) => { if (!F) return false; goWedding(o); return true; },
         /** Hop into her own car (as ✋ GET IN would) — tests. */
         getIn: () => { if (!F || !F.car || !F.car.drivable || !F.car.stub) return false; doInteract({ kind: "own", ent: F.car.stub }); return true; },
