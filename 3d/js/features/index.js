@@ -78,6 +78,7 @@ import "./cameras/index.js";      // 📸 speed cameras: Ocean Parkway (25, fire
 import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan — a parody campus in Lakewood: the reaction wave when Lulu walks in, the bochurim, the parody shiur, L.S.D. (staring) in the streets, the OTD guys
 import "./props/index.js";         // 🎞️ PROPS THAT MOVE: a door swings shut behind her as she walks out (ctx.anim.door) — the animation batches
 import "./lulu/index.js";          // 🎞️ the ANIMATED LULU: every Lulu on foot has a skeleton (walk / run / idle, the old poses + gestures on top), a budget by graphics level; ?look=0 = today's
+import "./cardoors/index.js";      // 🚪 car doors: her car's door swings open, she steps in / out, it shuts behind her (doors carved from the body: no extra draws while shut)
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
 import "./repairs/index.js";
 import "./useit/index.js";        // ✋ the world's things are for using: benches to sit on (Main Street, Midwood's mall) — one ✋ for the nearest thing she faces, a short animation, a small harmless effect      // 🔧 a way back to normal: nothing silently resets — a smashed hydrant, a knocked-over mailbox, a shoved parked car, a burst leaf pile get the right crew (a van, a worker, the owner, the neighbour) who comes, fixes it and leaves, timed only by the damage record (the same on every screen)

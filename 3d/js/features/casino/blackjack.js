@@ -188,7 +188,8 @@ export async function playBlackjack(rt) {
     c.cards = cardKit(rt); c.chips = chipKit(rt, { x: at.x + 0.5, z: at.z + 0.42 }); c.badgeP = badgeKit(rt); c.badgeD = badgeKit(rt);
     const baseCam = rt.updateCamera;
     rt.updateCamera = (dt, snap) => (BJT.cur === c ? tableCam(rt, at, dt, snap) : baseCam.call(rt, dt, snap));
-    c.unset = () => { rt.updateCamera = baseCam; c.cards.clear(); c.chips.drop(); c.badgeP.drop(); c.badgeD.drop(); dropSlip(); };
+    rt.lulu.obj.visible = false;                      // (she's at the table: the camera is her eyes)
+    c.unset = () => { rt.lulu.obj.visible = true; rt.updateCamera = baseCam; c.cards.clear(); c.chips.drop(); c.badgeP.drop(); c.badgeD.drop(); dropSlip(); };
     show();
     emit("casino:sit", { machine: "blackjack" });
     await rt.runMode({

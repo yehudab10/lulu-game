@@ -22,6 +22,8 @@ export const BANKS = MACHINE_IDS.map((id, i) => ({ id, x: -5 + i * 5, z: -2.5 })
 /** Dovi's blackjack table (open) + the roped-off corner where the next tables wait under covers. */
 export const BJ_TABLE = { x: -4.2, z: -9.6 };
 export const TABLES = { x0: -1.4, x1: 2.4, z0: -12, z1: -8.2 };
+/** Faigy's poker table — Casino Hold'em (the front-left corner, by the door). */
+export const HE_TABLE = { x: -6.0, z: 5.1 };
 /** Pinny's roulette table (open). */
 export const ROUL_TABLE = { x: 0.4, z: -10.2 };
 /** Shloimy's craps table (open). */
@@ -107,6 +109,15 @@ function drawBJFelt(g, w, h) {
     g.strokeStyle = "#FFE082"; g.lineWidth = 4;
     for (const x of [0.32, 0.5, 0.68]) { g.beginPath(); g.ellipse(w * x, h * 0.84, 46, 30, 0, 0, 7); g.stroke(); }
 }
+function drawHEFelt(g, w, h) {
+    g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#FFE082"; g.lineWidth = 4;
+    for (let i = 0; i < 5; i++) g.strokeRect(w * 0.18 + i * w * 0.135, h * 0.38, w * 0.11, h * 0.26);       // (the board's five)
+    g.fillStyle = "#FFE082"; g.font = "800 40px Fredoka, Arial, sans-serif"; g.fillText("CASINO HOLD'EM", w / 2, h * 0.12);
+    g.font = "600 24px Fredoka, Arial, sans-serif";
+    g.fillText("ANTE PAYS: ROYAL 100 · STRAIGHT FLUSH 20 · FOUR 10 · FULL HOUSE 3 · FLUSH 2 · ALL ELSE 1", w / 2, h * 0.24);
+    g.fillText("DEALER QUALIFIES WITH A PAIR OF 4s OR BETTER", w / 2, h * 0.92);
+}
 function drawCrapsFelt(g, w, h) {
     g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
     g.textAlign = "center"; g.textBaseline = "middle";
@@ -168,7 +179,14 @@ function build(rt) {
     // the table area at the back: Dovi's BLACKJACK table is open (felt, a chip rack, his stool behind it); the others stay
     // under covers behind a velvet rope — they open one by one (roulette, craps)
     const T = TABLES, BJT = BJ_TABLE;
-    rt.data.bjTable = BJ_TABLE; rt.data.crTable = CRAPS_TABLE; rt.data.rlTable = ROUL_TABLE;
+    rt.data.bjTable = BJ_TABLE; rt.data.crTable = CRAPS_TABLE; rt.data.rlTable = ROUL_TABLE; rt.data.heTable = HE_TABLE;
+    // Faigy's POKER table (Casino Hold'em): a long table, the felt with the ante paytable, the dealer behind it
+    { const P = HE_TABLE;
+      K.box(2.4, 0.85, 1.3, "#3E2723", P.x, 0.42, P.z).box(2.3, 0.04, 1.2, "#1B5E20", P.x, 0.87, P.z);
+      K.box(0.22, 0.12, 0.3, "#263238", P.x + 0.9, 0.95, P.z - 0.35);
+      col("holdem", P.x - 1.25, P.x + 1.25, P.z - 0.7, P.z + 0.7);
+      felt(rt, P.x, 0.893, P.z, 2.3, 1.2, drawHEFelt);
+      rt.person("dealer2", CAST.dealer2.key, { x: P.x, z: P.z - 1.0, ry: 0 }, { name: CAST.dealer2.name, colors: CAST.dealer2.colors }); }
     K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
     K.box(1.0, 0.05, 0.16, "#4E342E", BJT.x, 0.93, BJT.z - 0.5);                  // (the chip tray, low and at the dealer's edge)
     K.box(0.22, 0.12, 0.3, "#263238", BJT.x + 0.85, 0.97, BJT.z - 0.35);             // (the shoe)
