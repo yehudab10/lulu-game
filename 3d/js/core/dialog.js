@@ -39,7 +39,7 @@ body.tv #dialog .text { font-size: 28px; } body.tv #dialog .opt { font-size: 24p
   margin-top: -2px; }
 #dialog .who .dlg-face { width: 100%; height: 100%; display: block; object-fit: cover; animation: dlgFace .26s cubic-bezier(.2,.8,.2,1.2); }
 #dialog .who .ic { width: 70%; height: 70%; }
-#dialog .who .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#dialog .who .vh { position: absolute; width: 1px; height: 1px; font-size: 1px; line-height: 1px; clip-path: inset(50%); }
 #dialog .name { display: inline-block; color: #fff !important; background: var(--who, #E91E63); padding: 3px 12px 2px; border-radius: 999px;
   font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.18); position: absolute; top: -12px; left: 90px; max-width: calc(100% - 110px);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

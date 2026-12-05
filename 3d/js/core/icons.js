@@ -231,8 +231,8 @@ const CSS = `
 .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
-.ie > .vh, .ic-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ie > .vh, .ic-vh { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0;
+  font-size: 1px; line-height: 1px; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
 `;
 let cssDone = false;
 function ensureCss() {

@@ -37,8 +37,10 @@ function headOf(p) {
     return { obj, head };
 }
 /** The person speaking right now: opts.person, or a guess (see the top). */
+// what a caller passes as `person`: a Person (.obj), an interiors actor record (.p = the Person), or an Object3D
+const asPerson = q => { if (!q) return null; if (q.p && q.p.obj) return q.p; if (q.obj && q.obj.isObject3D) return q; return q.isObject3D ? q : null; };
 export function speaker(name, opts = {}, scene, cam) {
-    if (opts.person) return opts.person;
+    if (opts.person) { const q = asPerson(opts.person); if (q) return q; }
     if (opts.noPerson) return null;
     const want = namedOf(name);
     if (!want && opts.emoji && !FACE.test(opts.emoji)) return null;          // (a note, a phone, a sign: not a person)
