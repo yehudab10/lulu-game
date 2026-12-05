@@ -137,6 +137,11 @@ async function body(t, pages) {
       return { near: C.stats.near, far: C.stats.far, hidden: C.stats.hidden, all: C.peds.length, minD: Math.round(md), night: ctx.atmos && ctx.atmos.night, rain: ctx.atmos && ctx.atmos.weather }; })()`);
     console.log("   CROWD shared:", JSON.stringify(drawn));
     t.check("…and the drawn crowd stays in the old budget (some drawn, ≤ 26 near, ≤ 140 far)", drawn.near + drawn.far > 0 && drawn.near <= 26 && drawn.far <= 140, JSON.stringify(drawn));
+    // the same person's reaction words on both screens (ctx.mp.pick: the person's id + a world-clock slot) + the same dogs
+    const LINES = `(() => { const C = ctx.homes.debug.CR, P = ctx.homes.debug.sayPick, out = {}; for (const p of C.peds) if (p.blk) out[p.id] = [P(p, "honk", ["a","b","c","d","e","f","g"], 600), P(p, "scatter", ["a","b","c","d","e","f","g"], 600), p.dogColors ? p.dogColors.top.getHexString() : ""]; return out; })()`;
+    const la = await g(LINES), lb = await B.game(LINES), shared = Object.keys(lb).filter(k => la[k]);
+    const diff = shared.filter(k => JSON.stringify(la[k]) !== JSON.stringify(lb[k]));
+    t.check(`the same walker says the same words on both screens + the same dog (${shared.length} walkers)`, shared.length > 5 && !diff.length && new Set(shared.map(k => la[k][0])).size > 1, JSON.stringify(diff.slice(0, 3).map(k => [k, la[k], lb[k]])));
     t.check(`the same porch sitters (homes, kinds) on both screens (${pa.length} / ${pb.length})`, pa.length > 0 && pb.length > 0 && pb.every(x => setA.has(JSON.stringify(x))), JSON.stringify({ a: pa.slice(0, 3), b: pb.slice(0, 3) }));
   }
   await t.shot("sharedtown-midwood");

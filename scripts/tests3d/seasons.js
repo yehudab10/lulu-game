@@ -182,7 +182,7 @@ module.exports = {
       t.check("budget: the dressing draws ≤ 12 draw calls (Chanukah night 8 / Sukkos)", on.own <= 12 && sk.own <= 12, `chanukah ${on.own}, sukkos ${sk.own} (town ${off.calls} → ${on.calls} / ${sk.calls})`);
       t.check("budget: the dressing draws ≤ 9k triangles", on.ownTris <= 9000 && sk.ownTris <= 9000, `chanukah ${on.ownTris}, sukkos ${sk.ownTris} (town ${off.tris} → ${on.tris} / ${sk.tris})`);
       const carX = await g(`ctx.carBuild ? ctx.carBuild.extraTris() : 0`);   // (her improved car: features/lulu/car.js — the town's own budget is unchanged)
-      t.check("budget: a decorated Lakewood stays inside the town test's ceilings (≤ 240 calls, ≤ 115k triangles + her car's extra)", Math.max(on.calls, sk.calls) <= 240 && Math.max(on.tris, sk.tris) <= 115000 + carX, JSON.stringify({ on, sk }));
+      t.check("budget: a decorated Lakewood stays inside the town test's ceilings (≤ 240 calls, ≤ 115k triangles + her car's extra)", Math.max(on.calls, sk.calls) <= 240 && Math.max(on.tris, sk.tris) <= 115000 + carX, JSON.stringify({ on, sk, carX }));
       await g(`(ctx.homes.debug.startCrowd(), true)`);
     });
 
