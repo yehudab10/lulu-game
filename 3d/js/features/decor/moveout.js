@@ -111,10 +111,11 @@ export function build(rt, B) {
     }
     // ── 1 · the realtor's flyer on the fridge (the fridge's front: KCX + 2.5, z ≈ bz + 0.8) ──
     if (vis("flyer")) M.props.push(sign(rt, ["🏡 MIDWOOD HOMES", "YOUR FUTURE", "STARTS HERE!"], { w: 0.34, h: 0.44, bg: "#E1F5FE", fg: "#01579B", font: 54 }, KCX + 2.38, 1.5, bz + 0.79));
-    // ── 2 · a framed photo of the neighbours' daughter's lovely apartment (the kitchen wall) ──
+    // ── 2 · a framed photo of the neighbours' daughter's lovely apartment (the kitchen's end wall, by the table) ──
     if (vis("photo")) {
-        K.box(0.74, 0.56, 0.04, "#8D6E63", KCX - 0.35, 1.9, bz + 0.03);
-        M.props.push(sign(rt, ["🏢✨", "THE GOLDBERGS'", "DAUGHTER'S PLACE"], { w: 0.64, h: 0.46, bg: "#FFFDE7", fg: "#4E342E", font: 46 }, KCX - 0.35, 1.9, bz + 0.06));
+        const ex = KCX - B.W / 2 + 0.07;
+        K.box(0.04, 0.56, 0.74, "#8D6E63", ex + 0.02, 1.62, 1.95);
+        M.props.push(sign(rt, ["🏢✨", "THE GOLDBERGS'", "DAUGHTER'S PLACE"], { w: 0.64, h: 0.46, bg: "#FFFDE7", fg: "#4E342E", font: 46 }, ex + 0.05, 1.62, 1.95, Math.PI / 2));
     }
     // ── 3 · the realtor's card on her pillow + the paper on the kitchen table, listings circled ──
     if (vis("circled")) {

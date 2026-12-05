@@ -10,7 +10,8 @@ import { save3d, saveSoon, store } from "../../core/save.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { resume } from "../../core/screens.js";
-import { tone, note } from "./util.js";
+import { note } from "./util.js";
+import { ui } from "../../core/uisfx.js";
 import { metaHudBox } from "./progress.js";
 
 export const M = store("meta", { tutorialDone: false });
@@ -113,7 +114,7 @@ export function finishTutorial(skipped) {
     saveSoon();
     if (el) { el.remove(); el = null; }
     point(null);
-    if (!skipped) { note("🎉 You're ready!", "gold"); tone(523, 0.1, "triangle", 0.14, 0, 784); }
+    if (!skipped) { note("🎉 You're ready!", "gold"); ui("reward"); }
     emit("tutorial:done", { skipped: !!skipped });
 }
 
@@ -142,7 +143,7 @@ function render(force) {
         <div class="ln">${txt(st.a, G)}</div><div class="ln">${txt(st.b, G)}</div></div>
         <div class="pips">${STEPS.map((_, i) => `<i class="${i < T.step ? "d" : i === T.step ? "c" : ""}"></i>`).join("")}</div>
         <button class="skip" type="button">Skip<span class="ic-vh"> tutorial</span> ✕</button>`;
-    el.querySelector(".skip").addEventListener("click", e => { e.stopPropagation(); tone(660, 0.05, "square", 0.06); finishTutorial(true); });
+    el.querySelector(".skip").addEventListener("click", e => { e.stopPropagation(); ui("back"); finishTutorial(true); });
     if (newStep) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
     point(st.point);
     el.classList.toggle("ok", T.okT > 0);
@@ -177,7 +178,7 @@ hook("update", (dt, P, controlsOn) => {
         if (T.step === 3) T.boosted = false;
         if (T.step === 6) T.honked = false;
         if (T.step >= STEPS.length) { finishTutorial(false); return; }
-        tone(660, 0.08, "sine", 0.1, 0, 880);
+        ui("pick");                                  // (a coach step done — the shared set)
     }
     render(false);
 });

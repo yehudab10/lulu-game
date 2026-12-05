@@ -191,6 +191,9 @@ async function crewJob(t, g, Hp, A, hostUid, guestUid) {
   t.check("host: THE VAULT (the leader)", (await g(`ctx.heist.debug.crew.C.mine.role`)) === "vault");
   // features/law's 🔗 partners in crime: both asked on their own screens → the host made them ONE crew
   const PART = (uid) => `(() => { const c = ctx.law.crew && ctx.law.crew.current(); return !!c && c.mates.includes(${uid}) && c.why === "BANK ROBBERY"; })()`;
+  // (the guest's objective line changes from the 'meet at the bank' step to 'your part' when HER copy of the job reaches phase "inside" — a relay hop after the host's
+  //  (+ her role): reading it the instant the role arrived caught the earlier step: ["💰 The bank job: you're the driver","Get in your car and drive to the bank."])
+  await A.until(`/Park your car right out front/.test(JSON.stringify(ctx.heist.debug.crew.line()))`, "guest: her copy of the job is inside (the line says her part)", 20000);
   const gl = await A.game(`JSON.stringify(ctx.heist.debug.crew.line())`);
   t.check("guest: the objective line says her part (park out front) and the host's (cracking the vault)", /Park your car right out front/.test(gl) && /cracking the vault/.test(gl), gl);
   t.check("host: ✋ at the vault = 🔓 Crack the vault", /Crack the vault/.test(await g(HOT("vault"))));

@@ -17,6 +17,10 @@ export const NOTES = [
     // ── 2026-12-05 ──
     { id: "shiny-coins", date: "2026-12-05", kind: "small", emoji: "🪙", title: "Coins worth grabbing",
         text: "Coins on the road and in town spin with a star on each side and a little glint. Grab one and it pops!" },
+    { id: "ima-house-dressed", date: "2026-12-05", kind: "small", emoji: "🏠", title: "Home, a little too full",
+        text: "Ima's kitchen has cabinets, a busy fridge and a pot on the boil. The living room got family photos, drapes and the good dishes." },
+    { id: "ui-sounds", date: "2026-12-05", kind: "small", emoji: "🔔", title: "Menus that sound nice",
+        text: "Menus, the phone, chats and coins got soft little sounds that fit the music. Coins count up with a cha-ching!" },
     { id: "highway-fields", date: "2026-12-05", kind: "small", emoji: "🌾", title: "Farms along the highway",
         text: "The highway runs past fields, barns, silos and hedgerows now, with silly billboards, worn asphalt and a rumble strip." },
     { id: "town-facades", date: "2026-12-05", kind: "small", emoji: "🧱", title: "Bricks, shingles and curtains",

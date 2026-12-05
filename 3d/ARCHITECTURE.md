@@ -957,7 +957,7 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
 (`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`), the beach (`interiors/beach-set.js`), the clothing shops
-(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
+(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Ima's house (`decor/house-set.js`, ci/homedress: house.js draws no kit model for the kitchen's counter / stove / fridge / table / chairs — `ghost()` keeps their colliders + the usables' records —, bakes its plain shell boxes with `bakeBoxes`, and hangs the fridge collage on the usable fridge door's pivot (`fridgeArt`) so it swings with it; test `homedress`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
 picture of every room the engine can open. `D.clock(x, y, z, ry)` = the room's ONE wall clock
 (features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
 `bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
@@ -1054,6 +1054,20 @@ back out: ≤ 1.5 m a frame, no fade, both towns built before the ramp in small 
 brother. Lulu, the family (Ima, Bubbe, Heshy) and close friends (Avigail) know and keep it quiet; strangers, DJs, billboards and town
 group chats only wonder who he is. Keep new lines on the right side of that. Synthesize new SFX with WebAudio if needed
 (`unlockAudio()` already happened by the time gameplay runs).
+
+**The interface's sounds — `ui(name)`** (`js/core/uisfx.js`, ci/uisound; audit + measured table: `3d/docs/next/ci-uisound.md`).
+ONE named set for menus, the phone, dialogue, the wallet, hearts, signs, doors: `move pick back next open close tick coin chaching
+spend nope reward msg toast prompt sign plaque hurt heal doorIn doorOut shutter ping start pickup` — soft mallets / bells in C major
+pentatonic, proper envelopes (0 at both ends), ±17 cents wander, a per-name minimum gap + ≤ 6 UI voices at once, on `uiBus`
+(`UI_LEVEL` 1.8 → under the sfx bus: the loudest UI sound peaks ~7 dB under the horn). Silent before the first gesture / in a
+hidden tab / while an ad holds / with Sound off (`A.uiOut()` → null, no node made). `sfxSelect` / `sfxMove` now play `pick` /
+`move` (every old caller speaks it). Wired at the shared builders: hud.js (menu back, toasts ≥ prio 2, the ✋ prompt, the road sign
+swap, the room plaque, hearts lost / gained, the coin count — ticks + a chime, ≥ 100 a cha-ching, a spend; a small gain right after
+a gameplay `sfxCoin` stays quiet), dialog.js (`next` on a line, the choices arriving, the music dips to 0.22 under a line —
+`A.duckDialog`), screens.js (pause open / close, ▶ PLAY = `start`), phone/ui.js (open / close / back), interiors (door in / out),
+garage/buy.js (can't afford = `nope`), and three events (`phone:text` → msg, `pins:ping` → ping, `houseitems:add` → pickup).
+A new interface moment: call `ui("…")` from its builder — don't synthesise another blip. The master has a gentle limiter
+(DynamicsCompressor −6 dB, 4:1). `node scripts/uisfx-table.js` renders + measures every sound offline; test `uisound`.
 
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
