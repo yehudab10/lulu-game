@@ -3,7 +3,9 @@
 ## Left
 - NPC passengers (`rides`) still climb in with their own hop (they're not Lulu: no foot get-in to reuse).
 - No springs dip on the parked car as she steps OUT (the driven car dips as she sits in).
-- The speech bubble over her head vs the new road-sign bar (ci/exitsign): once that's on main, nudge the bubble down so it never covers the sign.
+
+## Done (landing 3)
+A speech bubble over her head is nudged down under the road sign (foot/bubbles.js › `sign()`), never on it (cardoors › THE SIGN).
 
 ## Done (landing 2)
 Her other parked cars (`features/cars` getIn) open their own door, the parked car stays until she's seated (test `cardoorscars`);
