@@ -165,6 +165,11 @@ module.exports = {
       await t.L(`(document.getElementById("pauseBtn").click(), 0)`);
       await t.frames(10);
       await shot(`${v}-noon-pause`);
+      const pf = await t.L(`(() => { const c = document.querySelector("#screenCard.pause-card"); if (!c) return null; const bad = [];
+        for (const b of c.querySelectorAll(".btn")) { const r = b.getBoundingClientRect(); if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) bad.push("off " + b.textContent.trim().slice(0, 20)); }
+        if (c.scrollHeight > c.clientHeight + 2) bad.push("scrolls " + c.scrollHeight + ">" + c.clientHeight);
+        return { n: c.querySelectorAll(".btn").length, bad }; })()`);
+      t.check(`${v} ${w}×${h}: the pause menu fits one screen (every button on it, no scroll)`, pf && pf.n > 2 && !pf.bad.length, JSON.stringify(pf));
       if (v === "up") {
         await t.click(/Settings/); await t.frames(10);
         const st = await t.L(`(() => { const c = document.querySelector("#screenCard.settings-card"); return c ? { rows: c.querySelectorAll(".setting").length, drawn: c.querySelectorAll(".setting svg.ic").length } : null; })()`);

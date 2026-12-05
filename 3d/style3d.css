@@ -857,3 +857,129 @@ body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { wid
 .btn .ie .ic, .tile .t-ic .ic { transition: transform .16s cubic-bezier(.2, .8, .2, 1.4); }
 .btn.focus .ie .ic, .tile.focus .t-ic .ic { transform: scale(1.12) rotate(-4deg); }
 @media (prefers-reduced-motion: reduce) { .btn, .btn .ie .ic { transition: none; } .btn.focus .ie .ic { transform: none; } }
+
+/* ══ THE TITLE SCREEN, floating over the world (ci/icons, 2026-12-05) ══════════════════════════════════════════════
+   No slab: the street, the house and her car are the picture. A big drawn logo bounces in, ONE big PLAY, the secondary
+   buttons as a tidy row, the coins + greeting chips in the top-right corner, the controller chip bottom-right.
+   Sideways / desktop / TV: a floating column on the left (the camera frames the street in the rest — world/home.js
+   freeSpot reads this card's box). Upright: the logo pinned at the top, the buttons at the bottom, the street between. */
+body.title-mode .screen:has(> #screenCard.home-card) {
+    background: linear-gradient(90deg, rgba(24, 12, 34, .42), rgba(24, 12, 34, .12) 46%, rgba(24, 12, 34, 0) 62%),
+                linear-gradient(0deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 30%);
+}
+body.title-mode #screenCard.home-card { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: 0;
+    width: min(440px, 42vw); max-height: none; overflow: visible; animation: none; text-align: left; }
+#screenCard.home-card .home { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+/* the corner chips */
+#screenCard.home-card .home-bar { position: fixed; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    left: auto; display: flex; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-start; gap: 8px; max-width: 62vw; min-height: 0;
+    animation: tFade .4s .25s both ease-out; }
+#screenCard.home-card .home-bar .hb-sp { display: none; }
+#screenCard.home-card .home-bar > *:not(.hb-sp) { background: rgba(255, 255, 255, .92); box-shadow: 0 3px 0 rgba(43, 27, 46, .18), 0 6px 16px rgba(0, 0, 0, .18);
+    padding: 4px 12px; font-size: 14px; color: var(--ink); border: 0; margin: 0; }
+#screenCard.home-card .home-bar .coins { font-size: 16px; padding: 4px 14px 4px 8px; }
+#screenCard.home-card .home-bar .coin { width: 20px; height: 20px; }
+#screenCard.home-card .home-bar .meta-holiday, #screenCard.home-card .home-bar .meta-line { background: #FFE07A !important; color: #4A2E00 !important;
+    box-shadow: 0 3px 0 #C99A12, 0 6px 16px rgba(0, 0, 0, .18) !important; }
+#screenCard.home-card .home-bar .pad-status { opacity: 1; }
+#screenCard.home-card .home-foot { position: fixed; z-index: 4; bottom: max(12px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
+    max-width: min(360px, 40vw); animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-foot .pad-status { margin: 0; padding: 6px 12px; border-radius: 14px; background: rgba(24, 12, 34, .72); color: #fff;
+    opacity: 1; font-size: 13px; line-height: 1.3; --ic-line: #fff; }
+/* THE LOGO: chunky drawn lettering — a white outline, a pink-dark extrusion, a soft drop — bouncing in */
+#screenCard.home-card .logo { display: inline-flex; align-self: flex-start; align-items: flex-start; margin: 0 0 4px; transform-origin: 30% 60%; animation: tLogo .62s .05s both cubic-bezier(.2, 1.5, .4, 1); }
+#screenCard.home-card .logo .l1 { font-size: clamp(54px, 8.6vw, 104px); line-height: .86; letter-spacing: .01em; color: #FF3D8B; transform: rotate(-4deg);
+    text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff,
+                 0 7px 0 #fff, 0 9px 0 var(--pink-dark), 0 10px 0 var(--pink-dark), 0 16px 22px rgba(20, 8, 30, .45); }
+#screenCard.home-card .logo .l2 { margin: 6px 0 0 10px; font-size: clamp(22px, 3.5vw, 42px); line-height: 1; letter-spacing: .08em; color: #fff;
+    background: var(--ink); padding: 5px 16px 7px; border-radius: 12px; transform: rotate(-4deg) skewX(-6deg);
+    box-shadow: 0 4px 0 #120a18, 0 10px 20px rgba(20, 8, 30, .35); }
+#screenCard.home-card .logo .l3 { position: relative; margin: -12px -6px 0 0; align-self: flex-end; font-size: clamp(13px, 1.6vw, 20px);
+    padding: 2px 12px; background: #FFC62B; color: var(--ink); transform: rotate(8deg); box-shadow: 0 3px 0 #C99A12; letter-spacing: .1em; }
+/* ONE big PLAY (the one soft pulse on the screen) */
+#screenCard.home-card .home-hero { animation: tUp .36s .28s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .tile.hero { min-height: 84px; border-radius: 22px; box-shadow: 0 6px 0 var(--pink-dark), 0 14px 28px rgba(20, 8, 30, .38);
+    animation: tPulse 2.4s 1.2s ease-in-out infinite; }
+#screenCard.home-card .tile.hero .t-l { font-size: clamp(26px, 3vw, 36px); letter-spacing: .04em; }
+#screenCard.home-card .tile.hero .t-ic .ic { width: 1.25em; height: 1.25em; }
+/* the secondary row: tidy, equal, white glass */
+#screenCard.home-card .home-tiles, #screenCard.home-card .home-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; gap: 8px; }
+#screenCard.home-card .home-tiles { animation: tUp .34s .36s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .home-groups { animation: tUp .34s .42s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .tile.grp, #screenCard.home-card .home-tiles .tile { flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    min-height: 62px; padding: 8px 6px; gap: 4px; background: rgba(255, 255, 255, .94); color: var(--ink);
+    box-shadow: 0 4px 0 rgba(43, 27, 46, .22), 0 8px 18px rgba(20, 8, 30, .22); border-radius: 16px; }
+#screenCard.home-card .tile.grp .t-ic, #screenCard.home-card .home-tiles .tile .t-ic { font-size: 24px; }
+#screenCard.home-card .tile.grp .t-tx, #screenCard.home-card .home-tiles .tile .t-tx { align-items: center; }
+#screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
+#screenCard.home-card .tile.grp .t-s { display: none; }
+#screenCard.home-card .home-notes { align-items: flex-start; animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-notes > * { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
+@keyframes tLogo { 0% { opacity: 0; transform: translateY(-18px) scale(.7) rotate(-6deg); } 60% { opacity: 1; transform: translateY(2px) scale(1.06) rotate(1deg); }
+    100% { opacity: 1; transform: none; } }
+@keyframes tUp { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+/* short landscape (a phone on its side): a compact column, everything on one screen */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    body.title-mode #screenCard.home-card { width: min(380px, 46vw); }
+    #screenCard.home-card .home { display: flex; gap: 8px; }
+    #screenCard.home-card .logo .l1 { font-size: clamp(40px, 12vh, 58px); }
+    #screenCard.home-card .logo .l2 { font-size: clamp(16px, 5vh, 24px); padding: 3px 12px 5px; }
+    #screenCard.home-card .logo .l3 { font-size: 11px; }
+    #screenCard.home-card .tile.hero { min-height: 62px; padding: 8px 14px; }
+    #screenCard.home-card .tile.hero .t-l { font-size: 24px; }
+    #screenCard.home-card .tile.hero .t-s { font-size: 12px; }
+    #screenCard.home-card .tile.grp, #screenCard.home-card .home-tiles .tile { min-height: var(--tap); flex-direction: row; gap: 6px; padding: 6px 8px; }
+    #screenCard.home-card .tile.grp .t-ic, #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
+    #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; }
+    #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 12px; padding: 3px 10px; }
+    #screenCard.home-card .home-bar .coins { font-size: 14px; }
+}
+/* upright (a phone held normally): the logo at the top, the street in the middle, the buttons at the bottom */
+@media (max-aspect-ratio: 1/1) {
+    body.title-mode .screen:has(> #screenCard.home-card) { align-items: flex-end; justify-content: center;
+        background: linear-gradient(0deg, rgba(24, 12, 34, .5), rgba(24, 12, 34, 0) 42%), linear-gradient(180deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 26%); }
+    body.title-mode #screenCard.home-card { width: min(440px, 100%); }
+    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px)); align-items: center; transform-origin: 50% 50%;
+        translate: -50% 0; }
+    #screenCard.home-card .logo .l1 { font-size: clamp(56px, 17vw, 96px); }
+    #screenCard.home-card .logo .l2 { margin-left: 0; font-size: clamp(22px, 6.4vw, 38px); }
+    #screenCard.home-card .logo .l3 { margin: -10px -10px 0 0; align-self: flex-end; }
+    #screenCard.home-card .home-bar { left: max(12px, env(safe-area-inset-left)); max-width: none; justify-content: center; flex-direction: row; flex-wrap: wrap; }
+    #screenCard.home-card .home-foot { position: static; max-width: none; }
+    #screenCard.home-card .home-foot .pad-status { text-align: center; }
+    #screenCard.home-card .home-notes { align-items: center; }
+}
+body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; padding: 6px 18px; }
+body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
+body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
+body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
+body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenCard.home-card .tile.hero .t-l { font-size: 46px; }
+@media (min-aspect-ratio: 5/4) { body.tv.title-mode #screenCard.home-card { width: min(640px, 40vw); } }
+@media (prefers-reduced-motion: reduce) {
+    #screenCard.home-card .logo, #screenCard.home-card .home-hero, #screenCard.home-card .home-tiles, #screenCard.home-card .home-groups { animation: tFade .3s both; }
+    #screenCard.home-card .tile.hero { animation: none; }
+}
+
+/* ══ PAUSE on a phone held sideways: one screen, no scroll (ci/icons, 2026-12-05) ═════════════════════════════════
+   Resume (big) + I'm stuck side by side, the tools in 4 columns on one line each, the two that end the run small at the
+   bottom right. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    #screenCard.pause-card { width: min(780px, 96vw); padding: 10px 14px 12px; max-height: none; overflow: visible; }
+    #screenCard.pause-card .pause-menu h2 { font-size: 19px; margin: 0 0 6px; }
+    #screenCard.pause-card .pm-main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; }
+    #screenCard.pause-card .pm-main .btn { min-height: 44px; padding: 6px 12px; }
+    #screenCard.pause-card .pm-main .btn:only-child { grid-column: 1 / -1; }
+    #screenCard.pause-card .pm-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    #screenCard.pause-card .pm-tools .btn { min-height: 42px; padding: 4px 8px; font-size: 13px; line-height: 1.15; gap: 6px; }
+    #screenCard.pause-card .pm-tools .btn .ie .ic { width: 18px; height: 18px; }
+    #screenCard.pause-card .pm-exit { justify-content: flex-end; margin-top: 8px; gap: 6px; }
+    #screenCard.pause-card .pm-exit .btn { flex: 0 0 auto; min-height: 40px; padding: 4px 14px; font-size: 13px; opacity: .9; }
+}
+
+/* ══ The touch controls step aside under a dialogue (on foot / in a scene) and under any open screen — the phone, pause,
+   a menu — then ease back (ci/icons, 2026-12-05). Behind the wheel a dialogue leaves them: the stick still steers. */
+#touch { transition: opacity .2s cubic-bezier(.2, .8, .2, 1); }
+body.dialog-calm #touch, body:has(#screen:not(.hidden)) #touch { opacity: 0; transition: opacity .12s ease-in; }
+body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-events: none !important; }

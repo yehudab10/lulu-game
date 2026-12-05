@@ -73,6 +73,10 @@ function open(name, text, opts = {}) {
     el.classList.add("open");
     ctx.dialogOpen = true;
     document.body.classList.add("dialog-open");      // bottom-of-screen HUD bits step aside
+    // the touch controls fade out under the box — except behind the wheel (the stick + pedals still steer while she reads)
+    let driving = false;
+    try { const def = ctx.states && ctx.states[ctx.state]; driving = !!(def && def.driving) && !(ctx.foot && ctx.foot.active); } catch (err) { driving = false; }
+    document.body.classList.toggle("dialog-calm", !driving);
     // the speaker's own face when she's here (core/portrait.js); else a drawn stand-in from the icon set — the emoji stays as
     // hidden text either way
     const e = opts.emoji || "💬", col = opts.color || "#AD1457";
@@ -93,7 +97,7 @@ function open(name, text, opts = {}) {
 function close() {
     el.classList.remove("open");
     ctx.dialogOpen = false;
-    document.body.classList.remove("dialog-open");
+    document.body.classList.remove("dialog-open", "dialog-calm");
     cur = null;
 }
 
