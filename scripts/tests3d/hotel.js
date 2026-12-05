@@ -83,9 +83,9 @@ module.exports = {
     await g(`(() => { const r = __interiors.room; r.lulu.obj.position.set(3.2, 0, 1.2); r.lulu.obj.rotation.y = Math.PI + 0.35; ctx.cam.free.yaw = Math.PI + 0.35; ctx.cam.free.pitch = 0.32; return true; })()`);
     await t.frames(30);
     await t.shot("lobby-over");
-    const lob = await g(`(() => { const r = __interiors.room, D = r.data; return { rows: D.board.rows.length, first: D.board.rows[0] && D.board.rows[0][0], dates: D.dates.length, seats: (r.data.usables || []).length, hots: r.hots.map(h => h.id) }; })()`);
+    const lob = await g(`(() => { const r = __interiors.room, D = r.data; return { rows: D.board.rows.length, first: D.board.rows[0] && D.board.rows[0][0], dates: (D.couples || []).length, seats: (r.data.usables || []).length, hots: r.hots.map(h => h.id) }; })()`);
     t.check(`the split-flap board has ${lob.rows} rows (first: ${lob.first})`, lob.rows === 6);
-    t.check(`two shidduch dates at the tulip tables`, lob.dates === 2);
+    t.check(`four couples on dates at the tulip tables`, lob.dates === 4);
     t.check(`the desk, the bar, the board and the tubes are ✋ spots (${lob.hots.join(", ")})`, ["desk", "bar", "board", "tube0"].every(k => lob.hots.includes(k)));
     // the board flips on its own (≈ every 26 s)
     const k0 = await g(`__interiors.room.data.slot`);
@@ -130,7 +130,7 @@ module.exports = {
     await rs;
     await t.until(`__lulu3d.ctx.dialogOpen`, "the room-service menu", 10000);
     await t.frames(30);
-    await t.click(/Pancakes/); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/Pancakes/);      // (the first tap finishes the typing)
+    await t.click(/pancakes/i); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/pancakes/i);      // (the first tap finishes the typing)
     await t.until(`!!(__interiors.room.data.manny && __interiors.room.data.manny.p.obj.visible)`, "Manny wheels it in", 20000);
     t.check("📞 room service: Manny brings it", await g(`ctx.hotel.stay().rs === 1`));
     // sleep till morning

@@ -153,16 +153,16 @@ export function roomHots(rt, TUBE) {
     const D = rt.data, U = ctx.usables;
     const roomLine = pool(LINES.room), viewLine = pool(LINES.view);
     const st = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
-    rt.hot({ id: "roomDoor", x: RDOOR.x, z: RDOOR.z - 0.2, r: 1.2, label: "🚇 Back down to the lobby", action: r => goLobby(r, TUBE) });
-    rt.hot({ id: "phone", x: PHONE.x + 0.75, z: PHONE.z, r: 1.1, label: "📞 Room service", action: r => roomService(r) });
-    rt.hot({ id: "robe", x: HOOK.x - 0.7, z: HOOK.z, r: 1.0, label: () => (D.robeOn ? "🧺 Hang up the robe" : "🥋 Put on the robe"),
+    rt.hot({ id: "roomDoor", x: RDOOR.x, z: RDOOR.z - 0.2, r: 1.2, label: "Ride down to the lobby", action: r => goLobby(r, TUBE) });
+    rt.hot({ id: "phone", x: PHONE.x + 0.75, z: PHONE.z, r: 1.1, label: "Call room service", action: r => roomService(r) });
+    rt.hot({ id: "robe", x: HOOK.x - 0.7, z: HOOK.z, r: 1.0, label: () => (D.robeOn ? "Hang up the robe" : "Put on the robe"),
         action: r => { const on = !D.robeOn; robe(r, on); const s = st(); if (s) { s.robe = on; ctx.hotel.saveSoon(); } r.bubble(pick(on ? LINES.robe : LINES.robeOff), r.lulu.obj, 2.6); emit("hotel:robe", { on }); } });
-    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: "✈️ Watch the planes", action: r => { flyBy(r); r.bubble(viewLine(), r.lulu.obj, 3); } });
-    rt.hot({ id: "sleep", x: BED.x + 1.5, z: BED.z + 0.9, r: 0.9, label: () => (D.morning ? "🛏️ Make the bed (sort of)" : "😴 Sleep till morning"), enabled: () => !!st(), action: r => sleep(r) });
+    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: "Watch the planes", action: r => { flyBy(r); r.bubble(viewLine(), r.lulu.obj, 3); } });
+    rt.hot({ id: "sleep", x: BED.x + 1.5, z: BED.z + 0.9, r: 0.9, label: () => (D.morning ? "Make the bed" : "Sleep till morning"), enabled: () => !!st(), action: r => sleep(r) });
     if (U && U.attach) {
         U.attach(rt, { id: "roomBed", kind: "lie", what: "bed", x: BED.x + 1.45, z: BED.z - 0.5, r: 0.8, seat: { x: BED.x, y: 0.62, z: BED.z, ry: Math.PI / 2 }, col: "bed" });
         U.attach(rt, { id: "roomChair", kind: "sit", what: "armchair", x: CHAIR.x, z: CHAIR.z + 0.8, r: 0.7, seat: { x: CHAIR.x, z: CHAIR.z - 0.05, ry: 0 }, col: "chair" });
-        U.attach(rt, { id: "roomCart", kind: "pour", what: "seltzer", label: "🥤 Pour a seltzer", x: CART.x - 0.75, z: CART.z, r: 0.7, col: "cart",
+        U.attach(rt, { id: "roomCart", kind: "pour", what: "seltzer", label: "Pour a seltzer", x: CART.x - 0.75, z: CART.z, r: 0.7, col: "cart",
             onUse: (r, u, s, remote) => { if (!remote) r.bubble(pick(["*fssst* …the minibar is FREE? I love it here.", "*clink* …seltzer in a crystal glass. Fancy.", "*pours* To me!"]), r.lulu.obj, 2.4); } });
     }
 }
@@ -194,7 +194,7 @@ async function roomService(rt) {
     const D = rt.data, s = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null;
     if (!s) return;
     if ((s.rs | 0) >= STAY.roomService) return rt.say("Lulu", LINES.rsMax, { emoji: "📞" });
-    const i = await rt.choose(BELLHOP.name, LINES.rsMenu, [...ROOM_SERVICE.map(r => r[0]), "📴 Never mind"], { emoji: "📞" });
+    const i = await rt.choose(BELLHOP.name, LINES.rsMenu, [...ROOM_SERVICE.map(r => r[0]), "Never mind"], { emoji: "📞" });
     if (i < 0 || i >= ROOM_SERVICE.length) return;
     s.rs = (s.rs | 0) + 1; ctx.hotel.saveSoon();
     emit("hotel:roomService", { what: i });

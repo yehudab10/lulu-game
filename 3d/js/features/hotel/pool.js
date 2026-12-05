@@ -131,9 +131,9 @@ export function leavePool(rt, back) {
 
 export function poolHots(rt, back) {
     const D = rt.data, U = ctx.usables, towelLine = linePool(POOL_LINES.towel);
-    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: "🛗 Down to the lobby", action: r => leavePool(r, back) });
-    rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: "🧺 A towel from Ziggy", action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
-    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: "✈️ Watch the runway", action: r => { poolJet(r); r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
+    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: "Ride down to the lobby", action: r => leavePool(r, back) });
+    rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: "Get a towel", action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
+    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: "Watch the runway", action: r => { poolJet(r); r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
     if (U && U.attach) for (const L of LOUNGERS) {
         if (L.i === 3) continue;            // (the sunbather's)
         U.attach(rt, { id: "lounger" + L.i, kind: "lie", what: "lounger", x: L.x + 0.85, z: L.z - 0.2, r: 0.7, seat: { x: L.x, y: 0.35, z: L.z, ry: Math.PI }, col: "lounger" + L.i });

@@ -199,7 +199,7 @@ export function board() {
 }
 on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
-    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "🛎️ GO INTO THE TKA HOTEL", act: () => enter() });
+    if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "GO INTO THE TKA HOTEL", act: () => enter() });
     // 📍 on the 📱 Map with JFK's places
     if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "by Terminal 4½ · the sunken lounge", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
 });

@@ -55,21 +55,21 @@ export async function deskTalk(rt, stays, SAVE) {
     const who = DESK.name, opt = { emoji: "🛎️", person: rt.byId.doris };
     const s = stays.current();
     if (s) {
-        const i = await rt.choose(who, s.suite ? LINES.deskSuite(s.room) : LINES.deskBack(s.room), ["🚇 Take me up", "🧳 Check out", "👋 Just saying hi"], opt);
+        const i = await rt.choose(who, s.suite ? LINES.deskSuite(s.room) : LINES.deskBack(s.room), ["Go up", "Check out", "Just say hi"], opt);
         if (i === 0) return rt.data.goRoom && rt.data.goRoom(rt);
         if (i === 1) { stays.checkOut(); return rt.say(who, LINES.checkedOut, opt); }
         return;
     }
-    const opts = [`🛏️ A room tonight · ${STAY.room} 💰`, `👑 The Saarinen Suite · ${STAY.suite} 💰`];
+    const opts = [`Book a room · ${STAY.room}`, `Book the suite · ${STAY.suite}`];
     const comp = SAVE.comps[0];
-    if (comp) opts.unshift(`🎁 Use my comp (${comp.suite ? "a suite" : "a room"}, ${comp.nights} night${comp.nights > 1 ? "s" : ""})`);
-    opts.push("👋 Maybe later");
+    if (comp) opts.unshift(`Use my comp · ${comp.nights} night${comp.nights > 1 ? "s" : ""}`);
+    opts.push("Maybe later");
     const i = await rt.choose(who, comp ? LINES.deskComp : LINES.deskOffer, opts, opt);
     const k = comp ? i - 1 : i;
     if (i < 0 || k >= 2) return;
     const r = stays.checkIn(comp && i === 0 ? { comp: true } : { suite: k === 1 });
     if (!r.ok) return rt.say(who, r.why === "poor" ? LINES.poor : LINES.deskSoon, opt);
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C62828", "#FFF8E1", "#FFD54F"], 14, 2.0, 0.05);
-    const j = await rt.choose(who, LINES.key(r.stay.room, r.stay.suite), ["🚇 Take me up", "🛋️ In a bit"], opt);
+    const j = await rt.choose(who, LINES.key(r.stay.room, r.stay.suite), ["Go up", "Later"], opt);
     if (j === 0 && rt.data.goRoom) rt.data.goRoom(rt);
 }

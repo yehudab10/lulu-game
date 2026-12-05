@@ -16,9 +16,10 @@ import { models, findNodes } from "../../models.js";
 import { defineInterior, pick, pool, current } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
 import { Crowd } from "../airport/terminal-crowd.js";
+import { buildDates, datesTick } from "./dates.js";
 import { buildRoom, roomHots, roomTick, goRoom, wakeUp } from "./room.js";
 import { buildPool, poolHots, poolTick, goPool, poolGround } from "./pool.js";
-import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, DATES, SHADCHAN, MOTHER, SHOOT, TOURISTS, CREW } from "./data.js";
+import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, SHOOT, TOURISTS, CREW, CAST } from "./data.js";
 
 const W = 26, ZB = -12, ZF = 10, CEIL = 7.0;
 export const DOOR = { x: 0, z: ZF - 0.4 };
@@ -28,7 +29,7 @@ export const BARP = { x: -8.8, z: 3.2 };
 export const BOARD = { x: 0, y: 3.9, z: -2.7, w: 6.6, h: 2.5 };
 export const LIFT_IN = { x: -12.5, z: -5.2 };      // (the lift up to the rooftop pool, on the left wall)
 export const TUBES = [{ x: -10.6, z: -8.6 }, { x: 10.6, z: -8.6 }];
-const TABLES = [{ x: -3.4, z: -6.6 }, { x: 3.4, z: -6.6 }, { x: 0, z: -8.4 }];
+const TABLES = CAST.tables;
 
 function roomKit() {
     const g = new THREE.Group();
@@ -293,14 +294,8 @@ function build(rt) {
     rt.seeded("board0", () => D.board.set(boardRows(Math.random)));
     D.board.draw();
     // the cast (an instanced crowd) — the dates (two tables) + the mother two sofas away + a plane-spotter
-    D.dates = [];
-    const dateAt = (t, k) => {
-        const him = npc(rt, { id: "dHim" + k, look: "man", x: t.x - 0.75, z: t.z, ry: Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: "#FAFAFA", bot: "#212121", hair: "#212121", hat: true });
-        const her = npc(rt, { id: "dHer" + k, look: "woman", x: t.x + 0.75, z: t.z, ry: -Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: k ? "#1A237E" : "#4A148C", bot: "#263238", hair: k ? "#3E2723" : "#5D4037" });
-        D.dates.push({ him, her, i: k * 2, t });
-    };
-    dateAt(TABLES[0], 0); dateAt(TABLES[1], 1);
-    D.mom = npc(rt, { id: "mom", look: "woman", x: PIT.x1 - 0.35, z: TABLES[1].z - 1.6, ry: -Math.PI / 2, y: PIT.y + 0.42, pose: { sit: true }, top: "#5D4037", bot: "#3E2723", hair: "#212121" });
+    D.pitY = PIT.y;
+    buildDates(rt, npc, PIT);
     // 👰 a wedding photo shoot in front of the flipping board: the kallah, the chosson, the photographer
     D.kallah = npc(rt, { id: "kallah", look: "woman", x: 4.3, z: -1.5, ry: 0.15, top: "#FFFFFF", bot: "#FFFFFF", hair: "#4E342E" });
     D.chosson = npc(rt, { id: "chosson", look: "man", x: 5.2, z: -1.6, ry: -0.35, top: "#151515", bot: "#151515", hair: "#212121", hat: true });
@@ -324,12 +319,12 @@ function useThings(rt) {
     if (!U || !U.attach) return;
     const y = PIT.y;
     const seats = [
-        ["bqL1", PIT.x0 + 0.4, -5.0, Math.PI / 2, "banqL"], ["bqL2", PIT.x0 + 0.4, -8.4, Math.PI / 2, "banqL"],
+        ["bqL1", PIT.x0 + 0.4, -5.0, Math.PI / 2, "banqL"], ["bqL2", PIT.x0 + 0.4, -6.6, Math.PI / 2, "banqL"],
         ["bqR1", PIT.x1 - 0.4, -5.0, -Math.PI / 2, "banqR"], ["bqFL", -4.1, PIT.z1 - 0.4, Math.PI, "banqFL"], ["bqFR", 4.1, PIT.z1 - 0.4, Math.PI, "banqFR"],
     ];
     for (const [id, x, z, ry, c] of seats) {
         const sx = x + Math.sin(ry) * 0.75, sz = z + Math.cos(ry) * 0.75;
-        U.attach(rt, { id, kind: "sit", what: "couch", label: "🛋️ Sink into the lounge", x: sx, z: sz, r: 0.8, seat: { x, y, z, ry }, col: c,
+        U.attach(rt, { id, kind: "sit", what: "couch", label: "Sink into the lounge", x: sx, z: sz, r: 0.8, seat: { x, y, z, ry }, col: c,
             onUse: (r, u, s, remote) => { if (!remote && s) { r.bubble(pick(LINES.lounge), r.lulu.obj, 2.6); emit("hotel:sit", { id }); } } });
     }
     for (const [i, st] of rt.data.stools.entries()) U.attach(rt, { id: "stool" + i, kind: "sit", what: "chair", x: st.x + 0.6, z: st.z, r: 0.6, seat: { x: st.x, z: st.z, ry: -Math.PI / 2 }, col: "stool" + i });
@@ -338,49 +333,38 @@ function useThings(rt) {
 function hots(rt) {
     const D = rt.data;
     const deskLine = pool(LINES.desk), barLine = pool(LINES.bar), boardLine = pool(LINES.board), tubeLine = pool(LINES.tube);
-    rt.hot({ id: "desk", who: "doris", x: DESKP.x, z: DESKP.z - 1.0, r: 1.6, label: "🛎️ The front desk",
+    rt.hot({ id: "desk", who: "doris", x: DESKP.x, z: DESKP.z - 1.0, r: 1.6, label: "Talk to Doris",
         action: async r => {
             await r.say(DESK.name, deskLine(), { emoji: "🛎️", person: r.byId.doris });
             if (ctx.hotel && ctx.hotel.desk) return ctx.hotel.desk(r);
             await r.say(DESK.name, LINES.deskSoon, { emoji: "🛎️", person: r.byId.doris });
         } });
-    rt.hot({ id: "bar", who: "sid", x: BARP.x + 2.3, z: BARP.z + 1.9, r: 1.4, label: "🥤 The bar",
+    rt.hot({ id: "bar", who: "sid", x: BARP.x + 2.3, z: BARP.z + 1.9, r: 1.4, label: "Order at the bar",
         action: async r => {
-            const i = await r.choose(BAR.name, barLine(), ["🥤 A seltzer with a story · 2 💰", "🍒 A Shirley Temple · 3 💰", "👋 Just looking"], { emoji: "🥤", person: r.byId.sid });
+            const i = await r.choose(BAR.name, barLine(), ["Order a seltzer · 2", "Order a Shirley Temple · 3", "Just look"], { emoji: "🥤", person: r.byId.sid });
             if (i < 0 || i > 1) return;
             const cost = i ? 3 : 2;
             if (!r.pay(cost)) { r.bubble("…I'll just smell the seltzer.", r.lulu.obj, 2.4); return; }
             emit("hotel:order", { what: i ? "shirley" : "seltzer", cost });
             r.bubble(i ? "*one cherry. two cherries. A third cherry.* …Sid, you're a legend." : "*fizz* …the story was about 1962. It was a good story.", r.lulu.obj, 3);
         } });
-    rt.hot({ id: "board", x: BOARD.x, z: BOARD.z + 1.6, r: 1.6, label: "🛫 Read the departures board",
+    rt.hot({ id: "board", x: BOARD.x, z: BOARD.z + 1.6, r: 1.6, label: "Read the board",
         action: r => { const row = D.board.rows[Math.floor(Math.random() * D.board.rows.length)]; r.bubble(row ? `${row[0]}: ${row[2]}. …${boardLine()}` : boardLine(), r.lulu.obj, 3.2); emit("hotel:readBoard", {}); } });
     const stay = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
-    for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: () => (stay() ? `🚇 Up to my room (${stay().room})` : "🚇 The tube to the rooms"),
+    for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: () => (stay() ? `Ride up to room ${stay().room}` : "Look down the tube"),
         action: r => (stay() ? goRoom(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
     roomHots(rt, TUBES[1]);
-    rt.hot({ id: "poolLift", x: LIFT_IN.x + 1.0, z: LIFT_IN.z, r: 1.3, label: "🛗 Up to the rooftop pool", action: r => goPool(r) });
+    rt.hot({ id: "poolLift", x: LIFT_IN.x + 1.0, z: LIFT_IN.z, r: 1.3, label: "Ride up to the pool", action: r => goPool(r) });
     poolHots(rt, LIFT_IN);
-    rt.hot({ id: "shoot", x: 3.6, z: 2.6, r: 1.3, label: "📸 The wedding photos", action: r => r.say(SHOOT.name, "You! In the teal! Step left — you're in the shot. …Actually stay. You make it look busy. Mazel tov to THEM, not you.", { emoji: "📸", person: r.byId.photog }) });
-    rt.hot({ id: "crew", x: 4.8, z: 5.6, r: 1.3, label: "✈️ The stewardess", action: r => r.say("A TKA stewardess", pick(CREW), { emoji: "✈️", person: r.byId.crew }) });
-    rt.hot({ id: "window", x: -6.5, z: ZB + 1.6, r: 1.5, label: "✈️ The plane-spotter",
+    rt.hot({ id: "shoot", x: 3.6, z: 2.6, r: 1.3, label: "Watch the photo shoot", action: r => r.say(SHOOT.name, "You! In the teal! Step left — you're in the shot. …Actually stay. You make it look busy. Mazel tov to THEM, not you.", { emoji: "📸", person: r.byId.photog }) });
+    rt.hot({ id: "crew", x: 4.8, z: 5.6, r: 1.3, label: "Talk to the stewardess", action: r => r.say("A TKA stewardess", pick(CREW), { emoji: "✈️", person: r.byId.crew }) });
+    rt.hot({ id: "window", x: -6.5, z: ZB + 1.6, r: 1.5, label: "Talk to the plane-spotter",
         action: r => r.say("A plane-spotter", pick(["That's a Kugel Air 7-Shmear-7. You can tell by the… everything.", "I've been coming here since 1974. The planes change. The carpet doesn't.", "Shh. A heavy is coming in. *lifts binoculars* …it's a seagull."]), { emoji: "🔭", person: r.byId.spotter }) });
 }
 
 /** The room's life — on the shared clock online (rt.moment / rt.every: the same date, the same board, every screen). */
 function life(rt) {
     const D = rt.data;
-    // a date's next line: him, then her a beat later, then the beat (the long silence / the Coke)
-    rt.every(7, 11, r => {
-        const d = r.data.dates[Math.floor(Math.random() * r.data.dates.length)];
-        if (!d) return;
-        const L = DATES[d.i % DATES.length]; d.i++;
-        r.bubble(L.him, d.him.p.obj, 2.6);
-        r.timers.push({ once: true, t: 2.8, gate: false, fn: () => { if (!r.disposed) r.bubble(L.her, d.her.p.obj, 2.6); } });
-        r.timers.push({ once: true, t: 5.6, gate: false, fn: () => { if (!r.disposed) r.bubble(L.beat, d.her.p.obj, 2.2); } });
-    }, { first: 3.5 });
-    rt.every(19, 27, r => { const d = r.data.dates[Math.floor(Math.random() * r.data.dates.length)]; if (d) r.bubble(pick(SHADCHAN), d.her.p.obj, 3); }, { first: 14 });
-    rt.every(15, 23, r => r.bubble(pick(MOTHER), r.data.mom.p.obj, 2.6), { first: 9 });
     rt.every(11, 17, r => { r.bubble(pick(SHOOT.lines), r.data.photog.p.obj, 2.8); r.data.flashT = 0.12; }, { first: 6 });
     rt.every(17, 25, r => r.bubble(pick(TOURISTS), Math.random() < 0.5 ? r.data.tourist.p.obj : r.data.tourist2.p.obj, 2.8), { first: 11 });
     rt.every(26, 36, r => r.bubble(pick(CREW), r.data.crew.p.obj, 2.8), { first: 17 });
@@ -395,6 +379,7 @@ function tick(rt, dt) {
     D.board.tick(dt);
     roomTick(rt, dt);
     poolTick(rt, dt);
+    datesTick(rt, dt);
     // the cast: only the zone she's in is drawn (the lobby / the pool deck / her room — each out of the others' sight)
     if (D.crowd) {
         const zone = D.inRoom ? "room" : D.atPool ? "pool" : "lobby";
@@ -404,16 +389,10 @@ function tick(rt, dt) {
     }
     // the wedding shoot's flash
     if (D.flashT > 0) { D.flashT -= dt; if (D.flash) D.flash.intensity = Math.max(0, D.flashT) * 40; }
-    // the daters glance at each other, then away (people only — heads only)
-    for (const d of D.dates) {
-        const look = Math.sin(rt.t * 0.7 + d.t.x) > 0.6;
-        d.him.a.ry = Math.PI / 2 + (look ? 0 : 0.5);
-        d.her.a.ry = -Math.PI / 2 + (look ? 0 : -0.6);
-    }
 }
 
 export const LOBBY_DEF = defineInterior({
-    id: "hotelLobby", name: NAME, short: "the hotel", emoji: "🛎️", title: "🛎️ THE TKA HOTEL", model: "hotel_lobbykit",
+    id: "hotelLobby", name: NAME, short: "the hotel", emoji: "", title: "THE TKA HOTEL", model: "hotel_lobbykit",
     tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
     get ceil() { const r = current(), d = r && r.data; return d && d.inRoom ? 3.0 : d && d.atPool ? 9.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
     cam: { dist: 7.4, height: 4.4 }, walkSpeed: 3.4,

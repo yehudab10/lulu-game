@@ -87,10 +87,10 @@ Object.assign(LINES, {
     rsMax: "Manny says the kitchen's taking a nap. Like you should.",
 });
 export const ROOM_SERVICE = [
-    ["🥞 Pancakes, a tower", "*a tower of pancakes* …this is architecture."],
-    ["🥪 The kugel club sandwich", "*kugel, in a sandwich* …who THOUGHT of this. Bless them."],
-    ["🍨 A sundae with a sparkler", "*the sparkler fizzles* …best. day. ever."],
-    ["🍋 Fresh lemonade", "*sips* …it tastes like a 1962 summer."],
+    ["Order pancakes", "*a tower of pancakes* …this is architecture."],
+    ["Order the kugel club", "*kugel, in a sandwich* …who THOUGHT of this. Bless them."],
+    ["Order a sundae", "*the sparkler fizzles* …best. day. ever."],
+    ["Order lemonade", "*sips* …it tastes like a 1962 summer."],
 ];
 export const BELLHOP = { name: "Manny (room service)", colors: { Shirt: "#C62828", Top: "#C62828", Pants: "#1A237E", Bottom: "#1A237E", Hair: "#212121" } };
 
@@ -110,11 +110,50 @@ export const CREW = ["Welcome aboard the TKA! Seatbacks upright, kugel trays sto
 /** ✈️ The Kugelstellation lounge (the plane on the plaza): soft drinks only. */
 export const PLANE_BAR = {
     name: "Lou (the plane's bar)", colors: { Shirt: "#FFF8E1", Top: "#FFF8E1", Pants: "#C62828", Bottom: "#C62828", Hair: "#BDBDBD" },
-    menu: [["🥛 An egg cream", 3, "*slurp* …no egg, no cream. It's a miracle."], ["🍒 A Shirley Temple", 3, "*three cherries* …Lou, you get me."], ["🫧 A seltzer, very fizzy", 2, "*FSSST* …it went up my nose. Worth it."]],
+    menu: [["Order an egg cream", 3, "*slurp* …no egg, no cream. It's a miracle."], ["Order a Shirley Temple", 3, "*three cherries* …Lou, you get me."], ["Order a seltzer", 2, "*FSSST* …it went up my nose. Worth it."]],
 };
 export const PLANE_LINES = {
     lou: ["Welcome aboard! We don't go anywhere. That's the best part.", "This plane flew to Miami four hundred times. Now it just serves egg creams. Retirement, baby.", "Cocktail lounge, sure. Today's cocktail is seltzer with ambition."],
     cockpit: ["*locked* …'NO PASSENGERS'. Rude, but fair.", "*knocks* …a voice: 'We are cruising at zero feet.'", "I bet there's a kugel in there. A pilot's kugel."],
     tourist: ["*click* …honey, the WINDOWS are round!", "It's like flying in 1960, minus the smoking. Thank goodness.", "*whispers* is the plane… on? No? Okay good."],
-    stairs: "✈️ BOARD THE KUGELSTELLATION",
+    stairs: "BOARD THE KUGELSTELLATION",
+};
+
+/** 💑 THE LOUNGE'S DATES — a named cast, ACTED (body language first, a short line now and then). Each couple has an arc of
+ *  stages that moves on one step each real day (the same for everyone), and each stage is a little script of beats played
+ *  on the shared clock (every player in the lounge watches the same moment). Beat: [who, act, line?] —
+ *  who: "him" | "her" | "both" | "mom" | "waiter"; act: lean · sip · watch · phone · away · laugh · nod · freeze · fork · menu · peek · napkin · wave · stand.
+ *  Jokes about people only — warm, never mean. */
+export const CAST = {
+    tables: [{ x: -3.4, z: -5.4 }, { x: 3.4, z: -5.4 }, { x: -2.3, z: -8.5 }, { x: 2.6, z: -8.5 }],
+    couples: [
+        { him: "Yossi", her: "Chaya Leah", top: ["#FAFAFA", "#6A1B9A"], hair: ["#212121", "#4E342E"], mom: true, stages: [
+            [["him", "freeze"], ["her", "sip"], ["him", "sip"], ["both", "freeze"], ["him", "nod", "So… what are you looking for?"], ["her", "freeze", "Someone… looking."], ["both", "sip"], ["him", "watch"], ["him", "nod", "So… what are you looking for?"], ["her", "away"]],
+            [["him", "lean", "Second date!"], ["her", "laugh"], ["him", "fork"], ["both", "freeze"], ["her", "nod", "You dropped your fork."], ["him", "nod", "Twice. Last time too."], ["her", "laugh"]],
+            [["her", "lean", "My mother's here, isn't she."], ["him", "peek"], ["mom", "menu"], ["him", "nod", "She's reading the menu upside down."], ["both", "laugh"]],
+            [["him", "stand", "Mazel tov to US!"], ["her", "laugh"], ["mom", "wave", "I KNEW it!"], ["waiter", "wave", "Two more Cokes!"]],
+        ] },
+        { him: "Dovid", her: "Rivky", top: ["#FAFAFA", "#00695C"], hair: ["#3E2723", "#5D4037"], stages: [
+            [["her", "lean", "Lakewood or Monsey?"], ["him", "lean", "Lakewood. Obviously."], ["her", "napkin"], ["him", "lean", "You're drawing a house."], ["her", "laugh", "With a basement for your mother."], ["him", "nod"]],
+            [["him", "lean", "Milchig dishes — blue or white?"], ["her", "nod", "Blue."], ["him", "laugh", "Blue!"], ["both", "lean"], ["her", "phone", "Telling my sister."]],
+            [["both", "away"], ["her", "peek", "Shmuli and Esty are here."], ["him", "away", "Don't look."], ["both", "sip"], ["her", "peek"]],
+            [["him", "freeze"], ["her", "freeze"], ["him", "nod", "Three vorts this week."], ["her", "sip", "I'm so tired."], ["both", "laugh"]],
+        ] },
+        { him: "Shmuli", her: "Esty", top: ["#FAFAFA", "#1A237E"], hair: ["#212121", "#212121"], stages: [
+            [["both", "phone"], ["him", "watch"], ["her", "nod", "So nice to meet you."], ["him", "nod", "So nice."], ["both", "phone"], ["her", "phone", "*texts: it's a no*"], ["him", "phone", "*texts: it's a no*"]],
+            [["her", "nod", "Didn't we go out in 2024?"], ["him", "freeze"], ["him", "nod", "…The Marriott."], ["both", "laugh"], ["both", "sip"]],
+            [["him", "peek", "Dovid and Rivky are here."], ["her", "away", "Don't look."], ["both", "sip"], ["him", "peek"]],
+            [["her", "lean", "I have a cousin for you."], ["him", "lean", "I have a cousin for YOU."], ["both", "phone"], ["both", "laugh"]],
+        ] },
+        { him: "Ari", her: "Malky", top: ["#FAFAFA", "#AD1457"], hair: ["#5D4037", "#3E2723"], stages: [
+            [["waiter", "wave"], ["him", "nod", "I asked for seltzer."], ["waiter", "nod", "It's… a hot tea."], ["him", "sip"], ["her", "laugh"]],
+            [["waiter", "wave"], ["him", "nod", "Is this… the hot tea again?"], ["waiter", "nod", "It's a different hot tea."], ["her", "laugh"], ["him", "sip"]],
+            [["her", "nod", "I'll order for him."], ["waiter", "nod", "One seltzer."], ["him", "lean", "Marry me."], ["her", "laugh", "It's the second date."]],
+            [["him", "fork"], ["waiter", "wave", "I'll get a cloth."], ["her", "napkin"], ["him", "nod", "Smooth, right?"], ["her", "laugh"]],
+        ] },
+    ],
+    mom: { name: "Mrs. Gutfreund", top: "#5D4037" },
+    waiter: { name: "Mendy (the waiter)", top: "#FFF8E1", bot: "#212121" },
+    bellhop: { top: "#C62828", bot: "#1A237E" },
+    beat: [5, 8],            // seconds between a couple's beats (shared clock)
 };

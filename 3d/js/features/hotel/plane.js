@@ -108,16 +108,16 @@ function build(rt) {
     D.di = 0;
     // ✋ the bar, the cockpit, a booth to sit in
     const louLine = pool(PLANE_LINES.lou);
-    rt.hot({ id: "planeBar", who: "lou", x: 0, z: BARZ + 1.45, r: 1.3, label: "🥤 Lou's bar",
+    rt.hot({ id: "planeBar", who: "lou", x: 0, z: BARZ + 1.45, r: 1.3, label: "Order at Lou's bar",
         action: async r => {
-            const i = await r.choose(PLANE_BAR.name, louLine(), PLANE_BAR.menu.map(m => `${m[0]} · ${m[1]} 💰`).concat(["👋 Just looking"]), { emoji: "🥤", person: r.byId.lou });
+            const i = await r.choose(PLANE_BAR.name, louLine(), PLANE_BAR.menu.map(m => `${m[0]} · ${m[1]}`).concat(["Just look"]), { emoji: "🥤", person: r.byId.lou });
             if (i < 0 || i >= PLANE_BAR.menu.length) return;
             const [what, cost, line] = PLANE_BAR.menu[i];
             if (!r.pay(cost)) { r.bubble("…I'll just look at the cherries.", r.lulu.obj, 2.4); return; }
             emit("hotel:order", { what, cost, where: "plane" });
             r.bubble(line, r.lulu.obj, 3);
         } });
-    rt.hot({ id: "cockpit", x: 1.0, z: Z0 + 1.0, r: 0.8, label: "🚪 The cockpit door", action: r => r.bubble(pick(PLANE_LINES.cockpit), r.lulu.obj, 2.8) });
+    rt.hot({ id: "cockpit", x: 1.0, z: Z0 + 1.0, r: 0.8, label: "Knock on the cockpit", action: r => r.bubble(pick(PLANE_LINES.cockpit), r.lulu.obj, 2.8) });
     if (ctx.usables && ctx.usables.attach) {
         const bz = Z0 + 3.2 + 2.4;
         ctx.usables.attach(rt, { id: "booth", kind: "sit", what: "bench", x: CW / 2 - 1.35, z: bz - 0.75, r: 0.7, seat: { x: CW / 2 - 0.62, z: bz - 0.75, ry: 0 }, col: "booth1" + 1 });
@@ -131,7 +131,7 @@ function build(rt) {
 }
 
 export const PLANE_DEF = defineInterior({
-    id: "hotelPlane", name: "The Kugelstellation Lounge", short: "the plane", emoji: "✈️", title: "✈️ THE KUGELSTELLATION", model: "hotel_planekit",
+    id: "hotelPlane", name: "The Kugelstellation Lounge", short: "the plane", emoji: "", title: "THE KUGELSTELLATION", model: "hotel_planekit",
     tagline: "Trans Kugel Airlines · cleared for snacks", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CH - 0.1,
     cam: { dist: 4.2, height: 2.0 }, walkSpeed: 2.8, build,
 });
