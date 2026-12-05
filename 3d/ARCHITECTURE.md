@@ -1009,6 +1009,12 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (unused: sweepcamera
   keeps every lens inside its room's box). `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
   3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
+- **🎥 Talk shots outdoors see trees** (ci/camfix): the street two-shot's cheap score adds `cam.lineBlock(lens, face)` —
+  foot's colliders (`foot/jump.js › lineBlock`: a tree's trunk, its crown — a pine's starts low —, a crown right beside
+  the lens, a pole, a car at the kerb) — and tries wider bearings out toward the sidewalk (`TALK.anglesOut`, ≤ `rOut` m).
+  Nothing clean: the best candidate still wins when it scores clearly better than the play camera's own picture. During
+  any conversation the see-through tube runs from the lens to the MIDDLE of the pair, wide enough for both
+  (`SEE.set(a, b, rFar)`, `cam.postSee / postSeeR / postSeeOn`). `?talkblock=0` = without the tree scoring.
 - **Same place, another camera** (car ↔ on foot, into / out of a roadside scene): `ctx.cam.blend(sec = 0.6)` instead of
   `ctx.cam.snap()`. The rigs still jump (so the next rig is settled), but the PICTURE eases from the pose on screen to
   wherever the next rig puts it. A jump of more than 70 m is a teleport and stays a cut, so it is safe to call anywhere.

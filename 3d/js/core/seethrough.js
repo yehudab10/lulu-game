@@ -43,10 +43,12 @@ const U = {
 const _d = new THREE.Vector3();
 export const SEE = {
     /** The line of sight this frame: from the camera `a` to the point `b` it frames (her chest / the car). */
-    set(a, b) {
+    set(a, b, rFar = 0) {
         _d.subVectors(a, b);
         const L = _d.length();
         if (!(L > 0.8) || !Number.isFinite(L)) { U.uSeeOn.value = 0; return; }
+        // (rFar: a wider far end — a talk shot's tube ends between TWO people and holds them both; ci/camfix)
+        U.uSeeR.value.set(Math.max(SEE_TUBE.r0, rFar), Math.max(SEE_TUBE.r1, rFar));
         U.uSeeA.value.copy(a);
         U.uSeeB.value.copy(b).addScaledVector(_d, SEE_TUBE.short / L);
         U.uSeeOn.value = 1;
@@ -54,7 +56,7 @@ export const SEE = {
     off() { U.uSeeOn.value = 0; },
     get on() { return U.uSeeOn.value > 0.5; },
     /** Tests: the tube right now. */
-    get debug() { return { on: U.uSeeOn.value, a: U.uSeeA.value.toArray(), b: U.uSeeB.value.toArray() }; },
+    get debug() { return { on: U.uSeeOn.value, a: U.uSeeA.value.toArray(), b: U.uSeeB.value.toArray(), r: U.uSeeR.value.toArray() }; },
 };
 
 const VERT_PARS = "varying vec3 vSeeW;\nvarying float vSee;\n";

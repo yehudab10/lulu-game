@@ -36,6 +36,7 @@ import { cam } from "./camera.js";
 
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 const OFF = Q.get("talkcam") === "0";
+const NOBLOCK = Q.get("talkblock") === "0";      // (ci/camfix's tree / post / parked-car scoring off — before / after pictures)
 
 /** Every number of the shot. */
 export const TALK = {
@@ -52,6 +53,9 @@ export const TALK = {
     lifts: [0.3, 0.75, 1.25], liftsPort: [0.55, 1.0, 1.5],
     angles: [0, 0.28, -0.28, 0.55, -0.55], // rad off the pair's perpendicular
     anglesPort: [0.3, -0.3, 0, 0.55, -0.55, 0.8, -0.8],    // upright: a little staggered in depth (narrower across)
+    // outdoors (ci/camfix): + wider bearings, round toward the sidewalk / the street — at a door between two houses the
+    // side yards are narrow and planted, the open side is out front — and a little farther back allowed
+    anglesOut: [0.85, -0.85, 1.15, -1.15], rOut: 6.0,
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
     self: { angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
@@ -182,6 +186,12 @@ function score(env, heads, aspect, yb) {
         const lim = r == null ? TALK.lens : typeof r === "number" ? r : r.d;
         if (lim < TALK.lens - 0.02) { bad += 3; break; }
     }
+    // outdoors: a street tree's crown / trunk, a lamp post, a parked car between the lens and a face (or the body under it)
+    // — the colliders foot knows (cam.lineBlock): a door knock was framed through a tree's crown, a third of the picture
+    // leaves with Lulu behind them (ci/camfix). The first clear candidate wins; what's left on the line is cut (seethrough)
+    if (env.flat && cam.lineBlock && !NOBLOCK) for (const h of heads) {
+        try { bad += cam.lineBlock(C, h) + 0.6 * cam.lineBlock(C, _e2.set(h.x, h.y - 0.6, h.z)); } catch (e) { /* no colliders */ }
+    }
     // people: nobody in the lens, nobody across a face, nobody big in the foreground of the picture
     let pd = 0;
     for (const h of heads) pd += C.distanceTo(h) / heads.length;
@@ -288,12 +298,13 @@ function pick(env, aspect, dt, first) {
     const PA = bodyOf(A, Af, {});
     const lifts = port ? TALK.liftsPort : TALK.lifts;
     /** One direction: the nearest distance that fits (per lift), or the farthest the walls allow with its spill. */
+    const rMax = env.flat ? TALK.rOut : TALK.r[1];
     const tryDir = (people, M, dir, extra, meta) => {
-        const room = lim(M, dir, TALK.r[1] + 0.4) - 0.25;
+        const room = lim(M, dir, rMax + 0.4) - 0.25;
         if (room < TALK.r[0] * 0.75) return;
         for (const [li, up] of lifts.entries()) {
             let got = null;
-            for (let R = Math.min(TALK.r[0], room); R <= Math.min(TALK.r[1], room) + 1e-6; R += 0.2) {
+            for (let R = Math.min(TALK.r[0], room); R <= Math.min(rMax, room) + 1e-6; R += 0.2) {
                 _c.set(M.x + dir.x * R, M.y + up, M.z + dir.z * R);
                 frame(_c, people, fa, fov, aspect);
                 const sp = spill(people, fa);
@@ -319,7 +330,8 @@ function pick(env, aspect, dt, first) {
         const ux = B.x - A.x, uz = B.z - A.z, d = Math.max(0.55, Math.hypot(ux, uz));
         const nx = -uz / d, nz = ux / d;
         const M = new THREE.Vector3((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
-        for (const s of [1, -1]) (port ? TALK.anglesPort : TALK.angles).forEach((ag, i) => {
+        const ags = (port ? TALK.anglesPort : TALK.angles).concat(env.flat ? TALK.anglesOut : []);
+        for (const s of [1, -1]) ags.forEach((ag, i) => {
             const y = Math.atan2(nx * s, nz * s) + ag;
             tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
         });
@@ -338,6 +350,17 @@ function pick(env, aspect, dt, first) {
             const o = bestOf(env, ots, fov, aspect);
             if (o && (!best || o.sc < best.sc)) best = o;
         }
+    }
+    // (nothing clean: the rig's own shot — unless that is worse still. Outdoors at a door on a tree-lined street every
+    //  candidate had a branch or a post somewhere, the talk shot gave up, and the play camera behind a kerb tree hid the
+    //  person at the door completely (ci/camfix). The rig's pose is scored the same way; a clearly better best wins, and
+    //  what's left on its line is cut by the see-through tube)
+    if (best && best.sc >= 1.5 && env.flat && env.camera && S.mode === "two") {
+        tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
+        tmpCam.position.copy(env.camera.position); tmpCam.quaternion.copy(env.camera.quaternion); tmpCam.updateMatrixWorld(true);
+        const heads = best.heads, people = heads.length === 2 ? [PA, bodyOf(heads[1], feetOf(env.partnerQ, new THREE.Vector3()), {})] : [PA];
+        const rigSc = score(env, heads, aspect, yb) + spill(people, fa) * 6 + rayScore(env, heads);
+        if (best.sc < rigSc - 0.75) best.sc = Math.min(best.sc, 1.49);
     }
     if (!best || best.sc >= 1.5) return false;      // (nothing clean: the rig's own shot is the better picture)
     S.side = best.side; S.kind = best.kind; S.shot = best;
@@ -419,6 +442,14 @@ function run(env, camera, dt) {
         if (!S.has) want = false;
     }
     S.want = want;
+    // (the see-through tube holds the pair during a conversation even when no shot fits — a doorstep boxed in by a pine and
+    //  the walls: the play camera stays, and the crown between it and the two of them is cut; ci/camfix)
+    cam.postSeeOn = false;
+    if (S.convo && S.mode === "two" && present(S.partner) && env.flat) {
+        const A = headOf(env.luluQ, _a), B = headOf(S.partner, _b);
+        cam.postSee = _see.set((A.x + B.x) / 2, (A.y + B.y) / 2 - 0.4, (A.z + B.z) / 2);
+        cam.postSeeR = Math.hypot(A.x - B.x, A.z - B.z) / 2 + 0.7; cam.postSeeOn = true;
+    }
     // the weight: eased in / out (a quick dip under reduced motion)
     const dur = want ? TALK.in : S.cancelled ? TALK.cancel : TALK.out;
     if (reduced()) {
@@ -449,6 +480,9 @@ function run(env, camera, dt) {
         _q2.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, ang); _q.premultiply(_q2);
     }
     blendInto(camera, env, _p, _q, S.fov, S.w);
+    // (the see-through tube follows the shot: from the lens to the middle of the pair — leaves near either face are cut)
+    if (S.shot && !cam.postSeeOn) { const sh = S.shot, two = sh.kind === "two" && sh.A && sh.B; cam.postSee = two ? _see.set((sh.A.x + sh.B.x) / 2, (sh.A.y + sh.B.y) / 2 - 0.4, (sh.A.z + sh.B.z) / 2) : sh.heads && sh.heads[0] ? _see.copy(sh.heads[0]) : null;
+        cam.postSeeR = two ? Math.hypot(sh.A.x - sh.B.x, sh.A.z - sh.B.z) / 2 + 0.7 : 0.9; }
     // the pair turns to each other (cheated toward the lens); her own line alone: no turn
     if (S.kind === "two" && S.shot) {
         S.faceW = Math.min(1, S.faceW + dt / TALK.face) * (want ? 1 : S.w);
@@ -464,6 +498,7 @@ function run(env, camera, dt) {
     }
     return S.w;
 }
+const _see = new THREE.Vector3();
 const sideOf = (p, m, t) => { const vx = m.x - p.x, vz = m.z - p.z, tx = t.x - m.x, tz = t.z - m.z; return vx * tz - vz * tx >= 0 ? -1 : 1; };
 function allowed() {
     try {

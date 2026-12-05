@@ -39,7 +39,7 @@ import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
 import { pickDoorShot, segDist } from "./doorcam.js";
-import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip } from "./jump.js";
+import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip, lineBlock } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
 const LULU_R = 0.32;
@@ -2555,7 +2555,9 @@ const carClipFn = (tgt, dx, dy, dz, D) => {
     carProbe.s = ctx.car.s; const r = camClip(carProbe, tgt, dx, dy, dz, D);
     return air != null && (r == null || air < (typeof r === "number" ? r : r.d)) ? air : r;
 };
-on("run:start", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
+// (🎥 the street talk shot's candidates: trees / poles / parked cars on the line from a lens to a face — ci/camfix)
+const lineBlockFn = (a, b) => (F ? lineBlock(F, a, b) : 0);
+on("run:start", () => { if (ctx.cam) { ctx.cam.carClip = carClipFn; ctx.cam.lineBlock = lineBlockFn; } });
 on("town:enter", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("town:leave", () => { if (ctx.cam) ctx.cam.carClip = carClipFn; });
 on("title", () => { if (ctx.cam) ctx.cam.carClip = null; });

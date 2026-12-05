@@ -131,7 +131,7 @@ export const cam = {
      *  auto { yaw, k } (ease toward that yaw while the look is left alone — foot: down the road / the street),
      *  clip(tgt, dx, dy, dz, D) → the farthest the camera may sit from the pivot along that direction (walls), or
      *  { d, noLift } (noLift: don't rise over her head when that close — she's under a tree). */
-    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null, up = 0, maxY = Infinity } = {}, dt = 1 / 60) {
+    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null, up = 0, maxY = Infinity, aim = "mid" } = {}, dt = 1 / 60) {
         // (opts.camera: a room's own camera — features/interiors, ci/doors: the SAME rig + look indoors; no world glide)
         const camera = own || ctx.camera;
         // the rig wasn't running last frame (a cutscene's shot, a script's camera): its follow point jumps to her at
@@ -198,8 +198,10 @@ export const cam = {
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small
         //  room dropped her to the bottom of a phone with her feet cut off; ci/camfix)
-        const ahead = own ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(1.5, lift * 1.2);
-        const lookY = own ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15;
+        //  (opts.aim "ahead": a room's camera at someone's ✋ looks on past her toward them, as the street camera does)
+        const mid = own && aim !== "ahead";
+        const ahead = mid ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(1.5, lift * 1.2);
+        const lookY = mid ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15;
         camera.lookAt(FREE.tgt.x + fx * ahead, lookY, FREE.tgt.z + fz * ahead);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
@@ -235,13 +237,18 @@ export const cam = {
     update(dt) {
         updateCamera(dt); applyBlend(dt);
         // 🎥 a conversation on foot outdoors: the two-shot sits on top of the free rig's pose (core/talkcam.js)
-        if (cam.post && SEEF.f === ctx.frames && SEEF.free && ctx.camera) { try { cam.post(ctx.camera, dt, SEEF.clip); } catch (e) { console.error("[talkcam]", e); } }
+        let tw = 0;
+        if (cam.post && SEEF.f === ctx.frames && SEEF.free && ctx.camera) { try { tw = cam.post(ctx.camera, dt, SEEF.clip) || 0; } catch (e) { console.error("[talkcam]", e); } }
         // a tree's leaves between the lens and her (on foot) / the car (the chase cam) thin out — core/seethrough.js;
-        // off for every other shot (cutscenes, the title, Lulu's eyes)
-        if (SEEF.f === ctx.frames && ctx.camera) SEE.set(ctx.camera.position, SEEF.who); else SEE.off();
+        // off for every other shot (cutscenes, the title, Lulu's eyes). In a talk shot: toward the middle of the pair (ci/camfix)
+        if (SEEF.f === ctx.frames && ctx.camera) { const ps = (tw > 0.3 || cam.postSeeOn) && cam.postSee; SEE.set(ctx.camera.position, ps ? cam.postSee : SEEF.who, ps ? cam.postSeeR || 0 : 0); } else SEE.off();
     },
     /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
     post: null,
+    /** (talkcam) what its shot is about — the middle of the pair: the see-through tube's far end while it's on. */
+    postSee: null, postSeeR: 0, postSeeOn: false,
+    /** (a, b) → how badly trees / poles / parked cars stand on the line a → b (0 clear) — foot sets it (ci/camfix). */
+    lineBlock: null,
     /** (tgt, dx, dy, dz, D) → how far the CHASE cam may sit from the car (walls) | null — foot sets it in a town. */
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */

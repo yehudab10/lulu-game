@@ -1220,9 +1220,9 @@ export class Room {
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
         // (upright, the orbit stands 1.3× farther back; in a room that made her a sixth of the picture — a little less: ci/camfix)
-        if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot) dist *= ROOMY.port;
+        if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot && !at2) dist *= ROOMY.port;      // (not at someone: the over-the-shoulder framing keeps its own)
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: (this.def.fov || ORBIT.fov) + (ROOMY.on ? this.widen || 0 : 0), auto,
-            up: ROOMCAM.on ? ORBIT.up + (ROOMY.on ? this.riseUp || 0 : 0) : 0, maxY: ceilY,
+            up: ROOMCAM.on ? ORBIT.up + (ROOMY.on ? this.riseUp || 0 : 0) : 0, maxY: ceilY, aim: at2 ? "ahead" : "mid",
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
         this.liftClear(cam);
         // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
@@ -1276,7 +1276,10 @@ export class Room {
             // (the bearing it's easing to stays the goal while it still has room — no hunting between two equal ones)
             const base = R.yaw != null && reach(R.yaw) >= want ? R.yaw : F.yaw;
             R.yaw = null;
-            if (reach(base) >= want) R.yaw = base === F.yaw ? null : base;
+            // (only when the lens would really be close — where she used to turn into a ghost — does it swing at all: short of
+            //  the ideal is fine; at Ima's stove a swing for room turned the camera away from Ima)
+            const trig = cam.aspect < 1 ? SELF_FADE.portrait[0] : SELF_FADE.land[0] + 0.6;
+            if (reach(base) >= (base === F.yaw ? trig : want)) R.yaw = base === F.yaw ? null : base;
             else {
                 let best = null, bestD = reach(base);
                 for (const o of ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
