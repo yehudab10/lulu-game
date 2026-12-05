@@ -5,7 +5,7 @@
 // logs (the "before" column of 3d/docs/next/ci-alive.md). ALIVE_ROOMS=bar,shul limits the rooms.
 const OFF = process.env.ALIVE_IDLE === "0";
 const SHOTS = ["courthouse", "cityhall", "roadsideTrooper", "lanes", "realty"];
-const OWNED = ["casino", "hotel", "terminal", "shopsPizza", "shopsBakery", "storefront", "clothesShop"];   // (rooms other branches own: logged, not checked)
+const OWNED = ["home", "casino", "hotel", "terminal", "shopsPizza", "shopsBakery", "storefront", "clothesShop"];   // (rooms other branches own: logged, not checked)
 
 module.exports = {
   name: "alive",

@@ -17,8 +17,8 @@ import { reactNear, IDLE, LIVE } from "../../core/idles.js";
 
 export const ALIVE = {
     on: !(typeof location !== "undefined" && /[?&]alive=0\b/.test(location.search)),
-    // rooms another branch owns (casino, hotel, the JFK terminal: hooks only) or is rebuilding (the shop rooms: ci/shops3)
-    SKIP: new Set(["casino", "hotel", "terminal", "shopsPizza", "shopsBakery", "storefront", "clothesShop"]),
+    // rooms another branch owns (casino, hotel, the JFK terminal: hooks only) or is rebuilding (houses: ci/housetypes · shops: ci/shops3)
+    SKIP: new Set(["home", "casino", "hotel", "terminal", "shopsPizza", "shopsBakery", "storefront", "clothesShop"]),
     built: [], reacts: 0,
 };
 
