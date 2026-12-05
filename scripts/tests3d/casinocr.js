@@ -55,6 +55,12 @@ module.exports = {
     await t.shot("craps-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
     t.check(`the control strip is one slim row at the bottom of a phone held sideways (${fit.top}…${fit.bottom} of 390)`, fit.top >= 300 && fit.bottom <= 390, JSON.stringify(fit));
+    // (the same at 390 × 844 — a phone held upright)
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await t.frames(10);
+    await t.shot("craps-up");
+    const fitU = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
+    t.check(`upright (390 × 844): the strip sits at the bottom and fits (${fitU.top}…${fitU.bottom}, ${fitU.w} wide)`, fitU.top >= 600 && fitU.bottom <= 844 && fitU.w <= 390, JSON.stringify(fitU));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ⑤ reload with a point riding: decided at the next boot
     await g(`(${D}.craps.CR.force = [2, 2], ${D}.craps.bet("pass"))`); await idle();
