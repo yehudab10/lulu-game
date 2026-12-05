@@ -156,6 +156,11 @@ const D = {
     boom: [GOLD, ORANGE, 0, `<path class="b" d="M12 1.8l2 5.2 5.4-2.4-2.2 5.4 5 2-5 2 2.2 5.4-5.4-2.4-2 5.2-2-5.2-5.4 2.4 2.2-5.4-5-2 5-2-2.2-5.4L10 7z"/><path class="a" d="M12 6.6l1.2 3 3.2-1.4-1.4 3.2 3 1.2-3 1.2 1.4 3.2-3.2-1.4-1.2 3-1.2-3-3.2 1.4 1.4-3.2-3-1.2 3-1.2-1.4-3.2 3.2 1.4z" style="stroke:none"/>`],
     bulb: [GOLD, GREY, 0, `<path class="a" d="M12 2.6a6.4 6.4 0 0 1 3.8 11.6c-.8.6-1.2 1.4-1.2 2.4H9.4c0-1-.4-1.8-1.2-2.4A6.4 6.4 0 0 1 12 2.6z"/><rect class="b" x="9.2" y="16.6" width="5.6" height="4.4" rx="1.2"/><path class="h" d="M8.4 8a3.8 3.8 0 0 1 2.4-2.6l.4 1.2a2.6 2.6 0 0 0-1.6 1.8z"/>`],
     icecream: [PINK, "#e8b57d", CREAM, `<path class="b" d="M7.4 11.4h9.2L12 21.6z"/><path class="n" d="M9 13.6l4.6 3.6M15 13.6l-4.6 3.6" style="stroke-width:1.2;opacity:.5"/><circle class="c" cx="9.4" cy="9" r="3.4"/><circle class="a" cx="14.6" cy="9" r="3.4"/><circle class="a" cx="12" cy="5.6" r="3.2"/><path class="h" d="M10.6 4.6a1.8 1.8 0 0 1 1.4-1l.2.9a1 1 0 0 0-.8.6z"/>`],
+    trash: [GREY, "#9c93a6", 0, `<path class="a" d="M5.6 7.4h12.8l-1.2 13.4a1.6 1.6 0 0 1-1.6 1.4H8.4a1.6 1.6 0 0 1-1.6-1.4z"/><path class="n" d="M9.6 10.6v8.4M14.4 10.6v8.4" style="stroke-width:1.6;opacity:.6"/><rect class="b" x="3.6" y="4.6" width="16.8" height="3" rx="1.4"/><path class="n" d="M9.6 4.6V3.4h4.8v1.2" style="stroke-width:1.8"/><path class="h" d="M7.6 9.2h1.2l.6 9h-1z"/>`],
+    save: [BLUE, "#fff", GREY, `<path class="a" d="M3.4 5a1.6 1.6 0 0 1 1.6-1.6h11.4l4.2 4.2V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19z"/><rect class="b" x="7" y="3.4" width="8.4" height="5.6" rx=".8"/><rect class="c" x="12.2" y="4.4" width="2" height="3.4" style="stroke:none"/><rect class="b" x="6.4" y="12.6" width="11.2" height="8" rx="1"/><path class="n" d="M8.6 15.4h6.8M8.6 18h4.6" style="stroke-width:1.3;opacity:.45"/>`],
+    minus: ["#fff", 0, 0, `<path class="n" d="M5 12h14" style="stroke-width:3.2"/>`],
+    ball: [ORANGE, 0, 0, `<circle class="a" cx="12" cy="12" r="9"/><path class="n" d="M3 12h18M12 3v18M5.6 5.6c2.6 2.4 2.6 10.4 0 12.8M18.4 5.6c-2.6 2.4-2.6 10.4 0 12.8" style="stroke-width:1.5"/><path class="h" d="M6.4 8.2a7 7 0 0 1 2.2-2.6l.6 1a5.8 5.8 0 0 0-1.8 2.2z"/>`],
+    shades: [INK, PINK, 0, `<path class="n" d="M2.4 9.4h19.2" style="stroke-width:2"/><path class="a" d="M3.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="a" d="M13.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="h" d="M4.8 10.8h1.6l-.8 2.4H4.6z" style="opacity:.8"/><path class="h" d="M14.8 10.8h1.6l-.8 2.4h-1z" style="opacity:.8"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -167,7 +172,7 @@ const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "co
     lottery: "ticket", hotel: "bell", airport: "plane", speaker: "sound", unlock: "key", pet: "paw", rest: "bed", sleep: "bed" };
 export const ICONS = Object.keys(D);
 // one-colour glyphs (arrows, ✕, ❚❚…): drawn in the text colour (currentColor), so they sit on any button
-const FLAT = new Set(["back", "close", "check", "plus", "up", "down", "next", "pause", "skip", "swap"]);
+const FLAT = new Set(["back", "close", "check", "plus", "minus", "up", "down", "next", "pause", "skip", "swap"]);
 
 // ── emoji → icon: what iconize() swaps (the HUD's own words; characters' lines are never run through it) ────────────
 export const EMOJI = {
@@ -205,6 +210,10 @@ export const EMOJI = {
     "💥": "boom", "🦸‍♀️": "user", "🍺": "cup", "🥂": "party", "👜": "bag", "🧺": "cart", "⬅": "back", "⬅️": "back", "💡": "bulb",
     "🎤": "music", "📢": "horn", "💨": "nitro", "📚": "book", "🛬": "plane", "🛫": "plane",
     "❌": "close", "✖️": "close", "➕": "plus", "🥤": "cup", "🗣️": "talk", "💭": "talk", "🧳": "jobs", "🍽️": "food", "🧁": "food",
+    "🗑️": "trash", "🗑": "trash", "💾": "save", "➖": "minus", "🏀": "ball", "🕶️": "shades", "🕶": "shades",
+    "🚔": "siren", "🕵️": "search", "📥": "down", "📤": "up", "◀": "back", "◀️": "back", "🎓": "hat", "🏛️": "bank",
+    "🏖️": "umbrella", "💦": "drop", "🚰": "drop", "🎈": "party", "🪩": "dance", "🕎": "candle", "🗂️": "list", "🧑‍💼": "user",
+    "👧": "user", "👵": "user", "👨": "user", "🧍": "user", "🧍‍♀️": "user", "💁‍♀️": "user", "👩‍👧": "friends",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
