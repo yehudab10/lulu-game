@@ -1055,6 +1055,20 @@ brother. Lulu, the family (Ima, Bubbe, Heshy) and close friends (Avigail) know a
 group chats only wonder who he is. Keep new lines on the right side of that. Synthesize new SFX with WebAudio if needed
 (`unlockAudio()` already happened by the time gameplay runs).
 
+**The interface's sounds — `ui(name)`** (`js/core/uisfx.js`, ci/uisound; audit + measured table: `3d/docs/next/ci-uisound.md`).
+ONE named set for menus, the phone, dialogue, the wallet, hearts, signs, doors: `move pick back next open close tick coin chaching
+spend nope reward msg toast prompt sign plaque hurt heal doorIn doorOut shutter ping start pickup` — soft mallets / bells in C major
+pentatonic, proper envelopes (0 at both ends), ±17 cents wander, a per-name minimum gap + ≤ 6 UI voices at once, on `uiBus`
+(`UI_LEVEL` 1.8 → under the sfx bus: the loudest UI sound peaks ~7 dB under the horn). Silent before the first gesture / in a
+hidden tab / while an ad holds / with Sound off (`A.uiOut()` → null, no node made). `sfxSelect` / `sfxMove` now play `pick` /
+`move` (every old caller speaks it). Wired at the shared builders: hud.js (menu back, toasts ≥ prio 2, the ✋ prompt, the road sign
+swap, the room plaque, hearts lost / gained, the coin count — ticks + a chime, ≥ 100 a cha-ching, a spend; a small gain right after
+a gameplay `sfxCoin` stays quiet), dialog.js (`next` on a line, the choices arriving, the music dips to 0.22 under a line —
+`A.duckDialog`), screens.js (pause open / close, ▶ PLAY = `start`), phone/ui.js (open / close / back), interiors (door in / out),
+garage/buy.js (can't afford = `nope`), and three events (`phone:text` → msg, `pins:ping` → ping, `houseitems:add` → pickup).
+A new interface moment: call `ui("…")` from its builder — don't synthesise another blip. The master has a gentle limiter
+(DynamicsCompressor −6 dB, 4:1). `node scripts/uisfx-table.js` renders + measures every sound offline; test `uisound`.
+
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
 spatial bus → master), a hard cap (8 voices, 6 on phones/consoles; the quietest is stolen — loops go

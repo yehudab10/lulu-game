@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "ui-sounds", date: "2026-12-05", kind: "small", emoji: "🔔", title: "Menus that sound nice",
+        text: "Menus, the phone, chats and coins got soft little sounds that fit the music. Coins count up with a cha-ching!" },
     { id: "highway-fields", date: "2026-12-05", kind: "small", emoji: "🌾", title: "Farms along the highway",
         text: "The highway runs past fields, barns, silos and hedgerows now, with silly billboards, worn asphalt and a rumble strip." },
     { id: "town-facades", date: "2026-12-05", kind: "small", emoji: "🧱", title: "Bricks, shingles and curtains",
