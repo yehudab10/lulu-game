@@ -20,6 +20,8 @@ import { buildOption, disposeObj, wallTex, couchCover, Kit, animate } from "./pr
 import { dissolve } from "../../core/transition.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
 import { houseUsables } from "../homes/usables-house.js";
+import { bakeBoxes } from "../interiors/dress.js";
+import { dressHouse, fridgeArt } from "./house-set.js";
 
 const W = 6.2, D = 5.6, WALL = 2.7;
 const KCX = -W, LCX = 0, RCX = W;          // kitchen · living room · Lulu's room (centres)
@@ -77,6 +79,7 @@ function build(rt) {
     const V = rt.data.V = { objs: {}, cache: {}, pick: null, said: 0, buzz: null, light: null, discoT: 0 };
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)));
     const box = (w, h, d, mat, x, y, z) => { const g = rt.own(new THREE.BoxGeometry(w, h, d)); const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = h > 1; rt.add(m); return m; };
+    const shell = [], parts = [];        // (ci/homedress: the plain shell boxes are baked into a few meshes below)
     rt.bounds = { x0: X0 + 0.3, x1: X1 - 0.3, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
@@ -87,39 +90,34 @@ function build(rt) {
     const tiles = M("#ffffff", { map: rt.own(tileTex()) });
     V.wallM = M("#ffffff", { map: wallTex(curOpt("wallpaper").wall), roughness: 0.9 });
     box(W, 0.06, D, tiles, KCX, -0.03, 0);
-    box(W, 0.06, D, wood, LCX, -0.03, 0);
-    box(W, 0.06, D, wood2, RCX, -0.03, 0);
-    box(W, WALL, 0.14, kitchenWall, KCX, WALL / 2, -D / 2 - 0.07);
-    box(W, WALL, 0.14, livingWall, LCX, WALL / 2, -D / 2 - 0.07);
+    shell.push(box(W, 0.06, D, wood, LCX, -0.03, 0));
+    shell.push(box(W, 0.06, D, wood2, RCX, -0.03, 0));
+    shell.push(box(W, WALL, 0.14, kitchenWall, KCX, WALL / 2, -D / 2 - 0.07));
+    shell.push(box(W, WALL, 0.14, livingWall, LCX, WALL / 2, -D / 2 - 0.07));
     box(W, WALL, 0.14, V.wallM, RCX, WALL / 2, -D / 2 - 0.07);
-    for (const cx of [KCX, LCX, RCX]) box(W, 0.12, 0.05, trim, cx, 0.06, -D / 2 + 0.03);
     col("back", X0 - 1, X1 + 1, -D / 2 - 0.4, -D / 2 + 0.12);
-    box(0.14, WALL, D, kitchenWall, X0, WALL / 2, 0);
+    shell.push(box(0.14, WALL, D, kitchenWall, X0, WALL / 2, 0));
     box(0.14, WALL, D, V.wallM, X1, WALL / 2, 0);
     // partitions with a doorway (gap at z ∈ [g0, g1])
     const g0 = -0.1, g1 = 1.3;
     [[X0 + W, kitchenWall, livingWall], [X0 + 2 * W, livingWall, V.wallM]].forEach(([x, mL, mR], i) => {
         for (const [za, zb] of [[-D / 2, g0], [g1, D / 2]]) {
-            box(0.06, WALL, zb - za, mL, x - 0.03, WALL / 2, (za + zb) / 2);
-            box(0.06, WALL, zb - za, mR, x + 0.03, WALL / 2, (za + zb) / 2);
+            parts.push([box(0.06, WALL, zb - za, mL, x - 0.03, WALL / 2, (za + zb) / 2), box(0.06, WALL, zb - za, mR, x + 0.03, WALL / 2, (za + zb) / 2)]);
             col("p" + i + za, x - 0.1, x + 0.1, za, zb);
         }
         box(0.12, 0.3, g1 - g0, trim, x, WALL - 0.15, (g0 + g1) / 2);
     });
     // the front: a low cut-away wall with the front door in the living room
-    box(DOOR_X - 0.62 - X0, 0.5, 0.12, trim, (X0 + DOOR_X - 0.62) / 2, 0.25, D / 2);
-    box(X1 - DOOR_X - 0.62, 0.5, 0.12, trim, (DOOR_X + 0.62 + X1) / 2, 0.25, D / 2);
+    parts.push([box(DOOR_X - 0.62 - X0, 0.5, 0.12, trim, (X0 + DOOR_X - 0.62) / 2, 0.25, D / 2), box(X1 - DOOR_X - 0.62, 0.5, 0.12, trim, (DOOR_X + 0.62 + X1) / 2, 0.25, D / 2)]);
     col("f1", X0 - 1, DOOR_X - 0.62, D / 2 - 0.12, D / 2 + 1);
     col("f2", DOOR_X + 0.62, X1 + 1, D / 2 - 0.12, D / 2 + 1);
     const door = kit("Door"); door.position.set(DOOR_X, 0, D / 2); rt.add(door);
     V.doorM = ownMats(rt, door, ["DoorWood"]).DoorWood || null;
     rt.spots.door = { x: DOOR_X, z: D / 2 - 0.8, ry: Math.PI };
-    // windows (kitchen + living room: dark glass at night)
-    const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    for (const wx of [KCX - 1.6, LCX + 0.9]) {
-        const w = kit("Window"); w.position.set(wx, 1.55, -D / 2); rt.add(w);
-        if (night > 0.4) w.traverse(o => { if (o.isMesh && /Glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set("#1B2440"); rt.own(o.material); } });
-    }
+    // (the windows — the kitchen's over the sink, the living room's with its drapes — are painted with the hour's sky by
+    //  house-set.js; the plain shell boxes bake into a few meshes: the back + floor as one wall, each partition run as one)
+    bakeBoxes(rt, shell, true);
+    for (const pr of parts) bakeBoxes(rt, pr, false);
 
     // ── furniture ──
     // (nothing solid in a doorway, inside the front door or at Dina's door — interiors/clear.js)
@@ -139,30 +137,38 @@ function build(rt) {
         if (!gone) (rt.data.pieces || (rt.data.pieces = [])).push({ name, o, x, z, ry });     // (✋ usables — below)
         return o;
     };
+    /** A piece the dressing draws (house-set.js) — its collider + the usables' record, no kit model. → where it stands */
+    const ghost = (name, x, z, ry = 0, cw = 0, cd = 0) => {
+        const sw = Math.abs(Math.cos(ry)) > 0.5, hw = (sw ? cw : cd) / 2, hd = (sw ? cd : cw) / 2;
+        const f = cw ? fit(zones, x, z, hw, hd, roomLim(x, X0, W, 3, D)) : { x, z };
+        if (!f) return null;
+        if (cw) col(name, f.x - hw, f.x + hw, f.z - hd, f.z + hd);
+        const o = new THREE.Group(); o.position.set(f.x, 0, f.z); o.rotation.y = ry; rt.add(o);
+        (rt.data.pieces || (rt.data.pieces = [])).push({ name, o, x: f.x, z: f.z, ry });
+        return { x: f.x, z: f.z };
+    };
     const bz = -D / 2;
-    // kitchen
-    put("Counter", KCX - 0.35, bz + 0.35, 0, 2.6, 0.66);
-    put("Stove", KCX + 1.4, bz + 0.38, 0, 0.8, 0.7);
-    put("Fridge", KCX + 2.5, bz + 0.4, 0, 0.82, 0.74);
-    put("KitchenTable", KCX - 1.3, 0.9, 0, 1.2, 1.2);
-    put("Chair", KCX - 1.3, 1.75, Math.PI); put("Chair", KCX - 2.15, 0.9, Math.PI / 2);
+    // kitchen (drawn by house-set.js: the counter run, the stove, the fridge, the table + four chairs)
+    ghost("Counter", KCX - 1.6, bz + 0.35, 0, 3.4, 0.66);
+    ghost("Stove", KCX + 1.4, bz + 0.38, 0, 0.8, 0.7);
+    ghost("Fridge", KCX + 2.5, bz + 0.4, 0, 0.82, 0.74);
+    ghost("KitchenTable", KCX - 1.3, 0.9, 0, 1.3, 1.3);
+    const chairs = [[KCX - 1.3, 1.75, Math.PI], [KCX - 2.15, 0.9, Math.PI / 2]];
+    for (const [x, z, ry] of chairs) ghost("Chair", x, z, ry);
     // the kugel on the table (there is ALWAYS kugel)
     const kg = new Kit();
-    kg.box(0.36, 0.1, 0.28, "#E6B055", KCX - 1.3, 0.83, 0.9); kg.box(0.37, 0.025, 0.29, "#B8742E", KCX - 1.3, 0.885, 0.9);
-    kg.box(0.44, 0.03, 0.34, "#ECEFF1", KCX - 1.3, 0.775, 0.9);
+    kg.box(0.36, 0.1, 0.28, "#E6B055", KCX - 1.3, 0.85, 0.9); kg.box(0.37, 0.025, 0.29, "#B8742E", KCX - 1.3, 0.905, 0.9);
+    kg.box(0.44, 0.03, 0.34, "#ECEFF1", KCX - 1.3, 0.795, 0.9);
     rt.add(kg.build("Kugel"));
-    // living room
-    put("Rug", LCX - 0.8, 0.2);
+    // living room (the rug, the photo wall, the window: house-set.js)
     V.couch = put("Couch", LCX - 0.8, bz + 0.75, 0, 2.2, 0.9);
     V.couchM = ownMats(rt, V.couch, ["Fabric", "Cushion"]);
     V.couchPos = V.couch.position.clone();
-    put("CoffeeTable", LCX - 0.8, 0.45, 0, 1.1, 0.6);
-    put("TV", LCX - 2.7, 0.9, Math.PI / 2, 1.4, 0.45);
-    put("FloorLamp", LCX + 0.75, bz + 0.45, 0, 0.3, 0.3);
-    put("Plant", LCX + 2.75, bz + 0.5, 0, 0.4, 0.4);
+    const coffee = put("CoffeeTable", LCX - 0.8, 0.45, 0, 1.1, 0.6).position;
+    put("TV", LCX - 2.7, -0.95, Math.PI / 2, 1.4, 0.45);       // (against the wall, clear of the kitchen doorway)
+    const lamp = put("FloorLamp", LCX + 0.45, bz + 0.42, 0, 0.3, 0.3).position;
+    put("Plant", LCX - 2.72, bz + 0.38, 0, 0.4, 0.4);
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
-    const ph = kit("Picture"); ph.position.set(LCX - 0.8, 1.75, -D / 2); rt.add(ph);
-    const ph2 = kit("Picture"); ph2.position.set(LCX + 2.2, 1.6, -D / 2); ph2.scale.setScalar(0.8); rt.add(ph2);
     // Lulu's room: the nightstand, the shelf unit, the sign
     const fur = new Kit();
     fur.box(0.5, 0.5, 0.4, "#FAFAFA", RCX - 0.6, 0.27, -2.45);
@@ -194,6 +200,11 @@ function build(rt) {
     const low = ctx.gfx ? ctx.gfx.tier === "low" : save3d.settings.quality === "low";
     if (!low) { V.light = new THREE.PointLight("#FFE6C7", 4, 7, 1.6); V.light.position.set(RCX + 0.4, 2.3, 0.2); rt.add(V.light); rt.lightsList.push(V.light); }
 
+    // ── set dressing (ci/homedress): the kitchen's cabinets + fridge + table, the living room's photo wall, drapes,
+    //    breakfront, bookcase, the trim everywhere (house-set.js) ──
+    V.dinaSeat = { x: LCX - 1.6, z: -0.95 };
+    try { V.dress = dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
+
     // ── the way Ima keeps it (every slot's own first option — nobody decorates Ima's house) ──
     for (const s of SLOTS) if (s.where === "inside" || s.id === "door") show(s.id, s.opts[0].id);
     // ── her boxes + the move-out hints (moveout.js) ──
@@ -205,12 +216,12 @@ function build(rt) {
 
     // ── people: Ima at the stove ──
     try {
-        rt.person("ima", "imaPerson", { x: KCX + 1.2, z: -1.05, ry: 0.3 }, { name: "Ima", pose: {} });
+        rt.person("ima", "imaPerson", { x: KCX + 0.9, z: -1.62, ry: Math.PI * 0.62 }, { name: "Ima", pose: {}, post: imaLife });
         rt.hot({ id: "ima", who: "ima", track: true, r: 1.6, label: "💬 Talk to Ima", action: talkIma });
     } catch (e) { console.warn("[decor] ima", e); }
     // …and Dina in the living room, watching TV from the floor (two or three lines, no rewards)
     try {
-        rt.person("dina", "dinaPerson", { x: LCX - 1.9, z: 1.15, ry: -Math.PI / 2 }, { name: "Dina", pose: {} });
+        rt.person("dina", "dinaPerson", { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -Math.PI / 2 }, { name: "Dina", pose: { sit: true }, y: -0.12, post: dinaLife });
         rt.hot({ id: "dina", who: "dina", track: true, r: 1.5, label: "💬 Talk to Dina", action: talkDina });
     } catch (e) { console.warn("[decor] dina", e); }
 
@@ -221,8 +232,20 @@ function build(rt) {
     //  (after the people + the room's own ✋: a usable's spot steps around Ima at the stove — ci/housefix)
     if (ctx.enabled("usables")) try {
         rt.data.usablesAvoidPeople = true;
-        houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: null, surf: { sink: { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
+        const dz = V.dress || {};
+        houseUsables(rt, { pieces: rt.data.pieces || [], mode: "guest", res: [], lamp: null, phone: dz.phone || null, surf: { sink: dz.sink || { x: KCX + 0.45, z: bz + 0.35 } }, scene: null }, { D, noise: () => { }, distract: () => 0 });
     } catch (e) { console.error("[decor] usables", e); }
+    // the fridge's door carries the collage (magnets, drawings, the week) + moveout's flyer / calendar, so they swing with it;
+    // the TV is on (Dina's watching)
+    try {
+        const U = rt.data.usables || [], fr = U.find(u => u.id === "fridge"), tv = U.find(u => u.id === "tv");
+        if (fr && fr.part && V.dress) {
+            fridgeArt(rt, THREE, fr.part, V.dress.fridgeRect);
+            fr.part.updateMatrixWorld(true);
+            for (const p of (rt.data.MO ? rt.data.MO.props : [])) if (Math.abs(p.position.z - (bz + 0.79)) < 0.05 && p.position.x > KCX + 2.05) { p.position.z = bz + 0.84; fr.part.attach(p); }
+        }
+        if (tv && tv.onUse && tv.state === 0) { tv.state = 1; tv.onUse(rt, tv, 1, true); }
+    } catch (e) { console.error("[decor] fridge / tv", e); }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(DOOR_X, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
@@ -234,6 +257,29 @@ function build(rt) {
         // (one line from Ima per visit: the move-out stage's, else her usual)
         if (ima) rt.bubble(said || pick(LINES.ima), ima.p.obj, 3.2);
     });
+}
+
+// ── life (ci/homedress): nobody stands like a post ──
+/** Ima at the stove: stirring THE pot, a taste now and then; when Lulu walks into the kitchen she turns to her with a wave
+ *  (once per walk-in), then back to the pot. While they talk the engine turns her to Lulu (leave her be). */
+function imaLife(p, dt, t, rt) {
+    const q = rt.byId.ima, L = rt.lulu && rt.lulu.obj.position;
+    if (!q || !L || rt.disposed) return;
+    if ((rt.talker === q && ctx.dialogOpen) || (rt.active && rt.active.who === "ima")) return;
+    const S = q.life || (q.life = { greet: 0, inK: false, next: 1.5 });
+    const inK = L.x < -3.15, near = inK && Math.hypot(L.x - p.obj.position.x, L.z - p.obj.position.z) < 4.2;
+    if (near && !S.inK) { S.greet = 2.6; p.act("wave"); }
+    S.inK = near;
+    if (S.greet > 0) { S.greet -= dt; p.face(L.x, L.z, dt, 5); return; }
+    p.face(KCX + 1.75, -2.15, dt, 2.5);                   // (side-on at the stove: the pot, and her face to the room)
+    if ((S.next -= dt) <= 0 && !p.acting) { S.next = 2.6 + Math.random() * 2.4; p.act(Math.random() < 0.72 ? "stir" : "sniff"); }
+}
+/** Dina on her pouf in front of the TV: giggles at it, now and then a look back at her sister. */
+function dinaLife(p, dt, t, rt) {
+    const q = rt.byId.dina;
+    if (!q || rt.disposed || (rt.talker === q && ctx.dialogOpen)) return;
+    const S = q.life || (q.life = { next: 3 });
+    if ((S.next -= dt) <= 0 && !p.acting) { S.next = 5 + Math.random() * 6; p.act(Math.random() < 0.6 ? "laugh" : "clap"); }
 }
 
 function curOpt(slot) { const s = slotById(slot); return optOf(s, API ? API.placed(slot) : s.opts[0].id) || s.opts[0]; }
@@ -301,6 +347,12 @@ function tick(rt, dt) {
     const V = rt.data.V;
     if (!V) return;
     for (const k of ["lamp"]) animate(V.objs[k], rt.t, dt);
+    // THE pot steams (low flame since Friday)
+    const pot = V.dress && V.dress.pot;
+    if (pot && rt.particles && (V.steamT = (V.steamT || 0) - dt) <= 0) {
+        V.steamT = 0.16 + Math.random() * 0.12;
+        rt.particles.emit(pot.x + (Math.random() - 0.5) * 0.12, pot.y, pot.z + (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.06, 0.26 + Math.random() * 0.1, 0.015, 0.028 + Math.random() * 0.022, 1.2 + Math.random() * 0.5, "#F4F1EC", -0.1);
+    }
     if (V.buzz && V.couch) {
         V.couch.position.set(V.couchPos.x + Math.sin(rt.t * 61) * 0.006, 0, V.couchPos.z + Math.cos(rt.t * 47) * 0.006);
     }
