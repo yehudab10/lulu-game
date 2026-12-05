@@ -242,8 +242,8 @@ const ROLE_RX = [
 const CALM_ROOMS = /^(shul|yeshiva)/i;
 function roleFor(id, key, pose, name) {
     if (pose && pose.sleep) return "sleep";
-    if (pose && pose.sit) return /asleep|sleep|snor/i.test(String(id)) ? "sleep" : "seat";
     const s = String(id) + " " + String(key) + " " + String(name || "");
+    if (pose && pose.sit) return /asleep|sleep|snor/i.test(String(id)) ? "sleep" : /desk|recept|secretar|clerk|teller|cashier/i.test(String(id)) ? "clerk" : "seat";
     for (const [rx, r] of ROLE_RX) if (rx.test(s)) return r;
     return null;
 }
