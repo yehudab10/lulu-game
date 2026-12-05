@@ -25,6 +25,17 @@ drew its people the old way, part by part (~16 draws a person); LOW's budget was
 GPU memory after rounds 3 → 5 (4 rooms a round): main geometries 386 → 464, textures 166 → 266, programs 65 → 71;
 now 310 → 311, textures 25 → 25, programs 58 → 58.
 
+## Round 2 — outside rooms (landed after the first)
+Towns + the highway, MEDIUM, a fixed spot by the precinct, Midwood → Lakewood → Midwood → Lakewood → Midwood in one page:
+- a town costs the same on its 3rd visit as its 1st (Midwood 204 → 208 → 198 draws; Lakewood 273 → 268) — no repeat-visit bug;
+- but the SAME budget leak outdoors: a town's people spawn the frame the last town's are put away, found the budget full of
+  them and fell back to per-part people for good (fallback count 0 → 16 → 25 → 35 → 43). Now people out of every drawn scene
+  leave the budget (at once when the budget is read, ~1 s otherwise; back the moment they're updated in a scene): 0 all the
+  way, Lakewood 273 → 256–267 draws.
+- LOW vs MEDIUM from a fresh page each: LOW is never above MEDIUM outdoors (Midwood 196 vs 204, Lakewood 271 vs 273, the
+  highway 308 vs 308 with identical triangles) — but it saves almost nothing: worth a look at what LOW's `draw: 0.65` and
+  `lod: 40` actually cull (the highway's tris are identical on both — the draw distance may not reach what's on screen).
+
 ## Left / noticed (not fixed here)
 - LOW is only ~2–3 draws under MEDIUM in a room: the shadow pass isn't counted in `renderer.info` and the rooms' main pass is
   nearly the same on both levels. Her own skinned Lulu is 11 draws (one per material of `lulu_rig`) on every level — merging
