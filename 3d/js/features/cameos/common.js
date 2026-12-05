@@ -1,6 +1,7 @@
 // features/cameos — shared helpers: spawn timers (port of 2D 01b-spawn-tuning),
 // in-world speech bubbles, roadside spot finding, captions / chips / fades,
 // a tiny WebAudio synth for the cameo stings, and wallet helpers.
+import { iconize } from "../../core/icons.js";
 import { stage } from "../../core/showit.js";
 import * as THREE from "three";
 import { ctx, css, emit, rand } from "../../core/ctx.js";
@@ -230,7 +231,8 @@ css("cameos", `
 #cameosCap .cap { background: rgba(43,27,46,.84); color: #fff; border-radius: 18px; padding: 9px 18px; font-weight: 700; font-size: 18px;
   text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2); animation: camPop .3s ease-out; }
 #cameosCap .cap.gold { color: #FFE082; } #cameosCap .cap.pink { color: #FFC1E0; } #cameosCap .cap.mint { color: #B2DFDB; }
-#cameosCap .cap.big { font-size: 30px; padding: 12px 26px; }
+#cameosCap .cap.big { font-size: 30px; padding: 12px 26px; border: 2px solid #E0B23A; }
+#cameosCap .cap .ic { width: 1.1em; height: 1.1em; vertical-align: -0.18em; }      /* (ci/artpass2: one framed plaque with a drawn icon, like law's) */
 #cameosChips { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); z-index: 31;
   display: flex; flex-direction: column; gap: 8px; align-items: flex-start; pointer-events: none; }
 #cameosChips .hud-chip { font-size: 15px; }
@@ -262,7 +264,7 @@ export function caption(html, cls = "", ms = 0) {
     if (!html) { e.innerHTML = ""; return null; }
     const d = document.createElement("div");
     d.className = "cap " + cls;
-    d.innerHTML = html;
+    d.innerHTML = iconize(html);
     e.appendChild(d);
     while (e.children.length > 3) e.firstChild.remove();
     if (ms > 0) capTimers.push(setTimeout(() => d.remove(), ms));
