@@ -43,6 +43,48 @@ module.exports = {
     t.check(`the town's merged clusters carry the facade (${st.fac}/${st.solid}) + window (${st.win}/${st.glow}) attributes, the looks are patched`,
       SHOTS === "before" || (TIER === "low" ? st.fac === 0 && st.win === 0 : st.fac >= st.solid * 0.25 && st.win >= 1 && st.patched), JSON.stringify(st));
 
+    // ── 🛣️ the highway's roadside houses (merge.js): noon, night (lit windows), snow ──
+    const highway = async () => {
+      if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.debug.getIn() || ctx.foot.end("test"), true)`); await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "in the car", 15000); }
+      if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("quiet"), true)`); await t.frames(5); }
+      // a house the highway built: its chunk + spot
+      await t.frames(30);
+      const hh = await g(`(() => { const W = ctx.world; let best = null; for (const c of W.chunks.values()) for (const h of (c.houses || [])) if (!best || Math.abs(h.s - ctx.car.s) < Math.abs(best.s - ctx.car.s)) best = h;
+        return best ? { s: best.s, d: best.d } : null; })()`);
+      if (!hh) { console.log("   (no highway house in the built chunks)"); return; }
+      const facesP = await g(`(() => { const r = ctx.world.road, side = ${hh.d} > 0 ? 1 : -1, p = r.point(${hh.s} - 22, side * 2.0, {}), q = r.point(${hh.s} + 4, ${hh.d} * 0.75, {});
+        return { x: p.x, z: p.z, yaw: Math.atan2(q.x - p.x, q.z - p.z) }; })()`);
+      t.check("the highway house carries the facade attribute (merge.js)", SHOTS === "before" || TIER === "low" || await g(`(() => { let n = 0; for (const c of ctx.world.chunks.values()) c.group && c.group.traverse(o => { if (o.isMesh && o.geometry.attributes.facade) n++; }); return n > 0; })()`));
+      for (const [h, w] of [["noon", "clear"], ["night", "clear"], ["noon", "snow"]]) {
+        await g(`(ctx.atmos.debug.weather("${w}", ${w === "snow" ? 1 : 0}, true), ctx.atmos.debug.time("${h}"), ctx.car.place(${facesP.x}, ${facesP.z}, ${facesP.yaw}), ctx.car.vx = ctx.car.vz = 0, ctx.car.speed = 0, ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`);
+        await t.frames(w === "snow" ? 120 : 30);
+        await g(hush);
+        await shot(`highway${TIER === "low" ? "-low" : ""}-${w === "snow" ? "snow" : h}`);
+      }
+      await g(`(ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), true)`);
+      // a rest area's shop + Gas 'n' Go's mart (the same hook, other builders)
+      const look2 = async (x, z, tx, tz) => { await g(`(ctx.car.place(${x}, ${z}, ${Math.atan2(tx - x, tz - z)}), ctx.car.vx = ctx.car.vz = 0, ctx.car.speed = 0, ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); };
+      const R = await g(`ctx.exits && ctx.exits.debug.restAhead ? ctx.exits.debug.restAhead(400) : null`);
+      if (R != null) {
+        await t.frames(60);
+        const b = await g(`(() => { const P = ctx.exits.debug.LY.PROPS.find(p => p.key === "exits_building"); const i = ctx.exits.debug.RS.list.findIndex(o => Math.abs(o.s - ${R}) < 1); if (!P || i < 0) return null;
+          const a = ctx.exits.debug.pt(i, P.u, P.d), c = ctx.exits.debug.pt(i, P.u - 26, P.d * 0.55); return { a, c }; })()`);
+        if (b) { await look2(b.c.x, b.c.z, b.a.x, b.a.z); await t.frames(40); await g(hush); await shot("restarea-noon"); }
+        else console.log("   (no rest-area building found)");
+      }
+      const gs = await g(`(() => { const a = ctx.places.at("gas") || []; return a.length ? a.reduce((x, y) => Math.abs(y - ctx.car.s) < Math.abs(x - ctx.car.s) ? y : x) : null; })()`);
+      if (gs != null) {
+        const p0 = await g(`(() => { const r = ctx.world.road, p = r.point(${gs} - 30, 2.0, {}); return { x: p.x, z: p.z }; })()`);
+        await look2(p0.x, p0.z, p0.x, p0.z + 1);
+        for (let k = 0; k < 20 && !(await g(`ctx.places.live("gas").length > 0`)); k++) await t.frames(30);
+        const sp = await g(`ctx.places.live("gas")[0] || null`);
+        if (sp) { const q = await g(`(() => { const r = ctx.world.road, side = 1, p = r.point(${sp.s} - 26, 3.0, {}); return { x: p.x, z: p.z }; })()`);
+          await look2(q.x, q.z, sp.x, sp.z); await t.frames(40); await g(hush); await shot("gas-noon"); }
+        else console.log("   (Gas 'n' Go not built)");
+      }
+    };
+    if (process.env.FACADE_ONLY === "hwy") { await highway(); return; }
+
     // ── views: on foot at a spot facing a yaw (world), or in the car on a street ──
     const footAt = (x, z, yaw) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos);
       F.lulu.obj.rotation.y = ${yaw}; F.camYaw = ${yaw}; if (ctx.cam) { if (ctx.cam.free) ctx.cam.free.yaw = ${yaw}; ctx.cam.snap && ctx.cam.snap(); } return true; })()`);
@@ -55,6 +97,11 @@ module.exports = {
 
     // 1. Lulu's home street (the PLAY start), then looking down E 34th St at the neighbours
     views.push({ where: "home", foot: at0, hours });
+    // 1b. her open garage (the get-in camera looks straight into it): on the driveway, facing the house
+    const gar = await t.L(`import("./js/features/world/home.js").then(m => { const H = m.home, p = H.park, h = H.house; if (!p || !h) return null;
+      const dx = h.position.x - p.x, dz = h.position.z - p.z, L = Math.hypot(dx, dz) || 1; const x = p.x - dx / L * 4.5, z = p.z - dz / L * 4.5;
+      return { x, z, yaw: Math.atan2(p.x - x, p.z - z) }; })`);
+    if (gar) views.push({ where: "garage", foot: gar, hours: SHOTS ? ["noon", "night"] : ["noon"] });
     views.push({ where: "homestreet", foot: await look("E 34th St", 150, -9.5, 190, -13), hours });
     // 2. Avenue M's shops, on foot (the sidewalk, looking along the fronts) + 3. Avenue J from the car
     views.push({ where: "avem-foot", foot: await look("Avenue M", 60, 9.5, 90, 12), hours });
@@ -62,6 +109,7 @@ module.exports = {
     // 4. a long street from the car (far houses down E 8th St: shimmer?)
     views.push({ where: "longstreet-car", car: await look("E 8th St", -150, 2.2, 0, 2.2), hours: ["noon"] });
 
+    if (process.env.FACADE_ONLY === "garage") views.splice(0, views.length, ...views.filter(v => v.where === "garage"));
     const out = {};
     const runViews = async list => { for (const v of list) {
       if (!v.foot && !v.car) { console.log("   (no view " + v.where + ")"); continue; }
@@ -82,6 +130,7 @@ module.exports = {
     } };
     await runViews(views);
 
+    if (process.env.FACADE_ONLY === "garage") return;
     // 5. Lakewood: a residential street on foot
     if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.debug.getIn() || ctx.foot.end("test"), true)`); await t.until(`__lulu3d.state === "playing"`, "in the car", 15000); }
     await g(`(ctx.town.leave("quiet"), true)`); await t.frames(3);
@@ -95,5 +144,6 @@ module.exports = {
       }
     }
     console.log("   FACADES draws/tris " + TIER + " " + JSON.stringify(out));
+    await highway();
   },
 };
