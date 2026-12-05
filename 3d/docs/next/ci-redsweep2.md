@@ -1,13 +1,10 @@
 # ci/redsweep2 — a list of small fixes (coordinator brief 2026-12-05)
 
 ## Left (≤ 10 lines)
-- 1 impoundfix: DONE (test only) — c. "impoundfix: the TEST was stale"
-- 2 roll: NOT EDITED (ci/roll2 active) — findings below
-- 3 sweeproad3: passed 1× locally (886 s), see below
-- 4 qa15 / playershopsworld / midwood timing: todo
-- 5 community: todo
-- 6 Shmerel's van collider · 7 Kugel · 8 dance prompt: edited, testing
-- 9 shared-rooms audit: todo (last)
+- landed batch 1: impoundfix, qa15, midwood, foot dance, community (fleet pull-out), places, exits sign scan, shul walkers
+- dropped (main has them): Shmerel's van, Kugel
+- roll: NOT EDITED (ci/roll2 active) — findings below
+- todo: impoundfix 0/6 careful (GAME or TEST?), earncalm, earnrate, towntraffic2, playershopsworld reload, partyworld cruisers, exits knish (diagnostic added), qaweekend coins (diagnostic added), sweeproad3 (not reproduced), friends pass
 
 ## 2. roll — findings (not edited: `ci/roll2` committed 00:06 UTC)
 Failing: "the keyboard's C rolls too" + "…right beside him he notices anyway" (scripts/tests3d/roll.js ~l.184).
