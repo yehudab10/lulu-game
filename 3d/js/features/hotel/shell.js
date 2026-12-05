@@ -66,7 +66,7 @@ export function roofAt(x, z) {
     return roofY(u, (z - f) / (b - f)) - 0.35;
 }
 function roofGeometry() {
-    const NU = Q.far ? 26 : 36, NT = Q.far ? 9 : 14, TH = 0.35, pos = [], idx = [];
+    const NU = Q.far ? 20 : 36, NT = Q.far ? 7 : 14, TH = 0.35, pos = [], idx = [];
     const vid = (i, j, s) => s * (NU + 1) * (NT + 1) + j * (NU + 1) + i;
     for (let s = 0; s < 2; s++) for (let j = 0; j <= NT; j++) for (let i = 0; i <= NU; i++) {
         const u = -1 + 2 * i / NU, t = j / NT, f = roofFront(u), b = roofBack(u);
@@ -100,7 +100,7 @@ function roofGeometry() {
 export const glassZ = x => HEAD.glassZ - 1.2 * (1 - (x / 18) ** 2);       // (bows out at the middle)
 const LEAN = 2.2;
 function glassFront(G, S) {
-    const N = Q.far ? 14 : 24, pos = [], col = [];
+    const N = Q.far ? 12 : 24, pos = [], col = [];
     const pts = [];
     for (let i = 0; i <= N; i++) {
         const x = -18 + 36 * i / N, z = glassZ(x), top = Math.max(4, roofAt(x, z - LEAN) - 0.1);
