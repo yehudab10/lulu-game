@@ -39,7 +39,7 @@ The instanced crowds (`idleAt`) are untouched.
 ## Numbers (bank, MEDIUM, software WebGL)
 - draws: 55 → 55 (the layer is arithmetic only); skinned-people budget stable over 5 visits.
 - CPU: ~0.6 µs more per person per frame (main 3.8 µs with the layer on → 4.5 µs; a 13-person casino ≈ 8 µs a frame).
-- stillest person per room, degrees in a second, main → now: bank 2.9 → 7.7 · casino 2.7 → 17 · pizza 2.7 → 30 ·
+- stillest person per room, degrees in a second, main → now: bank 2.9 → 7.7 · casino 2.7 → 10 (seated slot players) · pizza 2.7 → 30 ·
   city hall 2.7 → 14.5 · hotel lobby 4.3 → 58 · courthouse 2.8 → 25.8.
 
 ## Pictures
