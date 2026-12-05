@@ -386,17 +386,19 @@ export class Bubbles {
             const groups = [[hudCorners(), 30], [mine, 8], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
-            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); } return c; };      // (any HUD overlap at all: out)
+            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); }
+                // (rule 1, before everything: the whole bubble on screen — a speaker high in the frame never pushes it off the top)
+                if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) c += 1000;
+                return c; };      // (any HUD overlap at all: out)
             // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
             let best = { dx: baseX, dy: base, cost: cost(cx + baseX, cy + base) };
-            if (best.cost > 0.05) {
+            {      // (always searched: the start spot may break rule 1)
                 // (beside him when there's no room above: a full bubble-width over, the tail still at his shoulder)
                 const side = mine.length ? (halfW + (mine[0].x1 - mine[0].x0) / 2) / Math.max(1e-6, mx) : 0;
                 const fxs = side ? [0, -0.5, 0.5, -1, 1, -side, side] : [0, -0.5, 0.5, -1, 1];
                 for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of fxs) {
                     const dx = baseX + fx * mx, dy = base + fy * halfH * 2, ax = cx + dx, ay = cy + dy;
-                    if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) continue;
                     const c = cost(ax, ay) + Math.min(1, Math.abs(fx)) * 0.25 + (Math.abs(fx) > 1 ? 2 : 0) + Math.abs(fy) * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };
                 }
