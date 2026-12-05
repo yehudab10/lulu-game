@@ -1,4 +1,7 @@
 // features/hotel/data.js — 🛎️ THE TKA HOTEL by JFK: every name, number and line (roadmap 48 b).
+import { icon } from "../../core/icons.js";
+/** A ✋ prompt's drawn icon + its words (core/icons.js; the prompts are HTML). */
+export const ic = (name, text) => `${icon(name)} ${text}`;
 //
 // A parody of the 1962 jet-age flight-centre hotel at JFK (the owner, 2026-12-04: "the perfect idea for a hotel… Parody
 // somewhat. But try to mimic it as close as possible… a real actual place and look similar"). Its OWN parody name and
@@ -46,8 +49,8 @@ export const LINES = {
         "In 1962 a man ordered a Shirley Temple and tipped me a whole kugel. Best night of my life.",
         "Two Cokes for the couple by the window? They've been on the same Coke since six.",
     ],
-    board: ["*clack-clack-clack* …it's so satisfying.", "BUBBE'S HOUSE: DELAYED. …accurate.", "Who flies to CHELM? …actually, don't answer.", "I could watch this board all day. I might."],
-    lounge: ["*sinks into the red* …I live here now.", "This carpet is the reddest thing I've ever sat on.", "Sunken lounge. Sunken Lulu."],
+    board: ["Clack-clack-clack… it's so satisfying.", "BUBBE'S HOUSE: DELAYED. …accurate.", "Who flies to CHELM? …actually, don't answer.", "I could watch this board all day. I might."],
+    lounge: ["…I live here now.", "This carpet is the reddest thing I've ever sat on.", "Sunken lounge. Sunken Lulu."],
     tube: ["A red tube. To the rooms. Like a time machine with carpet.", "The rooms are up the tube — I need a key from the desk first."],
 };
 
@@ -55,15 +58,15 @@ export const LINES = {
  *  a shadchan on the phone for a report, someone's mother two sofas away. A date's lines play in order on the shared
  *  clock (every player in the lounge hears the same date). */
 export const DATES = [
-    { him: "So… what are you looking for?", her: "Someone… who's looking. For things.", beat: "*sips Coke*" },
-    { him: "Do you have siblings?", her: "Nine. You?", beat: "*long silence*" },
-    { him: "What do you do in your free time?", her: "I… go on dates in hotel lobbies.", beat: "*both sip Coke*" },
-    { him: "This is a very nice lobby.", her: "Very swoopy.", beat: "*the board flips. They both watch it, relieved.*" },
-    { him: "So… what are you looking for?", her: "…You asked that.", beat: "*he asks for another Coke*" },
-    { him: "My mother says you're very… balanced.", her: "Your mother is sitting RIGHT there.", beat: "*a lady two sofas away hides behind a menu*" },
+    { him: "So… what are you looking for?", her: "Someone… who's looking. For things." },
+    { him: "Do you have siblings?", her: "Nine. You?" },
+    { him: "What do you do in your free time?", her: "I… go on dates in hotel lobbies." },
+    { him: "This is a very nice lobby.", her: "Very swoopy." },
+    { him: "So… what are you looking for?", her: "…You asked that." },
+    { him: "My mother says you're very… balanced.", her: "Your mother is sitting RIGHT there." },
 ];
-export const SHADCHAN = ["*phone buzzes* …the shadchan wants a report. Already.", "\"Nu? Nu? NU?\" — the shadchan, from his pocket.", "*texts under the table* 'it's going ok i think he likes seltzer'"];
-export const MOTHER = ["*peers over the menu*", "*whispers* he's sitting up straight. Good.", "*pretends to read the menu upside down*"];
+export const SHADCHAN = ["The shadchan wants a report. Already.", "\"Nu? Nu? NU?\" — the shadchan, from his pocket.", "'it's going ok i think he likes seltzer'"];
+export const MOTHER = ["Hm.", "He's sitting up straight. Good.", "Such a nice menu."];
 
 /** 🛏️ Stays (a coin sink): a room for the night, the suite; checkout at noon the next real day. */
 export const STAY = { room: 180, suite: 600, checkoutHour: 12, rooms: [101, 214, 307, 342, 418, 512], suiteNo: 1962, roomService: 3 };
@@ -75,47 +78,47 @@ Object.assign(LINES, {
     key: (room, suite) => `${suite ? "The Saarinen Suite" : `Room ${room}`} — here's your key. A real key! On a big plastic thing so you don't take it home. You'll take it home.`,
     checkedOut: "All checked out! Come back soon — the board will miss you.",
     poor: "Ah — the wallet says 'not tonight'. The lounge is free, though. Sink in!",
-    room: ["*flops on the bed* …I'm never leaving.", "A ROTARY PHONE. I have so many questions.", "The view! Planes everywhere and not a single sound."],
-    robe: ["*in the robe* …I am a woman of leisure now.", "This robe is softer than my whole life.", "Robe on. Don't talk to me, I'm on vacation."],
-    robeOff: ["Fine. Back to being a regular person.", "*hangs it up gently* …see you tonight, robe."],
-    view: ["*a jet lifts off without a sound* …it's like watching TV on mute.", "That's a Kugel Air. They're always a little late. Like me.", "If I squint, the runway lights look like a menorah."],
-    sleep: ["*yawns* …wake me when it's morning.", "Goodnight, planes. Goodnight, rotary phone."],
-    morning: ["*stretches* Good MORNING, JFK!", "I slept like a kugel. Dense. Wonderful."],
+    room: ["…I'm never leaving.", "A ROTARY PHONE. I have so many questions.", "The view! Planes everywhere and not a single sound."],
+    robe: ["I am a woman of leisure now.", "This robe is softer than my whole life.", "Robe on. Don't talk to me, I'm on vacation."],
+    robeOff: ["Fine. Back to being a regular person.", "See you tonight, robe."],
+    view: ["It's like watching TV on mute.", "That's a Kugel Air. They're always a little late. Like me.", "If I squint, the runway lights look like a menorah."],
+    sleep: ["Wake me when it's morning.", "Goodnight, planes. Goodnight, rotary phone."],
+    morning: ["Good MORNING, JFK!", "I slept like a kugel. Dense. Wonderful."],
     rsMenu: "Room service, this is Manny! What can I bring you?",
-    rsDone: "Room service! *knocks* …it's on the cart, enjoy!",
+    rsDone: "Room service! It's on the cart, enjoy!",
     checkout: ["Good morning, JFK! Back to real life.", "Checked out. My robe misses me already.", "Okay. Real world. I can do this."],
     rsMax: "Manny says the kitchen's taking a nap. Like you should.",
 });
 export const ROOM_SERVICE = [
-    ["Order pancakes", "*a tower of pancakes* …this is architecture."],
-    ["Order the kugel club", "*kugel, in a sandwich* …who THOUGHT of this. Bless them."],
-    ["Order a sundae", "*the sparkler fizzles* …best. day. ever."],
-    ["Order lemonade", "*sips* …it tastes like a 1962 summer."],
+    ["Order pancakes", "This is architecture."],
+    ["Order the kugel club", "Kugel. In a sandwich. Who THOUGHT of this?"],
+    ["Order a sundae", "Best. Day. Ever."],
+    ["Order lemonade", "It tastes like a 1962 summer."],
 ];
 export const BELLHOP = { name: "Manny (room service)", colors: { Shirt: "#C62828", Top: "#C62828", Pants: "#1A237E", Bottom: "#1A237E", Hair: "#212121" } };
 
 /** 🏊 The rooftop pool. */
 export const ATTENDANT = { name: "Ziggy (the pool)", colors: { Shirt: "#FFF8E1", Top: "#FFF8E1", Pants: "#C62828", Bottom: "#C62828", Hair: "#5D4037" } };
 export const POOL_LINES = {
-    arrive: ["A POOL. On the ROOF. Over the RUNWAY.", "Okay, this is the best place in New York.", "*sunglasses on* …I'm a different person up here."],
-    swim: ["*splash* …it's WARM!", "*floats* …a plane is taking off over my toes.", "*swims a length* …I'm basically an Olympian."],
+    arrive: ["A POOL. On the ROOF. Over the RUNWAY.", "Okay, this is the best place in New York.", "I'm a different person up here."],
+    swim: ["It's WARM!", "A plane is taking off over my toes.", "I'm basically an Olympian."],
     towel: ["Towel? Free. Everything up here is free except the view. The view's also free.", "Fresh towels, folded in 1962. We don't rush.", "Sunscreen's on the cart. You'll want it — the sun up here has priority boarding."],
-    view: ["*a jet roars off the runway* …it's waving at me. I'm sure.", "That one's going to Florida. You can tell by how relaxed it looks.", "Runway 4½-Left. I made that up. It sounds right."],
+    view: ["It's waving at me. I'm sure.", "That one's going to Florida. You can tell by how relaxed it looks.", "Runway 4½-Left. I made that up. It sounds right."],
 };
 /** 👰 The wedding photo shoot + 🧳 the tourists + ✈️ the flight crew in the lobby. */
 export const SHOOT = { name: "The photographer", lines: ["Okay, chosson — look at her like she just said the kugel is ready. PERFECT.", "Kallah, chin up — no, the OTHER up.", "Everyone freeze. The board is flipping behind you. MAGIC.", "One more! …one more. …last one. …okay one more."] };
-export const TOURISTS = ["*takes a photo of the ceiling* …honey, the CEILING.", "Excuse me, is this the airport or a museum? …Both? Wow.", "*selfie with the board* BUBBE'S HOUSE: DELAYED. Classic."];
-export const CREW = ["Welcome aboard the TKA! Seatbacks upright, kugel trays stowed.", "*fixes her pillbox hat* …it's 1962 forever in here, hon.", "We flew to CHELM once. Never again."];
+export const TOURISTS = ["Honey, the CEILING.", "Excuse me, is this the airport or a museum? …Both? Wow.", "BUBBE'S HOUSE: DELAYED. Classic."];
+export const CREW = ["Welcome aboard the TKA! Seatbacks upright, kugel trays stowed.", "It's 1962 forever in here, hon.", "We flew to CHELM once. Never again."];
 
 /** ✈️ The Kugelstellation lounge (the plane on the plaza): soft drinks only. */
 export const PLANE_BAR = {
     name: "Lou (the plane's bar)", colors: { Shirt: "#FFF8E1", Top: "#FFF8E1", Pants: "#C62828", Bottom: "#C62828", Hair: "#BDBDBD" },
-    menu: [["Order an egg cream", 3, "*slurp* …no egg, no cream. It's a miracle."], ["Order a Shirley Temple", 3, "*three cherries* …Lou, you get me."], ["Order a seltzer", 2, "*FSSST* …it went up my nose. Worth it."]],
+    menu: [["Order an egg cream", 3, "No egg, no cream. It's a miracle."], ["Order a Shirley Temple", 3, "Three cherries. Lou, you get me."], ["Order a seltzer", 2, "It went up my nose. Worth it."]],
 };
 export const PLANE_LINES = {
     lou: ["Welcome aboard! We don't go anywhere. That's the best part.", "This plane flew to Miami four hundred times. Now it just serves egg creams. Retirement, baby.", "Cocktail lounge, sure. Today's cocktail is seltzer with ambition."],
-    cockpit: ["*locked* …'NO PASSENGERS'. Rude, but fair.", "*knocks* …a voice: 'We are cruising at zero feet.'", "I bet there's a kugel in there. A pilot's kugel."],
-    tourist: ["*click* …honey, the WINDOWS are round!", "It's like flying in 1960, minus the smoking. Thank goodness.", "*whispers* is the plane… on? No? Okay good."],
+    cockpit: ["'NO PASSENGERS'. Rude, but fair.", "'We are cruising at zero feet,' says the door.", "I bet there's a kugel in there. A pilot's kugel."],
+    tourist: ["Honey, the WINDOWS are round!", "It's like flying in 1960, minus the smoking. Thank goodness.", "Is the plane… on? No? Okay good."],
     stairs: "BOARD THE KUGELSTELLATION",
 };
 
@@ -140,7 +143,7 @@ export const CAST = {
             [["him", "freeze"], ["her", "freeze"], ["him", "nod", "Three vorts this week."], ["her", "sip", "I'm so tired."], ["both", "laugh"]],
         ] },
         { him: "Shmuli", her: "Esty", top: ["#FAFAFA", "#1A237E"], hair: ["#212121", "#212121"], stages: [
-            [["both", "phone"], ["him", "watch"], ["her", "nod", "So nice to meet you."], ["him", "nod", "So nice."], ["both", "phone"], ["her", "phone", "*texts: it's a no*"], ["him", "phone", "*texts: it's a no*"]],
+            [["both", "phone"], ["him", "watch"], ["her", "nod", "So nice to meet you."], ["him", "nod", "So nice."], ["both", "phone"], ["her", "phone", "…"], ["him", "phone", "…"]],
             [["her", "nod", "Didn't we go out in 2024?"], ["him", "freeze"], ["him", "nod", "…The Marriott."], ["both", "laugh"], ["both", "sip"]],
             [["him", "peek", "Dovid and Rivky are here."], ["her", "away", "Don't look."], ["both", "sip"], ["him", "peek"]],
             [["her", "lean", "I have a cousin for you."], ["him", "lean", "I have a cousin for YOU."], ["both", "phone"], ["both", "laugh"]],
@@ -175,9 +178,9 @@ export const PARK = {
     ],
     lines: {
         valetHi: ["Valet? Twenty-five. The tip's included. The other tip isn't.", "Leave it running, I'll take it from here. Nice car. Is it… pink?"],
-        valetTake: "*the valet peels off toward the lot at a dignified 4 mph*",
-        valetBack: ["*screech* …here she is. I only drove her a LITTLE.", "Your car, madam. I adjusted the seat. And the radio. And the mirrors."],
-        selfPaid: "*the machine prints a ticket the length of a scarf*",
+        valetTake: "Back in a jiffy, madam.",
+        valetBack: ["Here she is. I only drove her a LITTLE.", "Your car, madam. I adjusted the seat. And the radio. And the mirrors."],
+        selfPaid: "…that's a very long ticket.",
         valetPoor: "No coins, no valet. The self-park's round the corner — the shuttle comes every two hours. Ish.",
     },
 };

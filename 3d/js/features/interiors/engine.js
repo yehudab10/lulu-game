@@ -11,7 +11,8 @@
 //   id, name, short, emoji, title, model, models: [...], music, light, sky, fog,
 //   bounds: { x0, x1, z0, z1 }, cam: { dist, height } (ci/doors: only a HINT now — see the camera below; cam.fixed:
 //   true keeps the old from-above follow), ceil (m, the camera stays under it; default 3.0), ground?(x, z) → y,
-//   build(rt), tick?(rt, dt), beforeLeave?(rt) → Promise (e.g. the precinct sneak-out)
+//   build(rt), tick?(rt, dt), beforeLeave?(rt) → Promise (e.g. the precinct sneak-out), noCard (no big centre title card
+//   on the way in — the title chip only)
 // }
 import * as THREE from "three";
 import { ctx, registerState, setState, emit, on, css, wrapAngle } from "../../core/ctx.js";
@@ -442,7 +443,8 @@ export class Room {
             this.outArmed = false;
         }
         this.updateCamera(0, true);
-        H.banner(`${def.emoji} <b>${def.name}</b>${def.tagline ? `<small>${def.tagline}</small>` : ""}`, 2200, { key: "room" });
+        // (def.noCard: the room's title chip is enough — no big centre card on the way in; ci/hotel)
+        if (!def.noCard) H.banner(`${def.emoji} <b>${def.name}</b>${def.tagline ? `<small>${def.tagline}</small>` : ""}`, 2200, { key: "room" });
         this.cardPending = false;
         this.cardT = 6;               // (ci/roomtitle: for a few seconds the card yields to any bubble already up — update())
     }

@@ -95,6 +95,12 @@ export function makeValet(H_, world, enabledFn) {
         if (V.person || !models.npcMan || !H_.group) return;
         V.person = spawnPerson("npcMan", { colors: { Shirt: "#C62828", Top: "#C62828", Pants: "#1A237E", Bottom: "#1A237E", Hair: "#212121" } });
         V.person.obj.name = "TKAValetGuy";
+        // (as tall as she is on foot: the stock rig came out a head shorter than Lulu beside her car)
+        try {
+            const F = ctx.foot && ctx.foot.obj, b = new THREE.Box3();
+            const hp = b.setFromObject(V.person.obj).max.y - b.min.y, hl = F ? (b.setFromObject(F).max.y - b.min.y) : 0;
+            if (hp > 0.3 && hl > 0.3) V.person.obj.scale.setScalar(Math.max(0.8, Math.min(1.6, hl * 1.04 / hp)));
+        } catch (e) { /* */ }
         ctx.scene.add(V.person.obj);
     }
     function dropPerson() { if (V.person) { V.person.obj.removeFromParent(); V.person = null; } }

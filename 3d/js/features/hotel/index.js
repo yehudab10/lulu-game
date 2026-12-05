@@ -152,7 +152,7 @@ function tick() {
     H_.far.visible = !town && !H_.group.visible;
     H_.valetG.visible = !town;
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = night * 1.1;
+    H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = Math.min(1, night * 1.6) * 1.2;
     H_.door = world(HEAD.door.x, HEAD.door.z);
     if (H_.info && H_.info.stairs) H_.stairs = world(H_.info.stairs.x + 0.5, H_.info.stairs.z);
     // she's out front (first time: a quiet arrival line, never a pop-up)
@@ -310,6 +310,8 @@ ctx.hotel = {
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         LOD,
+        /** Tests: the valet's height next to hers (m) → { hp, hl } | null. */
+        valetH() { const p = valet.V.person, F = ctx.foot && ctx.foot.obj; if (!p || !F) return null; const b = new THREE.Box3(); const hp = b.setFromObject(p.obj).max.y - b.min.y, hl = b.setFromObject(F).max.y - b.min.y; return { hp: +hp.toFixed(2), hl: +hl.toFixed(2) }; },
         perf() {
             if (!H_.group) return null;
             const count = grp => { let calls = 0, tris = 0; grp.traverse(o => { if (o.isMesh) { calls++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { calls, tris: Math.round(tris) }; };
