@@ -44,7 +44,7 @@ export function dressHospital(rt) {
     D.decal(label("lnTriage", "TRIAGE", RED), 0.8, 0.23, 5.6, 0.014, 1.95, { rx: -Math.PI / 2, rz: Math.PI / 2 });
 
     // ── the reception desk's glass sliding window (one pane slid open in the middle) ──
-    D.cluster("reception");
+    D.cluster("reception", { ray: false });       // (thin posts + rails: the camera looks through them — a merged run blocked the cooler's use shot)
     D.glass(1.75, 0.82, 0.02, -1.15, 1.56, -2.36);
     D.glass(1.75, 0.82, 0.02, 1.15, 1.56, -2.36);
     D.glass(0.95, 0.82, 0.02, 0.62, 1.56, -2.4);            // (the open pane, slid behind its neighbour)
