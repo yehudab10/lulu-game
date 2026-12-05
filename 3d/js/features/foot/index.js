@@ -2096,6 +2096,7 @@ function doInteract(pr) {
 function talkTo(ped) {
     const o = ped.p.obj;
     ped.talkT = 2.6;
+    if (ctx.talkcam) ctx.talkcam.beat(ped.p, 2.6);      // 🎥 a two-shot for the chat (core/talkcam.js)
     if (!ped.drunk && Math.random() < 0.25) {      // sometimes it's a high-five
         bubble(F.lulu.obj, "Up high! ✋", 1.6);
         bubble(o, pick(L.FOOT_HIGHFIVE), 2.0);

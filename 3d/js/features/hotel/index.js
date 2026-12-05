@@ -152,7 +152,7 @@ function tick() {
     H_.far.visible = !town && !H_.group.visible;
     H_.valetG.visible = !town;
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
-    H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = Math.min(1, night * 1.6) * 1.2;
+    H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = Math.min(1, night * 1.6) * 0.85;
     H_.door = world(HEAD.door.x, HEAD.door.z);
     if (H_.info && H_.info.stairs) H_.stairs = world(H_.info.stairs.x + 0.5, H_.info.stairs.z);
     // she's out front (first time: a quiet arrival line, never a pop-up)
