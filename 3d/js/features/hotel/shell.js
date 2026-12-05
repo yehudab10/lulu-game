@@ -221,16 +221,24 @@ function plane(S, x0, z0) {
     S.list.push(fu.toNonIndexed());
     fu.dispose();
     const wz = z0 - len * 0.06;
-    S.box(span, 0.28, 3.0, "#CFD8DC", x0, y - 0.55, wz);                   // the wing
+    S.box(span, Q.far ? 0.5 : 0.28, 3.0, "#CFD8DC", x0, y - 0.55, wz);                   // the wing
     S.box(span * 0.92, 0.05, 0.5, "#C62828", x0, y - 0.4, wz + 1.2);
     if (!Q.far) for (const ex of [-7.2, -3.6, 3.6, 7.2]) {                                // the engines + propellers
         S.cyl(0.55, 0.45, 3.2, "#B0BEC5", x0 + ex, y - 0.55, wz - 0.9, { axis: "z", seg: 10 });
         S.box(3.0, 0.22, 0.08, "#263238", x0 + ex, y - 0.55, wz - 2.55, { rz: ex * 0.7 }).box(3.0, 0.22, 0.08, "#263238", x0 + ex, y - 0.55, wz - 2.55, { rz: ex * 0.7 + 2.1 }).box(3.0, 0.22, 0.08, "#263238", x0 + ex, y - 0.55, wz - 2.55, { rz: ex * 0.7 + 4.2 });
         S.cyl(0.2, 0.05, 0.5, "#ECEFF1", x0 + ex, y - 0.55, wz - 2.7, { axis: "z", seg: 8 });
     }
+    if (Q.far) {            // (far: the four props as dark discs + the red window stripe as flat cards — 28 triangles; from the
+        //  kerb road the plane read as a white blimp)
+        for (const ex of [-7.2, -3.6, 3.6, 7.2]) {
+            const d = new THREE.CircleGeometry(1.5, 6); d.rotateY(Math.PI); d.translate(x0 + ex, y - 0.55, wz - 2.0);      // (facing the nose: the kerb's side)
+            S.add(d, "#78909C");
+        }
+        for (const sd of [-1, 1]) { const q = new THREE.PlaneGeometry(len * 0.62, 0.42); q.rotateY(sd * Math.PI / 2); q.translate(x0 + sd * (R + 0.02), y + 0.3, z0 - len / 2 + len * 0.47); S.add(q, "#C62828"); }
+    }
     const tz = z0 + len / 2 - 1.6, ty = y + 0.75;
     S.box(9.0, 0.16, 1.9, "#CFD8DC", x0, ty, tz);                         // the tail plane + the triple fins
-    for (const fx of [-4.4, 0, 4.4]) S.box(0.16, fx ? 2.4 : 2.0, 1.8, fx ? "#C62828" : "#FAFAFA", x0 + fx, ty + (fx ? 1.0 : 0.9), tz + 0.1);
+    for (const fx of [-4.4, 0, 4.4]) S.box(Q.far ? 0.35 : 0.16, fx ? 2.8 : 2.4, 1.9, fx ? "#C62828" : "#FAFAFA", x0 + fx, ty + (fx ? 1.0 : 0.9), tz + 0.1);
     // the gear + the air stairs (red, white rail) on her side
     if (Q.far) return { stairs: { x: x0 + R + 2.5, z: z0 - len / 2 + 5.2 } };
     for (const [gx, gz] of [[0, z0 - len / 2 + 2.6], [-3.6, wz], [3.6, wz]]) S.box(0.18, y - 1.2, 0.18, "#455A64", x0 + gx, (y - 1.2) / 2, gz).cyl(0.42, 0.42, 0.3, "#212121", x0 + gx, 0.42, gz, { axis: "x", seg: 10 });

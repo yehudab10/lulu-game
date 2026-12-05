@@ -51,6 +51,8 @@ function lookInput(dt) {
     return _li;
 }
 // the free camera's state (on foot)
+/** m/s: how fast the free camera comes in to this side of a wall (out again: the slower ease below). */
+const CLIP_IN = 30;
 const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99 };
 const _t = new THREE.Vector3();
 /** The frame the free / chase rig last placed the camera + what it framed (her pivot / the car): the see-through line. */
@@ -167,7 +169,13 @@ export const cam = {
         if (clip) {
             const r = clip(FREE.tgt, -fx * cp, sp, -fz * cp, D), lim = typeof r === "number" ? r : r.d;
             FREE.noLift = typeof r === "object" && !!r.noLift;
-            if (snapped || fresh || lim < FREE.clipD) FREE.clipD = lim;
+            // (in: at once — unless the camera's own spot is already past what's in the way (the clip's r.out: where the line
+            //  leaves it), i.e. clear of it. Then it's a quick glide, ≤ CLIP_IN m/s: walking up to a car's door beside a house,
+            //  the line to the camera grazed the edge of the house's padded circle and "at once" put the camera 1.7 m nearer in
+            //  ONE frame (home's hop-in). A cut / a snap / the camera's own spot inside something still comes in at once)
+            const soft = typeof r === "object" && r.out != null && r.out <= Math.min(FREE.clipD, D);
+            if (snapped || fresh || (lim < FREE.clipD && !soft)) FREE.clipD = lim;
+            else if (lim < FREE.clipD) FREE.clipD = Math.max(lim, Math.min(FREE.clipD, D) - CLIP_IN * dt);
             else FREE.clipD = Math.min(lim, FREE.clipD + Math.min((D - FREE.clipD) * Math.min(1, dt * 4), dt * 7) + dt * 1.5);     // (≤ ~8.5 m/s: a slow frame can't pop it back out in one go — ci/doors)
             D = Math.min(D, FREE.clipD);
         } else { FREE.clipD = 99; FREE.noLift = false; }
@@ -184,7 +192,7 @@ export const cam = {
         st.pos.copy(camera.position);
         st.yaw = FREE.yaw;
         // (her leaves-see-through line this frame: core/seethrough.js; + the walls a glide must not pass through)
-        SEEF.f = ctx.frames; SEEF.who.copy(FREE.tgt); SEEF.piv.copy(FREE.tgt); SEEF.clip = clip;
+        SEEF.f = ctx.frames; SEEF.who.copy(FREE.tgt); SEEF.piv.copy(FREE.tgt); SEEF.clip = clip; SEEF.free = true;
     },
     /** The free camera's state: yaw / pitch (rad), idle (s since the player last looked), looks (how many frames they did). */
     free: {
@@ -211,10 +219,14 @@ export const cam = {
     },
     update(dt) {
         updateCamera(dt); applyBlend(dt);
+        // 🎥 a conversation on foot outdoors: the two-shot sits on top of the free rig's pose (core/talkcam.js)
+        if (cam.post && SEEF.f === ctx.frames && SEEF.free && ctx.camera) { try { cam.post(ctx.camera, dt, SEEF.clip); } catch (e) { console.error("[talkcam]", e); } }
         // a tree's leaves between the lens and her (on foot) / the car (the chase cam) thin out — core/seethrough.js;
         // off for every other shot (cutscenes, the title, Lulu's eyes)
         if (SEEF.f === ctx.frames && ctx.camera) SEE.set(ctx.camera.position, SEEF.who); else SEE.off();
     },
+    /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
+    post: null,
     /** (tgt, dx, dy, dz, D) → how far the CHASE cam may sit from the car (walls) | null — foot sets it in a town. */
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */
@@ -370,7 +382,7 @@ function updateCamera(dt) {
     camera.position.y += car.bump * 0.6;
     _w.set(car.pos.x + Math.sin(yaw) * 4, cfg.look, car.pos.z + Math.cos(yaw) * 4);
     camera.lookAt(_w);
-    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip;
+    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip; SEEF.free = false;
     const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();

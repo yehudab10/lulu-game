@@ -69,9 +69,12 @@ const STORE_STYLE = {
     cia: { bg: "#FFD54F", fg: ["#1B1B1B", "#B71C1C"] },
 };
 
+/** 🚗 ci/worldlook — the parked cars' near build (nearcars.js): far key → near key, and how close to the camera (m) it's drawn. */
+export const NEAR_OF = { town_minivan_lod: "town_minivan_near", town_mw_sedan_lod: "town_mw_sedan_near" };
+export const NEAR_CAR = { on: new URLSearchParams(location.search).get("parkednear") !== "0", d: 20 };
 /** The models a town build needs (load them first). Lakewood's set (a town with def.models lists its own). */
 export const BUILD_MODELS = ["town_duplex", "town_townhouses", "town_shop", "town_pizza", "town_hall", "town_yeshiva", "town_frame", "town_crane",
-    "town_minivan", "town_minivan_lod", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
+    "town_minivan", "town_minivan_lod", "town_minivan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
     "treeRound", "treePine"];
 export { RAIL_MODELS, LANDMARK_MODELS };
 
@@ -137,6 +140,9 @@ export function* buildTownSteps(def) {
     /** A parked car: a light LOD model, no shadow of its own, a soft dark patch under it instead.
      *  (Lakewood: always the silver minivan; a town's def.parked mixes models + paints.) */
     const PARKED = def.parked || [{ key: "town_minivan_lod", w: 1, paints: SILVER }];
+    // 🚗 ci/worldlook: a parked car is TWO builds of one shape — this far one (≈ 130–170 triangles) baked into the kerb's
+    // merged cluster, and the near one drawn over it close to the camera (nearcars.js: instanced, 2 draw calls).
+    const placeCar = (key, x, z, rot, tints, tag) => place(key, x, z, rot, tints, { noShadow: true, tag });
     const PW = PARKED.reduce((a, p) => a + (p.w || 1), 0);
     // Every parked car is SOLID (two collider circles) and tagged (kit.js): parked.js can lift one out of the merged
     // cluster — a nudge when she bumps it, a real car she can hotwire on foot — and put it back. → T.pcars entry
@@ -144,9 +150,11 @@ export function* buildTownSteps(def) {
         let P = PARKED[0];
         if (PARKED.length > 1) { let r = R() * PW; for (const p of PARKED) { r -= p.w || 1; if (r <= 0) { P = p; break; } } }
         const paint = pickOf(P.paints || SILVER, R), tag = {};
-        place(P.key, x, z, rot, { Paint: paint }, { noShadow: true, tag });
+        placeCar(P.key, x, z, rot, { Paint: paint }, tag);
         const sedan = /sedan/.test(P.key);
-        const b = new THREE.PlaneGeometry(sedan ? 2.1 : 2.3, sedan ? 4.8 : 5.4); b.rotateX(-Math.PI / 2); b.rotateY(rot); b.translate(x, 0.05, z);
+        // (the shade under it: just inside the body's footprint — the rounded cars of ci/worldlook left the old patch
+        //  sticking out round them as a hard dark rectangle)
+        const b = new THREE.PlaneGeometry(sedan ? 1.7 : 1.85, sedan ? 4.3 : 4.7); b.rotateX(-Math.PI / 2); b.rotateY(rot); b.translate(x, 0.05, z);
         b.userData.tag = tag;
         addColored(merge, b, "#4a4c50", x, z, "flat");
         const fx = Math.sin(rot), fz = Math.cos(rot), off = sedan ? 1.15 : 1.25;
@@ -1008,7 +1016,7 @@ function* placeFace(B, kind, fr, counters) {
         if (k === "town_mw_carbase") {     // the car-service base: its black sedans nose-in out front
             for (const o of [-3.2, 0, 3.2]) {
                 const vx = lotX + fr.ux * o - fr.nx * 3.2, vz = lotZ + fr.uz * o - fr.nz * 3.2;
-                place("town_mw_sedan_lod", vx, vz, fr.rot + Math.PI, { Paint: o ? "#1C1C1E" : "#2B2D31" }, { noShadow: true });
+                place("town_mw_sedan_lod", vx, vz, fr.rot + Math.PI, { Paint: o ? "#26282D" : "#33363C" }, { noShadow: true });
                 col(vx, vz, 1.4, "car");
             }
         }

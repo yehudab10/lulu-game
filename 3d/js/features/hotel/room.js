@@ -245,8 +245,13 @@ export function bedCam(rt, on) {
     const D = rt.data;
     if (on) {
         D.bedCam = { cam: rt.def.cam, yaw: rt.yaw };
-        rt.def.cam = Object.assign({}, rt.def.cam || {}, { fixed: true, dist: 2.5, height: 1.45, lookY: 0.1, clampX: 0 });
-        rt.yaw = 0.93;
+        // (from the bed's corner, ~45° down: her face, the robe and the window in frame. The engine's fixed shot looks at her
+        //  pivot (her feet, at the bed's foot): its clampX pulls the aim toward her head; the engine scales dist / height up
+        //  on a tall screen — divided back here so the lens stays under the room's ceiling)
+        const asp = window.innerWidth / Math.max(1, window.innerHeight), k = asp < 0.7 ? 1.6 : asp < 1.05 ? 1.3 : 1;
+        const aimX = BED.x - 0.1, clampX = (ROOM.x1 - 0.45) - aimX;
+        rt.def.cam = Object.assign({}, rt.def.cam || {}, { fixed: true, dist: 2.3 / k * (k > 1 ? 1.15 : 1), height: 2.2 / k, lookY: 0.05, clampX });
+        rt.yaw = 0.7;
     } else if (D.bedCam) {
         rt.def.cam = D.bedCam.cam; rt.yaw = D.bedCam.yaw; D.bedCam = null;
     }

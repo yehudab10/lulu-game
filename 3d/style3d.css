@@ -86,6 +86,10 @@ html, body {
    signs' lettering — mixed-case destinations, an EXIT tab, a drawn arrow) for the next exit; the blue services sign for a
    rest area; the street-name blade off the poles in a town; a place's own sign at JFK. Pictograms are inline SVG (hud.js ›
    GLYPH), never emoji. A new message flips the board over; a new distance rolls its digits. hud.js › setSign. ══ */
+/* Fredoka shipped with the game (latin, variable 300–700; OFL — vendor/fonts/FREDOKA-LICENSE.txt): the same lettering offline,
+   in the iOS app and on canvases (room bubbles, signs) that draw before Google Fonts arrives (ci/icons) */
+@font-face { font-family: "Fredoka"; src: url("vendor/fonts/fredoka-latin-var.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Overpass Sign"; src: url("vendor/fonts/overpass-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 #tripLabel.xsign {
     --sg: #146b3a; --sg-ink: #fff;
@@ -954,7 +958,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 #screenCard.home-card .logo .l2 { margin: 6px 0 0 10px; font-size: clamp(22px, 3.5vw, 42px); line-height: 1; letter-spacing: .08em; color: #fff;
     background: var(--ink); padding: 5px 16px 7px; border-radius: 12px; transform: rotate(-4deg) skewX(-6deg);
     box-shadow: 0 4px 0 #120a18, 0 10px 20px rgba(20, 8, 30, .35); }
-#screenCard.home-card .logo .l3 { position: relative; margin: -12px -6px 0 0; align-self: flex-end; font-size: clamp(13px, 1.6vw, 20px);
+#screenCard.home-card .logo .l3 { position: relative; margin: -6px -22px 0 0; align-self: flex-end; font-size: clamp(13px, 1.6vw, 20px);
     padding: 2px 12px; background: #FFC62B; color: var(--ink); transform: rotate(8deg); box-shadow: 0 3px 0 #C99A12; letter-spacing: .1em; }
 /* ONE big PLAY (the one soft pulse on the screen) */
 #screenCard.home-card .home-hero { animation: tUp .36s .28s both cubic-bezier(.2, .8, .2, 1); }
@@ -1047,3 +1051,9 @@ body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-eve
    pokes out from behind the panel (ci/icons) */
 #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
 body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { opacity: 0; transition-duration: .12s; }
+
+/* toasts never ellipsize their reward (ci/icons): the words may wrap to two lines, the amount ("+25 💰") stays whole */
+#toasts .toast { white-space: normal; text-overflow: clip; display: flex; align-items: center; gap: 0; line-height: 1.18; border-radius: 18px; text-align: right; }
+#toasts .toast .tx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#toasts .toast .amt { flex: none; white-space: nowrap; margin-left: .3em; }
+#toasts .toast .ct { flex: none; }

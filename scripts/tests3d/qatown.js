@@ -80,7 +80,7 @@ module.exports = {
         if (d < minD) { minD = d; if (d < 4.5) why = await t.L(`import("./js/features/foot/jump.js").then(m => { const c = __lulu3d.ctx, F = c.foot.debug.F, y = c.cam.free.yaw, p = c.cam.free.pitch, cp = Math.cos(p);
             const tgt = { x: F.pos.x, y: 1.25, z: F.pos.z }, dx = -Math.sin(y) * cp, dz = -Math.cos(y) * cp, dy = Math.sin(p), lim = m.camClip(F, tgt, dx, dy, dz, 6.6);
             const near = []; for (const ch of c.world.activeChunks()) for (const k of ch.colliders) { const q = Math.hypot(k.x - F.pos.x, k.z - F.pos.z); if (q < 7 && k.r >= 0.5) near.push(k.kind + ":" + k.r.toFixed(2) + "@" + q.toFixed(1) + "/lat " + (((k.x - F.pos.x) * dz - (k.z - F.pos.z) * dx) / Math.hypot(dx, dz)).toFixed(2)); }
-            return { lim: +lim.toFixed(2), clipD: c.cam.free.clipD, near: near.slice(0, 12) }; })`); }
+            return { lim: +(typeof lim === "number" ? lim : lim.d).toFixed(2), clipD: c.cam.free.clipD, near: near.slice(0, 12) }; })`); }
       }
       if (why) console.log("   along the houses:", JSON.stringify(why));
       await t.stick(0, 0);

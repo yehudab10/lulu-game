@@ -10,6 +10,7 @@
 import { ctx, emit } from "../../core/ctx.js";
 import { models, cloneWithColors } from "../../models.js";
 import { hideTagged } from "./kit.js";
+import { NEAR_OF } from "./build.js";
 import { PL, toLocal, toWorld, wH } from "./plan.js";
 import * as SFX from "./sfx.js";
 
@@ -91,7 +92,7 @@ export function clearParked() {
 /** Lift a parked car out of the merge: a real model in its place. */
 function lift(pc) {
     if (pc.live) return pc.live;
-    const tpl = models[pc.key];
+    const tpl = models[NEAR_OF[pc.key]] || models[pc.key];     // (the near build: she's right beside it — ci/worldlook)
     if (!tpl || !PK.T) return null;
     hideTagged(pc.tag, true);
     const obj = cloneWithColors(tpl, { Paint: pc.paint });

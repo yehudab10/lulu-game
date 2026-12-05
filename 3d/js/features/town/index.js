@@ -39,6 +39,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
+import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
@@ -431,6 +432,7 @@ function enterTown(e = null, opts = {}) {
     const T = S.T = en ? en.T : buildTown(def);
     if (en) { T.root.visible = true; T.coinMesh.visible = true; for (const m of T.ground || []) m.visible = true; }
     setupParked(T);
+    setupNearCars(T);
     if (!en) { ctx.scene.add(T.root); ctx.scene.add(T.coinMesh); }
     S.road = new TownRoad(world.highway);
     S.chunk = makeChunk(T);
@@ -689,6 +691,7 @@ function tick(dt) {
     tickLife(dt);
     lodDrivers(ctx.camera.position);
     tickParked(dt);
+    tickNearCars(T);
     if ((S.cullN = (S.cullN || 0) + 1) % 3 === 1) cullClusters(T);
     S.tendT -= dt;
     if (S.tendT <= 0 && !partyTowns()) {
