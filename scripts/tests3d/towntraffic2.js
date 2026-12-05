@@ -59,18 +59,20 @@ async function body(t, pages) {
   if (!t.check("B: a loop minivan driving in Midwood", !!tgt, JSON.stringify(tgt))) return;
   // A stands on the kerb nearby, looking on
   await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${tgt.x} + 6, 0.05, ${tgt.z} + 6); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.cam.snap && ctx.cam.snap(); return true; })()`);
-  // B steps in once it's ~6 m off (inside its easy stopping distance at 7 m/s)
+  // B steps in once it's ≤ 10 m off: the van covers 7 m/s and a poll round trip on a loaded machine (CI) is up to ~0.3 s = 2 m, so a 7 m trigger could
+  // fire at 5 m — less than a van can stop in (CI read 1.476 m); with 10 m the stopping distance is always there
   let ok = false;
   for (let k = 0; k < 120 && !ok; k++) {
     ok = await B.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx, car = M.TT.cars.get(${JSON.stringify(tgt.key)}); if (!car) return false;
-        const d = Math.hypot(car.x - ${tgt.x}, car.z - ${tgt.z}); if (d > 7) return false;
+        const d = Math.hypot(car.x - ${tgt.x}, car.z - ${tgt.z}); if (d > 10) return false;
         const F = c.foot.debug.F; F.pos.set(${tgt.x}, 0.05, ${tgt.z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); return true; })`);
     if (!ok) await B.frames(1);
   }
   if (!t.check("B steps into its lane ~6 m in front of it", ok)) return;
   // watch both screens for ~3 s: the van (by its key) and B's figure (B's own pos on B; A's drawn copy of B on A)
   let minB = 1e9, minA = 1e9, claimedA = false;
-  for (let k = 0; k < 18; k++) {
+  // (≥ 18 samples ≈ 3 s, and on until A has heard the claim — up to ~10 s: the claim crosses the relay, slower on a loaded machine)
+  for (let k = 0; k < 60 && (k < 18 || !claimedA); k++) {
     await B.frames(10);
     const b = await B.L(`import("./js/features/openworld/towntraffic.js").then(M => { const c = __lulu3d.ctx, car = M.TT.cars.get(${JSON.stringify(tgt.key)}); return car ? Math.hypot(car.x - c.foot.pos.x, car.z - c.foot.pos.z) : -1; })`);
     // (on A's screen: A's copy of the van against where B stands — the same town copy, the same metres on both screens)

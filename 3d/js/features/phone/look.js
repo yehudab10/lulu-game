@@ -144,6 +144,12 @@ body.phone-open #hud { opacity: 0; pointer-events: none; }
 .lp-tile .lp-meta { position: absolute; top: 6px; right: 8px; font-size: 13px; color: #ff3b30; opacity: 1; font-weight: 700; }
 .lp-tile .lp-meta .ic { width: 20px; height: 20px; }
 
+/* 🗺️ the map: a soft pulse over "you are here" */
+.lp-here { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, .55); animation: lpHere 1.6s ease-out infinite; }
+@keyframes lpHere { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lp-here { animation: none; opacity: .6; } }
+
 /* sideways phone: tighter */
 @media (max-height: 520px) {
   .lp-head { padding: 4px 12px 10px; font-size: 17px; } .lp-hic { width: 30px; height: 30px; border-radius: 9px; } .lp-hic .ic { width: 22px; height: 22px; }

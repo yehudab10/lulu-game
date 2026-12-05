@@ -213,3 +213,26 @@ body.tv .mq-ds { font-size: 22px; } body.tv .mq-rw { font-size: 22px; } body.tv 
 body.tv .mq-claim { font-size: 24px; padding: 12px 20px; } body.tv .mq-sub { font-size: 22px; } body.tv .meta-holiday { font-size: 22px; }
 body.tv .meta-chip { font-size: 20px; } body.tv .meta-line { font-size: 20px; } body.tv .meta-streak b { font-size: 28px; } body.tv .meta-streak small { font-size: 20px; }
 `);
+
+// ── ci/phoneui step 2: the scrapbook judged at phone size — drawn icons (the card is "icons": core/icons.js swaps the
+//    emoji), tabs a thumb can hit, locked badges readable, the title on one line upright, a press squash on the medals ──
+css("meta-look", `
+.mb-tab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .1s; }
+.mb-tab:active { transform: scale(.94); }
+.mb-tab .ic { width: 22px; height: 22px; }
+.mb-tab .ie { display: inline-flex !important; }                   /* (the narrow screen hides the tab's word span — never its drawn icon) */
+@media (max-width: 600px) { .mb-tab .ic { width: 28px; height: 28px; } }
+.mb-tab.on .ic { transform: scale(1.12); }
+.mb-badge .medal .ic { width: 32px; height: 32px; }
+.mb-badge .medal span { opacity: .5; }
+.mb-badge { color: rgba(62, 39, 35, .78); transition: transform .1s; }
+.mb-badge:active { transform: scale(.94); }
+.mb-badge.got .medal { animation: mbShine 2.8s ease-in-out infinite; }
+@keyframes mbShine { 0%, 82%, 100% { filter: none; } 90% { filter: brightness(1.18) drop-shadow(0 0 6px #fff3a6); } }
+.mb-info-ic .ic { width: 40px; height: 40px; }
+.mb-info-ic:not(.got) .ic { opacity: .55; filter: grayscale(1); }
+.mb-line .ie .ic, .mb-fam-h .ic, .mb-er-h .ic, .mb-sect .ic, .mb-backup .ic { width: 18px; height: 18px; vertical-align: -3px; }
+.meta-book .mb-head h2 .ic { width: 1em; height: 1em; }
+@media (max-width: 480px) { .meta-book .mb-head h2 { font-size: 22px; white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .mb-tab, .mb-badge { transition: none; } .mb-badge.got .medal { animation: none; } .mb-tab:active, .mb-badge:active { transform: none; } }
+`);
