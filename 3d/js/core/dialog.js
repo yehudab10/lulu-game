@@ -68,6 +68,7 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 #dialog .body { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
 #dialog .text { flex: none; overflow: hidden; }
 #dialog .text.dl-step { font-size: 16px; line-height: 1.28; }
+#dialog .box.dl-ask .text { min-height: 0; }
 #dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; }
 #dialog .text .ie .ic, #dialog .name .ie .ic { width: 1.2em; height: 1.2em; }
 #dialog .dl-vh, #dialog .opt .vh { position: absolute !important; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; font-size: 1px;
@@ -299,6 +300,7 @@ function open(name, text, opts = {}) {
     $text.classList.remove("dl-step", "dl-step2");
     $opts.innerHTML = "";
     $opts.className = "opts";
+    el.querySelector(".box").classList.remove("dl-ask", "dl-cue");
     $more.innerHTML = "";
 }
 
@@ -341,6 +343,7 @@ export function choose(name, text, options, opts = {}) {
         open(name, text, opts);
         const p = staged(name, text, opts);
         cur = { resolve, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        el.querySelector(".box").classList.add("dl-ask");
         // (sideways: two columns — 2×2 for four, 2 + 1 for three; a long list scrolls under a fade)
         $opts.classList.toggle("dl-grid", options.length >= 3);
         $opts.classList.toggle("dl-odd", options.length >= 3 && options.length % 2 === 1);
