@@ -58,7 +58,14 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 });
     await t.frames(150);          // (the "✈ JFK International" banner has gone: no text over the sign)
     await t.L(`(document.querySelector(".hud-top").style.visibility = "hidden", true)`);      // (the picture only: the trip bar sat on the roof)
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(13)), ctx.atmos.debug.freeze(true), true)`); await t.frames(12);
+    await g(`(ctx.cam.free && (ctx.cam.free.pitch = -0.2, ctx.cam.free.idle = 0), ctx.foot.obj.visible = false, ctx.cam.snap(), true)`); await t.frames(4);
     await t.shot("building");
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(22)), true)`);
+    await t.until(`__lulu3d.ctx.atmos.night > 0.9`, "night falls", 20000);
+    await g(`(ctx.cam.free && (ctx.cam.free.pitch = -0.2, ctx.cam.free.idle = 0), ctx.foot.obj.visible = false, ctx.cam.snap(), true)`); await t.frames(4);
+    await t.shot("building-night");
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(13)), ctx.atmos.debug.freeze(false), ctx.foot.obj.visible = true, true)`);
     await t.L(`(document.querySelector(".hud-top").style.visibility = "", true)`);
     await t.page.setViewportSize({ width: 1280, height: 720 });
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x + door.nx * 2.2}, 0.05, ${door.z + door.nz * 2.2}); ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
@@ -68,6 +75,11 @@ module.exports = {
     await t.frames(20);
     t.check("one shared room (together/rooms.js SHARED.casino)", await t.L(`import("./js/features/together/rooms.js").then(m => typeof m.SHARED.casino === "function")`));
     await t.shot("floor");
+    // (the floor is alive: the cabinets' lamps, three regulars at the machines, Malky walking the aisles)
+    const m0 = await g(`(() => { const F = ${D}.floor.F; return { lamps: F.lamps ? F.lamps.count : 0, regs: F.regs.length, x: F.waitress.p.obj.position.x, z: F.waitress.p.obj.position.z }; })()`);
+    await t.frames(60);
+    const m1 = await g(`(() => { const o = ${D}.floor.F.waitress.p.obj.position; return { x: o.x, z: o.z }; })()`);
+    t.check(`the floor is alive: ${m0.lamps} cabinet lamps, ${m0.regs} regulars, Malky walking (moved ${Math.hypot(m1.x - m0.x, m1.z - m0.z).toFixed(1)} m)`, m0.lamps === 12 && m0.regs === 3 && Math.hypot(m1.x - m0.x, m1.z - m0.z) > 0.5, JSON.stringify([m0, m1]));
 
     // ── a winning spin: 🥒🥒🥒 on Pickle Payout pays 20 × the bet ──
     const sit = async id => {

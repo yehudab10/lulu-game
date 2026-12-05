@@ -35,6 +35,7 @@ import { playSlots, slotsDebug } from "./slots.js";
 import { playBlackjack, bjDebug } from "./blackjack.js";
 import { playCraps, crapsDebug } from "./craps.js";
 import { hostStart, hostAfterBet, hostTalk, hostLabel, rewardsLine, hostDebug } from "./host.js";
+import { floorBuild, floorTick, floorDispose, floorDebug } from "./floor.js";
 import { S, V, BOOT, visitStart, visitEnd, purseDebug } from "./purse.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -45,7 +46,7 @@ const C = { outAt: null, outT: 0, pinned: false, said: 0, boot: false };
 // ── the building: kept on the landside while it's built (~once a second, like the terminal's shop sign) ──
 function tick() { place(!dina(), !ctx.adult); }
 setInterval(() => { try { tick(); } catch (e) { /* the airport's own business */ } }, 800);
-hook("hud", () => { try { chase(ctx.time); } catch (e) { /* */ } });      // (the marquee's bulbs chase)
+hook("hud", dt => { try { chase(ctx.time, dt || 1 / 30); } catch (e) { /* */ } });      // (the marquee's bulbs chase)
 
 // ── the door ──
 function doorFrame() {
@@ -138,8 +139,10 @@ roomV.build = rt => {
     rt.every(28, 50, r => { if (!r.disposed) r.bubble(pick(LINES.guard), r.byId.guard.p.obj, 3.0); }, { first: 24 });
     rt.every(30, 55, r => { if (!r.disposed) r.bubble(pick(LINES.host), r.byId.host.p.obj, 3.0); }, { first: 36 });
     hostStart(rt);
+    floorBuild(rt);
 };
-roomV.dispose = () => { visitEnd(); emit("casino:leave", {}); };
+roomV.dispose = () => { visitEnd(); floorDispose(); emit("casino:leave", {}); };
+roomV.tick = (rt, dt) => { try { floorTick(rt, dt); } catch (e) { console.error("[casino] floor", e); } };
 // 🤵 Lenny watches the bets (a new tier, a big night → he waves her over — host.js)
 on("casino:bet", e => { try { if (roomV.rt && !roomV.rt.disposed) hostAfterBet(roomV.rt, (e && e.bet) || 0); } catch (err) { console.error("[casino] host", err); } });
 
@@ -158,5 +161,5 @@ ctx.casino = {
     enter: enterCasino,
     get inside() { return !!(V.inside && roomV.rt && !roomV.rt.disposed); },
     get open() { return open(); },
-    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
+    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
 };

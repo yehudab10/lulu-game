@@ -11,6 +11,7 @@ import { models } from "../../models.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines } from "../interiors/fx.js";
 import { NAME, FULL, MACHINES, MACHINE_IDS, CAST, LINES } from "./data.js";
+import { drawSymbol } from "./art.js";
 
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
@@ -79,7 +80,8 @@ function bankSign(rt, m, x, z) {
     const s = canvasPlane(rt.set, 3.6, 0.8, (g, w, h) => {
         g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h);
         g.strokeStyle = m.color; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
-        drawLines(g, `${m.emoji} ${m.name.toUpperCase()}`, w / 2, h / 2, Math.round(h / 2.6), "#FFD54F", { maxW: w * 0.92 });
+        drawLines(g, m.name.toUpperCase(), w / 2 + h * 0.3, h / 2, Math.round(h / 2.6), "#FFD54F", { maxW: w * 0.78 });
+        drawSymbol(g, m.syms[5], h * 0.62, h / 2, h * 0.66);
     }, { px: 512 });
     s.mesh.position.set(x, 2.95, z + 0.05); rt.add(s.mesh);
     return s;

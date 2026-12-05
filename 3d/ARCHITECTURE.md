@@ -2211,6 +2211,14 @@ once. Test `casinobj`.
 the machines, the strip, the felt); blackjack + craps are played ON the table (`table3d.js`: the camera over the felt, cards dealt
 from the shoe and turned over, dice thrown down the table landing on the roll, a chip stack, the ON puck on its point box;
 printed felts — room.js `drawBJFelt` / `drawCrapsFelt`); every game's controls are the same slim strip (`#screenCard.cz-strip`).
+**Round 2** (same landing): ONE control strip for every game (`strip.js`: her bet as a chip badge, her coins as a coin badge, 3–4
+buttons, drawn icons from `core/icons.js`, no sentences) + THE PRINTED SLIP (the joke notice as thermal paper rolling up out of
+the strip); slots square-on to her machine (she and anyone in front step out of the shot), bouncing reels, the win counting up on
+the machine; blackjack's totals as chip badges on the felt, Dovi claps / points / nods, pays onto her circle or rakes her chips;
+the dealers' lines are one short bubble. **The floor is alive** (`floor.js`): a lamp on every cabinet that chases and flashes on a
+win (one instanced mesh), three regulars who pull / win / groan, Malky with the soft-drinks tray walking the aisles — all on the
+room's shared clock. **The building**: royal blue + a red band + gold, a tall glowing glass front, the name in big lit letters on
+the tower, a curved canopy with a lit underside and a ring of chasing bulbs, palms + flags, the valet at his stand.
 **🎲 Craps** (`craps.js`, landing 3): Stickman Shloimy's table at the back right. PASS LINE (come-out 7 / 11 wins, 2 / 3 / 12
 loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one roll; 2 pays 2 : 1, 12 pays 3 : 1; 2.78 %), exact
 (`odds.js` › `crapsEdge`). Every roll fresh from the crypto RNG after the stake is taken; a pass bet on a point is saved
