@@ -16,7 +16,7 @@ MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_
 ## The 15 worst things (often seen × how bad), first pass at 844×390, MEDIUM + LOW
 1. Parked cars in both towns are plain shoeboxes (box wheels, a glass slab sticking out of the sides) — every street, every tier. (mine)
 2. Midwood's black parked cars (car services: ~40 % of its kerb) are pure black silhouettes — matte near-black + black glass. (mine)
-3. Lakewood's kerbs are one silver minivan repeated forever — no sedans, no colour. (mine)
+3. Lakewood's kerbs are one silver minivan repeated forever — no colour. (mine)
 4. Delivery e-bike riders sit with legs sticking straight out forward, no pedalling (`homes/crowd.js` bike pose). (mine)
 5. Parked car ≠ moving car: traffic is the rounded improved build, parked ones beside it are boxes — the mismatch is right next to each other on every block. (mine, = 1)
 6. Rest areas' lots: 20+ lot cars in the improved lite build = 241k triangles / 98 calls at 844×390 (2× the town budget) — a phone frame drop. (mine: give lot cars the new parked build)
@@ -37,7 +37,8 @@ MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_
   frame (`features/town/nearcars.js`). First try was near "clusters" baked per 24 m cell: +11 draws and ~420k extra
   triangles baked per town (memory + build time on a phone) — dropped for the instanced version (+2 draws, nothing
   baked). LOW never draws the near build.
-- Lakewood stays minivan country (7 : 2 minivans to sedans) — the joke is kept, the clone wall isn't.
+- Lakewood stays minivan country: all minivans, but in 8 family colours (a sedan in the mix changed other seeded things on
+  its streets — a front lawn turned to dirt, Tuvia's drop spot moved 47 m — so the kinds stay exactly as they were).
 - Black car-service paint lifted from #1C1C1E to #26282D-ish (still black; it reads as a car, not a hole).
 
 ## Plan (decided)

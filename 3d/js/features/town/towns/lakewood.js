@@ -151,12 +151,9 @@ export default {
 
     traffic: { town_van: 6, town_bus: 1, cop: 1 },        // moving drivers (the parked, jammed and hazard ones are extra)
     parkRate: 0.74,                                       // minivans along every kerb (features/homes: a living town)
-    // (ci/worldlook: still minivan country — but not ONE silver minivan cloned down every kerb: the family colours, and
-    //  the odd sedan)
-    parked: [
-        { key: "town_minivan_lod", w: 7, paints: ["#C3C8CE", "#BEC3C9", "#F5F5F5", "#E8E2D4", "#5D6D7E", "#2E3D52", "#6E2A2A", "#3A3D44"] },
-        { key: "town_mw_sedan_lod", w: 2, paints: ["#F5F5F5", "#B0BEC5", "#3A3D44", "#1E3A5F", "#6B6F75"] },
-    ],
+    // (ci/worldlook: still minivan country — but not ONE silver minivan cloned down every kerb: the family colours. One
+    //  kind only — a sedan in the mix changed other things on the street, so Lakewood stays all minivans)
+    parked: [{ key: "town_minivan_lod", w: 1, paints: ["#C3C8CE", "#BEC3C9", "#F5F5F5", "#E8E2D4", "#5D6D7E", "#2E3D52", "#6E2A2A", "#3A3D44"] }],
     speedLimitMph: 25, speedingMph: 48,
 
     // who you can meet, where (spots come from the build: pizza / hall / chair / lake / welcome / yeshiva)

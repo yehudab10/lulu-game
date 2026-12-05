@@ -73,7 +73,7 @@ export const NEAR_OF = { town_minivan_lod: "town_minivan_near", town_mw_sedan_lo
 export const NEAR_CAR = { on: new URLSearchParams(location.search).get("parkednear") !== "0", d: 28 };
 /** The models a town build needs (load them first). Lakewood's set (a town with def.models lists its own). */
 export const BUILD_MODELS = ["town_duplex", "town_townhouses", "town_shop", "town_pizza", "town_hall", "town_yeshiva", "town_frame", "town_crane",
-    "town_minivan", "town_minivan_lod", "town_minivan_near", "town_mw_sedan_lod", "town_mw_sedan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
+    "town_minivan", "town_minivan_lod", "town_minivan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
     "treeRound", "treePine"];
 export { RAIL_MODELS, LANDMARK_MODELS };
 
