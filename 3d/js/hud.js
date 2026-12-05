@@ -1,6 +1,7 @@
 // DOM HUD + menu screens. Menus work with a controller (D-pad / stick + A),
 // the keyboard (arrows + Enter) and mouse / touch.
 import { sfxMove, sfxSelect } from "./audio.js";
+import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
 
 const $ = id => document.getElementById(id);
@@ -303,6 +304,7 @@ function paintToast(t) {
 /** A small toast on the right edge. opts: { key (merge id), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
 export function toast(text, cls = "", opts = {}) {
     text = String(text);
+    if (text.indexOf("*") >= 0) text = parseLine(text).text;      // (🎬 a *stage direction* is never written on screen — core/showit.js)
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);

@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
 import { bubbleOk, popSrc } from "../../hud.js";
+import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
 #footBubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
@@ -37,8 +38,10 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
     if (!anchor || !text) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
-    el.className = "fbub " + cls + (bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
-    el.textContent = text;
+    const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor });
+    el.className = "fbub " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
+    // 🎬 its *stage directions* are played on the speaker, never written (core/showit.js) — even a rationed line's
+    fill(el, stage(text, anchor, { el, mute: !ok }));
     popSrc(el);
     root.appendChild(el);
     const b = { el, anchor, y, until: now() + secs, t0: now(), float: false };
@@ -52,7 +55,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
 export function floater(anchor, text, color = "#FFE082", secs = 1.4, y = 2.3, opts = {}) {
     const el = document.createElement("div");
     el.className = "ffloat" + (opts.flavour && !bubbleOk(secs) ? " calm-off" : "");
-    el.textContent = text;
+    fill(el, stage(text, null, { quiet: true }));
     popSrc(el);
     el.style.color = color;
     root.appendChild(el);

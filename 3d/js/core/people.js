@@ -85,6 +85,39 @@ export const GESTURES = {
     flinch: { dur: 0.75, beat: 0, fn(k, t, g) { const u = 1 - ease(k); g.armR = g.armL = -2.35; g.armRz = 0.42; g.armLz = -0.42; g.lean = -0.34 * u; } },
     dizzy: { dur: 1.8, beat: 0, fn(k, t, g) { g.sway = Math.sin(t * 6.5) * 0.24; g.lean = Math.cos(t * 5) * 0.1; g.armR = -0.5 + Math.sin(t * 7) * 0.3; g.armL = -0.5 - Math.sin(t * 7) * 0.3; g.armRz = -0.55; g.armLz = 0.55; } },
     thanks: { dur: 0.9, beat: 0, fn(k, t, g) { g.armR = g.armL = -1.35; g.armRz = 0.3; g.armLz = -0.3; g.lean = 0.12 * Math.sin(k * Math.PI); } },
+    // ── a line's *stage direction* played instead of written (core/showit.js › VERBS): big enough to read on a phone ──
+    wave: { dur: 1.25, beat: 0.2, fn(k, t, g) { const u = ease(k / 0.18); g.armR = lerp(-0.3, -2.75, u); g.armRz = -0.3 + Math.sin(k * Math.PI * 7) * 0.5 * u; g.sway = 0.05 * u; } },
+    shrug: { dur: 1.0, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.85) * Math.PI); g.armR = g.armL = -0.55 * u; g.armRz = -0.85 * u; g.armLz = 0.85 * u; g.lean = -0.08 * u; g.sway = 0.06 * u; } },
+    nod: { dur: 0.9, beat: 0.2, fn(k, t, g) { g.lean = Math.abs(Math.sin(k * Math.PI * 3)) * 0.2 * (1 - k * 0.5); } },
+    no: { dur: 0.95, beat: 0.2, fn(k, t, g) { g.turn = Math.sin(k * Math.PI * 5) * 0.32 * (1 - k * 0.6); g.armR = -0.35; g.armRz = -0.35; g.armL = -0.35; g.armLz = 0.35; } },
+    bow: { dur: 1.2, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.lean = 0.7 * u; g.armR = -0.2 * u; g.armRz = 0.5 * u; g.armL = 0.25 * u; g.armLz = 0.4 * u; } },
+    hop: { dur: 0.85, beat: 0.25, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 2)); g.armR = g.armL = -2.5 - b * 0.4; g.armRz = -0.4; g.armLz = 0.4; g.lean = -0.18 * b; g.sway = Math.sin(k * Math.PI * 2) * 0.05; } },
+    flop: { dur: 1.15, beat: 0.35, fn(k, t, g) { const u = k < 0.3 ? ease(k / 0.3) : k > 0.72 ? 1 - ease((k - 0.72) / 0.28) : 1; g.lean = -0.42 * u; g.armR = -2.2 * u; g.armL = -2.2 * u; g.armRz = -1.05 * u; g.armLz = 1.05 * u; } },
+    dig: { dur: 1.4, beat: 0.25, fn(k, t, g) { const w = Math.sin(k * Math.PI * 7); g.lean = 0.62 * ease(Math.min(1, k / 0.2)) * (k > 0.85 ? (1 - k) / 0.15 : 1); g.armR = -0.95 + w * 0.45; g.armL = -0.95 - w * 0.45; g.armRz = 0.15; g.armLz = -0.15; g.turn = w * 0.08; } },
+    sniff: { dur: 1.0, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.lean = 0.3 * u + Math.sin(k * Math.PI * 8) * 0.04; g.turn = Math.sin(k * Math.PI * 2) * 0.2; g.armR = -0.3; g.armL = -0.3; } },
+    look: { dur: 1.35, beat: 0.25, fn(k, t, g) { const u = ease(Math.min(1, k / 0.2)); g.armR = -2.45 * u; g.armRz = 0.62 * u; g.lean = 0.16 * u; g.turn = Math.sin(k * Math.PI * 2) * 0.38; } },
+    point: { dur: 1.0, beat: 0.25, fn(k, t, g) { const u = ease(k / 0.22); g.armR = lerp(-0.3, -1.65, u) + Math.sin(k * Math.PI * 6) * 0.06; g.armRz = -0.08; g.lean = 0.1 * u; g.armL = 0.15; g.armLz = 0.45 * u; } },
+    laugh: { dur: 1.2, beat: 0.15, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 7)); g.lean = -0.16 + b * 0.16 + (k > 0.55 ? 0.25 * Math.sin((k - 0.55) / 0.45 * Math.PI) : 0); g.armR = g.armL = -0.75; g.armRz = 0.6; g.armLz = -0.6; g.sway = Math.sin(k * Math.PI * 7) * 0.03; } },
+    panic: { dur: 1.3, beat: 0.1, fn(k, t, g) { const f = Math.sin(t * 22); g.armR = -2.8 + f * 0.45; g.armL = -2.8 - f * 0.45; g.armRz = -0.55 - f * 0.2; g.armLz = 0.55 - f * 0.2; g.sway = Math.sin(t * 14) * 0.08; g.lean = -0.12; } },
+    tiptoe: { dur: 1.5, beat: 0.2, fn(k, t, g) { const s = Math.sin(k * Math.PI * 4); g.armR = g.armL = -1.15; g.armRz = 0.5; g.armLz = -0.5; g.lean = 0.12; g.sway = s * 0.07; g.turn = s * 0.1; } },
+    clap: { dur: 1.0, beat: 0.15, fn(k, t, g) { const c = 0.5 + Math.sin(k * Math.PI * 10) * 0.5; g.armR = g.armL = -1.4; g.armRz = -0.3 + c * 0.62; g.armLz = 0.3 - c * 0.62; g.lean = 0.05; } },
+    pat: { dur: 1.0, beat: 0.25, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 4)); g.armR = -1.05 + b * 0.32; g.armRz = 0.05; g.lean = 0.2; } },
+    pocket: { dur: 0.85, beat: 0.45, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = lerp(-1.2, 0.35, ease(k / 0.5)) * (k < 0.5 ? 1 : u + 0.2); g.armRz = -0.25; g.turn = -0.22 * u; g.lean = 0.06 * u; } },
+    sigh: { dur: 1.3, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.lean = -0.12 * Math.sin(Math.min(1, k / 0.3) * Math.PI) + 0.28 * (k > 0.3 ? u : 0); g.armR = g.armL = 0.12; g.armRz = -0.02; g.armLz = 0.02; } },
+    yawn: { dur: 1.4, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = g.armL = -3.0 * u; g.armRz = -0.45 * u; g.armLz = 0.45 * u; g.lean = -0.22 * u; } },
+    hug: { dur: 1.2, beat: 0.35, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.armR = g.armL = -1.45 * u; g.armRz = 0.75 * u; g.armLz = -0.75 * u; g.lean = 0.12 * u; g.sway = Math.sin(k * Math.PI * 3) * 0.06 * u; } },
+    drink: { dur: 1.2, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.armR = -2.35 * u; g.armRz = 0.55 * u; g.lean = -0.2 * u * u; } },
+    whisper: { dur: 1.2, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -2.15 * u; g.armRz = 0.78 * u; g.lean = 0.24 * u; g.sway = 0.12 * u; } },
+    facepalm: { dur: 1.1, beat: 0.25, fn(k, t, g) { const u = ease(Math.min(1, k / 0.2)); g.armR = -2.55 * u; g.armRz = 0.58 * u; g.lean = 0.2 * u; g.sway = Math.sin(k * Math.PI * 4) * 0.04; } },
+    hide: { dur: 1.2, beat: 0.15, fn(k, t, g) { const u = ease(Math.min(1, k / 0.15)); g.armR = g.armL = -2.3 * u; g.armRz = 0.55 * u; g.armLz = -0.55 * u; g.lean = 0.22 * u; g.turn = -0.25 * u; } },
+    dance: { dur: 1.5, beat: 0.1, fn(k, t, g) { const d = Math.sin(k * Math.PI * 6); g.armR = -2.5 + d * 0.4; g.armL = -2.5 - d * 0.4; g.armRz = -0.4; g.armLz = 0.4; g.turn = Math.sin(k * Math.PI * 3) * 0.45; g.sway = d * 0.09; } },
+    write: { dur: 1.2, beat: 0.2, fn(k, t, g) { g.armR = -1.0 + Math.sin(t * 24) * 0.05; g.armRz = 0.35 + Math.sin(t * 17) * 0.08; g.armL = -0.9; g.armLz = -0.25; g.lean = 0.24; } },
+    wipe: { dur: 1.0, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -2.7 * u; g.armRz = lerp(0.6, -0.4, k) * u; g.lean = -0.06 * u; } },
+    cry: { dur: 1.4, beat: 0.2, fn(k, t, g) { const s = Math.sin(t * 18) * 0.05; g.armR = g.armL = -2.25 + s; g.armRz = 0.68; g.armLz = -0.68; g.lean = 0.25 + s; } },
+    rock: { dur: 1.6, beat: 0.2, fn(k, t, g) { const s = Math.sin(k * Math.PI * 4); g.armR = g.armL = -1.2; g.armRz = 0.45; g.armLz = -0.45; g.sway = s * 0.11; g.lean = 0.08 + Math.abs(s) * 0.06; } },
+    take: { dur: 0.9, beat: 0.4, fn(k, t, g) { const out = ease(Math.min(1, k / 0.38)), back = ease(Math.max(0, (k - 0.45) / 0.4)); g.armR = lerp(-0.3, -1.45, out) + back * 0.55; g.armRz = -0.05 + back * 0.45; g.lean = 0.24 * out * (1 - back); } },
+    open: { dur: 1.0, beat: 0.4, fn(k, t, g) { const out = ease(Math.min(1, k / 0.35)), pull = ease(Math.max(0, (k - 0.4) / 0.35)); g.armR = lerp(-0.3, -1.4, out); g.armRz = -0.05 - pull * 0.95; g.turn = -0.3 * pull; g.lean = 0.14 * out - pull * 0.1; } },
+    gab: { dur: 0.95, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -1.1 * u; g.armRz = -0.45 * u + Math.sin(k * Math.PI * 4) * 0.12 * u; g.armL = -0.55 * u; g.armLz = 0.4 * u; g.lean = 0.06 * u; } },
 };
 const _wv = new THREE.Vector3();
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
@@ -109,6 +142,9 @@ export class Person {
         this.t = Math.random() * 10;
         this.waveT = 0;
         this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
+        // (the way back from a bubble's anchor to its person — core/showit.js plays a line's *direction* on her. Not
+        //  enumerable: a clone of the obj copies userData through JSON, and this points back at the obj.)
+        Object.defineProperty(obj.userData, "person", { value: this, enumerable: false, configurable: true, writable: true });
         // 🎞️ the idle layer (core/idles.js): seed + role pick the clips, so two people side by side never move in step
         this.idleSeed = "p" + Math.floor(Math.random() * 1e9);
         this.idleRole = null;          // ROLES key ("clerk", "guard", "wait", "seat", "study", "parent", "fan", "listen")
