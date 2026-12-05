@@ -23,7 +23,7 @@ drew its people the old way, part by part (~16 draws a person); LOW's budget was
 | city hall | 79 → 186 | 80 → 81 | 184 | 79 |
 
 GPU memory after rounds 3 → 5 (4 rooms a round): main geometries 386 → 464, textures 166 → 266, programs 65 → 71;
-now ~321 → 325 → flat after the bake cache, textures 25 → 25, programs 58 → 58.
+now 310 → 311, textures 25 → 25, programs 58 → 58.
 
 ## Left / noticed (not fixed here)
 - LOW is only ~2–3 draws under MEDIUM in a room: the shadow pass isn't counted in `renderer.info` and the rooms' main pass is
