@@ -43,6 +43,7 @@ module.exports = {
         const m = await measure();
         console.log("roomlight", label, q, JSON.stringify(m));
         await t.shot(`${label}-${q}`);
+        if (q === "low") t.check(`${label}: the room's darker corners are on (a soft vignette over the picture, no draw call)`, await t.L(`(document.getElementById("roomVignette") || {}).style?.opacity === "1"`));
         t.check(`${label} on ${q.toUpperCase()}: Lulu reads (${m && m.lulu} ≥ ${FLOOR.lulu}) and so does the room (${m && m.room} ≥ ${FLOOR.room})`, !!m && m.lulu >= FLOOR.lulu && m.room >= FLOOR.room, JSON.stringify(m));
       }
     };
@@ -77,6 +78,8 @@ module.exports = {
       await t.frames(60);
       await shoot("house");
     });
+    await g(`(ctx.foot.active && ctx.foot.end("test"), L3.setState("playing"), true)`); await t.frames(20);
+    t.check("…and off again outside", await t.L(`(document.getElementById("roomVignette") || { style: { opacity: "0" } }).style.opacity !== "1"`));
     await quality("auto");
   },
 };

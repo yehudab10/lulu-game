@@ -16,6 +16,27 @@ const PRESETS = {
     dusk:   { hemi: ["#ffc7a8", "#5a4a6a", 1.1], sun: ["#ffb070", 2.0], sky: "#f6a77a", fog: null },
 };
 
+// 🕯️ a room's darker corners (ci/nightlight): a soft vignette over the picture while an indoor / night set shows — a CSS
+// layer right above the canvas, under the HUD (no draw call, no shader). Off for day / dusk sets and outside.
+let vig = null, vigOn = false;
+/** On / off (app.js also switches it off on any frame without a set: a state that cleared ctx.view by hand). */
+export function vignette(on) {
+    on = !!on;
+    if (on === vigOn && vig) return;
+    if (typeof document === "undefined") return;
+    if (!vig) {
+        const cv = document.getElementById("scene");
+        if (!cv || !cv.parentNode) return;
+        vig = document.createElement("div");
+        vig.id = "roomVignette";
+        vig.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;" +
+            "background:radial-gradient(ellipse 75% 70% at 50% 55%, rgba(0,0,0,0) 50%, rgba(12,6,2,.5) 100%)";
+        cv.parentNode.insertBefore(vig, cv.nextSibling);
+    }
+    vigOn = on;
+    vig.style.opacity = on ? "1" : "0";
+}
+
 /**
  * opts: light: "day" | "indoor" | "night" | "dusk"; sky: css colour (background);
  *       fog: [near, far] or null; ground: css colour → adds a big floor plane;
@@ -44,6 +65,7 @@ export function makeSet(opts = {}) {
     const key = new THREE.DirectionalLight(...(P.key || ["#ffffff", 0]));
     key.castShadow = false;
     scene.add(key, key.target);
+    scene.userData.vignette = !!(P.key && P.key[1] > 0);       // (app.js shows the vignette while this set is on screen)
     const camera = trackCamera(new THREE.PerspectiveCamera(opts.fov || 55, 1, 0.05, 500));
     const disposables = [];
     if (opts.ground) {

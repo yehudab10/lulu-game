@@ -23,6 +23,7 @@ import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { gfxFrame } from "./core/gfx.js";
 import { nightlightInstall } from "./core/nightlight.js";
+import { vignette } from "./core/sets.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -308,6 +309,7 @@ function placeSun(p) {
 function present(dt, draw = true) {
     refreshTouchButtons();
     const v = ctx.view;
+    vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
     if (v) { if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } } if (draw) (post || renderer).render(v.scene, v.camera); }
     else {
         updateLods(camera);
