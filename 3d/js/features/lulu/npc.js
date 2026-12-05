@@ -15,8 +15,10 @@ import { Person } from "../../core/people.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
-/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). */
-export const NPC = { cap: { low: 0, medium: 24, high: 64 }, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). Generous on purpose: a skinned
+ *  person is ONE mesh (+ one shadow draw) where today's is ~6 parts, so the cap is a safety net, not a look — set so a
+ *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). */
+export const NPC = { cap: { low: 0, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
@@ -57,7 +59,8 @@ class NpcPerson extends Person {
         const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
         hook(mat, U, true);
         const mesh = new THREE.Mesh(B.geo, mat);
-        mesh.name = "NpcSkin"; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
+        // (culled like today's parts: the baked figure's sphere, padded for a limb's swing / a sit / a lean — B.sphere)
+        mesh.name = "NpcSkin"; mesh.castShadow = true; mesh.receiveShadow = true;
         const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); hook(depth, U, false);
         mesh.customDepthMaterial = depth;
         obj.add(mesh);
@@ -98,6 +101,10 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     const ck = colors ? JSON.stringify(colors) : "";
     let B = by.get(ck);
     if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); }
+    if (!B.sphere) {          // padded once per bake (the geometry is shared, so every copy culls with it)
+        if (!B.geo.boundingSphere) B.geo.computeBoundingSphere();
+        B.geo.boundingSphere.radius += NPC.pad; B.sphere = true;
+    }
     const p = new NpcPerson(template, B, scale);
     NPC.live.add(p); NPC.spawned++;
     return p;
