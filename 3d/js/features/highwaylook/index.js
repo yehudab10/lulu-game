@@ -19,6 +19,10 @@ import { DENSITY, PLACE, BEND, MARKER_EVERY, ADS } from "./data.js";
 import { Builder, clump, hedge, woods, fence, guardrail, post, marker, farm, billboard, atlas } from "./props.js";
 import { GU, MASK, patchGround, drawMask } from "./ground.js";
 import { RU, patchRoad, dressShoulder, syncShoulder } from "./road.js";
+import { env as JENV } from "../journey/env.js";
+
+/** The lap's green regions (the journey's palette keys): farms + fields there; the coast / dusk / desert / strip keep their own look. */
+const FARMY = new Set(["fall", "pool", "suburbs"]);
 
 const OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("highwaylook") === "0";
 const HW = { on: !OFF, ver: 0, maskVer: -1, maskT: 0, mat: null, onLane: 0 };
@@ -84,17 +88,21 @@ function run(w, chunk, s, len, d, step, rad, far) {
     return pts;
 }
 
-function build({ chunk, world }) {
+function build(ev) {
+    const { chunk, world } = ev;
     if (!HW.on || !onLap() || !world.highway) return;
     if (world.district && !world.district.keepHighway) return;
     // the asphalt's shoulder: its own look (every tier — a shader only)
     dressShoulder(chunk);
-    const D = DENSITY[tier()];
-    if (!D) return;
+    const D0 = DENSITY[tier()];
+    if (!D0) return;
+    const bn = (ev.biome && ev.biome.name) || "suburbs", farmy = FARMY.has(bn);
+    // (away from the green regions: only the road's own furniture + a billboard)
+    const D = farmy ? D0 : Object.assign({}, D0, { clumps: 0, hedges: 0, fence: 0, woods: 0, farm: 0 });
     const R = world.highway, kl = (((chunk.k % (LAP / CHUNK)) + LAP / CHUNK) % (LAP / CHUNK));
     const B = new Builder(), shade = { lines: [], discs: [] }, solid = [], items = [];
     const r = mulberry32((kl * 40503 + 7) ^ SEED);
-    const mo = new Date().getMonth(), autumn = mo >= 8 && mo <= 10;      // (Sep–Nov: some clumps turn)
+    const autumn = bn === "fall";      // (the fall region: half the clumps turn, like its own trees)
     const p = {};
     for (const c of plan(kl, D)) {
         const cr = mulberry32(Math.floor(c.seed * 1e9) ^ SEED);
@@ -187,7 +195,7 @@ function build({ chunk, world }) {
 /** A post / rail spot: on the grass just past the shoulder, off every lane + paved apron, off reserved places + signs. */
 function postFree(w, chunk, s, d) {
     if (w.isReserved(s, d, 1)) return false;
-    for (const x of [-3, 0, 3]) if (pavedAt(s + x, d) >= 1 || pavedAt(s + x, d - Math.sign(d) * 0.9) >= 1 || pavedAt(s + x, d + Math.sign(d) * 1.2) >= 1) return false;
+    for (const x of [-3, 0, 3]) if (pavedAt(s + x, d) >= 1 || pavedAt(s + x, d + Math.sign(d) * 1.2) >= 1) return false;
     const p = w.highway.point(s, d, {});
     for (const c of chunk.colliders) { if (c.kind === "tree") continue; const dx = c.x - p.x, dz = c.z - p.z, m = (c.r || 1) + 1.5; if (dx * dx + dz * dz < m * m) return false; }
     return true;
@@ -209,8 +217,10 @@ if (HW.on) {
         const want = lap && (!D || D.keepHighway) ? 1 : 0;
         const ease = Math.min(1, dt * 1.5);
         GU.uHwOn.value += (want - GU.uHwOn.value) * (want ? 1 : ease);
-        GU.uHwFields.value += ((want && !townIn ? 1 : 0) - GU.uHwFields.value) * ease;
+        const fk = want && !townIn && FARMY.has(JENV.key || "fall") ? 1 - Math.max(JENV.sand || 0, JENV.desert || 0) : 0;
+        GU.uHwFields.value += (fk - GU.uHwFields.value) * ease;
         GU.uHwDetail.value = tier() === "low" ? 0 : 1;
+        if (HW.force != null) GU.uHwOn.value = GU.uHwFields.value = HW.force;
         RU.uHwRoad.value = lap ? 1 : 0;
         if (!want) return;
         // the mask: redrawn when the camera has moved ~150 m from its centre, or the roadside changed (≤ 2 a second)
@@ -235,6 +245,7 @@ ctx.highwaylook = {
         plan(s) { const kl = Math.floor(lapS(s) / CHUNK); return plan(kl, DENSITY.medium).map(c => [c.k, +c.s.toFixed(2), +c.d.toFixed(2)]); },
         /** How many built roadside things stand on a lane / paved apron right now (must be 0). */
         onLane() { let n = 0; const w = ctx.world; for (const c of w.chunks.values()) for (const [s, d] of (c.hwl ? c.hwl.items : [])) if (pavedAt(s, d) >= 1) n++; return n; },
+        why(s, d) { const w = ctx.world, out = { res: w.isReserved(s, d, 1), paved: [pavedAt(s, d), pavedAt(s, d + Math.sign(d) * 1.2)] }; return out; },
         count() { let n = 0, tris = 0; for (const c of ctx.world.chunks.values()) if (c.hwl) { n++; c.group.traverse(o => { if (o.name === "hwRoadside") tris += o.geometry.attributes.position.count / 3; }); } return { chunks: n, tris }; },
     },
 };

@@ -69,6 +69,7 @@ module.exports = {
         await g(`(ctx.atmos.debug.time("${h}"), true)`);
         await t.frames(20);
         out[name] = await info();
+        if (!OFF) out[name].hw = await g(`(() => { let n = 0, tris = 0; for (const c of ctx.world.chunks.values()) if (c.group.visible) c.group.traverse(o => { if (o.name === "hwRoadside" && o.visible) { n++; tris += o.geometry.attributes.position.count / 3; } }); return { draws: n, tris }; })()`);
         await shot(`${name}-${h}`);
       }
     }
@@ -82,6 +83,8 @@ module.exports = {
       await t.frames(30);
       await shot(`fields-speed-noon`);
     }
+    if (!OFF) { const mx = Math.max(...Object.values(out).map(o => o.hw ? o.hw.draws : 0));
+      t.check(`highwaylook: at most +${TIER === "low" ? 0 : 7} roadside draws at each spot (${mx})`, TIER === "low" ? mx === 0 : mx <= 7, JSON.stringify(out)); }
     console.log("   HIGHWAYLOOK draws/tris " + TIER + (OFF ? " OFF" : " ON") + " " + JSON.stringify(out));
   },
 };

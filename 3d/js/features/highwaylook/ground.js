@@ -31,7 +31,7 @@ if (uHwOn > 0.001) {
   float hwPh = hwDist * 1.2566;
   float hwAa = 1.0 - smoothstep(0.45, 1.1, fwidth(hwPh));
   float hwSt = smoothstep(-0.35, 0.35, sin(hwPh)) - 0.5;
-  diffuseColor.rgb *= mix(vec3(1.0), vec3(1.03, 1.08, 0.94) * (1.0 + uHwDetail * hwAa * hwSt * 0.13), hwVerge);
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(1.04, 1.1, 0.92) * (1.0 + uHwDetail * hwAa * hwSt * 0.22), hwVerge);
   // the fields: hashed cells of a turned, gently warped grid
   vec2 hwP = vGW;
   vec2 hwQ = vec2(hwP.x * 0.94 + hwP.y * 0.34, -hwP.x * 0.34 + hwP.y * 0.94);
@@ -44,9 +44,10 @@ if (uHwOn > 0.001) {
   float hwRow = sin(hwRowP);
   vec3 hwT = vec3(0.93 + hwB * 0.12, 0.96 + hwB * 0.07, 0.92);                         // pasture
   float hwRa = 0.0;
-  hwT = mix(hwT, vec3(0.80, 0.90, 0.70), step(0.42, hwA)); hwRa = mix(hwRa, 0.26, step(0.42, hwA));   // green crop rows
-  hwT = mix(hwT, vec3(2.05, 1.0, 0.52), step(0.62, hwA)); hwRa = mix(hwRa, 0.13, step(0.62, hwA));    // wheat
-  hwT = mix(hwT, vec3(1.62, 0.56, 0.66), step(0.75, hwA)); hwRa = mix(hwRa, 0.30, step(0.75, hwA));   // ploughed
+  hwT = mix(hwT, vec3(0.78, 0.9, 0.66), step(0.25, hwA)); hwRa = mix(hwRa, 0.28, step(0.25, hwA));   // green crop rows
+  hwT = mix(hwT, vec3(1.9, 1.04, 0.5), step(0.5, hwA)); hwRa = mix(hwRa, 0.14, step(0.5, hwA));      // wheat
+  hwT = mix(hwT, vec3(1.62, 0.56, 0.66), step(0.64, hwA)); hwRa = mix(hwRa, 0.30, step(0.64, hwA));  // ploughed
+  hwT = mix(hwT, vec3(0.7, 0.8, 0.62), step(0.76, hwA)); hwRa = mix(hwRa, 0.0, step(0.76, hwA));     // lush, darker
   float hwMead = step(0.86, hwA);
   hwT = mix(hwT, vec3(1.04, 1.02, 0.9), hwMead); hwRa *= 1.0 - hwMead;                                 // meadow
   hwT *= 1.0 + hwRa * hwRowAa * hwRow * 0.5;
@@ -76,7 +77,7 @@ export function patchGround(gm) {
         if (prev) prev(sh, r);
         Object.assign(sh.uniforms, GU);
         sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail;\n" + HASH + "\n" +
-            sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + FRAG);
+            sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG);
     };
     gm.customProgramCacheKey = () => (prevKey ? prevKey.call(gm) : "") + "|highwaylook";
     gm.needsUpdate = true;
@@ -112,7 +113,7 @@ export function drawMask(world, cx, cz, sC, shade) {
     g.strokeStyle = "rgb(19,0,0)";
     for (let i = 0; i <= 12; i++) { g.lineWidth = 2 * (9 + 2 * i) * k; g.stroke(line); }
     g.strokeStyle = "rgb(0,85,0)";
-    for (const hw of [36, 44, 52]) { g.lineWidth = 2 * hw * k; g.stroke(line); }
+    for (const hw of [28, 34, 40]) { g.lineWidth = 2 * hw * k; g.stroke(line); }
     // reserved places: no fields there (a rest area's lawn, an exit's gore, JFK, a dealer's lot, her street…)
     g.fillStyle = "rgb(0,255,0)";
     const q = {};

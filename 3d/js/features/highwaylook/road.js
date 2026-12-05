@@ -33,9 +33,9 @@ const ROAD = `
   float hwTc = floor(hwS / 23.0), hwTf = fract(hwS / 23.0), hwTh = hwH(vec2(hwTc, 1.3));
   float hwY = (hwH(vec2(hwTc, 4.4)) - 0.5) * 12.0 + 0.7 * sin(hwS * 0.45 + hwTh * 20.0) + 0.25 * sin(hwS * 1.7 + hwTh * 7.0);
   float hwFw = fwidth(hwD) + 1e-4;
-  float hwLn = (1.0 - smoothstep(0.03, 0.03 + hwFw * 1.5, abs(hwD - hwY))) * step(0.55, hwTh) * smoothstep(0.0, 0.12, hwTf) * smoothstep(1.0, 0.85, hwTf);
+  float hwLn = (1.0 - smoothstep(0.022, 0.022 + hwFw * 1.5, abs(hwD - hwY))) * step(0.55, hwTh) * smoothstep(0.0, 0.12, hwTf) * smoothstep(1.0, 0.85, hwTf);
   hwLn *= 1.0 - smoothstep(0.04, 0.16, hwFw);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.35, hwLn * hwAs);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.5, hwLn * hwAs);
   // worn paint: long soft stretches where the lines are tired
   float hwW = smoothstep(0.25, 1.0, sin(hwS * 0.11 + hwD * 0.7) * sin(hwS * 0.037 + 1.3));
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.56, 0.6), hwPaint * hwW * 0.45 * uHwRoad);
