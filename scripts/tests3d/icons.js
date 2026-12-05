@@ -1,0 +1,112 @@
+// 🎨 ICONS (ci/icons, 2026-12-05): the interface is drawn with the game's own icon set (3d/js/core/icons.js), not emoji.
+//   • the set: every icon renders as an SVG, iconize() swaps a known emoji for its drawing and keeps the emoji as hidden
+//     text (so text checks + screen readers still see it), never inside a tag's attributes
+//   • the HUD: hearts, the coin, the 📱 + pause buttons are drawn; a ✋ prompt's emoji becomes its icon
+//   • the phone's home screen: every app tile shows a drawn icon
+//   • pictures (ICON_SHOTS=<tag>): the HUD in the car + on foot, the phone, the pause menu — upright + sideways, day +
+//     night — saved to 3d/docs/qa/icons-<tag>-<view>-<what>.png
+const path = require("path");
+const SHOTS = process.env.ICON_SHOTS || "";
+const QA = path.join(__dirname, "..", "..", "3d", "docs", "qa");
+
+module.exports = {
+  name: "icons",
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  query: "&enable=all",
+  save2d: { totalCoins: 1250, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game;
+    const shot = async name => { if (SHOTS) await t.page.screenshot({ path: path.join(QA, `icons-${SHOTS}-${name}.png`) }); };
+
+    // ── the set itself ───────────────────────────────────────────────────────
+    const set = await t.L(`import("./js/core/icons.js").then(m => {
+      const bad = m.ICONS.filter(n => { const d = document.createElement("div"); d.innerHTML = m.icon(n); const s = d.firstChild; return !s || s.tagName.toLowerCase() !== "svg" || !s.querySelector("path,circle,rect,ellipse"); });
+      const html = m.iconize('<b title="❤️">❤️ 3</b> 🟡 hi 🦄');
+      const d = document.createElement("div"); d.innerHTML = html;
+      return { n: m.ICONS.length, bad, svgs: d.querySelectorAll("svg").length, text: d.textContent, title: d.querySelector("b").getAttribute("title"), unknown: html.includes("🦄"),
+        url: m.iconUrl("coin").startsWith("data:image/svg+xml,") };
+    })`);
+    t.check(`the icon set: ${set.n} icons, every one an SVG with shapes`, set.n >= 80 && set.bad.length === 0, set.bad.join(", "));
+    t.check("iconize: a known emoji → its drawing (2 here), the emoji kept as text, attributes untouched, unknown emoji left", set.svgs === 2 && /❤️/.test(set.text) && /🟡/.test(set.text) && set.title === "❤️" && set.unknown, JSON.stringify(set));
+    t.check("iconUrl: a data: URL for CSS", set.url);
+
+    // ── the HUD ──────────────────────────────────────────────────────────────
+    await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+    await t.click(/PLAY/);
+    if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: starts on foot at home", 20000)) return;
+    await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), true)`);
+    await t.frames(20);
+    const hud = await t.L(`(() => { const q = s => document.querySelector(s);
+      return { hearts: q("#hearts") ? q("#hearts").querySelectorAll("svg.ic").length : -1, heartsText: q("#hearts") ? q("#hearts").textContent : "",
+        coin: !!q("#hud .hud-tl svg.ic-coin"), phone: !!q("#phoneBtn svg.ic"), pause: !!q("#pauseBtn svg.ic") }; })()`);
+    t.check("❤️ the hearts are drawn (an SVG each), the emoji kept as text", hud.hearts >= 3 && /❤️/.test(hud.heartsText), JSON.stringify(hud));
+    t.check("🟡 the coin pill shows the drawn coin", hud.coin);
+    t.check("📱 the phone button + ❚❚ pause are drawn icons", hud.phone && hud.pause, JSON.stringify(hud));
+    // (the foot layer writes its own prompt every frame: check whatever it says now — at the home start "👣 🏠 GO INSIDE")
+    const pr = await t.L(`(() => { const p = document.querySelector("#slot-bottom .prompt"); return p ? { svgs: p.querySelectorAll("svg.ic").length, text: p.textContent } : null; })()`);
+    t.check("✋ a prompt's emoji are drawn icons, its words stay", !!pr && pr.svgs >= 1 && /[A-Za-z]{3}/.test(pr.text), JSON.stringify(pr));
+    const miss = await t.L(`import("./js/core/icons.js").then(m => [...m.MISSES].map(([e, n]) => e + "×" + n).join(" "))`);
+    console.log("    (emoji on screen with no drawing yet: " + (miss || "none") + ")");
+
+    // cheap on phones: a steady HUD doesn't keep re-swapping its emoji (features that rewrite the same text each frame
+    // would make the watcher rebuild icons every frame)
+    const sw0 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
+    await t.frames(150);
+    const sw1 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
+    t.check("no churn: ≤ 15 icon swaps in 5 s of a steady HUD on foot", sw1 - sw0 <= 15, `${sw1 - sw0} swaps`);
+    const VIEWS = [["up", 390, 844], ["side", 844, 390]];
+    for (const [v, w, h] of VIEWS) {
+      await t.page.setViewportSize({ width: w, height: h });
+      await t.frames(6);
+      for (const tod of ["noon", "night"]) {
+        await g(`(ctx.atmos.debug.time("${tod}"), true)`);
+        await t.frames(6);
+        await g(`(L3.H.prompt(ctx.foot.active ? "✋ 💃 dance for the crowd" : ""), true)`);
+        await t.frames(2);
+        await shot(`${v}-${tod}-foot`);
+      }
+      await g(`(ctx.atmos.debug.time("noon"), L3.H.prompt(""), true)`);
+    }
+    // in the car
+    await g(`(ctx.foot.debug.getIn ? ctx.foot.debug.getIn() : ctx.foot.end("test"), true)`);
+    if (await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "in the car", 20000)) {
+      await g(`(ctx.G.score = 12345, true)`);
+      const c0 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
+      await t.frames(150);
+      const c1 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
+      t.check("no churn: ≤ 15 icon swaps in 5 s of a steady HUD in the car", c1 - c0 <= 15, `${c1 - c0} swaps`);
+      for (const [v, w, h] of VIEWS) {
+        await t.page.setViewportSize({ width: w, height: h });
+        for (const tod of ["noon", "night"]) {
+          await g(`(ctx.atmos.debug.time("${tod}"), true)`);
+          await t.frames(8);
+          await shot(`${v}-${tod}-car`);
+        }
+      }
+      await g(`(ctx.atmos.debug.time("noon"), true)`);
+    }
+    // the phone
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await g(`(ctx.phone.openPhone(), true)`);
+    await t.frames(20);
+    const ph = await t.L(`(() => { const tiles = [...document.querySelectorAll(".lp-grid .lp-app")]; return { n: tiles.length, drawn: tiles.filter(b => b.querySelector("svg.ic")).length }; })()`);
+    t.check("📱 the phone's home screen: every app tile is a drawn icon", ph.n > 0 && ph.drawn === ph.n, JSON.stringify(ph));
+    await shot("up-noon-phone");
+    await t.page.setViewportSize({ width: 844, height: 390 });
+    await t.frames(10);
+    await shot("side-noon-phone");
+    await g(`(ctx.phone.closePhone ? ctx.phone.closePhone() : 0, true)`);
+    await t.frames(10);
+    // the pause menu
+    for (const [v, w, h] of VIEWS) {
+      await t.page.setViewportSize({ width: w, height: h });
+      await t.L(`(document.getElementById("pauseBtn").click(), 0)`);
+      await t.frames(10);
+      await shot(`${v}-noon-pause`);
+      await t.key("Escape");
+      await t.frames(10);
+    }
+  },
+};

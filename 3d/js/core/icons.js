@@ -132,6 +132,17 @@ const D = {
     skip: ["#fff", 0, 0, `<path class="a" d="M3.6 5.4c0-.8.9-1.2 1.5-.8l7.2 5.6c.5.4.5 1.2 0 1.6l-7.2 5.6c-.6.4-1.5 0-1.5-.8zM11.4 5.4c0-.8.9-1.2 1.5-.8l7.2 5.6c.5.4.5 1.2 0 1.6l-7.2 5.6c-.6.4-1.5 0-1.5-.8z"/>`],
     stuck: [ORANGE, 0, 0, `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="w" cx="12" cy="12" r="4.2"/><path class="w" d="M9.6 3.2h4.8l-1 5h-2.8zM9.6 20.8h4.8l-1-5h-2.8zM3.2 9.6v4.8l5-1v-2.8zM20.8 9.6v4.8l-5-1v-2.8z"/>`],
     nitro: [BLUE, SKY, ORANGE, `<path class="c" d="M2.6 12l4-3v6z"/><rect class="a" x="6.4" y="7.4" width="13" height="9.2" rx="4.6"/><rect class="b" x="9" y="9.6" width="5" height="4.8" rx="1.2" style="stroke:none"/><path class="h" d="M9 8.8h7v1H9z"/>`],
+    rocket: ["#fff", RED, ORANGE, `<path class="c" d="M7.4 16.6l-3 4.4 4.4-3z"/><path class="b" d="M8.4 11.4l-4 .8-1.4 3.4 4-1zM12.6 15.6l-.8 4-3.4 1.4 1-4z"/><path class="a" d="M8 16l-.8-.8C9 9.4 13.4 4 20.6 3.4 20 10.6 14.6 15 8.8 16.8z"/><circle class="b" cx="15" cy="9" r="2"/>`],
+    pepper: [RED, GREEN, 0, `<path class="b" d="M15.6 6.6c.2-1.8 1.4-3.2 3.4-3.8l.6 1.4c-1.4.4-2.2 1.4-2.4 2.8z"/><path class="a" d="M14 6.4c2.6-.6 5 1.4 4.6 4.4C18 16 12 20.6 4.2 21.2c-.8 0-1-.8-.4-1.2 5-2.4 7.2-6.2 7.8-10.6.2-1.6 1-2.6 2.4-3z"/><path class="h" d="M13 9c.6-.8 1.4-1.2 2.2-1.2l-.4 1.2c-.6.2-1 .6-1.2 1z"/>`],
+    unlock: [GOLD, GREY, 0, `<path class="n" d="M7.6 10.4V7.6a4.4 4.4 0 0 1 8.6-1.4" style="stroke-width:2.4"/><rect class="a" x="4.6" y="10.4" width="14.8" height="10.8" rx="2.4"/><path class="k" d="M12 14.4v2.8" style="stroke-width:2.4"/>`],
+    smile: [GOLD, 0, 0, `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="k" cx="9" cy="10" r="1.3" style="stroke:none"/><circle class="k" cx="15" cy="10" r="1.3" style="stroke:none"/><path class="n" d="M7.8 13.6c1 2 2.4 3 4.2 3s3.2-1 4.2-3" style="stroke-width:2"/><path class="h" d="M6 9a6.6 6.6 0 0 1 3-3.4l.5 1.1A5.4 5.4 0 0 0 7.2 9.4z"/>`],
+    banana: [GOLD, BROWN, 0, `<path class="a" d="M4 13.6c3.4 3.2 9.6 3 13.4-1.4 1.6-2 2.4-4.4 2.4-7l1.4-.8-1-1.6-2 .6C18 8.6 15 12 10.6 12.4c-2.4.2-4.6-.2-6.2-1-.8-.4-1.2 1.6-.4 2.2z"/><path class="b" d="M19.8 4.6l1.4-.8-1-1.6-1.4.4z"/><path class="n" d="M6 14.6c4 1.6 8.6.4 11.2-2.8" style="opacity:.45"/>`],
+    swap: ["#fff", 0, 0, `<path class="n" d="M5 9a7.4 7.4 0 0 1 12.8-2.6M19 15a7.4 7.4 0 0 1-12.8 2.6" style="stroke-width:2.6"/><path class="n" d="M18.4 3v3.8h-3.8M5.6 21v-3.8h3.8" style="stroke-width:2.6"/>`],
+    road: ["#6b6070", "#fff", 0, `<path class="a" d="M8.4 2.8h7.2L21 21.2H3z"/><path class="n" d="M12 4.6v2.6M12 10v3M12 16v4" style="stroke:#fff;stroke-width:2"/>`],
+    shoe: [PINK, "#fff", 0, `<path class="a" d="M2.6 16.4V9.6c0-1 .8-1.6 1.8-1.2l3.4 1.4c1 .4 2 0 2.6-.8l1-1.4 2.8 3.6c.8 1 2 1.6 3.2 1.8l2.4.4c1.4.2 2.4 1.4 2.4 2.8v.2z"/><path class="b" d="M2.6 16.4h19v2.2c0 .8-.6 1.4-1.4 1.4H4a1.4 1.4 0 0 1-1.4-1.4z"/><path class="n" d="M10.6 10.6l1.8 1M12.4 9.4l1.8 1" style="stroke-width:1.4"/>`],
+    city: [BLUE, SKY, GOLD, `<rect class="a" x="3" y="9" width="6.6" height="12.2" rx=".6"/><rect class="b" x="9.6" y="3" width="6.4" height="18.2" rx=".6"/><rect class="a" x="16" y="11.4" width="5" height="9.8" rx=".6"/><path class="c" d="M11.6 6h2.4M11.6 9.4h2.4M11.6 12.8h2.4M5 12h2.4M5 15.4h2.4" style="stroke-width:1.6"/>`],
+    palette: [CREAM, RED, BLUE, `<path class="a" d="M12 2.8c5.4 0 9.6 3.8 9.6 8.4 0 3-2.2 4.6-4.6 4.6h-1.6c-1.2 0-1.8 1.2-1.2 2.2.8 1.4-.2 3.2-2.2 3.2C6.6 21.2 2.4 17 2.4 11.8 2.4 6.8 6.6 2.8 12 2.8z"/><circle class="b" cx="7.4" cy="11" r="1.6"/><circle class="c" cx="10.4" cy="6.8" r="1.6"/><circle class="g" cx="15.4" cy="7.2" r="1.6"/><circle class="k" cx="17.6" cy="11.2" r="1.4" style="fill:#43c463"/>`],
+    news: ["#fff", GREY, 0, `<path class="b" d="M18 6.4h2.6v12.2a2.2 2.2 0 0 1-4.4 0V6.4z"/><path class="a" d="M3.4 4h14.6v14.6c0 1.2.6 2.2 1.6 2.6H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><rect class="b" x="6" y="7" width="5" height="4.4" rx=".4"/><path class="n" d="M13 7.6h2.4M13 10.4h2.4M6 14.2h9.4M6 17h9.4" style="stroke-width:1.6"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -143,7 +154,7 @@ const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "co
     lottery: "ticket", hotel: "bell", airport: "plane", speaker: "sound", unlock: "key", pet: "paw", rest: "bed", sleep: "bed" };
 export const ICONS = Object.keys(D);
 // one-colour glyphs (arrows, ✕, ❚❚…): drawn in the text colour (currentColor), so they sit on any button
-const FLAT = new Set(["back", "close", "check", "plus", "up", "down", "next", "pause", "skip"]);
+const FLAT = new Set(["back", "close", "check", "plus", "up", "down", "next", "pause", "skip", "swap"]);
 
 // ── emoji → icon: what iconize() swaps (the HUD's own words; characters' lines are never run through it) ────────────
 export const EMOJI = {
@@ -170,6 +181,9 @@ export const EMOJI = {
     "🏷️": "tag", "🔍": "search", "🔎": "search", "✨": "sparkle", "💫": "sparkle", "💃": "dance", "🕺": "dance", "🪑": "sit",
     "🐾": "paw", "🐕": "paw", "🐶": "paw", "🐈": "paw", "🤸": "roll", "🤸‍♀️": "roll", "⤴": "jump", "⤴️": "jump", "🌳": "tree",
     "📶": "online", "🎳": "bowling", "🎩": "hat", "⏭": "skip", "⏭️": "skip", "🆘": "stuck", "🔙": "back", "✅": "check", "✔️": "check",
+    "🚀": "rocket", "🌶️": "pepper", "🌶": "pepper", "🔓": "unlock", "😀": "smile", "😃": "smile", "😊": "smile", "🍌": "banana",
+    "🎒": "bag", "🔄": "swap", "🔁": "swap", "🛣️": "road", "🛣": "road", "👟": "shoe", "🏙️": "city", "🏙": "city", "🥛": "cup", "🥖": "food",
+    "🎨": "palette", "🗞️": "news", "🗞": "news", "📰": "news",
     "❌": "close", "✖️": "close", "➕": "plus", "🥤": "cup", "🗣️": "talk", "💭": "talk", "🧳": "jobs", "🍽️": "food", "🧁": "food",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
@@ -182,7 +196,7 @@ const CSS = `
 .ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; overflow: visible;
   stroke: var(--ic-line, ${INK}); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none; }
 .ic .a { fill: var(--ic-a, var(--d-a)); } .ic .b { fill: var(--ic-b, var(--d-b)); } .ic .c { fill: var(--ic-c, var(--d-c)); }
-.ic .k { fill: var(--ic-line, ${INK}); } .ic .w { fill: #fff; } .ic .g { fill: ${GOLD}; } .ic .n { fill: none; }
+.ic .k { fill: var(--ic-ink, ${INK}); } .ic .w { fill: #fff; } .ic .g { fill: ${GOLD}; } .ic .n { fill: none; }
 .ic .h { fill: #fff; stroke: none; opacity: .7; }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
@@ -256,4 +270,60 @@ export function iconize(html, opts) {
         i = gt + 1;
     }
     return out;
+}
+
+// ── live swapping inside a part of the page (the HUD, the touch buttons, the phone's chrome, menus) ─────────────
+// Features build their HUD text with emoji; one watcher per root swaps the ones the set knows as the text changes.
+// The emoji stays in the text (hidden), so textContent — what features + tests compare — is unchanged: nothing churns.
+// Never inside a character's line (SKIP: text cards, speech bubbles, anything marked data-voice).
+const SKIP = ".ie, .jtext, .jphone .ln, .law-bubble, .bubble, .lp-bub, [data-voice], [data-noicon], script, style, textarea, input, select, option";
+const ANY_EMOJI = /\p{Extended_Pictographic}/u;
+/** Emoji seen in watched text that the set has no drawing for (for the notes; capped). */
+export const MISSES = new Map();
+/** How many text runs were swapped (a test watches that a steady HUD doesn't keep re-swapping: no churn). */
+export const STATS = { swaps: 0 };
+function swapText(node, o) {
+    const s = node.data;
+    if (!s || s.length > 600) return;
+    EMOJI_RE.lastIndex = 0;
+    if (!EMOJI_RE.test(s)) {
+        if (ANY_EMOJI.test(s) && MISSES.size < 300) { const m = s.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu); if (m) for (const e of m) MISSES.set(e, (MISSES.get(e) || 0) + 1); }
+        return;
+    }
+    const p = node.parentNode;
+    if (!p || (p.closest && p.closest(SKIP))) return;
+    EMOJI_RE.lastIndex = 0;
+    const t = document.createElement("template");
+    t.innerHTML = s.replace(/[&<>]/g, c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;")
+        .replace(EMOJI_RE, (m, e) => `<span class="ie" data-e="${m}">${icon(EMOJI[e], o)}<span class="vh">${m}</span></span>`);
+    p.replaceChild(t.content, node);
+    STATS.swaps++;
+}
+/** Swap the known emoji in every text node under `root` (once). */
+export function iconizeNode(root, o) {
+    if (!root) return;
+    if (root.nodeType === 3) { swapText(root, o); return; }
+    if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+    for (const n of list) swapText(n, o);
+}
+/** Keep `root` iconized as its text changes (a MutationObserver; cheap: only the changed nodes are looked at). → stop() */
+export function watchIcons(root, o) {
+    if (!root || typeof MutationObserver === "undefined") return () => {};
+    ensureCss();
+    const when = o && o.when;          // (a gate: only while it says so — e.g. the menu card while it's one of ours)
+    if (!when || when()) iconizeNode(root, o);
+    const mo = new MutationObserver(recs => {
+        if (when && !when()) return;
+        for (const r of recs) {
+            if (r.type === "characterData") { swapText(r.target, o); continue; }
+            for (const n of r.addedNodes) {
+                if (n.nodeType === 1 && n.classList.contains("ie")) continue;
+                if (n.isConnected) iconizeNode(n, o);
+            }
+        }
+    });
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
 }
