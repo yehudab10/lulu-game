@@ -88,7 +88,14 @@ module.exports = {
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
     const draws = async on => { await t.L(`import("./js/core/idles.js").then(m => { m.IDLE.on = ${on}; return true; })`); await t.frames(8);
       await t.L(`(window.__rp = { calls: 0 }, true)`); await t.frames(16); return t.L(`(() => { const c = window.__rp.calls; window.__rp = null; return c; })()`); };
-    const off = await draws(false), on = await draws(true);
+    // (off → on → off: the snoring guard's Zzz bubble comes and goes on its own beat — one draw — so on ≤ the busier off)
+    const off1 = await draws(false), on = await draws(true), off2 = await draws(false), off = Math.max(off1, off2);
+    await t.L(`import("./js/core/idles.js").then(m => { m.IDLE.on = true; return true; })`);
+    // CPU: the room's people updated 2000 times with the layer off / on (µs per person per frame)
+    const cpu = await t.L(`import("./js/core/idles.js").then(m => { const r = window.__interiors.room, run = o => { m.IDLE.on = o; const t0 = performance.now();
+      for (let i = 0; i < 2000; i++) for (const q of r.people) q.p.update(1 / 60, q.pose); return (performance.now() - t0) * 1000 / (2000 * r.people.length); };
+      run(true); const a = run(false), b = run(true); m.IDLE.on = true; return { off: +a.toFixed(2), on: +b.toFixed(2) }; })`);
+    console.log("idlelife cpu µs/person/frame off/on", JSON.stringify(cpu));
     console.log("idlelife draws bank off/on", off, on);
     t.check(`the idle layer adds no draw calls (bank: ${off} → ${on})`, on > 0 && on <= off);
     await leave();
