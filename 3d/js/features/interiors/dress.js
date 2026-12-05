@@ -127,6 +127,8 @@ export function dresser(rt) {
     // ── glowing fixtures (one emissive mesh) ──
     const glow = [];
     D.glow = (w, h, d, x, y, z, o = {}) => { glow.push(BOX.clone().applyMatrix4(matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz))); D.pieces++; };
+    /** A glowing ball (a globe lamp) of radius r. */
+    D.glowBall = (r, x, y, z) => { glow.push(SPH.clone().applyMatrix4(matrix(x, y, z, r, r, r))); D.pieces++; };
 
     // ── a new floor over the set's own (one mesh, a repeating painted tile) ──
     let floorSpec = null;

@@ -174,7 +174,8 @@ module.exports = {
       // (what crowd.js's ✋ SAY HI does — a front door's ✋ out-ranks it right on the sidewalk, so the test does it by hand)
       const lab = "SAY HI";
       await g(`(() => { const p = window.__ped, F = ctx.foot.debug.F; p.lookAt = { x: F.pos.x, z: F.pos.z }; p.lookAtT = 3; p.chatT = 3;
-        ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62 }, 2.9); return true; })()`);
+        ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62,
+          face: (x, z) => { p.lookAt = { x, z }; p.lookAtT = Math.max(p.lookAtT || 0, 0.5); } }, 2.9); return true; })()`);
       await t.frames(26);
       const f = await g(FRAME);
       t.check(`✋ ${lab} → a two-shot beat`, BEFORE || (f.w > 0.9 && (f.kind === "two" || f.kind === "ots")), JSON.stringify(f).slice(0, 240));
