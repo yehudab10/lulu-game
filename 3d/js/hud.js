@@ -1,6 +1,7 @@
 // DOM HUD + menu screens. Menus work with a controller (D-pad / stick + A),
 // the keyboard (arrows + Enter) and mouse / touch.
-import { sfxMove, sfxSelect } from "./audio.js";
+import { sfxMove, sfxSelect, coinChimeAgo } from "./audio.js";
+import { ui } from "./core/uisfx.js";
 import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
 
@@ -38,6 +39,7 @@ export function setHearts(n, max) {
     if (n === lastHearts && max === lastMax) return;
     const prev = lastHearts, prevMax = lastMax;
     if (prev > n) { el.hearts.classList.remove("hurt"); void el.hearts.offsetWidth; el.hearts.classList.add("hurt"); }
+    if (prev >= 0 && prevMax === max) { if (n < prev) ui("hurt"); else if (n > prev) ui("heal"); }      // (ci/uisound)
     lastHearts = n; lastMax = max;
     const anim = prev >= 0 && prevMax === max && !reduced();
     let h = "";
@@ -56,20 +58,32 @@ const CN = { shown: -1, target: -1, from: 0, t0: 0, raf: 0 };
 function coinStep(now) {
     const k = Math.min(1, (now - CN.t0) / 420), e = 1 - (1 - k) * (1 - k) * (1 - k);
     const v = k >= 1 ? CN.target : Math.round(CN.from + (CN.target - CN.from) * e);
-    if (v !== CN.shown) { CN.shown = v; el.coins.textContent = v; }
+    if (v !== CN.shown) { CN.shown = v; el.coins.textContent = v; if (CN.ticks && k < 1) ui("tick", { k }); }
     CN.raf = k < 1 ? requestAnimationFrame(coinStep) : 0;
 }
 export function setCoins(n) {
     if (n === CN.target) return;
     const prev = CN.target; CN.target = n;
     const pill = el.coins.parentElement;
+    CN.ticks = false;
+    if (prev >= 0) coinSound(n - prev);
     if (prev < 0 || el.hud.classList.contains("hidden") || Math.abs(n - prev) > 5000 || reduced() || typeof requestAnimationFrame !== "function") {
         if (CN.raf) { cancelAnimationFrame(CN.raf); CN.raf = 0; }
         CN.shown = n; el.coins.textContent = n; return;
     }
     if (pill) { pill.classList.remove("bump", "spend"); void pill.offsetWidth; pill.classList.add(n > prev ? "bump" : "spend"); }
+    CN.ticks = n - prev >= 10;
     CN.from = CN.shown; CN.t0 = performance.now();
     if (!CN.raf) CN.raf = requestAnimationFrame(coinStep);
+}
+/** The wallet's sound (ci/uisound): a spend → "spend"; a gain → a count-up of ticks (≥ 10, from coinStep) ending on a
+ *  chime, a "cha-ching" from 100 up; a small gain the game already chimed for (sfxCoin ≤ 0.3 s ago) stays quiet. */
+function coinSound(d) {
+    if (!d || Math.abs(d) > 1e6) return;
+    if (d < 0) { ui("spend"); return; }
+    if (d >= 100) { ui("chaching"); return; }
+    if (d < 10 && coinChimeAgo() < 300) return;
+    ui("coin");
 }
 // (one formatter, made once: Number#toLocaleString builds a new one on every call — ~0.3 ms a frame while the score ticks)
 const scoreFmt = (() => { try { return new Intl.NumberFormat(); } catch (e) { return null; } })();
@@ -152,7 +166,7 @@ export function setSign(o, dt = 0) {
         SG.distEl = SG.body.querySelector(".xs-dist");
         if (o.kind !== SG.kind) { s.className = "xsign " + o.kind; SG.kind = o.kind; SG.quiet = null; }      // (the class list starts over)
         s.classList.toggle("near", !!o.near);
-        if (!first && o.kind !== "route") replay(s, "swap");
+        if (!first && o.kind !== "route") { replay(s, "swap"); if (o.kind !== "room" && signShows()) ui("sign"); }
     } else if ((o.dist || null) !== SG.dist && SG.distEl) {
         SG.dist = o.dist || null;
         SG.distEl.textContent = o.dist || "";
@@ -185,6 +199,7 @@ export function placeSign(html, ms = 2600) {
  *  down, holds ~3 s, then fades away. o = { name, sub (the tagline), icon (an SVG string, core/icons.js) } · null = she left. */
 export function roomSign(o) {
     SG.place = null;
+    if (o && (!SG.room || SG.room.name !== noEmoji(o.name))) ui("plaque");
     SG.room = o ? { name: noEmoji(o.name), sub: o.sub ? noEmoji(o.sub) : null, icon: o.icon || "", n: (SG.room ? SG.room.n : 0) + 1, hold: SIGN_LOUD.room } : null;
 }
 /** Back for `sec` seconds (a state change in the room: back from a scene, a minigame, the pause menu). */
@@ -375,6 +390,7 @@ function pumpToasts() {
         const lo = w.prio === 1;
         const t = { el: document.createElement("div"), key: w.key, text: w.text, cls: w.cls + (lo ? " lo" : ""), n: w.n, summed: w.summed, t: 0, out: false, life: lo ? TOAST_LIFE_LO : TOAST_LIFE, prio: w.prio };
         NT.shown++;
+        if (w.prio >= 2 && !EARNED.test(w.text) && !SPENT.test(w.text)) ui("toast");      // (money has the wallet's own sound)
         popSrc(t.el, w.src);
         paintToast(t);
         el.toasts.appendChild(t.el);
@@ -874,7 +890,7 @@ export function menuInput(P) {
     if (modal) { modalInput(P); return true; }
     if (!menu) return false;
     refreshFocus(true);
-    if (P.pause && !P.back && menu.onPause) { sfxMove(); menu.onPause(); }
+    if (P.pause && !P.back && menu.onPause) { ui("back"); menu.onPause(); }
     else if (P.up) move(0, -1);
     else if (P.down) move(0, 1);
     else if (P.navLeft) move(-1, 0);
@@ -882,7 +898,7 @@ export function menuInput(P) {
     else if (P.confirm || P.start) {
         const b = menu.focusEl;
         if (b) b.click();
-    } else if (P.back && menu.onBack) { sfxMove(); menu.onBack(); }
+    } else if (P.back && menu.onBack) { ui("back"); menu.onBack(); }
     else if ((P.tabPrev || P.tabNext) && menu.onTab) { sfxMove(); menu.onTab(P.tabNext ? 1 : -1); }
     return true;
 }
@@ -913,7 +929,7 @@ function modalInput(P) {
     if (P.up || P.navLeft) put(list[i < 0 ? 0 : (i - 1 + n) % n], true);
     else if (P.down || P.navRight) put(list[i < 0 ? 0 : (i + 1) % n], true);
     else if (P.confirm || P.start) { if (i >= 0) list[i].click(); }
-    else if ((P.back || P.pause) && modal.back) { sfxMove(); modal.back(); }
+    else if ((P.back || P.pause) && modal.back) { ui("back"); modal.back(); }
 }
 
 /** Update a button label in place (e.g. "Music: ON"). */
@@ -955,6 +971,7 @@ export function prompt(html) {
     lastPrompt = html;
     const s = hudSlot("bottom");
     s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(html)}</div>` : "";
+    if (html && !promptWas) ui("prompt");
     promptWas = !!html;
     if (html) fitHud();
 }
