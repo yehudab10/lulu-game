@@ -851,3 +851,9 @@ body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { wid
 .glyph .ic { width: 1em; height: 1em; vertical-align: -0.14em; }
 .tile.hero .t-ic .ic { --ic-a: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
 .btn .ic { width: 1.25em; height: 1.25em; vertical-align: -0.26em; }
+/* a press squashes, and springs back */
+.btn { transition: transform .14s cubic-bezier(.2, .8, .2, 1.5); }
+.btn:active { transform: translateY(3px) scale(.96); transition-duration: .06s; }
+.btn .ie .ic, .tile .t-ic .ic { transition: transform .16s cubic-bezier(.2, .8, .2, 1.4); }
+.btn.focus .ie .ic, .tile.focus .t-ic .ic { transform: scale(1.12) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn .ie .ic { transition: none; } .btn.focus .ie .ic { transform: none; } }

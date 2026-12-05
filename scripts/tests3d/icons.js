@@ -18,7 +18,7 @@ module.exports = {
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
     const g = t.game;
-    const shot = async name => { if (SHOTS) await t.page.screenshot({ path: path.join(QA, `icons-${SHOTS}-${name}.png`) }); };
+    const shot = async name => { if (SHOTS) await t.page.screenshot({ path: path.join(QA, `icons-${SHOTS}-${name}-2026-12-05.png`) }); };
 
     // ── the set itself ───────────────────────────────────────────────────────
     const set = await t.L(`import("./js/core/icons.js").then(m => {
@@ -106,6 +106,13 @@ module.exports = {
     const ph = await t.L(`(() => { const tiles = [...document.querySelectorAll(".lp-grid .lp-app")]; return { n: tiles.length, drawn: tiles.filter(b => b.querySelector("svg.ic")).length }; })()`);
     t.check("📱 the phone's home screen: every app tile is a drawn icon", ph.n > 0 && ph.drawn === ph.n, JSON.stringify(ph));
     await shot("up-noon-phone");
+    for (const app of ["jobs", "map", "contacts"]) {
+      await g(`(ctx.phone.openPhone("${app}"), true)`);
+      await t.frames(12);
+      await shot("up-noon-phone-" + app);
+      await g(`(ctx.phone.closePhone(), ctx.phone.openPhone(), true)`);
+      await t.frames(6);
+    }
     await t.page.setViewportSize({ width: 844, height: 390 });
     await t.frames(10);
     await shot("side-noon-phone");
