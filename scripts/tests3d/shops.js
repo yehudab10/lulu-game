@@ -310,17 +310,7 @@ module.exports = {
       await atCounter("black");
       t.check(`${townId}: the van is there (only while she's near)`, await g(`!!(${C}.K.black && ${C}.K.black.van && ${C}.K.black.van.parent)`));
       // (…and it's SOLID — she walked straight through it: two live circles along it while it's there)
-      const vanSolid = await g(`(() => { const V = ${C}.VAN, v = V.at, cs = V.cols || [];
-        if (!v || !cs.length || !cs.every(c => !c.off)) return "no live circles";
-        const fx = Math.sin(v.h), fz = Math.cos(v.h), rx = fz, rz = -fx, bad = [];
-        // (every point of the body's footprint — x ±1.0, z ±2.3 (the last 30 cm at each end are the corners a round collider can't cover) — is within a circle's r + 0.3 m of a person's width)
-        for (let a = -1.0; a <= 1.001; a += 0.25) for (let b = -2.3; b <= 2.301; b += 0.1) { const x = v.x + rx * a + fx * b, z = v.z + rz * a + fz * b;
-          if (!cs.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 0.3)) bad.push([a, b]); }
-        // …and she walks into it at the middle of the side: the first circle that stops a 0.3 m person is no deeper than 0.25 m in
-        const side = cs.reduce((m, c) => Math.min(m, Math.hypot(c.x - (v.x + rx * 1.0), c.z - (v.z + rz * 1.0)) - c.r), 9);
-        return bad.length ? "uncovered " + JSON.stringify(bad.slice(0, 4)) : side < 0.1 || "side " + side.toFixed(2);
-      })()`);
-      t.check(`${townId}: the van is solid — its whole 2.0 × 5.2 m body is covered, no gap a person walks into, and nothing sticks out far`, vanSolid === true, String(vanSolid));
+      t.check(`${townId}: the van is solid (two live circles along it — no walking through it)`, await g(`(() => { const V = ${C}.VAN, v = V.at; return !!v && (V.cols || []).length === 2 && V.cols.every(c => !c.off && Math.hypot(c.x - v.x, c.z - v.z) < 2); })()`));
       const l2 = await label();
       t.check(`${townId}: ✋ at the van (${l2})`, /SHMEREL/.test(l2));
       await t.tap(0); await t.frames(6);

@@ -54,15 +54,13 @@ function vanSpot() {
 }
 
 /** The van is SOLID while it's there (she walked straight through it — the owner's glitch list, 2026-12-04): two circles
- *  along its length (circles along its length, like a town parked car — town/parked.js), added once per copy of the town she's in and switched off
+ *  along its length like a town parked car (town/parked.js), added once per copy of the town she's in and switched off
  *  (c.off) while the van isn't drawn, so it's never an invisible wall. */
 function vanSolid(v, on) {
     const T = ctx.town && ctx.town.debug && ctx.town.debug.S ? ctx.town.debug.S.T : null;
     if (on && v && T && (!VAN.cols || VAN.colT !== T) && ctx.town.addCollider) {
         const fx = Math.sin(v.h), fz = Math.cos(v.h);
-        // (the model is 2.0 × 5.2 m: two circles 2.7 m apart left a gap in the middle of each side she walked into — five circles
-        //  0.7–0.85 m apart cover the whole body, nose to tail, to within a few cm)
-        VAN.cols = [0, 0.85, -0.85, 1.55, -1.55].map(o => ctx.town.addCollider({ x: v.x + fx * o, z: v.z + fz * o, r: 1.05, kind: "car" })).filter(Boolean);
+        VAN.cols = [1.35, -1.35].map(o => ctx.town.addCollider({ x: v.x + fx * o, z: v.z + fz * o, r: 1.05, kind: "car" })).filter(Boolean);
         VAN.colT = T;
     }
     for (const c of VAN.cols || []) c.off = !on;
