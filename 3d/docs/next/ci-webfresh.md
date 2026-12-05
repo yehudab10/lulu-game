@@ -1,4 +1,2 @@
 # ci/webfresh — Left
-- Local gate running (core,platform,ux,native,webfresh,onegame,install,skip,playgate,multiplayer,nozoom,whatsnew); full-suite CI run cancelled per the coordinator's CI-queue rule.
-- Green → guard + build --check + copy-web + sw-version → push to main → watch main's Smoke once.
-- Live check on lulu.boats (Playwright), then one message to the coordinator.
+- LANDED on main 2026-12-05 (local gate: 12 files green). Left: the live check on lulu.boats + one message to the coordinator.
