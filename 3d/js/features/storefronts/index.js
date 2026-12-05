@@ -136,10 +136,10 @@ const doorSpot = {
 };
 
 // ── how a front looks: a door card (OPEN / CLOSED), papered windows, a FOR LEASE card — ONE mesh per town ──
-const CELLS = ["open", "closed", "paper", "lease"];
+const CELLS = ["open", "closed", "paper", "lease", "shutter"], CN = CELLS.length;
 function texture() {
     if (F.tex) return F.tex;
-    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 128;
+    const cv = document.createElement("canvas"); cv.width = 128 * CN; cv.height = 128;
     const g = cv.getContext("2d"), cell = (i, bg, fg, text, sub) => {
         const x = i * 128;
         g.fillStyle = bg; g.fillRect(x + 2, 2, 124, 124);
@@ -154,6 +154,10 @@ function texture() {
     g.strokeStyle = "rgba(90,60,30,.25)"; for (let y = 8; y < 126; y += 9) { g.beginPath(); g.moveTo(258, y); g.lineTo(382, y + 3); g.stroke(); }
     g.fillStyle = "#fff8e1"; g.fillRect(272, 44, 96, 40); g.fillStyle = "#bf360c"; g.textAlign = "center"; g.font = "bold 15px system-ui, sans-serif"; g.fillText("COMING", 320, 58); g.fillText("SOON", 320, 74);
     cell(3, "#fffde7", "#b71c1c", "FOR", "LEASE");
+    // 🌙 a roll-down shutter (ci/nightlife): ribbed grey steel, a bottom bar + a padlock — a closed shop at night
+    { const x = 512; g.fillStyle = "#8e9499"; g.fillRect(x, 0, 128, 128);
+      for (let y = 0; y < 128; y += 8) { g.fillStyle = "#a9afb4"; g.fillRect(x, y, 128, 3); g.fillStyle = "#6f757a"; g.fillRect(x, y + 6, 128, 2); }
+      g.fillStyle = "#4b5054"; g.fillRect(x, 116, 128, 12); g.fillStyle = "#c9a227"; g.fillRect(x + 58, 104, 12, 12); g.fillStyle = "#4b5054"; g.fillRect(x + 61, 99, 6, 6); }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2;
     return (F.tex = t);
 }
@@ -165,7 +169,7 @@ function clearLook() {
 function buildLook() {
     const pos = [], uv = [], idx = [];
     const quad = (cx, cy, cz, ux, uz, nx, nz, w, h, cellI) => {
-        const b = pos.length / 3, u0 = cellI / 4 + 0.004, u1 = (cellI + 1) / 4 - 0.004;
+        const b = pos.length / 3, u0 = cellI / CN + 0.004, u1 = (cellI + 1) / CN - 0.004;
         for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
             // (the model's +X along the street is −u: the card reads left-to-right from the street)
             pos.push(cx - ux * a * w / 2 + nx * 0.03, cy + c * h / 2, cz - uz * a * w / 2 + nz * 0.03);
@@ -178,7 +182,12 @@ function buildLook() {
         const fa = f.facade;
         if (!fa) continue;
         const s = f.st ? f.st.state : "use";
-        if (s === "open") { quad(fa.x + f.ux * 0.95, 1.55, fa.z + f.uz * 0.95, f.ux, f.uz, f.nx, f.nz, 0.5, 0.5, 0); f.card = pos.length / 3 - 4; }
+        if (s === "open") {
+            quad(fa.x + f.ux * 0.95, 1.55, fa.z + f.uz * 0.95, f.ux, f.uz, f.nx, f.nz, 0.5, 0.5, 0); f.card = pos.length / 3 - 4;
+            // 🌙 its windows' roll-down shutters (ci/nightlife): down while it's closed (shutter() below), else rolled up out of sight
+            f.shut = [];
+            for (const o of [-2.5, 2.5]) { quad(fa.x + f.ux * o + f.nx * 0.03, SHUT.y, fa.z + f.uz * o + f.nz * 0.03, f.ux, f.uz, f.nx, f.nz, SHUT.w, SHUT.h, 4); f.shut.push(pos.length / 3 - 4); }
+        }
         // (the bowling alley's run: no COMING SOON paper once features/lanes is open)
         else if (s === "soon" && !(f.st.bowling && ctx.lanes)) for (const o of [-2.5, 2.5]) quad(fa.x + f.ux * o, 1.45, fa.z + f.uz * o, f.ux, f.uz, f.nx, f.nz, 2.1, 1.7, 2);
         else if (s === "lease") quad(fa.x + f.ux * 2.4, 1.5, fa.z + f.uz * 2.4, f.ux, f.uz, f.nx, f.nz, 0.8, 0.8, 3);
@@ -194,7 +203,37 @@ function buildLook() {
     m.name = "storefronts"; m.frustumCulled = false;
     F.group = new THREE.Group(); F.group.add(m);
     ctx.scene.add(F.group);
-    F.uvT = 0; cardUVs(true);
+    F.uvT = 0; cardUVs(true); shutters(true);
+}
+
+// ── 🌙 THE SHUTTERS (ci/nightlife — the owner: "make the towns feel different after dark"): a shop with hours rolls its
+// window shutters DOWN when it closes and UP when it opens — the same moment on every screen (its hours on the world's
+// clock, hours.js). Part of the ONE storefronts mesh (no draw call of its own): a shutter that's up is folded away into
+// its roller box (zero height); one closing near her rolls down over ~1 s, else it just is. Late places (the pizza
+// shop's hours, a 24-hour place) stay lit — their windows are the town's own night glow.
+const SHUT = { y: 1.45, w: 2.2, h: 1.8, roll: 1.1, near: 45 };
+function shutPut(m, i, k) {
+    // k: 0 = rolled up (folded into the top edge), 1 = all the way down
+    const P = m.geometry.attributes.position, top = SHUT.y + SHUT.h / 2, bot = top - SHUT.h * k;
+    P.setY(i, bot); P.setY(i + 1, bot); P.setY(i + 2, top); P.setY(i + 3, top);
+    P.needsUpdate = true;
+}
+function shutters(force = false) {
+    const m = F.group && F.group.children[0];
+    if (!m) return;
+    const cam = ctx.camera && ctx.camera.position;
+    for (const f of F.list) {
+        if (!f.shut) continue;
+        const down = stateOf(f) !== "open";
+        if (!force && f.shutDown === down) continue;
+        const was = f.shutDown;
+        f.shutDown = down;
+        const fa = f.facade, near = !force && cam && fa && Math.hypot(fa.x - cam.x, fa.z - cam.z) < SHUT.near && ctx.anim && ctx.anim.to;
+        if (!near) { for (const i of f.shut) shutPut(m, i, down ? 1 : 0); continue; }
+        const st = { k: was ? 1 : 0 };
+        ctx.anim.to(st, { k: down ? 1 : 0 }, { dur: SHUT.roll, ease: down ? "out" : "inOut", key: "shut" + f.i,
+            onUpdate: () => { for (const i of f.shut) shutPut(m, i, st.k); }, onDone: () => { for (const i of f.shut) shutPut(m, i, down ? 1 : 0); } });
+    }
 }
 /** OPEN ↔ CLOSED on the door cards, as the hours turn (checked twice a minute). */
 function cardUVs(force = false) {
@@ -207,7 +246,7 @@ function cardUVs(force = false) {
         const open = stateOf(f) === "open", c = open ? 0 : 1;
         if (!force && f.cardOpen === open) continue;
         f.cardOpen = open; dirty = true;
-        const setUV = () => { const u0 = c / 4 + 0.004, u1 = (c + 1) / 4 - 0.004;
+        const setUV = () => { const u0 = c / CN + 0.004, u1 = (c + 1) / CN - 0.004;
             uvA.setXY(f.card, u0, 0); uvA.setXY(f.card + 1, u1, 0); uvA.setXY(f.card + 2, u1, 1); uvA.setXY(f.card + 3, u0, 1); uvA.needsUpdate = true; };
         if (force || !flipCard(m, f, setUV)) setUV();
     }
@@ -235,7 +274,7 @@ function flipCard(m, f, swap) {
     ctx.anim.to(st, { k: 1 }, { dur: 0.32, ease: "inOut", key: "card" + i, onUpdate: put, onDone: () => { st.k = 1; put(); if (!swapped) swap(); } });
     return true;
 }
-hook("hud", dt => { if (F.group && (F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); } });
+hook("hud", dt => { if (F.group && (F.uvT = (F.uvT || 0) + (dt || 0)) > 30) { F.uvT = 0; cardUVs(); shutters(); } });
 
 // ── the street directory: one board per shopping street ──────────────────
 function boardTex(street) {
@@ -345,5 +384,5 @@ ctx.storefronts = {
     stateOf: f => stateOf(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     enter: f => enter(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     directory, leasable, reservedFor, claim, release,
-    debug: { F, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
+    debug: { F, SHUT, shutters, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };

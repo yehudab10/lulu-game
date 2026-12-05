@@ -128,7 +128,33 @@ async function body(t, pages) {
   await C.game(`(() => { const sp = ctx.town.spot("bank"); ctx.car.place(sp.x + (sp.nx || 0) * 6, sp.z + (sp.nz || 0) * 6, ctx.car.h); ctx.car.vx = ctx.car.vz = 0; return true; })()`);
   t.check("PLACE: …and C's heist starts (and claims the bank)", await C.until(`!!ctx.heist.job`, "C: heist", 10000)
     && await B.until(`(c => !!(c && c.d && c.d.k === "job"))(ctx.mp.claims().get("rob:lakewood:bank"))`, "B: C's job claim", 8000));
+  // ── ENDS (ci/streetshare): how it ended reaches everyone there. C's bank job is pulled off → A + B (in town) see it
+  //    on their chip, through the relay (the place's claim carries `end`, then it's dropped)
+  for (const X of [A, B]) await X.game(`(${P}.S.saw = null, true)`);
+  await C.game(`(${P}.endPlace(ctx.heist.debug.J.lease, "done"), true)`);
+  for (const [X, l] of [[A, "A"], [B, "B"]]) {
+    const ok = await X.until(`!!(${P}.S.saw && /GOT AWAY WITH IT/.test(${P}.S.saw.title))`, `${l}: sees C pulled it off`, 10000);
+    t.check(`ENDS: ${l} sees C pulled off her bank job (her chip, not a pop-up)`, ok, JSON.stringify(await X.game(`${P}.S.saw`)));
+  }
   await C.game(`(ctx.heist.job && (ctx.heist.debug.J.job = null), L3.state !== "playing" && L3.setState("playing"), true)`);
+  // …a street robbery near her that she DIDN'T have on her chip (she was busy): caught → who got him; another: got away
+  const ends = await B.L(`import("./js/core/ctx.js").then(m => { const C = __lulu3d.ctx, P = C.heist.debug.pub, me = C.car.pos, out = {};
+      P.S.saw = null; P.S.on = null;
+      P.RECENT.set("rob:lakewood:deli", { d: { k: "npc", t: "lakewood", s: "deli", id: 778 }, by: "zz9", x: me.x + 20, z: me.z, seen: Date.now() });
+      m.emit("mp:claim", { k: P.catchKey("lakewood", "deli", 778), by: "zz8", mine: false });
+      out.caught = P.S.saw && P.S.saw.title;
+      P.S.saw = null;
+      P.RECENT.set("rob:lakewood:bakery", { d: { k: "npc", t: "lakewood", s: "bakery", id: 779 }, by: "zz9", x: me.x - 30, z: me.z, seen: Date.now() });
+      m.emit("mp:claim", { k: "rob:lakewood:bakery", by: "zz9", mine: false, d: { k: "npc", t: "lakewood", s: "bakery", id: 779, end: "away" } });
+      out.away = P.S.saw && P.S.saw.title;
+      P.S.saw = null;
+      P.RECENT.set("rob:lakewood:shul", { d: { k: "npc", t: "lakewood", s: "shul", id: 780 }, by: "zz9", x: me.x + 900, z: me.z, seen: Date.now() });
+      m.emit("mp:claim", { k: P.catchKey("lakewood", "shul", 780), by: "zz8", mine: false });
+      out.far = P.S.saw && P.S.saw.title;
+      return out; })`);
+  t.check("ENDS: a robbery near her she wasn't chasing — caught → her chip says so", /CAUGHT/.test(ends.caught || ""), JSON.stringify(ends));
+  t.check("ENDS: …got away → her chip says so", /GOT AWAY/.test(ends.away || ""), JSON.stringify(ends));
+  t.check("ENDS: …one across town: nothing (only the players near it)", !ends.far, JSON.stringify(ends));
 
   // ── OFF: the flag at 0 → today's robbery, all hers ──
   await g(`(ctx.worldClock.flags.claims = 0, true)`);
