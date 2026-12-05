@@ -345,7 +345,9 @@ function build(rt) {
         };
         const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put,
             addCol: (id, a, b, c, d2, view) => rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }) });
-        if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) rt.own(o.geometry); }); rt.add(g); }
+        // (the type's clutter is ONE merged mesh that spans the house — pipes along the ceiling, moulding wall to wall — so the
+        //  engine would size it as the room's shell and clip the lens to it; it's furniture: fade it, never stop at it)
+        if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) { rt.own(o.geometry); o.userData.fadeOk = true; o.userData.wallLike = false; } }); rt.add(g); }
         const snd = soundOf(T);
         if (snd) rt.every(9, 17, () => { if (!rt.disposed) snd(); }, { gate: false, first: 4 });
     }

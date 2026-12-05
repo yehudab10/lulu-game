@@ -62,18 +62,19 @@ export function dressFront(key, x, z, add) {
     if (!Mo) return 0;
     let n = 0;
     const box = (w, h, d, hex, px, py, pz, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(px, py, pz); add(g, hex); n++; };
-    const cyl = (r0, r1, h, hex, px, py, pz) => { const g = new THREE.CylinderGeometry(r0, r1, h, 8); g.translate(px, py, pz); add(g, hex); n++; };
+    const cyl = (r0, r1, h, hex, px, py, pz) => { const g = new THREE.CylinderGeometry(r0, r1, h, 6); g.translate(px, py, pz); add(g, hex); n++; };
     const ball = (r, hex, px, py, pz) => { const g = new THREE.IcosahedronGeometry(r, 0); g.translate(px, py, pz); add(g, hex); n++; };
     const flowerBox = (wx, wy, wz, w, R) => {
         box(w + 0.1, 0.2, 0.24, pk(["#5D4037", "#FFFFFF", "#2E5E3A", "#37474F"], R), wx, wy - 0.12, wz + 0.14);
         box(w, 0.1, 0.2, "#4E7D3A", wx, wy + 0.02, wz + 0.14);
         const c = pk(FLOWERS, R), c2 = pk(FLOWERS, R);
-        for (let i = 0; i < 4; i++) ball(0.07, i % 2 ? c : c2, wx - w / 2 + 0.15 + i * (w - 0.3) / 3, wy + 0.1, wz + 0.16);
+        // (two strips of blooms, not a ball per flower: a street of window boxes stays inside the town's triangle budget)
+        box(w * 0.45, 0.1, 0.12, c, wx - w * 0.24, wy + 0.1, wz + 0.16); box(w * 0.45, 0.12, 0.12, c2, wx + w * 0.24, wy + 0.11, wz + 0.13);
     };
     const shutters = (wx, wy, wz, w, h, hex) => { for (const s of [-1, 1]) box(0.34, h, 0.05, hex, wx + s * (w / 2 + 0.2), wy + h / 2, wz + 0.04); };
-    const planter = (px, py, pz, R) => { const c = pk(POT, R); cyl(0.2, 0.15, 0.4, c, px, py + 0.2, pz); ball(0.24, pk(["#3F6B2F", "#4E7D3A", "#2E5E3A"], R), px, py + 0.55, pz); if (R() < 0.5) ball(0.06, pk(FLOWERS, R), px + 0.08, py + 0.72, pz + 0.08); };
+    const planter = (px, py, pz, R) => { const c = pk(POT, R); cyl(0.2, 0.15, 0.4, c, px, py + 0.2, pz); ball(0.24, pk(["#3F6B2F", "#4E7D3A", "#2E5E3A"], R), px, py + 0.55, pz); R(); };
     const awning = (dx, top, z0, w, hex) => { box(w, 0.06, 0.85, hex, dx, top, z0 + 0.38, 0.32); box(w, 0.16, 0.02, hex, dx, top - 0.2, z0 + 0.78); };
-    const cans = (px, pz) => { for (const s of [0, 0.5]) { cyl(0.22, 0.2, 0.85, s ? "#1E88E5" : "#424242", px + s, 0.43, pz); cyl(0.24, 0.24, 0.06, s ? "#1565C0" : "#212121", px + s, 0.88, pz); } };
+    const cans = (px, pz) => { for (const s of [0, 0.5]) { cyl(0.22, 0.2, 0.85, s ? "#1E88E5" : "#424242", px + s, 0.43, pz); } };
     // the whole house's roll (shutters on the windows, window boxes) + each door's own
     const H = rngOf(hash(`${key}:${Math.round(x)}:${Math.round(z)}:front`));
     if (key === "town_mw_house") {
