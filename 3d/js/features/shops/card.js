@@ -45,6 +45,7 @@ css("shops-card", `
 .shops-card .dp-desc small { color: #6d5a70; }
 .sp-punch { font-size: 12px; letter-spacing: .08em; color: #3b2140; } .sp-punch b { color: #E91E63; letter-spacing: 0; } .sp-punch small { letter-spacing: 0; color: #6d5a70; }
 body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { font-size: 18px; }
+.sp-punch { position: relative; }      /* (its hidden words stay inside the card) */
 .sp-stamps { display: inline-flex; gap: 3px; vertical-align: -2px; margin: 0 2px; }
 .sp-stamps i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #E91E63; box-sizing: border-box; background: #fff; }
 .sp-stamps i.on { background: #FF4F9A; box-shadow: inset 0 0 0 2px #fff; }
