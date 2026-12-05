@@ -2254,8 +2254,15 @@ the spin with her bet | −1] — multiplayer/index.js `me.cr`, net.js parses it
 event "croul" {s, n}; the next in line takes over after 2 s if nothing came; the first number to arrive is THE number; alone /
 offline = a local draw, no events; ≤ 1 event a minute. Bets are taken as placed and saved (`casino.roul`); a reload settles them at
 the next boot. Test `casinorl` (the takeover with a stand-in older bettor + a number that arrives first).
-**Next landings:** a poker room
-for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`, `casinorl`; pictures `3d/docs/qa/casino-*`.
+**🂡 The poker table** (`holdem.js`, landing 6): Faigy's Casino Hold'em in the front-left corner — each player against the
+dealer (no coins between players; friends sit at the same table in the shared room). ANTE → her two + the flop dealt on the felt
+(Faigy's two face down) → CALL 2 × or FOLD → the turn + the river → Faigy turns her two; she qualifies with a pair of 4s; the
+ante pays by the table printed on the felt (royal 100 … all else 1), the call 1 : 1. A real 52-card deck, crypto-shuffled every
+hand (`odds.js` › `deck` / `best7` / `holdemPayout`; always calling loses ~5 % of the ante). Nothing hidden is saved (`casino.holdem`
+= her cards + the flop + called): a reload before the call = a fold, after = the rest dealt fresh at boot. At every table she
+steps out of the shot (the camera is her eyes). Wins celebrate (`strip.js` › `celebrate`: coins burst up, a gold glow + a
+fanfare for big ones). Test `casinohe`.
+**Next landings:** 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`, `casinorl`, `casinohe`; pictures `3d/docs/qa/casino-*`.
 
 **The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
 **Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine

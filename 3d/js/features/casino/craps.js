@@ -143,7 +143,8 @@ export async function playCraps(rt) {
       c.puck.position.set(at.x, FELT + 0.004, at.z - 0.42); c.puck.visible = false; rt.add(c.puck); }
     const baseCam = rt.updateCamera;
     rt.updateCamera = (dt, snap) => (CR.cur === c ? tableCam(rt, at, dt, snap, { y: 2.0, back: 1.6, lookZ: -0.4 }) : baseCam.call(rt, dt, snap));
-    c.unset = () => { rt.updateCamera = baseCam; c.kit.drop(); c.chips.drop(); c.puck.removeFromParent(); dropSlip(); };
+    rt.lulu.obj.visible = false;                      // (she's at the table: the camera is her eyes)
+    c.unset = () => { rt.lulu.obj.visible = true; rt.updateCamera = baseCam; c.kit.drop(); c.chips.drop(); c.puck.removeFromParent(); dropSlip(); };
     show();
     emit("casino:sit", { machine: "craps" });
     await rt.runMode({

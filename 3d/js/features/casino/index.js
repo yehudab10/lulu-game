@@ -30,7 +30,8 @@ import { pick } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { ID, NAME, FULL, MACHINES, LINES, CAST } from "./data.js";
 import { place, doorAt, chase, buildingDebug } from "./building.js";
-import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, CASINO_DEF } from "./room.js";
+import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, HE_TABLE, CASINO_DEF } from "./room.js";
+import { playHoldem, heDebug } from "./holdem.js";
 import { rouletteBuild, rouletteTick, rouletteDispose, playRoulette, publicWire as roulWire, roulDebug } from "./roulette.js";
 import { playSlots, slotsDebug } from "./slots.js";
 import { playBlackjack, bjDebug } from "./blackjack.js";
@@ -136,6 +137,7 @@ roomV.build = rt => {
     rt.hot({ id: "host", x: 3.6, z: 4.0, r: 1.2, who: "host", label: () => hostLabel(), action: r => hostTalk(r) });
     rt.hot({ id: "blackjack", x: BJ_TABLE.x, z: BJ_TABLE.z + 1.25, r: 1.4, who: "dealer", label: () => "🃏 Play blackjack", action: r => table(r), enabled: () => open() });
     rt.hot({ id: "craps", x: CRAPS_TABLE.x, z: CRAPS_TABLE.z + 1.35, r: 1.4, who: "stick", label: () => "🎲 Play craps", action: r => dice(r), enabled: () => open() });
+    rt.hot({ id: "holdem", x: HE_TABLE.x, z: HE_TABLE.z + 1.3, r: 1.4, who: "dealer2", label: () => "🂡 Play hold'em", action: async r => { if (open()) await playHoldem(r); }, enabled: () => open() });
     rt.hot({ id: "roulette", x: ROUL_TABLE.x + 0.3, z: ROUL_TABLE.z + 1.3, r: 1.4, who: "croupier", label: () => "🎡 Play roulette", action: r => wheel(r), enabled: () => open() });
     rt.hot({ id: "buffet", x: 8.8, z: -6, r: 1.4, label: () => "🍽️ The buffet", action: r => r.bubble(LINES.buffet, r.lulu.obj, 3) });
     // (the cast's lines: on the room's shared clock — everyone in the casino hears the same one)
@@ -169,5 +171,5 @@ ctx.casino = {
     publicWire: () => roulWire(),
     get inside() { return !!(V.inside && roomV.rt && !roomV.rt.disposed); },
     get open() { return open(); },
-    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, roul: roulDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
+    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, roul: roulDebug, he: heDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
 };
