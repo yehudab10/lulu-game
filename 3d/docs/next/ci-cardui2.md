@@ -32,9 +32,18 @@ board in the room), Ima's list (a speech bubble + the day chip).
    so the car stands in the middle of the free picture above it, from a little higher (over Lulu's head); sideways the
    name + stats share one row (the card ~56 % of the screen, was 61 %). The test checks the car projects above the card.
 
+## Landing 2
+9. 🔥 The daily streak (`meta/progress.js` showStreak, exported for the test): a badge — flame on a disc (it flickers),
+   "Day N" + the pay as a coin chip, seven pips for this week (today's pops in); the sentence stays hidden.
+10. 🎟️ The scratch card: one pink action (Scratch it all → Another), The machine / Keep it / Done white, the card hugs the
+    ticket sideways, eases in.
+11. 🎁 Every `metaToast` (the holiday gift, the tutorial's "ready!", meta notes): the emoji drawn (white rim on the dark
+    pill), the emoji kept as hidden text.
+12. 🔑 The party join-code keyboard on drawn icons.
+
 ## Left
-- The scratch card itself (`lottery/scratch.js`, `.lt-cardw`) — not restyled (its drawn ticket canvas is already art).
-- The jail cell menu (`law/jail.js` showCellMenu) + the lawyer card — not screenshotted.
-- The streak toast (`meta/progress.js` showStreak) — emoji flame, two lines; and the holiday gift (`metaToast`).
-- The friends join chip (`friends/ui.js` chipTick — needs a real join ask) + the party code keyboard.
+- The jail lawyer card (after Lawyer) — not screenshotted.
+- The friends join chip (`friends/ui.js` chipTick — needs a real join ask to show).
+- The realtor's list check in `realestate` (390×844 + 844×390) is red locally — it measures `#dialog .opt` inside the
+  capped dialogue box (dialogui), not a card of this branch.
 - Decor options without a model and without a swatch fall back to a drawn sparkle.

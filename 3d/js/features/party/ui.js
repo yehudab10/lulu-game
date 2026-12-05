@@ -123,7 +123,7 @@ export function showCodeEntry(opts) {
             { id: "ptk_go", label: ready ? `🎉 Join ${code} ${glyph("confirm")}` : `Join (${CODE_LEN - code.length} more)`, cls: ready ? "pt-big" : "pt-big alt", action: () => { if (code.length === CODE_LEN) opts.onDone(code); } },
             { id: "ptk_del", label: `⌫ Delete`, cls: "alt", action: () => { code = code.slice(0, -1); opts.msg = ""; render("ptk_del"); } },
             { id: "ptk_back", label: `Back ${glyph("back")}`, cls: "alt", action: opts.onBack },
-        ], { onBack: () => { if (code.length) { code = code.slice(0, -1); render(); } else opts.onBack(); }, focus: focusId || (ready ? "ptk_go" : "ptk_" + CODE_ABC[0]), wide: false, cls: "pt-card pt-join" });
+        ], { onBack: () => { if (code.length) { code = code.slice(0, -1); render(); } else opts.onBack(); }, focus: focusId || (ready ? "ptk_go" : "ptk_" + CODE_ABC[0]), wide: false, cls: "pt-card pt-join icons" });      // ("icons": drawn icons for the emoji — ci/cardui2)
         for (const ch of CODE_ABC) {
             const b = card.querySelector("#ptk_" + ch);
             if (b) b.addEventListener("click", () => { if (code.length < CODE_LEN) { code += ch; opts.msg = ""; render(code.length === CODE_LEN ? "ptk_go" : "ptk_" + ch); } });
