@@ -1029,5 +1029,5 @@ body.dialog-calm #touch, body:has(#screen:not(.hidden)) #touch { opacity: 0; tra
 body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-events: none !important; }
 /* the HUD's chips (hearts, coins, the trip sign, the speedo) step back under the pause menu + its settings, so nothing
    pokes out from behind the panel (ci/icons) */
-#hud .hud-tl, #hud .hud-top, #hud .hud-tr, #hud .hud-br { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
-body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br) { opacity: 0; transition-duration: .12s; }
+#hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
+body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { opacity: 0; transition-duration: .12s; }
