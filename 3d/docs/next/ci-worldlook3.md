@@ -42,3 +42,4 @@ Midwood driving 120.8k (≤ 120k + her car's extra — TIGHT, don't add there), 
 3. `places` › "lakewood: back out of the court" times out now and then (on main too; redsweep4 has it).
 4. Hero cars: the black car's body still reads a little flat at noon (dark paint = little light to shape it); a subtle
    panel highlight on dark paints would help.
+- (late) The shared see-through fade is sharpened (seethrough.js: k = smoothstep(0.3, 0.7, k) before the dither): trees / poles / kerb cars / porches are nearly whole or nearly gone, the stippled band a thin edge (the coordinator: a pine as green static in camfix's talk shot).
