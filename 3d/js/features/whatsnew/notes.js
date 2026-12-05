@@ -24,7 +24,7 @@ export const NOTES = [
     { id: "kugel-life", date: "2026-12-05", kind: "small", emoji: "🐕", title: "Kugel has a life now",
         text: "The rest-area dog sits, sniffs around and trots off to explore. Walk over and his tail goes wild." },
     { id: "house-types", date: "2026-12-05", kind: "big", emoji: "🏠", title: "No two houses alike",
-        text: "Bubbe's plastic-covered couch, a cramped starter flat, a basement with pipes, an open-plan new-build. Every front door has its own colours too." },
+        text: "Bubbe's plastic-covered couch, a cramped starter flat, a basement with pipes, an open-plan new-build. Every front door has its own colours." },
     // ── 2026-12-04 ──
     { id: "shops3-goods", date: "2026-12-04", kind: "big", emoji: "🛍️", title: "Shops worth a visit",
         text: "See what's for sale on the counter, grab today's special, fill a punch card for a free one, and buy coffee or knots for a boost." },
