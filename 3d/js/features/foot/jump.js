@@ -281,6 +281,8 @@ export function airStep(F, dt, P, g, canJump) {
         F.landP = Math.min(1, vImp / 12);
         F.landT = vImp > JUMP.hard ? 0.26 : 0.16;
         F.landHard = vImp > JUMP.hard;
+        F.landV = vImp;                     // (features/roll: a landing this hard is a STUMBLE unless she rolls out of it)
+        if (ctx.roll && ctx.roll.landV) ctx.roll.landV(vImp);
         if (F.ground > 0.2) { F.vel.x *= JUMP.stick; F.vel.z *= JUMP.stick; }
         return "land";
     }

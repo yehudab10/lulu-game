@@ -187,6 +187,35 @@ something else, keep the answers honest and accept its result — don't change a
 > ratings; (b) take the "play" bet out of the cups table (the con stays: she can report it or be the shill), and the
 > answer goes back to **None** — a small change an agent can make before the build.
 
+> (2026-12-04: (b) happened — ci/streetshare made the cups table a no-stake gag, so the honest answer for TODAY's app
+> build is **None** again. The casino below does NOT reach the app until the owner approves an 18+ build.)
+
+### 5b. The casino and the 18+ build (roadmap 48, the owner's decision of 2026-12-04)
+
+The web game (lulu.boats) now has **Resorts Whirled**, a walk-in casino by JFK (`3d/js/features/casino/`): slot
+machines (and, landing one by one, blackjack, roulette, craps, a poker room) where the player bets **in-game coins**
+with a real house edge and no daily cap. No real money, no in-app purchases, coins can't be bought or cashed out.
+
+**In the iPhone app it is OFF** — one switch, `ctx.adult` in `3d/js/core/ctx.js` (`ADULT_APP = false`): the building
+stands "closed for renovations", nothing takes a bet, the Map and What's new don't mention it. Because the app updates
+its web game over the air, this switch is what keeps the app's 13+ rating honest. So **today's app answers stay as in
+the table above** (Simulated Gambling: None).
+
+**When the owner wants the casino in the app (an 18+ build):**
+1. Age Rating → **Simulated Gambling: Frequent** (casino games played for in-game currency, the core of a whole
+   place) → Apple calculates **18+** (frequent simulated gambling = 18+). Everything else stays as above. Regional
+   ratings may be stricter still (Australia, South Korea…) — accept them.
+2. Gambling (real money): **No** · Loot Boxes: **No** · Contests: **None** — unchanged.
+3. Review notes: "Simulated casino games (slots, cards, roulette, dice) played only with in-game coins earned in the
+   game. Coins cannot be bought, sold or exchanged for anything real. There are no in-app purchases."
+   + the lottery (`3d/js/features/lottery/`, behind the same switch: "out of order" in the 13+ app): add "…and a parody
+   lottery (scratch cards and a nightly number draw) played the same way, with in-game coins only." — it doesn't change
+   any answer above (it is the same Simulated Gambling).
+4. In the SAME release (an agent does this, on the owner's word): `ADULT_APP = true` in `3d/js/core/ctx.js` and raise
+   `package.json` "version" + "ota"."minNative" together, so older 13+ app builds keep their last copy without the casino
+   (AGENTS golden rule 4c). Never flip it over the air alone.
+5. Going back to 13+ later: `ADULT_APP = false` + a new build, Simulated Gambling back to None.
+
 ---
 
 ## 6. App Review Information  (the version page → App Review Information)
