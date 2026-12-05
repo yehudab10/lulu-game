@@ -13,10 +13,13 @@ import * as MIS from "./missions.js";
 import * as SV from "./server.js";
 import { roomPath } from "../multiplayer/net.js";
 import { CODE_ABC } from "../party/net.js";
+import { html as badgeHtml } from "../accounts/badges.js";
 
 let X = null;                                   // index.js's code / join helpers
 const V = { api: null, app: "friends", arg: null, lastCheck: -1e9, wait: "" };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// (🏅 features/accounts/badges.js: a friend's label / her own name as safe HTML, a badge as a small pill)
+const nm = f => badgeHtml(ST.labelOf(f)), own = name => badgeHtml(name);
 const row = (id, av, title, sub, meta = "", data = "", dis = false) =>
     `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b><small>${sub}</small></span>${meta ? `<span class="lp-meta">${meta}</span>` : ""}</button>`;
 const onc = (el, sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => fn(b)));
@@ -83,10 +86,10 @@ function home(el, api) {
     for (const f of on) {
         const s = BL.seen.get(f.f) || {};
         const can = s.j !== "nobody" && !together(f.f);
-        html += row("frF_" + f.f, esc(s.i || "🚗"), dot(f.sk) + esc(ST.labelOf(f)), esc(s.w || "playing"), together(f.f) ? "with you" : can ? "▶ Join" : "", ` data-join="${f.f}"`);
+        html += row("frF_" + f.f, esc(s.i || "🚗"), dot(f.sk) + nm(f), esc(s.w || "playing"), together(f.f) ? "with you" : can ? "▶ Join" : "", ` data-join="${f.f}"`);
     }
     if (off.length) html += `<div class="ow-sec">Not playing</div>`;
-    for (const f of off) html += row("frF_" + f.f, "💤", dot(f.sk) + esc(ST.labelOf(f)), "not playing right now", "", ` data-fv="${f.f}"`).replace("lp-row", "lp-row fr-off");
+    for (const f of off) html += row("frF_" + f.f, "💤", dot(f.sk) + nm(f), "not playing right now", "", ` data-fv="${f.f}"`).replace("lp-row", "lp-row fr-off");
     // (the title has no 👯 tile any more — owner 2026-11-27: friends are an in-game thing; these were the title hub's)
     html += `<div class="ow-sec">Play together</div>`;
     // (playing together needs the party relay, not the friends list's crypto / the EVERYONE layer)
@@ -95,7 +98,7 @@ function home(el, api) {
     html += row("frPcode", "🔑", "Join with a code", "A friend's 4-letter code", "", "", !canPlay);
     html += `<div class="ow-sec">Add a friend</div>`;
     const myName = ctx.player && ctx.player.name ? ctx.player.name() : null;
-    if (SV.serverOn()) html += myName ? row("frAdd", "➕", "Add a friend by name", `Your name is ${esc(myName)}. Tell your friends!`)
+    if (SV.serverOn()) html += myName ? row("frAdd", "➕", "Add a friend by name", `Your name is ${own(myName)}. Tell your friends!`)
         : row("frPick", "🪪", "Pick your name", "Then friends can find you by name");
     html += row("frCode", "➕", "Add by code", "Show your code, or type a friend's", "", "", !live);
     if (nearbyOn()) html += row("frNear", "📍", "Players near you", "Tap one to ask them to be friends");      // (ci/hud: 📍 Nearby lives here now, not on the home screen)
@@ -171,7 +174,7 @@ function addView(el, api) {
     const me = ctx.player.name();
     let html = `<div class="lp-card"><span class="lp-tx"><b>Add a friend by name</b><small>Type their name. They say yes next time they play.</small></span></div>`;
     html += `<input class="fr-in nav" id="frName" maxlength="16" placeholder="Their name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:.04em">`;
-    html += row("frSendName", "📨", "Send a friend request", me ? `Your name is ${esc(me)}` : "");
+    html += row("frSendName", "📨", "Send a friend request", me ? `Your name is ${own(me)}` : "");
     if (V.addMsg) html += `<p class="lp-note" id="frAddMsg">${esc(V.addMsg)}</p>`;
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
@@ -272,7 +275,7 @@ function friendView(el, api, fid) {
     const f = ST.friend(fid);
     if (!f) { home(el, api); return; }
     const s = BL.seen.get(fid) || {};
-    let html = `<div class="lp-card ow-head"><span class="lp-av">${s.on ? esc(s.i || "🚗") : "💤"}</span><span class="lp-tx"><b>${dot(f.sk)}${esc(ST.labelOf(f))}</b><small>${s.on ? esc(s.w || "playing") : "not playing right now"} · friends since ${new Date(f.at || Date.now()).toLocaleDateString()}</small></span></div>`;
+    let html = `<div class="lp-card ow-head"><span class="lp-av">${s.on ? esc(s.i || "🚗") : "💤"}</span><span class="lp-tx"><b>${dot(f.sk)}${nm(f)}</b><small>${s.on ? esc(s.w || "playing") : "not playing right now"} · friends since ${new Date(f.at || Date.now()).toLocaleDateString()}</small></span></div>`;
     if (s.on && s.j !== "nobody") html += row("frJ", "▶", together(fid) ? `Warp to ${esc(f.n)}` : `Join ${esc(f.n)}`, "Show up right next to them");
     html += row("frRm", "👋", "Remove friend", "You can add each other again later");
     html += row("frBl", "🚫", "Block", "Removes them, and hides their asks for good");
@@ -285,7 +288,7 @@ function friendView(el, api, fid) {
 }
 function editView(el, api) {
     let html = `<p class="lp-note">Pick a friend to remove or block.</p>`;
-    for (const f of ST.S.list) html += row("frE_" + f.f, "👤", dot(f.sk) + esc(ST.labelOf(f)), (BL.seen.get(f.f) || {}).on ? "playing now" : "not playing", "", ` data-fv="${f.f}"`);
+    for (const f of ST.S.list) html += row("frE_" + f.f, "👤", dot(f.sk) + nm(f), (BL.seen.get(f.f) || {}).on ? "playing now" : "not playing", "", ` data-fv="${f.f}"`);
     html += row("frBack", "‹", "Back", "");
     el.innerHTML = html;
     onc(el, "[data-fv]", b => go(api, { friend: b.dataset.fv }));

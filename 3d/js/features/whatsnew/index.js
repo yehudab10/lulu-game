@@ -28,7 +28,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const day = d => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
 const today = () => { const n = new Date(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), 12) / 864e5); };
 const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
-const visibleNotes = () => NOTES.filter(n => !n.date || day(n.date) <= today());      // (a note dated ahead waits for its day)
+const visibleNotes = () => NOTES.filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult));      // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {

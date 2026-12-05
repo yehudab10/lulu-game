@@ -50,6 +50,19 @@ module.exports = {
     await t.frames(1);
     t.check("tapping ROLL rolls", await G(`ctx.moves.debug.foot().kind === "roll" && ctx.moves.debug.foot().n >= 1`), JSON.stringify(await G(`ctx.moves.debug.foot()`)));
     await t.until(`!__lulu3d.ctx.moves.debug.foot().on && __lulu3d.ctx.foot.phase === "walk"`, "the roll ends", 5000);
+    // 🤸 ci/roll2: a car about to clip her → the ROLL button says DODGE and lights up (and only then)
+    if (await G(`!!ctx.roll`)) {
+      t.check("ROLL says ROLL with nothing near", await t.L(`(() => { const b = document.getElementById("tRoll"); return !b.classList.contains("lit") && /ROLL/.test(b.textContent); })()`));
+      await G(`(() => { const F = ${FF}; const n = ctx.world.road.nearest(F.pos.x, F.pos.z, F.s, {}); const c = ctx.traffic.add("sedan", n.s - 40, n.d, 1, 20); c.data.footAttn = false; c.data.footHonk = true; window.__car = c; return true; })()`);
+      if (await t.until(`__lulu3d.ctx.roll.use === "carDodge"`, "DODGE lights up", 6000)) {
+        t.check("a car about to hit her: the ROLL button says DODGE, lit", await t.L(`(() => { const b = document.getElementById("tRoll"); return b.classList.contains("lit") && /DODGE/.test(b.textContent); })()`));
+        await t.shot("portrait-dodge");
+        await tapEl("tRoll");
+        await t.until(`!__lulu3d.ctx.moves.debug.foot().on && __lulu3d.ctx.foot.phase === "walk"`, "the dodge ends", 5000);
+      }
+      await G(`(ctx.traffic.cars.includes(window.__car) && ctx.traffic.remove(window.__car), true)`);
+      await t.frames(30);
+    }
     // a finger drag across the picture turns the camera (and it stays)
     const y0 = await G(`ctx.cam.free.yaw`);
     await t.L(`(() => { const cv = document.getElementById("scene"); const ev = (type, x) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId: 9, clientX: x, clientY: 300 }));

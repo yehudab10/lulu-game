@@ -48,6 +48,23 @@ const ENABLED = new Set((new URLSearchParams(location.search).get("enable") || "
 /** True unless this is a test run that didn't opt in to feature `id`. Gate random spawns with it. */
 ctx.enabled = id => !ctx.TEST || ENABLED.has(id) || ENABLED.has("all");
 
+// ── 🔞 THE 18+ SWITCH (roadmap 48 (c), the owner 2026-12-04) ─────────────────
+// ONE switch for everything with a bet in it (features/casino) and any later 18+ thing: `ctx.adult` (a boolean).
+// ON on the web. OFF in the iPhone app (Capacitor) until the owner says an 18+ App Store build is approved — the app
+// updates its web game over the air (AGENTS golden rule 4c), so its rating must match what Apple reviewed: the casino
+// never reaches the app before that. With it off, the casino stands there "closed for renovations" and nothing takes a
+// bet. TO TURN IT ON IN THE APP: set ADULT_APP = true below in the SAME release as the approved 18+ build (and raise
+// package.json "ota"."minNative" with it, so older 13+ builds keep their last copy). To go back to 13+: false + a new
+// build. `?adult=0` turns it off anywhere (tests, a quick check); `?adult=1` can't turn it on inside the app.
+// Dina's mode never shows anything behind it (each feature checks ctx.G.mode too).
+const ADULT_APP = false;
+const ADULT_Q = new URLSearchParams(location.search).get("adult");
+const inApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
+Object.defineProperty(ctx, "adult", {
+    enumerable: true,
+    get() { if (ADULT_Q === "0") return false; return inApp() ? ADULT_APP : true; },
+});
+
 // ── one activity at a time (ci/hud, 2026-11-26) ─────────────────────────────
 // The owner's friend was on a timed kugel delivery, in a chase, AND got offered a robbery to foil — five chips at once.
 // The rule: while she's IN an activity (a chase, a side job, a heist thing — a robbery to foil / a snatcher / her own

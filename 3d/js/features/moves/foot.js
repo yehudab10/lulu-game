@@ -28,13 +28,13 @@ export const FOOT = {
     roll: { dur: 0.5, speed: 7.8 },
     tackleR: 1.7,          // 🏈 rolling / sliding this close to a crook on the run tackles him
     splashEvery: 0.1,      // 💦 how often a move looks for a puddle under her (s)
-    slide: { dur: 0.75, speed: 11, end: 0.55 },
+    slide: { dur: 0.75, speed: 11, end: 0.55, breath: 1.6 },     // breath: s between two full-speed slides
     vault: { dur: 0.55, h: 1.25, reach: 2.6 },
     matador: 2.3, runV: 6.0,
 };
 const R = 0.32;
 const M = { F: null, on: false, kind: "", t: 0, dur: 0, dx: 0, dz: 1, v: 0, x0: 0, z0: 0, x1: 0, z1: 0, yaw: 0, ole: false, baseScale: 1, prevHb: false, tap: false, n: 0, pend: 0, landRoll: false,
-    tackled: false, splashed: false, splashT: 0, tackles: 0, splashes: 0, dodges: 0 };
+    tackled: false, splashed: false, splashT: 0, tackles: 0, splashes: 0, dodges: 0, coolT: 0, buf: 0, keep: false, lastSlide: -99, len: 0, went: 0 };
 const _v = new THREE.Vector3();
 
 // touch: a quick tap on the road (the canvas — buttons and the stick are their own elements)
@@ -104,6 +104,7 @@ function begin(F) {
     const h = fy != null ? fy : F.h, fx = Math.sin(h), fz = Math.cos(h), rx = -Math.cos(h), rz = Math.sin(h);
     let dx = fx * -input.moveY + rx * input.moveX, dz = fz * -input.moveY + rz * input.moveX;
     let l = Math.hypot(dx, dz);
+    const idle = l < 0.3;
     const sp = Math.hypot(F.vel.x, F.vel.z);
     if (l < 0.3) { if (sp > 0.5) { dx = F.vel.x; dz = F.vel.z; } else { const y = F.lulu.obj.rotation.y; dx = Math.sin(y); dz = Math.cos(y); } l = Math.hypot(dx, dz); }
     dx /= l; dz /= l;
@@ -118,8 +119,20 @@ function begin(F) {
         M.kind = "vault"; M.dur = FOOT.vault.dur;
         M.x0 = F.pos.x; M.z0 = F.pos.z;
         M.x1 = _v.x; M.z1 = _v.z;
-    } else if (running) { M.kind = "slide"; M.dur = FOOT.slide.dur; M.v = Math.max(FOOT.slide.speed, sp * 1.3); }
+    } else if (running) {
+        M.kind = "slide"; M.dur = FOOT.slide.dur; M.v = Math.max(FOOT.slide.speed, sp * 1.3);
+        // (out of breath: a slide hard on the heels of the last one is only as fast as her run — slide-spam was ~2 %
+        //  faster than running over 100 m; ci/roll2's test holds it)
+        const now = ctx.time || 0;
+        if (now - M.lastSlide < FOOT.slide.breath) M.v = FOOT.runV * 1.05;
+        M.lastSlide = now;
+    }
     else { M.kind = "roll"; M.dur = FOOT.roll.dur; M.v = FOOT.roll.speed; }
+    // 🤸 features/roll: what this move is FOR right now (a car about to clip her, a hard landing to tumble out of…)
+    const use = ctx.roll && ctx.roll.begin ? ctx.roll.begin(M.kind, F, idle) : null;
+    if (use && use.v && M.kind !== "vault") M.v = Math.max(M.v, use.v);
+    if (use && use.dx != null && M.kind !== "vault") { M.dx = use.dx; M.dz = use.dz; M.yaw = Math.atan2(M.dx, M.dz); }     // (DODGE / HIDE with the stick idle: aimed for her)
+    M.len = use && use.len ? use.len : 0; M.went = 0;     // (HIDE: the roll stops right behind the cover)
     o.rotation.order = "YXZ";
     o.rotation.y = M.yaw;
     if (!ctx.skipping) A.sfxCloseCall(M.kind === "vault" ? 5 : 2);
@@ -191,7 +204,8 @@ function step(dt, P, F) {
         o.rotation.z = -Math.sin(k * Math.PI) * 0.35;
         F.lulu.update(dt, { walk: 0, cheer: k > 0.2 && k < 0.8 });
     } else {
-        const v = M.kind === "slide" ? M.v * (1 - (1 - FOOT.slide.end) * k) : M.v * (1 - 0.35 * k);
+        let v = M.kind === "slide" ? M.v * (1 - (1 - FOOT.slide.end) * k) : M.v * (1 - 0.35 * k);
+        if (M.len) { if (M.went >= M.len) v = 0; else v = Math.min(v, (M.len - M.went) / Math.max(dt, 1e-3)); M.went += v * dt; }
         F.pos.x += M.dx * v * dt;
         F.pos.z += M.dz * v * dt;
         pushStatic(F.pos);
@@ -223,6 +237,7 @@ function step(dt, P, F) {
     }
     o.rotation.y = M.yaw;
     checkOle(F);
+    if (ctx.roll && ctx.roll.step) ctx.roll.step(dt, F);
     // 💦 through a puddle: the big splash (once a move)
     if (!M.splashed && (M.splashT -= dt) <= 0) {
         M.splashT = FOOT.splashEvery;
@@ -240,10 +255,20 @@ function finish(F) {
     M.on = false; M.F = null;
     const G = ctx.G;
     G.invT = Math.max(G.invT || 0, 0.25);       // a breath to get clear of a bumper
+    // a roll comes out still moving (foot keeps F.vel: the def's keepVel) — the ⚡ chain (features/roll) makes the run
+    // after it a little faster; a breath before the next move (no roll / slide spam across the map)
+    M.keep = M.kind === "roll";
+    if (M.keep) { const v = M.len ? 0 : M.v * 0.65; F.vel.set(M.dx * v, 0, M.dz * v); }
+    M.coolT = ctx.roll ? ctx.roll.cool : 0;
+    const use = ctx.roll && ctx.roll.finish ? ctx.roll.finish(M.kind, F) : null;
     // (a move that tripped a cop / tackled a crook keeps THAT name up: its own callout landed mid-move — ci/roll)
     const name = M.dodged ? "🙅‍♀️ DODGED!" : M.tackled ? "🏈 ROLL TACKLE!" : M.kind === "vault" ? "🧗‍♀️ VAULT!" : M.kind === "slide" ? "🏃‍♀️ SLIDE!" : M.landRoll ? "🛬 LANDING ROLL!" : "🤸 ROLL!";
     M.landRoll = false;
-    addMove(M.kind, M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100, name, { foot: true, color: M.dodged || M.tackled ? "gold" : "#80DEEA" });
+    const pts = M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100;
+    // (a use that paid off — a NEAR MISS, a TUMBLE, HIDDEN — names the move; it still counts as the roll / slide it was)
+    if (use) quality(use.id);
+    if (use && !M.dodged && !M.tackled) addMove(M.kind, pts + use.pts, use.name, { foot: true, color: use.color });
+    else addMove(M.kind, pts, name, { foot: true, color: M.dodged || M.tackled ? "gold" : "#80DEEA" });
     if (M.ole) {
         quality("matador");
         addMove("matador", 400, "🐂 MATADOR!", { foot: true, color: "pink" });
@@ -260,9 +285,12 @@ export function footMove() {
     const foot = ctx.foot;
     if (!live() || !foot || ctx.state !== "footRun" || foot.phase !== "walk" || ctx.dialogOpen || ctx.paused || M.on) return false;
     if (foot.airborne) { M.pend = 0.4; return false; }
+    if (M.coolT > 0) { M.buf = M.coolT + 0.12; return false; }     // (a breath between moves: the press is remembered)
     let started = false;
+    M.keep = false;
     const def = {
         dodge: true,          // (features/foot/lunge.js: a dodge started inside a cop's lunge makes him miss)
+        get keepVel() { return M.keep; },
         update(dt, P, F) { if (!started) { started = true; begin(F); } return step(dt, P, F); },
         abort,
     };
@@ -277,8 +305,10 @@ hook("hud", dt => {
     const edge = !!(input.pressed && input.pressed.roll);
     const tap = M.tap;
     M.tap = false;
-    if (ctx.paused || ctx.state !== "footRun") { M.pend = 0; return; }
+    if (ctx.paused || ctx.state !== "footRun") { M.pend = 0; M.buf = 0; return; }
+    if (M.coolT > 0) M.coolT -= dt;
     if (edge || tap) footMove();
+    else if (M.buf > 0 && (M.buf -= dt) > 0 && M.coolT <= 0 && !M.on) { M.buf = 0; footMove(); }
     // pressed in the air: roll the moment her feet touch down (a chain: jump → landing roll)
     if (M.pend > 0) {
         M.pend -= dt;
@@ -286,8 +316,10 @@ hook("hud", dt => {
         if (foot && !foot.airborne && foot.phase === "walk" && !M.on) { M.pend = 0; M.landRoll = true; if (!footMove()) M.landRoll = false; }
     }
 });
-on("state", ({ to }) => { if (to !== "footRun") { M.on = false; M.tap = false; } });
+on("state", ({ to }) => { if (to !== "footRun") { M.on = false; M.tap = false; M.coolT = 0; M.buf = 0; } });
 
+/** A roll pressed in the air, waiting for her feet to touch down (features/roll: that landing is a TUMBLE). */
+export const footPending = () => M.pend > 0;
 export const footInfo = () => ({ on: M.on, kind: M.kind, n: M.n, tackles: M.tackles, splashes: M.splashes, dodges: M.dodges });
 
 // 🙅‍♀️ a cop's lunge missed because she rolled (features/foot/lunge.js)
