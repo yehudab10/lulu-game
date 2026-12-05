@@ -16,8 +16,9 @@
 //
 // The same builders render offline (renderUi(ac, dest, name)) — the test + scripts/uisfx-table.js measure each sound's
 // peak / pitch / length / ends from that (3d/docs/next/ci-uisound.md has the table).
-import { uiOut, setUiHook } from "../audio.js";
+import { uiOut, setUiHook, sfxEngineStart } from "../audio.js";
 import { on, ctx } from "./ctx.js";
+import { SKINS } from "../car.js";
 
 // C major pentatonic, C5 up two octaves
 const P = [523.25, 587.33, 659.26, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
@@ -26,7 +27,7 @@ const MAX_VOICES = 6;          // UI sounds sounding at once (each is 1–4 node
 /** Per-sound: gap (ms between two of the same), and the builder (S = synth helpers on one context). */
 const GAP = { move: 38, tick: 42, next: 60, toast: 250, prompt: 1500, coin: 70, spend: 160, nope: 220, msg: 600, sign: 900,
     plaque: 900, hurt: 250, heal: 250, doorIn: 500, doorOut: 500, shutter: 150, ping: 250, start: 800, reward: 400, chaching: 250,
-    pick: 60, back: 60, open: 180, close: 180, pickup: 120 };
+    pick: 60, back: 60, type: 30, open: 180, close: 180, pickup: 120 };
 const DEF_GAP = 60;
 
 let run = 0, runAt = -1e9;           // the menu-move run (index into P)
@@ -62,6 +63,7 @@ const B = {
     shutter(S) { S.knock(4200, 0.06, 0, 3); S.knock(2800, 0.05, 0.06, 3); S.mallet(P[8], 0.05, 0.02, 0.01); },
     ping(S) { S.bell(P[7], 0.22, 0.045); S.bell(P[9], 0.22, 0.03, 0.08); },
     start(S) { S.air(400, 3200, 0.3, 0.035); [0, 3, 5, 7].forEach((i, n) => S.bell(P[i], n === 3 ? 0.22 : 0.1, 0.05, n * 0.06)); },
+    type(S) { S.mallet(P[6 + ((Math.random() * 4) | 0)], 0.035, 0.02); },      // a key on a text field (a name, a code)
     pickup(S) { S.air(1200, 2600, 0.08, 0.025, 1.4); S.mallet(P[3], 0.06, 0.05); S.mallet(P[5], 0.1, 0.055, 0.05); },
 };
 export const UI_SOUNDS = Object.freeze(Object.keys(B));
@@ -130,12 +132,12 @@ function synth(ac, out, t0, det, wall) {
         },
         /** A knock / latch / click: a very short band-passed noise tick. */
         knock(f, v, at = 0, q = 1.6) {
-            const t = t0 + at, dur = 0.035;
+            const t = t0 + at, dur = 0.04;
             const s = ac.createBufferSource(); s.buffer = noiseOf(ac);
             const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q; bp.frequency.value = f;
-            const g = env(ac, t, v, dur, 0.002);
-            s.connect(bp).connect(g).connect(out); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.04);
-            mark(t + dur + 0.04);
+            const g = env(ac, t, v, dur, 0.006);            // (a 6 ms ramp: crisp, but never a click — test uisound)
+            s.connect(bp).connect(g).connect(out); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.05);
+            mark(t + dur + 0.05);
         },
         /** A soft low thump (a door's weight). */
         thump(f, dur, v, at = 0) {
@@ -151,6 +153,9 @@ function synth(ac, out, t0, det, wall) {
 }
 
 // ── live ──
+// the wallet's sounds stay out of the casino (its slots / tables / chips have their own win + bet sounds: no doubling)
+const WALLET = new Set(["coin", "chaching", "spend", "tick"]);
+const walletQuiet = () => { try { return !!(ctx.casino && ctx.casino.inside); } catch (e) { return false; } };
 export const uiStats = { calls: 0, played: 0, dropped: 0, silent: 0, byName: {}, last: null };
 const lastAt = {};
 const ends = [];          // when each sounding UI voice ends (context time)
@@ -159,6 +164,7 @@ export function ui(name, o = {}) {
     uiStats.calls++;
     const b = B[name];
     if (!b) return false;
+    if (WALLET.has(name) && walletQuiet()) { uiStats.silent++; return false; }
     uiStats.byName[name] = (uiStats.byName[name] || 0) + 1;
     uiStats.last = name;
     try {
@@ -197,3 +203,16 @@ const live = () => !ctx.skipping;
 on("phone:text", e => { if (e && !e.quiet && live()) ui("msg"); });          // a text that lands in the inbox
 on("pins:ping", () => { if (live()) ui("ping"); });                          // 📍 a place pinned on the map
 on("houseitems:add", () => { if (live()) ui("pickup"); });                   // something into her bag
+// typing in the game's own text fields (her username, a friend's name / code): a tiny key tick per character
+if (typeof document !== "undefined") document.addEventListener("input", e => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.closest && t.closest("#hud, #screen, .card, .lp, #phone, body")) ui("type");
+}, true);
+// her car starting as she sits down (an EV — a Tushla — plays a soft power-on instead of a starter)
+export const S2 = { starts: 0, evStarts: 0 };
+on("foot:seated", e => {
+    if (!live() || !uiOut()) return;
+    let ev = false;
+    try { const k = ctx.car && ctx.car.skinKey; ev = !!(k && SKINS[k] && SKINS[k].ev); } catch (err) { ev = false; }
+    if (ev) { S2.evStarts++; ui("open"); } else { S2.starts++; try { sfxEngineStart(!!(e && e.hurry)); } catch (err) { /* no audio */ } }
+});
