@@ -161,6 +161,12 @@ const D = {
     minus: ["#fff", 0, 0, `<path class="n" d="M5 12h14" style="stroke-width:3.2"/>`],
     ball: [ORANGE, 0, 0, `<circle class="a" cx="12" cy="12" r="9"/><path class="n" d="M3 12h18M12 3v18M5.6 5.6c2.6 2.4 2.6 10.4 0 12.8M18.4 5.6c-2.6 2.4-2.6 10.4 0 12.8" style="stroke-width:1.5"/><path class="h" d="M6.4 8.2a7 7 0 0 1 2.2-2.6l.6 1a5.8 5.8 0 0 0-1.8 2.2z"/>`],
     shades: [INK, PINK, 0, `<path class="n" d="M2.4 9.4h19.2" style="stroke-width:2"/><path class="a" d="M3.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="a" d="M13.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="h" d="M4.8 10.8h1.6l-.8 2.4H4.6z" style="opacity:.8"/><path class="h" d="M14.8 10.8h1.6l-.8 2.4h-1z" style="opacity:.8"/>`],
+    sock: [PINK, "#fff", 0, `<path class="a" d="M8.4 2.6h7.4v9.6l-5.8 6.6a3.4 3.4 0 0 1-5.2-4.4l3.6-4.2z"/><path class="b" d="M8.4 2.6h7.4v3.2H8.4z"/><path class="n" d="M8.4 8.4h7.4" style="stroke-width:1.4;opacity:.5"/><path class="h" d="M9.6 9.6h1.2v2.4l-1.4 1.6-.6-.6 .8-1z"/>`],
+    duck: [GOLD, ORANGE, 0, `<path class="a" d="M4 13.6c0 4 3.4 6.8 8.4 6.8s8.6-2.6 8.6-7c0-1.8-1.4-2.4-2.8-1.6l-2.8 1.4a5.2 5.2 0 1 0-8.2-2.6c-1.6.2-3.2 1.2-3.2 3z"/><path class="b" d="M14.8 6.6l4-1-.4 2.6z"/><circle class="k" cx="12.6" cy="6.4" r="1" style="stroke:none"/><path class="n" d="M8 14.6c1.6 1.8 4 2.2 6.4 1.2" style="stroke-width:1.4;opacity:.6"/><path class="h" d="M9.8 5.2a3 3 0 0 1 1.6-1.4l.4 1a1.8 1.8 0 0 0-1 .8z"/>`],
+    window: [SKY, CREAM, 0, `<rect class="b" x="3.4" y="2.6" width="17.2" height="18.8" rx="1.6"/><rect class="a" x="5.6" y="4.8" width="12.8" height="14.4" rx=".6"/><path class="n" d="M12 4.8v14.4M5.6 12h12.8" style="stroke-width:2"/><path class="w" d="M6.8 6.2l3-.2-3 4z" style="stroke:none;opacity:.8"/><path class="n" d="M2.4 21.4h19.2" style="stroke-width:2"/>`],
+    scissors: [GREY, PINK, 0, `<path class="a" d="M8 9.6L19.4 3.4l.6 1L10 11.6zM8 14.4l11.4 6.2.6-1L10 12.4z"/><circle class="b" cx="6" cy="7.4" r="3.2"/><circle class="b" cx="6" cy="16.6" r="3.2"/><circle class="w" cx="6" cy="7.4" r="1.3"/><circle class="w" cx="6" cy="16.6" r="1.3"/><circle class="k" cx="10.8" cy="12" r="1" style="stroke:none"/>`],
+    sign: [CREAM, BROWN, PINK, `<path class="b" d="M11 12.6h2v9h-2z"/><rect class="a" x="2.6" y="2.8" width="18.8" height="10.8" rx="1.6"/><path class="n" d="M6 6.8h12M6 9.8h8" style="stroke:var(--ic-c,${PINK});stroke-width:2"/>`],
+    tractor: [GREEN, GREY, GOLD, `<path class="a" d="M3.4 15.4V10h6.4l1.2-5h5.2l.8 6.6 3.6.8v3z"/><rect class="w" x="12" y="6.4" width="3.2" height="3.6" rx=".4"/><circle class="b" cx="7.4" cy="16.6" r="4.2"/><circle class="c" cx="7.4" cy="16.6" r="1.6"/><circle class="b" cx="18" cy="18" r="2.8"/><circle class="c" cx="18" cy="18" r="1"/><path class="n" d="M5.2 10V6.6" style="stroke-width:1.8"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -214,6 +220,8 @@ export const EMOJI = {
     "🚔": "siren", "🕵️": "search", "📥": "down", "📤": "up", "◀": "back", "◀️": "back", "🎓": "hat", "🏛️": "bank",
     "🏖️": "umbrella", "💦": "drop", "🚰": "drop", "🎈": "party", "🪩": "dance", "🕎": "candle", "🗂️": "list", "🧑‍💼": "user",
     "👧": "user", "👵": "user", "👨": "user", "🧍": "user", "🧍‍♀️": "user", "💁‍♀️": "user", "👩‍👧": "friends",
+    "🧦": "sock", "🦆": "duck", "🐥": "duck", "🪟": "window", "✂️": "scissors", "✂": "scissors", "💇": "scissors",
+    "💇‍♀️": "scissors", "🪧": "sign", "🚜": "tractor",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);

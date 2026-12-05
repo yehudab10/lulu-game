@@ -21,7 +21,7 @@ import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
 import * as H from "../../hud.js";
-import { BOOSTS, L, STAY, STASH_MAX, HOME_LINE } from "./data.js";
+import { BOOSTS, L, STAY, STASH_MAX, HOME_LINE, LOCAL, FROM } from "./data.js";
 // the places (their top level only defines things: what they use from here is read when she gets there)
 import { room, hideout, HOME } from "./home.js";
 import { BARX } from "./bar.js";
@@ -96,16 +96,29 @@ hook("copLook", () => (has("lowkey") ? BOOSTS.lowkey.look : 1));
 // ☕ coffee — foot's FAST list (bounds.js)
 on("boot", () => { try { const B = ctx.foot && ctx.foot.bounds; if (B && B.fast) B.fast.push(() => (has("coffee") ? BOOSTS.coffee.mul : 1)); } catch (e) { console.warn("[perks] coffee", e); } });
 // 😎 charm — garage/buy.js asks at the till
+// 🏘️ the LOCALS' PRICE (ci/places2 — why own a home in each town): at any till in a town where she owns a home, LOCAL.pct
+// off (≤ LOCAL.cap a buy), on top of Charm. The town she's standing in (ctx.town), her homes from realestate.
+/** The town she's in, if she owns a home there ("" otherwise). */
+export function localTown() {
+    const T = ctx.town;
+    if (!T || !T.active || !T.id || dina()) return "";
+    return myHomes().some(h => !h.seized && !h.lost && String(h.id).split(":")[0] === T.id) ? T.id : "";
+}
+const SPLIT = { charm: 0, local: 0 };
 export function discount(price) {
-    if (!has("charm")) return 0;
-    const b = S.on.charm, def = BOOSTS.charm;
-    return Math.max(0, Math.min(Math.round(price * def.pct), def.cap - (b.n | 0)));
+    SPLIT.charm = SPLIT.local = 0;
+    if (!(price > 0)) return 0;
+    if (has("charm")) { const b = S.on.charm, def = BOOSTS.charm; SPLIT.charm = Math.max(0, Math.min(Math.round(price * def.pct), def.cap - (b.n | 0))); }
+    if (localTown()) SPLIT.local = Math.max(0, Math.min(LOCAL.cap, Math.round(price * LOCAL.pct)));
+    return SPLIT.charm + SPLIT.local;
 }
 export function discounted(off) {
-    const b = S.on.charm; if (!b || !(off > 0)) return;
-    b.n = (b.n | 0) + off; saveSoon();
-    H.toast(fill(L.charmOff, { n: off }), "gold", { key: "perks:charm" });
-    note("charm", { off });
+    if (!(off > 0)) return;
+    const c = Math.min(off, SPLIT.charm), l = Math.min(off - c, SPLIT.local), b = S.on.charm;
+    SPLIT.charm = SPLIT.local = 0;
+    if (c > 0 && b) { b.n = (b.n | 0) + c; saveSoon(); }
+    if (c > 0 || l > 0) H.toast(c > 0 && l > 0 ? fill(L.bothOff, { n: c + l }) : c > 0 ? fill(L.charmOff, { n: c }) : fill(L.localOff, { n: l }), "gold", { key: "perks:charm" });
+    note(c > 0 ? "charm" : "local", { off, c, l });
 }
 
 // ── the HUD strip (inside the coins pill) ───────────────────────────────
@@ -125,9 +138,16 @@ function tickStrip(force = false) {
         pill.appendChild(ST.el);
         ST.txt = null;
     }
-    const txt = dina() ? "" : list().map(b => b.emoji).join("");
-    if (txt !== ST.txt || force) { ST.txt = txt; ST.el.textContent = txt; }
+    const bs = dina() ? [] : list(), txt = bs.map(b => b.emoji).join("");
+    if (txt !== ST.txt || force) {
+        ST.txt = txt; ST.el.textContent = txt;
+        // (ci/places2: where each one came from — the strip's tooltip + its spoken label)
+        const why = bs.map(b => `${b.emoji} ${b.name}${b.from ? " — from " + fromName(b.from) : ""}`).join(" · ");
+        if (why) { ST.el.title = why; ST.el.setAttribute("aria-label", why); } else { ST.el.removeAttribute("title"); ST.el.removeAttribute("aria-label"); }
+    }
 }
+/** A boost's `from` in plain words ("bakery" → "the bakery"). */
+export const fromName = f => FROM[f] || String(f || "");
 hook("hud", dt => {
     fedTick(dt);
     if ((ST.t += dt) < 0.5) return;
@@ -147,7 +167,7 @@ export function homeId() {
 }
 function pinHtml() {
     const bs = list();
-    let h = bs.length ? bs.map(b => `<div class="btn lp-row lp-perk"><span class="lp-av">${b.emoji}</span><span class="lp-tx"><b>${b.name} · ${mmss(b.left)}</b><small>${b.does}</small></span></div>`).join("")
+    let h = bs.length ? bs.map(b => `<div class="btn lp-row lp-perk"><span class="lp-av">${b.emoji}</span><span class="lp-tx"><b>${b.name} · ${mmss(b.left)}</b><small>${b.does}${b.from ? ` · from ${fromName(b.from)}` : ""}</small></span></div>`).join("")
         : `<p class="lp-empty">${L.none}</p>`;
     const id = homeId();
     if (id) h += `<button class="btn lp-row perk-home"><span class="lp-av">🏠</span><span class="lp-tx"><b>${L.home}</b><small>${(ctx.realestate.goBlock && ctx.realestate.goBlock(id)) || "a soft cut to your front door"}</small></span></button>`;
@@ -159,7 +179,7 @@ on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "perks", order: 55, visible: () => !dina(),
-            row: () => { const bs = list(); return { icon: "✨", color: "#8E24AA", title: L.pinTitle, sub: bs.length ? bs.map(b => `${b.emoji} ${mmss(b.left)}`).join(" · ") : "none right now" }; },
+            row: () => { const bs = list(); return { icon: "✨", color: "#8E24AA", title: L.pinTitle, sub: bs.length ? bs.map(b => `${b.emoji} ${mmss(b.left)}${b.from ? ` (${fromName(b.from)})` : ""}`).join(" · ") : "none right now" }; },
             render(el, api) {
                 el.innerHTML = pinHtml();
                 const b = el.querySelector(".perk-home");
@@ -192,7 +212,7 @@ export function stay({ place = "hotel", tier = 1, nights = 1, startAt = null } =
 export const inStay = (place = null) => !!(S.stay && S.stay.until > now() && (!place || S.stay.place === place));
 
 ctx.perks = {
-    give, has, list, clear, once, stay, inStay, discount, discounted, BOOSTS, room, hideout,
+    give, has, list, clear, once, stay, inStay, discount, discounted, BOOSTS, room, hideout, localTown, fromName,
     /** What a home of her own gives, in a few plain words (the realtor's card). */
     homeLine: () => HOME_LINE,
     get stash() { return S.stash.map(x => Object.assign({}, x)); },

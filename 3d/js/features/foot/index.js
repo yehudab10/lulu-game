@@ -466,7 +466,8 @@ function hopIn(v, opts = {}) {
     // else the seat's own side
     const dx = F.pos.x - v.x, dz = F.pos.z - v.z, lx = dx * Math.cos(v.h) - dz * Math.sin(v.h);
     const seatSide = sx > 0 ? 1 : -1, CD = ctx.carDoors;
-    const obj = CD ? doorObjFor(v, opts) : null;
+    // (a friend's car: only its passenger door — from the driver's side, where she's sitting, it's still the hop)
+    const obj = CD && !(v.seat === "passenger" && lx > 0.3) ? doorObjFor(v, opts) : null;
     let side = Math.abs(lx) > 0.3 ? Math.sign(lx) : seatSide;
     // (a hard-top whose road build has no door: its full build stands in for the beat — ctx.carDoors.dress)
     let dressed = false;
@@ -538,9 +539,12 @@ function updateGetIn(dt, P) {
     F.getin = null;
     // the car she stepped into is the one she drives from now on: its door comes along at the same angle, then shuts
     const doorK = g.door ? CD.angle(g.door, g.side) : 0;
-    if (g.door) CD.set(g.door, g.side, 0);
+    // (a friend's car she rides in stays on the road as it is: its door just swings shut behind her)
+    const theirs = g.door && g.v.seat === "passenger";
+    if (theirs) CD.swing(g.door, g.side, 0, g.hurry ? 0.14 : GETIN.shut);
+    else if (g.door) CD.set(g.door, g.side, 0);
     if (g.dressed) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
-    doorBehind = doorK > 0.05 ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
+    doorBehind = doorK > 0.05 && !theirs ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
@@ -1185,6 +1189,15 @@ function updateGetOut(dt) {
     o.rotation.x = 0.28 * Math.sin(clamp(e * 1.4, 0, 1) * Math.PI);          // (she ducks out, then straightens up)
     if (!g.pushed && F.lulu.act) { g.pushed = true; F.lulu.act("reach", 0.45); }      // (her hand pushes the door open)
     F.lulu.update(dt, { walk: k > 0.1 && k < 1 && dt > 0 ? Math.hypot(F.pos.x - px, F.pos.z - pz) / dt : 0, sit: k <= 0.1 });
+    // 🎞️ her weight leaves the seat as she steps through: the parked car rises a touch on its springs and settles
+    if (!g.sprung && k > 0.55 && g.obj && ctx.anim) {
+        g.sprung = true;
+        for (const c of g.obj.children) {
+            if (!c.visible) continue;
+            const y0 = c.position.y;
+            ctx.anim.to(c, { "position.y": y0 + 0.035 }, { dur: 0.13, ease: "out", yoyo: true, key: "springs", onDone: () => { c.position.y = y0; } });
+        }
+    }
     if (!g.shut && t >= GETOUT.shutAt) { g.shut = true; if (CD) CD.swing(g.obj, g.side, 0, GETOUT.shut); }
     if (t >= GETOUT.rise + GETOUT.step) {
         // on her feet: the rest of the intro (its line, the banner, when she's hers) carries on from where she stands

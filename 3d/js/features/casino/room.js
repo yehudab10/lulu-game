@@ -93,6 +93,15 @@ function bankSign(rt, m, x, z) {
 }
 
 // ── the printed felts (one canvas plane each, lying on the table) ──
+/** A dealing shoe (not a black block): a burgundy box, a gold rim, the deck's red backs at its mouth facing the player, a
+ *  cream finger slot. y = the felt's height. */
+function shoe(K, x, y, z) {
+    K.box(0.22, 0.1, 0.3, "#7B1F2E", x, y + 0.05, z)
+     .box(0.23, 0.02, 0.31, "#E0B23A", x, y + 0.11, z)
+     .box(0.18, 0.07, 0.012, "#C62828", x, y + 0.055, z + 0.152)
+     .box(0.18, 0.012, 0.012, "#FFF8E1", x, y + 0.095, z + 0.153)
+     .box(0.08, 0.018, 0.05, "#FFF8E1", x, y + 0.03, z + 0.17);
+}
 function felt(rt, x, y, z, w, d, draw) {
     const p = canvasPlane(rt.set, w, d, draw, { px: 1024 });
     p.mesh.rotation.x = -Math.PI / 2; p.mesh.position.set(x, y, z); p.mesh.material = rt.own(new THREE.MeshStandardMaterial({ map: p.mesh.material.map, roughness: 0.95 }));
@@ -104,19 +113,23 @@ function drawBJFelt(g, w, h) {
     g.strokeStyle = "#E0B23A"; g.lineWidth = 6;
     g.beginPath(); g.ellipse(w / 2, -h * 0.55, w * 0.62, h * 1.25, 0, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
     g.fillStyle = "#FFE082"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "800 44px Fredoka, Arial, sans-serif"; g.fillText("BLACKJACK PAYS 3 TO 2", w / 2, h * 0.52);
-    g.font = "600 30px Fredoka, Arial, sans-serif"; g.fillText("DEALER STANDS ON 17 · INSURANCE: NOT A THING", w / 2, h * 0.62);
+    // (the cards land in the middle — the dealer's high, hers low; the print keeps to the sides, never under a card)
+    g.font = "800 34px Fredoka, Arial, sans-serif"; g.fillText("BLACKJACK", w * 0.14, h * 0.8); g.fillText("PAYS 3 TO 2", w * 0.14, h * 0.9);
+    g.font = "600 22px Fredoka, Arial, sans-serif"; g.fillText("DEALER STANDS ON 17", w * 0.8, h * 0.6); g.fillText("INSURANCE: NOT A THING", w * 0.8, h * 0.67);
     g.strokeStyle = "#FFE082"; g.lineWidth = 4;
     for (const x of [0.32, 0.5, 0.68]) { g.beginPath(); g.ellipse(w * x, h * 0.84, 46, 30, 0, 0, 7); g.stroke(); }
 }
 function drawHEFelt(g, w, h) {
+    // (the dealer's cards land in the top middle, hers in the bottom middle, her chips bottom right — the print keeps to the
+    //  corners so nothing is ever printed under a card)
     g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
-    g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#FFE082"; g.lineWidth = 4;
+    g.textBaseline = "middle"; g.strokeStyle = "#FFE082"; g.lineWidth = 4;
     for (let i = 0; i < 5; i++) g.strokeRect(w * 0.18 + i * w * 0.135, h * 0.38, w * 0.11, h * 0.26);       // (the board's five)
-    g.fillStyle = "#FFE082"; g.font = "800 40px Fredoka, Arial, sans-serif"; g.fillText("CASINO HOLD'EM", w / 2, h * 0.12);
-    g.font = "600 24px Fredoka, Arial, sans-serif";
-    g.fillText("ANTE PAYS: ROYAL 100 · STRAIGHT FLUSH 20 · FOUR 10 · FULL HOUSE 3 · FLUSH 2 · ALL ELSE 1", w / 2, h * 0.24);
-    g.fillText("DEALER QUALIFIES WITH A PAIR OF 4s OR BETTER", w / 2, h * 0.92);
+    g.fillStyle = "#FFE082"; g.textAlign = "left";
+    g.font = "800 40px Fredoka, Arial, sans-serif"; g.fillText("CASINO", w * 0.04, h * 0.09); g.fillText("HOLD'EM", w * 0.04, h * 0.18);
+    g.font = "600 22px Fredoka, Arial, sans-serif"; g.fillText("DEALER QUALIFIES", w * 0.04, h * 0.84); g.fillText("WITH 4s OR BETTER", w * 0.04, h * 0.9);
+    g.textAlign = "right"; g.font = "700 21px Fredoka, Arial, sans-serif";      // (between the dealer's cards and the shoe)
+    ["ANTE PAYS", "ROYAL 100", "STR. FLUSH 20", "FOUR 10", "FULL HOUSE 3", "FLUSH 2 · ELSE 1"].forEach((t, i) => g.fillText(t, w * 0.86, h * (0.05 + i * 0.058)));
 }
 function drawCrapsFelt(g, w, h) {
     g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
@@ -183,13 +196,13 @@ function build(rt) {
     // Faigy's POKER table (Casino Hold'em): a long table, the felt with the ante paytable, the dealer behind it
     { const P = HE_TABLE;
       K.box(2.4, 0.85, 1.3, "#3E2723", P.x, 0.42, P.z).box(2.3, 0.04, 1.2, "#1B5E20", P.x, 0.87, P.z);
-      K.box(0.22, 0.12, 0.3, "#263238", P.x + 0.9, 0.95, P.z - 0.35);
+      shoe(K, P.x + 1.0, 0.89, P.z - 0.35);
       col("holdem", P.x - 1.25, P.x + 1.25, P.z - 0.7, P.z + 0.7);
       felt(rt, P.x, 0.893, P.z, 2.3, 1.2, drawHEFelt);
       rt.person("dealer2", CAST.dealer2.key, { x: P.x, z: P.z - 1.0, ry: 0 }, { name: CAST.dealer2.name, colors: CAST.dealer2.colors }); }
     K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
     K.box(1.0, 0.05, 0.16, "#4E342E", BJT.x, 0.93, BJT.z - 0.5);                  // (the chip tray, low and at the dealer's edge)
-    K.box(0.22, 0.12, 0.3, "#263238", BJT.x + 0.85, 0.97, BJT.z - 0.35);             // (the shoe)
+    shoe(K, BJT.x + 0.85, 0.91, BJT.z - 0.35);                                        // (the shoe)
     felt(rt, BJT.x, 0.912, BJT.z, 2.1, 1.1, drawBJFelt);
     for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
     col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);

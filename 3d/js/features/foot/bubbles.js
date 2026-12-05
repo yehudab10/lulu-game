@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
 import { bubbleOk, popSrc } from "../../hud.js";
+import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
 #footBubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
@@ -37,8 +38,10 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
     if (!anchor || !text) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
-    el.className = "fbub " + cls + (bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
-    el.textContent = text;
+    const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor });
+    el.className = "fbub " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
+    // 🎬 its *stage directions* are played on the speaker, never written (core/showit.js) — even a rationed line's
+    fill(el, stage(text, anchor, { el, mute: !ok }));
     popSrc(el);
     root.appendChild(el);
     const b = { el, anchor, y, until: now() + secs, t0: now(), float: false };
@@ -52,7 +55,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
 export function floater(anchor, text, color = "#FFE082", secs = 1.4, y = 2.3, opts = {}) {
     const el = document.createElement("div");
     el.className = "ffloat" + (opts.flavour && !bubbleOk(secs) ? " calm-off" : "");
-    el.textContent = text;
+    fill(el, stage(text, null, { quiet: true }));
     popSrc(el);
     el.style.color = color;
     root.appendChild(el);
@@ -76,6 +79,20 @@ function kill(i) { live[i].el.remove(); live.splice(i, 1); }
 
 export function clearBubbles() { while (live.length) kill(live.length - 1); }
 export function showBubbles(on) { root.classList.toggle("hidden", !on); }
+
+/** The road sign at the top (#tripLabel, ci/exitsign) on screen: { l, r, b } — measured at most twice a second. */
+let signR = null, signAt = -9;
+function sign() {
+    if (clock - signAt < 0.5 && clock >= signAt) return signR;
+    signAt = clock; signR = null;
+    const e = document.getElementById("tripLabel");
+    if (!e || !e.offsetParent) return null;
+    const cs = getComputedStyle(e);
+    if (cs.visibility === "hidden" || +cs.opacity < 0.1) return null;
+    const r = e.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0) signR = { l: r.left, r: r.right, b: r.bottom };
+    return signR;
+}
 
 /** Call every frame from the state that owns the camera. */
 export function updateBubbles(dt, camera) {
@@ -105,7 +122,10 @@ export function updateBubbles(dt, camera) {
         //  bubble's own half-width, measured once it's shown; ci/sweep-phone)
         const hw = b.hw || (b.hw = b.el.offsetWidth / 2) || 70, m = Math.min(hw + 8, W / 2);
         const x = Math.max(m, Math.min(W - m, (_v.x * 0.5 + 0.5) * W));
-        const sy = Math.max(60, (-_v.y * 0.5 + 0.5) * H);
+        // (never over the road sign at the top — ci/exitsign: a bubble under it is nudged down, the sign never moves; ci/cardoors)
+        const S = sign(), bh = b.bh || (b.bh = b.el.offsetHeight) || 40;
+        const top = S && x + hw > S.l - 6 && x - hw < S.r + 6 ? S.b + 8 + bh : 60;
+        const sy = Math.max(60, top, (-_v.y * 0.5 + 0.5) * H);
         b.el.style.transform = `translate(${x.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`;
     }
 }
