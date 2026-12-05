@@ -886,7 +886,7 @@ export class Room {
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
         // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
-        if (H.roomSignUp()) { try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ } }
+        try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */

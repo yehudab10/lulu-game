@@ -115,6 +115,9 @@ module.exports = {
       const ov = await t.L(`(() => { const a = document.getElementById("banner"), b = document.querySelector("#banterBubbles .bn-lulu:not(.hide) .bn-in"); if (!a || a.classList.contains("hidden") || !b) return { skip: true }; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
         const op = +getComputedStyle(b.parentElement).opacity; const ox = Math.min(r.right, q.right) - Math.max(r.left, q.left), oy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); return { hit: op > 0.1 && ox > 2 && oy > 2, op }; })()`);
       t.check(`her docked line keeps off a title banner (${JSON.stringify(ov)})`, !!ov && !ov.hit);
+      const sub = await t.L(`(() => { const sm = document.querySelector("#banner small"); if (!sm) return null; const cs = getComputedStyle(sm); return { shown: cs.display !== "none", cut: sm.scrollWidth > sm.clientWidth + 1, h: Math.round(sm.getBoundingClientRect().height), lh: Math.round(parseFloat(cs.fontSize) * 1.5) }; })()`);
+      t.check(`a title banner's joke line is one whole line or gone, never wrapped / cut (${JSON.stringify(sub)})`, !sub || !sub.shown || (!sub.cut && sub.h <= sub.lh));
+      await shot("banner-docked-line");
     }
     // ── 2c. a plain line in the dialogue box: no empty band under it (the advance glyph sits in the corner) ──
     await t.L(`import("./js/core/dialog.js").then(m => { m.say("Bubbe Chaya", "Are you collecting? For WHAT? …I gave at the shul.", { emoji: "👵" }); return 1; })`);
@@ -193,6 +196,13 @@ module.exports = {
         const signs = __interiors.room.bubbles.obstacles().signs.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
         const hit = signs.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 6 && Math.min(r.bottom, q.b) - Math.max(r.top, q.t) > 6).length; return { up: true, hit, signs: signs.length, tr: s.style.translate }; })()`);
       t.check(`the lobby's name plaque keeps off its signs / the split-flap board (${JSON.stringify(pl)})`, !pl.up || pl.hit === 0);
+      // the objective line indoors: a left-column pill, off the board; no toast while the plaque is up (plaque, then toast)
+      const ob = await t.L(`(() => { const l = document.querySelector("#objLine:not(.empty)"); if (!l) return { none: true }; const r = l.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const signs = __interiors.room.bubbles.obstacles().signs.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
+        const m = l.querySelector(".obj-main:not(:empty), .obj-badges"); const R = m ? m.getBoundingClientRect() : r;
+        return { left: Math.round(R.left), hit: signs.filter(q => Math.min(R.right, q.r) - Math.max(R.left, q.l) > 6 && Math.min(R.bottom, q.b) - Math.max(R.top, q.t) > 6).length,
+          both: !!document.querySelector("#tripLabel.room:not(.quiet)") && [...document.querySelectorAll("#toasts .toast")].some(e => !e.classList.contains("out")) }; })()`);
+      t.check(`indoors upright the objective is a left-column pill off the room's signs, and never on screen with a toast + the plaque at once (${JSON.stringify(ob)})`, ob.none || (ob.left < 40 && ob.hit === 0 && !ob.both));
       await shot("hotel-plaque-up");
     }
   },
