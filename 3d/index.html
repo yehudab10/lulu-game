@@ -37,12 +37,8 @@
             <div class="pill score">SCORE <b id="score">0</b></div>
         </div>
         <div class="hud-top">
-            <div class="trip">
-                <span class="trip-from">🚗</span>
-                <div class="trip-bar"><div id="tripFill"></div><div id="tripCar">🚙</div></div>
-                <span class="trip-to">🏡</span>
-            </div>
-            <div id="tripLabel">BUBBE'S HOUSE · 3.0 mi</div>
+            <!-- the road sign (ci/exitsign): next exit / street blade / a place's sign — hud.js › setSign -->
+            <div id="tripLabel" class="xsign hw" role="status"><span class="xs-body"></span><i class="xs-prog"><b id="tripFill"></b></i></div>
         </div>
         <div class="hud-tr">
             <button id="pauseBtn" class="round-btn" aria-label="Pause">❚❚</button>
