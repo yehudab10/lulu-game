@@ -120,6 +120,13 @@ export const GESTURES = {
     gab: { dur: 0.95, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -1.1 * u; g.armRz = -0.45 * u + Math.sin(k * Math.PI * 4) * 0.12 * u; g.armL = -0.55 * u; g.armLz = 0.4 * u; g.lean = 0.06 * u; } },
 };
 const _wv = new THREE.Vector3();
+/** A gesture played SEATED (a chair, a couch, a pew — ci/showit): she stays in the seat — a small lean only (a big
+ *  bow / flop would put her head through the table or the chair back), a little sway, the arms kept above the lap. */
+export function seatedGesture(g) {
+    g.lean = Math.max(-0.12, Math.min(0.22, g.lean)); g.sway *= 0.5; g.turn *= 0.6;
+    if (g.armR != null && g.armR > -0.6 && g.armR < 0.4) g.armR = Math.min(g.armR, -0.6);
+    if (g.armL != null && g.armL > -0.6 && g.armL < 0.4) g.armL = Math.min(g.armL, -0.6);
+}
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
 // Every person alive, weakly (core/portrait.js finds the one who's speaking in a dialogue — ci/icons). No cost per frame.
@@ -295,6 +302,7 @@ export class Person {
                 const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
                 g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
                 a.fn(k, this.t, g);
+                if (opts.sit) seatedGesture(g);
                 if (g.armR != null) armR += (g.armR - armR) * w;
                 if (g.armL != null) armL += (g.armL - armL) * w;
                 if (g.armRz != null) armRz += (g.armRz - armRz) * w;

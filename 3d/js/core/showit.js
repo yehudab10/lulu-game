@@ -25,7 +25,7 @@ export const VERBS = {
     flop: "flop flops flopped sit sits sitting plop plops lie lies lying sink sinks slump slumps collapse collapses face-first tumble tumbles trip trips slip slips dive dives float floats roll rolls swim swims buried bury face",
     dig: "dig digs digging rummage rummages search searches find finds fish fishes pull pulls rifle rifles root roots scrub washes wash waters water",
     sniff: "sniff sniffs sniffing smell smells lick licks",
-    look: "look looks looking peer peers peek peeks peeking squint squints scan scans glance glances stare stares watch watches check checks see sees eye inspect inspects read reads recognize recognizes recognise notice notices study studies ears",
+    look: "look looks looking peer peers peek peeks peeking squint squints scan scans glance glances stare stares watch watches check checks see sees eye inspect inspects read reads recognize recognizes recognise notice notices study studies ears homework mail album sticker league lanes visor",
     point: "point points pointing gesture gestures aim aims fire fires poke pokes count counts",
     laugh: "laugh laughs laughing giggle giggles giggling snicker snickers chuckle chuckles cackle cackles beam beams grin grins smile smiles hehe delighted",
     panic: "panic panics panicking flail flails freak freaks shriek shrieks gasp gasps scream screams yelp startled frozen freeze freezes soaked pale flapping bolt bolts everywhere nearly",
@@ -52,7 +52,7 @@ export const VERBS = {
     eat: "eat eats eating bite bites chomp chew chews munch munches nibble nibbles taste tastes spoonful crumb cherry cherries pancakes fork sandwich coke",
     sweep: "sweep sweeps sweeping broom",
     place: "put puts set sets place places drop drops lower lowers leave leaves plant plants gets",
-    open: "open opens opening close closes shut shuts flip flips turn turns pull-open jiggle jiggles unfold unfolds fold folds slam slams flick flicks tug tugs yank yanks",
+    open: "open opens opening close closes shut shuts flip flips turn turns pull-open jiggle jiggles unfold unfolds fold folds slam slams flick flicks tug tugs yank yanks fridge drawer door",
     show: "hold holds show shows hold-up raise raises unveil unveils selfie prints",
     wear: "wear wears adjust adjusts don dons fix fixes tie ties sunglasses",
     spray: "spray sprays squirt squirts",
@@ -63,6 +63,7 @@ export const VERBS = {
     flinch: "flinch flinches wince winces",
     dizzy: "wobble wobbles stagger staggers sway-drunk spins-round dizzy",
     thanks: "thank thanks pray prays",
+    gab: "drive drives voice party direction directions",
     blow: "blow blows raspberry",
 };
 // sound family → the words that are it (onomatopoeia and the verbs of a noise: "*the door clicks shut*" → CLICK!)
@@ -133,7 +134,7 @@ export function parse(raw) {
         if (d.manner && !manner) manner = d.manner;
         return " ";
     });
-    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
+    const text = (dirs.length ? t0.replace(/\*+/g, "") : t0).replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/ +([,.!?])/g, "$1").replace(/([–—])\s*[–—]/g, "$1").trim().replace(/^[,:;–—-]+\s*/u, "").replace(/\s*[,:;–—-]+$/u, "").trim();
     const only = dirs.length > 0 && !/[\p{L}\p{N}]/u.test(text.replace(/[…]/g, ""));
     hit = { text: only ? "…" : text, raw: s, dirs, manner, only, has: dirs.length > 0 || text !== s };
     cache.set(s, hit);
@@ -161,6 +162,7 @@ export function classify(body) {
     if (!sound && !gesture && !manner && words.length === 1 && /^[a-z-]{2,14}$/.test(words[0]) && (/(.)\1\1/.test(words[0]) || !/[aeiou]/.test(words[0]) || /^(.)\1/.test(words[0]))) {
         sound = "pop"; burst = words[0];
     }
+    const known = !!(gesture || sound || manner);
     // who / where a line comes from ("*Sheldon, from the counter*", "*under the phone*"): a label — the neutral beat
     const label = !gesture && !sound && !manner && (/^\p{Lu}/u.test(body.trim()) || /^(from|to|under|behind|in|on|into|inside|at|by|with)\b/.test(words[0] || ""));
     if (!gesture && !sound && !manner) {
@@ -171,7 +173,7 @@ export function classify(body) {
     if (manner === "sing" && !gesture) gesture = "rock";
     if (manner === "whisper" && !gesture) gesture = "whisper";
     if (manner === "yell" && !gesture && !sound) gesture = "point";
-    return { raw: body, gesture, sound, burst: burst ? burstWord(burst, body) : null, manner };
+    return { raw: body, gesture, sound, burst: burst ? burstWord(burst, body) : null, manner, known };
 }
 /** The burst's word: the noise as written, shouting ("SQUEEEAK!"); a verb of a noise in its plain form ("clicks" → CLICK!). */
 function burstWord(w, body) {
@@ -185,7 +187,7 @@ export function unknownDirections() { return [...unknown]; }
 /** Coverage over a list of lines: { dirs, known (by a table), unknown: [bodies] } — the test's ≥ 90 % check. */
 export function coverage(lines) {
     let dirs = 0, known = 0; const unk = [];
-    for (const l of lines) for (const d of parse(l).dirs) { dirs++; if (d.gesture !== NEUTRAL || d.sound || d.manner || d.label) known++; else unk.push(d.raw); }
+    for (const l of lines) for (const d of parse(l).dirs) { dirs++; if (d.known || d.label) known++; else unk.push(d.raw); }
     return { dirs, known, unknown: unk };
 }
 
@@ -218,11 +220,19 @@ export function stage(text, who = null, opts = {}) {
     const per = personOf(who);
     // the first body action → a gesture (one at a time: a person acts one thing)
     const g = p.dirs.find(d => d.gesture);
+    let acted = false;
     if (g && per) {
-        try { if (per.act(g.gesture) || per.act(NEUTRAL)) S.gestures++; } catch (e) { console.error("[showit] act", e); }
+        try { if (per.act(g.gesture) || per.act(NEUTRAL)) { S.gestures++; acted = true; } } catch (e) { console.error("[showit] act", e); }
+        // her OWN line with the camera behind her: a quarter turn toward the lens for the beat, so a small gesture (a sniff,
+        // a dig, a pocket) reads — only standing still, never in a chase, never touching the camera (the player's hand)
+        if (acted && (opts.lulu || per === (ctx.foot && ctx.foot.person))) faceCamera(per.obj);
     }
+    const hasSound = p.dirs.some(d => d.sound);
+    // a line that was only a direction: the burst (a noise) or the gesture (seen on her) IS the line — no bubble at all;
+    // a drawn "…" only for a silent action nobody would see
+    const out = p.only && (hasSound && !opts.mute || acted) ? Object.assign({}, p, { hide: true }) : p;
     // up to two noises: the sound + a burst over the thing (the second a beat later)
-    if (opts.mute) return p;
+    if (opts.mute) return out;
     let n = 0;
     for (const d of p.dirs) {
         if (!d.sound || n >= 2) continue;
@@ -232,7 +242,35 @@ export function stage(text, who = null, opts = {}) {
         try { sfxFoley(d.sound, delay); } catch (e) { /* no audio yet */ }
         burst(d.burst, who && !who.nodeType ? who : null, opts.el || (who && who.nodeType ? who : null), delay);
     }
-    return p;
+    return out;
+}
+
+// ── her quarter turn toward the camera (see stage) ──
+const turns = [];
+const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+function faceCamera(obj) {
+    const cam = (ctx.view && ctx.view.camera) || ctx.camera;
+    if (!obj || !cam || !obj.parent || (ctx.law && ctx.law.chasing) || ctx.state === "playing") return;
+    // on foot outside only: there her camera keeps its own yaw (a room's camera follows her facing — turning her there
+    // WOULD swing the player's camera; a room frames the people in it instead)
+    const F = ctx.foot;
+    if (!F || !F.active || obj !== F.obj || ctx.state !== "footRun" || ctx.view || (F.vel && Math.hypot(F.vel.x, F.vel.z) > 0.25)) return;
+    obj.getWorldPosition(_v);
+    const toCam = Math.atan2(cam.position.x - _v.x, cam.position.z - _v.z), y = obj.rotation.y;
+    const off = wrap(toCam - y);
+    if (Math.abs(off) < 1.75) return;                  // (the camera already sees her front or side)
+    const want = y + Math.sign(off) * Math.min(Math.abs(off) - 0.6, 1.05);
+    const j = turns.find(t => t.obj === obj) || (turns.push({ obj }), turns[turns.length - 1]);
+    Object.assign(j, { want, t: 0, x: obj.position.x, z: obj.position.z });
+}
+function tickTurns(dt) {
+    for (let i = turns.length - 1; i >= 0; i--) {
+        const j = turns[i], o = j.obj;
+        j.t += dt;
+        // (she moved — the player's stick is hers again — or the beat is over)
+        if (j.t > 1.6 || !o.parent || Math.hypot(o.position.x - j.x, o.position.z - j.z) > 0.05) { turns.splice(i, 1); continue; }
+        o.rotation.y += wrap(j.want - o.rotation.y) * Math.min(1, dt * 7);
+    }
 }
 
 /** Fill a DOM bubble: the shown text + the manner's look (+ little drawn notes for a song); the raw line in data-raw. */
@@ -249,6 +287,7 @@ export function mannerClass(el, p) {
     el.classList.toggle("si-yell", p.manner === "yell");
     el.classList.toggle("si-sing", p.manner === "sing");
     el.classList.toggle("si-dots", !!p.only);
+    el.classList.toggle("si-gone", !!p.hide);
     if (p.manner === "sing") { const n = document.createElement("i"); n.className = "si-notes"; n.innerHTML = NOTES; el.appendChild(n); }
 }
 const NOTES = `<svg viewBox="0 0 40 30" width="34" height="26" aria-hidden="true"><g fill="#8E5CC2" stroke="#2b1b2e" stroke-width="1.2"><ellipse cx="7" cy="23" rx="5" ry="3.6" transform="rotate(-18 7 23)"/><path d="M11 22V5l11-3v4l-8 2.3V22z"/><ellipse cx="29" cy="17" rx="4.4" ry="3.2" transform="rotate(-18 29 17)"/><path d="M32.6 16V3.5l3.4-1v13.4z"/></g></svg>`;
@@ -267,6 +306,7 @@ css("showit", `
 .si-notes { position: absolute; right: -14px; top: -18px; pointer-events: none; animation: siNotes 1.6s ease-in-out infinite; }
 #dialog .text .si-notes { position: relative; right: auto; top: -4px; margin-left: 6px; vertical-align: middle; display: inline-block; }
 @keyframes siNotes { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-5px) rotate(6deg); } }
+.si-gone { display: none !important; }
 .si-dots { letter-spacing: .18em; font-weight: 800 !important; }
 #siFx { position: fixed; inset: 0; pointer-events: none; z-index: 41; overflow: hidden; }
 .si-burst { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; }
@@ -347,6 +387,7 @@ function place(p) {
     if (Math.abs(x - p.x) > 0.5 || Math.abs(y - p.y) > 0.5) { p.x = x; p.y = y; p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
 }
 hook("tick", (dt) => {
+    if (turns.length) tickTurns(Math.min(0.1, dt || 0));
     if (!live.length) return;                     // (idle: nothing at all)
     for (let i = live.length - 1; i >= 0; i--) {
         const p = live[i];

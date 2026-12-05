@@ -304,7 +304,7 @@ function paintToast(t) {
 /** A small toast on the right edge. opts: { key (merge id), merge: false (never merge), prio: 1 flavour | 2 | 3 must-see }. */
 export function toast(text, cls = "", opts = {}) {
     text = String(text);
-    if (text.indexOf("*") >= 0) text = parseLine(text).text;      // (🎬 a *stage direction* is never written on screen — core/showit.js)
+    if (text.indexOf("*") >= 0) { const pl = parseLine(text); if (pl.only) return; text = pl.text; }      // (🎬 a *stage direction* is never written on screen — core/showit.js)
     cls = cls || "";
     const key = opts.key || toastKey(text, cls);
     let prio = prioOf(text, cls, opts);

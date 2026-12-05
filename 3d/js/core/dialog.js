@@ -79,7 +79,7 @@ function speakerOf(name, opts) {
 /** 🎬 The line with its *stage directions* taken out and played (core/showit.js) → the text to type out. */
 function staged(name, text, opts) {
     const p = stage(text, speakerOf(name, opts), { el: $who });
-    mannerClass($text, p);
+    mannerClass($text, p.hide ? Object.assign({}, p, { hide: false }) : p);     // (the box always says something: "…")
     el.querySelector(".box").classList.toggle("si-whisper", p.manner === "whisper");
     if (p.has) $text.dataset.raw = p.raw; else delete $text.dataset.raw;
     return p;

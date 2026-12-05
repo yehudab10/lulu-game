@@ -142,8 +142,9 @@ export class Bubbles {
     say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false } = {}) {
         // 🎬 its *stage directions* are played on the speaker (a gesture, a sound + a drawn burst), never written —
         // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
-        const raw = String(text), st = stage(raw, at);
+        const raw = String(text), st = stage(raw, at, { lulu: !!cap });
         text = st.text;
+        if (st.hide) { for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15); return; }    // (a noise / a gesture alone: no bubble)
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
         const W = 640, fs = st.manner === "whisper" ? 38 : st.manner === "yell" ? 52 : 44;
