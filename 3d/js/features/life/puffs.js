@@ -25,6 +25,7 @@ export const PUFF = {
     steamR: 95, steamN: 5, steamShare: 0.7,     // manholes that steam
     manholeR: 90, manholeN: 16,
     ventR: 80,
+    dawnBake: false,                            // the bakery's ovens before dawn (night.js — ci/nightlife)
 };
 const MAX = 300, MAXG = 16;          // (round 3: + breath, the tailpipe, dawn mist — breath.js)
 /** Chimney tops per house model (three.js model frame: x = model +X, y up, z out of the front) — from the Blender
@@ -249,7 +250,8 @@ function emit(dt, cold, night) {
             addPuff(K.STEAM, s.x + rand(-0.25, 0.25), 0.15, s.z + rand(-0.25, 0.25), wx + rand(-0.25, 0.25), rand(1.0, 1.5), wz + rand(-0.25, 0.25),
                 rand(1.8, 2.6), rand(0.5, 0.7), rand(1.9, 2.6), a, STEAM[0] * dim, STEAM[1] * dim, STEAM[2] * dim);
         } else {                                 // an oven vent
-            s.t = rand(0.5, 0.8);
+            // (🍞 before dawn the bakery fires its ovens — night.js sets PUFF.dawnBake: twice the puffs, ci/nightlife)
+            s.t = rand(0.5, 0.8) / (PUFF.dawnBake && s.id === "bakery" ? 2.2 : 1);
             addPuff(K.VENT, s.x, s.y, s.z, wx * 0.5, rand(0.6, 0.9), wz * 0.5, rand(2.6, 3.4), rand(0.35, 0.45), rand(1.4, 1.9), 0.45, WARM[0] * dim, WARM[1] * dim, WARM[2] * dim);
         }
     }

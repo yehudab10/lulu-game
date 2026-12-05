@@ -11,7 +11,7 @@
 //      family's doorbell camera saw: law.callIn("PORCH PACKAGE THEFT") and the family remembers THAT.
 import * as THREE from "three";
 import { ctx, emit, on } from "../../core/ctx.js";
-import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, bakeBoxes, need, person, drop, payCapped,
+import { CR, SAVE, PAY, TUNE, LINES, dirty, log, stat, pick, fill, lulu, bubble, mustSee, news, bakeBoxes, need, person, drop, payCapped,
     walking, onFoot, live, chasing, luluPos } from "./common.js";
 import { CHARGES } from "./data.js";
 import { sendCop } from "./street.js";
@@ -210,7 +210,7 @@ function otherCaught(E, by) {
         bubble(pick(M.tackled), E.p.obj, { y: 1.2, dur: 2.6 });
     }
     E.phase = "done"; E.pt = 0;
-    mustSee(fill(M.otherGot, { who }), "", "crime:porch");
+    news(M.otherGot, fill(M.otherBy, { who }));          // (the objective line, two lines — never a toast over the players)
     PORCH.other.push({ who, id: E.sh && E.sh.id });
     log("porch", { phase: "otherCaught" });
 }
