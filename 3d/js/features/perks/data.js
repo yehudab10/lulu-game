@@ -15,7 +15,15 @@ export const BOOSTS = {
 export const WEAK = { rested: 45, fed: 20 };
 
 /** What a home of her own gives — the realtor says it in a few plain words where the choice is made. */
-export const HOME_LINE = "Yours: 😴 a bed (rested), 🍽️ a free meal a day, 📦 a 12-slot stash, 🚓 a hide-out, 🚗 no towing out front.";
+export const HOME_LINE = "Yours: 😴 a bed (rested), 🍽️ a free meal a day, 📦 a 12-slot stash, 🚓 a hide-out, 🚗 no towing out front, 🏘️ the locals' price (5% off) at this town's shops.";
+/** 🏘️ The locals' price (ci/places2): in a town where she owns a home, this much off at every till (≤ cap a buy), on top
+ *  of Charm — so a home in EACH town is worth having (+ a bed / fridge / stash / hide-out close by wherever she is). */
+export const LOCAL = { pct: 0.05, cap: 20 };
+/** Where a boost came from, in plain words (a boost's `from`; anything not here is shown as it is). */
+export const FROM = {
+    home: "your home", "Ima's": "Ima's house", hotel: "the hotel", darts: "darts at the bar", Boca: "Bubbe's in Boca",
+    makolet: "the makolet", black: "Shmerel's van", pizza: "the pizza shop", bakery: "the bakery", jfk: "JFK duty-free",
+};
 export const STASH_MAX = 12;
 /** Inside her own home with the cops after her: they give up unless one was this close (m) when she went in. */
 export const HIDE_CLOSE = 7;
@@ -41,6 +49,8 @@ export const L = {
     shrug: "😴 Rested — shrugged that one off!",
     healed: "🍽️ Fed — +1 ❤️",
     charmOff: "😎 Charm — {n} off!",
+    localOff: "🏘️ Locals' price — {n} off!",
+    bothOff: "😎🏘️ Charm + locals' price — {n} off!",
     // home
     bed: ["*flops onto the bed* Five minutes. FIVE. …Okay, two hours.", "My own bed. Nobody's snoring but me.", "A nap in my OWN house. This is what adulthood is for."],
     bedAgain: "I already slept. Any more and I'm a cat.",
