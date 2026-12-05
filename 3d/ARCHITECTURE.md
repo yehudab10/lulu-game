@@ -1524,6 +1524,22 @@ drivers that stopped for her on foot wait a couple of seconds, and one she walks
 (streets only takes a stopped / crawling car); the school bus, the city bus and the sweeper are jackable too. Townsfolk cast no
 shadow, and far town cars / people / geese are hidden. The test (`scripts/tests3d/town.js`) logs
 `PERF busy cruise` vs `PERF town`.
+
+**Facades (ci/facades, `features/town/facade.js`):** the merged walls / roofs / windows are drawn with their surface detail
+in the SHADERS — zero extra triangles and draw calls. `kit.js` (its `Merger.facade` flag, set by the town build; never on
+LOW, never for the airport / the exits) bakes two vertex attributes beside position / normal / colour: `facade` = (class,
+edge, top) on the solid look — the class from the material name + the model key + the tint (`facadeClass`: siding,
+brick, stucco, limestone, roof, concrete, deck, garage; a dark house's windows = class 10, their frame packed in), edge /
+top = metres to the slab's side edge / top (walls) or its eave (roofs), measured once per model part — and `win` = (seed + u,
+v, w, ±h) on the glow look (each window's own frame; h < 0 = a shop window). `lookMaterials({ facade: true })` patches the
+solid + glow materials (`patchLook`) and the town's door leaves (`patchDoor`: raised panels): walls read ONE generated
+256 px RGBA texture (R clapboard · G brick · B shingles · A speckle; repeat-wrapped, mipmapped, 4× anisotropy), mapped by
+the world position on the wall's own plane and multiplied into the vertex colour — so every house keeps its town tint and
+the merge is untouched; corner boards, limestone joints, the foundation band, the eave + ground shadow, window frames /
+mullions / curtains / blinds / the sky in the glass, shop goods are filtered lines (`facLine` / `facBand`: they fade to their
+average far away — no shimmer). `FAC.on` (a shared uniform) is 0 on LOW (`facadeTier`, every frame from index.js) — life's
+dusk panes read it too and cut the frame + mullion out of the pane, so a lit window keeps its cross. `?facade=0` = the old
+flat look. Test `facades` (FACADE_SHOTS=before|after: pictures in `3d/docs/qa/facades-*`).
 **Adding a town** (Midwood is the second): a new `features/town/towns/<id>.js` (+ its lines file) registered in
 `towns/index.js` and given a turn in `townFor()`. Streets are `ns` / `ew` lines (any spacing) or a `diag` one
 (`from: [x, z], to: [x, z]` — Kings Highway); each street can say `lanes: 2`, `park: false`, `boulevard: { mall,
