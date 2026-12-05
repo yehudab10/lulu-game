@@ -235,7 +235,8 @@ function drove() {
     if (home.site === "town" && !HS.wayHint && ctx.town && typeof ctx.town.wayOut === "function") {
         let w = null;
         try { w = ctx.town.wayOut(); } catch (e) { w = null; }
-        if (w) { HS.wayHint = 1; saveSoon(); H.toast(`🛣️ To get to the highway, ${w.street ? `take ${w.street}` : "follow the signs"}. The on-ramp is at the end.`, "", { prio: 2 }); }
+        // (ci/artpass: a road-sign chip, one line — "🛣️ → Avenue P"; was a four-line paragraph on the right edge)
+        if (w) { HS.wayHint = 1; saveSoon(); H.toast(`🛣️ → ${w.street || "the highway"}`, "sign", { prio: 2 }); }
     }
     emit("world:depart", { mode: G.mode, left: D.left });
 }
@@ -281,6 +282,8 @@ hook("hud", dt => {
             D.pendingLine2 = hers; D.t = 3.6;      // (Ima answers a beat later: the hud's timer shows it at D.t > 5.4)
         }
     }
+    // (at the car the walk hint is done — "Walk to your car (L) · A to hop in" stayed up at the door; ci/artpass)
+    if (dist <= 3.6 && D.first && ctx.G.hint && input.device !== "touch") ctx.G.hint = null;
     m.visible = !D.left && dist > 2.6;
     if (m.visible) m.position.set(car ? car.x : P.x, 2.3 + Math.sin(ctx.time * 3.2) * 0.18, car ? car.z : P.z), m.rotation.y += dt * 1.6;
     // moved yet? if she just stands there a while, Ima says something (once)

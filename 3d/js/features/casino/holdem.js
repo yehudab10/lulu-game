@@ -129,7 +129,7 @@ export async function playHoldem(rt) {
     const c = HE.cur;
     c.cards = cardKit(rt); c.chips = chipKit(rt, { x: at.x + 0.62, z: at.z + 0.4 }); c.badge = badgeKit(rt);
     const baseCam = rt.updateCamera;
-    rt.updateCamera = (dt, snap) => (HE.cur === c ? tableCam(rt, at, dt, snap, { back: 1.55, upK: 2.2 }) : baseCam.call(rt, dt, snap));
+    rt.updateCamera = (dt, snap) => (HE.cur === c ? tableCam(rt, at, dt, snap, { back: 1.55, hw: 1.15 }) : baseCam.call(rt, dt, snap));
     rt.lulu.obj.visible = false;                      // (she's at the table: the camera is her eyes)
     c.unset = () => { rt.lulu.obj.visible = true; rt.updateCamera = baseCam; c.cards.clear(); c.chips.drop(); c.badge.drop(); dropSlip(); };
     show(); say(pick(LINES.he.hello));

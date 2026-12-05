@@ -39,7 +39,8 @@ module.exports = {
         await t.shot("inside-home");
         await seg("inside her house: a walk round", ["nan", "overlay", "stuck"]);
         await W.moved(t);
-        await g(`(window.__interiors.room.leave(), true)`);
+        // (the walk round can take her back out of the front door — its first leg walks back toward it: the door working)
+        await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
         if (t.check("…and back out on her porch", await walk())) {
           await t.frames(30);
           const p = await g(`(() => { const sp = ctx.town.spot("luluHome"), d = sp.door || sp, F = ctx.foot.debug.F; return { d: +Math.hypot(F.pos.x - d.x, F.pos.z - d.z).toFixed(1), town: ctx.town.id, cov: window.__qa.covered() }; })()`);

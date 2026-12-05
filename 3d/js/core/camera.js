@@ -29,7 +29,7 @@ const st = { mode: save3d.cam || 0, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new T
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
-const bl = { on: false, fresh: false, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60 };
+const bl = { on: false, fresh: false, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3() };
 const ease = k => k * k * (3 - 2 * k);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -72,16 +72,22 @@ export const cam = {
     //  from the old place to the new one, through whatever stood between; blend() starts its own glide after this)
     snap() { st.snap = true; bl.on = false; if (ctx.car) st.yaw = ctx.car.h; st.lookYaw = 0; st.lookPitch = 0; },
     /** A soft cut: the rigs jump (as with snap), the picture glides there over `sec` seconds. */
-    blend(sec = 0.6) {
+    blend(sec = 0.6, focus = null) {
         const camera = ctx.camera;
         cam.snap();
         if (!camera || ctx.view || ctx.skipping || !(sec > 0)) { bl.on = false; return; }
         // (a blend already running: leave from the pose on screen, which is what camera holds right now)
         startBlend(sec);
+        // (focus: a point — her — that stays in the picture the whole glide: the look point moves from where the old
+        //  picture looked at her distance to where the new one does, instead of turning the lens on its own — a swing of
+        //  ~90° (the door shot → the chase cam) otherwise panned her off the side of a phone for a few frames; ci/camfix)
+        if (focus && (focus.isVector3 || typeof focus === "function")) bl.focus = focus;
     },
     get blending() { return bl.on; },
+    /** Tests: the running glide (on, t, dur, focus?). */
+    get blendInfo() { return { on: bl.on, t: +bl.t.toFixed(3), dur: bl.dur, focus: !!bl.focus }; },
     /** Ease the camera toward a shot (cutscenes, arrivals). */
-    cinematic(from, look, dt, rate = 2, fov = 50) {
+    cinematic(from, look, dt, rate = 2, fov = 50, opts = null) {
         const camera = ctx.camera;
         if (st.snap) { st.pos.copy(from); st.look.copy(look); st.snap = false; }
         st.pos.lerp(from, Math.min(1, dt * rate));
@@ -101,6 +107,9 @@ export const cam = {
         camera.lookAt(st.look);
         camera.fov += (fov - camera.fov) * Math.min(1, dt * 2);
         camera.updateProjectionMatrix();
+        // (opts.see: the point the shot is about — her chest: leaves / hedges / poles between the lens and it are cut, as
+        //  behind the free camera — core/seethrough.js; ci/camfix's door shot)
+        if (opts && opts.see) { SEEF.f = ctx.frames; SEEF.who.copy(opts.see); SEEF.piv.copy(opts.see); SEEF.clip = null; SEEF.free = false; }
     },
     /** Third-person follow behind an object (on foot). yaw defaults to the object's heading. */
     follow(obj, { dist = 5.5, height = 2.6, look = 1.3, yaw = null, fov = 58 } = {}, dt = 1 / 60) {
@@ -245,7 +254,7 @@ function startBlend(sec) {
     if (!camera) return;
     // (a blend already running: leave from the pose on screen, which is what camera holds right now)
     bl.pos.copy(camera.position); bl.quat.copy(camera.quaternion); bl.fov = camera.fov;
-    bl.on = true; bl.fresh = true; bl.t = 0; bl.dur = sec;
+    bl.on = true; bl.fresh = true; bl.t = 0; bl.dur = sec; bl.focus = null;
 }
 
 /** After the rig has placed the camera: ease the picture from the pose cam.blend() captured to that placement. */
@@ -274,8 +283,22 @@ function applyBlend(dt) {
             if (lim < D - 0.3) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
         }
     }
+    if (bl.focus) {
+        // (the rig's look point at her distance, and the old picture's: the glide looks along the line between them)
+        // (focus: a point, or a function → one — where she is THIS frame)
+        const f = typeof bl.focus === "function" ? bl.focus() : bl.focus;
+        if (f) {
+            _w.set(0, 0, -1).applyQuaternion(camera.quaternion);
+            _t.copy(_rig).addScaledVector(_w, Math.max(1, _rig.distanceTo(f)));
+            _w.set(0, 0, -1).applyQuaternion(bl.quat);
+            bl.look0.copy(bl.pos).addScaledVector(_w, Math.max(1, bl.pos.distanceTo(f)));
+            _t.lerpVectors(bl.look0, _t, e);
+            camera.lookAt(_t);
+        }
+    } else {
     _q.copy(camera.quaternion);
     camera.quaternion.slerpQuaternions(bl.quat, _q, e);
+    }
     camera.fov = bl.fov + (camera.fov - bl.fov) * e;
     camera.updateProjectionMatrix();
 }

@@ -117,7 +117,16 @@ module.exports = {
 
     // ── 2. push diagonally along the fence: she slides along it, no wall to grind on ──
     await t.L(`Object.assign(window.__fb, { maxStep: 0, stuck: 0, maxStuck: 0, maxD: 0 })`);
-    await place(48.5);
+    // (the diagonal walk covers ~12 m down the road and drifts in to d ≈ 40: start where that whole band of field is clear —
+    //  a tree out in the field at d 42.6 stopped her a few frames, collision with a tree, not the fence; clearS only
+    //  checks the straight line out)
+    const band = await g(`(() => { const F = ctx.foot.debug.F, r = ctx.world.road, cols = [];
+      for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) { if (c.off) continue; const n = r.nearest(c.x, c.z, F.s, {}); if (n.d > 30 && n.d < 56) cols.push([n.s, c.r]); }
+      for (let ds = 0; ds < 200; ds += 2) { const s = F.s + ds; if (cols.every(([cs, cr]) => cs < s - cr - 2 || cs > s + 22 + cr)) return ds; }
+      return 0; })()`);
+    await place(48.5, band);
+    await t.frames(3);
+    await place(48.5);          // (again, once the chunks round her new spot are built)
     await t.frames(3);
     await t.L(`Object.assign(window.__fb, { maxStep: 0, stuck: 0, maxStuck: 0, maxD: 0 })`);
     const s0 = (await sample()).s;

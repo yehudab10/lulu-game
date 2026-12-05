@@ -250,7 +250,7 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
 
 #banner {
     position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
-    background: var(--glass); border-radius: 24px; padding: 16px 26px; box-shadow: var(--shadow);
+    background: #FFF8EE; border-radius: 24px; padding: 16px 26px; box-shadow: var(--shadow); z-index: 6;      /* (ci/artpass2: a solid card — the HUD's words never read through it) */
     font-weight: 700; font-size: 22px; text-align: center; max-width: 86vw;
     animation: pop 0.35s cubic-bezier(.2, 1.6, .4, 1);
 }
@@ -787,6 +787,9 @@ body.tv #objLine .obj-main { zoom: 1.25; }
 #objLine.only-badges .obj-main { display: none; }
 #objLine .obj-main > * { margin: 0 !important; max-width: 100% !important; min-width: 0; pointer-events: none; }
 #objLine .obj-badges { flex: none; display: flex; gap: 4px; }
+/* ci/artpass: the distance as a small chip at the end of the line (hud.js › distChips) */
+#objLine .obj-dist { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(43, 27, 46, .1);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
 #objLine .obj-badges:empty { display: none; }
 .obj-badge { pointer-events: auto; border: none; display: inline-flex; align-items: center; gap: 3px; height: 30px; min-width: 30px; padding: 0 7px;
     border-radius: 999px; background: rgba(43, 27, 46, 0.78); color: #fff; font: 700 15px var(--font); box-shadow: var(--shadow); line-height: 1; cursor: pointer; }
@@ -812,7 +815,7 @@ body.tv .obj-badge { height: 44px; min-width: 44px; padding: 0 12px; font-size: 
 #objLine .heist-chip small { font-size: 10px; padding: 2px 8px; }
 #objLine .heist-chip .heist-meter { width: 40px; flex: none; }
 #objLine .day-chip { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px; font-size: 13px; }
-#objLine .day-chip small { display: inline; font-size: 11.5px; }
+#objLine .day-chip small { display: inline; font-size: 13.5px; }      /* (ci/artpass: short words now — readable, ≥ 11 px on a phone after the HUD zoom) */
 #objLine .re-badge { font-size: 13px; padding: 4px 12px; }
 /* a phone: no SCORE pill — one world, no game over: the run's score has no job on a small screen (the Scrapbook keeps
    the bests; a bigger screen still shows it) */
@@ -1069,4 +1072,8 @@ body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .con
 /* (ci/artpass: upright, 46vw was ~180 px — "Chaverim pulling up behind / you…" broke onto two ragged right-aligned lines:
    a wider column, and a two-line toast reads left-aligned beside its picture) */
 @media (max-aspect-ratio: 1/1) { #toasts { max-width: 66vw; } }
-#toasts .toast .tx { text-align: left; }
+#toasts .toast, #toasts .toast .tx { text-align: left; }
+@media (max-aspect-ratio: 1/1) { #toasts { max-width: 74vw; } }
+/* a direction (world/depart's first drive): a green road-sign chip, white rim — not a sentence */
+#toasts .toast.sign { background: #1E7A45; border: 2px solid #fff; border-radius: 10px; padding: 3px 12px; font-size: 17px; color: #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,.25); text-shadow: none; }

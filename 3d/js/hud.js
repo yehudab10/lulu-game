@@ -588,7 +588,7 @@ export function dockSpot(w, h) {
     if (!phoneHud() || el.hud.classList.contains("hidden")) return undefined;
     const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, 12)), c = clearWindow();
     let top = 12;
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)"])
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn"]) for (const o of document.querySelectorAll(sel)) {
@@ -641,6 +641,26 @@ function badgeHtml(o, words) {
     t = String(t || "").replace(/[^\p{L}\p{N}:/×.]/gu, "").slice(0, 6);
     return `${ic}${t ? `<small>${t.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;")}</small>` : ""}`;
 }
+/** ci/artpass — the objective line is ONE line, its distance a small chip: whatever feature wrote the chip ("… · 53 m",
+ *  "· 1.2 mi back", "· here!"), the trailing distance is lifted into `.obj-dist` (the " · " kept as hidden text, so
+ *  textContent is unchanged). Re-run on every layout; a chip a feature rewrites is simply wrapped again. */
+const DIST = /(\s·\s)((?:\d[\d.,]*\s?(?:mi|m|km|ft)(?:\s(?:back|ahead|away))?)|here!)\s*$/u;
+function distChips(root) {
+    if (!root) return;
+    for (const chip of root.children) {
+        if (chip.querySelector(".obj-dist")) continue;
+        const w = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT);
+        let last = null;
+        for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim() && !(n.parentElement && n.parentElement.closest(".ic-vh, .vh"))) last = n;
+        if (!last) continue;
+        const m = DIST.exec(last.data);
+        if (!m) continue;
+        const rest = last.splitText(m.index);
+        const sep = document.createElement("span"); sep.className = "ic-vh"; sep.textContent = m[1];
+        const d = document.createElement("span"); d.className = "obj-dist"; d.textContent = m[2];
+        rest.parentNode.insertBefore(sep, rest); rest.parentNode.insertBefore(d, rest); rest.remove();
+    }
+}
 /** Place the objectives: the top one(s) full, the rest folded to badges; on a phone, the line under the top band. */
 function layoutObjectives() {
     const line = objLine();
@@ -688,6 +708,7 @@ function layoutObjectives() {
     if (trip) trip.classList.toggle("obj-folded", phone && full.length > 0);
     line.classList.toggle("under-trip", tripWins);
     if (phone) placeLine(line, trip);
+    distChips(OB.main);
     if (OB.mo) OB.mo.takeRecords();       // (its own class changes are not news)
     else { line.style.top = line.style.left = line.style.right = ""; if (trip) trip.style.top = ""; }
     fitMain();

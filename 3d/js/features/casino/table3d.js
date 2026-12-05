@@ -10,10 +10,23 @@ const V3 = new THREE.Vector3(), CL = new THREE.Vector3();
 /** The camera over a table at (x, z): above her seat, looking down onto the felt. */
 export function tableCam(rt, at, dt, snap, o = {}) {
     const cam = rt.set.camera;
-    // (framed for a phone either way: the dealer's whole head, the cards / dice / wheel and her chips in shot — an upright
-    //  phone sees less across, so the camera pulls back and up)
-    const up = window.innerHeight > window.innerWidth, k0 = up ? (o.upK || 1.85) : 1;
-    V3.set(at.x + (o.dx || 0), (o.y || 2.05) + (up ? (o.upY || 0.9) : 0.12), at.z + (o.back || 1.5) * k0 + (up ? 0 : 0.25)); CL.set(at.x, (o.lookY || 1.0) + (up ? 0 : 0.16), at.z + (o.lookZ != null ? o.lookZ : -0.35));
+    // (framed for a phone either way: the dealer's whole head, the cards / dice / wheel and her chips in shot)
+    const up = window.innerHeight > window.innerWidth;
+    if (up) {
+        // (ci/artpass2) an upright phone: the table's width decides the distance (o.hw = the half-width that must stay in
+        //  shot), seen from high and steep so the felt fills the middle of the tall screen instead of a thin band far away
+        const f = cam.fov * Math.PI / 180, a = Math.max(0.3, window.innerWidth / Math.max(1, window.innerHeight));
+        const dist = (o.hw || 1.1) / Math.tan(Math.atan(Math.tan(f / 2) * a)), p = o.upPitch || 0.95;
+        CL.set(at.x + (o.dx || 0), 0.95, at.z + (o.lookZ != null ? o.lookZ : -0.35) - 0.45);
+        V3.set(CL.x, CL.y + Math.sin(p) * dist, CL.z + Math.cos(p) * dist);
+        CL.y += 0.12;
+    } else {
+        V3.set(at.x + (o.dx || 0), (o.y || 2.05) + 0.12, at.z + (o.back || 1.5) + 0.25); CL.set(at.x, (o.lookY || 1.0) + 0.16, at.z + (o.lookZ != null ? o.lookZ : -0.35));
+    }
+    // (never through the ceiling or out past the room's walls — the Hold'em table by the front wall showed a black screen)
+    const ceil = (rt.def && rt.def.ceil) || 3.9, B = rt.bounds;
+    if (V3.y > ceil - 0.3) V3.y = ceil - 0.3;
+    if (B) { V3.x = Math.max(B.x0, Math.min(B.x1, V3.x)); V3.z = Math.max(B.z0, Math.min(B.z1 - 0.1, V3.z)); }
     const k = snap ? 1 : 1 - Math.exp(-dt * 4);
     cam.position.lerp(V3, k); rt.camLook.lerp(CL, k); cam.lookAt(rt.camLook);
 }

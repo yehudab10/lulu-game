@@ -7,18 +7,30 @@ import { stage, fill, parse } from "../../core/showit.js";
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
 import * as H from "../../hud.js";
+import { icon, iconize } from "../../core/icons.js";
 
 css("law", `
 #lawUI { position: fixed; inset: 0; pointer-events: none; z-index: 30; font-family: var(--font); }
 #lawUI .law-head { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  background: rgba(150,20,20,.9); color: #fff; border: 2px solid #FFD250; border-radius: 12px; padding: 6px 22px; text-align: center;
-  font-weight: 700; font-size: 20px; letter-spacing: .06em; box-shadow: 0 4px 18px rgba(0,0,0,.35); animation: lawPulse 0.9s ease-in-out infinite alternate; }
-#lawUI .law-head small { display: block; font-size: 13px; letter-spacing: .02em; color: #FFCDD2; font-weight: 600; }
-#lawUI .law-cap { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); width: min(92vw, 760px); text-align: center;
-  color: #FFD54F; font-weight: 700; font-size: 30px; text-shadow: 0 3px 0 #000, 0 0 18px rgba(0,0,0,.6); }
-#lawUI .law-cap small { display: block; color: #fff; font-size: 17px; margin-top: 6px; text-shadow: 0 2px 0 #000; }
-#lawUI .law-cap.pop { animation: lawPop .4s cubic-bezier(.2,1.6,.4,1); }
-#lawUI .law-bar { position: absolute; left: 50%; top: calc(17% + 74px); transform: translateX(-50%); width: min(70vw, 420px); text-align: center; }
+  background: rgba(150,20,20,.92); color: #fff; border: 2px solid #FFD250; border-radius: 12px; padding: 6px 22px; text-align: center;
+  font-weight: 700; font-size: 20px; letter-spacing: .06em; box-shadow: 0 4px 0 rgba(60,0,0,.45), 0 6px 18px rgba(0,0,0,.3);
+  white-space: nowrap; max-width: calc(100vw - 260px); overflow: hidden; text-overflow: ellipsis;
+  animation: lawHeadIn .18s cubic-bezier(.2,.8,.2,1), lawPulse 0.9s ease-in-out .2s infinite alternate; }
+#lawUI .law-head small { display: block; font-size: 13px; letter-spacing: .02em; color: #FFCDD2; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#lawUI .law-head .ic { width: 1.05em; height: 1.05em; vertical-align: -0.16em; }
+@keyframes lawHeadIn { from { transform: translate(-50%, -10px) scale(.92); opacity: 0; } }
+/* (ci/artpass2) the caption is ONE framed plaque — an icon, a line, a small sub-line — not big outlined words on the picture;
+   it eases in, and settles out after a few seconds unless a bar under it is still counting */
+#lawUI .law-cap { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 560px); text-align: center;
+  color: #FFD54F; font-weight: 700; font-size: 22px; line-height: 1.2; background: rgba(29,21,48,.86); border: 2px solid #E0B23A; border-radius: 18px;
+  padding: 8px 20px 9px; box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.3); transition: opacity .3s ease-in, transform .3s ease-in; }
+#lawUI .law-cap .ic { width: 1.1em; height: 1.1em; vertical-align: -0.18em; }
+#lawUI .law-cap small { display: block; color: #fff; font-size: 14px; font-weight: 600; margin-top: 3px; opacity: .92; }
+#lawUI .law-cap small .ic { width: 1.15em; height: 1.15em; }
+#lawUI .law-cap.pop { animation: lawCapIn .2s cubic-bezier(.2,.8,.2,1); }
+#lawUI .law-cap.gone { opacity: 0; transform: translate(-50%, -6px); }
+@keyframes lawCapIn { from { transform: translate(-50%, 8px) scale(.92); opacity: 0; } }
+#lawUI .law-bar { position: absolute; left: 50%; top: calc(17% + 84px); transform: translateX(-50%); width: min(70vw, 420px); text-align: center; }
 #lawUI .law-bar .track { height: 12px; border-radius: 6px; background: rgba(0,0,0,.5); overflow: hidden; border: 2px solid rgba(255,255,255,.4); }
 #lawUI .law-bar .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FF5252, #FFB300); }
 #lawUI .law-bar .lbl { color: #fff; font-weight: 700; font-size: 14px; margin-top: 4px; text-shadow: 0 2px 0 #000; }
@@ -50,6 +62,19 @@ css("law", `
 #lawUI .law-pick .needle { position: absolute; top: -4px; bottom: -4px; width: 5px; margin-left: -2px; background: #FFEB3B; box-shadow: 0 0 8px #FFEB3B; }
 #lawUI .law-pick .row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; font-size: 22px; }
 #lawUI .law-pick .row span { opacity: .35; } #lawUI .law-pick .row span.on { opacity: 1; }
+#lawUI .law-pick { background: rgba(29,21,48,.9); padding-top: 34px; animation: lawPickIn .2s cubic-bezier(.2,.8,.2,1); }
+@keyframes lawPickIn { from { transform: translate(-50%, 10px) scale(.94); opacity: 0; } }
+#lawUI .law-pick .pk-lock { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: 60px; height: 60px; border-radius: 50%;
+  background: #2b1b2e; border: 3px solid #FFD54F; display: flex; align-items: center; justify-content: center; --ic-line: #fff; }
+#lawUI .law-pick .pk-lock[data-st="win"] { border-color: #69F0AE; animation: pkPop .4s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pkPop { from { transform: translateX(-50%) scale(.6); } }
+#lawUI .law-pick .pk-lock[data-st="lose"] { border-color: #FF1744; animation: pkPop .3s; }
+#lawUI .law-pick .pk-pin { position: relative; width: 16px; height: 26px; opacity: 1 !important; }
+#lawUI .law-pick .pk-pin i { position: absolute; left: 3px; bottom: 0; width: 10px; height: 16px; border-radius: 5px 5px 2px 2px; background: #8D6E63;
+  box-shadow: inset -2px 0 0 rgba(0,0,0,.25); transition: transform .18s cubic-bezier(.2,1.6,.4,1), background .18s; }
+#lawUI .law-pick .pk-pin.on i { transform: translateY(-9px); background: #FFD54F; }
+#lawUI .law-pick .pk-x { color: #fff; } #lawUI .law-pick .pk-x.on { color: #FF5252; opacity: 1; }
+#lawUI .law-pick .sr, #lawUI .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 #lawFade { position: fixed; inset: 0; background: #08061a; opacity: 0; pointer-events: none; z-index: 35; transition: opacity .6s; }
 #lawFade.on { opacity: 1; }
 #lawFade.flash { background: #fff; transition: none; }
@@ -82,7 +107,11 @@ body.tv #lawUI .law-head { font-size: 30px; } body.tv #lawUI .law-cap { font-siz
 body.tv #lawUI .law-bubble { font-size: 24px; max-width: 420px; } body.tv #lawUI .law-toast { font-size: 36px; }
 body.tv #lawUI .law-meter { width: 320px; } body.tv #lawUI .law-meter .f { font-size: 18px; }
 body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-size: 20px; }
-@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 24px; top: 12%; } #lawUI .law-bar { top: calc(12% + 66px); }
+@media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 60px); padding: 7px 14px 8px; }
+  #lawUI .law-cap small { font-size: 13px; } #lawUI .law-bar { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
+  #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 140px); font-size: 15px; padding: 5px 12px; text-align: left;
+    animation: lawPulse 0.9s ease-in-out infinite alternate; }
+  #lawUI .law-head small { font-size: 11px; }
   #lawUI .law-meter { width: 170px; } #lawUI .law-bubble { font-size: 14px; max-width: 200px; } }
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
@@ -139,20 +168,28 @@ document.body.appendChild(fade);
 const $ = s => root.querySelector(s);
 const head = $(".law-head"), cap = $(".law-cap"), bar = $(".law-bar"), toasts = $(".law-toasts"), meter = $(".law-meter"), pickEl = $(".law-pick"), bubbles = $(".law-bubbles");
 
-export function header(html) { if (!html) head.classList.add("hidden"); else { head.innerHTML = html; head.classList.remove("hidden"); } }
+export function header(html) { if (!html) head.classList.add("hidden"); else { head.innerHTML = iconize(html); head.classList.remove("hidden"); } }
 /** The precinct she's taken to, by name (features/places: Lakewood's "Precinct 18½", Midwood's "70½th Precinct", Trooper
  *  Post 7…) — it used to say PRECINCT 18½ wherever she was hauled. Upper case, no leading "the". */
 export function precinctName() {
     try { const n = ctx.civic && ctx.civic.names && ctx.civic.names(); const s = n && n.precinct && n.precinct.name; if (s) return s.replace(/^the /i, "").toUpperCase(); } catch (e) { /* no places */ }
     return "PRECINCT 18½";
 }
+/** Words for the plaque: a *direction* is played (core/showit — a burst / a sound), never printed; emoji → drawn icons. */
+const plaqueText = t => { if (!t) return ""; t = String(t); if (!/</.test(t)) t = stage(t, null, { quiet: true }).text.replace(/^\s*(\p{Extended_Pictographic}\uFE0F?\s*)?[—–-]\s*/u, "$1").trim(); return iconize(t); };
+let capT = 0;
+const CAP_SECS = 3.4;            // (golden rule 12 d: one title, gone after a few seconds — unless its bar is still counting)
 export function caption(html, sub = "") {
-    if (!html) { cap.classList.add("hidden"); cap.dataset.k = ""; return; }
+    clearTimeout(capT);
+    if (!html) { cap.classList.add("hidden"); cap.classList.remove("gone"); cap.dataset.k = ""; return; }
     const k = html + "|" + sub;
     if (cap.dataset.k === k) return;
     cap.dataset.k = k;
-    cap.innerHTML = html + (sub ? `<small>${sub}</small>` : "");
-    cap.classList.remove("hidden", "pop"); void cap.offsetWidth; cap.classList.add("pop");
+    const t1 = plaqueText(html), t2 = plaqueText(sub);
+    cap.innerHTML = (t1 || t2) + (t1 && t2 ? `<small>${t2}</small>` : "");
+    cap.classList.remove("hidden", "pop", "gone"); void cap.offsetWidth; cap.classList.add("pop");
+    const settle = () => { if (cap.dataset.k !== k) return; if (!bar.classList.contains("hidden")) { capT = setTimeout(settle, 1000); return; } cap.classList.add("gone"); };
+    capT = setTimeout(settle, CAP_SECS * 1000);
 }
 export function progress(frac, label) {
     if (frac == null) { bar.classList.add("hidden"); return; }
@@ -196,6 +233,11 @@ export function bubble(key, obj, text, { who = "", y = 2.1, sec = 3 } = {}) {
     b.el.style.display = "";
 }
 export function clearBubbles() { for (const b of live.values()) b.el.remove(); live.clear(); }
+const keepClear = () => {
+    const out = [];
+    for (const e of [head, cap, bar]) if (!e.classList.contains("hidden") && !e.classList.contains("gone")) { const r = e.getBoundingClientRect(); if (r.width > 0) out.push(r); }
+    return out;
+};
 /** Call every frame from the scene that owns the bubbles. */
 export function updateBubbles(camera) {
     const now = performance.now(), W = window.innerWidth, Hh = window.innerHeight;
@@ -205,8 +247,13 @@ export function updateBubbles(camera) {
         _v.project(camera);
         if (_v.z > 1 || _v.z < -1) { b.el.style.display = "none"; continue; }
         b.el.style.display = "";
-        b.el.style.left = Math.max(90, Math.min(W - 90, (_v.x + 1) / 2 * W)) + "px";
-        b.el.style.top = Math.max(60, Math.min(Hh - 20, (1 - _v.y) / 2 * Hh)) + "px";
+        const x = Math.max(90, Math.min(W - 90, (_v.x + 1) / 2 * W));
+        let y = Math.max(60, Math.min(Hh - 20, (1 - _v.y) / 2 * Hh));
+        // (ci/artpass2: a bubble never sits on the plaque / its bar / the header — it slides down under them)
+        const bw = b.el.offsetWidth || 0, bh = b.el.offsetHeight || 0;
+        for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
+        b.el.style.left = x + "px";
+        b.el.style.top = Math.min(Hh - 20, y) + "px";
     }
 }
 
@@ -222,18 +269,24 @@ export function juryMeter(court) {
 // ── the lockpick bar ─────────────────────────────────────────────────────
 export function lockpick(lk, hintHtml) {
     if (!lk) { pickEl.classList.add("hidden"); return; }
+    // (ci/artpass2) drawn, not typed: a big padlock that springs open on a win, the pins as little brass pins that pop up
+    //  when set, the strikes as drawn ✕ marks that light red — the words "STRIKES" + emoji circles are hidden text
     if (pickEl.classList.contains("hidden") || !pickEl.querySelector(".track")) {
-        pickEl.innerHTML = `<h3>🔓 PICK THE LOCK</h3><div class="hint"></div><div class="track"><div class="zone"></div><div class="needle"></div></div>
+        pickEl.innerHTML = `<div class="pk-lock">${icon("lock", { size: 44 })}</div><h3>PICK THE LOCK</h3><div class="hint"></div><div class="track"><div class="zone"></div><div class="needle"></div></div>
             <div class="row pins"></div><div class="row strikes"></div>`;
         pickEl.classList.remove("hidden");
     }
-    pickEl.querySelector(".hint").innerHTML = lk.result === "win" ? "🔓 CLICK! You're out!" : lk.result === "lose" ? "🚨 CAUGHT! Back to your cell." : hintHtml;
+    const lock = pickEl.querySelector(".pk-lock"), st = lk.result === "win" ? "win" : lk.result === "lose" ? "lose" : "";
+    if (lock.dataset.st !== st) { lock.dataset.st = st; lock.innerHTML = icon(st === "win" ? "unlock" : "lock", { size: 44 }); }
+    pickEl.querySelector(".hint").innerHTML = iconize(lk.result === "win" ? "🔓 CLICK! You're out!" : lk.result === "lose" ? "🚨 CAUGHT! Back to your cell." : hintHtml);
     const z = pickEl.querySelector(".zone");
     z.style.left = ((lk.zoneC - lk.zoneW / 2) * 100).toFixed(2) + "%";
     z.style.width = (lk.zoneW * 100).toFixed(2) + "%";
     pickEl.querySelector(".needle").style.left = (lk.pos * 100).toFixed(2) + "%";
-    pickEl.querySelector(".pins").innerHTML = Array.from({ length: lk.pins }, (_, i) => `<span class="${i < lk.done ? "on" : ""}">${i < lk.done ? "🟢" : "⚪"}</span>`).join("");
-    pickEl.querySelector(".strikes").innerHTML = "STRIKES " + Array.from({ length: lk.maxMiss }, (_, i) => `<span class="${i < lk.misses ? "on" : ""}">✖️</span>`).join("");
+    const pk = pickEl.querySelector(".pins"), pins = Array.from({ length: lk.pins }, (_, i) => `<span class="pk-pin${i < lk.done ? " on" : ""}"><i></i></span>`).join("");
+    if (pk.dataset.v !== pins) { pk.dataset.v = pins; pk.innerHTML = pins; }
+    const sk = pickEl.querySelector(".strikes"), strikes = `<span class="sr">STRIKES </span>` + Array.from({ length: lk.maxMiss }, (_, i) => `<span class="pk-x${i < lk.misses ? " on" : ""}">${icon("close", { size: 20 })}</span>`).join("");
+    if (sk.dataset.v !== strikes) { sk.dataset.v = strikes; sk.innerHTML = strikes; }
     pickEl.classList.toggle("missed", (lk.missFx || 0) > 0);
 }
 
