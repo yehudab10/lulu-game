@@ -8,7 +8,8 @@
 //     bubble; the raw line stays on the bubble (data-raw) for tests / screen readers
 //   • the dialogue box, a room's canvas bubble (and the person in the room acts), a toast
 //   • ?showit=0 is the kill switch
-//   • SHOWIT_SHOTS=1: before / after screenshots, phone sideways at 2× → 3d/docs/qa/showit-*-2026-12-05.png
+//   • SHOWIT_SHOTS=1: screenshots, phone sideways at 2× → 3d/docs/qa/showit-after-*-2026-12-05.png; with SHOWIT_BEFORE=1
+//     too the same run with ?showit=0 (its checks fail by design) → showit-before-*
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -32,7 +33,7 @@ const RXS = `/\\*(?=[\\p{L}.…'"’])[^*\\n]{1,120}?\\*/u`;
 module.exports = {
   name: "showit",
   viewport: { width: 844, height: 390 },
-  query: `&enable=usables,homes,town,law,foot,atmos,interiors,seasons,memory,banter`,
+  query: `&enable=usables,homes,town,law,foot,atmos,interiors,seasons,memory,banter` + (process.env.SHOWIT_BEFORE ? "&showit=0" : ""),
   save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game, L = t.L;
@@ -43,7 +44,7 @@ module.exports = {
       const cdp = await t.page.context().newCDPSession(t.page);
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: 844, height: 390, deviceScaleFactor: 2, mobile: false });
       await t.frames(3);
-      const f = path.join(ROOT, "3d", "docs", "qa", `showit-${name}-${DATE}.png`);
+      const f = path.join(ROOT, "3d", "docs", "qa", `showit-${process.env.SHOWIT_BEFORE ? "before" : "after"}-${name}-${DATE}.png`);
       await t.page.screenshot({ path: f });
       await cdp.send("Emulation.clearDeviceMetricsOverride");
       console.log("    📸 " + path.relative(ROOT, f));
@@ -102,18 +103,17 @@ module.exports = {
     const acting = (who = "ctx.foot.person") => g(`(${who} && ${who}.acting) || null`);
 
     await step("a gesture", async () => {
-      await shot("before-foot-none");
-      await said("*waves* Shalom, Lakewood!");
+            await said("*waves* Shalom, Lakewood!");
       await t.frames(3);
       const b = await bub(), a = await acting();
       t.check("Lulu's line: the words only, the raw line kept in data-raw", b && b.text === "Shalom, Lakewood!" && b.raw === "*waves* Shalom, Lakewood!", JSON.stringify(b));
       t.check("…and she WAVES (the gesture plays on the animated Lulu)", a === "wave", String(a));
-      await t.frames(6); await shot("after-foot-wave");
+      await t.frames(12); await shot("foot-wave");
       await t.frames(40);
       await said("*digs in her bag* …ow. OW. Lego.");
       await t.frames(3);
       t.check("*digs* → the dig gesture", (await acting()) === "dig", String(await acting()));
-      await t.frames(8); await shot("after-foot-dig");
+      await t.frames(8); await shot("foot-dig");
     });
 
     await step("a sound + its burst", async () => {
@@ -127,7 +127,7 @@ module.exports = {
       t.check("…and the sound's burst pops over her (CLICK!)", (await g(`ctx.showit.stats().bursts`)) > s0 && live.some(p => p.word === "CLICK!" && p.x > 0 && p.y > 0), JSON.stringify(live));
       const el = await L(`(() => { const e = document.querySelector(".si-burst.on"); if (!e) return null; const r = e.querySelector("b").getBoundingClientRect(); return { w: r.width, h: r.height, svg: !!e.querySelector("svg polygon") }; })()`);
       t.check("…a drawn starburst (SVG), big enough to read on a phone", el && el.svg && el.w >= 80 && el.h >= 50, JSON.stringify(el));
-      await shot("after-foot-click");
+      await shot("foot-click");
       await t.frames(40);
       t.check("…gone in under a second (0 live: nothing to place while idle)", (await g(`ctx.showit.live().length`)) === 0);
     });
@@ -138,7 +138,7 @@ module.exports = {
       await t.frames(3);
       const b = await bub();
       t.check("a whisper is a whisper bubble (si-whisper), not the word \"whispers\"", b && /si-whisper/.test(b.cls) && b.text === "…the cholent is from TUESDAY.", JSON.stringify(b));
-      await shot("after-foot-whisper");
+      await shot("foot-whisper");
     });
 
     await step("a townsperson", async () => {
@@ -160,7 +160,7 @@ module.exports = {
       const d = await L(`(() => { const e = document.querySelector("#dialog .text"); return { text: e.textContent, raw: e.dataset.raw }; })()`);
       t.check("the dialogue box types the words only (raw kept)", d.text === "…I'm never leaving." && /flops/.test(d.raw), JSON.stringify(d));
       t.check("…and Lulu flops (the box's speaker, when it's her)", flop === "flop", String(flop));
-      await shot("after-dialog-flop");
+      await shot("dialog-flop");
       await g(`(window.__dlg.closeDialog(), true)`);
       await t.frames(4);
       await g(`(import("./js/hud.js").then(m => m.toast("Bruno: *snore* zzz… five more minutes", "", { prio: 3 })), true)`);
@@ -182,7 +182,7 @@ module.exports = {
       const r = await g(`(() => { const b = ${C}.bubbles.list[${C}.bubbles.list.length - 1]; return { shown: b.shown, text: b.text, acting: ${C}.lulu.acting || (${C}.lulu.obj.userData.person && ${C}.lulu.obj.userData.person.acting) }; })()`);
       t.check("a room's bubble (a canvas) draws the words only; the raw line stays on it", r.shown.replace(/\s+/g, " ") === "…is that cholent? On a TUESDAY?" && /\*sniffs\*/.test(r.text), JSON.stringify(r));
       t.check("…and Lulu sniffs in the room", r.acting === "sniff", JSON.stringify(r));
-      await t.frames(6); await shot("after-room-sniff");
+      await t.frames(6); await shot("room-sniff");
       const who = await g(`(() => { const q = (${C}.people || []).find(q => q.p && q.p.act); if (!q) return null; ${C}.bubble("*taps the table* Sit. Eat. You're too thin.", q.p.obj, 3); return q.id || "?"; })()`);
       if (who) {
         await t.frames(30 * 3);
@@ -190,7 +190,7 @@ module.exports = {
         await t.frames(2);
         const a = await g(`(${C}.people || []).find(q => q.p && q.p.act).p.acting`);
         t.check(`a person in the room acts her line (${who}: *taps* → pat)`, a === "pat", String(a));
-        await t.frames(8); await shot("after-room-pat");
+        await t.frames(8); await shot("room-pat");
       }
     });
 
