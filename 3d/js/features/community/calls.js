@@ -15,6 +15,7 @@ import { request, busy, ownStub, healReady, healLeft } from "./help.js";
 import { callFor } from "./scenes.js";
 import { startShomrim } from "./shomrim.js";
 import { ORGS, SCENES, LULU_CALL, SHOMRIM, POLICE, NOTHING, NOTHING_BY, DISPATCH, IMA_CALL } from "./lines.js";
+import { face } from "../phone/faces.js";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inCar = () => ctx.state === "playing" && !onFoot();
@@ -173,7 +174,8 @@ export function addContact(def) {
 const HELP = ["chaverim", "hatzalah", "shomrim", "police"];
 // (back on the list: the focus on the row she came from, not wherever the slot number lands)
 const refocus = (api, from) => { if (from && api.focus) api.focus(from.startsWith("ct:") ? `[data-ct="${from.slice(3)}"]` : `[data-org="${from}"]`); };
-const row = (attr, O, name, tag, meta = "") => `<button class="btn lp-row" ${attr}><span class="lp-av" style="background:${O.color}">${O.emoji}</span><span class="lp-tx"><b>${esc(name)}</b><small>${esc(tag)}</small></span>${meta}</button>`;
+// (ci/phoneui: a contact is a tile — a picture + a name; the tagline is on its own page; a person she knows is her drawn face)
+const row = (attr, O, name, tag, meta = "") => { const f = face(name); return `<button class="btn lp-row lp-tile" ${attr}><span class="lp-av${f ? " lp-fav" : ""}" style="background:${O.color}">${f || O.emoji}</span><span class="lp-tx"><b>${esc(name)}</b><small>${esc(tag)}</small></span>${meta}</button>`; };
 // (the 📱 opens inside rooms too — 2026-11-27: the help orgs + Ima's call are street things — the car, the kerb, the call
 //  card on the road: in a room the org says so in one line, no call rows)
 const inRoom = () => ctx.state === "interior";
@@ -199,11 +201,11 @@ export function registerApp() {
             if (arg && arg.org && CM.viewArg !== arg) { CM.view = arg.org; CM.viewArg = arg; }
             const org = CM.view;
             if (!org) {
-                el.innerHTML = `<div class="lp-note">📞 <b>${esc(where())}</b> · who you gonna call?</div>`
+                el.innerHTML = `<div class="lp-where">📍 <b>${esc(where())}</b></div><div class="lp-tiles">`
                     + HELP.map(o => row(`data-org="${o}"`, ORGS[o], ORGS[o].name, ORGS[o].tag, sceneFor(o) ? '<span class="lp-meta">!</span>' : "")).join("")
                     + row(`data-ima="1"`, ORGS.ima, ORGS.ima.name, ORGS.ima.tag, '<span class="lp-meta">📞</span>')
                     + CONTACTS.map(c => row(`data-ct="${esc(c.id)}"`, { emoji: c.icon, color: c.color || "#78909C" }, c.name, c.tag || "")).join("")
-                    + `<p class="lp-fine">Volunteer orgs, a hotline, the actual police, and your mother. Not affiliated with anyone real.</p>`;
+                    + `</div><p class="lp-fine">Not affiliated with anyone real.</p>`;
                 el.querySelectorAll("[data-org]").forEach(b => b.addEventListener("click", () => { CM.view = b.dataset.org; api.refresh({ top: true }); }));
                 el.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { CM.view = "ct:" + b.dataset.ct; api.refresh({ top: true }); }));
                 const ima = el.querySelector("[data-ima]");
@@ -216,7 +218,7 @@ export function registerApp() {
                 try { if (c && c.render) c.render(el.querySelector(".lp-ct")); } catch (e) { console.error("[community] contact", e); }
             } else {
                 const O = ORGS[org], list = inRoom() ? [] : reasons(org);
-                el.innerHTML = `<div class="lp-card"><span class="lp-av" style="background:${O.color}">${O.emoji}</span><span class="lp-tx"><b>${esc(O.name)}</b><small>${esc(O.tag)}</small></span></div>`
+                el.innerHTML = `<div class="lp-card lp-hero"><span class="lp-av" style="background:${O.color}">${O.emoji}</span><span class="lp-tx"><b>${esc(O.name)}</b><small>${esc(O.tag)}</small></span></div>`
                     + (busy() && org !== "police" ? `<p class="lp-note">🚗 Somebody's already on the way to you.</p>` : "")
                     + (ctx.law && ctx.law.chasing && org !== "police" ? `<p class="lp-note">🚓 Lose the cops first — nobody pulls up mid-chase.</p>` : "")
                     + (inRoom() ? `<p class="lp-note lp-stepout">${STEP_OUT}</p>` : list.length ? list.map((r, i) => `<button class="btn lp-row" data-i="${i}"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>${esc(local(r.label))}</b><small>${esc(local(r.sub || ""))}</small></span><span class="lp-meta">📞</span></button>`).join("") : `<p class="lp-empty">${esc(nothingLine(org))}</p>`)

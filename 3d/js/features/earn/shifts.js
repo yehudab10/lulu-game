@@ -267,9 +267,10 @@ JOB_EXTRAS.push({
         const cur = SH.cur;
         if (cur) { const S = SHIFTS[cur.id]; return `<div class="lp-card lp-on"><span class="lp-av">${S.emoji}</span><span class="lp-tx"><b>On a shift: ${esc(S.name)}</b><small>${cur.n}/${S.n} · ${fmtT(cur.t)} left</small></span></div>`; }
         const n = left();
-        let h = `<p class="lp-fine">🕐 Shifts in town · ${n ? `${n} left today` : "none left today"}</p>`;
-        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}"><span class="lp-av" style="--c:#FFA000">${S.emoji}</span>
-            <span class="lp-tx"><b>${esc(S.name)}</b><small>${esc(S.blurb)}</small></span><span class="lp-meta lp-go">Show me</span></button>`).join("");
+        // (ci/phoneui: the shift is its picture + numbers as chips — how many, how long — and a 📍 that marks the shop)
+        let h = `<p class="lp-sec">🕐 Shifts in town · ${n ? `${n} left today` : "none left today"}</p>`;
+        if (n) h += Object.entries(SHIFTS).filter(([id]) => left(id)).map(([id, S]) => `<button class="btn lp-row lp-shift" data-shift="${id}" aria-label="${esc(S.name)}: ${esc(S.blurb)} Show me"><span class="lp-av" style="--c:#FFA000">${S.emoji}</span>
+            <span class="lp-tx"><b>${esc(S.name)}</b><span class="lp-chips"><i class="lp-chip">${S.emoji} ×${S.n}</i><i class="lp-chip">⏱️ ${fmtT(S.secs)}</i></span></span><span class="lp-meta lp-go lp-goic" title="Show me">📍</span></button>`).join("");
         return h;
     },
     bind(el, api) {

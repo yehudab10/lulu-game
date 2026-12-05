@@ -1,9 +1,13 @@
 # ci/icons — a real game's icon set + the core interface redrawn with it
 
 ## Left
-1. Landed (5): the title at the full pixel ratio, Lulu three-quarters to the lens; toasts keep their reward whole; the Map
-   "All" chip ≥ 44 × 40; knish / lollipop + bakery aliases.
-2. Next: the tablet / TV overlap pass beyond the HUD corners (cards, prompts), the remaining emoji (🏊 💅 😤 🤫 🌀 …).
+`ci/icons` is DONE (2026-12-05, 7 landings). What's left for whoever picks it up:
+1. Emoji still undrawn are mostly FACES (😤 🤫 😭 😰 …) — on purpose: a face is a character's voice, not an icon. `MISSES`
+   in core/icons.js lists what reaches a HUD surface; add a drawing + an `EMOJI` line in the house style (ui-style.md).
+2. The dialogue / choice box now belongs to `dialogui`, the phone's inner screens + Garage / Scrapbook menus to `phoneui`.
+3. The pause card on a desktop-sized window (not TV mode) stays phone-sized (460 px) — fine, but could grow on wide screens.
+4. Not mine, seen: the trip sign's street name is faint against a bright sky on a TV (ci/exitsign).
+5. Overlap checks: `ICON_VIEWS=1 SMOKE3D_ONLY=icons` runs the HUD-corner + pause-fit checks on tablet both ways + TV.
 
 ## Plan (≤ 15 lines)
 - `3d/js/core/icons.js`: ~100 inline SVG icons (24-grid, ink outline, flat colours, one highlight), `icon()` / `iconEl()` /
