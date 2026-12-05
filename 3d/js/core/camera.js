@@ -320,12 +320,44 @@ const CUT = { f: -9 };
 // Like the free camera on foot: a house / a block / the circle's statue / a tree's leaves between the car and the camera
 // brings it in at once to this side (rising a little when it's very close), then it eases back out.
 const CAR = { clipD: 99 }, _cp = new THREE.Vector3();
+/** The first traffic vehicle on the line from the pivot to the lens (an upright box per car, padded) → its distance
+ *  along the line (≥ 1 m: one touching her bumper still leaves the lens on her side) | null. A handful of cars near her. */
+function trafficClip(p, dx, dy, dz, D) {
+    const T = ctx.traffic;
+    if (!T || !T.cars || !T.cars.length) return null;
+    let best = null;
+    for (const c of T.cars) {
+        const o = c.obj, sp = c.spec;
+        if (!o || !sp || !o.parent || !o.visible) continue;
+        const cx = o.position.x - p.x, cz = o.position.z - p.z, reach = D + sp.len * 0.5 + 1;
+        if (cx * cx + cz * cz > reach * reach) continue;
+        const h = Number.isFinite(c.h) ? c.h : o.rotation.y, fx = Math.sin(h), fz = Math.cos(h);
+        // (the line in the car's own frame: along its length / across it)
+        const a0 = -cx * fx - cz * fz, l0 = -cx * fz + cz * fx, da = dx * fx + dz * fz, dl = dx * fz - dz * fx;
+        const HA = sp.len * 0.5 + 0.35, HL = (sp.halfW || 1) + 0.35;
+        let t0 = 0, t1 = D;
+        for (const [o0, d, H] of [[a0, da, HA], [l0, dl, HL]]) {
+            if (Math.abs(d) < 1e-6) { if (Math.abs(o0) > H) { t0 = 1; t1 = 0; } continue; }
+            let u = (-H - o0) / d, v = (H - o0) / d;
+            if (u > v) { const w = u; u = v; v = w; }
+            if (u > t0) t0 = u; if (v < t1) t1 = v;
+        }
+        if (t0 > t1) continue;
+        const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : 2.1;     // (a truck / a bus / an ambulance · a car)
+        if (p.y + dy * t0 > top) continue;      // (the line passes over its roof)
+        if (best == null || t0 < best) best = t0;
+    }
+    return best == null ? null : Math.max(1, best - 0.3);
+}
 function carClip(snapped, dt) {
     const fn = cam.carClip, car = ctx.car, camera = ctx.camera;
-    if (!fn) { CAR.clipD = 99; return; }
     _cp.set(car.pos.x, 1.4, car.pos.z);
     const vx = st.pos.x - _cp.x, vy = st.pos.y - _cp.y, vz = st.pos.z - _cp.z, D = Math.hypot(vx, vy, vz);
-    const r = D > 0.5 ? fn(_cp, vx / D, vy / D, vz / D, D) : null;
+    let r = fn && D > 0.5 ? fn(_cp, vx / D, vy / D, vz / D, D) : null;
+    // (the traffic too, everywhere: a truck / a bus / a tailgater right behind her — after a spin, or passing through
+    //  the lens — was the whole picture in one flat colour; redsweep5, sweeproad3)
+    const tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
+    if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
     if (r == null) { CAR.clipD = 99; return; }
     const lim = typeof r === "number" ? r : r.d;
     if (snapped || lim < CAR.clipD) CAR.clipD = lim;

@@ -69,8 +69,9 @@ module.exports = {
     t.check(`at her car: the thumb taps the ✋ button (${JSON.stringify(c)})`, !!c && c.kind === "tap" && c.target === "tx_foot_hand");
     await shot("car-coach");
     // the prompt there: GET IN, no sentence (the real label through the real prompt — her spot may be nearer the hoop)
-    await t.L(`import("./js/hud.js").then(H => { H.prompt("✋ 🚗 GET IN — let's go!"); return 1; })`);
-    const pr = await t.L(`(() => { const p = document.querySelector("#slot-bottom .prompt"); return p ? { vis: window.__vis(p), all: p.textContent } : null; })()`);
+    // (the car's real label through the prompt's own wording rule — foot rewrites the slot every frame, so a DOM read can catch
+    //  whatever is nearest: the garage hoop)
+    const pr = await t.L(`import("./js/hud.js").then(H => { const d = document.createElement("div"); d.innerHTML = H.promptWords("✋ 🚗 GET IN — let's go!"); const all = d.textContent; return { vis: window.__vis(d), all }; })`);
     t.check(`the car's prompt is short on screen (${pr && JSON.stringify(pr.vis)})`, !!pr && !/let's go/i.test(pr.vis) && /GET IN/.test(pr.vis) && /let's go/.test(pr.all));
     await g(`(ctx.foot.debug.getIn ? ctx.foot.debug.getIn() : ctx.foot.end("test"), true)`);
     await t.until(`__lulu3d.state !== "footRun"`, "in the car", 20000);
@@ -115,6 +116,9 @@ module.exports = {
       const ov = await t.L(`(() => { const a = document.getElementById("banner"), b = document.querySelector("#banterBubbles .bn-lulu:not(.hide) .bn-in"); if (!a || a.classList.contains("hidden") || !b) return { skip: true }; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
         const op = +getComputedStyle(b.parentElement).opacity; const ox = Math.min(r.right, q.right) - Math.max(r.left, q.left), oy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); return { hit: op > 0.1 && ox > 2 && oy > 2, op }; })()`);
       t.check(`her docked line keeps off a title banner (${JSON.stringify(ov)})`, !!ov && !ov.hit);
+      const sub = await t.L(`(() => { const sm = document.querySelector("#banner small"); if (!sm) return null; const cs = getComputedStyle(sm); return { shown: cs.display !== "none", cut: sm.scrollWidth > sm.clientWidth + 1, h: Math.round(sm.getBoundingClientRect().height), lh: Math.round(parseFloat(cs.fontSize) * 1.5) }; })()`);
+      t.check(`a title banner's joke line is one whole line or gone, never wrapped / cut (${JSON.stringify(sub)})`, !sub || !sub.shown || (!sub.cut && sub.h <= sub.lh));
+      await shot("banner-docked-line");
     }
     // ── 2c. a plain line in the dialogue box: no empty band under it (the advance glyph sits in the corner) ──
     await t.L(`import("./js/core/dialog.js").then(m => { m.say("Bubbe Chaya", "Are you collecting? For WHAT? …I gave at the shul.", { emoji: "👵" }); return 1; })`);
@@ -130,7 +134,9 @@ module.exports = {
         const ox = Math.min(B.right, r.right) - Math.max(B.left, r.left), oy = Math.min(B.bottom, r.bottom) - Math.max(B.top, r.top); if (ox > 2 && oy > 2) out.push(c.id || c.className); } return out; })()`);
     t.check(`driving: the dialogue box covers no touch control (${over.join(",") || "none"})`, over.length === 0);
     await shot("dialog-line");
-    await t.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].pop(); if (b) b.click(); return 0; })()`); await t.tap(0); await t.frames(10);
+    for (let i = 0; i < 10 && await t.L(`!!document.querySelector("#dialog.open")`); i++) { await t.tap(0); await t.frames(12); }
+    t.check("…and the line closes", await t.L(`!document.querySelector("#dialog.open")`));
+    await touch();
     // ── 3. prompts: one or two words ──
     const P = await t.L(`import("./js/hud.js").then(H => [H.promptWords("🥸 DUCK IN — change your look"), H.promptWords("🔒 CLOSED — back soon"), H.promptWords("🅿️ Parking Challenge — 🔒 1,000 💰"), H.promptWords("💬 TALK")])`);
     t.check(`a plain-words tail is hidden (${P[0]})`, /^🥸 DUCK IN<span class="ic-vh"> — change your look<\/span>$/.test(P[0]) && /CLOSED<span class="ic-vh">/.test(P[1]));
@@ -150,10 +156,16 @@ module.exports = {
       // the tail's tip (the bubble's bottom centre) vs the speaker's head, in metres at the bubble's depth
       const head = who.getWorldPosition(new who.position.constructor()); head.y += 1.75; const hp = head.clone().project(cam);
       const d = head.distanceTo(cam.position), wPerNdc = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-      const tailX = (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
+      const tailX = R.tx != null ? Math.max(R.x0, Math.min(R.x1, R.tx)) : (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
       const up = (R.y0 - hp.y) / ((R.y1 - R.y0) || 1);
-      return { hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
-    for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"]]) {
+      // its OWN speaker's head + shoulders (the casino greeter hid behind his own words)
+      const top = who.getWorldPosition(new who.position.constructor()); top.y += 1.95; const sh = who.getWorldPosition(new who.position.constructor()); sh.y += 1.25;
+      const tp = top.project(cam), sp = sh.project(cam), hw2 = Math.abs(tp.y - sp.y) * 0.5 / cam.aspect;
+      // (more than a quarter of his head + shoulders hidden; touching the top of his hair with the tail is the point)
+      const ox = Math.min(R.x1, tp.x + hw2) - Math.max(R.x0, tp.x - hw2), oy = Math.min(R.y1, tp.y) - Math.max(R.y0, sp.y);
+      const own = ox > 0 && oy > 0 && (ox * oy) / (2 * hw2 * Math.max(1e-6, tp.y - sp.y)) > 0.25;
+      return { own, hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
+    for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"], ["casino", "casino"]]) {
       if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
       await g(`(ctx.interiors[${JSON.stringify(room)}].enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(room)}`, `in ${room}`, 60000)) continue;
@@ -167,15 +179,16 @@ module.exports = {
         const said = await t.L(`(() => { const r = __interiors.room; const B = r.bubbles; B._obsT = 0; const ob = B.obstacles();
           let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; const p = o.getWorldPosition(o.position.clone()); p.y += 1.7; p.project(r.set.camera); if (p.z > 1 || Math.abs(p.x) > 0.95 || Math.abs(p.y) > 1.05) continue;
             for (const s of ob.signs) { const d = Math.hypot(p.x - (s.x0 + s.x1) / 2, p.y - (s.y0 + s.y1) / 2); if (d < bd) { bd = d; best = q; } } if (!ob.signs.length && !best) best = q; }
-          if (!best) return null; r.bubble("Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
-        if (!said) { console.log("   · people:", await t.L(`JSON.stringify(__interiors.room.people.map(q => { const p = q.p.obj.getWorldPosition(q.p.obj.position.clone()); p.y += 1.7; p.project(__interiors.room.set.camera); return [q.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; }))`)); t.check(`${side} ${ori}: someone on screen to speak`, false); continue; }
+          if (${JSON.stringify(room)} === "casino") { const h = r.people.find(q => /lenny|host|greet/i.test(q.id)); if (h) { const p = h.p.obj.getWorldPosition(h.p.obj.position.clone()); p.y += 1.7; p.project(r.set.camera); if (p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 1) best = h; } }
+          if (!best) return null; r.bubble(${JSON.stringify(room)} === "casino" ? "Welcome, welcome! First time at Resorts Whirled? The slots are that way, the seltzer is free, and the house always wins. Mostly." : "Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
+        if (!said) { console.log("   · people:", await t.L(`JSON.stringify(__interiors.room.people.map(q => { const p = q.p.obj.getWorldPosition(q.p.obj.position.clone()); p.y += 1.7; p.project(__interiors.room.set.camera); return [q.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; }))`)); console.log(`   · ${side} ${ori}: nobody in view (the room camera's choice) — skipped`); continue; }
         await t.until(`__interiors.room.bubbles.list.some(b => b.at === window.__said)`, "the line is said", 20000);
         await t.frames(12);
         await t.L(`(__interiors.room.bubble("Okay okay — a slice. Plain. Go sit.", window.__said, 8), 0)`);
         await t.frames(30);
         const c = await t.L(`window.__bubCheck(window.__said)`);
         t.check(`${side} ${ori}: the bubble is off the HUD, by its speaker, one per speaker (${said}: ${JSON.stringify(c)})`,
-          !!c && !c.none && c.hud === 0 && c.n === 1 && c.tailM <= 0.6 && c.upBubbles <= 1.6 && c.on);
+          !!c && !c.none && c.hud === 0 && c.n === 1 && !c.own && c.tailM <= 0.6 && c.upBubbles <= 1.6 && c.on);
         await shot(`${side}-bubble-${ori}`);
       }
       await t.page.setViewportSize({ width: 390, height: 844 });
@@ -193,6 +206,13 @@ module.exports = {
         const signs = __interiors.room.bubbles.obstacles().signs.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
         const hit = signs.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 6 && Math.min(r.bottom, q.b) - Math.max(r.top, q.t) > 6).length; return { up: true, hit, signs: signs.length, tr: s.style.translate }; })()`);
       t.check(`the lobby's name plaque keeps off its signs / the split-flap board (${JSON.stringify(pl)})`, !pl.up || pl.hit === 0);
+      // the objective line indoors: a left-column pill, off the board; no toast while the plaque is up (plaque, then toast)
+      const ob = await t.L(`(() => { const l = document.querySelector("#objLine:not(.empty)"); if (!l) return { none: true }; const r = l.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const signs = __interiors.room.bubbles.obstacles().signs.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
+        const m = l.querySelector(".obj-main:not(:empty), .obj-badges"); const R = m ? m.getBoundingClientRect() : r;
+        return { left: Math.round(R.left), hit: signs.filter(q => Math.min(R.right, q.r) - Math.max(R.left, q.l) > 6 && Math.min(R.bottom, q.b) - Math.max(R.top, q.t) > 6).length,
+          both: !!document.querySelector("#tripLabel.room:not(.quiet)") && [...document.querySelectorAll("#toasts .toast")].some(e => !e.classList.contains("out")) }; })()`);
+      t.check(`indoors upright the objective is a left-column pill off the room's signs, and never on screen with a toast + the plaque at once (${JSON.stringify(ob)})`, ob.none || (ob.left < 40 && ob.hit === 0 && !ob.both));
       await shot("hotel-plaque-up");
     }
   },

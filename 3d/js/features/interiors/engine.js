@@ -231,15 +231,19 @@ registerState("interior", {
 
 // 🎞️ (ci/alive) a room's person gets idle clips for its job (core/idles.js ROLES) from its id / model / pose
 const ROLE_RX = [
-    [/clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
+    [/asleep|sleep|snor/i, "sleep"],
+    [/dealer|croupier|stick/i, "dealer"],
+    [/\bbar\b|cage|cashier|host|change|clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
     [/cop|guard|bounc|officer|secur|lifeguard|bailiff|segal|bruno/i, "guard"],
     [/wait|line|queue|patient|hypo|travel|passeng/i, "wait"],
     [/bochur|chavrus|student|learn/i, "study"],
     [/kid|child|baby/i, "fan"],
 ];
-function roleFor(id, key, pose) {
-    if (pose && pose.sit) return "seat";
-    const s = String(id) + " " + String(key);
+const CALM_ROOMS = /^(shul|yeshiva)/i;
+function roleFor(id, key, pose, name) {
+    if (pose && pose.sleep) return "sleep";
+    const s = String(id) + " " + String(key) + " " + String(name || "");
+    if (pose && pose.sit) return /asleep|sleep|snor/i.test(String(id)) ? "sleep" : /desk|recept|secretar|clerk|teller|cashier/i.test(String(id)) ? "clerk" : "seat";
     for (const [rx, r] of ROLE_RX) if (rx.test(s)) return r;
     return null;
 }
@@ -575,10 +579,11 @@ export class Room {
      */
     person(id, key, spotName, opts = {}) {
         const s = typeof spotName === "string" ? (this.spots[spotName] || { x: 0, z: 0, ry: 0 }) : spotName;
-        const p = spawnPerson(key, { colors: readableSkirt(key, opts.colors || null, opts.name || id) || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
+        const p = spawnPerson(key, { colors: readableSkirt(key, opts.colors || null, opts.name || id) || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose, opts.name) });
         p.obj.position.set(s.x, (opts.y || 0) + (s.y || 0), s.z);
         p.obj.rotation.y = s.ry || 0;
         this.set.add(p.obj);
+        if (CALM_ROOMS.test(this.def.id || "")) p.idleCalm = true;      // (ci/idlelife: nothing holy animated as a joke)
         const rec = { id, p, pose: opts.pose || {}, home: { x: s.x, z: s.z, ry: s.ry || 0 }, collide: opts.collide !== false,
             r: opts.r || 0.38, faceLulu: opts.faceLulu !== false, post: opts.post || null, name: opts.name || id, stool: !!opts.stool };
         this.people.push(rec);
@@ -852,8 +857,14 @@ export class Room {
         for (const q of this.people) {
             if (q.p.idleOn === false || q.pose.lie) continue;
             const o = q.p.obj.position;
-            if (tk && q !== this.talker) { if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) q.p.glance(tk.x, tk.z, 1.2); }
-            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 6.5) { q.p.lookAt(L.x, L.z, 2.2); q.noticeT = 5 + Math.random() * 4; }
+            if (tk && q !== this.talker) {
+                if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) {
+                    // (ci/idlelife) a listener nods along now and then
+                    if ((!q.p.gaze || q.p.gaze.t <= 0) && !q.p.idleA && !q.p.idleCalm && Math.random() < 0.35) q.p.idleClip("nod");
+                    q.p.glance(tk.x, tk.z, 1.2);
+                }
+            }
+            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 11) { q.p.lookAt(L.x, L.z, 2.4 + Math.random()); q.noticeT = 4 + Math.random() * 3.5; }
         }
         for (const q of this.people) {
             const talking = this.talker === q && ctx.dialogOpen;
@@ -901,7 +912,7 @@ export class Room {
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
         // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
-        if (H.roomSignUp()) { try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ } }
+        try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ }      // (the plaque + the objective line keep off them)
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */

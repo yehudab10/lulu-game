@@ -695,7 +695,8 @@ function updateDriveOff(dt, P, controlsOn) {
     // Re-assert every frame while offered (H.prompt de-dupes), and tell the parking
     // pull-over to stand down: stopped on the shoulder = walk, crawling = park.
     if (ctx.foot) ctx.foot.offering = show;
-    if (show) H.prompt(`${glyph("interact")} 🚶‍♀️ Get out &amp; walk`);
+    // (touch: the WALK button on screen IS this prompt — no second pill for it; ci/artpass. Pad / keys keep it.)
+    if (show && input.device !== "touch") H.prompt(`${glyph("interact")} 🚶‍♀️ Get out &amp; walk`);
     else if (driveOff.shown) H.prompt("");
     driveOff.shown = show;
 }

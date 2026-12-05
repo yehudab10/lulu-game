@@ -49,6 +49,12 @@ body.tv .bn-lulu.big .bn-in { font-size: 25px; }
 @media (min-aspect-ratio: 1/1) { .bn-lulu.dock .bn-in { max-width: min(240px, 27vw); } }
 /* ci/artpass: the docked line carries her face on the left — a speaker, not a notice */
 .bn-lulu.dock .bn-in { display: flex; align-items: center; gap: 8px; padding-left: 5px; }
+/* (narrower, and a tail down toward her car: a speech bubble, not a notice) */
+.bn-lulu.dock .bn-in { max-width: min(250px, 62vw); }
+.bn-lulu.dock .bn-in::before, .bn-lulu.dock .bn-in::after { display: block; }
+.bn-lulu.dock .bn-in::before { left: 70%; margin-left: -10px; border-width: 12px 9px 0; border-top-color: #F06292; transform: skewX(-25deg); transform-origin: top; }
+.bn-lulu.dock .bn-in::after { left: 70%; margin-left: -7px; margin-top: -1px; border-width: 9px 6px 0; border-top-color: #fff; transform: skewX(-25deg); transform-origin: top; }
+@media (min-aspect-ratio: 1/1) { .bn-lulu.dock .bn-in::before, .bn-lulu.dock .bn-in::after { left: 88%; transform: skewX(-45deg); } }
 .bn-face { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #FFE4F1; border: 2px solid #F06292; display: flex;
   align-items: center; justify-content: center; overflow: hidden; }
 .bn-face svg { width: 32px; height: 32px; display: block; }

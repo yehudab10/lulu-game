@@ -69,6 +69,52 @@ export const ROLES = {
     study: ["read", "read", "nod", "nod", "look", "scratch"],                           // the beis medrash, a library
     parent: ["rock", "rock", "look", "watch", "sigh"],                                  // with a stroller / a kid
     fan: ["clap", "groove", "look", "nod", "stretch"],                                  // music, a game, a party
+    dealer: ["look", "look", "nod", "shrug", "hips"],                                   // a card table, a craps table
+    sleep: [],                                                                           // asleep: no clips
+};
+
+/** 🎞️ ROLE LOOPS (ci/idlelife) — what a job does ALL THE TIME between its clips, so a clerk is never a post between
+ *  two clips: fn(t, ph, g, sit) writes the same g as a clip (arm targets, + lean / sway / turn); a clip blends over it,
+ *  talking replaces the arms. t = the person's clock, ph = its seeded phase (two clerks never type in step).
+ *  Roles not listed (any, wait, listen, study, parent, fan) get the shared base layer only. */
+const cyc = (t, per, ph) => { const u = (t + ph * per) / per; return u - Math.floor(u); };     // 0..1 sawtooth
+export const ROLE_LOOPS = {
+    // behind a counter / a desk / a till: hands on the counter, busy for a while (typing / a stamp), then a breather
+    clerk(t, ph, g) {
+        const c = cyc(t, 7.3, ph), busy = c < 0.62 ? hold(c / 0.62, 0.12) : 0, stamp = ph > 3.1;
+        g.armR = -0.62; g.armL = -0.58; g.armRz = 0.18; g.armLz = -0.18; g.lean = 0.06 + 0.04 * busy;
+        if (busy) {
+            if (stamp) { const s = Math.max(0, Math.sin(t * 5.2 + ph)); g.armR = -0.62 - 0.55 * s * busy; g.lean += 0.03 * s * busy; }
+            else { const j = Math.sin(t * 21 + ph) * 0.06 * busy; g.armR -= 0.18 * busy + j; g.armL -= 0.18 * busy - j; }
+            g.turn = -0.06 * busy;
+        } else g.turn = Math.sin(t * 0.8 + ph) * 0.12;
+    },
+    // a cop / a bouncer / a guard: hands clasped in front, rocks on his heels, scans the room
+    guard(t, ph, g) {
+        g.armR = g.armL = -0.32; g.armRz = 0.5; g.armLz = -0.5;
+        g.lean = Math.sin(t * 1.5 + ph) * 0.04; g.turn = Math.sin(t * 0.42 + ph) * 0.32 + Math.sin(t * 1.1 + ph * 2) * 0.05;
+    },
+    // a dealer at a table: hands over the felt, a deal / a sweep every few seconds
+    dealer(t, ph, g) {
+        const c = cyc(t, 3.4, ph), d = c < 0.45 ? Math.sin(c / 0.45 * Math.PI) : 0;
+        g.armR = -0.95 - 0.2 * d; g.armL = -0.85; g.armRz = 0.22 - 0.55 * d; g.armLz = -0.24; g.lean = 0.12 + 0.05 * d; g.turn = -0.1 * d + Math.sin(t * 0.5 + ph) * 0.08;
+    },
+    // in a queue / a waiting room: the weight goes from foot to foot more, now and then up on the toes to see the front
+    wait(t, ph, g) {
+        const c = cyc(t, 9.1, ph), peek = c < 0.14 ? Math.sin(c / 0.14 * Math.PI) : 0;
+        g.sway = Math.sin(t * 0.7 + ph) * 0.03; g.lean = -0.05 * peek; g.turn = 0.18 * peek * (ph > 3.1 ? 1 : -1);
+    },
+    // sitting: settles back and forward, the hands on the lap shift
+    seat(t, ph, g, sit) {
+        if (!sit) return;
+        g.lean = 0.05 + Math.sin(t * 0.63 + ph) * 0.06; g.armR = -0.58 + Math.sin(t * 0.81 + ph) * 0.11; g.armL = -0.56 + Math.sin(t * 0.69 + ph * 2) * 0.1;
+        g.armRz = 0.12; g.armLz = -0.12;
+    },
+    // asleep (sitting or slumped): head down, slow deep breaths, arms limp
+    sleep(t, ph, g) {
+        const b = Math.sin(t * 1.15 + ph);
+        g.lean = 0.2 + b * 0.04; g.armR = g.armL = -0.25; g.armRz = 0.05; g.armLz = -0.05; g.sway = 0.06 + Math.sin(t * 0.2 + ph) * 0.02; g.turn = 0.12;
+    },
 };
 
 /** Per graphics level: idle clips + glances within `far` m of the camera; past it only the breathing. */
