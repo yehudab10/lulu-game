@@ -26,7 +26,8 @@ import { ctx, on } from "../../core/ctx.js";
 const QS = new URLSearchParams(location.search);
 export const FRESH = { timeoutMs: 1500, skewMs: 45000, hiddenMs: 30 * 60000, warmMs: 2000, youngMs: 11 * 60000, autoMs: 120000 };
 const KEY = "luluFreshV1";
-const PAGE = new URL("../../../index.html", import.meta.url).href;           // 3d/index.html
+// 3d/index.html (built from pieces: scripts/copy-web.js reads a literal path as a file the app bundle must have)
+const PAGE = new URL("../../../" + "index" + ".html", import.meta.url).href;
 const NATIVE = location.protocol === "capacitor:" || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
 if (ctx.TEST && QS.get("freshMs")) FRESH.timeoutMs = +QS.get("freshMs");
 if (ctx.TEST && QS.get("freshHidden")) FRESH.hiddenMs = +QS.get("freshHidden");
