@@ -17,9 +17,13 @@ export const NOTES = [
     // ── 2026-12-05 ──
     { id: "car-doors", date: "2026-12-05", kind: "big", emoji: "🚪", title: "Car doors that open",
         text: "Lulu opens her car door, climbs in and shuts it behind her. In a hurry she still jumps right over it." },
+    { id: "town-moves", date: "2026-12-05", kind: "big", emoji: "🚶", title: "The whole town walks for real",
+        text: "Neighbours now bend their knees as they walk, swing their elbows and really sit down on the porch." },
     { id: "kugel-life", date: "2026-12-05", kind: "small", emoji: "🐕", title: "Kugel has a life now",
         text: "The rest-area dog sits, sniffs around and trots off to explore. Walk over and his tail goes wild." },
     // ── 2026-12-04 ──
+    { id: "same-house", date: "2026-12-04", kind: "small", emoji: "🗣️", title: "Everyone hears the same thing",
+        text: "In a house with friends, the family says the same words on every screen. On the street, a neighbour's yell is the same for all." },
     { id: "shoppers-doors", date: "2026-12-04", kind: "small", emoji: "🛍️", title: "Shoppers come and go",
         text: "Customers walk into the open shops through their doors, and out again. And the city bus now waits for you instead of driving through." },
     { id: "casino-blackjack", date: "2026-12-04", kind: "small", emoji: "🃏", title: "Dovi deals blackjack", adult: true, where: "jfk:casino",
