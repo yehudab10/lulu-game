@@ -53,6 +53,7 @@ export const TALK = {
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
     self: { r: { land: 2.1, port: 2.7 }, angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
+    lens: 0.45,                            // m of clear air the lens keeps round it (walls)
     repick: 0.45,                          // s between re-scorings while on
     k: 5,                                  // the chosen pose's own smoothing (1/s) when a re-score moves it
 };
@@ -160,6 +161,7 @@ function centre(A, B, hf) {
         tmpCam.quaternion.premultiply(_q2); tmpCam.updateMatrixWorld(true);
     }
 }
+const LENS_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.707, 0.707], [-0.707, 0.707], [0.707, -0.707], [-0.707, -0.707]];
 /** How clear the lens is (0 = clean) + whether the heads sit in frame. */
 function score(env, heads, aspect, yb) {
     let bad = 0;
@@ -173,8 +175,15 @@ function score(env, heads, aspect, yb) {
         _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
         if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3; }
     }
-    // people: nobody in the lens, nobody across a face, nobody big in the foreground of the picture
+    // the lens itself: clear of every wall round it (a pose 0.1 m from a side wall reads as a wall filling the screen)
     const C = tmpCam.position;
+    if (env.lensOk) { if (!env.lensOk(C)) bad += 3; }
+    else if (env.clip) for (const [dx, dz] of LENS_DIRS) {
+        let r = null; try { r = env.clip(C, dx, 0, dz, TALK.lens); } catch (e) { r = null; }
+        const lim = r == null ? TALK.lens : typeof r === "number" ? r : r.d;
+        if (lim < TALK.lens - 0.02) { bad += 3; break; }
+    }
+    // people: nobody in the lens, nobody across a face, nobody big in the foreground of the picture
     let pd = 0;
     for (const h of heads) pd += C.distanceTo(h) / heads.length;
     for (const o of env.others) {
@@ -471,6 +480,25 @@ function idle(dt) {
     if (!ctx.paused) { S.lastFrame = ctx.frames; S.closedT += dt; }
     return true;
 }
+const _lo = new THREE.Vector3(), _ld = new THREE.Vector3(), LRAY = new THREE.Raycaster();
+/** A room: the lens keeps TALK.lens of air from the room's box (+ its wall's thickness) and from any wall-sized mesh. */
+function roomLensOk(room, C) {
+    const B = room.bounds, w = (room.def.cam && room.def.cam.wall != null ? room.def.cam.wall : 0.45) - 0.05, m = TALK.lens - 0.1;
+    if (B && (C.x < B.x0 - w + m || C.x > B.x1 + w - m || C.z < B.z0 - w + m || C.z > B.z1 + w - m)) return false;
+    const roots = room.rayRoots ? room.rayRoots() : null;
+    if (!roots) return true;
+    LRAY.camera = tmpCam; LRAY.near = 0; LRAY.far = TALK.lens;
+    for (const [dx, dz] of LENS_DIRS) {
+        LRAY.set(_lo.copy(C), _ld.set(dx, 0, dz));
+        for (const x of LRAY.intersectObjects(roots, true)) {
+            const o = x.object;
+            if (!o.isMesh || !o.visible || o.userData.depthTwin || isClear(o)) continue;
+            if (room.fadeable && room.fadeable(o) && !(room.wallLike && room.wallLike(o))) continue;     // (furniture fades)
+            return false;
+        }
+    }
+    return true;
+}
 const ENV_ROOM = { room: null, lulu: null, luluQ: null, scene: null, camera: null, clip: null, roots: null, people: [], others: [], mine: null, blocked: false };
 /** A room on the interiors engine (its orbit rig just placed `camera`). → the weight (her see-through stays off > 0). */
 export function talkRoom(room, camera, dt, snap) {
@@ -482,6 +510,7 @@ export function talkRoom(room, camera, dt, snap) {
     E.people = room.people.map(q => q.p && q.p.obj).filter(Boolean);
     if (ctx.dialogOpen && E.scene) for (const p of livePeople()) { const o = p.obj; if (o && !E.people.includes(o) && o !== E.lulu && shownIn(o) && rootOf(o) === E.scene) E.people.push(o); }
     E.mine = o => { for (let n = o; n; n = n.parent) { if (n === E.lulu) return true; const po = objOf(S.partner); if (po && n === po) return true; } return false; };
+    E.lensOk = C => roomLensOk(room, C);
     E.blocked = !!room.mode || !!room.leaving || !!snap && !ctx.dialogOpen;
     try { return run(E, camera, dt); } catch (e) { console.error("[talkcam]", e); S.w = 0; return 0; }
 }
