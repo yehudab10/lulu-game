@@ -3576,7 +3576,9 @@ curved, outward-leaning green glass front with white mullions; the plaza (terraz
 two white tube corridors on pylons over the runway fence (their bottoms clear its 3.4 m) to the curved dark-glass GUEST WING
 (7 floors, airside — looked at, never walked) with the ROOFTOP POOL on its slab facing the runway (deck, loungers, a glass rail,
 umbrellas); the old four-engine propeller plane with the triple tail + red cheat-lines + air stairs on the plaza (the
-Kugelstellation — its cocktail lounge is a later landing). Opaque parts = ONE vertex-coloured mesh (front faces only: no
+Kugelstellation — its cocktail lounge is a later landing). Two builds from the same code: the near one (≈ 6.5k triangles) within `LOD.near` (50 m) of the camera, a FAR one (≈ 1.4k: lower-res
+roof, the wing's front only, no plane engines / pool details) beyond — JFK's kerb view keeps to its MEDIUM triangle budget (test
+`airport`). Opaque parts = ONE vertex-coloured mesh (front faces only: no
 shadow speckle), glass = one more (glows at night: `ctx.atmos.night`), the pool's water, the sign. LOW: no shadow cast.
 **The lobby (`lounge.js`, the interiors engine `hotelLobby`, boxes merged by colour):** in from the kerb under the white vault;
 the front desk on the right (Doris, since 1962 — `ctx.hotel.desk(rt)` is where rooms + stays plug in), the bar on the left

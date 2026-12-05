@@ -38,7 +38,7 @@ const SAVE = store("hotel", { visits: 0, comps: [], seen: 0, stay: null, stays: 
 const stays = makeStays(SAVE);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** The near build within `near` m of the camera, the far one beyond (tests: `force` "near" | "far"). */
-export const LOD = { near: 80, force: null };
+export const LOD = { near: 50, force: null };
 const H_ = { E: null, F: null, group: null, far: null, farMats: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
 
 // ── the frame: hotel-local (x across the front, z back from the road) → the airport's (f, r) → world ──
