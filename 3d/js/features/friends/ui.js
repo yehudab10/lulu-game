@@ -21,7 +21,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 // (🏅 features/accounts/badges.js: a friend's label / her own name as safe HTML, a badge as a small pill)
 const nm = f => badgeHtml(ST.labelOf(f)), own = name => badgeHtml(name);
 const row = (id, av, title, sub, meta = "", data = "", dis = false) =>
-    `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b><small>${sub}</small></span>${meta ? `<span class="lp-meta">${meta}</span>` : ""}</button>`;
+    `<button class="btn lp-row" id="${id}"${data}${dis ? " disabled" : ""}><span class="lp-av">${av}</span><span class="lp-tx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${meta ? `<span class="lp-meta">${meta}</span>` : ""}</button>`;
 const onc = (el, sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => fn(b)));
 const JOIN_TXT = { always: "Always", ask: "Ask me", nobody: "Nobody" };
 const WHO_TXT = { everyone: "Everyone", fof: "Friends of friends", nobody: "Nobody" };
@@ -70,8 +70,9 @@ function home(el, api) {
     const L = ST.S.list, live = X.live();
     if (live && Date.now() - V.lastCheck > 20000 && L.length) { V.lastCheck = Date.now(); BL.checkAll(); }
     const on = L.filter(f => (BL.seen.get(f.f) || {}).on), off = L.filter(f => !(BL.seen.get(f.f) || {}).on);
-    let html = `<div class="lp-card ow-head"><span class="lp-av">👯</span><span class="lp-tx"><b>Friends</b><small>${L.length ? `${on.length} of ${L.length} playing now${BL.checkingNow() ? " (checking…)" : ""}` : "No friends yet. Add one below."}${ST.S.hidden ? " · 🙈 you appear offline" : ""}</small></span></div>`;
-    if (!live) html += `<p class="lp-note">${ctx.friends && !ctx.friends.ok ? "Friends need a secure connection." : "Friends need an internet connection."}</p>`;
+    // (ci/phoneui: the header is a picture + numbers — who's on, how many friends — not a sentence)
+    let html = `<div class="lp-card lp-hero ow-head"><span class="lp-av" style="--c:#9b6bff">👯</span><span class="lp-tx"><b>${L.length ? "Your friends" : "No friends yet"}</b><span class="lp-chips">${L.length ? `<i class="lp-chip lp-live">${on.length} playing now${BL.checkingNow() ? " (checking…)" : ""}</i><i class="lp-chip">👯 ${L.length}</i>` : ""}${ST.S.hidden ? `<i class="lp-chip">🙈 you appear offline</i>` : ""}</span></span></div>`;
+    if (!live) html += `<p class="lp-note lp-lock">🌍 ${ctx.friends && !ctx.friends.ok ? "Friends need a secure connection." : "Friends need an internet connection."}</p>`;
     if (V.wait) html += `<p class="lp-note">⏳ ${esc(V.wait)}</p>`;
     for (const q of BL.joinAsks()) {
         const f = ST.friend(q.f); if (!f) continue;
@@ -94,19 +95,19 @@ function home(el, api) {
     html += `<div class="ow-sec">Play together</div>`;
     // (playing together needs the party relay, not the friends list's crypto / the EVERYONE layer)
     const canPlay = !!(ctx.party && ctx.party.allowed);
-    html += row("frHost", "📤", "Play with a friend", "Send a link. They'll show up next to you.", "", "", !canPlay);
+    html += row("frHost", "📤", "Play with a friend", "Send a link", "", "", !canPlay);
     html += row("frPcode", "🔑", "Join with a code", "A friend's 4-letter code", "", "", !canPlay);
     html += `<div class="ow-sec">Add a friend</div>`;
     const myName = ctx.player && ctx.player.name ? ctx.player.name() : null;
     if (SV.serverOn()) html += myName ? row("frAdd", "➕", "Add a friend by name", `Your name is ${own(myName)}. Tell your friends!`)
         : row("frPick", "🪪", "Pick your name", "Then friends can find you by name");
-    html += row("frCode", "➕", "Add by code", "Show your code, or type a friend's", "", "", !live);
-    if (nearbyOn()) html += row("frNear", "📍", "Players near you", "Tap one to ask them to be friends");      // (ci/hud: 📍 Nearby lives here now, not on the home screen)
+    html += row("frCode", "➕", "Add by code", "Yours or theirs", "", "", !live);
+    if (nearbyOn()) html += row("frNear", "📍", "Players near you", "");      // (ci/hud: 📍 Nearby lives here now, not on the home screen)
     for (const r of RQ.outReq) html += row("frOq_" + r.f, "⏳", `Asked ${esc(r.n || "a player")}`, "Waiting for them to say yes. Tap to cancel.", "", ` data-oq="${r.f}"`);
     html += `<div class="ow-sec">Settings</div>`;
     html += row("frJoinSet", "🚪", `Who can join me: ${JOIN_TXT[ST.S.join]}`, JOIN_SUB[ST.S.join]);
     if (SV.serverOn()) html += row("frWho", "📨", `Friend requests from: ${WHO_TXT[SV.who()]}`, WHO_SUB[SV.who()]);
-    html += row("frHide", "🙈", `Appear offline: ${ST.S.hidden ? "ON" : "OFF"}`, ST.S.hidden ? "Friends see you as not playing" : "Friends can see you're playing, and roughly where");
+    html += row("frHide", "🙈", `Appear offline: ${ST.S.hidden ? "ON" : "OFF"}`, ST.S.hidden ? "Friends see you as not playing" : "Friends can see you're playing, and roughly where", `<i class="lp-sw${ST.S.hidden ? " on" : ""}"></i>`);
     if (L.length) html += row("frEdit", "✏️", "Remove or block a friend", `${L.length} of ${ST.CAP} friends`);
     if (ST.S.blocked.length) html += row("frBlocked", "🚫", `Blocked players (${ST.S.blocked.length})`, "Tap to unblock");
     html += `<p class="lp-fine">To add someone you meet, tap them in Nearby. You both have to say yes. Only friends can see you're playing or join you.</p>`;

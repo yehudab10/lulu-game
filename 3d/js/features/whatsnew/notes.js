@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "phone-looks", date: "2026-12-05", kind: "small", emoji: "📱", title: "A phone that feels like a phone",
+        text: "Lulu's phone has a sunset wallpaper, apps that pop open, and real faces for Ima, Bubbe and Avigail. Contacts are big tiles now." },
     { id: "civic-rooms-dressed", date: "2026-12-05", kind: "small", emoji: "🚓", title: "A precinct that looks the part", where: "midwood:precinct",
         text: "Walk into the police station: desks with typewriters, a flag, filing cabinets, a booking corner and a bunk in the cell." },
     { id: "parked-cars-look", date: "2026-12-05", kind: "small", emoji: "🚗", title: "Real cars at the kerb",
