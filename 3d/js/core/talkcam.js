@@ -1,0 +1,580 @@
+// core/talkcam.js — 🎥 THE CONVERSATION CAMERA (ci/talkcam, 2026-12-05). The coordinator: "whenever Lulu talks to someone
+// the camera stays right behind her head — the back of her hair, never her face, the person she talks to half hidden. A
+// real game cuts to a two-shot."
+//
+// While a dialogue line is up between Lulu and a person (a room on the interiors engine, or on foot outdoors) the
+// picture EASES (≈ 0.5 s, smooth in / out) from the play camera to a framed TWO-SHOT: both heads at head height from a
+// 3/4 side angle, Lulu on one third and the other person on the other, both above the dialogue box (phone sideways AND
+// upright — upright frames tighter and higher). Both turn to face each other, "cheated" a little toward the lens (the
+// stage trick: a true profile shows nobody's face). Each new line leans the shot a touch toward whoever speaks. A line
+// that is only Lulu's (a self-comment with a *stage direction*) eases round to a 3/4 front view of her.
+//
+// HOW IT STAYS SAFE: the play rig keeps running underneath, untouched; this is a POST-STEP that blends the picture from
+// the rig's pose toward the talk pose by a weight w (0 → 1 → 0). At w = 0 the camera is exactly the rig's — easing out
+// lands on the play camera, nothing to put back. The blend travels on an arc round her (never through her), clipped to
+// the same walls the rig is (a room's box + ceiling + shell; a town's colliders). The talk pose itself is picked from a
+// handful of candidates — both sides of the pair, a few angles + distances — scored on: both heads in frame and above
+// the box, the lens clear of walls (and in a room no furniture between the lens and either face), nobody standing in
+// the lens or across a face; the side it's on is kept unless the other is clearly better. Neither side clear → a gentle
+// over-the-shoulder; that not clear either → no talk cam (the rig's own shot).
+//
+// NEVER: driving, a chase / a wanted level, a room's mini-game (rt.mode — bowling, the tables), a set that frames
+// itself (court, the wedding: ctx.view without a room — this never runs there), Dina's mode, while paused. The player's
+// own camera hand always wins: a look (stick / drag) lets go until the next conversation. Local only (no network).
+// Kill switch ?talkcam=0. Reduced motion (prefers-reduced-motion, or ⚙️ 🫶 Calm screen): a quick dip instead of a move.
+//
+//   talkRoom(room, camera, dt, snap) — features/interiors/engine.js, right after the room's orbit rig
+//   talkStreet(camera, dt, clip)     — core/camera.js, after the free rig on foot outdoors
+//   ctx.talkcam                      — { on, w, mode, side, partner, stats, off } (tests)
+import * as THREE from "three";
+import { ctx, wrapAngle } from "./ctx.js";
+import { save3d } from "./save.js";
+import { DLG } from "./dialog.js";
+import { speaker } from "./portrait.js";
+import { livePeople } from "./people.js";
+import { cam } from "./camera.js";
+
+const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
+const OFF = Q.get("talkcam") === "0";
+
+/** Every number of the shot. */
+export const TALK = {
+    in: 0.5, out: 0.5, cancel: 0.3,        // s: ease in / back out / let go after the player looked
+    grace: 0.55,                           // s a closed box waits for the next line before the shot lets go
+    face: 0.3,                             // s the pair takes to turn to each other
+    cheat: 0.38,                           // rad each turns from the other toward the lens (both faces 3/4)
+    near: 4.6, nearRoom: 6.0,              // m: the person spoken to stands this close to her (else no two-shot)
+    // the shot: the pair's separation fills this share of the width (land / upright); distance clamps (m)
+    span: { land: 0.36, port: 0.62 }, rMin: 1.6, rMax: 4.2,
+    lift: { land: 0.14, port: 0.42 },      // m over the heads' height (upright looks down a little more)
+    fov: { land: 46, port: 60 },
+    angles: [0, 0.28, -0.28, 0.55, -0.55], // rad off the pair's perpendicular
+    anglesPort: [0.62, -0.62, 0.85, -0.85, 0.4, -0.4, 1.08, -1.08, 0],   // upright: staggered in depth (the near one a little bigger), closer in
+    lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
+    self: { r: { land: 2.1, port: 2.7 }, angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
+    ots: { back: 1.45, side: 0.55, up: 0.28 },
+    lens: 0.45,                            // m of clear air the lens keeps round it (walls)
+    repick: 0.45,                          // s between re-scorings while on
+    k: 5,                                  // the chosen pose's own smoothing (1/s) when a re-score moves it
+};
+
+const S = {
+    w: 0, t: 0, want: false, mode: "", partner: null, partnerP: null, lineN: -1, convo: false, closedT: 9, looks0: 0,
+    cancelled: false, pickT: 0, side: 0, has: false, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 50,
+    lean: 0, leanTo: 0, faceW: 0, beatT: 0, beatP: null, beatAt: new THREE.Vector3(), dip: 0, dipCut: false, lastFrame: -9, aspect: 1, yb: -0.4, ybT: 0,
+    stats: { shots: 0, ots: 0, self: 0, none: 0, cancels: 0, last: "" },
+};
+
+// ── helpers ─────────────────────────────────────────────────────────────
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3();
+const _d = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler();
+const _rigPos = new THREE.Vector3(), _rigQ = new THREE.Quaternion();
+const tmpCam = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+const RAY = new THREE.Raycaster();
+const smooth = k => k * k * (3 - 2 * k);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const objOf = q => !q || q.spot ? null : q.p && q.p.obj ? q.p.obj : q.obj && q.obj.isObject3D ? q.obj : q.isObject3D ? q : null;
+/** A partner's feet (world): an Object3D's, or a spot's (an instanced crowd figure has no object: { spot, x, y, z, hh }). */
+function feetOf(q, out) { if (q && q.spot) return out.set(q.x, q.y || 0, q.z); const o = objOf(q); return o ? o.getWorldPosition(out) : null; }
+const present = q => !!q && (q.spot ? true : (() => { const o = objOf(q); return !!o && shownIn(o); })());
+const personOf = q => !q ? null : q.p && q.p.obj ? q.p : q.obj && q.obj.isObject3D ? q : null;
+function reduced() {
+    if (save3d.settings && save3d.settings.calm) return true;
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+}
+/** World position of a person's head (the Head bone + a little; else 1.55 m over the feet × scale). */
+function headOf(q, out) {
+    if (q && q.spot) return out.set(q.x, (q.y || 0) + (q.hh || 1.6), q.z);
+    const P = personOf(q), o = objOf(q);
+    const h = (P && P.limbs && P.limbs.Head) || null;
+    if (h) { h.getWorldPosition(out); out.y += 0.08 * (o ? o.scale.y || 1 : 1); return out; }
+    o.getWorldPosition(out); out.y += 1.55 * (o.scale.y || 1);
+    return out;
+}
+/** A see-through / depth-only / empty thing (glass, a faded chair, an empty instance batch) doesn't block a face. */
+function isClear(o) {
+    const m = o.material, mm = Array.isArray(m) ? m[0] : m;
+    if (!mm || mm.colorWrite === false || (mm.transparent && mm.opacity < 0.5)) return true;
+    return !!(o.isInstancedMesh && o.count === 0);
+}
+function rootOf(o) { let n = o; while (n.parent) n = n.parent; return n; }
+function shownIn(o) { for (let n = o; n; n = n.parent) if (!n.visible) return false; return !!o.parent; }
+/** The dialogue box's top edge as a view y (-1 bottom … 1 top); re-read every ~0.4 s while a box is up. */
+function boxTop(dt) {
+    if ((S.ybT -= dt) > 0) return S.yb;
+    S.ybT = 0.4;
+    try {
+        const b = document.querySelector("#dialog.open .box");
+        if (b) { const r = b.getBoundingClientRect(), H = window.innerHeight || 1; if (r.height > 10) S.yb = clamp(1 - 2 * (r.top / H), -0.85, 0.2); }
+    } catch (e) { /* keep the last */ }
+    return S.yb;
+}
+
+// ── who she's talking to ───────────────────────────────────────────────
+function luluLine() { return /^(lulu|you)\b/i.test(String(DLG.name || "").replace(/<[^>]*>/g, "").trim()); }
+/** The person of this line (or the conversation's), or null. env.room for rooms. */
+function findPartner(env) {
+    const L = env.lulu;
+    const ok = o => { if (!o || o === L || !shownIn(o)) return false; o.getWorldPosition(_p); L.getWorldPosition(_t); return Math.hypot(_p.x - _t.x, _p.z - _t.z) < (env.room ? TALK.nearRoom : TALK.near); };
+    const o = DLG.opts || {};
+    if (o.person) { const x = objOf(o.person); if (ok(x)) return o.person; }
+    if (env.room) {
+        const R = env.room, cand = [R.talker, R.active && R.active.who && R.byId[R.active.who], R.near && R.near.who && R.byId[R.near.who]];
+        for (const c of cand) if (c && ok(objOf(c)) && !(c.pose && c.pose.lie)) return c;
+    }
+    if (luluLine()) return S.partner && ok(objOf(S.partner)) ? S.partner : null;
+    try {
+        const sp = speaker(DLG.name, o, env.scene, env.camera);
+        if (sp && ok(objOf(sp))) return sp;
+    } catch (e) { /* no guess */ }
+    // (a phone / a sign mid-conversation: keep whoever she was talking to)
+    return S.partner && ok(objOf(S.partner)) ? S.partner : null;
+}
+
+// ── the shot ───────────────────────────────────────────────────────────
+/** Put tmpCam at `pos` looking at `look`, pitched so the heads sit at view y `yH`. */
+function aim(pos, look, yH, fov, aspect) {
+    tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
+    tmpCam.position.copy(pos); tmpCam.up.set(0, 1, 0); tmpCam.lookAt(look);
+    tmpCam.rotateX(-Math.atan(yH * Math.tan(THREE.MathUtils.degToRad(fov) / 2)));
+    tmpCam.updateMatrixWorld(true);
+}
+const _e2 = new THREE.Vector3(), _m2 = new THREE.Vector3();
+/** Is something solid on the line from tmpCam to `v` (≥ `stop` m short of it; `share`: only in the first share of the way)? */
+function blockedRay(env, v, stop, share = 1) {
+    _d.subVectors(v, tmpCam.position); const D = _d.length(); _d.divideScalar(D || 1);
+    RAY.set(tmpCam.position, _d); RAY.camera = tmpCam; RAY.near = 0.05; RAY.far = Math.min(D - stop, D * share);
+    if (RAY.far <= 0.1) return false;
+    for (const x of RAY.intersectObjects(env.roots, !env.flat)) {
+        if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || isClear(x.object)) continue;
+        if (env.mine && env.mine(x.object)) continue;
+        return true;
+    }
+    return false;
+}
+/** Staggered in depth the near one projects wider: turn the lens so the pair sits centred (their mean x at 0). */
+function centre(A, B, hf) {
+    for (let k = 0; k < 2; k++) {
+        const xa = _p.copy(A).project(tmpCam).x, xb = _p.copy(B).project(tmpCam).x, xm = (xa + xb) / 2;
+        if (Math.abs(xm) < 0.01) return;
+        _q2.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, -Math.atan(xm * Math.tan(hf / 2)));
+        tmpCam.quaternion.premultiply(_q2); tmpCam.updateMatrixWorld(true);
+    }
+}
+const LENS_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.707, 0.707], [-0.707, 0.707], [0.707, -0.707], [-0.707, -0.707]];
+/** How clear the lens is (0 = clean) + whether the heads sit in frame. */
+function score(env, heads, aspect, yb) {
+    let bad = 0;
+    for (const h of heads) {
+        _p.copy(h).project(tmpCam);
+        // (upright the picture is narrow: a face near its edge is half a face — keep both well inside)
+        const ax = Math.abs(_p.x), lx = aspect < 1 ? 0.58 : 0.8;
+        if (_p.z > 1 || ax > 0.95) bad += 3; else if (ax > lx) bad += (ax - lx) * 7;
+        if (_p.y < yb + 0.06 || _p.y > 0.9) bad += 2;
+        // a wall between the lens and this face (the rig's own walls), then furniture (rooms)
+        _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
+        if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3; }
+    }
+    // the lens itself: clear of every wall round it (a pose 0.1 m from a side wall reads as a wall filling the screen)
+    const C = tmpCam.position;
+    if (env.lensOk) { if (!env.lensOk(C)) bad += 3; }
+    else if (env.clip) for (const [dx, dz] of LENS_DIRS) {
+        let r = null; try { r = env.clip(C, dx, 0, dz, TALK.lens); } catch (e) { r = null; }
+        const lim = r == null ? TALK.lens : typeof r === "number" ? r : r.d;
+        if (lim < TALK.lens - 0.02) { bad += 3; break; }
+    }
+    // people: nobody in the lens, nobody across a face, nobody big in the foreground of the picture
+    let pd = 0;
+    for (const h of heads) pd += C.distanceTo(h) / heads.length;
+    for (const o of env.others) {
+        o.getWorldPosition(_p);
+        const ox = _p.x, oy = _p.y, oz = _p.z, dl = Math.hypot(ox - C.x, oz - C.z);
+        if (dl < 0.75) { bad += 3; continue; }
+        let across = false;
+        for (const h of heads) {
+            const sx = h.x - C.x, sz = h.z - C.z, S2 = sx * sx + sz * sz || 1, t = ((ox - C.x) * sx + (oz - C.z) * sz) / S2;
+            if (t > 0.02 && t < 0.88 && Math.hypot(C.x + sx * t - ox, C.z + sz * t - oz) < 0.36) { across = true; break; }
+        }
+        if (across) { bad += 1.5; continue; }
+        // nearer the lens than the pair and inside the picture: a big shape in front of them
+        if (dl < pd - 0.4) {
+            const sc = o.scale.y || 1;
+            for (const hy of [0.6, 1.1, 1.5]) {
+                _p.set(ox, oy + hy * sc, oz).project(tmpCam);
+                if (_p.z < 1 && Math.abs(_p.x) < 1 && Math.abs(_p.y) < 1) { bad += dl < pd * 0.6 ? 1.2 : 0.6; break; }
+            }
+        }
+    }
+    return bad;
+}
+const DBG = { on: false, c: [] };
+/** The rays (the costly part — only for the few best candidates): anything solid between the lens (tmpCam) and a face;
+ *  and the bodies under the faces + the space between them — a big thing in the foreground (a slumped regular, a stool,
+ *  a porch post) nearer than 60 % of the way. */
+function rayScore(env, heads, mid = null) {
+    if (!env.roots || !env.roots.length) return 0;
+    let bad = 0;
+    for (const h of heads) if (blockedRay(env, h, 0.35)) bad += 1.5;
+    if (heads.length === 2) {
+        const [A, B] = heads;
+        for (const v of [_b.set(A.x, A.y - 0.55, A.z), _e2.set(B.x, B.y - 0.55, B.z), _m2.set((A.x + B.x) / 2, (A.y + B.y) / 2 - 0.3, (A.z + B.z) / 2)])
+            if (blockedRay(env, v, 0, v === _m2 ? 0.92 : 0.6)) bad += 0.9;
+    } else {
+        if (blockedRay(env, _b.set(heads[0].x, heads[0].y - 0.55, heads[0].z), 0, 0.7)) bad += 0.9;
+        // (over her shoulder: the middle of the picture, between her and them — a porch post standing there splits it)
+        const o = mid;
+        if (o && blockedRay(env, _m2.set((o.A.x + o.B.x) / 2, (o.A.y + o.B.y) / 2 - 0.1, (o.A.z + o.B.z) / 2), 0, 0.95)) bad += 1.2;
+    }
+    return bad;
+}
+/** The best of a list of candidates { sc, pos, q, heads }: the cheap score first, then the rays for the best few. */
+function bestOf(env, list, fov, aspect, n = 6) {
+    list.sort((a, b) => a.sc - b.sc);
+    let best = null;
+    for (let i = 0; i < list.length && i < n; i++) {
+        const c = list[i];
+        if (best && c.sc >= best.sc) break;
+        tmpCam.fov = fov; tmpCam.aspect = aspect; tmpCam.updateProjectionMatrix();
+        tmpCam.position.copy(c.pos); tmpCam.quaternion.copy(c.q); tmpCam.updateMatrixWorld(true);
+        c.sc += rayScore(env, c.heads, c.kind === "ots" ? c : null);
+        if (DBG.on) DBG.c.push([c.kind, c.side, c.ag, +c.sc.toFixed(2)]);
+        if (!best || c.sc < best.sc) best = c;
+        if (best.sc < 0.6) break;
+    }
+    return best;
+}
+/** Pick the talk pose → S.pos / S.quat / S.fov (smoothed when it moves), or false (no clean shot). */
+function pick(env, aspect, dt, first) {
+    DBG.c = [];
+    const port = aspect < 1, yb = boxTop(dt);
+    const yH = clamp(yb + (port ? 0.5 : 0.56) * (1 - yb), 0.05, 0.5);
+    const fov = port ? TALK.fov.port : TALK.fov.land;
+    const lim = (from, dir, D) => { if (!env.clip) return D; let r = null; try { r = env.clip(from, dir.x, dir.y, dir.z, D); } catch (e) { r = null; } return r == null ? D : typeof r === "number" ? r : r.d; };
+    let best = null;
+    const list = [];
+    const A = headOf(env.luluQ, new THREE.Vector3());
+    if (S.mode === "self") {
+        const h = env.lulu.rotation.y + parentYaw(env.lulu), R0 = port ? TALK.self.r.port : TALK.self.r.land;
+        TALK.self.angles.forEach((ag, i) => {
+            const y = h + ag, dir = _d.set(Math.sin(y), 0, Math.cos(y));
+            const R = Math.min(R0, lim(A, dir, R0 + 0.3) - 0.25);
+            if (R < 1.2) return;
+            _c.set(A.x + dir.x * R, A.y + (port ? 0.25 : 0.06), A.z + dir.z * R);
+            aim(_c, A, yH, fov, aspect);
+            const sc = score(env, [A], aspect, yb) + i * 0.08 + (S.side === Math.sign(ag) ? -0.3 : 0) + (R0 - R) * 0.3;
+            list.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: Math.sign(ag), ag, kind: "self", heads: [A] });
+        });
+        best = bestOf(env, list, fov, aspect);
+    } else {
+        const B = headOf(env.partnerQ, new THREE.Vector3());
+        const ux = B.x - A.x, uz = B.z - A.z, d = Math.max(0.55, Math.hypot(ux, uz));
+        const nx = -uz / d, nz = ux / d;
+        const M = _m.set((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+        const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * aspect);
+        const lift = port ? TALK.lift.port : TALK.lift.land;
+        for (const s of [1, -1]) (port ? TALK.anglesPort : TALK.angles).forEach((ag, i) => {
+            // (the pair's spread as the lens sees it: off the perpendicular they stand staggered, so it comes closer)
+            const de = d * Math.max(0.4, Math.abs(Math.cos(ag)));
+            const R0 = clamp(de / ((port ? TALK.span.port : TALK.span.land) * 2 * Math.tan(hf / 2)), TALK.rMin, TALK.rMax);
+            const base = Math.atan2(nx * s, nz * s), y = base + ag, dir = new THREE.Vector3(Math.sin(y), 0, Math.cos(y));
+            const room = lim(M, dir, R0 + 0.4) - 0.2;
+            for (const k of port ? [1, 0.84, 1.25] : [1, 0.84]) for (const up of [0, 0.55]) {
+                const R = Math.min(R0 * k, room);
+                if (R < TALK.rMin * 0.8) continue;
+                _c.set(M.x + dir.x * R, M.y + lift + up, M.z + dir.z * R);
+                aim(_c, _t.set(M.x, M.y - 0.05, M.z), yH, fov, aspect);
+                centre(A, B, hf);
+                const sc = score(env, [A, B], aspect, yb) + i * 0.1 + Math.abs(R0 - R) * 0.35 + (S.side && S.side !== s ? 0.35 : 0) + (port ? R * 0.12 : 0) + up * 0.6;
+                list.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag, kind: "two", M: M.clone(), R, A, B, heads: [A, B] });
+            }
+        });
+        best = bestOf(env, list, fov, aspect);
+        // neither side clean: a gentle over-the-shoulder (her shoulder, the side with room), looking at their face
+        if (!best || best.sc >= 1.5) {
+            const ots = [];
+            for (const s of [1, -1]) for (const [bk, sd, up, pen] of [[TALK.ots.back, TALK.ots.side, TALK.ots.up, 0], [TALK.ots.back, TALK.ots.side * 1.5, TALK.ots.up + 0.45, 0.25], [TALK.ots.back * 0.75, TALK.ots.side * 1.3, TALK.ots.up + 0.2, 0.3]]) {
+                _c.set(A.x - (ux / d) * bk + nx * s * sd, A.y + up, A.z - (uz / d) * bk + nz * s * sd);
+                _d.subVectors(_c, A); const D = _d.length(); _d.divideScalar(D);
+                if (lim(A, _d, D + 0.2) < D) continue;
+                aim(_c, _t.copy(B).lerp(A, 0.3), yH * 0.6, fov, aspect);
+                const sc = score(env, [B], aspect, yb) + 0.5 + pen;
+                ots.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag: 0, kind: "ots", A, B, heads: [B] });
+            }
+            const o = bestOf(env, ots, fov, aspect);
+            if (o && (!best || o.sc < best.sc)) best = o;
+        }
+    }
+    if (!best || best.sc >= 1.5) return false;      // (nothing clean: the rig's own shot is the better picture)
+    S.side = best.side; S.kind = best.kind; S.shot = best;
+    if (first) { S.pos.copy(best.pos); S.quat.copy(best.q); S.fov = fov; }
+    else { const k = Math.min(1, dt * TALK.k); S.pos.lerp(best.pos, k); S.quat.slerp(best.q, k); S.fov += (fov - S.fov) * k; }
+    return true;
+}
+
+function parentYaw(o) {
+    if (!o.parent) return 0;
+    o.parent.getWorldQuaternion(_q2);
+    _e.setFromQuaternion(_q2, "YXZ");
+    return _e.y;
+}
+/** Ease a person's heading toward a world yaw by weight w (their own code keeps writing theirs; this sits on top). */
+function turn(o, yawW, w) {
+    if (!o || w <= 0.001 || Math.abs(o.rotation.x) > 0.05 || Math.abs(o.rotation.z) > 0.05) return;
+    const loc = yawW - parentYaw(o);
+    o.rotation.y = o.rotation.y + wrapAngle(loc - o.rotation.y) * w;
+}
+
+// ── the frame ──────────────────────────────────────────────────────────
+/** One frame: decide, pick, blend `camera` (already placed by the rig) toward the talk pose. → the weight. */
+function run(env, camera, dt) {
+    if (OFF || !camera || !env.lulu) { S.w = 0; return 0; }
+    if (ctx.paused) return S.w;
+    // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot: start from nothing)
+    if (S.lastFrame < ctx.frames - 3) { S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
+    S.lastFrame = ctx.frames;
+    const F = ctx.cam && ctx.cam.free;
+    // a talk beat (a street chat in bubbles — ctx.talkcam.beat): held while she stands there
+    if (S.beatT > 0) {
+        S.beatT -= dt;
+        if (!present(S.beatP) || env.lulu.position.distanceTo(S.beatAt) > 0.6 || !feetOf(S.beatP, _e2) || Math.hypot(_e2.x - env.lulu.position.x, _e2.z - env.lulu.position.z) > TALK.near) S.beatT = 0;
+    }
+    const beat = S.beatT > 0 && !(ctx.dialogOpen && DLG.open);
+    const open = (!!ctx.dialogOpen && DLG.open) || beat;
+    // the conversation: a box up (or one closed less than a beat ago, waiting for the next line)
+    if (open) S.closedT = 0; else S.closedT += dt;
+    const live = S.closedT < TALK.grace;
+    if (!live && S.convo) { S.convo = false; S.cancelled = false; S.partner = null; S.mode = ""; S.side = 0; }
+    if (live && !S.convo) { S.convo = true; S.looks0 = F ? F.looks : 0; S.cancelled = false; S.lineN = -1; S.side = 0; }
+    if (S.convo && F && F.looks !== S.looks0 && !S.cancelled) { S.cancelled = true; S.stats.cancels++; }
+    let want = S.convo && !S.cancelled && !env.blocked && allowed();
+    // a new line: who's in it
+    if (want && beat && S.partner !== S.beatP) { S.partner = S.beatP; S.mode = "two"; S.side = 0; S.leanTo = 1; S.pickT = 0; S.fresh = S.w < 0.02; }
+    if (want && open && !beat && DLG.n !== S.lineN) {
+        S.lineN = DLG.n;
+        const p = findPartner(env);
+        if (p) { if (p !== S.partner) S.side = 0; S.partner = p; S.mode = "two"; S.leanTo = luluLine() ? -1 : 1; }
+        else if (luluLine() && DLG.has && !S.partner) { S.mode = "self"; }
+        else if (!S.partner) S.mode = "";
+        S.pickT = 0;
+        S.fresh = S.w < 0.02;
+    }
+    if (want && !S.mode) want = false;
+    if (want && S.mode === "two" && !present(S.partner)) want = false;
+    const aspect = camera.aspect || 1;
+    if (want) {
+        env.partnerQ = S.partner;
+        const others = [];
+        const po = objOf(S.partner);
+        for (const o of env.people) if (o && o !== env.lulu && o !== po && o.visible) others.push(o);
+        env.others = others;
+        if ((S.pickT -= dt) <= 0 || aspect !== S.aspect || S.fresh) {
+            S.pickT = TALK.repick;
+            const first = S.fresh || S.w < 0.02 || aspect !== S.aspect;
+            S.aspect = aspect;
+            S.has = pick(env, aspect, dt, first);
+            if (S.has) { if (S.fresh) { S.stats[S.kind === "self" ? "self" : S.kind === "ots" ? "ots" : "shots"]++; S.stats.last = S.kind; } }
+            else if (S.fresh) { S.stats.none++; S.stats.last = "none"; }
+            S.fresh = false;
+        }
+        if (!S.has) want = false;
+    }
+    S.want = want;
+    // the weight: eased in / out (a quick dip under reduced motion)
+    const dur = want ? TALK.in : S.cancelled ? TALK.cancel : TALK.out;
+    if (reduced()) {
+        const tgt = want ? 1 : 0;
+        if ((S.t >= 1) !== (tgt === 1) || (S.t > 0 && S.t < 1)) {
+            S.dip = Math.min(1, S.dip + dt / 0.12);
+            if (S.dip >= 1) S.t = tgt;
+        } else S.dip = Math.max(0, S.dip - dt / 0.14);
+        dipShade(S.dip);
+    } else {
+        S.t = clamp(S.t + (want ? 1 : -1) * dt / dur, 0, 1);
+        if (S.dip) { S.dip = 0; dipShade(0); }
+    }
+    S.w = smooth(S.t);
+    if (S.w <= 0.0005) { S.faceW = 0; return 0; }
+    // the lean: toward whoever speaks this line (eased)
+    S.lean += ((want ? S.leanTo : 0) - S.lean) * Math.min(1, dt * 2.5);
+    // the pose: the talk shot, leaned
+    _p.copy(S.pos); _q.copy(S.quat);
+    if (S.kind === "two" && S.shot && Math.abs(S.lean) > 0.01) {
+        const sh = S.shot, tgt = S.lean > 0 ? sh.B : sh.A, k = Math.abs(S.lean);
+        // push in along the view a little + slide the look toward the speaker
+        _d.subVectors(sh.M, _p).setY(0).normalize();
+        _p.addScaledVector(_d, sh.R * TALK.push * k);
+        _t.subVectors(tgt, sh.M).setY(0);
+        const ang = Math.atan2(_t.length() * TALK.lean * k, sh.R) * (sideOf(_p, sh.M, tgt) > 0 ? 1 : -1);
+        _q2.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, ang); _q.premultiply(_q2);
+    }
+    blendInto(camera, env, _p, _q, S.fov, S.w);
+    // the pair turns to each other (cheated toward the lens); her own line alone: no turn
+    if (S.kind === "two" && S.shot) {
+        S.faceW = Math.min(1, S.faceW + dt / TALK.face) * (want ? 1 : S.w);
+        const fw = smooth(Math.min(1, S.faceW)) * Math.min(1, dt * 14);
+        const A = S.shot.A, B = S.shot.B, C = S.pos;
+        const toB = Math.atan2(B.x - A.x, B.z - A.z), toA = Math.atan2(A.x - B.x, A.z - B.z);
+        const camA = Math.atan2(C.x - A.x, C.z - A.z), camB = Math.atan2(C.x - B.x, C.z - B.z);
+        turn(env.lulu, toB + clamp(wrapAngle(camA - toB), -TALK.cheat, TALK.cheat), fw);
+        const PQ = S.partner, pose = PQ && PQ.pose;
+        if (!(pose && (pose.sit || pose.lie))) turn(objOf(PQ), toA + clamp(wrapAngle(camB - toA), -TALK.cheat, TALK.cheat), fw);
+    }
+    return S.w;
+}
+const sideOf = (p, m, t) => { const vx = m.x - p.x, vz = m.z - p.z, tx = t.x - m.x, tz = t.z - m.z; return vx * tz - vz * tx >= 0 ? -1 : 1; };
+function allowed() {
+    try {
+        if (ctx.dina && ctx.dina.active) return false;
+        if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return false;
+        const def = ctx.states && ctx.states[ctx.state];
+        if (!ctx.view && !(ctx.foot && ctx.foot.active)) return false;
+        if (!ctx.view && def && def.driving) return false;
+    } catch (e) { return false; }
+    return true;
+}
+/** Blend the rig's pose (on `camera` now) toward (pos, quat, fov) by w — on an arc round her, clipped to the walls. */
+function blendInto(camera, env, pos, quat, fov, w) {
+    _rigPos.copy(camera.position); _rigQ.copy(camera.quaternion);
+    if (w >= 0.999) camera.position.copy(pos);
+    else {
+        const L = env.lulu.getWorldPosition(_a), py = pos.y;
+        const r0 = Math.hypot(_rigPos.x - L.x, _rigPos.z - L.z), r1 = Math.hypot(pos.x - L.x, pos.z - L.z);
+        const y0 = Math.atan2(_rigPos.x - L.x, _rigPos.z - L.z), y1 = Math.atan2(pos.x - L.x, pos.z - L.z);
+        const y = y0 + wrapAngle(y1 - y0) * w, r = r0 + (r1 - r0) * w;
+        camera.position.set(L.x + Math.sin(y) * r, _rigPos.y + (py - _rigPos.y) * w, L.z + Math.cos(y) * r);
+        // (the arc between two clear poses can still cut a room's corner: in to this side of it)
+        if (env.clip) {
+            _b.set(L.x, L.y + 1.25, L.z);
+            _d.subVectors(camera.position, _b); const D = _d.length();
+            if (D > 0.6) {
+                let rr = null; try { rr = env.clip(_b, _d.x / D, _d.y / D, _d.z / D, D); } catch (e) { rr = null; }
+                const lim = rr == null ? D : typeof rr === "number" ? rr : rr.d;
+                if (lim < D) camera.position.copy(_b).addScaledVector(_d, Math.max(0.6, lim) / D);
+            }
+        }
+    }
+    camera.quaternion.slerpQuaternions(_rigQ, quat, w);
+    camera.fov = camera.fov + (fov - camera.fov) * w;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+}
+
+// a quick dip (reduced motion): a dark veil over the canvas for the cut
+let veil = null;
+function dipShade(a) {
+    if (typeof document === "undefined") return;
+    if (!veil) {
+        if (!a) return;
+        veil = document.createElement("div");
+        veil.style.cssText = "position:fixed;inset:0;background:#120d14;pointer-events:none;z-index:30;opacity:0";
+        document.body.appendChild(veil);
+    }
+    veil.style.opacity = String(Math.min(1, a) * 0.92);
+}
+
+// ── the two places that call it ────────────────────────────────────────
+/** Nothing being said, nothing on screen: a free frame (no scans, no allocations). */
+function idle(dt) {
+    if (OFF) return true;
+    if (ctx.dialogOpen || S.beatT > 0 || S.w > 0 || S.convo) return false;
+    if (!ctx.paused) { S.lastFrame = ctx.frames; S.closedT += dt; }
+    return true;
+}
+const _lo = new THREE.Vector3(), _ld = new THREE.Vector3(), LRAY = new THREE.Raycaster();
+/** A room: the lens keeps TALK.lens of air from the room's box (+ its wall's thickness) and from any wall-sized mesh. */
+function roomLensOk(room, C) {
+    const B = room.bounds, w = (room.def.cam && room.def.cam.wall != null ? room.def.cam.wall : 0.45) - 0.05, m = TALK.lens - 0.1;
+    if (B && (C.x < B.x0 - w + m || C.x > B.x1 + w - m || C.z < B.z0 - w + m || C.z > B.z1 + w - m)) return false;
+    const roots = room.rayRoots ? room.rayRoots() : null;
+    if (!roots) return true;
+    LRAY.camera = tmpCam; LRAY.near = 0; LRAY.far = TALK.lens;
+    for (const [dx, dz] of LENS_DIRS) {
+        LRAY.set(_lo.copy(C), _ld.set(dx, 0, dz));
+        for (const x of LRAY.intersectObjects(roots, true)) {
+            const o = x.object;
+            if (!o.isMesh || !o.visible || o.userData.depthTwin || isClear(o)) continue;
+            if (room.fadeable && room.fadeable(o) && !(room.wallLike && room.wallLike(o))) continue;     // (furniture fades)
+            return false;
+        }
+    }
+    return true;
+}
+const ENV_ROOM = { room: null, lulu: null, luluQ: null, scene: null, camera: null, clip: null, roots: null, people: [], others: [], mine: null, blocked: false };
+/** A room on the interiors engine (its orbit rig just placed `camera`). → the weight (her see-through stays off > 0). */
+export function talkRoom(room, camera, dt, snap) {
+    if (idle(dt)) return 0;
+    const E = ENV_ROOM;
+    E.room = room; E.lulu = room.lulu && room.lulu.obj; E.luluQ = room.lulu; E.scene = room.set && room.set.scene; E.camera = camera;
+    E.clip = (tgt, dx, dy, dz, D) => room.camClip(tgt, dx, dy, dz, D);
+    E.roots = room.rayRoots ? room.rayRoots() : null;
+    E.people = room.people.map(q => q.p && q.p.obj).filter(Boolean);
+    if (ctx.dialogOpen && E.scene) for (const p of livePeople()) { const o = p.obj; if (o && !E.people.includes(o) && o !== E.lulu && shownIn(o) && rootOf(o) === E.scene) E.people.push(o); }
+    E.mine = o => { for (let n = o; n; n = n.parent) { if (n === E.lulu) return true; const po = objOf(S.partner); if (po && n === po) return true; } return false; };
+    E.lensOk = C => roomLensOk(room, C);
+    E.blocked = !!room.mode || !!room.leaving || !!snap && !ctx.dialogOpen;
+    try { return run(E, camera, dt); } catch (e) { console.error("[talkcam]", e); S.w = 0; return 0; }
+}
+const _bs = new THREE.Sphere();
+/** The visible meshes within r m of p (bounding spheres), for the rays outdoors. Skips the sky + the ground. */
+function nearMeshes(scene, p, r) {
+    const out = [];
+    if (!scene) return out;
+    scene.traverseVisible(o => {
+        if (!o.isMesh) return;
+        let bs;
+        if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); bs = o.boundingSphere; }
+        else { const g = o.geometry; if (!g) return; if (!g.boundingSphere) g.computeBoundingSphere(); bs = g.boundingSphere; }
+        if (!bs) return;
+        _bs.copy(bs).applyMatrix4(o.matrixWorld);
+        if (_bs.radius > 150) return;
+        if (Math.hypot(_bs.center.x - p.x, _bs.center.z - p.z) - _bs.radius < r && _bs.center.y - _bs.radius < p.y + 4) out.push(o);
+    });
+    return out;
+}
+const ENV_ST = { flat: true, room: null, lulu: null, luluQ: null, scene: null, camera: null, clip: null, roots: null, people: [], others: [], mine: null, blocked: false };
+/** On foot outdoors (core/camera.js, after the free rig + its glide). */
+export function talkStreet(camera, dt, clip) {
+    const E = ENV_ST, foot = ctx.foot;
+    if (!foot || !foot.active || !foot.obj) { if (S.w) { S.t = 0; S.w = 0; } return 0; }
+    if (idle(dt)) { E.roots = null; return 0; }
+    E.lulu = foot.obj; E.luluQ = foot.person || foot.obj; E.scene = ctx.scene; E.camera = camera; E.clip = clip;
+    // (outdoors: who's close enough to matter for the lens — a cheap pass over the live people within 9 m)
+    if (ctx.dialogOpen || S.w > 0) {
+        const L = foot.obj.position, arr = E.people; arr.length = 0;
+        for (const p of livePeople()) { const o = p.obj; if (o && o.parent && o.visible && Math.abs(o.position.x - L.x) < 9 && Math.abs(o.position.z - L.z) < 9 && shownIn(o)) arr.push(o); }
+    }
+    // (the meshes near her for the shot's rays — porches, posts, door frames the colliders don't know; refreshed each
+    //  second while a talk is on, nothing otherwise)
+    if ((ctx.dialogOpen || S.beatT > 0) && !(E.rootsT > ctx.time - 1 && E.rootsT <= ctx.time)) { E.rootsT = ctx.time; E.roots = nearMeshes(ctx.scene, foot.obj.position, 9); }
+    else if (!ctx.dialogOpen && S.beatT <= 0 && S.w <= 0) E.roots = null;
+    E.blocked = false;
+    try { return run(E, camera, dt); } catch (e) { console.error("[talkcam]", e); S.w = 0; return 0; }
+}
+
+cam.post = talkStreet;
+/** A short talk beat with no dialogue box (a street chat in bubbles): the two-shot for `sec` s while she stands there.
+ *  who: a Person / an Object3D / a room actor, or a spot { x, z, y?, hh? } (an instanced crowd figure). */
+export function beat(who, sec = 2.6) {
+    if (OFF || !who) return false;
+    const L = ctx.foot && ctx.foot.active && ctx.foot.obj;
+    if (!L) return false;
+    S.beatP = who.spot || who.isObject3D || who.p || who.obj ? who : Object.assign({ spot: true }, who);
+    S.beatT = sec; S.beatAt.copy(L.position);
+    return true;
+}
+ctx.talkcam = {
+    beat,
+    get on() { return S.w > 0.001; },
+    get w() { return S.w; },
+    get want() { return S.want; },
+    get mode() { return S.mode; },
+    get kind() { return S.kind || ""; },
+    get side() { return S.side; },
+    get partner() { return objOf(S.partner); },
+    get cancelled() { return S.cancelled; },
+    get pose() { return { pos: S.pos.clone(), quat: S.quat.clone(), fov: S.fov }; },
+    stats: S.stats,
+    off: OFF,
+    debug: DBG,
+    TALK,
+};

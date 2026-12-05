@@ -8,12 +8,13 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "hotel",
   viewport: { width: 844, height: 390 },
-  query: "&enable=airport,foot",
+  query: "&enable=airport,foot,atmos",
   async run(t) {
     const g = t.game;
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await W.install(t);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await g(`(ctx.atmos && ctx.atmos.debug ? (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)) : 0, true)`);      // (a clear noon for the pictures; night at the end)
     await W.pause(t, false);        // (the test moves her into the landside: a declared teleport)
     if (!await t.until(`!!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) return;
     const E = await g(`ctx.airport.planned.s`);
@@ -265,5 +266,27 @@ module.exports = {
       await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
     }
     t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
+    // ── 🌙 at night: the glass glows (lit windows), the lobby's great window shows the airfield after dark ──
+    if (await g(`!!(ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time)`)) {
+      await g(`(ctx.atmos.debug.time("night"), ctx.atmos.debug.freeze(true), true)`);
+      const dark = await t.until(`__lulu3d.ctx.atmos.night > 0.5`, "night falls", 30000);
+      if (!dark) console.log("   atmos", JSON.stringify(await g(`(() => { const i = ctx.atmos.info(); return { night: i.night, w: i.w, phase: i.phase, clock: i.clock, mode: i.mode, active: i.active }; })()`)));
+      if (await g(`L3.state === "playing"`)) {
+        await g(`(window.__hcam0 = ctx.states.playing.camera, document.body.classList.add("hotel-shot"), ctx.hotel.debug.LOD.force = "near", ctx.states.playing.camera = () => { const a = ctx.hotel.at(-4, -48), b = ctx.hotel.at(-4, 0); ctx.camera.position.set(a.x, 6, a.z); ctx.camera.lookAt(b.x, 6, b.z); return true; }, true)`);
+        await t.frames(20);
+        t.check("🌙 at night the hotel's glass glows", await g(`ctx.hotel.debug.H.mats.glass.emissiveIntensity > 0.4`));
+        await t.shot("outside-night");
+        await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), ctx.hotel.debug.LOD.force = null, true)`);
+      }
+      await g(`ctx.hotel.enter()`);
+      if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "the lobby at night", 60000)) {
+        await t.frames(40);
+        t.check("🌙 …and the lobby's window shows the airfield at night", await g(`__interiors.room.data.night === true`));
+        await t.shot("lobby-night");
+        await g(`(__interiors.room.leave(), true)`);
+        await t.until(`__lulu3d.state !== "interior"`, "out again", 30000);
+      }
+      await g(`(ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("noon"), true)`);
+    }
   },
 };

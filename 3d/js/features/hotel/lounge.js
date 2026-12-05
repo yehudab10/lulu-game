@@ -123,9 +123,35 @@ function pitPath() {
     return out;
 }
 
+function nightView(g, w, h) {
+    const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
+    sky.addColorStop(0, "#0B1430"); sky.addColorStop(1, "#2B3A66");
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 70; i++) { const x = (i * 137.5) % w, y = (i * 61.3) % (h * 0.5); g.fillRect(x, y, i % 5 ? 1.5 : 2.5, i % 5 ? 1.5 : 2.5); }
+    g.fillStyle = "#FFF6D8"; g.beginPath(); g.arc(w * 0.82, h * 0.16, 16, 0, 7); g.fill();
+    g.fillStyle = "#1C2A1E"; g.fillRect(0, h * 0.62, w, h);
+    g.fillStyle = "#2E3236"; g.fillRect(0, h * 0.7, w, h * 0.09);
+    for (let x = 8; x < w; x += 22) { g.fillStyle = "#FFE082"; g.fillRect(x, h * 0.7, 4, 3); g.fillRect(x, h * 0.785, 4, 3); }
+    g.fillStyle = "#69F0AE"; for (let x = 20; x < w; x += 60) g.fillRect(x, h * 0.745, 3, 3);
+    // the Kugelstellation under floodlights
+    const cx = w * 0.36, cy = h * 0.66, L = w * 0.34;
+    const glow = g.createRadialGradient(cx, cy, 10, cx, cy, L * 0.7); glow.addColorStop(0, "rgba(255,230,170,.35)"); glow.addColorStop(1, "rgba(255,230,170,0)");
+    g.fillStyle = glow; g.fillRect(cx - L, cy - L * 0.5, L * 2, L);
+    g.fillStyle = "#E8E2D2"; g.beginPath(); g.ellipse(cx, cy, L / 2, h * 0.045, 0, 0, 7); g.fill();
+    g.fillStyle = "#B71C1C"; g.fillRect(cx - L / 2 + 10, cy - 2, L - 30, 7);
+    g.fillStyle = "#FFD54F"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(cx - L * 0.3 + i * L * 0.07, cy - 6, 3, 0, 7); g.fill(); }
+    g.fillStyle = "#E8E2D2"; g.beginPath(); g.moveTo(cx - L / 2 + 6, cy); g.lineTo(cx - L / 2 - 4, cy - h * 0.14); g.lineTo(cx - L / 2 + 34, cy - h * 0.14); g.lineTo(cx - L / 2 + 60, cy); g.fill();
+    g.fillStyle = "#FF5252"; g.beginPath(); g.arc(w * 0.7, h * 0.3, 3, 0, 7); g.fill();          // (a jet's beacon, climbing out)
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(w * 0.72, h * 0.295, 2, 0, 7); g.fill();
+}
+
 // ── the airfield through the great window (one painted plane) ──
 function windowView(rt) {
+    // (at night — the world's clock when she walks in — the airfield is dark: stars, runway lights, the plane lit by floods)
+    const night = !!(ctx.atmos && typeof ctx.atmos.night === "number" && ctx.atmos.night > 0.5);
+    rt.data.night = night;
     const p = canvasPlane(rt.set, W - 3, 5.6, (g, w, h) => {
+        if (night) return nightView(g, w, h);
         const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
         sky.addColorStop(0, "#5FA8E8"); sky.addColorStop(1, "#CFE8F7");
         g.fillStyle = sky; g.fillRect(0, 0, w, h);
