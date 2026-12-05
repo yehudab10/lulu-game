@@ -14,6 +14,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-05 ──
+    { id: "car-doors", date: "2026-12-05", kind: "big", emoji: "🚪", title: "Car doors that open",
+        text: "Lulu opens her car door, climbs in and shuts it behind her. In a hurry she still jumps right over it." },
     // ── 2026-12-04 ──
     { id: "casino-slots", date: "2026-12-04", kind: "big", emoji: "🎰", title: "Resorts Whirled opens by JFK", adult: true, where: "jfk:casino",
         text: "A real casino on the airport's lot. Three slot machines, real coins, and a host who swears the tables open soon." },

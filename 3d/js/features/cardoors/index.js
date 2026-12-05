@@ -33,7 +33,7 @@ const PART = new WeakMap();      // a door piece's mesh → the body part it sho
 
 // ── the convertible's doors, in the car's own frame (+Z forward, +X her side; assets_looktest.build_good_car: door lines
 //    at z 0.52 / -0.86, rocker 0.38, belt 0.80) — a triangle is the door's when all three corners are inside ──────────
-const LULU_DOOR = { x0: 0.58, y0: 0.40, y1: 0.86, z0: -0.88, z1: 0.54 };
+const LULU_DOOR = { x0: 0.58, y0: 0.26, y1: 0.86, z0: -0.88, z1: 0.54 };
 function luluSide(side) {
     const R = LULU_DOOR;
     return (x, y, z) => x * side > R.x0 && y > R.y0 && y < R.y1 && z > R.z0 && z < R.z1;

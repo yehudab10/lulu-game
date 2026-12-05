@@ -471,7 +471,7 @@ function hopIn(v, opts = {}) {
     const vault = hurry && (!door || /^LookCar/.test(firstMeshRoot(door)));
     const g = F.getin = { v, opts, from: F.pos.clone(), to, side, door, hurry, vault, k: 0, t: 0, seated: false };
     if (door && !hurry) {
-        g.spot = carPt(v, side * 1.32, 0.05, -0.95);
+        g.spot = carPt(v, side * 1.18, 0.05, -1.38);      // (just behind the door's back edge: it swings open in front of her, never through her)
         g.reach = clamp(Math.hypot(g.spot.x - F.pos.x, g.spot.z - F.pos.z) / 5.5, 0.12, GETIN.reach);
         g.dur = g.reach + GETIN.step;
         g.openAt = g.reach * 0.35;

@@ -122,5 +122,9 @@ module.exports = {
     await t.until(`__lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot again", 6000);
     await t.frames(25);
     t.check("OUT (passenger side): nothing left open", await g(`ctx.carDoors.debug.live.size === 0`));
+
+    // ── LOW: no door (the quick hop) ──
+    const low = await g(`(() => { const T = ctx.gfx.tier, o = ctx.foot.debug.F.car.stub.obj; ctx.gfx.tier = "low"; const r = ctx.carDoors.has(o, 1); ctx.gfx.tier = T; return { low: r, back: ctx.carDoors.has(o, 1) }; })()`);
+    t.check("LOW: no door to swing (the quick hop instead); MEDIUM: the door", low.low === false && low.back === true, JSON.stringify(low));
   },
 };
