@@ -108,17 +108,82 @@ export async function spawnCone(opts = {}) {
 defineEvent("cone", { label: "Stray cones", emoji: "🚧", models: ["cone"], spawn: spawnCone });
 
 // ── puddles & potholes ─────────────────────────────────────────────────────
+// 💧 ci/worldlook3: the road puddle was a flat translucent blue CIRCLE (a perfect disc lying on the asphalt, two lanes
+// across from the chase cam). Now it reads as water on a road: an irregular rim (four seeded shapes — the same
+// silhouette maths as the towns' rain puddles, features/life/puddles.js), the asphalt showing through its shallow edge, the
+// sky's reflection deepening toward its far side, a bright wet lip, slow ripple rings and a glint that slides across
+// it. One small quad per puddle, the same material for all (its clock ticks in onBeforeRender); cosmetic only: the
+// spawn, the place, the size and the splash are as before.
+const PUD_VS = `
+attribute float aSeed;
+varying vec2 vUv; varying float vSeed; varying vec3 vW;
+#include <common>
+#include <fog_pars_vertex>
+void main() {
+    vUv = uv; vSeed = aSeed;
+    vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+    vec4 mvPosition = viewMatrix * w;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}`;
+const PUD_FS = `
+uniform vec3 uSky; uniform vec3 uDeep; uniform float uTime;
+varying vec2 vUv; varying float vSeed; varying vec3 vW;
+#include <common>
+#include <fog_pars_fragment>
+void main() {
+    vec2 c = vUv - 0.5;
+    float a = atan(c.y, c.x), r = length(c) * 2.0;
+    float rim = 1.0 + 0.16 * sin(a * 3.0 + vSeed * 31.0) + 0.09 * sin(a * 5.0 + vSeed * 17.0) + 0.05 * sin(a * 9.0 + vSeed * 7.0);
+    float rr = r * rim * 1.12;
+    float edge = smoothstep(1.0, 0.8, rr);
+    if (edge < 0.01) discard;
+    // (the sky in it: stronger where the view grazes the water — the far side from the camera)
+    vec3 V = normalize(cameraPosition - vW);
+    float fr = pow(1.0 - clamp(V.y, 0.0, 1.0), 3.0);
+    vec3 col = mix(uDeep, uSky, 0.4 + 0.55 * fr);
+    float lip = smoothstep(0.99, 0.9, rr) * smoothstep(0.78, 0.92, rr);
+    col = mix(col, uSky * 1.15, lip * 0.55);
+    // slow ripple rings from two points, and a glint sliding across
+    float ring = 0.0;
+    for (int k = 0; k < 2; k++) {
+        float fk = float(k), ph = fract(uTime * 0.35 + fk * 0.5 + vSeed * 3.7);
+        vec2 ctr = vec2(sin(vSeed * 41.0 + fk * 2.1), cos(vSeed * 23.0 + fk * 1.3)) * 0.18;
+        ring += smoothstep(0.018, 0.0, abs(length(c - ctr) - ph * 0.34)) * (1.0 - ph);
+    }
+    col += vec3(0.22) * ring;
+    float gl = fract(uTime * 0.12 + vSeed);
+    col += vec3(1.0, 0.98, 0.92) * 0.5 * smoothstep(0.06, 0.0, abs(c.x * 0.8 + c.y * 0.6 - (gl * 1.6 - 0.8))) * smoothstep(0.85, 0.5, rr);
+    // (shallow at its edge: the road shows through; deeper in the middle)
+    float alpha = edge * mix(0.45, 0.88, smoothstep(0.95, 0.35, rr));
+    gl_FragColor = vec4(col, alpha);
+    #include <fog_fragment>
+}`;
 let PUD = null;
 function pudMats() {
     if (PUD) return PUD;
-    const geo = new THREE.CircleGeometry(1, 28);
-    geo.rotateX(-Math.PI / 2);
-    PUD = {
-        geo,
-        water: new THREE.MeshStandardMaterial({ color: "#5f8fb8", roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
-    };
-    PUD.water.name = "WaterPuddle";
+    const mat = new THREE.ShaderMaterial({
+        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uSky: { value: new THREE.Color("#bcd4ea") }, uDeep: { value: new THREE.Color("#33414c") }, uTime: { value: 0 } }]),
+        vertexShader: PUD_VS, fragmentShader: PUD_FS, transparent: true, depthWrite: false, fog: true,
+        polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    });
+    mat.name = "WaterPuddle";
+    // four shapes (a seed per quad, the rim drawn from it)
+    const geos = [0.13, 0.41, 0.67, 0.89].map(sd => {
+        const g = new THREE.PlaneGeometry(2, 2, 1, 1);
+        g.rotateX(-Math.PI / 2);
+        g.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(4).fill(sd), 1));
+        return g;
+    });
+    PUD = { geos, water: mat };
     return PUD;
+}
+/** Each frame a puddle is drawn: the material's clock + the sky it reflects (the fog's colour at the horizon). */
+function pudTick() {
+    const U = PUD.water.uniforms;
+    U.uTime.value = ctx.time || performance.now() / 1000;
+    const fog = ctx.scene && ctx.scene.fog;
+    if (fog) U.uSky.value.copy(fog.color).multiplyScalar(0.95);
 }
 export async function spawnPuddle(opts = {}) {
     const pothole = !!opts.pothole;
@@ -133,8 +198,9 @@ export async function spawnPuddle(opts = {}) {
         obj.scale.setScalar(rnd(0.8, 1.2));
     } else {
         const M = pudMats();
-        obj = new THREE.Mesh(M.geo, M.water);
-        obj.receiveShadow = true;
+        obj = new THREE.Mesh(M.geos[Math.floor(Math.abs(s * 0.37)) % M.geos.length], M.water);      // (shape by where: no extra random draw)
+        obj.renderOrder = 1;
+        obj.onBeforeRender = pudTick;
         place(obj, s, d, rnd(-0.3, 0.3), 0.04);
         obj.scale.set(rnd(1.1, 1.6), 1, rnd(1.8, 2.8));
     }

@@ -80,3 +80,42 @@ Pictures: `3d/docs/qa/artpass2-{before,after}-{law-11-arrest-cuffs-up, law-22-se
 day-03-home-for-dinner-{up,side}, casino-08-slots-phone-side, casino-04-floor-side, casinorl-02-roulette-result-up,
 casinobj-01-bj-play-up}-2026-12-05.jpg`, `artpass2-before-casinohe-01-holdem-decide-up` / `artpass2-after-casinohe-01-holdem-up`.
 Dropped from the list: #6 (craps) — the two bubbles are the 0.15 s cross-fade of one anchor, not a real stack.
+
+**Landing 2** (items 9, 10, 11 + found on the way):
+- `hustle/jobs.js`: a job's opening card = its drawn badge in the job's colour + the name + who sent it as a small name label +
+  their line (was `DVORAH (dispatch): "…"` typed out); `hustle/ui.js`: the radio card steps aside (fades) while a card is up top.
+- `hustle/log.js`: the Jobs log = tiles (a drawn badge per job, ✓ + a number, the record as a small chip; never-tried jobs
+  faded), the last jobs as rows with a drawn ✓ / ✕ and a coin chip; the rules paragraph is gone; 3 columns on a phone too.
+- `hotel/room.js`: her room's surfaces from ONE atlas on one merged mesh — oak planks, a red rug with a gold border + stars,
+  walnut slats, a tufted headboard, a striped cream wallpaper; `hotel/pool.js`: the deck in stone tiles (one draw), loungers
+  with rails, legs and a striped cushion.
+- `casino/roulette.js`: the result SHOWN on the layout — every spot the number covers lights gold (its own cell brightest),
+  her winning chips get a gold ring, the losers go dim.
+- `cameos/er.js`: the ER's "...beep... beep..." caption is two soft monitor beeps instead.
+- `party/index.js`: the party lobby's game tiles + the start button use the drawn icons (not 🏁 🪙 🚓 emoji).
+- fix-ups from the coordinator: the UNDER ARREST header upright stops left of SKIP and its charges wrap (never "…"); the
+  roulette result lights stronger (the number's own cell solid gold).
+Pictures: `3d/docs/qa/artpass2-{before,after}-{hotel-08-room-in-up, hotel-13-pool-deck-up, hustle-01-log-up,
+hustle-08-cab-ride-side, party-01-lobby-side, casinorl-02-roulette-result-up}-2026-12-05.jpg`.
+
+**Landing 3**: the arrest's camera (`law/arrest.js`, law's own scene camera) aims between Lulu and the officer and steps
+back on a narrow screen until both fit (he was an arm at the edge upright); the BOOKED card (`law/ui.js` CSS) docks narrow on
+the right sideways (≤ 40 % of the width, compact sheet + buttons) and ≤ 50 % of the height upright — the cell stays in view.
+Pictures: `artpass2-after-law-11-arrest-cuffs-up`, `artpass2-{before,after}-law-14-cell-{up,side}-2026-12-05.jpg`.
+
+**Landing 4** (coordinator send-backs): her hotel room's ceiling (warm cream, a cove line, the pendant's pool of light) + red
+curtains on a gold rail either side of the window, plumper pillows + a folded throw (same atlas / mesh / colours — no new
+draws); the Jobs log 2 columns upright (3 wider), full-colour badges, dark text (nothing is locked, so nothing is faded); in
+the cell she sits on the LOWER bunk's edge (on the top one her head met the ceiling); a slot reel's blank stop = three gold
+studs, not a grey bar; the ER title = one framed plaque with a drawn icon (cameos captions iconized).
+Pictures: `artpass2-after-{hotel-08-room-in-up, hotel-11-room-bed-up, hustle-01-log-up, law-14-cell-side}-2026-12-05.jpg`.
+
+## What's left (ranked)
+1. Roulette: a glow on the wheel's winning pocket + her chip stack sliding to her on a win (the layout lights already).
+3. 👯 Friends (E) not pictured with two players (the party lobby was): stage two pages (`friendsworld.js`) and judge the
+   other player next to her.
+5. Hotel lobby upright: the room's name plaque (the interiors engine's `H.roomSign`, shared by every room) sits over the
+   split-flap board for its first seconds — needs a per-room "keep clear" hint in the engine, not done (shared code).
+6. The hotel room rug's stars read large on an upright phone (atlas cell, `hotel/room.js` › roomSkin).
+Reported elsewhere: see-through Lulu upright in rooms (camfix), the courthouse metal-detector slab (a room agent), the JFK
+DISPATCH toast (airport, report only).

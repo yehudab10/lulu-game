@@ -66,7 +66,7 @@ function drawScreen(c) {
         const p = c.pos[r], base = Math.floor(p), frac = p - base, cell = REEL.h / 3;
         for (let k = -2; k <= 2; k++) {
             const sym = S[(((base + k) % n) + n) % n], y = REEL.y0 + REEL.h / 2 + (k - frac) * cell;
-            if (sym === m.syms.length - 1) { g.fillStyle = "#BCAAA4"; g.fillRect(x + 34, y - 3, REEL.w - 68, 6); }
+            if (sym === m.syms.length - 1) { g.fillStyle = "#E0B23A"; for (const dx of [-16, 0, 16]) { g.beginPath(); g.arc(x + REEL.w / 2 + dx, y, dx ? 3 : 4.5, 0, 7); g.fill(); } }      // (a blank stop: three small gold studs, not a grey bar)
             else drawSymbol(g, m.syms[sym], x + REEL.w / 2, y, cell * 0.78);
         }
         g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, REEL.y0, REEL.w, 22); g.fillRect(x, REEL.y0 + REEL.h - 22, REEL.w, 22);

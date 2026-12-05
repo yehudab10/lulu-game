@@ -172,9 +172,23 @@ function drawFelt() {
         const label = t[0] === "n" ? t.slice(1) : { low: "1–18", high: "19–36", even: "EVEN", odd: "ODD", red: "", black: "", d1: "1st 12", d2: "2nd 12", d3: "3rd 12" }[t];
         if (label) g.fillText(label, x + rw / 2, y + rh / 2 + 2);
     }
+    // (ci/artpass2) the result SHOWN on the layout, not only said: every spot the number covers lights gold, the number's own
+    //  cell brightest; her winning chips get a gold ring, her losing chips go dim (the croupier rakes them)
+    const { t } = now(), s = spinOf(t), res = RL.shownN != null && phaseOf(t) === "result" ? RL.shownN : null;
+    if (res != null) for (const tg of TARGETS) {
+        if (!roulPay(tg, 1, res)) continue;
+        const [x, y, rw, rh] = rectOf(tg), own = tg === "n" + res;
+        g.fillStyle = own ? "rgba(255,213,79,.78)" : "rgba(255,213,79,.34)"; g.fillRect(x + 2, y + 2, rw - 4, rh - 4);
+        g.strokeStyle = "#FFD54F"; g.lineWidth = own ? 10 : 5; g.strokeRect(x + 3, y + 3, rw - 6, rh - 6);
+    }
     // her chips on the felt (this spin) + the selected spot (a glowing ring)
-    const { t } = now(), s = spinOf(t);
-    for (const b of myBets(s)) { const [x, y, rw, rh] = rectOf(b.t); chipAt(g, x + rw / 2, y + rh / 2, b.a); }
+    for (const b of myBets(s)) {
+        const [x, y, rw, rh] = rectOf(b.t), won = res != null && roulPay(b.t, 1, res) > 0;
+        if (res != null && !won) g.globalAlpha = 0.35;
+        chipAt(g, x + rw / 2, y + rh / 2, b.a);
+        g.globalAlpha = 1;
+        if (won) { g.strokeStyle = "#FFD54F"; g.lineWidth = 6; g.beginPath(); g.arc(x + rw / 2, y + rh / 2, 31, 0, 7); g.stroke(); }
+    }
     if (RL.seat) { const [x, y, rw, rh] = rectOf(TARGETS[RL.sel]); g.strokeStyle = "#FFD54F"; g.lineWidth = 10; g.strokeRect(x + 3, y + 3, rw - 6, rh - 6); }
     // the last number (the dolly)
     if (RL.shownN != null) { const [x, y, rw, rh] = rectOf("n" + RL.shownN); g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(x + rw / 2, y + 22, 14, 0, 7); g.fill(); g.strokeStyle = "#E0B23A"; g.lineWidth = 4; g.stroke(); void rh; }

@@ -180,6 +180,7 @@ export function setSign(o, dt = 0) {
     else SG.loudT -= dt;
     const quiet = SG.loudT <= 0 && !o.near;
     if (quiet !== SG.quiet) { SG.quiet = quiet; s.classList.toggle("quiet", quiet); }
+    dockSign(s);
     const f = o.frac == null ? -1 : Math.round(Math.max(0, Math.min(1, o.frac)) * 100);
     if (f !== SG.f) {
         SG.f = f;
@@ -206,6 +207,39 @@ export function roomSign(o) {
 export function roomSignPing(sec = 2) { if (SG.room) { SG.room.n++; SG.room.hold = sec; } }
 /** Step aside now (Lulu speaks: her line is the moment). */
 export function roomSignHide() { if (SG.room) SG.loudT = 0; }
+/** ci/artpass — the room's signs on screen (NDC rects, the interiors engine): the plaque slides sideways off the biggest one
+ *  it would cover (to the side with room), else stays. Re-sent every frame while the plaque is up. */
+export function roomSignClear(rects) {
+    SG.clear = rects && rects.length ? rects : null; SG.clearT = NT.now;
+    // (the objective line indoors keeps off them too — re-placed twice a second while she's in a room)
+    if (OB.line && OB.phone && NT.now - (SG.lineT || 0) > 0.5) { SG.lineT = NT.now; try { placeLine(OB.line, document.querySelector("#hud .hud-top")); } catch (e) { /* not laid out yet */ } }
+}
+/** The room's plaque is coming or up (not yet faded): toasts wait for it. */
+const plaqueBusy = () => !!SG.room && !(SG.kind === "room" && SG.quiet === true);
+function dockSign(s) {
+    const want = SG.kind === "room" && !SG.quiet && SG.clear && NT.now - (SG.clearT || 0) < 0.5;
+    if (!want) { if (s.style.translate) s.style.translate = ""; SG.dockXY = null; return; }
+    const W = innerWidth, H = innerHeight;
+    // (measured from its own place: the applied offset is taken back out — no transition, so the rect is exact)
+    const cur = s.style.translate, o = SG.dockXY || [0, 0], R0 = s.getBoundingClientRect();
+    const r = { left: R0.left - o[0], right: R0.right - o[0], top: R0.top - o[1], bottom: R0.bottom - o[1] };
+    // (a backdrop — a window's view, a wall-sized mural — is scenery, not a sign: only things smaller than ~a third of the screen)
+    const px = SG.clear.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
+    const hit = (dx, dy) => px.some(q => Math.min(r.right + dx, q.r) - Math.max(r.left + dx, q.l) > 4 && Math.min(r.bottom + dy, q.b) - Math.max(r.top + dy, q.t) > 4);
+    let dx = 0, dy = 0;
+    if (hit(0, 0)) {
+        // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
+        const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
+        if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
+        else {      // …else sideways, to whichever side has room
+            const left = 12 - r.left, right = W - 12 - r.right;
+            dx = !hit(right, 0) ? right : !hit(left, 0) ? left : 0;
+        }
+    }
+    const v = dx || dy ? `${Math.round(dx)}px ${Math.round(dy)}px` : "";
+    if (v !== cur) s.style.translate = v || "";
+    SG.dockXY = [Math.round(dx), Math.round(dy)];
+}
 /** The plaque is up (loud) right now. */
 export const roomSignUp = () => !!(SG.room && SG.kind === "room" && SG.quiet === false);
 /** The sign is up (playing / walking outdoors, the HUD on, not folded into a phone's objective line). */
@@ -382,6 +416,9 @@ export function dropToast(key) {
 }
 function pumpToasts() {
     if (popupsBlocked()) return;
+    // (ci/artpass: a room's name plaque and a toast never share the screen — the plaque first, then the toast; a toast
+    //  that waited behind it doesn't go stale for it)
+    if (plaqueBusy()) { for (const w of NT.waiting) w.age = Math.min(w.age, 0.5); return; }
     const max = toastMax();
     while (NT.waiting.length && NT.toasts.filter(t => !t.out).length < max) {
         NT.waiting.sort((a, b) => b.prio - a.prio);
@@ -433,6 +470,12 @@ function showBanner(b) {
     el.banner.classList.remove("hidden", "held");
     el.banner.style.animation = "none"; void el.banner.offsetWidth; el.banner.style.animation = "";
     if (el.banner.classList.contains("compact")) fitHud();      // (ducks under the chips from its first frame)
+    // (ci/artpass: the title stays; its joke line — "food · gas · restrooms · regret" — is dropped when it would wrap or be
+    //  cut off on this screen, never two ragged lines)
+    el.banner.classList.remove("no-sub");
+    const sm = el.banner.querySelector("small");
+    if (sm) requestAnimationFrame(() => { if (NT.cur !== b) return; const r = sm.getBoundingClientRect(), lh = parseFloat(getComputedStyle(sm).lineHeight) || parseFloat(getComputedStyle(sm).fontSize) * 1.3;
+        if (sm.scrollWidth > sm.clientWidth + 1 || r.height > lh * 1.5) el.banner.classList.add("no-sub"); });
 }
 function pumpBanners() {
     const blocked = popupsBlocked();
@@ -591,7 +634,7 @@ export function dockSpot(w, h) {
     for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
-    for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn"]) for (const o of document.querySelectorAll(sel)) {
+    for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn", "#metaTutBox > *"]) for (const o of document.querySelectorAll(sel)) {
         if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6 && r.top > top) bottom = Math.min(bottom, r.top - 6); }
     if (W > Hh && x + w > c.x0 * W) return null;                 // (too wide for the left column)
     return top + h <= bottom ? { x, y: Math.round(top) } : null;
@@ -729,7 +772,19 @@ function placeLine(line, trip) {
         top = Math.max(0, ...rs.map(r => r.bottom)) + 8;
         left = 12; right = 12;
     }
-    line.style.top = Math.round(top) + "px"; line.style.left = Math.round(left) + "px"; line.style.right = Math.round(right) + "px";
+    // (ci/artpass: inside a room on an upright phone the line is a small pill in the left column under the coins, never
+    //  centre-top over the room — and it keeps off the room's own signs, as the plaque does: below one it would cover)
+    const room = W <= H && document.body.classList.contains("lulu-interior");
+    line.classList.toggle("in-room", room);
+    if (room && SG.clear && NT.now - (SG.clearT || 0) < 1) {
+        const lw = Math.min(W * 0.6, line.getBoundingClientRect().width || 120);
+        for (const q of SG.clear.slice().sort((a, b) => b.y1 - a.y1)) {      // (top-most first: below one, then below the next)
+            if ((q.x1 - q.x0) * (q.y1 - q.y0) / 4 >= 0.33) continue;
+            const l = (q.x0 + 1) / 2 * W, r = (q.x1 + 1) / 2 * W, t = (1 - q.y1) / 2 * H, b = (1 - q.y0) / 2 * H;
+            if (l < 12 + lw && r > 12 && t < top + 36 && b > top && b + 6 < H * 0.45) top = b + 6;
+        }
+    }
+    line.style.top = Math.round(top) + "px"; line.style.left = Math.round(left) + "px"; line.style.right = room ? "auto" : Math.round(right) + "px";
     if (trip) trip.style.top = W > H ? "" : Math.round(top) + "px";
     // (the trip bar outranks everything that's on — the Shabbos countdown, a story leg: the badges go right under it)
     if (OB.tripWins && trip && shownEl(trip)) { const r = trip.getBoundingClientRect(); line.style.top = Math.round(r.bottom + 6) + "px"; }

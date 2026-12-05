@@ -255,6 +255,7 @@ body.touch .toast { font-size: 16px; padding: 2px 10px 2px 20px; } body.touch .t
     animation: pop 0.35s cubic-bezier(.2, 1.6, .4, 1);
 }
 #banner small { display: block; font-size: 15px; font-weight: 600; opacity: 0.7; margin-top: 4px; }
+#banner.no-sub small { display: none; }      /* (ci/artpass: a joke line that doesn't fit is dropped, the title stays) */
 /* in play it lives at the top of the "center" HUD slot (under the trip bar) */
 #banner.compact { position: static; transform: none; padding: 7px 18px; border-radius: 16px; font-size: 17px; max-width: min(560px, 70vw);
     background: rgba(255, 250, 244, 0.9); animation: bannerDrop .38s cubic-bezier(.2, 1.5, .4, 1); }
@@ -776,6 +777,8 @@ body.dev-touch .btn .glyph, body.dev-touch .tsub-g { display: none; }
 #objLine { display: flex; align-items: center; gap: 6px; pointer-events: none; }
 #objLine.empty { display: none; }
 #objLine.phone { position: absolute; z-index: 2; justify-content: center; }
+#objLine.phone.in-room { justify-content: flex-start; max-width: 62vw; }      /* (ci/artpass: a small pill in the left column indoors) */
+#objLine.phone.in-room .obj-main { justify-content: flex-start; }
 #objLine .obj-main { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
 /* a bigger screen: the badges, then up to three objectives, each one compact line, at the top of the centre stack */
 #objLine:not(.phone) { flex-direction: column; justify-content: flex-start; max-width: min(640px, 46vw); }
