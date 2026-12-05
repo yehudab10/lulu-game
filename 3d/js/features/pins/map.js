@@ -7,7 +7,8 @@ import { ctx, css } from "../../core/ctx.js";
 import { LAP } from "../../world.js";
 import { toL, myPos, fmtDist } from "../together/where.js";
 import * as PN from "./index.js";
-import { iconUrl, emojiIcon } from "../../core/icons.js";
+import { disc, warm } from "../world/mapicons.js";
+import { LAYOUT } from "../world/lapmap.js";
 import { on } from "../../core/ctx.js";
 
 css("pins-map", `
@@ -99,27 +100,12 @@ export function bind(el, api) {
 }
 
 // ── the picture ──────────────────────────────────────────────────────────
-const EMO = `'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif`;
-// (ci/phoneui: a place is its DRAWN icon (core/icons.js) on a white disc with the ink rim — the emoji only while the drawing
-//  hasn't decoded yet; the drawings are warmed when the phone opens)
-const IMG = new Map();
-function drawn(ic) {
-    const nm = emojiIcon(ic);
-    if (!nm) return null;
-    let im = IMG.get(nm);
-    if (!im) { im = new Image(); im.src = iconUrl(nm); IMG.set(nm, im); }
-    return im.complete && im.naturalWidth ? im : null;
-}
-on("phone:open", () => { try { for (const p of PN.list()) drawn(p.icon); } catch (e) { /* no places yet */ } });
+// (ci/phoneui: a place is its DRAWN icon on a white disc with the ink rim — world/mapicons.js; warmed when the phone opens)
+on("phone:open", () => { try { warm(PN.list().map(p => p.icon)); } catch (e) { /* no places yet */ } });
 function icon(g, U, x, y, ic, on, sz = 13) {
-    const r = (on ? 11 : 9) * U;
-    if (on) { g.beginPath(); g.arc(x, y, r + 3 * U, 0, Math.PI * 2); g.fillStyle = "rgba(124,77,255,.3)"; g.fill(); }
-    g.beginPath(); g.arc(x, y + 1.2 * U, r, 0, Math.PI * 2); g.fillStyle = "rgba(43,27,46,.22)"; g.fill();
-    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
-    g.lineWidth = 1.4 * U; g.strokeStyle = on ? "#7C4DFF" : "#2b1b2e"; g.stroke();
-    const im = drawn(ic);
-    if (im) { const d = sz * 1.15 * U; g.drawImage(im, x - d / 2, y - d / 2, d, d); return; }
-    g.font = `${sz * U}px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ic, x, y + 0.5 * U);
+    const r = (on ? 11.5 : 9.5) * U;
+    if (on) { g.beginPath(); g.arc(x, y, r + 3.5 * U, 0, Math.PI * 2); g.fillStyle = "rgba(124,77,255,.3)"; g.fill(); }
+    disc(g, U, x, y, ic, r, on ? "#7C4DFF" : null);
 }
 /** In a town: its streets from above (north up, like the friends' map), every place of this town where it is, me. → true if drawn. */
 export function drawTown(cv) {
@@ -164,28 +150,47 @@ export function drawTown(cv) {
     g.fillStyle = "#E91E63"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke(); g.restore();
     return true;
 }
-/** On the highway, over world/lapmap.js's ring: each town's / JFK's places fanned outside its tick, the pinged one ringed. */
+/** On the highway, over world/lapmap.js's ring: each town's / JFK's places hang off its name chip — with "All" one count
+ *  bubble on the chip (a tap there finds its first place in the list); with a filter picked, its pins fanned out beside the
+ *  chip on a short leader. The pinged one is ringed. (ci/phoneui) */
 export function overlayLap(cv) {
     const g = cv.getContext("2d"), W = cv.width, Hh = cv.height, U = cv.__u || 1;
-    const cx = W * 0.5, cy = Hh * 0.5, R = Math.min(W * 0.36, Hh * 0.38);      // (the same ring as drawLap)
+    const { cx, cy, R } = LAYOUT.R ? LAYOUT : { cx: W * 0.5, cy: Hh * 0.5, R: Math.min(W * 0.34, Hh * 0.36) };
     const cur = PN.ctxCurrent();
     F.pts = [];
     for (const gr of PN.groups()) {
         if (gr.id === "highway" || !Number.isFinite(gr.m)) continue;
         const ps = gr.places.filter(p => PN.shown(p) && (!F.cat || p.cat === F.cat || p.id === cur));
-        const a = gr.m / LAP * Math.PI * 2 - Math.PI / 2, n = Math.min(ps.length, 16), row = Math.ceil(n / 2);
-        // (one or two short arcs of icons just outside the town's own emoji, along the ring)
-        ps.slice(0, n).forEach((p, i) => {
-            const k = n > 8 ? (i < row ? 0 : 1) : 0, j = n > 8 ? (k ? i - row : i) : i, m = n > 8 ? (k ? n - row : row) : n;
-            const rr = R + (40 + k * 17) * U, step = (15 * U) / rr;
-            const b = a + (j - (m - 1) / 2) * step;
-            const x = Math.max(9 * U, Math.min(W - 9 * U, cx + Math.cos(b) * rr)), y = Math.max(9 * U, Math.min(Hh - 9 * U, cy + Math.sin(b) * rr));
-            icon(g, U, x, y, p.icon, p.id === cur, 10);
-            F.pts.push({ id: p.id, x, y });
+        if (!ps.length) continue;
+        const ch = LAYOUT.chips.filter(c => c.kind !== "rest").map(c => ({ c, d: Math.abs(((c.m - gr.m) % LAP + LAP * 1.5) % LAP - LAP / 2) })).sort((a, b) => a.d - b.d)[0];
+        const box = ch && ch.d < 400 ? ch.c.box : null;
+        const a = gr.m / LAP * Math.PI * 2 - Math.PI / 2;
+        const ax = box ? box.x + box.w / 2 : cx + Math.cos(a) * R, ay = box ? box.y + box.h / 2 : cy + Math.sin(a) * R;
+        const pinged = ps.find(p => p.id === cur);
+        if (!F.cat) {
+            // one count bubble on the chip; every place answers a tap there
+            const bx = box ? box.x + box.w - 2 * U : ax + 12 * U, by = box ? box.y - 1 * U : ay - 12 * U, txt = String(ps.length);
+            g.font = `700 ${9 * U}px Fredoka, Arial, sans-serif`;
+            const bw = Math.max(16 * U, g.measureText(txt).width + 9 * U);
+            g.beginPath(); g.arc(bx - bw / 2 + 8 * U, by, 8 * U, Math.PI / 2, Math.PI * 1.5); g.arc(bx + bw / 2 - 8 * U, by, 8 * U, -Math.PI / 2, Math.PI / 2); g.closePath();
+            g.fillStyle = "#7C4DFF"; g.fill(); g.lineWidth = 1.6 * U; g.strokeStyle = "#fff"; g.stroke();
+            g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, bx, by + 0.5 * U);
+            for (const p of ps) F.pts.push({ id: p.id, x: ax, y: ay });
+            if (pinged) { const o = { x: cx + Math.cos(a) * (R + 30 * U), y: cy + Math.sin(a) * (R + 30 * U) }; icon(g, U, Math.max(12 * U, Math.min(W - 12 * U, o.x)), Math.max(12 * U, Math.min(Hh - 12 * U, o.y)), pinged.icon, true); }
+            continue;
+        }
+        // a filter: the pins fanned in an arc outside the chip, a short leader from the chip to them
+        const n = Math.min(ps.length, 10), rr = R + 46 * U, step = (21 * U) / rr;
+        const fan = ps.slice(0, n).map((p, i) => {
+            const b = a + (i - (n - 1) / 2) * step;
+            return { p, x: Math.max(11 * U, Math.min(W - 11 * U, cx + Math.cos(b) * rr)), y: Math.max(11 * U, Math.min(Hh - 11 * U, cy + Math.sin(b) * rr)) };
         });
+        g.strokeStyle = "rgba(124,77,255,.55)"; g.lineWidth = 2 * U; g.lineCap = "round";
+        for (const f of fan) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(f.x, f.y); g.stroke(); }
+        for (const f of fan) { icon(g, U, f.x, f.y, f.p.icon, f.p.id === cur); F.pts.push({ id: f.p.id, x: f.x, y: f.y }); }
     }
-    // a pinned rest area: ringed on the ring itself
+    // a pinned rest area: ringed beside the ring
     const p = cur && PN.get(cur);
-    if (p && p.group === "highway") { const m = PN.lapM(p); if (m != null) { const a = m / LAP * Math.PI * 2 - Math.PI / 2; icon(g, U, cx + Math.cos(a) * (R + 22 * U), cy + Math.sin(a) * (R + 22 * U), p.icon, true, 14); } }
+    if (p && p.group === "highway") { const m = PN.lapM(p); if (m != null) { const a = m / LAP * Math.PI * 2 - Math.PI / 2; icon(g, U, cx + Math.cos(a) * (R + 26 * U), cy + Math.sin(a) * (R + 26 * U), p.icon, true, 14); } }
 }
 export const mapDebug = { F, pts: () => F.pts.map(p => ({ ...p })) };

@@ -169,7 +169,10 @@ function myPose() {
     { const F = foot ? ctx.foot : null, f = F ? [F.animCode | 0, F.lookCode | 0, F.heightCode | 0] : null;
       const pc = F && F.propCode != null ? F.propCode : -1;
       if (f && pc >= 0) f.push(pc);                       // (d.f[3]: the prop she sits on / uses — ctx.foot.pose)
-      me.f = f && (f[0] || f[1] || f[2]) ? f : null; }
+      me.f = f && (f[0] || f[1] || f[2]) ? f : null;
+      // 🚪 into / out of a car (8, or 3 over the door): the code lasts ~½ s — sent at once, so every screen plays her door
+      const a = f ? f[0] : 0;
+      if (a !== me.lastA) { if (a === 8 || a === 3) N.flush(1); me.lastA = a; } }
     // her car as she sees it: the skin she's in NOW (the hello only has the one she joined with), a Tushla's configuration,
     // its condition (car care: dirt, dents) — read with the look, every couple of seconds
     if (!me.carAt || performance.now() - me.carAt > 2000) {

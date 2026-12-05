@@ -189,7 +189,15 @@ function make(t) {
             const idx = pick === "first" ? 0 : typeof pick === "function" ? pick(f.opts) : f.opts.length - 1;
             seen.push(`[${f.name}] ${f.text.slice(0, 60)} ⟶ {${f.opts.join(" | ")}} picked «${f.opts[idx]}»`);
             await t.L(`(() => { const o = document.querySelectorAll("#dialog .opt")[${idx}]; if (o) { o.click(); o.click(); } return true; })()`);
-          } else { seen.push(`[${f.name}] ${(f.text || "").slice(0, 60)}`); await t.tap(0); await t.tap(0); }
+          } else {
+            // ✕ once: finishes the typing (or closes a line that's all there) — a second ✕ only while the SAME line is
+            // still up: a short line ("BA! 🍼", an acted "…" since showit) is typed out before the first ✕, and a blind
+            // second ✕ pressed the ✋ again (Shloime's bench: line ⇒ baby ⇒ line… for ever)
+            seen.push(`[${f.name}] ${(f.text || "").slice(0, 60)}`);
+            const n0 = await t.L(`import("./js/core/dialog.js").then(m => m.DLG.n)`);
+            await t.tap(0);
+            if (await t.L(`import("./js/core/dialog.js").then(m => m.DLG.open && m.DLG.n === ${n0})`)) await t.tap(0);
+          }
         } else await t.frames(4);
         continue;
       }

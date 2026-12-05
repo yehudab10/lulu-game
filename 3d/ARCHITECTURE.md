@@ -918,6 +918,21 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 `enter → set.show()`, `exit → set.hide()` (or dispose), update the set camera yourself.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
+**🏛️ Set dressing for a walk-in room** (`features/interiors/dress.js`, ci/roomdress): `const D = dresser(rt)` → `D.cluster(name,
+{ wall })` then `D.box / block / cyl / sph` (plain colours: each cluster = ONE merged vertex-coloured mesh, small enough
+for the room camera to fade it; `wall: true` = hugs a wall, the camera treats it as the wall), `D.paint(key, w, h, draw)` +
+`D.decal(rect, w, h, x, y, z, { ry, rx, lit })` (painted things on ONE canvas atlas per room — lettering, posters,
+windows (`windowView(g, w, h, hour)`), screens; `lit` = unlit glow), `D.floor(x0, x1, z0, z1, tile, draw)` (a repeating
+painted floor over the set's own), `D.pool(x, z, r)` (soft light on the floor), `D.glass`, `D.glow` / `D.glowBall`,
+`D.col(x0, x1, z0, z1)` (she walks round it), then `D.finish()` → `rt.data.dress = { pieces, tier }`. `D.low` (gfx tier
+low): skip the small props, keep the big shapes + the paint. Static only — no people, nothing that moves. One
+`<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
+Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
+(`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`).
+`bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
+pictures at `ROOMDRESS_QA=before|after`).
+
 ## Flow: no hard cuts (`js/core/camera.js`, `js/core/transition.js`)
 The owner's rule: the game should feel like ONE continuous place — nothing pops, cuts or blinks if it can glide.
 - **The FREE camera on foot** (`ctx.cam.orbit(obj, { dist, look, fov, y, auto })`, state `ctx.cam.free`): the player turns it
@@ -1510,6 +1525,22 @@ drivers that stopped for her on foot wait a couple of seconds, and one she walks
 (streets only takes a stopped / crawling car); the school bus, the city bus and the sweeper are jackable too. Townsfolk cast no
 shadow, and far town cars / people / geese are hidden. The test (`scripts/tests3d/town.js`) logs
 `PERF busy cruise` vs `PERF town`.
+
+**Facades (ci/facades, `features/town/facade.js`):** the merged walls / roofs / windows are drawn with their surface detail
+in the SHADERS — zero extra triangles and draw calls. `kit.js` (its `Merger.facade` flag, set by the town build; never on
+LOW, never for the airport / the exits) bakes two vertex attributes beside position / normal / colour: `facade` = (class,
+edge, top) on the solid look — the class from the material name + the model key + the tint (`facadeClass`: siding,
+brick, stucco, limestone, roof, concrete, deck, garage; a dark house's windows = class 10, their frame packed in), edge /
+top = metres to the slab's side edge / top (walls) or its eave (roofs), measured once per model part — and `win` = (seed + u,
+v, w, ±h) on the glow look (each window's own frame; h < 0 = a shop window). `lookMaterials({ facade: true })` patches the
+solid + glow materials (`patchLook`) and the town's door leaves (`patchDoor`: raised panels): walls read ONE generated
+256 px RGBA texture (R clapboard · G brick · B shingles · A speckle; repeat-wrapped, mipmapped, 4× anisotropy), mapped by
+the world position on the wall's own plane and multiplied into the vertex colour — so every house keeps its town tint and
+the merge is untouched; corner boards, limestone joints, the foundation band, the eave + ground shadow, window frames /
+mullions / curtains / blinds / the sky in the glass, shop goods are filtered lines (`facLine` / `facBand`: they fade to their
+average far away — no shimmer). `FAC.on` (a shared uniform) is 0 on LOW (`facadeTier`, every frame from index.js) — life's
+dusk panes read it too and cut the frame + mullion out of the pane, so a lit window keeps its cross. `?facade=0` = the old
+flat look. Test `facades` (FACADE_SHOTS=before|after: pictures in `3d/docs/qa/facades-*`).
 **Adding a town** (Midwood is the second): a new `features/town/towns/<id>.js` (+ its lines file) registered in
 `towns/index.js` and given a turn in `townFor()`. Streets are `ns` / `ew` lines (any spacing) or a `diag` one
 (`from: [x, z], to: [x, z]` — Kings Highway); each street can say `lanes: 2`, `park: false`, `boulevard: { mall,
