@@ -132,4 +132,18 @@ async function body(t, pages) {
   const same = wA.length >= 4 && wA.length === wB.length && wA.every((u, i) => Math.abs(u - wB[i]) < 0.05);
   console.log(`   WALKERS: A ${JSON.stringify(wA.slice(0, 6))} · B ${JSON.stringify(wB.slice(0, 6))}`);
   t.check("🏠 JFK's walkers are on the world clock: each one at the same point of her route on both screens", same, JSON.stringify({ wA, wB }));
+
+  // ── SHUL: the gabbai's pacing + the kids' laps are on the world clock too (redsweep2): the same phase for each walker on
+  //    both screens (the room's dice), and where they stand now agrees ──
+  for (const P of [A, B]) await P.game(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
+  for (const P of [A, B]) await P.until(`__lulu3d.state !== "interior"`, `${P.label}: out of the terminal`, 30000);
+  for (const P of [A, B]) await P.game(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), ctx.interiors.shul.enter({ exit: () => L3.setState("playing"), door: "shul", from: "foot" }), true)`);
+  for (const P of [A, B]) if (!await P.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "shul" && window.__interiors.room.ready`, `${P.label}: inside the shul`, 60000)) return;
+  await A.frames(30); await B.frames(30);
+  const SHW = `(() => { const rt = window.__interiors.room, V = rt.data.V; return { shared: rt.shared, key: rt.shareKey || null, ph: V.walkers.map(w => +w.t0.toFixed(3)).concat(V.loops.map(l => +l.t0.toFixed(3))), at: V.walkers.concat(V.loops).map(w => [+w.rec.p.obj.position.x.toFixed(2), +w.rec.p.obj.position.z.toFixed(2)]) }; })()`;
+  const shA = await g(SHW), shB = await B.game(SHW);
+  console.log(`   SHUL: A ${JSON.stringify(shA)} · B ${JSON.stringify(shB)}`);
+  t.check("🏠 the shul is one shared room (same key, shared)", !!shA.shared && !!shB.shared && shA.key === shB.key, JSON.stringify({ a: shA.key, b: shB.key }));
+  t.check("🏠 the shul's walkers have the same phase on both screens (and there are some)", shA.ph.length >= 1 && JSON.stringify(shA.ph) === JSON.stringify(shB.ph), JSON.stringify({ a: shA.ph, b: shB.ph }));
+  t.check("🏠 …and stand within a metre of each other right now (the world clock, not each screen's own timer)", shA.at.length >= 1 && shA.at.length === shB.at.length && shA.at.every((p, i) => Math.hypot(p[0] - shB.at[i][0], p[1] - shB.at[i][1]) < 1.0), JSON.stringify({ a: shA.at, b: shB.at }));
 }
