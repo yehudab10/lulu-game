@@ -249,7 +249,7 @@ function arrive(inside) {
         if (!S.visited) {
             S.visited = true;
             S.saved.visits++; saveSoon();
-            H.banner(`<b>${L.ARRIVE.title}</b><small>${L.ARRIVE.sub}</small>`, 2600, { key: "airport", prio: 1 });
+            H.banner(`<b>${L.ARRIVE.title}</b><small>${L.ARRIVE.sub}</small>`, 2600, { key: "airport", prio: 1, sign: true });
             if (Math.random() < 0.6) luluSays(pick(L.LULU.arrive), 3);
             emit("airport:enter", { s: S.E });
             emit("stat", { id: "airportVisits", n: 1 });

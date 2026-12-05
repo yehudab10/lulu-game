@@ -221,6 +221,21 @@ registerState("interior", {
     update(dt, P) { if (cur) cur.update(dt, P); },
 });
 
+// 🎞️ (ci/alive) a room's person gets idle clips for its job (core/idles.js ROLES) from its id / model / pose
+const ROLE_RX = [
+    [/clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
+    [/cop|guard|bounc|officer|secur|lifeguard|bailiff|segal|bruno/i, "guard"],
+    [/wait|line|queue|patient|hypo|travel|passeng/i, "wait"],
+    [/bochur|chavrus|student|learn/i, "study"],
+    [/kid|child|baby/i, "fan"],
+];
+function roleFor(id, key, pose) {
+    if (pose && pose.sit) return "seat";
+    const s = String(id) + " " + String(key);
+    for (const [rx, r] of ROLE_RX) if (rx.test(s)) return r;
+    return null;
+}
+
 // ── the Room ─────────────────────────────────────────────────────────────
 const V = new THREE.Vector3(), V2 = new THREE.Vector3();
 /**
@@ -514,7 +529,7 @@ export class Room {
      */
     person(id, key, spotName, opts = {}) {
         const s = typeof spotName === "string" ? (this.spots[spotName] || { x: 0, z: 0, ry: 0 }) : spotName;
-        const p = spawnPerson(key, { colors: opts.colors || null, scale: opts.scale || 1 });
+        const p = spawnPerson(key, { colors: opts.colors || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
         p.obj.position.set(s.x, (opts.y || 0) + (s.y || 0), s.z);
         p.obj.rotation.y = s.ry || 0;
         this.set.add(p.obj);
@@ -781,6 +796,14 @@ export class Room {
         H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
+        // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)
+        const tk = this.talker && ctx.dialogOpen && this.talker.p ? this.talker.p.obj.position : null;
+        for (const q of this.people) {
+            if (q.p.idleOn === false || q.pose.lie) continue;
+            const o = q.p.obj.position;
+            if (tk && q !== this.talker) { if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) q.p.glance(tk.x, tk.z, 1.2); }
+            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 6.5) { q.p.lookAt(L.x, L.z, 2.2); q.noticeT = 5 + Math.random() * 4; }
+        }
         for (const q of this.people) {
             const talking = this.talker === q && ctx.dialogOpen;
             // 🌍 another player in this room is talking to / being served by this person (together/rooms.js › rx): turned to
@@ -795,6 +818,7 @@ export class Room {
         }
         if (this.def.tick) this.def.tick(this, dt);
         if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
+        if (ctx.alive && this.data.alive) { try { ctx.alive.tick(this, dt); } catch (e) { console.error("[interiors] alive", e); } }
         // timers (🌍 a shared room's repeating ones on the world clock's beat, with the room's dice — see roomClock)
         const RC = this.shareKey ? roomClock() : null;
         for (let i = this.timers.length - 1; i >= 0; i--) {

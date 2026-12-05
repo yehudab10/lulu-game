@@ -171,9 +171,8 @@ function roamLabel(icon) {
     }
     if (icon && icon.textContent !== "🌍") icon.textContent = "🌍";
     // (heading down the lap — ci/twoway: the planned exits are all up the lap; the trip bar says which place is next her way)
-    if (ctx.world && ctx.world.dir === -1) return "🌍 FREE ROAM";
-    const e = nextExit();
-    return e ? `🌍 FREE ROAM · ${e.emoji || "🏙️"} ${e.name} exit in ${(Math.max(0, e.s - ctx.car.s) / 1609).toFixed(1)} mi` : "🌍 FREE ROAM";
+    // (no game on: the road sign at the top shows the next exit itself, either way along the road — ci/exitsign)
+    return null;
 }
 function roamProgress() {
     const g = getG();

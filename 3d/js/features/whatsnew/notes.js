@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "alive-people", date: "2026-12-05", kind: "big", emoji: "🎞️", title: "Nobody stands like a statue",
+        text: "People check their watch, fold their arms, wipe the counter and turn to look when you walk by. Honk or roll and they react." },
     { id: "car-doors", date: "2026-12-05", kind: "big", emoji: "🚪", title: "Car doors that open",
         text: "Lulu opens her car door, climbs in and shuts it behind her. In a hurry she still jumps right over it." },
     { id: "drawn-icons", date: "2026-12-05", kind: "big", emoji: "🎨", title: "A fresh coat of paint",
@@ -50,6 +52,8 @@ export const NOTES = [
         text: "Scratch-offs you really scratch, and a Kvetch 5 draw every night at 9. Big wins get claimed at City Hall, minus a \"fee\"." },
     { id: "perks-home", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Your own home pays off",
         text: "Sleep in your own bed and shrug off a crash. Eat at home, stash your things, and hide from the cops behind your own door." },
+    { id: "road-sign", date: "2026-12-04", kind: "small", emoji: "🛣️", title: "Real road signs up top",
+        text: "The bar at the top is now a little green highway sign with the next exit. In town it's the street sign on the corner." },
     { id: "casino-slots", date: "2026-12-04", kind: "big", emoji: "🎰", title: "Resorts Whirled opens by JFK", adult: true, where: "jfk:casino",
         text: "A real casino on the airport's lot. Three slot machines, real coins, and a host who swears the tables open soon." },
     { id: "night-moments", date: "2026-12-04", kind: "secret", emoji: "🦝", title: "Garbage night",
