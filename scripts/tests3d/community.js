@@ -130,6 +130,24 @@ module.exports = {
       await g(`${C}.debug.reset()`);
     });
 
+    // ── 4b. …with her own car stopped in the ambulance's lane on its way (the old test's "Hatzalah is there" wait read red
+    //    whenever the scene happened to start on her side of the street: the responder queued behind her car until its 45 s
+    //    give-up and "arrived" without driving up) — now it pulls out round her ──
+    await step("hurt-blocked", async () => {
+      if (!await inTown()) return;
+      await g(`(${C}.debug.reset(), ${D}.place("Forest Ave", 40, 1.75, 0, 1), true)`);
+      await stop();
+      const ok = await g(`${C}.startScene("hurt", { minD: 25, maxD: 160 })`);
+      if (!t.check("a bochur down again (for the blocked-road case)", ok)) return;
+      await g(`${C}.call("hatzalah", "scene")`);
+      const put = await g(`(() => { const sc = ctx.community.scene, V = sc.V, c = V.car, d = V.laneD, s = c.s + c.dir * 18, p = ctx.world.road.point(s, d, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = d; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; return { ahead: (V.go.s - s) * c.dir }; })()`);
+      t.check("(her car is stopped in its lane, well short of the casualty)", put.ahead > 14, JSON.stringify(put));
+      await t.until(`!!__lulu3d.ctx.community.scene && __lulu3d.ctx.community.scene.phase === "work"`, "Hatzalah gets round her car and arrives", 40000);
+      const T = await g(`(ctx.community.scene && ctx.community.scene.V) ? +ctx.community.scene.V.t.toFixed(1) : -1`);
+      t.check(`…by driving up (${T} s of its own clock), not by the 45 s give-up`, T > 0 && T < 30, String(T));
+      await g(`${C}.debug.reset()`);
+    });
+
     // ── 5. Lulu's banged-up car: Chaverim come to HER and fix it ──────────
     await step("fix", async () => {
       if (!await inTown()) return;
