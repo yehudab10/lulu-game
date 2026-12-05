@@ -10,6 +10,7 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   for a day), a safe-deposit box at the bank (a second stash), a finished bowling game (Charm), a free cup in the
   yeshiva's coffee room (faster on foot), and a power nap when you stop at a rest area (one crash forgiven). Owning a
   home in a town now gets you the LOCALS' PRICE there: 5% off at every till — so a home in each town pays off. (ci/places2)
+- **The hotel's Map line** (coordinator, after `ci/places2`): the TKA Hotel's pin now says what a room gives: "A room for the night → Rested for hours + breakfast (hearts come back)" (the hotel already calls `ctx.perks.stay()`); one line in `features/goodfor/data.js`.
 
 - 2026-12-05 — 🎞️ Nobody stands like a statue any more: people in every room and on the porches shift their weight,
   check a watch, fold their arms, wipe the counter, read, sip, nod along, and talk with their hands; they turn to look
