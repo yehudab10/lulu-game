@@ -539,6 +539,9 @@ function backOutside() {
             : { x: home.ap.x + home.nx * 1.4, z: home.ap.z + home.nz * 1.4 };      // (a step down the path: the camera behind her stays clear of a porch roof)
         f.set(out.x, 0.05, out.z);
         if (ctx.foot.obj) { ctx.foot.obj.position.copy(f); ctx.foot.obj.rotation.set(0, Math.atan2(home.nx, home.nz), 0); }
+        // (out of a window she lands in the side yard: the camera behind her sat in the yard's bushes — they aren't solid
+        //  to it. Look at her from the STREET side instead, over open ground; the owner's glitch list, 2026-12-04)
+        if (L.exit === "window" && ctx.cam && ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(Math.atan2(-home.nx, -home.nz));
         if (ctx.cam && ctx.cam.snap) ctx.cam.snap();
     }
     if (L.exit === "window") { emit("stat", { id: "homesWindowExits", n: 1 }); H.toast("🌸 Out the window — into the hydrangeas!", "gold"); }

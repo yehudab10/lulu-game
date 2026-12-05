@@ -33,7 +33,7 @@ import { wallet } from "../../core/save.js";
 import { heal } from "../../core/driving.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
-import { defineInterior, current, pool, pick, rand } from "../interiors/engine.js";
+import { defineInterior, current, pool, pick, rand, roomClock } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx, tone } from "../interiors/fx.js";
 import { Crowd, path } from "./terminal-crowd.js";
 import * as D from "./terminal-data.js";
@@ -115,6 +115,7 @@ function build(rt) {
 
     // ── the people ──
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: TUNE.FULL[tier()] || 14 });
+    C.clock = () => (rt.shared ? roomClock() : null);      // (🌍 one hall for everyone: the walkers' laps on the world clock)
     const A = d.A = {};
     const named = (id, look, at, o = {}) => (A[id] = C.add(Object.assign({ id, look, x: at.x, z: at.z, ry: at.ry || 0, homeRy: at.ry || 0, named: true }, o)));
     named("kugel", "woman", sp("kugel"), { top: "#FFC107", hair: "#5D4037" });
@@ -770,8 +771,10 @@ function tick(rt, dt) {
     // nobody walks through her (the walkers, the line, the agents)
     if (!rt.auto && !d.sit && !d.onBag) C.push(L, 0.32);
     // the line shuffles forward… then reconsiders
-    d.shuffleT -= dt;
-    if (d.shuffleT <= 0) { d.shuffleT = rand(4, 7); d.shuffleK = d.shuffleK > 0 ? 0 : 0.35; }
+    // (🌍 a shared hall: on the world clock — forward on odd beats, back on even ones, the same queue on every screen)
+    const sb = rt.beat("shuffle", 5.5);
+    if (sb != null) d.shuffleK = sb % 2 ? 0.35 : 0;
+    else { d.shuffleT -= dt; if (d.shuffleT <= 0) { d.shuffleT = rand(4, 7); d.shuffleK = d.shuffleK > 0 ? 0 : 0.35; } }
     for (const a of d.line) {
         const want = a.home.x + a.dir * d.shuffleK;
         a.x += (want - a.x) * Math.min(1, dt * 2.5);
@@ -809,21 +812,18 @@ function tick(rt, dt) {
     }
     d.scrollT -= dt;
     if (d.scrollT <= 0) { d.scrollT = rand(35, 50); d.rows.shift(); d.rows.push(Object.assign({}, D.FLIGHTS[d.nextFlight++ % D.FLIGHTS.length])); d.board.redraw(); }
-    d.waitT -= dt;
-    if (d.waitT <= 0) { d.waitT = rand(9, 13); d.waitI = (d.waitI + 1) % d.waits.length; d.wait.redraw(); }
+    const wb = rt.beat("wait", 11);
+    if (wb != null) { const wi = wb % d.waits.length; if (wi !== d.waitI) { d.waitI = wi; d.wait.redraw(); } }
+    else { d.waitT -= dt; if (d.waitT <= 0) { d.waitT = rand(9, 13); d.waitI = (d.waitI + 1) % d.waits.length; d.wait.redraw(); } }
     // arrivals every so often; the PA; Zzz
     d.arrT = (d.arrT == null ? 6 : d.arrT) - dt;
     if (d.arrT <= 0) { d.arrT = rand(14, 22); if (ctx.enabled("interiors") || ctx.enabled("airport")) arrive(rt); }
-    d.paT -= dt;
-    if (d.paT <= 0) {
-        d.paT = rand(22, 36);
+    rt.moment("pa", 22, 36, dt, () => {
         if (ctx.enabled("interiors") || ctx.enabled("airport")) rt.bubble(d.law ? D.PA_WANTED : d.sit && Math.random() < 0.5 ? pick(D.GATE.boardingPA) : paLine(), new THREE.Vector3(L.x + 1.5, 1.7, L.z - 2.2), 4, { color: "#1F3A5F" });
-    }
-    d.zzzT = (d.zzzT || 0) - dt;
-    if (d.zzzT <= 0) { d.zzzT = 3.5; rt.bubble("Z z z…", A.sleeper.anchor, 2.2, { color: "#5C6BC0", yOff: 1.5, size: 0.6 }); }
+    });
+    rt.moment("zzz", 3.5, 3.5, dt, () => rt.bubble("Z z z…", A.sleeper.anchor, 2.2, { color: "#5C6BC0", yOff: 1.5, size: 0.6 }));
     // planes take off down the runway (and one sometimes sits on the taxiway); looking out of the window
-    d.takeoffT -= dt;
-    if (d.takeoffT <= 0) { d.takeoffT = rand(14, 22); takeoff(rt, false); }
+    rt.moment("takeoff", 14, 22, dt, () => takeoff(rt, false));      // (🌍 the same take-offs out of the window for everyone in the hall)
     for (let i = d.planes.length - 1; i >= 0; i--) {
         const P = d.planes[i];
         P.v = Math.min(70, P.v + dt * 9);
