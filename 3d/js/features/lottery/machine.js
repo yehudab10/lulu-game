@@ -13,6 +13,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, emit, addActor, css } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { glyph } from "../../input.js";
+import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { sfxCoin } from "../../audio.js";
 import { tone } from "../interiors/fx.js";
@@ -51,6 +52,32 @@ css("lottery-machine", `
   #screenCard.lt-menu .menu { grid-template-columns: 1fr 1fr 1fr; margin-top: 4px; gap: 4px; } #screenCard.lt-menu .menu .btn { padding: 4px 6px; font-size: 13px; }
   #screenCard.lt-menu .menu .btn small { font-size: 10px; } }
 body.tv #screenCard.lt-menu { width: min(760px, 100%); } body.tv .lt-m-head { font-size: 28px; } body.tv #screenCard.lt-menu .menu .btn { font-size: 20px; }
+/* ci/cardui2: the machine's games as little drawn tickets — each in its own colour with a perforated stub, its picture,
+   the price a gold coin chip; the joke under it only on big screens; ONE pink action (check / scratch one), Leave white */
+#screenCard.lt-menu { width: min(600px, 100%); border-radius: 24px; box-shadow: 0 6px 0 #0A1C2E, 0 14px 30px rgba(0, 0, 0, .35); }
+.lt-m-head { display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: .02em; }
+.lt-m-head .ic { width: 28px; height: 28px; }
+.lt-m-have { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.lt-m-coins { display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lt-m-coins .ic { width: 18px; height: 18px; }
+.lt-m-age { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; border: 1.5px solid currentColor; opacity: .75; }
+#screenCard.lt-menu .menu .btn.lt-tk { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; text-align: left;
+  background: var(--tk, #0277BD); color: #fff; border: 0; border-radius: 14px; padding: 8px 12px 8px 10px; min-height: 52px; box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+#screenCard.lt-menu .menu .btn.lt-tk.focus { outline: none; box-shadow: inset 0 0 0 3px #FFC107, inset 0 0 0 5px rgba(0, 0, 0, .25), 0 4px 0 rgba(0, 0, 0, .35); transform: translateY(-1px); }
+.lt-tk .lt-ic { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+.lt-tk .lt-ic .ic { width: 26px; height: 26px; }
+.lt-tk .lt-n { font-weight: 700; font-size: 15px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+.lt-tk .lt-p { grid-row: span 2; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
+.lt-tk .lt-p .ic { width: 16px; height: 16px; }
+#screenCard.lt-menu .menu .btn.lt-tk small { grid-column: 2; opacity: .85; font-size: 11px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screenCard.lt-menu .menu .btn.lt-leave { background: #fff; color: #102A43; min-height: 44px; box-shadow: 0 4px 0 #9FB3C8; }
+#screenCard.lt-menu .menu .btn.lt-act { min-height: 46px; }
+@media (max-width: 560px), (max-height: 460px) { #screenCard.lt-menu .menu .btn.lt-tk small.lt-joke { display: none; } .lt-tk .lt-ic { grid-row: auto; } .lt-tk .lt-p { grid-row: auto; } }
+@media (max-width: 560px) { #screenCard.lt-menu .menu .btn.lt-tk { grid-template-columns: auto minmax(0, 1fr); padding: 8px 10px; } .lt-tk .lt-p { grid-column: 1 / -1; justify-self: start; font-size: 14px; } .lt-tk .lt-n { font-size: 14px; white-space: normal; } }
+@media (max-height: 460px) { #screenCard.lt-menu { width: min(700px, 100%); } #screenCard.lt-menu .menu .btn.lt-tk { min-height: 46px; padding: 5px 10px 5px 8px; } .lt-tk .lt-ic { width: 32px; height: 32px; } .lt-tk .lt-ic .ic { width: 22px; height: 22px; } .lt-tk .lt-n { font-size: 14px; } }
+body.tv #screenCard.lt-menu { width: min(900px, 100%); } body.tv .lt-tk .lt-ic { width: 56px; height: 56px; } body.tv .lt-tk .lt-ic .ic { width: 38px; height: 38px; } body.tv .lt-tk .lt-p { font-size: 22px; }
+@media (prefers-reduced-motion: reduce) { #screenCard.lt-menu .menu .btn.lt-tk.focus { transform: none; } }
 `);
 
 // ── where the machines stand (world coords, in the town she's in) ──
@@ -201,21 +228,27 @@ addUse({ id: "lotto", short: "LOTTO", r: REACH,
 /** { view: "menu" | "card" | null, at (the spot: where she stands), card (the scratch card), msg } */
 export const M = { view: null, at: null, card: null, msg: "" };
 function menuHtml() {
-    return `<div class="lt-m"><div class="lt-m-head">🎟️ ${NAME.toUpperCase()}</div><div class="lt-m-slogan">"${SLOGAN}"</div>
-<div class="lt-m-msg">${M.msg || ""}</div><div class="lt-m-have">You have <b>${fmt(wallet.coins)}</b> 💰 · 18+ · please play responsibly (it says)</div></div>`;
+    return `<div class="lt-m"><div class="lt-m-head">${icon("ticket")}<span class="ic-vh">🎟️ </span>${NAME.toUpperCase()}</div><div class="lt-m-slogan">"${SLOGAN}"</div>
+<div class="lt-m-msg">${M.msg || ""}</div><div class="lt-m-have"><span class="ic-vh">You have </span><span class="lt-m-coins">${icon("coin")}<b>${fmt(wallet.coins)}</b></span><span class="ic-vh"> 💰 · </span><span class="lt-m-age">18+</span><span class="ic-vh"> · please play responsibly (it says)</span></div></div>`;
 }
 function showMenu(msg = null) {
     if (msg != null) M.msg = msg;
     const bag = waiting().length, check = toCheck().length;
-    const b = ORDER.map(id => { const G = GAMES[id]; return { label: `${G.emoji} ${G.name} · ${G.price}<small>${G.blurb}</small>`, cls: "secondary", id: "lt_" + id, action: () => buyScratch(id) }; });
+    // (ci/cardui2: a ticket = its picture · its name · the price as a coin chip; the joke under it on big screens)
+    const PIC = { gefilte: "fish", kugel: "knish", mazel: "coins", parking: "parking" };
+    const pic = (id, emoji) => (PIC[id] ? icon(PIC[id]) + `<span class="ic-vh">${emoji}</span>` : emoji);
+    const tk = (emoji, name, price, sub, joke = true) => `<span class="lt-ic">${emoji}</span><span class="lt-n">${name}</span><span class="ic-vh"> · </span><span class="lt-p">${icon("coin")}${price}</span><small${joke ? ` class="lt-joke"` : ""}>${sub}</small>`;
+    const b = ORDER.map(id => { const G = GAMES[id]; return { label: tk(pic(id, G.emoji), G.name, G.price, G.blurb), cls: "secondary lt-tk", id: "lt_" + id, action: () => buyScratch(id) }; });
     if (LAUNCH.draw) {
         const day = ticketDay(), held = drawHeld(day);
-        b.push({ label: `${DRAW.emoji} ${DRAW.name} quick pick · ${DRAW.price}<small>drawn ${when(day)}${held ? ` · you hold ${held}` : ""}</small>`, cls: "secondary lt-wide", id: "lt_kvetch5", action: () => buyDraw() });
-        if (check) b.push({ label: `🧾 Check my ${DRAW.name} tickets (${check})`, cls: "primary lt-wide", id: "lt_check", action: () => checkTickets() });
+        b.push({ label: tk(DRAW.emoji, `${DRAW.name} quick pick`, DRAW.price, `drawn ${when(day)}${held ? ` · you hold ${held}` : ""}`, false), cls: "secondary lt-tk lt-wide", id: "lt_kvetch5", action: () => buyDraw() });
+        if (check) b.push({ label: `🧾 Check my ${DRAW.name} tickets (${check})`, cls: "primary lt-wide lt-act", id: "lt_check", action: () => checkTickets() });
     }
-    if (bag) b.push({ label: `🪙 Scratch one from my bag (${bag})`, cls: "primary lt-wide", id: "lt_bag", action: () => scratchBag() });
-    b.push({ label: `Leave ${glyph("back")}`, cls: "secondary lt-wide", id: "lt_leave", action: () => close() });
-    H.showScreen(menuHtml(), b, { onBack: () => close(), cls: "lt-menu", focus: check ? "lt_check" : bag ? "lt_bag" : "lt_" + ORDER[0] });
+    if (bag) b.push({ label: `🪙 Scratch one from my bag (${bag})`, cls: "primary lt-wide lt-act", id: "lt_bag", action: () => scratchBag() });
+    b.push({ label: `Leave ${glyph("back")}`, cls: "secondary lt-wide lt-leave", id: "lt_leave", action: () => close() });
+    const card = H.showScreen(menuHtml(), b, { onBack: () => close(), cls: "lt-menu icons", focus: check ? "lt_check" : bag ? "lt_bag" : "lt_" + ORDER[0] });
+    for (const id of ORDER) { const e = card.querySelector("#lt_" + id); if (e) e.style.setProperty("--tk", GAMES[id].color); }
+    { const e = card.querySelector("#lt_kvetch5"); if (e) e.style.setProperty("--tk", DRAW.color || "#283593"); }
     M.view = "menu";
 }
 function buyScratch(id) {

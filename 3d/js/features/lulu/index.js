@@ -12,7 +12,7 @@ import { models, registerModels, modelClips, ensureModels } from "../../models.j
 import { setPersonFactory } from "../../core/people.js";
 import { shared } from "../../core/save.js";
 import { lookPerson, SHADOW_MAT } from "./person.js";
-import { npcFactory, npcHandOff, NPC } from "./npc.js";
+import { npcFactory, npcHandOff, NPC, inDeadScene } from "./npc.js";
 import "./car.js";                 // (her improved car: ctx.carBuild)
 
 const Q = new URLSearchParams(location.search);
@@ -53,7 +53,7 @@ if (!OFF) {
         }
         if (!rk) return key.startsWith("luluPerson") ? null : npcFactory(key, models[key], opts);   // (another hairstyle: today's Lulu · a townsperson: npc.js)
         if (!models[rk]) { ensureModels([rk]).catch(() => { }); LULU.fallback++; return null; }
-        for (const p of LIVE) if (!p.obj.parent) LIVE.delete(p);
+        for (const p of LIVE) if (!p.obj.parent || inDeadScene(p.obj)) LIVE.delete(p);
         const cap = CAP[ctx.gfx ? ctx.gfx.tier : "high"] || 10;
         if (!hers) {
             let others = 0;
@@ -78,7 +78,7 @@ if (!OFF) {
     hook("prerender", () => {
         npcHandOff();
         for (const p of LIVE) {
-            if (!p.obj.parent) { LIVE.delete(p); continue; }
+            if (!p.obj.parent || inDeadScene(p.obj)) { LIVE.delete(p); continue; }
             try { p.handOff(); } catch (e) { console.error("[lulu] handOff", e); LIVE.delete(p); }
         }
     });

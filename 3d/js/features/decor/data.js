@@ -36,7 +36,7 @@ export const SLOTS = [
         { id: "kugel", icon: "🥘", name: "Giant kugel", price: 450, desc: "A mailbox shaped like a kugel. Golden. Crispy edges. Iconic." },
     ] },
     { id: "lawn", where: "outside", room: "yard", icon: "🌷", name: "Front yard", verb: "Do the front yard", opts: [
-        { id: "none", icon: "🌱", name: "Just grass", price: 0, desc: "Mr. Pinsky says it needs watering." },
+        { id: "none", icon: "🌱", name: "Just grass", price: 0, swatch: "repeating-linear-gradient(100deg, #6DBA5A 0 4px, #86CC6E 4px 8px)", desc: "Mr. Pinsky says it needs watering." },
         { id: "flamingo", icon: "🦩", name: "A plastic flamingo", price: 20, set: "pink", desc: "Classy. Timeless. Pink." },
         { id: "gnomes", icon: "🧙", name: "Three garden gnomes", price: 75, set: "bubbe", desc: "They watch the street. They know things." },
         { id: "tulips", icon: "🌷", name: "A tulip bed", price: 110, desc: "Red, yellow and pink, all in a row." },
