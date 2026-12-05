@@ -22,3 +22,10 @@ Each fix landed on main on its own; every commit message says whether the GAME o
 - The "home 2.18 m in a batch" seen once came back 1.13 m in every later run (alone, in the same batch order, and after the
   garage-face check was limited to the foot camera); not seen again.
 - The camera hand-over on walking out of rooms ("camera moved … m") belongs to ci/talkcam.
+- **Not started** (the coordinator's earlier asks reached this session hours late, after "finish and stop"):
+  `roomuse` (walk-off camera glide — likely the same family as `home`; the clip glide here may already help),
+  `lanes` (50 draws vs 45 — find what was added since ci/nightlight's 44),
+  `seasons` (decorated Lakewood 129.7k vs 115k + car) — probably the same cause as `places`: the town e-bikes' 5.5k far
+  copies down the street + the house fronts' +19k static; re-run it on main after 0e4b7b6 before digging,
+  `qafriends` (guest hops out of a friend's car while moving → the car moves 4.0 m in one frame; cardoors' passenger door
+  is the suspect).
