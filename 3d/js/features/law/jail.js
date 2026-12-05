@@ -18,6 +18,7 @@ import { wallet } from "../../core/save.js";
 import { SKINS } from "../../car.js";
 import { glyph, rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
@@ -363,15 +364,15 @@ function cellMenuHtml() {
         <div class="law-grid">
             <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : "🏃 Escape"}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : "pick the lock — one shot"}</small></span></button>
             <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "can't make bail 😬"}</small></span></button>
-            <button class="btn teal" id="lawLawyer"><span class="lbl">🤵 Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
+            <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
             <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>face the judge</small></span></button>
         </div>
         <p class="fine2" id="lawCourtT">⚖️ Court is called in ${Math.ceil(st.courtT)}s</p>
-        ${st.crew ? `<p class="fine2" id="lawCrew">${st.crew.line}</p><div class="law-emotes">${CELL_EMOTES.map(i => `<button class="btn alt law-em" data-em="${i}">${["👋", "👉", "✋", "🙌", "💃", "🤦", "🥂", "👏"][i]}</button>`).join("")}</div>` : ""}`;
+        ${st.crew ? `<p class="fine2" id="lawCrew">${st.crew.line}</p><div class="law-emotes" data-noicon>${CELL_EMOTES.map(i => `<button class="btn alt law-em" data-em="${i}">${["👋", "👉", "✋", "🙌", "💃", "🤦", "🥂", "👏"][i]}</button>`).join("")}</div>` : ""}`;
 }
 function showCellMenu(focusId) {
     st.phase = "cell";
-    const card = H.showScreen(cellMenuHtml(), [], { focus: focusId || "lawEsc" });
+    const card = H.showScreen(cellMenuHtml(), [], { focus: focusId || "lawEsc", cls: "icons" });      // ("icons": drawn icons for the buttons' emoji — ci/cardui2)
     const on = (id, fn) => { const b = card.querySelector("#" + id); if (b) b.addEventListener("click", fn); };
     on("lawEsc", tryEscape);
     on("lawBail", tryBail);

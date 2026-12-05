@@ -107,6 +107,16 @@ body.tv #hsCap { font-size: 30px; padding: 14px 28px; } body.tv #hsCap b { font-
 .card.hs-card .menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .card.hs-card .menu .btn { width: auto; padding: 9px 16px; font-size: 16px; }
 .card.hs-card .menu .btn:first-child { flex-basis: 100%; font-size: 18px; padding: 11px 16px; }
+/* ci/cardui2: the pay a counting gold coin chip, drawn stars that pop in, the joke quote only where there's room */
+.hs-res .row.tot { align-items: center; }
+.hs-res .hs-pay { display: inline-flex; align-items: center; gap: 6px; padding: 3px 13px 3px 8px; border-radius: 999px; background: #FFF3C4; color: #5C4300 !important; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
+.hs-res .hs-pay .ic { width: 24px; height: 24px; } .hs-res .hs-pay.bump { animation: hsBump .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes hsBump { 40% { transform: scale(1.14); } }
+.hs-res .stars { display: flex; justify-content: center; gap: 3px; }
+.hs-res .stars i { display: inline-flex; animation: hsStar .25s cubic-bezier(.2, .8, .2, 1) both; } .hs-res .stars .ic { width: 28px; height: 28px; }
+@keyframes hsStar { from { opacity: 0; transform: scale(.4); } }
+@media (max-height: 460px), (max-width: 560px) { .hs-res .quote { display: none; } .hs-res .stars .ic { width: 22px; height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .hs-res .stars i, .hs-res .hs-pay.bump { animation: none; } }
 body.tv .hs-res .top { font-size: 50px; } body.tv .hs-res .nm { font-size: 22px; } body.tv .hs-res .row { font-size: 22px; } body.tv .hs-res .row.tot { font-size: 28px; }
 body.tv .hs-res .quote { font-size: 24px; } body.tv .hs-res .why { font-size: 20px; } body.tv .hs-res .chz { font-size: 20px; } body.tv .hs-res .stars { font-size: 36px; }
 @media (max-height: 520px) { .card.hs-card { padding: 10px 14px 12px; } .hs-res .top { font-size: 26px; } .hs-res .rows { margin: 6px auto 2px; } .hs-res .row { font-size: 13.5px; padding: 1px 4px; } .hs-res .quote { font-size: 14px; margin: 5px 0 4px; padding: 6px 10px; } .card.hs-card .menu { margin-top: 6px; } }
