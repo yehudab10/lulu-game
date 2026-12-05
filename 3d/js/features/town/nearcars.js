@@ -8,7 +8,10 @@
 //     (parked.js: bumped / walked up to — a real object of the same build then) or gone. A car within the radius but
 //     behind the camera is hidden in the far build and not drawn — nothing of it can be seen.
 //   • the glass / paint / lamp look follows the sky: CAR_U from the hemisphere light + the fog, every frame.
-//   • LOW never draws it (the far build is LOW's look); `?parkednear=0` turns it off everywhere.
+//   • HERO (ci/worldlook3): the ≤ HERO.cap nearest within HERO.d m — the cars she actually walks past — are drawn by a
+//     second InstancedMesh of the finer build (carshape.js › nearSoup(s, true): 16-sided wheels with a rounded tyre,
+//     the 8-point body ring; ≈ 1250 triangles). +1 draw call, ≤ 6 × ~550 triangles over the near build.
+//   • LOW never draws it (the far build is LOW's look); `?parkednear=0` turns it off everywhere; `?herocars=0` the hero.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { hideTagged } from "./kit.js";
@@ -17,8 +20,9 @@ import { toLocal } from "./plan.js";
 import { nearCarsMesh, setShapeAt, CAR_U } from "./carshape.js";
 
 const CAP = 64;                       // (instances: the most near cars a view holds is ~25)
+export const HERO = { on: typeof location === "undefined" || new URLSearchParams(location.search).get("herocars") !== "0", d: 12, cap: 6 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _y = new THREE.Vector3(0, 1, 0);
-const _l = {}, _f = {}, _fw = new THREE.Vector3();
+const _l = {}, _f = {}, _fw = new THREE.Vector3(), _hc = [];
 
 const frameNo = () => (ctx.renderer && ctx.renderer.info ? ctx.renderer.info.render.frame : 0);
 const tierOk = () => NEAR_CAR.on && !(ctx.gfx && ctx.gfx.tier === "low");
@@ -41,6 +45,14 @@ export function setupNearCars(T) {
     //  build this hid shows again. Counted in drawn frames, not wall time: a slow frame isn't "left the town")
     mesh.onBeforeRender = () => { if (frameNo() - N.f > 20) { mesh.count = 0; release(N); } };
     T.root.add(mesh);
+    if (HERO.on) {
+        const hero = nearCarsMesh(HERO.cap, true);
+        hero.frustumCulled = false; hero.castShadow = false; hero.receiveShadow = true;
+        hero.name = "town:nearcars:hero";
+        hero.onBeforeRender = () => { if (frameNo() - N.f > 20) { hero.count = 0; mesh.count = 0; release(N); } };
+        T.root.add(hero);
+        N.hero = hero;
+    }
     T.nearCars = N;
 }
 /** Every far build this module hid shows again. */
@@ -65,8 +77,9 @@ export function skyUniforms() {
 export function tickNearCars(T) {
     const N = T && T.nearCars;
     if (!N) return;
-    const mesh = N.mesh;
+    const mesh = N.mesh, hero = N.hero;
     mesh.count = 0;
+    if (hero) hero.count = 0;
     if (!tierOk()) { release(N); return; }
     N.f = frameNo();
     skyUniforms();
@@ -75,8 +88,9 @@ export function tickNearCars(T) {
     cam.getWorldDirection(_fw);
     toLocal(cam.position.x + _fw.x, cam.position.z + _fw.z, _f);
     const fx = _f.x - _l.x, fz = _f.z - _l.z, fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;
-    const R = NEAR_CAR.d, R2 = R * R, OUT2 = (R + 2) * (R + 2);
+    const R = NEAR_CAR.d, R2 = R * R, OUT2 = (R + 2) * (R + 2), H2 = HERO.d * HERO.d;
     let n = 0;
+    _hc.length = 0;
     for (const pc of N.list) {
         if (pc.gone || pc.live) { N.mine.delete(pc); continue; }
         const dx = pc.x - _l.x, dz = pc.z - _l.z, d2 = dx * dx + dz * dz;
@@ -89,15 +103,26 @@ export function tickNearCars(T) {
         if (!hiddenNow(pc.tag)) hideTagged(pc.tag, true);
         N.mine.add(pc);
         if (d2 > 64 && dx * ux + dz * uz < -7) continue;     // (wholly behind the camera — a car alongside it still shows its front half)
+        if (hero && d2 <= H2) { pc._d2 = d2; _hc.push(pc); n++; continue; }      // (a hero candidate: sorted below)
         if (mesh.count >= CAP) continue;
         put(mesh, pc);
         n++;
     }
-    if (mesh.count) {
-        mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
-        mesh.geometry.attributes.ishape.needsUpdate = true;
+    if (_hc.length) {
+        // the nearest HERO.cap of them in the finer build, the rest in the near one
+        if (_hc.length > HERO.cap) _hc.sort((a, b) => a._d2 - b._d2);
+        for (let i = 0; i < _hc.length; i++) {
+            if (i < HERO.cap) put(hero, _hc[i]);
+            else if (mesh.count < CAP) put(mesh, _hc[i]);
+        }
+        _hc.length = 0;
+    }
+    for (const m of hero ? [mesh, hero] : [mesh]) if (m.count) {
+        m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+        m.geometry.attributes.ishape.needsUpdate = true;
     }
     N.n = n;
+    N.h = hero ? hero.count : 0;
 }
 function put(mesh, pc) {
     const i = mesh.count++;

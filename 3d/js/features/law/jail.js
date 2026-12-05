@@ -18,6 +18,7 @@ import { wallet } from "../../core/save.js";
 import { SKINS } from "../../car.js";
 import { glyph, rumble, input } from "../../input.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import * as A from "../../audio.js";
 import * as X from "./sfx.js";
 import * as UI from "./ui.js";
@@ -363,15 +364,15 @@ function cellMenuHtml() {
         <div class="law-grid">
             <button class="btn ${locked ? "locked" : ""}" id="lawEsc"><span class="lbl">${locked ? "🔒 Watched" : together ? (st.vote ? "🏃 Waiting…" : "🏃 Break out TOGETHER") : "🏃 Escape"}<small>${locked ? "the guard's onto you" : together ? (st.vote ? `for ${crewNames(here)} to say yes` : "one makes a scene · both pick") : "pick the lock — one shot"}</small></span></button>
             <button class="btn gold ${canBail ? "" : "locked"}" id="lawBail"><span class="lbl">💰 Bail ${j.bail}<small>${canBail ? "out now · still WANTED" : "can't make bail 😬"}</small></span></button>
-            <button class="btn teal" id="lawLawyer"><span class="lbl">🤵 Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
+            <button class="btn teal" id="lawLawyer"><span class="lbl"><span class="ie" data-e="🤵">${icon("user")}<span class="vh">🤵</span></span> Lawyer<small>${j.abba ? "Abba's around! ❤️" : "retain counsel"}</small></span></button>
             <button class="btn blue" id="lawCourtBtn"><span class="lbl">⚖️ Court<small>face the judge</small></span></button>
         </div>
         <p class="fine2" id="lawCourtT">⚖️ Court is called in ${Math.ceil(st.courtT)}s</p>
-        ${st.crew ? `<p class="fine2" id="lawCrew">${st.crew.line}</p><div class="law-emotes">${CELL_EMOTES.map(i => `<button class="btn alt law-em" data-em="${i}">${["👋", "👉", "✋", "🙌", "💃", "🤦", "🥂", "👏"][i]}</button>`).join("")}</div>` : ""}`;
+        ${st.crew ? `<p class="fine2" id="lawCrew">${st.crew.line}</p><div class="law-emotes" data-noicon>${CELL_EMOTES.map(i => `<button class="btn alt law-em" data-em="${i}">${["👋", "👉", "✋", "🙌", "💃", "🤦", "🥂", "👏"][i]}</button>`).join("")}</div>` : ""}`;
 }
 function showCellMenu(focusId) {
     st.phase = "cell";
-    const card = H.showScreen(cellMenuHtml(), [], { focus: focusId || "lawEsc" });
+    const card = H.showScreen(cellMenuHtml(), [], { focus: focusId || "lawEsc", cls: "icons" });      // ("icons": drawn icons for the buttons' emoji — ci/cardui2)
     const on = (id, fn) => { const b = card.querySelector("#" + id); if (b) b.addEventListener("click", fn); };
     on("lawEsc", tryEscape);
     on("lawBail", tryBail);
@@ -442,14 +443,18 @@ on("pause", ({ paused }) => {
 function showLawyers() {
     st.phase = "lawyer";
     const j = st.j, tiers = lawyerTiers(j.abba);
-    const html = `<h2>🤵 Retain a lawyer</h2><p class="fine2"><span class="coin"></span> <b>${wallet.coins.toLocaleString()}</b> coins · fees scale with your charge sheet & strikes</p>`;
-    const btns = tiers.map(t => {
+    // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
+    //  coin chip; the coins she has a pill; the old words stay as hidden text)
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString()}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
+    const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;
-        return { label: `<span class="lbl">${t.name} ${t.free ? "❤️ FREE" : "💰" + fee}<small>${t.tag}</small></span>`,
-            cls: t.free ? "pink" : afford ? "teal" : "locked", action: () => hire(t, fee) };
+        const chip = t.free ? `<span class="lw-fee free">${icon("heart")}FREE</span>` : `<span class="lw-fee">${icon("coin")}${fee}</span>`;
+        return { label: `<span class="lw"><span class="lw-ic">${icon(t.free ? "heart" : "user", { a: t.free ? "#ff4f9a" : TINT[i % TINT.length] })}</span><span class="lw-t"><b>${t.name}</b><small>${t.tag}</small></span>${chip}</span><span class="ic-vh">${t.name} ${t.free ? "❤️ FREE" : "💰" + fee}</span>`,
+            cls: (t.free ? "pink" : afford ? "teal" : "locked") + " lw-btn", action: () => hire(t, fee) };
     });
     btns.push({ label: `‹ Back ${glyph("back")}`, cls: "alt", action: () => showCellMenu("lawLawyer") });
-    H.showScreen(html, btns, { onBack: () => showCellMenu("lawLawyer") });
+    H.showScreen(html, btns, { onBack: () => showCellMenu("lawLawyer"), cls: "law-lawyers" });
 }
 function hire(tier, fee) {
     if (tier.free) { UI.toast(pick(ABBA_RETAIN_LINES), "gold"); X.chime(); goCourt(tier); return; }

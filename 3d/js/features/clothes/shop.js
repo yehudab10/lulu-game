@@ -18,6 +18,7 @@ import { buyClothes } from "../garage/buy.js";
 import * as kit from "../shops/kit.js";
 import { SHOPS, PIECES, LULU, ANIM, pieceById, SLOTS } from "./data.js";
 import { S, current, owns, wear, addOwned, dress, clean } from "./wear.js";
+import { dressClothes } from "./shop-set.js";
 import { changeAnim, mirrorOn, setCurtain, walkPath, lastChange } from "./stage.js";
 import { isLimited, tagOf as limitedTag, buyLimited, hasAccount, refresh as refreshStock } from "./limited.js";
 
@@ -161,6 +162,8 @@ function build(rt) {
     rt.hot({ id: "fitting", x: FIT.x, z: fz + 0.75, r: 1.1, label: "🚪 The fitting room", action: () => fittingRoom(rt) });
     rt.hot({ id: "wall", x: -4.2, z: -1.3, r: 1.0, label: R.wall2.label, action: () => rt.bubble(pick(R.wall2.lines), rt.lulu.obj, 3.4) });
     useThings(rt, box, cyl, col, M, R);
+    // 🏛️ set-dressed (ci/roomdress): damask + wainscot, wall shelves, a print, a window, pendants, a rug — shop-set.js
+    try { dressClothes(rt, R); } catch (e) { console.error("[clothes] dress", e); }
     rt.every(9, 15, () => { const s = rt.byId.clerk; if (s && !rt.busy) rt.bubble(pick(R.look), s.p.obj, 2.4); });
     setTimeout(() => { if (!rt.disposed) rt.bubble(HELLO(), clerk.p.obj, 3.2); }, 700);
     // (ci/shops3 — the shop kit: the bell on the door; tick: the clerk follows her, a word as she heads out)

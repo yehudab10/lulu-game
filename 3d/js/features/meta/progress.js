@@ -12,6 +12,7 @@
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { shared, wallet, flushShared } from "../../core/save.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import { input } from "../../input.js";
 import { now, PX_PER_M, fmt, note, chime, tone, distStr } from "./util.js";
 
@@ -261,13 +262,17 @@ export function metaHudBox() {
     if (!box) { box = document.createElement("div"); box.id = "metaTutBox"; document.getElementById("hud").appendChild(box); }
     return box;
 }
-function showStreak(streak, pay) {
+export function showStreak(streak, pay) {
     const slot = input.device === "touch" ? metaHudBox() : H.hudSlot("center");
     if (streakEl) streakEl.remove();
     streakEl = document.createElement("div");
     streakEl.className = "meta-streak";
-    streakEl.innerHTML = `<b>🔥 Day ${streak} streak! +${pay} <span class="coin"></span></b>` +
-        (streak >= 2 ? `<small>come back tomorrow for more!</small>` : `<small>play again tomorrow to grow it!</small>`);
+    // (ci/cardui2: shown — a flame on a disc, the day big, this week's days as pips, the pay a coin chip; the words stay hidden)
+    const wk = ((streak - 1) % 7) + 1;
+    streakEl.innerHTML = `<span class="ms-fl">${icon("flame")}</span><span class="ms-tx"><b><span class="ic-vh">🔥 </span>Day ${streak}<span class="ic-vh"> streak!</span>`
+        + `<span class="ms-pay"><span class="ic-vh"> +${pay} </span>${icon("coin")}+${pay}</span></b><span class="ms-pips" aria-hidden="true">`
+        + Array.from({ length: 7 }, (_, i) => `<i class="${i < wk ? "on" : ""}${i === wk - 1 ? " now" : ""}"></i>`).join("") + `</span>`
+        + `<small class="ic-vh">${streak >= 2 ? "come back tomorrow for more!" : "play again tomorrow to grow it!"}</small></span>`;
     slot.prepend(streakEl);
     streakUntil = ctx.time + 6.5;   // game time: covers the 3-2-1 and the first seconds of driving
 }

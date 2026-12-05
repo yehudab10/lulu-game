@@ -62,7 +62,7 @@ module.exports = {
     }
     /** The use shot right now, once it has swung round (≤ ~1.5 s): { ok, why }. */
     async function framing() {
-      let last = null;
+      let last = null, settledOnce = false;
       for (let i = 0; i < 30; i++) {
         last = await g(`(() => { const r = ${R}, cam = r.set.camera, C = r.camShot || {}, F = ctx.cam.free, L = r.lulu.obj.position, V = cam.position.constructor;
           if (!C.on) return { on: false };
@@ -78,7 +78,11 @@ module.exports = {
           return { on: true, settled: dw < 0.12, head: +head.toFixed(3), on: true, thing: on, tx: +q.x.toFixed(2), ty: +q.y.toFixed(2), lens, blocked, d: +Math.hypot(cam.position.x - L.x, cam.position.z - L.z).toFixed(2) };
         })()`);
         if (!last.on) break;
-        if (last.settled) break;
+        // (swung round: a few more frames for what fades out of the lens — a person by it, a set piece in the way — to
+        //  finish fading (PEOPLE_FADE k 12, fadeOccluders): read right at the settle, a half-faded eater / reception desk
+        //  counted as "in the lens" / "blocked" one run in two)
+        if (last.settled && settledOnce) break;
+        if (last.settled) { settledOnce = true; await t.frames(8); continue; }
         await t.frames(2);
       }
       if (!last || !last.on) return { ok: false, why: "no use shot" };

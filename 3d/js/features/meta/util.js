@@ -1,6 +1,7 @@
 // features/meta — small shared helpers: the (test-overridable) clock, number
 // formatting, a tiny WebAudio chime/grogger synth, and a toast that works on
 // screens where the driving HUD (and its toasts) is hidden.
+import { iconize } from "../../core/icons.js";
 import { parse } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
@@ -97,6 +98,7 @@ css("meta-toast", `
 @keyframes metaToastIn { from { transform: translateY(-14px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes metaToastOut { to { transform: translateY(-10px); opacity: 0; } }
 body.tv #metaToast .mt { font-size: 26px; padding: 12px 28px; }
+#metaToast .mt .ic { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
 /* the home card sits on the left in landscape: notices go top-right, over the scenery */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
   body.title-mode:not(.meta-open) #metaToast { left: auto; right: max(24px, 3vw); transform: none; width: auto; max-width: 42vw; align-items: flex-end; }
@@ -110,9 +112,11 @@ function pump() {
     if (!toastBox) { toastBox = document.createElement("div"); toastBox.id = "metaToast"; document.body.appendChild(toastBox); }
     const { text, cls, life } = queue.shift();
     const t = document.createElement("div");
-    t.className = "mt " + (cls || "");
+    t.className = "mt ic-dark " + (cls || "");
     t.style.setProperty("--life", life + "s");
-    t.textContent = parse(text).text;                          // (🎬 core/showit.js)
+    // (🎬 core/showit.js; ci/cardui2: the emoji the set knows drawn — white-rimmed on the dark pill —, the emoji kept as hidden text)
+    const esc = String(parse(text).text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    t.innerHTML = iconize(esc);
     toastBox.appendChild(t);
     showing = 1;
     setTimeout(() => { showing = 0; pump(); }, Math.max(700, life * 1000 - 600));

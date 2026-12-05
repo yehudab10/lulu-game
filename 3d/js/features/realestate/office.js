@@ -8,6 +8,7 @@ import { rooms, W, D } from "./rooms.js";
 import { REALTORS, OFFICE, PATTER } from "./data.js";
 import { pickPaged } from "./pager.js";
 import { isStarter } from "./market.js";
+import { dressOffice } from "./office-set.js";
 
 let API = null;                     // index.js: { listings(), valueOf(rec), pitch(rec) → [lines], buy(rec, rt), pin(rec), owns(), townId() }
 export function bindOffice(api) { API = api; }
@@ -81,6 +82,8 @@ function build(rt) {
     B.col("coffee", WA + 1.9, WA + 2.5, bz, bz + 0.6);
     for (let k = 0; k < 3; k++) B.box(0.28, 0.02, 0.2, ["#FFCDD2", "#C8E6C9", "#BBDEFB"][k], WA - 0.7 + k * 0.3, 0.47 + k * 0.021, 0.3);
 
+    // 🏛️ set-dressed (ci/roomdress): wainscot, SOLD photos, a town map, a window, a rug, a yard sign — office-set.js
+    try { dressOffice(rt, { OF, WA, bz, R }); } catch (e) { console.error("[realestate] office dress", e); }
     // the realtor at the desk
     try {
         rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.75, ry: 0 }, { name: R.name, colors: R.colors, pose: {} });
