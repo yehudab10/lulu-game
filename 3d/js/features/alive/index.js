@@ -1,0 +1,166 @@
+// 🎞️ PLACES THAT MOVE (ci/alive; the owner: "Some places can be missing animation prob."). The people half is core —
+// core/idles.js inside every core/people.js Person (weight shift, a look around, idle clips by role, heads that turn).
+// This feature is the rest:
+//   • ROOM LOOPS — a room with nothing moving gets a wall clock on its back wall (the hands on the WORLD clock: a game
+//     hour is ~75 real seconds, so the minute hand visibly creeps) and, under a real ceiling, a slow ceiling fan.
+//     Placed by raycasting the room's own set (the back wall straight behind the middle, the ceiling above it), so they
+//     follow any room's layout; skipped where a room already has its own (a node called *Clock* / *Fan*), and in rooms
+//     other branches own (SKIP). `ctx.alive.loop(rt, "clock" | "fan", { x, y, z, ry })` lets a room place one itself.
+//   • REACTIONS — people near her react when she does something: a honk, a roll / slide / vault, a jump, an item used
+//     (core/idles.js reactNear: the close ones flinch, the rest turn to look, a few clap a roll / shrug at a honk).
+// Off: ?alive=0 (the loops + reactions; ?idle=0 turns the people's idles off).
+import * as THREE from "three";
+import { ctx, on } from "../../core/ctx.js";
+import { current } from "../interiors/engine.js";
+import { hourNow, hourOf, worldClockAt } from "../../core/daytime.js";
+import { reactNear, IDLE } from "../../core/idles.js";
+
+export const ALIVE = {
+    on: !(typeof location !== "undefined" && /[?&]alive=0\b/.test(location.search)),
+    // rooms another branch owns (casino, hotel, the JFK terminal: hooks only) or is rebuilding (the shop rooms: ci/shops3)
+    SKIP: new Set(["casino", "hotel", "terminal", "shopsPizza", "shopsBakery", "storefront", "clothesShop"]),
+    built: [], reacts: 0,
+};
+
+const RAY = new THREE.Raycaster(), O = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3();
+const visible = o => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+/** The first visible surface from (o) along (d) in the room's set (not a person, not her) → { point, n } or null. */
+function cast(rt, o, d, far) {
+    RAY.set(o, d); RAY.far = far;
+    const skip = new Set();
+    if (rt.lulu) rt.lulu.obj.traverse(x => skip.add(x));
+    for (const q of rt.people) q.p.obj.traverse(x => skip.add(x));
+    const meshes = [];
+    rt.set.scene.traverse(x => { if (x.isMesh && !x.isInstancedMesh && !skip.has(x)) meshes.push(x); });
+    const hits = RAY.intersectObjects(meshes, false);
+    for (const h of hits) {
+        if (!visible(h.object) || !h.face) continue;
+        if (h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5) continue;
+        N.copy(h.face.normal).transformDirection(h.object.matrixWorld);
+        return { point: h.point.clone(), n: N.clone() };
+    }
+    return null;
+}
+
+// ── the props (code-built, a few boxes each; materials + geometry freed with the room) ──
+function mat(rt, color, opts = {}) { return rt.set.own(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.6 }, opts))); }
+function geo(rt, g) { return rt.set.own(g); }
+function buildClock(rt) {
+    const g = new THREE.Group();
+    g.name = "AliveClock";
+    const face = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.25, 0.25, 0.035, 28)), mat(rt, "#FBF8EF"));
+    face.rotation.x = Math.PI / 2;
+    const rim = new THREE.Mesh(geo(rt, new THREE.TorusGeometry(0.255, 0.028, 8, 28)), mat(rt, "#3E2C23", { roughness: 0.4, metalness: 0.2 }));
+    rim.position.z = 0.012;
+    g.add(face, rim);
+    const tick = geo(rt, new THREE.BoxGeometry(0.018, 0.045, 0.006)), tm = mat(rt, "#37474F");
+    for (let i = 0; i < 12; i++) {
+        const t = new THREE.Mesh(tick, tm), a = i / 12 * Math.PI * 2;
+        t.position.set(Math.sin(a) * 0.2, Math.cos(a) * 0.2, 0.021); t.rotation.z = -a;
+        g.add(t);
+    }
+    const hand = (len, w, color) => {
+        const b = new THREE.BoxGeometry(w, len, 0.008); b.translate(0, len / 2 - 0.02, 0);
+        const m = new THREE.Mesh(geo(rt, b), mat(rt, color));
+        m.position.z = 0.026; g.add(m); return m;
+    };
+    g.userData.h = hand(0.13, 0.026, "#263238");
+    g.userData.m = hand(0.19, 0.016, "#263238");
+    g.userData.s = hand(0.2, 0.006, "#D32F2F"); g.userData.s.position.z = 0.03;
+    const pin = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10)), mat(rt, "#D32F2F"));
+    pin.rotation.x = Math.PI / 2; pin.position.z = 0.034; g.add(pin);
+    return g;
+}
+function buildFan(rt, drop) {
+    const g = new THREE.Group();
+    g.name = "AliveFan";
+    const metal = mat(rt, "#5D4037", { roughness: 0.45, metalness: 0.3 });
+    const rod = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.02, 0.02, drop, 8)), metal);
+    rod.position.y = drop / 2;
+    const hub = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.11, 0.13, 0.12, 14)), metal);
+    const blades = new THREE.Group();
+    const bg = geo(rt, new THREE.BoxGeometry(0.62, 0.015, 0.13)), bm = mat(rt, "#8D6E63", { roughness: 0.7 });
+    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(bg, bm); b.position.x = 0.38; const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; b.rotation.x = 0.12; arm.add(b); blades.add(arm); }
+    blades.position.y = -0.03;
+    g.add(rod, hub, blades);
+    g.userData.blades = blades;
+    return g;
+}
+
+/** Put a loop in a room: kind "clock" | "fan" at { x, y, z, ry } (the room's set space). → the object */
+function loop(rt, kind, at) {
+    const d = rt.data.alive || (rt.data.alive = { loops: [] });
+    const o = kind === "fan" ? buildFan(rt, at.drop || 0.3) : buildClock(rt);
+    o.position.set(at.x, at.y, at.z);
+    o.rotation.y = at.ry || 0;
+    rt.set.add(o);
+    d.loops.push({ kind, o });
+    return o;
+}
+
+function autoLoops(rt) {
+    if (!ALIVE.on || ALIVE.SKIP.has(rt.def.id) || (rt.data.alive && rt.data.alive.auto)) return;
+    (rt.data.alive || (rt.data.alive = { loops: [] })).auto = true;
+    let hasClock = false, hasFan = false;
+    rt.set.scene.traverse(o => { if (/clock/i.test(o.name)) hasClock = true; if (/fan/i.test(o.name) && !/fanc/i.test(o.name)) hasFan = true; });
+    rt.set.scene.updateMatrixWorld(true);
+    const b = rt.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    const out = [];
+    if (!hasClock) {
+        const w = cast(rt, O.set(cx, 2.25, cz), D.set(0, 0, -1), 14);
+        if (w && w.n.z > 0.7) {
+            const ry = Math.atan2(w.n.x, w.n.z);
+            loop(rt, "clock", { x: w.point.x + w.n.x * 0.025, y: w.point.y, z: w.point.z + w.n.z * 0.025, ry });
+            out.push("clock");
+        }
+    }
+    if (!hasFan) {
+        const c = cast(rt, O.set(cx, 1.7, cz + (b.z1 - b.z0) * 0.12), D.set(0, 1, 0), 5);
+        if (c && c.n.y < -0.7 && c.point.y >= 3.0) {
+            loop(rt, "fan", { x: c.point.x, y: c.point.y - 0.32, z: c.point.z, drop: 0.32 });
+            out.push("fan");
+        }
+    }
+    if (out.length) ALIVE.built.push(rt.def.id + ":" + out.join("+"));
+    if (ALIVE.built.length > 40) ALIVE.built.shift();
+}
+
+/** Every frame inside a room (interiors engine): the clock's hands on the world clock, the fan's blades. */
+function tick(rt, dt) {
+    const d = rt.data.alive;
+    if (!d || !d.loops.length) return;
+    let h = null;
+    for (const L of d.loops) {
+        if (L.kind === "fan") { L.o.userData.blades.rotation.y += dt * 3.2; continue; }
+        if (h == null) { h = hourNow(); if (h == null) h = hourOf(worldClockAt(Date.now())); }
+        const u = L.o.userData, mins = (h % 1) * 60;
+        u.h.rotation.z = -((h % 12) / 12) * Math.PI * 2;
+        u.m.rotation.z = -(mins / 60) * Math.PI * 2;
+        // (the red hand ticks real seconds, like any wall clock — calm, and always something moving)
+        u.s.rotation.z = -(Math.floor(Date.now() / 1000) % 60) / 60 * Math.PI * 2;
+    }
+}
+
+on("interior:enter", () => { const rt = current(); if (rt) { try { autoLoops(rt); } catch (e) { console.error("[alive] loops", e); } } });
+
+// ── reactions: people near her react to what she does ──
+function herPos() {
+    const rt = current();
+    if (rt && rt.lulu && ctx.state === "interior") return rt.lulu.worldXZ ? rt.lulu.obj.getWorldPosition(O) : null;
+    if (ctx.foot && ctx.foot.active && ctx.foot.pos) return ctx.foot.pos;
+    return ctx.car && ctx.car.pos || null;
+}
+function react(kind) {
+    if (!ALIVE.on || !IDLE.on) return 0;
+    const p = herPos();
+    if (!p) return 0;
+    const n = reactNear(kind, p.x, p.z);
+    ALIVE.reacts += n;
+    return n;
+}
+on("honk", e => { if (!e || !e.selfDrive) react("honk"); });
+on("moves:move", e => { if (e && (e.id === "roll" || e.id === "slide" || e.id === "vault")) react("roll"); });
+on("foot:jump", () => react("jump"));
+on("houseitems:use", () => react("item"));
+
+ctx.alive = { ALIVE, loop, tick, react, autoLoops };
