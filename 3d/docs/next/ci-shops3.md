@@ -28,8 +28,8 @@ Tests: `shops3` (new) + `shops` kept green.
 - Batch 1: kit.js + goods.js + the card (DOES / HAS / chips / punch row / TRY button) → makolet, van, pizza, bakery;
   the one-joke storefront walk-ins get the bell + owner hello / goodbye / "just looking?". Batch 2: the clothes shops
   (bell, till, the clerk watches + a word at the door), Where to shop lists the new goods.
-- Hours: weekdays round the clock on purpose (the fast test clock would shut a shop mid-test in 6 other tests); Friday
-  early, Shabbos / Yom Tov closed, Motzei Shabbos back. Night closings: left out.
+- Hours: round the clock, closed only on Shabbos / Yom Tov (party-aware). Weekday / night closings shut shops mid-test
+  (the fast test clock; a party guest's unpinned page on a real Saturday) — left out.
 
 ## Left
 - The Bling Bay + Uncle Refael's lot don't use the kit (big one-time buys: no punch card / special makes sense there;

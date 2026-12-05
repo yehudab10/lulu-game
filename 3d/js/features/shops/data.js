@@ -211,13 +211,13 @@ export const KIT = {
     special: { pcts: [20, 25, 30], max: 3 },          // today's special: % off, this many a day at that price (then the usual price)
     rare: { days: 2, max: 1 },                       // the weekly rare good: on 2 days a week, 1 a day, then SOLD OUT
     punch: { n: 6, cap: 30 },                        // 5 paid buys → the 6th free (a good costing ≤ cap)
-    // opening hours (storefronts/hours.js format: "D-D h-h"; 0 = Sun): open round the clock on weekdays (the test clock runs
-    // fast — a night closing would shut a shop mid-test), early on Friday, closed Shabbos / Yom Tov, back on Motzei Shabbos
+    // opening hours (storefronts/hours.js format: "D-D h-h"; 0 = Sun): round the clock — closed only on Shabbos / Yom Tov (the
+    // calendar the party shares, hours.js › holyNow). A weekday / night closing shut shops mid-test (the fast clock, unpinned pages)
     hours: {
-        makolet: { lakewood: "0-4 0-24; 5 0-14; 6 20-24", midwood: "0-5 0-24; 6 20-24" },
-        black: { all: "0-5 0-24; 6 21-24" },
-        pizza: { all: "0-4 0-24; 5 0-14; 6 20-24" },
-        bakery: { all: "0-4 0-24; 5 0-15; 6 20-24" },
+        makolet: { all: "0-6 0-24" },
+        black: { all: "0-6 0-24" },
+        pizza: { all: "0-6 0-24" },
+        bakery: { all: "0-6 0-24" },
     },
     keeper: {
         any: {

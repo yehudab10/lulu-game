@@ -2413,7 +2413,7 @@ till, the clerk watching). The day's stock: `special(place, ids)` = one good at 
 place (`seasons/calendar.js` now — tests pin it; friends see the same), `KIT.special.max` a day at that price; the weekly
 RARE good (`rareOn(place)`: 2 days a week by a hash of the week, 1 a day, then SOLD OUT); a PUNCH CARD per place (`store
 ("shops3").punch`: 5 paid buys → the next good ≤ `KIT.punch.cap` is free — goods, never coins); hours (`KIT.hours`,
-storefronts/hours.js: round the clock on weekdays, Friday early, Shabbos / Yom Tov closed → the ✋ says CLOSED); `bell()` /
+storefronts/hours.js: round the clock, Shabbos / Yom Tov closed — the party's shared day → the ✋ says CLOSED); `bell()` /
 `till()`; the keeper (`react(person, place, ev, say, lines)` — a line + a GESTURE for enter / buy / free / poor / special /
 sold / bye / nothing; `watch()` turns him to her). `goodsTiles(place, opts)` makes the one buy card's tiles (card.js now
 takes a price FUNCTION, `was` (struck through), `chip`, `does` / `has` / `joke`, `try` → one 🎧 Try button, `onPoor`,

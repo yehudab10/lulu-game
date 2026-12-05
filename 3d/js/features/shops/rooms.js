@@ -109,8 +109,8 @@ function build(rt, kind) {
         // (the menu stands on the counter now — goods.js, below)
     } else {
         // the glass display case of challahs + rugelach
-        box(2.2, 0.6, 0.7, M("#BFE3F2", { transparent: true, opacity: 0.45, roughness: 0.1 }), cx + 1.4, 1.38, cz);
-        for (let i = 0; i < 4; i++) { const ch = cyl(0.11, 0.11, 0.5, M("#C68B3E"), cx + 0.6 + i * 0.5, 1.2, cz, 8); ch.rotation.z = Math.PI / 2; }
+        box(2.1, 0.6, 0.7, M("#BFE3F2", { transparent: true, opacity: 0.45, roughness: 0.1 }), cx + 1.72, 1.38, cz);
+        for (let i = 0; i < 4; i++) { const ch = cyl(0.11, 0.11, 0.5, M("#C68B3E"), cx + 0.95 + i * 0.5, 1.2, cz, 8); ch.rotation.z = Math.PI / 2; }
         for (let i = 0; i < 6; i++) box(0.12, 0.08, 0.12, M("#8D5524"), cx - 1.6 + (i % 3) * 0.2, 1.12, cz - 0.15 + Math.floor(i / 3) * 0.25);
         box(1.6, 1.8, 0.5, M("#8D6E63"), -4.0, 0.9, -D / 2 + 0.4);   // bread racks
         col("racks", -5, -3.1, -D / 2, -D / 2 + 0.8);
@@ -136,14 +136,18 @@ function build(rt, kind) {
     rt.person("eater", R.eater.key, { x: -3.4 + 0.85, z: 1.2 + 0.15, ry: -Math.PI / 2 }, { name: R.eater.name, colors: R.eater.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.05 });
     const LINE = pool(R.lineLines), EATER = pool(R.eaterLines), SERVER = pool(R.serverLines);
     // 🧺 the menu ON the counter (ci/shops3): every good today with its tag; each its own ✋ → the card on it
-    const ids = kit.stockToday(kind), gap = 0.62, gx0 = kind === "pizza" ? cx - 0.1 : cx - 1.25;
+    // (one good right in front of the server — the one she faces when she faces him; the rest to his left, at most one to
+    //  his right: the bakery's glass case starts there)
+    const ids = kit.stockToday(kind), n = ids.length, gap = kind === "pizza" ? 0.62 : 0.5, sx = cx - 0.2, m = Math.max(0, n - 2);
+    const gx0 = sx - (m - (n - 1) / 2) * gap;
     const goods = shelf({ ids, place: kind, gap });
     goods.group.position.set(gx0, 1.09, cz + 0.12);
     rt.add(goods.group);
     rt.data.goods = goods; rt.data.bought = 0;
     rt.own({ dispose: () => goods.dispose() });
-    ids.forEach((id, i) => {
-        const gd = kit.goodOf(id), x = gx0 + (i - (ids.length - 1) / 2) * gap;
+    // (the hot in front of the server first: the room's "who's behind the counter" checks find that one)
+    [m, ...ids.map((_, i) => i).filter(i => i !== m)].forEach(i => {
+        const id = ids[i], gd = kit.goodOf(id), x = gx0 + (i - (n - 1) / 2) * gap;
         rt.hot({ id: i === 0 ? "counter" : "good:" + id, x, z: cz + 0.95, who: "server", r: 0.6,
             label: () => { const o = kit.offer(kind, gd); return o.sold ? `${gd.icon} ${gd.name} — sold out` : gd.def && gd.def.heal && ctx.G && ctx.G.shopsSnack ? `${gd.icon} ${gd.name} — you're full` : `${gd.icon} ${gd.name} · ${o.price ? o.price + " 💰" : "FREE"}${o.special ? " ⭐" : ""}`; },
             action: () => openMenu(rt, R, kind, id) });

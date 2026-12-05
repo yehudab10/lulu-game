@@ -5,8 +5,8 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
 
 - 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
   stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
-  a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), opening hours (closed on
-  Shabbos), a door bell and a till, and a shopkeeper who looks at you, reacts when you buy, and has something to say if
+  a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), closed on
+  Shabbos, a door bell and a till, and a shopkeeper who looks at you, reacts when you buy, and has something to say if
   you walk out with nothing. New: coffee (faster on foot), garlic knots / babka (hearts come back), the van's hoodie
   (cops notice you slower). Every little walk-in shop got the bell + a shopkeeper who says hi and goodbye too.
 
