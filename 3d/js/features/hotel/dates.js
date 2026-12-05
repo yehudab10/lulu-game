@@ -48,7 +48,22 @@ export function buildDates(rt, npc, PIT) {
     D.cart = cart; D.bellLeg = 0;
 }
 
-function sayAt(rt, who, line) { if (line) rt.bubble(line, who.p.obj, 2.4, { size: 0.85 }); }
+// (sat in the lounge she's WATCHING: the lines she overhears come up a little bigger)
+function sayAt(rt, who, line) { if (line) rt.bubble(line, who.p.obj, 2.4, { size: rt.data.watching ? 1.0 : 0.85 }); }
+
+/** 👀 PEOPLE-WATCHING: sat on a banquette / a bar stool, the camera turns — gently, and only while the player leaves the
+ *  look alone (the engine's rt.focusAt) — to the table whose couple just did something, and stays on it until the next
+ *  beat elsewhere. Standing up hands the camera straight back. */
+function watchTick(rt, dt) {
+    const D = rt.data, sit = D.sitting, on = !!(sit && /^(bq|stool)/.test(sit.id || "") && !D.inRoom && !D.atPool);
+    if (!on) { if (D.watching) { D.watching = false; if (rt.focusAt === D.watchAt) rt.focusAt = null; } return; }
+    const last = D.lastBeat, d = last && D.couples[last.k];
+    const t = d ? d.t : CAST.tables[0];
+    const W = D.watchAt || (D.watchAt = new THREE.Vector3(t.x, 0, t.z));
+    W.x += (t.x - W.x) * Math.min(1, dt * 1.5); W.z += (t.z - W.z) * Math.min(1, dt * 1.5); W.y = (D.pitY || -0.6) + 1.0;
+    if (!D.watching) { D.watching = true; W.set(t.x, W.y, t.z); }
+    if (!rt.active && !rt.focusAt) rt.focusAt = W;
+}
 
 /** One beat of couple d's stage script. */
 function beat(rt, d) {
@@ -87,6 +102,7 @@ export function datesTick(rt, dt) {
     const D = rt.data;
     if (!D.couples) return;
     D.pitY = D.pitY != null ? D.pitY : -0.6;
+    watchTick(rt, dt);
     for (const d of D.couples) {
         rt.moment("date" + d.k, CAST.beat[0] + d.k * 0.3, CAST.beat[1] + d.k * 0.3, dt, () => beat(rt, d));
         for (const p of [d.him, d.her]) {

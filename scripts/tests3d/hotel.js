@@ -102,9 +102,14 @@ module.exports = {
     const sat = await g(`(() => { const r = __interiors.room, u = (r.data.usables || []).find(u => u.id === "bqFL"); if (!u) return "no seat"; ctx.usables.use(r, u); return !!r.data.sitting; })()`);
     t.check(`a banquette is a seat: she sits (${sat})`, sat === true);
     await t.frames(40);
+    // 👀 people-watching: sat down, the camera turns to the couples' tables (rt.focusAt), and lets go when she stands
+    const watch = await g(`(() => { const r = __interiors.room; return { on: !!r.data.watching, at: !!r.focusAt && r.focusAt === r.data.watchAt }; })()`);
+    t.check(`sat in the lounge she's people-watching: the camera turns to a couple's table`, watch.on && watch.at, JSON.stringify(watch));
     await t.shot("lobby-lounge");
     await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
     await t.frames(10);
+    const unwatch = await g(`(() => { const r = __interiors.room; return !r.data.watching && !r.focusAt; })()`);
+    t.check(`standing up hands the camera back`, unwatch === true);
 
     // ── 🛏️ a stay: check in at the desk (paid), up the tube to her room, the robe, room service, sleep till morning ──
     await g(`(ctx.hotel.debug.SAVE.stay = null, ctx.hotel.debug.SAVE.comps.length = 0, true)`);
