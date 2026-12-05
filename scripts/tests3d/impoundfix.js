@@ -114,7 +114,9 @@ module.exports = {
       await t.until(`!!${DU}.BR.run && !${DU}.BR.run.sq`, "…and she's in (≈ 1 s)", 6000);
       const camY = await g(`ctx.camera.position.y`);
       await t.frames(30);
-      t.check(`inside: the camera rises over the fence — the whole lot in view (${(+camY).toFixed(1)} m up)`, (await g(`ctx.camera.position.y`)) > 6);
+      // (2cfcb70c: inside, the camera is foot's own follow camera on her — it no longer rises over the fence)
+      const camD = await g(`(() => { const c = ctx.camera.position, F = ctx.foot.debug.F; return Math.hypot(c.x - F.pos.x, c.z - F.pos.z); })()`);
+      t.check(`inside: the camera follows her, close behind (${(+camY).toFixed(1)} m up, ${(+camD).toFixed(1)} m away)`, camD < 14 && (await g(`ctx.camera.position.y`)) > 1);
       t.check("…she starts somewhere nobody's looking, with a moment to get her bearings", await g(`${D}.BR.run.grace > 0 || ${D}.BR.meter === 0`));
       // the lights are drawn where they look: a point inside each drawn fan (2 m along it) is seen by that light
       const fanOk = await g(`(() => { const B = ${D}.BR, A = ${D}.brk, out = {}; for (const [k, o, who] of [["guard", B.fanG, "guard"], ["camera", B.fanC, "camera"]]) {
@@ -208,7 +210,9 @@ module.exports = {
       await t.L(`window.__impBot = (() => {
         const ctx = __lulu3d.ctx, D = ctx.impound.debug, B = D.BR, A = D.brk, R = B.run;
         const st = window.__impBotS || (window.__impBotS = { i: 0, wait: 0 });
-        if (!R) { const e = D.log.filter(e => e.ev === "breakin" && e.phase === "end").slice(-1)[0]; return { done: true, how: e && e.why }; }
+        if (!R) { const L = D.log.filter(e => e.ev === "breakin"), i = L.map(e => e.phase).lastIndexOf("end"), e = L[i];
+          // (since b4285366 a drive-out ends with why = HOW she got the car — "breakin" — not "clean": a getaway is the "clean" event just before the end)
+          return { done: true, how: i > 0 && L[i - 1].phase === "clean" ? "clean" : (e && e.why) }; }
         if (R.sq) return { x: 0, y: 0 };
         const b0 = A.bays()[0], cl = A.local(b0.x, b0.z), me = A.local(R.x, R.z);
         const side = cl.u < 0 ? -1 : 1, lane = Math.max(-5.2, Math.min(5.2, cl.u + side * 2.7));

@@ -56,6 +56,11 @@ async function body(t, pages) {
 
   // A: someone waves for her ride; B parks beside A
   await g(`(L3.setState("playing"), ctx.car.vx = ctx.car.vz = 0, true)`);
+  // (on a street with houses, as when someone waves in play: at the town's entrance the nearest door can be farther than
+  //  a waving person is kept — earn/rides.js R.lose)
+  await g(`(() => { const D = ctx.homes.doors(); if (!D.length) return false; const d = D[Math.floor(D.length / 2)], rd = ctx.world.road, n = rd.nearest(d.ap.x, d.ap.z, ctx.car.s, {}), p = rd.point(n.s - 40, Math.sign(n.d) * 1.6, {});
+    ctx.car.place(p.x, p.z, p.h); ctx.car.s = n.s - 40; ctx.car.d = Math.sign(n.d) * 1.6; ctx.car.vx = ctx.car.vz = 0; return true; })()`);
+  await A.frames(10);
   let ok = false;
   for (let k = 0; k < 20 && !ok; k++) { ok = await g(`ctx.earnRides.debug.spawn(true)`); if (!ok) await A.frames(15); }
   const w = await g(`ctx.earnRides.waiting`);

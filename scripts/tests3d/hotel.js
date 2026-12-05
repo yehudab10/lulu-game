@@ -8,12 +8,13 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "hotel",
   viewport: { width: 844, height: 390 },
-  query: "&enable=airport,foot",
+  query: "&enable=airport,foot,atmos",
   async run(t) {
     const g = t.game;
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await W.install(t);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
+    await g(`(ctx.atmos && ctx.atmos.debug ? (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)) : 0, true)`);      // (a clear noon for the pictures; night at the end)
     await W.pause(t, false);        // (the test moves her into the landside: a declared teleport)
     if (!await t.until(`!!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) return;
     const E = await g(`ctx.airport.planned.s`);
@@ -139,6 +140,19 @@ module.exports = {
     await t.click(/pancakes/i); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/pancakes/i);      // (the first tap finishes the typing)
     await t.until(`!!(__interiors.room.data.manny && __interiors.room.data.manny.p.obj.visible)`, "Manny wheels it in", 20000);
     t.check("📞 room service: Manny brings it", await g(`ctx.hotel.stay().rs === 1`));
+    // …the cart really rolls in with the pancake stack, the dome comes off, and she eats (the stack gets smaller)
+    await t.frames(150);
+    const svc = await g(`(() => { const D = __interiors.room.data, C = D.svc; if (!C) return { none: true }; const f = C.food[D.svcDish]; return { cart: C.g.visible, rolled: D.svcRoll, dome: C.dome.visible, bites: D.svcBites, left: (f.userData.layers || []).filter(l => l.visible).length }; })()`);
+    t.check(`…the cart rolls in, the dome comes off, she eats: the stack gets smaller (${JSON.stringify(svc)})`, svc.cart && svc.rolled >= 1 && !svc.dome && svc.bites >= 1 && svc.left < 5, JSON.stringify(svc));
+    await t.shot("room-service");
+    // 🛏️ lying on the bed: a framed camera (low 3/4 toward the window), she's solid
+    const bed = await g(`(() => { const r = __interiors.room, u = (r.data.usables || []).find(u => u.id === "roomBed"); if (!u) return "no bed"; ctx.usables.use(r, u); return !!r.data.sitting; })()`);
+    await t.frames(60);
+    const bedCam = await g(`(() => { const r = __interiors.room, c = r.set.camera.position, o = r.lulu.obj.position; return { on: r.data.lieK > 0.5, d: +Math.hypot(c.x - o.x, c.z - o.z).toFixed(2), y: +(c.y - o.y).toFixed(2) }; })()`);
+    t.check(`she lies on the bed (${bed}); she's really lying (tipped back onto the mattress), the camera stands back (${JSON.stringify(bedCam)})`, bed === true && bedCam.on && bedCam.d > 1.4 && bedCam.y < 3.2, JSON.stringify(bedCam));
+    await t.shot("room-bed");
+    await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
+    await t.frames(10);
     // sleep till morning
     await use("sleep");
     await t.until(`__interiors.room.data.morning === true`, "morning", 20000);
@@ -162,6 +176,7 @@ module.exports = {
     await t.frames(10);
     const swim = await g(`(() => { const r = __interiors.room, o = r.lulu.obj.position; return { y: +o.y.toFixed(2), z: +o.z.toFixed(2), swam: !!r.data.swam }; })()`);
     t.check(`🏊 she walks into the pool and swims (y ${swim.y})`, swim.y < -0.5 && swim.swam, JSON.stringify(swim));
+    t.check("…rings spread on the water where she moves", await g(`(__interiors.room.data.rings || []).some(R => R.m.visible)`));
     await t.shot("pool-swim");
     await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < -30); h.action(r, h); return true; })()`);
     await t.until(`!__interiors.room.data.atPool`, "back down", 20000);
@@ -228,6 +243,8 @@ module.exports = {
       await t.frames(6);
       const vl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       t.check(`✋ at the valet stand: ${vl}`, /VALET MY CAR/.test(vl));
+      const vh = await g(`ctx.hotel.debug.valetH()`);
+      t.check(`…the valet is about as tall as she is (${JSON.stringify(vh)})`, !vh || (vh.hp > vh.hl * 0.9 && vh.hp < vh.hl * 1.3), JSON.stringify(vh));
       await t.tap(0); await t.frames(10);
       const lot = await g(`(() => { const c = ctx.foot.debug.F.car.stub; return { at: ctx.hotel.debug.local(c.x, c.z), coins: ctx.hotel.debug.wallet() }; })()`);
       t.check(`…the valet drives her car to the self-park lot (hotel-local ${lot.at.x.toFixed(0)}, ${lot.at.z.toFixed(0)}; 100 → ${lot.coins})`, lot.at.x < -36 && lot.at.z < -28 && lot.coins === 75, JSON.stringify(lot));
@@ -249,5 +266,27 @@ module.exports = {
       await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
     }
     t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
+    // ── 🌙 at night: the glass glows (lit windows), the lobby's great window shows the airfield after dark ──
+    if (await g(`!!(ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time)`)) {
+      await g(`(ctx.atmos.debug.time("night"), ctx.atmos.debug.freeze(true), true)`);
+      const dark = await t.until(`__lulu3d.ctx.atmos.night > 0.5`, "night falls", 30000);
+      if (!dark) console.log("   atmos", JSON.stringify(await g(`(() => { const i = ctx.atmos.info(); return { night: i.night, w: i.w, phase: i.phase, clock: i.clock, mode: i.mode, active: i.active }; })()`)));
+      if (await g(`L3.state === "playing"`)) {
+        await g(`(window.__hcam0 = ctx.states.playing.camera, document.body.classList.add("hotel-shot"), ctx.hotel.debug.LOD.force = "near", ctx.states.playing.camera = () => { const a = ctx.hotel.at(-4, -48), b = ctx.hotel.at(-4, 0); ctx.camera.position.set(a.x, 6, a.z); ctx.camera.lookAt(b.x, 6, b.z); return true; }, true)`);
+        await t.frames(20);
+        t.check("🌙 at night the hotel's glass glows", await g(`ctx.hotel.debug.H.mats.glass.emissiveIntensity > 0.4`));
+        await t.shot("outside-night");
+        await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), ctx.hotel.debug.LOD.force = null, true)`);
+      }
+      await g(`ctx.hotel.enter()`);
+      if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "the lobby at night", 60000)) {
+        await t.frames(40);
+        t.check("🌙 …and the lobby's window shows the airfield at night", await g(`__interiors.room.data.night === true`));
+        await t.shot("lobby-night");
+        await g(`(__interiors.room.leave(), true)`);
+        await t.until(`__lulu3d.state !== "interior"`, "out again", 30000);
+      }
+      await g(`(ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("noon"), true)`);
+    }
   },
 };

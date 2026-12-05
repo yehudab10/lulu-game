@@ -170,10 +170,16 @@ function goAi(dt, c, V) {
     if (rem < 42) v = Math.min(v, Math.max(0, rem * 0.42));
     const gap = laneGap(c);
     if (gap < 26 && rem > 12) v = Math.min(v, Math.max(0, (gap - 6.5) * 0.7));
+    // (stuck behind a car that isn't going anywhere — hers, stopped in the lane, or a parked / broken-down one — for 2 s: pull
+    //  out round it through the other lane for a few seconds, then back in (its lane gap clears as it moves over, so it speeds up by itself). Before, it queued behind her until its 45 s
+    //  give-up and then "arrived" without ever driving up.)
+    if (V.passT > 0) V.passT -= dt;
+    else if (gap < 14 && rem > 14 && c.speed < 1.5) { V.stuckT = (V.stuckT || 0) + dt; if (V.stuckT > 2) { V.passT = 6; V.stuckT = 0; } }
+    else V.stuckT = 0;
     c.speed += clamp(v - c.speed, -10 * dt, 4 * dt);
     c.speed = Math.max(0, c.speed);
     c.s += c.speed * c.dir * dt;
-    const dW = rem < 24 ? g.d : V.laneD;
+    const dW = rem < 24 ? g.d : V.passT > 0 ? V.laneD - c.dir * 3.5 : V.laneD;
     c.dTarget = dW;
     c.d += clamp(dW - c.d, -1.7 * dt, 1.7 * dt);
     if ((rem < 0.8 && c.speed < 0.4) || rem < -2 || V.t > 45) {

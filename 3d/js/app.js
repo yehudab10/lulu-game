@@ -429,6 +429,8 @@ function updateHud(dt) {
     if (tr && tr.blade) { const b = tr.blade(); H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "blade", name: b.street, sub: b.town, frac: null }, dt); }
     else if (tl == null) { H.tripPrio(0); let sg; try { sg = roadSign(car.s); } catch (e) { sg = { kind: "hw", name: "Highway", frac: null }; } H.setSign(sg, dt); }
     else { H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "route", name: tl, frac: tr.progress(), loud: 0 }, dt); }
+    // (a room's plaque — hud.js › roomSign — holds the top band for its few seconds, even over a phone's objective line)
+    if (H.roomSignUp()) H.tripPrio(99);
     let hint = "";
     if (ctx.state === "playing" && !ctx.TEST) {
         // Browsers don't count controller buttons as a "user gesture", so sound
