@@ -71,7 +71,9 @@ module.exports = {
       await g(`(window.__interiors.room.leave(), true)`);
       // (the precinct's sneak-out gag can play on the way out: tap through it)
       for (let i = 0; i < 40 && await st() !== "footRun"; i++) await t.tap(0);
-      await t.until(`__lulu3d.state === "footRun"`, `back out of the ${kind} (footRun)`, 30000);
+      if (!await t.until(`__lulu3d.state === "footRun"`, `back out of the ${kind} (footRun)`, 30000))
+        // (roomperf saw this fail 3 runs of 4 on a loaded machine — a metal-detector line "holding the room": say what the room is doing)
+        console.log("   DIAG held in the room", JSON.stringify(await g(`(() => { const r = window.__interiors && window.__interiors.room; return r ? { id: r.def.id, leaving: r.leaving, leaveT: r.leaveT, busy: r.busy, mode: !!r.mode, lock: !!r.lock, asking: r.asking, dialog: ctx.dialogOpen, state: ctx.state, active: r.active && r.active.who, opts: [...document.querySelectorAll("#dialog .opt")].map(b => b.textContent) } : { room: null, state: ctx.state }; })()`)));
       const d = await g(`(() => { const sp = ctx.civic.spot(${JSON.stringify(kind)}), p = ctx.foot.pos; return sp && p ? +Math.hypot(sp.x - p.x, sp.z - p.z).toFixed(1) : -1; })()`);
       t.check(`…she walks out of the ${kind}'s own door (${d} m from it)`, d >= 0 && d < 7);
       t.check(`…still in town after the ${kind}`, await g(`ctx.town.active`));
