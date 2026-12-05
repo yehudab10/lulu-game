@@ -72,6 +72,12 @@ module.exports = {
     await t.shot("roulette-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
     t.check(`the strip is one slim row at the bottom of a phone held sideways (${fit.top}…${fit.bottom}, ${fit.w} wide)`, fit.top >= 300 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
+    // (the same at 390 × 844 — a phone held upright)
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await t.frames(10);
+    await t.shot("roulette-up");
+    const fitU = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
+    t.check(`upright (390 × 844): the strip sits at the bottom and fits (${fitU.top}…${fitU.bottom}, ${fitU.w} wide)`, fitU.top >= 600 && fitU.bottom <= 844 && fitU.w <= 390, JSON.stringify(fitU));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // a reload with chips on the felt: settled at the next boot
     await t.until(`${RR}.phaseOf(${RR}.now().t) === "bet"`, "bets open", 70 * 1000);

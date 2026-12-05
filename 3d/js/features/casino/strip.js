@@ -26,15 +26,19 @@ css("casino-strip", `
 @media (max-height: 460px) { #screenCard.cz-strip { padding: 4px 8px; gap: 6px; } .cz-pill { font-size: 14px; padding: 3px 8px 3px 4px; } .cz-pill svg { width: 18px; height: 18px; }
   #screenCard.cz-strip .menu .btn { min-height: 36px; padding: 4px 11px; font-size: 14px; } #screenCard.cz-strip .menu .btn.cz-go { min-width: 92px; } }
 body.tv #screenCard.cz-strip .menu .btn { font-size: 22px; min-height: 56px; } body.tv .cz-pill { font-size: 22px; }
-.cz-slip { position: fixed; left: 50%; bottom: 74px; width: min(320px, 82vw); transform: translate(-50%, 0) rotate(-1.5deg); z-index: 40; pointer-events: none;
+.cz-slip { position: fixed; right: max(14px, 3vw); bottom: 74px; width: min(260px, 30vw); transform: rotate(2deg); z-index: 40; pointer-events: none;
   background: #FFFDF2; color: #2B1B2E; font: 600 14px/1.35 var(--font); padding: 12px 14px 16px; box-shadow: 0 6px 18px rgba(0,0,0,.35);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
   animation: czSlip .6s cubic-bezier(.2,.8,.2,1); }
 .cz-slip b { display: block; text-align: center; letter-spacing: .08em; font-size: 12px; border-bottom: 2px dashed #B8A98F; padding-bottom: 6px; margin-bottom: 6px; }
 .cz-slip.out { animation: czSlipOut .3s ease-in forwards; }
-@keyframes czSlip { from { transform: translate(-50%, 60px) rotate(-1.5deg); opacity: 0; } }
-@keyframes czSlipOut { to { transform: translate(-50%, 30px) rotate(-1.5deg); opacity: 0; } }
-@media (max-height: 460px) { .cz-slip { bottom: 56px; font-size: 12.5px; padding: 9px 12px 14px; } }
+@keyframes czSlip { from { transform: translateY(60px) rotate(2deg); opacity: 0; } }
+@keyframes czSlipOut { to { transform: translateY(30px) rotate(2deg); opacity: 0; } }
+@media (max-height: 460px) { .cz-slip { bottom: 56px; font-size: 11.5px; padding: 8px 10px 12px; width: min(220px, 27vw); } }
+/* (an upright phone: the machine fills the width — the slip feeds out under it, just above the strip, and stays short) */
+@media (max-aspect-ratio: 1/1) { .cz-slip { right: auto; left: calc(50% - min(150px, 40vw)); width: min(300px, 80vw); bottom: 128px; } }
+@media (max-width: 520px) { #screenCard.cz-strip { flex-wrap: wrap; justify-content: center; border-radius: 22px; max-width: calc(100vw - 16px); }
+  #screenCard.cz-strip .menu { flex-wrap: wrap; justify-content: center; } }
 `);
 
 /** The badges' HTML (the strip's left side). */

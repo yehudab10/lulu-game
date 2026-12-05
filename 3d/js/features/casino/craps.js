@@ -142,7 +142,7 @@ export async function playCraps(rt) {
       c.puck = new THREE.Mesh(rt.own(new THREE.CircleGeometry(0.12, 28)), rt.own(new THREE.MeshBasicMaterial({ map: c.puckTex, toneMapped: false }))); c.puck.rotation.x = -Math.PI / 2;
       c.puck.position.set(at.x, FELT + 0.004, at.z - 0.42); c.puck.visible = false; rt.add(c.puck); }
     const baseCam = rt.updateCamera;
-    rt.updateCamera = (dt, snap) => (CR.cur === c ? tableCam(rt, at, dt, snap, { y: 2.0, back: 1.35, lookZ: -0.15 }) : baseCam.call(rt, dt, snap));
+    rt.updateCamera = (dt, snap) => (CR.cur === c ? tableCam(rt, at, dt, snap, { y: 2.0, back: 1.6, lookZ: -0.4 }) : baseCam.call(rt, dt, snap));
     c.unset = () => { rt.updateCamera = baseCam; c.kit.drop(); c.chips.drop(); c.puck.removeFromParent(); dropSlip(); };
     show();
     emit("casino:sit", { machine: "craps" });

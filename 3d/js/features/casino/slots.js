@@ -184,7 +184,8 @@ function step(rt, dt) {
 const CP = new THREE.Vector3(), CL = new THREE.Vector3();
 function machineCam(rt, dt, snap) {
     const c = SL.cur, cam = rt.set.camera;
-    CP.set(c.at.x, 1.46, c.at.z + 1.62); CL.set(c.at.x, 1.26, c.at.z + 0.44);
+    const up = window.innerHeight > window.innerWidth;          // (an upright phone: back a little, the screen still fills the width)
+    CP.set(c.at.x, up ? 1.3 : 1.46, c.at.z + (up ? 2.1 : 1.62)); CL.set(c.at.x, up ? 1.2 : 1.26, c.at.z + 0.44);
     const k = snap ? 1 : 1 - Math.exp(-dt * 4);
     cam.position.lerp(CP, k); rt.camLook.lerp(CL, k); cam.lookAt(rt.camLook);
 }

@@ -274,7 +274,7 @@ export async function playRoulette(rt) {
     RL.seat = c;
     RL.chips = chipKit(rt, { x: at.x + 0.95, z: at.z + 0.42 });
     const baseCam = rt.updateCamera;
-    rt.updateCamera = (dt, snap) => (RL.seat === c ? tableCam(rt, { x: at.x - 0.1, z: at.z }, dt, snap, { y: 2.15, back: 1.35, lookZ: -0.05 }) : baseCam.call(rt, dt, snap));
+    rt.updateCamera = (dt, snap) => (RL.seat === c ? tableCam(rt, { x: at.x - 0.15, z: at.z }, dt, snap, { y: 2.1, back: 1.45, lookZ: -0.3, upK: 3.4, upY: 2.2 }) : baseCam.call(rt, dt, snap));
     H.showScreen(stripHtml("rl").replace("</div>", `<span class="cz-pill cz-clock">${icon("clock")}<b>—</b></span></div>`), [
         { label: "◀", cls: "secondary cz-sq", action: () => move(-1) },
         { label: "ON RED", cls: "primary cz-go", id: "rlPlace", action: () => placeBet() },
