@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 import { ctx } from "./ctx.js";
-import { IDLES, IDLE, LIVE as IDLE_LIVE, nextIdle, idleFar, h01 } from "./idles.js";
+import { IDLES, IDLE, LIVE as IDLE_LIVE, ROLE_LOOPS, nextIdle, idleFar, h01 } from "./idles.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -163,6 +163,7 @@ export class Person {
         this.lookTurn = 0;
         this.idleLodT = Math.random() * 0.4; this.idleNear = true;
         this.idleSit = false; this.seenAt = 0; this.inLive = false;
+        this.idleCalm = false;     // true = only the gentlest layer (a shul, the beis medrash — nothing holy as a joke)
     }
 
     /** Turn head + shoulders toward (x, z) for `secs` (parent space; `world` = a world point). */
@@ -247,26 +248,57 @@ export class Person {
                 if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.idleNear = _wv.distanceToSquared(cam.position) < f * f; }
             }
             if (this.idleNear) {
-                const ph = this.phase, sit = this.idleSit;
-                // weight from foot to foot + a slow drift of the shoulders
-                const wsh = Math.sin(this.t * 0.83 + ph);
-                sway += wsh * (sit ? 0.012 : 0.03);
-                turn += Math.sin(this.t * 0.37 + ph * 2) * 0.05;
-                if (!sit) { legL += wsh * 0.035; legR -= wsh * 0.035; }
-                armR += Math.sin(this.t * 1.07 + ph) * 0.04; armL += Math.sin(this.t * 0.93 + ph * 3) * 0.04;
+                const ph = this.phase, sit = this.idleSit, t = this.t, calm = this.idleCalm, role = this.idleRole;
+                if (calm) {
+                    // (a shul / the beis medrash: the gentle layer of before — ci/alive's weight shift + drift only)
+                    const wsh = Math.sin(t * 0.83 + ph);
+                    sway += wsh * (sit ? 0.012 : 0.03);
+                    turn += Math.sin(t * 0.37 + ph * 2) * 0.05;
+                    if (!sit) { legL += wsh * 0.035; legR -= wsh * 0.035; }
+                    armR += Math.sin(t * 1.07 + ph) * 0.04; armL += Math.sin(t * 0.93 + ph * 3) * 0.04;
+                } else {
+                    // 🎞️ (ci/idlelife) the base layer, big enough to read on a phone: weight from foot to foot (two
+                    // slow waves, so it settles on one hip for a while), the chest rising with the breath, the head
+                    // drifting + a small look somewhere new every few seconds, the hands never quite still
+                    const wsh = Math.sin(t * 0.83 + ph) * 0.7 + Math.sin(t * 0.31 + ph * 1.7) * 0.5;
+                    sway += wsh * (sit ? 0.02 : 0.045);
+                    if (!sit) { legL += wsh * 0.055; legR -= wsh * 0.055; }
+                    lean += Math.sin(t * 2.2) * (sit ? 0.025 : 0.018);
+                    if ((this.idleLookT = (this.idleLookT || 0) - dt) <= 0) {
+                        this.idleLookN = (this.idleLookN || 0) + 1;
+                        this.idleLookT = 2.6 + h01(this.idleSeed + ":l" + this.idleLookN) * 3.5;
+                        this.idleLookTo = (h01(this.idleSeed + ":a" + this.idleLookN) - 0.5) * 0.6;
+                    }
+                    this.idleLookAt = (this.idleLookAt || 0) + ((this.idleLookTo || 0) - (this.idleLookAt || 0)) * Math.min(1, dt * 3);
+                    const busyLook = this.gaze && this.gaze.t > 0 ? 0.3 : 1;
+                    turn += (Math.sin(t * 0.29 + ph * 2) * 0.12 + Math.sin(t * 0.71 + ph) * 0.05 + this.idleLookAt) * busyLook * (sit ? 0.7 : 1);
+                    armR += Math.sin(t * 1.07 + ph) * 0.07; armL += Math.sin(t * 0.93 + ph * 3) * 0.07;
+                    // the job's own loop between clips (core/idles.js ROLE_LOOPS): a clerk types, a guard rocks + scans…
+                    const RL = ROLE_LOOPS[role];
+                    if (RL && !opts.talk) {
+                        const g = _g;
+                        g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+                        RL(t, ph, g, sit);
+                        if (g.armR != null) armR = g.armR + (armR - (sit ? -0.5 : s * swing * 0.8));
+                        if (g.armL != null) armL = g.armL + (armL - (sit ? -0.5 : -s * swing * 0.8));
+                        if (g.armRz != null) armRz = g.armRz; if (g.armLz != null) armLz = g.armLz;
+                        lean += g.lean; sway += g.sway; turn += g.turn;
+                    }
+                }
                 if (opts.talk && !sit) {
-                    // hands that talk
+                    // hands that talk (+ a nod now and then on the words that matter)
                     const a = Math.sin(this.t * 3.3 + ph), b = Math.sin(this.t * 2.1 + ph * 2);
                     armR = -0.55 + a * 0.3; armRz = -0.08 + b * 0.22; armL = -0.35 - b * 0.22; armLz = 0.1 - a * 0.12;
+                    if (!calm) lean += Math.max(0, Math.sin(this.t * 2.6 + ph)) * 0.05;
                 }
-                // an idle clip every few seconds (not while talking or gesturing)
-                if (!this.action && !opts.talk) {
+                // an idle clip every few seconds (not while talking or gesturing; nobody asleep)
+                if (!this.action && !opts.talk && role !== "sleep") {
                     if (!this.idleA && (this.idleWait -= dt) <= 0) this.idleClip(nextIdle(this, sit));
                     const A = this.idleA;
                     if (A) {
                         A.t += dt;
                         const k = A.t / A.dur;
-                        if (k >= 1) { this.idleA = null; this.idleWait = 2.5 + h01(this.idleSeed + ":w" + (this.idleN || 0)) * 6; }
+                        if (k >= 1) { this.idleA = null; this.idleWait = (this.idleCalm ? 2.5 : 1.5) + h01(this.idleSeed + ":w" + (this.idleN || 0)) * (this.idleCalm ? 6 : 4); }
                         else {
                             const w = Math.min(1, k / 0.12, (1 - k) / 0.16), g = _g;
                             g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
@@ -283,7 +315,7 @@ export class Person {
             // head + shoulders toward what it's looking at (Lulu walking by, a honk, the one talking)
             let want = 0;
             const LK = this.gaze;
-            if (LK && LK.t > 0) {
+            if (LK && LK.t > 0 && this.idleRole !== "sleep") {
                 LK.t -= dt;
                 let d = Math.atan2(LK.x - this.obj.position.x, LK.z - this.obj.position.z) - this.obj.rotation.y;
                 while (d > Math.PI) d -= Math.PI * 2;
