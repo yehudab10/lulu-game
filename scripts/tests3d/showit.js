@@ -15,6 +15,7 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..", "..");
 const DATE = "2026-12-05";
 
+const BY = {};          // feature → its lines (filled by sourceLines)
 /** Every string literal in 3d/js with a *direction* in it (the lines the game can say). */
 function sourceLines() {
   const out = new Set();
@@ -23,7 +24,7 @@ function sourceLines() {
     if (f.isDirectory()) { if (f.name !== "vendor") walk(p); continue; }
     if (!/\.js$/.test(f.name) || p.includes(path.join("core", "showit.js"))) continue;
     const s = fs.readFileSync(p, "utf8");
-    for (const m of s.matchAll(/(["`'])((?:(?!\1)[^\\\n]|\\.)*?\*[A-Za-z][^*\n]{1,120}?\*(?:(?!\1)[^\\\n]|\\.)*)\1/g)) out.add(m[2]);
+    for (const m of s.matchAll(/(["`'])((?:(?!\1)[^\\\n]|\\.)*?\*[A-Za-z][^*\n]{1,120}?\*(?:(?!\1)[^\\\n]|\\.)*)\1/g)) { out.add(m[2]); const ft = path.relative(path.join(ROOT, "3d", "js", "features"), p).split(path.sep)[0]; (BY[ft] || (BY[ft] = [])).push(m[2]); }
   } };
   walk(path.join(ROOT, "3d", "js", "features"));
   return [...out];
@@ -103,12 +104,17 @@ module.exports = {
     const acting = (who = "ctx.foot.person") => g(`(${who} && ${who}.acting) || null`);
 
     await step("a gesture", async () => {
-            await said("*waves* Shalom, Lakewood!");
+      const f0 = await g(`(() => { const c = ctx.camera.position, p = ctx.foot.pos; return { y: ctx.foot.facing, toCam: Math.atan2(c.x - p.x, c.z - p.z) }; })()`);
+      await said("*waves* Shalom, Lakewood!");
       await t.frames(3);
       const b = await bub(), a = await acting();
       t.check("Lulu's line: the words only, the raw line kept in data-raw", b && b.text === "Shalom, Lakewood!" && b.raw === "*waves* Shalom, Lakewood!", JSON.stringify(b));
       t.check("…and she WAVES (the gesture plays on the animated Lulu)", a === "wave", String(a));
       await t.frames(12); await shot("foot-wave");
+      const f1 = await g(`ctx.foot.facing`);
+      const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+      const behind = Math.abs(wrap(f0.toCam - f0.y)) >= 1.75;
+      t.check("her own line with the camera behind her: a quarter turn toward the lens (the camera itself untouched)", !behind || (Math.abs(wrap(f1 - f0.y)) > 0.5 && Math.abs(wrap(f0.toCam - f1)) < Math.abs(wrap(f0.toCam - f0.y))), JSON.stringify({ f0, f1, behind }));
       await t.frames(40);
       await said("*digs in her bag* …ow. OW. Lego.");
       await t.frames(3);
@@ -123,13 +129,26 @@ module.exports = {
       await t.frames(4);
       const b = await bub();
       const live = await g(`ctx.showit.live()`);
-      t.check("a direction-only line: a drawn \"…\" bubble, never an empty one", b && b.text.trim() === "…" && /si-dots/.test(b.cls), JSON.stringify(b));
+      t.check("a noise-only line: NO bubble — the burst is the line (never an empty one)", !b || !b.shown || /si-gone/.test(b.cls), JSON.stringify(b));
       t.check("…and the sound's burst pops over her (CLICK!)", (await g(`ctx.showit.stats().bursts`)) > s0 && live.some(p => p.word === "CLICK!" && p.x > 0 && p.y > 0), JSON.stringify(live));
       const el = await L(`(() => { const e = document.querySelector(".si-burst.on"); if (!e) return null; const r = e.querySelector("b").getBoundingClientRect(); return { w: r.width, h: r.height, svg: !!e.querySelector("svg polygon") }; })()`);
       t.check("…a drawn starburst (SVG), big enough to read on a phone", el && el.svg && el.w >= 80 && el.h >= 50, JSON.stringify(el));
       await shot("foot-click");
       await t.frames(40);
       t.check("…gone in under a second (0 live: nothing to place while idle)", (await g(`ctx.showit.live().length`)) === 0);
+    });
+
+    await step("a silent action nobody sees", async () => {
+      await t.frames(40);
+      await said("*the eggs survive*", "ctx.foot.pos.clone()");
+      await t.frames(3);
+      const b = await bub();
+      t.check("a direction-only line with no sound and no one to act it: a drawn \"…\" bubble", b && b.shown && b.text.trim() === "…" && /si-dots/.test(b.cls), JSON.stringify(b));
+    });
+
+    await step("seated", async () => {
+      const r = await L(`import("./js/core/people.js").then(m => { const g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 }; m.GESTURES.bow.fn(0.45, 1, g); const before = g.lean; m.seatedGesture(g); const f = { armR: null, armL: null, lean: 0, sway: 0, turn: 0 }; m.GESTURES.flop.fn(0.5, 1, f); const fb = f.lean; m.seatedGesture(f); return { before, after: g.lean, fb, fa: f.lean }; })`);
+      t.check("a seated person's bow / flop stays in the seat (a small lean: no head through the table or the chair back)", r.before > 0.5 && r.after <= 0.22 && r.fb < -0.3 && r.fa >= -0.12, JSON.stringify(r));
     });
 
     await step("a whisper", async () => {
@@ -165,6 +184,23 @@ module.exports = {
       await t.frames(4);
       await g(`(import("./js/hud.js").then(m => m.toast("Bruno: *snore* zzz… five more minutes", "", { prio: 3 })), true)`);
       await t.frames(6);
+    });
+
+    // ── the heaviest features by count: one real line each, said by Lulu on foot ──
+    await step("the big features' own lines", async () => {
+      const VIS = ["wave", "flop", "dig", "hop", "panic", "shrug", "point", "bow", "clap", "dance", "show", "yawn", "laugh", "look", "facepalm", "hug", "eat", "drink"];
+      // (said by Lulu on foot: outside she turns toward the lens for her own line, so the picture shows the gesture whole)
+      for (const ft of ["homes", "usables", "houseitems", "places", "family"]) {
+        const lines = BY[ft] || [];
+        const pick = await L(`import("./js/core/showit.js").then(m => { const V = ${JSON.stringify(VIS)}; return ${JSON.stringify(lines)}.find(l => { const p = m.parse(l); return !p.only && p.dirs.length && V.includes(p.dirs[0].gesture) && !p.dirs.some(d => d.sound) && p.text.length < 60; }) || null; })`);
+        if (!pick) { t.check(`${ft}: a line with a visible gesture (none — skipped)`, true); continue; }
+        await t.frames(50);
+        await said(pick);
+        await t.frames(3);
+        const r = await g(`({ acting: ctx.foot.person.acting, want: ctx.showit.parse(${JSON.stringify(pick)}).dirs[0].gesture })`);
+        t.check(`${ft}: "${pick.slice(0, 50)}" → ${r.want}`, r.acting === r.want, JSON.stringify(r));
+        await t.frames(14); await shot("feat-" + ft);
+      }
     });
 
     // ── a room (a house's canvas bubbles + the people in it) ──

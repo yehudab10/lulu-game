@@ -30,6 +30,7 @@ import { LANES_OURS } from "../../world.js";
 import { input, glyph, addTouchButton, rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import * as L from "./lines.js";
 import { bubble, floater, clearBubbles, showBubbles, updateBubbles, hasBubble } from "./bubbles.js";
 import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
@@ -100,7 +101,10 @@ body.onfoot #touchExtra { left: auto !important; right: max(18px, env(safe-area-
 #tx_foot_exit { width: 84px; height: 64px; font-size: 26px; background: rgba(126, 87, 194, 0.85); }
 .foot-chip { background: var(--glass); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 15px; box-shadow: var(--shadow); white-space: nowrap; }
 .foot-chip small { opacity: .65; font-size: 12px; }
-body.lulu-interior .foot-chip { display: none; }   /* (inside a room it said ON FOOT over the room's own chips — ci/sweep-phone) */
+.foot-goal { display: inline-flex; align-items: center; gap: 6px; background: var(--glass); border-radius: 999px; padding: 5px 13px; font-weight: 700; font-size: 15px;
+  box-shadow: var(--shadow); white-space: nowrap; }
+body.tv .foot-goal { font-size: 22px; padding: 7px 18px; }
+body.lulu-interior .foot-chip, body.lulu-interior .foot-goal { display: none; }   /* (inside a room it said ON FOOT over the room's own chips — ci/sweep-phone) */
 .foot-chase { background: rgba(183, 28, 28, .9); color: #fff; border-radius: 16px; padding: 6px 14px; font-weight: 700; text-align: center; min-width: 230px; box-shadow: var(--shadow); }
 .foot-chase .meter { height: 8px; background: rgba(0,0,0,.35); border-radius: 99px; margin-top: 5px; overflow: hidden; }
 .foot-chase .meter i { display: block; height: 100%; border-radius: 99px; transition: width .1s; }
@@ -1185,6 +1189,15 @@ function updateGetOut(dt) {
     o.rotation.x = 0.28 * Math.sin(clamp(e * 1.4, 0, 1) * Math.PI);          // (she ducks out, then straightens up)
     if (!g.pushed && F.lulu.act) { g.pushed = true; F.lulu.act("reach", 0.45); }      // (her hand pushes the door open)
     F.lulu.update(dt, { walk: k > 0.1 && k < 1 && dt > 0 ? Math.hypot(F.pos.x - px, F.pos.z - pz) / dt : 0, sit: k <= 0.1 });
+    // 🎞️ her weight leaves the seat as she steps through: the parked car rises a touch on its springs and settles
+    if (!g.sprung && k > 0.55 && g.obj && ctx.anim) {
+        g.sprung = true;
+        for (const c of g.obj.children) {
+            if (!c.visible) continue;
+            const y0 = c.position.y;
+            ctx.anim.to(c, { "position.y": y0 + 0.035 }, { dur: 0.13, ease: "out", yoyo: true, key: "springs", onDone: () => { c.position.y = y0; } });
+        }
+    }
     if (!g.shut && t >= GETOUT.shutAt) { g.shut = true; if (CD) CD.swing(g.obj, g.side, 0, GETOUT.shut); }
     if (t >= GETOUT.rise + GETOUT.step) {
         // on her feet: the rest of the intro (its line, the banner, when she's hers) carries on from where she stands
@@ -1206,7 +1219,13 @@ function beginWalk() {
     }
     if (F.home && F.home.hint) ctx.G.hint = typeof F.home.hint === "function" ? F.home.hint() : F.home.hint;
     else if (F.reason === "knockout") { if (input.device !== "touch") ctx.G.hint = `${glyph("interact")} near your car to hop back in 🚗 · or take a walk`; }
-    else if (input.device !== "touch") ctx.G.hint = `Find a car to “borrow” 🚗 · ${glyph("interact")} to interact · ${glyph("boost")} run`;
+    else {
+        // the GOAL goes on the objective line (hud() › goalEl); the CONTROLS are the bottom hint the first walk only (per
+        // device: a new controller = new buttons), for 6 s — the ✋ prompt above it stays (ci/exitsign: no permanent stack)
+        F.goal = "Find a car to “borrow”";
+        const hs = S.hints || (S.hints = {});
+        if (input.device !== "touch" && !hs[input.device]) { hs[input.device] = 1; saveSoon(); ctx.G.hint = `${glyph("interact")} to interact · ${glyph("boost")} run`; }
+    }
     F.hintT = F.home && F.home.hintT ? F.home.hintT : 6;
 }
 
@@ -2421,10 +2440,21 @@ function chaseLine(ch) {
 }
 function clearChips() {
     if (chipEl) { chipEl.remove(); chipEl = null; }
+    if (goalEl) { goalEl.remove(); goalEl = null; }
     if (chaseEl) { chaseEl.remove(); chaseEl = null; }
 }
-let chipText = "";
+let chipText = "", goalEl = null;
+/** Her goal on foot ("Find a car to borrow") on the objective line, while she's walking and nothing more pressing is on. */
+function goalChip() {
+    const want = F.goal && F.phase === "walk" && !F.chase && !F.handoff;
+    if (want && !goalEl) {
+        goalEl = document.createElement("div"); goalEl.className = "foot-goal";
+        goalEl.innerHTML = `${icon("car", { size: 18 })} ${F.goal}`;
+        H.hudSlot("center").appendChild(goalEl); H.objective(goalEl, { prio: H.OBJ.info, id: "footgoal", badge: false });
+    } else if (!want && goalEl) { goalEl.remove(); goalEl = null; }
+}
 function hud() {
+    goalChip();
     if (F.reason === "home" && homeQuiet()) { if (chipEl) { chipEl.remove(); chipEl = null; } return; }    // (just stepping out of the house: no "ON FOOT" trip chip)
     if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
     const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);

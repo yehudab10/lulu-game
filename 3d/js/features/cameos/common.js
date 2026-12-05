@@ -185,8 +185,10 @@ export function bubble(text, { bg = "#ffffff", fg = "#2b1b2e", tail = true, size
         const raw = t;
         if (sp.userData.raw === raw && sp.userData.text != null) { tex.needsUpdate = true; return; }
         sp.userData.raw = raw;
-        t = stage(t, sp.parent ? sp : null).text;               // 🎬 *directions* played, never written (core/showit.js)
+        const st = stage(t, sp.parent ? sp : null);              // 🎬 *directions* played, never written (core/showit.js)
+        t = st.text;
         const g = c.getContext("2d");
+        if (st.hide) { g.clearRect(0, 0, c.width, c.height); tex.needsUpdate = true; sp.userData.text = ""; return; }
         g.clearRect(0, 0, c.width, c.height);
         g.font = `700 46px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
         const lines = wrap(g, t, c.width - 90);
