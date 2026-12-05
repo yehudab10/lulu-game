@@ -752,7 +752,7 @@ export class Room {
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
         if (this.chip) this.chip.remove();
         H.roomSign(null);
-        if (this.hintShown) { ctx.G.hint = ""; this.hintShown = false; }
+        if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; }
         H.prompt("");
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
@@ -789,9 +789,10 @@ export class Room {
             setFade(1 - this.fadeIn, "");
         }
         // the controls hint (first visit, pad / keys): the bottom line for 8 s — app.js shows ctx.G.hint there
+        // (a room that sets its own bottom hint — JFK's hall — keeps it: ours only goes on an empty line)
         const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch";
-        if (wantHint) { const h = this.hintHtml(); if (!this.hintShown || ctx.G.hint !== h) { ctx.G.hint = h; this.hintShown = true; } }
-        else if (this.hintShown) { if (ctx.G.hint === this.hintHtml()) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
+        if (wantHint) { const h = this.hintHtml(); if (this.hintShown ? ctx.G.hint !== h && (!ctx.G.hint || ctx.G.hint === this.hintWas) : !ctx.G.hint) { ctx.G.hint = h; this.hintWas = h; this.hintShown = true; } else if (!this.hintShown) this.hintFirst = false; }
+        else if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
         if (this.leaving) {
             // (she WALKED out of the door: the street, this frame — no fade; ci/doors)
             if (this.walkOut) { this.finishLeave(); return; }
