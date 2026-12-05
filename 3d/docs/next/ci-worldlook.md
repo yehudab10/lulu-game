@@ -1,12 +1,14 @@
 # ci/worldlook — the world, judged harshly (Shabbos 2026-12-05)
 
 ## Left
-- Batch 1 (parked cars near/far, Lakewood colours, black paints, e-bike pedalling) on the branch — waiting on the CI suite.
-- Batch 2 on the branch: far hills on the horizon (`features/horizon`), rest-area lot cars → the parked near build,
-  minted coins, the under-car shade fits the car, LOW's seated people angle their legs.
+- Landing 1 (parked near/far cars, Lakewood colours, black paints, e-bike pedalling, horizon hills, rest-area lot cars,
+  coins, shade patch, LOW seated legs): CI run 47474319822 on e0bb044 → then merge main + land.
+- Landing 2 on the branch after e0bb044: grass patches (`world.js` ground shader), near cars cast sun shadows. Needs
+  its own CI run (affected groups) after landing 1.
 - Notes for others: JFK's lot cars use `town_*_lod` (now the far build — fine at distance, plain up close: the airport
-  could draw `town_*_near` for cars within ~25 m, as town does); the rest area still draws ~300 calls / 240–320k tris
-  at 844×390 from its buildings + the skyline behind (not the lot cars any more).
+  could draw `town_*_near` near her as `features/town/nearcars.js` does); `exits` fails 2 checks on CLEAN main (a sign
+  over an interchange lane; rest-area draws 348 vs ≤ 346); the on-foot camera at the kerb can sit inside a parked car
+  (core camera).
 
 ## Who gets what (measured from `core/quality.js` › guessTier)
 iPhone / Android phone / tablet → **MEDIUM** (coarse pointer); old Mali/Adreno/PowerVR phones → LOW; laptop with
