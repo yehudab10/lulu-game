@@ -98,7 +98,7 @@ body.tv .meta-tut .tt { font-size: 24px; } body.tv .meta-tut .ln { font-size: 22
 .meta-tut .sh { font-weight: 600; font-size: 14px; color: #ECEFF1; opacity: .85; margin-top: 2px; }
 .meta-tut .pips { position: static; margin-top: 7px; gap: 5px; }
 .meta-tut .pips i { width: 6px; height: 6px; }
-.meta-tut .skip { min-width: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.1); }
+.meta-tut .skip { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.1); }
 .meta-tut .skip svg { width: 18px; height: 18px; }
 .meta-tut.ok { box-shadow: 0 0 0 3px rgba(102,187,106,.45), 0 6px 22px rgba(0,0,0,.3); }
 @media (min-aspect-ratio: 1/1) {
