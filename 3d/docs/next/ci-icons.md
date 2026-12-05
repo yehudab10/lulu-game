@@ -1,12 +1,11 @@
 # ci/icons — a real game's icon set + the core interface redrawn with it
 
 ## Left
-1. Landing 2 LANDED (HUD + phone + menus + on-dark + dialogue portraits). CI: the coordinator's 5 groups + a re-run, green
-   but qaweekend's "no coins out of honking…" (a random highway mash between its two wallet reads can hit a road coin —
-   the test's own, not icons; reported).
-2. Emoji with no drawing yet (features' own text): 🧦 🦆 🪟 💇 🏊 🚜 🪧 💅 … (`MISSES` in core/icons.js lists what's
-   on screen; add a drawing + an EMOJI line).
-3. Not mine, seen: the title's Chanukah chip (seasons) is pale-yellow text on a light chip — low contrast.
+1. Landing 3 (the title screen over the world, pause on a sideways phone, touch controls step aside under a dialogue /
+   a screen) — landed; pictures `3d/docs/qa/icons-after2-*-2026-12-05.png`.
+2. Not mine, seen: on a TV-sized screen the title camera frames the car on grass with no house (world/home.js titleShot +
+   freeSpot); at real-time night the title world is dark (atmos) — the coordinator decides.
+3. Emoji with no drawing yet (features' own text): 🏊 💅 😤 🤫 🌀 … (`MISSES` in core/icons.js).
 
 ## Plan (≤ 15 lines)
 - `3d/js/core/icons.js`: ~100 inline SVG icons (24-grid, ink outline, flat colours, one highlight), `icon()` / `iconEl()` /
