@@ -94,6 +94,11 @@ Test `artpass` (ARTPASS_SHOTS=1 → `artpass-after-t*`).
 
 ## Left (ranked)
 
+Also landed after the resume: f3ffbf5 (hidden text inside its box), 16e2ac1 (shop description chips), f4cd544 (dialogue box:
+no empty band), f60c2ff (phone cards don't repeat the sender), 30b4bf7 (a drawn face for any named speaker; driving on
+touch the dialogue box sits above the stick + pedals, covered buttons fade), b2a08d2 (a room's name plaque docks off its
+own signs — `hud.js` › `roomSignClear` / `dockSign`).
+
 Landed after landing 2: c739aff (thumb sideways, door-ahead hint, highway road-sign chip, objective ≥ 11 px, pad hint ends
 at the car), 2408ba1 (docked line off title banners, toasts left-aligned), 65d85b8 (phone: office senders' own pictures),
 f3ffbf5 (hidden text kept inside its box — cardui / sweepphone3), 16e2ac1 (shop card description as chips), f4cd544
@@ -105,6 +110,8 @@ f3ffbf5 (hidden text kept inside its box — cardui / sweepphone3), 16e2ac1 (sho
    camera (camfix / shops).
 4. Lulu's docked line on a phone is still a wide two-line box; a shorter max-width + a real tail toward the car would read
    more like speech (`banter/bubbles.js` .dock).
-5. Place title banners carry joke subtitles that wrap on a phone ("food · gas · restrooms · regret") — move the joke to the
+5. Inside rooms the objective line folds to a "📝 0/3" badge that can sit on a room's sign (the TKA board) — give the
+   badge the same keep-clear as the plaque.
+6. Place title banners carry joke subtitles that wrap on a phone ("food · gas · restrooms · regret") — move the joke to the
    road sign or drop it on compact.
-6. The blue translucent disk on the highway — worldlook3.
+7. The blue translucent disk on the highway — worldlook3.
