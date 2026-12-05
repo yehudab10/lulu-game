@@ -900,6 +900,8 @@ export class Room {
         //  bubble by the till came out 110–120 % of a phone's width while the camera swung in for the purchase)
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
+        // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
+        if (H.roomSignUp()) { try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ } }
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */

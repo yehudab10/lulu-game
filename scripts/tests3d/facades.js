@@ -66,9 +66,16 @@ module.exports = {
       const look2 = async (x, z, tx, tz) => { await g(`(ctx.car.place(${x}, ${z}, ${Math.atan2(tx - x, tz - z)}), ctx.car.vx = ctx.car.vz = 0, ctx.car.speed = 0, ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); };
       const R = await g(`ctx.exits && ctx.exits.debug.restAhead ? ctx.exits.debug.restAhead(400) : null`);
       if (R != null) {
-        await t.frames(60);
-        const b = await g(`(() => { const P = ctx.exits.debug.LY.PROPS.find(p => p.key === "exits_building"); const i = ctx.exits.debug.RS.list.findIndex(o => Math.abs(o.s - ${R}) < 1); if (!P || i < 0) return null;
-          const a = ctx.exits.debug.pt(i, P.u, P.d), c = ctx.exits.debug.pt(i, P.u - 26, P.d * 0.55); return { a, c }; })()`);
+        const r0 = await g(`(() => { const i = ctx.exits.debug.RS.list.findIndex(o => Math.abs(o.s - ${R}) < 1); const o = ctx.exits.debug.pt(i, 0, 0); return o; })()`);
+        if (r0) await look2(r0.x, r0.z, r0.x, r0.z + 1);
+        await t.frames(240);
+        const b = await g(`(() => { const i = ctx.exits.debug.RS.list.findIndex(o => Math.abs(o.s - ${R}) < 1); if (i < 0) return null; const o = ctx.exits.debug.pt(i, 0, 0);
+          let best = null; ctx.scene.traverse(m => { const F = m.isMesh && m.geometry.attributes.facade; if (!F) return;
+            let n = 0; for (let k = 0; k < F.count; k++) { const v = Math.floor(F.getX(k) + 0.001); if (v === 2 || v === 3 || v === 12) n++; } if (!n) return;
+            m.geometry.computeBoundingSphere(); const q = m.geometry.boundingSphere.center; const d = Math.hypot(q.x - o.x, q.z - o.z); if (d < 500 && (!best || n > best.n)) best = { n, x: q.x, z: q.z }; });
+          if (!best) return null; const r = ctx.world.road, near = { s: ${R} - 40 }; let bs = null, bd = 1e9; for (let s = ${R} - 300; s < ${R} + 400; s += 5) { const p = r.point(s, 0, {}); const d = Math.hypot(p.x - best.x, p.z - best.z); if (d < bd) { bd = d; bs = s; } }
+          const side = r.point(bs, 1, {}), base = r.point(bs, 0, {}); const sd = Math.sign((best.x - base.x) * (side.x - base.x) + (best.z - base.z) * (side.z - base.z)) || 1;
+          const c = r.point(bs - 18, sd * 9, {}); return { a: { x: best.x, z: best.z }, c: { x: c.x, z: c.z } }; })()`);
         if (b) { await look2(b.c.x, b.c.z, b.a.x, b.a.z); await t.frames(40); await g(hush); await shot("restarea-noon"); }
         else console.log("   (no rest-area building found)");
       }
