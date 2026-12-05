@@ -9,6 +9,7 @@
 // features/homes' houses): any other interior in a town still sends her back to the highway, as before.
 import { ctx, on, setState } from "../../core/ctx.js";
 import { defineInterior, pool, pick } from "../interiors/engine.js";
+import { dressBank } from "./bank-set.js";
 import { BANK, PLANS, JOB, TELLER, TELLER_BK, GUARD, LINE, FOUNDER, LOLLY, VAULT_OK } from "./data.js";
 import { setPlan, blocked, J } from "./job.js";
 import { prop, inTown, stat, inParty, partyFree } from "./common.js";
@@ -40,6 +41,8 @@ const def = defineInterior({
         d.vault = rt.node("VaultDoor");
         d.wheel = rt.node("VaultWheel");
         d.zzT = 1.5;
+        // 🏛️ set-dressed (ci/roomdress): the name in gold, panels, an island, the loan desk, rates, pendants — bank-set.js
+        try { dressBank(rt); } catch (e) { console.error("[bank] dress", e); }
 
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });

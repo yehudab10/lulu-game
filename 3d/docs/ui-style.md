@@ -57,6 +57,12 @@ a real game going to game people who are gonna judge this harshly". AGENTS golde
   the dark glass.
 - **Safe areas:** anything at an edge adds `env(safe-area-inset-*)`.
 
+- **Phone screens + menus (ci/phoneui):** the phone's look layer is `features/phone/look.js` — reuse its classes in an app
+  instead of writing sentences: `.lp-chips` / `.lp-chip` (numbers), `.lp-sec` (a section label), `.lp-lock` (a "not now"
+  banner), `.lp-where` (where she is), `.lp-hero` (a big picture card), `.lp-tiles` + `.lp-tile` (a grid of tiles),
+  `.lp-sw` (an on / off switch), `.lp-goic` (an icon button). People who text / call her get a drawn face:
+  `features/phone/faces.js` › `face(name)`. The title drawers' cards + Settings' switches: `core/menulook.js`.
+
 ## 3. Motion
 
 - **In:** 120–180 ms, ease-out (`cubic-bezier(.2,.8,.2,1)`), from 8 px below / 92 % scale + fade. **Out:** 100–140 ms,

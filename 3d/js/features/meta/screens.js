@@ -99,7 +99,7 @@ function renderScrapbook(focus, nopop = true) {
         `<button class="mb-tab${i === tab ? " on" : ""}" id="mbTab${i}" data-tab="${i}">${t[0]} <span>${t[1]}</span></button>`).join("")}<span class="mb-g">${glyph("tabNext")}</span></div>
       <div class="mb-body">${tab < BASE_TABS.length ? [badgesTab, recordTab, crewTab, statsTab][tab](S) : EXTRA_TABS[tab - BASE_TABS.length].render(S)}</div>`;
     const card = open(html, [{ label: `⬅ Back ${glyph("back")}`, cls: "alt", id: "mbBack", action: goBack }],
-        { onBack: goBack, onTab: d => switchTab(d), focus, cls: "meta-book" + (nopop ? " nopop" : ""), wide: true });
+        { onBack: goBack, onTab: d => switchTab(d), focus, cls: "meta-book icons" + (nopop ? " nopop" : ""), wide: true });
     card.querySelectorAll(".mb-tab").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.tab; if (i !== tab) { tab = i; selBadge = null; tone(520, 0.04, "square", 0.05); renderScrapbook(`mbTab${tab}`); } }));
     if (tab === 0) wireBadges(card, S);
     if (tab === 3) wireStats(card);

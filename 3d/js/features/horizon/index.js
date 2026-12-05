@@ -60,7 +60,9 @@ hook("prerender", (dt, cam) => {
     HZ.mesh.updateMatrix();
     // the hills' own colour: the ground's hemisphere colour, lifted and pushed toward the haze (atmospheric perspective)
     _fog.copy(fog.color);
-    _hill.copy(L.hemi.groundColor).lerp(_fog, 0.2).multiplyScalar(0.92);
+    // (ci/worldlook2: the ground colour alone read as a flat beige wall at a town street's far end — far hills take the
+    //  sky's blue: half toward the hemisphere's sky, a touch darker than the haze so the ridge line reads)
+    _hill.copy(L.hemi.groundColor).lerp(L.hemi.color, 0.42).lerp(_fog, 0.12).multiplyScalar(0.8);
     const sig = _fog.r * 7 + _fog.g * 131 + _fog.b * 1031 + _hill.r * 3 + _hill.g * 17 + _hill.b * 59;
     if (Math.abs(sig - HZ.sig) > 1e-4) { HZ.sig = sig; recolor(_fog, _hill); }
 });

@@ -173,6 +173,13 @@ function shell() {
     return card;
 }
 const body = () => document.getElementById("lpBody");
+/** The status bar takes the open app's colour (the home screen: the wallpaper's) — ci/phoneui. */
+function scrTint(app) {
+    const scr = document.querySelector("#screenCard .lp-scr");
+    if (!scr) return;
+    scr.classList.toggle("in-app", !!app);
+    if (app) scr.style.setProperty("--sa", app.color || "#EC407A"); else scr.style.removeProperty("--sa");
+}
 
 /** Re-draw what's on screen (the grid or the current app). */
 export function refresh() {
@@ -194,13 +201,14 @@ function homeHello() {
 export function renderHome(focusId = null) {
     const el = body();
     if (!el) return;
+    scrTint(null);
     const apps = visibleApps();
     el.innerHTML = `<div class="lp-home">
         <div class="lp-big">${clock()}</div><div class="lp-hello">${homeHello()}</div>
         <div class="lp-notes">${PH.widget ? safe(PH.widget) : ""}</div>
-        <div class="lp-grid" data-n="${apps.length}">${apps.map(a => {
+        <div class="lp-grid" data-n="${apps.length}">${apps.map((a, i) => {
             const b = badgeOf(a);
-            return `<button class="lp-app" id="lpa_${esc(a.id)}" data-app="${esc(a.id)}"><span class="lp-ic" style="--a:${a.color || "#EC407A"};--b:${a.color2 || a.color || "#AD1457"}">${a.icon}${b != null ? `<i class="lp-badge">${esc(b)}</i>` : ""}</span><span class="lp-nm">${esc(a.name)}</span></button>`;
+            return `<button class="lp-app" id="lpa_${esc(a.id)}" data-app="${esc(a.id)}" style="--i:${i}"><span class="lp-ic" style="--a:${a.color || "#EC407A"};--b:${a.color2 || a.color || "#AD1457"}">${a.icon}${b != null ? `<i class="lp-badge">${esc(b)}</i>` : ""}</span><span class="lp-nm">${esc(a.name)}</span></button>`;
         }).join("")}</div></div>`;
     el.querySelectorAll(".lp-app").forEach(b => b.addEventListener("click", () => { A.sfxSelect(); PH.focus = b.dataset.app; openApp(b.dataset.app); }));
     el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { A.sfxSelect(); PH.focus = b.dataset.open; openApp(b.dataset.open, b.dataset.thread ? { thread: b.dataset.thread } : null); }));
@@ -230,6 +238,7 @@ export function openApp(id, arg = null) {
     PH.arg = arg;
     PH.focus = id;
     const el = body();
+    scrTint(app);
     el.innerHTML = `<div class="lp-appv" style="--a:${app.color || "#EC407A"};--b:${app.color2 || app.color || "#AD1457"}">
         <div class="lp-head"><span class="lp-hic">${app.icon}</span><b>${esc(app.name)}</b></div>
         <div class="lp-appbody" id="lpApp"></div></div>`;

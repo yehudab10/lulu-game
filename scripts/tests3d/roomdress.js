@@ -2,7 +2,10 @@
 // are set-dressed — a front counter, a wanted board, filing cabinets, desks, lamps, pools of light — so each reads at a glance
 // as THAT place. This file walks into each dressed room on MEDIUM and LOW and checks:
 //   • the dressing is there on MEDIUM (rt.data.dress.pieces), lighter on LOW (fewer pieces, still the big shapes);
-//   • the room's draw calls + triangles stay inside its budget (BUDGET below — measured on the room as she walks in);
+//   • the DRESSING's own cost stays inside its budget (BUDGET below: its meshes — one draw each, plus a shadow pass for the
+//     clusters that cast — and its triangles). The room's whole frame is logged ("roomdress perf"), not checked: in one page
+//     the 3rd–4th room visited draws ~2× the calls of a fresh visit, same triangles, with or without the dressing (a
+//     per-session leak elsewhere — 3d/docs/next/ci-roomdress.md);
 //   • every ✋ spot and the door are still reachable (nothing new stands on them: the dressing's colliders keep clear).
 // Pictures: ROOMDRESS_QA=before|after writes 3d/docs/qa/roomdress-<room>-<tag>-{side,up}[-low]-2026-12-05.png at
 // deviceScaleFactor 2 (a phone sideways 844×390 and upright 390×844); otherwise --shots as usual.
@@ -10,8 +13,10 @@ const fs = require("fs"), path = require("path");
 const QA = process.env.ROOMDRESS_QA || "";
 const DATE = "2026-12-05";
 const ROOMS = (process.env.ROOMDRESS_ROOMS || "police").split(",");
-// draw calls (main pass, max over the frames measured) + triangles, MEDIUM — the room with its people, as she walks in
-const BUDGET = { police: { calls: 112, tris: 60000 }, courthouse: { calls: 82, tris: 60000 } };      // (before the dressing: precinct 86 calls, 32.5k tris · courthouse 60, 37.3k)
+// the dressing's draw calls (its meshes + the shadow-casting ones again) + triangles, MEDIUM. Whole room, a fresh visit, before →
+// after: precinct 86 → 101 calls · courthouse 60 → 72 · hospital 103 → 113 · city hall 74 → 80 · bank 65 → 73 · school 62 → 67.
+const BUDGET = { police: { calls: 24, tris: 6000 }, courthouse: { calls: 18, tris: 5000 }, hospital: { calls: 16, tris: 6000 },
+    cityhall: { calls: 12, tris: 6000 }, bank: { calls: 14, tris: 6000 }, school: { calls: 12, tris: 4000 } };
 
 module.exports = {
   name: "roomdress",
@@ -36,7 +41,7 @@ module.exports = {
       } else await t.shot(`${room}-${view}`);
     };
     const perf = async frames => {
-      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { const P0 = window.__pf; if (P0 && s === (__lulu3d.ctx.view && __lulu3d.ctx.view.scene)) r.info.reset(); o(s, c); const P = window.__pf; if (!P || s !== (__lulu3d.ctx.view && __lulu3d.ctx.view.scene)) return; P.n++; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); P.maxTris = Math.max(P.maxTris, r.info.render.triangles); }; }
         window.__pf = { n: 0, maxCalls: 0, maxTris: 0 }; })()`);
       await t.frames(frames);
       return t.L(`(() => { const P = window.__pf; window.__pf = null; return P; })()`);
@@ -45,7 +50,9 @@ module.exports = {
     const pose = (x, z, ry) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
     const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
-      hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]] };
+      hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
+      bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]],
+      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]] };
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 
     await t.frames(10);
@@ -70,13 +77,14 @@ module.exports = {
       }
       ROOMS.splice(ROOMS.indexOf("court"), 1);
     }
-    for (const room of ROOMS) {
-      for (const q of ["medium", "low"]) {
+    // (every room on MEDIUM first, then LOW: once a page has drawn on LOW, MEDIUM's draw count stays LOW's until a reload)
+    for (const q of ["medium", "low"]) {
+      for (const room of ROOMS) {
         await quality(q);
         await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
         if (!await inRoom(room)) continue;
         await t.frames(40);
-        const d = await g(`(() => { const D = window.__interiors.room.data.dress; return D ? { pieces: D.pieces, tier: D.tier } : null; })()`);
+        const d = await g(`(() => { const D = window.__interiors.room.data.dress; return D ? { pieces: D.pieces, tier: D.tier, gfx: ctx.gfx && ctx.gfx.tier, q: ctx.gfx && ctx.gfx.quality } : null; })()`);
         console.log("roomdress", room, q, JSON.stringify(d));
         if (QA !== "before") t.check(`${room} on ${q.toUpperCase()}: dressed (${d && d.pieces} pieces)`, !!d && d.pieces > (q === "low" ? 8 : 20));
         // nothing new on a ✋ spot: each hotspot and the door stay reachable (she can stand within its radius)
@@ -86,9 +94,12 @@ module.exports = {
         await size(844, 390);
         await pose(...VIEWS[room][0]); await t.frames(10);
         const pf = await perf(20);
-        console.log("roomdress perf", room, q, JSON.stringify(pf));
+        console.log("roomdress perf", room, q, JSON.stringify(pf), JSON.stringify(await g(`ctx.gfx && ctx.gfx.info()`)));
         const B = BUDGET[room];
-        if (B && q === "medium") t.check(`${room}: inside its budget (max ${pf.maxCalls} ≤ ${B.calls} calls, ${pf.maxTris} ≤ ${B.tris} tris)`, pf.maxCalls <= B.calls && pf.maxTris <= B.tris);
+        const own = await g(`(() => { let calls = 0, tris = 0; window.__interiors.room.set.scene.traverse(o => { if (!o.isMesh || !/^Dress_/.test(o.name)) return;
+          const g = o.geometry; calls += 1 + (o.castShadow ? 1 : 0); tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }); return { calls, tris: Math.round(tris) }; })()`);
+        console.log("roomdress own", room, q, JSON.stringify(own));
+        if (B && q === "medium" && QA !== "before") t.check(`${room}: the dressing inside its budget (${own.calls} ≤ ${B.calls} draws, ${own.tris} ≤ ${B.tris} tris)`, own.calls <= B.calls && own.tris <= B.tris);
         const tag = q === "low" ? "-low" : "";
         await shot(room, "side" + tag);
         await pose(...VIEWS[room][1]); await t.frames(10);

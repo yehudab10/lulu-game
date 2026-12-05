@@ -9,6 +9,7 @@ import { ctx } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, randInt, GOLD } from "./engine.js";
 import { canvasPlane, drawLines, sfx, tone } from "./fx.js";
+import { dressSchool } from "./school-set.js";
 
 const MORAH = pool([
     "A grown woman? In MY hallway?\nWhere is your hall pass?!",
@@ -137,6 +138,8 @@ export default defineInterior({
         set.hemi.intensity = 1.5;
         set.sun.position.set(4, 14, -10);
         d.panels = [0, 1, 2].map(k => rt.pointLight("panel" + k, "#fffbe8", 7, 9));
+        // 🏛️ set-dressed (ci/roomdress): hallway tiles, a banner + bunting, STAR STUDENTS, a classroom door, trophies — school-set.js
+        try { dressSchool(rt); } catch (e) { console.error("[school] dress", e); }
         d.panelMats = [];
         rt.root.traverse(o => { if (o.isMesh && /^NeonPanel/.test(o.material.name) && !d.panelMats.includes(o.material)) d.panelMats.push(o.material); });
         for (const m of d.panelMats) { m.userData.base = m.userData.base || m.emissiveIntensity; m.emissiveIntensity = m.userData.base; }

@@ -103,7 +103,7 @@ async function runFile(browser, base, file) {
   const mod = require(path.join(TESTS, file));
   const name = mod.name || file.replace(/\.js$/, "");
   const FAST = fastFor(mod);
-  const page = fastPage(await browser.newPage({ viewport: mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch }), FAST);
+  const page = fastPage(await browser.newPage({ viewport: mod.viewport || { width: 960, height: 540 }, userAgent: mod.userAgent || undefined, hasTouch: !!mod.hasTouch, deviceScaleFactor: mod.deviceScaleFactor || undefined }), FAST);
   const newPage0 = browser.newPage;
   browser.newPage = async (...a) => fastPage(await newPage0.apply(browser, a), FAST);
   const errors = [];
