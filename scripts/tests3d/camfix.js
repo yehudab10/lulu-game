@@ -130,6 +130,23 @@ module.exports = {
     /** She stands a step back from the driver's door of the car she'd get into, the camera behind her looking at it. */
     const standBy = async () => g(`(() => { const F = ctx.foot.debug.F, c = ctx.foot.parkedCar, h = c.h; F.pos.set(c.x + Math.cos(h) * 2.6 - Math.sin(h) * 1.2, 0.05, c.z - Math.sin(h) * 2.6 - Math.cos(h) * 1.2); F.vel.set(0, 0, 0);
         F.lulu.obj.position.set(F.pos.x, 0.05, F.pos.z); ctx.cam.free.reset(Math.atan2(c.x - F.pos.x, c.z - F.pos.z)); return true; })()`);
+    // (the chase view seated at speed 0: the car's screen box, the lens's distance to her head + its height over the roof)
+    const CHASE = `(() => { const THREE = window.__THREE, cam = ctx.camera; if (!THREE) return null; cam.updateMatrixWorld(); const o = ctx.car.obj; o.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(ctx.car.model.visible ? ctx.car.model : o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
+        // (each mesh's OWN box turned with it, not one world-axis box: a car parked at an angle read as wider than it is — ci/camfix2)
+        (ctx.car.model.visible ? ctx.car.model : o).traverse(m => { if (!m.isMesh || !m.visible || !m.geometry) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const q = m.geometry.boundingBox;
+          for (let i = 0; i < 8; i++) { v.set(i & 1 ? q.max.x : q.min.x, i & 2 ? q.max.y : q.min.y, i & 4 ? q.max.z : q.min.z).applyMatrix4(m.matrixWorld).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+        const head = new THREE.Vector3(ctx.car.pos.x, 1.45, ctx.car.pos.z); return { up: +(cam.position.y - b.max.y).toFixed(2), box: [x0, x1, y0, y1].map(a => +a.toFixed(2)), lens: +cam.position.distanceTo(head).toFixed(2), st: ctx.state, mph: +ctx.car.speed.toFixed(1) }; })()`;
+    // (ci/camfix2) the t07 spot: the first drive's tutorial leaves her parked IN the driveway at the home start, the hedge /
+    //  garage right behind the car holding the lens in — it sat at her head, the Chanukah menorah filling the screen
+    const homeSpot = async (view, at) => {
+      if (!at) return;
+      await g(`(L3.setState("playing"), ctx.car.place(${at.x}, ${at.z}, ${at.h}), ctx.car.vx = ctx.car.vz = ctx.car.vF = 0, ctx.car.speed = 0, ctx.cam.snap(), true)`);
+      await t.frames(60);
+      await pic(`home-spot-${view}`);
+      const cv = await g(CHASE);
+      t.check(`IN THE CAR · the home start's driveway (${view}): the whole car in the frame, the lens ≥ 3 m off her head or ≥ 2 m over the roof`, !!cv && cv.box[0] > -1 && cv.box[1] < 1 && cv.box[2] > -1 && cv.box[3] < 1 && (cv.lens >= 3 || cv.up >= 2), JSON.stringify(cv));
+    };
     const getIn = async (label, stay = false) => {
       if (!stay) await standBy();
       await t.frames(30);
@@ -143,10 +160,7 @@ module.exports = {
       await t.frames(20);
       await pic(`${label}-driving`);
       // (B) seated at speed 0: a proper chase view — the whole car inside the frame, the lens well back from her head
-      const cv = await g(`(() => { const THREE = window.__THREE, cam = ctx.camera; if (!THREE) return null; cam.updateMatrixWorld(); const o = ctx.car.obj; o.updateMatrixWorld(true);
-        const b = new THREE.Box3().setFromObject(ctx.car.model.visible ? ctx.car.model : o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
-        for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
-        const head = new THREE.Vector3(ctx.car.pos.x, 1.45, ctx.car.pos.z); return { box: [x0, x1, y0, y1].map(a => +a.toFixed(2)), lens: +cam.position.distanceTo(head).toFixed(2), st: ctx.state, mph: +ctx.car.speed.toFixed(1) }; })()`);
+      const cv = await g(CHASE);
       if (cv) t.check(`IN THE CAR · ${label}: a chase view — the whole car in the frame, the lens ≥ 4 m back`, cv.box[0] > -1 && cv.box[1] < 1 && cv.box[2] > -1 && cv.box[3] < 1 && cv.lens >= 4, JSON.stringify(cv));
       const rows = await rec(false);
       if (process.env.CAMFIX_DUMP) console.log(JSON.stringify(rows.map(r => [r.f, r.st, r.ph, r.lens, r.cover, r.head, Object.keys(r.by).join("+")])));
@@ -170,6 +184,7 @@ module.exports = {
       t.check(`GET OUT · ${label}: through a door`, rows.some(r => r.ph === "intro"), "");
       report(rows, `GET OUT · ${label}`);
     };
+    let homeAt = null;
     for (const view of ONLY.includes("car") ? ["up", "side"] : []) {
       if (view === "side") {
         await t.page.setViewportSize({ width: 844, height: 390 });
@@ -177,7 +192,10 @@ module.exports = {
         await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot at home again", 12000);
         await t.frames(40);
       }
+      const home = await g(`(() => { const c = ctx.foot.parkedCar; return c ? { x: c.x, z: c.z, h: c.h } : null; })()`);
       await getIn(`driveway-in-${view}`);
+      homeAt = homeAt || home;     // (the same spot sideways: the second PLAY can park her elsewhere)
+      await homeSpot(view, homeAt);
       // ── 2 · a Midwood kerb: she parks at the kerb, gets out, gets back in ──
       const k = await g(`(() => { const k = ctx.town.curbSpot && ctx.town.curbSpot({ near: { x: ctx.car.pos.x, z: ctx.car.pos.z }, minD: 25, maxD: 160, len: 6 }); return k ? { x: k.x, z: k.z, h: k.h } : null; })()`);
       t.check(`a Midwood kerb spot (${view})`, !!k);
@@ -223,7 +241,7 @@ module.exports = {
         const feet = o.position.clone().project(cam), head = o.position.clone().setY(o.position.y + 1.75).project(cam);
         let op = 1; o.traverse(m => { if (m.isMesh && m.material && !m.userData.depthTwin) for (const q of [].concat(m.material)) if (q.transparent) op = Math.min(op, q.opacity); });
         return { share: +((Math.min(1, head.y) - Math.max(-1, feet.y)) / 2).toFixed(2), head: [+head.x.toFixed(2), +head.y.toFixed(2)], feetY: +feet.y.toFixed(2), op: +op.toFixed(2), faded: !!o.userData.fadedNow,
-          D: +cam.position.distanceTo(o.position).toFixed(2), cam: cam.position.toArray().map(a => +a.toFixed(2)), wall: r.debugBlocked(), yaw: +ctx.cam.free.yaw.toFixed(2), ry: r.roomy ? r.roomy.yaw : null, near: r.near && r.near.who || null, idle: +ctx.cam.free.idle.toFixed(1) }; })()`;
+          D: +cam.position.distanceTo(o.position).toFixed(2), cam: cam.position.toArray().map(a => +a.toFixed(2)), wall: r.debugBlocked(), yaw: +ctx.cam.free.yaw.toFixed(2), down: (() => { const v = new window.__THREE.Vector3(); cam.getWorldDirection(v); return Math.round(-Math.asin(v.y) * 180 / Math.PI); })(), ry: r.roomy ? r.roomy.yaw : null, near: r.near && r.near.who || null, idle: +ctx.cam.free.idle.toFixed(1) }; })()`;
       // the very first picture inside (what a player sees as she walks in: at the front door, facing in — the art pass's ghost)
       for (const [vw, vh, view] of [[390, 844, "up"], [844, 390, "side"]]) {
         await t.page.setViewportSize({ width: vw, height: vh });
@@ -237,6 +255,10 @@ module.exports = {
             out.push(hy + ":" + rc.intersectObjects(r.rayRoots(), true).map(h => (h.object.name || h.object.parent.name || "?") + "@" + h.distance.toFixed(1) + (h.object.isMesh ? "" : "!") + "/" + r.fadeable(h.object) + "/" + r.wallLike(h.object) + "/" + (h.object.material.opacity || 1).toFixed(2)).join(",")); }
           let door = []; r.root.parent.traverse(o => { if (o.isMesh && /Door/i.test((o.name || "") + (o.material && o.material.name || ""))) door.push(o.name + "|" + o.material.name + "|" + r.fadeable(o) + "|" + o.material.opacity); });
           return { out, door: door.slice(0, 8) }; })()`)));
+        // (ci/camfix2: the first room a new player sees — not a look down onto the top of her head)
+        t.check(`IMA'S HOUSE · just inside the door (${view}): the lens looks down ≤ 40°`, m.down <= 40, JSON.stringify({ down: m.down, cam: m.cam }));
+        const half = await g(`(() => { const r = window.__interiors.room, out = []; if (r.faded) for (const [o, f] of r.faded) if (o.visible && f.a > 0.05 && f.a < 0.9 && o.position && r.set.camera.position.distanceTo(o.getWorldPosition(new window.__THREE.Vector3())) < 2.5) out.push(o.name || "mesh"); return out; })()`);
+        t.check(`IMA'S HOUSE · just inside the door (${view}): nothing half-faded right at the lens`, half.length === 0, half.join(","));
         t.check(`IMA'S HOUSE · just inside the door (${view}): she's solid`, m.op > 0.98 && !m.faded, JSON.stringify({ op: m.op, D: m.D }));
         t.check(`IMA'S HOUSE · just inside the door (${view}): her height 20–40 % of the picture`, m.share >= 0.2 && m.share <= 0.4 && m.feetY > -1, JSON.stringify({ share: m.share, feetY: m.feetY }));
       }

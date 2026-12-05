@@ -319,7 +319,7 @@ const CUT = { f: -9 };
 // ── the chase cam's walls (cam.carClip — set by foot while she's in a TOWN; null on the highway: no cost there) ──
 // Like the free camera on foot: a house / a block / the circle's statue / a tree's leaves between the car and the camera
 // brings it in at once to this side (rising a little when it's very close), then it eases back out.
-const CAR = { clipD: 99 }, _cp = new THREE.Vector3();
+const CAR = { clipD: 99, rise: 0 }, _cp = new THREE.Vector3();
 /** The first traffic vehicle on the line from the pivot to the lens (an upright box per car, padded) → its distance
  *  along the line (≥ 1 m: one touching her bumper still leaves the lens on her side) | null. A handful of cars near her. */
 function trafficClip(p, dx, dy, dz, D) {
@@ -358,14 +358,26 @@ function carClip(snapped, dt) {
     //  the lens — was the whole picture in one flat colour; redsweep5, sweeproad3)
     const tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
     if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
-    if (r == null) { CAR.clipD = 99; return; }
+    if (r == null) { CAR.clipD = 99; CAR.rise = 0; return; }
     const lim = typeof r === "number" ? r : r.d;
     if (snapped || lim < CAR.clipD) CAR.clipD = lim;
     else CAR.clipD = Math.min(lim, CAR.clipD + (D - CAR.clipD) * Math.min(1, dt * 4) + dt * 2);
     const d = Math.min(D, CAR.clipD);
-    if (d >= D) return;
+    if (d >= D) { CAR.rise = 0; return; }
     const k = d / D;
-    const lift = d < 2.5 && !(typeof r === "object" && r.noLift) ? (2.5 - d) * 0.8 : 0;     // (not up into a tree's leaves)
+    // (ci/camfix2: a WALL held in close — the hedge / garage / house behind the car at the home start — used to leave the
+    //  lens at her head height 3 m back, the Chanukah menorah on the trunk filling half an upright screen. Now the lens
+    //  climbs by what the wall took away (more on a narrow screen) and the look drops onto the car: a high three-quarter
+    //  view, the whole car in frame, a tall decoration under her instead of between. Not up into a tree's leaves / not
+    //  over a truck — those keep the small lift.)
+    // (only among a town's houses + hedges: a rest area's buildings / the terminal have roofs that overhang their walls — a
+    //  lens climbing beside one ended up in the eaves; there the small lift stays — sweepcamera's rest-area check)
+    const noLift = typeof r === "object" && r.noLift;
+    const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
+    const port = (camera.aspect || 1) < 0.9;
+    const lost = D - d;
+    const lift = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0);
+    CAR.rise = noLift || !town ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
     camera.position.set(_cp.x + vx * k, _cp.y + vy * k + lift, _cp.z + vz * k);
     st.pos.copy(camera.position);     // (so a shot that starts from here — climbing out, a scene — starts outside the wall too)
 }
@@ -449,9 +461,10 @@ function updateCamera(dt) {
     if (shake > 0) camera.position.add(_w.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake * 0.6, (Math.random() - 0.5) * shake));
     camera.position.y += car.bump * 0.6;
     _w.set(car.pos.x + Math.sin(yaw) * 4, cfg.look, car.pos.z + Math.cos(yaw) * 4);
+    if (CAR.rise > 0) { const a = CAR.rise, bk = portrait ? -0.6 : -1.8; _w.set(_w.x + (car.pos.x + Math.sin(yaw) * bk - _w.x) * a, _w.y + (0.55 - _w.y) * a, _w.z + (car.pos.z + Math.cos(yaw) * bk - _w.z) * a); }     // (held in by a wall: look down onto the car — ci/camfix2)
     camera.lookAt(_w);
     SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip; SEEF.free = false;
-    const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0);
+    const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0) + CAR.rise * 8;
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();
 }

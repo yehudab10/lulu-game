@@ -1527,7 +1527,7 @@ untouched). Test `collegelook` (pictures `worldlook3-{before,after}-college-*`).
 
 **Porch frames at the lens (ci/worldlook3, `core/seethrough.js › FRAME_FLAG`):** a Midwood house's porch columns + rail (the
 model's `Trim`, only for `town_mw_house` / `town_mw_rowhouse` — `seeFlag(name, key)`) and its porch roof (the `Roof`
-vertices below 4.2 m, `kit.js`) thin out right at the lens — gone by 3.25 m, thinning from 5.6 m (`SEE_NEAR.frame`), never
+vertices below 4.2 m, `kit.js`) vanish right at the lens — gone inside 4.6 m, whole past 4.9 m: a blink, not a stipple (`SEE_NEAR.frame`), never
 along the line-of-sight tube. A dark trim colour made them a black post-and-beam filling a corner of the screen on E 8th St.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn

@@ -32,7 +32,9 @@ export const SEE_TUBE = { r0: 1.15, r1: 0.6, short: 0.35, minY: 0.3 };
 /** ci/worldlook2: anything patched that stands RIGHT AT THE LENS thins out too, on or off the line — a street sign, a
  *  pole, a tree's crown, a kerb car within `full` m of the camera is gone, from `start` m it starts to thin (walking the
  *  sidewalks, these filled a corner of a phone screen). */
-export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6, frame: [2.5, 2.15] };      // (frame: × full, × start → gone by 3.25 m, thinning from 5.6 m)
+export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6, frame: [3.54, 1.885] };
+// (frame: × full, × start → a porch frame is GONE inside 4.6 m and whole past 4.9 m — a blink, never a big half-stippled
+//  post: the dither across a dark column against the sky read as static — the coordinator, ci/worldlook3)
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("seenear") === "0") { SEE_NEAR.full = 0; SEE_NEAR.start = 0.001; }     // (off: before / after pictures)
 
 const U = {
@@ -75,6 +77,9 @@ const FRAG_CUT = `
             float d = length(vSeeW - uSeeA - ab * h);
             k = max(k, 1.0 - smoothstep(r * 0.55, r, d));
         }
+        // (ci/worldlook3: the fade is SHARPENED before the dither — a piece is nearly whole or nearly gone, the half-stippled
+        //  band is a thin edge: a big pine / a porch post half-dithered across a third of a phone read as green static)
+        k = smoothstep(0.3, 0.7, k);
         // (screen-space dither: a soft edge without transparency — no sorting, it stays one draw)
         float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
         if (k > n) discard;
@@ -107,7 +112,7 @@ export function seeThrough(m, { all = false, near = false } = {}) {
     }`);
         sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>" + FRAG_CUT);
     };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see5" + (near ? "n" : all ? "a" : "f"); };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see6" + (near ? "n" : all ? "a" : "f"); };
     m.needsUpdate = true;
     return m;
 }
