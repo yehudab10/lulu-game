@@ -151,6 +151,7 @@ const openLot = (x, z) => !!(ctx.shops && ctx.shops.onLot && ctx.shops.onLot(x, 
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;
     if (h2 < 1e-4) return D;
+    const wdx = dx, wdz = dz;      // (the world direction: the town blocks below turn dx / dz into the town's frame)
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
     //  clear of it — core/camera.js lets that one glide in instead of coming in at once)
@@ -234,6 +235,10 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             if (tgt.y + dy * t0 < 8) { best = t0; hard = Math.min(hard, t0); exitAt = out; }
         }
     }
+    // (on foot: the family house's open garage — world/home.js: its circles leave the garage's front corners out. Her own
+    //  free camera only: the car's chase cam (foot's carProbe, no F.lulu) has the drive-out's own framing at home)
+    const hh = F && F.lulu && ctx.houseCamHit ? ctx.houseCamHit(tgt, wdx, dy, wdz, D) : null;
+    if (hh && hh.t - CAM_PAD < best) { best = Math.max(CAM_MIN, hh.t - CAM_PAD); hard = Math.min(hard, best); exitAt = hh.out; }
     if (outOf > 0 && best < outOf) { best = Math.min(D, outOf, hard); exitAt = Infinity; }      // (out of the trunk she's inside — never through a house / wall)
     const d = best >= D ? D : Math.max(CAM_MIN, best);
     // (under a tree, a camera pulled in close must not rise over her head — that's up into the leaves)

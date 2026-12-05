@@ -291,6 +291,40 @@ function lotEdges(L) {
 }
 export { lotEdges };
 
+/** 📷 The camera keeps out of the open garage. The house's colliders are circles (walking): the garage's front corners
+ *  stand out past its circle, and on her lot — an open lot, no block outline for the camera — the camera behind her in
+ *  the garage doorway went through the garage's front onto the dark panel inside it (one flat colour on screen: qa7).
+ *  The garage's front face (its door + the frame round it, from the model's GarageDoor part, as town/doors.js finds it)
+ *  is a wall for the camera: the ray from her (tgt, a unit direction, up to D) → { t, out: Infinity } where it crosses
+ *  that face from the outside, or null. */
+const HB = { house: null, f: null, inv: new THREE.Matrix4(), m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Vector3() };
+export function houseCamHit(tgt, dx, dy, dz, D) {
+    const h = home.house;
+    if (!home.ready || !h || !h.parent || Math.hypot(tgt.x - h.position.x, tgt.z - h.position.z) > D + 16) return null;
+    HB.inv.copy(h.matrixWorld).invert();
+    if (HB.house !== h) {
+        HB.house = h; HB.f = null;
+        h.updateMatrixWorld(true); HB.inv.copy(h.matrixWorld).invert();
+        let door = null;
+        h.traverse(o => { if (!door && o.isMesh && !Array.isArray(o.material) && o.material && o.material.name === "GarageDoor") door = o; });
+        if (door) {
+            if (!door.geometry.boundingBox) door.geometry.computeBoundingBox();
+            const b = door.geometry.boundingBox.clone().applyMatrix4(HB.m.multiplyMatrices(HB.inv, door.matrixWorld));
+            const front = Math.abs(b.max.z) > Math.abs(b.min.z) ? 1 : -1;      // (the side of the house it faces)
+            HB.f = { z: front > 0 ? b.max.z : b.min.z, dir: front, x0: b.min.x - 0.7, x1: b.max.x + 0.7, top: b.max.y + 0.6 };
+        }
+    }
+    const f = HB.f;
+    if (!f) return null;
+    const p = HB.p.set(tgt.x, tgt.y, tgt.z).applyMatrix4(HB.inv), q = HB.q.set(tgt.x + dx, tgt.y + dy, tgt.z + dz).applyMatrix4(HB.inv).sub(p);
+    if ((p.z - f.z) * f.dir <= 0 || q.z * f.dir >= 0) return null;        // (she's not in front of it / looking away from it)
+    const t = (f.z - p.z) / q.z;
+    if (t < 0 || t > D) return null;
+    const x = p.x + q.x * t, y = p.y + q.y * t;
+    return x >= f.x0 && x <= f.x1 && y <= f.top ? { t, out: Infinity } : null;
+}
+ctx.houseCamHit = houseCamHit;
+
 /** The house is solid in its town (the town's block ring is open across the lot's frontage — features/town): the same
  *  three circles as the highway house (two for the house, one for the garage behind the parked car). Once per standing
  *  copy of the town (ctx.town.addCollider: into the district she's in, or `{ town, exitS }` while it only stands). */
