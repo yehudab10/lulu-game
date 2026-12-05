@@ -269,9 +269,11 @@ const V = new THREE.Vector3(), V2 = new THREE.Vector3();
  *   • a chat / a look-at (rt.active, rt.focusAt) turns the camera gently over her shoulder toward who she talks to;
  *   • a mini-game (rt.mode) and `def.cam.fixed` keep the old from-above follow (their framing is part of the game).
  */
-const ORBIT = { dist: 4.6, look: 1.25, fov: 60, wall: 0.45, ceil: 3.0, fadeR: 2.6, fadeTo: 0.18 };
+const ORBIT = { dist: 4.6, look: 1.25, fov: 60, wall: 0.45, ceil: 3.0, fadeR: 2.6, fadeTo: 0.18, up: 0.5, ceilGap: 0.3 };
+// (ci/talkcam step 3: the lens a little higher, over her shoulder — ?roomcam=0 = today's)
+export const ROOMCAM = { on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomcam") !== "0" };
 // her own see-through when the lens is close: [solid from (m), faded from (m)] per screen shape, and how faded (ci/sweep-phone)
-const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12 };
+const SELF_FADE = { portrait: [3.0, 1.9], portraitUp: [1.9, 1.2], land: [1.6, 1.0], to: 0.12 };      // (portraitUp: the raised room lens sees over her — ci/talkcam step 3)
 // …and in a chat / at someone's ✋ the camera sits this far (rad) off straight-behind, so she doesn't hide them
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
@@ -1127,7 +1129,9 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
+        const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: this.def.fov || ORBIT.fov, auto,
+            up: ROOMCAM.on ? ORBIT.up : 0, maxY: ceilY,
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
         // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
         const tw = talkRoom(this, cam, snap ? 0 : dt, snap);
@@ -1137,7 +1141,7 @@ export class Room {
         // her and her head + back filled half the screen, hiding who she talks to — close in, she turns see-through
         // (ci/sweep-phone). Landscape / a big room: the camera sits far enough back, she stays solid.
         const P = cam.position, d = Math.hypot(P.x - L.x, P.z - L.z, (P.y - L.y - 1.2) * 0.5);
-        const [far, near] = cam.aspect < 1 ? SELF_FADE.portrait : SELF_FADE.land;
+        const [far, near] = cam.aspect < 1 ? (ROOMCAM.on ? SELF_FADE.portraitUp : SELF_FADE.portrait) : SELF_FADE.land;
         const want = tw > 0.001 ? 1 : d >= far ? 1 : d <= near ? SELF_FADE.to : SELF_FADE.to + (1 - SELF_FADE.to) * (d - near) / (far - near);
         this.selfA = this.selfA == null ? 1 : this.selfA + (want - this.selfA) * (snap ? 1 : Math.min(1, dt * 8));
         this.fadeSelf(this.selfA);
