@@ -150,7 +150,7 @@ function college(B, fr, depth) {
     T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
 }
 // 🎓 ci/worldlook3 — the campus DRESSED (it read as a bare brick box by the sidewalk and an empty lawn): the gate's
-// piers get a limestone plinth, a lantern on each and a carved name plaque at eye level; the wall a stone coping and an
+// piers get a limestone plinth, a lantern on each and a carved plaque at eye level (the whole parody name on one, never two words alone); the wall a stone coping and an
 // iron railing; a low name monument by the avenue; a paved round plaza with a flagpole where the paths cross; a path
 // between the two wings; rows of trees, benches and lamp posts along the central walk. All merged into the town's
 // clusters (no new draw calls). No R() here: the town's seeded stream must not shift (variation is a hash of where).
@@ -169,7 +169,7 @@ function dressCampus(B, fr, at, quadOf, L, mid, depth) {
         box(p.x, 4.4, p.z, 0.36, 0.46, 0.36, fr.rot, "#F6E7B0");             // (the lantern's glass)
         box(p.x, 4.68, p.z, 0.46, 0.1, 0.46, fr.rot, IRON);
         const q = { x: p.x + fr.nx * 0.62, z: p.z + fr.nz * 0.62 };
-        sign({ lines: sd > 0 ? ["BROOKLYN KOLLEGE", "Est. 4:07"] : ["OF KNOWLEDGE", "Lux et Rugelach"], bg: STONE, fg: ["#4A3424", "#7A5A40"], w: 512, h: 256, radius: 4 },
+        sign({ lines: sd > 0 ? ["BROOKLYN KOLLEGE", "OF KNOWLEDGE"] : ["Lux et Rugelach", "Est. 4:07"], bg: STONE, fg: sd > 0 ? ["#4A3424", "#4A3424"] : ["#4A3424", "#7A5A40"], w: 512, h: 256, radius: 4 },
             q.x, 1.25, q.z, fr.rot, 1.05, 0.52);
     }
     // ── the wall: a stone coping + an iron railing on top (posts every 3.2 m, two rails) ──

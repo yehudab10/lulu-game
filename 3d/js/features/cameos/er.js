@@ -17,7 +17,7 @@ import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import {
     THREE, models, cloneWithColors, findNodes, shared, wallet, bubble, loadModels, clamp, ease, lerp, wait, stat, charge, caption, clearCaptions,
-    chips, fade, sfx, SetCam, prop, inHand, onBody, luluHair, roadPoint,
+    chips, fade, sfx, SetCam, prop, inHand, onBody, luluHair, roadPoint, tone,
 } from "./common.js";
 import { resumeDriving } from "./resume.js";
 
@@ -463,7 +463,8 @@ function visitor(e, v) {
 async function runER(e) {
     const alive = () => E === e && ctx.state === "cameosER";
     caption("🏥 THE ER", "mint big", 2400);
-    caption("...beep... beep...", "mint", 2200);
+    // (ci/artpass2: the heart monitor is HEARD, not written — two soft beeps, no "...beep... beep..." caption under the title)
+    tone(1320, 0.09, "sine", 0.06); tone(1320, 0.09, "sine", 0.06, 0, 0.9);
     await wait(1.6);
     if (!alive()) return;
     // Dr. Shtern's diagnosis

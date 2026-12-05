@@ -7,6 +7,7 @@
 // a painted runway + jets that really take off across it (on `rt.moment`). Ziggy the pool attendant hands out towels.
 // Nothing pays; no effects.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { pick, pool as linePool } from "../interiors/engine.js";
@@ -81,6 +82,30 @@ function jetSprite(rt) {
 }
 
 /** The deck's boxes into the lobby's kit + its people + its ✋. */
+/** (ci/artpass2) The deck in sun-bleached stone tiles (grout lines, a little colour in each), not a flat cream slab: one
+ *  texture on four planes round the water, a thin blue mosaic band along the edge. One draw. */
+function deckTiles(rt) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    const g = cv.getContext("2d");
+    let sd = 11; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const l = 86 + R() * 6; g.fillStyle = `hsl(38, 30%, ${l}%)`; g.fillRect(x * 64, y * 64, 64, 64); }
+    g.fillStyle = "rgba(120,100,70,.35)"; for (let k = 0; k < 4; k++) { g.fillRect(k * 64, 0, 3, 256); g.fillRect(0, k * 64, 256, 3); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(150,130,100,${0.06 + R() * 0.08})`; g.beginPath(); g.arc(R() * 256, R() * 256, 1 + R() * 3, 0, 7); g.fill(); }
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4;
+    const list = [], T = 1.6;
+    const plane = (x0, x1, z0, z1) => {
+        const pg = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = pg.attributes.uv;
+        for (let k = 0; k < uv.count; k++) { uv.setX(k, (x0 + uv.getX(k) * (x1 - x0)) / T); uv.setY(k, (z0 + uv.getY(k) * (z1 - z0)) / T); }
+        pg.rotateX(-Math.PI / 2); pg.translate((x0 + x1) / 2, 0.003, (z0 + z1) / 2); list.push(pg);
+    };
+    const e = 0.06;
+    for (const [x0, x1, z0, z1] of [[DECK.x0, WATER.x0 - e, DECK.z0, DECK.z1], [WATER.x1 + e, DECK.x1, DECK.z0, DECK.z1], [WATER.x0 - e, WATER.x1 + e, WATER.z1 + e, DECK.z1], [WATER.x0 - e, WATER.x1 + e, DECK.z0, WATER.z0 - e]]) plane(x0, x1, z0, z1);
+    const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
+    const m = new THREE.Mesh(rt.own(merged), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })));
+    m.name = "hotel_deckTiles"; m.receiveShadow = true; m.userData.fadeOk = false; rt.add(m);
+    return m;
+}
+
 export function buildPool(rt, K, col) {
     const D = rt.data;
     // the deck + the rail + the pool's tiles (the water itself: one translucent box)
@@ -114,6 +139,7 @@ export function buildPool(rt, K, col) {
         }
         D.ringI = 0;
     }
+    deckTiles(rt);
     K.box(PW, 1.1, 0.08, "#B3E5FC", PX, 0.55, DECK.z0 + 0.1, { glass: true }).box(PW, 0.08, 0.14, "#ECEFF1", PX, 1.12, DECK.z0 + 0.1);
     for (const s of [-1, 1]) K.box(0.08, 1.1, PD, "#B3E5FC", PX + s * PW / 2, 0.55, 0, { glass: true });
     col("rail", DECK.x0 - 1, DECK.x1 + 1, DECK.z0 - 1, DECK.z0 + 0.35);
@@ -122,7 +148,12 @@ export function buildPool(rt, K, col) {
     col("liftWall", DECK.x0, DECK.x1, DECK.z1 - 0.3, DECK.z1 + 1);
     // loungers (white frames, red / cream cushions) + umbrellas
     for (const L of LOUNGERS) {
-        K.box(0.7, 0.3, 1.9, "#FAFAFA", L.x, 0.15, L.z).box(0.62, 0.1, 1.8, L.i % 2 ? "#C62828" : "#FFF8E1", L.x, 0.35, L.z).box(0.62, 0.55, 0.1, L.i % 2 ? "#C62828" : "#FFF8E1", L.x, 0.55, L.z + 0.85, { rx: -0.5 });
+        // (ci/artpass2) a lounger, not a slab: two white side rails on four legs, the cushion with three stripes, a tilted back
+        const cu = L.i % 2 ? "#C62828" : "#FFF8E1", st = L.i % 2 ? "#FFF8E1" : "#C62828";
+        for (const sx of [-0.33, 0.33]) K.box(0.05, 0.06, 1.9, "#FAFAFA", L.x + sx, 0.27, L.z);
+        for (const [sx, sz] of [[-0.33, -0.88], [0.33, -0.88], [-0.33, 0.88], [0.33, 0.88]]) K.box(0.05, 0.27, 0.05, "#FAFAFA", L.x + sx, 0.135, L.z + sz);
+        K.box(0.62, 0.1, 1.8, cu, L.x, 0.35, L.z).box(0.62, 0.55, 0.1, cu, L.x, 0.55, L.z + 0.85, { rx: -0.5 });
+        for (const dz of [-0.55, -0.1, 0.35]) K.box(0.63, 0.104, 0.12, st, L.x, 0.352, L.z + dz);
         col("lounger" + L.i, L.x - 0.38, L.x + 0.38, L.z - 0.98, L.z + 0.98);
     }
     for (const dx of [-5, 3.4]) { K.cyl(0.05, 0.05, 2.4, "#ECEFF1", PX + dx, 1.2, 4.3).cyl(0.02, 1.6, 0.7, dx < 0 ? "#C62828" : "#FFF8E1", PX + dx, 2.5, 4.3, { seg: 10 }); col("umb" + dx, PX + dx - 0.15, PX + dx + 0.15, 4.15, 4.45); }

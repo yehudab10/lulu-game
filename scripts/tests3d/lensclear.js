@@ -41,6 +41,27 @@ module.exports = {
       await footAt(p.x, p.z, Math.atan2(q.x - p.x, q.z - p.z)); await t.frames(25); await g(hush);
       await shot(where);
     }
+    // ── a rest area on foot, by the building ──
+    if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.debug.getIn() || ctx.foot.end("test"), true)`); await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "in the car", 15000); }
+    const place = (s, d, v = 0) => g(`(() => { const r = ctx.world.road, p = r.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(${s}); ctx.cam.snap(); return true; })()`);
+    if (await g(`ctx.town.active`)) await g(`ctx.town.leave("quiet")`);
+    await place(await g(`ctx.car.s + 1800`), 5.25);
+    let RSs = await g(`ctx.exits.debug.restAhead(500)`);
+    if (typeof RSs === "number" && await g(`ctx.car.s < ${RSs} - 2000`)) { await place(RSs - 1200, 5.25); RSs = await g(`ctx.exits.debug.restAhead(500)`); }
+    if (typeof RSs === "number" && await t.until(`__lulu3d.ctx.exits.debug.modelsReady()`, "rest-area models", 60000)) {
+      await place(RSs + 92, 39.5); await t.frames(20);
+      await g(`ctx.foot.start("droveOff")`);
+      if (await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot in the lot", 30000)) {
+        const ri = await g(`ctx.exits.debug.RS.list.findIndex(R => Math.abs(R.s - ${RSs}) < 1)`);
+        const at = (u, d) => g(`ctx.exits.debug.pt(${ri}, ${u}, ${d})`);
+        const views = [["rest-food", 75.4, 47.5, 75.4, 60], ["rest-along", 60, 47.5, 95, 48.5], ["rest-along2", 95, 47.5, 55, 48], ["rest-rooms", 67, 46.5, 80, 52]];
+        for (const [where, u, d, u2, d2] of views) {
+          const p = await at(u, d), q = await at(u2, d2);
+          await footAt(p.x, p.z, Math.atan2(q.x - p.x, q.z - p.z)); await t.frames(25); await g(hush);
+          await shot(where);
+        }
+      }
+    } else console.log("   (no rest area ahead)");
     t.check("the spots were visited", true);
   },
 };

@@ -10,7 +10,7 @@
 //           cell in ONE canvas texture, and all the sign faces are ONE mesh.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { seeThrough, seeFlag } from "../../core/seethrough.js";
+import { seeThrough, seeFlag, FRAME_FLAG } from "../../core/seethrough.js";
 import { facadeClass, facadeAttr, windowAttr, patchLook, patchDoor } from "./facade.js";
 
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -183,7 +183,13 @@ export class Merger {
             const t = tints && tints[p.name];
             if (t) _c.set(t); else _c.copy(p.mat.color);
             _m.multiplyMatrices(m, p.local);
-            const bg = bakeGeometry(p.g, _m, _c, look === "solid" || look === "flat" ? seeFlag(p.name) : 0);
+            const bg = bakeGeometry(p.g, _m, _c, look === "solid" || look === "flat" ? seeFlag(p.name, opts.fkey) : 0);
+            // (ci/worldlook3: a Midwood house's PORCH roof shares the house's Roof material — only its low vertices, the
+            //  porch's, get the porch frame's near-lens flag; the main roof stays solid)
+            if (p.name === "Roof" && (look === "solid" || look === "flat") && seeFlag("Trim", opts.fkey) === FRAME_FLAG) {
+                const P = bg.attributes.position, C = bg.attributes.color, top = e[13] + 4.2 * (opts.scale || 1);
+                for (let i = 0; i < P.count; i++) if (P.getY(i) < top) C.setX(i, C.getX(i) + FRAME_FLAG);
+            }
             // 🏠 ci/facades (this.facade: the town's build, not on LOW): the surface's kind + edges / each window's own frame
             if (this.facade) {
                 if (darkWin) bg.setAttribute("facade", windowAttr(p, _m, p.name === "ShopWindow", true));
