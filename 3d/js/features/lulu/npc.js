@@ -26,8 +26,25 @@ export function inDeadScene(o) {
     while (o.parent) o = o.parent;
     return !!(o.isScene && o.userData.disposed);
 }
+// bakes nobody uses any more (oldest first): a room's people come in random colours, so each visit can bake new ones —
+// keep the last IDLE_MAX for a quick way back, free the rest (ci/roomperf: a geometry a visit piled up otherwise)
+const IDLE = [], IDLE_MAX = 16;
+function release(p) {
+    const B = p.bake;
+    if (!B || p.released) return;
+    p.released = true;
+    if (--B.users > 0) return;
+    IDLE.push(B);
+    while (IDLE.length > IDLE_MAX) {
+        const o = IDLE.shift();
+        if (o.users > 0 || o.by.get(o.ck) !== o) continue;
+        o.by.delete(o.ck);
+        o.geo.dispose();
+    }
+}
 function drop(p) {
     NPC.live.delete(p);
+    release(p);
     const m = p.obj.children[0];
     if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
 }
@@ -115,12 +132,14 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     let by = BAKES.get(template); if (!by) BAKES.set(template, by = new Map());
     const ck = colors ? JSON.stringify(colors) : "";
     let B = by.get(ck);
-    if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); }
+    if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); B.by = by; B.ck = ck; B.users = 0; }
+    if (!(B.users > 0)) { const i = IDLE.indexOf(B); if (i >= 0) IDLE.splice(i, 1); }
     if (!B.sphere) {          // padded once per bake (the geometry is shared, so every copy culls with it)
         if (!B.geo.boundingSphere) B.geo.computeBoundingSphere();
         B.geo.boundingSphere.radius += NPC.pad; B.sphere = true;
     }
     const p = new NpcPerson(template, B, scale);
+    B.users = (B.users || 0) + 1; p.bake = B;
     NPC.live.add(p); NPC.spawned++;
     return p;
 }
