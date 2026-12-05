@@ -254,7 +254,7 @@ async function jukebox(rt) {
     };
     await rt.runMode(mode);
     if (rt.disposed) return;
-    const n = mode.hits;
+    const n = mode.judged.size;      // (runMode runs a copy of the mode: `this.hits++` never reached `mode` — the shared Set did)
     if (n > S.danceBest) { S.danceBest = n; saveSoon(); }
     const line = n >= 12 ? `🕺 BUBBE-APPROVED MOVES! ${n}/16 on the beat!`
         : n >= 6 ? `💃 Not bad! Aunt Rivka filmed it. ${n}/16 on the beat.`
