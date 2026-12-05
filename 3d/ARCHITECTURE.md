@@ -928,6 +928,21 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   didn't run before (a cutscene / script camera) starts a 0.45 s blend on its own, so a script's shot → walking never cuts.
   In the CAR the look is HELD (`st.lookYaw / lookPitch` stay `LOOK.hold` 1.4 s after the stick / drag lets go, then drift
   back; R3 still looks behind). `snap()` / `blend()` reset the car's look. Tuning: `LOOK` in `core/camera.js`.
+- **🎥 The conversation camera** (`core/talkcam.js`, ci/talkcam): while a dialogue line is up between Lulu and a person —
+  in a room (`talkRoom(room, camera, dt)`, called by the interiors engine right after its orbit rig) or on foot outdoors
+  (`cam.post`, after the free rig + its glide) — the picture eases (`TALK.in` 0.5 s) to a TWO-SHOT and back. It is a
+  POST-STEP: the rig keeps running untouched, the picture is blended rig → shot by a weight (an arc round her, clipped
+  to the rig's own walls), so weight 0 is exactly the play camera — nothing to restore. Who: `opts.person` on the line,
+  the room's talker / ✋ person, else `core/portrait.js › speaker()`'s guess; Lulu's own lines keep the conversation's
+  partner, her own line alone with a \*direction\* = her 3/4 front. The shot is picked from candidates (both sides ×
+  angles × distances, upright staggered in depth + higher) on a cheap score (heads in frame + above the box's top,
+  walls, people in the lens / across a face / big in the foreground), then rays for the best few (room meshes; outdoors
+  the meshes ≤ 9 m, gathered once a second while talking); nothing clean → an over-the-shoulder, still nothing → no talk
+  cam. The pair turn to each other, cheated toward the lens. The player's look lets go until the next talk; never in a
+  car / a chase / a fugitive / a room's mini-game (`rt.mode`) / a set framing itself / Dina; reduced motion (⚙️ Calm
+  screen or the OS) = a quick dip. A street chat in bubbles: `ctx.talkcam.beat(who, sec)` (who: a Person, an Object3D,
+  or a spot `{ spot: true, x, z, hh }` for an instanced crowd figure). Lines from a person on screen: pass
+  `{ person }` to `say` / `choose` so the camera (and the portrait) know who. `?talkcam=0` = off; tuning: `TALK`.
 - **Same place, another camera** (car ↔ on foot, into / out of a roadside scene): `ctx.cam.blend(sec = 0.6)` instead of
   `ctx.cam.snap()`. The rigs still jump (so the next rig is settled), but the PICTURE eases from the pose on screen to
   wherever the next rig puts it. A jump of more than 70 m is a teleport and stays a cut, so it is safe to call anywhere.

@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "talk-cam", date: "2026-12-05", kind: "big", emoji: "🎥", title: "Face to face",
+        text: "When Lulu chats with someone, the camera swings round so you see both faces. Move the camera yourself and it's yours again." },
     { id: "places-goodfor", date: "2026-12-05", kind: "big", emoji: "📍", title: "Every place is good for something", where: "midwood:hospital",
         text: "The Map says what each place gives you. Get a check-up, a parking permit, a bank box, and a locals' price where you own a home." },
     { id: "title-front", date: "2026-12-05", kind: "small", emoji: "🏁", title: "A proper front door",

@@ -464,9 +464,17 @@ function dipShade(a) {
 }
 
 // ── the two places that call it ────────────────────────────────────────
+/** Nothing being said, nothing on screen: a free frame (no scans, no allocations). */
+function idle(dt) {
+    if (OFF) return true;
+    if (ctx.dialogOpen || S.beatT > 0 || S.w > 0 || S.convo) return false;
+    if (!ctx.paused) { S.lastFrame = ctx.frames; S.closedT += dt; }
+    return true;
+}
 const ENV_ROOM = { room: null, lulu: null, luluQ: null, scene: null, camera: null, clip: null, roots: null, people: [], others: [], mine: null, blocked: false };
 /** A room on the interiors engine (its orbit rig just placed `camera`). → the weight (her see-through stays off > 0). */
 export function talkRoom(room, camera, dt, snap) {
+    if (idle(dt)) return 0;
     const E = ENV_ROOM;
     E.room = room; E.lulu = room.lulu && room.lulu.obj; E.luluQ = room.lulu; E.scene = room.set && room.set.scene; E.camera = camera;
     E.clip = (tgt, dx, dy, dz, D) => room.camClip(tgt, dx, dy, dz, D);
@@ -499,6 +507,7 @@ const ENV_ST = { flat: true, room: null, lulu: null, luluQ: null, scene: null, c
 export function talkStreet(camera, dt, clip) {
     const E = ENV_ST, foot = ctx.foot;
     if (!foot || !foot.active || !foot.obj) { if (S.w) { S.t = 0; S.w = 0; } return 0; }
+    if (idle(dt)) { E.roots = null; return 0; }
     E.lulu = foot.obj; E.luluQ = foot.person || foot.obj; E.scene = ctx.scene; E.camera = camera; E.clip = clip;
     // (outdoors: who's close enough to matter for the lens — a cheap pass over the live people within 9 m)
     if (ctx.dialogOpen || S.w > 0) {
