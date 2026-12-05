@@ -370,6 +370,7 @@ export const CAR_U = {
 const SEAM = SHAPE_IDS.map(id => { const s = SHAPES[id], A = s.R + 0.065; return new THREE.Vector4(s.FZ - A - 0.05, (s.zP1 + s.zP2) / 2, s.RZ + A + 0.06, s.belt); });
 const SILL = SHAPE_IDS.map(id => { const s = SHAPES[id]; return new THREE.Vector4(s.sill, id === "wagon" ? 1 : 0, -s.L + 0.16, s.L - 0.42); });
 let NEAR_MAT = null;
+export const CAR_TUBE = [2.2, 0.75];      // (the see-through tube's radius for kerb cars: at the lens, by her)
 export function nearMaterial() {
     if (NEAR_MAT) return NEAR_MAT;
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
@@ -416,7 +417,16 @@ if ( kPaint && abs( vON.x ) > 0.55 && vLoc.y > vSill.x + 0.05 && vLoc.y < vSeam.
     m.customProgramCacheKey = () => "town-pkcar";
     // (a kerb car between the lens and her thins out along the line of sight like a tree's leaves — core/seethrough.js:
     //  on foot at the kerb the camera behind her used to have half the screen one car's flank)
+    // ci/worldlook2 step 3: a kerb car's tube is WIDER at the lens (2.2 m, narrowing to 0.75 m by her) — walking the
+    // sidewalk, a kerb car beside the camera filled a corner of the screen without being on the line itself
     NEAR_MAT = seeThrough(m, { all: true });
+    const see = m.onBeforeCompile, seeKey = m.customProgramCacheKey;
+    if (typeof location !== "undefined" && new URLSearchParams(location.search).get("cartube") === "0") return NEAR_MAT;     // (the plain tube: before / after pictures)
+    m.onBeforeCompile = function (sh, r) {
+        see.call(this, sh, r);
+        sh.fragmentShader = sh.fragmentShader.replace("float r = mix(uSeeR.x, uSeeR.y, h);", "float r = mix(" + CAR_TUBE[0].toFixed(2) + ", " + CAR_TUBE[1].toFixed(2) + ", h);");
+    };
+    m.customProgramCacheKey = function () { return seeKey.call(this) + "|cartube"; };
     return m;
 }
 /** One car of the near build as an object (a lifted kerb car: bumped, or by her on foot): an InstancedMesh of 1. */
