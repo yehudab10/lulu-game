@@ -1,9 +1,11 @@
 # ci/icons — a real game's icon set + the core interface redrawn with it
 
 ## Left
-1. Landing 2 (HUD + phone + title / pause / settings / What's new) is on ci/icons, waiting for its full-suite run → main.
-2. Emoji with no drawing yet (features' own text): 🧦 🦆 🪟 💇 🏊 🕶️ 🚜 🕎 🪧 💅 👵 🏀 🗑️ … (`MISSES` in core/icons.js
-   lists what's on screen; add a drawing + an EMOJI line).
+1. Landing 2 (HUD + phone + title / pause / settings / What's new + dialogue portraits) is on ci/icons: CI is the
+   coordinator's 5 groups of the tests that read HUD / phone / menu text; locally green: core, platform, ux, hudfit,
+   calm, phone, whatsnew, seasons, moves, icons (+ dealers, partners, impound, family, qol, qatouch, friends, foot).
+2. Emoji with no drawing yet (features' own text): 🧦 🦆 🪟 💇 🏊 🚜 🪧 💅 … (`MISSES` in core/icons.js lists what's
+   on screen; add a drawing + an EMOJI line).
 3. Not mine, seen: the title's Chanukah chip (seasons) is pale-yellow text on a light chip — low contrast.
 
 ## Plan (≤ 15 lines)
