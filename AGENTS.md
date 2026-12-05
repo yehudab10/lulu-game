@@ -149,7 +149,10 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 1. **Finished work goes straight to `main`** (that's how the site updates — the
    owner's standing instruction; don't wait for approval). Unfinished work goes
    on a **`ci/<name>` branch** — push it often (see §5).
-2. Before every push to `main`: `node scripts/guard.js` (under a second: fails on a git conflict marker in any tracked
+2. **Land with `scripts/land.sh "what changed"`** — it merges main, runs everything below and pushes, and stops at the
+   first failure. (Three landings in one hour on 2026-12-05 pushed conflict markers to the live site because the
+   guard's failure was hidden: **never pipe the guard** — `guard | tail` — **and never chain a push with `;`**.)
+   What it runs — before every push to `main`: `node scripts/guard.js` (under a second: fails on a git conflict marker in any tracked
    .js / .mjs / .html / .json / .md / .css file and on any module / script / JSON that doesn't parse — **always after
    merging main into your branch**; a merge once pushed `<<<<<<<` lines in `whatsnew/notes.js` to the live site), `node build.js --check`,
    `node scripts/copy-web.js` (it fails if the iOS bundle would miss a file the 3D
