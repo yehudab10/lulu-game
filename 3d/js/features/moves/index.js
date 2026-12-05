@@ -33,7 +33,7 @@ import {
 } from "./common.js";
 import { D, T, R, DR, W, B, TUNE, turbo } from "./drive.js";
 import { X, AIR, airBotched } from "./air.js";
-import { FOOT, footMove, footInfo } from "./foot.js";
+import { FOOT, footMove, footInfo, footPending } from "./foot.js";
 import "./page.js";
 
 const PLAYING = new Set(["playing", "footRun"]);
@@ -49,6 +49,7 @@ ctx.moves = {
     turbo,                 // turbo(tier 1–3, src) — a mini-turbo
     airBotched,            // play's touchdown asks: landing now would botch a flip / roll?
     footMove,              // start the on-foot move now (roll / slide / vault) → bool
+    footPending,           // a roll pressed in the air, waiting to land (features/roll's TUMBLE)
     list: MOVES,
     stars: id => (MOVE[id] ? starsOf(MOVE[id]) : 0),
     save: S,

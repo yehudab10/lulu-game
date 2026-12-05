@@ -19,6 +19,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { MP_URL } from "../multiplayer/net.js";
 import * as R from "./rules.js";
+import * as B from "./badges.js";
 
 const QS = new URLSearchParams(location.search);
 export const S = store("accounts", { hide: false, later: 0, off: false, seen: 0 });
@@ -221,6 +222,8 @@ ctx.accounts = {
     get hideNames() { return !!S.hide; }, set hideNames(v) { setHide(v); },
     get off() { return !!S.off; },
     rules: R,
+    // 🏅 name badges (badges.js): a username → "Name 🧪 QA"; a label → { name, badge }; a label → HTML with a pill
+    badgeOf: B.badgeOf, tagged: B.tagged, splitBadge: B.split, badgeHtml: B.html,
     hello, check, ideas, setName, nextChange, needsName, ticketFor, ghostName, report, deleteAccount, call, addHelloExtra,
     debug: () => ({ on: A.on, base: A.base || base(), view: A.view, tickets: A.tickets.size, names: [...A.names].map(([k, v]) => [k.split("|")[2].slice(0, 6), v.n]), S }),
 };
