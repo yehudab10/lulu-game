@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "kerb-shapes", date: "2026-12-05", kind: "small", emoji: "🚙", title: "Sedans, SUVs and a woodie",
+        text: "The kerbs have sedans, SUVs, minivans and the odd wood-panelled wagon now. Shiny paint, real windows, even the black ones." },
     { id: "parked-cars-look", date: "2026-12-05", kind: "small", emoji: "🚗", title: "Real cars at the kerb",
         text: "Parked cars in Midwood and Lakewood got proper bodies, wheels and windows. And the highway has hills on the horizon now." },
     { id: "talk-cam", date: "2026-12-05", kind: "big", emoji: "🎥", title: "Face to face",

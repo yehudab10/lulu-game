@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
+import { ensureFarModels, paintTop } from "./carshape.js";
 import { PL, LANE, streetPoint, toWorld, wH } from "./plan.js";
 import { spawnDriver } from "./cars.js";
 import { shared, clock, rng, tri, SEED } from "./shared.js";
@@ -23,7 +24,9 @@ let geo = null, mat = null;
 /** The LOD minivan as ONE vertex-coloured geometry (its paint silver, like the town's minivans). */
 function bodyGeo() {
     if (geo) return geo;
-    const src = models.town_minivan_lod;
+    // (ci/worldlook2: the kerb's minivan far build — carshape.js — so a far driver and a parked car are the same car)
+    ensureFarModels(models);
+    const src = models.town_pk_minivan || models.town_minivan_lod;
     if (!src) return null;
     src.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(src.matrixWorld).invert(), parts = [];
@@ -36,7 +39,8 @@ function bodyGeo() {
         if (base.attributes.normal) g.setAttribute("normal", base.attributes.normal.clone());
         g.applyMatrix4(m);
         const n = g.attributes.position.count, col = new Float32Array(n * 3);
-        const c = new THREE.Color(/paint/i.test(o.material.name || "") ? AMB.PAINT : (o.material.color ? o.material.color.getHex() : 0x888888));
+        const nm = o.material.name || "";
+        const c = new THREE.Color(nm === "PaintTop" ? paintTop(AMB.PAINT) : /paint/i.test(nm) ? AMB.PAINT : (o.material.color ? o.material.color.getHex() : 0x888888));
         for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
         g.setAttribute("color", new THREE.BufferAttribute(col, 3));
         if (!g.attributes.normal) g.computeVertexNormals();
