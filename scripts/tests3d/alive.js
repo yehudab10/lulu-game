@@ -23,7 +23,7 @@ module.exports = {
         LIVE: m.LIVE, IDLE: m.IDLE,
         begin(root, near) {
           const inRoot = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
-          const cam = c.camera.position, ppl = m.LIVE.list.filter(p => p.idle !== false && p.obj.parent && p.obj.visible !== false && (root ? inRoot(p.obj) : p.worldXZ().distanceTo(cam) < near));
+          const cam = c.camera.position, ppl = m.LIVE.list.filter(p => p.idle !== false && p.obj.parent && p.obj.visible !== false && (root ? inRoot(p.obj) : p.worldXZ().distanceTo(cam) < near && performance.now() - p.seenAt < 1000));
           const skip = new Set();
           for (const p of ppl) p.obj.traverse(o => skip.add(o));
           const r = window.__interiors && __interiors.room;
@@ -96,11 +96,52 @@ module.exports = {
       await t.until(`__lulu3d.state !== "interior"`, `${id}: leaves`, 30000);
       await t.frames(3);
     }
+    // ── outdoors: the towns on foot (the Persons near the camera — cameos, shoppers, the family, the crew; the porch
+    //    crowds are instanced, homes' own) ──
+    if (!process.env.ALIVE_ROOMS || process.env.ALIVE_ROOMS.split(",").includes("street")) {
+      if (await g(`L3.state`) !== "title") { await g(`(L3.setState("title"), true)`); await t.frames(3); }
+      await g(`L3.startRun({ mode: "cruise", quick: true })`);
+      if (await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts")) {
+        if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); }
+        if (await g(`L3.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); }
+        await g(`(ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), true)`);
+        for (const town of ["midwood", "lakewood"]) {
+          if (await g(`ctx.town.active`)) { await g(`(ctx.town.leave("reset"), true)`); await t.frames(10); if (await g(`L3.state`) !== "playing") { await g(`(ctx.foot.active && ctx.foot.end("test"), L3.setState("playing"), true)`); await t.frames(3); } }
+          await g(`(ctx.town.load(${JSON.stringify(town)}), true)`);
+          if (!await t.until(`__lulu3d.ctx.town.loaded(${JSON.stringify(town)})`, `${town} loads`, 90000)) continue;
+          await g(`ctx.town.enter({ town: ${JSON.stringify(town)}, speed: 0 })`);
+          if (!await t.until(`__lulu3d.ctx.town.active`, `into ${town}`, 8000)) continue;
+          await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+          await t.until(`__lulu3d.state === "footRun"`, `${town}: on foot`, 8000);
+          await t.frames(90);
+          const r = await measure(`null`, 28);
+          rows.push(Object.assign({ place: town + " (street)", outdoor: true }, r));
+          console.log(`   · ${town} street: people ${r.moving}/${r.people} moved${r.still.length ? " · still: " + r.still.join(",") : ""}`);
+        }
+      }
+    }
+    // ── the porch / pavement crowd (homes' instanced people): a standing person's arms + body move over 10 s, two
+    //    neighbours don't move in step, a walker is left to its walk cycle ──
+    const crowd = await t.L(`Promise.all([import("./js/features/homes/crowd.js"), import("three")]).then(([m, T]) => {
+      const rec = () => { const out = {}; return { out, rig: { add: () => 0, skinned: false, parts: {}, pose(i, name, root, q) { if (q && (name === "Arm_R" || name === "Body")) out[name] = q.clone(); return null; } } }; };
+      const root = new T.Matrix4(), pose = (p, t, o) => { const r = rec(); m.poseCrowdPerson(r.rig, p, root, Object.assign({}, o), p.phase, t); return r.out; };
+      const a = { x: 3, z: 7, phase: 0.2, t: 0 }, b = { x: 4, z: 7, phase: 0.2, t: 0 };
+      let moved = 0, apart = 0;
+      const a0 = pose(a, 0, {});
+      for (let t = 0.5; t <= 26; t += 0.5) {
+        const pa = pose(a, t, {}), pb = pose(b, t, {});
+        moved = Math.max(moved, pa.Arm_R.angleTo(a0.Arm_R)); apart = Math.max(apart, pa.Arm_R.angleTo(pb.Arm_R));
+      }
+      const w0 = pose(a, 1, { walk: 1.4 }).Arm_R, w1 = pose(a, 1, { walk: 1.4 }).Arm_R;
+      return { moved: +moved.toFixed(3), apart: +apart.toFixed(3), walkSame: w0.angleTo(w1) < 1e-6 };
+    })`);
+    console.log("   · crowd: " + JSON.stringify(crowd));
+    if (!OFF) t.check("the porch crowd: a standing person moves its arms, neighbours not in step", crowd.moved > 0.1 && crowd.apart > 0.1 && crowd.walkSame, JSON.stringify(crowd));
     console.log("ALIVE_TABLE " + JSON.stringify(rows.map(r => [r.place, r.people, r.moving, r.props])));
     if (OFF) return;
     for (const r of rows.filter(r => !OWNED.includes(r.place))) {
       if (r.people) t.check(`${r.place}: ≥ 60 % of its people move (${r.moving}/${r.people})`, r.moving >= Math.ceil(r.people * 0.6), r.still.join(","));
-      t.check(`${r.place}: ≥ 1 prop moves`, r.props >= 1, "");
+      if (!r.outdoor) t.check(`${r.place}: ≥ 1 prop moves`, r.props >= 1, "");
     }
   },
 };

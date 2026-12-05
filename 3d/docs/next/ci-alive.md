@@ -15,7 +15,32 @@
 5. Budget: idle clips + glances only within the level's distance (LOW 14 m · MED 32 · HIGH 60), no allocation; `?idle=0`.
    Don't restage casino / hotel / airport internals / homes' scenes.js / shop rooms (ci/shops3) — they pick it up via Person.
 
-## Survey (before → after)
-(filled by the test)
+## Survey (before → after) — people who moved a joint in 5 s · props that moved (test `alive`, MEDIUM, 2026-12-05)
+| room | people before → after | props before → after |
+|---|---|---|
+| bar | 2/8 → 8/8 | 7 → 8 |
+| school | 2/3 → 3/3 | 4 → 3 (+ clock already) |
+| hospital | 1/4 → 4/4 | 3 → 5 |
+| police | 2/2 → 2/2 | 2 → 5 |
+| beach | 2/7 → 7/7 | 18 → 18 |
+| home (a house) | 2/3 → 3/3 | 5 → 3+ |
+| bank | 1/5 → 5/5 | 1 → 2 |
+| luluHome | 0/2 → 2/2 | 0 → clock |
+| realty · realestateHouse | 0/1 → 1/1 | 0 → clock |
+| courthouse | 0/4 → 4/4 | 0 → clock |
+| roadside trooper / court / Hatzalah / first aid / weigh / clinic | 0/1–2 → all | 0 → clock |
+| shul | 2/5 → 5/5 | 0 → clock |
+| city hall | 0/7 → 7/7 | 0 → clock |
+| lanes | 0/3 → 3/3 | 0 → ceiling fan |
+| yeshiva | 1/5 → 5/5 | 6 → 23 |
+| pizza · bakery · clothes (ci/shops3's) | 0/5 · 0/5 · 0/2 → all | not touched (theirs) |
+| casino (theirs) | 0/6 → 6/6 | not touched |
+| terminal (theirs) | its own people (not Persons) | 40 |
+| streets | Lakewood 1/1 · Midwood none near home; the porch crowd (instanced) now idles too | — |
+Cost: ~0.0012 ms a person a frame (city hall, 7 people: 0.0018 → 0.003 ms each).
 
 ## Left
+- Outdoor props with a loop (a swinging shop sign, flags on more buildings, blinking signs) are the town engine's —
+  not touched. The JFK terminal / casino / hotel rooms get the idles through Person but no props from here.
+- ci/shops3: their keepers already idle (Person); they can set `person.role = "clerk"` and call
+  `ctx.alive.loop(rt, "clock" | "fan", at)`; the shop rooms are in `ALIVE.SKIP` until they want it.

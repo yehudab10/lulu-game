@@ -25,6 +25,7 @@ import { SkinRig, skinnable, skinWorks, townSkinWanted, TOWNSKIN } from "./skinr
 import { shared as sharedTown, seeded as sharedSeeded, rng as sharedRng, clock as sharedClock, tri } from "../town/shared.js";
 import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
+import { idleAt, hn } from "../../core/idles.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -627,6 +628,21 @@ function drawNear(p, dt) {
         }
     }
 }
+// 🎞️ (ci/alive) the idle layer for the crowd (core/idles.js idleAt — stateless, seeded per person): a standing / sitting
+// person with nothing else to do shifts its weight, plays an idle clip now and then, and talks with its hands
+const _ia = { armL: 0, armR: 0, armLz: 0, armRz: 0, legL: 0, legR: 0, sway: 0, lean: 0 };
+function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
+    const a = _ia;
+    a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
+    if (walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
+    if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
+    if (o.talk && !o.sit) {
+        const ph = p.iseed * 6.283, x = Math.sin(t * 3.3 + ph), y = Math.sin(t * 2.1 + ph * 2);
+        a.armR = -0.55 + x * 0.3; a.armRz = -0.08 + y * 0.22; a.armL = -0.35 - y * 0.22; a.armLz = 0.1 - x * 0.12;
+        return a;
+    }
+    return idleAt(a, p.iseed, t, !!o.sit);
+}
 /** Pose a person rig like core/people.js's Person.update (same angles), from root matrix `root`. Leaves the right arm's matrix in _arm. */
 function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (!rig) return;
@@ -648,8 +664,11 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; }
     if (o.point) { armR = -1.5; armRz = -0.05; }
+    let sway = 0;
+    const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
+    if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; sway = ia.sway; bodyX += ia.lean; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
-    rig.pose(i, "Body", root, q3(bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), 0, 0), _dp.set(0, bob + talk + (o.sit ? -0.35 : 0), 0));
+    rig.pose(i, "Body", root, q3(bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), 0, sway), _dp.set(0, bob + talk + (o.sit ? -0.35 : 0), 0));
     const sdp = o.sit ? _v2.set(0, -0.35, 0) : null;
     rig.pose(i, "Arm_L", root, q3(armL, 0, armLz), sdp);
     const am = rig.pose(i, "Arm_R", root, q3(armR, 0, armRz), sdp);
@@ -680,6 +699,8 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
+    const ia = crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR);
+    if (ia) { armL = ia.armL; armR = ia.armR; armLz = ia.armLz; armRz = ia.armRz; legL = ia.legL; legR = ia.legR; bodyX += ia.lean; }
     const talk = o.talk ? Math.abs(Math.sin(t * 12)) * 0.01 : 0;
     const am = rig.posePerson(i, root, { armL, armLz, armR, armRz, legL, legR, kneeL, kneeR, elbowL, elbowR,
         bodyX: bodyX + (o.talk ? Math.sin(t * 6) * 0.03 : 0), bodyDy: bob + talk + (o.sit ? -0.35 : 0) });

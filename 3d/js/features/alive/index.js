@@ -10,10 +10,10 @@
 //     (core/idles.js reactNear: the close ones flinch, the rest turn to look, a few clap a roll / shrug at a honk).
 // Off: ?alive=0 (the loops + reactions; ?idle=0 turns the people's idles off).
 import * as THREE from "three";
-import { ctx, on } from "../../core/ctx.js";
+import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { hourNow, hourOf, worldClockAt } from "../../core/daytime.js";
-import { reactNear, IDLE } from "../../core/idles.js";
+import { reactNear, IDLE, LIVE } from "../../core/idles.js";
 
 export const ALIVE = {
     on: !(typeof location !== "undefined" && /[?&]alive=0\b/.test(location.search)),
@@ -162,5 +162,22 @@ on("honk", e => { if (!e || !e.selfDrive) react("honk"); });
 on("moves:move", e => { if (e && (e.id === "roll" || e.id === "slide" || e.id === "vault")) react("roll"); });
 on("foot:jump", () => react("jump"));
 on("houseitems:use", () => react("item"));
+
+// ── outdoors: townspeople (the Persons — cameos, the family, shopkeepers on the street, the crew) look at her as she
+//    walks close, then back to what they were doing (a few times a second, no allocation) ──
+let scanT = 0;
+hook("hud", dt => {
+    if (!ALIVE.on || !IDLE.on || (scanT -= dt) > 0) return;
+    scanT = 0.25;
+    if (ctx.state === "interior" || !ctx.foot || !ctx.foot.active || !ctx.foot.pos) return;
+    const f = ctx.foot.pos, now = performance.now();
+    for (const p of LIVE.list) {
+        if (p.idle === false || p.action || !p.obj.parent || now - p.seenAt > 1000 || (p.noticeAt && now < p.noticeAt)) continue;
+        const w = p.worldXZ();
+        if ((w.x - f.x) ** 2 + (w.z - f.z) ** 2 > 12) continue;
+        p.lookAt(f.x, f.z, 2.2, true);
+        p.noticeAt = now + 7000 + Math.random() * 5000;
+    }
+});
 
 ctx.alive = { ALIVE, loop, tick, react, autoLoops };

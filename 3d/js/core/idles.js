@@ -81,6 +81,40 @@ export function h01(s) {
     return ((h >>> 0) % 100000) / 100000;
 }
 
+/** A numeric hash of two numbers → 0..1 (no strings: per-frame safe). */
+export function hn(a, b) {
+    let h = Math.imul((a | 0) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul((b | 0) + 0x27D4EB2F, 0xC2B2AE35);
+    h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12;
+    return (h >>> 0) / 4294967296;
+}
+const STAND_LIST = ["watch", "scratch", "fold", "hips", "shrug", "stretch", "phone", "sigh", "nod", "watch"].map(n => IDLES[n]);
+const SEAT_LIST = ["read", "sip", "nod", "sigh", "shrug", "fold"].map(n => IDLES[n]);
+const _cg = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
+/** The idle layer WITHOUT state, for poses rebuilt from scratch every frame (homes' instanced crowds): `seed` a number
+ *  per person, `t` its clock. Reads + writes the pose in `a` ({ armL, armR, armLz, armRz, legL, legR, sway, lean }):
+ *  the weight shift, then one clip every ~6–12 s at a seeded offset. */
+export function idleAt(a, seed, t, sit) {
+    if (!IDLE.on) return a;
+    const ph = seed * 6.283;
+    const wsh = Math.sin(t * 0.83 + ph);
+    a.sway += wsh * (sit ? 0.012 : 0.03);
+    if (!sit) { a.legL += wsh * 0.035; a.legR -= wsh * 0.035; }
+    a.armR += Math.sin(t * 1.07 + ph) * 0.04; a.armL += Math.sin(t * 0.93 + ph * 3) * 0.04;
+    const per = 6 + seed * 6, u = t + seed * 97, n = Math.floor(u / per), at = u - n * per;
+    const list = sit ? SEAT_LIST : STAND_LIST, I = list[Math.floor(hn(seed * 1e5, n) * list.length)];
+    if (at < I.dur) {
+        const k = at / I.dur, w = Math.min(1, k / 0.12, (1 - k) / 0.16), g = _cg;
+        g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+        I.fn(k, t, g);
+        if (g.armR != null) a.armR += (g.armR - a.armR) * w;
+        if (g.armL != null) a.armL += (g.armL - a.armL) * w;
+        if (g.armRz != null) a.armRz += (g.armRz - a.armRz) * w;
+        if (g.armLz != null) a.armLz += (g.armLz - a.armLz) * w;
+        a.lean += g.lean * w; a.sway += g.sway * w;
+    }
+    return a;
+}
+
 /** The next idle clip for this person: seeded by its own seed + how many it has played, from its role's list. */
 export function nextIdle(p, sitting) {
     let list = ROLES[p.role] || ROLES.any;
