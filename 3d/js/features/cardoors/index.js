@@ -25,6 +25,7 @@
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
 import { models, cloneWithColors, ensureModels, fullOf } from "../../models.js";
+import * as A from "../../audio.js";
 
 const OPEN = 1.05;               // rad (~60°): a door held open to get in
 const LIVE = new Set();          // cars with a door that isn't shut (stepped every frame until every door is shut again)
@@ -194,7 +195,9 @@ function showCarved(D, on) {
 function apply(D, side) {
     const S = D.sides[side];
     if (!S) return;
-    const e = S.k * S.k * (3 - 2 * S.k);          // (a smoothstep: a door, not a gate on a motor)
+    // opening: it swings out and gives a little past its stop (an overshoot that settles) · closing: it gathers speed
+    // into the frame (the slam) — a door with weight, not a gate on a motor
+    const k = S.k, e = S.dir > 0 ? 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2) : k * k;
     const a = -side * OPEN * e;
     if (D.kind === "node") S.node.rotation.y = S.rest + a;
     else if (S.pivot) S.pivot.rotation.y = a;
@@ -215,6 +218,15 @@ function movingFast(obj) {
     const C = ctx.car;
     if (C && C.obj) for (let o = obj; o; o = o.parent) if (o === C.obj) return Math.abs(C.speed || C.vF || 0) > 4;
     return false;
+}
+const _w = new THREE.Vector3();
+/** The door's sound, fading out over ~40 m from the camera (another player's car down the road is quiet). */
+function doorSound(obj, kind) {
+    if (!ctx.camera) return;
+    obj.getWorldPosition(_w);
+    const d = _w.distanceTo(ctx.camera.position), v = Math.max(0, 1 - d / 40);
+    if (v > 0.02) { try { A.sfxCarDoor(kind, v); } catch (e) { /* no audio yet */ } }
+    DBG.sounds = (DBG.sounds || 0) + 1;
 }
 const sideOk = (D, side) => !!(D && D.sides[side]);
 function usable(obj) { return !(ctx.gfx && ctx.gfx.tier === "low") && !!obj; }
@@ -243,7 +255,11 @@ hook("tick", dt => {
             const S = D.sides[s];
             if (S.k === S.to) continue;
             const step = dt / Math.max(0.01, S.dur || 0.25);
-            if (S.to > S.k) S.k = Math.min(S.to, S.k + step); else S.k = Math.max(S.to, S.k - step);
+            const was = S.k;
+            if (S.to > S.k) { S.dir = 1; S.k = Math.min(S.to, S.k + step); } else { S.dir = -1; S.k = Math.max(S.to, S.k - step); }
+            if (was === 0 && S.k > 0) doorSound(D.obj, "open");
+            if (S.k === 0 && was > 0 && (S.peak || 0) > 0.25) doorSound(D.obj, "shut");
+            S.peak = S.k === 0 ? 0 : Math.max(S.peak || 0, S.k);
             apply(D, +s);
         }
         if (settle(D)) { const dr = DRESSED.get(D.obj); if (dr && dr.auto) ctx.carDoors.undress(D.obj); }
@@ -268,6 +284,7 @@ ctx.carDoors = {
         if (!sideOk(D, side)) return false;
         const S = D.sides[side];
         S.k = S.to = Math.max(0, Math.min(1, k));
+        S.dir = 1; S.peak = S.k;
         if (S.k > 0) wake(D);
         apply(D, side);
         settle(D);

@@ -503,21 +503,26 @@ function updateGetIn(dt, P) {
     const skip = g.t > 0.12 && P && P.interact;
     if (g.door && !g.hurry && g.spot) {
         // 1 · to the door (it opens as she reaches it) · 2 · in, a little lift over the sill, and down into the seat
-        if (!g.opened && g.t >= g.openAt) { g.opened = true; CD.swing(g.door, g.side, 1, GETIN.open); A.sfxSelect && A.sfxSelect(); }
+        // (her hand goes to the handle as the latch clicks — the reach gesture — and the door swings out past her)
+        if (!g.opened && g.t >= g.openAt) { g.opened = true; CD.swing(g.door, g.side, 1, GETIN.open); if (F.lulu.act) F.lulu.act("reach", 0.5); }
         if (g.t < g.reach && !skip) {
             const k = clamp(g.t / g.reach, 0, 1), e = k * (2 - k);
+            const px = F.pos.x, pz = F.pos.z;
             F.pos.lerpVectors(g.from, g.spot, e);
             o.position.set(F.pos.x, 0.05, F.pos.z);
             F.lulu.face(g.v.x + (g.spot.x - g.v.x) * 0.2 - Math.sin(g.v.h) * 0.5, g.v.z + (g.spot.z - g.v.z) * 0.2 - Math.cos(g.v.h) * 0.5, dt, 10);
-            F.lulu.update(dt, { walk: 3.2 });
+            // (her stride follows how fast she really covers the ground: no sliding feet)
+            F.lulu.update(dt, { walk: dt > 0 ? Math.hypot(F.pos.x - px, F.pos.z - pz) / dt : 0 });
             return;
         }
         const k = skip ? 1 : clamp((g.t - g.reach) / GETIN.step, 0, 1), e = k * k * (3 - 2 * k);
         F.pos.lerpVectors(g.spot, g.to, e);
         o.position.set(F.pos.x, 0.05 + (g.to.y - 0.05) * e + Math.sin(e * Math.PI) * 0.22, F.pos.z);
         o.rotation.y += wrapAngle(g.v.h - o.rotation.y) * Math.min(1, dt * 12);
+        o.rotation.x = 0.32 * Math.sin(Math.min(1, e * 1.25) * Math.PI);        // (she ducks in under the screen's frame, then sits up)
         F.lulu.update(dt, { walk: k < 0.45 ? 1.6 : 0, sit: k >= 0.45 });
         if (k < 1) return;
+        o.rotation.x = 0;
     } else {
         const k = skip ? 1 : clamp(g.t / HOP_IN, 0, 1), e = k * k * (3 - 2 * k);
         F.pos.lerpVectors(g.from, g.to, e);
@@ -1167,16 +1172,20 @@ function updateGetOut(dt) {
     const g = F.getout, o = F.lulu.obj, t = F.phaseT, CD = ctx.carDoors;
     // rise in the seat · step through the open door · onto her feet, facing out — then it shuts behind her
     const k = clamp((t - GETOUT.rise) / GETOUT.step, 0, 1), e = k * k * (3 - 2 * k);
+    const px = F.pos.x, pz = F.pos.z;
     if (e < 0.5) F.pos.lerpVectors(F.hopFrom, g.mid, e * 2); else F.pos.lerpVectors(g.mid, F.hopTo, e * 2 - 1);
     const y = t < GETOUT.rise ? F.hopFrom.y + 0.12 * (t / GETOUT.rise) : (F.hopFrom.y + 0.12) * (1 - e) + 0.05 * e + Math.sin(e * Math.PI) * 0.12;
     o.position.set(F.pos.x, Math.max(0.05, y), F.pos.z);
     const out = Math.atan2(F.hopTo.x - g.v.x, F.hopTo.z - g.v.z);
     o.rotation.y += wrapAngle((k < 0.15 ? g.v.h : out) - o.rotation.y) * Math.min(1, dt * 10);
-    F.lulu.update(dt, { walk: k > 0.1 && k < 1 ? 2 : 0, sit: k <= 0.1 });
+    o.rotation.x = 0.28 * Math.sin(clamp(e * 1.4, 0, 1) * Math.PI);          // (she ducks out, then straightens up)
+    if (!g.pushed && F.lulu.act) { g.pushed = true; F.lulu.act("reach", 0.45); }      // (her hand pushes the door open)
+    F.lulu.update(dt, { walk: k > 0.1 && k < 1 && dt > 0 ? Math.hypot(F.pos.x - px, F.pos.z - pz) / dt : 0, sit: k <= 0.1 });
     if (!g.shut && t >= GETOUT.shutAt) { g.shut = true; if (CD) CD.swing(g.obj, g.side, 0, GETOUT.shut); }
     if (t >= GETOUT.rise + GETOUT.step) {
         // on her feet: the rest of the intro (its line, the banner, when she's hers) carries on from where she stands
         F.getout = null;
+        o.rotation.x = 0;
         F.hopFrom = F.hopTo.clone();
         updateIntro(0);
     }
