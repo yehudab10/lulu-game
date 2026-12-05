@@ -74,8 +74,17 @@ export function seatWorld(out) {
  * face forward as they land. Then they're seated. opts: dur, who, pose, onDone().
  * Returns the actor (removed when done).
  */
+/** ci/cardoors: her car's passenger door (side -1) for a rider — null on LOW / a car without one (they hop as before). */
+function riderDoor() {
+    const CD = ctx.carDoors, m = ctx.car && ctx.car.model;
+    return CD && m && CD.has(m, -1) ? m : null;
+}
 export function boardRider(person, { dur = 1.15, who = "", pose = null, onDone = null, arc = 0.85 } = {}) {
     const obj = person.obj;
+    // (her passenger door opens as they reach it, they step in over the sill — no leap over it — and it shuts after them)
+    const door = riderDoor();
+    let opened = false;
+    if (door) arc = Math.min(arc, 0.35);
     if (!obj.parent) ctx.scene.add(obj);
     const from = obj.position.clone();
     const fromRot = obj.rotation.y;
@@ -88,6 +97,7 @@ export function boardRider(person, { dur = 1.15, who = "", pose = null, onDone =
             if (done) return false;
             t += dt;
             const k = Math.min(1, t / dur), e = ease(k);
+            if (door && !opened && k > 0.3) { opened = true; ctx.carDoors.swing(door, -1, 1, 0.24); }
             seatWorld(_b);
             _a.lerpVectors(from, _b, e);
             _a.y = from.y + (_b.y - from.y) * e + Math.sin(Math.PI * k) * arc;
@@ -104,6 +114,7 @@ export function boardRider(person, { dur = 1.15, who = "", pose = null, onDone =
                 obj.rotation.set(0, 0, 0);
                 const ok = seat(person, { who, pose });
                 SFX.plop();
+                if (door && opened) ctx.carDoors.swing(door, -1, 0, 0.26);
                 if (onDone) { try { onDone(ok); } catch (e) { console.error("[hustle] board", e); } }
                 return false;
             }
@@ -129,6 +140,9 @@ export function unboardRider(person, x, z, { dur = 0.95, linger = 3.5, mood = "w
     const fromRot = ctx.car.h;
     const away = Math.atan2(to.x - from.x, to.z - from.z);
     let t = 0, landed = false, tl = 0;
+    // (ci/cardoors: the passenger door swings open, they step out, it shuts behind them)
+    const door = riderDoor(), arcOut = door ? 0.3 : 0.75;
+    if (door) ctx.carDoors.swing(door, -1, 1, 0.2);
     SFX.hop();
     return addActor({
         foot: true,
@@ -138,12 +152,13 @@ export function unboardRider(person, x, z, { dur = 0.95, linger = 3.5, mood = "w
             if (!landed) {
                 const k = Math.min(1, t / dur), e = ease(k);
                 obj.position.lerpVectors(from, to, e);
-                obj.position.y = from.y * (1 - e) + Math.sin(Math.PI * k) * 0.75;
+                obj.position.y = from.y * (1 - e) + Math.sin(Math.PI * k) * arcOut;
                 obj.rotation.y = lerpAngle(fromRot, away, ease(Math.min(1, k * 1.6)));
                 obj.scale.setScalar(0.86 + 0.14 * e);
                 person.update(dt, { cheer: k < 0.5, walk: k > 0.5 ? 2.2 : 0 });
                 if (k >= 1) {
                     landed = true;
+                    if (door) ctx.carDoors.swing(door, -1, 0, 0.26);
                     burst(to.x, 0.2, to.z, 6, 1.6, [0.75, 0.72, 0.66], 0.35, 0.5);
                     if (onLand) { try { onLand(); } catch (e) { console.error("[hustle] land", e); } }
                 }
