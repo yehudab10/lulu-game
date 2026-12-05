@@ -364,8 +364,10 @@ function turn(o, yawW, w) {
 function run(env, camera, dt) {
     if (OFF || !camera || !env.lulu) { S.w = 0; return 0; }
     if (ctx.paused) return S.w;
-    // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot: start from nothing)
-    if (S.lastFrame < ctx.frames - 3) { if (S.boxCls) { S.boxCls = false; document.body.classList.remove("talkcam-box"); } S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
+    // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot — or it's ANOTHER camera: out of a
+    //  room into the street the same frame — the room's shot is in the room's coordinates: start from nothing)
+    if (S.lastFrame < ctx.frames - 3 || S.camRef !== camera) {
+        S.camRef = camera; if (S.boxCls) { S.boxCls = false; document.body.classList.remove("talkcam-box"); } S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
     S.lastFrame = ctx.frames;
     const F = ctx.cam && ctx.cam.free;
     // a talk beat (a street chat in bubbles — ctx.talkcam.beat): held while she stands there
