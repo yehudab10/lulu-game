@@ -14,6 +14,7 @@
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
 import { FRONTS } from "./fronts.js";
 import * as THREE from "three";
+import { ctx } from "../../core/ctx.js";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
@@ -68,9 +69,13 @@ const STORE_STYLE = {
     cia: { bg: "#FFD54F", fg: ["#1B1B1B", "#B71C1C"] },
 };
 
+/** 🚗 ci/worldlook — the parked cars' near build (see buildTownSteps › placeCar): far key → near key; the near clusters'
+ *  cell size (m) and how close to the camera (m, to a cell's nearest edge) they're drawn (index.js › cullClusters). */
+export const NEAR_OF = { town_minivan_lod: "town_minivan_near", town_mw_sedan_lod: "town_mw_sedan_near" };
+export const NEAR_CAR = { on: new URLSearchParams(location.search).get("parkednear") !== "0", cell: 24, d: 26 };
 /** The models a town build needs (load them first). Lakewood's set (a town with def.models lists its own). */
 export const BUILD_MODELS = ["town_duplex", "town_townhouses", "town_shop", "town_pizza", "town_hall", "town_yeshiva", "town_frame", "town_crane",
-    "town_minivan", "town_minivan_lod", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
+    "town_minivan", "town_minivan_lod", "town_minivan_near", "town_mw_sedan_lod", "town_mw_sedan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard", "town_circle", "town_reeds", "roadevents_school_bus", "foot_bus",
     "treeRound", "treePine"];
 export { RAIL_MODELS, LANDMARK_MODELS };
 
@@ -136,6 +141,16 @@ export function* buildTownSteps(def) {
     /** A parked car: a light LOD model, no shadow of its own, a soft dark patch under it instead.
      *  (Lakewood: always the silver minivan; a town's def.parked mixes models + paints.) */
     const PARKED = def.parked || [{ key: "town_minivan_lod", w: 1, paints: SILVER }];
+    // 🚗 ci/worldlook: a parked car is TWO builds of one shape — the far one (≈ 130–170 triangles) in the kerb's merged
+    // cluster everywhere, and close to the camera the near one (the improved fleet's look, lib_car.build_parked) drawn
+    // over it in small "pnear" clusters (index.js shows those only within NEAR_D; LOW never builds them). The far one
+    // stands inside the near one, so where both are drawn only the near one is seen.
+    const nearOn = !(ctx.gfx && ctx.gfx.tier === "low") && NEAR_CAR.on;
+    const placeCar = (key, x, z, rot, tints, tag) => {
+        place(key, x, z, rot, tints, { noShadow: true, tag });
+        const nk = NEAR_OF[key];
+        if (nearOn && nk && models[nk]) place(nk, x, z, rot, tints, { look: "pnear", cell: NEAR_CAR.cell, tag });
+    };
     const PW = PARKED.reduce((a, p) => a + (p.w || 1), 0);
     // Every parked car is SOLID (two collider circles) and tagged (kit.js): parked.js can lift one out of the merged
     // cluster — a nudge when she bumps it, a real car she can hotwire on foot — and put it back. → T.pcars entry
@@ -143,7 +158,7 @@ export function* buildTownSteps(def) {
         let P = PARKED[0];
         if (PARKED.length > 1) { let r = R() * PW; for (const p of PARKED) { r -= p.w || 1; if (r <= 0) { P = p; break; } } }
         const paint = pickOf(P.paints || SILVER, R), tag = {};
-        place(P.key, x, z, rot, { Paint: paint }, { noShadow: true, tag });
+        placeCar(P.key, x, z, rot, { Paint: paint }, tag);
         const sedan = /sedan/.test(P.key);
         const b = new THREE.PlaneGeometry(sedan ? 2.1 : 2.3, sedan ? 4.8 : 5.4); b.rotateX(-Math.PI / 2); b.rotateY(rot); b.translate(x, 0.05, z);
         b.userData.tag = tag;
@@ -210,7 +225,7 @@ export function* buildTownSteps(def) {
         yield "ground@201";
     }
     // the boulevard's malls + service roads, frontage strips, the skyline (landmarks.js) — they add to these lists
-    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, pt, strip, asphalt, walks, marks,
+    const B = { def, R, T, S, O, root, own, merge, mergeFar, atlas, mats, colliders, col, sign, place, anchorAt, anchorOf, parkedCar, placeCar, pt, strip, asphalt, walks, marks,
         addColored, poleAt, pickOf, layoutFace, placeFace, DIMS, BRICK, STUCCO, clearAt };
     buildBoulevards(B);
     yield "ground@207";
@@ -877,7 +892,7 @@ export function lotSpot(spot) {
 }
 /** Lay out one block face (or a frontage strip) of `kind` along the frame `fr` and place everything on it. */
 function* placeFace(B, kind, fr, counters) {
-    const { R, T, S, merge, place, sign, anchorAt, parkedCar, col } = B;
+    const { R, T, S, merge, place, sign, anchorAt, parkedCar, placeCar, col } = B;
     const next = (key, list) => { const c = counters[key] || 0; counters[key] = c + 1; return list[c % list.length]; };
     // a one-off landmark face split in two (the railway runs through it): the other half is ordinary shops
     if ((kind === "bakery" && T.spots.bakery) || (kind === "mwpizza" && T.spots.pizza) || (kind === "carsvc" && T.spots.carsvc)) kind = "avej";
@@ -1002,7 +1017,7 @@ function* placeFace(B, kind, fr, counters) {
         if (k === "town_mw_carbase") {     // the car-service base: its black sedans nose-in out front
             for (const o of [-3.2, 0, 3.2]) {
                 const vx = lotX + fr.ux * o - fr.nx * 3.2, vz = lotZ + fr.uz * o - fr.nz * 3.2;
-                place("town_mw_sedan_lod", vx, vz, fr.rot + Math.PI, { Paint: o ? "#1C1C1E" : "#2B2D31" }, { noShadow: true });
+                placeCar("town_mw_sedan_lod", vx, vz, fr.rot + Math.PI, { Paint: o ? "#26282D" : "#33363C" }, undefined);
                 col(vx, vz, 1.4, "car");
             }
         }

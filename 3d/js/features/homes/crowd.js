@@ -644,7 +644,8 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     if (o.scrub) { armR = -1.2 + Math.sin(t * 7) * 0.35; armRz = -0.2 + Math.cos(t * 7) * 0.2; armL = -0.4; bodyX = 0.12; }
     if (o.rake) { armL = armR = -0.75 + Math.sin(t * 2.6) * 0.35; bodyX = 0.15 + Math.sin(t * 2.6) * 0.08; armLz = 0.25; armRz = -0.05; }
     if (o.water) { armR = -0.9 + Math.sin(t * 0.7) * 0.15; armRz = -0.1 + Math.sin(t * 0.5) * 0.3; }
-    if (o.bike) { armL = armR = -1.2; armLz = 0.18; armRz = -0.18; }
+    // (ci/worldlook: a rider's legs reach DOWN to the pedals and go round with them — they stuck straight out forward)
+    if (o.bike) { const cr = (p.spin || 0) / 2.2; armL = armR = -1.2; armLz = 0.18; armRz = -0.18; legL = -0.8 + Math.sin(cr) * 0.32; legR = -0.8 - Math.sin(cr) * 0.32; bodyX = 0.16; }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; }
     if (o.point) { armR = -1.5; armRz = -0.05; }
@@ -676,7 +677,12 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.scrub) { armR = -1.2 + Math.sin(t * 7) * 0.35; armRz = -0.2 + Math.cos(t * 7) * 0.2; armL = -0.4; bodyX = 0.12; elbowR = 0.55 + Math.sin(t * 7) * 0.25; }
     if (o.rake) { armL = armR = -0.75 + Math.sin(t * 2.6) * 0.35; bodyX = 0.15 + Math.sin(t * 2.6) * 0.08; armLz = 0.25; armRz = -0.05; elbowL = elbowR = 0.35; kneeL = kneeR = 0.12; }
     if (o.water) { armR = -0.9 + Math.sin(t * 0.7) * 0.15; armRz = -0.1 + Math.sin(t * 0.5) * 0.3; elbowR = 0.25; }
-    if (o.bike) { armL = armR = -1.2; armLz = 0.18; armRz = -0.18; elbowL = elbowR = 0.4; }
+    if (o.bike) {
+        const cr = (p.spin || 0) / 2.2;
+        armL = armR = -1.2; armLz = 0.18; armRz = -0.18; elbowL = elbowR = 0.4; bodyX = 0.16;
+        legL = -1.05 + Math.sin(cr) * 0.38; legR = -1.05 - Math.sin(cr) * 0.38;
+        kneeL = 1.15 - Math.cos(cr) * 0.45; kneeR = 1.15 + Math.cos(cr) * 0.45;
+    }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }

@@ -469,22 +469,16 @@ def build_barricade():
 
 
 def build_sedan_lod():
-    """A parked sedan for the static clusters (car services, everyone's cousin): plain boxes, tinted Paint."""
-    coll = scene_coll("TownMwSedanLod")
-    root = root_empty(coll, "TownMwSedanLod")
-    S = shared()
-    PAINT = mat("Paint", "#1C1C1E", rough=0.35, metal=0.4)
-    parts = [B(coll, "body", (1.8, 4.7, 0.7), PAINT, (0, 0, 0.62)),
-             B(coll, "cabin", (1.6, 2.3, 0.55), PAINT, (0, 0.25, 1.22)),
-             B(coll, "glass", (1.64, 2.0, 0.42), S.TINT, (0, 0.25, 1.24)),
-             B(coll, "bumpers", (1.82, 4.86, 0.22), S.DARK, (0, 0, 0.42))]
-    for sx in (-1, 1):
-        parts.append(B(coll, "head", (0.4, 0.06, 0.14), S.HEAD, (sx * 0.6, -2.36, 0.78)))
-        parts.append(B(coll, "tail", (0.35, 0.06, 0.16), S.TAIL, (sx * 0.62, 2.36, 0.82)))
-    for x, y in ((0.78, -1.45), (-0.78, -1.45), (0.78, 1.45), (-0.78, 1.45)):
-        parts.append(B(coll, "wheel", (0.24, 0.62, 0.62), S.TIRE, (x, y, 0.31)))
-    bake(parts, "TownMwSedanLod_body", coll, parent=root)
-    return coll
+    """A parked sedan for the static clusters (car services, everyone's cousin): the improved fleet's shape at a few
+    hundred triangles (lib_car.build_parked — ci/worldlook; it was plain boxes). Tinted Paint."""
+    from lib_car import build_parked_far, parked_sedan_spec
+    return build_parked_far(parked_sedan_spec("#1C1C1E"), "TownMwSedanLod")
+
+
+def build_sedan_near():
+    """…and the same parked sedan close to the camera (drawn over the far one near her — features/town/build.js)."""
+    from lib_car import build_parked, parked_sedan_spec
+    return build_parked(parked_sedan_spec("#1C1C1E"), "TownMwSedanNear")
 
 
 def build_sweeper():
@@ -547,6 +541,7 @@ ASSETS = [
     ("town_mw_bench", build_bench),
     ("town_mw_barricade", build_barricade),
     ("town_mw_sedan_lod", build_sedan_lod),
+    ("town_mw_sedan_near", build_sedan_near),
     ("town_mw_sweeper", build_sweeper),
     ("town_mw_pigeon", build_pigeon),
     # the car-service guy ("five minutes!") and a bubby who has had this bench since 1994

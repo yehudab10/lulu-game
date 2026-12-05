@@ -543,3 +543,258 @@ def build_vehicle(sp, detail="traffic", M=None):
     if sp.wheel_extras:
         sp.wheel_extras(ctx)
     return coll
+
+
+# ── THE PARKED BUILD (ci/worldlook, 2026-12-05) ─────────────────────────────────────────────────────────────────────
+# The towns' kerbs hold hundreds of parked cars, baked into the merged clusters (features/town/kit.js: vertex colours,
+# one draw call per cluster whatever the materials) — so triangles are the only cost. They were shoeboxes (≈ 170
+# triangles: a box body, a glass slab, box wheels) right beside the improved traffic. This is the SAME spec — the same
+# lofted body + greenhouse, cut wheel arches with dark liners, round tyres with a hub, lights, grille, bumpers — at a
+# few hundred triangles: no interior, no door seams, no spokes. One mesh (wheels baked in), the old part names
+# (Paint / GlassTint-like glass / Headlight / Taillight / DarkTrim / Tire / Chrome), the old root + body names.
+def bm_arch_inner(r, x0, x1, segs=6):
+    """The dark inside of a wheel arch for the parked build: just the inner half-cylinder, facing the wheel."""
+    bm = bmesh.new()
+    vs = []
+    for i in range(segs + 1):
+        a = math.pi * i / segs
+        c, s = math.cos(a), math.sin(a)
+        vs.append((bm.verts.new((x0, r * c, r * s)), bm.verts.new((x1, r * c, r * s))))
+    for i in range(segs):
+        (a0, a1), (b0, b1) = vs[i], vs[i + 1]
+        bm.faces.new((a0, b0, b1, a1))
+    bm.normal_update()
+    for f in bm.faces:                                   # (facing the axis: down / in, toward the tyre)
+        c = f.calc_center_median()
+        if f.normal.y * c.y + f.normal.z * c.z > 0:
+            f.normal_flip()
+    return bm
+
+
+def build_parked(sp, root_name, glass=None):
+    """sp at the PARKED detail → a collection with root `root_name` and ONE baked mesh `root_name + "_body"`."""
+    S0 = shared()
+    coll = scene_coll(root_name)
+    root = root_empty(coll, root_name)
+    PAINT = mat(*sp.paint[:2], rough=0.32, metal=0.05)
+    _recolor(PAINT, sp.paint[1])
+    GL = glass or mat("ParkedGlass", "#566A78", rough=0.1, metal=0.3)
+    DARK, TIRE, CHROME, HEAD, TAIL = S0.DARK, S0.TIRE, S0.CHROME, S0.HEAD, S0.TAIL
+    parts = []
+    # the lower body, arches cut out
+    body = Part(coll, "pbody", bm_loft(lambda y: _body_prof(sp, y) + (_ends(sp, y, sp.nose_round if y < 0 else sp.tail_round),),
+                                       8, 8, sp.box, -sp.L, sp.L), PAINT, smooth=True)
+    x_in = sp.track - sp.TW / 2 - 0.04
+    for x, y in ((1, sp.FY), (-1, sp.FY), (1, sp.RY), (-1, sp.RY)):
+        arch = Part(coll, "parch", bm_cyl(sp.R + 0.07, sp.R + 0.07, (sp.W + 0.2) - x_in, 6, "X"), None,
+                    loc=(x * ((sp.W + 0.2) + x_in) / 2, y, sp.R + 0.02))
+        arch.ob.display_type = "WIRE"
+        body.cut(arch)
+        a0, a1 = (x_in, sp.W + 0.02) if x > 0 else (-(sp.W + 0.02), -x_in)
+        parts.append(Part(coll, "pliner", bm_arch_inner(sp.R + 0.065, a0, a1, 4), DARK, loc=(0, y, sp.R + 0.02), smooth=False))
+    parts.append(body)
+    # the greenhouse: rings exactly on the windscreen / pillars / rear window, its window faces glass
+    cy0, cy1 = sp.ws[0], sp.rw[1]
+    def cab_ring(y):
+        w, _, _ = _body_prof(sp, y)
+        top = _cab_top(sp, y)
+        k = (top - sp.belt) / max(0.01, sp.roof - sp.belt)
+        base = min(w - 0.03, half_x(sp, y, sp.belt - 0.06) + 0.004)
+        return base - sp.tumble * k, sp.belt - 0.04, top, 1.0
+    bposts = [d[0] for d in sp.doors[1:2]]
+    keys = {cy0, cy1, sp.ws[1], sp.rw[0], (cy0 + sp.ws[1]) / 2, (sp.rw[0] + cy1) / 2}
+    for yb in bposts:
+        keys |= {yb - 0.07, yb + 0.07}
+    ys = sorted(keys)
+    ys = [y for i, y in enumerate(ys) if i == 0 or y - ys[i - 1] > 0.03]
+    cbm = bm_loft(cab_ring, len(ys) - 1, 8, max(sp.box, 6.0), cy0, cy1, dense_ends=False, ys=ys)
+    def is_glass(c):
+        x, y, z = c
+        w = cab_ring(y)[0]
+        if z < sp.belt + 0.02 or z > sp.roof - 0.04:
+            return False
+        if y < sp.ws[1] + 0.01 or y > sp.rw[0] - 0.01:       # windscreen / rear window
+            return abs(x) < w * 0.75
+        if any(abs(y - yb) < 0.07 for yb in bposts):           # the B pillar
+            return False
+        return abs(x) > w * 0.6                               # the side windows (the roof stays paint)
+    for f in cbm.faces:
+        f.material_index = 1 if is_glass(f.calc_center_median()) else 0
+    cab = Part(coll, "pcabin", cbm, PAINT, smooth=False)
+    cab.ob.data.materials.append(GL)
+    parts.append(cab)
+    if sp.rails:
+        ww = cab_ring((sp.ws[1] + sp.rw[0]) / 2)[0]
+        for s in (-1, 1):
+            parts.append(Part(coll, "prail", bm_box(0.05, (sp.rw[0] - sp.ws[1]) * 0.85, 0.05), DARK, loc=(s * (ww - 0.18), (sp.ws[1] + sp.rw[0]) / 2, sp.roof + 0.05), smooth=False))
+    # lights, grille, bumpers, mirrors, the plate
+    hx, hz, _ = sp.head
+    tx, tz = sp.tail
+    tw, th = sp.tail_size
+    for s in (-1, 1):
+        hy = end_y(sp, s * hx, hz, front=True)
+        parts.append(Part(coll, "phead", bm_box(0.34, 0.05, 0.13), HEAD, loc=(s * hx, hy + 0.01, hz), smooth=False))
+        ty = end_y(sp, s * tx, min(tz, sp.deck - 0.12), front=False)     # (a van's tall lamp: measured below the deck line)
+        parts.append(Part(coll, "ptail", bm_box(tw, 0.05, th), TAIL, loc=(s * tx, ty - 0.005, tz), smooth=False))
+        my = sp.ws[0] + 0.12
+        mx = half_x(sp, my, sp.belt - 0.05)
+        parts.append(Part(coll, "pmirror", bm_box(0.12, 0.07, 0.09), PAINT, loc=(s * (mx + 0.06), my, sp.belt + 0.06), smooth=False))
+    gw, gh = sp.grille
+    gz = hz - 0.02
+    parts.append(Part(coll, "pgrille", bm_box(gw, 0.05, gh), DARK, loc=(0, end_y(sp, 0, gz) + 0.005, gz), smooth=False))
+    for front in (True, False):
+        zb = sp.zb + 0.14
+        pts = []
+        for i in range(5):
+            x = -(sp.W - 0.03) + 2 * (sp.W - 0.03) * i / 4
+            pts.append((x * 0.97, end_y(sp, x * 0.97, zb + 0.06, front=front) + (-0.05 if front else 0.05), zb))
+        parts.append(Part(coll, "pbumper", bm_sweep(pts, 0.065, 0.08, 3), {"dark": DARK, "chrome": CHROME, "paint": PAINT}[sp.bumper]))
+    py = end_y(sp, 0, sp.zb + 0.30, front=False)
+    parts.append(Part(coll, "pplate", bm_box(0.48, 0.02, 0.14), CHROME, loc=(0, py + 0.012, sp.zb + 0.30), smooth=False))
+    # wheels: a round tyre + a light hub, baked in (parked cars don't roll)
+    for x, y in ((sp.track, sp.FY), (-sp.track, sp.FY), (sp.track, sp.RY), (-sp.track, sp.RY)):
+        parts.append(Part(coll, "ptire", bm_cyl(sp.R, sp.R, sp.TW, 8, "X"), TIRE, loc=(x, y, sp.R), smooth=False))
+        s = 1 if x > 0 else -1
+        parts.append(Part(coll, "phub", bm_cyl(sp.R * 0.58, sp.R * 0.58, 0.03, 6, "X"), CHROME, loc=(x + s * (sp.TW / 2 + 0.005), y, sp.R), smooth=False))
+    bake(parts, root_name + "_body", coll, parent=root, sharp_deg=50)
+    return coll
+
+
+def parked_minivan_spec(paint="#C3C8CE"):
+    """The town minivan (assets_carlook › minivan_spec's numbers) for the parked build."""
+    return Spec(name="ParkedMinivan", kind="van", L=2.50, W=0.98, zb=0.34, belt=1.18, hood=1.02, deck=1.16, roof=1.90,
+                ws=(-1.55, -0.85), rw=(2.18, 2.42), tumble=0.08, nose_round=0.7, tail_round=0.3, box=4.0,
+                R=0.36, TW=0.26, track=0.84, FY=-1.62, RY=1.68, paint=("Paint", paint), head=(0.62, 0.90, "rect"),
+                tail=(0.80, 0.98), tail_size=(0.20, 0.30), grille=(0.80, 0.14), bumper="dark",
+                doors=[(-0.85,), (-0.20,), (1.95,)], rails=True)
+
+
+def parked_sedan_spec(paint="#1C1C1E"):
+    """A long four-door sedan (assets_carlook › sedan_spec stretched to the old parked sedan's 4.7 m: everyone's
+    car-service Town Car) for the parked build."""
+    return Spec(name="ParkedSedan", kind="car", L=2.36, W=0.90, zb=0.30, belt=0.95, hood=0.84, deck=0.90, roof=1.47,
+                ws=(-0.95, -0.34), rw=(0.98, 1.48), tumble=0.13, nose_round=0.75, tail_round=0.65, box=3.4,
+                R=0.34, TW=0.24, track=0.80, FY=-1.50, RY=1.50, paint=("Paint", paint), head=(0.58, 0.74, "rect"),
+                tail=(0.60, 0.80), grille=(0.70, 0.12), bumper="chrome", doors=[(-0.45,), (0.47,), (1.25,)])
+
+
+def bm_prism(pts_yz, x0, x1):
+    """A prism across x (x0 → x1) of the closed (y, z) polygon pts_yz (convex), flat faces."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x0, y, z)) for (y, z) in pts_yz]
+    b = [bm.verts.new((x1, y, z)) for (y, z) in pts_yz]
+    n = len(pts_yz)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bm_ngon_x(r, n, rot=0.0):
+    """A flat n-gon disc in the y-z plane facing +x."""
+    bm = bmesh.new()
+    vs = [bm.verts.new((0, r * math.cos(rot + 2 * math.pi * k / n), r * math.sin(rot + 2 * math.pi * k / n))) for k in range(n)]
+    f = bm.faces.new(vs)
+    f.normal_update()
+    if f.normal.x < 0:
+        f.normal_flip()
+    return bm
+
+
+def build_parked_far(sp, root_name, glass=None):
+    """sp's FAR parked build (≈ 110 triangles, fewer than the old box car's 168): the same body sampled coarsely, a
+    prism greenhouse, wheels as discs. It stands strictly INSIDE the near build (build_parked), so where both are drawn
+    — the town shows the near one over it close to the camera — only the near one is seen."""
+    S0 = shared()
+    coll = scene_coll(root_name)
+    root = root_empty(coll, root_name)
+    PAINT = mat(*sp.paint[:2], rough=0.32, metal=0.05)
+    _recolor(PAINT, sp.paint[1])
+    GL = glass or mat("ParkedGlass", "#566A78", rough=0.1, metal=0.3)
+    DARK, TIRE, CHROME, HEAD, TAIL = S0.DARK, S0.TIRE, S0.CHROME, S0.HEAD, S0.TAIL
+    k = 0.975
+    # the lower body: rings of 8 points sampled ON the near build's own surface (half_x) at 4 heights — a coarse shell
+    # that can only lie inside the smooth one
+    def body_ring(y):
+        _, b, t = _body_prof(sp, y)
+        zs = (b + 0.05, (b + t) / 2, (t - 0.07) if t < sp.belt - 0.02 else sp.belt - 0.06, t - 0.02)
+        return [(half_x(sp, y, z) * k, z) for z in zs]
+    ys = [-sp.L * 0.96, (-sp.L * 0.96 + sp.ws[0]) / 2, sp.ws[0], (sp.ws[0] + sp.rw[1]) / 2, sp.rw[1], (sp.rw[1] + sp.L * 0.96) / 2, sp.L * 0.96]
+    if sp.kind == "van":
+        ys = [y for i, y in enumerate(ys) if i not in (1, 5)]
+    bm = bmesh.new()
+    rings = []
+    for y in ys:
+        r = body_ring(y)
+        pts = [(x, z) for (x, z) in r] + [(-x, z) for (x, z) in reversed(r)]
+        rings.append([bm.verts.new((x, y, z)) for (x, z) in pts])
+    n = len(rings[0])
+    for i in range(len(rings) - 1):
+        A, B = rings[i], rings[i + 1]
+        for j in range(n):
+            q = (j + 1) % n
+            bm.faces.new((A[j], A[q], B[q], B[j]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts = [Part(coll, "fbody", bm, PAINT, smooth=False)]
+    # the greenhouse: 4 rings of a trapezoid (the tumblehome), the windscreen / sides / rear glass, the roof paint
+    zb = sp.belt - 0.06
+    def cring(y):
+        w = half_x(sp, y, zb) * k
+        top = max(zb + 0.02, _cab_top(sp, y) - 0.02)
+        kk = (top - sp.belt) / max(0.01, sp.roof - sp.belt)
+        return [(w, zb), (w - sp.tumble * kk - 0.02, top), (-(w - sp.tumble * kk - 0.02), top), (-w, zb)]
+    cy = [sp.ws[0] + 0.02, sp.ws[1], sp.rw[0], sp.rw[1] - 0.02]
+    bm = bmesh.new()
+    rings = [[bm.verts.new((x, y, z)) for (x, z) in cring(y)] for y in cy]
+    for i in range(3):
+        A, B = rings[i], rings[i + 1]
+        for j in range(4):
+            q = (j + 1) % 4
+            f = bm.faces.new((A[j], A[q], B[q], B[j]))
+            roof = (j == 1 and i == 1)
+            f.material_index = 0 if (roof or j == 3) else 1
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    p = Part(coll, "fcab", bm, PAINT, smooth=False)
+    p.ob.data.materials.append(GL)
+    parts.append(p)
+    # wheels: a tyre disc and a light hub on each side
+    for x, y in ((sp.track, sp.FY), (-sp.track, sp.FY), (sp.track, sp.RY), (-sp.track, sp.RY)):
+        s = 1 if x > 0 else -1
+        xo = x + s * (sp.TW / 2 - 0.015)
+        for (r, nn, M, dx) in ((sp.R * 0.96, 8, TIRE, 0.0), (sp.R * 0.55, 4, CHROME, 0.006)):
+            d = Part(coll, "fdisc", bm_ngon_x(r, nn, math.pi / nn), M, loc=(xo + s * dx, y, sp.R), smooth=False)
+            if s < 0:
+                d.ob.rotation_euler = (0, 0, math.pi)
+            parts.append(d)
+    def ring(y):
+        r = body_ring(y)
+        return r[1][0], r[0][1], r[3][1], 1.0
+    # lights: flat quads on the end caps (seen from behind on every street)
+    def quad(w, h, y, x, z, front):
+        bm = bmesh.new()
+        v = [bm.verts.new((x - w / 2, y, z - h / 2)), bm.verts.new((x + w / 2, y, z - h / 2)), bm.verts.new((x + w / 2, y, z + h / 2)), bm.verts.new((x - w / 2, y, z + h / 2))]
+        f = bm.faces.new(v)
+        f.normal_update()
+        if (f.normal.y < 0) != front:
+            f.normal_flip()
+        return bm
+    hx, hz, _ = sp.head
+    tx, tz = sp.tail
+    tw, th = sp.tail_size
+    for front, (lx, lz, lw, lh, M) in ((True, (hx, hz, 0.30, 0.11, HEAD)), (False, (tx, tz, tw, th, TAIL))):
+        ye = ys[0] if front else ys[-1]
+        w, b, t, _ = ring(ye)
+        lz = max(b + lh / 2 + 0.02, min(t - lh / 2 - 0.03, lz))
+        lx = max(lw / 2 + 0.05, min(lx, w * 0.8 - lw / 2))
+        for s in (-1, 1):
+            parts.append(Part(coll, "flamp", quad(lw, lh, ye + (-0.004 if front else 0.004), s * lx, lz, front), M, smooth=False))
+    bake(parts, root_name + "_body", coll, parent=root, sharp_deg=50)
+    return coll

@@ -1,0 +1,33 @@
+# ci/worldlook — the world, judged harshly (Shabbos 2026-12-05)
+
+## Left
+- (batch 1 in progress) parked cars in the improved fleet's style at phone level; black paint that reads; e-bike riders pedal.
+
+## Who gets what (measured from `core/quality.js` › guessTier)
+iPhone / Android phone / tablet → **MEDIUM** (coarse pointer); old Mali/Adreno/PowerVR phones → LOW; laptop with
+integrated GPU → MEDIUM; desktop GPU → HIGH; **PS5 / TV browser → LOW**. Moving traffic = the improved "lite" build on
+MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_mw_sedan_lod` merged boxes on EVERY tier.
+
+## The 15 worst things (often seen × how bad), first pass at 844×390, MEDIUM + LOW
+1. Parked cars in both towns are plain shoeboxes (box wheels, a glass slab sticking out of the sides) — every street, every tier. (mine)
+2. Midwood's black parked cars (car services: ~40 % of its kerb) are pure black silhouettes — matte near-black + black glass. (mine)
+3. Lakewood's kerbs are one silver minivan repeated forever — no sedans, no colour. (mine)
+4. Delivery e-bike riders sit with legs sticking straight out forward, no pedalling (`homes/crowd.js` bike pose). (mine)
+5. Parked car ≠ moving car: traffic is the rounded improved build, parked ones beside it are boxes — the mismatch is right next to each other on every block. (mine, = 1)
+6. Rest areas' lots: 20+ lot cars in the improved lite build = 241k triangles / 98 calls at 844×390 (2× the town budget) — a phone frame drop. (mine: give lot cars the new parked build)
+7. Highway horizon: flat green field meets a pale sky with a hard line, nothing on it (no hills / skyline) — the first view of every run. (mine, later batch)
+8. Parked cars have no wheel wells / ground contact; the dark patch under them is a hard-edged rectangle. (mine, with 1)
+9. Lakewood houses' carports / porches: bare dark-grey slab posts at walking height. (ci/housetypes)
+10. The bar (walk-in room): very dark at phone brightness, the floor's disco squares read as a flat rainbow sheet. (ci/alive / interiors — note only)
+11. Coins on town streets are flat gold pucks with no rim / face — big at foot level. (mine, later batch if time)
+12. Midwood's shopfront rows: signs readable, but CLOSED fronts are flat grey roll-down rectangles. (ci/shops3 / storefronts — note)
+13. The camera on foot at the kerb clips into the parked cars (half the screen a black slab, Avenue M foot shot). (note: camera = core; may improve with 1/2)
+14. Distance: the town's far end fades into a flat white band (fog colour lighter than the sky at the horizon). (mine, later batch)
+15. JFK's kerb + the highway in traffic not yet photographed reliably by my harness (placement) — to re-check after batch 1.
+
+## Plan (decided)
+- Batch 1: a "parked" detail level in `3d/blender/lib_car.py` (the improved fleet recipe at a few hundred triangles, no
+  interior, flat-ish), used for `town_minivan_lod` + `town_mw_sedan_lod` (same keys, sizes, material names → every hook
+  stays); Lakewood's kerb gets a mix of sedans + minivans in real colours; dark paints lifted so black reads as black
+  paint, not a hole; e-bike riders pedal. Budget: town test ≤ 240 calls / 120k triangles — measured before/after.
+- Batch 2: the rest areas' lot cars → the parked build; horizon / fog colour; coins.
