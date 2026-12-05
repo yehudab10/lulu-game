@@ -16,7 +16,7 @@ import { Kit } from "../decor/props.js";
 import { tone } from "../interiors/fx.js";
 import { linesFor } from "./scenes.js";
 
-const D = 5.6, BZ = -D / 2;
+let BZ = -5.6 / 2;        // (the back wall: each house type has its own depth — anchors() sets it from V.D)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ANIMALS = ["cat", "dog"];
@@ -39,6 +39,7 @@ export function clearSpot(rt, p, r = 0.36) {
 
 /** The named places of this house's layout. */
 export function anchors(V, rt, cast) {
+    BZ = -(V.D || 5.6) / 2;
     const R = V.rooms, room = t => R.find(r => r.type === t);
     const L = room("living"), K = room("kitchen"), Dn = room("dining"), Kd = room("kids");
     const free = (x, z, ry = 0, extra = {}) => clearSpot(rt, Object.assign({ x, z, ry }, extra));

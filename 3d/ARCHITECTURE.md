@@ -1828,6 +1828,25 @@ beacon round the corner from her house: E 8th St & Avenue L) · Ima on her porch
 terrible at hiding (bubbles); up close a ✋ plays the beat (dialog + a choice; every cover works, badly). Story only —
 nothing pays; the last beat → 🤫 Secret Keeper (secret badge, stat `familySecretKept`). `ctx.family.secret` → { n, of, day }.
 
+**House types (ci/housetypes — `homes/types.js`, `town/housefronts.js`):** every door's house has a TYPE, pure from its stable id + its
+family (the cast) + the building model: `classic` · `bubbe` (plastic on the couch, a wall of photos, a china cabinet) · `starter` (small,
+kitchenette open to the living room, boxes, a bedroom) · `bigfamily` (a wide kids' room with two bunks, toys, the table's extension) ·
+`basement` (2.25 m ceiling, pipes, ONE high window; Fayge's is one) · `newbuild` (open plan, a marble island, bare walls) · `twofamily`
+(in through a closed-in porch, a narrow hall with stairs, radiators). A type is DATA: rooms (+ `porch` / `hall` / `bedroom`) with their
+own widths, depth `D`, ceiling, open partitions, the door's room, windows per room, palette / floors / kit recolours (`tint`, one cloned
+material per name per visit), swaps of a kit piece for a code-built one of the same footprint (`swap`, e.g. the living-room bookcase →
+the china cabinet), the lamp, an occasional sound, and `dress(api)` — its clutter as ONE merged Kit + a few solids fitted clear of the
+doorways, windows, door strip and furniture. The core rooms keep their furniture frame (room middle + back wall), so `stage.js`
+anchors (`BZ` from `V.D`), the pickups, the safe's peek / looks, the usables and the window entrance work in every type.
+`ctx.homes.typeOf(id)` → { id, label }; `ctx.homes.debug.htype(id)` pins one (tests). Realestate's viewings take the type's walls /
+floors + a realtor line. Outside, `housefronts.js` gives each house / door its own trim + door colours (tints on the model's own
+materials) and a few merged primitives (shutters, window boxes, an awning, porch chairs, planters, trash cans) — its own seeded rng
+(the build's shared R untouched), no colliders. The tints are free on every tier; the primitives go to their own `"fronts"`
+clusters (no shadow), drawn on HIGH only and within 110 m (`town/index.js` › `cullClusters`) — the phone tiers keep the town's
+triangle budget. Inside, the type's merged clutter is marked furniture for the camera (`fadeOk`, never `wallLike`: it spans the
+house, and by size alone the engine would clip the lens to it), and a low-ceilinged type sets the room's camera ceiling
+(`DEF.ceil`). Test `housetypes`.
+
 **Households with a life (homes, roadmap 15 — `life.js`, `scenes.js`, `stage.js`, `visits.js`, `jobs.js`):** every door's family is
 a pure function of its STABLE id (`town:lx:lz`, the door in the town's own frame — the same id as features/realestate; a landmark
 replacing a neighbour never renames a family; old index-keyed saves migrate once per town) + two `TRAITS` (bakers, musical, neat,
