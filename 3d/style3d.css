@@ -1066,3 +1066,7 @@ body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .con
 #toasts .toast .tx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 #toasts .toast .amt { flex: none; white-space: nowrap; margin-left: .3em; }
 #toasts .toast .ct { flex: none; }
+/* (ci/artpass: upright, 46vw was ~180 px — "Chaverim pulling up behind / you…" broke onto two ragged right-aligned lines:
+   a wider column, and a two-line toast reads left-aligned beside its picture) */
+@media (max-aspect-ratio: 1/1) { #toasts { max-width: 66vw; } }
+#toasts .toast .tx { text-align: left; }

@@ -99,6 +99,7 @@ export function canvasPlane(set, w, h, draw, { px = 512, lit = false, double = f
         : new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
     if (double) mat.side = THREE.DoubleSide;
     const mesh = new THREE.Mesh(set.own(new THREE.PlaneGeometry(w, h)), mat);
+    mesh.userData.keepClear = true;      // (a sign / menu board / poster / screen: speech bubbles slide off it — Bubbles.layout)
     const api = {
         mesh, canvas: c, g,
         redraw(t = 0) { g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height, t); tex.needsUpdate = true; },
@@ -292,6 +293,87 @@ export class Bubbles {
             if (s <= 0.5) return;
         }
     }
+    /** ci/artpass — a bubble never lands on a sign / menu board / poster (canvasPlane meshes: userData.keepClear), on
+     *  SOMEONE ELSE's head, or on another bubble: on screen, it slides (up first, then sideways — ≤ about a bubble's width,
+     *  so its tail still reads as theirs) to the nearest clear place; eased, re-aimed 5× a second. `this.heads()` (set by
+     *  the engine) → the room's people objects. */
+    obstacles() {
+        const cam = this.set.camera, now = performance.now();
+        if (this._obsT && now - this._obsT < 200 && this._obsCam === cam) return this._obs;
+        this._obsT = now; this._obsCam = cam;
+        const out = { signs: [], heads: [] };
+        if (!cam || !cam.isPerspectiveCamera) return (this._obs = out);
+        cam.updateMatrixWorld();
+        // the signs: found once (a room's signs don't come and go), projected each refresh
+        if (!this._signs || now - (this._signsT || 0) > 3000) {
+            this._signsT = now; this._signs = [];
+            const root = this.set.scene || this.set;
+            if (root && root.traverse) root.traverse(o => { if (o.isMesh && o.userData && o.userData.keepClear && o.geometry && o.geometry.parameters && o.geometry.parameters.width) this._signs.push(o); });
+        }
+        const R = (pts) => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = 0; for (const p of pts) { TMP.copy(p).project(cam); if (TMP.z < 1 && TMP.z > -1) front++; x0 = Math.min(x0, TMP.x); x1 = Math.max(x1, TMP.x); y0 = Math.min(y0, TMP.y); y1 = Math.max(y1, TMP.y); } return front === pts.length ? { x0, x1, y0, y1 } : null; };
+        const C = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+        for (const o of this._signs) {
+            if (!o.visible || !o.parent) continue;
+            let vis = true; for (let p = o.parent; p; p = p.parent) if (!p.visible) { vis = false; break; }
+            if (!vis) continue;
+            o.updateWorldMatrix(true, false);
+            const { width: w, height: h } = o.geometry.parameters;
+            C[0].set(-w / 2, -h / 2, 0); C[1].set(w / 2, -h / 2, 0); C[2].set(w / 2, h / 2, 0); C[3].set(-w / 2, h / 2, 0);
+            for (const c of C) c.applyMatrix4(o.matrixWorld);
+            const r = R(C); if (r && r.x1 > -1 && r.x0 < 1 && r.y1 > -1 && r.y0 < 1) out.signs.push(r);
+        }
+        const heads = this.heads ? this.heads() : [];
+        for (const h of heads) {
+            if (!h || !h.visible) continue;
+            h.getWorldPosition(TMP);
+            const y = TMP.y;
+            C[0].set(TMP.x, y + 1.35, TMP.z); C[1].set(TMP.x, y + 1.95, TMP.z);
+            const a = R([C[0]]), b = R([C[1]]);
+            if (!a || !b) continue;
+            const hw = Math.abs(a.y0 - b.y0) * 0.45;
+            out.heads.push({ o: h, x0: b.x0 - hw, x1: b.x0 + hw, y0: a.y0, y1: b.y0 });
+        }
+        return (this._obs = out);
+    }
+    layout(b, i, dt) {
+        const cam = this.set.camera;
+        if (!cam || !cam.isPerspectiveCamera || b.off) return;
+        const P = b.sp.position, tn = Math.tan(cam.fov * Math.PI / 360);
+        FWD.setFromMatrixColumn(cam.matrixWorld, 2).negate(); SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1);
+        const rx = P.x - cam.position.x, ry = P.y - cam.position.y, rz = P.z - cam.position.z;
+        const z = rx * FWD.x + ry * FWD.y + rz * FWD.z;
+        if (z <= 0.3) return;
+        const hh = z * tn, hw = hh * cam.aspect;
+        const cx = (rx * SC.x + ry * SC.y + rz * SC.z) / hw, cy = (rx * UP.x + ry * UP.y + rz * UP.z) / hh;
+        const halfW = (b.sp.scale.x * (b.fill || 1) / 2) / hw, halfH = (b.sp.scale.y / 2) / hh;
+        b.rect = null;
+        b.reT = (b.reT || 0) - dt;
+        if (b.reT <= 0) {
+            b.reT = 0.2;
+            const ob = this.obstacles(), own = b.at;
+            const owner = h => h === own || (own && own.parent === h) || (own && h.parent === own);
+            const boxes = ob.signs.concat(ob.heads.filter(h => !owner(h.o)));
+            // (the older bubbles keep their spot — a newer one keeps off them)
+            for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b) boxes.push(q.rect); }
+            const area = (ax, ay) => { let a = 0; for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) a += ox * oy; } return a / (4 * halfW * halfH); };
+            let best = { dx: 0, dy: 0, cost: area(cx, cy) * 10 };
+            if (best.cost > 0.6) {
+                for (const dy of [0, 0.6, 1.2, 1.9]) for (const sx of [0, -1, 1, -1.6, 1.6, -2.2, 2.2]) {
+                    const dx = sx * halfW, ddy = dy * halfH * 2, ax = cx + dx, ay = cy + ddy;
+                    if (ax - halfW < -0.97 || ax + halfW > 0.97 || ay + halfH > 0.95) continue;
+                    const c = area(ax, ay) * 10 + Math.abs(sx) * 0.9 + dy * 0.6;
+                    if (c < best.cost) best = { dx, dy: ddy, cost: c };
+                }
+            }
+            b.tx = best.dx; b.ty = best.dy;
+        }
+        const k = Math.min(1, dt * 7);
+        b.nx = (b.nx || 0) + ((b.tx || 0) - (b.nx || 0)) * k;
+        b.ny = (b.ny || 0) + ((b.ty || 0) - (b.ny || 0)) * k;
+        if (Math.abs(b.nx) > 1e-4 || Math.abs(b.ny) > 1e-4) { P.addScaledVector(SC, b.nx * hw); P.addScaledVector(UP, b.ny * hh); }
+        const fx = cx + b.nx, fy = cy + b.ny;
+        b.rect = { x0: fx - halfW, x1: fx + halfW, y0: fy - halfH, y1: fy + halfH };
+    }
     update(dt) {
         for (let i = this.list.length - 1; i >= 0; i--) {
             const b = this.list[i];
@@ -300,6 +382,7 @@ export class Bubbles {
             const rise = Math.min(1, (b.life - b.t) * 6);
             b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             this.fit(b);
+            this.layout(b, i, dt);
             // (🎥 a dialogue box is up: the pair's own bubbles are hidden — the box says it; core/talkcam.js)
             const hush = game.dialogOpen && game.talkcam && game.talkcam.hush && game.talkcam.hush(p);
             b.mat.opacity = b.off || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);

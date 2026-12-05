@@ -957,7 +957,7 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
 (`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`), the beach (`interiors/beach-set.js`), the clothing shops
-(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
+(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Ima's house (`decor/house-set.js`, ci/homedress: house.js draws no kit model for the kitchen's counter / stove / fridge / table / chairs — `ghost()` keeps their colliders + the usables' records —, bakes its plain shell boxes with `bakeBoxes`, and hangs the fridge collage on the usable fridge door's pivot (`fridgeArt`) so it swings with it; test `homedress`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
 picture of every room the engine can open. `D.clock(x, y, z, ry)` = the room's ONE wall clock
 (features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
 `bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
@@ -1483,6 +1483,13 @@ a `prerender` hook): every plain sedan / van / truck within 220 m is drawn as th
 TRUCK — `carshape.js › TRUCK`, its own geometry + material variant: the box behind the cab white + ribbed, an over-cab panel)
 in two instanced draws; the real model stays (hidden) for the physics; a car she hit, or a scripted one (`ai` / `free` /
 `keep`: riders, props), stays the real model. MEDIUM / HIGH unchanged. `?lowfleet=0`.
+
+**The pickup coin (ci/worldlook3, `core/coin.js`):** every coin mesh (the road's chunks, a town's `T.coinMesh`, the party's
+Gelt Dash via `coinParts`, the story's) shares `coinGeometry()` (a 24-sided disc, 96 tris, a `cface` attribute: face vs
+edge) and the coin material patched by `patchCoinMaterial` — the struck face is the SHADER (a raised rim with a lit bevel,
+a sunk field with a fine border ring, an embossed star, a milled edge, a glint band that sweeps each coin now and then,
+phased by where it stands). `coinPose(c, time, base, phase)` is the one pose: a slow spin + bob, 0.7× on foot (eased),
+and a 0.3 s POP when taken (swell, jump, whirl, gone — `c._tk`). Positions, values, the magnet: unchanged.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`

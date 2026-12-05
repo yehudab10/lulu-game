@@ -280,6 +280,31 @@ export function sfxCarDoor(kind = "shut", vol = 1) {
     }
 }
 
+/** The engine starting as she sits down (ci/uisound — on `foot:seated`): the starter whirring a few turns, then the
+ *  engine catching with a low thump + a short rev. quick = a hurried hop in (one turn). EVs don't use this. */
+export function sfxEngineStart(quick = false) {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime + 0.05, turns = quick ? 1 : 3, per = 0.11;
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(52, t);
+    o.frequency.linearRampToValueAtTime(70, t + turns * per);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.Q.value = 1.5;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < turns; i++) {                   // each crank turn swells + dips (the compression strokes)
+        g.gain.linearRampToValueAtTime(0.11, t + i * per + per * 0.35);
+        g.gain.linearRampToValueAtTime(0.035, t + i * per + per * 0.95);
+    }
+    g.gain.linearRampToValueAtTime(0, t + turns * per + 0.04);
+    o.connect(lp).connect(g).connect(sfxBus); o.start(t); o.stop(t + turns * per + 0.08);
+    const c = t + turns * per;                          // it catches
+    blip(80, 0.22, "sine", 0.24, c - ctx.currentTime, 46);
+    const r = ctx.createOscillator(); r.type = "sawtooth"; r.frequency.setValueAtTime(60, c);
+    r.frequency.exponentialRampToValueAtTime(115, c + 0.18); r.frequency.exponentialRampToValueAtTime(58, c + 0.55);
+    const rl = ctx.createBiquadFilter(); rl.type = "lowpass"; rl.frequency.value = 700;
+    const rg = ctx.createGain(); rg.gain.setValueAtTime(0, c);
+    rg.gain.linearRampToValueAtTime(0.09, c + 0.05); rg.gain.exponentialRampToValueAtTime(0.0008, c + 0.6); rg.gain.linearRampToValueAtTime(0, c + 0.62);
+    r.connect(rl).connect(rg).connect(sfxBus); r.start(c); r.stop(c + 0.65);
+}
+
 export function sfxBump() {
     blip(70, 0.18, "sine", 0.3, 0, 40);
 }

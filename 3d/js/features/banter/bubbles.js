@@ -12,6 +12,7 @@ import { ctx, css } from "../../core/ctx.js";
 import { bubbleOk, phoneHud, dockSpot, inClearWindow, popSrc } from "../../hud.js";
 import { CAMS } from "../../core/camera.js";
 import { clamp } from "./util.js";
+import { face } from "../phone/faces.js";
 
 css("banter-bubbles", `
 #banterBubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
@@ -46,6 +47,11 @@ body.tv .bn-lulu.big .bn-in { font-size: 25px; }
 .bn-lulu.dock .bn-in::before, .bn-lulu.dock .bn-in::after { display: none; }
 .bn-lulu.dock .bn-in { max-width: min(300px, 64vw); text-align: left; }
 @media (min-aspect-ratio: 1/1) { .bn-lulu.dock .bn-in { max-width: min(240px, 27vw); } }
+/* ci/artpass: the docked line carries her face on the left — a speaker, not a notice */
+.bn-lulu.dock .bn-in { display: flex; align-items: center; gap: 8px; padding-left: 5px; }
+.bn-face { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #FFE4F1; border: 2px solid #F06292; display: flex;
+  align-items: center; justify-content: center; overflow: hidden; }
+.bn-face svg { width: 32px; height: 32px; display: block; }
 @media (max-width: 600px), (max-height: 420px) {
   .bn-in { font-size: 13px; max-width: 42vw; padding: 5px 9px 6px; }
   .bn-npc .bn-in { font-size: 11.5px; max-width: 36vw; padding: 3px 8px 4px; }
@@ -109,6 +115,8 @@ export function showLulu(text, dur, { big = false, cat = "" } = {}) {
     L.el.className = "bn-b bn-lulu" + (big ? " big" : "") + (phoneHud() ? " dock" : "");      // (a phone: docked outside the clear window — ci/hud)
     const sp = stage(text, ctx.foot && ctx.foot.active ? (ctx.foot.person || ctx.foot.obj) : null, { el: L.inner });   // 🎬 core/showit.js
     fill(L.inner, sp); if (sp.manner) L.el.classList.add("si-" + sp.manner);
+    // (docked away from her on a phone, the line read like a system message: her drawn face says who's talking — ci/artpass)
+    if (L.el.classList.contains("dock")) { const f = face("Lulu"); if (f) L.inner.insertAdjacentHTML("afterbegin", `<span class="bn-face">${f}</span>`); }
     L.on = true; L.t = 0; L.dur = dur; L.text = text; L.cat = cat; L.n++;
     popSrc(L.el);
     L.x = L.y = -1;

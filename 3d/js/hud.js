@@ -77,12 +77,12 @@ export function setCoins(n) {
     if (!CN.raf) CN.raf = requestAnimationFrame(coinStep);
 }
 /** The wallet's sound (ci/uisound): a spend → "spend"; a gain → a count-up of ticks (≥ 10, from coinStep) ending on a
- *  chime, a "cha-ching" from 100 up; a small gain the game already chimed for (sfxCoin ≤ 0.3 s ago) stays quiet. */
+ *  chime, a "cha-ching" from 100 up; a gain the game already chimed for (sfxCoin ≤ 0.3 s ago) stays quiet. */
 function coinSound(d) {
     if (!d || Math.abs(d) > 1e6) return;
     if (d < 0) { ui("spend"); return; }
+    if (coinChimeAgo() < 300) return;                 // (the feature just chimed its own win — the lottery, a story reward: no double)
     if (d >= 100) { ui("chaching"); return; }
-    if (d < 10 && coinChimeAgo() < 300) return;
     ui("coin");
 }
 // (one formatter, made once: Number#toLocaleString builds a new one on every call — ~0.3 ms a frame while the score ticks)
@@ -960,13 +960,21 @@ export function hudSlot(name) {
     return s;
 }
 
+/** A prompt is ONE or two words (3d/docs/ui-style.md › prompt): a plain-words tail after " — " ("GET IN — let's go!",
+ *  "DUCK IN — change your look", "CLOSED — back soon") is kept only as hidden text (screen readers + text checks still
+ *  see it); a tail with a number, a picture or markup (a price, a lock, a name) stays on screen. ci/artpass */
+export function promptWords(html) {
+    const m = /^([\s\S]*?\S) — ([^<>\d]*)$/.exec(String(html));
+    if (!m || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}💰🔒]/u.test(m[2]) || m[2].length > 60) return html;
+    return `${m[1]}<span class="ic-vh"> — ${m[2]}</span>`;
+}
 /** A small prompt above the bottom edge: "✋ ✕ Talk to Heshy". Pass "" to clear. */
 let lastPrompt = null, promptWas = false;
 export function prompt(html) {
     if (html === lastPrompt) return;
     lastPrompt = html;
     const s = hudSlot("bottom");
-    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${html}</div>` : "";
+    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(html)}</div>` : "";
     if (html && !promptWas) ui("prompt");
     promptWas = !!html;
     if (html) fitHud();
