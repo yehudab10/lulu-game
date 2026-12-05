@@ -3,8 +3,8 @@
 // weight from foot to foot, a slow look around, breathing — and every few seconds one small idle clip picked by its
 // seed + role, so two people side by side never move in step. Talking (pose.talk) gets hands that talk.
 //
-//   person.role = "clerk"            pick the clips for a job (ROLES below; spawnPerson(key, { role }) does the same)
-//   person.idle = false              this one stands still (a statue, a frozen cop in a cutscene, a puppet)
+//   person.idleRole = "clerk"        pick the clips for a job (ROLES below; spawnPerson(key, { role }) does the same)
+//   person.idleOn = false            this one stands still (a statue, a frozen cop in a cutscene, a puppet)
 //   person.lookAt(x, z, secs)        turn the head + shoulders toward a point for a while (world space of its parent)
 //   person.glance(x, z)              the same for ~1.5 s, only if it isn't busy
 //   reactNear(kind, x, z, opts)      people near a point react to something Lulu did ("honk" · "roll" · "item" · "run")
@@ -117,11 +117,11 @@ export function idleAt(a, seed, t, sit) {
 
 /** The next idle clip for this person: seeded by its own seed + how many it has played, from its role's list. */
 export function nextIdle(p, sitting) {
-    let list = ROLES[p.role] || ROLES.any;
-    if (sitting && !(p.role in { seat: 1, study: 1, listen: 1 })) list = ROLES.seat;
+    let list = ROLES[p.idleRole] || ROLES.any;
+    if (sitting && !(p.idleRole in { seat: 1, study: 1, listen: 1 })) list = ROLES.seat;
     const n = (p.idleN = (p.idleN || 0) + 1);
     for (let tries = 0; tries < 4; tries++) {
-        const name = list[Math.floor(h01(p.seed + ":" + n + ":" + tries) * list.length)];
+        const name = list[Math.floor(h01(p.idleSeed + ":" + n + ":" + tries) * list.length)];
         const I = IDLES[name];
         if (I && (!sitting || I.seat) && name !== p.idleLast) { p.idleLast = name; return name; }
     }
@@ -152,12 +152,12 @@ export function reactNear(kind, x, z, { range = 0, close = -1, secs = 0, skip = 
     for (let i = out.length - 1; i >= 0; i--) {
         const p = out[i];
         if (now - p.seenAt > 2000) { out.splice(i, 1); p.inLive = false; continue; }
-        if (p === skip || p.idle === false || !p.obj.parent || p.action) continue;
+        if (p === skip || p.idleOn === false || !p.obj.parent || p.action) continue;
         const w = p.worldXZ();
         const d = Math.hypot(w.x - x, w.z - z);
         if (d > rng) continue;
-        p.lookAt(x, z, sec * (0.8 + h01(p.seed + kind) * 0.5), true);
-        if (!p.sitting) {
+        p.lookAt(x, z, sec * (0.8 + h01(p.idleSeed + kind) * 0.5), true);
+        if (!p.idleSit) {
             if (d < cl) p.act("flinch", 0.6);
             else if (kind === "roll" && Math.random() < 0.3) p.idleClip("clap");
             else if (kind === "honk" && Math.random() < 0.35) p.idleClip("shrug");

@@ -42,5 +42,5 @@ Cost: ~0.0012 ms a person a frame (city hall, 7 people: 0.0018 → 0.003 ms each
 ## Left
 - Outdoor props with a loop (a swinging shop sign, flags on more buildings, blinking signs) are the town engine's —
   not touched. The JFK terminal / casino / hotel rooms get the idles through Person but no props from here.
-- ci/shops3: their keepers already idle (Person); they can set `person.role = "clerk"` and call
+- ci/shops3: their keepers already idle (Person); they can set `person.idleRole = "clerk"` and call
   `ctx.alive.loop(rt, "clock" | "fan", at)`; the shop rooms are in `ALIVE.SKIP` until they want it.

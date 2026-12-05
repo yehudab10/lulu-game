@@ -316,7 +316,7 @@ export class Room {
         this.busy = false;
         this.lock = false;
         this.leaving = false;
-        this.near = null;
+        this.idleNear = null;
         this.active = null;
         this.mode = null;
         this.people = [];
@@ -325,7 +325,7 @@ export class Room {
         this.timers = [];
         this.lightsList = [];
         this.vel = new THREE.Vector3();
-        this.look = { x: 0, y: 0 };
+        this.gaze = { x: 0, y: 0 };
         this.camLook = new THREE.Vector3();
         this.yaw = (def.cam && def.cam.yaw) || 0;
         this.luluPose = null;
@@ -786,20 +786,20 @@ export class Room {
         this.checkWalkOut();
         // input → hotspot / leave
         const free = !this.busy && !ctx.dialogOpen && !this.mode && !this.lock && !this.auto;
-        this.near = free ? this.findNear() : null;
+        this.idleNear = free ? this.findNear() : null;
         if (free) {
             if (P.back) this.askLeave();
-            else if ((P.interact || P.confirm) && this.near) this.use(this.near);
+            else if ((P.interact || P.confirm) && this.idleNear) this.use(this.idleNear);
         } else if (P.back && !ctx.dialogOpen && !this.mode && !this.leaving && !this.asking) this.askLeave();
         // (ci/housefix: LEAVE always answers — dizzy from Bubbe's rolling pin, mid-walk, mid-✋: B still asks; a mode (the
         //  safe's dial) takes B itself and closes, and the next B asks)
-        H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
+        H.prompt(this.idleNear ? `${glyph("interact")} ${typeof this.idleNear.label === "function" ? this.idleNear.label(this) : this.idleNear.label}` : "");
         // characters
         const L = this.lulu.obj.position;
         // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)
         const tk = this.talker && ctx.dialogOpen && this.talker.p ? this.talker.p.obj.position : null;
         for (const q of this.people) {
-            if (q.p.idle === false || q.pose.lie) continue;
+            if (q.p.idleOn === false || q.pose.lie) continue;
             const o = q.p.obj.position;
             if (tk && q !== this.talker) { if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) q.p.glance(tk.x, tk.z, 1.2); }
             else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 6.5) { q.p.lookAt(L.x, L.z, 2.2); q.noticeT = 5 + Math.random() * 4; }
@@ -1086,7 +1086,7 @@ export class Room {
         const at = this.focusAt || (who ? who.p.obj.position : this.active ? this.active : null);
         // (standing at someone's ✋ — she walked up to them — the camera eases over her shoulder too: straight behind her,
         //  on a phone held upright her head + back hid the shopkeeper / the mom she's facing; ci/sweep-phone)
-        const nw = !at && this.near && this.near.who && this.byId[this.near.who];
+        const nw = !at && this.idleNear && this.idleNear.who && this.byId[this.idleNear.who];
         const at2 = at || (nw ? nw.p.obj.position : null);
         if (shot) dist = Math.min(dist, shot.dist);
         else if (at2 && Math.hypot(at2.x - L.x, at2.z - L.z) > 0.3) {
@@ -1237,8 +1237,8 @@ export class Room {
         const k = aspect < 0.7 ? 1.6 : aspect < 1.05 ? 1.3 : 1;
         let dist = (C.dist || 7.4) * k, height = (C.height || 4.6) * k;
         const lk = 1 - Math.exp(-dt * 5);
-        this.look.x += ((input.lookX || 0) * 0.75 - this.look.x) * (snap ? 1 : lk);
-        this.look.y += ((input.lookY || 0) * 1.6 - this.look.y) * (snap ? 1 : lk);
+        this.gaze.x += ((input.lookX || 0) * 0.75 - this.gaze.x) * (snap ? 1 : lk);
+        this.gaze.y += ((input.lookY || 0) * 1.6 - this.gaze.y) * (snap ? 1 : lk);
         V.copy(L);
         if (C.centerZ != null) V.z += (C.centerZ - V.z) * (C.centerK != null ? C.centerK : 0.5);   // (a wide room: frame its middle, not just her)
         if (this.focusAt) { V.lerp(this.focusAt, 0.45); dist *= 0.78; height *= 0.82; }
@@ -1249,8 +1249,8 @@ export class Room {
         }
         const B = this.bounds, m = C.clampX != null ? C.clampX : 2.2;
         V.x = clamp(V.x, Math.min(0, B.x0 + m), Math.max(0, B.x1 - m));
-        const yaw = this.yaw + this.look.x;
-        V2.set(V.x + Math.sin(yaw) * dist, V.y + height + this.look.y, V.z + Math.cos(yaw) * dist);
+        const yaw = this.yaw + this.gaze.x;
+        V2.set(V.x + Math.sin(yaw) * dist, V.y + height + this.gaze.y, V.z + Math.cos(yaw) * dist);
         const pk = snap ? 1 : 1 - Math.exp(-dt * 3.2);
         cam.position.lerp(V2, pk);
         V.y += C.lookY != null ? C.lookY : 0.9;

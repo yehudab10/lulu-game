@@ -172,7 +172,7 @@ hook("hud", dt => {
     if (ctx.state === "interior" || !ctx.foot || !ctx.foot.active || !ctx.foot.pos) return;
     const f = ctx.foot.pos, now = performance.now();
     for (const p of LIVE.list) {
-        if (p.idle === false || p.action || !p.obj.parent || now - p.seenAt > 1000 || (p.noticeAt && now < p.noticeAt)) continue;
+        if (p.idleOn === false || p.action || !p.obj.parent || now - p.seenAt > 1000 || (p.noticeAt && now < p.noticeAt)) continue;
         const w = p.worldXZ();
         if ((w.x - f.x) ** 2 + (w.z - f.z) ** 2 > 12) continue;
         p.lookAt(f.x, f.z, 2.2, true);

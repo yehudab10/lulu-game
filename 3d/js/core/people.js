@@ -102,25 +102,25 @@ export class Person {
         this.waveT = 0;
         this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
         // 🎞️ the idle layer (core/idles.js): seed + role pick the clips, so two people side by side never move in step
-        this.seed = "p" + Math.floor(Math.random() * 1e9);
-        this.role = null;          // ROLES key ("clerk", "guard", "wait", "seat", "study", "parent", "fan", "listen")
-        this.idle = undefined;     // false = stands still (a statue, a puppet)
+        this.idleSeed = "p" + Math.floor(Math.random() * 1e9);
+        this.idleRole = null;          // ROLES key ("clerk", "guard", "wait", "seat", "study", "parent", "fan", "listen")
+        this.idleOn = true;        // false = stands still (a statue, a puppet)
         this.idleA = null;         // the idle clip playing: { name, fn, t, dur }
         this.idleWait = 1 + Math.random() * 5;
-        this.look = null;          // { x, z, t } — head + shoulders toward a point (parent space)
+        this.gaze = null;          // { x, z, t } — head + shoulders toward a point (parent space)
         this.lookTurn = 0;
-        this.lodT = Math.random() * 0.4; this.near = true;
-        this.sitting = false; this.seenAt = 0; this.inLive = false;
+        this.idleLodT = Math.random() * 0.4; this.idleNear = true;
+        this.idleSit = false; this.seenAt = 0; this.inLive = false;
     }
 
     /** Turn head + shoulders toward (x, z) for `secs` (parent space; `world` = a world point). */
     lookAt(x, z, secs = 2, world = false) {
         if (world && this.obj.parent) { _v.set(x, 0, z); this.obj.parent.worldToLocal(_v); x = _v.x; z = _v.z; }
-        if (!this.look) this.look = { x, z, t: secs };
-        else { this.look.x = x; this.look.z = z; this.look.t = secs; }
+        if (!this.gaze) this.gaze = { x, z, t: secs };
+        else { this.gaze.x = x; this.gaze.z = z; this.gaze.t = secs; }
     }
     /** A short look toward (x, z) — only when it isn't already looking somewhere. */
-    glance(x, z, secs = 1.5) { if (!this.look || this.look.t <= 0) this.lookAt(x, z, secs); }
+    glance(x, z, secs = 1.5) { if (!this.gaze || this.gaze.t <= 0) this.lookAt(x, z, secs); }
     /** Start an idle clip now (core/idles.js IDLES) → false if there's no such clip. */
     idleClip(name) {
         const I = IDLES[name];
@@ -187,15 +187,15 @@ export class Person {
             if (!this.inLive) { this.inLive = true; LIVE.list.push(this); }
         }
         const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie;
-        this.sitting = !!opts.sit;
-        if (IDLE.on && this.idle !== false && opts.idle !== false && walk <= 0.05 && !posed) {
-            if ((this.lodT -= dt) <= 0) {
-                this.lodT = 0.4 + Math.random() * 0.2;
+        this.idleSit = !!opts.sit;
+        if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
+            if ((this.idleLodT -= dt) <= 0) {
+                this.idleLodT = 0.4 + Math.random() * 0.2;
                 const cam = ctx.view && ctx.view.camera || ctx.camera;
-                if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.near = _wv.distanceToSquared(cam.position) < f * f; }
+                if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.idleNear = _wv.distanceToSquared(cam.position) < f * f; }
             }
-            if (this.near) {
-                const ph = this.phase, sit = this.sitting;
+            if (this.idleNear) {
+                const ph = this.phase, sit = this.idleSit;
                 // weight from foot to foot + a slow drift of the shoulders
                 const wsh = Math.sin(this.t * 0.83 + ph);
                 sway += wsh * (sit ? 0.012 : 0.03);
@@ -214,7 +214,7 @@ export class Person {
                     if (A) {
                         A.t += dt;
                         const k = A.t / A.dur;
-                        if (k >= 1) { this.idleA = null; this.idleWait = 2.5 + h01(this.seed + ":w" + (this.idleN || 0)) * 6; }
+                        if (k >= 1) { this.idleA = null; this.idleWait = 2.5 + h01(this.idleSeed + ":w" + (this.idleN || 0)) * 6; }
                         else {
                             const w = Math.min(1, k / 0.12, (1 - k) / 0.16), g = _g;
                             g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
@@ -230,7 +230,7 @@ export class Person {
             }
             // head + shoulders toward what it's looking at (Lulu walking by, a honk, the one talking)
             let want = 0;
-            const LK = this.look;
+            const LK = this.gaze;
             if (LK && LK.t > 0) {
                 LK.t -= dt;
                 let d = Math.atan2(LK.x - this.obj.position.x, LK.z - this.obj.position.z) - this.obj.rotation.y;
@@ -314,7 +314,7 @@ export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
 export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (role) p.role = role; if (key.startsWith("luluPerson")) p.idle = false; return p; } }
+    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
@@ -323,7 +323,7 @@ export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null
     }
     shadowBatch(obj);          // (MEDIUM / HIGH: its parts cast in the people's one shadow draw — lod.js)
     const p = new Person(obj);
-    if (role) p.role = role;
-    if (key.startsWith("luluPerson")) p.idle = false;        // (a Lulu — hers or a friend's — is driven by a player)
+    if (role) p.idleRole = role;
+    if (key.startsWith("luluPerson")) p.idleOn = false;        // (a Lulu — hers or a friend's — is driven by a player)
     return p;
 }

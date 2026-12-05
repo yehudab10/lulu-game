@@ -23,7 +23,7 @@ module.exports = {
         LIVE: m.LIVE, IDLE: m.IDLE,
         begin(root, near) {
           const inRoot = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
-          const cam = c.camera.position, ppl = m.LIVE.list.filter(p => p.idle !== false && p.obj.parent && p.obj.visible !== false && (root ? inRoot(p.obj) : p.worldXZ().distanceTo(cam) < near && performance.now() - p.seenAt < 1000));
+          const cam = c.camera.position, ppl = m.LIVE.list.filter(p => p.idleOn !== false && p.obj.parent && p.obj.visible !== false && (root ? inRoot(p.obj) : p.worldXZ().distanceTo(cam) < near && performance.now() - p.seenAt < 1000));
           const skip = new Set();
           for (const p of ppl) p.obj.traverse(o => skip.add(o));
           const r = window.__interiors && __interiors.room;
@@ -89,7 +89,7 @@ module.exports = {
         reacted = true;
         const n = await g(`ctx.alive.react("roll")`);
         await t.frames(12);
-        const lk = await g(`__interiors.room.people.filter(q => q.p.look && q.p.look.t > 0 && Math.abs(q.p.lookTurn) > 0.01).length`);
+        const lk = await g(`__interiors.room.people.filter(q => q.p.gaze && q.p.gaze.t > 0 && Math.abs(q.p.lookTurn) > 0.01).length`);
         t.check(`${id}: a roll → the people near her turn to look`, n >= 1 && lk >= 1, JSON.stringify({ n, lk }));
       }
       await g(`(__interiors.room && __interiors.room.leave(), true)`);
