@@ -1,10 +1,11 @@
 # ci/redsweep2 — a list of small fixes (coordinator brief 2026-12-05)
 
-## Left (≤ 10 lines)
-- landed: batches 1–5 + roll (test), partyplus, exits waits, towntraffic2, qaweekend, courts, webfresh, places, community (game), foot dance (game)
-- not reproduced, diagnostics in the tests: playershopsworld (NAV/CRASH logging; 8/8 green here), earnrate (DIAG stuck), places (wallet origin), accountsfriends (CI-only, name-refusal printed)
-- todo: friends pass (ADD 12), earncalm (green here), sweeproad3 (not reproduced; texting drifters excluded)
-- dropped to others: flat dark-green picture s≈4428 (worldlook2), van + Kugel (main has them)
+## Left (≤ 10 lines) — STOPPED 15:25 UTC (coordinator narrowed the list; allowance low)
+- earnrate / roadevents "car sits still": NOT reproduced (earnrate 5/5 green + roadevents green on main of 14:20; once stuck locally at d 1.07, speed 0.2, a van 2 m ahead). Diagnostic fixed (activeChunks() → Array.from); the next CI red prints colliders ≤ 5 m + heading. Likely GAME (intermittent, load dependent).
+- places "back out of the court": forced Shloime's bench talk open (busy + dialog) and room.leave() still walks her out (2/2) — no GAME hold found; test prints the room state if held again.
+- yeshiva "room is light" 110,664 / yeshiva2 purim 111,094 tris (> 110k): REPRODUCES locally; already there at 871192f2 (before homedress's skirts c31068c8); introduced between 83003b36 and 871192f2 — bisect started, not finished. Nobody trimmed it.
+- partners court clock, uisound sound-back, arrestparty, moves banked, earnshared: all GREEN locally (arrestparty, earnshared, moves, partners, uisound) — not reproduced, CI-only.
+- earncalm, partyworld, playershopsworld (NAV logging), accountsfriends (CI-only, server untouched): not reproduced.
 
 ## 2. roll — findings (not edited: `ci/roll2` committed 00:06 UTC)
 Failing: "the keyboard's C rolls too" + "…right beside him he notices anyway" (scripts/tests3d/roll.js ~l.184).
