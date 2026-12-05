@@ -109,15 +109,23 @@ body.tv #lawUI .law-meter { width: 320px; } body.tv #lawUI .law-meter .f { font-
 body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-size: 20px; }
 @media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 60px); padding: 7px 14px 8px; }
   #lawUI .law-cap small { font-size: 13px; } #lawUI .law-bar { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
-  #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 140px); font-size: 15px; padding: 5px 12px; text-align: left;
+  #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 172px); font-size: 15px; padding: 5px 12px; text-align: left; white-space: normal;
     animation: lawPulse 0.9s ease-in-out infinite alternate; }
-  #lawUI .law-head small { font-size: 11px; }
+  #lawUI .law-head small { font-size: 11px; white-space: normal; overflow: visible; line-height: 1.25; }
   #lawUI .law-meter { width: 170px; } #lawUI .law-bubble { font-size: 14px; max-width: 200px; } }
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
 /* law scenes: the menu card sits off to the side so the 3D set stays visible */
 body.law-scene #screen { background: linear-gradient(90deg, rgba(10,6,20,0) 40%, rgba(10,6,20,.55)); justify-content: flex-end; align-items: center; padding-right: max(3vw, 14px); }
 body.law-scene #screenCard { width: min(430px, 100%); }
+/* (ci/artpass2) on a phone held sideways the cell card docks narrow on the right — the cell, the bars and Lulu stay in view */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  body.law-scene #screenCard { width: min(330px, 40vw); padding: 10px 12px; max-height: calc(100vh - 20px); overflow: auto; }
+  body.law-scene #screenCard h2 { font-size: 19px; margin: 0 0 2px; }
+  body.law-scene .sheet { font-size: 11px; padding: 4px 8px; margin: 4px 0; }
+  body.law-scene .law-grid { gap: 6px; margin-top: 6px; } body.law-scene .law-grid .btn { min-height: 48px; font-size: 14px; padding: 6px 8px; }
+  body.law-scene #screenCard .btn small { font-size: 10.5px; } body.law-scene .fine2 { font-size: 11px; margin: 2px 0; }
+}
 body.law-scene #screenCard h2 { font-size: 24px; }
 body.law-scene #screenCard .btn { width: 100%; font-size: 17px; padding: 11px 14px; }
 body.law-scene #screenCard .btn small { display: block; font-size: 12px; opacity: .85; font-weight: 600; }
@@ -134,7 +142,8 @@ body.law-scene .sheet b { display: block; text-align: center; color: #7A1F1A; le
 body.law-scene .fine2 { font-size: 13px; opacity: .7; margin: 4px 0; }
 @media (max-aspect-ratio: 1/1) {
   body.law-scene #screen { justify-content: center; align-items: flex-end; padding: 0 10px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(10,6,20,0) 45%, rgba(10,6,20,.6)); }
-  body.law-scene #screenCard { max-height: 58vh; padding: 14px 16px; }
+  body.law-scene #screenCard { max-height: 50vh; padding: 12px 14px; overflow: auto; }
+  body.law-scene .sheet { font-size: 11.5px; padding: 5px 9px; }
   body.law-scene .law-grid .btn { min-height: 54px; font-size: 15px; }
 }
 body.tv.law-scene #screenCard { width: min(640px, 100%); } body.tv.law-scene #screenCard .btn { font-size: 24px; }

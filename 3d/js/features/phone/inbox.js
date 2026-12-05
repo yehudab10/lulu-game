@@ -213,7 +213,7 @@ addApp({
             if (!list.length) { el.innerHTML = pin + hpin + ppins + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
             el.innerHTML = pin + hpin + ppins + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
                 ${avOf(t)}
-                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
+                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
                 <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("");
             el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             bind();
@@ -234,7 +234,7 @@ addApp({
 });
 // the home screen's notification cards: the latest unread threads (hidden on short screens)
 setHomeWidget(() => threads().filter(t => t.unread).slice(0, 2).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
-    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
+    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
 /** Tests / other features: which thread the Messages app shows (null = the list). */
 export const view = V;
 

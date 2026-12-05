@@ -196,8 +196,11 @@ export const cam = {
         camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow, FREE.tgt.z - fz * cp * D);
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
-        const ahead = 1.8 - Math.min(1.5, lift * 1.2);
-        camera.lookAt(FREE.tgt.x + fx * ahead, FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15, FREE.tgt.z + fz * ahead);
+        // (a ROOM's camera — opts.camera — aims nearer and at her middle: 1.8 m ahead at chest height, a raised lens in a small
+        //  room dropped her to the bottom of a phone with her feet cut off; ci/camfix)
+        const ahead = own ? Math.max(0.5, 1.1 - Math.min(0.6, lift * 1.2) - upNow * 0.25) : 1.8 - Math.min(1.5, lift * 1.2);
+        const lookY = own ? FREE.tgt.y - FREE.look + 0.95 - lift * 0.2 : FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15;
+        camera.lookAt(FREE.tgt.x + fx * ahead, lookY, FREE.tgt.z + fz * ahead);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
         if (own) return;

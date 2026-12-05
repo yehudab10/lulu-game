@@ -43,7 +43,7 @@ module.exports = {
         console.log("   DIAG stuck", JSON.stringify(await g(`(() => { const c = ctx.car, near = ctx.traffic.cars.filter(o => Math.abs(o.s - c.s) < 40).map(o => [o.kind || (o.data && o.data.kind), Math.round(o.s - c.s), +o.d.toFixed(1), +(o.speed || 0).toFixed(1), (o.data && o.data.beh) || ""]);
           return { s: Math.round(c.s - window.__s0), d: +c.d.toFixed(2), speed: +c.speed.toFixed(1), state: ctx.state, ap: ctx.banter.autopilot, hearts: ctx.G.hearts, wanted: ctx.law && ctx.law.warrants && ctx.law.warrants.length, near, road: window.__road,
             // (what she is stuck AGAINST: every static collider within 5 m, her heading vs the road's, her last crash)
-            cols: ctx.world.activeChunks().flatMap(ch => ch.colliders).filter(k => !k.off && Math.hypot(k.x - c.pos.x, k.z - c.pos.z) < k.r + 5).map(k => [k.kind, +k.r.toFixed(1), +Math.hypot(k.x - c.pos.x, k.z - c.pos.z).toFixed(1)]).slice(0, 8),
+            cols: Array.from(ctx.world.activeChunks()).flatMap(ch => ch.colliders).filter(k => !k.off && Math.hypot(k.x - c.pos.x, k.z - c.pos.z) < k.r + 5).map(k => [k.kind, +k.r.toFixed(1), +Math.hypot(k.x - c.pos.x, k.z - c.pos.z).toFixed(1)]).slice(0, 8),
             h: +c.h.toFixed(2), vF: +(c.vF || 0).toFixed(1), offroad: c.offroad, onWreck: c.wrecked || c.hit || null }; })()`)));
       return g(`({ coins: window.__road, km: (ctx.car.s - window.__s0) / 1000 })`);
     };
