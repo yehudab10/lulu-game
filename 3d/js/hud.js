@@ -90,10 +90,11 @@ export function setBoost(frac, key) {
 //            nothing after a few seconds and comes back when the street changes
 //  • "place" JFK, a rest area, a town's welcome: the place's own title card (banner(…, { sign: true }) lands here)
 //  • "route" a Story Trip leg / the Shabbos countdown / a party game: the label as the sign's text + a slim progress line
+//  • "room"  a walk-in room: its name on a door plaque that swings down, holds ~3 s and fades away (roomSign)
 // The DOM is touched only when what the sign SAYS changes (the distance is rounded to 0.1 mi), the progress line only
 // when its rounded % changes. A sign is LOUD for a few seconds when it changes meaningfully, then QUIET (dimmer).
 const SG = { key: "", kind: "", f: -1, loudT: 0, quiet: null, place: null, body: null, prog: null, text: "", dist: null, distEl: null };
-const SIGN_LOUD = { hw: 5, rest: 5, blade: 3.5, place: 4.5, route: 1e9 };
+const SIGN_LOUD = { hw: 5, rest: 5, blade: 3.5, place: 4.5, route: 1e9, room: 3 };
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const SEP = '<span class="xs-sep"> · </span>';
 // The sign's pictograms, DRAWN (golden rule 12: no emoji on a sign) — white on the sign's colour, like the real ones.
@@ -115,6 +116,7 @@ export const signCase = t => String(t || "").replace(/[A-Za-z][A-Za-z']*/g, w =>
 const dots = h => h.replace(/\s*·\s*/g, '<span class="xs-dot"> · </span>');
 function signHtml(o) {
     const g = o.glyph && GLYPH[o.glyph] ? `<span class="xs-g ${o.glyph}">${GLYPH[o.glyph]}</span>` : "";
+    if (o.kind === "room") return (o.icon ? `<span class="xs-g ic">${o.icon}</span>` : "") + `<span class="xs-main"><span class="xs-name">${esc(o.name)}</span>${o.sub ? `<span class="xs-sub">${dots(esc(o.sub))}</span>` : ""}</span>`;
     if (o.kind === "blade") return `<span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}`;
     if (o.html) return g + `<span class="xs-main">${dots(o.html)}</span>`;
     if (o.kind === "route") return g + `<span class="xs-main"><span class="xs-name">${dots(esc(o.name))}</span></span>`;
@@ -140,6 +142,7 @@ export function setSign(o, dt = 0) {
         if (SG.place.t > 0) o = { kind: SG.place.rest ? "rest" : "place", html: SG.place.html, glyph: SG.place.glyph, loud: "card" + SG.place.id, frac: null };
         else SG.place = null;
     }
+    if (SG.room) o = { kind: "room", name: SG.room.name, sub: SG.room.sub, icon: SG.room.icon, loud: "room" + SG.room.n, loudFor: SG.room.hold, frac: null };
     if (o.kind === "route") o = Object.assign({}, o, { name: noEmoji(o.name) });
     const key = o.kind + "|" + (o.html || "") + "|" + (o.tab || "") + "|" + (o.name || "") + "|" + (o.sub || "") + "|" + (o.glyph || "") + "|" + (o.near ? 1 : 0) + "|" + (o.dist ? 1 : 0);
     if (key !== SG.key) {
@@ -147,7 +150,7 @@ export function setSign(o, dt = 0) {
         SG.key = key; SG.dist = o.dist || null;
         SG.body.innerHTML = signHtml(o);
         SG.distEl = SG.body.querySelector(".xs-dist");
-        if (o.kind !== SG.kind) { s.className = "xsign " + o.kind; SG.kind = o.kind; }
+        if (o.kind !== SG.kind) { s.className = "xsign " + o.kind; SG.kind = o.kind; SG.quiet = null; }      // (the class list starts over)
         s.classList.toggle("near", !!o.near);
         if (!first && o.kind !== "route") replay(s, "swap");
     } else if ((o.dist || null) !== SG.dist && SG.distEl) {
@@ -159,7 +162,7 @@ export function setSign(o, dt = 0) {
     if (t !== SG.text) { SG.text = t; s.setAttribute("aria-label", t); }
     // loud again when the milestone changes (a new exit, 1 mi, ½ mi, the ramp; a new street; a new place)
     const loudKey = o.kind + "|" + (o.loud != null ? o.loud : o.name);
-    if (loudKey !== SG.loudK) { SG.loudK = loudKey; SG.loudT = o.quietNow ? 0 : (SIGN_LOUD[o.kind] || 5); }
+    if (loudKey !== SG.loudK) { SG.loudK = loudKey; SG.loudT = o.quietNow ? 0 : (o.loudFor || SIGN_LOUD[o.kind] || 5); }
     else SG.loudT -= dt;
     const quiet = SG.loudT <= 0 && !o.near;
     if (quiet !== SG.quiet) { SG.quiet = quiet; s.classList.toggle("quiet", quiet); }
@@ -178,6 +181,18 @@ export function placeSign(html, ms = 2600) {
     SG.place = { html: noEmoji(raw), t: ms / 1000, id: (SG.place ? SG.place.id : 0) + 1,
         glyph: /\u2708/u.test(raw) ? "plane" : /\u{1F17F}/u.test(raw) ? "rest" : null, rest: /\u{1F17F}/u.test(raw) };
 }
+/** A walk-in room's name on the sign (the interiors engine — one title per room): a door plaque top-centre that swings
+ *  down, holds ~3 s, then fades away. o = { name, sub (the tagline), icon (an SVG string, core/icons.js) } · null = she left. */
+export function roomSign(o) {
+    SG.place = null;
+    SG.room = o ? { name: noEmoji(o.name), sub: o.sub ? noEmoji(o.sub) : null, icon: o.icon || "", n: (SG.room ? SG.room.n : 0) + 1, hold: SIGN_LOUD.room } : null;
+}
+/** Back for `sec` seconds (a state change in the room: back from a scene, a minigame, the pause menu). */
+export function roomSignPing(sec = 2) { if (SG.room) { SG.room.n++; SG.room.hold = sec; } }
+/** Step aside now (Lulu speaks: her line is the moment). */
+export function roomSignHide() { if (SG.room) SG.loudT = 0; }
+/** The plaque is up (loud) right now. */
+export const roomSignUp = () => !!(SG.room && SG.kind === "room" && SG.quiet === false);
 /** The sign is up (playing / walking outdoors, the HUD on, not folded into a phone's objective line). */
 function signShows() {
     const b = document.body.classList, top = el.tripLabel && el.tripLabel.closest(".hud-top");

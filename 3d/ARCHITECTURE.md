@@ -3792,8 +3792,7 @@ mattress and swaps the room to the engine's fixed shot from the bed's foot (`roo
 pool: a caustic floor + rippling surface (scrolling canvas textures), a foam rim, rings on the water (6 pooled), shoulder-deep
 water, a paddle gesture (`GESTURES.paddle`, added from `pool.js`), wet footprints. The plane: a curved cabin, round windows with
 daylight, headrest covers. The outside glass: a sky reflection + panel lines + lit windows at night from the world position in the
-shader (`shell.js` › `glassLook` — no geometry: JFK's kerb budget). The rooms show their title chip only (`noCard`, a one-line
-opt-out in the interiors engine). The room's / the deck's ✋ seats are placed inside their own walls (they were outside the lobby's
+shader (`shell.js` › `glassLook` — no geometry: JFK's kerb budget). The room's / the deck's ✋ seats are placed inside their own walls (they were outside the lobby's
 bounds and never usable before). Prompts carry drawn icons (`ic()` in data.js → core/icons.js).
 **Perks:** a night's sleep in her room calls `ctx.perks.stay({ place: "hotel", tier })` (features/perks: rested + breakfast; a suite 3,
 a comp 2, paid 1). Hotel prompts carry no emoji (golden rule 12); its signs, board and sign boards are drawn.

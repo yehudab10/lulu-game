@@ -492,7 +492,7 @@ function tick(rt, dt) {
 
 export const LOBBY_DEF = defineInterior({
     id: "hotelLobby", name: NAME, short: "the hotel", emoji: "", title: "THE TKA HOTEL", model: "hotel_lobbykit",
-    noCard: true, tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
+    tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
     get ceil() { const r = current(), d = r && r.data; return d && d.inRoom ? 3.0 : d && d.atPool ? 9.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
     cam: { dist: 7.4, height: 4.4 }, walkSpeed: 3.4,
     ground: (x, z) => groundAt(x, z),

@@ -159,6 +159,6 @@ function build(rt) {
 
 export const PLANE_DEF = defineInterior({
     id: "hotelPlane", name: "The Kugelstellation Lounge", short: "the plane", emoji: "", title: "THE KUGELSTELLATION", model: "hotel_planekit",
-    noCard: true, tagline: "Trans Kugel Airlines · cleared for snacks", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CH - 0.1,
+    tagline: "Trans Kugel Airlines · cleared for snacks", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CH - 0.1,
     cam: { dist: 4.2, height: 2.0 }, walkSpeed: 2.8, build,
 });
