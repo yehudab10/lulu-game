@@ -99,6 +99,14 @@ module.exports = {
       await shot("tutorial-gas");
     }
 
+    // ── 2b. her docked line never lands on a place's title banner (the rest area's) ──
+    if (await g(`ctx.state === "playing"`)) {
+      await t.L(`Promise.all([import("./js/hud.js"), import("./js/features/banter/bubbles.js")]).then(([H, B]) => { H.banner("<b>THE OY VEY-SIS SERVICE PLAZA</b><small>food · gas · restrooms · regret</small>", 5000, { prio: 3 }); B.showLulu("Road trip rule #1: ALWAYS stop for the gift shop.", 4); return 1; })`);
+      await t.frames(20);
+      const ov = await t.L(`(() => { const a = document.getElementById("banner"), b = document.querySelector("#banterBubbles .bn-lulu:not(.hide) .bn-in"); if (!a || a.classList.contains("hidden") || !b) return { skip: true }; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+        const op = +getComputedStyle(b.parentElement).opacity; const ox = Math.min(r.right, q.right) - Math.max(r.left, q.left), oy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); return { hit: op > 0.1 && ox > 2 && oy > 2, op }; })()`);
+      t.check(`her docked line keeps off a title banner (${JSON.stringify(ov)})`, !!ov && !ov.hit);
+    }
     // ── 3. prompts: one or two words ──
     const P = await t.L(`import("./js/hud.js").then(H => [H.promptWords("🥸 DUCK IN — change your look"), H.promptWords("🔒 CLOSED — back soon"), H.promptWords("🅿️ Parking Challenge — 🔒 1,000 💰"), H.promptWords("💬 TALK")])`);
     t.check(`a plain-words tail is hidden (${P[0]})`, /^🥸 DUCK IN<span class="ic-vh"> — change your look<\/span>$/.test(P[0]) && /CLOSED<span class="ic-vh">/.test(P[1]));
