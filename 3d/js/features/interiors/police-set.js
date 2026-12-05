@@ -16,6 +16,7 @@ const NAVY = "#22344A", GOLD = "#E8B83A", WOOD = "#6B4A33", WOODT = "#8A6446", S
 
 export function dressPrecinct(rt) {
     const D = dresser(rt), low = D.low;
+    D.hasClock();          // (the set has its own clock on the back wall: features/alive mustn't hang a second one)
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
     const name = String(rt.def.name || "Precinct").replace(/^the\s+/i, "").toUpperCase();
 

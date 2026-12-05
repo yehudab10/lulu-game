@@ -75,6 +75,9 @@ export function dressShopRoom(rt, kind, R) {
         else { D.cyl(0.22, 0.12, "#8D5A2B", -3.75, 1.14, -2.1, { seg: 12, r2: 0.25 }); for (let i = 0; i < 5; i++) D.sph(0.07, "#D9973F", -3.75 + Math.cos(i * 1.3) * 0.11, 1.22, -2.1 + Math.sin(i * 1.3) * 0.11, { sy: 0.75 }); }
     }
 
+    // ── the room's clock on the back wall, right (features/alive's own would land on the menu board) ──
+    D.clock(4.2, 2.3, -DEP / 2 + 0.03, 0);
+
     // ── a doormat at the door ──
     const mat = D.paint("doormat", 300, 180, (g, w, h) => {
         g.fillStyle = "#3B3330"; rrect(g, 0, 0, w, h, 18); g.fill();

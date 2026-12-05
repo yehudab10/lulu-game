@@ -14,6 +14,7 @@ const WOOD = "#6D4C41", WOODD = "#4E342E", BRASS = "#C9A646", GREEN = "#1F4D3A";
 
 export function dressBank(rt) {
     const D = dresser(rt), low = D.low;
+    D.hasClock();          // (the set has its own brass clock over the tellers: features/alive mustn't hang a second one)
     let hour = null; try { hour = ctx.daytime && ctx.daytime.hourNow ? ctx.daytime.hourNow() : null; } catch (e) { /* */ }
     const name = String(rt.def.name || "the bank").replace(/^the\s+/i, "").toUpperCase();
 

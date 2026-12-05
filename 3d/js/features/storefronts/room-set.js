@@ -62,7 +62,7 @@ export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods
         g.strokeStyle = "#37474F"; g.lineCap = "round"; g.lineWidth = 6; g.beginPath(); g.moveTo(c, c); g.lineTo(c + 20, c + 14); g.stroke();
         g.lineWidth = 4; g.beginPath(); g.moveTo(c, c); g.lineTo(c - 4, c - 44); g.stroke();
     });
-    Dz.decal(clock, 0.42, 0.42, W / 2 - 0.04, 2.25, 1.6, { ry: -Math.PI / 2 });
+    Dz.clock(W / 2 - 0.03, 2.25, 1.6, -Math.PI / 2, () => Dz.decal(clock, 0.42, 0.42, W / 2 - 0.04, 2.25, 1.6, { ry: -Math.PI / 2 }));
     const cal = Dz.paint("calendar", 160, 220, (g, w, h) => {
         g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
         g.fillStyle = accent; g.fillRect(0, 0, w, 44);
