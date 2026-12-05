@@ -110,12 +110,12 @@ async function body(t, pages) {
   t.check("…for one room event (no streaming)", rx.A.sent === 1, JSON.stringify(rx));
   // the 💬 on B: over that person's head (within ~15 % of the screen of it) or hidden — never in a corner on the HUD
   await B.frames(6);
-  const mark = await B.game(`${RT}.then(m => { const rt = m.current(), cam = rt.set.camera, b = rt.bubbles.list.find(b => b.text === "💬"); if (!b) return { none: true };
+  const mark = await B.game(`${RT}.then(m => { const rt = m.current(), cam = rt.set.camera, b = rt.bubbles.list.find(b => b.text === "• • •"); if (!b) return { none: true };
     const q = rt.byId[${JSON.stringify(who)}], head = q.p.obj.position.clone(); head.y += 2.0; const a = b.sp.position.clone().project(cam), h = head.project(cam);
     return { off: !!b.off, op: b.mat.opacity, d: Math.hypot((a.x - h.x) / 2, (a.y - h.y) / 2) }; })`);
   for (const o of await B.game(OVER)) overlaps.push(["B"].concat(o));
   for (const o of await g(OVER)) overlaps.push(["A"].concat(o));
-  t.check("🏠 B's 💬 sits over that person's head (or is hidden while they're off screen)", !!mark && (mark.none || mark.off || mark.d < 0.15), JSON.stringify(mark));
+  t.check("🏠 B's talking mark (• • •) sits over that person's head (or is hidden while they're off screen)", !!mark && (mark.none || mark.off || mark.d < 0.15), JSON.stringify(mark));
   t.check("🏠 no room bubble ever covers the corner HUD (hearts / coins, ❚❚, 📱) on either screen", overlaps.length === 0, JSON.stringify(overlaps.slice(0, 5)));
   await t.shot("sharedrooms-A");
   await B.page.screenshot({ path: require("path").join(__dirname, "..", "..", "smoke-shots", "sharedrooms-B.png") }).catch(() => { });

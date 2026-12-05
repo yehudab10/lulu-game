@@ -26,6 +26,7 @@ import { exitPay, SAFES, setDoors as safeDoors } from "./safes.js";
 import { streetOn as safeStreetOn, streetOff as safeStreetOff, STREET as SAFE_STREET } from "./safes-street.js";
 import { canChat, canSnoop, doorChat, snoop, TALKS } from "./safes-talk.js";
 import { SAFE_CHARGE } from "./safes-data.js";
+import { typeOf as houseType, TYPES as HOUSE_TYPES, TYPE_FORCE } from "./types.js";
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -35,7 +36,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
-import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, TUNE } from "./crowd.js";
+import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
@@ -620,6 +621,9 @@ ctx.homes = {
     householdAt(x, z, r = 6) { let b = null, bd = r; for (const h of HS.homes) { const d = Math.hypot(h.ap.x - x, h.ap.z - z); if (d < bd) { bd = d; b = h; } } return b ? ctx.homes.household(b.key) : null; },
     /** Does a family live behind door `id` right now? (false: claimed / moved out / not a door of this town) */
     livedIn: id => { const h = HS.byId.get(id); return !!h && lived(h); },
+    /** What kind of house door `id` is inside (ci/housetypes — types.js): { id: "bubbe" | "starter" | "bigfamily" | "basement" |
+     *  "newbuild" | "twofamily" | "classic", label } | null. The same for every run and every player. */
+    typeOf(id) { const h = HS.byId.get(id); if (!h) return null; const t = houseType(h); return { id: t, label: HOUSE_TYPES[t].label }; },
     /** The lived-in front doors of the town she's in: [{ id, name, ap: {x, z} }] (features/earn's shifts). */
     doors: () => HS.homes.filter(h => lived(h)).map(h => ({ id: h.key, name: h.name, ap: { x: h.ap.x, z: h.ap.z } })),
     /** Mark doors as someone else's: fn(id, home) → null (the family's) | a status string ("mine", "listed", "packing",
@@ -663,7 +667,7 @@ ctx.homes = {
     sceneAt(id) { const h = HS.byId.get(id); if (!h || !lived(h)) return null; const sc = sceneNow(h); return { id: sc.def.id, name: sc.def.name, emoji: sc.def.emoji, here: presentCast(h, sc, sc.w), traits: h.traits.slice() }; },
     crowd: () => crowdInfo(),
     debug: {
-        HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared,
+        HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared, sayPick,
         byId: k => HS.byId.get(k) || null, safes: SAFES, talk: TALKS, safeStreet: SAFE_STREET,
         /** Use item `id` on the resident of `kind` in the house she's in (tests). */
         use(id, kind) { const c = VISIT.cur; const r = c && c.V.res.find(q => q.kind === kind); return r ? applyItem(c.rt, r, id) : null; },
@@ -675,6 +679,8 @@ ctx.homes = {
         notice: debugSpot,
         /** Pin the scene every house plays (tests / previews): an id from SCENES, or null. */
         scene(id) { HS.force.scene = id || null; return id ? !!SCENES[id] : true; },
+        /** Pin the house TYPE every door opens into (tests / previews): an id from types.js, or null. */
+        htype(id) { TYPE_FORCE.id = id || null; return id ? !!HOUSE_TYPES[id] : true; },
         /** Set the game clock to an hour (0–24) — the sky and the households follow. */
         hour(h) { if (ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time) ctx.atmos.debug.time(clockFor(h)); return h; },
         VISITS, offerFor: i => { const h = typeof i === "string" ? HS.byId.get(i) : HS.homes[i]; return h ? offerFor(h, when(), sceneNow(h)) : null; },

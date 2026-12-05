@@ -412,16 +412,18 @@ function build(rt) {
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const K = kit(rt);
     // the shell: the concourse carpet, the walls, the ceiling (with light panels), the neon
+    // (ci/nightlight: warm wood-panel walls + a dark-but-not-black ceiling — they were near-black purple, a void on a phone)
+    const WALL = "#7A4E33", BACKWALL = "#4A3346", CEILING = "#3B2C36";
     const carpet = carpetTexture(rt);
     const fl = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, ZFRONT - 3.9)), carpet); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0.001, (ZFRONT + 3.9) / 2); fl.receiveShadow = true; rt.add(fl);
     K.box(W, 0.05, ZFRONT - ZBACK, "#2B2238", 0, -0.03, (ZFRONT + ZBACK) / 2);
-    K.box(0.2, CEIL, ZFRONT - ZBACK, "#3D2A55", -W / 2, CEIL / 2, (ZFRONT + ZBACK) / 2);
-    K.box(0.2, CEIL, ZFRONT - ZBACK, "#3D2A55", W / 2, CEIL / 2, (ZFRONT + ZBACK) / 2);
-    K.box(W, CEIL, 0.2, "#1A1033", 0, CEIL / 2, ZBACK);
-    K.box(DOOR.x - 0.6 + W / 2, CEIL, 0.2, "#3D2A55", (-W / 2 + DOOR.x - 0.6) / 2, CEIL / 2, ZFRONT);
-    K.box(W / 2 - DOOR.x - 0.6, CEIL, 0.2, "#3D2A55", (DOOR.x + 0.6 + W / 2) / 2, CEIL / 2, ZFRONT);
-    K.box(1.2, CEIL - 2.3, 0.2, "#3D2A55", DOOR.x, (CEIL + 2.3) / 2, ZFRONT);
-    K.box(W, 0.1, ZFRONT - ZBACK, "#17111F", 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
+    K.box(0.2, CEIL, ZFRONT - ZBACK, WALL, -W / 2, CEIL / 2, (ZFRONT + ZBACK) / 2);
+    K.box(0.2, CEIL, ZFRONT - ZBACK, WALL, W / 2, CEIL / 2, (ZFRONT + ZBACK) / 2);
+    K.box(W, CEIL, 0.2, BACKWALL, 0, CEIL / 2, ZBACK);
+    K.box(DOOR.x - 0.6 + W / 2, CEIL, 0.2, WALL, (-W / 2 + DOOR.x - 0.6) / 2, CEIL / 2, ZFRONT);
+    K.box(W / 2 - DOOR.x - 0.6, CEIL, 0.2, WALL, (DOOR.x + 0.6 + W / 2) / 2, CEIL / 2, ZFRONT);
+    K.box(1.2, CEIL - 2.3, 0.2, WALL, DOOR.x, (CEIL + 2.3) / 2, ZFRONT);
+    K.box(W, 0.1, ZFRONT - ZBACK, CEILING, 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
     for (let z = 6; z > ZBACK + 2; z -= 4) K.box(1.4, 0.03, 0.5, "#FFF3D6", 0, CEIL - 0.01, z, { emissive: true });
     for (const s of [-1, 1]) { K.box(0.04, 0.05, ZFRONT - ZBACK - 1, "#FF4F9A", s * (W / 2 - 0.12), 2.7, (ZFRONT + ZBACK) / 2, { emissive: true }); K.box(0.04, 0.05, ZFRONT - ZBACK - 1, "#6FE3FF", s * (W / 2 - 0.12), 2.5, (ZFRONT + ZBACK) / 2, { emissive: true }); }
     col("front1", -W, DOOR.x - 0.6, ZFRONT - 0.15, ZFRONT + 1); col("front2", DOOR.x + 0.6, W, ZFRONT - 0.15, ZFRONT + 1);

@@ -1,24 +1,75 @@
 // DOM HUD + menu screens. Menus work with a controller (D-pad / stick + A),
 // the keyboard (arrows + Enter) and mouse / touch.
 import { sfxMove, sfxSelect } from "./audio.js";
+import { icon, iconUrl, watchIcons } from "./core/icons.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
 for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostKey", "tripFill", "tripLabel",
     "toasts", "banner", "padHint", "flash", "screen", "screenCard", "loading", "loadFill", "loadText", "touch"]) el[id] = $(id);
 
+// the pills' own icons, once (index.html keeps its plain markup); then every emoji the HUD's features write is swapped
+// for its drawing as it appears (core/icons.js › watchIcons — never inside a character's line)
+(function drawPills() {
+    // every <span class="coin"> in the game (the title bar, quests, the ER, jail…) is the drawn coin — one rule
+    const st = document.createElement("style");
+    st.id = "icons-coin";
+    st.textContent = `.coin:not(.ie) { background: url("${iconUrl("coin")}") center / contain no-repeat !important; box-shadow: none !important; border-radius: 0 !important; vertical-align: -0.18em; }`;
+    document.head.appendChild(st);
+    const c = document.querySelector("#hud .hud-tl .coin");
+    if (c) { c.classList.add("ie"); c.innerHTML = icon("coin", { cls: "hud-coin" }) + `<span class="vh">🟡</span>`; }
+    const sc = el.score && el.score.parentElement;
+    if (sc && sc.firstChild && sc.firstChild.nodeType === 3) sc.replaceChild(document.createRange().createContextualFragment(`${icon("trophy", { cls: "hud-score" })}<span class="vh">SCORE </span>`), sc.firstChild);
+    watchIcons(el.hud);
+    watchIcons(el.touch);
+    // menu cards: only the ones drawn with the set (the phone's chrome + lists; title / pause / settings say cls "icons")
+    const OURS = ["lphone", "title-card", "pause-card", "settings-card", "controls-card", "wn-card", "icons"];
+    watchIcons(el.screenCard, { when: () => OURS.some(c => el.screenCard.classList.contains(c)) });
+})();
 export function showHud(on) { el.hud.classList.toggle("hidden", !on); }
 export function showTouch(on) { el.touch.classList.toggle("hidden", !on); document.body.classList.toggle("touch", on); }
 
-let lastHearts = -1;
+// ── the always-on pills (ci/icons: drawn icons, not emoji — the emoji stays as hidden text for text checks) ─────────
+const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+const HEART = (cls, kind, e) => `<span class="ie hrt${cls}" data-e="${e}">${icon(kind)}<span class="vh">${e}</span></span>`;
+let lastHearts = -1, lastMax = -1, heartT = 0;
 export function setHearts(n, max) {
-    if (n === lastHearts) return;
-    if (lastHearts > n) { el.hearts.classList.remove("hurt"); void el.hearts.offsetWidth; el.hearts.classList.add("hurt"); }
-    lastHearts = n;
-    el.hearts.textContent = "❤️".repeat(Math.max(0, n)) + "🤍".repeat(Math.max(0, max - n));
+    if (n === lastHearts && max === lastMax) return;
+    const prev = lastHearts, prevMax = lastMax;
+    if (prev > n) { el.hearts.classList.remove("hurt"); void el.hearts.offsetWidth; el.hearts.classList.add("hurt"); }
+    lastHearts = n; lastMax = max;
+    const anim = prev >= 0 && prevMax === max && !reduced();
+    let h = "";
+    for (let i = 0; i < Math.max(n, max); i++) {
+        if (i < n) h += HEART(anim && i >= prev ? " pop" : "", "heart", "❤️");
+        else h += anim && i < prev ? HEART(" breaking", "heart-break", "🤍") : HEART(" empty", "heart-empty", "🤍");
+    }
+    el.hearts.innerHTML = h;
+    clearTimeout(heartT);
+    if (anim && prev > n) heartT = setTimeout(() => { lastHearts = -2; setHearts(n, max); }, 520);     // (then the broken one settles to an empty slot)
 }
-let lastCoins = -1, lastScore = -1, lastMph = -1;
-export function setCoins(n) { if (n !== lastCoins) { lastCoins = n; el.coins.textContent = n; } }
+let lastScore = -1, lastMph = -1;
+// coins COUNT to the new number (≈ 0.4 s) and the pill bumps (a gain) or flashes red (a spend); a big jump (a new run,
+// a save restored) or a hidden HUD just shows it.
+const CN = { shown: -1, target: -1, from: 0, t0: 0, raf: 0 };
+function coinStep(now) {
+    const k = Math.min(1, (now - CN.t0) / 420), e = 1 - (1 - k) * (1 - k) * (1 - k);
+    const v = k >= 1 ? CN.target : Math.round(CN.from + (CN.target - CN.from) * e);
+    if (v !== CN.shown) { CN.shown = v; el.coins.textContent = v; }
+    CN.raf = k < 1 ? requestAnimationFrame(coinStep) : 0;
+}
+export function setCoins(n) {
+    if (n === CN.target) return;
+    const prev = CN.target; CN.target = n;
+    const pill = el.coins.parentElement;
+    if (prev < 0 || el.hud.classList.contains("hidden") || Math.abs(n - prev) > 5000 || reduced() || typeof requestAnimationFrame !== "function") {
+        if (CN.raf) { cancelAnimationFrame(CN.raf); CN.raf = 0; }
+        CN.shown = n; el.coins.textContent = n; return;
+    }
+    if (pill) { pill.classList.remove("bump", "spend"); void pill.offsetWidth; pill.classList.add(n > prev ? "bump" : "spend"); }
+    CN.from = CN.shown; CN.t0 = performance.now();
+    if (!CN.raf) CN.raf = requestAnimationFrame(coinStep);
+}
 // (one formatter, made once: Number#toLocaleString builds a new one on every call — ~0.3 ms a frame while the score ticks)
 const scoreFmt = (() => { try { return new Intl.NumberFormat(); } catch (e) { return null; } })();
 export function setScore(n) { n = Math.floor(n); if (n !== lastScore) { lastScore = n; el.score.textContent = scoreFmt ? scoreFmt.format(n) : n.toLocaleString(); } }
@@ -864,11 +915,12 @@ export function hudSlot(name) {
 }
 
 /** A small prompt above the bottom edge: "✋ ✕ Talk to Heshy". Pass "" to clear. */
-let lastPrompt = null;
+let lastPrompt = null, promptWas = false;
 export function prompt(html) {
     if (html === lastPrompt) return;
     lastPrompt = html;
     const s = hudSlot("bottom");
-    s.innerHTML = html ? `<div class="prompt">${html}</div>` : "";
+    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${html}</div>` : "";
+    promptWas = !!html;
     if (html) fitHud();
 }

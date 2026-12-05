@@ -25,13 +25,14 @@ import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPI
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
 import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS } from "./stage.js";
 import { linesFor } from "./scenes.js";
+import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
 import { build as safesBuild, leave as safesLeave } from "./safes.js";
 import { houseUsables } from "./usables-house.js";
+import { planOf, windowsOf, floorMat, tinter, swapPiece, dress as dressHouse, soundOf } from "./types.js";
 
-const W = 6.2, D = 5.6, WALL = 2.7;
 /** "Goldberg" → "Goldbergs", "Schwartz" → "Schwartzes". */
 export const plural = n => /(s|z|x|sh|ch)$/i.test(n) ? n + "es" : n + "s";
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -187,81 +188,99 @@ function build(rt) {
     // the rooms (who's home: the scene's — work, school, shul, the mountains)
     const cast = hm.cast || home.cast;
     const allCast = home.cast;
-    const types = home.rooms ? home.rooms.slice() : ["living", "kitchen"];
-    if (home.rooms) { /* (a household with a fixed layout: Fayge's basement) */ }
-    else if (allCast.includes("boy") || allCast.includes("girl") || (allCast.includes("baby") && R() < 0.5)) types.unshift("kids");
-    if (!home.rooms && (R() < 0.65 || (sd.rooms && sd.rooms.dining))) types.splice(types.indexOf("kitchen"), 0, "dining");
-    const n = types.length, x0 = -n * W / 2;
-    const rooms = types.map((type, i) => ({ type, x0: x0 + i * W, x1: x0 + (i + 1) * W, cx: x0 + (i + 0.5) * W }));
+    // ── the floor plan: this door's house TYPE (types.js — seeded from the door's stable id, the family, the building) ──
+    const plan = planOf(home, cast, sd, R), T = plan.T, D = plan.D, WALL = plan.wall;
+    V.htype = plan.id; V.D = D; V.wall = WALL;
+    // (the camera's ceiling follows the type's: under a starter's 2.6 m or a basement's 2.25 m walls the default 3 m let
+    //  the lens rise over the back wall's top and look at it from behind; the family home keeps the engine's default)
+    DEF.ceil = WALL >= 2.7 ? undefined : WALL + 0.05;
+    const total = plan.rooms.reduce((a, r) => a + r.w, 0), x0 = -total / 2;
+    let acc = x0;
+    const rooms = plan.rooms.map(r => { const o = { type: r.type, w: r.w, open: r.open, x0: acc, x1: acc + r.w, cx: acc + r.w / 2 }; acc += r.w; return o; });
+    const n = rooms.length;
     V.rooms = rooms;
     const room = t => rooms.find(r => r.type === t);
+    const roomAt = x => rooms.find(r => x >= r.x0 && x < r.x1) || (x < x0 ? rooms[0] : rooms[n - 1]);
+    const limOf = (x, m = 0.1) => { const r = roomAt(x); return { x0: r.x0 + m, x1: r.x1 - m, z0: -D / 2 + m, z1: D / 2 - m }; };
     rt.bounds = { x0: x0 + 0.3, x1: -x0 - 0.3, z0: -D / 2 + 0.3, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     V.walls = [];
     // materials (owned by the set)
-    const pal = home.palette || [["#F3E5D0", "#E3D5F0"], ["#E8F1E4", "#FFF1D6"], ["#FCE4EC", "#E0F2F1"], ["#EDE7F6", "#FFF8E1"]][seed % 4];
+    const pal = home.palette || (T.palette ? T.palette[seed % T.palette.length] : [["#F3E5D0", "#E3D5F0"], ["#E8F1E4", "#FFF1D6"], ["#FCE4EC", "#E0F2F1"], ["#EDE7F6", "#FFF8E1"]][seed % 4]);
     const M = (c, o = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)); rt.own(m); return m; };
     const box = (w, h, d, mat, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); rt.own(g); const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = h > 1; rt.add(m); return m; };
-    const wallM = [M(pal[0]), M(pal[1])], trim = M("#FFFFFF"), woodFloor = M("#B58457", { roughness: 0.7 });
-    const tileTex = checker(), tileM = M("#ffffff", { map: tileTex }); rt.own(tileTex);
-    const carpet = M("#7FA7C9", { roughness: 1 });
+    const wallM = [M(pal[0]), M(pal[1])], trim = M("#FFFFFF");
+    const floors = new Map();
+    const floorOf = t => { if (!floors.has(t)) floors.set(t, floorMat(T, t, M, (a, b) => { const tx = checker(a, b); rt.own(tx); return tx; })); return floors.get(t); };
     rooms.forEach((r, i) => {
-        box(W, 0.06, D, r.type === "kitchen" ? tileM : r.type === "kids" ? carpet : woodFloor, r.cx, -0.03, 0);
-        box(W, WALL, 0.14, wallM[i % 2], r.cx, WALL / 2, -D / 2 - 0.07);
-        box(W, 0.12, 0.05, trim, r.cx, 0.06, -D / 2 + 0.03);
+        box(r.w, 0.06, D, floorOf(r.type), r.cx, -0.03, 0);
+        box(r.w, WALL, 0.14, wallM[i % 2], r.cx, WALL / 2, -D / 2 - 0.07);
+        box(r.w, 0.12, 0.05, trim, r.cx, 0.06, -D / 2 + 0.03);
     });
     rt.cols.push({ id: "back", x0: x0 - 1, x1: -x0 + 1, z0: -D / 2 - 0.4, z1: -D / 2 + 0.12, on: true });
     for (const ex of [x0, -x0]) { box(0.14, WALL, D, wallM[0], ex, WALL / 2, 0); V.walls.push([ex, -D / 2, ex, D / 2]); }
-    // partitions with a doorway (gap at z ∈ [0, 1.4])
+    // partitions with a doorway (gap at z ∈ [0, 1.4]) — none between rooms the type opens up (open plan)
     for (let i = 1; i < n; i++) {
-        const x = x0 + i * W, g0 = -0.1, g1 = 1.3;
+        const x = rooms[i].x0, g0 = -0.1, g1 = 1.3;
+        if (rooms[i].open) { box(0.16, 0.16, D, trim, x, WALL - 0.08, 0); continue; }      // (just a beam where the wall was)
         box(0.12, WALL, g0 + D / 2, wallM[i % 2], x, WALL / 2, (-D / 2 + g0) / 2);
         box(0.12, WALL, D / 2 - g1, wallM[i % 2], x, WALL / 2, (g1 + D / 2) / 2);
         box(0.14, 0.3, g1 - g0, wallM[i % 2], x, WALL - 0.15, (g0 + g1) / 2);
         rt.cols.push({ id: "p" + i, x0: x - 0.1, x1: x + 0.1, z0: -D / 2, z1: g0, on: true }, { id: "q" + i, x0: x - 0.1, x1: x + 0.1, z0: g1, z1: D / 2, on: true });
         V.walls.push([x, -D / 2, x, g0], [x, g1, x, D / 2]);
     }
-    // the front: a low cut-away wall (dollhouse) with the front door in the living room
-    const L = room("living"), doorX = L.cx + 1.4;
+    // the front: a low cut-away wall (dollhouse) with the front door (the living room's — the two-family's porch)
+    const L = room("living"), doorX = room(plan.door).cx + plan.doorDx;
     box(doorX - 0.62 - x0, 0.5, 0.12, trim, (x0 + doorX - 0.62) / 2, 0.25, D / 2);
     box(-x0 - doorX - 0.62, 0.5, 0.12, trim, (doorX + 0.62 - x0) / 2, 0.25, D / 2);
     rt.cols.push({ id: "f1", x0: x0 - 1, x1: doorX - 0.62, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true }, { id: "f2", x0: doorX + 0.62, x1: -x0 + 1, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true });
     const door = kit("Door"); door.position.set(doorX, 0, D / 2); rt.add(door);
     rt.spots.door = { x: doorX, z: D / 2 - 0.8, ry: Math.PI };
-    // windows: one on the back wall of every room (night outside → dark glass)
+    const tint = tinter(rt, T);         // (the type's recolours: the couch, the rug, the wood, the curtains)
+    // windows: on the back wall, as many as the type gives the room (night outside → dark glass)
     V.windows = [];
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
     for (const r of rooms) {
-        const wx = r.cx + (r.type === "kitchen" ? -1.6 : r.type === "living" ? 0.9 : 0);
-        const w = kit("Window"); w.position.set(wx, home.basement ? 2.15 : 1.55, -D / 2); if (home.basement) w.scale.set(1, 0.55, 1); rt.add(w);
-        if (night > 0.4) w.traverse(o => { if (o.isMesh && /Glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set("#1B2440"); o.material.opacity = 0.9; rt.own(o.material); } });
-        V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type });
+        windowsOf(T, r, WALL).forEach((wd, j) => {
+            const low = home.basement && plan.id !== "basement";
+            const wx = r.cx + wd.dx, wy = low ? 2.15 : wd.y, sy = low ? 0.55 : wd.sy;
+            const w = kit("Window"); if (tint) tint(w); w.position.set(wx, wy, -D / 2); if (sy !== 1 || wd.sx !== 1) w.scale.set(wd.sx, sy, 1); rt.add(w);
+            if (night > 0.4) w.traverse(o => { if (o.isMesh && /Glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set("#1B2440"); o.material.opacity = 0.9; rt.own(o.material); } });
+            V.windows.push({ x: wx, z: -D / 2 + 0.75, room: r.type, j });
+        });
     }
     // ── furniture (+ colliders: tall pieces block a resident's view; low ones only hide her while she crouches) ──
     // (nothing solid in a doorway / the strip inside the front door — interiors/clear.js; the owner: "a tv blocks some
     //  of the entrances")
     const zones = doorZones({ xs: rooms.slice(1).map(r => r.x0), doorX, D });
     V.clearZones = zones;
+    let curRoom = null;
     const put = (name, x, z, ry = 0, colW = 0, colD = 0, view = "") => {
         let hw = 0, hd = 0;
         if (colW) {
             const sw = Math.abs(Math.cos(ry)) > 0.5;
             hw = (sw ? colW : colD) / 2; hd = (sw ? colD : colW) / 2;
-            const f = fit(zones, x, z, hw, hd, roomLim(x, x0, W, n, D));
+            const f = fit(zones, x, z, hw, hd, limOf(x));
             if (!f) return null;
             if (f.moved) { V.moved = V.moved || []; V.moved.push(name); }
             x = f.x; z = f.z;
         }
-        const o = kit(name); o.position.set(x, 0, z); o.rotation.y = ry; rt.add(o);
+        // (a type can swap a kit piece for its own, same footprint: Bubbe's china cabinet)
+        const sw2 = T.swap && curRoom && T.swap[curRoom.type + ":" + name];
+        const o = (sw2 && swapPiece(sw2)) || kit(name);
+        if (sw2) o.traverse(m => { if (m.isMesh && m.geometry) rt.own(m.geometry); });
+        else if (tint) tint(o);
+        o.position.set(x, 0, z); o.rotation.y = ry; rt.add(o);
         o.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
         if (colW) rt.cols.push({ id: name, x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd, on: true, view });
-        (V.pieces || (V.pieces = [])).push({ name, o, x, z, ry });       // (✋ usables: features/usables via usables-house.js)
+        (V.pieces || (V.pieces = [])).push({ name: sw2 ? "Swap_" + sw2 : name, o, x, z, ry });       // (✋ usables: features/usables via usables-house.js)
         return o;
     };
-    const onWall = (name, x, y) => { const o = kit(name); o.position.set(x, y, -D / 2); rt.add(o); return o; };
+    const onWall = (name, x, y) => { if (T.bare && name === "Picture") return null; const o = kit(name); o.position.set(x, y, -D / 2); rt.add(o); return o; };
     const surf = {};
     for (const r of rooms) {
         const cx = r.cx, bz = -D / 2;
+        curRoom = r;
         if (r.type === "living") {
             put("Rug", cx - 0.8, 0.2);
             put("Couch", cx - 0.8, bz + 0.75, 0, 2.2, 0.9, "low");
@@ -311,6 +330,31 @@ function build(rt) {
             if (desk) surf.desk = { x: desk.position.x, z: desk.position.z, y: 0.72 };      // (where the desk really went)
         }
     }
+    curRoom = null;
+    // ── the type's own look: its clutter (ONE merged Kit) + a few solid pieces, fitted clear of the doorways, the windows,
+    //    the door strip and the furniture (types.js) ──
+    {
+        const keep = zones.concat(V.windows.map(w => ({ x0: w.x - 0.75, x1: w.x + 0.75, z0: -D / 2, z1: -D / 2 + 1.35 })));
+        const hits = (x, z, hw, hd) => rt.cols.some(c => c.on && x + hw > c.x0 + 0.05 && x - hw < c.x1 - 0.05 && z + hd > c.z0 + 0.05 && z - hd < c.z1 - 0.05);
+        const fitAt = (x, z, hw, hd) => {
+            const lim = limOf(x, 0.12);
+            for (let d = 0; d <= 2.0; d += 0.1) for (const [ax, az] of [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                if (d === 0 && (ax || az)) continue;
+                const px = x + ax * d, pz = z + az * d;
+                if (px - hw < lim.x0 || px + hw > lim.x1 || pz - hd < lim.z0 || pz + hd > lim.z1) continue;
+                const f = fit(keep, px, pz, hw, hd, lim);
+                if (f && !f.moved && !hits(px, pz, hw, hd)) return { x: px, z: pz };
+            }
+            return null;
+        };
+        const kk = dressHouse(T, { rooms, room, roomAt, D, wall: WALL, doorX, R, fitAt, put,
+            addCol: (id, a, b, c, d2, view) => rt.cols.push({ id: "t_" + id, x0: a, x1: b, z0: c, z1: d2, on: true, view }) });
+        // (the type's clutter is ONE merged mesh that spans the house — pipes along the ceiling, moulding wall to wall — so the
+        //  engine would size it as the room's shell and clip the lens to it; it's furniture: fade it, never stop at it)
+        if (kk) { const g = kk.build("HouseType"); g.traverse(o => { if (o.isMesh && o.geometry) { rt.own(o.geometry); o.userData.fadeOk = true; o.userData.wallLike = false; } }); rt.add(g); }
+        const snd = soundOf(T);
+        if (snd) rt.every(9, 17, () => { if (!rt.disposed) snd(); }, { gate: false, first: 4 });
+    }
     V.surf = surf;
     // ── the items to grab ──
     const where = { pan: surf.stove, seltzer: surf.counter || surf.table, chicken: surf.toybox || surf.couch, pillow: surf.couch || surf.bunk,
@@ -348,10 +392,10 @@ function build(rt) {
         label: () => cho === "notYet" ? "🍲 The cholent (it's not ready…)" : V.mode === "guest" ? "🍲 Have some cholent" : "🍲 Eat the cholent", enabled: () => !RUN.cholent.has(home.key), action: r2 => cholent(r2) });
     const sv = surf.fridge || surf.souvenir || surf.dsouvenir;
     if (sv) rt.hot({ id: "souvenir", x: sv.x, z: sv.z, r: 1.1, label: "🎁 Pocket a souvenir", enabled: () => !RUN.souvenir.has(home.key), action: r2 => souvenir(r2) });
-    for (const w of V.windows) rt.hot({ id: "win_" + w.room, x: w.x, z: w.z, r: 1.15, label: "🪟 Jump out the window", action: r2 => jumpOut(r2, w) });
+    for (const w of V.windows) rt.hot({ id: "win_" + w.room + (w.j ? w.j : ""), x: w.x, z: w.z, r: 1.15, label: "🪟 Jump out the window", action: r2 => jumpOut(r2, w) });
     rt.hot({ id: "door", x: doorX, z: D / 2 - 0.6, r: 1.3, label: "🚪 Walk out the front door", action: r2 => { V.exit = "door"; r2.leave(); } });
     // ── 🔐 the peek + the looks + (in about one house in five) the safe (safes.js) ──
-    if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
+    if (ctx.enabled("safes")) try { safesBuild(rt, V, { surf, rooms, D, W: 6.2, noise: r => makeNoise(rt, r) }); } catch (e) { console.error("[homes] safes", e); }
     // ── ✋ everything that looks usable is usable (usables-house.js: sit, open, switch, the TV…) ──
     if (ctx.enabled("usables")) try { houseUsables(rt, V, { D, doorX, noise: r => makeNoise(rt, r), distract: (sec, line) => distract(rt, sec, line) }); } catch (e) { console.error("[homes] usables", e); }
     // ── the residents ──
@@ -419,7 +463,7 @@ function build(rt) {
     try { if (ctx.party && ctx.party.active && ctx.party.presence) ctx.party.presence({ mode: "in", icon: "🏠", label: `in ${label}` }); } catch (e) { /* no party */ }
     // a warm lamp (the 3 a.m. kitchen: just the fridge light)
     const dim = sd.lights === "dim";
-    const lamp = new THREE.PointLight(dim ? "#9FB4FF" : "#FFE0B0", dim ? 1.6 : 5, dim ? 9 : 14, 1.6); lamp.position.set(dim ? (room("kitchen").cx + 1.5) : 0, 2.4, 0.5); rt.add(lamp);
+    const lamp = new THREE.PointLight(dim ? "#9FB4FF" : T.lamp.c, dim ? 1.6 : T.lamp.i, dim ? 9 : Math.max(14, total * 0.62), 1.6); lamp.position.set(dim ? (room("kitchen").cx + 1.5) : 0, 2.4, 0.5); rt.add(lamp);
     V.lamp = lamp;
     // the opening beat
     rt.timers.push({ once: true, t: 0.35, gate: false, fn: () => {
@@ -479,9 +523,36 @@ function setupTask(rt, V, task) {
             } }));
     }
 }
+// 🌍 THE SAME HOUSE FOR EVERYONE IN IT (ci/sharedhomes, golden rule 11): online or with friends, the house's chatter is
+// on the shared clock — every AMB.every s (ctx.mp.beat on the house's key) the slot's seeded dice pick the speaker and the
+// line, so every player in the house hears the same person say the same thing at the same moment (nothing sent). Offline:
+// the old random timer below.
+export const AMB = { every: 5.2 };
+function ambientBeat(rt, V, dt) {
+    const sd = V.scene && V.scene.def;
+    if (!sd || !sd.ambient || !ctx.mp || !ctx.mp.beat) return;
+    const n = ctx.mp.beat("hs:" + V.home.key, AMB.every);
+    V.ambShared = n != null;
+    if (n == null || n === V.ambN) return;
+    const first = V.ambN == null;
+    V.ambN = n;
+    if (first || ctx.dialogOpen || rt.leaving) { V.ambWhy = first ? "first" : "dialog"; return; }          // (walking in mid-slot: wait for the next one, like everyone)
+    const R = rngOf(hash(V.home.key + ":amb:" + n));
+    if (V.yard && (R() < 0.5 || !V.res.length)) { const L = sd.ambient.yard; if (L && L.length) rt.bubble(L[Math.floor(R() * L.length)], V.yard, 2.6); return; }
+    // (who CAN talk in this scene — the same list on every screen: the cast + the scene's lines; then the slot's pick —
+    //  if that one is busy on this screen, nobody: never a different person)
+    const able = V.res.filter(q => { const L = linesFor(sd.ambient, q.kind); return L && L.length; });
+    if (!able.length) { V.ambWhy = "no lines"; return; }
+    const r = able[Math.floor(R() * able.length)], lines = linesFor(sd.ambient, r.kind);
+    if (r.state !== "routine" || r.stun > 0 || (r.sleep && r.kind !== "zeidy") || r.mischief) { V.ambWhy = `busy ${r.kind} ${r.state}`; return; }
+    const line = dressLine(r, lines[Math.floor(R() * lines.length)]);
+    rt.bubble(line, r.p.obj, 2.6);
+    V.ambSaid = { n, who: r.id, line };          // (tests: what this screen's slot said)
+    if (sd.squeak && (r.kind === "boy" || r.kind === "girl")) { tone(1480, 0.35, "sawtooth", 0.035, 1700); tone(1210, 0.3, "sawtooth", 0.03, 980, 0.3); }
+}
 function ambient(rt) {
     const V = rt.data.V, sd = V.scene && V.scene.def;
-    if (!sd || !sd.ambient || ctx.dialogOpen) return;
+    if (!sd || !sd.ambient || ctx.dialogOpen || V.ambShared) return;
     if (V.yard && (Math.random() < 0.5 || !V.res.length)) { rt.bubble(pick(sd.ambient.yard), V.yard, 2.6); return; }
     const who = V.res.filter(r => r.state === "routine" && !(r.stun > 0) && !(r.sleep && r.kind !== "zeidy") && !r.mischief && linesFor(sd.ambient, r.kind));
     if (!who.length) return;
@@ -503,10 +574,10 @@ function treat(rt) {
     emit("homes:treat", { key: V.home.key, scene: sd && sd.id });
 }
 
-function checker() {
+function checker(a = "#E8E2D6", b = "#FFFFFF") {
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d");
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#E8E2D6" : "#FFFFFF"; g.fillRect(i * 32, j * 32, 32, 32); }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * 32, j * 32, 32, 32); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 5); t.colorSpace = THREE.SRGBColorSpace;
     return t;
 }
@@ -817,6 +888,7 @@ function tick(rt, dt) {
     if (V.rollCool > 0) V.rollCool -= dt;
     if ((P.roll || (P.camera && input.device === "keyboard")) && canRoll(rt, V)) startRoll(rt);
     rt.def.walkSpeed = V.dizzyT > 0 ? 0 : V.crouch ? 1.7 : 3.4;
+    try { ambientBeat(rt, V, dt); } catch (e) { console.error("[homes] ambient", e); }
     if (V.dizzyT > 0) { V.dizzyT -= dt; if (V.dizzyT <= 0) { rt.lock = false; if (V.luluStars) { V.luluStars.removeFromParent(); V.luluStars = null; } } }
     const frozen = ctx.dialogOpen || rt.leaving;
     const L = rt.lulu.obj.position;
@@ -884,8 +956,12 @@ function tick(rt, dt) {
                 r.cone.material.opacity = 0.16 + r.meter * 0.22;
             }
         }
-        const mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
-        drawIndicator(r.ind, mode, r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter);
+        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
+        let lvl = r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter;
+        // (a friend's screen drives this resident — sharedVisit.js: its alert shows here too, whoever it's alert to)
+        if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
+        else if (r.following && r.fRank === 1 && !mode) { mode = "?"; lvl = Math.max(lvl, r.fMeter || 0.5); }
+        drawIndicator(r.ind, mode, lvl);
         placeInd(r);
         if (!r.friendly && V.mode !== "guest") maxM = Math.max(maxM, r.meter);
         if (r.state === "alarm") anySpot = true;

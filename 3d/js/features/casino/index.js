@@ -30,10 +30,14 @@ import { pick } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { ID, NAME, FULL, MACHINES, LINES, CAST } from "./data.js";
 import { place, doorAt, chase, buildingDebug } from "./building.js";
-import { roomV, BANKS, CAGE, TABLES, BJ_TABLE, CASINO_DEF } from "./room.js";
+import { roomV, BANKS, CAGE, BJ_TABLE, CRAPS_TABLE, ROUL_TABLE, HE_TABLE, CASINO_DEF } from "./room.js";
+import { playHoldem, heDebug } from "./holdem.js";
+import { rouletteBuild, rouletteTick, rouletteDispose, playRoulette, publicWire as roulWire, roulDebug } from "./roulette.js";
 import { playSlots, slotsDebug } from "./slots.js";
 import { playBlackjack, bjDebug } from "./blackjack.js";
+import { playCraps, crapsDebug } from "./craps.js";
 import { hostStart, hostAfterBet, hostTalk, hostLabel, rewardsLine, hostDebug } from "./host.js";
+import { floorBuild, floorTick, floorDispose, floorDebug } from "./floor.js";
 import { S, V, BOOT, visitStart, visitEnd, purseDebug } from "./purse.js";
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
@@ -44,7 +48,7 @@ const C = { outAt: null, outT: 0, pinned: false, said: 0, boot: false };
 // ── the building: kept on the landside while it's built (~once a second, like the terminal's shop sign) ──
 function tick() { place(!dina(), !ctx.adult); }
 setInterval(() => { try { tick(); } catch (e) { /* the airport's own business */ } }, 800);
-hook("hud", () => { try { chase(ctx.time); } catch (e) { /* */ } });      // (the marquee's bulbs chase)
+hook("hud", dt => { try { chase(ctx.time, dt || 1 / 30); } catch (e) { /* */ } });      // (the marquee's bulbs chase)
 
 // ── the door ──
 function doorFrame() {
@@ -102,6 +106,15 @@ async function cage(rt) {
     }
     rt.bubble(S.bet > 0 && Math.random() < 0.5 ? rewardsLine() : pick(LINES.cage), p.p.obj, 3.4);
 }
+async function wheel(rt) {
+    if (!open()) return;
+    await playRoulette(rt);
+}
+async function dice(rt) {
+    if (!open()) return;
+    if (!C.crHello) { C.crHello = true; rt.bubble(pick(LINES.craps.hello), rt.byId.stick.p.obj, 3.4); }
+    await playCraps(rt);
+}
 async function table(rt) {
     if (!open()) return;
     if (!C.bjHello) { C.bjHello = true; rt.bubble(pick(LINES.bj.hello), rt.byId.dealer.p.obj, 3.4); }
@@ -123,7 +136,9 @@ roomV.build = rt => {
     rt.hot({ id: "cage", x: CAGE.x + 1.3, z: CAGE.z, r: 1.4, who: "cage", label: () => "💵 The cage", action: r => cage(r) });
     rt.hot({ id: "host", x: 3.6, z: 4.0, r: 1.2, who: "host", label: () => hostLabel(), action: r => hostTalk(r) });
     rt.hot({ id: "blackjack", x: BJ_TABLE.x, z: BJ_TABLE.z + 1.25, r: 1.4, who: "dealer", label: () => "🃏 Play blackjack", action: r => table(r), enabled: () => open() });
-    rt.hot({ id: "tables", x: (TABLES.x0 + TABLES.x1) / 2, z: TABLES.z1 + 1.0, r: 2.0, label: () => "🎡 The other tables", action: r => r.bubble(LINES.host[1], r.byId.host.p.obj, 3.2) });
+    rt.hot({ id: "craps", x: CRAPS_TABLE.x, z: CRAPS_TABLE.z + 1.35, r: 1.4, who: "stick", label: () => "🎲 Play craps", action: r => dice(r), enabled: () => open() });
+    rt.hot({ id: "holdem", x: HE_TABLE.x, z: HE_TABLE.z + 1.3, r: 1.4, who: "dealer2", label: () => "🂡 Play hold'em", action: async r => { if (open()) await playHoldem(r); }, enabled: () => open() });
+    rt.hot({ id: "roulette", x: ROUL_TABLE.x + 0.3, z: ROUL_TABLE.z + 1.3, r: 1.4, who: "croupier", label: () => "🎡 Play roulette", action: r => wheel(r), enabled: () => open() });
     rt.hot({ id: "buffet", x: 8.8, z: -6, r: 1.4, label: () => "🍽️ The buffet", action: r => r.bubble(LINES.buffet, r.lulu.obj, 3) });
     // (the cast's lines: on the room's shared clock — everyone in the casino hears the same one)
     rt.every(16, 30, r => { if (!r.disposed) r.bubble(pick(LINES.feder), r.byId.feder.p.obj, 3.2); }, { first: 8 });
@@ -131,8 +146,11 @@ roomV.build = rt => {
     rt.every(28, 50, r => { if (!r.disposed) r.bubble(pick(LINES.guard), r.byId.guard.p.obj, 3.0); }, { first: 24 });
     rt.every(30, 55, r => { if (!r.disposed) r.bubble(pick(LINES.host), r.byId.host.p.obj, 3.0); }, { first: 36 });
     hostStart(rt);
+    floorBuild(rt);
+    rouletteBuild(rt, ROUL_TABLE);
 };
-roomV.dispose = () => { visitEnd(); emit("casino:leave", {}); };
+roomV.dispose = () => { visitEnd(); floorDispose(); rouletteDispose(); emit("casino:leave", {}); };
+roomV.tick = (rt, dt) => { try { floorTick(rt, dt); rouletteTick(rt, dt); } catch (e) { console.error("[casino] floor", e); } };
 // 🤵 Lenny watches the bets (a new tier, a big night → he waves her over — host.js)
 on("casino:bet", e => { try { if (roomV.rt && !roomV.rt.disposed) hostAfterBet(roomV.rt, (e && e.bet) || 0); } catch (err) { console.error("[casino] host", err); } });
 
@@ -149,7 +167,9 @@ on("mp:event", e => {
 
 ctx.casino = {
     enter: enterCasino,
+    /** 🎡 for the online update (multiplayer › me.cr): [joined, the spin she has a roulette bet on | −1] — in the casino only. */
+    publicWire: () => roulWire(),
     get inside() { return !!(V.inside && roomV.rt && !roomV.rt.disposed); },
     get open() { return open(); },
-    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, host: hostDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
+    debug: { C, S, V, BOOT, building: buildingDebug, slots: slotsDebug, bj: bjDebug, craps: crapsDebug, host: hostDebug, floor: floorDebug, roul: roulDebug, he: heDebug, purse: purseDebug, def: CASINO_DEF, doorFrame, doorAt, tick, MACHINES, FULL },
 };

@@ -750,6 +750,7 @@ const MAX_D = { flat: 140, solid: 300, glow: 230, lit: 230, glass: 110, far: 700
 // (a town STANDING by the road, seen from outside it — the ramp, the highway: its edge rows of woods / parked cars carry
 //  further, so it reads as a town ahead; its own outer blocks still hide what's behind them)
 const MAX_D_OUT = { flat: 240, solid: 380, glow: 260, lit: 260, glass: 110, far: 700, farglow: 700, door: 380 };
+const FRONTS_D = 110;
 const SAMPLES = [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
 /** A cluster's sample points (local): its cell's corners / edges / centre, PLUS every street point inside it (the kerbs,
  *  the parking lanes, the centre line, every 10 m) — what a cluster shows lines the streets, and a cell's own 9 points can
@@ -780,7 +781,10 @@ function cullClusters(T, outside = false) {
         if (!c) continue;
         const nx = Math.max(c.x0, Math.min(c.x1, cam.x)), nz = Math.max(c.z0, Math.min(c.z1, cam.z));
         const d = Math.hypot(nx - cam.x, nz - cam.z);
-        let vis = d <= (MD[m.userData.townLook] || 250);
+        // (the house fronts' dressing — shutters, planters, porch chairs: features/town/housefronts.js — only on HIGH and
+        //  only near: the phone tiers keep their triangle budget, and get the fronts' free colour tints only)
+        const look = m.userData.townLook;
+        let vis = look === "fronts" ? !!(ctx.gfx && ctx.gfx.tier === "high") && d <= FRONTS_D : d <= (MD[look] || 250);
         if (vis && d > 24) {
             vis = false;
             for (const [px, pz] of samplesOf(m, T)) if (!sightBlocked(cam.x, cam.z, px, pz) && !(outside && S.att && hiddenByTown(toWorld(px, pz, _sw).x, _sw.z))) { vis = true; break; }

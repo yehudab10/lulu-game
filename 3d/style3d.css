@@ -854,3 +854,50 @@ body.tv .home-tiles[data-n="2"] .tile { min-height: 84px; }
 img, a, canvas, svg { -webkit-user-drag: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* (iOS zooms the page into any text field under 16 px: every field is ≥ 16 px — scripts/tests3d/nozoom.js checks) */
+
+/* ── drawn icons in the HUD (ci/icons — the look: 3d/docs/ui-style.md; the set: js/core/icons.js) ─────────────── */
+#hearts { letter-spacing: 0; gap: 2px; padding: 5px 10px; }
+#hearts .ic { width: 24px; height: 24px; vertical-align: middle; }
+#hearts .hrt { transform-origin: 50% 60%; }
+#hearts .hrt.empty .ic { opacity: .75; }
+#hearts .hrt.pop { animation: icPop .34s cubic-bezier(.2, .8, .2, 1.35); }
+#hearts .hrt.breaking { animation: icBreak .52s ease-out forwards; }
+.hud-tl .coin.ie { width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
+.pill .hud-coin { width: 24px; height: 24px; }
+.pill .hud-score { width: 20px; height: 20px; }
+#coins, #score { font-variant-numeric: tabular-nums; }
+.pill.bump { animation: pillBump .34s cubic-bezier(.2, .8, .2, 1.3); }
+.pill.spend { animation: pillSpend .5s ease-out; }
+@keyframes icPop { 0% { transform: scale(.2); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes icBreak { 0% { transform: scale(1.3); } 25% { transform: scale(1.15) rotate(-14deg); } 50% { transform: rotate(12deg); }
+    75% { transform: rotate(-6deg); } 100% { transform: translateY(2px) scale(.92); opacity: .6; } }
+@keyframes pillBump { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes pillSpend { 0%, 100% { background: var(--glass); } 30% { background: #ffd6d6; color: #c62828; } }
+.round-btn .ic { width: 26px; height: 26px; vertical-align: middle; }
+#pauseBtn .ic { width: 18px; height: 18px; color: var(--ink); }
+#phoneBtn .ic { width: 30px; height: 30px; }
+.round-btn { transition: transform .12s cubic-bezier(.2, .8, .2, 1); }
+.round-btn:active { transform: scale(.88); }
+.prompt .ic { width: 1.3em; height: 1.3em; vertical-align: -0.3em; }
+.prompt .ie + .ie { margin-left: 2px; }
+.prompt.in { animation: promptIn .16s cubic-bezier(.2, .8, .2, 1); }
+@keyframes promptIn { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.toast .ic, #banner .ic, .hud-slot .ic, #objLine .ic, #padHint .ic { width: 1.2em; height: 1.2em; }
+.law-wanted .stars .ic { width: 1em; height: 1em; vertical-align: -0.12em; }
+.law-wanted .stars b.off .ic { --ic-a: #fff; opacity: .4; }
+.tbtn .ic { width: 1.2em; height: 1.2em; }
+/* dark surfaces (the prompt, toasts, the touch buttons, hints): a white "sticker" outline so a dark shape never sinks in */
+.prompt, .toast, .tbtn, #padHint, .hud-hint, .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
+body.tv #hearts .ic { width: 34px; height: 34px; } body.tv .pill .hud-coin { width: 32px; height: 32px; }
+body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) { #hearts .hrt, .pill.bump, .pill.spend, .prompt.in { animation: none !important; } }
+.glyph { --ic-line: #2b1b2e; }
+.glyph .ic { width: 1em; height: 1em; vertical-align: -0.14em; }
+.tile.hero .t-ic .ic { --ic-a: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
+.btn .ic { width: 1.25em; height: 1.25em; vertical-align: -0.26em; }
+/* a press squashes, and springs back */
+.btn { transition: transform .14s cubic-bezier(.2, .8, .2, 1.5); }
+.btn:active { transform: translateY(3px) scale(.96); transition-duration: .06s; }
+.btn .ie .ic, .tile .t-ic .ic { transition: transform .16s cubic-bezier(.2, .8, .2, 1.4); }
+.btn.focus .ie .ic, .tile.focus .t-ic .ic { transform: scale(1.12) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn .ie .ic { transition: none; } .btn.focus .ie .ic { transform: none; } }

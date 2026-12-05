@@ -11,6 +11,8 @@
 import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
+import { ctx } from "./ctx.js";
+import { IDLES, IDLE, LIVE as IDLE_LIVE, nextIdle, idleFar, h01 } from "./idles.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -84,11 +86,20 @@ export const GESTURES = {
     dizzy: { dur: 1.8, beat: 0, fn(k, t, g) { g.sway = Math.sin(t * 6.5) * 0.24; g.lean = Math.cos(t * 5) * 0.1; g.armR = -0.5 + Math.sin(t * 7) * 0.3; g.armL = -0.5 - Math.sin(t * 7) * 0.3; g.armRz = -0.55; g.armLz = 0.55; } },
     thanks: { dur: 0.9, beat: 0, fn(k, t, g) { g.armR = g.armL = -1.35; g.armRz = 0.3; g.armLz = -0.3; g.lean = 0.12 * Math.sin(k * Math.PI); } },
 };
+const _wv = new THREE.Vector3();
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
+// Every person alive, weakly (core/portrait.js finds the one who's speaking in a dialogue — ci/icons). No cost per frame.
+const LIVE = [];
+export function livePeople() {
+    const out = [];
+    for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
+    return out;
+}
 export class Person {
     constructor(obj) {
         this.obj = obj;
+        if (typeof WeakRef === "function") { LIVE.push(new WeakRef(this)); if (LIVE.length > 600) livePeople(); }
         this.limbs = {};
         for (const p of PARTS) {
             const n = findNodes(obj, p)[0];
@@ -98,7 +109,36 @@ export class Person {
         this.t = Math.random() * 10;
         this.waveT = 0;
         this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
+        // 🎞️ the idle layer (core/idles.js): seed + role pick the clips, so two people side by side never move in step
+        this.idleSeed = "p" + Math.floor(Math.random() * 1e9);
+        this.idleRole = null;          // ROLES key ("clerk", "guard", "wait", "seat", "study", "parent", "fan", "listen")
+        this.idleOn = true;        // false = stands still (a statue, a puppet)
+        this.idleA = null;         // the idle clip playing: { name, fn, t, dur }
+        this.idleWait = 1 + Math.random() * 5;
+        this.gaze = null;          // { x, z, t } — head + shoulders toward a point (parent space)
+        this.lookTurn = 0;
+        this.idleLodT = Math.random() * 0.4; this.idleNear = true;
+        this.idleSit = false; this.seenAt = 0; this.inLive = false;
     }
+
+    /** Turn head + shoulders toward (x, z) for `secs` (parent space; `world` = a world point). */
+    lookAt(x, z, secs = 2, world = false) {
+        if (world && this.obj.parent) { _v.set(x, 0, z); this.obj.parent.worldToLocal(_v); x = _v.x; z = _v.z; }
+        if (!this.gaze) this.gaze = { x, z, t: secs };
+        else { this.gaze.x = x; this.gaze.z = z; this.gaze.t = secs; }
+    }
+    /** A short look toward (x, z) — only when it isn't already looking somewhere. */
+    glance(x, z, secs = 1.5) { if (!this.gaze || this.gaze.t <= 0) this.lookAt(x, z, secs); }
+    /** Start an idle clip now (core/idles.js IDLES) → false if there's no such clip. */
+    idleClip(name) {
+        const I = IDLES[name];
+        if (!I) return false;
+        this.idleA = { name, fn: I.fn, t: 0, dur: I.dur };
+        IDLE.stats.clips++;
+        return true;
+    }
+    /** Where it stands in the world (a shared vector — copy it if you keep it). */
+    worldXZ() { this.obj.getWorldPosition(_wv); return _wv; }
 
     /** Play a one-shot gesture on top of whatever she's doing (GESTURES above) → false if there's no such gesture.
      *  `dur` overrides its length (a longer daze). A new one replaces the one that's playing. */
@@ -146,8 +186,70 @@ export class Person {
             const up = opts.air > 0;
             legL = -0.95; legR = 0.35; armL = armR = up ? -2.5 : -1.6; armLz = up ? 0.3 : 0.9; armRz = -armLz;
         }
-        // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
+        // 🎞️ the idle layer (core/idles.js): standing / sitting with nothing else asked of it → weight shift, a slow look
+        //    around, hands that talk, an idle clip every few seconds, a turn toward whatever it's looking at
         let lean = 0, sway = 0, turn = 0;
+        const now = performance.now();
+        if (!this.inLive || now - this.seenAt > 500) {
+            this.seenAt = now;
+            if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
+        }
+        const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie;
+        this.idleSit = !!opts.sit;
+        if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
+            if ((this.idleLodT -= dt) <= 0) {
+                this.idleLodT = 0.4 + Math.random() * 0.2;
+                const cam = ctx.view && ctx.view.camera || ctx.camera;
+                if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.idleNear = _wv.distanceToSquared(cam.position) < f * f; }
+            }
+            if (this.idleNear) {
+                const ph = this.phase, sit = this.idleSit;
+                // weight from foot to foot + a slow drift of the shoulders
+                const wsh = Math.sin(this.t * 0.83 + ph);
+                sway += wsh * (sit ? 0.012 : 0.03);
+                turn += Math.sin(this.t * 0.37 + ph * 2) * 0.05;
+                if (!sit) { legL += wsh * 0.035; legR -= wsh * 0.035; }
+                armR += Math.sin(this.t * 1.07 + ph) * 0.04; armL += Math.sin(this.t * 0.93 + ph * 3) * 0.04;
+                if (opts.talk && !sit) {
+                    // hands that talk
+                    const a = Math.sin(this.t * 3.3 + ph), b = Math.sin(this.t * 2.1 + ph * 2);
+                    armR = -0.55 + a * 0.3; armRz = -0.08 + b * 0.22; armL = -0.35 - b * 0.22; armLz = 0.1 - a * 0.12;
+                }
+                // an idle clip every few seconds (not while talking or gesturing)
+                if (!this.action && !opts.talk) {
+                    if (!this.idleA && (this.idleWait -= dt) <= 0) this.idleClip(nextIdle(this, sit));
+                    const A = this.idleA;
+                    if (A) {
+                        A.t += dt;
+                        const k = A.t / A.dur;
+                        if (k >= 1) { this.idleA = null; this.idleWait = 2.5 + h01(this.idleSeed + ":w" + (this.idleN || 0)) * 6; }
+                        else {
+                            const w = Math.min(1, k / 0.12, (1 - k) / 0.16), g = _g;
+                            g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+                            A.fn(k, this.t, g);
+                            if (g.armR != null) armR += (g.armR - armR) * w;
+                            if (g.armL != null) armL += (g.armL - armL) * w;
+                            if (g.armRz != null) armRz += (g.armRz - armRz) * w;
+                            if (g.armLz != null) armLz += (g.armLz - armLz) * w;
+                            lean += g.lean * w; sway += g.sway * w; turn += g.turn * w;
+                        }
+                    }
+                }
+            }
+            // head + shoulders toward what it's looking at (Lulu walking by, a honk, the one talking)
+            let want = 0;
+            const LK = this.gaze;
+            if (LK && LK.t > 0) {
+                LK.t -= dt;
+                let d = Math.atan2(LK.x - this.obj.position.x, LK.z - this.obj.position.z) - this.obj.rotation.y;
+                while (d > Math.PI) d -= Math.PI * 2;
+                while (d < -Math.PI) d += Math.PI * 2;
+                if (Math.abs(d) < 2.4) want = Math.max(-0.7, Math.min(0.7, d));
+            }
+            this.lookTurn += (want - this.lookTurn) * Math.min(1, dt * 5);
+            turn += this.lookTurn;
+        } else if (this.lookTurn) { this.lookTurn *= Math.max(0, 1 - dt * 6); if (Math.abs(this.lookTurn) < 1e-3) this.lookTurn = 0; turn += this.lookTurn; }
+        // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
         if (this.action) {
             const a = this.action;
             a.t += dt;
@@ -161,7 +263,7 @@ export class Person {
                 if (g.armL != null) armL += (g.armL - armL) * w;
                 if (g.armRz != null) armRz += (g.armRz - armRz) * w;
                 if (g.armLz != null) armLz += (g.armLz - armLz) * w;
-                lean = g.lean * w; sway = g.sway * w; turn = g.turn * w;
+                lean = lean * (1 - w) + g.lean * w; sway = sway * (1 - w) + g.sway * w; turn = turn * (1 - w) + g.turn * w;
             }
         }
         rot(L.Leg_L, legL); rot(L.Leg_R, legR);
@@ -219,14 +321,18 @@ let factory = null;
 export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
-export function spawnPerson(key, { colors = null, scale = 1, outfit } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) return p; }
+export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null } = {}) {
+    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
+    obj.userData.personKey = key;
     if (dresser && outfit !== false && key.startsWith("luluPerson") && !(colors && colors.Top)) {
         try { dresser(obj, outfit); } catch (e) { console.error("[people] dress", e); }
     }
     shadowBatch(obj);          // (MEDIUM / HIGH: its parts cast in the people's one shadow draw — lod.js)
-    return new Person(obj);
+    const p = new Person(obj);
+    if (role) p.idleRole = role;
+    if (key.startsWith("luluPerson")) p.idleOn = false;        // (a Lulu — hers or a friend's — is driven by a player)
+    return p;
 }

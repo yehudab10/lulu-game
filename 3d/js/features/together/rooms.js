@@ -45,6 +45,7 @@ export const SHARED = {
     clothesShop: () => (ctx.clothes && ctx.clothes.shopNow ? ctx.clothes.shopNow() : null),   // 👗 features/clothes: one per town (+ JFK's luxury house)
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
     casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
+    hotelLobby: () => "jfk", hotelPlane: () => "jfk",                                    // 🛎️ features/hotel: the TKA Hotel's lobby (one hotel, by JFK)
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)
 setShareInst(id => { const f = SHARED[id]; if (!f) return null; try { const v = f(); return v == null ? null : String(v); } catch (e) { return null; } });
@@ -278,8 +279,9 @@ export function friendIn(id, inst) {
 // ── 🌍 ONE ROOM FOR EVERYONE (ci/sharedrooms): what one player does to a person in a public room, the others in it see ──
 // She talks to / is served by someone (the engine's interiors:served, a hotspot with a person): ONE room event ("rx": room,
 // instance, who) — ≤ 1 every 2 s. Everyone else in the same room sees that person turn to her (the nearest player drawn to
-// them) and talk for a few seconds, with a "💬". The dialogue, the choice and the coins stay hers.
+// them) and talk for a few seconds, with a small "• • •" speech bubble. The dialogue, the choice and the coins stay hers.
 const RX = { sentAt: 0, sent: 0, got: 0 };
+export const TALK_MARK = "• • •";
 on("interiors:served", ({ rt, who } = {}) => {
     const R = roomNow();
     if (!R || R.rt !== rt || R.id === "home" || !who || !ctx.mp || !ctx.mp.event || !ctx.mp.connected) return;
@@ -298,7 +300,8 @@ on("mp:event", e => {
     let at = null, bd = 9;
     for (const m of M.mates.values()) { const o = m.person && m.person.obj; if (!o || !o.visible) continue; const d = Math.hypot(o.position.x - q.p.obj.position.x, o.position.z - q.p.obj.position.z); if (d < bd) { bd = d; at = o; } }
     q.rxT = 3; q.rxAt = at; RX.got++;
-    if (R.rt.bubble) R.rt.bubble("💬", q.p.obj, 1.6, { hideOff: true, size: 0.6 });     // (over their head, or hidden while they're off screen)
+    // (golden rule 12: drawn, not an emoji — the room's own speech bubble with three dots, the "they're talking" mark)
+    if (R.rt.bubble) R.rt.bubble(TALK_MARK, q.p.obj, 1.6, { hideOff: true, size: 0.5 });     // (over their head, or hidden while they're off screen)
 });
 export const rxDebug = RX;
 /** My own emote inside a shared room (party/emotes.js asks): her phrase bubble · her pose on top of the room's. */

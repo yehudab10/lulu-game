@@ -21,9 +21,15 @@ const hotelOK = () => !!(ctx.hotel && typeof ctx.hotel.comp === "function");
 const hotelName = () => (ctx.hotel && ctx.hotel.name) || "the hotel next door";
 
 /** A line of his that waits until she's out of a game card (never over the card — the calm budget). */
-function sayFree(rt, text, secs = 3.6, tries = 0) {
+/** Lenny shows it instead of saying it (no stage directions in bubbles): a wave / a clap / a nod for a beat. */
+function act(rt, pose) {
+    const h = rt && rt.byId && rt.byId.host; if (!h || rt.disposed) return;
+    h.pose = pose; rt.timers.push({ once: true, t: 1.6, gate: false, fn: () => { h.pose = {}; } });
+}
+function sayFree(rt, text, secs = 3.6, tries = 0, pose = null) {
     if (!rt || rt.disposed || !rt.byId.host) return;
-    if ((rt.mode || ctx.dialogOpen) && tries < 240) { rt.timers.push({ once: true, t: 0.5, gate: false, fn: () => sayFree(rt, text, secs, tries + 1) }); return; }
+    if ((rt.mode || ctx.dialogOpen) && tries < 240) { rt.timers.push({ once: true, t: 0.5, gate: false, fn: () => sayFree(rt, text, secs, tries + 1, pose) }); return; }
+    if (pose) act(rt, pose);
     rt.bubble(text, rt.byId.host.p.obj, secs);
 }
 /** The visit starts (room.js build): his hello — by name once she's a regular. */
@@ -43,12 +49,12 @@ export function hostAfterBet(rt, bet) {
     if (k > (S.tier || 0)) {
         S.tier = k; saveNow();
         emit("casino:tier", { tier: k, name: tierName(k) });
-        sayFree(rt, LINES.host2.tierUp(herName(), tierName(k)), 4);
+        sayFree(rt, LINES.host2.tierUp(herName(), tierName(k)), 4, 0, { clap: true });
         return;
     }
     if (!HV.wave && k >= HOST.inviteTier && HV.night >= HOST.inviteNight && dayN() - (S.invited || -99) >= HOST.inviteDays) {
         HV.wave = true;
-        sayFree(rt, LINES.host2.psst(herName()), 3.4);
+        sayFree(rt, LINES.host2.psst(herName()), 3.4, 0, { point: true });
     }
 }
 /** ✋ Lenny: the offer (if he waved), else his card talk. */
@@ -77,6 +83,7 @@ export async function hostTalk(rt) {
     if (!hotelOK()) { S.promise = true; saveNow(); rt.bubble(LINES.host2.soon(n), h.p.obj, 3.4); return; }      // (the hotel went away mid-chat)
     try { ctx.hotel.comp({ nights, suite, from: "casino" }); } catch (e) { console.error("[casino] hotel comp", e); return; }
     emit("casino:comp", { nights, suite });
+    act(rt, { point: true });
     rt.bubble(LINES.host2.yes, h.p.obj, 3.4);
 }
 /** The cage's 💳 line: her tier + what she's played. */
