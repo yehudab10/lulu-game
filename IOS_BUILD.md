@@ -434,6 +434,10 @@ message thread AND keep a copy in the App Review Information notes.
 - **App Privacy** (needs Account Holder/Admin): the full item-by-item answers
   are in `STORE_LISTING.md` › App Privacy (tracking = YES while AdMob ships).
 - **Age rating**: item-by-item answers for 2.0 in `STORE_LISTING.md` › Age rating.
+- **The 18+ switch (the casino, roadmap 48)**: the app keeps the casino CLOSED (`ADULT_APP = false` in
+  `3d/js/core/ctx.js` — "closed for renovations", no bets) so its rating stays what Apple reviewed. Turning it on is an
+  App Store release, never an over-the-air change: Simulated Gambling → Frequent (18+), `ADULT_APP = true` and
+  `"ota"."minNative"` raised in the same commit — the steps are in `STORE_LISTING.md` › 5b.
 - **Multiplayer**: no accounts, no free-text chat, curated names only, no UGC —
   nothing extra to declare.
 

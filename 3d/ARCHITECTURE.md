@@ -30,6 +30,8 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/features/seasons/                      🕎 the world follows the real Hebrew calendar: menorahs in the windows, the Purim parade, sukkahs, …
   js/features/onegame/                      🎮 one game, not a menu of modes: the 🧳 road trip / 🅿️ booth / Dina / Friday rush entered from the world, 🏠 home()
   js/features/airport/                      ✈️ the JFK exit (stage 1: its own interchange, the kerb loop, parking, the terminal outside, the tower, the runway fence + joke, planes overhead; polish: chase routes, kerb collisions, kerb security, a lighter LOW; ON since ci/exits2; ?airport=0 turns it off)
+  js/features/casino/                       🎰 Resorts Whirled by JFK (roadmap 48): a walk-in casino on the airport's lot — slots with real bets (a real house edge, no daily cap), behind the 18+ switch ctx.adult (core/ctx.js; off in the iPhone app)
+  js/features/lottery/                      🎟️ the Tri-State Mazel Lottery: lotto machines by the makolets + Gas & Gossip — scratch-offs you really scratch, the nightly Kvetch 5 (📱 watch it), big wins at City Hall; behind ctx.adult
   js/features/cityhall/                     🏛️ city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office), the mayors + their ribbon cuttings
   js/spatial.js                             positional 3D audio (A.spatial): pooled panner voices, listener on the camera
   js/features/feel/                         sound kinds + passing whooshes + muffled music on foot; damage on Lulu's car
@@ -535,7 +537,7 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   chavrusas + vaper, city hall's ding, the bank guard's snore, the school's bell rush, the beach gull. What one player does to
   a person (a hotspot with `who`) → the engine's `interiors:served` → together/rooms.js sends ONE room event `rx` {room,
   instance, who} (≤ 1 / 2 s) → everyone else in that room sees that person turn to her (the player drawn nearest) and talk,
-  with a 💬; the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
+  with a small drawn "• • •" speech bubble over them (hidden while they're off her screen; never on the HUD); the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
   homes/sharedVisit.js shares residents among friends. Test `sharedrooms`. JFK's planes overhead run on
   the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
   (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
@@ -1098,6 +1100,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings and the protests are local + cosmetic (each screen its own, nothing pays). Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew (the corruption story) are SOLO (not in a party). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
 | lanes 🎳 | **shared room + shared games**, personal fees / rewards | One alley (`SHARED.lanes` = `"midwood"`). The games ride in the group state (`d.x.bw`: each player's OWN balls + the owner's roster) — every screen plays the same balls on the same lane; join = an ✋ invitation at that lane, never a pull. The fee, the knish, the shirt, the best score are each player's own. |
+| casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off |
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -1155,6 +1158,10 @@ and keep working sensibly when another feature is missing.
 | `ctx.shops` | shops | `guide(back)` (the 🛍️ Where to shop card) · `places()` (rows: id, name, sells, where) · `dest()` / `setDest(id)` (the marked place: `dealer`, `garage`, …) · `openLot(skin)` · `openGarage()` · `debug { dealer, garage, guide, card }`. Buying anywhere: `garage/buy.js` (`buy(kind, id)`, `buyCar`, `buyItem`, `buyHorn`, `buyDecor`, `equipSkin`, `owns`, `countOf`, `priceOf`). Foot helpers it added: `ctx.foot.parkedCar` ({x, z, h, drivable} of her parked car), `ctx.foot.repaintCar()` |
 | `ctx.clothes` | clothes | `current()` (what she wears: `{ top, skirt, tights, shoes, outer, acc }` piece ids) · `owns(id)` · `owned` · `wear(outfit, why)` (ONLY from a closet / a fitting room) · `dress(obj, outfit)` (dress any Lulu model) · `encode` / `decode` (the compact form for other players) · `pieces` / `slots` / `shops` · `enterShop()` / `enterAs(id, {exit})` · `shopNow()` · `placeCloset(rt, opts)` · `outfitOf(partyPlayer)` (a friend's, from `d.x.ot`) |
 | `ctx.lanes` | lanes | `enter({exit}?)` (through the Avenue M door, or straight in) · `game()` (her game: `{lane, gid, frames, owner, roster, balls}` \| null) · `best` · `debug.{S, G, V, LG.force.{trophy, when}, play.{startGame, joinGame, bowl, myTurn, fromSwipe, atLane, endGame}, order, peersHere, freeLane, joinable}` — 🎳 East Midwood Lanes (`features/lanes/`). Events `lanes:start` {lane, frames, vs} · `lanes:join` · `lanes:ball` {lane, down, gutter, frame} · `lanes:over` {total, best, first200} · `lanes:trophy` · `lanes:knish` · `lanes:end`; stats `lanesGames`, `lanesStrikes`, `lanes200`, `lanesTrophy` |
+| `ctx.adult` | core (`core/ctx.js`) | a boolean: the 🔞 18+ switch (roadmap 48 (c)). ON on the web, OFF in the iPhone app (`ADULT_APP = false`) until the owner approves an 18+ App Store build; `?adult=0` turns it off anywhere. Everything with a bet in it checks it (+ Dina's mode). Off → the casino stands "closed for renovations", no 📍 pin, no What's-new note (`adult: true` notes are hidden) |
+| `ctx.casino` | casino | `enter()` (→ false when closed / Dina) · `inside` · `open` (the switch on + not Dina) · `debug.{S, V, BOOT, building, slots.{SL, doSpin}, purse, doorAt, tick}` — 🎰 Resorts Whirled (`features/casino/`). Events `casino:enter` · `casino:leave` · `casino:sit` {machine} · `casino:bet` {game, bet, win} · `casino:jackpot` {machine, win} · `casino:warn`; stats `casinoBets`, `casinoWins` |
+| `ctx.lottery` | lottery | `open` (on sale: the 18+ switch on, not Dina, not Shabbos / Yom Tov) · `buy(game)` (→ the ticket, or {why}) · `tickets()` · `bigWaiting()` · `claimBig()` · `drawNumbers(day)` · `debug`. Events `lottery:open` {at} · `lottery:buy` {game, price} · `lottery:settle` {game, win, st} · `lottery:claim` {sum, fee}; stats `lottoTickets`, `lottoWins` |
+| `ctx.perks` | perks | ✨ **places + property with a real use** (ci/perks; `3d/docs/next/ci-perks.md`). Timed BOOSTS as data (`features/perks/data.js` › `BOOSTS`, real minutes, saved): 😴 `rested` (driving's `damage` veto at priority −20: the next crash costs no heart, then it's used) · 🍽️ `fed` (a heart back every 60 s, ≤ 2) · ☕ `coffee` (foot `bounds.fast`, ×1.15, all FAST capped ×1.25) · 😎 `charm` (garage/buy.js `pay` asks `discount(price)`: 10 %, ≤ 150 a Charm) · 🕶️ `lowkey` (law's `copLook` ×0.6). `give(id, { mins, from, quiet })` (tops up, never shortens) · `has(id)` · `list()` · `clear(id)` · `once(key, peek)` (a real day) · `stay({ place, tier, nights, startAt })` (the hotel: rested by tier + breakfast; `inStay(place)`) · `room(rt, { bed, stash, meal })` (✋ in any room) · `hideout()` (law's clearHeat) · `homeLine()` (the realtor's one line). Where from: her own home (`home.js`, added on `interior:enter` — the bed, the fridge, 📦 THE STASH (12, shared by her homes + a hotel room), 🚓 the hide-out: walked in wanted with no cop within 7 m → cooled), Ima's (a short nap + Ima's dinner on `day:home`), the bar (`bar.js`: Sol's menu — a tip for 8 (≤ 2 a day: a safe lead that lands in 📱 Notes in the next town / the 🌅 first-job bonus / wanted → JFK), a round for 25 → charm, 🎯 darts → a free round once a day), JFK (`jfk.js`, the terminal's `addBuilder`: the last-minute ticket stand by the departures board sells 🎫 LAY LOW (90, once a day: heat cleared, rested, hearts full, back through arrivals), a 🛍️ duty-free cart, and 🅿️ a car left in the landside is never towed — cars' `safeSpot(fn)`). Cars by a home she owns are never towed. HUD: a quiet emoji strip inside the coins pill (`hud-secondary`); 📱 › 💬 Messages › ✨ Boosts (+ 🏠 Take me home = realestate's Go there). Nothing here pays coins. Test `perks`. |
 | `ctx.places` | world | `add(def)` a pull-in place (`{id, name, icon, kind, where(mode) → [s…], d, bay: {half, d0, d1}, model, sign, colliders(spot), host(spot), cam(spot, t, pos, look), dur, beats: [{t, run(spot)}]}` — a town can register its own) · `get(id)` · `list()` · `spots()` (built ones near the car) · `at(id)` (positions this mode) · `visits(id)` · `inside` · `visit(key)` · `home {ready, phase: "parked" \| "arriving", park {x,z,h,s,d}, parked(), depart(), holiday(), decor, extras}` · `debug {clock(v), localClock(date), parkNow(), holiday()}`. Events `world:depart` {mode}, `world:home`, `world:visit` {id, s}, `world:holiday` {id} |
 | `ctx.exits` | exits | `rests` (`[{s, k, name}]` planned this run) · `spans()` (`[{a, b}]` each rest area's signs → accel lane: town's exit planner keeps out) · `inside` (the rest area she's in, or null) · `next` (what the next-exit chip shows) · `dealOfDay` · `debug.{RS, LY, LIFE, restAhead(ahead), pt(i, u, d), actAt(kind), modelsReady()}` — 🛣️ highway exits & 🅿️ rest areas (`features/exits/`). Events `exits:rest` {phase: enter \| leave, s, name}, `exits:talk` {id}, `exits:food` {id, cost}, `exits:restroom` {gag}, `exits:vending` {result}, `exits:souvenir` {id}, `exits:picnic`, `exits:dog`, `exits:pump` {result}, `exits:mechanic` {result}; stats `restStops`, `restMeals`, `restRestrooms`, `restSnacks`, `restKicks`, `restSouvenirs`, `restPicnics`, `restDogPets`, `restTalks`, `restFills`, `restRepairs` |
 | `ctx.unstuck` | unstuck | 🆘 "I'm stuck": `now({ car })` (rescue now — no confirm, no cooldown check; `car: true` on foot brings her parked car too) · `offer()` (is 🆘 in the pause menu now) · `refusal()` (why it'd be refused — a party game, a race, the parking challenge — or null) · `cooldown` (s left) · `spot("car" \| "foot" \| "kerb")` (the nearest surely-normal spot) · `normal(x, z, kind)` (why a spot isn't normal: `collider:<kind>` \| `block` \| `water` \| `car` \| `parked` \| `nan` — or null) · `debug.{U (log, autoOff…), badNow(), clearFades(), carBad(), hatch, button}`. `ctx.pauseHatch` (set by it every 0.5 s): a non-pausable world state that has hung — app.js / `pause()` let Esc / Options / ❚❚ pause it. Event `unstuck` {how, auto, dist}; stat `unstucks`. ARCHITECTURE › I'm stuck |
@@ -1625,8 +1632,7 @@ vehicles there (guarded) instead of growing abilities here.
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a
 rocker, chatters, a family on the stoop, a dad washing a driveway minivan from `ctx.town.drives`, a lemonade stand, season yard work —
 raking (Sep–Nov), shovelling (Dec–Feb or snow), watering — and kids playing ball), plus delivery e-bikes in the street (not in a
-party). **The skinned crowd** (`skinrig.js`, ci/animate; behind `SKIN.DEFAULT` — off until the owner OKs the clip
-`3d/docs/qa/crowd-skin.mp4`, `?crowdskin=1` meanwhile; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
+party). **The skinned crowd** (`skinrig.js`, ci/animate; ON by default since the owner's yes 2026-12-04 — `skinrig.js` › `TOWNSKIN.DEFAULT`; `?townskin=0` / `?crowdskin=0` / `?look=0` off; the same switch covers people spawned one by one, `features/lulu/npc.js`, cap MEDIUM 40 / HIGH 96; a busy Midwood street on MEDIUM measured 134 → 137 ms a frame, draws 112 → 103 — `3d/docs/looktest/perf/townskin-midwood.json`; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
 `skinWorks()` compiles its shader once and falls back to the Rig by itself on any error): a person template (Body + Arm_L/R + Leg_L/R)
 is baked into ONE geometry that knows per vertex its limb, the limb's pivot and how far past the elbow / knee it sits (`sp` = slot,
 part, bend weight · `pv` = pivot + the joint's height — 15 attributes in all, WebGL's floor is 16); each drawn person's angles (poseRig's
@@ -2183,6 +2189,60 @@ the fewest frames done, ties by roster order — a late joiner catches up on her
 player's game is just there on its lane — watch it, or ✋ JOIN (≤ 4; her own lane fee); the owner adds her to the roster; a bowler
 gone > 6 s is skipped; two players taking one lane at once → the bigger id moves over. Nothing pays coins: a first 200+ game →
 the LANES bowling shirt (a `prize` piece in `features/clothes`, `ctx.clothes.give`) + a badge. Test `lanes`.
+
+**Casino (casino, ci/casino — roadmap 48 (a) + (c), the owner 2026-12-04: "a full blown casino in game could be fun and worth an
+18+ rating for now"):** 🎰 RESORTS WHIRLED, a parody of the casino out by JFK (its own name, no real marks). **Where:** JFK's
+landside, the empty WEST ISLAND between the west leg (f −150) and the parking lot (f −105), north of the lot's main aisle
+(`SITE` in `casino/data.js`: f −126, r 135, 28 × 30 m; the door + canopy face the aisle, the canopy's edge at r ≈ 114.5).
+`building.js` reads ONLY `ctx.airport.at(f, r)` (the airport's public helper) and pushes its own ~64 collider circles into the
+highway chunk under it (the way the airport's own ride there) — nothing in `features/airport/` changed. Code-built, merged by
+colour: 6 meshes + 2 canvas signs (8 draw calls, ~1.2k triangles), re-placed ~once a second while the landside is built. 📍
+`jfk:casino` on the Map (group "jfk"). **The room** (`room.js`, interiors engine, `SHARED.casino`): the carpet, three slot banks
+(one ✋ each), the cage (Mr. Weintraub), the roped-off tables ("coming soon": blackjack → roulette → craps → poker, one landing
+each), the buffet's door, Lenny the host, Big Shmuel, Mrs. Feder, Gittel's change cart; ~12 draw calls. **The money**
+(`purse.js`): every bet goes through `wager(bet, decide)` — the bet leaves the wallet FIRST (`wallet.spend`, written at once;
+never below 0, no credit), THEN the outcome is drawn (`odds.js`, the crypto RNG — never a seed in the save), and the result is
+settled in the 3D save at once (`casino.pending` holds the win until the reels show it: `collect()`; a reload mid-spin pays it —
+on the way out or at the next boot). NO DAILY CAP (golden rule 5's one recorded exception); every game has a real house edge
+(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **Slots on the machine** (landing 2, the coordinator's send-back): ✋ at a bank → she steps up to its third cabinet, the camera comes in on it (`machineCam`), and ONE canvas plane on the cabinet is its screen — the paytable on the glass, three reels scrolling a weighted strip (`stripOf`) that ease onto the drawn symbols, the payline, a printed slip for the joke notice — + one lamp box that flashes on a win while coins pour into the tray; the controls are a slim strip at the bottom (`#screenCard.cz-strip`). The engine's name pill + hint are hidden in this room (one banner that fades; the controls hint at the bottom, first visit only). **The
+ledger:** `localStorage.luluCasinoLedger` (NOT in the 💾 save code) = {id, seq, net} of every settled bet; at boot, a save whose
+casino count is behind it (an older code restored on this device) gets the difference applied again — an old code can't
+un-lose a bet (on ANOTHER device it can't be caught without relay state: needs the owner). **The joke warning:** lost over 80 %
+of the coins she walked in with (walked in with ≥ 40) → once a visit, a parody "responsible gaming" notice INSIDE the slot card
+(no extra pop-up). No casino-only prizes; the 📺 rewarded ad only ever exists on the game-over card (never in here). **The 18+
+switch** (`ctx.adult`, core/ctx.js): off (the iPhone app until an 18+ build is approved — STORE_LISTING.md › 5b) → the building
+stands with a CLOSED FOR RENOVATIONS banner, its ✋ only says so, no bets, no pin, no note. Dina's mode: no building at all.
+**🃏 Blackjack** (`blackjack.js`, landing 2): Dovi's table at the back (the other tables stay roped off). An endless shoe (every
+card drawn fresh: nothing to count), NO hole card (the dealer's second card is drawn after Lulu is done — so a 💾 save code made
+mid-hand holds nothing to peek at), S17, 3 : 2, double on any two, no split / insurance, a dealer blackjack takes every bet on
+the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). DEAL = `purse.take` (the bet first), DOUBLE = a
+second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
+a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
+once. Test `casinobj`.
+**Next landings:** the host (Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
+`ci/hotel` has it — until then he just promises it), roulette (ONE wheel on the world clock for the room), craps, a poker room
+for friends, 2–3 parody games. Tests `casino`, `casinobj`; pictures `3d/docs/qa/casino-*`.
+
+**The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
+**Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine
+(one merged mesh + a canvas screen that shows last night's numbers — or OUT OF ORDER / CLOSED) beside each town's makolet
+counter (via `ctx.town.spot("makolet")`) and Midwood's ☕ 24 HR Gas & Gossip (found in `ctx.storefronts`, read only); its
+✋ is a useit `addUse` (nothing in shops / carcare changed). ✋ → the machine's card (a foot script): 🪙 four scratch-offs
+(Gefilte Gold 2 · Find the Kugel 5 · Mazel Millions 20 · Alternate Side Parking 50 — returns 70 / 71 / 66 / 69 %),
+🌙 a **Kvetch 5** quick pick (10; five of 1–32, drawn once a real day at 9 PM New York time — `clock.js`; the numbers
+are a hash of that date, so every player and friend sees the same draw, and quick pick means knowing them can't help;
+return 50.8 %), scratch a card kept in her bag, check her Kvetch 5 tickets. **The scratch card** (`scratch.js`): the
+PRINT (`odds.js › layout(game, prize, seed)` — pure, the same card for the same ticket) under a SILVER canvas that
+really comes off — a finger / the mouse; the 🪙 coin on the left stick + hold ✕; arrows + hold Space; □ / C scratches it
+all; flakes (a fixed pool), a scratchy hiss, a little rumble; a spot shows once ~60 % of it is clear; the result is ON
+the card. **The rules (golden rule 5's casino exception):** `purse.js` — the price leaves the wallet first, then the
+outcome (a prize / her numbers) is drawn with crypto and SAVED with the ticket (3D save `lottery`); the device ledger
+`localStorage.luluLottoLedger` {id, seq, net} re-applies tickets an older save code would undo; never below 0. Small
+wins are paid at a machine; a prize ≥ 500 waits for 🏛️ City Hall's Taxes window (`claim.js`, a hook on
+`ctx.cityhall.windows.taxes`, prio 20), which keeps a 10 % "processing fee". **📱** 💬 Messages › 🎟️ Lotto tickets
+(`phone.js`, a pinned row): the countdown, her numbers, ▶ watch the last draw (the balls pop one by one; her matches
+light up) — watching never pays. Behind `ctx.adult` (off: machines OUT OF ORDER, nothing sold, no 📱 row); closed on
+Shabbos / Yom Tov; nothing in Dina's mode. Every number in `features/lottery/data.js`. Test `lottery`.
 
 **City hall (cityhall, ci/cityhall — roadmap 17: "a town that governs (badly)"):** 🏛️ the owner: "Taxes. Banks. Annoying
 government regulation. Mayor. Protests… more corruption. More immersion." `features/cityhall/`, landed in stages.

@@ -31,6 +31,7 @@ import "./rides/index.js";       // 🚓🚑🍦 rides: every vehicle Lulu drive
 import "./day/index.js";         // 📝 a day in Lulu's life: Ima's list (an errand at a real place, a job, something silly) → home for dinner
 import "./earn/index.js";        // 💰 more ways to earn (ci/earn): one-time firsts — a first visit to a place, a first time doing a thing — a gold toast, capped per real day
 import "./moves/index.js";       // 🏁 moves & tricks: drift-boost tiers, rocket starts, slipstream, air tricks, bootlegger, PIT, dodge/slide/vault on foot, the style combo + 🏁 Moves page
+import "./roll/index.js";        // 🤸 a roll worth pressing: the roll button names what it'll do (DODGE a car / a cop's grab · TUMBLE out of a hard landing · HIDE · DUCK) + the roll chain
 import "./openworld/index.js";    // 🌍 open world: Free Roam with friends (highway + towns), party games from the 📱 (Cops & Robbers, Race to a Pin, Hot Kugel, Photo Hunt), 📍 Nearby
 import "./exits/index.js";       // 🛣️ highway exits & 🅿️ rest areas: service plazas off the Cruise/Story highway (food, gas, restrooms, a gift shop, Mendel's garage, travellers on foot) + the next-exit chip
 import "./native/index.js";      // 📱 the iOS app (Capacitor): AdMob + App Tracking Transparency (ATT before init, an interstitial every 2nd game over, the 📺 rewarded button) + Taptic haptics — a no-op on the web
@@ -61,6 +62,8 @@ import "./netping/index.js";      // 📶 ⚙️ Show connection (ping): an opti
 import "./airport/index.js";      // ✈️ the airport exit — JFK (stage 1: its own interchange, the kerb loop, parking, taxis + shuttles, the terminal outside, the tower, the runway fence + its joke, planes overhead; OFF by default until ci/exits2: ?airport=1)
 import "./airport/terminal.js";       // ✈️ the JFK terminal (airport stage 2): one walk-in hall — check-in (Kugel Air, El Oy, Shmear Jet), the departures board, the security-line gag, a food court, the gate window, arrivals; shared with friends
 import "./airport/stage3.js";         // ✈️ JFK stage 3: 🚕 airport taxi runs (a hustle job, only from the airport), 🧳 the lost suitcase, 🎤 Dovid Dov on tour down the VIP carpet — each capped per real day
+import "./casino/index.js";          // 🎰 Resorts Whirled by JFK (roadmap 48): a walk-in casino on the airport's lot — slot machines with real bets (a real house edge, no daily cap), the joke "responsible gaming" notice; behind the 18+ switch ctx.adult (off in the iPhone app: "closed for renovations"); no casino in Dina's mode
+import "./lottery/index.js";         // 🎟️ the Tri-State Mazel Lottery: lotto machines by the makolets + Gas & Gossip — scratch-offs you really scratch, the nightly Kvetch 5 draw (📱 watch it), big wins at City Hall; a wager behind the 18+ switch ctx.adult (out of order in the iPhone app)
 import "./life/index.js";           // 🍃 a world that feels alive: footsteps by surface, puddles after rain (splashes + spray), wind gusts with leaves / petals / flyers + raked leaf piles, the neighbourhood soundscape (birds, dogs, a screen door, crickets) — local + cosmetic, ⚙️ 🐦 Street sounds
 import "./crime/index.js";        // 🦹 more cartoon crime in town (solo): 🛒 the shopping-cart joyride, 🚶‍♀️ the jaywalking spree, 🅿️ the double-parking empire — a cop who sees it: a look, then a chase; small capped rewards; each charge has its own court lines
 import "./cityhall/index.js";     // 🏛️ city hall: a walk-in city hall in each town (take-a-number, Permits · Taxes · Complaints, the mayor's office) + a mayor in each town (posters, ribbon cuttings for absurd things)
@@ -91,4 +94,5 @@ import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a tr
 import "./useit/crosswalk.js";    // 🚦 push-to-walk buttons on the avenue crossings (the traffic doesn't care)
 import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a departures board, a bench, ride the Q to the next station
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
+import "./perks/index.js";         // ✨ perks: timed boosts with a real use (😴 rested · 🍽️ fed · ☕ coffee · 😎 charm · 🕶️ low profile) — her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, ctx.perks.stay() for the hotel
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
