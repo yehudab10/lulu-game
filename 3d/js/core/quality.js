@@ -97,6 +97,13 @@ const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9,
  */
 export function adaptFrame(intervalMs, workMs) {
     if (gfx.setting !== "auto") return null;
+    // the title is a still picture: shown at the full pixel ratio (ci/icons, 2026-12-05) — AUTO doesn't trade its
+    // sharpness for frames there, and back from a run it climbs straight to the cap; play picks up from there as usual
+    if (ctx.state === "title") {
+        A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0; A.slow = 0;
+        if (gfx.pixelRatio < gfx.prCap - 0.01) { gfx.pixelRatio = gfx.prCap; A.cool = 1.5; return "res"; }
+        return null;
+    }
     if (!(intervalMs > 0) || intervalMs > 120) return null;          // a hitch (loading, a tab switch): not a trend
     A.t += intervalMs; A.n++; A.sum += workMs || 0;
     if (intervalMs > 31.5 && intervalMs < 35.5) A.near30++;

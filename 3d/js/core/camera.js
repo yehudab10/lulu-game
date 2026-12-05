@@ -51,6 +51,8 @@ function lookInput(dt) {
     return _li;
 }
 // the free camera's state (on foot)
+/** m/s: how fast the free camera comes in to this side of a wall (out again: the slower ease below). */
+const CLIP_IN = 30;
 const FREE = { yaw: 0, pitch: LOOK.pitch, idle: 9, frame: -9, reT: 0, reYaw: 0, tgt: new THREE.Vector3(), n: 0, dist: 6.6, look: 1.2, clipD: 99 };
 const _t = new THREE.Vector3();
 /** The frame the free / chase rig last placed the camera + what it framed (her pivot / the car): the see-through line. */
@@ -167,7 +169,13 @@ export const cam = {
         if (clip) {
             const r = clip(FREE.tgt, -fx * cp, sp, -fz * cp, D), lim = typeof r === "number" ? r : r.d;
             FREE.noLift = typeof r === "object" && !!r.noLift;
-            if (snapped || fresh || lim < FREE.clipD) FREE.clipD = lim;
+            // (in: at once — unless the camera's own spot is already past what's in the way (the clip's r.out: where the line
+            //  leaves it), i.e. clear of it. Then it's a quick glide, ≤ CLIP_IN m/s: walking up to a car's door beside a house,
+            //  the line to the camera grazed the edge of the house's padded circle and "at once" put the camera 1.7 m nearer in
+            //  ONE frame (home's hop-in). A cut / a snap / the camera's own spot inside something still comes in at once)
+            const soft = typeof r === "object" && r.out != null && r.out <= Math.min(FREE.clipD, D);
+            if (snapped || fresh || (lim < FREE.clipD && !soft)) FREE.clipD = lim;
+            else if (lim < FREE.clipD) FREE.clipD = Math.max(lim, Math.min(FREE.clipD, D) - CLIP_IN * dt);
             else FREE.clipD = Math.min(lim, FREE.clipD + Math.min((D - FREE.clipD) * Math.min(1, dt * 4), dt * 7) + dt * 1.5);     // (≤ ~8.5 m/s: a slow frame can't pop it back out in one go — ci/doors)
             D = Math.min(D, FREE.clipD);
         } else { FREE.clipD = 99; FREE.noLift = false; }
