@@ -11,12 +11,13 @@ const QA = process.env.ROOMDRESS_QA || "";
 const DATE = "2026-12-05";
 const ROOMS = (process.env.ROOMDRESS_ROOMS || "police").split(",");
 // draw calls (main pass, max over the frames measured) + triangles, MEDIUM — the room with its people, as she walks in
-const BUDGET = { police: { calls: 112, tris: 60000 } };      // (before the dressing: 86 calls, 32.5k tris)
+const BUDGET = { police: { calls: 112, tris: 60000 }, courthouse: { calls: 82, tris: 60000 } };      // (before the dressing: precinct 86 calls, 32.5k tris · courthouse 60, 37.3k)
 
 module.exports = {
   name: "roomdress",
   viewport: { width: 844, height: 390 },
   query: "&enable=interiors,town,foot,law,places,usables",
+  save2d: { totalCoins: 500 },
   fast: false,
   async run(t) {
     const g = t.game;
@@ -43,10 +44,32 @@ module.exports = {
     // Lulu in the middle of the room facing the back wall (the classic dollhouse view: the camera on the cut-away side)
     const pose = (x, z, ry) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
-    const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [3.8, 0.6, -2.3]] };
+    const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
+      hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]] };
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 
     await t.frames(10);
+    // the arrest flow's own sets (law: the booking room, the cell, Courtroom 2B) — pictures only (ROOMDRESS_ROOMS=court)
+    if (ROOMS.includes("court")) {
+      const talk = async (until, max = 400) => { for (let i = 0; i < max; i++) { if (await g(until)) return true; await t.tap(0); } return false; };
+      await g(`L3.startRun({ mode: "cruise", quick: true })`);
+      await t.until(`__lulu3d.state === "playing"`, "a run");
+      await g(`ctx.law.arrest(["JAYWALKING"], { skipCinematic: true })`);
+      await t.until(`__lulu3d.state === "lawJail"`, "to the precinct", 60000);
+      await t.until(`__lulu3d.ctx.law._dbg.jail() && ["intake", "cell"].includes(__lulu3d.ctx.law._dbg.jail().phase)`, "booking", 400000);
+      await t.frames(25); await size(844, 390); await shot("court", "booking");
+      if (await talk(`ctx.law._dbg.jail() && ctx.law._dbg.jail().phase === "cell" && !!document.querySelector("#lawEsc")`)) {
+        await t.frames(10); await shot("court", "cell");
+        await g(`(ctx.law._dbg.FORCE.quietCourt = true, document.querySelector("#lawCourtBtn").click())`);
+        await t.until(`__lulu3d.state === "lawCourt"`, "to court", 30000);
+        await t.until(`!!document.querySelector("#dialog.open")`, "the trial opens", 120000);
+        await t.frames(20); await shot("court", "judge");
+        await size(390, 844); await shot("court", "judge-up"); await size(844, 390);
+        for (let i = 0; i < 6; i++) { await t.tap(0); await t.frames(30); }
+        await shot("court", "wide");
+      }
+      ROOMS.splice(ROOMS.indexOf("court"), 1);
+    }
     for (const room of ROOMS) {
       for (const q of ["medium", "low"]) {
         await quality(q);
