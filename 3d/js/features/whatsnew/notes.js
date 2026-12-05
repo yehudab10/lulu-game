@@ -16,7 +16,7 @@
 export const NOTES = [
     // ── 2026-12-05 ──
     { id: "title-front", date: "2026-12-05", kind: "small", emoji: "🏁", title: "A proper front door",
-        text: "The title screen floats over Lulu's street now: a big logo, one big PLAY. Pause fits a sideways phone, and the buttons step aside when someone talks." },
+        text: "The title screen floats over Lulu's street: a big logo, one big PLAY. Pause fits a sideways phone. Buttons step aside when someone talks." },
     { id: "show-it", date: "2026-12-05", kind: "small", emoji: "🎬", title: "People act it out",
         text: "When someone digs, waves, shrugs or flops on the bed, you see them do it. A click goes CLICK! and a whisper is a tiny bubble." },
     { id: "alive-people", date: "2026-12-05", kind: "big", emoji: "🎞️", title: "Nobody stands like a statue",
