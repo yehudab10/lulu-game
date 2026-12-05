@@ -58,7 +58,7 @@ function openMenu(rt, R, kind, focus) {
     });
     const head = () => {
         const sp = kit.special(kind, STOCK[kind].special), gd = sp && kit.goodOf(sp.id), off = gd && kit.offer(kind, gd);
-        return `${kit.punchRow(kind)}${gd ? (off.special ? ` · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b>` : ` · ⭐ today's special (${gd.icon}) is gone`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
+        return `${kit.punchRow(kind)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
     };
     return rt.runMode({
         start() {

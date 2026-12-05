@@ -45,6 +45,10 @@ css("shops-card", `
 .shops-card .dp-desc small { color: #6d5a70; }
 .sp-punch { font-size: 12px; letter-spacing: .08em; color: #3b2140; } .sp-punch b { color: #E91E63; letter-spacing: 0; } .sp-punch small { letter-spacing: 0; color: #6d5a70; }
 body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { font-size: 18px; }
+.sp-stamps { display: inline-flex; gap: 3px; vertical-align: -2px; margin: 0 2px; }
+.sp-stamps i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #E91E63; box-sizing: border-box; background: #fff; }
+.sp-stamps i.on { background: #FF4F9A; box-shadow: inset 0 0 0 2px #fff; }
+.sp-today { display: none; }    /* (the special is the TODAY badge on its tile — the head doesn't say it again; ci/artpass) */
 @media (max-width: 560px) { .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
   .shops-card .dp-opt { padding: 4px 2px; } .shops-card .dp-opt b { font-size: 10.5px; } .shops-card .dp-opt em { font-size: 10px; padding: 0 5px; } }
 @media (max-width: 560px) { .card.decor-card.shops-card { max-height: 64vh; } }
@@ -120,6 +124,16 @@ function tagOf(t) {
     const was = t.was ? call(t.was, null) : null;
     return (was != null && was > p ? `<s>${fmt(was)}</s> ` : "") + (p ? `${fmt(p)} 💰` : "Free");
 }
+// (ci/artpass: a reward that lands while the card is open — Ima's errand paid as she walked in — moved the HUD's coins but not
+//  the card's: 68 on the HUD, 43 on the card. The card's wallet chip follows the wallet live)
+setInterval(() => {
+    if (!C.open || !C.card) return;
+    const n = Math.floor(wallet.coins);
+    if (n === C.coinsShown) return;
+    C.coinsShown = n;
+    const coins = C.card.querySelector(".dp-coins");
+    if (coins) coins.innerHTML = `💰 <b>${fmt(wallet.coins)}</b>`;
+}, 300);
 function paint() {
     const card = C.card;
     if (!card || !C.open) return;

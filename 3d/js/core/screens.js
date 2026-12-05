@@ -36,6 +36,7 @@ import { startRun, autopilot } from "./driving.js";
 import { SKINS } from "../car.js";
 import { input, glyph, glyphSet } from "../input.js";
 import * as A from "../audio.js";
+import { ui } from "./uisfx.js";
 import * as H from "../hud.js";
 import "./menulook.js";
 import { icon } from "./icons.js";            // (the drawers as picture cards — ci/phoneui)
@@ -275,7 +276,7 @@ function enterWorld() {
     if (ctx.playGate) ctx.playGate(go); else go();
 }
 ctx.resumeUpdatedPlay = enterWorld;
-addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PLAY ${glyph("confirm")}`, sub: playSub, action: () => ctx.native?.ota?.active ? ctx.native.ota.play(enterWorld) : enterWorld() });
+addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PLAY ${glyph("confirm")}`, sub: playSub, action: () => { ui("start"); return ctx.native?.ota?.active ? ctx.native.ota.play(enterWorld) : enterWorld(); } });
 addMenuItem("title", { id: "skin", order: 32, group: "garage", short: "Car", label: () => `🚗 Car: ${SKINS[ctx.car.skinKey].name}`,
     pic: () => { const k = SKINS[ctx.car.skinKey]; return `<span class="t-car" style="--p:${k.light}">${icon("car", { size: 40, a: k.body, b: "#cfeaff" })}</span>`; },
     sub: () => { const n = ownedSkins().length, m = ownedSkins(true).length;
@@ -397,6 +398,7 @@ export function pause() {
     A.sfxHorn(false);
     A.updateEngine(0, 0, 0, 0, false, false);
     A.duckMusic(0.12);
+    ui("open");
     showPauseMenu();
     emit("pause", { paused: true });
 }
@@ -405,6 +407,7 @@ export function resume() {
     H.hideScreen();
     ctx.paused = false;
     padLost = false;
+    ui("close");
     A.duckMusic(0.32);
     emit("pause", { paused: false });
 }
@@ -443,4 +446,4 @@ addMenuItem("pause", { id: "settings", order: 35, group: "tools", label: "⚙️
 // (not mid-cutscene: restarting during the arrest cinematic walked her out of the booking)
 addMenuItem("pause", { id: "restart", order: 80, group: "exit", label: "↺ Restart", visible: () => { const d = ctx.states[ctx.state]; return !!(d && d.driving && !d.camera); },
     action: () => { resume(); startRun({ mode: ctx.G.mode, restart: true }); } });     // (restart: a fresh run starts at home on foot, like Play)
-addMenuItem("pause", { id: "title", order: 90, group: "exit", label: "⌂ Title screen", action: () => { resume(); emit("quit", {}); setState("title"); } });
+addMenuItem("pause", { id: "title", order: 90, group: "exit", label: "🏠 Title screen", action: () => { resume(); emit("quit", {}); setState("title"); } });     // (a drawn house, not a ⌂ text glyph — ci/artpass)

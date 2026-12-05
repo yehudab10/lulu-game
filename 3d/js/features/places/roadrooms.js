@@ -210,6 +210,7 @@ function build(rt, R) {
     bakeBoxes(rt, shell, true);
     const patches = new Map();
     for (const m of furn) { const k = Math.round(m.position.x / 3) + ":" + Math.round(m.position.z / 3); if (!patches.has(k)) patches.set(k, []); patches.get(k).push(m); }
+    // (each 3 m patch of furniture is ONE mesh — still furniture to the camera: bakeBoxes marks it fadeable)
     for (const list of patches.values()) bakeBoxes(rt, list, false);
     for (const h of R.hots) {
         const next = pool(h.lines);

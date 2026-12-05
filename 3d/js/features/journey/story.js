@@ -23,6 +23,7 @@ import { isStory, curLeg, legProgress, hasHeat } from "./state.js";
 import { task } from "./trip.js";
 import { phone } from "./phone.js";
 import { env } from "./env.js";
+import { coinGeometry } from "../../core/coin.js";
 
 const B = { leg: -1, callT: 0, talkDone: false, eventDone: false, gullT: 8, flies: null, event: null };
 const enabled = () => ctx.enabled("journey");
@@ -370,7 +371,7 @@ function updateGulls(gulls, dt) {
 }
 function removeGulls(gulls) { for (const g of gulls) if (g.obj.parent) g.obj.parent.remove(g.obj); }
 
-const COIN_GEO = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 18).rotateX(Math.PI / 2);
+const COIN_GEO = coinGeometry();       // (core/coin.js: the struck face needs its attribute)
 /** A pickup coin that follows `anchorFn()` (or stays put) until Lulu grabs it. */
 function coinActor(posFn, value = 1, why = "story") {
     const mesh = new THREE.Mesh(COIN_GEO, worldMaterials().coin);
