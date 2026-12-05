@@ -20,17 +20,17 @@ module.exports = { name: "towndiag", viewport: { width: 844, height: 390 },
     await t.frames(10);
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "run", 60000);
-    await quality("medium");
+    const Q = process.env.TD_Q || "medium"; await quality(Q);
     let i = 0;
     for (const id of ["midwood", "lakewood", "midwood", "lakewood", "midwood"]) {
       i++;
       await town(id); await carAt("precinct"); await t.frames(40);
-      const m = await perf(); await quality("low"); await t.frames(10); const l = await perf(); await quality("medium"); await t.frames(10);
-      console.log("TOWN", i, id, "MED", JSON.stringify(m), "LOW", JSON.stringify(l));
+      const m = await perf(); const l = {};
+      console.log("TOWN", i, id, Q, JSON.stringify(m), "LOW", JSON.stringify(l));
     }
     await playing(); await g(`(ctx.town.leave("reset"), true)`); await t.frames(60);
     for (let k = 0; k < 3; k++) {
-      const m = await perf(); await quality("low"); await t.frames(10); const l = await perf(); await quality("medium"); await t.frames(30);
-      console.log("HWY", k, "MED", JSON.stringify(m), "LOW", JSON.stringify(l));
+      const m = await perf(); const l = {}; await t.frames(30);
+      console.log("HWY", k, Q, JSON.stringify(m), "LOW", JSON.stringify(l));
     }
   } };
