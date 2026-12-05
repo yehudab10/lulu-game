@@ -15,6 +15,7 @@ module.exports = {
     const TAG = process.env.CAMFIX_TAG || "";
     const pic = async label => { await t.shot(label); if (TAG) await t.page.screenshot({ path: `3d/docs/qa/camfix-${TAG}-${label}-2026-12-05.png` }); };
     await t.frames(10);
+    await t.L(`import("three").then(m => (window.__THREE = m, 1))`);
     // the probe: once a frame, right before the main picture is drawn
     await t.L(`import("three").then(THREE => {
       const L3 = window.__lulu3d, ctx = L3.ctx, P = window.__cf = { on: false, rows: [], f: -1 };
@@ -141,6 +142,12 @@ module.exports = {
       for (let i = 0; i < 3; i++) { await pic(`${label}-seat${i}`); await t.frames(5); }
       await t.frames(20);
       await pic(`${label}-driving`);
+      // (B) seated at speed 0: a proper chase view — the whole car inside the frame, the lens well back from her head
+      const cv = await g(`(() => { const THREE = window.__THREE, cam = ctx.camera; if (!THREE) return null; cam.updateMatrixWorld(); const o = ctx.car.obj; o.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(ctx.car.model.visible ? ctx.car.model : o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
+        for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+        const head = new THREE.Vector3(ctx.car.pos.x, 1.45, ctx.car.pos.z); return { box: [x0, x1, y0, y1].map(a => +a.toFixed(2)), lens: +cam.position.distanceTo(head).toFixed(2), st: ctx.state, mph: +ctx.car.speed.toFixed(1) }; })()`);
+      if (cv) t.check(`IN THE CAR · ${label}: a chase view — the whole car in the frame, the lens ≥ 4 m back`, cv.box[0] > -1 && cv.box[1] < 1 && cv.box[2] > -1 && cv.box[3] < 1 && cv.lens >= 4, JSON.stringify(cv));
       const rows = await rec(false);
       if (process.env.CAMFIX_DUMP) console.log(JSON.stringify(rows.map(r => [r.f, r.st, r.ph, r.lens, r.cover, r.head, Object.keys(r.by).join("+")])));
       report(rows, `GET IN · ${label}`);
