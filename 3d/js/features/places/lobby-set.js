@@ -261,7 +261,7 @@ function detectorArch(D, rt, low) {
     const label = D.paint("detLabel", 300, 60, (g, w, h) => { g.fillStyle = "#263238"; g.fillRect(0, 0, w, h); text(g, "WALK THROUGH · ONE AT A TIME", w / 2, h / 2, 22, "#FFD54F", { maxW: w * 0.92 }); });
     D.decal(label, 0.95, 0.16, cx - pw / 2 - 0.035, H + 0.18, cz + 0.08, { ry: -Math.PI / 2 });
     // the tray table + a grey bin on it (past the arch), a waste basket
-    D.cluster("detTable");
+    D.cluster("security");          // (the x-ray belt's cluster: no extra draw)
     { const tx = cx + 0.95, tz = cz - 0.05;
       D.box(0.62, 0.04, 0.45, "#90A4AE", tx, 0.78, tz);
       for (const [dx, dz] of [[-0.27, -0.19], [0.27, -0.19], [-0.27, 0.19], [0.27, 0.19]]) D.block(0.03, 0.76, 0.03, "#607D8B", tx + dx, 0, tz + dz);
