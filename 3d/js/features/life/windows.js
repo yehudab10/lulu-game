@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { L, hash01, strHash, clamp } from "./common.js";
+import { FAC } from "../town/facade.js";
 
 export const WIN = {
     from: 0.1, to: 0.68,        // the night level (atmos 0..1) the first / the last house lights up at
@@ -110,16 +111,18 @@ function buildHouses() {
 // ── the mesh ──────────────────────────────────────────────────────────────
 const VS = `
 attribute vec4 aData;
-varying vec2 vUv; varying vec4 vD; varying float vDepth;
+varying vec2 vUv; varying vec4 vD; varying float vDepth; varying vec2 vS;
 void main() {
     vUv = uv; vD = aData;
+    vS = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
     vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
     vDepth = -mv.z;
     gl_Position = projectionMatrix * mv;
 }`;
 const FS = `
+uniform float uFacCut;
 uniform float uTime;
-varying vec2 vUv; varying vec4 vD; varying float vDepth;
+varying vec2 vUv; varying vec4 vD; varying float vDepth; varying vec2 vS;
 #include <common>
 #include <fog_pars_fragment>
 void main() {
@@ -148,6 +151,14 @@ void main() {
     float a = cover + lit * 0.94;
     gl_FragColor = vec4(dusk * cover + room * lit * 0.94, 1.0);
     #include <colorspace_fragment>
+    // 🏠 ci/facades: the window's frame + mullion cross stay the town's (features/town/facade.js draws them): cut out here
+    vec2 pm = vUv * vS, dm = min(pm, vS - pm);
+    float pw = max(fwidth(pm.x), fwidth(pm.y)) + 1e-4;
+    float fr = 1.0 - smoothstep(max(0.075, pw * 1.2) - pw, max(0.075, pw * 1.2) + pw, min(dm.x, pm.y < 0.2 ? pm.y * 0.68 : dm.y));
+    float mw = max(0.03, pw * 0.75);
+    float mu = vS.x > 0.75 ? 1.0 - smoothstep(mw - pw, mw + pw, abs(pm.x - vS.x * 0.5)) : 0.0;
+    mu = max(mu, vS.y > 0.75 ? 1.0 - smoothstep(mw - pw, mw + pw, abs(pm.y - vS.y * 0.56)) : 0.0);
+    k *= 1.0 - max(fr, mu) * uFacCut;
     gl_FragColor = vec4(gl_FragColor.rgb * k, a * k);
 }`;
 function ensureMesh() {
@@ -157,11 +168,13 @@ function ensureMesh() {
     g.setAttribute("aData", WN.data);
     const mat = new THREE.ShaderMaterial({
         uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]),
+        // (🏠 the town's window frames: cut out of the pane while facade.js draws them — off on LOW / ?facade=0)
         vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, fog: true,
         blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     });
+    mat.uniforms.uFacCut = FAC.on;          // (shared, not merged: the same object the town's materials read)
     WN.uTime = mat.uniforms.uTime;
     WN.mesh = new THREE.InstancedMesh(g, mat, MAX);
     WN.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

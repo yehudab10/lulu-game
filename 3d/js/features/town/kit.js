@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { seeThrough, seeFlag } from "../../core/seethrough.js";
+import { facadeClass, facadeAttr, windowAttr, patchLook, patchDoor } from "./facade.js";
 
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Color();
 
@@ -120,19 +121,22 @@ function bakeGeometry(g, m, color, flag = 0) {
 }
 
 /** A baked piece with just position + normal + colour (+ index): mergeSteps can take it. */
-const plainBake = g => { const k = Object.keys(g.attributes); return k.length === 3 && g.attributes.position && g.attributes.normal && g.attributes.color && g.attributes.position.itemSize === 3
+const EXTRA = { facade: [3, [0, 99, 99]], win: [4, [0, 0, 0, 0]] };     // (🏠 ci/facades: facade.js's attributes — a piece without one gets the default)
+const plainBake = g => { const k = Object.keys(g.attributes).filter(n => !EXTRA[n] || g.attributes[n].itemSize !== EXTRA[n][0]); return k.length === 3 && g.attributes.position && g.attributes.normal && g.attributes.color && g.attributes.position.itemSize === 3
     && g.attributes.normal.itemSize === 3 && g.attributes.color.itemSize === 3 && !g.morphAttributes.position; };
 /** mergeGeometries for plain bakes, as a generator: yields every ~40k vertices copied → (return) the merged geometry. */
 function* mergeSteps(list) {
     let nv = 0, ni = 0;
     for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
     const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
+    const X = Object.keys(EXTRA).filter(k => list.some(g => g.attributes[k])).map(k => ({ k, s: EXTRA[k][0], d: EXTRA[k][1], a: new Float32Array(nv * EXTRA[k][0]) }));
     let v = 0, i = 0, since = 0;
     for (const g of list) {
         const n = g.attributes.position.count;
         P.set(g.attributes.position.array.subarray(0, n * 3), v * 3);
         N.set(g.attributes.normal.array.subarray(0, n * 3), v * 3);
         C.set(g.attributes.color.array.subarray(0, n * 3), v * 3);
+        for (const x of X) { const src = g.attributes[x.k]; if (src) x.a.set(src.array.subarray(0, n * x.s), v * x.s); else for (let j = 0; j < n; j++) for (let q = 0; q < x.s; q++) x.a[(v + j) * x.s + q] = x.d[q]; }
         if (g.index) { const src = g.index.array, m = g.index.count; for (let k = 0; k < m; k++) I[i + k] = src[k] + v; i += m; }
         else { for (let k = 0; k < n; k++) I[i + k] = v + k; i += n; }
         v += n; since += n;
@@ -142,6 +146,7 @@ function* mergeSteps(list) {
     out.setAttribute("position", new THREE.BufferAttribute(P, 3));
     out.setAttribute("normal", new THREE.BufferAttribute(N, 3));
     out.setAttribute("color", new THREE.BufferAttribute(C, 3));
+    for (const x of X) out.setAttribute(x.k, new THREE.BufferAttribute(x.a, x.s));
     out.setIndex(new THREE.BufferAttribute(I, 1));
     return out;
 }
@@ -150,7 +155,7 @@ function* mergeSteps(list) {
 export class Merger {
     /** cell: cluster size (m). Small cells let the town cull by distance and by its blocks (index.js), and keep
      *  the shadow pass around her to a few clusters. */
-    constructor(cell = 60) { this.cell = cell; this.clusters = new Map(); this.tris = 0; this.doorGroups = new Map(); this.doorList = []; }
+    constructor(cell = 60) { this.cell = cell; this.clusters = new Map(); this.tris = 0; this.doorGroups = new Map(); this.doorList = []; this.facade = false; }
     list(x, z, look) {
         const c = this.cell, i = Math.floor(x / c), j = Math.floor(z / c);
         const k = look + ":" + i + "," + j;
@@ -172,12 +177,19 @@ export class Merger {
             if (opts.skip && opts.skip.test(p.node)) continue;
             if (opts.doors && DOOR_MATS[p.name] && (opts.doors === true || opts.doors.includes(p.name))) { this.addDoor(p, m, tints, bx, bz); continue; }
             let look = lookOf(p.mat);
-            if (look === "glow" && opts.dark) look = "solid";
+            const darkWin = look === "glow" && opts.dark;
+            if (darkWin) look = "solid";
             if (look === "solid" && opts.noShadow) look = "flat";
             const t = tints && tints[p.name];
             if (t) _c.set(t); else _c.copy(p.mat.color);
             _m.multiplyMatrices(m, p.local);
             const bg = bakeGeometry(p.g, _m, _c, look === "solid" || look === "flat" ? seeFlag(p.name) : 0);
+            // 🏠 ci/facades (this.facade: the town's build, not on LOW): the surface's kind + edges / each window's own frame
+            if (this.facade) {
+                if (darkWin) bg.setAttribute("facade", windowAttr(p, _m, p.name === "ShopWindow", true));
+                else if (look === "solid" || look === "flat") { const cls = facadeClass(opts.fkey || "", p.name, _c); if (cls) bg.setAttribute("facade", facadeAttr(p, cls, opts.scale || 1)); }
+                else if (look === "glow") bg.setAttribute("win", windowAttr(p, _m, p.name === "ShopWindow"));
+            }
             if (opts.tag) bg.userData.tag = opts.tag;
             this.list(bx, bz, look).push(bg);
             this.tris += (p.g.index ? p.g.index.count : p.g.attributes.position.count) / 3;
@@ -243,7 +255,7 @@ export class Merger {
                 //  town over many frames, and one mergeGeometries of 100k+ vertices is a frame on its own)
                 let g = null;
                 if (list.every(plainBake)) { const it = mergeSteps(list); for (;;) { const r = it.next(); if (r.done) { g = r.value; break; } yield "merge:" + look + "…"; } }
-                else g = mergeGeometries(list, false);
+                else { for (const k of Object.keys(EXTRA)) if (list.some(x => x.attributes[k]) && !list.every(x => x.attributes[k])) for (const x of list) x.deleteAttribute(k); g = mergeGeometries(list, false); }
                 for (const x of list) x.dispose();
                 if (!g) continue;
                 g.computeBoundingSphere();
@@ -263,7 +275,7 @@ export class Merger {
         // 🚪 the doors: one instanced box per door material per cluster
         for (const gr of this.doorGroups.values()) {
             const geo = new THREE.BoxGeometry(1, 1, 1);
-            const mesh = new THREE.InstancedMesh(geo, doorMaterial(gr.mat), gr.recs.length);
+            const mesh = new THREE.InstancedMesh(geo, doorMaterial(gr.mat, this.facade), gr.recs.length);
             gr.recs.forEach((r, i) => { r.mesh = mesh; r.i = i; mesh.setMatrixAt(i, doorMatrix(r, 0)); mesh.setColorAt(i, r.color); });
             mesh.instanceMatrix.needsUpdate = true;
             if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -282,12 +294,14 @@ export class Merger {
 }
 /** The door panels' materials (shared per kind of door — white × each door's instance colour). */
 const DOOR_MAT_CACHE = {};
-function doorMaterial(name) {
-    if (DOOR_MAT_CACHE[name]) return DOOR_MAT_CACHE[name];
+function doorMaterial(name, facade = false) {
+    const key = facade ? name + ":facade" : name;      // (🏠 the towns' doors get their panels: facade.js; anyone else's stay plain)
+    if (DOOR_MAT_CACHE[key]) return DOOR_MAT_CACHE[key];
     const glass = /Glass/.test(name);
     // (the hospital's sliding glass stays opaque with a faint glow, as its merged panel was — the doorway behind shows only once it parts)
-    return (DOOR_MAT_CACHE[name] = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: glass ? 0.12 : 0.7, metalness: glass ? 0.3 : 0,
-        emissive: name === "DoorGlass" ? "#BFE7F5" : "#000000", emissiveIntensity: name === "DoorGlass" ? 0.15 : 0 }));
+    const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: glass ? 0.12 : 0.7, metalness: glass ? 0.3 : 0,
+        emissive: name === "DoorGlass" ? "#BFE7F5" : "#000000", emissiveIntensity: name === "DoorGlass" ? 0.15 : 0 });
+    return (DOOR_MAT_CACHE[key] = facade ? patchDoor(m, name) : m);
 }
 
 /** Hide (or show again) one tagged piece of a merged mesh: its vertices collapse onto its first one (no draw-call change). */
@@ -305,8 +319,14 @@ export function hideTagged(tag, hide = true) {
     }
 }
 
-/** The shared materials of the merged looks (one set per town build). */
-export function lookMaterials() {
+/** The shared materials of the merged looks (one set per town build). opts.facade: 🏠 the towns' walls / roofs / windows
+ *  read the facade attributes (facade.js — the town build only; the airport + the exits keep today's plain looks). */
+export function lookMaterials(opts = {}) {
+    const m = lookMaterialsPlain();
+    if (opts.facade) { patchLook(m.solid, "solid"); patchLook(m.glow, "glow"); }
+    return m;
+}
+function lookMaterialsPlain() {
     return {
         // (solid: its leaves — flagged by bakeGeometry — thin out between the camera and her: core/seethrough.js)
         solid: seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 })),
