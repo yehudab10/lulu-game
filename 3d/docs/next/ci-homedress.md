@@ -16,7 +16,7 @@ The family house (`luluHome`) is the first room every player walks into. Dressin
   sewing machine moved beside the desk (RCX + 1.5).
 
 ## Numbers (MEDIUM, whole frame, door view, fresh visit)
-kitchen 139 → ~95 draws · living room 113 → ~97 · her room 142 → ~67 (the new door pose looks into the room, not back).
+kitchen 139 → 96 draws · living room 113 → 98 · her room (same poses, before re-shot on the old code) door 62 → 67, side 161 → 130.
 Triangles +~15–20k a view (≈ 30k → 50k). LOW ≤ MEDIUM in every room.
 
 ## Left / ideas
