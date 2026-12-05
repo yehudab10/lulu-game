@@ -234,5 +234,19 @@ css("meta-look", `
 .mb-line .ie .ic, .mb-fam-h .ic, .mb-er-h .ic, .mb-sect .ic, .mb-backup .ic { width: 18px; height: 18px; vertical-align: -3px; }
 .meta-book .mb-head h2 .ic { width: 1em; height: 1em; }
 @media (max-width: 480px) { .meta-book .mb-head h2 { font-size: 22px; white-space: nowrap; } }
+/* 📊 stats: each number a chip */
+.mb-stats .mb-line b { flex: none; min-width: 34px; text-align: center; padding: 2px 10px; border-radius: 999px; background: #FFE9B8; color: #5D3A00;
+  font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(93, 58, 0, .14); }
+/* 🏁 moves: on a phone the card keeps the move's picture, the controls line, the stars + goals (the paragraph is for big screens) */
+@media (max-width: 480px) { .meta-book .mv-i-ds { display: none; } }
+.meta-book .mv-i-ic .ic, .meta-book .mv-ic .ic { width: 30px; height: 30px; }
+/* 🕶️ underworld: a heat gauge on paper, the counts as white chips */
+.meta-book .uw-heat { background: #FFFDF5; border: 1.5px solid rgba(120, 90, 60, .45); box-shadow: 3px 4px 0 rgba(60, 40, 20, .25); }
+.meta-book .uw-heat .bar { height: 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(43, 27, 46, .35); }
+.meta-book .uw-heat .bar i { border-radius: 999px; }
+.meta-book .uw-stats { gap: 8px; font-size: 14px; }
+.meta-book .uw-stats > span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 999px; background: #FFFDF5; font-weight: 700;
+  box-shadow: 0 2px 0 rgba(60, 40, 20, .25); }
+.meta-book .uw-stats > span .ic { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) { .mb-tab, .mb-badge { transition: none; } .mb-badge.got .medal { animation: none; } .mb-tab:active, .mb-badge:active { transform: none; } }
 `);

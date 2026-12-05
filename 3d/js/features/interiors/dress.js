@@ -127,6 +127,8 @@ export function dresser(rt) {
     // ── glowing fixtures (one emissive mesh) ──
     const glow = [];
     D.glow = (w, h, d, x, y, z, o = {}) => { glow.push(BOX.clone().applyMatrix4(matrix(x, y, z, w, h, d, o.rx, o.ry, o.rz))); D.pieces++; };
+    /** A glowing ball (a globe lamp) of radius r. */
+    D.glowBall = (r, x, y, z) => { glow.push(SPH.clone().applyMatrix4(matrix(x, y, z, r, r, r))); D.pieces++; };
 
     // ── a new floor over the set's own (one mesh, a repeating painted tile) ──
     let floorSpec = null;
@@ -243,4 +245,28 @@ export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } =
     if (blinds) { g.fillStyle = "rgba(245,240,230,0.55)"; for (let y = 0; y < h * 0.42; y += h * 0.045) g.fillRect(0, y, w, h * 0.028); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(w * 0.48, 0, w * 0.01, h * 0.44); }
     g.strokeStyle = frame; g.lineWidth = Math.max(6, w * 0.04); g.strokeRect(0, 0, w, h);
     g.lineWidth = Math.max(4, w * 0.025); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
+}
+
+/** Merge plain-coloured box meshes a room already built (rt.add-ed) into ONE vertex-coloured mesh, taking the originals out
+ *  (a box-built room: ~100 boxes → one draw). `wall`: the merged mesh is the room's shell to the camera (never faded). */
+export function bakeBoxes(rt, list, wall = false) {
+    const geos = [], c = new THREE.Color();
+    for (const o of list) {
+        const m = o.material;
+        if (!o.parent || !m || m.transparent || m.map || !m.color) continue;
+        o.updateMatrix();
+        geos.push(bake(o.geometry, o.matrix, c.copy(m.color)));
+        o.parent.remove(o);
+    }
+    if (!geos.length) return null;
+    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
+    if (!g) return null;
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    mesh.receiveShadow = true; mesh.castShadow = !wall;
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; }
+    mesh.name = "Baked";
+    rt.add(mesh);
+    return mesh;
 }

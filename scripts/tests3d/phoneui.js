@@ -28,7 +28,7 @@ module.exports = {
     await g(`(ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.G.invT = 1e6, true)`);
     await t.frames(30);
     // a couple of texts so Messages isn't empty
-    await g(`(ctx.phone.inbox.post({ from: "Ima", emoji: "👩", msg: "Don't forget the challah! And call your grandmother.", need: true }), ctx.phone.inbox.post({ from: "Avigail", emoji: "💜", msg: "are u coming tonight??", need: true }), true)`).catch(() => {});
+    await g(`(ctx.phone.inbox.post({ from: "Ima", emoji: "👩", msg: "Don't forget the challah! And call your grandmother.", need: true }), ctx.phone.inbox.post({ from: "Avigail", emoji: "💜", msg: "are u coming tonight??", need: true }), ctx.phone.inbox.post({ from: "Avigail", msg: "bring the good playlist 💅", need: true }), true)`).catch(() => {});
 
     // (a tablet + a TV are only checked, not pictured)
     const layouts = [["up", 390, 844], ["side", 844, 390], ["tab", 1024, 768], ["tv", 1920, 1080]];
@@ -71,6 +71,18 @@ module.exports = {
         await t.frames(12);
         await shot(id, orient);
         await audit(`${orient} ${id}`);
+        if (id === "messages") {
+          // its inner pages: Ima's list (a checklist) and a thread (bubbles beside faces)
+          for (const [sel, nm] of [["#lpImaList", "imalist"], [".lp-thr", "thread"]]) {
+            const ok = await t.L(`(() => { const b = document.querySelector("#lpApp ${sel}"); if (b) b.click(); return !!b; })()`);
+            if (!ok) continue;
+            await t.frames(8);
+            await shot(nm, orient);
+            await audit(`${orient} messages ${nm}`);
+            await g(`(ctx.phone._dbg.PH.app && ctx.phone._dbg.PH.app.back && ctx.phone._dbg.PH.app.back(), true)`);
+            await t.frames(4);
+          }
+        }
         await g(`(ctx.phone._dbg.PH.app = null, ctx.phone._dbg.refresh(), true)`);
         await t.frames(2);
       }

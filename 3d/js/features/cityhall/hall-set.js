@@ -11,7 +11,7 @@ import { W, D as DEPTH, WALL } from "./rooms.js";
 const BRASS = "#C9A646", BRASSD = "#9C7E2E";
 const PAST = [["MAYOR SHAPIRO", "1952–1960", "paved one street"], ["MAYOR KATZ", "1960–1988", "paved it again"], ["MAYOR FINKEL", "1988–2011", "potholes, mostly"]];
 
-export function dressHall(rt, { town, LB, WN, cz }) {
+export function dressHall(rt, { town, LB, WN, cz, accent = "#1F3A5F" }) {
     const D = dresser(rt), low = D.low;
     const bz = -DEPTH / 2, x0 = LB - W / 2, x1 = WN + W / 2;
 
@@ -45,6 +45,34 @@ export function dressHall(rt, { town, LB, WN, cz }) {
         D.box(1.86, 0.04, 0.04, BRASSD, x, 1.84, cz + 0.09);
         D.box(0.5, 0.05, 0.05, BRASSD, x, 1.15, cz + 0.12);              // (the little brass sill for her papers)
     }
+
+    // ── a drawn icon at the left end of each window's board (the boards are lettering only — no emoji on a sign) ──
+    const ICON = {
+        permits(g, w, h) {           // a form + a pencil
+            g.fillStyle = "#FFFFFF"; g.fillRect(w * 0.22, h * 0.14, w * 0.46, h * 0.72);
+            g.fillStyle = "#90A4AE"; for (let i = 0; i < 4; i++) g.fillRect(w * 0.3, h * (0.28 + i * 0.13), w * 0.3, h * 0.05);
+            g.save(); g.translate(w * 0.66, h * 0.58); g.rotate(-0.7);
+            g.fillStyle = "#FFC107"; g.fillRect(-w * 0.06, -h * 0.36, w * 0.12, h * 0.56);
+            g.fillStyle = "#FFE0B2"; g.beginPath(); g.moveTo(-w * 0.06, h * 0.2); g.lineTo(w * 0.06, h * 0.2); g.lineTo(0, h * 0.34); g.fill();
+            g.fillStyle = "#F48FB1"; g.fillRect(-w * 0.06, -h * 0.42, w * 0.12, h * 0.08); g.restore();
+        },
+        taxes(g, w, h) {             // a stack of gold coins
+            for (let i = 0; i < 4; i++) { const y = h * (0.78 - i * 0.14);
+                g.fillStyle = "#B8860B"; g.beginPath(); g.ellipse(w / 2, y + h * 0.04, w * 0.3, h * 0.11, 0, 0, 7); g.fill();
+                g.fillStyle = "#FFD54F"; g.beginPath(); g.ellipse(w / 2, y, w * 0.3, h * 0.11, 0, 0, 7); g.fill(); }
+            g.fillStyle = "#B8860B"; g.font = `800 ${Math.round(h * 0.16)}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", w / 2, h * 0.36);
+        },
+        complaints(g, w, h) {        // a megaphone
+            g.fillStyle = "#ECEFF1"; g.beginPath(); g.moveTo(w * 0.28, h * 0.4); g.lineTo(w * 0.72, h * 0.16); g.lineTo(w * 0.72, h * 0.84); g.lineTo(w * 0.28, h * 0.6); g.closePath(); g.fill();
+            g.fillStyle = "#E53935"; g.fillRect(w * 0.16, h * 0.38, w * 0.14, h * 0.24);
+            g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(3, w * 0.04); g.lineCap = "round";
+            for (const k of [0, 1]) { g.beginPath(); g.arc(w * 0.72, h / 2, w * (0.12 + k * 0.1), -0.6, 0.6); g.stroke(); }
+        },
+    };
+    [["permits", WN - 2.0], ["taxes", WN], ["complaints", WN + 2.0]].forEach(([id, x]) => {
+        const r = D.paint("ico_" + id, 128, 128, (g, w, h) => { g.fillStyle = accent; g.fillRect(0, 0, w, h); ICON[id](g, w, h); });
+        D.decal(r, 0.34, 0.34, x - 0.75, 2.45, cz + 0.085);
+    });
 
     // ── the rope line in front of the windows (posts + red velvet; the lane is open at the lobby end) ──
     if (!low) {

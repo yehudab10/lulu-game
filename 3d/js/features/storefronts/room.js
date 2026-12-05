@@ -10,6 +10,8 @@ import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
 import { buyExtra } from "../garage/buy.js";
 import { titleCase } from "./data.js";
 import * as kit from "../shops/kit.js";
+import { bakeBoxes } from "../interiors/dress.js";
+import { dressShop } from "./room-set.js";
 
 // (the door on the −z side and the shop toward +z: the engine's fixed room camera (yaw 0) looks +z from behind her)
 const DOOR = { x: 0, z: -2.9 };
@@ -35,7 +37,12 @@ function build(rt) {
     const [wallC, shelfC, accent] = R.pal || ["#efe6d2", "#8d6e63", "#1a237e"];
     const mats = new Map();
     const M = c => mats.get(c) || (mats.set(c, rt.own(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }))), mats.get(c));
-    const box = (c, x0, x1, y0, y1, z0_, z1_) => { const z0 = -z1_, z1 = -z0_; const g = rt.own(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0)); const m = new THREE.Mesh(g, typeof c === "string" ? M(c) : c); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.receiveShadow = true; rt.add(m); return m; };
+    // (every plain box goes into a group — the shell, the back shelves, the counter, the table — merged into ONE mesh each at
+    //  the end: ~100 boxes → 4 draws; ci/roomdress)
+    let grp = "shell";
+    const groups = new Map();
+    const box = (c, x0, x1, y0, y1, z0_, z1_) => { const z0 = -z1_, z1 = -z0_; const g = rt.own(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0)); const m = new THREE.Mesh(g, typeof c === "string" ? M(c) : c); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.receiveShadow = true; rt.add(m);
+        if (typeof c === "string") { if (!groups.has(grp)) groups.set(grp, []); groups.get(grp).push(m); } return m; };
     rt.bounds = { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     const col = (cid, x0, x1, z0, z1) => rt.cols.push({ id: cid, x0, x1, z0: -z1, z1: -z0, on: true });      // (the layout below is written door-at-+z: mirrored here, like box())
@@ -52,10 +59,14 @@ function build(rt) {
     box(accent, DOOR.x + 0.75, W / 2, 0, 0.6, D / 2 - 0.06, D / 2 + 0.06);
     col("back", -W, W, -D / 2 - 0.5, -D / 2 + 0.1);
     col("f1", -W, DOOR.x - 0.75, D / 2 - 0.12, D / 2 + 1); col("f2", DOOR.x + 0.75, W, D / 2 - 0.12, D / 2 + 1);
+    grp = "back";
     // the back shelves + their goods (colours from the shop's palette, a different pattern per shop)
     const r = rnd(id || "shop");
     for (const [x0, x1] of [[-3.7, -1.2], [1.2, 3.7]]) {
-        box(shelfC, x0, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.5);
+        // (an OPEN shelf unit — a back panel, two sides, a top, a plinth: it was one solid block, the goods buried inside it)
+        box(shade(shelfC, -0.08), x0, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.08);
+        box(shelfC, x0, x0 + 0.06, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52); box(shelfC, x1 - 0.06, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52);
+        box(shelfC, x0, x1, 2.24, 2.32, -D / 2 + 0.02, -D / 2 + 0.55); box(shade(shelfC, -0.15), x0, x1, 0, 0.12, -D / 2 + 0.02, -D / 2 + 0.52);
         for (const y of [0.55, 1.15, 1.75]) {
             box(shade(shelfC, -0.12), x0, x1, y - 0.04, y, -D / 2 + 0.02, -D / 2 + 0.52);
             for (let x = x0 + 0.12; x < x1 - 0.2; x += 0.22 + r() * 0.18) {
@@ -66,16 +77,20 @@ function build(rt) {
     }
     col("shelvesL", -3.8, -1.1, -D / 2, -D / 2 + 0.6); col("shelvesR", 1.1, 3.8, -D / 2, -D / 2 + 0.6);
     // the counter (the person stands behind it) + a display table on the left (her ONE thing)
+    grp = "counter";
     box(shade(shelfC, -0.05), -1.1, 1.1, 0, 1.0, -1.65, -1.15); box(shade(accent, 0.35), -1.15, 1.15, 1.0, 1.05, -1.7, -1.1);
     col("counter", -1.15, 1.15, -1.75, -1.05);
+    grp = "table";
     box(shade(shelfC, 0.05), -3.6, -2.2, 0, 0.8, -0.2, 0.7); box(accent, -3.65, -2.15, 0.8, 0.84, -0.25, 0.75);
     for (let i = 0; i < 5; i++) box(shade(accent, (r() - 0.5) * 0.6), -3.45 + i * 0.25, -3.3 + i * 0.25, 0.84, 0.95 + r() * 0.18, 0.05 + r() * 0.3, 0.2 + r() * 0.3);
     col("table", -3.7, -2.1, -0.3, 0.8);
     // the shop's own sign over the counter
     const sign = (R.sign || [id]).slice(0, 2);
-    const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); drawLines(g, `${R.emoji || ""} ${sign[0]}\n${sign[1] || ""}`, w / 2, h / 2, h * 0.26, [accent, shade(accent, 0.1)]); }, { px: 512 });
+    const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); drawLines(g, `${sign[0]}\n${sign[1] || ""}`, w / 2, h / 2, h * 0.26, [accent, shade(accent, 0.1)]); }, { px: 512 });
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
     rt.pointLight("shop", "#fff4e0", 6, 10).position.set(0, 2.7, 0);
+    try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop" }); } catch (e) { console.error("[storefronts] dress", e); }
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "back");
     // the person + the two things to do
     const who = R.who || { key: "npcMan", name: "the owner" };
     rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });

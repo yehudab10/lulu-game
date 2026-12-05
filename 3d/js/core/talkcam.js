@@ -43,6 +43,7 @@ export const TALK = {
     grace: 0.55,                           // s a closed box waits for the next line before the shot lets go
     face: 0.3,                             // s the pair takes to turn to each other
     cheat: 0.38,                           // rad each turns from the other toward the lens (both faces 3/4)
+    cheatSpot: 0.44,                       // …a crowd figure a little more (its face reads small on the street)
     near: 4.6, nearRoom: 6.0,              // m: the person spoken to stands this close to her (else no two-shot)
     // the shot: a MEDIUM shot — waist up, the hair's top (TALK.hair over the head's centre) clear — inside the free
     // picture (under topPx of chips, above the box / botPx of prompt) with `margin` all round; the lens from r[0] back to
@@ -363,8 +364,10 @@ function turn(o, yawW, w) {
 function run(env, camera, dt) {
     if (OFF || !camera || !env.lulu) { S.w = 0; return 0; }
     if (ctx.paused) return S.w;
-    // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot: start from nothing)
-    if (S.lastFrame < ctx.frames - 3) { if (S.boxCls) { S.boxCls = false; document.body.classList.remove("talkcam-box"); } S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
+    // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot — or it's ANOTHER camera: out of a
+    //  room into the street the same frame — the room's shot is in the room's coordinates: start from nothing)
+    if (S.lastFrame < ctx.frames - 3 || S.camRef !== camera) {
+        S.camRef = camera; if (S.boxCls) { S.boxCls = false; document.body.classList.remove("talkcam-box"); } S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
     S.lastFrame = ctx.frames;
     const F = ctx.cam && ctx.cam.free;
     // a talk beat (a street chat in bubbles — ctx.talkcam.beat): held while she stands there
@@ -456,6 +459,8 @@ function run(env, camera, dt) {
         turn(env.lulu, toB + clamp(wrapAngle(camA - toB), -TALK.cheat, TALK.cheat), fw);
         const PQ = S.partner, pose = PQ && PQ.pose;
         if (!(pose && (pose.sit || pose.lie))) turn(objOf(PQ), toA + clamp(wrapAngle(camB - toA), -TALK.cheat, TALK.cheat), fw);
+        // (an instanced crowd figure: it turns itself — its spot's face(x, z) — toward the same cheated heading)
+        if (PQ && PQ.spot && PQ.face && want) { const y = toA + clamp(wrapAngle(camB - toA), -TALK.cheat - TALK.cheatSpot, TALK.cheat + TALK.cheatSpot); try { PQ.face(B.x + Math.sin(y) * 2, B.z + Math.cos(y) * 2); } catch (e) { /* gone */ } }
     }
     return S.w;
 }

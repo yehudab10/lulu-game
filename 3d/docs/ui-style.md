@@ -24,6 +24,14 @@ a real game going to game people who are gonna judge this harshly". AGENTS golde
 - **A speaker's portrait** in the dialogue box is the person's own rendered head (`core/portrait.js`, automatic: pass
   `person` to `say()` / `choose()` when you know who's talking, `portrait: false` to opt out); a note / a phone falls back
   to the drawn icon for its emoji.
+- **The dialogue / choice box** (`core/dialog.js`, ci/dialogui) draws your words for you — write choices the way you
+  always have: a leading emoji becomes the set's drawn icon (only when EVERY choice in the question has one; otherwise
+  the leading pictures go and the words carry it), an emoji the set doesn't know is hidden, and ONE coin price —
+  `(💰12 fine, no strike)`, `(costs 💰45)`, `Buy it · 120 💰`, `— 1,200 💰`, a bare `· 180` at the end — becomes a drawn
+  coin chip at the right end (its leftover words, "fine, no strike", as a small label under the number). Every
+  character stays in the DOM in hidden spans, so a choice's `textContent` is exactly what you passed. The box is capped
+  (≤ 45 % of a sideways phone, ≤ 40 % upright): choices go 2 columns when the screen is wide, five+ scroll with a fade
+  + a chevron; a line over two lines steps its type down a notch. Test `dialogui`.
 - **An emoji in a HUD string you can't rewrite:** `iconize(html)` swaps every emoji the set knows (table `EMOJI`) for the
   drawn icon and keeps the emoji as hidden text (screen readers + text checks still see it). `ci/icons` wires it into the
   HUD's `prompt()`, toasts, chips and the phone.
