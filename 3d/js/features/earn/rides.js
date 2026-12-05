@@ -32,11 +32,12 @@ function drop() {
     if (RD.who) { RD.who.p.obj.removeFromParent(); RD.who = null; }
     hideBeacon("earn:rd");
 }
-/** Someone waving up ahead: at a lived-in door ahead of her car, standing out on the pavement. */
+/** Someone waving up ahead: at a lived-in door ahead of her car, standing out on the pavement. `anywhere` (tests): any
+ *  door around her, inside the distance the hud tick keeps a waving person (R.lose) — not one it lets go at once. */
 function spawn(anywhere = false) {
     const doors = ctx.homes && ctx.homes.doors ? ctx.homes.doors() : [];
     const c = ctx.car, fx = Math.sin(c.h), fz = Math.cos(c.h);
-    const cands = doors.filter(d => { const dx = d.ap.x - c.pos.x, dz = d.ap.z - c.pos.z, m = Math.hypot(dx, dz); return anywhere ? m < 300 : m > R.ahead[0] && m < R.ahead[1] && (dx * fx + dz * fz) / m > 0.75; });
+    const cands = doors.filter(d => { const dx = d.ap.x - c.pos.x, dz = d.ap.z - c.pos.z, m = Math.hypot(dx, dz); return anywhere ? m > R.pickup * 2 && m < R.lose * 0.8 : m > R.ahead[0] && m < R.ahead[1] && (dx * fx + dz * fz) / m > 0.75; });
     if (!cands.length) return false;
     const d = pick(cands), li = Math.floor(Math.random() * LOOKS.length), look = LOOKS[li];
     if (!models[look.key]) { ensureModels([look.key]).catch(() => { }); return false; }
