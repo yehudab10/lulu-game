@@ -57,7 +57,7 @@ export function prepare(h) { HM = h; }
 const DEF = defineInterior({
     id: "home", name: "a house", short: "the house", emoji: "🏠", title: "🏠 A HOUSE", model: "homesKit",
     models: ["homesItems", "homesBubbe", "homesDad", "homesMom", "homesBoy", "homesGirl", "homesBaby", "homesCat", "homesDog"],
-    light: "indoor", cam: { dist: 7.6, height: 6.2, lookY: 0.8, clampX: 2.4 }, walkSpeed: 3.4,
+    light: "indoor", cam: { dist: 7.6, height: 6.2, lookY: 0.8, clampX: 2.4, open: { z1: 3.2 } }, walkSpeed: 3.4,      // (open: the cut-away front — ci/camfix)
     build, tick, beforeLeave, dispose,
     luluPost(rt) {
         const V = rt.data.V;

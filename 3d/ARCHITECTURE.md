@@ -988,6 +988,24 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   screen or the OS) = a quick dip. A street chat in bubbles: `ctx.talkcam.beat(who, sec)` (who: a Person, an Object3D,
   or a spot `{ spot: true, x, z, hh }` for an instanced crowd figure). Lines from a person on screen: pass
   `{ person }` to `say` / `choose` so the camera (and the portrait) know who. `?talkcam=0` = off; tuning: `TALK`.
+- **🎥 The door shot** (`features/foot/doorcam.js`, ci/camfix): getting in / out of any car through its DOOR (not the
+  hurried hop) is watched from a three-quarter shot picked ONCE per beat — 8 bearings round the door × 2 heights (eye
+  level, then over the roofs of the cars in the next stall), tested against foot's wall clip AND the real meshes ≤ 12 m
+  round the car (Ima's house, a parked van: lines to her head, chest and knees); the clearest with the smallest swing
+  from the picture on screen + toward the camera that comes next (the driveway pull-out: in front; the chase: behind)
+  wins. `cam.cinematic(from, look, dt, rate, fov, { see })` cuts leaves / hedges on the line (`see`: her chest). Into the
+  shot: `cam.blend(sec, focus)` — the look moves along the line between the two pictures' looks at `focus` (her), so a
+  90° swing never pans her off a phone; a bad start picture (lens in her hair, her head off screen, a wall between) is a
+  cut instead. Out: one eased glide (0.9 s) to the driving camera; after getting out the free camera starts at the
+  shot's bearing AND height (a car in the next stall pulled the usual low pitch in to a crop). Test `camfix`.
+- **🎥 Room to stand back** (`features/interiors/engine.js` › `ROOMY`, `roomyYaw`, ci/camfix): in a small room the walls
+  behind her pulled the lens in to ~1 m and the near-lens fade made her a ghost. While the player leaves the look alone
+  the room camera eases (≤ a quarter turn) to the nearest bearing with `ROOMY.port / land` m of room behind her
+  (lines from her middle AND both shoulders — a partition's end in a doorway cut her in half). A room whose front is
+  cut away (the dollhouse houses: `luluHome`, `home`) says `cam.open: { z1: m }` — the lens may step back out through
+  that side. The furniture fade also keeps a CLEAR ZONE round her (lines ±0.45 / ±0.9 m either side of her chest +
+  knees): a door standing open there fades too (`narrow()`: door-sized, though floor-to-ceiling). `def.cam.roomy: false`
+  or `?roomy=0` turns the swing off.
 - **Same place, another camera** (car ↔ on foot, into / out of a roadside scene): `ctx.cam.blend(sec = 0.6)` instead of
   `ctx.cam.snap()`. The rigs still jump (so the next rig is settled), but the PICTURE eases from the pose on screen to
   wherever the next rig puts it. A jump of more than 70 m is a teleport and stays a cut, so it is safe to call anywhere.

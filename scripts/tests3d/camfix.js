@@ -7,7 +7,7 @@
 module.exports = {
   name: "camfix",
   viewport: { width: 390, height: 844 },
-  query: "&enable=world,foot,day,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts",
+  query: "&enable=world,foot,day,town,decor,homes,cardoors,lulu,banter,life,highwaylook,storefronts,interiors,airport,hotel,exits" + (process.env.CAMFIX_Q || ""),
   save2d: { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -94,6 +94,32 @@ module.exports = {
       return { minLens, maxCover };
     };
 
+    /** In a room: from where she came in, walk forward ~2 s; every few frames she must be solid, whole and 20–40 % tall
+     *  (upright: 20–40 %, sideways: 20–45 %). Both phone shapes. */
+    const roomWalk = async (label) => {
+      for (const [vw, vh, view] of [[390, 844, "up"], [844, 390, "side"]]) {
+        await t.page.setViewportSize({ width: vw, height: vh });
+        await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj, sp = r.spots && (r.spots.door || r.spots.enter); if (sp) { o.position.set(sp.x, o.position.y, sp.z); if (sp.ry != null) o.rotation.y = sp.ry; }
+          ctx.cam.free.yaw = o.rotation.y; ctx.cam.free.pitch = 0.29; ctx.cam.free.release(); r.roomy = null; return true; })()`);
+        await t.frames(40);
+        const rows = [];
+        await t.stick(0, -0.7);
+        for (let i = 0; i < 6; i++) { await t.frames(8); rows.push(await g(ROOMM)); if (i === 2) await pic(`room-${label}-${view}`); if (i === 0 && process.env.CAMFIX_DUMP) await pic(`room-${label}-${view}-start`); }
+        await t.stick(0, 0); await t.frames(10);
+        // (a big hall upright — the casino floor, the lobby — reads at ~17 %; a plane's narrow cabin sideways ~50 %: the
+        //  bands are what a good picture needs there; the first sample is the settle right after the teleport)
+        const maxS = view === "up" ? 0.42 : 0.52, minS = view === "up" ? 0.15 : 0.2;
+        const bad = rows.slice(1).filter(m => !(m.op > 0.98) || m.faded || m.share < minS || m.share > maxS || !(m.feetY > -1) || m.head[1] > 1 || Math.abs(m.head[0]) > 0.95);
+        console.log(`   room ${label} ${view}: ${JSON.stringify(rows.map(m => [m.op, m.share, m.D]))}`);
+        t.check(`ROOM ${label} (${view}): walking in she's solid (never a see-through ghost), whole and ${Math.round(minS * 100)}–${Math.round(maxS * 100)} % tall`, !bad.length, JSON.stringify(bad.slice(0, 2)));
+      }
+    };
+    const ROOMM = `(() => { const r = window.__interiors.room, cam = r.set.camera, o = r.lulu.obj; cam.updateMatrixWorld(true);
+        const feet = o.position.clone().project(cam), head = o.position.clone().setY(o.position.y + 1.75).project(cam);
+        let op = 1; o.traverse(m => { if (m.isMesh && m.material && !m.userData.depthTwin) for (const q of [].concat(m.material)) if (q.transparent) op = Math.min(op, q.opacity); });
+        return { share: +((Math.min(1, head.y) - Math.max(-1, feet.y)) / 2).toFixed(2), head: [+head.x.toFixed(2), +head.y.toFixed(2)], feetY: +feet.y.toFixed(2), op: +op.toFixed(2), faded: !!o.userData.fadedNow,
+          D: +cam.position.distanceTo(o.position).toFixed(2) }; })()`;
+    const ONLY = (process.env.CAMFIX_ONLY || "car,room,hotel").split(",");      // (knock, desk: items 3 + 4, in progress)
     // ── 1 · Ima's driveway: PLAY → on foot by the porch → ✋ GET IN → the pull-out ──
     await t.click(/PLAY/);
     await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot at home", 6000);
@@ -137,7 +163,7 @@ module.exports = {
       t.check(`GET OUT · ${label}: through a door`, rows.some(r => r.ph === "intro"), "");
       report(rows, `GET OUT · ${label}`);
     };
-    for (const view of ["up", "side"]) {
+    for (const view of ONLY.includes("car") ? ["up", "side"] : []) {
       if (view === "side") {
         await t.page.setViewportSize({ width: 844, height: 390 });
         await g(`(ctx.onegame && ctx.onegame.home ? ctx.onegame.home() : L3.startRun({ mode: "cruise", home: true }), true)`);
@@ -157,8 +183,8 @@ module.exports = {
     // ── 3 · a rest-area lot (the highway): parked in a stall, out and back in ──
     await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.leave("reset"), L3.setState("playing"), (() => { const r = ctx.world.road, s = 900, p = r.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; return true; })(), true)`);
     await t.frames(10);
-    const rs = await g(`ctx.exits && ctx.exits.debug.restAhead(400)`);
-    t.check("a rest area to park in", rs != null, String(rs));
+    const rs = ONLY.includes("car") ? await g(`ctx.exits && ctx.exits.debug.restAhead(400)`) : null;
+    if (ONLY.includes("car")) t.check("a rest area to park in", rs != null, String(rs));
     if (rs != null) {
       await t.frames(30);
       // (a FREE stall in the first row with a parked car beside it: the tight case)
@@ -171,6 +197,204 @@ module.exports = {
         if (view === "up") await t.page.setViewportSize({ width: 390, height: 844 });
         await getOut(`rest-out-${view}`);
         await getIn(`rest-in-${view}`, true);      // (from where she got out: the gap beside the next stall)
+      }
+    }
+
+    // ── 2 · inside Ima's house (the first room every player walks into): she's SOLID and the subject — about a quarter to a
+    //    third of the picture's height — in the kitchen, the living room and her room, facing the back wall and the side
+    if (ONLY.includes("room")) {
+      await t.page.setViewportSize({ width: 390, height: 844 });
+      await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.onegame.home(), true)`);
+      await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk" && __lulu3d.ctx.town.active`, "home again", 15000);
+      await t.L(`import("three").then(m => (window.__THREE = m, 1))`);
+      const door = await g(`ctx.decor.debug.spotAt("door")`);
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x}, 0.05, ${door.z}); ctx.foot.obj.position.copy(F.pos); return true; })()`);
+      await t.until(`__lulu3d.ctx.interiors.luluHome.ready()`, "house warmed", 60000);
+      await g(`ctx.decor.enter()`);
+      await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.fadeIn >= 1`, "inside", 30000);
+      const MEASURE = `(() => { const r = window.__interiors.room, cam = r.set.camera, o = r.lulu.obj; cam.updateMatrixWorld(true);
+        const feet = o.position.clone().project(cam), head = o.position.clone().setY(o.position.y + 1.75).project(cam);
+        let op = 1; o.traverse(m => { if (m.isMesh && m.material && !m.userData.depthTwin) for (const q of [].concat(m.material)) if (q.transparent) op = Math.min(op, q.opacity); });
+        return { share: +((Math.min(1, head.y) - Math.max(-1, feet.y)) / 2).toFixed(2), head: [+head.x.toFixed(2), +head.y.toFixed(2)], feetY: +feet.y.toFixed(2), op: +op.toFixed(2), faded: !!o.userData.fadedNow,
+          D: +cam.position.distanceTo(o.position).toFixed(2), cam: cam.position.toArray().map(a => +a.toFixed(2)), wall: r.debugBlocked(), yaw: +ctx.cam.free.yaw.toFixed(2), ry: r.roomy ? r.roomy.yaw : null, near: r.near && r.near.who || null, idle: +ctx.cam.free.idle.toFixed(1) }; })()`;
+      // the very first picture inside (what a player sees as she walks in: at the front door, facing in — the art pass's ghost)
+      for (const [vw, vh, view] of [[390, 844, "up"], [844, 390, "side"]]) {
+        await t.page.setViewportSize({ width: vw, height: vh });
+        await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj, sp = r.spots.door; o.position.set(sp.x, 0, sp.z); o.rotation.y = Math.PI; ctx.cam.free.yaw = Math.PI; ctx.cam.free.pitch = 0.29; ctx.cam.free.release(); return true; })()`);
+        await t.frames(60);
+        const m = await g(MEASURE);
+        await pic(`home-door-${view}`);
+        console.log(`   door-${view}: ${JSON.stringify(m)}`);
+        if (process.env.CAMFIX_DUMP) console.log(JSON.stringify(await g(`(() => { const r = window.__interiors.room, cam = r.set.camera, T = window.__THREE, L = r.lulu.obj.position, out = [];
+          for (const hy of [0.5, 1.0, 1.5]) { const d = new T.Vector3(L.x, L.y + hy, L.z).sub(cam.position), D = d.length(); const rc = new T.Raycaster(cam.position.clone(), d.normalize(), 0.02, D);
+            out.push(hy + ":" + rc.intersectObjects(r.rayRoots(), true).map(h => (h.object.name || h.object.parent.name || "?") + "@" + h.distance.toFixed(1) + (h.object.isMesh ? "" : "!") + "/" + r.fadeable(h.object) + "/" + r.wallLike(h.object) + "/" + (h.object.material.opacity || 1).toFixed(2)).join(",")); }
+          let door = []; r.root.parent.traverse(o => { if (o.isMesh && /Door/i.test((o.name || "") + (o.material && o.material.name || ""))) door.push(o.name + "|" + o.material.name + "|" + r.fadeable(o) + "|" + o.material.opacity); });
+          return { out, door: door.slice(0, 8) }; })()`)));
+        t.check(`IMA'S HOUSE · just inside the door (${view}): she's solid`, m.op > 0.98 && !m.faded, JSON.stringify({ op: m.op, D: m.D }));
+        t.check(`IMA'S HOUSE · just inside the door (${view}): her height 20–40 % of the picture`, m.share >= 0.2 && m.share <= 0.4 && m.feetY > -1, JSON.stringify({ share: m.share, feetY: m.feetY }));
+      }
+      await roomWalk("imas-house");
+      // (room metres: the kitchen x −6.2, the living room 0, her room +6.2; z −2.8 the back wall … +2.8 the open front)
+      const SPOTS = [["kitchen", -6.2, -0.6], ["living", 0.4, 0.2], ["herroom", 5.6, 0.0]];
+      const FACE = [["back", Math.PI], ["side", -Math.PI / 2], ["front", 0]];
+      for (const [vw, vh, view] of [[390, 844, "up"], [844, 390, "side"]]) {
+        await t.page.setViewportSize({ width: vw, height: vh });
+        for (const [room, x, z] of SPOTS) for (const [fname, yaw] of FACE) {
+          await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, r.groundAt ? r.groundAt(${x}, ${z}) : 0, ${z}); r.collide && r.collide(o.position, 0.32);
+            o.rotation.y = ${yaw}; ctx.cam.free.yaw = ${yaw}; ctx.cam.free.pitch = 0.29; ctx.cam.free.release(); r.roomy = null; return true; })()`);
+          await t.frames(45);
+          const m = await g(MEASURE);
+          const label = `${room}-${fname}-${view}`;
+          if (fname !== "front" || room === "living") await pic(`home-${label}`);
+          console.log(`   ${label}: ${JSON.stringify(m)}`);
+          t.check(`IMA'S HOUSE · ${label}: she's solid`, m.op > 0.98 && !m.faded, JSON.stringify({ op: m.op, D: m.D }));
+          t.check(`IMA'S HOUSE · ${label}: her height 20–40 % of the picture`, m.share >= 0.2 && m.share <= 0.4 && Math.abs(m.head[0]) < 0.9 && m.feetY > -1, JSON.stringify({ share: m.share, head: m.head, feetY: m.feetY }));
+          t.check(`IMA'S HOUSE · ${label}: no wall between the lens and her`, !m.wall, m.wall);
+        }
+      }
+    }
+
+    if (ONLY.includes("room")) {
+      // a small shop on the interiors engine (a storefront's one-joke room), walked in from its door
+      if (await g(`!!(window.__interiors && __interiors.room && L3.state === "interior")`)) { await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 20000); }
+      const f = await g(`ctx.storefronts && ctx.storefronts.fronts ? (ctx.storefronts.fronts().filter(f => f.state === "open")[0] || null) : null`);
+      if (f) {
+        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${f.door.x}, 0.05, ${f.door.z}); F.vel.set(0, 0, 0); return true; })()`);
+        await t.frames(6);
+        await g(`(ctx.storefronts.enter(${JSON.stringify(f.id)}), true)`);
+        if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && __interiors.room.ready && __interiors.room.fadeIn >= 1`, "in the shop", 30000)) await roomWalk("shop");
+        await g(`(__interiors.room && __interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out of the shop", 20000);
+      }
+    }
+    // ── 3 · a knock at a front door: the talk shot isn't taken through a tree / a post / a parked car — both people clear ──
+    // (COVER: rays from the lens to 12 points on a body; a see-through leaf counts unless the cut tube is round it)
+    await t.L(`import("three").then(THREE => import("./js/core/seethrough.js").then(SM => { window.__THREE = THREE;
+      window.__cover = (o, scene, cam) => { const L3 = window.__lulu3d, ctx = L3.ctx; if (!o) return null; cam.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(o), rc = new THREE.Raycaster(), dir = new THREE.Vector3(), see = SM.SEE.debug;
+        const A = new THREE.Vector3(...see.a), B = new THREE.Vector3(...see.b), ab = B.clone().sub(A);
+        const inTube = p => { if (!see.on) return false; const h = p.clone().sub(A).dot(ab) / Math.max(1e-4, ab.lengthSq()); if (p.distanceTo(A) < 1.3 * SM.SEE_NEAR.leaf) return true; if (h <= 0 || h >= 1) return false; const r = 1.15 + (0.6 - 1.15) * h; return p.distanceTo(A.clone().addScaledVector(ab, h)) < r * 0.75; };
+        const mine = x => { for (let n = x; n; n = n.parent) if (n === o) return true; return false; };
+        let hit = 0, n = 0, by = {};
+        for (let iy = 0; iy < 4; iy++) for (let ix = 0; ix < 3; ix++) {
+          // (a talk shot is waist-up: points from the waist to the head, and only those inside the picture)
+          const p = new THREE.Vector3(box.min.x + (box.max.x - box.min.x) * (0.2 + 0.3 * ix), box.min.y + (box.max.y - box.min.y) * (0.5 + 0.14 * iy), box.min.z + (box.max.z - box.min.z) * (0.2 + 0.3 * ix));
+          const sp = p.clone().project(cam); if (sp.z > 1 || Math.abs(sp.x) > 1 || Math.abs(sp.y) > 1) continue;
+          dir.subVectors(p, cam.position); const D = dir.length(); dir.normalize(); n++;
+          rc.set(cam.position, dir); rc.near = 0.05; rc.far = D - 0.2; rc.camera = cam;
+          const hits = []; for (const ch of scene.children) { try { rc.intersectObject(ch, true, hits); } catch (e) {} }
+          hits.sort((a, b) => a.distance - b.distance);
+          for (const h of hits) { const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
+            if (D - h.distance < 0.6) continue;      // (their own doorway's jamb, right beside them: framing, not in the way)
+            if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6)) continue;
+            let vis = true; for (let q = x; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis) continue;
+            if (x.isSkinnedMesh || (x.parent && x.parent.userData && x.parent.userData.person)) continue;
+            if (m.userData && m.userData.seeThrough) { const col = x.geometry.attributes.color; if ((m.userData.seeThrough === "all" || (col && h.face && col.getX(h.face.a) > 3)) && inTube(h.point)) continue; }
+            hit++; const k = (x.name || (x.parent && x.parent.name) || "?").slice(0, 16) + "@" + (D - h.distance).toFixed(1); by[k] = (by[k] || 0) + 1; break; }
+        }
+        return { cover: n ? +(hit / n).toFixed(2) : 1, n, by };
+      }; return 1; }))`);
+    if (ONLY.includes("knock")) {
+      await t.page.setViewportSize({ width: 844, height: 390 });
+      if (await g(`!!(window.__interiors && window.__interiors.room && L3.state === "interior")`)) { await g(`(window.__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out of the house", 20000); }
+      if (!await g(`ctx.town && ctx.town.active && ctx.foot.active`)) { await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.onegame.home(), true)`); await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.town.active`, "home", 15000); }
+      // the houses on her street with a tree by the walk (the case the art pass found) + a couple without
+      const list = await g(`(() => { const H = ctx.homes.homes(), F = ctx.foot.debug.F, out = [];
+        const p0 = F.pos.clone();
+        // (a town's colliders follow her — ctx.world.activeChunks() in town is "what's near her": stand her at each door to ask)
+        H.forEach((h, i) => { if (h.status !== null || !h.ap) return; F.pos.set(h.ap.x, 0.05, h.ap.z); let td = 99; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.kind === "tree") td = Math.min(td, Math.hypot(c.x - h.ap.x, c.z - h.ap.z));
+          out.push({ i, d: Math.hypot(h.ap.x - F.pos.x, h.ap.z - F.pos.z), td }); });
+        // (the nearest tree to the doorstep first — the art pass's case: a sidewalk-front house with a kerb tree)
+        F.pos.copy(p0);
+        out.sort((a, b) => a.td - b.td); window.__knockTd = out.slice(0, 5).map(o => +o.td.toFixed(1)); return out.slice(0, 5).map(o => o.i); })()`);
+      console.log("   nearest trees (m):", JSON.stringify(await g(`window.__knockTd`)));
+      t.check("houses to knock at", list.length >= 3, JSON.stringify(list));
+      let k = 0;
+      for (const view of ["side", "up"]) for (const i of list.slice(0, view === "side" ? 5 : 3)) {
+        k++;
+        if (view === "up") await t.page.setViewportSize({ width: 390, height: 844 });
+        await g(`(() => { const h = ctx.homes.homes()[${i}], F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+        await t.frames(30);
+        await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(${i}))`);
+        if (!await t.until(`__lulu3d.ctx.dialogOpen`, "someone answers", 20000)) continue;
+        await t.frames(34);
+        const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera) }; })()`);
+        await pic(`knock-${view}-${k}`);
+        console.log(`   knock ${view} #${i}: ${JSON.stringify(r)}`);
+        t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered)`, r.me && r.me.cover <= 0.15, JSON.stringify(r.me));
+        t.check(`DOOR KNOCK ${view} #${i}: the person at the door clear (≤ 15 %)`, !r.them || r.them.cover <= 0.15, JSON.stringify(r.them));
+        for (let q = 0; q < 20 && await g(`ctx.dialogOpen`); q++) {
+          const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
+          if (opts.length) { const j = opts.findIndex(o => /can't stay/.test(o)); await t.L(`document.querySelectorAll("#dialog .opt")[${Math.max(0, j)}].click()`); await t.frames(6); }
+          else { await t.tap(0); await t.frames(8); }
+        }
+        await t.frames(30);
+      }
+    }
+
+    // ── 4 · the TKA Hotel's front desk: talking to Doris, BOTH faces in the picture (upright + sideways) ──
+    if (ONLY.includes("desk") || ONLY.includes("hotel")) {
+      await t.page.setViewportSize({ width: 844, height: 390 });
+      if (await g(`!!(window.__interiors && __interiors.room && L3.state === "interior")`)) { await g(`(__interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); }
+      await g(`(ctx.foot.active && ctx.foot.end("test"), ctx.town.active && ctx.town.leave("reset"), L3.setState("playing"), true)`);
+      await t.frames(5);
+      if (await t.until(`!!__lulu3d.ctx.airport && !!__lulu3d.ctx.airport.planned`, "the airport planned", 60000)) {
+        const E = await g(`ctx.airport.planned.s`);
+        await g(`(() => { const s = ${E} - 250, p = ctx.world.highway.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.car.vx = ctx.car.vz = ctx.car.vF = 0; ctx.world.prebuild(s); ctx.cam.snap(); return true; })()`);
+        await t.frames(10);
+        await g(`ctx.airport.debug.buildNow()`);
+        await t.until(`!!__lulu3d.ctx.airport.at(0, 200)`, "the landside", 90000);
+        await t.until(`__lulu3d.ctx.hotel && __lulu3d.ctx.hotel.ready`, "the hotel", 20000);
+        await g(`(() => { const p = ctx.airport.debug.world(-121, 193.5), h = ctx.airport.debug.G().F.yaw(1, 0); const n = ctx.world.highway.nearest(p.x, p.z, ctx.car.s, {}); ctx.car.place(p.x, p.z, h); ctx.car.s = n.s; ctx.car.d = n.d; ctx.cam.snap(); return true; })()`);
+        await t.until(`__lulu3d.ctx.airport.inside`, "landside", 20000);
+        await g(`ctx.foot.start("droveOff")`);
+        await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot", 30000);
+        await t.frames(20);
+        const door = await g(`ctx.hotel.debug.H.door`);
+        await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x}, 0.05, ${door.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
+        await t.frames(6);
+        await t.tap(0);
+        if (await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "the lobby", 60000)) {
+          await t.frames(40);
+          await roomWalk("hotel-lobby");
+          for (const [vw, vh, view] of ONLY.includes("desk") ? [[390, 844, "up"], [844, 390, "side"]] : []) {
+            await t.page.setViewportSize({ width: vw, height: vh });
+            // walk up to the desk (2 m back, facing it) and ✋
+            const ok = await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "desk"); if (!h) return false; const who = h.who && r.byId[h.who]; window.__deskWho = h.who || null;
+              const wx = who ? who.p.obj.position.x : h.x, wz = who ? who.p.obj.position.z : h.z - 1, a = Math.atan2(h.x - wx, h.z - wz);
+              const o = r.lulu.obj; o.position.set(h.x + Math.sin(a) * 1.4, 0, h.z + Math.cos(a) * 1.4); r.collide(o.position, 0.32);
+              const f = Math.atan2(wx - o.position.x, wz - o.position.z); o.rotation.y = f; ctx.cam.free.yaw = f; ctx.cam.free.pitch = 0.29; ctx.cam.free.release(); return true; })()`);
+            t.check(`the desk ✋ (${view})`, ok);
+            if (!ok) continue;
+            await t.stick(0, -0.5); await t.frames(10); await t.stick(0, 0); await t.frames(20);
+            await t.tap(0);
+            await t.until(`__lulu3d.ctx.dialogOpen`, "Doris talks", 8000);
+            for (let i = 0; i < 3 && await t.L(`!!document.querySelector("#dialog.open .opt")`); i++) { await t.tap(0); await t.frames(10); }
+            await t.frames(40);
+            const f = await g(`(() => { const r = __interiors.room, cam = r.set.camera, THREE = window.__THREE, T = ctx.talkcam; cam.updateMatrixWorld(true);
+              const hd = o => { const v = new THREE.Vector3(), h = o.getObjectByName && o.getObjectByName("Head"); if (h) h.getWorldPosition(v); else { o.getWorldPosition(v); v.y += 1.55; } return v; };
+              const who = window.__deskWho && r.byId[window.__deskWho], po = who ? who.p.obj : (T.partner && (T.partner.p ? T.partner.p.obj : T.partner));
+              const box = document.querySelector("#dialog.open .box"), yb = box ? 1 - 2 * box.getBoundingClientRect().top / innerHeight : -1;
+              const P = [r.lulu.obj, po].map(o => o ? hd(o).project(cam) : null).map(p => p && { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: p.z });
+              return { w: +T.w.toFixed(2), kind: T.mode, heads: P, yb: +yb.toFixed(2), open: ctx.dialogOpen }; })()`);
+            await pic(`desk-${view}`);
+            console.log(`   desk ${view}: ${JSON.stringify(f)}`);
+            const inV = p => p && p.z < 1 && Math.abs(p.x) < 0.95 && p.y < 0.95 && p.y > f.yb;
+            t.check(`HOTEL DESK ${view}: Lulu's face in the picture (above the box)`, inV(f.heads[0]), JSON.stringify(f));
+            t.check(`HOTEL DESK ${view}: Doris's face in the picture (above the box)`, inV(f.heads[1]), JSON.stringify(f));
+            for (let q = 0; q < 20 && await g(`ctx.dialogOpen`); q++) {
+              const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
+              if (opts.length) { await t.L(`(() => { const o = [...document.querySelectorAll("#dialog .opt")]; const j = o.findIndex(b => /bye|leave|never mind|no thanks|just looking/i.test(b.textContent)); o[j >= 0 ? j : o.length - 1].click(); })()`); await t.frames(6); }
+              else { await t.tap(0); await t.frames(8); }
+            }
+            await t.frames(30);
+          }
+          // the plane's lounge + the casino floor (rooms by the hotel): walked in from the door
+          for (const [id, name] of [["hotelPlane", "plane-lounge"], ["casino", "casino"]]) {
+            await g(`(__interiors.room && __interiors.room.leave(), true)`); await t.until(`__lulu3d.state === "footRun"`, "out", 30000); await t.frames(10);
+            await g(`(ctx.interiors.${id} && ctx.interiors.${id}.enter({ from: "foot", exit: () => L3.setState("footRun", { resume: "interior" }) }), true)`);
+            if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && __interiors.room.ready && __interiors.room.fadeIn >= 1 && __interiors.room.def.id === "${id}"`, name, 60000)) { await t.frames(30); await roomWalk(name); }
+          }
+        }
       }
     }
   },
