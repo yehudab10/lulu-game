@@ -274,7 +274,9 @@ export function bakeBoxes(rt, list, wall = false) {
     const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
     mesh.receiveShadow = true; mesh.castShadow = !wall;
     mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-    if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; }
+    // (furniture is always fadeable for the room camera, whatever its merged size: a 3 m patch left to its size read as the
+    //  room's shell — never faded — and hid her in a corner, qa27 in Hatzalah)
+    if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; } else mesh.userData.fadeOk = true;
     mesh.name = "Baked";
     rt.add(mesh);
     return mesh;

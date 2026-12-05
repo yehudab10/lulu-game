@@ -32,7 +32,7 @@ function prim(name) {
 }
 
 export class Builder {
-    constructor() { this.pos = []; this.col = []; this.uv = []; }
+    constructor() { this.pos = []; this.col = []; this.uv = []; this.sw = []; }
     /** a primitive at (x, y, z), turned `rot` about y, scaled (sx, sy, sz), one colour (± a little per face: `jit`) */
     add(name, x, y, z, rot, sx, sy, sz, color, jit = 0, rnd = null, leaf = false) {
         const P = prim(name);
@@ -46,6 +46,7 @@ export class Builder {
                 const a = P[i + j], b = P[i + j + 1], c = P[i + j + 2];
                 this.pos.push(e[0] * a + e[4] * b + e[8] * c + e[12], e[1] * a + e[5] * b + e[9] * c + e[13], e[2] * a + e[6] * b + e[10] * c + e[14]);
                 this.col.push(_c.r * k + (leaf ? LEAF_FLAG : 0), _c.g * k, _c.b * k);
+                this.sw.push(leaf ? Math.max(0, this.pos[this.pos.length - 2]) : 0);     // (the wind sway's weight: height, leaves only)
                 this.uv.push(WHITE_UV[0], WHITE_UV[1]);
             }
         }
@@ -62,7 +63,7 @@ export class Builder {
         const pts = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
         const P = pts.map(([u, v]) => [x + cx * u, y + v, z - sx * u]);
         const U = [[uvr[0], uvr[1]], [uvr[2], uvr[1]], [uvr[2], uvr[3]], [uvr[0], uvr[3]]];
-        for (const i of [0, 1, 2, 0, 2, 3]) { this.pos.push(...P[i]); this.col.push(1, 1, 1); this.uv.push(...U[i]); }
+        for (const i of [0, 1, 2, 0, 2, 3]) { this.pos.push(...P[i]); this.col.push(1, 1, 1); this.uv.push(...U[i]); this.sw.push(0); }
     }
     get empty() { return !this.pos.length; }
     geometry() {
@@ -70,6 +71,7 @@ export class Builder {
         g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
         g.setAttribute("color", new THREE.Float32BufferAttribute(this.col, 3));
         g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
+        g.setAttribute("sway", new THREE.Float32BufferAttribute(this.sw, 1));
         g.computeVertexNormals();
         g.computeBoundingSphere();
         return g;

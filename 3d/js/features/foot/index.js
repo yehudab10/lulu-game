@@ -18,6 +18,7 @@
 //
 // Provides ctx.foot { start(reason, opts), active, level, addSpot(spot), meetAvigail(outcome) }.
 // Emits foot:start {reason, level} / foot:end {why, reason, coins}, stat footDist / weddings.
+import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d } from "../../core/save.js";
@@ -37,6 +38,7 @@ import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
+import { pickDoorShot, segDist } from "./doorcam.js";
 import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -399,6 +401,7 @@ function end(why = "end") {
 
 // ── back behind a wheel ─────────────────────────────────────────────────
 /** v: { own, vtype, key, colors, x, z, h, lemon, how } */
+let fromDoorShot = false;
 function enterCar(v) {
     const car = ctx.car, G = ctx.G, T = ctx.traffic;
     const ownStub = F && F.car && F.car.stub;
@@ -418,7 +421,9 @@ function enterCar(v) {
     G.invSoft = true;            // (a courtesy shield as she pulls away: no blink)
     G.lemon = v.lemon ? { type: v.lemon, drift: Math.random() < 0.5 ? -1 : 1, sput: 0 } : null;
     G.borrowed = v.own ? null : v.vtype;
-    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(0.6); else ctx.cam.snap(); }      // (the picture glides to the chase cam)
+    // (the picture glides to the chase cam — from the door shot, one slower eased move: ci/camfix)
+    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(fromDoorShot ? 0.9 : 0.6, fromDoorShot ? () => _hd.set(ctx.car.pos.x, 1.2, ctx.car.pos.z) : null); else ctx.cam.snap(); }
+    fromDoorShot = false;
     setState(v.state && ctx.states[v.state] ? v.state : "playing");     // (v.state: a driving state of the caller's — world's driveway pull-out)
     A.setMusic("../luludriving.mp3");
     if (v.lemon === "tire") H.toast("🛠️ FLAT TIRE — it PULLS!", "red");
@@ -486,6 +491,19 @@ function hopIn(v, opts = {}) {
         g.openAt = g.reach * 0.35;
     } else g.dur = HOP_IN;
     if (door && hurry && !vault) CD.swing(door, side, 1, 0.12);      // (yanked open)
+    // 🎥 the door shot (ci/camfix): the beat is watched from a clear three-quarter shot, the picture glides there (a cut if
+    // the glide would pass through her head), and the driving camera takes over with one eased glide once she's seated
+    if (door && !hurry && ctx.camera && ctx.cam && ctx.cam.blend && !ctx.skipping) {
+        const shot = pickDoorShot(v, side, clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: v.state === "worldPullOut" ? "front" : "behind" });
+        if (shot) {
+            g.shot = shot;
+            // (a glide from a picture that doesn't show her properly — her head off the screen, the lens in her hair —
+            //  or one that would pass through her head is a cut instead: straight to a good picture)
+            const head = _hd.set(F.pos.x, 1.5, F.pos.z), c = ctx.camera, hv = _hv.copy(head).project(c);
+            const bad = c.position.distanceTo(head) < 2.5 || hv.z > 1 || Math.abs(hv.x) > 0.7 || Math.abs(hv.y) > 0.85 || shot.blocked(head, c.position);
+            if (bad || segDist(head, c.position, shot.from) < 0.8) ctx.cam.snap(); else ctx.cam.blend(0.35, shot.see);
+        }
+    }
     F.phase = "getin"; F.phaseT = 0;
     F.vel.set(0, 0, 0);
     F.hotwire = null; F.approach = null; F.hail = null;
@@ -546,6 +564,7 @@ function updateGetIn(dt, P) {
     if (g.dressed) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
     doorBehind = doorK > 0.05 && !theirs ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
+    fromDoorShot = !!g.shot;
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
     if (doorBehind && !g.v.own) doorBehind = null;          // (a borrowed shell took it in attachShell)
@@ -555,6 +574,7 @@ function updateGetIn(dt, P) {
     const C = ctx.car;
     if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
+const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
 function attachShell(v) {
@@ -1127,7 +1147,8 @@ function updateIntro(dt) {
     if (!F.titleShown && prog > 0.2 && F.reason !== "droveOff" && F.reason !== "knockout") {
         F.titleShown = true;
         // (a hint: once she's seen it, it isn't repeated every time she steps out — ci/calmfoot. A wreck still says so.)
-        if (!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
+        // (ci/artpass: only when she has NO car to get back into — "borrow a car" with her own pink car beside her read wrong)
+        if ((!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) && !(F.car && F.car.drivable)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
     }
     if (!F.introSaid && prog > 0.32) { F.introSaid = true; bubble(o, F.introLine, 3.2); }
     // (she's hers again as soon as she's on her feet — the banner and her line carry on while she walks)
@@ -1216,6 +1237,13 @@ function beginWalk() {
         // (the climb-out shot looks a little across the road: square it up so "up" walks along the road — the 0.45 s
         // glide into the free camera hides the turn)
         for (const a of [F.h, F.h + Math.PI]) if (Math.abs(wrapAngle(a - fc.yaw)) < 0.5) fc.yaw = a;
+        // (out of a door shot — ci/camfix: the free camera keeps the shot's bearing AND its height, which was picked clear of
+        //  the car parked in the next stall / along the kerb; at today's low pitch that car pulled it in to a crop of her)
+        if (F.outShot) {
+            const s = F.outShot, dx = s.from.x - s.see.x, dz = s.from.z - s.see.z;
+            fc.yaw = Math.atan2(-dx, -dz);
+            fc.pitch = Math.atan2(s.from.y - s.see.y, Math.hypot(dx, dz));
+        }
     }
     if (F.home && F.home.hint) ctx.G.hint = typeof F.home.hint === "function" ? F.home.hint() : F.home.hint;
     else if (F.reason === "knockout") { if (input.device !== "touch") ctx.G.hint = `${glyph("interact")} near your car to hop back in 🚗 · or take a walk`; }
@@ -1252,6 +1280,26 @@ function footCamera(dt) {
         try { if (F.script.camera(dt) === true) return true; } catch (e) { console.error("[foot] script camera", e); }
     }
     const cam = ctx.cam;
+    // 🎥 the door shot (ci/camfix): in through a door — and out through one, until she's on her feet and walking
+    if (F.phase === "getin" && F.getin && F.getin.shot) {
+        const s = F.getin.shot;
+        cam.cinematic(s.from, s.look, dt, 30, s.fov, { see: s.see });
+        return true;
+    }
+    if (F.phase === "intro" && (F.getout || F.outShot) && ctx.camera) {
+        if (!F.outShot) {
+            F.outShot = pickDoorShot(F.getout.v, F.getout.side, clipCam, ctx.camera, [F.getout.obj, F.lulu.obj, ctx.car.obj], { her: F.hopTo, next: "behind" }) || null;
+            // (into the shot: a glide that keeps her in the picture — or a cut, when the straight line there would pass
+            //  through her in the seat / a wall)
+            const s = F.outShot;
+            if (s && ctx.cam.blend && !ctx.skipping) {
+                const head = _hd.set(F.hopFrom.x, 1.4, F.hopFrom.z), c = ctx.camera.position;
+                if (segDist(head, c, s.from) < 1.2 || s.blocked(head, c)) ctx.cam.snap(); else ctx.cam.blend(0.45, s.see);
+            }
+        }
+        const s = F.outShot;
+        if (s) { cam.cinematic(s.from, s.look, dt, 30, s.fov, { see: s.see }); return true; }
+    }
     if (F.phase === "intro") {
         // a 3/4 shot over her shoulder, in the ROAD's frame (a wreck leaves the car facing any way — framing
         // off its heading parked the camera on top of the car), so when she starts walking the follow cam
@@ -2025,13 +2073,14 @@ function doorAhead() {
 function coachDid(k) { const n = S.coach[k] || 0; if (n < 99) { S.coach[k] = n + 1; saveSoon(); } }
 function coachHint() {
     // (a walk hint is up — the first start's "drag the WALK pad to your car": ONE thing to do at a time; ci/sweep-phone)
-    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint)) return "";
+    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint) || (ctx.G && ctx.G.coaching)) return "";
     const c = S.coach, young = F.t < 45;
     if (F.camFree && ctx.cam && ctx.cam.free && ctx.cam.free.looks > (F.looks0 || 0) && !F.lookedThisWalk) { F.lookedThisWalk = true; coachDid("look"); }
-    if ((c.jump || 0) < 3 && young) return input.device === "touch" ? "⤴ tap JUMP · hold it = higher" : `${glyph("jump")} JUMP · hold = higher`;
+    // (touch: a thumb taps the JUMP button itself — core/coach.js; ci/artpass)
+    if ((c.jump || 0) < 3 && young) { if (input.device === "touch") { F.coachBtn = "tJump"; return ""; } return `${glyph("jump")} JUMP · hold = higher`; }
     if (F.near && (c.perch || 0) < 3) return `${glyph("jump")} hop up on the ${F.near}!`;
     if ((c.look || 0) < 2 && young) return input.device === "touch" ? "👆 drag the picture to look around" : `${glyph("freeLook")} look around — it stays put`;
-    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`;
+    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) { if (input.device === "touch") { F.coachBtn = "tRoll"; return ""; } return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`; }
     return "";
 }
 /** Something low and standable close in front of her (for the coach). */
@@ -2061,7 +2110,10 @@ function interact(P, dt = 1 / 60) {
     // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
     const ahead = pr ? null : doorAhead();
+    F.coachBtn = null;
     const coach = pr || ahead ? "" : coachHint();
+    if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
+    else if (F.coached) { F.coached = false; coachOff("tap"); }
     H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
@@ -2467,14 +2519,18 @@ function goalChip() {
 function hud() {
     goalChip();
     if (F.reason === "home" && homeQuiet()) { if (chipEl) { chipEl.remove(); chipEl = null; } return; }    // (just stepping out of the house: no "ON FOOT" trip chip)
-    if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
+    // (ci/artpass: a bare "ON FOOT" said what the picture already shows — in every town shot, stacked over the scene. The
+    //  chip shows only when it carries something: a story trip's progress, coins picked up on foot, sore feet)
+    const carries = (ctx.G.mode === "story" && ctx.trip) || F.coins || B.chip(F);
+    if (!carries) { if (chipEl) { chipEl.remove(); chipEl = null; chipText = ""; } }
+    else if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
     const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);
     const label = ctx.G.mode === "story" && ctx.trip ? "trip" : "🏡";
     // (the "🏡 %" was the old walk-to-Bubbe's run's progress: in the open world it read "🏡 100% · best 100%" in every town
     //  and room and meant nothing to a player — only a story trip, where it's the trip's progress, shows it; ci/sweep-phone)
     const prog = label === "trip" ? ` <small>· trip ${Math.round(f * 100)}% · best ${Math.round(best * 100)}%</small>` : "";
     const t = `🚶‍♀️ ON FOOT${prog}${F.coins ? ` <small>· 💰+${F.coins}</small>` : ""}${B.chip(F)}`;
-    if (t !== chipText) { chipText = t; chipEl.innerHTML = t; }
+    if (chipEl && t !== chipText) { chipText = t; chipEl.innerHTML = t; }
     const ch = F.chase;
     if (ch && !ch.giveUp) {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }

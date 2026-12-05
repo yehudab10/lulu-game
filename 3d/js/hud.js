@@ -960,13 +960,21 @@ export function hudSlot(name) {
     return s;
 }
 
+/** A prompt is ONE or two words (3d/docs/ui-style.md › prompt): a plain-words tail after " — " ("GET IN — let's go!",
+ *  "DUCK IN — change your look", "CLOSED — back soon") is kept only as hidden text (screen readers + text checks still
+ *  see it); a tail with a number, a picture or markup (a price, a lock, a name) stays on screen. ci/artpass */
+export function promptWords(html) {
+    const m = /^([\s\S]*?\S) — ([^<>\d]*)$/.exec(String(html));
+    if (!m || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}💰🔒]/u.test(m[2]) || m[2].length > 60) return html;
+    return `${m[1]}<span class="ic-vh"> — ${m[2]}</span>`;
+}
 /** A small prompt above the bottom edge: "✋ ✕ Talk to Heshy". Pass "" to clear. */
 let lastPrompt = null, promptWas = false;
 export function prompt(html) {
     if (html === lastPrompt) return;
     lastPrompt = html;
     const s = hudSlot("bottom");
-    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${html}</div>` : "";
+    s.innerHTML = html ? `<div class="prompt${promptWas ? "" : " in"}">${promptWords(html)}</div>` : "";
     if (html && !promptWas) ui("prompt");
     promptWas = !!html;
     if (html) fitHud();

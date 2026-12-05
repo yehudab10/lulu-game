@@ -25,6 +25,7 @@ import { input, glyph } from "../../input.js";
 import { store, saveSoon } from "../../core/save.js";
 import { pause, setControlRow } from "../../core/screens.js";
 import * as H from "../../hud.js";
+import { coachOn, coachOff } from "../../core/coach.js";
 import "./style.js";
 import "./look.js";                // (after style.js: the game-UI layer on top of it — ci/phoneui)
 import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp, refresh, buildCorner, refreshCorner, visibleApps, partyOn } from "./ui.js";
@@ -107,8 +108,8 @@ Object.defineProperty(phone, "isOpen", { get: () => PH.open, configurable: true 
 // ── input: touchpad / Tab / L3 (Xbox) open + close; PS L3 = the map shortcut ──
 // Priority 50 so we run BEFORE other "hud" hooks and can consume the edge (meta's
 // scrapbook-on-touchpad only applies on the title / pause menu then).
-let keyHint = false;
-hook("hud", () => {
+let keyHint = false, coachT = 0;
+hook("hud", (dt) => {
     const P = input.pressed;
     if (PH.open) {
         if (P.phone) { closePhone(); P.phone = P.map = false; }
@@ -127,7 +128,15 @@ hook("hud", () => {
     // (not over the first-drive tutorial's cards: both came up together at a new player's first pull-out; ci/sweep-phone)
     if (!S.hinted && ctx.state === "playing" && (G.runTime || 0) > 8 && ctx.enabled("phone") && !H.popupsBlocked() && !G.tutorial) {
         S.hinted = true; saveSoon();
-        H.banner(`<b>📱 Lulu's phone</b><small>map · messages · radio · jobs — ${input.device === "touch" ? "tap 📱 up top" : "press " + glyph("phone")}</small>`, 3600, { key: "phone" });
+        // (ci/artpass: on touch, SHOW it — a thumb taps the 📱 button itself for a few seconds, no card mid-screen; with a
+        //  pad / keys, a short card: the phone + the button to press)
+        if (input.device === "touch") coachT = 4.5;
+        else H.banner(`<b>📱 Lulu's phone</b><small>${glyph("phone")}</small>`, 3200, { key: "phone" });
+    }
+    if (coachT > 0) {
+        coachT -= dt || 0.033;
+        if (coachT <= 0 || PH.open || input.device !== "touch" || ctx.state !== "playing") { coachT = 0; coachOff("tap"); }
+        else coachOn("phoneBtn", "tap");
     }
 }, 50);
 
