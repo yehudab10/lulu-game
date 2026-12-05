@@ -146,7 +146,9 @@ async function body(t) {
       await t.until(`__lulu3d.state === "lawJail"`, "reload: back in the cell", 60000);
       console.log("   reload back:", JSON.stringify(await where()), JSON.stringify(await g(`ctx.civic && ctx.civic.place`)));
       await g(`(${D}.FORCE.quietCourt = true, ${D}.FORCE.verdict = "dismissed", true)`);
-      if (!await talk(CELL, "reload: the cell menu")) return;
+      // (nothing to read on the way back in — the cell menu just comes up, focused on 🏃 Escape: WAIT for it. A blind ✕
+      //  mash (talk) could land the frame it appears — on CI's slow model load it did, and she broke out to the street)
+      if (!await t.until(CELL, "reload: the cell menu", 60000)) return;
       await t.L(`document.querySelector("#lawCourtBtn").click()`);
       await t.until(`__lulu3d.state === "lawCourt"`, "reload: to court", 30000);
       await talk(`__lulu3d.state === "footRun" || __lulu3d.state === "playing"`, "reload: the trial → out", /^(?!.*(💰|Plea|plea|[Bb]ribe|costs)).*/);

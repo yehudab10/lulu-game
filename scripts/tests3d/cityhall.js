@@ -156,7 +156,9 @@ module.exports = {
           t.check(`${id} ${label}: the room stays light (≤ 200 draw calls — the town budget is 240 — and ≤ 80k tris) (${pf.maxCalls} / ${pf.maxTris})`, pf.maxCalls <= 200 && pf.maxTris <= 80000);
           for (const [nm, x] of [["lobby", 0], ["office", -6.0], ["windows", 6.0]]) { await room(`(r.lulu.obj.position.set(${x}, 0, 1.2), r.updateCamera(0, true), true)`); await t.frames(18); if (id === "midwood" || !f.mayorOut) await t.shot(`cityhall-${id}-${nm}${f.mayorOut ? "-out" : ""}`); }
           // using every hot-spot pays / costs nothing (with nothing owed: the Taxes window CAN take a payment — two presses)
-          await g(`(ctx.cityhall.tax && (ctx.cityhall.tax.ledger.bills.length = 0), ctx.cityhall.permits && (ctx.cityhall.permits.PM.open.length = 0), true)`);
+          // (…and the PERMITS window's parking permit — features/goodfor, ci/places2 — already hers today: a hot-spot's first choice is
+          //  "🅿️ Yes · 20", a purchase she asks for, not a hot-spot that charges; places2 checks the sale itself)
+          await g(`(ctx.cityhall.tax && (ctx.cityhall.tax.ledger.bills.length = 0), ctx.cityhall.permits && (ctx.cityhall.permits.PM.open.length = 0), ctx.goodfor && (ctx.goodfor.debug.S.permit[${JSON.stringify(id)}] = Date.now() + 864e5), true)`);
           // (with every feature on — qa15 — ci/earn's one-time "first time here / first time doing this" bonuses (12 coins each, once
           //  ever, features/earn: `earn:first`) can land on the first room's hot-spots; they are the ONLY coins allowed, and counted)
           await t.L(`import("./js/core/ctx.js").then(m => { window.__earnFirst = 0; if (!window.__earnFirstOn) { window.__earnFirstOn = true; m.on("earn:first", e => { window.__earnFirst += (e && e.pay) || 0; }); } return true; })`);

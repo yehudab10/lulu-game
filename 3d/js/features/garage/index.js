@@ -41,7 +41,7 @@ function nextRideHtml() {
     if (!next) return "All the shops are in town now";
     const sk = SKINS[next], price = SKIN_SHOP[next].price, have = wallet.coins;
     const f = Math.max(0, Math.min(1, have / price));
-    return `<span class="gx-next"><span>Next car: <b>${sk.name}</b> · ${f >= 1 ? `you can buy it at ${SKIN_SHOP[next].where || "Uncle Refael's"}!` : `${have.toLocaleString()} / ${price.toLocaleString()} 💰`}</span>
+    return `<span class="gx-next"><span>Next car: <b>${sk.name}</b> · ${f >= 1 ? `you can buy it at ${SKIN_SHOP[next].where || "Uncle Refael's"}!` : `<i class="gx-coinchip">${have.toLocaleString()} / ${price.toLocaleString()} 💰</i>`}</span>
         <span class="gx-nbar"><i style="width:${(f * 100).toFixed(0)}%;background:linear-gradient(90deg, ${sk.dark}, ${sk.body})"></i></span></span>`;
 }
 
@@ -80,6 +80,8 @@ css("garage", `
 .btn.gx-gold { background: linear-gradient(#FFC107, #FF8F00); color: #2b1b00; }
 .btn.gx-gold .glyph { background: rgba(0,0,0,.75); color: #fff; }
 .gx-next { margin: 8px auto 2px; width: min(320px, 100%); font-size: 13px; font-weight: 600; opacity: .85; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.gx-coinchip { font-style: normal; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; border-radius: 999px; background: #FFF1C7; color: #6b4a00; font-variant-numeric: tabular-nums; }
+.gx-coinchip .ic { width: 16px; height: 16px; }
 .gx-nbar { display: block; width: 100%; height: 9px; border-radius: 999px; background: rgba(0,0,0,.12); overflow: hidden; }
 .gx-nbar i { display: block; height: 100%; border-radius: 999px; }
 .gx-hud { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }

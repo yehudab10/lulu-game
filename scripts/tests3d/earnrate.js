@@ -38,7 +38,10 @@ module.exports = {
     const SPEED = 30;
     const leg = async (keen, metres) => {
       await g(`(ctx.G.invT = 9999, ctx.banter.autopilot = { d: 1.75, speed: ${SPEED} }, window.__keen = ${keen}, window.__road = 0, window.__s0 = ctx.car.s, true)`);
-      await t.until(`__lulu3d.ctx.car.s - window.__s0 > ${metres}`, `${keen ? "keen" : "lazy"}: ${metres} m`, 600000);
+      if (!await t.until(`__lulu3d.ctx.car.s - window.__s0 > ${metres}`, `${keen ? "keen" : "lazy"}: ${metres} m`, 600000))
+        // (CI: "keen: 4000 m" timed out at frame 22143 — the local run takes 174 s — so say where she is stuck and what is around her)
+        console.log("   DIAG stuck", JSON.stringify(await g(`(() => { const c = ctx.car, near = ctx.traffic.cars.filter(o => Math.abs(o.s - c.s) < 40).map(o => [o.kind || (o.data && o.data.kind), Math.round(o.s - c.s), +o.d.toFixed(1), +(o.speed || 0).toFixed(1), (o.data && o.data.beh) || ""]);
+          return { s: Math.round(c.s - window.__s0), d: +c.d.toFixed(2), speed: +c.speed.toFixed(1), state: ctx.state, ap: ctx.banter.autopilot, hearts: ctx.G.hearts, wanted: ctx.law && ctx.law.warrants && ctx.law.warrants.length, near, road: window.__road }; })()`)));
       return g(`({ coins: window.__road, km: (ctx.car.s - window.__s0) / 1000 })`);
     };
     const lazy = await leg(false, 4000), keen = await leg(true, 4000);

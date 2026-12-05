@@ -225,6 +225,7 @@ export function menuItems(menu) {
         if (i.sub !== undefined) { try { o.sub = val(i.sub) || ""; } catch (e) { console.error(`[menu ${menu}] ${i.id} sub`, e); o.sub = ""; } }
         if (i.short) o.short = i.short;
         if (i.bar) o.bar = true;
+        if (typeof i.pic === "function") o.pic = i.pic;      // (a picture for the drawer card — ci/phoneui)
         if (i.for) o.for = i.for;
         return o;
     });
