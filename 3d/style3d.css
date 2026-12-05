@@ -787,6 +787,9 @@ body.tv #objLine .obj-main { zoom: 1.25; }
 #objLine.only-badges .obj-main { display: none; }
 #objLine .obj-main > * { margin: 0 !important; max-width: 100% !important; min-width: 0; pointer-events: none; }
 #objLine .obj-badges { flex: none; display: flex; gap: 4px; }
+/* ci/artpass: the distance as a small chip at the end of the line (hud.js › distChips) */
+#objLine .obj-dist { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(43, 27, 46, .1);
+  font-size: .82em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }
 #objLine .obj-badges:empty { display: none; }
 .obj-badge { pointer-events: auto; border: none; display: inline-flex; align-items: center; gap: 3px; height: 30px; min-width: 30px; padding: 0 7px;
     border-radius: 999px; background: rgba(43, 27, 46, 0.78); color: #fff; font: 700 15px var(--font); box-shadow: var(--shadow); line-height: 1; cursor: pointer; }

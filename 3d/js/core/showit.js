@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { ctx, css, hook } from "./ctx.js";
 import { sfxFoley } from "../audio.js";
+import { iconizeNode } from "./icons.js";
 
 // ── the tables ─────────────────────────────────────────────────────────────
 // gesture → the words that mean it (any form: "waves" / "waving" / "wave" all find "wave")
@@ -277,6 +278,9 @@ function tickTurns(dt) {
 export function fill(el, p, { html = null } = {}) {
     if (!el) return;
     if (html != null) el.innerHTML = html; else el.textContent = p.text;
+    // (ci/artpass: a bubble's emoji → the drawn icon; one the set can't draw, beside words, is hidden — as core/dialog.js does;
+    //  the emoji stays as hidden text, so textContent is unchanged)
+    if (html == null && p.text && /\p{Extended_Pictographic}/u.test(p.text)) iconizeNode(el, { force: true });
     if (p.has) el.dataset.raw = p.raw; else if (el.dataset.raw) delete el.dataset.raw;
     mannerClass(el, p);
 }

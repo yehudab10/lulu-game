@@ -250,7 +250,7 @@ const CSS = `
 .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
-.ie > .vh, .ic-vh { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0;
+.ie > .vh, .ie-x > .vh, .ic-vh { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0;
   font-size: 1px; line-height: 1px; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
 `;
 let cssDone = false;
@@ -326,7 +326,7 @@ export function iconize(html, opts) {
 // Features build their HUD text with emoji; one watcher per root swaps the ones the set knows as the text changes.
 // The emoji stays in the text (hidden), so textContent — what features + tests compare — is unchanged: nothing churns.
 // Never inside a character's line (SKIP: text cards, speech bubbles, anything marked data-voice).
-const SKIP = ".ie, .jtext, .jphone .ln, .law-bubble, .bubble, .lp-bub, [data-voice], [data-noicon], script, style, textarea, input, select, option";
+const SKIP = ".ie, .ie-x, .jtext, .jphone .ln, .law-bubble, .bubble, .lp-bub, [data-voice], [data-noicon], script, style, textarea, input, select, option";
 const ANY_EMOJI = /\p{Extended_Pictographic}/u;
 /** Emoji seen in watched text that the set has no drawing for (for the notes; capped). */
 export const MISSES = new Map();
@@ -336,16 +336,24 @@ function swapText(node, o) {
     const s = node.data;
     if (!s || s.length > 600) return;
     EMOJI_RE.lastIndex = 0;
-    if (!EMOJI_RE.test(s)) {
+    const known = EMOJI_RE.test(s);
+    // (ci/artpass: an emoji the set has no drawing for, sitting among WORDS — "🛍 ♥ Round pink rug −45" — is hidden the
+    //  way core/dialog.js hides it (kept as hidden text); a lone emoji that IS a button's whole picture stays)
+    const unknown = ANY_EMOJI.test(s) && /\p{L}{2}/u.test(s);
+    if (!known) {
         if (ANY_EMOJI.test(s) && MISSES.size < 300) { const m = s.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu); if (m) for (const e of m) MISSES.set(e, (MISSES.get(e) || 0) + 1); }
-        return;
+        if (!unknown) return;
     }
     const p = node.parentNode;
-    if (!p || (p.closest && p.closest(SKIP))) return;
+    if (!p || (p.closest && p.closest(o && o.force ? ".ie, .ie-x" : SKIP))) return;
     EMOJI_RE.lastIndex = 0;
     const t = document.createElement("template");
-    t.innerHTML = s.replace(/[&<>]/g, c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;")
-        .replace(EMOJI_RE, (m, e) => `<span class="ie" data-e="${m}">${icon(EMOJI[e], o)}<span class="vh">${m}</span></span>`);
+    const esc1 = s.replace(/[&<>]/g, c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;");
+    let h = esc1.replace(EMOJI_RE, (m, e) => `\u0001${m}\u0002`);         // (the known ones, marked)
+    if (unknown) h = h.replace(/(\u0001[^\u0002]*\u0002)|(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?)/gu, (m, k, e) => k || `<span class="ie-x"><span class="vh">${e}</span></span>`);
+    h = h.replace(/\u0001([^\u0002]*)\u0002/g, (m, x) => { EMOJI_RE.lastIndex = 0; const mm = EMOJI_RE.exec(x); return mm ? `<span class="ie" data-e="${x}">${icon(EMOJI[mm[1]], o)}<span class="vh">${x}</span></span>` : x; });
+    if (h === esc1) return;
+    t.innerHTML = h;
     p.replaceChild(t.content, node);
     STATS.swaps++;
 }
@@ -353,7 +361,7 @@ function swapText(node, o) {
 export function iconizeNode(root, o) {
     if (!root) return;
     if (root.nodeType === 3) { swapText(root, o); return; }
-    if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
+    if (root.nodeType !== 1 || (!(o && o.force) && root.closest && root.closest(SKIP))) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
     for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
     for (const n of list) swapText(n, o);

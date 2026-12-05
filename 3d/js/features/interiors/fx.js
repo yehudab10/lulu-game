@@ -155,6 +155,9 @@ export class Bubbles {
         // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
         const raw = String(text), st = stage(raw, at, { lulu: !!cap });
         text = st.text;
+        // (ci/artpass: no emoji painted into a room's bubble — the canvas draws them as the system's emoji font; a line that
+        //  is ONLY emoji keeps them)
+        { const t2 = String(text).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?/gu, "").replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?…])/g, "$1").trim(); if (/\p{L}/u.test(t2)) text = t2; }
         if (st.hide) { for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15); return; }    // (a noise / a gesture alone: no bubble)
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
