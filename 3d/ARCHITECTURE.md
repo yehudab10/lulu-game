@@ -304,6 +304,27 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   A chunk wholly beyond the fog (× `world.drawScale`, the tier's draw distance) isn't drawn (`noCull` if it holds a
   `fog: false` material).
 
+* **🛣️ The highway's look** (`features/highwaylook/`, ci/highwaylook 2026-12-05): the lap road as a designed world, cheap by
+  construction. (1) GROUND (`ground.js`): chained into the world ground's shader (after world.js' patches, journey's sand blend +
+  atmos' weather, at `color_fragment`): a mown verge in stripes along the shoulder, then a patchwork of fields (hashed cells of a
+  turned, warped grid: pasture, crop rows, wheat, ploughed, lush, a wildflower meadow; grassy margins) and a darker band under the
+  roadside's tree lines — read from ONE 512 px mask (2 m a pixel) drawn on a canvas round the camera and redrawn every ~150 m:
+  R = a coarse distance to the centre line (13 added strokes), G = no fields (near the road + every `world.reserved` place),
+  B = shade. Rows / dots / stripes fade where smaller than a pixel (`fwidth`): no shimmer. Fields only in the lap's green regions
+  (journey palette keys fall / pool), faded by the sand blend; off inside a town. (2) ROAD (`road.js`): the shared asphalt material's
+  shader adds older / newer sections, tyre tracks, a repaired patch now and then, tar snakes, tired paint (from its uv: d across, s
+  along); each highway chunk's shoulder mesh gets `hwShoulder` (a clone following the shared colour — wet / snow) with an `hwUv`
+  (u = 0 at the asphalt on both sides): a lighter paved shoulder, a rumble strip, a gravel fringe. (3) ROADSIDE (`props.js`, a
+  `chunk:build` listener): tree clumps, hedgerows, farm fences, far tree lines (the middle distance, 115–230 m out), a barn + silo
+  / water tower, billboards with DRAWN parody ads (one canvas atlas, `data.js` › `ADS`), reflector posts every 50 m, quarter-mile
+  markers, a guardrail on a tight bend's outside — vertex-coloured, flat-shaded, ALL merged into ONE mesh per chunk (+1 draw a
+  chunk on MEDIUM / HIGH, ≤ ~5 on screen; LOW none). Seeded by the lap metre with its OWN stream (never the chunk's `rnd`); nothing
+  on a lane / paved apron (`pavedAt`), a reserved place (`world.isReserved`: exits, rest areas, JFK, dealers, the towns'
+  interchanges, her house), near a chunk's houses / signs / poles, nor far out on the right of a town's exit (`ctx.town.exits`).
+  Solid pieces get `tree` colliders. Away from the green regions (coast, dusk, desert, strip) only the road furniture + billboards.
+  Every number in `features/highwaylook/data.js`. `?highwaylook=0` = off. Test `highwaylook` (HWL_SHOTS=before|after,
+  HWL_TIER, HWL_UPRIGHT: pictures `3d/docs/qa/highwaylook-*`).
+
 ## Graphics & performance (`js/core/quality.js`, `gfx.js`, `post.js`, `js/lod.js`)
 * **Tiers** — ⚙️ Settings → 🖼️ Graphics cycles AUTO / HIGH / MEDIUM / LOW (`save3d.settings.quality`); `ctx.gfx`
   = `{ setting, tier, T, pixelRatio, info() }`. Read `ctx.gfx.tier` (or atmos' `quality()`), never the raw setting.
@@ -916,6 +937,12 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 `const set = makeSet({ light: "day"|"indoor"|"night"|"dusk", sky, fog, ground })` → `{scene, camera, add, own, show, hide, dispose}`.
 `makeRoom(set, {w, d, h, floor, walls})`, `textPlane(lines, {w, h, bg, fg})`. In your state:
 `enter → set.show()`, `exit → set.hide()` (or dispose), update the set camera yourself.
+**`dispose()` really lets go** (ci/roomperf): it marks the scene (`scene.userData.disposed`) so the skinned people in it
+leave `features/lulu`'s live budget at once (npc.js › `inDeadScene`; their bakes are freed past the 16 most recent), and frees
+each skinned mesh's bone texture + each light's shadow map. Before, a few rooms in one session filled the 40-person budget and
+every later room drew its people part by part (~2× the draw calls). One-by-one people are one draw each on EVERY level now —
+LOW too (LOW had per-part people, so LOW rooms cost more than MEDIUM). Test `roomperf`: the 5th visit = the 1st (± 3 draws),
+nothing piles up, LOW ≤ MEDIUM.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
 **🏛️ Set dressing for a walk-in room** (`features/interiors/dress.js`, ci/roomdress): `const D = dresser(rt)` → `D.cluster(name,
@@ -929,7 +956,11 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 `<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
-(`interiors/school-set.js`). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`), the beach (`interiors/beach-set.js`), the clothing shops
+(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Ima's house (`decor/house-set.js`, ci/homedress: house.js draws no kit model for the kitchen's counter / stove / fridge / table / chairs — `ghost()` keeps their colliders + the usables' records —, bakes its plain shell boxes with `bakeBoxes`, and hangs the fridge collage on the usable fridge door's pivot (`fridgeArt`) so it swings with it; test `homedress`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
+picture of every room the engine can open. `D.clock(x, y, z, ry)` = the room's ONE wall clock
+(features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
+`bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
 pictures at `ROOMDRESS_QA=before|after`).
 
 ## Flow: no hard cuts (`js/core/camera.js`, `js/core/transition.js`)
@@ -1024,6 +1055,20 @@ brother. Lulu, the family (Ima, Bubbe, Heshy) and close friends (Avigail) know a
 group chats only wonder who he is. Keep new lines on the right side of that. Synthesize new SFX with WebAudio if needed
 (`unlockAudio()` already happened by the time gameplay runs).
 
+**The interface's sounds — `ui(name)`** (`js/core/uisfx.js`, ci/uisound; audit + measured table: `3d/docs/next/ci-uisound.md`).
+ONE named set for menus, the phone, dialogue, the wallet, hearts, signs, doors: `move pick back next open close tick coin chaching
+spend nope reward msg toast prompt sign plaque hurt heal doorIn doorOut shutter ping start pickup` — soft mallets / bells in C major
+pentatonic, proper envelopes (0 at both ends), ±17 cents wander, a per-name minimum gap + ≤ 6 UI voices at once, on `uiBus`
+(`UI_LEVEL` 1.8 → under the sfx bus: the loudest UI sound peaks ~7 dB under the horn). Silent before the first gesture / in a
+hidden tab / while an ad holds / with Sound off (`A.uiOut()` → null, no node made). `sfxSelect` / `sfxMove` now play `pick` /
+`move` (every old caller speaks it). Wired at the shared builders: hud.js (menu back, toasts ≥ prio 2, the ✋ prompt, the road sign
+swap, the room plaque, hearts lost / gained, the coin count — ticks + a chime, ≥ 100 a cha-ching, a spend; a small gain right after
+a gameplay `sfxCoin` stays quiet), dialog.js (`next` on a line, the choices arriving, the music dips to 0.22 under a line —
+`A.duckDialog`), screens.js (pause open / close, ▶ PLAY = `start`), phone/ui.js (open / close / back), interiors (door in / out),
+garage/buy.js (can't afford = `nope`), and three events (`phone:text` → msg, `pins:ping` → ping, `houseitems:add` → pickup).
+A new interface moment: call `ui("…")` from its builder — don't synthesise another blip. The master has a gentle limiter
+(DynamicsCompressor −6 dB, 4:1). `node scripts/uisfx-table.js` renders + measures every sound offline; test `uisound`.
+
 **Positional audio — `A.spatial`** (`js/spatial.js`, on the core AudioContext, so Sound off mutes it).
 Sounds you can LOCATE: a fixed pool of voices (`src → env → lowpass → gain → PannerNode` equalpower →
 spatial bus → master), a hard cap (8 voices, 6 on phones/consoles; the quietest is stolen — loops go
@@ -1109,6 +1154,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
 | cameos | **seeded** + personal scenes | `cameos/party.js`: Avigail on foot, Chez Fabio, Heshy's pool, an uncle, the sasquatch from the road plan, their verge spot from `ctx.party.seeded`; the porch / salon scenes are YOUR states (no pause — friends keep driving); two friends at one cameo each get their own copy. Off: Avigail's coupe (it drives); the crash aftermath (no wrecks in a party) |
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |
@@ -1426,6 +1472,24 @@ build (≈ 700 tris: smooth normals, cut arches + liners, round wheels, one glas
 in the shader, the wagon's wood) is drawn as ONE InstancedMesh for every shape (`nearcars.js`; the shapes are morph offsets
 `d1–d3` / `n1–n3`, an instance's `ishape` picks one). A bumped / walked-up car is lifted out as `nearCarObject(shape, paint)` —
 the same build. LOW: the far build only. Near cars thin out along the line of sight (`core/seethrough.js`, `all`).
+**HERO cars (ci/worldlook3):** the ≤ 6 nearest within 12 m of the camera (`nearcars.js › HERO`) are a SECOND InstancedMesh
+of the finer build (`nearSoup(s, true)`, ≈ 1250 tris: 16-sided wheels with a rounded tyre shoulder, the 8-point body ring —
+a side that bulges, a two-step shoulder, a crowned hood; +1 draw); a lifted car is the hero build too (not on LOW). Every
+near / hero wheel's hub face is drawn in the shader round the axle (`uWheel`: a tyre band, a bright rim lip, five spokes,
+a cap), so even the 8-sided build's hub reads round; the glass has a pale sky line along each window's top. `?herocars=0`.
+**LOW (ci/worldlook3):** the ≤ 8 nearest kerb cars within 14 m of the LENS are the near build (`nearcars.js › LOW_NEAR`, the
+same one draw, no hero) — a car right by her was the hexagon-wheeled far build. LOW's HIGHWAY traffic (`3d/js/lowfleet.js`,
+a `prerender` hook): every plain sedan / van / truck within 220 m is drawn as the code-built shapes (sedan, minivan, and a BOX
+TRUCK — `carshape.js › TRUCK`, its own geometry + material variant: the box behind the cab white + ribbed, an over-cab panel)
+in two instanced draws; the real model stays (hidden) for the physics; a car she hit, or a scripted one (`ai` / `free` /
+`keep`: riders, props), stays the real model. MEDIUM / HIGH unchanged. `?lowfleet=0`.
+
+**The pickup coin (ci/worldlook3, `core/coin.js`):** every coin mesh (the road's chunks, a town's `T.coinMesh`, the party's
+Gelt Dash via `coinParts`, the story's) shares `coinGeometry()` (a 24-sided disc, 96 tris, a `cface` attribute: face vs
+edge) and the coin material patched by `patchCoinMaterial` — the struck face is the SHADER (a raised rim with a lit bevel,
+a sunk field with a fine border ring, an embossed star, a milled edge, a glint band that sweeps each coin now and then,
+phased by where it stands). `coinPose(c, time, base, phase)` is the one pose: a slow spin + bob, 0.7× on foot (eased),
+and a 0.3 s POP when taken (swell, jump, whirl, gone — `c._tk`). Positions, values, the magnet: unchanged.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`

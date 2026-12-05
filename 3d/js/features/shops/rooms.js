@@ -19,6 +19,7 @@ import { wallet } from "../../core/save.js";
 import * as kit from "./kit.js";
 import { shelf } from "./goods.js";
 import { openCard, cardTick, cardOpen, closeCard } from "./card.js";
+import { dressShopRoom } from "./rooms-set.js";
 
 // ── the "set": two empties (the room is built in build()) ───────────────
 const DOOR = { x: 3.2, z: 3.0 };
@@ -57,7 +58,7 @@ function openMenu(rt, R, kind, focus) {
     });
     const head = () => {
         const sp = kit.special(kind, STOCK[kind].special), gd = sp && kit.goodOf(sp.id), off = gd && kit.offer(kind, gd);
-        return `${kit.punchRow(kind)}${gd ? (off.special ? ` · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b>` : ` · ⭐ today's special (${gd.icon}) is gone`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
+        return `${kit.punchRow(kind)}${gd ? (off.special ? `<span class="sp-today"> · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b></span>` : `<span class="sp-today"> · ⭐ today's special (${gd.icon}) is gone</span>`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
     };
     return rt.runMode({
         start() {
@@ -164,7 +165,12 @@ function build(rt, kind) {
     if (ctx.usables && ctx.usables.attach) {
         // 🥤 the soda fridge (back wall, right): its glass door swings open on a hinge
         const fx = 2.7, fz = -D / 2 + 0.38;
-        box(0.8, 1.8, 0.6, M("#ECEFF1", { roughness: 0.4 }), fx, 0.9, fz);
+        // (an OPEN cabinet behind the glass door — a dark back, sides, a top, a lit header: it was one solid white box with the
+        //  cans buried inside it; ci/roomdress)
+        { const fw = M("#ECEFF1", { roughness: 0.4 });
+          box(0.8, 1.8, 0.05, M("#263238"), fx, 0.9, fz - 0.27); box(0.05, 1.8, 0.6, fw, fx - 0.375, 0.9, fz); box(0.05, 1.8, 0.6, fw, fx + 0.375, 0.9, fz);
+          box(0.8, 0.22, 0.6, fw, fx, 0.11, fz); box(0.8, 0.24, 0.6, M("#C62828", { emissive: "#C62828", emissiveIntensity: 0.35 }), fx, 1.92, fz);
+          for (const y of [0.42, 0.82, 1.22]) box(0.7, 0.02, 0.5, M("#B0BEC5"), fx, y, fz); }
         for (const [y, c] of [[0.55, "#E53935"], [0.95, "#43A047"], [1.35, "#FB8C00"]]) for (let i = 0; i < 4; i++) box(0.12, 0.26, 0.12, M(c), fx - 0.24 + i * 0.16, y, fz + 0.12);
         const hinge = new THREE.Group(); hinge.position.set(fx - 0.38, 0, fz + 0.31); rt.add(hinge);
         const door = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.76, 1.7, 0.04)), M("#CFE8F2", { transparent: true, opacity: 0.4, roughness: 0.05 }));
@@ -211,6 +217,8 @@ function build(rt, kind) {
     // (the wall of fame / the tzedakah box)
     const fame = canvasPlane(rt.set, 1.4, 1.0, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); g.strokeStyle = "#6D4C41"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); drawLines(g, R.wall2.sign, w / 2, h / 2, Math.round(h / 5), "#4E342E"); }, { px: 256 });
     rt.add(fame.mesh); fame.mesh.position.set(W / 2 - 0.08, 1.7, -2.4); fame.mesh.rotation.y = -Math.PI / 2;
+    // 🏛️ set-dressed (ci/roomdress): wainscot, a mural, pendants, chair backs, shakers — rooms-set.js
+    try { dressShopRoom(rt, kind, R); } catch (e) { console.error("[shops] dress", e); }
     rt.every(6, 11, () => { const s = rt.byId.server; if (s && !rt.busy) rt.bubble(SERVER(), s.p.obj, 2.6); });
 }
 function tick(rt, dt) {

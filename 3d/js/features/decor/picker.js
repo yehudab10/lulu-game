@@ -11,6 +11,9 @@ import { SETS } from "./data.js";
 import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
+import "../shops/card.js";
+import { thumbFor } from "./thumbs.js";
+import { icon, emojiIcon } from "../../core/icons.js";          // (ci/cardui2: the buy card's look — discs, coin chips, the white Done — styles this card too)
 
 css("decor-picker", `
 body.decor-picking .screen { align-items: flex-end; background: linear-gradient(180deg, rgba(43,27,46,0) 45%, rgba(43,27,46,.28)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
@@ -47,6 +50,11 @@ body.tv .dp-row { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); 
 body.tv .dp-opt { min-height: 130px; } body.tv .dp-opt i { font-size: 40px; } body.tv .dp-opt b { font-size: 19px; } body.tv .dp-opt em { font-size: 17px; }
 body.tv .decor-card .menu .btn { font-size: 24px; padding: 12px 22px; }
 body.tv .dp-title { font-size: 28px; } body.tv .dp-coins { font-size: 22px; } body.tv .dp-desc { font-size: 20px; }
+/* ci/cardui2: each option's picture — the real prop rendered (decor/thumbs.js), a paint / a wallpaper as its swatch */
+.dp:not(.sp) .dp-opt > i.dp-pic { overflow: hidden; }
+.dp:not(.sp) .dp-opt > i.dp-pic img { width: 120%; height: 120%; object-fit: contain; display: block; pointer-events: none; }
+.dp:not(.sp) .dp-opt > i.dp-sw { box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px rgba(43, 27, 46, .25), inset 0 -4px 0 rgba(0, 0, 0, .12); }
+@media (max-height: 460px) { .dp:not(.sp) .dp-opt > i.dp-pic, .dp:not(.sp) .dp-opt > i.dp-sw { width: 40px; height: 40px; background: radial-gradient(circle at 35% 30%, #fff, #FFE7F0 70%); } }
 `);
 
 const PK = { open: false, slot: null, api: null, focusId: null, confirm: null, onClose: null, card: null };
@@ -90,15 +98,27 @@ export function openPicker(slot, api, onClose) {
     if (PK.open) closePicker(true);
     Object.assign(PK, { open: true, slot, api, focusId: null, confirm: null, onClose });
     const tiles = slot.opts.map(o => `<button class="dp-opt" data-opt="${o.id}"><i>${o.icon}</i><b>${o.name}</b><em></em></button>`).join("");
-    const html = `<div class="dp"><div class="dp-head"><span class="dp-title">${slot.icon} ${slot.verb}</span><span class="dp-coins"></span></div>
+    const html = `<div class="dp"><div class="dp-head"><span class="dp-title"><span class="ic-vh">${slot.icon} </span>${slot.verb}</span><span class="dp-coins"></span></div>
       <div class="dp-row">${tiles}</div><div class="dp-desc"></div></div>`;
     const cur = Math.max(0, slot.opts.findIndex(o => o.id === api.placed(slot.id)));
     document.body.classList.add("decor-picking");
-    PK.card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, cls: "secondary", action: () => closePicker() }],
-        { onBack: () => closePicker(), focus: cur, cls: "decor-card" });
+    PK.card = H.showScreen(html, [{ label: `Done ${glyph("back")}`, cls: "alt", action: () => closePicker() }],
+        { onBack: () => closePicker(), focus: cur, cls: "decor-card shops-card icons" });      // ("icons": drawn icons for the emoji; one primary per card — Done is white)
     for (const b of PK.card.querySelectorAll(".dp-opt")) b.addEventListener("click", () => choose(b.dataset.opt, b));
     PK.focusId = slot.opts[cur].id;
     paint();
+    // (the pictures arrive a moment later; the emoji stays as hidden text)
+    const card = PK.card;
+    for (const b of card.querySelectorAll(".dp-opt")) {
+        const o = slot.opts.find(x => x.id === b.dataset.opt);
+        thumbFor(slot, o).then(t => {
+            const i = b.querySelector("i");
+            if (!i || PK.card !== card) return;
+            if (!t) { if (!emojiIcon(o.icon)) { i.className = "dp-pic"; i.innerHTML = icon("sparkle") + `<span class="ic-vh">${o.icon}</span>`; } return; }
+            const e = `<span class="ic-vh">${o.icon}</span>`;
+            if (t.img) { i.className = "dp-pic"; i.innerHTML = `<img alt="" src="${t.img}">${e}`; } else if (t.css) { i.className = "dp-sw"; i.style.background = t.css; i.innerHTML = e; }
+        });
+    }
     return true;
 }
 

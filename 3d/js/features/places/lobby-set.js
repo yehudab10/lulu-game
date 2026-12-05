@@ -117,7 +117,7 @@ export function dressLobby(rt) {
         g.lineWidth = 5; g.beginPath(); g.moveTo(c, c); g.lineTo(c - 6, c - 70); g.stroke();
         text(g, "ALWAYS LATE", c, c + 40, 15, "#8D6E63", { weight: 700 });
     });
-    D.decal(clock, 0.7, 0.7, 4.75, 3.7, -4.44);
+    D.clock(4.75, 3.7, -4.42, 0, () => D.decal(clock, 0.7, 0.7, 4.75, 3.7, -4.44));
 
     // ── 2B's doors flanked by two more flags ──
     D.cluster("flags");

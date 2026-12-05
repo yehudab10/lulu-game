@@ -8,6 +8,7 @@ import { rooms, W, D } from "./rooms.js";
 import { REALTORS, OFFICE, PATTER } from "./data.js";
 import { pickPaged } from "./pager.js";
 import { isStarter } from "./market.js";
+import { dressOffice } from "./office-set.js";
 
 let API = null;                     // index.js: { listings(), valueOf(rec), pitch(rec) → [lines], buy(rec, rt), pin(rec), owns(), townId() }
 export function bindOffice(api) { API = api; }
@@ -81,6 +82,8 @@ function build(rt) {
     B.col("coffee", WA + 1.9, WA + 2.5, bz, bz + 0.6);
     for (let k = 0; k < 3; k++) B.box(0.28, 0.02, 0.2, ["#FFCDD2", "#C8E6C9", "#BBDEFB"][k], WA - 0.7 + k * 0.3, 0.47 + k * 0.021, 0.3);
 
+    // 🏛️ set-dressed (ci/roomdress): wainscot, SOLD photos, a town map, a window, a rug, a yard sign — office-set.js
+    try { dressOffice(rt, { OF, WA, bz, R }); } catch (e) { console.error("[realestate] office dress", e); }
     // the realtor at the desk
     try {
         rt.person("realtor", R.name === "Mendel Brick" ? "npcMan" : "npcWoman", { x: OF - 0.6, z: -1.75, ry: 0 }, { name: R.name, colors: R.colors, pose: {} });
@@ -123,8 +126,10 @@ async function openBoard(rt) {
     const town = API ? API.townId() : "lakewood", R = realtorOf(town), who = rt.byId.realtor;
     const list = rt.data.V.list || [];
     if (!list.length) { await rt.say(R.name, "Everything's SOLD! I'm that good. Come back tomorrow, new listings every day.", { emoji: R.emoji, person: who }); return; }
-    const rows = list.map(r => `🏠 ${r.address} — ${r.label}${isStarter(r) ? " (starter home)" : ""}, ${fmt(API.valueOf(r))} 💰`);
-    const i = await pickPaged((t, o) => rt.choose(R.name, t, o, { emoji: R.emoji, person: who }), "Today's beauties. Every one a gem. Some gems are… cozier.", rows, { back: "✖ Never mind" });
+    // (ci/cardui2: the address on the row, what it is on a small second line, the price a coin chip — the dialogue box
+    //  draws the 🏠 and the chip; rows used to wrap to three lines on a phone)
+    const rows = list.map(r => `🏠 ${r.address}<small>${r.label}${isStarter(r) ? " · starter home" : ""}</small> — ${fmt(API.valueOf(r))} 💰`);
+    const i = await pickPaged((t, o) => rt.choose(R.name, t, o, { emoji: R.emoji, person: who }), "Today's beauties. Every one a gem. Some gems are… cozier.", rows, { back: "✖️ Never mind" });
     const rec = i >= 0 ? list[i] : null;
     if (!rec) return;
     for (const l of API.pitch(rec).slice(0, 2)) { await rt.say(R.name, l, { emoji: R.emoji, person: who }); if (rt.disposed) return; }

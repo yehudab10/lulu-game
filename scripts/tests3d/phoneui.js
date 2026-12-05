@@ -24,6 +24,11 @@ module.exports = {
     };
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
     await g(`L3.startRun({ mode: "cruise" })`);
+    // (a run can start at home on foot — ▶ the open world: then the test puts her behind the wheel itself, as the other
+    //  driving tests do; CI saw "drives: timed out in state footRun")
+    await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts");
+    if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.end("test"), true)`); await t.frames(3); }
+    if (await g(`L3.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); }
     await t.until(`__lulu3d.state === "playing"`, "drives");
     await g(`(ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.G.invT = 1e6, true)`);
     await t.frames(30);
@@ -35,6 +40,8 @@ module.exports = {
     for (const [orient, w, h] of layouts) {
       await t.page.setViewportSize({ width: w, height: h });
       await t.frames(10);
+      // (the HUD on a big screen grows with it — a picture of the road + HUD at TV size)
+      if (TAG && orient === "tv") { await t.frames(8); await t.page.screenshot({ path: path.join(QA, `phoneui-${TAG}-hud-tv-${DAY}.png`), scale: "css" }); }
       t.check(`${orient}: the phone opens`, await g(`ctx.phone.openPhone()`));
       await t.frames(10);
       await shot("home", orient);

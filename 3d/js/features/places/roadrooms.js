@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { models } from "../../models.js";
 import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
+import { bakeBoxes } from "../interiors/dress.js";
+import { dressRoad } from "./roadrooms-set.js";
 
 const DOOR = { x: 3.2, z: 3.0 };
 function roomKit() {
@@ -128,7 +130,7 @@ const ROOMS = {
             ["#78909c", -4.9, -4.8, 0, 2.6, -3.6, -1.2], ["#8d6e63", -4.7, -3.4, 0.4, 0.5, -3.5, -2.4],                      // the one-bunk lock-up
             ["#fdd835", -0.6, 1.6, 0, 0.08, 0.6, 1.8]],                                                                      // a scale (for people)
         bars: { x0: -4.9, x1: -3.0, z: -1.2 },
-        board: { x: 3.5, y: 1.75, z: -3.4, w: 1.6, h: 0.9, bg: "#0d47a1", fg: "#ffffff", text: "📺 JUDGE PFEFFER\n(you're on mute)" },
+        board: { x: 3.5, y: 1.75, z: -3.4, w: 1.6, h: 0.9, bg: "#0d47a1", fg: "#ffffff", text: "JUDGE PFEFFER\n(you're on mute)" },
         people: [["dot", "copPerson", { x: 0.5, z: -2.8, ry: 0 }, { name: "Officer Dot" }],
             ["trucker", "npcMan", { x: -3.9, z: -2.6, ry: Math.PI / 2 }, { name: "Big Moe (a trucker)", pose: { sit: true }, y: 0.5, colors: { Top: "#c62828", Bottom: "#1a237e", Hair: "#5d4037" }, faceLulu: false, collide: false }]],
         cols: [[-1.1, 2.1, -2.3, -1.3], [-5, -2.9, -3.6, -1.1]],
@@ -173,7 +175,11 @@ const ROOMS = {
 
 function build(rt, R) {
     const M = (c, o = {}) => rt.own(new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o)));
-    const box = (c, x0, x1, y0, y1, z0, z1) => { const g = rt.own(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0)); const m = new THREE.Mesh(g, typeof c === "string" ? M(c) : c); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.receiveShadow = true; rt.add(m); return m; };
+    // (every plain box is baked at the end — the shell into one wall mesh, the furniture into one mesh per 3 m patch of floor, so
+    //  the camera can still fade a desk in its way; ci/roomdress)
+    const shell = [], furn = [];
+    let into = shell;
+    const box = (c, x0, x1, y0, y1, z0, z1) => { const g = rt.own(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0)); const m = new THREE.Mesh(g, typeof c === "string" ? M(c) : c); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.receiveShadow = true; rt.add(m); into.push(m); return m; };
     rt.bounds = { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 };
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
@@ -190,6 +196,7 @@ function build(rt, R) {
     box(trim, DOOR.x + 0.7, W / 2, 0, 0.55, D / 2 - 0.06, D / 2 + 0.06);
     col("back", -W, W, -D / 2 - 0.5, -D / 2 + 0.1);
     col("f1", -W, DOOR.x - 0.7, D / 2 - 0.12, D / 2 + 1); col("f2", DOOR.x + 0.7, W, D / 2 - 0.12, D / 2 + 1);
+    into = furn;
     for (const b of R.boxes) box(...b);
     if (R.bars) for (let x = R.bars.x0 + 0.2; x < R.bars.x1; x += 0.25) box("#607d8b", x - 0.03, x + 0.03, 0, 2.5, R.bars.z - 0.03, R.bars.z + 0.03);
     (R.cols || []).forEach((c, i) => col("c" + i, ...c));
@@ -199,6 +206,12 @@ function build(rt, R) {
     }
     rt.pointLight("tube0", "#fff8e8", 6, 11).position.set(0, 2.8, 0);
     for (const [id, key, at, o] of R.people) rt.person(id, key, at, o);
+    try { dressRoad(rt, R); } catch (e) { console.error("[places] roadside dress", e); }
+    bakeBoxes(rt, shell, true);
+    const patches = new Map();
+    for (const m of furn) { const k = Math.round(m.position.x / 3) + ":" + Math.round(m.position.z / 3); if (!patches.has(k)) patches.set(k, []); patches.get(k).push(m); }
+    // (each 3 m patch of furniture is ONE mesh — still furniture to the camera: bakeBoxes marks it fadeable)
+    for (const list of patches.values()) bakeBoxes(rt, list, false);
     for (const h of R.hots) {
         const next = pool(h.lines);
         rt.hot({ id: h.id, x: h.x, z: h.z, who: h.who, r: 1.4, label: h.label,

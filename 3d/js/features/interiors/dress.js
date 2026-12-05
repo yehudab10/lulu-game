@@ -54,9 +54,9 @@ export function dresser(rt) {
     let cur = null;
     const D = { low, pieces: 0 };
     /** Start (or go back to) a cluster: later shapes merge into it. opts: { wall: hugs a wall · cast: casts a shadow (default
-     *  true, off for walls) · rough }. */
+     *  true, off for walls) · ray: false = thin trim the camera looks through (never clips / fades / blocks a shot) · rough }. */
     D.cluster = (name, opts = {}) => {
-        if (!clusters.has(name)) clusters.set(name, { name, geos: [], wall: !!opts.wall, cast: opts.cast != null ? opts.cast : !opts.wall, rough: opts.rough || 0.72 });
+        if (!clusters.has(name)) clusters.set(name, { name, geos: [], wall: !!opts.wall, ray: opts.ray !== false, cast: opts.cast != null ? opts.cast : !opts.wall, rough: opts.rough || 0.72 });
         cur = clusters.get(name);
         return D;
     };
@@ -135,6 +135,15 @@ export function dresser(rt) {
     /** Cover x0..x1 × z0..z1 with a tile painted by draw(g, px) (px × px canvas = `tile` metres square, repeated). */
     D.floor = (x0, x1, z0, z1, tile, draw, { px = 256, y = 0.009, rough = 0.55 } = {}) => { floorSpec = { x0, x1, z0, z1, tile, draw, px, y, rough }; };
 
+    /** THE room's wall clock at (x, y, z) facing ry: features/alive's animated one (its hands on the world clock) when that
+     *  feature is on — it then doesn't hang a second one at the back wall's middle — else nothing (draw() is the fallback:
+     *  a painted face). One per room. */
+    D.clock = (x, y, z, ry = 0, draw = null) => {
+        if (ctx.alive && ctx.alive.loop) { try { ctx.alive.loop(rt, "clock", { x, y, z, ry }); return; } catch (e) { console.error("[dress] clock", e); } }
+        if (draw) draw();
+    };
+    /** The room's model already has a clock of its own (not named "clock"): tell features/alive not to add another. */
+    D.hasClock = () => { const o = new THREE.Object3D(); o.name = "ClockOfTheSet"; rt.set.add(o); };
     /** A collision box (world x0..x1 × z0..z1) she walks round. */
     D.col = (x0, x1, z0, z1, id = "dress") => { rt.cols.push({ id, x0, x1, z0, z1, on: true }); };
 
@@ -157,7 +166,7 @@ export function dresser(rt) {
             let m = solid.get(C.rough);
             if (!m) solid.set(C.rough, m = rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.rough, metalness: 0.05 })));
             const geo = rt.own(merged(C.geos));
-            const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low });
+            const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low, ray: C.ray });
             mesh.name = "Dress_" + C.name;
             meshes.push(mesh);
         }
@@ -245,4 +254,30 @@ export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } =
     if (blinds) { g.fillStyle = "rgba(245,240,230,0.55)"; for (let y = 0; y < h * 0.42; y += h * 0.045) g.fillRect(0, y, w, h * 0.028); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(w * 0.48, 0, w * 0.01, h * 0.44); }
     g.strokeStyle = frame; g.lineWidth = Math.max(6, w * 0.04); g.strokeRect(0, 0, w, h);
     g.lineWidth = Math.max(4, w * 0.025); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
+}
+
+/** Merge plain-coloured box meshes a room already built (rt.add-ed) into ONE vertex-coloured mesh, taking the originals out
+ *  (a box-built room: ~100 boxes → one draw). `wall`: the merged mesh is the room's shell to the camera (never faded). */
+export function bakeBoxes(rt, list, wall = false) {
+    const geos = [], c = new THREE.Color();
+    for (const o of list) {
+        const m = o.material;
+        if (!o.parent || !m || m.transparent || m.map || !m.color) continue;
+        o.updateMatrix();
+        geos.push(bake(o.geometry, o.matrix, c.copy(m.color)));
+        o.parent.remove(o);
+    }
+    if (!geos.length) return null;
+    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
+    if (!g) return null;
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    mesh.receiveShadow = true; mesh.castShadow = !wall;
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    // (furniture is always fadeable for the room camera, whatever its merged size: a 3 m patch left to its size read as the
+    //  room's shell — never faded — and hid her in a corner, qa27 in Hatzalah)
+    if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; } else mesh.userData.fadeOk = true;
+    mesh.name = "Baked";
+    rt.add(mesh);
+    return mesh;
 }

@@ -22,7 +22,8 @@ import { input } from "../../input.js";
 import { shared, save3d, saveNow } from "../../core/save.js";
 import { showTitle } from "../../core/screens.js";
 import "./style.js";
-import { fmt, metaToast, chime } from "./util.js";
+import { fmt, metaToast } from "./util.js";
+import { ui } from "../../core/uisfx.js";
 import {
     questAdd, questBest, questsUnlocked, questAnyClaimable, lifetimeScore, QUEST_UNLOCK, dayNum, refreshFromSave,
 } from "./progress.js";
@@ -110,7 +111,7 @@ function toastBadges() {
     const fresh = badgeSync();
     if (!fresh.length || !ctx.enabled("meta")) return false;   // record always; toast only for real players / our tests
     metaToast(`🏆 New badge: ${fresh[0].icon} ${fresh[0].name}${fresh.length > 1 ? ` +${fresh.length - 1} more` : ""}!`, "", 3);
-    chime([784, 1046], 0.11, 0.2);
+    ui("reward");                                  // (ci/uisound: the shared reward jingle)
     return true;
 }
 on("title", () => {

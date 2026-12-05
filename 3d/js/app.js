@@ -98,6 +98,7 @@ function applySettings() {
     A.setMuted(save3d.sound === false);
     A.setMusicOn(save3d.music !== false);
     resize();
+    H.refit();
 }
 ctx.applySettings = applySettings;
 ctx.platform = platform;

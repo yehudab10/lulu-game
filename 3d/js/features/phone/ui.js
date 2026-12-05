@@ -9,6 +9,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { input, glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
+import { ui } from "../../core/uisfx.js";
 import { resume, showPauseMenu } from "../../core/screens.js";
 import { current as roomNow } from "../interiors/engine.js";
 import { hourOf } from "../../core/daytime.js";
@@ -98,7 +99,7 @@ export function openPhone(appId = null, arg = null) {
     shell();
     if (app) openApp(app.id, arg); else renderHome();
     if (ctx.phone && ctx.phone.prop && ctx.state === "playing" && !(ctx.foot && ctx.foot.active)) ctx.phone.prop(true, "hold");
-    A.sfxSelect();
+    ui("open");
     PH.openMs = performance.now() - t0;
     emit("phone:open", { app: app ? app.id : null });
     return true;
@@ -109,6 +110,7 @@ export function closePhone(how = "close") {
     if (!PH.open) return false;
     PH.open = false;
     PH.app = null;
+    if (how !== "handoff") ui("close");
     document.body.classList.remove("phone-open");
     if (ctx.phone && ctx.phone.prop) ctx.phone.prop(false);
     if (how === "pause") showPauseMenu();                          // OPTIONS / Esc: the full pause menu
@@ -168,7 +170,7 @@ function shell() {
         </div>
     </div></div>`;
     const card = H.showScreen(html, [], { onBack: back, onPause: () => closePhone("pause"), cls: "lphone" });
-    card.querySelector("#lpBackBtn").addEventListener("click", () => { A.sfxMove(); back(); });
+    card.querySelector("#lpBackBtn").addEventListener("click", () => { ui("back"); back(); });
     card.querySelector("#lpMenuBtn").addEventListener("click", () => { A.sfxSelect(); closePhone("pause"); });
     return card;
 }

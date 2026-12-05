@@ -62,7 +62,7 @@ module.exports = {
     }
     /** The use shot right now, once it has swung round (≤ ~1.5 s): { ok, why }. */
     async function framing() {
-      let last = null;
+      let last = null, settledOnce = false;
       for (let i = 0; i < 30; i++) {
         last = await g(`(() => { const r = ${R}, cam = r.set.camera, C = r.camShot || {}, F = ctx.cam.free, L = r.lulu.obj.position, V = cam.position.constructor;
           if (!C.on) return { on: false };
@@ -78,7 +78,11 @@ module.exports = {
           return { on: true, settled: dw < 0.12, head: +head.toFixed(3), on: true, thing: on, tx: +q.x.toFixed(2), ty: +q.y.toFixed(2), lens, blocked, d: +Math.hypot(cam.position.x - L.x, cam.position.z - L.z).toFixed(2) };
         })()`);
         if (!last.on) break;
-        if (last.settled) break;
+        // (swung round: a few more frames for what fades out of the lens — a person by it, a set piece in the way — to
+        //  finish fading (PEOPLE_FADE k 12, fadeOccluders): read right at the settle, a half-faded eater / reception desk
+        //  counted as "in the lens" / "blocked" one run in two)
+        if (last.settled && settledOnce) break;
+        if (last.settled) { settledOnce = true; await t.frames(8); continue; }
         await t.frames(2);
       }
       if (!last || !last.on) return { ok: false, why: "no use shot" };
@@ -107,9 +111,11 @@ module.exports = {
         let jump = 0, on = true, prev = null;
         for (let i = 0; i < 14; i++) {
           await t.frames(1);
-          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, on: !!(r.camShot && r.camShot.on) }; })()`);
+          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, f: L3.frames, on: !!(r.camShot && r.camShot.on) }; })()`);
           if (process.env.ROOMUSE_DEBUG) console.log("walkoff", JSON.stringify(await g(`(() => { const r = ${R}, S = r.useShot, L = r.lulu.obj.position; return { S: S && { t: S.t, x: S.x, z: S.z }, L: [L.x, L.z], sit: !!r.data.sitting, act: !!r.active, foc: !!r.focusAt, dlg: !!ctx.dialogOpen }; })()`)));
-          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z));
+          // (per GAME frame: the page keeps running while the test reads, so two reads can be 2–4 frames apart on a busy
+          //  machine — a 0.25 m-a-frame glide read as a 1.3 m "snap")
+          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z) / Math.max(1, c.f - prev.f));
           prev = c; if (i === 3) on = c.on;
         }
         t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);

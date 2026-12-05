@@ -6,7 +6,10 @@
 import { spatial, initSpatial } from "./spatial.js";
 export { spatial };
 
-let ctx = null, master = null, sfxBus = null;
+let ctx = null, master = null, sfxBus = null, uiBus = null, limiter = null;
+let lastCoinAt = -1e9;
+/** The UI bus level: its loudest sound peaks ~6 dB under the horn (scripts/uisfx-table.js renders through it). */
+export const UI_LEVEL = 1.8;
 let engine = null, wind = null, screech = null, hornNodes = null;
 let music = null, musicOn = true, muted = false;
 let noiseBuf = null;
@@ -40,10 +43,20 @@ export function unlockAudio() {
         ctx = new AC();
         master = ctx.createGain();
         master.gain.value = muted ? 0 : 0.9;
-        master.connect(ctx.destination);
+        // a gentle safety limiter on everything WebAudio plays (ci/uisound): above −6 dBFS it squeezes 4:1 with a soft
+        // knee — a crash on top of a horn on top of a siren never clips; normal play never reaches it
+        try {
+            limiter = ctx.createDynamicsCompressor();
+            limiter.threshold.value = -6; limiter.knee.value = 6; limiter.ratio.value = 4;
+            limiter.attack.value = 0.003; limiter.release.value = 0.25;
+            master.connect(limiter); limiter.connect(ctx.destination);
+        } catch (e) { limiter = null; master.connect(ctx.destination); }
         sfxBus = ctx.createGain();
         sfxBus.gain.value = 0.8;
         sfxBus.connect(master);
+        uiBus = ctx.createGain();                  // the interface's sounds (core/uisfx.js): under the sfx level + Sound off
+        uiBus.gain.value = UI_LEVEL;
+        uiBus.connect(sfxBus);
         noiseBuf = makeNoise();
         buildEngine();
         buildWind();
@@ -139,6 +152,7 @@ function blip(freq, dur, type = "sine", vol = 0.25, when = 0, slideTo = 0) {
 }
 
 export function sfxCoin(combo = 0) {
+    lastCoinAt = performance.now();
     const base = 988 * Math.pow(1.059, Math.min(combo, 12));
     blip(base, 0.09, "square", 0.08);
     blip(base * 1.335, 0.16, "square", 0.08, 0.07);
@@ -266,6 +280,31 @@ export function sfxCarDoor(kind = "shut", vol = 1) {
     }
 }
 
+/** The engine starting as she sits down (ci/uisound — on `foot:seated`): the starter whirring a few turns, then the
+ *  engine catching with a low thump + a short rev. quick = a hurried hop in (one turn). EVs don't use this. */
+export function sfxEngineStart(quick = false) {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime + 0.05, turns = quick ? 1 : 3, per = 0.11;
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(52, t);
+    o.frequency.linearRampToValueAtTime(70, t + turns * per);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.Q.value = 1.5;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < turns; i++) {                   // each crank turn swells + dips (the compression strokes)
+        g.gain.linearRampToValueAtTime(0.11, t + i * per + per * 0.35);
+        g.gain.linearRampToValueAtTime(0.035, t + i * per + per * 0.95);
+    }
+    g.gain.linearRampToValueAtTime(0, t + turns * per + 0.04);
+    o.connect(lp).connect(g).connect(sfxBus); o.start(t); o.stop(t + turns * per + 0.08);
+    const c = t + turns * per;                          // it catches
+    blip(80, 0.22, "sine", 0.24, c - ctx.currentTime, 46);
+    const r = ctx.createOscillator(); r.type = "sawtooth"; r.frequency.setValueAtTime(60, c);
+    r.frequency.exponentialRampToValueAtTime(115, c + 0.18); r.frequency.exponentialRampToValueAtTime(58, c + 0.55);
+    const rl = ctx.createBiquadFilter(); rl.type = "lowpass"; rl.frequency.value = 700;
+    const rg = ctx.createGain(); rg.gain.setValueAtTime(0, c);
+    rg.gain.linearRampToValueAtTime(0.09, c + 0.05); rg.gain.exponentialRampToValueAtTime(0.0008, c + 0.6); rg.gain.linearRampToValueAtTime(0, c + 0.62);
+    r.connect(rl).connect(rg).connect(sfxBus); r.start(c); r.stop(c + 0.65);
+}
+
 export function sfxBump() {
     blip(70, 0.18, "sine", 0.3, 0, 40);
 }
@@ -329,8 +368,24 @@ export function sfxFanfare() {
     notes.forEach((n, i) => blip(n, i === notes.length - 1 ? 0.6 : 0.16, "square", 0.09, i * 0.13));
 }
 
-export function sfxSelect() { blip(660, 0.06, "square", 0.06); }
-export function sfxMove() { blip(440, 0.04, "square", 0.04); }
+// The old menu blips (two bare squares) now speak the interface's sound language (core/uisfx.js registers itself here):
+// every one of their ~100 callers gets the soft, rate-limited, in-key move / pick without being touched.
+let uiHook = null;
+/** core/uisfx.js: (name) => void — the named UI sound set. */
+export function setUiHook(fn) { uiHook = fn; }
+export function sfxSelect() { if (uiHook) uiHook("pick"); else blip(660, 0.06, "square", 0.06); }
+export function sfxMove() { if (uiHook) uiHook("move"); else blip(440, 0.04, "square", 0.04); }
+/** core/uisfx.js: the live context + the UI bus, or null before the first gesture / while muted / in a hidden tab. */
+export function uiOut() {
+    if (!ctx || !uiBus || muted || held || ctx.state !== "running") return null;
+    if (typeof document !== "undefined" && document.hidden) return null;
+    return { ctx, bus: uiBus };
+}
+/** ms since the last gameplay coin chime (sfxCoin) — the HUD's coin count doesn't chime on top of one. */
+export function coinChimeAgo() { return performance.now() - lastCoinAt; }
+/** Tests / the mix pass: is the master limiter in the chain? */
+export function limiterOn() { return !!limiter; }
+export function isMuted() { return muted; }
 
 // ── music ────────────────────────────────────────────────────────────
 // A change of track is a short CROSSFADE (getting out of the car, walking into a scene…), and each track keeps its
@@ -442,6 +497,16 @@ export function holdAll(on) {
 /** Tests: is the sound held (by an ad)? */
 export function audioHeld() { return !!held; }
 
+/** Music dips a little under a dialogue line (core/dialog.js) — only from the normal level (a pause / the phone's own
+ *  deeper duck, a crossfade, a new track are left alone), and back up only if nothing else moved it meanwhile. */
+const DLG_DUCK = 0.22;
+let dlgDucked = false, dlgUp = 0;
+export function duckDialog(on) {
+    clearTimeout(dlgUp);
+    if (on) { if (!dlgDucked && musicVol === MUSIC_VOL) { dlgDucked = true; duckMusic(DLG_DUCK); } }
+    // (back up a moment later: a conversation's next line opens right after this one closes — no pumping between lines)
+    else if (dlgDucked) dlgUp = setTimeout(() => { dlgDucked = false; if (musicVol === DLG_DUCK) duckMusic(MUSIC_VOL); }, 450);
+}
 export function duckMusic(v) {
     musicVol = v;
     if (music && !fadeIn) setVol(music, v);        // (mid-crossfade the fade simply ends at the new level)

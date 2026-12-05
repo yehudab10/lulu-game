@@ -178,6 +178,20 @@ body.title-mode .card.meta-book, body.title-mode .card.meta-quests { width: min(
 .meta-streak b { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 19px; }
 .meta-streak small { display: block; font-size: 13px; font-weight: 600; opacity: .75; }
 .meta-streak.out { opacity: 0; transform: translateY(-12px); }
+/* ci/cardui2: the streak as a little badge — flame disc · Day N + the pay chip · seven pips for this week */
+.meta-streak { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; text-align: left; }
+.meta-streak .ms-fl { flex: none; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #FFD7A8 70%); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 -3px 0 rgba(122, 60, 0, .15); }
+.meta-streak .ms-fl .ic { width: 28px; height: 28px; animation: msFlame 1.1s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes msFlame { to { transform: scale(1.08, 1.12); } }
+.meta-streak .ms-tx { display: flex; flex-direction: column; gap: 4px; }
+.meta-streak b { justify-content: flex-start; gap: 8px; white-space: nowrap; line-height: 1.1; }
+.meta-streak .ms-pay { display: inline-flex; align-items: center; gap: 3px; font-size: 15px; padding: 1px 9px 1px 5px; border-radius: 999px; background: #fff; color: #5C4300; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); font-variant-numeric: tabular-nums; }
+.meta-streak .ms-pay .ic { width: 17px; height: 17px; }
+.meta-streak .ms-pips { display: flex; gap: 4px; } .meta-streak .ms-pips i { width: 12px; height: 7px; border-radius: 4px; background: rgba(93, 64, 55, .2); }
+.meta-streak .ms-pips i.on { background: #FF8F00; } .meta-streak .ms-pips i.now { animation: msPip .5s .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes msPip { from { transform: scale(.2); background: #fff; } }
+body.tv .meta-streak .ms-fl { width: 60px; height: 60px; } body.tv .meta-streak .ms-fl .ic { width: 42px; height: 42px; } body.tv .meta-streak .ms-pay { font-size: 22px; } body.tv .meta-streak .ms-pips i { width: 18px; height: 10px; }
+@media (prefers-reduced-motion: reduce) { .meta-streak .ms-fl .ic, .meta-streak .ms-pips i.now { animation: none; } }
 
 /* phones */
 @media (max-width: 600px) {

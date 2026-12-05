@@ -17,6 +17,7 @@ import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
+import { coinGeometry } from "../../core/coin.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels } from "./carshape.js";
@@ -606,11 +607,11 @@ export function* buildTownSteps(def) {
     T.clusters = merged;
 
     // coins: one instanced mesh (world space)
-    const coinGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 18); coinGeo.rotateX(Math.PI / 2);
-    T.coinMesh = new THREE.InstancedMesh(coinGeo, worldMaterials().coin, Math.max(1, T.coins.length));
+    // (the road's coin — core/coin.js: a struck face, a milled edge, a glint; the geometry is shared, never disposed here)
+    T.coinMesh = new THREE.InstancedMesh(coinGeometry(), worldMaterials().coin, Math.max(1, T.coins.length));
     T.coinMesh.castShadow = true;
     T.coinMesh.frustumCulled = false;
-    own.push(coinGeo, T.coinMesh);
+    own.push(T.coinMesh);
 
     // night: lamp halos + pools of light (2 draw calls, hidden by day)
     const glowTex = canvasTex(64, 64, (g, w, h) => {

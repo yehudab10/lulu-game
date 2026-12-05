@@ -52,10 +52,41 @@ module.exports = {
     const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
       hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
       bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]],
-      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]] };
+      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], storefront: [[0.6, -1.6, 0], [1.6, -0.6, -0.6]], shopsPizza: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], shopsBakery: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]], beach: [[0, 1.5, Math.PI], [3.0, 0.5, -2.3]], clothesShop: [[1.6, 2.4, Math.PI], [2.4, 0.8, -2.4]], realty: [[0, 1.6, Math.PI], [3.0, 0.8, -2.4]] };
+for (const id of ["roadsideTrooper", "roadsideCourt", "roadsideHatzalah", "roadsideFirstAid", "roadsideWeigh", "roadsideClinic"]) VIEWS[id] = [[1.2, 2.4, Math.PI], [2.4, 0.8, -2.4]];
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 
     await t.frames(10);
+    // SURVEY (ROOMDRESS_SURVEY=1): every room the interiors engine can open, from inside Midwood on foot — one door-view picture
+    // each into smoke-shots/ (not the docs): 3d-roomdress-survey-<id>.png
+    if (process.env.ROOMDRESS_SURVEY) {
+      const town = process.env.ROOMDRESS_TOWN || "midwood";
+      await g(`L3.startRun({ mode: "cruise", quick: true })`);
+      await t.until(`__lulu3d.state === "playing"`, "a run");
+      await g(`ctx.town.load(${JSON.stringify(town)})`);
+      await t.until(`__lulu3d.ctx.town.loaded(${JSON.stringify(town)})`, "town models", 90000);
+      await g(`(ctx.town.enter({ town: ${JSON.stringify(town)}, speed: 0 }), true)`);
+      await t.until(`__lulu3d.ctx.town.active`, "in town", 60000);
+      await g(`ctx.foot.start("droveOff", { noIntro: true })`);
+      await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000);
+      const ids = await g(`Object.keys(ctx.interiors)`);
+      console.log("survey ids", JSON.stringify(ids));
+      const fs2 = require("fs"), dir = require("path").join(__dirname, "..", "..", "smoke-shots"); fs2.mkdirSync(dir, { recursive: true });
+      for (const id of ids) {
+        if (/^(storefront|playershop)$/.test(id)) continue;
+        try {
+          await g(`(ctx.interiors[${JSON.stringify(id)}].enter({ exit: () => { if (ctx.foot && ctx.foot.active !== undefined) L3.setState("footRun", { resume: "interior" }); } }), true)`);
+          const ok = await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `survey ${id}`, 40000);
+          if (ok) { await t.frames(40); await t.page.screenshot({ path: require("path").join(dir, `3d-roomdress-survey-${town}-${id}.png`) });
+            const pf = await perf(10); console.log("survey", id, JSON.stringify(pf)); }
+          await g(`(window.__interiors.force.escape = false, window.__interiors.room && window.__interiors.room.leave(), true)`);
+          await t.until(`__lulu3d.state !== "interior"`, `out of ${id}`, 30000);
+          if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot again", 20000); }
+          await t.frames(10);
+        } catch (e) { console.log("survey fail", id, String(e).slice(0, 120)); }
+      }
+      return;
+    }
     // the arrest flow's own sets (law: the booking room, the cell, Courtroom 2B) — pictures only (ROOMDRESS_ROOMS=court)
     if (ROOMS.includes("court")) {
       const talk = async (until, max = 400) => { for (let i = 0; i < max; i++) { if (await g(until)) return true; await t.tap(0); } return false; };
@@ -81,12 +112,14 @@ module.exports = {
     for (const q of ["medium", "low"]) {
       for (const room of ROOMS) {
         await quality(q);
+        // (the one-joke shop room: dressed as a real shop row first — features/storefronts)
+        if (room === "storefront") await t.L(`Promise.all([import("./js/features/storefronts/room.js"), import("./js/features/storefronts/data.js")]).then(([R, Dt]) => { const S = Dt.SHOPS; const id = (${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} && S[${JSON.stringify(process.env.ROOMDRESS_SHOP || "")}]) ? ${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} : Object.keys(S).find(k => S[k] && S[k].pal && S[k].act) || Object.keys(S)[0]; R.dress(id, S[id]); return id; })`);
         await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
         if (!await inRoom(room)) continue;
         await t.frames(40);
         const d = await g(`(() => { const D = window.__interiors.room.data.dress; return D ? { pieces: D.pieces, tier: D.tier, gfx: ctx.gfx && ctx.gfx.tier, q: ctx.gfx && ctx.gfx.quality } : null; })()`);
         console.log("roomdress", room, q, JSON.stringify(d));
-        if (QA !== "before") t.check(`${room} on ${q.toUpperCase()}: dressed (${d && d.pieces} pieces)`, !!d && d.pieces > (q === "low" ? 8 : 20));
+        if (QA !== "before") t.check(`${room} on ${q.toUpperCase()}: dressed (${d && d.pieces} pieces)`, !!d && d.pieces > (q === "low" ? 8 : /^(roadside|realty)/.test(room) ? 10 : 20));
         // nothing new on a ✋ spot: each hotspot and the door stay reachable (she can stand within its radius)
         const blocked = await g(`(() => { const r = window.__interiors.room, out = []; for (const h of r.hots) { if (h.x == null) continue;
           const p = { x: h.x, z: h.z }; r.collide(p, 0.32); if (Math.hypot(p.x - h.x, p.z - h.z) > (h.r || 1) * 0.9) out.push(h.id); } return out; })()`);

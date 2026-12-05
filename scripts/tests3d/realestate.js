@@ -147,12 +147,31 @@ module.exports = {
       const o1 = await toChoice();
       t.check("the board lists today's homes with prices (a few at a time)", o1.length >= 3 && o1.length <= 5 && o1.every(o => /💰|Never|More/.test(o)), o1.join(" | "));
       await t.shot("office-board");
-      // the list fits phone portrait / landscape and a TV (the dialogue box has no height limit: ≤ 5 buttons)
+      // the list on phone portrait / landscape and a TV
       for (const [w, h] of [[390, 844], [844, 390], [1920, 1080]]) {
         await t.page.setViewportSize({ width: w, height: h });
         await t.frames(8);
-        const fit = await t.L(`(() => { const r = [...document.querySelectorAll("#dialog .opt"), document.querySelector("#dialog .box")].map(e => e.getBoundingClientRect()); return r.every(b => b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1); })()`);
-        t.check(`${w}×${h}: the realtor's list fits on screen`, fit);
+        // (the box is capped — core/dialog.js, ≤ 45 % sideways / ≤ 40 % upright: a longer list scrolls inside it. Fits =
+        //  the box on screen, nothing cut sideways, and EVERY option reachable: by touch (the list scrolls to it, a "more
+        //  below" cue while there's more) and by pad (the focus walks to the last one and it's in view))
+        const fit = await t.L(`(() => { const d = document.getElementById("dialog"), box = d.querySelector(".box"), os = d.querySelector(".opts"), opts = [...d.querySelectorAll(".opt")];
+          const on = b => b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1, br = box.getBoundingClientRect();
+          if (!on(br) || opts.some(o => { const q = o.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth + 1; })) return "box/option off screen";
+          const or0 = os.getBoundingClientRect(), hidden = opts.filter(o => o.getBoundingClientRect().bottom > or0.bottom + 1);
+          if (!hidden.length) return true;
+          if (!box.classList.contains("dl-cue")) return "no more-below cue";
+          const s0 = os.scrollTop; os.scrollTop = os.scrollHeight; const last = opts[opts.length - 1].getBoundingClientRect(), or1 = os.getBoundingClientRect(); const ok = last.bottom <= or1.bottom + 1 && on(last); os.scrollTop = s0;
+          return ok || "the last option can't be scrolled into view"; })()`);
+        let padOk = true;
+        if (fit === true && await t.L(`(() => { const os = document.querySelector("#dialog .opts"); return os.scrollHeight > os.clientHeight + 2; })()`)) {
+          const n = await t.L(`document.querySelectorAll("#dialog .opt").length`);
+          for (let k = 0; k < n - 1; k++) await t.tap(13);
+          await t.frames(4);
+          padOk = await t.L(`(() => { const os = document.querySelector("#dialog .opts"), f = document.querySelector("#dialog .opt.focus"), a = os.getBoundingClientRect(), q = f && f.getBoundingClientRect(); return !!f && f === os.lastElementChild && q.top >= a.top - 1 && q.bottom <= a.bottom + 1; })()`);
+          for (let k = 0; k < n - 1; k++) await t.tap(12);
+          await t.frames(4);
+        }
+        t.check(`${w}×${h}: the realtor's list fits on screen (every option reachable: touch scroll + cue, pad focus)`, fit === true && padOk, JSON.stringify({ fit, padOk }));
         await t.shot(`office-board-${w}x${h}`);
       }
       await t.page.setViewportSize({ width: 1280, height: 720 });

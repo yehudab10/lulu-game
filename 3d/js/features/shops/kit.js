@@ -71,9 +71,10 @@ export function stamp(place, wasFree) {
 /** The card's punch row (html). */
 export function punchRow(place) {
     const n = KIT.punch.n, k = punches(place);
+    // (ci/artpass: drawn stamps + a gift at the end, not "○○○○○ 5 more → the 6th free"; the words stay as hidden text)
     let dots = "";
-    for (let i = 0; i < n - 1; i++) dots += i < k ? "●" : "○";
-    return `<span class="sp-punch" title="punch card">🎟️ ${dots}${freeNext(place) ? ` <b>next one FREE</b>` : ` <small>${n - 1 - k} more → the ${n}th free</small>`}</span>`;
+    for (let i = 0; i < n - 1; i++) dots += `<i class="${i < k ? "on" : ""}"></i>`;
+    return `<span class="sp-punch" title="punch card">🎟️ <span class="sp-stamps">${dots}</span>${freeNext(place) ? ` <b>FREE next</b>` : ` 🎁<span class="ic-vh"> ${n - 1 - k} more → the ${n}th free</span>`}</span>`;
 }
 
 // ── hours ────────────────────────────────────────────────────────────────

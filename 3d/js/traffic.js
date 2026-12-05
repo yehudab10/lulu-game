@@ -8,6 +8,7 @@ import { LANES_OURS, LANES_ONCOMING } from "./world.js";
 import { CAR_CIRCLES, CAR_RADIUS, CAR_HALF_W } from "./car.js";
 import { farLod, shadowProxy } from "./lod.js";
 import { ctx } from "./core/ctx.js";
+import "./lowfleet.js";          // (LOW: the fleet drawn as the code-built shapes — ci/worldlook3)
 
 const PAINTS = ["#42A5F5", "#FFFFFF", "#FFCA28", "#66BB6A", "#EF5350", "#8D6E63", "#9E9E9E", "#26C6DA", "#263238", "#FF8A65", "#BA68C8"];
 const KINDS = {

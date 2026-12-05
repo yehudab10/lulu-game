@@ -65,8 +65,8 @@ module.exports = {
     await S.tapEl("tx_foot_hand");
     await t.until(`!__lulu3d.ctx.foot.active`, "in the car", 20000);
     let gasHint = false, streak = false;
-    for (let i = 0; i < 4; i++) { await t.frames(60); await S.shot(tag + `05-drive-${(i + 1) * 2}s`); const all = await S.dump(`drive ${(i + 1) * 2}s`); gasHint = gasHint || all.some(x => /Hold GAS to pull out/.test(x.tx)); streak = streak || all.some(x => /streak/.test(x.tx)); }
-    t.check("in the driveway, still: \"Hold GAS to pull out\"", gasHint);
+    for (let i = 0; i < 4; i++) { await t.frames(60); await S.shot(tag + `05-drive-${(i + 1) * 2}s`); const all = await S.dump(`drive ${(i + 1) * 2}s`); gasHint = gasHint || all.some(x => /Hold GAS to pull out/.test(x.tx)) || await t.L(`(() => { const e = document.getElementById("coachOn"); return !!e && e.classList.contains("on") && e.dataset.kind === "gas"; })()`); streak = streak || all.some(x => /streak/.test(x.tx)); }
+    t.check("in the driveway, still: a thumb on GAS (ci/artpass — was \"Hold GAS to pull out\")", gasHint);
     t.check("the 🔥 streak card shows once she's in the car", streak);
     // GAS: out of the driveway → the first-drive tutorial's cards
     await t.L(`(() => { const e = document.getElementById("tGas"); e.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", pointerId: 11 })); return 0; })()`);
