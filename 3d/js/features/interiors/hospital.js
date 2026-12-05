@@ -10,6 +10,7 @@ import { wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, randInt, GOLD, force } from "./engine.js";
 import { canvasPlane, drawLines, sfx, tone } from "./fx.js";
+import { dressHospital } from "./hospital-set.js";
 
 const RECEPTION = pool([
     "Do you have insurance?\n...A coupon? A blessing? Anything?",
@@ -138,6 +139,8 @@ export default defineInterior({
         [0, 1, 2].forEach(k => rt.pointLight("panel" + k, "#eaffff", 5, 9));
         d.lamp = rt.pointLight("lamp", "#ffe082", 4, 5);
         d.amb = rt.pointLight("ambulance", "#ff1744", 0, 9);
+        // 🏛️ set-dressed (ci/roomdress): floor lines, the sliding window, the triage bay, rails, a wheelchair — hospital-set.js
+        try { dressHospital(rt); } catch (e) { console.error("[hospital] dress", e); }
         d.ambT = 0;
 
         // TV + eye chart + NOW SERVING board

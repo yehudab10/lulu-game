@@ -97,7 +97,9 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "placesHearing"`, "hearing 2", 60000)) return;
       const seen = [];
       for (let i = 0; i < 120 && await st() === "placesHearing"; i++) { const d = await dialog(); if (d && seen[seen.length - 1] !== d) seen.push(d); await t.tap(0); }
-      t.check("hearing 2 plays line by line (the 400 photographs, the baby asleep on the bailiff)", seen.some(s => /four hundred/i.test(s)) && seen.some(s => /BAILIFF/.test(s) && /shoes/.test(s)), seen.length + " lines");
+      // (750f2d1b "show it, don't write it": the line's *the baby has crawled over and fallen asleep on the bailiff's shoes* is PLAYED now, never
+      //  written — what is on screen is "…Your honor. I can't move." — so the test reads the spoken half)
+      t.check("hearing 2 plays line by line (the 400 photographs, the baby asleep on the bailiff)", seen.some(s => /four hundred/i.test(s)) && seen.some(s => /BAILIFF/.test(s) && /can't move/.test(s)), seen.length + " lines: " + JSON.stringify(seen.map(x => x.slice(0, 70))).slice(0, 1800));
       if (!await backInLobby()) return;
       await g(`(${CD}.D.today = "2026-11-22", true)`);
       await useHot("doors2b");

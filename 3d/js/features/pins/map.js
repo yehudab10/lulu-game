@@ -7,16 +7,24 @@ import { ctx, css } from "../../core/ctx.js";
 import { LAP } from "../../world.js";
 import { toL, myPos, fmtDist } from "../together/where.js";
 import * as PN from "./index.js";
+import { iconUrl, emojiIcon } from "../../core/icons.js";
+import { on } from "../../core/ctx.js";
 
 css("pins-map", `
 .lphone .pin-new { color: #E91E63; font-style: normal; font-size: 10px; vertical-align: middle; }
 .lphone .pin-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
 .lphone .pin-filter .btn.lp-mini { flex: 1 1 auto; min-width: 44px; min-height: 40px; padding: 0 6px; font-size: 12px; width: auto; color: #2b1838; white-space: nowrap; }
 .lphone .pin-filter .btn.lp-mini.on { background: #fff; box-shadow: inset 0 0 0 2px var(--pink, #E91E63); }
+/* (ci/phoneui: the filter is a segmented bar — every tab fits: an icon over a short word, no tab off the edge) */
+.lphone .pin-filter { flex-wrap: nowrap; gap: 3px; padding: 3px; border-radius: 16px; background: rgba(43, 27, 46, .07); }
+.lphone .pin-filter .btn.lp-mini { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 2px 0; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.1; border-radius: 13px; background: transparent; }
+.lphone .pin-filter .btn.lp-mini .ic { width: 20px; height: 20px; }
+.lphone .pin-filter .btn.lp-mini.on { background: #fff; box-shadow: 0 2px 0 rgba(43, 27, 46, .12), inset 0 0 0 2px var(--pink, #E91E63); }
 .lphone .btn.lp-mini.pin-go { background: #7C4DFF; color: #fff; }
 .pin-grp { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 2px 3px; font: 700 12px var(--font);
   letter-spacing: .06em; text-transform: uppercase; color: rgba(43,27,46,.62); }
 .pin-grp span { letter-spacing: 0; text-transform: none; font-weight: 600; }
+.pin-grp { justify-content: flex-start; align-items: center; gap: 6px; } .pin-grp .ie .ic { width: 18px; height: 18px; } .pin-grp span { margin-left: auto; }
 .lphone .lp-tx small.pin-good { opacity: 1; color: #6A1B9A; font-weight: 600; }
 .pin-row.on { box-shadow: inset 0 0 0 2px #7C4DFF; }
 .lphone .lp-card.pin-now { display: flex; flex-direction: row; gap: 8px; align-items: center; padding: 8px 10px; }
@@ -27,7 +35,7 @@ body.tv .lphone .pin-filter .btn.lp-mini { font-size: 18px; min-height: 52px; } 
 `);
 
 const F = { cat: "", sel: null, pts: [], here: null };
-const CATS = [["", "All"], ["shops", "🛍️ Shops"], ["town", "🏛️ Town"], ["help", "🚑 Help"], ["mine", "🏠 Mine"]];
+const CATS = [["", "🌍 All"], ["shops", "🛍️ Shops"], ["town", "🏛️ Town"], ["help", "🚑 Help"], ["mine", "🏠 Mine"]];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
 
@@ -58,7 +66,7 @@ export function html() {
             out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(p.sub || "")}${on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : ""}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
         }
     }
-    out += `<p class="lp-fine">📍 Ping a place: a light over it, a little arrow at the edge of the screen and how far. New places show up here once you've walked past them.</p>`;
+    out += `<p class="lp-fine">📍 Tap a place: a light over it shows the way. New places appear once you've walked past them.</p>`;
     setTimeout(() => PN.seenFresh(), 2500);          // (the "new" dots: seen once the list has been on screen a moment)
     return out;
 }
@@ -92,9 +100,25 @@ export function bind(el, api) {
 
 // ── the picture ──────────────────────────────────────────────────────────
 const EMO = `'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif`;
+// (ci/phoneui: a place is its DRAWN icon (core/icons.js) on a white disc with the ink rim — the emoji only while the drawing
+//  hasn't decoded yet; the drawings are warmed when the phone opens)
+const IMG = new Map();
+function drawn(ic) {
+    const nm = emojiIcon(ic);
+    if (!nm) return null;
+    let im = IMG.get(nm);
+    if (!im) { im = new Image(); im.src = iconUrl(nm); IMG.set(nm, im); }
+    return im.complete && im.naturalWidth ? im : null;
+}
+on("phone:open", () => { try { for (const p of PN.list()) drawn(p.icon); } catch (e) { /* no places yet */ } });
 function icon(g, U, x, y, ic, on, sz = 13) {
-    if (on) { g.beginPath(); g.arc(x, y, 11 * U, 0, Math.PI * 2); g.fillStyle = "rgba(124,77,255,.28)"; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = "#7C4DFF"; g.stroke(); }
-    else { g.beginPath(); g.arc(x, y, 8.5 * U, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+    const r = (on ? 11 : 9) * U;
+    if (on) { g.beginPath(); g.arc(x, y, r + 3 * U, 0, Math.PI * 2); g.fillStyle = "rgba(124,77,255,.3)"; g.fill(); }
+    g.beginPath(); g.arc(x, y + 1.2 * U, r, 0, Math.PI * 2); g.fillStyle = "rgba(43,27,46,.22)"; g.fill();
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
+    g.lineWidth = 1.4 * U; g.strokeStyle = on ? "#7C4DFF" : "#2b1b2e"; g.stroke();
+    const im = drawn(ic);
+    if (im) { const d = sz * 1.15 * U; g.drawImage(im, x - d / 2, y - d / 2, d, d); return; }
     g.font = `${sz * U}px ${EMO}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ic, x, y + 0.5 * U);
 }
 /** In a town: its streets from above (north up, like the friends' map), every place of this town where it is, me. → true if drawn. */

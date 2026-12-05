@@ -5,6 +5,7 @@
 import { ctx, on, emit, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { addApp, esc, PH, refresh, setHomeWidget } from "./ui.js";
+import { face, faces } from "./faces.js";
 
 const MAX = 50;
 export const INBOX = store("phone", { msgs: [], seq: 0 });
@@ -78,6 +79,11 @@ export function markRead(k) {
 }
 export function clearInbox() { INBOX.msgs.length = 0; changed(); }
 
+/** A thread's picture: the person's drawn face (faces.js), the family's two faces, or its icon. → [html, isFace] */
+function avOf(t) {
+    const f = t.k === "mishpacha" ? faces("ima", "heshy") : (face(t.title) || (t.group ? "" : face(t.last && t.last.from)));
+    return f ? `<span class="lp-av lp-fav" style="--c:${t.color}">${f}</span>` : `<span class="lp-av" style="--c:${t.color}">${t.emoji}</span>`;
+}
 function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000);
     if (s < 60) return "now";
@@ -188,8 +194,8 @@ addApp({
             };
             if (!list.length) { el.innerHTML = pin + hpin + ppins + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
             el.innerHTML = pin + hpin + ppins + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
-                <span class="lp-av" style="--c:${t.color}">${t.emoji}</span>
-                <span class="lp-tx"><b>${esc(t.title)}</b><small>${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
+                ${avOf(t)}
+                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
                 <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("");
             el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             bind();
@@ -197,7 +203,7 @@ addApp({
         }
         const msgs = shown().filter(m => m.k === V.thread);
         const t = threads().find(x => x.k === V.thread);
-        el.innerHTML = `<div class="lp-chat-h"><span class="lp-av" style="--c:${t.color}">${t.emoji}</span><b>${esc(t.title)}</b></div>
+        el.innerHTML = `<div class="lp-chat-h">${avOf(t)}<b>${esc(t.title)}</b></div>
             <div class="lp-chat">${msgs.map(m => `<div class="lp-bub" style="--c:${m.color}">${m.g ? `<b>${m.emoji} ${esc(m.from)}</b>` : ""}${esc(m.msg).replace(/\n/g, "<br>")}<small>${ago(m.t)}</small></div>`).join("")}</div>
             <button class="btn lp-row lp-mini" id="lpThrBack">‹ All messages</button>`;
         el.querySelector("#lpThrBack").addEventListener("click", () => { V.thread = null; api.refresh(); });
@@ -210,7 +216,7 @@ addApp({
 });
 // the home screen's notification cards: the latest unread threads (hidden on short screens)
 setHomeWidget(() => threads().filter(t => t.unread).slice(0, 2).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
-    <span class="lp-av" style="--c:${t.color}">${t.emoji}</span><span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` · ${t.unread}` : ""}</b><small>${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
+    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
 /** Tests / other features: which thread the Messages app shows (null = the list). */
 export const view = V;
 

@@ -164,11 +164,11 @@ export function dresser(rt) {
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = 4;
             if (quads.paint.length) {
-                const mesh = add(new THREE.Mesh(rt.own(merged(quads.paint)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
+                const mesh = add(new THREE.Mesh(rt.own(merged(quads.paint)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
                 mesh.name = "Dress_paint"; meshes.push(mesh);
             }
             if (quads.lit.length) {
-                const mesh = add(new THREE.Mesh(rt.own(merged(quads.lit)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
+                const mesh = add(new THREE.Mesh(rt.own(merged(quads.lit)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))), { ray: false });
                 mesh.name = "Dress_lit"; meshes.push(mesh);
             }
         }

@@ -27,6 +27,7 @@ import { S, bump, rand, randInt, pick, clamp, bailFor, lawyerFee, lawyerTiers, s
 import { Shot, V, runFlow, check, person, lulu, walkTo, faceYaw, frameFor, cuffs, disposeCuffs, JUMPSUIT } from "./scene.js";
 import { rig, setRig, startFugitive } from "./cops.js";
 import { run, resumeDriving, FORCE, carBack, rideNote, goExit, walkOutOf } from "./service.js";
+import { dressBooking } from "./setdress.js";
 import { cellInfo, cellTick, cellEmote, CELL_EMOTES, doorWait, doorSide, crewResume, voteBreak, breakAgreed, breakAsk, breakEase, setBreaking,
     leftInside, helpOffer, helpTaken, breakingMates, names as crewNames } from "./crew.js";
 
@@ -108,6 +109,7 @@ function buildJail() {
     const book = cloneWithColors(models.lawBooking);
     book.position.x = BOOK_X;
     set.add(book);
+    try { dressBooking(set, BOOK_X); } catch (e) { console.error("[law] booking dress", e); }     // (ci/roomdress: a block wall, signs, a clock round the chart)
     const flashNode = findNodes(book, "Flash")[0];
     let flashMat = null;
     if (flashNode) flashNode.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); flashMat = o.material; } });
