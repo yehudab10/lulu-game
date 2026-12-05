@@ -249,6 +249,23 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     (d) **who's first / things that outlast a visit — the relay's claims + room notes** (MULTIPLAYER.md › Steps 4 + 5;
     keys `a-z0-9:_` ≤ 32), with a `ctx.repairs` record so nothing silently resets. Report extra messages per
     player-hour before landing anything past (b); anything streaming (more than a few a minute) needs the coordinator.
+12. **It has to LOOK like a finished game** (owner, 2026-12-04, before Shabbos: "I expect everything to be implemented
+    and look good rather then emojis or a bunch of words. I want everything polished as if it's a real game going to
+    game people who are gonna judge this harshly in terms of graphics/animation/ui/ux"). For everything you build or touch:
+    (a) **Drawn art, not emoji.** An emoji is never the picture of a thing: slot reels, cards, dice, chips, shop goods,
+    signs, map pins, HUD icons, button glyphs are drawn (SVG / a canvas texture / a model) in the game's style. The
+    shared icon set is `3d/js/core/icons.js` (branch `ci/icons`; style page `3d/docs/ui-style.md`) — use it once it's
+    on main; until then draw yours to that page. Emoji stay only inside characters' chat lines and jokes.
+    (b) **Show, don't write.** No paragraphs on screen. A card says one short line and shows the thing; a rule is
+    learnt by doing it; a state is a picture / a colour / a motion on the thing itself, not a sentence about it.
+    (c) **Nothing pops, nothing stands like a post.** Panels and prompts ease in and out, buttons answer a press,
+    numbers count, wins celebrate; people in a scene move (rule: a gesture or an idle, heads follow her); doors,
+    drawers, wheels, lights move when used. Sound on every action.
+    (d) **Framed like a game.** In a room or at a table the camera frames her and the thing; nothing covers the
+    subject; one title at most, gone after a few seconds; the controls hint at the bottom, the first time only.
+    (e) **Judge your own screenshots harshly before you land** — phone sideways AND upright: would this pass in a
+    store trailer? Cut-off text, a flat grey box, a black silhouette, stacked labels or a plain rectangle of a
+    building = not done. Still inside the phone budgets (golden rule: cheap on phones).
 
 ## 4. Setup and tests
 
