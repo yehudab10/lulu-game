@@ -148,6 +148,14 @@ const D = {
     scroll: [CREAM, BROWN, 0, `<path class="a" d="M6.4 3.4h12a2.2 2.2 0 0 1 2.2 2.2v.6h-3v12.4a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2v-1.2h3z"/><path class="b" d="M3.4 17.4h9v1.2a2.2 2.2 0 0 0 2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><path class="n" d="M9 8h5.6M9 11.2h5.6M9 14.4h3.6" style="stroke-width:1.6"/>`],
     broom: [GOLD, BROWN, 0, `<path class="n" d="M19.8 3l-7 8.4" style="stroke:${INK};stroke-width:4.4"/><path class="n" d="M19.8 3l-7 8.4" style="stroke:var(--ic-b,${BROWN});stroke-width:2.2"/><path class="a" d="M11.4 10.2l3.6 3c-.6 3.6-3 6.6-6.4 8.2-1.8.8-4.6.4-6-.8 1.6-.6 2.6-1.6 3-2.8-1 .2-2 0-2.8-.6 3.4-1 6.2-3.6 8.6-7z"/><path class="n" d="M7.4 16.2l2.4 1.8M9.2 13.8l2.6 2" style="stroke-width:1.4;opacity:.5"/>`],
     text: ["#fff", PINK, 0, `<rect class="a" x="2.6" y="3.6" width="18.8" height="16.8" rx="3.4"/><path class="n" d="M6 16.6l3.2-9.2h.4l3.2 9.2M7.2 13.6h4.6M15.4 11.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm2.2 0v5.2" style="stroke:var(--ic-b,${PINK});stroke-width:2"/>`],
+    parking: [BLUE, "#fff", 0, `<rect class="a" x="3" y="3" width="18" height="18" rx="4.4"/><path class="n" d="M9.2 17V7.4h3.6a3.1 3.1 0 0 1 0 6.2H9.2" style="stroke:var(--ic-b,#fff);stroke-width:2.8"/>`],
+    dress: [PINK, GOLD, 0, `<path class="a" d="M9.2 2.8h5.6l-.6 4 1.4 1.6-.6 2.2 5 9.8c-2.4 1-5 1.4-8 1.4s-5.6-.4-8-1.4l5-9.8-.6-2.2 1.4-1.6z"/><path class="b" d="M9.4 10.6h5.2" style="stroke-width:2"/><path class="h" d="M8 15.6l1.6-3.4h1l-1.2 3.6z"/>`],
+    candle: [CREAM, GOLD, ORANGE, `<path class="c" d="M12 2.4c1.4 1.8 2.2 3 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1.2.8-2.4 2.2-4.2z"/><path class="b" d="M12 4.8c.6.8 1 1.4 1 2a1 1 0 0 1-2 0c0-.6.4-1.2 1-2z" style="stroke:none"/><rect class="a" x="9" y="9.6" width="6" height="11.6" rx="1"/><path class="h" d="M10.2 11h1.2v8.4h-1.2z"/>`],
+    drop: [BLUE, 0, 0, `<path class="a" d="M12 2.6c3.6 4.6 6.4 8 6.4 11.6a6.4 6.4 0 0 1-12.8 0c0-3.6 2.8-7 6.4-11.6z"/><path class="h" d="M8.6 13.8c0-1.4.6-2.8 1.6-4.2l.8.6c-.8 1.2-1.2 2.4-1.2 3.6z"/>`],
+    stop: [RED, "#fff", 0, `<path class="a" d="M8.2 2.6h7.6l5.6 5.6v7.6l-5.6 5.6H8.2l-5.6-5.6V8.2z"/><path class="n" d="M7.6 12h8.8" style="stroke:var(--ic-b,#fff);stroke-width:3"/>`],
+    boom: [GOLD, ORANGE, 0, `<path class="b" d="M12 1.8l2 5.2 5.4-2.4-2.2 5.4 5 2-5 2 2.2 5.4-5.4-2.4-2 5.2-2-5.2-5.4 2.4 2.2-5.4-5-2 5-2-2.2-5.4L10 7z"/><path class="a" d="M12 6.6l1.2 3 3.2-1.4-1.4 3.2 3 1.2-3 1.2 1.4 3.2-3.2-1.4-1.2 3-1.2-3-3.2 1.4 1.4-3.2-3-1.2 3-1.2-1.4-3.2 3.2 1.4z" style="stroke:none"/>`],
+    bulb: [GOLD, GREY, 0, `<path class="a" d="M12 2.6a6.4 6.4 0 0 1 3.8 11.6c-.8.6-1.2 1.4-1.2 2.4H9.4c0-1-.4-1.8-1.2-2.4A6.4 6.4 0 0 1 12 2.6z"/><rect class="b" x="9.2" y="16.6" width="5.6" height="4.4" rx="1.2"/><path class="h" d="M8.4 8a3.8 3.8 0 0 1 2.4-2.6l.4 1.2a2.6 2.6 0 0 0-1.6 1.8z"/>`],
+    icecream: [PINK, "#e8b57d", CREAM, `<path class="b" d="M7.4 11.4h9.2L12 21.6z"/><path class="n" d="M9 13.6l4.6 3.6M15 13.6l-4.6 3.6" style="stroke-width:1.2;opacity:.5"/><circle class="c" cx="9.4" cy="9" r="3.4"/><circle class="a" cx="14.6" cy="9" r="3.4"/><circle class="a" cx="12" cy="5.6" r="3.2"/><path class="h" d="M10.6 4.6a1.8 1.8 0 0 1 1.4-1l.2.9a1 1 0 0 0-.8.6z"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -191,6 +199,11 @@ export const EMOJI = {
     "🎨": "palette", "🗞️": "news", "🗞": "news", "📰": "news",
     "📺": "tv", "🎮": "pad", "🕹️": "pad", "📜": "scroll", "🧹": "broom", "🔠": "text", "🔤": "text", "🫶": "heart", "📳": "phone",
     "🛞": "steer", "🔃": "swap", "🖼️": "camera", "🧭": "map", "🪪": "user", "🔕": "mute", "🌈": "sparkle", "🏃‍♂️": "run",
+    "🅿️": "parking", "🅿": "parking", "🚑": "hospital", "🩹": "hospital", "💜": "heart", "💕": "heart", "👗": "dress", "👚": "dress",
+    "🧥": "dress", "🕯️": "candle", "🚐": "bus", "🚂": "bus", "💧": "drop", "🍲": "food", "🥪": "food", "🥐": "food", "🍔": "food", "🥘": "food",
+    "😎": "smile", "🚧": "warn", "🤝": "give", "🍦": "icecream", "🛑": "stop", "😴": "bed", "💤": "bed", "🧾": "list", "🎀": "gift",
+    "💥": "boom", "🦸‍♀️": "user", "🍺": "cup", "🥂": "party", "👜": "bag", "🧺": "cart", "⬅": "back", "⬅️": "back", "💡": "bulb",
+    "🎤": "music", "📢": "horn", "💨": "nitro", "📚": "book", "🛬": "plane", "🛫": "plane",
     "❌": "close", "✖️": "close", "➕": "plus", "🥤": "cup", "🗣️": "talk", "💭": "talk", "🧳": "jobs", "🍽️": "food", "🧁": "food",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
