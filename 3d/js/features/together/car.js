@@ -52,6 +52,7 @@ const spot = {
         if (seatOf(n.uid)) { if (ctx.foot.bubble && ctx.foot.obj) ctx.foot.bubble(ctx.foot.obj, "Next time — SHOTGUN! 🙋‍♀️", 1.8); return; }
         const { uid, rc } = n;
         ctx.foot.hopInto({ own: true, x: rc.x, z: rc.z, h: rc.h, seat: "passenger" }, {
+            door: rc.v && rc.v.model || null,       // (ci/cardoors: her friend's passenger door opens for her, then shuts)
             after() {
                 const why = ctx.openworld.ride(uid);
                 if (!why) return;

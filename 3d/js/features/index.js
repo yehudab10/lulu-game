@@ -77,6 +77,7 @@ import "./carcare/index.js";      // 🧽 the car-care row: the Minivan Wash (di
 import "./cameras/index.js";      // 📸 speed cameras: Ocean Parkway (25, fires above 35) + every school block in school hours (15, fires above 25) — the flash + a photo, the ticket comes in the mail at her home, City Hall's ledger, then late fee → summons (Courtroom 2B) → a bench warrant
 import "./yeshiva/index.js";      // 🎓 yeshiva: Beis Medrash Gadol HaMinivan — a parody campus in Lakewood: the reaction wave when Lulu walks in, the bochurim, the parody shiur, L.S.D. (staring) in the streets, the OTD guys
 import "./props/index.js";         // 🎞️ PROPS THAT MOVE: a door swings shut behind her as she walks out (ctx.anim.door) — the animation batches
+import "./alive/index.js";         // 🎞️ PLACES THAT MOVE: wall clocks + ceiling fans in rooms with nothing moving, people react to her honk / roll / jump / item (the idles are core/idles.js)
 import "./lulu/index.js";          // 🎞️ the ANIMATED LULU: every Lulu on foot has a skeleton (walk / run / idle, the old poses + gestures on top), a budget by graphics level; ?look=0 = today's
 import "./cardoors/index.js";      // 🚪 car doors: her car's door swings open, she steps in / out, it shuts behind her (doors carved from the body: no extra draws while shut)
 import "./looktest/index.js";      // 🎨 the LOOK TEST (ci/looktest): an improved car / a skinned Lulu / better light — ONLY with ?look=2 (asleep otherwise)
@@ -98,4 +99,5 @@ import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a depart
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./fresh/index.js";        // 🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
 import "./perks/index.js";         // ✨ perks: timed boosts with a real use (😴 rested · 🍽️ fed · ☕ coffee · 😎 charm · 🕶️ low profile) — her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, ctx.perks.stay() for the hotel
+import "./goodfor/index.js";       // 📍 what each place is good for: a line per place on the 📱 🗺️ Map + new uses (🩺 a check-up, 📋 the Neighbourhood Watch, 🅿️ a parking permit, 🔐 a safe-deposit box, 🎳 a game → charm, ☕ the yeshiva's coffee room, 💤 a rest-area nap)
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

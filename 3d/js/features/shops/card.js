@@ -11,6 +11,7 @@
 //   tiles: [{ id, icon, name, desc?() | desc, price?, state?() → "placed" | "owned" | "buy" | "none",
 //             tag?() → string (instead of the price / state chip), act?() (free press), buy?() → { ok, why } }],
 //   focus: tile id, onFocus?(id), buttons?: [{ id, label() | label, visible?() , action() }], onClose?() }
+import { parse as parseLine } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { glyph, rumble } from "../../input.js";
@@ -104,7 +105,7 @@ function paint() {
         if (u) { u.textContent = ch; u.style.display = ch ? "" : "none"; u.classList.toggle("sold", /SOLD/.test(ch)); }
     }
     const f = tileOf(C.focusId), d = card.querySelector(".dp-desc");
-    if (d) d.innerHTML = C.msg || (f ? descOf(f) : "");
+    if (d) d.innerHTML = C.msg ? parseLine(C.msg).text : (f ? descOf(f) : "");      // (🎬 never a *direction* — core/showit.js)
     for (const bt of C.spec.buttons || []) {
         const el = card.querySelector(`[data-spbtn="${bt.id}"]`);
         if (!el) continue;

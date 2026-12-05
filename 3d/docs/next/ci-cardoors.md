@@ -1,9 +1,18 @@
 # ci/cardoors — real car doors
 
 ## Left
-- Her other parked cars (`features/cars` › getIn) still hop: that feature takes the parked car off the street before the hop; move `drop(k)` into hopInto's `before` once its props tick tolerates a car being got into.
-- Friends' passenger seat (`together/car.js`) and NPC passengers (`rides`) still hop (no car object of hers to open there).
-- No springs dip on the parked car as she steps OUT (the driven car dips as she sits in).
+- Nothing from the brief. (The 🚌 bus / 🚑 ambulance riders in `rides` board their own vehicles' doors, not a car door.)
+
+## Done (landing 4)
+Fares and the crew (`hustle/rider.js`) open her passenger door to step in and out, it shuts after them (cardoors › FARES;
+picture `3d/docs/qa/cardoors-4-fare-stepping-in-2026-12-04.png`); the parked car rises a touch on its springs as she steps out.
+
+## Done (landing 3)
+A speech bubble over her head is nudged down under the road sign (foot/bubbles.js › `sign()`), never on it (cardoors › THE SIGN).
+
+## Done (landing 2)
+Her other parked cars (`features/cars` getIn) open their own door, the parked car stays until she's seated (test `cardoorscars`);
+a friend's 🚗 RIDE opens their passenger door from that side and it swings shut on their car (cardoors › PASSENGER).
 
 ## Done (landing 1)
 Her convertible's doors carved from the merged body (0 extra draws shut), get in / out through the door (hand to the handle, an

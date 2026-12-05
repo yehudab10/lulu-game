@@ -10,13 +10,14 @@ import * as PN from "./index.js";
 
 css("pins-map", `
 .lphone .pin-new { color: #E91E63; font-style: normal; font-size: 10px; vertical-align: middle; }
-.lphone .pin-filter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 2px 0 4px; }
-.lphone .pin-filter .btn.lp-mini { min-height: 40px; padding: 0 2px; font-size: 12px; width: auto; color: #2b1838; }
+.lphone .pin-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+.lphone .pin-filter .btn.lp-mini { flex: 1 1 auto; min-width: 44px; min-height: 40px; padding: 0 6px; font-size: 12px; width: auto; color: #2b1838; white-space: nowrap; }
 .lphone .pin-filter .btn.lp-mini.on { background: #fff; box-shadow: inset 0 0 0 2px var(--pink, #E91E63); }
 .lphone .btn.lp-mini.pin-go { background: #7C4DFF; color: #fff; }
 .pin-grp { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 2px 3px; font: 700 12px var(--font);
   letter-spacing: .06em; text-transform: uppercase; color: rgba(43,27,46,.62); }
 .pin-grp span { letter-spacing: 0; text-transform: none; font-weight: 600; }
+.lphone .lp-tx small.pin-good { opacity: 1; color: #6A1B9A; font-weight: 600; }
 .pin-row.on { box-shadow: inset 0 0 0 2px #7C4DFF; }
 .lphone .lp-card.pin-now { display: flex; flex-direction: row; gap: 8px; align-items: center; padding: 8px 10px; }
 .lphone .pin-now .lp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -30,6 +31,8 @@ const CATS = [["", "All"], ["shops", "🛍️ Shops"], ["town", "🏛️ Town"],
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
 
+/** The place's "what you get here" line (ci/places2) under its row. */
+const goodHtml = p => { const g = PN.goodOf(p); return g ? `<small class="pin-good">✨ ${esc(g)}</small>` : ""; };
 /** The list card (HTML). */
 export function html() {
     const cur = PN.get(PN.ctxCurrent());
@@ -52,7 +55,7 @@ export function html() {
             if (here && p.town === here) { const t = PN.target(p.id); if (t && t.kind === "at") meta = fmtDist(Math.hypot(t.x - me.x, t.z - me.z)); }
             // (QA 2026-11-27: ONE tap pings — the row used to open a drawer holding only "📍 Ping"; the pinned row says ✕)
             const on = cur && cur.id === p.id, sel = F.sel === p.id;
-            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(p.sub || "")}${on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : ""}</small></span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
+            out += `<button class="btn lp-row pin-row${on ? " on" : ""}${sel ? " sel" : ""}" data-pin="${esc(p.id)}"><span class="lp-av">${p.icon}</span><span class="lp-tx"><b>${esc(p.name)}${PN.isFresh(p.id) ? ' <i class="pin-new" title="new">●</i>' : ""}</b><small>${esc(p.sub || "")}${on ? " · 📍 pinned — tap to clear" : F.here === p.id ? " · 📍 you're here!" : ""}</small>${goodHtml(p)}</span><span class="lp-meta">${on ? "✕" : meta || "📍"}</span></button>`;
         }
     }
     out += `<p class="lp-fine">📍 Ping a place: a light over it, a little arrow at the edge of the screen and how far. New places show up here once you've walked past them.</p>`;

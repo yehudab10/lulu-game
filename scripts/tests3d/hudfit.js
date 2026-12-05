@@ -28,7 +28,7 @@ const ONLY = process.env.HUDFIT_VIEWS ? process.env.HUDFIT_VIEWS.split(",") : nu
 
 /** The HUD's pieces, by name → selector. Pieces of one group never count against each other (a stack lays them out). */
 const PIECES = {
-  pills: "#hud .hud-tl .pill", trip: "#hud .trip", tripLabel: "#tripLabel", pause: "#pauseBtn", phone: "#phoneBtn",
+  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign — the trip bar's spot) */ pause: "#pauseBtn", phone: "#phoneBtn",
   left: "#slot-left > *", center: "#slot-center > *:not(#banner):not(#objLine)", banner: "#banner", right: "#slot-right > *",
   obj: "#objLine > *",      // (ci/hud: the objective line — the top objective + the badges)
   speedo: "#hud .speedo", skip: "#skipBtn", prompt: "#slot-bottom .prompt", padHint: "#padHint",
@@ -138,10 +138,10 @@ module.exports = {
         t.check(`${where}: the ${d === "touch" ? "touch" : "no-touch"} layout`, touchOk, m.groups.join(","));
         // the four cases the QA sweep found, named
         if (d === "touch" && foot) t.check(`${where}: the WALK stick is clear of the 📝 / ON FOOT chips`, clash(m, "stick", "left").length === 0, clash(m, "stick", "left").join(" | "));
-        t.check(`${where}: ⏭ SKIP is clear of the trip bar + its label`, clash(m, "skip", "tripLabel").length + clash(m, "skip", "trip").length === 0, clash(m, "skip", "tripLabel").concat(clash(m, "skip", "trip")).join(" | "));
+        t.check(`${where}: ⏭ SKIP is clear of the road sign`, clash(m, "skip", "tripLabel").length === 0, clash(m, "skip", "tripLabel").join(" | "));
         if (!foot) t.check(`${where}: the bottom prompt + hint are clear of the speedo`, clash(m, "prompt", "speedo").length + clash(m, "padHint", "speedo").length === 0, clash(m, "prompt", "speedo").concat(clash(m, "padHint", "speedo")).join(" | "));
         t.check(`${where}: Ima's list line (the longest errand) never wraps — the chip stays 2 lines`, await t.L(`(() => { const s = document.querySelector("#slot-left .day-chip small"); if (!s) return true; const cs = getComputedStyle(s); return s.getBoundingClientRect().height < parseFloat(cs.fontSize) * 1.7 && cs.whiteSpace === "nowrap"; })()`));
-        t.check(`${where}: the WELCOME banner is clear of the 📝 chip (+ the other chips)`, ["left", "right", "obj", "trip", "tripLabel", "pills"].every(x => !clash(m, "banner", x).length), ["left", "right", "obj", "trip", "tripLabel", "pills"].flatMap(x => clash(m, "banner", x)).join(" | "));
+        t.check(`${where}: the WELCOME banner is clear of the 📝 chip (+ the other chips)`, ["left", "right", "obj", "tripLabel", "pills"].every(x => !clash(m, "banner", x).length), ["left", "right", "obj", "tripLabel", "pills"].flatMap(x => clash(m, "banner", x)).join(" | "));
         // …and nothing else on anything else
         t.check(`${where}: no two HUD pieces on top of each other, all on screen`, !m.pairs.length && !m.off.length, m.pairs.map(p => p.txt).concat(m.off.map(o => "off-screen " + o)).join(" | "));
         await t.shot(`${name}-${foot ? "foot" : "car"}`);

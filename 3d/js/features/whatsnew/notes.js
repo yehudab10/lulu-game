@@ -15,6 +15,16 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "tka-looks", date: "2026-12-05", kind: "small", emoji: "🛋️", title: "The TKA's lounge, done properly", where: "jfk:hotel",
+        text: "Two steps down into a red sunken lounge, a plane cabin with round windows, a pool that ripples, and breakfast that rolls in." },
+    { id: "places-goodfor", date: "2026-12-05", kind: "big", emoji: "📍", title: "Every place is good for something", where: "midwood:hospital",
+        text: "The Map says what each place gives you. Get a check-up, a parking permit, a bank box, and a locals' price where you own a home." },
+    { id: "title-front", date: "2026-12-05", kind: "small", emoji: "🏁", title: "A proper front door",
+        text: "The title screen floats over Lulu's street: a big logo, one big PLAY. Pause fits a sideways phone. Buttons step aside when someone talks." },
+    { id: "show-it", date: "2026-12-05", kind: "small", emoji: "🎬", title: "People act it out",
+        text: "When someone digs, waves, shrugs or flops on the bed, you see them do it. A click goes CLICK! and a whisper is a tiny bubble." },
+    { id: "alive-people", date: "2026-12-05", kind: "big", emoji: "🎞️", title: "Nobody stands like a statue",
+        text: "People check their watch, fold their arms, wipe the counter and turn to look when you walk by. Honk or roll and they react." },
     { id: "car-doors", date: "2026-12-05", kind: "big", emoji: "🚪", title: "Car doors that open",
         text: "Lulu opens her car door, climbs in and shuts it behind her. In a hurry she still jumps right over it." },
     { id: "drawn-icons", date: "2026-12-05", kind: "big", emoji: "🎨", title: "A fresh coat of paint",
@@ -50,6 +60,10 @@ export const NOTES = [
         text: "Scratch-offs you really scratch, and a Kvetch 5 draw every night at 9. Big wins get claimed at City Hall, minus a \"fee\"." },
     { id: "perks-home", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Your own home pays off",
         text: "Sleep in your own bed and shrug off a crash. Eat at home, stash your things, and hide from the cops behind your own door." },
+    { id: "door-plaques", date: "2026-12-05", kind: "small", emoji: "🚪", title: "Every room has a name on the door",
+        text: "Walk into a shop, the bar or the lanes and its name swings down on a little brass plaque, then gets out of your way. The button help only shows the first time." },
+    { id: "road-sign", date: "2026-12-04", kind: "small", emoji: "🛣️", title: "Real road signs up top",
+        text: "The bar at the top is now a little green highway sign with the next exit. In town it's the street sign on the corner." },
     { id: "casino-slots", date: "2026-12-04", kind: "big", emoji: "🎰", title: "Resorts Whirled opens by JFK", adult: true, where: "jfk:casino",
         text: "A real casino on the airport's lot. Three slot machines, real coins, and a host who swears the tables open soon." },
     { id: "night-moments", date: "2026-12-04", kind: "secret", emoji: "🦝", title: "Garbage night",

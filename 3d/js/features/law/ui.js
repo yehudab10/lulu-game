@@ -3,6 +3,7 @@
 // jury-mood meter, the lockpick bar, fades, scene toasts — plus the driving
 // HUD bits (wanted stars, the SPOTTED / BUSTED / EVADING meters).
 // Everything here is display only; input goes through showScreen / say / choose.
+import { stage, fill, parse } from "../../core/showit.js";
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
 import * as H from "../../hud.js";
@@ -147,7 +148,7 @@ export function progress(frac, label) {
 export function toast(text, cls = "") {
     const t = document.createElement("div");
     t.className = "law-toast " + cls;
-    t.textContent = text;
+    t.textContent = stage(text, null, { el: t }).text;                   // (🎬 never a *direction* on screen)
     toasts.appendChild(t);
     while (toasts.children.length > 3) toasts.firstChild.remove();
     setTimeout(() => t.remove(), 1900);
@@ -174,7 +175,8 @@ export function bubble(key, obj, text, { who = "", y = 2.1, sec = 3 } = {}) {
     let b = live.get(key);
     if (!b) { const el = document.createElement("div"); el.className = "law-bubble"; bubbles.appendChild(el); b = { el }; live.set(key, b); }
     b.obj = obj; b.y = y; b.until = performance.now() + sec * 1000;
-    b.el.innerHTML = (who ? `<b>${who}</b>` : "") + text;
+    const sp = stage(text, obj, { el: b.el });                            // 🎬 core/showit.js
+    fill(b.el, sp, { html: (who ? `<b>${who}</b>` : "") + sp.text });
     b.el.style.display = "";
 }
 export function clearBubbles() { for (const b of live.values()) b.el.remove(); live.clear(); }

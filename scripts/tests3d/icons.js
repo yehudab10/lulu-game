@@ -7,6 +7,17 @@
 //     night — saved to 3d/docs/qa/icons-<tag>-<view>-<what>.png
 const path = require("path");
 const SHOTS = process.env.ICON_SHOTS || "";
+// the HUD's pieces in the corners: each visible one inside the screen, no two overlapping (a 2-px grace)
+const OVERLAP = `(() => {
+  const sel = ["#hearts", ".hud-tl .pill", ".hud-top .trip", "#phoneBtn", "#pauseBtn", ".hud-br .speedo"];   // (the boost bar is part of the speedo)
+  const els = [], seen = new Set(); for (const q of sel) for (const e of document.querySelectorAll(q)) { if (seen.has(e)) continue; seen.add(e); const cs = getComputedStyle(e); if (e.offsetParent === null || cs.visibility === "hidden" || +cs.opacity === 0) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; els.push({ n: e.id ? "#" + e.id : q, e, r }); }
+  const bad = [];
+  for (const a of els) if (a.r.left < -1 || a.r.top < -1 || a.r.right > innerWidth + 1 || a.r.bottom > innerHeight + 1) bad.push("off-screen " + a.n);
+  for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) { if (els[i].e.contains(els[j].e) || els[j].e.contains(els[i].e)) continue; const a = els[i].r, b = els[j].r;
+    const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (ox > 2 && oy > 2) bad.push(els[i].n + " × " + els[j].n); }
+  return { n: els.length, bad };
+})()`;
 const QA = path.join(__dirname, "..", "..", "3d", "docs", "qa");
 
 module.exports = {
@@ -39,8 +50,16 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
     await shot("side-title");
     await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
+    // the title's LOOK: drawn at golden hour whatever the device's hour; the real clock stays under it (and the game's)
+    const tl = await g(`(() => { const lc = ctx.places.debug.localClock(), lk = ctx.atmos.titleLook ? ctx.atmos.titleLook() : null, A = ctx.atmos.info();
+      return { lk, clock: +A.clock.toFixed(3), local: +lc.toFixed(3), night: +A.night.toFixed(2), street: ctx.places.debug.home.group.visible }; })()`);
+    t.check("the title is drawn at golden hour (the look), the real clock under it is the device's", tl.lk != null && Math.abs(tl.lk - 0.42) < 0.01 && Math.abs(tl.clock - tl.local) < 0.02 && tl.night < 0.35, JSON.stringify(tl));
+    t.check("the title shows the home street (not left hidden from the loading camera)", tl.street, JSON.stringify(tl));
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: starts on foot at home", 20000)) return;
+    await t.frames(30);
+    const tp = await g(`(() => { const lc = ctx.places.debug.localClock(), A = ctx.atmos.info(); let d = A.clock - lc; d -= Math.round(d); return { clock: +A.clock.toFixed(3), local: +lc.toFixed(3), d: +d.toFixed(3) }; })()`);
+    t.check("after PLAY the game's clock is the device's time (the title's look never leaks into it)", Math.abs(tp.d) < 0.05, JSON.stringify(tp));
     await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), true)`);
     await t.frames(20);
     const hud = await t.L(`(() => { const q = s => document.querySelector(s);
@@ -84,9 +103,13 @@ module.exports = {
     const sw1 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
     t.check("no churn: ≤ 15 icon swaps in 5 s of a steady HUD on foot", sw1 - sw0 <= 15, `${sw1 - sw0} swaps`);
     const VIEWS = [["up", 390, 844], ["side", 844, 390]];
-    for (const [v, w, h] of VIEWS) {
+    // ICON_VIEWS=1: also a tablet (upright + sideways) and a TV — the overlap check runs on every size
+    const MORE = process.env.ICON_VIEWS ? [["tab", 820, 1180], ["tabside", 1180, 820], ["tv", 1920, 1080]] : [];
+    for (const [v, w, h] of VIEWS.concat(MORE)) {
       await t.page.setViewportSize({ width: w, height: h });
       await t.frames(6);
+      const ov = await t.L(OVERLAP);
+      t.check(`${v} ${w}×${h} on foot: the HUD's corner pieces don't overlap each other or leave the screen`, !ov.bad.length, JSON.stringify(ov));
       for (const tod of ["noon", "night"]) {
         await g(`(ctx.atmos.debug.time("${tod}"), true)`);
         await t.frames(6);
@@ -104,9 +127,13 @@ module.exports = {
       await t.frames(150);
       const c1 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
       t.check("no churn: ≤ 15 icon swaps in 5 s of a steady HUD in the car", c1 - c0 <= 15, `${c1 - c0} swaps`);
-      for (const [v, w, h] of VIEWS) {
+      for (const [v, w, h] of VIEWS.concat(MORE)) {
         await t.page.setViewportSize({ width: w, height: h });
+        await t.frames(6);
+        const oc = await t.L(OVERLAP);
+        t.check(`${v} ${w}×${h} in the car: the HUD's corner pieces don't overlap each other or leave the screen`, !oc.bad.length, JSON.stringify(oc));
         for (const tod of ["noon", "night"]) {
+          if (MORE.some(m => m[0] === v) && tod === "night") continue;
           await g(`(ctx.atmos.debug.time("${tod}"), true)`);
           await t.frames(8);
           await shot(`${v}-${tod}-car`);
@@ -146,6 +173,11 @@ module.exports = {
       await t.L(`(document.getElementById("pauseBtn").click(), 0)`);
       await t.frames(10);
       await shot(`${v}-noon-pause`);
+      const pf = await t.L(`(() => { const c = document.querySelector("#screenCard.pause-card"); if (!c) return null; const bad = [];
+        for (const b of c.querySelectorAll(".btn")) { const r = b.getBoundingClientRect(); if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) bad.push("off " + b.textContent.trim().slice(0, 20)); }
+        if (c.scrollHeight > c.clientHeight + 2) bad.push("scrolls " + c.scrollHeight + ">" + c.clientHeight);
+        return { n: c.querySelectorAll(".btn").length, bad }; })()`);
+      t.check(`${v} ${w}×${h}: the pause menu fits one screen (every button on it, no scroll)`, pf && pf.n > 2 && !pf.bad.length, JSON.stringify(pf));
       if (v === "up") {
         await t.click(/Settings/); await t.frames(10);
         const st = await t.L(`(() => { const c = document.querySelector("#screenCard.settings-card"); return c ? { rows: c.querySelectorAll(".setting").length, drawn: c.querySelectorAll(".setting svg.ic").length } : null; })()`);

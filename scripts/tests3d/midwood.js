@@ -119,7 +119,9 @@ module.exports = {
       t.check("town:enter fired for Midwood", (await evs()).some(e => e.startsWith("town:enter") && /midwood/.test(e)));
       t.check("in Midwood: world.road is the TownRoad, still 'playing'", await g(`ctx.town.id === "midwood" && ctx.world.road.town === true && L3.state === "playing"`));
       t.check("…attached: she drove in off the cross road (Avenue P runs on from it)", await g(`ctx.town.attached && ctx.town.street === "Avenue P"`), await g(`ctx.town.street`));
-      t.check("the trip bar is a street chip (Avenue P · MIDWOOD)", await t.L(`/(Avenue P|Ocean Pkwy) · MIDWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
+      // (ci/exitsign: the town's WELCOME card sits on the road sign for its ~3 s first — then the street blade)
+      await t.until(`document.getElementById("tripLabel").classList.contains("blade")`, "the welcome card gives way to the street blade", 8000);
+      t.check("the road sign is the street blade (Avenue P · MIDWOOD)", await t.L(`/(Avenue P|Ocean Pkwy) · MIDWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
       t.check("every sign fits the one atlas (readable scale)", await g(`${D}.S.T.signs.scale >= 0.5 && ${D}.S.T.signs.cells.length > 40`), String(await g(`[${D}.S.T.signs.scale.toFixed(2), ${D}.S.T.signs.cells.length]`)));
       await t.until(`!__lulu3d.ctx.town.transitioning`, "the fade clears", 10000);
       await t.frames(20);

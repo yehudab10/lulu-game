@@ -38,8 +38,9 @@ export function hostStart(rt) {
     if (S.tier == null) S.tier = tierOf();
     const h = rt.byId.host;
     if (!h) return;
-    if (tierOf() >= 1) setTimeout(() => { if (!rt.disposed) rt.bubble(pick(LINES.host2.byName(herName())), h.p.obj, 3.6); }, 2400);
-    else if (S.visits <= 1) setTimeout(() => { if (!rt.disposed) rt.bubble(pick(LINES.hello), h.p.obj, 3.6); }, 2400);
+    // (sayFree waits while she's at a game: never his bubble over a dealer's)
+    if (tierOf() >= 1) setTimeout(() => sayFree(rt, pick(LINES.host2.byName(herName())), 3.6), 2400);
+    else if (S.visits <= 1) setTimeout(() => sayFree(rt, pick(LINES.hello), 3.6), 2400);
     if (S.promise && hotelOK()) HV.wave = true;            // (his promise, now the hotel takes guests)
 }
 /** After every settled bet: a new tier → his congratulations; a big night at a high tier → he waves her over. */
