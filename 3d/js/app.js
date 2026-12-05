@@ -22,6 +22,8 @@ import { applyTvMode, detectPlatform } from "./core/platform.js";
 import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { gfxFrame } from "./core/gfx.js";
+import { nightlightInstall } from "./core/nightlight.js";
+import { vignette } from "./core/sets.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -61,6 +63,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(hemi, sun, sun.target);
 ctx.lights = { hemi, sun, sunOffset: new THREE.Vector3(-38, 70, -26) };
+nightlightInstall(scene);            // (🌙 the night's soft key: in from the first draw — core/nightlight.js)
 
 /** The graphics tier (core/quality.js) → renderer, shadows, LOD distance, draw distance. */
 let post = null;
@@ -306,7 +309,8 @@ function placeSun(p) {
 function present(dt, draw = true) {
     refreshTouchButtons();
     const v = ctx.view;
-    if (v) { if (draw) (post || renderer).render(v.scene, v.camera); }
+    vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
+    if (v) { if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } } if (draw) (post || renderer).render(v.scene, v.camera); }
     else {
         updateLods(camera);
         runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)

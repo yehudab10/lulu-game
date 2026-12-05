@@ -116,7 +116,9 @@ module.exports = {
       const h = await g(`ctx.homes.household(${K})`);
       await standAt(h.ap.x, h.ap.z);
       await t.frames(4);
-      await g(`ctx.homes.enter(${K}, "sneak", "door")`);
+      // (an ordinary afternoon, and nobody turns her into a guest: on a Friday night the Shabbos table "sets a place for her"
+      //  when she's seen — stage.js CATCH — and the rest of this step would be a guest visit with no sneaking to roll in)
+      await g(`(ctx.homes.debug.scene("ordinary"), ctx.homes.debug.force.noCatch = true, ctx.homes.enter(${K}, "sneak", "door"))`);
       if (!await t.until(`__lulu3d.state === "interior" && ${R.replace("ctx", "__lulu3d.ctx")} && ${R.replace("ctx", "__lulu3d.ctx")}.res.length > 0`, "inside the house", 60000)) return;
       await t.frames(20);
       const vis = () => t.L(`(() => { const b = document.getElementById("tx_homesRoll"); return !!b && getComputedStyle(b).display !== "none"; })()`);
@@ -189,6 +191,7 @@ module.exports = {
       t.check("…right beside him he notices anyway", close > 0 && (await evs(/homes:roll/)).some(e => /"seen":true/.test(e)), String(close));
       await g(`(() => { const c = ctx.homes.debug.VISIT.cur; c.V.exit = "door"; c.rt.leave(); return true; })()`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "back outside", 30000);
+      await g(`(ctx.homes.debug.scene(null), ctx.homes.debug.force.noCatch = false, true)`);
       await t.frames(6);
     });
 

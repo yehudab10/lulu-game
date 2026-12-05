@@ -247,8 +247,8 @@ export class Merger {
                 for (const x of list) x.dispose();
                 if (!g) continue;
                 g.computeBoundingSphere();
-                const mesh = new THREE.Mesh(g, mats[look === "flat" || look === "far" ? "solid" : look === "farglow" ? "glow" : look]);
-                mesh.castShadow = look === "solid";
+                const mesh = new THREE.Mesh(g, mats[look === "flat" || look === "far" || look === "fronts" ? "solid" : look === "farglow" ? "glow" : look]);
+                mesh.castShadow = look === "solid";          // ("fronts": the house fronts' small dressing — no shadow, HIGH only: index.js)
                 mesh.receiveShadow = look !== "lit" && look !== "far" && look !== "farglow";
                 mesh.matrixAutoUpdate = false;
                 mesh.userData.townLook = look;
