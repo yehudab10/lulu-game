@@ -3,6 +3,14 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-05 — 📍 Every place says what it's good for: on the 📱 Map each place has a purple line under its name ("A
+  check-up → every heart back"), the shops' lines say today's special, and the ✨ boosts say where they came from. New
+  reasons to go: a check-up at urgent care (hearts to full, 15, once a day), the Neighbourhood Watch sheet at the
+  precinct (cops notice you slower), a parking permit at City Hall's PERMITS window (your cars in that town aren't towed
+  for a day), a safe-deposit box at the bank (a second stash), a finished bowling game (Charm), a free cup in the
+  yeshiva's coffee room (faster on foot), and a power nap when you stop at a rest area (one crash forgiven). Owning a
+  home in a town now gets you the LOCALS' PRICE there: 5% off at every till — so a home in each town pays off. (ci/places2)
+
 - 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
   stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
   a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), closed on
