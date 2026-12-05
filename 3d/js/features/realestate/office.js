@@ -126,8 +126,10 @@ async function openBoard(rt) {
     const town = API ? API.townId() : "lakewood", R = realtorOf(town), who = rt.byId.realtor;
     const list = rt.data.V.list || [];
     if (!list.length) { await rt.say(R.name, "Everything's SOLD! I'm that good. Come back tomorrow, new listings every day.", { emoji: R.emoji, person: who }); return; }
-    const rows = list.map(r => `🏠 ${r.address} — ${r.label}${isStarter(r) ? " (starter home)" : ""}, ${fmt(API.valueOf(r))} 💰`);
-    const i = await pickPaged((t, o) => rt.choose(R.name, t, o, { emoji: R.emoji, person: who }), "Today's beauties. Every one a gem. Some gems are… cozier.", rows, { back: "✖ Never mind" });
+    // (ci/cardui2: the address on the row, what it is on a small second line, the price a coin chip — the dialogue box
+    //  draws the 🏠 and the chip; rows used to wrap to three lines on a phone)
+    const rows = list.map(r => `🏠 ${r.address}<small>${r.label}${isStarter(r) ? " · starter home" : ""}</small> — ${fmt(API.valueOf(r))} 💰`);
+    const i = await pickPaged((t, o) => rt.choose(R.name, t, o, { emoji: R.emoji, person: who }), "Today's beauties. Every one a gem. Some gems are… cozier.", rows, { back: "✖️ Never mind" });
     const rec = i >= 0 ? list[i] : null;
     if (!rec) return;
     for (const l of API.pitch(rec).slice(0, 2)) { await rt.say(R.name, l, { emoji: R.emoji, person: who }); if (rt.disposed) return; }
