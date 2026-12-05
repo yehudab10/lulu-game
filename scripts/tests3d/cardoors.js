@@ -157,6 +157,19 @@ module.exports = {
     await t.frames(25);
     t.check("BORROW: …its door shut and the parked sedan is its road build again", await g(`ctx.carDoors.debug.live.size === 0 && !ctx.foot.debug.F.car.stub.obj.getObjectByName("CarDoorsFull")`));
 
+    // ── THE SIGN: a speech bubble over her head never covers the road sign at the top (ci/exitsign) — nudged down under it ──
+    // (pinned to the world point that projects just under the sign: without the nudge its body would sit right on the sign)
+    await t.L(`Promise.all([import("./js/features/foot/bubbles.js"), import("three"), import("./js/core/ctx.js")]).then(([m, T, C]) => { const c = __lulu3d.ctx, at = window.__bubAt = new T.Vector3();
+      const pin = () => { const S = document.getElementById("tripLabel").getBoundingClientRect(), cam = c.camera; cam.updateMatrixWorld();
+        const nx = ((S.left + S.right) / 2 / innerWidth) * 2 - 1, ny = -((S.bottom + 18) / innerHeight) * 2 + 1;
+        const p = new T.Vector3(nx, ny, 0.5).unproject(cam), d = p.sub(cam.position).normalize(); at.copy(cam.position).add(d.multiplyScalar(12)); };
+      pin(); C.hook("hud", pin, 1000); m.clearBubbles(); const b = m.bubble(at, "Pulled over. Time to find a BETTER ride.", 6, { y: 0 }); b.el.classList.remove("calm-off"); })`);
+    await t.frames(8);
+    const ov = await t.L(`(() => { const s = document.getElementById("tripLabel"), bs = [...document.querySelectorAll("#footBubbles .fbub")].filter(e => e.style.display !== "none" && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+      if (!s || !s.offsetParent || !bs.length) return { skip: true, sign: !!(s && s.offsetParent), n: bs.length };
+      const S = s.getBoundingClientRect(); return { hit: bs.some(e => { const r = e.getBoundingClientRect(); return r.left < S.right && r.right > S.left && r.top < S.bottom && r.bottom > S.top; }), S: [S.left, S.top, S.right, S.bottom].map(Math.round), B: bs.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }) }; })()`);
+    t.check("THE SIGN: a bubble high over her head sits under the road sign, never on it", !ov.hit && !ov.skip, JSON.stringify(ov));
+
     // ── PASSENGER: a friend's car (features/together's 🚗 RIDE WITH) — its passenger door opens for her and swings shut behind
     //    her (it's their car: it stays on the road as it is, never snapped shut); from the driver's side it's still the hop ──
     const fr = await t.L(`import("./js/models.js").then(async M => { await M.ensureModels(["luluCarLite"]); const c = __lulu3d.ctx, F = c.foot.debug.F;
