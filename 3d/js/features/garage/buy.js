@@ -8,6 +8,7 @@
 //   clothes  (3D only) features/clothes' own save — buyClothes(def, { owned, give })
 // Coins: wallet.spend(price) — never below zero (a buy that can't be paid changes nothing).
 // → { ok: true } | { ok: false, why: "poor" | "owned" | "unknown" }
+import { ui } from "../../core/uisfx.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
 import { SKINS } from "../../car.js";
@@ -43,7 +44,7 @@ function pay(price) {
     if (price == null) return { ok: false, why: "unknown" };
     // (features/perks' 😎 Charm: a little off at the till — the card's price, less what `ctx.perks.discount` says; ≤ the price)
     const off = price > 0 && ctx.perks && ctx.perks.discount ? Math.max(0, Math.min(price, ctx.perks.discount(price) | 0)) : 0;
-    if (wallet.coins < price - off || !wallet.spend(price - off)) return { ok: false, why: "poor" };
+    if (wallet.coins < price - off || !wallet.spend(price - off)) { ui("nope"); return { ok: false, why: "poor" }; }
     if (off && ctx.perks.discounted) ctx.perks.discounted(off);
     return { ok: true };
 }

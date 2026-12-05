@@ -112,6 +112,7 @@ export const GESTURES = {
     hide: { dur: 1.2, beat: 0.15, fn(k, t, g) { const u = ease(Math.min(1, k / 0.15)); g.armR = g.armL = -2.3 * u; g.armRz = 0.55 * u; g.armLz = -0.55 * u; g.lean = 0.22 * u; g.turn = -0.25 * u; } },
     dance: { dur: 1.5, beat: 0.1, fn(k, t, g) { const d = Math.sin(k * Math.PI * 6); g.armR = -2.5 + d * 0.4; g.armL = -2.5 - d * 0.4; g.armRz = -0.4; g.armLz = 0.4; g.turn = Math.sin(k * Math.PI * 3) * 0.45; g.sway = d * 0.09; } },
     write: { dur: 1.2, beat: 0.2, fn(k, t, g) { g.armR = -1.0 + Math.sin(t * 24) * 0.05; g.armRz = 0.35 + Math.sin(t * 17) * 0.08; g.armL = -0.9; g.armLz = -0.25; g.lean = 0.24; } },
+    stir: { dur: 2.2, beat: 0.25, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.95) * Math.PI), c = k * Math.PI * 7; g.armR = (-1.05 + Math.sin(c) * 0.12) * u; g.armRz = (0.28 + Math.cos(c) * 0.14) * u; g.armL = -0.35 * u; g.armLz = 0.2 * u; g.lean = 0.14 * u; g.turn = Math.sin(c) * 0.04 * u; } },
     wipe: { dur: 1.0, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -2.7 * u; g.armRz = lerp(0.6, -0.4, k) * u; g.lean = -0.06 * u; } },
     cry: { dur: 1.4, beat: 0.2, fn(k, t, g) { const s = Math.sin(t * 18) * 0.05; g.armR = g.armL = -2.25 + s; g.armRz = 0.68; g.armLz = -0.68; g.lean = 0.25 + s; } },
     rock: { dur: 1.6, beat: 0.2, fn(k, t, g) { const s = Math.sin(k * Math.PI * 4); g.armR = g.armL = -1.2; g.armRz = 0.45; g.armLz = -0.45; g.sway = s * 0.11; g.lean = 0.08 + Math.abs(s) * 0.06; } },

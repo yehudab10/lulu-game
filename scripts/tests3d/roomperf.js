@@ -6,8 +6,9 @@
 //   • LOW drew MORE than MEDIUM in every room: LOW's budget was 0, so LOW always had the per-part people.
 // This file walks into 4 rooms on MEDIUM five times round (others in between) and checks:
 //   • the 5th visit costs the same draws (± 3) and triangles as the 1st, from the same pose;
-//   • nothing piles up: geometries / textures / shader programs after round 5 ≤ after round 3 (+ a small slack; rounds
-//     1–2 still load things for the first time — a room's model, a lazily built prop);
+//   • nothing piles up: geometries / textures / shader programs don't grow round after round (rounds 2 → 5: at most one
+//     step grows — something loads lazily once, its round depends on timing; a leak grows every round);
+//   • no person fell back to the per-part figures (ctx.lulu.npc.fallback 0) after 20 visits;
 //   • LOW ≤ MEDIUM in draws and triangles in each room (LOW visited after all of MEDIUM, in the same page).
 // Numbers: "roomperf" lines in the log.
 // Pictures: ROOMPERF_QA=1 writes 3d/docs/qa/roomperf-<room>-<level>-<visit>-2026-12-05.png (bank + precinct, 1st + 5th
@@ -77,10 +78,13 @@ module.exports = {
       t.check(`${room}: the 5th visit costs what the 1st did (${a && a.calls} → ${b && b.calls} draws, ± 3)`, !!a && !!b && Math.abs(b.calls - a.calls) <= 3, JSON.stringify({ a, b }));
       t.check(`${room}: …and the same triangles (${a && a.tris} → ${b && b.tris}, ± 5 %)`, !!a && !!b && Math.abs(b.tris - a.tris) <= a.tris * 0.05);
     }
-    const M2 = memAt[3], M5 = memAt[ROUNDS];
-    t.check(`nothing piles up visit after visit (geometries ${M2.geos} → ${M5.geos}, textures ${M2.tex} → ${M5.tex}, programs ${M2.progs} → ${M5.progs})`,
-      M5.geos <= M2.geos + 6 && M5.tex <= M2.tex + 4 && M5.progs <= M2.progs + 2);
+    // (something loads lazily ONCE — a prop, a shader — in round 2, 3 or 4 depending on timing; a leak grows EVERY round)
+    const steps = [2, 3, 4].map(r => ({ r, g: memAt[r + 1].geos - memAt[r].geos, x: memAt[r + 1].tex - memAt[r].tex, p: memAt[r + 1].progs - memAt[r].progs }));
+    const grew = steps.filter(d => d.g > 3 || d.x > 1 || d.p > 1);
+    t.check(`nothing piles up visit after visit (rounds 2 → 5: ${steps.map(d => `+${d.g} geos +${d.x} tex +${d.p} progs`).join(" · ")}; ≤ 1 step may grow)`, grew.length <= 1);
 
+    const fb = await g(`ctx.lulu && ctx.lulu.npc ? ctx.lulu.npc.fallback : 0`);
+    t.check(`no room's people fell back to the per-part figures after 20 visits (${fb})`, fb === 0);
     if (MAINQ === "medium") await quality("low");
     if (MAINQ === "medium") for (const room of ROOMS) {
       const lo = await visit(room, true), md = first[room];
