@@ -1,8 +1,11 @@
 # ci/cardoors — real car doors
 
 ## Left
-- NPC passengers (`rides`) still climb in with their own hop (they're not Lulu: no foot get-in to reuse).
-- No springs dip on the parked car as she steps OUT (the driven car dips as she sits in).
+- Nothing from the brief. (The 🚌 bus / 🚑 ambulance riders in `rides` board their own vehicles' doors, not a car door.)
+
+## Done (landing 4)
+Fares and the crew (`hustle/rider.js`) open her passenger door to step in and out, it shuts after them (cardoors › FARES;
+picture `3d/docs/qa/cardoors-4-fare-stepping-in-2026-12-04.png`); the parked car rises a touch on its springs as she steps out.
 
 ## Done (landing 3)
 A speech bubble over her head is nudged down under the road sign (foot/bubbles.js › `sign()`), never on it (cardoors › THE SIGN).

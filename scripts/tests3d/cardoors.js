@@ -157,6 +157,26 @@ module.exports = {
     await t.frames(25);
     t.check("BORROW: …its door shut and the parked sedan is its road build again", await g(`ctx.carDoors.debug.live.size === 0 && !ctx.foot.debug.F.car.stub.obj.getObjectByName("CarDoorsFull")`));
 
+    // ── FARES (hustle/rider.js: cab fares, the crew): her passenger door opens for them, they step in, it shuts after;
+    //    out the same way. The car must be hers and stopped (she's driving here, after the BORROW above: her own again) ──
+    await g(`(ctx.foot.active ? ctx.foot.hopInto({ own: true, x: ctx.foot.debug.F.car.stub.x, z: ctx.foot.debug.F.car.stub.z, h: ctx.foot.debug.F.car.stub.h }) : 0, true)`);
+    await t.until(`__lulu3d.state === "playing"`, "driving for the fares", 4000);
+    await g(`(ctx.car.vx = ctx.car.vz = 0, ctx.car.vF = 0, true)`);
+    await t.frames(20);
+    const fd = await t.L(`Promise.all([import("./js/features/hustle/rider.js"), import("three")]).then(([R, T]) => { const c = __lulu3d.ctx, o = new T.Group(); o.add(new T.Mesh(new T.BoxGeometry(0.4, 1.6, 0.3), new T.MeshBasicMaterial()));
+      const h = c.car.h, x = c.car.pos.x - Math.cos(h) * 2.4, z = c.car.pos.z + Math.sin(h) * 2.4; o.position.set(x, 0, z);
+      const P = window.__fare = { obj: o, update() {}, face() {} }; window.__R = R; R.boardRider(P, { dur: 1.0 }); return { has: c.carDoors.has(c.car.model, -1), x, z }; })`);
+    t.check("FARES: her car has a passenger door (MEDIUM)", fd.has, JSON.stringify(fd));
+    t.check("FARES: a fare getting in opens her passenger door", await t.until(`__lulu3d.ctx.carDoors.angle(__lulu3d.ctx.car.model, -1) > 0.6`, "the fare's door opens", 3000));
+    await t.frames(40);
+    t.check("FARES: …and it shuts after them", await g(`ctx.carDoors.angle(ctx.car.model, -1) === 0`), String(await g(`ctx.carDoors.angle(ctx.car.model, -1)`)));
+    await t.L(`(() => { const c = __lulu3d.ctx, h = c.car.h; window.__R.unboardRider(window.__fare, c.car.pos.x - Math.cos(h) * 2.6, c.car.pos.z + Math.sin(h) * 2.6, { linger: 0.3 }); return true; })()`);
+    t.check("FARES: getting out, the door swings open", await t.until(`__lulu3d.ctx.carDoors.angle(__lulu3d.ctx.car.model, -1) > 0.6`, "the fare's door opens to get out", 3000));
+    await t.frames(40);
+    t.check("FARES: …and shuts behind them, nothing left open", await g(`ctx.carDoors.angle(ctx.car.model, -1) === 0 && ctx.carDoors.debug.live.size === 0`), String(await g(`ctx.carDoors.debug.live.size`)));
+    await g(`(ctx.foot.start("droveOff"), true)`);
+    await t.until(`__lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot again (fares)", 6000);
+
     // ── THE SIGN: a speech bubble over her head never covers the road sign at the top (ci/exitsign) — nudged down under it ──
     // (pinned to the world point that projects just under the sign: without the nudge its body would sit right on the sign)
     await t.L(`Promise.all([import("./js/features/foot/bubbles.js"), import("three"), import("./js/core/ctx.js")]).then(([m, T, C]) => { const c = __lulu3d.ctx, at = window.__bubAt = new T.Vector3();
