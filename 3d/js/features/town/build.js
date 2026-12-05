@@ -160,7 +160,9 @@ export function* buildTownSteps(def) {
         const paint = pickOf(P.paints || SILVER, R), tag = {};
         placeCar(P.key, x, z, rot, { Paint: paint }, tag);
         const sedan = /sedan/.test(P.key);
-        const b = new THREE.PlaneGeometry(sedan ? 2.1 : 2.3, sedan ? 4.8 : 5.4); b.rotateX(-Math.PI / 2); b.rotateY(rot); b.translate(x, 0.05, z);
+        // (the shade under it: just inside the body's footprint — the rounded cars of ci/worldlook left the old patch
+        //  sticking out round them as a hard dark rectangle)
+        const b = new THREE.PlaneGeometry(sedan ? 1.7 : 1.85, sedan ? 4.3 : 4.7); b.rotateX(-Math.PI / 2); b.rotateY(rot); b.translate(x, 0.05, z);
         b.userData.tag = tag;
         addColored(merge, b, "#4a4c50", x, z, "flat");
         const fx = Math.sin(rot), fz = Math.cos(rot), off = sedan ? 1.15 : 1.25;

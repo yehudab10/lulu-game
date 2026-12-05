@@ -637,7 +637,8 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
     if (walk > 0.05) bob = Math.abs(Math.cos(phase)) * 0.035 * Math.min(1, walk);
     bob += Math.sin(t * 2.2) * 0.015;
-    if (o.sit) { legL = legR = -1.4; armL = armR = -0.5; }
+    // (no knees on this rig: a straight leg held level read as legs sticking out — angled down, it reads as sitting)
+    if (o.sit) { legL = legR = -1.12; armL = armR = -0.5; }
     if (o.push) { armL = armR = -1.15; armLz = 0.12; armRz = -0.12; }
     if (o.kick) { legL = 0.1; legR = Math.sin(t * 5) > 0 ? 0.55 : -0.25; armL = armR = -1.0; swing && (bob = 0); }
     if (o.read) { armL = armR = -1.25; armLz = 0.32; armRz = -0.32; }

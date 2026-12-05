@@ -13,9 +13,12 @@ import * as LY from "./layout.js";
 import { LOT, NAMES } from "./lines.js";
 
 const OWN = ["exits_building", "exits_canopy", "exits_semi", "exits_picnic", "exits_vending", "exits_kiosk", "exits_garage", "exits_dogrun", "exits_lamp"];
-registerModels(Object.fromEntries(OWN.map(k => [k, k])));
-/** What a rest area needs before its chunks build (the cars + trees are core, already loaded). */
-export const MODELS = OWN;
+// 🚗 (ci/worldlook) the lot's parked cars: the towns' parked build (≈ 740 triangles, the improved fleet's shape) — on
+// MEDIUM / HIGH `sedan` / `van` are the improved TRAFFIC builds (≈ 4k each): a lot of twenty of them was 240k triangles
+const LOT_CAR = { sedan: "town_mw_sedan_near", van: "town_minivan_near" };
+registerModels(Object.fromEntries(OWN.concat(Object.values(LOT_CAR)).map(k => [k, k])));
+/** What a rest area needs before its chunks build (the trees are core, already loaded). */
+export const MODELS = OWN.concat(Object.values(LOT_CAR));
 
 // ── shared materials (made once) ─────────────────────────────────────────
 let M = null;
@@ -229,7 +232,7 @@ function buildProps(R, chunk, s0, s1) {
     post(150, LY.LOT_D0 - 1.1, "back", C.stay, 1.2, 0.9, 2.0);         // (on the verge, not in the drive aisle)
     for (const [u, d] of LY.LAMPS) if (inChunk(u)) mg.add(models.exits_lamp, matAt(R, u, d, "along"), null, { at: [0, 0] });
     for (const [u, d] of LY.TREES) if (inChunk(u) && models.treeRound) mg.add(models.treeRound, matAt(R, u, d, (u * 7) % 6.28), null, { at: [0, 0], noShadow: true });
-    for (const c of R.cars) if (inChunk(c.u) && models[c.key]) mg.add(models[c.key], matAt(R, c.u, c.d, "right"), { Paint: c.color }, { at: [0, 0], noShadow: true });
+    for (const c of R.cars) { const m = models[LOT_CAR[c.key]] || models[c.key]; if (inChunk(c.u) && m) mg.add(m, matAt(R, c.u, c.d, "right"), { Paint: c.color }, { at: [0, 0], noShadow: true }); }
     for (const mesh of mg.build(mats().look)) { chunk.add(mesh); chunk.own(mesh.geometry); mesh.matrixAutoUpdate = false; mesh.updateMatrix(); }
     if (signs.length) { const sm = signMesh(signs); chunk.add(sm); chunk.own(sm.geometry); }
 }

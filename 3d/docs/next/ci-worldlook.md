@@ -1,7 +1,12 @@
 # ci/worldlook — the world, judged harshly (Shabbos 2026-12-05)
 
 ## Left
-- (batch 1 in progress) parked cars in the improved fleet's style at phone level; black paint that reads; e-bike riders pedal.
+- Batch 1 (parked cars near/far, Lakewood colours, black paints, e-bike pedalling) on the branch — waiting on the CI suite.
+- Batch 2 on the branch: far hills on the horizon (`features/horizon`), rest-area lot cars → the parked near build,
+  minted coins, the under-car shade fits the car, LOW's seated people angle their legs.
+- Notes for others: JFK's lot cars use `town_*_lod` (now the far build — fine at distance, plain up close: the airport
+  could draw `town_*_near` for cars within ~25 m, as town does); the rest area still draws ~300 calls / 240–320k tris
+  at 844×390 from its buildings + the skyline behind (not the lot cars any more).
 
 ## Who gets what (measured from `core/quality.js` › guessTier)
 iPhone / Android phone / tablet → **MEDIUM** (coarse pointer); old Mali/Adreno/PowerVR phones → LOW; laptop with
@@ -24,6 +29,14 @@ MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_
 13. The camera on foot at the kerb clips into the parked cars (half the screen a black slab, Avenue M foot shot). (note: camera = core; may improve with 1/2)
 14. Distance: the town's far end fades into a flat white band (fog colour lighter than the sky at the horizon). (mine, later batch)
 15. JFK's kerb + the highway in traffic not yet photographed reliably by my harness (placement) — to re-check after batch 1.
+
+## Decisions (owner away — the safe way)
+- Parked cars: a NEAR + FAR build of one shape instead of one heavier model — measured: Lakewood shows ~155 parked cars
+  at once, so 740 tris each everywhere = 244k triangles (2× the budget). The far build (130–170 tris) replaces the old
+  boxes (168) everywhere, the near one is drawn over it only within 26 m (24 m cells). Town test: 186 calls (was 175),
+  ~135k tris (budget 137.6k with her car's allowance). LOW never draws the near build.
+- Lakewood stays minivan country (7 : 2 minivans to sedans) — the joke is kept, the clone wall isn't.
+- Black car-service paint lifted from #1C1C1E to #26282D-ish (still black; it reads as a car, not a hole).
 
 ## Plan (decided)
 - Batch 1: a "parked" detail level in `3d/blender/lib_car.py` (the improved fleet recipe at a few hundred triangles, no

@@ -93,6 +93,7 @@ import "./useit/horse.js";        // 🐴 H-O-R-S-E for two at the depot court (
 import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a truce
 import "./useit/crosswalk.js";    // 🚦 push-to-walk buttons on the avenue crossings (the traffic doesn't care)
 import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a departures board, a bench, ride the Q to the next station
+import "./horizon/index.js";      // 🌄 far hills all round the horizon (one draw call; colours follow the fog / time of day)
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./perks/index.js";         // ✨ perks: timed boosts with a real use (😴 rested · 🍽️ fed · ☕ coffee · 😎 charm · 🕶️ low profile) — her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, ctx.perks.stay() for the hotel
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

@@ -16,7 +16,7 @@
 export const NOTES = [
     // ── 2026-12-05 ──
     { id: "parked-cars-look", date: "2026-12-05", kind: "small", emoji: "🚗", title: "Real cars at the kerb",
-        text: "Every parked car in Midwood and Lakewood got a proper body, wheels and windows. Lakewood even has colours other than silver now." },
+        text: "Parked cars in Midwood and Lakewood got proper bodies, wheels and windows. And the highway has hills on the horizon now." },
     { id: "kugel-life", date: "2026-12-05", kind: "small", emoji: "🐕", title: "Kugel has a life now",
         text: "The rest-area dog sits, sniffs around and trots off to explore. Walk over and his tail goes wild." },
     // ── 2026-12-04 ──
