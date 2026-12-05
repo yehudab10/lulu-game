@@ -37,6 +37,7 @@ import { allDoors, refreshDoors, nextDoorAt } from "./street.js";
 import { startWedding, weddingState } from "./wedding.js";
 import * as B from "./bounds.js";
 import { lungeTick, lungeClear } from "./lunge.js";
+import { pickDoorShot, segDist } from "./doorcam.js";
 import { JUMP, LOW, initAir, collideAll, carBox, carDims, pushC, airStep, landFx, launch, camClip } from "./jump.js";
 
 const WALK = 3.4, RUN = 7.6;        // m/s (the 2D walk was 150 px/s cruise, ×2 running)
@@ -399,6 +400,7 @@ function end(why = "end") {
 
 // ── back behind a wheel ─────────────────────────────────────────────────
 /** v: { own, vtype, key, colors, x, z, h, lemon, how } */
+let fromDoorShot = false;
 function enterCar(v) {
     const car = ctx.car, G = ctx.G, T = ctx.traffic;
     const ownStub = F && F.car && F.car.stub;
@@ -418,7 +420,9 @@ function enterCar(v) {
     G.invSoft = true;            // (a courtesy shield as she pulls away: no blink)
     G.lemon = v.lemon ? { type: v.lemon, drift: Math.random() < 0.5 ? -1 : 1, sput: 0 } : null;
     G.borrowed = v.own ? null : v.vtype;
-    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(0.6); else ctx.cam.snap(); }      // (the picture glides to the chase cam)
+    // (the picture glides to the chase cam — from the door shot, one slower eased move: ci/camfix)
+    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(fromDoorShot ? 0.9 : 0.6, fromDoorShot ? () => _hd.set(ctx.car.pos.x, 1.2, ctx.car.pos.z) : null); else ctx.cam.snap(); }
+    fromDoorShot = false;
     setState(v.state && ctx.states[v.state] ? v.state : "playing");     // (v.state: a driving state of the caller's — world's driveway pull-out)
     A.setMusic("../luludriving.mp3");
     if (v.lemon === "tire") H.toast("🛠️ FLAT TIRE — it PULLS!", "red");
@@ -486,6 +490,19 @@ function hopIn(v, opts = {}) {
         g.openAt = g.reach * 0.35;
     } else g.dur = HOP_IN;
     if (door && hurry && !vault) CD.swing(door, side, 1, 0.12);      // (yanked open)
+    // 🎥 the door shot (ci/camfix): the beat is watched from a clear three-quarter shot, the picture glides there (a cut if
+    // the glide would pass through her head), and the driving camera takes over with one eased glide once she's seated
+    if (door && !hurry && ctx.camera && ctx.cam && ctx.cam.blend && !ctx.skipping) {
+        const shot = pickDoorShot(v, side, clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: v.state === "worldPullOut" ? "front" : "behind" });
+        if (shot) {
+            g.shot = shot;
+            // (a glide from a picture that doesn't show her properly — her head off the screen, the lens in her hair —
+            //  or one that would pass through her head is a cut instead: straight to a good picture)
+            const head = _hd.set(F.pos.x, 1.5, F.pos.z), c = ctx.camera, hv = _hv.copy(head).project(c);
+            const bad = c.position.distanceTo(head) < 2.5 || hv.z > 1 || Math.abs(hv.x) > 0.7 || Math.abs(hv.y) > 0.85 || shot.blocked(head, c.position);
+            if (bad || segDist(head, c.position, shot.from) < 0.8) ctx.cam.snap(); else ctx.cam.blend(0.35, shot.see);
+        }
+    }
     F.phase = "getin"; F.phaseT = 0;
     F.vel.set(0, 0, 0);
     F.hotwire = null; F.approach = null; F.hail = null;
@@ -546,6 +563,7 @@ function updateGetIn(dt, P) {
     if (g.dressed) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
     doorBehind = doorK > 0.05 && !theirs ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
+    fromDoorShot = !!g.shot;
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
     if (doorBehind && !g.v.own) doorBehind = null;          // (a borrowed shell took it in attachShell)
@@ -555,6 +573,7 @@ function updateGetIn(dt, P) {
     const C = ctx.car;
     if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
+const _hd = new THREE.Vector3(), _hv = new THREE.Vector3();
 let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
 function attachShell(v) {
@@ -1216,6 +1235,13 @@ function beginWalk() {
         // (the climb-out shot looks a little across the road: square it up so "up" walks along the road — the 0.45 s
         // glide into the free camera hides the turn)
         for (const a of [F.h, F.h + Math.PI]) if (Math.abs(wrapAngle(a - fc.yaw)) < 0.5) fc.yaw = a;
+        // (out of a door shot — ci/camfix: the free camera keeps the shot's bearing AND its height, which was picked clear of
+        //  the car parked in the next stall / along the kerb; at today's low pitch that car pulled it in to a crop of her)
+        if (F.outShot) {
+            const s = F.outShot, dx = s.from.x - s.see.x, dz = s.from.z - s.see.z;
+            fc.yaw = Math.atan2(-dx, -dz);
+            fc.pitch = Math.atan2(s.from.y - s.see.y, Math.hypot(dx, dz));
+        }
     }
     if (F.home && F.home.hint) ctx.G.hint = typeof F.home.hint === "function" ? F.home.hint() : F.home.hint;
     else if (F.reason === "knockout") { if (input.device !== "touch") ctx.G.hint = `${glyph("interact")} near your car to hop back in 🚗 · or take a walk`; }
@@ -1252,6 +1278,26 @@ function footCamera(dt) {
         try { if (F.script.camera(dt) === true) return true; } catch (e) { console.error("[foot] script camera", e); }
     }
     const cam = ctx.cam;
+    // 🎥 the door shot (ci/camfix): in through a door — and out through one, until she's on her feet and walking
+    if (F.phase === "getin" && F.getin && F.getin.shot) {
+        const s = F.getin.shot;
+        cam.cinematic(s.from, s.look, dt, 30, s.fov, { see: s.see });
+        return true;
+    }
+    if (F.phase === "intro" && (F.getout || F.outShot) && ctx.camera) {
+        if (!F.outShot) {
+            F.outShot = pickDoorShot(F.getout.v, F.getout.side, clipCam, ctx.camera, [F.getout.obj, F.lulu.obj, ctx.car.obj], { her: F.hopTo, next: "behind" }) || null;
+            // (into the shot: a glide that keeps her in the picture — or a cut, when the straight line there would pass
+            //  through her in the seat / a wall)
+            const s = F.outShot;
+            if (s && ctx.cam.blend && !ctx.skipping) {
+                const head = _hd.set(F.hopFrom.x, 1.4, F.hopFrom.z), c = ctx.camera.position;
+                if (segDist(head, c, s.from) < 1.2 || s.blocked(head, c)) ctx.cam.snap(); else ctx.cam.blend(0.45, s.see);
+            }
+        }
+        const s = F.outShot;
+        if (s) { cam.cinematic(s.from, s.look, dt, 30, s.fov, { see: s.see }); return true; }
+    }
     if (F.phase === "intro") {
         // a 3/4 shot over her shoulder, in the ROAD's frame (a wreck leaves the car facing any way — framing
         // off its heading parked the camera on top of the car), so when she starts walking the follow cam
