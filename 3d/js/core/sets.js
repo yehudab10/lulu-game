@@ -113,7 +113,13 @@ export function makeSet(opts = {}) {
             untrackCamera(camera);
             scene.userData.disposed = true;      // (what was in it isn't drawn any more: features/lulu's live people drop it)
             for (const d of disposables) if (d && d.dispose) d.dispose();
-            scene.traverse(o => { if (o.isMesh && o.userData.ownGeometry) o.geometry.dispose(); });
+            scene.traverse(o => {
+                if (o.isMesh && o.userData.ownGeometry) o.geometry.dispose();
+                // (ci/roomperf: a skinned person's bone texture + a light's shadow map are GPU textures of their own — a room
+                //  left ~12 behind a visit. Safe if something here is shown again: three.js remakes both on the next draw.)
+                if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
+                if (o.isLight && o.shadow && o.shadow.map) { o.shadow.dispose(); o.shadow.map = null; }
+            });
         },
     };
     return set;
