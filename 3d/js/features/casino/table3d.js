@@ -124,3 +124,34 @@ export function diceKit(rt, feltY = FELT_Y) {
     };
 }
 export { FELT_Y };
+
+// ── a hand's total: a round chip-style badge lying on the felt beside the hand ──
+export function badgeKit(rt, feltY = FELT_Y) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+    const g = cv.getContext("2d");
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(rt.own(new THREE.CircleGeometry(0.075, 28)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true })));
+    m.rotation.x = -Math.PI / 2; m.visible = false; rt.add(m);
+    let shown = null;
+    return {
+        mesh: m,
+        set(n, x, z, tone = "#2B1B2E") {
+            m.position.set(x, feltY + 0.006, z);
+            if (n == null) { m.visible = false; shown = null; return; }
+            m.visible = true;
+            const key = n + tone; if (key === shown) return; shown = key;
+            g.clearRect(0, 0, 128, 128);
+            g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fillStyle = tone; g.fill();
+            g.lineWidth = 8; g.setLineDash([14, 10]); g.strokeStyle = "#FFFFFF"; g.stroke(); g.setLineDash([]);
+            g.fillStyle = "#FFFFFF"; g.font = `900 ${String(n).length > 2 ? 44 : 60}px Fredoka, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 64, 68);
+            tex.needsUpdate = true;
+        },
+        drop() { m.removeFromParent(); },
+    };
+}
+/** Slide a chip stack from where it is to (x, z) over `dur` s (the dealer rakes / pays / she pushes the bet out). */
+export function slideStack(stack, from, to, t, dur = 0.45) {
+    const u = Math.min(1, t / dur), e = 1 - Math.pow(1 - u, 3);
+    stack.position.set((to.x - from.x) * e, 0, (to.z - from.z) * e);
+    return u >= 1;
+}

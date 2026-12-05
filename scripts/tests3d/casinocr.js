@@ -24,7 +24,7 @@ module.exports = {
     if (!await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "casino"`, "inside the casino", 60000)) return;
     t.check("Stickman Shloimy is at his table", await g(`!!__interiors.room.byId.stick`));
     await t.L(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "craps"); h.action(r, h); return true; })()`);
-    if (!await t.until(`!!document.querySelector("#screenCard .cr") && !document.getElementById("screen").classList.contains("hidden")`, "the craps table's card", 20000)) return;
+    if (!await t.until(`!!document.querySelector("#screenCard .cz-cr") && !document.getElementById("screen").classList.contains("hidden")`, "the craps table's card", 20000)) return;
     const idle = () => t.until(`${DD}.craps.CR.cur && !${DD}.craps.CR.cur.rolling`, "the dice land", 20000);
     await g(`(${D}.craps.CR.cur.bet = 10, true)`);
     // ① come-out 7: wins even money
@@ -54,7 +54,7 @@ module.exports = {
     await t.frames(8);
     await t.shot("craps-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
-    t.check(`the table's card fits a phone held sideways (${fit.top}…${fit.bottom} of 390)`, fit.top >= 0 && fit.bottom <= 390, JSON.stringify(fit));
+    t.check(`the control strip is one slim row at the bottom of a phone held sideways (${fit.top}…${fit.bottom} of 390)`, fit.top >= 300 && fit.bottom <= 390, JSON.stringify(fit));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ⑤ reload with a point riding: decided at the next boot
     await g(`(${D}.craps.CR.force = [2, 2], ${D}.craps.bet("pass"))`); await idle();

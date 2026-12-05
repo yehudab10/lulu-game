@@ -32,7 +32,7 @@ module.exports = {
     };
     const sit = async () => {
       await t.L(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "blackjack"); h.action(r, h); return true; })()`);
-      return t.until(`!!document.querySelector("#screenCard .bj") && !document.getElementById("screen").classList.contains("hidden")`, "Dovi's table: the card opens", 20000);
+      return t.until(`!!document.querySelector("#screenCard .cz-bj") && !document.getElementById("screen").classList.contains("hidden")`, "Dovi's table: the card opens", 20000);
     };
     const settled = () => t.until(`${"__lulu3d.ctx.casino.debug"}.bj.BJT.cur && ${"__lulu3d.ctx.casino.debug"}.bj.BJT.cur.phase === "done"`, "the hand is settled", 30000);
     const stand = async () => { await t.until(`${"__lulu3d.ctx.casino.debug"}.bj.BJT.cur.phase === "play"`, "her turn", 20000); await g(`${D}.bj.act("stand")`); return settled(); };
@@ -71,7 +71,7 @@ module.exports = {
     await t.frames(8);
     await t.shot("bj-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
-    t.check(`the table's card fits a phone held sideways (${fit.top}…${fit.bottom} of 390)`, fit.top >= 0 && fit.bottom <= 390, JSON.stringify(fit));
+    t.check(`the control strip is one slim row at the bottom of a phone held sideways (${fit.top}…${fit.bottom} of 390)`, fit.top >= 300 && fit.bottom <= 390, JSON.stringify(fit));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ④ a dealer blackjack takes the double too: 11 doubled to 21, she shows A + K
     c0 = c1;

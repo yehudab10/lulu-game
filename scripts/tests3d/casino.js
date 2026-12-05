@@ -78,7 +78,7 @@ module.exports = {
     await g(`(${D}.slots.SL.cur.bet = 5, ${D}.slots.paint(), true)`);
     const c0 = await coins();
     await g(`(${D}.slots.SL.force = [0, 0, 0], true)`);
-    await t.L(`document.querySelector("#screenCard .cz-spin").click()`);
+    await t.L(`document.querySelector("#czSpin").click()`);
     await t.frames(2);
     const mid = await t.L(`(() => { const S = JSON.parse(localStorage.getItem("lulu3dSave")).f.casino, two = JSON.parse(localStorage.getItem("luluSaveV2")); return { pending: S.pending, saved: two.totalCoins, rolling: !!__lulu3d.ctx.casino.debug.slots.SL.cur.r, onMachine: !!__interiors.room.set.scene.getObjectByName("casino_slotScreen") }; })()`);
     t.check(`the reels spin ON the machine; the bet left the wallet BEFORE they stopped (saved ${mid.saved} = ${c0} − 5; the win waits in the save: ${mid.pending})`, mid.saved === c0 - 5 && mid.pending === 100 && mid.rolling && mid.onMachine, JSON.stringify(mid));
@@ -90,7 +90,7 @@ module.exports = {
     await t.shot("slots-win");
     // ── a losing spin ──
     await g(`(${D}.slots.SL.force = [6, 6, 6], true)`);
-    await t.L(`document.querySelector("#screenCard .cz-spin").click()`);
+    await t.L(`document.querySelector("#czSpin").click()`);
     await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "the reels stop (a loss)", 20000);
     t.check("a loss: the bet is gone, nothing back", await coins() === c1 - 5);
     // ── never below 0: a bet she can't cover does nothing ──
@@ -103,17 +103,17 @@ module.exports = {
     await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(70); m.flushShared(); })`);      // (100)
     await g(`(() => { const V = ${D}.V; V.walkIn = 50; V.lost = 0; V.warned = false; ${D}.slots.SL.cur.bet = 25; ${D}.slots.SL.force = [6, 6, 6]; return true; })()`);
     await g(`${D}.slots.doSpin()`); await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "spin", 20000);
-    const w1 = await t.L(`document.querySelector("#screenCard .cz-warn").textContent`);
+    const w1 = await t.L(`(document.querySelector(".cz-slip") || {}).textContent || ""`);
     t.check("lost 25 of 50 (50 %): no notice yet", w1 === "");
     await g(`${D}.slots.doSpin()`); await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "spin", 20000);
-    const w2 = await t.L(`document.querySelector("#screenCard .cz-warn").textContent`);
-    t.check(`lost 50 of 50: the joke notice shows in the card — "${w2.slice(0, 60)}…"`, /RESPONSIBLE|DEPARTMENT|TIP/.test(w2));
+    const w2 = await t.L(`(document.querySelector(".cz-slip") || {}).textContent || ""`);
+    t.check(`lost 50 of 50: the machine prints the joke notice on a paper slip — "${w2.slice(0, 60)}…"`, /RESPONSIBLE|DEPARTMENT|TIP/.test(w2));
     // (the phone picture: an iPhone held sideways)
     await t.page.setViewportSize({ width: 844, height: 390 });
     await t.frames(10);
     await t.shot("slots-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
-    t.check(`the slot strip is slim and at the bottom on a phone held sideways (844 × 390: ${fit.top}…${fit.bottom})`, fit.top >= 250 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
+    t.check(`the slot strip is slim and at the bottom on a phone held sideways (844 × 390: ${fit.top}…${fit.bottom})`, fit.top >= 300 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ── reload mid-spin: the outcome stands ──
     await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(500 - m.wallet.coins); m.flushShared(); })`);      // (500)
