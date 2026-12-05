@@ -117,7 +117,7 @@ function build(rt) {
     // (the windows — the kitchen's over the sink, the living room's with its drapes — are painted with the hour's sky by
     //  house-set.js; the plain shell boxes bake into a few meshes: the back + floor as one wall, each partition run as one)
     bakeBoxes(rt, shell, true);
-    for (const pr of parts) bakeBoxes(rt, pr, false);
+    for (const pr of parts) { const m = bakeBoxes(rt, pr, false); if (m) m.userData.fadeOk = true; }       // (≤ 3 m runs: the camera may fade each)
 
     // ── furniture ──
     // (nothing solid in a doorway, inside the front door or at Dina's door — interiors/clear.js)

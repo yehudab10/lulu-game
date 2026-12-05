@@ -87,11 +87,15 @@ export function dressHouse(rt, B) {
     const sinkX = KCX;
     out.sink = { x: sinkX, z: -2.45 };
     D.cluster("kitchenLower", { cast: false });
-    D.box(cx1 - cx0, 0.1, cd - 0.08, "#6D5A48", (cx0 + cx1) / 2, 0.05, -2.8 + (cd - 0.08) / 2);                   // toe kick
-    D.box(cx1 - cx0, ch - 0.1, cd, CAB, (cx0 + cx1) / 2, 0.1 + (ch - 0.1) / 2, -2.8 + cd / 2);                      // carcass
-    D.box(cx1 - cx0 + 0.04, 0.045, cd + 0.04, TOP, (cx0 + cx1) / 2, ch + 0.02, -2.8 + cd / 2 + 0.02);             // counter top
-    D.box(cx1 - cx0 + 0.04, 0.012, 0.012, "#BFAF96", (cx0 + cx1) / 2, ch + 0.002, -2.8 + cd + 0.035);              // its edge
     const fz = -2.8 + cd + 0.006;
+    // (two clusters, each ≤ ~2 m: the room camera may fade either one)
+    for (const [a0, a1, nm] of [[cx0, sinkX - 0.31, "kitchenLower"], [sinkX - 0.31, cx1, "kitchenLower2"]]) {
+        D.cluster(nm, { cast: false });
+        D.box(a1 - a0, 0.1, cd - 0.08, "#6D5A48", (a0 + a1) / 2, 0.05, -2.8 + (cd - 0.08) / 2);                   // toe kick
+        D.box(a1 - a0, ch - 0.1, cd, CAB, (a0 + a1) / 2, 0.1 + (ch - 0.1) / 2, -2.8 + cd / 2);                      // carcass
+        D.box(a1 - a0 + 0.02, 0.045, cd + 0.04, TOP, (a0 + a1) / 2, ch + 0.02, -2.8 + cd / 2 + 0.02);             // counter top
+        D.box(a1 - a0 + 0.02, 0.012, 0.012, "#BFAF96", (a0 + a1) / 2, ch + 0.002, -2.8 + cd + 0.035);              // its edge
+    }
     for (let x = cx0 + 0.3; x < cx1 - 0.1; x += 0.57) {
         const isSink = Math.abs(x - sinkX) < 0.3;
         D.box(0.53, 0.5, 0.02, CABD, x, 0.38, fz);                    // door
@@ -473,6 +477,8 @@ export function dressHouse(rt, B) {
     D.decal(growth, 0.07, 0.6, B.X0 + W + 0.07, 1.0, -0.33, { ry: Math.PI / 2 });
 
     D.finish();
+    // (every dressing piece that isn't the wall may be faded by the room camera — each cluster is ≤ ~2.5 m)
+    for (const m of (rt.built || [])) if (/^Dress_/.test(m.name) && m.userData.wallLike !== true) m.userData.fadeOk = true;
     out.D = D;
     return out;
 }
