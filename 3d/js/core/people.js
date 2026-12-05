@@ -86,9 +86,17 @@ export const GESTURES = {
 };
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
+// Every person alive, weakly (core/portrait.js finds the one who's speaking in a dialogue — ci/icons). No cost per frame.
+const LIVE = [];
+export function livePeople() {
+    const out = [];
+    for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
+    return out;
+}
 export class Person {
     constructor(obj) {
         this.obj = obj;
+        if (typeof WeakRef === "function") { LIVE.push(new WeakRef(this)); if (LIVE.length > 600) livePeople(); }
         this.limbs = {};
         for (const p of PARTS) {
             const n = findNodes(obj, p)[0];
@@ -220,10 +228,11 @@ export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
 export function spawnPerson(key, { colors = null, scale = 1, outfit } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) return p; }
+    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
+    obj.userData.personKey = key;
     if (dresser && outfit !== false && key.startsWith("luluPerson") && !(colors && colors.Top)) {
         try { dresser(obj, outfit); } catch (e) { console.error("[people] dress", e); }
     }

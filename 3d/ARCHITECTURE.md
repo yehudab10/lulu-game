@@ -18,6 +18,10 @@ else is a feature module** that plugs in through `js/core/ctx.js`.
   js/core/people.js                         animate Blender-built people (walk, wave, talk, cheer, sit, dance)
   js/core/sets.js                           self-contained 3D scenes for interiors/minigames (makeSet, makeRoom, textPlane)
   js/core/platform.js                       PS5 / console / TV detection, TV mode
+  js/core/icons.js                          🎨 THE ICON SET (ci/icons): ~125 drawn inline-SVG icons — icon() / iconEl() / iconUrl();
+                                            iconize() + watchIcons(root) swap a known emoji for its drawing (the emoji kept as
+                                            hidden text, so textContent is unchanged); hud.js watches #hud, #touch and its own
+                                            menu cards (title / pause / settings / What's new / the phone). The look: docs/ui-style.md
   js/features/dualsense/                    DualSense light bar + adaptive triggers + heart LEDs (WebHID)
   js/features/native/                       the iOS app (Capacitor): AdMob + ATT, Taptic haptics — a no-op on the web
   js/features/nozoom/                       📱 no system gestures on a long press / pinch / double tap (the CSS half: style3d.css)
