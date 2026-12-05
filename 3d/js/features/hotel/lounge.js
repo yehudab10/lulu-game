@@ -282,10 +282,11 @@ function build(rt) {
     K.box(0.12, 2.5, 1.7, "#B0BEC5", -W / 2 + 0.2, 1.25, LIFT_IN.z, { metal: 0.6, rough: 0.3 }).box(0.14, 0.25, 2.1, "#C62828", -W / 2 + 0.2, 2.6, LIFT_IN.z);
     K.finish();
     // the signs: TO ROOMS over each tube, the hotel's name over the desk
-    for (const t of TUBES) {
-        const s = canvasPlane(rt.set, 3.0, 0.9, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, "TO THE ROOMS\n(key from the desk)", w / 2, h / 2, Math.round(h * 0.3), "#FFF8E1", { maxW: w * 0.92 }); }, { px: 512 });
+    TUBES.forEach((t, k) => {
+        const txt = k === 0 ? "TO TERMINAL 4½" : "TO THE ROOMS";
+        const s = canvasPlane(rt.set, 3.0, 0.7, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, txt, w / 2, h / 2, Math.round(h * 0.42), "#FFF8E1", { maxW: w * 0.92 }); }, { px: 512 });
         s.mesh.position.set(t.x, 3.75, t.z + 0.25); rt.add(s.mesh);
-    }
+    });
     { const s = canvasPlane(rt.set, 4.2, 0.8, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "TKA · FRONT DESK", w / 2, h / 2, Math.round(h * 0.42), "#C62828", { maxW: w * 0.94, font: "Georgia, serif" }); }, { px: 512 });
       s.mesh.position.set(DESKP.x, 3.75, DESKP.z + 2.42); s.mesh.rotation.y = Math.PI; rt.add(s.mesh); }
     // the board + its first rows
@@ -311,6 +312,8 @@ function build(rt) {
     life(rt);
     // 🌅 a day that starts at the hotel (wake.js): she's in her room, it's morning
     if (rt.opts && rt.opts.wake) wakeUp(rt);
+    // in from the terminal's tube: out of the left tube's mouth, facing the lobby
+    if (rt.opts && rt.opts.via === "tube") { rt.lulu.obj.position.set(TUBES[0].x + 0.4, 0, TUBES[0].z + 1.6); rt.lulu.obj.rotation.y = 0.6; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0.6; }
 }
 
 /** ✋ to sit: the banquettes + the bar stools (features/usables: one ✋, her pose, friends see her sit). */
@@ -351,7 +354,10 @@ function hots(rt) {
     rt.hot({ id: "board", x: BOARD.x, z: BOARD.z + 1.6, r: 1.6, label: "Read the board",
         action: r => { const row = D.board.rows[Math.floor(Math.random() * D.board.rows.length)]; r.bubble(row ? `${row[0]}: ${row[2]}. …${boardLine()}` : boardLine(), r.lulu.obj, 3.2); emit("hotel:readBoard", {}); } });
     const stay = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
-    for (const [k, t] of TUBES.entries()) rt.hot({ id: "tube" + k, x: t.x, z: t.z + 1.2, r: 1.5, label: () => (stay() ? `Ride up to room ${stay().room}` : "Look down the tube"),
+    // the left tube: the red-carpet walk to Terminal 4½ (index.js › toTerminal: a soft cut into the terminal hall)
+    rt.hot({ id: "tube0", x: TUBES[0].x, z: TUBES[0].z + 1.2, r: 1.5, label: "Walk to Terminal 4½", action: r => (ctx.hotel && ctx.hotel.toTerminal ? ctx.hotel.toTerminal(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
+    // the right tube: up to her room (with a key from the desk)
+    rt.hot({ id: "tube1", x: TUBES[1].x, z: TUBES[1].z + 1.2, r: 1.5, label: () => (stay() ? `Ride up to room ${stay().room}` : "Look down the tube"),
         action: r => (stay() ? goRoom(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
     roomHots(rt, TUBES[1]);
     rt.hot({ id: "poolLift", x: LIFT_IN.x + 1.0, z: LIFT_IN.z, r: 1.3, label: "Ride up to the pool", action: r => goPool(r) });

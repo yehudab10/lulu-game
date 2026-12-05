@@ -172,6 +172,26 @@ module.exports = {
     const back = await g(`(() => { const p = ctx.foot.pos; return { d: +Math.hypot(p.x - ${door.x}, p.z - ${door.z}).toFixed(1), inside: ctx.airport.inside }; })()`);
     t.check(`…out: the red carpet (${back.d} m), still on the landside`, back.d < 3 && back.inside, JSON.stringify(back));
 
+    // ── 🚇 the tube to Terminal 4½ and back (the terminal's public enter + addBuilder; nothing of the airport edited) ──
+    await g(`ctx.hotel.enter()`);
+    if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "back in the lobby", 60000)) {
+      await t.frames(10);
+      await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "tube0"); h.action(r, h); return true; })()`);
+      const term = await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "terminal"`, "through the tube into the terminal hall", 60000);
+      t.check("🚇 the lobby's left tube walks her into Terminal 4½", term);
+      if (term) {
+        await t.frames(20);
+        const th = await g(`(() => { const h = __interiors.room.hots.find(h => h.id === "tkaTube"); return h ? h.label : null; })()`);
+        t.check(`…and in the hall a way back: ${th}`, /TKA Hotel/.test(th || ""));
+        await t.shot("terminal-tube");
+        await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "tkaTube"); h.action(r, h); return true; })()`);
+        const back2 = await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "back through the tube into the lobby", 60000);
+        t.check("🚇 …and back: out of the lobby's tube mouth", back2 && await g(`__interiors.room.lulu.obj.position.x < -8`));
+        await g(`(__interiors.room.leave(), true)`);
+        await t.until(`__lulu3d.state === "footRun"`, "out on the carpet", 30000);
+        await t.frames(10);
+      }
+    }
     // ── ✈️ the plane on the plaza: up its air stairs → the Kugelstellation lounge ──
     const st = await g(`ctx.hotel.debug.H.stairs`);
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${st.x}, 0.05, ${st.z}); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);

@@ -162,7 +162,7 @@ function doorPos() {
     const d = H_.F.dir(0, -1, {}), nx = d.x, nz = d.z;
     return { x: H_.door.x, z: H_.door.z, nx, nz, ux: nz, uz: -nx };
 }
-export function enter({ wake = false } = {}) {
+export function enter({ wake = false, via = null } = {}) {
     if (!H_.door || !ctx.interiors.hotelLobby) return false;
     const at = { x: H_.door.x, z: H_.door.z };
     SAVE.visits++; saveSoon();
@@ -177,9 +177,49 @@ export function enter({ wake = false } = {}) {
             if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = face;
             H_.outAt = at; H_.outT = ctx.time + 8;
         }
-        : () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; };
-    return ctx.interiors.hotelLobby.enter({ from: wake ? "hotel" : "foot", wake, exit });
+        : () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; afterLobby(); };
+    return ctx.interiors.hotelLobby.enter({ from: wake ? "hotel" : "foot", wake, via, exit });
 }
+
+// ── 🚇 THE TUBE TO TERMINAL 4½ (the real hotel's tubes run into the terminal): the lobby's left tube → a soft cut into the
+//    terminal hall (its public `ctx.airport.terminal.enter`); in the hall a ✋ added through its public `addBuilder` walks her
+//    back through the tube into the lobby. Nothing in features/airport is edited. (The interiors engine has no room-to-room
+//    door: she steps out onto her spot outside for one frame, then the next room is entered — a soft cut.) ──
+const TERM_DOOR = { f: -75, r: 199.2 };          // (the terminal's west-most door, on the kerb sidewalk)
+function toTerminal(rt) {
+    const T = ctx.airport && ctx.airport.terminal;
+    if (!T || !T.canEnter || !ctx.airport.at(TERM_DOOR.f, TERM_DOOR.r)) { rt.bubble(pick(LINES.tube), rt.lulu.obj, 2.6); return false; }
+    try { T.warm(); } catch (e) { /* the loading path */ }
+    H_.next = "terminal";
+    emit("hotel:tube", { to: "terminal" });
+    rt.leave();
+    return true;
+}
+function afterLobby() {
+    if (H_.next !== "terminal") return;
+    H_.next = null;
+    setTimeout(() => {
+        try {
+            const p = ctx.airport.at(TERM_DOOR.f, TERM_DOOR.r), F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
+            if (!p || !F || ctx.state !== "footRun") return;
+            F.pos.set(p.x, 0.05, p.z); F.vel && F.vel.set(0, 0, 0); ctx.foot.obj.position.copy(F.pos);
+            ctx.airport.terminal.enter({});
+        } catch (e) { console.error("[hotel] tube → terminal", e); }
+    }, 0);
+}
+function fromTerminal(rt) {
+    H_.toHotel = true;
+    emit("hotel:tube", { to: "hotel" });
+    rt.leave();
+}
+// back in the street from the terminal with the tube asked for: straight into the lobby, out of the tube's mouth
+hook("hud", () => {
+    if (!H_.toHotel || ctx.state !== "footRun" || !ctx.foot || ctx.foot.phase !== "walk" || !H_.door) return;
+    H_.toHotel = false;
+    const F = ctx.foot.debug && ctx.foot.debug.F;
+    if (F) { F.pos.set(H_.door.x, 0.05, H_.door.z); ctx.foot.obj.position.copy(F.pos); }
+    enter({ via: "tube" });
+});
 // ── the plane's air stairs: ✋ → the Kugelstellation lounge ──
 function stairsPos() {
     if (!H_.stairs || ctx.state !== "footRun" || !ctx.interiors.hotelPlane || dinaMode()) return null;
@@ -198,6 +238,14 @@ export function board() {
     return ctx.interiors.hotelPlane.enter({ from: "foot", exit: () => { setState("footRun", { resume: "interior" }); H_.outAt = at; H_.outT = ctx.time + 8; } });
 }
 on("boot", () => {
+    // in the terminal hall, by its landside doors: the tube back to the hotel (the terminal's public builder hook)
+    const T = ctx.airport && ctx.airport.terminal;
+    if (T && T.addBuilder) T.addBuilder(rt => {
+        if (!OPEN.on || dinaMode()) return;
+        const d = rt.spot("door") || { x: -26, z: 0 }, x = Math.min(rt.bounds.x1 - 1, d.x + 2.2), z = Math.max(rt.bounds.z0 + 1, Math.min(rt.bounds.z1 - 1, d.z + 3.2));
+        rt.hot({ id: "tkaTube", x, z, r: 1.4, label: "Walk to the TKA Hotel", action: r => fromTerminal(r) });
+        H_.termHot = { x, z };
+    });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "GO INTO THE TKA HOTEL", act: () => enter() });
     // 📍 on the 📱 Map with JFK's places
@@ -225,6 +273,8 @@ ctx.hotel = {
     enter,
     /** Up the plane's air stairs into the Kugelstellation lounge. */
     board,
+    /** 🚇 The lobby's tube to Terminal 4½ (from the lobby's room). */
+    toTerminal,
     /** A COMPED stay (the casino's host): `{ nights (1–7), suite, from }` → the comp, kept until she checks in. */
     comp,
     /** The comps she hasn't used yet. */
