@@ -598,9 +598,15 @@ export function peopleTick(dt, mood = null) {
             lulu.face(spots.idle.x, spots.idle.z, dt, 10);
             lulu.update(dt, { walk: 1.6 });
         } else {
-            const d = home.anchors.dina;
-            lulu.face(d.x, d.z, dt, 3);
-            lulu.update(dt, { talk: Math.sin(t * 0.6) > -0.2, wave: Math.sin(t * 0.37 + 1) > 0.93 });
+            const d = home.anchors.dina, wave = Math.sin(t * 0.37 + 1) > 0.93;
+            if (ctx.state === "title" && ctx.camera) {
+                // the star of the title: three-quarters to the lens while she talks to Dina, and the wave is to us
+                const lp = lulu.obj.position, cp = ctx.camera.position;
+                const aD = Math.atan2(d.x - lp.x, d.z - lp.z), aC = Math.atan2(cp.x - lp.x, cp.z - lp.z);
+                const a = aD + wrap(aC - aD) * (wave ? 0.85 : 0.6);
+                lulu.face(lp.x + Math.sin(a), lp.z + Math.cos(a), dt, 3);
+            } else lulu.face(d.x, d.z, dt, 3);
+            lulu.update(dt, { talk: Math.sin(t * 0.6) > -0.2, wave });
         }
     }
 }
