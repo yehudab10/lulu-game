@@ -8,6 +8,7 @@
 // the window turns to sunrise, Manny brings breakfast. Personal: only she is "in" her room (friends in the lobby never
 // see it — it's her own copy of the room space, like Ima's house).
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, emit } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { findNodes } from "../../models.js";
@@ -57,6 +58,68 @@ function jet(rt) {
     return g;
 }
 
+/** (ci/artpass2) The room's surfaces, not flat paint: ONE canvas atlas on ONE merged mesh of planes laid just over the boxes —
+ *  oak planks on the floor, the red rug with a gold jet-age border, walnut slats on the left wall, a tufted headboard, a
+ *  pale wallpaper with a fine stripe on the cream walls. The boxes stay underneath (the lobby's colour-merged kit). */
+function roomSkin(rt) {
+    const N = 1024, cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const g = cv.getContext("2d"), H = N / 2;
+    // [0,0]–[H,H]: the floor's planks
+    g.fillStyle = "#D9C3A0"; g.fillRect(0, 0, H, H);
+    for (let y = 0, r = 0; y < H; y += 26, r++) {
+        for (let x = -(r * 97 % 160); x < H; x += 160) { g.fillStyle = (x + r * 13) % 3 ? "#D2B996" : "#DEC9A8"; g.fillRect(x + 1, y + 1, 158, 24); }
+        g.fillStyle = "rgba(90,60,30,.25)"; g.fillRect(0, y, H, 2);
+    }
+    // [H,0]–[N,H]: the rug (red, a gold border, a field of small gold stars)
+    g.fillStyle = "#B71C1C"; g.fillRect(H, 0, H, H);
+    g.strokeStyle = "#E0B23A"; g.lineWidth = 14; g.strokeRect(H + 22, 22, H - 44, H - 44); g.lineWidth = 4; g.strokeRect(H + 46, 46, H - 92, H - 92);
+    g.fillStyle = "rgba(255,213,79,.55)";
+    for (let y = 90; y < H - 70; y += 56) for (let x = H + 90 + (y / 56 % 2) * 28; x < N - 70; x += 56) {
+        g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? 4 : 10; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill();
+    }
+    // [0,H]–[H,N]: walnut slats
+    g.fillStyle = "#5D4037"; g.fillRect(0, H, H, H);
+    for (let x = 0; x < H; x += 32) { g.fillStyle = x / 32 % 2 ? "#6D4C41" : "#634438"; g.fillRect(x + 2, H, 28, H); g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x, H, 2, H); }
+    for (let i = 0; i < 40; i++) { g.strokeStyle = "rgba(40,20,10,.18)"; g.lineWidth = 1.5; const x = (i * 53) % H; g.beginPath(); g.moveTo(x, H); g.bezierCurveTo(x + 6, H + 120, x - 6, H + 300, x + 4, N); g.stroke(); }
+    // [H,H]–[N,3N/4]: the tufted headboard
+    g.fillStyle = "#8E2A2A"; g.fillRect(H, H, H, N / 4);
+    for (let y = H + 20; y < H + N / 4; y += 44) for (let x = H + 20 + ((y - H) / 44 % 2) * 30; x < N; x += 60) {
+        const gr = g.createRadialGradient(x, y, 2, x, y, 30); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(0.25, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(255,255,255,.08)");
+        g.fillStyle = gr; g.fillRect(x - 30, y - 22, 60, 44); g.fillStyle = "#4A1010"; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill();
+    }
+    // [H,3N/4]–[N,N]: the cream wallpaper (a fine stripe + a tiny gold dot)
+    g.fillStyle = "#F3EFE7"; g.fillRect(H, N * 0.75, H, N / 4);
+    for (let x = H; x < N; x += 24) { g.fillStyle = "rgba(190,170,140,.22)"; g.fillRect(x, N * 0.75, 6, N / 4); }
+    g.fillStyle = "rgba(200,160,70,.35)"; for (let y = N * 0.75 + 16; y < N; y += 32) for (let x = H + 15; x < N; x += 24) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    // a plane at (cx, cy, cz) of w × h, facing `face` ("up" | "+x" | "-x" | "-z"), mapped onto atlas cell [u0, v0, u1, v1] (0..1, top-left
+    // origin), the cell repeated rep × rep2 times by tiling quads
+    const list = [];
+    const quad = (cx, cy, cz, w, h, face, cell, rx = 1, ry = 1) => {
+        for (let i = 0; i < rx; i++) for (let j = 0; j < ry; j++) {
+            const pg = new THREE.PlaneGeometry(w / rx, h / ry), uv = pg.attributes.uv;
+            for (let k = 0; k < uv.count; k++) { uv.setX(k, cell[0] + (cell[2] - cell[0]) * uv.getX(k)); uv.setY(k, 1 - (cell[1] + (cell[3] - cell[1]) * (1 - uv.getY(k)))); }
+            const ox = -w / 2 + (i + 0.5) * w / rx, oy = -h / 2 + (j + 0.5) * h / ry;
+            pg.translate(ox, oy, 0);
+            if (face === "up") pg.rotateX(-Math.PI / 2); else if (face === "+x") pg.rotateY(Math.PI / 2); else if (face === "-x") pg.rotateY(-Math.PI / 2); else if (face === "-z") pg.rotateY(Math.PI);
+            pg.translate(cx, cy, cz);
+            list.push(pg);
+        }
+    };
+    const x0 = ROOM.x0, x1 = ROOM.x1, z0 = ROOM.z0, z1 = ROOM.z1;
+    quad(RX, 0.004, 0, RW - 0.25, RD - 0.25, "up", [0, 0, 0.5, 0.5], 4, 5);                       // the floor
+    quad(RX + 0.2, 0.025, 0.2, RW - 1.6, RD - 2.6, "up", [0.5, 0, 1, 0.5]);                        // the rug
+    quad(x0 + 0.13, RC / 2, 0, RD - 0.3, RC - 0.05, "+x", [0, 0.5, 0.5, 1], 3, 1);                 // walnut slats (left wall)
+    quad(x0 + 0.285, 0.62, BED.z, 2.36, 1.14, "+x", [0.5, 0.5, 1, 0.75]);                          // the headboard
+    quad(x1 - 0.13, RC / 2, 0, RD - 0.3, RC - 0.05, "-x", [0.5, 0.75, 1, 1], 4, 2);                // the cream wall (right)
+    quad(RX - 0.6 - 1.4, RC / 2, z1 - 0.13, RW - 4.6, RC - 0.05, "-z", [0.5, 0.75, 1, 1], 2, 2);    // the cream wall (front, left of the door)
+    const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
+    const mesh = new THREE.Mesh(rt.own(merged), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })));
+    mesh.name = "hotel_roomSkin"; mesh.receiveShadow = true; mesh.userData.fadeOk = false;      // (the room's skin is its shell: never faded)
+    rt.add(mesh);
+    return mesh;
+}
+
 /** The room's boxes (into the lobby's colour-merged kit — no extra draw calls for colours the lobby already uses). */
 export function buildRoom(rt, K, col) {
     const D = rt.data, z0 = ROOM.z0, z1 = ROOM.z1, x0 = ROOM.x0, x1 = ROOM.x1;
@@ -98,6 +161,7 @@ export function buildRoom(rt, K, col) {
     sign.mesh.position.set(RDOOR.x, 2.55, z1 - 0.2); sign.mesh.rotation.y = Math.PI; rt.add(sign.mesh);
     D.view = view(rt);
     D.jet = jet(rt);
+    D.skin = roomSkin(rt);
 }
 
 /** Her robe on or off (the clothes dresser, over whatever she's wearing; never saved to her outfit). */

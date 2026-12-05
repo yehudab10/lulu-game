@@ -11,6 +11,7 @@
 // material SHARES the source window's emissive (atmos lights the windows at night).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { facadeClass, facadeAttr, windowAttr, patchLook, facadeBake } from "./features/town/facade.js";
 import { seeThrough, seeFlag } from "./core/seethrough.js";
 
 const _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -86,6 +87,9 @@ function lookMaterial(src, leaf) {
         m.emissive = src.emissive;
         Object.defineProperty(m, "emissiveIntensity", { get: () => src.emissiveIntensity, set: () => { }, configurable: true });
     }
+    // 🏠 ci/facades: the roadside houses' walls / roofs / windows read the facade attributes (town/facade.js; only pieces
+    // added with a `fkey` carry them — everything else reads the default and looks as before)
+    if (win) patchLook(m, "glow"); else if (!leaf) patchLook(m, "solid");
     if (leaf) { m.userData.leaf = true; if (lookHooks.leaf) lookHooks.leaf(m); seeThrough(m, { all: true }); }     // (between the camera and her they thin out: core/seethrough.js)
     else if (!win) seeThrough(m);       // (a trunk's vertices are flagged: cut along the line of sight too)
     LOOKS.set(key, m);
@@ -100,7 +104,8 @@ export function leafMaterials() { return [...LOOKS.values()].filter(m => m.userD
  */
 export class ChunkMerger {
     constructor() { this.looks = new Map(); this.rest = new Map(); this.tris = 0; }
-    add(template, matrix, tints = null, { cast = true } = {}) {
+    add(template, matrix, tints = null, { cast = true, fkey = "" } = {}) {
+        const fac = !!fkey && facadeBake();
         let hasRest = false;
         for (const p of templateParts(template)) {
             if (!plainMaterial(p.material)) { hasRest = true; continue; }
@@ -113,7 +118,13 @@ export class ChunkMerger {
             const t = tints && tints[p.name];
             if (t) _c.set(t); else _c.copy(p.material.color);
             // (a trunk in a solid look: flagged, cut along the line of sight — core/seethrough.js; the leaves' look is cut whole)
-            L.list.push(bakeGeometry(p.geometry, _m.multiplyMatrices(matrix, p.local), _c, leaf, leaf || win(mat) ? 0 : seeFlag(p.name)));
+            const bg = bakeGeometry(p.geometry, _m.multiplyMatrices(matrix, p.local), _c, leaf, leaf || win(mat) ? 0 : seeFlag(p.name));
+            if (fac && !leaf) {
+                const part = p.facPart || (p.facPart = { g: p.geometry, local: p.local });
+                if (win(mat)) bg.setAttribute("win", windowAttr(part, _m, false));
+                else { const cls = facadeClass(fkey, p.name, _c); if (cls) bg.setAttribute("facade", facadeAttr(part, cls)); }
+            }
+            L.list.push(bg);
             this.tris += (p.geometry.index ? p.geometry.index.count : p.geometry.attributes.position.count) / 3;
         }
         if (hasRest) {
@@ -127,6 +138,11 @@ export class ChunkMerger {
     build() {
         const meshes = [];
         for (const L of this.looks.values()) {
+            // (🏠 a look mixing faced pieces + plain ones: the plain ones get the default, so every piece has the same attributes)
+            for (const [k, size, def] of [["facade", 3, [0, 99, 99]], ["win", 4, [0, 0, 0, 0]]]) {
+                if (!L.list.some(x => x.attributes[k]) || L.list.every(x => x.attributes[k])) continue;
+                for (const x of L.list) if (!x.attributes[k]) { const n = x.attributes.position.count, a = new Float32Array(n * size); for (let i = 0; i < n; i++) a.set(def, i * size); x.setAttribute(k, new THREE.BufferAttribute(a, size)); }
+            }
             const g = mergeGeometries(L.list, false);
             for (const x of L.list) x.dispose();
             if (!g) continue;

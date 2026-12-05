@@ -45,6 +45,7 @@ import { shared } from "../../core/save.js";
 import { resetRun, updateDriving, autoDrive, addCoins, endRun } from "../../core/driving.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as H from "../../hud.js";
+import { iconize } from "../../core/icons.js";
 import * as AU from "../../audio.js";
 import { resume, showTitle } from "../../core/screens.js";
 import { SKINS, CAR_CIRCLES, CAR_RADIUS } from "../../car.js";
@@ -1486,14 +1487,14 @@ function renderLobby(force) {
     const pick = N.A.pick && ACTS[N.A.pick] ? N.A.pick : P.pick;
     if (host) P.pick = pick;
     const act = ACTS[pick];
-    const tiles = ORDER.map(k => `<button class="btn${k === pick ? " sel" : ""}" id="pt_act_${k}">${ACTS[k].emoji} ${ACTS[k].name}<small>${ACTS[k].blurb}</small></button>`).join("");
+    const tiles = ORDER.map(k => `<button class="btn${k === pick ? " sel" : ""}" id="pt_act_${k}">${iconize(ACTS[k].emoji)} ${ACTS[k].name}<small>${ACTS[k].blurb}</small></button>`).join("");
     const html = `<div class="pt-row">${code}<button class="btn pt-invite" id="pt_inv">📤 Invite</button></div>
         <div class="pt-link" id="pt_link">${U.esc(P.shareMsg || U.inviteUrl(N.code, N.uid).replace(/^https?:\/\//, ""))}</div>
         <div class="pt-crew" id="pt_crew"></div>
         <div class="pt-h">You</div>
         <div class="pt-opts"><button class="btn" id="pt_name"></button><button class="btn" id="pt_car"></button><button class="btn" id="pt_horn"></button></div>
         <div class="pt-h">${host ? "Pick a game" : "Next up"}</div>
-        ${host ? `<div class="pt-acts">${tiles}</div>` : `<div class="pt-next">${act.emoji} ${act.name}<small>${act.blurb} · the host starts it</small></div>`}
+        ${host ? `<div class="pt-acts">${tiles}</div>` : `<div class="pt-next">${iconize(act.emoji)} ${act.name}<small>${act.blurb} · the host starts it</small></div>`}
         <div class="menu"><button class="btn pt-big" id="pt_go"></button><button class="btn pt-leave" id="pt_leave">🚪 Leave party</button></div>
         <div class="pt-status" id="pt_status"></div>`;
     const card = H.showScreen(html, [], { onBack: backInLobby, focus: focusNow || P.lobbyFocus || "pt_go", cls: "pt-card pt-lobby" });
@@ -1541,7 +1542,7 @@ function refreshLobbyBits() {
     const guests = info.filter(p => !p.host);
     const ready = guests.filter(p => p.ready).length;
     const act = ACTS[N.isHost ? P.pick : (N.A.pick || P.pick)] || ACTS.trip;
-    set("pt_go", N.isHost ? `▶ Start ${act.emoji} ${act.name} ${glyph("confirm")}` : P.ready ? `✓ Ready! <small class="d">waiting for the host</small>` : `✓ I'm ready! ${glyph("confirm")}`);
+    set("pt_go", N.isHost ? `▶ Start ${iconize(act.emoji)} ${act.name} ${glyph("confirm")}` : P.ready ? `✓ Ready! <small class="d">waiting for the host</small>` : `✓ I'm ready! ${glyph("confirm")}`);
     set("pt_status", N.isHost && P.syncWait ? SYNC_LINE : N.isHost
         ? (guests.length ? `${ready} of ${guests.length} friend${guests.length === 1 ? "" : "s"} ready · start whenever you like` : `Share the code — friends can join any time`)
         : `👑 ${U.esc(displayName(N.host))} is hosting · ${info.length}/${NET.MAX_PLAYERS} here`);

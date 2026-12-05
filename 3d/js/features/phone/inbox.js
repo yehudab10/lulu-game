@@ -13,7 +13,7 @@ export const INBOX = store("phone", { msgs: [], seq: 0 });
 if (!Array.isArray(INBOX.msgs)) INBOX.msgs = [];
 
 /** Known thread titles (a `thread` key that isn't here is shown as given). */
-const TITLES = { mishpacha: "Mishpacha 💕🙄" };
+const TITLES = { mishpacha: "Mishpacha 💕🙄", jfk: "JFK Dispatch", fixer: "The Fixer", realtor: "Realtor", council: "Town Council", bank: "The Bank", sol: "Sol (the bar)" };      // (a lower-case thread key read "jfk" as its title — ci/artpass)
 const PEOPLE = {   // a face + colour for the regulars, whatever case they're sent in
     ima: { emoji: "👩", color: "#E91E63", name: "Ima" }, bubbe: { emoji: "👵", color: "#8E24AA", name: "Bubbe" },
     heshy: { emoji: "🏊", color: "#1E88E5", name: "Heshy" }, avigail: { emoji: "💅", color: "#F06292", name: "Avigail" },
@@ -60,6 +60,15 @@ export function post(opts = {}) {
     return m;
 }
 export const unread = (k = null) => INBOX.msgs.reduce((n, m) => n + (!m.r && isNeed(m) && (k == null || m.k === k) ? 1 : 0), 0);
+/** Who isn't a person gets a drawn picture of what they are (the thread's key or the sender's name, lower case). */
+export const SENDER_ICON = { "city hall": "bank", "borough hall": "bank", council: "gavel", realtor: "key", bank: "bank", jfk: "plane",
+    "jfk dispatch": "plane", tuvia: "car", "tuvia's towing": "car", chaverim: "wrench", "speed camera": "camera", cameras: "camera",
+    impound: "car", court: "gavel", "courtroom 2b": "gavel", precinct: "badge", police: "badge", hospital: "hospital" };
+function senderIcon(k, from) {
+    const a = keyOf(k), b = keyOf(from);
+    for (const key of [a, b]) { if (SENDER_ICON[key]) return SENDER_ICON[key]; for (const w of Object.keys(SENDER_ICON)) if (key.includes(w)) return SENDER_ICON[w]; }
+    return null;
+}
 /** Threads, newest first: [{ k, title, emoji, color, last, unread, n, group }] */
 export function threads() {
     const by = new Map();
@@ -68,7 +77,9 @@ export function threads() {
         if (!t) { t = { k: m.k, title: m.title, emoji: m.emoji, color: m.color, n: 0, unread: 0, group: m.g }; by.set(m.k, t); }
         t.last = m; t.n++; if (!m.r) t.unread++;
         if (!m.g) { t.emoji = m.emoji; t.color = m.color; }
-        if (m.g) { t.emoji = m.k === "mishpacha" ? "👨‍👩‍👧" : "👥"; t.group = true; }
+        // (ci/artpass: a thread from a PLACE / an office — City Hall, the realtor, the bank, JFK dispatch… — wears its own
+        //  picture, never the 👯 Friends glyph: SENDER_ICON, else the sender's own emoji, else an envelope)
+        if (m.g) { t.emoji = m.k === "mishpacha" ? "👨‍👩‍👧" : (m.emoji && m.emoji !== "💬" ? m.emoji : "✉️"); t.icon = m.k === "mishpacha" ? null : senderIcon(m.k, m.from); t.group = true; }
     }
     return [...by.values()].sort((a, b) => b.last.id - a.last.id);
 }
@@ -83,7 +94,9 @@ export function clearInbox() { INBOX.msgs.length = 0; changed(); }
 /** A thread's picture: the person's drawn face (faces.js), the family's two faces, or its icon. → [html, isFace] */
 function avOf(t) {
     const f = t.k === "mishpacha" ? faces("ima", "heshy") : (face(t.title) || (t.group ? "" : face(t.last && t.last.from)));
-    return f ? `<span class="lp-av lp-fav" style="--c:${t.color}">${f}</span>` : `<span class="lp-av" style="--c:${t.color}">${t.emoji}</span>`;
+    if (f) return `<span class="lp-av lp-fav" style="--c:${t.color}">${f}</span>`;
+    const ic = t.icon || (emojiIcon(t.emoji) ? null : "mail");
+    return `<span class="lp-av" style="--c:${t.color}">${ic ? icon(ic) + `<span class="ic-vh">${t.emoji}</span>` : t.emoji}</span>`;
 }
 function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000);
@@ -200,7 +213,7 @@ addApp({
             if (!list.length) { el.innerHTML = pin + hpin + ppins + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
             el.innerHTML = pin + hpin + ppins + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
                 ${avOf(t)}
-                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
+                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
                 <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("");
             el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             bind();
@@ -221,7 +234,7 @@ addApp({
 });
 // the home screen's notification cards: the latest unread threads (hidden on short screens)
 setHomeWidget(() => threads().filter(t => t.unread).slice(0, 2).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
-    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
+    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
 /** Tests / other features: which thread the Messages app shows (null = the list). */
 export const view = V;
 

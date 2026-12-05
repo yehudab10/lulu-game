@@ -250,6 +250,7 @@ const CSS = `
 .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+.ie-x { position: relative; display: inline-block; width: 0; height: 1em; overflow: hidden; vertical-align: middle; }      /* (an undrawable emoji, hidden: its text stays INSIDE its line's box — ci/artpass) */
 .ie > .vh, .ie-x > .vh, .ic-vh { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0;
   font-size: 1px; line-height: 1px; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
 `;

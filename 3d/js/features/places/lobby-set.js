@@ -7,6 +7,7 @@
 //
 // Room coordinates (three.js): back wall z = −4.5 (2B's doors in the middle), open (camera) side z = +4.5, left wall
 // x = −7 (the exit door at z = 2.6), right wall x = +7.
+import * as THREE from "three";
 import { dresser, text, rrect, windowView } from "../interiors/dress.js";
 import { ctx } from "../../core/ctx.js";
 
@@ -143,6 +144,14 @@ export function dressLobby(rt) {
     for (const dx of [-0.75, 0.75]) D.block(0.07, 0.42, 0.42, WOODD, 2.95 + dx, 0, -4.12);
     D.col(2.05, 3.85, -4.45, -3.85);
 
+    // ── the walk-through metal detector (ci/homedress, the coordinator 2026-12-05): the Blender set's detector was two 0.5 m
+    //    deep slabs facing ±z, so from the door (she looks along +x) it read as one flat grey wall filling a third of the
+    //    view. Its triangles are cut out of the set's merged mesh here and a proper arch stands in their place, turned to
+    //    face the door (bags through the x-ray, then you through the arch): two slim posts with grille panels, a top bar
+    //    with a light strip (green, a red lamp), a tray table + a bin, the guard's stanchion rope. The set's colliders
+    //    (detL / detR) move to the new posts; the ✋ spot stays where it was.
+    detectorArch(D, rt, low);
+
     // ── security: the x-ray belt beside the detector, a tray stack, a rope line ──
     D.cluster("security");
     D.block(1.3, 0.72, 0.62, "#B0BEC5", 3.35, 0, 3.05);
@@ -204,4 +213,67 @@ export function dressLobby(rt) {
     });
     D.decal(plaque, 2.5, 0.38, -3.5, 3.95, -4.46);
     return D.finish();
+}
+
+/** The walk-through arch (see dressLobby). Room metres: centred on the ✋ spot (4.8, 2.0) — she stands IN it —, the opening along x. */
+function detectorArch(D, rt, low) {
+    const cx = 4.8, cz = 2.0, half = 0.52, H = 2.15, pd = 0.3, pw = 0.11;
+    // 1 · cut the old detector out of the set (CLMetal triangles in its box; its two lamps)
+    try {
+        const box = { x0: 4.1, x1: 5.5, y0: -0.05, y1: 2.5, z0: 2.55, z1: 3.25 };
+        const v = new THREE.Vector3(), c = new THREE.Vector3();
+        rt.set.scene.updateMatrixWorld(true);
+        rt.set.scene.traverse(o => {
+            if (!o.isMesh || !o.material || o.userData.detCut) return;
+            const nm = o.material.name || "";
+            if (nm === "NeonDetRed" || nm === "NeonDetGreen") { o.visible = false; return; }
+            if (nm !== "CLMetal" || !o.geometry.index) return;
+            const g = o.geometry.clone(); rt.own(g);
+            const pos = g.attributes.position, idx = g.index.array, keep = [];
+            for (let i = 0; i < idx.length; i += 3) {
+                c.set(0, 0, 0);
+                for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(o.matrixWorld); c.add(v); }
+                c.multiplyScalar(1 / 3);
+                if (c.x > box.x0 && c.x < box.x1 && c.y > box.y0 && c.y < box.y1 && c.z > box.z0 && c.z < box.z1) continue;
+                keep.push(idx[i], idx[i + 1], idx[i + 2]);
+            }
+            g.setIndex(keep); o.geometry = g; o.userData.detCut = true;
+        });
+    } catch (e) { console.error("[places] detector cut", e); }
+    // 2 · the arch
+    D.cluster("detector", { cast: false });
+    const PANEL = "#D9DEE2", EDGE = "#8C979F", DARK = "#4A555D";
+    for (const s of [-1, 1]) {
+        const z = cz + s * half;
+        D.block(pw + 0.06, 0.08, pd + 0.08, DARK, cx, 0, z);                                   // the foot
+        D.block(pw, H, pd, PANEL, cx, 0.08, z);                                                 // the post
+        for (const ex of [-1, 1]) D.block(0.025, H, 0.03, EDGE, cx + ex * (pw / 2 + 0.005), 0.08, z - s * pd / 2 * 0);
+        for (let i = 0; i < 9; i++) D.box(pw + 0.01, 0.018, pd - 0.08, "#AEB7BE", cx, 0.45 + i * 0.16, z);   // the grille
+        D.box(0.02, 0.36, 0.14, "#263238", cx - pw / 2 - 0.006, 1.32, z);                       // a keypad panel (door side)
+    }
+    D.box(pw + 0.04, 0.2, 2 * half + pd, PANEL, cx, H + 0.18, cz);                              // the top bar
+    D.box(pw + 0.05, 0.03, 2 * half + pd + 0.02, EDGE, cx, H + 0.07, cz);
+    D.box(pw + 0.05, 0.03, 2 * half + pd + 0.02, EDGE, cx, H + 0.29, cz);
+    if (!low) {
+        D.glow(0.012, 0.05, 2 * half - 0.1, cx - pw / 2 - 0.03, H + 0.18, cz);                 // the light strip
+        D.glowBall(0.045, cx - pw / 2 - 0.03, H + 0.18, cz - half - 0.06);
+    }
+    const label = D.paint("detLabel", 300, 60, (g, w, h) => { g.fillStyle = "#263238"; g.fillRect(0, 0, w, h); text(g, "WALK THROUGH · ONE AT A TIME", w / 2, h / 2, 22, "#FFD54F", { maxW: w * 0.92 }); });
+    D.decal(label, 0.95, 0.16, cx - pw / 2 - 0.035, H + 0.18, cz + 0.08, { ry: -Math.PI / 2 });
+    // the tray table + a grey bin on it (past the arch), a waste basket
+    D.cluster("security");          // (the x-ray belt's cluster: no extra draw)
+    { const tx = 5.45, tz = 3.0;              // (behind the arch, clear of the bailiff at (6.2, 1.9) + the rope line)
+      D.box(0.62, 0.04, 0.45, "#90A4AE", tx, 0.78, tz);
+      for (const [dx, dz] of [[-0.27, -0.19], [0.27, -0.19], [-0.27, 0.19], [0.27, 0.19]]) D.block(0.03, 0.76, 0.03, "#607D8B", tx + dx, 0, tz + dz);
+      D.box(0.42, 0.08, 0.3, "#546E7A", tx - 0.04, 0.84, tz + 0.02, { ry: 0.08 });
+      D.box(0.12, 0.02, 0.05, "#FFD54F", tx - 0.08, 0.89, tz); D.box(0.06, 0.025, 0.1, "#212121", tx + 0.06, 0.89, tz + 0.03);   // keys, a phone
+      D.cyl(0.13, 0.32, "#455A64", tx + 0.2, 0.16, tz + 0.42, { r2: 0.15, seg: 12 });
+      D.col(tx - 0.33, tx + 0.33, tz - 0.25, tz + 0.25, "detTable"); }
+    // re-aim the set's colliders at the new posts
+    for (const col of rt.cols) {
+        const s = col.id === "detL" ? -1 : col.id === "detR" ? 1 : 0;
+        if (!s) continue;
+        const z = cz + s * half;
+        col.x0 = cx - pw / 2 - 0.04; col.x1 = cx + pw / 2 + 0.04; col.z0 = z - pd / 2 - 0.02; col.z1 = z + pd / 2 + 0.02;
+    }
 }

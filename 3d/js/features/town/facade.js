@@ -480,3 +480,53 @@ export function facadeDoorLeaf(mesh) {
     mesh.geometry.setAttribute("facade", windowAttr({ g: mesh.geometry, local: new THREE.Matrix4() }, new THREE.Matrix4(), false, true, 11));
     patchLook(mesh.material, "solid");
 }
+
+/** 🚗 An open garage's inside (town/doors.js › Ima's garage — the plane just behind the roll-up door): one painted
+ *  canvas instead of a flat black rectangle — the back + side walls in perspective, a concrete floor with an oil stain,
+ *  a shelf with boxes, a bike on the wall, a pegboard, a bulb's warm pool. 0 extra triangles (the same plane). */
+let GARAGE_MAT = null;
+export function garageInsideMaterial(fallbackHex = "#17120e") {
+    if (OFF || typeof document === "undefined") return new THREE.MeshStandardMaterial({ color: fallbackHex, roughness: 1 });
+    if (GARAGE_MAT) return GARAGE_MAT;
+    const W = 512, H = 384, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const bx0 = W * 0.2, bx1 = W * 0.8, by0 = H * 0.16, by1 = H * 0.66;          // the back wall's rectangle
+    const poly = (pts, fill) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) g.lineTo(p[0], p[1]); g.closePath(); g.fillStyle = fill; g.fill(); };
+    poly([[0, 0], [W, 0], [bx1, by0], [bx0, by0]], "#211c18");                   // ceiling
+    poly([[0, 0], [bx0, by0], [bx0, by1], [0, H]], "#3a322b");                    // left wall
+    poly([[W, 0], [bx1, by0], [bx1, by1], [W, H]], "#342d27");                    // right wall
+    poly([[0, H], [bx0, by1], [bx1, by1], [W, H]], "#56514a");                    // floor
+    g.fillStyle = "#4a4139"; g.fillRect(bx0, by0, bx1 - bx0, by1 - by0);           // back wall
+    // an oil stain + the floor's expansion joint
+    g.fillStyle = "rgba(20,18,16,0.45)"; g.beginPath(); g.ellipse(W * 0.52, H * 0.84, W * 0.12, H * 0.035, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 2; g.beginPath(); g.moveTo(W * 0.5, by1); g.lineTo(W * 0.5, H); g.stroke();
+    // the shelf on the back wall + boxes on it and on the floor
+    g.fillStyle = "#8d7b66"; g.fillRect(bx0 + 10, by0 + (by1 - by0) * 0.42, (bx1 - bx0) - 20, 7);
+    const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y - h, w, h); g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(x, y - h, w, 5); g.fillStyle = "rgba(255,240,210,0.25)"; g.fillRect(x + w * 0.42, y - h, w * 0.16, h); };
+    const sy = by0 + (by1 - by0) * 0.42;
+    box(bx0 + 24, sy, 46, 34, "#9c7a4c"); box(bx0 + 76, sy, 34, 26, "#8a6a40"); box(bx1 - 120, sy, 52, 40, "#a3834f"); box(bx1 - 62, sy, 30, 22, "#6f8a9c");
+    box(bx1 - 150, by1 + 6, 70, 48, "#94744a"); box(bx1 - 96, by1 + 8, 52, 70, "#a07e4e"); box(bx1 - 140, by1 - 40, 48, 30, "#8d6c42");
+    // a bike hung on the left wall (Dina's: pink)
+    g.strokeStyle = "#1c1b1b"; g.lineWidth = 6;
+    const wl = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
+    wl(W * 0.08, H * 0.48, 30); wl(W * 0.155, H * 0.42, 30);
+    g.strokeStyle = "#d6588f"; g.lineWidth = 6; g.beginPath(); g.moveTo(W * 0.08, H * 0.48); g.lineTo(W * 0.115, H * 0.38); g.lineTo(W * 0.155, H * 0.42); g.lineTo(W * 0.105, H * 0.47); g.closePath(); g.stroke();
+    // a pegboard with tools on the right wall
+    g.fillStyle = "#6b5a46"; poly([[W * 0.86, H * 0.2], [W * 0.95, H * 0.12], [W * 0.95, H * 0.5], [W * 0.86, H * 0.52]], "#6b5a46");
+    g.fillStyle = "#2b2b2b"; for (const [x, y, h] of [[0.875, 0.26, 0.12], [0.9, 0.24, 0.16], [0.925, 0.2, 0.1]]) g.fillRect(W * x, H * y, 5, H * h);
+    g.fillStyle = "#c0392b"; g.fillRect(W * 0.9, H * 0.4, 18, 12);
+    // a garden hose coil + a kid's ball on the floor
+    g.strokeStyle = "#2e7d32"; g.lineWidth = 5; wl(W * 0.27, H * 0.74, 20); wl(W * 0.27, H * 0.74, 13);
+    g.fillStyle = "#e5b62e"; g.beginPath(); g.arc(W * 0.4, H * 0.8, 13, 0, 7); g.fill();
+    // the bulb's warm pool from the ceiling, darker toward the door edges (depth)
+    let gr = g.createRadialGradient(W * 0.5, by0 + 10, 4, W * 0.5, H * 0.45, W * 0.55);
+    gr.addColorStop(0, "rgba(255,214,150,0.45)"); gr.addColorStop(0.5, "rgba(255,200,130,0.10)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#fff3d6"; g.beginPath(); g.arc(W * 0.5, by0 + 6, 6, 0, 7); g.fill();
+    gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, "rgba(0,0,0,0.45)"); gr.addColorStop(0.18, "rgba(0,0,0,0)"); gr.addColorStop(0.82, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.45)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    GARAGE_MAT = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.22 });
+    return GARAGE_MAT;
+}

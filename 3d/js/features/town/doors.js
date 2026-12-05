@@ -14,7 +14,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { doorMatrix, doorBoxes } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
-import { facadeDoorLeaf } from "./facade.js";
+import { facadeDoorLeaf, garageInsideMaterial } from "./facade.js";
 
 export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55, deep: 12, side: 3.6,
     lit: "#5a3d1e", dark: "#17120e", lobby: "#9fb2b8",
@@ -216,7 +216,7 @@ function imaParts(house) {
             if (ng) { const tm = new THREE.Mesh(ng, o.material); tm.position.sub(gar.position); gar.add(tm); HM.g.trim = tm; }
         });
         // (the dark garage inside, just behind the door's front face — hidden while it's shut; the wall behind is solid)
-        const inside = new THREE.Mesh(new THREE.BoxGeometry(s.x * 0.98, s.y * 0.99, 0.01), new THREE.MeshStandardMaterial({ color: DOORS.dark, roughness: 1 }));
+        const inside = new THREE.Mesh(new THREE.BoxGeometry(s.x * 0.98, s.y * 0.99, 0.01), garageInsideMaterial(DOORS.dark));     // (🏠 ci/facades: a painted inside, not a black hole)
         // (just inside the door's front face: in front of the solid trim frame that stands behind it)
         const zf = bb.max.z > -bb.min.z ? bb.max.z - 0.015 : bb.min.z + 0.015;
         inside.position.set(c.x, c.y, zf); inside.position.add(gar.position); inside.name = "GarageInside";
