@@ -288,10 +288,12 @@ module.exports = {
       await t.until(`__lulu3d.ctx.dialogOpen`, "the souvenir lady asks", 6000);
       await t.frames(20);
       await t.shot("souvenir");
+      await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /A souvenir/.test(b.textContent))`, "the souvenir option is shown", 10000);
+      const smenu = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent + (b.style.visibility === "hidden" ? " (hidden)" : ""))`), sc0 = await g(`L3.wallet ? L3.wallet.coins : 0`);
       await t.click(/A souvenir/);
       await t.frames(10);
       await dialogOut();
-      t.check("a souvenir (exits:souvenir)", (await evs()).some(e => e.startsWith("exits:souvenir")));
+      t.check("a souvenir (exits:souvenir)", (await evs()).some(e => e.startsWith("exits:souvenir")), `coins ${sc0} → ${await g(`L3.wallet ? L3.wallet.coins : 0`)} · menu ${JSON.stringify(smenu)} · events ${JSON.stringify((await evs()).filter(e => /exits:souvenir/.test(e)))}`);
       // a picnic table, the dog, a trucker
       await walkTo(36, 50.6);
       t.check("by a picnic table: ✋ SIT", /SIT/.test(await prompt()), await prompt());
