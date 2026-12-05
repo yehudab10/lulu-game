@@ -97,6 +97,11 @@ module.exports = {
 
     // 1. Lulu's home street (the PLAY start), then looking down E 34th St at the neighbours
     views.push({ where: "home", foot: at0, hours });
+    // 1b. her open garage (the get-in camera looks straight into it): on the driveway, facing the house
+    const gar = await t.L(`import("./js/features/world/home.js").then(m => { const H = m.home, p = H.park, h = H.house; if (!p || !h) return null;
+      const dx = h.position.x - p.x, dz = h.position.z - p.z, L = Math.hypot(dx, dz) || 1; const x = p.x - dx / L * 4.5, z = p.z - dz / L * 4.5;
+      return { x, z, yaw: Math.atan2(p.x - x, p.z - z) }; })`);
+    if (gar) views.push({ where: "garage", foot: gar, hours: SHOTS ? ["noon", "night"] : ["noon"] });
     views.push({ where: "homestreet", foot: await look("E 34th St", 150, -9.5, 190, -13), hours });
     // 2. Avenue M's shops, on foot (the sidewalk, looking along the fronts) + 3. Avenue J from the car
     views.push({ where: "avem-foot", foot: await look("Avenue M", 60, 9.5, 90, 12), hours });
@@ -104,6 +109,7 @@ module.exports = {
     // 4. a long street from the car (far houses down E 8th St: shimmer?)
     views.push({ where: "longstreet-car", car: await look("E 8th St", -150, 2.2, 0, 2.2), hours: ["noon"] });
 
+    if (process.env.FACADE_ONLY === "garage") views.splice(0, views.length, ...views.filter(v => v.where === "garage"));
     const out = {};
     const runViews = async list => { for (const v of list) {
       if (!v.foot && !v.car) { console.log("   (no view " + v.where + ")"); continue; }
@@ -124,6 +130,7 @@ module.exports = {
     } };
     await runViews(views);
 
+    if (process.env.FACADE_ONLY === "garage") return;
     // 5. Lakewood: a residential street on foot
     if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.debug.getIn() || ctx.foot.end("test"), true)`); await t.until(`__lulu3d.state === "playing"`, "in the car", 15000); }
     await g(`(ctx.town.leave("quiet"), true)`); await t.frames(3);
