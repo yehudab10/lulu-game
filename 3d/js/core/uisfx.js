@@ -132,12 +132,12 @@ function synth(ac, out, t0, det, wall) {
         },
         /** A knock / latch / click: a very short band-passed noise tick. */
         knock(f, v, at = 0, q = 1.6) {
-            const t = t0 + at, dur = 0.035;
+            const t = t0 + at, dur = 0.04;
             const s = ac.createBufferSource(); s.buffer = noiseOf(ac);
             const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q; bp.frequency.value = f;
-            const g = env(ac, t, v, dur, 0.002);
-            s.connect(bp).connect(g).connect(out); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.04);
-            mark(t + dur + 0.04);
+            const g = env(ac, t, v, dur, 0.006);            // (a 6 ms ramp: crisp, but never a click — test uisound)
+            s.connect(bp).connect(g).connect(out); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.05);
+            mark(t + dur + 0.05);
         },
         /** A soft low thump (a door's weight). */
         thump(f, dur, v, at = 0) {
