@@ -260,6 +260,8 @@ function start(reason = "carWreck", opts = {}) {
     // (her car out past the fence line — it drives the fields to 70 m: the fence lets her walk round it)
     const outD = Math.abs(rd.nearest(F.hopTo.x, F.hopTo.z, near.s, {}).d);
     if (outD > B.EDGE.fence - 1.5) F.outLim = Math.min(76, outD + 3);
+    // 🚪 out through a door (ci/cardoors): she steps out of her stopped car on the side that's clear
+    if (F.car && !opts.at && !opts.noIntro && DOOR_OUT.has(reason) && !opts.crash) doorOut(F, h);
     // where the caller's own animation put her (streets' bail-out dive lands her here)
     if (opts.at) F.hopTo.set(opts.at.x, 0.05, opts.at.z);
     F.pos.copy(F.hopFrom);
@@ -419,41 +421,123 @@ function enterCar(v) {
     else if (v.lemon === "engine") H.toast("🛠️ BAD ENGINE — it SPUTTERS!", "red");
 }
 
-// ── hopping in: one move from her feet into the driver's seat, then the car is hers (no cut) ──
-const HOP_IN = 0.42;      // s
+// ── getting in: 🚪 ci/cardoors — she walks to the door, it swings open, she steps in and sits, it shuts behind her
+//    (≤ ~1 s, steering hers the moment she's seated). In a hurry (a chase, running, the run button held) it's today's
+//    0.42 s hop: over the convertible's door, or the door yanked open and a dive in. A second ✋ skips straight to the
+//    seat. No door to swing (LOW graphics, a build with none) → the hop. ──
+const HOP_IN = 0.42;      // s — the hurried hop (never slower than it was)
+const GETIN = { reach: 0.35, open: 0.24, step: 0.38, shut: 0.24 };      // s (the reach is the most, for a car ~2 m off)
+/** local (car frame: +Z forward, +X the driver's side) → world */
+function carPt(v, lx, ly, lz, out = new THREE.Vector3()) {
+    const c = Math.cos(v.h), s = Math.sin(v.h);
+    return out.set(v.x + lx * c + lz * s, ly, v.z - lx * s + lz * c);
+}
+/** In a hurry: a cop on her tail, running, or the run button held. */
+function hurried() {
+    if (!F) return false;
+    if (F.chase || (ctx.law && ctx.law.chasing)) return true;
+    if (input.boost) return true;
+    return Math.hypot(F.vel.x, F.vel.z) > WALK + 0.6;
+}
+/** The car object she's getting into, to swing its door: the caller's, her own parked car, or the car standing there. */
+function doorObjFor(v, opts) {
+    if (opts.door) return opts.door;
+    if (v.obj && v.obj.isObject3D) return v.obj;
+    const near = (x, z) => (x - v.x) * (x - v.x) + (z - v.z) * (z - v.z) < 1.2;
+    if ((v.own || v.removeStub) && F.car && F.car.stub && near(F.car.stub.x, F.car.stub.z)) return F.car.stub.obj;
+    for (const pc of F.parked) if (pc.obj && near(pc.x, pc.z)) return pc.obj;
+    for (const c of ctx.traffic.cars) if (c.obj && near(c.x, c.z)) return c.obj;
+    return null;
+}
 /** v as enterCar. opts.before() runs at the moment she lands in the seat (take the other car off the road),
- *  opts.after() once she's driving. Anywhere a hop can't play (a script, far from the car) she's simply in. */
+ *  opts.after() once she's driving, opts.door = the car object whose door she opens (found when not given).
+ *  Anywhere a hop can't play (a script, far from the car) she's simply in. */
 function hopIn(v, opts = {}) {
     const go = () => { if (opts.before) opts.before(); enterCar(v); if (opts.after) opts.after(); };
     if (!F || ctx.state !== "footRun" || ctx.skipping || F.phase === "getin") return go();
     const sx = v.seat === "passenger" ? -0.38 : 0.38;      // (a friend's passenger seat: features/together)
-    const to = new THREE.Vector3(v.x + sx * Math.cos(v.h) - 0.06 * Math.sin(v.h), 0.62, v.z - sx * Math.sin(v.h) - 0.06 * Math.cos(v.h));
+    const to = carPt(v, sx, 0.62, -0.06);
     if (Math.hypot(to.x - F.pos.x, to.z - F.pos.z) > 7) return go();
-    F.getin = { v, opts, from: F.pos.clone(), to };
+    // her side of the car: the door on that side if it has one (the convertible's passenger door: she slides over),
+    // else the seat's own side
+    const dx = F.pos.x - v.x, dz = F.pos.z - v.z, lx = dx * Math.cos(v.h) - dz * Math.sin(v.h);
+    const seatSide = sx > 0 ? 1 : -1, CD = ctx.carDoors;
+    const obj = CD ? doorObjFor(v, opts) : null;
+    let side = Math.abs(lx) > 0.3 ? Math.sign(lx) : seatSide;
+    if (obj && !CD.has(obj, side)) side = seatSide;
+    const door = obj && CD.has(obj, side) ? obj : null;
+    const hurry = hurried();
+    // a convertible's door is vaulted in a hurry; a hard-top's is yanked open
+    const vault = hurry && (!door || /^LookCar/.test(firstMeshRoot(door)));
+    const g = F.getin = { v, opts, from: F.pos.clone(), to, side, door, hurry, vault, k: 0, t: 0, seated: false };
+    if (door && !hurry) {
+        g.spot = carPt(v, side * 1.32, 0.05, -0.95);
+        g.reach = clamp(Math.hypot(g.spot.x - F.pos.x, g.spot.z - F.pos.z) / 5.5, 0.12, GETIN.reach);
+        g.dur = g.reach + GETIN.step;
+        g.openAt = g.reach * 0.35;
+    } else g.dur = HOP_IN;
+    if (door && hurry && !vault) CD.swing(door, side, 1, 0.12);      // (yanked open)
     F.phase = "getin"; F.phaseT = 0;
     F.vel.set(0, 0, 0);
     F.hotwire = null; F.approach = null; F.hail = null;
     hot.classList.add("hidden");
     H.prompt("");
-    ctx.G.invT = Math.max(ctx.G.invT || 0, HOP_IN + 0.3);
-    A.sfxCloseCall(2);
+    ctx.G.invT = Math.max(ctx.G.invT || 0, g.dur + 0.3);
+    if (hurry || !door) A.sfxCloseCall(2);
+    emit("foot:getin", { door: !!door, hurry, side });
 }
-function updateGetIn(dt) {
-    const g = F.getin, o = F.lulu.obj;
-    const k = clamp(F.phaseT / HOP_IN, 0, 1), e = k * k * (3 - 2 * k);
-    F.pos.lerpVectors(g.from, g.to, e);
-    o.position.set(F.pos.x, 0.05 + (g.to.y - 0.05) * e + Math.sin(e * Math.PI) * 0.45, F.pos.z);
-    o.rotation.y += wrapAngle(g.v.h - o.rotation.y) * Math.min(1, dt * 12);
-    F.lulu.update(dt, { walk: k < 0.7 ? 2.4 : 0, sit: k >= 0.7 });
-    if (k < 1) return;
+/** The top-level model under a car object (its root's name tells her convertible from a hard-top). */
+function firstMeshRoot(obj) {
+    let n = "";
+    obj.traverse(o => { if (!n && o.name === "LuluCar_body") { let r = o; while (r.parent && r.parent !== obj && !/^LookCar/.test(r.name)) r = r.parent; n = r.name; } });
+    return n;
+}
+function updateGetIn(dt, P) {
+    const g = F.getin, o = F.lulu.obj, CD = ctx.carDoors;
+    g.t += dt;
+    // a second ✋ skips the rest (not the press that started it)
+    const skip = g.t > 0.12 && P && P.interact;
+    if (g.door && !g.hurry && g.spot) {
+        // 1 · to the door (it opens as she reaches it) · 2 · in, a little lift over the sill, and down into the seat
+        if (!g.opened && g.t >= g.openAt) { g.opened = true; CD.swing(g.door, g.side, 1, GETIN.open); A.sfxSelect && A.sfxSelect(); }
+        if (g.t < g.reach && !skip) {
+            const k = clamp(g.t / g.reach, 0, 1), e = k * (2 - k);
+            F.pos.lerpVectors(g.from, g.spot, e);
+            o.position.set(F.pos.x, 0.05, F.pos.z);
+            F.lulu.face(g.v.x + (g.spot.x - g.v.x) * 0.2 - Math.sin(g.v.h) * 0.5, g.v.z + (g.spot.z - g.v.z) * 0.2 - Math.cos(g.v.h) * 0.5, dt, 10);
+            F.lulu.update(dt, { walk: 3.2 });
+            return;
+        }
+        const k = skip ? 1 : clamp((g.t - g.reach) / GETIN.step, 0, 1), e = k * k * (3 - 2 * k);
+        F.pos.lerpVectors(g.spot, g.to, e);
+        o.position.set(F.pos.x, 0.05 + (g.to.y - 0.05) * e + Math.sin(e * Math.PI) * 0.22, F.pos.z);
+        o.rotation.y += wrapAngle(g.v.h - o.rotation.y) * Math.min(1, dt * 12);
+        F.lulu.update(dt, { walk: k < 0.45 ? 1.6 : 0, sit: k >= 0.45 });
+        if (k < 1) return;
+    } else {
+        const k = skip ? 1 : clamp(g.t / HOP_IN, 0, 1), e = k * k * (3 - 2 * k);
+        F.pos.lerpVectors(g.from, g.to, e);
+        o.position.set(F.pos.x, 0.05 + (g.to.y - 0.05) * e + Math.sin(e * Math.PI) * (g.vault ? 0.55 : 0.4), F.pos.z);
+        o.rotation.y += wrapAngle(g.v.h - o.rotation.y) * Math.min(1, dt * 12);
+        F.lulu.update(dt, g.vault && k < 0.7 ? { air: 1, cheer: true } : { walk: k < 0.7 ? 2.4 : 0, sit: k >= 0.7 });
+        if (k < 1) return;
+    }
     F.getin = null;
+    // the car she stepped into is the one she drives from now on: its door comes along at the same angle, then shuts
+    const doorK = g.door ? CD.angle(g.door, g.side) : 0;
+    if (g.door) CD.set(g.door, g.side, 0);
+    doorBehind = doorK > 0.05 ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
     if (g.opts.after) g.opts.after();
+    if (doorBehind && !g.v.own) doorBehind = null;          // (a borrowed shell took it in attachShell)
+    else if (doorBehind) { shutDoorBehind(ctx.car.model); }
+    emit("foot:seated", { door: !!g.door, hurry: g.hurry, secs: +g.t.toFixed(3) });
     // 🎞️ the springs take her weight as she drops in: a 6 cm dip and back (ci/animate)
     const C = ctx.car;
     if (C && ctx.anim) { C.settle = 0; ctx.anim.to(C, { settle: -0.06 }, { dur: 0.11, ease: "out", yoyo: true, key: "settle", onDone: () => { C.settle = 0; } }); }
 }
+let doorBehind = null;     // { side, k, dur } — the door she just came through, still open: the driven car's shuts behind her
 
 function attachShell(v) {
     // (ci/carlook: the vehicle she drives is its FULL improved build on MEDIUM / HIGH — loaded the first time, swapped in
@@ -472,16 +556,17 @@ function attachShell(v) {
     // a ride with its own handling (streets: the box truck is a slug, the sports car a rocket…)
     if (v.handling) ctx.car.stats = Object.assign({}, SKINS[ctx.car.skinKey] || ctx.car.stats, v.handling);
 }
-/** 🎞️ The driver's door swings shut behind her as she settles in (ci/animate): only vehicles whose build has a door
- *  node (ci/carlook's FULL builds: Door_FL on the +X, driver's side, its origin the hinge, closed at rotation 0 — LOW's
- *  lite builds have none: nothing happens). */
+/** 🎞️ The door swings shut behind her as she settles in (ci/animate → ci/cardoors): the door she came in by, at the angle
+ *  it had (doorBehind); with no door beat (a script put her in) the driver's door of a build that has one shuts once
+ *  (ci/carlook's FULL builds). No door (LOW, a build without one): nothing happens. */
 function shutDoorBehind(obj) {
-    if (!ctx.anim || !obj) return;
-    const d = obj.getObjectByName("Door_FL");
-    if (!d) return;
-    d.userData.animRest = { x: d.rotation.x, y: 0, z: d.rotation.z };
-    d.rotation.y = -1.1;
-    ctx.anim.hinge(d, "y", 0, { dur: 0.4, delay: 0.12, ease: "inOut", key: "door" });
+    const CD = ctx.carDoors;
+    if (!obj || !CD) return;
+    const d = doorBehind && ctx.time - doorBehind.at < 1.2 ? doorBehind : null;
+    doorBehind = null;
+    if (d) { if (CD.set(obj, d.side, d.k)) CD.swing(obj, d.side, 0, d.dur); return; }
+    if (!obj.getObjectByName("Door_FL")) return;
+    if (CD.set(obj, 1, 1)) CD.swing(obj, 1, 0, 0.4);
 }
 /** The full build arrived while she's still in that vehicle: swap its body under her (the same paint, nothing else changes). */
 function swapShellFull(key, fk) {
@@ -494,6 +579,7 @@ function swapShellFull(key, fk) {
     for (const ch of shell.parts) obj.add(ch);
     obj.userData.look = true;
     shell.full = true;
+    if (ctx.carDoors) ctx.carDoors.forget(obj);
     if (ctx.time - (shell.at || 0) < 1.2) shutDoorBehind(obj);         // (the full build arrived as she sat down: its door too)
     shell.wheels = findNodes(obj, "Wheel_");
     for (const w of shell.wheels) w.rotation.order = "YXZ";
@@ -681,7 +767,7 @@ function footUpdate(dt, P) {
     else if (F.phase === "approach") updateApproach(dt);
     else if (F.phase === "hail") updateHail(dt);
     else if (F.phase === "hotwire") updateHotwire(dt, P);
-    else if (F.phase === "getin") updateGetIn(dt);
+    else if (F.phase === "getin") updateGetIn(dt, P);
     else if (F.phase === "script") updateScript(dt, P);
     else walk(dt, P);
     if (!F) return;
@@ -1009,13 +1095,14 @@ function knockedOut() {
 
 // ── the intro: she hops out over the door, the car smokes, LULU ON FOOT ──
 function updateIntro(dt) {
+    if (F.getout) return updateGetOut(dt);
     const o = F.lulu.obj, t = F.phaseT, T = F.introDur;
     const k = clamp(t / (T * 0.5), 0, 1);
     const e = k * k * (3 - 2 * k);
     F.pos.lerpVectors(F.hopFrom, F.hopTo, e);
     const y = F.hopFrom.y * (1 - e) + Math.sin(e * Math.PI) * 0.6 + 0.05;
     o.position.set(F.pos.x, Math.max(0.05, y), F.pos.z);
-    if (k < 1) F.lulu.face(F.hopTo.x + (F.hopTo.x - F.hopFrom.x), F.hopTo.z + (F.hopTo.z - F.hopFrom.z), dt, 10);
+    if (k < 1 && F.hopFrom.distanceToSquared(F.hopTo) > 0.01) F.lulu.face(F.hopTo.x + (F.hopTo.x - F.hopFrom.x), F.hopTo.z + (F.hopTo.z - F.hopFrom.z), dt, 10);
     else if (F.car) F.lulu.face(F.car.stub.x, F.car.stub.z, dt, 3);
     F.lulu.update(dt, { walk: k < 1 ? 2 : 0, cheer: k < 0.5 && F.reason !== "droveOff" });
     const prog = t / T;
@@ -1027,6 +1114,65 @@ function updateIntro(dt) {
     if (!F.introSaid && prog > 0.32) { F.introSaid = true; bubble(o, F.introLine, 3.2); }
     // (she's hers again as soon as she's on her feet — the banner and her line carry on while she walks)
     if (t >= T * 0.6) beginWalk();
+}
+// ── 🚪 getting out through the door (ci/cardoors) ──
+const DOOR_OUT = new Set(["droveOff", "parked"]);
+const GETOUT = { open: 0.2, rise: 0.12, step: 0.36, shutAt: 0.44, shut: 0.26 };      // s — on her feet + walking at ~0.48 s (as before)
+/** Is (x, z) a bad place to step out to: a wall / a car / something solid, or a lane with a car coming? */
+function stepOutBlocked(x, z, stub) {
+    const U = ctx.unstuck;
+    if (U && U.normal) { const why = U.normal(x, z, "foot", { ignore: stub }); if (why) return why; }
+    const rd = road(), n = rd.nearest(x, z, F ? F.s : 0, {});
+    const st = n && n.street, lane = st ? Math.abs(n.d) < (st.parkLane ? st.park - 1.0 : 3.5 * (st.lanes || 1) - 0.3) : Math.abs(n.d) < 6.2;
+    if (!lane) return null;
+    for (const c of ctx.traffic.cars) {
+        if (c === stub || (c.data && c.data.footStub) || (c.speed || 0) < 1) continue;
+        const dx = x - c.x, dz = z - c.z, d2 = dx * dx + dz * dz;
+        if (d2 > 45 * 45) continue;
+        const fx = Math.sin(c.h), fz = Math.cos(c.h), ahead = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
+        if (ahead > -2 && side < 2.8) return "traffic";       // (a car passing that close would clip the door, or her)
+    }
+    return null;
+}
+/** Pick her side (the driver's unless it's blocked, then the passenger's — she slides over), aim her feet there, open
+ *  that door. No door to swing (LOW, today's car): the old hop over the door, toward the roadside. */
+function doorOut(F, h) {
+    const CD = ctx.carDoors, stub = F.car.stub, obj = stub && stub.obj;
+    if (!CD || !obj) return;
+    const v = { x: stub.x, z: stub.z, h: stub.h != null ? stub.h : h };
+    const spot = s => carPt(v, s * 1.35, 0.05, -0.35);
+    const sides = [1, -1].filter(s => CD.has(obj, s));
+    if (!sides.length) return;
+    let side = null;
+    for (const s of sides) { const p = spot(s); if (!stepOutBlocked(p.x, p.z, stub)) { side = s; break; } }
+    if (side == null) {
+        // both blocked: today's rule — out toward the roadside
+        const p0 = spot(sides[0]), rd = road(), n0 = Math.abs(rd.nearest(p0.x, p0.z, F.s, {}).d);
+        const p1 = sides[1] ? spot(sides[1]) : null, n1 = p1 ? Math.abs(rd.nearest(p1.x, p1.z, F.s, {}).d) : -1;
+        side = p1 && n1 > n0 ? sides[1] : sides[0];
+    }
+    F.hopTo.copy(spot(side));
+    F.hopFrom = carPt(v, 0.38, 0.62, -0.06);
+    F.getout = { v, obj, side, mid: carPt(v, side * 0.85, 0.5, -0.25), shut: false };
+    CD.swing(obj, side, 1, GETOUT.open);
+}
+function updateGetOut(dt) {
+    const g = F.getout, o = F.lulu.obj, t = F.phaseT, CD = ctx.carDoors;
+    // rise in the seat · step through the open door · onto her feet, facing out — then it shuts behind her
+    const k = clamp((t - GETOUT.rise) / GETOUT.step, 0, 1), e = k * k * (3 - 2 * k);
+    if (e < 0.5) F.pos.lerpVectors(F.hopFrom, g.mid, e * 2); else F.pos.lerpVectors(g.mid, F.hopTo, e * 2 - 1);
+    const y = t < GETOUT.rise ? F.hopFrom.y + 0.12 * (t / GETOUT.rise) : (F.hopFrom.y + 0.12) * (1 - e) + 0.05 * e + Math.sin(e * Math.PI) * 0.12;
+    o.position.set(F.pos.x, Math.max(0.05, y), F.pos.z);
+    const out = Math.atan2(F.hopTo.x - g.v.x, F.hopTo.z - g.v.z);
+    o.rotation.y += wrapAngle((k < 0.15 ? g.v.h : out) - o.rotation.y) * Math.min(1, dt * 10);
+    F.lulu.update(dt, { walk: k > 0.1 && k < 1 ? 2 : 0, sit: k <= 0.1 });
+    if (!g.shut && t >= GETOUT.shutAt) { g.shut = true; if (CD) CD.swing(g.obj, g.side, 0, GETOUT.shut); }
+    if (t >= GETOUT.rise + GETOUT.step) {
+        // on her feet: the rest of the intro (its line, the banner, when she's hers) carries on from where she stands
+        F.getout = null;
+        F.hopFrom = F.hopTo.clone();
+        updateIntro(0);
+    }
 }
 function beginWalk() {
     F.phase = "walk"; F.phaseT = 0;
@@ -2297,6 +2443,8 @@ ctx.foot = {
         if (!F) return 0;
         const ph = F.phase;
         if (ph === "knock") return 4;
+        if (ph === "getin") return F.getin && F.getin.vault ? 3 : 8;      // (in through the door / over it — ci/cardoors)
+        if (ph === "intro" && F.getout) return 8;
         const NP = F.netPose;
         if (NP) { if (ctx.time < NP.until) return NP.code; F.netPose = null; }
         if (ph === "walk" && F.air) return 10;

@@ -88,6 +88,8 @@ function dressCar(model, p) {
     }
     if (p.cc && p.cc[0] && ctx.carcare && ctx.carcare.dressOther) ctx.carcare.dressOther(model, p.cc[0], 0);
 }
+/** The improved convertible's root name under a model ("LookCar…"), or "". */
+function lookRoot(src) { let n = ""; src.traverse(o => { if (!n && /^LookCar/.test(o.name || "")) n = o.name; }); return n; }
 function buildGhost(p) {
     const sk = SKINS[p.sk] || SKINS.pink;
     const g = { kind: kindOf(p), obj: new THREE.Group(), mats: [], wheels: [], person: null, burst: null, burstKey: "" };
@@ -116,6 +118,7 @@ function buildGhost(p) {
             src = cv.model;
             dressCar(src, p);                               // (her kit — a Tushla in HER configuration — + her dirt)
             const baked = bakedRide(src, key);
+            if (baked && /^LookCar/.test(lookRoot(src))) baked.geometry.userData.doorKind = "lulu";      // (her convertible's door: ctx.carDoors)
             cv.dispose();
             if (baked) body = baked;
         } else body = bakedRide(null, key);
@@ -262,8 +265,16 @@ export function updateGhosts(dt, me, show) {
         // (roadmap 23: everyone's day starts on the same porch — strangers on Ima's lot aren't drawn: ctx.home.near)
         if (ctx.home && ctx.home.near && ctx.home.near(at.x, at.z, LOT_R)) continue;
         let g = ghosts[id];
-        if (g && g.kind !== kindOf(p)) { disposeGhost(g); g = ghosts[id] = null; }
-        if (!g) g = ghosts[id] = buildGhost(p);
+        // 🚪 her door on this screen (ci/cardoors — her foot code 8 = into / out of a car, no extra message): stepping OUT
+        // leaves her car standing a moment with its door swinging; getting IN, the car appears with its door shutting
+        let beat = 0;
+        if (g && g.kind !== kindOf(p)) {
+            const wasCar = /^car:/.test(g.kind), toFoot = p.m === 1;
+            if (wasCar && toFoot && p.f && p.f[0] === 8 && g.body && g.shown && ctx.carDoors) ctx.carDoors.leaveBeat(g.body);
+            if (!wasCar && g.person && (g.lastA === 8 || g.lastA === 3) && p.m !== 1) beat = 1;
+            disposeGhost(g); g = ghosts[id] = null;
+        }
+        if (!g) { g = ghosts[id] = buildGhost(p); if (beat && g.body && ctx.carDoors) ctx.carDoors.arriveBeat(g.body); }
         g.seenAt = MP.clock; g.mark = true;
         if (g.tagName !== p.name) { g.nt.set(p.name || "Rider", (SKINS[p.sk] || SKINS.pink).body, {}); g.tagName = p.name; }
         g.obj.visible = true; g.shown = true; p.onScreen = true; shown++;
@@ -292,6 +303,7 @@ export function updateGhosts(dt, me, show) {
         if (g.person) {
             // her move (a roll, a slide, a vault, dancing…) the way friends see it — party/remote.js poseWalker
             const f = p.f;
+            g.lastA = f ? f[0] : 0;
             poseWalker(g, g.person, dt, f && f[0] ? mps : Math.min(3, mps), f ? f[0] : 0, f ? f[2] / 10 : 0, p.waveT > 0, f && f.length > 3 ? f[3] : -1);
             if (ctx.houseitems && ctx.houseitems.dressOther) ctx.houseitems.dressOther(g.person, lookOf(p) ? null : p.hi, lookOf(p) ? null : p.hw);
         }

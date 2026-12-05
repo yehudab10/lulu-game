@@ -615,6 +615,12 @@ function setForm(rc, p) {
         rc.footY = Math.max(0, Math.min(4, (f[2] | 0) / 10));
     }
     if (foot !== rc.foot) {
+        // 🚪 her door on this screen (ci/cardoors): out of the car (foot code 8) → her car stands a moment, its door
+        // swinging open and shut; into it (her last foot code was 8 / the vault) → its door shuts behind her
+        if (ctx.carDoors && rc.shown && rc.v.model) {
+            if (foot && f && (f[0] | 0) === 8 && rc.v.tilt.visible) ctx.carDoors.leaveBeat(rc.v.model);
+            else if (!foot && (rc.anim === 8 || rc.anim === 3)) ctx.carDoors.arriveBeat(rc.v.model);
+        }
         rc.foot = foot;
         rc.v.tilt.visible = !foot;
         if (rc.walker) rc.walker.obj.visible = foot;
