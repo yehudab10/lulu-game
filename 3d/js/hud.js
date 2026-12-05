@@ -310,9 +310,18 @@ function mergeText(oldT, newT) {
     if (!a || !b || (a.sign === "+") !== (b.sign === "+")) return null;
     return newT.slice(0, b.at) + b.sign + (a.n + b.n).toLocaleString() + newT.slice(b.at + b.len);
 }
+// a trailing reward ("… +25 💰", "−40 🪙", "+1 ⭐") is its own piece: never wrapped, never cut — the words before it may
+// take two lines (ci/icons: "First time …" hid the +25 on an upright phone)
+const AMT = /^([\s\S]*?\S)(\s+)([+\-−]\s?[\d,.]+\s?(?:💰|🪙|🟡|⭐|❤️|💵|coins?|stars?)?)$/u;
 function paintToast(t) {
     t.el.className = "toast " + t.cls;
-    t.el.textContent = t.text;
+    const m = AMT.exec(t.text);
+    if (m) {
+        t.el.textContent = "";
+        const tx = document.createElement("span"); tx.className = "tx"; tx.textContent = m[1] + m[2];
+        const am = document.createElement("span"); am.className = "amt"; am.textContent = m[3];
+        t.el.append(tx, am);
+    } else t.el.textContent = t.text;
     if (t.n > 1 && !t.summed) { const c = document.createElement("span"); c.className = "ct"; c.textContent = "×" + t.n; t.el.appendChild(c); }
 }
 
