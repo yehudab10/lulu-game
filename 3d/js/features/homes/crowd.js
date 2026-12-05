@@ -925,6 +925,13 @@ export function crowdCamBlock(tgt, dx, dy, dz, D) {
     }
     return best;
 }
+/** The townspeople out within r m of (x, z): [{ x, z, top }] (the talk camera's bystanders — core/talkcam.js). */
+export function crowdNear(x, z, r) {
+    const out = [];
+    if (!C.on) return out;
+    for (const p of C.peds) if (p.out && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r) out.push({ x: p.x, z: p.z, top: (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0) });
+    return out;
+}
 export function crowdInfo() {
     const rigs = {};
     let tris = 0;

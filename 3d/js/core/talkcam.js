@@ -44,14 +44,15 @@ export const TALK = {
     face: 0.3,                             // s the pair takes to turn to each other
     cheat: 0.38,                           // rad each turns from the other toward the lens (both faces 3/4)
     near: 4.6, nearRoom: 6.0,              // m: the person spoken to stands this close to her (else no two-shot)
-    // the shot: the pair's separation fills this share of the width (land / upright); distance clamps (m)
-    span: { land: 0.36, port: 0.62 }, rMin: 1.6, rMax: 4.2,
-    lift: { land: 0.14, port: 0.42 },      // m over the heads' height (upright looks down a little more)
-    fov: { land: 46, port: 60 },
+    // the shot: a MEDIUM shot — waist up, the hair's top (TALK.hair over the head's centre) clear — inside the free
+    // picture (under topPx of chips, above the box / botPx of prompt) with `margin` all round; the lens from r[0] back to
+    // r[1] m off the pair's middle until it fits; lifts: m over the heads (a wall that stops it → higher, tilted down)
+    hair: 0.24, shoulder: 0.3, margin: 0.12, topPx: 66, botPx: 92, r: [2.6, 4.6],
+    lifts: [0.3, 0.75, 1.25], liftsPort: [0.55, 1.0, 1.5],
     angles: [0, 0.28, -0.28, 0.55, -0.55], // rad off the pair's perpendicular
-    anglesPort: [0.62, -0.62, 0.85, -0.85, 0.4, -0.4, 1.08, -1.08, 0],   // upright: staggered in depth (the near one a little bigger), closer in
+    anglesPort: [0.3, -0.3, 0, 0.55, -0.55, 0.8, -0.8],    // upright: a little staggered in depth (narrower across)
     lean: 0.13, push: 0.05,                // per line: the look slides this share toward the speaker + pushes in
-    self: { r: { land: 2.1, port: 2.7 }, angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
+    self: { angles: [0.62, -0.62, 0.95, -0.95, 0.3, -0.3] },
     ots: { back: 1.45, side: 0.55, up: 0.28 },
     lens: 0.45,                            // m of clear air the lens keeps round it (walls)
     repick: 0.45,                          // s between re-scorings while on
@@ -167,10 +168,7 @@ function score(env, heads, aspect, yb) {
     let bad = 0;
     for (const h of heads) {
         _p.copy(h).project(tmpCam);
-        // (upright the picture is narrow: a face near its edge is half a face — keep both well inside)
-        const ax = Math.abs(_p.x), lx = aspect < 1 ? 0.58 : 0.8;
-        if (_p.z > 1 || ax > 0.95) bad += 3; else if (ax > lx) bad += (ax - lx) * 7;
-        if (_p.y < yb + 0.06 || _p.y > 0.9) bad += 2;
+        if (_p.z > 1) bad += 3;          // (the framing itself is pick()'s spill())
         // a wall between the lens and this face (the rig's own walls), then furniture (rooms)
         _d.subVectors(tmpCam.position, h); const D = _d.length(); _d.divideScalar(D || 1);
         if (env.clip) { let r = null; try { r = env.clip(h, _d.x, _d.y, _d.z, D); } catch (e) { r = null; } const lim = r == null ? D : typeof r === "number" ? r : r.d; if (lim < D - 0.25) bad += 3; }
@@ -243,61 +241,97 @@ function bestOf(env, list, fov, aspect, n = 6) {
     }
     return best;
 }
-/** Pick the talk pose → S.pos / S.quat / S.fov (smoothed when it moves), or false (no clean shot). */
+/** The free picture (view y): under the top chips (hearts, coins, the room's plaque) and above the dialogue box. */
+function freeArea(dt, aspect) {
+    const H = (typeof window !== "undefined" && window.innerHeight) || 600;
+    const top = 1 - 2 * (TALK.topPx / H);
+    const open = !!ctx.dialogOpen && DLG.open;
+    const bot = open ? boxTop(dt) : -1 + 2 * (TALK.botPx / H);      // (a street chat: above the ✋ prompt)
+    return { top: Math.max(0.2, top), bot: Math.min(top - 0.5, bot) };
+}
+/** A person's framing points: the top of the head (hair, a bun) and the waist (feet + 0.95 m), from feet + head. */
+function bodyOf(head, feet, out) { out.head = head; out.top = head.y + TALK.hair; out.waist = (feet ? feet.y : head.y - 1.55) + 0.95; return out; }
+const _r = new THREE.Vector3(), _pp = new THREE.Vector3();
+/** How far a framing in tmpCam spills out of the free area (0 = it fits, with the margins). People: [{ head, top, waist }]. */
+function spill(people, fa) {
+    const my = TALK.margin * (fa.top - fa.bot), mx = 1 - TALK.margin;
+    tmpCam.getWorldDirection(_r); _r.set(-_r.z, 0, _r.x).normalize();          // (the lens's right, flat)
+    let o = 0;
+    for (const P of people) {
+        _pp.set(P.head.x, P.top, P.head.z).project(tmpCam); if (_pp.z > 1) return 9;
+        o += Math.max(0, _pp.y - (fa.top - my));
+        _pp.set(P.head.x, P.waist, P.head.z).project(tmpCam);
+        o += Math.max(0, (fa.bot + my) - _pp.y);
+        for (const sg of [1, -1]) { _pp.set(P.head.x + _r.x * TALK.shoulder * sg, P.head.y - 0.25, P.head.z + _r.z * TALK.shoulder * sg).project(tmpCam); o += Math.max(0, Math.abs(_pp.x) - mx); }
+    }
+    return o;
+}
+/** Aim tmpCam from `pos` so the people's span (tops → waists) sits centred in the free area, the pair centred across. */
+function frame(pos, people, fa, fov, aspect) {
+    let top = -1e9, waist = 1e9, x = 0, z = 0;
+    for (const P of people) { top = Math.max(top, P.top); waist = Math.min(waist, P.waist); x += P.head.x / people.length; z += P.head.z / people.length; }
+    aim(pos, _t.set(x, (top + waist) / 2, z), (fa.top + fa.bot) / 2, fov, aspect);
+    if (people.length === 2) centre(people[0].head, people[1].head, 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * aspect));
+}
+/** Pick the talk pose → S.pos / S.quat / S.fov (smoothed when it moves), or false (no clean shot). A MEDIUM shot: both
+ *  people from the waist up with headroom, the pair inside the free picture (TALK.margin all round); the lens comes back
+ *  from TALK.r[0] until it fits (FOV: the play camera's); a wall that stops it → higher, tilted down, never closer. */
 function pick(env, aspect, dt, first) {
     DBG.c = [];
-    const port = aspect < 1, yb = boxTop(dt);
-    const yH = clamp(yb + (port ? 0.5 : 0.56) * (1 - yb), 0.05, 0.5);
-    const fov = port ? TALK.fov.port : TALK.fov.land;
+    const port = aspect < 1, fa = freeArea(dt, aspect), yb = fa.bot;
+    const fov = (S.rigFov || 58) + (port ? 14 : 0);      // (the play camera's own: upright it's 14° wider, as the rigs are)
     const lim = (from, dir, D) => { if (!env.clip) return D; let r = null; try { r = env.clip(from, dir.x, dir.y, dir.z, D); } catch (e) { r = null; } return r == null ? D : typeof r === "number" ? r : r.d; };
     let best = null;
     const list = [];
-    const A = headOf(env.luluQ, new THREE.Vector3());
+    const A = headOf(env.luluQ, new THREE.Vector3()), Af = env.lulu.getWorldPosition(new THREE.Vector3());
+    const PA = bodyOf(A, Af, {});
+    const lifts = port ? TALK.liftsPort : TALK.lifts;
+    /** One direction: the nearest distance that fits (per lift), or the farthest the walls allow with its spill. */
+    const tryDir = (people, M, dir, extra, meta) => {
+        const room = lim(M, dir, TALK.r[1] + 0.4) - 0.25;
+        if (room < TALK.r[0] * 0.75) return;
+        for (const [li, up] of lifts.entries()) {
+            let got = null;
+            for (let R = Math.min(TALK.r[0], room); R <= Math.min(TALK.r[1], room) + 1e-6; R += 0.2) {
+                _c.set(M.x + dir.x * R, M.y + up, M.z + dir.z * R);
+                frame(_c, people, fa, fov, aspect);
+                const sp = spill(people, fa);
+                got = { R, sp, pos: _c.clone(), q: tmpCam.quaternion.clone() };
+                if (sp <= 0) break;
+            }
+            if (!got) continue;
+            tmpCam.position.copy(got.pos); tmpCam.quaternion.copy(got.q); tmpCam.updateMatrixWorld(true);
+            const sc = score(env, people.map(P => P.head), aspect, yb) + got.sp * 6 + extra + li * 0.25 + Math.max(0, got.R - TALK.r[0]) * 0.08;
+            list.push(Object.assign({ sc, pos: got.pos, q: got.q, R: got.R, heads: people.map(P => P.head) }, meta));
+        }
+    };
     if (S.mode === "self") {
-        const h = env.lulu.rotation.y + parentYaw(env.lulu), R0 = port ? TALK.self.r.port : TALK.self.r.land;
+        const h = env.lulu.rotation.y + parentYaw(env.lulu);
         TALK.self.angles.forEach((ag, i) => {
-            const y = h + ag, dir = _d.set(Math.sin(y), 0, Math.cos(y));
-            const R = Math.min(R0, lim(A, dir, R0 + 0.3) - 0.25);
-            if (R < 1.2) return;
-            _c.set(A.x + dir.x * R, A.y + (port ? 0.25 : 0.06), A.z + dir.z * R);
-            aim(_c, A, yH, fov, aspect);
-            const sc = score(env, [A], aspect, yb) + i * 0.08 + (S.side === Math.sign(ag) ? -0.3 : 0) + (R0 - R) * 0.3;
-            list.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: Math.sign(ag), ag, kind: "self", heads: [A] });
+            const y = h + ag;
+            tryDir([PA], A.clone(), new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.08 + (S.side === Math.sign(ag) ? -0.3 : 0), { side: Math.sign(ag), ag, kind: "self" });
         });
         best = bestOf(env, list, fov, aspect);
     } else {
-        const B = headOf(env.partnerQ, new THREE.Vector3());
+        const B = headOf(env.partnerQ, new THREE.Vector3()), Bf = feetOf(env.partnerQ, new THREE.Vector3());
+        const PB = bodyOf(B, Bf, {});
         const ux = B.x - A.x, uz = B.z - A.z, d = Math.max(0.55, Math.hypot(ux, uz));
         const nx = -uz / d, nz = ux / d;
-        const M = _m.set((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
-        const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * aspect);
-        const lift = port ? TALK.lift.port : TALK.lift.land;
+        const M = new THREE.Vector3((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
         for (const s of [1, -1]) (port ? TALK.anglesPort : TALK.angles).forEach((ag, i) => {
-            // (the pair's spread as the lens sees it: off the perpendicular they stand staggered, so it comes closer)
-            const de = d * Math.max(0.4, Math.abs(Math.cos(ag)));
-            const R0 = clamp(de / ((port ? TALK.span.port : TALK.span.land) * 2 * Math.tan(hf / 2)), TALK.rMin, TALK.rMax);
-            const base = Math.atan2(nx * s, nz * s), y = base + ag, dir = new THREE.Vector3(Math.sin(y), 0, Math.cos(y));
-            const room = lim(M, dir, R0 + 0.4) - 0.2;
-            for (const k of port ? [1, 0.84, 1.25] : [1, 0.84]) for (const up of [0, 0.55]) {
-                const R = Math.min(R0 * k, room);
-                if (R < TALK.rMin * 0.8) continue;
-                _c.set(M.x + dir.x * R, M.y + lift + up, M.z + dir.z * R);
-                aim(_c, _t.set(M.x, M.y - 0.05, M.z), yH, fov, aspect);
-                centre(A, B, hf);
-                const sc = score(env, [A, B], aspect, yb) + i * 0.1 + Math.abs(R0 - R) * 0.35 + (S.side && S.side !== s ? 0.35 : 0) + (port ? R * 0.12 : 0) + up * 0.6;
-                list.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag, kind: "two", M: M.clone(), R, A, B, heads: [A, B] });
-            }
+            const y = Math.atan2(nx * s, nz * s) + ag;
+            tryDir([PA, PB], M, new THREE.Vector3(Math.sin(y), 0, Math.cos(y)), i * 0.1 + (S.side && S.side !== s ? 0.35 : 0), { side: s, ag, kind: "two", M: M.clone(), A, B });
         });
         best = bestOf(env, list, fov, aspect);
-        // neither side clean: a gentle over-the-shoulder (her shoulder, the side with room), looking at their face
-        if (!best || best.sc >= 1.5) {
+        // (a room with no clean two-shot: a gentle over-the-shoulder on them, never outdoors — the street has the room)
+        if ((!best || best.sc >= 1.5) && !env.flat) {
             const ots = [];
             for (const s of [1, -1]) for (const [bk, sd, up, pen] of [[TALK.ots.back, TALK.ots.side, TALK.ots.up, 0], [TALK.ots.back, TALK.ots.side * 1.5, TALK.ots.up + 0.45, 0.25], [TALK.ots.back * 0.75, TALK.ots.side * 1.3, TALK.ots.up + 0.2, 0.3]]) {
                 _c.set(A.x - (ux / d) * bk + nx * s * sd, A.y + up, A.z - (uz / d) * bk + nz * s * sd);
                 _d.subVectors(_c, A); const D = _d.length(); _d.divideScalar(D);
                 if (lim(A, _d, D + 0.2) < D) continue;
-                aim(_c, _t.copy(B).lerp(A, 0.3), yH * 0.6, fov, aspect);
-                const sc = score(env, [B], aspect, yb) + 0.5 + pen;
+                frame(_c, [PB], fa, fov, aspect);
+                const sc = score(env, [B], aspect, yb) + spill([PB], fa) * 6 + 0.5 + pen;
                 ots.push({ sc, pos: _c.clone(), q: tmpCam.quaternion.clone(), side: s, ag: 0, kind: "ots", A, B, heads: [B] });
             }
             const o = bestOf(env, ots, fov, aspect);
@@ -330,7 +364,7 @@ function run(env, camera, dt) {
     if (OFF || !camera || !env.lulu) { S.w = 0; return 0; }
     if (ctx.paused) return S.w;
     // (the camera this runs on wasn't up a moment ago — a car ride, a cutscene's own shot: start from nothing)
-    if (S.lastFrame < ctx.frames - 3) { S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
+    if (S.lastFrame < ctx.frames - 3) { if (S.boxCls) { S.boxCls = false; document.body.classList.remove("talkcam-box"); } S.t = 0; S.w = 0; S.convo = false; S.partner = null; S.mode = ""; S.side = 0; S.cancelled = false; S.faceW = 0; }
     S.lastFrame = ctx.frames;
     const F = ctx.cam && ctx.cam.free;
     // a talk beat (a street chat in bubbles — ctx.talkcam.beat): held while she stands there
@@ -361,11 +395,14 @@ function run(env, camera, dt) {
     if (want && !S.mode) want = false;
     if (want && S.mode === "two" && !present(S.partner)) want = false;
     const aspect = camera.aspect || 1;
+    // (the play camera's FOV, without its upright widening — the shot keeps it)
+    if (S.w < 0.01) S.rigFov = camera.fov - (aspect < 1 ? 14 : 0);
     if (want) {
         env.partnerQ = S.partner;
         const others = [];
         const po = objOf(S.partner);
-        for (const o of env.people) if (o && o !== env.lulu && o !== po && o.visible) others.push(o);
+        const pf = S.partner && S.partner.spot ? S.partner : null;
+        for (const o of env.people) if (o && o !== env.lulu && o !== po && o.visible && !(pf && o.spotOf && Math.hypot(o.x - pf.x, o.z - pf.z) < 0.3)) others.push(o);
         env.others = others;
         if ((S.pickT -= dt) <= 0 || aspect !== S.aspect || S.fresh) {
             S.pickT = TALK.repick;
@@ -393,6 +430,7 @@ function run(env, camera, dt) {
         if (S.dip) { S.dip = 0; dipShade(0); }
     }
     S.w = smooth(S.t);
+    if (typeof document !== "undefined") { const on = S.w > 0.05 && !!ctx.dialogOpen && DLG.open; if (on !== S.boxCls) { S.boxCls = on; document.body.classList.toggle("talkcam-box", on); } }
     if (S.w <= 0.0005) { S.faceW = 0; return 0; }
     // the lean: toward whoever speaks this line (eased)
     S.lean += ((want ? S.leanTo : 0) - S.lean) * Math.min(1, dt * 2.5);
@@ -459,6 +497,8 @@ function blendInto(camera, env, pos, quat, fov, w) {
     camera.updateMatrixWorld(true);
 }
 
+// (a dialogue box up in a two-shot: the street's bubbles step aside — the box says the line)
+if (typeof document !== "undefined") { const st = document.createElement("style"); st.textContent = "body.talkcam-box #footBubbles { visibility: hidden; }"; document.head.appendChild(st); }
 // a quick dip (reduced motion): a dark veil over the canvas for the cut
 let veil = null;
 function dipShade(a) {
@@ -531,6 +571,14 @@ function nearMeshes(scene, p, r) {
     });
     return out;
 }
+/** A stand-in Object3D-ish for a crowd figure (getWorldPosition + scale.y, as score() reads people). */
+const SPOTS = [];
+function spotObj() {
+    const o = { x: 0, z: 0, top: 1.85, visible: true, scale: { y: 1 }, spotOf: true,
+        set(q) { o.x = q.x; o.z = q.z; o.top = q.top; o.scale.y = q.top / 1.75; },
+        getWorldPosition(v) { return v.set(o.x, 0, o.z); } };
+    return o;
+}
 const ENV_ST = { flat: true, room: null, lulu: null, luluQ: null, scene: null, camera: null, clip: null, roots: null, people: [], others: [], mine: null, blocked: false };
 /** On foot outdoors (core/camera.js, after the free rig + its glide). */
 export function talkStreet(camera, dt, clip) {
@@ -542,6 +590,8 @@ export function talkStreet(camera, dt, clip) {
     if (ctx.dialogOpen || S.w > 0) {
         const L = foot.obj.position, arr = E.people; arr.length = 0;
         for (const p of livePeople()) { const o = p.obj; if (o && o.parent && o.visible && Math.abs(o.position.x - L.x) < 9 && Math.abs(o.position.z - L.z) < 9 && shownIn(o)) arr.push(o); }
+        // (+ the instanced crowd: points standing in for people — they count as bystanders the same way)
+        if (ctx.homes && ctx.homes.near) { try { let k = 0; for (const q of ctx.homes.near(L.x, L.z, 10)) { const o = SPOTS[k] || (SPOTS[k] = spotObj()); o.set(q); arr.push(o); if (++k >= 24) break; } } catch (e) { /* no crowd */ } }
     }
     // (the meshes near her for the shot's rays — porches, posts, door frames the colliders don't know; refreshed each
     //  second while a talk is on, nothing otherwise)
@@ -562,8 +612,15 @@ export function beat(who, sec = 2.6) {
     S.beatT = sec; S.beatAt.copy(L.position);
     return true;
 }
+/** Is a world point within the pair (a bubble over one of them) while a dialogue box is up? — their bubbles hide. */
+function hush(p) {
+    if (!(S.w > 0.05) || !S.shot) return false;
+    const sh = S.shot;
+    for (const h of sh.heads || []) if (Math.hypot(p.x - h.x, p.z - h.z) < 1.2) return true;
+    return false;
+}
 ctx.talkcam = {
-    beat,
+    beat, hush,
     get on() { return S.w > 0.001; },
     get w() { return S.w; },
     get want() { return S.want; },
