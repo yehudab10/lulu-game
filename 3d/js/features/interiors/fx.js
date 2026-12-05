@@ -300,7 +300,9 @@ export class Bubbles {
             const rise = Math.min(1, (b.life - b.t) * 6);
             b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             this.fit(b);
-            b.mat.opacity = b.off ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
+            // (🎥 a dialogue box is up: the pair's own bubbles are hidden — the box says it; core/talkcam.js)
+            const hush = game.dialogOpen && game.talkcam && game.talkcam.hush && game.talkcam.hush(p);
+            b.mat.opacity = b.off || hush ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
             if (b.t <= 0) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); this.list.splice(i, 1); }
         }
     }

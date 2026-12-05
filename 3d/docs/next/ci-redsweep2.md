@@ -1,10 +1,10 @@
 # ci/redsweep2 — a list of small fixes (coordinator brief 2026-12-05)
 
 ## Left (≤ 10 lines)
-- landed batch 1: impoundfix, qa15, midwood, foot dance, community (fleet pull-out), places, exits sign scan, shul walkers
-- dropped (main has them): Shmerel's van, Kugel
-- roll: NOT EDITED (ci/roll2 active) — findings below
-- todo: impoundfix 0/6 careful (GAME or TEST?), earncalm, earnrate, towntraffic2, playershopsworld reload, partyworld cruisers, exits knish (diagnostic added), qaweekend coins (diagnostic added), sweeproad3 (not reproduced), friends pass
+- landed: batch 1 (d640ff35) + batch 2 (tests: exits exact sign check, sweeproad3 designed hazards, webfresh touch, places, diagnostics)
+- roll: NOT EDITED (ci/roll2) — findings below · van + Kugel dropped (main has them)
+- OPEN, seen in my 8 km sweeproad3: the camera sits in a flat dark-green picture ~100 frames at s≈4428 (cam x 55, y 2.7: inside a tree canopy at a rest-area ramp?) — smoke-shots/flat-drive_the_lap-f7428.png; not chased
+- todo: exits souvenir/knish (diagnostics in), qaweekend coins (diagnostic in), playershopsworld reload (logging in), accountsfriends (passes locally), partyworld cruisers, earncalm, earnrate, towntraffic2, friends pass
 
 ## 2. roll — findings (not edited: `ci/roll2` committed 00:06 UTC)
 Failing: "the keyboard's C rolls too" + "…right beside him he notices anyway" (scripts/tests3d/roll.js ~l.184).
