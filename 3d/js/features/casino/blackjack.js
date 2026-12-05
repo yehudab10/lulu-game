@@ -13,7 +13,7 @@ import { tone } from "../interiors/fx.js";
 import { BJ, LINES, CAST } from "./data.js";
 import { card, handValue, dealerPlay, bjPayout } from "./odds.js";
 import { tableCam, cardKit, chipKit, badgeKit, slideStack } from "./table3d.js";
-import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip, celebrate } from "./strip.js";
 import { S, take, give, collect, warnDue, BOOT } from "./purse.js";
 
 
@@ -134,7 +134,7 @@ function settle(rt, quiet = false) {
         say(line);
         if (win > stake) {
             gesture("clap");
-            for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1);
+            celebrate(P.bj && !c.dbl ? 2 : 1);
             if (c.chips) c.chips.set(win, 2);            // (he pays: the stack grows on her circle)
             if (rt && rt.burst) rt.burst({ x: c.at.x + 0.5, y: 1.0, z: c.at.z + 0.42 }, ["#FFD54F", "#FFFFFF", "#43A047"], 10, 1.2, 0.04);
         } else if (!win) { gesture("point"); tone(220, 0.12, "sine", 0.04, 160); if (c.chips) c.rake = { t: 0 }; }      // (he rakes her chips into the tray)

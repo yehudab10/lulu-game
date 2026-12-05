@@ -133,3 +133,36 @@ export function crapsEdge() {
     for (let n = 2; n <= 12; n++) field += p2(n) * fieldPay(1, n);
     return { pass: 1 - 2 * pass, field: 1 - field };
 }
+
+// ── 🎡 ROULETTE (one zero: 37 pockets). The bets ("targets") and what each pays back (incl. the stake) when n comes up. ──
+export const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+/** The wheel's pockets in their real order round the wheel (single zero). */
+export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+/** The targets she can bet on, in the strip's order: the even-money ones, the dozens, then every number. */
+export const TARGETS = ["red", "black", "odd", "even", "low", "high", "d1", "d2", "d3", ...Array.from({ length: 37 }, (_, i) => "n" + i)];
+export function covers(t, n) {
+    if (t[0] === "n") return +t.slice(1) === n;
+    if (n === 0) return false;
+    switch (t) {
+        case "red": return RED.has(n); case "black": return !RED.has(n);
+        case "odd": return n % 2 === 1; case "even": return n % 2 === 0;
+        case "low": return n <= 18; case "high": return n >= 19;
+        case "d1": return n <= 12; case "d2": return n >= 13 && n <= 24; case "d3": return n >= 25;
+        default: return false;
+    }
+}
+/** Coins back for `amt` on target t when n comes up (0 = lost). */
+export function roulPay(t, amt, n) {
+    if (!covers(t, n)) return 0;
+    return amt * (t[0] === "n" ? 36 : t[0] === "d" ? 3 : 2);
+}
+/** The house edge of every bet (all the same on a single-zero wheel: 1/37 ≈ 2.70 %). */
+export function roulEdge(t) { let back = 0; for (let n = 0; n <= 36; n++) back += roulPay(t, 1, n); return 1 - back / 37; }
+/** A pocket, from the crypto RNG. */
+export const pocket = (r = rand01) => Math.floor(r() * 37);
+/** WHO DRAWS a shared spin (the coordinator's rule): among the players with a bet down, the one longest in the room (the
+ *  earliest join time; ties → the smaller id). `list` = [{ id, joined }]; → the ids in drawing order (the first draws, the
+ *  next takes over if nothing arrives in time, and so on). Pure. */
+export function drawOrder(list) {
+    return list.slice().sort((a, b) => a.joined - b.joined || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(x => x.id);
+}

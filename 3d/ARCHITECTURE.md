@@ -1108,7 +1108,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings and the protests are local + cosmetic (each screen its own, nothing pays). Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew (the corruption story) are SOLO (not in a party). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
 | lanes 🎳 | **shared room + shared games**, personal fees / rewards | One alley (`SHARED.lanes` = `"midwood"`). The games ride in the group state (`d.x.bw`: each player's OWN balls + the owner's roster) — every screen plays the same balls on the same lane; join = an ✋ invitation at that lane, never a pull. The fee, the knish, the shirt, the best score are each player's own. |
-| casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off |
+| casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -2248,8 +2248,17 @@ loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one r
 knows her name; Silver Shmear 6,000 → after a ≥ 600 night he waves her over, ≤ once in 3 real days, and invites her to the hotel
 next door: `ctx.hotel.comp({ nights, suite, from: "casino" })` — ci/hotel's hand-off; no hotel → a promise kept later; Platinum
 Pickle 25,000 → the suite, two nights). His lines wait until she's out of a game (never over a card). Nothing pays coins.
-**Next landings:** roulette (ONE wheel for the room — the coordinator's event rules in AGENTS golden rule 11), a poker room
-for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`; pictures `3d/docs/qa/casino-*`.
+**🎡 Roulette** (`roulette.js`, landing 5): Pinny's table — ONE wheel for the room on the shared clock (60 s: bets 34 s → no more
+bets → the ball runs 12 s → the number till the next spin); single zero, every bet 2.70 % (`odds.js` › `roulEdge`); a real wheel
+(the pockets in their real order) + a ball that runs the rim the other way and drops into its pocket; the betting layout printed
+on the felt with her chips on it; the strip: ◀ ON RED ▶ (the spot glows on the felt), − / + the chip, the countdown. Who draws
+(the coordinator's rules): only after the lock, only for a spin someone has a bet on (each player's update carries `cr` = [joined,
+the spin with her bet | −1] — multiplayer/index.js `me.cr`, net.js parses it), the bettor longest in the room draws + sends ONE
+event "croul" {s, n}; the next in line takes over after 2 s if nothing came; the first number to arrive is THE number; alone /
+offline = a local draw, no events; ≤ 1 event a minute. Bets are taken as placed and saved (`casino.roul`); a reload settles them at
+the next boot. Test `casinorl` (the takeover with a stand-in older bettor + a number that arrives first).
+**Next landings:** a poker room
+for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`, `casinorl`; pictures `3d/docs/qa/casino-*`.
 
 **The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
 **Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine
