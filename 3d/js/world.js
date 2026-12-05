@@ -887,8 +887,19 @@ export class World {
         const tex = grassTexture();
         const SIZE = 1800, PERIOD = 9;
         tex.repeat.set(SIZE / PERIOD, SIZE / PERIOD);
-        const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE),
-            new THREE.MeshStandardMaterial({ map: tex, roughness: 1, color: "#ffffff" }));
+        const gmat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, color: "#ffffff" });
+        // (ci/worldlook: the field isn't one flat green tiled every 9 m — big soft patches, lusher and drier, fixed to the
+        //  world (not the camera), a few sines a pixel; whatever the leg's ground tint, it varies the same way)
+        gmat.onBeforeCompile = sh => {
+            sh.vertexShader = "varying vec2 vGW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vGW = (modelMatrix * vec4(transformed, 1.0)).xz;");
+            sh.fragmentShader = "varying vec2 vGW;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+ float gwA = sin(vGW.x * 0.031 + sin(vGW.y * 0.019) * 2.1) * sin(vGW.y * 0.027 + sin(vGW.x * 0.013) * 1.7);
+ float gwB = sin(vGW.x * 0.11 + vGW.y * 0.07) * sin(vGW.y * 0.13 - vGW.x * 0.05);
+ diffuseColor.rgb *= 0.95 + 0.09 * gwA + 0.04 * gwB;
+ diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.80), smoothstep(0.3, 0.9, gwA) * 0.55);`);
+        };
+        gmat.customProgramCacheKey = () => "world-ground-patches";
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), gmat);
         ground.rotation.x = -Math.PI / 2;
         ground.receiveShadow = true;
         this.ground = ground;
