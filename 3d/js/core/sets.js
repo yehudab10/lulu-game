@@ -11,8 +11,8 @@ import { ctx, trackCamera, untrackCamera } from "./ctx.js";
 
 const PRESETS = {
     day:    { hemi: ["#cfeaff", "#5f8a45", 1.35], sun: ["#fff1dc", 2.6], sky: "#a9dcff", fog: null },
-    indoor: { hemi: ["#fff6e8", "#8a7a6a", 1.6], sun: ["#fff4e0", 1.4], sky: "#f6e7d0", fog: null },
-    night:  { hemi: ["#5a6aa0", "#202030", 0.7], sun: ["#9fb0ff", 0.6], sky: "#121833", fog: null },
+    indoor: { hemi: ["#fff6e8", "#8a7a6a", 1.4], sun: ["#fff4e0", 1.4], sky: "#f6e7d0", fog: null, key: ["#ffdcb0", 0.55] },
+    night:  { hemi: ["#5a6aa0", "#202030", 0.7], sun: ["#9fb0ff", 0.6], sky: "#121833", fog: null, key: ["#ffc890", 1.1] },
     dusk:   { hemi: ["#ffc7a8", "#5a4a6a", 1.1], sun: ["#ffb070", 2.0], sky: "#f6a77a", fog: null },
 };
 
@@ -37,6 +37,13 @@ export function makeSet(opts = {}) {
         sun.shadow.normalBias = 0.03;
     }
     scene.add(hemi, sun, sun.target);
+    // 🕯️ the room's KEY (ci/nightlight): a warm light without a shadow from over the camera's shoulder onto what it looks at —
+    // Lulu, the people, the wall ahead read in every room (a dim bar was near-black), while the hemisphere fill stays soft so
+    // the corners the camera doesn't face stay darker. Indoor + night presets only (day / dusk sets: 0). One light, every
+    // tier, no draw call. A room can retune it: set.key.color / set.keyLevel (0 = off).
+    const key = new THREE.DirectionalLight(...(P.key || ["#ffffff", 0]));
+    key.castShadow = false;
+    scene.add(key, key.target);
     const camera = trackCamera(new THREE.PerspectiveCamera(opts.fov || 55, 1, 0.05, 500));
     const disposables = [];
     if (opts.ground) {
@@ -46,9 +53,19 @@ export function makeSet(opts = {}) {
         scene.add(g);
         disposables.push(g.geometry, g.material);
     }
+    const _d = new THREE.Vector3(), _o = new THREE.Vector3();
     const set = {
-        scene, camera, hemi, sun,
-        view: { scene, camera },
+        scene, camera, hemi, sun, key, keyLevel: P.key ? P.key[1] : 0,
+        view: { scene, camera, frame() {
+            key.intensity = set.keyLevel;
+            if (!(set.keyLevel > 0)) return;
+            // aim: from up + behind the camera (a touch to its right) at a point 5 m along its view
+            camera.getWorldDirection(_d);
+            key.target.position.copy(camera.position).addScaledVector(_d, 5);
+            _o.set(-_d.x + _d.z * 0.35, 1.1, -_d.z - _d.x * 0.35).normalize();
+            key.position.copy(key.target.position).addScaledVector(_o, 20);
+            key.target.updateMatrixWorld(); key.updateMatrixWorld();
+        } },
         add(...objs) { scene.add(...objs); return objs[0]; },
         /** Remember geometries/materials/textures to free in dispose(). */
         own(...things) { disposables.push(...things); return things[0]; },

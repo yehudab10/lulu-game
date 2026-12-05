@@ -308,7 +308,7 @@ function placeSun(p) {
 function present(dt, draw = true) {
     refreshTouchButtons();
     const v = ctx.view;
-    if (v) { if (draw) (post || renderer).render(v.scene, v.camera); }
+    if (v) { if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } } if (draw) (post || renderer).render(v.scene, v.camera); }
     else {
         updateLods(camera);
         runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)
