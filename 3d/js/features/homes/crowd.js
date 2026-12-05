@@ -508,6 +508,7 @@ export function tickCrowd(dt) {
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
+        p.out = !!out;
         if (!out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
@@ -900,6 +901,29 @@ export function crowdShared(t, local = false) {
     const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); put(o.x, o.z); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
     const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); put(o.x, o.z); return [r(w.x), r(w.z)]; });
     return { walkers, bikes, all: C.peds.length };
+}
+/** 🎥 The on-foot camera's people (foot's clip, ci/talkcam): how far (m, along the line from her pivot `tgt` toward the
+ *  lens, dir (dx, dy, dz) unit) the lens may sit before a townsperson standing within CAM_BLOCK.near m of her — on that
+ *  line, tall enough to cover it — fills the picture (sweepcamera: a bochur 1.5 m in front of her at the pizza shop's door
+ *  hid her); null = nobody. The camera then comes in on her side of them, as with a wall, and eases back once they pass. */
+export const CAM_BLOCK = { near: 3.0, r: 0.4, gap: 0.45 };
+export function crowdCamBlock(tgt, dx, dy, dz, D) {
+    if (!C.on || !C.peds.length) return null;
+    const hn = Math.hypot(dx, dz);
+    if (hn < 0.2) return null;
+    const ux = dx / hn, uz = dz / hn, smax = Math.min(CAM_BLOCK.near, D * hn);
+    let best = null;
+    for (const p of C.peds) {
+        if (!p.out || p.kind === "bike") continue;
+        const px = p.x - tgt.x, pz = p.z - tgt.z, sp = px * ux + pz * uz;
+        if (sp < 0.5 || sp > smax) continue;
+        if (Math.abs(px * uz - pz * ux) > CAM_BLOCK.r) continue;
+        const t = sp / hn, top = (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0);
+        if (tgt.y + dy * t > top) continue;              // (the line passes over their head)
+        const lim = Math.max(0.6, (sp - CAM_BLOCK.gap) / hn);
+        if (best == null || lim < best) best = lim;
+    }
+    return best;
 }
 export function crowdInfo() {
     const rigs = {};
