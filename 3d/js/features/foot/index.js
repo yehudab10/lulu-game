@@ -2114,7 +2114,7 @@ function interact(P, dt = 1 / 60) {
     const coach = pr || ahead ? "" : coachHint();
     if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
     else if (F.coached) { F.coached = false; coachOff("tap"); }
-    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
+    H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? ahead : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
         const has = !!pr, html = has ? `👉<small>${(pr.kind === "spot" && pr.ent.short) || HAND_WORD[pr.kind] || pr.kind.toUpperCase()}</small>` : `✋<small>HAND</small>`;

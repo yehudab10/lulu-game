@@ -493,7 +493,7 @@ class Chunk {
             for (const hh of houseSpots) {
                 q.setFromAxisAngle(up, hh.rot);
                 mtx.compose(v.set(hh.x, 0, hh.z), q, sc.setScalar(1));
-                merger.add(houseModel, mtx, { Walls: hh.walls, Roof: hh.roof }, { cast: true });
+                merger.add(houseModel, mtx, { Walls: hh.walls, Roof: hh.roof }, { cast: true, fkey: biome.houseModel || "house" });     // (🏠 fkey: siding, shingles, framed windows — town/facade.js)
             }
         }
         this.houses = houseSpots;

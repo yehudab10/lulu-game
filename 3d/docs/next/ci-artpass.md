@@ -82,6 +82,16 @@ fresh save was a stripped run without `&enable=all` (test-only, not a bug).
 - toasts: a wider column upright, two-line toasts left-aligned beside the picture.
 Test `artpass` (ARTPASS_SHOTS=1 → `artpass-after-t*`).
 
+**Landing 2** (04551d7):
+- `core/icons.js` swapText: an emoji the set can't draw, sitting among words, is hidden (kept as hidden text); `core/showit.js`
+  › `fill()` runs it on every speech bubble (`force`), so bubbles + toasts show drawn icons or nothing ("🛍 ♥ Round pink rug").
+  Room (canvas) bubbles drop emoji unless the line is only emoji.
+- `hud.js` › `distChips()`: the objective line's trailing distance (whoever wrote it) becomes a small chip; one line.
+- `interiors/fx.js` › `Bubbles.layout` reworked to the coordinator's rules: a bubble stays BY its speaker (≤ 0.5 m sideways,
+  ≤ 1 bubble up, a little down), never on the HUD (pills, ❚❚, 📱, the objective line, the prompt, touch buttons — weight 30),
+  keeps off older bubbles + other faces; a sign loses. One bubble per speaker (the old one fades ≤ 0.15 s).
+  Test: pizza shop + precinct, upright + sideways: bubble ∩ HUD = 0, tail ≤ 0.6 m from the speaker's head, 1 per speaker.
+
 ## Left (ranked)
 
 (filled at the end)

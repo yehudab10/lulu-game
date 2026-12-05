@@ -66,7 +66,7 @@ const AX = new THREE.Vector3(0.3, 1, 0.2).normalize();
 const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3(), UP = new THREE.Vector3();
 // the corner HUD (the hearts / coins pills, ❚❚, 📱) a room's bubble must never sit on (the owner: no clutter) — its boxes in
 // view coordinates (−1..1), read at most every 0.4 s
-const HUD_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip"];      // (+ the room's own title chip)
+const HUD_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase", "#touchExtra button"];      // (ci/artpass: + the objective line, the prompt, the thumbs' buttons)      // (+ the room's own title chip)
 let hudAt = -1e9, hudBoxes = [];
 function hudCorners() {
     const now = performance.now();
@@ -155,6 +155,9 @@ export class Bubbles {
         // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
         const raw = String(text), st = stage(raw, at, { lulu: !!cap });
         text = st.text;
+        // (ci/artpass: no emoji painted into a room's bubble — the canvas draws them as the system's emoji font; a line that
+        //  is ONLY emoji keeps them)
+        { const t2 = String(text).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?/gu, "").replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?…])/g, "$1").trim(); if (/\p{L}/u.test(t2)) text = t2; }
         if (st.hide) { for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15); return; }    // (a noise / a gesture alone: no bubble)
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
@@ -352,17 +355,21 @@ export class Bubbles {
             b.reT = 0.2;
             const ob = this.obstacles(), own = b.at;
             const owner = h => h === own || (own && own.parent === h) || (own && h.parent === own);
-            const boxes = ob.signs.concat(ob.heads.filter(h => !owner(h.o)));
-            // (the older bubbles keep their spot — a newer one keeps off them)
-            for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b) boxes.push(q.rect); }
-            const area = (ax, ay) => { let a = 0; for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) a += ox * oy; } return a / (4 * halfW * halfH); };
-            let best = { dx: 0, dy: 0, cost: area(cx, cy) * 10 };
-            if (best.cost > 0.6) {
-                for (const dy of [0, 0.6, 1.2, 1.9]) for (const sx of [0, -1, 1, -1.6, 1.6, -2.2, 2.2]) {
-                    const dx = sx * halfW, ddy = dy * halfH * 2, ax = cx + dx, ay = cy + ddy;
-                    if (ax - halfW < -0.97 || ax + halfW > 0.97 || ay + halfH > 0.95) continue;
-                    const c = area(ax, ay) * 10 + Math.abs(sx) * 0.9 + dy * 0.6;
-                    if (c < best.cost) best = { dx, dy: ddy, cost: c };
+            // what it must keep off, by how much it matters: the HUD never (it's read every second), an older bubble, someone
+            // else's face, then a sign — a sign LOSES to a bubble that stays by its speaker (the coordinator's rule)
+            const groups = [[hudCorners(), 30], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
+            const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
+            groups.push([olds, 6]);
+            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH); } return c; };
+            // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
+            const mx = Math.min(halfW * 0.5, 0.5 / hw);
+            let best = { dx: 0, dy: 0, cost: cost(cx, cy) };
+            if (best.cost > 0.05) {
+                for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of [0, -0.5, 0.5, -1, 1]) {
+                    const dx = fx * mx, dy = fy * halfH * 2, ax = cx + dx, ay = cy + dy;
+                    if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) continue;
+                    const c = cost(ax, ay) + Math.abs(fx) * 0.25 + Math.abs(fy) * 0.3;
+                    if (c < best.cost) best = { dx, dy, cost: c };
                 }
             }
             b.tx = best.dx; b.ty = best.dy;

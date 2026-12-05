@@ -49,6 +49,16 @@ body.tv .hs-job { margin-top: calc(3vh + 8px); }     /* TV: the trip bar sits lo
   .hs-m { font-size: 11px; padding: 2px 7px 2px 5px; } .hs-m .bar { width: 38px; height: 6px; }
 }
 
+/* (ci/artpass2) the job's opening card: a round badge in the job's colour + the name + who sent it (a small label) + the line */
+#banner .hs-intro { display: flex; align-items: center; gap: 10px; text-align: left; }
+#banner .hs-ib { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--acc); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+#banner .hs-ib .ic { width: 24px; height: 24px; }
+#banner .hs-it { display: flex; flex-direction: column; min-width: 0; }
+#banner .hs-it small { opacity: .85; } #banner .hs-it small i { font-style: normal; font-weight: 700; color: #AD1457; opacity: 1; }
+/* the radio's card steps aside while a card is up at the top (they sat on each other on a phone held sideways) */
+body:has(#banner.compact:not(.hidden)) .hs-radio:not(.gone) { opacity: 0; }
+
 /* 📻 the radio ticker: a small card under the pause button, short-lived */
 .hs-radio { max-width: min(320px, 34vw); background: rgba(20,16,32,.74); color: #fff; border-radius: 14px; padding: 6px 11px 7px; text-align: left;
   font-weight: 600; font-size: 12.5px; line-height: 1.28; box-shadow: 0 3px 12px rgba(0,0,0,.25); cursor: pointer; border-left: 3px solid var(--acc, #FF80AB);
@@ -131,8 +141,22 @@ body.tv .hs-res .quote { font-size: 24px; } body.tv .hs-res .why { font-size: 20
 .hs-log .job .t { font-weight: 700; font-size: 15px; }
 .hs-log .recent { text-align: left; font-size: 13.5px; margin-top: 8px; max-height: 120px; overflow: auto; }
 .hs-log .recent div { padding: 2px 0; border-bottom: 1px dashed rgba(0,0,0,.1); }
-.hs-log .how { font-size: 13px; opacity: .75; margin-top: 8px; }
-@media (max-width: 600px) { .hs-log .jobs { grid-template-columns: 1fr; } }
+.hs-log h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hs-log .cell { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.hs-log .job { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 10px 6px 8px; }
+.hs-log .job.none { opacity: .5; filter: saturate(.5); }
+.hs-log .hl-b { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--acc); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.hs-log .hl-b .ic { width: 22px; height: 22px; }
+.hs-log .job .t { font-size: 12.5px; line-height: 1.1; }
+.hs-log .hl-n { display: inline-flex; align-items: center; gap: 3px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.hs-log .hl-n .sr, .hs-log .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.hs-log .hl-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hs-log .recent div.hl-r { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.hs-log .hl-r .hl-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-log .hl-r.pass > .ic { --ic-a: #43c463; color: #2e7d32; } .hs-log .hl-r.fail > .ic { color: #c62828; }
+.hs-log .hl-empty { display: flex; align-items: center; justify-content: center; gap: 6px; opacity: .7; border: 0 !important; }
+#screenCard .hs-log .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 600px) { .hs-log .job .t { font-size: 11px; } }
 body.tv .hs-log .job, body.tv .hs-log .recent { font-size: 20px; } body.tv .hs-log .cell b { font-size: 34px; } body.tv .hs-log .cell span { font-size: 17px; }
 `);
 

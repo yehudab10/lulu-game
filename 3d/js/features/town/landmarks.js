@@ -146,7 +146,93 @@ function college(B, fr, depth) {
         place("treeRound", p.x, p.z, R() * 6.28, { Leaves: GREENS[k % GREENS.length] }, { scale: 1.2 + R() * 0.3 });
         col(p.x, p.z, 0.45, "tree");
     }
+    dressCampus(B, fr, at, quadOf, L, mid, depth);
     T.spots.college = { x: at(mid, 6).x, z: at(mid, 6).z, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz };
+}
+// 🎓 ci/worldlook3 — the campus DRESSED (it read as a bare brick box by the sidewalk and an empty lawn): the gate's
+// piers get a limestone plinth, a lantern on each and a carved plaque at eye level (the whole parody name on one, never two words alone); the wall a stone coping and an
+// iron railing; a low name monument by the avenue; a paved round plaza with a flagpole where the paths cross; a path
+// between the two wings; rows of trees, benches and lamp posts along the central walk. All merged into the town's
+// clusters (no new draw calls). No R() here: the town's seeded stream must not shift (variation is a hash of where).
+function dressCampus(B, fr, at, quadOf, L, mid, depth) {
+    const { T, S, merge, place, sign, col, marks, addColored } = B;
+    const hash = (u, b) => { let h = Math.sin(u * 12.9898 + b * 78.233) * 43758.5453; return h - Math.floor(h); };
+    const STONE = "#E8E2D4", IRON = "#1E1F22", BRICK = "#8E3F33";
+    const box = (cx, y, cz, w, h, d, yaw, hex) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(yaw); g.translate(cx, y, cz); addColored(merge, g, hex, cx, cz); };
+    const cyl = (cx, y, cz, r0, r1, h, n, hex) => { const g = new THREE.CylinderGeometry(r0, r1, h, n); g.translate(cx, y, cz); addColored(merge, g, hex, cx, cz); };
+    // ── the gate piers: plinth, a lantern, the name plaques facing the avenue ──
+    for (const sd of [-1, 1]) {
+        const p = at(mid + sd * 4.4, 0.6);
+        box(p.x, 0.25, p.z, 1.5, 0.5, 1.5, fr.rot, STONE);
+        box(p.x, 1.95, p.z, 1.3, 0.12, 1.3, fr.rot, STONE);                 // (a string course half way up)
+        cyl(p.x, 3.95, p.z, 0.07, 0.09, 0.5, 6, IRON);
+        box(p.x, 4.4, p.z, 0.36, 0.46, 0.36, fr.rot, "#F6E7B0");             // (the lantern's glass)
+        box(p.x, 4.68, p.z, 0.46, 0.1, 0.46, fr.rot, IRON);
+        const q = { x: p.x + fr.nx * 0.62, z: p.z + fr.nz * 0.62 };
+        sign({ lines: sd > 0 ? ["BROOKLYN KOLLEGE", "OF KNOWLEDGE"] : ["Lux et Rugelach", "Est. 4:07"], bg: STONE, fg: sd > 0 ? ["#4A3424", "#4A3424"] : ["#4A3424", "#7A5A40"], w: 512, h: 256, radius: 4 },
+            q.x, 1.25, q.z, fr.rot, 1.05, 0.52);
+    }
+    // ── the wall: a stone coping + an iron railing on top (posts every 3.2 m, two rails) ──
+    const rail = (ua, ub, b0, b1) => {
+        const a = at(ua, b0), b = at(ub, b1), len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (len < 0.5) return;
+        const yaw = Math.atan2(b.x - a.x, b.z - a.z), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+        box(cx, 0.96, cz, 0.62, 0.12, len, yaw, STONE);
+        for (const y of [1.18, 1.86]) box(cx, y, cz, 0.05, 0.05, len, yaw, IRON);
+        for (let t = 1.6; t < len - 0.8; t += 3.2) { const x = a.x + (b.x - a.x) * t / len, z = a.z + (b.z - a.z) * t / len; box(x, 1.52, z, 0.07, 1.08, 0.07, yaw, IRON); }
+    };
+    rail(0, mid - 5, 0.6, 0.6); rail(mid + 5, L, 0.6, 0.6);
+    rail(0, 0, 0.6, depth); rail(L, L, 0.6, depth); rail(0, L, depth, depth);
+    // ── a low name monument by the avenue (eye level for a passer-by; the big sign over the gate is for drivers) ──
+    {
+        const u = mid - 13, p = at(u, 2.3);
+        box(p.x, 0.32, p.z, 3.8, 0.64, 0.7, fr.rot, BRICK);
+        box(p.x, 0.68, p.z, 4.0, 0.1, 0.8, fr.rot, STONE);
+        box(p.x, 1.2, p.z, 3.4, 0.95, 0.32, fr.rot, STONE);
+        const q = { x: p.x + fr.nx * 0.17, z: p.z + fr.nz * 0.17 };
+        sign({ lines: S.college || ["BROOKLYN KOLLEGE OF KNOWLEDGE"], bg: "#5D1A1A", fg: ["#F3D98B", "#F5EBD0"], w: 1024, h: 256, radius: 6 }, q.x, 1.2, q.z, fr.rot, 3.1, 0.78);
+        col(p.x, p.z, 1.0, "wall"); const e1 = at(u - 1.5, 2.3), e2 = at(u + 1.5, 2.3); col(e1.x, e1.z, 0.6, "wall"); col(e2.x, e2.z, 0.6, "wall");
+        // (a bed of shrubs at its foot)
+        for (let k = -3; k <= 3; k++) { const b = at(u + k * 0.55, 3.0); box(b.x, 0.22, b.z, 0.5, 0.44 + hash(u + k, 3) * 0.14, 0.5, fr.rot + k, "#3F7A34"); }
+    }
+    // ── the plaza where the paths cross: paved round, a stone kerb, a flagpole ──
+    const cb = Math.max(18, Math.min(depth - 30, (8 + depth - 18) / 2)), pc = at(mid, cb);
+    {
+        const N = 20, R0 = 5.2, ring = [];
+        for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2; ring.push([pc.x + Math.cos(a) * R0, pc.z + Math.sin(a) * R0]); }
+        marks.push({ pts: ring, y: 0.038, color: "#CFC5B0" });
+        const ring2 = ring.map(([x, z]) => [pc.x + (x - pc.x) * 0.55, pc.z + (z - pc.z) * 0.55]);
+        marks.push({ pts: ring2, y: 0.04, color: "#B9AE98" });
+        cyl(pc.x, 0.2, pc.z, 0.9, 1.0, 0.4, 10, STONE);
+        cyl(pc.x, 4.6, pc.z, 0.06, 0.09, 8.4, 6, "#D9DCDF");
+        box(pc.x + fr.ux * 0.75, 8.1, pc.z + fr.uz * 0.75, 0.04, 0.95, 1.5, fr.rot + Math.PI / 2, "#7A1F23");
+        cyl(pc.x, 8.85, pc.z, 0.1, 0.1, 0.12, 8, "#D8B24A");
+        col(pc.x, pc.z, 1.0, "pole");
+    }
+    // a path between the two wings, through the plaza
+    quadOf(17, L - 17, depth * 0.45 - 1.2, depth * 0.45 + 1.2, "#D8CFBD", 0.0362);
+    // ── the central walk: trees in two rows, benches facing it, lamp posts ──
+    for (const b of [13, 21, cb + 11, cb + 19]) for (const sd of [-1, 1]) {
+        if (b > depth - 20) continue;
+        const p = at(mid + sd * 6.2, b);
+        place("treeRound", p.x, p.z, hash(b, sd) * 6.28, { Leaves: GREENS[Math.floor(hash(sd, b) * GREENS.length)] }, { scale: 1.05 + hash(b * 3, sd) * 0.25 });
+        col(p.x, p.z, 0.45, "tree");
+    }
+    for (const b of [17, cb + 15]) for (const sd of [-1, 1]) {
+        if (b > depth - 20) continue;
+        const p = at(mid + sd * 3.3, b), face = fr.rot + (sd < 0 ? Math.PI / 2 : -Math.PI / 2);
+        place("town_mw_bench", p.x, p.z, face);
+        col(p.x, p.z, 0.7, "bench");
+        (T.benches || (T.benches = [])).push({ x: p.x, z: p.z, rot: face });
+    }
+    for (const [b, sd] of [[9, 1], [cb - 8, -1], [cb + 8, 1], [cb + 22, -1]]) {
+        if (b > depth - 18) continue;
+        const p = at(mid + sd * 2.5, b), rot = fr.rot + (sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+        place("town_lamp", p.x, p.z, rot, null, { noShadow: true, scale: 0.75 });
+        col(p.x, p.z, 0.22, "pole");
+        const fx = Math.sin(rot), fz = Math.cos(rot);
+        T.lamps.push({ x: p.x + fx * 1.5, y: 4.65, z: p.z + fz * 1.5, gx: p.x + fx * 2.7, gz: p.z + fz * 2.7 });
+    }
 }
 function rectCol(col, x, z, fr, w, d) {
     // a building's footprint (w along its face, d deep), centred at (x, z), facing (fr.nx, fr.nz)

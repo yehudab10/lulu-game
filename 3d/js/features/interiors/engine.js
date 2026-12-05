@@ -20,7 +20,7 @@ import { store, saveSoon, shared, wallet, save3d } from "../../core/save.js";
 import { addCoins } from "../../core/driving.js";
 import { dissolve } from "../../core/transition.js";
 import { models, ensureModels, registerModels, findNodes } from "../../models.js";
-import { spawnPerson } from "../../core/people.js";
+import { spawnPerson, readableSkirt } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
 import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
@@ -575,7 +575,7 @@ export class Room {
      */
     person(id, key, spotName, opts = {}) {
         const s = typeof spotName === "string" ? (this.spots[spotName] || { x: 0, z: 0, ry: 0 }) : spotName;
-        const p = spawnPerson(key, { colors: opts.colors || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
+        const p = spawnPerson(key, { colors: readableSkirt(key, opts.colors || null, opts.name || id) || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
         p.obj.position.set(s.x, (opts.y || 0) + (s.y || 0), s.z);
         p.obj.rotation.y = s.ry || 0;
         this.set.add(p.obj);
@@ -813,7 +813,7 @@ export class Room {
         }
         // the controls hint (first visit, pad / keys): the bottom line for 8 s — app.js shows ctx.G.hint there
         // (a room that sets its own bottom hint — JFK's hall — keeps it: ours only goes on an empty line)
-        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch";
+        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch" && !this.mode;      // (ci/artpass2: not under a table game's strip)
         if (wantHint) { const h = this.hintHtml(); if (this.hintShown ? ctx.G.hint !== h && (!ctx.G.hint || ctx.G.hint === this.hintWas) : !ctx.G.hint) { ctx.G.hint = h; this.hintWas = h; this.hintShown = true; } else if (!this.hintShown) this.hintFirst = false; }
         else if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
         if (this.leaving) {

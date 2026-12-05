@@ -39,3 +39,32 @@ Re-measured, already green on main: `seasons` (decorated Lakewood 111.7k ≤ 115
 - `phoneui` "drives" — TEST 0465ede: the run can start on foot; the setup puts her in the car.
 - `qa9` "camera moved 16.5 m in one frame" (f1829, Lakewood, after leaving the bank in realestate's flow) — NOT reproduced
   (3/3 green locally). Left open: watch for it in the next full run.
+
+## Round 4 (handed to redsweep5, 14:20 UTC)
+Landed this round: 06145b1 (bakeBoxes(…, wall=false) → fadeOk, every baked furniture mesh fades for the room camera),
+1670814 (footbounds: a field tree at d 42.6 in the diagonal walk — TEST; qa14: the house walk-round can walk her out — TEST).
+- qa14 16 km lap knockout at s≈9630 (suite #3): lap CLEAN locally on current main (with highwaylook) — not reproduced.
+- earnplay "met nothing": passes locally on current main (met board/lost/shop/rider); CI's run (83003b3) had hops 0. Not reproduced.
+
+### friendsride — OPEN, reproduced
+- Batch `SMOKE3D_ONLY=homes,dialogui,friendsride,lapseam,pinroute`: failed 2 of 3 runs (the worker died before runs 4–5).
+  Both failures the same: "B: ✋ RIDE WITH shows beside A's car (timed out in footRun)" → label "" → the always-join step then
+  times out too. So the FIRST symptom is that B's ✋ spot never offers A's car — not the press/race at the join step.
+- The ✋ comes from `features/together/car.js` `spot.at()`: it needs, for a friend uid, `ctx.party.remoteCar(uid)` with
+  `rc.shown && !rc.foot`, the peer `p` present and NOT `p.x.rd || p.x.v`, `|rc.speed| ≤ CRAWL`, within 3.4 m of B's feet.
+  One of those is false in the batch. Next step: run the batch with the test's `diag()` output kept (it prints
+  "   diag: {a, b}" right after the RIDE WITH timeout — my grep filtered it out) and log, on B, `ctx.party.remoteCar(uid)`
+  (shown / foot / speed / x,z vs A's real car) + `ctx.party.peer(uid).x` each second. Suspects: A's car still crawling
+  (speed > CRAWL) after `drive(A…)`, A's peer carrying `x.rd` (a ride flag) left from an earlier step, or rc drawn at a
+  different spot than A's car (the test parks B next to A's REAL position from A's page, not where B draws it).
+  Alone (`SMOKE3D_ONLY=friendsride`) it passed earlier today; the batch's earlier tests (homes, dialogui) slow the page.
+
+### unstuck rest-area "flat" frame (suite #3: f5448, mean 214.5, sd 2.04, cam [-13.2,3.1,13738.4] look [0.31,-0.23,0.92])
+- Suite #2's same spot (f5376, mean 203.6): its picture (artifact shots of the unstuck job) shows Lulu clearly visible on an
+  empty snow-white stretch, pale winter sky, far hills in the sky's tone — a real look, not a camera in a wall. 68da70b made
+  the watchdog also sample her own pixel on foot; suite #3 still flagged it (sd 2.04) → at f5448 her pixel was ALSO near-white,
+  or she wasn't on screen. NOT re-run on current main (time ran out).
+- Coordinator's read: a GAME look bug — the coast / rest-area stretch's snow ground (lap metre ≈ 13.7 k) is a bare white
+  sheet; highwaylook's ground detail (drifts, slush, stubble) only covers lap metres 0–11300. Fix there: extend
+  `features/highwaylook/` ground detail to the coast's snow cover (shader only, 0 draws), then re-run
+  `SMOKE3D_ONLY=unstuck` (the "ramp + rest area" segment; the CI picture lands in smoke-shots/flat-ramp_rest_area-f*.png).

@@ -1509,6 +1509,18 @@ a sunk field with a fine border ring, an embossed star, a milled edge, a glint b
 phased by where it stands). `coinPose(c, time, base, phase)` is the one pose: a slow spin + bob, 0.7× on foot (eased),
 and a 0.3 s POP when taken (swell, jump, whirl, gone — `c._tk`). Positions, values, the magnet: unchanged.
 
+**Midwood's campus (ci/worldlook3, `landmarks.js › dressCampus`):** Brooklyn Kollege of Knowledge's gate piers carry a
+limestone plinth, a string course, a lantern and a carved name plaque each at eye level; the wall a stone coping + an iron
+railing; a low name monument by the avenue; a paved round plaza with a flagpole where the paths cross; a path between
+the two wings; trees, benches (`T.benches`) and lamp posts (`T.lamps`) along the central walk. All merged into the town's
+clusters (0 draw calls, ≈ 4k triangles over the whole block); no `R()` (variation is a position hash: the seeded stream is
+untouched). Test `collegelook` (pictures `worldlook3-{before,after}-college-*`).
+
+**Porch frames at the lens (ci/worldlook3, `core/seethrough.js › FRAME_FLAG`):** a Midwood house's porch columns + rail (the
+model's `Trim`, only for `town_mw_house` / `town_mw_rowhouse` — `seeFlag(name, key)`) and its porch roof (the `Roof`
+vertices below 4.2 m, `kit.js`) thin out right at the lens — gone by 3.25 m, thinning from 5.6 m (`SEE_NEAR.frame`), never
+along the line-of-sight tube. A dark trim colour made them a black post-and-beam filling a corner of the screen on E 8th St.
+
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
 (Midwood @ 3600, Lakewood @ 7600, every 8 km), `routeAt(k)` → the k-th stop `{town, s}`, `routeFrom(s)`. The planner
