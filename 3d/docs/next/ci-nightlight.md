@@ -1,3 +1,2 @@
 # ci/nightlight — Left
-1. Landed 2026-12-05: night light, rooms (key + vignette + backdrop + fill), golden hour + blue hour. Nothing half-done.
-2. If wanted: lamp reflections on the wet road after rain (atmos/lights.js pools × S.wet — cheap); the lanes' walls are painted near-black (features/lanes, its owner).
+Nothing. Landed 2026-12-05: night light, rooms, golden + blue hour, the lanes' walls. Wet-road lamp streaks were tried (a pools-mesh kind, 0 draws) and dropped: not clearly better in a picture.
