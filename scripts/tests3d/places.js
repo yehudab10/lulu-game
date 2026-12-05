@@ -161,6 +161,7 @@ module.exports = {
         const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
         if (opts.length) {
           const idx = pickRe ? opts.findIndex(o => pickRe.test(o)) : 0;
+          if (idx < 0 && pickRe) console.log("   DIAG no option matches — a blind ✕ on the first; options:", JSON.stringify(opts));
           if (idx >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${idx}].click()`); await t.frames(3); continue; }
         }
         await t.tap(0);
@@ -225,7 +226,9 @@ module.exports = {
       await t.until(`__lulu3d.state === "lawCourt"`, "to court", 30000);
       t.check("court is held in Midwood's courthouse (the town stays)", await g(`ctx.town.active && ctx.town.id === "midwood"`));
       // (a plain defense — never the bribe or the plea deal, which cost coins even when it ends dismissed)
-      if (!await talk(`__lulu3d.state === "footRun"`, "the trial → dismissed → out", /^(?!.*(💰|Plea|plea|[Bb]ribe|costs)).*/)) return;
+      // (the old pattern excluded /Plea/ — which also matches the free "Plead & cry" / "Plead insanity": when the three drawn options were
+      //  [bribe, Plea bargain, a "Plead …"] nothing matched, talk() fell back to ✕ on the FIRST option and sometimes bought the 45-coin bribe)
+      if (!await talk(`__lulu3d.state === "footRun"`, "the trial → dismissed → out", /^(?!.*(💰|Plea bargain|\$\d|costs)).*/)) return;
       await out("court", "midwood", true, "dismissed");
       const v = (await evs(`/^law:verdict/`)).slice(-1)[0] || "";
       const wl = await t.L(`window.__wl`);
