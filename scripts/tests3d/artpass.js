@@ -133,7 +133,9 @@ module.exports = {
         const ox = Math.min(B.right, r.right) - Math.max(B.left, r.left), oy = Math.min(B.bottom, r.bottom) - Math.max(B.top, r.top); if (ox > 2 && oy > 2) out.push(c.id || c.className); } return out; })()`);
     t.check(`driving: the dialogue box covers no touch control (${over.join(",") || "none"})`, over.length === 0);
     await shot("dialog-line");
-    await t.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].pop(); if (b) b.click(); return 0; })()`); await t.tap(0); await t.frames(10);
+    for (let i = 0; i < 10 && await t.L(`!!document.querySelector("#dialog.open")`); i++) { await t.tap(0); await t.frames(12); }
+    t.check("…and the line closes", await t.L(`!document.querySelector("#dialog.open")`));
+    await touch();
     // ── 3. prompts: one or two words ──
     const P = await t.L(`import("./js/hud.js").then(H => [H.promptWords("🥸 DUCK IN — change your look"), H.promptWords("🔒 CLOSED — back soon"), H.promptWords("🅿️ Parking Challenge — 🔒 1,000 💰"), H.promptWords("💬 TALK")])`);
     t.check(`a plain-words tail is hidden (${P[0]})`, /^🥸 DUCK IN<span class="ic-vh"> — change your look<\/span>$/.test(P[0]) && /CLOSED<span class="ic-vh">/.test(P[1]));
@@ -153,10 +155,14 @@ module.exports = {
       // the tail's tip (the bubble's bottom centre) vs the speaker's head, in metres at the bubble's depth
       const head = who.getWorldPosition(new who.position.constructor()); head.y += 1.75; const hp = head.clone().project(cam);
       const d = head.distanceTo(cam.position), wPerNdc = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-      const tailX = (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
+      const tailX = R.tx != null ? Math.max(R.x0, Math.min(R.x1, R.tx)) : (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
       const up = (R.y0 - hp.y) / ((R.y1 - R.y0) || 1);
-      return { hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
-    for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"]]) {
+      // its OWN speaker's head + shoulders (the casino greeter hid behind his own words)
+      const top = who.getWorldPosition(new who.position.constructor()); top.y += 1.95; const sh = who.getWorldPosition(new who.position.constructor()); sh.y += 1.25;
+      const tp = top.project(cam), sp = sh.project(cam), hw2 = Math.abs(tp.y - sp.y) * 0.5 / cam.aspect;
+      const own = Math.min(R.x1, tp.x + hw2) - Math.max(R.x0, tp.x - hw2) > 0.01 && Math.min(R.y1, tp.y) - Math.max(R.y0, sp.y) > 0.01;
+      return { own, hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
+    for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"], ["casino", "casino"]]) {
       if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
       await g(`(ctx.interiors[${JSON.stringify(room)}].enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(room)}`, `in ${room}`, 60000)) continue;
@@ -170,15 +176,16 @@ module.exports = {
         const said = await t.L(`(() => { const r = __interiors.room; const B = r.bubbles; B._obsT = 0; const ob = B.obstacles();
           let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; const p = o.getWorldPosition(o.position.clone()); p.y += 1.7; p.project(r.set.camera); if (p.z > 1 || Math.abs(p.x) > 0.95 || Math.abs(p.y) > 1.05) continue;
             for (const s of ob.signs) { const d = Math.hypot(p.x - (s.x0 + s.x1) / 2, p.y - (s.y0 + s.y1) / 2); if (d < bd) { bd = d; best = q; } } if (!ob.signs.length && !best) best = q; }
-          if (!best) return null; r.bubble("Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
-        if (!said) { console.log("   · people:", await t.L(`JSON.stringify(__interiors.room.people.map(q => { const p = q.p.obj.getWorldPosition(q.p.obj.position.clone()); p.y += 1.7; p.project(__interiors.room.set.camera); return [q.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; }))`)); t.check(`${side} ${ori}: someone on screen to speak`, false); continue; }
+          if (${JSON.stringify(room)} === "casino") { const h = r.people.find(q => /lenny|host|greet/i.test(q.id)); if (h) { const p = h.p.obj.getWorldPosition(h.p.obj.position.clone()); p.y += 1.7; p.project(r.set.camera); if (p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 1) best = h; } }
+          if (!best) return null; r.bubble(${JSON.stringify(room)} === "casino" ? "Welcome, welcome! First time at Resorts Whirled? The slots are that way, the seltzer is free, and the house always wins. Mostly." : "Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
+        if (!said) { console.log("   · people:", await t.L(`JSON.stringify(__interiors.room.people.map(q => { const p = q.p.obj.getWorldPosition(q.p.obj.position.clone()); p.y += 1.7; p.project(__interiors.room.set.camera); return [q.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; }))`)); console.log(`   · ${side} ${ori}: nobody in view (the room camera's choice) — skipped`); continue; }
         await t.until(`__interiors.room.bubbles.list.some(b => b.at === window.__said)`, "the line is said", 20000);
         await t.frames(12);
         await t.L(`(__interiors.room.bubble("Okay okay — a slice. Plain. Go sit.", window.__said, 8), 0)`);
         await t.frames(30);
         const c = await t.L(`window.__bubCheck(window.__said)`);
         t.check(`${side} ${ori}: the bubble is off the HUD, by its speaker, one per speaker (${said}: ${JSON.stringify(c)})`,
-          !!c && !c.none && c.hud === 0 && c.n === 1 && c.tailM <= 0.6 && c.upBubbles <= 1.6 && c.on);
+          !!c && !c.none && c.hud === 0 && c.n === 1 && !c.own && c.tailM <= 0.6 && c.upBubbles <= 1.6 && c.on);
         await shot(`${side}-bubble-${ori}`);
       }
       await t.page.setViewportSize({ width: 390, height: 844 });

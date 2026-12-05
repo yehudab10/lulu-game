@@ -161,13 +161,15 @@ export class Bubbles {
         if (st.hide) { for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15); return; }    // (a noise / a gesture alone: no bubble)
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
-        const W = 640, fs = st.manner === "whisper" ? 38 : st.manner === "yell" ? 52 : 44;
+        // (a long line gets a wider bubble — ≤ ~3 lines instead of 4–5 stacked over the speaker; ci/artpass)
+        const cam0 = this.set.camera, W = String(text).length > 80 && cam0 && cam0.aspect < 1 ? 860 : 640, fs = st.manner === "whisper" ? 38 : st.manner === "yell" ? 52 : 44;
         const font = `${st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? "700" : "700"} ${fs}px Fredoka, "Arial Rounded MT Bold", ui-rounded, Arial, sans-serif`;
         const c = document.createElement("canvas");
         c.width = W;
         const g = c.getContext("2d");
         const body = text;
-        const paint = () => {
+        // (tf: where the tail sits across the canvas, 0…1 — 0.5 = the middle; layout() moves it toward the speaker)
+        const paint = (tf = 0.5) => {
         text = body;
         g.font = font;
         // (a long line wraps — squeezed onto one line it came out as a thin unreadable strip across a phone)
@@ -185,7 +187,8 @@ export class Bubbles {
         const x0 = (W - tw) / 2;
         g.fillStyle = "rgba(0,0,0,0.18)"; roundRect(g, x0 + 4, 8, tw, H - 4, 30); g.fill();
         g.fillStyle = bg; roundRect(g, x0, 2, tw, H - 6, 30); g.fill();
-        g.beginPath(); g.moveTo(W / 2 - 18, H - 6); g.lineTo(W / 2 + 4, H + 22); g.lineTo(W / 2 + 18, H - 6); g.closePath(); g.fill();
+        const want = W * tf, tx = Math.max(x0 + 36, Math.min(x0 + tw - 36, want)), tip = tx + Math.max(-26, Math.min(26, want - tx)) + 4;
+        g.beginPath(); g.moveTo(tx - 18, H - 6); g.lineTo(tip, H + 22); g.lineTo(tx + 18, H - 6); g.closePath(); g.fill();
         if (st.manner === "whisper") { g.save(); g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeStyle = "rgba(43,27,46,.45)"; roundRect(g, x0 + 7, 9, tw - 14, H - 20, 24); g.stroke(); g.restore(); }
         // (the on-foot bubble's look: a thin ink edge round the white, the same soft drop)
         g.save(); g.lineWidth = 3; g.strokeStyle = "rgba(43,27,46,.16)"; roundRect(g, x0 + 1.5, 3.5, tw - 3, H - 9, 29); g.stroke(); g.restore();
@@ -198,11 +201,12 @@ export class Bubbles {
         tex.colorSpace = THREE.SRGBColorSpace;
         const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false });
         const sp = new THREE.Sprite(mat);
-        const sw = 2.6 * size;
+        const sw = 2.6 * size * W / 640;
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80) };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80), tailF: 0.5 };
+        b.repaint = tf => { paint(tf); tex.needsUpdate = true; b.tailF = tf; };
         this.list.push(b);
         if (!fontsReady) fontWaiters.add(() => {
             if (!this.list.includes(b)) return;
@@ -357,18 +361,23 @@ export class Bubbles {
             const owner = h => h === own || (own && own.parent === h) || (own && h.parent === own);
             // what it must keep off, by how much it matters: the HUD never (it's read every second), an older bubble, someone
             // else's face, then a sign — a sign LOSES to a bubble that stays by its speaker (the coordinator's rule)
-            const groups = [[hudCorners(), 30], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
+            // (ci/artpass: and never on its OWN speaker — head + shoulders — or he hides behind his own words: weight 20)
+            const mine = ob.heads.filter(h => owner(h.o)).map(h => ({ x0: h.x0 - (h.x1 - h.x0) * 0.4, x1: h.x1 + (h.x1 - h.x0) * 0.4, y0: h.y0 - (h.y1 - h.y0) * 0.9, y1: h.y1 - (h.y1 - h.y0) * 0.25 }));
+            const groups = [[hudCorners(), 30], [mine, 8], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
-            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH); } return c; };
+            const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); } return c; };      // (any HUD overlap at all: out)
             // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
             let best = { dx: 0, dy: 0, cost: cost(cx, cy) };
             if (best.cost > 0.05) {
-                for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of [0, -0.5, 0.5, -1, 1]) {
+                // (beside him when there's no room above: a full bubble-width over, the tail still at his shoulder)
+                const side = mine.length ? (halfW + (mine[0].x1 - mine[0].x0) / 2) / Math.max(1e-6, mx) : 0;
+                const fxs = side ? [0, -0.5, 0.5, -1, 1, -side, side] : [0, -0.5, 0.5, -1, 1];
+                for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of fxs) {
                     const dx = fx * mx, dy = fy * halfH * 2, ax = cx + dx, ay = cy + dy;
                     if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) continue;
-                    const c = cost(ax, ay) + Math.abs(fx) * 0.25 + Math.abs(fy) * 0.3;
+                    const c = cost(ax, ay) + Math.min(1, Math.abs(fx)) * 0.25 + (Math.abs(fx) > 1 ? 2 : 0) + Math.abs(fy) * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };
                 }
             }
@@ -380,6 +389,16 @@ export class Bubbles {
         if (Math.abs(b.nx) > 1e-4 || Math.abs(b.ny) > 1e-4) { P.addScaledVector(SC, b.nx * hw); P.addScaledVector(UP, b.ny * hh); }
         const fx = cx + b.nx, fy = cy + b.ny;
         b.rect = { x0: fx - halfW, x1: fx + halfW, y0: fy - halfH, y1: fy + halfH };
+        // (the tail points at its speaker: a bubble kept on screen / off the HUD sits beside him — its tail slides along its
+        //  bottom edge toward him, repainted at most 4× a second; ci/artpass, the casino greeter at the screen's edge)
+        if (b.repaint && !b.at.isVector3 && b.at.getWorldPosition) {
+            b.at.getWorldPosition(TMP); TMP.y += 1.75; TMP.project(cam);
+            const off = Math.max(-1, Math.min(1, (TMP.x - fx) / Math.max(1e-6, halfW)));
+            const tf = 0.5 + off * 0.5 * (b.fill || 1);
+            b.tailT = (b.tailT || 0) - dt;
+            if (Math.abs(tf - b.tailF) > 0.04 && b.tailT <= 0) { b.tailT = 0.25; b.repaint(tf); }
+            b.rect.tx = fx + (b.tailF - 0.5) * 2 * halfW / (b.fill || 1);
+        }
     }
     update(dt) {
         for (let i = this.list.length - 1; i >= 0; i--) {
