@@ -5,7 +5,15 @@ wall, the hospital, city hall, the bank, the school hallway. Helper: `3d/js/feat
 (ARCHITECTURE › Sets › Set dressing). Pictures: `3d/docs/qa/roomdress-<room>-{before,after}-*-2026-12-05.png`.
 
 Draw calls on MEDIUM, as she walks in (before → after): precinct 86 → 101 · courthouse 60 → 72 · hospital 103 → 113 ·
-city hall 74 → 80 · bank 65 → 73 · school 62 → 67. Budgets are in `scripts/tests3d/roomdress.js` › BUDGET.
+city hall 74 → 80 · bank 65 → 73 · school 62 → 67. The test checks the dressing's own cost (`scripts/tests3d/roomdress.js` › BUDGET: its draws + triangles).
+
+## Found (not from this branch) — worth a look
+- **Rooms get ~2× the draw calls after a few visits in one session** (same triangles): on clean main, the bank is 65 calls
+  on a first visit and 147 when walked into again after the courthouse, the precinct and the hospital (MEDIUM, quality set,
+  no demotion). Players walk into many rooms in one session, so this is a real phone cost. Repro: `SMOKE3D_ONLY=roomdress
+  ROOMDRESS_ROOMS=courthouse,bank,police,hospital,bank` and read the "roomdress perf" lines.
+- **LOW draws MORE calls than MEDIUM in every room** (fresh visits): bank 65 vs 147, school 62 vs 112, hospital 103 vs 147,
+  city hall 74 vs 160 — the opposite of what LOW is for.
 
 ## Left
 - The bar (The Thirsty Scholar) was already well dressed — left as it is.
