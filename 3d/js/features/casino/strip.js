@@ -22,6 +22,7 @@ css("casino-strip", `
 #screenCard.cz-strip .menu .btn.cz-sq { min-width: 44px; padding: 6px 10px; font-size: 20px; }
 #screenCard.cz-strip .menu .btn.cz-go { min-width: 110px; font-size: 17px; letter-spacing: .04em; }
 #screenCard.cz-strip .menu .btn:active { transform: scale(.94); }
+#screenCard.cz-strip .menu .btn.off { opacity: .45; }
 @media (max-height: 460px) { #screenCard.cz-strip { padding: 4px 8px; gap: 6px; } .cz-pill { font-size: 14px; padding: 3px 8px 3px 4px; } .cz-pill svg { width: 18px; height: 18px; }
   #screenCard.cz-strip .menu .btn { min-height: 36px; padding: 4px 11px; font-size: 14px; } #screenCard.cz-strip .menu .btn.cz-go { min-width: 92px; } }
 body.tv #screenCard.cz-strip .menu .btn { font-size: 22px; min-height: 56px; } body.tv .cz-pill { font-size: 22px; }
