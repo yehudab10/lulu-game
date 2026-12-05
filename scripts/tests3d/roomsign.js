@@ -59,6 +59,26 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 844 });
     });
 
+    // ── on foot: the GOAL on the objective line, the controls hint the first walk only (6 s), no permanent bottom stack ──
+    await step("foot", async () => {
+      const goal = () => t.L(`(() => { const e = document.querySelector(".foot-goal"); if (!e) return null; const r = e.getBoundingClientRect(); return { text: e.textContent.trim(), svg: e.querySelectorAll("svg").length, shown: e.offsetParent !== null && r.width > 4 }; })()`);
+      for (const visit of [1, 2]) {
+        await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`);
+        if (!await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, `on foot (${visit})`, 30000)) return;
+        await t.frames(10);
+        const gl = await goal(), h = await hint();
+        t.check(`walk ${visit}: "Find a car to borrow" is on the objective line, with a drawn car (${gl && gl.text})`, !!gl && gl.shown && /Find a car/.test(gl.text) && gl.svg === 1 && !EMOJI.test(gl.text), JSON.stringify(gl));
+        t.check(`walk ${visit}: …not in the controls hint ("${h}")`, !/Find a car/.test(h));
+        if (visit === 1) t.check(`walk 1: the controls hint at the bottom, the first time ("${h}")`, /interact/.test(h) && /run/.test(h), h);
+        else t.check(`walk 2: no controls hint the second time ("${h}")`, !/interact/.test(h), h);
+        await t.shot(`roomsign-foot-${visit}`);
+        await t.frames(30 * 7);
+        t.check(`walk ${visit}: after a few seconds the bottom holds no hint line`, !(await hint()), await hint());
+        await g(`(L3.setState("playing"), true)`); await t.frames(10);
+        if (visit === 1) t.check("back in the car: the goal chip is gone", !(await goal()));
+      }
+    });
+
     const ROOMS = [
       ["bar", "The Thirsty Scholar", `(ctx.interiors.bar.enter(${back}), true)`],
       ["shopsPizza", "", `(ctx.interiors.shopsPizza.enter(${back}), true)`],
