@@ -419,7 +419,8 @@ export class Atlas {
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 8;
-        const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, alphaTest: 0.4, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.12 });
+        // (a sign board right at the lens thins out — core/seethrough.js › SEE_NEAR; never along the line: ci/worldlook2)
+        const mat = seeThrough(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, alphaTest: 0.4, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.12 }), { near: true });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.receiveShadow = true;
         mesh.matrixAutoUpdate = false;
