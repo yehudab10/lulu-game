@@ -156,7 +156,18 @@ module.exports = {
             // (a collider far out on the cross road (≥ 60 m off the highway) maps to the highway's frame with the road's curvature in it — the Welcome sign's
             //  r 2.9 collider lands at u 165.4 or 166.3 or 167.0 depending on which exit / bend, while the cross road's lanes are drawn straight at u 172.2: right on
             //  the edge, red on some exits, green on others. Those props are checked exactly, in the layout's own (u, d), by the props loop above.)
-            if (Math.abs(n.d) > 60) continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
+            if (Math.abs(n.d) > 60) {
+              // exact, in true world space: the collider's circle against the PAVED width of each cross road (its centre-line is built along the
+              // highway's frame, so measure from road.point() samples, not from the collider's mapped (u, d))
+              cols++;
+              for (const r of L.roads) {
+                let hw = 0; for (let a = 0; a < 15; a += 0.25) { if (W.offLanes(E + r.u - a, (r.d0 + r.d1) / 2, 0.1, 0.1)) break; hw = a; }
+                let best = 1e9; for (let d = r.d0; d <= r.d1; d += 1) { const q = c.world.highway.point(E + r.u, d, {}); best = Math.min(best, Math.hypot(q.x - co.x, q.z - co.z)); }
+                if (best - hw - co.r < 0.05) bad.push(co.kind + "@world:" + best.toFixed(1) + "m from the cross road, paved half-width " + hw + ", r " + co.r);
+              }
+              continue;
+            }
+            cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
           return { signs, cols, bad }; })`);
       t.check("no sign, prop, rail or collider overlaps the interchange's lanes (decel / ramps / gores / cross roads / on-ramp / accel)", !scan.bad.length && scan.cols > 20, JSON.stringify(scan).slice(0, 400));
       t.check("the exit-number tab rides on the advance signs", await g(`ctx.world.signs.some(s => s.tab === "EXIT 91")`));
