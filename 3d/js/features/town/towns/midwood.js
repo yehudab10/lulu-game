@@ -255,7 +255,7 @@ export default {
     models: [
         "town_mw_house", "town_mw_rowhouse", "town_mw_apts", "town_mw_store", "town_mw_bakery", "town_pizza", "town_mw_carbase", "town_mw_shul",
         "town_yeshiva", "town_mw_library", "town_mw_hall", "town_mw_station", "town_mw_train", "town_mw_bench", "town_mw_pigeon", "town_mw_barricade",
-        "town_mw_sedan_lod", "town_mw_sedan_near", "town_mw_sweeper", "town_minivan", "town_minivan_lod", "town_minivan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard",
+        "town_mw_sedan_lod", "town_mw_sweeper", "town_minivan", "town_minivan_lod", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard",
         "foot_bus", "treeRound", "treePine", "sedan", "cop", "town_ebike",
         "town_mw_driver", "town_mw_bubby", "town_brooklyn", "town_local", "town_mom", "town_agent", "npcMan", "npcWoman", "npcKid",
     ],
