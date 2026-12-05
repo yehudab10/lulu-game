@@ -3,6 +3,7 @@
 //     few seconds (unless its bar is still counting); the UNDER ARREST header is one line, clear of the SKIP chip's corner;
 //     a law bubble never sits on the plaque
 //   • the centre banner (HOME FOR DINNER…) is a solid card — nothing reads through it
+//   • the Jobs log (📒 › Side Jobs) is tiles: a drawn badge per job + numbers, no sentences
 //   • the casino: every slot cabinet has a drawn attract screen (one merged mesh, 12 screens), the walls are papered (a
 //     texture, not flat paint), and seated at Faigy's Hold'em table on an upright phone the camera stays inside the room
 //     (it was outside the front wall: a black screen) with the felt in the middle of the screen; the control strip keeps
@@ -45,13 +46,19 @@ module.exports = {
       const out = { h: r.height, right: r.right, txt: e.textContent, ic: e.querySelectorAll("svg").length };
       U.header(""); U.caption(""); return out;
     })`);
-    t.check(`UNDER ARREST: one line + its small line (${Math.round(head.h)} px tall), clear of the SKIP corner (right edge ${Math.round(head.right)} ≤ 260), sirens drawn (${head.ic})`,
-      head.h < 64 && head.right <= 260 && head.ic >= 1 && /ASSAULT|BRIBERY/.test(head.txt), JSON.stringify(head));
+    t.check(`UNDER ARREST: one line + its small line (${Math.round(head.h)} px tall), clear of the SKIP corner (right edge ${Math.round(head.right)} ≤ 232), the charges wrap — never cut, sirens drawn (${head.ic})`,
+      head.h < 96 && head.right <= 232 && head.ic >= 1 && /ASSAULT|BRIBERY/.test(head.txt), JSON.stringify(head));
     // ── the centre banner is a solid card ──
     const ban = await t.L(`import("./js/hud.js").then(H => { H.banner("<b>HOME FOR DINNER!</b>", 3000, { prio: 3 }); return new Promise(r => setTimeout(() => {
       const e = document.getElementById("banner"); const cs = getComputedStyle(e); r({ bg: cs.backgroundColor, vis: !e.classList.contains("hidden") }); }, 50)); })`);
     t.check(`the centre banner is a solid card (${ban.bg})`, /^rgb\(/.test(ban.bg), JSON.stringify(ban));
 
+    // ── the Jobs log: tiles + numbers, not a wall of words ──
+    const log = await t.L(`import("./js/features/hustle/log.js").then(M => { M.openLog("pause"); const c = document.querySelector("#screenCard .hs-log");
+      const out = c ? { tiles: c.querySelectorAll(".job").length, badges: c.querySelectorAll(".job .hl-b svg").length, words: /best review|Nothing yet|glowing marker/.test(c.textContent) } : null;
+      import("./js/hud.js").then(H => H.hideScreen()); return out; })`);
+    t.check(`the Jobs log is tiles with drawn badges (${log && log.tiles} jobs, ${log && log.badges} badges), no sentences`, !!log && log.tiles >= 3 && log.badges === log.tiles && !log.words, JSON.stringify(log));
+    await t.frames(4);
     // ── the casino ──
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
