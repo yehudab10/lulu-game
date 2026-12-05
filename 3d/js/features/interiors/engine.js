@@ -798,7 +798,7 @@ export class Room {
         }
         // the controls hint (first visit, pad / keys): the bottom line for 8 s — app.js shows ctx.G.hint there
         // (a room that sets its own bottom hint — JFK's hall — keeps it: ours only goes on an empty line)
-        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch";
+        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch" && !this.mode;      // (ci/artpass2: not under a table game's strip)
         if (wantHint) { const h = this.hintHtml(); if (this.hintShown ? ctx.G.hint !== h && (!ctx.G.hint || ctx.G.hint === this.hintWas) : !ctx.G.hint) { ctx.G.hint = h; this.hintWas = h; this.hintShown = true; } else if (!this.hintShown) this.hintFirst = false; }
         else if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
         if (this.leaving) {

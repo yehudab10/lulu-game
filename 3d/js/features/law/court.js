@@ -150,11 +150,18 @@ function shotFor(p) {
     if (p === "guest" && C.guest) { const g = C.guest.obj.position; C.shot.set(V(g.x + 1.0, 1.55, g.z - 2.6), V(g.x, 1.05, g.z), 42); return; }
     C.shot.set(V(...s[0]), V(...s[1]), s[2]);
 }
+/** (ci/artpass2) the Person behind a speaker id — the dialogue box draws THEIR face, never a guess at the nearest head. */
+function whoObj(p) {
+    if (!C) return null;
+    const m = { judge: C.judge, prosecutor: C.prosecutor, bailiff: C.bailiff, clerk: C.clerk, lulu: C.me, guest: C.guest, lawyer: C.lawyer, abba: C.lawyer };
+    const o = m[p] || (C.witness && C.witness.p === p ? C.witness : null) || (st && st.voice && p === st.voice.speaker ? C.lawyer : null);
+    return o && (o.obj || o.isObject3D) ? o : null;
+}
 async function say(f, p, text, opts = {}) {
     st.speaker = p;
     shotFor(p);
     const name = opts.name || (SPEAKERS[p] ? SPEAKERS[p].name : p.toUpperCase());
-    await line(f, SPEAKERS[p] ? p : "lawyer", text, { name, emoji: opts.emoji });
+    await line(f, SPEAKERS[p] ? p : "lawyer", text, { name, emoji: opts.emoji, person: whoObj(p) });
     st.speaker = null;
 }
 
@@ -284,7 +291,7 @@ async function trial(f, data) {
     // (a question nobody answered — closed, or covered by another line — is a plain defence: never the bribe or the plea
     //  deal, which cost coins; "a dismissal costs nothing" — CI caught a covered question picking a 45-coin bribe)
     const free = opts.findIndex(o => !o.bribe && !o.plea);
-    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels, { fallback: Math.max(0, free) });
+    const pickI = await ask(f, "judge", `And how do you plead, Ms. Bruck? (💰 ${wallet.coins.toLocaleString()} coins)`, labels, { fallback: Math.max(0, free), person: whoObj("judge") });
     st.speaker = null;
     const opt = Object.assign({}, opts[pickI], opts[pickI].bribe ? { cost: bribeCost } : {});
     X.blip("lulu");

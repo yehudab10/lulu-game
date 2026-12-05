@@ -31,6 +31,7 @@ import { addCoins } from "../../core/driving.js";
 import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import "./together.js";            // 👯 Ima's list with friends (a 👯 › Missions invitation)
 
 const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0 });
@@ -295,7 +296,10 @@ function homeTick(dt) {
     emit("stat", { id: "dayDone", n: 1 });
     if (!ctx.skipping && A.sfxFanfare) A.sfxFanfare();
     const said = pick(["My errand girl! Wash your hands, dinner's ready! 🍲", "Everything?! Who ARE you? Sit, eat!", "Bubbe called — she LOVED it. Now EAT."]);
-    const banner = `🏠 <b>HOME FOR DINNER!</b><small>Ima: “${said}”${pay ? ` · +${pay} 💰` : ""}</small>${good ? `<small>🌟 A good day — no wrecks, no tickets: +${good}</small>` : ""}`;
+    // (ci/artpass2: a card that SHOWS it — Ima's line, then what it paid as drawn chips; the good-day words stay as hidden text)
+    const chips = (pay ? `<span class="dn-c">${icon("coin")}<b>+${pay}</b></span>` : "") +
+        (good ? `<span class="dn-c good">${icon("star")}<b>+${good}</b><span class="sr-only"> A good day — no wrecks, no tickets</span></span>` : "");
+    const banner = `<span class="dn-card">${icon("home", { size: 30 })}<b>HOME FOR DINNER!</b><small>Ima: “${said}”</small>${chips ? `<span class="dn-chips">${chips}</span>` : ""}</span>`;
     // the day's ending: park, walk up to the porch, the title (world's beat) — or just the banner without it
     // (with friends: just the banner — the beat ends in a fresh solo run at home, and the group stays together)
     if (S.group || !(ctx.places.home.comeHome && ctx.places.home.comeHome({ line: banner }))) H.banner(banner, 3400, { prio: 2 });
@@ -303,6 +307,19 @@ function homeTick(dt) {
     S.active = false;
     clearChip(); hideBeacon();
 }
+
+css("day-dinner", `
+#banner .dn-card { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#banner .dn-card > .ic { width: 34px; height: 34px; margin-bottom: 2px; }
+#banner .dn-card small { opacity: .85; max-width: 30ch; }
+#banner .dn-chips { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+#banner .dn-c { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px 3px 6px; border-radius: 999px; background: #FFF3C4; color: #5C4300;
+  font-size: 17px; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); animation: dnChip .32s cubic-bezier(.2,.8,.2,1) both; }
+#banner .dn-c.good { background: #FFE1EE; color: #AD1457; animation-delay: .18s; }
+#banner .dn-c .ic { width: 22px; height: 22px; }
+@keyframes dnChip { from { transform: translateY(6px) scale(.8); opacity: 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+`);
 
 hook("hud", dt => {
     if (!S.active) { if (S.chip) clearChip(); if (S.beacon && S.beacon.visible) hideBeacon(); return; }
