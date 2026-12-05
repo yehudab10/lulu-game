@@ -55,6 +55,17 @@ module.exports = {
     const miss = await t.L(`import("./js/core/icons.js").then(m => [...m.MISSES].map(([e, n]) => e + "×" + n).join(" "))`);
     console.log("    (emoji on screen with no drawing yet: " + (miss || "none") + ")");
 
+    // motion: a lost heart breaks then settles empty; coins count up to the new number and the pill bumps
+    await g(`(ctx.G.hearts = Math.max(1, (ctx.G.maxHearts || 3) - 1), L3.H.setHearts(ctx.G.hearts, ctx.G.maxHearts || 3), true)`);
+    await t.frames(2);
+    const hb = await t.L(`document.querySelectorAll("#hearts .hrt.breaking").length`);
+    await t.L(`new Promise(r => setTimeout(r, 700))`);
+    const ha = await t.L(`({ br: document.querySelectorAll("#hearts .hrt.breaking").length, empty: document.querySelectorAll("#hearts .hrt.empty").length, text: document.getElementById("hearts").textContent })`);
+    t.check("💔 a lost heart breaks, then settles to an empty slot", hb === 1 && ha.br === 0 && ha.empty === 1 && /❤️🤍$/.test(ha.text), JSON.stringify({ hb, ha }));
+    await g(`(ctx.G.hearts = ctx.G.maxHearts || 3, L3.H.setHearts(ctx.G.hearts, ctx.G.maxHearts || 3), true)`);
+    const cc = await t.L(`(() => { const c = document.getElementById("coins"), v0 = +c.textContent; window.__lulu3d.addCoins(200, "test");
+      return new Promise(r => setTimeout(() => { const mid = +c.textContent, bump = c.parentElement.classList.contains("bump"); setTimeout(() => r({ v0, mid, end: +c.textContent, bump }), 600); }, 120)); })()`);
+    t.check("🟡 coins count up to the new number (and the pill bumps)", cc.mid > cc.v0 && cc.mid < cc.v0 + 200 && cc.end === cc.v0 + 200 && cc.bump, JSON.stringify(cc));
     // cheap on phones: a steady HUD doesn't keep re-swapping its emoji (features that rewrite the same text each frame
     // would make the watcher rebuild icons every frame)
     const sw0 = await t.L(`import("./js/core/icons.js").then(m => m.STATS.swaps)`);
