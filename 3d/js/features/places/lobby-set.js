@@ -217,7 +217,7 @@ export function dressLobby(rt) {
 
 /** The walk-through arch (see dressLobby). Room metres: centred on the ✋ spot (4.8, 2.0) — she stands IN it —, the opening along x. */
 function detectorArch(D, rt, low) {
-    const cx = 4.8, cz = 2.0, half = 0.52, H = 2.15, pd = 0.3, pw = 0.11;
+    const cx = 4.8, cz = 2.0, half = 0.6, H = 2.15, pd = 0.3, pw = 0.11;       // (the opening 0.86 m, as wide as the old detector's)
     // 1 · cut the old detector out of the set (CLMetal triangles in its box; its two lamps)
     try {
         const box = { x0: 4.1, x1: 5.5, y0: -0.05, y1: 2.5, z0: 2.55, z1: 3.25 };
