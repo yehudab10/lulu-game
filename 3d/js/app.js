@@ -22,6 +22,8 @@ import { applyTvMode, detectPlatform } from "./core/platform.js";
 import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { gfxFrame } from "./core/gfx.js";
+import { nightlightInstall } from "./core/nightlight.js";
+import { vignette } from "./core/sets.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -61,6 +63,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(hemi, sun, sun.target);
 ctx.lights = { hemi, sun, sunOffset: new THREE.Vector3(-38, 70, -26) };
+nightlightInstall(scene);            // (🌙 the night's soft key: in from the first draw — core/nightlight.js)
 
 /** The graphics tier (core/quality.js) → renderer, shadows, LOD distance, draw distance. */
 let post = null;
@@ -306,7 +309,8 @@ function placeSun(p) {
 function present(dt, draw = true) {
     refreshTouchButtons();
     const v = ctx.view;
-    if (v) { if (draw) (post || renderer).render(v.scene, v.camera); }
+    vignette(!!(v && v.frame && v.scene && v.scene.userData.vignette));
+    if (v) { if (v.frame) { try { v.frame(dt); } catch (e) { console.error("[set frame]", e); } } if (draw) (post || renderer).render(v.scene, v.camera); }
     else {
         updateLods(camera);
         runHooks("prerender", dt, camera);   // (features that pack what's in view right before the draw: atmos' street lamps)
@@ -349,10 +353,10 @@ function nextPlace(s) {
     if (NP.v && Math.abs(ctx.time - NP.t) < 0.25) return NP.v;
     const LAP = 16000, mod = x => ((x % LAP) + LAP) % LAP, here = mod(s), pts = [];
     try { const T = ctx.town; if (T && T.exits) for (const e of T.exits) { const k = mod(e.s); const p = pts.find(q => Math.abs(q.s - k) < 5);
-        if (p) { if (!p.names.includes(e.name)) p.names.push(e.name); } else pts.push({ s: k, names: [e.name], kind: "exit" }); } } catch (e) { /* no towns */ }
+        if (p) { if (!p.names.includes(e.name)) { p.names.push(e.name); p.nos.push(e.no); p.labels.push(e.label || e.name); } } else pts.push({ s: k, names: [e.name], nos: [e.no], labels: [e.label || e.name], kind: "exit" }); } } catch (e) { /* no towns */ }
     try { if (ctx.exits && ctx.exits.rests) for (const r of ctx.exits.rests) pts.push({ s: mod(r.s), kind: "rest" }); } catch (e) { /* no rest areas */ }
     // ✈ the JFK exit (features/airport — its own EXIT 12 boards count down to it: the trip bar used to skip it)
-    try { const ap = ctx.airport && ctx.airport.on && ctx.airport.planned; if (ap) pts.push({ s: mod(ap.s), names: [ap.name], kind: "exit" }); } catch (e) { /* no airport */ }
+    try { const ap = ctx.airport && ctx.airport.on && ctx.airport.planned; if (ap) pts.push({ s: mod(ap.s), names: [ap.name], nos: [ap.no], labels: [ap.name], kind: "exit", air: true }); } catch (e) { /* no airport */ }
     let v;
     if (!pts.length) v = { frac: here / LAP, label: "On the highway" };
     else {
@@ -367,9 +371,36 @@ function nextPlace(s) {
         const name = nx.kind === "rest" ? "Rest area" : nx.names.join(" & ");
         v = { frac: Math.max(0, Math.min(1, 1 - a / gap)), label: down ? `${nx.kind === "rest" ? "🅿️" : "🛣️"} ${name} ${far} · exit on the other side`
             : nx.kind === "rest" ? `🅿️ Rest area ${far}` : `🛣️ ${name} exit ${far}` };
+        // (the sign's pieces: ci/exitsign)
+        const nos = (nx.nos || []).filter(Boolean);
+        v.kind = nx.kind === "rest" ? "rest" : "hw"; v.a = a; v.down = down; v.glyph = nx.kind === "rest" ? "rest" : nx.air ? "plane" : null;
+        // (the name the green boards out there use — Midwood's exit says BROOKLYN — with the town small under it)
+        const labels = nx.kind === "rest" ? [] : [...new Set((nx.labels || nx.names || []).map(x => String(x).toUpperCase()))];
+        v.name = nx.kind === "rest" ? "Rest Area" : H.signCase(labels.join(" & "));
+        v.town = nx.kind === "rest" || labels.join() === nx.names.join().toUpperCase() ? null : nx.names.join(" & ");
+        v.tab = nx.kind === "rest" || !nos.length ? null : (nos.length > 1 ? "EXITS " + nos.join("·") : "EXIT " + nos[0]);
     }
     NP.t = ctx.time; NP.v = v;
     return v;
+}
+
+/** The open road's sign (ci/exitsign): the next exit as a green guide sign — [EXIT 9] MIDWOOD 1.8 mi — loud for a few
+ *  seconds at a new exit, at 1 mi, ½ mi and the ramp (↗), quiet in between; JFK's / a rest area's own sign while she's in
+ *  it. The distance is rounded to 0.1 mi, so the DOM changes a few times a mile. */
+const NEAR_M = 320;
+let rampWas = false;
+function roadSign(s) {
+    try { if (ctx.airport && ctx.airport.inside) return { kind: "place", glyph: "plane", name: "JFK International", sub: "Terminal 4½", frac: null }; } catch (e) { /* no airport */ }
+    try { const r = ctx.exits && ctx.exits.inside; if (r) return { kind: "rest", glyph: "rest", name: String(r), sub: "Rest Area", frac: null }; } catch (e) { /* no rest areas */ }
+    const n = nextPlace(s);
+    if (!n.kind) return { kind: "hw", name: "Highway", frac: null };
+    const near = n.a < NEAR_M && !n.down, mi = n.a / 1609;
+    const dist = near ? "↗" : mi < 0.1 ? "NOW" : mi.toFixed(1) + " mi";
+    const stage = near ? "ramp" : mi <= 0.55 ? "half" : mi <= 1.05 ? "one" : "far";
+    const quietNow = rampWas && !near;          // (past the ramp the next exit's sign comes up quiet)
+    rampWas = near;
+    const sub = [n.town, n.down ? "other side" : null].filter(Boolean).join(" · ") || null;
+    return { kind: n.kind, tab: n.tab, name: n.name, glyph: n.glyph, dist, sub, near, quietNow, frac: null, loud: n.name + "|" + stage };
 }
 
 // The coin counter on screen is her WALLET — every coin she has, the same number the shops and the title show — not
@@ -392,9 +423,14 @@ function updateHud(dt) {
     H.setBoost(G.boost);
     // (a trip label of null = the open road: the next exit + how far; ctx.trip.prio = how much it matters on a phone's
     // objective line — a town's street name a little less than Ima's list, a story leg / the Shabbos countdown more)
-    const tl = ctx.trip ? ctx.trip.label() : null;
-    if (tl == null) { const n = nextPlace(car.s); H.tripPrio(0); H.setTrip(n.frac, n.label); }
-    else { H.tripPrio(ctx.trip.prio != null ? ctx.trip.prio : H.OBJ.list - 1); H.setTrip(ctx.trip.progress(), tl); }
+    // The sign at the top (ci/exitsign): a town's street blade, JFK / a rest area's own sign, a trip leg / countdown, or
+    // the open road's next-exit guide sign — one element, drawn like the real thing (hud.js › setSign).
+    const tr = ctx.trip, tl = tr ? tr.label() : null;
+    if (tr && tr.blade) { const b = tr.blade(); H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "blade", name: b.street, sub: b.town, frac: null }, dt); }
+    else if (tl == null) { H.tripPrio(0); let sg; try { sg = roadSign(car.s); } catch (e) { sg = { kind: "hw", name: "Highway", frac: null }; } H.setSign(sg, dt); }
+    else { H.tripPrio(tr.prio != null ? tr.prio : H.OBJ.list - 1); H.setSign({ kind: "route", name: tl, frac: tr.progress(), loud: 0 }, dt); }
+    // (a room's plaque — hud.js › roomSign — holds the top band for its few seconds, even over a phone's objective line)
+    if (H.roomSignUp()) H.tripPrio(99);
     let hint = "";
     if (ctx.state === "playing" && !ctx.TEST) {
         // Browsers don't count controller buttons as a "user gesture", so sound

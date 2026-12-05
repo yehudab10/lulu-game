@@ -11,6 +11,8 @@
 import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
+import { ctx } from "./ctx.js";
+import { IDLES, IDLE, LIVE as IDLE_LIVE, nextIdle, idleFar, h01 } from "./idles.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -83,12 +85,61 @@ export const GESTURES = {
     flinch: { dur: 0.75, beat: 0, fn(k, t, g) { const u = 1 - ease(k); g.armR = g.armL = -2.35; g.armRz = 0.42; g.armLz = -0.42; g.lean = -0.34 * u; } },
     dizzy: { dur: 1.8, beat: 0, fn(k, t, g) { g.sway = Math.sin(t * 6.5) * 0.24; g.lean = Math.cos(t * 5) * 0.1; g.armR = -0.5 + Math.sin(t * 7) * 0.3; g.armL = -0.5 - Math.sin(t * 7) * 0.3; g.armRz = -0.55; g.armLz = 0.55; } },
     thanks: { dur: 0.9, beat: 0, fn(k, t, g) { g.armR = g.armL = -1.35; g.armRz = 0.3; g.armLz = -0.3; g.lean = 0.12 * Math.sin(k * Math.PI); } },
+    // ── a line's *stage direction* played instead of written (core/showit.js › VERBS): big enough to read on a phone ──
+    wave: { dur: 1.25, beat: 0.2, fn(k, t, g) { const u = ease(k / 0.18); g.armR = lerp(-0.3, -2.75, u); g.armRz = -0.3 + Math.sin(k * Math.PI * 7) * 0.5 * u; g.sway = 0.05 * u; } },
+    shrug: { dur: 1.0, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.85) * Math.PI); g.armR = g.armL = -0.55 * u; g.armRz = -0.85 * u; g.armLz = 0.85 * u; g.lean = -0.08 * u; g.sway = 0.06 * u; } },
+    nod: { dur: 0.9, beat: 0.2, fn(k, t, g) { g.lean = Math.abs(Math.sin(k * Math.PI * 3)) * 0.2 * (1 - k * 0.5); } },
+    no: { dur: 0.95, beat: 0.2, fn(k, t, g) { g.turn = Math.sin(k * Math.PI * 5) * 0.32 * (1 - k * 0.6); g.armR = -0.35; g.armRz = -0.35; g.armL = -0.35; g.armLz = 0.35; } },
+    bow: { dur: 1.2, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.lean = 0.7 * u; g.armR = -0.2 * u; g.armRz = 0.5 * u; g.armL = 0.25 * u; g.armLz = 0.4 * u; } },
+    hop: { dur: 0.85, beat: 0.25, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 2)); g.armR = g.armL = -2.5 - b * 0.4; g.armRz = -0.4; g.armLz = 0.4; g.lean = -0.18 * b; g.sway = Math.sin(k * Math.PI * 2) * 0.05; } },
+    flop: { dur: 1.15, beat: 0.35, fn(k, t, g) { const u = k < 0.3 ? ease(k / 0.3) : k > 0.72 ? 1 - ease((k - 0.72) / 0.28) : 1; g.lean = -0.42 * u; g.armR = -2.2 * u; g.armL = -2.2 * u; g.armRz = -1.05 * u; g.armLz = 1.05 * u; } },
+    dig: { dur: 1.4, beat: 0.25, fn(k, t, g) { const w = Math.sin(k * Math.PI * 7); g.lean = 0.62 * ease(Math.min(1, k / 0.2)) * (k > 0.85 ? (1 - k) / 0.15 : 1); g.armR = -0.95 + w * 0.45; g.armL = -0.95 - w * 0.45; g.armRz = 0.15; g.armLz = -0.15; g.turn = w * 0.08; } },
+    sniff: { dur: 1.0, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.lean = 0.3 * u + Math.sin(k * Math.PI * 8) * 0.04; g.turn = Math.sin(k * Math.PI * 2) * 0.2; g.armR = -0.3; g.armL = -0.3; } },
+    look: { dur: 1.35, beat: 0.25, fn(k, t, g) { const u = ease(Math.min(1, k / 0.2)); g.armR = -2.45 * u; g.armRz = 0.62 * u; g.lean = 0.16 * u; g.turn = Math.sin(k * Math.PI * 2) * 0.38; } },
+    point: { dur: 1.0, beat: 0.25, fn(k, t, g) { const u = ease(k / 0.22); g.armR = lerp(-0.3, -1.65, u) + Math.sin(k * Math.PI * 6) * 0.06; g.armRz = -0.08; g.lean = 0.1 * u; g.armL = 0.15; g.armLz = 0.45 * u; } },
+    laugh: { dur: 1.2, beat: 0.15, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 7)); g.lean = -0.16 + b * 0.16 + (k > 0.55 ? 0.25 * Math.sin((k - 0.55) / 0.45 * Math.PI) : 0); g.armR = g.armL = -0.75; g.armRz = 0.6; g.armLz = -0.6; g.sway = Math.sin(k * Math.PI * 7) * 0.03; } },
+    panic: { dur: 1.3, beat: 0.1, fn(k, t, g) { const f = Math.sin(t * 22); g.armR = -2.8 + f * 0.45; g.armL = -2.8 - f * 0.45; g.armRz = -0.55 - f * 0.2; g.armLz = 0.55 - f * 0.2; g.sway = Math.sin(t * 14) * 0.08; g.lean = -0.12; } },
+    tiptoe: { dur: 1.5, beat: 0.2, fn(k, t, g) { const s = Math.sin(k * Math.PI * 4); g.armR = g.armL = -1.15; g.armRz = 0.5; g.armLz = -0.5; g.lean = 0.12; g.sway = s * 0.07; g.turn = s * 0.1; } },
+    clap: { dur: 1.0, beat: 0.15, fn(k, t, g) { const c = 0.5 + Math.sin(k * Math.PI * 10) * 0.5; g.armR = g.armL = -1.4; g.armRz = -0.3 + c * 0.62; g.armLz = 0.3 - c * 0.62; g.lean = 0.05; } },
+    pat: { dur: 1.0, beat: 0.25, fn(k, t, g) { const b = Math.abs(Math.sin(k * Math.PI * 4)); g.armR = -1.05 + b * 0.32; g.armRz = 0.05; g.lean = 0.2; } },
+    pocket: { dur: 0.85, beat: 0.45, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = lerp(-1.2, 0.35, ease(k / 0.5)) * (k < 0.5 ? 1 : u + 0.2); g.armRz = -0.25; g.turn = -0.22 * u; g.lean = 0.06 * u; } },
+    sigh: { dur: 1.3, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.lean = -0.12 * Math.sin(Math.min(1, k / 0.3) * Math.PI) + 0.28 * (k > 0.3 ? u : 0); g.armR = g.armL = 0.12; g.armRz = -0.02; g.armLz = 0.02; } },
+    yawn: { dur: 1.4, beat: 0.3, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = g.armL = -3.0 * u; g.armRz = -0.45 * u; g.armLz = 0.45 * u; g.lean = -0.22 * u; } },
+    hug: { dur: 1.2, beat: 0.35, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.armR = g.armL = -1.45 * u; g.armRz = 0.75 * u; g.armLz = -0.75 * u; g.lean = 0.12 * u; g.sway = Math.sin(k * Math.PI * 3) * 0.06 * u; } },
+    drink: { dur: 1.2, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.92) * Math.PI); g.armR = -2.35 * u; g.armRz = 0.55 * u; g.lean = -0.2 * u * u; } },
+    whisper: { dur: 1.2, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -2.15 * u; g.armRz = 0.78 * u; g.lean = 0.24 * u; g.sway = 0.12 * u; } },
+    facepalm: { dur: 1.1, beat: 0.25, fn(k, t, g) { const u = ease(Math.min(1, k / 0.2)); g.armR = -2.55 * u; g.armRz = 0.58 * u; g.lean = 0.2 * u; g.sway = Math.sin(k * Math.PI * 4) * 0.04; } },
+    hide: { dur: 1.2, beat: 0.15, fn(k, t, g) { const u = ease(Math.min(1, k / 0.15)); g.armR = g.armL = -2.3 * u; g.armRz = 0.55 * u; g.armLz = -0.55 * u; g.lean = 0.22 * u; g.turn = -0.25 * u; } },
+    dance: { dur: 1.5, beat: 0.1, fn(k, t, g) { const d = Math.sin(k * Math.PI * 6); g.armR = -2.5 + d * 0.4; g.armL = -2.5 - d * 0.4; g.armRz = -0.4; g.armLz = 0.4; g.turn = Math.sin(k * Math.PI * 3) * 0.45; g.sway = d * 0.09; } },
+    write: { dur: 1.2, beat: 0.2, fn(k, t, g) { g.armR = -1.0 + Math.sin(t * 24) * 0.05; g.armRz = 0.35 + Math.sin(t * 17) * 0.08; g.armL = -0.9; g.armLz = -0.25; g.lean = 0.24; } },
+    wipe: { dur: 1.0, beat: 0.4, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -2.7 * u; g.armRz = lerp(0.6, -0.4, k) * u; g.lean = -0.06 * u; } },
+    cry: { dur: 1.4, beat: 0.2, fn(k, t, g) { const s = Math.sin(t * 18) * 0.05; g.armR = g.armL = -2.25 + s; g.armRz = 0.68; g.armLz = -0.68; g.lean = 0.25 + s; } },
+    rock: { dur: 1.6, beat: 0.2, fn(k, t, g) { const s = Math.sin(k * Math.PI * 4); g.armR = g.armL = -1.2; g.armRz = 0.45; g.armLz = -0.45; g.sway = s * 0.11; g.lean = 0.08 + Math.abs(s) * 0.06; } },
+    take: { dur: 0.9, beat: 0.4, fn(k, t, g) { const out = ease(Math.min(1, k / 0.38)), back = ease(Math.max(0, (k - 0.45) / 0.4)); g.armR = lerp(-0.3, -1.45, out) + back * 0.55; g.armRz = -0.05 + back * 0.45; g.lean = 0.24 * out * (1 - back); } },
+    open: { dur: 1.0, beat: 0.4, fn(k, t, g) { const out = ease(Math.min(1, k / 0.35)), pull = ease(Math.max(0, (k - 0.4) / 0.35)); g.armR = lerp(-0.3, -1.4, out); g.armRz = -0.05 - pull * 0.95; g.turn = -0.3 * pull; g.lean = 0.14 * out - pull * 0.1; } },
+    gab: { dur: 0.95, beat: 0.2, fn(k, t, g) { const u = Math.sin(Math.min(1, k / 0.9) * Math.PI); g.armR = -1.1 * u; g.armRz = -0.45 * u + Math.sin(k * Math.PI * 4) * 0.12 * u; g.armL = -0.55 * u; g.armLz = 0.4 * u; g.lean = 0.06 * u; } },
 };
+const _wv = new THREE.Vector3();
+/** A gesture played SEATED (a chair, a couch, a pew — ci/showit): she stays in the seat — a small lean only (a big
+ *  bow / flop would put her head through the table or the chair back), a little sway, the arms kept above the lap. */
+export function seatedGesture(g) {
+    g.lean = Math.max(-0.12, Math.min(0.22, g.lean)); g.sway *= 0.5; g.turn *= 0.6;
+    if (g.armR != null && g.armR > -0.6 && g.armR < 0.4) g.armR = Math.min(g.armR, -0.6);
+    if (g.armL != null && g.armL > -0.6 && g.armL < 0.4) g.armL = Math.min(g.armL, -0.6);
+}
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
+// Every person alive, weakly (core/portrait.js finds the one who's speaking in a dialogue — ci/icons). No cost per frame.
+const LIVE = [];
+export function livePeople() {
+    const out = [];
+    for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
+    return out;
+}
 export class Person {
     constructor(obj) {
         this.obj = obj;
+        if (typeof WeakRef === "function") { LIVE.push(new WeakRef(this)); if (LIVE.length > 600) livePeople(); }
         this.limbs = {};
         for (const p of PARTS) {
             const n = findNodes(obj, p)[0];
@@ -98,7 +149,39 @@ export class Person {
         this.t = Math.random() * 10;
         this.waveT = 0;
         this.action = null;        // a gesture in progress: { name, fn, t, dur } (act())
+        // (the way back from a bubble's anchor to its person — core/showit.js plays a line's *direction* on her. Not
+        //  enumerable: a clone of the obj copies userData through JSON, and this points back at the obj.)
+        Object.defineProperty(obj.userData, "person", { value: this, enumerable: false, configurable: true, writable: true });
+        // 🎞️ the idle layer (core/idles.js): seed + role pick the clips, so two people side by side never move in step
+        this.idleSeed = "p" + Math.floor(Math.random() * 1e9);
+        this.idleRole = null;          // ROLES key ("clerk", "guard", "wait", "seat", "study", "parent", "fan", "listen")
+        this.idleOn = true;        // false = stands still (a statue, a puppet)
+        this.idleA = null;         // the idle clip playing: { name, fn, t, dur }
+        this.idleWait = 1 + Math.random() * 5;
+        this.gaze = null;          // { x, z, t } — head + shoulders toward a point (parent space)
+        this.lookTurn = 0;
+        this.idleLodT = Math.random() * 0.4; this.idleNear = true;
+        this.idleSit = false; this.seenAt = 0; this.inLive = false;
     }
+
+    /** Turn head + shoulders toward (x, z) for `secs` (parent space; `world` = a world point). */
+    lookAt(x, z, secs = 2, world = false) {
+        if (world && this.obj.parent) { _v.set(x, 0, z); this.obj.parent.worldToLocal(_v); x = _v.x; z = _v.z; }
+        if (!this.gaze) this.gaze = { x, z, t: secs };
+        else { this.gaze.x = x; this.gaze.z = z; this.gaze.t = secs; }
+    }
+    /** A short look toward (x, z) — only when it isn't already looking somewhere. */
+    glance(x, z, secs = 1.5) { if (!this.gaze || this.gaze.t <= 0) this.lookAt(x, z, secs); }
+    /** Start an idle clip now (core/idles.js IDLES) → false if there's no such clip. */
+    idleClip(name) {
+        const I = IDLES[name];
+        if (!I) return false;
+        this.idleA = { name, fn: I.fn, t: 0, dur: I.dur };
+        IDLE.stats.clips++;
+        return true;
+    }
+    /** Where it stands in the world (a shared vector — copy it if you keep it). */
+    worldXZ() { this.obj.getWorldPosition(_wv); return _wv; }
 
     /** Play a one-shot gesture on top of whatever she's doing (GESTURES above) → false if there's no such gesture.
      *  `dur` overrides its length (a longer daze). A new one replaces the one that's playing. */
@@ -146,8 +229,70 @@ export class Person {
             const up = opts.air > 0;
             legL = -0.95; legR = 0.35; armL = armR = up ? -2.5 : -1.6; armLz = up ? 0.3 : 0.9; armRz = -armLz;
         }
-        // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
+        // 🎞️ the idle layer (core/idles.js): standing / sitting with nothing else asked of it → weight shift, a slow look
+        //    around, hands that talk, an idle clip every few seconds, a turn toward whatever it's looking at
         let lean = 0, sway = 0, turn = 0;
+        const now = performance.now();
+        if (!this.inLive || now - this.seenAt > 500) {
+            this.seenAt = now;
+            if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
+        }
+        const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie;
+        this.idleSit = !!opts.sit;
+        if (IDLE.on && this.idleOn !== false && opts.idle !== false && walk <= 0.05 && !posed) {
+            if ((this.idleLodT -= dt) <= 0) {
+                this.idleLodT = 0.4 + Math.random() * 0.2;
+                const cam = ctx.view && ctx.view.camera || ctx.camera;
+                if (cam && this.obj.parent) { this.obj.getWorldPosition(_wv); const f = idleFar(); this.idleNear = _wv.distanceToSquared(cam.position) < f * f; }
+            }
+            if (this.idleNear) {
+                const ph = this.phase, sit = this.idleSit;
+                // weight from foot to foot + a slow drift of the shoulders
+                const wsh = Math.sin(this.t * 0.83 + ph);
+                sway += wsh * (sit ? 0.012 : 0.03);
+                turn += Math.sin(this.t * 0.37 + ph * 2) * 0.05;
+                if (!sit) { legL += wsh * 0.035; legR -= wsh * 0.035; }
+                armR += Math.sin(this.t * 1.07 + ph) * 0.04; armL += Math.sin(this.t * 0.93 + ph * 3) * 0.04;
+                if (opts.talk && !sit) {
+                    // hands that talk
+                    const a = Math.sin(this.t * 3.3 + ph), b = Math.sin(this.t * 2.1 + ph * 2);
+                    armR = -0.55 + a * 0.3; armRz = -0.08 + b * 0.22; armL = -0.35 - b * 0.22; armLz = 0.1 - a * 0.12;
+                }
+                // an idle clip every few seconds (not while talking or gesturing)
+                if (!this.action && !opts.talk) {
+                    if (!this.idleA && (this.idleWait -= dt) <= 0) this.idleClip(nextIdle(this, sit));
+                    const A = this.idleA;
+                    if (A) {
+                        A.t += dt;
+                        const k = A.t / A.dur;
+                        if (k >= 1) { this.idleA = null; this.idleWait = 2.5 + h01(this.idleSeed + ":w" + (this.idleN || 0)) * 6; }
+                        else {
+                            const w = Math.min(1, k / 0.12, (1 - k) / 0.16), g = _g;
+                            g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
+                            A.fn(k, this.t, g);
+                            if (g.armR != null) armR += (g.armR - armR) * w;
+                            if (g.armL != null) armL += (g.armL - armL) * w;
+                            if (g.armRz != null) armRz += (g.armRz - armRz) * w;
+                            if (g.armLz != null) armLz += (g.armLz - armLz) * w;
+                            lean += g.lean * w; sway += g.sway * w; turn += g.turn * w;
+                        }
+                    }
+                }
+            }
+            // head + shoulders toward what it's looking at (Lulu walking by, a honk, the one talking)
+            let want = 0;
+            const LK = this.gaze;
+            if (LK && LK.t > 0) {
+                LK.t -= dt;
+                let d = Math.atan2(LK.x - this.obj.position.x, LK.z - this.obj.position.z) - this.obj.rotation.y;
+                while (d > Math.PI) d -= Math.PI * 2;
+                while (d < -Math.PI) d += Math.PI * 2;
+                if (Math.abs(d) < 2.4) want = Math.max(-0.7, Math.min(0.7, d));
+            }
+            this.lookTurn += (want - this.lookTurn) * Math.min(1, dt * 5);
+            turn += this.lookTurn;
+        } else if (this.lookTurn) { this.lookTurn *= Math.max(0, 1 - dt * 6); if (Math.abs(this.lookTurn) < 1e-3) this.lookTurn = 0; turn += this.lookTurn; }
+        // a gesture on top (act()): blended in and out, so it works mid-stride and over any pose
         if (this.action) {
             const a = this.action;
             a.t += dt;
@@ -157,11 +302,12 @@ export class Person {
                 const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
                 g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
                 a.fn(k, this.t, g);
+                if (opts.sit) seatedGesture(g);
                 if (g.armR != null) armR += (g.armR - armR) * w;
                 if (g.armL != null) armL += (g.armL - armL) * w;
                 if (g.armRz != null) armRz += (g.armRz - armRz) * w;
                 if (g.armLz != null) armLz += (g.armLz - armLz) * w;
-                lean = g.lean * w; sway = g.sway * w; turn = g.turn * w;
+                lean = lean * (1 - w) + g.lean * w; sway = sway * (1 - w) + g.sway * w; turn = turn * (1 - w) + g.turn * w;
             }
         }
         rot(L.Leg_L, legL); rot(L.Leg_R, legR);
@@ -219,14 +365,18 @@ let factory = null;
 export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
-export function spawnPerson(key, { colors = null, scale = 1, outfit } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) return p; }
+export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null } = {}) {
+    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
+    obj.userData.personKey = key;
     if (dresser && outfit !== false && key.startsWith("luluPerson") && !(colors && colors.Top)) {
         try { dresser(obj, outfit); } catch (e) { console.error("[people] dress", e); }
     }
     shadowBatch(obj);          // (MEDIUM / HIGH: its parts cast in the people's one shadow draw — lod.js)
-    return new Person(obj);
+    const p = new Person(obj);
+    if (role) p.idleRole = role;
+    if (key.startsWith("luluPerson")) p.idleOn = false;        // (a Lulu — hers or a friend's — is driven by a player)
+    return p;
 }

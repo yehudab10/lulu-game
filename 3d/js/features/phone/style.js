@@ -88,6 +88,9 @@ body.tv .lp-notif { padding: 10px 14px; } body.tv .lp-notif .lp-av { width: 44px
 .lp-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px 9px; color: #fff; font-size: 17px;
   background: linear-gradient(120deg, var(--a), var(--b)); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
 .lp-hic { font-size: 22px; }
+.lp-ic .ic { width: 1.3em; height: 1.3em; filter: drop-shadow(0 2px 0 rgba(40, 10, 40, .22)); }
+.lp-hic .ic { width: 1.2em; height: 1.2em; }
+.lphone .btn.lp-row .ic { width: 26px; height: 26px; flex: none; }
 .lp-appbody { flex: 1; min-height: 0; overflow: auto; padding: 10px 10px 6px; display: flex; flex-direction: column; gap: 8px; }
 .lphone .btn.lp-row { width: 100%; min-height: 52px; flex: none; justify-content: flex-start; text-align: left; gap: 10px; padding: 7px 10px; border-radius: 15px;
   background: #fff; color: var(--ink); font-size: 15px; box-shadow: 0 2px 0 rgba(43, 27, 46, .08), 0 1px 6px rgba(43, 27, 46, .06); }

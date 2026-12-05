@@ -19,7 +19,7 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 /** The casino's own save: id (whose ledger), seq (bets settled), net (won − bet, all time), pending (a win the reels
  *  haven't shown yet), bet / won (totals), visits, best (biggest single win), big (biggest bet); host.js: tier, invited (the
  *  real day of Lenny's last invitation), promise (he promised a stay before the hotel took guests); blackjack.js: hand. */
-export const S = store("casino", { id: "", seq: 0, net: 0, pending: 0, bet: 0, won: 0, visits: 0, best: 0, big: 0, tier: 0, invited: -99, promise: false, hand: null, craps: null });
+export const S = store("casino", { id: "", seq: 0, net: 0, pending: 0, bet: 0, won: 0, visits: 0, best: 0, big: 0, tier: 0, invited: -99, promise: false, hand: null, craps: null, holdem: null, roul: null });
 if (!S.id) S.id = newId();
 
 function readLedger() { try { const o = JSON.parse(localStorage.getItem(LEDGER) || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; } }
@@ -37,7 +37,7 @@ export const BOOT = { held: 0, restored: 0 };
         if (d) wallet.add(d);              // (a loss: flushShared clamps the wallet at 0 — never below)
         S.seq = L.seq; S.net = L.net;
         if (S.pending > 0) S.pending = 0;  // (that code's unshown win is part of the history just re-applied)
-        S.hand = null; S.craps = null;     // (…and so are its open blackjack hand + its pass bet on a point)
+        S.hand = null; S.craps = null; S.holdem = null; S.roul = null;     // (…and so are its open hands / bets)
     }
     if (S.pending > 0) { BOOT.held = S.pending; wallet.add(S.pending); S.pending = 0; }
     if (BOOT.restored || BOOT.held) flushShared();

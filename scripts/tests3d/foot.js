@@ -94,6 +94,22 @@ module.exports = {
     t.check("busking: the crowd cheers (👏)", await t.L(`[...document.querySelectorAll("#footBubbles .fbub")].some(b => /👏/.test(b.textContent))`));
     t.check("busking pays no coins either", await wallet() === w0 && await F("coins") === fc0, `${w0} → ${await wallet()}`);
 
+    // ── the "💃 dance for the crowd" hint is only offered when people are near enough to watch (the same ones busk() cheers) ──
+    {
+      const hint = () => t.L(`(document.querySelector("#slot-bottom .prompt") || {}).textContent || ""`);
+      const set = (near) => t.game(`(() => { const F = ctx.foot.debug.F; F.t = 8; F.coachT = 0; F.peds.forEach(p => { p.s += 400; });
+        F.animals.forEach(a => { a.s += 400; }); F.parked.forEach(x => { x.s -= 500; x.busted = true; });
+        if (${near}) ctx.foot.debug.spawnPed({ s: F.s + 5, d: F.d + 2, speed: 0, drunk: false }); return true; })()`);
+      await set(false); await t.game(`(() => { ctx.foot.debug.F.t = 8; return true; })()`); await t.frames(20);
+      await t.game(`(ctx.foot.debug.F.t = 8, true)`); await t.frames(2);
+      const empty = await hint();
+      t.check("an empty lawn: no 'dance for the crowd' offered (nobody to watch)", !/dance for the crowd/i.test(empty) && !(await t.game(`ctx.foot.debug.crowdNear()`)), empty);
+      await set(true); await t.frames(8); await t.game(`(ctx.foot.debug.F.t = 8, true)`); await t.frames(2);
+      const crowd = await hint();
+      t.check("…with a person close by: the crowd is there for it (and the line says so unless the first-steps coach has the line)", await t.game(`ctx.foot.debug.crowdNear()`) && (/dance for the crowd/i.test(crowd) || /JUMP|look around|ROLL|hop up/.test(crowd)), crowd);
+      await t.game(`(() => { const F = ctx.foot.debug.F; F.peds.forEach(p => { p.s += 400; }); return true; })()`); await t.frames(4);
+    }
+
     // ── pet an animal ──
     await t.game(`(() => { const F = ctx.foot.debug.F; ctx.foot.debug.F.peds.forEach(p => p.s += 200); })()`);
     await t.frames(4);

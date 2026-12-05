@@ -157,12 +157,15 @@ module.exports = {
           for (const [nm, x] of [["lobby", 0], ["office", -6.0], ["windows", 6.0]]) { await room(`(r.lulu.obj.position.set(${x}, 0, 1.2), r.updateCamera(0, true), true)`); await t.frames(18); if (id === "midwood" || !f.mayorOut) await t.shot(`cityhall-${id}-${nm}${f.mayorOut ? "-out" : ""}`); }
           // using every hot-spot pays / costs nothing (with nothing owed: the Taxes window CAN take a payment — two presses)
           await g(`(ctx.cityhall.tax && (ctx.cityhall.tax.ledger.bills.length = 0), ctx.cityhall.permits && (ctx.cityhall.permits.PM.open.length = 0), true)`);
+          // (with every feature on — qa15 — ci/earn's one-time "first time here / first time doing this" bonuses (12 coins each, once
+          //  ever, features/earn: `earn:first`) can land on the first room's hot-spots; they are the ONLY coins allowed, and counted)
+          await t.L(`import("./js/core/ctx.js").then(m => { window.__earnFirst = 0; if (!window.__earnFirstOn) { window.__earnFirstOn = true; m.on("earn:first", e => { window.__earnFirst += (e && e.pay) || 0; }); } return true; })`);
           const c0 = await coins(), h0 = await g(`ctx.G.hearts`);
           for (const hid of info.hots.filter(h => h !== "door")) {
             await room(`(() => { const h = r.hots.find(h => h.id === ${JSON.stringify(hid)}); r.lulu.obj.position.set(h.x, 0, h.z); if (!h.enabled || h.enabled(r)) r.use(h); return true; })()`);
             await tapThrough(8); await t.frames(8);
           }
-          t.check(`${id} ${label}: using every hot-spot (${info.hots.length}) pays / costs nothing (coins ${c0} → ${await coins()})`, await coins() === c0 && await g(`ctx.G.hearts`) === h0);
+          t.check(`${id} ${label}: using every hot-spot (${info.hots.length}) pays / costs nothing (coins ${c0} → ${await coins()}, of which first-time bonuses ${await t.L(`window.__earnFirst`)})`, await coins() === c0 + await t.L(`window.__earnFirst`) && await g(`ctx.G.hearts`) === h0);
           await walkOut();
           await g(`(ctx.cityhall.debug.force.closed = null, ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = null, ctx.cityhall.parody.PD.force.hour = null, true)`);
           await seg(`${id} ${label}: the visit`, ["jump", "nan", "overlay", "stuck", "nocontrol"]);

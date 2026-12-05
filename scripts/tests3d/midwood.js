@@ -119,7 +119,9 @@ module.exports = {
       t.check("town:enter fired for Midwood", (await evs()).some(e => e.startsWith("town:enter") && /midwood/.test(e)));
       t.check("in Midwood: world.road is the TownRoad, still 'playing'", await g(`ctx.town.id === "midwood" && ctx.world.road.town === true && L3.state === "playing"`));
       t.check("…attached: she drove in off the cross road (Avenue P runs on from it)", await g(`ctx.town.attached && ctx.town.street === "Avenue P"`), await g(`ctx.town.street`));
-      t.check("the trip bar is a street chip (Avenue P · MIDWOOD)", await t.L(`/(Avenue P|Ocean Pkwy) · MIDWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
+      // (ci/exitsign: the town's WELCOME card sits on the road sign for its ~3 s first — then the street blade)
+      await t.until(`document.getElementById("tripLabel").classList.contains("blade")`, "the welcome card gives way to the street blade", 8000);
+      t.check("the road sign is the street blade (Avenue P · MIDWOOD)", await t.L(`/(Avenue P|Ocean Pkwy) · MIDWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
       t.check("every sign fits the one atlas (readable scale)", await g(`${D}.S.T.signs.scale >= 0.5 && ${D}.S.T.signs.cells.length > 40`), String(await g(`[${D}.S.T.signs.scale.toFixed(2), ${D}.S.T.signs.cells.length]`)));
       await t.until(`!__lulu3d.ctx.town.transitioning`, "the fade clears", 10000);
       await t.frames(20);
@@ -177,8 +179,10 @@ module.exports = {
       const zm = await g(`${D}.S.T.rail.stations.find(s => s.name === "AVENUE M").zc`);
       // (the trains run on their timetable — offline the device's clock: move it on until the Q is a few seconds out of Avenue M)
       await t.L(`import("./js/features/town/rail.js").then(m => { const D = __lulu3d.ctx.town.debug, tr = D.S.T.trains.find(t => t.cfg.local); const e = m.railEta(tr, ${zm}, m.railNow()); if (isFinite(e) && e > 5) m.railSkip(e - 4); window.__tr = tr; return true; })`);
-      t.check("the Q pulls into Avenue M and stops (dwell)", await t.until(`window.__tr.state === "dwell" && Math.abs(window.__tr.z - ${zm}) < 1`, "Q dwells at Ave M", 20000));      // (at Avenue M itself: on a slow machine it could have moved on to the next stop by the time we look)
-      t.check("…at the platform", await g(`Math.abs(window.__tr.z - ${zm}) < 1`), String(await g(`window.__tr.z.toFixed(1)`)));
+      // (one atomic read of the train's z when it is first seen dwelling: the old second read, a round trip later, could land
+      //  after the dwell ended and the Q had already pulled away — on a loaded machine / the fast clock a dwell is a few frames)
+      t.check("the Q pulls into Avenue M and stops (dwell)", await t.until(`(window.__tr.state === "dwell" && Math.abs(window.__tr.z - ${zm}) < 1) ? (window.__dwellZ = window.__tr.z, true) : false`, "Q dwells at Ave M", 20000));      // (at Avenue M itself: on a slow machine it could have moved on to the next stop by the time we look)
+      t.check("…at the platform", Math.abs((await g(`window.__dwellZ`)) - zm) < 1, String(await g(`window.__dwellZ`)));
       await t.shot("bq-station");
       t.check("…then it leaves", await t.until(`window.__tr.state === "run" && window.__tr.v > 2`, "Q departs", 20000));
       t.check("Lulu noticed the train (town:train)", (await evs()).some(e => e.startsWith("town:train")));

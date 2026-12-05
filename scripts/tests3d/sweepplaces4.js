@@ -39,7 +39,11 @@ module.exports = {
         const a = await S.audit("jfk-terminal", { gated: true });
         S.report("jfk-terminal", a);
         await S.shot("jfk-terminal-end");
-        await g(`(__interiors.room.leave(), true)`);
+        // (a travel ✋ — the tube to the TKA Hotel — may have taken her into another room: a soft cut through one frame on
+        //  foot, then that room; wait for it to settle, then leave whichever room she's in)
+        await t.frames(20);
+        await t.until(`!window.__interiors || !__interiors.room || __interiors.room.ready`, "the room settled", 30000);
+        await g(`(window.__interiors && __interiors.room ? __interiors.room.leave() : 0, true)`);
         await t.until(`__lulu3d.state !== "interior"`, "out of the terminal", 30000);
         const r = await W.report(t); W.log(r); W.check(t, "jfk terminal: in + out", r); await W.reset(t);
       }

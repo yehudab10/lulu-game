@@ -13,6 +13,7 @@
 //
 // Returns T = { root, colliders + near(x, z), coins, lamps, cranes, stops, bumps, spots, jam, … dispose() }.
 import { FRONTS } from "./fronts.js";
+import { frontTints, dressFront, FRONT_KEYS } from "./housefronts.js";
 import * as THREE from "three";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
@@ -959,7 +960,12 @@ function* placeFace(B, kind, fr, counters) {
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
         const dark = R() < 0.32;
-        place(k, sx, sz, fr.rot, tints, { dark });
+        // 🏡 each house its own front (housefronts.js — its own seeded roll: trim / door colours, shutters, window boxes, an
+        //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
+        //    "fronts" clusters, drawn on HIGH only and near: index.js › cullClusters)
+        const fk = FRONT_KEYS.includes(k);
+        place(k, sx, sz, fr.rot, fk ? Object.assign({}, tints, frontTints(k, sx, sz)) : tints, { dark });
+        if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")
             T.homes.push({ key: k, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, dark, walls: tints && tints.Walls, face: kind });

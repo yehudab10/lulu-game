@@ -298,7 +298,7 @@ export function refreshCorner(unread = null, showKey = null) {
     if (!corner) return;
     if (unread != null) {
         const v = unread > 0 ? String(Math.min(99, unread)) : "";
-        if (v !== lastDot) { lastDot = v; const d = corner.firstElementChild; d.textContent = v; d.classList.toggle("on", !!v); }
+        if (v !== lastDot) { lastDot = v; const d = corner.querySelector(".lp-dot"); d.textContent = v; d.classList.toggle("on", !!v); }
     }
     if (showKey != null) {
         const k = showKey ? glyph("phone") : "";

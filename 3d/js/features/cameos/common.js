@@ -1,6 +1,7 @@
 // features/cameos — shared helpers: spawn timers (port of 2D 01b-spawn-tuning),
 // in-world speech bubbles, roadside spot finding, captions / chips / fades,
 // a tiny WebAudio synth for the cameo stings, and wallet helpers.
+import { stage } from "../../core/showit.js";
 import * as THREE from "three";
 import { ctx, css, emit, rand } from "../../core/ctx.js";
 import { save3d, shared, wallet, flushShared } from "../../core/save.js";
@@ -181,7 +182,13 @@ export function bubble(text, { bg = "#ffffff", fg = "#2b1b2e", tail = true, size
     sp.userData.base = size;
     sp.userData.age = 0;
     sp.setText = t => {
+        const raw = t;
+        if (sp.userData.raw === raw && sp.userData.text != null) { tex.needsUpdate = true; return; }
+        sp.userData.raw = raw;
+        const st = stage(t, sp.parent ? sp : null);              // 🎬 *directions* played, never written (core/showit.js)
+        t = st.text;
         const g = c.getContext("2d");
+        if (st.hide) { g.clearRect(0, 0, c.width, c.height); tex.needsUpdate = true; sp.userData.text = ""; return; }
         g.clearRect(0, 0, c.width, c.height);
         g.font = `700 46px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;
         const lines = wrap(g, t, c.width - 90);

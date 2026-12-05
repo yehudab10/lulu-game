@@ -26,6 +26,7 @@ import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
 import { roomMusic } from "../../score.js";
 import * as H from "../../hud.js";
+import { icon, emojiIcon } from "../../core/icons.js";
 import { Particles, Bubbles, sfx, tone } from "./fx.js";
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.
@@ -105,14 +106,15 @@ css("interiors", `
 #intFade { position: fixed; inset: 0; background: #0d0710; opacity: 0; pointer-events: none; display: flex; align-items: center;
   justify-content: center; color: #fff; font: 700 30px var(--font); letter-spacing: .04em; }
 #intFade.on { pointer-events: auto; }
-body.lulu-interior #hud .hud-top, body.lulu-interior #hud .hud-br, body.lulu-interior #hud .pill.score { display: none !important; }
+body.lulu-interior #hud .hud-top > :not(#tripLabel), body.lulu-interior #tripLabel:not(.room), body.lulu-interior #hud .hud-br, body.lulu-interior #hud .pill.score { display: none !important; }
 body.lulu-interior #touch .pedals { display: none !important; }
 body.lulu-interior #stickZone span { visibility: hidden; }
 .int-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 /* (a phone held sideways: the chip lives in the LEFT slot — see the HUD chip below — left-aligned and a little smaller) */
 .hud-slot.left .int-chip { align-items: flex-start; transform: scale(.85); transform-origin: top left; }
-.int-title { background: rgba(43,27,46,.78); color: #FFE082; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 16px;
-  letter-spacing: .04em; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+/* (the room's name is the sign family's door plaque at the top — hud.js › roomSign; this keeps its words for screen readers
+   + tests, out of sight: ONE title per room) */
+.int-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .int-hint { background: rgba(255,248,238,.9); color: var(--ink); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 13px;
   white-space: nowrap; transition: opacity .6s; }
 .int-hint.gone { opacity: 0; }
@@ -123,8 +125,8 @@ body.lulu-interior #stickZone span { visibility: hidden; }
   font-size: 26px; font-weight: 700; color: #fff; background: rgba(43,27,46,.6); }
 .int-caption { background: rgba(43,27,46,.88); color: #FFE082; border-radius: 18px; padding: 10px 20px; font-weight: 700; font-size: 18px;
   max-width: min(640px, 88vw); text-align: center; white-space: normal; }
-@media (max-width: 560px) { .int-title { font-size: 13px; padding: 5px 12px; } .int-hint { font-size: 11px; } .int-caption { font-size: 15px; } }
-body.tv .int-title { font-size: 26px; padding: 10px 28px; } body.tv .int-hint { font-size: 20px; padding: 6px 20px; }
+@media (max-width: 560px) { .int-hint { font-size: 11px; } .int-caption { font-size: 15px; } }
+body.tv .int-hint { font-size: 20px; padding: 6px 20px; }
 body.tv .int-meter { font-size: 24px; } body.tv .int-caption { font-size: 28px; } body.tv .int-beat { width: 96px; height: 96px; font-size: 40px; }
 `);
 const fade = document.createElement("div");
@@ -147,7 +149,9 @@ let cur = null;           // the Room Lulu is in
 let prevStick2d = false;
 export const current = () => cur;
 // keep the controls hint in step with whatever the player picks up (pad ↔ keys ↔ touch)
-on("device", () => { const h = cur && cur.chip && cur.chip.querySelector(".int-hint"); if (h) h.innerHTML = cur.hintHtml(); });
+on("device", () => { if (cur) cur.hintShown = false; });       // (re-drawn for the new device by update() — or dropped on touch)
+// the room's plaque comes back for 2 s when she's back in the room from something else: the pause menu, a minigame (update())
+on("pause", ({ paused }) => { if (!paused && cur && cur.ready && ctx.state === "interior") H.roomSignPing(2); });
 
 /** Register an interior: ctx.interiors[def.id] = { name, emoji, enter({ exit }), warm(), ready() }. */
 export function defineInterior(def) {
@@ -220,6 +224,34 @@ registerState("interior", {
     },
     update(dt, P) { if (cur) cur.update(dt, P); },
 });
+
+// 🎞️ (ci/alive) a room's person gets idle clips for its job (core/idles.js ROLES) from its id / model / pose
+const ROLE_RX = [
+    [/clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
+    [/cop|guard|bounc|officer|secur|lifeguard|bailiff|segal|bruno/i, "guard"],
+    [/wait|line|queue|patient|hypo|travel|passeng/i, "wait"],
+    [/bochur|chavrus|student|learn/i, "study"],
+    [/kid|child|baby/i, "fan"],
+];
+function roleFor(id, key, pose) {
+    if (pose && pose.sit) return "seat";
+    const s = String(id) + " " + String(key);
+    for (const [rx, r] of ROLE_RX) if (rx.test(s)) return r;
+    return null;
+}
+
+/** The name on a room's door plaque: its proper name ("The Thirsty Scholar"), else its title in title case — "🍕 PIZZA SHMIZZA"
+ *  → "Pizza Shmizza" (small words lower, short capitals like TKA kept). */
+const SMALL = new Set(["the", "of", "and", "a", "an", "at", "on", "in", "to", "for", "by"]);
+export function plaqueName(def) {
+    const n = String(def.name || "").trim();
+    if (/^[A-Z0-9]/.test(n)) return n;
+    const t = String(def.title || n).replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").split(/\s+[—–-]\s+/)[0].trim();
+    return t.split(/\s+/).map((w, i) => { const l = w.toLowerCase();
+        if (i > 0 && SMALL.has(l)) return l;
+        if (w.length <= 3 && w === w.toUpperCase() && !SMALL.has(l)) return w;
+        return l.replace(/(^|[-'’])([a-z])/g, (m, p, c) => p + c.toUpperCase()).replace(/[’']S\b/g, "'s"); }).join(" ");
+}
 
 // ── the Room ─────────────────────────────────────────────────────────────
 const V = new THREE.Vector3(), V2 = new THREE.Vector3();
@@ -369,7 +401,7 @@ export class Room {
 
     build(luluKey, s2) {
         const def = this.def;
-        const set = this.set = makeSet({ light: def.light || "indoor", sky: def.sky, fog: def.fog });
+        const set = this.set = makeSet({ light: def.light || "indoor", sky: def.sky, fog: def.fog, room: !def.outdoor });
         if (def.fov) { set.camera.fov = def.fov; set.camera.updateProjectionMatrix(); }
         const root = this.root = models[def.model].clone(true);
         set.add(root);
@@ -410,7 +442,11 @@ export class Room {
         const slot = H.hudSlot(short ? "left" : "center");
         this.chip = document.createElement("div");
         this.chip.className = "int-chip";
-        this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-hint">${this.hintHtml()}</div><div class="int-extra"></div>`;
+        this.chip.innerHTML = `<div class="int-title">${def.title}</div><div class="int-extra"></div>`;
+        // the controls: at the bottom like every other screen, the FIRST visit of this room only, never on touch (update())
+        const seen = store("interiors", { seen: {} }).seen, rid = def.id || def.name || def.title;
+        this.hintFirst = !seen[rid]; seen[rid] = 1; saveSoon();
+        this.hintShown = false;
         slot.appendChild(this.chip);
         this.extraEl = this.chip.querySelector(".int-extra");
 
@@ -442,9 +478,11 @@ export class Room {
             this.outArmed = false;
         }
         this.updateCamera(0, true);
-        H.banner(`${def.emoji} <b>${def.name}</b>${def.tagline ? `<small>${def.tagline}</small>` : ""}`, 2200, { key: "room" });
+        // ONE title: the room's name on the sign family's door plaque, top-centre (hud.js › roomSign) — a drawn glyph, no emoji
+        const ic = emojiIcon(def.emoji) || emojiIcon(String(def.title || "").trim().split(/\s/)[0]);
+        H.roomSign({ name: plaqueName(def), sub: def.tagline || null, icon: icon(ic || "door", { size: 22 }) });
         this.cardPending = false;
-        this.cardT = 6;               // (ci/roomtitle: for a few seconds the card yields to any bubble already up — update())
+        this.cardT = 6;               // (ci/roomtitle: for a few seconds the plaque yields to any bubble already up — update())
     }
 
     hintHtml() {
@@ -514,7 +552,7 @@ export class Room {
      */
     person(id, key, spotName, opts = {}) {
         const s = typeof spotName === "string" ? (this.spots[spotName] || { x: 0, z: 0, ry: 0 }) : spotName;
-        const p = spawnPerson(key, { colors: opts.colors || null, scale: opts.scale || 1 });
+        const p = spawnPerson(key, { colors: opts.colors || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
         p.obj.position.set(s.x, (opts.y || 0) + (s.y || 0), s.z);
         p.obj.rotation.y = s.ry || 0;
         this.set.add(p.obj);
@@ -595,10 +633,9 @@ export class Room {
      *  gone (≤ 2.6 s, re-checked every 0.25 s). */
     bubble(text, at, secs, opts, waited = 0, beatOf = SHARE_STATS.ctx) {
         if (this.shareKey && !waited) SHARE_STATS.calls++;
-        const cur = H.notifyState().banner;
-        if ((this.cardPending || (cur && cur.key === "room")) && !this.disposed) {
+        if ((this.cardPending || H.roomSignUp()) && !this.disposed) {
             const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
-            if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
+            if (hers) { H.roomSignHide(); this.cardPending = false; }
             else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25, beatOf); } }); return; }
         }
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
@@ -714,6 +751,8 @@ export class Room {
         if (this.mode && this.mode.stop) { try { this.mode.stop(this); } catch (e) { console.error(e); } }
         if (this.def.dispose) { try { this.def.dispose(this); } catch (e) { console.error(e); } }
         if (this.chip) this.chip.remove();
+        H.roomSign(null);
+        if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; }
         H.prompt("");
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
@@ -738,7 +777,7 @@ export class Room {
         //  never draws over a speech bubble; ci/roomtitle)
         if (this.cardT > 0) {
             this.cardT -= dt;
-            if (this.bubbles && this.bubbles.list.length) { const b = H.notifyState().banner; if (b && b.key === "room") { H.dropBanners(x => x.key === "room"); this.cardT = 0; } }
+            if (this.bubbles && this.bubbles.list.length && H.roomSignUp()) { H.roomSignHide(); this.cardT = 0; }
         }
         // features/houseitems: the thing in her hand / her pepper / a rocket, in THIS room (not homes' houses: there the
         // item button is SNEAK) — a context of its own, or "no rockets indoors"
@@ -749,7 +788,11 @@ export class Room {
             this.fadeIn = Math.min(1, this.fadeIn + dt / 0.45);
             setFade(1 - this.fadeIn, "");
         }
-        if (this.t > 8 && this.chip) { const h = this.chip.querySelector(".int-hint"); if (h && !h.classList.contains("gone")) h.classList.add("gone"); }
+        // the controls hint (first visit, pad / keys): the bottom line for 8 s — app.js shows ctx.G.hint there
+        // (a room that sets its own bottom hint — JFK's hall — keeps it: ours only goes on an empty line)
+        const wantHint = this.hintFirst && this.t < 8 && input.device !== "touch";
+        if (wantHint) { const h = this.hintHtml(); if (this.hintShown ? ctx.G.hint !== h && (!ctx.G.hint || ctx.G.hint === this.hintWas) : !ctx.G.hint) { ctx.G.hint = h; this.hintWas = h; this.hintShown = true; } else if (!this.hintShown) this.hintFirst = false; }
+        else if (this.hintShown) { if (ctx.G.hint === this.hintWas) ctx.G.hint = ""; this.hintShown = false; this.hintFirst = this.t < 8 && this.hintFirst; }
         if (this.leaving) {
             // (she WALKED out of the door: the street, this frame — no fade; ci/doors)
             if (this.walkOut) { this.finishLeave(); return; }
@@ -763,7 +806,7 @@ export class Room {
         if (this.mode) {
             let done = false;
             try { done = this.mode.update(this, dt, P); } catch (e) { console.error("[interiors mode]", e); done = true; }
-            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); }
+            if (done) { const m = this.mode; this.mode = null; if (m.stop) m.stop(this); m.done(); H.roomSignPing(2); }
             P = {};
         }
         this.updateLulu(dt);
@@ -781,6 +824,14 @@ export class Room {
         H.prompt(this.near ? `${glyph("interact")} ${typeof this.near.label === "function" ? this.near.label(this) : this.near.label}` : "");
         // characters
         const L = this.lulu.obj.position;
+        // 🎞️ (ci/alive) heads turn: to Lulu when she walks close, to whoever is talking (core/idles.js — Person.glance)
+        const tk = this.talker && ctx.dialogOpen && this.talker.p ? this.talker.p.obj.position : null;
+        for (const q of this.people) {
+            if (q.p.idleOn === false || q.pose.lie) continue;
+            const o = q.p.obj.position;
+            if (tk && q !== this.talker) { if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) q.p.glance(tk.x, tk.z, 1.2); }
+            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 6.5) { q.p.lookAt(L.x, L.z, 2.2); q.noticeT = 5 + Math.random() * 4; }
+        }
         for (const q of this.people) {
             const talking = this.talker === q && ctx.dialogOpen;
             // 🌍 another player in this room is talking to / being served by this person (together/rooms.js › rx): turned to
@@ -795,6 +846,7 @@ export class Room {
         }
         if (this.def.tick) this.def.tick(this, dt);
         if (this.data.usables && ctx.usables) { try { ctx.usables.tick(this, dt, P); } catch (e) { console.error("[interiors] usables", e); } }
+        if (ctx.alive && this.data.alive) { try { ctx.alive.tick(this, dt); } catch (e) { console.error("[interiors] alive", e); } }
         // timers (🌍 a shared room's repeating ones on the world clock's beat, with the room's dice — see roomClock)
         const RC = this.shareKey ? roomClock() : null;
         for (let i = this.timers.length - 1; i >= 0; i--) {

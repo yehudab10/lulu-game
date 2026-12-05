@@ -82,8 +82,8 @@ module.exports = {
       t.check("an interchange can be planned ahead", typeof E === "number", String(E));
       await place(E - 330, 5.25, 22);
       await t.frames(8);
-      t.check("the next-exit chip shows its town (≤ 1 mi ahead)", await t.L(`/EXIT.*91.*LAKEWOOD/.test((document.querySelector(".exits-chip") || {}).textContent || "")`), await t.L(`(document.querySelector(".exits-chip") || {}).textContent || "none"`));
-      t.check("…as a .hud-secondary chip (HUD Clean hides it)", await t.L(`!!document.querySelector(".exits-chip.hud-secondary")`));
+      t.check("the road sign at the top shows the exit + its town (≤ 1 mi ahead)", await t.L(`/EXIT 91 · LAKEWOOD/i.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
+      t.check("…one sign: no second next-exit chip (ci/exitsign)", await t.L(`!document.querySelector(".exits-chip")`));
       // into the decel lane (the cue), then back into the right lane before the gore
       await route(E, [[-260, 5.25], [-200, 6.2], [-150, 8.6], [-110, 8.7], [-70, 8.4], [-40, 6.2], [-10, 5.25], [40, 5.25], [90, 5.25], [140, 5.25], [190, 5.25], [240, 5.25], [290, 5.25]], 20, { r: 6 });
       await t.until(`__lulu3d.ctx.car.s > ${E} - 120`, "drives down to the gantry", 40000);
@@ -152,7 +152,11 @@ module.exports = {
           for (const sg of c.world.signs) { if (sg.s < E - 1500 || sg.s > E + 480) continue; signs++; const d = sg.builtD != null ? sg.builtD : sg.d; if (!W.offLanes(sg.s, d, (sg.w || 4.2) / 2, 0.4)) bad.push("sign:" + sg.lines.join(" ").slice(0, 24) + "@" + Math.round(sg.s - E)); }
           // and every static collider the chunks built there (anybody's tree, pole, house, prop, sign)
           let cols = 0;
-          for (const ch of c.world.chunks.values()) for (const co of ch.colliders) { const n = near(co.x, co.z, E); if (n.s < E - 260 || n.s > E + 450 || co.kind === "car") continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
+          for (const ch of c.world.chunks.values()) for (const co of ch.colliders) { const n = near(co.x, co.z, E); if (n.s < E - 260 || n.s > E + 450 || co.kind === "car") continue;
+            // (a collider far out on the cross road (≥ 60 m off the highway) maps to the highway's frame with the road's curvature in it — the Welcome sign's
+            //  r 2.9 collider lands at u 165.4 or 166.3 or 167.0 depending on which exit / bend, while the cross road's lanes are drawn straight at u 172.2: right on
+            //  the edge, red on some exits, green on others. Those props are checked exactly, in the layout's own (u, d), by the props loop above.)
+            if (Math.abs(n.d) > 60) continue; cols++; if (!W.offLanes(n.s, n.d, Math.max(0.15, co.r * 0.8), Math.max(0.15, co.r * 0.8))) bad.push(co.kind + "@" + Math.round(n.s - E) + "," + n.d.toFixed(1)); }
           return { signs, cols, bad }; })`);
       t.check("no sign, prop, rail or collider overlaps the interchange's lanes (decel / ramps / gores / cross roads / on-ramp / accel)", !scan.bad.length && scan.cols > 20, JSON.stringify(scan).slice(0, 400));
       t.check("the exit-number tab rides on the advance signs", await g(`ctx.world.signs.some(s => s.tab === "EXIT 91")`));
@@ -203,7 +207,7 @@ module.exports = {
       await noRoute();
       await place(RSs - 230, 5.25, 14);
       await t.frames(14);          // (the chip refreshes every 0.25 s of game time)
-      t.check("the chip says REST AREA ahead", await t.L(`/REST AREA/.test((document.querySelector(".exits-chip") || {}).textContent || "")`), await t.L(`(document.querySelector(".exits-chip") || {}).textContent || "none"`));
+      t.check("the road sign says REST AREA ahead (the blue services sign)", await t.L(`/REST AREA/i.test(document.getElementById("tripLabel").textContent) && document.getElementById("tripLabel").classList.contains("rest")`), await t.L(`document.getElementById("tripLabel").textContent`));
       const pts = [];
       for (let u = -220; u <= 10; u += 10) pts.push([u, u < -190 ? 5.25 : u < -80 ? 5.25 + (u + 190) / 110 * 3.6 : offD(u)]);
       pts.push([30, 27], [70, 27.5], [120, 28], [170, 28.6], [186, 28.6], [194, 28.6]);
@@ -244,10 +248,11 @@ module.exports = {
       await t.until(`__lulu3d.ctx.dialogOpen`, "the counter guy asks", 6000);
       await t.frames(30);
       await t.shot("food-court");
+      const menu = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
       await t.click(/knish/i);
       await t.frames(10);
       await dialogOut();
-      t.check("a knish heals a heart (exits:food)", (await g(`ctx.G.hearts`)) > h0 && (await evs()).some(e => e.startsWith("exits:food")), `${h0} → ${await g(`ctx.G.hearts`)}`);
+      t.check("a knish heals a heart (exits:food)", (await g(`ctx.G.hearts`)) > h0 && (await evs()).some(e => e.startsWith("exits:food")), `${h0} → ${await g(`ctx.G.hearts`)} · coins ${c0} → ${await g(`L3.wallet ? L3.wallet.coins : 0`)} · menu ${JSON.stringify(menu)} · events ${JSON.stringify((await evs()).filter(e => /exits:food/.test(e)))}`);
       // the restrooms
       await walkTo(67, 49.2);
       t.check("by the restrooms: ✋ RESTROOMS", /RESTROOMS/.test(await prompt()), await prompt());

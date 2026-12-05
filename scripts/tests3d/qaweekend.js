@@ -115,7 +115,7 @@ const besideCar = t => t.game(`(() => { const F = ctx.foot.debug.F, c = F.car &&
  *  stick on the 📝 / ON FOOT chips on a phone on its side, the prompt on the speedo with a controller on a phone held
  *  upright — checked here now; scripts/tests3d/hudfit.js covers more screens + the ⏭ / WELCOME cases.) */
 const hudOverlap = t => t.L(`(() => { const out = [], W = innerWidth, H = innerHeight;
-    for (const e of document.querySelectorAll("#hud .hud-tl .pill, #hud .trip, #tripLabel, #pauseBtn, #phoneBtn, #slot-left > *, #slot-right > *, #hud .speedo, #skipBtn, #banner, #slot-bottom .prompt, #padHint, #stickBase")) {
+    for (const e of document.querySelectorAll("#hud .hud-tl .pill, #tripLabel, #pauseBtn, #phoneBtn, #slot-left > *, #slot-right > *, #hud .speedo, #skipBtn, #banner, #slot-bottom .prompt, #padHint, #stickBase")) {
       let hid = false; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden" || +c.opacity < 0.1 || n.classList.contains("hidden")) { hid = true; break; } }
       if (hid || !e.textContent.trim() && e.id !== "phoneBtn" && e.id !== "pauseBtn") continue;
       // (a text sliding in / out — jphIn / jphOut run on wall time — is off the edge for a moment on purpose: not a layout fault)
@@ -156,6 +156,9 @@ async function town(t) {
   await t.tap(0);
   if (!await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "✋ GET IN: driving", 30000)) return;
   const c0 = await coins(t);
+  // (every wallet change from here to the check at the end, with who made it — the economy rule below is about honk / splash / ram,
+  //  but the window is a whole mashed drive: a red must say WHO paid or took coins)
+  await t.L(`import("./js/core/ctx.js").then(m => { window.__wl = []; m.on("wallet", e => window.__wl.push([e.delta, new Error().stack.split("\\n").slice(2, 8).map(x => x.trim().replace(/^at /, "").replace(/\\(?https?:[^ )]*\\/js\\//, "(").replace(/\\)$/, "")).join(" < ")])); return true; })`);
   // backed up against her own house, the chase cam behind the car stays out of the house (it showed one flat colour)
   const hc = await g(`(() => { const hp = ctx.world.road.point(30, 21, {}); let best = null; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.kind === "house" && !c.off && c.r >= 2 && Math.hypot(c.x - hp.x, c.z - hp.z) < 14 && (!best || c.r > best.r)) best = { x: c.x, z: c.z, r: c.r }; return best; })()`);
   if (hc) {
@@ -315,7 +318,8 @@ async function town(t) {
     await W.reset(t);
   }
   const c1 = await coins(t);
-  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", c1 <= c0, `${c0} → ${c1}`);
+  const wl = await t.L(`window.__wl`);
+  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", c1 <= c0, `${c0} → ${c1} · wallet events: ${JSON.stringify(wl).slice(0, 1500)}`);
 
   // ── Midwood, the rain stopped: manholes, steam, mash on foot + in the car ──
   await g(`(ctx.atmos.debug.weather("clear"), ${D}.rain(0.6), true)`);

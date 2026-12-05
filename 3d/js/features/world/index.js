@@ -33,7 +33,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { registerModels } from "../../models.js";
 import * as H from "../../hud.js";
-import { home, homeTick, titleCamera, onTitle, streetVisibility, applyHoliday, placeParked, holidayNow, S_HOME, tendSite, relocate } from "./home.js";
+import { home, homeTick, titleCamera, onTitle, streetVisibility, applyHoliday, placeParked, holidayNow, S_HOME, tendSite, relocate, FIT } from "./home.js";
 import { store, saveSoon } from "../../core/save.js";
 import { departInfo, comeHome } from "./depart.js";
 import { placesApi, reservePlaces } from "./places.js";
@@ -49,6 +49,7 @@ registerModels({ world_gas: "world_gas", world_lookout: "world_lookout" });
 //    shop doors and the households read the same hour off the sky) ──
 export function localClock(date = new Date()) { return clockFor(date.getHours() + date.getMinutes() / 60); }
 let clockOverride = null;
+const TITLE_LOOK = (() => { try { const q = new URLSearchParams(location.search).get("titlelook"); if (q === "0") return null; if (q != null && isFinite(+q)) return ((+q % 1) + 1) % 1; } catch (e) { /* no URL */ } return 0.42; })();
 
 on("boot", () => {
     // the title is a live street, not an attract-mode loop
@@ -66,6 +67,9 @@ on("boot", () => {
     reservePlaces(ctx.world);
     // atmos keeps the day + weather running on the title, on the device's clock
     if (ctx.atmos && ctx.enabled("world")) ctx.atmos.titleClock = () => clockOverride != null ? clockOverride : localClock();
+    // …but DRAWN at its best light (ci/icons): golden hour, whatever the device's hour (atmos keeps the real clock under it
+    // and eases to it on PLAY). A pinned clock (a test, ctx.places.debug.clock) is drawn as it is. ?titlelook=0 = the real hour.
+    if (ctx.atmos && ctx.enabled("world")) ctx.atmos.titleLook = () => clockOverride != null || TITLE_LOOK == null ? null : TITLE_LOOK;
 });
 hook("titleCamera", (dt, camera) => titleCamera(dt, camera), -1000);
 hook("update", dt => { tendSite(dt); streetVisibility(); }, -90);
@@ -131,6 +135,9 @@ ctx.places = Object.assign(placesApi, {
         clock(v) { clockOverride = v == null ? null : v; return clockOverride; },
         localClock,
         parkNow: () => { placeParked(); return true; },
+        /** The title camera's composition (what it measured + how it moved). */
+        fit: () => FIT,
+        home,
         holiday: () => { home.decoFor = null; return applyHoliday(); },
     },
 });
