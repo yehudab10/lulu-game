@@ -9,6 +9,7 @@ import { defineInterior, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
 import { buyExtra } from "../garage/buy.js";
 import { titleCase } from "./data.js";
+import * as kit from "../shops/kit.js";
 
 // (the door on the −z side and the shop toward +z: the engine's fixed room camera (yaw 0) looks +z from behind her)
 const DOOR = { x: 0, z: -2.9 };
@@ -79,8 +80,13 @@ function build(rt) {
     const who = R.who || { key: "npcMan", name: "the owner" };
     rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });
     const hi = pool(R.hi || ["Hello!"]);
+    // (ci/shops3 — the shop kit: the bell on the door, the owner looks up with one of their lines, follows her with their
+    //  head, and has a word when she heads out — "bye" after her one thing, "just looking?" without it)
+    kit.bell();
+    rt.data.did = false;
+    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.owner; if (o && !rt.disposed) kit.react(o.p, "storefront", "enter", t => rt.bubble(t, o.p.obj, 2.8), { enter: R.hi || ["Hello!"] }); } });
     rt.hot({ id: "owner", x: 0, z: 0.6, who: "owner", r: 1.3, label: `${R.emoji || "💬"} Talk to ${who.name}`,
-        action: rt => { tone(520, 0.06, "sine", 0.08); CUR.said++; return rt.say(who.name, hi(), { emoji: R.emoji, color: accent, person: rt.byId.owner }); } });
+        action: rt => { tone(520, 0.06, "sine", 0.08); CUR.said++; rt.data.did = true; return rt.say(who.name, hi(), { emoji: R.emoji, color: accent, person: rt.byId.owner }); } });
     if (R.act) {
         const A = R.act, next = pool(A.lines);
         rt.hot({ id: "act", x: -2.9, z: -1.3, r: 1.3, label: A.label,
@@ -90,6 +96,8 @@ function build(rt) {
                     if (!res.ok) return rt.say(who.name, res.why === "poor" ? "Five coins, sweetie. Come back when you've got five coins. I'll be here. I'm always here." : "Hm. Not today.", { emoji: R.emoji, color: accent, person: rt.byId.owner });
                 }
                 tone(660, 0.07, "triangle", 0.08);
+                if (A.cost) kit.till();
+                rt.data.did = true;
                 emit("storefronts:act", { id, cost: A.cost || 0 });
                 emit("stat", { id: "storefrontActs", n: 1 });
                 return rt.say("", next(), { emoji: R.emoji, color: accent });
@@ -105,6 +113,15 @@ const DEF = defineInterior({
     bounds: { x0: -W / 2 + 0.35, x1: W / 2 - 0.35, z0: -D / 2 + 0.4, z1: D / 2 - 0.35 },
     cam: { dist: 6.4, height: 4.2 },
     build(rt) { build(rt); },
+    tick(rt, dt) {
+        const o = rt.byId.owner, L = rt.lulu && rt.lulu.obj.position, d = rt.spots.door;
+        if (!o || !L) return;
+        if (!rt.busy && !rt.mode) kit.watch(o.p, L.x, L.z, dt, 2.5);
+        if (d && !rt.data.byeSaid && rt.t > 3 && Math.hypot(L.x - d.x, L.z - d.z) < 1.4) {
+            rt.data.byeSaid = true;
+            kit.react(o.p, "storefront", rt.data.did ? "bye" : "nothing", t => rt.bubble(t, o.p.obj, 2.4));
+        }
+    },
 });
 /** Dress the one room as shop `id` (before she walks in): its row + the lines on its sign outside. */
 export function dress(id, row, lines = null) {

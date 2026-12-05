@@ -1,106 +1,77 @@
-// features/casino/blackjack.js — 🃏 BLACKJACK at Dovi's table: ✋ at the table → a card (touch / pad / keys): pick the
-// bet → DEAL (the bet leaves the wallet first — purse.take) → HIT / STAND / DOUBLE → Dovi turns her second card and draws to
+// features/casino/blackjack.js — 🃏 BLACKJACK at Dovi's table: ✋ at the table → she sits, the camera comes over the felt
+// (table3d.js: drawn cards dealt from the shoe and turned over, a chip stack on her spot), a slim strip at the bottom
+// (touch / pad / keys): pick the bet → DEAL (the bet leaves the wallet first — purse.take) → HIT / STAND / DOUBLE → Dovi turns her second card and draws to
 // 17 → the hand is settled (purse.give) and paid when it shows (purse.collect). The rules + the exact house edge: odds.js.
 // Every card is drawn fresh from the crypto RNG when it is dealt; the dealer's second card only after Lulu is done (no hole
 // card — so a 💾 save code made mid-hand holds nothing to peek at). The hand in progress is saved (S.hand: her cards, the
 // dealer's up card, the bet): a reload mid-hand finishes it as a STAND at the next boot and pays what it pays — the
 // outcome can't be re-rolled, the bet can't be taken back.
-import { ctx, css, emit } from "../../core/ctx.js";
+import { emit } from "../../core/ctx.js";
 import { wallet, saveNow } from "../../core/save.js";
-import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { BJ, LINES, CAST } from "./data.js";
 import { card, handValue, dealerPlay, bjPayout } from "./odds.js";
+import { tableCam, cardKit, chipKit, badgeKit, slideStack } from "./table3d.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
 import { S, take, give, collect, warnDue, BOOT } from "./purse.js";
 
-css("casino-bj", `
-#screenCard.bj-card { width: min(600px, 100%); padding: 10px 14px 8px; background: #0E3B22; color: #F1F8E9; border: 3px solid #E0B23A; }
-.bj-head { font-weight: 700; font-size: 17px; color: #FFD54F; text-align: center; }
-.bj-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; min-height: 70px; }
-.bj-who { width: 70px; font-size: 13px; font-weight: 700; text-align: right; opacity: .9; }
-.bj-who b { display: block; font-size: 20px; color: #FFD54F; }
-.bj-cards { display: flex; gap: 5px; flex-wrap: wrap; }
-.bj-c { width: 46px; height: 66px; border-radius: 7px; background: #FFFDF5; color: #212121; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; font-weight: 800; font-size: 20px; line-height: 1; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
-.bj-c i { font-style: normal; font-size: 22px; }
-.bj-c.red { color: #C62828; }
-.bj-c.back { background: repeating-linear-gradient(45deg, #6A1B9A 0 6px, #4A148C 6px 12px); border: 3px solid #FFFDF5; }
-.bj-msg { min-height: 20px; text-align: center; font-weight: 700; font-size: 15px; color: #FFD54F; margin: 2px 0; }
-.bj-bet { text-align: center; font-size: 14px; } .bj-bet b { color: #FFD54F; font-size: 16px; }
-.bj-rules { text-align: center; font-size: 11px; opacity: .75; }
-#screenCard.bj-card .menu { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-#screenCard.bj-card .menu .btn { width: auto; flex: 0 1 auto; padding: 8px 14px; }
-#screenCard.bj-card .menu .btn.bj-main { min-width: 140px; flex: 1 1 140px; max-width: 220px; }
-@media (max-height: 460px) { #screenCard.bj-card { padding: 6px 10px 5px; } .bj-row { min-height: 54px; margin: 3px 0; } .bj-c { width: 36px; height: 52px; font-size: 16px; }
-  .bj-c i { font-size: 17px; } .bj-rules { display: none; } #screenCard.bj-card .menu { margin-top: 4px; } #screenCard.bj-card .menu .btn { padding: 5px 12px; font-size: 14px; } }
-body.tv #screenCard.bj-card { width: min(820px, 100%); } body.tv .bj-c { width: 70px; height: 100px; font-size: 30px; } body.tv .bj-c i { font-size: 34px; }
-body.tv .bj-msg, body.tv .bj-bet { font-size: 22px; } body.tv .bj-head { font-size: 26px; }
-`);
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const RANK = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], SUIT = ["♠", "♥", "♦", "♣"];
 /** The table she's at: { bet, phase: "bet" | "deal" | "play" | "dealer" | "done", p, d, dbl, q (cards still to show), t, msg, warn, r } */
 export const BJT = { cur: null, lastBet: 10, force: null };
 /** Tests: a list of ranks dealt in order (player, dealer up, player, then hits / the dealer's) instead of the RNG. */
 const draw = () => (BJT.force && BJT.force.length ? { r: BJT.force.shift(), s: 0 } : card());
 
-function cardHtml(c, hidden) {
-    if (hidden) return `<span class="bj-c back"></span>`;
-    return `<span class="bj-c${c.s === 1 || c.s === 2 ? " red" : ""}">${RANK[c.r]}<i>${SUIT[c.s]}</i></span>`;
-}
-function html() {
-    return `<div class="bj"><div class="bj-head">🃏 ${BJ.name} · ${CAST.dealer.full}</div>
-<div class="bj-row"><div class="bj-who">${CAST.dealer.name}<b class="bj-dv"></b></div><div class="bj-cards bj-d"></div></div>
-<div class="bj-row"><div class="bj-who">You<b class="bj-pv"></b></div><div class="bj-cards bj-p"></div></div>
-<div class="bj-msg"></div><div class="cz-warn"></div><div class="bj-bet"></div>
-<div class="bj-rules">Blackjack pays 3 : 2 · dealer stands on 17 · double on any two cards</div></div>`;
-}
+const html = () => stripHtml("bj");
 function buttons() {
     const c = BJT.cur;
     if (c.phase === "play") {
         const out = [
-            { label: "👆 Hit", cls: "secondary bj-main", id: "bjHit", action: () => act("hit") },
-            { label: "✋ Stand", cls: "primary bj-main", id: "bjStand", action: () => act("stand") },
+            { label: "HIT", cls: "secondary cz-go", id: "bjHit", action: () => act("hit") },
+            { label: "STAND", cls: "primary cz-go", id: "bjStand", action: () => act("stand") },
         ];
-        if (c.p.length === 2 && wallet.coins >= c.bet) out.push({ label: `✌️ Double · ${c.bet}`, cls: "secondary", id: "bjDouble", action: () => act("double") });
+        if (c.p.length === 2 && wallet.coins >= c.bet) out.push({ label: "DOUBLE", cls: "secondary cz-go", id: "bjDouble", action: () => act("double") });
         return [out, "bjStand"];
     }
-    return [[
-        { label: "➖ Bet less", cls: "secondary", action: () => setBet(-1) },
-        { label: `🃏 Deal · ${c.bet}`, cls: "primary bj-main", id: "bjDeal", action: () => deal() },
-        { label: "➕ Bet more", cls: "secondary", action: () => setBet(1) },
-        { label: `Get up ${glyph("back")}`, cls: "secondary", action: () => { c.done = true; } },
-    ], "bjDeal"];
+    return [betButtons({ label: "DEAL", id: "bjDeal", action: () => deal() }, () => setBet(-1), () => setBet(1), () => { c.done = true; }), "bjDeal"];
 }
 function show() {
     const c = BJT.cur;
     const [b, focus] = buttons();
     c.btnKey = c.phase === "play" ? `play${c.p.length}` : "bet";
-    H.showScreen(html(), b, { onBack: () => back(), cls: "bj-card", focus });
+    H.showScreen(html(), b, { onBack: () => back(), cls: "cz-strip", focus });
     paint();
 }
 function back() {
     const c = BJT.cur; if (!c) return;
     if (c.phase === "bet" || c.phase === "done") { c.done = true; return; }
-    c.msg = LINES.bj.midHand; paint();
+    say(LINES.bj.midHand);
+}
+/** Dovi says it (one short line over his head) — the table's only words. */
+function say(text, secs = 2.4) {
+    const c = BJT.cur; if (!c) return;
+    c.msg = text;
+    const rt = c.rt, d = rt && rt.byId && rt.byId.dealer;
+    if (d && !rt.disposed) rt.bubble(text, d.p.obj, secs);
+}
+/** Dovi's body: a clap (her win), a shrug-point (his), a nod. */
+function gesture(kind) {
+    const c = BJT.cur, d = c && c.rt && c.rt.byId.dealer; if (!d) return;
+    d.pose = kind === "clap" ? { cheer: true } : kind === "point" ? { point: true } : { talk: true };
+    c.rt.timers.push({ once: true, t: 1.4, gate: false, fn: () => { d.pose = {}; } });
 }
 function paint() {
-    const c = BJT.cur; if (!c || !H.screenOpen()) return;
-    const card_ = H.screenCard();
-    if (!card_.querySelector(".bj")) return;
+    const c = BJT.cur; if (!c) return;
     const shownP = c.p.slice(0, c.p.length - c.q.filter(x => x.who === "p").length);
     const shownD = c.d.slice(0, c.d.length - c.q.filter(x => x.who === "d").length);
-    const dHidden = c.phase === "deal" || c.phase === "play";
-    card_.querySelector(".bj-p").innerHTML = shownP.map(x => cardHtml(x)).join("");
-    card_.querySelector(".bj-d").innerHTML = shownD.map(x => cardHtml(x)).join("") + (dHidden && shownD.length === 1 ? cardHtml(null, true) : "");
-    card_.querySelector(".bj-pv").textContent = shownP.length ? handValue(shownP).total : "";
-    card_.querySelector(".bj-dv").textContent = shownD.length ? handValue(shownD).total : "";
-    card_.querySelector(".bj-msg").textContent = c.msg || "";
-    card_.querySelector(".cz-warn").textContent = c.warn || "";
-    card_.querySelector(".bj-bet").innerHTML = `Bet <b>${c.bet}${c.dbl ? " × 2" : ""}</b> · You have <b>${fmt(wallet.coins)}</b> 💰`;
-    const dl = card_.querySelector("#bjDeal"); if (dl) dl.innerHTML = `🃏 Deal · ${c.bet}`;
+    if (c.badgeP) {
+        const T = c.at, P = handValue(shownP), D = handValue(shownD);
+        c.badgeP.set(shownP.length ? P.total : null, T.x - 0.55, T.z + 0.24, P.bust ? "#C62828" : P.total === 21 ? "#2E7D32" : "#2B1B2E");
+        c.badgeD.set(shownD.length ? D.total : null, T.x - 0.55, T.z - 0.2, D.bust ? "#C62828" : "#2B1B2E");
+    }
+    paintStrip(c.bet * (c.dbl ? 2 : 1), wallet.coins);
 }
 function setBet(d) {
     const c = BJT.cur; if (!c || (c.phase !== "bet" && c.phase !== "done")) return;
@@ -115,8 +86,11 @@ function queue(who, n = 1) { const c = BJT.cur; for (let i = 0; i < n; i++) { co
 /** DEAL: the bet is taken, then the cards. → false (can't cover it / not now). */
 export function deal() {
     const c = BJT.cur; if (!c || (c.phase !== "bet" && c.phase !== "done")) return false;
-    if (!take(c.bet, "blackjack")) { c.msg = wallet.coins > 0 ? `Not enough for ${c.bet} — try a smaller bet.` : LINES.broke; tone(180, 0.1, "square", 0.04); paint(); return false; }
+    if (!take(c.bet, "blackjack")) { say(wallet.coins > 0 ? "Smaller bet, sweetheart." : "No chips, no cards."); tone(180, 0.1, "square", 0.04); paint(); return false; }
     c.p = []; c.d = []; c.q = []; c.dbl = false; c.msg = ""; c.r = null; c.t = 0; c.phase = "deal";
+    if (c.cards) c.cards.clear();
+    if (c.chips) { c.chips.stack.position.set(0, 0, 0); c.chips.set(c.bet); c.rake = null; }
+    tone(260, 0.06, "triangle", 0.05); tone(320, 0.05, "triangle", 0.04, 0, 0.05);      // (her chips go out onto the circle)
     queue("p"); queue("d"); queue("p");
     saveHand();
     show();
@@ -127,8 +101,8 @@ export function deal() {
 export function act(what) {
     const c = BJT.cur; if (!c || c.phase !== "play" || c.q.length) return false;
     if (what === "double") {
-        if (c.p.length !== 2 || !take(c.bet, "blackjack")) { c.msg = "Not enough to double."; paint(); return false; }
-        c.dbl = true; queue("p"); saveHand(); c.after = "stand"; show(); return true;
+        if (c.p.length !== 2 || !take(c.bet, "blackjack")) { say("Not enough to double."); paint(); return false; }
+        c.dbl = true; if (c.chips) c.chips.set(c.bet * 2); queue("p"); saveHand(); c.after = "stand"; show(); return true;
     }
     if (what === "hit") { queue("p"); saveHand(); c.after = "check"; paint(); return true; }
     if (what === "stand") { toDealer(); return true; }
@@ -151,16 +125,24 @@ function settle(rt, quiet = false) {
     collect(r);
     c.phase = "done"; c.r = r;
     const P = handValue(c.p), D = handValue(c.d), stake = c.bet * (c.dbl ? 2 : 1);
-    c.msg = P.bj && !c.dbl && !D.bj ? `${pick(LINES.bj.bj)} +${fmt(win)} 💰`
+    const line = P.bj && !c.dbl && !D.bj ? pick(LINES.bj.bj)
         : P.bust ? pick(LINES.bj.bust)
             : D.bj ? LINES.bj.theirBJ
-                : win > stake ? `${D.bust ? pick(LINES.bj.dealerBust) : pick(LINES.bj.win)} +${fmt(win)} 💰`
+                : win > stake ? (D.bust ? pick(LINES.bj.dealerBust) : pick(LINES.bj.win))
                     : win === stake ? pick(LINES.bj.push) : pick(LINES.bj.lose);
-    if (quiet) { /* (she's gone: no sound, no card) */ } else if (win > stake) { for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1); if (rt && rt.burst) rt.burst({ x: rt.lulu.obj.position.x, y: 1.6, z: rt.lulu.obj.position.z - 0.6 }, ["#FFD54F", "#FFFFFF", "#43A047"], 10, 2, 0.05); }
-    else if (!win) tone(220, 0.12, "sine", 0.04, 160);
+    if (!quiet) {
+        say(line);
+        if (win > stake) {
+            gesture("clap");
+            for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1);
+            if (c.chips) c.chips.set(win, 2);            // (he pays: the stack grows on her circle)
+            if (rt && rt.burst) rt.burst({ x: c.at.x + 0.5, y: 1.0, z: c.at.z + 0.42 }, ["#FFD54F", "#FFFFFF", "#43A047"], 10, 1.2, 0.04);
+        } else if (!win) { gesture("point"); tone(220, 0.12, "sine", 0.04, 160); if (c.chips) c.rake = { t: 0 }; }      // (he rakes her chips into the tray)
+        else gesture("nod");
+    }
     emit("casino:bet", { game: "blackjack", bet: stake, win });
     emit("casino:hand", { win, bet: stake, player: P.total, dealer: D.total });
-    if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); }
+    if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); if (!quiet) printSlip("RESPONSIBLE GAMING NOTICE", c.warn.replace(/^📢 [^:]*: /, ""), 8); }
     if (!quiet) show();
 }
 /** One frame of the table (the mode's update): cards turn over one by one, then the next step. */
@@ -171,7 +153,11 @@ function step(rt, dt) {
     const gap = c.phase === "dealer" ? BJ.dealer : BJ.deal;
     if (c.t < gap) return;
     c.t = 0;
-    c.q.shift();
+    const shown = c.q.shift();
+    if (c.cards && shown) {
+        const list = shown.who === "p" ? c.p : c.d, i = list.indexOf(shown.x), T = c.at;
+        c.cards.deal(shown.x, { x: T.x - 0.32 + i * 0.17, z: T.z + (shown.who === "p" ? 0.24 : -0.2) }, { x: T.x + 0.85, z: T.z - 0.35 });
+    }
     tone(c.q.length ? 520 : 600, 0.04, "square", 0.04);
     paint();
     if (c.q.length) return;
@@ -193,22 +179,33 @@ function step(rt, dt) {
 
 /** Sit down at Dovi's table (rt: the casino room). Resolves when she gets up. */
 export async function playBlackjack(rt) {
-    BJT.cur = { bet: BJ.bets.includes(BJT.lastBet) ? BJT.lastBet : 10, phase: "bet", p: [], d: [], q: [], dbl: false, t: 0, msg: "", warn: "", done: false };
+    const at = rt.data.bjTable || { x: 0, z: 0 };
+    await rt.walkTo(at.x, at.z + 1.05, 2.5);
+    if (rt.disposed) return;
+    rt.lulu.obj.rotation.y = Math.PI;
+    BJT.cur = { bet: BJ.bets.includes(BJT.lastBet) ? BJT.lastBet : 10, phase: "bet", p: [], d: [], q: [], dbl: false, t: 0, msg: "", warn: "", done: false, at, rt };
     const c = BJT.cur;
+    c.cards = cardKit(rt); c.chips = chipKit(rt, { x: at.x + 0.5, z: at.z + 0.42 }); c.badgeP = badgeKit(rt); c.badgeD = badgeKit(rt);
+    const baseCam = rt.updateCamera;
+    rt.updateCamera = (dt, snap) => (BJT.cur === c ? tableCam(rt, at, dt, snap) : baseCam.call(rt, dt, snap));
+    c.unset = () => { rt.updateCamera = baseCam; c.cards.clear(); c.chips.drop(); c.badgeP.drop(); c.badgeD.drop(); dropSlip(); };
     show();
     emit("casino:sit", { machine: "blackjack" });
     await rt.runMode({
         update(r2, dt, P) {
-            if (!H.screenOpen() || !H.screenCard().querySelector(".bj")) { if (c.phase === "play" && !c.q.length) toDealer(); else if (c.phase === "bet" || c.phase === "done") c.done = true; }
+            if (!H.screenOpen() || !H.screenCard().querySelector(".cz-bj")) { if (c.phase === "play" && !c.q.length) toDealer(); else if (c.phase === "bet" || c.phase === "done") c.done = true; }
             step(r2, dt);
+            if (c.cards) c.cards.tick(dt);
+            if (c.rake) { c.rake.t += dt; if (slideStack(c.chips.stack, { x: 0, z: 0 }, { x: -0.5, z: -0.92 }, c.rake.t, 0.55)) { c.chips.set(0); c.chips.stack.position.set(0, 0, 0); c.rake = null; } }
             if (!c.q.length && c.phase !== "dealer") H.menuInput(P);
             if (r2.leaving && (c.phase === "bet" || c.phase === "done")) c.done = true;
             return c.done && (c.phase === "bet" || c.phase === "done");
         },
-        stop() { finishNow(); if (H.screenOpen() && H.screenCard().querySelector(".bj")) H.hideScreen(); },
+        stop() { finishNow(); if (H.screenOpen() && H.screenCard().querySelector(".cz-bj")) H.hideScreen(); if (c.unset) { c.unset(); c.unset = null; } },
     });
     finishNow();
-    if (H.screenOpen() && H.screenCard().querySelector(".bj")) H.hideScreen();
+    if (H.screenOpen() && H.screenCard().querySelector(".cz-bj")) H.hideScreen();
+    if (c.unset) { c.unset(); c.unset = null; }
     BJT.cur = null;
 }
 /** She left mid-hand (the room closed under her): the hand plays out as a STAND, now, and is paid. */

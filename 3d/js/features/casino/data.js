@@ -22,25 +22,25 @@ export const TUNE = {
 };
 
 // ── the slot machines (odds.js does the maths: every machine has a REAL house edge — the test checks RTP < 1) ──
-// syms: the reel's symbols (the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
+// syms: the reel's symbols — keys of the DRAWN art in art.js (golden rule 12; the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
 // pay3: three on the line pays bet × this, p1 / p2: one / two of the FIRST symbol anywhere on the line pays bet × this.
 export const MACHINES = {
     pickle: {
         name: "Pickle Payout", emoji: "🥒", color: "#2E7D32", glow: "#B9F6CA",
         blurb: "The classic. Three reels, one pickle barrel, no mercy.",
-        syms: ["🥒", "🍒", "🔔", "⭐", "7️⃣", "💎", "—"],
+        syms: ["pickle", "cherry", "bell", "star", "seven", "diamond", "—"],
         w: [4, 6, 5, 4, 2, 1, 10], pay3: [20, 20, 40, 75, 180, 900, 0], p1: 1, p2: 3,
     },
     cholent: {
         name: "Cholent Cash", emoji: "🍲", color: "#E65100", glow: "#FFE0B2",
         blurb: "Slow-cooked since Friday. Pays like it.",
-        syms: ["🥔", "🥕", "🧅", "🥩", "🥚", "🍲", "—"],
+        syms: ["potato", "carrot", "onion", "meat", "egg", "pot", "—"],
         w: [3, 6, 5, 4, 3, 1, 12], pay3: [50, 30, 40, 85, 170, 2000, 0], p1: 1, p2: 3,
     },
     minivan: {
         name: "Minivan Millions", emoji: "🚐", color: "#1565C0", glow: "#BBDEFB",
         blurb: "Seats eight. Pays rarely. Pays BIG.",
-        syms: ["🔑", "🛞", "⛽", "🅿️", "🚗", "🚐", "—"],
+        syms: ["key", "tyre", "pump", "parking", "car", "minivan", "—"],
         w: [3, 5, 4, 3, 2, 1, 14], pay3: [80, 35, 65, 200, 650, 5000, 0], p1: 0, p2: 4,
     },
 };
@@ -113,24 +113,23 @@ export const LINES = {
         "*Lenny, from across the floor* Having fun? Fun is free. Everything else is a little extra.",
         "*Lenny* Roulette opens soon. I've been saying that since Sukkos.",
     ],
-    tables: "BLACKJACK — OPEN · CRAPS · ROULETTE — COMING SOON",
+    tables: "BLACKJACK · CRAPS — OPEN · ROULETTE — COMING SOON",
     bj: {
-        hello: ["*Dovi shuffles a deck that never ends* Blackjack pays three to two. Dealer stands on seventeen. Dovi stands on principle.",
-            "*Dovi* Sit, sit. The cards are fresh. Every one of them. Don't ask how.",
-            "*Dovi* House rules: no splitting, no insurance, no telling me how your uncle does it."],
-        bj: ["BLACKJACK! *Dovi slow-claps*", "Blackjack! Three to two. Don't spend it all on kugel."],
-        win: ["*Dovi pushes chips over* Your hand. Enjoy it, it won't last.", "You win! *Dovi sighs like a man who has seen it before*"],
-        lose: ["*Dovi sweeps the chips* The house thanks you.", "Dealer wins. Dovi is sorry. Dovi is not sorry."],
-        push: ["Push. Nobody wins, nobody cries.", "A tie. Like a chavrusa that can't agree."],
-        bust: ["Bust! *Dovi winces politely*", "Twenty-two. One too many. Like the cholent."],
-        dealerBust: ["Dealer busts! *Dovi looks at the ceiling*", "I bust. Don't tell Lenny."],
-        theirBJ: "*Dovi turns a ten* …dealer blackjack. Everything on the table is mine. Sorry, sweetheart.",
-        midHand: "Finish the hand first — Hit or Stand.",
+        hello: ["Blackjack pays three to two. Sit.", "Fresh cards. Every one of them.", "No splitting. No insurance. No uncles."],
+        bj: ["Blackjack! Beautiful.", "Three to two. Mazel tov."],
+        win: ["Your hand.", "You win. Enjoy it."],
+        lose: ["House.", "Dealer wins. Sorry. Not sorry."],
+        push: ["Push.", "A tie. Nobody cries."],
+        bust: ["Too many.", "Bust. Like the cholent."],
+        dealerBust: ["I bust! Don't tell Lenny.", "Dealer busts."],
+        theirBJ: "Blackjack. Sorry, sweetheart.",
+        midHand: "Finish the hand first.",
     },
+
     buffet: "THE WHIRLED BUFFET — opening soon (the kugel is still setting)",
-    win: n => [`*ding ding ding* +${n} 💰!`, `+${n} 💰! The machine is as surprised as you are.`, `+${n} 💰. Don't tell Mrs. Feder.`],
+    win: n => [`*ding ding ding* +${n} coins!`, `+${n} coins! The machine is as surprised as you are.`, `+${n} coins. Don't tell Mrs. Feder.`],
     lose: ["*the reels shrug*", "So close. (Not close.)", "The machine thanks you for your donation.", "*bloop*", "Nothing. Lenny waves anyway."],
-    jackpot: (n, m) => `🎰 JACKPOT on ${m}! +${n} 💰 — the whole floor turns to look`,
+    jackpot: (n, m) => `JACKPOT on ${m}! +${n} coins — the whole floor turns to look`,
     jackpotThem: m => `🔔 *DING DING DING* — somebody hit the jackpot on ${m}!`,
     /** THE JOKE "responsible gaming" notice (the owner: "an in-game warning joke parody if a player spent over 80 % of the
      *  coins they came in with") — once per visit, inside the slot card (no extra pop-up). */
@@ -140,17 +139,18 @@ export const LINES = {
         "📢 RESPONSIBLE GAMING TIP #1: The house always wins. TIP #2: You are not the house. TIP #3: The exit is the door you came in through.",
     ],
     craps: {
-        hello: ["*Shloimy taps the table with his stick* Dice are hot! Dice are always hot. It's the lamps.", "*Shloimy* Pass line or the field, sweetheart. Both are a line. One's a field."],
-        natural: ["Winner! A natural!", "Front line winner! *Shloimy twirls the stick*"],
-        craps: ["Craps! Line away.", "Craps. *Shloimy, gently* The dice don't know you. Don't take it personally."],
-        point: n => `The point is ${n}. Roll it again before a seven.`,
-        again: n => [`${n}. Keep rolling — no seven, no seven…`, `${n}. Nothing yet. The table holds its breath.`],
-        hit: "Winner! The point came back!",
-        seven: "Seven out. *Shloimy sighs into his stick* Line away.",
-        field: ["Field winner!", "In the field! *Shloimy, approving*"],
-        fieldLose: ["Field loses.", "Not in the field. Not even close to the field."],
-        midPoint: "The point's still riding — roll it out first.",
+        hello: ["Dice are hot. It's the lamps.", "Pass line or the field, sweetheart."],
+        natural: ["Winner! A natural!", "Front line winner!"],
+        craps: ["Craps. Line away.", "Craps. The dice don't know you."],
+        point: n => `The point is ${n}.`,
+        again: n => [`${n}. No seven…`, `${n}. Keep rolling.`],
+        hit: "Point's back! Winner!",
+        seven: "Seven out.",
+        field: ["Field winner!", "In the field!"],
+        fieldLose: ["Field loses.", "Not in the field."],
+        midPoint: "Roll the point out first.",
     },
+
     host2: {
         byName: n => [`*Lenny spots her* ${n}! My favourite! Don't tell the others. They're also my favourite.`, `${n}! The usual? We don't have a usual. But for you, we'd invent one.`, `*Lenny* ${n} is in the building! Somebody tell the machines to behave.`],
         tierUp: (n, t) => `*Lenny hurries over* ${n}! Congratulations — you're ${t} now. It's a card. It does nothing. Everybody wants one.`,
@@ -163,5 +163,5 @@ export const LINES = {
         card: (t, total) => `💳 WHIRLED REWARDS — ${t || "no tier yet"}. Played here so far: ${total} 💰. Perks: Lenny's undivided attention. Mostly divided.`,
     },
     restored: "*Mr. Weintraub, from the cage* We remember every coin, sweetheart. Old save codes don't un-lose a bet.",
-    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} 💰.`,
+    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} coins.`,
 };
