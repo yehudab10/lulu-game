@@ -136,6 +136,16 @@ function drawNotes(g, x, y) {
     g.restore();
 }
 // ── speech bubbles (sprites that float above someone's head) ─────────────
+// the game's own lettering on the canvas: Fredoka (shipped in vendor/fonts) is asked for up front; a bubble drawn before
+// it's ready is drawn again the moment it arrives (a canvas never re-renders by itself — rooms' lines came out in Arial)
+const BFONTS = ["700 44px Fredoka", "600 38px Fredoka", "700 52px Fredoka"];
+let fontsReady = false;
+const fontWaiters = new Set();
+try {
+    if (typeof document !== "undefined" && document.fonts && document.fonts.load) {
+        Promise.all(BFONTS.map(f => document.fonts.load(f))).then(() => { fontsReady = true; for (const fn of fontWaiters) { try { fn(); } catch (e) { /* gone */ } } fontWaiters.clear(); }, () => { fontsReady = true; });
+    } else fontsReady = true;
+} catch (e) { fontsReady = true; }
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
@@ -148,10 +158,13 @@ export class Bubbles {
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
         const W = 640, fs = st.manner === "whisper" ? 38 : st.manner === "yell" ? 52 : 44;
-        const font = `${st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? "800" : "700"} ${fs}px Fredoka, Arial, sans-serif`;
+        const font = `${st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? "700" : "700"} ${fs}px Fredoka, "Arial Rounded MT Bold", ui-rounded, Arial, sans-serif`;
         const c = document.createElement("canvas");
         c.width = W;
         const g = c.getContext("2d");
+        const body = text;
+        const paint = () => {
+        text = body;
         g.font = font;
         // (a long line wraps — squeezed onto one line it came out as a thin unreadable strip across a phone)
         const lines = [];
@@ -170,8 +183,13 @@ export class Bubbles {
         g.fillStyle = bg; roundRect(g, x0, 2, tw, H - 6, 30); g.fill();
         g.beginPath(); g.moveTo(W / 2 - 18, H - 6); g.lineTo(W / 2 + 4, H + 22); g.lineTo(W / 2 + 18, H - 6); g.closePath(); g.fill();
         if (st.manner === "whisper") { g.save(); g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeStyle = "rgba(43,27,46,.45)"; roundRect(g, x0 + 7, 9, tw - 14, H - 20, 24); g.stroke(); g.restore(); }
-        drawLines(g, text, W / 2, (H - 4) / 2 + 2, fs, color, { maxW: tw - 30, weight: st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? 800 : 700 });
+        // (the on-foot bubble's look: a thin ink edge round the white, the same soft drop)
+        g.save(); g.lineWidth = 3; g.strokeStyle = "rgba(43,27,46,.16)"; roundRect(g, x0 + 1.5, 3.5, tw - 3, H - 9, 29); g.stroke(); g.restore();
+        drawLines(g, text, W / 2, (H - 4) / 2 + 2, fs, color, { maxW: tw - 30, weight: st.manner === "whisper" ? "italic 600" : 700, font: 'Fredoka, "Arial Rounded MT Bold", ui-rounded, Arial, sans-serif' });
         if (st.manner === "sing") drawNotes(g, x0 + tw - 10, 26);
+        return tw;
+        };
+        const tw = paint();
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false });
@@ -182,6 +200,13 @@ export class Bubbles {
         this.set.add(sp);
         const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80) };
         this.list.push(b);
+        if (!fontsReady) fontWaiters.add(() => {
+            if (!this.list.includes(b)) return;
+            const w2 = paint();
+            b.h = b.w * c.height / W; b.fill = w2 / W;
+            tex.needsUpdate = true;
+            this.fit(b);
+        });
         const p = at.isVector3 ? at : at.position;
         sp.position.set(p.x, p.y + yOff, p.z);
         this.fit(b);
@@ -207,7 +232,11 @@ export class Bubbles {
             //  ci/roomcam)
             // (everyone else's — the room's people — smaller still: never more than ~a quarter of the view; the owner: clutter)
             const wk = b.cap && cam.aspect >= 1 ? 0.6 : 0.7, hk = b.cap ? 0.25 : 0.24;
-            k = Math.min(1, (vh * cam.aspect * wk) / (b.w * b.fill), (vh * hk) / b.h);
+            const kMax = Math.min((vh * cam.aspect * wk) / (b.w * b.fill), (vh * hk) / b.h);
+            k = Math.min(1, kMax);
+            // (and never too small to read: someone across the room still talks in letters a phone can read — at least
+            //  ~7 % of the view's height a bubble line, within the caps above; ci/icons)
+            k = Math.max(k, Math.min(kMax, (vh * 0.07 * Math.max(1, b.h / (b.w * 0.2))) / b.h));
             b.sp.scale.set(b.w * k, b.h * k, 1);
         };
         size();
