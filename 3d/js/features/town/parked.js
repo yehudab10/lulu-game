@@ -97,7 +97,8 @@ function lift(pc) {
     const tpl = pc.shape ? null : models[NEAR_OF[pc.key]] || models[pc.key];
     if ((!pc.shape && !tpl) || !PK.T) return null;
     hideTagged(pc.tag, true);
-    const obj = pc.shape ? nearCarObject(pc.shape, pc.paint) : cloneWithColors(tpl, { Paint: pc.paint });
+    // (the HERO build — she's right beside it — except on LOW, which keeps the plain near build: ci/worldlook3)
+    const obj = pc.shape ? nearCarObject(pc.shape, pc.paint, !(ctx.gfx && ctx.gfx.tier === "low")) : cloneWithColors(tpl, { Paint: pc.paint });
     obj.rotation.order = "YXZ";
     obj.position.set(pc.x, 0, pc.z);
     obj.rotation.y = pc.rot;
