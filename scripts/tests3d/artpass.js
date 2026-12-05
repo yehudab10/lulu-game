@@ -122,6 +122,13 @@ module.exports = {
     await t.frames(12);
     const band = await t.L(`(() => { const b = document.querySelector("#dialog .box"), x = document.querySelector("#dialog .text"), w = document.querySelector("#dialog .who"); const B = b.getBoundingClientRect(), X = x.getBoundingClientRect(), W = w.getBoundingClientRect(); return { gap: Math.round(B.bottom - Math.max(X.bottom, W.bottom)) }; })()`);
     t.check(`a two-line line leaves no empty band under it (${band.gap} px below the words / the face)`, band.gap <= 22);
+    // …Bubbe Chaya (no live portrait here) shows a drawn FACE, not the person icon; driving, the box sits above the controls
+    const who = await t.L(`(() => { const w = document.querySelector("#dialog .who"); return { face: !!w.querySelector(".dlg-anyface svg, canvas.dlg-face"), icon: !!w.querySelector("svg.ic-user") }; })()`);
+    t.check(`a named speaker without a portrait gets a drawn face (${JSON.stringify(who)})`, who.face && !who.icon);
+    const over = await t.L(`(() => { if (!document.body.classList.contains("touch")) return []; const B = document.querySelector("#dialog").getBoundingClientRect(), out = [];
+      for (const c of document.querySelectorAll("#touch .tbtn, #touch #stickBase")) { const cs = getComputedStyle(c); if (cs.display === "none" || +cs.opacity < 0.1) continue; const r = c.getBoundingClientRect(); if (r.width < 4) continue;
+        const ox = Math.min(B.right, r.right) - Math.max(B.left, r.left), oy = Math.min(B.bottom, r.bottom) - Math.max(B.top, r.top); if (ox > 2 && oy > 2) out.push(c.id || c.className); } return out; })()`);
+    t.check(`driving: the dialogue box covers no touch control (${over.join(",") || "none"})`, over.length === 0);
     await shot("dialog-line");
     await t.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].pop(); if (b) b.click(); return 0; })()`); await t.tap(0); await t.frames(10);
     // ── 3. prompts: one or two words ──
@@ -174,6 +181,19 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 844 });
       await g(`(window.__interiors.force.escape = false, window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state !== "interior"`, `out of ${room}`, 30000);
+    }
+    // ── 6. the room's name plaque docks off the room's hero sign (the TKA lobby's split-flap board, upright) ──
+    if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await g(`(ctx.interiors.hotelLobby.enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
+    if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "in the TKA lobby", 60000)) {
+      // face the board (it's the room's hero), as she would walking in
+      await t.frames(45);      // (the plaque eases to its spot)
+      const pl = await t.L(`(() => { const s = document.getElementById("tripLabel"); if (!s || !s.classList.contains("room") || s.classList.contains("quiet")) return { up: false }; const r = s.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const signs = __interiors.room.bubbles.obstacles().signs.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
+        const hit = signs.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 6 && Math.min(r.bottom, q.b) - Math.max(r.top, q.t) > 6).length; return { up: true, hit, signs: signs.length, tr: s.style.translate }; })()`);
+      t.check(`the lobby's name plaque keeps off its signs / the split-flap board (${JSON.stringify(pl)})`, !pl.up || pl.hit === 0);
+      await shot("hotel-plaque-up");
     }
   },
 };

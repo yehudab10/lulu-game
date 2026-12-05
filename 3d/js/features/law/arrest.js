@@ -146,6 +146,16 @@ registerState("lawArrest", {
                 _a.set(p.x + c.dx * 5.2 + c.ax * 2.2, 2.3, p.z + c.dz * 5.2 + c.az * 2.2);
             } else _a.set(p.x + Math.cos(h) * 4.6 + Math.sin(h) * 3.2, 2.0, p.z - Math.sin(h) * 4.6 + Math.cos(h) * 3.2);
             _b.set(p.x, 1.1, p.z);
+            // (ci/artpass2) the arrest is a two-person moment: with the officer beside her, aim between them and, on a narrow
+            //  (upright) screen, step back until both fit across — he was only an arm at the edge
+            const cop = cast.cop && cast.cop.obj && cast.cop.obj.visible ? cast.cop.obj.position : null;
+            if (cop && Math.hypot(cop.x - p.x, cop.z - p.z) < 6) {
+                const mx = (p.x + cop.x) / 2, mz = (p.z + cop.z) / 2, sep = Math.hypot(cop.x - p.x, cop.z - p.z);
+                _a.x += mx - p.x; _a.z += mz - p.z; _b.set(mx, 1.1, mz);
+                const asp = Math.max(0.3, innerWidth / Math.max(1, innerHeight)), hf = Math.atan(Math.tan(23 * Math.PI / 180) * asp);
+                const need = (sep / 2 + 0.9) / Math.tan(hf), have = Math.hypot(_a.x - mx, _a.z - mz);
+                if (need > have) { const k = need / have; _a.x = mx + (_a.x - mx) * k; _a.z = mz + (_a.z - mz) * k; _a.y += Math.min(2, (k - 1) * 1.2); }
+            }
             ctx.cam.cinematic(_a, _b, dt, 1.8, 46);
         } else roadsideShot(dt);
         return true;

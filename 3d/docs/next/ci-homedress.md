@@ -24,3 +24,15 @@ Triangles +~15–20k a view (≈ 30k → 50k). LOW ≤ MEDIUM in every room.
 - The coat rack's black hats fill the bottom-right corner of the living-room door view (it's by the front door).
 - Her room's door pose in the test is close behind Lulu; the side view is the one that sells the room.
 - Ima doesn't walk (stays at the stove); a table-setting walk at dinner time would be the next step for life.
+
+## Follow-ups landed (the coordinator's asks)
+- **Readable skirts (9b380915)** — `core/people.js` › `readableSkirt` (called from the interiors engine's `person()`): a
+  skirt / dress wearer whose Bottom is near-black (the model's default or a room's own colour) gets a seeded colour from
+  `SKIRTS` (plum, slate-blue, forest, burgundy, chocolate) by her name / id. Recolour only. Pictures
+  `3d/docs/qa/roomdress-bank-skirt-{before,after}-side-2026-12-05.png`.
+- **The courthouse lobby's metal detector (da4e36c5 + the width fix)** — `places/lobby-set.js` › `detectorArch`: the set's
+  detector triangles (CLMetal in its box) are cut out of the merged mesh at load + its two lamps hidden; a slim arch faces
+  the door, centred on the ✋ spot (4.8, 2.0), opening 0.86 m (as before), colliders detL / detR moved to its posts.
+  `roomdress` has an optional 3rd view per room (courthouse: the detector, `-door` pictures).
+  Pictures `3d/docs/qa/roomdress-courthouse-detector-{before,after}-door-2026-12-05.png`.
+- Known red, not this branch: places "back out of the court (footRun)" (Shloime's bench dialog holds the room; redsweep2).

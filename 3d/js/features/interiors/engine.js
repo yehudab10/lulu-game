@@ -281,7 +281,7 @@ const SELF_FADE = { portrait: [3.0, 1.9], land: [1.6, 1.0], to: 0.12, cover: 0.3
 const SHOULDER = 0.45;
 // the heights over her feet (m) the fading looks from toward the lens: her chest, her head
 const FADE_AT = [0.95, 1.5];
-const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere();
+const RAY = new THREE.Raycaster(), RV = new THREE.Vector3(), RD = new THREE.Vector3(), RD2 = new THREE.Vector3(), RS = new THREE.Sphere(), RV2 = new THREE.Vector3();
 /** Her see-through (fadeSelf): a depth-only copy of each faded part, and taking one apart. */
 const DEPTH_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false });
 function dropFade(m, f) {
@@ -327,7 +327,22 @@ const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want:
 // a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
 const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12 };
 // the camera clip also looks from her chest (this far under the rig's pivot) to the lens
-const CHEST_DROP = 0.4, CHEST_NEAR = 1.0;
+const CHEST_DROP = 0.4, CHEST_NEAR = 1.0, NO_OPEN = {};
+// 🎥 ROOM TO STAND BACK (ci/camfix): in a small room the walls behind her pulled the lens in to ~1–2 m — her back filled the
+// phone and the near-lens fade turned her into a big see-through ghost (Ima's house, the first room every player sees). While
+// the player leaves the look alone, the camera eases round to the nearest direction with room to stand back (`want` m from
+// her, by screen shape — her height ≈ ¼–⅓ of the picture), the way a camera operator steps into the open side of a set.
+// def.cam.roomy: false turns it off for a room; ?roomy=0 too (before / after pictures).
+/** A door-sized thing (its bounding sphere ≤ 1.5 m): faded in the clear zone even though it's floor-to-ceiling tall. */
+function narrow(o) {
+    if (o.userData.narrow == null) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); RS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); o.userData.narrow = RS.radius <= 1.5; }
+    return o.userData.narrow;
+}
+export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [0.3, -0.3, 0.6, -0.6, 0.9, -0.9], k: 2.2,      // (an over-the-shoulder offset at most: she stays seen from behind, walking in)
+    // never a ghost: a lens the walls hold closer than `far` rises (≤ `rise` m, under the ceiling) and looks down instead of
+    // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
+    rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
+    on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomy") !== "0" };
 const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
 export class Room {
@@ -885,6 +900,8 @@ export class Room {
         //  bubble by the till came out 110–120 % of a phone's width while the camera swung in for the purchase)
         this.updateCamera(dt, false);
         this.bubbles.update(dt);
+        // (ci/artpass: the room's name plaque docks away from the room's signs / boards — the TKA lobby's split-flap board)
+        if (H.roomSignUp()) { try { H.roomSignClear(this.bubbles.obstacles().signs); } catch (e) { /* no camera yet */ } }
     }
 
     /** ci/doors stage 2: walking out through the room's door = leaving (no question, no fade). */
@@ -1008,9 +1025,12 @@ export class Room {
     camClip(tgt, dx, dy, dz, D) {
         const B = this.bounds, C = this.def.cam || {}, w = C.wall != null ? C.wall : ORBIT.wall;
         const ceil = (this.def.ceil || C.ceil || ORBIT.ceil) - 0.25;
+        // (cam.open { x0, x1, z0, z1 }: metres the lens may step back past that side — a dollhouse's cut-away front, where the
+        //  bounds' edge pinned it ~1 m behind her as she walked in and the near-lens fade made her a ghost; ci/camfix)
+        const O = C.open || NO_OPEN;
         let t = D;
-        if (dx > 1e-4) t = Math.min(t, (B.x1 + w - tgt.x) / dx); else if (dx < -1e-4) t = Math.min(t, (B.x0 - w - tgt.x) / dx);
-        if (dz > 1e-4) t = Math.min(t, (B.z1 + w - tgt.z) / dz); else if (dz < -1e-4) t = Math.min(t, (B.z0 - w - tgt.z) / dz);
+        if (dx > 1e-4) t = Math.min(t, (B.x1 + w + (O.x1 || 0) - tgt.x) / dx); else if (dx < -1e-4) t = Math.min(t, (B.x0 - w - (O.x0 || 0) - tgt.x) / dx);
+        if (dz > 1e-4) t = Math.min(t, (B.z1 + w + (O.z1 || 0) - tgt.z) / dz); else if (dz < -1e-4) t = Math.min(t, (B.z0 - w - (O.z0 || 0) - tgt.z) / dz);
         if (dy > 1e-4) t = Math.min(t, (ceil - tgt.y) / dy);
         // …and the room's own walls (its big shell meshes: a set's walls don't always sit on its walking bounds)
         if (this.root && t > 0.6) {
@@ -1076,6 +1096,24 @@ export class Room {
                 const o = h.object;
                 if (!o.isMesh || hit.has(o)) continue;
                 if (this.fadeable(o)) hit.add(o);        // (the room's shell: never — the camera is clipped to it)
+            }
+        }
+        // (ci/camfix: + a clear zone round her — lines to ~0.9 m either side of her chest + knees; what stands on those in
+        //  the nearer 85 % of the way, between the lens and her, fades too: stepped back out through a dollhouse's open
+        //  front, the open front door stood as a big red slab beside her in the first picture of Ima's house)
+        if (ROOMY.on) {
+            const px = cam.position.x - L.x, pz = cam.position.z - L.z, pl = Math.hypot(px, pz) || 1, sx = -pz / pl, sz = px / pl;
+            for (const [o, hy] of [[0.45, 1.0], [-0.45, 1.0], [0.9, 1.0], [-0.9, 1.0], [0.45, 0.4], [-0.45, 0.4], [0.75, 0.4], [-0.75, 0.4]]) {
+                RD.set(L.x + sx * o, L.y + hy, L.z + sz * o).sub(cam.position);
+                const far = RD.length() * 0.85;
+                if (far <= 0.3) continue;
+                RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
+                for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                    const x = h.object;
+                    if (!x.isMesh || hit.has(x)) continue;
+                    // (a tall but narrow thing — a door standing open — fades here too; a partition / a room's wall never)
+                    if (this.fadeable(x) && (!this.wallLike(x) || narrow(x))) hit.add(x);
+                }
             }
         }
         for (const o of hit) if (!faded.has(o)) {
@@ -1179,9 +1217,12 @@ export class Room {
             auto = { yaw: to + off, k: 3 };
             if (at) dist *= 0.85;
         }
+        if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
-        ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: this.def.fov || ORBIT.fov, auto,
-            up: ROOMCAM.on ? ORBIT.up : 0, maxY: ceilY,
+        // (upright, the orbit stands 1.3× farther back; in a room that made her a sixth of the picture — a little less: ci/camfix)
+        if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot) dist *= ROOMY.port;
+        ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: (this.def.fov || ORBIT.fov) + (ROOMY.on ? this.widen || 0 : 0), auto,
+            up: ROOMCAM.on ? ORBIT.up + (ROOMY.on ? this.riseUp || 0 : 0) : 0, maxY: ceilY,
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
         this.liftClear(cam);
         // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
@@ -1196,9 +1237,53 @@ export class Room {
         // (ci/talkcam step 3: upright, the raised lens sees over her — she stays SOLID unless she'd still cover a third of
         //  the screen; only then the old see-through by distance)
         const solidUp = ROOMCAM.on && cam.aspect < 1 && this.coverOf(cam) <= SELF_FADE.cover;
-        const want = tw > 0.001 || solidUp ? 1 : d >= far ? 1 : d <= near ? SELF_FADE.to : SELF_FADE.to + (1 - SELF_FADE.to) * (d - near) / (far - near);
+        let want = tw > 0.001 || solidUp ? 1 : d >= far ? 1 : d <= near ? SELF_FADE.to : SELF_FADE.to + (1 - SELF_FADE.to) * (d - near) / (far - near);
+        // (ci/camfix: she is never faded — next frame the lens rises by what the walls took off its distance)
+        if (ROOMY.on && C.roomy !== false) {
+            // (never steeper than ~40°: a lens pinned close to a door rose straight over her head — the lobby looked down on her hair)
+            const hd = Math.hypot(P.x - L.x, P.z - L.z);
+            const riseTo = Math.min(ROOMY.rise, Math.max(0, far + 0.6 - d) * ROOMY.riseK, Math.max(0, hd * 0.8 - 0.6));
+            this.riseUp = (this.riseUp || 0) + (riseTo - (this.riseUp || 0)) * (snap ? 1 : Math.min(1, dt * 4));
+            // (…and a cramped room — the plane's cabin, a low ceiling that stops the rise — widens the lens a little)
+            const wideTo = Math.min(ROOMY.wide, Math.max(0, (cam.aspect < 1 ? ROOMY.want.port : ROOMY.want.land) - d) * 10);
+            this.widen = (this.widen || 0) + (wideTo - (this.widen || 0)) * (snap ? 1 : Math.min(1, dt * 3));
+            want = 1;
+        }
         this.selfA = this.selfA == null ? 1 : this.selfA + (want - this.selfA) * (snap ? 1 : Math.min(1, dt * 8));
         this.fadeSelf(this.selfA);
+    }
+    /** 🎥 ROOMY: → { yaw, k } toward the nearest bearing with room to stand back (null: there's room where it looks now).
+     *  Re-aimed every ROOMY.every frames (a dozen of the room clip's rays at most); kept while it's still the best. */
+    roomyYaw(cam, snap) {
+        const F = ctx.cam.free, L = this.lulu.obj.position, want = cam.aspect < 1 ? ROOMY.want.port : ROOMY.want.land;
+        const R = this.roomy || (this.roomy = { f: -99, yaw: null, x: 0, z: 0 });
+        // (a goal from somewhere else — she walked on, or the player turned the look — is forgotten)
+        if (R.yaw != null && (Math.hypot(L.x - R.x, L.z - R.z) > 1.2 || F.idle < 0.2)) R.yaw = null;
+        if (snap || ctx.frames - R.f >= ROOMY.every) {
+            R.f = ctx.frames; R.x = L.x; R.z = L.z;
+            const cp = Math.cos(F.pitch), sp = Math.sin(F.pitch);
+            // (room = the clip from her middle AND from each shoulder: through a gap by a partition's end the middle line
+            //  was clear while the wall's edge cut her body in half)
+            const reach = yaw => {
+                const dx = -Math.sin(yaw) * cp, dz = -Math.cos(yaw) * cp, px = Math.cos(yaw), pz = -Math.sin(yaw);
+                let d = 99;
+                for (const [o, y] of [[0, ORBIT.look], [0.32, 1.0], [-0.32, 1.0]]) {
+                    const r = this.camClip(RV2.set(L.x + px * o, L.y + y, L.z + pz * o), dx, sp, dz, want + 0.3);
+                    d = Math.min(d, typeof r === "number" ? r : r.d);
+                }
+                return d;
+            };
+            // (the bearing it's easing to stays the goal while it still has room — no hunting between two equal ones)
+            const base = R.yaw != null && reach(R.yaw) >= want ? R.yaw : F.yaw;
+            R.yaw = null;
+            if (reach(base) >= want) R.yaw = base === F.yaw ? null : base;
+            else {
+                let best = null, bestD = reach(base);
+                for (const o of ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
+                R.yaw = best;
+            }
+        }
+        return R.yaw == null ? null : { yaw: R.yaw, k: ROOMY.k };
     }
     /** The share of the screen her body's box (0.7 × 1.75 × 0.7 m) covers through `cam` (0–1). */
     coverOf(cam) {
