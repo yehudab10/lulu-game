@@ -84,6 +84,12 @@ function hudRects() {
         const r = el.getBoundingClientRect();
         if (r.width > 1 && r.height > 1) hudAvoid.rects.push({ id, l: r.left, r: r.right, t: r.top, b: r.bottom });
     }
+    // the road sign / a room's plaque at the top (ci/exitsign: her line never covers it — ci/cardoors saw that)
+    const sg = document.getElementById("tripLabel");
+    if (sg && sg.offsetParent !== null && +getComputedStyle(sg).opacity > 0.05) {
+        const r = sg.getBoundingClientRect();
+        if (r.width > 1 && r.height > 1) hudAvoid.rects.push({ id: "sign", l: r.left, r: r.right, t: r.top, b: r.bottom });
+    }
     return hudAvoid.rects;
 }
 /** Is the driving banner (leg card, "GO!") up right now? Lines wait for it. */
@@ -138,7 +144,7 @@ function placeLulu(W, Hh) {
     for (const r of hudRects()) {
         const bl = x - tailX, bt = y - L.h - 11;
         if (bl > r.r + 6 || bl + L.w < r.l - 6 || bt > r.b + 6 || bt + L.h < r.t - 6) continue;
-        if (r.id === "slot-center" && r.l - 8 - L.w >= 8) x = r.l - 8 - L.w + tailX;
+        if ((r.id === "slot-center" || r.id === "sign") && r.l - 8 - L.w >= 8) x = r.l - 8 - L.w + tailX;
         else y = Math.min(Hh - 40, r.b + 8 + L.h + 11);
     }
     if (Math.abs(x - L.x) < 0.4 && Math.abs(y - L.y) < 0.4) return;
