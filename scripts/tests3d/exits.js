@@ -248,7 +248,10 @@ module.exports = {
       await t.until(`__lulu3d.ctx.dialogOpen`, "the counter guy asks", 6000);
       await t.frames(30);
       await t.shot("food-court");
-      const menu = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
+      // (the dialog's options are built hidden and revealed once the line has been said — a click on a hidden one is ignored: the knish check read
+      //  red when the click landed in that window. Wait until the knish is really shown.)
+      await t.until(`[...document.querySelectorAll("#dialog .opt")].some(b => b.style.visibility !== "hidden" && /knish/i.test(b.textContent))`, "the knish option is shown", 10000);
+      const menu = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent + (b.style.visibility === "hidden" ? " (hidden)" : ""))`);
       await t.click(/knish/i);
       await t.frames(10);
       await dialogOut();
