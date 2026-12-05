@@ -43,6 +43,7 @@ import { buildOption, disposeObj, YARD_SOLIDS } from "./props.js";
 import { pickerOpen, closePicker, pickerSlot } from "./picker.js";
 import { bindHouse, houseRoom, HOUSE_ID, HOUSE_SPOTS } from "./house.js";
 import "./moveout.js";              // (roadmap 23: Ima's house is temporary — boxes, hints, no friends inside)
+import { patchLook } from "../town/facade.js";
 
 const S = store("decor", { owned: {}, placed: {}, spent: 0, bought: 0, sets: [], visits: 0, nudges: 0 });
 // (a hand-edited / old save: keep only what the catalogue knows)
@@ -149,7 +150,7 @@ function outsideInit() {
     // the front door's paint: its own copy of the house's door material (the mailbox flag shares it — cute)
     home.house.traverse(o => {
         if (!o.isMesh || !o.material || o.material.name !== "HomeDoor") return;
-        if (!OUT.doorMat) { OUT.doorMat = o.material.clone(); OUT.doorBase = { r: o.material.roughness, m: o.material.metalness }; }
+        if (!OUT.doorMat) { OUT.doorMat = patchLook(o.material.clone(), "solid"); OUT.doorBase = { r: o.material.roughness, m: o.material.metalness }; }     // (🏠 its panels: town/facade.js)
         o.material = OUT.doorMat;
     });
     for (const s of SLOTS) if (s.where === "outside") outsideShow(s.id, imas(s.id));

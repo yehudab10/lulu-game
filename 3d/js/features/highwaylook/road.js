@@ -15,6 +15,13 @@ const ROAD = `
   float hwD = (vMapUv.x - 0.5) * 14.0, hwS = vMapUv.y * 24.0;
   float hwPaint = smoothstep(0.28, 0.5, max(diffuseColor.r, diffuseColor.g));
   float hwAs = (1.0 - hwPaint) * uHwRoad;
+  // close to the lens the texture's speckle is stretched into blobs: blend toward a blurrier mip, add a fine grain instead
+  float hwNear = 1.0 - smoothstep(5.0, 15.0, length(vViewPosition));
+  vec3 hwBl = texture2D(map, vMapUv, 2.5).rgb * diffuse;
+  diffuseColor.rgb = mix(diffuseColor.rgb, hwBl, hwNear * 0.6 * hwAs);
+  vec2 hwGc = vec2(hwD, hwS) * 28.0;
+  float hwGaa = 1.0 - smoothstep(0.35, 0.8, max(fwidth(hwGc.x), fwidth(hwGc.y)));
+  diffuseColor.rgb *= 1.0 + (hwH(floor(hwGc)) - 0.5) * 0.1 * hwNear * hwGaa * hwAs;
   // older / newer sections (140 m), soft at their joins
   float hwSec = hwS / 140.0, hwSf = fract(hwSec);
   float hwT0 = hwH(vec2(floor(hwSec), 3.7)), hwT1 = hwH(vec2(floor(hwSec) + 1.0, 3.7));

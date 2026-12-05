@@ -17,6 +17,7 @@ import { models, cloneWithColors, findNodes, ensureModels, instanced } from "../
 import { ribbon, facingRoad, worldMaterials, canvasTex, SHOULDER, paved } from "../../world.js";
 import { spawnPerson } from "../../core/people.js";
 import { shadowProxy } from "../../lod.js";
+import { facadeModel } from "../town/facade.js";
 import * as A from "../../audio.js";
 import { slimMenorah } from "../meta/menorah.js";
 import { Path, Ride, ease } from "./path.js";
@@ -123,6 +124,8 @@ function buildHouse(g, lot) {
     // MEDIUM / HIGH: the house casts its shadow in one draw (lod.js) — the title shot + every run's start; the holiday
     // decorations and anything hung on an anchor keep their own
     home.houseShadow = shadowProxy(house, { skip: o => /^(Deco_|Anchor_)/.test(o.name || "") });
+    // 🏠 ci/facades: siding, shingles, framed windows with curtains, a panelled door — like the town's houses (0 draws)
+    facadeModel(house, { skip: o => /^(Deco_|Anchor_)/.test(o.name || "") || !!(o.parent && /^Deco_/.test(o.parent.name || "")) });
     // the parked pose: in front of the garage, NOSE OUT (backed in) — a run starts with her driving straight off
     home.park = { x: A.park.x, z: A.park.z, h: wrap(house.rotation.y), s: 0, d: 0 };
     parkRoad();

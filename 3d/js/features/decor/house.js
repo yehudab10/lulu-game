@@ -203,7 +203,7 @@ function build(rt) {
     // ── set dressing (ci/homedress): the kitchen's cabinets + fridge + table, the living room's photo wall, drapes,
     //    breakfront, bookcase, the trim everywhere (house-set.js) ──
     V.dinaSeat = { x: LCX - 1.55, z: -0.85 };
-    try { V.dress = dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
+    try { V.dress = dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], doorX: DOOR_X, rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
 
     // ── the way Ima keeps it (every slot's own first option — nobody decorates Ima's house) ──
     for (const s of SLOTS) if (s.where === "inside" || s.id === "door") show(s.id, s.opts[0].id);
@@ -216,7 +216,7 @@ function build(rt) {
 
     // ── people: Ima at the stove ──
     try {
-        rt.person("ima", "imaPerson", { x: KCX + 0.9, z: -1.62, ry: Math.PI * 0.62 }, { name: "Ima", pose: {}, post: imaLife });
+        rt.person("ima", "imaPerson", { x: KCX + 0.9, z: -1.62, ry: Math.PI * 0.62 }, { name: "Ima", pose: {}, post: imaLife, colors: { Bottom: "#55457E" } });      // (her long skirt in a plum-navy that takes the light — the model's charcoal read as a black cone)
         rt.hot({ id: "ima", who: "ima", track: true, r: 1.6, label: "💬 Talk to Ima", action: talkIma });
     } catch (e) { console.warn("[decor] ima", e); }
     // …and Dina in the living room, watching TV from the floor (two or three lines, no rewards)
