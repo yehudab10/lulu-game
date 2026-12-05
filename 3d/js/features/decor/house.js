@@ -49,7 +49,7 @@ export const houseRoom = () => RT;
 const DEF = defineInterior({
     id: "luluHome", name: "Home", short: "home", emoji: "🏠", title: "🏠 HOME SWEET HOME", model: "homesKit",
     tagline: "Ima's house — dinner's at seven", models: ["imaPerson", "dinaPerson"], music: "../story-relax.mp3",
-    light: "indoor", cam: { dist: 7.4, height: 5.8, lookY: 0.8, clampX: 2.6, open: { z1: 3.2 } }, walkSpeed: 3.5,      // (open: the cut-away front — the room camera may step back out through it; ci/camfix)
+    light: "indoor", cam: { dist: 7.4, height: 5.8, lookY: 0.8, clampX: 2.6 }, walkSpeed: 3.5,
     build, tick, dispose,
 });
 export const HOUSE_ID = DEF.id;

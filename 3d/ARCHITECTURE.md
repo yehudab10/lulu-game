@@ -998,14 +998,17 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   90° swing never pans her off a phone; a bad start picture (lens in her hair, her head off screen, a wall between) is a
   cut instead. Out: one eased glide (0.9 s) to the driving camera; after getting out the free camera starts at the
   shot's bearing AND height (a car in the next stall pulled the usual low pitch in to a crop). Test `camfix`.
-- **🎥 Room to stand back** (`features/interiors/engine.js` › `ROOMY`, `roomyYaw`, ci/camfix): in a small room the walls
-  behind her pulled the lens in to ~1 m and the near-lens fade made her a ghost. While the player leaves the look alone
-  the room camera eases (≤ a quarter turn) to the nearest bearing with `ROOMY.port / land` m of room behind her
-  (lines from her middle AND both shoulders — a partition's end in a doorway cut her in half). A room whose front is
-  cut away (the dollhouse houses: `luluHome`, `home`) says `cam.open: { z1: m }` — the lens may step back out through
-  that side. The furniture fade also keeps a CLEAR ZONE round her (lines ±0.45 / ±0.9 m either side of her chest +
-  knees): a door standing open there fades too (`narrow()`: door-sized, though floor-to-ceiling). `def.cam.roomy: false`
-  or `?roomy=0` turns the swing off.
+- **🎥 Never a ghost in a room** (`features/interiors/engine.js` › `ROOMY`, ci/camfix): the near-lens see-through is for
+  furniture and walls, NEVER for Lulu — in every room on the engine she stays solid. Where the walls hold the lens close
+  it RISES (≤ `ROOMY.rise`, never steeper than ~40°, under the ceiling) and a cramped room (the plane's cabin) widens the
+  lens (≤ `ROOMY.wide`°); while the player leaves the look alone it also eases (≤ ~50°, an over-the-shoulder offset — she
+  stays seen from behind as she walks in) toward the nearest bearing with room behind her (lines from her middle AND
+  both shoulders). The room camera aims nearer and at her middle (`core/camera.js` orbit with `opts.camera`), so a raised
+  lens doesn't cut her feet; upright it stands back `ROOMY.port`× less than the street camera. The furniture fade keeps
+  a CLEAR ZONE round her (lines ±0.45 / ±0.9 m either side of her chest + knees; a door-sized thing standing open there
+  fades too, `narrow()`). `cam.open: { x0, x1, z0, z1 }` lets a room's lens step out past an open side (unused: sweepcamera
+  keeps every lens inside its room's box). `def.cam.roomy: false` / `?roomy=0` = the old behaviour. Test `camfix` (Ima's
+  3 rooms, a shop, the hotel lobby, the plane lounge, the casino floor; opacity 1, 15–52 % of the picture's height).
 - **Same place, another camera** (car ↔ on foot, into / out of a roadside scene): `ctx.cam.blend(sec = 0.6)` instead of
   `ctx.cam.snap()`. The rigs still jump (so the next rig is settled), but the PICTURE eases from the pose on screen to
   wherever the next rig puts it. A jump of more than 70 m is a teleport and stays a cut, so it is safe to call anywhere.
