@@ -257,6 +257,27 @@ function signMesh() {
     return new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }));
 }
 
+/** The glass's look without geometry (JFK's kerb view has no triangles to spare): by day a soft sky reflection (lighter
+ *  toward the top), thin pale panel lines (a mullion grid from the world position: floors every 3.2 m, panels every 1.6 m);
+ *  at dusk / night the warm emissive (index.js drives emissiveIntensity) shows the lobby + rooms lit — panel by panel,
+ *  some brighter, a few dark. */
+function glassLook(m) {
+    m.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vTkaW;")
+            .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvTkaW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vTkaW;\nfloat tkaH(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }")
+            .replace("#include <color_fragment>", `#include <color_fragment>
+                float tkaY = vTkaW.y, tkaU = (vTkaW.x + vTkaW.z) / 1.6;
+                float tkaLine = max(step(fract(tkaY / 3.2), 0.035), step(fract(tkaU), 0.045));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.80, 0.90), 0.22 + 0.4 * smoothstep(0.0, 14.0, tkaY));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.90, 0.90), 0.55 * tkaLine);`)
+            .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+                float tkaCell = tkaH(floor(vec2((vTkaW.x + vTkaW.z) / 1.6, vTkaW.y / 3.2)));
+                totalEmissiveRadiance *= (vTkaW.y < 6.0 ? 1.0 : (tkaCell < 0.18 ? 0.08 : 0.55 + tkaCell * 0.6)) * (1.0 - 0.7 * tkaLine);`);
+    };
+    m.customProgramCacheKey = () => "tkaGlass";
+}
+
 /** Build the whole outside → { group, mats, glass, info } (the caller places the group in the airport's frame). */
 export function buildShell({ planeAt, low = false, far = false } = {}) {
     Q = { far };
@@ -294,6 +315,7 @@ export function buildShell({ planeAt, low = false, far = false } = {}) {
     const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.15, emissive: "#FFC870", emissiveIntensity: 0, side: THREE.DoubleSide });
     const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, emissive: "#0288D1", emissiveIntensity: 0.25 });
     const ms = new THREE.Mesh(S.merged(), solid); ms.name = "TKAHotel_solid"; ms.castShadow = !low; ms.receiveShadow = true;
+    glassLook(glass);
     const mg = new THREE.Mesh(G.merged(), glass); mg.name = "TKAHotel_glass";
     const mw = new THREE.Mesh(P.merged(), water); mw.name = "TKAHotel_pool";
     const sg = signMesh(); sg.name = "TKAHotel_sign"; sg.position.set(-3.7 - 0.4, 2.2, -22.7); sg.rotation.y = Math.PI;

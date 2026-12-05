@@ -11,13 +11,17 @@ import { ctx, emit } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { pick, pool as linePool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { POOL_LINES, ATTENDANT } from "./data.js";
+import { POOL_LINES, ATTENDANT, ic } from "./data.js";
 import { npc } from "./lounge.js";
+import { GESTURES } from "../../core/people.js";
+
+// 🏊 a slow breaststroke-ish paddle for her arms while she's in the water (a gesture on core/people.js' table; looped by poolTick)
+if (!GESTURES.paddle) GESTURES.paddle = { dur: 1.4, beat: 0, fn(k, t, g) { const w = Math.sin(t * 4.5); g.armR = -1.25 + w * 0.35; g.armL = -1.25 + w * 0.35; g.armRz = -0.35 - w * 0.25; g.armLz = 0.35 + w * 0.25; g.lean = 0.12; } };
 
 export const PX = -50;
 const PW = 18, PD = 13;
 export const DECK = { x0: PX - PW / 2, x1: PX + PW / 2, z0: -PD / 2, z1: PD / 2 };
-export const WATER = { x0: PX - 5.5, x1: PX + 5.5, z0: -4.6, z1: -0.4, y: -1.05 };
+export const WATER = { x0: PX - 5.5, x1: PX + 5.5, z0: -4.6, z1: -0.4, y: -1.3, top: -0.06 };
 export const LIFT = { x: PX + 7.6, z: 5.6 };
 const LOUNGERS = [-6.4, -3.6, -0.8, 2.0, 4.8].map((dx, i) => ({ x: PX + dx, z: 2.4, i }));
 
@@ -26,6 +30,30 @@ export function poolGround(x, z) {
     if (x < WATER.x0 || x > WATER.x1 || z < WATER.z0 || z > WATER.z1) return null;
     const edge = Math.min(x - WATER.x0, WATER.x1 - x, z - WATER.z0, WATER.z1 - z);
     return WATER.y * Math.min(1, edge / 0.7);
+}
+
+/** A tiling water texture: `floor` = the caustic net of light on the tiles (with the tile grid), else the surface's ripples. */
+function waterTex(rt, floor) {
+    const N = 128, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d");
+    g.fillStyle = floor ? "#4FC3F7" : "#7FD3F7"; g.fillRect(0, 0, N, N);
+    if (floor) { g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; for (let i = 0; i <= N; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, N); g.moveTo(0, i); g.lineTo(N, i); g.stroke(); } }
+    g.strokeStyle = floor ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.55)"; g.lineWidth = floor ? 2.2 : 1.6; g.lineCap = "round";
+    // (wobbly closed cells, drawn three times shifted so the texture tiles seamlessly)
+    let seed = floor ? 7 : 19; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const pts = []; for (let i = 0; i < 14; i++) pts.push([rnd() * N, rnd() * N, 10 + rnd() * 14]);
+    for (const [x, y, r] of pts) for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
+        g.beginPath();
+        for (let a = 0; a <= 6.3; a += 0.5) { const rr = r * (0.75 + 0.25 * Math.sin(a * 3 + x)); const px = x + ox + Math.cos(a) * rr, py = y + oy + Math.sin(a) * rr * (floor ? 1 : 0.55); a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); }
+        g.stroke();
+    }
+    const t = rt.own(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+function ring(rt, x, z, big) {
+    const D = rt.data; if (!D.rings) return;
+    const R = D.rings[D.ringI++ % D.rings.length];
+    R.t = big ? 1.6 : 1.1; R.T = R.t; R.big = big; R.m.position.x = x; R.m.position.z = z; R.m.visible = true;
 }
 
 function backdrop(rt) {
@@ -59,14 +87,32 @@ export function buildPool(rt, K, col) {
     // (the deck in four pieces round the water — the water itself sits in the hole)
     for (const [x0, x1, z0, z1] of [[DECK.x0, WATER.x0, DECK.z0, DECK.z1], [WATER.x1, DECK.x1, DECK.z0, DECK.z1], [WATER.x0, WATER.x1, WATER.z1, DECK.z1], [WATER.x0, WATER.x1, DECK.z0, WATER.z0]])
         K.box(x1 - x0, 0.1, z1 - z0, "#E8E2D6", (x0 + x1) / 2, -0.05, (z0 + z1) / 2);
-    K.box(WATER.x1 - WATER.x0, 0.06, WATER.z1 - WATER.z0, "#4FC3F7", PX, WATER.y - 0.03, (WATER.z0 + WATER.z1) / 2);
     for (const [w, d, x, z] of [[WATER.x1 - WATER.x0, 0.12, PX, WATER.z0], [WATER.x1 - WATER.x0, 0.12, PX, WATER.z1], [0.12, WATER.z1 - WATER.z0, WATER.x0, (WATER.z0 + WATER.z1) / 2], [0.12, WATER.z1 - WATER.z0, WATER.x1, (WATER.z0 + WATER.z1) / 2]])
         K.box(w, -WATER.y + 0.1, d, "#B3E5FC", x, WATER.y / 2, z);
-    {   // the water's surface: its own see-through blue (what's under it is tinted — she's in up to her waist)
-        const wm = rt.own(new THREE.MeshStandardMaterial({ color: "#039BE5", transparent: true, opacity: 0.68, roughness: 0.05, metalness: 0.1, depthWrite: false }));
-        const w = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(WATER.x1 - WATER.x0, WATER.z1 - WATER.z0)), wm);
-        w.rotation.x = -Math.PI / 2; w.position.set(PX, -0.14, (WATER.z0 + WATER.z1) / 2); w.renderOrder = 2; w.name = "hotel_poolWater";
-        rt.add(w); D.water = w;
+    {   // the pool floor: tiles + moving light (caustics, a scrolling texture) · the surface: see-through, its ripples scroll the
+        // other way, a lighter rim of foam where it meets the tiles · rings on the water where someone moves (pool of 6)
+        const W = WATER.x1 - WATER.x0, Dp = WATER.z1 - WATER.z0, cz = (WATER.z0 + WATER.z1) / 2;
+        const caus = waterTex(rt, true), rip = waterTex(rt, false);
+        caus.repeat.set(W / 2.2, Dp / 2.2); rip.repeat.set(W / 3, Dp / 3);
+        const fl = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, Dp)), rt.own(new THREE.MeshBasicMaterial({ map: caus, color: "#9FE3FF" })));
+        fl.rotation.x = -Math.PI / 2; fl.position.set(PX, WATER.y + 0.01, cz); fl.name = "hotel_poolFloor"; rt.add(fl);
+        const wm = rt.own(new THREE.MeshStandardMaterial({ color: "#29B6F6", map: rip, transparent: true, opacity: 0.62, roughness: 0.08, metalness: 0.15, depthWrite: false, emissive: "#0B5E8A", emissiveIntensity: 0.25 }));
+        const w = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, Dp)), wm);
+        w.rotation.x = -Math.PI / 2; w.position.set(PX, WATER.top, cz); w.renderOrder = 2; w.name = "hotel_poolWater";
+        rt.add(w); D.water = w; D.caus = caus; D.rip = rip;
+        // the foam rim: a thin pale frame on the surface
+        const rim = rt.own(new THREE.MeshBasicMaterial({ color: "#E1F5FE", transparent: true, opacity: 0.75, depthWrite: false }));
+        for (const [rw, rd, x, z] of [[W, 0.14, PX, WATER.z0 + 0.07], [W, 0.14, PX, WATER.z1 - 0.07], [0.14, Dp, WATER.x0 + 0.07, cz], [0.14, Dp, WATER.x1 - 0.07, cz]]) {
+            const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(rw, rd)), rim); m.rotation.x = -Math.PI / 2; m.position.set(x, WATER.top + 0.005, z); m.renderOrder = 3; rt.add(m);
+        }
+        const ringG = rt.own(new THREE.RingGeometry(0.42, 0.5, 28));
+        D.rings = [];
+        for (let i = 0; i < 6; i++) {
+            const m = new THREE.Mesh(ringG, rt.own(new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0, depthWrite: false })));
+            m.rotation.x = -Math.PI / 2; m.position.y = WATER.top + 0.01; m.renderOrder = 4; m.visible = false; rt.add(m);
+            D.rings.push({ m, t: 0 });
+        }
+        D.ringI = 0;
     }
     K.box(PW, 1.1, 0.08, "#B3E5FC", PX, 0.55, DECK.z0 + 0.1, { glass: true }).box(PW, 0.08, 0.14, "#ECEFF1", PX, 1.12, DECK.z0 + 0.1);
     for (const s of [-1, 1]) K.box(0.08, 1.1, PD, "#B3E5FC", PX + s * PW / 2, 0.55, 0, { glass: true });
@@ -85,7 +131,7 @@ export function buildPool(rt, K, col) {
     col("towels", PX - 8.2, PX - 7.0, 4.25, 4.95);
     D.ziggy = npc(rt, { id: "ziggy", zone: "pool", look: "man", x: PX - 7.6, z: 3.7, ry: Math.PI, top: "#FFF8E1", bot: "#C62828", hair: "#5D4037" });
     // a swimmer + a sunbather (the deck's regulars)
-    D.swimmer = npc(rt, { id: "swimmer", zone: "pool", look: "woman", x: PX + 2.5, z: -2.6, ry: Math.PI / 2, y: WATER.y + 0.15, top: "#00838F", bot: "#00838F" });
+    D.swimmer = npc(rt, { id: "swimmer", zone: "pool", look: "woman", x: PX + 2.5, z: -2.6, ry: Math.PI / 2, y: WATER.top - 1.32, top: "#00838F", bot: "#00838F" });
     D.sunbather = npc(rt, { id: "sunbather", zone: "pool", look: "man", x: LOUNGERS[3].x, z: LOUNGERS[3].z + 0.2, ry: Math.PI, y: 0.42, pose: { lie: true }, top: "#FFB300", bot: "#1565C0" });
     // the sign over the lift
     const s = canvasPlane(rt.set, 3.0, 0.7, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "THE POOL · ADULTS & KUGEL ONLY", w / 2, h / 2, Math.round(h * 0.34), "#C62828", { maxW: w * 0.94 }); }, { px: 512 });
@@ -131,13 +177,16 @@ export function leavePool(rt, back) {
 
 export function poolHots(rt, back) {
     const D = rt.data, U = ctx.usables, towelLine = linePool(POOL_LINES.towel);
-    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: "Ride down to the lobby", action: r => leavePool(r, back) });
-    rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: "Get a towel", action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
-    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: "Watch the runway", action: r => { poolJet(r); r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
+    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: ic("down", "Ride down to the lobby"), action: r => leavePool(r, back) });
+    rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: ic("hand", "Get a towel"), action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
+    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: ic("plane", "Watch the runway"), action: r => { poolJet(r); r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
+    const B0 = rt.bounds; rt.bounds = { x0: DECK.x0 + 0.4, x1: DECK.x1 - 0.4, z0: DECK.z0 + 0.45, z1: DECK.z1 - 0.45 };      // (see room.js: the deck's own walls while its ✋ are placed)
     if (U && U.attach) for (const L of LOUNGERS) {
         if (L.i === 3) continue;            // (the sunbather's)
-        U.attach(rt, { id: "lounger" + L.i, kind: "lie", what: "lounger", x: L.x + 0.85, z: L.z - 0.2, r: 0.7, seat: { x: L.x, y: 0.35, z: L.z, ry: Math.PI }, col: "lounger" + L.i });
+        U.attach(rt, { id: "lounger" + L.i, kind: "lie", what: "lounger", label: s => ic(s ? "up" : "sun", s ? "Get up" : "Sunbathe"), x: L.x + 0.85, z: L.z - 0.2, r: 0.7, seat: { x: L.x, y: 0.35, z: L.z, ry: Math.PI }, col: "lounger" + L.i });
     }
+    rt.bounds = B0;
+
 }
 
 function poolJet(rt) {
@@ -145,6 +194,16 @@ function poolJet(rt) {
     if (!D.poolJet || D.poolJetT > 0) return;
     D.poolJetT = 7; D.poolJet.visible = true;
     tone(140, 1.6, "sawtooth", 0.02, 90);
+}
+function print(rt, x, z, yaw) {
+    const D = rt.data;
+    if (!D.prints) {
+        D.prints = []; const g = rt.own(new THREE.CircleGeometry(0.07, 10)); g.scale(1, 1.7, 1);
+        for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(g, rt.own(new THREE.MeshBasicMaterial({ color: "#8D8576", transparent: true, opacity: 0, depthWrite: false }))); m.rotation.x = -Math.PI / 2; m.position.y = 0.006; m.visible = false; rt.add(m); D.prints.push({ m, t: 0 }); }
+        D.printI = 0;
+    }
+    const P = D.prints[D.printI++ % D.prints.length], side = D.printI % 2 ? 0.1 : -0.1;
+    P.m.position.x = x + Math.cos(yaw) * side; P.m.position.z = z - Math.sin(yaw) * side; P.m.rotation.z = yaw; P.m.visible = true; P.t = 3.5;
 }
 export function poolTick(rt, dt) {
     const D = rt.data;
@@ -158,11 +217,29 @@ export function poolTick(rt, dt) {
         D.poolJet.rotation.z = k > 0.35 ? 0.16 : 0;
         if (D.poolJetT <= 0) D.poolJet.visible = false;
     }
-    // in the water: a splash going in, ripples while she swims
+    // the water moves: the caustics on the floor drift one way, the surface ripples the other; the rings spread + fade
+    if (D.caus && D.atPool) { D.caus.offset.x += dt * 0.03; D.caus.offset.y += dt * 0.018; D.rip.offset.x -= dt * 0.025; D.rip.offset.y += dt * 0.012; }
+    if (D.rings) for (const R of D.rings) {
+        if (!(R.t > 0)) continue;
+        R.t -= dt; const k = 1 - R.t / R.T, sc = (R.big ? 0.6 : 0.4) + k * (R.big ? 3.2 : 1.8);
+        R.m.scale.set(sc, sc, 1); R.m.material.opacity = 0.7 * (1 - k);
+        if (R.t <= 0) R.m.visible = false;
+    }
+    // in the water: a splash + a big ring going in, rings while she swims, a gentle bob (she's in to her shoulders)
     const o = rt.lulu.obj.position, wet = D.atPool && poolGround(o.x, o.z) != null && o.y < -0.4;
-    if (wet && !D.wet) { rt.burst({ x: o.x, y: 0.05, z: o.z }, ["#E1F5FE", "#B3E5FC", "#FFFFFF"], 16, 2.2, 0.06); tone(300, 0.2, "sine", 0.05, 120); if (!D.swam) { D.swam = true; rt.bubble(pick(POOL_LINES.swim), rt.lulu.obj, 2.6); emit("hotel:swim", {}); emit("stat", { id: "hotelSwims", n: 1 }); } }
+    if (wet && !D.wet) { ring(rt, o.x, o.z, true); ring(rt, o.x + 0.3, o.z - 0.2, false); rt.burst({ x: o.x, y: 0.05, z: o.z }, ["#E1F5FE", "#B3E5FC", "#FFFFFF"], 16, 2.2, 0.06); tone(300, 0.2, "sine", 0.05, 120); if (!D.swam) { D.swam = true; rt.bubble(pick(POOL_LINES.swim), rt.lulu.obj, 2.6); emit("hotel:swim", {}); emit("stat", { id: "hotelSwims", n: 1 }); } }
     D.wet = wet;
-    if (wet) { D.ripT = (D.ripT || 0) - dt; if (D.ripT <= 0) { D.ripT = 0.5; rt.burst({ x: o.x, y: 0.02, z: o.z }, ["#E1F5FE", "#FFFFFF"], 5, 0.9, 0.04); } }
+    if (wet && rt.lulu && typeof rt.lulu.act === "function" && rt.lulu.acting !== "paddle") rt.lulu.act("paddle");
+    if (wet) { D.ripT = (D.ripT || 0) - dt; if (D.ripT <= 0) { D.ripT = 0.7; ring(rt, o.x, o.z, false); } }
+    // getting out: wet footprints for a few steps (dark marks on the deck that fade)
+    if (D.wasWet && !wet && D.atPool) D.drip = 2.2;
+    D.wasWet = wet;
+    if (D.drip > 0) { D.drip -= dt; D.stepT = (D.stepT || 0) - dt; if (D.stepT <= 0) { D.stepT = 0.32; print(rt, o.x, o.z, rt.lulu.obj.rotation.y); } }
+    if (D.prints) for (const P of D.prints) if (P.t > 0) { P.t -= dt; P.m.material.opacity = 0.35 * Math.min(1, P.t / 1.5); if (P.t <= 0) P.m.visible = false; }
     // the swimmer does slow lengths (her own little loop)
-    if (D.swimmer) { const t = rt.t * 0.22, a = D.swimmer.a; a.x = PX + Math.sin(t) * 4; a.ry = Math.cos(t) > 0 ? Math.PI / 2 : -Math.PI / 2; a.walk = 0.6; a.phase += 0.1; }
+    if (D.swimmer) {
+        const t = rt.t * 0.22, a = D.swimmer.a; a.x = PX + Math.sin(t) * 4; a.ry = Math.cos(t) > 0 ? Math.PI / 2 : -Math.PI / 2; a.walk = 0.35; a.phase += dt * 2.2;
+        a.y = WATER.top - 1.32 + Math.sin(rt.t * 2.1) * 0.03;
+        if (D.atPool) { D.swimRing = (D.swimRing || 0) - dt; if (D.swimRing <= 0) { D.swimRing = 1.1; ring(rt, a.x, a.z, false); } }
+    }
 }

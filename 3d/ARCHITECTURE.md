@@ -3782,7 +3782,18 @@ stand by the carpet (✋ on foot next to her car: `PARK.valet` 25, free on a com
 back of the self-park lot; ✋ "Get my car back" brings it to the kerb), the cheaper SELF-PARK lot in the landside's north-west corner
 (stall lines, a pay machine: `PARK.self` 8, a "shuttle every 2 hrs (ish)" shelter); the 📱 Map's ping leads straight there. **👀 People-watching (`dates.js` › `watchTick`):** sat on a lounge banquette or a bar
 stool, the camera turns gently (the engine's `rt.focusAt` — the player's own look wins) to the table whose couple just acted, and
-the lines she overhears come up a little bigger; standing up hands the camera back.
+the lines she overhears come up a little bigger; standing up hands the camera back. **The looks pass (landing 2, golden rule 12 —
+shown, never "*stage directions*"):** the lounge is a real pit two steps down (brass nosings), wall-to-wall red carpet + the upper
+floor's penny tile (tiling canvas textures), tufted red banquettes that follow the pit's rounded outline (`pitPath`), white balcony
+parapets, a tilted great window with the propeller plane painted outside, warm globe lamps + one warm light; the board hangs from the
+vault. Her room: the room-service cart rolls in with the dish (four small models), the dome lifts, she eats (core/people's `eat`
+gesture; the dish shrinks a layer a bite; the engine's `rt.useShot` frames her + the cart); lying on the bed tips her back onto the
+mattress and swaps the room to the engine's fixed shot from the bed's foot (`room.js` › `bedCam`, restored on every way out). The
+pool: a caustic floor + rippling surface (scrolling canvas textures), a foam rim, rings on the water (6 pooled), shoulder-deep
+water, a paddle gesture (`GESTURES.paddle`, added from `pool.js`), wet footprints. The plane: a curved cabin, round windows with
+daylight, headrest covers. The outside glass: a sky reflection + panel lines + lit windows at night from the world position in the
+shader (`shell.js` › `glassLook` — no geometry: JFK's kerb budget). The room's / the deck's ✋ seats are placed inside their own walls (they were outside the lobby's
+bounds and never usable before). Prompts carry drawn icons (`ic()` in data.js → core/icons.js).
 **Perks:** a night's sleep in her room calls `ctx.perks.stay({ place: "hotel", tier })` (features/perks: rested + breakfast; a suite 3,
 a comp 2, paid 1). Hotel prompts carry no emoji (golden rule 12); its signs, board and sign boards are drawn.
 Tests `hotel`, `hotelwake` (+ pictures `3d/docs/qa/hotel-*`).

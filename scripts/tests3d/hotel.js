@@ -139,6 +139,19 @@ module.exports = {
     await t.click(/pancakes/i); await t.frames(3); if (await g(`ctx.dialogOpen`)) await t.click(/pancakes/i);      // (the first tap finishes the typing)
     await t.until(`!!(__interiors.room.data.manny && __interiors.room.data.manny.p.obj.visible)`, "Manny wheels it in", 20000);
     t.check("📞 room service: Manny brings it", await g(`ctx.hotel.stay().rs === 1`));
+    // …the cart really rolls in with the pancake stack, the dome comes off, and she eats (the stack gets smaller)
+    await t.frames(150);
+    const svc = await g(`(() => { const D = __interiors.room.data, C = D.svc; if (!C) return { none: true }; const f = C.food[D.svcDish]; return { cart: C.g.visible, rolled: D.svcRoll, dome: C.dome.visible, bites: D.svcBites, left: (f.userData.layers || []).filter(l => l.visible).length }; })()`);
+    t.check(`…the cart rolls in, the dome comes off, she eats: the stack gets smaller (${JSON.stringify(svc)})`, svc.cart && svc.rolled >= 1 && !svc.dome && svc.bites >= 1 && svc.left < 5, JSON.stringify(svc));
+    await t.shot("room-service");
+    // 🛏️ lying on the bed: a framed camera (low 3/4 toward the window), she's solid
+    const bed = await g(`(() => { const r = __interiors.room, u = (r.data.usables || []).find(u => u.id === "roomBed"); if (!u) return "no bed"; ctx.usables.use(r, u); return !!r.data.sitting; })()`);
+    await t.frames(60);
+    const bedCam = await g(`(() => { const r = __interiors.room, c = r.set.camera.position, o = r.lulu.obj.position; return { on: r.data.lieK > 0.5, d: +Math.hypot(c.x - o.x, c.z - o.z).toFixed(2), y: +(c.y - o.y).toFixed(2) }; })()`);
+    t.check(`she lies on the bed (${bed}); she's really lying (tipped back onto the mattress), the camera stands back (${JSON.stringify(bedCam)})`, bed === true && bedCam.on && bedCam.d > 1.4 && bedCam.y < 3.2, JSON.stringify(bedCam));
+    await t.shot("room-bed");
+    await g(`(() => { const r = __interiors.room; if (r.data.sitting && ctx.usables.standUp) ctx.usables.standUp(r); return true; })()`);
+    await t.frames(10);
     // sleep till morning
     await use("sleep");
     await t.until(`__interiors.room.data.morning === true`, "morning", 20000);
@@ -162,6 +175,7 @@ module.exports = {
     await t.frames(10);
     const swim = await g(`(() => { const r = __interiors.room, o = r.lulu.obj.position; return { y: +o.y.toFixed(2), z: +o.z.toFixed(2), swam: !!r.data.swam }; })()`);
     t.check(`🏊 she walks into the pool and swims (y ${swim.y})`, swim.y < -0.5 && swim.swam, JSON.stringify(swim));
+    t.check("…rings spread on the water where she moves", await g(`(__interiors.room.data.rings || []).some(R => R.m.visible)`));
     await t.shot("pool-swim");
     await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < -30); h.action(r, h); return true; })()`);
     await t.until(`!__interiors.room.data.atPool`, "back down", 20000);
@@ -228,6 +242,8 @@ module.exports = {
       await t.frames(6);
       const vl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       t.check(`✋ at the valet stand: ${vl}`, /VALET MY CAR/.test(vl));
+      const vh = await g(`ctx.hotel.debug.valetH()`);
+      t.check(`…the valet is about as tall as she is (${JSON.stringify(vh)})`, !vh || (vh.hp > vh.hl * 0.9 && vh.hp < vh.hl * 1.3), JSON.stringify(vh));
       await t.tap(0); await t.frames(10);
       const lot = await g(`(() => { const c = ctx.foot.debug.F.car.stub; return { at: ctx.hotel.debug.local(c.x, c.z), coins: ctx.hotel.debug.wallet() }; })()`);
       t.check(`…the valet drives her car to the self-park lot (hotel-local ${lot.at.x.toFixed(0)}, ${lot.at.z.toFixed(0)}; 100 → ${lot.coins})`, lot.at.x < -36 && lot.at.z < -28 && lot.coins === 75, JSON.stringify(lot));
