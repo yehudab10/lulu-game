@@ -1027,3 +1027,7 @@ body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenC
 #touch { transition: opacity .2s cubic-bezier(.2, .8, .2, 1); }
 body.dialog-calm #touch, body:has(#screen:not(.hidden)) #touch { opacity: 0; transition: opacity .12s ease-in; }
 body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-events: none !important; }
+/* the HUD's chips (hearts, coins, the trip sign, the speedo) step back under the pause menu + its settings, so nothing
+   pokes out from behind the panel (ci/icons) */
+#hud .hud-tl, #hud .hud-top, #hud .hud-tr, #hud .hud-br { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
+body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br) { opacity: 0; transition-duration: .12s; }
