@@ -22,37 +22,61 @@ export const TUNE = {
 };
 
 // ── the slot machines (odds.js does the maths: every machine has a REAL house edge — the test checks RTP < 1) ──
-// syms: the reel's symbols (the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
+// syms: the reel's symbols — keys of the DRAWN art in art.js (golden rule 12; the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
 // pay3: three on the line pays bet × this, p1 / p2: one / two of the FIRST symbol anywhere on the line pays bet × this.
 export const MACHINES = {
     pickle: {
         name: "Pickle Payout", emoji: "🥒", color: "#2E7D32", glow: "#B9F6CA",
         blurb: "The classic. Three reels, one pickle barrel, no mercy.",
-        syms: ["🥒", "🍒", "🔔", "⭐", "7️⃣", "💎", "—"],
+        syms: ["pickle", "cherry", "bell", "star", "seven", "diamond", "—"],
         w: [4, 6, 5, 4, 2, 1, 10], pay3: [20, 20, 40, 75, 180, 900, 0], p1: 1, p2: 3,
     },
     cholent: {
         name: "Cholent Cash", emoji: "🍲", color: "#E65100", glow: "#FFE0B2",
         blurb: "Slow-cooked since Friday. Pays like it.",
-        syms: ["🥔", "🥕", "🧅", "🥩", "🥚", "🍲", "—"],
+        syms: ["potato", "carrot", "onion", "meat", "egg", "pot", "—"],
         w: [3, 6, 5, 4, 3, 1, 12], pay3: [50, 30, 40, 85, 170, 2000, 0], p1: 1, p2: 3,
     },
     minivan: {
         name: "Minivan Millions", emoji: "🚐", color: "#1565C0", glow: "#BBDEFB",
         blurb: "Seats eight. Pays rarely. Pays BIG.",
-        syms: ["🔑", "🛞", "⛽", "🅿️", "🚗", "🚐", "—"],
+        syms: ["key", "tyre", "pump", "parking", "car", "minivan", "—"],
         w: [3, 5, 4, 3, 2, 1, 14], pay3: [80, 35, 65, 200, 650, 5000, 0], p1: 0, p2: 4,
     },
 };
 export const MACHINE_IDS = Object.keys(MACHINES);
 
+// ── 🃏 blackjack (odds.js: the rules + the exact house edge) ──
+export const BJ = {
+    name: "Blackjack", bets: [2, 10, 20, 50, 100, 250],        // (even bets: 3 : 2 pays whole coins)
+    deal: 0.35, dealer: 0.55,                                  // s between cards
+};
+
+// ── 🎲 craps (odds.js: pass line 1.41 %, field 2.78 %) ──
+export const CRAPS = { bets: [5, 10, 25, 50, 100, 250], roll: 0.9 };
+
+// ── 🤵 the host notices high rollers (host.js): her all-time bets (casino.bet) → a tier; a big night at a high tier → now and
+//    then an invitation to stay at the hotel next door (ctx.hotel.comp — features/hotel, ci/hotel), ≤ once in `inviteDays`
+//    real days. Nothing here pays coins. ──
+export const HOST = {
+    tiers: [
+        { at: 0, name: "", card: "" },
+        { at: 1500, name: "Bronze Bagel", card: "🥯" },          // Lenny knows her name
+        { at: 6000, name: "Silver Shmear", card: "🥈" },          // …and invites her (a room)
+        { at: 25000, name: "Platinum Pickle", card: "🥒" },       // …the suite, two nights
+    ],
+    inviteTier: 2, inviteNight: 600, inviteDays: 3,
+};
+
 // ── the people ──
 export const CAST = {
-    host: { name: "Lenny", full: "Lenny Lefkowitz, casino host", key: "npcMan", colors: { Shirt: "#4A148C", Pants: "#212121" } },
-    guard: { name: "Big Shmuel", key: "npcMan", colors: { Shirt: "#263238", Pants: "#263238" } },
-    feder: { name: "Mrs. Feder", key: "npcWoman", colors: { Top: "#F8BBD0", Skirt: "#5D4037" } },
-    change: { name: "Gittel", key: "npcWoman", colors: { Top: "#FFC107", Skirt: "#3E2723" } },
-    cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Shirt: "#ECEFF1", Pants: "#37474F" } },
+    host: { name: "Lenny", full: "Lenny Lefkowitz, casino host", key: "npcMan", colors: { Top: "#4A148C", Bottom: "#212121" } },
+    guard: { name: "Big Shmuel", key: "npcMan", colors: { Top: "#263238", Bottom: "#263238" } },
+    feder: { name: "Mrs. Feder", key: "npcWoman", colors: { Top: "#F8BBD0", Bottom: "#5D4037" } },
+    change: { name: "Gittel", key: "npcWoman", colors: { Top: "#FFC107", Bottom: "#3E2723" } },
+    dealer: { name: "Dovi", full: "Dovi the dealer", key: "npcMan", colors: { Top: "#FAFAFA", Bottom: "#212121" } },
+    stick: { name: "Shloimy", full: "Stickman Shloimy", key: "npcMan", colors: { Top: "#B71C1C", Bottom: "#212121" } },
+    cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
 };
 
 export const LINES = {
@@ -87,13 +111,25 @@ export const LINES = {
     ],
     host: [
         "*Lenny, from across the floor* Having fun? Fun is free. Everything else is a little extra.",
-        "*Lenny* The tables open soon. I've been saying that since Sukkos.",
+        "*Lenny* Roulette opens soon. I've been saying that since Sukkos.",
     ],
-    tables: "TABLE GAMES · BLACKJACK · ROULETTE · CRAPS — COMING SOON",
+    tables: "BLACKJACK · CRAPS — OPEN · ROULETTE — COMING SOON",
+    bj: {
+        hello: ["Blackjack pays three to two. Sit.", "Fresh cards. Every one of them.", "No splitting. No insurance. No uncles."],
+        bj: ["Blackjack! Beautiful.", "Three to two. Mazel tov."],
+        win: ["Your hand.", "You win. Enjoy it."],
+        lose: ["House.", "Dealer wins. Sorry. Not sorry."],
+        push: ["Push.", "A tie. Nobody cries."],
+        bust: ["Too many.", "Bust. Like the cholent."],
+        dealerBust: ["I bust! Don't tell Lenny.", "Dealer busts."],
+        theirBJ: "Blackjack. Sorry, sweetheart.",
+        midHand: "Finish the hand first.",
+    },
+
     buffet: "THE WHIRLED BUFFET — opening soon (the kugel is still setting)",
-    win: n => [`*ding ding ding* +${n} 💰!`, `+${n} 💰! The machine is as surprised as you are.`, `+${n} 💰. Don't tell Mrs. Feder.`],
+    win: n => [`*ding ding ding* +${n} coins!`, `+${n} coins! The machine is as surprised as you are.`, `+${n} coins. Don't tell Mrs. Feder.`],
     lose: ["*the reels shrug*", "So close. (Not close.)", "The machine thanks you for your donation.", "*bloop*", "Nothing. Lenny waves anyway."],
-    jackpot: (n, m) => `🎰 JACKPOT on ${m}! +${n} 💰 — the whole floor turns to look`,
+    jackpot: (n, m) => `JACKPOT on ${m}! +${n} coins — the whole floor turns to look`,
     jackpotThem: m => `🔔 *DING DING DING* — somebody hit the jackpot on ${m}!`,
     /** THE JOKE "responsible gaming" notice (the owner: "an in-game warning joke parody if a player spent over 80 % of the
      *  coins they came in with") — once per visit, inside the slot card (no extra pop-up). */
@@ -102,6 +138,30 @@ export const LINES = {
         "📢 A MESSAGE FROM THE DEPARTMENT OF MAYBE STOP: Your coins have filed a missing-persons report. Ima has been notified. (She has not. But she will KNOW.)",
         "📢 RESPONSIBLE GAMING TIP #1: The house always wins. TIP #2: You are not the house. TIP #3: The exit is the door you came in through.",
     ],
+    craps: {
+        hello: ["Dice are hot. It's the lamps.", "Pass line or the field, sweetheart."],
+        natural: ["Winner! A natural!", "Front line winner!"],
+        craps: ["Craps. Line away.", "Craps. The dice don't know you."],
+        point: n => `The point is ${n}.`,
+        again: n => [`${n}. No seven…`, `${n}. Keep rolling.`],
+        hit: "Point's back! Winner!",
+        seven: "Seven out.",
+        field: ["Field winner!", "In the field!"],
+        fieldLose: ["Field loses.", "Not in the field."],
+        midPoint: "Roll the point out first.",
+    },
+
+    host2: {
+        byName: n => [`*Lenny spots her* ${n}! My favourite! Don't tell the others. They're also my favourite.`, `${n}! The usual? We don't have a usual. But for you, we'd invent one.`, `*Lenny* ${n} is in the building! Somebody tell the machines to behave.`],
+        tierUp: (n, t) => `*Lenny hurries over* ${n}! Congratulations — you're ${t} now. It's a card. It does nothing. Everybody wants one.`,
+        psst: n => `*Lenny, waving* Psst — ${n}! A word, when you have a minute?`,
+        invite: (n, hotel, nights, suite) => `${n}, between us: you've been very good to this building. So — ${suite ? "the SUITE" : "a room"} at ${hotel}, ${nights > 1 ? nights + " nights" : "tonight"}, on the house. Room service, the pool over the runway. Live a little.`,
+        yes: "*Lenny snaps his fingers* Done! Tell the front desk Lenny sent you. They'll pretend to know me.",
+        no: "No pressure! The offer is like the buffet — it'll be there. Lukewarm, but there.",
+        soon: n => `${n}, between us: the hotel next door isn't taking guests yet. The minute it opens, you're on my list. Top of the list. It's a short list.`,
+        promised: "*Lenny* Remember my promise? The hotel's open now. A room on the house — just tell the desk.",
+        card: (t, total) => `💳 WHIRLED REWARDS — ${t || "no tier yet"}. Played here so far: ${total} 💰. Perks: Lenny's undivided attention. Mostly divided.`,
+    },
     restored: "*Mr. Weintraub, from the cage* We remember every coin, sweetheart. Old save codes don't un-lose a bet.",
-    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} 💰.`,
+    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} coins.`,
 };

@@ -58,7 +58,14 @@ module.exports = {
     await t.page.setViewportSize({ width: 844, height: 390 });
     await t.frames(150);          // (the "✈ JFK International" banner has gone: no text over the sign)
     await t.L(`(document.querySelector(".hud-top").style.visibility = "hidden", true)`);      // (the picture only: the trip bar sat on the roof)
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(13)), ctx.atmos.debug.freeze(true), true)`); await t.frames(12);
+    await g(`(ctx.cam.free && (ctx.cam.free.pitch = -0.2, ctx.cam.free.idle = 0), ctx.foot.obj.visible = false, ctx.cam.snap(), true)`); await t.frames(4);
     await t.shot("building");
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(22)), true)`);
+    await t.until(`__lulu3d.ctx.atmos.night > 0.9`, "night falls", 20000);
+    await g(`(ctx.cam.free && (ctx.cam.free.pitch = -0.2, ctx.cam.free.idle = 0), ctx.foot.obj.visible = false, ctx.cam.snap(), true)`); await t.frames(4);
+    await t.shot("building-night");
+    await g(`(ctx.atmos.debug.time(ctx.daytime.clockFor(13)), ctx.atmos.debug.freeze(false), ctx.foot.obj.visible = true, true)`);
     await t.L(`(document.querySelector(".hud-top").style.visibility = "", true)`);
     await t.page.setViewportSize({ width: 1280, height: 720 });
     await g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${door.x + door.nx * 2.2}, 0.05, ${door.z + door.nz * 2.2}); ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
@@ -68,20 +75,25 @@ module.exports = {
     await t.frames(20);
     t.check("one shared room (together/rooms.js SHARED.casino)", await t.L(`import("./js/features/together/rooms.js").then(m => typeof m.SHARED.casino === "function")`));
     await t.shot("floor");
+    // (the floor is alive: the cabinets' lamps, three regulars at the machines, Malky walking the aisles)
+    const m0 = await g(`(() => { const F = ${D}.floor.F; return { lamps: F.lamps ? F.lamps.count : 0, regs: F.regs.length, x: F.waitress.p.obj.position.x, z: F.waitress.p.obj.position.z }; })()`);
+    await t.frames(60);
+    const m1 = await g(`(() => { const o = ${D}.floor.F.waitress.p.obj.position; return { x: o.x, z: o.z }; })()`);
+    t.check(`the floor is alive: ${m0.lamps} cabinet lamps, ${m0.regs} regulars, Malky walking (moved ${Math.hypot(m1.x - m0.x, m1.z - m0.z).toFixed(1)} m)`, m0.lamps === 12 && m0.regs === 3 && Math.hypot(m1.x - m0.x, m1.z - m0.z) > 0.5, JSON.stringify([m0, m1]));
 
     // ── a winning spin: 🥒🥒🥒 on Pickle Payout pays 20 × the bet ──
     const sit = async id => {
       await t.L(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "slots_${id}"); h.action(r, h); return true; })()`);
-      return t.until(`!!document.querySelector("#screenCard .cz")`, `the ${id} machine's card opens`, 20000);
+      return t.until(`!!document.querySelector("#screenCard .cz") && !document.getElementById("screen").classList.contains("hidden") && !!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur`, `at the ${id} machine`, 20000);
     };
     if (!await sit("pickle")) return;
     await g(`(${D}.slots.SL.cur.bet = 5, ${D}.slots.paint(), true)`);
     const c0 = await coins();
     await g(`(${D}.slots.SL.force = [0, 0, 0], true)`);
-    await t.L(`document.querySelector("#screenCard .cz-spin").click()`);
+    await t.L(`document.querySelector("#czSpin").click()`);
     await t.frames(2);
-    const mid = await t.L(`(() => { const S = JSON.parse(localStorage.getItem("lulu3dSave")).f.casino, two = JSON.parse(localStorage.getItem("luluSaveV2")); return { pending: S.pending, saved: two.totalCoins, reels: [...document.querySelectorAll("#screenCard .cz-reels span")].map(e => e.classList.contains("rolling")) }; })()`);
-    t.check(`the bet left the wallet BEFORE the reels stopped (saved ${mid.saved} = ${c0} − 5; the win waits in the save: ${mid.pending})`, mid.saved === c0 - 5 && mid.pending === 100 && mid.reels.every(Boolean), JSON.stringify(mid));
+    const mid = await t.L(`(() => { const S = JSON.parse(localStorage.getItem("lulu3dSave")).f.casino, two = JSON.parse(localStorage.getItem("luluSaveV2")); return { pending: S.pending, saved: two.totalCoins, rolling: !!__lulu3d.ctx.casino.debug.slots.SL.cur.r, onMachine: !!__interiors.room.set.scene.getObjectByName("casino_slotScreen") }; })()`);
+    t.check(`the reels spin ON the machine; the bet left the wallet BEFORE they stopped (saved ${mid.saved} = ${c0} − 5; the win waits in the save: ${mid.pending})`, mid.saved === c0 - 5 && mid.pending === 100 && mid.rolling && mid.onMachine, JSON.stringify(mid));
     if (!await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "the reels stop", 20000)) return;
     await t.frames(4);
     const c1 = await coins();
@@ -90,7 +102,7 @@ module.exports = {
     await t.shot("slots-win");
     // ── a losing spin ──
     await g(`(${D}.slots.SL.force = [6, 6, 6], true)`);
-    await t.L(`document.querySelector("#screenCard .cz-spin").click()`);
+    await t.L(`document.querySelector("#czSpin").click()`);
     await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "the reels stop (a loss)", 20000);
     t.check("a loss: the bet is gone, nothing back", await coins() === c1 - 5);
     // ── never below 0: a bet she can't cover does nothing ──
@@ -103,17 +115,17 @@ module.exports = {
     await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(70); m.flushShared(); })`);      // (100)
     await g(`(() => { const V = ${D}.V; V.walkIn = 50; V.lost = 0; V.warned = false; ${D}.slots.SL.cur.bet = 25; ${D}.slots.SL.force = [6, 6, 6]; return true; })()`);
     await g(`${D}.slots.doSpin()`); await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "spin", 20000);
-    const w1 = await t.L(`document.querySelector("#screenCard .cz-warn").textContent`);
+    const w1 = await t.L(`(document.querySelector(".cz-slip") || {}).textContent || ""`);
     t.check("lost 25 of 50 (50 %): no notice yet", w1 === "");
     await g(`${D}.slots.doSpin()`); await t.until(`!${"__lulu3d.ctx.casino.debug"}.slots.SL.cur.r`, "spin", 20000);
-    const w2 = await t.L(`document.querySelector("#screenCard .cz-warn").textContent`);
-    t.check(`lost 50 of 50: the joke notice shows in the card — "${w2.slice(0, 60)}…"`, /RESPONSIBLE|DEPARTMENT|TIP/.test(w2));
+    const w2 = await t.L(`(document.querySelector(".cz-slip") || {}).textContent || ""`);
+    t.check(`lost 50 of 50: the machine prints the joke notice on a paper slip — "${w2.slice(0, 60)}…"`, /RESPONSIBLE|DEPARTMENT|TIP/.test(w2));
     // (the phone picture: an iPhone held sideways)
     await t.page.setViewportSize({ width: 844, height: 390 });
     await t.frames(10);
     await t.shot("slots-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
-    t.check(`the slot card fits a phone held sideways (844 × 390: ${fit.top}…${fit.bottom})`, fit.top >= 0 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
+    t.check(`the slot strip is slim and at the bottom on a phone held sideways (844 × 390: ${fit.top}…${fit.bottom})`, fit.top >= 300 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ── reload mid-spin: the outcome stands ──
     await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(500 - m.wallet.coins); m.flushShared(); })`);      // (500)

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { ctx, emit, pick, rand } from "../../core/ctx.js";
 import { store, saveSoon, shared, wallet, flushShared, save3d } from "../../core/save.js";
 import { heal, addScore } from "../../core/driving.js";
-import { models, ensureModels, registerModels } from "../../models.js";
+import { models, ensureModels, registerModels, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { choose, say } from "../../core/dialog.js";
 import { rumble } from "../../input.js";
@@ -91,7 +91,55 @@ function spawnDog(R) {
     o.rotation.y = _q.yaw;
     o.scale.setScalar(0.85);
     ctx.scene.add(o);
-    LIFE.dog = { obj: o, cx: _q.x, cz: _q.z, t: 0, petT: 0 };
+    const node = n => findNodes(o, n)[0] || null;
+    // (Kugel's own little life — the owner, 2026-12-04: "only bobs on a loop": he sits, sniffs about, trots to a new spot
+    //  in his run, perks up + wags at Lulu; the model's own joints: Head, Tail, Leg_FL / FR / BL / BR)
+    LIFE.dog = { obj: o, cx: _q.x, cz: _q.z, t: 0, petT: 0, mode: "sit", modeT: 2, tx: _q.x, tz: _q.z, ph: 0, wag: 0,
+        head: node("Head"), tail: node("Tail"), legs: ["Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"].map(node) };
+}
+/** One beat of Kugel: sit (slow wag, looks about) · sniff (nose down, a step or two) · trot to a new spot within ~3.5 m of
+ *  his corner · near her on foot: turns to her, fast wag. Legs swing with his speed; the body bobs only while he moves. */
+function dogTick(D, dt) {
+    const o = D.obj, fp = ctx.foot && ctx.foot.active ? ctx.foot.pos : null;
+    const near = fp && Math.hypot(fp.x - o.position.x, fp.z - o.position.z) < 6;
+    D.modeT -= dt;
+    if (D.modeT <= 0 && D.mode !== "trot") {
+        const r = Math.random();
+        if (r < 0.45) { const a = Math.random() * Math.PI * 2, d = 1.2 + Math.random() * 2.3; D.tx = D.cx + Math.cos(a) * d; D.tz = D.cz + Math.sin(a) * d; D.mode = "trot"; D.modeT = 6; }
+        else if (r < 0.75) { D.mode = "sniff"; D.modeT = 2 + Math.random() * 2; }
+        else { D.mode = "sit"; D.modeT = 2.5 + Math.random() * 3; }
+    }
+    let v = 0;
+    if (D.mode === "trot") {
+        const dx = D.tx - o.position.x, dz = D.tz - o.position.z, d = Math.hypot(dx, dz);
+        if (d < 0.15 || D.modeT <= 0) { D.mode = Math.random() < 0.5 ? "sniff" : "sit"; D.modeT = 2 + Math.random() * 2.5; }
+        else {
+            v = Math.min(1.6, d * 1.5);
+            const want = Math.atan2(dx, dz);
+            let dh = want - o.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+            o.rotation.y += dh * Math.min(1, dt * 5);
+            o.position.x += Math.sin(o.rotation.y) * v * dt; o.position.z += Math.cos(o.rotation.y) * v * dt;
+        }
+    } else if (D.mode === "sniff" && Math.random() < dt * 0.6) {        // (a little shuffle forward while he sniffs)
+        o.position.x += Math.sin(o.rotation.y) * 0.08; o.position.z += Math.cos(o.rotation.y) * 0.08;
+    }
+    if (near && D.mode !== "trot") {
+        let dh = Math.atan2(fp.x - o.position.x, fp.z - o.position.z) - o.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+        o.rotation.y += dh * Math.min(1, dt * 3);
+    }
+    D.ph += dt * (v > 0.05 ? 7 + v * 5 : 0);
+    const sw = v > 0.05 ? Math.sin(D.ph) * Math.min(0.55, 0.25 + v * 0.2) : 0;
+    D.legs.forEach((l, i) => { if (l) l.rotation.x += (((i === 0 || i === 3) ? sw : -sw) - l.rotation.x) * Math.min(1, dt * 12); });
+    const wagSpeed = near ? 18 : D.mode === "sit" ? 5 : 8, wagAmp = near ? 0.6 : 0.3;
+    D.wag += dt * wagSpeed;
+    if (D.tail) D.tail.rotation.y = Math.sin(D.wag) * wagAmp;
+    if (D.head) {
+        const look = D.mode === "sniff" ? 0.45 : D.mode === "sit" && !near ? Math.sin(D.t * 0.7) * 0.05 : -0.1;
+        D.head.rotation.x += (look - D.head.rotation.x) * Math.min(1, dt * 4);
+        D.head.rotation.y = D.mode === "sit" && !near ? Math.sin(D.t * 0.45) * 0.35 : D.head.rotation.y * (1 - Math.min(1, dt * 4));
+    }
+    o.position.y = v > 0.05 ? Math.abs(Math.sin(D.ph)) * 0.035 : 0;
+    o.rotation.z = 0;
 }
 
 /** Per frame (driving and on foot) while she's near a rest area. */
@@ -114,14 +162,8 @@ export function tickLife(dt) {
     if (LIFE.dog) {
         const D = LIFE.dog, o = D.obj;
         D.t += dt;
-        if (D.petT > 0) { D.petT -= dt; o.position.y = Math.abs(Math.sin(D.t * 14)) * 0.08; o.rotation.z = Math.sin(D.t * 20) * 0.05; }
-        else {
-            // trot a lazy loop round the run
-            const a = D.t * 0.35, x = D.cx + Math.cos(a) * 3.2, z = D.cz + Math.sin(a) * 2.2;
-            o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z);
-            o.position.set(x, Math.abs(Math.sin(D.t * 9)) * 0.04, z);
-            o.rotation.z = 0;
-        }
+        if (D.petT > 0) { D.petT -= dt; o.position.y = Math.abs(Math.sin(D.t * 14)) * 0.08; o.rotation.z = Math.sin(D.t * 20) * 0.05; if (D.tail) D.tail.rotation.y = Math.sin(D.t * 24) * 0.7; }
+        else dogTick(D, dt);
     }
 }
 

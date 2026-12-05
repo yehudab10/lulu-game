@@ -1,72 +1,122 @@
-// features/casino/slots.js — 🎰 A SLOT MACHINE: ✋ at a bank → a card with three reels (one card for touch, pad and
-// keys: ➖ / ➕ the bet, 🎰 SPIN, ○ / B / Esc leaves). A spin = purse.wager (the bet leaves the wallet first, the outcome
-// is drawn after) → the reels roll on the game clock (they stop one by one) → collect (the win into the wallet). The
-// joke "responsible gaming" notice shows INSIDE the card (no extra pop-up). A jackpot (≥ 100 × the bet) rings the bell
-// for everyone in the casino (one small event — ctx.mp.event "cjack").
-import { ctx, css, emit } from "../../core/ctx.js";
+// features/casino/slots.js — 🎰 A SLOT MACHINE, played ON the machine (the coordinator's send-back: immersion over cards).
+// ✋ at a bank → she steps up to its third cabinet, the camera comes in on the machine, and its screen comes alive: the
+// paytable on its glass, three real reels in the window, a payline. Only a slim strip at the bottom of the screen holds the
+// controls (➖ bet less · 🎰 SPIN · ➕ bet more · get up — touch, pad, keys) and one line of news. A spin = purse.wager (the
+// bet leaves the wallet first, the outcome is drawn after) → the reels roll on the game clock and stop one by one →
+// collect (the win into the wallet): the machine's lamp flashes and coins pour into the tray. The joke "responsible gaming"
+// notice is a slip the machine prints (and one line on the strip). A jackpot (≥ 100 × the bet) rings the bell for everyone
+// in the casino (one small event — ctx.mp.event "cjack"). Cheap on phones: ONE canvas plane + one lamp while she plays, the
+// canvas redrawn only while something moves.
+import * as THREE from "three";
+import { ctx, emit } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
-import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { MACHINES, TUNE, LINES } from "./data.js";
 import { spin, payOf, table } from "./odds.js";
+import { drawSymbol, drawCoin } from "./art.js";
 import { wager, collect, warnDue } from "./purse.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
 
-css("casino-slots", `
-#screenCard.cz-card { width: min(560px, 100%); padding: 10px 14px 8px; background: #1A0E2E; color: #F3E5F5; border: 3px solid #E0B23A; }
-.cz-head { font-weight: 700; font-size: 18px; color: #FFD54F; text-align: center; margin-bottom: 2px; }
-.cz-blurb { font-size: 12px; text-align: center; opacity: .8; margin-bottom: 6px; }
-.cz-reels { display: flex; justify-content: center; gap: 8px; margin: 4px 0 6px; }
-.cz-reels span { width: 76px; height: 76px; border-radius: 12px; background: #FFF8E1; display: flex; align-items: center; justify-content: center;
-  font-size: 46px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.15), 0 0 0 3px var(--cz-c, #E0B23A); }
-.cz-reels span.rolling { filter: blur(1.2px); }
-.cz-reels.win span { animation: cz-pop .5s ease 2; }
-@keyframes cz-pop { 50% { transform: scale(1.12); } }
-.cz-pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; font-size: 12px; opacity: .9; }
-.cz-pay b { color: #FFD54F; }
-.cz-msg { min-height: 20px; text-align: center; font-weight: 700; font-size: 15px; margin: 5px 0 2px; color: #FFD54F; }
-.cz-warn { background: #FFF59D; color: #3E2723; border-radius: 10px; padding: 6px 10px; font-size: 13px; margin: 4px 0; }
-.cz-warn:empty { display: none; }
-.cz-bet { text-align: center; font-size: 14px; }
-.cz-bet b { color: #FFD54F; font-size: 16px; }
-#screenCard.cz-card .menu { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-#screenCard.cz-card .menu .btn { width: auto; flex: 0 1 auto; padding: 8px 14px; }
-#screenCard.cz-card .menu .btn.cz-spin { min-width: 150px; flex: 1 1 150px; max-width: 220px; }
-.cz-reels span.blank { color: #BCAAA4; font-weight: 700; }
-@media (max-height: 460px) { #screenCard.cz-card { padding: 6px 10px 5px; } .cz-reels span { width: 60px; height: 60px; font-size: 36px; } .cz-blurb { display: none; }
-  .cz-pay { font-size: 11px; } .cz-msg { margin: 2px 0; } #screenCard.cz-card .menu { margin-top: 4px; } #screenCard.cz-card .menu .btn { padding: 5px 12px; font-size: 14px; } }
-body.tv #screenCard.cz-card { width: min(780px, 100%); } body.tv .cz-reels span { width: 120px; height: 120px; font-size: 74px; } body.tv .cz-head { font-size: 28px; }
-body.tv .cz-pay, body.tv .cz-bet { font-size: 20px; } body.tv .cz-msg { font-size: 22px; }
-`);
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
-/** The machine she's at: { id, m, bet, r (the spin in flight), t, stopAt[], shown[], done, msg, warn } */
+/** The machine she's at: { id, m, at, bet, r (the spin in flight), t, stopAt[], stopped[], pos[] (reel positions in strip
+ *  cells), target[], msg, warn, lastWin, flash, pour, screen } */
 export const SL = { cur: null, lastBet: 5, force: null };
-
-function html(id) {
-    const m = MACHINES[id];
-    const pays = table(m).slice(0, 6).map(p => `<span>${p.syms} <b>×${p.x}</b></span>`).join("");
-    return `<div class="cz" style="--cz-c:${m.color}"><div class="cz-head">${m.emoji} ${m.name}</div><div class="cz-blurb">${m.blurb}</div>
-<div class="cz-reels"><span>${m.syms[5]}</span><span>${m.syms[5]}</span><span>${m.syms[5]}</span></div>
-<div class="cz-pay">${pays}</div><div class="cz-msg"></div><div class="cz-warn"></div><div class="cz-bet"></div></div>`;
+/** Each machine's reel strip (its symbols in a fixed shuffled order, by weight — what scrolls past in the window). */
+const STRIPS = {};
+function stripOf(id) {
+    if (STRIPS[id]) return STRIPS[id];
+    const m = MACHINES[id], out = [];
+    m.w.forEach((n, i) => { for (let k = 0; k < n; k++) out.push(i); });
+    let s = 99991 + id.length * 7;
+    for (let i = out.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+    return (STRIPS[id] = out);
 }
+/** The first strip cell past `p` (at least one turn on) that shows symbol k — where the reel comes to rest. */
+function cellFor(id, k, p) {
+    const S = stripOf(id), n = S.length, start = Math.ceil(p) + n;
+    for (let c = start; c < start + n; c++) if (S[c % n] === k) return c;
+    return start;
+}
+
+// ── the machine's screen: one canvas (the paytable on the glass, the reel window, the payline, a printed slip) ──
+const CW = 512, CH = 600, REEL = { y0: 236, h: 222, w: 128, x0: 64, gap: 16 };
+function drawScreen(c) {
+    const g = c.screen.g, m = c.m, S = stripOf(c.id), n = S.length;
+    g.fillStyle = "#14081F"; g.fillRect(0, 0, CW, CH);
+    g.fillStyle = m.color; g.fillRect(0, 0, CW, 64);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "#FFF8E1"; g.font = `700 38px Fredoka, Arial, sans-serif`; g.fillText(m.name.toUpperCase(), CW / 2 + 22, 34);
+    drawSymbol(g, m.syms[5], CW / 2 - g.measureText(m.name.toUpperCase()).width / 2 - 14, 33, 44);
+    // the paytable on the glass (two columns): the drawn symbols, then what they pay
+    g.font = `700 24px Fredoka, Arial, sans-serif`; g.textAlign = "left";
+    table(m).slice(0, 8).forEach((p, i) => {
+        const x0 = i % 2 ? CW * 0.53 : CW * 0.05, y = 92 + Math.floor(i / 2) * 34;
+        for (let k = 0; k < 3; k++) { if (k < p.n) drawSymbol(g, m.syms[p.k], x0 + 16 + k * 30, y, 28); else { g.fillStyle = "#6A5A7A"; g.beginPath(); g.arc(x0 + 16 + k * 30, y, 4, 0, 7); g.fill(); } }
+        g.fillStyle = "#FFD54F"; g.fillText(`×${p.x}`, x0 + 108, y + 1);
+    });
+    g.textAlign = "center";
+    // the reels
+    for (let r = 0; r < 3; r++) {
+        const x = REEL.x0 + r * (REEL.w + REEL.gap);
+        g.fillStyle = "#FFFDF5"; g.fillRect(x, REEL.y0, REEL.w, REEL.h);
+        g.save(); g.beginPath(); g.rect(x, REEL.y0, REEL.w, REEL.h); g.clip();
+        const p = c.pos[r], base = Math.floor(p), frac = p - base, cell = REEL.h / 3;
+        for (let k = -2; k <= 2; k++) {
+            const sym = S[(((base + k) % n) + n) % n], y = REEL.y0 + REEL.h / 2 + (k - frac) * cell;
+            if (sym === m.syms.length - 1) { g.fillStyle = "#BCAAA4"; g.fillRect(x + 34, y - 3, REEL.w - 68, 6); }
+            else drawSymbol(g, m.syms[sym], x + REEL.w / 2, y, cell * 0.78);
+        }
+        g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, REEL.y0, REEL.w, 22); g.fillRect(x, REEL.y0 + REEL.h - 22, REEL.w, 22);
+        g.restore();
+        g.strokeStyle = "#E0B23A"; g.lineWidth = 5; g.strokeRect(x, REEL.y0, REEL.w, REEL.h);
+    }
+    // the payline
+    g.strokeStyle = c.flash > 0 && Math.floor(c.flash * 8) % 2 ? "#FFFFFF" : "#FF1744"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(REEL.x0 - 20, REEL.y0 + REEL.h / 2); g.lineTo(CW - REEL.x0 + 20, REEL.y0 + REEL.h / 2); g.stroke();
+    // the win / bet line under the window
+    g.font = `700 34px Fredoka, Arial, sans-serif`;
+    g.fillStyle = c.lastWin > 0 ? "#FFD54F" : "#F3E5F5";
+    const tx = c.r ? "GOOD LUCK!" : c.say ? c.say : c.lastWin > 0 ? `WIN ${fmt(c.shownWin)}` : `BET ${c.bet}`;
+    g.fillText(tx, CW / 2, 494);
+    if (!c.r) drawCoin(g, CW / 2 + g.measureText(tx).width / 2 + 24, 492, 28);
+    // the printed slip (the joke notice): a strip of paper out of the slot at the bottom
+    // the slip printer's slot (the joke notice rolls out of it — strip.js › printSlip)
+    g.fillStyle = "#2A1840"; g.fillRect(150, 540, CW - 300, 14);
+    if (c.warn) { g.fillStyle = "#FFFDF0"; g.fillRect(170, 548, CW - 340, CH - 548); }
+    c.screen.tex.needsUpdate = true;
+}
+function makeScreen(rt, at) {
+    const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const W = 0.84, Ht = W * CH / CW;
+    const mesh = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, Ht)), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
+    mesh.position.set(at.x, 0.9 + Ht / 2, at.z + 0.44); mesh.name = "casino_slotScreen";
+    rt.add(mesh);
+    const lamp = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.98, 0.14, 0.8)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFF3C4", toneMapped: false })));
+    lamp.position.set(at.x, 1.96, at.z); lamp.name = "casino_slotLamp";
+    rt.add(lamp);
+    return { mesh, lamp, tex, g: cv.getContext("2d") };
+}
+function dropScreen(c) {
+    if (!c || !c.screen) return;
+    c.screen.mesh.removeFromParent(); c.screen.lamp.removeFromParent();
+    c.screen = null;
+}
+
+// ── the strip ──
 function paint() {
-    const c = SL.cur; if (!c || !H.screenOpen()) return;
-    const card = H.screenCard(), m = c.m;
-    const reels = card.querySelectorAll(".cz-reels span");
-    reels.forEach((e, i) => { const k = c.shown[i], blank = k === m.syms.length - 1; e.textContent = blank ? "—" : m.syms[k]; e.classList.toggle("blank", blank); e.classList.toggle("rolling", !!c.r && !c.stopped[i]); });
-    const msg = card.querySelector(".cz-msg"); if (msg) msg.textContent = c.msg || "";
-    const w = card.querySelector(".cz-warn"); if (w) w.textContent = c.warn || "";
-    const bet = card.querySelector(".cz-bet"); if (bet) bet.innerHTML = `Bet <b>${c.bet}</b> · You have <b>${fmt(wallet.coins)}</b> 💰`;
-    const sp = card.querySelector(".cz-spin"); if (sp) sp.innerHTML = c.r ? "🎰 …" : `🎰 Spin · ${c.bet}`;
-    card.querySelector(".cz-reels").classList.toggle("win", !c.r && c.lastWin > 0);
+    const c = SL.cur; if (!c) return;
+    if (c.screen) drawScreen(c);
+    paintStrip(c.bet, wallet.coins);
 }
 function setBet(d) {
     const c = SL.cur; if (!c || c.r) return;
     const B = TUNE.bets, i = Math.max(0, B.indexOf(c.bet));
     c.bet = B[Math.max(0, Math.min(B.length - 1, i + d))];
-    SL.lastBet = c.bet; c.msg = ""; tone(600 + d * 80, 0.04, "square", 0.03);
+    SL.lastBet = c.bet; c.msg = ""; c.say = ""; c.lastWin = 0; tone(600 + d * 80, 0.04, "square", 0.03);
     paint();
 }
 /** One spin (the button / tests). → the result, or null (can't cover the bet / one in flight). */
@@ -74,63 +124,112 @@ export function doSpin() {
     const c = SL.cur; if (!c || c.r) return null;
     const m = c.m;
     const r = wager(c.bet, () => { const reels = SL.force ? SL.force.slice() : spin(m); return { reels, win: c.bet * payOf(m, reels) }; }, "slots:" + c.id);
-    if (!r) { c.msg = wallet.coins > 0 ? `Not enough for ${c.bet} — try a smaller bet.` : LINES.broke; tone(180, 0.1, "square", 0.04); paint(); return null; }
-    c.r = r; c.t = 0; c.stopped = [false, false, false]; c.msg = ""; c.lastWin = 0;
+    if (!r) { c.msg = wallet.coins > 0 ? `Not enough for ${c.bet}. Try a smaller bet.` : LINES.broke; c.say = wallet.coins > 0 ? "SMALLER BET" : "NO COINS"; tone(180, 0.1, "square", 0.04); tone(150, 0.12, "square", 0.04, 0, 0.12); paint(); return null; }
+    c.r = r; c.t = 0; c.stopped = [false, false, false]; c.msg = ""; c.say = ""; c.lastWin = 0; c.shownWin = 0; c.flash = 0;
+    dropSlip();
     c.stopAt = [TUNE.spin, TUNE.spin + 0.3, TUNE.spin + 0.6];
+    c.target = r.reels.map((k, i) => cellFor(c.id, k, c.pos[i] + 18 * c.stopAt[i]));
+    c.from = c.pos.slice();
     tone(300, 0.08, "triangle", 0.05, 500);
+    if (c.screen) c.screen.lamp.material.color.set("#6A5A3A");          // (the press: the lamp dips)
     paint();
     return r;
 }
 function settle(rt) {
     const c = SL.cur, r = c.r;
     collect(r);
-    c.r = null; c.lastWin = r.win;
+    c.r = null; c.lastWin = r.win; c.shownWin = 0;
     if (r.win > 0) {
         c.msg = r.win >= c.bet * TUNE.jackpotX ? LINES.jackpot(fmt(r.win), c.m.name) : pick(LINES.win(fmt(r.win)));
+        c.flash = r.win >= c.bet * 10 ? 3 : 1.6; c.pour = Math.min(2.5, 0.6 + r.win / c.bet / 20);
         for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1);
-        if (rt && rt.burst) rt.burst({ x: rt.lulu.obj.position.x, y: 1.8, z: rt.lulu.obj.position.z }, ["#FFD54F", "#FFFFFF", c.m.color], r.win >= c.bet * 10 ? 24 : 10, 2.2, 0.06);
         if (r.win >= c.bet * TUNE.jackpotX) {
             emit("casino:jackpot", { machine: c.id, win: r.win });
             try { if (ctx.mp && ctx.mp.event) ctx.mp.event("cjack", { m: c.id }); } catch (e) { /* offline */ }
         }
-    } else { c.msg = pick(LINES.lose); tone(220, 0.12, "sine", 0.04, 160); }
-    if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); }
+    } else { c.msg = pick(LINES.lose); c.say = "NO LUCK"; tone(220, 0.12, "sine", 0.04, 160); }
+    if (c.screen && !c.flash) c.screen.lamp.material.color.set("#FFF3C4");
+    if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); printSlip("RESPONSIBLE GAMING NOTICE", c.warn.replace(/^📢 [^:]*: /, ""), 8); }
     paint();
 }
-
-/** Sit down at machine `id` (rt: the casino room). Resolves when she gets up. */
-export async function playSlots(rt, id) {
-    const m = MACHINES[id]; if (!m) return;
-    SL.cur = { id, m, bet: TUNE.bets.includes(SL.lastBet) ? SL.lastBet : 5, r: null, t: 0, stopAt: [], stopped: [true, true, true], shown: [5, 5, 5], msg: "", warn: "", lastWin: 0, done: false };
+/** One frame: the reels roll and stop (eased onto their symbol); the lamp flashes; coins pour into the tray. */
+function step(rt, dt) {
     const c = SL.cur;
-    H.showScreen(html(id), [
-        { label: "➖ Bet less", cls: "secondary", action: () => setBet(-1) },
-        { label: `🎰 Spin · ${c.bet}`, cls: "primary cz-spin", id: "czSpin", action: () => doSpin() },
-        { label: "➕ Bet more", cls: "secondary", action: () => setBet(1) },
-        { label: `Get up ${glyph("back")}`, cls: "secondary", action: () => { c.done = true; } },
-    ], { onBack: () => { c.done = true; }, cls: "cz-card", focus: "czSpin" });
+    let dirty = false;
+    if (c.r) {
+        c.t += dt;
+        for (let i = 0; i < 3; i++) {
+            if (c.stopped[i]) continue;
+            const u = Math.min(1, c.t / c.stopAt[i]), k1 = 1.2, e = 1 + (k1 + 1) * Math.pow(u - 1, 3) + k1 * Math.pow(u - 1, 2);      // (ease out with a little bounce past the symbol and back)
+            c.pos[i] = c.from[i] + (c.target[i] - c.from[i]) * e;
+            if (u >= 1) { c.stopped[i] = true; c.pos[i] = c.target[i]; tone(420 + i * 40, 0.05, "square", 0.05); }
+            dirty = true;
+        }
+        if (c.stopped.every(Boolean)) { settle(rt); return; }
+    }
+    if (c.lastWin > 0 && c.shownWin < c.lastWin) { c.shownWin = Math.min(c.lastWin, c.shownWin + Math.max(1, c.lastWin * dt * 1.6)); dirty = true; if (Math.floor(c.t * 30) % 2) tone(1400, 0.02, "triangle", 0.02); }
+    c.t += c.r ? 0 : dt;
+    if (c.flash > 0) {
+        c.flash -= dt; dirty = true;
+        if (c.screen) c.screen.lamp.material.color.set(c.flash > 0 && Math.floor(c.flash * 8) % 2 ? c.m.color : "#FFF3C4");
+    }
+    if (c.pour > 0) {
+        c.pour -= dt;
+        c.pourT = (c.pourT || 0) - dt;
+        if (c.pourT <= 0 && rt && rt.burst) { c.pourT = 0.12; rt.burst({ x: c.at.x, y: 0.7, z: c.at.z + 0.62 }, ["#FFD54F", "#FFC107", "#FFF59D"], 4, 0.7, 0.035); tone(1200 + Math.random() * 400, 0.03, "triangle", 0.03); }
+    }
+    if (dirty && c.screen) drawScreen(c);
+}
+/** The camera square-on to HER machine, its screen ~60 % of the view above the strip (she steps out of the shot). */
+const CP = new THREE.Vector3(), CL = new THREE.Vector3();
+function machineCam(rt, dt, snap) {
+    const c = SL.cur, cam = rt.set.camera;
+    CP.set(c.at.x, 1.46, c.at.z + 1.62); CL.set(c.at.x, 1.26, c.at.z + 0.44);
+    const k = snap ? 1 : 1 - Math.exp(-dt * 4);
+    cam.position.lerp(CP, k); rt.camLook.lerp(CL, k); cam.lookAt(rt.camLook);
+}
+
+/** Step up to machine `id`'s bank (bank: its aisle spot { x, z }). Resolves when she gets up. */
+export async function playSlots(rt, id, bank) {
+    const m = MACHINES[id]; if (!m) return;
+    const at = { x: (bank ? bank.x : 0) + 0.55, z: (bank ? bank.z : 0) - 0.9 };       // (the bank's third cabinet — Mrs. Feder has the second)
+    await rt.walkTo(at.x, at.z + 1.15, 2.5);
+    if (rt.disposed) return;
+    rt.lulu.obj.rotation.y = Math.PI;
+    rt.lulu.obj.visible = false;                      // (she's sitting at it: the camera is her eyes)
+    const hid = rt.people.filter(q => q.p.obj.visible && Math.abs(q.p.obj.position.x - at.x) < 1.5 && q.p.obj.position.z > at.z && q.p.obj.position.z < at.z + 2.2);
+    for (const q of hid) q.p.obj.visible = false;   // (nobody between the camera and her machine)
+    SL.cur = { id, m, at, bet: TUNE.bets.includes(SL.lastBet) ? SL.lastBet : 5, r: null, t: 0, stopAt: [], stopped: [true, true, true], pos: [3, 9, 15], target: [0, 0, 0], from: [0, 0, 0],
+        msg: "", say: "", warn: "", lastWin: 0, shownWin: 0, flash: 0, pour: 0, done: false, screen: null };
+    const c = SL.cur;
+    c.screen = makeScreen(rt, at);
+    const baseCam = rt.updateCamera;
+    rt.updateCamera = (dt, snap) => (SL.cur === c && c.screen ? machineCam(rt, dt, snap) : baseCam.call(rt, dt, snap));
+    H.showScreen(stripHtml("slots"), betButtons({ label: "SPIN", id: "czSpin", action: () => doSpin() }, () => setBet(-1), () => setBet(1), () => { c.done = true; }),
+        { onBack: () => { c.done = true; }, cls: "cz-strip", focus: "czSpin" });
     paint();
     emit("casino:sit", { machine: id });
+    let ended = false;
+    const end = () => {
+        if (ended) return; ended = true;
+        if (c.r) { collect(c.r); c.r = null; }          // (left mid-spin: the outcome stands, the win is paid)
+        dropScreen(c); dropSlip();
+        rt.lulu.obj.visible = true;
+        for (const q of hid) q.p.obj.visible = true;
+        rt.updateCamera = baseCam;
+        if (H.screenOpen() && H.screenCard().querySelector(".cz")) H.hideScreen();
+        if (SL.cur === c) SL.cur = null;
+    };
     await rt.runMode({
         update(r2, dt, P) {
             if (!H.screenOpen() || !H.screenCard().querySelector(".cz")) c.done = true;
-            if (c.r) {
-                c.t += dt;
-                for (let i = 0; i < 3; i++) {
-                    if (c.stopped[i]) continue;
-                    if (c.t >= c.stopAt[i]) { c.stopped[i] = true; c.shown[i] = c.r.reels[i]; tone(420 + i * 40, 0.05, "square", 0.05); }
-                    else if (Math.floor(c.t * 16) !== Math.floor((c.t - dt) * 16)) c.shown[i] = Math.floor(Math.random() * m.syms.length);
-                }
-                paint();
-                if (c.stopped.every(Boolean)) settle(r2);
-            } else if (!c.done) H.menuInput(P);
+            step(r2, dt);
+            if (!c.r && !c.done) H.menuInput(P);
             if (r2.leaving) c.done = true;
             return c.done && !c.r;
         },
-        stop() { if (c.r) { collect(c.r); c.r = null; } },
+        stop() { end(); },
     });
-    if (c.r) { collect(c.r); c.r = null; }          // (left mid-spin: the outcome stands, the win is paid)
-    if (H.screenOpen() && H.screenCard().querySelector(".cz")) H.hideScreen();
-    SL.cur = null;
+    end();
 }
-export const slotsDebug = { SL, doSpin, setBet, paint };
+export const slotsDebug = { SL, doSpin, setBet, paint, stripOf };

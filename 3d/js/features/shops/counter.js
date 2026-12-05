@@ -5,25 +5,25 @@
 //   😈 SHMEREL'S VAN (the black market — Velvel's cousin): missiles, the Mega 5-Pack, pepper spray ("the label's in
 //      Russian"); a dark van at the kerb by the construction site (Lakewood) / the car service (Midwood), the side door
 //      open, Shmerel leaning on it. Cartoon: they're "fireworks". Spawned only while she's near.
-// The focused item sits on a little stand by the door / on the van's tailgate (garage's item models, loaded when she
-// walks up), turning. Buying = garage/buy.js (the shared save's missiles / pepperSpray / shields / distractedUnlocked —
-// exactly what the old Shop wrote).
+// ci/shops3: EVERY good stands on a little table by the door / by the van's side door with its price tag (goods.js) —
+// shown while she's near on foot; the card's good lifts and turns. The day's stock, the punch card, the hours and the
+// keeper's reactions are the shared shop kit (kit.js). Buying = garage/buy.js (the shared save's missiles / pepperSpray /
+// shields / distractedUnlocked — exactly what the old Shop wrote; the kit's goods through buyExtra + ctx.perks).
 import * as THREE from "three";
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { models, ensureModels, cloneWithColors } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import * as H from "../../hud.js";
-import { ITEMS } from "../garage/data.js";
-import { buyItem, owns, countOf } from "../garage/buy.js";
-import { cloneNode } from "../garage/decor.js";
 import { kerbAt } from "../places/out.js";
-import { openCard, cardTick, cardOpen, closeCard, cardFocus } from "./card.js";
-import { MAKOLET, BLACK } from "./data.js";
+import { openCard, cardTick, cardOpen, closeCard } from "./card.js";
+import { ITEMS as ITEMS_ } from "../garage/data.js";
+import { MAKOLET, BLACK, STOCK } from "./data.js";
+import * as kit from "./kit.js";
+import { shelf } from "./goods.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const inTown = () => !!(ctx.town && ctx.town.active);
 const townId = () => (inTown() && ctx.town.id) || "lakewood";
-const itemDef = id => ITEMS.find(i => i.id === id);
 const party = () => !!(ctx.party && ctx.party.active);
 const roam = () => party() && !!(ctx.openworld && ctx.openworld.partyTowns && ctx.openworld.partyTowns());
 
@@ -51,6 +51,19 @@ function vanSpot() {
     VAN.at = { x: kb.x, z: kb.z, h: kb.h, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz, sp };
     VAN.town = id;
     return VAN.at;
+}
+
+/** The van is SOLID while it's there (she walked straight through it — the owner's glitch list, 2026-12-04): two circles
+ *  along its length like a town parked car (town/parked.js), added once per copy of the town she's in and switched off
+ *  (c.off) while the van isn't drawn, so it's never an invisible wall. */
+function vanSolid(v, on) {
+    const T = ctx.town && ctx.town.debug && ctx.town.debug.S ? ctx.town.debug.S.T : null;
+    if (on && v && T && (!VAN.cols || VAN.colT !== T) && ctx.town.addCollider) {
+        const fx = Math.sin(v.h), fz = Math.cos(v.h);
+        VAN.cols = [1.35, -1.35].map(o => ctx.town.addCollider({ x: v.x + fx * o, z: v.z + fz * o, r: 1.05, kind: "car" })).filter(Boolean);
+        VAN.colT = T;
+    }
+    for (const c of VAN.cols || []) c.off = !on;
 }
 
 // ── the counters ─────────────────────────────────────────────────────────
@@ -96,7 +109,7 @@ function keeperTick(id, dt) {
     //  driving down its busiest street; Shmerel's van shows from 70 m, driving too: it's how she spots it)
     const d2 = f && p ? (f.me.x - p.x) ** 2 + (f.me.z - p.z) ** 2 : 1e9;
     const walking = !!(ctx.foot && ctx.foot.active) && ctx.state === "footRun";
-    const want = id === "black" ? d2 < 70 * 70 : walking && d2 < 40 * 40;
+    const want = (id === "black" ? d2 < 70 * 70 : walking && d2 < 40 * 40) && kit.open(C.place);
     let k = K[id];
     if (!want) { if (k) dropKeeper(id); return; }
     const showMan = id !== "black" || (walking && d2 < 40 * 40);
@@ -114,6 +127,7 @@ function keeperTick(id, dt) {
             k.van.position.set(v.x, 0, v.z); k.van.rotation.y = v.h;
             k.van.name = "ShmerelsVan";
             ctx.scene.add(k.van);
+            vanSolid(v, true);
         }
         k.p.obj.position.set(f.keeper.x, 0, f.keeper.z);
         k.p.obj.rotation.y = f.keeper.h;
@@ -122,97 +136,90 @@ function keeperTick(id, dt) {
     if (!showMan) return;
     const fp = ctx.foot && ctx.foot.active ? ctx.foot.pos : null;
     const close = fp && (fp.x - k.p.obj.position.x) ** 2 + (fp.z - k.p.obj.position.z) ** 2 < 10 * 10;
-    if (close) k.p.face(fp.x, fp.z, dt, 4);
-    k.p.update(dt, { wave: close && !k.said && id !== "black", talk: cardOpen() && S.id === id });
+    // (the keeper looks up when she comes close and follows her with his head; a wave on hello / goodbye)
+    if (close) kit.watch(k.p, fp.x, fp.z, dt, 4);
+    k.p.update(dt, { wave: (close && !k.said && id !== "black") || kit.waving(k.p), talk: cardOpen() && S.id === id });
     if (close && !k.said && ctx.state === "footRun") { k.said = true; keeperSay(id, pick(C.lines.hello), 3.2); }
+    // (the goods on their table — while she's near on foot, like the keeper)
+    if (walking && d2 < 30 * 30) rackShow(id, f); else if (R.id === id && !cardOpen()) dropRack();
+    if (R.rack) R.rack.tick(dt);
 }
 function dropKeeper(id) {
+    if (R.id === id) dropRack();
     const k = K[id];
     if (!k) return;
     ctx.scene.remove(k.p.obj);
-    if (k.van) ctx.scene.remove(k.van);
+    if (k.van) { ctx.scene.remove(k.van); vanSolid(null, false); }
     delete K[id];
 }
 function keeperSay(id, text, sec = 2.8) { const k = K[id]; if (k && ctx.foot && ctx.foot.say) ctx.foot.say(k.p.obj, text, sec); }
 
-// ── the item on its stand ────────────────────────────────────────────────
-const S = { id: null, cam: null, stand: null, item: null, itemId: null, spin: 0 };
-const ITEM_MODELS = ["garageItems", "garageProps"];
-function showItem(itemId) {
-    const C = COUNTERS[S.id], f = C && C.frame();
-    if (!f) return;
-    if (!S.stand) {
-        const g = new THREE.Group();
-        const m = new THREE.MeshStandardMaterial({ color: S.id === "black" ? "#5D4037" : "#ECEFF1", roughness: 0.6 });
-        const crate = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.6), m);
-        crate.position.y = 0.4;
-        g.add(crate);
-        g.position.set(f.stand.x, 0, f.stand.z);
-        g.name = "ShopsStand";
-        ctx.scene.add(g);
-        S.stand = g;
-    }
-    if (S.itemId === itemId) return;
-    if (S.item) { S.stand.remove(S.item); S.item = null; }
-    S.itemId = itemId;
-    const it = itemDef(itemId);
-    const src = it && (it.model === "Item_missile" || it.model === "Item_phone" ? models.garageProps : models.garageItems);
-    const obj = src && cloneNode(src, it.model);
-    if (!obj) { ensureModels(ITEM_MODELS).then(() => { if (S.itemId === itemId) { S.itemId = null; showItem(itemId); } }).catch(() => {}); return; }
-    // (fit it to ~0.5 m, sitting on the crate)
-    const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-    const k = 0.5 / Math.max(0.05, size.x, size.y, size.z);
-    const holder = new THREE.Group();
-    obj.scale.multiplyScalar(k);
-    obj.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);
-    holder.add(obj);
-    holder.position.y = 0.82;
-    S.stand.add(holder);
-    S.item = holder;
+// ── the goods on their table (goods.js) ──────────────────────────────────
+const S = { id: null, cam: null };
+const R = { id: null, rack: null, table: null, group: null };
+const tableMat = { makolet: new THREE.MeshStandardMaterial({ color: "#ECEFF1", roughness: 0.6 }), black: new THREE.MeshStandardMaterial({ color: "#5D4037", roughness: 0.8 }) };
+const tableGeo = new THREE.BoxGeometry(1, 1, 1);
+function rackShow(id, f) {
+    if (R.id === id && R.group) return;
+    dropRack();
+    const ids = kit.stockToday(COUNTERS[id].place), gap = 0.42, w = ids.length * gap + 0.2;
+    const g = new THREE.Group();
+    g.name = "ShopsRack_" + id;
+    const tb = new THREE.Mesh(tableGeo, tableMat[id] || tableMat.makolet);
+    tb.scale.set(w, 0.8, 0.5); tb.position.y = 0.4;
+    g.add(tb);
+    const rack = shelf({ ids, place: COUNTERS[id].place, gap });
+    rack.group.position.set(0, 0.8, -0.04);
+    g.add(rack.group);
+    g.position.set(f.stand.x, 0, f.stand.z);
+    g.rotation.y = Math.atan2(f.n[0], f.n[1]);       // (the tags face the street, where she stands)
+    ctx.scene.add(g);
+    Object.assign(R, { id, rack, table: tb, group: g });
 }
-function dropStand() {
-    if (S.stand) { ctx.scene.remove(S.stand); S.stand = null; }
-    S.item = null; S.itemId = null;
+function dropRack() {
+    if (R.group) ctx.scene.remove(R.group);
+    if (R.rack) R.rack.dispose();
+    Object.assign(R, { id: null, rack: null, table: null, group: null });
 }
 
 // ── the card ─────────────────────────────────────────────────────────────
 function tiles(id) {
     const C = COUNTERS[id];
-    return C.stock.map(itId => {
-        const it = itemDef(itId), nm = C.names[itId] || {};
-        return {
-            id: itId, icon: it.icon, name: nm.name || it.title, price: it.price,
-            state: () => (itId === "distracted" && owns("item", "distracted") ? "placed" : "buy"),
-            tag: () => (itId === "distracted" && owns("item", "distracted") ? "✓ Yours" : ""),
-            desc: () => `${nm.desc || it.desc}${it.count ? ` <b>· You have ${countOf(itId)}</b>` : ""}`,
-            act: () => { if (itId === "distracted") keeperSay(id, pick(MAKOLET.owned)); },
-            buy: () => {
-                const r = buyItem(itId);
-                if (r.ok) {
-                    H.toast(it.bought, "gold", { prio: 3, key: "shopsBuy" });
-                    keeperSay(id, pick(C.lines.bought), 2.8);
-                    if (S.item) S.item.scale.setScalar(1.35);
-                    emit("stat", { id: "shopsItems", n: 1 });
-                } else if (r.why === "poor") keeperSay(id, pick(C.lines.poor), 2.6);
-                return r;
-            },
-        };
+    const react = ev => { const k = K[id]; kit.react(k && k.p, C.place, ev, t => keeperSay(id, t, 2.8), { buy: C.lines.bought, poor: C.lines.poor }); };
+    return kit.goodsTiles(C.place, {
+        names: C.names,
+        act: (itId, why) => { if (why === "sold") react("sold"); else if (itId === "distracted") keeperSay(id, pick(MAKOLET.owned)); },
+        onBuy: r => {
+            const it = r.gd;
+            H.toast(it.kind === "item" ? (ITEM_BOUGHT[it.id] || `${it.icon} ${it.name}`) : `${it.icon} ${it.name}${r.free ? " — FREE (punch card)" : ""}`, "gold", { prio: 3, key: "shopsBuy" });
+            react(r.free ? "free" : "buy");
+            if (R.rack) { R.rack.pop(it.id); R.rack.refresh(); }
+        },
+        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); },
     });
+}
+
+const ITEM_BOUGHT = Object.fromEntries(ITEMS_.map(i => [i.id, i.bought]));
+/** The card's head: the punch card, today's special, today's hours. */
+function head(id) {
+    const C = COUNTERS[id], sp = kit.special(C.place, STOCK[C.place].special);
+    const gd = sp && kit.goodOf(sp.id, C.names), o = gd && kit.offer(C.place, gd);
+    const spl = gd && o && o.special ? `⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b>` : gd ? `⭐ Today's special (${gd.icon}) is gone — back tomorrow` : "";
+    return `${kit.punchRow(C.place)}${spl ? ` · ${spl}` : ""} · <small>🕐 ${kit.todayLine(C.place)}</small>`;
 }
 export function openCounter(id) {
     const C = COUNTERS[id], f = C && canShop() && C.frame();
     if (!f || cardOpen() || !ctx.foot.script) return false;
     S.id = id;
-    ensureModels(ITEM_MODELS).catch(() => {});
+    rackShow(id, f);
     const cam = ctx.camera;
     S.cam = { pos: cam.position.clone(), look: new THREE.Vector3() };
     cam.getWorldDirection(S.cam.look).multiplyScalar(6).add(cam.position);
     const ok = ctx.foot.script({
         update(dt, P, F) {
             if (F.lulu) { F.lulu.face(f.look.x, f.look.z, dt, 6); F.lulu.update(dt, { walk: 0 }); }
-            if (S.item) { S.item.rotation.y += dt * 1.2; const s = S.item.scale.x; if (s > 1) S.item.scale.setScalar(Math.max(1, s - dt * 1.5)); }
             const open = cardTick(P);
-            if (!open) { dropStand(); S.id = null; }
+            if (!open) { if (R.rack) R.rack.focus(null); S.id = null; }
             return open;
         },
         camera(dt) {
@@ -228,16 +235,24 @@ export function openCounter(id) {
             if (ctx.cam && ctx.cam.state) ctx.cam.state.pos.copy(cam.position);
             return true;
         },
-        abort() { if (cardOpen()) closeCard(true); dropStand(); S.id = null; },
+        abort() { if (cardOpen()) closeCard(true); if (R.rack) R.rack.focus(null); S.id = null; },
     });
     if (!ok) return false;
-    openCard({ title: C.title(), tiles: tiles(id), focus: C.stock[0], onFocus: itId => showItem(itId), onClose: () => dropStand() });
+    const T = tiles(id), sp = kit.special(C.place, STOCK[C.place].special);
+    const focus = sp && T.some(t => t.id === sp.id) ? sp.id : T[0].id;
+    kit.bell();
+    openCard({ title: C.title(), tiles: T, focus, head: () => head(id),
+        onFocus: itId => { if (R.rack) { R.rack.focus(itId); R.rack.refresh(); } },
+        onPoor: () => { const k = K[id]; kit.react(k && k.p, C.place, "poor", t => keeperSay(id, t, 2.6), C.lines); },
+        onClose: bought => { const k = K[id]; kit.react(k && k.p, C.place, bought ? "bye" : "nothing", t => keeperSay(id, t, 2.8)); if (R.rack) R.rack.focus(null); } });
+    { const k = K[id]; if (sp && focus === sp.id) kit.react(k && k.p, C.place, "special", t => keeperSay(id, t, 3)); }
     emit("stat", { id: "shopsVisits", n: 1 });
     emit("shops:open", { place: id, town: townId() });
     if (id === "makolet") emit("shops:makolet", { town: townId() });
     return true;
 }
 
+const CLOSED_LINES = ["Closed. The sign says so. The sign is very sure.", "Closed! …I'll come back. With exact change."];
 // ── the ✋ spots ──────────────────────────────────────────────────────────
 function counterSpot(id) {
     const C = COUNTERS[id];
@@ -251,8 +266,8 @@ function counterSpot(id) {
             const p = ctx.foot.pos;
             return (f.me.x - p.x) ** 2 + (f.me.z - p.z) ** 2 < 30 * 30 ? f.me : null;
         },
-        label: C.label,
-        act: () => openCounter(id),
+        label: () => (kit.open(C.place) ? C.label() : `${C.label().split(" — ")[0]} — ${kit.closedLine(C.place)}`),
+        act: () => { if (!kit.open(C.place)) { if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(CLOSED_LINES), 2.6); return false; } return openCounter(id); },
     };
 }
 
@@ -261,9 +276,9 @@ on("boot", () => {
     for (const id of Object.keys(COUNTERS)) ctx.foot.addSpot(counterSpot(id));
 });
 hook("hud", dt => { try { for (const id of Object.keys(COUNTERS)) keeperTick(id, dt); } catch (e) { console.error("[shops] counter", e); } });
-const reset = () => { for (const id of Object.keys(K)) dropKeeper(id); dropStand(); VAN.at = null; VAN.town = null; };
+const reset = () => { for (const id of Object.keys(K)) dropKeeper(id); dropRack(); VAN.at = null; VAN.town = null; };
 on("town:leave", reset);
-on("town:enter", () => { VAN.at = null; VAN.town = null; });
+on("town:enter", () => { VAN.at = null; VAN.town = null; VAN.cols = null; VAN.colT = null; });
 on("title", reset);
 
-export const counterDebug = { COUNTERS, K, S, VAN, openCounter, vanSpot, makoletSpot };
+export const counterDebug = { COUNTERS, K, S, R, VAN, openCounter, vanSpot, makoletSpot };

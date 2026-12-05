@@ -50,6 +50,7 @@ export function shareVisit(rt, party, here, mates, dt) {
             poseKeys.forEach((k,j) => { if (best[5] & (1 << j)) r.rec.pose[k] = true; });
         }
         r.following = following;
+        r.fRank = following ? best[0] : 0;          // (house.js: the driver's alert — "who has seen her" — on every screen)
         poses.push(own);
     });
     const used = [];

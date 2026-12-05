@@ -3,6 +3,18 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
+  stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
+  a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), closed on
+  Shabbos, a door bell and a till, and a shopkeeper who looks at you, reacts when you buy, and has something to say if
+  you walk out with nothing. New: coffee (faster on foot), garlic knots / babka (hearts come back), the van's hoodie
+  (cops notice you slower). Every little walk-in shop got the bell + a shopkeeper who says hi and goodbye too.
+
+- 2026-12-04 — 🤸 The roll button now tells you when to press it: it lights up and says DODGE when a car is about to
+  hit Lulu (roll and it misses — no heart lost), TUMBLE when she's coming down hard (a big drop now makes her stumble
+  unless she rolls out of it), and HIDE when a cop is chasing her and there's a tree, wall or parked car beside her (roll
+  in behind it and he loses her in a few seconds). A roll also makes the run after it a little faster. Spamming rolls or
+  slides is never faster than just running.
 - 2026-12-04 — 🎟️ Lottery tickets are live (web only — the iPhone app's machines say OUT OF ORDER): a lotto machine
   beside both makolets and Midwood's Gas & Gossip. Four scratch-offs you really scratch with a finger, the stick or the
   keys (2 · 5 · 20 · 50 coins), a Kvetch 5 quick pick drawn every night at 9 PM New York (the same numbers for everyone;
@@ -20,7 +32,7 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   (`ci/housetypes`), lottery tickets (`ci/lottery`). The name badges are built and being tested (`ci/badges`). The
   second wave's briefs (shops, the roll, animation) are in `3d/docs/next/WAVE2.md`. An hourly check-in restarts
   anything a usage limit stops.
-- 2026-12-04 23:30 UTC — 🏠 Houses are different now (ci/housetypes). Every front door opens into one of seven kinds of house that fits the family living there: Bubbe's (plastic on the couch, a wall of photos, a china cabinet, a chiming clock), a young couple's starter flat (small, boxes still packed, a bare bulb), a big family's (two bunk beds, toys everywhere, shoes by the door, the long table), a basement apartment (low ceiling, pipes, one little high window), a new-build (no walls between the rooms, a marble island, nothing on the walls), an old two-family (in through a closed-in porch, a narrow hall with stairs, radiators) and the classic family home. Each has its own size, rooms, colours, light and a little sound. Outside, every house has its own trim and door colour, and many have shutters, flower boxes, an awning, porch chairs or planters. A house for sale still looks like its type when the realtor shows you round.
+- 2026-12-05 03:30 UTC — 🏠 Houses are different now (ci/housetypes). Every front door opens into one of seven kinds of house that fits the family living there: Bubbe's (plastic on the couch, a wall of photos, a china cabinet, a chiming clock), a young couple's starter flat (small, boxes still packed, a bare bulb), a big family's (two bunk beds, toys everywhere, shoes by the door, the long table), a basement apartment (low ceiling, pipes, one little high window), a new-build (no walls between the rooms, a marble island, nothing on the walls), an old two-family (in through a closed-in porch, a narrow hall with stairs, radiators) and the classic family home. Each has its own size, rooms, colours, light and a little sound. Outside, every house has its own trim and door colour; on the top graphics setting many also have shutters, flower boxes, an awning, porch chairs or planters (phones skip those to stay fast). A house for sale still looks like its type when the realtor shows you round.
 - 2026-12-04 21:15 UTC — Started.
 
 ---

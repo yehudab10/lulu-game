@@ -31,6 +31,7 @@ import "./rides/index.js";       // 🚓🚑🍦 rides: every vehicle Lulu drive
 import "./day/index.js";         // 📝 a day in Lulu's life: Ima's list (an errand at a real place, a job, something silly) → home for dinner
 import "./earn/index.js";        // 💰 more ways to earn (ci/earn): one-time firsts — a first visit to a place, a first time doing a thing — a gold toast, capped per real day
 import "./moves/index.js";       // 🏁 moves & tricks: drift-boost tiers, rocket starts, slipstream, air tricks, bootlegger, PIT, dodge/slide/vault on foot, the style combo + 🏁 Moves page
+import "./roll/index.js";        // 🤸 a roll worth pressing: the roll button names what it'll do (DODGE a car / a cop's grab · TUMBLE out of a hard landing · HIDE · DUCK) + the roll chain
 import "./openworld/index.js";    // 🌍 open world: Free Roam with friends (highway + towns), party games from the 📱 (Cops & Robbers, Race to a Pin, Hot Kugel, Photo Hunt), 📍 Nearby
 import "./exits/index.js";       // 🛣️ highway exits & 🅿️ rest areas: service plazas off the Cruise/Story highway (food, gas, restrooms, a gift shop, Mendel's garage, travellers on foot) + the next-exit chip
 import "./native/index.js";      // 📱 the iOS app (Capacitor): AdMob + App Tracking Transparency (ATT before init, an interstitial every 2nd game over, the 📺 rewarded button) + Taptic haptics — a no-op on the web
@@ -93,5 +94,6 @@ import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a tr
 import "./useit/crosswalk.js";    // 🚦 push-to-walk buttons on the avenue crossings (the traffic doesn't care)
 import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a departures board, a bench, ride the Q to the next station
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
+import "./fresh/index.js";        // 🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
 import "./perks/index.js";         // ✨ perks: timed boosts with a real use (😴 rested · 🍽️ fed · ☕ coffee · 😎 charm · 🕶️ low profile) — her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, ctx.perks.stay() for the hotel
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

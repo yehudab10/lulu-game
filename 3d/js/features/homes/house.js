@@ -25,6 +25,7 @@ import { KINDS, ITEMS, EXTRA, PICKUP_ORDER, REACT, SPOTTED, SPOTTED_AGAIN, SUSPI
     SOUVENIRS, CHOLENT, CHOLENT_SEEN, CHOLENT_FULL, CHOLENT_NOT_YET, CHOLENT_CAP, CALL_LINES, WINDOW_IN, WINDOW_OUT, DOOR_OUT, WET_FLOOR, dressLine } from "./data.js";
 import { anchors, stageScene, buildProps, heldProp, catchFor, CATCH, ANIMALS } from "./stage.js";
 import { linesFor } from "./scenes.js";
+import { hash, rngOf } from "./life.js";
 import { setupJob, jobHud } from "./jobs.js";
 import { payJob } from "./visits.js";
 import { doorZones, fit, roomLim } from "../interiors/clear.js";
@@ -522,9 +523,36 @@ function setupTask(rt, V, task) {
             } }));
     }
 }
+// 🌍 THE SAME HOUSE FOR EVERYONE IN IT (ci/sharedhomes, golden rule 11): online or with friends, the house's chatter is
+// on the shared clock — every AMB.every s (ctx.mp.beat on the house's key) the slot's seeded dice pick the speaker and the
+// line, so every player in the house hears the same person say the same thing at the same moment (nothing sent). Offline:
+// the old random timer below.
+export const AMB = { every: 5.2 };
+function ambientBeat(rt, V, dt) {
+    const sd = V.scene && V.scene.def;
+    if (!sd || !sd.ambient || !ctx.mp || !ctx.mp.beat) return;
+    const n = ctx.mp.beat("hs:" + V.home.key, AMB.every);
+    V.ambShared = n != null;
+    if (n == null || n === V.ambN) return;
+    const first = V.ambN == null;
+    V.ambN = n;
+    if (first || ctx.dialogOpen || rt.leaving) { V.ambWhy = first ? "first" : "dialog"; return; }          // (walking in mid-slot: wait for the next one, like everyone)
+    const R = rngOf(hash(V.home.key + ":amb:" + n));
+    if (V.yard && (R() < 0.5 || !V.res.length)) { const L = sd.ambient.yard; if (L && L.length) rt.bubble(L[Math.floor(R() * L.length)], V.yard, 2.6); return; }
+    // (who CAN talk in this scene — the same list on every screen: the cast + the scene's lines; then the slot's pick —
+    //  if that one is busy on this screen, nobody: never a different person)
+    const able = V.res.filter(q => { const L = linesFor(sd.ambient, q.kind); return L && L.length; });
+    if (!able.length) { V.ambWhy = "no lines"; return; }
+    const r = able[Math.floor(R() * able.length)], lines = linesFor(sd.ambient, r.kind);
+    if (r.state !== "routine" || r.stun > 0 || (r.sleep && r.kind !== "zeidy") || r.mischief) { V.ambWhy = `busy ${r.kind} ${r.state}`; return; }
+    const line = dressLine(r, lines[Math.floor(R() * lines.length)]);
+    rt.bubble(line, r.p.obj, 2.6);
+    V.ambSaid = { n, who: r.id, line };          // (tests: what this screen's slot said)
+    if (sd.squeak && (r.kind === "boy" || r.kind === "girl")) { tone(1480, 0.35, "sawtooth", 0.035, 1700); tone(1210, 0.3, "sawtooth", 0.03, 980, 0.3); }
+}
 function ambient(rt) {
     const V = rt.data.V, sd = V.scene && V.scene.def;
-    if (!sd || !sd.ambient || ctx.dialogOpen) return;
+    if (!sd || !sd.ambient || ctx.dialogOpen || V.ambShared) return;
     if (V.yard && (Math.random() < 0.5 || !V.res.length)) { rt.bubble(pick(sd.ambient.yard), V.yard, 2.6); return; }
     const who = V.res.filter(r => r.state === "routine" && !(r.stun > 0) && !(r.sleep && r.kind !== "zeidy") && !r.mischief && linesFor(sd.ambient, r.kind));
     if (!who.length) return;
@@ -860,6 +888,7 @@ function tick(rt, dt) {
     if (V.rollCool > 0) V.rollCool -= dt;
     if ((P.roll || (P.camera && input.device === "keyboard")) && canRoll(rt, V)) startRoll(rt);
     rt.def.walkSpeed = V.dizzyT > 0 ? 0 : V.crouch ? 1.7 : 3.4;
+    try { ambientBeat(rt, V, dt); } catch (e) { console.error("[homes] ambient", e); }
     if (V.dizzyT > 0) { V.dizzyT -= dt; if (V.dizzyT <= 0) { rt.lock = false; if (V.luluStars) { V.luluStars.removeFromParent(); V.luluStars = null; } } }
     const frozen = ctx.dialogOpen || rt.leaving;
     const L = rt.lulu.obj.position;
@@ -927,8 +956,12 @@ function tick(rt, dt) {
                 r.cone.material.opacity = 0.16 + r.meter * 0.22;
             }
         }
-        const mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
-        drawIndicator(r.ind, mode, r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter);
+        let mode = r.state === "calling" ? "📞" : r.state === "alarm" ? "!" : r.meter > 0.08 && !r.friendly ? "?" : r.sleep ? "💤" : "";
+        let lvl = r.state === "calling" ? V.callT / 5 : r.state === "alarm" ? 1 : r.meter;
+        // (a friend's screen drives this resident — sharedVisit.js: its alert shows here too, whoever it's alert to)
+        if (r.following && r.fRank >= 2 && mode !== "!" && mode !== "📞") { mode = "!"; lvl = 1; }
+        else if (r.following && r.fRank === 1 && !mode) { mode = "?"; lvl = Math.max(lvl, r.fMeter || 0.5); }
+        drawIndicator(r.ind, mode, lvl);
         placeInd(r);
         if (!r.friendly && V.mode !== "guest") maxM = Math.max(maxM, r.meter);
         if (r.state === "alarm") anySpot = true;
