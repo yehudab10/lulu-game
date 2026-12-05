@@ -48,6 +48,10 @@ body.tv #dialog .text { font-size: 28px; } body.tv #dialog .opt { font-size: 24p
 #dialog .name:empty { display: none; }
 #dialog .text { margin-top: 0; }
 #dialog .more { opacity: .75; }
+/* (ci/artpass: the advance glyph sits in the box's corner, not on a row of its own — a two-line line left an empty band
+   under it; the words keep clear of it) */
+#dialog .box:not(.dl-ask) .more { position: absolute; right: 12px; bottom: 9px; margin: 0; }
+#dialog .box:not(.dl-ask) .text { padding-right: 36px; }
 #dialog .more .glyph { animation: dlgBob 1s ease-in-out infinite; display: inline-flex; }
 #dialog .opt { transition: transform .14s cubic-bezier(.2,.8,.2,1.5), background .12s; }
 #dialog .opt[style*="visible"] { animation: dlgOpt .2s cubic-bezier(.2,.8,.2,1) both; }
