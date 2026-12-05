@@ -38,7 +38,8 @@ import { models, ensureModels, registerModels } from "../../models.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
-import { buildTown, buildTownSteps, BUILD_MODELS, NEAR_CAR, lotSpot } from "./build.js";
+import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
+import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
@@ -431,6 +432,7 @@ function enterTown(e = null, opts = {}) {
     const T = S.T = en ? en.T : buildTown(def);
     if (en) { T.root.visible = true; T.coinMesh.visible = true; for (const m of T.ground || []) m.visible = true; }
     setupParked(T);
+    setupNearCars(T);
     if (!en) { ctx.scene.add(T.root); ctx.scene.add(T.coinMesh); }
     S.road = new TownRoad(world.highway);
     S.chunk = makeChunk(T);
@@ -688,6 +690,7 @@ function tick(dt) {
     tickLife(dt);
     lodDrivers(ctx.camera.position);
     tickParked(dt);
+    tickNearCars(T);
     if ((S.cullN = (S.cullN || 0) + 1) % 3 === 1) cullClusters(T);
     S.tendT -= dt;
     if (S.tendT <= 0 && !partyTowns()) {
@@ -757,7 +760,7 @@ function samplesOf(m, T) {
     if (m.userData.samples) return m.userData.samples;
     const c = m.userData.cell, out = SAMPLES.map(([u, v]) => [c.x0 + (c.x1 - c.x0) * u, c.z0 + (c.z1 - c.z0) * v]);
     // (and the parked cars themselves, in the clusters they're baked into)
-    if (m.userData.townLook === "flat" || m.userData.townLook === "pnear") for (const pc of T.pcars) if (pc.x >= c.x0 && pc.x < c.x1 && pc.z >= c.z0 && pc.z < c.z1) out.push([pc.x, pc.z]);
+    if (m.userData.townLook === "flat") for (const pc of T.pcars) if (pc.x >= c.x0 && pc.x < c.x1 && pc.z >= c.z0 && pc.z < c.z1) out.push([pc.x, pc.z]);
     const p = {};
     for (const st of PL.STREETS) {
         const ds = [0, st.park || st.curb || 3, -(st.park || st.curb || 3)];
@@ -779,8 +782,7 @@ function cullClusters(T, outside = false) {
         if (!c) continue;
         const nx = Math.max(c.x0, Math.min(c.x1, cam.x)), nz = Math.max(c.z0, Math.min(c.z1, cam.z));
         const d = Math.hypot(nx - cam.x, nz - cam.z);
-        // (🚗 the parked cars' near build: only close to the camera, never on LOW — ci/worldlook, build.js › placeCar)
-        let vis = m.userData.townLook === "pnear" ? d <= NEAR_CAR.d && !(ctx.gfx && ctx.gfx.tier === "low") : d <= (MD[m.userData.townLook] || 250);
+        let vis = d <= (MD[m.userData.townLook] || 250);
         if (vis && d > 24) {
             vis = false;
             for (const [px, pz] of samplesOf(m, T)) if (!sightBlocked(cam.x, cam.z, px, pz) && !(outside && S.att && hiddenByTown(toWorld(px, pz, _sw).x, _sw.z))) { vis = true; break; }

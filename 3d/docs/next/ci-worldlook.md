@@ -33,8 +33,10 @@ MEDIUM/HIGH (today's on LOW); parked cars in towns = `town_minivan_lod` / `town_
 ## Decisions (owner away — the safe way)
 - Parked cars: a NEAR + FAR build of one shape instead of one heavier model — measured: Lakewood shows ~155 parked cars
   at once, so 740 tris each everywhere = 244k triangles (2× the budget). The far build (130–170 tris) replaces the old
-  boxes (168) everywhere, the near one is drawn over it only within 26 m (24 m cells). Town test: 186 calls (was 175),
-  ~135k tris (budget 137.6k with her car's allowance). LOW never draws the near build.
+  boxes (168) in the merged clusters; the near one is drawn over it within 28 m as TWO instanced meshes refilled per
+  frame (`features/town/nearcars.js`). First try was near "clusters" baked per 24 m cell: +11 draws and ~420k extra
+  triangles baked per town (memory + build time on a phone) — dropped for the instanced version (+2 draws, nothing
+  baked). LOW never draws the near build.
 - Lakewood stays minivan country (7 : 2 minivans to sedans) — the joke is kept, the clone wall isn't.
 - Black car-service paint lifted from #1C1C1E to #26282D-ish (still black; it reads as a car, not a hole).
 

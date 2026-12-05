@@ -151,8 +151,8 @@ export class Merger {
     /** cell: cluster size (m). Small cells let the town cull by distance and by its blocks (index.js), and keep
      *  the shadow pass around her to a few clusters. */
     constructor(cell = 60) { this.cell = cell; this.clusters = new Map(); this.tris = 0; this.doorGroups = new Map(); this.doorList = []; }
-    list(x, z, look, cell = 0) {
-        const c = cell || this.cell, i = Math.floor(x / c), j = Math.floor(z / c);
+    list(x, z, look) {
+        const c = this.cell, i = Math.floor(x / c), j = Math.floor(z / c);
         const k = look + ":" + i + "," + j;
         let l = this.clusters.get(k);
         if (!l) { l = []; l.look = look; l.cell = { x0: i * c, z0: j * c, x1: (i + 1) * c, z1: (j + 1) * c }; this.clusters.set(k, l); }
@@ -163,9 +163,7 @@ export class Merger {
      * opts: { dark: windows stay dark at night, skip: RegExp of node names to leave out, at: [x, z] cluster position,
      *         noShadow: casts no shadow (parked cars, the woods: their many triangles stay out of the shadow pass),
      *         tag: an object — build() fills tag.parts with [{ mesh, start, count }] (its vertex ranges, so one piece can be hidden later);
-     *               an array of tags: each one gets the ranges (the airport's lot cars: LOW's cut + their own, ci/jfkcars),
-     *         look + cell: every part into this one look, clustered in cells of `cell` m (the parked cars' NEAR build,
-     *               ci/worldlook: "pnear" — drawn only close to the camera, index.js › cullClusters) }
+     *               an array of tags: each one gets the ranges (the airport's lot cars: LOW's cut + their own, ci/jfkcars) }
      */
     add(template, m, tints = null, opts = {}) {
         const parts = partsOf(template);
@@ -173,7 +171,7 @@ export class Merger {
         for (const p of parts) {
             if (opts.skip && opts.skip.test(p.node)) continue;
             if (opts.doors && DOOR_MATS[p.name] && (opts.doors === true || opts.doors.includes(p.name))) { this.addDoor(p, m, tints, bx, bz); continue; }
-            let look = opts.look || lookOf(p.mat);
+            let look = lookOf(p.mat);
             if (look === "glow" && opts.dark) look = "solid";
             if (look === "solid" && opts.noShadow) look = "flat";
             const t = tints && tints[p.name];
@@ -181,8 +179,8 @@ export class Merger {
             _m.multiplyMatrices(m, p.local);
             const bg = bakeGeometry(p.g, _m, _c, look === "solid" || look === "flat" ? seeFlag(p.name) : 0);
             if (opts.tag) bg.userData.tag = opts.tag;
-            this.list(bx, bz, look, opts.cell).push(bg);
-            if (look !== "pnear") this.tris += (p.g.index ? p.g.index.count : p.g.attributes.position.count) / 3;
+            this.list(bx, bz, look).push(bg);
+            this.tris += (p.g.index ? p.g.index.count : p.g.attributes.position.count) / 3;
         }
     }
     /** 🚪 A door part of a template placed at `m`: recorded (its box in template space + the placement), not merged. */
@@ -249,7 +247,7 @@ export class Merger {
                 for (const x of list) x.dispose();
                 if (!g) continue;
                 g.computeBoundingSphere();
-                const mesh = new THREE.Mesh(g, mats[look === "flat" || look === "far" || look === "pnear" ? "solid" : look === "farglow" ? "glow" : look]);
+                const mesh = new THREE.Mesh(g, mats[look === "flat" || look === "far" ? "solid" : look === "farglow" ? "glow" : look]);
                 mesh.castShadow = look === "solid";
                 mesh.receiveShadow = look !== "lit" && look !== "far" && look !== "farglow";
                 mesh.matrixAutoUpdate = false;
