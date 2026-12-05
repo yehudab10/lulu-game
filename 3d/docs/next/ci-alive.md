@@ -39,6 +39,12 @@
 | streets | Lakewood 1/1 · Midwood none near home; the porch crowd (instanced) now idles too | — |
 Cost: ~0.0012 ms a person a frame (city hall, 7 people: 0.0018 → 0.003 ms each).
 
+## Dark pictures (the coordinator asked, 2026-12-05)
+- The makolet has no room: its counter + table stand OUT on Main St, lit by the world clock. `shops3` pins no hour, so at
+  night (+ software WebGL in the test browser) the street and Lulu go near-black; my run of `shops3 --shots` landed in
+  the day and she reads fine. Night + software WebGL, not a missing light — left as it is. Every walk-in room in the
+  `alive` survey is lit by its set's own indoor light at any hour (screenshots: no dark room).
+
 ## Left
 - Outdoor props with a loop (a swinging shop sign, flags on more buildings, blinking signs) are the town engine's —
   not touched. The JFK terminal / casino / hotel rooms get the idles through Person but no props from here.
