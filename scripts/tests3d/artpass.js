@@ -95,28 +95,48 @@ module.exports = {
     t.check(`a plain-words tail is hidden (${P[0]})`, /^🥸 DUCK IN<span class="ic-vh"> — change your look<\/span>$/.test(P[0]) && /CLOSED<span class="ic-vh">/.test(P[1]));
     t.check("a price / a lock stays on screen; a short prompt is unchanged", P[2] === "🅿️ Parking Challenge — 🔒 1,000 💰" && P[3] === "💬 TALK");
 
-    // ── 4. room bubbles keep off the menu board ──
+    // ── 4. room bubbles: by their speaker (tail on them), off the HUD, one per speaker; a sign loses to that (the
+    //  pizza shop's menu board + the precinct) ──
     await g(`(ctx.town.active ? true : ctx.town.enter({ town: "midwood", speed: 0 }), true)`);
     await t.until(`__lulu3d.ctx.town.active`, "in town", 60000);
-    if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
-    await g(`(ctx.interiors.shopsPizza.enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
-    if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "in the pizza shop", 60000)) {
-      await t.page.setViewportSize({ width: 844, height: 390 });
-      await t.frames(40);
-      // the person nearest the menu board says a long line
-      const said = await t.L(`(() => { const r = __interiors.room; const B = r.bubbles; const ob = B.obstacles(); if (!ob.signs.length) return "no signs";
-        let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; o.getWorldPosition(window.__v || (window.__v = o.position.clone())); const v = window.__v; const p = v.clone(); p.y += 2.2; p.project(r.set.camera);
-          for (const s of ob.signs) { const d = Math.hypot(p.x - (s.x0 + s.x1) / 2, p.y - (s.y0 + s.y1) / 2); if (d < bd) { bd = d; best = q; } } }
-        if (!best) return "no one"; r.bubble("Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
-      console.log("   · speaker:", said);
-      await t.until(`__interiors.room.bubbles.list.some(b => b.at === window.__said)`, "the line is said", 20000);
-      await t.frames(30);
-      const ov = await t.L(`(() => { const r = __interiors.room, B = r.bubbles; B._obsT = 0; const ob = B.obstacles(); const b = B.list.find(b => b.at === window.__said); if (!b || !b.rect) return null;
-        const R = b.rect, A = (R.x1 - R.x0) * (R.y1 - R.y0); let o = 0; for (const s of ob.signs) { const ox = Math.min(R.x1, s.x1) - Math.max(R.x0, s.x0), oy = Math.min(R.y1, s.y1) - Math.max(R.y0, s.y0); if (ox > 0 && oy > 0) o += ox * oy; }
-        return { frac: +(o / A).toFixed(2), signs: ob.signs.length, on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 }; })()`);
-      t.check(`a line said under the menu board keeps off it (${JSON.stringify(ov)})`, !!ov && ov.frac <= 0.1 && ov.on);
-      await shot("pizza-bubble");
+    // (the HUD's rects, in the room's NDC, as the bubbles see them + the checks, page-side)
+    await t.L(`window.__bubCheck = (who) => { const r = __interiors.room, B = r.bubbles, cam = r.set.camera, W = innerWidth, H = innerHeight;
+      const sel = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine:not(.empty) .obj-main > *", "#objLine .obj-badge", "#slot-bottom .prompt", "#touch .tbtn", "#touch #stickBase"];
+      const hud = []; for (const s of sel) for (const e of document.querySelectorAll(s)) { const q = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!q.width || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue; hud.push({ x0: q.left / W * 2 - 1, x1: q.right / W * 2 - 1, y0: 1 - q.bottom / H * 2, y1: 1 - q.top / H * 2 }); }
+      const mine = B.list.filter(b => b.at === who && b.t > 0.2);
+      const b = mine[mine.length - 1]; if (!b || !b.rect) return { none: true, n: mine.length };
+      const R = b.rect; let hit = 0; for (const h of hud) { const ox = Math.min(R.x1, h.x1) - Math.max(R.x0, h.x0), oy = Math.min(R.y1, h.y1) - Math.max(R.y0, h.y0); if (ox > 0.004 && oy > 0.004) hit++; }
+      // the tail's tip (the bubble's bottom centre) vs the speaker's head, in metres at the bubble's depth
+      const head = who.getWorldPosition(new who.position.constructor()); head.y += 1.75; const hp = head.clone().project(cam);
+      const d = head.distanceTo(cam.position), wPerNdc = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
+      const tailX = (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
+      const up = (R.y0 - hp.y) / ((R.y1 - R.y0) || 1);
+      return { hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0)`);
+    for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"]]) {
+      if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
+      await g(`(ctx.interiors[${JSON.stringify(room)}].enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(room)}`, `in ${room}`, 60000)) continue;
+      for (const [w, h, ori] of [[844, 390, "side"], [390, 844, "up"]]) {
+        await t.page.setViewportSize({ width: w, height: h });
+        await t.frames(40);
+        // the person nearest a sign on screen says a line — twice (the second replaces the first, never stacks)
+        const said = await t.L(`(() => { const r = __interiors.room; const B = r.bubbles; B._obsT = 0; const ob = B.obstacles();
+          let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; const p = o.getWorldPosition(o.position.clone()); p.y += 2.2; p.project(r.set.camera); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+            for (const s of ob.signs) { const d = Math.hypot(p.x - (s.x0 + s.x1) / 2, p.y - (s.y0 + s.y1) / 2); if (d < bd) { bd = d; best = q; } } if (!ob.signs.length && !best) best = q; }
+          if (!best) return null; r.bubble("Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
+        if (!said) { t.check(`${side} ${ori}: someone on screen to speak`, false); continue; }
+        await t.until(`__interiors.room.bubbles.list.some(b => b.at === window.__said)`, "the line is said", 20000);
+        await t.frames(12);
+        await t.L(`(__interiors.room.bubble("Okay okay — a slice. Plain. Go sit.", window.__said, 8), 0)`);
+        await t.frames(30);
+        const c = await t.L(`window.__bubCheck(window.__said)`);
+        t.check(`${side} ${ori}: the bubble is off the HUD, by its speaker, one per speaker (${said}: ${JSON.stringify(c)})`,
+          !!c && !c.none && c.hud === 0 && c.n === 1 && c.tailM <= 0.6 && c.upBubbles <= 1.6 && c.on);
+        await shot(`${side}-bubble-${ori}`);
+      }
       await t.page.setViewportSize({ width: 390, height: 844 });
+      await g(`(window.__interiors.force.escape = false, window.__interiors.room && window.__interiors.room.leave(), true)`);
+      await t.until(`__lulu3d.state !== "interior"`, `out of ${room}`, 30000);
     }
   },
 };
