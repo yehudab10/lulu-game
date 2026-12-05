@@ -23,7 +23,8 @@ import { ctx } from "../../core/ctx.js";
 
 const OFF = typeof location !== "undefined" && /[?&]facade=0\b/.test(location.search || "");
 /** The surface kinds (the facade attribute's x). */
-export const FC = { SIDING: 1, BRICK: 2, STUCCO: 3, LIMESTONE: 4, ROOF: 5, CONCRETE: 6, AWNING: 7, DECK: 8, GARAGE: 9 };
+export const FC = { SIDING: 1, BRICK: 2, STUCCO: 3, LIMESTONE: 4, ROOF: 5, CONCRETE: 6, AWNING: 7, DECK: 8, GARAGE: 9, SHOPWALL: 12 };
+// (10 / 11 are packed: a dark house's window / a door merged into its model — the attribute's x carries their u)
 /** Uniforms shared by every patched material: on (0 on LOW), the texture. */
 export const FAC = { on: { value: OFF ? 0 : 1 }, tex: { value: null } };
 /** Bake the attributes into a town being built now? (not on LOW, not with ?facade=0) */
@@ -32,7 +33,7 @@ export const facadeBake = () => !OFF && !(ctx.gfx && ctx.gfx.tier === "low");
 export function facadeTier(tier) { FAC.on.value = OFF || tier === "low" ? 0 : 1; }
 
 // ── which surface a model part is ─────────────────────────────────────────
-const SIDING_KEYS = /^(town_duplex|town_townhouses)$/;
+const SIDING_KEYS = /^(town_duplex|town_townhouses|house)$/;
 const BRICK_KEYS = /^(town_mw_rowhouse|town_mw_apts|town_mw_store|town_mw_bakery)$/;
 const STUCCO_KEYS = /^(town_shop|town_pizza)$/;
 const brickish = c => c.r > 0.32 && c.r < 0.82 && c.r > c.g * 1.35 && c.r > c.b * 1.4;
@@ -42,7 +43,7 @@ export function facadeClass(key, name, col) {
         case "Walls": case "Siding":
             if (SIDING_KEYS.test(key)) return FC.SIDING;
             if (BRICK_KEYS.test(key)) return FC.BRICK;
-            if (STUCCO_KEYS.test(key)) return FC.STUCCO;
+            if (STUCCO_KEYS.test(key)) return FC.SHOPWALL;
             return col && brickish(col) ? FC.BRICK : FC.STUCCO;
         case "Brick": return FC.BRICK;
         case "Limestone": case "Stone": return FC.LIMESTONE;
@@ -50,6 +51,9 @@ export function facadeClass(key, name, col) {
         case "Concrete": return FC.CONCRETE;
         case "Deck": case "TankWood": return FC.DECK;
         case "Garage": case "GarageDoor": return FC.GARAGE;
+        case "GarageWalls": return FC.LIMESTONE;          // (the rest area's garage: cinder blocks)
+        case "MartWalls": return FC.SHOPWALL;
+        case "GarageRoof": case "MartRoof": return FC.ROOF;
     }
     return 0;
 }
@@ -134,7 +138,7 @@ function piecesOf(p) {
 const _s = new THREE.Vector3(), _ctr = new THREE.Vector3();
 /** The window attribute for a glow part placed at world matrix W (the seed hashes where each window stands). packed: a dark
  *  house's windows merged into the solid look → the facade attribute instead (10 + u, w cm + v, h cm + seed / 16). */
-export function windowAttr(p, W, shop, packed = false) {
+export function windowAttr(p, W, shop, packed = false, base = 10) {
     const { pos, root, boxes } = piecesOf(p), n = root.length, A = new Float32Array(n * 4);
     const seeds = new Map();
     for (let i = 0; i < n; i++) {
@@ -146,7 +150,7 @@ export function windowAttr(p, W, shop, packed = false) {
         const u = sideways ? (pos[i * 3 + 2] - b.min.z) / Math.max(w, 1e-3) : (pos[i * 3] - b.min.x) / Math.max(w, 1e-3);
         const v = (pos[i * 3 + 1] - b.min.y) / Math.max(h, 1e-3);
         const uu = 0.01 + 0.98 * Math.min(1, Math.max(0, u));
-        if (packed) { A[i * 3] = 10 + uu; A[i * 3 + 1] = Math.round(w * 100) + 0.01 + 0.98 * Math.min(1, Math.max(0, v)); A[i * 3 + 2] = Math.round(h * 100) + seed / 16; continue; }
+        if (packed) { A[i * 3] = base + uu; A[i * 3 + 1] = Math.round(w * 100) + 0.01 + 0.98 * Math.min(1, Math.max(0, v)); A[i * 3 + 2] = Math.round(h * 100) + (shop ? 1000 : 0) + seed / 16; continue; }
         A[i * 4] = seed + uu; A[i * 4 + 1] = v; A[i * 4 + 2] = w; A[i * 4 + 3] = shop ? -h : h;
     }
     return new THREE.BufferAttribute(packed ? A.subarray(0, n * 3) : A, packed ? 3 : 4);
@@ -204,6 +208,15 @@ float facLine(float x, float period, float width) {      // 1 on a thin line eve
     return mix(l, w * 2.0, clamp(f * 2.0 - 0.6, 0.0, 1.0));
 }
 float facBand(float d, float w) { float f = fwidth(d) + 1e-4; return 1.0 - smoothstep(w - f, w + f, d); }
+float facPanels(float px, float py, float W, float H) {   // a door's two columns × three rows of raised panels → a shade factor
+    float m = 0.11, cw = (W - 3.0 * m) * 0.5;
+    float col = px < W * 0.5 ? px - m : px - 2.0 * m - cw;
+    float rowH = (H - 4.0 * m) / 3.0, ry = py - m;
+    float rk = floor(ry / (rowH + m)), ryl = ry - rk * (rowH + m);
+    float inP = step(0.0, col) * step(col, cw) * step(0.0, ryl) * step(ryl, rowH) * step(0.0, ry) * step(rk, 2.0);
+    float gd = min(min(col, cw - col), min(ryl, rowH - ryl));
+    return mix(1.0, mix(0.72, 1.06, smoothstep(0.0, 0.035, gd)), inP) * (1.0 - 0.3 * facBand(min(px, W - px), 0.03));
+}
 `;
 const SOLID_VERT_PARS = "attribute vec3 facade;\nvarying vec3 vFac;\nvarying vec3 vFacW;\nvarying vec3 vFacN;\n";
 const SOLID_VERT = `
@@ -219,11 +232,16 @@ const SOLID_VERT = `
     }`;
 const SOLID_FRAG_PARS = "uniform float uFacOn;\nuniform sampler2D uFacTex;\nvarying vec3 vFac;\nvarying vec3 vFacW;\nvarying vec3 vFacN;\n" + COMMON + HASH;
 const SOLID_FRAG = `
-    if (uFacOn > 0.5 && vFac.x > 9.5) {
-        // 10 · a window of a house nobody's home in (merged solid — no glow): x = 10 + u, y = w cm + v, z = h cm + seed / 16
+    if (uFacOn > 0.5 && vFac.x > 9.5 && vFac.x < 10.5) {
+        // 10 · a window of a house nobody's home in (merged solid — no glow): x = 10 + u, y = w cm + v, z = h cm (+ 1000: a shop's) + seed / 16
         float em;
         diffuseColor.rgb = facWin(diffuseColor.rgb, floor(fract(vFac.z) * 16.0 + 0.5), clamp((fract(vFac.x) - 0.01) / 0.98, 0.0, 1.0),
-            clamp((fract(vFac.y) - 0.01) / 0.98, 0.0, 1.0), floor(vFac.y) / 100.0, floor(vFac.z) / 100.0, em);
+            clamp((fract(vFac.y) - 0.01) / 0.98, 0.0, 1.0), floor(vFac.y) / 100.0, (vFac.z >= 1000.0 ? -1.0 : 1.0) * mod(floor(vFac.z), 1000.0) / 100.0, em);
+    } else if (uFacOn > 0.5 && vFac.x > 10.5 && vFac.x < 11.995) {
+        // 11 · a front door merged into its house (Lulu's): raised panels, packed like a window (11 + u, w cm + v, h cm)
+        float W = floor(vFac.y) / 100.0, H = floor(vFac.z) / 100.0;
+        float px = clamp((fract(vFac.x) - 0.01) / 0.98, 0.0, 1.0) * W, py = clamp((fract(vFac.y) - 0.01) / 0.98, 0.0, 1.0) * H;
+        diffuseColor.rgb *= facPanels(px, py, W, H);
     } else if (uFacOn > 0.5 && vFac.x > 0.5) {
         float cls = floor(vFac.x + 0.001);
         vec3 n = normalize(vFacN);
@@ -236,8 +254,16 @@ const SOLID_FRAG = `
                  : vFacW.xz;
         vec3 col = diffuseColor.rgb;
         float edge = vFac.y, top = vFac.z;
-        bool wallKind = cls < 3.5 && vert;                       // siding, brick, stucco walls (the foundation band, the eave shadow)
-        if (cls < 1.5) {                                          // 1 · clapboard siding + white corner boards
+        float near = smoothstep(2.5, 7.0, length(vFacW - cameraPosition));       // (calmer right next to the camera: she + the HUD stay the subject)
+        bool wallKind = (cls < 3.5 || cls > 11.5) && vert;      // siding, brick, stucco walls (the foundation band, the eave shadow)
+        if (cls > 11.5) {                                         // 12 · a shop's stucco wall: + a cornice band along its top
+            float a = texture2D(uFacTex, fuv / 1.5).a / 0.9;
+            col *= mix(1.0, a, mix(0.6, 1.0, near));
+            if (vert) {
+                col = mix(col, col * 1.12 + 0.04, facBand(abs(top - 0.32), 0.16));                 // (the cornice's face, lighter)
+                col *= 1.0 - 0.28 * facBand(abs(top - 0.52), 0.035) - 0.12 * facBand(abs(top - 0.07), 0.025);   // (its shadow line + the cap)
+            }
+        } else if (cls < 1.5) {                                          // 1 · clapboard siding + white corner boards
             float s = texture2D(uFacTex, fuv / 1.6).r / 0.9;
             col *= vert ? s : 1.0;
             float cb = vert ? facBand(edge, 0.13) : 0.0;
@@ -245,8 +271,8 @@ const SOLID_FRAG = `
         } else if (cls < 2.5) {                                   // 2 · brick: per-brick tone, light mortar
             float b = texture2D(uFacTex, fuv / 2.0).g;
             float mortar = smoothstep(0.93, 0.99, b);
-            col *= mix(1.0, b / 0.81, 0.75);
-            col = mix(col, mix(col, vec3(0.80, 0.77, 0.72), 0.75), mortar * 0.8);
+            col *= mix(1.0, b / 0.81, mix(0.45, 0.7, near));
+            col = mix(col, mix(col, vec3(0.80, 0.77, 0.72), 0.7), mortar * mix(0.32, 0.52, near));
             if (vert) col = mix(col, col * 0.86, facBand(edge, 0.12) * 0.6);          // (the corner's soldier bricks a touch darker)
         } else if (cls < 3.5) {                                   // 3 · stucco
             float a = texture2D(uFacTex, fuv / 1.5).a / 0.9;
@@ -363,7 +389,7 @@ const GLOW_FRAG = `
 
 /** Patch a town look material (kit.js › lookMaterials): "solid" or "glow". Composes with any earlier onBeforeCompile. */
 export function patchLook(m, look) {
-    if (!m || m.userData.facade || OFF) return m;
+    if (!m || OFF || (m.onBeforeCompile && m.onBeforeCompile.__facade)) return m;
     m.userData.facade = look;
     const tex = look === "solid" ? texture() : null;
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
@@ -380,6 +406,7 @@ export function patchLook(m, look) {
                 .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n    totalEmissiveRadiance *= facEm;");
         }
     };
+    m.onBeforeCompile.__facade = true;
     m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|facade-" + look; };
     m.needsUpdate = true;
     return m;
@@ -387,7 +414,7 @@ export function patchLook(m, look) {
 
 /** 🚪 Door leaves (kit.js › doorMaterial, instanced unit boxes): raised panels on the front face, a garage door's ribs. */
 export function patchDoor(m, kind) {
-    if (!m || m.userData.facade || OFF || /Glass/.test(kind)) return m;
+    if (!m || OFF || /Glass/.test(kind) || (m.onBeforeCompile && m.onBeforeCompile.__facade)) return m;
     m.userData.facade = "door";
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
     const roll = kind === "GarageDoor";
@@ -406,17 +433,50 @@ export function patchDoor(m, kind) {
         float px = (vDoorL.x + 0.5) * vDoorS.x, py = (vDoorL.y + 0.5) * vDoorS.y, W = vDoorS.x, H = vDoorS.y;
         ${roll ? `diffuseColor.rgb *= 1.0 - 0.2 * facLine(py, 0.5, 0.02);` : `
         // two columns × three rows of raised panels: a dark groove round each, the panel's face a touch lighter
-        float m = 0.11, cw = (W - 3.0 * m) * 0.5;
-        float col = px < W * 0.5 ? px - m : px - 2.0 * m - cw;
-        float rowH = (H - 4.0 * m) / 3.0, ry = py - m;
-        float rk = floor(ry / (rowH + m)), ryl = ry - rk * (rowH + m);
-        float inP = step(0.0, col) * step(col, cw) * step(0.0, ryl) * step(ryl, rowH) * step(0.0, ry) * step(rk, 2.0);
-        float gd = min(min(col, cw - col), min(ryl, rowH - ryl));
-        diffuseColor.rgb *= mix(1.0, mix(0.72, 1.06, smoothstep(0.0, 0.035, gd)), inP);
-        diffuseColor.rgb *= 1.0 - 0.3 * facBand(min(px, W - px), 0.03);`}
+        diffuseColor.rgb *= facPanels(px, py, W, H);`}
     }`);
     };
+    m.onBeforeCompile.__facade = true;
     m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|facade-door-" + (roll ? "r" : "s"); };
     m.needsUpdate = true;
     return m;
+}
+
+/** 🏠 A single building drawn from its own model (not a town merge) — Lulu's house (features/world/home.js), the roadside
+ *  places: its meshes get the facade attributes + their materials the patch, by material name (`MAP`, else
+ *  facadeClass). Glass-pane "Window" meshes → the window look (frames, curtains, sky); a door merged into the model
+ *  ("HomeDoor", "Door") → raised panels. The geometry is the model's own (shared with its template: one build), so a second
+ *  copy costs nothing more. → the number of meshes dressed. */
+const HOUSE_MAP = { HomeWalls: FC.SIDING, Siding: FC.SIDING, HomeRoof: FC.ROOF, PorchWood: FC.DECK, Path: FC.CONCRETE };
+export function facadeModel(root, opts = {}) {
+    if (OFF || !root) return 0;
+    const map = Object.assign({}, HOUSE_MAP, opts.map || {});
+    root.updateMatrixWorld(true);
+    const inv = root.matrixWorld.clone().invert();
+    let n = 0;
+    root.traverse(o => {
+        if (!o.isMesh || !o.geometry || Array.isArray(o.material) || !o.material || o.isInstancedMesh || o.isSkinnedMesh) return;
+        if (opts.skip && opts.skip(o)) return;
+        const name = o.material.name || "", g = o.geometry;
+        const p = g.userData.facPart || (g.userData.facPart = { g, local: inv.clone().multiply(o.matrixWorld) });
+        if (name === "Window" || name === "ShopWindow") {
+            if (!g.attributes.facade) g.setAttribute("facade", windowAttr(p, o.matrixWorld, name === "ShopWindow", true, 10));
+        } else if (/^(HomeDoor|Door)$/.test(name)) {
+            if (!g.attributes.facade) g.setAttribute("facade", windowAttr(p, o.matrixWorld, false, true, 11));
+        } else {
+            const cls = map[name] != null ? map[name] : facadeClass(opts.key || "", name, o.material.color);
+            if (!cls) return;
+            if (!g.attributes.facade) g.setAttribute("facade", facadeAttr(p, cls));
+        }
+        patchLook(o.material, "solid");
+        n++;
+    });
+    return n;
+}
+
+/** 🚪 A door leaf cut out as its own mesh (town/doors.js › Ima's front door): its raised panels (packed class 11). */
+export function facadeDoorLeaf(mesh) {
+    if (OFF || !mesh || !mesh.geometry || mesh.geometry.attributes.facade) return;
+    mesh.geometry.setAttribute("facade", windowAttr({ g: mesh.geometry, local: new THREE.Matrix4() }, new THREE.Matrix4(), false, true, 11));
+    patchLook(mesh.material, "solid");
 }
