@@ -27,6 +27,10 @@ The set lives in `3d/js/core/uisfx.js` (ARCHITECTURE › Audio › The interface
 | car door open / shut / hop over | `sfxCarDoor` latch + thunk; hop = `sfxJump` | ✓ good — kept | (unchanged) |
 | room door in / out | silent | ✗ | `doorIn` / `doorOut` (latch + thump + air), interiors state enter / exit |
 | pick up / use an item | silent / per-feature | pickup ✗ | `pickup` (event `houseitems:add`) |
+| engine start (sitting down in her car) | silent | ✗ | `sfxEngineStart` (starter turns + the catch, a hurried hop = one turn) on `foot:seated`; a Tushla (EV) plays `open` |
+| typing a name / code | silent | ✗ | `type` — a tiny high key tick per character (any game text field) |
+| tutorial coach step / done / skip, a new badge | ad-hoc `tone`s / `chime` | off-language | `pick` / `reward` / `back`, `reward` |
+| the casino | its own chips + wins, plus the wallet's sounds | doubled | the wallet's `coin` / `chaching` / `spend` / `tick` stay quiet inside it |
 | ✋ prompt appearing | silent | ✗ | `prompt` — the quietest sound (−30 dBFS), ≤ 1 per 1.5 s |
 | map ping / photo shutter | silent / play's own `sfx.shutter` | ping ✗ / shutter ✓ | `ping` (event `pins:ping`) / kept (`shutter` exists in the set for others) |
 
@@ -44,27 +48,28 @@ ping — ≤ 420 ms).
 | pick | 906 · A5 | 174 ms | -19.2 | 8.0e-6 | 0e+0 / 0e+0 | ✓ |
 | back | 667 · E5 | 151 ms | -22.2 | 4.7e-6 | 0e+0 / 0e+0 | ✓ |
 | next | 800 · G5 | 73 ms | -25.3 | 9.9e-7 | 0e+0 / 0e+0 | ✓ |
-| open | 800 · G5 | 220 ms | -21.5 | 2.9e-7 | 0e+0 / 0e+0 | ✓ |
-| close | 533 · C5 | 182 ms | -23.5 | 2.5e-6 | 0e+0 / 0e+0 | ✓ |
+| open | 800 · G5 | 220 ms | -21.5 | 3.4e-7 | 0e+0 / 0e+0 | ✓ |
+| close | 533 · C5 | 183 ms | -23.2 | 2.5e-6 | 0e+0 / 0e+0 | ✓ |
 | tick | 1333 · E6 | 53 ms | -26.3 | 1.6e-6 | 0e+0 / 0e+0 | ✓ |
 | coin | 1778 · A6 | 249 ms | -20.6 | 6.2e-6 | 0e+0 / 0e+0 | ✓ |
-| chaching | 527 · C5 | 398 ms | -20.2 | 1.1e-5 | 0e+0 / 0e+0 | ✓ |
+| chaching | 527 · C5 | 399 ms | -20.4 | 1.1e-5 | 0e+0 / 0e+0 | ✓ |
 | spend | 593 · D5 | 192 ms | -23.5 | 1.7e-6 | 0e+0 / 0e+0 | ✓ |
 | nope | 279 · C#4 | 241 ms | -22.2 | -5.8e-6 | 0e+0 / 0e+0 | ✓ |
 | reward | 1021 · C6 | 389 ms | -21.0 | 8.1e-6 | 0e+0 / 0e+0 | ✓ |
 | msg | 1333 · E6 | 320 ms | -21.7 | 3.2e-6 | 0e+0 / 0e+0 | ✓ |
 | toast | 889 · A5 | 74 ms | -27.6 | 1.4e-6 | 0e+0 / 0e+0 | ✓ |
 | prompt | 1333 · E6 | 60 ms | -30.2 | 1.0e-6 | 0e+0 / 0e+0 | ✓ |
-| sign | 403 · G4 | 245 ms | -22.8 | -2.2e-7 | 0e+0 / 0e+0 | ✓ |
-| plaque | 1043 · C6 | 372 ms | -24.4 | 8.9e-7 | 0e+0 / 0e+0 | ✓ |
-| hurt | 403 · G4 | 240 ms | -21.5 | 2.0e-6 | 0e+0 / 0e+0 | ✓ |
+| sign | 403 · G4 | 242 ms | -22.8 | 7.4e-8 | 0e+0 / 0e+0 | ✓ |
+| plaque | 1043 · C6 | 371 ms | -24.4 | 2.2e-6 | 0e+0 / 0e+0 | ✓ |
+| hurt | 403 · G4 | 240 ms | -21.2 | 2.0e-6 | 0e+0 / 0e+0 | ✓ |
 | heal | 1067 · C6 | 251 ms | -22.5 | 6.6e-6 | 0e+0 / 0e+0 | ✓ |
-| doorIn | noise / chord | 259 ms | -17.9 | -4.1e-5 | 0e+0 / 0e+0 | ✓ |
-| doorOut | noise / chord | 251 ms | -20.9 | -6.0e-5 | 0e+0 / 0e+0 | ✓ |
-| shutter | 787 · G5 | 103 ms | -30.5 | 1.4e-6 | 0e+0 / 0e+0 | ✓ |
+| doorIn | noise / chord | 258 ms | -17.9 | -4.1e-5 | 0e+0 / 0e+0 | ✓ |
+| doorOut | noise / chord | 251 ms | -20.8 | -6.0e-5 | 0e+0 / 0e+0 | ✓ |
+| shutter | 1600 · G6 | 101 ms | -29.6 | 1.7e-6 | 0e+0 / 0e+0 | ✓ |
 | ping | 1333 · E6 | 311 ms | -22.7 | 4.4e-6 | 0e+0 / 0e+0 | ✓ |
-| start | 1333 · E6 | 410 ms | -21.2 | 8.7e-6 | 0e+0 / 0e+0 | ✓ |
-| pickup | 1067 · C6 | 161 ms | -22.2 | 4.7e-6 | 0e+0 / 0e+0 | ✓ |
+| start | 1333 · E6 | 410 ms | -21.3 | 8.8e-6 | 0e+0 / 0e+0 | ✓ |
+| type | 1600 · G6 | 50 ms | -31.1 | 9.8e-7 | 0e+0 / 0e+0 | ✓ |
+| pickup | 1067 · C6 | 161 ms | -22.3 | 4.6e-6 | 0e+0 / 0e+0 | ✓ |
 
 Reference: the car horn peaks at -11.1 dBFS; the loudest UI sound at -17.9 dBFS.
 
@@ -78,11 +83,19 @@ Reference: the car horn peaks at -11.1 dBFS; the loudest UI sound at -17.9 dBFS.
 - Voices: ≤ 6 UI voices at once (each 2–8 short nodes, collected when they stop); a held D-pad = one move per 38 ms; 100 calls
   in a frame = one sound (test `uisound`).
 
+## 3b. Objective mix checks (test `uisound`, round 2)
+
+Every sound rendered offline must: peak ≤ −12 dBFS · |DC| < 1e-3 · its first 2 ms ≤ 60 % of its peak (a ramp, not a
+click) and its last 2 ms ≤ 5 % · audible length ≤ 0.6 s (0.8 for reward / start) · three copies 40 ms apart, through the
+master limiter, stay ≤ −6 dBFS. Silent paths tested: ⚙️ Sound off, an ad holding the sound (the iOS interrupted path:
+the context suspended), before the first gesture; the casino keeps the wallet's sounds quiet.
+
 ## 4. Not done / for a human
 
 - I can't listen: the table is the evidence. Worth a real-ears pass on a phone speaker: is `prompt` audible at all over the
   engine, is `chaching` too sparkly next to the casino's own sounds.
-- The casino / lottery keep their own sounds; a bet also plays `spend` through the wallet (soft, 160 ms gap).
+- The lottery / story rewards keep their own sounds: a gameplay `sfxCoin` within 0.3 s mutes the HUD's coin sound entirely.
+- `sfxEngineStart` lives in audio.js (not the UI set) and isn't in the offline table.
 - Hearts going back to full at a new run play `heal` once.
 - No per-speaker voice blips (deliberately skipped).
 - The 5-minute in-game listening session in item 4 of the brief could only be done as numbers (above), not by ear.
