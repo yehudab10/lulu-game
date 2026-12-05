@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { models, cloneWithColors, findNodes } from "../models.js";
 import { shadowBatch } from "../lod.js";
 import { ctx } from "./ctx.js";
-import { IDLES, IDLE, LIVE, nextIdle, idleFar, h01 } from "./idles.js";
+import { IDLES, IDLE, LIVE as IDLE_LIVE, nextIdle, idleFar, h01 } from "./idles.js";
 
 const PARTS = ["Arm_L", "Arm_R", "Leg_L", "Leg_R", "Body", "Head"];
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _lq = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -89,9 +89,17 @@ export const GESTURES = {
 const _wv = new THREE.Vector3();
 const _g = { armR: null, armL: null, armRz: null, armLz: null, lean: 0, sway: 0, turn: 0 };
 
+// Every person alive, weakly (core/portrait.js finds the one who's speaking in a dialogue — ci/icons). No cost per frame.
+const LIVE = [];
+export function livePeople() {
+    const out = [];
+    for (let i = LIVE.length - 1; i >= 0; i--) { const p = LIVE[i].deref(); if (p) out.push(p); else LIVE.splice(i, 1); }
+    return out;
+}
 export class Person {
     constructor(obj) {
         this.obj = obj;
+        if (typeof WeakRef === "function") { LIVE.push(new WeakRef(this)); if (LIVE.length > 600) livePeople(); }
         this.limbs = {};
         for (const p of PARTS) {
             const n = findNodes(obj, p)[0];
@@ -184,7 +192,7 @@ export class Person {
         const now = performance.now();
         if (!this.inLive || now - this.seenAt > 500) {
             this.seenAt = now;
-            if (!this.inLive) { this.inLive = true; LIVE.list.push(this); }
+            if (!this.inLive) { this.inLive = true; IDLE_LIVE.list.push(this); }
         }
         const posed = opts.dance || opts.cheer || opts.wave || opts.point || opts.stop || opts.clap || opts.facepalm || opts.air || opts.lie;
         this.idleSit = !!opts.sit;
@@ -314,10 +322,11 @@ export function setPersonFactory(fn) { factory = fn; }
 
 /** Clone a person model (optionally recolouring materials by name) and wrap it. */
 export function spawnPerson(key, { colors = null, scale = 1, outfit, role = null } = {}) {
-    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
+    if (factory) { const p = factory(key, { colors, scale, outfit }, dresser); if (p) { if (p.obj) p.obj.userData.personKey = key; if (role) p.idleRole = role; if (key.startsWith("luluPerson")) p.idleOn = false; return p; } }
     if (!models[key]) throw new Error(`spawnPerson: model "${key}" isn't loaded (ensureModels first)`);
     const obj = cloneWithColors(models[key], colors);
     obj.scale.setScalar(scale);
+    obj.userData.personKey = key;
     if (dresser && outfit !== false && key.startsWith("luluPerson") && !(colors && colors.Top)) {
         try { dresser(obj, outfit); } catch (e) { console.error("[people] dress", e); }
     }

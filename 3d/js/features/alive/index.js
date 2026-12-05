@@ -167,9 +167,12 @@ on("houseitems:use", () => react("item"));
 //    walks close, then back to what they were doing (a few times a second, no allocation) ──
 let scanT = 0;
 hook("hud", dt => {
-    if (!ALIVE.on || !IDLE.on || (scanT -= dt) > 0) return;
+    if ((scanT -= dt) > 0) return;
     scanT = 0.25;
-    if (ctx.state === "interior" || !ctx.foot || !ctx.foot.active || !ctx.foot.pos) return;
+    // (people nobody has updated for 3 s — a room closed, a cameo gone — leave the list, so it never holds them)
+    const t0 = performance.now(), L = LIVE.list;
+    for (let i = L.length - 1; i >= 0; i--) if (t0 - L[i].seenAt > 3000) { L[i].inLive = false; L.splice(i, 1); }
+    if (!ALIVE.on || !IDLE.on || ctx.state === "interior" || !ctx.foot || !ctx.foot.active || !ctx.foot.pos) return;
     const f = ctx.foot.pos, now = performance.now();
     for (const p of LIVE.list) {
         if (p.idleOn === false || p.action || !p.obj.parent || now - p.seenAt > 1000 || (p.noticeAt && now < p.noticeAt)) continue;

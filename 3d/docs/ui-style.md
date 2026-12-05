@@ -18,6 +18,12 @@ a real game going to game people who are gonna judge this harshly". AGENTS golde
   danger, wanted · blue `#4aa8ff` = police, info, online · green `#43c463` = go, OK, done, fuel · purple `#9b6bff` = night,
   music, party, special · grey `#c9c1cf` = tools, neutral.
 - **Arrows, ✕, ✓, ❚❚, +** are one-colour glyphs (`.flat`): they take the text colour.
+- **On a dark surface** (a dark pill, the ✋ prompt, the controls hint, a night card) put `ic-dark` on the container (or
+  set `--ic-line: #fff`): the outline becomes a white rim so nothing sinks into the dark. The HUD's prompt, toasts,
+  touch buttons and hints already do. Both looks are on the sheet (the dark strip at the bottom).
+- **A speaker's portrait** in the dialogue box is the person's own rendered head (`core/portrait.js`, automatic: pass
+  `person` to `say()` / `choose()` when you know who's talking, `portrait: false` to opt out); a note / a phone falls back
+  to the drawn icon for its emoji.
 - **An emoji in a HUD string you can't rewrite:** `iconize(html)` swaps every emoji the set knows (table `EMOJI`) for the
   drawn icon and keeps the emoji as hidden text (screen readers + text checks still see it). `ci/icons` wires it into the
   HUD's `prompt()`, toasts, chips and the phone.

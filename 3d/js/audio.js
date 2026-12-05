@@ -200,6 +200,30 @@ export function sfxPop(vol = 1) {
     blip(70 + Math.random() * 20, 0.09, "sine", 0.22 * vol, 0, 38);
 }
 
+/** A car door (ci/cardoors): "open" = the latch clicking free + a little hinge creak · "shut" = the thunk + the latch
+ *  catching. vol 0–1 (the caller fades it with distance). */
+export function sfxCarDoor(kind = "shut", vol = 1) {
+    if (!ctx || vol <= 0.02) return;
+    const t = ctx.currentTime;
+    const tick = (at, f, v, d) => {
+        const src = noiseSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = "bandpass"; bp.Q.value = 2.2; bp.frequency.setValueAtTime(f, t + at);
+        g.gain.setValueAtTime(0.0001, t + at);
+        g.gain.exponentialRampToValueAtTime(v * vol, t + at + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
+        src.connect(bp).connect(g).connect(sfxBus);
+        src.start(t + at); src.stop(t + at + d + 0.02);
+    };
+    if (kind === "open") {
+        tick(0, 2600, 0.16, 0.035);                        // the latch
+        blip(520, 0.16, "triangle", 0.035 * vol, 0.03, 610);   // the hinge
+    } else {
+        blip(95, 0.16, "sine", 0.34 * vol, 0, 48);         // the thunk (the door's weight)
+        tick(0, 420, 0.30, 0.09);                          // the panel
+        tick(0.012, 2200, 0.12, 0.03);                     // the latch catching
+    }
+}
+
 export function sfxBump() {
     blip(70, 0.18, "sine", 0.3, 0, 40);
 }
