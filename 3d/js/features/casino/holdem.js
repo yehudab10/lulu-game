@@ -113,7 +113,7 @@ function step(rt, dt) {
     c.t = 0;
     const e = c.q.shift(), list = e.who === "me" ? c.mine : e.who === "her" ? null : c.board;
     const i = e.who === "her" ? c.herCards.length : list.indexOf(e.card);
-    const card = c.cards.deal(e.faceUp ? asCard(e.card) : null, spot(c, e.who, i), { x: c.at.x + 0.9, z: c.at.z - 0.35 });
+    const card = c.cards.deal(e.faceUp ? asCard(e.card) : null, spot(c, e.who, i), { x: c.at.x + 1.0, z: c.at.z - 0.35 });
     if (e.who === "her") c.herCards.push(card);
     tone(520, 0.04, "square", 0.04);
     if (!c.q.length && c.phase === "deal") { c.phase = "decide"; show(); }
