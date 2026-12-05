@@ -22,3 +22,20 @@ Re-measured, already green on main: `seasons` (decorated Lakewood 111.7k ≤ 115
 - `sweepplaces` / `sweepplaces2`: city hall "jump glitch / facing out" (talkcam).
 - unstuck's CI picture: a whitewashed empty stretch in winter with the far hills in the sky's tone — worth an art look (worldlook2), not a camera bug.
 - `earnrate`: skipped (redsweep2 added diagnostics; passes locally).
+
+## Round 2 (coordinator, 09:13)
+- `sweepcamera` lakewood house "facing bubbe" — GAME, c9162da: `Room.liftClear` (interiors/engine.js) — after the rig, the line from her
+  chest to the lens; the room's shell on it → the lens comes down to the first clear height (quarter steps toward head height),
+  else in along that line to 0.3 m her side. Gate green: sweepcamera (all parts), roomcam, talkcam, roomuse, sweepplaces 1–3.
+  Tried first and dropped: a 0.25 m margin behind the lens (lowered pizza / bakery / lanes corners to her head → "not seen").
+- `roomuse` urgent-care "Dress_reception" / pizza "eater in the lens" — TEST, 264ba42: read 8 frames after the shot settles
+  (the fades take ~4 frames). Didn't reproduce in 5 local runs; the reasoning is the fade rates.
+- seen, not mine: sweepplaces "midwood-realty ✋ board: dialog doesn't fit — option cut: ✖ Never mind" (dialog layout).
+
+## Round 3 (full suite #3, 09:13)
+- `qa27` Hatzalah corner — GAME a50d5e9: roomdress's 3 m furniture patches (roadrooms.js) read as the room's shell by size
+  (never faded) → marked `fadeOk`. Any other big furniture bake needs the same.
+- `streets` tv-1080 SCORE × 💥 Damage — GAME e3480f6: `H.refit()` on resize + applySettings (the keep-clear pass ran every 0.2 s only).
+- `phoneui` "drives" — TEST 0465ede: the run can start on foot; the setup puts her in the car.
+- `qa9` "camera moved 16.5 m in one frame" (f1829, Lakewood, after leaving the bank in realestate's flow) — NOT reproduced
+  (3/3 green locally). Left open: watch for it in the next full run.

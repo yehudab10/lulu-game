@@ -25,6 +25,7 @@ import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dia
 import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
+import { ui } from "../../core/uisfx.js";
 import { roomMusic } from "../../score.js";
 import * as H from "../../hud.js";
 import { icon, emojiIcon } from "../../core/icons.js";
@@ -213,12 +214,14 @@ registerState("interior", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() {
         document.body.classList.add("lulu-interior");
+        if (!ctx.skipping) ui("doorIn");
         prevStick2d = !!input.stick2d;
         input.stick2d = true;
         H.padHint("");
     },
     exit() {
         document.body.classList.remove("lulu-interior");
+        if (!ctx.skipping) ui("doorOut");
         input.stick2d = prevStick2d;
         H.prompt("");
         if (cur) { const r = cur; cur = null; r.dispose(); fadeAway(); }

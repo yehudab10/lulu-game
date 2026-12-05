@@ -41,9 +41,28 @@ board in the room), Ima's list (a speech bubble + the day chip).
     pill), the emoji kept as hidden text.
 12. 🔑 The party join-code keyboard on drawn icons.
 
+## Landing 3
+13. ⚖️ The jail's lawyer card (`law/jail.js` showLawyers + `law/ui.js`): each lawyer a row — a drawn face on a disc tinted
+    by how good, the name + the pitch, the fee a coin chip (FREE = a pink heart chip for Abba); her coins a pill.
+14. 🙋 The friends join chip: ✓ / ✕ are 44 × 40 (were 34 × 30), ✓ green, the chip eases in. (The test stages the chip's
+    own markup — a real join ask needs two players.)
+
+## Landing 4 (the coordinator's extra pass)
+15. 🏘️ The realtor's list — GAME or TEST? Both, a little. The capped box (≤ 45 % / ≤ 40 %) DOES scroll to every option by
+    touch, the pad's focus walks the list into view, and a fade + a bobbing chevron cue "more below" → the two checks
+    (`realestate` "the realtor's list fits on screen", `scripts/lib/sweepplaces.js` dialogFit) now test REACHABILITY (touch
+    scroll + cue, pad focus to the last option) instead of "every option on screen at once". Two real faults fixed in the
+    game: (a) `core/dialog.js` — a list only a few px too tall (≤ 12) clipped its last row by 3 px with NO cue: the box takes
+    those pixels now (+ it re-measures when its own size changes — a ResizeObserver); (b) the listing rows wrapped to three
+    lines on a phone: the address on the row, "townhouse · starter home" on a small second line, the price a coin chip, a
+    drawn house on every row (`realestate/office.js`; "⏭ More ›" + "✖️ Never mind" so every row has a picture —
+    `pager.js`). The sweep also forced the options visible MID-TYPING (a state no player sees): it taps the box to finish
+    the line now, the way a player does. Pictures: `cardui2-after-realtor-{side,up}`.
+16. A live run's arrival card (core's drive to Bubbe's house; `CARDUI2_SHOTS=<tag>` in `core.js`):
+    `cardui2-after-arrival-live-{side,up}` (1× — core's own scale). Left: sideways, the one-line greeting shows a sliver
+    of its second line under it.
+
 ## Left
-- The jail lawyer card (after Lawyer) — not screenshotted.
-- The friends join chip (`friends/ui.js` chipTick — needs a real join ask to show).
 - The realtor's list check in `realestate` (390×844 + 844×390) is red locally — it measures `#dialog .opt` inside the
   capped dialogue box (dialogui), not a card of this branch.
 - Decor options without a model and without a swatch fall back to a drawn sparkle.

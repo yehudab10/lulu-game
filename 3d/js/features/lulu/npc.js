@@ -48,8 +48,14 @@ function drop(p) {
     const m = p.obj.children[0];
     if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
 }
-/** Forget the people of a scene that's gone (and anyone long out of every scene) — before the cap is read. */
-function prune() { for (const p of NPC.live) if (inDeadScene(p.obj)) drop(p); }
+function drawn(o) {
+    while (o.parent) o = o.parent;
+    return o === ctx.scene || (!!ctx.view && o === ctx.view.scene);
+}
+// Forget the people of a scene that's gone — before the cap is read
+//  (…and anyone already shown who's out of every drawn scene right now: a town's people spawn the frame the last town's
+//  were put away — they'd find the budget still full of them and fall back to per-part people for good)
+function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.shown && !drawn(p.obj))) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
@@ -102,6 +108,14 @@ class NpcPerson extends Person {
         this.look = false; this.npc = true;
         this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
     }
+    /** Back in the live budget (it was dropped while out of the drawn scenes) the moment a feature updates it again. */
+    update(...a) {
+        if (!NPC.live.has(this) && this.obj.parent && !inDeadScene(this.obj)) {
+            NPC.live.add(this); this.gone = 0;
+            if (this.released) { this.released = false; this.bake.users++; const i = IDLE.indexOf(this.bake); if (i >= 0) IDLE.splice(i, 1); }
+        }
+        return super.update(...a);
+    }
     /** Right before the frame is drawn: each limb's transform (relative to its rest) + the knees / elbows → the shader. */
     handOff() {
         const L = this.limbs, M = this.U.uM.value;
@@ -146,10 +160,11 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
 /** index.js' prerender hook. */
 export function npcHandOff() {
     for (const p of NPC.live) {
-        // (out of the scene: kept ~5 s — just spawned and not added yet, or put back — then it no longer counts)
+        // (out of every scene that's drawn — the town she left, a cameo put away: kept ~1 s once it's been shown, ~10 s if
+        //  it was just spawned and not added yet — then it no longer counts; it comes back the moment it's updated in a scene)
         if (inDeadScene(p.obj)) { drop(p); continue; }
-        if (!p.obj.parent) { if (++p.gone > 300) drop(p); continue; }
-        p.gone = 0;
+        if (!drawn(p.obj)) { if (++p.gone > (p.shown ? 30 : 300)) drop(p); continue; }
+        p.gone = 0; p.shown = true;
         try { p.handOff(); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
     }
 }

@@ -8,7 +8,8 @@
 // arrows) and touch (tap). While a line is open the game loop routes input
 // here, so pressing A doesn't also floor the gas.
 import { ctx, css, on, hook } from "./ctx.js";
-import { sfxMove, sfxSelect } from "../audio.js";
+import { sfxMove, sfxSelect, duckDialog } from "../audio.js";
+import { ui } from "./uisfx.js";
 import { stage, mannerClass } from "./showit.js";
 import { icon, emojiIcon } from "./icons.js";
 import { portrait } from "./portrait.js";
@@ -279,6 +280,7 @@ function open(name, text, opts = {}) {
     el.classList.add("open");
     DLG.n++; DLG.open = true; DLG.name = name || ""; DLG.opts = opts; DLG.has = false;
     ctx.dialogOpen = true;
+    duckDialog(true);                                // (ci/uisound: the music dips a little under the line)
     document.body.classList.add("dialog-open");      // bottom-of-screen HUD bits step aside
     // the touch controls fade out under the box — except behind the wheel (the stick + pedals still steer while she reads)
     let driving = false;
@@ -308,6 +310,7 @@ function close() {
     el.classList.remove("open");
     DLG.open = false;
     ctx.dialogOpen = false;
+    duckDialog(false);
     document.body.classList.remove("dialog-open", "dialog-calm");
     cur = null;
 }
@@ -419,7 +422,7 @@ function optsContentH() {
 }
 function capOpts() {
     if (!cur || !cur.options) return;
-    $opts.style.maxHeight = "";
+    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = "";
     const keep = $text.innerHTML;
     if (cur.typing) $text.innerHTML = lineHtml(cur.segs, cur.full.length);       // (measure with the whole line in)
     const H = window.innerHeight || 1, W = window.innerWidth || 1;
@@ -438,9 +441,20 @@ function capOpts() {
         $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
     } else if (over > 0) $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
     if (cur.typing) $text.innerHTML = keep;
+    // (a list only a few pixels too tall — the last row clipped by 3 px with no "more" cue reads as cut: the box takes
+    //  those pixels instead; ci/cardui2)
+    const extra = $opts.scrollHeight - $opts.clientHeight;
+    if (extra > 0 && extra <= 12) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
     moreFade();
 }
 window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+// (the box's own size can change after the cap was measured — the speaker's face arrives, the line steps its type down:
+//  measure again on the next frame; ci/cardui2)
+if (typeof ResizeObserver !== "undefined") {
+    let raf = 0, lastH = 0;
+    new ResizeObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const h = el.querySelector(".box").offsetHeight;
+        if (cur && cur.options && !cur.typing && Math.abs(h - lastH) > 1) { lastH = h; capOpts(); } }); }).observe(el.querySelector(".box"));
+}
 /** The "more below" fade on a scrolling list of choices (gone once she's scrolled to the end). */
 function moreFade() {
     const h = optsContentH(), more = h > $opts.clientHeight + 6 && $opts.scrollTop + $opts.clientHeight < h - 6;
@@ -471,6 +485,7 @@ function finishTyping() {
     if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
+        ui("toast");                                 // (the choices arriving)
         capOpts();
         setFocus(cur.focus, false);
     }
@@ -489,7 +504,7 @@ function advance() {
     if (!cur) return;
     if (cur.typing) { finishTyping(); return; }
     if (cur.options) { pickOption(cur.focus); return; }
-    sfxSelect();
+    ui("next");
     const r = cur.resolve, keep = cur.keep;
     if (!keep) close(); else cur = null;
     r(0);
