@@ -49,6 +49,9 @@ module.exports = {
       return { dist: d ? d.textContent : null, vis: window.__vis(m), h: r ? Math.round(r.height) : 0 }; })()`);
     t.check(`the objective line ends in a distance chip (${JSON.stringify(ol)})`, !!ol && !!ol.dist && /\d|here/.test(ol.dist));
     t.check("…on one line (≤ 40 px tall)", !!ol && ol.h > 0 && ol.h <= 40);
+    // a long chip never shrinks its words below 11 px on screen (it says less instead)
+    const minFont = await t.L(`(() => { const m = document.querySelector("#objLine .obj-main"); if (!m) return null; let mn = 99; for (const d of m.querySelectorAll("*")) { if (!d.childNodes.length || ![...d.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue; if (d.closest(".ic-vh, .vh")) continue; const r = d.getBoundingClientRect(); if (!r.height) continue; mn = Math.min(mn, parseFloat(getComputedStyle(d).fontSize) * (r.height / (d.offsetHeight || r.height))); } return +mn.toFixed(1); })()`);
+    t.check(`…its smallest words are ≥ 11 px (${minFont})`, minFont != null && minFont >= 11);
     const raw = /\p{Extended_Pictographic}/u;
     const bub = await t.L(`(() => { ctx = __lulu3d.ctx; ctx.foot.bubble(ctx.foot.obj, "Circling is fun. ⭕ Wheee 🌀", 3); const e = [...document.querySelectorAll("#footBubbles .fbub")].pop(); return e ? { vis: window.__vis(e), all: e.textContent, icons: e.querySelectorAll(".ie svg, .ie-x").length } : null; })()`);
     t.check(`a speech bubble shows no raw emoji (${bub && JSON.stringify(bub.vis)})`, !!bub && !raw.test(bub.vis) && /⭕/.test(bub.all) && bub.icons > 0);

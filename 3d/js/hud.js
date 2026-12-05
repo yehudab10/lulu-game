@@ -741,8 +741,12 @@ function fitMain() {
         const over = () => { if (c.scrollWidth > m.clientWidth + 1) return true;
             for (const d of c.querySelectorAll("*")) if (d.clientWidth && d.scrollWidth > d.clientWidth + 1 && getComputedStyle(d).overflow !== "visible") return true; return false; };
         c.classList.remove("obj-wrap");
+        // (never below 11 px on screen — ci/artpass: the coordinator saw a long errand shrunk to ~7 px upright; a chip that
+        //  still doesn't fit wraps instead, and its writer should say less — features/day › shortLabel)
+        let minPx = 99; c.style.zoom = "";
+        for (const d of [c, ...c.querySelectorAll("small, span, b")]) { if (!d.textContent.trim()) continue; const r = d.getBoundingClientRect(); if (!r.height) continue; const fs = parseFloat(getComputedStyle(d).fontSize) || 14; const vis = fs * (r.height / (d.offsetHeight || r.height)); minPx = Math.min(minPx, vis); }
         let ok = false;
-        for (const z of [1, 0.92, 0.85, 0.78]) { c.style.zoom = z === 1 ? "" : z; if (!over()) { ok = true; break; } }
+        for (const z of [1, 0.92, 0.85, 0.78]) { if (z < 1 && minPx * z < 11) break; c.style.zoom = z === 1 ? "" : z; if (!over()) { ok = true; break; } }
         if (!ok) c.classList.add("obj-wrap");
     }
     for (const o of OB.list) if (o.el.parentElement !== m && o.el.style.zoom) { o.el.style.zoom = ""; o.el.classList.remove("obj-wrap"); }

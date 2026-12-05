@@ -1073,3 +1073,6 @@ body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .con
    a wider column, and a two-line toast reads left-aligned beside its picture) */
 @media (max-aspect-ratio: 1/1) { #toasts { max-width: 66vw; } }
 #toasts .toast .tx { text-align: left; }
+/* a direction (world/depart's first drive): a green road-sign chip, white rim — not a sentence */
+#toasts .toast.sign { background: #1E7A45; border: 2px solid #fff; border-radius: 10px; padding: 3px 12px; font-size: 17px; color: #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,.25); text-shadow: none; }
