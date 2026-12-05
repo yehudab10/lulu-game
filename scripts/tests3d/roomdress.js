@@ -52,7 +52,7 @@ module.exports = {
     const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
       hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
       bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]],
-      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], storefront: [[0.6, -1.6, 0], [1.6, -0.6, -0.6]], shopsPizza: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], shopsBakery: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]] };
+      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], storefront: [[0.6, -1.6, 0], [1.6, -0.6, -0.6]], shopsPizza: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], shopsBakery: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]], beach: [[0, 1.5, Math.PI], [3.0, 0.5, -2.3]] };
 for (const id of ["roadsideTrooper", "roadsideCourt", "roadsideHatzalah", "roadsideFirstAid", "roadsideWeigh", "roadsideClinic"]) VIEWS[id] = [[1.2, 2.4, Math.PI], [2.4, 0.8, -2.4]];
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 

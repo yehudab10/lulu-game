@@ -11,6 +11,7 @@ import { heal } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, S, GOLD, CONFETTI, force } from "./engine.js";
 import { canvasPlane, sfx, tone } from "./fx.js";
+import { dressBeach } from "./beach-set.js";
 
 const LIFEGUARD = pool([
     "No running on the boardwalk! ...Okay a little jog. Fine.",
@@ -280,6 +281,8 @@ export default defineInterior({
         rt.every(6, 11, rt => { rt.data.cannon = 1.1; tone(160, 0.18, "sine", 0.06, 90); }, { first: rand(5, 9) });
         rt.every(8, 14, rt => { rt.data.bigWave = 2.4; }, { first: rand(7, 12) });
         rt.every(2.5, 5, () => tone(rand(1300, 1600), 0.06, "square", 0.025, 900), { gate: false });   // distant gulls
+        // 🏛️ set-dressed (ci/roomdress): umbrellas, chairs, pails, shells, buoys, a sign — beach-set.js (clear of every ✋)
+        try { dressBeach(rt); } catch (e) { console.error("[beach] dress", e); }
     },
 
     tick(rt, dt) {
