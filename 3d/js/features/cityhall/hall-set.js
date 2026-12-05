@@ -139,7 +139,7 @@ export function dressHall(rt, { town, LB, WN, cz, accent = "#1F3A5F" }) {
         g.strokeStyle = "#3E2723"; g.lineCap = "round"; g.lineWidth = 7; g.beginPath(); g.moveTo(c, c); g.lineTo(c - 30, c + 14); g.stroke();
         g.lineWidth = 4; g.beginPath(); g.moveTo(c, c); g.lineTo(c - 22, c - 54); g.stroke();
     });
-    D.decal(clock, 0.5, 0.5, WN, 2.6, bz + 0.03);
+    D.clock(WN, 2.6, bz + 0.04, 0, () => D.decal(clock, 0.5, 0.5, WN, 2.6, bz + 0.03));
     D.pool(LB, 0.3, 2.0); D.pool(WN, -0.4, 2.2);
     return D.finish();
 }

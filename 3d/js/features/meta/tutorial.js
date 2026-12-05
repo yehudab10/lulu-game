@@ -4,6 +4,7 @@
 // Only for a genuinely new 3D player (no 3D best score yet); "Skip" (the pill, or
 // ⏭ in the pause menu) ends it forever. Non-modal: it's a HUD card, the game
 // never stops. 3D-only flag: store("meta").tutorialDone.
+import { iconize } from "../../core/icons.js";
 import { ctx, on, hook, emit, addMenuItem, css } from "../../core/ctx.js";
 import { save3d, saveSoon, store } from "../../core/save.js";
 import { input, glyph } from "../../input.js";
@@ -77,6 +78,13 @@ body.dialog-open #metaTutBox { visibility: hidden; }
 .meta-point { animation: metaPoint .8s ease-in-out infinite alternate !important; }
 @keyframes metaPoint { from { box-shadow: 0 0 0 0 rgba(255,213,79,.0); } to { box-shadow: 0 0 0 7px rgba(255,213,79,.95), 0 0 22px 8px rgba(255,213,79,.6); } }
 @keyframes metaTutIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+/* ci/cardui2: the step's picture drawn (white-rimmed on the dark card), Skip a real ≥ 44 × 40 target beside the words, and
+   the card grows with the HUD on big screens (--hud-vp; TV mode scales itself) */
+body:not(.tv) #metaTutBox { zoom: var(--hud-vp, 1); }
+.meta-tut .ic .ic, .meta-tut .ic svg { width: 70%; height: 70%; }
+.meta-tut .skip { position: static; flex: none; align-self: center; min-width: 44px; min-height: 40px; padding: 0 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+@media (min-aspect-ratio: 1/1) { body.touch:not(.tv) .meta-tut { padding-bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .meta-tut { animation: none; } }
 body.tv .meta-tut { width: min(760px, 60vw); padding: 16px 22px 26px 16px; }
 body.tv .meta-tut .ic { width: 86px; height: 86px; font-size: 48px; }
 body.tv .meta-tut .tt { font-size: 24px; } body.tv .meta-tut .ln { font-size: 22px; } body.tv .meta-tut .pips { left: 118px; }
@@ -127,13 +135,13 @@ function render(force) {
     if (!el || !el.isConnected) {
         const box = metaHudBox();
         el = document.createElement("div");
-        el.className = "meta-tut";
+        el.className = "meta-tut ic-dark";
         box.appendChild(el);
     }
-    el.innerHTML = `<div class="ic">${st.icon}</div><div class="tx"><div class="tt">${st.title}</div>
+    el.innerHTML = `<div class="ic">${iconize(st.icon)}</div><div class="tx"><div class="tt">${st.title}</div>
         <div class="ln">${txt(st.a, G)}</div><div class="ln">${txt(st.b, G)}</div></div>
         <div class="pips">${STEPS.map((_, i) => `<i class="${i < T.step ? "d" : i === T.step ? "c" : ""}"></i>`).join("")}</div>
-        <button class="skip" type="button">Skip tutorial ✕</button>`;
+        <button class="skip" type="button">Skip<span class="ic-vh"> tutorial</span> ✕</button>`;
     el.querySelector(".skip").addEventListener("click", e => { e.stopPropagation(); tone(660, 0.05, "square", 0.06); finishTutorial(true); });
     if (newStep) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
     point(st.point);

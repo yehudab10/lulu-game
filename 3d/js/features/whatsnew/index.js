@@ -84,8 +84,8 @@ function pick(list) {
 
 const canShow = n => !!(n.where && ctx.pins && typeof ctx.pins.get === "function" && ctx.pins.get(n.where));
 function itemHtml(n) {
-    return `<div class="wn-item"><span class="wn-ic">${esc(n.emoji || "✨")}</span><div class="wn-tx"><b>${esc(n.title)}</b><span>${esc(n.text)}</span>${
-        canShow(n) ? `<button class="btn alt wn-show nav" data-wn-where="${esc(n.where)}">📍 Show me</button>` : ""}</div></div>`;
+    return `<div class="wn-item${n.kind === "big" ? " big" : ""}"><span class="wn-ic">${esc(n.emoji || "✨")}</span><div class="wn-tx"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></div>${
+        canShow(n) ? `<button class="btn alt wn-show nav" data-wn-where="${esc(n.where)}" aria-label="Show me on the map">📍<span class="ic-vh"> Show me</span></button>` : ""}</div>`;
 }
 /** Open the card. from: "chip" (the unread notes) | "more" (⚙️ More: the latest notes, seen or not). */
 export function open(from = "chip", back = () => showTitle(true)) {
@@ -148,28 +148,44 @@ css("whatsnew", `
 .wn-chip .wn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pink, #E91E63); display: inline-block; }
 .wn-card { max-width: 560px; }
 .wn-card h2 { margin: 0 0 8px; }
-.wn-list { display: flex; flex-direction: column; gap: 8px; max-height: min(58vh, 520px); overflow-y: auto; text-align: left; padding: 2px 4px; }
+.wn-list { display: flex; flex-direction: column; gap: 8px; max-height: min(58vh, 520px); overflow-y: auto; text-align: left; padding: 2px 4px 6px; }
 .wn-head { font-weight: 800; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-top: 4px; }
-.wn-item { display: flex; gap: 10px; align-items: flex-start; }
-.wn-ic { font-size: 26px; line-height: 1.1; flex: 0 0 auto; }
-.wn-tx { display: flex; flex-direction: column; gap: 2px; }
-.wn-tx b { font-size: var(--fs-md, 17px); }
-.wn-tx span { font-size: var(--fs-sm); line-height: 1.3; }
-.wn-show { align-self: flex-start; min-height: 0; padding: 3px 10px; font-size: var(--fs-xs); margin-top: 3px; }
-.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 10px 0 2px; opacity: .85; }
+/* ci/cardui2: each note a tile — its picture on a tinted disc (pink = a big one), the title, two lines at most, a pin button */
+.wn-item { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 18px; padding: 9px 12px 9px 9px;
+  box-shadow: 0 3px 0 rgba(43, 27, 46, .1); animation: wnIn .18s cubic-bezier(.2, .8, .2, 1) both; }
+.wn-item:nth-child(2) { animation-delay: .03s; } .wn-item:nth-child(3) { animation-delay: .06s; } .wn-item:nth-child(4) { animation-delay: .09s; }
+.wn-item:nth-child(5) { animation-delay: .12s; } .wn-item:nth-child(n+6) { animation-delay: .15s; }
+@keyframes wnIn { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.wn-ic { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #fff, #EFE7FA 70%); box-shadow: inset 0 -3px 0 rgba(43, 27, 46, .08); }
+.wn-item.big .wn-ic { background: radial-gradient(circle at 35% 30%, #fff, #FFE1EE 70%); }
+.wn-ic .ic { width: 30px; height: 30px; }
+.wn-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.wn-tx b { font-size: var(--fs-md, 17px); line-height: 1.15; }
+.wn-tx span { font-size: var(--fs-sm); line-height: 1.3; color: #5d4a60; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wn-show { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+.wn-show .ic { width: 24px; height: 24px; }
+.wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .wn-empty { text-align: center; }
-body.tv .wn-card { max-width: 900px; } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; } body.tv .wn-ic { font-size: 36px; }
-@media (max-height: 430px) { .wn-list { max-height: 52vh; } .wn-ic { font-size: 22px; } }
+body.tv .wn-card { max-width: 900px; } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; }
+body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .ic { width: 46px; height: 46px; }
+@media (max-height: 430px) { .wn-list { max-height: 52vh; } }
 @media (max-aspect-ratio: 3/4) { .wn-list { max-height: 64vh; } }
-/* a phone held sideways (how most play): wide, two columns, everything above Got it without scrolling */
+#screenCard.wn-card { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+/* a phone held sideways (how most play): wide, two columns of tiles, one line each, everything above Got it without scrolling */
 @media (max-height: 520px) and (min-aspect-ratio: 4/3) {
-  #screenCard.wn-card { width: min(820px, 96vw); max-width: min(820px, 96vw); padding-top: 10px; padding-bottom: 10px; }
-  .wn-card h2 { font-size: 20px; margin: 0 0 4px; }
-  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; max-height: calc(100vh - 150px); align-content: start; }
+  #screenCard.wn-card { width: min(820px, 96vw); max-width: min(820px, 96vw); padding-top: 10px; padding-bottom: 8px; }
+  .wn-card h2 { font-size: 20px; margin: 0 0 6px; }
+  .wn-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); align-content: start; }
   .wn-head { grid-column: 1 / -1; }
-  .wn-ic { font-size: 20px; } .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 13px; line-height: 1.25; }
-  .wn-tease { margin: 6px 0 0; font-size: 13px; }
+  .wn-item { padding: 6px 10px 6px 6px; gap: 8px; }
+  .wn-ic { width: 38px; height: 38px; font-size: 20px; } .wn-ic .ic { width: 25px; height: 25px; }
+  .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; -webkit-line-clamp: 1; }
+  .wn-show { width: 44px; height: 44px; min-height: 44px; }
+  .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 1; }
+  .wn-card .menu { margin-top: 6px; }
 }
+@media (prefers-reduced-motion: reduce) { .wn-item { animation: wnFade .15s both; } @keyframes wnFade { from { opacity: 0; } } }
 `);
 
 ctx.whatsnew = {

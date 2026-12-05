@@ -35,6 +35,8 @@ module.exports = {
     for (const [orient, w, h] of layouts) {
       await t.page.setViewportSize({ width: w, height: h });
       await t.frames(10);
+      // (the HUD on a big screen grows with it — a picture of the road + HUD at TV size)
+      if (TAG && orient === "tv") { await t.frames(8); await t.page.screenshot({ path: path.join(QA, `phoneui-${TAG}-hud-tv-${DAY}.png`), scale: "css" }); }
       t.check(`${orient}: the phone opens`, await g(`ctx.phone.openPhone()`));
       await t.frames(10);
       await shot("home", orient);

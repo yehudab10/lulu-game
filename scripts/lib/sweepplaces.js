@@ -75,7 +75,14 @@ function make(t) {
     const r = d.getBoundingClientRect(), W = innerWidth, H = innerHeight, bad = [];
     if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) bad.push("box off screen " + [r.left, r.top, r.right, r.bottom].map(Math.round));
     const tx = d.querySelector(".text"); if (tx && tx.scrollWidth > tx.clientWidth + 2) bad.push("text too wide");
-    for (const b of d.querySelectorAll(".opt")) { const q = b.getBoundingClientRect(); if (b.style.visibility !== "hidden" && (q.right > W + 1 || q.bottom > H + 1 || b.scrollWidth > b.clientWidth + 2)) bad.push("option cut: " + b.textContent.slice(0, 30)); }
+    // (a long list scrolls inside the capped box — core/dialog.js: an option below the fold counts as fine when the list
+    //  really scrolls to it and the "more below" cue shows; the pad's focus scrolls it in. Cut = off screen sideways, its
+    //  words cut, or below the fold with no way / no cue to get there.)
+    const os = d.querySelector(".opts"), orr = os && os.getBoundingClientRect(), scrolls = !!os && os.scrollHeight > os.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(os).overflowY);
+    const cue = !!d.querySelector(".box.dl-cue") || (os && os.scrollTop > 0);
+    for (const b of d.querySelectorAll(".opt")) { const q = b.getBoundingClientRect(); if (b.style.visibility === "hidden") continue;
+      const below = orr && q.bottom > orr.bottom + 1, reach = below && scrolls && cue && b.offsetTop + b.offsetHeight - os.offsetTop <= os.scrollHeight + 1;
+      if (q.right > W + 1 || b.scrollWidth > b.clientWidth + 2 || (below ? !reach : q.bottom > H + 1)) bad.push("option cut: " + b.textContent.slice(0, 30)); }
     return { bad, name: (d.querySelector(".name") || {}).textContent, text: (tx || {}).textContent, opts: [...d.querySelectorAll(".opt")].map(b => b.textContent) };
   })()`);
 
@@ -184,7 +191,10 @@ function make(t) {
         if (f) {
           if (f.bad.length) fits.push(`${f.name}: ${f.bad.join("; ")}`);
           if (f.opts.length) {
-            await t.L(`(() => { const o = document.querySelectorAll("#dialog .opt"); o.forEach(b => b.style.visibility = "visible"); return true; })()`);
+            // (the choices as the player sees them: a tap on the box finishes the line and shows them — core/dialog.js fits
+            //  the list to the whole line then; forcing them visible mid-typing measured a state that never shows — ci/cardui2)
+            await t.L(`(() => { const o = document.querySelectorAll("#dialog .opt"); if (o.length && o[0].style.visibility === "hidden") document.getElementById("dialog").click(); return true; })()`);
+            await t.frames(2);
             const f2 = await dialogFit(); if (f2 && f2.bad.length) fits.push(`${f2.name}: ${f2.bad.join("; ")}`);
             const idx = pick === "first" ? 0 : typeof pick === "function" ? pick(f.opts) : f.opts.length - 1;
             seen.push(`[${f.name}] ${f.text.slice(0, 60)} ⟶ {${f.opts.join(" | ")}} picked «${f.opts[idx]}»`);

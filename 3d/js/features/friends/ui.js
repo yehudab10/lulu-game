@@ -46,6 +46,11 @@ body.tv #frChip { font-size: 20px; padding: 7px 18px; }
 #frChip .frAns { flex: none; min-width: 34px; height: 30px; border: 0; border-radius: 999px; font: 800 15px var(--font); color: #4A148C; background: #fff; cursor: pointer; }
 #frChip .frAns[data-yes="0"] { color: #fff; background: rgba(255,255,255,.22); }
 @media (max-width: 600px) { #frChip { font-size: 12.5px; padding: 4px 11px; } #frChip .frAns { min-width: 36px; height: 32px; } }
+/* ci/cardui2: ✓ / ✕ are real thumb targets (≥ 44 × 40), ✓ green; the chip eases in */
+#frChip { animation: frIn .18s cubic-bezier(.2, .8, .2, 1); } @keyframes frIn { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+#frChip .frAns { min-width: 44px; height: 40px; font-size: 18px; }
+#frChip .frAns[data-yes="1"] { background: #43c463; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
+@media (prefers-reduced-motion: reduce) { #frChip { animation: none; } }
 `);
 
 // ── the 👯 app ────────────────────────────────────────────────────────────

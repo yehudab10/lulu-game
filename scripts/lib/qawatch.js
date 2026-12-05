@@ -89,7 +89,10 @@ const SRC = String.raw`
   const softCutUp = () => { const s = document.getElementById("softCut"); return !!(s && s.style.display === "block" && +s.style.opacity > 0.05); };
   const gl = () => ctx.renderer && ctx.renderer.getContext();
   const px = new Uint8Array(4);
-  function flatFrame() {
+  // (at = her feet on foot: one more sample where SHE is drawn — a picture with Lulu visible on it isn't one flat colour,
+  //  however pale the rest: a snow field under a winter sky with the far hills in the sky's tone read as "flat" on the grid
+  //  alone, unstuck 2026-12-05. A camera inside a wall draws the wall over her spot too, so that still counts as flat.)
+  function flatFrame(at = null) {
     const g = gl(); if (!g) return null;
     if (L3.fast && L3.drawNow) L3.drawNow();     // (the fast test clock draws every few frames: draw this one to read it)
     const cv = ctx.renderer.domElement, w = g.drawingBufferWidth, h = g.drawingBufferHeight;
@@ -99,6 +102,13 @@ const SRC = String.raw`
     for (let i = 1; i <= 5; i++) for (let j = 1; j <= 7; j++) {
       g.readPixels(Math.floor(w * j / 8), Math.floor(h * i / 6), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
       lum.push(0.3 * px[0] + 0.59 * px[1] + 0.11 * px[2]);
+    }
+    if (at && ctx.camera && ctx.camera.position.clone) {
+      const q = ctx.camera.position.clone().set(at.x, (at.y || 0) + 0.9, at.z).project(ctx.camera);
+      if (q.z < 1 && Math.abs(q.x) < 0.98 && Math.abs(q.y) < 0.98) {
+        g.readPixels(Math.floor((q.x + 1) / 2 * w), Math.floor((q.y + 1) / 2 * h), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
+        lum.push(0.3 * px[0] + 0.59 * px[1] + 0.11 * px[2]);
+      }
     }
     g.bindFramebuffer(g.FRAMEBUFFER, prev);
     const m = lum.reduce((a, b) => a + b, 0) / lum.length;
@@ -209,7 +219,7 @@ const SRC = String.raw`
       if (who) { const s = Q.wallF >= 3 ? wall : null; if (s) flag("inwall", "the camera is inside " + s + " (cam " + JSON.stringify(P(camP)) + (foot ? ", Lulu " : ", car ") + JSON.stringify(P(who)) + ")", foot ? "inwall" : "inwall:car"); }
       const look = ctx.camera.getWorldDirection(Q._dir || (Q._dir = camP.clone()));
       if (f % Q.opts.flatEvery === 0 && !cov.length && !soft && look.y > -0.55) {      // (looking straight down at a lot / a lawn is flat on purpose)
-        const fl = flatFrame();
+        const fl = flatFrame(foot || null);
         // (the first flat frame of a segment is kept as a picture: W.check writes it to smoke-shots/ when the check fails)
         if (fl && fl.sd < Q.opts.flatStd && !Q.flatShot) try { Q.flatShot = { f, url: ctx.renderer.domElement.toDataURL("image/png"), sinceCut: f - Q.cutF, sinceState: f - Q.stateChangeF, town: ctx.town && ctx.town.active ? ctx.town.id : null }; } catch (e) { }
         if (fl && fl.sd < Q.opts.flatStd) flag("flat", "the picture is one flat colour (mean " + fl.m + ", sd " + fl.sd + ") cam " + JSON.stringify(P(camP)) + " look " + JSON.stringify([+look.x.toFixed(2), +look.y.toFixed(2), +look.z.toFixed(2)]) +

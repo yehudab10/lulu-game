@@ -10,6 +10,7 @@
 import { css } from "../../core/ctx.js";
 import { input, glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import { sfxCoin } from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import { GAMES, LINES, TUNE } from "./data.js";
@@ -38,6 +39,13 @@ css("lottery-scratch", `
   .lt-msg { margin-top: 3px; font-size: 14px; min-height: 0; } .lt-hint { display: none; }
   #screenCard.lt-cardw .menu { margin-top: 4px; } #screenCard.lt-cardw .menu .btn { padding: 5px 12px; font-size: 14px; } }
 body.tv #screenCard.lt-cardw { width: min(760px, 100%); } body.tv .lt-msg { font-size: 22px; } body.tv .lt-hint { font-size: 18px; }
+/* ci/cardui2: ONE pink action at a time (Scratch it all, then Another), the rest white; the card hugs the ticket sideways */
+#screenCard.lt-cardw { border-radius: 24px; animation: ltIn .18s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ltIn { from { opacity: 0; transform: translateY(10px) scale(.95); } }
+#screenCard.lt-cardw .menu .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+#screenCard.lt-cardw .menu .btn .ic { width: 22px; height: 22px; }
+@media (max-height: 460px) { #screenCard.lt-cardw { width: auto; max-width: min(640px, 100%); } }
+@media (prefers-reduced-motion: reduce) { #screenCard.lt-cardw { animation: none; } }
 `);
 
 const W = 560, HH = 360, BRUSH = 30, NX = 4, NY = 3;
@@ -243,11 +251,11 @@ export function openScratch(t) {
         down: false, last: null, sweep: -1, sweepT: 0, finished: false, result: null, closed: false, onFinish: null, el: {} };
     c.done = new Uint8Array(c.rects.length); c.seen = new Uint8Array(c.rects.length * NX * NY);
     const card = H.showScreen(html, [
-        { label: "🪙 Scratch it all", cls: "secondary", id: "ltAll", action: () => scratchAll(c) },
+        { label: `${icon("coin")}<span class="ic-vh">🪙 </span>Scratch it all`, cls: "primary", id: "ltAll", action: () => scratchAll(c) },
         { label: `🎟️ Another · ${G.price}`, cls: "primary", id: "ltAgain", action: () => { c.closed = "again"; } },
-        { label: "‹ The machine", cls: "secondary", id: "ltBack", action: () => { c.closed = "back"; } },
-        { label: `Done ${glyph("back")}`, cls: "secondary", id: "ltDone", action: () => { c.closed = "done"; } },
-    ], { onBack: () => { c.closed = "done"; }, cls: "lt-cardw", focus: "ltAll" });
+        { label: "‹ The machine", cls: "alt", id: "ltBack", action: () => { c.closed = "back"; } },
+        { label: `Done ${glyph("back")}`, cls: "alt", id: "ltDone", action: () => { c.closed = "done"; } },
+    ], { onBack: () => { c.closed = "done"; }, cls: "lt-cardw icons", focus: "ltAll" });
     c.el = { msg: card.querySelector(".lt-msg"), hint: card.querySelector(".lt-hint"), coin: card.querySelector(".lt-coin"), silver: card.querySelector(".lt-silver"),
         all: card.querySelector("#ltAll"), again: card.querySelector("#ltAgain"), back: card.querySelector("#ltBack"), done: card.querySelector("#ltDone") };
     c.pg = card.querySelector(".lt-print").getContext("2d");

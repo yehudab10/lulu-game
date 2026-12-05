@@ -1,7 +1,7 @@
 // 🎞️ TOWNSPEOPLE SPAWNED ONE BY ONE (ci/animate) — cameos, people in rooms, cutscenes: every spawnPerson(key) of a
 // lib_people template (not a Lulu: index.js does those) gets knees + elbows on the same baked skin as the crowd
 // (homes/skinrig.js › bakeSkin), behind the townspeople's switch (skinrig.js › townSkinWanted: off until the owner OKs
-// the clip; ?crowdskin=1 meanwhile) on MEDIUM + HIGH within a budget; anything else = today's person.
+// the clip; ?crowdskin=1 meanwhile) on every graphics level within a budget; anything else = today's person.
 //
 // It's still a core/people.js Person: its Body / Arm_L / Arm_R / Leg_L / Leg_R are plain empty nodes at the template's
 // pivots, so update() / act() / every feature that turns a limb, sets a pose or hangs a prop on a hand works unchanged.
@@ -15,10 +15,47 @@ import { Person } from "../../core/people.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
-/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). Generous on purpose: a skinned
- *  person is ONE mesh (+ one shadow draw) where today's is ~6 parts, so the cap is a safety net, not a look — set so a
- *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). */
-export const NPC = { cap: { low: 0, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** NPC.cap: how many at once by graphics level. Generous on purpose: a skinned person is ONE mesh (+ one shadow draw)
+ *  where today's is ~6 parts × its materials (~16 draws in a room), so the cap is a safety net, not a look — set so a
+ *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). LOW too
+ *  (ci/roomperf): draw calls are what a phone pays for, and today's per-part people made LOW rooms cost MORE draws than
+ *  MEDIUM (bank 65 → 147). Only people in a scene that's still drawn count (`live` drops a disposed set's at once). */
+export const NPC = { cap: { low: 40, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** Is this object in a scene that's gone (a set's dispose() marks its scene — core/sets.js)? */
+export function inDeadScene(o) {
+    while (o.parent) o = o.parent;
+    return !!(o.isScene && o.userData.disposed);
+}
+// bakes nobody uses any more (oldest first): a room's people come in random colours, so each visit can bake new ones —
+// keep the last IDLE_MAX for a quick way back, free the rest (ci/roomperf: a geometry a visit piled up otherwise)
+const IDLE = [], IDLE_MAX = 16;
+function release(p) {
+    const B = p.bake;
+    if (!B || p.released) return;
+    p.released = true;
+    if (--B.users > 0) return;
+    IDLE.push(B);
+    while (IDLE.length > IDLE_MAX) {
+        const o = IDLE.shift();
+        if (o.users > 0 || o.by.get(o.ck) !== o) continue;
+        o.by.delete(o.ck);
+        o.geo.dispose();
+    }
+}
+function drop(p) {
+    NPC.live.delete(p);
+    release(p);
+    const m = p.obj.children[0];
+    if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
+}
+function drawn(o) {
+    while (o.parent) o = o.parent;
+    return o === ctx.scene || (!!ctx.view && o === ctx.view.scene);
+}
+// Forget the people of a scene that's gone — before the cap is read
+//  (…and anyone already shown who's out of every drawn scene right now: a town's people spawn the frame the last town's
+//  were put away — they'd find the budget still full of them and fall back to per-part people for good)
+function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.shown && !drawn(p.obj))) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
@@ -71,6 +108,14 @@ class NpcPerson extends Person {
         this.look = false; this.npc = true;
         this.U = U; this.piv = piv; this.lastPhase = this.phase; this.gone = 0;
     }
+    /** Back in the live budget (it was dropped while out of the drawn scenes) the moment a feature updates it again. */
+    update(...a) {
+        if (!NPC.live.has(this) && this.obj.parent && !inDeadScene(this.obj)) {
+            NPC.live.add(this); this.gone = 0;
+            if (this.released) { this.released = false; this.bake.users++; const i = IDLE.indexOf(this.bake); if (i >= 0) IDLE.splice(i, 1); }
+        }
+        return super.update(...a);
+    }
     /** Right before the frame is drawn: each limb's transform (relative to its rest) + the knees / elbows → the shader. */
     handOff() {
         const L = this.limbs, M = this.U.uM.value;
@@ -95,26 +140,31 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     if (NPC.force === false) return null;
     if (NPC.force !== true && !townSkinWanted()) return null;
     const tier = ctx.gfx ? ctx.gfx.tier : "high";
+    prune();
     if (NPC.live.size >= (NPC.cap[tier] ?? 0)) { NPC.fallback++; return null; }
     if (!skinnable(template) || !skinWorks(ctx.renderer, ctx.camera) || !npcWorks()) return null;
     let by = BAKES.get(template); if (!by) BAKES.set(template, by = new Map());
     const ck = colors ? JSON.stringify(colors) : "";
     let B = by.get(ck);
-    if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); }
+    if (!B) { try { B = bakeSkin(template, colors); } catch (e) { return null; } by.set(ck, B); B.by = by; B.ck = ck; B.users = 0; }
+    if (!(B.users > 0)) { const i = IDLE.indexOf(B); if (i >= 0) IDLE.splice(i, 1); }
     if (!B.sphere) {          // padded once per bake (the geometry is shared, so every copy culls with it)
         if (!B.geo.boundingSphere) B.geo.computeBoundingSphere();
         B.geo.boundingSphere.radius += NPC.pad; B.sphere = true;
     }
     const p = new NpcPerson(template, B, scale);
+    B.users = (B.users || 0) + 1; p.bake = B;
     NPC.live.add(p); NPC.spawned++;
     return p;
 }
 /** index.js' prerender hook. */
 export function npcHandOff() {
     for (const p of NPC.live) {
-        // (out of the scene: kept ~5 s — just spawned and not added yet, or put back — then it no longer counts)
-        if (!p.obj.parent) { if (++p.gone > 300) NPC.live.delete(p); continue; }
-        p.gone = 0;
+        // (out of every scene that's drawn — the town she left, a cameo put away: kept ~1 s once it's been shown, ~10 s if
+        //  it was just spawned and not added yet — then it no longer counts; it comes back the moment it's updated in a scene)
+        if (inDeadScene(p.obj)) { drop(p); continue; }
+        if (!drawn(p.obj)) { if (++p.gone > (p.shown ? 30 : 300)) drop(p); continue; }
+        p.gone = 0; p.shown = true;
         try { p.handOff(); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
     }
 }

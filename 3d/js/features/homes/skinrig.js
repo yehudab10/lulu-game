@@ -19,7 +19,7 @@ const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
 /** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): ON by default since the
  *  owner's yes (2026-12-04, after 3d/docs/qa/crowd-skin.mp4). Off: ?townskin=0 · ?crowdskin=0 · ?look=0 (the animated
  *  Lulu's kill switch turns these off too). The budget by graphics level is the callers' (crowd.js › skinOn: MEDIUM +
- *  HIGH, the near ring only · npc.js › NPC.cap); LOW is today's people exactly. */
+ *  HIGH, the near ring only — LOW's crowd is today's instanced Rig · npc.js › NPC.cap: every level, one draw a person). */
 export const TOWNSKIN = { DEFAULT: true };
 export function townSkinWanted() {
     const Q = new URLSearchParams(location.search);

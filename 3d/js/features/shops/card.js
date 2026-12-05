@@ -18,6 +18,7 @@ import { glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
 import * as S from "../garage/sound.js";
+import { icon } from "../../core/icons.js";
 
 css("shops-card", `
 .card.decor-card.shops-card { width: min(820px, 100%); max-height: 66vh; overflow-y: auto; padding: 10px 14px 8px; }
@@ -54,6 +55,46 @@ body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { fon
 body.tv .shops-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } body.tv .shops-card .dp-opt { min-height: 110px; }
 body.tv .sp-head { font-size: 20px; } body.tv .sp-stat { font-size: 15px; } body.tv .sp-bar { height: 11px; }
 body.tv .shops-card .dp-opt i.sp-dot { width: 44px; height: 44px; }
+`);
+
+// ── ci/phoneui: the card in the game's card language — each thing a picture on a tinted disc, the price a gold coin chip,
+//    the coins she has a pill with the drawn coin, a press squash, the shop's joke line only where there's room ──
+css("shops-card-look", `
+.shops-card .dp-opt { border-radius: 18px; box-shadow: 0 3px 0 rgba(43, 27, 46, .1); transition: transform .1s cubic-bezier(.2, .8, .2, 1); gap: 4px; }
+.shops-card .dp-opt:active { transform: scale(.95); }
+.shops-card .dp-opt > i:not(.sp-dot) { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff, #FFE7F0 70%); box-shadow: inset 0 -3px 0 rgba(43, 27, 46, .08); }
+.shops-card .dp-opt > i .ic { width: 32px; height: 32px; }
+.shops-card .dp-opt i.sp-dot { width: 40px; height: 40px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .2), inset 0 4px 0 rgba(255, 255, 255, .35), 0 2px 0 rgba(43, 27, 46, .2); }
+/* (dotIcon: the thing drawn in its colour — a car in its paint — instead of a plain dot) */
+.shops-card .dp-opt i.sp-dot.sp-pic { width: 56px; height: 44px; border-radius: 14px; box-shadow: none; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--dot) 18%, #fff); }
+.shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 42px; height: 42px; }
+.shops-card .dp-opt em { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
+.shops-card .dp-opt em .ic, .shops-card .dp-coins .ic { width: 16px; height: 16px; }
+.shops-card .dp-opt.confirm em { animation: spAsk .9s ease-in-out infinite; }
+@keyframes spAsk { 50% { transform: scale(1.08); } }
+.shops-card .dp-coins { display: inline-flex; align-items: center; gap: 5px; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
+.shops-card .dp-coins .ic { width: 20px; height: 20px; }
+.shops-card .dp-title .ic { width: 1.1em; height: 1.1em; }
+.shops-card .sp-head .ic, .shops-card .dp-desc .ic { width: 1.1em; height: 1.1em; vertical-align: -.18em; }
+.shops-card .dp-desc { font-size: 14px; line-height: 1.35; }
+@media (max-width: 560px), (max-height: 460px) {
+  .shops-card .dp-desc small { display: none; }            /* (the shop's joke: on bigger screens — a phone keeps what it does + what she has) */
+  .shops-card .dp-opt > i:not(.sp-dot) { width: 38px; height: 38px; } .shops-card .dp-opt > i .ic { width: 26px; height: 26px; }
+  .shops-card .dp-opt i.sp-dot { width: 30px; height: 30px; }
+  .sp-stat { font-size: 9.5px; letter-spacing: 0; overflow-wrap: anywhere; }
+  .shops-card .dp-opt i.sp-dot.sp-pic { width: 46px; height: 34px; border-radius: 11px; } .shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 34px; height: 34px; }
+}
+@media (max-height: 460px) {          /* (a phone on its side: the card must fit without scrolling — small discs) */
+  .shops-card .dp-opt > i:not(.sp-dot) { width: 24px; height: 24px; background: none; box-shadow: none; } .shops-card .dp-opt > i .ic { width: 20px; height: 20px; }
+  .shops-card .dp-opt { gap: 1px; } .shops-card .dp-opt em .ic, .shops-card .dp-coins .ic { width: 12px; height: 12px; } .shops-card .dp-opt em { line-height: 1.2; }
+  .shops-card .dp-title .ic { width: 1em; height: 1em; }
+  .shops-card .dp-opt i.sp-dot.sp-pic { width: 36px; height: 26px; border-radius: 8px; } .shops-card .dp-opt i.sp-dot.sp-pic .ic { width: 26px; height: 26px; }
+}
+body.tv .shops-card .dp-opt > i:not(.sp-dot) { width: 72px; height: 72px; } body.tv .shops-card .dp-opt > i .ic { width: 48px; height: 48px; }
+body.tv .shops-card .dp-opt em .ic, body.tv .shops-card .dp-coins .ic { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) { .shops-card .dp-opt { transition: none; } .shops-card .dp-opt:active { transform: none; } .shops-card .dp-opt.confirm em { animation: none; } }
 `);
 
 const C = { open: false, spec: null, focusId: null, confirm: null, card: null, msg: "" };
@@ -131,14 +172,14 @@ export function openCard(spec) {
     if (spec.tiles.some(t => t.try) && !(spec.buttons || []).some(b => b.id === "try")) {
         spec.buttons = [{ id: "try", label: id => (tileOf(id) && tileOf(id).tryLabel) || "🎧 Try it", visible: id => !!(tileOf(id) && tileOf(id).try), action: id => { const t = tileOf(id); if (t && t.try) t.try(); } }, ...(spec.buttons || [])];
     }
-    const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${t.dot ? `<i class="sp-dot" style="background:${t.dot}"></i>` : `<i>${t.icon || ""}</i>`}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
+    const tiles = spec.tiles.map(t => `<button class="dp-opt" data-opt="${t.id}">${t.dot ? (t.dotIcon ? `<i class="sp-dot sp-pic" style="--dot:${t.dot}">${icon(t.dotIcon, { a: t.dot })}</i>` : `<i class="sp-dot" style="background:${t.dot}"></i>`) : `<i>${t.icon || ""}</i>`}<b>${t.name}</b><em></em>${t.chip ? `<u class="sp-ch"></u>` : ""}</button>`).join("");
     const html = `<div class="dp sp"><div class="dp-head"><span class="dp-title">${spec.title}</span><span class="dp-coins"></span></div>
       <div class="sp-head"></div><div class="dp-row">${tiles}</div><div class="dp-desc"></div></div>`;
     const cur = Math.max(0, spec.tiles.findIndex(t => t.id === spec.focus));
     const buttons = (spec.buttons || []).map(b => ({ label: typeof b.label === "function" ? b.label(spec.tiles[cur].id) : b.label, cls: b.cls || "", action: () => { if (C.open) { b.action(C.focusId); paint(); } } }));
-    buttons.push({ label: `Done ${glyph("back")}`, cls: "secondary", action: () => closeCard() });
+    buttons.push({ label: `Done ${glyph("back")}`, cls: "alt", action: () => closeCard() });      // (one primary per card: Done is the white one — ci/phoneui)
     document.body.classList.add("decor-picking");
-    C.card = H.showScreen(html, buttons, { onBack: () => closeCard(), focus: cur, cls: "decor-card shops-card" });
+    C.card = H.showScreen(html, buttons, { onBack: () => closeCard(), focus: cur, cls: "decor-card shops-card icons" });      // ("icons": the drawn set swaps the card's emoji — ci/phoneui)
     const btnEls = C.card.querySelectorAll(".menu .btn");
     (spec.buttons || []).forEach((b, i) => { if (btnEls[i]) btnEls[i].dataset.spbtn = b.id; });
     for (const b of C.card.querySelectorAll(".dp-opt")) b.addEventListener("click", () => press(b.dataset.opt, b));

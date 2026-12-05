@@ -422,7 +422,7 @@ function optsContentH() {
 }
 function capOpts() {
     if (!cur || !cur.options) return;
-    $opts.style.maxHeight = "";
+    $opts.style.maxHeight = ""; $opts.style.flexShrink = ""; el.style.maxHeight = "";
     const keep = $text.innerHTML;
     if (cur.typing) $text.innerHTML = lineHtml(cur.segs, cur.full.length);       // (measure with the whole line in)
     const H = window.innerHeight || 1, W = window.innerWidth || 1;
@@ -441,9 +441,20 @@ function capOpts() {
         $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
     } else if (over > 0) $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
     if (cur.typing) $text.innerHTML = keep;
+    // (a list only a few pixels too tall — the last row clipped by 3 px with no "more" cue reads as cut: the box takes
+    //  those pixels instead; ci/cardui2)
+    const extra = $opts.scrollHeight - $opts.clientHeight;
+    if (extra > 0 && extra <= 12) { $opts.style.maxHeight = ($opts.clientHeight + extra) + "px"; $opts.style.flexShrink = "0"; el.style.maxHeight = (el.offsetHeight + extra) + "px"; }
     moreFade();
 }
 window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+// (the box's own size can change after the cap was measured — the speaker's face arrives, the line steps its type down:
+//  measure again on the next frame; ci/cardui2)
+if (typeof ResizeObserver !== "undefined") {
+    let raf = 0, lastH = 0;
+    new ResizeObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const h = el.querySelector(".box").offsetHeight;
+        if (cur && cur.options && !cur.typing && Math.abs(h - lastH) > 1) { lastH = h; capOpts(); } }); }).observe(el.querySelector(".box"));
+}
 /** The "more below" fade on a scrolling list of choices (gone once she's scrolled to the end). */
 function moreFade() {
     const h = optsContentH(), more = h > $opts.clientHeight + 6 && $opts.scrollTop + $opts.clientHeight < h - 6;
