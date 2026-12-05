@@ -60,5 +60,17 @@
 6. Coins on town streets: flat gold pucks, big at foot level (the previous agent's #11).
 7. JFK's landside lot cars are the old far build `town_*_lod` up close (airport — the owner's other account; the change
    would be: draw `carshape.js` near builds within 20 m like `town/nearcars.js`).
-8. Still red on main, not from this work: `sweepcamera` "lakewood house … facing bubbe" (camera in a room wall),
+8. (coordinator, not done) The HIGHWAY chase camera sits inside a tree's canopy for ~100 frames at lap metre s≈4428 —
+   one flat dark-green screen (red-test agent's smoke-shots/flat-drive_the_lap-f7428.png; `qa7` checks the same for
+   Midwood on foot). The town's leaf near-lens fade (SEE_NEAR × leaf) is only for flagged town trees; the highway's leaf
+   look is `merge.js` (`seeThrough(m, { all: true })` → vSee 1, the plain near ring 1.3–2.6 m). Fix: give the highway leaf
+   look the wider ring too (vSee 3, or a `wide` option), and/or move trees whose canopy the chase path crosses back from
+   the road edge; then scan the lap + both towns for "one flat colour" frames with a script.
+9. (coordinator, not done) HERO kerb cars: next to Lulu the near build's 8-sided wheels + flat hubs and its body facets
+   still read low-poly beside facades' new buildings (3d/docs/qa/facades-after-homestreet-noon-2026-12-05.png,
+   facades-after-avem-foot-golden-2026-12-05.png). Wanted: for the ~6 nearest (≤ 12 m) 14–16-sided wheels + a hubcap
+   ring + dark tyre, smoother body, a slightly stronger window sky gradient. In `carshape.js` the wheel side count is
+   `N8 = 8` in `nearSoup` and the topology must stay the same for all four shapes — a second geometry (hero, wheels at 16)
+   as a second InstancedMesh capped at 6 (+1 draw, ≈ +6 × 250 tris) is the simplest; measure the town lines first.
+10. Still red on main, not from this work: `sweepcamera` "lakewood house … facing bubbe" (camera in a room wall),
    `whatsnew` (door-plaques note 159 chars + "newest first").
