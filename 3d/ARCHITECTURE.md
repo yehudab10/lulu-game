@@ -676,7 +676,13 @@ outdoors (the airport's arrival, a rest area's, a town's WELCOME / BACK ON THE H
 `route` any other `ctx.trip.label()` (a story leg, the Shabbos countdown, a party game): the label as the sign's text + a 2 px
 progress line inside it. A sign is LOUD (full) for a few seconds when it changes meaningfully (a new exit, 1 mi, ½ mi, the
 ramp; a new street; a new place) and QUIET (60 %) in between; past a ramp the next exit comes up quiet. The exits feature's
-old "next exit" chip is gone (the sign says it). `H.sign()` → `{ kind, text, quiet }`. Test `exitsign`. **The clear
+old "next exit" chip is gone (the sign says it). No emoji on the sign (golden rule 12): its pictograms — the exit
+arrow, the airport plane, the services' pump + fork and knife — are inline SVG (`hud.js › GLYPH`; `glyph: "plane" | "rest"`),
+anything that lands on it (a title card, a story label) has its emoji stripped (a ✈ card gets the plane, a 🅿️ card the blue
+services sign), destinations are mixed case like a real guide sign (`H.signCase`: "Brooklyn", "Rest Area"; JFK stays), the face is
+Overpass (OFL, vendored `3d/vendor/fonts/`, modelled on the highway-sign lettering). A new message flips the board over
+(`.swap`), a new distance rolls its digits (`.tick`), the ramp's arrow nudges. Its CSS is one block in `style3d.css`
+("THE ROAD SIGN"). `H.sign()` → `{ kind, text, quiet }`. Test `exitsign`. **The clear
 window** `H.clearWindow()` (screen fractions: upright x 0.26–0.74, y 0.36–0.68; on its side x 0.3–0.7, y 0.4–1) holds
 no persistent HUD, ever — Lulu's car and the road ahead; the ✋ prompt keeps its one place, bubbles and toasts are pop-ups.
 On its side `#touchExtra` (BAIL, 🚀…) is a column beside the stick, not a row under the car. Tests:

@@ -40,39 +40,71 @@ export function setBoost(frac, key) {
 //  • "route" a Story Trip leg / the Shabbos countdown / a party game: the label as the sign's text + a slim progress line
 // The DOM is touched only when what the sign SAYS changes (the distance is rounded to 0.1 mi), the progress line only
 // when its rounded % changes. A sign is LOUD for a few seconds when it changes meaningfully, then QUIET (dimmer).
-const SG = { key: "", kind: "", f: -1, loudT: 0, quiet: null, place: null, body: null, prog: null, text: "" };
+const SG = { key: "", kind: "", f: -1, loudT: 0, quiet: null, place: null, body: null, prog: null, text: "", dist: null, distEl: null };
 const SIGN_LOUD = { hw: 5, rest: 5, blade: 3.5, place: 4.5, route: 1e9 };
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const SEP = '<span class="xs-sep"> · </span>';
+// The sign's pictograms, DRAWN (golden rule 12: no emoji on a sign) — white on the sign's colour, like the real ones.
+const GLYPH = {
+    // the guide sign's exit arrow: a thick shaft + a solid head, up and to the right
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 19.6 15 9.8" stroke="currentColor" stroke-width="3.8" fill="none"/><path d="M19.6 4.4v11.4L8.2 4.4z" fill="currentColor"/></svg>',
+    // the airport symbol: a plane seen from above
+    plane: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6c.95 0 1.6.9 1.6 2v5.3l7.6 4.6v2.3l-7.6-2.4v4.8l2.2 1.6v1.8L12 20.6l-3.8 1v-1.8l2.2-1.6v-4.8l-7.6 2.4v-2.3l7.6-4.6V3.6c0-1.1.65-2 1.6-2z"/></svg>',
+    // services: a fuel pump + a fork and knife (the blue rest-area sign's symbols)
+    rest: '<svg viewBox="0 0 40 24" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M3 3.5h9.5v17H3zM5 5.6v5h5.5v-5z"/><path d="M12.5 8.5h2.2a1.6 1.6 0 0 1 1.6 1.6v6.6a.9.9 0 0 0 1.8 0V8.2l-2.2-2.4 1.2-1.1 2.6 2.8v9.2a2.9 2.9 0 0 1-5.8 0v-6.2h-1.4zM2 20h12v2H2z"/>'
+        + '<path d="M25 2.5h1.3v5.6h1V2.5h1.3v5.6h1V2.5h1.3v6.4a2.6 2.6 0 0 1-2 2.5v10.6h-2.6V11.4a2.6 2.6 0 0 1-2-2.5zM34.6 2.4c2.3.6 3.6 3.6 3.6 7.6v3h-1.6v8.5H34z"/></g></svg>',
+};
+// (anything that lands on the sign — a place's title card, a story leg's label — loses its emoji: the sign draws its own)
+const SIGN_EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F170}-\u{1F189}]\u{FE0F}?(\u{200D}[\p{Extended_Pictographic}]\u{FE0F}?)*|\u{FE0F}|\u{20E3}/gu;
+const noEmoji = t => String(t == null ? "" : t).replace(SIGN_EMOJI, "").replace(/\s{2,}/g, " ").replace(/(^|>)\s+/g, "$1").trim();
+/** Destinations in mixed case, like a real guide sign ("Brooklyn", "Rest Area"); short words (JFK) stay capitals. */
+export const signCase = t => String(t || "").replace(/[A-Za-z][A-Za-z']*/g, w => w.length > 3 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w);
+/** " · " between words: the sign face's space is narrow, so the dot gets its own margins. */
+const dots = h => h.replace(/\s*·\s*/g, '<span class="xs-dot"> · </span>');
 function signHtml(o) {
+    const g = o.glyph && GLYPH[o.glyph] ? `<span class="xs-g ${o.glyph}">${GLYPH[o.glyph]}</span>` : "";
     if (o.kind === "blade") return `<span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}`;
-    if (o.kind === "place" && o.html) return o.html;
+    if (o.html) return g + `<span class="xs-main">${dots(o.html)}</span>`;
+    if (o.kind === "route") return g + `<span class="xs-main"><span class="xs-name">${dots(esc(o.name))}</span></span>`;
     let h = "";
     if (o.tab) h += `<span class="xs-tab">${esc(o.tab)}</span>${SEP}`;
-    h += `<span class="xs-main"><span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}</span>`;
-    if (o.dist) h += SEP + `<span class="xs-dist">${esc(o.dist)}</span>`;
+    h += g + `<span class="xs-main"><span class="xs-name">${esc(o.name)}</span>${o.sub ? SEP + `<span class="xs-sub">${esc(o.sub)}</span>` : ""}</span>`;
+    if (o.near) h += SEP + `<span class="xs-arrow">${GLYPH.arrow}<span class="xs-t">↗</span></span>`;
+    else if (o.dist) h += SEP + `<span class="xs-dist">${esc(o.dist)}</span>`;
     return h;
 }
-/** Draw the sign. o = { kind: "hw"|"rest"|"blade"|"place"|"route", tab, name, sub, dist, near, loud (a milestone key:
- *  a change of it = loud again), frac (route: 0..1 progress line; null = none), html (place) }. dt = seconds. */
+/** Restart a one-shot CSS animation class (only on a real change — a few times a minute, never per frame). */
+function replay(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
+/** Draw the sign. o = { kind: "hw"|"rest"|"blade"|"place"|"route", tab, name, sub, dist, near, glyph ("plane" | "rest"),
+ *  loud (a milestone key: a change of it = loud again), quietNow, frac (route: 0..1 progress line; null = none), html (place) }.
+ *  dt = seconds. A change of what the sign SAYS flips the board over (like an overhead board's panel swapping); a new
+ *  distance only rolls its digits. */
 export function setSign(o, dt = 0) {
     const s = el.tripLabel;
     if (!s) return;
     if (!SG.body) { SG.body = s.querySelector(".xs-body"); SG.prog = s.querySelector(".xs-prog"); if (!SG.body || !SG.prog) return; }
     if (SG.place) {                     // a place's title card (banner(…, { sign: true })) holds the sign for its time
         SG.place.t -= dt;
-        if (SG.place.t > 0) o = { kind: "place", html: SG.place.html, loud: SG.place.id, frac: null };
+        if (SG.place.t > 0) o = { kind: SG.place.rest ? "rest" : "place", html: SG.place.html, glyph: SG.place.glyph, loud: "card" + SG.place.id, frac: null };
         else SG.place = null;
     }
-    const key = o.kind + "|" + (o.html || "") + "|" + (o.tab || "") + "|" + (o.name || "") + "|" + (o.sub || "") + "|" + (o.dist || "") + "|" + (o.near ? 1 : 0);
+    if (o.kind === "route") o = Object.assign({}, o, { name: noEmoji(o.name) });
+    const key = o.kind + "|" + (o.html || "") + "|" + (o.tab || "") + "|" + (o.name || "") + "|" + (o.sub || "") + "|" + (o.glyph || "") + "|" + (o.near ? 1 : 0) + "|" + (o.dist ? 1 : 0);
     if (key !== SG.key) {
-        SG.key = key;
+        const first = !SG.key;
+        SG.key = key; SG.dist = o.dist || null;
         SG.body.innerHTML = signHtml(o);
+        SG.distEl = SG.body.querySelector(".xs-dist");
         if (o.kind !== SG.kind) { s.className = "xsign " + o.kind; SG.kind = o.kind; }
         s.classList.toggle("near", !!o.near);
-        const t = SG.body.textContent;
-        if (t !== SG.text) { SG.text = t; s.setAttribute("aria-label", t); }
+        if (!first && o.kind !== "route") replay(s, "swap");
+    } else if ((o.dist || null) !== SG.dist && SG.distEl) {
+        SG.dist = o.dist || null;
+        SG.distEl.textContent = o.dist || "";
+        replay(SG.distEl, "tick");
     }
+    const t = SG.body.textContent;
+    if (t !== SG.text) { SG.text = t; s.setAttribute("aria-label", t); }
     // loud again when the milestone changes (a new exit, 1 mi, ½ mi, the ramp; a new street; a new place)
     const loudKey = o.kind + "|" + (o.loud != null ? o.loud : o.name);
     if (loudKey !== SG.loudK) { SG.loudK = loudKey; SG.loudT = o.quietNow ? 0 : (SIGN_LOUD[o.kind] || 5); }
@@ -89,7 +121,11 @@ export function setSign(o, dt = 0) {
 /** The old trip bar's call (a label + a fraction): a "route" sign — kept for anything that still calls it. */
 export function setTrip(frac, label) { setSign({ kind: "route", name: label, frac }); }
 /** A place's title card on the sign for `ms` (the airport, a rest area, a town's welcome) — see banner opts.sign. */
-export function placeSign(html, ms = 2600) { SG.place = { html, t: ms / 1000, id: (SG.place ? SG.place.id : 0) + 1 }; }
+export function placeSign(html, ms = 2600) {
+    const raw = String(html || "");
+    SG.place = { html: noEmoji(raw), t: ms / 1000, id: (SG.place ? SG.place.id : 0) + 1,
+        glyph: /\u2708/u.test(raw) ? "plane" : /\u{1F17F}/u.test(raw) ? "rest" : null, rest: /\u{1F17F}/u.test(raw) };
+}
 /** The sign is up (playing / walking outdoors, the HUD on, not folded into a phone's objective line). */
 function signShows() {
     const b = document.body.classList, top = el.tripLabel && el.tripLabel.closest(".hud-top");

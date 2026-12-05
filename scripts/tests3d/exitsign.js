@@ -19,7 +19,7 @@ module.exports = {
     const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 400)); } };
     const sign = () => t.L(`(() => { const e = document.getElementById("tripLabel"), top = e.closest(".hud-top"), r = e.getBoundingClientRect(), cs = getComputedStyle(e);
       return { text: e.textContent.trim(), cls: e.className, op: +cs.opacity, shown: !!e.offsetParent && cs.visibility !== "hidden", l: r.left, r: r.right, t: r.top, b: r.bottom, W: innerWidth,
-        bg: cs.backgroundColor, fits: e.scrollWidth <= e.clientWidth + 1 || e.querySelector(".xs-body").scrollWidth <= e.querySelector(".xs-body").clientWidth + 1 }; })()`);
+        bg: cs.backgroundColor, emoji: /\\p{Extended_Pictographic}/u.test(e.textContent.replace(/\\u2197/g, ""))      /* (the arrow is drawn; a hidden ↗ is its text) */, svg: e.querySelectorAll(".xs-body svg").length, fits: e.scrollWidth <= e.clientWidth + 1 || e.querySelector(".xs-body").scrollWidth <= e.querySelector(".xs-body").clientWidth + 1 }; })()`);
     const place = async (s, d = 1.75, v = 0) => {
       await g(`(() => { const p = ctx.world.highway.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d};
         ctx.car.vx = Math.sin(p.h) * ${v}; ctx.car.vz = Math.cos(p.h) * ${v}; ctx.car.vF = ${v}; ctx.G.invT = 5; ctx.world.prebuild(${s}); ctx.cam.snap && ctx.cam.snap(); return true; })()`);
@@ -42,7 +42,7 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.town.exits.length > 0`, "the towns' exits are planned", 30000)) return;
     const E = await g(`(() => { const e = ctx.town.exits.slice().sort((a, b) => a.s - b.s).find(e => e.s > ctx.car.s + 3200) || ctx.town.exits[0]; return { s: e.s, no: e.no, name: e.name, label: e.label || e.name }; })()`);
     // (the sign uses the name the green boards out there use — Midwood's exit says BROOKLYN — with the town small under it)
-    const SAYS = `EXIT ${E.no} · ${E.label.toUpperCase()}${E.label.toUpperCase() !== E.name.toUpperCase() ? " · " + E.name : ""}`;
+    const SAYS = await t.L(`import("./js/hud.js").then(H => { const E = ${JSON.stringify(E)}; return "EXIT " + E.no + " · " + H.signCase(E.label.toUpperCase()) + (E.label.toUpperCase() !== E.name.toUpperCase() ? " · " + E.name : ""); })`);
 
     t.check("the pink trip bar is gone: no .trip / #tripCar, one sign (#tripLabel.xsign) in the top band", await t.L(`!document.querySelector("#hud .trip, #tripCar, .trip-bar") && document.querySelectorAll("#hud .hud-top > *").length === 1 && !!document.querySelector("#tripLabel.xsign")`));
 
@@ -53,7 +53,8 @@ module.exports = {
         await place(E.s - 1.6 * 1609);
         const s = await sign();
         const want = new RegExp(`^${SAYS} · 1\\.[56] mi$`);
-        t.check(`${v}: the next exit on a green guide sign ("${s.text}")`, want.test(s.text) && /\bhw\b/.test(s.cls) && /rgb\(31, 110, 67\)/.test(s.bg) && s.shown, JSON.stringify(s));
+        t.check(`${v}: the next exit on a green guide sign ("${s.text}")`, want.test(s.text) && /\bhw\b/.test(s.cls) && /rgb\(20, 107, 58\)/.test(s.bg) && s.shown, JSON.stringify(s));
+        t.check(`${v}: no emoji on the sign (golden rule 12)`, !s.emoji, s.text);
         t.check(`${v}: the sign fits the screen + its text isn't cut off`, s.l >= 0 && s.r <= s.W && s.fits, JSON.stringify(s));
         const c = await clashes();
         t.check(`${v}: nothing sits on the sign (pills, ❚❚, 📱, the line, the chips, the speedo)`, c.length === 0, c.join(" | "));
@@ -86,7 +87,7 @@ module.exports = {
         await place(E.s - 1609);
         await place(E.s - 180);
         const s = await sign();
-        t.check(`${v}: at the ramp it changes like a real sign: ${SAYS} · ↗ ("${s.text}")`, s.text === SAYS + " · ↗" && /near/.test(s.cls) && !/quiet/.test(s.cls), s.text + " " + s.cls);
+        t.check(`${v}: at the ramp it changes like a real sign: ${SAYS} · ↗ ("${s.text}")`, s.text === SAYS + " · ↗" && s.svg === 1 && !s.emoji && /near/.test(s.cls) && !/quiet/.test(s.cls), JSON.stringify(s));
         const c = await clashes();
         t.check(`${v}: nothing sits on the ramp sign`, c.length === 0, c.join(" | "));
         await t.shot(`near-${v}`);
@@ -103,7 +104,8 @@ module.exports = {
       if (R == null) { t.check("(no rest area planned this run — skipped)", true); return; }
       await place(R - 900);
       const s = await sign();
-      t.check(`a rest area ahead is the blue services sign ("${s.text}")`, /REST AREA/.test(s.text) && /\brest\b/.test(s.cls) && /rgb\(29, 78, 146\)/.test(s.bg), JSON.stringify(s));
+      t.check(`a rest area ahead is the blue services sign ("${s.text}")`, /REST AREA/i.test(s.text) && /\brest\b/.test(s.cls) && s.svg === 1 && !s.emoji && /rgb\(27, 79, 156\)/.test(s.bg), JSON.stringify(s));
+      await t.shot("rest-portrait");
     });
 
     // ── a town: the street blade ──
@@ -115,7 +117,7 @@ module.exports = {
       // the WELCOME card lands on the sign (not a second card under it)
       await t.frames(6);
       const w = await sign();
-      t.check(`the town's welcome is the sign's own card ("${w.text.slice(0, 40)}"), no banner under it`, /\bplace\b/.test(w.cls) && /WELCOME|MIDWOOD|BROOKLYN/i.test(w.text) && await t.L(`document.getElementById("banner").classList.contains("hidden") || !/WELCOME/i.test(document.getElementById("banner").textContent)`), w.text + " " + w.cls);
+      t.check(`the town's welcome is the sign's own card ("${w.text.slice(0, 40)}"), no banner under it`, /\bplace\b/.test(w.cls) && !w.emoji && /WELCOME|MIDWOOD|BROOKLYN/i.test(w.text) && await t.L(`document.getElementById("banner").classList.contains("hidden") || !/WELCOME/i.test(document.getElementById("banner").textContent)`), w.text + " " + w.cls);
       await t.frames(30 * 4);
       for (const [v, wd, h] of VIEWS) {
         await t.page.setViewportSize({ width: wd, height: h });
@@ -144,7 +146,7 @@ module.exports = {
       const A = await g(`ctx.airport.planned`);
       await place(A.s - 1.2 * 1609);
       const s0 = await sign();
-      t.check(`JFK ahead: EXIT ${A.no} · JFK on the guide sign ("${s0.text}")`, new RegExp(`EXIT ${A.no} · JFK`).test(s0.text), s0.text);
+      t.check(`JFK ahead: EXIT ${A.no} · JFK + the drawn plane on the guide sign ("${s0.text}")`, new RegExp(`EXIT ${A.no} · JFK`).test(s0.text) && s0.svg === 1 && !s0.emoji, s0.text);
       await place(A.s - 250);
       await g(`ctx.airport.debug.buildNow()`);
       if (!await t.until(`!!__lulu3d.ctx.airport.at(0, 200)`, "the landside built", 90000)) return;
@@ -152,7 +154,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.ctx.airport.inside`, "on the landside", 20000)) return;
       await t.frames(6);
       const c1 = await sign();
-      t.check(`arriving: "✈ JFK International · Terminal 4½" is the sign's own card ("${c1.text.slice(0, 50)}"), no banner`, /\bplace\b/.test(c1.cls) && /JFK/i.test(c1.text) && await t.L(`document.getElementById("banner").classList.contains("hidden") || !/JFK/.test(document.getElementById("banner").textContent)`), c1.text + " " + c1.cls);
+      t.check(`arriving: "✈ JFK International · Terminal 4½" is the sign's own card ("${c1.text.slice(0, 50)}"), no banner`, /\bplace\b/.test(c1.cls) && /JFK/i.test(c1.text) && !c1.emoji && c1.svg === 1 && await t.L(`document.getElementById("banner").classList.contains("hidden") || !/JFK/.test(document.getElementById("banner").textContent)`), c1.text + " " + c1.cls);
       for (const [v, w, h] of VIEWS) {
         await t.page.setViewportSize({ width: w, height: h });
         await t.frames(10);      // (hud.js › fitHud re-lays out the top band every 0.2 s of game time: 6 frames after a rotation)
@@ -165,7 +167,7 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 844 });
       await t.frames(30 * 4);
       const s = await sign();
-      t.check(`while she's there: ✈ JFK INTERNATIONAL · TERMINAL 4½, green ("${s.text}")`, /JFK INTERNATIONAL/.test(s.text) && /\bplace\b/.test(s.cls), s.text + " " + s.cls);
+      t.check(`while she's there: JFK International · Terminal 4½ + the drawn plane, green ("${s.text}")`, /JFK International/.test(s.text) && s.svg === 1 && !s.emoji && /\bplace\b/.test(s.cls), s.text + " " + s.cls);
     });
   },
 };
