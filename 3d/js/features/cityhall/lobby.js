@@ -13,6 +13,7 @@ import { defineInterior, pick, pool } from "../interiors/engine.js";
 import { rooms, signTexture, D } from "./rooms.js";
 import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
 import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
+import { dressHall } from "./hall-set.js";
 
 /** Other modules (stages 2–3) add what a window can DO: addWindowHook(id, async (rt, who, clerkName) → true when handled,
  *  prio) — higher prio is asked first; the first that handles it wins, else the clerk's small talk. */
@@ -153,6 +154,8 @@ function build(rt) {
 
     for (const f of LOBBY_BUILDERS) { try { f(rt, B, { town, LB, MO, WN, bz }); } catch (e) { console.error("[cityhall] builder", e); } }
     B.bake();       // (every plain box above → one mesh)
+    // 🏛️ set-dressed (ci/roomdress): marble, brass grilles, a rope line, pilasters, past mayors — hall-set.js
+    try { dressHall(rt, { town, LB, WN, cz }); } catch (e) { console.error("[cityhall] dress", e); }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
