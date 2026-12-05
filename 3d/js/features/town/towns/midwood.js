@@ -230,8 +230,9 @@ export default {
     speedLimitMph: 25, speedingMph: 46,
     // parked cars: car-service sedans and minivans of every colour (Brooklyn isn't all silver)
     parked: [
-        { key: "town_mw_sedan_lod", w: 5, paints: ["#1C1C1E", "#2B2D31", "#20232A", "#F5F5F5", "#B0BEC5", "#7B1F1F", "#1E3A5F"] },
-        { key: "town_minivan_lod", w: 4, paints: ["#C3C8CE", "#1C1C1E", "#5D6D7E", "#F5F5F5", "#7B1F1F", "#B9BEC4"] },
+        // (ci/worldlook: the car-service blacks lifted a touch — matte #1C1C1E read as a hole in the picture, not a black car)
+        { key: "town_mw_sedan_lod", w: 5, paints: ["#26282D", "#33363C", "#2B2F36", "#F5F5F5", "#B0BEC5", "#7B1F1F", "#1E3A5F"] },
+        { key: "town_minivan_lod", w: 4, paints: ["#C3C8CE", "#2B2E33", "#5D6D7E", "#F5F5F5", "#7B1F1F", "#B9BEC4"] },
     ],
     parkRate: 0.88,                                                 // there is no parking: nearly every spot is taken
 
@@ -254,7 +255,7 @@ export default {
     models: [
         "town_mw_house", "town_mw_rowhouse", "town_mw_apts", "town_mw_store", "town_mw_bakery", "town_pizza", "town_mw_carbase", "town_mw_shul",
         "town_yeshiva", "town_mw_library", "town_mw_hall", "town_mw_station", "town_mw_train", "town_mw_bench", "town_mw_pigeon", "town_mw_barricade",
-        "town_mw_sedan_lod", "town_mw_sweeper", "town_minivan", "town_minivan_lod", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard",
+        "town_mw_sedan_lod", "town_mw_sedan_near", "town_mw_sweeper", "town_minivan", "town_minivan_lod", "town_minivan_near", "town_lamp", "town_stop", "town_chair", "town_welcome", "town_billboard",
         "foot_bus", "treeRound", "treePine", "sedan", "cop", "town_ebike",
         "town_mw_driver", "town_mw_bubby", "town_brooklyn", "town_local", "town_mom", "town_agent", "npcMan", "npcWoman", "npcKid",
     ],

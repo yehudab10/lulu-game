@@ -11,6 +11,7 @@ import { shared, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick, rand, GOLD, force } from "./engine.js";
 import { canvasPlane, drawLines, roundRect, sfx, tone } from "./fx.js";
+import { dressPrecinct } from "./police-set.js";
 
 const DESK = pool([
     "Officer Pomerantz, how can I— oh, it's you.",
@@ -290,6 +291,8 @@ export default defineInterior({
         set.hemi.color.set("#e6f0ff"); set.hemi.intensity = 1.35;
         set.sun.color.set("#f4f8ff"); set.sun.intensity = 1.2;
         d.tubes = [0, 1].map(k => rt.pointLight("tube" + k, "#eef6ff", 7, 10));
+        // 🏛️ the precinct set-dressed (ci/roomdress): counters, desks, cabinets, the flag, windows, lights — police-set.js
+        try { dressPrecinct(rt); } catch (e) { console.error("[police] dress", e); }
         d.alarmLight = rt.pointLight("alarm", "#ff1744", 0, 10);
         d.tubeMats = [];
         rt.root.traverse(o => { if (o.isMesh && /^NeonTube/.test(o.material.name) && !d.tubeMats.includes(o.material)) d.tubeMats.push(o.material); });
@@ -297,6 +300,9 @@ export default defineInterior({
         d.flick = 1; d.flickT = 0;
         d.fan = rt.node("FanBlades");
         d.bars = rt.node("CellBars");
+        // (the mover sits at its pivot — the middle of the cell's front: the rattle shakes it about THAT, not x = 0, which
+        //  stood the bars in the middle of the room, 4 m left of the open cell; ci/roomdress)
+        d.barsX = d.bars ? d.bars.position.x : 0;
         d.phone = rt.node("Phone");
         d.phoneT = 0;
 
@@ -391,7 +397,7 @@ export default defineInterior({
             o.position.x = px;
         } else if (perp) { perp.pose.walk = 0; perp.p.face(rt.lulu.obj.position.x, rt.lulu.obj.position.z, dt, 5); }
         if (d.rattle > 0) d.rattle -= dt;
-        if (d.bars) d.bars.position.x = d.rattle > 0 ? Math.sin(t * 50) * 0.015 : 0;
+        if (d.bars) d.bars.position.x = d.barsX + (d.rattle > 0 ? Math.sin(t * 50) * 0.015 : 0);
         // the rotary phone rings
         if (d.phoneT > 0) {
             d.phoneT -= dt;
