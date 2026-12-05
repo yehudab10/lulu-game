@@ -97,3 +97,19 @@ Dropped from the list: #6 (craps) — the two bubbles are the 0.15 s cross-fade 
   roulette result lights stronger (the number's own cell solid gold).
 Pictures: `3d/docs/qa/artpass2-{before,after}-{hotel-08-room-in-up, hotel-13-pool-deck-up, hustle-01-log-up,
 hustle-08-cab-ride-side, party-01-lobby-side, casinorl-02-roulette-result-up}-2026-12-05.jpg`.
+
+**Landing 3**: the arrest's camera (`law/arrest.js`, law's own scene camera) aims between Lulu and the officer and steps
+back on a narrow screen until both fit (he was an arm at the edge upright); the BOOKED card (`law/ui.js` CSS) docks narrow on
+the right sideways (≤ 40 % of the width, compact sheet + buttons) and ≤ 50 % of the height upright — the cell stays in view.
+Pictures: `artpass2-after-law-11-arrest-cuffs-up`, `artpass2-{before,after}-law-14-cell-{up,side}-2026-12-05.jpg`.
+
+## What's left (ranked)
+1. Roulette: a glow on the wheel's winning pocket + her chip stack sliding to her on a win (the layout lights already).
+2. Casino slot reels: the blank stop is a grey bar (reads as missing art) — draw a proper blank / a small logo.
+3. 👯 Friends (E) not pictured with two players (the party lobby was): stage two pages (`friendsworld.js`) and judge the
+   other player next to her.
+4. The ER's title is still two stacked pills ("THE ER" + its sub) — `cameos/common.js` caption.
+5. Hotel lobby upright: the room's name plaque sits over the split-flap board for its first seconds (interiors engine).
+6. The hotel room rug's stars read large on an upright phone (atlas cell, `hotel/room.js` › roomSkin).
+Reported elsewhere: see-through Lulu upright in rooms (camfix), the courthouse metal-detector slab (a room agent), the JFK
+DISPATCH toast (airport, report only).
