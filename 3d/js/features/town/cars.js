@@ -139,7 +139,24 @@ function gapAhead(c, T, st) {
     const px = onFoot ? onFoot.x : car.pos.x, pz = onFoot ? onFoot.z : car.pos.z;
     const dx = px - c.x, dz = pz - c.z, f = dx * Math.sin(c.h) + dz * Math.cos(c.h), lat = Math.abs(-dx * Math.cos(c.h) + dz * Math.sin(c.h));
     if (f > 0 && f < 30 && lat < (onFoot ? 1.8 : 2.3)) gap = Math.min(gap, f - (onFoot ? 2.5 : 0));
+    // …and the other players drawn on THIS screen (a friend, a stranger online) standing or lying in the lane: a driver
+    // brakes for them as for her (their own screen bumps them; this one just never drives through their figure)
+    for (const w of otherWalkers()) {
+        const ox = w.x - c.x, oz = w.z - c.z, of = ox * Math.sin(c.h) + oz * Math.cos(c.h), ol = Math.abs(-ox * Math.cos(c.h) + oz * Math.sin(c.h));
+        if (of > 0 && of < 30 && ol < 1.8) gap = Math.min(gap, of - 2.5);
+    }
     return gap;
+}
+/** Other players on foot drawn on this screen (party friends + strangers online), once a frame: [{ x, z }]. */
+const OW = { f: -1, list: [] };
+export function otherWalkers() {
+    if (OW.f === ctx.frames) return OW.list;
+    OW.f = ctx.frames; OW.list.length = 0;
+    try {
+        if (ctx.party && ctx.party.friendMovers) for (const p of ctx.party.friendMovers([])) if (p.foot) OW.list.push(p);
+        if (ctx.mp && ctx.mp.drawnPeers) for (const p of ctx.mp.drawnPeers([])) if (p.foot) OW.list.push(p);
+    } catch (e) { /* (no multiplayer) */ }
+    return OW.list;
 }
 
 /** Lulu on foot: a driver who stopped for her (she stepped out in front) waits a couple of seconds after she
@@ -167,6 +184,11 @@ function boxBusy(node, self) {
         const T = o.data && o.data.town;
         if (T && T.mode === "turn" && T.turn.node === node) return true;
         if (!T && Math.hypot(o.x - nx, o.z - nz) < r) return true;
+        // (a loop car — the city bus on its clock, a world-loop van — never stops for the box: one heading in counts too)
+        if (!T && o.data && o.data.loop && o.speed > 0.5) {
+            const dx = nx - o.x, dz = nz - o.z, dd = Math.hypot(dx, dz);
+            if (dd < r + 14 && (dx * Math.sin(o.h) + dz * Math.cos(o.h)) / (dd || 1) > 0.5) return true;
+        }
         // a side street waits for the priority road's traffic coming up to the crossing
         if (side && T && T.mode === "drive" && o.speed > 2 && T.node === node && PL.STREETS[T.street].priority) {
             const ost = PL.STREETS[T.street], gap = (nodeAlong(ost, node) - (o.s - ost.base)) * T.dir;

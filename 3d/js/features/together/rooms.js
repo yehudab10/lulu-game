@@ -19,7 +19,7 @@ import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { current } from "../interiors/engine.js";
+import { current, setShareInst } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { EMOTES } from "../party/emotes.js";
 import { personKey } from "../party/remote.js";
@@ -44,7 +44,10 @@ export const SHARED = {
     terminal: () => "jfk",                                      // ✈️ the JFK terminal (features/airport): one hall
     clothesShop: () => (ctx.clothes && ctx.clothes.shopNow ? ctx.clothes.shopNow() : null),   // 👗 features/clothes: one per town (+ JFK's luxury house)
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
+    casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
 };
+// (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)
+setShareInst(id => { const f = SHARED[id]; if (!f) return null; try { const v = f(); return v == null ? null : String(v); } catch (e) { return null; } });
 /** …and the ones that stay personal for now (with why) — ARCHITECTURE › the party parity table. */
 export const NOT_SHARED = {
     luluHome: "Ima's house is family only (roadmap 23, ci/moveout): everyone has her own copy, friends get a refusal at the door",
@@ -272,6 +275,32 @@ export function friendIn(id, inst) {
     }
     return null;
 }
+// ── 🌍 ONE ROOM FOR EVERYONE (ci/sharedrooms): what one player does to a person in a public room, the others in it see ──
+// She talks to / is served by someone (the engine's interiors:served, a hotspot with a person): ONE room event ("rx": room,
+// instance, who) — ≤ 1 every 2 s. Everyone else in the same room sees that person turn to her (the nearest player drawn to
+// them) and talk for a few seconds, with a "💬". The dialogue, the choice and the coins stay hers.
+const RX = { sentAt: 0, sent: 0, got: 0 };
+on("interiors:served", ({ rt, who } = {}) => {
+    const R = roomNow();
+    if (!R || R.rt !== rt || R.id === "home" || !who || !ctx.mp || !ctx.mp.event || !ctx.mp.connected) return;
+    const t = performance.now();
+    if (t - RX.sentAt < 2000) return;
+    RX.sentAt = t; RX.sent++;
+    try { ctx.mp.event("rx", { r: R.id, i: R.inst, w: String(who).slice(0, 24) }); } catch (e) { console.error("[together] rx", e); }
+});
+on("mp:event", e => {
+    if (!e || e.k !== "rx" || e.late || !e.d) return;
+    const R = roomNow();
+    if (!R || R.id === "home" || e.d.r !== R.id || String(e.d.i || "") !== R.inst || typeof e.d.w !== "string") return;
+    const q = R.rt.byId && R.rt.byId[e.d.w];
+    if (!q || q.rxT > 1) return;
+    // (who did it: the player drawn nearest that person — she walked up to them)
+    let at = null, bd = 9;
+    for (const m of M.mates.values()) { const o = m.person && m.person.obj; if (!o || !o.visible) continue; const d = Math.hypot(o.position.x - q.p.obj.position.x, o.position.z - q.p.obj.position.z); if (d < bd) { bd = d; at = o; } }
+    q.rxT = 3; q.rxAt = at; RX.got++;
+    if (R.rt.bubble) R.rt.bubble("💬", q.p.obj, 1.6);
+});
+export const rxDebug = RX;
 /** My own emote inside a shared room (party/emotes.js asks): her phrase bubble · her pose on top of the room's. */
 export function roomSay(text) { const R = myRoom(); if (R && R.rt.bubbles) R.rt.bubbles.say(text, R.rt.lulu.obj, 2.4); }
 export function roomPose(E, t) {

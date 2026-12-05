@@ -255,6 +255,40 @@ function hiss(sr) {
     return norm(b.subarray(0, n - x).slice(), 0.6);
 }
 
+// ── 🌙 night (ci/nightlife) ──────────────────────────────────────────────
+/** A far-off train horn: a soft two-note chord, long, low-passed by the distance (a Doppler-free fall at the end). */
+function trainHorn(sr) {
+    const b = mk(sr, 3.2);
+    for (const [t0, dur] of [[0, 1.1], [1.35, 1.6]]) {
+        const d = mk(sr, dur);
+        for (let i = 0; i < d.length; i++) {
+            const u = i / d.length, t = i / sr, env = Math.min(1, u * 12) * Math.min(1, (1 - u) * 5);
+            let v = 0; for (const f of [277, 349, 415]) v += Math.sin(TAU * f * (1 - u * 0.01) * t) + Math.sin(TAU * f * 2 * t) * 0.25;
+            d[i] = v * env;
+        }
+        mix(b, d, Math.floor(sr * t0));
+    }
+    lp(b, sr, 900);
+    return edges(norm(b, 0.6), sr, 20);
+}
+/** A trash can rattling: a hollow plastic thud or two + the lid's clatter. */
+function rattle(sr) {
+    const b = mk(sr, 0.7);
+    for (const t0 of [0, 0.14, 0.3, 0.38]) {
+        const d = mk(sr, 0.16);
+        for (let i = 0; i < d.length; i++) { const t = i / sr; d[i] = (Math.sin(TAU * 130 * t) * 0.8 + N() * 0.6) * Math.exp(-t / 0.035); }
+        mix(b, d, Math.floor(sr * t0), t0 > 0.25 ? 0.6 : 1);
+    }
+    bp(b, sr, 90, 2600);
+    return edges(norm(b, 0.75), sr);
+}
+/** A porch light's switch: one small click. */
+function click(sr) {
+    const b = mk(sr, 0.05);
+    for (let i = 0; i < b.length; i++) { const t = i / sr; b[i] = N() * Math.exp(-t / 0.003) + Math.sin(TAU * 2200 * t) * Math.exp(-t / 0.006) * 0.5; }
+    return edges(norm(b, 0.6), sr, 0.5);
+}
+
 // ── register (kinds are built lazily by spatial on the first unlock) ─────
 const STEP = { ref: 2, max: 22, prio: 1, doppler: 0, lift: 0.05 };
 const AMB = { ref: 6, max: 70, prio: 1, doppler: 0 };
@@ -284,6 +318,9 @@ const KINDS = {
     lifeCoo: Object.assign({ gen: coo, gain: 0.2, lift: 0.3 }, AMB, { ref: 3, max: 30 }),
     lifeAlarm: { gen: alarmTail, ref: 8, max: 90, gain: 0.3, prio: 2, doppler: 0, lift: 0.8 },
     lifeHiss: { gen: hiss, loop: true, ref: 2.5, max: 22, gain: 0.12, prio: 1, doppler: 0, lift: 0.3 },
+    lifeTrain: { gen: trainHorn, ref: 30, max: 260, gain: 0.22, prio: 1, doppler: 0, lift: 4 },
+    lifeRattle: { gen: rattle, ref: 3, max: 40, gain: 0.35, prio: 1, doppler: 0, lift: 0.8 },
+    lifeClick: { gen: click, ref: 2, max: 20, gain: 0.25, prio: 1, doppler: 0, lift: 2.4 },
 };
 for (const k in KINDS) spatial.define(k, KINDS[k]);
 export const SOUND_KINDS = Object.keys(KINDS);

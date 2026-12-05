@@ -255,7 +255,13 @@ export default defineInterior({
         for (const m of d.panelMats) m.emissiveIntensity = m.userData.base * k;
         for (const l of d.panels) l.intensity = 7 * k;
         if (d.bellFlash > 0) d.bellFlash -= dt;
-        if (d.wave > 0) { d.wave -= dt; if (Math.random() < dt * 6 && d.runners.length < 6) spawnRunner(rt); }
+        if (d.wave > 0) {
+            d.wave -= dt;
+            // (🌍 shared room: the bell's rush of kids on the world clock's beat — the same kids on every screen)
+            const wb = rt.beat("wave", 0.17);
+            if (wb != null) { if (wb !== d.waveB) { d.waveB = wb; if (d.runners.length < 6) rt.seeded("wave" + wb, () => spawnRunner(rt)); } }
+            else if (Math.random() < dt * 6 && d.runners.length < 6) spawnRunner(rt);
+        }
         // runners
         for (let i = d.runners.length - 1; i >= 0; i--) {
             const r = d.runners[i], o = r.rec.p.obj;

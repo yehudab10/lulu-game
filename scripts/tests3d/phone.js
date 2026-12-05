@@ -133,6 +133,9 @@ module.exports = {
     await t.tap(1); await t.tap(1);
     t.check("○ ○ closes the phone", !(await isOpen()));
     // tapping the bubble opens that thread
+    // (a card up takes the next text as "2 new", and a card waits for the road's shared speech turn — ci/calmphone: start clear)
+    const clearCards = () => t.L(`(document.querySelectorAll("#slot-left .jtext").forEach(e => e.remove()), __lulu3d.ctx.banter && __lulu3d.ctx.banter.resetThrottle(), true)`);
+    await clearCards();
     await g(`ctx.phone.text({ from: "Bubbe", msg: "Call your Bubbe.", need: true })`);
     await t.frames(2);
     await t.L(`[...document.querySelectorAll("#slot-left .jtext")].pop().click()`);
@@ -140,7 +143,42 @@ module.exports = {
     t.check("tapping a text bubble opens its thread", await isOpen() && await t.L(`/Call your Bubbe/.test(document.querySelector(".lp-chat").textContent)`));
     await clickSel("#lpBackBtn"); await clickSel("#lpBackBtn"); await clickSel("#lpBackBtn");
     t.check("the ‹ Back button walks back out and closes", !(await isOpen()));
+
     t.check("the inbox is in the 3D save (kept to the last 50)", await t.L(`import("./js/core/save.js").then(m => m.save3d.f.phone.msgs.length)`) === 4);
+
+    // ── 📵 texts inside the calm budget (ci/calmphone) ── (a moment after the last press: a press of hers lets a line through)
+    await t.frames(45);
+    const cards = () => t.L(`[...document.querySelectorAll("#slot-left .jtext")].filter(e => !/jphOut/.test(e.style.animation || "")).map(e => e.textContent)`);
+    await clearCards();
+    await g(`ctx.phone.text({ from: "Ima", msg: "Bring milk.", need: true })`);
+    await g(`ctx.phone.text({ from: "Fayge", msg: "Chani says hi.", need: true })`);
+    await g(`ctx.phone.text({ from: "Heshy", thread: "mishpacha", msg: "who took my charger", need: true })`);
+    await t.frames(2);
+    let cs = await cards();
+    t.check(`three texts at once → ONE card that says 3 new (${JSON.stringify(cs)})`, cs.length === 1 && /3 new messages/.test(cs[0]));
+    await t.shot("text-batched");
+    await clearCards();
+    await g(`ctx.banter.say("custom") || ctx.banter.say("Testing, testing.")`);
+    const her = await g(`!!ctx.banter.line`);
+    await g(`ctx.phone.text({ from: "Ima", msg: "Where are you?", need: true })`);
+    await t.frames(2);
+    cs = await cards();
+    t.check(`a text never pops over Lulu's own line (her line up: ${her}; cards ${JSON.stringify(cs)})`, !her || cs.length === 0);
+    await clearCards();
+    await g(`(() => { const H = ctx.calm; return H && H.ambient({ text: "someone else talks", who: { x: 1 } }); })()`);
+    const u0 = await g(`ctx.phone.inbox.unread()`);
+    await g(`ctx.phone.text({ from: "Ima", msg: "Call me back.", need: true })`);
+    await t.frames(2);
+    cs = await cards();
+    t.check(`while someone else has the turn: no card, the text waits in Messages (${JSON.stringify(cs)}; unread ${u0} → ${await g(`ctx.phone.inbox.unread()`)})`, cs.length === 0 && await g(`ctx.phone.inbox.unread()`) === u0 + 1);
+    const long = "Mamele, I was at the makolet and they had the good rugelach, the chocolate ones, so I bought two boxes and one is for you.";
+    await clearCards();
+    await g(`ctx.phone.text({ from: "Ima", msg: ${JSON.stringify(long)}, need: true, dur: 8 })`);
+    await t.frames(2);
+    cs = await cards();
+    t.check(`a long text's card is clipped (the whole one is in Messages): ${JSON.stringify(cs)}`, cs.length === 1 && cs[0].length < long.length && /…$/.test(cs[0]));
+    await t.shot("text-clipped");
+    await clearCards();
     await g(`(() => { for (let i = 0; i < 60; i++) ctx.phone.inbox.post({ from: "Spam" + (i % 3), msg: "#" + i, read: true, need: true }); return true; })()`);
     t.check("…capped at 50", await g(`ctx.phone.inbox.msgs.length`) === 50);
     await g(`ctx.phone.inbox.clear()`);

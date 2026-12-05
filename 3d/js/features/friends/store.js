@@ -13,6 +13,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { randStr, B64_RE } from "./crypto.js";
 import { CURATED_NAMES } from "../multiplayer/net.js";
 import { player, tagOf as tagOfId, ID_RE } from "../../core/player.js";
+import { tagged } from "../accounts/badges.js";          // (🏅 a badge beside a friend's USERNAME — it came from the server)
 
 export const CAP = 30, BLOCK_CAP = 50;
 export const FID_RE = ID_RE, BELL_RE = /^[A-Z0-9]{11}$/;
@@ -83,6 +84,6 @@ export function setHidden(v) { const was = !!S.hidden; S.hidden = !!v; saveSoon(
 
 /** "Kugel Kid #37" — 12 curated names are shared by many players, so the list adds a stable little number. */
 export const tagOf = tagOfId;              // (the same "#37" as ctx.player.label())
-export const labelOf = f => (f.u && /^[A-Za-z][A-Za-z0-9_]{2,15}$/.test(f.u) ? f.u : `${f.n} #${tagOf(f.f)}`);   // (ci/accounts: their username first)
+export const labelOf = f => (f.u && /^[A-Za-z][A-Za-z0-9_]{2,15}$/.test(f.u) ? tagged(f.u) : `${f.n} #${tagOf(f.f)}`);   // (ci/accounts: their username first)
 /** Can we reach them at a doorbell yet? (a friendship made on the server waits for their sealed card) */
 export const ready = f => !!(f && f.s && f.b && BELL_RE.test(f.b));
