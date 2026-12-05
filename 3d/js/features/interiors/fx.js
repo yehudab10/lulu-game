@@ -352,7 +352,11 @@ export class Bubbles {
         if (z <= 0.3) return;
         const hh = z * tn, hw = hh * cam.aspect;
         const cx = (rx * SC.x + ry * SC.y + rz * SC.z) / hw, cy = (rx * UP.x + ry * UP.y + rz * UP.z) / hh;
-        const halfW = (b.sp.scale.x * (b.fill || 1) / 2) / hw, halfH = (b.sp.scale.y / 2) / hh;
+        let halfW = (b.sp.scale.x * (b.fill || 1) / 2) / hw, halfH = (b.sp.scale.y / 2) / hh;
+        // (ci/artpass: little room between the speaker's head and the HUD above him — the pizza man under the coin pill, the
+        //  desk cop under the objective chip: the bubble gets SMALLER to fit that gap, on top of his head, instead of sliding
+        //  away (a wrong tail) or down onto him. b.shrink is re-aimed with the rest, applied every frame.)
+        if (b.shrink && b.shrink < 1) { b.sp.scale.multiplyScalar(b.shrink); halfW *= b.shrink; halfH *= b.shrink; }
         b.rect = null;
         b.reT = (b.reT || 0) - dt;
         if (b.reT <= 0) {
@@ -363,19 +367,35 @@ export class Bubbles {
             // else's face, then a sign — a sign LOSES to a bubble that stays by its speaker (the coordinator's rule)
             // (ci/artpass: and never on its OWN speaker — head + shoulders — or he hides behind his own words: weight 20)
             const mine = ob.heads.filter(h => owner(h.o)).map(h => ({ x0: h.x0 - (h.x1 - h.x0) * 0.4, x1: h.x1 + (h.x1 - h.x0) * 0.4, y0: h.y0 - (h.y1 - h.y0) * 0.9, y1: h.y1 - (h.y1 - h.y0) * 0.25 }));
+            // the head's top on screen + the ceiling above it (the HUD over him, else the screen's top)
+            const head = ob.heads.find(h => owner(h.o));
+            const mx0 = Math.min(halfW * 0.5, 0.5 / hw);
+            let base = 0, baseX = 0;
+            if (head) {
+                const top = head.y1, full = halfH / (b.shrink || 1), fullW = halfW / (b.shrink || 1);
+                // the ceiling over him for a bubble at dx (the HUD over it, else the screen's top) — pick the dx (≤ 0.5 m) with the most room
+                const ceilAt = dx => { let c = 0.97; for (const r of hudCorners()) if (r.x1 > cx + dx - fullW && r.x0 < cx + dx + fullW && r.y0 > top - 0.02) c = Math.min(c, r.y0); return c; };
+                let ceil = -9;
+                for (const dx of [0, mx0, -mx0]) { const c = ceilAt(dx); if (c > ceil + 0.01) { ceil = c; baseX = dx; } }
+                const room = ceil - top - 0.015;
+                const k = room > 0 && room < 2 * full ? Math.max(0.8, room / (2 * full)) : 1;
+                if (Math.abs(k - (b.shrink || 1)) > 0.03) { b.sp.scale.multiplyScalar(k / (b.shrink || 1)); halfW *= k / (b.shrink || 1); halfH *= k / (b.shrink || 1); b.shrink = k; }
+                // (its tail on the top of his head: never lower than that, never above the ceiling)
+                if (cy - halfH < top) base = Math.min(top + halfH - cy, Math.max(0, ceil - halfH - cy));
+            }
             const groups = [[hudCorners(), 30], [mine, 8], [ob.heads.filter(h => !owner(h.o)), 3], [ob.signs, 1]];
             const olds = []; for (let k = 0; k < i; k++) { const q = this.list[k]; if (q.rect && q !== b && q.at !== own) olds.push(q.rect); }
             groups.push([olds, 6]);
             const cost = (ax, ay) => { let c = 0; for (const [boxes, w] of groups) for (const r of boxes) { const ox = Math.min(ax + halfW, r.x1) - Math.max(ax - halfW, r.x0), oy = Math.min(ay + halfH, r.y1) - Math.max(ay - halfH, r.y0); if (ox > 0 && oy > 0) c += w * ox * oy / (4 * halfW * halfH) + (w >= 30 ? 50 : 0); } return c; };      // (any HUD overlap at all: out)
             // stays BY its speaker: sideways ≤ 0.5 m (its tail still on them), up ≤ one bubble height, down a little
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
-            let best = { dx: 0, dy: 0, cost: cost(cx, cy) };
+            let best = { dx: baseX, dy: base, cost: cost(cx + baseX, cy + base) };
             if (best.cost > 0.05) {
                 // (beside him when there's no room above: a full bubble-width over, the tail still at his shoulder)
                 const side = mine.length ? (halfW + (mine[0].x1 - mine[0].x0) / 2) / Math.max(1e-6, mx) : 0;
                 const fxs = side ? [0, -0.5, 0.5, -1, 1, -side, side] : [0, -0.5, 0.5, -1, 1];
                 for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of fxs) {
-                    const dx = fx * mx, dy = fy * halfH * 2, ax = cx + dx, ay = cy + dy;
+                    const dx = baseX + fx * mx, dy = base + fy * halfH * 2, ax = cx + dx, ay = cy + dy;
                     if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) continue;
                     const c = cost(ax, ay) + Math.min(1, Math.abs(fx)) * 0.25 + (Math.abs(fx) > 1 ? 2 : 0) + Math.abs(fy) * 0.3;
                     if (c < best.cost) best = { dx, dy, cost: c };
