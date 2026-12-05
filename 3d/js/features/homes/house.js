@@ -1025,12 +1025,26 @@ function route(rt, r, x, z) {
     if (Math.abs(o.position.z - 0.6) > 0.45 || Math.abs(o.position.x - bx) > 0.75) return { x: bx - dir * 0.55, z: 0.6 };
     return { x: bx + dir * 0.9, z: 0.6 };
 }
+/** Somewhere to wander to — never parked on a thing she can use (a roaming Zeidy stood on the bookcase's ✋ and,
+ *  from every side, the prompt was him, not the book): a few tries for a point ≥ 0.9 m from every use_* spot. */
+function roamPoint(rt) {
+    const V = rt.data.V;
+    let best = null, bd = -1;
+    for (let k = 0; k < 6; k++) {
+        const q = V.rooms[Math.floor(Math.random() * V.rooms.length)], x = q.cx + (Math.random() - 0.5) * 3, z = (Math.random() - 0.5) * 2.5;
+        let d = 9;
+        for (const h of rt.hots) if (!h.track && /^use_/.test(h.id)) d = Math.min(d, Math.hypot(h.x - x, h.z - z));
+        if (d >= 0.9) return [x, z];
+        if (d > bd) { bd = d; best = [x, z]; }
+    }
+    return best;
+}
 function routine(rt, r, dt) {
     const o = r.p.obj;
     if (r.sleep || (r.sit && !r.path)) { r.rec.pose = r.pose0 && !r.sleep ? Object.assign({ sit: true }, r.pose0) : { sit: !r.lie }; if (r.K.animal) animalLegs(r, 0); return; }
     if (r.pose0 && !r.path) { r.rec.pose = Object.assign({}, r.pose0); return; }
     if (r.kind === "bubbe" && r.wait > 0) { r.rec.pose = { talk: true }; }       // stirring the pot
-    if (r.roam && !r.path) { const V = rt.data.V, q = V.rooms[Math.floor(Math.random() * V.rooms.length)]; r.path = [[q.cx + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2.5]]; r.pi = 0; }
+    if (r.roam && !r.path) r.path = [roamPoint(rt)], r.pi = 0;
     if (!r.path) { if (r.K.animal) animalLegs(r, 0); return; }
     if (r.wait > 0) { r.wait -= dt; if (r.K.animal) animalLegs(r, 0); return; }
     const [x, z] = r.path[r.pi], via = route(rt, r, x, z);

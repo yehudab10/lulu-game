@@ -39,6 +39,7 @@ import { input } from "../../input.js";
 import * as H from "../../hud.js";
 import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
+import { facadeTier } from "./facade.js";
 import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
@@ -714,6 +715,7 @@ function tick(dt) {
     // night: windows, lamps, pools of light
     const n = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
     T.mats.glow.emissiveIntensity = n * 1.7;
+    facadeTier(ctx.gfx && ctx.gfx.tier);          // (🏠 ci/facades: the walls' + windows' detail is off on LOW)
     T.mats.lit.emissiveIntensity = 0.2 + n * 3.6;
     T.halos.visible = T.pools.visible = n > 0.04;
     T.halos.material.opacity = Math.min(1, n * 1.3);

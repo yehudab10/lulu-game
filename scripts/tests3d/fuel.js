@@ -150,8 +150,11 @@ module.exports = {
       t.check("no home of her own: it won't sell one (Ima's wall is off limits)", (await g(`ctx.fuel.buyHome()`)).why === "nohome");
       await g(`ctx.realestate.registry.claim("midwood:120:60", { town: "midwood", address: "1234 E 34th St (test)" })`);
       const c0 = await coins();
+      // (she owns a home in Midwood and stands in Midwood: the locals' price is off at every till — features/perks, ci/places2)
+      const off = await g(`ctx.perks && ctx.perks.discount ? ctx.perks.discount(1500) | 0 : 0`);
       const r = await g(`ctx.fuel.buyHome()`);
-      t.check("with a home: 1,500 coins, installed there", r.ok && c0 - await coins() === 1500 && await g(`ctx.fuel.home && ctx.fuel.home.id === "midwood:120:60"`), JSON.stringify(r));
+      const paid = c0 - await coins();
+      t.check(`with a home: 1,500 coins (less the locals' price, ${off}), installed there`, r.ok && paid === 1500 - off && off <= 150 && await g(`ctx.fuel.home && ctx.fuel.home.id === "midwood:120:60"`), JSON.stringify(r) + " paid " + paid);
       await g(`(ctx.fuel.set("tushla_nu", 0.2), ctx.cars.leaveAt("tushla_nu", { kind: "left", town: "midwood", lx: 122, lz: 64, h: 0 }), true)`);
       await t.frames(80);
       t.check("a Tushla parked at that house is full next time", await g(`ctx.fuel.level("tushla_nu")`) >= 0.999, String(await g(`ctx.fuel.level("tushla_nu")`)));

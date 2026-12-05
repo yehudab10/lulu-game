@@ -18,6 +18,7 @@ import * as THREE from "three";
 import { models, findNodes, staticOf } from "../../models.js";
 import { worldMaterials, canvasTex } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "./kit.js";
+import { facadeBake } from "./facade.js";
 import { shapeFor, farKey, paintTop, ensureFarModels } from "./carshape.js";
 import { PL, wx, wz, LANE, WALK, FRONT, CURB, PARK, street, streetPoint, streetCoords, nodeAlong, blockPoly, rng, cutAt, otherAt, stopsAt } from "./plan.js";
 import { buildRail, RAIL_MODELS } from "./rail.js";
@@ -98,10 +99,11 @@ export function* buildTownSteps(def) {
     root.position.set(O.x, 0, O.z);
     root.rotation.y = PL.ROT;                       // (a town placed at an interchange is turned to meet its ramp)
     const own = [];                     // geometries / materials / textures to dispose
-    const mats = lookMaterials();
+    const mats = lookMaterials({ facade: true });       // (🏠 ci/facades: walls / roofs / windows drawn with their detail — facade.js)
     own.push(...Object.values(mats));
     const merge = new Merger(def.cell || 60);       // (a bigger town can use bigger clusters: fewer draw calls)
     const mergeFar = new Merger(150);     // the skyline: big cells, few draw calls
+    merge.facade = mergeFar.facade = facadeBake();     // (🏠 the facade attributes: not on LOW)
     const atlas = new Atlas(2048);
     const colliders = [];
     const T = { def, root, colliders, coins: [], lamps: [], cranes: [], spots: {}, stops: [], bumps: [], jam: [], signs: atlas, mats, own, parked: [], pcars: [], trains: [], anims: [], homes: [], stores: [], drives: [], fronts: [] };
@@ -128,7 +130,7 @@ export function* buildTownSteps(def) {
         if (!m) return null;
         if (!DOORS_OFF && DOOR_KEYS.has(key) && !opts.doors) opts = Object.assign({ doors: DOOR_ONLY[key] || true }, opts);     // (🚪 its door panel moves: kit.js › DOOR_MATS)
         const M = mtx(x, z, rot, opts.scale || 1, opts.y || 0);
-        merge.add(m, M, tints, opts);
+        merge.add(m, M, tints, opts.fkey ? opts : Object.assign({ fkey: key }, opts));
         return M;
     };
     /** Local point of a model's anchor for a placement at (x, z, rot). */

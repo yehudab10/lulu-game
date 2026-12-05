@@ -19,12 +19,19 @@ import * as THREE from "three";
  *  sat in one — the bottom of a phone one brown wall). */
 export const LEAF_FLAG = 4;
 /** Does a scenery material's parts get the flag (by its name)? → the flag or 0. */
-export const seeFlag = name => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole)$/i.test(name || "") ? LEAF_FLAG : 0;
+export const SIGN_FLAG = 8;      // (ci/worldlook2: a sign's face — only thinned right at the lens, never along the tube)
+export const seeFlag = name => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole)$/i.test(name || "") ? LEAF_FLAG : /^(Sign|StopSign|StreetSign)/.test(name || "") ? SIGN_FLAG : 0;
 export const SEE_TUBE = { r0: 1.15, r1: 0.6, short: 0.35, minY: 0.3 };
+/** ci/worldlook2: anything patched that stands RIGHT AT THE LENS thins out too, on or off the line — a street sign, a
+ *  pole, a tree's crown, a kerb car within `full` m of the camera is gone, from `start` m it starts to thin (walking the
+ *  sidewalks, these filled a corner of a phone screen). */
+export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6 };
+if (typeof location !== "undefined" && new URLSearchParams(location.search).get("seenear") === "0") { SEE_NEAR.full = 0; SEE_NEAR.start = 0.001; }     // (off: before / after pictures)
 
 const U = {
     uSeeA: { value: new THREE.Vector3() }, uSeeB: { value: new THREE.Vector3() },
     uSeeOn: { value: 0 }, uSeeR: { value: new THREE.Vector2(SEE_TUBE.r0, SEE_TUBE.r1) }, uSeeMinY: { value: SEE_TUBE.minY },
+    uSeeNear: { value: new THREE.Vector2(SEE_NEAR.full, SEE_NEAR.start) },
 };
 const _d = new THREE.Vector3();
 export const SEE = {
@@ -44,35 +51,40 @@ export const SEE = {
 };
 
 const VERT_PARS = "varying vec3 vSeeW;\nvarying float vSee;\n";
-const FRAG_PARS = "varying vec3 vSeeW;\nvarying float vSee;\nuniform vec3 uSeeA;\nuniform vec3 uSeeB;\nuniform float uSeeOn;\nuniform vec2 uSeeR;\nuniform float uSeeMinY;\n";
+const FRAG_PARS = "varying vec3 vSeeW;\nvarying float vSee;\nuniform vec3 uSeeA;\nuniform vec3 uSeeB;\nuniform float uSeeOn;\nuniform vec2 uSeeR;\nuniform float uSeeMinY;\nuniform vec2 uSeeNear;\n";
 const FRAG_CUT = `
     if (uSeeOn > 0.5 && vSee > 0.5 && vSeeW.y > uSeeMinY) {
         vec3 ab = uSeeB - uSeeA;
         float h = dot(vSeeW - uSeeA, ab) / max(dot(ab, ab), 1e-4);
-        if (h > 0.0 && h < 1.0) {
+        // (right at the lens: on or off the line — vSee 2 = only this, no tube: a sign board on a wall isn't cut;
+        //  vSee 3 = a town tree's leaves / trunk / a pole: the tube + a wider ring at the lens — a crown beside the camera)
+        vec2 nr = vSee > 2.5 ? uSeeNear * ${SEE_NEAR.leaf.toFixed(2)} : uSeeNear;
+        float k = 1.0 - smoothstep(nr.x, nr.y, length(vSeeW - uSeeA));
+        if ((vSee < 1.5 || vSee > 2.5) && h > 0.0 && h < 1.0) {
             float r = mix(uSeeR.x, uSeeR.y, h);
             float d = length(vSeeW - uSeeA - ab * h);
-            float k = 1.0 - smoothstep(r * 0.55, r, d);
-            // (screen-space dither: a soft edge without transparency — no sorting, it stays one draw)
-            float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-            if (k > n) discard;
+            k = max(k, 1.0 - smoothstep(r * 0.55, r, d));
         }
+        // (screen-space dither: a soft edge without transparency — no sorting, it stays one draw)
+        float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        if (k > n) discard;
     }`;
 
 /** Patch a merged-scenery material so its leaves are cut along the line of sight. Composes with an existing
  *  onBeforeCompile (the wind sway: core/gfx.js), whichever is added first. */
-export function seeThrough(m, { all = false } = {}) {
+export function seeThrough(m, { all = false, near = false } = {}) {
     if (!m || m.userData.seeThrough) return m;
-    m.userData.seeThrough = all ? "all" : "flag";
+    m.userData.seeThrough = near ? "near" : all ? "all" : "flag";
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r);
         Object.assign(sh.uniforms, U);
         sh.vertexShader = VERT_PARS + sh.vertexShader
             .replace("#include <color_vertex>", `#include <color_vertex>
-    vSee = ${all ? "1.0" : "0.0"};
+    vSee = ${near ? "2.0" : all ? "1.0" : "0.0"};
     #ifdef USE_COLOR
-        if (vColor.r > ${(LEAF_FLAG - 1).toFixed(1)}) { vColor.r -= ${LEAF_FLAG.toFixed(1)}; vSee = 1.0; }
+        if (vColor.r > ${(SIGN_FLAG - 1).toFixed(1)}) { vColor.r -= ${SIGN_FLAG.toFixed(1)}; vSee = 2.0; }
+        else if (vColor.r > ${(LEAF_FLAG - 1).toFixed(1)}) { vColor.r -= ${LEAF_FLAG.toFixed(1)}; vSee = 3.0; }
     #endif`)
             .replace("#include <project_vertex>", `#include <project_vertex>
     {
@@ -84,7 +96,7 @@ export function seeThrough(m, { all = false } = {}) {
     }`);
         sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>" + FRAG_CUT);
     };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see3" + (all ? "a" : "f"); };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see4" + (near ? "n" : all ? "a" : "f"); };
     m.needsUpdate = true;
     return m;
 }
