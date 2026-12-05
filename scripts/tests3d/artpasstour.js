@@ -36,7 +36,8 @@ module.exports = {
       await t.L(`(window.__lulu3d && __lulu3d.realFrame && __lulu3d.realFrame(), true)`).catch(() => {});
       await t.page.screenshot({ path: path.join(DIR, f) });
       const txt = await t.L(`(() => { const o = []; for (const sel of ["#hud", "#screen", "#dialog", "#phone", "#toasts", "#banterBubbles", "#tutCard", "#slot-center", "#objLine"]) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) { const s = e.innerText.replace(/\\s+/g, " ").trim(); if (s) o.push(sel + ": " + s.slice(0, 240)); } } return o.join(" ‖ "); })()`).catch(() => "");
-      log(`[${n}] ${what}: ${txt}`);
+      const st = await t.L(`(() => { const L = window.__lulu3d, c = L && L.ctx; if (!c) return ""; const p = c.camera.position, q = c.car.pos; return c.state + " cam " + (c.cam && c.cam.mode) + " d=" + Math.hypot(p.x - q.x, p.z - q.z).toFixed(1) + " y=" + p.y.toFixed(1); })()`).catch(() => "");
+      log(`[${n}] ${what} {${st}}: ${txt}`);
     };
     const step = async (name, fn) => { try { await fn(); } catch (e) { log(`step ${name} threw: ${String(e && e.message || e).slice(0, 200)}`); } };
     const st = () => g(`__lulu3d.state`);

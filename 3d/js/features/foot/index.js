@@ -18,6 +18,7 @@
 //
 // Provides ctx.foot { start(reason, opts), active, level, addSpot(spot), meetAvigail(outcome) }.
 // Emits foot:start {reason, level} / foot:end {why, reason, coins}, stat footDist / weddings.
+import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d } from "../../core/save.js";
@@ -2026,13 +2027,14 @@ function doorAhead() {
 function coachDid(k) { const n = S.coach[k] || 0; if (n < 99) { S.coach[k] = n + 1; saveSoon(); } }
 function coachHint() {
     // (a walk hint is up — the first start's "drag the WALK pad to your car": ONE thing to do at a time; ci/sweep-phone)
-    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint)) return "";
+    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint) || (ctx.G && ctx.G.coaching)) return "";
     const c = S.coach, young = F.t < 45;
     if (F.camFree && ctx.cam && ctx.cam.free && ctx.cam.free.looks > (F.looks0 || 0) && !F.lookedThisWalk) { F.lookedThisWalk = true; coachDid("look"); }
-    if ((c.jump || 0) < 3 && young) return input.device === "touch" ? "⤴ tap JUMP · hold it = higher" : `${glyph("jump")} JUMP · hold = higher`;
+    // (touch: a thumb taps the JUMP button itself — core/coach.js; ci/artpass)
+    if ((c.jump || 0) < 3 && young) { if (input.device === "touch") { F.coachBtn = "tJump"; return ""; } return `${glyph("jump")} JUMP · hold = higher`; }
     if (F.near && (c.perch || 0) < 3) return `${glyph("jump")} hop up on the ${F.near}!`;
     if ((c.look || 0) < 2 && young) return input.device === "touch" ? "👆 drag the picture to look around" : `${glyph("freeLook")} look around — it stays put`;
-    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`;
+    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) { if (input.device === "touch") { F.coachBtn = "tRoll"; return ""; } return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`; }
     return "";
 }
 /** Something low and standable close in front of her (for the coach). */
@@ -2062,7 +2064,10 @@ function interact(P, dt = 1 / 60) {
     // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
     const ahead = pr ? null : doorAhead();
+    F.coachBtn = null;
     const coach = pr || ahead ? "" : coachHint();
+    if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
+    else if (F.coached) { F.coached = false; coachOff("tap"); }
     H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")

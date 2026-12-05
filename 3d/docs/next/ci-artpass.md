@@ -58,7 +58,29 @@ fresh save was a stripped run without `&enable=all` (test-only, not a bug).
 
 ## Fix log
 
-(landings below)
+**Landing 1** (shared pieces first):
+- `core/coach.js` (new): `coachPic(kind)` — a drawn, animated control (a thumb on the stick / a pedal / a button; a pad /
+  keys see the key chip instead) for cards; `coachOn(id, kind)` / `coachOff()` — a ghost thumb drawn OVER the real
+  on-screen stick / button doing the move (no box: the touch layout is full). Used by:
+  - the first home start on touch (`world/depart.js`): the "Drag the WALK pad…" strip is gone — a thumb pushes the WALK pad
+    until she's walked a moment, then taps ✋ at her car, gone once she's in; foot's own tips wait meanwhile (`G.coaching`);
+    pulling out at 0 mph: a thumb on GAS (was "Hold GAS to pull out 🚗");
+  - the first-drive tutorial (`meta/tutorial.js`): the card = the drawn move + ONE word + pips + a round ✕ (≤ 96 px tall);
+    the old sentences are hidden text;
+  - the phone's first-time hint (`phone/index.js`): on touch a thumb taps the 📱 button (was a mid-screen card);
+  - on foot, "⤴ tap JUMP · hold it = higher" → a thumb on JUMP.
+- `hud.js` › `promptWords()`: every ✋ prompt's plain-words tail after " — " is hidden text ("GET IN — let's go!" → GET IN);
+  a tail with a price / a lock / a name stays.
+- `day/index.js`: the objective line = 📝 count + icon + a short noun + distance ("0/3 💼 Side job · 53 m"); items carry
+  `short`, the rest is shortened by rule; the full words stay as hidden text.
+- `foot/index.js`: no bare "ON FOOT" chip (only with trip % / coins / sore feet); the "LULU ON FOOT · borrow a car" banner
+  only when she has no car to get back into.
+- `interiors/fx.js` › `Bubbles.layout`: room bubbles slide (up, then sideways ≤ ~a bubble) off signs / menu boards / posters
+  / screens (every `canvasPlane` is tagged `userData.keepClear`), other people's heads and older bubbles.
+- `banter/bubbles.js`: her docked line on a phone carries her drawn face.
+- `shops/card.js`: the card's coin chip follows the wallet live (it showed 43 while the HUD said 68).
+- toasts: a wider column upright, two-line toasts left-aligned beside the picture.
+Test `artpass` (ARTPASS_SHOTS=1 → `artpass-after-t*`).
 
 ## Left (ranked)
 

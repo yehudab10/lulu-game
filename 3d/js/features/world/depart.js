@@ -225,7 +225,7 @@ function drove() {
     if (D.marker) D.marker.visible = false;
     G.lastS = car.s;
     G.hint = null;
-    coachOff();
+    coachOff(); G.coaching = false; D.coach = false;
     if (G.music) A.setMusic(G.music);
     if (G.goText) H.banner(`<b>Let's go!</b><small>${G.goText}</small>`, 1800, { key: "countdown" });
     if (!ctx.skipping) A.sfxCloseCall(6);
@@ -258,6 +258,7 @@ hook("hud", dt => {
     }
     if (!D.live || ctx.state !== "footRun") {
         if (D.coach) { D.coach = false; coachOff(); }
+        if (ctx.G && ctx.G.coaching) ctx.G.coaching = false;
         if (ctx.state === "playing" && home.group && home.group.visible && nearHome(ctx.car.pos.x, ctx.car.pos.z, 140)) peopleTick(dt, "go");
         return;
     }
@@ -291,6 +292,7 @@ hook("hud", dt => {
     if (coachKind === "walk") D.coach = coachOn("stickBase", "walk");
     else if (coachKind === "tap") D.coach = coachOn("tx_foot_hand", "tap");
     else if (D.coach) { D.coach = false; coachOff(); }
+    ctx.G.coaching = !!D.coach || (D.first && !D.left && input.device === "touch");       // (foot's own tips wait till she's off — one thing to do at a time)
     D.idleT = D.moved ? 0 : D.idleT + dt;
     if (!D.left && D.said < 3 && D.idleT > (D.first ? 6 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
 });
