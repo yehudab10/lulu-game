@@ -255,6 +255,10 @@ module.exports = {
             out.push(hy + ":" + rc.intersectObjects(r.rayRoots(), true).map(h => (h.object.name || h.object.parent.name || "?") + "@" + h.distance.toFixed(1) + (h.object.isMesh ? "" : "!") + "/" + r.fadeable(h.object) + "/" + r.wallLike(h.object) + "/" + (h.object.material.opacity || 1).toFixed(2)).join(",")); }
           let door = []; r.root.parent.traverse(o => { if (o.isMesh && /Door/i.test((o.name || "") + (o.material && o.material.name || ""))) door.push(o.name + "|" + o.material.name + "|" + r.fadeable(o) + "|" + o.material.opacity); });
           return { out, door: door.slice(0, 8) }; })()`)));
+        // (ci/camfix2: the first room a new player sees — not a look down onto the top of her head)
+        t.check(`IMA'S HOUSE · just inside the door (${view}): the lens looks down ≤ 40°`, m.down <= 40, JSON.stringify({ down: m.down, cam: m.cam }));
+        const half = await g(`(() => { const r = window.__interiors.room, out = []; if (r.faded) for (const [o, f] of r.faded) if (o.visible && f.a > 0.05 && f.a < 0.9 && o.position && r.set.camera.position.distanceTo(o.getWorldPosition(new window.__THREE.Vector3())) < 2.5) out.push(o.name || "mesh"); return out; })()`);
+        t.check(`IMA'S HOUSE · just inside the door (${view}): nothing half-faded right at the lens`, half.length === 0, half.join(","));
         t.check(`IMA'S HOUSE · just inside the door (${view}): she's solid`, m.op > 0.98 && !m.faded, JSON.stringify({ op: m.op, D: m.D }));
         t.check(`IMA'S HOUSE · just inside the door (${view}): her height 20–40 % of the picture`, m.share >= 0.2 && m.share <= 0.4 && m.feetY > -1, JSON.stringify({ share: m.share, feetY: m.feetY }));
       }
