@@ -98,13 +98,17 @@ function lift(pc) {
     if ((!pc.shape && !tpl) || !PK.T) return null;
     hideTagged(pc.tag, true);
     // (the HERO build — she's right beside it — except on LOW, which keeps the plain near build: ci/worldlook3)
-    const obj = pc.shape ? nearCarObject(pc.shape, pc.paint, !(ctx.gfx && ctx.gfx.tier === "low")) : cloneWithColors(tpl, { Paint: pc.paint });
+    // (≤ 2 lifted cars in the hero build at once — a crowd bumping the kerb lifts several: 6 × 1250 tris put the night
+    //  street over its budget; the rest are the near build)
+    let heroes = 0; for (const o of PK.live) if (o.live && o.live.hero) heroes++;
+    const hero = !!pc.shape && !(ctx.gfx && ctx.gfx.tier === "low") && heroes < 2;
+    const obj = pc.shape ? nearCarObject(pc.shape, pc.paint, hero) : cloneWithColors(tpl, { Paint: pc.paint });
     obj.rotation.order = "YXZ";
     obj.position.set(pc.x, 0, pc.z);
     obj.rotation.y = pc.rot;
     obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     PK.T.root.add(obj);
-    pc.live = { obj, vx: 0, vz: 0, spin: 0, rock: 0, moved: false };
+    pc.live = { obj, vx: 0, vz: 0, spin: 0, rock: 0, moved: false, hero };
     PK.live.add(pc);
     return pc.live;
 }

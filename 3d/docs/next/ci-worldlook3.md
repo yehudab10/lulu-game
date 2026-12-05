@@ -31,6 +31,14 @@ Midwood driving 120.8k (≤ 120k + her car's extra — TIGHT, don't add there), 
 2. **Airport red** (not mine, not airport's): at the JFK kerb on MEDIUM the highway chunks draw +14 draws / +24.8k tris over
    LOW = highwaylook's per-chunk roadside mesh seen from the landside → 150k > 137.5k. Fix belongs to highwaylook (skip /
    cut the roadside inside the airport zone, `ctx.airport.at`). Reported to the coordinator.
+2b. JFK kerb (f81f7681): `highwaylook/index.js › cutRoadside` — in the landside its roadside is drawn only within 160 m →
+   kerb MEDIUM 150.2k → 134.9k. The airport test's "cruiser leans into her" group fails on plain main too (not this).
+2c. **nightlife** (CI 123k LOW / 124k MEDIUM vs local ~108–117k): the night view's breakdown (`NIGHT_DEBUG=1`) — Midwood's
+   merged town 94.3k fixed; what VARIES run to run: `lodFar` (far traffic: 26–32k), skinned crowd (NpcSkin / woman /
+   delivery skins: 5k → 25k by who's out), lifted kerb cars (`town:pkcar:*`: a crowd bumping the kerb lifts several).
+   Capped the last: ≤ 2 lifted cars in the hero build (parked.js), 7.5k → 5.3k. MEDIUM now 120.0k / LOW 112k locally —
+   still on the edge; the real lever is a cap on far traffic LODs or skinned people in view (not mine — the crowd's /
+   traffic's owners).
 3. `places` › "lakewood: back out of the court" times out now and then (on main too; redsweep4 has it).
 4. Hero cars: the black car's body still reads a little flat at noon (dark paint = little light to shape it); a subtle
    panel highlight on dark paints would help.
