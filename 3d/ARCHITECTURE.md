@@ -334,7 +334,13 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   0.3 → 0.36). The lamps' / porches' pools were already there (atmos, the towns, `features/life`). No real per-lamp
   lights anywhere. Avenue M at 10 pm on LOW: Lulu 0.015 → 0.12 (noon 0.19), the street around her 0.11 → 0.18, her car
   on the highway 0.11 → 0.22; the sky top stays 0.005. Tune `NL` in `core/nightlight.js`. Test `nightlight` (pictures
-  `3d/docs/qa/nightlight-*`).
+  `3d/docs/qa/nightlight-*`). **Rooms** (round 2): every indoor / night set from `core/sets.js` › `makeSet` has a warm
+  `key` light from over the camera's shoulder (aimed each frame by `set.view.frame`, which app.js calls before a set's
+  render; `set.keyLevel` 0 = off) + a soft vignette (`#roomVignette`, a CSS layer over the canvas, while such a set
+  shows); a room's backdrop past the cut-away wall is a muted warm colour with a brightness floor (was a black void), and a
+  low warm ambient `fill` lets dark walls read. Test `roomlight` (pictures `3d/docs/qa/roomlight-*`). **Dusk + dawn**:
+  atmos' keyframes have a real golden hour (0.41–0.445, a low deep-amber sun) and a BLUE HOUR after sunset (0.535) and
+  before dawn (0.875) — pictures `3d/docs/qa/dusk-avenue-m-*`.
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
@@ -1101,10 +1107,11 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | realestate 🏘️ | **personal homes, shared ownership** (🌍 Free Roam only) | Every home's address / price / today's listing is a pure function of the town data + the device's date. In a party the market, the office, the bank's mortgage desk, viewings and buying work only in 🌍 Free Roam (`locked()`: a lobby activity / a race keeps it shut). Each player publishes the homes they own IN THE TOWN THEY'RE IN as `d.x.re` (`["l178,240,<minute bought>", …]`, ≤ 10) — `party.js` turns friends' lists into a registry SOURCE: a friend's home is never listed and can't be claimed, gets a mailbox in that friend's colour, and ✋ at its door says whose it is / 👯 JOIN <name> INSIDE when they're in (features/together `SHARED.realestateHouse` — the room's instance is the house id; a viewing stays personal). Visitors look, nobody redecorates in a party (like decor), no coins move. A double booking (two friends signed one home at once): the earlier purchase keeps it, the other gets every coin back + a text. Mortgage payments, rent and tenants are each player's own. Strangers never publish / see any of it. Test: `realestatefriends` (two pages). |
 | airport ✈️ terminal | **shared room**, personal scripts | The JFK terminal hall is `SHARED.terminal` (one instance, "jfk"): friends in a 🌍 Free Roam party who walk in see each other walk, sit (the gate seats) and emote; presence "✈️ in the JFK terminal". Everything else in the hall is each screen's own: the crowd, the check-in / bag / security gags, the snacks (each pays her own, capped per run), the planes. The law inside is personal: walked in wanted, the guard + Rex slow her, but the real cops only come in solo. Strangers are never inside. Not enterable mid-chase; with friends only in 🌍 Free Roam (`canEnter()`). |
 | airport ✈️ stage 3 (taxi runs, the lost suitcase, Dovid Dov) | **personal**; Dovid Dov **solo only** | 🚕 A JFK taxi run is a personal hustle job, and it is only offered where stage 1's airport is — stage 1 is off in a party for now, so `taxiWhy()` answers "party" (when the airport opens in a party it can follow hustle's party path: her fare, her seat, her pay). 🧳 The lost suitcase is each screen's own scene inside the SHARED terminal (Mrs. Shpilkes, the bag, Mr. Pilkes are crowd records only she sees; friends just see her walk and carry nothing special). 🎤 **Dovid Dov is SOLO ONLY** (chosen 2026-11-21): in a party the VIP carpet stays empty ("his flight's delayed") — a scene where one friend chats to a singer who isn't on the other friends' screens would look like talking to the air, and a shared version would need a host-seeded schedule on the relay. Every reward is capped per real day on each device. |
+| hotel 🛎️ | **on** wherever the airport is (🌍 Free Roam too); the lobby + the plane's lounge **shared rooms** (her own hotel room personal) | Built from the airport's frame (fixed data), so every friend's hotel stands on the same spot; the lobby is `SHARED.hotelLobby` ("jfk") and its people (the dates, the board's rows, the spotter) run on the world clock / the party clock (`rt.every` / `rt.moment`). Sitting is `ctx.usables` (friends see her sit). Never in Dina's mode. |
 | cityhall 🏛️ | **shared room**; everything else personal / local | `cityhall` is in `together/rooms.js` SHARED (set from `features/cityhall`, the town tells two copies apart): friends in a party's 🌍 Free Roam who walk into the same town's city hall see each other; each screen runs its OWN clerks / secretary / mayor / expediter (which window is "back in 5 minutes" follows each device's clock). The ribbon cuttings and the protests are local + cosmetic (each screen its own, nothing pays). Tax, fees, permits and the lien are each player's own save (billed on THEIR played days). The inspector at her homes and the paving crew (the corruption story) are SOLO (not in a party). Off in a lobby activity and in Dina's mode (the door's `canWalkIn`). |
 | clothes 👗 | **shared room**, personal buys; friends SEE her outfit | The shop is town data (`uses.clothes`) and a room in `together/rooms.js` SHARED (one per town + `"jfk"`: `ctx.clothes.shopNow()`). Trying on / buying / the fitting room / the closet are her own (her wallet, her save). Her outfit rides in the party state as `d.x.ot` (a short comma list of piece ids — `ctx.clothes.encode` / `decode`; old clients ignore it, a client that sends none = the default look); a friend's Lulu is dressed with it on the street (party/remote's walker — not in a disguise / the jumpsuit), in a shared room (together/rooms' Mate, re-dressed in place when it changes), stepping in (together/outside) and in the passenger seat (openworld/ride). Strangers in the EVERYONE room stay plain ghosts (no outfits on crowds). |
 | lanes 🎳 | **shared room + shared games**, personal fees / rewards | One alley (`SHARED.lanes` = `"midwood"`). The games ride in the group state (`d.x.bw`: each player's OWN balls + the owner's roster) — every screen plays the same balls on the same lane; join = an ✋ invitation at that lane, never a pull. The fee, the knish, the shirt, the best score are each player's own. |
-| casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off |
+| casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -1189,6 +1196,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.ads` | native | (`features/native/ads.js`, the iOS app's AdMob — a port of `src/10c-ads.js`: same ad unit IDs / `isTesting`) `native` (Capacitor + the AdMob plugin) · `ready` (initialized) · `att` (the ATT answer seen) · `rewardedReady` · `rewardedAvailable()` · `showRewarded(onReward)` · `debug.{S, ADMOB, log}`. Launch: ~1.2 s in it asks App Tracking Transparency (only while undetermined) and only THEN `AdMob.initialize` (Apple Guideline 2.1). Placements (owner, 2026-11-20 — AGENTS rule 4b): an interstitial every 2nd BREAK (a knock-out — the `knockout` event — or a `gameover` card; one counter, `interstitialEveryN`, never two within `minGapMs`): a knock-out's starts only once she's back on her feet and WALKING (`calmNow("foot")`, within `KO_WINDOW` s, else dropped); plus ONE per jail stay when the cell is quiet (law/jail.js emits `law:cellQuiet` once a stay; `calmNow("cell")`). The opt-in "📺 WATCH → +50 💰": on a `gameover` card (`#adReward`, one per card) and, after a knock-out, on the ❚❚ pause menu (item `adReward`, one per knock-out, at most `REWARD_KO_MAX` = 3 a run). **While any ad is up the game HOLDS**: `ctx.hold` (app.js skips whole frames — no game time, no state update, no traffic, no world, no render), `A.holdAll` (music paused, AudioContext suspended); released on the plugin's `interstitialAdDismissed` / `onRewardedVideoAdDismissed` / `…FailedToShow` (v8's show() resolves as the ad APPEARS), or after `showWaitMs` if it never appeared / `maxAdMs` if it never closed. `ctx.ads.holding`, `ctx.ads.calmNow(where)`, `debug.{S.holds, interstitial(why), release()}`. Test `scripts/tests3d/adhold.js`. Never mid-drive, in a party or Dina's mode; on the web / in `?test` without `&enable=ads` it never touches anything. Event `ads:ready` {att}; stat `adRewards`. `ctx.native` {active, platform} · `ctx.haptics` {native, debug} (touch-play `rumble()` → `Capacitor.Plugins.Haptics.impact` HEAVY / MEDIUM / LIGHT, throttled per level, off with Settings → 📳 Rumble & haptics). Test: `scripts/tests3d/native.js` (boots the staged `www/3d/` with a fake Capacitor) |
 | `ctx.heist` | heist | `job` (Lulu's heist `{town, plan, bags, lost, phase: inside \| getaway \| pulled, stars}`) · `plan` (a cased bank / the tip `{town \| null, plan, via}`) · `robbery` / `snatcher` / `thief` (the live event) · `busy(except)` · `planHeist(town, planId)` · `cooldownLeft()` · `gear.{fireNet(from, {sure}), laySpikes(ahead, d), ripNet(), flatTyres(dur), netted, flat}` · `store` · `tune` / `pay` / `plans` · `debug.{robbery(opts), endRobbery, schedRobbery(), job, tip, snatch(mode), carTheft, enterBank, bypass(on)}` — 🏦 (`features/heist/`). Events `heist:robbery` {phase: staged \| start \| foiled \| escaped, where, how, pay}, `heist:job` {phase: tip \| plan \| start \| escaped \| busted \| failed}, `heist:snatch` {phase: approach \| dodged \| grab \| caught \| lost, n}, `heist:theft` {phase: warn \| stopped \| stolen \| recovered \| ditched}, `heist:gear` {kind: net \| spikes, phase}; stats `heistFoils`, `heistTackles`, `heistJobs`, `heistJobsClean`, `heistBusted`, `heistCased`, `heistBankVisits`, `heistSnatched`, `heistSnatchDodged`, `heistSnatchCaught`, `heistCarStolen`, `heistCarsRecovered`, `heistTheftStopped`, `heistNetted`, `heistSpiked`, best `heistBestPay` |
 | `ctx.airport` | airport | ✈️ the JFK exit (ON by default; `?airport=0` off; tests `&enable=airport`): `on` · `planned` ({s, no, name} — its exit metre, a pure function of fixed data) · `ready` (built) · `inside` (she's in the fenced landside) · `spans()` ([{a, b}] signs → accel lane: other planners keep out) · `kerb.pickup()` (the ARRIVALS pickup point {x, z, h} in the kerb lane at f 24 — null until it's built; stage 3's taxi runs) · `zones(s0, s1)` ([{s, a, b}] where the airport WILL be, fixed data only — empty until the switch-on; the towns' + rest areas' planners keep out) · stage 2 attaches `terminal` (`enter({door})`, `warm()`, `canEnter()`) on boot · `debug.{S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, borrow, BORROW, SEE, lotCars(), kerbShared(v, t), kerbAt(ms), kerbDrift(), kerbIsShared(), kerbLags(), enable(v), party(v), townsKeepOut(v), placeAt(s, {force}), ahead(m), buildNow(), fits(E), findSpot(s), frame(E), world(f, r), local(x, z), roads(), G(), planes(), vehicles(), kerbStats(), route(fx, fz, tx, tz), routes(), pullSpots(), kerbHolds(), KERB_EDGE, netDist(x, z), security(), low(), nearFence(x, z), fenceJoke(force), jokePhase(), perf()}` — ARCHITECTURE › The airport (+ › Polish) |
+| `ctx.hotel` | hotel | 🛎️ the TKA Hotel by JFK (roadmap 48 b; `?hotel=0` off): `open` · `ready` (standing with the airport) · `enter()` (the lobby from the red carpet) · `board()` (up the plane's air stairs: the Kugelstellation lounge) · `comp({ nights 1–7, suite, from })` (a COMPED stay — the casino's hand-off; kept in the save until she checks in) · `comps()` · `stay()` (her stay now or null) · `desk(rt)` (the front desk's check-in) · `at(x, z)` (hotel-local → world) · `debug.{H, SAVE, OPEN, LOBBY_DEF, local(x, z), doorPos(), colliders(), build(), perf()}`. Events `hotel:built` {ms, tris} · `hotel:enter` {wake} · `hotel:checkin` {suite, from, room, nights} · `hotel:checkout` · `hotel:room` · `hotel:robe` · `hotel:roomService` · `hotel:sleep` · `hotel:wake` · `hotel:pool` · `hotel:swim` · `hotel:plane` · `hotel:board` {rows} · `hotel:sit` {id} · `hotel:order` {what, cost} · `hotel:comp`; stats `hotelVisits`, `hotelStays`, `hotelNights`, `hotelSwims` — ARCHITECTURE › The TKA Hotel |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
@@ -1828,6 +1836,25 @@ beacon round the corner from her house: E 8th St & Avenue L) · Ima on her porch
 terrible at hiding (bubbles); up close a ✋ plays the beat (dialog + a choice; every cover works, badly). Story only —
 nothing pays; the last beat → 🤫 Secret Keeper (secret badge, stat `familySecretKept`). `ctx.family.secret` → { n, of, day }.
 
+**House types (ci/housetypes — `homes/types.js`, `town/housefronts.js`):** every door's house has a TYPE, pure from its stable id + its
+family (the cast) + the building model: `classic` · `bubbe` (plastic on the couch, a wall of photos, a china cabinet) · `starter` (small,
+kitchenette open to the living room, boxes, a bedroom) · `bigfamily` (a wide kids' room with two bunks, toys, the table's extension) ·
+`basement` (2.25 m ceiling, pipes, ONE high window; Fayge's is one) · `newbuild` (open plan, a marble island, bare walls) · `twofamily`
+(in through a closed-in porch, a narrow hall with stairs, radiators). A type is DATA: rooms (+ `porch` / `hall` / `bedroom`) with their
+own widths, depth `D`, ceiling, open partitions, the door's room, windows per room, palette / floors / kit recolours (`tint`, one cloned
+material per name per visit), swaps of a kit piece for a code-built one of the same footprint (`swap`, e.g. the living-room bookcase →
+the china cabinet), the lamp, an occasional sound, and `dress(api)` — its clutter as ONE merged Kit + a few solids fitted clear of the
+doorways, windows, door strip and furniture. The core rooms keep their furniture frame (room middle + back wall), so `stage.js`
+anchors (`BZ` from `V.D`), the pickups, the safe's peek / looks, the usables and the window entrance work in every type.
+`ctx.homes.typeOf(id)` → { id, label }; `ctx.homes.debug.htype(id)` pins one (tests). Realestate's viewings take the type's walls /
+floors + a realtor line. Outside, `housefronts.js` gives each house / door its own trim + door colours (tints on the model's own
+materials) and a few merged primitives (shutters, window boxes, an awning, porch chairs, planters, trash cans) — its own seeded rng
+(the build's shared R untouched), no colliders. The tints are free on every tier; the primitives go to their own `"fronts"`
+clusters (no shadow), drawn on HIGH only and within 110 m (`town/index.js` › `cullClusters`) — the phone tiers keep the town's
+triangle budget. Inside, the type's merged clutter is marked furniture for the camera (`fadeOk`, never `wallLike`: it spans the
+house, and by size alone the engine would clip the lens to it), and a low-ceilinged type sets the room's camera ceiling
+(`DEF.ceil`). Test `housetypes`.
+
 **Households with a life (homes, roadmap 15 — `life.js`, `scenes.js`, `stage.js`, `visits.js`, `jobs.js`):** every door's family is
 a pure function of its STABLE id (`town:lx:lz`, the door in the town's own frame — the same id as features/realestate; a landmark
 replacing a neighbour never renames a family; old index-keyed saves migrate once per town) + two `TRAITS` (bakers, musical, neat,
@@ -2245,8 +2272,24 @@ loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one r
 knows her name; Silver Shmear 6,000 → after a ≥ 600 night he waves her over, ≤ once in 3 real days, and invites her to the hotel
 next door: `ctx.hotel.comp({ nights, suite, from: "casino" })` — ci/hotel's hand-off; no hotel → a promise kept later; Platinum
 Pickle 25,000 → the suite, two nights). His lines wait until she's out of a game (never over a card). Nothing pays coins.
-**Next landings:** roulette (ONE wheel for the room — the coordinator's event rules in AGENTS golden rule 11), a poker room
-for friends, 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`; pictures `3d/docs/qa/casino-*`.
+**🎡 Roulette** (`roulette.js`, landing 5): Pinny's table — ONE wheel for the room on the shared clock (60 s: bets 34 s → no more
+bets → the ball runs 12 s → the number till the next spin); single zero, every bet 2.70 % (`odds.js` › `roulEdge`); a real wheel
+(the pockets in their real order) + a ball that runs the rim the other way and drops into its pocket; the betting layout printed
+on the felt with her chips on it; the strip: ◀ ON RED ▶ (the spot glows on the felt), − / + the chip, the countdown. Who draws
+(the coordinator's rules): only after the lock, only for a spin someone has a bet on (each player's update carries `cr` = [joined,
+the spin with her bet | −1] — multiplayer/index.js `me.cr`, net.js parses it), the bettor longest in the room draws + sends ONE
+event "croul" {s, n}; the next in line takes over after 2 s if nothing came; the first number to arrive is THE number; alone /
+offline = a local draw, no events; ≤ 1 event a minute. Bets are taken as placed and saved (`casino.roul`); a reload settles them at
+the next boot. Test `casinorl` (the takeover with a stand-in older bettor + a number that arrives first).
+**🂡 The poker table** (`holdem.js`, landing 6): Faigy's Casino Hold'em in the front-left corner — each player against the
+dealer (no coins between players; friends sit at the same table in the shared room). ANTE → her two + the flop dealt on the felt
+(Faigy's two face down) → CALL 2 × or FOLD → the turn + the river → Faigy turns her two; she qualifies with a pair of 4s; the
+ante pays by the table printed on the felt (royal 100 … all else 1), the call 1 : 1. A real 52-card deck, crypto-shuffled every
+hand (`odds.js` › `deck` / `best7` / `holdemPayout`; always calling loses ~5 % of the ante). Nothing hidden is saved (`casino.holdem`
+= her cards + the flop + called): a reload before the call = a fold, after = the rest dealt fresh at boot. At every table she
+steps out of the shot (the camera is her eyes). Wins celebrate (`strip.js` › `celebrate`: coins burst up, a gold glow + a
+fanfare for big ones). Test `casinohe`.
+**Next landings:** 2–3 parody games. Tests `casino`, `casinobj`, `casinocr`, `casinorl`, `casinohe`; pictures `3d/docs/qa/casino-*`.
 
 **The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
 **Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine
@@ -3645,6 +3688,82 @@ hall(), SV, HALL } }`. Events `airport:taxi` {phase: offer · book · start · p
 return, variant, pay}, `airport:dovid` {phase: arrive · here · meet · leave, choice, pay}; stats `airportTaxiRuns`,
 `airportBagsReturned`, `airportDovid`. Test: `scripts/tests3d/airport-stage3.js` (`AIRPORT_STAGE3_PART=hall|taxi`; the taxi part
 pretends the airport with `fakeAirport`).
+
+**The TKA Hotel (hotel, roadmap 48 b — `features/hotel/`, `ci/hotel`; the owner 2026-12-04: "the perfect idea for a hotel… Parody
+somewhat. But try to mimic it as close as possible… a real actual place and look similar").** A parody of the 1962 jet-age
+flight-centre hotel at JFK, under its own name + airline (Trans Kugel Airlines, the jet-age parent of the airport's Kugel Air — no
+real names or marks). **Where:** INSIDE the airport's fenced landside, on the open ground west of Terminal 4½ (airport frame f −143 …
+−99 for the head house, the plaza out to f −175, r 200 … 238), facing the kerb road: she drives up the DEPARTURES kerb and walks in
+off the red carpet. Built BESIDE the airport — nothing in `features/airport/` is edited: it reads `ctx.airport.planned` / `ready` /
+`debug.frame(E)` (the airport's rigid frame, a pure function of its exit metre — the same on every screen) and puts its own
+colliders in the highway's chunks the way the airport does (`⌊s / 200⌋` of each one's nearest highway point; `chunk:build` adds
+them to chunks built later). **Outside (`shell.js`, code-built, 4 draw calls, ≈ 9.6k triangles):** the head house — a roof of two
+thin shells (a parametric surface: upturned wingtips, a beak over the doors, a seam down the spine) on four tapered piers over a
+curved, outward-leaning green glass front with white mullions; the plaza (terrazzo) + the red carpet to the kerb; the TKA sign;
+two white tube corridors on pylons over the runway fence (their bottoms clear its 3.4 m) to the curved dark-glass GUEST WING
+(7 floors, airside — looked at, never walked) with the ROOFTOP POOL on its slab facing the runway (deck, loungers, a glass rail,
+umbrellas); the old four-engine propeller plane with the triple tail + red cheat-lines + air stairs on the plaza (the
+Kugelstellation — its cocktail lounge is a later landing). Two builds from the same code: the near one (≈ 6.5k triangles) while the camera is within `LOD.near` (16 m) of the head house's FOOTPRINT, a FAR one (≈ 1.7k: lower-res
+roof, the wing's front only, no plane engines / pool details) beyond — JFK's kerb view keeps to its MEDIUM triangle budget (test
+`airport`; the valet guy, a whole person, is only drawn while she's on foot within 40 m). Opaque parts = ONE vertex-coloured mesh (front faces only: no
+shadow speckle), glass = one more (glows at night: `ctx.atmos.night`), the pool's water, the sign. LOW: no shadow cast.
+**The lobby (`lounge.js`, the interiors engine `hotelLobby`, boxes merged by colour):** in from the kerb under the white vault;
+the front desk on the right (Doris, since 1962 — `ctx.hotel.desk(rt)` is where rooms + stays plug in), the bar on the left
+(Sid: a seltzer 2 / a Shirley Temple 3 — a coin sink, no effects), ahead the SUNKEN LOUNGE (`groundAt`: the pit is 0.6 m down,
+three steps at its front; red carpet, red banquettes = `ctx.usables` seats, white tulip tables) with the SPLIT-FLAP BOARD on
+two posts at its edge (a canvas redrawn only while it flips: each cell clatters through letters to its target; silly
+destinations `FLAPS` × `STATUS`; a new set every `FLAP.every` s on `rt.moment` — the world clock's beat online, so every
+player reads the same board), the great window onto the airfield (one painted plane), the two red-carpet TUBES to the rooms
+(coming soon). **People:** two shidduch dates at the tulip tables (`DATES`: him, her, the beat — the same three questions, the
+two Cokes, the silences; `rt.every` on the shared clock), the shadchan's buzz, somebody's mother two sofas away, a
+plane-spotter at the window. Jokes about people only; nothing holy as a prop. A shared room (`SHARED.hotelLobby = "jfk"`).
+**Stays (`stay.js`, landing 2):** at the front desk (Doris → `ctx.hotel.desk(rt)`): 🛏️ a room tonight (`STAY.room` 180) or 👑 the
+Saarinen Suite (`STAY.suite` 600, room 1962) — paid through `garage/buy.js` › `buyExtra("hotel", …)` (the shared wallet, never below
+0) — or 🎁 a casino COMP (`ctx.hotel.comp({ nights 1–7, suite, from })`, kept in the save until she checks in; nights = how many
+mornings). A stay lasts until noon the real day after its last night (`ctx.hotel.stay()`); one at a time; 🧳 check out at the desk.
+**Her room (`room.js`):** built INSIDE the lobby's room at x ≈ 46 (the interiors engine has no room-to-room door): the red tube is a
+soft cut (`core/transition.js` › `dissolve`) that moves her, swaps `rt.bounds` (and the lower ceiling: the def's `ceil` is a getter)
+— walnut + a king bed (✋ lie), the red womb chair (✋ sit), the bar cart (✋ a seltzer, free), 📞 the rotary phone = room service
+(Manny wheels it in; `STAY.roomService` 3 a stay), 🥋 the robe (a clothes piece no shop sells, `tka_robe`, put on through the clothes
+dresser — never saved to her outfit), ✈️ the window (a jet slides past on `rt.moment`), 😴 sleep till morning (a soft cut, sunrise in
+the window, breakfast). Personal (only she is in her room). **🌅 Her day can start there (`wake.js`):** after she has slept in it, the
+next run from the title while the stay is on begins IN her room in the morning, once a stay: a runStart hook at priority −90 (before
+world's home start) marks the start `quick` (world's depart steps aside) and sets `G.introStart` — it plans JFK through the airport's own
+`debug.placeAt` (the same fixed-data spot; its search is stopped so it doesn't plan twice), parks her car in the kerb lane by the
+hotel, builds the airport + the hotel and walks her into the lobby `{ wake: true }`; out of the doors she's on foot on the carpet
+(`foot.start("droveOff", { at })`). Anything missing → false → the normal 3-2-1 start. Never in Dina's mode / a party.
+**🏊 The rooftop pool (`pool.js`, landing 3):** like her room, built inside the lobby's room (x ≈ −50), reached by the lift on
+the lobby's left wall (a soft cut; `rt.bounds` + the def's `ceil` getter swap): the deck in four pieces round the water, the water
+(a sunken floor — `groundAt` → `poolGround`, she's in up to her waist; a see-through blue surface; a splash + ripples; her first
+swim a line + `hotel:swim`), loungers (✋ lie), umbrellas, Ziggy's towels, a swimmer doing lengths, a sunbather, the glass rail and the
+painted airfield past it with a jet taking off across it on `rt.moment` (the shared clock: everyone on the deck sees the same one).
+A PUBLIC deck (it's in the shared lobby). **✈️ The Kugelstellation lounge (`plane.js`, interiors engine `hotelPlane`, a shared
+room `SHARED.hotelPlane = "jfk"`):** ✋ at the plane's air stairs on the plaza → a long cabin of red booths + little tables, round
+windows, Lou's bar where the cockpit starts (an egg cream / a Shirley Temple 3, a seltzer 2 — soft drinks only: drinks with
+effects are not decided), the cockpit door's joke, a second date in a booth, a tourist. **More of the lobby's cast:** a wedding
+photo shoot in front of the flipping board (the kallah, the chosson, the photographer + his flash on the shared clock), two
+tourists, a stewardess in the jet-age red.
+**💑 People-watching (`dates.js`, golden rule 12: ACTED, not captioned):** four named couples at the tulip tables (`CAST` in data.js:
+Yossi + Chaya Leah frozen stiff on a first date with her mother "coincidentally" two sofas away behind a menu, Dovid + Rivky already
+choosing Lakewood vs Monsey, Shmuli + Esty who both know it's a no by minute four, Ari + Malky and Mendy the waiter's wrong drinks),
+each at a stage of an arc that moves a step each REAL day (the same for everyone); a stage is a script of beats played on the shared
+clock (`rt.moment` per table) as body language on the instanced crowd — lean in, sip, check a watch, text under the table, look away,
+freeze (the long silence), a dropped fork, a napkin sketch, stand up for a mazel tov — and now and then ONE short line. Mendy walks
+his loop with a tray; a bellhop wheels a brass luggage cart desk ⇄ tube. **🚇 The tube to Terminal 4½:** the lobby's LEFT tube →
+`ctx.hotel.toTerminal(rt)`: she steps out onto the kerb at the terminal's west door for one frame and `ctx.airport.terminal.enter()`
+takes her into the hall (a soft cut — the interiors engine has no room-to-room door); in the hall a ✋ "Walk to the TKA Hotel" added
+through the terminal's public `addBuilder` brings her back out of the lobby's tube mouth (`enter({ via: "tube" })`). Nothing in
+`features/airport/` edited. **🚗 Getting there (`valet.js`) — a running joke, never a wall:** on free landside ground (the airport's
+roads untouched): cheerfully unhelpful drawn signs ("TKA HOTEL ← YOU JUST PASSED IT", "→ GO ROUND AGAIN"; one atlas mesh), the VALET
+stand by the carpet (✋ on foot next to her car: `PARK.valet` 25, free on a comped stay — the valet really moves her parked car to the
+back of the self-park lot; ✋ "Get my car back" brings it to the kerb), the cheaper SELF-PARK lot in the landside's north-west corner
+(stall lines, a pay machine: `PARK.self` 8, a "shuttle every 2 hrs (ish)" shelter); the 📱 Map's ping leads straight there. **👀 People-watching (`dates.js` › `watchTick`):** sat on a lounge banquette or a bar
+stool, the camera turns gently (the engine's `rt.focusAt` — the player's own look wins) to the table whose couple just acted, and
+the lines she overhears come up a little bigger; standing up hands the camera back.
+**Perks:** a night's sleep in her room calls `ctx.perks.stay({ place: "hotel", tier })` (features/perks: rested + breakfast; a suite 3,
+a comp 2, paid 1). Hotel prompts carry no emoji (golden rule 12); its signs, board and sign boards are drawn.
+Tests `hotel`, `hotelwake` (+ pictures `3d/docs/qa/hotel-*`).
+
 
 **The underworld (underworld):** corrupt people + bad guys, cartoon only (`features/underworld/`). Everything random is gated by
 `live(what)` = `ctx.enabled("underworld")` && (no party, or — in a 🎉 party's Road Trip / Free Roam — `what` is the pickpocket) && Settings › 😈 Bad guys ≠ Off; **every knob is `SPAWN` in `data.js`**

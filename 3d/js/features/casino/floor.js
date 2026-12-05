@@ -32,7 +32,7 @@ export function floorBuild(rt) {
         F.regs.push({ q, cab: F.cab.indexOf(cab), pull: 0 });
     });
     // Malky with the soft-drinks tray: a loop round the floor (between the door, the banks and the tables)
-    F.path = [[-6.4, 3.4], [8.4, 3.4], [8.4, -6.4], [-6.4, -6.4]].map(([x, z]) => new THREE.Vector2(x, z));      // (the front aisle, down the right, the back aisle — and back the same way)
+    F.path = [[-4.2, 3.4], [8.4, 3.4], [8.4, -6.4], [-6.4, -6.4]].map(([x, z]) => new THREE.Vector2(x, z));      // (the front aisle, down the right, the back aisle — and back the same way)
     F.len = 0; for (let i = 0; i < F.path.length - 1; i++) F.len += F.path[i].distanceTo(F.path[i + 1]);
     F.waitress = rt.person("malky", "npcWoman", { x: F.path[0].x, z: F.path[0].y, ry: 0 }, { name: "Malky", colors: { Top: "#FFFFFF", Bottom: "#1A237E", Hair: "#5D4037" }, pose: { walk: true }, faceLulu: false, r: 0.3 });
     rt.hot({ id: "malky", x: 0, z: 0, r: 1.2, who: "malky", track: true, label: () => "🥤 A seltzer", action: r => { r.bubble(pick(["Seltzer, on the house. Everything else, not.", "Diet or regular? We only have regular. It's seltzer."]), F.waitress.p.obj, 2.6); tone(900, 0.05, "triangle", 0.04); } });

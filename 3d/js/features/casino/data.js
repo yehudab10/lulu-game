@@ -55,6 +55,17 @@ export const BJ = {
 // ── 🎲 craps (odds.js: pass line 1.41 %, field 2.78 %) ──
 export const CRAPS = { bets: [5, 10, 25, 50, 100, 250], roll: 0.9 };
 
+// ── 🎡 roulette (odds.js: single zero, 2.70 % on every bet) — ONE wheel for the whole room on the shared clock ──
+export const ROUL = {
+    chips: [5, 10, 25, 50, 100, 250],
+    cycle: 60, lock: 34, spin: 12,        // s: bets open for 34 s, then no more bets, the ball runs 12 s, the result shows till the next
+    takeover: 2.0,                        // s: if the drawer's number hasn't come, the next bettor in line draws (AGENTS rule 11 exception)
+    maxBets: 8,                           // her bets on one spin
+};
+
+// ── 🂡 Casino Hold'em (odds.js: each player vs the dealer; the ante paytable HOLDEM_PAY) ──
+export const HOLDEM = { antes: [5, 10, 25, 50, 100], deal: 0.32 };
+
 // ── 🤵 the host notices high rollers (host.js): her all-time bets (casino.bet) → a tier; a big night at a high tier → now and
 //    then an invitation to stay at the hotel next door (ctx.hotel.comp — features/hotel, ci/hotel), ≤ once in `inviteDays`
 //    real days. Nothing here pays coins. ──
@@ -76,6 +87,8 @@ export const CAST = {
     change: { name: "Gittel", key: "npcWoman", colors: { Top: "#FFC107", Bottom: "#3E2723" } },
     dealer: { name: "Dovi", full: "Dovi the dealer", key: "npcMan", colors: { Top: "#FAFAFA", Bottom: "#212121" } },
     stick: { name: "Shloimy", full: "Stickman Shloimy", key: "npcMan", colors: { Top: "#B71C1C", Bottom: "#212121" } },
+    croupier: { name: "Pinny", full: "Pinny the croupier", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#1A237E", Hair: "#212121" } },
+    dealer2: { name: "Faigy", full: "Faigy the poker dealer", key: "npcWoman", colors: { Top: "#FAFAFA", Bottom: "#4A148C", Hair: "#4E342E" } },
     cage: { name: "Mr. Weintraub", key: "npcMan", colors: { Top: "#ECEFF1", Bottom: "#37474F" } },
 };
 
@@ -113,7 +126,7 @@ export const LINES = {
         "*Lenny, from across the floor* Having fun? Fun is free. Everything else is a little extra.",
         "*Lenny* Roulette opens soon. I've been saying that since Sukkos.",
     ],
-    tables: "BLACKJACK · CRAPS — OPEN · ROULETTE — COMING SOON",
+    tables: "BLACKJACK · ROULETTE · CRAPS · HOLD'EM",
     bj: {
         hello: ["Blackjack pays three to two. Sit.", "Fresh cards. Every one of them.", "No splitting. No insurance. No uncles."],
         bj: ["Blackjack! Beautiful.", "Three to two. Mazel tov."],
@@ -151,6 +164,23 @@ export const LINES = {
         midPoint: "Roll the point out first.",
     },
 
+    he: {
+        hello: ["Hold'em. You against me. Ante up.", "Two cards, five on the board. Call or fold."],
+        fold: ["Folded. Next hand.", "Smart. Or scared. Next hand."],
+        noQual: "I don't qualify. Ante pays, call pushes.",
+        win: ["Your pot.", "You win."],
+        lose: ["My pot.", "House wins."],
+        push: "A tie. Nobody wins.",
+    },
+    roul: {
+        open: ["Place your bets.", "Bets, please.", "The wheel is hungry."],
+        closed: "No more bets.",
+        result: (n, col) => `${n}, ${col}.`,
+        win: ["Winner!", "Lovely."],
+        lose: ["Next spin.", "The wheel giveth. Mostly not."],
+        late: "Next spin, sweetheart.",
+        full: "That's enough chips for one spin.",
+    },
     host2: {
         byName: n => [`*Lenny spots her* ${n}! My favourite! Don't tell the others. They're also my favourite.`, `${n}! The usual? We don't have a usual. But for you, we'd invent one.`, `*Lenny* ${n} is in the building! Somebody tell the machines to behave.`],
         tierUp: (n, t) => `*Lenny hurries over* ${n}! Congratulations — you're ${t} now. It's a card. It does nothing. Everybody wants one.`,

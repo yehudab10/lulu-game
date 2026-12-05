@@ -10,7 +10,10 @@ const V3 = new THREE.Vector3(), CL = new THREE.Vector3();
 /** The camera over a table at (x, z): above her seat, looking down onto the felt. */
 export function tableCam(rt, at, dt, snap, o = {}) {
     const cam = rt.set.camera;
-    V3.set(at.x + (o.dx || 0), o.y || 2.05, at.z + (o.back || 1.25)); CL.set(at.x, 0.86, at.z + (o.lookZ != null ? o.lookZ : -0.05));
+    // (framed for a phone either way: the dealer's whole head, the cards / dice / wheel and her chips in shot — an upright
+    //  phone sees less across, so the camera pulls back and up)
+    const up = window.innerHeight > window.innerWidth, k0 = up ? (o.upK || 1.85) : 1;
+    V3.set(at.x + (o.dx || 0), (o.y || 2.05) + (up ? (o.upY || 0.9) : 0.12), at.z + (o.back || 1.5) * k0 + (up ? 0 : 0.25)); CL.set(at.x, (o.lookY || 1.0) + (up ? 0 : 0.16), at.z + (o.lookZ != null ? o.lookZ : -0.35));
     const k = snap ? 1 : 1 - Math.exp(-dt * 4);
     cam.position.lerp(V3, k); rt.camLook.lerp(CL, k); cam.lookAt(rt.camLook);
 }
@@ -52,6 +55,13 @@ export function cardKit(rt) {
                 e.g.rotation.y = (1 - s) * 0.6;
             }
             return moving;
+        },
+        /** Turn a face-down card over where it lies (the dealer shows her hand). */
+        turnUp(e, c) {
+            const cv = document.createElement("canvas"); cv.width = 128; cv.height = 186; drawCard(cv.getContext("2d"), 128, 186, c);
+            const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+            e.g.children[0].material = rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+            e.c = c; e.up = true; e.from = { x: e.to.x, z: e.to.z }; e.t = 0;
         },
         clear() { for (const e of list) e.g.removeFromParent(); list.length = 0; },
     };
