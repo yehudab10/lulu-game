@@ -215,6 +215,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    `"version"` AND `"ota"."minNative"` together in that commit (older apps then keep their last copy) and
    feature-detect the plugin. Never raise `minNative` for a web-only change. Never set `server.url` in
    `capacitor.config.json` (the save would be lost). Brakes: Actions → "App updates" → pause / revert / pin / resume.
+   **The website's equivalent** (`features/fresh/`, `ci/webfresh`): ▶ PLAY on lulu.boats / the installed PWA quietly compares
+   the tab's `document.lastModified` with a HEAD of `3d/index.html` (Pages stamps each deploy) and, ≥ 45 s newer, reloads once
+   straight into the game (≤ 1.5 s check, never a loop, never in the app, never mid-game). Nothing to run before a push.
 5. **Coin economy:** no repeatable free-coin sources (the owner already had to
    kill tip/busk/pet farming). Rewards are capped or once-per-run.
    **One recorded exception (owner, 2026-12-04, roadmap 48): the casino's bets have no daily cap** — they are a wager
@@ -329,6 +332,7 @@ branches below right now — pick one up. Each is based on an older `main`: merg
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/webfresh` | 🔄 A FRESH TAB ON ▶ PLAY (the coordinator, 2026-12-04: an old tab next to new ones in the shared world causes odd bugs) — `features/fresh/` wraps `ctx.playGate`: ▶ PLAY on the website asks whether a newer deploy is live (HEAD of 3d/index.html's Last-Modified vs the tab's `document.lastModified`, 1.5 s cap) and, if stale, reloads once (query + hash kept) straight into the game; also on return to the title after ≥ 30 min hidden. No start file touched; never in the iOS app. Test `webfresh`. | Built + tested 2026-12-05; landing on main. |
 | `ci/casino` | 🎰 THE CASINO + THE 18+ SWITCH (roadmap 48 (a) + (c); owner 2026-12-04) — Resorts Whirled on JFK's landside (west island; `features/casino/`), `ctx.adult` in core (on for the web, OFF in the iPhone app until an 18+ build is approved). Games one landing each: slots → blackjack → roulette → craps → poker room → parody games; a host who learns her name + comps. **Hand-off with `ci/hotel`:** the casino calls `ctx.hotel.comp({ nights: 1, from: "casino", why })` → true if the hotel took it (a comped stay); until `ctx.hotel` has `comp`, Lenny only promises it. Files outside the folder: `core/ctx.js` (`ctx.adult`), `features/index.js` (one import), `together/rooms.js` (`SHARED.casino`), `whatsnew/index.js` (`adult: true` notes hidden with the switch off), docs. Started 2026-12-04. | **Landing 1 LANDED 2026-12-04** (building + `ctx.adult` + 3 slot machines; CI 47404483767: core/platform/skip/ux/music, casino, airport (MEDIUM 190 / 240 calls), jfkcars, jfkkerb, airport-terminal, airport-stage3, interiors, whatsnew, pins, native, clothesjfk green; `sharedrooms` red once in the bar, green locally — a timing flake). **Next:** `ci/casino2` (blackjack + the host, test `casinobj` green locally; craps drafted); roulette waits for the coordinator (a shared wheel needs ~1 event a spin). |
 | `ci/house-lot` | Impound camera and hand, reachable window landings, shared house residents and props | Client implementation and regression tests, 2026-12-02. Rewards remain personal. |
 | `ci/play-latest` | iPhone Play updates and public overflow recovery, 2026-12-02 | Implemented client-side. Verify on iPhone after rollout. |

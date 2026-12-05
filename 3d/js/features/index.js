@@ -92,4 +92,5 @@ import "./useit/geese.js";        // 🍞 feed Lakewood's geese: crumbs buy a tr
 import "./useit/crosswalk.js";    // 🚦 push-to-walk buttons on the avenue crossings (the traffic doesn't care)
 import "./useit/station.js";      // 🚇 Midwood's B/Q station houses: a departures board, a bench, ride the Q to the next station
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
+import "./fresh/index.js";        // 🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
