@@ -102,7 +102,8 @@ export function makeValet(H_, world, enabledFn) {
         if (!H_.group || !enabledFn()) { dropPerson(); return; }
         const me = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
         const at = world(PARK.podium.x + 0.9, PARK.podium.z - 0.2);
-        if (!me || Math.hypot(me.x - at.x, me.z - at.z) > 70) { dropPerson(); return; }
+        // (only on foot and close: a whole person is ~17 draw calls — from the kerb road in the car he'd break JFK's budget)
+        if (!me || !(ctx.foot && ctx.foot.active) || Math.hypot(me.x - at.x, me.z - at.z) > 40) { dropPerson(); return; }
         person();
         if (!V.person) return;
         V.person.obj.position.set(at.x, 0, at.z);

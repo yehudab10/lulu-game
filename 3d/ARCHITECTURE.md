@@ -3637,9 +3637,9 @@ curved, outward-leaning green glass front with white mullions; the plaza (terraz
 two white tube corridors on pylons over the runway fence (their bottoms clear its 3.4 m) to the curved dark-glass GUEST WING
 (7 floors, airside — looked at, never walked) with the ROOFTOP POOL on its slab facing the runway (deck, loungers, a glass rail,
 umbrellas); the old four-engine propeller plane with the triple tail + red cheat-lines + air stairs on the plaza (the
-Kugelstellation — its cocktail lounge is a later landing). Two builds from the same code: the near one (≈ 6.5k triangles) within `LOD.near` (50 m) of the camera, a FAR one (≈ 1.4k: lower-res
+Kugelstellation — its cocktail lounge is a later landing). Two builds from the same code: the near one (≈ 6.5k triangles) while the camera is within `LOD.near` (16 m) of the head house's FOOTPRINT, a FAR one (≈ 2k: lower-res
 roof, the wing's front only, no plane engines / pool details) beyond — JFK's kerb view keeps to its MEDIUM triangle budget (test
-`airport`). Opaque parts = ONE vertex-coloured mesh (front faces only: no
+`airport`; the valet guy, a whole person, is only drawn while she's on foot within 40 m). Opaque parts = ONE vertex-coloured mesh (front faces only: no
 shadow speckle), glass = one more (glows at night: `ctx.atmos.night`), the pool's water, the sign. LOW: no shadow cast.
 **The lobby (`lounge.js`, the interiors engine `hotelLobby`, boxes merged by colour):** in from the kerb under the white vault;
 the front desk on the right (Doris, since 1962 — `ctx.hotel.desk(rt)` is where rooms + stays plug in), the bar on the left
@@ -3691,7 +3691,9 @@ through the terminal's public `addBuilder` brings her back out of the lobby's tu
 roads untouched): cheerfully unhelpful drawn signs ("TKA HOTEL ← YOU JUST PASSED IT", "→ GO ROUND AGAIN"; one atlas mesh), the VALET
 stand by the carpet (✋ on foot next to her car: `PARK.valet` 25, free on a comped stay — the valet really moves her parked car to the
 back of the self-park lot; ✋ "Get my car back" brings it to the kerb), the cheaper SELF-PARK lot in the landside's north-west corner
-(stall lines, a pay machine: `PARK.self` 8, a "shuttle every 2 hrs (ish)" shelter); the 📱 Map's ping leads straight there.
+(stall lines, a pay machine: `PARK.self` 8, a "shuttle every 2 hrs (ish)" shelter); the 📱 Map's ping leads straight there. **👀 People-watching (`dates.js` › `watchTick`):** sat on a lounge banquette or a bar
+stool, the camera turns gently (the engine's `rt.focusAt` — the player's own look wins) to the table whose couple just acted, and
+the lines she overhears come up a little bigger; standing up hands the camera back.
 **Perks:** a night's sleep in her room calls `ctx.perks.stay({ place: "hotel", tier })` (features/perks: rested + breakfast; a suite 3,
 a comp 2, paid 1). Hotel prompts carry no emoji (golden rule 12); its signs, board and sign boards are drawn.
 Tests `hotel`, `hotelwake` (+ pictures `3d/docs/qa/hotel-*`).

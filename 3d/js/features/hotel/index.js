@@ -39,7 +39,9 @@ const SAVE = store("hotel", { visits: 0, comps: [], seen: 0, stay: null, stays: 
 const stays = makeStays(SAVE);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** The near build within `near` m of the camera, the far one beyond (tests: `force` "near" | "far"). */
-export const LOD = { near: 50, force: null };
+// near / far by the camera's distance to the head house's FOOTPRINT (m, not its centre): from JFK's kerb road the near
+// build was over the airport's MEDIUM triangle budget (the airport test's busiest view stands ~23 m off its glass)
+export const LOD = { near: 16, force: null };
 const H_ = { AT, E: null, F: null, group: null, far: null, valetG: null, farMats: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
 
 // ── the frame: hotel-local (x across the front, z back from the road) → the airport's (f, r) → world ──
@@ -139,8 +141,13 @@ function tick() {
     if (!H_.group || H_.E !== ctx.airport.planned.s) build();
     const town = ctx.town && ctx.town.active;
     // near or far build by the camera's distance to the head house
-    const cam = ctx.camera, c = world(0, 0);
-    const near0 = !!cam && Math.hypot(cam.position.x - c.x, cam.position.z - c.z) < LOD.near;
+    const cam = ctx.camera;
+    let near0 = false;
+    if (cam) {
+        const q = local(cam.position.x, cam.position.z);
+        const dx = Math.max(0, Math.abs(q.x) - HEAD.w / 2), dz = Math.max(0, Math.abs(q.z) - HEAD.d / 2);
+        near0 = Math.hypot(dx, dz) < LOD.near;
+    }
     H_.group.visible = !town && (near0 || LOD.force === "near") && LOD.force !== "far";
     H_.far.visible = !town && !H_.group.visible;
     H_.valetG.visible = !town;
