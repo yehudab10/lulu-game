@@ -62,7 +62,24 @@ export class Particles {
     }
 }
 const AX = new THREE.Vector3(0.3, 1, 0.2).normalize();
-const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3();
+const TMP = new THREE.Vector3(), SC = new THREE.Vector3(), FWD = new THREE.Vector3(), UP = new THREE.Vector3();
+// the corner HUD (the hearts / coins pills, ❚❚, 📱) a room's bubble must never sit on (the owner: no clutter) — its boxes in
+// view coordinates (−1..1), read at most every 0.4 s
+const HUD_SEL = ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", ".int-chip"];      // (+ the room's own title chip)
+let hudAt = -1e9, hudBoxes = [];
+function hudCorners() {
+    const now = performance.now();
+    if (now - hudAt < 400) return hudBoxes;
+    hudAt = now; hudBoxes = [];
+    if (typeof document === "undefined") return hudBoxes;
+    const W = innerWidth || 1, H = innerHeight || 1;
+    for (const sel of HUD_SEL) for (const e of document.querySelectorAll(sel)) {
+        const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (!r.width || !r.height || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
+        hudBoxes.push({ x0: r.left / W * 2 - 1 - 0.02, x1: r.right / W * 2 - 1 + 0.02, y0: 1 - r.bottom / H * 2 - 0.03, y1: 1 - r.top / H * 2 + 0.02 });
+    }
+    return hudBoxes;
+}
 
 // ── canvas-painted planes (signs, TV screens, posters, chalkboards) ──────
 /**
@@ -112,7 +129,7 @@ export function roundRect(g, x, y, w, h, r) {
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
-    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false } = {}) {
+    say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false } = {}) {
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
         const W = 640, fs = 44, font = `700 ${fs}px Fredoka, Arial, sans-serif`;
@@ -145,7 +162,7 @@ export class Bubbles {
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, text: String(text).slice(0, 80) };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: String(text).slice(0, 80) };
         this.list.push(b);
         const p = at.isVector3 ? at : at.position;
         sp.position.set(p.x, p.y + yOff, p.z);
@@ -170,11 +187,19 @@ export class Bubbles {
             vh = 2 * d * tn;
             // (her own line — b.cap — at most its normal size: ~60 % of a landscape view's width, a quarter of its height;
             //  ci/roomcam)
-            const wk = b.cap && cam.aspect >= 1 ? 0.6 : 0.9, hk = b.cap ? 0.25 : 0.34;
+            // (everyone else's — the room's people — smaller still: never more than ~a quarter of the view; the owner: clutter)
+            const wk = b.cap && cam.aspect >= 1 ? 0.6 : 0.7, hk = b.cap ? 0.25 : 0.24;
             k = Math.min(1, (vh * cam.aspect * wk) / (b.w * b.fill), (vh * hk) / b.h);
             b.sp.scale.set(b.w * k, b.h * k, 1);
         };
         size();
+        // (a marker over someone else — hideOff, together/rooms.js' 💬 — is hidden while they're off screen, never dragged
+        //  into a corner of the view)
+        if (b.hideOff) {
+            TMP.copy(P).project(cam);
+            b.off = !(TMP.z < 1 && Math.abs(TMP.x) < 1 && TMP.y > -1 && TMP.y < 1);
+            if (b.off) return;
+        }
         // (…and never off the top of the screen: a bubble over someone near the lens rose past the edge, its first lines
         //  cut — it comes down until its top is on screen)
         TMP.set(P.x, P.y + b.h * k / 2, P.z).project(cam);
@@ -194,6 +219,31 @@ export class Bubbles {
         };
         if (side()) moved = true;
         if (moved) { size(); side(); }      // (moved = a new depth: sized again, and its ends checked again at that size)
+        this.clearHud(b, k, cam, tn, FW);
+    }
+    /** Never on the corner HUD (the pills, ❚❚, 📱): a bubble that would overlap one slides down below it; if there's no room
+     *  below, it shrinks (≥ half its size) until it clears. */
+    clearHud(b, k, cam, tn, FW) {
+        const boxes = hudCorners();
+        if (!boxes.length) return;
+        const P = b.sp.position;
+        SC.setFromMatrixColumn(cam.matrixWorld, 0); UP.setFromMatrixColumn(cam.matrixWorld, 1);
+        for (let pass = 0; pass < 3; pass++) {
+            const rx = P.x - cam.position.x, ry = P.y - cam.position.y, rz = P.z - cam.position.z;
+            const z = rx * FW.x + ry * FW.y + rz * FW.z;
+            if (z <= 0.3) return;
+            const hh = z * tn, hw = hh * cam.aspect;
+            const cx = (rx * SC.x + ry * SC.y + rz * SC.z) / hw, cy = (rx * UP.x + ry * UP.y + rz * UP.z) / hh;
+            const halfW = (b.sp.scale.x * b.fill / 2) / hw, halfH = (b.sp.scale.y / 2) / hh;
+            const hit = boxes.find(r => cx + halfW > r.x0 && cx - halfW < r.x1 && cy + halfH > r.y0 && cy - halfH < r.y1);
+            if (!hit) return;
+            const want = hit.y0 - halfH - 0.02;                    // (its top just under the HUD item)
+            if (want - halfH > -0.95) { P.addScaledVector(UP, (want - cy) * hh); continue; }
+            // (no room below: smaller, then try again)
+            const s = Math.max(0.5, (hit.y0 + 0.95) / (2 * halfH + 0.04));
+            b.sp.scale.multiplyScalar(s);
+            if (s <= 0.5) return;
+        }
     }
     update(dt) {
         for (let i = this.list.length - 1; i >= 0; i--) {
@@ -203,7 +253,7 @@ export class Bubbles {
             const rise = Math.min(1, (b.life - b.t) * 6);
             b.sp.position.set(p.x, p.y + b.yOff + rise * 0.15, p.z);
             this.fit(b);
-            b.mat.opacity = Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
+            b.mat.opacity = b.off ? 0 : Math.min(1, b.t * 4) * Math.min(1, rise * 1.5);
             if (b.t <= 0) { this.set.scene.remove(b.sp); b.mat.dispose(); b.tex.dispose(); this.list.splice(i, 1); }
         }
     }
