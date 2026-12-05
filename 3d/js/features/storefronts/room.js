@@ -59,11 +59,12 @@ function build(rt) {
     box(accent, DOOR.x + 0.75, W / 2, 0, 0.6, D / 2 - 0.06, D / 2 + 0.06);
     col("back", -W, W, -D / 2 - 0.5, -D / 2 + 0.1);
     col("f1", -W, DOOR.x - 0.75, D / 2 - 0.12, D / 2 + 1); col("f2", DOOR.x + 0.75, W, D / 2 - 0.12, D / 2 + 1);
-    grp = "back";
     // the back shelves + their goods (colours from the shop's palette, a different pattern per shop)
     const r = rnd(id || "shop"), kind = shopKind(R);
     rt.data.kind = kind;
     for (const [x0, x1] of [[-3.7, -1.2], [1.2, 3.7]]) {
+        grp = "shelf" + x0;          // (one merged mesh per shelf UNIT: furniture-sized, so the room camera fades it like any
+                                     //  piece of furniture — one long baked run was too big to fade and stood in front of the lens)
         // (an OPEN shelf unit — a back panel, two sides, a top, a plinth: it was one solid block, the goods buried inside it)
         box(shade(shelfC, -0.08), x0, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.08);
         box(shelfC, x0, x0 + 0.06, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52); box(shelfC, x1 - 0.06, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52);
@@ -92,7 +93,7 @@ function build(rt) {
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
     rt.pointLight("shop", "#fff4e0", 6, 10).position.set(0, 2.7, 0);
     try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }
-    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "back");
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
     // the person + the two things to do
     const who = R.who || { key: "npcMan", name: "the owner" };
     rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });

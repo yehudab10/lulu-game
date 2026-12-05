@@ -75,6 +75,30 @@ export function dressShopRoom(rt, kind, R) {
         else { D.cyl(0.22, 0.12, "#8D5A2B", -3.75, 1.14, -2.1, { seg: 12, r2: 0.25 }); for (let i = 0; i < 5; i++) D.sph(0.07, "#D9973F", -3.75 + Math.cos(i * 1.3) * 0.11, 1.22, -2.1 + Math.sin(i * 1.3) * 0.11, { sy: 0.75 }); }
     }
 
+    // ── the bare band above the tile: a lit sign right of the menu board + the wall of fame continued along the right wall ──
+    const neon = D.paint("neon", 300, 200, (g, w, h) => {
+        g.fillStyle = "#1B1B1B"; rrect(g, 0, 0, w, h, 18); g.fill();
+        g.lineJoin = "round"; g.lineCap = "round";
+        const glow = (c, wdt) => { g.shadowColor = c; g.shadowBlur = 18; g.strokeStyle = c; g.lineWidth = wdt; };
+        if (pizza) { glow("#FFB300", 8); g.beginPath(); g.moveTo(w * 0.2, h * 0.22); g.quadraticCurveTo(w * 0.5, h * 0.08, w * 0.8, h * 0.22); g.lineTo(w * 0.5, h * 0.82); g.closePath(); g.stroke();
+            glow("#FF5252", 6); for (const [x, y] of [[0.42, 0.32], [0.58, 0.36], [0.5, 0.52]]) { g.beginPath(); g.arc(w * x, h * y, 10, 0, 7); g.stroke(); } }
+        else { glow("#FFB300", 8); for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(w * (0.26 + i * 0.16), h * 0.48 + (i % 2 ? -8 : 8), 26, 20, i % 2 ? 0.5 : -0.5, 0, 7); g.stroke(); } }
+        g.shadowBlur = 0;
+        text(g, pizza ? "HOT" : "FRESH", w / 2, h * 0.9, 28, pizza ? "#FF5252" : "#FFD180");
+    });
+    D.decal(neon, 0.9, 0.6, 1.5, 2.05, -DEP / 2 + 0.02, { lit: true });
+    const fame = (k) => D.paint("fame" + k, 200, 240, (g, w, h) => {
+        g.fillStyle = "#5D4037"; g.fillRect(0, 0, w, h); g.fillStyle = "#FFFFFF"; g.fillRect(12, 12, w - 24, h - 24);
+        g.fillStyle = ["#90CAF9", "#FFCC80", "#C5E1A5"][k]; g.fillRect(22, 22, w - 44, h - 90);
+        const cx = w / 2, cy = 90; g.fillStyle = "#F1C9A5"; g.beginPath(); g.arc(cx, cy, 28, 0, 7); g.fill();
+        g.fillStyle = ["#3E2723", "#212121", "#8D6E63"][k]; g.beginPath(); g.arc(cx, cy - 12, 28, Math.PI, 0); g.fill();
+        g.fillStyle = ["#1565C0", "#C62828", "#2E7D32"][k]; g.beginPath(); g.ellipse(cx, cy + 62, 44, 30, 0, Math.PI, 0); g.fill();
+        g.strokeStyle = "#263238"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy + 6, 10, 0.2, Math.PI - 0.2); g.stroke();
+        text(g, ["A CANTOR", "A RABBI'S COUSIN", "THE MAYOR (ONCE)"][k], w / 2, h - 44, 18, "#3E2723", { maxW: w - 30 });
+        text(g, "ate here", w / 2, h - 22, 14, "#8D6E63", { weight: 600 });
+    });
+    for (let k = 0; k < 3; k++) D.decal(fame(k), 0.55, 0.66, W / 2 - 0.08, 1.75, -0.9 + k * 1.05, { ry: -Math.PI / 2 });
+
     // ── the room's clock on the back wall, right (features/alive's own would land on the menu board) ──
     D.clock(4.2, 2.3, -DEP / 2 + 0.03, 0);
 

@@ -94,10 +94,11 @@ export function dressShop(rt, { wallC, shelfC, accent, W, D, WALL, kind = "goods
 
     // ── the shelves' stock for the kind (both units: x −3.7 … −1.2 and 1.2 … 3.7, boards at y 0.55 / 1.15 / 1.75, z 2.55 … 2.9) ──
     if (kind !== "goods") {
-        Dz.cluster("stock", { wall: true });
+
         const BOOK = ["#7B1F24", "#1F3A5F", "#2E5D3A", "#5D4037", "#3E2723", "#8D6E3C", "#283593", "#4E342E"];
         const FRUIT = ["#E53935", "#7CB342", "#FB8C00", "#FDD835", "#8E24AA", "#43A047"];
         for (const [x0, x1] of [[-3.64, -1.26], [1.26, 3.64]]) for (const y of [0.55, 1.15, 1.75]) {
+            Dz.cluster("stock" + x0);        // (per shelf unit, furniture-sized: the camera fades it with its shelf)
             let x = x0 + 0.04;
             if (kind === "books") while (x < x1 - 0.06) { const w = 0.04 + rnd() * 0.04, h = 0.22 + rnd() * 0.14; Dz.box(w, h, 0.28, BOOK[(rnd() * BOOK.length) | 0], x + w / 2, y + h / 2, 2.72); x += w + 0.004; if (rnd() < 0.06) x += 0.12; }
             else if (kind === "deli") while (x < x1 - 0.12) { const tall = rnd() < 0.5; Dz.cyl(0.055, tall ? 0.18 : 0.12, tall ? "#D7CCC8" : shade(accent, (rnd() - 0.5) * 0.3), x + 0.06, y + (tall ? 0.09 : 0.06), 2.72, { seg: 8 }); Dz.cyl(0.058, 0.025, accent, x + 0.06, y + (tall ? 0.19 : 0.13), 2.72, { seg: 8 }); x += 0.15; }
