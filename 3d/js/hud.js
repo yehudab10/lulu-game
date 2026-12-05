@@ -180,6 +180,7 @@ export function setSign(o, dt = 0) {
     else SG.loudT -= dt;
     const quiet = SG.loudT <= 0 && !o.near;
     if (quiet !== SG.quiet) { SG.quiet = quiet; s.classList.toggle("quiet", quiet); }
+    dockSign(s);
     const f = o.frac == null ? -1 : Math.round(Math.max(0, Math.min(1, o.frac)) * 100);
     if (f !== SG.f) {
         SG.f = f;
@@ -206,6 +207,33 @@ export function roomSign(o) {
 export function roomSignPing(sec = 2) { if (SG.room) { SG.room.n++; SG.room.hold = sec; } }
 /** Step aside now (Lulu speaks: her line is the moment). */
 export function roomSignHide() { if (SG.room) SG.loudT = 0; }
+/** ci/artpass — the room's signs on screen (NDC rects, the interiors engine): the plaque slides sideways off the biggest one
+ *  it would cover (to the side with room), else stays. Re-sent every frame while the plaque is up. */
+export function roomSignClear(rects) { SG.clear = rects && rects.length ? rects : null; SG.clearT = NT.now; }
+function dockSign(s) {
+    const want = SG.kind === "room" && !SG.quiet && SG.clear && NT.now - (SG.clearT || 0) < 0.5;
+    if (!want) { if (s.style.translate) s.style.translate = ""; SG.dockXY = null; return; }
+    const W = innerWidth, H = innerHeight;
+    // (measured from its own place: the applied offset is taken back out — no transition, so the rect is exact)
+    const cur = s.style.translate, o = SG.dockXY || [0, 0], R0 = s.getBoundingClientRect();
+    const r = { left: R0.left - o[0], right: R0.right - o[0], top: R0.top - o[1], bottom: R0.bottom - o[1] };
+    // (a backdrop — a window's view, a wall-sized mural — is scenery, not a sign: only things smaller than ~a third of the screen)
+    const px = SG.clear.filter(q => (q.x1 - q.x0) * (q.y1 - q.y0) / 4 < 0.33).map(q => ({ l: (q.x0 + 1) / 2 * W, r: (q.x1 + 1) / 2 * W, t: (1 - q.y1) / 2 * H, b: (1 - q.y0) / 2 * H }));
+    const hit = (dx, dy) => px.some(q => Math.min(r.right + dx, q.r) - Math.max(r.left + dx, q.l) > 4 && Math.min(r.bottom + dy, q.b) - Math.max(r.top + dy, q.t) > 4);
+    let dx = 0, dy = 0;
+    if (hit(0, 0)) {
+        // just under the sign it covers (the plaque stays centred, the board stays readable), if that's still the top half…
+        const under = Math.max(...px.filter(q => Math.min(r.right, q.r) - Math.max(r.left, q.l) > 4).map(q => q.b)) + 8 - r.top;
+        if (r.bottom + under < H * 0.5 && !hit(0, under)) dy = under;
+        else {      // …else sideways, to whichever side has room
+            const left = 12 - r.left, right = W - 12 - r.right;
+            dx = !hit(right, 0) ? right : !hit(left, 0) ? left : 0;
+        }
+    }
+    const v = dx || dy ? `${Math.round(dx)}px ${Math.round(dy)}px` : "";
+    if (v !== cur) s.style.translate = v || "";
+    SG.dockXY = [Math.round(dx), Math.round(dy)];
+}
 /** The plaque is up (loud) right now. */
 export const roomSignUp = () => !!(SG.room && SG.kind === "room" && SG.quiet === false);
 /** The sign is up (playing / walking outdoors, the HUD on, not folded into a phone's objective line). */
