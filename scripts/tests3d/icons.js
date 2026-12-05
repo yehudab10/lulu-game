@@ -55,6 +55,17 @@ module.exports = {
     const miss = await t.L(`import("./js/core/icons.js").then(m => [...m.MISSES].map(([e, n]) => e + "×" + n).join(" "))`);
     console.log("    (emoji on screen with no drawing yet: " + (miss || "none") + ")");
 
+    // 🗨️ the dialogue box: the speaker's own face (Ima at the door, a step away), a name plate; a note shows a drawn icon
+    await t.L(`import("./js/core/dialog.js").then(m => { m.say("Ima", "Be home for dinner, Lulu! And take a sweater.", { emoji: "👩", color: "#8E5CC2" }); return true; })`);
+    await t.frames(30);
+    const dl = await t.L(`import("./js/core/portrait.js").then(m => ({ face: !!document.querySelector("#dialog.open .who canvas.dlg-face"), icon: !!document.querySelector("#dialog.open .who svg.ic"), name: document.querySelector("#dialog .name").textContent, text: document.querySelector("#dialog .text").textContent, ps: m.PS }))`);
+    t.check("🗨️ a line from someone standing near shows HER face (a rendered portrait), the name + the words intact", dl.face && !/^lulu/i.test(dl.ps.who || "") && dl.name === "Ima" && /sweater/.test(dl.text), JSON.stringify(dl));
+    await shot("up-noon-dialog");
+    await t.L(`import("./js/core/dialog.js").then(m => { m.say("Note", "Milk, eggs, challah.", { emoji: "📋" }); return true; })`);
+    await t.frames(4);
+    const dn = await t.L(`({ face: !!document.querySelector("#dialog.open .who canvas"), icon: !!document.querySelector("#dialog.open .who svg.ic-list") })`);
+    t.check("…a note (not a person) never guesses a face: the drawn icon", !dn.face && dn.icon, JSON.stringify(dn));
+    await t.L(`import("./js/core/dialog.js").then(m => (m.closeDialog(), true))`);
     // motion: a lost heart breaks then settles empty; coins count up to the new number and the pill bumps
     await g(`(ctx.G.hearts = Math.max(1, (ctx.G.maxHearts || 3) - 1), L3.H.setHearts(ctx.G.hearts, ctx.G.maxHearts || 3), true)`);
     await t.frames(2);
@@ -104,7 +115,7 @@ module.exports = {
       await g(`(ctx.atmos.debug.time("noon"), true)`);
       await t.page.setViewportSize({ width: 390, height: 844 });
       await g(`(L3.H.toast("+25 💰 Great tip!", "gold", { prio: 3 }), L3.H.banner("<b>🏙️ WELCOME TO LAKEWOOD</b><small>Pop.: Yes</small>", 2, { key: "t", prio: 2 }), true)`);
-      await t.frames(8);
+      await t.until(`document.querySelector("#toasts .toast")`, "the toast shows", 6000);
       const tb = await t.L(`({ toast: document.querySelectorAll("#toasts svg.ic").length, banner: document.querySelectorAll("#banner svg.ic").length })`);
       t.check("a toast's + a banner's emoji are drawn", tb.toast >= 1 && tb.banner >= 1, JSON.stringify(tb));
       await shot("up-noon-toast");

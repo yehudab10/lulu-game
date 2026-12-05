@@ -843,7 +843,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .law-wanted .stars b.off .ic { --ic-a: #fff; opacity: .4; }
 .tbtn .ic { width: 1.2em; height: 1.2em; }
 /* dark surfaces (the prompt, toasts, the touch buttons, hints): a white "sticker" outline so a dark shape never sinks in */
-.prompt, .toast, .tbtn, #padHint, .hud-hint { --ic-line: rgba(255, 255, 255, .96); }
+.prompt, .toast, .tbtn, #padHint, .hud-hint, .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 body.tv #hearts .ic { width: 34px; height: 34px; } body.tv .pill .hud-coin { width: 32px; height: 32px; }
 body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { width: 26px; height: 26px; }
 @media (prefers-reduced-motion: reduce) { #hearts .hrt, .pill.bump, .pill.spend, .prompt.in { animation: none !important; } }

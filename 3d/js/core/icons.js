@@ -218,6 +218,8 @@ const CSS = `
 .ic .a { fill: var(--ic-a, var(--d-a)); } .ic .b { fill: var(--ic-b, var(--d-b)); } .ic .c { fill: var(--ic-c, var(--d-c)); }
 .ic .k { fill: var(--ic-ink, ${INK}); } .ic .w { fill: #fff; } .ic .g { fill: ${GOLD}; } .ic .n { fill: none; }
 .ic .h { fill: #fff; stroke: none; opacity: .7; }
+/* ON DARK (a dark pill, the prompt, the night): a white rim instead of the ink outline; the flat glyphs take the text colour */
+.ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
 .ie > .vh, .ic-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
