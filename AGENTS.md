@@ -219,6 +219,9 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
    kill tip/busk/pet farming). Rewards are capped or once-per-run.
    **One recorded exception (owner, 2026-12-04, roadmap 48): the casino's bets have no daily cap** — they are a wager
    with a real house edge, not a free source; never below 0, the bet is taken before the outcome shows.
+   **The lottery is under the same exception (owner, 2026-12-04, "maybe lottery tickets now that the game is 18+";
+   `features/lottery/`, `ci/lottery`)**: scratch-offs (return 0.66–0.71) + the nightly Kvetch 5 (≈ 0.5), the price taken
+   before anything shows, the outcome saved at purchase (a device ledger like the casino's), behind `ctx.adult`.
 6. **Party mode** (🎉 multiplayer): everything a solo drive has should work in a
    party except Story mode (`journey`) and Dina's mode (`dina`). Personal things
    (your cops, your scenes) must never desync shared traffic or freeze friends;
@@ -246,6 +249,23 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     (d) **who's first / things that outlast a visit — the relay's claims + room notes** (MULTIPLAYER.md › Steps 4 + 5;
     keys `a-z0-9:_` ≤ 32), with a `ctx.repairs` record so nothing silently resets. Report extra messages per
     player-hour before landing anything past (b); anything streaming (more than a few a minute) needs the coordinator.
+12. **It has to LOOK like a finished game** (owner, 2026-12-04, before Shabbos: "I expect everything to be implemented
+    and look good rather then emojis or a bunch of words. I want everything polished as if it's a real game going to
+    game people who are gonna judge this harshly in terms of graphics/animation/ui/ux"). For everything you build or touch:
+    (a) **Drawn art, not emoji.** An emoji is never the picture of a thing: slot reels, cards, dice, chips, shop goods,
+    signs, map pins, HUD icons, button glyphs are drawn (SVG / a canvas texture / a model) in the game's style. The
+    shared icon set is `3d/js/core/icons.js` (branch `ci/icons`; style page `3d/docs/ui-style.md`) — use it once it's
+    on main; until then draw yours to that page. Emoji stay only inside characters' chat lines and jokes.
+    (b) **Show, don't write.** No paragraphs on screen. A card says one short line and shows the thing; a rule is
+    learnt by doing it; a state is a picture / a colour / a motion on the thing itself, not a sentence about it.
+    (c) **Nothing pops, nothing stands like a post.** Panels and prompts ease in and out, buttons answer a press,
+    numbers count, wins celebrate; people in a scene move (rule: a gesture or an idle, heads follow her); doors,
+    drawers, wheels, lights move when used. Sound on every action.
+    (d) **Framed like a game.** In a room or at a table the camera frames her and the thing; nothing covers the
+    subject; one title at most, gone after a few seconds; the controls hint at the bottom, the first time only.
+    (e) **Judge your own screenshots harshly before you land** — phone sideways AND upright: would this pass in a
+    store trailer? Cut-off text, a flat grey box, a black silhouette, stacked labels or a plain rectangle of a
+    building = not done. Still inside the phone budgets (golden rule: cheap on phones).
 
 ## 4. Setup and tests
 
@@ -329,7 +349,9 @@ branches below right now — pick one up. Each is based on an older `main`: merg
 
 | branch | what it is | where it stopped / what's left |
 |---|---|---|
+| `ci/lottery` | 🎟️ LOTTERY TICKETS (the owner, 2026-12-04: "Maybe lottery tickets now that the game is 18+") — `features/lottery/`, `ctx.lottery`: the Tri-State Mazel Lottery, scratch-offs you really scratch + the nightly Kvetch 5 draw, sold at the makolets + Gas & Gossip, big wins at City Hall; behind `ctx.adult`; a wager under golden rule 5's casino exception | **LANDED 2026-12-04** (one landing: scratch-offs + the Kvetch 5 + City Hall claims + 📱; test `lottery`). Left: the draw on TVs (needs a hook in `features/usables`), a third seller. Plan + notes: `3d/docs/next/ci-lottery.md` |
 | `ci/perks` | ✨ PLACES + PROPERTY WITH A REAL USE (owner 2026-12-04: "why he'd ever buy a house or get a room in a hotel") — `features/perks/` → `ctx.perks` (timed boosts as data: 😴 Rested · 🍽️ Fed · ☕ Coffee · 😎 Charm · 🕶️ Low profile), her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, `ctx.perks.stay()` for ci/hotel. Plan + hand-off: `3d/docs/next/ci-perks.md` | **LANDED 2026-12-04** (all of it, one landing; CI groups perks, core, platform, interiors, airport-terminal, airport-stage3, casino, realestate, realestateyard, cars, towhome, garage, shops, decor, footbounds, hudfit, calm, whatsnew green). Hooks it added elsewhere (one line each): foot `bounds.fast`, garage/buy.js `pay` → `ctx.perks.discount`, cars `safeSpot` + never towed by her own home, realestate's buy line. **For ci/hotel:** call `ctx.perks.stay()` / `room()` / `hideout()` — see the notes file. |
+| `ci/roll2` | 🤸 A ROLL WORTH PRESSING (owner 2026-12-04: "Rolling still doesn't seem to have a great use case most of the time") — `features/roll/` (a USES table + the lit roll-button label: DODGE · TUMBLE · HIDE · DUCK), small hooks in `features/moves/foot.js` + `features/foot/index.js`; test `roll2` | **LANDED 2026-12-04** — the roll button lights up with its use (DODGE a car · DODGE a cop's grab · TUMBLE · HIDE), a hard landing stumbles unless she rolls, the chain (FAST list, ≤ 1.25× with ☕), a breath between moves + out-of-breath slides (no spam exploit). Hooks: `ctx.roll.begin/step/finish` from moves/foot.js, `ctx.roll.hidden` from foot's chase, `F.landV` from jump.js, a script's `keepVel`. Not done: DUCK / SLIP shortcuts (needs town geometry), HIDE indoors (homes in flux). Notes `3d/docs/next/ci-roll2.md` |
 | `ci/exitsign` | 🛣️ THE ROAD SIGN AT THE TOP (owner via the coordinator, 2026-12-04: less clutter, more immersion) — the pink trip bar → ONE sign drawn like the real thing: a green guide sign for the next exit ([EXIT 9] MIDWOOD 1.8 mi → ↗ at the ramp, quiet in between), the blue services sign for a rest area, a street-name blade in a town (fades to almost nothing, back on a new street), JFK's / a rest area's / a town's title card ON the sign (`banner(…, { sign: true })`); the exits feature's second "next exit" chip removed. `hud.js` › `setSign` + `app.js` › `roadSign`; test `exitsign` | IN PROGRESS 2026-12-04 |
 | `ci/casino` | 🎰 THE CASINO + THE 18+ SWITCH (roadmap 48 (a) + (c); owner 2026-12-04) — Resorts Whirled on JFK's landside (west island; `features/casino/`), `ctx.adult` in core (on for the web, OFF in the iPhone app until an 18+ build is approved). Games one landing each: slots → blackjack → roulette → craps → poker room → parody games; a host who learns her name + comps. **Hand-off with `ci/hotel`:** the casino calls `ctx.hotel.comp({ nights: 1, from: "casino", why })` → true if the hotel took it (a comped stay); until `ctx.hotel` has `comp`, Lenny only promises it. Files outside the folder: `core/ctx.js` (`ctx.adult`), `features/index.js` (one import), `together/rooms.js` (`SHARED.casino`), `whatsnew/index.js` (`adult: true` notes hidden with the switch off), docs. Started 2026-12-04. | **Landing 1 LANDED 2026-12-04** (building + `ctx.adult` + 3 slot machines; CI 47404483767: core/platform/skip/ux/music, casino, airport (MEDIUM 190 / 240 calls), jfkcars, jfkkerb, airport-terminal, airport-stage3, interiors, whatsnew, pins, native, clothesjfk green; `sharedrooms` red once in the bar, green locally — a timing flake). **Next:** `ci/casino2` (blackjack + the host, test `casinobj` green locally; craps drafted); roulette waits for the coordinator (a shared wheel needs ~1 event a spin). |
 | `ci/house-lot` | Impound camera and hand, reachable window landings, shared house residents and props | Client implementation and regression tests, 2026-12-02. Rewards remain personal. |

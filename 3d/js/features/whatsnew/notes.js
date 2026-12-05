@@ -15,6 +15,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-04 ──
+    { id: "roll-uses", date: "2026-12-04", kind: "big", emoji: "🤸", title: "The roll button tells you when",
+        text: "It lights up when a roll would help: DODGE a car about to hit you, TUMBLE out of a big drop, HIDE from a cop behind a tree." },
+    { id: "lottery", date: "2026-12-04", kind: "big", emoji: "🎟️", title: "Lotto machines at the makolet", adult: true,
+        text: "Scratch-offs you really scratch, and a Kvetch 5 draw every night at 9. Big wins get claimed at City Hall, minus a \"fee\"." },
     { id: "perks-home", date: "2026-12-04", kind: "big", emoji: "🛏️", title: "Your own home pays off",
         text: "Sleep in your own bed and shrug off a crash. Eat at home, stash your things, and hide from the cops behind your own door." },
     { id: "road-sign", date: "2026-12-04", kind: "small", emoji: "🛣️", title: "Real road signs up top",
