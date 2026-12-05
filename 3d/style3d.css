@@ -1047,3 +1047,9 @@ body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-eve
    pokes out from behind the panel (ci/icons) */
 #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { transition: opacity .18s cubic-bezier(.2, .8, .2, 1); }
 body:has(#screen:not(.hidden) > #screenCard:is(.pause-card, .settings-card, .controls-card)) #hud :is(.hud-tl, .hud-top, .hud-tr, .hud-br, .hud-slot, #objLine) { opacity: 0; transition-duration: .12s; }
+
+/* toasts never ellipsize their reward (ci/icons): the words may wrap to two lines, the amount ("+25 💰") stays whole */
+#toasts .toast { white-space: normal; text-overflow: clip; display: flex; align-items: center; gap: 0; line-height: 1.18; border-radius: 18px; text-align: right; }
+#toasts .toast .tx { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#toasts .toast .amt { flex: none; white-space: nowrap; margin-left: .3em; }
+#toasts .toast .ct { flex: none; }
