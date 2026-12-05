@@ -17,11 +17,11 @@ city hall 74 → 80 · bank 65 → 73 · school 62 → 67. The test checks the d
   city hall 74 vs 160 — the opposite of what LOW is for.
 
 ## Left
+- Wall clocks: `D.clock()` places features/alive's animated clock where the room wants it (it used to add a second one in
+  the middle of the back wall, on top of signs); `D.hasClock()` for sets with their own modelled clock.
 - The bar (The Thirsty Scholar) was already well dressed — left as it is.
-- The beach boardwalk, the roadside rooms (`places/roadrooms.js`: Trooper Post 7, the Highway Traffic Court trailer,
-  Hatzalah, the Weigh Station, Doc-in-a-Box) are box-built and still plain — next candidates for `dresser`.
+- The roadside rooms are dressed (`places/roadrooms-set.js`); the beach boardwalk is not yet.
 - The cell block in law's jail (`law/jail.js`, model `lawCell`) is fine; the precinct EXTERIOR shot (`lawStation`) not looked at.
-- City hall's window signs still use emoji in their labels (`cityhall/lobby.js` › WINDOWS) — rule 12 (a): draw them.
 - Pre-existing failures seen (identical on clean main, not from this branch): `courts` "hearing 2 plays line by line";
   `cityhall` "the visit: no jump glitch" (the camera jumps ~3 km as she walks out to footRun) + "using every hot-spot
   pays / costs nothing" (the Taxes window takes 20).

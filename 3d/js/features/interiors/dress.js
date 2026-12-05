@@ -135,6 +135,15 @@ export function dresser(rt) {
     /** Cover x0..x1 × z0..z1 with a tile painted by draw(g, px) (px × px canvas = `tile` metres square, repeated). */
     D.floor = (x0, x1, z0, z1, tile, draw, { px = 256, y = 0.009, rough = 0.55 } = {}) => { floorSpec = { x0, x1, z0, z1, tile, draw, px, y, rough }; };
 
+    /** THE room's wall clock at (x, y, z) facing ry: features/alive's animated one (its hands on the world clock) when that
+     *  feature is on — it then doesn't hang a second one at the back wall's middle — else nothing (draw() is the fallback:
+     *  a painted face). One per room. */
+    D.clock = (x, y, z, ry = 0, draw = null) => {
+        if (ctx.alive && ctx.alive.loop) { try { ctx.alive.loop(rt, "clock", { x, y, z, ry }); return; } catch (e) { console.error("[dress] clock", e); } }
+        if (draw) draw();
+    };
+    /** The room's model already has a clock of its own (not named "clock"): tell features/alive not to add another. */
+    D.hasClock = () => { const o = new THREE.Object3D(); o.name = "ClockOfTheSet"; rt.set.add(o); };
     /** A collision box (world x0..x1 × z0..z1) she walks round. */
     D.col = (x0, x1, z0, z1, id = "dress") => { rt.cols.push({ id, x0, x1, z0, z1, on: true }); };
 

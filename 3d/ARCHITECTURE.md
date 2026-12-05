@@ -929,7 +929,8 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 `<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
-(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`).
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`). `D.clock(x, y, z, ry)` = the room's ONE wall clock
+(features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
 `bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
 pictures at `ROOMDRESS_QA=before|after`).
 
@@ -1427,6 +1428,11 @@ build (≈ 700 tris: smooth normals, cut arches + liners, round wheels, one glas
 in the shader, the wagon's wood) is drawn as ONE InstancedMesh for every shape (`nearcars.js`; the shapes are morph offsets
 `d1–d3` / `n1–n3`, an instance's `ishape` picks one). A bumped / walked-up car is lifted out as `nearCarObject(shape, paint)` —
 the same build. LOW: the far build only. Near cars thin out along the line of sight (`core/seethrough.js`, `all`).
+**HERO cars (ci/worldlook3):** the ≤ 6 nearest within 12 m of the camera (`nearcars.js › HERO`) are a SECOND InstancedMesh
+of the finer build (`nearSoup(s, true)`, ≈ 1250 tris: 16-sided wheels with a rounded tyre shoulder, the 8-point body ring —
+a side that bulges, a two-step shoulder, a crowned hood; +1 draw); a lifted car is the hero build too (not on LOW). Every
+near / hero wheel's hub face is drawn in the shader round the axle (`uWheel`: a tyre band, a bright rim lip, five spokes,
+a cap), so even the 8-sided build's hub reads round; the glass has a pale sky line along each window's top. `?herocars=0`.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
