@@ -336,7 +336,10 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   `3d/docs/qa/nightlight-*`). **Rooms** (round 2): every indoor / night set from `core/sets.js` › `makeSet` has a warm
   `key` light from over the camera's shoulder (aimed each frame by `set.view.frame`, which app.js calls before a set's
   render; `set.keyLevel` 0 = off) + a soft vignette (`#roomVignette`, a CSS layer over the canvas, while such a set
-  shows). Test `roomlight` (pictures `3d/docs/qa/roomlight-*`).
+  shows); a room's backdrop past the cut-away wall is a muted warm colour with a brightness floor (was a black void), and a
+  low warm ambient `fill` lets dark walls read. Test `roomlight` (pictures `3d/docs/qa/roomlight-*`). **Dusk + dawn**:
+  atmos' keyframes have a real golden hour (0.41–0.445, a low deep-amber sun) and a BLUE HOUR after sunset (0.535) and
+  before dawn (0.875) — pictures `3d/docs/qa/dusk-avenue-m-*`.
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on

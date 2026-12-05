@@ -21,6 +21,8 @@ export const NOTES = [
         text: "Roulette at Resorts Whirled: put your chips down, then watch the ball run the wheel with everyone in the room." },
     { id: "casino-tables", date: "2026-12-05", kind: "big", emoji: "🎲", title: "Pull up a chair at Resorts Whirled", adult: true, where: "jfk:casino",
         text: "Real reels, real cards, real dice on the felt. Shloimy's craps table is open, and the slot machines finally light up." },
+    { id: "golden-hour", date: "2026-12-05", kind: "small", emoji: "🌇", title: "Golden hour, then blue hour",
+        text: "Evenings glow amber before sunset, then the sky turns deep blue as the lamps come on. Early mornings get their blue hour too." },
     { id: "night-light", date: "2026-12-05", kind: "big", emoji: "🌕", title: "Nights you can see in",
         text: "Moonlight keeps Lulu, cars and the street easy to see after dark. Lamps, porches and late shops throw warm light on the pavement." },
     { id: "town-moves", date: "2026-12-05", kind: "big", emoji: "🚶", title: "The whole town walks for real",

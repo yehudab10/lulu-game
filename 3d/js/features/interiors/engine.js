@@ -369,7 +369,7 @@ export class Room {
 
     build(luluKey, s2) {
         const def = this.def;
-        const set = this.set = makeSet({ light: def.light || "indoor", sky: def.sky, fog: def.fog });
+        const set = this.set = makeSet({ light: def.light || "indoor", sky: def.sky, fog: def.fog, room: !def.outdoor });
         if (def.fov) { set.camera.fov = def.fov; set.camera.updateProjectionMatrix(); }
         const root = this.root = models[def.model].clone(true);
         set.add(root);
