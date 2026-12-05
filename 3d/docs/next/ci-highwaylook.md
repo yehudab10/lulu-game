@@ -10,6 +10,10 @@
   road events, so the roadside's own count is measured directly (`hw` in the test's output).
 - Pictures: `3d/docs/qa/highwaylook-{before,after}-<spot>-<hour>[-low|-upright]-2026-12-05.png`.
 
+## Landings
+- 1: 42f310c / merge 87f9586 — everything above + the snow look + the s≈4428 check.
+- 2: the BEFORE snow + upright pictures (same spots / hours as the AFTER ones).
+
 ## The lap's regions (worth knowing)
 The one world's lap reuses the Story Trip's palettes: fall 0–5000, pool 5000–11300, coast 11300–16000 (beach + ocean on
 the right). Fields + farms only in fall / pool; the coast gets the road furniture + billboards only.
@@ -18,4 +22,5 @@ the right). Fields + farms only in fall / pool; the coast gets the road furnitur
 - Fields read best from above; from the driving camera they are thin bands — a stronger palette or bigger cells could help.
 - Tree clumps don't sway (they're in a merged vertex-colour mesh without the leaves look).
 - Culverts (guardrail over water) not done — the highway has no water crossings to hang them on.
+- The snow look only shows while atmos has snow cover (weather snow — around Chanukah); `?highwaylook=0` compares.
 - The harness's camera sometimes sits ahead of the car at the `farm` spot (a placement quirk of the test, not the game).
