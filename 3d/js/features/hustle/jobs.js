@@ -13,7 +13,9 @@ import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { JOBS, RESULT } from "./data.js";
-import { icon } from "../../core/icons.js";
+import { icon, iconize } from "../../core/icons.js";
+/** A job's drawn badge: its emoji as the set's icon, or the briefcase when the set has none (never a bare emoji). */
+const badge = e => { const h = iconize(e); return /<svg/.test(h) ? h : icon("jobs"); };
 import { jobHud, esc } from "./ui.js";
 import { beacons } from "./beacon.js";
 import { fmt, pick } from "./util.js";
@@ -21,6 +23,16 @@ import { record } from "./log.js";
 import * as SFX from "./sfx.js";
 
 export const J = { job: null, pending: null, again: null, makers: {}, last: null, hist: [] };
+/** (ci/artpass2) The job's opening card: the job's drawn badge in its colour, its name, and who sent it as a small name
+ *  label before their line — not "DVORAH (dispatch): \"…\"" typed out as one quoted sentence. */
+const cap1 = w => String(w).toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
+function introHtml(d, text) {
+    const m = String(text || "").match(/^([^:"“]{2,40}?)\s*(?:\(([^)]*)\))?:\s*[“"](.+)[”"]\s*$/);
+    const who = m ? cap1(m[1].trim()) : "", line = m ? m[3] : String(text || "");
+    return `<span class="hs-intro" style="--acc:${d.color || "#FFC107"}"><span class="hs-ib">${badge(d.emoji)}</span><span class="hs-it"><b>${esc(d.name)}</b>` +
+        `<small>${who ? `<i>${esc(who)}</i> ` : ""}“${esc(line)}”</small></span></span>`;
+}
+
 /** Job modules register themselves: registerJob("cab", create). */
 export function registerJob(id, create) { J.makers[id] = create; }
 
@@ -38,7 +50,7 @@ export function startJob(id, opts = {}) {
     J.last = id;
     emit("hustle:start", { id, via: opts.via || "" });
     const d = job.def;
-    if (opts.intro !== false) H.banner(`<b>${d.emoji} ${d.name}</b><small>${esc(job.intro || d.blurb)}</small>`, 3200, { key: "hustle" });
+    if (opts.intro !== false) H.banner(introHtml(d, job.intro || d.blurb), 3200, { key: "hustle" });
     return job;
 }
 

@@ -80,3 +80,20 @@ Pictures: `3d/docs/qa/artpass2-{before,after}-{law-11-arrest-cuffs-up, law-22-se
 day-03-home-for-dinner-{up,side}, casino-08-slots-phone-side, casino-04-floor-side, casinorl-02-roulette-result-up,
 casinobj-01-bj-play-up}-2026-12-05.jpg`, `artpass2-before-casinohe-01-holdem-decide-up` / `artpass2-after-casinohe-01-holdem-up`.
 Dropped from the list: #6 (craps) — the two bubbles are the 0.15 s cross-fade of one anchor, not a real stack.
+
+**Landing 2** (items 9, 10, 11 + found on the way):
+- `hustle/jobs.js`: a job's opening card = its drawn badge in the job's colour + the name + who sent it as a small name label +
+  their line (was `DVORAH (dispatch): "…"` typed out); `hustle/ui.js`: the radio card steps aside (fades) while a card is up top.
+- `hustle/log.js`: the Jobs log = tiles (a drawn badge per job, ✓ + a number, the record as a small chip; never-tried jobs
+  faded), the last jobs as rows with a drawn ✓ / ✕ and a coin chip; the rules paragraph is gone; 3 columns on a phone too.
+- `hotel/room.js`: her room's surfaces from ONE atlas on one merged mesh — oak planks, a red rug with a gold border + stars,
+  walnut slats, a tufted headboard, a striped cream wallpaper; `hotel/pool.js`: the deck in stone tiles (one draw), loungers
+  with rails, legs and a striped cushion.
+- `casino/roulette.js`: the result SHOWN on the layout — every spot the number covers lights gold (its own cell brightest),
+  her winning chips get a gold ring, the losers go dim.
+- `cameos/er.js`: the ER's "...beep... beep..." caption is two soft monitor beeps instead.
+- `party/index.js`: the party lobby's game tiles + the start button use the drawn icons (not 🏁 🪙 🚓 emoji).
+- fix-ups from the coordinator: the UNDER ARREST header upright stops left of SKIP and its charges wrap (never "…"); the
+  roulette result lights stronger (the number's own cell solid gold).
+Pictures: `3d/docs/qa/artpass2-{before,after}-{hotel-08-room-in-up, hotel-13-pool-deck-up, hustle-01-log-up,
+hustle-08-cab-ride-side, party-01-lobby-side, casinorl-02-roulette-result-up}-2026-12-05.jpg`.

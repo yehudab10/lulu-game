@@ -8,6 +8,9 @@ import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { JOBS } from "./data.js";
 import { esc } from "./ui.js";
+import { icon, iconize } from "../../core/icons.js";
+/** A job's drawn badge: its emoji as the set's icon, or the briefcase when the set has none (never a bare emoji). */
+const badge = e => { const h = iconize(e); return /<svg/.test(h) ? h : icon("jobs"); };
 
 export const LOG = store("hustle", {
     jobs: 0, passed: 0, failed: 0, earned: 0,
@@ -36,23 +39,26 @@ export function record(sum) {
 }
 
 // ── the screen ───────────────────────────────────────────────────────────
+// (ci/artpass2) tiles, not sentences: each job's drawn badge in its colour, its name, ONE big number (done), its record as a
+// small chip with a drawn icon; never-tried jobs are faded; the last jobs as rows with a drawn ✓ / ✕ and a coin chip.
 function html() {
-    const cell = (v, l) => `<div class="cell"><b>${v}</b><span>${l}</span></div>`;
+    const cell = (v, l, ic) => `<div class="cell">${icon(ic, { size: 22 })}<b>${v}</b><span>${l}</span></div>`;
+    const chip = (ic, v) => `<span class="hl-chip">${icon(ic, { size: 15 })}${v}</span>`;
     const jobs = Object.values(JOBS).map(d => {
         const b = LOG.by[d.id] || { n: 0, pass: 0 };
-        const best = d.id === "cab" ? `best shift: ${LOG.best.fares || 0} fares · streak ×${LOG.best.streak || 0}`
-            : d.id === "getaway" ? `best take: ${LOG.best.take || 0} 💰` : `best review: ${"★".repeat(LOG.best.stars || 0) || "—"}`;
-        return `<div class="job" style="--acc:${d.color}"><div class="t">${d.emoji} ${d.name}</div>${b.pass}/${b.n} done<br><small>${best}</small></div>`;
+        const best = d.id === "cab" ? chip("car", `${LOG.best.fares || 0} · ×${LOG.best.streak || 0}`)
+            : d.id === "getaway" ? chip("coin", LOG.best.take || 0) : chip("star", LOG.best.stars || 0);
+        return `<div class="job${b.n ? "" : " none"}" style="--acc:${d.color}"><span class="hl-b">${badge(d.emoji)}</span><div class="t">${esc(d.name)}</div>` +
+            `<div class="hl-n">${icon("check", { size: 14 })}<b>${b.pass}</b><span class="sr">/${b.n} done</span></div>${b.n ? best : ""}</div>`;
     }).join("");
     const recent = LOG.recent.length ? LOG.recent.map(r => {
         const d = JOBS[r.id] || { emoji: "💼" };
-        return `<div>${r.r === "pass" ? "✅" : r.r === "fail" ? "❌" : "↩️"} ${d.emoji} ${esc(r.line)}${r.pay ? ` · <b>+${r.pay} 💰</b>` : ""}</div>`;
-    }).join("") : `<div>Nothing yet — in 🛣️ Cruise, look for a ringing ☎️ payphone or a 📋 HELP WANTED board on the shoulder, or wait for a call.</div>`;
-    return `<div class="hs-log"><h2>💼 Side Jobs</h2>
-        <div class="grid">${cell(LOG.passed, "JOBS DONE")}${cell(LOG.earned.toLocaleString(), "COINS EARNED")}${cell(LOG.failed, "JOBS BOTCHED")}</div>
+        return `<div class="hl-r ${r.r}">${icon(r.r === "pass" ? "check" : r.r === "fail" ? "close" : "back", { size: 16 })}<span class="hl-l">${esc(r.line)}</span>${r.pay ? chip("coin", "+" + r.pay) : ""}</div>`;
+    }).join("") : `<div class="hl-empty">${icon("phone", { size: 18 })} No jobs yet</div>`;
+    return `<div class="hs-log"><h2>${icon("jobs", { size: 26 })} Side Jobs</h2>
+        <div class="grid">${cell(LOG.passed, "DONE", "check")}${cell(LOG.earned.toLocaleString(), "EARNED", "coin")}${cell(LOG.failed, "BOTCHED", "close")}</div>
         <div class="jobs">${jobs}</div>
-        <div class="recent">${recent}</div>
-        <p class="how">Drive into a glowing marker to take a job · quit one from the pause menu · 📻 ${glyph("radio")} changes the station.</p></div>`;
+        <div class="recent">${recent}</div></div>`;
 }
 export function openLog(from = "title") {
     const back = () => { if (from === "title" && ctx.state === "title") showTitle(true); else H.hideScreen(); };
