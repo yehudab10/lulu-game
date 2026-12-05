@@ -122,7 +122,8 @@ module.exports = {
         if (!await t.until(inRoom(id), `back into ${id}`, 60000)) return;
         await t.frames(12);
         t.check(`${id}: a 2nd visit shows no controls hint`, !(await hint()), await hint());
-        await t.frames(30 * 5);
+        await t.frames(30 * 7);      // (past the first 6 s, when the plaque steps aside for anyone's line — engine › cardT)
+        await g(`(${R}.bubbles.clear(), true)`);
         t.check(`${id}: the plaque has faded`, /quiet/.test((await plaque()).cls));
         await t.L(`import("./js/core/ctx.js").then(m => (m.emit("pause", { paused: false }), true))`);     // (back from the pause menu)
         await t.frames(6);
