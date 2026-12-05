@@ -140,7 +140,7 @@ async function body(t, pages) {
   for (const P of [A, B]) await P.game(`(ctx.foot && ctx.foot.active && ctx.foot.end("test"), ctx.interiors.shul.enter({ exit: () => L3.setState("playing"), door: "shul", from: "foot" }), true)`);
   for (const P of [A, B]) if (!await P.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "shul" && window.__interiors.room.ready`, `${P.label}: inside the shul`, 60000)) return;
   await A.frames(30); await B.frames(30);
-  const SHW = `(() => { const rt = window.__interiors.room, V = rt.data.V; return { shared: rt.shared, key: rt.shareKey || null, ph: V.walkers.map(w => +w.t0.toFixed(3)).concat(V.loops.map(l => +l.t0.toFixed(3))), at: V.walkers.concat(V.loops).map(w => [+w.rec.p.obj.position.x.toFixed(2), +w.rec.p.obj.position.z.toFixed(2)]) }; })()`;
+  const SHW = `(() => { const rt = window.__interiors.room, V = rt.data.V; return { kind: V.P.kind, hour: +(((ctx.atmos && ctx.atmos.clock) || 0)).toFixed(3), mode: ctx.atmos && ctx.atmos.mode, shared: rt.shared, key: rt.shareKey || null, ph: V.walkers.map(w => +w.t0.toFixed(3)).concat(V.loops.map(l => +l.t0.toFixed(3))), at: V.walkers.concat(V.loops).map(w => [+w.rec.p.obj.position.x.toFixed(2), +w.rec.p.obj.position.z.toFixed(2)]) }; })()`;
   const shA = await g(SHW), shB = await B.game(SHW);
   console.log(`   SHUL: A ${JSON.stringify(shA)} · B ${JSON.stringify(shB)}`);
   t.check("🏠 the shul is one shared room (same key, shared)", !!shA.shared && !!shB.shared && shA.key === shB.key, JSON.stringify({ a: shA.key, b: shB.key }));
