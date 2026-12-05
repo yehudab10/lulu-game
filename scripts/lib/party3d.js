@@ -83,7 +83,12 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     if (++loads > 1) errors.push(`page navigated on its own (#${loads}): ${f.url()} — Chrome's reason: ${JSON.stringify(navs.slice(-2))}`);
   });
   const base = t.page.url().split("/3d/")[0];
-  await page.goto(`${base}/3d/?test${query || ""}`);
+  // (the same calendar pins as the first page — smoke3d.js boot(): a second player booted on a real Saturday saw Shabbos,
+  //  and every shop that closes for it was shut on B's screen while A's was open)
+  query = query || "";
+  if (!/[?&]shabbosDate=/.test(query)) query += "&shabbosDate=2026-11-16T15:00";
+  if (!/[?&]season(Date)?=/.test(query)) query += "&seasonDate=2026-11-16T12:00";
+  await page.goto(`${base}/3d/?test${query}`);
   return {
     label, page, errors, navs,
     L: code => page.evaluate(code),

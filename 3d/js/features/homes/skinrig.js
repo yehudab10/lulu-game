@@ -16,13 +16,15 @@
 import * as THREE from "three";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
-/** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): DEFAULT false until the
- *  owner has seen 3d/docs/qa/crowd-skin.mp4 — ?crowdskin=1 turns it on meanwhile, ?crowdskin=0 / ?look=0 off. */
-export const TOWNSKIN = { DEFAULT: false };
+/** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): ON by default since the
+ *  owner's yes (2026-12-04, after 3d/docs/qa/crowd-skin.mp4). Off: ?townskin=0 · ?crowdskin=0 · ?look=0 (the animated
+ *  Lulu's kill switch turns these off too). The budget by graphics level is the callers' (crowd.js › skinOn: MEDIUM +
+ *  HIGH, the near ring only · npc.js › NPC.cap); LOW is today's people exactly. */
+export const TOWNSKIN = { DEFAULT: true };
 export function townSkinWanted() {
     const Q = new URLSearchParams(location.search);
-    if (Q.get("look") === "0") return false;
-    return Q.get("crowdskin") === "1" || (TOWNSKIN.DEFAULT && Q.get("crowdskin") !== "0");
+    if (Q.get("look") === "0" || Q.get("townskin") === "0" || Q.get("crowdskin") === "0") return false;
+    return Q.get("crowdskin") === "1" || Q.get("townskin") === "1" || TOWNSKIN.DEFAULT;
 }
 const SLOT = { Top: 1, Bottom: 2, Hair: 3 };
 let MAT = null;

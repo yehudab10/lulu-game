@@ -37,10 +37,12 @@ module.exports = {
         const x = sp.x + sp.nx * ${dist} + sp.ux * ${along}, z = sp.z + sp.nz * ${dist} + sp.uz * ${along}; const h = ${face} ? Math.atan2(-sp.nx, -sp.nz) : Math.atan2(sp.ux, sp.uz);
         car.place(x, z, h); car.vx = Math.sin(h) * ${v}; car.vz = Math.cos(h) * ${v}; const n = ctx.world.road.nearest(x, z, car.s, {}); car.s = n.s; car.d = n.d; ctx.cam.snap(); return true; })()`);
     const perf = async (frames) => {
-      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.calls += r.info.render.calls; P.tris += r.info.render.triangles; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); }; }
-        window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0 }; })()`);
+      // (town: the draws of the town's own model — the bank is part of it — so who happens to walk by doesn't count)
+      await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.calls += r.info.render.calls; P.tris += r.info.render.triangles; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); };
+          const ob = r.renderBufferDirect.bind(r); r.renderBufferDirect = (cam, sc, geo, mat, obj, grp) => { const P = window.__pf; if (P) { let a = obj; while (a && !/^Town:/.test(a.name || "")) a = a.parent; if (a) P.town++; } return ob(cam, sc, geo, mat, obj, grp); }; }
+        window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0, town: 0 }; })()`);
       await t.frames(frames);
-      return t.L(`(() => { const P = window.__pf; window.__pf = null; return { frames: P.n, calls: Math.round(P.calls / Math.max(1, P.n)), maxCalls: P.maxCalls, tris: Math.round(P.tris / Math.max(1, P.n)) }; })()`);
+      return t.L(`(() => { const P = window.__pf; window.__pf = null; return { frames: P.n, calls: Math.round(P.calls / Math.max(1, P.n)), maxCalls: P.maxCalls, tris: Math.round(P.tris / Math.max(1, P.n)), town: Math.round(P.town / Math.max(1, P.n)) }; })()`);
     };
     // advance an open dialogue: ✕ through lines, pick an option matching pickRe when options show
     async function talk(untilCode, label, pickRe = null, max = 160, seen = null) {
@@ -87,7 +89,9 @@ module.exports = {
       await t.frames(40);
       perfElse = await perf(60);
       console.log("   PERF heist lakewood elsewhere", JSON.stringify(perfElse));
-      t.check("perf: the bank costs (almost) no extra draw calls in town", perfAt.calls <= perfElse.calls + 14, `${perfAt.calls} at the bank vs ${perfElse.calls} at the pizza shop`);
+      // (the town's own draws: since the animated townspeople (ci/animate) a crowded street costs far fewer calls than
+      //  before, so the totals now swing with who's walking by — the totals keep a ceiling of their own)
+      t.check("perf: the bank costs (almost) no extra draw calls in town", perfAt.town <= perfElse.town + 14 && perfAt.calls <= 180, `town's own ${perfAt.town} at the bank vs ${perfElse.town} at the pizza shop · total ${perfAt.calls} vs ${perfElse.calls}`);
     });
     await step("midwood bank", async () => {
       if (!await town("midwood")) return;

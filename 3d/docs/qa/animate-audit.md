@@ -140,6 +140,6 @@ public-room coolers (motion: null).
 
 ### Still to do (each needs a MODEL part first — no separate object to move today)
 car doors on get in / out (her convertible has no door part: she hops over the side — `assets_lulu.py` would need a
-`Door_L` in all four builds), the bus door (rides' bus: one baked "doors" box), the home garage door (world/home.js has no
-door mesh), gas pumps (no nozzle / hose), house front doors (ci/realdoors). Smaller: the binoculars, indicators, the room
+`Door_L` in all four builds), the bus door (rides' bus: one baked "doors" box), the home garage door (DONE by ci/realdoors: it rolls up
+as she comes onto the driveway — `town/doors.js` › `cutPieces` cuts a baked part out at runtime), gas pumps (no nozzle / hose), house front doors (ci/realdoors). Smaller: the binoculars, indicators, the room
 seat lerp (ci/roomuse's file — offered).

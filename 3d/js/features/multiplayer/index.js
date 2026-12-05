@@ -529,6 +529,9 @@ on("mp:riders", () => U.uiDirty());
 
 // ── HUD + menus ──────────────────────────────────────────────────────────
 hook("hud", () => U.hudTick());
+// (the HUD hook only runs while she's out in the world: a join that teleports her from the wheel straight into a room
+//  left the driving chips — "2 riders" — standing over the room's sign. Re-draw them on every state change.)
+on("state", () => U.hudTick());
 // With the party feature present, Shared Road is "🕹️ Classic 2D friends" in the title's ⚙️ More drawer,
 // so the title has ONE multiplayer entry; without it, Shared Road keeps its own title button.
 addMenuItem("title", {
