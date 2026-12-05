@@ -32,8 +32,15 @@ buildings at (almost) zero extra triangles / draw calls.
 - `FACADE_TIER=low` for the LOW ones;
 - `FACADE_ONLY=hwy` for the highway / Gas 'n' Go ones only.
 
+## Nightlife's night budget (main full suite #4 red: Midwood 123k / 124k > 120k)
+Measured 2026-12-05 14:40 locally on main + this branch, the nightlife test with and without `?facade=0`:
+- LOW: 107.6k on vs 108.1k off;
+- MEDIUM: 108.6k on vs 113.1k off (noise from moving people).
+
+The facades add no triangles (attributes + shaders only; LOW bakes none), so the 123k on CI comes from something
+else in that run (the campus, people, cars in view) — not reproducible here; the cap was not touched.
+
 ## Left (ideas, not promised)
-- A rest-area picture: the test's camera spot from `ctx.exits.debug.pt` missed the building — fix the spot.
 - House numbers: they would need sign-atlas quads, and the towns' atlas scale is test-checked.
 - The dealers' showrooms are glass boxes: left as they are.
 - Not ours: the grass verge's blotches are `world.js`'s ground / highwaylook's `ground.js`.
