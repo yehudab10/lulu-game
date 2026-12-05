@@ -43,3 +43,28 @@ export function faces(a, b) {
     const one = n => { const k = keyOf(n); if (!k) return ""; const [shirt, back, front] = F[k]; return `<g ${S}>${back}${body(shirt)}${head}${eyes}${smile}${front}</g>`; };
     return `<svg class="lp-face" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-3.2 2.4) scale(.78)">${one(b)}</g><g transform="translate(8.2 4.2) scale(.78)">${one(a)}</g></svg>`;
 }
+
+// ── anyone else: a neutral drawn face (ci/artpass — a named speaker in the dialogue box showed a generic person ICON) ────
+// Seeded by the name, so the same person always looks the same: hair colour + one of four hair shapes; grey hair in a bun
+// for a Bubbe / a Mrs. / a grandma; a kippah for a Reb / a Rabbi / a Mr.; the shirt in the speaker's colour.
+const HAIR = ["#4a2c2a", "#2b1b1b", "#8a5a3c", "#c8873e", "#6b4226", "#3e2723"];
+const H_SHAPES = [
+    c => `<path fill="${c}" d="M6 11.2c0-4.2 2.6-6.4 6-6.4s6 2.2 6 6.4c-1.6-1.8-3.6-2.6-6-2.6s-4.4.8-6 2.6z"/>`,                                     // short
+    c => `<path fill="${c}" d="M5.4 18.8v-7.6c0-4.4 2.9-7.2 6.6-7.2s6.6 2.8 6.6 7.2v7.6l-2.2-1.2V11.8H7.6v5.8z"/>`,                                   // long
+    c => `<circle fill="${c}" cx="12" cy="4.2" r="2.2"/><path fill="${c}" d="M5.9 11.4c0-4 2.6-6.2 6.1-6.2s6.1 2.2 6.1 6.2c-1.4-1.6-3.6-2.4-6.1-2.4s-4.7.8-6.1 2.4z"/>`, // bun
+    c => `<path fill="${c}" d="M6.2 10.6c.4-3.6 2.8-5.6 5.8-5.6s5.4 2 5.8 5.6c-1.2-.6-2-1.6-2.4-2.6-1.8 1-5 1-6.8 0-.4 1-1.2 2-2.4 2.6z"/>`,              // curls
+];
+const KIPPAH = `<path fill="#1a237e" d="M8.8 6.4c.8-1.4 1.9-2 3.2-2s2.4.6 3.2 2c-1-.4-2-.6-3.2-.6s-2.2.2-3.2.6z"/>`;
+export function anyFace(name, opts = {}) {
+    const own = face(name);
+    if (own) return own;
+    const n = String(name || "?"), low = n.toLowerCase();
+    let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+    const old = /\b(bubbe|bubby|grandma|mrs\.?|old|zeidy|zaidy|grandpa)\b/.test(low);
+    const man = /\b(reb|rabbi|mr\.?|zeidy|zaidy|grandpa|officer|judge|uncle|shloimy|shloime|yanky|moishe|sal|velvel|tuvia|sheldon)\b/.test(low);
+    const hair = old ? "#e4dfe9" : HAIR[h % HAIR.length];
+    const shape = old ? H_SHAPES[2] : man ? H_SHAPES[0] : H_SHAPES[h % H_SHAPES.length];
+    const shirt = opts.color || ["#ff4f9a", "#4aa8ff", "#43c463", "#9b6bff", "#ff9a2e"][(h >> 3) % 5];
+    const glasses = old ? `<g fill="none"><circle cx="9.9" cy="12" r="1.6"/><circle cx="14.1" cy="12" r="1.6"/><path d="M11.5 12h1"/></g>` : "";
+    return `<svg class="lp-face" viewBox="0 0 24 24" aria-hidden="true"><g ${S}>${body(shirt)}${head}${eyes}${smile}${shape(hair)}${man && !old ? KIPPAH : ""}${glasses}</g></svg>`;
+}

@@ -122,6 +122,13 @@ module.exports = {
     await t.frames(12);
     const band = await t.L(`(() => { const b = document.querySelector("#dialog .box"), x = document.querySelector("#dialog .text"), w = document.querySelector("#dialog .who"); const B = b.getBoundingClientRect(), X = x.getBoundingClientRect(), W = w.getBoundingClientRect(); return { gap: Math.round(B.bottom - Math.max(X.bottom, W.bottom)) }; })()`);
     t.check(`a two-line line leaves no empty band under it (${band.gap} px below the words / the face)`, band.gap <= 22);
+    // …Bubbe Chaya (no live portrait here) shows a drawn FACE, not the person icon; driving, the box sits above the controls
+    const who = await t.L(`(() => { const w = document.querySelector("#dialog .who"); return { face: !!w.querySelector(".dlg-anyface svg, canvas.dlg-face"), icon: !!w.querySelector("svg.ic-user") }; })()`);
+    t.check(`a named speaker without a portrait gets a drawn face (${JSON.stringify(who)})`, who.face && !who.icon);
+    const over = await t.L(`(() => { if (!document.body.classList.contains("touch")) return []; const B = document.querySelector("#dialog").getBoundingClientRect(), out = [];
+      for (const c of document.querySelectorAll("#touch .tbtn, #touch #stickBase")) { const cs = getComputedStyle(c); if (cs.display === "none" || +cs.opacity < 0.1) continue; const r = c.getBoundingClientRect(); if (r.width < 4) continue;
+        const ox = Math.min(B.right, r.right) - Math.max(B.left, r.left), oy = Math.min(B.bottom, r.bottom) - Math.max(B.top, r.top); if (ox > 2 && oy > 2) out.push(c.id || c.className); } return out; })()`);
+    t.check(`driving: the dialogue box covers no touch control (${over.join(",") || "none"})`, over.length === 0);
     await shot("dialog-line");
     await t.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].pop(); if (b) b.click(); return 0; })()`); await t.tap(0); await t.frames(10);
     // ── 3. prompts: one or two words ──

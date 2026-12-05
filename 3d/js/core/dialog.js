@@ -12,6 +12,7 @@ import { sfxMove, sfxSelect, duckDialog } from "../audio.js";
 import { ui } from "./uisfx.js";
 import { stage, mannerClass } from "./showit.js";
 import { icon, emojiIcon } from "./icons.js";
+import { anyFace } from "../features/phone/faces.js";
 import { portrait } from "./portrait.js";
 
 css("dialog", `
@@ -41,6 +42,9 @@ body.tv #dialog .text { font-size: 28px; } body.tv #dialog .opt { font-size: 24p
   margin-top: -2px; }
 #dialog .who .dlg-face { width: 100%; height: 100%; display: block; object-fit: cover; animation: dlgFace .26s cubic-bezier(.2,.8,.2,1.2); }
 #dialog .who .ic { width: 70%; height: 70%; }
+.dlg-under { opacity: 0 !important; pointer-events: none !important; transition: opacity .12s ease-in !important; }
+#dialog .who .dlg-anyface { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+#dialog .who .dlg-anyface svg { width: 112%; height: 112%; margin-bottom: -6%; }
 #dialog .who .vh { position: absolute; width: 1px; height: 1px; font-size: 1px; line-height: 1px; clip-path: inset(50%); }
 #dialog .name { display: inline-block; color: #fff !important; background: var(--who, #E91E63); padding: 3px 12px 2px; border-radius: 999px;
   font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.18); position: absolute; top: -12px; left: 90px; max-width: calc(100% - 110px);
@@ -290,6 +294,7 @@ function open(name, text, opts = {}) {
     let driving = false;
     try { const def = ctx.states && ctx.states[ctx.state]; driving = !!(def && def.driving) && !(ctx.foot && ctx.foot.active); } catch (err) { driving = false; }
     document.body.classList.toggle("dialog-calm", !driving);
+    liftOverControls(driving);
     // the speaker's own face when she's here (core/portrait.js); else a drawn stand-in from the icon set — the emoji stays as
     // hidden text either way
     const e = opts.emoji || "💬", col = opts.color || "#AD1457";
@@ -297,7 +302,13 @@ function open(name, text, opts = {}) {
     try { face = opts.portrait === false ? null : portrait(name, opts); } catch (err) { face = null; }
     $who.innerHTML = `<span class="vh">${e.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;")}</span>`;
     if (face) $who.prepend(face);
-    else $who.insertAdjacentHTML("afterbegin", icon(emojiIcon(e) || (opts.emoji ? "user" : "talk"), emojiIcon(e) ? null : { a: col }));
+    else {
+        // (ci/artpass: a PERSON with no live portrait — a voice from the car, a call, a favour — gets a drawn face, never the
+        //  generic person icon; a note / a phone / a sign keeps its own drawn icon)
+        const ic = emojiIcon(e), person = name && (!ic || ic === "user" || /^[\u{1F466}-\u{1F487}\u{1F574}\u{1F575}\u{1F645}-\u{1F64F}\u{1F9D1}-\u{1F9DD}\u{1F935}\u{1F936}]/u.test(e));
+        if (person && opts.portrait !== false) $who.insertAdjacentHTML("afterbegin", `<span class="dlg-anyface">${anyFace(name, { color: col })}</span>`);
+        else $who.insertAdjacentHTML("afterbegin", icon(ic || (opts.emoji ? "user" : "talk"), ic ? null : { a: col }));
+    }
     $who.style.background = opts.bg || "";
     el.style.setProperty("--who", col);
     $name.innerHTML = drawEmoji(ESC(name || ""));
@@ -310,7 +321,36 @@ function open(name, text, opts = {}) {
     $more.innerHTML = "";
 }
 
+/** (ci/artpass) Driving on a touch screen the controls stay live under a line — the box sits ABOVE them (the stick, the
+ *  pedals, the buttons), never across half of them. */
+function liftOverControls(driving) {
+    el.style.bottom = "";
+    for (const c of document.querySelectorAll(".dlg-under")) c.classList.remove("dlg-under");
+    if (!driving || !document.body.classList.contains("touch")) return;
+    const B = el.getBoundingClientRect();
+    if (!B.width) { requestAnimationFrame(() => { if (DLG.open && el.getBoundingClientRect().width) liftOverControls(driving); }); return; }
+    // above the stick + the pedals (the hands are on them)…
+    let top = innerHeight;
+    for (const c of document.querySelectorAll("#touch #stickBase, #touch .tbtn.pedal")) {
+        const cs = getComputedStyle(c); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.1) continue;
+        const r = c.getBoundingClientRect(); if (r.width < 4 || r.top < innerHeight * 0.35) continue;
+        if (r.right < B.left + 4 || r.left > B.right - 4) continue;                         // (beside the box: no matter)
+        top = Math.min(top, r.top);
+    }
+    if (top < innerHeight - 4) el.style.bottom = `${Math.round(innerHeight - top + 8)}px`;
+    // …and the small buttons it would still cover fade out while it's up (never half a button)
+    requestAnimationFrame(() => {
+        if (!DLG.open) return;
+        const R = el.getBoundingClientRect();
+        for (const c of document.querySelectorAll("#touch .tbtn:not(.pedal), #touchExtra button")) {
+            const r = c.getBoundingClientRect(); if (r.width < 4) continue;
+            if (Math.min(R.right, r.right) - Math.max(R.left, r.left) > 2 && Math.min(R.bottom, r.bottom) - Math.max(R.top, r.top) > 2) c.classList.add("dlg-under");
+        }
+    });
+}
+addEventListener("resize", () => { if (DLG.open) { let d = false; try { const def = ctx.states && ctx.states[ctx.state]; d = !!(def && def.driving) && !(ctx.foot && ctx.foot.active); } catch (e) { d = false; } liftOverControls(d); } });
 function close() {
+    for (const c of document.querySelectorAll(".dlg-under")) c.classList.remove("dlg-under");
     el.classList.remove("open");
     DLG.open = false;
     ctx.dialogOpen = false;
