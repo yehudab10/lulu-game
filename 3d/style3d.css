@@ -975,7 +975,7 @@ body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenC
     #screenCard.pause-card .pm-tools .btn { min-height: 42px; padding: 4px 8px; font-size: 13px; line-height: 1.15; gap: 6px; }
     #screenCard.pause-card .pm-tools .btn .ie .ic { width: 18px; height: 18px; }
     #screenCard.pause-card .pm-exit { justify-content: flex-end; margin-top: 8px; gap: 6px; }
-    #screenCard.pause-card .pm-exit .btn { flex: 0 0 auto; min-height: 40px; padding: 4px 14px; font-size: 13px; opacity: .9; }
+    #screenCard.pause-card .pm-exit .btn { flex: 0 0 auto; width: auto; min-height: 40px; padding: 4px 14px; font-size: 13px; opacity: .9; }
 }
 
 /* ══ The touch controls step aside under a dialogue (on foot / in a scene) and under any open screen — the phone, pause,
