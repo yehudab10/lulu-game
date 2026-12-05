@@ -14,7 +14,7 @@ import { tone } from "../interiors/fx.js";
 import { CRAPS, LINES, CAST } from "./data.js";
 import { die, passStep, fieldPay } from "./odds.js";
 import { tableCam, diceKit, chipKit, slideStack } from "./table3d.js";
-import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip, celebrate } from "./strip.js";
 import * as THREE from "three";
 import { S, take, give, collect, warnDue, BOOT } from "./purse.js";
 
@@ -106,7 +106,7 @@ function landed(rt, quiet = false) {
     if (c.chips && !quiet) { if (win) { c.chips.set(win, 2); c.clearT = 1.4; } else c.rake = { t: 0 }; } else if (c.chips) c.chips.set(0);
     const r = { win: give(win, "craps"), paid: false };
     collect(r);
-    if (!quiet) { say(c.msg); if (win) { for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1); const d = c.rt && c.rt.byId.stick; if (d) { d.pose = { cheer: true }; c.rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => { d.pose = {}; } }); } } else tone(220, 0.12, "sine", 0.04, 160); }
+    if (!quiet) { say(c.msg); if (win) { celebrate(win >= c.stake * 3 ? 2 : 1); const d = c.rt && c.rt.byId.stick; if (d) { d.pose = { cheer: true }; c.rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => { d.pose = {}; } }); } } else tone(220, 0.12, "sine", 0.04, 160); }
     emit("casino:bet", { game: "craps", bet: c.stake, win });
     if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); if (!quiet) printSlip("RESPONSIBLE GAMING NOTICE", c.warn.replace(/^📢 [^:]*: /, ""), 8); }
     if (!quiet) show();

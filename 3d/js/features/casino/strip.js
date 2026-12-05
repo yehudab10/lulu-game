@@ -85,3 +85,34 @@ export function dropSlip() {
     e.classList.add("out"); setTimeout(() => e.remove(), 320);
 }
 export const slipOpen = () => !!slipEl;
+
+// ── 🎉 the win celebration (golden rule 12 (c): wins celebrate): drawn coins burst up out of the strip, a gold glow round the
+//    screen's edge for a big one, a fanfare by size. level 1 = a win · 2 = a big win (≥ 10 ×) · 3 = a jackpot / a number hit ──
+css("casino-party", `
+.cz-burst { position: fixed; left: 50%; bottom: 60px; width: 0; height: 0; z-index: 39; pointer-events: none; }
+.cz-burst i { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; animation: czCoin var(--d, .9s) cubic-bezier(.2,.8,.4,1) forwards; }
+.cz-burst i svg { width: 100%; height: 100%; }
+@keyframes czCoin { 0% { transform: translate(0, 0) scale(.4) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); opacity: 0; } }
+.cz-glow { position: fixed; inset: 0; z-index: 38; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(255,198,43,0); animation: czGlow 1.6s ease-out forwards; }
+@keyframes czGlow { 20% { box-shadow: inset 0 0 90px 24px rgba(255,198,43,.75); } 100% { box-shadow: inset 0 0 0 0 rgba(255,198,43,0); } }
+`);
+export function celebrate(level = 1) {
+    if (level <= 0) return;
+    const n = level === 1 ? 8 : level === 2 ? 18 : 30;
+    const box = document.createElement("div"); box.className = "cz-burst";
+    for (let i = 0; i < n; i++) {
+        const e = document.createElement("i");
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, d = 120 + Math.random() * (level * 110);
+        e.style.setProperty("--x", `${Math.cos(a) * d}px`); e.style.setProperty("--y", `${Math.sin(a) * d}px`);
+        e.style.setProperty("--r", `${(Math.random() - 0.5) * 720}deg`); e.style.setProperty("--d", `${0.7 + Math.random() * 0.6}s`);
+        e.style.animationDelay = `${Math.random() * 0.25 * level}s`;
+        e.innerHTML = icon("coin");
+        box.appendChild(e);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 2400);
+    if (level >= 2) { const g = document.createElement("div"); g.className = "cz-glow"; document.body.appendChild(g); setTimeout(() => g.remove(), 1700); }
+    const notes = level === 1 ? [660, 880] : level === 2 ? [523, 659, 784, 1046] : [523, 659, 784, 1046, 1318, 1046, 1318];
+    notes.forEach((f, i) => tone(f, 0.14, "triangle", 0.07, 0, i * 0.09));
+    if (level >= 3) for (let i = 0; i < 6; i++) tone(1568, 0.05, "square", 0.03, 0, 0.7 + i * 0.12);      // (the bell)
+}

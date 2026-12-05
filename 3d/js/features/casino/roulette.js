@@ -23,7 +23,7 @@ import { ROUL, LINES, CAST } from "./data.js";
 import { TARGETS, WHEEL, RED, roulPay, pocket, drawOrder } from "./odds.js";
 import { S, take, give, collect, warnDue, BOOT } from "./purse.js";
 import { tableCam, chipKit } from "./table3d.js";
-import { stripHtml, paintStrip, printSlip, dropSlip } from "./strip.js";
+import { stripHtml, paintStrip, printSlip, dropSlip, celebrate } from "./strip.js";
 
 /** The wheel: { rt, at, group, rotor, ball, felt, num: {s: n}, sent: {s}, joinedAt, seat (she's at the table), sel, chip, msgS } */
 export const RL = { rt: null, num: {}, lastSend: -999, sends: 0, fakePeers: null, force: null, joined: 0, sel: 0, chip: 10, seat: null, saidS: -1, settled: {} };
@@ -103,7 +103,7 @@ function settle(s, n, quiet = false) {
     collect(r);
     emit("casino:bet", { game: "roulette", bet: stake, win });
     if (quiet) return;
-    if (win > 0) { say(pick(LINES.roul.win)); for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1); if (RL.chips) RL.chips.set(win, 2); }
+    if (win > 0) { say(pick(LINES.roul.win)); celebrate(win >= stake * 30 ? 3 : win >= stake * 3 ? 2 : 1); if (RL.chips) RL.chips.set(win, 2); }
     else { tone(220, 0.12, "sine", 0.04, 160); }
     if (warnDue()) { emit("casino:warn", {}); printSlip("RESPONSIBLE GAMING NOTICE", pick(LINES.warn).replace(/^📢 [^:]*: /, ""), 8); }
     paint();

@@ -16,7 +16,7 @@ import { MACHINES, TUNE, LINES } from "./data.js";
 import { spin, payOf, table } from "./odds.js";
 import { drawSymbol, drawCoin } from "./art.js";
 import { wager, collect, warnDue } from "./purse.js";
-import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip, celebrate } from "./strip.js";
 
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -142,7 +142,7 @@ function settle(rt) {
     if (r.win > 0) {
         c.msg = r.win >= c.bet * TUNE.jackpotX ? LINES.jackpot(fmt(r.win), c.m.name) : pick(LINES.win(fmt(r.win)));
         c.flash = r.win >= c.bet * 10 ? 3 : 1.6; c.pour = Math.min(2.5, 0.6 + r.win / c.bet / 20);
-        for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1);
+        celebrate(r.win >= c.bet * TUNE.jackpotX ? 3 : r.win >= c.bet * 10 ? 2 : 1);
         if (r.win >= c.bet * TUNE.jackpotX) {
             emit("casino:jackpot", { machine: c.id, win: r.win });
             try { if (ctx.mp && ctx.mp.event) ctx.mp.event("cjack", { m: c.id }); } catch (e) { /* offline */ }

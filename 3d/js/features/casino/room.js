@@ -12,6 +12,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines } from "../interiors/fx.js";
 import { NAME, FULL, MACHINES, MACHINE_IDS, CAST, LINES } from "./data.js";
 import { drawSymbol } from "./art.js";
+import { TRACK } from "../../score.js";
 
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
@@ -211,7 +212,7 @@ function build(rt) {
 
 export const CASINO_DEF = defineInterior({
     id: "casino", name: FULL, short: "the casino", emoji: "🎰", title: `🎰 ${NAME.toUpperCase()}`, model: "casino_roomkit",
-    tagline: "", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.15,
+    tagline: "", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.15, music: TRACK.bowling,      // (the lounge twist: until the casino has a track of its own)
     cam: { dist: 7.0, height: 4.2, lookY: 0.9, clampX: 3 }, walkSpeed: 3.6,
     build: r => build(r),
     tick: (r, dt) => { if (V.tick) V.tick(r, dt); },
