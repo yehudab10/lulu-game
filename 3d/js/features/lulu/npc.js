@@ -1,7 +1,7 @@
 // 🎞️ TOWNSPEOPLE SPAWNED ONE BY ONE (ci/animate) — cameos, people in rooms, cutscenes: every spawnPerson(key) of a
 // lib_people template (not a Lulu: index.js does those) gets knees + elbows on the same baked skin as the crowd
 // (homes/skinrig.js › bakeSkin), behind the townspeople's switch (skinrig.js › townSkinWanted: off until the owner OKs
-// the clip; ?crowdskin=1 meanwhile) on MEDIUM + HIGH within a budget; anything else = today's person.
+// the clip; ?crowdskin=1 meanwhile) on every graphics level within a budget; anything else = today's person.
 //
 // It's still a core/people.js Person: its Body / Arm_L / Arm_R / Leg_L / Leg_R are plain empty nodes at the template's
 // pivots, so update() / act() / every feature that turns a limb, sets a pose or hangs a prop on a hand works unchanged.
@@ -15,10 +15,24 @@ import { Person } from "../../core/people.js";
 import { bakeSkin, skinnable, skinWorks, townSkinWanted } from "../homes/skinrig.js";
 
 const PARTS = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
-/** NPC.cap: how many at once by graphics level (LOW: none — today's people exactly). Generous on purpose: a skinned
- *  person is ONE mesh (+ one shadow draw) where today's is ~6 parts, so the cap is a safety net, not a look — set so a
- *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). */
-export const NPC = { cap: { low: 0, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** NPC.cap: how many at once by graphics level. Generous on purpose: a skinned person is ONE mesh (+ one shadow draw)
+ *  where today's is ~6 parts × its materials (~16 draws in a room), so the cap is a safety net, not a look — set so a
+ *  room / a cutscene never shows some people animated and the rest stiff (no feature spawns 40 at once). LOW too
+ *  (ci/roomperf): draw calls are what a phone pays for, and today's per-part people made LOW rooms cost MORE draws than
+ *  MEDIUM (bank 65 → 147). Only people in a scene that's still drawn count (`live` drops a disposed set's at once). */
+export const NPC = { cap: { low: 40, medium: 40, high: 96 }, pad: 1.0, live: new Set(), spawned: 0, fallback: 0, force: null };
+/** Is this object in a scene that's gone (a set's dispose() marks its scene — core/sets.js)? */
+export function inDeadScene(o) {
+    while (o.parent) o = o.parent;
+    return !!(o.isScene && o.userData.disposed);
+}
+function drop(p) {
+    NPC.live.delete(p);
+    const m = p.obj.children[0];
+    if (m && m.isMesh && m.name === "NpcSkin") { m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); }
+}
+/** Forget the people of a scene that's gone (and anyone long out of every scene) — before the cap is read. */
+function prune() { for (const p of NPC.live) if (inDeadScene(p.obj)) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
@@ -95,6 +109,7 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
     if (NPC.force === false) return null;
     if (NPC.force !== true && !townSkinWanted()) return null;
     const tier = ctx.gfx ? ctx.gfx.tier : "high";
+    prune();
     if (NPC.live.size >= (NPC.cap[tier] ?? 0)) { NPC.fallback++; return null; }
     if (!skinnable(template) || !skinWorks(ctx.renderer, ctx.camera) || !npcWorks()) return null;
     let by = BAKES.get(template); if (!by) BAKES.set(template, by = new Map());
@@ -113,7 +128,8 @@ export function npcFactory(key, template, { colors = null, scale = 1 } = {}) {
 export function npcHandOff() {
     for (const p of NPC.live) {
         // (out of the scene: kept ~5 s — just spawned and not added yet, or put back — then it no longer counts)
-        if (!p.obj.parent) { if (++p.gone > 300) NPC.live.delete(p); continue; }
+        if (inDeadScene(p.obj)) { drop(p); continue; }
+        if (!p.obj.parent) { if (++p.gone > 300) drop(p); continue; }
         p.gone = 0;
         try { p.handOff(); } catch (e) { console.error("[lulu] npc", e); NPC.live.delete(p); }
     }

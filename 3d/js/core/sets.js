@@ -111,6 +111,7 @@ export function makeSet(opts = {}) {
         dispose() {
             set.hide();
             untrackCamera(camera);
+            scene.userData.disposed = true;      // (what was in it isn't drawn any more: features/lulu's live people drop it)
             for (const d of disposables) if (d && d.dispose) d.dispose();
             scene.traverse(o => { if (o.isMesh && o.userData.ownGeometry) o.geometry.dispose(); });
         },

@@ -1,0 +1,83 @@
+// ⚡ ROOMS COST THE SAME EVERY TIME (ci/roomperf). Two bugs found 2026-12-05 on main, both in who draws the people in a room:
+//   • a room cost ~2× the draw calls after a few others in one session (the bank 65 → 147): the skinned townspeople
+//     (features/lulu/npc.js, ONE draw a person) were never forgotten when a room closed — its disposed scene kept them
+//     "alive", the budget (40) filled, and from then on every room's people fell back to today's per-part figures
+//     (~16 draws each). A disposed set's scene is now marked (core/sets.js) and its people drop out at once.
+//   • LOW drew MORE than MEDIUM in every room: LOW's budget was 0, so LOW always had the per-part people.
+// This file walks into 4 rooms on MEDIUM five times round (others in between) and checks:
+//   • the 5th visit costs the same draws (± 3) and triangles as the 1st, from the same pose;
+//   • nothing piles up: geometries / textures / shader programs after round 5 ≤ after round 2 (+ a small slack);
+//   • LOW ≤ MEDIUM in draws and triangles in each room (LOW visited after all of MEDIUM, in the same page).
+// Numbers: "roomperf" lines in the log.
+const ROOMS = ["bank", "police", "hospital", "cityhall"];
+const ROUNDS = 5;
+// Lulu in the middle of the room facing the back wall (the same poses as roomdress.js)
+const VIEWS = { police: [-1.2, 2.6, Math.PI], hospital: [0, 1.6, Math.PI], cityhall: [0, 1.6, Math.PI], bank: [-1.0, 3.4, Math.PI] };
+
+module.exports = {
+  name: "roomperf",
+  viewport: { width: 844, height: 390 },
+  query: "&enable=interiors,town,foot,law,places,usables",
+  save2d: { totalCoins: 500 },
+  fast: false,          // (it counts draws per frame)
+  async run(t) {
+    const g = t.game;
+    const quality = q => t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = ${JSON.stringify(q)}; __lulu3d.ctx.applySettings(); return __lulu3d.ctx.gfx.tier; })`);
+    // the room's own frame: the most draw calls / triangles over a few frames of ctx.view's scene
+    await t.L(`(() => { const r = __lulu3d.renderer, o = r.render.bind(r);
+      r.render = (s, c) => { o(s, c); const P = window.__rp; if (!P || s !== (__lulu3d.ctx.view && __lulu3d.ctx.view.scene)) return;
+        P.n++; P.calls = Math.max(P.calls, r.info.render.calls); P.tris = Math.max(P.tris, r.info.render.triangles); }; return true; })()`);
+    const perf = async () => {
+      await t.L(`(window.__rp = { n: 0, calls: 0, tris: 0 }, true)`);
+      await t.frames(20);
+      return t.L(`(() => { const P = window.__rp; window.__rp = null; return P; })()`);
+    };
+    const mem = () => t.L(`(() => { const r = __lulu3d.renderer; return { geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: r.info.programs.length }; })()`);
+    const pose = ([x, z, ry]) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
+      if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
+    const visit = async (room, measure) => {
+      await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
+      await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(room)}`, `inside ${room}`, 90000);
+      let pf = null;
+      if (measure) { await t.frames(30); await pose(VIEWS[room]); await t.frames(10); pf = await perf(); }
+      else await t.frames(12);
+      const npc = await g(`ctx.lulu && ctx.lulu.npc ? { live: ctx.lulu.npc.live.size, fallback: ctx.lulu.npc.fallback } : null`);
+      await g(`(window.__interiors.force.escape = false, window.__interiors.room.leave(), true)`);
+      await t.until(`__lulu3d.state === "title"`, "back out", 30000);
+      await t.frames(6);
+      return pf && Object.assign(pf, { npc });
+    };
+
+    await t.frames(10);
+    await quality("medium");
+    const first = {}, last = {}, memAt = {};
+    for (let round = 1; round <= ROUNDS; round++) {
+      const measure = round === 1 || round === ROUNDS;
+      for (const room of ROOMS) {
+        const pf = await visit(room, measure);
+        if (round === 1) first[room] = pf;
+        if (round === ROUNDS) last[room] = pf;
+        if (pf) console.log("roomperf", room, "medium", "visit", round, JSON.stringify(pf));
+      }
+      memAt[round] = await mem();
+      console.log("roomperf memory after round", round, JSON.stringify(memAt[round]));
+    }
+    for (const room of ROOMS) {
+      const a = first[room], b = last[room];
+      t.check(`${room}: the 5th visit costs what the 1st did (${a && a.calls} → ${b && b.calls} draws, ± 3)`, !!a && !!b && Math.abs(b.calls - a.calls) <= 3, JSON.stringify({ a, b }));
+      t.check(`${room}: …and the same triangles (${a && a.tris} → ${b && b.tris}, ± 5 %)`, !!a && !!b && Math.abs(b.tris - a.tris) <= a.tris * 0.05);
+    }
+    const M2 = memAt[2], M5 = memAt[ROUNDS];
+    t.check(`nothing piles up visit after visit (geometries ${M2.geos} → ${M5.geos}, textures ${M2.tex} → ${M5.tex}, programs ${M2.progs} → ${M5.progs})`,
+      M5.geos <= M2.geos + 6 && M5.tex <= M2.tex + 4 && M5.progs <= M2.progs + 2);
+
+    await quality("low");
+    for (const room of ROOMS) {
+      const lo = await visit(room, true), md = first[room];
+      console.log("roomperf", room, "low", JSON.stringify(lo));
+      t.check(`${room}: LOW ≤ MEDIUM (${lo && lo.calls} ≤ ${md && md.calls} draws, ${lo && lo.tris} ≤ ${md && md.tris} tris)`, !!lo && !!md && lo.calls <= md.calls && lo.tris <= md.tris);
+    }
+    await g(`(delete window.__interiors.force.escape, true)`);
+    await quality("auto");
+  },
+};
