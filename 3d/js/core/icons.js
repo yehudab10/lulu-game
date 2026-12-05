@@ -85,6 +85,7 @@ const D = {
     warn: [GOLD, 0, 0, `<path class="a" d="M10.4 3.6c.7-1.2 2.5-1.2 3.2 0l8 14c.7 1.2-.2 2.8-1.6 2.8H4c-1.4 0-2.3-1.6-1.6-2.8z"/><path class="k" d="M12 9v4.6" style="stroke-width:2.6"/><circle class="k" cx="12" cy="16.8" r="1.2" style="stroke:none"/>`],
     eye: ["#fff", BLUE, 0, `<path class="a" d="M1.8 12C4.2 7.6 7.8 5.4 12 5.4s7.8 2.2 10.2 6.6c-2.4 4.4-6 6.6-10.2 6.6S4.2 16.4 1.8 12z"/><circle class="b" cx="12" cy="12" r="3.8"/><circle class="k" cx="12" cy="12" r="1.6" style="stroke:none"/>`],
     mail: ["#fff", PINK, 0, `<rect class="a" x="2.6" y="5.2" width="18.8" height="13.6" rx="2"/><path class="n" d="M3.4 6.2l8.6 7 8.6-7"/>`],
+    chart: ["#fff", BLUE, PINK, `<rect class="a" x="3" y="3.4" width="18" height="17.2" rx="2.4"/><rect class="b" x="6.4" y="11.4" width="3" height="6" rx=".6"/><rect class="c" x="10.6" y="7.2" width="3" height="10.2" rx=".6"/><rect class="b" x="14.8" y="9.6" width="3" height="7.8" rx=".6" style="fill:var(--ic-d,${GREEN})"/>`],      // (ci/phoneui: 📊 the scrapbook's Stats tab)
     list: ["#fff", PINK, 0, `<rect class="a" x="4.4" y="3" width="15.2" height="18.4" rx="2"/><rect class="b" x="8.6" y="1.8" width="6.8" height="3" rx="1"/><path class="n" d="M8 9.6h8M8 13.2h8M8 16.8h5" style="stroke-width:1.8"/>`],
     book: [PINK, CREAM, 0, `<path class="a" d="M4 4.4A1.8 1.8 0 0 1 5.8 2.6H19v16H6a2 2 0 0 0-2 2z"/><path class="b" d="M4 20.6a2 2 0 0 1 2-2h13v2.8H6a2 2 0 0 1-2-.8z"/><path class="h" d="M7.4 5.4h1.6v9.4H7.4z"/>`],
     shield: [BLUE, SKY, 0, `<path class="a" d="M12 2.4l8 3v6c0 5-3.4 8.6-8 10.4-4.6-1.8-8-5.4-8-10.4v-6z"/><path class="b" d="M12 5.4l5 1.8v4.2c0 3.4-2.2 6-5 7.4z" style="stroke:none;opacity:.8"/>`],
@@ -204,7 +205,7 @@ export const EMOJI = {
     "🎉": "party", "🥳": "party", "🎊": "party", "🎁": "gift", "📸": "camera", "📷": "camera", "🎥": "video", "📹": "video",
     "✈️": "plane", "✈": "plane", "🛎️": "bell", "🔔": "bell", "🎲": "dice", "🃏": "cards", "🎰": "chip", "🎟️": "ticket", "🎫": "ticket",
     "🔥": "flame", "📣": "horn", "📯": "horn", "🏁": "flag", "🚩": "flag", "▶": "play", "▶️": "play", "ℹ️": "info", "⚠️": "warn",
-    "👀": "eye", "👁️": "eye", "📬": "mail", "✉️": "mail", "📨": "mail", "📝": "list", "📋": "list", "📒": "book", "📖": "book",
+    "👀": "eye", "👁️": "eye", "📬": "mail", "✉️": "mail", "📨": "mail", "📊": "chart", "📈": "chart", "📝": "list", "📋": "list", "📒": "book", "📖": "book",
     "🛡️": "shield", "🏪": "store", "🍕": "food", "☕": "coffee", "🛏️": "bed", "🔊": "sound", "🔈": "sound", "🔇": "mute",
     "👤": "user", "🙂": "user", "👑": "crown", "📦": "box", "🚌": "bus", "🏦": "bank", "🏥": "hospital", "⚖️": "gavel",
     "🏷️": "tag", "🔍": "search", "🔎": "search", "✨": "sparkle", "💫": "sparkle", "💃": "dance", "🕺": "dance", "🪑": "sit",

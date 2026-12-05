@@ -918,6 +918,20 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 `enter → set.show()`, `exit → set.hide()` (or dispose), update the set camera yourself.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
+**🏛️ Set dressing for a walk-in room** (`features/interiors/dress.js`, ci/roomdress): `const D = dresser(rt)` → `D.cluster(name,
+{ wall })` then `D.box / block / cyl / sph` (plain colours: each cluster = ONE merged vertex-coloured mesh, small enough
+for the room camera to fade it; `wall: true` = hugs a wall, the camera treats it as the wall), `D.paint(key, w, h, draw)` +
+`D.decal(rect, w, h, x, y, z, { ry, rx, lit })` (painted things on ONE canvas atlas per room — lettering, posters,
+windows (`windowView(g, w, h, hour)`), screens; `lit` = unlit glow), `D.floor(x0, x1, z0, z1, tile, draw)` (a repeating
+painted floor over the set's own), `D.pool(x, z, r)` (soft light on the floor), `D.glass`, `D.glow` / `D.glowBall`,
+`D.col(x0, x1, z0, z1)` (she walks round it), then `D.finish()` → `rt.data.dress = { pieces, tier }`. `D.low` (gfx tier
+low): skip the small props, keep the big shapes + the paint. Static only — no people, nothing that moves. One
+`<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
+Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
+(`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
+(`interiors/school-set.js`). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
+pictures at `ROOMDRESS_QA=before|after`).
+
 ## Flow: no hard cuts (`js/core/camera.js`, `js/core/transition.js`)
 The owner's rule: the game should feel like ONE continuous place — nothing pops, cuts or blinks if it can glide.
 - **The FREE camera on foot** (`ctx.cam.orbit(obj, { dist, look, fov, y, auto })`, state `ctx.cam.free`): the player turns it

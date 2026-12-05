@@ -17,10 +17,12 @@ export const NOTES = [
     // ── 2026-12-05 ──
     { id: "town-facades", date: "2026-12-05", kind: "small", emoji: "🧱", title: "Bricks, shingles and curtains",
         text: "Houses got siding, brick and shingled roofs. Windows have frames and curtains, and shop windows show what's for sale." },
+    { id: "phone-looks", date: "2026-12-05", kind: "small", emoji: "📱", title: "A phone that feels like a phone",
+        text: "Lulu's phone has a sunset wallpaper, apps that pop open, and real faces for Ima, Bubbe and Avigail. Contacts are big tiles now." },
     { id: "kerb-shapes", date: "2026-12-05", kind: "small", emoji: "🚙", title: "Sedans, SUVs and a woodie",
         text: "The kerbs have sedans, SUVs, minivans and the odd wood-panelled wagon now. Shiny paint, real windows, even the black ones." },
     { id: "civic-rooms-dressed", date: "2026-12-05", kind: "small", emoji: "🚓", title: "Rooms that look the part", where: "midwood:precinct",
-        text: "The precinct has desks, a flag and a bunk in the cell. The courthouse has marble and brass, and a red drape behind the judge." },
+        text: "The precinct, courthouse, ER, city hall, bank and school got dressed up: desks, marble, brass grilles, a triage bay, a trophy case." },
     { id: "parked-cars-look", date: "2026-12-05", kind: "small", emoji: "🚗", title: "Real cars at the kerb",
         text: "Parked cars in Midwood and Lakewood got proper bodies, wheels and windows. And the highway has hills on the horizon now." },
     { id: "talk-cam", date: "2026-12-05", kind: "big", emoji: "🎥", title: "Face to face",
