@@ -264,8 +264,11 @@ function finish(F) {
     // (a move that tripped a cop / tackled a crook keeps THAT name up: its own callout landed mid-move — ci/roll)
     const name = M.dodged ? "🙅‍♀️ DODGED!" : M.tackled ? "🏈 ROLL TACKLE!" : M.kind === "vault" ? "🧗‍♀️ VAULT!" : M.kind === "slide" ? "🏃‍♀️ SLIDE!" : M.landRoll ? "🛬 LANDING ROLL!" : "🤸 ROLL!";
     M.landRoll = false;
-    if (use && !M.dodged && !M.tackled) addMove(use.id, use.pts, use.name, { foot: true, color: use.color });
-    else addMove(M.kind, M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100, name, { foot: true, color: M.dodged || M.tackled ? "gold" : "#80DEEA" });
+    const pts = M.kind === "vault" ? 250 : M.kind === "slide" ? 150 : 100;
+    // (a use that paid off — a NEAR MISS, a TUMBLE, HIDDEN — names the move; it still counts as the roll / slide it was)
+    if (use) quality(use.id);
+    if (use && !M.dodged && !M.tackled) addMove(M.kind, pts + use.pts, use.name, { foot: true, color: use.color });
+    else addMove(M.kind, pts, name, { foot: true, color: M.dodged || M.tackled ? "gold" : "#80DEEA" });
     if (M.ole) {
         quality("matador");
         addMove("matador", 400, "🐂 MATADOR!", { foot: true, color: "pink" });
