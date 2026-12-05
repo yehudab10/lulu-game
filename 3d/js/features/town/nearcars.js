@@ -57,13 +57,14 @@ function material() {
     return MAT;
 }
 
+const frameNo = () => (ctx.renderer && ctx.renderer.info ? ctx.renderer.info.render.frame : 0);
 const tierOk = () => NEAR_CAR.on && !(ctx.gfx && ctx.gfx.tier === "low");
 
 /** Make the town's near-car meshes (once per town build; T.root holds them, so they go when the town goes). */
 export function setupNearCars(T) {
     if (T.nearCars) return;                       // (a town standing by the road is entered again: its meshes are there)
     if (!tierOk() || !T.pcars || !T.pcars.length) return;
-    const N = { by: {}, n: 0, t: 0 };
+    const N = { by: {}, n: 0, f: 0 };
     const keys = new Set(T.pcars.map(pc => NEAR_OF[pc.key]).filter(Boolean));
     const by = N.by;
     for (const k of keys) {
@@ -78,7 +79,8 @@ export function setupNearCars(T) {
         mesh.setColorAt(0, _c.set(1, 1, 1));
         mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
         // (not ticked lately — she left the town, it stands by the road behind her: nothing near to draw)
-        mesh.onBeforeRender = () => { if (performance.now() - N.t > 250) mesh.count = 0; };
+        // (counted in drawn frames, not wall time: a slow frame, or a picture drawn on demand, isn't "left the town")
+        mesh.onBeforeRender = () => { if (frameNo() - N.f > 20) mesh.count = 0; };
         T.root.add(mesh);
         by[k] = mesh;
     }
@@ -92,7 +94,7 @@ export function tickNearCars(T) {
     const on = tierOk();
     for (const k in N.by) N.by[k].count = 0;
     if (!on) return;
-    N.t = performance.now();
+    N.f = frameNo();
     const cam = ctx.camera;
     toLocal(cam.position.x, cam.position.z, _l);
     cam.getWorldDirection(_fw);
