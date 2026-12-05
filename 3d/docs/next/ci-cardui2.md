@@ -41,9 +41,13 @@ board in the room), Ima's list (a speech bubble + the day chip).
     pill), the emoji kept as hidden text.
 12. 🔑 The party join-code keyboard on drawn icons.
 
+## Landing 3
+13. ⚖️ The jail's lawyer card (`law/jail.js` showLawyers + `law/ui.js`): each lawyer a row — a drawn face on a disc tinted
+    by how good, the name + the pitch, the fee a coin chip (FREE = a pink heart chip for Abba); her coins a pill.
+14. 🙋 The friends join chip: ✓ / ✕ are 44 × 40 (were 34 × 30), ✓ green, the chip eases in. (The test stages the chip's
+    own markup — a real join ask needs two players.)
+
 ## Left
-- The jail lawyer card (after Lawyer) — not screenshotted.
-- The friends join chip (`friends/ui.js` chipTick — needs a real join ask to show).
 - The realtor's list check in `realestate` (390×844 + 844×390) is red locally — it measures `#dialog .opt` inside the
   capped dialogue box (dialogui), not a card of this branch.
 - Decor options without a model and without a swatch fall back to a drawn sparkle.
