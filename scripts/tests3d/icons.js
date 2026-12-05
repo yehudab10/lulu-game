@@ -34,6 +34,11 @@ module.exports = {
 
     // ── the HUD ──────────────────────────────────────────────────────────────
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
+    await t.frames(10);
+    await shot("up-title");
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(10);
+    await shot("side-title");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
     await t.click(/PLAY/);
     if (!await t.until(`__lulu3d.state === "footRun"`, "PLAY: starts on foot at home", 20000)) return;
     await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), true)`);
@@ -86,6 +91,13 @@ module.exports = {
         }
       }
       await g(`(ctx.atmos.debug.time("noon"), true)`);
+      await t.page.setViewportSize({ width: 390, height: 844 });
+      await g(`(L3.H.toast("+25 💰 Great tip!", "gold", { prio: 3 }), L3.H.banner("<b>🏙️ WELCOME TO LAKEWOOD</b><small>Pop.: Yes</small>", 2, { key: "t", prio: 2 }), true)`);
+      await t.frames(8);
+      const tb = await t.L(`({ toast: document.querySelectorAll("#toasts svg.ic").length, banner: document.querySelectorAll("#banner svg.ic").length })`);
+      t.check("a toast's + a banner's emoji are drawn", tb.toast >= 1 && tb.banner >= 1, JSON.stringify(tb));
+      await shot("up-noon-toast");
+      await g(`(L3.H.hideBanner(), true)`);
     }
     // the phone
     await t.page.setViewportSize({ width: 390, height: 844 });
@@ -105,6 +117,13 @@ module.exports = {
       await t.L(`(document.getElementById("pauseBtn").click(), 0)`);
       await t.frames(10);
       await shot(`${v}-noon-pause`);
+      if (v === "up") {
+        await t.click(/Settings/); await t.frames(10);
+        const st = await t.L(`(() => { const c = document.querySelector("#screenCard.settings-card"); return c ? { rows: c.querySelectorAll(".setting").length, drawn: c.querySelectorAll(".setting svg.ic").length } : null; })()`);
+        t.check("⚙️ settings rows lead with drawn icons", !!st && st.drawn >= Math.min(8, st.rows), JSON.stringify(st));
+        await shot("up-noon-settings");
+        await t.key("Escape"); await t.frames(6);
+      }
       await t.key("Escape");
       await t.frames(10);
     }

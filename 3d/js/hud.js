@@ -1,7 +1,7 @@
 // DOM HUD + menu screens. Menus work with a controller (D-pad / stick + A),
 // the keyboard (arrows + Enter) and mouse / touch.
 import { sfxMove, sfxSelect } from "./audio.js";
-import { icon, watchIcons } from "./core/icons.js";
+import { icon, iconUrl, watchIcons } from "./core/icons.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
@@ -11,6 +11,11 @@ for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostK
 // the pills' own icons, once (index.html keeps its plain markup); then every emoji the HUD's features write is swapped
 // for its drawing as it appears (core/icons.js › watchIcons — never inside a character's line)
 (function drawPills() {
+    // every <span class="coin"> in the game (the title bar, quests, the ER, jail…) is the drawn coin — one rule
+    const st = document.createElement("style");
+    st.id = "icons-coin";
+    st.textContent = `.coin:not(.ie) { background: url("${iconUrl("coin")}") center / contain no-repeat !important; box-shadow: none !important; border-radius: 0 !important; vertical-align: -0.18em; }`;
+    document.head.appendChild(st);
     const c = document.querySelector("#hud .hud-tl .coin");
     if (c) { c.classList.add("ie"); c.innerHTML = icon("coin", { cls: "hud-coin" }) + `<span class="vh">🟡</span>`; }
     const sc = el.score && el.score.parentElement;
@@ -18,7 +23,8 @@ for (const id of ["hud", "hearts", "coins", "score", "mph", "boostFill", "boostK
     watchIcons(el.hud);
     watchIcons(el.touch);
     // menu cards: only the ones drawn with the set (the phone's chrome + lists; title / pause / settings say cls "icons")
-    watchIcons(el.screenCard, { when: () => el.screenCard.classList.contains("lphone") || el.screenCard.classList.contains("icons") });
+    const OURS = ["lphone", "title-card", "pause-card", "settings-card", "controls-card", "wn-card", "icons"];
+    watchIcons(el.screenCard, { when: () => OURS.some(c => el.screenCard.classList.contains(c)) });
 })();
 export function showHud(on) { el.hud.classList.toggle("hidden", !on); }
 export function showTouch(on) { el.touch.classList.toggle("hidden", !on); document.body.classList.toggle("touch", on); }

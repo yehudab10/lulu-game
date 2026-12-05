@@ -143,6 +143,11 @@ const D = {
     city: [BLUE, SKY, GOLD, `<rect class="a" x="3" y="9" width="6.6" height="12.2" rx=".6"/><rect class="b" x="9.6" y="3" width="6.4" height="18.2" rx=".6"/><rect class="a" x="16" y="11.4" width="5" height="9.8" rx=".6"/><path class="c" d="M11.6 6h2.4M11.6 9.4h2.4M11.6 12.8h2.4M5 12h2.4M5 15.4h2.4" style="stroke-width:1.6"/>`],
     palette: [CREAM, RED, BLUE, `<path class="a" d="M12 2.8c5.4 0 9.6 3.8 9.6 8.4 0 3-2.2 4.6-4.6 4.6h-1.6c-1.2 0-1.8 1.2-1.2 2.2.8 1.4-.2 3.2-2.2 3.2C6.6 21.2 2.4 17 2.4 11.8 2.4 6.8 6.6 2.8 12 2.8z"/><circle class="b" cx="7.4" cy="11" r="1.6"/><circle class="c" cx="10.4" cy="6.8" r="1.6"/><circle class="g" cx="15.4" cy="7.2" r="1.6"/><circle class="k" cx="17.6" cy="11.2" r="1.4" style="fill:#43c463"/>`],
     news: ["#fff", GREY, 0, `<path class="b" d="M18 6.4h2.6v12.2a2.2 2.2 0 0 1-4.4 0V6.4z"/><path class="a" d="M3.4 4h14.6v14.6c0 1.2.6 2.2 1.6 2.6H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><rect class="b" x="6" y="7" width="5" height="4.4" rx=".4"/><path class="n" d="M13 7.6h2.4M13 10.4h2.4M6 14.2h9.4M6 17h9.4" style="stroke-width:1.6"/>`],
+    tv: [INK, SKY, 0, `<path class="n" d="M8.4 2.6l3.6 3.4 3.6-3.4" style="stroke-width:1.8"/><rect class="a" x="2.4" y="6" width="19.2" height="13.4" rx="2.6"/><rect class="b" x="4.6" y="8.2" width="14.8" height="9" rx="1.2" style="stroke:none"/><path class="n" d="M8 21.4h8"/><path class="h" d="M6 9.4h3.2L6 12.2z"/>`],
+    pad: [PURPLE, "#fff", 0, `<path class="a" d="M7.2 6.4h9.6c2.6 0 4.2 1.8 4.8 4.4l1 5c.4 2.2-1 3.8-2.8 3.8-1.4 0-2.2-.8-2.8-2l-.8-1.6H7.8L7 17.6c-.6 1.2-1.4 2-2.8 2-1.8 0-3.2-1.6-2.8-3.8l1-5c.6-2.6 2.2-4.4 4.8-4.4z"/><path class="n" d="M7.4 9.6v4M5.4 11.6h4" style="stroke:#fff;stroke-width:1.8"/><circle class="b" cx="16" cy="10.4" r="1.1" style="stroke:none"/><circle class="b" cx="18" cy="12.6" r="1.1" style="stroke:none"/>`],
+    scroll: [CREAM, BROWN, 0, `<path class="a" d="M6.4 3.4h12a2.2 2.2 0 0 1 2.2 2.2v.6h-3v12.4a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2v-1.2h3z"/><path class="b" d="M3.4 17.4h9v1.2a2.2 2.2 0 0 0 2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><path class="n" d="M9 8h5.6M9 11.2h5.6M9 14.4h3.6" style="stroke-width:1.6"/>`],
+    broom: [GOLD, BROWN, 0, `<path class="n" d="M19.8 3l-7 8.4" style="stroke:${INK};stroke-width:4.4"/><path class="n" d="M19.8 3l-7 8.4" style="stroke:var(--ic-b,${BROWN});stroke-width:2.2"/><path class="a" d="M11.4 10.2l3.6 3c-.6 3.6-3 6.6-6.4 8.2-1.8.8-4.6.4-6-.8 1.6-.6 2.6-1.6 3-2.8-1 .2-2 0-2.8-.6 3.4-1 6.2-3.6 8.6-7z"/><path class="n" d="M7.4 16.2l2.4 1.8M9.2 13.8l2.6 2" style="stroke-width:1.4;opacity:.5"/>`],
+    text: ["#fff", PINK, 0, `<rect class="a" x="2.6" y="3.6" width="18.8" height="16.8" rx="3.4"/><path class="n" d="M6 16.6l3.2-9.2h.4l3.2 9.2M7.2 13.6h4.6M15.4 11.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm2.2 0v5.2" style="stroke:var(--ic-b,${PINK});stroke-width:2"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -184,6 +189,8 @@ export const EMOJI = {
     "🚀": "rocket", "🌶️": "pepper", "🌶": "pepper", "🔓": "unlock", "😀": "smile", "😃": "smile", "😊": "smile", "🍌": "banana",
     "🎒": "bag", "🔄": "swap", "🔁": "swap", "🛣️": "road", "🛣": "road", "👟": "shoe", "🏙️": "city", "🏙": "city", "🥛": "cup", "🥖": "food",
     "🎨": "palette", "🗞️": "news", "🗞": "news", "📰": "news",
+    "📺": "tv", "🎮": "pad", "🕹️": "pad", "📜": "scroll", "🧹": "broom", "🔠": "text", "🔤": "text", "🫶": "heart", "📳": "phone",
+    "🛞": "steer", "🔃": "swap", "🖼️": "camera", "🧭": "map", "🪪": "user", "🔕": "mute", "🌈": "sparkle", "🏃‍♂️": "run",
     "❌": "close", "✖️": "close", "➕": "plus", "🥤": "cup", "🗣️": "talk", "💭": "talk", "🧳": "jobs", "🍽️": "food", "🧁": "food",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")

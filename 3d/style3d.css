@@ -847,3 +847,7 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 body.tv #hearts .ic { width: 34px; height: 34px; } body.tv .pill .hud-coin { width: 32px; height: 32px; }
 body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { width: 26px; height: 26px; }
 @media (prefers-reduced-motion: reduce) { #hearts .hrt, .pill.bump, .pill.spend, .prompt.in { animation: none !important; } }
+.glyph { --ic-line: #2b1b2e; }
+.glyph .ic { width: 1em; height: 1em; vertical-align: -0.14em; }
+.tile.hero .t-ic .ic { --ic-a: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
+.btn .ic { width: 1.25em; height: 1.25em; vertical-align: -0.26em; }
