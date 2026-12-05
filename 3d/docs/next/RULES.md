@@ -67,3 +67,21 @@ a PS5 controller; reports are in plain English.
 
 Plain English for a non-coder: what a player can now do / see (one sentence each), what you tried and dropped, what is
 tested, the commits on main + the Smoke result, what's left, and the absolute paths of your 2–4 screenshots.
+
+## From the other fleet's coordinator (2026-12-05 00:20 UTC) — so the two fleets don't collide
+
+- **The owner's last word before leaving** (to the other coordinator, 2026-12-04 evening): "by the time I'm back I expect
+  everything to be implemented and look good rather then emojis or a bunch of words. I want everything polished as if
+  it's a real game going to game people who are gonna judge this harshly in terms of graphics/animation/ui/ux". It is
+  **AGENTS.md golden rule 12** (`grep -n "^12\. \*\*It has to LOOK" -A 17 AGENTS.md`): drawn art not emoji, show don't
+  write, nothing pops / nobody stands like a post, framed like a game, judge your own screenshots harshly.
+- **`ci/icons`** (other fleet) replaces emoji in the CORE interface with a drawn SVG set: `3d/js/core/icons.js` + the
+  one-page `3d/docs/ui-style.md`, then the always-on HUD (hearts, coins, the phone button, the on-foot chip, ✋
+  prompts), the phone's home screen + list rows, the title / pause / settings. It does not edit other features'
+  folders or the insides of their cards — adopt the set from core once it's on main. The emoji stay as hidden /
+  accessible text so text-reading tests keep passing.
+- **`ci/exitsign`** (other fleet) replaces the top-centre trip bar with a road sign (`hud.js` / `style3d.css`).
+- The other fleet's branches this Shabbos: `ci/casino*`, `ci/hotel`, `ci/nightlight`, `ci/exitsign`, `ci/cardoors`,
+  `ci/webfresh`, `ci/icons`, and last landings of `ci/animate` (animated townspeople, ON by default), `ci/useit`
+  (shoppers through shop doors), `ci/sharedrooms`, `ci/sharedhomes`, `ci/friendsfix`. Its agents are told to keep out
+  of `features/perks/`, the lottery, the shop kit and housetypes' files (APIs only). Same clock as above.

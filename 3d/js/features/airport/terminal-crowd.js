@@ -95,6 +95,7 @@ export class Crowd {
             id: "p" + (this.n++), look: "man", x: 0, z: 0, y: 0, ry: 0, pose: {}, walk: 0, phase: r * 6, t: r * 10, scale: 1,
             path: null, u: 0, speed: 1.2, target: null, bag: null, named: false, collide: true, talkT: 0, waveT: 0, cheerT: 0, hugT: 0, gone: false,
         }, spec);
+        a.uInit = a.u;                     // (🌍 where the build put her on her route — move() keys a shared hall's walk off it)
         const cop = a.look === "cop";      // (a cop is in uniform: navy, unless told otherwise)
         a.colors = {
             top: new THREE.Color(spec.top || (cop ? "#1F3A5F" : pickR(TOPS, r * 7.13))),
@@ -160,7 +161,15 @@ export class Crowd {
         if (a.hugT > 0) a.hugT -= dt;
         let walk = 0;
         if (a.path) {
-            a.u += a.speed * dt;
+            // (🌍 a shared hall — this.clock, the terminal's: how far along its route is a pure function of the world clock,
+            //  the same spot on every screen; a route swapped mid-way carries on from where she was)
+            const T = this.clock ? this.clock() : null;
+            if (T != null) {
+                // (her first route: its start is where the seeded build put her — the same number on every screen; a route
+                //  swapped in later carries on from where she is)
+                if (a.pathRef !== a.path) { a.u0 = a.pathRef === undefined && a.uInit != null ? a.uInit : a.u - a.speed * T / 1000; a.pathRef = a.path; }
+                a.u = a.u0 + a.speed * T / 1000;
+            } else { a.pathRef = null; a.u += a.speed * dt; }
             const p = along(a.path, a.u);
             a.x = p.x; a.z = p.z; a.ry += wrap(p.h - a.ry) * Math.min(1, dt * 8);
             walk = a.speed;
