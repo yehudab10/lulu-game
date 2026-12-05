@@ -6,7 +6,7 @@ import { ctx } from "../../core/ctx.js";
 import { STATIONS, SONGS, JOBS } from "../hustle/data.js";
 import { addApp, esc, partyOn, roomHere } from "./ui.js";
 import { lapWorld } from "../../world.js";
-import { drawLap, myLapM } from "../world/lapmap.js";
+import { drawLap, myLapM, LAYOUT } from "../world/lapmap.js";
 import { ONEGAME } from "../onegame/switches.js";
 import * as A from "../../audio.js";
 import { save3d } from "../../core/save.js";
@@ -35,14 +35,18 @@ addApp({
         //  streets with the places on them, on the highway the lap ring with each town's places beside its exit)
         const me = myLapM();
         const inTown = ctx.town && ctx.town.active ? ctx.town.def && ctx.town.def.name : "";
-        el.innerHTML = `<div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
+        el.innerHTML = `<div class="lp-card" style="padding:0;overflow:hidden;border-radius:16px;position:relative"><canvas class="lp-lapmap pin-map" width="600" height="420" style="display:block;width:100%;height:auto"></canvas></div>
             ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}
             ${MAP_EXTRAS.map(x => { try { return x.html() || ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
             ${PINS.html()}
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
         cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.82 * dpr); cv.__u = dpr;
-        if (!PINS.drawTown(cv)) { drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv); }
+        if (!PINS.drawTown(cv)) {
+            drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv);
+            // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS)
+            if (LAYOUT.me) cv.insertAdjacentHTML("afterend", `<i class="lp-here" style="left:${(LAYOUT.me.x / cv.width * 100).toFixed(2)}%;top:${(LAYOUT.me.y / cv.height * 100).toFixed(2)}%"></i>`);
+        }
         PINS.bind(el, api);
         for (const x of MAP_EXTRAS) { try { if (x.bind) x.bind(el, api); } catch (e) { console.error("[phone] map extra", x.id, e); } }
     },
