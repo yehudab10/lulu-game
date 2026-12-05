@@ -96,17 +96,22 @@ export function buyExtra(kind, id, price) {
 }
 
 /** Buy an item (a missile, the 5-pack, pepper spray, a shield — or unlock Distracted Mode). */
-export function buyItem(id) {
+export function buyItem(id, opts = {}) {
     const it = itemDef(id);
     if (!it) return { ok: false, why: "unknown" };
     if (id === "distracted" && owns("item", id)) return { ok: false, why: "owned" };
-    const r = pay(it.price);
+    // (opts.price: today's price at a shop — features/shops/kit.js: the daily special, the punch card's free one; never above
+    //  the sticker, never below 0)
+    const price = opts.price != null ? Math.max(0, Math.min(it.price, Math.round(opts.price))) : it.price;
+    const r = pay(price);
     if (!r.ok) return r;
     if (id === "distracted") writeShared(s => { s.distractedUnlocked = true; });
     else writeShared(s => { s[it.count] = Math.max(0, (s[it.count] | 0)) + it.give; });
-    emit("shops:buy", { kind: "item", id, price: it.price });
+    emit("shops:buy", { kind: "item", id, price });
     return { ok: true };
 }
+/** Fireworks that come in a box a shop sells (features/shops' GOODS: the Grand Finale) — after buyExtra paid for it. */
+export function giveMissiles(n) { writeShared(s => { s.missiles = Math.max(0, (s.missiles | 0)) + Math.max(0, n | 0); }); }
 
 /** Buy a horn (it goes on at once) — or put on one she owns (free). */
 export function buyHorn(id) {

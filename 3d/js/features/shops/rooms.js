@@ -1,19 +1,24 @@
 // features/shops/rooms.js — 🍕 WALK-IN SHOPS: the town's pizza shop (Lakewood: PIZZA SHMIZZA · Midwood: SLICE OF SINAI)
 // and Midwood's bakery (the CHALLAH-DAY INN) are real rooms now — ✋ at the door (warmed as she walks up: a soft cut)
 // → the interiors engine: a counter with the oven / the display case, a menu board, a few tables, townsfolk in a line
-// and at a table, the guy behind the counter. Something small to buy at the counter: a slice / a rugelach — it costs
-// coins (never free) and heals ONE heart, once a run across every shop (`G.shopsSnack`); after that she's "full".
+// and at a table, the guy behind the counter. ci/shops3: the MENU stands ON the counter — every good with its price tag
+// (goods.js), each its own ✋ → the one buy card on it (kit.js: the day's special, the weekly rare one, the punch card,
+// the hours): a slice / a rugelach heals ONE heart, once a run across every shop (`G.shopsSnack`); garlic knots / babka /
+// coffee give a ✨ boost (ctx.perks). The server looks up when she comes in (the bell), follows her, reacts to a buy and
+// says something when she walks out — with something or with nothing.
 // The rooms are SHARED with friends in a party (features/together/rooms.js SHARED: one per town) — purchases personal.
 // Built from boxes (no Blender set): the engine's model is `shops_roomkit` (two empties: the door + where she starts).
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import { models } from "../../models.js";
-import { heal } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { defineInterior, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
-import { ROOMS } from "./data.js";
+import { ROOMS, STOCK } from "./data.js";
 import { wallet } from "../../core/save.js";
+import * as kit from "./kit.js";
+import { shelf } from "./goods.js";
+import { openCard, cardTick, cardOpen, closeCard } from "./card.js";
 
 // ── the "set": two empties (the room is built in build()) ───────────────
 const DOOR = { x: 3.2, z: 3.0 };
@@ -30,22 +35,39 @@ const inTown = () => !!(ctx.town && ctx.town.active);
 const townId = () => (inTown() && ctx.town.id) || "lakewood";
 const W = 10, D = 7.2, WALL = 3.0;
 
-/** What she can buy at a counter: one snack a run, across every shop (a heart, never free coins). */
-function snack(rt, R) {
-    const G = ctx.G || {};
-    const o = rt.byId.server ? rt.byId.server.p.obj : null;
-    if (G.shopsSnack) { rt.bubble(pick(R.full), rt.lulu.obj, 2.4); return; }
-    if (!rt.pay(R.snack.price)) { rt.bubble(pick(R.poor), o || rt.lulu.obj, 2.6); sfx.deny(); return; }
-    G.shopsSnack = true;
-    const hurt = G.hearts != null && G.hearts < (G.maxHearts || 3);
-    if (hurt) heal(1);
-    H.toast(`${R.snack.icon} ${R.snack.name}${hurt ? " · +1 ❤️" : " — delicious"}`, "gold", { prio: 3, key: "shopsSnack" });
-    rt.luluPose = { sit: false };
-    rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD54F", "#FF7043", "#FFFFFF"], 12, 1.6, 0.05);
-    if (o) rt.bubble(pick(R.served), o, 2.6);
-    setTimeout(() => { if (!rt.disposed) rt.bubble(pick(R.yum), rt.lulu.obj, 2.4); }, 900);
-    emit("stat", { id: "shopsSnacks", n: 1 });
-    emit("shops:snack", { place: rt.def.id, healed: hurt });
+/** The menu card (the one buy card), focused on `focus`: the room's server reacts; a heal snack keeps its old show. */
+function openMenu(rt, R, kind, focus) {
+    const srv = rt.byId.server, o = srv ? srv.p.obj : rt.lulu.obj;
+    const say = (t, sec = 2.6) => { if (!rt.disposed) rt.bubble(t, o, sec); };
+    const react = ev => kit.react(srv && srv.p, kind, ev, t => say(t), { poor: R.poor });
+    const tiles = kit.goodsTiles(kind, {
+        act: (id, why) => { if (why === "full") rt.bubble(pick(R.full), rt.lulu.obj, 2.4); else if (why === "sold") react("sold"); },
+        onBuy: r => {
+            const gd = r.gd, G = ctx.G || {};
+            rt.data.bought = (rt.data.bought | 0) + 1;
+            if (rt.data.goods) { rt.data.goods.pop(gd.id); rt.data.goods.refresh(); }
+            const healed = gd.def.heal && G.hearts != null;
+            H.toast(`${gd.icon} ${gd.name}${r.free ? " — FREE (punch card)" : ""}${gd.def.heal ? (healed ? " · ❤️" : "") : ""}`, "gold", { prio: 3, key: "shopsSnack" });
+            rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#FFD54F", "#FF7043", "#FFFFFF"], 12, 1.6, 0.05);
+            if (r.free) react("free"); else if (gd.def.heal) { say(pick(R.served)); if (srv && srv.p.act) srv.p.act("give"); } else react("buy");
+            setTimeout(() => { if (!rt.disposed) rt.bubble(pick(R.yum), rt.lulu.obj, 2.4); if (!rt.disposed && rt.lulu.act) rt.lulu.act("eat"); }, 900);
+            if (gd.def.heal) { emit("stat", { id: "shopsSnacks", n: 1 }); emit("shops:snack", { place: rt.def.id, healed }); }
+        },
+        onFail: r => { if (r.why === "poor") react("poor"); else if (r.why === "sold") react("sold"); else if (r.why === "full") rt.bubble(pick(R.full), rt.lulu.obj, 2.4); },
+    });
+    const head = () => {
+        const sp = kit.special(kind, STOCK[kind].special), gd = sp && kit.goodOf(sp.id), off = gd && kit.offer(kind, gd);
+        return `${kit.punchRow(kind)}${gd ? (off.special ? ` · ⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b>` : ` · ⭐ today's special (${gd.icon}) is gone`) : ""} · <small>🕐 ${kit.todayLine(kind)}</small>`;
+    };
+    return rt.runMode({
+        start() {
+            openCard({ title: `${R.title}`, tiles, focus: tiles.some(t => t.id === focus) ? focus : tiles[0].id, head,
+                onFocus: id => { if (rt.data.goods) rt.data.goods.focus(id); },
+                onPoor: () => react("poor") });
+        },
+        update(r, dt, P) { return !cardTick(P); },
+        stop() { if (cardOpen()) closeCard(true); if (rt.data.goods) rt.data.goods.focus(null); },
+    });
 }
 
 function build(rt, kind) {
@@ -84,14 +106,11 @@ function build(rt, kind) {
         const mouth = box(0.8, 0.45, 0.1, M("#FF7043", { emissive: "#FF5722", emissiveIntensity: 1.4 }), -4.0, 0.75, -D / 2 + 2.0);
         rt.data.mouth = mouth;
         col("oven", -5, -2.9, -D / 2, -D / 2 + 2.1);
-        for (const [x, c] of [[-2.6, "#FFB74D"], [-1.4, "#FFA726"], [-0.2, "#FFCC80"]]) {
-            cyl(0.36, 0.36, 0.04, M("#D7B98E"), x, 1.1, cz, 20);
-            cyl(0.32, 0.32, 0.03, M(c), x, 1.13, cz, 20);
-        }
+        // (the menu stands on the counter now — goods.js, below)
     } else {
         // the glass display case of challahs + rugelach
-        box(2.2, 0.6, 0.7, M("#BFE3F2", { transparent: true, opacity: 0.45, roughness: 0.1 }), cx + 1.4, 1.38, cz);
-        for (let i = 0; i < 4; i++) { const ch = cyl(0.11, 0.11, 0.5, M("#C68B3E"), cx + 0.6 + i * 0.5, 1.2, cz, 8); ch.rotation.z = Math.PI / 2; }
+        box(2.1, 0.6, 0.7, M("#BFE3F2", { transparent: true, opacity: 0.45, roughness: 0.1 }), cx + 1.72, 1.38, cz);
+        for (let i = 0; i < 4; i++) { const ch = cyl(0.11, 0.11, 0.5, M("#C68B3E"), cx + 0.95 + i * 0.5, 1.2, cz, 8); ch.rotation.z = Math.PI / 2; }
         for (let i = 0; i < 6; i++) box(0.12, 0.08, 0.12, M("#8D5524"), cx - 1.6 + (i % 3) * 0.2, 1.12, cz - 0.15 + Math.floor(i / 3) * 0.25);
         box(1.6, 1.8, 0.5, M("#8D6E63"), -4.0, 0.9, -D / 2 + 0.4);   // bread racks
         col("racks", -5, -3.1, -D / 2, -D / 2 + 0.8);
@@ -116,8 +135,26 @@ function build(rt, kind) {
     const line = R.line.map((p, i) => rt.person("line" + i, p.key, { x: cx + 1.1 + i * 0.85, z: cz + 1.05 + i * 0.25, ry: Math.PI + 0.2 }, { name: p.name, colors: p.colors, faceLulu: false }));
     rt.person("eater", R.eater.key, { x: -3.4 + 0.85, z: 1.2 + 0.15, ry: -Math.PI / 2 }, { name: R.eater.name, colors: R.eater.colors, pose: { sit: true }, faceLulu: false, collide: false, y: 0.05 });
     const LINE = pool(R.lineLines), EATER = pool(R.eaterLines), SERVER = pool(R.serverLines);
-    rt.hot({ id: "counter", x: cx - 0.2, z: cz + 0.95, who: "server", r: 1.3, label: () => (ctx.G && ctx.G.shopsSnack ? `${R.snack.icon} ${R.snack.name} — you're full` : `${R.snack.icon} ${R.snack.name} · ${R.snack.price} 💰`),
-        action: () => snack(rt, R) });
+    // 🧺 the menu ON the counter (ci/shops3): every good today with its tag; each its own ✋ → the card on it
+    // (one good right in front of the server — the one she faces when she faces him; the rest to his left, at most one to
+    //  his right: the bakery's glass case starts there)
+    const ids = kit.stockToday(kind), n = ids.length, gap = kind === "pizza" ? 0.62 : 0.5, sx = cx - 0.2, m = Math.max(0, n - 2);
+    const gx0 = sx - (m - (n - 1) / 2) * gap;
+    const goods = shelf({ ids, place: kind, gap });
+    goods.group.position.set(gx0, 1.09, cz + 0.12);
+    rt.add(goods.group);
+    rt.data.goods = goods; rt.data.bought = 0;
+    rt.own({ dispose: () => goods.dispose() });
+    // (the hot in front of the server first: the room's "who's behind the counter" checks find that one)
+    [m, ...ids.map((_, i) => i).filter(i => i !== m)].forEach(i => {
+        const id = ids[i], gd = kit.goodOf(id), x = gx0 + (i - (n - 1) / 2) * gap;
+        rt.hot({ id: i === 0 ? "counter" : "good:" + id, x, z: cz + 0.95, who: "server", r: 0.6,
+            label: () => { const o = kit.offer(kind, gd); return o.sold ? `${gd.icon} ${gd.name} — sold out` : gd.def && gd.def.heal && ctx.G && ctx.G.shopsSnack ? `${gd.icon} ${gd.name} — you're full` : `${gd.icon} ${gd.name} · ${o.price ? o.price + " 💰" : "FREE"}${o.special ? " ⭐" : ""}`; },
+            action: () => openMenu(rt, R, kind, id) });
+    });
+    // (the bell on the door; the server looks up — a line once the room's title card is down)
+    kit.bell();
+    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const s = rt.byId.server; if (s && !rt.disposed) kit.react(s.p, kind, "enter", t => rt.bubble(t, s.p.obj, 2.6)); } });
     rt.hot({ id: "line", x: line[0].home.x + 0.3, z: line[0].home.z + 0.8, who: "line0", r: 1.2, label: "💬 Ask the line how long",
         action: () => rt.bubble(LINE(), line[0].p.obj, 3) });
     rt.hot({ id: "eater", x: -3.4 + 0.2, z: 2.3, who: "eater", r: 1.2, label: `💬 Talk to the ${R.eater.name.toLowerCase()}`,
@@ -179,6 +216,16 @@ function build(rt, kind) {
 function tick(rt, dt) {
     const m = rt.data.mouth;
     if (m) m.material.emissiveIntensity = 1.2 + Math.sin(rt.t * 7) * 0.25 + Math.sin(rt.t * 13) * 0.15;
+    if (rt.data.goods) rt.data.goods.tick(dt);
+    // (the server follows her with his head; as she heads for the door: goodbye — or "you came in for NOTHING?")
+    const s = rt.byId.server, L = rt.lulu && rt.lulu.obj.position, d = rt.spots.door;
+    if (!s || !L) return;
+    if (!rt.busy && !rt.mode) kit.watch(s.p, L.x, L.z, dt, 2.5);
+    if (d && !rt.data.byeSaid && rt.t > 3 && Math.hypot(L.x - d.x, L.z - d.z) < 1.5) {
+        rt.data.byeSaid = true;
+        const kind = rt.def.id === "shopsBakery" ? "bakery" : "pizza";
+        kit.react(s.p, kind, rt.data.bought ? "bye" : "nothing", t => rt.bubble(t, s.p.obj, 2.4));
+    }
 }
 
 export const pizzaDef = defineInterior({
@@ -191,7 +238,7 @@ export const bakeryDef = defineInterior({
     id: "shopsBakery", name: "the bakery", short: "the bakery", emoji: "🥖", title: "🥖 CHALLAH-DAY INN", model: "shops_roomkit",
     tagline: "braided fresh since whenever", models: ["npcMan", "npcWoman", "town_mom"], light: "indoor",
     cam: { dist: 7.6, height: 5.6, lookY: 0.8, clampX: 2.6 }, walkSpeed: 3.5,
-    build: rt => build(rt, "bakery"),
+    build: rt => build(rt, "bakery"), tick,
 });
 
 // ── the doors in town (✋, warmed on the way up: a soft cut) ─────────────
@@ -217,8 +264,10 @@ function doorPos(kind) {
     if (d < 24) { const I = ctx.interiors[DOORS[kind].def.id]; if (I && I.warm) I.warm(); }
     return d < 30 ? sp : null;      // (with its axes: the ✋ reaches across the shopfront — ci/doors)
 }
+const CLOSED_LINES = ["Closed. The chairs are on the tables. The chairs look happy.", "Closed! The sign has the hours. I'll be back. Hungry."];
 export function enterShop(kind) {
     const D0 = DOORS[kind], sp = inTown() && ctx.town.spot(D0.spot);
+    if (!kit.open(kind)) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(CLOSED_LINES), 2.6); return false; }
     if (!sp || !ctx.interiors[D0.def.id]) return false;
     // (this town's name on the door: the room's title chip + welcome banner)
     const R = ROOMS[kind][townId()];
@@ -232,8 +281,8 @@ export function enterShop(kind) {
 }
 on("boot", () => {
     if (!ctx.foot || !ctx.foot.addSpot) return;
-    ctx.foot.addSpot({ pos: () => doorPos("pizza"), r: 2.4, door: true, walkIn: { id: DOORS.pizza.def.id }, short: "PIZZA", label: () => `🍕 GO INTO ${((ROOMS.pizza[townId()] || ROOMS.pizza.lakewood).name).toUpperCase()}`, act: () => enterShop("pizza") });
-    ctx.foot.addSpot({ pos: () => doorPos("bakery"), r: 2.4, door: true, walkIn: { id: DOORS.bakery.def.id }, short: "BAKERY", label: () => `🥖 GO INTO ${((ROOMS.bakery[townId()] || {}).name || "THE BAKERY").toUpperCase()}`, act: () => enterShop("bakery") });
+    ctx.foot.addSpot({ pos: () => doorPos("pizza"), r: 2.4, door: true, walkIn: { id: DOORS.pizza.def.id }, short: "PIZZA", label: () => `🍕 ${kit.open("pizza") ? "GO INTO " : ""}${((ROOMS.pizza[townId()] || ROOMS.pizza.lakewood).name).toUpperCase()}${kit.open("pizza") ? "" : " — " + kit.closedLine("pizza")}`, act: () => enterShop("pizza") });
+    ctx.foot.addSpot({ pos: () => doorPos("bakery"), r: 2.4, door: true, walkIn: { id: DOORS.bakery.def.id }, short: "BAKERY", label: () => `🥖 ${kit.open("bakery") ? "GO INTO " : ""}${((ROOMS.bakery[townId()] || {}).name || "THE BAKERY").toUpperCase()}${kit.open("bakery") ? "" : " — " + kit.closedLine("bakery")}`, act: () => enterShop("bakery") });
 });
 on("run:start", () => { if (ctx.G) ctx.G.shopsSnack = false; });
 
