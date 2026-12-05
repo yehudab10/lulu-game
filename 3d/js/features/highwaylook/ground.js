@@ -68,6 +68,43 @@ if (uHwOn > 0.001) {
   diffuseColor.rgb *= 1.0 - hwM.b * 0.32 * uHwOn;
 }`;
 
+
+const SNOW = `
+{
+  float hwSn = clamp(HW_SNOW * 1.15, 0.0, 1.0) * uHwOn;
+  if (hwSn > 0.01) {
+    vec2 hwUv2 = (vGW - uHwC.xy) / uHwC.z + 0.5;
+    float hwIn2 = step(0.0, hwUv2.x) * step(hwUv2.x, 1.0) * step(0.0, hwUv2.y) * step(hwUv2.y, 1.0);
+    vec4 hwM2 = texture2D(uHwMask, clamp(hwUv2, 0.0, 1.0)) * hwIn2;
+    float hwD2 = 34.0 - hwM2.r * (255.0 / 19.0) * 2.0;
+    vec3 hwC = diffuseColor.rgb;
+    // soft blue-grey drift shadows, fixed to the world
+    float hwDr = sin(vGW.x * 0.09 + sin(vGW.y * 0.05) * 2.0) * sin(vGW.y * 0.07 + vGW.x * 0.021) + 0.35 * sin(vGW.x * 0.023 - vGW.y * 0.031);
+    hwC *= mix(vec3(1.0), vec3(0.78, 0.85, 0.97), smoothstep(0.15, 0.95, hwDr) * 0.6 * hwSn);
+    // the plough's work: grey slush right past the shoulder, then a banked ridge with its shady side
+    float hwSl = (1.0 - smoothstep(9.6, 11.4, hwD2)) * hwIn2;
+    hwC = mix(hwC, vec3(0.36, 0.38, 0.42), hwSl * 0.6 * hwSn);
+    float hwBk = smoothstep(11.0, 12.2, hwD2) * (1.0 - smoothstep(12.2, 14.5, hwD2)) * hwIn2;
+    hwC *= mix(vec3(1.0), vec3(0.8, 0.86, 0.96), hwBk * hwSn);
+    // stubble rows through the snow in the fields, grass tufts on the verge + pasture
+    vec2 hwQ2 = vec2(vGW.x * 0.94 + vGW.y * 0.34, -vGW.x * 0.34 + vGW.y * 0.94) + vec2(sin(vGW.y * 0.0093) * 16.0, sin(vGW.x * 0.0117) * 16.0);
+    vec2 hwCid2 = floor(hwQ2 / vec2(92.0, 61.0));
+    float hwA2 = hwH(hwCid2), hwB2 = hwH(hwCid2 + 17.3);
+    float hwRp = (hwB2 < 0.5 ? hwQ2.x : hwQ2.y) * 2.618;
+    float hwRaa = 1.0 - smoothstep(0.3, 0.9, fwidth(hwRp));
+    float hwFk2 = (1.0 - hwM2.g) * uHwFields;
+    float hwRows = step(0.25, hwA2) * step(hwA2, 0.76) * smoothstep(0.55, 0.95, sin(hwRp)) * hwRaa * hwFk2;
+    hwC = mix(hwC, vec3(0.42, 0.36, 0.24), hwRows * 0.45 * hwSn);
+    vec2 hwTc = floor(vGW / 0.7);
+    float hwTuf = step(0.8, hwH(hwTc + 9.7)) * (1.0 - smoothstep(0.12, 0.3, length(fract(vGW / 0.7) - 0.5)));
+    float hwTaa = (1.0 - smoothstep(0.1, 0.35, fwidth(vGW.x / 0.7))) * uHwDetail;
+    hwC = mix(hwC, vec3(0.33, 0.4, 0.22), hwTuf * hwTaa * 0.6 * hwSn * (1.0 - hwSl));
+    // the tree lines' bases stay darker (no snow under the canopy)
+    hwC *= 1.0 - hwM2.b * 0.5 * hwSn;
+    diffuseColor.rgb = hwC;
+  }
+}`;
+
 /** Chain our patch into the world ground's material (world.js + atmos' weather patch keep theirs). */
 export function patchGround(gm) {
     if (!gm || gm.userData.highwaylook) return;
@@ -76,8 +113,11 @@ export function patchGround(gm) {
     gm.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r);
         Object.assign(sh.uniforms, GU);
-        sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail;\n" + HASH + "\n" +
-            sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG);
+        // (atmos' weather patch, chained before us, owns the snow cover uniform: our snow look reads it when it's there)
+        const snowU = sh.uniforms.uAtmosSnow ? "uAtmosSnow" : "0.0";
+        sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail;\n#define HW_SNOW " + snowU + "\n" + HASH + "\n" +
+            sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG)
+                .replace("#include <roughnessmap_fragment>", SNOW + "\n#include <roughnessmap_fragment>");
     };
     gm.customProgramCacheKey = () => (prevKey ? prevKey.call(gm) : "") + "|highwaylook";
     gm.needsUpdate = true;

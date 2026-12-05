@@ -4,6 +4,7 @@
 // a billboard's face), flat shaded like the rest of the world's low-poly scenery.
 import * as THREE from "three";
 import { ADS, COL } from "./data.js";
+import { LEAF_FLAG } from "../../core/seethrough.js";
 
 // ── the builder: positions + colours + uvs, non-indexed (flat normals) ──
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -33,7 +34,7 @@ function prim(name) {
 export class Builder {
     constructor() { this.pos = []; this.col = []; this.uv = []; }
     /** a primitive at (x, y, z), turned `rot` about y, scaled (sx, sy, sz), one colour (± a little per face: `jit`) */
-    add(name, x, y, z, rot, sx, sy, sz, color, jit = 0, rnd = null) {
+    add(name, x, y, z, rot, sx, sy, sz, color, jit = 0, rnd = null, leaf = false) {
         const P = prim(name);
         _q.setFromAxisAngle(_v.set(0, 1, 0), rot);
         _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz));
@@ -44,7 +45,7 @@ export class Builder {
             for (let j = 0; j < 9; j += 3) {
                 const a = P[i + j], b = P[i + j + 1], c = P[i + j + 2];
                 this.pos.push(e[0] * a + e[4] * b + e[8] * c + e[12], e[1] * a + e[5] * b + e[9] * c + e[13], e[2] * a + e[6] * b + e[10] * c + e[14]);
-                this.col.push(_c.r * k, _c.g * k, _c.b * k);
+                this.col.push(_c.r * k + (leaf ? LEAF_FLAG : 0), _c.g * k, _c.b * k);
                 this.uv.push(WHITE_UV[0], WHITE_UV[1]);
             }
         }
@@ -87,19 +88,19 @@ export function clump(B, x, z, n, r, autumn, detail) {
         const tx = x + Math.cos(a) * rr, tz = z + Math.sin(a) * rr, k = 0.8 + r() * 0.55, kind = r();
         if (kind < 0.55) {
             const h = 2.2 * k, cr = (2.2 + r() * 1) * k;
-            B.add("cyl", tx, 0, tz, 0, 0.22 * k, h + cr * 0.4, 0.22 * k, COL.trunk);
+            B.add("cyl", tx, 0, tz, 0, 0.22 * k, h + cr * 0.4, 0.22 * k, COL.trunk, 0, null, true);
             _c.set(base).offsetHSL((r() - 0.5) * 0.04, 0, (r() - 0.5) * 0.08);
-            B.add(detail ? "ico1" : "ico0", tx, h + cr * 0.75, tz, r() * 6, cr, cr * 0.9, cr, "#" + _c.getHexString(), 0.12, r);
+            B.add(detail ? "ico1" : "ico0", tx, h + cr * 0.75, tz, r() * 6, cr, cr * 0.9, cr, "#" + _c.getHexString(), 0.12, r, true);
         } else if (kind < 0.85) {
             const pc = pick(COL.pine, r), h = (5 + r() * 3) * k;
-            B.add("cyl", tx, 0, tz, 0, 0.2 * k, 1.4 * k, 0.2 * k, COL.trunk);
-            B.add("cone", tx, 1.0 * k, tz, r() * 6, 1.9 * k, h * 0.62, 1.9 * k, pc, 0.1, r);
-            B.add("cone", tx, 1.0 * k + h * 0.36, tz, r() * 6, 1.4 * k, h * 0.6, 1.4 * k, pc, 0.1, r);
+            B.add("cyl", tx, 0, tz, 0, 0.2 * k, 1.4 * k, 0.2 * k, COL.trunk, 0, null, true);
+            B.add("cone", tx, 1.0 * k, tz, r() * 6, 1.9 * k, h * 0.62, 1.9 * k, pc, 0.1, r, true);
+            B.add("cone", tx, 1.0 * k + h * 0.36, tz, r() * 6, 1.4 * k, h * 0.6, 1.4 * k, pc, 0.1, r, true);
         } else {
             const h = (7 + r() * 3) * k;
-            B.add("cyl", tx, 0, tz, 0, 0.2 * k, 2, 0.2 * k, COL.trunk);
+            B.add("cyl", tx, 0, tz, 0, 0.2 * k, 2, 0.2 * k, COL.trunk, 0, null, true);
             _c.set(base).offsetHSL(0.02, 0, -0.04);
-            B.add(detail ? "ico1" : "ico0", tx, h * 0.55, tz, r() * 6, 1.4 * k, h * 0.5, 1.4 * k, "#" + _c.getHexString(), 0.12, r);
+            B.add(detail ? "ico1" : "ico0", tx, h * 0.55, tz, r() * 6, 1.4 * k, h * 0.5, 1.4 * k, "#" + _c.getHexString(), 0.12, r, true);
         }
         out.push([tx, tz]);
     }
@@ -111,7 +112,7 @@ export function hedge(B, pts, r) {
     const c = pick(COL.hedge, r);
     for (const [x, z] of pts) {
         const k = 0.8 + r() * 0.5;
-        B.add("ico0", x, 0.9 * k, z, r() * 6, 1.9 * k, 1.25 * k, 1.9 * k, c, 0.16, r);
+        B.add("ico0", x, 0.9 * k, z, r() * 6, 1.9 * k, 1.25 * k, 1.9 * k, c, 0.16, r, true);
     }
 }
 
@@ -122,7 +123,7 @@ export function woods(B, pts, r) {
         for (const row of [0, 1]) {
             const k = 0.85 + r() * 0.5, off = row * (6 + r() * 5);
             const cx = x + nx * off, cz = z + nz * off, h = (7 + r() * 6) * k;
-            B.add("ico0", cx, h * 0.62, cz, r() * 6, 4.6 * k, h * 0.55, 4.6 * k, pick(COL.woods, r), 0.14, r);
+            B.add("ico0", cx, h * 0.62, cz, r() * 6, 4.6 * k, h * 0.55, 4.6 * k, pick(COL.woods, r), 0.14, r, true);
         }
     }
 }

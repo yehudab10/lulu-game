@@ -12,7 +12,7 @@ export const PLACE = {
     post: 9.7,            // reflector posts
     rail: 9.35,           // the guardrail on a bend's outside
     marker: 10.0,         // mile markers (right side)
-    clump: [17, 85],      // tree clumps
+    clump: [24, 85],      // tree clumps (≥ ~17 m to the nearest trunk: a clear tube for the driving camera on any bend)
     hedge: [26, 62],
     fence: 15.5,
     woods: [115, 230],    // the far tree lines (the middle distance)

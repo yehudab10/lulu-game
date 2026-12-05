@@ -73,7 +73,26 @@ module.exports = {
         await shot(`${name}-${h}`);
       }
     }
+    // ── the s ≈ 4428 stretch (a drive test once saw ~100 frames of one flat dark green): never a screen of one colour ──
+    const flat = () => t.L(`new Promise(res => requestAnimationFrame(() => { const c = document.querySelector("canvas"), g2 = document.createElement("canvas"); g2.width = 96; g2.height = 48;
+      const x = g2.getContext("2d"); x.drawImage(c, 0, 0, c.width, c.height, 0, 0, 96, 48); const d = x.getImageData(0, 0, 96, 48).data; let r = 0, gg = 0, b = 0, n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } r /= n; gg /= n; b /= n; let near = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) + Math.abs(d[i + 1] - gg) + Math.abs(d[i + 2] - b) < 30) near++; res(+(near / n).toFixed(3)); }))`);
+    let worst = 0;
+    for (const s of [4380, 4410, 4430, 4450, 4480, 4510]) {
+      await g(`(() => { const p = ctx.world.road.point(${s}, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = 1.75; ctx.car.speed = 28; return true; })()`);
+      for (let k = 0; k < 4; k++) { await t.frames(10); worst = Math.max(worst, await flat()); }
+    }
+    t.check(`the s ≈ 4428 stretch at speed: never one flat colour on screen (worst share of pixels near the mean ${worst})`, worst < 0.8, String(worst));
+
     if (SHOTS && !UPRIGHT && TIER !== "low") {
+      // ── winter: the snow look (the world follows the real calendar — snow around Chanukah) ──
+      for (const [name, s] of [SPOTS[0], SPOTS[2]]) {
+        await place(s);
+        await g(`(ctx.atmos.debug.weather("snow", 0.8, true), true)`); await t.frames(60);
+        await shot(`${name}-snow-noon`);
+      }
+      await g(`(ctx.atmos.debug.weather("clear", 0, true), true)`);
       await place(SPOTS[2][1]);
       for (const h of ["golden", "night"]) { await g(`(ctx.atmos.debug.time("${h}"), true)`); await t.frames(30); await shot(`farm-${h}`); }
       await g(`(ctx.atmos.debug.time("noon"), true)`);
