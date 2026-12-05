@@ -98,7 +98,9 @@ Also landed after the resume: f3ffbf5 (hidden text inside its box), 16e2ac1 (sho
 no empty band), f60c2ff (phone cards don't repeat the sender), 30b4bf7 (a drawn face for any named speaker; driving on
 touch the dialogue box sits above the stick + pedals, covered buttons fade), b2a08d2 (a room's name plaque docks off its
 own signs — `hud.js` › `roomSignClear` / `dockSign`), 4ca0cca (indoors the objective is a left-column pill off the signs;
-plaque then toast; a banner's joke line drops when it won't fit; her docked line narrower with a tail).
+plaque then toast; a banner's joke line drops when it won't fit; her docked line narrower with a tail), 21d1821 (room bubbles
+keep off their own speaker, the tail repainted toward him, wider long lines upright; no Get-out pill on touch).
+Note: the precinct's room camera now shows nobody from the door — `artpass` skips that room's bubble check.
 
 Landed after landing 2: c739aff (thumb sideways, door-ahead hint, highway road-sign chip, objective ≥ 11 px, pad hint ends
 at the car), 2408ba1 (docked line off title banners, toasts left-aligned), 65d85b8 (phone: office senders' own pictures),
