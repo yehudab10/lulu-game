@@ -195,9 +195,29 @@ function build(ev) {
     mesh.receiveShadow = true;
     chunk.add(mesh);
     chunk.own(mesh.geometry);
+    mesh.geometry.computeBoundingSphere();
+    chunk.hwMesh = mesh;
     for (const [x, z, rad] of solid) chunk.addCollider({ x, z, r: rad, kind: "tree" });
     chunk.hwl = { shade, items };
     HW.ver++;
+}
+/** ci/worldlook3 (the JFK kerb's budget): while she's in the airport's landside, the highway's roadside meshes are drawn
+ *  only within CUT_D of the camera — from the kerb a dozen chunks' clumps / hedges / farms stood in view (+24.8k tris
+ *  on MEDIUM, over the airport's 137.5k). Read-only on the airport (`ctx.airport.inside`); back to all on leaving. */
+const CUT_D = 160;
+function cutRoadside(cam) {
+    const off = !!(ctx.airport && ctx.airport.inside), w = ctx.world;
+    if (!off && !HW.cut) return;
+    HW.cut = off;
+    if (!w || !w.chunks) return;
+    const cx = cam.position.x, cz = cam.position.z;
+    for (const c of w.chunks.values()) {
+        const m = c.hwMesh;
+        if (!m) continue;
+        if (!off) { m.visible = true; continue; }
+        const b = m.geometry.boundingSphere, dx = b.center.x - cx, dz = b.center.z - cz, r = CUT_D + b.radius;
+        m.visible = dx * dx + dz * dz < r * r;
+    }
 }
 /** A post / rail spot: on the grass just past the shoulder, off every lane + paved apron, off reserved places + signs. */
 function postFree(w, chunk, s, d) {
@@ -230,6 +250,7 @@ if (HW.on) {
         GU.uHwDetail.value = tier() === "low" ? 0 : 1;
         if (HW.force != null) GU.uHwOn.value = GU.uHwFields.value = HW.force;
         RU.uHwRoad.value = lap ? 1 : 0;
+        cutRoadside(cam);
         if (!want) return;
         // the mask: redrawn when the camera has moved ~150 m from its centre, or the roadside changed (≤ 2 a second)
         HW.maskT -= dt;

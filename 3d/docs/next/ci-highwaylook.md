@@ -24,3 +24,8 @@ the right). Fields + farms only in fall / pool; the coast gets the road furnitur
 - Culverts (guardrail over water) not done — the highway has no water crossings to hang them on.
 - The snow look only shows while atmos has snow cover (weather snow — around Chanukah); `?highwaylook=0` compares.
 - The harness's camera sometimes sits ahead of the car at the `farm` spot (a placement quirk of the test, not the game).
+
+- (ci/worldlook3, 2026-12-05, for the coordinator) The JFK kerb budget: from the landside a dozen chunks' merged roadside
+  stood in view (+14 draws / +24.8k tris on MEDIUM → 150k > 137.5k). `index.js › cutRoadside`: while `ctx.airport.inside`,
+  a chunk's `hwRoadside` mesh is drawn only within 160 m (CUT_D, its bounding sphere) of the camera — kerb MEDIUM 134.9k.
+  Nothing in features/airport changed (it only reads `ctx.airport.inside`).
