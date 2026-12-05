@@ -37,6 +37,7 @@ import { SKINS } from "../car.js";
 import { input, glyph, glyphSet } from "../input.js";
 import * as A from "../audio.js";
 import * as H from "../hud.js";
+import "./menulook.js";            // (the drawers as picture cards — ci/phoneui)
 
 // no new pop-ups (toasts / banners) while a dialogue line is open (menu screens: hud.js knows)
 H.setPopupGate(() => ctx.dialogOpen);
@@ -332,7 +333,8 @@ const CHATTER = ["chatty", "normal", "quiet"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export function showSettings(back, focusId = null) {
     const S = save3d.settings;
-    const row = (id, label, value) => `<button class="btn alt setting nav" id="set_${id}"><span>${label}</span><b>${value}</b></button>`;
+    // (ci/phoneui: an ON / OFF setting shows a switch — the word stays in the text for screen readers + tests)
+    const row = (id, label, value) => `<button class="btn alt setting nav" id="set_${id}"><span>${label}</span><b${value === "ON" || value === "OFF" ? ` class="set-sw${value === "ON" ? " on" : ""}"` : ""}>${value}</b></button>`;
     const sect = t => `<div class="set-h">${t}</div>`;
     const html = `<h2>⚙️ Settings</h2><div class="settings">
         ${sect("🖼️ Screen")}
