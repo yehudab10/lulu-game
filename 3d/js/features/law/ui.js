@@ -109,9 +109,9 @@ body.tv #lawUI .law-meter { width: 320px; } body.tv #lawUI .law-meter .f { font-
 body.tv .law-wanted .stars { font-size: 40px; } body.tv .law-wanted .tag { font-size: 20px; }
 @media (max-aspect-ratio: 1/1) { #lawUI .law-cap { font-size: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 60px); padding: 7px 14px 8px; }
   #lawUI .law-cap small { font-size: 13px; } #lawUI .law-bar { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
-  #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 140px); font-size: 15px; padding: 5px 12px; text-align: left;
+  #lawUI .law-head { left: max(10px, env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 172px); font-size: 15px; padding: 5px 12px; text-align: left; white-space: normal;
     animation: lawPulse 0.9s ease-in-out infinite alternate; }
-  #lawUI .law-head small { font-size: 11px; }
+  #lawUI .law-head small { font-size: 11px; white-space: normal; overflow: visible; line-height: 1.25; }
   #lawUI .law-meter { width: 170px; } #lawUI .law-bubble { font-size: 14px; max-width: 200px; } }
 @keyframes lawPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
 @keyframes lawPop { from { transform: translate(-50%, -100%) scale(.7); opacity: 0; } to { opacity: 1; } }
