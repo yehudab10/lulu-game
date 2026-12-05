@@ -57,6 +57,104 @@ body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
 @keyframes dlgBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes dlgOpt { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #dialog .more .glyph, #dialog .opt, #dialog .who .dlg-face { animation: none !important; } }
+/* ci/dialogui — a box that leaves the scene in view (golden rule 12): bottom-anchored and capped (≤ 45 % of a sideways phone,
+   ≤ 40 % upright), the question on top + the choices in a 2-column grid when the screen is wide (2×2, 2+1, more → a scrolling
+   grid with a fade), drawn icons instead of emoji (an emoji with no drawing is hidden — the words carry it; it stays in the
+   text for screen readers + tests), coin prices as a drawn coin chip at the right end, a focus you can't miss. */
+#dialog { max-height: calc(45vh - 40px); max-height: calc(45dvh - 40px); display: none; }
+@media (orientation: portrait) { #dialog { max-height: calc(40vh - 40px); max-height: calc(40dvh - 40px); } }
+#dialog.open { display: flex; flex-direction: column; }
+#dialog .box { flex: 1 1 auto; min-height: 0; max-height: 100%; box-sizing: border-box; }
+#dialog .body { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
+#dialog .text { flex: none; overflow: hidden; }
+#dialog .text.dl-step { font-size: 16px; line-height: 1.28; }
+#dialog .text.dl-step2 { overflow-y: auto; max-height: 5.2em; }
+#dialog .text .ie .ic, #dialog .name .ie .ic { width: 1.2em; height: 1.2em; }
+#dialog .dl-vh, #dialog .opt .vh { position: absolute !important; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; font-size: 1px;
+  line-height: 1px; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
+#dialog .opts { flex: 0 1 auto; min-height: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 5px 6px; margin-left: -5px; margin-right: -5px; }
+#dialog .opts::-webkit-scrollbar { display: none; }
+#dialog .opts.dl-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+#dialog .opt { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; line-height: 1.2; }
+#dialog .opt .dl-l { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+#dialog .opt .dl-l > span:first-child { overflow-wrap: anywhere; }
+#dialog .opt small { display: block; font-size: .78em; font-weight: 600; opacity: .72; margin-top: 1px; }
+#dialog .opt .ie .ic { width: 1.3em; height: 1.3em; margin-right: 2px; }
+#dialog .opt.focus { background: var(--pink); color: #fff;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--pink), 0 4px 0 rgba(0,0,0,.18); }
+#dialog .opt { padding-left: 18px; }
+#dialog .opts.dl-nolead .ie.dl-lead { display: none; }
+#dialog .box.dl-cue::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 10px; height: 10px; margin-left: -5px;
+  border-right: 3px solid var(--who, #E91E63); border-bottom: 3px solid var(--who, #E91E63); transform: rotate(45deg); border-radius: 2px;
+  animation: dlgCue .8s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes dlgCue { from { translate: 0 -3px; } to { translate: 0 1px; } }
+@media (prefers-reduced-motion: reduce) { #dialog .box.dl-cue::after, #dialog .opt.focus::before { animation: none !important; } }
+/* a big screen without the TV layout (a 1920 monitor / TV in a browser): the box grows with it */
+@media (min-width: 1500px) and (min-height: 860px) {
+  body:not(.tv) #dialog { width: min(1180px, calc(100% - 10vw)); bottom: 4vh; }
+  body:not(.tv) #dialog .who { width: 84px; height: 84px; }
+  body:not(.tv) #dialog .name { left: 116px; font-size: 17px; top: -15px; }
+  body:not(.tv) #dialog .text { font-size: 26px; }
+  body:not(.tv) #dialog .opt { font-size: 22px; min-height: 60px; border-radius: 16px; }
+  body:not(.tv) #dialog .dl-chip .dl-amt { font-size: 21px; } body:not(.tv) #dialog .dl-chip .dl-amt .ic { width: 24px; height: 24px; }
+  body:not(.tv) #dialog .dl-chip .dl-sub::after { font-size: 13px; }
+}
+body.tv #dialog .opt { min-height: 60px; }
+#dialog .opt.focus::before { content: ""; position: absolute; left: 3px; top: 50%; width: 0; height: 0; margin-top: -7px;
+  border: 7px solid transparent; border-left: 9px solid #fff; filter: drop-shadow(1px 0 0 rgba(0,0,0,.25)); animation: dlgPoint .7s ease-in-out infinite alternate; }
+#dialog .opt.focus .ie .ic { --ic-line: rgba(255,255,255,.95); }
+/* the coin chip: a drawn coin + the number (+ the price's own words, smaller, under it) */
+#dialog .dl-chip { flex: none; position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff4d6; color: #5a3b00; border-radius: 12px; padding: 3px 9px 3px 6px; box-shadow: inset 0 0 0 2px #f2c24e, 0 2px 0 rgba(0,0,0,.12);
+  line-height: 1; white-space: nowrap; margin-left: auto; }
+#dialog .dl-chip .dl-amt { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+#dialog .dl-chip .dl-amt::after { content: attr(data-n); }
+#dialog .dl-chip .dl-amt .ic { width: 18px; height: 18px; }
+#dialog .dl-chip .dl-sub { display: block; margin-top: 2px; }
+#dialog .dl-chip .dl-sub::after { content: attr(data-l); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; opacity: .8; }
+#dialog .dl-chip.plus { background: #e6f8e5; color: #1c5a24; box-shadow: inset 0 0 0 2px #7fd27f, 0 2px 0 rgba(0,0,0,.12); }
+#dialog .text .dl-chip { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 2px 8px 2px 5px; }
+#dialog .text .dl-chip .dl-amt { font-size: .9em; }
+#dialog .opt.focus .dl-chip { box-shadow: inset 0 0 0 2px #f2c24e, 0 2px 0 rgba(0,0,0,.2); }
+#dialog .opt[style*="visible"] { animation: dlgOpt .1s cubic-bezier(.2,.8,.2,1) both; }
+#dialog .opt:nth-child(1) { animation-delay: 0s; } #dialog .opt:nth-child(2) { animation-delay: .015s; } #dialog .opt:nth-child(3) { animation-delay: .03s; }
+#dialog .opt:nth-child(4) { animation-delay: .045s; } #dialog .opt:nth-child(n+5) { animation-delay: .05s; }
+@keyframes dlgOpt { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes dlgPoint { from { transform: translateX(0); } to { transform: translateX(3px); } }
+/* wide screens (a sideways phone, a tablet, a TV): the choices side by side */
+@media (orientation: landscape) {
+  #dialog .opts.dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  #dialog .opts.dl-grid.dl-odd > .opt:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+}
+/* a sideways phone: ≤ 45 % of the height, the question on one line */
+@media (orientation: landscape) and (max-height: 540px) {
+  #dialog { max-height: calc(45vh - 20px); max-height: calc(45dvh - 20px); bottom: max(6px, env(safe-area-inset-bottom));
+    width: min(800px, calc(100% - 2 * max(14px, env(safe-area-inset-left), env(safe-area-inset-right)))); }
+  #dialog .box { padding: 11px 12px 7px 10px; gap: 11px; border-radius: 18px; }
+  #dialog .who { width: 46px; height: 46px; border-radius: 14px; font-size: 28px; }
+  #dialog .name { left: 66px; top: -10px; font-size: 11px; padding: 2px 10px 1px; }
+  #dialog .text { font-size: 15.5px; line-height: 1.22; min-height: 0; }
+  #dialog .text.dl-step { font-size: 14px; }
+  #dialog .text.si-yell { font-size: 18px; } #dialog .text.si-whisper { font-size: 14.5px; }
+  #dialog .opts { margin-top: 3px; gap: 6px; padding-top: 3px; padding-bottom: 4px; }
+  #dialog .opts.dl-grid { gap: 6px 8px; }
+  #dialog .opt { min-height: 40px; padding: 4px 10px 4px 18px; font-size: 15px; border-radius: 12px; }
+  #dialog .opt small { font-size: 11px; }
+  #dialog .more { margin-top: 0; font-size: 12px; }
+}
+/* upright phone: ≤ 40 % of the height, one compact column */
+@media (orientation: portrait) and (max-width: 600px) {
+  #dialog { max-height: calc(40vh - 24px); max-height: calc(40dvh - 24px); bottom: max(10px, env(safe-area-inset-bottom)); width: calc(100% - 16px); }
+  #dialog .box { padding: 13px 12px 10px 10px; gap: 10px; border-radius: 18px; }
+  #dialog .who { width: 48px; height: 48px; border-radius: 14px; font-size: 30px; }
+  #dialog .name { left: 68px; top: -10px; font-size: 11px; padding: 2px 10px 1px; }
+  #dialog .text { font-size: 16.5px; line-height: 1.3; min-height: 0; }
+  #dialog .text.dl-step { font-size: 15px; }
+  #dialog .text.si-yell { font-size: 19px; } #dialog .text.si-whisper { font-size: 15px; }
+  #dialog .opts { margin-top: 6px; gap: 6px; }
+  #dialog .opt { min-height: 42px; padding: 6px 12px 6px 18px; font-size: 15.5px; border-radius: 12px; }
+  #dialog .opt small { font-size: 11.5px; }
+}
 `);
 
 const el = document.createElement("div");
@@ -71,6 +169,94 @@ let cur = null;        // { resolve, options, focus, full, shown, typing }
 export const DLG = { n: 0, open: false, name: "", opts: null, has: false };
 let glyphFn = () => "▶";
 export function setDialogGlyph(fn) { glyphFn = fn; }
+
+// ── ci/dialogui: drawn instead of emoji, coin prices as a chip ─────────────────────────────────────────────────────────
+// Every original character stays in the DOM (the icon's emoji, a dropped emoji and a chip's own words sit in visually
+// hidden spans), so `textContent` is exactly what it was — screen readers + the tests that find a choice by its text.
+const ESC = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// one emoji "cluster" (with its variation selector / skin tone / ZWJ tail; a flag; a keycap). ©®™ are words, not pictures.
+const EMO = /(?:[0-9#*]️?⃣|\p{Regional_Indicator}{2}|(?![©®™‼⁉])\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}])*(?:‍\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
+/** Text (already HTML-escaped, no tags) → the drawn icon for each emoji the set knows, the rest hidden. */
+function drawEmoji(text) {
+    return text.replace(EMO, m => {
+        const n = emojiIcon(m);
+        return n ? `<span class="ie" data-e="${m}">${icon(n)}<span class="vh">${m}</span></span>` : `<span class="dl-vh">${m}</span>`;
+    });
+}
+/** The same over a string of HTML: only the text between tags is touched. */
+function drawEmojiHtml(html) {
+    let out = "", i = 0;
+    while (i < html.length) {
+        const lt = html.indexOf("<", i);
+        const text = lt < 0 ? html.slice(i) : html.slice(i, lt);
+        if (text) out += drawEmoji(text);
+        if (lt < 0) break;
+        const gt = html.indexOf(">", lt);
+        if (gt < 0) { out += html.slice(lt); break; }
+        out += html.slice(lt, gt + 1);
+        i = gt + 1;
+    }
+    return out;
+}
+const COIN = "💰";
+const NUM = "~?[\\d][\\d,.]*[kK]?";
+// "(💰12 fine, no strike)", "(costs 💰45)", "(~💰40)", "(💰 500 coins)" — a bracket around ONE coin amount (an optional <small>)
+const RX_PAREN = new RegExp(`(?:<small>\\s*)?\\(([^()<]*?)([+−-]?)(?:${COIN}\\s?(${NUM})|(${NUM})\\s?${COIN})([^()<]*?)\\)(?:\\s*</small>)?`, "u");
+// "Buy it — 1,200 💰", "Rugelach · 💰3", "Sell — +40 💰" at the end
+const RX_TAIL = new RegExp(`\\s*(?:[—–·:|-]\\s*|\\s)([+−-]?)(?:${COIN}\\s?(${NUM})|(${NUM})\\s?${COIN})\\s*((?:</small>|</b>)*)\\s*$`, "u");
+// "Order a seltzer · 2" (the hotel / plane bars: a bare number after a dot is a price)
+const RX_DOT = /\s+·\s+(\d[\d,]*)\s*$/u;
+const WORDS_GONE = /\b(costs?|coins?|for|of|price|pay)\b/giu;
+function chipHtml(orig, sign, n, words) {
+    const sub = String(words || "").replace(WORDS_GONE, "").replace(/^[\s,;:·—–-]+|[\s,;:·—–-]+$/g, "").replace(/\s{2,}/g, " ");
+    const plus = sign === "+";
+    return `<span class="dl-chip${plus ? " plus" : ""}"><span class="dl-amt" data-n="${ESC((plus ? "+" : "") + n)}">${icon("coin")}</span>` +
+        (sub ? `<span class="dl-sub" data-l="${ESC(sub.replace(/<[^>]*>/g, ""))}"></span>` : "") + `<span class="dl-vh">${orig}</span></span>`;
+}
+/** Pull ONE coin price out of a choice / line (HTML) → { rest, chip } (chip "" when there's none, or more than one). */
+function coinChip(html, dot) {
+    if (typeof html !== "string") return { rest: String(html == null ? "" : html), chip: "" };
+    const count = (html.match(/💰/gu) || []).length;
+    if (count === 1) {
+        let m = html.match(RX_PAREN);
+        if (m) return { rest: html.slice(0, m.index) + html.slice(m.index + m[0].length), chip: chipHtml(m[0], m[2], m[3] || m[4], `${m[1]} ${m[5]}`), at: m.index };
+        m = html.match(RX_TAIL);
+        if (m) return { rest: html.slice(0, m.index) + (m[4] || ""), chip: chipHtml(m[0].replace(/(<\/small>|<\/b>)+\s*$/, ""), m[1], m[2] || m[3], ""), at: m.index };
+    } else if (count === 0 && dot) {
+        const m = html.match(RX_DOT);
+        if (m && !/<[^>]*$/.test(html.slice(0, m.index))) return { rest: html.slice(0, m.index), chip: chipHtml(m[0], "", m[1], ""), at: m.index };
+    }
+    return { rest: html, chip: "" };
+}
+/** A choice's label (HTML, as the features pass it) → the button's inside: the words + the drawn icons, the chip at the end. */
+export function optionHtml(o) {
+    const { rest, chip } = coinChip(String(o), true);
+    // (a <small> left empty by the chip goes; one with words stays as a small second line)
+    const words = rest.replace(/<small>\s*<\/small>/g, "");
+    return `<span class="dl-l"><span>${drawEmojiHtml(words)}</span></span>${chip}`;
+}
+/** A spoken line (plain text) → segments to type out: words (emoji drawn as they appear) and at most one coin chip. */
+function lineSegments(text) {
+    const raw = String(text == null ? "" : text);
+    const { rest, chip, at } = coinChip(raw, false);
+    if (!chip) return [{ s: raw }];
+    const orig = raw.slice(at, at + (raw.length - rest.length));
+    if (/[<&]/.test(orig)) return [{ s: raw }];
+    return [{ s: rest.slice(0, at) }, { s: orig, chip }, { s: rest.slice(at) }].filter(g => g.s);
+}
+/** The first `n` characters of a line as HTML (an emoji is never cut in half; a chip shows once it's all typed). */
+function lineHtml(segs, n) {
+    let out = "", left = n;
+    for (const g of segs) {
+        if (left <= 0) break;
+        if (g.chip) { if (left >= g.s.length) out += g.chip; left -= g.s.length; continue; }
+        let k = Math.min(g.s.length, left);
+        if (k < g.s.length) { EMO.lastIndex = 0; let m; while ((m = EMO.exec(g.s))) { if (m.index < k && m.index + m[0].length > k) { k = m.index + m[0].length; break; } if (m.index >= k) break; } }
+        out += drawEmoji(ESC(g.s.slice(0, k)));
+        left -= k;
+    }
+    return out;
+}
 
 /** The speaker on screen, when the line is Lulu's (her *direction* is played on her) — else null (a burst by the portrait). */
 function speakerOf(name, opts) {
@@ -107,10 +293,12 @@ function open(name, text, opts = {}) {
     else $who.insertAdjacentHTML("afterbegin", icon(emojiIcon(e) || (opts.emoji ? "user" : "talk"), emojiIcon(e) ? null : { a: col }));
     $who.style.background = opts.bg || "";
     el.style.setProperty("--who", col);
-    $name.textContent = name || "";
+    $name.innerHTML = drawEmoji(ESC(name || ""));
     $name.style.color = col;
     $text.textContent = "";
+    $text.classList.remove("dl-step", "dl-step2");
     $opts.innerHTML = "";
+    $opts.className = "opts";
     $more.innerHTML = "";
 }
 
@@ -140,7 +328,8 @@ export function say(name, text, opts = {}) {
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options: null, focus: 0, full: p.text, raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
+        cur = { resolve, options: null, focus: 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
+        fitText();
         $more.innerHTML = glyphFn("confirm");
     });
 }
@@ -151,16 +340,29 @@ export function choose(name, text, options, opts = {}) {
     return new Promise(resolve => {
         open(name, text, opts);
         const p = staged(name, text, opts);
-        cur = { resolve, options, focus: opts.focus || 0, full: p.text, raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        cur = { resolve, options, focus: opts.focus || 0, full: p.text, segs: lineSegments(p.text), raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        // (sideways: two columns — 2×2 for four, 2 + 1 for three; a long list scrolls under a fade)
+        $opts.classList.toggle("dl-grid", options.length >= 3);
+        $opts.classList.toggle("dl-odd", options.length >= 3 && options.length % 2 === 1);
         options.forEach((o, i) => {
             const b = document.createElement("button");
             b.className = "opt";
-            b.innerHTML = o;
+            b.dataset.label = String(o).replace(/<[^>]*>/g, "");
+            b.innerHTML = optionHtml(o);
             b.style.visibility = "hidden";
             b.addEventListener("click", ev => { ev.stopPropagation(); pickOption(i); });
             b.addEventListener("pointerenter", () => setFocus(i, false));
             $opts.appendChild(b);
         });
+        // (a leading drawn icon only when EVERY choice has one — a grid of half pictures, half words reads unfinished)
+        let all = true;
+        for (const b of $opts.children) {
+            const inner = b.querySelector(".dl-l > span"), first = inner && [...inner.childNodes].find(n => n.nodeType !== 3 || n.data.trim());
+            if (first && first.nodeType === 1 && first.classList.contains("ie")) first.classList.add("dl-lead"); else all = false;
+        }
+        $opts.classList.toggle("dl-nolead", !all);
+        fitText();
+        capOpts();
     });
 }
 
@@ -191,20 +393,82 @@ export function closeDialog() { const r = cur && cur.resolve; close(); if (r) r(
 hook("runStart", () => { if (cur || ctx.dialogOpen) closeDialog(); }, 1000);
 on("state", ({ to }) => { if (to === "title" && (cur || ctx.dialogOpen)) closeDialog(); });
 
+/** At most two lines of text per box: a longer line steps the type down a notch, and if that still won't fit it scrolls
+ *  inside the text (the box's height cap holds — the scene is never covered). Measured once per line on the whole text. */
+function fitText() {
+    if (!cur) return;
+    $text.classList.remove("dl-step", "dl-step2");
+    const keep = $text.innerHTML;
+    $text.innerHTML = lineHtml(cur.segs, cur.full.length);
+    const lines = () => { const lh = parseFloat(getComputedStyle($text).lineHeight) || 24; return $text.scrollHeight / lh; };
+    $text.style.minHeight = "0";
+    try {
+        if (lines() > 2.3) { $text.classList.add("dl-step"); if (lines() > 2.3) $text.classList.add("dl-step2"); }
+    } catch (e) { /* (no layout yet) */ }
+    $text.style.minHeight = "";
+    $text.innerHTML = keep;
+}
+/** The box's height cap (≤ 45 % of a wide screen, ≤ 40 % of a tall one, the name plate included): a long list of choices
+ *  scrolls inside the box instead. Measured while the choices are still invisible (no jump when they slide in). */
+function optsContentH() {
+    const last = $opts.lastElementChild;
+    return last ? last.offsetTop + last.offsetHeight - $opts.offsetTop + (parseFloat(getComputedStyle($opts).paddingBottom) || 0) : 0;
+}
+function capOpts() {
+    if (!cur || !cur.options) return;
+    $opts.style.maxHeight = "";
+    const keep = $text.innerHTML;
+    if (cur.typing) $text.innerHTML = lineHtml(cur.segs, cur.full.length);       // (measure with the whole line in)
+    const H = window.innerHeight || 1, W = window.innerWidth || 1;
+    const cap = (W > H ? 0.45 : 0.40) * H;
+    const used = (H - el.offsetTop) + 14;     // (layout position: the slide-in's transform doesn't count)
+    const over = used - cap;
+    let avail = $opts.offsetHeight - Math.max(0, over);
+    if (optsContentH() > avail + 2) {
+        // more than fits: whole rows + a peek of the next one (~40 % of it), so it reads as "there's more" — never a row cut
+        // through its words
+        const kids = [...$opts.children], b0 = kids[0], h = b0 ? b0.offsetHeight : 40;
+        const next = kids.find(b => b.offsetTop > b0.offsetTop + 2), pitch = next ? next.offsetTop - b0.offsetTop : h + 6;
+        const top = b0 ? b0.offsetTop - $opts.offsetTop : 4;
+        const k = Math.max(1, Math.floor((avail - top - 0.4 * h) / pitch));
+        avail = Math.min(avail, top + k * pitch + Math.round(0.4 * h));
+        $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
+    } else if (over > 0) $opts.style.maxHeight = Math.max(64, Math.floor(avail)) + "px";
+    if (cur.typing) $text.innerHTML = keep;
+    moreFade();
+}
+window.addEventListener("resize", () => { if (cur && cur.options) { capOpts(); setFocus(cur.focus, false); } });
+/** The "more below" fade on a scrolling list of choices (gone once she's scrolled to the end). */
+function moreFade() {
+    const h = optsContentH(), more = h > $opts.clientHeight + 6 && $opts.scrollTop + $opts.clientHeight < h - 6;
+    el.querySelector(".box").classList.toggle("dl-cue", more);
+    $opts.classList.toggle("dl-more", more);
+}
+$opts.addEventListener("scroll", moreFade, { passive: true });
+
 function setFocus(i, sound = true) {
     if (!cur || !cur.options) return;
     cur.focus = (i + cur.options.length) % cur.options.length;
     [...$opts.children].forEach((b, k) => b.classList.toggle("focus", k === cur.focus));
+    // (a long list: the focused choice scrolls into the box — a pad / keyboard player never picks blind)
+    const fb = $opts.children[cur.focus];
+    if (fb && optsContentH() > $opts.clientHeight + 2) {
+        const top = fb.offsetTop - $opts.offsetTop, bot = top + fb.offsetHeight;
+        if (top < $opts.scrollTop) $opts.scrollTop = top - 4;
+        else if (bot > $opts.scrollTop + $opts.clientHeight - 20) $opts.scrollTop = bot - $opts.clientHeight + 24;
+        moreFade();
+    }
     if (sound) sfxMove();
 }
 
 function finishTyping() {
     cur.typing = false;
     cur.shown = cur.full.length;
-    $text.textContent = cur.full;
+    $text.innerHTML = lineHtml(cur.segs, cur.full.length);
     if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
+        capOpts();
         setFocus(cur.focus, false);
     }
 }
@@ -236,7 +500,8 @@ export function dialogUpdate(dt, P) {
     cur.t += dt;
     if (cur.typing) {
         cur.shown = Math.min(cur.full.length, cur.shown + dt * 55);
-        $text.textContent = cur.full.slice(0, Math.floor(cur.shown));
+        const n = Math.floor(cur.shown);
+        if (n !== cur.drawn) { cur.drawn = n; $text.innerHTML = lineHtml(cur.segs, n); }
         if (cur.shown >= cur.full.length) finishTyping();
     }
     if (cur.options && !cur.typing) {
