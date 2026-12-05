@@ -67,6 +67,8 @@ const $who = el.querySelector(".who"), $name = el.querySelector(".name"), $text 
 const $opts = el.querySelector(".opts"), $more = el.querySelector(".more");
 
 let cur = null;        // { resolve, options, focus, full, shown, typing }
+/** The line on screen for the conversation camera (core/talkcam.js): n counts lines; has = it carried *stage directions*. */
+export const DLG = { n: 0, open: false, name: "", opts: null, has: false };
 let glyphFn = () => "▶";
 export function setDialogGlyph(fn) { glyphFn = fn; }
 
@@ -79,6 +81,7 @@ function speakerOf(name, opts) {
 /** 🎬 The line with its *stage directions* taken out and played (core/showit.js) → the text to type out. */
 function staged(name, text, opts) {
     const p = stage(text, speakerOf(name, opts), { el: $who });
+    DLG.has = !!p.has;
     mannerClass($text, p.hide ? Object.assign({}, p, { hide: false }) : p);     // (the box always says something: "…")
     el.querySelector(".box").classList.toggle("si-whisper", p.manner === "whisper");
     if (p.has) $text.dataset.raw = p.raw; else delete $text.dataset.raw;
@@ -87,6 +90,7 @@ function staged(name, text, opts) {
 
 function open(name, text, opts = {}) {
     el.classList.add("open");
+    DLG.n++; DLG.open = true; DLG.name = name || ""; DLG.opts = opts; DLG.has = false;
     ctx.dialogOpen = true;
     document.body.classList.add("dialog-open");      // bottom-of-screen HUD bits step aside
     // the touch controls fade out under the box — except behind the wheel (the stick + pedals still steer while she reads)
@@ -112,6 +116,7 @@ function open(name, text, opts = {}) {
 
 function close() {
     el.classList.remove("open");
+    DLG.open = false;
     ctx.dialogOpen = false;
     document.body.classList.remove("dialog-open", "dialog-calm");
     cur = null;

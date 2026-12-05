@@ -184,7 +184,7 @@ export const cam = {
         st.pos.copy(camera.position);
         st.yaw = FREE.yaw;
         // (her leaves-see-through line this frame: core/seethrough.js; + the walls a glide must not pass through)
-        SEEF.f = ctx.frames; SEEF.who.copy(FREE.tgt); SEEF.piv.copy(FREE.tgt); SEEF.clip = clip;
+        SEEF.f = ctx.frames; SEEF.who.copy(FREE.tgt); SEEF.piv.copy(FREE.tgt); SEEF.clip = clip; SEEF.free = true;
     },
     /** The free camera's state: yaw / pitch (rad), idle (s since the player last looked), looks (how many frames they did). */
     free: {
@@ -211,10 +211,14 @@ export const cam = {
     },
     update(dt) {
         updateCamera(dt); applyBlend(dt);
+        // 🎥 a conversation on foot outdoors: the two-shot sits on top of the free rig's pose (core/talkcam.js)
+        if (cam.post && SEEF.f === ctx.frames && SEEF.free && ctx.camera) { try { cam.post(ctx.camera, dt, SEEF.clip); } catch (e) { console.error("[talkcam]", e); } }
         // a tree's leaves between the lens and her (on foot) / the car (the chase cam) thin out — core/seethrough.js;
         // off for every other shot (cutscenes, the title, Lulu's eyes)
         if (SEEF.f === ctx.frames && ctx.camera) SEE.set(ctx.camera.position, SEEF.who); else SEE.off();
     },
+    /** (camera, dt, clip) → a post-step on the free rig's picture outdoors (core/talkcam.js sets it). */
+    post: null,
     /** (tgt, dx, dy, dz, D) → how far the CHASE cam may sit from the car (walls) | null — foot sets it in a town. */
     carClip: null,
     /** How far the walls let the chase cam sit right now (m; 99 = nothing in the way) — tests. */
@@ -370,7 +374,7 @@ function updateCamera(dt) {
     camera.position.y += car.bump * 0.6;
     _w.set(car.pos.x + Math.sin(yaw) * 4, cfg.look, car.pos.z + Math.cos(yaw) * 4);
     camera.lookAt(_w);
-    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip;
+    SEEF.f = ctx.frames; SEEF.who.set(car.pos.x, (car.pos.y || 0) + 1.0, car.pos.z); SEEF.piv.set(car.pos.x, 1.4, car.pos.z); SEEF.clip = cam.carClip; SEEF.free = false;
     const fov = cfg.fov + Math.min(sp, 50) * 0.3 + (G.boosting ? 10 : 0) + (portrait ? 16 : 0);
     camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
     camera.updateProjectionMatrix();

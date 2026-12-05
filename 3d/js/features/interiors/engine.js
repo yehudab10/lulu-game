@@ -22,6 +22,7 @@ import { dissolve } from "../../core/transition.js";
 import { models, ensureModels, registerModels, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
 import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dialog.js";
+import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
 import { roomMusic } from "../../score.js";
@@ -1100,6 +1101,8 @@ export class Room {
         }
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: this.def.fov || ORBIT.fov, auto,
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
+        // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
+        const tw = talkRoom(this, cam, snap ? 0 : dt, snap);
         this.fadeOccluders();
         this.fadePeople(snap ? 1 : dt);
         // 📱 a phone held upright in a small room (a shopfront, a stranger's hallway): the walls pull the lens in right behind
@@ -1107,7 +1110,7 @@ export class Room {
         // (ci/sweep-phone). Landscape / a big room: the camera sits far enough back, she stays solid.
         const P = cam.position, d = Math.hypot(P.x - L.x, P.z - L.z, (P.y - L.y - 1.2) * 0.5);
         const [far, near] = cam.aspect < 1 ? SELF_FADE.portrait : SELF_FADE.land;
-        const want = d >= far ? 1 : d <= near ? SELF_FADE.to : SELF_FADE.to + (1 - SELF_FADE.to) * (d - near) / (far - near);
+        const want = tw > 0.001 ? 1 : d >= far ? 1 : d <= near ? SELF_FADE.to : SELF_FADE.to + (1 - SELF_FADE.to) * (d - near) / (far - near);
         this.selfA = this.selfA == null ? 1 : this.selfA + (want - this.selfA) * (snap ? 1 : Math.min(1, dt * 8));
         this.fadeSelf(this.selfA);
     }
