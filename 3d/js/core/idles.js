@@ -107,7 +107,7 @@ export const ROLE_LOOPS = {
     // sitting: settles back and forward, the hands on the lap shift
     seat(t, ph, g, sit) {
         if (!sit) return;
-        g.lean = 0.05 + Math.sin(t * 0.47 + ph) * 0.045; g.armR = -0.55 + Math.sin(t * 0.61 + ph) * 0.06; g.armL = -0.55 + Math.sin(t * 0.53 + ph * 2) * 0.06;
+        g.lean = 0.05 + Math.sin(t * 0.63 + ph) * 0.06; g.armR = -0.58 + Math.sin(t * 0.81 + ph) * 0.11; g.armL = -0.56 + Math.sin(t * 0.69 + ph * 2) * 0.1;
         g.armRz = 0.12; g.armLz = -0.12;
     },
     // asleep (sitting or slumped): head down, slow deep breaths, arms limp

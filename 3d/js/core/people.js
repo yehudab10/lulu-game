@@ -271,7 +271,7 @@ export class Person {
                     }
                     this.idleLookAt = (this.idleLookAt || 0) + ((this.idleLookTo || 0) - (this.idleLookAt || 0)) * Math.min(1, dt * 3);
                     const busyLook = this.gaze && this.gaze.t > 0 ? 0.3 : 1;
-                    turn += (Math.sin(t * 0.29 + ph * 2) * 0.12 + Math.sin(t * 0.71 + ph) * 0.05 + this.idleLookAt) * busyLook * (sit ? 0.7 : 1);
+                    turn += (Math.sin(t * 0.29 + ph * 2) * 0.12 + Math.sin(t * 0.71 + ph) * 0.05 + this.idleLookAt) * busyLook * (sit ? 0.85 : 1);
                     armR += Math.sin(t * 1.07 + ph) * 0.07; armL += Math.sin(t * 0.93 + ph * 3) * 0.07;
                     // the job's own loop between clips (core/idles.js ROLE_LOOPS): a clerk types, a guard rocks + scans…
                     const RL = ROLE_LOOPS[role];

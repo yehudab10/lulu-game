@@ -52,14 +52,20 @@ module.exports = {
       await enter(room);
       if (QA) {
         // from where she walked in, facing the room's people
-        await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; let x = 0, z = 0; for (const q of r.people) { x += q.p.obj.position.x; z += q.p.obj.position.z; }
+        const V = { police: [-1.2, 2.6, Math.PI], hospital: [0, 1.6, Math.PI], cityhall: [0, 1.6, Math.PI], bank: [-1.0, 3.4, Math.PI] }[room];      // (roomperf's views)
+        if (V) await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${V[0]}, 0, ${V[1]}); o.rotation.y = ${V[2]};
+          if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${V[2]}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
+        else await g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; let x = 0, z = 0; for (const q of r.people) { x += q.p.obj.position.x; z += q.p.obj.position.z; }
           const n = Math.max(1, r.people.length); x /= n; z /= n; let dx = o.position.x - x, dz = o.position.z - z, d = Math.hypot(dx, dz) || 1;
           if (d > 4.5) { o.position.x = x + dx / d * 4.5; o.position.z = z + dz / d * 4.5; }
           const ry = Math.atan2(x - o.position.x, z - o.position.z); o.rotation.y = ry;
           if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ry; ctx.cam.free.pitch = 0.3; } r.updateCamera(0, true); return true; })()`);
         await t.frames(6);
         const dir = path.join(__dirname, "..", "..", "3d", "docs", "qa"), tmp = [];
-        for (let k = 0; k < 3; k++) { const f = path.join(require("os").tmpdir(), `idlelife-${room}-${k}.png`); await t.page.screenshot({ path: f }); tmp.push(f); if (k < 2) await waitGame(1.0); }
+        const repose = () => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; window.__ilPose = window.__ilPose || { x: o.position.x, z: o.position.z, ry: o.rotation.y };
+          const P = window.__ilPose; o.position.set(P.x, 0, P.z); o.rotation.y = P.ry; if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = P.ry; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
+        await t.L(`(window.__ilPose = null, true)`);
+        for (let k = 0; k < 3; k++) { await repose(); await t.frames(2); await repose(); const f = path.join(require("os").tmpdir(), `idlelife-${room}-${k}.png`); await t.page.screenshot({ path: f }); tmp.push(f); if (k < 2) await waitGame(1.0); }
         const out = path.join(dir, `idlelife-${room}-strip-2026-12-05.png`);
         cp.execFileSync("python3", ["-c", "import sys\nfrom PIL import Image\nims=[Image.open(f) for f in sys.argv[2:]]\nw,h=ims[0].size\nS=Image.new('RGB',(w,h*3))\n[S.paste(im,(0,i*h)) for i,im in enumerate(ims)]\nS.save(sys.argv[1])", out, ...tmp]);
         console.log("idlelife strip", out);
@@ -107,7 +113,7 @@ module.exports = {
 
     for (const room of Object.keys(report)) {
       const m = report[room];
-      const still = m.filter(p => p.deg < 5);
+      const still = m.filter(p => p.deg < 5 && p.n >= 40);      // (someone who walked in during the samples isn't judged)
       t.check(`${room}: every person moves within a second (${m.length} people; stillest ${m.length ? Math.min(...m.map(p => p.deg)) : "-"}°)`, m.length > 0 && still.length === 0, JSON.stringify(still));
     }
   },
