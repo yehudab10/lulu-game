@@ -212,11 +212,16 @@ async function body(t) {
   //    played on a real lot in the world now, so there's no lot pose to send) ──
   t.check("no parking-lot pose goes out any more (the challenge is played in the world)", await t.game(`ctx.parking.pose() === null`) && !fr.got.some(d => d.pk));
   await t.game(`L3.setState("title")`);
+  const firstPost = Date.now();       // (that ended the first run: its score went to the board just now)
   await t.frames(4);
 
   // ── leaderboard: a finished run posts the daily score ──
   await t.game(`L3.startRun({ mode: "cruise" })`);
   await t.until(`__lulu3d.state === "playing"`, "second run");
+  // (the board takes one score per player every 10 s — the relay's SCORE_MIN_GAP_MS; on the fast clock the second run can
+  //  end sooner than that after the first one's post, and the 4321 was turned away with a 429: wait out the gap)
+  const gap = 10500 - (Date.now() - firstPost);
+  if (gap > 0) await sleep(gap);
   await t.game(`(ctx.G.score = 4321, L3.endRun("test"))`);
   await sleep(1500);
   const board = await (await fetch(`http://127.0.0.1:${PORT}/board/scores`)).json();
