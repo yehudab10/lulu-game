@@ -180,7 +180,10 @@ export const cam = {
             D = Math.min(D, FREE.clipD);
         } else { FREE.clipD = 99; FREE.noLift = false; }
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
-        const lift = D < 1.5 && !FREE.noLift ? (1.5 - D) * 1.4 : 0;
+        let lift = D < 1.5 && !FREE.noLift ? (1.5 - D) * 1.4 : 0;
+        // (…but only as high as the walls let it: a room's door header over the spot it rose from left the lens 0.1 m
+        //  behind the header, the wall filling the screen — sweepcamera, a Lakewood house facing Bubbe; ci/talkcam)
+        if (lift > 0 && clip) lift = clearLift(clip, FREE.tgt, -fx * cp * D, sp * D, -fz * cp * D, lift);
         camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift, FREE.tgt.z - fz * cp * D);
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
@@ -237,6 +240,21 @@ export const cam = {
 };
 ctx.cam = cam;
 
+/** The highest lift (≤ want) whose risen lens the clip still reaches from the pivot in a straight line (3 halvings). */
+function clearLift(clip, tgt, ox, oy, oz, want) {
+    const ok = l => {
+        const vx = ox, vy = oy + l, vz = oz, L = Math.hypot(vx, vy, vz);
+        if (L < 1e-3) return true;
+        let r = null;
+        try { r = clip(tgt, vx / L, vy / L, vz / L, L); } catch (e) { return true; }
+        const lim = r == null ? L : typeof r === "number" ? r : r.d;
+        return lim >= L - 0.05;
+    };
+    if (ok(want)) return want;
+    let lo = 0, hi = want;
+    for (let k = 0; k < 3; k++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
+    return lo;
+}
 function startBlend(sec) {
     const camera = ctx.camera;
     if (!camera) return;
