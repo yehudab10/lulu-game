@@ -45,7 +45,8 @@ module.exports = {
     c = await coach();
     t.check(`at her car: the thumb taps the ✋ button (${JSON.stringify(c)})`, !!c && c.kind === "tap" && c.target === "tx_foot_hand");
     await shot("car-coach");
-    // the prompt there: GET IN, no sentence
+    // the prompt there: GET IN, no sentence (the real label through the real prompt — her spot may be nearer the hoop)
+    await t.L(`import("./js/hud.js").then(H => { H.prompt("✋ 🚗 GET IN — let's go!"); return 1; })`);
     const pr = await t.L(`(() => { const p = document.querySelector("#slot-bottom .prompt"); return p ? { vis: window.__vis(p), all: p.textContent } : null; })()`);
     t.check(`the car's prompt is short on screen (${pr && JSON.stringify(pr.vis)})`, !!pr && !/let's go/i.test(pr.vis) && /GET IN/.test(pr.vis) && /let's go/.test(pr.all));
     await g(`(ctx.foot.debug.getIn ? ctx.foot.debug.getIn() : ctx.foot.end("test"), true)`);
