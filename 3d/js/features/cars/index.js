@@ -382,13 +382,18 @@ function tow(k, why) {
     post(fill(line, { name: nameOf(k), town: townName(town), fee: TOW_FEE, from: r.town ? townName(r.town) : "the highway", days: TUNE.days }), true);
     return true;
 }
+/** Spots other features vouch for (features/perks: JFK's long-term lot) — fn(rec) → true = never towed there. */
+const SAFE = [];
 /** Silly places get towed — never in front of her. */
 function towTick(dt) {
     const me = herPos();
     for (const k of owned()) {
         const r = rec(k);
         if (r.kind !== "left") continue;
-        if (daysSince(r.day) >= TUNE.days && !byOwnedHome(r)) { tow(k, "days"); continue; }
+        // (features/perks: by a home she owns — even on the street out front — or somewhere another feature vouches for, like
+        //  JFK's long-term parking: never towed)
+        if (byOwnedHome(r) || SAFE.some(f => { try { return f(r) === true; } catch (e) { return false; } })) { S.away[k] = 0; continue; }
+        if (daysSince(r.day) >= TUNE.days) { tow(k, "days"); continue; }
         if (r.legal !== false) continue;
         if (ctx.fuel && ctx.fuel.dryGrace && ctx.fuel.dryGrace(k)) { S.away[k] = 0; continue; }   // (features/fuel: an empty car on the shoulder isn't towed for a while)
         const here = r.hw ? !plan() : !!(plan() && ctx.town.id === r.town);
@@ -630,6 +635,8 @@ ctx.cars = {
     /** The frame a world spot would be saved in ({ town, lx, lz, h } | { hw }). */
     frameOf: (x, z, h = 0) => frame(poseOf({ x, z, h })),
     getIn, held, impounded, fromImpound, deliver, tow,
+    /** A spot that's never towed: fn(rec) → true (rec: { hw: { ls, d, dh } } or { town, lx, lz, h }) — features/perks. */
+    safeSpot(fn) { if (typeof fn === "function") SAFE.push(fn); },
     /** Car k's condition, saved with its record (features/carcare: dirt, dents, tires, muffler) — the live object, created
      *  empty; the owner writes it + saveSoon(). null for a car she doesn't own. */
     care(k) {

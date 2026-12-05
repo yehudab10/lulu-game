@@ -25,6 +25,7 @@ import { spawnPerson, GESTURES } from "../../core/people.js";
 import { SKINS, KITS } from "../../car.js";
 import { makeDecor, attachToModel, animateDecor, disposeDecor, loadDecor } from "../garage/decor.js";
 import { now, clock, N, fresh } from "./net.js";
+import { split as splitBadge } from "../accounts/badges.js";
 
 const WHEEL_R = 0.34;
 
@@ -121,9 +122,15 @@ export class NameTag extends Label {
         this.key = true; this.n = name; this.col = color; this.h = host; this.r = ready; this.st = status; this.me = me;
         const g = this.c.getContext("2d");
         g.clearRect(0, 0, 512, 112);
-        const text = (host ? "👑 " : "") + name + (status ? " " + status : ready ? " ✓" : "");
+        // (🏅 features/accounts/badges.js: "Shloims 🧪 QA" → the name, then a small coloured pill)
+        const sb = splitBadge(name), badge = sb.badge;
+        this.badge = badge ? badge.id : null;
+        const text = (host ? "👑 " : "") + sb.name + (status ? " " + status : ready ? " ✓" : "");
+        g.font = "700 30px Fredoka, Arial, sans-serif";
+        const bw = badge ? Math.ceil(g.measureText(badge.text).width) + 26 : 0;
         g.font = "700 50px Fredoka, Arial, sans-serif";
-        const tw = Math.min(470, g.measureText(text).width + 92);
+        const nameW = Math.min(g.measureText(text).width, 470 - 92 - (bw ? bw + 10 : 0));
+        const tw = Math.min(470, nameW + 92 + (bw ? bw + 10 : 0));
         const x = 256 - tw / 2;
         g.fillStyle = me ? "rgba(233,30,99,0.92)" : "rgba(24,22,38,0.86)";
         roundRect(g, x, 12, tw, 82, 41); g.fill();
@@ -131,7 +138,14 @@ export class NameTag extends Label {
         g.fillStyle = color; g.beginPath(); g.arc(x + 40, 53, 17, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke();
         g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "middle";
-        g.fillText(text, x + 66, 55, tw - 80);
+        g.fillText(text, x + 66, 55, bw ? nameW : tw - 80);
+        if (badge) {
+            const bx = x + 66 + nameW + 10;
+            g.fillStyle = badge.bg; roundRect(g, bx, 32, bw, 42, 21); g.fill();
+            g.fillStyle = badge.fg; g.font = "700 30px Fredoka, Arial, sans-serif"; g.textAlign = "center";
+            g.fillText(badge.text, bx + bw / 2, 55);
+            g.textAlign = "left";
+        }
         this.tex.needsUpdate = true;
     }
 }
