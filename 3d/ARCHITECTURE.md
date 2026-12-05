@@ -916,6 +916,12 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 `const set = makeSet({ light: "day"|"indoor"|"night"|"dusk", sky, fog, ground })` → `{scene, camera, add, own, show, hide, dispose}`.
 `makeRoom(set, {w, d, h, floor, walls})`, `textPlane(lines, {w, h, bg, fg})`. In your state:
 `enter → set.show()`, `exit → set.hide()` (or dispose), update the set camera yourself.
+**`dispose()` really lets go** (ci/roomperf): it marks the scene (`scene.userData.disposed`) so the skinned people in it
+leave `features/lulu`'s live budget at once (npc.js › `inDeadScene`; their bakes are freed past the 16 most recent), and frees
+each skinned mesh's bone texture + each light's shadow map. Before, a few rooms in one session filled the 40-person budget and
+every later room drew its people part by part (~2× the draw calls). One-by-one people are one draw each on EVERY level now —
+LOW too (LOW had per-part people, so LOW rooms cost more than MEDIUM). Test `roomperf`: the 5th visit = the 1st (± 3 draws),
+nothing piles up, LOW ≤ MEDIUM.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
 **🏛️ Set dressing for a walk-in room** (`features/interiors/dress.js`, ci/roomdress): `const D = dresser(rt)` → `D.cluster(name,
