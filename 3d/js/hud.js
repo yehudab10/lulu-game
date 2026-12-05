@@ -727,6 +727,10 @@ function fitMain() {
     for (const o of OB.list) if (o.el.parentElement !== m && o.el.style.zoom) { o.el.style.zoom = ""; o.el.classList.remove("obj-wrap"); }
 }
 
+/** Re-fit on the next frame, not up to 0.2 s later: the screen size or the HUD's zoom just changed (a resize, a TV
+ *  turning on, ⚙️ HUD size) — the big-screen zoom grew the pills over the left slot until the next tick (streets tv-1080). */
+export function refit() { FIT.t = 0; }
+addEventListener("resize", refit);
 /** One keep-clear pass over the HUD (every 0.2 s of game time, and when a banner / prompt shows). */
 export function fitHud() {
     if (el.hud.classList.contains("hidden")) return;
