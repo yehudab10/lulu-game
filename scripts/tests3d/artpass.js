@@ -111,20 +111,23 @@ module.exports = {
       const d = head.distanceTo(cam.position), wPerNdc = d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
       const tailX = (R.x0 + R.x1) / 2, dxm = Math.abs(tailX - hp.x) * wPerNdc;
       const up = (R.y0 - hp.y) / ((R.y1 - R.y0) || 1);
-      return { hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0)`);
+      return { hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
     for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"]]) {
       if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
       await g(`(ctx.interiors[${JSON.stringify(room)}].enter({ exit: () => { L3.setState("footRun", { resume: "interior" }); } }), true)`);
       if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && __interiors.room.def.id === ${JSON.stringify(room)}`, `in ${room}`, 60000)) continue;
       for (const [w, h, ori] of [[844, 390, "side"], [390, 844, "up"]]) {
         await t.page.setViewportSize({ width: w, height: h });
+        await g(`(__interiors.room.bubbles.list.forEach(b => { b.t = Math.min(b.t, 0.1); }), true)`);
+        // (upright the view is narrow: she turns to face the room's first person, as a player would)
+        if (ori === "up") await g(`(() => { const r = __interiors.room, q = r.people[0]; if (!q) return false; const a = r.lulu.obj.position, b = q.p.obj.position; const yaw = Math.atan2(b.x - a.x, b.z - a.z); r.lulu.obj.rotation.y = yaw; if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = yaw; ctx.cam.free.pitch = 0.2; } return true; })()`);
         await t.frames(40);
         // the person nearest a sign on screen says a line — twice (the second replaces the first, never stacks)
         const said = await t.L(`(() => { const r = __interiors.room; const B = r.bubbles; B._obsT = 0; const ob = B.obstacles();
-          let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; const p = o.getWorldPosition(o.position.clone()); p.y += 2.2; p.project(r.set.camera); if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) continue;
+          let best = null, bd = 9; for (const q of r.people) { const o = q.p.obj; const p = o.getWorldPosition(o.position.clone()); p.y += 1.7; p.project(r.set.camera); if (p.z > 1 || Math.abs(p.x) > 0.95 || Math.abs(p.y) > 1.05) continue;
             for (const s of ob.signs) { const d = Math.hypot(p.x - (s.x0 + s.x1) / 2, p.y - (s.y0 + s.y1) / 2); if (d < bd) { bd = d; best = q; } } if (!ob.signs.length && !best) best = q; }
           if (!best) return null; r.bubble("Lulu! The usual? You don't have a usual. Pick one already!", best.p.obj, 8); window.__said = best.p.obj; return best.id; })()`);
-        if (!said) { t.check(`${side} ${ori}: someone on screen to speak`, false); continue; }
+        if (!said) { console.log("   · people:", await t.L(`JSON.stringify(__interiors.room.people.map(q => { const p = q.p.obj.getWorldPosition(q.p.obj.position.clone()); p.y += 1.7; p.project(__interiors.room.set.camera); return [q.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]; }))`)); t.check(`${side} ${ori}: someone on screen to speak`, false); continue; }
         await t.until(`__interiors.room.bubbles.list.some(b => b.at === window.__said)`, "the line is said", 20000);
         await t.frames(12);
         await t.L(`(__interiors.room.bubble("Okay okay — a slice. Plain. Go sit.", window.__said, 8), 0)`);

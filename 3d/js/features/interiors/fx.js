@@ -365,7 +365,7 @@ export class Bubbles {
             const mx = Math.min(halfW * 0.5, 0.5 / hw);
             let best = { dx: 0, dy: 0, cost: cost(cx, cy) };
             if (best.cost > 0.05) {
-                for (const fy of [0, 0.5, 1, -0.35]) for (const fx of [0, -0.5, 0.5, -1, 1]) {
+                for (const fy of [0, 0.5, 1, -0.35, -0.7]) for (const fx of [0, -0.5, 0.5, -1, 1]) {
                     const dx = fx * mx, dy = fy * halfH * 2, ax = cx + dx, ay = cy + dy;
                     if (ax - halfW < -0.98 || ax + halfW > 0.98 || ay + halfH > 0.97 || ay - halfH < -0.97) continue;
                     const c = cost(ax, ay) + Math.abs(fx) * 0.25 + Math.abs(fy) * 0.3;
