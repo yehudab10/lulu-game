@@ -1268,6 +1268,13 @@ export class Room {
     roomyYaw(cam, snap) {
         const F = ctx.cam.free, L = this.lulu.obj.position, want = cam.aspect < 1 ? ROOMY.want.port : ROOMY.want.land;
         const R = this.roomy || (this.roomy = { f: -99, yaw: null, x: 0, z: 0 });
+        // (never while she's being walked: the walk is relative to the camera — a swing under a held stick bent her path off
+        //  the room's door and she didn't get out; the rise / no-ghost still keep the picture until she stops)
+        const moving = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.2;
+        R.still = moving || snap ? 0 : (R.still || 0) + (ctx.dt || 1 / 60);
+        if (moving) { R.yaw = null; return null; }
+        // (…and only once she has stood still a moment: what "up" means doesn't turn under the player's thumb)
+        if (R.still < 1.5) return R.yaw == null ? null : { yaw: R.yaw, k: ROOMY.k };
         // (a goal from somewhere else — she walked on, or the player turned the look — is forgotten)
         if (R.yaw != null && (Math.hypot(L.x - R.x, L.z - R.z) > 1.2 || F.idle < 0.2)) R.yaw = null;
         if (snap || ctx.frames - R.f >= ROOMY.every) {
