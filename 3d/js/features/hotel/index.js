@@ -30,6 +30,7 @@ import { LOBBY_DEF } from "./lounge.js";
 import { PLANE_DEF } from "./plane.js";
 import { makeStays, deskTalk } from "./stay.js";
 import { installWake, WAKE } from "./wake.js";
+import { buildValet, makeValet } from "./valet.js";
 
 const Q = new URLSearchParams(location.search);
 /** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
@@ -39,7 +40,7 @@ const stays = makeStays(SAVE);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** The near build within `near` m of the camera, the far one beyond (tests: `force` "near" | "far"). */
 export const LOD = { near: 50, force: null };
-const H_ = { E: null, F: null, group: null, far: null, farMats: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
+const H_ = { AT, E: null, F: null, group: null, far: null, valetG: null, farMats: null, mats: null, info: null, cols: [], door: null, outAt: null, outT: 0, built: 0, ms: 0, inside: false };
 
 // ── the frame: hotel-local (x across the front, z back from the road) → the airport's (f, r) → world ──
 const fr = (x, z) => ({ f: AT.f + x, r: AT.r + z });
@@ -65,8 +66,9 @@ function colliderSpecs() {
     for (let z = pz - L / 2 + 1.5; z <= pz + L / 2 - 1; z += 2.2) add(px, z, 1.25, "wall");
     for (const ex of [-7.2, -3.6, 3.6, 7.2]) add(px + ex, pz - L * 0.06 - 1.0, 0.7, "pole");
     if (H_.info && H_.info.stairs) add(H_.info.stairs.x - 0.9, H_.info.stairs.z, 0.8, "prop");
-    // the sign's posts
+    // the sign's posts + the valet stand, the self-park machine, the road signs (valet.js)
     add(-7.3, -22.6, 0.3, "sign"); add(-0.9, -22.6, 0.3, "sign");
+    for (const [x, z, r] of (H_.valetCols || [])) add(x, z, r, "sign");
     return out;
 }
 function placeColliders() {
@@ -111,6 +113,11 @@ function build() {
         ctx.scene.add(g);
     }
     H_.far.visible = false;
+    // the valet stand, the self-park lot and the road signs (always drawn: 2 draw calls)
+    const v = buildValet();
+    H_.valetG = v.group; H_.valetCols = v.cols;
+    H_.valetG.position.set(o.x, 0, o.z); H_.valetG.rotation.y = H_.F.h - Math.PI / 2;
+    ctx.scene.add(H_.valetG);
     placeColliders();
     H_.built++;
     H_.ms = performance.now() - t0;
@@ -118,12 +125,13 @@ function build() {
 }
 function unbuild() {
     dropColliders();
-    for (const g of [H_.group, H_.far]) {
+    valet.dropPerson();
+    for (const g of [H_.group, H_.far, H_.valetG]) {
         if (!g) continue;
         g.removeFromParent();
         g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const m = o.material; if (m.map) m.map.dispose(); m.dispose(); } });
     }
-    H_.group = null; H_.far = null; H_.mats = null; H_.E = null; H_.F = null; H_.door = null;
+    H_.group = null; H_.far = null; H_.valetG = null; H_.valeted = false; H_.mats = null; H_.E = null; H_.F = null; H_.door = null;
 }
 function tick() {
     const ok = wanted();
@@ -135,6 +143,7 @@ function tick() {
     const near0 = !!cam && Math.hypot(cam.position.x - c.x, cam.position.z - c.z) < LOD.near;
     H_.group.visible = !town && (near0 || LOD.force === "near") && LOD.force !== "far";
     H_.far.visible = !town && !H_.group.visible;
+    H_.valetG.visible = !town;
     const night = ctx.atmos && typeof ctx.atmos.night === "number" ? ctx.atmos.night : 0;
     H_.mats.glass.emissiveIntensity = H_.farMats.glass.emissiveIntensity = night * 1.1;
     H_.door = world(HEAD.door.x, HEAD.door.z);
@@ -146,7 +155,9 @@ function tick() {
     H_.near = near;
     if (near && ctx.interiors.hotelLobby && ctx.interiors.hotelLobby.warm) ctx.interiors.hotelLobby.warm();
 }
-hook("hud", () => { try { tick(); } catch (e) { console.error("[hotel]", e); } });
+const valet = makeValet(H_, (x, z) => world(x, z), () => wanted());
+hook("hud", dt => { try { tick(); valet.tick(dt || 0.016); } catch (e) { console.error("[hotel]", e); } });
+on("foot:end", () => { H_.valeted = false; valet.V.paidSelf = false; });
 on("title", () => unbuild());
 on("run:start", () => unbuild());
 
@@ -246,6 +257,7 @@ on("boot", () => {
         rt.hot({ id: "tkaTube", x, z, r: 1.4, label: "Walk to the TKA Hotel", action: r => fromTerminal(r) });
         H_.termHot = { x, z };
     });
+    if (ctx.foot && ctx.foot.addSpot) for (const sp of valet.spots()) ctx.foot.addSpot(sp);
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "GO INTO THE TKA HOTEL", act: () => enter() });
     // 📍 on the 📱 Map with JFK's places
@@ -287,7 +299,7 @@ ctx.hotel = {
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos,
+        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos, valet,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         LOD,

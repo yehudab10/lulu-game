@@ -26,8 +26,9 @@ module.exports = {
     // ── the outside: cheap, in the right place, solid ──
     const perf = await g(`ctx.hotel.debug.perf()`);
     t.check(`the outside is cheap: up close ${perf.calls} draw calls (≤ 6), ${perf.tris} triangles (≤ 12k); from the kerb's middle the far build: ${perf.farTris} triangles (≤ 3k); built in ${perf.ms} ms`, perf.calls <= 6 && perf.tris <= 12000 && perf.farCalls <= 6 && perf.farTris <= 3000, JSON.stringify(perf));
-    const place = await g(`(() => { const cs = ctx.hotel.debug.colliders(); let rMin = 1e9, fMax = -1e9, fMin = 1e9, rMax = -1e9; for (const c of cs) { const q = ctx.airport.debug.local(c.x, c.z); rMin = Math.min(rMin, q.r); rMax = Math.max(rMax, q.r); fMax = Math.max(fMax, q.f); fMin = Math.min(fMin, q.f); } const inChunks = cs.filter(c => { const ch = ctx.world.chunks.get(Math.floor(c.s / 200)); return ch && ch.colliders.includes(c); }).length; return { n: cs.length, rMin: +rMin.toFixed(1), rMax: +rMax.toFixed(1), fMin: +fMin.toFixed(1), fMax: +fMax.toFixed(1), inChunks }; })()`);
+    const place = await g(`(() => { const all = ctx.hotel.debug.colliders(), cs = all.filter(c => c.kind !== "sign"); const signs = all.filter(c => c.kind === "sign").map(c => ctx.airport.debug.netDist(c.x, c.z).d); let rMin = 1e9, fMax = -1e9, fMin = 1e9, rMax = -1e9; for (const c of cs) { const q = ctx.airport.debug.local(c.x, c.z); rMin = Math.min(rMin, q.r); rMax = Math.max(rMax, q.r); fMax = Math.max(fMax, q.f); fMin = Math.min(fMin, q.f); } const inChunks = all.filter(c => { const ch = ctx.world.chunks.get(Math.floor(c.s / 200)); return ch && ch.colliders.includes(c); }).length; return { n: all.length, rMin: +rMin.toFixed(1), rMax: +rMax.toFixed(1), fMin: +fMin.toFixed(1), fMax: +fMax.toFixed(1), inChunks, signMin: +Math.min(...signs).toFixed(1) }; })()`);
     t.check(`its walls stand off the kerb road + the terminal, inside the fence (r ${place.rMin}…${place.rMax}, f ${place.fMin}…${place.fMax})`, place.rMin > 196 && place.rMax < 244 && place.fMax < -95.5 && place.fMin > -174.5, JSON.stringify(place));
+    t.check(`the signs, the valet stand + the pay machine stand clear of the airport's roads (≥ ${place.signMin} m from a lane's centre)`, place.signMin >= 5.5, JSON.stringify(place));
     t.check(`its ${place.n} walls ride in the highway's chunks (${place.inChunks} there now)`, place.inChunks > place.n * 0.5, JSON.stringify(place));
 
     // ── the pictures (a fixed camera at the kerb: the front, the plane, the guest wing's rooftop pool) ──
@@ -215,6 +216,33 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun"`, "back down the stairs", 30000);
     }
     // ── the casino's hand-off + the map ──
+    // ── 🚗 the valet + the self-park lot (her own car, really moved) ──
+    await g(`ctx.hotel.debug.wallet(100)`);
+    const vp = await g(`(() => { const F = ctx.foot.debug.F, c = F.car && F.car.stub, p = ctx.hotel.at(4.6, -25.1); if (!c) return null; F.pos.set(p.x, 0.05, p.z); ctx.foot.obj.position.copy(F.pos); return { car: ctx.hotel.debug.local(c.x, c.z) }; })()`);
+    if (vp) {
+      await t.frames(6);
+      const vl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+      t.check(`✋ at the valet stand: ${vl}`, /VALET MY CAR/.test(vl));
+      await t.tap(0); await t.frames(10);
+      const lot = await g(`(() => { const c = ctx.foot.debug.F.car.stub; return { at: ctx.hotel.debug.local(c.x, c.z), coins: ctx.hotel.debug.wallet() }; })()`);
+      t.check(`…the valet drives her car to the self-park lot (hotel-local ${lot.at.x.toFixed(0)}, ${lot.at.z.toFixed(0)}; 100 → ${lot.coins})`, lot.at.x < -36 && lot.at.z < -28 && lot.coins === 75, JSON.stringify(lot));
+      await t.frames(4);
+      const bl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
+      t.check(`✋ ${bl}`, /GET MY CAR BACK/.test(bl));
+      await t.tap(0); await t.frames(10);
+      const kerb = await g(`(() => { const c = ctx.foot.debug.F.car.stub; return ctx.hotel.debug.local(c.x, c.z); })()`);
+      t.check(`…and brings it round to the kerb by the carpet (${kerb.x.toFixed(0)}, ${kerb.z.toFixed(0)})`, Math.abs(kerb.x - 6) < 2 && Math.abs(kerb.z + 28.4) < 2, JSON.stringify(kerb));
+      t.check("…and she can get in and drive it", await g(`ctx.foot.debug.getIn()`));
+      await t.until(`__lulu3d.state === "playing"`, "driving again", 20000);
+      // the pictures: the valet stand + the signs (a fixed camera)
+      await g(`(window.__hcam0 = ctx.states.playing.camera, document.body.classList.add("hotel-shot"), true)`);
+      for (const [name, [cx, cz, cy], [lx, lz, ly]] of [["valet", [18, -40, 3.2], [3, -24, 1.6]], ["sign-passed", [26, -36, 2.4], [16, -25.6, 2.2]], ["selfpark", [-28, -14, 7], [-45, -45, 1]]]) {
+        await g(`(ctx.states.playing.camera = () => { const a = ctx.hotel.at(${cx}, ${cz}), b = ctx.hotel.at(${lx}, ${lz}); ctx.camera.position.set(a.x, ${cy}, a.z); ctx.camera.lookAt(b.x, ${ly}, b.z); return true; }, true)`);
+        await t.frames(20);
+        await t.shot(name);
+      }
+      await g(`(ctx.states.playing.camera = window.__hcam0, document.body.classList.remove("hotel-shot"), true)`);
+    }
     t.check("📍 the hotel is on the map", await g(`!!(ctx.pins && ctx.pins.get && ctx.pins.get("jfk:hotel"))`));
   },
 };

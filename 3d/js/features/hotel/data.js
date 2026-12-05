@@ -157,3 +157,27 @@ export const CAST = {
     bellhop: { top: "#C62828", bot: "#1A237E" },
     beat: [5, 8],            // seconds between a couple's beats (shared clock)
 };
+
+/** 🚗 GETTING THERE (a running joke, like the real one's roads — never a wall: the 📱 Map ping leads straight there):
+ *  the hotel's OWN signs on free ground (the airport's roads are untouched), the valet at the front (pricey — a comped stay
+ *  includes it), the cheaper self-park lot round the corner (a walk; the shuttle "every 2 hours, ish"). Hotel-local (x, z). */
+export const PARK = {
+    valet: 25, self: 8,
+    podium: { x: 4.6, z: -24.2 }, drop: { x: 6.0, z: -28.4 },               // (the drop: the kerb lane by the carpet)
+    lot: { x0: -53, x1: -37, z0: -60, z1: -29 }, pay: { x: -36.2, z: -31.5 }, valetBay: { x: -50.5, z: -57.5 },
+    signs: [
+        // [x, z, face yaw in hotel-local (0 = facing −z: the road), text, sub]
+        [-35.5, -76, Math.PI / 2, "TKA HOTEL", "STRAIGHT ON ↑"],
+        [16.0, -25.6, 0, "TKA HOTEL", "← YOU JUST PASSED IT"],
+        [181.0, -25.6, 0, "TKA HOTEL", "→ GO ROUND AGAIN"],
+        [-36.5, -28.8, 0, "SELF-PARK · 8", "SHUTTLE EVERY 2 HRS (ISH)"],
+        [3.2, -25.2, 0, "VALET · 25", "TIPS APPRECIATED. EXPECTED."],
+    ],
+    lines: {
+        valetHi: ["Valet? Twenty-five. The tip's included. The other tip isn't.", "Leave it running, I'll take it from here. Nice car. Is it… pink?"],
+        valetTake: "*the valet peels off toward the lot at a dignified 4 mph*",
+        valetBack: ["*screech* …here she is. I only drove her a LITTLE.", "Your car, madam. I adjusted the seat. And the radio. And the mirrors."],
+        selfPaid: "*the machine prints a ticket the length of a scarf*",
+        valetPoor: "No coins, no valet. The self-park's round the corner — the shuttle comes every two hours. Ish.",
+    },
+};

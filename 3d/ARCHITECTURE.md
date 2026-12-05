@@ -3640,6 +3640,23 @@ windows, Lou's bar where the cockpit starts (an egg cream / a Shirley Temple 3, 
 effects are not decided), the cockpit door's joke, a second date in a booth, a tourist. **More of the lobby's cast:** a wedding
 photo shoot in front of the flipping board (the kallah, the chosson, the photographer + his flash on the shared clock), two
 tourists, a stewardess in the jet-age red.
+**💑 People-watching (`dates.js`, golden rule 12: ACTED, not captioned):** four named couples at the tulip tables (`CAST` in data.js:
+Yossi + Chaya Leah frozen stiff on a first date with her mother "coincidentally" two sofas away behind a menu, Dovid + Rivky already
+choosing Lakewood vs Monsey, Shmuli + Esty who both know it's a no by minute four, Ari + Malky and Mendy the waiter's wrong drinks),
+each at a stage of an arc that moves a step each REAL day (the same for everyone); a stage is a script of beats played on the shared
+clock (`rt.moment` per table) as body language on the instanced crowd — lean in, sip, check a watch, text under the table, look away,
+freeze (the long silence), a dropped fork, a napkin sketch, stand up for a mazel tov — and now and then ONE short line. Mendy walks
+his loop with a tray; a bellhop wheels a brass luggage cart desk ⇄ tube. **🚇 The tube to Terminal 4½:** the lobby's LEFT tube →
+`ctx.hotel.toTerminal(rt)`: she steps out onto the kerb at the terminal's west door for one frame and `ctx.airport.terminal.enter()`
+takes her into the hall (a soft cut — the interiors engine has no room-to-room door); in the hall a ✋ "Walk to the TKA Hotel" added
+through the terminal's public `addBuilder` brings her back out of the lobby's tube mouth (`enter({ via: "tube" })`). Nothing in
+`features/airport/` edited. **🚗 Getting there (`valet.js`) — a running joke, never a wall:** on free landside ground (the airport's
+roads untouched): cheerfully unhelpful drawn signs ("TKA HOTEL ← YOU JUST PASSED IT", "→ GO ROUND AGAIN"; one atlas mesh), the VALET
+stand by the carpet (✋ on foot next to her car: `PARK.valet` 25, free on a comped stay — the valet really moves her parked car to the
+back of the self-park lot; ✋ "Get my car back" brings it to the kerb), the cheaper SELF-PARK lot in the landside's north-west corner
+(stall lines, a pay machine: `PARK.self` 8, a "shuttle every 2 hrs (ish)" shelter); the 📱 Map's ping leads straight there.
+**Perks:** a night's sleep in her room calls `ctx.perks.stay({ place: "hotel", tier })` (features/perks: rested + breakfast; a suite 3,
+a comp 2, paid 1). Hotel prompts carry no emoji (golden rule 12); its signs, board and sign boards are drawn.
 Tests `hotel`, `hotelwake` (+ pictures `3d/docs/qa/hotel-*`).
 
 
