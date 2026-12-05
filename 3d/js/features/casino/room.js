@@ -1,7 +1,7 @@
 // features/casino/room.js — 🎰 THE CASINO FLOOR: a room on the interiors engine (one shared room for everyone at JFK —
 // together/rooms.js SHARED.casino), built from boxes merged by colour (a handful of draw calls): the loud carpet, three
 // banks of slot machines (Pickle Payout · Cholent Cash · Minivan Millions — each bank one ✋), the cage (Mr. Weintraub),
-// the roped-off table area ("coming soon" — blackjack, roulette, craps land one by one), the buffet's door, Lenny the
+// Dovi's blackjack table, the roped-off corner ("coming soon" — roulette, craps land one by one), the buffet's door, Lenny the
 // host, Big Shmuel by the door, Mrs. Feder on her lucky stool, Gittel and her change cart. No windows, no clocks.
 // The people's lines run on the room's shared clock (rt.every) — everyone in the casino hears the same moment.
 import * as THREE from "three";
@@ -17,7 +17,9 @@ export const DOOR = { x: 0, z: ZFRONT - 0.3 };
 export const CAGE = { x: -8.6, z: 0 };
 /** The three banks: x of the bank's middle, the aisle spot in front of it (where she plays). */
 export const BANKS = MACHINE_IDS.map((id, i) => ({ id, x: -5 + i * 5, z: -2.5 }));
-export const TABLES = { x0: -6, x1: 6, z0: -12, z1: -7 };
+/** Dovi's blackjack table (open) + the roped-off corner where the next tables wait under covers. */
+export const BJ_TABLE = { x: -4.2, z: -9.6 };
+export const TABLES = { x0: -1.4, x1: 6.4, z0: -12, z1: -8.2 };
 const V = { rt: null, build: null, tick: null, dispose: null };
 export const roomV = V;
 
@@ -123,17 +125,24 @@ function build(rt) {
     const cs = canvasPlane(rt.set, 3.4, 0.7, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, "THE CAGE · COINS IN · COINS OUT", w / 2, h / 2, Math.round(h / 3), "#FFD54F", { maxW: w * 0.94 }); }, { px: 512 });
     cs.mesh.position.set(-W / 2 + 0.12, 3.0, CAGE.z); cs.mesh.rotation.y = Math.PI / 2; rt.add(cs.mesh);
     rt.person("cage", CAST.cage.key, { x: CAGE.x - 0.7, z: CAGE.z, ry: Math.PI / 2 }, { name: CAST.cage.name, colors: CAST.cage.colors });
-    // the table area at the back: green felt tables under covers, a velvet rope, the sign — they open one by one
-    const T = TABLES;
-    for (const [x, z, kind] of [[-3.8, -9.6, "bj"], [0, -10.4, "rl"], [3.8, -9.6, "cr"]]) {
-        K.box(kind === "cr" ? 2.6 : 2.0, 0.85, 1.2, "#3E2723", x, 0.42, z).box(kind === "cr" ? 2.5 : 1.9, 0.06, 1.1, "#1B5E20", x, 0.88, z);
-        K.box(kind === "cr" ? 2.4 : 1.8, 0.1, 1.0, "#9E9E9E", x, 0.96, z);            // the cover
+    // the table area at the back: Dovi's BLACKJACK table is open (felt, a chip rack, his stool behind it); the others stay
+    // under covers behind a velvet rope — they open one by one (roulette, craps)
+    const T = TABLES, BJT = BJ_TABLE;
+    K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
+    K.box(0.7, 0.08, 0.3, "#B71C1C", BJT.x, 0.95, BJT.z - 0.35).box(0.5, 0.09, 0.2, "#1565C0", BJT.x - 0.6, 0.95, BJT.z - 0.4).box(0.5, 0.09, 0.2, "#FFD54F", BJT.x + 0.6, 0.95, BJT.z - 0.4);
+    for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
+    col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);
+    for (const [x, z, w] of [[0.9, -10.4, 2.0], [4.4, -9.6, 2.6]]) {
+        K.box(w, 0.85, 1.2, "#3E2723", x, 0.42, z).box(w - 0.1, 0.06, 1.1, "#1B5E20", x, 0.88, z);
+        K.box(w - 0.2, 0.1, 1.0, "#9E9E9E", x, 0.96, z);            // the cover
     }
-    for (let x = T.x0; x <= T.x1 + 0.01; x += 2) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });
-    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", 0, 0.82, T.z1 + 0.3);
+    for (let x = T.x0; x <= T.x1 + 0.01; x += 1.8) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });
+    for (let z = T.z1 + 0.3; z >= ZBACK + 0.3; z -= 1.6) K.box(0.08, 0.9, 0.08, "#E0B23A", T.x0, 0.45, z, { metal: 0.7, rough: 0.3 });
+    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", (T.x0 + T.x1) / 2, 0.82, T.z1 + 0.3).box(0.07, 0.07, T.z1 + 0.3 - ZBACK, "#B71C1C", T.x0, 0.82, (T.z1 + 0.3 + ZBACK) / 2);
     col("rope", T.x0 - 0.2, T.x1 + 0.2, T.z1 + 0.15, T.z1 + 0.45); col("tables", T.x0 - 0.2, T.x1 + 0.2, ZBACK, T.z1 + 0.3);
-    const ts = canvasPlane(rt.set, 6.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
+    const ts = canvasPlane(rt.set, 7.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
     ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);
+    rt.person("dealer", CAST.dealer.key, { x: BJT.x, z: BJT.z - 1.0, ry: 0 }, { name: CAST.dealer.name, colors: CAST.dealer.colors });
     // the buffet's door (right wall, closed for now)
     K.box(0.2, 2.6, 2.4, "#6D4C41", W / 2 - 0.15, 1.3, -6).box(0.12, 0.5, 2.6, "#E0B23A", W / 2 - 0.2, 2.75, -6);
     const bs = canvasPlane(rt.set, 3.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, "THE WHIRLED BUFFET\n(opening soon)", w / 2, h / 2, Math.round(h / 4.4), "#6D4C41", { maxW: w * 0.94 }); }, { px: 512 });

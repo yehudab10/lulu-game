@@ -2191,7 +2191,7 @@ each), the buffet's door, Lenny the host, Big Shmuel, Mrs. Feder, Gittel's chang
 never below 0, no credit), THEN the outcome is drawn (`odds.js`, the crypto RNG — never a seed in the save), and the result is
 settled in the 3D save at once (`casino.pending` holds the win until the reels show it: `collect()`; a reload mid-spin pays it —
 on the way out or at the next boot). NO DAILY CAP (golden rule 5's one recorded exception); every game has a real house edge
-(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **The
+(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **Slots on the machine** (landing 2, the coordinator's send-back): ✋ at a bank → she steps up to its third cabinet, the camera comes in on it (`machineCam`), and ONE canvas plane on the cabinet is its screen — the paytable on the glass, three reels scrolling a weighted strip (`stripOf`) that ease onto the drawn symbols, the payline, a printed slip for the joke notice — + one lamp box that flashes on a win while coins pour into the tray; the controls are a slim strip at the bottom (`#screenCard.cz-strip`). The engine's name pill + hint are hidden in this room (one banner that fades; the controls hint at the bottom, first visit only). **The
 ledger:** `localStorage.luluCasinoLedger` (NOT in the 💾 save code) = {id, seq, net} of every settled bet; at boot, a save whose
 casino count is behind it (an older code restored on this device) gets the difference applied again — an old code can't
 un-lose a bet (on ANOTHER device it can't be caught without relay state: needs the owner). **The joke warning:** lost over 80 %
@@ -2199,9 +2199,16 @@ of the coins she walked in with (walked in with ≥ 40) → once a visit, a paro
 (no extra pop-up). No casino-only prizes; the 📺 rewarded ad only ever exists on the game-over card (never in here). **The 18+
 switch** (`ctx.adult`, core/ctx.js): off (the iPhone app until an 18+ build is approved — STORE_LISTING.md › 5b) → the building
 stands with a CLOSED FOR RENOVATIONS banner, its ✋ only says so, no bets, no pin, no note. Dina's mode: no building at all.
-**Next landings:** blackjack (+ Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
+**🃏 Blackjack** (`blackjack.js`, landing 2): Dovi's table at the back (the other tables stay roped off). An endless shoe (every
+card drawn fresh: nothing to count), NO hole card (the dealer's second card is drawn after Lulu is done — so a 💾 save code made
+mid-hand holds nothing to peek at), S17, 3 : 2, double on any two, no split / insurance, a dealer blackjack takes every bet on
+the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). DEAL = `purse.take` (the bet first), DOUBLE = a
+second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
+a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
+once. Test `casinobj`.
+**Next landings:** the host (Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
 `ci/hotel` has it — until then he just promises it), roulette (ONE wheel on the world clock for the room), craps, a poker room
-for friends, 2–3 parody games. Test `casino`; pictures `3d/docs/qa/casino-*`.
+for friends, 2–3 parody games. Tests `casino`, `casinobj`; pictures `3d/docs/qa/casino-*`.
 
 **The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
 **Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine
