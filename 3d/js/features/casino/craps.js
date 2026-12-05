@@ -14,7 +14,7 @@ import { tone } from "../interiors/fx.js";
 import { CRAPS, LINES, CAST } from "./data.js";
 import { die, passStep, fieldPay } from "./odds.js";
 import { tableCam, diceKit, chipKit, slideStack } from "./table3d.js";
-import { stripHtml, paintStrip, betButtons, printSlip, dropSlip } from "./strip.js";
+import { stripHtml, paintStrip, betButtons, printSlip, dropSlip, celebrate } from "./strip.js";
 import * as THREE from "three";
 import { S, take, give, collect, warnDue, BOOT } from "./purse.js";
 
@@ -106,7 +106,7 @@ function landed(rt, quiet = false) {
     if (c.chips && !quiet) { if (win) { c.chips.set(win, 2); c.clearT = 1.4; } else c.rake = { t: 0 }; } else if (c.chips) c.chips.set(0);
     const r = { win: give(win, "craps"), paid: false };
     collect(r);
-    if (!quiet) { say(c.msg); if (win) { for (let i = 0; i < 3; i++) tone(660 + i * 220, 0.12, "triangle", 0.08, 0, i * 0.1); const d = c.rt && c.rt.byId.stick; if (d) { d.pose = { cheer: true }; c.rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => { d.pose = {}; } }); } } else tone(220, 0.12, "sine", 0.04, 160); }
+    if (!quiet) { say(c.msg); if (win) { celebrate(win >= c.stake * 3 ? 2 : 1); const d = c.rt && c.rt.byId.stick; if (d) { d.pose = { cheer: true }; c.rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => { d.pose = {}; } }); } } else tone(220, 0.12, "sine", 0.04, 160); }
     emit("casino:bet", { game: "craps", bet: c.stake, win });
     if (warnDue()) { c.warn = pick(LINES.warn); emit("casino:warn", {}); if (!quiet) printSlip("RESPONSIBLE GAMING NOTICE", c.warn.replace(/^📢 [^:]*: /, ""), 8); }
     if (!quiet) show();
@@ -142,8 +142,9 @@ export async function playCraps(rt) {
       c.puck = new THREE.Mesh(rt.own(new THREE.CircleGeometry(0.12, 28)), rt.own(new THREE.MeshBasicMaterial({ map: c.puckTex, toneMapped: false }))); c.puck.rotation.x = -Math.PI / 2;
       c.puck.position.set(at.x, FELT + 0.004, at.z - 0.42); c.puck.visible = false; rt.add(c.puck); }
     const baseCam = rt.updateCamera;
-    rt.updateCamera = (dt, snap) => (CR.cur === c ? tableCam(rt, at, dt, snap, { y: 2.0, back: 1.35, lookZ: -0.15 }) : baseCam.call(rt, dt, snap));
-    c.unset = () => { rt.updateCamera = baseCam; c.kit.drop(); c.chips.drop(); c.puck.removeFromParent(); dropSlip(); };
+    rt.updateCamera = (dt, snap) => (CR.cur === c ? tableCam(rt, at, dt, snap, { y: 2.0, back: 1.6, lookZ: -0.4 }) : baseCam.call(rt, dt, snap));
+    rt.lulu.obj.visible = false;                      // (she's at the table: the camera is her eyes)
+    c.unset = () => { rt.lulu.obj.visible = true; rt.updateCamera = baseCam; c.kit.drop(); c.chips.drop(); c.puck.removeFromParent(); dropSlip(); };
     show();
     emit("casino:sit", { machine: "craps" });
     await rt.runMode({

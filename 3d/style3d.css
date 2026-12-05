@@ -81,16 +81,66 @@ html, body {
     width: min(420px, 46vw);
     text-align: center;
 }
-.trip { display: flex; align-items: center; gap: 8px; font-size: 22px; }
-.trip-bar {
-    position: relative; flex: 1; height: 14px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.7); box-shadow: var(--shadow); overflow: visible;
+/* ══ THE ROAD SIGN (ci/exitsign) — its own block: ONE small sign drawn like the real thing, which replaced the pink trip
+   bar. A green US guide sign (white border inset, rounded corners, Overpass — the open-source face modelled on the highway
+   signs' lettering — mixed-case destinations, an EXIT tab, a drawn arrow) for the next exit; the blue services sign for a
+   rest area; the street-name blade off the poles in a town; a place's own sign at JFK. Pictograms are inline SVG (hud.js ›
+   GLYPH), never emoji. A new message flips the board over; a new distance rolls its digits. hud.js › setSign. ══ */
+@font-face { font-family: "Overpass Sign"; src: url("vendor/fonts/overpass-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+#tripLabel.xsign {
+    --sg: #146b3a; --sg-ink: #fff;
+    position: relative; display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box;
+    padding: 5px 12px 4px; border-radius: 8px; color: var(--sg-ink);
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 45%, rgba(0,0,0,.08)), var(--sg);
+    border: 2px solid #f4f7f2; box-shadow: 0 0 0 2px var(--sg), 0 4px 10px rgba(0,0,0,.32);
+    font: 700 16px/1.1 "Overpass Sign", "Overpass", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+    letter-spacing: .01em; white-space: nowrap; text-shadow: none;
+    transform-origin: 50% 0; transition: opacity .6s ease;
 }
-#tripFill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--pink-light), var(--pink)); }
-#tripCar { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -55%) scaleX(-1); font-size: 18px; }
-#tripLabel { margin-top: 6px; font-weight: 700; font-size: 14px; color: #fff;
-    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); letter-spacing: 0.06em; }
+#tripLabel .xs-body { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+#tripLabel .xs-sep, #tripLabel .xs-t { display: none; }
+#tripLabel .xs-dot { display: inline-block; width: .26em; height: .26em; margin: 0 .42em; border-radius: 50%; background: var(--sg-ink, #fff); vertical-align: .18em;
+    color: transparent; overflow: hidden; white-space: nowrap; line-height: 0; }      /* (a drawn dot: the face's · sits off-centre) */      /* (kept in the text for readers: "EXIT 9 · Brooklyn · Midwood · 1.8 mi") */
+#tripLabel .xs-main { display: inline-flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.02; }
+#tripLabel .xs-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; padding-top: 1px; }
+#tripLabel .xs-sub { font-size: .64em; opacity: .92; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* the EXIT tab: white letters in a thin white frame, caps */
+#tripLabel .xs-tab { flex: none; font-size: .66em; line-height: 1; padding: 3px 5px 2px; border: 1.5px solid currentColor; border-radius: 4px; letter-spacing: .06em; }
+#tripLabel .xs-dist { flex: none; display: inline-block; font-variant-numeric: tabular-nums; font-size: .9em; }
+#tripLabel .xs-dist.tick { animation: xsTick .32s cubic-bezier(.2,.8,.3,1); }
+@keyframes xsTick { from { transform: translateY(-55%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* drawn pictograms */
+#tripLabel .xs-g { flex: none; display: inline-flex; }
+#tripLabel .xs-g svg, #tripLabel .xs-arrow svg { display: block; width: 1.15em; height: 1.15em; }
+#tripLabel .xs-g.rest svg { width: 2.15em; height: 1.3em; }
+#tripLabel .xs-arrow { flex: none; display: inline-flex; }
+#tripLabel.near .xs-arrow svg { width: 1.4em; height: 1.4em; animation: xsPoint 1.2s ease-in-out infinite; }
+@keyframes xsPoint { 50% { transform: translate(2px, -2px); } }
+/* a new message: the board's panel flips over (like an overhead board swapping) */
+#tripLabel.swap { animation: xsSwap .42s cubic-bezier(.25,.9,.3,1.15); }
+@keyframes xsSwap { 0% { transform: perspective(300px) rotateX(-80deg); opacity: .15; } 100% { transform: none; opacity: 1; } }
+#tripLabel.quiet { opacity: .6; }
+/* the services sign */
+#tripLabel.xsign.rest { --sg: #1b4f9c; }
+/* a trip leg / the Shabbos countdown / a party game: the label is the sign's text; a slim progress line inside it */
+#tripLabel .xs-prog { display: none; position: absolute; left: 9px; right: 9px; bottom: 2px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+#tripLabel .xs-prog.on { display: block; }
+#tripFill { display: block; height: 100%; width: 0%; background: #fff; border-radius: 2px; transition: width .3s linear; }
+#tripLabel.route { padding-bottom: 7px; }
+/* a place's own title card (JFK, a rest area, a town's welcome): the title + a small line under it */
+#tripLabel .xs-main b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tripLabel .xs-main small { font-size: .64em; font-weight: 700; opacity: .92; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tripLabel.place .xs-g svg, #tripLabel.rest .xs-g.plane svg { width: 1.5em; height: 1.5em; }
+/* the street-name blade: a slim green blade with a thin white border, the town tiny under the street */
+#tripLabel.xsign.blade { --sg: #12683f; flex-direction: column; padding: 3px 13px 2px; border-radius: 3px; border-width: 1.5px; box-shadow: 0 0 0 1.5px var(--sg), 0 2px 6px rgba(0,0,0,.3); }
+#tripLabel.blade .xs-body { flex-direction: column; gap: 0; align-items: center; }
+#tripLabel.blade .xs-name { font-size: 1.02em; letter-spacing: .02em; }
+#tripLabel.blade .xs-sub { font-size: .58em; opacity: .85; letter-spacing: .16em; }
+#tripLabel.blade.quiet { opacity: .14; }
+@media (prefers-reduced-motion: reduce) { #tripLabel.swap, #tripLabel .xs-dist.tick, #tripLabel.near .xs-arrow svg { animation: none; } }
+body.tv #tripLabel.xsign { font-size: 22px; padding: 6px 15px 5px; }
+body.hud-clean #tripLabel.xsign { font-size: 14px; }
+/* ══ end of the road sign ══ */
 
 .hud-tr {
     position: absolute;
@@ -397,7 +447,6 @@ body.tv .pill.score { font-size: 18px; } body.tv .pill.score b { font-size: 28px
 body.tv .coin { width: 24px; height: 24px; }
 body.tv #hearts { font-size: 30px; }
 body.tv .hud-top { width: min(640px, 44vw); }
-body.tv .trip { font-size: 30px; } body.tv .trip-bar { height: 18px; } body.tv #tripLabel { font-size: 20px; }
 body.tv .speedo { width: 180px; } body.tv #mph { font-size: 66px; } body.tv .unit, body.tv .boost-label { font-size: 16px; }
 body.tv .toast { font-size: 30px; } body.tv .toast.big { font-size: 38px; }
 body.tv #banner { font-size: 34px; padding: 22px 36px; } body.tv #banner small { font-size: 22px; }
@@ -523,11 +572,6 @@ body.title-mode .card.wide { width: min(820px, 100%); }
    its own chip .hud-secondary) — and slims the trip bar. Hearts, coins, speed,
    tasks, wanted stars and prompts stay. */
 body.hud-clean .pill.score, body.hud-clean .hud-secondary { display: none !important; }
-body.hud-clean .trip { font-size: 15px; gap: 6px; }
-body.hud-clean .trip-from, body.hud-clean .trip-to { display: none; }
-body.hud-clean .trip-bar { height: 7px; }
-body.hud-clean #tripCar { font-size: 14px; }
-body.hud-clean #tripLabel { font-size: 12px; margin-top: 3px; opacity: .9; }
 body.hud-clean .hud-top { width: min(300px, 34vw); }
 body.hud-clean .speedo .boost-label { display: none; }
 body.hud-clean .hud-slot.left { top: calc(max(12px, env(safe-area-inset-top)) + 100px); }
@@ -810,3 +854,176 @@ body.tv .home-tiles[data-n="2"] .tile { min-height: 84px; }
 img, a, canvas, svg { -webkit-user-drag: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* (iOS zooms the page into any text field under 16 px: every field is ≥ 16 px — scripts/tests3d/nozoom.js checks) */
+
+/* ── drawn icons in the HUD (ci/icons — the look: 3d/docs/ui-style.md; the set: js/core/icons.js) ─────────────── */
+#hearts { letter-spacing: 0; gap: 2px; padding: 5px 10px; }
+#hearts .ic { width: 24px; height: 24px; vertical-align: middle; }
+#hearts .hrt { transform-origin: 50% 60%; }
+#hearts .hrt.empty .ic { opacity: .75; }
+#hearts .hrt.pop { animation: icPop .34s cubic-bezier(.2, .8, .2, 1.35); }
+#hearts .hrt.breaking { animation: icBreak .52s ease-out forwards; }
+.hud-tl .coin.ie { width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
+.pill .hud-coin { width: 24px; height: 24px; }
+.pill .hud-score { width: 20px; height: 20px; }
+#coins, #score { font-variant-numeric: tabular-nums; }
+.pill.bump { animation: pillBump .34s cubic-bezier(.2, .8, .2, 1.3); }
+.pill.spend { animation: pillSpend .5s ease-out; }
+@keyframes icPop { 0% { transform: scale(.2); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes icBreak { 0% { transform: scale(1.3); } 25% { transform: scale(1.15) rotate(-14deg); } 50% { transform: rotate(12deg); }
+    75% { transform: rotate(-6deg); } 100% { transform: translateY(2px) scale(.92); opacity: .6; } }
+@keyframes pillBump { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes pillSpend { 0%, 100% { background: var(--glass); } 30% { background: #ffd6d6; color: #c62828; } }
+.round-btn .ic { width: 26px; height: 26px; vertical-align: middle; }
+#pauseBtn .ic { width: 18px; height: 18px; color: var(--ink); }
+#phoneBtn .ic { width: 30px; height: 30px; }
+.round-btn { transition: transform .12s cubic-bezier(.2, .8, .2, 1); }
+.round-btn:active { transform: scale(.88); }
+.prompt .ic { width: 1.3em; height: 1.3em; vertical-align: -0.3em; }
+.prompt .ie + .ie { margin-left: 2px; }
+.prompt.in { animation: promptIn .16s cubic-bezier(.2, .8, .2, 1); }
+@keyframes promptIn { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.toast .ic, #banner .ic, .hud-slot .ic, #objLine .ic, #padHint .ic { width: 1.2em; height: 1.2em; }
+.law-wanted .stars .ic { width: 1em; height: 1em; vertical-align: -0.12em; }
+.law-wanted .stars b.off .ic { --ic-a: #fff; opacity: .4; }
+.tbtn .ic { width: 1.2em; height: 1.2em; }
+/* dark surfaces (the prompt, toasts, the touch buttons, hints): a white "sticker" outline so a dark shape never sinks in */
+.prompt, .toast, .tbtn, #padHint, .hud-hint, .ic-dark { --ic-line: rgba(255, 255, 255, .96); }
+body.tv #hearts .ic { width: 34px; height: 34px; } body.tv .pill .hud-coin { width: 32px; height: 32px; }
+body.tv #phoneBtn .ic { width: 40px; height: 40px; } body.tv #pauseBtn .ic { width: 26px; height: 26px; }
+@media (prefers-reduced-motion: reduce) { #hearts .hrt, .pill.bump, .pill.spend, .prompt.in { animation: none !important; } }
+.glyph { --ic-line: #2b1b2e; }
+.glyph .ic { width: 1em; height: 1em; vertical-align: -0.14em; }
+.tile.hero .t-ic .ic { --ic-a: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
+.btn .ic { width: 1.25em; height: 1.25em; vertical-align: -0.26em; }
+/* a press squashes, and springs back */
+.btn { transition: transform .14s cubic-bezier(.2, .8, .2, 1.5); }
+.btn:active { transform: translateY(3px) scale(.96); transition-duration: .06s; }
+.btn .ie .ic, .tile .t-ic .ic { transition: transform .16s cubic-bezier(.2, .8, .2, 1.4); }
+.btn.focus .ie .ic, .tile.focus .t-ic .ic { transform: scale(1.12) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn .ie .ic { transition: none; } .btn.focus .ie .ic { transform: none; } }
+
+/* ══ THE TITLE SCREEN, floating over the world (ci/icons, 2026-12-05) ══════════════════════════════════════════════
+   No slab: the street, the house and her car are the picture. A big drawn logo bounces in, ONE big PLAY, the secondary
+   buttons as a tidy row, the coins + greeting chips in the top-right corner, the controller chip bottom-right.
+   Sideways / desktop / TV: a floating column on the left (the camera frames the street in the rest — world/home.js
+   freeSpot reads this card's box). Upright: the logo pinned at the top, the buttons at the bottom, the street between. */
+body.title-mode .screen:has(> #screenCard.home-card) {
+    background: linear-gradient(90deg, rgba(24, 12, 34, .42), rgba(24, 12, 34, .12) 46%, rgba(24, 12, 34, 0) 62%),
+                linear-gradient(0deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 30%);
+}
+body.title-mode #screenCard.home-card { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: 0;
+    width: min(440px, 42vw); max-height: none; overflow: visible; animation: none; text-align: left; }
+#screenCard.home-card .home { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+/* the corner chips */
+#screenCard.home-card .home-bar { position: fixed; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    left: auto; display: flex; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-start; gap: 8px; max-width: 62vw; min-height: 0;
+    animation: tFade .4s .25s both ease-out; }
+#screenCard.home-card .home-bar .hb-sp { display: none; }
+#screenCard.home-card .home-bar > *:not(.hb-sp) { background: rgba(255, 255, 255, .92); box-shadow: 0 3px 0 rgba(43, 27, 46, .18), 0 6px 16px rgba(0, 0, 0, .18);
+    padding: 4px 12px; font-size: 14px; color: var(--ink); border: 0; margin: 0; }
+#screenCard.home-card .home-bar .coins { font-size: 16px; padding: 4px 14px 4px 8px; }
+#screenCard.home-card .home-bar .coin { width: 20px; height: 20px; }
+#screenCard.home-card .home-bar .meta-holiday, #screenCard.home-card .home-bar .meta-line { background: #FFE07A !important; color: #4A2E00 !important;
+    box-shadow: 0 3px 0 #C99A12, 0 6px 16px rgba(0, 0, 0, .18) !important; }
+#screenCard.home-card .home-bar .pad-status { opacity: 1; }
+#screenCard.home-card .home-foot { position: fixed; z-index: 4; bottom: max(12px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
+    max-width: min(360px, 40vw); animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-foot .pad-status { margin: 0; padding: 6px 12px; border-radius: 14px; background: rgba(24, 12, 34, .72); color: #fff;
+    opacity: 1; font-size: 13px; line-height: 1.3; --ic-line: #fff; }
+/* THE LOGO: chunky drawn lettering — a white outline, a pink-dark extrusion, a soft drop — bouncing in */
+#screenCard.home-card .logo { display: inline-flex; align-self: flex-start; align-items: flex-start; margin: 0 0 4px; transform-origin: 30% 60%; animation: tLogo .62s .05s both cubic-bezier(.2, 1.5, .4, 1); }
+#screenCard.home-card .logo .l1 { font-size: clamp(54px, 8.6vw, 104px); line-height: .86; letter-spacing: .01em; color: #FF3D8B; transform: rotate(-4deg);
+    text-shadow: 3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff, 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff,
+                 0 7px 0 #fff, 0 9px 0 var(--pink-dark), 0 10px 0 var(--pink-dark), 0 16px 22px rgba(20, 8, 30, .45); }
+#screenCard.home-card .logo .l2 { margin: 6px 0 0 10px; font-size: clamp(22px, 3.5vw, 42px); line-height: 1; letter-spacing: .08em; color: #fff;
+    background: var(--ink); padding: 5px 16px 7px; border-radius: 12px; transform: rotate(-4deg) skewX(-6deg);
+    box-shadow: 0 4px 0 #120a18, 0 10px 20px rgba(20, 8, 30, .35); }
+#screenCard.home-card .logo .l3 { position: relative; margin: -12px -6px 0 0; align-self: flex-end; font-size: clamp(13px, 1.6vw, 20px);
+    padding: 2px 12px; background: #FFC62B; color: var(--ink); transform: rotate(8deg); box-shadow: 0 3px 0 #C99A12; letter-spacing: .1em; }
+/* ONE big PLAY (the one soft pulse on the screen) */
+#screenCard.home-card .home-hero { animation: tUp .36s .28s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .tile.hero { min-height: 84px; border-radius: 22px; box-shadow: 0 6px 0 var(--pink-dark), 0 14px 28px rgba(20, 8, 30, .38);
+    animation: tPulse 2.4s 1.2s ease-in-out infinite; }
+#screenCard.home-card .tile.hero .t-l { font-size: clamp(26px, 3vw, 36px); letter-spacing: .04em; }
+#screenCard.home-card .tile.hero .t-ic .ic { width: 1.25em; height: 1.25em; }
+/* the secondary row: tidy, equal, white glass */
+#screenCard.home-card .home-tiles, #screenCard.home-card .home-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; gap: 8px; }
+#screenCard.home-card .home-tiles { animation: tUp .34s .36s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .home-groups { animation: tUp .34s .42s both cubic-bezier(.2, .8, .2, 1); }
+#screenCard.home-card .tile.grp, #screenCard.home-card .home-tiles .tile { flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    min-height: 62px; padding: 8px 6px; gap: 4px; background: rgba(255, 255, 255, .94); color: var(--ink);
+    box-shadow: 0 4px 0 rgba(43, 27, 46, .22), 0 8px 18px rgba(20, 8, 30, .22); border-radius: 16px; }
+#screenCard.home-card .tile.grp .t-ic, #screenCard.home-card .home-tiles .tile .t-ic { font-size: 24px; }
+#screenCard.home-card .tile.grp .t-tx, #screenCard.home-card .home-tiles .tile .t-tx { align-items: center; }
+#screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
+#screenCard.home-card .tile.grp .t-s { display: none; }
+#screenCard.home-card .home-notes { align-items: flex-start; animation: tFade .4s .5s both ease-out; }
+#screenCard.home-card .home-notes > * { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
+@keyframes tLogo { 0% { opacity: 0; transform: translateY(-18px) scale(.7) rotate(-6deg); } 60% { opacity: 1; transform: translateY(2px) scale(1.06) rotate(1deg); }
+    100% { opacity: 1; transform: none; } }
+@keyframes tUp { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+/* short landscape (a phone on its side): a compact column, everything on one screen */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    body.title-mode #screenCard.home-card { width: min(380px, 46vw); }
+    #screenCard.home-card .home { display: flex; gap: 8px; }
+    #screenCard.home-card .logo .l1 { font-size: clamp(40px, 12vh, 58px); }
+    #screenCard.home-card .logo .l2 { font-size: clamp(16px, 5vh, 24px); padding: 3px 12px 5px; }
+    #screenCard.home-card .logo .l3 { font-size: 11px; }
+    #screenCard.home-card .tile.hero { min-height: 62px; padding: 8px 14px; }
+    #screenCard.home-card .tile.hero .t-l { font-size: 24px; }
+    #screenCard.home-card .tile.hero .t-s { font-size: 12px; }
+    #screenCard.home-card .tile.grp, #screenCard.home-card .home-tiles .tile { min-height: var(--tap); flex-direction: row; gap: 6px; padding: 6px 8px; }
+    #screenCard.home-card .tile.grp .t-ic, #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
+    #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; }
+    #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 12px; padding: 3px 10px; }
+    #screenCard.home-card .home-bar .coins { font-size: 14px; }
+}
+/* upright (a phone held normally): the logo at the top, the street in the middle, the buttons at the bottom */
+@media (max-aspect-ratio: 1/1) {
+    body.title-mode .screen:has(> #screenCard.home-card) { align-items: flex-end; justify-content: center;
+        background: linear-gradient(0deg, rgba(24, 12, 34, .5), rgba(24, 12, 34, 0) 42%), linear-gradient(180deg, rgba(24, 12, 34, .30), rgba(24, 12, 34, 0) 26%); }
+    body.title-mode #screenCard.home-card { width: min(440px, 100%); }
+    #screenCard.home-card .logo { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 46px)); align-items: center; transform-origin: 50% 50%;
+        translate: -50% 0; }
+    #screenCard.home-card .logo .l1 { font-size: clamp(56px, 17vw, 96px); }
+    #screenCard.home-card .logo .l2 { margin-left: 0; font-size: clamp(22px, 6.4vw, 38px); }
+    #screenCard.home-card .logo .l3 { margin: -10px -10px 0 0; align-self: flex-end; }
+    #screenCard.home-card .home-bar { left: max(12px, env(safe-area-inset-left)); max-width: none; justify-content: center; flex-direction: row; flex-wrap: wrap; }
+    #screenCard.home-card .home-foot { position: static; max-width: none; }
+    #screenCard.home-card .home-foot .pad-status { text-align: center; }
+    #screenCard.home-card .home-notes { align-items: center; }
+}
+body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; padding: 6px 18px; }
+body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
+body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
+body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
+body.tv #screenCard.home-card .tile.hero { min-height: 116px; } body.tv #screenCard.home-card .tile.hero .t-l { font-size: 46px; }
+@media (min-aspect-ratio: 5/4) { body.tv.title-mode #screenCard.home-card { width: min(640px, 40vw); } }
+@media (prefers-reduced-motion: reduce) {
+    #screenCard.home-card .logo, #screenCard.home-card .home-hero, #screenCard.home-card .home-tiles, #screenCard.home-card .home-groups { animation: tFade .3s both; }
+    #screenCard.home-card .tile.hero { animation: none; }
+}
+
+/* ══ PAUSE on a phone held sideways: one screen, no scroll (ci/icons, 2026-12-05) ═════════════════════════════════
+   Resume (big) + I'm stuck side by side, the tools in 4 columns on one line each, the two that end the run small at the
+   bottom right. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    #screenCard.pause-card { width: min(780px, 96vw); padding: 10px 14px 12px; max-height: none; overflow: visible; }
+    #screenCard.pause-card .pause-menu h2 { font-size: 19px; margin: 0 0 6px; }
+    #screenCard.pause-card .pm-main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; }
+    #screenCard.pause-card .pm-main .btn { min-height: 44px; padding: 6px 12px; }
+    #screenCard.pause-card .pm-main .btn:only-child { grid-column: 1 / -1; }
+    #screenCard.pause-card .pm-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    #screenCard.pause-card .pm-tools .btn { min-height: 42px; padding: 4px 8px; font-size: 13px; line-height: 1.15; gap: 6px; }
+    #screenCard.pause-card .pm-tools .btn .ie .ic { width: 18px; height: 18px; }
+    #screenCard.pause-card .pm-exit { justify-content: flex-end; margin-top: 8px; gap: 6px; }
+    #screenCard.pause-card .pm-exit .btn { flex: 0 0 auto; width: auto; min-height: 40px; padding: 4px 14px; font-size: 13px; opacity: .9; }
+}
+
+/* ══ The touch controls step aside under a dialogue (on foot / in a scene) and under any open screen — the phone, pause,
+   a menu — then ease back (ci/icons, 2026-12-05). Behind the wheel a dialogue leaves them: the stick still steers. */
+#touch { transition: opacity .2s cubic-bezier(.2, .8, .2, 1); }
+body.dialog-calm #touch, body:has(#screen:not(.hidden)) #touch { opacity: 0; transition: opacity .12s ease-in; }
+body.dialog-calm #touch *, body:has(#screen:not(.hidden)) #touch * { pointer-events: none !important; }

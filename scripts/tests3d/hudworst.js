@@ -30,13 +30,13 @@ const BEFORE = !!process.env.HUDWORST_BEFORE;      // (only the pictures: the "b
 /** Every persistent HUD piece, by group → selector (pieces of one group are laid out by one stack: never counted against
  *  each other). Touch buttons are pieces too: no chip may sit under a thumb. */
 const PIECES = {
-  pills: "#hud .hud-tl .pill", trip: "#hud .trip", tripLabel: "#tripLabel", pause: "#pauseBtn", phone: "#phoneBtn",
+  pills: "#hud .hud-tl .pill", tripLabel: "#tripLabel",      /* (ci/exitsign: the road sign) */ pause: "#pauseBtn", phone: "#phoneBtn",
   obj: "#objLine > *", left: "#slot-left > *", center: "#slot-center > *:not(#banner):not(#objLine)", right: "#slot-right > *",
   speedo: "#hud .speedo", prompt: "#slot-bottom .prompt", bubble: "#banterBubbles .bn-lulu:not(.hide) .bn-in",
   stick: "#stickBase", pedals: "#touch .pedals .tbtn", extra: "#touchExtra button",
 };
 /** The persistent HUD that must stay out of the clear window (touch buttons sit in the bands / side columns by design). */
-const PERSIST = ["pills", "trip", "tripLabel", "obj", "left", "center", "right", "speedo", "extra", "pedals", "stick", "bubble"];
+const PERSIST = ["pills", "tripLabel", "obj", "left", "center", "right", "speedo", "extra", "pedals", "stick", "bubble"];
 const measure = t => t.L(`(() => { const P = ${JSON.stringify(PIECES)}, W = innerWidth, H = innerHeight, out = [];
     const hidden = e => { for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden" || +c.opacity < 0.1 || n.classList.contains("hidden") || n.classList.contains("calm-off")) return true; } return false; };
     for (const [g, sel] of Object.entries(P)) for (const e of document.querySelectorAll(sel)) {

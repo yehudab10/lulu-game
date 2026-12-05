@@ -133,3 +133,92 @@ export function crapsEdge() {
     for (let n = 2; n <= 12; n++) field += p2(n) * fieldPay(1, n);
     return { pass: 1 - 2 * pass, field: 1 - field };
 }
+
+// ── 🎡 ROULETTE (one zero: 37 pockets). The bets ("targets") and what each pays back (incl. the stake) when n comes up. ──
+export const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+/** The wheel's pockets in their real order round the wheel (single zero). */
+export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+/** The targets she can bet on, in the strip's order: the even-money ones, the dozens, then every number. */
+export const TARGETS = ["red", "black", "odd", "even", "low", "high", "d1", "d2", "d3", ...Array.from({ length: 37 }, (_, i) => "n" + i)];
+export function covers(t, n) {
+    if (t[0] === "n") return +t.slice(1) === n;
+    if (n === 0) return false;
+    switch (t) {
+        case "red": return RED.has(n); case "black": return !RED.has(n);
+        case "odd": return n % 2 === 1; case "even": return n % 2 === 0;
+        case "low": return n <= 18; case "high": return n >= 19;
+        case "d1": return n <= 12; case "d2": return n >= 13 && n <= 24; case "d3": return n >= 25;
+        default: return false;
+    }
+}
+/** Coins back for `amt` on target t when n comes up (0 = lost). */
+export function roulPay(t, amt, n) {
+    if (!covers(t, n)) return 0;
+    return amt * (t[0] === "n" ? 36 : t[0] === "d" ? 3 : 2);
+}
+/** The house edge of every bet (all the same on a single-zero wheel: 1/37 ≈ 2.70 %). */
+export function roulEdge(t) { let back = 0; for (let n = 0; n <= 36; n++) back += roulPay(t, 1, n); return 1 - back / 37; }
+/** A pocket, from the crypto RNG. */
+export const pocket = (r = rand01) => Math.floor(r() * 37);
+/** WHO DRAWS a shared spin (the coordinator's rule): among the players with a bet down, the one longest in the room (the
+ *  earliest join time; ties → the smaller id). `list` = [{ id, joined }]; → the ids in drawing order (the first draws, the
+ *  next takes over if nothing arrives in time, and so on). Pure. */
+export function drawOrder(list) {
+    return list.slice().sort((a, b) => a.joined - b.joined || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(x => x.id);
+}
+
+// ── 🂡 CASINO HOLD'EM (each player against the dealer — no coins between players): an ANTE; her two cards + the flop →
+//    CALL (2 × the ante) or FOLD (the ante is gone); the turn + the river; the dealer turns her two. The dealer QUALIFIES
+//    with a pair of 4s or better; if not, the ante is paid by the table below and the call pushes; if she does and Lulu's
+//    best five beat hers, the ante is paid by the table and the call 1 : 1; a tie pushes both; else both are lost.
+//    A real 52-card deck, shuffled from the crypto RNG for every hand. ──
+export const HOLDEM_PAY = { royal: 100, sflush: 20, quads: 10, full: 3, flush: 2, other: 1 };
+/** A shuffled deck of 52 { r: 2…14, s: 0…3 } (crypto). */
+export function deck(r = rand01) {
+    const d = [];
+    for (let s = 0; s < 4; s++) for (let k = 2; k <= 14; k++) d.push({ r: k, s });
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+}
+/** A five-card hand's score: a number — bigger is better (category × 15^5 + kickers). */
+function score5(c) {
+    const rs = c.map(x => x.r).sort((a, b) => b - a), flush = c.every(x => x.s === c[0].s);
+    const cnt = {}; for (const r of rs) cnt[r] = (cnt[r] || 0) + 1;
+    const groups = Object.entries(cnt).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    const uniq = [...new Set(rs)];
+    let straight = 0;
+    if (uniq.length === 5) { if (rs[0] - rs[4] === 4) straight = rs[0]; else if (rs[0] === 14 && rs[1] === 5) straight = 5; }
+    const K = (cat, ks) => ks.reduce((a, k) => a * 15 + k, cat);
+    if (straight && flush) return K(8, [straight, 0, 0, 0, 0]);
+    if (groups[0][0] === 4) return K(7, [groups[0][1], groups[1][1], 0, 0, 0]);
+    if (groups[0][0] === 3 && groups[1][0] === 2) return K(6, [groups[0][1], groups[1][1], 0, 0, 0]);
+    if (flush) return K(5, rs);
+    if (straight) return K(4, [straight, 0, 0, 0, 0]);
+    if (groups[0][0] === 3) return K(3, [groups[0][1], ...groups.slice(1).map(g => g[1]), 0]);
+    if (groups[0][0] === 2 && groups[1][0] === 2) return K(2, [groups[0][1], groups[1][1], groups[2][1], 0, 0]);
+    if (groups[0][0] === 2) return K(1, [groups[0][1], ...groups.slice(1).map(g => g[1]), 0]);
+    return K(0, rs);
+}
+/** The best five of seven: { score, cat (0 high card … 8 straight flush), royal, best (the 5 cards) }. */
+export function best7(cards) {
+    let best = -1, bc = null;
+    for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) {
+        const five = cards.filter((_, i) => i !== a && i !== b), sc = score5(five);
+        if (sc > best) { best = sc; bc = five; }
+    }
+    const cat = Math.floor(best / 15 ** 5);
+    return { score: best, cat, royal: cat === 8 && bc.some(x => x.r === 14) && bc.some(x => x.r === 13), best: bc };
+}
+export const CAT_NAME = ["High card", "A pair", "Two pair", "Three of a kind", "A straight", "A flush", "A full house", "Four of a kind", "A straight flush"];
+/** The ante's multiple for her hand. */
+export function antePays(h) { return h.royal ? HOLDEM_PAY.royal : h.cat === 8 ? HOLDEM_PAY.sflush : h.cat === 7 ? HOLDEM_PAY.quads : h.cat === 6 ? HOLDEM_PAY.full : h.cat === 5 ? HOLDEM_PAY.flush : HOLDEM_PAY.other; }
+/** Does the dealer qualify (a pair of 4s or better)? */
+export function qualifies(h) { if (h.cat >= 2) return true; if (h.cat === 1) return Math.floor(h.score / 15 ** 4) % 15 >= 4; return false; }
+/** Coins back (incl. the stakes) for a called hand: ante A, call 2A. */
+export function holdemPayout(A, mine, hers) {
+    const P = best7(mine), D = best7(hers);
+    if (!qualifies(D)) return A + A * antePays(P) + 2 * A;
+    if (P.score > D.score) return A + A * antePays(P) + 4 * A;
+    if (P.score === D.score) return 3 * A;
+    return 0;
+}

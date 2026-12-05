@@ -300,6 +300,8 @@ function syncProps() {
     }
     for (const k of Object.keys(S.props)) {
         const p = S.props[k], P = p.c.data.carsPose, w = want[k];
+        // (she's opening its door and stepping in: it stays on the street until she's in the seat — getIn's before())
+        if (p.boarding && (ctx.time || 0) - p.boarding < 3 && T().cars.includes(p.c)) continue;
         // (out of range, moved to another spot, or a town warp cleared the road: built again below)
         if (!w || !T().cars.includes(p.c) || !P || Math.hypot(P.x - w.x, P.z - w.z) > 0.5) drop(k);
     }
@@ -309,7 +311,7 @@ function syncProps() {
 /** ✋ at a parked car of hers: the car she's using stays where it is, she drives off in this one. */
 function getIn(k) {
     const p = S.props[k], F = footF();
-    if (!p || !F || ctx.state !== "footRun" || !T().cars.includes(p.c)) return false;
+    if (!p || !F || p.boarding || ctx.state !== "footRun" || !T().cars.includes(p.c)) return false;
     const cur = sel();
     if (cur !== k) {
         const cr = rec(cur), fc = ownStub();
@@ -322,7 +324,10 @@ function getIn(k) {
     // a borrowed ride she got out of stays a car on the street (it isn't hers to take away)
     if (F.car && F.car.key !== "lulu" && F.car.stub) { F.car.stub.keep = false; F.car = null; }
     const x = p.c.x, z = p.c.z, h = p.c.h;
-    drop(k);
+    // (ci/cardoors: the parked car stays put while its door opens and she steps in; it leaves the street the moment she
+    //  lands in the seat, when her driven car takes its place)
+    p.boarding = ctx.time || 0;
+    const door = p.c.obj;
     setRec(k, { kind: "with" });
     S.swapping = true;
     try { equipSkin(k); } finally { S.swapping = false; }
@@ -330,7 +335,7 @@ function getIn(k) {
     log("getIn", { key: k });
     emit("cars:getin", { key: k });
     if (ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(L.swap), 2.0);
-    ctx.foot.hopInto({ own: true, x, z, h });
+    ctx.foot.hopInto({ own: true, x, z, h }, { door, before: () => { if (S.props[k] === p) drop(k); } });
     return true;
 }
 

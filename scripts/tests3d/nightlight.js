@@ -149,6 +149,11 @@ module.exports = {
           await t.frames(30); await t.shot("shop-glow");
         }
       }
+      if (process.argv.includes("--shots")) {      // (golden hour + blue hour, the same spot: before / after pictures)
+        await quality("low");
+        for (const [h, k] of [[18, "golden"], [20.1, "bluehour"], [4.3, "bluedawn"]]) { await hour(h); await t.frames(20); await t.shot(`avenue-m-${k}`); }
+        await hour(22);
+      }
       // …and she isn't lit like noon: at 10 pm she's darker than at noon (the night is still the night)
       await quality("low"); await hour(12); await t.frames(10);
       const noon = await measure(await footSpec());

@@ -5,6 +5,7 @@
 // COORDINATES. Levels are laid out in the 2D game's lot pixels (480 × 854 canvas, curb line at y = 150) and
 // converted at PXM = 17 px per metre:  X = (x − 240) / 17,  Z = (y − 150) / 17 — the course's LOCAL frame
 // (course.js turns it into the world). 2D heading `rot` (canvas radians) ↔ local heading h:  h = π/2 − rot.
+import { parse } from "../../core/showit.js";
 import * as THREE from "three";
 import { models, registerModels } from "../../models.js";
 
@@ -78,6 +79,7 @@ export function laserTex() {
 
 /** A rounded speech bubble sprite ("YAY ICE CREAM!", "WHO TAUGHT YOU TO DRIVE!?"). */
 export function bubbleSprite(text, { color = "#2b1b2e", bg = "#ffffff", w = 3.2 } = {}) {
+    text = parse(text).text;                                   // (🎬 never a *direction* on screen — core/showit.js)
     const lines = text.split("\n");
     const c = document.createElement("canvas");
     c.width = 512; c.height = 96 + lines.length * 74;

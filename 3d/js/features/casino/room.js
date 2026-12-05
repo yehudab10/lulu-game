@@ -12,6 +12,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines } from "../interiors/fx.js";
 import { NAME, FULL, MACHINES, MACHINE_IDS, CAST, LINES } from "./data.js";
 import { drawSymbol } from "./art.js";
+import { TRACK } from "../../score.js";
 
 const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
 export const DOOR = { x: 0, z: ZFRONT - 0.3 };
@@ -21,6 +22,10 @@ export const BANKS = MACHINE_IDS.map((id, i) => ({ id, x: -5 + i * 5, z: -2.5 })
 /** Dovi's blackjack table (open) + the roped-off corner where the next tables wait under covers. */
 export const BJ_TABLE = { x: -4.2, z: -9.6 };
 export const TABLES = { x0: -1.4, x1: 2.4, z0: -12, z1: -8.2 };
+/** Faigy's poker table — Casino Hold'em (the front-left corner, by the door). */
+export const HE_TABLE = { x: -6.0, z: 5.1 };
+/** Pinny's roulette table (open). */
+export const ROUL_TABLE = { x: 0.4, z: -10.2 };
 /** Shloimy's craps table (open). */
 export const CRAPS_TABLE = { x: 5.0, z: -9.8 };
 const V = { rt: null, build: null, tick: null, dispose: null };
@@ -88,6 +93,15 @@ function bankSign(rt, m, x, z) {
 }
 
 // ── the printed felts (one canvas plane each, lying on the table) ──
+/** A dealing shoe (not a black block): a burgundy box, a gold rim, the deck's red backs at its mouth facing the player, a
+ *  cream finger slot. y = the felt's height. */
+function shoe(K, x, y, z) {
+    K.box(0.22, 0.1, 0.3, "#7B1F2E", x, y + 0.05, z)
+     .box(0.23, 0.02, 0.31, "#E0B23A", x, y + 0.11, z)
+     .box(0.18, 0.07, 0.012, "#C62828", x, y + 0.055, z + 0.152)
+     .box(0.18, 0.012, 0.012, "#FFF8E1", x, y + 0.095, z + 0.153)
+     .box(0.08, 0.018, 0.05, "#FFF8E1", x, y + 0.03, z + 0.17);
+}
 function felt(rt, x, y, z, w, d, draw) {
     const p = canvasPlane(rt.set, w, d, draw, { px: 1024 });
     p.mesh.rotation.x = -Math.PI / 2; p.mesh.position.set(x, y, z); p.mesh.material = rt.own(new THREE.MeshStandardMaterial({ map: p.mesh.material.map, roughness: 0.95 }));
@@ -99,10 +113,23 @@ function drawBJFelt(g, w, h) {
     g.strokeStyle = "#E0B23A"; g.lineWidth = 6;
     g.beginPath(); g.ellipse(w / 2, -h * 0.55, w * 0.62, h * 1.25, 0, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
     g.fillStyle = "#FFE082"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "800 44px Fredoka, Arial, sans-serif"; g.fillText("BLACKJACK PAYS 3 TO 2", w / 2, h * 0.52);
-    g.font = "600 30px Fredoka, Arial, sans-serif"; g.fillText("DEALER STANDS ON 17 · INSURANCE: NOT A THING", w / 2, h * 0.62);
+    // (the cards land in the middle — the dealer's high, hers low; the print keeps to the sides, never under a card)
+    g.font = "800 34px Fredoka, Arial, sans-serif"; g.fillText("BLACKJACK", w * 0.14, h * 0.8); g.fillText("PAYS 3 TO 2", w * 0.14, h * 0.9);
+    g.font = "600 22px Fredoka, Arial, sans-serif"; g.fillText("DEALER STANDS ON 17", w * 0.8, h * 0.6); g.fillText("INSURANCE: NOT A THING", w * 0.8, h * 0.67);
     g.strokeStyle = "#FFE082"; g.lineWidth = 4;
     for (const x of [0.32, 0.5, 0.68]) { g.beginPath(); g.ellipse(w * x, h * 0.84, 46, 30, 0, 0, 7); g.stroke(); }
+}
+function drawHEFelt(g, w, h) {
+    // (the dealer's cards land in the top middle, hers in the bottom middle, her chips bottom right — the print keeps to the
+    //  corners so nothing is ever printed under a card)
+    g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
+    g.textBaseline = "middle"; g.strokeStyle = "#FFE082"; g.lineWidth = 4;
+    for (let i = 0; i < 5; i++) g.strokeRect(w * 0.18 + i * w * 0.135, h * 0.38, w * 0.11, h * 0.26);       // (the board's five)
+    g.fillStyle = "#FFE082"; g.textAlign = "left";
+    g.font = "800 40px Fredoka, Arial, sans-serif"; g.fillText("CASINO", w * 0.04, h * 0.09); g.fillText("HOLD'EM", w * 0.04, h * 0.18);
+    g.font = "600 22px Fredoka, Arial, sans-serif"; g.fillText("DEALER QUALIFIES", w * 0.04, h * 0.84); g.fillText("WITH 4s OR BETTER", w * 0.04, h * 0.9);
+    g.textAlign = "right"; g.font = "700 21px Fredoka, Arial, sans-serif";      // (between the dealer's cards and the shoe)
+    ["ANTE PAYS", "ROYAL 100", "STR. FLUSH 20", "FOUR 10", "FULL HOUSE 3", "FLUSH 2 · ELSE 1"].forEach((t, i) => g.fillText(t, w * 0.86, h * (0.05 + i * 0.058)));
 }
 function drawCrapsFelt(g, w, h) {
     g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
@@ -165,15 +192,24 @@ function build(rt) {
     // the table area at the back: Dovi's BLACKJACK table is open (felt, a chip rack, his stool behind it); the others stay
     // under covers behind a velvet rope — they open one by one (roulette, craps)
     const T = TABLES, BJT = BJ_TABLE;
-    rt.data.bjTable = BJ_TABLE; rt.data.crTable = CRAPS_TABLE;
+    rt.data.bjTable = BJ_TABLE; rt.data.crTable = CRAPS_TABLE; rt.data.rlTable = ROUL_TABLE; rt.data.heTable = HE_TABLE;
+    // Faigy's POKER table (Casino Hold'em): a long table, the felt with the ante paytable, the dealer behind it
+    { const P = HE_TABLE;
+      K.box(2.4, 0.85, 1.3, "#3E2723", P.x, 0.42, P.z).box(2.3, 0.04, 1.2, "#1B5E20", P.x, 0.87, P.z);
+      shoe(K, P.x + 1.0, 0.89, P.z - 0.35);
+      col("holdem", P.x - 1.25, P.x + 1.25, P.z - 0.7, P.z + 0.7);
+      felt(rt, P.x, 0.893, P.z, 2.3, 1.2, drawHEFelt);
+      rt.person("dealer2", CAST.dealer2.key, { x: P.x, z: P.z - 1.0, ry: 0 }, { name: CAST.dealer2.name, colors: CAST.dealer2.colors }); }
     K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
     K.box(1.0, 0.05, 0.16, "#4E342E", BJT.x, 0.93, BJT.z - 0.5);                  // (the chip tray, low and at the dealer's edge)
-    K.box(0.22, 0.12, 0.3, "#263238", BJT.x + 0.85, 0.97, BJT.z - 0.35);             // (the shoe)
+    shoe(K, BJT.x + 0.85, 0.91, BJT.z - 0.35);                                        // (the shoe)
     felt(rt, BJT.x, 0.912, BJT.z, 2.1, 1.1, drawBJFelt);
     for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
     col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);
-    // the roulette table, still under its cover behind the rope
-    K.box(2.0, 0.85, 1.2, "#3E2723", 0.5, 0.42, -10.4).box(1.9, 0.06, 1.1, "#1B5E20", 0.5, 0.88, -10.4).box(1.8, 0.1, 1.0, "#9E9E9E", 0.5, 0.96, -10.4);
+    // Pinny's ROULETTE table (open): a long table — the wheel at its left end, the betting layout (roulette.js) on the felt
+    const RT = ROUL_TABLE;
+    K.box(2.8, 0.85, 1.25, "#3E2723", RT.x, 0.42, RT.z).box(2.7, 0.04, 1.15, "#1B5E20", RT.x, 0.87, RT.z);
+    col("roulette", RT.x - 1.45, RT.x + 1.45, RT.z - 0.7, RT.z + 0.7);
     // Shloimy's CRAPS table (open): a long tub with a rail, the felt, the stickman behind it
     const CT = CRAPS_TABLE;
     K.box(3.0, 0.8, 1.5, "#3E2723", CT.x, 0.4, CT.z).box(2.8, 0.05, 1.3, "#1B5E20", CT.x, 0.83, CT.z);
@@ -182,11 +218,7 @@ function build(rt) {
     felt(rt, CT.x, 0.857, CT.z, 2.8, 1.3, drawCrapsFelt);
     col("craps", CT.x - 1.55, CT.x + 1.55, CT.z - 0.8, CT.z + 0.8);
     rt.person("stick", CAST.stick.key, { x: CT.x, z: CT.z - 1.15, ry: 0 }, { name: CAST.stick.name, colors: CAST.stick.colors });
-    for (let x = T.x0; x <= T.x1 + 0.01; x += 1.8) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });
-    for (const xx of [T.x0, T.x1]) for (let z = T.z1 + 0.3; z >= ZBACK + 0.3; z -= 1.6) K.box(0.08, 0.9, 0.08, "#E0B23A", xx, 0.45, z, { metal: 0.7, rough: 0.3 });
-    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", (T.x0 + T.x1) / 2, 0.82, T.z1 + 0.3);
-    for (const xx of [T.x0, T.x1]) K.box(0.07, 0.07, T.z1 + 0.3 - ZBACK, "#B71C1C", xx, 0.82, (T.z1 + 0.3 + ZBACK) / 2);
-    col("rope", T.x0 - 0.2, T.x1 + 0.2, T.z1 + 0.15, T.z1 + 0.45); col("tables", T.x0 - 0.2, T.x1 + 0.2, ZBACK, T.z1 + 0.3);
+    void T;
     const ts = canvasPlane(rt.set, 7.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
     ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);
     rt.person("dealer", CAST.dealer.key, { x: BJT.x, z: BJT.z - 1.0, ry: 0 }, { name: CAST.dealer.name, colors: CAST.dealer.colors });
@@ -211,7 +243,7 @@ function build(rt) {
 
 export const CASINO_DEF = defineInterior({
     id: "casino", name: FULL, short: "the casino", emoji: "🎰", title: `🎰 ${NAME.toUpperCase()}`, model: "casino_roomkit",
-    tagline: "", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.15,
+    tagline: "", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.15, music: TRACK.bowling,      // (the lounge twist: until the casino has a track of its own)
     cam: { dist: 7.0, height: 4.2, lookY: 0.9, clampX: 3 }, walkSpeed: 3.6,
     build: r => build(r),
     tick: (r, dt) => { if (V.tick) V.tick(r, dt); },

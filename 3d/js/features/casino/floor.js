@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { roomClock } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
-import { BANKS } from "./room.js";
+import { BANKS, BJ_TABLE, ROUL_TABLE, CRAPS_TABLE, HE_TABLE } from "./room.js";
 
 const F = { lamps: null, cab: [], flash: [], step: -1, regs: [], waitress: null, path: [], len: 0 };
 const C_ON = new THREE.Color("#FFF3C4"), C_OFF = new THREE.Color("#6A5A3A"), C_WIN = new THREE.Color("#FF4F9A"), C_WIN2 = new THREE.Color("#FFD54F"), M = new THREE.Matrix4();
@@ -15,6 +15,7 @@ const REGULARS = [
     { id: "reg1", key: "npcWoman", name: "Bracha", colors: { Top: "#AD1457", Bottom: "#263238", Hair: "#9E9E9E" } },
     { id: "reg2", key: "npcMan", name: "Yankel", colors: { Top: "#F9A825", Bottom: "#3E2723" } },
 ];
+const TABLES_AT = [BJ_TABLE, ROUL_TABLE, CRAPS_TABLE, HE_TABLE].map(T => [T.x, T.z]);
 const WIN = ["Yes!", "Ha!", "Again!", "I knew it!"], LOSE = ["Oy.", "Nu.", "Again…", "Feh."];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -32,7 +33,7 @@ export function floorBuild(rt) {
         F.regs.push({ q, cab: F.cab.indexOf(cab), pull: 0 });
     });
     // Malky with the soft-drinks tray: a loop round the floor (between the door, the banks and the tables)
-    F.path = [[-6.4, 3.4], [8.4, 3.4], [8.4, -6.4], [-6.4, -6.4]].map(([x, z]) => new THREE.Vector2(x, z));      // (the front aisle, down the right, the back aisle — and back the same way)
+    F.path = [[-4.2, 3.4], [8.4, 3.4], [8.4, -6.4], [-6.4, -6.4]].map(([x, z]) => new THREE.Vector2(x, z));      // (the front aisle, down the right, the back aisle — and back the same way)
     F.len = 0; for (let i = 0; i < F.path.length - 1; i++) F.len += F.path[i].distanceTo(F.path[i + 1]);
     F.waitress = rt.person("malky", "npcWoman", { x: F.path[0].x, z: F.path[0].y, ry: 0 }, { name: "Malky", colors: { Top: "#FFFFFF", Bottom: "#1A237E", Hair: "#5D4037" }, pose: { walk: true }, faceLulu: false, r: 0.3 });
     rt.hot({ id: "malky", x: 0, z: 0, r: 1.2, who: "malky", track: true, label: () => "🥤 A seltzer", action: r => { r.bubble(pick(["Seltzer, on the house. Everything else, not.", "Diet or regular? We only have regular. It's seltzer."]), F.waitress.p.obj, 2.6); tone(900, 0.05, "triangle", 0.04); } });
@@ -81,6 +82,23 @@ export function floorTick(rt, dt) {
             const d = Math.hypot(rt.lulu.obj.position.x - F.cab[R.cab].x, rt.lulu.obj.position.z - F.cab[R.cab].z);
             if (d < 9) for (let i = 0; i < 3; i++) tone(988 + i * 120, 0.06, "triangle", 0.03 * (1 - d / 10), 0, i * 0.08);
         } else if (Math.random() < 0.18) rt.bubble(pick(LOSE), R.q.p.obj, 1.4);
+    });
+    // chips clicking at the tables when she's near one (not while she plays: the game has its own sounds), and now and then a
+    // distant jackpot bell somewhere on the floor — a far cabinet's lamp flashes with it
+    rt.moment("chips", 2.5, 5, dt, () => {
+        if (rt.mode || rt.disposed) return;
+        const p = rt.lulu.obj.position, d = Math.min(...TABLES_AT.map(([x, z]) => Math.hypot(p.x - x, p.z - z)));
+        if (d > 7) return;
+        const v = 0.022 * (1 - d / 8), n = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) tone(2400 + Math.random() * 900, 0.018, "square", v, 0, i * (0.05 + Math.random() * 0.05));
+    });
+    rt.moment("farBell", 60, 120, dt, () => {
+        if (rt.disposed) return;
+        const i = Math.floor(Math.random() * F.cab.length), c = F.cab[i];      // (the room's dice: the same cabinet on every screen)
+        F.flash[i] = 3;
+        const p = rt.lulu.obj.position, d = Math.hypot(p.x - c.x, p.z - c.z);
+        if (d < 5) return;                                                       // (a far bell only; a near one would be a regular's)
+        if (!rt.mode) for (let i = 0; i < 8; i++) tone(1568, 0.05, "square", 0.012, 0, i * 0.13);
     });
     for (const R of F.regs) if (R.pull > 0) { R.pull -= dt; R.q.p.obj.rotation.x = R.pull > 0 ? -0.12 * Math.sin((0.35 - R.pull) / 0.35 * Math.PI) : 0; }
     // Malky walks her loop

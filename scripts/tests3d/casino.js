@@ -75,6 +75,10 @@ module.exports = {
     await t.frames(20);
     t.check("one shared room (together/rooms.js SHARED.casino)", await t.L(`import("./js/features/together/rooms.js").then(m => typeof m.SHARED.casino === "function")`));
     await t.shot("floor");
+    // the casino's money shot: the whole floor from the door, on a phone held sideways and upright
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12); await t.shot("floor-door-phone");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(12); await t.shot("floor-door-up");
+    await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
     // (the floor is alive: the cabinets' lamps, three regulars at the machines, Malky walking the aisles)
     const m0 = await g(`(() => { const F = ${D}.floor.F; return { lamps: F.lamps ? F.lamps.count : 0, regs: F.regs.length, x: F.waitress.p.obj.position.x, z: F.waitress.p.obj.position.z }; })()`);
     await t.frames(60);
@@ -126,6 +130,12 @@ module.exports = {
     await t.shot("slots-phone");
     const fit = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
     t.check(`the slot strip is slim and at the bottom on a phone held sideways (844 × 390: ${fit.top}…${fit.bottom})`, fit.top >= 300 && fit.bottom <= 390 && fit.w <= 844, JSON.stringify(fit));
+    // (the same at 390 × 844 — a phone held upright)
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await t.frames(10);
+    await t.shot("slots-up");
+    const fitU = await t.L(`(() => { const r = document.querySelector("#screenCard").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width) }; })()`);
+    t.check(`upright (390 × 844): the strip sits at the bottom and fits (${fitU.top}…${fitU.bottom}, ${fitU.w} wide)`, fitU.top >= 600 && fitU.bottom <= 844 && fitU.w <= 390, JSON.stringify(fitU));
     await t.page.setViewportSize({ width: 1280, height: 720 });
     // ── reload mid-spin: the outcome stands ──
     await t.L(`import("./js/core/save.js").then(m => { m.wallet.add(500 - m.wallet.coins); m.flushShared(); })`);      // (500)

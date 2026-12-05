@@ -41,7 +41,7 @@ async function survey(t) {
     await W.moved(t);
     await t.frames(10);         // (the trip bar's next-place sum is cached for 0.25 s of game time)
     const r = await t.L(`(() => { const C = __lulu3d.ctx, q = s => { const e = document.querySelector(s); return e && !e.closest(".hidden") ? e.textContent.trim() : ""; };
-      return { s: ${s}, state: C.state, town: !!(C.town && C.town.active), trip: q("#tripLabel"), chip: q(".exits-chip") }; })()`);
+      return { s: ${s}, state: C.state, town: !!(C.town && C.town.active), trip: q("#tripLabel"), chip: q("#tripLabel") /* (ci/exitsign: the road sign IS the chip now) */ }; })()`);
     seen.push(r);
     // a picture coming up to each exit (a phone held upright): the boards, the decel lane, the gore
     const lapM = ((s % 16000) + 16000) % 16000;
@@ -99,7 +99,7 @@ async function survey(t) {
   for (const r of seen) {
     if (r.state !== "playing" || r.town) continue;
     const nx = nextAfter(r.s + 59);
-    const m = /in (\d+\.\d) mi/.exec(r.trip || "");
+    const m = /(\d+\.\d) mi/.exec(r.trip || "");
     if (nx && m && nx.s - r.s < 2 * MI) {
       const real = (nx.s - r.s) / MI;
       if (Math.abs(real - +m[1]) > 0.15) tb.push(`@${r.s} trip "${r.trip}" vs ${nx.name} ${real.toFixed(2)} mi`);

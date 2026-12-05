@@ -2,6 +2,7 @@
 // particles, floating speech bubbles (world-space sprites), canvas-painted
 // signs/screens, and a tiny WebAudio synth for the 2D game's blips and the
 // jukebox's klezmer loop.
+import { stage } from "../../core/showit.js";
 import * as THREE from "three";
 import { save3d } from "../../core/save.js";
 import { ctx as game } from "../../core/ctx.js";
@@ -125,14 +126,28 @@ export function roundRect(g, x, y, w, h, r) {
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
+/** Two little drawn quavers (a sung line's bubble, core/showit.js) at x, y on a bubble canvas. */
+function drawNotes(g, x, y) {
+    g.save(); g.fillStyle = "#8E5CC2"; g.strokeStyle = "#2b1b2e"; g.lineWidth = 2.5;
+    for (const [dx, dy, s] of [[-34, 10, 1], [0, 0, 0.85]]) {
+        g.beginPath(); g.ellipse(x + dx, y + dy + 26 * s, 9 * s, 6.5 * s, -0.35, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillRect(x + dx + 6 * s, y + dy - 4, 4 * s, 30 * s); g.strokeRect(x + dx + 6 * s, y + dy - 4, 4 * s, 30 * s);
+    }
+    g.restore();
+}
 // ── speech bubbles (sprites that float above someone's head) ─────────────
 export class Bubbles {
     constructor(set) { this.set = set; this.list = []; }
     /** say(text, anchorObj | Vector3, secs, {color, bg, yOff}) */
     say(text, at, secs = 2.6, { color = "#2b1b2e", bg = "#ffffff", yOff = 2.1, size = 1, cap = false, hideOff = false } = {}) {
+        // 🎬 its *stage directions* are played on the speaker (a gesture, a sound + a drawn burst), never written —
+        // a whisper is a smaller italic bubble with a dashed edge, a yell a bigger one, a song gets notes (core/showit.js)
+        const raw = String(text), st = stage(raw, at);
+        text = st.text;
         // one bubble per anchor
         for (const b of this.list) if (b.at === at) b.t = Math.min(b.t, 0.15);
-        const W = 640, fs = 44, font = `700 ${fs}px Fredoka, Arial, sans-serif`;
+        const W = 640, fs = st.manner === "whisper" ? 38 : st.manner === "yell" ? 52 : 44;
+        const font = `${st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? "800" : "700"} ${fs}px Fredoka, Arial, sans-serif`;
         const c = document.createElement("canvas");
         c.width = W;
         const g = c.getContext("2d");
@@ -153,7 +168,9 @@ export class Bubbles {
         g.fillStyle = "rgba(0,0,0,0.18)"; roundRect(g, x0 + 4, 8, tw, H - 4, 30); g.fill();
         g.fillStyle = bg; roundRect(g, x0, 2, tw, H - 6, 30); g.fill();
         g.beginPath(); g.moveTo(W / 2 - 18, H - 6); g.lineTo(W / 2 + 4, H + 22); g.lineTo(W / 2 + 18, H - 6); g.closePath(); g.fill();
-        drawLines(g, text, W / 2, (H - 4) / 2 + 2, fs, color, { maxW: tw - 30 });
+        if (st.manner === "whisper") { g.save(); g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeStyle = "rgba(43,27,46,.45)"; roundRect(g, x0 + 7, 9, tw - 14, H - 20, 24); g.stroke(); g.restore(); }
+        drawLines(g, text, W / 2, (H - 4) / 2 + 2, fs, color, { maxW: tw - 30, weight: st.manner === "whisper" ? "italic 600" : st.manner === "yell" ? 800 : 700 });
+        if (st.manner === "sing") drawNotes(g, x0 + tw - 10, 26);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false });
@@ -162,7 +179,7 @@ export class Bubbles {
         sp.scale.set(sw, sw * c.height / W, 1);
         sp.renderOrder = 10;
         this.set.add(sp);
-        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: String(text).slice(0, 80) };
+        const b = { sp, mat, tex, at, t: secs, yOff, life: secs, w: sw, h: sw * c.height / W, fill: tw / W, cap, hideOff, text: raw.slice(0, 80), shown: String(text).slice(0, 80) };
         this.list.push(b);
         const p = at.isVector3 ? at : at.position;
         sp.position.set(p.x, p.y + yOff, p.z);
