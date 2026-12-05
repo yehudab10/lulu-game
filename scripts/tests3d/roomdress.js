@@ -82,7 +82,7 @@ module.exports = {
       for (const room of ROOMS) {
         await quality(q);
         // (the one-joke shop room: dressed as a real shop row first — features/storefronts)
-        if (room === "storefront") await t.L(`Promise.all([import("./js/features/storefronts/room.js"), import("./js/features/storefronts/data.js")]).then(([R, Dt]) => { const S = Dt.SHOPS; const id = Object.keys(S).find(k => S[k] && S[k].pal && S[k].act) || Object.keys(S)[0]; R.dress(id, S[id]); return id; })`);
+        if (room === "storefront") await t.L(`Promise.all([import("./js/features/storefronts/room.js"), import("./js/features/storefronts/data.js")]).then(([R, Dt]) => { const S = Dt.SHOPS; const id = (${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} && S[${JSON.stringify(process.env.ROOMDRESS_SHOP || "")}]) ? ${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} : Object.keys(S).find(k => S[k] && S[k].pal && S[k].act) || Object.keys(S)[0]; R.dress(id, S[id]); return id; })`);
         await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
         if (!await inRoom(room)) continue;
         await t.frames(40);

@@ -40,5 +40,37 @@
 - Still there (other fleets' models, not faded — no distinct material to flag): dark wooden porch / pergola frames beside
   the sidewalk in Midwood (E 8th St ≈ along 204, Avenue L ≈ along −180) at 4–5 m from the lens.
 
-## Left
-- (filled in as the steps land)
+## Step 4 — the far end, the rest areas, the walk
+- The pale band at a town street's end was the far hills (step 2, `features/horizon`).
+- Rest areas' lot cars: the towns' code-built near build (`carshape.js › nearTemplate`, merged with the lot like before,
+  4 shapes by where they stand; the two old glb near builds no longer download for a rest area). The previous agent's
+  `town_*_near` glbs are now unused by the game (kept in `3d/assets` for the airport fleet's owner to decide).
+
+## Left (walked both towns once more at 844×390, MEDIUM + LOW — what still reads as a placeholder)
+1. LOW: a kerb car right by the lens is the FAR build (hexagon wheels, flat) — LOW never draws the near build (budget
+   rule "LOW unchanged or cheaper"). Drawing the nearest ≤ 8 within 10 m on LOW would cost +1 draw, ≤ 5.6k tris.
+2. LOW: highway traffic is still the old fleet (sedan / van / truck boxes). The kerb's sedan + minivan near builds could
+   stand in (one instanced draw) like LOW's town minivans now do; no truck shape yet.
+3. Midwood, Avenue J by Brooklyn College: a tall plain red-brick box beside the sidewalk + a big flat empty lawn behind the
+   fence (no paths / trees / benches) — reads unfinished.
+4. Dark wooden porch / pergola frames beside Midwood sidewalks (E 8th St ≈ along 204, Avenue L ≈ along −180) fill a
+   corner at 4–5 m from the lens — other fleets' models, no distinct material to fade.
+5. Rest area on foot by the building: a dark-grey low wall at the lens fills the lower-left quarter (camera clip vs. the
+   lot's building row).
+6. Coins on town streets: flat gold pucks, big at foot level (the previous agent's #11).
+7. JFK's landside lot cars are the old far build `town_*_lod` up close (airport — the owner's other account; the change
+   would be: draw `carshape.js` near builds within 20 m like `town/nearcars.js`).
+8. (coordinator, not done) The HIGHWAY chase camera sits inside a tree's canopy for ~100 frames at lap metre s≈4428 —
+   one flat dark-green screen (red-test agent's smoke-shots/flat-drive_the_lap-f7428.png; `qa7` checks the same for
+   Midwood on foot). The town's leaf near-lens fade (SEE_NEAR × leaf) is only for flagged town trees; the highway's leaf
+   look is `merge.js` (`seeThrough(m, { all: true })` → vSee 1, the plain near ring 1.3–2.6 m). Fix: give the highway leaf
+   look the wider ring too (vSee 3, or a `wide` option), and/or move trees whose canopy the chase path crosses back from
+   the road edge; then scan the lap + both towns for "one flat colour" frames with a script.
+9. (coordinator, not done) HERO kerb cars: next to Lulu the near build's 8-sided wheels + flat hubs and its body facets
+   still read low-poly beside facades' new buildings (3d/docs/qa/facades-after-homestreet-noon-2026-12-05.png,
+   facades-after-avem-foot-golden-2026-12-05.png). Wanted: for the ~6 nearest (≤ 12 m) 14–16-sided wheels + a hubcap
+   ring + dark tyre, smoother body, a slightly stronger window sky gradient. In `carshape.js` the wheel side count is
+   `N8 = 8` in `nearSoup` and the topology must stay the same for all four shapes — a second geometry (hero, wheels at 16)
+   as a second InstancedMesh capped at 6 (+1 draw, ≈ +6 × 250 tris) is the simplest; measure the town lines first.
+10. Still red on main, not from this work: `sweepcamera` "lakewood house … facing bubbe" (camera in a room wall),
+   `whatsnew` (door-plaques note 159 chars + "newest first").
