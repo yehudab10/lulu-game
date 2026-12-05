@@ -822,7 +822,8 @@ export const crowdTalkSpot = {
         if (!p) return;
         p.lookAt = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }; p.lookAtT = 3; p.chatT = 3;
         // 🎥 a two-shot for the chat (core/talkcam.js) — the figure is instanced: a live spot where they stand
-        if (ctx.talkcam) ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62 }, 2.9);
+        if (ctx.talkcam) ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62,
+            face: (x, z) => { p.lookAt = { x, z }; p.lookAtT = Math.max(p.lookAtT || 0, 0.5); } }, 2.9);
         if (p.lemonade) {
             if (wallet.spend(1)) { sayAt(p, "THANK you!! It's for TZEDAKAH! 🍋", 2.4); H.toast("🍋 Lemonade! (tzedakah, −1 💰)", "gold"); emit("stat", { id: "homesLemonade", n: 1 }); }
             else sayAt(p, "...you can pay me LATER. My Abba says that's a LOAN.", 2.4);

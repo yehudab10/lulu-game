@@ -43,6 +43,7 @@ export const TALK = {
     grace: 0.55,                           // s a closed box waits for the next line before the shot lets go
     face: 0.3,                             // s the pair takes to turn to each other
     cheat: 0.38,                           // rad each turns from the other toward the lens (both faces 3/4)
+    cheatSpot: 0.44,                       // …a crowd figure a little more (its face reads small on the street)
     near: 4.6, nearRoom: 6.0,              // m: the person spoken to stands this close to her (else no two-shot)
     // the shot: a MEDIUM shot — waist up, the hair's top (TALK.hair over the head's centre) clear — inside the free
     // picture (under topPx of chips, above the box / botPx of prompt) with `margin` all round; the lens from r[0] back to
@@ -456,6 +457,8 @@ function run(env, camera, dt) {
         turn(env.lulu, toB + clamp(wrapAngle(camA - toB), -TALK.cheat, TALK.cheat), fw);
         const PQ = S.partner, pose = PQ && PQ.pose;
         if (!(pose && (pose.sit || pose.lie))) turn(objOf(PQ), toA + clamp(wrapAngle(camB - toA), -TALK.cheat, TALK.cheat), fw);
+        // (an instanced crowd figure: it turns itself — its spot's face(x, z) — toward the same cheated heading)
+        if (PQ && PQ.spot && PQ.face && want) { const y = toA + clamp(wrapAngle(camB - toA), -TALK.cheat - TALK.cheatSpot, TALK.cheat + TALK.cheatSpot); try { PQ.face(B.x + Math.sin(y) * 2, B.z + Math.cos(y) * 2); } catch (e) { /* gone */ } }
     }
     return S.w;
 }
