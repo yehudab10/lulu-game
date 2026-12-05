@@ -944,10 +944,7 @@ export class World {
                 sec.push(cg.clone().applyMatrix4(puff.matrixWorld));
             }
         }
-        // (LOW — ci/roomperf: the whole ring in ONE mesh, 1 draw instead of ~9: on a weak phone a draw costs more than the
-        //  few thousand triangles of the clouds out of view; the tier is known here — app.js applies it before the World)
-        const one = !!(ctx.gfx && ctx.gfx.tier === "low");
-        for (const list of one ? [perCloud.flat()] : perCloud) {
+        for (const list of perCloud) {
             const m = new THREE.Mesh(mergeGeometries(list, false), cm);
             for (const g of list) g.dispose();
             m.name = "worldClouds";
