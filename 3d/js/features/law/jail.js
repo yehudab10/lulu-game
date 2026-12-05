@@ -710,7 +710,7 @@ function animate(dt) {
         j.placard.position.copy(_v);
         j.placard.rotation.y = me.obj.rotation.y;
     } else if (pose.who === "bunk") {
-        me.obj.position.set(1.15, 1.3, -1.55); me.obj.rotation.set(0, 0.2, 0);
+        me.obj.position.set(1.0, 0.18, -1.55); me.obj.rotation.set(0, -0.45, 0);      // (ci/artpass2: on the LOWER bunk's edge — on the top one her head met the ceiling)
         me.update(dt, { sit: true, talk: Math.sin(t * 0.7) > 0.85 });
     } else if (pose.who === "pick") {
         me.obj.position.set(0.32, 0, -0.42); me.obj.rotation.set(0, 0, 0);
