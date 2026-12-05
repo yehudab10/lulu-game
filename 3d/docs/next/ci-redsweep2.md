@@ -3,7 +3,7 @@
 ## Left (≤ 10 lines) — STOPPED 15:25 UTC (coordinator narrowed the list; allowance low)
 - earnrate / roadevents "car sits still": NOT reproduced (earnrate 5/5 green + roadevents green on main of 14:20; once stuck locally at d 1.07, speed 0.2, a van 2 m ahead). Diagnostic fixed (activeChunks() → Array.from); the next CI red prints colliders ≤ 5 m + heading. Likely GAME (intermittent, load dependent).
 - places "back out of the court": forced Shloime's bench talk open (busy + dialog) and room.leave() still walks her out (2/2) — no GAME hold found; test prints the room state if held again.
-- yeshiva "room is light" 110,664 / yeshiva2 purim 111,094 tris (> 110k): REPRODUCES locally; already there at 871192f2 (before homedress's skirts c31068c8); introduced between 83003b36 and 871192f2 — bisect started, not finished. Nobody trimmed it.
+- yeshiva "room is light" 110,664 / yeshiva2 purim 111,094 tris (> 110k): REPRODUCES locally; the bisect (stopped) read 110,662–110,664 already at 36fa3632 (10:29 UTC) and at 871192f2 — i.e. it is older than the skirts / artpass landings; 83003b36 (the last known-green main) was never measured. Not trimmed; whoever owns yeshiva art should measure 83003b36 first.
 - partners court clock, uisound sound-back, arrestparty, moves banked, earnshared: all GREEN locally (arrestparty, earnshared, moves, partners, uisound) — not reproduced, CI-only.
 - earncalm, partyworld, playershopsworld (NAV logging), accountsfriends (CI-only, server untouched): not reproduced.
 
