@@ -22,6 +22,7 @@ import { input, glyph, rumble } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { ease } from "./path.js";
+import { facadeModel } from "../town/facade.js";
 
 export const saved = store("world", { visits: {}, photoTip: false });
 
@@ -88,6 +89,7 @@ on("chunk:build", ({ chunk, world, s0, s1 }) => {
                     o.rotation.y = spot.rot;
                     chunk.add(o);
                     o.updateMatrixWorld(true);
+                    facadeModel(o, { key: place.model });        // (🏠 ci/facades: Gas 'n' Go's mart walls, roof, windows)
                     spot.obj = o;
                     for (const n of findNodes(o, "Anchor_")) spot.anchors[n.name.replace(/^Anchor_/, "").replace(/\d+$/, "")] = n.getWorldPosition(new THREE.Vector3());
                     if (place.built) try { place.built(spot, chunk); } catch (e) { console.error("[world place]", e); }

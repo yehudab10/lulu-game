@@ -19,7 +19,7 @@ const BUDGET = { calls: 130, tris: 200000 };
 const VIEWS = {
   kitchen: { door: [-4.3, 1.5, Math.PI * 0.85], side: [-5.0, 0.8, -Math.PI * 0.62] },
   living: { door: [1.4, 1.9, Math.PI], side: [0.9, 0.6, Math.PI * 0.62] },
-  room: { door: [4.2, 1.2, -Math.PI * 0.82], side: [6.6, 0.8, -Math.PI * 0.6] },
+  room: { door: [3.9, 0.7, Math.PI * 0.78], side: [7.8, -0.4, -Math.PI * 0.62] },
 };
 
 module.exports = {
@@ -93,7 +93,7 @@ module.exports = {
     await quality("medium");
     await size(844, 390);
     for (const room of Object.keys(VIEWS)) {
-      for (const view of ["door", "side"]) {
+      for (const view of Object.keys(VIEWS[room])) {
         await pose(...VIEWS[room][view]);
         await t.frames(14);
         const p = await perf();

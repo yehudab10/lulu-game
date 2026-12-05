@@ -447,6 +447,18 @@ export function dressHouse(rt, B) {
       D.box(0.05, 0.022, 0.03, "#FDD835", x + 0.47, y + 0.012, z + 0.18, { ry: 0.7 });                  // one escaped
       D.box(0.2, 0.02, 0.27, "#FFFFFF", x - 0.28, y + 0.01, z - 0.02, { ry: -0.2 }); D.box(0.2, 0.012, 0.27, "#1565C0", x - 0.28, y + 0.022, z - 0.02, { ry: -0.25 });   // a magazine
     }
+    // the paper on the coffee table, open at the listings (Ima circled a few — "for fun")
+    { const [x, y, z] = B.coffee;
+      const paper = D.paint("listings", 300, 210, (g, w, h) => {
+          g.fillStyle = "#F4F1EA"; g.fillRect(0, 0, w, h);
+          text(g, "THE MIDWOOD TIMES", w / 2, 18, 20, "#212121", { maxW: w - 20 });
+          g.fillStyle = "#212121"; g.fillRect(10, 32, w - 20, 2);
+          text(g, "HOMES FOR SALE", 14, 50, 14, "#B71C1C", { align: "left" });
+          for (let c = 0; c < 3; c++) for (let r = 0; r < 6; r++) { g.fillStyle = "#9E9E9E"; g.fillRect(14 + c * 96, 66 + r * 22, 80, 4); g.fillRect(14 + c * 96, 74 + r * 22, 60, 3); }
+          g.strokeStyle = "#E53935"; g.lineWidth = 4;
+          for (const [cx, cy] of [[54, 76], [150, 120], [246, 98], [54, 164]]) { g.beginPath(); g.ellipse(cx, cy, 46, 14, -0.05, 0, 7); g.stroke(); }
+      });
+      D.decal(paper, 0.42, 0.3, x - 0.05, y + 0.032, z + 0.08, { rx: -Math.PI / 2, rz: 0.25 }); }
     if (B.dinaSeat) { const s = B.dinaSeat; D.cyl(0.27, 0.3, "#FF8A65", s.x, 0.15, s.z, { seg: 16 }); D.cyl(0.24, 0.04, "#FFAB91", s.x, 0.31, s.z, { seg: 16 }); }
     D.pool(B.lamp[0] + 0.1, B.lamp[1] + 0.5, 1.1);
     // ── the rug (painted: an old Persian-ish one) + a growth chart by the kitchen door ──
@@ -467,6 +479,15 @@ export function dressHouse(rt, B) {
         g.fillStyle = "#F3E5C0"; for (let y = 4; y < h; y += 9) { g.fillRect(0, y, 7, 3); g.fillRect(w - 7, y, 7, 3); }      // fringe
     });
     D.decal(rug, 2.7, 1.86, B.rug[0], 0.013, B.rug[1], { rx: -Math.PI / 2 });
+    // a runner from the front door in (walked on, never in the way)
+    const runner = D.paint("hallRunner", 140, 420, (g, w, h) => {
+        g.fillStyle = "#2E4A6B"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#E8C77A"; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = "#8E2430"; g.fillRect(22, 22, w - 44, h - 44);
+        g.fillStyle = "#E8C77A"; for (let y = 50; y < h - 40; y += 56) { g.beginPath(); g.moveTo(w / 2, y - 18); g.lineTo(w / 2 + 22, y); g.lineTo(w / 2, y + 18); g.lineTo(w / 2 - 22, y); g.closePath(); g.fill(); }
+        g.fillStyle = "#F3E5C0"; for (let x = 3; x < w; x += 9) { g.fillRect(x, 0, 3, 6); g.fillRect(x, h - 6, 3, 6); }
+    });
+    D.decal(runner, 0.8, 2.3, B.doorX, 0.012, 1.45, { rx: -Math.PI / 2 });
     const growth = D.paint("growth", 60, 520, (g, w, h) => {
         g.fillStyle = "#FFFDF7"; g.fillRect(0, 0, w, h);
         [["LULU 5", 0.68], ["DINA 4", 0.6], ["LULU 8", 0.5], ["DINA 6", 0.45], ["LULU 12", 0.3], ["DINA 8", 0.34], ["LULU 18!", 0.12]].forEach(([s, f], i) => {
@@ -476,11 +497,126 @@ export function dressHouse(rt, B) {
     });
     D.decal(growth, 0.07, 0.6, B.X0 + W + 0.07, 1.0, -0.33, { ry: Math.PI / 2 });
 
+    // ═════════════════════════════════ HER ROOM ═════════════════════════════════
+    try { dressHerRoom(D, B, hour); } catch (e) { console.error("[homedress] her room", e); }
+
     D.finish();
     // (every dressing piece that isn't the wall may be faded by the room camera — each cluster is ≤ ~2.5 m)
     for (const m of (rt.built || [])) if (/^Dress_/.test(m.name) && m.userData.wallLike !== true) m.userData.fadeOk = true;
     out.D = D;
     return out;
+}
+
+/** HER ROOM (ci/homedress, landing 2): the teenager's room she's outgrowing — nothing here is DECORATING (the catalogue's
+ *  slots keep Ima's first options, her bought things wait in moveout's boxes — the hero): a window over a desk (a lamp, a
+ *  laptop, books, a swivel chair with her hoodie), a corkboard + a pennant + a poster, string lights, a laundry basket,
+ *  sneakers, old trophies on the shelf unit. Its own dresser (the room's 2nd atlas would cost memory: it shares the one
+ *  `dressHouse` started — call it before D.finish()). */
+function dressHerRoom(D, B, hour) {
+    const low = D.low, { RCX } = B;
+    const px = B.X0 + 2 * B.W + 0.068;                 // the partition's face on her side
+    // ── the window over the desk (sheer pink curtains, a valance) ──
+    const wx = RCX + 0.45;
+    const win = D.paint("herWin", 280, 300, (g, w, h) => {
+        windowView(g, w, h, hour, { blinds: false, frame: "#FFFFFF" });
+        g.fillStyle = "rgba(255,182,213,0.55)";
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(w * 0.3, 0); g.quadraticCurveTo(w * 0.12, h * 0.5, w * 0.2, h); g.lineTo(0, h); g.fill();
+        g.beginPath(); g.moveTo(w, 0); g.lineTo(w * 0.7, 0); g.quadraticCurveTo(w * 0.88, h * 0.5, w * 0.8, h); g.lineTo(w, h); g.fill();
+        g.fillStyle = "#F48FB1"; g.fillRect(0, 0, w, h * 0.13);
+        g.fillStyle = "#FFFFFF"; for (let x = 10; x < w; x += 24) { g.beginPath(); g.arc(x, h * 0.13, 7, 0, Math.PI); g.fill(); }
+    });
+    D.decal(win, 0.95, 1.02, wx, 1.66, BZ + 0.003, { lit: true });
+    D.cluster("herWall", { wall: true, ray: false, cast: false });
+    D.box(1.07, 0.05, 0.12, TRIM, wx, 1.13, -2.74); D.box(1.05, 0.05, 0.04, TRIM, wx, 2.19, -2.78);
+    for (const s of [-1, 1]) D.box(0.05, 1.1, 0.04, TRIM, wx + s * 0.5, 1.66, -2.78);
+    // string lights: a cord in sagging spans along the top of the back wall, little bulbs on it
+    { const xa = px + 0.15, xb = RCX + B.W / 2 - 0.25, spans = 4, y0 = 2.5;
+      for (let i = 0; i < spans * 10; i++) {
+          const t = i / (spans * 10), x = xa + (xb - xa) * t, f = (t * spans) % 1, y = y0 - Math.sin(f * Math.PI) * 0.16;
+          D.box((xb - xa) / (spans * 10) + 0.01, 0.008, 0.008, "#4E5A3A", x, y, -2.77);
+          if (i % 2 === 0 && !low) D.glowBall(0.022, x, y - 0.03, -2.76);
+      } }
+    // the corkboard (her side of the partition, by the bed) + a pennant over it
+    const cork = D.paint("cork", 360, 260, (g, w, h) => {
+        g.fillStyle = "#C79A62"; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? "rgba(90,55,25,0.22)" : "rgba(255,230,190,0.2)"; g.fillRect((i * 97) % w, (i * 53) % h, 2, 2); }
+        g.strokeStyle = "#7A5230"; g.lineWidth = 16; g.strokeRect(0, 0, w, h);
+        const pin = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x - 2, y - 2, 2, 0, 7); g.fill(); };
+        const card = (x, y, cw, ch, a, bg, fn, pc) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(-cw / 2 + 3, -ch / 2 + 4, cw, ch); g.fillStyle = bg; g.fillRect(-cw / 2, -ch / 2, cw, ch); fn(g, cw, ch); g.restore(); pin(x, y - ch / 2 + 8, pc); };
+        card(70, 80, 96, 110, -0.08, "#FFFFFF", (g, cw, ch) => { g.save(); g.translate(-cw / 2 + 6, -ch / 2 + 6); photo(g, cw - 12, ch - 30, ["#F8BBD0", "#FCE4EC"], [[SKIN[0], HAIR[2], null, 0.45, 1, "#EC407A", true], [SKIN[1], HAIR[3], null, 0.47, 1, "#7E57C2", true]]); g.restore(); text(g, "me + Avigail ♥", 0, ch / 2 - 12, 11, "#AD1457"); }, "#E91E63");
+        card(185, 70, 110, 70, 0.06, "#FFF59D", (g, cw, ch) => { text(g, "DOVID DOV", 0, -14, 15, "#4A148C"); text(g, "LIVE • ROW Q", 0, 6, 11, "#6A1B9A", { weight: 700 }); g.fillStyle = "#4A148C"; for (let i = -40; i < 40; i += 8) g.fillRect(i, 18, 4, 8); }, "#29B6F6");
+        card(295, 95, 90, 120, 0.1, "#E3F2FD", (g, cw, ch) => { text(g, "TO DO", 0, -ch / 2 + 14, 14, "#1565C0"); ["☐ finals", "☑ hair", "☐ apartment??", "☐ call Bubbe"].forEach((s, i) => text(g, s, -cw / 2 + 8, -ch / 2 + 36 + i * 20, 11, "#263238", { align: "left", weight: 700, maxW: cw - 12 })); }, "#66BB6A");
+        card(110, 200, 120, 70, 0.04, "#FFFFFF", (g, cw, ch) => { text(g, "MIDWOOD HIGH", 0, -18, 13, "#C62828"); text(g, "CLASS OF '26 ★", 0, 4, 12, "#37474F", { weight: 700 }); g.fillStyle = "#FFCDD2"; g.fillRect(-cw / 2 + 8, 16, cw - 16, 8); }, "#FFA726");
+        card(245, 205, 100, 64, -0.12, "#F1F8E9", (g, cw, ch) => { text(g, "🍕", 0, -6, 22, "#000"); text(g, "MENDY'S PUNCH CARD", 0, 18, 8, "#33691E", { weight: 800 }); }, "#E53935");
+    });
+    D.decal(cork, 0.95, 0.69, px + 0.03, 1.5, -1.7, { ry: Math.PI / 2 });
+    const pen = D.paint("pennant", 300, 100, (g, w, h) => {
+        g.fillStyle = "#C62828"; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h / 2); g.lineTo(0, h); g.closePath(); g.fill();
+        g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 22, h);
+        text(g, "MIDWOOD ★", w * 0.42, h / 2, 26, "#FFFFFF", { maxW: w * 0.55 });
+    });
+    D.decal(pen, 0.75, 0.25, px + 0.03, 2.12, -1.6, { ry: Math.PI / 2, rz: -0.06 });
+    D.box(0.03, 0.73, 0.03, "#7A5230", px + 0.03, 1.5, -1.7 - 0.49);          // (the board's edge, seen from the side)
+    // a poster on the front segment: a cartoon cat hanging on, HANG IN THERE (she's trying)
+    const cat = D.paint("catPoster", 240, 330, (g, w, h) => {
+        const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#81D4FA"); gr.addColorStop(1, "#E1F5FE"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#6D4C41"; g.lineWidth = 9; g.beginPath(); g.moveTo(w * 0.15, h * 0.18); g.quadraticCurveTo(w * 0.5, h * 0.12, w * 0.85, h * 0.2); g.stroke();
+        g.fillStyle = "#FFB74D"; g.fillRect(w * 0.43, h * 0.15, 13, 40); g.fillRect(w * 0.53, h * 0.15, 13, 40);
+        g.beginPath(); g.ellipse(w / 2, h * 0.42, 52, 46, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w / 2, h * 0.62, 44, 52, 0, 0, 7); g.fill();
+        g.beginPath(); g.moveTo(w / 2 - 44, h * 0.34); g.lineTo(w / 2 - 30, h * 0.26); g.lineTo(w / 2 - 18, h * 0.34); g.fill(); g.beginPath(); g.moveTo(w / 2 + 44, h * 0.34); g.lineTo(w / 2 + 30, h * 0.26); g.lineTo(w / 2 + 18, h * 0.34); g.fill();
+        g.fillStyle = "#212121"; for (const d of [-1, 1]) { g.beginPath(); g.ellipse(w / 2 + d * 18, h * 0.42, 6, 11, 0, 0, 7); g.fill(); }
+        g.strokeStyle = "#212121"; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h * 0.47, 9, 0.3, Math.PI - 0.3); g.stroke();
+        text(g, "HANG IN", w / 2, h * 0.84, 34, "#0D47A1"); text(g, "THERE", w / 2, h * 0.93, 30, "#0D47A1");
+    });
+    D.decal(cat, 0.5, 0.69, px + 0.03, 1.55, 2.0, { ry: Math.PI / 2 });
+    D.cluster("herWall");
+    for (const [z, w, h] of [[2.0, 0.5, 0.69]]) { D.box(0.015, h + 0.03, w + 0.03, "#FFFFFF", px + 0.02, 1.55, z); }
+    // ── the desk under the window, a swivel chair (her hoodie on it), a lamp, a laptop, books ──
+    D.cluster("herDesk");
+    const dx = wx, dz = -2.52, dw = 1.1, dd = 0.52;
+    D.box(dw, 0.04, dd, "#F5F0EA", dx, 0.74, dz);
+    D.block(0.4, 0.72, dd - 0.04, "#EDE5DA", dx + dw / 2 - 0.22, 0, dz);                         // the drawer pedestal
+    for (const y of [0.18, 0.42, 0.62]) { D.box(0.36, 0.005, 0.01, "#CFC4B6", dx + dw / 2 - 0.22, y + 0.06, dz + dd / 2 - 0.015); D.box(0.1, 0.02, 0.02, "#F48FB1", dx + dw / 2 - 0.22, y - 0.03, dz + dd / 2 - 0.005); }
+    for (const sx of [-1]) for (const sz of [-1, 1]) D.box(0.04, 0.72, 0.04, "#EDE5DA", dx + sx * (dw / 2 - 0.04), 0.36, dz + sz * (dd / 2 - 0.04));
+    // laptop (open), a mug, a pencil cup, books, a little mirror
+    D.box(0.34, 0.015, 0.24, "#B0BEC5", dx - 0.15, 0.768, dz + 0.06);
+    D.box(0.34, 0.22, 0.012, "#90A4AE", dx - 0.15, 0.875, dz - 0.07, { rx: -0.25 });
+    D.cyl(0.04, 0.09, "#FF80AB", dx + 0.15, 0.805, dz + 0.12, { seg: 10 });
+    D.cyl(0.035, 0.1, "#7E57C2", dx + 0.28, 0.81, dz - 0.12, { seg: 8 });
+    for (const [c, o] of [["#E53935", -0.02], ["#FDD835", 0.0], ["#1E88E5", 0.02]]) D.box(0.008, 0.08, 0.008, c, dx + 0.28 + o, 0.89, dz - 0.12, { rz: o * 6 });
+    [["#1A237E", 0.06], ["#00897B", 0.05], ["#F06292", 0.045]].reduce((y, [c, h]) => { D.box(0.24, h, 0.17, c, dx + 0.36, y + h / 2, dz + 0.04, { ry: 0.12 * (y * 20 % 3 - 1) }); return y + h; }, 0.76);
+    // the desk lamp: a base, two arms, a shade (pink)
+    { const lx = dx - 0.45, lz = dz - 0.1;
+      D.cyl(0.07, 0.025, "#F48FB1", lx, 0.775, lz, { seg: 12 });
+      D.box(0.02, 0.3, 0.02, "#F8BBD0", lx, 0.93, lz + 0.05, { rx: 0.35 });
+      D.box(0.02, 0.26, 0.02, "#F8BBD0", lx + 0.06, 1.14, lz + 0.14, { rz: -0.9, rx: 0.2 });
+      D.cyl(0.07, 0.11, "#F48FB1", lx + 0.17, 1.15, lz + 0.18, { r2: 0.03, rz: -0.6, seg: 12 });
+      if (!low) D.glowBall(0.03, lx + 0.19, 1.11, lz + 0.19);
+      D.pool(lx + 0.25, lz + 0.35, 0.55); }
+    D.col(dx - dw / 2, dx + dw / 2, -2.8, dz + dd / 2 + 0.02, "desk");
+    // the swivel chair (pulled out, turned a little), her hoodie over its back
+    { const cx = dx + 0.05, cz = -1.92, ry = 0.35;
+      for (let i = 0; i < 5; i++) { const a = i * 1.2566 + ry; D.box(0.3, 0.025, 0.04, "#455A64", cx + Math.sin(a) * 0.15, 0.06, cz + Math.cos(a) * 0.15, { ry: a }); D.sph(0.025, "#263238", cx + Math.sin(a) * 0.29, 0.03, cz + Math.cos(a) * 0.29); }
+      D.cyl(0.025, 0.38, "#90A4AE", cx, 0.26, cz, { seg: 8 });
+      D.cyl(0.22, 0.07, "#F06292", cx, 0.48, cz, { seg: 16 });
+      const bx = cx - Math.sin(ry) * 0.2, bz = cz + Math.cos(ry) * 0.2;
+      D.box(0.4, 0.42, 0.06, "#F06292", bx, 0.78, bz, { ry, rx: -0.1 });
+      D.box(0.44, 0.3, 0.09, "#7E57C2", bx, 0.85, bz + 0.03, { ry, rx: -0.1 });                // the hoodie
+      D.box(0.12, 0.34, 0.07, "#7E57C2", bx + Math.cos(ry) * 0.24, 0.68, bz - Math.sin(ry) * 0.24 + 0.05, { ry, rz: 0.15 });
+      D.col(cx - 0.28, cx + 0.28, cz - 0.28, cz + 0.28, "deskChair"); }
+    // ── the laundry basket (overflowing, a sock escaping), sneakers by the bed, trophies on the shelf unit ──
+    D.cluster("herFloor");
+    { const x = RCX + 2.6, z = 2.2;
+      D.cyl(0.26, 0.5, "#ECEFF1", x, 0.25, z, { r2: 0.29, seg: 14 });
+      for (let i = 0; i < 6; i++) D.box(0.02, 0.36, 0.02, "#B0BEC5", x + Math.cos(i) * 0.285, 0.27, z + Math.sin(i) * 0.285);
+      for (const [ox, oy, oz, c, s] of [[0, 0.52, 0, "#7E57C2", 1.25], [0.1, 0.58, 0.06, "#F06292", 0.9], [-0.1, 0.56, -0.05, "#4FC3F7", 1], [0.05, 0.64, -0.08, "#FFFFFF", 0.8]]) D.sph(0.13 * s, c, x + ox, oy, z + oz, { sy: 0.55 });
+      D.box(0.24, 0.04, 0.08, "#F48FB1", x - 0.32, 0.02, z + 0.12, { ry: 0.6 });
+      D.col(x - 0.3, x + 0.3, z - 0.3, z + 0.3, "laundry"); }
+    for (const [sx, sz, ry] of [[RCX - 0.85, -0.35, 0.3], [RCX - 0.62, -0.28, -0.2]]) { D.box(0.11, 0.07, 0.26, "#FFFFFF", sx, 0.035, sz, { ry }); D.box(0.11, 0.025, 0.26, "#EC407A", sx, 0.0125, sz, { ry }); }
+    for (const [ox, h, c] of [[-0.3, 0.2, "#C9A227"], [-0.08, 0.15, "#B0BEC5"], [0.18, 0.24, "#C9A227"]]) {
+        const x = RCX + 2.4 + ox, z = -2.6;
+        D.box(0.08, 0.04, 0.08, "#5D4037", x, 1.69, z); D.cyl(0.012, h * 0.5, c, x, 1.71 + h * 0.25, z, { seg: 6 }); D.cyl(0.045, h * 0.4, c, x, 1.71 + h * 0.7, z, { r2: 0.06, seg: 10 });
+    }
 }
 
 /** Hang the fridge collage on the fridge door (the usable's hinged pivot, so it swings with it). One small mesh, the room's
