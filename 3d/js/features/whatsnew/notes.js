@@ -17,10 +17,17 @@ export const NOTES = [
     // ── 2026-12-05 ──
     { id: "casino-tables", date: "2026-12-05", kind: "big", emoji: "🎲", title: "Pull up a chair at Resorts Whirled", adult: true, where: "jfk:casino",
         text: "Real reels, real cards, real dice on the felt. Shloimy's craps table is open, and the slot machines finally light up." },
-    // ── 2026-12-05 ──
+    { id: "night-light", date: "2026-12-05", kind: "big", emoji: "🌕", title: "Nights you can see in",
+        text: "Moonlight keeps Lulu, cars and the street easy to see after dark. Lamps, porches and late shops throw warm light on the pavement." },
+    { id: "town-moves", date: "2026-12-05", kind: "big", emoji: "🚶", title: "The whole town walks for real",
+        text: "Neighbours now bend their knees as they walk, swing their elbows and really sit down on the porch." },
     { id: "kugel-life", date: "2026-12-05", kind: "small", emoji: "🐕", title: "Kugel has a life now",
         text: "The rest-area dog sits, sniffs around and trots off to explore. Walk over and his tail goes wild." },
     // ── 2026-12-04 ──
+    { id: "shops3-goods", date: "2026-12-04", kind: "big", emoji: "🛍️", title: "Shops worth a visit",
+        text: "See what's for sale on the counter, grab today's special, fill a punch card for a free one, and buy coffee or knots for a boost." },
+    { id: "same-house", date: "2026-12-04", kind: "small", emoji: "🗣️", title: "Everyone hears the same thing",
+        text: "In a house with friends, the family says the same words on every screen. On the street, a neighbour's yell is the same for all." },
     { id: "shoppers-doors", date: "2026-12-04", kind: "small", emoji: "🛍️", title: "Shoppers come and go",
         text: "Customers walk into the open shops through their doors, and out again. And the city bus now waits for you instead of driving through." },
     { id: "casino-blackjack", date: "2026-12-04", kind: "small", emoji: "🃏", title: "Dovi deals blackjack", adult: true, where: "jfk:casino",

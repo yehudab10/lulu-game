@@ -26,7 +26,11 @@ module.exports = {
       for (let tr = 0; tr < 40 && !at(si, sk); tr++) sk += (L.z > (B.z0 + B.z1) / 2 ? -1 : 1);
       if (at(si, sk)) { seen[si * nz + sk] = 1; q.push([si, sk]); }
       while (q.length) { const [i, k] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i2 = i + a, k2 = k + b; if (i2 < 0 || k2 < 0 || i2 >= nx || k2 >= nz || seen[i2 * nz + k2] || !at(i2, k2)) continue; seen[i2 * nz + k2] = 1; q.push([i2, k2]); } }
-      const best = (x, z, rad) => { let b = null, bd = 1e9; for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) if (seen[i * nz + k]) { const d = Math.hypot(B.x0 + i * S - x, B.z0 + k * S - z); if (d < bd) { bd = d; b = { x: B.x0 + i * S, z: B.z0 + k * S }; } } return bd <= rad ? b : null; };
+      // (the nearest reachable spot in each of four directions round the thing — a chair at a table can be faced from the far side)
+      const best = (x, z, rad) => { const q = [null, null, null, null], qd = [1e9, 1e9, 1e9, 1e9];
+        for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) if (seen[i * nz + k]) { const px = B.x0 + i * S, pz = B.z0 + k * S, d = Math.hypot(px - x, pz - z); if (d > rad) continue;
+          const a = Math.abs(px - x) > Math.abs(pz - z) ? (px > x ? 0 : 1) : (pz > z ? 2 : 3); if (d < qd[a]) { qd[a] = d; q[a] = { x: px, z: pz }; } }
+        const list = q.map((p, a) => [p, qd[a]]).filter(([p]) => p).sort((a, b) => a[1] - b[1]).map(([p]) => p); return list.length ? list : null; };
       const out = {}; r.hots.forEach((h, i) => { if (!h.track) out[i] = best(h.x, h.z, Math.max(0.35, h.r - 0.05)); }); return out; })()`);
     const problems = [];
     let houses = 0, used = 0, sits = 0;
@@ -61,13 +65,18 @@ module.exports = {
         }
         // walk each one, use it the real way (✋), and from a seat: B must ask to leave
         for (const u of uses) {
-          const p = reach[u.i];
-          if (!p) continue;
-          await calm();
-          await g(`(() => { const r = ${C}.rt, o = r.lulu.obj; if (r.data.sitting) ctx.usables.standUp(r); o.position.x = ${p.x}; o.position.z = ${p.z}; o.rotation.y = Math.atan2(${u.x} - ${p.x}, ${u.z} - ${p.z}); r.vel.set(0, 0, 0); r.outArmed = false; return true; })()`);
-          await t.frames(3);
-          const near = await g(`(() => { const r = ${C}.rt; return r.near ? r.near.id : null; })()`);
-          if (near !== u.id) { problems.push(`${tag}: at ${u.id} the prompt is ${near}`); continue; }
+          const ps = reach[u.i];
+          if (!ps) continue;
+          // (she can come at it from any side she can reach: one of them must show ITS prompt)
+          let near = null;
+          for (const p of ps) {
+            await calm();
+            await g(`(() => { const r = ${C}.rt, o = r.lulu.obj; if (r.data.sitting) ctx.usables.standUp(r); o.position.x = ${p.x}; o.position.z = ${p.z}; o.rotation.y = Math.atan2(${u.x} - ${p.x}, ${u.z} - ${p.z}); r.vel.set(0, 0, 0); r.outArmed = false; return true; })()`);
+            await t.frames(3);
+            near = await g(`(() => { const r = ${C}.rt; return r.near ? r.near.id : null; })()`);
+            if (near === u.id) break;
+          }
+          if (near !== u.id) { problems.push(`${tag}: at ${u.id} (from every side she can reach) the prompt is ${near}`); continue; }
           await t.tap(0); await t.frames(10); used++;
           if (await g(`!!${C}.rt.data.sitting`)) {
             sits++;

@@ -15,6 +15,7 @@ import { defineInterior, pool, pick } from "../interiors/engine.js";
 import { canvasPlane, drawLines, sfx } from "../interiors/fx.js";
 import { openCard, cardTick, closeCard, cardOpen, cardSay, repaint } from "../shops/card.js";
 import { buyClothes } from "../garage/buy.js";
+import * as kit from "../shops/kit.js";
 import { SHOPS, PIECES, LULU, ANIM, pieceById, SLOTS } from "./data.js";
 import { S, current, owns, wear, addOwned, dress, clean } from "./wear.js";
 import { changeAnim, mirrorOn, setCurtain, walkPath, lastChange } from "./stage.js";
@@ -162,12 +163,26 @@ function build(rt) {
     useThings(rt, box, cyl, col, M, R);
     rt.every(9, 15, () => { const s = rt.byId.clerk; if (s && !rt.busy) rt.bubble(pick(R.look), s.p.obj, 2.4); });
     setTimeout(() => { if (!rt.disposed) rt.bubble(HELLO(), clerk.p.obj, 3.2); }, 700);
+    // (ci/shops3 — the shop kit: the bell on the door; tick: the clerk follows her, a word as she heads out)
+    kit.bell();
+    rt.data.bought = 0;
 }
 
 function tick(rt, dt) {
     const m = rt.data.mannequin;
     if (m) m.update(0, {});
+    const c = rt.byId.clerk, L = rt.lulu && rt.lulu.obj.position, d = rt.spots.door;
+    if (!c || !L) return;
+    if (!rt.busy && !rt.mode) kit.watch(c.p, L.x, L.z, dt, 2.5);
+    if (d && !rt.data.byeSaid && rt.t > 4 && Math.hypot(L.x - d.x, L.z - d.z) < 1.4) {
+        rt.data.byeSaid = true;
+        kit.react(c.p, "clothes", rt.data.bought ? "bye" : "nothing", t => rt.bubble(t, c.p.obj, 2.4), CLOTHES_BYE);
+    }
 }
+const CLOTHES_BYE = {
+    bye: ["Wear it in good health!", "Come back — the new season's coming. It's always coming."],
+    nothing: ["Nothing? Not even a scarf? …I'll put the green one aside. Just in case.", "Just looking! Looking is free. Trying on is ALSO free. Hint."],
+};
 
 // ── the card at a rack ───────────────────────────────────────────────────
 const wearingNow = () => current();
@@ -313,6 +328,8 @@ async function buyAtCounter(rt, p, offerWear = true, putOn = null) {
         return;
     }
     S.spent = (S.spent | 0) + p.price; S.bought = (S.bought | 0) + 1;
+    rt.data.bought = (rt.data.bought | 0) + 1; kit.till();
+    if (clerk && clerk.p.act) clerk.p.act("thanks");
     await handOver(rt, p);
     if (rt.disposed) return;
     if (r.n && clerk) { rt.bubble(`No. ${r.n} of ${r.total || (limitedTag(p.id) || {}).total || ""}. It's yours. Forever. Don't lose it.`.replace(" of .", "."), clerk.p.obj, 3); await rt.wait(1.6); if (rt.disposed) return; }
