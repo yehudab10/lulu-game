@@ -7,6 +7,7 @@ import { STATIONS, SONGS, JOBS } from "../hustle/data.js";
 import { addApp, esc, partyOn, roomHere } from "./ui.js";
 import { lapWorld } from "../../world.js";
 import { drawLap, myLapM, LAYOUT } from "../world/lapmap.js";
+import * as MI from "../world/mapicons.js";
 import { ONEGAME } from "../onegame/switches.js";
 import * as A from "../../audio.js";
 import { save3d } from "../../core/save.js";
@@ -42,11 +43,16 @@ addApp({
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
         cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.82 * dpr); cv.__u = dpr;
-        if (!PINS.drawTown(cv)) {
+        const paint = () => {
+            if (PINS.drawTown(cv)) return;
             drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv);
             // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS)
+            const old = cv.parentNode && cv.parentNode.querySelector(".lp-here"); if (old) old.remove();
             if (LAYOUT.me) cv.insertAdjacentHTML("afterend", `<i class="lp-here" style="left:${(LAYOUT.me.x / cv.width * 100).toFixed(2)}%;top:${(LAYOUT.me.y / cv.height * 100).toFixed(2)}%"></i>`);
-        }
+        };
+        paint();
+        // (the first open can draw before the chips' Fredoka weight / the drawn icons have decoded: once they have, draw again)
+        if (!MI.isReady()) MI.ready().then(() => { if (cv.isConnected) paint(); });
         PINS.bind(el, api);
         for (const x of MAP_EXTRAS) { try { if (x.bind) x.bind(el, api); } catch (e) { console.error("[phone] map extra", x.id, e); } }
     },

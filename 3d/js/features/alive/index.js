@@ -10,6 +10,7 @@
 //     (core/idles.js reactNear: the close ones flinch, the rest turn to look, a few clap a roll / shrug at a honk).
 // Off: ?alive=0 (the loops + reactions; ?idle=0 turns the people's idles off).
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { hourNow, hourOf, worldClockAt } from "../../core/daytime.js";
@@ -71,19 +72,31 @@ function buildClock(rt) {
     pin.rotation.x = Math.PI / 2; pin.position.z = 0.034; g.add(pin);
     return g;
 }
+/** The ceiling fan: ONE draw — the rod + the hub are round, so the whole fan spins with its blades (they were 6 meshes:
+ *  a room's draw budget — the lanes' ≤ 45 — went over); the two colours ride on vertex colours. */
 function buildFan(rt, drop) {
     const g = new THREE.Group();
     g.name = "AliveFan";
-    const metal = mat(rt, "#5D4037", { roughness: 0.45, metalness: 0.3 });
-    const rod = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.02, 0.02, drop, 8)), metal);
-    rod.position.y = drop / 2;
-    const hub = new THREE.Mesh(geo(rt, new THREE.CylinderGeometry(0.11, 0.13, 0.12, 14)), metal);
-    const blades = new THREE.Group();
-    const bg = geo(rt, new THREE.BoxGeometry(0.62, 0.015, 0.13)), bm = mat(rt, "#8D6E63", { roughness: 0.7 });
-    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(bg, bm); b.position.x = 0.38; const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; b.rotation.x = 0.12; arm.add(b); blades.add(arm); }
-    blades.position.y = -0.03;
-    g.add(rod, hub, blades);
-    g.userData.blades = blades;
+    const part = (geom, color) => {
+        const c = new THREE.Color(color), n = geom.attributes.position.count, a = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+        geom.setAttribute("color", new THREE.BufferAttribute(a, 3));
+        return geom.index ? geom.toNonIndexed() : geom;
+    };
+    const parts = [];
+    parts.push(part(new THREE.CylinderGeometry(0.02, 0.02, drop, 8).translate(0, drop / 2, 0), "#5D4037"));
+    parts.push(part(new THREE.CylinderGeometry(0.11, 0.13, 0.12, 14), "#5D4037"));
+    const m4 = new THREE.Matrix4(), rx = new THREE.Matrix4(), ry = new THREE.Matrix4(), tx = new THREE.Matrix4();
+    for (let i = 0; i < 4; i++) {
+        // (as before: a blade 0.38 out, pitched 0.12, on an arm turned a quarter each, the set 3 cm below the hub's middle)
+        m4.makeTranslation(0, -0.03, 0).multiply(ry.makeRotationY(i * Math.PI / 2)).multiply(tx.makeTranslation(0.38, 0, 0)).multiply(rx.makeRotationX(0.12));
+        parts.push(part(new THREE.BoxGeometry(0.62, 0.015, 0.13).applyMatrix4(m4), "#8D6E63"));
+    }
+    const geom = mergeGeometries(parts, false);
+    for (const q of parts) q.dispose();
+    const fan = new THREE.Mesh(geo(rt, geom), mat(rt, "#FFFFFF", { roughness: 0.6, metalness: 0.15, vertexColors: true }));
+    g.add(fan);
+    g.userData.blades = fan;
     return g;
 }
 

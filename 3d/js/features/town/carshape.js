@@ -471,3 +471,30 @@ export function setShapeAt(mesh, i, shape) {
     const a = mesh.geometry.attributes.ishape, si = SHAPE_IDS.indexOf(shape);
     a.array[i * 3] = si === 1 ? 1 : 0; a.array[i * 3 + 1] = si === 2 ? 1 : 0; a.array[i * 3 + 2] = si === 3 ? 1 : 0;
 }
+
+// ── the near build as a plain template (a rest area's lot: merged with the lot like any model — features/exits) ──
+// One mesh per colour (named Paint for the paint, so a placement's tint repaints it); the glass a little lighter than
+// the instanced shader's (no sky gradient in a merged matte look).
+const TPL = {};
+export function nearTemplate(shape) {
+    if (TPL[shape]) return TPL[shape];
+    const S = nearSoup(SHAPES[shape]), N = normalsOf(S), groups = new Map();
+    for (let t = 0; t < S.c.length; t++) {
+        if (S.g[t] === 13) continue;                           // (no shade patch: the lot has its own ground)
+        const kind = S.k[t], c = S.c[t];
+        const key = kind === K.PAINT ? "Paint" : kind === K.GLASS ? "CarGlass" : "C" + c.join(",");
+        let gr = groups.get(key);
+        if (!gr) groups.set(key, gr = { p: [], n: [], c: kind === K.GLASS ? [0.11, 0.14, 0.17] : kind === K.LAMP ? c.map(v => Math.min(1, v * 1.1)) : c });
+        for (let k = 0; k < 3; k++) { gr.p.push(...S.p[t * 3 + k]); const o = (t * 3 + k) * 3; gr.n.push(N[o], N[o + 1], N[o + 2]); }
+    }
+    const root = new THREE.Group();
+    for (const [name, gr] of groups) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(gr.p, 3));
+        g.setAttribute("normal", new THREE.Float32BufferAttribute(gr.n, 3));
+        const col = new THREE.Color().setRGB(gr.c[0], gr.c[1], gr.c[2]);
+        const m = new THREE.Mesh(g, Object.assign(new THREE.MeshStandardMaterial({ color: col }), { name: name === "Paint" ? "Paint" : name === "CarGlass" ? "CarGlass" : "CarPart" }));
+        root.add(m);
+    }
+    return (TPL[shape] = root);
+}

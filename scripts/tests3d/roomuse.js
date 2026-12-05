@@ -107,9 +107,11 @@ module.exports = {
         let jump = 0, on = true, prev = null;
         for (let i = 0; i < 14; i++) {
           await t.frames(1);
-          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, on: !!(r.camShot && r.camShot.on) }; })()`);
+          const c = await g(`(() => { const r = ${R}, p = r.set.camera.position; return { x: p.x, y: p.y, z: p.z, f: L3.frames, on: !!(r.camShot && r.camShot.on) }; })()`);
           if (process.env.ROOMUSE_DEBUG) console.log("walkoff", JSON.stringify(await g(`(() => { const r = ${R}, S = r.useShot, L = r.lulu.obj.position; return { S: S && { t: S.t, x: S.x, z: S.z }, L: [L.x, L.z], sit: !!r.data.sitting, act: !!r.active, foc: !!r.focusAt, dlg: !!ctx.dialogOpen }; })()`)));
-          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z));
+          // (per GAME frame: the page keeps running while the test reads, so two reads can be 2–4 frames apart on a busy
+          //  machine — a 0.25 m-a-frame glide read as a 1.3 m "snap")
+          if (prev) jump = Math.max(jump, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z) / Math.max(1, c.f - prev.f));
           prev = c; if (i === 3) on = c.on;
         }
         t.check(`🎥 she walks off mid-use: the shot lets go (${on ? "still on" : "off"}) and the camera glides, no snap (≤ ${jump.toFixed(2)} m a frame)`, !on && jump < 0.6);

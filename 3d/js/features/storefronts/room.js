@@ -11,7 +11,7 @@ import { buyExtra } from "../garage/buy.js";
 import { titleCase } from "./data.js";
 import * as kit from "../shops/kit.js";
 import { bakeBoxes } from "../interiors/dress.js";
-import { dressShop } from "./room-set.js";
+import { dressShop, shopKind } from "./room-set.js";
 
 // (the door on the −z side and the shop toward +z: the engine's fixed room camera (yaw 0) looks +z from behind her)
 const DOOR = { x: 0, z: -2.9 };
@@ -59,17 +59,20 @@ function build(rt) {
     box(accent, DOOR.x + 0.75, W / 2, 0, 0.6, D / 2 - 0.06, D / 2 + 0.06);
     col("back", -W, W, -D / 2 - 0.5, -D / 2 + 0.1);
     col("f1", -W, DOOR.x - 0.75, D / 2 - 0.12, D / 2 + 1); col("f2", DOOR.x + 0.75, W, D / 2 - 0.12, D / 2 + 1);
-    grp = "back";
     // the back shelves + their goods (colours from the shop's palette, a different pattern per shop)
-    const r = rnd(id || "shop");
+    const r = rnd(id || "shop"), kind = shopKind(R);
+    rt.data.kind = kind;
     for (const [x0, x1] of [[-3.7, -1.2], [1.2, 3.7]]) {
+        grp = "shelf" + x0;          // (one merged mesh per shelf UNIT: furniture-sized, so the room camera fades it like any
+                                     //  piece of furniture — one long baked run was too big to fade and stood in front of the lens)
         // (an OPEN shelf unit — a back panel, two sides, a top, a plinth: it was one solid block, the goods buried inside it)
         box(shade(shelfC, -0.08), x0, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.08);
         box(shelfC, x0, x0 + 0.06, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52); box(shelfC, x1 - 0.06, x1, 0, 2.3, -D / 2 + 0.02, -D / 2 + 0.52);
         box(shelfC, x0, x1, 2.24, 2.32, -D / 2 + 0.02, -D / 2 + 0.55); box(shade(shelfC, -0.15), x0, x1, 0, 0.12, -D / 2 + 0.02, -D / 2 + 0.52);
         for (const y of [0.55, 1.15, 1.75]) {
             box(shade(shelfC, -0.12), x0, x1, y - 0.04, y, -D / 2 + 0.02, -D / 2 + 0.52);
-            for (let x = x0 + 0.12; x < x1 - 0.2; x += 0.22 + r() * 0.18) {
+            // (general goods: boxes in the shop's colours; every other kind is stocked by room-set.js — books, jars, loaves…)
+            if (kind === "goods") for (let x = x0 + 0.12; x < x1 - 0.2; x += 0.22 + r() * 0.18) {
                 const h = 0.18 + r() * 0.28, c = r() < 0.5 ? accent : shade(accent, (r() - 0.5) * 0.5);
                 box(c, x, x + 0.14 + r() * 0.1, y, y + h, -D / 2 + 0.12, -D / 2 + 0.4);
             }
@@ -89,8 +92,8 @@ function build(rt) {
     const p = canvasPlane(rt.set, 3.0, 0.75, (g, w, h) => { g.fillStyle = shade(wallC, -0.05); g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); drawLines(g, `${sign[0]}\n${sign[1] || ""}`, w / 2, h / 2, h * 0.26, [accent, shade(accent, 0.1)]); }, { px: 512 });
     p.mesh.position.set(0, 2.45, D / 2 - 0.06); p.mesh.rotation.y = Math.PI; rt.add(p.mesh);
     rt.pointLight("shop", "#fff4e0", 6, 10).position.set(0, 2.7, 0);
-    try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop" }); } catch (e) { console.error("[storefronts] dress", e); }
-    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell" || name === "back");
+    try { dressShop(rt, { wallC, shelfC, accent, W, D, WALL, seed: id || "shop", kind, rnd: rnd(id || "shop") }); } catch (e) { console.error("[storefronts] dress", e); }
+    for (const [name, list] of groups) bakeBoxes(rt, list, name === "shell");
     // the person + the two things to do
     const who = R.who || { key: "npcMan", name: "the owner" };
     rt.person("owner", who.key, { x: 0, z: 2.1, ry: Math.PI }, { name: who.name, colors: who.colors });
