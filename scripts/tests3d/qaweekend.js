@@ -158,7 +158,7 @@ async function town(t) {
   const c0 = await coins(t);
   // (every wallet change from here to the check at the end, with who made it — the economy rule below is about honk / splash / ram,
   //  but the window is a whole mashed drive: a red must say WHO paid or took coins)
-  await t.L(`import("./js/core/ctx.js").then(m => { window.__wl = []; m.on("wallet", e => window.__wl.push([e.delta, new Error().stack.split("\\n").slice(2, 8).map(x => x.trim().replace(/^at /, "").replace(/\\(?https?:[^ )]*\\/js\\//, "(").replace(/\\)$/, "")).join(" < ")])); return true; })`);
+  await t.L(`import("./js/core/ctx.js").then(m => { window.__wl = []; window.__coinEv = []; m.on("coin", e => window.__coinEv.push([e.n, String(e.why || "")])); m.on("wallet", e => window.__wl.push([e.delta, new Error().stack.split("\\n").slice(2, 8).map(x => x.trim().replace(/^at /, "").replace(/\\(?https?:[^ )]*\\/js\\//, "(").replace(/\\)$/, "")).join(" < ")])); return true; })`);
   // backed up against her own house, the chase cam behind the car stays out of the house (it showed one flat colour)
   const hc = await g(`(() => { const hp = ctx.world.road.point(30, 21, {}); let best = null; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders) if (c.kind === "house" && !c.off && c.r >= 2 && Math.hypot(c.x - hp.x, c.z - hp.z) < 14 && (!best || c.r > best.r)) best = { x: c.x, z: c.z, r: c.r }; return best; })()`);
   if (hc) {
@@ -319,7 +319,11 @@ async function town(t) {
   }
   const c1 = await coins(t);
   const wl = await t.L(`window.__wl`);
-  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", c1 <= c0, `${c0} → ${c1} · wallet events: ${JSON.stringify(wl).slice(0, 1500)}`);
+  // (the window is a whole mashed drive on the highway + two towns, so coins can LEGITIMATELY come in: road pickups ("road") and moves' style payouts —
+  //  main's CI once read 343 → 398. The rule is about honk / splash / ram: nothing paid for THOSE, and nothing but those kinds of gains in the net.)
+  const ce = await t.L(`window.__coinEv`), gains = ce.filter(x => x[0] > 0), legit = gains.filter(x => /^(road|style|move|combo)/i.test(x[1])).reduce((a, x) => a + x[0], 0);
+  const bad = gains.filter(x => /honk|splash|puddle|ram|bump|crash|cone|pothole|park/i.test(x[1]));
+  t.check("no coins out of honking, splashing, ramming parked cars (the economy rule)", bad.length === 0 && c1 - legit <= c0, `${c0} → ${c1} (legit pickups/style +${legit}) · coin events by why: ${JSON.stringify(Object.entries(gains.reduce((o, x) => (o[x[1]] = (o[x[1]] || 0) + x[0], o), {})))} · wallet events: ${JSON.stringify(wl).slice(0, 1200)}`);
 
   // ── Midwood, the rain stopped: manholes, steam, mash on foot + in the car ──
   await g(`(ctx.atmos.debug.weather("clear"), ${D}.rain(0.6), true)`);

@@ -39,7 +39,7 @@ addApp({
             ${roomHere() ? `<p class="lp-note">📍 You're inside ${esc(roomHere().name)}${inTown ? `, ${esc(inTown)}` : ""}.</p>` : inTown ? `<p class="lp-note">📍 You're in ${esc(inTown)}.</p>` : ""}
             ${MAP_EXTRAS.map(x => { try { return x.html() || ""; } catch (e) { console.error("[phone] map extra", x.id, e); return ""; } }).join("")}
             ${PINS.html()}
-            <p class="lp-fine">One loop, every place once — keep driving and you're back where you started.</p>`;
+            <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
         cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.82 * dpr); cv.__u = dpr;
         if (!PINS.drawTown(cv)) { drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv); }
@@ -109,14 +109,14 @@ addApp({
                 <button class="btn lp-row lp-mini" id="lpQuitJob">✋ Quit this job</button>`;
         } else {
             // (QA 2026-11-27: why she can't take one goes FIRST — under six greyed-out rows it was off the bottom of a phone)
-            if (why) html += `<p class="lp-note lp-why">${esc(why)}</p>`;
+            if (why) html += `<p class="lp-note lp-why lp-lock">🔒 ${esc(why)}</p>`;
             const ids = ["cab", "delivery"].concat(ctx.law && !(partyOn() && !ctx.enabled("law")) ? ["getaway"] : [], h.listed ? h.listed() : []);
             // (QA 2026-11-27: none takeable right now → one line of what's waiting, not six greyed-out rows that pushed
             //  the reason — and on a phone on its side everything else — off the screen)
-            if (why) html += `<div class="lp-card lp-jobswait"><span class="lp-tx"><b>${ids.filter(id => JOBS[id]).map(id => JOBS[id].emoji).join(" ")}</b><small>${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></span></div>`;
+            if (why) html += `<div class="lp-card lp-jobswait"><span class="lp-strip">${ids.filter(id => JOBS[id]).map(id => `<i>${JOBS[id].emoji}</i>`).join("")}</span><small class="lp-chip">${ids.filter(id => JOBS[id]).length} side jobs waiting for you</small></div>`;
             else html += ids.filter(id => JOBS[id]).map(id => { const d = JOBS[id]; return `<button class="btn lp-row lp-job" data-job="${id}"><span class="lp-av" style="--c:${d.color}">${d.emoji}</span>
                 <span class="lp-tx"><b>${esc(d.name)}</b><small>${esc(d.blurb)}</small></span><span class="lp-meta lp-go">Take it</span></button>`; }).join("");
-            html += `<p class="lp-fine">…or drive into a ringing ☎️ payphone.</p>`;
+            html += `<p class="lp-fine lp-tip">…or drive into a ringing ☎️ payphone.</p>`;
         }
         for (const x of JOB_EXTRAS) { try { html += x.html() || ""; } catch (e) { console.error("[phone] jobs extra", x.id, e); } }
         // (🎨 Paint & Pray: one row here while she's wanted — it isn't an app of its own any more; at the TOP, it's what a

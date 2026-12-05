@@ -168,7 +168,7 @@ module.exports = {
     await g(`(ctx.phone.closePhone ? ctx.phone.closePhone() : 0, true)`);
     await t.frames(10);
     // the pause menu
-    for (const [v, w, h] of VIEWS) {
+    for (const [v, w, h] of VIEWS.concat(MORE)) {
       await t.page.setViewportSize({ width: w, height: h });
       await t.L(`(document.getElementById("pauseBtn").click(), 0)`);
       await t.frames(10);
