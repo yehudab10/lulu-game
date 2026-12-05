@@ -1402,6 +1402,17 @@ ever): the storefront blocks (`foot/street.js`). On foot the old "s < 4" wall is
 note for its owner). Tests `looproad` (seam, 3 laps down + 3 up from Midwood's exit, a town below 0, foot, a chase, a
 tow, a repair, perf) + `looproad2` (two strangers crossing metre 0 in opposite directions).
 
+**Parked cars (town, ci/worldlook2):** every kerb car is one of FOUR body shapes — sedan, minivan, SUV, station wagon
+(`features/town/carshape.js` › `SHAPES`, all numbers) — picked by a hash of where it stands (`shapeFor(key, x, z)`, never
+the town's seeded stream: nothing else on a street moves; `FAMILY` = which shapes a town's `parked` key may be). One
+parametric recipe, the SAME topology for every shape: the FAR build (≈ 110 tris, `town_pk_<shape>`, made in code by
+`ensureFarModels`) bakes into the kerb clusters (its `PaintTop` = the paint lifted toward the sky: a black car keeps its form
+far off); within 20 m of the camera the far one is HIDDEN (`kit.js › hideTagged`, only its vertex range re-sent) and the NEAR
+build (≈ 700 tris: smooth normals, cut arches + liners, round wheels, one glass with a sky gradient, lamps, seams + handles
+in the shader, the wagon's wood) is drawn as ONE InstancedMesh for every shape (`nearcars.js`; the shapes are morph offsets
+`d1–d3` / `n1–n3`, an instance's `ishape` picks one). A bumped / walked-up car is lifted out as `nearCarObject(shape, paint)` —
+the same build. LOW: the far build only. Near cars thin out along the line of sight (`core/seethrough.js`, `all`).
+
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
 (Midwood @ 3600, Lakewood @ 7600, every 8 km), `routeAt(k)` → the k-th stop `{town, s}`, `routeFrom(s)`. The planner

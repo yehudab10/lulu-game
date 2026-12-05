@@ -56,6 +56,10 @@ module.exports = {
       cam.updateMatrixWorld(true);
       const out = heads.map(v => { const p = v.clone().project(cam); return { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(3) }; });
       const inView = out.every(p => Math.abs(p.x) < 0.95 && p.y < 0.97 && p.y > yb && p.z < 1);
+      // the medium shot: each head's hair top under the top chips, each waist (feet + 0.95 m) above the box
+      const topY = 1 - 2 * 60 / innerHeight;
+      const tops = heads.map(v => v.clone().setY(v.y + 0.2).project(cam).y), waists = heads.map(v => v.clone().setY(v.y - 1.55 + 0.95).project(cam).y);
+      const medium = tops.every(y => y < topY) && waists.every(y => y > yb - 0.02);
       // a ray from the lens to each face: the first opaque mesh that isn't one of the two people
       const scene = ctx.view ? ctx.view.scene : ctx.scene, rc = new THREE.Raycaster(); rc.camera = cam;
       const mine = o => { for (let n = o; n; n = n.parent) if (n === (L.obj || L) || n === po) return true; return false; };
@@ -66,7 +70,7 @@ module.exports = {
           if (!x.object.isMesh || !x.object.visible || x.object.userData.depthTwin || mine(x.object) || op < 0.5 || (m && m.colorWrite === false) || x.object.isInstancedMesh && x.object.count === 0) continue;
           blocked.push((x.object.name || "mesh") + "@" + x.distance.toFixed(2)); break; }
       }
-      return { w: +T.w.toFixed(3), kind: T.kind, out, yb: +yb.toFixed(2), inView, blocked, pos: cam.position.toArray().map(v => +v.toFixed(2)) };
+      return { w: +T.w.toFixed(3), kind: T.kind, out, yb: +yb.toFixed(2), inView, medium, tops: tops.map(y => +y.toFixed(2)), waists: waists.map(y => +y.toFixed(2)), blocked, pos: cam.position.toArray().map(v => +v.toFixed(2)) };
     })()`;
     await L(`import("three").then(m => (window.__THREE = m, 1))`);
 
@@ -81,6 +85,7 @@ module.exports = {
         t.check(`${label}: framed (${f.kind}, w ${f.w})`, f.w > 0.98 && kinds.includes(f.kind), JSON.stringify(f).slice(0, 300));
         t.check(`${label}: both heads in the view, above the box`, f.inView, JSON.stringify(f.out) + " box " + f.yb);
         t.check(`${label}: nothing solid between the lens and a face`, f.blocked.length === 0, f.blocked.join(", "));
+        t.check(`${label}: a medium shot — hair clear of the top, both from the waist up above the box`, f.medium, JSON.stringify({ tops: f.tops, waists: f.waists, box: f.yb }));
       }
       await shot(name);
       return f;

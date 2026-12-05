@@ -37,7 +37,8 @@ module.exports = {
     const boot = async (extra = "") => {
       // (a fresh query each time: a goto to the very same URL + hash is only a jump to the hash, no load)
       await t.page.goto(`${base}?${URLQ}&b=${++nBoot}${extra}${HASH}`);
-      return t.until(`window.__lulu3d && __lulu3d.state === "title" && !!document.querySelector("#screenCard #play")`, "boots to the title", 120000);
+      // (the ▶ is in the DOM before the title card has been shown: a tap on it then waits for "visible" and times out — wait until it is)
+      return t.until(`window.__lulu3d && __lulu3d.state === "title" && (() => { const b = document.querySelector("#screenCard #play"); if (!b) return false; const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; })()`, "boots to the title", 120000);
     };
     const state = () => t.L(`window.__lulu3d ? __lulu3d.state : "?"`).catch(() => "?");
     const info = () => g(`ctx.fresh.info()`);
@@ -48,11 +49,18 @@ module.exports = {
       const f0 = await t.L(`__lulu3d.frames`);
       if (how === "key") await t.page.keyboard.press("Enter");
       else if (how === "pad") { await t.L(`__btn(0, 1)`); await frame(2); await t.L(`__btn(0, 0)`).catch(() => { }); }
-      else if (how === "touch") await t.page.tap("#screenCard #play");
+      // (a tap that starts the reload: Playwright re-resolves the button on the NEW document, which goes straight into the game and never shows it — it
+      //  then waits its 30 s for a button that will not come; the tap itself landed, so a short timeout + catch is the honest read)
+      // (a real touch at the button's centre: page.tap() re-resolves the button and waits "for it to be visible" for 30 s here — even with the
+      //  button on screen and visible — and a tap that starts a reload would be chasing a new document anyway)
+      else if (how === "touch") {
+        const c = await t.L(`(() => { const r = document.querySelector("#screenCard #play").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+        await t.page.touchscreen.tap(c[0], c[1]).catch(() => { });
+      }
       else await t.L(`document.querySelector("#screenCard #play").click()`);
       for (let i = 0; i < max; i++) {
         const st = await state();
-        if (st !== "title") return st === "?" ? -2 : (await t.L(`__lulu3d.frames`)) - f0;
+        if (st !== "title") { if (st === "?") return -2; try { return (await t.L(`__lulu3d.frames`)) - f0; } catch (e) { return -2; } }       // (a reload can land between the two reads: __lulu3d is gone for a moment)
         await frame(1);
       }
       return -1;

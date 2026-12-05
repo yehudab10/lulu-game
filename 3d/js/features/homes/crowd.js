@@ -508,6 +508,7 @@ export function tickCrowd(dt) {
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
+        p.out = !!out;
         if (!out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
@@ -654,14 +655,16 @@ function poseRig(rig, p, root, o, phase = p.phase, t = p.t) {
     let legL = s * swing, legR = -s * swing, armL = -s * swing * 0.8, armR = s * swing * 0.8, armLz = 0.06, armRz = -0.06, bodyX = 0, bob = 0;
     if (walk > 0.05) bob = Math.abs(Math.cos(phase)) * 0.035 * Math.min(1, walk);
     bob += Math.sin(t * 2.2) * 0.015;
-    if (o.sit) { legL = legR = -1.4; armL = armR = -0.5; }
+    // (no knees on this rig: a straight leg held level read as legs sticking out — angled down, it reads as sitting)
+    if (o.sit) { legL = legR = -1.12; armL = armR = -0.5; }
     if (o.push) { armL = armR = -1.15; armLz = 0.12; armRz = -0.12; }
     if (o.kick) { legL = 0.1; legR = Math.sin(t * 5) > 0 ? 0.55 : -0.25; armL = armR = -1.0; swing && (bob = 0); }
     if (o.read) { armL = armR = -1.25; armLz = 0.32; armRz = -0.32; }
     if (o.scrub) { armR = -1.2 + Math.sin(t * 7) * 0.35; armRz = -0.2 + Math.cos(t * 7) * 0.2; armL = -0.4; bodyX = 0.12; }
     if (o.rake) { armL = armR = -0.75 + Math.sin(t * 2.6) * 0.35; bodyX = 0.15 + Math.sin(t * 2.6) * 0.08; armLz = 0.25; armRz = -0.05; }
     if (o.water) { armR = -0.9 + Math.sin(t * 0.7) * 0.15; armRz = -0.1 + Math.sin(t * 0.5) * 0.3; }
-    if (o.bike) { armL = armR = -1.2; armLz = 0.18; armRz = -0.18; }
+    // (ci/worldlook: a rider's legs reach DOWN to the pedals and go round with them — they stuck straight out forward)
+    if (o.bike) { const cr = (p.spin || 0) / 2.2; armL = armR = -1.2; armLz = 0.18; armRz = -0.18; legL = -0.8 + Math.sin(cr) * 0.32; legR = -0.8 - Math.sin(cr) * 0.32; bodyX = 0.16; }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; }
     if (o.point) { armR = -1.5; armRz = -0.05; }
@@ -696,7 +699,12 @@ function poseSkin(rig, i, p, root, o, phase, t) {
     if (o.scrub) { armR = -1.2 + Math.sin(t * 7) * 0.35; armRz = -0.2 + Math.cos(t * 7) * 0.2; armL = -0.4; bodyX = 0.12; elbowR = 0.55 + Math.sin(t * 7) * 0.25; }
     if (o.rake) { armL = armR = -0.75 + Math.sin(t * 2.6) * 0.35; bodyX = 0.15 + Math.sin(t * 2.6) * 0.08; armLz = 0.25; armRz = -0.05; elbowL = elbowR = 0.35; kneeL = kneeR = 0.12; }
     if (o.water) { armR = -0.9 + Math.sin(t * 0.7) * 0.15; armRz = -0.1 + Math.sin(t * 0.5) * 0.3; elbowR = 0.25; }
-    if (o.bike) { armL = armR = -1.2; armLz = 0.18; armRz = -0.18; elbowL = elbowR = 0.4; }
+    if (o.bike) {
+        const cr = (p.spin || 0) / 2.2;
+        armL = armR = -1.2; armLz = 0.18; armRz = -0.18; elbowL = elbowR = 0.4; bodyX = 0.16;
+        legL = -1.05 + Math.sin(cr) * 0.38; legR = -1.05 - Math.sin(cr) * 0.38;
+        kneeL = 1.15 - Math.cos(cr) * 0.45; kneeR = 1.15 + Math.cos(cr) * 0.45;
+    }
     if (o.cheer || p.hopT > 0) { armL = armR = -2.7 + Math.sin(t * 10) * 0.15; armLz = 0.25; armRz = -0.25; elbowL = elbowR = 0.25; }
     if (o.wave) { armR = -2.6; armRz = -0.35 + Math.sin(t * 9) * 0.45; elbowR = 0.25 + Math.sin(t * 9) * 0.12; }
     if (o.point) { armR = -1.5; armRz = -0.05; elbowR = 0.05; }
@@ -900,6 +908,36 @@ export function crowdShared(t, local = false) {
     const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); put(o.x, o.z); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
     const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); put(o.x, o.z); return [r(w.x), r(w.z)]; });
     return { walkers, bikes, all: C.peds.length };
+}
+/** 🎥 The on-foot camera's people (foot's clip, ci/talkcam): how far (m, along the line from her pivot `tgt` toward the
+ *  lens, dir (dx, dy, dz) unit) the lens may sit before a townsperson standing within CAM_BLOCK.near m of her — on that
+ *  line, tall enough to cover it — fills the picture (sweepcamera: a bochur 1.5 m in front of her at the pizza shop's door
+ *  hid her); null = nobody. The camera then comes in on her side of them, as with a wall, and eases back once they pass. */
+export const CAM_BLOCK = { near: 3.0, r: 0.4, gap: 0.45 };
+export function crowdCamBlock(tgt, dx, dy, dz, D) {
+    if (!C.on || !C.peds.length) return null;
+    const hn = Math.hypot(dx, dz);
+    if (hn < 0.2) return null;
+    const ux = dx / hn, uz = dz / hn, smax = Math.min(CAM_BLOCK.near, D * hn);
+    let best = null;
+    for (const p of C.peds) {
+        if (!p.out || p.kind === "bike") continue;
+        const px = p.x - tgt.x, pz = p.z - tgt.z, sp = px * ux + pz * uz;
+        if (sp < 0.5 || sp > smax) continue;
+        if (Math.abs(px * uz - pz * ux) > CAM_BLOCK.r) continue;
+        const t = sp / hn, top = (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0);
+        if (tgt.y + dy * t > top) continue;              // (the line passes over their head)
+        const lim = Math.max(0.6, (sp - CAM_BLOCK.gap) / hn);
+        if (best == null || lim < best) best = lim;
+    }
+    return best;
+}
+/** The townspeople out within r m of (x, z): [{ x, z, top }] (the talk camera's bystanders — core/talkcam.js). */
+export function crowdNear(x, z, r) {
+    const out = [];
+    if (!C.on) return out;
+    for (const p of C.peds) if (p.out && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r) out.push({ x: p.x, z: p.z, top: (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0) });
+    return out;
 }
 export function crowdInfo() {
     const rigs = {};

@@ -136,7 +136,9 @@ async function drive(t) {
   t.check(`drive: she drove the whole ${KM ? KM + " km" : "lap"}${DOWN ? " down the lap" : ""}`, along(lastS) >= LEN - 50, `${along(lastS)} m of ${LEN}`);
   t.check("drive: no invisible bumps (≥ 6 m/s lost in a frame with nothing hit)", D.bumps.length === 0, JSON.stringify(D.bumps.slice(0, 8)));
   // (a heart-costing hit only: road-ragers ram her on purpose; a siren ambulance nudges her to pull over)
-  const rear = D.crashes.filter(c => c.fault === "them" && c.imp > 6.5 && c.kind !== "cop" && !/^underworld_/.test(c.kind));
+  // (also not the road's DESIGNED hazards — roadevents/drivers.js' texting drifters and drunk drivers wander across the centre line on purpose
+  //  and cameos/crash.js stages the aftermath: main's run hit "a truck, beh texting, oncoming, d -0.5, 5 m ahead of her at d 1.2")
+  const rear = D.crashes.filter(c => c.fault === "them" && c.imp > 6.5 && c.kind !== "cop" && !/^underworld_/.test(c.kind) && !(c.them && /texting|drunk/.test(c.them.beh || "")));
   t.check("drive: traffic never drives into her hard enough to cost a heart (their fault) on an ordinary lap", rear.length === 0, JSON.stringify(rear.slice(0, 6)));
   if (DOWN) t.check("drive: down the lap no road-rager / gang car is sent (they're driven for the other carriageway)", uwFree === 0 && uwCar === 0, `eligible ${uwFree}×, cars ${uwCar}`);
   t.check("drive: the trip bar always names where she's heading", trips.size > 2 && ![...trips].some(x => !x.trim()), [...trips].join(" | ").slice(0, 400));
