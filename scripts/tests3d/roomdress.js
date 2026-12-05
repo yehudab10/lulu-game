@@ -52,7 +52,7 @@ module.exports = {
     const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
       hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
       bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]],
-      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]] };
+      school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], storefront: [[0.6, -1.6, 0], [1.6, -0.6, -0.6]], shopsPizza: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], shopsBakery: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]] };
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 
     await t.frames(10);
@@ -81,6 +81,8 @@ module.exports = {
     for (const q of ["medium", "low"]) {
       for (const room of ROOMS) {
         await quality(q);
+        // (the one-joke shop room: dressed as a real shop row first — features/storefronts)
+        if (room === "storefront") await t.L(`Promise.all([import("./js/features/storefronts/room.js"), import("./js/features/storefronts/data.js")]).then(([R, Dt]) => { const S = Dt.SHOPS; const id = (${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} && S[${JSON.stringify(process.env.ROOMDRESS_SHOP || "")}]) ? ${JSON.stringify(process.env.ROOMDRESS_SHOP || "")} : Object.keys(S).find(k => S[k] && S[k].pal && S[k].act) || Object.keys(S)[0]; R.dress(id, S[id]); return id; })`);
         await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
         if (!await inRoom(room)) continue;
         await t.frames(40);

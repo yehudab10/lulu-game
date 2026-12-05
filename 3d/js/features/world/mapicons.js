@@ -14,6 +14,17 @@ export function drawnIcon(ic) {
     if (!im) { im = new Image(); im.src = iconUrl(nm); IMG.set(nm, im); }
     return im.complete && im.naturalWidth ? im : null;
 }
+/** → a promise once every drawing asked for so far has decoded (+ the Fredoka weight the chips use). */
+export function ready() {
+    const imgs = [...IMG.values()].filter(im => !(im.complete && im.naturalWidth)).map(im => im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; }));
+    const font = typeof document !== "undefined" && document.fonts && document.fonts.load ? document.fonts.load('700 22px Fredoka').catch(() => {}) : null;
+    return Promise.all([...imgs, font]);
+}
+/** Is everything already there (no redraw needed)? */
+export function isReady() {
+    const fontOk = typeof document === "undefined" || !document.fonts || !document.fonts.check || document.fonts.check('700 22px Fredoka');
+    return fontOk && [...IMG.values()].every(im => im.complete && im.naturalWidth);
+}
 /** Start decoding these (emoji / names) now. */
 export function warm(list) { for (const ic of list || []) drawnIcon(ic); }
 /** The icon alone, centred at x, y, `d` px across. */

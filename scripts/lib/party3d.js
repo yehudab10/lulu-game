@@ -58,17 +58,19 @@ function startRelay(port = 25000 + (process.pid % 20000)) {
   });
 }
 /** A second game page (a friend) in the same browser, opened at …/3d/?test<query>. */
-async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }) {
+async function guestPage(t, label, save2d, query, viewport = { width: 640, height: 360 }, save3d = null) {
   const browser = t.page.context().browser();
   const page = await browser.newPage({ viewport });
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
   page.on("console", m => { const x = m.text(); if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource|net::/.test(x)) errors.push(x); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  await page.addInitScript(({ save2d }) => {
-    if (!sessionStorage.getItem("__seeded")) localStorage.setItem("luluSaveV2", JSON.stringify(save2d));
+  // (save3d: a 3D save to start from — e.g. { settings: { quality: "medium" } }, so AUTO can't step a slow CI machine's page
+  //  down to LOW mid-test and switch off what the test watches)
+  await page.addInitScript(({ save2d, save3d }) => {
+    if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("luluSaveV2", JSON.stringify(save2d)); if (save3d) localStorage.setItem("lulu3dSave", JSON.stringify(save3d)); }
     sessionStorage.setItem("__seeded", "1");
-  }, { save2d });
+  }, { save2d, save3d });
   // (a guest page that navigates on its own after its first load is a bug worth naming: Chrome says WHY — "reload",
   //  "scriptInitiated", "formSubmissionGet", "anchorClick"… — and to where; it lands in `errors` → "<label>: no page errors")
   const navs = [];

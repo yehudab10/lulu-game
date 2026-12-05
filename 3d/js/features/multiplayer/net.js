@@ -590,6 +590,9 @@ function pushRecordToast(name, score) {
     tone(880, 0.09, "triangle", 0.14, 1180);
 }
 /** Fire one of the six 2D emotes (idx 0–5) — or 6 = 👋 wave (sent as the "wave" event). */
+/** Send my state on the next tick, whatever the usual rate (a moment that only lasts a few frames — her door code 8 as she
+ *  gets out / in: at 5 sends a second it could fall between two of them, and nobody saw her door swing). */
+export function flush(n = 1) { if (MP.forceSends < n) MP.forceSends = n; }
 export function sendEmote(idx) {
     if (idx === 6) { sendEvent("wave"); MP.myBurst = { emoji: "👋", t: 1.1 }; tone(700, 0.1, "triangle", 0.14, 950); return; }
     MP.emoteNonce++;
