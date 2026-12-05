@@ -52,6 +52,7 @@ import { tendAmbient, convertAmbient, disposeAmbient, AMB } from "./ambient.js";
 import { shared as sharedTown, seeded as sharedSeeded } from "./shared.js";
 import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } from "./towns/index.js";
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
+import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */

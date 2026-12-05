@@ -183,9 +183,13 @@ module.exports = {
       await t.until(`!!__lulu3d.ctx.law._dbg.L.units.find(u => u.car && u.mode === "chase")`, "a cruiser joins (kerb test)", 10000);
       await putUnit("Route 9", 100, -1.75, 0);
       await t.until(`__lulu3d.ctx.law.searching`, "behind the blocks: SEARCHING (kerb test)", 8000);
+      // (the red "not hidden" line from where she WAS is still up as she pulls in — it must go once she's tucked away)
+      await t.L(`import("./js/hud.js").then(H => (H.toast("🚫 not hidden — park at the kerb or get out of sight", "red", { key: "law:hint" }), true))`);
       await g(`${D}.place("Forest Ave", ${kerb.a}, ${kerb.d}, 0, ${kerb.dir})`);   // …and slips round the block into a parking spot
       const k0 = await g(`ctx.time`);
       await t.until(`__lulu3d.ctx.law.hiding === "town"`, "parked at the kerb out of sight: HIDING", 6000);
+      await t.frames(4);
+      t.check("…and the red 'not hidden' line is gone once she's tucked away", await t.L(`![...document.querySelectorAll(".toast")].some(e => /not hidden/.test(e.textContent) && !e.classList.contains("out"))`));
       const kerbInfo = await g(`${LAW}.hideInfo()`);
       t.check("parked at the kerb among parked cars, out of sight: ctx.law.hiding = 'town' (kerb)", kerbInfo.kind === "town" && kerbInfo.spot === "kerb", JSON.stringify(kerbInfo));
       await t.frames(3);
