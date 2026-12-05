@@ -52,7 +52,7 @@ function dailyUsed() {
 }
 
 /** 🌍 tests: how many shared beats fired (ci/sharedrooms). */
-export const SHARE_STATS = { beats: 0, said: [], fired: [] };
+export const SHARE_STATS = { beats: 0, said: [], fired: [], calls: 0, held: 0, errs: 0 };
 /** Run fn with Math.random seeded from `key` (a string) — the same dice on every screen. */
 function withSeed(key, fn) {
     let h = 2166136261;
@@ -538,7 +538,12 @@ export class Room {
     /** Repeating ambient timer: fn(rt) every rand(min,max) s. gate=true → only when ctx.enabled("interiors"). */
     every(min, max, fn, { gate = true, first = null, mine = false } = {}) {
         // (mine: true — a moment that's only hers, e.g. a line aimed at her; everything else is the room's, shared online)
-        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max), idx: (this.everyN = (this.everyN | 0) + 1), mine });
+        // (its shared identity: WHAT it is — its code + timing — not the order it was made in: a room that makes a timer only on
+        //  some screens (a quality tier, a first visit) must not shift every other timer's beat + dice — CI saw exactly that)
+        const sig = String(min) + "|" + String(max) + "|" + String(fn).replace(/\s+/g, " ").slice(0, 400), seen = this._sigs || (this._sigs = {});
+        seen[sig] = (seen[sig] | 0) + 1;
+        const idx = (h01(sig) * 1e9 >>> 0).toString(36) + (seen[sig] > 1 ? "." + seen[sig] : "");
+        this.timers.push({ min, max, fn, gate, t: first != null ? first : rand(min, max), idx, mine });
     }
 
     say(who, text, opts = {}) {
@@ -588,17 +593,18 @@ export class Room {
      *  one (ci/roomtitle — the owner's biggest complaint is pop-ups on top of each other): when LULU speaks, the card
      *  steps aside at once (she did something — her line is the moment); anyone else's line waits until the card has
      *  gone (≤ 2.6 s, re-checked every 0.25 s). */
-    bubble(text, at, secs, opts, waited = 0) {
+    bubble(text, at, secs, opts, waited = 0, beatOf = SHARE_STATS.ctx) {
+        if (this.shareKey && !waited) SHARE_STATS.calls++;
         const cur = H.notifyState().banner;
         if ((this.cardPending || (cur && cur.key === "room")) && !this.disposed) {
             const hers = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
             if (hers) { H.dropBanners(b => b.key === "room"); this.cardPending = false; }
-            else if (waited < 2.6) { this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25); } }); return; }
+            else if (waited < 2.6) { if (this.shareKey) SHARE_STATS.held++; this.timers.push({ once: true, t: 0.25, gate: false, fn: () => { if (!this.disposed) this.bubble(text, at, secs, opts, waited + 0.25, beatOf); } }); return; }
         }
         // (her own line: never bigger than its normal size on screen, however close the lens is — ci/roomcam: the jukebox's
         //  "*clink* 1 💰 … 🎵 Mazel Tov, Merge Left" filled half the phone)
         const mine = at === this.lulu.obj || (at && at.isObject3D && this.lulu.obj && at.parent === this.lulu.obj);
-        if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60)]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
+        if (this.shareKey && !mine) { const q = this.people.find(q => q.p.obj === at); SHARE_STATS.said.push([q ? q.id : "?", String(text).slice(0, 60), beatOf || ""]); if (SHARE_STATS.said.length > 40) SHARE_STATS.said.shift(); }
         this.bubbles.say(text, at, secs, mine ? Object.assign({ cap: true }, opts) : opts);
     }
     headOf(id) { const r = this.byId[id]; return r ? r.p.obj : null; }
@@ -627,7 +633,8 @@ export class Room {
             if (st[key] == null || b < st[key]) { st[key] = b; return false; }
             if (b === st[key]) return false;
             st[key] = b;
-            withSeed(`${this.shareKey}|m:${key}|${b}`, fn);
+            SHARE_STATS.ctx = "m:" + key + ":" + b;
+            try { withSeed(`${this.shareKey}|m:${key}|${b}`, fn); } finally { SHARE_STATS.ctx = null; }
             return true;
         }
         const k = "t:" + key;
@@ -636,6 +643,28 @@ export class Room {
         st[k] = rand(min, max);
         fn();
         return true;
+    }
+    /** 🌍 Where someone who walks a fixed route is RIGHT NOW on the shared clock: path = [[x, z], …] walked at `speed` m/s,
+     *  `wait` s at each point, back and forth (loop: false) or round (loop: true), offset by a phase from `key` — a pure
+     *  function of the world clock, so every screen (and anyone walking in later) sees them at the same spot. → { x, z, h,
+     *  moving } (h: the heading they walk along), or null when the room isn't shared (the room's own walk code then). */
+    pathAt(key, path, { speed = 1, wait = 1.2, loop = false } = {}, out = {}) {
+        const T = this.shareKey ? roomClock() : null;
+        if (T == null || !path || path.length < 2) return null;
+        const pts = loop ? path.concat([path[0]]) : path.concat(path.slice(0, -1).reverse());
+        let total = 0;
+        const legs = [];
+        for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); legs.push({ a, b, len, t: len / Math.max(0.1, speed) }); total += wait + len / Math.max(0.1, speed); }
+        if (total <= 0) return null;
+        let u = ((T / 1000 + h01(this.shareKey + "#path:" + key) * total) % total + total) % total;
+        for (const L of legs) {
+            if (u < wait) { out.x = L.a[0]; out.z = L.a[1]; out.h = Math.atan2(L.b[0] - L.a[0], L.b[1] - L.a[1]); out.moving = false; return out; }
+            u -= wait;
+            if (u < L.t) { const f = L.t > 0 ? u / L.t : 1; out.x = L.a[0] + (L.b[0] - L.a[0]) * f; out.z = L.a[1] + (L.b[1] - L.a[1]) * f; out.h = Math.atan2(L.b[0] - L.a[0], L.b[1] - L.a[1]); out.moving = true; return out; }
+            u -= L.t;
+        }
+        const e = pts[pts.length - 1]; out.x = e[0]; out.z = e[1]; out.h = 0; out.moving = false;
+        return out;
     }
     /** 🌍 fn() with Math.random seeded from this room + key on every screen (synchronous code only) — or plain fn(). */
     seeded(key, fn) { return this.shareKey && roomClock() != null ? withSeed(this.shareKey + "|" + key, fn) : fn(); }
@@ -776,7 +805,12 @@ export class Room {
                 if (tm.n == null || n < tm.n) { tm.n = n; continue; }        // (walked in mid-beat: the next beat, with everyone)
                 if (n === tm.n) continue;
                 tm.n = n;
-                if (!tm.gate || ctx.enabled("interiors")) { try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); } catch (e) { console.error("[interiors timer]", e); } }
+                if (!tm.gate || ctx.enabled("interiors")) {
+                    SHARE_STATS.ctx = tm.idx + ":" + n;       // (lines said in this moment remember which beat made them — tests)
+                    try { withSeed(`${this.shareKey}|t${tm.idx}|${n}`, () => tm.fn(this)); }
+                    catch (e) { SHARE_STATS.errs++; SHARE_STATS.lastErr = String(e && e.message || e).slice(0, 160); console.error("[interiors timer]", e); }
+                    finally { SHARE_STATS.ctx = null; }
+                }
                 SHARE_STATS.beats++; SHARE_STATS.fired.push(tm.idx + ":" + n); if (SHARE_STATS.fired.length > 80) SHARE_STATS.fired.shift();
                 continue;
             }

@@ -22,6 +22,7 @@ import { applyTvMode, detectPlatform } from "./core/platform.js";
 import { gfx, resolveTier, adaptFrame } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { gfxFrame } from "./core/gfx.js";
+import { nightlightInstall } from "./core/nightlight.js";
 import { Post } from "./core/post.js";
 import { TC, mode as testMode, afterStep as testAfterStep, beforeStep as testBeforeStep, timers as testTimers, idle as testIdle, realNow as testRealNow, runAdd, setGate, gateHit, clearGate } from "./core/testclock.js";
 import "./core/player.js";            // ONE player identity (ctx.player): friends + the property registry
@@ -61,6 +62,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(hemi, sun, sun.target);
 ctx.lights = { hemi, sun, sunOffset: new THREE.Vector3(-38, 70, -26) };
+nightlightInstall(scene);            // (🌙 the night's soft key: in from the first draw — core/nightlight.js)
 
 /** The graphics tier (core/quality.js) → renderer, shadows, LOD distance, draw distance. */
 let post = null;

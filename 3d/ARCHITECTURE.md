@@ -320,6 +320,19 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   has no bloom unless it opts in with `&enable=bloom` (`gfx`, `perf` do): in software WebGL it nearly doubles the
   frame time. Test: `scripts/tests3d/gfx.js` (the setting by pad / keys / touch, saved + reloaded, each tier, bloom
   fallback, AUTO's step-down).
+* **🌙 Night you can play in** (`core/nightlight.js`, ci/nightlight 2026-12-04): night was a black screen with lit shop
+  windows (Lulu a silhouette at 0.015 average brightness). Now, on every tier and for every player alike: (1) atmos' NIGHT
+  palette (`features/atmos/sky.js`) is a brighter, cooler moonlight — the hemisphere fill + the moon's key; the SKY colours
+  are unchanged, dusk + dawn blend through the same keyframes; (2) ONE cool directional light without a shadow, `nightKey`,
+  added at boot (a fixed light count: no recompiles when night falls), at intensity 0 by day and `NL.key` at full night,
+  aimed from over the camera's shoulder at Lulu / her car — so her back, the street ahead and the cars beside her read;
+  (3) Lulu's own materials get a small cool emissive lift at night (`NL.lift`) — her floor; (4) an open shop's windows
+  throw a warm patch on the pavement (`features/storefronts` › `GLOW`: one additive instanced decal for the town, 1 draw
+  only after dark, none for a shuttered shop); (5) atmos' headlight beams a little stronger (her car 0.36 → 0.44, traffic
+  0.3 → 0.36). The lamps' / porches' pools were already there (atmos, the towns, `features/life`). No real per-lamp
+  lights anywhere. Avenue M at 10 pm on LOW: Lulu 0.015 → 0.12 (noon 0.19), the street around her 0.11 → 0.18, her car
+  on the highway 0.11 → 0.22; the sky top stays 0.005. Tune `NL` in `core/nightlight.js`. Test `nightlight` (pictures
+  `3d/docs/qa/nightlight-*`).
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
@@ -524,7 +537,7 @@ lap metre see the same car; multiplayer draws other players by lap metre too: `n
   chavrusas + vaper, city hall's ding, the bank guard's snore, the school's bell rush, the beach gull. What one player does to
   a person (a hotspot with `who`) → the engine's `interiors:served` → together/rooms.js sends ONE room event `rx` {room,
   instance, who} (≤ 1 / 2 s) → everyone else in that room sees that person turn to her (the player drawn nearest) and talk,
-  with a 💬; the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
+  with a small drawn "• • •" speech bubble over them (hidden while they're off her screen; never on the HUD); the dialogue, the choice and the coins stay hers. Houses (`home`, `luluHome`, `realestateHouse`) opt out:
   homes/sharedVisit.js shares residents among friends. Test `sharedrooms`. JFK's planes overhead run on
   the world clock (`airport/planes.js`), the same take-offs + landings for everyone at the airport. Inside Terminal 4½
   (`airport/terminal.js` `worldTick` / `boardAt`): the departures board's 7 flights (a 42 s slot), the row that flips (9 s)
@@ -1619,8 +1632,7 @@ vehicles there (guarded) instead of growing abilities here.
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a
 rocker, chatters, a family on the stoop, a dad washing a driveway minivan from `ctx.town.drives`, a lemonade stand, season yard work —
 raking (Sep–Nov), shovelling (Dec–Feb or snow), watering — and kids playing ball), plus delivery e-bikes in the street (not in a
-party). **The skinned crowd** (`skinrig.js`, ci/animate; behind `SKIN.DEFAULT` — off until the owner OKs the clip
-`3d/docs/qa/crowd-skin.mp4`, `?crowdskin=1` meanwhile; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
+party). **The skinned crowd** (`skinrig.js`, ci/animate; ON by default since the owner's yes 2026-12-04 — `skinrig.js` › `TOWNSKIN.DEFAULT`; `?townskin=0` / `?crowdskin=0` / `?look=0` off; the same switch covers people spawned one by one, `features/lulu/npc.js`, cap MEDIUM 40 / HIGH 96; a busy Midwood street on MEDIUM measured 134 → 137 ms a frame, draws 112 → 103 — `3d/docs/looktest/perf/townskin-midwood.json`; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
 `skinWorks()` compiles its shader once and falls back to the Rig by itself on any error): a person template (Body + Arm_L/R + Leg_L/R)
 is baked into ONE geometry that knows per vertex its limb, the limb's pivot and how far past the elbow / knee it sits (`sp` = slot,
 part, bend weight · `pv` = pivot + the joint's height — 15 attributes in all, WebGL's floor is 16); each drawn person's angles (poseRig's
@@ -2192,7 +2204,7 @@ each), the buffet's door, Lenny the host, Big Shmuel, Mrs. Feder, Gittel's chang
 never below 0, no credit), THEN the outcome is drawn (`odds.js`, the crypto RNG — never a seed in the save), and the result is
 settled in the 3D save at once (`casino.pending` holds the win until the reels show it: `collect()`; a reload mid-spin pays it —
 on the way out or at the next boot). NO DAILY CAP (golden rule 5's one recorded exception); every game has a real house edge
-(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **The
+(the test computes each machine's exact return: Pickle Payout 95.2 %, Cholent Cash 91.6 %, Minivan Millions 89.8 %). **Slots on the machine** (landing 2, the coordinator's send-back): ✋ at a bank → she steps up to its third cabinet, the camera comes in on it (`machineCam`), and ONE canvas plane on the cabinet is its screen — the paytable on the glass, three reels scrolling a weighted strip (`stripOf`) that ease onto the drawn symbols, the payline, a printed slip for the joke notice — + one lamp box that flashes on a win while coins pour into the tray; the controls are a slim strip at the bottom (`#screenCard.cz-strip`). The engine's name pill + hint are hidden in this room (one banner that fades; the controls hint at the bottom, first visit only). **The
 ledger:** `localStorage.luluCasinoLedger` (NOT in the 💾 save code) = {id, seq, net} of every settled bet; at boot, a save whose
 casino count is behind it (an older code restored on this device) gets the difference applied again — an old code can't
 un-lose a bet (on ANOTHER device it can't be caught without relay state: needs the owner). **The joke warning:** lost over 80 %
@@ -2200,9 +2212,16 @@ of the coins she walked in with (walked in with ≥ 40) → once a visit, a paro
 (no extra pop-up). No casino-only prizes; the 📺 rewarded ad only ever exists on the game-over card (never in here). **The 18+
 switch** (`ctx.adult`, core/ctx.js): off (the iPhone app until an 18+ build is approved — STORE_LISTING.md › 5b) → the building
 stands with a CLOSED FOR RENOVATIONS banner, its ✋ only says so, no bets, no pin, no note. Dina's mode: no building at all.
-**Next landings:** blackjack (+ Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
+**🃏 Blackjack** (`blackjack.js`, landing 2): Dovi's table at the back (the other tables stay roped off). An endless shoe (every
+card drawn fresh: nothing to count), NO hole card (the dealer's second card is drawn after Lulu is done — so a 💾 save code made
+mid-hand holds nothing to peek at), S17, 3 : 2, double on any two, no split / insurance, a dealer blackjack takes every bet on
+the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). DEAL = `purse.take` (the bet first), DOUBLE = a
+second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
+a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
+once. Test `casinobj`.
+**Next landings:** the host (Lenny learns her name, comps: the buffet, valet; the hotel invitation via `ctx.hotel.comp(…)` once
 `ci/hotel` has it — until then he just promises it), roulette (ONE wheel on the world clock for the room), craps, a poker room
-for friends, 2–3 parody games. Test `casino`; pictures `3d/docs/qa/casino-*`.
+for friends, 2–3 parody games. Tests `casino`, `casinobj`; pictures `3d/docs/qa/casino-*`.
 
 **The lottery (lottery, ci/lottery — the owner 2026-12-04: "Maybe lottery tickets now that the game is 18+"):** 🎟️ the
 **Tri-State Mazel Lottery** (a parody: its own name, games and slogan), `features/lottery/`. **Where:** a lotto machine

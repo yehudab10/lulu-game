@@ -10,6 +10,11 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   you walk out with nothing. New: coffee (faster on foot), garlic knots / babka (hearts come back), the van's hoodie
   (cops notice you slower). Every little walk-in shop got the bell + a shopkeeper who says hi and goodbye too.
 
+- 2026-12-04 — 🤸 The roll button now tells you when to press it: it lights up and says DODGE when a car is about to
+  hit Lulu (roll and it misses — no heart lost), TUMBLE when she's coming down hard (a big drop now makes her stumble
+  unless she rolls out of it), and HIDE when a cop is chasing her and there's a tree, wall or parked car beside her (roll
+  in behind it and he loses her in a few seconds). A roll also makes the run after it a little faster. Spamming rolls or
+  slides is never faster than just running.
 - 2026-12-04 — 🎟️ Lottery tickets are live (web only — the iPhone app's machines say OUT OF ORDER): a lotto machine
   beside both makolets and Midwood's Gas & Gossip. Four scratch-offs you really scratch with a finger, the stick or the
   keys (2 · 5 · 20 · 50 coins), a Kvetch 5 quick pick drawn every night at 9 PM New York (the same numbers for everyone;

@@ -309,6 +309,8 @@ module.exports = {
       t.check(`${townId}: Shmerel's van has a place by the kerb`, await g(`!!${C}.vanSpot()`));
       await atCounter("black");
       t.check(`${townId}: the van is there (only while she's near)`, await g(`!!(${C}.K.black && ${C}.K.black.van && ${C}.K.black.van.parent)`));
+      // (…and it's SOLID — she walked straight through it: two live circles along it while it's there)
+      t.check(`${townId}: the van is solid (two live circles along it — no walking through it)`, await g(`(() => { const V = ${C}.VAN, v = V.at; return !!v && (V.cols || []).length === 2 && V.cols.every(c => !c.off && Math.hypot(c.x - v.x, c.z - v.z) < 2); })()`));
       const l2 = await label();
       t.check(`${townId}: ✋ at the van (${l2})`, /SHMEREL/.test(l2));
       await t.tap(0); await t.frames(6);
