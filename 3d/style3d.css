@@ -140,7 +140,7 @@ html, body {
 #tripLabel.blade .xs-body { flex-direction: column; gap: 0; align-items: center; }
 #tripLabel.blade .xs-name { font-size: 1.02em; letter-spacing: .02em; }
 #tripLabel.blade .xs-sub { font-size: .58em; opacity: .85; letter-spacing: .16em; }
-#tripLabel.blade.quiet { opacity: .14; }
+#tripLabel.blade.quiet { opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }   /* (gone, not a ghost hanging at 14 % — ci/phoneui; back on a new street) */
 /* a walk-in room's door plaque (the interiors engine → hud.js › roomSign): enamel in a brass frame with two screws, the
    room's drawn glyph (core/icons.js); it swings down on its top edge, holds ~3 s, then fades away — one title per room */
 #tripLabel.xsign.room { --sg: #2b1b2e; --sg-ink: #ffeec4; padding: 6px 20px 5px; border-radius: 6px; border: 2px solid #d9b25a;
@@ -416,6 +416,15 @@ a.back2d { color: var(--pink-dark); font-weight: 700; }
 .hud-br { transform-origin: bottom right; }
 .hud-tl { zoom: var(--hud-scale); }
 .hud-br .speedo { zoom: var(--hud-scale); }
+/* (ci/phoneui: on a big screen — a TV, a 1080p monitor — the HUD grows with the viewport; phones + tablets keep 1) */
+:root { --hud-vp: 1; }
+@media (min-width: 1500px) and (min-height: 860px) { :root { --hud-vp: 1.25; } }
+@media (min-width: 1800px) and (min-height: 1000px) { :root { --hud-vp: 1.45; } }
+@media (min-width: 2400px) and (min-height: 1300px) { :root { --hud-vp: 1.8; } }
+.hud-tl { zoom: calc(var(--hud-scale) * var(--hud-vp)); }
+body:not(.tv) .hud-br .speedo { zoom: calc(var(--hud-scale) * var(--hud-vp)); }
+.hud-tr { zoom: var(--hud-vp); }
+body:not(.tv) #objLine, body:not(.tv) #tripLabel { zoom: var(--hud-vp); }        /* (TV mode already scales these itself) */
 
 /* feature HUD slots */
 .hud-slot { position: absolute; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }

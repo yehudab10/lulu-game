@@ -166,7 +166,7 @@ const away = k => carAway(k);
 const awayLine = k => `Yours — but your <b>${SKINS[k].name}</b> isn't here: it's ${away(k)}. Go get it! <small>(📱 🗺️ Map)</small>`;
 function tiles() {
     return LOT.map(k => ({
-        id: k, name: SKINS[k].name, dot: SKINS[k].body, price: SKIN_SHOP[k].price,
+        id: k, name: SKINS[k].name, dot: SKINS[k].body, dotIcon: "car", price: SKIN_SHOP[k].price,
         state: () => (owns("car", k) ? (inv.selectedSkin === k ? "placed" : "owned") : "buy"),
         tag: () => (owns("car", k) ? (inv.selectedSkin === k ? "✓ Driving it" : "Yours") : ""),
         desc: () => owns("car", k) ? pick(REFAEL.owned) : "",
