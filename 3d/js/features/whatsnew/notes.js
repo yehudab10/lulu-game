@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "casino-floor-looks", date: "2026-12-05", kind: "small", emoji: "🎰", title: "A casino floor that glitters", adult: true, where: "jfk:casino",
+        text: "Every slot machine shows its reels and lights now, the walls got gold wallpaper, and the tables fill your phone held upright." },
     { id: "show-the-move", date: "2026-12-05", kind: "small", emoji: "👆", title: "Less reading, more driving",
         text: "Hints show a thumb on the button instead of a sentence, and the line up top just says what's next: Milk · 1.2 mi." },
     { id: "shiny-coins", date: "2026-12-05", kind: "small", emoji: "🪙", title: "Coins worth grabbing",

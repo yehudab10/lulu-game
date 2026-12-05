@@ -44,13 +44,13 @@ export async function line(f, who, text, opts = {}) {
     const sp = SPEAKERS[who] || { name: who, emoji: "💬", color: "#555" };
     if (opts.onStart) opts.onStart();
     X.blip(who);
-    await dlgSay(opts.name || sp.name, text, { emoji: opts.emoji || sp.emoji, color: sp.color, auto: opts.auto != null ? opts.auto : 0 });
+    await dlgSay(opts.name || sp.name, text, { emoji: opts.emoji || sp.emoji, color: sp.color, auto: opts.auto != null ? opts.auto : 0, person: opts.person || undefined });
     check(f);
 }
 export async function ask(f, who, text, options, opts = {}) {
     check(f);
     const sp = SPEAKERS[who] || { name: who, emoji: "💬", color: "#555" };
-    const i = await dlgChoose(opts.name || sp.name, text, options, { emoji: opts.emoji || sp.emoji, color: sp.color });
+    const i = await dlgChoose(opts.name || sp.name, text, options, { emoji: opts.emoji || sp.emoji, color: sp.color, person: opts.person || undefined });
     check(f);
     // (-1: the question was closed or another feature's line covered it — nobody picked: opts.fallback, never a guess at 0)
     return i >= 0 ? i : Math.max(0, opts.fallback != null ? opts.fallback : 0);

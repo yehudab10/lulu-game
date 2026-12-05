@@ -92,6 +92,72 @@ function bankSign(rt, m, x, z) {
     return s;
 }
 
+/** (ci/artpass2) The walls in a casino wallpaper (gold damask on plum, a darker dado under the rail) instead of flat paint:
+ *  the merged wall mesh gets world-scaled UVs + one canvas texture. */
+function wallpaper(rt) {
+    const mesh = rt.set.scene.getObjectByName("casino_#2A1840"); if (!mesh) return;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#3B1E57"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "rgba(0,0,0,.12)"; for (let x = 0; x < 256; x += 32) g.fillRect(x, 0, 2, 256);
+    // (a small repeating gold diamond-and-dot trellis: reads as wallpaper at any distance, never as a creature)
+    g.strokeStyle = "rgba(224,178,58,.32)"; g.lineWidth = 3;
+    for (let k = -1; k <= 2; k++) { g.beginPath(); g.moveTo(k * 128, 0); g.lineTo(k * 128 + 256, 256); g.stroke(); g.beginPath(); g.moveTo(k * 128 + 256, 0); g.lineTo(k * 128, 256); g.stroke(); }
+    g.fillStyle = "rgba(224,178,58,.45)";
+    for (const [x, y] of [[0, 0], [128, 128], [256, 0], [0, 256], [256, 256], [128, 0], [0, 128], [256, 128], [128, 256]]) {
+        const big = (x + y) % 256 === 0;
+        g.beginPath(); if (big) { g.moveTo(x, y - 14); g.lineTo(x + 10, y); g.lineTo(x, y + 14); g.lineTo(x - 10, y); g.closePath(); } else g.arc(x, y, 5, 0, 7); g.fill();
+    }
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4;
+    const geo = mesh.geometry, P = geo.attributes.position, N = geo.attributes.normal, uv = new Float32Array(P.count * 2), S = 0.9;
+    for (let i = 0; i < P.count; i++) {
+        const side = Math.abs(N.getX(i)) > 0.5;
+        uv[i * 2] = (side ? P.getZ(i) : P.getX(i)) / S; uv[i * 2 + 1] = P.getY(i) / S;
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    mesh.material.map = tex; mesh.material.color.set("#FFFFFF"); mesh.material.needsUpdate = true;
+}
+
+/** (ci/artpass2) Every cabinet's screen: ONE canvas atlas (a column per machine: its name, three reels with its own symbols,
+ *  the payline, a row of bulbs) on ONE merged mesh of 12 planes — the floor reads as slot machines, not lit boxes. */
+function attractScreens(rt) {
+    const ids = BANKS.map(b => b.id), CW = 256, CHh = 184;
+    const cv = document.createElement("canvas"); cv.width = CW * ids.length; cv.height = CHh;
+    const g = cv.getContext("2d");
+    ids.forEach((id, k) => {
+        const m = MACHINES[id], x0 = k * CW;
+        g.fillStyle = "#14081F"; g.fillRect(x0, 0, CW, CHh);
+        g.fillStyle = m.color; g.fillRect(x0, 0, CW, 36);
+        g.fillStyle = "#FFF8E1"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 22px Fredoka, Arial, sans-serif";
+        g.fillText(m.name.toUpperCase(), x0 + CW / 2, 19, CW - 20);
+        const syms = [m.syms[4], m.syms[5], m.syms[3]];
+        for (let r = 0; r < 3; r++) {
+            const rx = x0 + 22 + r * 74;
+            g.fillStyle = "#FFFDF5"; g.fillRect(rx, 48, 64, 92);
+            drawSymbol(g, syms[r], rx + 32, 94, 44);
+            g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(rx, 48, 64, 12); g.fillRect(rx, 128, 64, 12);
+            g.strokeStyle = "#E0B23A"; g.lineWidth = 4; g.strokeRect(rx, 48, 64, 92);
+        }
+        g.strokeStyle = "#FF1744"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 12, 94); g.lineTo(x0 + CW - 12, 94); g.stroke();
+        for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? "#FFD54F" : m.glow; g.beginPath(); g.arc(x0 + 20 + i * 27, 162, 6, 0, 7); g.fill(); }
+    });
+    const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const list = [];
+    BANKS.forEach((b, k) => {
+        for (let i = 0; i < 4; i++) {
+            const pg = new THREE.PlaneGeometry(0.78, 0.55);
+            const uv = pg.attributes.uv;
+            for (let j = 0; j < uv.count; j++) uv.setX(j, (k + uv.getX(j)) / ids.length);
+            pg.translate(b.x - 1.65 + i * 1.1, 1.15, b.z - 0.9 + 0.41);
+            list.push(pg);
+        }
+    });
+    const merged = mergeGeometries(list, false); for (const x of list) x.dispose();
+    const mesh = new THREE.Mesh(rt.own(merged), rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
+    mesh.name = "casino_attract"; rt.add(mesh);
+    return mesh;
+}
+
 // ── the printed felts (one canvas plane each, lying on the table) ──
 /** A dealing shoe (not a black block): a burgundy box, a gold rim, the deck's red backs at its mouth facing the player, a
  *  cream finger slot. y = the felt's height. */
@@ -164,6 +230,11 @@ function build(rt) {
     K.box(W, 0.1, ZFRONT - ZBACK, "#160C22", 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
     for (const s of [-1, 1]) K.box(0.06, 0.08, ZFRONT - ZBACK - 0.6, "#E0B23A", s * (W / 2 - 0.13), 1.0, (ZFRONT + ZBACK) / 2, { metal: 0.6, rough: 0.35 });
     for (let x = -7.5; x <= 7.5; x += 5) for (let z = 5; z > ZBACK + 1; z -= 4.5) K.box(2.2, 0.03, 1.4, "#FFE9B0", x, CEIL - 0.01, z, { e: true });
+    // (ci/artpass2) wall sconces down both long walls + the back: warm lit shades on a gold bracket — the walls aren't a void
+    for (const sx of [-1, 1]) for (let z = 5.5; z > ZBACK + 1; z -= 3.2) {
+        K.box(0.08, 0.3, 0.1, "#E0B23A", sx * (W / 2 - 0.14), 2.35, z, { metal: 0.6, rough: 0.35 }).box(0.16, 0.22, 0.3, "#FFD9A0", sx * (W / 2 - 0.2), 2.55, z, { e: true });
+    }
+    for (let x = -8; x <= 8.01; x += 4) if (Math.abs(x) > 4.5) K.box(0.3, 0.22, 0.16, "#FFD9A0", x, 2.55, ZBACK + 0.2, { e: true });
     col("front1", -W, -1.6, ZFRONT - 0.15, ZFRONT + 1); col("front2", 1.6, W, ZFRONT - 0.15, ZFRONT + 1);
     // the slot banks: 4 cabinets each, back to back with a lit top sign; the screens glow in the machine's colour
     V.banks = [];
@@ -171,17 +242,32 @@ function build(rt) {
         const m = MACHINES[b.id];
         for (let i = 0; i < 4; i++) {
             const x = b.x - 1.65 + i * 1.1, z = b.z - 0.9;
+            // (ci/artpass2) a real cabinet, not a box with a glowing pane: the body, side panels in the machine's colour with a
+            // chrome edge, a lit attract screen (one atlas for every cabinet — attractScreens), a button deck with lit buttons,
+            // a chrome coin tray, a lit topper — all merged by colour (a handful of draws for the whole floor)
             K.box(0.95, 1.5, 0.75, "#1C1C24", x, 0.75, z, { metal: 0.3, rough: 0.5 });
-            K.box(0.8, 0.55, 0.06, m.glow, x, 1.15, z + 0.39, { e: true });
+            for (const sx of [-1, 1]) {
+                K.box(0.05, 1.42, 0.72, m.color, x + sx * 0.49, 0.75, z, { rough: 0.4 });
+                K.box(0.02, 1.42, 0.02, "#CFD8DC", x + sx * 0.5, 0.75, z + 0.37, { metal: 0.8, rough: 0.25 });
+            }
+            K.box(0.84, 0.6, 0.04, "#E0B23A", x, 1.15, z + 0.385, { metal: 0.7, rough: 0.3 });        // (the screen's gold bezel)
             K.box(0.8, 0.12, 0.3, m.color, x, 0.82, z + 0.48);
-            K.box(0.95, 0.3, 0.75, m.color, x, 1.65, z);
+            K.box(0.82, 0.03, 0.3, "#2B2B36", x, 0.895, z + 0.48);                                     // (the deck's top)
+            for (const [bx, col] of [[-0.22, "#FF5252"], [0, "#FFD740"], [0.22, "#69F0AE"]]) K.box(0.12, 0.03, 0.08, col, x + bx, 0.92, z + 0.5, { e: true });
+            K.box(0.5, 0.1, 0.16, "#B0BEC5", x, 0.36, z + 0.42, { metal: 0.85, rough: 0.25 });          // (the coin tray)
+            K.box(0.44, 0.04, 0.12, "#37474F", x, 0.39, z + 0.43);
+            K.box(0.9, 0.06, 0.7, "#E0B23A", x, 1.52, z, { metal: 0.7, rough: 0.3 });
+            K.box(0.95, 0.3, 0.75, m.color, x, 1.68, z);
+            K.box(0.86, 0.18, 0.02, m.glow, x, 1.68, z + 0.38, { e: true });                         // (the lit topper)
             K.box(0.5, 0.45, 0.5, "#3A2A10", x, 0.22, z + 1.05);            // a stool
+            K.box(0.54, 0.08, 0.54, "#8E1B3A", x, 0.48, z + 1.05);          // (its red seat)
         }
         K.box(4.6, 0.12, 0.2, "#E0B23A", b.x, 2.5, b.z - 0.9, { metal: 0.6, rough: 0.3 });
         bankSign(rt, m, b.x, b.z - 0.9);
         col("bank" + b.id, b.x - 2.25, b.x + 2.25, b.z - 1.3, b.z - 0.5);
         V.banks.push({ id: b.id, x: b.x, z: b.z });
     }
+    attractScreens(rt);
     // the cage (left wall): a counter, gold bars, the window sign
     K.box(1.2, 1.15, 4.4, "#4E342E", CAGE.x, 0.57, CAGE.z).box(1.3, 0.06, 4.5, "#D7CCC8", CAGE.x, 1.18, CAGE.z);
     for (let z = CAGE.z - 2; z <= CAGE.z + 2.01; z += 0.4) K.box(0.05, 1.5, 0.05, "#E0B23A", CAGE.x + 0.5, 1.95, z, { metal: 0.8, rough: 0.3 });
@@ -232,6 +318,7 @@ function build(rt) {
     K.box(0.9, 1.1, 0.6, "#3A1F5C", 3.6, 0.55, 5.2).box(1.0, 0.06, 0.7, "#E0B23A", 3.6, 1.12, 5.2);
     col("podium", 3.1, 4.1, 4.9, 5.5);
     K.finish();
+    wallpaper(rt);
     // the people
     rt.person("host", CAST.host.key, { x: 3.6, z: 4.5, ry: Math.PI }, { name: CAST.host.name, colors: CAST.host.colors });
     rt.person("guard", CAST.guard.key, { x: -2.6, z: 6.6, ry: Math.PI * 0.8 }, { name: CAST.guard.name, colors: CAST.guard.colors });
