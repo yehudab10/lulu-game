@@ -11,6 +11,7 @@ import { canvasTex, facingRoad } from "../../world.js";
 import { Merger, Atlas, lookMaterials } from "../town/kit.js";
 import * as LY from "./layout.js";
 import { LOT, NAMES } from "./lines.js";
+import { facadeBake } from "../town/facade.js";
 
 const OWN = ["exits_building", "exits_canopy", "exits_semi", "exits_picnic", "exits_vending", "exits_kiosk", "exits_garage", "exits_dogrun", "exits_lamp"];
 // 🚗 (ci/worldlook) the lot's parked cars: the towns' parked build (≈ 740 triangles, the improved fleet's shape) — on
@@ -38,7 +39,7 @@ function mats() {
         stall: new THREE.MeshStandardMaterial(Object.assign({ map: stallTex, roughness: 0.7, transparent: true, alphaTest: 0.5 }, off(-5))),
         dash: new THREE.MeshStandardMaterial(Object.assign({ map: dashTex, roughness: 0.7, transparent: true, alphaTest: 0.5 }, off(-5))),
         walk: new THREE.MeshStandardMaterial({ color: "#C9C4BA", roughness: 0.95 }),
-        look: lookMaterials(),
+        look: lookMaterials({ facade: true }),      // (🏠 ci/facades: the shop + garage walls, roofs, windows — town/facade.js)
     };
     return M;
 }
@@ -203,11 +204,12 @@ on("chunk:dispose", ({ chunk }) => { chunk.dead = true; });
 
 function buildProps(R, chunk, s0, s1) {
     const E = R.s, mg = new Merger(2000), signs = [];
+    mg.facade = facadeBake();
     const inChunk = u => E + u >= s0 && E + u < s1;
     for (const p of LY.PROPS) {
         if (!inChunk(p.u)) continue;
         const tpl = models[p.key], m = matAt(R, p.u, p.d, p.yaw);
-        mg.add(tpl, m, p.tint || null, { at: [0, 0] });
+        mg.add(tpl, m, p.tint || null, { at: [0, 0], fkey: p.key });
         // the faces on the props' anchors
         const q = at(R, p.u, p.d, p.yaw), fx = Math.sin(q.yaw) * 0.06, fz = Math.cos(q.yaw) * 0.06;
         const face = (anchor, cell, w, h, dy = 0) => { const v = anchorWorld(tpl, anchor, m); if (v) signs.push({ cell, x: v.x + fx, y: v.y + dy, z: v.z + fz, yaw: q.yaw, w, h }); };

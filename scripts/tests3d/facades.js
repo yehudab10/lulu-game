@@ -24,7 +24,8 @@ module.exports = {
   async run(t) {
     const g = t.game;
     const shot = async name => { if (!SHOTS) return; fs.mkdirSync(QA, { recursive: true }); await t.page.screenshot({ path: path.join(QA, `facades-${SHOTS}-${name}-2026-12-05.png`) }); };
-    const hush = `(ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), document.querySelectorAll("#dialog.open").forEach(d => d.classList.remove("open")), true)`;
+    const hush = `(ctx.law.hold(99999), ctx.hustle && ctx.hustle.hold && ctx.hustle.hold(1e6), document.querySelectorAll("#dialog.open").forEach(d => d.classList.remove("open")),
+      [...document.querySelectorAll("#hud div, body > div")].filter(d => /Lulu's phone/.test(d.textContent) && d.querySelectorAll("div").length < 6).forEach(d => d.style.visibility = "hidden"), true)`;
     const info = () => t.L(`(() => { const r = __lulu3d.renderer; const o = r.info.autoReset; r.info.autoReset = false; r.info.reset();
       return new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => { const i = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.info.autoReset = o; res(i); }))); })()`);
 
@@ -40,7 +41,7 @@ module.exports = {
         if (L === "solid" || L === "flat" || L === "far") { solid++; if (a.facade) fac++; } if (L === "glow" || L === "farglow") { glow++; if (a.win) win++; } });
       return { solid, fac, glow, win, patched: !!(T.mats.solid.userData.facade && T.mats.glow.userData.facade) }; })()`);
     t.check(`the town's merged clusters carry the facade (${st.fac}/${st.solid}) + window (${st.win}/${st.glow}) attributes, the looks are patched`,
-      SHOTS === "before" || (st.fac >= st.solid * 0.25 && st.win >= 1 && st.patched), JSON.stringify(st));
+      SHOTS === "before" || (TIER === "low" ? st.fac === 0 && st.win === 0 : st.fac >= st.solid * 0.25 && st.win >= 1 && st.patched), JSON.stringify(st));
 
     // ── views: on foot at a spot facing a yaw (world), or in the car on a street ──
     const footAt = (x, z, yaw) => g(`(() => { const F = ctx.foot.debug.F; F.pos.set(${x}, 0.05, ${z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos);
