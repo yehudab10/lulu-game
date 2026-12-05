@@ -3,7 +3,7 @@
 // the camera get the NEAR build drawn over them (lib_car.build_parked: ≈ 740 triangles — a lofted body, cut arches, round
 // tyres + hubs, glass, lights, bumpers). The far build stands inside the near one, so where both are drawn only the near
 // one is seen — and nothing about the merge changes.
-//   • ONE InstancedMesh per near model (2 draw calls in all), refilled from T.pcars a frame at a time: the cars within
+//   • ONE InstancedMesh per near model (2 draw calls in all, +2 in the shadow pass where there are shadows), refilled from T.pcars a frame at a time: the cars within
 //     NEAR_CAR.d metres of the camera and not behind it, none that's lifted out (parked.js: bumped / walked up to — a
 //     real model then) or gone. Each instance's paint is its instance colour, applied to the Paint parts only.
 //   • No extra build work and no extra memory per town: the near geometry is made once per model.
@@ -73,7 +73,8 @@ export function setupNearCars(T) {
         const mesh = new THREE.InstancedMesh(g, material(), CAP);
         mesh.count = 0;
         mesh.frustumCulled = false;            // (refilled every frame with only what's near and ahead)
-        mesh.castShadow = false; mesh.receiveShadow = true;
+        // (a real sun shadow near the camera, like every moving car's — where it matters; the far ones keep the soft patch)
+        mesh.castShadow = !!(ctx.gfx && ctx.gfx.T && ctx.gfx.T.shadows); mesh.receiveShadow = true;
         mesh.name = "town:nearcars:" + k;
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         mesh.setColorAt(0, _c.set(1, 1, 1));
