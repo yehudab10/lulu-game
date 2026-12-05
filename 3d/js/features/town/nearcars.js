@@ -106,7 +106,7 @@ export function tickNearCars(T) {
         if (pc.gone || pc.live) continue;
         const dx = pc.x - _l.x, dz = pc.z - _l.z, d2 = dx * dx + dz * dz;
         if (d2 > R2) continue;
-        if (d2 > 36 && dx * ux + dz * uz < -3) continue;     // (behind the camera: not drawn anyway)
+        if (d2 > 64 && dx * ux + dz * uz < -7) continue;     // (wholly behind the camera — a car alongside it still shows its front half)
         const mesh = N.by[NEAR_OF[pc.key]];
         if (!mesh || mesh.count >= CAP) continue;
         const i = mesh.count++;
