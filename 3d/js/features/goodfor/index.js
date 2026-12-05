@@ -27,7 +27,7 @@ import { heal } from "../../core/driving.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
 import { buyExtra } from "../garage/buy.js";
-import { addWindowHook } from "../cityhall/lobby.js";
+import { addWindowHook, WIN_LABELS } from "../cityhall/lobby.js";
 import { special, stockToday, goodOf } from "../shops/kit.js";
 import { STOCK } from "../shops/data.js";
 import { townName } from "../together/where.js";
@@ -199,6 +199,11 @@ addWindowHook("permits", async (rt, who, name) => {
     await rt.say(name, fill(L.permitOk, { town: tn }), o);
     return true;
 }, -50);
+// (the window's ✋ says it — after the errands' own labels, which win)
+on("boot", () => {
+    const prev = WIN_LABELS.permits;
+    WIN_LABELS.permits = () => { const p = prev && prev(); if (p) return p; const t = ctx.town && ctx.town.id; return t && !permitted(t) && !dina() ? L.permitLabel : null; };
+});
 on("boot", () => { try { if (ctx.cars && ctx.cars.safeSpot) ctx.cars.safeSpot(r => !!(r && r.town && !r.hw && permitted(r.town))); } catch (e) { console.warn("[goodfor] permit", e); } });
 
 // ── 🎳 a finished game → Charm ──

@@ -32,7 +32,7 @@ export const L = {
     watchOk: "*signs it* \"Lulu — Midwood — I WATCH.\" Pomerantz nods. The patrols will know her as one of the good ones. For a bit.",
     watchWanted: "Officer Pomerantz looks at the sheet. Then at her file. Then at the sheet. \"…Maybe next time, hon.\"",
     // 🏛️
-    permitOpt: "🅿️ A residents' parking permit · 20",
+    permitLabel: "📝 PERMITS — 🅿️ a parking permit",
     permitAsk: "A residents' parking permit for {town}. Good for one day: your cars parked here don't get towed. 20 coins. Fill in form P-37. Then P-37b.",
     permitOk: "*stamp* There. Your cars in {town} are untowable until tomorrow. Tuvia will be devastated.",
     permitHave: "You already have one — {town}, good until {when}. Frame it.",
