@@ -1,6 +1,8 @@
 # ci/camfix2 — the camera's first two minutes, part 2 (2026-12-05)
 
 ## Left (≤ 10 lines)
+- camfix › DOOR KNOCK up #30 (Midwood, a pine boxing the doorstep) went red once in a long gate run (67 % covered) and
+  green in 3 re-runs incl. the full file: a flaky marginal spot (see ci-camfix.md), not from these changes.
 - (C) upright at Ima's door the top ~20 % shows the pale space above the dollhouse's ceiling edge (behind the HUD) and
   the bottom the low front wall (solid) — readable; a dark backdrop round the house would finish it.
 - (D) dropped: done by another agent (main fee3f091, core/seethrough.js).
