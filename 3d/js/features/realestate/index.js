@@ -338,7 +338,7 @@ async function viewing(rec) {
         await say(R.name, pick(VIEWING.hello), { emoji: R.emoji });
         for (const l of pitch(rec).slice(0, 3)) { if (sc.done) break; await say(R.name, l, { emoji: R.emoji }); }
         while (!sc.done) {
-            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji });
+            const i = await choose(R.name, `${rec.address} — ${rec.label}. ${fmt(v)} coins.${ctx.perks && ctx.perks.homeLine ? " " + ctx.perks.homeLine() : ""}`, ["🏠 Look inside", `💰 Buy it — ${fmt(v)} 💰`, "🏦 A mortgage?", "✖ Not today"], { emoji: R.emoji });
             if (i === 0) { into = true; break; }
             if (i === 1) { if (await buy(rec, { realtor: R })) break; continue; }
             if (i === 2) { await say(R.name, mortgageLine(rec), { emoji: R.emoji }); continue; }

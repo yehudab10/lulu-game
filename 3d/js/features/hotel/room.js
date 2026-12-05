@@ -230,6 +230,8 @@ async function sleep(rt) {
     }, { ms: 900 });
     if (!D.morning) { D.morning = true; if (D.view) D.view.redraw(0); }
     s.slept = (s.slept | 0) + 1; ctx.hotel.saveSoon();
+    // a real night's rest: features/perks (rested + breakfast) — its own API, a suite rests longest
+    try { if (ctx.perks && ctx.perks.stay) ctx.perks.stay({ place: "hotel", tier: s.suite ? 3 : s.from !== "paid" ? 2 : 1, nights: 1 }); } catch (e) { console.warn("[hotel] perks", e); }
     emit("hotel:sleep", { room: s.room });
     emit("stat", { id: "hotelNights", n: 1 });
     rt.busy = false;

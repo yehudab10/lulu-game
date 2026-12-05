@@ -312,11 +312,15 @@ export function engaged(F, kind) {
 
 /** Other features slowing her down (features/airport: Rex has her shoelace) — fns (F) → a multiplier 0–1, or 1. */
 export const SLOW = [];
-/** Speed multiplier for her walk/run right now (terrain × sore feet × SLOW). */
+/** …and the other way (features/perks' ☕ coffee): fns(F) → a multiplier ≥ 1, the product capped at FAST_CAP. */
+export const FAST = [];
+const FAST_CAP = 1.25;
+/** Speed multiplier for her walk/run right now (terrain × sore feet × SLOW × FAST). */
 export function speedMul(F) {
-    let k = baseMul(F);
+    let k = baseMul(F), up = 1;
     for (const f of SLOW) { try { const m = f(F); if (m >= 0 && m < 1) k *= m; } catch (e) { /* not theirs */ } }
-    return k;
+    for (const f of FAST) { try { const m = f(F); if (m > 1) up *= m; } catch (e) { /* not theirs */ } }
+    return k * Math.min(FAST_CAP, up);
 }
 /** On paved ground or right beside a road off the highway (a ramp, the cross road out to an attached town — Midwood's runs
  *  60–75 m out, through the "mud" band — a lot): the fields' grass / mud aren't under her feet. (cached per frame) */
@@ -797,7 +801,7 @@ function jaywalkStar(F, B) {
 
 // ── test / debug surface (ctx.foot.bounds) ───────────────────────────────
 export const api = {
-    EDGE, NUDGE, free: FREE, slow: SLOW,
+    EDGE, NUDGE, free: FREE, slow: SLOW, fast: FAST,
     get state() { const F = current && current(); return F ? F.bx : null; },
     /** Which band she's standing in: lanes | shoulder | verge | grass | mud | grounds (a rest area's lot / lawn) (busy: a chase / a scripted moment). */
     get zone() { const F = current && current(); return F && F.bx ? F.bx.zone : null; },
