@@ -120,9 +120,16 @@ function dogTick(D, dt) {
             o.rotation.y += dh * Math.min(1, dt * 5);
             o.position.x += Math.sin(o.rotation.y) * v * dt; o.position.z += Math.cos(o.rotation.y) * v * dt;
         }
-    } else if (D.mode === "sniff" && Math.random() < dt * 0.6) {        // (a little shuffle forward while he sniffs)
-        o.position.x += Math.sin(o.rotation.y) * 0.08; o.position.z += Math.cos(o.rotation.y) * 0.08;
+    } else if (D.mode === "sniff") {
+        // (a slow shuffle forward while he sniffs: ~8 cm every other second — as a speed, so there is no frame where he jumps)
+        D.shuf = Math.max(0, (D.shuf || 0) - dt);
+        if (D.shuf <= 0 && Math.random() < dt * 0.6) D.shuf = 0.5;
+        if (D.shuf > 0) { o.position.x += Math.sin(o.rotation.y) * 0.16 * dt; o.position.z += Math.cos(o.rotation.y) * 0.16 * dt; }
     }
+    // (he stays in his run — the shuffle used to drift past the trot's 3.5 m — and doesn't walk through Lulu's feet)
+    { let dx = o.position.x - D.cx, dz = o.position.z - D.cz; const dl = Math.hypot(dx, dz);
+      if (dl > 3.6) { o.position.x = D.cx + dx / dl * 3.6; o.position.z = D.cz + dz / dl * 3.6; }
+      if (fp) { dx = o.position.x - fp.x; dz = o.position.z - fp.z; const d = Math.hypot(dx, dz); if (d < 0.8 && d > 1e-3) { o.position.x = fp.x + dx / d * 0.8; o.position.z = fp.z + dz / d * 0.8; } } }
     if (near && D.mode !== "trot") {
         let dh = Math.atan2(fp.x - o.position.x, fp.z - o.position.z) - o.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
         o.rotation.y += dh * Math.min(1, dt * 3);

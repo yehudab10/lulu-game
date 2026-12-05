@@ -284,13 +284,21 @@ module.exports = {
       // (Kugel has his own little life — not a fixed loop: his joints move (tail always wags) and he sits / sniffs / trots)
       if (dog) {
         await g(`(() => { const D = ctx.exits.debug.LIFE.dog; window.__kg = { modes: {}, tails: [], legs: 0 }; D.modeT = 0; return true; })()`);
+        // (every rendered frame: he never jumps (a sniff's shuffle was an 8 cm pop), never leaves his run, never stands inside her)
+        await g(`(() => { const S = window.__kgs = { step: 0, far: 0, near: 9, n: 0, px: null, pz: null, stop: false };
+          const tick = () => { if (S.stop) return; const D = ctx.exits.debug.LIFE.dog; if (D) { const o = D.obj.position, F = ctx.foot.pos;
+            if (S.px != null) S.step = Math.max(S.step, Math.hypot(o.x - S.px, o.z - S.pz)); S.px = o.x; S.pz = o.z; S.n++;
+            S.far = Math.max(S.far, Math.hypot(o.x - D.cx, o.z - D.cz)); if (F) S.near = Math.min(S.near, Math.hypot(o.x - F.x, o.z - F.z)); }
+            requestAnimationFrame(tick); }; requestAnimationFrame(tick); return true; })()`);
         for (let i = 0; i < 24; i++) {
           await t.frames(10);
           if (i === 8 || i === 16) await g(`(ctx.exits.debug.LIFE.dog.modeT = 0, true)`);
           await g(`(() => { const D = ctx.exits.debug.LIFE.dog, K = window.__kg; K.modes[D.mode] = 1; if (D.tail) K.tails.push(+D.tail.rotation.y.toFixed(2)); if (D.legs.some(l => l && Math.abs(l.rotation.x) > 0.05)) K.legs++; return true; })()`);
         }
         const kg = await g(`(() => { const K = window.__kg; return { modes: Object.keys(K.modes), tailMoves: new Set(K.tails).size, legs: K.legs, joints: !!(ctx.exits.debug.LIFE.dog.tail && ctx.exits.debug.LIFE.dog.legs.every(Boolean)) }; })()`);
-        t.check("Kugel: a real little life (his tail wags, he changes what he's doing)", kg.joints && kg.tailMoves > 3 && (kg.modes.length >= 2 || kg.legs > 0), JSON.stringify(kg));
+        const ks = await g(`(() => { const S = window.__kgs; S.stop = true; return { step: +S.step.toFixed(3), far: +S.far.toFixed(2), near: +S.near.toFixed(2), n: S.n }; })()`);
+        t.check("Kugel: smooth (no frame moves him more than 12 cm), stays in his run (≤ 3.7 m from his corner), never inside Lulu (≥ 0.75 m)", ks.n > 30 && ks.step < 0.12 && ks.far <= 3.7 && ks.near >= 0.75, JSON.stringify(ks));
+                t.check("Kugel: a real little life (his tail wags, he changes what he's doing)", kg.joints && kg.tailMoves > 3 && (kg.modes.length >= 2 || kg.legs > 0), JSON.stringify(kg));
       }
       if (t.check("Kugel the dog is in the pet area", !!dog)) {
         await g(`(() => { const D = ctx.exits.debug.LIFE.dog, F = ctx.foot.debug.F; D.petT = 3; F.pos.set(D.obj.position.x + 1.1, 0, D.obj.position.z); return true; })()`);
