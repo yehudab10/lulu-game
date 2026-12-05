@@ -3,8 +3,8 @@
 /** How much roadside each graphics level gets (per 200 m chunk). LOW gets none: its draws + triangles stay as they were. */
 export const DENSITY = {
     low: null,
-    medium: { clumps: 6, trees: [3, 6], hedges: 2, fence: 0.55, woods: 2, farm: 0.4, board: 0.3, posts: 50, rails: true, cast: true },
-    high: { clumps: 9, trees: [3, 7], hedges: 3, fence: 0.7, woods: 3, farm: 0.45, board: 0.3, posts: 50, rails: true, cast: true },
+    medium: { clumps: 6, trees: [3, 6], hedges: 2, fence: 0.55, woods: 2, farm: 0.6, board: 0.3, posts: 50, rails: true, cast: true },
+    high: { clumps: 9, trees: [3, 7], hedges: 3, fence: 0.7, woods: 3, farm: 0.65, board: 0.3, posts: 50, rails: true, cast: true },
 };
 
 /** Where things stand (metres to the side of the road's centre line; the shoulder ends at 8.8). */
@@ -16,7 +16,7 @@ export const PLACE = {
     hedge: [26, 62],
     fence: 15.5,
     woods: [115, 230],    // the far tree lines (the middle distance)
-    farm: [46, 82],
+    farm: [38, 70],
     board: [21, 27],
     townWin: [-260, 2200], // lap metres around a town's exit where nothing far stands on the right (the town is there)
 };

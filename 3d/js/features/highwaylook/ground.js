@@ -8,6 +8,7 @@
 // Rows + speckle + stripes fade out where they'd be smaller than a pixel (fwidth): no shimmer at speed, no tiling (the
 // fields are hashed cells of a warped grid, the same for everyone, fixed to the world). LOW keeps the tones only.
 import * as THREE from "three";
+import { setWeatherSnow } from "./caps.js";
 
 export const GU = {
     uHwMask: { value: null }, uHwC: { value: new THREE.Vector3(0, 0, 1024) },
@@ -39,17 +40,17 @@ if (uHwOn > 0.001) {
   vec2 hwCs = vec2(92.0, 61.0);
   vec2 hwCid = floor(hwQ / hwCs), hwF = fract(hwQ / hwCs);
   float hwA = hwH(hwCid), hwB = hwH(hwCid + 17.3);
-  float hwRowP = (hwB < 0.5 ? hwQ.x : hwQ.y) * 2.618;
-  float hwRowAa = (1.0 - smoothstep(0.35, 0.9, fwidth(hwRowP))) * uHwDetail;
+  float hwRowP = (hwB < 0.5 ? hwQ.x : hwQ.y) * 1.848;
+  float hwRowAa = (1.0 - smoothstep(0.5, 1.4, fwidth(hwRowP))) * uHwDetail;
   float hwRow = sin(hwRowP);
   vec3 hwT = vec3(0.93 + hwB * 0.12, 0.96 + hwB * 0.07, 0.92);                         // pasture
   float hwRa = 0.0;
-  hwT = mix(hwT, vec3(0.78, 0.9, 0.66), step(0.25, hwA)); hwRa = mix(hwRa, 0.28, step(0.25, hwA));   // green crop rows
-  hwT = mix(hwT, vec3(1.9, 1.04, 0.5), step(0.5, hwA)); hwRa = mix(hwRa, 0.14, step(0.5, hwA));      // wheat
-  hwT = mix(hwT, vec3(1.62, 0.56, 0.66), step(0.64, hwA)); hwRa = mix(hwRa, 0.30, step(0.64, hwA));  // ploughed
-  hwT = mix(hwT, vec3(0.7, 0.8, 0.62), step(0.76, hwA)); hwRa = mix(hwRa, 0.0, step(0.76, hwA));     // lush, darker
+  hwT = mix(hwT, vec3(0.5, 0.62, 0.5), step(0.25, hwA)); hwRa = mix(hwRa, 0.5, step(0.25, hwA));     // dark crop green, rows
+  hwT = mix(hwT, vec3(2.9, 0.95, 0.75), step(0.5, hwA)); hwRa = mix(hwRa, 0.22, step(0.5, hwA));     // wheat gold
+  hwT = mix(hwT, vec3(1.55, 0.36, 0.75), step(0.64, hwA)); hwRa = mix(hwRa, 0.45, step(0.64, hwA));  // ploughed brown
+  hwT = mix(hwT, vec3(0.62, 0.74, 0.55), step(0.76, hwA)); hwRa = mix(hwRa, 0.0, step(0.76, hwA));   // lush, darker
   float hwMead = step(0.86, hwA);
-  hwT = mix(hwT, vec3(1.04, 1.02, 0.9), hwMead); hwRa *= 1.0 - hwMead;                                 // meadow
+  hwT = mix(hwT, vec3(1.12, 1.0, 0.8), hwMead); hwRa *= 1.0 - hwMead;                                 // meadow
   hwT *= 1.0 + hwRa * hwRowAa * hwRow * 0.5;
   // wildflowers in a meadow: a dot in some 0.9 m cells (yellow / white / violet)
   vec2 hwSc = floor(hwP / 0.9);
@@ -60,10 +61,10 @@ if (uHwOn > 0.001) {
   hwT = mix(hwT, hwFl, hwDot * hwDotAa * hwMead * 0.9);
   // the margins between fields: a darker grassy strip
   float hwE = min(min(hwF.x, 1.0 - hwF.x) * hwCs.x, min(hwF.y, 1.0 - hwF.y) * hwCs.y);
-  float hwMg = (1.0 - smoothstep(0.9, 2.4, hwE)) * (1.0 - smoothstep(0.6, 2.0, fwidth(hwE)));
-  hwT = mix(hwT, vec3(0.84, 0.93, 0.78), hwMg * 0.9);
+  float hwMg = (1.0 - smoothstep(1.2, 3.2, hwE)) * (1.0 - smoothstep(1.0, 3.0, fwidth(hwE)));
+  hwT = mix(hwT, vec3(0.55, 0.68, 0.5), hwMg * 0.95);
   float hwFk = (1.0 - hwM.g) * uHwFields * (1.0 - hwVerge);
-  diffuseColor.rgb *= mix(vec3(1.0), hwT, hwFk * 0.9);
+  diffuseColor.rgb *= mix(vec3(1.0), hwT, hwFk);
   // shade under the tree lines
   diffuseColor.rgb *= 1.0 - hwM.b * 0.32 * uHwOn;
 }`;
@@ -77,7 +78,7 @@ const SNOW = `
     float hwIn2 = step(0.0, hwUv2.x) * step(hwUv2.x, 1.0) * step(0.0, hwUv2.y) * step(hwUv2.y, 1.0);
     vec4 hwM2 = texture2D(uHwMask, clamp(hwUv2, 0.0, 1.0)) * hwIn2;
     float hwD2 = 34.0 - hwM2.r * (255.0 / 19.0) * 2.0;
-    vec3 hwC = diffuseColor.rgb;
+    vec3 hwC = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.97), hwSn * 0.72);
     // soft blue-grey drift shadows, fixed to the world
     float hwDr = sin(vGW.x * 0.09 + sin(vGW.y * 0.05) * 2.0) * sin(vGW.y * 0.07 + vGW.x * 0.021) + 0.35 * sin(vGW.x * 0.023 - vGW.y * 0.031);
     hwC *= mix(vec3(1.0), vec3(0.78, 0.85, 0.97), smoothstep(0.15, 0.95, hwDr) * 0.6 * hwSn);
@@ -90,8 +91,8 @@ const SNOW = `
     vec2 hwQ2 = vec2(vGW.x * 0.94 + vGW.y * 0.34, -vGW.x * 0.34 + vGW.y * 0.94) + vec2(sin(vGW.y * 0.0093) * 16.0, sin(vGW.x * 0.0117) * 16.0);
     vec2 hwCid2 = floor(hwQ2 / vec2(92.0, 61.0));
     float hwA2 = hwH(hwCid2), hwB2 = hwH(hwCid2 + 17.3);
-    float hwRp = (hwB2 < 0.5 ? hwQ2.x : hwQ2.y) * 2.618;
-    float hwRaa = 1.0 - smoothstep(0.3, 0.9, fwidth(hwRp));
+    float hwRp = (hwB2 < 0.5 ? hwQ2.x : hwQ2.y) * 1.848;
+    float hwRaa = 1.0 - smoothstep(0.5, 1.4, fwidth(hwRp));
     float hwFk2 = (1.0 - hwM2.g) * uHwFields;
     float hwRows = step(0.25, hwA2) * step(hwA2, 0.76) * smoothstep(0.55, 0.95, sin(hwRp)) * hwRaa * hwFk2;
     hwC = mix(hwC, vec3(0.42, 0.36, 0.24), hwRows * 0.45 * hwSn);
@@ -115,6 +116,7 @@ export function patchGround(gm) {
         Object.assign(sh.uniforms, GU);
         // (atmos' weather patch, chained before us, owns the snow cover uniform: our snow look reads it when it's there)
         const snowU = sh.uniforms.uAtmosSnow ? "uAtmosSnow" : "0.0";
+        setWeatherSnow(sh.uniforms.uAtmosSnow);
         sh.fragmentShader = "uniform sampler2D uHwMask; uniform vec3 uHwC; uniform float uHwOn; uniform float uHwFields; uniform float uHwDetail;\n#define HW_SNOW " + snowU + "\n" + HASH + "\n" +
             sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG)
                 .replace("#include <roughnessmap_fragment>", SNOW + "\n#include <roughnessmap_fragment>");
