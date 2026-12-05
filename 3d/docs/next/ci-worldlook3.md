@@ -13,7 +13,7 @@
 4. **Midwood's campus** (d3688fa8) — `landmarks.js › dressCampus`: dressed piers + plaques (the whole parody name on ONE
    plaque — coordinator's rule), railings, monument, plaza + flagpole, trees / benches / lamps. Merged, 0 draws, ≈ 4k tris.
 5. **Porch frames at the lens** (adeed7a8) — `seethrough.js › FRAME_FLAG` for Midwood house porches (Trim + low Roof
-   vertices), near ring only (gone by 3.25 m, thinning from 5.6 m).
+   vertices), near ring only (gone inside 4.6 m, whole past 4.9 m — a blink, no big stippled post).
 6. **Road puddle** — `roadevents/construction.js › pudMats`: the flat blue circle → water (irregular rim, the road through
    its edge, sky reflection, wet lip, ripples, glint). Cosmetic only. Test `roadpatch`.
 

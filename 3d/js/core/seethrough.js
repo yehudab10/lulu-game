@@ -32,7 +32,9 @@ export const SEE_TUBE = { r0: 1.15, r1: 0.6, short: 0.35, minY: 0.3 };
 /** ci/worldlook2: anything patched that stands RIGHT AT THE LENS thins out too, on or off the line — a street sign, a
  *  pole, a tree's crown, a kerb car within `full` m of the camera is gone, from `start` m it starts to thin (walking the
  *  sidewalks, these filled a corner of a phone screen). */
-export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6, frame: [2.5, 2.15] };      // (frame: × full, × start → gone by 3.25 m, thinning from 5.6 m)
+export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6, frame: [3.54, 1.885] };
+// (frame: × full, × start → a porch frame is GONE inside 4.6 m and whole past 4.9 m — a blink, never a big half-stippled
+//  post: the dither across a dark column against the sky read as static — the coordinator, ci/worldlook3)
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("seenear") === "0") { SEE_NEAR.full = 0; SEE_NEAR.start = 0.001; }     // (off: before / after pictures)
 
 const U = {
