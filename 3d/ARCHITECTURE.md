@@ -1484,6 +1484,13 @@ TRUCK — `carshape.js › TRUCK`, its own geometry + material variant: the box 
 in two instanced draws; the real model stays (hidden) for the physics; a car she hit, or a scripted one (`ai` / `free` /
 `keep`: riders, props), stays the real model. MEDIUM / HIGH unchanged. `?lowfleet=0`.
 
+**The pickup coin (ci/worldlook3, `core/coin.js`):** every coin mesh (the road's chunks, a town's `T.coinMesh`, the party's
+Gelt Dash via `coinParts`, the story's) shares `coinGeometry()` (a 24-sided disc, 96 tris, a `cface` attribute: face vs
+edge) and the coin material patched by `patchCoinMaterial` — the struck face is the SHADER (a raised rim with a lit bevel,
+a sunk field with a fine border ring, an embossed star, a milled edge, a glint band that sweeps each coin now and then,
+phased by where it stands). `coinPose(c, time, base, phase)` is the one pose: a slow spin + bob, 0.7× on foot (eased),
+and a 0.3 s POP when taken (swell, jump, whirl, gone — `c._tk`). Positions, values, the magnet: unchanged.
+
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
 (Midwood @ 3600, Lakewood @ 7600, every 8 km), `routeAt(k)` → the k-th stop `{town, s}`, `routeFrom(s)`. The planner

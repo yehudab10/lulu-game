@@ -9,6 +9,7 @@ import { ctx, emit, listenersOf } from "./core/ctx.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ChunkMerger, restFilter } from "./merge.js";
 import { farLod } from "./lod.js";
+import { coinGeometry, patchCoinMaterial, coinPose } from "./core/coin.js";
 
 const _tint = new THREE.Color();
 const _cm = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cv = new THREE.Vector3(), _cs = new THREE.Vector3(), _UP = new THREE.Vector3(0, 1, 0);
@@ -296,17 +297,17 @@ function materials() {
         pole: new THREE.MeshStandardMaterial({ color: "#8a6a4a", roughness: 0.9 }),
         metal: new THREE.MeshStandardMaterial({ color: "#9aa3ab", roughness: 0.5, metalness: 0.6 }),
         wire: new THREE.LineBasicMaterial({ color: "#3a3a3a", transparent: true, opacity: 0.55 }),
-        coin: new THREE.MeshStandardMaterial({ color: "#ffc61a", emissive: "#b8860b", emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.75 }),
+        coin: patchCoinMaterial(new THREE.MeshStandardMaterial({ color: "#ffc61a", emissive: "#b8860b", emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.75 })),
         heart: new THREE.MeshStandardMaterial({ color: "#ff3d7f", emissive: "#c2185b", emissiveIntensity: 0.6, roughness: 0.35 }),
     };
     return MAT;
 }
 
+const _cpose = {};
 let GEO = null;
 function geometry() {
     if (GEO) return GEO;
-    const coin = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20);
-    coin.rotateX(Math.PI / 2); // face along Z, so spinning about Y shows its face
+    const coin = coinGeometry();   // (face along Z, so spinning about Y shows its face — core/coin.js: the struck face is the shader's)
     const pole = new THREE.CylinderGeometry(0.13, 0.17, 8.2, 7);
     pole.translate(0, 4.1, 0);
     const bar = new THREE.BoxGeometry(2.4, 0.14, 0.14);
@@ -736,9 +737,9 @@ class Chunk {
         const mtx = _cm, q = _cq, v = _cv, sc = _cs, cs = this.coins;
         for (let i = 0; i < cs.length; i++) {
             const c = cs[i];
-            q.setFromAxisAngle(_UP, time * 3 + c.s * 0.1);
-            const y = 1.05 + Math.sin(time * 4 + c.s) * 0.12;
-            mtx.compose(v.set(c.x, y, c.z), q, sc.setScalar(c.taken ? 0 : c.value > 1 ? 1.25 : 1));
+            const P = coinPose(c, time, c.value > 1 ? 1.25 : 1, c.s, _cpose);
+            q.setFromAxisAngle(_UP, P.yaw);
+            mtx.compose(v.set(c.x, P.y, c.z), q, sc.setScalar(P.k));
             this.coinMesh.setMatrixAt(i, mtx);
         }
         this.coinMesh.instanceMatrix.needsUpdate = true;
