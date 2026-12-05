@@ -20,12 +20,19 @@ import * as THREE from "three";
 export const LEAF_FLAG = 4;
 /** Does a scenery material's parts get the flag (by its name)? → the flag or 0. */
 export const SIGN_FLAG = 8;      // (ci/worldlook2: a sign's face — only thinned right at the lens, never along the tube)
-export const seeFlag = name => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole)$/i.test(name || "") ? LEAF_FLAG : /^(Sign|StopSign|StreetSign)/.test(name || "") ? SIGN_FLAG : 0;
+/** ci/worldlook3: a Midwood house's porch frame — its columns + rail are the model's `Trim` (a dark trim tint makes them a
+ *  black post-and-beam right beside the sidewalk, filling a corner of the screen at 3–5 m). Near the lens only (no tube —
+ *  never holed between her and the camera's line), in a wider ring than a sign's (SEE_NEAR.frame). Only the house models
+ *  whose porch it is (`key`: the placed model) — every other model's Trim is a window frame on a wall. */
+export const FRAME_FLAG = 16;
+const FRAME_KEYS = /^town_mw_(house|rowhouse)$/;
+export const seeFlag = (name, key) => /Leaves|^Brush$|^Bush|^(Bark|PalmBark|Pole)$/i.test(name || "") ? LEAF_FLAG : /^(Sign|StopSign|StreetSign)/.test(name || "") ? SIGN_FLAG
+    : name === "Trim" && FRAME_KEYS.test(key || "") ? FRAME_FLAG : 0;
 export const SEE_TUBE = { r0: 1.15, r1: 0.6, short: 0.35, minY: 0.3 };
 /** ci/worldlook2: anything patched that stands RIGHT AT THE LENS thins out too, on or off the line — a street sign, a
  *  pole, a tree's crown, a kerb car within `full` m of the camera is gone, from `start` m it starts to thin (walking the
  *  sidewalks, these filled a corner of a phone screen). */
-export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6 };
+export const SEE_NEAR = { full: 1.3, start: 2.6, leaf: 1.6, frame: [2.5, 2.15] };      // (frame: × full, × start → gone by 3.25 m, thinning from 5.6 m)
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("seenear") === "0") { SEE_NEAR.full = 0; SEE_NEAR.start = 0.001; }     // (off: before / after pictures)
 
 const U = {
@@ -58,9 +65,10 @@ const FRAG_CUT = `
         float h = dot(vSeeW - uSeeA, ab) / max(dot(ab, ab), 1e-4);
         // (right at the lens: on or off the line — vSee 2 = only this, no tube: a sign board on a wall isn't cut;
         //  vSee 3 = a town tree's leaves / trunk / a pole: the tube + a wider ring at the lens — a crown beside the camera)
-        vec2 nr = vSee > 2.5 ? uSeeNear * ${SEE_NEAR.leaf.toFixed(2)} : uSeeNear;
+        //  vSee 4 = a porch frame (FRAME_FLAG): only the ring at the lens, a wider one)
+        vec2 nr = vSee > 3.5 ? uSeeNear * vec2(${SEE_NEAR.frame[0].toFixed(2)}, ${SEE_NEAR.frame[1].toFixed(2)}) : vSee > 2.5 ? uSeeNear * ${SEE_NEAR.leaf.toFixed(2)} : uSeeNear;
         float k = 1.0 - smoothstep(nr.x, nr.y, length(vSeeW - uSeeA));
-        if ((vSee < 1.5 || vSee > 2.5) && h > 0.0 && h < 1.0) {
+        if ((vSee < 1.5 || (vSee > 2.5 && vSee < 3.5)) && h > 0.0 && h < 1.0) {
             float r = mix(uSeeR.x, uSeeR.y, h);
             float d = length(vSeeW - uSeeA - ab * h);
             k = max(k, 1.0 - smoothstep(r * 0.55, r, d));
@@ -83,7 +91,8 @@ export function seeThrough(m, { all = false, near = false } = {}) {
             .replace("#include <color_vertex>", `#include <color_vertex>
     vSee = ${near ? "2.0" : all ? "1.0" : "0.0"};
     #ifdef USE_COLOR
-        if (vColor.r > ${(SIGN_FLAG - 1).toFixed(1)}) { vColor.r -= ${SIGN_FLAG.toFixed(1)}; vSee = 2.0; }
+        if (vColor.r > ${(FRAME_FLAG - 1).toFixed(1)}) { vColor.r -= ${FRAME_FLAG.toFixed(1)}; vSee = 4.0; }
+        else if (vColor.r > ${(SIGN_FLAG - 1).toFixed(1)}) { vColor.r -= ${SIGN_FLAG.toFixed(1)}; vSee = 2.0; }
         else if (vColor.r > ${(LEAF_FLAG - 1).toFixed(1)}) { vColor.r -= ${LEAF_FLAG.toFixed(1)}; vSee = 3.0; }
     #endif`)
             .replace("#include <project_vertex>", `#include <project_vertex>
@@ -96,7 +105,7 @@ export function seeThrough(m, { all = false, near = false } = {}) {
     }`);
         sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>" + FRAG_CUT);
     };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see4" + (near ? "n" : all ? "a" : "f"); };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see5" + (near ? "n" : all ? "a" : "f"); };
     m.needsUpdate = true;
     return m;
 }

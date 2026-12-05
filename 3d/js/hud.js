@@ -588,7 +588,7 @@ export function dockSpot(w, h) {
     if (!phoneHud() || el.hud.classList.contains("hidden")) return undefined;
     const W = innerWidth, Hh = innerHeight, x = Math.max(12, Math.min(W - w - 12, 12)), c = clearWindow();
     let top = 12;
-    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)"])
+    for (const sel of ["#hud .hud-tl .pill", "#pauseBtn", "#phoneBtn", "#objLine.phone:not(.empty)", "#hud .hud-top", "#slot-left > *", "#slot-right > *", "#slot-center > *:not(#banner)", "#banner:not(.hidden):not(.held)"])      // (ci/artpass: + a place's title banner — her line sat on the rest area's)
         for (const o of document.querySelectorAll(sel)) { if (!shownEl(o)) continue; const r = o.getBoundingClientRect(); if (r.left < x + w + 6 && r.right > x - 6) top = Math.max(top, r.bottom + 8); }
     let bottom = W > Hh ? Hh : c.y0 * Hh;                       // upright: above the window; on its side: the left column
     for (const sel of ["#stickBase", "#touchExtra > *", "#touch .tbtn"]) for (const o of document.querySelectorAll(sel)) {
