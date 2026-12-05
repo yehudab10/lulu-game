@@ -77,6 +77,9 @@ const FRAG_CUT = `
             float d = length(vSeeW - uSeeA - ab * h);
             k = max(k, 1.0 - smoothstep(r * 0.55, r, d));
         }
+        // (ci/worldlook3: the fade is SHARPENED before the dither — a piece is nearly whole or nearly gone, the half-stippled
+        //  band is a thin edge: a big pine / a porch post half-dithered across a third of a phone read as green static)
+        k = smoothstep(0.3, 0.7, k);
         // (screen-space dither: a soft edge without transparency — no sorting, it stays one draw)
         float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
         if (k > n) discard;
@@ -109,7 +112,7 @@ export function seeThrough(m, { all = false, near = false } = {}) {
     }`);
         sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>" + FRAG_CUT);
     };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see5" + (near ? "n" : all ? "a" : "f"); };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : "") + "|see6" + (near ? "n" : all ? "a" : "f"); };
     m.needsUpdate = true;
     return m;
 }
