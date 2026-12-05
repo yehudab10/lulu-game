@@ -26,6 +26,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { pause, setControlRow } from "../../core/screens.js";
 import * as H from "../../hud.js";
 import "./style.js";
+import "./look.js";                // (after style.js: the game-UI layer on top of it — ci/phoneui)
 import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp, refresh, buildCorner, refreshCorner, visibleApps, partyOn } from "./ui.js";
 import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown } from "./inbox.js";
 import "./apps.js";

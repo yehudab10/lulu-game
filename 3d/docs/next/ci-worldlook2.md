@@ -13,5 +13,15 @@
 - Measured (same spots, before → after): Midwood Ave M driving MEDIUM 109–115k → 114–119k tris (traffic varies), 117–130 →
   118–127 calls; Lakewood on foot MEDIUM 120–128k → 99k; LOW 89–103k → 78–106k.
 
+## Step 2 — moving cars
+- Looked at town + highway traffic at phone size, MEDIUM + LOW (noon + night). MEDIUM's moving minivans (the improved lite
+  build) sit fine beside the new kerb cars — left as they are.
+- LOW (weak phones, PS5 / TV): town minivans were today's grey box model, ~a dozen draws each. Now a town minivan in
+  sight nearer than 100 m is the kerb's near build (minivan shape) in ONE instanced draw (`town/cars.js` › lowIM); a car
+  she's hit is the real model again. Far drivers (> 100 m) + the ambient minivans from the ramp use the kerb's far
+  minivan build (`ambient.js`).
+- Far hills (`features/horizon`): tinted toward the sky's blue — they were the ground colour and read as a flat beige
+  band at the end of a town street.
+
 ## Left
 - (filled in as the steps land)

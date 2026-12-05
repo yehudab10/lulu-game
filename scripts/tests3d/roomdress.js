@@ -11,7 +11,7 @@ const QA = process.env.ROOMDRESS_QA || "";
 const DATE = "2026-12-05";
 const ROOMS = (process.env.ROOMDRESS_ROOMS || "police").split(",");
 // draw calls (main pass, max over the frames measured) + triangles, MEDIUM — the room with its people, as she walks in
-const BUDGET = { police: { calls: 112, tris: 60000 }, courthouse: { calls: 82, tris: 60000 } };      // (before the dressing: precinct 86 calls, 32.5k tris · courthouse 60, 37.3k)
+const BUDGET = { police: { calls: 112, tris: 60000 }, courthouse: { calls: 82, tris: 60000 }, hospital: { calls: 122, tris: 70000 }, cityhall: { calls: 92, tris: 80000 } };      // (before the dressing: precinct 86 calls, 32.5k tris · courthouse 60, 37.3k · hospital 103, 45.4k · city hall 74, 58.5k)
 
 module.exports = {
   name: "roomdress",
@@ -45,7 +45,8 @@ module.exports = {
     const pose = (x, z, ry) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
     const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
-      hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]] };
+      hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
+      bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]] };
     const inRoom = id => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(id)}`, `inside ${id}`, 90000);
 
     await t.frames(10);

@@ -122,7 +122,7 @@ export const cam = {
      *  auto { yaw, k } (ease toward that yaw while the look is left alone — foot: down the road / the street),
      *  clip(tgt, dx, dy, dz, D) → the farthest the camera may sit from the pivot along that direction (walls), or
      *  { d, noLift } (noLift: don't rise over her head when that close — she's under a tree). */
-    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null } = {}, dt = 1 / 60) {
+    orbit(obj, { dist = 6.6, look = 1.2, fov = 58, y = null, auto = null, clip = null, camera: own = null, up = 0, maxY = Infinity } = {}, dt = 1 / 60) {
         // (opts.camera: a room's own camera — features/interiors, ci/doors: the SAME rig + look indoors; no world glide)
         const camera = own || ctx.camera;
         // the rig wasn't running last frame (a cutscene's shot, a script's camera): its follow point jumps to her at
@@ -181,11 +181,14 @@ export const cam = {
         } else { FREE.clipD = 99; FREE.noLift = false; }
         // (pressed right up against a wall: rather than sit in it, the camera rises over her head and looks down)
         const lift = D < 1.5 && !FREE.noLift ? (1.5 - D) * 1.4 : 0;
-        camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift, FREE.tgt.z - fz * cp * D);
+        // (opts.up: a room's lens sits this much higher, looking down a little over her shoulder — ci/talkcam step 3 — and
+        //  never over opts.maxY, the room's ceiling less a margin)
+        const upNow = up > 0 ? Math.max(0, Math.min(up, maxY - (FREE.tgt.y + sp * D + lift))) : 0;
+        camera.position.set(FREE.tgt.x - fx * cp * D, FREE.tgt.y + sp * D + lift + upNow, FREE.tgt.z - fz * cp * D);
         // the look point sits a little ahead of her (she stands a touch low in the frame, the way she's going)
         // (risen over her head against a wall / a room's door: the look point comes in toward her, so she stays in frame)
         const ahead = 1.8 - Math.min(1.5, lift * 1.2);
-        camera.lookAt(FREE.tgt.x + fx * ahead, FREE.tgt.y - 0.05 - lift * 0.3, FREE.tgt.z + fz * ahead);
+        camera.lookAt(FREE.tgt.x + fx * ahead, FREE.tgt.y - 0.05 - lift * 0.3 + upNow * 0.15, FREE.tgt.z + fz * ahead);
         camera.fov += (fov + (portrait ? 14 : 0) - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
         if (own) return;
