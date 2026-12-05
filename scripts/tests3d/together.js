@@ -128,6 +128,8 @@ async function body(t, guests) {
   // the house farthest from the host, so the pointer has a long way to point
   const hi = await A.game(`(() => { const hs = ctx.homes.homes(); const c = ${JSON.stringify(await g(`({ x: ctx.car.pos.x, z: ctx.car.pos.z })`))}; let b = 0, bd = -1; hs.forEach((h, i) => { const d = Math.hypot(h.ap.x - c.x, h.ap.z - c.z); if (d > bd && d < 260) { bd = d; b = i; } }); const h = hs[b]; ctx.foot.debug.F.pos.set(h.ap.x, 0.05, h.ap.z); return b; })()`);
   await A.frames(4);
+  // (the picture run pins a talkative scene — the plumber's — so there's something to hear; plain runs take the clock's)
+  if (process.env.TOGETHER_SHOTS) await Promise.all([g(`(ctx.homes.debug.scene("plumber"), true)`), A.game(`(ctx.homes.debug.scene("plumber"), true)`)]);
   await A.game(`ctx.homes.enter(${hi}, "guest", "door")`);
   if (!await A.until(`ctx.state === "interior"`, "guest goes into the house", 60000)) return;
   await Hp.until(`(() => { const l = ctx.together.locate(${GU}); return !!l && l.kind === "door" && l.inside; })()`, "host: the guest is inside → the door", 40000);
@@ -191,6 +193,36 @@ async function rooms(t, g, Hp, A, hostUid, guestUid, hi) {
   if (await g(visit + ".res.length")) {
     const watcher = String(await g("ctx.party.uid")) > String(await A.game("ctx.party.uid")) ? Hp : A;
     await watcher.until(visit + ".res.some(r=>r.following)", "one shared resident routine", 30000);
+    // ci/sharedhomes: the house's chatter on the shared clock — the same resident, the same words, the same slot
+    const said = visit + ".ambSaid";
+    const chatty = await g(`(() => { const V = ${visit}, sd = V.scene && V.scene.def; return !!(sd && sd.ambient) && V.res.some(r => { const A = sd.ambient, L = A[r.kind] || ((r.kind === "boy" || r.kind === "girl") ? A["*kid"] : null) || A["*"]; return L && L.length; }); })()`);
+    const okSaid = !chatty ? null :  await Hp.until(`!!${said}`, "host: a resident chats", 60000) && await A.until(`!!${said}`, "guest: a resident chats", 60000);
+    if (okSaid) {
+      let sa = null, sb = null;
+      for (let k = 0; k < 12; k++) { sa = await g(said); sb = await A.game(said); if (sa && sb && sa.n === sb.n) break; await Hp.frames(20); }
+      if (process.env.TOGETHER_SHOTS) {        // (a two-screen picture: each screen shot the moment IT says the slot's line)
+        const near = `(() => { const c = ctx.homes.debug.VISIT.cur, V = c.V, r = V.res.find(q => q.id === V.ambSaid.who); if (!r) return false; const o = r.p.obj.position, L = c.rt.lulu.obj; L.position.set(o.x + 1.3, 0, o.z + 1.3); L.rotation.y = Math.atan2(o.x - L.position.x, o.z - L.position.z); c.rt.vel.set(0, 0, 0); return true; })()`;
+        // (a resident's bubble waits ≤ 2.6 s while the room's title banner is up — the host walked in last: let it go first)
+        await Hp.until(`!(() => { const b = document.getElementById("banner"); return !!b && !b.classList.contains("hidden") && b.offsetParent !== null; })()`, "the host's house banner goes", 30000);
+        const n0 = (await g(said)).n;
+        await Hp.until(`${said}.n !== ${n0}`, "the next line", 60000);
+        const n1 = (await g(said)).n;
+        await g(near); await Hp.frames(6);
+        await Hp.page.screenshot({ path: "smoke-shots/sharedhomes-host.png" });
+        await A.until(`${said} && ${said}.n >= ${n1}`, "the guest's same slot", 30000);
+        await A.game(near); await A.frames(6);
+        await A.page.screenshot({ path: "smoke-shots/sharedhomes-guest.png" });
+      }
+      t.check("the same resident says the same line on both screens (the house's chatter is shared)", !!sa && !!sb && sa.n === sb.n && sa.who === sb.who && sa.line === sb.line, JSON.stringify({ sa, sb }));
+    } else if (okSaid === null) console.log("    (a quiet scene in this house — nobody has anything to say: the chatter check is skipped)");
+    else t.check("the house's chatter is shared", false, JSON.stringify(await g(`(() => { const V = ${visit}; return { scene: V.scene && V.scene.def.id, n: V.ambN, shared: V.ambShared, why: V.ambWhy, dialog: ctx.dialogOpen, yard: !!V.yard, res: V.res.map(r => r.kind + ":" + r.state) }; })()`)));
+    // …and who has seen her: a resident the host's screen has in alarm shows "!" on the guest's screen too
+    const ri = await g(`${visit}.res.findIndex(r => !r.K.animal)`);
+    if (ri >= 0) {
+      await g(`(() => { const V = ${visit}; const r = V.res[${ri}]; r.state = "alarm"; r.meter = 1; ctx.homes.debug.force.noCatch = true; return true; })()`);
+      t.check("a resident alarmed on one screen shows ❗ on the friend's screen", await A.until(`(() => { const r = ${visit}.res[${ri}]; return r.fRank >= 2 && /^!/.test(r.ind.key || ""); })()`, "guest sees the alarm", 30000));
+      await g(`(() => { const r = ${visit}.res[${ri}]; r.state = "routine"; r.meter = 0; return true; })()`);
+    }
   }
   // the guest walks across the room → the host sees her right there
   const spot = await A.game(`(() => { const rt = ctx.homes.debug.VISIT.cur.rt, B = rt.bounds; const x = (B.x0 + B.x1) / 2 + 1.1, z = 0.4; rt.lulu.obj.position.set(x, 0, z); return { x, z }; })()`);

@@ -21,7 +21,9 @@ import { S, clamp, lerp, smooth, dirFrom, moonTex, C1, C2, V1, V2, V3, M4, Q4, D
 // az 0 = straight down the road, +90 = left, ±180 = behind) · night: darkness ·
 // cl/ce/cei: cloud colour / emissive / emissive intensity.
 const NOON = { top: "#3f9be6", mid: "#9fd4fa", bottom: "#dff3ff", fog: "#d4efff", near: 160, far: 640, hs: "#cfeaff", hg: "#5f8a45", hi: 1.35, sc: "#fff1dc", si: 2.6, cl: "#ffffff", ce: "#ffffff", cei: 0.35 };
-const NIGHT = { top: "#070b24", mid: "#111c44", bottom: "#26345e", fog: "#162040", near: 75, far: 440, hs: "#5c6cb0", hg: "#1a1a2c", hi: 0.72, sc: "#a9b9ff", si: 0.55, cl: "#56608a", ce: "#2c3660", cei: 0.32 };
+// (night: a moonlit fill that keeps colours + shapes — ci/nightlight: was hs #5c6cb0 · hg #1a1a2c · hi 0.72 · si 0.55, a black
+//  street on a phone; core/nightlight.js adds the soft key from over the camera's shoulder. The SKY colours are unchanged.)
+const NIGHT = { top: "#070b24", mid: "#111c44", bottom: "#26345e", fog: "#162040", near: 75, far: 440, hs: "#6f80c8", hg: "#2c3050", hi: 0.86, sc: "#b0beff", si: 0.66, cl: "#56608a", ce: "#2c3660", cei: 0.32 };
 const MORNING = { w: 0.55, top: "#4f8fd6", mid: "#b9d6ef", bottom: "#ffd9b8", fog: "#eadbc8", near: 140, far: 600, hs: "#ffe6cc", hg: "#6b7a4a", hi: 1.2, sc: "#ffcf96", si: 2.2, el: 14, az: -150, night: 0, cl: "#fff3ea", ce: "#ffd8bf", cei: 0.4 };
 const RAW = [
     Object.assign({ t: 0 }, MORNING),
@@ -30,7 +32,7 @@ const RAW = [
     Object.assign({ t: 0.31, w: 0.08, el: 40, az: -70, night: 0 }, NOON),
     { t: 0.41, w: 0.7, top: "#3d6ec4", mid: "#f0b878", bottom: "#ffd394", fog: "#f2c897", near: 135, far: 580, hs: "#ffd9ad", hg: "#6d5a3a", hi: 1.15, sc: "#ffb866", si: 2.45, el: 8.5, az: 24, night: 0, cl: "#ffe4c4", ce: "#ffb070", cei: 0.45 },
     { t: 0.48, w: 0.92, top: "#29306e", mid: "#e2715d", bottom: "#ffae5e", fog: "#d98b6c", near: 115, far: 520, hs: "#ffa587", hg: "#4c3b4f", hi: 0.95, sc: "#ff7b3d", si: 1.7, el: 2.5, az: 26, night: 0.15, cl: "#ffb59a", ce: "#ff7a5c", cei: 0.5 },
-    { t: 0.535, w: 1, top: "#141c48", mid: "#3d3b7c", bottom: "#9a5c86", fog: "#3c365f", near: 90, far: 470, hs: "#7270b8", hg: "#2a2440", hi: 0.85, sc: "#9098ff", si: 0.55, el: -6, az: 22, night: 0.7, cl: "#6a5a8a", ce: "#4a3a6a", cei: 0.35 },
+    { t: 0.535, w: 1, top: "#141c48", mid: "#3d3b7c", bottom: "#9a5c86", fog: "#3c365f", near: 90, far: 470, hs: "#7474bc", hg: "#2c2646", hi: 0.86, sc: "#949cff", si: 0.6, el: -6, az: 22, night: 0.7, cl: "#6a5a8a", ce: "#4a3a6a", cei: 0.35 },
     Object.assign({ t: 0.6, w: 1, el: -30, az: 0, night: 1 }, NIGHT),
     Object.assign({ t: 0.83, w: 1, el: -25, az: -140, night: 1 }, NIGHT),
     { t: 0.9, w: 0.95, top: "#2a3876", mid: "#c98aa6", bottom: "#ffbf96", fog: "#c4a0ae", near: 105, far: 510, hs: "#c0a6d8", hg: "#4a4650", hi: 0.95, sc: "#ff9e72", si: 1.3, el: -1, az: -145, night: 0.35, cl: "#f0b8c0", ce: "#d08098", cei: 0.45 },

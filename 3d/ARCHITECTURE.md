@@ -321,6 +321,19 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   has no bloom unless it opts in with `&enable=bloom` (`gfx`, `perf` do): in software WebGL it nearly doubles the
   frame time. Test: `scripts/tests3d/gfx.js` (the setting by pad / keys / touch, saved + reloaded, each tier, bloom
   fallback, AUTO's step-down).
+* **🌙 Night you can play in** (`core/nightlight.js`, ci/nightlight 2026-12-04): night was a black screen with lit shop
+  windows (Lulu a silhouette at 0.015 average brightness). Now, on every tier and for every player alike: (1) atmos' NIGHT
+  palette (`features/atmos/sky.js`) is a brighter, cooler moonlight — the hemisphere fill + the moon's key; the SKY colours
+  are unchanged, dusk + dawn blend through the same keyframes; (2) ONE cool directional light without a shadow, `nightKey`,
+  added at boot (a fixed light count: no recompiles when night falls), at intensity 0 by day and `NL.key` at full night,
+  aimed from over the camera's shoulder at Lulu / her car — so her back, the street ahead and the cars beside her read;
+  (3) Lulu's own materials get a small cool emissive lift at night (`NL.lift`) — her floor; (4) an open shop's windows
+  throw a warm patch on the pavement (`features/storefronts` › `GLOW`: one additive instanced decal for the town, 1 draw
+  only after dark, none for a shuttered shop); (5) atmos' headlight beams a little stronger (her car 0.36 → 0.44, traffic
+  0.3 → 0.36). The lamps' / porches' pools were already there (atmos, the towns, `features/life`). No real per-lamp
+  lights anywhere. Avenue M at 10 pm on LOW: Lulu 0.015 → 0.12 (noon 0.19), the street around her 0.11 → 0.18, her car
+  on the highway 0.11 → 0.22; the sky top stays 0.005. Tune `NL` in `core/nightlight.js`. Test `nightlight` (pictures
+  `3d/docs/qa/nightlight-*`).
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
@@ -1622,8 +1635,7 @@ vehicles there (guarded) instead of growing abilities here.
 sidewalks (round corners, across, back), up to ~40 porch / lawn / driveway scenes sit on the houses (`ctx.town.homes`: a reader on a
 rocker, chatters, a family on the stoop, a dad washing a driveway minivan from `ctx.town.drives`, a lemonade stand, season yard work —
 raking (Sep–Nov), shovelling (Dec–Feb or snow), watering — and kids playing ball), plus delivery e-bikes in the street (not in a
-party). **The skinned crowd** (`skinrig.js`, ci/animate; behind `SKIN.DEFAULT` — off until the owner OKs the clip
-`3d/docs/qa/crowd-skin.mp4`, `?crowdskin=1` meanwhile; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
+party). **The skinned crowd** (`skinrig.js`, ci/animate; ON by default since the owner's yes 2026-12-04 — `skinrig.js` › `TOWNSKIN.DEFAULT`; `?townskin=0` / `?crowdskin=0` / `?look=0` off; the same switch covers people spawned one by one, `features/lulu/npc.js`, cap MEDIUM 40 / HIGH 96; a busy Midwood street on MEDIUM measured 134 → 137 ms a frame, draws 112 → 103 — `3d/docs/looktest/perf/townskin-midwood.json`; `?crowdskin=0` / `?look=0` off; MEDIUM + HIGH only, LOW = today's Rig exactly;
 `skinWorks()` compiles its shader once and falls back to the Rig by itself on any error): a person template (Body + Arm_L/R + Leg_L/R)
 is baked into ONE geometry that knows per vertex its limb, the limb's pivot and how far past the elbow / knee it sits (`sp` = slot,
 part, bend weight · `pv` = pivot + the joint's height — 15 attributes in all, WebGL's floor is 16); each drawn person's angles (poseRig's
@@ -2415,6 +2427,24 @@ camera stays over it: `foot/jump.js camClip` stops where the lot ends), and stop
 "get out and walk up to a car". Uncle Refael (npcMan, a dark work jacket — gruff, short, no haggling; the owner renamed him 2026-11-22) stands at the door while she's within 70 m (spawned / dropped — nothing loaded far
 away). Events `shops:open` {place, town}, `shops:buy` {kind, id, price}, `shops:car` {id, how}, `shops:test` {id, phase};
 stats `shopsVisits`, `shopsTestDrives`, `skinsBought`. Test: `scripts/tests3d/shops.js` (`SHOPS_PART=guide,home,lot,…`).
+
+**The shop kit (ci/shops3: "improved shops in every way").** What every small shop shares is written once in
+`shops/kit.js` (+ `shops/goods.js`) and CALLED by the makolet + Shmerel's van (`counter.js`), the pizza shop + the bakery
+(`rooms.js`), the storefront walk-ins (`storefronts/room.js`: bell + owner hello / goodbye only) and the clothes shops (bell,
+till, the clerk watching). The day's stock: `special(place, ids)` = one good at 20–30 % off, a pure hash of the DATE + the
+place (`seasons/calendar.js` now — tests pin it; friends see the same), `KIT.special.max` a day at that price; the weekly
+RARE good (`rareOn(place)`: 2 days a week by a hash of the week, 1 a day, then SOLD OUT); a PUNCH CARD per place (`store
+("shops3").punch`: 5 paid buys → the next good ≤ `KIT.punch.cap` is free — goods, never coins); hours (`KIT.hours`,
+storefronts/hours.js: round the clock, Shabbos / Yom Tov closed — the party's shared day → the ✋ says CLOSED); `bell()` /
+`till()`; the keeper (`react(person, place, ev, say, lines)` — a line + a GESTURE for enter / buy / free / poor / special /
+sold / bye / nothing; `watch()` turns him to her). `goodsTiles(place, opts)` makes the one buy card's tiles (card.js now
+takes a price FUNCTION, `was` (struck through), `chip`, `does` / `has` / `joke`, `try` → one 🎧 Try button, `onPoor`,
+`onClose(bought)`); `buyGood` pays through garage/buy.js (`buyItem(id, { price })` / `buyExtra`) and gives what a GOODS row
+says (`perk` → `ctx.perks.give`, `heal` once a run, `missiles`). `goods.js › shelf()` stands every good IN the world with a
+canvas price tag (yellow = special, red = can't afford, SOLD OUT, ✓ YOURS, 🎟️ FREE) — on a table by the makolet's door /
+the van's side door while she's near on foot, on the pizza / bakery counter (each good its own ✋ → the card on it). Every
+number + line: `shops/data.js` › `GOODS`, `ITEM_DOES`, `STOCK`, `KIT`. Events `shops:keeper` {place, ev}, `shops:good`
+{place, id, price, free, special}. Test `shops3`.
 
 **The Parking Challenge on a lot** (`features/parking`, ci/parkinglot; the owner, 2026-11-22: "I want one main world and that's
 it… parking challenge should move to a lot"). No separate scene any more (the old roadside lot set, its sky, the zoom-in and the
