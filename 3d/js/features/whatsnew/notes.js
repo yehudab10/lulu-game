@@ -17,6 +17,8 @@ export const NOTES = [
     // ── 2026-12-04 ──
     { id: "shoppers-doors", date: "2026-12-04", kind: "small", emoji: "🛍️", title: "Shoppers come and go",
         text: "Customers walk into the open shops through their doors, and out again. And the city bus now waits for you instead of driving through." },
+    { id: "casino-blackjack", date: "2026-12-04", kind: "small", emoji: "🃏", title: "Dovi deals blackjack", adult: true, where: "jfk:casino",
+        text: "Blackjack is open at Resorts Whirled. Hit, stand or double down. Dovi stands on seventeen, and on principle." },
     { id: "roll-uses", date: "2026-12-04", kind: "big", emoji: "🤸", title: "The roll button tells you when",
         text: "It lights up when a roll would help: DODGE a car about to hit you, TUMBLE out of a big drop, HIDE from a cop behind a tree." },
     { id: "lottery", date: "2026-12-04", kind: "big", emoji: "🎟️", title: "Lotto machines at the makolet", adult: true,
