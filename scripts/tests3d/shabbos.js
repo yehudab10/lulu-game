@@ -85,7 +85,7 @@ module.exports = {
     t.check("…with ~3 minutes on the clock", I.total >= 150 && I.total <= 220, I.total);
     await g(`(ctx.G.invT = 1e5, ctx.atmos.debug.cruise(22), true)`);
     await t.frames(6);
-    t.check("the countdown is in the trip bar: 🕯️ Candles in m:ss", /🕯️ Candles in \d:\d\d · \d+\.\d mi/.test(await label()), await label());
+    t.check("the countdown is on the road sign: Candles in m:ss (ci/exitsign: no emoji on the sign)", /Candles in \d:\d\d · \d+\.\d mi/.test(await label()), await label());
     t.check("no extra HUD chip", await t.L(`document.querySelectorAll("#hud .hud-chip").length`) === 0);
     t.check("the sky: a long golden hour to start", Math.abs((await g(`ctx.atmos.clock`)) - 0.37) < 0.02, await g(`ctx.atmos.clock`));
     t.check("…and atmos runs its day off our clock", await g(`ctx.atmos.info().mode`) === "cruise");

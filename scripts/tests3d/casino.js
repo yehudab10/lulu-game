@@ -75,6 +75,10 @@ module.exports = {
     await t.frames(20);
     t.check("one shared room (together/rooms.js SHARED.casino)", await t.L(`import("./js/features/together/rooms.js").then(m => typeof m.SHARED.casino === "function")`));
     await t.shot("floor");
+    // the casino's money shot: the whole floor from the door, on a phone held sideways and upright
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(12); await t.shot("floor-door-phone");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(12); await t.shot("floor-door-up");
+    await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
     // (the floor is alive: the cabinets' lamps, three regulars at the machines, Malky walking the aisles)
     const m0 = await g(`(() => { const F = ${D}.floor.F; return { lamps: F.lamps ? F.lamps.count : 0, regs: F.regs.length, x: F.waitress.p.obj.position.x, z: F.waitress.p.obj.position.z }; })()`);
     await t.frames(60);

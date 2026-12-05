@@ -23,7 +23,7 @@ module.exports = {
     const p1 = await pill();
     t.check("⚙️ 📶 Show connection ON → \"📶 …\" by the coins (offline: no relay here)", !!p1 && /^📶 (offline|…|\d+ ms)$/.test(p1.txt), JSON.stringify(p1));
     const clash = async () => t.L(`(() => { const e = document.querySelector("#hud .net-ping"); const a = e.getBoundingClientRect(); const out = [];
-      for (const s of ["#phoneBtn", "#pauseBtn", "#hud .trip", "#objLine:not(.empty) > *", "#slot-left > *", "#slot-center > *", "#stickBase", "#touch .tbtn"]) for (const o of document.querySelectorAll(s)) {
+      for (const s of ["#phoneBtn", "#pauseBtn", "#tripLabel", "#objLine:not(.empty) > *", "#slot-left > *", "#slot-center > *", "#stickBase", "#touch .tbtn"]) for (const o of document.querySelectorAll(s)) {
         if (!o.offsetParent && getComputedStyle(o).position !== "fixed") continue; const b = o.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
         if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) out.push(s); }
       if (a.right > innerWidth || a.bottom > innerHeight || a.left < 0 || a.top < 0) out.push("off screen"); return out; })()`);

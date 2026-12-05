@@ -6,6 +6,7 @@
 // down-right at her, so it never covers the middle of the road. In "Lulu's
 // eyes" (first person) her head is the camera, so the bubble parks low on the
 // left of the screen instead.
+import { stage, fill } from "../../core/showit.js";
 import * as THREE from "three";
 import { ctx, css } from "../../core/ctx.js";
 import { bubbleOk, phoneHud, dockSpot, inClearWindow, popSrc } from "../../hud.js";
@@ -99,8 +100,9 @@ export function setHeadSource(fn) { headFn = fn; }
 
 /** Show a line over Lulu's head for `dur` seconds (replaces what she was saying). */
 export function showLulu(text, dur, { big = false, cat = "" } = {}) {
-    L.inner.textContent = text;
     L.el.className = "bn-b bn-lulu" + (big ? " big" : "") + (phoneHud() ? " dock" : "");      // (a phone: docked outside the clear window — ci/hud)
+    const sp = stage(text, ctx.foot && ctx.foot.active ? (ctx.foot.person || ctx.foot.obj) : null, { el: L.inner });   // 🎬 core/showit.js
+    fill(L.inner, sp); if (sp.manner) L.el.classList.add("si-" + sp.manner);
     L.on = true; L.t = 0; L.dur = dur; L.text = text; L.cat = cat; L.n++;
     popSrc(L.el);
     L.x = L.y = -1;
@@ -160,8 +162,10 @@ export function npcBubble(text, target, { dur = 2.4, y = 2.3, cls = "" } = {}) {
     let b = npc.find(n => n.on && n.target === target);
     if (!b) b = npc.find(n => !n.on);
     if (!b) { b = npc[0]; for (const n of npc) if (n.t / n.dur > b.t / b.dur) b = n; }   // oldest goes
-    b.inner.textContent = text;
-    b.el.className = "bn-b bn-npc " + cls + (bubbleOk(dur, { text, who: typeof target === "object" ? target : null }) ? "" : " calm-off");     // (the pop-up budget, hud.js)
+    const ok = bubbleOk(dur, { text, who: typeof target === "object" ? target : null });
+    b.el.className = "bn-b bn-npc " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js)
+    const sp = stage(text, target, { el: b.inner, mute: !ok });          // 🎬 core/showit.js
+    fill(b.inner, sp); if (sp.manner) b.el.classList.add("si-" + sp.manner);
     b.on = true; b.t = 0; b.dur = dur; b.target = target; b.y = y; b.text = text;
     pop(b.inner);
     popSrc(b.el);

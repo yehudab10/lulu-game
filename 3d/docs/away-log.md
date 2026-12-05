@@ -3,6 +3,11 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-05 — 🎞️ Nobody stands like a statue any more: people in every room and on the porches shift their weight,
+  check a watch, fold their arms, wipe the counter, read, sip, nod along, and talk with their hands; they turn to look
+  when Lulu walks close or someone speaks, and react when she honks, rolls, jumps or uses an item. Rooms where nothing
+  moved (city hall, the courthouse, the trooper posts, the realtor, the shul…) got a wall clock that keeps the game's
+  time, the bowling alley a ceiling fan. Survey: 3d/docs/next/ci-alive.md (before, 0 of 7 people moved in city hall).
 - 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
   stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
   a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), closed on

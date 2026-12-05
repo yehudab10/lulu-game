@@ -2,6 +2,7 @@
 // placement, set-piece slots beyond the built world, a traffic "governor"
 // (cars queue at the train crossing, funnel into open toll lanes…), speech
 // bubbles, a tiny WebAudio synth, cheap instanced crowds, pickups and stats.
+import { stage, fill } from "../../core/showit.js";
 import * as THREE from "three";
 import { ctx, on, emit, css, MPH } from "../../core/ctx.js";
 import { registerModels, ensureModels, models, cloneWithColors, findNodes } from "../../models.js";
@@ -189,10 +190,11 @@ const _v = new THREE.Vector3();
  */
 export function bubble(text, target, { t = 2.4, y = 2.3, cls = "" } = {}) {
     const calm = bubbleOk(t, { text, who: target && typeof target === "object" ? target : null }) ? "" : " calm-off";            // (the pop-up budget, hud.js: flavour bubbles are rationed)
-    for (const b of bubbles) if (b.target === target) { b.t = 0; b.dur = t; b.el.textContent = text; b.el.className = "re-bub " + cls + calm; popSrc(b.el); return b; }
+    const sp = stage(text, target, { mute: !!calm });                     // 🎬 *directions* played, never written (core/showit.js)
+    for (const b of bubbles) if (b.target === target) { b.t = 0; b.dur = t; b.el.className = "re-bub " + cls + calm; fill(b.el, sp); popSrc(b.el); return b; }
     const el = document.createElement("div");
     el.className = "re-bub " + cls + calm;
-    el.textContent = text;
+    fill(el, sp);
     popSrc(el);
     layer.appendChild(el);
     const b = { el, target, t: 0, dur: t, y };

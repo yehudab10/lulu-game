@@ -87,7 +87,9 @@ module.exports = {
       t.check("in town: world.road is the TownRoad, still the 'playing' state", await g(`ctx.world.road.town === true && L3.state === "playing" && ctx.town.attached`));
       t.check("every sign fits the one atlas (readable scale)", await g(`ctx.town.debug.S.T.signs.scale >= 0.55 && ctx.town.debug.S.T.signs.cells.length > 20`), String(await g(`[ctx.town.debug.S.T.signs.scale.toFixed(2), ctx.town.debug.S.T.signs.cells.length]`)));
       t.check("the highway's chunks are still there (drawn, not streamed): she drove off it, it's behind her", await g(`[...ctx.world.chunks.values()].some(c => c.group.visible)`));
-      t.check("the trip bar is a street chip (Route 9 · LAKEWOOD)", await t.L(`/Route 9 · LAKEWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
+      // (ci/exitsign: the town's WELCOME card sits on the road sign for its ~3 s first — then the street blade)
+      await t.until(`document.getElementById("tripLabel").classList.contains("blade")`, "the welcome card gives way to the street blade", 8000);
+      t.check("the road sign is the street blade (Route 9 · LAKEWOOD)", await t.L(`/Route 9 · LAKEWOOD/.test(document.getElementById("tripLabel").textContent)`), await t.L(`document.getElementById("tripLabel").textContent`));
       await t.until(`!__lulu3d.ctx.town.debug.S.att || !window.__route.pts.length`, "on up Route 9", 40000);
       await t.shot("welcome");
       t.check("drivers are out (silver minivans, a bus, the patrol)", await g(`ctx.town.debug.C.cars.length >= 6 && ctx.traffic.cars.some(c => c.kind === "town_van")`), String(await g(`ctx.town.debug.C.cars.map(c => c.kind).join(",")`)));

@@ -81,16 +81,66 @@ html, body {
     width: min(420px, 46vw);
     text-align: center;
 }
-.trip { display: flex; align-items: center; gap: 8px; font-size: 22px; }
-.trip-bar {
-    position: relative; flex: 1; height: 14px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.7); box-shadow: var(--shadow); overflow: visible;
+/* ══ THE ROAD SIGN (ci/exitsign) — its own block: ONE small sign drawn like the real thing, which replaced the pink trip
+   bar. A green US guide sign (white border inset, rounded corners, Overpass — the open-source face modelled on the highway
+   signs' lettering — mixed-case destinations, an EXIT tab, a drawn arrow) for the next exit; the blue services sign for a
+   rest area; the street-name blade off the poles in a town; a place's own sign at JFK. Pictograms are inline SVG (hud.js ›
+   GLYPH), never emoji. A new message flips the board over; a new distance rolls its digits. hud.js › setSign. ══ */
+@font-face { font-family: "Overpass Sign"; src: url("vendor/fonts/overpass-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+#tripLabel.xsign {
+    --sg: #146b3a; --sg-ink: #fff;
+    position: relative; display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box;
+    padding: 5px 12px 4px; border-radius: 8px; color: var(--sg-ink);
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 45%, rgba(0,0,0,.08)), var(--sg);
+    border: 2px solid #f4f7f2; box-shadow: 0 0 0 2px var(--sg), 0 4px 10px rgba(0,0,0,.32);
+    font: 700 16px/1.1 "Overpass Sign", "Overpass", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+    letter-spacing: .01em; white-space: nowrap; text-shadow: none;
+    transform-origin: 50% 0; transition: opacity .6s ease;
 }
-#tripFill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--pink-light), var(--pink)); }
-#tripCar { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -55%) scaleX(-1); font-size: 18px; }
-#tripLabel { margin-top: 6px; font-weight: 700; font-size: 14px; color: #fff;
-    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); letter-spacing: 0.06em; }
+#tripLabel .xs-body { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+#tripLabel .xs-sep, #tripLabel .xs-t { display: none; }
+#tripLabel .xs-dot { display: inline-block; width: .26em; height: .26em; margin: 0 .42em; border-radius: 50%; background: var(--sg-ink, #fff); vertical-align: .18em;
+    color: transparent; overflow: hidden; white-space: nowrap; line-height: 0; }      /* (a drawn dot: the face's · sits off-centre) */      /* (kept in the text for readers: "EXIT 9 · Brooklyn · Midwood · 1.8 mi") */
+#tripLabel .xs-main { display: inline-flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.02; }
+#tripLabel .xs-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; padding-top: 1px; }
+#tripLabel .xs-sub { font-size: .64em; opacity: .92; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* the EXIT tab: white letters in a thin white frame, caps */
+#tripLabel .xs-tab { flex: none; font-size: .66em; line-height: 1; padding: 3px 5px 2px; border: 1.5px solid currentColor; border-radius: 4px; letter-spacing: .06em; }
+#tripLabel .xs-dist { flex: none; display: inline-block; font-variant-numeric: tabular-nums; font-size: .9em; }
+#tripLabel .xs-dist.tick { animation: xsTick .32s cubic-bezier(.2,.8,.3,1); }
+@keyframes xsTick { from { transform: translateY(-55%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* drawn pictograms */
+#tripLabel .xs-g { flex: none; display: inline-flex; }
+#tripLabel .xs-g svg, #tripLabel .xs-arrow svg { display: block; width: 1.15em; height: 1.15em; }
+#tripLabel .xs-g.rest svg { width: 2.15em; height: 1.3em; }
+#tripLabel .xs-arrow { flex: none; display: inline-flex; }
+#tripLabel.near .xs-arrow svg { width: 1.4em; height: 1.4em; animation: xsPoint 1.2s ease-in-out infinite; }
+@keyframes xsPoint { 50% { transform: translate(2px, -2px); } }
+/* a new message: the board's panel flips over (like an overhead board swapping) */
+#tripLabel.swap { animation: xsSwap .42s cubic-bezier(.25,.9,.3,1.15); }
+@keyframes xsSwap { 0% { transform: perspective(300px) rotateX(-80deg); opacity: .15; } 100% { transform: none; opacity: 1; } }
+#tripLabel.quiet { opacity: .6; }
+/* the services sign */
+#tripLabel.xsign.rest { --sg: #1b4f9c; }
+/* a trip leg / the Shabbos countdown / a party game: the label is the sign's text; a slim progress line inside it */
+#tripLabel .xs-prog { display: none; position: absolute; left: 9px; right: 9px; bottom: 2px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+#tripLabel .xs-prog.on { display: block; }
+#tripFill { display: block; height: 100%; width: 0%; background: #fff; border-radius: 2px; transition: width .3s linear; }
+#tripLabel.route { padding-bottom: 7px; }
+/* a place's own title card (JFK, a rest area, a town's welcome): the title + a small line under it */
+#tripLabel .xs-main b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tripLabel .xs-main small { font-size: .64em; font-weight: 700; opacity: .92; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#tripLabel.place .xs-g svg, #tripLabel.rest .xs-g.plane svg { width: 1.5em; height: 1.5em; }
+/* the street-name blade: a slim green blade with a thin white border, the town tiny under the street */
+#tripLabel.xsign.blade { --sg: #12683f; flex-direction: column; padding: 3px 13px 2px; border-radius: 3px; border-width: 1.5px; box-shadow: 0 0 0 1.5px var(--sg), 0 2px 6px rgba(0,0,0,.3); }
+#tripLabel.blade .xs-body { flex-direction: column; gap: 0; align-items: center; }
+#tripLabel.blade .xs-name { font-size: 1.02em; letter-spacing: .02em; }
+#tripLabel.blade .xs-sub { font-size: .58em; opacity: .85; letter-spacing: .16em; }
+#tripLabel.blade.quiet { opacity: .14; }
+@media (prefers-reduced-motion: reduce) { #tripLabel.swap, #tripLabel .xs-dist.tick, #tripLabel.near .xs-arrow svg { animation: none; } }
+body.tv #tripLabel.xsign { font-size: 22px; padding: 6px 15px 5px; }
+body.hud-clean #tripLabel.xsign { font-size: 14px; }
+/* ══ end of the road sign ══ */
 
 .hud-tr {
     position: absolute;
@@ -397,7 +447,6 @@ body.tv .pill.score { font-size: 18px; } body.tv .pill.score b { font-size: 28px
 body.tv .coin { width: 24px; height: 24px; }
 body.tv #hearts { font-size: 30px; }
 body.tv .hud-top { width: min(640px, 44vw); }
-body.tv .trip { font-size: 30px; } body.tv .trip-bar { height: 18px; } body.tv #tripLabel { font-size: 20px; }
 body.tv .speedo { width: 180px; } body.tv #mph { font-size: 66px; } body.tv .unit, body.tv .boost-label { font-size: 16px; }
 body.tv .toast { font-size: 30px; } body.tv .toast.big { font-size: 38px; }
 body.tv #banner { font-size: 34px; padding: 22px 36px; } body.tv #banner small { font-size: 22px; }
@@ -523,11 +572,6 @@ body.title-mode .card.wide { width: min(820px, 100%); }
    its own chip .hud-secondary) — and slims the trip bar. Hearts, coins, speed,
    tasks, wanted stars and prompts stay. */
 body.hud-clean .pill.score, body.hud-clean .hud-secondary { display: none !important; }
-body.hud-clean .trip { font-size: 15px; gap: 6px; }
-body.hud-clean .trip-from, body.hud-clean .trip-to { display: none; }
-body.hud-clean .trip-bar { height: 7px; }
-body.hud-clean #tripCar { font-size: 14px; }
-body.hud-clean #tripLabel { font-size: 12px; margin-top: 3px; opacity: .9; }
 body.hud-clean .hud-top { width: min(300px, 34vw); }
 body.hud-clean .speedo .boost-label { display: none; }
 body.hud-clean .hud-slot.left { top: calc(max(12px, env(safe-area-inset-top)) + 100px); }
