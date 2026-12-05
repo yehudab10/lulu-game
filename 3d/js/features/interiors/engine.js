@@ -430,6 +430,7 @@ export class Room {
         });
         this.particles = new Particles(set);
         this.bubbles = new Bubbles(set);
+        this.bubbles.heads = () => { const o = this.people ? this.people.map(q => q.p && q.p.obj) : []; if (this.lulu) o.push(this.lulu.obj); return o; };    // (ci/artpass: bubbles keep off other heads)
         this.bounds = def.bounds || { x0: -7, x1: 7, z0: -4.5, z1: 4.5 };
 
         // Lulu

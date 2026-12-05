@@ -1127,7 +1127,8 @@ function updateIntro(dt) {
     if (!F.titleShown && prog > 0.2 && F.reason !== "droveOff" && F.reason !== "knockout") {
         F.titleShown = true;
         // (a hint: once she's seen it, it isn't repeated every time she steps out — ci/calmfoot. A wreck still says so.)
-        if (!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
+        // (ci/artpass: only when she has NO car to get back into — "borrow a car" with her own pink car beside her read wrong)
+        if ((!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) && !(F.car && F.car.drivable)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
     }
     if (!F.introSaid && prog > 0.32) { F.introSaid = true; bubble(o, F.introLine, 3.2); }
     // (she's hers again as soon as she's on her feet — the banner and her line carry on while she walks)
@@ -2467,14 +2468,18 @@ function goalChip() {
 function hud() {
     goalChip();
     if (F.reason === "home" && homeQuiet()) { if (chipEl) { chipEl.remove(); chipEl = null; } return; }    // (just stepping out of the house: no "ON FOOT" trip chip)
-    if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
+    // (ci/artpass: a bare "ON FOOT" said what the picture already shows — in every town shot, stacked over the scene. The
+    //  chip shows only when it carries something: a story trip's progress, coins picked up on foot, sore feet)
+    const carries = (ctx.G.mode === "story" && ctx.trip) || F.coins || B.chip(F);
+    if (!carries) { if (chipEl) { chipEl.remove(); chipEl = null; chipText = ""; } }
+    else if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
     const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);
     const label = ctx.G.mode === "story" && ctx.trip ? "trip" : "🏡";
     // (the "🏡 %" was the old walk-to-Bubbe's run's progress: in the open world it read "🏡 100% · best 100%" in every town
     //  and room and meant nothing to a player — only a story trip, where it's the trip's progress, shows it; ci/sweep-phone)
     const prog = label === "trip" ? ` <small>· trip ${Math.round(f * 100)}% · best ${Math.round(best * 100)}%</small>` : "";
     const t = `🚶‍♀️ ON FOOT${prog}${F.coins ? ` <small>· 💰+${F.coins}</small>` : ""}${B.chip(F)}`;
-    if (t !== chipText) { chipText = t; chipEl.innerHTML = t; }
+    if (chipEl && t !== chipText) { chipText = t; chipEl.innerHTML = t; }
     const ch = F.chase;
     if (ch && !ch.giveUp) {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }

@@ -40,19 +40,19 @@ export const PAY = { item: 25, home: 60, good: 100 };          // (ci/earn: was 
 
 const ITEMS = {
     errand: [
-        { id: "gas", kind: "place", place: "gas", icon: "⛽", text: "Fill up at Gas 'n' Go", ima: "fill up the tank — it's on EMPTY again" },
-        { id: "lookout", kind: "place", place: "lookout", icon: "📸", text: "A photo of the lake for Bubbe (the Lookout)", ima: "send Bubbe a picture of the lake from the Lookout" },
-        { id: "bubbe", kind: "place", place: "family_bubbe", icon: "🥖", text: "Drop off Bubbe's challah", ima: "drop the challah at Bubbe's" },
-        { id: "town", kind: "event", ev: "town:exit", icon: "👔", text: "Pick up Abba's dry cleaning in town", ima: "pick up Abba's dry cleaning in town" },
+        { id: "gas", short: "Fill up", kind: "place", place: "gas", icon: "⛽", text: "Fill up at Gas 'n' Go", ima: "fill up the tank — it's on EMPTY again" },
+        { id: "lookout", short: "Lake photo", kind: "place", place: "lookout", icon: "📸", text: "A photo of the lake for Bubbe (the Lookout)", ima: "send Bubbe a picture of the lake from the Lookout" },
+        { id: "bubbe", short: "Bubbe's challah", kind: "place", place: "family_bubbe", icon: "🥖", text: "Drop off Bubbe's challah", ima: "drop the challah at Bubbe's" },
+        { id: "town", short: "Dry cleaning", kind: "event", ev: "town:exit", icon: "👔", text: "Pick up Abba's dry cleaning in town", ima: "pick up Abba's dry cleaning in town" },
     ],
     job: [
-        { id: "job", kind: "job", icon: "💼", text: "Earn some gelt with a side job", ima: "do a little job — gelt doesn't grow on trees" },
+        { id: "job", short: "Side job", kind: "job", icon: "💼", text: "Earn some gelt with a side job", ima: "do a little job — gelt doesn't grow on trees" },
     ],
     silly: [
-        { id: "pet", kind: "stat", stat: "pets", n: 1, icon: "🐾", text: "Pet an animal (Dina wants to hear ALL about it)", ima: "Dina says pet a dog for her. Don't ask me" },
-        { id: "close", kind: "stat", stat: "closeCalls", n: 5, icon: "😎", text: "5 close calls (do NOT tell Ima)", ima: "and NO close calls! ...Dina dared you? Oy" },
-        { id: "chat", kind: "stat", stat: "footChats", n: 2, icon: "💬", text: "Say hi to 2 people on foot", ima: "be friendly — say hi to people, it's a mitzvah" },
-        { id: "inside", kind: "stat", stat: "footInteriors", n: 1, icon: "🚪", text: "Pop into a shop on foot", ima: "go inside somewhere, get some air conditioning" },
+        { id: "pet", short: "Pet an animal", kind: "stat", stat: "pets", n: 1, icon: "🐾", text: "Pet an animal (Dina wants to hear ALL about it)", ima: "Dina says pet a dog for her. Don't ask me" },
+        { id: "close", short: "5 close calls", kind: "stat", stat: "closeCalls", n: 5, icon: "😎", text: "5 close calls (do NOT tell Ima)", ima: "and NO close calls! ...Dina dared you? Oy" },
+        { id: "chat", short: "Say hi ×2", kind: "stat", stat: "footChats", n: 2, icon: "💬", text: "Say hi to 2 people on foot", ima: "be friendly — say hi to people, it's a mitzvah" },
+        { id: "inside", short: "Pop into a shop", kind: "stat", stat: "footInteriors", n: 1, icon: "🚪", text: "Pop into a shop on foot", ima: "go inside somewhere, get some air conditioning" },
     ],
 };
 const ALL = [...ITEMS.errand, ...ITEMS.job, ...ITEMS.silly];
@@ -217,6 +217,20 @@ function viaWayOut(t) {
     return Object.assign({}, t, { x: w.x, z: w.z, far: Math.hypot(w.x - ctx.car.pos.x, w.z - ctx.car.pos.z), way: true,
         label: t.label + (t.kind === "home" ? "" : " · this way to the highway") });
 }
+/** The objective line's words for a target: its icon + a SHORT noun (an item's `short`, else its text up to " from / at /
+ *  for / in town / on foot", no parentheses, ≤ 4 words); a way-out hint as an arrow. */
+function shortLabel(t) {
+    const it = t.it;
+    const way = t.way ? " · → highway" : "";
+    if (t.kind === "home") return t.label.replace(/ · back to the highway → /, " · → ").replace(/ · the (.+) exit$/, " · $1 exit").replace("Home for dinner!", "Home for dinner") + (t.way ? way : "");
+    if (it && it.short) return `${it.icon} ${it.short}${way}`;
+    let w = String((it && it.text) || t.label).replace(/\s*\([^)]*\)/g, "").replace(/ · .*$/, "");
+    const cut = w.search(/\s(from|at|for|in town|on foot|with)\b/);
+    if (cut > 3) w = w.slice(0, cut);
+    const words = w.trim().split(/\s+/);
+    if (words.length > 4) w = words.slice(0, 4).join(" ") + "…";
+    return `${it ? it.icon + " " : ""}${w.trim()}${way}`;
+}
 function chipTick() {
     const def = ctx.states[ctx.state];
     if (!S.active || !def || !def.hud) { clearChip(); return; }
@@ -226,7 +240,10 @@ function chipTick() {
     const far = t && t.far != null ? t.far : t && t.s != null ? Math.abs(t.s - hwS()) : null;
     const back = t && t.far == null && t.s != null && t.s < hwS();
     const dist = far != null ? (far > 300 ? ` · ${(far / MI).toFixed(1)} mi${back ? " back" : ""}` : far > 25 ? ` · ${Math.round(far)} m` : " · here!") : "";
-    const txt = `📝 Ima's list <span class="ok">${n}/${DAY.list.length}</span><small>${t ? t.label + dist : ""}</small>`;
+    // (ci/artpass: the objective line is a picture + a count + ONE short noun + the distance — "📝 0/3 · 🥛 Milk · 1.2 mi";
+    //  the full wording stays in the DOM as hidden text: the phone's list says it in full)
+    const sl = t ? shortLabel(t) : "";
+    const txt = `📝 <span class="ic-vh">Ima's list </span><span class="ok">${n}/${DAY.list.length}</span><small>${sl}${dist}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
     if (!S.chip) { S.chip = document.createElement("div"); S.chip.className = "day-chip"; H.hudSlot("left").appendChild(S.chip); S.chipText = "";
         H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok" }); }
     if (txt !== S.chipText) { S.chipText = txt; S.chip.innerHTML = txt; }
