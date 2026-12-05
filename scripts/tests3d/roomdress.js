@@ -49,7 +49,7 @@ module.exports = {
     // Lulu in the middle of the room facing the back wall (the classic dollhouse view: the camera on the cut-away side)
     const pose = (x, z, ry) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
-    const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5]],
+    const VIEWS = { police: [[-1.2, 2.6, Math.PI], [4.6, 0.6, -Math.PI * 0.62]], courthouse: [[0, 2.6, Math.PI], [-1.0, 1.0, 2.5], [-3.0, 2.4, -Math.PI / 2]],
       hospital: [[0, 1.6, Math.PI], [-1.5, 0.6, 2.3]], cityhall: [[0, 1.6, Math.PI], [5.0, 1.4, Math.PI]],
       bank: [[-1.0, 3.4, Math.PI], [-1.5, 1.2, 2.3]],
       school: [[0, 2.2, Math.PI], [-3.0, 1.0, 2.3]], storefront: [[0.6, -1.6, 0], [1.6, -0.6, -0.6]], shopsPizza: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], shopsBakery: [[1.0, 2.4, Math.PI], [2.6, 1.0, -2.4]], bar: [[0, 2.4, Math.PI], [2.0, 1.0, -2.3]], beach: [[0, 1.5, Math.PI], [3.0, 0.5, -2.3]], clothesShop: [[1.6, 2.4, Math.PI], [2.4, 0.8, -2.4]], realty: [[0, 1.6, Math.PI], [3.0, 0.8, -2.4]] };
@@ -137,6 +137,7 @@ for (const id of ["roadsideTrooper", "roadsideCourt", "roadsideHatzalah", "roads
         await shot(room, "side" + tag);
         await pose(...VIEWS[room][1]); await t.frames(10);
         await shot(room, "side2" + tag);
+        if (VIEWS[room][2]) { await pose(...VIEWS[room][2]); await t.frames(10); await shot(room, "door" + tag); }     // (as she walks in, where that isn't the main view)
         await size(390, 844);
         await pose(...VIEWS[room][0]); await t.frames(10);
         await shot(room, "up" + tag);
