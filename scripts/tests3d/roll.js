@@ -141,7 +141,9 @@ module.exports = {
       const who = (await g(`${R}.res.find(r => ["bubbe", "dad", "mom", "boy", "girl"].includes(r.kind) && !r.sleep && !r.friendly)`)) || (await g(`${R}.res[0]`));
       const W = JSON.stringify(who.kind);
       // freeze him where he stands (no routine walking off mid-test)
-      const pin = `(() => { const c = ctx.homes.debug.VISIT.cur, r = c.V.res.find(q => q.kind === ${W}); r.meter = 0; r.state = "routine"; r.cool = 99; r.sleep = false; return true; })()`;
+      const pin = `(() => { const c = ctx.homes.debug.VISIT.cur, r = c.V.res.find(q => q.kind === ${W}); r.meter = 0; r.state = "routine"; r.cool = 99; r.sleep = false;
+        // (a household that notices her can decide she is company — stage.js toGuest(): V.mode = "guest", and a guest cannot sneak-roll (house.js canRoll). The test's house is a listed one (forSale scene) and does exactly that while she stands in his look for 40 frames: back to a sneak visit before each step)
+        if (c.V.mode === "guest") { c.V.mode = "sneak"; c.mode = "sneak"; c.V.converted = null; for (const q of c.V.res) q.friendly = false; } return true; })()`;
       await g(pin);
       // in his cone, 2.2 m in front, standing: the meter fills
       await g(`(ctx.homes.debug.near(${W}, 2.2), ctx.homes.debug.VISIT.cur.V.crouch = false, true)`);

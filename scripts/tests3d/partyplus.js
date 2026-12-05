@@ -340,7 +340,15 @@ async function partyRun(t, guests) {
   t.check("town: a loop minivan nearby", !!tw);
   if (tw) {
     const K = JSON.stringify(tw.key);
-    let got = await hostUntil(t, `ctx.party._debug.claims !== undefined && ctx.openworld.debug.townClaims.claimed(${K})`, "stepping in front of a town minivan claims it", 6000);
+    // (she stepped in 16 m ahead of a van moving ~7 m/s — by the time its loop brought it near, it had often turned a corner or the poll latency of a loaded machine
+    //  had eaten the margin ("timed out in footRun", twice in the full suite). Same fix as towntraffic2: put her in its lane 9 m ahead of where the van IS now,
+    //  again if it has gone by, up to four tries of ~5 s; then the old straight claim stays as the fallback below)
+    let got = false;
+    for (let a = 0; a < 4 && !got; a++) {
+      await g(`(() => { const F = ctx.foot.debug.F, c = ctx.traffic.cars.find(c => c.data && c.data.party === ${K}); if (c) { F.pos.set(c.x + Math.sin(c.h) * 9, 0, c.z + Math.cos(c.h) * 9); F.vel.set(0, 0, 0); ctx.G.invT = 30; } return true; })()`);
+      for (let k = 0; k < 20 && !got; k++) { got = await g(`ctx.party._debug.claims !== undefined && ctx.openworld.debug.townClaims.claimed(${K})`); if (!got) await sleep(250); }
+    }
+    if (!got) t.check("stepping in front of a town minivan claims it (4 tries)", false, K);
     if (!got) {   // (it turned a corner first: claim it straight)
       got = await g(`(() => { const c = ctx.traffic.cars.find(c => c.data && c.data.party === ${K}); return !!c && ctx.party.claim(c, { how: "step" }); })()`);
     }
