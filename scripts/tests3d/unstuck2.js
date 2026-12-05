@@ -88,12 +88,14 @@ async function body(t, guests) {
   // ════ 2. the automatic rescue on the guest — the host sees her at the new spot ════
   if (await A.game(`ctx.state === "playing"`)) { await A.game(`(ctx.foot.start("droveOff"), true)`); }
   if (await A.until(`ctx.state === "footRun" && ctx.foot.debug.F && ctx.foot.debug.F.phase === "walk"`, "guest on foot", 8000)) {
-    const sol = await A.game(`(() => { const p = ctx.foot.debug.F.pos; let best = null, bd = 1e9; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders || []) { if (c.off || c.r < 0.8 || ctx.foot.LOW[c.kind] || c.kind === "car") continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; best = { x: c.x, z: c.z, kind: c.kind }; } } return best; })()`);
+    const sol = await A.game(`(() => { const p = ctx.foot.debug.F.pos; let best = null, bd = 1e9; for (const ch of ctx.world.activeChunks()) for (const c of ch.colliders || []) { if (c.off || c.r < 0.8 || ctx.foot.LOW[c.kind] || c.kind === "car") continue; const n = ctx.world.highway.nearest(c.x, c.z, ctx.foot.debug.F.s, {}); if (Math.abs(n.d) > 36) continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; best = { x: c.x, z: c.z, kind: c.kind, d: +n.d.toFixed(1) }; } } return best; })()`);
     if (sol) {
       const n0 = await A.game(`ctx.unstuck.debug.U.log.length`);
       await W.moved(AW);
       await A.game(`(() => { const F = ctx.foot.debug.F; F.pos.set(${sol.x}, 0, ${sol.z}); F.vel.set(0, 0, 0); F.lulu.obj.position.copy(F.pos); ctx.unstuck.debug.U.autoLast = -1e9; return true; })()`);
-      if (await A.until(`ctx.unstuck.debug.U.log.length > ${n0}`, `guest inside a ${sol.kind}: the automatic rescue`, 12000)) {
+      const ok = await A.until(`ctx.unstuck.debug.U.log.length > ${n0}`, `guest inside a ${sol.kind}: the automatic rescue`, 12000);
+      if (!ok) console.log("    diag:", JSON.stringify(await A.game(`(() => { const F = ctx.foot.debug.F, U = ctx.unstuck.debug.U; return { sol: ${JSON.stringify(sol)}, ph: F && F.phase, pos: F && [F.pos.x, F.pos.z].map(v => +v.toFixed(2)), y: F && F.y, s: F && Math.round(F.s), v: F && +Math.hypot(F.vel.x, F.vel.z).toFixed(2), paused: ctx.paused, view: !!ctx.view, skip: ctx.skipping, off: U.autoOff, bad: U.bad, badT: U.badT, autoLast: U.autoLast, last: U.last, time: ctx.time, town: !!(ctx.town && ctx.town.active), ch: ctx.world.activeChunks().map(c => Math.round(c.s0)) }; })()`)));
+      if (ok) {
         await W.reset(AW);
         const a = await A.game(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z, why: ctx.unstuck.normal(ctx.foot.pos.x, ctx.foot.pos.z, "foot") })`);
         t.check("guest: rescued to a clear spot", a.why == null, JSON.stringify(a));

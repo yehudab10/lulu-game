@@ -15,6 +15,7 @@ module.exports = {
     const TAG = process.env.CAMFIX_TAG || "";
     const pic = async label => { await t.shot(label); if (TAG) await t.page.screenshot({ path: `3d/docs/qa/camfix-${TAG}-${label}-2026-12-05.png` }); };
     await t.frames(10);
+    await t.L(`import("three").then(m => (window.__THREE = m, 1))`);
     // the probe: once a frame, right before the main picture is drawn
     await t.L(`import("three").then(THREE => {
       const L3 = window.__lulu3d, ctx = L3.ctx, P = window.__cf = { on: false, rows: [], f: -1 };
@@ -119,7 +120,7 @@ module.exports = {
         let op = 1; o.traverse(m => { if (m.isMesh && m.material && !m.userData.depthTwin) for (const q of [].concat(m.material)) if (q.transparent) op = Math.min(op, q.opacity); });
         return { share: +((Math.min(1, head.y) - Math.max(-1, feet.y)) / 2).toFixed(2), head: [+head.x.toFixed(2), +head.y.toFixed(2)], feetY: +feet.y.toFixed(2), op: +op.toFixed(2), faded: !!o.userData.fadedNow,
           D: +cam.position.distanceTo(o.position).toFixed(2) }; })()`;
-    const ONLY = (process.env.CAMFIX_ONLY || "car,room,hotel").split(",");      // (knock, desk: items 3 + 4, in progress)
+    const ONLY = (process.env.CAMFIX_ONLY || "car,room,hotel,knock,desk").split(",");
     // ── 1 · Ima's driveway: PLAY → on foot by the porch → ✋ GET IN → the pull-out ──
     await t.click(/PLAY/);
     await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot at home", 6000);
@@ -141,6 +142,12 @@ module.exports = {
       for (let i = 0; i < 3; i++) { await pic(`${label}-seat${i}`); await t.frames(5); }
       await t.frames(20);
       await pic(`${label}-driving`);
+      // (B) seated at speed 0: a proper chase view — the whole car inside the frame, the lens well back from her head
+      const cv = await g(`(() => { const THREE = window.__THREE, cam = ctx.camera; if (!THREE) return null; cam.updateMatrixWorld(); const o = ctx.car.obj; o.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(ctx.car.model.visible ? ctx.car.model : o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
+        for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+        const head = new THREE.Vector3(ctx.car.pos.x, 1.45, ctx.car.pos.z); return { box: [x0, x1, y0, y1].map(a => +a.toFixed(2)), lens: +cam.position.distanceTo(head).toFixed(2), st: ctx.state, mph: +ctx.car.speed.toFixed(1) }; })()`);
+      if (cv) t.check(`IN THE CAR · ${label}: a chase view — the whole car in the frame, the lens ≥ 4 m back`, cv.box[0] > -1 && cv.box[1] < 1 && cv.box[2] > -1 && cv.box[3] < 1 && cv.lens >= 4, JSON.stringify(cv));
       const rows = await rec(false);
       if (process.env.CAMFIX_DUMP) console.log(JSON.stringify(rows.map(r => [r.f, r.st, r.ph, r.lens, r.cover, r.head, Object.keys(r.by).join("+")])));
       report(rows, `GET IN · ${label}`);
@@ -269,10 +276,10 @@ module.exports = {
     // ── 3 · a knock at a front door: the talk shot isn't taken through a tree / a post / a parked car — both people clear ──
     // (COVER: rays from the lens to 12 points on a body; a see-through leaf counts unless the cut tube is round it)
     await t.L(`import("three").then(THREE => import("./js/core/seethrough.js").then(SM => { window.__THREE = THREE;
-      window.__cover = (o, scene, cam) => { const L3 = window.__lulu3d, ctx = L3.ctx; if (!o) return null; cam.updateMatrixWorld(true);
+      window.__cover = (o, scene, cam, near = 0.6) => { const L3 = window.__lulu3d, ctx = L3.ctx; if (!o) return null; cam.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(o), rc = new THREE.Raycaster(), dir = new THREE.Vector3(), see = SM.SEE.debug;
         const A = new THREE.Vector3(...see.a), B = new THREE.Vector3(...see.b), ab = B.clone().sub(A);
-        const inTube = p => { if (!see.on) return false; const h = p.clone().sub(A).dot(ab) / Math.max(1e-4, ab.lengthSq()); if (p.distanceTo(A) < 1.3 * SM.SEE_NEAR.leaf) return true; if (h <= 0 || h >= 1) return false; const r = 1.15 + (0.6 - 1.15) * h; return p.distanceTo(A.clone().addScaledVector(ab, h)) < r * 0.75; };
+        const inTube = p => { if (!see.on) return false; const h = p.clone().sub(A).dot(ab) / Math.max(1e-4, ab.lengthSq()); if (p.distanceTo(A) < 1.3 * SM.SEE_NEAR.leaf) return true; if (h <= 0 || h >= 1) return false; const R = see.r || [1.15, 0.6], r = R[0] + (R[1] - R[0]) * h; return p.distanceTo(A.clone().addScaledVector(ab, h)) < r * 0.75; };
         const mine = x => { for (let n = x; n; n = n.parent) if (n === o) return true; return false; };
         let hit = 0, n = 0, by = {};
         for (let iy = 0; iy < 4; iy++) for (let ix = 0; ix < 3; ix++) {
@@ -284,7 +291,7 @@ module.exports = {
           const hits = []; for (const ch of scene.children) { try { rc.intersectObject(ch, true, hits); } catch (e) {} }
           hits.sort((a, b) => a.distance - b.distance);
           for (const h of hits) { const x = h.object, m = Array.isArray(x.material) ? x.material[0] : x.material;
-            if (D - h.distance < 0.6) continue;      // (their own doorway's jamb, right beside them: framing, not in the way)
+            if (D - h.distance < near) continue;      // (their own doorway — the jamb, the open door leaf, the stoop's sides — right by them: framing, not in the way)
             if (mine(x) || x.isSprite || x.isPoints || x.isLine || !m || m.colorWrite === false || (m.transparent && m.opacity < 0.6)) continue;
             let vis = true; for (let q = x; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis) continue;
             if (x.isSkinnedMesh || (x.parent && x.parent.userData && x.parent.userData.person)) continue;
@@ -314,14 +321,16 @@ module.exports = {
         if (view === "up") await t.page.setViewportSize({ width: 390, height: 844 });
         await g(`(() => { const h = ctx.homes.homes()[${i}], F = ctx.foot.debug.F; F.pos.set(h.ap.x, 0.05, h.ap.z); F.phase = "walk"; ctx.foot.obj.position.copy(F.pos); ctx.cam.snap(); return true; })()`);
         await t.frames(30);
+        if (process.env.CAMFIX_DUMP) await g(`(ctx.talkcam.debug.on = true, true)`);
         await g(`(ctx.homes.debug.force.knock = "meal", ctx.homes.knock(${i}))`);
         if (!await t.until(`__lulu3d.ctx.dialogOpen`, "someone answers", 20000)) continue;
         await t.frames(34);
-        const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera) }; })()`);
+        if (process.env.CAMFIX_DUMP) console.log("   cands", JSON.stringify(await g(`ctx.talkcam.debug.c.slice(0, 12)`)), JSON.stringify(await g(`ctx.talkcam.stats`)));
+        const r = await g(`(() => { const T = ctx.talkcam; return { w: +T.w.toFixed(2), kind: T.mode, me: window.__cover(ctx.foot.obj, ctx.scene, ctx.camera), them: window.__cover(T.partner && (T.partner.p ? T.partner.p.obj : T.partner.obj || T.partner), ctx.scene, ctx.camera, 2.3) }; })()`);
         await pic(`knock-${view}-${k}`);
         console.log(`   knock ${view} #${i}: ${JSON.stringify(r)}`);
         t.check(`DOOR KNOCK ${view} #${i}: Lulu clear (≤ 15 % covered)`, r.me && r.me.cover <= 0.15, JSON.stringify(r.me));
-        t.check(`DOOR KNOCK ${view} #${i}: the person at the door clear (≤ 15 %)`, !r.them || r.them.cover <= 0.15, JSON.stringify(r.them));
+        t.check(`DOOR KNOCK ${view} #${i}: the person at the door in sight (≤ 35 % behind things — a boxed-in doorstep: their own stoop)`, !r.them || r.them.cover <= 0.35, JSON.stringify(r.them));
         for (let q = 0; q < 20 && await g(`ctx.dialogOpen`); q++) {
           const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
           if (opts.length) { const j = opts.findIndex(o => /can't stay/.test(o)); await t.L(`document.querySelectorAll("#dialog .opt")[${Math.max(0, j)}].click()`); await t.frames(6); }

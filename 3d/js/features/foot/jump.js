@@ -249,6 +249,45 @@ export function camClip(F, tgt, dx, dy, dz, D) {
  *  scale: the highway's are 0.48 × scale, a town's street trees (0.4) stay ≤ ~1.05×, its boulevard / park ones go to ~1.5×). */
 const canopyR = c => Math.min(3.8, Math.max(c.r * 4.6 + 0.2, c.r < 0.42 ? 2.4 : 3.4));
 
+/** 🎥 What stands on the line a → b (ci/camfix: the talk shot at a door, framed through a tree's crown): a street tree's
+ *  trunk or its leaves, a lamp / sign pole, a car standing at the kerb. → a badness (0 = clear): ~1.5 a trunk, ~1.2 leaves
+ *  across the line, ~1 a pole / a car body, + 2 when `a` (a lens) sits inside a crown. The colliders she walks into + the
+ *  cars on the road — no meshes (cheap enough for a dozen candidate shots). */
+export function lineBlock(F, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, h2 = dx * dx + dz * dz;
+    if (h2 < 1e-4) return 0;
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, reach = Math.sqrt(h2) / 2 + 4.5;
+    let bad = 0;
+    // closest approach (flat) of the segment to (x, z): → [dist, t, y at t]
+    const near = (x, z) => { let t = ((x - a.x) * dx + (z - a.z) * dz) / h2; t = Math.max(0, Math.min(1, t)); return [Math.hypot(a.x + dx * t - x, a.z + dz * t - z), t, a.y + dy * t]; };
+    for (const ch of ctx.world.activeChunks()) {
+        if (F && Math.abs(ch.s0 + 100 - F.s) > 260) continue;
+        for (const c of ch.colliders) {
+            if (c.off || Math.abs(c.x - mx) > reach || Math.abs(c.z - mz) > reach) continue;
+            if (c.kind === "tree") {
+                const [d, t, y] = near(c.x, c.z);
+                if (t > 0.04 && t < 0.96 && d < c.r + 0.15 && y < 6) { bad += 1.5; continue; }
+                const R = canopyR(c) * 0.85, la = Math.hypot(a.x - c.x, a.z - c.z);
+                if (la < R && a.y > 0.9) { bad += 2; continue; }
+                // (a crown right beside the lens — off the line but filling a side of the picture: a pine at a side yard)
+                if (la < R + 1.2) bad += 0.5;
+                if (t > 0.04 && t < 0.92 && d < R && y > 0.9 && y < 8.5) bad += 1.6;        // (a pine's crown starts low)
+            } else if (c.kind === "pole" || (c.r < 0.6 && topOf(c) == null)) {
+                const [d, t, y] = near(c.x, c.z);
+                if (t > 0.04 && t < 0.96 && d < c.r + 0.14 && y < 5) bad += 1;
+            }
+        }
+    }
+    // cars standing (or passing) by — a parked car's body between the lens and a face low in the picture
+    const T = ctx.traffic;
+    if (T && T.cars) for (const c of T.cars) {
+        if (Math.abs(c.x - mx) > reach || Math.abs(c.z - mz) > reach) continue;
+        const [d, t, y] = near(c.x, c.z);
+        if (t > 0.04 && t < 0.96 && d < 1.15 && y < 1.55) bad += 1;
+    }
+    return bad;
+}
+
 // ── the jump itself ─────────────────────────────────────────────────────────────────────────
 /** Launch now: opts.long (out of a slide: { vx, vz } her slide velocity). */
 export function launch(F, opts = {}) {

@@ -46,7 +46,7 @@ const def = defineInterior({
 
         // ── people ──
         rt.person("teller", "heistTeller", "teller", { name: "The Teller", collide: false });
-        rt.person("guard", "heistGuard", "guard", { name: "The Guard", pose: { sit: true }, y: 0.12, faceLulu: false, collide: false,
+        rt.person("guard", "heistGuard", "guard", { name: "The Guard", pose: { sit: true, sleep: true }, y: 0.12, faceLulu: false, collide: false,
             post(p, dt, t) { if (p.limbs.Body) p.limbs.Body.rotateX(0.18 + Math.sin(t * 1.3) * 0.04); } });
         const tint = ["#E57373", "#64B5F6", "#FFB74D", "#81C784", "#BA68C8"];
         rt.person("line0", "npcWoman", "line0", { colors: { Top: pick(tint) }, faceLulu: false, name: "A woman in line" });

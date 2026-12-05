@@ -231,15 +231,19 @@ registerState("interior", {
 
 // 🎞️ (ci/alive) a room's person gets idle clips for its job (core/idles.js ROLES) from its id / model / pose
 const ROLE_RX = [
-    [/clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
+    [/asleep|sleep|snor/i, "sleep"],
+    [/dealer|croupier|stick/i, "dealer"],
+    [/\bbar\b|cage|cashier|host|change|clerk|teller|bartend|barista|cashier|recept|keeper|counter|desk|baker|pizza|server|waiter|realtor|sheldon|vendor|icecream|nurse|secretar|agent|checkin/i, "clerk"],
     [/cop|guard|bounc|officer|secur|lifeguard|bailiff|segal|bruno/i, "guard"],
     [/wait|line|queue|patient|hypo|travel|passeng/i, "wait"],
     [/bochur|chavrus|student|learn/i, "study"],
     [/kid|child|baby/i, "fan"],
 ];
-function roleFor(id, key, pose) {
-    if (pose && pose.sit) return "seat";
-    const s = String(id) + " " + String(key);
+const CALM_ROOMS = /^(shul|yeshiva)/i;
+function roleFor(id, key, pose, name) {
+    if (pose && pose.sleep) return "sleep";
+    const s = String(id) + " " + String(key) + " " + String(name || "");
+    if (pose && pose.sit) return /asleep|sleep|snor/i.test(String(id)) ? "sleep" : /desk|recept|secretar|clerk|teller|cashier/i.test(String(id)) ? "clerk" : "seat";
     for (const [rx, r] of ROLE_RX) if (rx.test(s)) return r;
     return null;
 }
@@ -338,7 +342,11 @@ function narrow(o) {
     if (o.userData.narrow == null) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); RS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); o.userData.narrow = RS.radius <= 1.5; }
     return o.userData.narrow;
 }
-export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [0.3, -0.3, 0.6, -0.6, 0.9, -0.9], k: 2.2,      // (an over-the-shoulder offset at most: she stays seen from behind, walking in)
+// (the SWING is off — steps [] — since 2026-12-05: turning the camera while she's lined up at a door turned "up" on the stick
+//  with it, so walking out of the precinct / the bank missed the door, and the precinct's first frame showed nobody. The
+//  rise + widen below still keep her from ever being a ghost. To bring a swing back: only after ~1.5 s standing still, never
+//  while steered, and re-run doors + artpass + roomcam — see 3d/docs/next/ci-camfix.md › (A).)
+export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2.2,
     // never a ghost: a lens the walls hold closer than `far` rises (≤ `rise` m, under the ceiling) and looks down instead of
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
@@ -575,10 +583,11 @@ export class Room {
      */
     person(id, key, spotName, opts = {}) {
         const s = typeof spotName === "string" ? (this.spots[spotName] || { x: 0, z: 0, ry: 0 }) : spotName;
-        const p = spawnPerson(key, { colors: readableSkirt(key, opts.colors || null, opts.name || id) || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose) });
+        const p = spawnPerson(key, { colors: readableSkirt(key, opts.colors || null, opts.name || id) || null, scale: opts.scale || 1, role: opts.role || roleFor(id, key, opts.pose, opts.name) });
         p.obj.position.set(s.x, (opts.y || 0) + (s.y || 0), s.z);
         p.obj.rotation.y = s.ry || 0;
         this.set.add(p.obj);
+        if (CALM_ROOMS.test(this.def.id || "")) p.idleCalm = true;      // (ci/idlelife: nothing holy animated as a joke)
         const rec = { id, p, pose: opts.pose || {}, home: { x: s.x, z: s.z, ry: s.ry || 0 }, collide: opts.collide !== false,
             r: opts.r || 0.38, faceLulu: opts.faceLulu !== false, post: opts.post || null, name: opts.name || id, stool: !!opts.stool };
         this.people.push(rec);
@@ -852,8 +861,14 @@ export class Room {
         for (const q of this.people) {
             if (q.p.idleOn === false || q.pose.lie) continue;
             const o = q.p.obj.position;
-            if (tk && q !== this.talker) { if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) q.p.glance(tk.x, tk.z, 1.2); }
-            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 6.5) { q.p.lookAt(L.x, L.z, 2.2); q.noticeT = 5 + Math.random() * 4; }
+            if (tk && q !== this.talker) {
+                if ((o.x - tk.x) ** 2 + (o.z - tk.z) ** 2 < 36) {
+                    // (ci/idlelife) a listener nods along now and then
+                    if ((!q.p.gaze || q.p.gaze.t <= 0) && !q.p.idleA && !q.p.idleCalm && Math.random() < 0.35) q.p.idleClip("nod");
+                    q.p.glance(tk.x, tk.z, 1.2);
+                }
+            }
+            else if ((q.noticeT = (q.noticeT || 0) - dt) <= 0 && (o.x - L.x) ** 2 + (o.z - L.z) ** 2 < 11) { q.p.lookAt(L.x, L.z, 2.4 + Math.random()); q.noticeT = 4 + Math.random() * 3.5; }
         }
         for (const q of this.people) {
             const talking = this.talker === q && ctx.dialogOpen;
@@ -1220,9 +1235,9 @@ export class Room {
         if (!auto && !shot && ROOMY.on && C.roomy !== false) auto = this.roomyYaw(cam, snap);
         const ceilY = this.lulu.obj.position.y + (this.def.ceil || C.ceil || ORBIT.ceil) - ORBIT.ceilGap;
         // (upright, the orbit stands 1.3× farther back; in a room that made her a sixth of the picture — a little less: ci/camfix)
-        if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot) dist *= ROOMY.port;
+        if (ROOMY.on && C.roomy !== false && cam.aspect < 1 && !shot && !at2) dist *= ROOMY.port;      // (not at someone: the over-the-shoulder framing keeps its own)
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: (this.def.fov || ORBIT.fov) + (ROOMY.on ? this.widen || 0 : 0), auto,
-            up: ROOMCAM.on ? ORBIT.up + (ROOMY.on ? this.riseUp || 0 : 0) : 0, maxY: ceilY,
+            up: ROOMCAM.on ? ORBIT.up + (ROOMY.on ? this.riseUp || 0 : 0) : 0, maxY: ceilY, aim: at2 ? "ahead" : "mid",
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
         this.liftClear(cam);
         // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
@@ -1276,7 +1291,10 @@ export class Room {
             // (the bearing it's easing to stays the goal while it still has room — no hunting between two equal ones)
             const base = R.yaw != null && reach(R.yaw) >= want ? R.yaw : F.yaw;
             R.yaw = null;
-            if (reach(base) >= want) R.yaw = base === F.yaw ? null : base;
+            // (only when the lens would really be close — where she used to turn into a ghost — does it swing at all: short of
+            //  the ideal is fine; at Ima's stove a swing for room turned the camera away from Ima)
+            const trig = cam.aspect < 1 ? SELF_FADE.portrait[0] : SELF_FADE.land[0] + 0.6;
+            if (reach(base) >= (base === F.yaw ? trig : want)) R.yaw = base === F.yaw ? null : base;
             else {
                 let best = null, bestD = reach(base);
                 for (const o of ROOMY.steps) { const d = reach(base + o); if (d >= want) { best = base + o; break; } if (d > bestD + 0.4) { bestD = d; best = base + o; } }
