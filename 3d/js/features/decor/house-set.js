@@ -447,6 +447,18 @@ export function dressHouse(rt, B) {
       D.box(0.05, 0.022, 0.03, "#FDD835", x + 0.47, y + 0.012, z + 0.18, { ry: 0.7 });                  // one escaped
       D.box(0.2, 0.02, 0.27, "#FFFFFF", x - 0.28, y + 0.01, z - 0.02, { ry: -0.2 }); D.box(0.2, 0.012, 0.27, "#1565C0", x - 0.28, y + 0.022, z - 0.02, { ry: -0.25 });   // a magazine
     }
+    // the paper on the coffee table, open at the listings (Ima circled a few — "for fun")
+    { const [x, y, z] = B.coffee;
+      const paper = D.paint("listings", 300, 210, (g, w, h) => {
+          g.fillStyle = "#F4F1EA"; g.fillRect(0, 0, w, h);
+          text(g, "THE MIDWOOD TIMES", w / 2, 18, 20, "#212121", { maxW: w - 20 });
+          g.fillStyle = "#212121"; g.fillRect(10, 32, w - 20, 2);
+          text(g, "HOMES FOR SALE", 14, 50, 14, "#B71C1C", { align: "left" });
+          for (let c = 0; c < 3; c++) for (let r = 0; r < 6; r++) { g.fillStyle = "#9E9E9E"; g.fillRect(14 + c * 96, 66 + r * 22, 80, 4); g.fillRect(14 + c * 96, 74 + r * 22, 60, 3); }
+          g.strokeStyle = "#E53935"; g.lineWidth = 4;
+          for (const [cx, cy] of [[54, 76], [150, 120], [246, 98], [54, 164]]) { g.beginPath(); g.ellipse(cx, cy, 46, 14, -0.05, 0, 7); g.stroke(); }
+      });
+      D.decal(paper, 0.42, 0.3, x - 0.05, y + 0.032, z + 0.08, { rx: -Math.PI / 2, rz: 0.25 }); }
     if (B.dinaSeat) { const s = B.dinaSeat; D.cyl(0.27, 0.3, "#FF8A65", s.x, 0.15, s.z, { seg: 16 }); D.cyl(0.24, 0.04, "#FFAB91", s.x, 0.31, s.z, { seg: 16 }); }
     D.pool(B.lamp[0] + 0.1, B.lamp[1] + 0.5, 1.1);
     // ── the rug (painted: an old Persian-ish one) + a growth chart by the kitchen door ──
@@ -467,6 +479,15 @@ export function dressHouse(rt, B) {
         g.fillStyle = "#F3E5C0"; for (let y = 4; y < h; y += 9) { g.fillRect(0, y, 7, 3); g.fillRect(w - 7, y, 7, 3); }      // fringe
     });
     D.decal(rug, 2.7, 1.86, B.rug[0], 0.013, B.rug[1], { rx: -Math.PI / 2 });
+    // a runner from the front door in (walked on, never in the way)
+    const runner = D.paint("hallRunner", 140, 420, (g, w, h) => {
+        g.fillStyle = "#2E4A6B"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#E8C77A"; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = "#8E2430"; g.fillRect(22, 22, w - 44, h - 44);
+        g.fillStyle = "#E8C77A"; for (let y = 50; y < h - 40; y += 56) { g.beginPath(); g.moveTo(w / 2, y - 18); g.lineTo(w / 2 + 22, y); g.lineTo(w / 2, y + 18); g.lineTo(w / 2 - 22, y); g.closePath(); g.fill(); }
+        g.fillStyle = "#F3E5C0"; for (let x = 3; x < w; x += 9) { g.fillRect(x, 0, 3, 6); g.fillRect(x, h - 6, 3, 6); }
+    });
+    D.decal(runner, 0.8, 2.3, B.doorX, 0.012, 1.45, { rx: -Math.PI / 2 });
     const growth = D.paint("growth", 60, 520, (g, w, h) => {
         g.fillStyle = "#FFFDF7"; g.fillRect(0, 0, w, h);
         [["LULU 5", 0.68], ["DINA 4", 0.6], ["LULU 8", 0.5], ["DINA 6", 0.45], ["LULU 12", 0.3], ["DINA 8", 0.34], ["LULU 18!", 0.12]].forEach(([s, f], i) => {
