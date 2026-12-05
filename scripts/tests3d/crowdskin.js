@@ -162,7 +162,7 @@ module.exports = {
 
     // ── the kill switches ──
     const DEF = await t.L(`import("./js/features/homes/crowd.js").then(m => m.SKIN.DEFAULT)`);
-    for (const [q, want, why] of [["", DEF, `no ?crowdskin → the default (${DEF ? "on" : "off until the owner OKs the clip"})`], ["&crowdskin=0", false, "?crowdskin=0 → today's crowd"], ["&crowdskin=1&look=0", false, "?look=0 wins → today's crowd"]]) {
+    for (const [q, want, why] of [["", DEF, `no ?crowdskin → the default (${DEF ? "on" : "off until the owner OKs the clip"})`], ["&townskin=0", false, "?townskin=0 → today's crowd"], ["&crowdskin=0", false, "?crowdskin=0 → today's crowd"], ["&crowdskin=1&look=0", false, "?look=0 wins → today's crowd"]]) {
       if (!await t.boot(`&enable=homes,town,atmos,foot${q}`)) return;
       if (!await inTown()) return;
       t.check(why, (await g(`ctx.homes.crowd().skin`)) === want);
