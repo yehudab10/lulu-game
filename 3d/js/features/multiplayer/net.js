@@ -102,7 +102,7 @@ export function labelFor(p) {
     if (fr) return "👯 " + fr;
     // (features/accounts: a USERNAME — never the text they sent: the server tells me whose ticket this is; ⚙️ can hide it)
     const un = p.un && ctx.accounts && ctx.accounts.ghostName ? ctx.accounts.ghostName(p.room || roomPath(), p.id, p.un) : null;
-    if (un) return un;
+    if (un) return ctx.accounts.tagged ? ctx.accounts.tagged(un) : un;      // (+ her 🏅 badge, if her name has one)
     if (MP.roomKind === "friend" && CURATED_NAMES.includes(p.raw)) return p.raw;
     return strangerLabel(p.sid || p.id, p.sk);
 }

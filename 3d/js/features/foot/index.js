@@ -741,7 +741,7 @@ function updateScript(dt, P) {
     let more = false;
     try { more = !!(sc && sc.update(dt, P, F)); } catch (e) { console.error("[foot] script", e); }
     if (!F || F.phase !== "script" || F.script !== sc) return;
-    if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; F.vel.set(0, 0, 0); }
+    if (!more) { F.script = null; F.phase = "walk"; F.phaseT = 0; if (!sc.keepVel) F.vel.set(0, 0, 0); }    // (keepVel: features/moves' roll comes out still moving — ci/roll2)
 }
 
 /** The yaw "up on the stick" means while she walks: the free camera's (third-person), else the road's. */
@@ -1564,6 +1564,24 @@ function updateChase(dt) {
     }
     // (features/houseitems: a BONK spun his hat / a kugel on the pavement — he stops for a moment, looking)
     const stunned = ch.stunT > 0;
+    // 🌳 she rolled in behind cover with him well back (features/roll, ci/roll2): he's lost her — he walks to where he last
+    // saw her and looks round; hidden long enough, he gives up. Spotted (she moved off, he walked right up, the cover's
+    // not between them any more): the chase is back on.
+    const hid = !stunned && !ch.sprayed && ctx.roll && ctx.roll.hidden ? ctx.roll.hidden(F, ch, dt) : 0;
+    if (hid > 0) {
+        if (ch.lg) { ch.lg = 0; lungeClear(ch); }
+        const sn = ctx.roll.seen;
+        const sx = sn ? sn.x - o.position.x : 0, sz = sn ? sn.z - o.position.z : 0, sd = Math.hypot(sx, sz);
+        if (sd > 0.4) { const k = Math.min(sd, 2.6 * dt) / sd; o.position.x += sx * k; o.position.z += sz * k; ch.p.face(sn.x, sn.z, dt, 6); }
+        else o.rotation.y += Math.sin(ch.t * 2.2) * dt * 1.6;          // looking round
+        ch.p.update(dt, { walk: sd > 0.4 ? 2.6 : 0 });
+        ch.dist = Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z);
+        if (!ch.hid) bubble(o, pick(["Where'd she GO?! 🤨", "She was RIGHT here…", "Lady? …Lady?! 👀"]), 1.6, { cls: "cop" });
+        ch.hid = hid;
+        if (hid > ctx.roll.searchFor) { ctx.roll.endHide(); lostCop(ch, "Lost him! 🌳😎"); }
+        return;
+    }
+    if (ch.hid) { ch.hid = 0; bubble(o, "THERE you are! 👀", 1.4, { cls: "cop" }); }
     // 🙅‍♀️ close in, he LUNGES (a tell, then a dive) — a roll started inside it makes him sprawl (./lunge.js, ci/roll)
     if (stunned || ch.sprayed) { if (ch.lg) { ch.lg = 0; lungeClear(ch); } }
     else if (lungeTick(F, ch, dt, Math.hypot(F.pos.x - o.position.x, F.pos.z - o.position.z), () => caught())) {
@@ -1583,17 +1601,19 @@ function updateChase(dt) {
     if (ch.tauntT <= 0 && Math.random() < dt * 0.8) { ch.tauntT = 2.0; bubble(o, pick(L.FOOT_CHASE_TAUNTS), 1.9, { cls: "cop" }); }
     if (dist > 32) {
         ch.escapeT += dt;
-        if (ch.escapeT > 1.8) {
-            floater(F.lulu.obj, "Lost the cop! 😎", "#7CFC4F", 1.8);
-            A.sfxCloseCall(6);
-            ch.giveUp = 2.5;
-            F.buskT = 0; F.chaseCool = 8;
-            emit("stat", { id: "escapes", n: 1 });
-            return;
-        }
+        if (ch.escapeT > 1.8) { lostCop(ch); return; }
     } else ch.escapeT = 0;
     if (ch.sprayed) { caught(["ASSAULTING AN OFFICER", "PEPPER-SPRAYING A COP"]); return; }   // (garage: pepper spray on the cop on her tail)
     if (dist < 1.1 && F.phase === "walk" && !stunned) caught();
+}
+
+/** She got away: he gives up and walks off. */
+function lostCop(ch, line = "Lost the cop! 😎") {
+    floater(F.lulu.obj, line, "#7CFC4F", 1.8);
+    A.sfxCloseCall(6);
+    ch.giveUp = 2.5;
+    F.buskT = 0; F.chaseCool = 8;
+    emit("stat", { id: "escapes", n: 1 });
 }
 
 function startFootChase(from) {
@@ -2224,6 +2244,7 @@ let chipEl = null, chaseEl = null;
 /** The chase box's last line: his lunge's tell (ROLL!), he's down, or — the first few chases — what the roll does there. */
 function chaseLine(ch) {
     const roll = input.device === "touch" ? "🤸 ROLL" : `${glyph("footMove")} ROLL`;
+    if (ch.hid) return "<small><b>🌳 He lost you — stay put…</b></small>";      // (features/roll: hidden behind cover)
     if (ch.lg === 1 || ch.lg === 2) return `<small><b>He's grabbing — ${roll}!</b></small>`;
     if (ch.lg === 3) return "<small>💫 He's down — RUN!</small>";
     if (ch.dist > 32) return "<small>KEEP GOING! 🏃‍♀️</small>";

@@ -1,0 +1,173 @@
+// features/casino/room.js — 🎰 THE CASINO FLOOR: a room on the interiors engine (one shared room for everyone at JFK —
+// together/rooms.js SHARED.casino), built from boxes merged by colour (a handful of draw calls): the loud carpet, three
+// banks of slot machines (Pickle Payout · Cholent Cash · Minivan Millions — each bank one ✋), the cage (Mr. Weintraub),
+// Dovi's blackjack table, the roped-off corner ("coming soon" — roulette, craps land one by one), the buffet's door, Lenny the
+// host, Big Shmuel by the door, Mrs. Feder on her lucky stool, Gittel and her change cart. No windows, no clocks.
+// The people's lines run on the room's shared clock (rt.every) — everyone in the casino hears the same moment.
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { ctx, emit } from "../../core/ctx.js";
+import { models } from "../../models.js";
+import { defineInterior, pick } from "../interiors/engine.js";
+import { canvasPlane, drawLines } from "../interiors/fx.js";
+import { NAME, FULL, MACHINES, MACHINE_IDS, CAST, LINES } from "./data.js";
+
+const W = 20, ZBACK = -13, ZFRONT = 8, CEIL = 4.2;
+export const DOOR = { x: 0, z: ZFRONT - 0.3 };
+export const CAGE = { x: -8.6, z: 0 };
+/** The three banks: x of the bank's middle, the aisle spot in front of it (where she plays). */
+export const BANKS = MACHINE_IDS.map((id, i) => ({ id, x: -5 + i * 5, z: -2.5 }));
+/** Dovi's blackjack table (open) + the roped-off corner where the next tables wait under covers. */
+export const BJ_TABLE = { x: -4.2, z: -9.6 };
+export const TABLES = { x0: -1.4, x1: 6.4, z0: -12, z1: -8.2 };
+const V = { rt: null, build: null, tick: null, dispose: null };
+export const roomV = V;
+
+function roomKit() {
+    const g = new THREE.Group(); g.name = "CasinoRoomKit";
+    const d = new THREE.Object3D(); d.name = "Spot_door"; d.position.set(DOOR.x, 0, DOOR.z); d.rotation.y = Math.PI; g.add(d);
+    const l = new THREE.Object3D(); l.name = "Spot_lulu"; l.position.set(DOOR.x, 0, DOOR.z - 2.2); g.add(l);
+    return g;
+}
+models.casino_roomkit = models.casino_roomkit || roomKit();
+
+function kit(rt) {
+    const groups = new Map();
+    const api = {
+        box(w, h, d, color, x, y, z, o = {}) {
+            const g = new THREE.BoxGeometry(w, h, d); if (o.ry) g.rotateY(o.ry); g.translate(x, y, z);
+            const key = color + (o.e ? "*" : "");
+            if (!groups.has(key)) groups.set(key, { color, o, list: [] });
+            groups.get(key).list.push(g.index ? g.toNonIndexed() : g);
+            return api;
+        },
+        finish() {
+            for (const { color, o, list } of groups.values()) {
+                const merged = mergeGeometries(list, false); for (const g of list) g.dispose();
+                const m = rt.own(o.e ? new THREE.MeshBasicMaterial({ color, toneMapped: false })
+                    : new THREE.MeshStandardMaterial({ color, roughness: o.rough != null ? o.rough : 0.7, metalness: o.metal || 0 }));
+                const mesh = new THREE.Mesh(rt.own(merged), m); mesh.receiveShadow = !o.e; mesh.name = "casino_" + color;
+                rt.add(mesh);
+            }
+            groups.clear();
+        },
+    };
+    return api;
+}
+function carpet(rt) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#5B0F2E"; g.fillRect(0, 0, 256, 256);
+    let s = 7; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const cols = ["#E0B23A", "#1E88E5", "#00897B", "#FF7043"];
+    for (let i = 0; i < 46; i++) {
+        g.strokeStyle = cols[i % 4]; g.lineWidth = 4; g.globalAlpha = 0.8;
+        const x = R() * 256, y = R() * 256, r = 6 + R() * 12;
+        g.beginPath();
+        if (i % 3 === 0) g.arc(x, y, r, 0, 7);
+        else if (i % 3 === 1) { g.moveTo(x - r, y); g.lineTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.closePath(); }
+        else { g.moveTo(x, y); g.bezierCurveTo(x + r, y - r * 1.5, x + r * 2, y + r, x + r * 3, y); }
+        g.stroke();
+    }
+    const t = rt.own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+    return rt.own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }));
+}
+/** A bank's lit top sign (its name), one canvas plane. */
+function bankSign(rt, m, x, z) {
+    const s = canvasPlane(rt.set, 3.6, 0.8, (g, w, h) => {
+        g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = m.color; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+        drawLines(g, `${m.emoji} ${m.name.toUpperCase()}`, w / 2, h / 2, Math.round(h / 2.6), "#FFD54F", { maxW: w * 0.92 });
+    }, { px: 512 });
+    s.mesh.position.set(x, 2.95, z + 0.05); rt.add(s.mesh);
+    return s;
+}
+
+function build(rt) {
+    V.rt = rt;
+    rt.lulu.obj.rotation.y = Math.PI;
+    rt.bounds = { x0: -W / 2 + 0.4, x1: W / 2 - 0.4, z0: ZBACK + 0.4, z1: ZFRONT - 0.3 };
+    rt.cols.length = 0;
+    const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
+    const K = kit(rt);
+    // the shell: the carpet, dark walls with gold rails, a ceiling of lit coffers (no windows, no clocks)
+    const fl = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W, ZFRONT - ZBACK)), carpet(rt));
+    fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0.001, (ZFRONT + ZBACK) / 2); fl.receiveShadow = true; rt.add(fl);
+    for (const s of [-1, 1]) K.box(0.2, CEIL, ZFRONT - ZBACK, "#2A1840", s * W / 2, CEIL / 2, (ZFRONT + ZBACK) / 2);
+    K.box(W, CEIL, 0.2, "#2A1840", 0, CEIL / 2, ZBACK);
+    K.box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", -(W / 2 + 1.6) / 2, CEIL / 2, ZFRONT).box(W / 2 - 1.6, CEIL, 0.2, "#2A1840", (W / 2 + 1.6) / 2, CEIL / 2, ZFRONT);
+    K.box(3.2, CEIL - 2.8, 0.2, "#2A1840", 0, (CEIL + 2.8) / 2, ZFRONT);
+    K.box(W, 0.1, ZFRONT - ZBACK, "#160C22", 0, CEIL + 0.05, (ZFRONT + ZBACK) / 2);
+    for (const s of [-1, 1]) K.box(0.06, 0.08, ZFRONT - ZBACK - 0.6, "#E0B23A", s * (W / 2 - 0.13), 1.0, (ZFRONT + ZBACK) / 2, { metal: 0.6, rough: 0.35 });
+    for (let x = -7.5; x <= 7.5; x += 5) for (let z = 5; z > ZBACK + 1; z -= 4.5) K.box(2.2, 0.03, 1.4, "#FFE9B0", x, CEIL - 0.01, z, { e: true });
+    col("front1", -W, -1.6, ZFRONT - 0.15, ZFRONT + 1); col("front2", 1.6, W, ZFRONT - 0.15, ZFRONT + 1);
+    // the slot banks: 4 cabinets each, back to back with a lit top sign; the screens glow in the machine's colour
+    V.banks = [];
+    for (const b of BANKS) {
+        const m = MACHINES[b.id];
+        for (let i = 0; i < 4; i++) {
+            const x = b.x - 1.65 + i * 1.1, z = b.z - 0.9;
+            K.box(0.95, 1.5, 0.75, "#1C1C24", x, 0.75, z, { metal: 0.3, rough: 0.5 });
+            K.box(0.8, 0.55, 0.06, m.glow, x, 1.15, z + 0.39, { e: true });
+            K.box(0.8, 0.12, 0.3, m.color, x, 0.82, z + 0.48);
+            K.box(0.95, 0.3, 0.75, m.color, x, 1.65, z);
+            K.box(0.5, 0.45, 0.5, "#3A2A10", x, 0.22, z + 1.05);            // a stool
+        }
+        K.box(4.6, 0.12, 0.2, "#E0B23A", b.x, 2.5, b.z - 0.9, { metal: 0.6, rough: 0.3 });
+        bankSign(rt, m, b.x, b.z - 0.9);
+        col("bank" + b.id, b.x - 2.25, b.x + 2.25, b.z - 1.3, b.z - 0.5);
+        V.banks.push({ id: b.id, x: b.x, z: b.z });
+    }
+    // the cage (left wall): a counter, gold bars, the window sign
+    K.box(1.2, 1.15, 4.4, "#4E342E", CAGE.x, 0.57, CAGE.z).box(1.3, 0.06, 4.5, "#D7CCC8", CAGE.x, 1.18, CAGE.z);
+    for (let z = CAGE.z - 2; z <= CAGE.z + 2.01; z += 0.4) K.box(0.05, 1.5, 0.05, "#E0B23A", CAGE.x + 0.5, 1.95, z, { metal: 0.8, rough: 0.3 });
+    col("cage", -W, CAGE.x + 0.65, CAGE.z - 2.3, CAGE.z + 2.3);
+    const cs = canvasPlane(rt.set, 3.4, 0.7, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, "THE CAGE · COINS IN · COINS OUT", w / 2, h / 2, Math.round(h / 3), "#FFD54F", { maxW: w * 0.94 }); }, { px: 512 });
+    cs.mesh.position.set(-W / 2 + 0.12, 3.0, CAGE.z); cs.mesh.rotation.y = Math.PI / 2; rt.add(cs.mesh);
+    rt.person("cage", CAST.cage.key, { x: CAGE.x - 0.7, z: CAGE.z, ry: Math.PI / 2 }, { name: CAST.cage.name, colors: CAST.cage.colors });
+    // the table area at the back: Dovi's BLACKJACK table is open (felt, a chip rack, his stool behind it); the others stay
+    // under covers behind a velvet rope — they open one by one (roulette, craps)
+    const T = TABLES, BJT = BJ_TABLE;
+    K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
+    K.box(0.7, 0.08, 0.3, "#B71C1C", BJT.x, 0.95, BJT.z - 0.35).box(0.5, 0.09, 0.2, "#1565C0", BJT.x - 0.6, 0.95, BJT.z - 0.4).box(0.5, 0.09, 0.2, "#FFD54F", BJT.x + 0.6, 0.95, BJT.z - 0.4);
+    for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
+    col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);
+    for (const [x, z, w] of [[0.9, -10.4, 2.0], [4.4, -9.6, 2.6]]) {
+        K.box(w, 0.85, 1.2, "#3E2723", x, 0.42, z).box(w - 0.1, 0.06, 1.1, "#1B5E20", x, 0.88, z);
+        K.box(w - 0.2, 0.1, 1.0, "#9E9E9E", x, 0.96, z);            // the cover
+    }
+    for (let x = T.x0; x <= T.x1 + 0.01; x += 1.8) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });
+    for (let z = T.z1 + 0.3; z >= ZBACK + 0.3; z -= 1.6) K.box(0.08, 0.9, 0.08, "#E0B23A", T.x0, 0.45, z, { metal: 0.7, rough: 0.3 });
+    K.box(T.x1 - T.x0, 0.07, 0.07, "#B71C1C", (T.x0 + T.x1) / 2, 0.82, T.z1 + 0.3).box(0.07, 0.07, T.z1 + 0.3 - ZBACK, "#B71C1C", T.x0, 0.82, (T.z1 + 0.3 + ZBACK) / 2);
+    col("rope", T.x0 - 0.2, T.x1 + 0.2, T.z1 + 0.15, T.z1 + 0.45); col("tables", T.x0 - 0.2, T.x1 + 0.2, ZBACK, T.z1 + 0.3);
+    const ts = canvasPlane(rt.set, 7.0, 0.8, (g, w, h) => { g.fillStyle = "#14081F"; g.fillRect(0, 0, w, h); drawLines(g, LINES.tables, w / 2, h / 2, Math.round(h / 3.4), "#FF80AB", { maxW: w * 0.95 }); }, { px: 768 });
+    ts.mesh.position.set(0, 3.1, ZBACK + 0.12); rt.add(ts.mesh);
+    rt.person("dealer", CAST.dealer.key, { x: BJT.x, z: BJT.z - 1.0, ry: 0 }, { name: CAST.dealer.name, colors: CAST.dealer.colors });
+    // the buffet's door (right wall, closed for now)
+    K.box(0.2, 2.6, 2.4, "#6D4C41", W / 2 - 0.15, 1.3, -6).box(0.12, 0.5, 2.6, "#E0B23A", W / 2 - 0.2, 2.75, -6);
+    const bs = canvasPlane(rt.set, 3.2, 0.8, (g, w, h) => { g.fillStyle = "#FFF8E1"; g.fillRect(0, 0, w, h); drawLines(g, "THE WHIRLED BUFFET\n(opening soon)", w / 2, h / 2, Math.round(h / 4.4), "#6D4C41", { maxW: w * 0.94 }); }, { px: 512 });
+    bs.mesh.position.set(W / 2 - 0.12, 3.25, -6); bs.mesh.rotation.y = -Math.PI / 2; rt.add(bs.mesh);
+    // Gittel's change cart, Lenny's podium by the door
+    K.box(0.7, 0.9, 1.1, "#B0BEC5", 7.2, 0.45, 2.6, { metal: 0.5, rough: 0.4 }).box(0.6, 0.12, 1.0, "#E0B23A", 7.2, 0.96, 2.6, { metal: 0.7, rough: 0.3 });
+    col("cart", 6.8, 7.6, 2.0, 3.2);
+    K.box(0.9, 1.1, 0.6, "#3A1F5C", 3.6, 0.55, 5.2).box(1.0, 0.06, 0.7, "#E0B23A", 3.6, 1.12, 5.2);
+    col("podium", 3.1, 4.1, 4.9, 5.5);
+    K.finish();
+    // the people
+    rt.person("host", CAST.host.key, { x: 3.6, z: 4.5, ry: Math.PI }, { name: CAST.host.name, colors: CAST.host.colors });
+    rt.person("guard", CAST.guard.key, { x: -2.6, z: 6.6, ry: Math.PI * 0.8 }, { name: CAST.guard.name, colors: CAST.guard.colors });
+    rt.person("feder", CAST.feder.key, { x: BANKS[0].x - 0.55, z: BANKS[0].z + 0.25, ry: Math.PI }, { name: CAST.feder.name, colors: CAST.feder.colors, pose: { sit: true }, stool: true });
+    rt.person("change", CAST.change.key, { x: 7.2, z: 3.5, ry: Math.PI }, { name: CAST.change.name, colors: CAST.change.colors });
+    rt.def.ceil = CEIL - 0.15;
+    if (V.build) V.build(rt);
+}
+
+export const CASINO_DEF = defineInterior({
+    id: "casino", name: FULL, short: "the casino", emoji: "🎰", title: `🎰 ${NAME.toUpperCase()}`, model: "casino_roomkit",
+    tagline: "", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor", ceil: CEIL - 0.15,
+    cam: { dist: 7.0, height: 4.2, lookY: 0.9, clampX: 3 }, walkSpeed: 3.6,
+    build: r => build(r),
+    tick: (r, dt) => { if (V.tick) V.tick(r, dt); },
+    dispose(r) { if (V.dispose) V.dispose(r); V.rt = null; },
+});
+export { pick, emit };
