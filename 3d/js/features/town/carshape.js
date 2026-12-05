@@ -29,6 +29,11 @@ export const SHAPES = {
         zA: 0.88, zB: 0.22, zP1: -0.36, zP2: -0.46, zC: -2.28, zD: -2.40, tumble: 0.12, crown: 0.02, head: [0.40, 0.11], tail: [0.30, 0.14], tailHi: 0 },
 };
 export const SHAPE_IDS = ["sedan", "minivan", "suv", "wagon"];      // (index 0 is the base geometry; 1–3 the offsets)
+// …and a BOX TRUCK (ci/worldlook3: LOW's highway trucks — lowfleet.js): the same recipe, its own geometry + material
+// variant (no morph). Its greenhouse runs the whole length as the box; the shader paints everything behind the cab
+// (`uBox.y`) the box's white with ribs, and the cab's glass above `uBox.z` the cab's paint (an over-cab panel).
+export const TRUCK = { L: 3.7, W: 1.15, R: 0.5, TW: 0.32, track: 0.98, FZ: 2.5, RZ: -2.35, sill: 0.62, noseY: 1.42, tailY: 1.6, belt: 1.6, roof: 3.15,
+    zA: 2.3, zB: 1.85, zP1: 1.3, zP2: 1.18, zC: -3.62, zD: -3.68, tumble: 0.02, crown: 0.02, head: [0.32, 0.16], tail: [0.16, 0.3], tailHi: 1 };
 
 // A kerb car's shape, by its far key (the town data's kinds stay exactly as they were — a car's shape is a hash of where
 // it stands, never a draw from the town's seeded stream, so nothing else on a street moves).
@@ -272,10 +277,12 @@ const posOf = S => { const a = new Float32Array(S.p.length * 3); S.p.forEach((p,
 
 const NEAR_GEO = {};
 /** The near geometry: shape 0 (sedan) in position / normal, minivan / SUV / wagon as offsets d1–d3 / n1–n3, and
- *  `cpk` = colour + kind. (Non-indexed: every corner its own vertex.) `hero`: the finer build (nearSoup). */
-export function nearGeometry(hero = false) {
-    if (NEAR_GEO[+hero]) return NEAR_GEO[+hero];
-    const soups = SHAPE_IDS.map(id => nearSoup(SHAPES[id], hero));
+ *  `cpk` = colour + kind. (Non-indexed: every corner its own vertex.) `hero`: the finer build (nearSoup). `truck`: the
+ *  box truck alone (its offsets all zero). */
+export function nearGeometry(hero = false, truck = false) {
+    const gk = truck ? "t" : +hero;
+    if (NEAR_GEO[gk]) return NEAR_GEO[gk];
+    const soups = truck ? [0, 1, 2, 3].map(() => nearSoup(TRUCK, false)) : SHAPE_IDS.map(id => nearSoup(SHAPES[id], hero));
     const n = soups[0].c.length;
     for (const s of soups) if (s.c.length !== n) throw new Error("carshape: the shapes' topologies differ");
     const P = soups.map(posOf), N = soups.map(normalsOf);
@@ -292,10 +299,10 @@ export function nearGeometry(hero = false) {
     for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) { const o = (t * 3 + k) * 4, c = S.c[t]; cpk[o] = c[0]; cpk[o + 1] = c[1]; cpk[o + 2] = c[2]; cpk[o + 3] = S.k[t]; }
     g.setAttribute("cpk", new THREE.BufferAttribute(cpk, 4));
     // (bounds that hold every shape: the instanced mesh is never culled, the lifted one is)
-    g.boundingBox = new THREE.Box3(new THREE.Vector3(-1.1, 0, -2.6), new THREE.Vector3(1.1, 1.9, 2.6));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.9);
+    g.boundingBox = truck ? new THREE.Box3(new THREE.Vector3(-1.4, 0, -3.8), new THREE.Vector3(1.4, 3.3, 3.8)) : new THREE.Box3(new THREE.Vector3(-1.1, 0, -2.6), new THREE.Vector3(1.1, 1.9, 2.6));
+    g.boundingSphere = truck ? new THREE.Sphere(new THREE.Vector3(0, 1.5, 0), 4.2) : new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.9);
     g.userData.tris = n;
-    NEAR_GEO[+hero] = g;
+    NEAR_GEO[gk] = g;
     return g;
 }
 
@@ -385,22 +392,34 @@ const SEAM = SHAPE_IDS.map(id => { const s = SHAPES[id], A = s.R + 0.065; return
 const SILL = SHAPE_IDS.map(id => { const s = SHAPES[id]; return new THREE.Vector4(s.sill, id === "wagon" ? 1 : 0, -s.L + 0.16, s.L - 0.42); });
 // …and the wheels: the axle height (= the tyre radius), the front / rear axle z — the hubcap is drawn round them
 const WHEEL = SHAPE_IDS.map(id => { const s = SHAPES[id]; return new THREE.Vector4(s.R, s.FZ, s.RZ, 0); });
-let NEAR_MAT = null;
+// (the truck's: every slot its own numbers, its box from the cab's back pillar, the over-cab panel from 2.45 m up)
+const T_SEAM = Array(4).fill(new THREE.Vector4(TRUCK.FZ - TRUCK.R - 0.115, TRUCK.zP2 + 0.2, TRUCK.zP2 + 0.2, TRUCK.belt));
+const T_SILL = Array(4).fill(new THREE.Vector4(TRUCK.sill, 0, 0, 0)), T_WHEEL = Array(4).fill(new THREE.Vector4(TRUCK.R, TRUCK.FZ, TRUCK.RZ, 0));
+const NEAR_MAT = {};
 export const CAR_TUBE = [2.2, 0.75];      // (the see-through tube's radius for kerb cars: at the lens, by her)
-export function nearMaterial() {
-    if (NEAR_MAT) return NEAR_MAT;
+export function nearMaterial(truck = false) {
+    if (NEAR_MAT[+truck]) return NEAR_MAT[+truck];
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
     m.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, CAR_U, { uSeam: { value: SEAM }, uSill: { value: SILL }, uWheel: { value: WHEEL } });
+        Object.assign(sh.uniforms, CAR_U, truck ? { uSeam: { value: T_SEAM }, uSill: { value: T_SILL }, uWheel: { value: T_WHEEL }, uBox: { value: new THREE.Vector4(1, TRUCK.zP2 - 0.02, 2.45, 0) } }
+            : { uSeam: { value: SEAM }, uSill: { value: SILL }, uWheel: { value: WHEEL }, uBox: { value: new THREE.Vector4(0, 0, 0, 0) } });
         sh.vertexShader = sh.vertexShader
-            .replace("#include <common>", "#include <common>\nattribute vec4 cpk;\nattribute vec3 d1, d2, d3, n1, n2, n3;\nattribute vec3 ishape;\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying float vKind;\nuniform vec4 uSeam[4], uSill[4], uWheel[4];")
+            .replace("#include <common>", "#include <common>\nattribute vec4 cpk;\nattribute vec3 d1, d2, d3, n1, n2, n3;\nattribute vec3 ishape;\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying vec3 vPaint;\nvarying float vKind;\nuniform vec4 uSeam[4], uSill[4], uWheel[4];")
             .replace("#include <beginnormal_vertex>", "vec3 objectNormal = normalize( normal + ishape.x * n1 + ishape.y * n2 + ishape.z * n3 );\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif")
             .replace("#include <begin_vertex>", "vec3 transformed = position + ishape.x * d1 + ishape.y * d2 + ishape.z * d3;\nvLoc = transformed;\nvON = objectNormal;")
-            .replace("#include <color_vertex>", "#include <color_vertex>\nvKind = cpk.w;\nvCar = cpk.rgb;\nvSeam = uSeam[0] + ishape.x * ( uSeam[1] - uSeam[0] ) + ishape.y * ( uSeam[2] - uSeam[0] ) + ishape.z * ( uSeam[3] - uSeam[0] );\nvSill = uSill[0] + ishape.x * ( uSill[1] - uSill[0] ) + ishape.y * ( uSill[2] - uSill[0] ) + ishape.z * ( uSill[3] - uSill[0] );\nvWheel = uWheel[0] + ishape.x * ( uWheel[1] - uWheel[0] ) + ishape.y * ( uWheel[2] - uWheel[0] ) + ishape.z * ( uWheel[3] - uWheel[0] );\n#ifdef USE_INSTANCING_COLOR\nif ( abs( cpk.w - 1.0 ) < 0.5 ) vCar *= instanceColor.rgb;\n#endif");
+            .replace("#include <color_vertex>", "#include <color_vertex>\nvKind = cpk.w;\nvCar = cpk.rgb;\nvSeam = uSeam[0] + ishape.x * ( uSeam[1] - uSeam[0] ) + ishape.y * ( uSeam[2] - uSeam[0] ) + ishape.z * ( uSeam[3] - uSeam[0] );\nvSill = uSill[0] + ishape.x * ( uSill[1] - uSill[0] ) + ishape.y * ( uSill[2] - uSill[0] ) + ishape.z * ( uSill[3] - uSill[0] );\nvWheel = uWheel[0] + ishape.x * ( uWheel[1] - uWheel[0] ) + ishape.y * ( uWheel[2] - uWheel[0] ) + ishape.z * ( uWheel[3] - uWheel[0] );\nvPaint = vec3( 1.0 );\n#ifdef USE_INSTANCING_COLOR\nvPaint = instanceColor.rgb;\nif ( abs( cpk.w - 1.0 ) < 0.5 ) vCar *= instanceColor.rgb;\n#endif");
         sh.fragmentShader = sh.fragmentShader
-            .replace("#include <common>", "#include <common>\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying float vKind;\nuniform vec3 uSkyHi, uSkyLo, uGround;\nuniform float uLamp;")
+            .replace("#include <common>", "#include <common>\nvarying vec3 vCar, vLoc, vON;\nvarying vec4 vSeam, vSill, vWheel;\nvarying vec3 vPaint;\nvarying float vKind;\nuniform vec4 uBox;\nuniform vec3 uSkyHi, uSkyLo, uGround;\nuniform float uLamp;")
             .replace("#include <color_fragment>", `diffuseColor.rgb = vCar;
 bool kPaint = abs( vKind - 1.0 ) < 0.5, kGlass = abs( vKind - 2.0 ) < 0.5, kLamp = abs( vKind - 3.0 ) < 0.5, kMetal = abs( vKind - 4.0 ) < 0.5;
+if ( uBox.x > 0.5 && ( kPaint || kGlass ) ) {
+    // the box truck: the box behind the cab (white, ribbed, a dark seam at the cab), the over-cab panel in the cab's paint
+    if ( vLoc.z < uBox.y && vLoc.y > vSill.x + 0.1 ) {
+        float rib = 1.0 - smoothstep( 0.015, 0.03, abs( fract( vLoc.z / 0.62 ) - 0.5 ) * 0.62 );
+        diffuseColor.rgb = vec3( 0.88, 0.88, 0.86 ) * ( 1.0 - 0.1 * rib * step( 0.5, abs( vON.x ) ) ) * ( uBox.y - vLoc.z < 0.05 ? 0.25 : 1.0 );
+        kPaint = true; kGlass = false;
+    } else if ( kGlass && vLoc.y > uBox.z ) { diffuseColor.rgb = vPaint; kPaint = true; kGlass = false; }
+}
 if ( kPaint && abs( vON.x ) > 0.55 && vLoc.y > vSill.x + 0.05 && vLoc.y < vSeam.w - 0.03 ) {
     // the side of a door: the wagon's wood panel, the seams, the handles (they fade out when they'd be under a pixel)
     float fw = max( fwidth( vLoc.z ), 1e-4 ), vis = clamp( 0.018 / fw, 0.0, 1.0 );
@@ -447,21 +466,21 @@ if ( kMetal ) {
         // (the sky in the glass, a little stronger toward the top of each window — the roof line lit, the belt dark)
         float gy = smoothstep( vSeam.w + 0.04, vSeam.w + 0.5, vLoc.y );
         outgoingLight = outgoingLight * 0.45 + sky * ( 0.09 + 0.62 * fr ) * ( Rw.y > 0.0 ? 0.6 + 0.7 * smoothstep( 0.0, 0.5, Rw.y ) : 0.35 ) * ( 0.62 + 0.62 * gy );
-        outgoingLight += uSkyLo * ( 0.05 + 0.17 * gy * gy );        // (the pale sky line along each window's top: glass reads as glass even on a black car)
+        outgoingLight += uSkyLo * ( 0.03 + 0.11 * gy * gy );        // (the pale sky line along each window's top: glass reads as glass even on a black car)
     }
     else if ( kMetal ) outgoingLight += sky * ( 0.16 + 0.2 * fr ) * hubMetal;
     else if ( kLamp ) outgoingLight += vCar * uLamp;
 }
 #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => "town-pkcar";
+    m.customProgramCacheKey = () => truck ? "town-pkcar-truck" : "town-pkcar";
     // (a kerb car between the lens and her thins out along the line of sight like a tree's leaves — core/seethrough.js:
     //  on foot at the kerb the camera behind her used to have half the screen one car's flank)
     // ci/worldlook2 step 3: a kerb car's tube is WIDER at the lens (2.2 m, narrowing to 0.75 m by her) — walking the
     // sidewalk, a kerb car beside the camera filled a corner of the screen without being on the line itself
-    NEAR_MAT = seeThrough(m, { all: true });
+    NEAR_MAT[+truck] = seeThrough(m, { all: true });
     const see = m.onBeforeCompile, seeKey = m.customProgramCacheKey;
-    if (typeof location !== "undefined" && new URLSearchParams(location.search).get("cartube") === "0") return NEAR_MAT;     // (the plain tube: before / after pictures)
+    if (typeof location !== "undefined" && new URLSearchParams(location.search).get("cartube") === "0") return m;     // (the plain tube: before / after pictures)
     m.onBeforeCompile = function (sh, r) {
         see.call(this, sh, r);
         sh.fragmentShader = sh.fragmentShader.replace("float r = mix(uSeeR.x, uSeeR.y, h);", "float r = mix(" + CAR_TUBE[0].toFixed(2) + ", " + CAR_TUBE[1].toFixed(2) + ", h);");
@@ -500,6 +519,19 @@ export function nearCarsMesh(cap, hero = false) {
     own.setAttribute("ishape", sh);
     own.boundingBox = g.boundingBox; own.boundingSphere = g.boundingSphere;
     const mesh = new THREE.InstancedMesh(own, nearMaterial(), cap);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.count = 0;
+    return mesh;
+}
+/** LOW's highway box trucks (lowfleet.js): cap instances of the truck build, each with its paint (the cab). */
+export function truckMesh(cap) {
+    const g = nearGeometry(false, true), own = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(g.attributes)) own.setAttribute(k, a);
+    own.setAttribute("ishape", new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3));
+    own.boundingBox = g.boundingBox; own.boundingSphere = g.boundingSphere;
+    const mesh = new THREE.InstancedMesh(own, nearMaterial(true), cap);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);

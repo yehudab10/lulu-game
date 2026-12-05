@@ -443,14 +443,18 @@ on("pause", ({ paused }) => {
 function showLawyers() {
     st.phase = "lawyer";
     const j = st.j, tiers = lawyerTiers(j.abba);
-    const html = `<h2>🤵 Retain a lawyer</h2><p class="fine2"><span class="coin"></span> <b>${wallet.coins.toLocaleString()}</b> coins · fees scale with your charge sheet & strikes</p>`;
-    const btns = tiers.map(t => {
+    // (ci/cardui2: each lawyer a row — a drawn face on a disc (tinted by how good), the name + the one-line pitch, the fee a
+    //  coin chip; the coins she has a pill; the old words stay as hidden text)
+    const html = `<h2><span class="lw-h">${icon("user")}</span><span class="ic-vh">🤵 </span>Retain a lawyer</h2><p class="fine2 lw-have"><span class="lw-coins">${icon("coin")}<b>${wallet.coins.toLocaleString()}</b></span><span class="ic-vh"> coins</span><span class="lw-note"> · fees scale with your charge sheet & strikes</span></p>`;
+    const TINT = ["#c9c1cf", "#4aa8ff", "#ffc62b", "#9b6bff"];
+    const btns = tiers.map((t, i) => {
         const fee = lawyerFee(t, j.charges.length), afford = t.free || wallet.coins >= fee;
-        return { label: `<span class="lbl">${t.name} ${t.free ? "❤️ FREE" : "💰" + fee}<small>${t.tag}</small></span>`,
-            cls: t.free ? "pink" : afford ? "teal" : "locked", action: () => hire(t, fee) };
+        const chip = t.free ? `<span class="lw-fee free">${icon("heart")}FREE</span>` : `<span class="lw-fee">${icon("coin")}${fee}</span>`;
+        return { label: `<span class="lw"><span class="lw-ic">${icon(t.free ? "heart" : "user", { a: t.free ? "#ff4f9a" : TINT[i % TINT.length] })}</span><span class="lw-t"><b>${t.name}</b><small>${t.tag}</small></span>${chip}</span><span class="ic-vh">${t.name} ${t.free ? "❤️ FREE" : "💰" + fee}</span>`,
+            cls: (t.free ? "pink" : afford ? "teal" : "locked") + " lw-btn", action: () => hire(t, fee) };
     });
     btns.push({ label: `‹ Back ${glyph("back")}`, cls: "alt", action: () => showCellMenu("lawLawyer") });
-    H.showScreen(html, btns, { onBack: () => showCellMenu("lawLawyer") });
+    H.showScreen(html, btns, { onBack: () => showCellMenu("lawLawyer"), cls: "law-lawyers" });
 }
 function hire(tier, fee) {
     if (tier.free) { UI.toast(pick(ABBA_RETAIN_LINES), "gold"); X.chime(); goCourt(tier); return; }

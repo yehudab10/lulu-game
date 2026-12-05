@@ -109,6 +109,22 @@ body.law-scene .fine2 { font-size: 13px; opacity: .7; margin: 4px 0; }
   body.law-scene .law-grid .btn { min-height: 54px; font-size: 15px; }
 }
 body.tv.law-scene #screenCard { width: min(640px, 100%); } body.tv.law-scene #screenCard .btn { font-size: 24px; }
+/* ci/cardui2: the lawyers as rows — a face on a disc, the name + pitch, the fee a coin chip */
+.law-lawyers h2 { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.law-lawyers .lw-h { display: inline-flex; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #fff, #E3EEFF 70%); }
+.law-lawyers .lw-h .ic { width: 28px; height: 28px; }
+.law-lawyers .lw-have { display: flex; align-items: center; justify-content: center; gap: 2px; opacity: 1; }
+.law-lawyers .lw-coins { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-size: 14px; }
+.law-lawyers .lw-coins .ic { width: 16px; height: 16px; } .law-lawyers .lw-note { opacity: .7; }
+body.law-scene .law-lawyers .btn.lw-btn { padding: 8px 12px 8px 8px; min-height: 58px; }
+.law-lawyers .lw { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.law-lawyers .lw-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: inline-flex; align-items: center; justify-content: center; }
+.law-lawyers .lw-ic .ic { width: 30px; height: 30px; }
+.law-lawyers .lw-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; } .law-lawyers .lw-t small { opacity: .85; font-size: 12.5px; }
+.law-lawyers .lw-fee { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px 3px 6px; border-radius: 999px; background: #FFF3C4; color: #5C4300; font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
+.law-lawyers .lw-fee .ic { width: 18px; height: 18px; } .law-lawyers .lw-fee.free { background: #FFE1EE; color: #AD1457; }
+body.law-scene .law-lawyers .btn.locked .lw-fee { background: #E0E0E0; color: #616161; }
+@media (max-height: 460px) { .law-lawyers .lw-note { display: none; } body.law-scene .law-lawyers .btn.lw-btn { min-height: 46px; padding: 5px 10px 5px 6px; } .law-lawyers .lw-ic { width: 34px; height: 34px; } .law-lawyers .lw-ic .ic { width: 24px; height: 24px; } }
 `);
 
 const root = document.createElement("div");

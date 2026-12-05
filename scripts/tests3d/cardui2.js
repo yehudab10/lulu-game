@@ -61,11 +61,18 @@ module.exports = {
       ["camnotice", `(() => { const D = ctx.cameras.debug, cam = ctx.cameras.cams.find(c => c.kind === "pkwy") || ctx.cameras.cams[0]; if (!cam) return "no camera"; D.S.n = 0; const t = D.fire(cam, 41); if (!t) return "no ticket"; t.t0 -= 9; t.at -= 864e5; D.ladder(); if (!t.unread) { t.unread = true; t.stage = t.stage === "new" ? "notice" : t.stage; } return ctx.cameras.read(); })()`, {}],
       ["whatsnew", `(ctx.whatsnew.open("more", () => window.__luluHideScreen && window.__luluHideScreen()), true)`, {}],
       ["lottery", `(() => { const M = ctx.lottery.debug.machine; M.FORCE.holy = false; M.showMenu(""); return !!document.querySelector("#screenCard .lt-m"); })()`, {}],
+      ["scratch", `(() => { const D = ctx.lottery.debug; D.machine.FORCE.holy = false; if (D.purse && D.purse.FORCE) D.purse.FORCE.prize = 25; D.machine.showMenu(""); const b = document.querySelector("#screenCard #lt_gefilte"); if (!b) return "no ticket button"; b.click(); return new Promise(r => setTimeout(() => r(!!document.querySelector("#screenCard .lt-sc")), 300)); })()`, {}],
+      ["gift", `import("./js/features/meta/util.js").then(U => { U.metaToast("🕎 Happy Chanukah from Bubbe! +50 💰", "", 6); return new Promise(r => setTimeout(() => r(true), 400)); })`, { sel: "#metaToast .mt" }],
+      ["joincode", `(ctx.party.openJoin(""), new Promise(r => setTimeout(() => r(!!document.querySelector("#screenCard.pt-join")), 300)))`, {}],
       ["jobresult", `(L3.setState("hustleResult", { id: "cab", result: "pass", pay: 50 }), true)`, { state: true }],
       ["arrival", `Promise.all([import("./js/features/journey/trip.js"), import("./js/features/journey/data.js")]).then(([T, D]) => { const st = D.STOPS[1]; T.arr.data = { i: 1, stop: st, greet: "Lulu! You came! Sit, eat, you look thin.", reward: 120, tourMult: 1, newPostcard: true, stopsThisRun: 1, taskMet: false, bonus: 50, legTime: 95, fastest: true }; L3.setState("arrivedScreen"); return true; })`, { state: true }],
       ["tutorial", `Promise.all([import("./js/features/meta/tutorial.js"), import("./js/core/ctx.js"), import("./js/core/save.js")]).then(([T, C, S]) => { T.M.tutorialDone = false; S.save3d.best = 0; ctx.G.mode = "cruise"; if (T.tutorialActive()) T.finishTutorial(true); L3.setState("playing"); return new Promise(r => setTimeout(r, 400)).then(() => { C.emit("run:start", {}); return new Promise(r => setTimeout(r, 500)); }).then(() => { if (!document.querySelector(".meta-tut")) { L3.setState("playing"); C.emit("run:start", {}); } return new Promise(r => setTimeout(() => r(true), 500)); }); })`, { state: true, sel: ".meta-tut", wait: 30, until: `!!document.querySelector(".meta-tut")` }],
+      ["streak", `import("./js/features/meta/progress.js").then(P => { L3.setState("playing"); return new Promise(r => setTimeout(r, 300)).then(() => { P.showStreak(3, 25); return true; }); })`, { state: true, sel: ".meta-streak" }],
       ["tripdone", `(L3.setState("tripDone"), true)`, { state: true }],
-      ["cell", `(ctx.law.arrest(["SPEEDING"], { skipCinematic: true }), new Promise(r => { let n = 0; const k = () => { const j = ctx.law._dbg && ctx.law._dbg.jail && ctx.law._dbg.jail(); if ((j && j.phase === "cell" && document.querySelector("#screenCard #lawEsc")) || ++n > 200) r(n <= 200); else setTimeout(k, 100); }; k(); }))`, { state: true }],
+      ["joinchip", `import("./js/hud.js").then(H => { const sl = H.hudSlot("center"); let c = document.getElementById("frChip"); if (!c) { c = document.createElement("div"); c.id = "frChip"; sl.appendChild(c); }
+        c.innerHTML = '<span class="frTxt">🙋 Rivky wants to join you</span><button class="frAns" data-yes="1" aria-label="Let her in">✓</button><button class="frAns" data-yes="0" aria-label="Not now">✕</button>'; c.style.display = "flex"; return true; })`, { sel: "#frChip" }],
+      ["cell", `(ctx.law.arrest(["SPEEDING"], { skipCinematic: true }), new Promise(r => { let n = 0; const k = () => { const j = ctx.law._dbg && ctx.law._dbg.jail && ctx.law._dbg.jail(); if ((j && j.phase === "cell" && document.querySelector("#screenCard #lawEsc")) || ++n > 200) r(n <= 200); else setTimeout(k, 100); }; k(); }))`, { state: true, stay: true }],
+      ["lawyer", `new Promise(r => { let n = 0; const k = () => { const b = document.querySelector("#screenCard #lawLawyer"); if (b) { b.click(); setTimeout(() => r(!document.querySelector("#screenCard #lawLawyer")), 300); } else if (++n > 100) r(false); else setTimeout(k, 100); }; k(); })`, { stay: true }],      // (from the cell card above: the same jail visit)
     ];
     const pick = ONLY.length ? CASES.filter(c => ONLY.includes(c[0])) : CASES;
     for (const [nm, open, o] of pick) {
@@ -73,9 +80,10 @@ module.exports = {
         if (o.only && o.only !== orient) continue;      // (the tutorial: only reached reliably on the second run:start of a session — sideways is where it's tight)
         await t.page.setViewportSize({ width: w, height: h });
         await t.frames(6);
-        if (o.state && await g(`ctx.state`) !== "footRun") { await g(`(L3.setState("footRun", { resume: "interior" }), true)`); await t.frames(10); }
-        let ok;
-        try { ok = await t.L(`(async () => { const L3 = __lulu3d, ctx = L3.ctx; try { return await (${open}); } catch (e) { return String(e); } })()`); } catch (e) { ok = String(e); }
+        const stay = o.stay && orient === "side";          // (the lawyer card: opened once, looked at both ways — leaving jail mid-scene isn't a thing)
+        if (o.state && !stay && await g(`ctx.state`) !== "footRun") { await g(`(L3.setState("footRun", { resume: "interior" }), true)`); await t.frames(10); }
+        let ok = stay || undefined;
+        if (!stay) try { ok = await t.L(`(async () => { const L3 = __lulu3d, ctx = L3.ctx; try { return await (${open}); } catch (e) { return String(e); } })()`); } catch (e) { ok = String(e); }
         await t.frames(o.wait || 14);
         if (o.until && !await g(o.until)) {          // (the tutorial: its first run:start of a session can miss — try once more)
           await t.frames(60);
@@ -93,6 +101,7 @@ module.exports = {
             return { x: Math.round((p.x + 1) / 2 * innerWidth), y: Math.round((1 - p.y) / 2 * innerHeight), top: Math.round(card.top), w: innerWidth }; })()`);
           t.check(`${orient} lot: the car stands in the free space above the card`, v && v.y < v.top * 0.75 && v.y > v.top * 0.2 && v.x > 0 && v.x < v.w, JSON.stringify(v));
         }
+        if (o.stay && orient === "up") continue;
         await t.L(`(() => { const ctx = __lulu3d.ctx; try { if (ctx.shops.debug.card.cardOpen()) ctx.shops.debug.card.closeCard(); } catch (e) {}
           const b = [...document.querySelectorAll("#screenCard .menu .btn")].pop(); if (b && !document.getElementById("screen").classList.contains("hidden")) b.click(); return true; })()`);
         await t.frames(24);

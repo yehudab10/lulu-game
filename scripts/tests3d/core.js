@@ -85,6 +85,12 @@ module.exports = {
       await t.frames(30);
       await t.shot("arriving");
       if (await t.until(`__lulu3d.state === "arrivedScreen"`, "arrival screen shows")) t.check("arrival screen shows", true);
+      if (process.env.CARDUI2_SHOTS) {          // (ci/cardui2: the arrival card in a live run, on a phone both ways)
+        const vp = t.page.viewportSize(), qa = require("path").resolve(__dirname, "..", "..", "3d", "docs", "qa");
+        for (const [o, w, h] of [["side", 844, 390], ["up", 390, 844]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(12);
+          await t.page.screenshot({ path: require("path").join(qa, `cardui2-${process.env.CARDUI2_SHOTS}-arrival-live-${o}-2026-12-05.png`) }); }
+        await t.page.setViewportSize(vp); await t.frames(6);
+      }
       await t.hold(7, 0);
       await t.tap(0); // keep cruising
       t.check("A on the arrival screen keeps cruising", await t.game(`ctx.state === "playing"`));

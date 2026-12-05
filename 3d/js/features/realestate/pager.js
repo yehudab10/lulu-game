@@ -5,7 +5,7 @@ export async function pickPaged(choose, text, rows, { per = 3, back = "‹ Back"
     if (rows.length <= per + 1) { const i = await choose(text, rows.concat([back])); return i >= 0 && i < rows.length ? i : -1; }
     for (let p = 0; ; p = (p + per) % rows.length) {
         const page = rows.slice(p, p + per);
-        const more = `More › (${Math.min(rows.length, p + per)} of ${rows.length})`;
+        const more = `⏭ More › (${Math.min(rows.length, p + per)} of ${rows.length})`;      // (⏭: drawn — every row has a picture then)
         const i = await choose(text, page.concat([more, back]));
         if (i < 0 || i === page.length + 1) return -1;
         if (i < page.length) return p + i;
