@@ -113,7 +113,8 @@ function ghost(kind) {
 }
 export function coachOn(targetId, kind, opts = {}) {
     const t = document.getElementById(targetId);
-    if (!t || !t.offsetParent) { coachOff(); return false; }
+    // (offsetParent is null for a position: fixed control — the stick sideways: check what's drawn instead)
+    if (!t || !t.getClientRects().length || (t.checkVisibility && !t.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))) { coachOff(); return false; }
     const r = t.getBoundingClientRect();
     if (r.width < 4) { coachOff(); return false; }
     if (!onEl) { onEl = document.createElement("div"); onEl.id = "coachOn"; onEl.setAttribute("aria-hidden", "true"); document.body.appendChild(onEl); }

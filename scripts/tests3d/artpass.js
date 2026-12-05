@@ -37,6 +37,12 @@ module.exports = {
     t.check(`…a drawn thumb walks the WALK pad instead (${JSON.stringify(c)})`, !!c && c.kind === "walk" && c.target === "stickBase");
     t.check("…the coach is a picture, not words", await t.L(`(() => { const e = document.getElementById("coachOn"); return !!e && !!e.querySelector("svg.coach-pic") && e.innerText.trim() === ""; })()`));
     await shot("home-coach");
+    // (sideways too — the stick is position: fixed there)
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(8);
+    c = await coach();
+    t.check(`sideways: the thumb walks the WALK pad too (${JSON.stringify(c)})`, !!c && c.kind === "walk");
+    await shot("home-coach-side");
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
     // ── 5. (landing 2) the objective line: one line, the distance a small chip; emoji in bubbles + toasts drawn or hidden ──
     await t.frames(10);
     const ol = await t.L(`(() => { const l = document.getElementById("objLine"); if (!l) return null; const d = l.querySelector(".obj-dist"); const m = l.querySelector(".obj-main"); const r = m && m.getBoundingClientRect();
