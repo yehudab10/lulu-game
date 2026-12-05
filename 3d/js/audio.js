@@ -200,6 +200,48 @@ export function sfxPop(vol = 1) {
     blip(70 + Math.random() * 20, 0.09, "sine", 0.22 * vol, 0, 38);
 }
 
+/** A short burst of filtered noise (the foley below): band-pass `f` (→ `f2` over the sound), `dur` s, `vol`, `when` s from now. */
+function noiseHit(f, dur, vol, when = 0, f2 = 0, q = 1.2) {
+    if (!ctx || !noiseBuf) return;
+    const t = ctx.currentTime + when;
+    const src = noiseSource();
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass"; bp.Q.value = q;
+    bp.frequency.setValueAtTime(f, t);
+    if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(g).connect(sfxBus);
+    src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.02);
+}
+/**
+ * 🎬 A line's *stage direction* heard instead of written (core/showit.js): one small synthesized foley per family —
+ * click · clink · thud · crunch · snore · squeak · splash · slurp · beep · whoosh · honk · burp · pop · bark.
+ * `when` = seconds from now. Silent until the audio is unlocked; an unknown family is a soft pop.
+ */
+export function sfxFoley(kind, when = 0) {
+    if (!ctx || muted) return;
+    const w = when;
+    switch (kind) {
+        case "click": noiseHit(3800, 0.025, 0.22, w, 0, 2); blip(1800, 0.02, "square", 0.05, w); noiseHit(2600, 0.02, 0.14, w + 0.06, 0, 2); break;
+        case "clink": blip(2637, 0.28, "triangle", 0.09, w); blip(3520, 0.2, "sine", 0.06, w + 0.012); blip(2960, 0.22, "triangle", 0.05, w + 0.09); break;
+        case "thud": blip(110, 0.2, "sine", 0.32, w, 48); noiseHit(420, 0.09, 0.18, w, 150, 0.8); break;
+        case "crunch": for (let i = 0; i < 5; i++) noiseHit(1400 + Math.random() * 1600, 0.04, 0.12, w + i * 0.035 + Math.random() * 0.01, 0, 1.5); break;
+        case "snore": noiseHit(220, 0.7, 0.16, w, 380, 2.5); blip(70, 0.7, "sawtooth", 0.05, w, 90); noiseHit(900, 0.5, 0.05, w + 0.85, 500, 1); break;
+        case "squeak": blip(1500, 0.16, "square", 0.05, w, 2300); blip(2100, 0.12, "triangle", 0.06, w + 0.1, 1500); break;
+        case "splash": noiseHit(1800, 0.45, 0.22, w, 500, 0.7); for (let i = 0; i < 4; i++) blip(700 + Math.random() * 900, 0.07, "sine", 0.05, w + 0.08 + i * 0.06, 1600); break;
+        case "slurp": noiseHit(600, 0.35, 0.12, w, 2200, 3); blip(300, 0.3, "sine", 0.05, w, 900); break;
+        case "beep": blip(1320, 0.14, "square", 0.06, w); blip(1320, 0.14, "square", 0.05, w + 0.2); break;
+        case "whoosh": noiseHit(500, 0.38, 0.18, w, 3200, 0.9); break;
+        case "honk": blip(392, 0.22, "sawtooth", 0.07, w); blip(494, 0.22, "square", 0.04, w); break;
+        case "burp": blip(130, 0.24, "sawtooth", 0.08, w, 85); noiseHit(300, 0.2, 0.08, w, 200, 1.5); break;
+        case "bark": blip(520, 0.09, "sawtooth", 0.08, w, 300); noiseHit(900, 0.08, 0.1, w, 500, 1.4); blip(500, 0.09, "sawtooth", 0.07, w + 0.16, 290); break;
+        default: blip(620, 0.08, "triangle", 0.1, w, 1100); noiseHit(2000, 0.04, 0.08, w, 0, 1.5);
+    }
+}
+
 export function sfxBump() {
     blip(70, 0.18, "sine", 0.3, 0, 40);
 }

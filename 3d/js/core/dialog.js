@@ -9,6 +9,7 @@
 // here, so pressing A doesn't also floor the gas.
 import { ctx, css, on, hook } from "./ctx.js";
 import { sfxMove, sfxSelect } from "../audio.js";
+import { stage, mannerClass } from "./showit.js";
 
 css("dialog", `
 #dialog { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -42,6 +43,21 @@ const $opts = el.querySelector(".opts"), $more = el.querySelector(".more");
 let cur = null;        // { resolve, options, focus, full, shown, typing }
 let glyphFn = () => "▶";
 export function setDialogGlyph(fn) { glyphFn = fn; }
+
+/** The speaker on screen, when the line is Lulu's (her *direction* is played on her) — else null (a burst by the portrait). */
+function speakerOf(name, opts) {
+    if (opts.who) return opts.who;
+    if (/^(lulu|you)\b/i.test(String(name || "").replace(/<[^>]*>/g, "").trim()) && ctx.foot && ctx.foot.active) return ctx.foot.person || ctx.foot.obj || null;
+    return null;
+}
+/** 🎬 The line with its *stage directions* taken out and played (core/showit.js) → the text to type out. */
+function staged(name, text, opts) {
+    const p = stage(text, speakerOf(name, opts), { el: $who });
+    mannerClass($text, p);
+    el.querySelector(".box").classList.toggle("si-whisper", p.manner === "whisper");
+    if (p.has) $text.dataset.raw = p.raw; else delete $text.dataset.raw;
+    return p;
+}
 
 function open(name, text, opts = {}) {
     el.classList.add("open");
@@ -80,7 +96,8 @@ export function say(name, text, opts = {}) {
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
-        cur = { resolve, options: null, focus: 0, full: text, shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
+        const p = staged(name, text, opts);
+        cur = { resolve, options: null, focus: 0, full: p.text, raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, auto: opts.auto || 0, t: 0 };
         $more.innerHTML = glyphFn("confirm");
     });
 }
@@ -90,7 +107,8 @@ export function choose(name, text, options, opts = {}) {
     supersede();
     return new Promise(resolve => {
         open(name, text, opts);
-        cur = { resolve, options, focus: opts.focus || 0, full: text, shown: 0, typing: true, keep: !!opts.keep, t: 0 };
+        const p = staged(name, text, opts);
+        cur = { resolve, options, focus: opts.focus || 0, full: p.text, raw: p.raw, sing: p.manner === "sing", shown: 0, typing: true, keep: !!opts.keep, t: 0 };
         options.forEach((o, i) => {
             const b = document.createElement("button");
             b.className = "opt";
@@ -141,6 +159,7 @@ function finishTyping() {
     cur.typing = false;
     cur.shown = cur.full.length;
     $text.textContent = cur.full;
+    if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
         setFocus(cur.focus, false);
