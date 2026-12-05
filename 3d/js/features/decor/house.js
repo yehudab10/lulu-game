@@ -165,9 +165,9 @@ function build(rt) {
     V.couchM = ownMats(rt, V.couch, ["Fabric", "Cushion"]);
     V.couchPos = V.couch.position.clone();
     const coffee = put("CoffeeTable", LCX - 0.8, 0.45, 0, 1.1, 0.6).position;
-    put("TV", LCX - 2.7, -0.95, Math.PI / 2, 1.4, 0.45);       // (against the wall, clear of the kitchen doorway)
+    put("TV", LCX - 2.7, -1.95, Math.PI / 2, 1.4, 0.45);       // (against the wall, clear of the kitchen doorway)
     const lamp = put("FloorLamp", LCX + 0.45, bz + 0.42, 0, 0.3, 0.3).position;
-    put("Plant", LCX - 2.72, bz + 0.38, 0, 0.4, 0.4);
+    put("Plant", LCX - 2.72, -0.95, 0, 0.4, 0.4);
     put("CoatRack", DOOR_X + 1.0, D / 2 - 0.55, 0, 0.4, 0.4);
     // Lulu's room: the nightstand, the shelf unit, the sign
     const fur = new Kit();
@@ -202,7 +202,7 @@ function build(rt) {
 
     // ── set dressing (ci/homedress): the kitchen's cabinets + fridge + table, the living room's photo wall, drapes,
     //    breakfront, bookcase, the trim everywhere (house-set.js) ──
-    V.dinaSeat = { x: LCX - 1.6, z: -0.95 };
+    V.dinaSeat = { x: LCX - 1.55, z: -0.85 };
     try { V.dress = dressHouse(rt, { KCX, LCX, RCX, W, X0, X1, D, chairs, coffee: [coffee.x, 0.45, coffee.z], rug: [LCX - 0.8, 0.25], lamp: [lamp.x, lamp.z], dinaSeat: V.dinaSeat }); } catch (e) { console.error("[decor] dress", e); V.dress = null; }
 
     // ── the way Ima keeps it (every slot's own first option — nobody decorates Ima's house) ──
@@ -221,7 +221,7 @@ function build(rt) {
     } catch (e) { console.warn("[decor] ima", e); }
     // …and Dina in the living room, watching TV from the floor (two or three lines, no rewards)
     try {
-        rt.person("dina", "dinaPerson", { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -Math.PI / 2 }, { name: "Dina", pose: { sit: true }, y: -0.12, post: dinaLife });
+        rt.person("dina", "dinaPerson", { x: V.dinaSeat.x, z: V.dinaSeat.z, ry: -2.3 }, { name: "Dina", pose: { sit: true }, y: -0.12, post: dinaLife });
         rt.hot({ id: "dina", who: "dina", track: true, r: 1.5, label: "💬 Talk to Dina", action: talkDina });
     } catch (e) { console.warn("[decor] dina", e); }
 
