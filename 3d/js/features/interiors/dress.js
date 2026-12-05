@@ -54,9 +54,9 @@ export function dresser(rt) {
     let cur = null;
     const D = { low, pieces: 0 };
     /** Start (or go back to) a cluster: later shapes merge into it. opts: { wall: hugs a wall · cast: casts a shadow (default
-     *  true, off for walls) · rough }. */
+     *  true, off for walls) · ray: false = thin trim the camera looks through (never clips / fades / blocks a shot) · rough }. */
     D.cluster = (name, opts = {}) => {
-        if (!clusters.has(name)) clusters.set(name, { name, geos: [], wall: !!opts.wall, cast: opts.cast != null ? opts.cast : !opts.wall, rough: opts.rough || 0.72 });
+        if (!clusters.has(name)) clusters.set(name, { name, geos: [], wall: !!opts.wall, ray: opts.ray !== false, cast: opts.cast != null ? opts.cast : !opts.wall, rough: opts.rough || 0.72 });
         cur = clusters.get(name);
         return D;
     };
@@ -166,7 +166,7 @@ export function dresser(rt) {
             let m = solid.get(C.rough);
             if (!m) solid.set(C.rough, m = rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: C.rough, metalness: 0.05 })));
             const geo = rt.own(merged(C.geos));
-            const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low });
+            const mesh = add(new THREE.Mesh(geo, m), { wall: C.wall, cast: C.cast && !low, ray: C.ray });
             mesh.name = "Dress_" + C.name;
             meshes.push(mesh);
         }

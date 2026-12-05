@@ -20,8 +20,18 @@ city hall 74 → 80 · bank 65 → 73 · school 62 → 67. The test checks the d
 - Wall clocks: `D.clock()` places features/alive's animated clock where the room wants it (it used to add a second one in
   the middle of the back wall, on top of signs); `D.hasClock()` for sets with their own modelled clock.
 - The bar (The Thirsty Scholar) was already well dressed — left as it is.
-- The roadside rooms are dressed (`places/roadrooms-set.js`); the beach boardwalk is not yet.
+- Also dressed: the roadside rooms (`places/roadrooms-set.js`), the beach (`interiors/beach-set.js`), the clothing shops
+  (`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`); the shop room follows the shop's kind.
 - The cell block in law's jail (`law/jail.js`, model `lawCell`) is fine; the precinct EXTERIOR shot (`lawStation`) not looked at.
 - Pre-existing failures seen (identical on clean main, not from this branch): `courts` "hearing 2 plays line by line";
   `cityhall` "the visit: no jump glitch" (the camera jumps ~3 km as she walks out to footRun) + "using every hot-spot
   pays / costs nothing" (the Taxes window takes 20).
+
+## Survey (2026-12-05 ~09:30 UTC, Midwood, door view) — what's still plain
+Run it: `SMOKE3D_ONLY=roomdress ROOMDRESS_SURVEY=1` → `smoke-shots/3d-roomdress-survey-midwood-<id>.png` for every room
+`ctx.interiors` can open. Left alone on purpose: the houses (`home`, `realestateHouse`, Ima's `luluHome` — ci/housetypes /
+decor own them; Ima's house is the plainest of what's left: flat walls, a sofa, a rug), the hotel, casino, lanes, shul,
+yeshiva, the JFK terminal, the player shop (shops2's own look layer), the salon cut-scene (`cameosSalon`: the survey's
+enter() didn't open it as a room). The ballroom, Fayge's basement, the makolet, Refael's lot office and the car-care shops
+aren't walk-in rooms on the interiors engine today (cards / households / storefront claims).
+- Pizza shop: the server's speech bubble sits on the menu board (the bubble placer, not the set).
