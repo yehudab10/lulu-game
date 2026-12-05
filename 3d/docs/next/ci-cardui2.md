@@ -1,0 +1,40 @@
+# ci/cardui2 — the rest of the world's pop-up cards (2026-12-05)
+
+Continues `ci/phoneui`'s card sweep. Presentation only: same data, same actions, same save, same button order / ids; the
+old sentences stay in the DOM as hidden text (`.ic-vh`) where text checks read them. Test `cardui2`
+(`CARDUI2_SHOTS=<tag>` → `3d/docs/qa/cardui2-<tag>-<name>-<up|side>-2026-12-05.png`, `CARDUI2_ONLY=<name,…>`).
+
+## What most of the list really is
+Many "cards" on the list are already the finished dialogue box (`core/dialog.js`) and needed nothing: the impound gate,
+City Hall's Permits / Taxes / Complaints windows, real-estate viewing / buy / the deal, the bank teller + the heist plan,
+the clothes try-on + buy (the rack is the shared buy card), the roadside pull-over / ticket. Some aren't cards at all:
+the fuel pump (a toast + the gauge), the ATM (a canvas screen in the world + a bubble), the bowling score sheet (a canvas
+board in the room), Ima's list (a speech bubble + the day chip).
+
+## Done (worst first)
+1. 🎟️ The lottery machine (`lottery/machine.js`): five pink buttons + text walls + emoji → each game a drawn ticket in its
+   own colour (perforated stub, a drawn picture — a `fish` icon added to `core/icons.js` —, the price a coin chip, the
+   joke only on big screens), the coins a pill, 18+ a small stamp, Leave white, check / scratch-one the one pink action.
+2. 🌷 The decor catalogue (`decor/picker.js` + new `decor/thumbs.js`): the buy card's look (discs, coin chips, white Done)
+   and each option's REAL picture — the code-built prop rendered once to a PNG, a paint / wallpaper as its swatch.
+3. 📬 The speed-camera notice (`cameras/index.js`): a drawn city ticket — the camera's photo in a tilted frame, the speed
+   in a red disc against a drawn SPEED LIMIT sign, the fine a coin chip, the days left a calendar chip, a NOTICE stamp.
+4. ✨ What's new: each note a tile (picture on a disc, pink for a big one, two lines max, one line sideways), Show me a
+   46-px round pin button (was 22 px tall), the card never taller than the screen, tiles stagger in.
+5. 🏁 Trip complete / 🚗 the story arrival (`journey/trip.js`): drawn icons, coin chip, the stats sentence + the story beat
+   only on big screens, the greeting ≤ 2 lines on a phone, the card eases in, one pink button.
+6. 💼 The job result (`hustle/jobs.js`, `ui.js`): the pay a gold coin chip that counts up + bumps, drawn stars pop in,
+   the joke quote only on big screens.
+7. 🎓 The tutorial card (`meta/tutorial.js`): drawn step icon (white rim on the dark card), Skip a real 44 × 40 target,
+   grows with the HUD on big screens (`--hud-vp`).
+8. 🚗 Refael's lot camera (`shops/dealer.js` › `lotCamera`): the old picture's brown wall was the old test opening the
+   card from across the street (the camera was mid-glide); the framing now measures the card's real top edge and aims
+   so the car stands in the middle of the free picture above it, from a little higher (over Lulu's head); sideways the
+   name + stats share one row (the card ~56 % of the screen, was 61 %). The test checks the car projects above the card.
+
+## Left
+- The scratch card itself (`lottery/scratch.js`, `.lt-cardw`) — not restyled (its drawn ticket canvas is already art).
+- The jail cell menu (`law/jail.js` showCellMenu) + the lawyer card — not screenshotted.
+- The streak toast (`meta/progress.js` showStreak) — emoji flame, two lines; and the holiday gift (`metaToast`).
+- The friends join chip (`friends/ui.js` chipTick — needs a real join ask) + the party code keyboard.
+- Decor options without a model and without a swatch fall back to a drawn sparkle.

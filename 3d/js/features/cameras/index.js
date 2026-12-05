@@ -31,6 +31,7 @@ import { ctx, on, emit, hook, css, MPH } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
+import { icon } from "../../core/icons.js";
 import { ID, PKWY, SCHOOL, SCHOOL_HOURS, TUNE, CHARGE, L } from "./data.js";
 import { worldNow, holyNow } from "../storefronts/hours.js";
 
@@ -182,7 +183,41 @@ function noTicket() {
 css("cameras", `#camFlash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .35s ease-out; }
 #camFlash.soft { transition: opacity .9s ease-out; }
 .cam-notice img { width: 100%; max-width: 320px; border-radius: 8px; border: 3px solid #263238; display: block; margin: 6px auto; image-rendering: auto; }
-.cam-notice h2 { margin: 0 0 4px; } .cam-notice p { margin: 4px 0; }`);
+.cam-notice h2 { margin: 0 0 4px; } .cam-notice p { margin: 4px 0; }
+/* ci/cardui2: the notice as a drawn city ticket — the photo in a frame, the speed against the limit sign, the fine a coin chip */
+.card.cam-card { width: min(640px, 100%); max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding: 14px 16px 10px; text-align: left; }
+.cam-notice .cn + .cn { border-top: 2px dashed rgba(43, 27, 46, .18); margin-top: 10px; padding-top: 10px; }
+.cn-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cn-top .cn-ic { width: 40px; height: 40px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #FFE3E3; box-shadow: inset 0 -3px 0 rgba(43, 27, 46, .08); }
+.cn-top .cn-ic .ic { width: 26px; height: 26px; }
+.cam-notice h2.cn-h { margin: 0; font-size: 22px; line-height: 1.1; flex: 1; }
+.cn-stamp { font: 800 12px var(--font); letter-spacing: .08em; color: #C62828; border: 2.5px solid currentColor; border-radius: 8px; padding: 2px 8px; transform: rotate(-5deg); white-space: nowrap; }
+.cn-stamp.late { color: #E65100; } .cn-stamp.summons { color: #4527A0; }
+.cn-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.cam-notice .cn-photo { margin: 0; background: #fff; padding: 6px 6px 8px; border-radius: 10px; box-shadow: 0 3px 0 rgba(43, 27, 46, .12), 0 6px 14px rgba(43, 27, 46, .12); transform: rotate(-1.5deg); }
+.cam-notice .cn-photo img { margin: 0; max-width: none; border: 0; border-radius: 6px; aspect-ratio: 192 / 112; object-fit: cover; }
+.cn-photo.none { display: flex; align-items: center; justify-content: center; aspect-ratio: 192 / 112; background: #ECEFF1; } .cn-photo.none .ic { width: 48px; height: 48px; }
+.cn-speed { display: flex; align-items: center; gap: 10px; }
+.cn-mph { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 50%; background: #FF4B4B; color: #fff;
+  font: 700 30px/1 var(--font); font-variant-numeric: tabular-nums; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18); }
+.cn-mph small, .cn-limit small { font-size: 10px; letter-spacing: .06em; font-weight: 700; }
+.cn-vs { font-weight: 700; color: #6d5a70; font-size: 14px; }
+.cn-limit { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 58px; height: 72px; border-radius: 9px; background: #fff; color: #111;
+  border: 3px solid #111; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4.5px #111; font: 700 30px/1 var(--font); font-variant-numeric: tabular-nums; }
+.cn-limit small { font-size: 8.5px; line-height: 1.05; text-align: center; margin-bottom: 2px; }
+.cn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cn-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font: 700 16px var(--font); font-variant-numeric: tabular-nums; background: #F3EDF5; color: var(--ink); }
+.cn-chip .ic { width: 20px; height: 20px; }
+.cn-chip.fine { background: #FFF3C4; color: #5C4300; box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .15); }
+.cn-chip.late { background: #FFE0CC; color: #B23C00; } .cn-chip.court { background: #EDE7F6; color: #4527A0; }
+.cn-where { margin-top: 6px; font-size: 13px; font-weight: 600; color: #6d5a70; }
+.card.cam-card .menu { margin-top: 10px; }
+@media (max-width: 560px) { .cn-body { grid-template-columns: 1fr; gap: 10px; } .cam-notice h2.cn-h { font-size: 19px; } .cn-speed { justify-content: center; } .cn-chips, .cn-where { justify-content: center; text-align: center; } }
+@media (max-height: 460px) { .card.cam-card { padding: 10px 14px 8px; } .cn-top { margin-bottom: 4px; } .cn-top .cn-ic { width: 32px; height: 32px; } .cn-top .cn-ic .ic { width: 21px; height: 21px; }
+  .cam-notice h2.cn-h { font-size: 19px; } .cn-mph { width: 58px; height: 58px; font-size: 25px; } .cn-limit { width: 50px; height: 62px; font-size: 25px; } .cn-chips { margin-top: 6px; } .card.cam-card .menu { margin-top: 6px; } }
+body.tv .card.cam-card { width: min(980px, 100%); } body.tv .cam-notice h2.cn-h { font-size: 34px; } body.tv .cn-mph { width: 104px; height: 104px; font-size: 44px; }
+body.tv .cn-limit { width: 86px; height: 106px; font-size: 44px; } body.tv .cn-chip { font-size: 24px; } body.tv .cn-where { font-size: 20px; }
+@media (prefers-reduced-motion: reduce) { .cam-notice .cn-photo, .cn-stamp { transform: none; } }`);
 function flash() {
     let el = document.getElementById("camFlash");
     if (!el) { el = document.createElement("div"); el.id = "camFlash"; document.body.appendChild(el); }
@@ -388,14 +423,25 @@ export function read() {
     const html = `<div class="cam-notice">` + list.map(t => {
         const owed = owedOf(t);
         t.dueIn = t.dueAt != null ? Math.max(0, t.dueAt - P) : 0;
-        return `<h2>${L.noticeTitle({ stage: t.stage })}</h2>${t.photo ? `<img alt="the camera's photo" src="${t.photo}">` : ""}<p><b>${L.noticeBody(t)}</b></p>`
+        // (ci/cardui2: SHOWN — the photo, the speed against the limit sign, the fine + the days left as chips; the full
+        //  sentences stay in the DOM as hidden text, for screen readers and the text checks)
+        const words = `<h2>${L.noticeTitle({ stage: t.stage })}</h2><p><b>${L.noticeBody(t)}</b></p>`
             + (t.stage === "late" ? `<p>${L.lateLine(TUNE.lateFee)}</p>` : "") + (t.stage === "summons" ? `<p>${L.summonsLine}</p>` : `<p>${L.fineLine(t, owed)}</p>`);
-    }).join("<hr>") + `</div>`;
+        const stamp = t.stage === "late" ? "2ND NOTICE" : t.stage === "summons" ? "SUMMONS" : "NOTICE";
+        const chips = (t.stage === "summons" ? `<span class="cn-chip court">${icon("gavel")}Courtroom 2B</span>` : "")
+            + (owed > 0 ? `<span class="cn-chip fine">${icon("coin")}${owed}</span>` : "")
+            + (t.stage !== "summons" ? `<span class="cn-chip">${icon("calendar")}${t.dueIn > 0 ? `${t.dueIn} day${t.dueIn === 1 ? "" : "s"}` : "Today"}</span>` : "")
+            + (t.stage === "late" ? `<span class="cn-chip late">+${TUNE.lateFee} late</span>` : "");
+        return `<div class="cn"><div class="cn-top" aria-hidden="true"><span class="cn-ic">${icon("camera", { a: "#ff4b4b" })}</span><h2 class="cn-h">Speed camera</h2><span class="cn-stamp ${t.stage}">${stamp}</span></div>`
+            + `<div class="cn-body"><figure class="cn-photo${t.photo ? "" : " none"}">${t.photo ? `<img alt="the camera's photo" src="${t.photo}">` : icon("camera")}</figure>`
+            + `<div class="cn-facts" aria-hidden="true"><div class="cn-speed"><span class="cn-mph">${t.mph}<small>MPH</small></span><span class="cn-vs">in a</span><span class="cn-limit"><small>SPEED<br>LIMIT</small>${t.limit}</span></div>`
+            + `<div class="cn-chips">${chips}</div><div class="cn-where">${t.where || ""}</div></div></div><div class="ic-vh">${words}</div></div>`;
+    }).join("") + `</div>`;
     for (const t of list) t.unread = false;
     saveSoon();
     log("read", { n: list.length });
     const close = () => H.hideScreen && H.hideScreen();
-    try { H.showScreen(html, [{ label: L.close, action: close }], { onBack: close, wide: true, cls: "cam-card" }); } catch (e) { console.error("[cameras] card", e); }
+    try { H.showScreen(html, [{ label: L.close, action: close }], { onBack: close, wide: true, cls: "cam-card icons" }); } catch (e) { console.error("[cameras] card", e); }
     return true;
 }
 
