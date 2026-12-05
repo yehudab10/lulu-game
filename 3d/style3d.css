@@ -423,7 +423,7 @@ a.back2d { color: var(--pink-dark); font-weight: 700; }
 @media (min-width: 2400px) and (min-height: 1300px) { :root { --hud-vp: 1.8; } }
 .hud-tl { zoom: calc(var(--hud-scale) * var(--hud-vp)); }
 body:not(.tv) .hud-br .speedo { zoom: calc(var(--hud-scale) * var(--hud-vp)); }
-.hud-tr { zoom: var(--hud-vp); }
+/* (not the top-right corner: it shares its spot with the skip button on a TV — hudfit) */
 body:not(.tv) #objLine, body:not(.tv) #tripLabel { zoom: var(--hud-vp); }        /* (TV mode already scales these itself) */
 
 /* feature HUD slots */
