@@ -36,7 +36,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
-import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE } from "./crowd.js";
+import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
@@ -440,7 +440,7 @@ async function knock(home, sc) {
     let slammed = false;
     for (const l of lines) {
         if (l === "*SLAM*" || l.startsWith("*SLAM*")) { slammed = true; tone(110, 0.2, "square", 0.2, 70); clearAns(sc); H.toast(`🚪 ${l}`, "pink"); continue; }
-        await say(who, l, { emoji: kind ? KINDS[kind].emoji : sd.emoji || "🏠" });
+        await say(who, l, { emoji: kind ? KINDS[kind].emoji : sd.emoji || "🏠", person: sc.ans && sc.ans.p });
         if (sc.done) return;
     }
     // 🔐 a house whose safe she found: a little more chat at the door (safes-talk.js — nosy / charming / the gas company…)
@@ -450,9 +450,9 @@ async function knock(home, sc) {
     }
     if (outcome === "again_bad" && Math.random() < 0.5) reportCall(home, [CHARGE], { msg: CALL_MSG(home.name), quiet: false, from: "knock" });
     if (outcome === "meal" || outcome === "again_good" || (outcome === "scene" && sd.door.invite)) {
-        const i = await choose(who, sd.noPhone ? "Gut Shabbos — come in!" : "Come in, come in!", ["🍽️ Go in (as a guest)", "🙏 \"Thanks, I can't stay\""], { emoji: KINDS[kind].emoji });
+        const i = await choose(who, sd.noPhone ? "Gut Shabbos — come in!" : "Come in, come in!", ["🍽️ Go in (as a guest)", "🙏 \"Thanks, I can't stay\""], { emoji: KINDS[kind].emoji, person: sc.ans && sc.ans.p });
         if (i === 0) { sc.go = { home, mode: "guest", via: "door", scene: outcome === "scene" && sd.door.go ? sceneFor(home, scn.w, sd.door.go) : scn }; return; }
-        await say(who, sd.noPhone ? "Gut Shabbos! Next week, then. We'll set a place." : "Your loss. There was KUGEL.", { emoji: KINDS[kind].emoji });
+        await say(who, sd.noPhone ? "Gut Shabbos! Next week, then. We'll set a place." : "Your loss. There was KUGEL.", { emoji: KINDS[kind].emoji, person: sc.ans && sc.ans.p });
     } else if (outcome === "kid") { sc.go = { home, mode: "kid", via: "door", scene: scn }; return; }
     clearAns(sc);
     sc.done = true;
@@ -666,6 +666,8 @@ ctx.homes = {
     /** What's going on behind door `id` right now: { id: scene id, name, emoji, heard } | null. */
     sceneAt(id) { const h = HS.byId.get(id); if (!h || !lived(h)) return null; const sc = sceneNow(h); return { id: sc.def.id, name: sc.def.name, emoji: sc.def.emoji, here: presentCast(h, sc, sc.w), traits: h.traits.slice() }; },
     crowd: () => crowdInfo(),
+    /** 🎥 (tgt, dx, dy, dz, D) → how far the on-foot camera may sit before a townsperson near her fills the picture | null. */
+    camBlock: (tgt, dx, dy, dz, D) => crowdCamBlock(tgt, dx, dy, dz, D),
     debug: {
         HS, S, RUN, VISIT, CR, TUNE, force: HS.force, room: roomInfo, DEF, crowdShared, sayPick,
         byId: k => HS.byId.get(k) || null, safes: SAFES, talk: TALKS, safeStreet: SAFE_STREET,

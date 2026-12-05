@@ -508,6 +508,7 @@ export function tickCrowd(dt) {
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
+        p.out = !!out;
         if (!out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
@@ -520,7 +521,8 @@ export function tickCrowd(dt) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
             if (p.blk) ringStep(p, sdt, wt || (wt = sharedClock()));
             else if (p.tour) tourStep(p, sdt, wt || (wt = sharedClock()));
-            else if (p.kind === "walker") stepWalker(p, sdt);
+            else if (p.kind === "walker" && !(p.chatT > 0)) stepWalker(p, sdt);
+            if (p.chatT > 0) p.chatT -= sdt;      // (a walker she said hi to stops for the chat)
             else if (p.kind === "bike") stepBike(p, sdt, lp);
             p.t += sdt;
             react(p, sdt, lp, foot, fast, cfx, cfz);
@@ -529,7 +531,7 @@ export function tickCrowd(dt) {
         }
         if (d > TUNE.FAR || p.occ || (p.blk && d > TUNE.RING_FAR)) { nHid++; continue; }      // (🌍 ring walkers: the old crowd's reach, so the draw count holds)
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
-        if (p.kind === "walker") { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
+        if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
         const y = p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0;
         if (p.jumpT > 0) p.jumpT -= dt;
@@ -569,7 +571,7 @@ const HAND = { man: 0.47, woman: 0.45, bochur: 0.47, mail: 0.47, delivery: 0.47,
 /** One near figure: the person rig (+ a buddy, a dog, props). */
 function drawNear(p, dt) {
     const rig = C.rigs[p.look];
-    const walk = p.kind === "walker" ? (p.flee ? 4 : p.speed) : 0;
+    const walk = p.kind === "walker" ? (p.flee ? 4 : p.chatT > 0 ? 0 : p.speed) : 0;
     p.phase += dt * (walk > 0.05 ? 2.2 + walk * 2.4 : 0);
     const pose = { walk, sit: p.sit, wave: p.waveT > 0, talk: p.talkT > 0 || p.chat, point: p.pointT > 0, cheer: p.hop && Math.sin(p.t * 2) > 0.6,
         push: p.type === "stroller", kick: p.type === "scooter", read: p.read, scrub: p.scrub, rake: p.rake, water: p.water, bike: p.kind === "bike" };
@@ -818,7 +820,9 @@ export const crowdTalkSpot = {
     act() {
         const p = nearPed;
         if (!p) return;
-        p.lookAt = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }; p.lookAtT = 3;
+        p.lookAt = { x: ctx.foot.pos.x, z: ctx.foot.pos.z }; p.lookAtT = 3; p.chatT = 3;
+        // 🎥 a two-shot for the chat (core/talkcam.js) — the figure is instanced: a live spot where they stand
+        if (ctx.talkcam) ctx.talkcam.beat({ spot: true, get x() { return p.x; }, get z() { return p.z; }, hh: p.look === "kid" ? 1.15 : 1.62 }, 2.9);
         if (p.lemonade) {
             if (wallet.spend(1)) { sayAt(p, "THANK you!! It's for TZEDAKAH! 🍋", 2.4); H.toast("🍋 Lemonade! (tzedakah, −1 💰)", "gold"); emit("stat", { id: "homesLemonade", n: 1 }); }
             else sayAt(p, "...you can pay me LATER. My Abba says that's a LOAN.", 2.4);
@@ -904,6 +908,29 @@ export function crowdShared(t, local = false) {
     const walkers = C.peds.filter(p => p.blk).map(p => { ringAt(p, t, o); put(o.x, o.z); return [p.id, p.type, r(w.x), r(w.z)]; }).sort((a, b) => a[0] - b[0]);
     const bikes = C.peds.filter(p => p.tour).map(p => { bikeAt(p, t, o); put(o.x, o.z); return [r(w.x), r(w.z)]; });
     return { walkers, bikes, all: C.peds.length };
+}
+/** 🎥 The on-foot camera's people (foot's clip, ci/talkcam): how far (m, along the line from her pivot `tgt` toward the
+ *  lens, dir (dx, dy, dz) unit) the lens may sit before a townsperson standing within CAM_BLOCK.near m of her — on that
+ *  line, tall enough to cover it — fills the picture (sweepcamera: a bochur 1.5 m in front of her at the pizza shop's door
+ *  hid her); null = nobody. The camera then comes in on her side of them, as with a wall, and eases back once they pass. */
+export const CAM_BLOCK = { near: 3.0, r: 0.4, gap: 0.45 };
+export function crowdCamBlock(tgt, dx, dy, dz, D) {
+    if (!C.on || !C.peds.length) return null;
+    const hn = Math.hypot(dx, dz);
+    if (hn < 0.2) return null;
+    const ux = dx / hn, uz = dz / hn, smax = Math.min(CAM_BLOCK.near, D * hn);
+    let best = null;
+    for (const p of C.peds) {
+        if (!p.out || p.kind === "bike") continue;
+        const px = p.x - tgt.x, pz = p.z - tgt.z, sp = px * ux + pz * uz;
+        if (sp < 0.5 || sp > smax) continue;
+        if (Math.abs(px * uz - pz * ux) > CAM_BLOCK.r) continue;
+        const t = sp / hn, top = (p.look === "kid" ? 1.3 : 1.85) + (p.y || 0);
+        if (tgt.y + dy * t > top) continue;              // (the line passes over their head)
+        const lim = Math.max(0.6, (sp - CAM_BLOCK.gap) / hn);
+        if (best == null || lim < best) best = lim;
+    }
+    return best;
 }
 export function crowdInfo() {
     const rigs = {};

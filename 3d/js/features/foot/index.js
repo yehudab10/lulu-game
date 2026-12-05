@@ -1303,7 +1303,11 @@ function footCamera(dt) {
 const clipCam = (tgt, dx, dy, dz, D) => {
     if (!F) return D;
     const r = camClip(F, tgt, dx, dy, dz, D), air = ctx.airport && ctx.airport.camClip ? ctx.airport.camClip(tgt, dx, dy, dz, D) : null;
-    return air != null && air < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? air : { d: air, noLift: r.noLift }) : r;
+    // (a townsperson right in front of the lens near her counts like a wall: the camera comes in on her side — features/homes)
+    let ppl = null;
+    if (ctx.homes && ctx.homes.camBlock) { try { ppl = ctx.homes.camBlock(tgt, dx, dy, dz, D); } catch (e) { ppl = null; } }
+    const lim = Math.min(air != null ? air : Infinity, ppl != null ? ppl : Infinity);
+    return lim < (typeof r === "number" ? r : r.d) ? (typeof r === "number" ? lim : { d: lim, noLift: r.noLift }) : r;
 };
 /** Gentle auto-follow: only while she walks roughly "up" (away from the camera) and the camera is already within ~40°
  *  of the road / street's direction — then it eases onto it, so walking along a bend keeps the road ahead. Pointing the
@@ -2096,6 +2100,7 @@ function doInteract(pr) {
 function talkTo(ped) {
     const o = ped.p.obj;
     ped.talkT = 2.6;
+    if (ctx.talkcam) ctx.talkcam.beat(ped.p, 2.6);      // 🎥 a two-shot for the chat (core/talkcam.js)
     if (!ped.drunk && Math.random() < 0.25) {      // sometimes it's a high-five
         bubble(F.lulu.obj, "Up high! ✋", 1.6);
         bubble(o, pick(L.FOOT_HIGHFIVE), 2.0);
