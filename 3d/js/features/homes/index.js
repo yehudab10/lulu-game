@@ -26,6 +26,7 @@ import { exitPay, SAFES, setDoors as safeDoors } from "./safes.js";
 import { streetOn as safeStreetOn, streetOff as safeStreetOff, STREET as SAFE_STREET } from "./safes-street.js";
 import { canChat, canSnoop, doorChat, snoop, TALKS } from "./safes-talk.js";
 import { SAFE_CHARGE } from "./safes-data.js";
+import { typeOf as houseType, TYPES as HOUSE_TYPES, TYPE_FORCE } from "./types.js";
 import * as THREE from "three";
 import { ctx, on, emit, addActor, pick } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
@@ -620,6 +621,9 @@ ctx.homes = {
     householdAt(x, z, r = 6) { let b = null, bd = r; for (const h of HS.homes) { const d = Math.hypot(h.ap.x - x, h.ap.z - z); if (d < bd) { bd = d; b = h; } } return b ? ctx.homes.household(b.key) : null; },
     /** Does a family live behind door `id` right now? (false: claimed / moved out / not a door of this town) */
     livedIn: id => { const h = HS.byId.get(id); return !!h && lived(h); },
+    /** What kind of house door `id` is inside (ci/housetypes — types.js): { id: "bubbe" | "starter" | "bigfamily" | "basement" |
+     *  "newbuild" | "twofamily" | "classic", label } | null. The same for every run and every player. */
+    typeOf(id) { const h = HS.byId.get(id); if (!h) return null; const t = houseType(h); return { id: t, label: HOUSE_TYPES[t].label }; },
     /** The lived-in front doors of the town she's in: [{ id, name, ap: {x, z} }] (features/earn's shifts). */
     doors: () => HS.homes.filter(h => lived(h)).map(h => ({ id: h.key, name: h.name, ap: { x: h.ap.x, z: h.ap.z } })),
     /** Mark doors as someone else's: fn(id, home) → null (the family's) | a status string ("mine", "listed", "packing",
@@ -675,6 +679,8 @@ ctx.homes = {
         notice: debugSpot,
         /** Pin the scene every house plays (tests / previews): an id from SCENES, or null. */
         scene(id) { HS.force.scene = id || null; return id ? !!SCENES[id] : true; },
+        /** Pin the house TYPE every door opens into (tests / previews): an id from types.js, or null. */
+        htype(id) { TYPE_FORCE.id = id || null; return id ? !!HOUSE_TYPES[id] : true; },
         /** Set the game clock to an hour (0–24) — the sky and the households follow. */
         hour(h) { if (ctx.atmos && ctx.atmos.debug && ctx.atmos.debug.time) ctx.atmos.debug.time(clockFor(h)); return h; },
         VISITS, offerFor: i => { const h = typeof i === "string" ? HS.byId.get(i) : HS.homes[i]; return h ? offerFor(h, when(), sceneNow(h)) : null; },
