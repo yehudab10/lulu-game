@@ -1,9 +1,13 @@
 # ci/cardoors — real car doors
 
 ## Left
-- Her other parked cars (`features/cars` › getIn) still hop: that feature takes the parked car off the street before the hop; move `drop(k)` into hopInto's `before` once its props tick tolerates a car being got into.
-- Friends' passenger seat (`together/car.js`) and NPC passengers (`rides`) still hop (no car object of hers to open there).
+- NPC passengers (`rides`) still climb in with their own hop (they're not Lulu: no foot get-in to reuse).
 - No springs dip on the parked car as she steps OUT (the driven car dips as she sits in).
+- The speech bubble over her head vs the new road-sign bar (ci/exitsign): once that's on main, nudge the bubble down so it never covers the sign.
+
+## Done (landing 2)
+Her other parked cars (`features/cars` getIn) open their own door, the parked car stays until she's seated (test `cardoorscars`);
+a friend's 🚗 RIDE opens their passenger door from that side and it swings shut on their car (cardoors › PASSENGER).
 
 ## Done (landing 1)
 Her convertible's doors carved from the merged body (0 extra draws shut), get in / out through the door (hand to the handle, an

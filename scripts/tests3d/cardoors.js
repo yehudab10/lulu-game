@@ -157,5 +157,25 @@ module.exports = {
     await t.frames(25);
     t.check("BORROW: …its door shut and the parked sedan is its road build again", await g(`ctx.carDoors.debug.live.size === 0 && !ctx.foot.debug.F.car.stub.obj.getObjectByName("CarDoorsFull")`));
 
+    // ── PASSENGER: a friend's car (features/together's 🚗 RIDE WITH) — its passenger door opens for her and swings shut behind
+    //    her (it's their car: it stays on the road as it is, never snapped shut); from the driver's side it's still the hop ──
+    const fr = await t.L(`import("./js/models.js").then(async M => { await M.ensureModels(["luluCarLite"]); const c = __lulu3d.ctx, F = c.foot.debug.F;
+      const r = c.world.road, s = c.car.s + 70, p = r.point(s, 4.0, {}); const o = M.cloneWithColors(M.models.luluCarLite, null); o.position.set(p.x, 0, p.z); o.rotation.y = p.h; c.scene.add(o);
+      const lx = -2.2, lz = -1.6, x = p.x + lx * Math.cos(p.h) + lz * Math.sin(p.h), z = p.z - lx * Math.sin(p.h) + lz * Math.cos(p.h);
+      F.pos.x = x; F.pos.z = z; F.vel.set(0, 0, 0); F.lulu.obj.position.set(x, 0, z); window.__fr = { o, x: p.x, z: p.z, h: p.h }; return c.carDoors.has(o, -1); })`);
+    t.check("PASSENGER: a friend's convertible has a passenger door (MEDIUM)", fr === true, String(fr));
+    await t.frames(3);
+    await g(`(window.__cd.seated.length = 0, window.__cd.getin.length = 0, (() => { const f = window.__fr; ctx.foot.hopInto({ own: true, x: f.x, z: f.z, h: f.h, seat: "passenger" }, { door: f.o }); return true; })())`);
+    const pg = await g(`window.__cd.getin[0] || null`);
+    t.check("PASSENGER: in through her friend's passenger door", !!pg && pg.door && pg.side === -1, JSON.stringify(pg));
+    const pk = await t.until(`__lulu3d.ctx.carDoors.angle(window.__fr.o, -1) > 0.6`, "the passenger door swings open", 3000);
+    t.check("PASSENGER: …it swung open", pk);
+    await t.until(`window.__cd.seated.length > 0`, "seated", 4000);
+    const ps = await g(`({ s: window.__cd.seated[0] || null, a: +ctx.carDoors.angle(window.__fr.o, -1).toFixed(2) })`);
+    t.check("PASSENGER: seated in ≤ 1 s, and their door is still swinging shut (not snapped)", !!ps.s && ps.s.door && ps.s.secs <= 1.0 && ps.a > 0.05, JSON.stringify(ps));
+    await t.frames(20);
+    t.check("PASSENGER: …their door shut, nothing left open", await g(`ctx.carDoors.angle(window.__fr.o, -1) === 0 && ctx.carDoors.debug.live.size === 0`), String(await g(`ctx.carDoors.debug.live.size`)));
+    await g(`(ctx.scene.remove(window.__fr.o), true)`);
+
   },
 };
