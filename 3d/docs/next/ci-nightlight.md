@@ -1,4 +1,4 @@
 # ci/nightlight — Left
-1. Land: CI comparison (branch vs main) for nightlife, storefronts, qa15, roll, impoundfix, mpworld, playershopsworld, perf, streets, sweeproad3, qa14 → if the reds match main's, fast-forward main.
-2. JFK kerb + a rest area at midnight: pictures taken (3d/docs/qa/nightlight-jfk-kerb-*, -rest-area-*) — both read.
-3. Then (if time): a real golden hour + blue hour (sky.js keyframes), lamp reflections on the wet road, interiors at night (warm key + darker corners).
+1. Night (landed 2026-12-05) + rooms (landed 2026-12-05). Nothing half-done.
+2. If wanted: a real golden hour + blue hour (atmos/sky.js keyframes), lamp reflections on the wet road, retune the bar's back corner.
+3. `places` locally: "a dismissal costs nothing (1985 → 1940)" — a court / coins check, not lighting; for its owner.

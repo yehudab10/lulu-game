@@ -333,7 +333,10 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   0.3 → 0.36). The lamps' / porches' pools were already there (atmos, the towns, `features/life`). No real per-lamp
   lights anywhere. Avenue M at 10 pm on LOW: Lulu 0.015 → 0.12 (noon 0.19), the street around her 0.11 → 0.18, her car
   on the highway 0.11 → 0.22; the sky top stays 0.005. Tune `NL` in `core/nightlight.js`. Test `nightlight` (pictures
-  `3d/docs/qa/nightlight-*`).
+  `3d/docs/qa/nightlight-*`). **Rooms** (round 2): every indoor / night set from `core/sets.js` › `makeSet` has a warm
+  `key` light from over the camera's shoulder (aimed each frame by `set.view.frame`, which app.js calls before a set's
+  render; `set.keyLevel` 0 = off) + a soft vignette (`#roomVignette`, a CSS layer over the canvas, while such a set
+  shows). Test `roomlight` (pictures `3d/docs/qa/roomlight-*`).
 * **The sun's shadow** follows Lulu snapped to whole shadow texels (no shimmering edges).
 * **Shadow proxies** (`lod.js` › `shadowProxy(root, { skip, lod })`, MEDIUM / HIGH): a multi-part model's shadow-casting
   parts are baked (positions only, in the root's space) into one mesh that is hidden in the main pass and switched on
