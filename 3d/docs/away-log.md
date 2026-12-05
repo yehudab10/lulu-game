@@ -32,6 +32,7 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   (`ci/housetypes`), lottery tickets (`ci/lottery`). The name badges are built and being tested (`ci/badges`). The
   second wave's briefs (shops, the roll, animation) are in `3d/docs/next/WAVE2.md`. An hourly check-in restarts
   anything a usage limit stops.
+- 2026-12-05 03:30 UTC — 🏠 Houses are different now (ci/housetypes). Every front door opens into one of seven kinds of house that fits the family living there: Bubbe's (plastic on the couch, a wall of photos, a china cabinet, a chiming clock), a young couple's starter flat (small, boxes still packed, a bare bulb), a big family's (two bunk beds, toys everywhere, shoes by the door, the long table), a basement apartment (low ceiling, pipes, one little high window), a new-build (no walls between the rooms, a marble island, nothing on the walls), an old two-family (in through a closed-in porch, a narrow hall with stairs, radiators) and the classic family home. Each has its own size, rooms, colours, light and a little sound. Outside, every house has its own trim and door colour; on the top graphics setting many also have shutters, flower boxes, an awning, porch chairs or planters (phones skip those to stay fast). A house for sale still looks like its type when the realtor shows you round.
 - 2026-12-04 21:15 UTC — Started.
 
 ---
