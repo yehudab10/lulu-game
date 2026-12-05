@@ -25,6 +25,7 @@ buildings at (almost) zero extra triangles / draw calls.
   - The shared solid / window looks are patched once.
   - A look that mixes faced and plain pieces gets default attributes, so `mergeGeometries` never drops it.
   - highwaylook's snow caps + wind sway chain after it: pictures at noon / night / snow.
+  - Lulu's open garage: a painted inside on the plane behind the roll-up door (`garageInsideMaterial`), 0 triangles.
 
 ## Pictures
 `3d/docs/qa/facades-{before,after}-*-2026-12-05.png`, generated with `FACADE_SHOTS=before|after` on the `facades` test:
