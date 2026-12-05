@@ -342,7 +342,11 @@ function narrow(o) {
     if (o.userData.narrow == null) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); RS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); o.userData.narrow = RS.radius <= 1.5; }
     return o.userData.narrow;
 }
-export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [0.3, -0.3, 0.6, -0.6, 0.9, -0.9], k: 2.2,      // (an over-the-shoulder offset at most: she stays seen from behind, walking in)
+// (the SWING is off — steps [] — since 2026-12-05: turning the camera while she's lined up at a door turned "up" on the stick
+//  with it, so walking out of the precinct / the bank missed the door, and the precinct's first frame showed nobody. The
+//  rise + widen below still keep her from ever being a ghost. To bring a swing back: only after ~1.5 s standing still, never
+//  while steered, and re-run doors + artpass + roomcam — see 3d/docs/next/ci-camfix.md › (A).)
+export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2.2,
     // never a ghost: a lens the walls hold closer than `far` rises (≤ `rise` m, under the ceiling) and looks down instead of
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
