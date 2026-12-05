@@ -15,12 +15,19 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+<<<<<<< HEAD
     { id: "drawn-icons", date: "2026-12-05", kind: "big", emoji: "🎨", title: "A fresh coat of paint",
         text: "Hearts, coins, buttons and the phone's apps are drawn by hand now. Lose a heart and watch it break. Coins count up." },
+=======
+    { id: "casino-holdem", date: "2026-12-05", kind: "small", emoji: "🂡", title: "A seat at Faigy's poker table", adult: true, where: "jfk:casino",
+        text: "Casino Hold'em at Resorts Whirled: you against the dealer, friends at the same table. Call, fold, and watch her turn her cards." },
+>>>>>>> origin/main
     { id: "casino-roulette", date: "2026-12-05", kind: "big", emoji: "🎡", title: "One wheel, everyone watching", adult: true, where: "jfk:casino",
         text: "Roulette at Resorts Whirled: put your chips down, then watch the ball run the wheel with everyone in the room." },
     { id: "casino-tables", date: "2026-12-05", kind: "big", emoji: "🎲", title: "Pull up a chair at Resorts Whirled", adult: true, where: "jfk:casino",
         text: "Real reels, real cards, real dice on the felt. Shloimy's craps table is open, and the slot machines finally light up." },
+    { id: "golden-hour", date: "2026-12-05", kind: "small", emoji: "🌇", title: "Golden hour, then blue hour",
+        text: "Evenings glow amber before sunset, then the sky turns deep blue as the lamps come on. Early mornings get their blue hour too." },
     { id: "night-light", date: "2026-12-05", kind: "big", emoji: "🌕", title: "Nights you can see in",
         text: "Moonlight keeps Lulu, cars and the street easy to see after dark. Lamps, porches and late shops throw warm light on the pavement." },
     { id: "town-moves", date: "2026-12-05", kind: "big", emoji: "🚶", title: "The whole town walks for real",
@@ -53,6 +60,10 @@ export const NOTES = [
         text: "After dark the strollers go home. Dog walkers stay out, night-shift workers head in, and a late crowd hangs round the pizza shop." },
     { id: "night-shutters", date: "2026-12-04", kind: "small", emoji: "🌙", title: "Shops close for the night",
         text: "When a shop closes, its shutters roll down. At night the street goes dark except the late places still open." },
+    { id: "tka-rooms", date: "2026-12-04", kind: "small", emoji: "🛏️", title: "Stay the night at the TKA", where: "jfk:hotel",
+        text: "Book a room, ride the red tube up, put on the robe, call room service, swim in the rooftop pool, and wake up at JFK." },
+    { id: "tka-hotel", date: "2026-12-04", kind: "big", emoji: "🛎️", title: "A swoopy hotel at JFK", where: "jfk:hotel",
+        text: "The TKA Hotel opened by Terminal 4½: sink into the red lounge, watch the flip board clatter, and spot a first date or two." },
     { id: "calm-phone", date: "2026-12-04", kind: "small", emoji: "📵", title: "A quieter phone",
         text: "Texts wait their turn: a few at once become one \"3 new\" card, and they never cover what Lulu is saying." },
     { id: "radio-town", date: "2026-12-04", kind: "small", emoji: "📻", title: "The DJ drives into town",

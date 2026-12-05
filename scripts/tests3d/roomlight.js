@@ -7,7 +7,7 @@ const FLOOR = { lulu: 0.12, room: 0.12 };
 module.exports = {
   name: "roomlight",
   viewport: { width: 844, height: 390 },
-  query: "&enable=interiors,town,homes,foot,atmos,law",
+  query: "&enable=interiors,town,homes,foot,atmos,law,casino,lanes,storefronts,airport,discover",
   fast: false,          // (it reads the picture back)
   async run(t) {
     const g = t.game;
@@ -55,8 +55,9 @@ module.exports = {
     await g(`(ctx.law && ctx.law.hold && ctx.law.hold(9999), ctx.atmos.debug.time(ctx.daytime.clockFor(22)), ctx.atmos.debug.freeze(true), true)`);
     await t.L(`__lulu3d.H && __lulu3d.H.hideBanner && __lulu3d.H.hideBanner()`);
 
-    for (const id of ["bar", "school", "police"]) {
+    for (const id of ["bar", "school", "police", "lanes", "casino"]) {
       await step(id, async () => {
+        if (!await g(`!!(ctx.interiors.${id} && ctx.interiors.${id}.enter)`)) { console.log("roomlight: no", id); return; }
         await g(`(ctx.interiors.${id}.enter({ exit: () => { L3.setState("playing"); } }), true)`);
         if (!await inRoom(id)) return;
         await t.frames(60);
@@ -71,6 +72,17 @@ module.exports = {
       if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.homes.homes().length > 10`, "in lakewood", 60000)) return;
       await g(`ctx.foot.start("droveOff", { noIntro: true })`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 20000);
+      // a shop first (the storefronts' one shared room)
+      await t.until(`__lulu3d.ctx.storefronts.fronts().length > 0`, "lakewood's fronts", 30000);
+      const fid = await g(`(ctx.storefronts.fronts().find(f => f.state === "open" && f.door) || {}).id || null`);
+      if (fid) {
+        const d = await g(`ctx.storefronts.fronts().find(f => f.id === ${JSON.stringify(fid)}).door`);
+        await g(`(() => { const f = ctx.foot.pos; f.set(${d.x}, 0.05, ${d.z}); ctx.foot.obj.position.copy(f); return true; })()`);
+        await t.frames(4);
+        if (await g(`ctx.storefronts.enter(${JSON.stringify(fid)})`) && await inRoom(null)) { await t.frames(60); await shoot("shop"); }
+        await g(`(window.__interiors.room && window.__interiors.room.leave ? window.__interiors.room.leave() : 0, true)`);
+        await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "back on foot", 30000);
+      }
       await g(`(() => { const h = ctx.homes.homes()[2], f = ctx.foot.pos; f.set(h.ap.x, 0.05, h.ap.z); ctx.foot.obj.position.copy(f); return true; })()`);
       await t.frames(3);
       await g(`ctx.homes.enter(2, "sneak", "door")`);

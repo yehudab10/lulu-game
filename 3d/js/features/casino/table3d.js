@@ -56,6 +56,13 @@ export function cardKit(rt) {
             }
             return moving;
         },
+        /** Turn a face-down card over where it lies (the dealer shows her hand). */
+        turnUp(e, c) {
+            const cv = document.createElement("canvas"); cv.width = 128; cv.height = 186; drawCard(cv.getContext("2d"), 128, 186, c);
+            const tex = rt.own(new THREE.CanvasTexture(cv)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+            e.g.children[0].material = rt.own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+            e.c = c; e.up = true; e.from = { x: e.to.x, z: e.to.z }; e.t = 0;
+        },
         clear() { for (const e of list) e.g.removeFromParent(); list.length = 0; },
     };
     return api;
