@@ -10,6 +10,10 @@
 //     1–2 still load things for the first time — a room's model, a lazily built prop);
 //   • LOW ≤ MEDIUM in draws and triangles in each room (LOW visited after all of MEDIUM, in the same page).
 // Numbers: "roomperf" lines in the log.
+// Pictures: ROOMPERF_QA=1 writes 3d/docs/qa/roomperf-<room>-<level>-<visit>-2026-12-05.png (bank + precinct, 1st + 5th
+// visit, 844×390 at deviceScaleFactor 2); ROOMPERF_Q=low plays the five rounds on LOW instead (and skips LOW ≤ MEDIUM).
+const fs = require("fs"), path = require("path");
+const QA = !!process.env.ROOMPERF_QA, MAINQ = process.env.ROOMPERF_Q || "medium";
 const ROOMS = ["bank", "police", "hospital", "cityhall"];
 const ROUNDS = 5;
 // Lulu in the middle of the room facing the back wall (the same poses as roomdress.js)
@@ -36,11 +40,16 @@ module.exports = {
     const mem = () => t.L(`(() => { const r = __lulu3d.renderer; return { geos: r.info.memory.geometries, tex: r.info.memory.textures, progs: r.info.programs.length }; })()`);
     const pose = ([x, z, ry]) => g(`(() => { const r = window.__interiors.room, o = r.lulu.obj; o.position.set(${x}, 0, ${z}); o.rotation.y = ${ry};
       if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = ${ry}; ctx.cam.free.pitch = 0.32; } r.updateCamera(0, true); return true; })()`);
-    const visit = async (room, measure) => {
+    let cdp = null;
+    if (QA) { cdp = await t.page.context().newCDPSession(t.page); await cdp.send("Emulation.setDeviceMetricsOverride", { width: 844, height: 390, deviceScaleFactor: 2, mobile: false }); await t.frames(6); }
+    const SHOOT = { bank: "bank", police: "police" };
+    const visit = async (room, measure, tag) => {
       await g(`(ctx.interiors.${room}.enter({ exit: () => { L3.setState("title"); } }), true)`);
       await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === ${JSON.stringify(room)}`, `inside ${room}`, 90000);
       let pf = null;
-      if (measure) { await t.frames(30); await pose(VIEWS[room]); await t.frames(10); pf = await perf(); }
+      if (measure) { await t.frames(30); await pose(VIEWS[room]); await t.frames(10); pf = await perf();
+        if (QA && tag && SHOOT[room]) { const dir = path.join(__dirname, "..", "..", "3d", "docs", "qa"); fs.mkdirSync(dir, { recursive: true });
+          await t.page.screenshot({ path: path.join(dir, `roomperf-${SHOOT[room]}-${tag}-2026-12-05.png`) }); } }
       else await t.frames(12);
       const npc = await g(`ctx.lulu && ctx.lulu.npc ? { live: ctx.lulu.npc.live.size, fallback: ctx.lulu.npc.fallback } : null`);
       await g(`(window.__interiors.force.escape = false, window.__interiors.room.leave(), true)`);
@@ -50,15 +59,15 @@ module.exports = {
     };
 
     await t.frames(10);
-    await quality("medium");
+    await quality(MAINQ);
     const first = {}, last = {}, memAt = {};
     for (let round = 1; round <= ROUNDS; round++) {
       const measure = round === 1 || round === ROUNDS;
       for (const room of ROOMS) {
-        const pf = await visit(room, measure);
+        const pf = await visit(room, measure, measure ? `${MAINQ}-${round === 1 ? "1st" : "5th"}` : null);
         if (round === 1) first[room] = pf;
         if (round === ROUNDS) last[room] = pf;
-        if (pf) console.log("roomperf", room, "medium", "visit", round, JSON.stringify(pf));
+        if (pf) console.log("roomperf", room, MAINQ, "visit", round, JSON.stringify(pf));
       }
       memAt[round] = await mem();
       console.log("roomperf memory after round", round, JSON.stringify(memAt[round]));
@@ -72,13 +81,14 @@ module.exports = {
     t.check(`nothing piles up visit after visit (geometries ${M2.geos} → ${M5.geos}, textures ${M2.tex} → ${M5.tex}, programs ${M2.progs} → ${M5.progs})`,
       M5.geos <= M2.geos + 6 && M5.tex <= M2.tex + 4 && M5.progs <= M2.progs + 2);
 
-    await quality("low");
-    for (const room of ROOMS) {
+    if (MAINQ === "medium") await quality("low");
+    if (MAINQ === "medium") for (const room of ROOMS) {
       const lo = await visit(room, true), md = first[room];
       console.log("roomperf", room, "low", JSON.stringify(lo));
       t.check(`${room}: LOW ≤ MEDIUM (${lo && lo.calls} ≤ ${md && md.calls} draws, ${lo && lo.tris} ≤ ${md && md.tris} tris)`, !!lo && !!md && lo.calls <= md.calls && lo.tris <= md.tris);
     }
     await g(`(delete window.__interiors.force.escape, true)`);
+    if (cdp) await cdp.send("Emulation.clearDeviceMetricsOverride");
     await quality("auto");
   },
 };
