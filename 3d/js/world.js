@@ -305,10 +305,7 @@ function materials() {
 let GEO = null;
 function geometry() {
     if (GEO) return GEO;
-    // (ci/worldlook: a minted coin — a raised rim round a recessed face, both sides — not a flat puck; same size, still one
-    //  instanced draw)
-    const coin = new THREE.LatheGeometry([[0, 0.022], [0.36, 0.022], [0.4, 0.052], [0.49, 0.05], [0.5, 0.03], [0.5, -0.03], [0.49, -0.05], [0.4, -0.052], [0.36, -0.022], [0, -0.022]]
-        .map(([r, y]) => new THREE.Vector2(r, -y)), 18);
+    const coin = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 20);
     coin.rotateX(Math.PI / 2); // face along Z, so spinning about Y shows its face
     const pole = new THREE.CylinderGeometry(0.13, 0.17, 8.2, 7);
     pole.translate(0, 4.1, 0);

@@ -633,12 +633,9 @@ def build_parked(sp, root_name, glass=None):
     tw, th = sp.tail_size
     for s in (-1, 1):
         hy = end_y(sp, s * hx, hz, front=True)
-        parts.append(Part(coll, "phead", bm_box(0.34, 0.05, 0.13), HEAD, loc=(s * hx, hy + 0.01, hz), smooth=False))
+        parts.append(Part(coll, "phead", bm_box(0.34, 0.03, 0.13), HEAD, loc=(s * hx, hy + 0.012, hz), smooth=False))
         ty = end_y(sp, s * tx, min(tz, sp.deck - 0.12), front=False)     # (a van's tall lamp: measured below the deck line)
         parts.append(Part(coll, "ptail", bm_box(tw, 0.05, th), TAIL, loc=(s * tx, ty - 0.005, tz), smooth=False))
-        my = sp.ws[0] + 0.12
-        mx = half_x(sp, my, sp.belt - 0.05)
-        parts.append(Part(coll, "pmirror", bm_box(0.12, 0.07, 0.09), PAINT, loc=(s * (mx + 0.06), my, sp.belt + 0.06), smooth=False))
     gw, gh = sp.grille
     gz = hz - 0.02
     parts.append(Part(coll, "pgrille", bm_box(gw, 0.05, gh), DARK, loc=(0, end_y(sp, 0, gz) + 0.005, gz), smooth=False))
@@ -655,7 +652,10 @@ def build_parked(sp, root_name, glass=None):
     for x, y in ((sp.track, sp.FY), (-sp.track, sp.FY), (sp.track, sp.RY), (-sp.track, sp.RY)):
         parts.append(Part(coll, "ptire", bm_cyl(sp.R, sp.R, sp.TW, 8, "X"), TIRE, loc=(x, y, sp.R), smooth=False))
         s = 1 if x > 0 else -1
-        parts.append(Part(coll, "phub", bm_cyl(sp.R * 0.58, sp.R * 0.58, 0.03, 6, "X"), CHROME, loc=(x + s * (sp.TW / 2 + 0.005), y, sp.R), smooth=False))
+        hub = Part(coll, "phub", bm_ngon_x(sp.R * 0.58, 6, math.pi / 6), CHROME, loc=(x + s * (sp.TW / 2 + 0.006), y, sp.R), smooth=False)
+        if s < 0:
+            hub.ob.rotation_euler = (0, 0, math.pi)
+        parts.append(hub)
     bake(parts, root_name + "_body", coll, parent=root, sharp_deg=50)
     return coll
 
@@ -705,7 +705,7 @@ def bm_ngon_x(r, n, rot=0.0):
 
 
 def build_parked_far(sp, root_name, glass=None):
-    """sp's FAR parked build (≈ 110 triangles, fewer than the old box car's 168): the same body sampled coarsely, a
+    """sp's FAR parked build (≈ 120 triangles, fewer than the old box car's 168): the same body sampled coarsely, a
     prism greenhouse, wheels as discs. It stands strictly INSIDE the near build (build_parked), so where both are drawn
     — the town shows the near one over it close to the camera — only the near one is seen."""
     S0 = shared()
@@ -722,9 +722,7 @@ def build_parked_far(sp, root_name, glass=None):
         _, b, t = _body_prof(sp, y)
         zs = (b + 0.05, (b + t) / 2, (t - 0.07) if t < sp.belt - 0.02 else sp.belt - 0.06, t - 0.02)
         return [(half_x(sp, y, z) * k, z) for z in zs]
-    ys = [-sp.L * 0.96, (-sp.L * 0.96 + sp.ws[0]) / 2, sp.ws[0], (sp.ws[0] + sp.rw[1]) / 2, sp.rw[1], (sp.rw[1] + sp.L * 0.96) / 2, sp.L * 0.96]
-    if sp.kind == "van":
-        ys = [y for i, y in enumerate(ys) if i not in (1, 5)]
+    ys = [-sp.L * 0.96, sp.ws[0], (sp.ws[0] + sp.rw[1]) / 2, sp.rw[1], sp.L * 0.96]
     bm = bmesh.new()
     rings = []
     for y in ys:
@@ -769,7 +767,7 @@ def build_parked_far(sp, root_name, glass=None):
     for x, y in ((sp.track, sp.FY), (-sp.track, sp.FY), (sp.track, sp.RY), (-sp.track, sp.RY)):
         s = 1 if x > 0 else -1
         xo = x + s * (sp.TW / 2 - 0.015)
-        for (r, nn, M, dx) in ((sp.R * 0.96, 8, TIRE, 0.0), (sp.R * 0.55, 4, CHROME, 0.006)):
+        for (r, nn, M, dx) in ((sp.R * 0.96, 6, TIRE, 0.0), (sp.R * 0.55, 4, CHROME, 0.006)):
             d = Part(coll, "fdisc", bm_ngon_x(r, nn, math.pi / nn), M, loc=(xo + s * dx, y, sp.R), smooth=False)
             if s < 0:
                 d.ob.rotation_euler = (0, 0, math.pi)
