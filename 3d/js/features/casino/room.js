@@ -85,6 +85,39 @@ function bankSign(rt, m, x, z) {
     return s;
 }
 
+// ── the printed felts (one canvas plane each, lying on the table) ──
+function felt(rt, x, y, z, w, d, draw) {
+    const p = canvasPlane(rt.set, w, d, draw, { px: 1024 });
+    p.mesh.rotation.x = -Math.PI / 2; p.mesh.position.set(x, y, z); p.mesh.material = rt.own(new THREE.MeshStandardMaterial({ map: p.mesh.material.map, roughness: 0.95 }));
+    p.mesh.receiveShadow = true; rt.add(p.mesh);
+    return p;
+}
+function drawBJFelt(g, w, h) {
+    g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#E0B23A"; g.lineWidth = 6;
+    g.beginPath(); g.ellipse(w / 2, -h * 0.55, w * 0.62, h * 1.25, 0, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
+    g.fillStyle = "#FFE082"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "800 44px Fredoka, Arial, sans-serif"; g.fillText("BLACKJACK PAYS 3 TO 2", w / 2, h * 0.52);
+    g.font = "600 30px Fredoka, Arial, sans-serif"; g.fillText("DEALER STANDS ON 17 · INSURANCE: NOT A THING", w / 2, h * 0.62);
+    g.strokeStyle = "#FFE082"; g.lineWidth = 4;
+    for (const x of [0.32, 0.5, 0.68]) { g.beginPath(); g.ellipse(w * x, h * 0.84, 46, 30, 0, 0, 7); g.stroke(); }
+}
+function drawCrapsFelt(g, w, h) {
+    g.fillStyle = "#1B5E20"; g.fillRect(0, 0, w, h);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    // the point boxes along the back
+    const pts = [4, 5, 6, 8, 9, 10], bw = w * 0.11;
+    pts.forEach((n, i) => { const x = w * 0.2 + i * bw; g.strokeStyle = "#FFFFFF"; g.lineWidth = 4; g.strokeRect(x, h * 0.06, bw, h * 0.22); g.fillStyle = "#FFFFFF"; g.font = "900 64px Fredoka, Arial, sans-serif"; g.fillText(String(n), x + bw / 2, h * 0.17); });
+    // the field
+    g.strokeRect(w * 0.2, h * 0.34, w * 0.66, h * 0.24);
+    g.fillStyle = "#FFE082"; g.font = "800 38px Fredoka, Arial, sans-serif"; g.fillText("FIELD   2 · 3 · 4 · 9 · 10 · 11 · 12", w * 0.53, h * 0.42);
+    g.font = "600 26px Fredoka, Arial, sans-serif"; g.fillText("2 PAYS DOUBLE · 12 PAYS TRIPLE", w * 0.53, h * 0.51);
+    // the pass line (a band round the front)
+    g.strokeStyle = "#FFFFFF"; g.strokeRect(w * 0.06, h * 0.64, w * 0.88, h * 0.18);
+    g.fillStyle = "#FFFFFF"; g.font = "900 52px Fredoka, Arial, sans-serif"; g.fillText("PASS LINE", w / 2, h * 0.73);
+    g.fillStyle = "#FFE082"; g.font = "700 28px Fredoka, Arial, sans-serif"; g.fillText("RESORTS WHIRLED · SHLOIMY'S TABLE", w / 2, h * 0.92);
+}
+
 function build(rt) {
     V.rt = rt;
     rt.lulu.obj.rotation.y = Math.PI;
@@ -130,8 +163,11 @@ function build(rt) {
     // the table area at the back: Dovi's BLACKJACK table is open (felt, a chip rack, his stool behind it); the others stay
     // under covers behind a velvet rope — they open one by one (roulette, craps)
     const T = TABLES, BJT = BJ_TABLE;
+    rt.data.bjTable = BJ_TABLE; rt.data.crTable = CRAPS_TABLE;
     K.box(2.2, 0.85, 1.2, "#3E2723", BJT.x, 0.42, BJT.z).box(2.1, 0.06, 1.1, "#1B5E20", BJT.x, 0.88, BJT.z);
-    K.box(0.7, 0.08, 0.3, "#B71C1C", BJT.x, 0.95, BJT.z - 0.35).box(0.5, 0.09, 0.2, "#1565C0", BJT.x - 0.6, 0.95, BJT.z - 0.4).box(0.5, 0.09, 0.2, "#FFD54F", BJT.x + 0.6, 0.95, BJT.z - 0.4);
+    K.box(1.0, 0.05, 0.16, "#4E342E", BJT.x, 0.93, BJT.z - 0.5);                  // (the chip tray, low and at the dealer's edge)
+    K.box(0.22, 0.12, 0.3, "#263238", BJT.x + 0.85, 0.97, BJT.z - 0.35);             // (the shoe)
+    felt(rt, BJT.x, 0.912, BJT.z, 2.1, 1.1, drawBJFelt);
     for (const dx of [-0.6, 0, 0.6]) K.box(0.42, 0.5, 0.42, "#3A2A10", BJT.x + dx, 0.25, BJT.z + 1.05);
     col("bj", BJT.x - 1.15, BJT.x + 1.15, BJT.z - 0.65, BJT.z + 0.65);
     // the roulette table, still under its cover behind the rope
@@ -141,7 +177,7 @@ function build(rt) {
     K.box(3.0, 0.8, 1.5, "#3E2723", CT.x, 0.4, CT.z).box(2.8, 0.05, 1.3, "#1B5E20", CT.x, 0.83, CT.z);
     for (const dz of [-0.72, 0.72]) K.box(3.0, 0.16, 0.1, "#5D4037", CT.x, 0.95, CT.z + dz);
     for (const dx of [-1.47, 1.47]) K.box(0.1, 0.16, 1.5, "#5D4037", CT.x + dx, 0.95, CT.z);
-    K.box(1.2, 0.02, 0.5, "#FFFFFF", CT.x - 0.5, 0.86, CT.z + 0.3).box(0.08, 0.08, 0.08, "#FAFAFA", CT.x + 0.4, 0.9, CT.z).box(0.08, 0.08, 0.08, "#FAFAFA", CT.x + 0.52, 0.9, CT.z + 0.05);
+    felt(rt, CT.x, 0.857, CT.z, 2.8, 1.3, drawCrapsFelt);
     col("craps", CT.x - 1.55, CT.x + 1.55, CT.z - 0.8, CT.z + 0.8);
     rt.person("stick", CAST.stick.key, { x: CT.x, z: CT.z - 1.15, ry: 0 }, { name: CAST.stick.name, colors: CAST.stick.colors });
     for (let x = T.x0; x <= T.x1 + 0.01; x += 1.8) K.box(0.08, 0.9, 0.08, "#E0B23A", x, 0.45, T.z1 + 0.3, { metal: 0.7, rough: 0.3 });

@@ -32,13 +32,14 @@ export function rtp(m) {
     }
     return { rtp: e, hit };
 }
-/** The pay table's lines, best first: [{ syms: "💎💎💎", x }]. */
+/** The pay table's lines, best first: [{ k (symbol index), n (3 = three on the line, 2 / 1 = that many of the first
+ *  symbol anywhere), x (pays bet × x) }]. */
 export function table(m) {
     const out = [];
-    m.pay3.forEach((x, i) => { if (x > 0) out.push({ syms: m.syms[i].repeat(3), x }); });
+    m.pay3.forEach((x, i) => { if (x > 0) out.push({ k: i, n: 3, x }); });
     out.sort((a, b) => b.x - a.x);
-    if (m.p2) out.push({ syms: `${m.syms[0]}${m.syms[0]} any`, x: m.p2 });
-    if (m.p1) out.push({ syms: `${m.syms[0]} any`, x: m.p1 });
+    if (m.p2) out.push({ k: 0, n: 2, x: m.p2 });
+    if (m.p1) out.push({ k: 0, n: 1, x: m.p1 });
     return out;
 }
 

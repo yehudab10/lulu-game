@@ -43,7 +43,7 @@ module.exports = {
     // ① 19 vs the dealer's 6 → stand → she turns a 10 (16), draws a 10: bust → +20
     let c0 = await coins();
     await g(`(${D}.bj.BJT.force = [10, 6, 9, 10, 10], ${D}.bj.deal())`);
-    const atDeal = await t.L(`(() => ({ saved: JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins, hand: !!JSON.parse(localStorage.getItem("lulu3dSave")).f.casino.hand, shown: document.querySelectorAll("#screenCard .bj-p .bj-c").length }))()`);
+    const atDeal = await t.L(`(() => ({ saved: JSON.parse(localStorage.getItem("luluSaveV2")).totalCoins, hand: !!JSON.parse(localStorage.getItem("lulu3dSave")).f.casino.hand, shown: __lulu3d.ctx.casino.debug.bj.BJT.cur.cards.list.length }))()`);
     t.check(`DEAL: the bet left the wallet before a card showed (saved ${atDeal.saved} = ${c0} − 10, ${atDeal.shown} cards shown; the hand is in the save)`, atDeal.saved === c0 - 10 && atDeal.shown === 0 && atDeal.hand, JSON.stringify(atDeal));
     if (!await t.until(`${"__lulu3d.ctx.casino.debug"}.bj.BJT.cur.phase === "play"`, "her turn", 20000)) return;
     await t.shot("bj-play");

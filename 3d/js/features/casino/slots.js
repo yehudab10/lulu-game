@@ -15,6 +15,7 @@ import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { MACHINES, TUNE, LINES } from "./data.js";
 import { spin, payOf, table } from "./odds.js";
+import { drawSymbol, drawCoin } from "./art.js";
 import { wager, collect, warnDue } from "./purse.js";
 
 css("casino-slots", `
@@ -22,12 +23,13 @@ css("casino-slots", `
 #screenCard.cz-strip { width: min(680px, 100%); padding: 6px 10px 6px; background: rgba(26,14,46,.9); color: #F3E5F5; border: 2px solid #E0B23A;
   border-radius: 18px; animation: none; }
 .cz-line { text-align: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cz-line b { color: #FFD54F; } .cz-line .cz-msg { color: #FFD54F; font-weight: 700; }
+.cz-line b { color: #FFD54F; }
+.cz-coin { display: inline-block; width: .95em; height: .95em; margin-left: 4px; vertical-align: -.12em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE082, #FFC107 60%, #B8860B); box-shadow: inset 0 0 0 2px #B8860B; } .cz-line .cz-msg { color: #FFD54F; font-weight: 700; }
 .cz-warn { background: #FFF59D; color: #3E2723; border-radius: 10px; padding: 4px 10px; font-size: 12.5px; margin: 4px 0 0; text-align: center; }
 .cz-warn:empty { display: none; }
 #screenCard.cz-strip .menu { flex-direction: row; justify-content: center; flex-wrap: nowrap; gap: 8px; margin-top: 5px; }
 #screenCard.cz-strip .menu .btn { width: auto; flex: 0 1 auto; padding: 7px 12px; font-size: 15px; }
-#screenCard.cz-strip .menu .btn.cz-spin { min-width: 130px; flex: 1 1 130px; max-width: 220px; }
+#screenCard.cz-strip .menu .btn.cz-spin, #screenCard.cz-strip .menu .btn.bj-main, #screenCard.cz-strip .menu .btn.cr-main { min-width: 120px; flex: 1 1 120px; max-width: 220px; }
 @media (max-height: 460px) { #screenCard.cz-strip { padding: 4px 8px; } #screenCard.cz-strip .menu { margin-top: 3px; } #screenCard.cz-strip .menu .btn { padding: 4px 10px; font-size: 13.5px; }
   .cz-line { font-size: 12.5px; } .cz-warn { font-size: 11.5px; padding: 2px 8px; } }
 body.tv #screenCard.cz-strip { width: min(900px, 100%); } body.tv .cz-line { font-size: 22px; } body.tv .cz-warn { font-size: 19px; }
@@ -62,21 +64,26 @@ function drawScreen(c) {
     g.fillStyle = "#14081F"; g.fillRect(0, 0, CW, CH);
     g.fillStyle = m.color; g.fillRect(0, 0, CW, 64);
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "#FFF8E1"; g.font = `700 38px Fredoka, Arial, sans-serif`; g.fillText(`${m.emoji} ${m.name.toUpperCase()}`, CW / 2, 34);
-    // the paytable on the glass (two columns)
-    g.font = `600 24px Fredoka, Arial, sans-serif`;
-    table(m).slice(0, 8).forEach((p, i) => { const x = i % 2 ? CW * 0.75 : CW * 0.25, y = 92 + Math.floor(i / 2) * 34; g.fillStyle = "#FFD54F"; g.fillText(`${p.syms.replace(/ any$/, "…")} ×${p.x}`, x, y); });
+    g.fillStyle = "#FFF8E1"; g.font = `700 38px Fredoka, Arial, sans-serif`; g.fillText(m.name.toUpperCase(), CW / 2 + 22, 34);
+    drawSymbol(g, m.syms[5], CW / 2 - g.measureText(m.name.toUpperCase()).width / 2 - 14, 33, 44);
+    // the paytable on the glass (two columns): the drawn symbols, then what they pay
+    g.font = `700 24px Fredoka, Arial, sans-serif`; g.textAlign = "left";
+    table(m).slice(0, 8).forEach((p, i) => {
+        const x0 = i % 2 ? CW * 0.53 : CW * 0.05, y = 92 + Math.floor(i / 2) * 34;
+        for (let k = 0; k < 3; k++) { if (k < p.n) drawSymbol(g, m.syms[p.k], x0 + 16 + k * 30, y, 28); else { g.fillStyle = "#6A5A7A"; g.beginPath(); g.arc(x0 + 16 + k * 30, y, 4, 0, 7); g.fill(); } }
+        g.fillStyle = "#FFD54F"; g.fillText(`×${p.x}`, x0 + 108, y + 1);
+    });
+    g.textAlign = "center";
     // the reels
     for (let r = 0; r < 3; r++) {
         const x = REEL.x0 + r * (REEL.w + REEL.gap);
         g.fillStyle = "#FFFDF5"; g.fillRect(x, REEL.y0, REEL.w, REEL.h);
         g.save(); g.beginPath(); g.rect(x, REEL.y0, REEL.w, REEL.h); g.clip();
         const p = c.pos[r], base = Math.floor(p), frac = p - base, cell = REEL.h / 3;
-        g.font = `${Math.round(cell * 0.62)}px Fredoka, Arial, sans-serif`;
         for (let k = -2; k <= 2; k++) {
             const sym = S[(((base + k) % n) + n) % n], y = REEL.y0 + REEL.h / 2 + (k - frac) * cell;
             if (sym === m.syms.length - 1) { g.fillStyle = "#BCAAA4"; g.fillRect(x + 34, y - 3, REEL.w - 68, 6); }
-            else { g.fillStyle = "#212121"; g.fillText(m.syms[sym], x + REEL.w / 2, y + 2); }
+            else drawSymbol(g, m.syms[sym], x + REEL.w / 2, y, cell * 0.78);
         }
         g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, REEL.y0, REEL.w, 22); g.fillRect(x, REEL.y0 + REEL.h - 22, REEL.w, 22);
         g.restore();
@@ -88,11 +95,13 @@ function drawScreen(c) {
     // the win / bet line under the window
     g.font = `700 34px Fredoka, Arial, sans-serif`;
     g.fillStyle = c.lastWin > 0 ? "#FFD54F" : "#F3E5F5";
-    g.fillText(c.r ? "GOOD LUCK!" : c.lastWin > 0 ? `WIN ${fmt(c.lastWin)}` : `BET ${c.bet}`, CW / 2, 494);
+    const tx = c.r ? "GOOD LUCK!" : c.lastWin > 0 ? `WIN ${fmt(c.lastWin)}` : `BET ${c.bet}`;
+    g.fillText(tx, CW / 2, 494);
+    if (!c.r) drawCoin(g, CW / 2 + g.measureText(tx).width / 2 + 24, 492, 28);
     // the printed slip (the joke notice): a strip of paper out of the slot at the bottom
     if (c.warn) {
         g.fillStyle = "#FFFDF0"; g.fillRect(96, 526, CW - 192, CH - 526);
-        g.fillStyle = "#3E2723"; g.font = `700 21px Fredoka, Arial, sans-serif`; g.fillText("📢 RESPONSIBLE GAMING", CW / 2, 552);
+        g.fillStyle = "#3E2723"; g.font = `700 21px Fredoka, Arial, sans-serif`; g.fillText("RESPONSIBLE GAMING", CW / 2, 552);
         g.font = `600 19px Fredoka, Arial, sans-serif`; g.fillText("NOTICE — please read", CW / 2, 578);
     } else { g.fillStyle = "#2A1840"; g.fillRect(150, 540, CW - 300, 14); }
     c.screen.tex.needsUpdate = true;
@@ -122,9 +131,9 @@ function paint() {
     if (!H.screenOpen()) return;
     const card = H.screenCard();
     const line = card.querySelector(".cz-line");
-    if (line) line.innerHTML = `${c.msg ? `<span class="cz-msg">${c.msg}</span> · ` : ""}Bet <b>${c.bet}</b> · You have <b>${fmt(wallet.coins)}</b> 💰`;
+    if (line) line.innerHTML = `${c.msg ? `<span class="cz-msg">${c.msg}</span> · ` : ""}Bet <b>${c.bet}</b> · You have <b>${fmt(wallet.coins)}</b><i class="cz-coin"></i>`;
     const w = card.querySelector(".cz-warn"); if (w) w.textContent = c.warn || "";
-    const sp = card.querySelector(".cz-spin"); if (sp) sp.innerHTML = c.r ? "🎰 …" : `🎰 Spin · ${c.bet}`;
+    const sp = card.querySelector(".cz-spin"); if (sp) sp.innerHTML = c.r ? "…" : `Spin · ${c.bet}`;
 }
 function setBet(d) {
     const c = SL.cur; if (!c || c.r) return;
@@ -214,9 +223,9 @@ export async function playSlots(rt, id, bank) {
     const baseCam = rt.updateCamera;
     rt.updateCamera = (dt, snap) => (SL.cur === c && c.screen ? machineCam(rt, dt, snap) : baseCam.call(rt, dt, snap));
     H.showScreen(`<div class="cz"><div class="cz-line"></div><div class="cz-warn"></div></div>`, [
-        { label: "➖ Bet less", cls: "secondary", action: () => setBet(-1) },
-        { label: `🎰 Spin · ${c.bet}`, cls: "primary cz-spin", id: "czSpin", action: () => doSpin() },
-        { label: "➕ Bet more", cls: "secondary", action: () => setBet(1) },
+        { label: "− Bet less", cls: "secondary", action: () => setBet(-1) },
+        { label: `Spin · ${c.bet}`, cls: "primary cz-spin", id: "czSpin", action: () => doSpin() },
+        { label: "+ Bet more", cls: "secondary", action: () => setBet(1) },
         { label: `Get up ${glyph("back")}`, cls: "secondary", action: () => { c.done = true; } },
     ], { onBack: () => { c.done = true; }, cls: "cz-strip", focus: "czSpin" });
     paint();

@@ -22,25 +22,25 @@ export const TUNE = {
 };
 
 // ── the slot machines (odds.js does the maths: every machine has a REAL house edge — the test checks RTP < 1) ──
-// syms: the reel's symbols (the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
+// syms: the reel's symbols — keys of the DRAWN art in art.js (golden rule 12; the LAST one is the blank "—", it pays nothing), w: how many of each on a reel strip,
 // pay3: three on the line pays bet × this, p1 / p2: one / two of the FIRST symbol anywhere on the line pays bet × this.
 export const MACHINES = {
     pickle: {
         name: "Pickle Payout", emoji: "🥒", color: "#2E7D32", glow: "#B9F6CA",
         blurb: "The classic. Three reels, one pickle barrel, no mercy.",
-        syms: ["🥒", "🍒", "🔔", "⭐", "7️⃣", "💎", "—"],
+        syms: ["pickle", "cherry", "bell", "star", "seven", "diamond", "—"],
         w: [4, 6, 5, 4, 2, 1, 10], pay3: [20, 20, 40, 75, 180, 900, 0], p1: 1, p2: 3,
     },
     cholent: {
         name: "Cholent Cash", emoji: "🍲", color: "#E65100", glow: "#FFE0B2",
         blurb: "Slow-cooked since Friday. Pays like it.",
-        syms: ["🥔", "🥕", "🧅", "🥩", "🥚", "🍲", "—"],
+        syms: ["potato", "carrot", "onion", "meat", "egg", "pot", "—"],
         w: [3, 6, 5, 4, 3, 1, 12], pay3: [50, 30, 40, 85, 170, 2000, 0], p1: 1, p2: 3,
     },
     minivan: {
         name: "Minivan Millions", emoji: "🚐", color: "#1565C0", glow: "#BBDEFB",
         blurb: "Seats eight. Pays rarely. Pays BIG.",
-        syms: ["🔑", "🛞", "⛽", "🅿️", "🚗", "🚐", "—"],
+        syms: ["key", "tyre", "pump", "parking", "car", "minivan", "—"],
         w: [3, 5, 4, 3, 2, 1, 14], pay3: [80, 35, 65, 200, 650, 5000, 0], p1: 0, p2: 4,
     },
 };
@@ -128,9 +128,9 @@ export const LINES = {
         midHand: "Finish the hand first — Hit or Stand.",
     },
     buffet: "THE WHIRLED BUFFET — opening soon (the kugel is still setting)",
-    win: n => [`*ding ding ding* +${n} 💰!`, `+${n} 💰! The machine is as surprised as you are.`, `+${n} 💰. Don't tell Mrs. Feder.`],
+    win: n => [`*ding ding ding* +${n} coins!`, `+${n} coins! The machine is as surprised as you are.`, `+${n} coins. Don't tell Mrs. Feder.`],
     lose: ["*the reels shrug*", "So close. (Not close.)", "The machine thanks you for your donation.", "*bloop*", "Nothing. Lenny waves anyway."],
-    jackpot: (n, m) => `🎰 JACKPOT on ${m}! +${n} 💰 — the whole floor turns to look`,
+    jackpot: (n, m) => `JACKPOT on ${m}! +${n} coins — the whole floor turns to look`,
     jackpotThem: m => `🔔 *DING DING DING* — somebody hit the jackpot on ${m}!`,
     /** THE JOKE "responsible gaming" notice (the owner: "an in-game warning joke parody if a player spent over 80 % of the
      *  coins they came in with") — once per visit, inside the slot card (no extra pop-up). */
@@ -163,5 +163,5 @@ export const LINES = {
         card: (t, total) => `💳 WHIRLED REWARDS — ${t || "no tier yet"}. Played here so far: ${total} 💰. Perks: Lenny's undivided attention. Mostly divided.`,
     },
     restored: "*Mr. Weintraub, from the cage* We remember every coin, sweetheart. Old save codes don't un-lose a bet.",
-    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} 💰.`,
+    held: n => `*Mr. Weintraub* You left in the middle of a spin — the cage held your winnings: +${n} coins.`,
 };

@@ -2207,6 +2207,10 @@ the table; exact house edge with perfect play 1.17 % (`odds.js` › `bjEdge`). D
 second `take`, the end = `give` + `collect`. The open hand is saved (`casino.hand`: her cards, the up card, the bet, doubled):
 a reload / a closed tab finishes it as a STAND at the next boot (`finishSaved`), leaving the room mid-hand does the same at
 once. Test `casinobj`.
+**Golden rule 12 pass** (landing 4): every reel symbol, card, die and the coin is DRAWN (`art.js`: canvas paths — no emoji on
+the machines, the strip, the felt); blackjack + craps are played ON the table (`table3d.js`: the camera over the felt, cards dealt
+from the shoe and turned over, dice thrown down the table landing on the roll, a chip stack, the ON puck on its point box;
+printed felts — room.js `drawBJFelt` / `drawCrapsFelt`); every game's controls are the same slim strip (`#screenCard.cz-strip`).
 **🎲 Craps** (`craps.js`, landing 3): Stickman Shloimy's table at the back right. PASS LINE (come-out 7 / 11 wins, 2 / 3 / 12
 loses, else the point rides until it comes back or a 7; 1.41 %) and FIELD (one roll; 2 pays 2 : 1, 12 pays 3 : 1; 2.78 %), exact
 (`odds.js` › `crapsEdge`). Every roll fresh from the crypto RNG after the stake is taken; a pass bet on a point is saved
