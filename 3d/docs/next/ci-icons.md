@@ -1,9 +1,8 @@
 # ci/icons — a real game's icon set + the core interface redrawn with it
 
 ## Left
-1. Landing 4 (the title in its best light: golden hour drawn over the real clock, eased to it on PLAY; the composed shot —
-   porch, car in the driveway, Lulu + Dina — on every shape; the home street no longer hidden on a fresh title; the HUD
-   steps back under pause) — pictures `3d/docs/qa/icons-after3-*-2026-12-05.png`.
+1. Landed (5): the title at the full pixel ratio, Lulu three-quarters to the lens; toasts keep their reward whole; the Map
+   "All" chip ≥ 44 × 40; knish / lollipop + bakery aliases.
 2. Next: the tablet / TV overlap pass beyond the HUD corners (cards, prompts), the remaining emoji (🏊 💅 😤 🤫 🌀 …).
 
 ## Plan (≤ 15 lines)
