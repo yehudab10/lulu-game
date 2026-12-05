@@ -370,11 +370,14 @@ function carClip(snapped, dt) {
     //  climbs by what the wall took away (more on a narrow screen) and the look drops onto the car: a high three-quarter
     //  view, the whole car in frame, a tall decoration under her instead of between. Not up into a tree's leaves / not
     //  over a truck — those keep the small lift.)
+    // (only among a town's houses + hedges: a rest area's buildings / the terminal have roofs that overhang their walls — a
+    //  lens climbing beside one ended up in the eaves; there the small lift stays — sweepcamera's rest-area check)
     const noLift = typeof r === "object" && r.noLift;
+    const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
     const port = (camera.aspect || 1) < 0.9;
     const lost = D - d;
-    const lift = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, Math.min(5.5, lost * (port ? 0.7 : 1.0)));
-    CAR.rise = noLift ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
+    const lift = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0);
+    CAR.rise = noLift || !town ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
     camera.position.set(_cp.x + vx * k, _cp.y + vy * k + lift, _cp.z + vz * k);
     st.pos.copy(camera.position);     // (so a shot that starts from here — climbing out, a scene — starts outside the wall too)
 }
