@@ -19,6 +19,7 @@ const PRESETS = {
 // 🕯️ a room's darker corners (ci/nightlight): a soft vignette over the picture while an indoor / night set shows — a CSS
 // layer right above the canvas, under the HUD (no draw call, no shader). Off for day / dusk sets and outside.
 let vig = null, vigOn = false;
+const ROOM_BG_MIN = 0.05;      // (a room's backdrop is never darker than this — linear light, ≈ 25 % grey on screen)
 /** On / off (app.js also switches it off on any frame without a set: a state that cleared ctx.view by hand). */
 export function vignette(on) {
     on = !!on;
@@ -46,6 +47,17 @@ export function makeSet(opts = {}) {
     const P = PRESETS[opts.light || "day"];
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(opts.sky || P.sky);
+    // 🕯️ a ROOM's backdrop (ci/nightlight): rooms are cut away on the camera's side, so past the open wall you see the
+    // background — a near-black void in a dim room (the bar's whole right half). A room (opts.room: the interiors engine)
+    // gets a muted, warmer backdrop with a floor on its brightness instead: it reads as the dark beyond a stage set, not a
+    // hole. A clear colour — no draw call.
+    if (opts.room && P.key) {
+        const c = scene.background, warm = new THREE.Color("#8a7266");
+        c.lerp(warm, 0.35);
+        const lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+        const lw = warm.r * 0.3 + warm.g * 0.59 + warm.b * 0.11;
+        if (lum < ROOM_BG_MIN) c.lerp(warm, Math.min(1, (ROOM_BG_MIN - lum) / Math.max(0.01, lw - lum)));
+    }
     if (opts.fog) scene.fog = new THREE.Fog(opts.sky || P.sky, opts.fog[0], opts.fog[1]);
     const hemi = new THREE.HemisphereLight(...P.hemi);
     const sun = new THREE.DirectionalLight(...P.sun);
@@ -65,6 +77,9 @@ export function makeSet(opts = {}) {
     const key = new THREE.DirectionalLight(...(P.key || ["#ffffff", 0]));
     key.castShadow = false;
     scene.add(key, key.target);
+    // …and a ROOM's walls are surfaces, not a void: a low warm ambient (a dim bowling alley's purple walls read as purple)
+    const fill = new THREE.AmbientLight("#ffe2c4", opts.room && P.key ? (P.key[1] > 0.8 ? 0.5 : 0.3) : 0);
+    scene.add(fill);
     scene.userData.vignette = !!(P.key && P.key[1] > 0);       // (app.js shows the vignette while this set is on screen)
     const camera = trackCamera(new THREE.PerspectiveCamera(opts.fov || 55, 1, 0.05, 500));
     const disposables = [];
@@ -77,7 +92,7 @@ export function makeSet(opts = {}) {
     }
     const _d = new THREE.Vector3(), _o = new THREE.Vector3();
     const set = {
-        scene, camera, hemi, sun, key, keyLevel: P.key ? P.key[1] : 0,
+        scene, camera, hemi, sun, key, fill, keyLevel: P.key ? P.key[1] : 0,
         view: { scene, camera, frame() {
             key.intensity = set.keyLevel;
             if (!(set.keyLevel > 0)) return;

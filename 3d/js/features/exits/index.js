@@ -16,8 +16,7 @@
 //     restrooms (a gag), the vending machines (a snack = nitro, and sometimes it sticks:
 //     KICK IT), the souvenir stand (a deal of the day: a missile / shield / pepper spray),
 //     the picnic tables (sit: a heart once a visit), Kugel the dog, and travellers to talk to.
-//   • A subtle "next exit" chip under the trip bar (.hud-secondary → hidden in HUD Clean),
-//     only while an interchange / rest area is ≤ 1 mi ahead.
+//   • (the "next exit" chip that was here is the road sign at the top now — ci/exitsign: app.js › roadSign)
 //
 //    layout.js  the rest area as DATA in road coords (u along, d across): ramps, lot, props, people, spots
 //    build.js   chunk:build → asphalt, stall lines, gores, the merged props (town's kit), the sign atlas
@@ -194,7 +193,6 @@ function resetState() {
     clearRests();
     if (RS.cue) { RS.cue = ""; H.prompt(""); }
     RS.inside = null; RS.was = null; RS.ownPull = false; RS.retryS = 0;
-    chip(null);
 }
 // ── 🎉 a party's rest areas: seeded, the same metre on every screen ─────
 const tripEnd = () => { try { if (ctx.journey && ctx.journey.stopS) return ctx.journey.stopS(0); } catch (e) { /* fall back */ } return 4800; };
@@ -281,7 +279,7 @@ function tick(dt) {
         if (!inside.visited) {
             inside.visited = true;
             saved.visits++;
-            H.banner(`<b>🅿️ ${inside.name.name}</b><small>${inside.name.sub} · food · gas · restrooms · regret</small>`, 2600, { key: "exits", prio: 1 });
+            H.banner(`<b>🅿️ ${inside.name.name}</b><small>${inside.name.sub} · food · gas · restrooms · regret</small>`, 2600, { key: "exits", prio: 1, sign: true });
             luluSays(pick(L.LULU.arrive), 3);
             emit("exits:rest", { phase: "enter", s: inside.s, name: inside.name.short });
             emit("stat", { id: "restStops", n: 1 });
@@ -304,22 +302,9 @@ function tick(dt) {
         luluSays(pick(L.LULU.leave), 2.6);
         emit("exits:rest", { phase: "leave", s: W.s, name: W.name.short });
     } else if (RS.was && (car.s < RS.was.s + LY.TAPER0 - 50 || car.s > RS.was.s + LY.ACC1 + 300)) RS.was = null;
-    RS.chipT -= dt;
-    if (RS.chipT <= 0) { RS.chipT = 0.25; chip(nextAhead()); }
 }
 
-// ── the next-exit chip (subtle; only ≤ 1 mi ahead; hidden in HUD Clean) ──
-css("exits", `
-.exits-chip { display: inline-flex; align-items: center; gap: 6px; margin: 4px auto 0; padding: 3px 11px; border-radius: 10px;
-  font: 700 12px var(--font); letter-spacing: .02em; color: #fff; background: rgba(31,122,70,.82); box-shadow: 0 2px 0 rgba(0,0,0,.18);
-  white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-.exits-chip.rest { background: rgba(21,101,192,.85); }
-.exits-chip small { font-weight: 600; opacity: .85; }
-.hud-slot.center .exits-wrap { text-align: center; }
-body.tv .exits-chip { font-size: 20px; padding: 5px 16px; border-radius: 14px; }
-@media (max-width: 600px) { .exits-chip { font-size: 11px; padding: 2px 9px; } }
-`);
-let chipEl = null, chipHtml = null;
+// ── what's next ahead (≤ 1 mi): ctx.exits.next — the road sign at the top shows it (app.js › roadSign) ──
 function nextAhead() {
     const car = ctx.car;
     if (!car || ctx.state !== "playing" || (ctx.town && ctx.town.active) || (ctx.foot && ctx.foot.active) || !eligibleHud()) return null;
@@ -340,16 +325,6 @@ function nextAhead() {
     return best;
 }
 const eligibleHud = () => !!ctx.G && (ctx.G.mode === "cruise" || ctx.G.mode === "story" || (ctx.G.mode === "party" && partyOk()));
-const miles = a => a < 160 ? "NOW" : `${(a / 1609).toFixed(1)} mi`;
-function chip(n) {
-    let html = "";
-    if (n && n.kind === "exit") html = `<span class="exits-chip hud-secondary">🛣️ EXIT ${n.list.map(e => `${e.no || ""} ${e.label}`).join(" · ")} <small>· ${miles(n.a)} ↗</small></span>`;
-    else if (n && n.kind === "rest") html = `<span class="exits-chip rest hud-secondary">🅿️ REST AREA <small>· ${miles(n.a)} · ⛽🍔🚻</small></span>`;
-    if (html === chipHtml) return;
-    chipHtml = html;
-    if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "exits-wrap"; H.hudSlot("center").appendChild(chipEl); H.objective(chipEl, { prio: H.OBJ.info, id: "exit", badge: false }); }
-    chipEl.innerHTML = html;
-}
 
 // ── a chase into a rest area (law's hook "copRoute", like a town's ramps and JFK's roads) ──
 // Law steers a cruiser at her sideways offset off the highway: into a rest area that cut across the grass and the gore.
@@ -389,7 +364,7 @@ on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(restSpot);
     registerBays(m => ((m === "cruise" || m === "story") && ctx.enabled("exits")) || (m === "party" && partyOk()) ? RS.list.map(R => R.s) : []);
 });
-on("state", ({ to }) => { if (to === "title" || to === "gameover") { if (RS.cue) cue(""); chip(null); } });
+on("state", ({ to }) => { if (to === "title" || to === "gameover") { if (RS.cue) cue(""); } });
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.exits = {

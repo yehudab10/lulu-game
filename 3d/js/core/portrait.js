@@ -1,0 +1,115 @@
+// core/portrait.js — THE SPEAKER'S OWN FACE in the dialogue box (ci/icons, 2026-12-05). The coordinator: "the speaker's
+// portrait is an emoji face in a white tile — the single most prototype thing on screen when anyone talks".
+//
+//   portrait(name, opts) → a <canvas> with the speaking person's head (their model, hair, hat, colours, the place behind
+//   them), or null (then the dialogue draws a fallback from the icon set). One small extra draw of the scene when a line
+//   opens (cached per person for PORTRAIT_TTL s) — nothing per frame.
+//   Who: opts.person (a Person or an Object3D) when the caller knows; else the nearest person in view who is close to
+//   the camera's subject (a person a step or two from Lulu, facing her, or the one a scene's camera frames). A speaker
+//   named Lulu → a Lulu model. A phone call / a sign / a note (opts.emoji is not a face) never guesses a person.
+import * as THREE from "three";
+import { ctx } from "./ctx.js";
+import { livePeople } from "./people.js";
+
+const SIZE = 132;                 // CSS px of the square drawn (the box shows it at 64–88 px: crisp on a 2× phone)
+const PORTRAIT_TTL = 25;          // s: the same person's face is reused this long
+const cache = new WeakMap();      // Person | Object3D → { cv, t }
+const pcam = new THREE.PerspectiveCamera(28, 1, 0.04, 60);
+const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _h = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3();
+const _vp = new THREE.Vector4(), _sc = new THREE.Vector4(), _box = new THREE.Box3();
+export const PS = { drawn: 0, cached: 0, none: 0, last: "" };
+
+// emoji that stand for a PERSON (a face, a person, a profession): only then may a nearby person be guessed
+const FACE = /[\u{1F600}-\u{1F64F}\u{1F466}-\u{1F487}\u{1F574}-\u{1F575}\u{1F645}-\u{1F64E}\u{1F6B4}-\u{1F6B6}\u{1F90C}-\u{1F93E}\u{1F9D1}-\u{1F9DF}\u{1F470}-\u{1F478}\u{1F481}-\u{1F482}\u{1F486}-\u{1F487}\u{1F92A}-\u{1F92F}\u{1F970}-\u{1F97A}\u{1F9B8}-\u{1F9B9}\u{1F635}\u{1F974}\u{1F976}\u{1F975}\u{1FAE0}-\u{1FAE8}]/u;
+// the family + regulars have their own model: a line from "Ima" shows imaPerson or nobody — never a stranger's face
+const NAMED = ["lulu", "ima", "dina", "avigail", "heshy", "bubbe", "abba", "fayge"];
+const namedOf = name => { const w = String(name || "").trim().toLowerCase().split(/[^a-z]/)[0]; return NAMED.includes(w) ? w : null; };
+const keyNamed = o => { const k = String(o.userData.personKey || "").toLowerCase(); return NAMED.find(n => k.startsWith(n)) || null; };
+
+function shown(o, scene) {
+    let n = o;
+    for (; n.parent; n = n.parent) if (!n.visible) return false;
+    return n === scene && n.visible !== false;
+}
+function headOf(p) {
+    const obj = p.obj || p;
+    const head = (p.limbs && p.limbs.Head) || obj.getObjectByName && obj.getObjectByName("Head");
+    return { obj, head };
+}
+/** The person speaking right now: opts.person, or a guess (see the top). */
+// what a caller passes as `person`: a Person (.obj), an interiors actor record (.p = the Person), or an Object3D
+const asPerson = q => { if (!q) return null; if (q.p && q.p.obj) return q.p; if (q.obj && q.obj.isObject3D) return q; return q.isObject3D ? q : null; };
+export function speaker(name, opts = {}, scene, cam) {
+    if (opts.person) { const q = asPerson(opts.person); if (q) return q; }
+    if (opts.noPerson) return null;
+    const want = namedOf(name);
+    if (!want && opts.emoji && !FACE.test(opts.emoji)) return null;          // (a note, a phone, a sign: not a person)
+    cam.getWorldPosition(_c); cam.getWorldDirection(_l);
+    let best = null, bs = Infinity;
+    for (const p of livePeople()) {
+        const o = p.obj;
+        if (!o || !o.parent || !shown(o, scene)) continue;
+        if (keyNamed(o) !== want) continue;                                   // (Ima → Ima's model; a stranger → never a named one)
+        o.getWorldPosition(_v);
+        _f.subVectors(_v, _c);
+        const d = _f.length();
+        if (d > 22) continue;
+        const ahead = _f.dot(_l) / Math.max(0.01, d);
+        if (ahead < 0.35) continue;                                          // (not in the camera's view)
+        const s = d * (1.6 - ahead);
+        if (s < bs) { bs = s; best = p; }
+    }
+    // a guess must be close: in a room / a set the camera frames her; in the street she's a step or two from Lulu
+    if (best && !ctx.view && !want) {
+        const L = ctx.foot && ctx.foot.active && ctx.foot.pos;
+        if (L) { best.obj.getWorldPosition(_v); if (Math.hypot(L.x - _v.x, L.z - _v.z) > 4.5) best = null; }
+        else if (bs > 12) best = null;
+    }
+    return best;
+}
+
+/** A canvas with the speaker's head, or null. */
+export function portrait(name, opts = {}) {
+    const r = ctx.renderer;
+    const scene = ctx.view ? ctx.view.scene : ctx.scene, cam = ctx.view ? ctx.view.camera : ctx.camera;
+    if (!r || !scene || !cam || typeof document === "undefined") { PS.last = "no renderer"; return null; }
+    let p;
+    try { p = speaker(name, opts, scene, cam); } catch (e) { p = null; }
+    if (!p) { PS.none++; PS.last = ""; return null; }
+    const key = p.obj || p, now = performance.now() / 1000;
+    const c = cache.get(key);
+    if (c && now - c.t < PORTRAIT_TTL) { PS.cached++; PS.last = "cached"; return c.cv; }
+    try {
+        const { obj, head } = headOf(p);
+        if (head) _box.setFromObject(head); else _box.makeEmpty();
+        if (_box.isEmpty() || _box.max.y - _box.min.y < 0.05) { _box.setFromObject(obj); _box.min.y = _box.max.y - (_box.max.y - _box.min.y) * 0.2; }
+        if (_box.isEmpty()) { PS.last = "empty"; return null; }
+        PS.who = obj.userData.personKey || "?";
+        _box.getCenter(_h);
+        const hh = Math.max(0.12, Math.min(0.9, _box.max.y - _box.min.y));
+        _h.y -= hh * 0.04;
+        obj.getWorldDirection(_f); _f.y = 0;
+        if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
+        _f.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.32);   // (a three-quarter view: friendlier than a mugshot)
+        const dist = hh * 3.5;
+        pcam.position.copy(_h).addScaledVector(_f, dist); pcam.position.y += hh * 0.08;
+        pcam.near = Math.max(0.02, dist * 0.62);       // (anything between the lens and her face — a porch post — is cut away) pcam.far = 80;
+        pcam.lookAt(_h); pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
+        // draw into the corner of the real canvas (so the picture gets the game's own tone mapping + colours), copy it
+        // out at once, put everything back: the next frame paints over it
+        const pr = r.getPixelRatio(), cv = r.domElement;
+        const px = Math.min(Math.floor(cv.width / pr), Math.floor(cv.height / pr), SIZE);
+        if (px < 24) { PS.last = "small " + cv.width + "x" + cv.height; return null; }
+        r.getViewport(_vp); r.getScissor(_sc); const st = r.getScissorTest(), rt = r.getRenderTarget();
+        r.setRenderTarget(null); r.setViewport(0, 0, px, px); r.setScissor(0, 0, px, px); r.setScissorTest(true);
+        r.render(scene, pcam);
+        const out = (c && c.cv) || document.createElement("canvas");
+        out.width = out.height = Math.round(px * pr);
+        out.className = "dlg-face";
+        out.getContext("2d").drawImage(cv, 0, cv.height - out.height, out.width, out.height, 0, 0, out.width, out.height);
+        r.setViewport(_vp); r.setScissor(_sc); r.setScissorTest(st); r.setRenderTarget(rt);
+        cache.set(key, { cv: out, t: now });
+        PS.drawn++; PS.last = "drawn";
+        return out;
+    } catch (e) { console.error("[portrait]", e); return null; }
+}

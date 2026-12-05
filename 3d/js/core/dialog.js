@@ -10,6 +10,8 @@
 import { ctx, css, on, hook } from "./ctx.js";
 import { sfxMove, sfxSelect } from "../audio.js";
 import { stage, mannerClass } from "./showit.js";
+import { icon, emojiIcon } from "./icons.js";
+import { portrait } from "./portrait.js";
 
 css("dialog", `
 #dialog { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -31,6 +33,30 @@ css("dialog", `
 body.tv #dialog { width: min(1100px, calc(100% - 10vw)); bottom: 6vh; }
 body.dialog-open #padHint, body.dialog-open .hud-slot.bottom { visibility: hidden; }
 body.tv #dialog .text { font-size: 28px; } body.tv #dialog .opt { font-size: 24px; } body.tv #dialog .who { width: 88px; height: 88px; font-size: 54px; }
+/* ci/icons — the speaker's own face (core/portrait.js) in a framed tile, a name plate, a bobbing advance glyph, choices
+   that ease in one after another and squash when pressed (3d/docs/ui-style.md) */
+#dialog .box { position: relative; padding-top: 18px; }
+#dialog .who { position: relative; overflow: hidden; background: linear-gradient(160deg, #fff, #f3e6f0); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--who, #E91E63), 0 4px 10px rgba(0,0,0,.2);
+  margin-top: -2px; }
+#dialog .who .dlg-face { width: 100%; height: 100%; display: block; object-fit: cover; animation: dlgFace .26s cubic-bezier(.2,.8,.2,1.2); }
+#dialog .who .ic { width: 70%; height: 70%; }
+#dialog .who .vh { position: absolute; width: 1px; height: 1px; font-size: 1px; line-height: 1px; clip-path: inset(50%); }
+#dialog .name { display: inline-block; color: #fff !important; background: var(--who, #E91E63); padding: 3px 12px 2px; border-radius: 999px;
+  font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.18); position: absolute; top: -12px; left: 90px; max-width: calc(100% - 110px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dialog .name:empty { display: none; }
+#dialog .text { margin-top: 0; }
+#dialog .more { opacity: .75; }
+#dialog .more .glyph { animation: dlgBob 1s ease-in-out infinite; display: inline-flex; }
+#dialog .opt { transition: transform .14s cubic-bezier(.2,.8,.2,1.5), background .12s; }
+#dialog .opt[style*="visible"] { animation: dlgOpt .2s cubic-bezier(.2,.8,.2,1) both; }
+#dialog .opt:nth-child(2) { animation-delay: .04s; } #dialog .opt:nth-child(3) { animation-delay: .08s; } #dialog .opt:nth-child(n+4) { animation-delay: .12s; }
+#dialog .opt:active { transform: scale(.96) translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.15); transition-duration: .06s; }
+body.tv #dialog .name { left: 120px; font-size: 18px; top: -15px; }
+@keyframes dlgFace { from { transform: scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dlgBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes dlgOpt { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #dialog .more .glyph, #dialog .opt, #dialog .who .dlg-face { animation: none !important; } }
 `);
 
 const el = document.createElement("div");
@@ -63,10 +89,18 @@ function open(name, text, opts = {}) {
     el.classList.add("open");
     ctx.dialogOpen = true;
     document.body.classList.add("dialog-open");      // bottom-of-screen HUD bits step aside
-    $who.textContent = opts.emoji || "💬";
-    $who.style.background = opts.bg || "#fff";
+    // the speaker's own face when she's here (core/portrait.js); else a drawn stand-in from the icon set — the emoji stays as
+    // hidden text either way
+    const e = opts.emoji || "💬", col = opts.color || "#AD1457";
+    let face = null;
+    try { face = opts.portrait === false ? null : portrait(name, opts); } catch (err) { face = null; }
+    $who.innerHTML = `<span class="vh">${e.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;")}</span>`;
+    if (face) $who.prepend(face);
+    else $who.insertAdjacentHTML("afterbegin", icon(emojiIcon(e) || (opts.emoji ? "user" : "talk"), emojiIcon(e) ? null : { a: col }));
+    $who.style.background = opts.bg || "";
+    el.style.setProperty("--who", col);
     $name.textContent = name || "";
-    $name.style.color = opts.color || "var(--pink-dark)";
+    $name.style.color = col;
     $text.textContent = "";
     $opts.innerHTML = "";
     $more.innerHTML = "";
