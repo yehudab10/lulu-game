@@ -93,6 +93,16 @@ module.exports = {
         await shot(`${name}-snow-noon`);
       }
       await g(`(ctx.atmos.debug.weather("clear", 0, true), true)`);
+      // ── at speed, passing a billboard (the first one on the lap from the fields spot on) ──
+      const bs = await g(`(() => { const w = ctx.world; for (let s = ${SPOTS[0][1]}; s < 11000; s += 200) { const k = Math.floor(s / 200); if (!w.chunks.get(k)) { const p = w.road.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; w.update(0, s, ctx.car.pos, 99); }
+          const c = w.chunks.get(k); const b = c && c.hwl && c.hwl.items.find(i => i[2] === "board" && i[1] > 0); if (b) return b[0]; } return null; })()`);
+      if (bs) {
+        await place(bs - 150);
+        await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.cruise(29), true)`);
+        await t.until(`__lulu3d.ctx.car.s > ${bs - 48}`, "rolling up to the billboard", 20000);
+        await shot("billboard-speed-noon");
+        await g(`(ctx.atmos.debug.cruise(0), true)`);
+      } else console.log("   (no billboard on the right found)");
       await place(SPOTS[2][1]);
       for (const h of ["golden", "night"]) { await g(`(ctx.atmos.debug.time("${h}"), true)`); await t.frames(30); await shot(`farm-${h}`); }
       await g(`(ctx.atmos.debug.time("noon"), true)`);

@@ -13,6 +13,7 @@
 ## Landings
 - 1: 42f310c / merge 87f9586 — everything above + the snow look + the s≈4428 check.
 - 2: the BEFORE snow + upright pictures (same spots / hours as the AFTER ones).
+- 3: snow reads WHITE + snow caps by up-facing normal (`caps.js`: the roadside + the chunks' shared merged trees / houses, no new draws); bolder fields (gold / brown / dark crop green), wider rows, darker field borders, farms 38–70 m out; the asphalt's speckle softened in the nearest ~15 m (a blurrier mip + a fine grain); clumps + hedges sway (core/gfx.js' wind, `sway` = height); test shot `billboard-speed-noon`.
 
 ## The lap's regions (worth knowing)
 The one world's lap reuses the Story Trip's palettes: fall 0–5000, pool 5000–11300, coast 11300–16000 (beach + ocean on
@@ -20,7 +21,6 @@ the right). Fields + farms only in fall / pool; the coast gets the road furnitur
 
 ## Left / ideas
 - Fields read best from above; from the driving camera they are thin bands — a stronger palette or bigger cells could help.
-- Tree clumps don't sway (they're in a merged vertex-colour mesh without the leaves look).
 - Culverts (guardrail over water) not done — the highway has no water crossings to hang them on.
 - The snow look only shows while atmos has snow cover (weather snow — around Chanukah); `?highwaylook=0` compares.
 - The harness's camera sometimes sits ahead of the car at the `farm` spot (a placement quirk of the test, not the game).
