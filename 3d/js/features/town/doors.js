@@ -14,6 +14,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { doorMatrix, doorBoxes } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
+import { facadeDoorLeaf } from "./facade.js";
 
 export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55, deep: 12, side: 3.6,
     lit: "#5a3d1e", dark: "#17120e", lobby: "#9fb2b8",
@@ -233,6 +234,7 @@ function imaParts(house) {
             const s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
             const pivot = new THREE.Group(); pivot.position.set(bb.min.x, c.y, c.z);
             const leaf = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), hd.material); leaf.position.set(s.x / 2, 0, 0);
+            facadeDoorLeaf(leaf);           // (🏠 ci/facades: its raised panels)
             pivot.add(leaf); hd.add(pivot);
             HM.f = { pivot, leaf, t: 0, target: 0, until: 0, c, out: c.z >= 0 ? 1 : -1, mesh: hd };
         }

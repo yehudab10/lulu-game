@@ -12,6 +12,7 @@
 // setting "intro"). Only for a run started from the title (or the pause menu's Restart) at the
 // start of the road, outside a party, not with opts.quick — tests, checkpoints and parties keep
 // the plain countdown. The old pull-out cutscene state ("worldDepart") is gone.
+import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, wrapAngle } from "../../core/ctx.js";
 import { updateDriving } from "../../core/driving.js";
@@ -130,7 +131,9 @@ function imaSay(text, dur = 3.2) {
 /** The walk-to-the-car hint: gentle and longer the first time ever. */
 function hint() {
     const touch = input.device === "touch";
-    if (D.first) return touch ? `Drag the WALK pad to your car 🚗 · then tap ✋ to hop in` : `Walk to your car 🚗 (${glyph("move") || "left stick"}) · ${glyph("interact")} to hop in`;
+    // (touch: no sentence — a drawn thumb walks the WALK pad, then taps the ✋ button, right on those controls: hud hook
+    //  below, core/coach.js; ci/artpass — the old strip sat across Lulu herself and stayed up while she climbed in)
+    if (D.first) return touch ? "" : `Walk to your car 🚗 (${glyph("move") || "left stick"}) · ${glyph("interact")} to hop in`;
     return touch ? "" : `${glyph("interact")} at the car to hop in 🚗`;
 }
 
@@ -149,7 +152,7 @@ function startAtHome(opts = {}, alt = null) {
     if (L) L.obj.visible = false;
     D.first = !HS.starts;
     HS.starts++; saveSoon();
-    D.live = true; D.t = 0; D.idleT = 0; D.said = 0; D.moved = false; D.left = false; D.pendingLine2 = null; D.fri = false; D.declined = false;
+    D.live = true; D.t = 0; D.idleT = 0; D.said = 0; D.moved = false; D.walkT = 0; D.left = false; D.pendingLine2 = null; D.fri = false; D.declined = false;
     const ima = home.people.ima;
     if (ima) { ima.obj.visible = true; ima.obj.position.copy(home.anchors.door); ima.obj.rotation.y = home.house.rotation.y; }
     const ok = ctx.foot.start("home", {
@@ -222,6 +225,7 @@ function drove() {
     if (D.marker) D.marker.visible = false;
     G.lastS = car.s;
     G.hint = null;
+    coachOff(); G.coaching = false; D.coach = false;
     if (G.music) A.setMusic(G.music);
     if (G.goText) H.banner(`<b>Let's go!</b><small>${G.goText}</small>`, 1800, { key: "countdown" });
     if (!ctx.skipping) A.sfxCloseCall(6);
@@ -239,6 +243,7 @@ function drove() {
 // (back on the title or into another driving state: the home start is over)
 on("state", ({ to }) => {
     if (!D.live) return;
+    if (to !== "footRun") coachOff();
     if (to === "footRun" || to === "playing") return;
     if (to === "title" || ctx.states[to] && ctx.states[to].driving) { D.live = false; if (D.marker) D.marker.visible = false; }
 });
@@ -252,6 +257,8 @@ hook("hud", dt => {
         if (ctx.state === "playing") ima.face(ctx.car.pos.x, ctx.car.pos.z, dt, 3);
     }
     if (!D.live || ctx.state !== "footRun") {
+        if (D.coach) { D.coach = false; coachOff(); }
+        if (ctx.G && ctx.G.coaching) ctx.G.coaching = false;
         if (ctx.state === "playing" && home.group && home.group.visible && nearHome(ctx.car.pos.x, ctx.car.pos.z, 140)) peopleTick(dt, "go");
         return;
     }
@@ -277,7 +284,15 @@ hook("hud", dt => {
     m.visible = !D.left && dist > 2.6;
     if (m.visible) m.position.set(car ? car.x : P.x, 2.3 + Math.sin(ctx.time * 3.2) * 0.18, car ? car.z : P.z), m.rotation.y += dt * 1.6;
     // moved yet? if she just stands there a while, Ima says something (once)
-    if (input.moveX * input.moveX + input.moveY * input.moveY > 0.04) D.moved = true;
+    if (input.moveX * input.moveX + input.moveY * input.moveY > 0.04) { D.moved = true; D.walkT = (D.walkT || 0) + dt; }
+    // 👆 the first start on a touch screen: SHOW the two moves on the controls themselves — a thumb on the WALK pad until
+    //  she's walked a moment, then (at the car) a thumb on the ✋ button — no words (ci/artpass)
+    const coachKind = !(D.first && input.device === "touch" && !D.left) || (ctx.dialogOpen) ? null
+        : dist <= 3.6 ? "tap" : (D.walkT || 0) < 1.6 ? "walk" : null;
+    if (coachKind === "walk") D.coach = coachOn("stickBase", "walk");
+    else if (coachKind === "tap") D.coach = coachOn("tx_foot_hand", "tap");
+    else if (D.coach) { D.coach = false; coachOff(); }
+    ctx.G.coaching = !!D.coach || (D.first && !D.left && input.device === "touch");       // (foot's own tips wait till she's off — one thing to do at a time)
     D.idleT = D.moved ? 0 : D.idleT + dt;
     if (!D.left && D.said < 3 && D.idleT > (D.first ? 6 : 9)) { D.idleT = -99; imaSay(pick(IMA.nudge), 3); }
 });
@@ -290,14 +305,16 @@ const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new
 registerState("worldPullOut", {
     hud: true, touch: true, pausable: true, driving: true,
     enter() { PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true; },
-    exit() { if (PO.hint && ctx.G && ctx.G.hint === PO.hint) ctx.G.hint = null; PO.hint = null; },
+    exit() { if (PO.hint && ctx.G && ctx.G.hint === PO.hint) ctx.G.hint = null; PO.hint = null; if (PO.coach) { PO.coach = false; coachOff("gas"); } },
     update(dt, P) {
         updateDriving(dt, P, true);
         const car = ctx.car, rh = ctx.world.road.at(car.s).h;
         // (sitting still in the driveway: the one thing to do — a first-time player sat at 0 MPH with nothing on screen
         //  until the state gave up after 15 s; ci/sweep-phone)
         const G = ctx.G, still = ctx.stateT > 2 && car.speed < 1;
-        const want = still ? (input.device === "touch" ? "Hold GAS to pull out 🚗" : `Hold ${glyph("gas")} to pull out 🚗`) : null;
+        // (touch: a thumb pressing the GAS pedal itself, no words — core/coach.js; ci/artpass)
+        if (input.device === "touch") { if (still) PO.coach = coachOn("tGas", "gas"); else if (PO.coach) { PO.coach = false; coachOff("gas"); } }
+        const want = still && input.device !== "touch" ? `Hold ${glyph("gas")} to pull out 🚗` : null;
         if (want && !G.hint) { G.hint = want; PO.hint = want; }
         else if (!want && PO.hint && G.hint === PO.hint) { G.hint = null; PO.hint = null; }
         const lined = Math.abs(wrapAngle(car.h - rh)) < 0.7;

@@ -31,3 +31,11 @@ Re-measured, already green on main: `seasons` (decorated Lakewood 111.7k ≤ 115
 - `roomuse` urgent-care "Dress_reception" / pizza "eater in the lens" — TEST, 264ba42: read 8 frames after the shot settles
   (the fades take ~4 frames). Didn't reproduce in 5 local runs; the reasoning is the fade rates.
 - seen, not mine: sweepplaces "midwood-realty ✋ board: dialog doesn't fit — option cut: ✖ Never mind" (dialog layout).
+
+## Round 3 (full suite #3, 09:13)
+- `qa27` Hatzalah corner — GAME a50d5e9: roomdress's 3 m furniture patches (roadrooms.js) read as the room's shell by size
+  (never faded) → marked `fadeOk`. Any other big furniture bake needs the same.
+- `streets` tv-1080 SCORE × 💥 Damage — GAME e3480f6: `H.refit()` on resize + applySettings (the keep-clear pass ran every 0.2 s only).
+- `phoneui` "drives" — TEST 0465ede: the run can start on foot; the setup puts her in the car.
+- `qa9` "camera moved 16.5 m in one frame" (f1829, Lakewood, after leaving the bank in realestate's flow) — NOT reproduced
+  (3/3 green locally). Left open: watch for it in the next full run.

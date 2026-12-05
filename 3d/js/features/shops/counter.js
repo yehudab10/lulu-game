@@ -205,7 +205,7 @@ function head(id) {
     const C = COUNTERS[id], sp = kit.special(C.place, STOCK[C.place].special);
     const gd = sp && kit.goodOf(sp.id, C.names), o = gd && kit.offer(C.place, gd);
     const spl = gd && o && o.special ? `⭐ Today: <b>${gd.icon} ${gd.name} −${sp.pct}%</b>` : gd ? `⭐ Today's special (${gd.icon}) is gone — back tomorrow` : "";
-    return `${kit.punchRow(C.place)}${spl ? ` · ${spl}` : ""} · <small>🕐 ${kit.todayLine(C.place)}</small>`;
+    return `${kit.punchRow(C.place)}${spl ? `<span class="sp-today"> · ${spl}</span>` : ""} · <small>🕐 ${kit.todayLine(C.place)}</small>`;
 }
 export function openCounter(id) {
     const C = COUNTERS[id], f = C && canShop() && C.frame();

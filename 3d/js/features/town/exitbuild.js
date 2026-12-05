@@ -17,6 +17,7 @@ import { Merger, Atlas, lookMaterials } from "./kit.js";
 import { X, TAPER0, RAMP0, GANTRY, PART, HALF, XW, ON0, ON1, ACC1, ARC_R, ON_D0, X_IN, STOP_IN, STOP_OUT,
     rampD, outerD, taperEdge, onD, onHalf, accelEdge, crossRoads } from "./exit.js";
 import { INTERCHANGE, fillLine, TOWNS } from "./towns/index.js";
+import { facadeBake } from "./facade.js";
 
 const PROPS = ["exits_stop", "exits_guide", "exits_welcome", "exits_pylon", "exits_cushion", "exits_railend", "exits_advisory", "exits_canopy"];
 registerModels(Object.fromEntries(PROPS.map(k => [k, k])));
@@ -40,7 +41,7 @@ function mats() {
         gore: new THREE.MeshStandardMaterial(Object.assign({ map: goreTex, roughness: 0.8 }, off(-4))),
         dash: new THREE.MeshStandardMaterial(Object.assign({ map: dashTex, roughness: 0.7, transparent: true, alphaTest: 0.5 }, off(-5))),
         paint: new THREE.MeshStandardMaterial(Object.assign({ map: paintTex(), roughness: 0.7, transparent: true, alphaTest: 0.5 }, off(-6))),
-        look: lookMaterials(),
+        look: lookMaterials({ facade: true }),      // (🏠 ci/facades: the interchange's gas station + houses — facade.js)
     };
     return M;
 }
@@ -307,11 +308,12 @@ const FACES = { stop: [0.68, 0.68], advisory: [1.1, 1.4], tee: [4.2, 1.8], welco
 
 function buildProps(e, chunk, s0, s1) {
     const E = e.s, mg = new Merger(4000), signs = [], A = atlas();
+    mg.facade = facadeBake();
     const inChunk = u => E + u >= s0 && E + u < s1;
     for (const p of propsOf(e)) {
         if (!inChunk(p.u) || !models[p.key]) continue;
         const q = at(E, p.u, p.d, p.yaw, p.cu), m = mtxAt(q), tpl = models[p.key];
-        mg.add(tpl, m, p.tint || null, { at: [0, 0], noShadow: p.key === "house" || p.key === "treeRound" || p.key === "sedan" });
+        mg.add(tpl, m, p.tint || null, { at: [0, 0], fkey: p.key, noShadow: p.key === "house" || p.key === "treeRound" || p.key === "sedan" });
         const fx = Math.sin(q.yaw) * 0.03, fz = Math.cos(q.yaw) * 0.03;
         for (const [fk, an] of [[p.face, "Anchor_sign"], [p.face2, "Anchor_price"]]) {
             if (!fk) continue;

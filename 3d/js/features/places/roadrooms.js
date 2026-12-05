@@ -210,10 +210,8 @@ function build(rt, R) {
     bakeBoxes(rt, shell, true);
     const patches = new Map();
     for (const m of furn) { const k = Math.round(m.position.x / 3) + ":" + Math.round(m.position.z / 3); if (!patches.has(k)) patches.set(k, []); patches.get(k).push(m); }
-    // (each 3 m patch of furniture is ONE mesh — but still furniture to the camera: it fades when it stands between the lens
-    //  and her, as its boxes did. Left to its size, a patch read as the room's shell: in Hatzalah's corner the lens sat
-    //  behind a 3 × 2 × 4 m patch and she was hidden — qa27)
-    for (const list of patches.values()) { const m = bakeBoxes(rt, list, false); if (m) m.userData.fadeOk = true; }
+    // (each 3 m patch of furniture is ONE mesh — still furniture to the camera: bakeBoxes marks it fadeable)
+    for (const list of patches.values()) bakeBoxes(rt, list, false);
     for (const h of R.hots) {
         const next = pool(h.lines);
         rt.hot({ id: h.id, x: h.x, z: h.z, who: h.who, r: 1.4, label: h.label,

@@ -15,10 +15,18 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-05 ──
+    { id: "show-the-move", date: "2026-12-05", kind: "small", emoji: "👆", title: "Less reading, more driving",
+        text: "Hints show a thumb on the button instead of a sentence, and the line up top just says what's next: Milk · 1.2 mi." },
+    { id: "shiny-coins", date: "2026-12-05", kind: "small", emoji: "🪙", title: "Coins worth grabbing",
+        text: "Coins on the road and in town spin with a star on each side and a little glint. Grab one and it pops!" },
+    { id: "ima-house-dressed", date: "2026-12-05", kind: "small", emoji: "🏠", title: "Home, a little too full",
+        text: "Ima's kitchen has cabinets, a busy fridge and a pot on the boil. The living room got family photos, drapes and the good dishes." },
+    { id: "ui-sounds", date: "2026-12-05", kind: "small", emoji: "🔔", title: "Menus that sound nice",
+        text: "Menus, the phone, chats and coins got soft little sounds that fit the music. Coins count up with a cha-ching!" },
     { id: "highway-fields", date: "2026-12-05", kind: "small", emoji: "🌾", title: "Farms along the highway",
         text: "The highway runs past fields, barns, silos and hedgerows now, with silly billboards, worn asphalt and a rumble strip." },
     { id: "town-facades", date: "2026-12-05", kind: "small", emoji: "🧱", title: "Bricks, shingles and curtains",
-        text: "Houses got siding, brick and shingled roofs. Windows have frames and curtains, and shop windows show what's for sale." },
+        text: "Houses (Lulu's too) got siding, brick and shingled roofs. Windows have frames and curtains, and shop windows show what's for sale." },
     { id: "phone-looks", date: "2026-12-05", kind: "small", emoji: "📱", title: "A phone that feels like a phone",
         text: "Lulu's phone has a sunset wallpaper, apps that pop open, and real faces for Ima, Bubbe and Avigail. Contacts are big tiles now." },
     { id: "kerb-shapes", date: "2026-12-05", kind: "small", emoji: "🚙", title: "Sedans, SUVs and a woodie",

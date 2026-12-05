@@ -102,6 +102,20 @@ export function build(rt, B) {
         const x = bx0 + c * 0.5, y = h / 2 + r * h, z = bz0 + (r % 2 ? 0.04 : 0);
         K.box(w, h - 0.02, 0.44, i % 2 ? "#C8A26E" : "#B98F5A", x, y, z);
         K.box(w + 0.01, 0.04, 0.1, "#E8D3A8", x, y + h / 2 - 0.03, z);           // tape
+        // (ci/homedress) a hand-hole, her marker on the front, FRAGILE on every other one
+        const fz = z + 0.222;
+        K.box(0.13, 0.035, 0.01, "#4E3620", x, y + 0.07, fz);
+        K.box(0.2, 0.018, 0.008, "#263238", x - 0.04, y - 0.04, fz); K.box(0.13, 0.018, 0.008, "#263238", x - 0.075, y - 0.08, fz);
+        if (i % 2 === 0) K.box(0.3, 0.045, 0.008, "#D32F2F", x + 0.02, y - 0.12, fz + 0.001);
+        K.box(0.02, h - 0.06, 0.1, "#E8D3A8", x, y - 0.02, fz - 0.04);           // tape down the front
+    }
+    if (shown) {
+        // the top box is open: its flaps up; a tape roll + a marker on the pile
+        const top = shown - 1, c = top % 3, r = Math.floor(top / 3), x = bx0 + c * 0.5, y = 0.36 * (r + 1), z = bz0 + (r % 2 ? 0.04 : 0);
+        K.box(0.44, 0.01, 0.16, "#C8A26E", x, y + 0.05, z - 0.27, { rx: -0.9 });
+        K.box(0.44, 0.01, 0.16, "#B98F5A", x, y + 0.05, z + 0.27, { rx: 0.9 });
+        K.cyl(0.06, 0.06, 0.05, "#D7B98A", x - 0.12, y + 0.025, z, {});
+        K.box(0.13, 0.02, 0.02, "#212121", x + 0.1, y + 0.012, z + 0.05, { ry: 0.4 });
     }
     if (shown) {
         col("boxes", bx0 - 0.3, bx0 + 1.3, bz0 - 0.3, bz0 + 0.3);
@@ -111,10 +125,11 @@ export function build(rt, B) {
     }
     // ── 1 · the realtor's flyer on the fridge (the fridge's front: KCX + 2.5, z ≈ bz + 0.8) ──
     if (vis("flyer")) M.props.push(sign(rt, ["🏡 MIDWOOD HOMES", "YOUR FUTURE", "STARTS HERE!"], { w: 0.34, h: 0.44, bg: "#E1F5FE", fg: "#01579B", font: 54 }, KCX + 2.38, 1.5, bz + 0.79));
-    // ── 2 · a framed photo of the neighbours' daughter's lovely apartment (the kitchen wall) ──
+    // ── 2 · a framed photo of the neighbours' daughter's lovely apartment (the kitchen's end wall, by the table) ──
     if (vis("photo")) {
-        K.box(0.74, 0.56, 0.04, "#8D6E63", KCX - 0.35, 1.9, bz + 0.03);
-        M.props.push(sign(rt, ["🏢✨", "THE GOLDBERGS'", "DAUGHTER'S PLACE"], { w: 0.64, h: 0.46, bg: "#FFFDE7", fg: "#4E342E", font: 46 }, KCX - 0.35, 1.9, bz + 0.06));
+        const ex = KCX - B.W / 2 + 0.07;
+        K.box(0.04, 0.56, 0.74, "#8D6E63", ex + 0.02, 1.62, 1.95);
+        M.props.push(sign(rt, ["🏢✨", "THE GOLDBERGS'", "DAUGHTER'S PLACE"], { w: 0.64, h: 0.46, bg: "#FFFDE7", fg: "#4E342E", font: 46 }, ex + 0.05, 1.62, 1.95, Math.PI / 2));
     }
     // ── 3 · the realtor's card on her pillow + the paper on the kitchen table, listings circled ──
     if (vis("circled")) {
@@ -130,7 +145,7 @@ export function build(rt, B) {
         col("bike", x - 0.6, x + 0.6, z - 0.3, z + 0.3);
     }
     if (vis("bike")) {
-        const x = RCX + 0.95, z = -2.45;
+        const x = RCX + 1.5, z = -2.45;          // (beside her desk, ci/homedress)
         K.box(0.8, 0.72, 0.5, "#A1887F", x, 0.36, z); K.box(0.42, 0.22, 0.2, "#ECEFF1", x, 0.83, z); K.box(0.1, 0.3, 0.2, "#ECEFF1", x + 0.16, 0.98, z);
         col("sewing", x - 0.45, x + 0.45, -2.8, z + 0.28);
         for (const [dx, c] of [[-0.3, "#F48FB1"], [0, "#CE93D8"], [0.3, "#FFF59D"]]) K.ball(0.11, c, RCX + 2.4 + dx, 1.17, -2.57);

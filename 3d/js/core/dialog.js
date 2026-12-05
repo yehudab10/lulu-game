@@ -8,7 +8,8 @@
 // arrows) and touch (tap). While a line is open the game loop routes input
 // here, so pressing A doesn't also floor the gas.
 import { ctx, css, on, hook } from "./ctx.js";
-import { sfxMove, sfxSelect } from "../audio.js";
+import { sfxMove, sfxSelect, duckDialog } from "../audio.js";
+import { ui } from "./uisfx.js";
 import { stage, mannerClass } from "./showit.js";
 import { icon, emojiIcon } from "./icons.js";
 import { portrait } from "./portrait.js";
@@ -279,6 +280,7 @@ function open(name, text, opts = {}) {
     el.classList.add("open");
     DLG.n++; DLG.open = true; DLG.name = name || ""; DLG.opts = opts; DLG.has = false;
     ctx.dialogOpen = true;
+    duckDialog(true);                                // (ci/uisound: the music dips a little under the line)
     document.body.classList.add("dialog-open");      // bottom-of-screen HUD bits step aside
     // the touch controls fade out under the box — except behind the wheel (the stick + pedals still steer while she reads)
     let driving = false;
@@ -308,6 +310,7 @@ function close() {
     el.classList.remove("open");
     DLG.open = false;
     ctx.dialogOpen = false;
+    duckDialog(false);
     document.body.classList.remove("dialog-open", "dialog-calm");
     cur = null;
 }
@@ -482,6 +485,7 @@ function finishTyping() {
     if (cur.sing) mannerClass($text, { manner: "sing" });        // (the little drawn notes, once the line is all there)
     if (cur.options) {
         [...$opts.children].forEach(b => { b.style.visibility = "visible"; });
+        ui("toast");                                 // (the choices arriving)
         capOpts();
         setFocus(cur.focus, false);
     }
@@ -500,7 +504,7 @@ function advance() {
     if (!cur) return;
     if (cur.typing) { finishTyping(); return; }
     if (cur.options) { pickOption(cur.focus); return; }
-    sfxSelect();
+    ui("next");
     const r = cur.resolve, keep = cur.keep;
     if (!keep) close(); else cur = null;
     r(0);

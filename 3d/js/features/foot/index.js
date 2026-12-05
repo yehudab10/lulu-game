@@ -18,6 +18,7 @@
 //
 // Provides ctx.foot { start(reason, opts), active, level, addSpot(spot), meetAvigail(outcome) }.
 // Emits foot:start {reason, level} / foot:end {why, reason, coins}, stat footDist / weddings.
+import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d } from "../../core/save.js";
@@ -1146,7 +1147,8 @@ function updateIntro(dt) {
     if (!F.titleShown && prog > 0.2 && F.reason !== "droveOff" && F.reason !== "knockout") {
         F.titleShown = true;
         // (a hint: once she's seen it, it isn't repeated every time she steps out — ci/calmfoot. A wreck still says so.)
-        if (!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
+        // (ci/artpass: only when she has NO car to get back into — "borrow a car" with her own pink car beside her read wrong)
+        if ((!save3d.footTitleSeen || !CHOSE_FOOT.includes(F.reason)) && !(F.car && F.car.drivable)) { save3d.footTitleSeen = true; saveSoon(); H.banner(`🚶‍♀️ <b>LULU ON FOOT</b><small>borrow a car to get back on the road</small>`, 2600); }
     }
     if (!F.introSaid && prog > 0.32) { F.introSaid = true; bubble(o, F.introLine, 3.2); }
     // (she's hers again as soon as she's on her feet — the banner and her line carry on while she walks)
@@ -2071,13 +2073,14 @@ function doorAhead() {
 function coachDid(k) { const n = S.coach[k] || 0; if (n < 99) { S.coach[k] = n + 1; saveSoon(); } }
 function coachHint() {
     // (a walk hint is up — the first start's "drag the WALK pad to your car": ONE thing to do at a time; ci/sweep-phone)
-    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint)) return "";
+    if (F.t < 1.2 || F.chase || ctx.dialogOpen || (F.hintT > 0 && ctx.G && ctx.G.hint) || (ctx.G && ctx.G.coaching)) return "";
     const c = S.coach, young = F.t < 45;
     if (F.camFree && ctx.cam && ctx.cam.free && ctx.cam.free.looks > (F.looks0 || 0) && !F.lookedThisWalk) { F.lookedThisWalk = true; coachDid("look"); }
-    if ((c.jump || 0) < 3 && young) return input.device === "touch" ? "⤴ tap JUMP · hold it = higher" : `${glyph("jump")} JUMP · hold = higher`;
+    // (touch: a thumb taps the JUMP button itself — core/coach.js; ci/artpass)
+    if ((c.jump || 0) < 3 && young) { if (input.device === "touch") { F.coachBtn = "tJump"; return ""; } return `${glyph("jump")} JUMP · hold = higher`; }
     if (F.near && (c.perch || 0) < 3) return `${glyph("jump")} hop up on the ${F.near}!`;
     if ((c.look || 0) < 2 && young) return input.device === "touch" ? "👆 drag the picture to look around" : `${glyph("freeLook")} look around — it stays put`;
-    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`;
+    if (ctx.moves && ctx.moves.on && (c.roll || 0) < 2 && young) { if (input.device === "touch") { F.coachBtn = "tRoll"; return ""; } return `${glyph("footMove")} ROLL · while running: SLIDE · at a car: VAULT`; }
     return "";
 }
 /** Something low and standable close in front of her (for the coach). */
@@ -2107,7 +2110,10 @@ function interact(P, dt = 1 / 60) {
     // (a door she's walking at, a step or two short of its ✋: its name, not a generic hint — the yeshiva's steps said
     //  "💃 dance for the crowd" 4 m out; ci/doors. The coach + dance only on an empty line with no door ahead.)
     const ahead = pr ? null : doorAhead();
+    F.coachBtn = null;
     const coach = pr || ahead ? "" : coachHint();
+    if (F.coachBtn && input.device === "touch") F.coached = coachOn(F.coachBtn, "tap");
+    else if (F.coached) { F.coached = false; coachOff("tap"); }
     H.prompt(pr ? `${glyph("interact")} ${pr.label}` : ahead ? `👣 ${ahead}` : coach || (F.t > 4 && F.t < 16 && !homeQuiet() && crowdNear() ? `${glyph("interact")} 💃 dance for the crowd` : ""));
     if (handBtn) {
         // (refreshed whenever what's in reach CHANGES — from her car straight to a door it kept saying "OWN")
@@ -2513,14 +2519,18 @@ function goalChip() {
 function hud() {
     goalChip();
     if (F.reason === "home" && homeQuiet()) { if (chipEl) { chipEl.remove(); chipEl = null; } return; }    // (just stepping out of the house: no "ON FOOT" trip chip)
-    if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
+    // (ci/artpass: a bare "ON FOOT" said what the picture already shows — in every town shot, stacked over the scene. The
+    //  chip shows only when it carries something: a story trip's progress, coins picked up on foot, sore feet)
+    const carries = (ctx.G.mode === "story" && ctx.trip) || F.coins || B.chip(F);
+    if (!carries) { if (chipEl) { chipEl.remove(); chipEl = null; chipText = ""; } }
+    else if (!chipEl) { chipEl = document.createElement("div"); chipEl.className = "foot-chip"; H.hudSlot("left").appendChild(chipEl); chipText = ""; }
     const f = frac(F), best = Math.max(shared.get().footRunHigh || 0, F.maxFrac);
     const label = ctx.G.mode === "story" && ctx.trip ? "trip" : "🏡";
     // (the "🏡 %" was the old walk-to-Bubbe's run's progress: in the open world it read "🏡 100% · best 100%" in every town
     //  and room and meant nothing to a player — only a story trip, where it's the trip's progress, shows it; ci/sweep-phone)
     const prog = label === "trip" ? ` <small>· trip ${Math.round(f * 100)}% · best ${Math.round(best * 100)}%</small>` : "";
     const t = `🚶‍♀️ ON FOOT${prog}${F.coins ? ` <small>· 💰+${F.coins}</small>` : ""}${B.chip(F)}`;
-    if (t !== chipText) { chipText = t; chipEl.innerHTML = t; }
+    if (chipEl && t !== chipText) { chipText = t; chipEl.innerHTML = t; }
     const ch = F.chase;
     if (ch && !ch.giveUp) {
         if (!chaseEl) { chaseEl = document.createElement("div"); chaseEl.className = "foot-chase"; H.hudSlot("center").appendChild(chaseEl); H.objective(chaseEl, { prio: H.OBJ.chase, id: "footchase" }); }

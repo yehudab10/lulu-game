@@ -25,6 +25,7 @@ import { say, choose, isOpen as dialogIsOpen, closeDialog } from "../../core/dia
 import { talkRoom } from "../../core/talkcam.js";
 import { input, glyph, addTouchButton } from "../../input.js";
 import * as A from "../../audio.js";
+import { ui } from "../../core/uisfx.js";
 import { roomMusic } from "../../score.js";
 import * as H from "../../hud.js";
 import { icon, emojiIcon } from "../../core/icons.js";
@@ -213,12 +214,14 @@ registerState("interior", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() {
         document.body.classList.add("lulu-interior");
+        if (!ctx.skipping) ui("doorIn");
         prevStick2d = !!input.stick2d;
         input.stick2d = true;
         H.padHint("");
     },
     exit() {
         document.body.classList.remove("lulu-interior");
+        if (!ctx.skipping) ui("doorOut");
         input.stick2d = prevStick2d;
         H.prompt("");
         if (cur) { const r = cur; cur = null; r.dispose(); fadeAway(); }
@@ -430,6 +433,7 @@ export class Room {
         });
         this.particles = new Particles(set);
         this.bubbles = new Bubbles(set);
+        this.bubbles.heads = () => { const o = this.people ? this.people.map(q => q.p && q.p.obj) : []; if (this.lulu) o.push(this.lulu.obj); return o; };    // (ci/artpass: bubbles keep off other heads)
         this.bounds = def.bounds || { x0: -7, x1: 7, z0: -4.5, z1: 4.5 };
 
         // Lulu

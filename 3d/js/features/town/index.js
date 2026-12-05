@@ -55,6 +55,8 @@ import { shared as sharedTown, seeded as sharedSeeded } from "./shared.js";
 import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } from "./towns/index.js";
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
+import { coinPose } from "../../core/coin.js";
+const _cpose = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -707,8 +709,9 @@ function tick(dt) {
     // coins
     const t = ctx.time;
     T.coins.forEach((c, i) => {
-        _q.setFromAxisAngle(UP, t * 3 + i * 0.7);
-        _m.compose(_p.set(c.x, 1.05 + Math.sin(t * 4 + i) * 0.12, c.z), _q, _s.setScalar(c.taken ? 0 : c.value > 1 ? 1.25 : 1));
+        const P = coinPose(c, t, c.value > 1 ? 1.25 : 1, i * 1.7, _cpose);
+        _q.setFromAxisAngle(UP, P.yaw);
+        _m.compose(_p.set(c.x, P.y, c.z), _q, _s.setScalar(P.k));
         T.coinMesh.setMatrixAt(i, _m);
     });
     T.coinMesh.instanceMatrix.needsUpdate = true;
