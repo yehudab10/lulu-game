@@ -52,8 +52,10 @@ function drawn(o) {
     while (o.parent) o = o.parent;
     return o === ctx.scene || (!!ctx.view && o === ctx.view.scene);
 }
-/** Forget the people of a scene that's gone (and anyone long out of every scene) — before the cap is read. */
-function prune() { for (const p of NPC.live) if (inDeadScene(p.obj)) drop(p); }
+// Forget the people of a scene that's gone — before the cap is read
+//  (…and anyone already shown who's out of every drawn scene right now: a town's people spawn the frame the last town's
+//  were put away — they'd find the budget still full of them and fall back to per-part people for good)
+function prune() { for (const p of NPC.live) if (inDeadScene(p.obj) || (p.shown && !drawn(p.obj))) drop(p); }
 const BAKES = new WeakMap();          // template → Map(colours key → bake)
 
 const HEAD = `attribute vec3 sp; attribute vec4 pv; uniform mat4 uM[5]; uniform vec4 uB;
