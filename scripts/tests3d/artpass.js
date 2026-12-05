@@ -116,6 +116,14 @@ module.exports = {
         const op = +getComputedStyle(b.parentElement).opacity; const ox = Math.min(r.right, q.right) - Math.max(r.left, q.left), oy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); return { hit: op > 0.1 && ox > 2 && oy > 2, op }; })()`);
       t.check(`her docked line keeps off a title banner (${JSON.stringify(ov)})`, !!ov && !ov.hit);
     }
+    // ── 2c. a plain line in the dialogue box: no empty band under it (the advance glyph sits in the corner) ──
+    await t.L(`import("./js/core/dialog.js").then(m => { m.say("Bubbe Chaya", "Are you collecting? For WHAT? …I gave at the shul.", { emoji: "👵" }); return 1; })`);
+    await t.until(`!!document.querySelector("#dialog.open .text")`, "a line in the box", 10000);
+    await t.frames(12);
+    const band = await t.L(`(() => { const b = document.querySelector("#dialog .box"), x = document.querySelector("#dialog .text"), w = document.querySelector("#dialog .who"); const B = b.getBoundingClientRect(), X = x.getBoundingClientRect(), W = w.getBoundingClientRect(); return { gap: Math.round(B.bottom - Math.max(X.bottom, W.bottom)) }; })()`);
+    t.check(`a two-line line leaves no empty band under it (${band.gap} px below the words / the face)`, band.gap <= 22);
+    await shot("dialog-line");
+    await t.L(`(() => { const b = [...document.querySelectorAll("#dialog button")].pop(); if (b) b.click(); return 0; })()`); await t.tap(0); await t.frames(10);
     // ── 3. prompts: one or two words ──
     const P = await t.L(`import("./js/hud.js").then(H => [H.promptWords("🥸 DUCK IN — change your look"), H.promptWords("🔒 CLOSED — back soon"), H.promptWords("🅿️ Parking Challenge — 🔒 1,000 💰"), H.promptWords("💬 TALK")])`);
     t.check(`a plain-words tail is hidden (${P[0]})`, /^🥸 DUCK IN<span class="ic-vh"> — change your look<\/span>$/.test(P[0]) && /CLOSED<span class="ic-vh">/.test(P[1]));
