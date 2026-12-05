@@ -9,6 +9,7 @@
 //                        when the sky changes) gives car paint a glossy clear-coat sheen and the
 //                        road a mirror-ish shine when it's wet.
 //   🌗 exposure          the tone-mapping exposure lifts a touch at night (ACES keeps the colours).
+//   🌙 night light       core/nightlight.js: the night's soft key from over the camera's shoulder + Lulu's floor.
 //   🌟 bloom             HIGH: core/post.js (app.js renders through it).
 //
 // gfxFrame(dt, camera) runs once a frame before the driving scene renders (app.js).
@@ -17,6 +18,7 @@ import { ctx } from "./ctx.js";
 import { gfx } from "./quality.js";
 import { lookHooks, leafMaterials } from "../merge.js";
 import { worldMaterials, canvasTex } from "../world.js";
+import { nightlightFrame } from "./nightlight.js";
 
 // ── 🌳 wind sway ─────────────────────────────────────────────────────────
 const WIND = { uTime: { value: 0 }, uSway: { value: 1 }, uWind: { value: new THREE.Vector2(1, 0.4) } };
@@ -186,6 +188,7 @@ export function gfxFrame(dt, camera) {
     WIND.uSway.value = T.sway ? 1 + storm * 1.2 : 0;
     try { updateBlobs(camera); } catch (e) { console.error("[gfx blobs]", e); }
     try { updateEnv(dt); } catch (e) { console.error("[gfx env]", e); }
+    try { nightlightFrame(dt, camera); } catch (e) { console.error("[gfx night]", e); }
     // exposure: a touch brighter at night (the palette is dark blue; phones are viewed in daylight too)
     const night = ctx.atmos ? ctx.atmos.night || 0 : 0;
     ctx.renderer.toneMappingExposure = 1.05 + 0.13 * night;

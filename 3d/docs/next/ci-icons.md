@@ -1,10 +1,12 @@
 # ci/icons — a real game's icon set + the core interface redrawn with it
 
 ## Left
-1. HUD: hearts / coins / score / on-foot chip / 📱 button / wanted / fuel / objective line / ✋ prompt / hints → drawn icons
-2. Phone: home-screen app tiles, header, list rows
-3. Title, pause, settings rows, What's-new card, toasts / chips
-4. Polish: counting numbers, press squash, heart break, safe areas; pictures in 3d/docs/qa/icons-*-2026-12-05.png
+1. Landing 2 LANDED (HUD + phone + menus + on-dark + dialogue portraits). CI: the coordinator's 5 groups + a re-run, green
+   but qaweekend's "no coins out of honking…" (a random highway mash between its two wallet reads can hit a road coin —
+   the test's own, not icons; reported).
+2. Emoji with no drawing yet (features' own text): 🧦 🦆 🪟 💇 🏊 🚜 🪧 💅 … (`MISSES` in core/icons.js lists what's
+   on screen; add a drawing + an EMOJI line).
+3. Not mine, seen: the title's Chanukah chip (seasons) is pale-yellow text on a light chip — low contrast.
 
 ## Plan (≤ 15 lines)
 - `3d/js/core/icons.js`: ~100 inline SVG icons (24-grid, ink outline, flat colours, one highlight), `icon()` / `iconEl()` /
@@ -16,3 +18,9 @@
 
 ## Decisions (the owner can't be asked before Saturday night)
 - Inline SVG strings (no `<use>` sprite): the most robust on iOS / PS5 browsers; cached per name, DOM only touched on change.
+- One watcher per root (`watchIcons`): #hud, #touch, and #screenCard only while it's one of ours (lphone, title-card,
+  pause-card, settings-card, controls-card, wn-card). Features' own cards (casino, hotel, shops, dealers, law scenes…) are
+  left alone: they adopt the set themselves. Never inside a character's line (`.jtext`, `.lp-bub`, bubbles, data-voice).
+- Characters' text cards (`.jtext`) and the phone's chat bubbles keep their emoji (golden rule 10's voice).
+- Every `<span class="coin">` in the game becomes the drawn coin through one CSS rule (hud.js).
+- Coins count (0.42 s) + bump only when the HUD is up and the change is ≤ 5,000; otherwise the number just shows.
