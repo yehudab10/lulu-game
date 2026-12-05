@@ -304,6 +304,27 @@ went), roadevents' zones slide past interchanges and rest areas, and `exits.js` 
   A chunk wholly beyond the fog (× `world.drawScale`, the tier's draw distance) isn't drawn (`noCull` if it holds a
   `fog: false` material).
 
+* **🛣️ The highway's look** (`features/highwaylook/`, ci/highwaylook 2026-12-05): the lap road as a designed world, cheap by
+  construction. (1) GROUND (`ground.js`): chained into the world ground's shader (after world.js' patches, journey's sand blend +
+  atmos' weather, at `color_fragment`): a mown verge in stripes along the shoulder, then a patchwork of fields (hashed cells of a
+  turned, warped grid: pasture, crop rows, wheat, ploughed, lush, a wildflower meadow; grassy margins) and a darker band under the
+  roadside's tree lines — read from ONE 512 px mask (2 m a pixel) drawn on a canvas round the camera and redrawn every ~150 m:
+  R = a coarse distance to the centre line (13 added strokes), G = no fields (near the road + every `world.reserved` place),
+  B = shade. Rows / dots / stripes fade where smaller than a pixel (`fwidth`): no shimmer. Fields only in the lap's green regions
+  (journey palette keys fall / pool), faded by the sand blend; off inside a town. (2) ROAD (`road.js`): the shared asphalt material's
+  shader adds older / newer sections, tyre tracks, a repaired patch now and then, tar snakes, tired paint (from its uv: d across, s
+  along); each highway chunk's shoulder mesh gets `hwShoulder` (a clone following the shared colour — wet / snow) with an `hwUv`
+  (u = 0 at the asphalt on both sides): a lighter paved shoulder, a rumble strip, a gravel fringe. (3) ROADSIDE (`props.js`, a
+  `chunk:build` listener): tree clumps, hedgerows, farm fences, far tree lines (the middle distance, 115–230 m out), a barn + silo
+  / water tower, billboards with DRAWN parody ads (one canvas atlas, `data.js` › `ADS`), reflector posts every 50 m, quarter-mile
+  markers, a guardrail on a tight bend's outside — vertex-coloured, flat-shaded, ALL merged into ONE mesh per chunk (+1 draw a
+  chunk on MEDIUM / HIGH, ≤ ~5 on screen; LOW none). Seeded by the lap metre with its OWN stream (never the chunk's `rnd`); nothing
+  on a lane / paved apron (`pavedAt`), a reserved place (`world.isReserved`: exits, rest areas, JFK, dealers, the towns'
+  interchanges, her house), near a chunk's houses / signs / poles, nor far out on the right of a town's exit (`ctx.town.exits`).
+  Solid pieces get `tree` colliders. Away from the green regions (coast, dusk, desert, strip) only the road furniture + billboards.
+  Every number in `features/highwaylook/data.js`. `?highwaylook=0` = off. Test `highwaylook` (HWL_SHOTS=before|after,
+  HWL_TIER, HWL_UPRIGHT: pictures `3d/docs/qa/highwaylook-*`).
+
 ## Graphics & performance (`js/core/quality.js`, `gfx.js`, `post.js`, `js/lod.js`)
 * **Tiers** — ⚙️ Settings → 🖼️ Graphics cycles AUTO / HIGH / MEDIUM / LOW (`save3d.settings.quality`); `ctx.gfx`
   = `{ setting, tier, T, pixelRatio, info() }`. Read `ctx.gfx.tier` (or atmos' `quality()`), never the raw setting.
@@ -916,6 +937,12 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 `const set = makeSet({ light: "day"|"indoor"|"night"|"dusk", sky, fog, ground })` → `{scene, camera, add, own, show, hide, dispose}`.
 `makeRoom(set, {w, d, h, floor, walls})`, `textPlane(lines, {w, h, bg, fg})`. In your state:
 `enter → set.show()`, `exit → set.hide()` (or dispose), update the set camera yourself.
+**`dispose()` really lets go** (ci/roomperf): it marks the scene (`scene.userData.disposed`) so the skinned people in it
+leave `features/lulu`'s live budget at once (npc.js › `inDeadScene`; their bakes are freed past the 16 most recent), and frees
+each skinned mesh's bone texture + each light's shadow map. Before, a few rooms in one session filled the 40-person budget and
+every later room drew its people part by part (~2× the draw calls). One-by-one people are one draw each on EVERY level now —
+LOW too (LOW had per-part people, so LOW rooms cost more than MEDIUM). Test `roomperf`: the 5th visit = the 1st (± 3 draws),
+nothing piles up, LOW ≤ MEDIUM.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
 **🏛️ Set dressing for a walk-in room** (`features/interiors/dress.js`, ci/roomdress): `const D = dresser(rt)` → `D.cluster(name,
@@ -929,7 +956,9 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 `<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
-(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`). `D.clock(x, y, z, ry)` = the room's ONE wall clock
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`), the beach (`interiors/beach-set.js`), the clothing shops
+(`clothes/shop-set.js`), the realtor's office (`realestate/office-set.js`). Test `roomdress` with `ROOMDRESS_SURVEY=1` = one
+picture of every room the engine can open. `D.clock(x, y, z, ry)` = the room's ONE wall clock
 (features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
 `bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
 pictures at `ROOMDRESS_QA=before|after`).
@@ -1111,6 +1140,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 
 | feature | in a party | how / why |
 |---|---|---|
+| highwaylook | **on** (the same for everyone) | Scenery only: the roadside is seeded by the lap metre (its own stream), the ground + road detail are shaders; every player and friend sees the same farms, fields and billboards. 0 messages. |
 | roadevents | **seeded** (Road Trip, 🌍 Free Roam; Race / Dash / Tag: hazards only) | `roadevents/party.js`: big set pieces (🍦 stand, 🍔 drive-thru, ⛽ station + nitro cans) from the road plan, small ones (cones, puddles, potholes, animals, strollers, hitchhikers) from per-chunk sub-slots — the same s on every screen, each screen builds its own copy; rewards personal. Off: anything that drives (ambulance, buses, ice-cream truck, drunk / texting drivers, steamroller, fender benders) or must stop the traffic (toll, train, parade, crossing guards, work zones) — party traffic is a pure function of the clock |
 | cameos | **seeded** + personal scenes | `cameos/party.js`: Avigail on foot, Chez Fabio, Heshy's pool, an uncle, the sasquatch from the road plan, their verge spot from `ctx.party.seeded`; the porch / salon scenes are YOUR states (no pause — friends keep driving); two friends at one cameo each get their own copy. Off: Avigail's coupe (it drives); the crash aftermath (no wrecks in a party) |
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |

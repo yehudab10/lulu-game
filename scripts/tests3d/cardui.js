@@ -35,7 +35,7 @@ module.exports = {
     await t.L(`(window.dispatchEvent(new Event("touchstart")), 0)`);
     // into Midwood, on foot
     await g(`L3.startRun({ mode: "cruise" })`);
-    await t.until(`__lulu3d.state === "playing"`, "drives");
+    await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "starts");
     await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), ctx.G.invT = 1e6, ctx.town.load("midwood"), true)`);
     await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood loads", 90000);
     await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);

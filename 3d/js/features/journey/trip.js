@@ -11,6 +11,7 @@ import { models, cloneWithColors } from "../../models.js";
 import { rumble, glyph } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
+import { icon, emojiIcon } from "../../core/icons.js";
 import * as SFX from "./sfx.js";
 import { STOPS, N_STOPS, EPILOGUE, TASK_GOAL, PULL_IN, legStartS, cycleMult, spawnBiasFor, bumpAvigail } from "./data.js";
 import { isStory, layoutMult, stopAt, curLeg, curStop, legEnd, legProgress, hasHeat, heat } from "./state.js";
@@ -65,6 +66,29 @@ css("journey-trip", `
 body.tv .jarr .top { font-size: 52px; } body.tv .jarr .stopname { font-size: 34px; } body.tv .jarr .pill2 { font-size: 24px; }
 body.tv .hud-chip.jtask { font-size: 22px; padding: 8px 18px; } body.tv #banner .jleg .nx { font-size: 36px; } body.tv #banner .jleg .tk { font-size: 22px; }
 @media (max-width: 600px) { .jarr .top { font-size: 26px; } .jarr .quote { font-size: 16px; } .jarr .stats .stat { min-width: 70px; padding: 6px 8px; } }
+/* ci/cardui2: shown, not written — the car / stop pictures drawn, the reward a coin chip, the stats line + the story beat only
+   on big screens, the greeting at most two lines on a phone, the card eases in; ONE pink button (the rest white) */
+.card.jarr { animation: jarrIn .18s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes jarrIn { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.jstops .ic { width: 44px; height: 44px; }
+.jarr .stopname .ic, .jarr .top .ic { width: 1em; height: 1em; vertical-align: -.14em; }
+.jarr .pill2 { display: inline-flex; align-items: center; gap: 5px; } .jarr .pill2 .ic { width: 1.1em; height: 1.1em; }
+.jarr .pill2.gold { box-shadow: inset 0 -2px 0 rgba(122, 90, 0, .18); }
+.card.jarr .menu .btn.purple { background: #fff; color: var(--ink); }
+@media (max-width: 560px), (max-height: 460px) {
+  .jarr .line, .jarr .beat { display: none; }
+  .jarr .quote { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; padding: 7px 11px; }
+  .jarr .quote small { display: none; }
+}
+@media (max-height: 460px) { .jarr .top { font-size: 26px; } .jarr .stats { margin: 4px 0; } .jstops { margin: 2px 0; } .jstops .ic { width: 34px; height: 34px; }
+  .card.jarr { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 8px 14px 10px; }
+  .jarr .top { font-size: 24px; } .jarr .stopname { font-size: 18px; margin: 2px 0; } .jarr .quote { margin: 5px 0; padding: 5px 10px; -webkit-line-clamp: 1; }
+  .jarr .rw { margin: 4px 0 2px; gap: 6px; } .jarr .pill2.grey { display: none; } .jarr .pill2 { font-size: 14px; padding: 3px 11px; } .jarr .pill2.gold { font-size: 17px; }
+  .btn.jboon { margin-top: 4px; padding: 4px 12px; font-size: 15px; } .btn.jboon small { display: none; }
+  .card.jarr .menu { margin-top: 6px; gap: 6px; } .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 8px 14px; } .card.jarr .menu .btn { padding: 6px 14px; min-height: 42px; font-size: 15px; } }
+.card.jarr .menu .btn#jKeep { white-space: nowrap; flex-wrap: nowrap; }
+@media (max-width: 560px) { .card.jarr .menu .btn#jKeep { font-size: 16px; padding: 11px 10px; } .btn.jboon .em .ic { width: 30px; height: 30px; } }
+@media (prefers-reduced-motion: reduce) { .card.jarr { animation: jarrFade .15s both; } @keyframes jarrFade { from { opacity: 0; } } }
 `);
 
 // ── chapter tasks ─────────────────────────────────────────────────────────
@@ -513,8 +537,10 @@ function arrivalHtml(D) {
     lines.push(`<p class="line">score <b>${Math.floor(G.score).toLocaleString()}</b> · <b>${G.coins}</b> coins · <b>${mi}</b> mi · leg <b>${fmtTime(D.legTime)}</b>${D.fastest ? " 🏆" : ""}
         · arrival bonus <b>+${D.bonus}</b> (${"❤️".repeat(Math.max(0, G.hearts))}${G.tickets ? `, ${G.tickets} ticket${G.tickets > 1 ? "s" : ""} 🙈` : ""})</p>`);
     const b = st.boon;
-    if (D.boon) lines.push(`<button class="btn jboon taken nav" id="jBoon"><span class="em">${b.emoji}</span><span>✓ ${b.label}${D.boon.id === "dice" ? ` — rolled +${D.boon.roll} 💰` : ""}<small>${b.id === "dice" ? "paid out!" : "ready for the next leg"}</small></span></button>`);
-    else lines.push(`<button class="btn jboon nav" id="jBoon"><span class="em">${b.emoji}</span><span>Take ${b.label}!<small>${b.desc}</small></span></button>`);
+    // (ci/cardui2: the boon's picture drawn — the set's icon for its emoji, else a gift; the emoji stays as hidden text)
+    const bem = emojiIcon(b.emoji) ? b.emoji : `${icon("gift")}<span class="ic-vh">${b.emoji}</span>`;
+    if (D.boon) lines.push(`<button class="btn jboon taken nav" id="jBoon"><span class="em">${bem}</span><span>✓ ${b.label}${D.boon.id === "dice" ? ` — rolled +${D.boon.roll} 💰` : ""}<small>${b.id === "dice" ? "paid out!" : "ready for the next leg"}</small></span></button>`);
+    else lines.push(`<button class="btn jboon nav" id="jBoon"><span class="em">${bem}</span><span>Take ${b.label}!<small>${b.desc}</small></span></button>`);
     return `<div class="jarr" style="--acc:${st.accent}">${lines.join("")}</div>`;
 }
 
@@ -546,7 +572,7 @@ function takeBoon() {
 
 function showArrival(keepFocus = false) {
     const D = arr.data;
-    const card = H.showScreen(arrivalHtml(D), arrivalButtons(D), { focus: keepFocus ? "jBoon" : "jKeep", cls: "jarr", onBack: null });
+    const card = H.showScreen(arrivalHtml(D), arrivalButtons(D), { focus: keepFocus ? "jBoon" : "jKeep", cls: "jarr icons", onBack: null });
     const bb = card.querySelector("#jBoon");
     if (bb) bb.addEventListener("click", () => { A.sfxSelect(); takeBoon(); });
 }
@@ -597,7 +623,7 @@ registerState("tripDone", {
         A.setMusic("../lulu.mp3");
         const next = STOPS[(s2.storyStop || 0) % N_STOPS];
         H.showScreen(`<div class="jarr" style="--acc:#FFE082"><div class="top fin">🏁 TRIP COMPLETE!</div>
-            <div class="jstops">${(G.jNames || []).join(" ") || "🚗"}</div>
+            <div class="jstops">${(G.jNames || []).join(" ") || `${icon("car")}<span class="ic-vh">🚗</span>`}</div>
             <p><b>${G.jStops || 0}</b> stop${G.jStops === 1 ? "" : "s"} this trip · ✈️ furthest trip: <b>${s2.tripBest || 0}</b></p>
             ${statsHtml()}
             <div class="quote">"Lulu, mamele — you call that a road trip? I call it a MITZVAH. Call me when you get home!" <small>— Bubbe 📞</small></div></div>`,
@@ -605,7 +631,7 @@ registerState("tripDone", {
                 { label: `🚗 Next chapter: ${next.icon} ${next.nice} ${glyph("confirm")}`, action: () => { H.hideScreen(); nextChapter(); } },
                 { label: "🗺️ Story map", cls: "alt", action: () => { H.hideScreen(); if (ctx.journey.openMap) ctx.journey.openMap({ from: "trip" }); } },
                 { id: "jHome", label: "🏠 Head home", cls: "purple", action: () => { H.hideScreen(); headHome(); } },
-            ], { onBack: () => { H.hideScreen(); headHome(); }, cls: "jarr" });
+            ], { onBack: () => { H.hideScreen(); headHome(); }, cls: "jarr icons" });
     },
     exit() { H.hideScreen(); },
     update(dt, P) { H.menuInput(P); },

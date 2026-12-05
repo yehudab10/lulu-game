@@ -324,7 +324,8 @@ const SHOT = { use: [0.8, 1.15, 0.45, 1.55], sit: [0.55, 0.95, 0.2, 1.35], want:
 // a person this close to the lens (m) — or standing on the line from it to her — fades out, as the furniture does
 const PEOPLE_FADE = { lens: 1.15, line: 0.38, to: 0.15, k: 12 };
 // the camera clip also looks from her chest (this far under the rig's pivot) to the lens
-const CHEST_DROP = 0.4, CHEST_NEAR = 1.0;     // (…and pulls in only for an edge this close to the lens)
+const CHEST_DROP = 0.4, CHEST_NEAR = 1.0;
+const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
 export class Room {
     constructor(def, opts) {
@@ -1101,6 +1102,51 @@ export class Room {
         }
         return "";
     }
+    /** The rig's over-the-head lift (pressed against a wall, the lens rises and looks down) can carry the lens up BEHIND a
+     *  wall whose bottom edge is above her pivot — a lintel over an opening: the room clip's ray from the pivot passed under
+     *  it (a Lakewood house, "facing bubbe": the lens 0.09 m behind a 6 × 2.6 m wall at y 1.3…3.9). When the line from her
+     *  chest to the lens hits the room's shell, the lens comes DOWN (toward her head height, quarter by quarter) to the first
+     *  height that's clear, still looking at the same spot (none clear: left as it was). The lift is kept wherever it's
+     *  clear — the low bakery's. */
+    liftClear(cam) {
+        if (!this.root) return;
+        const L = this.lulu.obj.position, P = cam.position, y0 = L.y + 1.45;
+        if (P.y <= y0 + 0.05) return;
+        // → the distance along her chest → (P.x, y, P.z) at which the shell is hit, or 0 = clear
+        const blocked = y => {
+            RV.set(L.x, L.y + 1.0, L.z); RD.set(P.x - RV.x, y - RV.y, P.z - RV.z);
+            const far = RD.length();
+            RAY.set(RV, RD.normalize()); RAY.near = 0.15; RAY.far = Math.max(0.2, far - LIFT_MARGIN);
+            for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
+                if (!h.object.isMesh || !h.object.visible || (this.fadeable(h.object) && !this.wallLike(h.object))) continue;
+                const m = h.object.material, op = Array.isArray(m) ? m[0].opacity : m.opacity;
+                if (op < 0.5) continue;
+                return h.distance;
+            }
+            return 0;
+        };
+        const hit0 = blocked(P.y);
+        if (!hit0) return;
+        cam.getWorldDirection(RD2);
+        const dd = Math.max(0.5, Math.hypot(P.x - L.x, P.z - L.z, P.y - y0));
+        const lx = P.x + RD2.x * dd, ly = P.y + RD2.y * dd, lz = P.z + RD2.z * dd;
+        const top = P.y;
+        for (let k = 1; k <= 4; k++) {
+            const y = top - (top - y0) * k / 4;
+            if (blocked(y)) continue;
+            P.y = y;
+            cam.lookAt(lx, ly, lz);
+            this.liftCut = (this.liftCut | 0) + 1;
+            return;
+        }
+        // (no height is clear — the lens is past the wall's plane, under a lintel: it comes IN along that line, to her side
+        //  of the wall by LIFT_IN)
+        RV.set(L.x, L.y + 1.0, L.z); RD.set(P.x - RV.x, P.y - RV.y, P.z - RV.z);
+        const len = RD.length(), k = Math.max(0.25, hit0 - LIFT_IN) / len;
+        P.set(RV.x + RD.x * k, RV.y + RD.y * k, RV.z + RD.z * k);
+        cam.lookAt(lx, ly, lz);
+        this.liftCut = (this.liftCut | 0) + 1;
+    }
     orbitCamera(dt, snap) {
         const cam = this.set.camera, C = this.def.cam || {}, F = ctx.cam.free, L = this.lulu.obj.position;
         if (!this.orbiting) {
@@ -1133,6 +1179,7 @@ export class Room {
         ctx.cam.orbit(shot ? (this.shotObj || (this.shotObj = { position: shot.piv })) : this.lulu.obj, { camera: cam, dist, look: ORBIT.look, y: this.lulu.obj.position.y, fov: this.def.fov || ORBIT.fov, auto,
             up: ROOMCAM.on ? ORBIT.up : 0, maxY: ceilY,
             clip: (tgt, dx, dy, dz, D) => this.camClip(tgt, dx, dy, dz, D) }, snap ? 0 : dt);
+        this.liftClear(cam);
         // 🎥 a conversation: the two-shot on top of the rig's pose (core/talkcam.js) — she's solid in it
         const tw = talkRoom(this, cam, snap ? 0 : dt, snap);
         this.fadeOccluders();
