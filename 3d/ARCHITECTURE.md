@@ -935,7 +935,9 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 `<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
-(`interiors/school-set.js`). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`). The roadside rooms (`places/roadrooms-set.js`). `D.clock(x, y, z, ry)` = the room's ONE wall clock
+(features/alive's animated one, else a painted fallback); `D.hasClock()` = the set models its own.
+`bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
 pictures at `ROOMDRESS_QA=before|after`).
 
 ## Flow: no hard cuts (`js/core/camera.js`, `js/core/transition.js`)
@@ -1432,6 +1434,11 @@ build (≈ 700 tris: smooth normals, cut arches + liners, round wheels, one glas
 in the shader, the wagon's wood) is drawn as ONE InstancedMesh for every shape (`nearcars.js`; the shapes are morph offsets
 `d1–d3` / `n1–n3`, an instance's `ishape` picks one). A bumped / walked-up car is lifted out as `nearCarObject(shape, paint)` —
 the same build. LOW: the far build only. Near cars thin out along the line of sight (`core/seethrough.js`, `all`).
+**HERO cars (ci/worldlook3):** the ≤ 6 nearest within 12 m of the camera (`nearcars.js › HERO`) are a SECOND InstancedMesh
+of the finer build (`nearSoup(s, true)`, ≈ 1250 tris: 16-sided wheels with a rounded tyre shoulder, the 8-point body ring —
+a side that bulges, a two-step shoulder, a crowned hood; +1 draw); a lifted car is the hero build too (not on LOW). Every
+near / hero wheel's hub face is drawn in the shader round the axle (`uWheel`: a tyre band, a bright rim lip, five spokes,
+a cap), so even the 8-sided build's hub reads round; the glass has a pale sky line along each window's top. `?herocars=0`.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
@@ -1530,6 +1537,22 @@ drivers that stopped for her on foot wait a couple of seconds, and one she walks
 (streets only takes a stopped / crawling car); the school bus, the city bus and the sweeper are jackable too. Townsfolk cast no
 shadow, and far town cars / people / geese are hidden. The test (`scripts/tests3d/town.js`) logs
 `PERF busy cruise` vs `PERF town`.
+
+**Facades (ci/facades, `features/town/facade.js`):** the merged walls / roofs / windows are drawn with their surface detail
+in the SHADERS — zero extra triangles and draw calls. `kit.js` (its `Merger.facade` flag, set by the town build; never on
+LOW, never for the airport / the exits) bakes two vertex attributes beside position / normal / colour: `facade` = (class,
+edge, top) on the solid look — the class from the material name + the model key + the tint (`facadeClass`: siding,
+brick, stucco, limestone, roof, concrete, deck, garage; a dark house's windows = class 10, their frame packed in), edge /
+top = metres to the slab's side edge / top (walls) or its eave (roofs), measured once per model part — and `win` = (seed + u,
+v, w, ±h) on the glow look (each window's own frame; h < 0 = a shop window). `lookMaterials({ facade: true })` patches the
+solid + glow materials (`patchLook`) and the town's door leaves (`patchDoor`: raised panels): walls read ONE generated
+256 px RGBA texture (R clapboard · G brick · B shingles · A speckle; repeat-wrapped, mipmapped, 4× anisotropy), mapped by
+the world position on the wall's own plane and multiplied into the vertex colour — so every house keeps its town tint and
+the merge is untouched; corner boards, limestone joints, the foundation band, the eave + ground shadow, window frames /
+mullions / curtains / blinds / the sky in the glass, shop goods are filtered lines (`facLine` / `facBand`: they fade to their
+average far away — no shimmer). `FAC.on` (a shared uniform) is 0 on LOW (`facadeTier`, every frame from index.js) — life's
+dusk panes read it too and cut the frame + mullion out of the pane, so a lit window keeps its cross. `?facade=0` = the old
+flat look. Test `facades` (FACADE_SHOTS=before|after: pictures in `3d/docs/qa/facades-*`).
 **Adding a town** (Midwood is the second): a new `features/town/towns/<id>.js` (+ its lines file) registered in
 `towns/index.js` and given a turn in `townFor()`. Streets are `ns` / `ew` lines (any spacing) or a `diag` one
 (`from: [x, z], to: [x, z]` — Kings Highway); each street can say `lanes: 2`, `park: false`, `boulevard: { mall,

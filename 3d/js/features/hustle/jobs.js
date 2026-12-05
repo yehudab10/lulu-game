@@ -13,6 +13,7 @@ import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { JOBS, RESULT } from "./data.js";
+import { icon } from "../../core/icons.js";
 import { jobHud, esc } from "./ui.js";
 import { beacons } from "./beacon.js";
 import { fmt, pick } from "./util.js";
@@ -150,17 +151,27 @@ function cardHtml(s) {
     const d = JOBS[s.id] || { emoji: "💼", name: "SIDE JOB", color: "#FFC107" };
     const pass = s.result === "pass";
     const rows = (s.rows || []).map(([k, v, cls]) => `<div class="row ${cls || ""}"><span>${k}</span><b>${v}</b></div>`).join("");
-    const total = s.pay > 0 ? `<div class="row tot"><span>TOTAL</span><b>+${s.pay.toLocaleString()} 💰</b></div>` : "";
+    // (ci/cardui2: the pay is a gold coin chip that counts up; the stars are drawn)
+    const total = s.pay > 0 ? `<div class="row tot"><span>TOTAL</span><b class="hs-pay">${icon("coin")}<span class="hs-n" data-n="${s.pay}">+${s.pay.toLocaleString()}</span><span class="ic-vh"> 💰</span></b></div>` : "";
     const q = s.quote ? `<div class="quote">${esc(s.quote[1])}<small>— ${esc(s.quote[0])}</small></div>` : "";
     return `<div class="hs-res ${pass ? "pass" : "fail"}" style="--acc:${d.color}">
         <div class="top">${pass ? RESULT.pass : RESULT.fail}</div>
         <div class="nm">${d.emoji} ${d.name}${s.sub ? ` · ${esc(s.sub)}` : ""}</div>
         ${s.whyText ? `<p class="why">${esc(s.whyText)}</p>` : ""}
-        ${s.stars ? `<div class="stars">${"★".repeat(s.stars)}${"☆".repeat(5 - s.stars)}</div>` : ""}
+        ${s.stars ? `<div class="stars"><span class="ic-vh">${"★".repeat(s.stars)}${"☆".repeat(5 - s.stars)}</span>${Array.from({ length: 5 }, (_, i) => `<i style="animation-delay:${0.12 + i * 0.08}s">${icon(i < s.stars ? "star" : "star-empty")}</i>`).join("")}</div>` : ""}
         ${rows || total ? `<div class="rows">${rows}${total}</div>` : ""}
         ${q}
         ${pass ? `<div class="chz">${RESULT.chutzpah}</div>` : ""}
     </div>`;
+}
+/** The pay counts up from 0 over ~0.45 s (reduced motion: at once). */
+function countUp(n) {
+    if (!n) return;
+    const to = +n.dataset.n || 0, t0 = performance.now();
+    let red = false; try { red = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* none */ }
+    if (red || !to) return;
+    const step = now => { const k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3); if (!n.isConnected) return; n.textContent = "+" + Math.round(to * e).toLocaleString(); if (k < 1) requestAnimationFrame(step); else n.parentElement.classList.add("bump"); };
+    n.textContent = "+0"; requestAnimationFrame(step);
 }
 const _from = new THREE.Vector3(), _look = new THREE.Vector3();
 let card = { t: 0, sum: null };
@@ -175,7 +186,8 @@ registerState("hustleResult", {
         const d = JOBS[sum.id] || {};
         const btns = [{ label: `▶ Keep driving ${glyph("confirm")}`, id: "hsKeep", action: keep }];
         if (again) btns.push({ label: sum.result === "pass" ? `${d.emoji} Another one` : "↺ Try again", id: "hsAgain", cls: "alt", action: () => { J.again = sum.id; keep(); } });
-        H.showScreen(cardHtml(sum), btns, { onBack: keep, cls: "hs-card" });
+        const el = H.showScreen(cardHtml(sum), btns, { onBack: keep, cls: "hs-card icons" });
+        countUp(el.querySelector(".hs-n"));
         if (sum.result === "pass") A.sfxFanfare();
     },
     exit() { H.hideScreen(); },

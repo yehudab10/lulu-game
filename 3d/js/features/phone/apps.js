@@ -7,6 +7,7 @@ import { STATIONS, SONGS, JOBS } from "../hustle/data.js";
 import { addApp, esc, partyOn, roomHere } from "./ui.js";
 import { lapWorld } from "../../world.js";
 import { drawLap, myLapM, LAYOUT } from "../world/lapmap.js";
+import * as MI from "../world/mapicons.js";
 import { ONEGAME } from "../onegame/switches.js";
 import * as A from "../../audio.js";
 import { save3d } from "../../core/save.js";
@@ -42,11 +43,16 @@ addApp({
             <p class="lp-fine">One loop — keep driving and you're back where you started.</p>`;
         const cv = el.querySelector("canvas"), w = Math.max(200, cv.clientWidth || 300), dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
         cv.width = Math.round(w * dpr); cv.height = Math.round(w * 0.82 * dpr); cv.__u = dpr;
-        if (!PINS.drawTown(cv)) {
+        const paint = () => {
+            if (PINS.drawTown(cv)) return;
             drawLap(cv, { me: { m: me } }); PINS.overlayLap(cv);
             // (ci/phoneui: a soft pulse over "you are here" — CSS, nothing per frame in JS)
+            const old = cv.parentNode && cv.parentNode.querySelector(".lp-here"); if (old) old.remove();
             if (LAYOUT.me) cv.insertAdjacentHTML("afterend", `<i class="lp-here" style="left:${(LAYOUT.me.x / cv.width * 100).toFixed(2)}%;top:${(LAYOUT.me.y / cv.height * 100).toFixed(2)}%"></i>`);
-        }
+        };
+        paint();
+        // (the first open can draw before the chips' Fredoka weight / the drawn icons have decoded: once they have, draw again)
+        if (!MI.isReady()) MI.ready().then(() => { if (cv.isConnected) paint(); });
         PINS.bind(el, api);
         for (const x of MAP_EXTRAS) { try { if (x.bind) x.bind(el, api); } catch (e) { console.error("[phone] map extra", x.id, e); } }
     },
@@ -65,7 +71,11 @@ addApp({
         const now = list.find(s => s.id === cur) || list[0];
         // (QA 2026-11-27: with ⚙️ Music off the card said a song was playing — say it's off; picking a station turns it on)
         const mute = !A.audio.musicOn && cur !== "off";
-        el.innerHTML = `<div class="lp-card lp-now"><span class="lp-eq${cur === "off" || mute ? " off" : ""}"><i></i><i></i><i></i><i></i></span>
+        // (ci/phoneui: now playing is a little player — a record that spins while it plays, the station's picture on its label,
+        //  a big equaliser — then the stations)
+        const playing = !(cur === "off" || mute);
+        el.innerHTML = `<div class="lp-card lp-now${playing ? " on" : ""}"><span class="lp-vinyl"><span class="lp-lbl">${now.emoji || "📻"}</span></span>
+                <span class="lp-eq${playing ? "" : " off"}"><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="lp-tx"><b>${esc(now.name)}</b><small>${cur === "off" ? "silence is golden" : mute ? "🔇 Music is off — pick a station to turn it on" : song ? "♪ " + esc(song) : esc(now.tag)}</small></span></div>
             ${list.map(s => `<button class="btn lp-row lp-st${s.id === cur ? " on" : ""}" data-st="${s.id}"><span class="lp-av">${s.emoji}</span>
                 <span class="lp-tx"><b>${esc(s.name)}</b><small>${esc(s.tag)}</small></span>${s.id === cur ? '<span class="lp-meta">▶</span>' : ""}</button>`).join("")}

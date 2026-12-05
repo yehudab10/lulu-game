@@ -123,7 +123,7 @@ function build(rt) {
     WINDOWS.forEach((w, i) => {
         const x = wx[i], shut = V.closed === i;
         const g = B.box(1.9, 1.1, 0.03, glass, x, 1.65, cz + 0.05); g.material = rt.own(new THREE.MeshStandardMaterial({ color: "#B3E5FC", transparent: true, opacity: 0.35, roughness: 0.1 }));
-        B.sign([`${w.emoji} ${w.label}`], x, 2.45, cz + 0.08, 1.8, 0.36, { bg: accent, fg: "#FFFFFF", font: 70 });
+        B.sign([w.label], x + 0.12, 2.45, cz + 0.08, 1.56, 0.36, { bg: accent, fg: "#FFFFFF", font: 64 });       // (lettering only: hall-set.js paints the drawn icon beside it — no emoji on a sign)
         if (shut) B.sign(["BACK IN", "5 MINUTES"], x, 1.45, cz + 0.08, 0.9, 0.55, { bg: "#FFF59D", fg: ["#C62828", "#3E2723"], font: 64, border: "#C62828" });
         else {
             const L = CLERK_LOOKS[w.id];
@@ -155,7 +155,7 @@ function build(rt) {
     for (const f of LOBBY_BUILDERS) { try { f(rt, B, { town, LB, MO, WN, bz }); } catch (e) { console.error("[cityhall] builder", e); } }
     B.bake();       // (every plain box above → one mesh)
     // 🏛️ set-dressed (ci/roomdress): marble, brass grilles, a rope line, pilasters, past mayors — hall-set.js
-    try { dressHall(rt, { town, LB, WN, cz }); } catch (e) { console.error("[cityhall] dress", e); }
+    try { dressHall(rt, { town, LB, WN, cz, accent }); } catch (e) { console.error("[cityhall] dress", e); }
     // Lulu: in through the front door
     rt.lulu.obj.position.set(B.doorX, 0, D / 2 - 0.9);
     rt.lulu.obj.rotation.y = Math.PI;
