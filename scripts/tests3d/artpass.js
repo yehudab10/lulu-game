@@ -99,6 +99,15 @@ module.exports = {
       await shot("tutorial-gas");
     }
 
+    // ── 2a. the phone: a thread from City Hall wears City Hall's picture, never the 👯 Friends glyph ──
+    await g(`(ctx.phone.inbox.post({ from: "City Hall", emoji: "🏛️", color: "#455A64", msg: "Parking near a hydrant (in spirit). 5 coins.", thread: "City Hall" }), ctx.phone.inbox.post({ from: "JFK DISPATCH", emoji: "🛫", msg: "A fare at Terminal 4½.", thread: "jfk" }), true)`);
+    const thr = await g(`ctx.phone.inbox.threads().filter(t => t.group).map(t => t.k + ":" + (t.icon || "") + ":" + t.emoji)`);
+    t.check(`office threads have their own picture (${thr.join(" | ")})`, thr.some(x => /^city hall:bank:/.test(x)) && thr.some(x => /^jfk:plane:/.test(x)) && !thr.some(x => /👥/.test(x)));
+    await g(`ctx.phone.openPhone()`); await t.frames(20);
+    const notif = await t.L(`[...document.querySelectorAll(".lp-notif .lp-av")].map(a => (a.querySelector("svg") || {}).getAttribute ? a.querySelector("svg").getAttribute("class") : a.textContent).join(" | ")`);
+    t.check(`…on the home screen's cards too, no Friends picture (${notif})`, !!notif && !/ic-friends/.test(notif));
+    await shot("phone-cityhall");
+    await g(`ctx.phone.closePhone()`); await t.frames(6);
     // ── 2b. her docked line never lands on a place's title banner (the rest area's) ──
     if (await g(`ctx.state === "playing"`)) {
       await t.L(`Promise.all([import("./js/hud.js"), import("./js/features/banter/bubbles.js")]).then(([H, B]) => { H.banner("<b>THE OY VEY-SIS SERVICE PLAZA</b><small>food · gas · restrooms · regret</small>", 5000, { prio: 3 }); B.showLulu("Road trip rule #1: ALWAYS stop for the gift shop.", 4); return 1; })`);
