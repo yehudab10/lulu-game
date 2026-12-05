@@ -362,6 +362,37 @@ export function setDresser(fn) { dresser = fn; }
 
 // The look test (features/looktest, only with ?look=2) may build a person its own way (a skinned Lulu with real walk /
 // run / idle cycles). Unset = today's people, exactly.
+// ── readable skirts (ci/homedress, the coordinator 2026-12-05): many women's models (and some rooms' explicit colours) give
+//    the long skirt a near-black Bottom that reads as a flat black cone under room light ("standing in a bin"). For a
+//    skirt / dress wearer (her legs don't wear the Bottom material) whose Bottom is that dark, a dark-but-lit colour from a
+//    small palette, picked by her name / id so she's the same every visit and on every friend's screen. Men's trousers,
+//    kids and anyone with a lighter colour stay as they are. Used by the rooms (interiors engine › person).
+const SKIRTS = ["#6A4C93", "#3D6E92", "#3F7A55", "#8E3A50", "#7A5440"];       // plum · slate-blue · forest · burgundy · chocolate
+const _skirtKey = new Map(), _sk = new THREE.Color();
+/** The model's own Bottom colour (#rrggbb) when its wearer has a skirt / dress, else null (cached per model key). */
+function skirtDefault(key) {
+    if (_skirtKey.has(key)) return _skirtKey.get(key);
+    let out = null;
+    const M = models[key];
+    if (M) {
+        let bottom = null, legsBottom = false;
+        M.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) if (m && m.name === "Bottom") { if (!bottom) bottom = m.color; } });
+        for (const nm of ["Leg_L", "Leg_R"]) { const leg = findNodes(M, nm)[0]; if (leg) leg.traverse(o => { if (o.isMesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && m.name === "Bottom") legsBottom = true; }); }
+        if (bottom && !legsBottom) out = "#" + bottom.getHexString();
+    }
+    _skirtKey.set(key, out);
+    return out;
+}
+/** colors for a room person: a near-black skirt → a readable one (else the colours as given). */
+export function readableSkirt(key, colors, seed) {
+    const def = skirtDefault(key);
+    if (!def) return colors;
+    const cur = (colors && colors.Bottom) || def;
+    _sk.set(cur);
+    if (Math.max(_sk.r, _sk.g, _sk.b) >= 0.34 * 0.34 * 0.9) return colors;      // (linear ≈ sRGB 0.34: lit enough already)
+    return Object.assign({}, colors || {}, { Bottom: SKIRTS[Math.floor(h01(String(seed || key)) * SKIRTS.length) % SKIRTS.length] });
+}
+
 let factory = null;
 export function setPersonFactory(fn) { factory = fn; }
 
