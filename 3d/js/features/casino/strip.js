@@ -37,8 +37,13 @@ body.tv #screenCard.cz-strip .menu .btn { font-size: 22px; min-height: 56px; } b
 @media (max-height: 460px) { .cz-slip { bottom: 56px; font-size: 11.5px; padding: 8px 10px 12px; width: min(220px, 27vw); } }
 /* (an upright phone: the machine fills the width — the slip feeds out under it, just above the strip, and stays short) */
 @media (max-aspect-ratio: 1/1) { .cz-slip { right: auto; left: calc(50% - min(150px, 40vw)); width: min(300px, 80vw); bottom: 128px; } }
-@media (max-width: 520px) { #screenCard.cz-strip { flex-wrap: wrap; justify-content: center; border-radius: 22px; max-width: calc(100vw - 16px); }
-  #screenCard.cz-strip .menu { flex-wrap: wrap; justify-content: center; } }
+/* (ci/artpass2) an upright phone: the badges in a row above, EVERY button on one row below (they shrink to fit) — never a
+   button alone on a second or third row */
+@media (max-width: 520px) { #screenCard.cz-strip { flex-direction: column; gap: 6px; border-radius: 22px; max-width: calc(100vw - 16px); padding: 6px 8px 8px; }
+  #screenCard.cz-strip .menu { flex-wrap: nowrap; justify-content: center; gap: 5px; max-width: 100%; }
+  #screenCard.cz-strip .menu .btn { min-width: 0; padding: 6px 10px; font-size: 14px; flex: 0 1 auto; }
+  #screenCard.cz-strip .menu .btn.cz-sq { min-width: 40px; padding: 6px 6px; font-size: 18px; }
+  #screenCard.cz-strip .menu .btn.cz-go { min-width: 82px; font-size: 15px; } }
 `);
 
 /** The badges' HTML (the strip's left side). */
