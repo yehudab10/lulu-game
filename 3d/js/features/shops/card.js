@@ -45,7 +45,9 @@ css("shops-card", `
 .shops-card .dp-desc small { color: #6d5a70; }
 .sp-punch { font-size: 12px; letter-spacing: .08em; color: #3b2140; } .sp-punch b { color: #E91E63; letter-spacing: 0; } .sp-punch small { letter-spacing: 0; color: #6d5a70; }
 body.tv .shops-card .dp-opt u.sp-ch { font-size: 14px; } body.tv .sp-punch { font-size: 18px; }
-.sp-punch { position: relative; }      /* (its hidden words stay inside the card) */
+.sp-punch, .shops-card .dp-desc { position: relative; }
+.shops-card .sp-eff { display: inline-block; padding: 1px 9px; border-radius: 999px; background: rgba(233,30,99,.1); color: #AD1457; font-weight: 700; margin: 0 4px; }
+.shops-card .sp-has { display: inline-block; padding: 1px 9px; border-radius: 999px; background: rgba(43,27,46,.07); font-weight: 700; font-size: .9em; }      /* (its hidden words stay inside the card) */
 .sp-stamps { display: inline-flex; gap: 3px; vertical-align: -2px; margin: 0 2px; }
 .sp-stamps i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #E91E63; box-sizing: border-box; background: #fff; }
 .sp-stamps i.on { background: #FF4F9A; box-shadow: inset 0 0 0 2px #fff; }
@@ -176,7 +178,10 @@ function paint() {
 function descOf(t) {
     if (!t.does) return call(t.desc, "");
     const has = t.has ? call(t.has, "") : "", joke = t.joke ? call(t.joke, "") : "";
-    return `<b>${t.name}</b> — ${call(t.does, "")}${has ? ` <span class="sp-has">· ${has}</span>` : ""}${joke ? `<br><small>${joke}</small>` : ""}`;
+    // (ci/artpass: ONE short line — the name, what it gives as a chip, what she has; the rest of the sentence stays as hidden
+    //  text: "Pepper Spray — 🌶️ +1 pepper spray — zaps an animal (or a person) off the road · you have 0" read as a paragraph)
+    const does = String(call(t.does, "")), cut = does.indexOf(" — "), eff = cut > 0 ? does.slice(0, cut) : does, rest = cut > 0 ? does.slice(cut) : "";
+    return `<b>${t.name}</b> <span class="sp-eff">${eff}</span>${rest ? `<span class="ic-vh"> ${rest}</span>` : ""}${has ? ` <span class="sp-has">${has}</span>` : ""}${joke ? `<br><small>${joke}</small>` : ""}`;
 }
 
 /** Open the card (closes any other first). → the card element */
