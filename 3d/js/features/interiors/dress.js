@@ -246,3 +246,27 @@ export function windowView(g, w, h, hour, { blinds = true, frame = "#ECEFF1" } =
     g.strokeStyle = frame; g.lineWidth = Math.max(6, w * 0.04); g.strokeRect(0, 0, w, h);
     g.lineWidth = Math.max(4, w * 0.025); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h * 0.5); g.lineTo(w, h * 0.5); g.stroke();
 }
+
+/** Merge plain-coloured box meshes a room already built (rt.add-ed) into ONE vertex-coloured mesh, taking the originals out
+ *  (a box-built room: ~100 boxes → one draw). `wall`: the merged mesh is the room's shell to the camera (never faded). */
+export function bakeBoxes(rt, list, wall = false) {
+    const geos = [], c = new THREE.Color();
+    for (const o of list) {
+        const m = o.material;
+        if (!o.parent || !m || m.transparent || m.map || !m.color) continue;
+        o.updateMatrix();
+        geos.push(bake(o.geometry, o.matrix, c.copy(m.color)));
+        o.parent.remove(o);
+    }
+    if (!geos.length) return null;
+    const g = mergeGeometries(geos, false); for (const x of geos) x.dispose();
+    if (!g) return null;
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(rt.own(g), rt.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    mesh.receiveShadow = true; mesh.castShadow = !wall;
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+    if (wall) { mesh.userData.fadeOk = false; mesh.userData.wallLike = true; }
+    mesh.name = "Baked";
+    rt.add(mesh);
+    return mesh;
+}

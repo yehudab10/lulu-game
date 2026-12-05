@@ -929,7 +929,8 @@ low): skip the small props, keep the big shapes + the paint. Static only — no 
 `<room>-set.js` per room: the precinct (`interiors/police-set.js`), the courthouse lobby (`places/lobby-set.js`),
 Courtroom 2B + the booking room (`law/setdress.js`, a plain set: it passes a tiny `host(set)`), the hospital
 (`interiors/hospital-set.js`), city hall (`cityhall/hall-set.js`), the bank (`heist/bank-set.js`), the school
-(`interiors/school-set.js`). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
+(`interiors/school-set.js`), the one-joke shop room (`storefronts/room-set.js`), the pizza shop + bakery (`shops/rooms-set.js`).
+`bakeBoxes(rt, meshes, wall)` merges a box-built room's own plain boxes into one mesh (the shop room: ~100 boxes → a few draws). Test `roomdress` (pieces on MEDIUM / LOW, every ✋ reachable, a draw budget per room,
 pictures at `ROOMDRESS_QA=before|after`).
 
 ## Flow: no hard cuts (`js/core/camera.js`, `js/core/transition.js`)

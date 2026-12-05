@@ -1,7 +1,8 @@
 # ci/roomdress — set-dressing the civic walk-in rooms (2026-12-05)
 
 Landed on main: the precinct, the courthouse lobby, Courtroom 2B (panelling + drape behind the judge), the booking room's
-wall, the hospital, city hall, the bank, the school hallway. Helper: `3d/js/features/interiors/dress.js`
+wall, the hospital, city hall, the bank, the school hallway, the storefronts' one-joke shop room (baked: 92 → 37 calls, its shelves opened up), the pizza shop +
+bakery (their soda fridge opened up). Helper: `3d/js/features/interiors/dress.js`
 (ARCHITECTURE › Sets › Set dressing). Pictures: `3d/docs/qa/roomdress-<room>-{before,after}-*-2026-12-05.png`.
 
 Draw calls on MEDIUM, as she walks in (before → after): precinct 86 → 101 · courthouse 60 → 72 · hospital 103 → 113 ·
