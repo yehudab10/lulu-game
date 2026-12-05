@@ -37,7 +37,8 @@ import { SKINS } from "../car.js";
 import { input, glyph, glyphSet } from "../input.js";
 import * as A from "../audio.js";
 import * as H from "../hud.js";
-import "./menulook.js";            // (the drawers as picture cards — ci/phoneui)
+import "./menulook.js";
+import { icon } from "./icons.js";            // (the drawers as picture cards — ci/phoneui)
 
 // no new pop-ups (toasts / banners) while a dialogue line is open (menu screens: hud.js knows)
 H.setPopupGate(() => ctx.dialogOpen);
@@ -138,7 +139,9 @@ function groupHtml(g, items, info) {
     const head = info.filter(x => x.group === g).map(x => x.label).filter(Boolean).join("");
     const rows = list.map(i => {
         const [ic, text] = splitIcon(i.label);
-        return `<button class="btn row" id="${esc(i.id)}" data-ti="${esc(i.id)}">${ic ? `<span class="t-ic">${ic}</span>` : ""}<span class="t-tx"><span class="t-l">${text}</span>${itemSub(i, info)}</span><span class="r-ch">›</span></button>`;
+        // (i.pic(): a picture instead of the label's emoji — the 🚗 Car card shows HER car in its paint; ci/phoneui)
+        let pic = ""; try { pic = i.pic ? i.pic() || "" : ""; } catch (e) { pic = ""; }
+        return `<button class="btn row" id="${esc(i.id)}" data-ti="${esc(i.id)}">${pic ? `<span class="t-ic t-pic">${pic}</span><span class="ic-vh">${ic}</span>` : ic ? `<span class="t-ic">${ic}</span>` : ""}<span class="t-tx"><span class="t-l">${text}</span>${itemSub(i, info)}</span><span class="r-ch">›</span></button>`;
     }).join("");
     return `<div class="tsub" data-title-seq="${T.seq}">
         <div class="tsub-head">${tabs.length > 1 ? `<span class="tsub-g">${glyph("tabPrev")}</span>` : ""}<div class="tsub-tabs">${tabs.map(t =>
@@ -274,6 +277,7 @@ function enterWorld() {
 ctx.resumeUpdatedPlay = enterWorld;
 addMenuItem("title", { id: "play", order: 5, group: "play", label: () => `▶ PLAY ${glyph("confirm")}`, sub: playSub, action: () => ctx.native?.ota?.active ? ctx.native.ota.play(enterWorld) : enterWorld() });
 addMenuItem("title", { id: "skin", order: 32, group: "garage", short: "Car", label: () => `🚗 Car: ${SKINS[ctx.car.skinKey].name}`,
+    pic: () => { const k = SKINS[ctx.car.skinKey]; return `<span class="t-car" style="--p:${k.light}">${icon("car", { size: 40, a: k.body, b: "#cfeaff" })}</span>`; },
     sub: () => { const n = ownedSkins().length, m = ownedSkins(true).length;
         return n > 1 ? (m > 1 ? `You have ${n} cars. ${glyph("confirm")} to switch.` : `You have ${n} cars — the others aren't at home (📱 🗺️ Map)`) : "Buy more at Uncle Refael's in town"; }, action: cycleSkin });
 addMenuItem("title", { id: "controls", order: 86, group: "more", label: "🎮 Controls", action: () => showControls(() => showTitle(true)) });

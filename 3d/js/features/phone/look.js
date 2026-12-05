@@ -144,6 +144,43 @@ body.phone-open #hud { opacity: 0; pointer-events: none; }
 .lp-tile .lp-meta { position: absolute; top: 6px; right: 8px; font-size: 13px; color: #ff3b30; opacity: 1; font-weight: 700; }
 .lp-tile .lp-meta .ic { width: 20px; height: 20px; }
 
+/* 💬 a thread: each message beside the sender's face; bubbles like a chat app */
+.lp-msg { display: flex; align-items: flex-end; gap: 6px; align-self: flex-start; max-width: 92%; animation: lpNote .18s cubic-bezier(.2, .8, .2, 1) both; }
+.lp-msg .lp-bub { max-width: none; border-left: none; border-radius: 18px 18px 18px 6px; box-shadow: 0 2px 0 rgba(43, 27, 46, .08); }
+.lp-mface { flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: flex-end; justify-content: center;
+  background: color-mix(in srgb, var(--c, #F48FB1) 30%, #fff); }
+.lp-mface .lp-face { width: 112%; height: 112%; margin-bottom: -2px; } .lp-mface .lp-initial { font-size: 14px; align-self: center; }
+/* 📝 Ima's list: a checklist — drawn boxes, a tick when done, the next one lit */
+.lp-prog { flex: none; height: 10px; border-radius: 999px; background: rgba(43, 27, 46, .1); overflow: hidden; margin: 0 2px; }
+.lp-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff4f9a, #ffb02e); transition: width .3s; }
+.lp-check .lp-bub.lp-ci { align-self: stretch; max-width: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-left: none; border-radius: 16px;
+  font-size: 15px; box-shadow: 0 2px 0 rgba(43, 27, 46, .08); }
+.lp-box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2.5px solid #2b1b2e; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-style: normal; box-sizing: border-box; }
+.lp-ci.done .lp-box { background: #43c463; border-color: #2b1b2e; color: #fff; animation: lpTick .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes lpTick { from { transform: scale(.4); } to { transform: none; } }
+.lp-ci.done .lp-ci-tx { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+.lp-ci.next { box-shadow: inset 0 0 0 2.5px #ff4f9a, 0 2px 0 rgba(43, 27, 46, .08); background: #fff4f8; }
+.lp-ci.next .lp-box { border-color: #ff4f9a; animation: lpNext 1.2s ease-in-out infinite; }
+@keyframes lpNext { 50% { transform: scale(1.1); } }
+.lp-ci-ic { flex: none; display: inline-flex; } .lp-ci-tx { flex: 1; min-width: 0; }
+.lp-check .lp-sign { align-self: center; border-left: none; text-align: center; background: #FFE1EE; }
+@media (prefers-reduced-motion: reduce) { .lp-msg, .lp-ci.done .lp-box, .lp-ci.next .lp-box { animation: none; } }
+
+/* 📻 the radio: a little player */
+.lp-card.lp-now { flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 12px 14px; color: #fff;
+  background: radial-gradient(120% 90% at 50% 0%, #9b6bff, #4527A0); box-shadow: 0 3px 0 rgba(43, 27, 46, .2); }
+.lp-now .lp-tx { align-items: center; } .lp-now .lp-tx b { font-size: 18px; } .lp-now .lp-tx small { opacity: .85; -webkit-line-clamp: 2; }
+.lp-vinyl { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative;
+  background: repeating-radial-gradient(circle, #1d1424 0 3px, #2c2034 3px 5px); box-shadow: 0 6px 14px rgba(0, 0, 0, .35), inset 0 0 0 3px #120c16; }
+.lp-vinyl::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: linear-gradient(135deg, rgba(255, 255, 255, .22), transparent 40%); pointer-events: none; }
+.lp-lbl { width: 42px; height: 42px; border-radius: 50%; background: #ffc62b; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 0 0 3px #ff4f9a; }
+.lp-lbl .ic { width: 28px; height: 28px; }
+.lp-now.on .lp-vinyl { animation: lpSpin 3s linear infinite; }
+@keyframes lpSpin { to { transform: rotate(360deg); } }
+.lp-now .lp-eq { width: 70px; height: 30px; } .lp-now .lp-eq i { width: 8px; background: #ffc62b; border-radius: 3px; }
+.lp-now .lp-eq i:nth-child(5) { animation-delay: -.15s; }
+@media (prefers-reduced-motion: reduce) { .lp-now.on .lp-vinyl, .lp-now .lp-eq i { animation: none; } .lp-now .lp-eq i { height: 14px; } }
+
 /* 🗺️ the map: a soft pulse over "you are here" */
 .lp-here { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
   box-shadow: 0 0 0 3px rgba(233, 30, 99, .55); animation: lpHere 1.6s ease-out infinite; }

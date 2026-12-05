@@ -65,7 +65,11 @@ addApp({
         const now = list.find(s => s.id === cur) || list[0];
         // (QA 2026-11-27: with ⚙️ Music off the card said a song was playing — say it's off; picking a station turns it on)
         const mute = !A.audio.musicOn && cur !== "off";
-        el.innerHTML = `<div class="lp-card lp-now"><span class="lp-eq${cur === "off" || mute ? " off" : ""}"><i></i><i></i><i></i><i></i></span>
+        // (ci/phoneui: now playing is a little player — a record that spins while it plays, the station's picture on its label,
+        //  a big equaliser — then the stations)
+        const playing = !(cur === "off" || mute);
+        el.innerHTML = `<div class="lp-card lp-now${playing ? " on" : ""}"><span class="lp-vinyl"><span class="lp-lbl">${now.emoji || "📻"}</span></span>
+                <span class="lp-eq${playing ? "" : " off"}"><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="lp-tx"><b>${esc(now.name)}</b><small>${cur === "off" ? "silence is golden" : mute ? "🔇 Music is off — pick a station to turn it on" : song ? "♪ " + esc(song) : esc(now.tag)}</small></span></div>
             ${list.map(s => `<button class="btn lp-row lp-st${s.id === cur ? " on" : ""}" data-st="${s.id}"><span class="lp-av">${s.emoji}</span>
                 <span class="lp-tx"><b>${esc(s.name)}</b><small>${esc(s.tag)}</small></span>${s.id === cur ? '<span class="lp-meta">▶</span>' : ""}</button>`).join("")}
