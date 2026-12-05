@@ -69,8 +69,9 @@ module.exports = {
     t.check(`at her car: the thumb taps the ✋ button (${JSON.stringify(c)})`, !!c && c.kind === "tap" && c.target === "tx_foot_hand");
     await shot("car-coach");
     // the prompt there: GET IN, no sentence (the real label through the real prompt — her spot may be nearer the hoop)
-    await t.L(`import("./js/hud.js").then(H => { H.prompt("✋ 🚗 GET IN — let's go!"); return 1; })`);
-    const pr = await t.L(`(() => { const p = document.querySelector("#slot-bottom .prompt"); return p ? { vis: window.__vis(p), all: p.textContent } : null; })()`);
+    // (the car's real label through the prompt's own wording rule — foot rewrites the slot every frame, so a DOM read can catch
+    //  whatever is nearest: the garage hoop)
+    const pr = await t.L(`import("./js/hud.js").then(H => { const d = document.createElement("div"); d.innerHTML = H.promptWords("✋ 🚗 GET IN — let's go!"); const all = d.textContent; return { vis: window.__vis(d), all }; })`);
     t.check(`the car's prompt is short on screen (${pr && JSON.stringify(pr.vis)})`, !!pr && !/let's go/i.test(pr.vis) && /GET IN/.test(pr.vis) && /let's go/.test(pr.all));
     await g(`(ctx.foot.debug.getIn ? ctx.foot.debug.getIn() : ctx.foot.end("test"), true)`);
     await t.until(`__lulu3d.state !== "footRun"`, "in the car", 20000);
@@ -160,7 +161,9 @@ module.exports = {
       // its OWN speaker's head + shoulders (the casino greeter hid behind his own words)
       const top = who.getWorldPosition(new who.position.constructor()); top.y += 1.95; const sh = who.getWorldPosition(new who.position.constructor()); sh.y += 1.25;
       const tp = top.project(cam), sp = sh.project(cam), hw2 = Math.abs(tp.y - sp.y) * 0.5 / cam.aspect;
-      const own = Math.min(R.x1, tp.x + hw2) - Math.max(R.x0, tp.x - hw2) > 0.01 && Math.min(R.y1, tp.y) - Math.max(R.y0, sp.y) > 0.01;
+      // (more than a quarter of his head + shoulders hidden; touching the top of his hair with the tail is the point)
+      const ox = Math.min(R.x1, tp.x + hw2) - Math.max(R.x0, tp.x - hw2), oy = Math.min(R.y1, tp.y) - Math.max(R.y0, sp.y);
+      const own = ox > 0 && oy > 0 && (ox * oy) / (2 * hw2 * Math.max(1e-6, tp.y - sp.y)) > 0.25;
       return { own, hud: hit, n: mine.length, tailM: +dxm.toFixed(2), upBubbles: +up.toFixed(2), on: R.x0 > -1.01 && R.x1 < 1.01 && R.y1 < 1.01 && R.y0 > -1.01 }; }, 0`);
     for (const [room, side] of [["shopsPizza", "pizza"], ["police", "precinct"], ["casino", "casino"]]) {
       if (await g(`ctx.state !== "footRun"`)) { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 20000); }
