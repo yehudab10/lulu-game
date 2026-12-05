@@ -24,12 +24,14 @@
 // }
 import * as THREE from "three";
 import { ctx, hook } from "../../core/ctx.js";
+import { models, cloneWithColors, ensureModels, fullOf } from "../../models.js";
 
 const OPEN = 1.05;               // rad (~60°): a door held open to get in
 const LIVE = new Set();          // cars with a door that isn't shut (stepped every frame until every door is shut again)
-const DBG = { live: LIVE, carves: 0, views: 0, beats: 0, arrives: 0 };
+const DBG = { live: LIVE, carves: 0, views: 0, beats: 0, arrives: 0, dressed: 0 };
 const OF = new WeakMap();        // car object → its doors (never on userData: Object3D.clone JSON-copies that)
-const PART = new WeakMap();      // a door piece's mesh → the body part it shows
+const PART = new WeakMap();
+const DRESSED = new WeakMap();   // a hard-top in its full build for the door beat → { hid, full }      // a door piece's mesh → the body part it shows
 
 // ── the convertible's doors, in the car's own frame (+Z forward, +X her side; assets_looktest.build_good_car: door lines
 //    at z 0.52 / -0.86, rocker 0.38, belt 0.80) — a triangle is the door's when all three corners are inside ──────────
@@ -234,7 +236,7 @@ hook("tick", dt => {
         // a car that left the scene: its doors shut (a reused copy never comes back with one hanging open)
         let inScene = false;
         for (let o = D.obj; o; o = o.parent) if (o === ctx.scene) { inScene = true; break; }
-        if (!inScene) { for (const s in D.sides) { D.sides[s].k = D.sides[s].to = 0; } settle(D); continue; }
+        if (!inScene) { for (const s in D.sides) { D.sides[s].k = D.sides[s].to = 0; } settle(D); if (DRESSED.has(D.obj)) ctx.carDoors.undress(D.obj); continue; }
         // a moving car's doors are shut (the car she drives pulling away, a parked car being towed…)
         if (movingFast(D.obj)) for (const s in D.sides) { const S = D.sides[s]; if (S.to > 0) { S.to = 0; S.dur = 0.12; } }
         for (const s in D.sides) {
@@ -244,7 +246,7 @@ hook("tick", dt => {
             if (S.to > S.k) S.k = Math.min(S.to, S.k + step); else S.k = Math.max(S.to, S.k - step);
             apply(D, +s);
         }
-        settle(D);
+        if (settle(D)) { const dr = DRESSED.get(D.obj); if (dr && dr.auto) ctx.carDoors.undress(D.obj); }
     }
 });
 
@@ -302,6 +304,35 @@ ctx.carDoors = {
     },
     /** Another player just got IN (her figure is a car again on this screen): its door starts open and shuts. */
     arriveBeat(obj, side = 1) { const ok = !!(usable(obj) && ctx.carDoors.set(obj, side, 1) && ctx.carDoors.swing(obj, side, 0, 0.3)); if (ok) DBG.arrives++; return ok; },
+    /** 🚗 A hard-top whose road build has no door (ci/carlook's traffic builds) is dressed for the door beat in its FULL
+     *  build — the one she'll drive, which has real Door_FL / Door_FR nodes — for that second only: its own parts are
+     *  hidden, the full build stands in, same paint. → true when it now has a door on `side`. undress() puts it back.
+     *  Nothing happens when the full build isn't loaded yet (warm() it ahead) or on LOW. */
+    dress(obj, key, colors, side = 1, opts = {}) {
+        if (!usable(obj) || !key || DRESSED.has(obj)) return ctx.carDoors.has(obj, side);
+        const fk = fullOf(key), tpl = fk && models[fk];
+        if (!tpl || !tpl.getObjectByName(side > 0 ? "Door_FL" : "Door_FR")) return false;
+        const hid = [];
+        for (const ch of obj.children) if (ch.visible && (ch.isMesh || ch.isGroup || ch.type === "Object3D")) { ch.visible = false; hid.push(ch); }
+        const full = cloneWithColors(tpl, colors || null);
+        full.name = "CarDoorsFull";
+        full.traverse(o => { if (o.name === "Driver" || /^Hair_/.test(o.name)) o.visible = false; });
+        obj.add(full);
+        DRESSED.set(obj, { hid, full, auto: !!opts.auto });      // (auto: back to its road build once every door is shut)
+        OF.delete(obj);
+        DBG.dressed++;
+        return ctx.carDoors.has(obj, side);
+    },
+    undress(obj) {
+        const d = obj && DRESSED.get(obj);
+        if (!d) return;
+        ctx.carDoors.forget(obj);
+        d.full.removeFromParent();
+        for (const ch of d.hid) ch.visible = true;
+        DRESSED.delete(obj);
+    },
+    /** Start loading a vehicle's full build ahead of a door beat (she's hotwiring / hailing it). */
+    warm(key) { const fk = key && usable(true) ? fullOf(key) : null; if (fk && !models[fk]) ensureModels([fk]).catch(() => {}); },
     open(obj) { const D = obj && OF.get(obj); return !!(D && anyOpen(D)); },
     debug: DBG,
 };

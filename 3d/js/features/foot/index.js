@@ -464,12 +464,16 @@ function hopIn(v, opts = {}) {
     const seatSide = sx > 0 ? 1 : -1, CD = ctx.carDoors;
     const obj = CD ? doorObjFor(v, opts) : null;
     let side = Math.abs(lx) > 0.3 ? Math.sign(lx) : seatSide;
+    // (a hard-top whose road build has no door: its full build stands in for the beat — ctx.carDoors.dress)
+    let dressed = false;
+    if (obj && !v.own && v.key && !CD.has(obj, side) && !CD.has(obj, seatSide)) dressed = CD.dress(obj, v.key, v.colors, seatSide) || CD.dress(obj, v.key, v.colors, side);
     if (obj && !CD.has(obj, side)) side = seatSide;
     const door = obj && CD.has(obj, side) ? obj : null;
+    if (dressed && !door) CD.undress(obj);
     const hurry = hurried();
     // a convertible's door is vaulted in a hurry; a hard-top's is yanked open
     const vault = hurry && (!door || /^LookCar/.test(firstMeshRoot(door)));
-    const g = F.getin = { v, opts, from: F.pos.clone(), to, side, door, hurry, vault, k: 0, t: 0, seated: false };
+    const g = F.getin = { v, opts, from: F.pos.clone(), to, side, door, hurry, vault, k: 0, t: 0, seated: false, dressed: dressed && !!door };
     if (door && !hurry) {
         g.spot = carPt(v, side * 1.18, 0.05, -1.38);      // (just behind the door's back edge: it swings open in front of her, never through her)
         g.reach = clamp(Math.hypot(g.spot.x - F.pos.x, g.spot.z - F.pos.z) / 5.5, 0.12, GETIN.reach);
@@ -526,6 +530,7 @@ function updateGetIn(dt, P) {
     // the car she stepped into is the one she drives from now on: its door comes along at the same angle, then shuts
     const doorK = g.door ? CD.angle(g.door, g.side) : 0;
     if (g.door) CD.set(g.door, g.side, 0);
+    if (g.dressed) CD.undress(g.door);              // (the road car goes back as it was before it leaves the street)
     doorBehind = doorK > 0.05 ? { side: g.side, k: doorK, dur: g.hurry ? 0.14 : GETIN.shut, at: ctx.time } : null;
     if (g.opts.before) g.opts.before();
     enterCar(g.v);
@@ -1141,7 +1146,9 @@ function doorOut(F, h) {
     if (!CD || !obj) return;
     const v = { x: stub.x, z: stub.z, h: stub.h != null ? stub.h : h };
     const spot = s => carPt(v, s * 1.35, 0.05, -0.35);
-    const sides = [1, -1].filter(s => CD.has(obj, s));
+    let sides = [1, -1].filter(s => CD.has(obj, s));
+    // (a borrowed hard-top whose road build has no door: its full build stands in until the door has shut)
+    if (!sides.length && F.car.key && F.car.key !== "lulu" && CD.dress(obj, F.car.key.replace(/__(full|lite)$/, ""), F.car.colors, 1, { auto: true })) sides = [1, -1].filter(s => CD.has(obj, s));
     if (!sides.length) return;
     let side = null;
     for (const s of sides) { const p = spot(s); if (!stepOutBlocked(p.x, p.z, stub)) { side = s; break; } }
@@ -2169,6 +2176,7 @@ function handoffInterior(id, door) {
 
 // ── borrowing a parked car: walk up, then the HOTWIRE timing challenge ───
 function startApproach(pc) {
+    if (ctx.carDoors && pc.key) ctx.carDoors.warm(pc.key);      // (its full build, for the door beat — ci/cardoors)
     F.phase = "approach"; F.phaseT = 0;
     F.approach = { pc };
     floater(F.lulu.obj, "🚗 …sidling up to it", "#FFE082", 1.4, 2.4);
@@ -2305,6 +2313,7 @@ function hail(c) {
     };
     c.noNearMiss = true;
     F.hail = { c };
+    if (ctx.carDoors && c.spec) ctx.carDoors.warm(c.spec.model || c.kind);
     F.phase = "hail"; F.phaseT = 0;
     A.sfxCloseCall(4);
 }

@@ -126,5 +126,36 @@ module.exports = {
     // ── LOW: no door (the quick hop) ──
     const low = await g(`(() => { const T = ctx.gfx.tier, o = ctx.foot.debug.F.car.stub.obj; ctx.gfx.tier = "low"; const r = ctx.carDoors.has(o, 1); ctx.gfx.tier = T; return { low: r, back: ctx.carDoors.has(o, 1) }; })()`);
     t.check("LOW: no door to swing (the quick hop instead); MEDIUM: the door", low.low === false && low.back === true, JSON.stringify(low));
+
+    // ── BORROW: a hard-top standing at the kerb (its road build has no door) — its full build stands in for the beat ──
+    await g(`(async () => { const { ensureModels, fullOf } = await import("./js/models.js"); await ensureModels(["sedan"]); await ensureModels([fullOf("sedan")]); return true; })()`);
+    await t.frames(10);
+    const bc = await g(`(() => { const F = ctx.foot.debug.F, s = F.s + 12, T = ctx.traffic; T.config.enabled = true;
+      const c = T.add("sedan", s, 8.0, 1, 0, { ai: (dt, cc) => { cc.speed = 0; }, noNearMiss: true }); T.config.enabled = false;
+      const p = ctx.world.road.point(s, 8.0, {}); c.free = true; c.x = p.x; c.z = p.z; c.h = p.h; T.place(c, 0);
+      F.pos.set(c.x + Math.cos(c.h) * 2.2, 0.05, c.z - Math.sin(c.h) * 2.2); F.vel.set(0, 0, 0);
+      window.__bc = c; return { ok: !!c.obj, door: ctx.carDoors.has(c.obj, 1) }; })()`);
+    t.check("BORROW: the sedan's road build has no door of its own", bc.ok && !bc.door, JSON.stringify(bc));
+    await t.frames(4);
+    await g(`(window.__cd.seated.length = 0, (() => { const c = window.__bc; ctx.foot.hopInto({ vtype: "car", key: "sedan", colors: null, x: c.x, z: c.z, h: c.h, how: "car" }, { before() { ctx.traffic.remove(c); } }); return true; })())`);
+    const bg = await g(`(() => { const G = ctx.foot.debug.F && ctx.foot.debug.F.getin; return G ? { door: !!G.door, dressed: !!G.dressed } : null; })()`);
+    t.check("BORROW: she goes in through a real door (its full build stands in)", bg && bg.door && bg.dressed, JSON.stringify(bg));
+    let bk = 0;
+    for (let i = 0; i < 12; i++) { await t.frames(2); bk = Math.max(bk, await g(`window.__bc && ctx.foot.active ? ctx.carDoors.angle(window.__bc.obj, 1) : 0`)); if (await g(`L3.state === "playing"`)) break; }
+    t.check("BORROW: its door swung open", bk > 0.6, bk.toFixed(2));
+    await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "she's driving the sedan", 4000);
+    const bs = await t.L(`window.__cd.seated[0] || null`);
+    t.check("BORROW: seated in about a second", bs && bs.door && bs.secs <= 1.0, JSON.stringify(bs));
+    t.check("BORROW: the road car went back as it was (no stand-in left on it)", await g(`!window.__bc.obj.getObjectByName("CarDoorsFull")`));
+    t.check("BORROW: the sedan she drives shuts its door behind her", await g(`(() => { const o = ctx.foot.shellObj || null; return !o || ctx.carDoors.open(o) || ctx.carDoors.angle(o, 1) > 0; })()`));
+    await t.frames(20);
+    t.check("BORROW: nothing left open", await g(`ctx.carDoors.debug.live.size === 0`), String(await g(`ctx.carDoors.debug.live.size`)));
+    await park(8.0);
+    await g(`(ctx.foot.start("droveOff"), true)`);
+    t.check("BORROW: out of the sedan through its door too", await g(`!!(ctx.foot.debug.F.getout)`));
+    await t.until(`__lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot again", 6000);
+    await t.frames(25);
+    t.check("BORROW: …its door shut and the parked sedan is its road build again", await g(`ctx.carDoors.debug.live.size === 0 && !ctx.foot.debug.F.car.stub.obj.getObjectByName("CarDoorsFull")`));
+
   },
 };
