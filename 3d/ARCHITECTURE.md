@@ -1433,6 +1433,12 @@ of the finer build (`nearSoup(s, true)`, ≈ 1250 tris: 16-sided wheels with a r
 a side that bulges, a two-step shoulder, a crowned hood; +1 draw); a lifted car is the hero build too (not on LOW). Every
 near / hero wheel's hub face is drawn in the shader round the axle (`uWheel`: a tyre band, a bright rim lip, five spokes,
 a cap), so even the 8-sided build's hub reads round; the glass has a pale sky line along each window's top. `?herocars=0`.
+**LOW (ci/worldlook3):** the ≤ 8 nearest kerb cars within 14 m of the LENS are the near build (`nearcars.js › LOW_NEAR`, the
+same one draw, no hero) — a car right by her was the hexagon-wheeled far build. LOW's HIGHWAY traffic (`3d/js/lowfleet.js`,
+a `prerender` hook): every plain sedan / van / truck within 220 m is drawn as the code-built shapes (sedan, minivan, and a BOX
+TRUCK — `carshape.js › TRUCK`, its own geometry + material variant: the box behind the cab white + ribbed, an over-cab panel)
+in two instanced draws; the real model stays (hidden) for the physics; a car she hit, or a scripted one (`ai` / `free` /
+`keep`: riders, props), stays the real model. MEDIUM / HIGH unchanged. `?lowfleet=0`.
 
 **Towns (town):** a Cruise run has an INTERCHANGE every few km, and **each town has its OWN** (owner 2026-11-20: "Brooklyn
 and Lakewood shouldn't share the same exit"): the route is data — `towns/index.js` › `ROUTE` = `{ period, stops: [{town, at}] }`
