@@ -351,6 +351,7 @@ export const ROOMY = { want: { port: 4.2, land: 3.6 }, every: 6, steps: [], k: 2
     // fading her — the fade is for furniture and walls, never the player (the coordinator: every room, upright first)
     rise: 1.4, riseK: 0.75, wide: 18, port: 0.76,
     on: new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("roomy") !== "0" };
+const NEAR_GONE = 0.6;     // (a faded piece in the nearer 60 % of the way from the lens to her goes fully clear — ci/camfix2)
 const LIFT_MARGIN = 0.05, LIFT_IN = 0.3;     // (liftClear: a shell piece this close BEHIND the lens doesn't count — only one between her and it)     // (…and pulls in only for an edge this close to the lens)
 
 export class Room {
@@ -789,7 +790,7 @@ export class Room {
         if (dialogIsOpen()) closeDialog();   // never strand a half-read line on the next screen
         if (H.dropBanners) H.dropBanners(b => b.key === "room");      // (…nor its title banner in the next place)
         if (this.bubbles) this.bubbles.clear();
-        if (this.faded) { for (const [o, f] of this.faded) { o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); }
+        if (this.faded) { for (const [o, f] of this.faded) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); } this.faded.clear(); }
         this.fadeSelf(1, true);
         try { this.fadePeople(0, true); } catch (e) { /* */ }
         if (this.orbiting && ctx.cam && ctx.cam.free) ctx.cam.free.release();      // (outside, the street's rig starts fresh)
@@ -1097,7 +1098,7 @@ export class Room {
     fadeOccluders() {
         if (!this.root || (this.fadeTick = (this.fadeTick || 0) + 1) % 2) return;
         const cam = this.set.camera, L = this.lulu.obj.position;
-        const faded = this.faded || (this.faded = new Map()), hit = new Set();
+        const faded = this.faded || (this.faded = new Map()), hit = new Set(), gone = new Set();
         // (two lines: her chest AND her head — one line at chest height slipped just under a thin clothes rail 1.2 m from
         //  the lens in JFK's Maison de Gelt, left solid across her face; and FROM the lens — what the player sees is what
         //  faces the camera: from her side, a pizza oven she stood 0.27 m from started inside the ray's first 0.35 m and was
@@ -1109,7 +1110,9 @@ export class Room {
             RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
             for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
                 const o = h.object;
-                if (!o.isMesh || hit.has(o)) continue;
+                if (!o.isMesh) continue;
+                if (h.distance < far * NEAR_GONE) gone.add(o);
+                if (hit.has(o)) continue;
                 if (this.fadeable(o)) hit.add(o);        // (the room's shell: never — the camera is clipped to it)
             }
         }
@@ -1125,6 +1128,7 @@ export class Room {
                 RAY.set(RV.copy(cam.position), RD.normalize()); RAY.near = 0.02; RAY.far = far;
                 for (const h of RAY.intersectObjects(this.rayRoots(), true)) {
                     const x = h.object;
+                    if (x.isMesh && h.distance < far / 0.85 * NEAR_GONE) gone.add(x);
                     if (!x.isMesh || hit.has(x)) continue;
                     // (a tall but narrow thing — a door standing open — fades here too; a partition / a room's wall never)
                     if (this.fadeable(x) && (!this.wallLike(x) || narrow(x))) hit.add(x);
@@ -1137,10 +1141,13 @@ export class Room {
             o.material = Array.isArray(m0) ? ms : ms[0];
         }
         for (const [o, f] of faded) {
-            const want = hit.has(o) ? ORBIT.fadeTo : 1;
+            // (ci/camfix2: a piece nearer the lens than her — the front wall + the open front door behind her at Ima's
+            //  door — goes ALL the way: a 0.18 wash across a phone read as a pale fog band, not as "see-through")
+            const want = hit.has(o) ? (gone.has(o) ? 0 : ORBIT.fadeTo) : 1;
             f.a += (want - f.a) * 0.35;
-            if (want === 1 && f.a > 0.97) { o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
+            if (want === 1 && f.a > 0.97) { o.visible = true; o.material = f.m0; for (const m of f.ms) m.dispose(); faded.delete(o); continue; }
             for (const m of f.ms) m.opacity = f.a;
+            o.visible = f.a > 0.03 || !gone.has(o);
         }
     }
     /** Tests: the first opaque room mesh between the lens and her chest ("" = a clear view). */

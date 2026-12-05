@@ -241,7 +241,7 @@ module.exports = {
         const feet = o.position.clone().project(cam), head = o.position.clone().setY(o.position.y + 1.75).project(cam);
         let op = 1; o.traverse(m => { if (m.isMesh && m.material && !m.userData.depthTwin) for (const q of [].concat(m.material)) if (q.transparent) op = Math.min(op, q.opacity); });
         return { share: +((Math.min(1, head.y) - Math.max(-1, feet.y)) / 2).toFixed(2), head: [+head.x.toFixed(2), +head.y.toFixed(2)], feetY: +feet.y.toFixed(2), op: +op.toFixed(2), faded: !!o.userData.fadedNow,
-          D: +cam.position.distanceTo(o.position).toFixed(2), cam: cam.position.toArray().map(a => +a.toFixed(2)), wall: r.debugBlocked(), yaw: +ctx.cam.free.yaw.toFixed(2), ry: r.roomy ? r.roomy.yaw : null, near: r.near && r.near.who || null, idle: +ctx.cam.free.idle.toFixed(1) }; })()`;
+          D: +cam.position.distanceTo(o.position).toFixed(2), cam: cam.position.toArray().map(a => +a.toFixed(2)), wall: r.debugBlocked(), yaw: +ctx.cam.free.yaw.toFixed(2), down: (() => { const v = new window.__THREE.Vector3(); cam.getWorldDirection(v); return Math.round(-Math.asin(v.y) * 180 / Math.PI); })(), ry: r.roomy ? r.roomy.yaw : null, near: r.near && r.near.who || null, idle: +ctx.cam.free.idle.toFixed(1) }; })()`;
       // the very first picture inside (what a player sees as she walks in: at the front door, facing in — the art pass's ghost)
       for (const [vw, vh, view] of [[390, 844, "up"], [844, 390, "side"]]) {
         await t.page.setViewportSize({ width: vw, height: vh });
