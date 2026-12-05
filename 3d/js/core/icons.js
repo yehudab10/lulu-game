@@ -32,7 +32,7 @@ const D = {
     trophy: [GOLD, "#e8a10c", 0, `<path class="n" d="M7 6H4.2c0 3.4 1.4 5.2 3.6 5.6M17 6h2.8c0 3.4-1.4 5.2-3.6 5.6"/><path class="b" d="M8 19h8v2.4H8z"/><path class="a" d="M10.5 14.6h3l.5 4.4h-4z"/><path class="a" d="M6.6 3h10.8v4.6c0 4-2.4 7-5.4 7s-5.4-3-5.4-7z"/><path class="h" d="M8.6 5h1.4v3.4c0 1 .3 2 .8 2.8-1.4-.4-2.2-1.6-2.2-3.4z"/>`],
     phone: [PINK, SKY, 0, `<rect class="a" x="5.4" y="2.4" width="13.2" height="19.2" rx="3"/><rect class="b" x="7.4" y="5.2" width="9.2" height="12" rx="1"/><path class="k" d="M10.6 19.2h2.8" style="stroke-width:1.6"/><path class="h" d="M8.4 6.2h2.4L8.4 9.4z"/>`],
     pause: ["#fff", 0, 0, `<rect class="a" x="5.4" y="4" width="4.6" height="16" rx="1.6"/><rect class="a" x="14" y="4" width="4.6" height="16" rx="1.6"/>`],
-    foot: [PINK, PURPLE, "#ffd2b0", `<circle class="c" cx="13" cy="4.6" r="2.4"/><path class="a" d="M10.8 8.4h3.8l1.4 6h-6.4z"/><path class="n" d="M11 10.4l-2.6 3.2M14.6 9.6l2.8 2.6" style="stroke-width:2.4"/><path class="n" d="M11.4 14.4l-1.8 6.4M14.4 14.4l2 6" style="stroke-width:2.8"/>`],
+    foot: [PINK, PURPLE, "#ffd2b0", `<path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke-width:4.2"/><path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke:var(--ic-c,#ffd2b0);stroke-width:2"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke-width:4.6"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke:var(--ic-b,${PURPLE});stroke-width:2.4"/><path class="a" d="M10.6 8h4.2l2.4 8H8.2z"/><circle class="c" cx="12.8" cy="4.8" r="2.8"/><path style="fill:#6b3b22" d="M10 4.8a2.8 2.8 0 0 1 5.6-.2c-1.2.2-2.4-.4-3-1.2-.6.8-1.4 1.4-2.6 1.4z"/>`],
     run: [PINK, PURPLE, "#ffd2b0", `<circle class="c" cx="15.4" cy="4.4" r="2.4"/><path class="a" d="M10.6 8.6l4.4-.6 .4 5.8-5.6.8z"/><path class="n" d="M14.8 9.4l3.4 2.4M10.8 10.2l-3.4.2" style="stroke-width:2.4"/><path class="n" d="M11.2 14.6l-4 2.6-1.8-.6M14.6 13.8l1.6 3.6 3.2 2" style="stroke-width:2.8"/><path class="n" d="M2.6 8.4h3M2 12h2.4" style="stroke-width:1.6;opacity:.6"/>`],
     car: [PINK, SKY, "#3a2a3e", `<path class="a" d="M3 13.2l1.6-4.6C5 7.4 5.8 6.8 7 6.8h10c1.2 0 2 .6 2.4 1.8l1.6 4.6v4.4H3z"/><path class="b" d="M6.4 11.6l1-3h9.2l1 3z"/><circle class="c" cx="7.4" cy="17.6" r="2.4"/><circle class="c" cx="16.6" cy="17.6" r="2.4"/><circle class="w" cx="4.8" cy="14.4" r=".8" style="stroke:none"/><circle class="w" cx="19.2" cy="14.4" r=".8" style="stroke:none"/><path class="h" d="M7.6 10.6l.6-1.6h2l-1.4 1.6z"/>`],
     hand: [CREAM, PINK, 0, `<path class="a" d="M7 12.8V6.4a1.4 1.4 0 0 1 2.8 0v4.4V4.6a1.4 1.4 0 0 1 2.8 0v6.2V5.4a1.4 1.4 0 0 1 2.8 0v5.8-3.6a1.4 1.4 0 0 1 2.8 0v6.6c0 4-2.6 7-6.4 7-2.6 0-4-1.2-5.4-3.4l-2.6-4c-.7-1 .8-2.4 1.8-1.4z"/>`],
@@ -115,7 +115,7 @@ const D = {
     take: [CREAM, GOLD, 0, `<circle class="b" cx="15.6" cy="6.4" r="3.8"/><path class="a" d="M3 13.6l3.2-2.6c1-.8 2.4-.8 3.4 0l2 1.6h5.2a1.6 1.6 0 0 1 0 3.2h-4.6l5.2.2 3.2-2.4a1.6 1.6 0 0 1 2 2.4l-4 3.6a3 3 0 0 1-2 .8H8.2L5.4 21.6z"/>`],
     give: [PINK, GOLD, CREAM, `<rect class="a" x="10.2" y="3" width="8.4" height="7.4" rx="1"/><path class="b" d="M13.6 3h1.6v7.4h-1.6z" style="stroke:none"/><path class="c" d="M3 13.6l3.2-2.6c1-.8 2.4-.8 3.4 0l2 1.6h5.2a1.6 1.6 0 0 1 0 3.2h-4.6l5.2.2 3.2-2.4a1.6 1.6 0 0 1 2 2.4l-4 3.6a3 3 0 0 1-2 .8H8.2L5.4 21.6z"/>`],
     open: [BROWN, GOLD, "#fff3b0", `<path class="c" d="M5 21V3.4h14V21z" style="stroke:none;opacity:.9"/><path class="a" d="M5 21V3.4l8.4 1.8v17.4z"/><circle class="b" cx="11" cy="13.4" r="1.1"/><path class="n" d="M5 3.4h14V21M2.6 21h18.8"/>`],
-    walk: [PINK, PURPLE, "#ffd2b0", `<circle class="c" cx="13" cy="4.6" r="2.4"/><path class="a" d="M10.8 8.4h3.8l1.4 6h-6.4z"/><path class="n" d="M11 10.4l-2.6 3.2M14.6 9.6l2.8 2.6" style="stroke-width:2.4"/><path class="n" d="M11.4 14.4l-1.8 6.4M14.4 14.4l2 6" style="stroke-width:2.8"/>`],
+    walk: [PINK, PURPLE, "#ffd2b0", `<path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke-width:4.2"/><path class="n" d="M10.6 9.8l-3 3.6M14.8 9.6l2.8 3.2" style="stroke:var(--ic-c,#ffd2b0);stroke-width:2"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke-width:4.6"/><path class="n" d="M11.2 15l-1.6 5.8M14.2 15l1.8 5.6" style="stroke:var(--ic-b,${PURPLE});stroke-width:2.4"/><path class="a" d="M10.6 8h4.2l2.4 8H8.2z"/><circle class="c" cx="12.8" cy="4.8" r="2.8"/><path style="fill:#6b3b22" d="M10 4.8a2.8 2.8 0 0 1 5.6-.2c-1.2.2-2.4-.4-3-1.2-.6.8-1.4 1.4-2.6 1.4z"/>`],
     roll: [PINK, PURPLE, 0, `<circle class="a" cx="12" cy="13" r="6.4"/><path class="n" d="M12 13a3.2 3.2 0 1 1 3.2-3.2" style="opacity:.55"/><path class="n" d="M3.6 6.4a10 10 0 0 1 14-2.6" style="stroke-width:2.2"/><path class="n" d="M15.4 1.8l2.4 2-2.4 2.4" style="stroke-width:2.2"/>`],
     jump: [PINK, 0, 0, `<path class="a" d="M12 2.6l7.4 8h-4.2v6.6H8.8v-6.6H4.6z"/><path class="n" d="M6 21h12" style="stroke-width:2.4;opacity:.6"/>`],
     up: ["#fff", 0, 0, `<path class="n" d="M5 15l7-7 7 7" style="stroke-width:3.2"/>`],
@@ -132,6 +132,41 @@ const D = {
     skip: ["#fff", 0, 0, `<path class="a" d="M3.6 5.4c0-.8.9-1.2 1.5-.8l7.2 5.6c.5.4.5 1.2 0 1.6l-7.2 5.6c-.6.4-1.5 0-1.5-.8zM11.4 5.4c0-.8.9-1.2 1.5-.8l7.2 5.6c.5.4.5 1.2 0 1.6l-7.2 5.6c-.6.4-1.5 0-1.5-.8z"/>`],
     stuck: [ORANGE, 0, 0, `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="w" cx="12" cy="12" r="4.2"/><path class="w" d="M9.6 3.2h4.8l-1 5h-2.8zM9.6 20.8h4.8l-1-5h-2.8zM3.2 9.6v4.8l5-1v-2.8zM20.8 9.6v4.8l-5-1v-2.8z"/>`],
     nitro: [BLUE, SKY, ORANGE, `<path class="c" d="M2.6 12l4-3v6z"/><rect class="a" x="6.4" y="7.4" width="13" height="9.2" rx="4.6"/><rect class="b" x="9" y="9.6" width="5" height="4.8" rx="1.2" style="stroke:none"/><path class="h" d="M9 8.8h7v1H9z"/>`],
+    rocket: ["#fff", RED, ORANGE, `<path class="c" d="M7.4 16.6l-3 4.4 4.4-3z"/><path class="b" d="M8.4 11.4l-4 .8-1.4 3.4 4-1zM12.6 15.6l-.8 4-3.4 1.4 1-4z"/><path class="a" d="M8 16l-.8-.8C9 9.4 13.4 4 20.6 3.4 20 10.6 14.6 15 8.8 16.8z"/><circle class="b" cx="15" cy="9" r="2"/>`],
+    pepper: [RED, GREEN, 0, `<path class="b" d="M15.6 6.6c.2-1.8 1.4-3.2 3.4-3.8l.6 1.4c-1.4.4-2.2 1.4-2.4 2.8z"/><path class="a" d="M14 6.4c2.6-.6 5 1.4 4.6 4.4C18 16 12 20.6 4.2 21.2c-.8 0-1-.8-.4-1.2 5-2.4 7.2-6.2 7.8-10.6.2-1.6 1-2.6 2.4-3z"/><path class="h" d="M13 9c.6-.8 1.4-1.2 2.2-1.2l-.4 1.2c-.6.2-1 .6-1.2 1z"/>`],
+    unlock: [GOLD, GREY, 0, `<path class="n" d="M7.6 10.4V7.6a4.4 4.4 0 0 1 8.6-1.4" style="stroke-width:2.4"/><rect class="a" x="4.6" y="10.4" width="14.8" height="10.8" rx="2.4"/><path class="k" d="M12 14.4v2.8" style="stroke-width:2.4"/>`],
+    smile: [GOLD, 0, 0, `<circle class="a" cx="12" cy="12" r="9.2"/><circle class="k" cx="9" cy="10" r="1.3" style="stroke:none"/><circle class="k" cx="15" cy="10" r="1.3" style="stroke:none"/><path class="n" d="M7.8 13.6c1 2 2.4 3 4.2 3s3.2-1 4.2-3" style="stroke-width:2"/><path class="h" d="M6 9a6.6 6.6 0 0 1 3-3.4l.5 1.1A5.4 5.4 0 0 0 7.2 9.4z"/>`],
+    banana: [GOLD, BROWN, 0, `<path class="a" d="M4 13.6c3.4 3.2 9.6 3 13.4-1.4 1.6-2 2.4-4.4 2.4-7l1.4-.8-1-1.6-2 .6C18 8.6 15 12 10.6 12.4c-2.4.2-4.6-.2-6.2-1-.8-.4-1.2 1.6-.4 2.2z"/><path class="b" d="M19.8 4.6l1.4-.8-1-1.6-1.4.4z"/><path class="n" d="M6 14.6c4 1.6 8.6.4 11.2-2.8" style="opacity:.45"/>`],
+    swap: ["#fff", 0, 0, `<path class="n" d="M5 9a7.4 7.4 0 0 1 12.8-2.6M19 15a7.4 7.4 0 0 1-12.8 2.6" style="stroke-width:2.6"/><path class="n" d="M18.4 3v3.8h-3.8M5.6 21v-3.8h3.8" style="stroke-width:2.6"/>`],
+    road: ["#6b6070", "#fff", 0, `<path class="a" d="M8.4 2.8h7.2L21 21.2H3z"/><path class="n" d="M12 4.6v2.6M12 10v3M12 16v4" style="stroke:#fff;stroke-width:2"/>`],
+    shoe: [PINK, "#fff", 0, `<path class="a" d="M2.6 16.4V9.6c0-1 .8-1.6 1.8-1.2l3.4 1.4c1 .4 2 0 2.6-.8l1-1.4 2.8 3.6c.8 1 2 1.6 3.2 1.8l2.4.4c1.4.2 2.4 1.4 2.4 2.8v.2z"/><path class="b" d="M2.6 16.4h19v2.2c0 .8-.6 1.4-1.4 1.4H4a1.4 1.4 0 0 1-1.4-1.4z"/><path class="n" d="M10.6 10.6l1.8 1M12.4 9.4l1.8 1" style="stroke-width:1.4"/>`],
+    city: [BLUE, SKY, GOLD, `<rect class="a" x="3" y="9" width="6.6" height="12.2" rx=".6"/><rect class="b" x="9.6" y="3" width="6.4" height="18.2" rx=".6"/><rect class="a" x="16" y="11.4" width="5" height="9.8" rx=".6"/><path class="c" d="M11.6 6h2.4M11.6 9.4h2.4M11.6 12.8h2.4M5 12h2.4M5 15.4h2.4" style="stroke-width:1.6"/>`],
+    palette: [CREAM, RED, BLUE, `<path class="a" d="M12 2.8c5.4 0 9.6 3.8 9.6 8.4 0 3-2.2 4.6-4.6 4.6h-1.6c-1.2 0-1.8 1.2-1.2 2.2.8 1.4-.2 3.2-2.2 3.2C6.6 21.2 2.4 17 2.4 11.8 2.4 6.8 6.6 2.8 12 2.8z"/><circle class="b" cx="7.4" cy="11" r="1.6"/><circle class="c" cx="10.4" cy="6.8" r="1.6"/><circle class="g" cx="15.4" cy="7.2" r="1.6"/><circle class="k" cx="17.6" cy="11.2" r="1.4" style="fill:#43c463"/>`],
+    news: ["#fff", GREY, 0, `<path class="b" d="M18 6.4h2.6v12.2a2.2 2.2 0 0 1-4.4 0V6.4z"/><path class="a" d="M3.4 4h14.6v14.6c0 1.2.6 2.2 1.6 2.6H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><rect class="b" x="6" y="7" width="5" height="4.4" rx=".4"/><path class="n" d="M13 7.6h2.4M13 10.4h2.4M6 14.2h9.4M6 17h9.4" style="stroke-width:1.6"/>`],
+    tv: [INK, SKY, 0, `<path class="n" d="M8.4 2.6l3.6 3.4 3.6-3.4" style="stroke-width:1.8"/><rect class="a" x="2.4" y="6" width="19.2" height="13.4" rx="2.6"/><rect class="b" x="4.6" y="8.2" width="14.8" height="9" rx="1.2" style="stroke:none"/><path class="n" d="M8 21.4h8"/><path class="h" d="M6 9.4h3.2L6 12.2z"/>`],
+    pad: [PURPLE, "#fff", 0, `<path class="a" d="M7.2 6.4h9.6c2.6 0 4.2 1.8 4.8 4.4l1 5c.4 2.2-1 3.8-2.8 3.8-1.4 0-2.2-.8-2.8-2l-.8-1.6H7.8L7 17.6c-.6 1.2-1.4 2-2.8 2-1.8 0-3.2-1.6-2.8-3.8l1-5c.6-2.6 2.2-4.4 4.8-4.4z"/><path class="n" d="M7.4 9.6v4M5.4 11.6h4" style="stroke:#fff;stroke-width:1.8"/><circle class="b" cx="16" cy="10.4" r="1.1" style="stroke:none"/><circle class="b" cx="18" cy="12.6" r="1.1" style="stroke:none"/>`],
+    scroll: [CREAM, BROWN, 0, `<path class="a" d="M6.4 3.4h12a2.2 2.2 0 0 1 2.2 2.2v.6h-3v12.4a2.2 2.2 0 0 1-2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2v-1.2h3z"/><path class="b" d="M3.4 17.4h9v1.2a2.2 2.2 0 0 0 2.2 2.2H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><path class="n" d="M9 8h5.6M9 11.2h5.6M9 14.4h3.6" style="stroke-width:1.6"/>`],
+    broom: [GOLD, BROWN, 0, `<path class="n" d="M19.8 3l-7 8.4" style="stroke:${INK};stroke-width:4.4"/><path class="n" d="M19.8 3l-7 8.4" style="stroke:var(--ic-b,${BROWN});stroke-width:2.2"/><path class="a" d="M11.4 10.2l3.6 3c-.6 3.6-3 6.6-6.4 8.2-1.8.8-4.6.4-6-.8 1.6-.6 2.6-1.6 3-2.8-1 .2-2 0-2.8-.6 3.4-1 6.2-3.6 8.6-7z"/><path class="n" d="M7.4 16.2l2.4 1.8M9.2 13.8l2.6 2" style="stroke-width:1.4;opacity:.5"/>`],
+    text: ["#fff", PINK, 0, `<rect class="a" x="2.6" y="3.6" width="18.8" height="16.8" rx="3.4"/><path class="n" d="M6 16.6l3.2-9.2h.4l3.2 9.2M7.2 13.6h4.6M15.4 11.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm2.2 0v5.2" style="stroke:var(--ic-b,${PINK});stroke-width:2"/>`],
+    parking: [BLUE, "#fff", 0, `<rect class="a" x="3" y="3" width="18" height="18" rx="4.4"/><path class="n" d="M9.2 17V7.4h3.6a3.1 3.1 0 0 1 0 6.2H9.2" style="stroke:var(--ic-b,#fff);stroke-width:2.8"/>`],
+    dress: [PINK, GOLD, 0, `<path class="a" d="M9.2 2.8h5.6l-.6 4 1.4 1.6-.6 2.2 5 9.8c-2.4 1-5 1.4-8 1.4s-5.6-.4-8-1.4l5-9.8-.6-2.2 1.4-1.6z"/><path class="b" d="M9.4 10.6h5.2" style="stroke-width:2"/><path class="h" d="M8 15.6l1.6-3.4h1l-1.2 3.6z"/>`],
+    candle: [CREAM, GOLD, ORANGE, `<path class="c" d="M12 2.4c1.4 1.8 2.2 3 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1.2.8-2.4 2.2-4.2z"/><path class="b" d="M12 4.8c.6.8 1 1.4 1 2a1 1 0 0 1-2 0c0-.6.4-1.2 1-2z" style="stroke:none"/><rect class="a" x="9" y="9.6" width="6" height="11.6" rx="1"/><path class="h" d="M10.2 11h1.2v8.4h-1.2z"/>`],
+    drop: [BLUE, 0, 0, `<path class="a" d="M12 2.6c3.6 4.6 6.4 8 6.4 11.6a6.4 6.4 0 0 1-12.8 0c0-3.6 2.8-7 6.4-11.6z"/><path class="h" d="M8.6 13.8c0-1.4.6-2.8 1.6-4.2l.8.6c-.8 1.2-1.2 2.4-1.2 3.6z"/>`],
+    stop: [RED, "#fff", 0, `<path class="a" d="M8.2 2.6h7.6l5.6 5.6v7.6l-5.6 5.6H8.2l-5.6-5.6V8.2z"/><path class="n" d="M7.6 12h8.8" style="stroke:var(--ic-b,#fff);stroke-width:3"/>`],
+    boom: [GOLD, ORANGE, 0, `<path class="b" d="M12 1.8l2 5.2 5.4-2.4-2.2 5.4 5 2-5 2 2.2 5.4-5.4-2.4-2 5.2-2-5.2-5.4 2.4 2.2-5.4-5-2 5-2-2.2-5.4L10 7z"/><path class="a" d="M12 6.6l1.2 3 3.2-1.4-1.4 3.2 3 1.2-3 1.2 1.4 3.2-3.2-1.4-1.2 3-1.2-3-3.2 1.4 1.4-3.2-3-1.2 3-1.2-1.4-3.2 3.2 1.4z" style="stroke:none"/>`],
+    bulb: [GOLD, GREY, 0, `<path class="a" d="M12 2.6a6.4 6.4 0 0 1 3.8 11.6c-.8.6-1.2 1.4-1.2 2.4H9.4c0-1-.4-1.8-1.2-2.4A6.4 6.4 0 0 1 12 2.6z"/><rect class="b" x="9.2" y="16.6" width="5.6" height="4.4" rx="1.2"/><path class="h" d="M8.4 8a3.8 3.8 0 0 1 2.4-2.6l.4 1.2a2.6 2.6 0 0 0-1.6 1.8z"/>`],
+    icecream: [PINK, "#e8b57d", CREAM, `<path class="b" d="M7.4 11.4h9.2L12 21.6z"/><path class="n" d="M9 13.6l4.6 3.6M15 13.6l-4.6 3.6" style="stroke-width:1.2;opacity:.5"/><circle class="c" cx="9.4" cy="9" r="3.4"/><circle class="a" cx="14.6" cy="9" r="3.4"/><circle class="a" cx="12" cy="5.6" r="3.2"/><path class="h" d="M10.6 4.6a1.8 1.8 0 0 1 1.4-1l.2.9a1 1 0 0 0-.8.6z"/>`],
+    trash: [GREY, "#9c93a6", 0, `<path class="a" d="M5.6 7.4h12.8l-1.2 13.4a1.6 1.6 0 0 1-1.6 1.4H8.4a1.6 1.6 0 0 1-1.6-1.4z"/><path class="n" d="M9.6 10.6v8.4M14.4 10.6v8.4" style="stroke-width:1.6;opacity:.6"/><rect class="b" x="3.6" y="4.6" width="16.8" height="3" rx="1.4"/><path class="n" d="M9.6 4.6V3.4h4.8v1.2" style="stroke-width:1.8"/><path class="h" d="M7.6 9.2h1.2l.6 9h-1z"/>`],
+    save: [BLUE, "#fff", GREY, `<path class="a" d="M3.4 5a1.6 1.6 0 0 1 1.6-1.6h11.4l4.2 4.2V19a1.6 1.6 0 0 1-1.6 1.6H5A1.6 1.6 0 0 1 3.4 19z"/><rect class="b" x="7" y="3.4" width="8.4" height="5.6" rx=".8"/><rect class="c" x="12.2" y="4.4" width="2" height="3.4" style="stroke:none"/><rect class="b" x="6.4" y="12.6" width="11.2" height="8" rx="1"/><path class="n" d="M8.6 15.4h6.8M8.6 18h4.6" style="stroke-width:1.3;opacity:.45"/>`],
+    minus: ["#fff", 0, 0, `<path class="n" d="M5 12h14" style="stroke-width:3.2"/>`],
+    ball: [ORANGE, 0, 0, `<circle class="a" cx="12" cy="12" r="9"/><path class="n" d="M3 12h18M12 3v18M5.6 5.6c2.6 2.4 2.6 10.4 0 12.8M18.4 5.6c-2.6 2.4-2.6 10.4 0 12.8" style="stroke-width:1.5"/><path class="h" d="M6.4 8.2a7 7 0 0 1 2.2-2.6l.6 1a5.8 5.8 0 0 0-1.8 2.2z"/>`],
+    shades: [INK, PINK, 0, `<path class="n" d="M2.4 9.4h19.2" style="stroke-width:2"/><path class="a" d="M3.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="a" d="M13.4 9.4h7.2v2.6a3.6 3.6 0 0 1-7.2 0z"/><path class="h" d="M4.8 10.8h1.6l-.8 2.4H4.6z" style="opacity:.8"/><path class="h" d="M14.8 10.8h1.6l-.8 2.4h-1z" style="opacity:.8"/>`],
+    sock: [PINK, "#fff", 0, `<path class="a" d="M8.4 2.6h7.4v9.6l-5.8 6.6a3.4 3.4 0 0 1-5.2-4.4l3.6-4.2z"/><path class="b" d="M8.4 2.6h7.4v3.2H8.4z"/><path class="n" d="M8.4 8.4h7.4" style="stroke-width:1.4;opacity:.5"/><path class="h" d="M9.6 9.6h1.2v2.4l-1.4 1.6-.6-.6 .8-1z"/>`],
+    duck: [GOLD, ORANGE, 0, `<path class="a" d="M4 13.6c0 4 3.4 6.8 8.4 6.8s8.6-2.6 8.6-7c0-1.8-1.4-2.4-2.8-1.6l-2.8 1.4a5.2 5.2 0 1 0-8.2-2.6c-1.6.2-3.2 1.2-3.2 3z"/><path class="b" d="M14.8 6.6l4-1-.4 2.6z"/><circle class="k" cx="12.6" cy="6.4" r="1" style="stroke:none"/><path class="n" d="M8 14.6c1.6 1.8 4 2.2 6.4 1.2" style="stroke-width:1.4;opacity:.6"/><path class="h" d="M9.8 5.2a3 3 0 0 1 1.6-1.4l.4 1a1.8 1.8 0 0 0-1 .8z"/>`],
+    window: [SKY, CREAM, 0, `<rect class="b" x="3.4" y="2.6" width="17.2" height="18.8" rx="1.6"/><rect class="a" x="5.6" y="4.8" width="12.8" height="14.4" rx=".6"/><path class="n" d="M12 4.8v14.4M5.6 12h12.8" style="stroke-width:2"/><path class="w" d="M6.8 6.2l3-.2-3 4z" style="stroke:none;opacity:.8"/><path class="n" d="M2.4 21.4h19.2" style="stroke-width:2"/>`],
+    scissors: [GREY, PINK, 0, `<path class="a" d="M8 9.6L19.4 3.4l.6 1L10 11.6zM8 14.4l11.4 6.2.6-1L10 12.4z"/><circle class="b" cx="6" cy="7.4" r="3.2"/><circle class="b" cx="6" cy="16.6" r="3.2"/><circle class="w" cx="6" cy="7.4" r="1.3"/><circle class="w" cx="6" cy="16.6" r="1.3"/><circle class="k" cx="10.8" cy="12" r="1" style="stroke:none"/>`],
+    sign: [CREAM, BROWN, PINK, `<path class="b" d="M11 12.6h2v9h-2z"/><rect class="a" x="2.6" y="2.8" width="18.8" height="10.8" rx="1.6"/><path class="n" d="M6 6.8h12M6 9.8h8" style="stroke:var(--ic-c,${PINK});stroke-width:2"/>`],
+    tractor: [GREEN, GREY, GOLD, `<path class="a" d="M3.4 15.4V10h6.4l1.2-5h5.2l.8 6.6 3.6.8v3z"/><rect class="w" x="12" y="6.4" width="3.2" height="3.6" rx=".4"/><circle class="b" cx="7.4" cy="16.6" r="4.2"/><circle class="c" cx="7.4" cy="16.6" r="1.6"/><circle class="b" cx="18" cy="18" r="2.8"/><circle class="c" cx="18" cy="18" r="1"/><path class="n" d="M5.2 10V6.6" style="stroke-width:1.8"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -143,7 +178,7 @@ const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "co
     lottery: "ticket", hotel: "bell", airport: "plane", speaker: "sound", unlock: "key", pet: "paw", rest: "bed", sleep: "bed" };
 export const ICONS = Object.keys(D);
 // one-colour glyphs (arrows, ✕, ❚❚…): drawn in the text colour (currentColor), so they sit on any button
-const FLAT = new Set(["back", "close", "check", "plus", "up", "down", "next", "pause", "skip"]);
+const FLAT = new Set(["back", "close", "check", "plus", "minus", "up", "down", "next", "pause", "skip", "swap"]);
 
 // ── emoji → icon: what iconize() swaps (the HUD's own words; characters' lines are never run through it) ────────────
 export const EMOJI = {
@@ -170,7 +205,23 @@ export const EMOJI = {
     "🏷️": "tag", "🔍": "search", "🔎": "search", "✨": "sparkle", "💫": "sparkle", "💃": "dance", "🕺": "dance", "🪑": "sit",
     "🐾": "paw", "🐕": "paw", "🐶": "paw", "🐈": "paw", "🤸": "roll", "🤸‍♀️": "roll", "⤴": "jump", "⤴️": "jump", "🌳": "tree",
     "📶": "online", "🎳": "bowling", "🎩": "hat", "⏭": "skip", "⏭️": "skip", "🆘": "stuck", "🔙": "back", "✅": "check", "✔️": "check",
+    "🚀": "rocket", "🌶️": "pepper", "🌶": "pepper", "🔓": "unlock", "😀": "smile", "😃": "smile", "😊": "smile", "🍌": "banana",
+    "🎒": "bag", "🔄": "swap", "🔁": "swap", "🛣️": "road", "🛣": "road", "👟": "shoe", "🏙️": "city", "🏙": "city", "🥛": "cup", "🥖": "food",
+    "🎨": "palette", "🗞️": "news", "🗞": "news", "📰": "news",
+    "📺": "tv", "🎮": "pad", "🕹️": "pad", "📜": "scroll", "🧹": "broom", "🔠": "text", "🔤": "text", "🫶": "heart", "📳": "phone",
+    "🛞": "steer", "🔃": "swap", "🖼️": "camera", "🧭": "map", "🪪": "user", "🔕": "mute", "🌈": "sparkle", "🏃‍♂️": "run",
+    "🅿️": "parking", "🅿": "parking", "🚑": "hospital", "🩹": "hospital", "💜": "heart", "💕": "heart", "👗": "dress", "👚": "dress",
+    "🧥": "dress", "🕯️": "candle", "🚐": "bus", "🚂": "bus", "💧": "drop", "🍲": "food", "🥪": "food", "🥐": "food", "🍔": "food", "🥘": "food",
+    "😎": "smile", "🚧": "warn", "🤝": "give", "🍦": "icecream", "🛑": "stop", "😴": "bed", "💤": "bed", "🧾": "list", "🎀": "gift",
+    "💥": "boom", "🦸‍♀️": "user", "🍺": "cup", "🥂": "party", "👜": "bag", "🧺": "cart", "⬅": "back", "⬅️": "back", "💡": "bulb",
+    "🎤": "music", "📢": "horn", "💨": "nitro", "📚": "book", "🛬": "plane", "🛫": "plane",
     "❌": "close", "✖️": "close", "➕": "plus", "🥤": "cup", "🗣️": "talk", "💭": "talk", "🧳": "jobs", "🍽️": "food", "🧁": "food",
+    "🗑️": "trash", "🗑": "trash", "💾": "save", "➖": "minus", "🏀": "ball", "🕶️": "shades", "🕶": "shades",
+    "🚔": "siren", "🕵️": "search", "📥": "down", "📤": "up", "◀": "back", "◀️": "back", "🎓": "hat", "🏛️": "bank",
+    "🏖️": "umbrella", "💦": "drop", "🚰": "drop", "🎈": "party", "🪩": "dance", "🕎": "candle", "🗂️": "list", "🧑‍💼": "user",
+    "👧": "user", "👵": "user", "👨": "user", "🧍": "user", "🧍‍♀️": "user", "💁‍♀️": "user", "👩‍👧": "friends",
+    "🧦": "sock", "🦆": "duck", "🐥": "duck", "🪟": "window", "✂️": "scissors", "✂": "scissors", "💇": "scissors",
+    "💇‍♀️": "scissors", "🪧": "sign", "🚜": "tractor",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
@@ -182,12 +233,14 @@ const CSS = `
 .ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; overflow: visible;
   stroke: var(--ic-line, ${INK}); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none; }
 .ic .a { fill: var(--ic-a, var(--d-a)); } .ic .b { fill: var(--ic-b, var(--d-b)); } .ic .c { fill: var(--ic-c, var(--d-c)); }
-.ic .k { fill: var(--ic-line, ${INK}); } .ic .w { fill: #fff; } .ic .g { fill: ${GOLD}; } .ic .n { fill: none; }
+.ic .k { fill: var(--ic-ink, ${INK}); } .ic .w { fill: #fff; } .ic .g { fill: ${GOLD}; } .ic .n { fill: none; }
 .ic .h { fill: #fff; stroke: none; opacity: .7; }
+/* ON DARK (a dark pill, the prompt, the night): a white rim instead of the ink outline; the flat glyphs take the text colour */
+.ic-dark { --ic-line: rgba(255, 255, 255, .96); }
 .ic.flat { stroke: currentColor; } .ic.flat .a { fill: currentColor; stroke: none; }
 .ie { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
-.ie > .vh, .ic-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ie > .vh, .ic-vh { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0;
+  font-size: 1px; line-height: 1px; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
 `;
 let cssDone = false;
 function ensureCss() {
@@ -256,4 +309,60 @@ export function iconize(html, opts) {
         i = gt + 1;
     }
     return out;
+}
+
+// ── live swapping inside a part of the page (the HUD, the touch buttons, the phone's chrome, menus) ─────────────
+// Features build their HUD text with emoji; one watcher per root swaps the ones the set knows as the text changes.
+// The emoji stays in the text (hidden), so textContent — what features + tests compare — is unchanged: nothing churns.
+// Never inside a character's line (SKIP: text cards, speech bubbles, anything marked data-voice).
+const SKIP = ".ie, .jtext, .jphone .ln, .law-bubble, .bubble, .lp-bub, [data-voice], [data-noicon], script, style, textarea, input, select, option";
+const ANY_EMOJI = /\p{Extended_Pictographic}/u;
+/** Emoji seen in watched text that the set has no drawing for (for the notes; capped). */
+export const MISSES = new Map();
+/** How many text runs were swapped (a test watches that a steady HUD doesn't keep re-swapping: no churn). */
+export const STATS = { swaps: 0 };
+function swapText(node, o) {
+    const s = node.data;
+    if (!s || s.length > 600) return;
+    EMOJI_RE.lastIndex = 0;
+    if (!EMOJI_RE.test(s)) {
+        if (ANY_EMOJI.test(s) && MISSES.size < 300) { const m = s.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu); if (m) for (const e of m) MISSES.set(e, (MISSES.get(e) || 0) + 1); }
+        return;
+    }
+    const p = node.parentNode;
+    if (!p || (p.closest && p.closest(SKIP))) return;
+    EMOJI_RE.lastIndex = 0;
+    const t = document.createElement("template");
+    t.innerHTML = s.replace(/[&<>]/g, c => c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;")
+        .replace(EMOJI_RE, (m, e) => `<span class="ie" data-e="${m}">${icon(EMOJI[e], o)}<span class="vh">${m}</span></span>`);
+    p.replaceChild(t.content, node);
+    STATS.swaps++;
+}
+/** Swap the known emoji in every text node under `root` (once). */
+export function iconizeNode(root, o) {
+    if (!root) return;
+    if (root.nodeType === 3) { swapText(root, o); return; }
+    if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+    for (const n of list) swapText(n, o);
+}
+/** Keep `root` iconized as its text changes (a MutationObserver; cheap: only the changed nodes are looked at). → stop() */
+export function watchIcons(root, o) {
+    if (!root || typeof MutationObserver === "undefined") return () => {};
+    ensureCss();
+    const when = o && o.when;          // (a gate: only while it says so — e.g. the menu card while it's one of ours)
+    if (!when || when()) iconizeNode(root, o);
+    const mo = new MutationObserver(recs => {
+        if (when && !when()) return;
+        for (const r of recs) {
+            if (r.type === "characterData") { swapText(r.target, o); continue; }
+            for (const n of r.addedNodes) {
+                if (n.nodeType === 1 && n.classList.contains("ie")) continue;
+                if (n.isConnected) iconizeNode(n, o);
+            }
+        }
+    });
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
 }

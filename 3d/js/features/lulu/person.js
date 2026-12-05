@@ -16,7 +16,7 @@
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { Person, GESTURES } from "../../core/people.js";
+import { Person, GESTURES, seatedGesture } from "../../core/people.js";
 import { ctx } from "../../core/ctx.js";
 
 const WALK = 3.4, RUN = 7.6;                     // features/foot's walking and running speeds (m/s)
@@ -180,6 +180,7 @@ export class LookPerson extends Person {
         const w = Math.min(1, k / 0.1, (1 - k) / 0.16), g = _g;
         g.armR = g.armL = g.armRz = g.armLz = null; g.lean = g.sway = g.turn = 0;
         a.fn(k, this.t, g);
+        if (this.sitK > 0.5) seatedGesture(g);
         if (g.armR != null || g.armRz != null) poseBone(B.UpperArmR, g.armR != null ? g.armR : 0, g.armRz != null ? g.armRz : -0.06, 0, w);
         if (g.armL != null || g.armLz != null) poseBone(B.UpperArmL, g.armL != null ? g.armL : 0, g.armLz != null ? g.armLz : 0.06, 0, w);
         if (g.armR != null) poseBone(B.ForeArmR, -0.15, 0, 0, w);

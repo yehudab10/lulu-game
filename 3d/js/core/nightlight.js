@@ -84,7 +84,7 @@ export function nightlightFrame(dt, camera) {
     const A = ctx.atmos;
     const night = A && typeof A.night === "number" ? A.night : 0;
     // (a smoothstep on atmos' night: nothing at golden hour, all of it once the sky is dark)
-    const x = Math.min(1, Math.max(0, (night - 0.1) / 0.75));
+    const x = Math.min(1, Math.max(0, (night - 0.05) / 0.9));
     k = x * x * (3 - 2 * x);
     key.intensity = k * NL.key;
     key.visible = true;                // (a light's visibility changes the shader's light count: it always stays in)

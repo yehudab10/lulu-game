@@ -16,6 +16,7 @@
 //  ctx.pins = {
 //    add({ id, name, icon, cat: "shops"|"town"|"help"|"mine", town?, spot?, local?: [lx, lz], lap?: m | "jfk", d?: metres off the road (+ = her side), group?, sub?,
 //          arrive?: "rest"|"jfk" }) → the place          (new places register themselves — e.g. ci/roadside's)
+//    good(fn(p) | id | RegExp, line?) · goodOf(p) — the "what you get here" line under a place's row (ci/places2)
 //    list() · get(id) · ping(id, { from }) · pingKind(key) · clear() · current · target(id?) · arrivedAt(id) · groups() · debug
 //  }
 // ─────────────────────────────────────────────────────────────────────────
@@ -105,6 +106,20 @@ function discoverTick(dt) {
     }
 }
 hook("hud", dt => { try { discoverTick(dt || 1 / 60); } catch (e) { console.error("[pins] discover", e); } });
+// ── 📍 what a place is good for (ci/places2): one plain line under its row on the Map ──
+//   good(fn(p) → line | "")  or  good(id | RegExp, line | fn(p)) — the newest that has a line wins; a place's own `good` first
+const GOOD = [];
+export function good(a, b) {
+    if (typeof a === "function" && b == null) { GOOD.push(a); return; }
+    if (a) GOOD.push(p => ((typeof a === "string" ? a === p.id : a.test(p.id)) ? (typeof b === "function" ? b(p) : b) : ""));
+}
+export function goodOf(p) {
+    if (typeof p === "string") p = get(p);
+    if (!p) return "";
+    try { if (p.good) return String(typeof p.good === "function" ? p.good(p) : p.good); } catch (e) { /* fall through */ }
+    for (let i = GOOD.length - 1; i >= 0; i--) { try { const s = GOOD[i](p); if (s) return String(s); } catch (e) { /* next */ } }
+    return "";
+}
 export function list() { ensureSeed(); return [...REG.values()].filter(p => !p.hidden || !p.hidden()).concat(myHomes()); }
 export function get(id) { ensureSeed(); return REG.get(id) || myHomes().find(p => p.id === id) || null; }
 
@@ -348,7 +363,7 @@ addMenuItem("settings", {
 });
 
 ctx.pins = {
-    add, remove, list, get, ping, pingKind, clear, target, arrivedAt, groups, lapM, pointerOn, setPointer,
+    add, remove, list, get, good, goodOf, ping, pingKind, clear, target, arrivedAt, groups, lapM, pointerOn, setPointer,
     /** Discover by walking: shown(p) (on her Map now?) · essential(p) · discover(id) (a feature: she walked in) · isFresh(id) */
     shown, essential, discover, isFresh, seenFresh,
     get current() { return PS.ping; },

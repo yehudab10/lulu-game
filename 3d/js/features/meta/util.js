@@ -1,6 +1,7 @@
 // features/meta — small shared helpers: the (test-overridable) clock, number
 // formatting, a tiny WebAudio chime/grogger synth, and a toast that works on
 // screens where the driving HUD (and its toasts) is hidden.
+import { parse } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import * as H from "../../hud.js";
@@ -111,7 +112,7 @@ function pump() {
     const t = document.createElement("div");
     t.className = "mt " + (cls || "");
     t.style.setProperty("--life", life + "s");
-    t.textContent = text;
+    t.textContent = parse(text).text;                          // (🎬 core/showit.js)
     toastBox.appendChild(t);
     showing = 1;
     setTimeout(() => { showing = 0; pump(); }, Math.max(700, life * 1000 - 600));

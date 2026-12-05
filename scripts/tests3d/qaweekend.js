@@ -115,7 +115,7 @@ const besideCar = t => t.game(`(() => { const F = ctx.foot.debug.F, c = F.car &&
  *  stick on the 📝 / ON FOOT chips on a phone on its side, the prompt on the speedo with a controller on a phone held
  *  upright — checked here now; scripts/tests3d/hudfit.js covers more screens + the ⏭ / WELCOME cases.) */
 const hudOverlap = t => t.L(`(() => { const out = [], W = innerWidth, H = innerHeight;
-    for (const e of document.querySelectorAll("#hud .hud-tl .pill, #hud .trip, #tripLabel, #pauseBtn, #phoneBtn, #slot-left > *, #slot-right > *, #hud .speedo, #skipBtn, #banner, #slot-bottom .prompt, #padHint, #stickBase")) {
+    for (const e of document.querySelectorAll("#hud .hud-tl .pill, #tripLabel, #pauseBtn, #phoneBtn, #slot-left > *, #slot-right > *, #hud .speedo, #skipBtn, #banner, #slot-bottom .prompt, #padHint, #stickBase")) {
       let hid = false; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden" || +c.opacity < 0.1 || n.classList.contains("hidden")) { hid = true; break; } }
       if (hid || !e.textContent.trim() && e.id !== "phoneBtn" && e.id !== "pauseBtn") continue;
       // (a text sliding in / out — jphIn / jphOut run on wall time — is off the edge for a moment on purpose: not a layout fault)

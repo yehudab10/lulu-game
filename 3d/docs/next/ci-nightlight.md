@@ -1,4 +1,2 @@
 # ci/nightlight — Left
-1. Night (landed 2026-12-05) + rooms (landed 2026-12-05). Nothing half-done.
-2. If wanted: a real golden hour + blue hour (atmos/sky.js keyframes), lamp reflections on the wet road, retune the bar's back corner.
-3. `places` locally: "a dismissal costs nothing (1985 → 1940)" — a court / coins check, not lighting; for its owner.
+Nothing. Landed 2026-12-05: night light, rooms, golden + blue hour, the lanes' walls. Wet-road lamp streaks were tried (a pools-mesh kind, 0 draws) and dropped: not clearly better in a picture.

@@ -273,6 +273,7 @@ export async function playRoulette(rt) {
     const c = { done: false };
     RL.seat = c;
     RL.chips = chipKit(rt, { x: at.x + 0.95, z: at.z + 0.42 });
+    rt.lulu.obj.visible = false;                      // (she's at the table: the camera is her eyes)
     const baseCam = rt.updateCamera;
     rt.updateCamera = (dt, snap) => (RL.seat === c ? tableCam(rt, { x: at.x - 0.15, z: at.z }, dt, snap, { y: 2.1, back: 1.45, lookZ: -0.3, upK: 3.4, upY: 2.2 }) : baseCam.call(rt, dt, snap));
     H.showScreen(stripHtml("rl").replace("</div>", `<span class="cz-pill cz-clock">${icon("clock")}<b>—</b></span></div>`), [
@@ -287,7 +288,7 @@ export async function playRoulette(rt) {
     say(pick(LINES.roul.open));
     emit("casino:sit", { machine: "roulette" });
     let ended = false;
-    const end = () => { if (ended) return; ended = true; rt.updateCamera = baseCam; if (RL.chips) { RL.chips.drop(); RL.chips = null; } RL.seat = null; dropSlip(); if (H.screenOpen() && H.screenCard().querySelector(".cz-rl")) H.hideScreen(); drawFelt(); };
+    const end = () => { if (ended) return; ended = true; rt.lulu.obj.visible = true; rt.updateCamera = baseCam; if (RL.chips) { RL.chips.drop(); RL.chips = null; } RL.seat = null; dropSlip(); if (H.screenOpen() && H.screenCard().querySelector(".cz-rl")) H.hideScreen(); drawFelt(); };
     await rt.runMode({
         update(r2, dt, P) {
             if (!H.screenOpen() || !H.screenCard().querySelector(".cz-rl")) c.done = true;

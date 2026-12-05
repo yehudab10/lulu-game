@@ -3,6 +3,19 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+- 2026-12-05 — 📍 Every place says what it's good for: on the 📱 Map each place has a purple line under its name ("A
+  check-up → every heart back"), the shops' lines say today's special, and the ✨ boosts say where they came from. New
+  reasons to go: a check-up at urgent care (hearts to full, 15, once a day), the Neighbourhood Watch sheet at the
+  precinct (cops notice you slower), a parking permit at City Hall's PERMITS window (your cars in that town aren't towed
+  for a day), a safe-deposit box at the bank (a second stash), a finished bowling game (Charm), a free cup in the
+  yeshiva's coffee room (faster on foot), and a power nap when you stop at a rest area (one crash forgiven). Owning a
+  home in a town now gets you the LOCALS' PRICE there: 5% off at every till — so a home in each town pays off. (ci/places2)
+
+- 2026-12-05 — 🎞️ Nobody stands like a statue any more: people in every room and on the porches shift their weight,
+  check a watch, fold their arms, wipe the counter, read, sip, nod along, and talk with their hands; they turn to look
+  when Lulu walks close or someone speaks, and react when she honks, rolls, jumps or uses an item. Rooms where nothing
+  moved (city hall, the courthouse, the trooper posts, the realtor, the shul…) got a wall clock that keeps the game's
+  time, the bowling alley a ceiling fan. Survey: 3d/docs/next/ci-alive.md (before, 0 of 7 people moved in city hall).
 - 2026-12-04 — 🛍️ Better shops: at the makolet, Shmerel's van, the pizza shop and the bakery everything for sale now
   stands on the table / the counter with its price tag; each has a daily special (the same for you and your friends),
   a rare thing a couple of days a week (then SOLD OUT), a punch card (5 buys → the 6th free), closed on
@@ -33,6 +46,8 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
   second wave's briefs (shops, the roll, animation) are in `3d/docs/next/WAVE2.md`. An hourly check-in restarts
   anything a usage limit stops.
 - 2026-12-05 03:30 UTC — 🏠 Houses are different now (ci/housetypes). Every front door opens into one of seven kinds of house that fits the family living there: Bubbe's (plastic on the couch, a wall of photos, a china cabinet, a chiming clock), a young couple's starter flat (small, boxes still packed, a bare bulb), a big family's (two bunk beds, toys everywhere, shoes by the door, the long table), a basement apartment (low ceiling, pipes, one little high window), a new-build (no walls between the rooms, a marble island, nothing on the walls), an old two-family (in through a closed-in porch, a narrow hall with stairs, radiators) and the classic family home. Each has its own size, rooms, colours, light and a little sound. Outside, every house has its own trim and door colour; on the top graphics setting many also have shutters, flower boxes, an awning, porch chairs or planters (phones skip those to stay fast). A house for sale still looks like its type when the realtor shows you round.
+- 2026-12-05 03:00 UTC — 🎨 The game's interface is drawn now, not emoji (ci/icons): hand-drawn hearts (a lost one shakes and breaks), coins that count up, the phone's apps, the pause / settings / title menus, toasts and the ✋ prompts. When someone talks to Lulu, the dialogue box shows that person's real face, with a name plate and proper buttons. Characters' own lines keep their emoji. Rules for everyone: `3d/docs/ui-style.md`.
+- 2026-12-05 03:30 UTC — 🏁 A real title screen (ci/icons): no more cream box — a big bouncing LULU'S ROAD TRIP logo and one big PLAY float over Lulu's street, the coins + the holiday greeting (readable now) sit in the corner. Pause fits a sideways phone without scrolling, and the touch buttons fade away while someone is talking to her (not while she's driving).
 - 2026-12-04 21:15 UTC — Started.
 
 ---
