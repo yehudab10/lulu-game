@@ -202,12 +202,20 @@ async function script(f, data) {
         // SHE picks how to play it
         const pool = BUST_TACTICS.filter(t => t.id !== "honest").sort(() => Math.random() - 0.5).slice(0, 3);
         pool.push(BUST_TACTICS.find(t => t.id === "honest"));
+        // (features/react: pull rank / say what she really thinks — decided by the officer's nature + the facts, no dice)
+        if (ctx.react && ctx.react.on) for (const s of ctx.react.stances("trafficCop", { only: ["rank", "truth"] })) pool.splice(pool.length - 1, 0, { id: "react:" + s.id, label: `${s.icon} ${s.label}`, react: s.id });
         st.talking = false;
         const i = await ask(f, "lulu", "How do you play this, Lulu?", pool.map(t => t.label));
         tactic = pool[i] || pool[0];
-        outcome = FORCE.bustOutcome || (Math.random() < tactic.free ? "free" : "ticket");
-        const match = COP_SCENES.filter(s => s.outcome === outcome && s.tactic === tactic.id);
-        scene = pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
+        if (tactic.react) {
+            const r = ctx.react.stop(tactic.react);
+            outcome = FORCE.bustOutcome || (r.ok ? "free" : "ticket");
+            scene = { title: r.title, lines: r.lines };
+        } else {
+            outcome = FORCE.bustOutcome || (Math.random() < tactic.free ? "free" : "ticket");
+            const match = COP_SCENES.filter(s => s.outcome === outcome && s.tactic === tactic.id);
+            scene = pick(match.length ? match : COP_SCENES.filter(s => s.outcome === outcome));
+        }
     }
     for (const [who, text] of scene.lines) {
         st.talking = who === "cop";

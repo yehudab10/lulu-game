@@ -111,6 +111,7 @@ import "./ilhotel/index.js";       // 🛎️ a place to stay in Israel (roadmap
 import "./sem/index.js";           // 🍋 Midreshet Tequila (ci/sem): Lulu is in sem — a gated campus in Jerusalem, the office, her dorm room + bunk, curfew, class, her chessed; behind SWITCH (?sem=1)
 import "./coach/index.js";         // 🚌 Mazel Trails: a parody intercity coach Midwood ⇄ Lakewood she really rides (a stop + a departures board in each town, the world clock, a window seat, a nap)
 import "./power/index.js";         // 🎩 wealth becomes power (roadmap 58, behind ?power=1): one standing from what she owns + spends, the mayor's weekly favour, the captain's warning, her name on a plaque (the dinner, the username filter)
+import "./react/index.js";         // 🌍 the world reacts (roadmap 61, behind ?react=1): who she is (5 facts per group + person, from what the game counts + who saw what), situations that come to her as a person or a 📱 text (≤ 1, "not now" always), stances in a talk
 import "./tamper/index.js";        // 🔌 tampering (roadmap 57, behind ?tamper=1): a junction box (the block goes dark), a hydrant (a flood), a signal cabinet (a jam), a camera lens (blind) — flags the systems already there read
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
 import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in
