@@ -97,7 +97,7 @@ export const PLACES = [
     { id: "lw:kiddush", town: "lakewood", spot: "yeshiva", kind: "kiddush", tier: 3, price: 8000, hold: 30,
       place: "the kiddush room at the Carpool Lane Shul", room: "The Kiddush Room", of: "The Carpool Lane Shul", by: "the gabbai", host: "The gabbai", along: 4.2, out: -0.8 },
     { id: "mw:simcha", town: "midwood", spot: "shul", kind: "simcha", tier: 3, price: 10000, hold: 30,
-      place: "the simcha hall at Young Israel", room: "The Simcha Hall", of: "Young Israel of East 15½ Street", by: "the gabbai", host: "The gabbai", along: 4.2, out: -0.8 },
+      place: "the simcha hall at Young Israel", room: "The Simcha Hall", of: "Young Israel of East 15½ Street", by: "the gabbai", host: "The gabbai", along: 5.8, out: -0.8 },   // (clear of the gabbai's spot: town › midwood.js off [3, 0.5])
     { id: "lw:dorm", town: "lakewood", spot: "campusDorm", kind: "dorm", tier: 4, price: 18000, hold: 60,
       place: "the dormitory at the big yeshiva", room: "The Dormitory", of: "Beis Medrash Gadol HaMinivan", by: "the dean's office", host: "Reb Zalman, the yeshiva's dinner chairman", along: 3.6, out: -0.6 },
     { id: "lw:wing", town: "lakewood", spot: "hospital", kind: "wing", tier: 5, price: 30000, hold: 0, forever: true,
@@ -150,7 +150,7 @@ export const DEALS = {
     ticket: { rung: 2, who: "Captain Ostrow", chance: 0.25, cut: 0.4, min: 40, maxOwed: 2000, outIn: [1, 4],
         charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Fix a camera ticket" },
     variance: { rung: 3, who: "the mayor's aide", chance: 1 / 3, price: 300, outIn: [1, 4],
-        charge: "ATTEMPTED BRIBERY (A ZONING VARIANCE)", row: "🏗️ A variance for my building" },
+        charge: "ATTEMPTED BRIBERY (A ZONING VARIANCE)", row: "🏠 A variance for my building" },
     inspector: { who: "Inspector Pinchas", chance: 0.2, outIn: [1, 3], finding: 10,
         charge: "ATTEMPTED BRIBERY (THE INSPECTOR'S DONUT FUND)" },
 };
@@ -212,7 +212,7 @@ export const JET_LINES = {
     bought: "She's yours: N-LULU, in the hangar at JFK. Captain Bracha already put your name on the cushions.",
     lapsed: "The leasing company took the jet back. Captain Bracha says it was an honour.",
     upkeep: n => `The hangar billed ${n} coins for the jet today.`,
-    rows: { fly: "✈️ Fly to Israel", home: "✈️ Fly home to JFK", charter: n => `✈️ Charter a jet to Israel · ${n.toLocaleString("en-US")} coins`, charterHome: n => `✈️ Charter a jet home · ${n.toLocaleString("en-US")} coins`, buy: n => `🛩️ Buy a jet · ${n.toLocaleString("en-US")} coins`, nah: "Not now" },
+    rows: { fly: "✈️ Fly to Israel", home: "✈️ Fly home to JFK", charter: n => `✈️ Charter a jet to Israel · ${n.toLocaleString("en-US")} coins`, charterHome: n => `✈️ Charter a jet home · ${n.toLocaleString("en-US")} coins`, buy: n => `✈️ Buy a jet · ${n.toLocaleString("en-US")} coins`, nah: "Not now" },
     card: dir => (dir === "out" ? "N-LULU · JFK → TLV" : "N-LULU · TLV → JFK"),
     cardSub: "No lines. No middle seat. A little towel.",
 };
