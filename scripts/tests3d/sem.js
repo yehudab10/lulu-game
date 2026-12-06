@@ -106,6 +106,10 @@ module.exports = {
       await t.frames(40);
       await t.shot("sem-courtyard");
       t.check("the street-name sign says where she is: Midreshet Tequila", /Tequila/.test(await t.L(`document.body.innerText`)));
+      await g(`ctx.sem.go("court", ${ROT})`); await t.frames(30);
+      await t.shot("sem-main-front");
+      await g(`ctx.sem.go("court", ${Math.PI / 2 + ROT})`); await t.frames(30);
+      await t.shot("sem-dorm-front");
       const pf = await perf(30);
       t.check(`the courtyard on a phone: ${pf.maxCalls} draw calls`, pf.maxCalls <= 260, JSON.stringify(pf));
       // the guard knows her (before she's enrolled: "Name? …Lulu! You're on my list!")
