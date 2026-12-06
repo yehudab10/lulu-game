@@ -146,6 +146,14 @@ export function openConfig(id) {
     CF.log.push({ ev: "open", id });
     return ctx.foot.script({ update(dt, P) { if (!CF.open) return false; if (!H.screenOpen() || !H.screenCard().querySelector(".tsl")) { CF.open = false; preview(null); return false; } H.menuInput(P); return CF.open; } });
 }
+/** features/bank: Tushla Credit on the car's price (the options + the subscription stay cash) — the 2nd term, or null. */
+function finQ(id = CF.id) {
+    const B = ctx.bank;
+    if (!B || !B.loansOn || !B.loansOn() || !B.open || owns("car", id) || B.blocked("car")) return null;
+    const qs = B.quotes({ lender: "tushla", kind: "car", price: EV_CARS[id].price });
+    const q = qs[Math.min(1, qs.length - 1)];
+    return q && q.ok ? q : null;
+}
 function paint(focus = null) {
     const id = CF.id, own = owns("car", id), tot = total(id, CF.cfg);
     const keep = focus || (H.screenCard().querySelector(".focus") || {}).id || null;
@@ -153,6 +161,9 @@ function paint(focus = null) {
         : (CF.armed ? `Tap again to order — ${fmt(tot)} 💰` : `Order — ${fmt(tot)} 💰`);
     const btns = [];
     if (!own) btns.push({ label: `🔑 Test drive (${EV_CONFIG.testSecs} s)`, id: "tslTest", cls: "secondary", action: () => testDrive(id) });
+    const fq = finQ();
+    if (!fq) CF.fin = false;
+    else btns.push({ label: CF.fin ? `🏦 Financed: ${fmt(fq.down)} 💰 down · ${fmt(fq.per)} a statement × ${fq.terms}` : `🏦 Finance the car — ${fmt(fq.down)} 💰 down`, id: "tslFin", cls: "secondary", action: () => { CF.fin = !CF.fin; CF.armed = false; CF.msg = CF.fin ? `Tushla Credit: ${fmt(fq.loan)} borrowed, a flat ${fmt(fq.fee)} fee, ${fmt(fq.per)} on each statement. No humans were involved.` : ""; paint("tslFin"); } });
     btns.push({ label: orderLabel, id: "tslOrder", cls: "tsl-order", action: () => order() });
     btns.push({ label: `Close ${glyph("back")}`, id: "tslClose", cls: "secondary", action: () => close() });
     const card = H.showScreen(html(), btns, { onBack: () => close(), onTab: d => model(d), focus: keep || 0, cls: "tsl-card" });
@@ -204,13 +215,19 @@ export function order() {
     if (own && !tot && inv.selectedSkin !== id && carAway(id)) { CF.msg = `Yours — but it's ${carAway(id)}. Go get it.`; paint("tslOrder"); return { ok: false, why: "away" }; }
     if (own && !tot && inv.selectedSkin !== id && homeLine(id)) { CF.msg = homeLine(id); paint("tslOrder"); return { ok: false, why: "away" }; }
     if (own && !tot) { if (inv.selectedSkin !== id && equipSkin(id)) { ctx.foot.repaintCar && ctx.foot.repaintCar(); CF.msg = "It's out front. It unlocked when it sensed you. Probably."; } paint("tslOrder"); return { ok: true, price: 0 }; }
-    if (!canPay(tot, "car")) { CF.msg = `Insufficient funds — ${fmt(tot - wallet.coins)} 💰 short. The screen says it very calmly.`; CF.armed = false; paint("tslOrder"); return { ok: false, why: "poor" }; }
+    const fq = CF.fin && !own ? finQ(id) : null;
+    if (fq ? !canPay(tot - fq.loan, "down") : !canPay(tot, "car")) { CF.msg = `Insufficient funds — ${fmt(tot - wallet.coins)} 💰 short. The screen says it very calmly.`; CF.armed = false; paint("tslOrder"); return { ok: false, why: "poor" }; }
     if (!CF.armed) { CF.armed = true; CF.msg = "One more tap. (That's the whole sales process.)"; paint("tslOrder"); return { ok: false, why: "armed" }; }
     CF.armed = false;
     let spent = 0;
     // (features/cars on: the new car is DELIVERED — it stands on the forecourt, she gets in it there — deliver.js, ci/fixes6)
     const toLot = !own && carsLive();
-    if (!own) { const r = buyCar(id, { equip: !toLot, select: !toLot }); if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; } spent += r.price; }
+    if (!own) {
+        const r = buyCar(id, { equip: !toLot, select: !toLot, financed: fq ? fq.loan : 0 });
+        if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; }
+        spent += r.price;
+        if (fq) { ctx.bank.sign(fq, { kind: "car", what: id, label: EV_CARS[id].name }); CF.fin = false; }
+    }
     for (const l of L) {
         if (l.sub) { if (schlep.subscribe().ok) spent += l.price; continue; }
         if (!l.g) continue;

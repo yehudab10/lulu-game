@@ -118,6 +118,8 @@ export async function deskTalk(rt, stays, SAVE) {
     const r = stays.checkIn(comp && i === 0 ? { comp: true } : k === 2 ? { day: true } : { suite: k === 1 });
     if (!r.ok) return rt.say(who, r.why === "poor" ? LINES.poor : r.why === "dayUsed" ? "One day room a day, hon. Tomorrow I'll have another." : LINES.deskSoon, opt);
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C62828", "#FFF8E1", "#FFD54F"], 14, 2.0, 0.05);
+    // (features/bank: the TKA card — Doris's pitch AFTER the check-in, once a real day, only when she'd qualify; off = nothing)
+    if (ctx.bank && ctx.bank.offerAt) { await ctx.bank.offerAt("hotel", { say: l => rt.say(who, l, opt), choose: (q, o2) => rt.choose(who, q, o2, opt) }); if (rt.disposed) return; }
     const j = await rt.choose(who, LINES.key(r.stay.room, r.stay.suite), ["Go up" + small("up the stairs, through the tube"), "Later"], opt);
     if (j === 0) up(rt);
 }

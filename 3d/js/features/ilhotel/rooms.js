@@ -8,7 +8,7 @@
 //   ilHostel  one room of bunks: Noam at the desk, the snorer, the guitar guy
 //   ilCouch   Dodah Ruchie's salon: the couch, the table that's always set, Ruchie
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, emit, on } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { Crowd, path } from "../airport/terminal-crowd.js";
@@ -122,7 +122,8 @@ function lobbyBuild(rt) {
     } else {
         // the tower: white walls, a wall of glass at the back onto the terrace, rattan + linen, ceiling fans
         B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
-        for (let x = X0 + 2; x < X1 - 1; x += 3) B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1");
+        for (let x = X0 + 2; x < X1 - 1; x += 3) { if (Math.abs(x) < 3.5) continue;   // (no mullions behind the desk: they crossed the sign + the clocks)
+            B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1"); }
         for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
     }
     // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
@@ -242,6 +243,8 @@ async function deskTalk(rt, P) {
         return rt.say(who, r.why === "shabbos" ? L.shabbosNo || "Shabbos!" : "Hmm. Not tonight.", o);
     }
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C9A227", "#FFFDF5", "#1F3B6B"], 14, 2.0, 0.05);
+    // (features/bank: a hotel's own card — the King Dovid's — pitched AFTER the booking, once a real day, only when she'd qualify)
+    if (ctx.bank && ctx.bank.offerAt) { await ctx.bank.offerAt(P.id, { say: l => rt.say(who, l, o), choose: (q, o2) => rt.choose(who, q, o2, o) }); if (rt.disposed) return; }
     const j = await rt.choose(who, L.key ? L.key(r.stay.room, r.stay.suite) : `Room ${r.stay.room}. Here's your key.`, ["Go up" + small("the lift, behind you"), "Later"], o);
     if (j === 0 && !rt.disposed) ST.goUp(rt, P);
 }
@@ -694,3 +697,13 @@ export function roomViewMix(cols, rows) {
     return viewMix(rt, rt.set.camera, cols, rows);
 }
 export { lookOut, stopLook };
+
+// ── features/bank: the King Dovid's own card (a CARDS row through ctx.bank.addCard — the bank decides who qualifies) ──
+on("boot", () => {
+    try {
+        if (!ctx.bank || !ctx.bank.addCard) return;
+        ctx.bank.addCard({ id: "kingdovid", name: "King Dovid Royal-ish", issuer: "The King Dovid", at: ["jerusalem:kingdovid", "kingdovid"], color: "#1F3B6B", ink: "#E8C766", min: 680,
+            needs: () => "", limit: s => Math.min(2500, Math.floor((500 + 5 * (s - 680)) / 50) * 50), annual: 60, rate: 0.04, late: 20, noFx: true,
+            pts: () => 2, gives: "The King Dovid card, motek: two points a coin, no foreign fee anywhere, and the doorman salutes. He salutes everyone. But MORE." });
+    } catch (e) { /* the bank isn't here */ }
+});

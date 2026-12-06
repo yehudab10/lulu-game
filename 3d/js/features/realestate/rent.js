@@ -92,13 +92,22 @@ export function quote(id) {
     const h = registry.get(id);
     if (!h) return null;
     const value = valueOfOwned(id, h), fee = Math.round(value * SALE.fee);
-    const m = S.mortgage[id], bank = m ? payoff(m) : 0;
-    return { value, fee, bank, net: Math.max(0, value - fee - bank) };
+    const m = S.mortgage[id], bl = !m && ctx.bank && ctx.bank.payoffFor ? ctx.bank.payoffFor(id) : 0, bank = m ? payoff(m) : bl;
+    // (features/bank: a sale that doesn't cover the bank's loan → `short`: she brings the rest, or keeps the home)
+    return { value, fee, bank, net: Math.max(0, value - fee - bank), short: Math.max(0, bank - (value - fee)), bankLoan: bl > 0 };
 }
 /** Sell it: the house goes back on the market, the coins to her. → the quote | null */
 export function sell(id) {
     const q = quote(id), h = registry.get(id);
     if (!q || !h) return null;
+    // (features/bank: a lien → no selling; a loan → the sale pays it off first — the bank's share comes off the price, and a
+    //  short sale needs the rest from her account / pocket before anything moves)
+    if (ctx.bank && ctx.bank.lien && ctx.bank.lien()) return null;
+    if (q.bankLoan) {
+        if (q.short > 0) { if (!ctx.bank.payLoans || !ctx.bank.payDown(q.short)) return null; }
+        const st = ctx.bank.settleSale(id, q.value - q.fee + q.short);
+        if (!st.ok) { if (q.short > 0) wallet.add(q.short); return null; }
+    }
     delete S.mortgage[id];
     const r = S.rent[id];
     const pile = r ? Math.max(0, Math.round(r.pile || 0)) : 0;      // (uncollected rent comes with the sale)
