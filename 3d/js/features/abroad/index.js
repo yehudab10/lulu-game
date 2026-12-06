@@ -36,6 +36,7 @@ import * as CO from "./courier.js";
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const DEST = [];
+const BEDS = [];            // (ci/ilhotel: where she sleeps there — fn(at, card) → true when it started her run in its bed)
 const LOG = [];
 const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 60) LOG.shift(); };
 
@@ -63,6 +64,8 @@ function landed(info = {}) {
 /** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall.
  *  `card` { line, sub, hold } words the black card (the medics' patch-up below). */
 function startAbroad(card = null) {
+    // (ci/ilhotel: a bed she has there — a hotel room, a hostel bunk, a cousin's couch — starts her in it)
+    for (const b of BEDS) { try { if (b(S.at, card) === true) return true; } catch (e) { console.warn("[abroad] bed", e); } }
     const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
     if (d) { cardShow(card ? card.line : `🇮🇱 ${d.name}`, card ? card.sub : region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(card); }); return true; }
     return hall(card);
@@ -219,6 +222,10 @@ ctx.abroad = {
      *  begins abroad there) } — Ben Gurion's sherut lists them. */
     addDestination(d) { if (d && d.id && typeof d.go === "function") { const i = DEST.findIndex(x => x.id === d.id); if (i >= 0) DEST.splice(i, 1); DEST.push(d); } },
     destinations: () => DEST.slice(),
+    /** Where she sleeps abroad (ci/ilhotel): fn(at — the destination id she's in, card — the black card's words or null) →
+     *  true when it started her run in its bed (it shows the card itself); anything else = the destination's start. */
+    addBed(fn) { if (typeof fn === "function" && !BEDS.includes(fn)) BEDS.push(fn); },
+    cardShow, cardHide, arrive,
     debug: {
         S, TK, LOG, J, CB, BG, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },

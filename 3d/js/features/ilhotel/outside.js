@@ -1,0 +1,188 @@
+// features/ilhotel/outside.js — the FRONTS, code-built from a town's data alone (ci/ilhotel). Everything is merged per
+// material (jerusalem/geo.js Parts): a whole hotel is 3 draw calls (stone, windows that light at night, the sign).
+//
+// Each place is built in its DOOR's frame: x along the front, +z out of the door (toward the street), the front at z 0.
+// A hotel fills its `lot` (the lot's corners projected on that frame give its width + depth); a hostel / a couch is a
+// doorway set against the building that's already there (a portal, a door, a sign, a lamp).
+import * as THREE from "three";
+import { Parts, mats, person } from "../jerusalem/geo.js";
+import { STYLE, SIGNS } from "./data.js";
+
+/** The door frame of a place: { u0, u1, n0 } — the lot's extent along the front (u) and back from it (n ≤ 0). */
+export function frameOf(door, lot) {
+    const ry = door.ry || 0, ux = Math.cos(ry), uz = -Math.sin(ry), nx = Math.sin(ry), nz = Math.cos(ry);
+    let u0 = 0, u1 = 0, n0 = 0;
+    if (lot) {
+        u0 = Infinity; u1 = -Infinity;
+        for (const [x, z] of [[lot.x0, lot.z0], [lot.x1, lot.z0], [lot.x0, lot.z1], [lot.x1, lot.z1]]) {
+            const dx = x - door.x, dz = z - door.z, u = dx * ux + dz * uz, n = dx * nx + dz * nz;
+            u0 = Math.min(u0, u); u1 = Math.max(u1, u); n0 = Math.min(n0, n);
+        }
+    }
+    return { u0, u1, n0, ux, uz, nx, nz };
+}
+/** Door-frame (u, n) → town-local {x, z}. */
+export function toLot(door, u, n, out = {}) {
+    const f = frameOf(door, null);
+    out.x = door.x + u * f.ux + n * f.nx; out.z = door.z + u * f.uz + n * f.nz;
+    return out;
+}
+
+/** A sign texture: lines drawn centred, Hebrew right-to-left (never mirrored). */
+export function signTex(lines, w, h, { bg = "#1B1B1B", fg = ["#E8C766"], font = 120, sizes = null, border = null } = {}) {
+    const c = document.createElement("canvas");
+    c.width = 1024; c.height = Math.max(64, Math.round(1024 * h / w));
+    const g = c.getContext("2d");
+    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+    if (border) { g.strokeStyle = border; g.lineWidth = 14; g.strokeRect(10, 10, c.width - 20, c.height - 20); }
+    g.textAlign = "center"; g.textBaseline = "middle";
+    lines.forEach((t, i) => {
+        const size = Math.min(font * (sizes ? sizes[i] || 1 : i === 0 ? 1 : 0.6), c.height / lines.length * 0.78);
+        g.font = `700 ${Math.round(size)}px Fredoka, Arial, sans-serif`;
+        g.direction = /[֐-׿]/.test(t) ? "rtl" : "ltr";
+        g.fillStyle = fg[Math.min(i, fg.length - 1)];
+        g.fillText(t, c.width / 2, c.height * (i + 0.5) / lines.length, c.width - 40);
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+function signMesh(group, own, lines, w, h, x, y, z, opts) {
+    const tex = own(signTex(lines, w, h, opts));
+    const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.15 })));
+    m.position.set(x, y, z); group.add(m);
+    return m;
+}
+const WIN_MAT = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1, emissive: new THREE.Color("#FFD9A0"), emissiveIntensity: 0 });
+
+/** Build place P (index.js › a place record) into `group` (already in the door's frame). → { cols: [[u, n, r]…], win (the
+ *  windows' material: its emissiveIntensity follows the night), tris } */
+export function buildFront(group, P, own) {
+    if (P.kind === "hotel") return P.data.style === "tower" ? tower(group, P, own) : grand(group, P, own);
+    return doorway(group, P, own);
+}
+
+// ── 🏰 the grand stone hotel (The King Dovid): a long stone block, the central tower, arched windows, a portico ──
+function grand(group, P, own) {
+    const S = STYLE.grand, F = frameOf(P.data.door, P.data.lot), A = new Parts(), W = new Parts(), cols = [];
+    const half = Math.min(-F.u0, F.u1) - 0.5, u0 = -half, u1 = half, D = Math.min(26, -F.n0 - 0.5), Wd = u1 - u0, cu = 0;       // (symmetric about the door)
+    const fl = S.floors, FH = 3.4, H = fl * FH + 1.6, stone = i => S.stone[i % S.stone.length];
+    // the body: two wings + the taller middle (projects 1.6 m), a plinth, string courses, a heavy cornice, a parapet
+    A.box(Wd, H, D, cu, H / 2, -D / 2, stone(0));
+    const MW = Math.min(18, Wd * 0.34), MH = H + 2 * FH;
+    A.box(MW, MH, D + 1.6, cu, MH / 2, -D / 2 + 0.8, stone(1));
+    A.box(Wd + 0.3, 1.2, D + 0.3, cu, 0.6, -D / 2, "#CDB592");                              // the plinth
+    for (let f = 1; f <= fl; f++) { const y = f * FH + 0.9; A.box(Wd + 0.16, 0.16, 0.2, cu, y, 0.06, S.trim); A.box(MW + 0.16, 0.16, 0.2, cu, y, 1.66, S.trim); }
+    A.box(Wd + 0.6, 0.55, 0.9, cu, H + 0.1, -0.1, S.trim); A.box(Wd + 0.2, 0.7, 0.3, cu, H + 0.7, 0.12, stone(2));
+    A.box(MW + 0.6, 0.55, 0.9, cu, MH + 0.1, 1.5, S.trim); A.box(MW + 0.2, 0.9, 0.3, cu, MH + 0.8, 1.72, stone(3));
+    // the corners: rusticated quoins up both ends and the middle's edges
+    for (const ue of [u0 + 0.3, u1 - 0.3, cu - MW / 2 + 0.3, cu + MW / 2 - 0.3]) {
+        const proud = Math.abs(ue - cu) < MW / 2 ? 1.72 : 0.12, top = Math.abs(ue - cu) < MW / 2 ? MH : H;
+        for (let y = 1.4; y < top - 0.4; y += 1.1) A.box(0.9, 0.5, 0.12, ue, y, proud, (y * 3 | 0) % 2 ? "#D9C29C" : "#E6D3B2");
+    }
+    // windows: tall, recessed, a stone sill + head; the ground floor round-arched; lit at night (W)
+    const bays = Math.max(4, Math.floor((Wd - MW) / 2 / 3.1));
+    const putWin = (u, y, z, w, h, arch) => {
+        W.box(w, h, 0.12, u, y, z, "#2A2723");
+        A.box(w + 0.3, 0.14, 0.26, u, y - h / 2 - 0.07, z + 0.06, S.trim);
+        if (arch) A.arch(u, z + 0.04, 0, w / 2 + 0.06, y + h / 2 - 0.02, 0.18, 0.16, S.trim, 7);
+        else A.box(w + 0.2, 0.18, 0.22, u, y + h / 2 + 0.09, z + 0.05, S.trim);
+    };
+    for (let f = 0; f < fl; f++) {
+        const y = f * FH + (f === 0 ? 2.6 : 2.3), h = f === 0 ? 2.6 : 1.9;
+        for (let b = 0; b < bays; b++) {
+            const off = MW / 2 + 1.7 + b * 3.1;
+            for (const s of [-1, 1]) { const u = cu + s * off; if (u < u0 + 1 || u > u1 - 1) continue; putWin(u, y, 0.07, 1.25, h, f === 0); }
+        }
+    }
+    for (let f = 1; f < fl + 2; f++) for (const k of [-1, 0, 1]) { if (f === 1 && k === 0) continue; putWin(cu + k * MW / 3.4, f * FH + 2.3, 1.67, 1.3, 1.9, f === fl + 1); }
+    // the portico: three arches on four columns over the door, a stone canopy, steps, two brass lamps
+    const PZ = 3.0;
+    for (const k of [-1.5, -0.5, 0.5, 1.5]) { const u = cu + k * 2.6; A.cyl(0.32, 0.36, 4.2, u, 2.3, PZ + 1.6, "#EFE3CC", 12); A.box(0.9, 0.3, 0.9, u, 4.5, PZ + 1.6, S.trim); A.box(0.85, 0.2, 0.85, u, 0.3, PZ + 1.6, "#D9C29C"); cols.push([u - cu, PZ + 1.6, 0.5]); }
+    for (const k of [-1, 0, 1]) A.arch(cu + k * 2.6, PZ + 1.6, 0, 1.0, 4.4, 0.5, 0.32, S.trim, 9);
+    A.box(10.9, 0.6, PZ + 2.2, cu, 5.25, PZ / 2 + 0.6, stone(2));
+    A.box(11.3, 0.22, PZ + 2.6, cu, 5.65, PZ / 2 + 0.6, S.trim);
+    for (let i = 0; i < 3; i++) A.box(10.4 - i * 0.5, 0.16, 1.0 - i * 0.25, cu, 0.08 + i * 0.16, PZ + 2.6 - i * 0.3 - 0.4, "#E3D3B4");
+    A.box(10.4, 0.05, PZ + 1.8, cu, 0.03, PZ / 2 + 0.6, "#7A1F25");                                // the red runner
+    // the doors (bronze + glass, a revolving drum) and the brass lamps either side
+    A.cyl(1.25, 1.25, 2.8, cu, 1.4, 0.2, "#8C6A2E", 18, { open: true });
+    W.box(2.2, 2.6, 0.08, cu, 1.3, -0.05, "#4A4038");
+    for (const s of [-1, 1]) { A.box(0.12, 1.4, 0.12, cu + s * 4.0, 0.7, PZ + 2.5, "#3B3026"); W.sphere(0.24, cu + s * 4.0, 1.55, PZ + 2.5, "#FFE9B0", { seg: 10 }); }
+    // the forecourt: pale slabs, two cypresses in stone planters, a doorman at his post
+    A.box(14, 0.04, 6.5, cu, 0.02, PZ + 3.2, "#EFE6D4");
+    for (const s of [-1, 1]) {
+        const u = cu + s * 6.5, z = PZ + 4.6;
+        A.box(1.3, 0.8, 1.3, u, 0.4, z, "#D9C29C"); A.cyl(0.16, 0.2, 1.2, u, 1.2, z, "#5D4037", 6);
+        A.cone(0.75, 6.0, u, 4.6, z, "#2F5A2E", 9); A.cone(0.55, 3.2, u, 6.8, z, "#3A6B37", 9);
+        cols.push([u - cu, z, 0.8]);
+    }
+    person(A, cu + 2.0, PZ + 4.2, 0, { top: "#8D1B1B", bottom: "#1B1B1B", hat: "#1B1B1B", seed: 3 });
+    // the sign over the portico: THE KING DOVID + the Hebrew under it, gold on navy
+    const sign = signMesh(group, own, [P.name.toUpperCase(), P.he], 9.6, 2.0, cu, 7.3, PZ + 2.02, { bg: S.accent, fg: [S.gold, "#F3E8D3"], sizes: [1, 0.62], border: S.gold });
+    sign.userData.sign = true;
+    // the colliders: the front (a gap at the doors), the sides, the back
+    const step = 2.0, r = 1.1;
+    for (let u = u0; u <= u1 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
+    for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([u0 - cu + 0.6, n, r]); cols.push([u1 - cu - 0.6, n, r]); }
+    // (the frame's x was the lot's own; the place's group is centred on the door → shift everything by −cu along x)
+    return finish(group, A, W, 0, cols, F);
+}
+
+// ── 🏙️ the white seafront tower (style "tower", e.g. Tel Aviv): a slab with balconies on every floor, a glass lobby ──
+function tower(group, P, own) {
+    const S = STYLE.tower, F = frameOf(P.data.door, P.data.lot), A = new Parts(), W = new Parts(), cols = [];
+    const Wd = Math.min(30, 2 * Math.min(-F.u0, F.u1) - 1), D = Math.min(16, -F.n0 - 0.5), cu = 0;
+    const fl = S.floors, FH = 3.1, H = fl * FH + 4.5;
+    A.box(Wd, H - 4.5, D, cu, 4.5 + (H - 4.5) / 2, -D / 2, S.stone[0]);
+    W.box(Wd - 1.2, 4.3, D - 1.2, cu, 2.15, -D / 2, "#8FB8CC");                              // the glass lobby under it
+    for (const s of [-1, 1]) A.box(1.0, 4.5, 1.0, cu + s * (Wd / 2 - 0.5), 2.25, -0.5, S.trim);
+    for (let f = 1; f < fl; f++) {
+        const y = 4.5 + f * FH;
+        A.box(Wd + 0.2, 0.22, 1.8, cu, y - 0.1, 0.9, S.trim);                                     // the balcony slab
+        A.box(Wd + 0.2, 0.9, 0.06, cu, y + 0.45, 1.78, "#BFE3F0");                               // its glass rail
+        for (let b = -2; b <= 2; b++) W.box(Wd / 5 - 1.0, 2.3, 0.1, cu + b * Wd / 5, y + 1.35, 0.02, "#3C5A6A");
+    }
+    A.box(Wd + 0.6, 1.0, D + 0.6, cu, H + 0.5, -D / 2, "#E0E0D8");
+    A.box(Wd + 4, 0.25, 4.2, cu, 4.6, 2.0, S.trim);                                               // the entrance canopy
+    for (const s of [-1, 1]) { const u = cu + s * 7; A.cyl(0.22, 0.3, 6, u, 3, 4.5, "#8D6E63", 7); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; A.box(2.4, 0.05, 0.4, u + Math.cos(a) * 1.0, 6.1, 4.5 - Math.sin(a) * 1.0, k % 2 ? "#4E8A3A" : "#5E9E45", { ry: a, rz: -0.35 }); } cols.push([u - cu, 4.5, 0.6]); }
+    signMesh(group, own, [P.name.toUpperCase(), P.he], 12, 1.6, cu, H + 2.0, 0.4, { bg: "#FFFFFF", fg: [S.accent, "#455A64"], sizes: [1, 0.62] });
+    const step = 2.0, r = 1.1;
+    for (let u = cu - Wd / 2; u <= cu + Wd / 2 + 0.01; u += step) { if (Math.abs(u - cu) < 1.7) continue; cols.push([u - cu, -0.9, r]); cols.push([u - cu, -D + 0.9, r]); }
+    for (let n = -D + 0.9; n <= -0.9 + 0.01; n += step) { cols.push([-Wd / 2 + 0.6, n, r]); cols.push([Wd / 2 - 0.6, n, r]); }
+    return finish(group, A, W, 0, cols, F);
+}
+
+// ── 🚪 a doorway set into the building that's there: the hostel (painted, flags, a backpacker) / the cousin's (an intercom) ──
+function doorway(group, P, own) {
+    const A = new Parts(), W = new Parts(), hostel = P.kind === "hostel";
+    A.box(3.4, 4.2, 0.5, 0, 2.1, -0.45, "#E2D2B2");                                   // a stone panel bridging to the wall behind
+    for (const s of [-1, 1]) A.box(0.4, 3.0, 0.4, s * 0.95, 1.5, -0.05, "#D6C39C");
+    A.box(2.3, 0.45, 0.45, 0, 3.15, -0.05, "#D6C39C");
+    A.arch(0, -0.05, 0, 0.75, 3.35, 0.42, 0.3, "#D6C39C", 7);
+    A.box(1.5, 2.8, 0.1, 0, 1.4, -0.22, hostel ? "#1E88E5" : "#5D4037");                   // the door
+    A.box(0.08, 0.3, 0.06, 0.55, 1.2, -0.15, "#C9A227");
+    A.box(1.9, 0.12, 0.8, 0, 0.06, 0.3, "#CDB592");                                       // a step
+    W.sphere(0.16, 1.25, 2.55, 0.05, "#FFE9B0", { seg: 8 });
+    if (hostel) {
+        const C = ["#E53935", "#FDD835", "#43A047", "#1E88E5", "#8E24AA", "#FB8C00"];
+        for (let i = 0; i < 9; i++) A.cone(0.14, 0.3, -1.6 + i * 0.4, 3.95 - Math.abs(i - 4) * 0.03, 0.2, C[i % C.length], 3);
+        A.box(0.5, 0.65, 0.28, 2.0, 1.25, 0.9, "#558B2F");                                // a backpack, on a backpacker
+        person(A, 2.0, 0.6, Math.PI * 0.85, { top: "#FFB74D", bottom: "#455A64", seed: 7 });
+        signMesh(group, own, SIGNS.hostel, 2.8, 0.9, 0, 4.0, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });
+    } else {
+        A.box(0.22, 0.5, 0.08, -1.25, 1.35, -0.18, "#9E9E9E");                             // the intercom
+        for (const s of [-1, 1]) { A.box(0.55, 0.5, 0.55, s * 1.35, 0.25, 0.5, "#B07A50"); A.sphere(0.4, s * 1.35, 0.8, 0.5, "#4E8A3A", { seg: 8 }); }
+        signMesh(group, own, SIGNS.ruchie, 1.4, 0.45, 0, 3.9, 0.0, { bg: "#ECEFF1", fg: ["#1F2D63", "#1F2D63"], sizes: [1, 0.8] });
+    }
+    return finish(group, A, W, 0, [[-1.45, -0.2, 0.4], [1.45, -0.2, 0.4]], null);
+}
+
+function finish(group, A, W, du, cols, F) {
+    const M = mats(), win = WIN_MAT();
+    const inner = new THREE.Group(); inner.position.x = du; group.add(inner);
+    const meshes = A.build(inner, M).concat(W.build(inner, { solid: win }));
+    let tris = 0;
+    for (const m of meshes) tris += (m.geometry.attributes.position.count / 3) | 0;
+    group.traverse(o => { if (o.isMesh && o.parent === group) o.position.x += du; });
+    return { cols, win, tris, F };
+}

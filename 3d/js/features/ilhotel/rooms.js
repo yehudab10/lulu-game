@@ -1,0 +1,588 @@
+// features/ilhotel/rooms.js — 🛎️ THE ROOMS (ci/ilhotel), code-built on the interiors engine (abroad/kit.js boxes baked into
+// ONE vertex-coloured mesh a room + a few signs; people: the named ones as the engine's people — with idles —, the rest the
+// terminal's instanced crowd). Which place a room is comes in its enter() options: { place } (stays.js › the place record).
+//   ilLobby   a hotel's lobby — "grand" (the King Dovid: too much marble, columns, a painted ceiling, the pianist, the
+//             desk with three clocks, the concierge, the forty-salad buffet, the lift; a doorman) or "tower" (white, breezy)
+//   ilRoom    her room: the bed, the safe, a desk, the window (grand: onto the Old City walls) / the balcony door (tower: the
+//             sea) — view.js builds what's outside it, the ✋ at the glass frames it
+//   ilHostel  one room of bunks: Noam at the desk, the snorer, the guitar guy
+//   ilCouch   Dodah Ruchie's salon: the couch, the table that's always set, Ruchie
+import * as THREE from "three";
+import { ctx, emit } from "../../core/ctx.js";
+import { dissolve } from "../../core/transition.js";
+import { defineInterior, pick } from "../interiors/engine.js";
+import { Crowd, path } from "../airport/terminal-crowd.js";
+import { models } from "../../models.js";
+import { wallet } from "../../core/save.js";
+import { kit } from "../abroad/kit.js";
+import { signTex } from "./outside.js";
+import { buildView, viewMix } from "./view.js";
+import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
+import * as ST from "./stays.js";
+
+export const RM = { room: null, log: [] };
+const small = t => `<small>${t}</small>`;
+const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
+const MODELS = ["airportTerminalProps", "npcMan", "npcWoman", "npcKid"];
+const placeOf = rt => (rt.opts && rt.opts.place) || ST.PL_.byId["jerusalem:kingdovid"] || Object.values(ST.PL_.byId)[0];
+
+/** The shell: a floor, four walls (the back one may have a window hole), a ceiling, a cornice. */
+function shell(B, { X0, X1, Z0, Z1, H, floor, wall, ceil, trim, hole = null, front = 1.2 }) {
+    B.box(X1 - X0, 0.08, Z1 - Z0, floor, (X0 + X1) / 2, -0.04, (Z0 + Z1) / 2);
+    if (hole) {
+        const { x0, x1, y0, y1 } = hole;
+        B.box(x0 - X0, H, 0.2, (X0 + x0) / 2, H / 2, Z0 - 0.1, wall);
+        B.box(X1 - x1, H, 0.2, (x1 + X1) / 2, H / 2, Z0 - 0.1, wall);
+        B.box(x1 - x0, y0, 0.2, (x0 + x1) / 2, y0 / 2, Z0 - 0.1, wall);
+        B.box(x1 - x0, H - y1, 0.2, (x0 + x1) / 2, (H + y1) / 2, Z0 - 0.1, wall);
+    } else B.box(X1 - X0, H, 0.2, (X0 + X1) / 2, H / 2, Z0 - 0.1, wall);
+    B.box(0.2, H, Z1 - Z0, X0 - 0.1, H / 2, (Z0 + Z1) / 2, wall);
+    B.box(0.2, H, Z1 - Z0, X1 + 0.1, H / 2, (Z0 + Z1) / 2, wall);
+    B.box(X1 - X0, front, 0.2, (X0 + X1) / 2, front / 2, Z1 + 0.1, wall);                 // (a low front: the camera's side stays open)
+    B.box(X1 - X0 + 0.4, 0.2, Z1 - Z0 + 0.4, (X0 + X1) / 2, H + 0.1, (Z0 + Z1) / 2, ceil);
+    for (const [w, d, x, z] of [[X1 - X0, 0.22, (X0 + X1) / 2, Z0 + 0.11], [0.22, Z1 - Z0, X0 + 0.11, (Z0 + Z1) / 2], [0.22, Z1 - Z0, X1 - 0.11, (Z0 + Z1) / 2]]) {
+        B.box(w, 0.24, d, x, H - 0.12, z, trim); B.box(w, 0.14, d, x, 0.07, z, trim);
+    }
+}
+/** A sign plane (its own texture; Hebrew right-to-left). */
+function sign(rt, lines, x, y, z, w, h, opts = {}, ry = 0) {
+    const tex = rt.own(signTex(lines, w, h, opts));
+    const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(w, h)), rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: opts.glow || 0.2 })));
+    m.position.set(x, y, z); m.rotation.y = ry; rt.add(m);
+    return m;
+}
+function armchair(B, x, z, ry, c) {
+    const dx = Math.sin(ry), dz = Math.cos(ry);
+    B.box(0.85, 0.42, 0.8, x, 0.21, z, c, ry);
+    B.box(0.85, 0.55, 0.18, x - dx * 0.34, 0.68, z - dz * 0.34, c, ry);
+    for (const s of [-1, 1]) B.box(0.14, 0.22, 0.8, x + Math.cos(ry) * s * 0.38, 0.52, z - Math.sin(ry) * s * 0.38, c, ry);
+}
+function plant(B, x, z, s = 1) {
+    B.cyl(0.32 * s, 0.6 * s, "#8D6E63", x, 0.3 * s, z, 10);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; const f = B.box(0.9 * s, 0.04, 0.22 * s, x + Math.cos(a) * 0.34 * s, 1.15 * s, z - Math.sin(a) * 0.34 * s, k % 2 ? "#4E8A3A" : "#5E9E45", a); f.rotation.z = -0.5; }
+    B.cyl(0.05, 0.7 * s, "#6D4C41", x, 0.85 * s, z, 6);
+}
+function lamp(rt, x, y, z, c = "#FFE3A8") {
+    const m = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2, 10, 8)), rt.own(new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9 })));
+    m.position.set(x, y, z); rt.add(m); return m;
+}
+/** The room's plaque + chip say which place this is (one def serves every hotel). */
+function titled(rt, title, name, tag) { rt.def.title = title; rt.def.name = name; rt.def.tagline = tag || ""; try { const el = rt.chip && rt.chip.querySelector(".int-title"); if (el) el.textContent = title; } catch (e) { /* */ } }
+const faceTo = (rt, rec) => { if (rec && rec.p) { rec.faceTo = rt.lulu.obj.position; } };
+function note(ev, d = {}) { RM.log.push(Object.assign({ ev, t: Date.now() }, d)); if (RM.log.length > 40) RM.log.shift(); }
+
+// ═══════════════════════ THE LOBBY ═══════════════════════
+const LB = { X0: -11, X1: 11, Z0: -6, Z1: 5, H: 6.0 };
+const DESK = { x: 0, z: -4.5 }, LIFT = { x: 8.2, z: -5.6 }, CONC = { x: 6.0, z: -1.2 }, BUF = { x: 10.1, z: 1.0 }, PIANO = { x: -7.6, z: -2.4 };
+defineInterior({
+    id: "ilLobby", name: "the hotel", short: "the hotel", emoji: "🛎️", title: "THE HOTEL", tagline: "",
+    model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#D8C9AE",
+    cam: { dist: 7.0, height: 4.4, lookY: 1.0, clampX: 7 }, walkSpeed: 3.4, noWalkOut: true,
+    bounds: { x0: LB.X0 + 0.5, x1: LB.X1 - 0.5, z0: LB.Z0 + 0.5, z1: LB.Z1 - 0.4 },
+    build: lobbyBuild, tick: crowdTick, dispose: crowdDispose,
+});
+function lobbyBuild(rt) {
+    const P = placeOf(rt), d = rt.data, S = STYLE[P.style] || STYLE.grand, grand = P.style !== "tower", B = kit(rt), set = rt.set;
+    d.P = P; RM.room = rt;
+    titled(rt, P.name.toUpperCase(), P.name, P.he);
+    rt.root.visible = false;
+    set.hemi.color.set(grand ? "#FFF1DA" : "#F2FAFF"); set.hemi.groundColor.set(grand ? "#8C7458" : "#B0BEC5"); set.hemi.intensity = 1.5; set.sun.intensity = grand ? 0.9 : 1.3;
+    rt.pointLight("il1", grand ? "#FFDFA8" : "#FFFFFF", 4, 16, 1.4, true);
+    rt.cols.length = 0;
+    const { X0, X1, Z0, Z1, H } = LB;
+    shell(B, { X0, X1, Z0, Z1, H, floor: grand ? "#EFE6D3" : "#F4F4EF", wall: grand ? S.stone[0] : "#FAFAF6", ceil: grand ? "#1F3B6B" : "#FFFFFF", trim: grand ? S.gold : "#CFD8DC" });
+    // the floor: marble squares (grand: cream + green-black, the border in gold) / pale terrazzo (tower)
+    for (let x = X0 + 0.6; x < X1; x += 1.2) for (let z = Z0 + 0.6; z < Z1; z += 1.2) if (((x - X0) / 1.2 + (z - Z0) / 1.2 | 0) % 2) B.box(1.18, 0.012, 1.18, x, 0.006, z, grand ? "#2F4A3A" : "#E3EEF2");
+    B.box(2.4, 0.02, Z1 - Z0 - 1.2, 0, 0.012, (Z0 + Z1) / 2 + 0.6, grand ? "#8A1C25" : "#4FC3F7");                         // the runner
+    for (const s of [-1, 1]) B.box(0.08, 0.025, Z1 - Z0 - 1.2, s * 1.2, 0.014, (Z0 + Z1) / 2 + 0.6, grand ? S.gold : "#0277BD");
+    if (grand) {
+        // the walls: a darker stone dado, a painted frieze (blue + gold bands under the cornice), pilasters
+        B.box(X1 - X0, 1.3, 0.06, 0, 0.65, Z0 + 0.03, "#CDB48A");
+        for (const x of [X0 + 0.03, X1 - 0.03]) B.box(0.06, 1.3, Z1 - Z0, x, 0.65, (Z0 + Z1) / 2, "#CDB48A");
+        for (const [y, c] of [[H - 0.55, "#1F3B6B"], [H - 0.82, S.gold], [H - 1.0, "#7A1F25"]]) { B.box(X1 - X0, 0.2, 0.05, 0, y, Z0 + 0.04, c); B.box(0.05, 0.2, Z1 - Z0, X0 + 0.04, y, (Z0 + Z1) / 2, c); B.box(0.05, 0.2, Z1 - Z0, X1 - 0.04, y, (Z0 + Z1) / 2, c); }
+        for (let x = X0 + 2.2; x < X1 - 1; x += 4.4) { B.box(0.6, H - 1.2, 0.2, x, (H - 1.2) / 2, Z0 + 0.1, S.stone[2]); B.box(0.8, 0.3, 0.3, x, H - 1.3, Z0 + 0.15, S.gold); }
+        // the painted ceiling: coffers in blue with gold frames
+        for (let x = X0 + 2; x < X1 - 1; x += 4) for (let z = Z0 + 1.8; z < Z1 - 0.5; z += 3.6) { B.box(3.2, 0.06, 2.8, x, H - 0.03, z, S.gold); B.box(2.8, 0.08, 2.4, x, H - 0.05, z, "#2B4F86"); B.box(0.6, 0.1, 0.6, x, H - 0.08, z, "#C08A2A"); }
+        // the columns: four, square, stone with gilded capitals and bases
+        for (const x of [-4.4, 4.4]) for (const z of [-2.2, 1.8]) {
+            B.box(0.8, H - 0.9, 0.8, x, (H - 0.9) / 2 + 0.3, z, S.stone[1]); B.box(1.1, 0.3, 1.1, x, 0.15, z, "#CDB48A");
+            B.box(1.15, 0.45, 1.15, x, H - 0.55, z, S.gold); B.col("c" + x + z, x - 0.5, x + 0.5, z - 0.5, z + 0.5);
+        }
+        // chandeliers: a gilded ring + glowing bulbs
+        for (const z of [-2.2, 1.8]) { B.cyl(0.9, 0.12, S.gold, 0, H - 1.5, z, 18); B.cyl(0.04, 1.3, S.gold, 0, H - 0.8, z, 6); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lamp(rt, Math.cos(a) * 0.9, H - 1.35, z + Math.sin(a) * 0.9, "#FFE7B0"); } }
+    } else {
+        // the tower: white walls, a wall of glass at the back onto the terrace, rattan + linen, ceiling fans
+        B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
+        for (let x = X0 + 2; x < X1 - 1; x += 3) B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1");
+        for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
+    }
+    // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
+    B.box(6.0, 1.1, 0.8, DESK.x, 0.55, DESK.z, grand ? "#4A2C1A" : "#FFFFFF"); B.box(6.2, 0.07, 0.95, DESK.x, 1.13, DESK.z, grand ? S.gold : "#90A4AE");
+    B.col("desk", DESK.x - 3.1, DESK.x + 3.1, DESK.z - 0.45, DESK.z + 0.45);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { B.box(0.42, 0.34, 0.12, DESK.x - 1.1 + i * 0.44, 1.6 + j * 0.37, Z0 + 0.12, grand ? "#6D4C41" : "#ECEFF1"); if ((i + j) % 3) B.box(0.06, 0.12, 0.04, DESK.x - 1.1 + i * 0.44, 1.55 + j * 0.37, Z0 + 0.2, S.gold); }
+    ["JERUSALEM", "NEW YORK", "LONDON"].forEach((c, i) => { const x = DESK.x - 2.6 + i * 2.6 + (i === 1 ? 0 : (i ? 0.4 : -0.4)); B.cyl(0.38, 0.06, "#FFFDF5", x, 3.6, Z0 + 0.12, 20).rotation.x = Math.PI / 2; B.cyl(0.43, 0.04, S.gold, x, 3.6, Z0 + 0.1, 20).rotation.x = Math.PI / 2; });
+    sign(rt, ["JERUSALEM   ·   NEW YORK   ·   LONDON"], DESK.x, 3.0, Z0 + 0.14, 6.4, 0.3, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD"], font: 60 });
+    sign(rt, [P.name.toUpperCase(), P.he], DESK.x, 4.6, Z0 + 0.14, 5.6, 1.0, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD", grand ? "#F3E8D3" : "#455A64"], sizes: [1, 0.6], border: grand ? "#C9A227" : null, glow: 0.35 });
+    // ── the lift: brass doors + the floor dial; the Shabbos lift's sign ──
+    B.box(1.8, 2.6, 0.12, LIFT.x, 1.3, Z0 + 0.08, grand ? "#B08D3A" : "#B0BEC5"); B.box(0.04, 2.6, 0.14, LIFT.x, 1.3, Z0 + 0.1, "#5D4A1F");
+    B.box(2.2, 0.3, 0.16, LIFT.x, 2.75, Z0 + 0.1, S.gold); B.cyl(0.25, 0.05, "#FFF8E1", LIFT.x, 3.1, Z0 + 0.12, 16).rotation.x = Math.PI / 2;
+    d.liftSign = sign(rt, ["LIFT · מעלית", "SHABBOS LIFT · מעלית שבת"], LIFT.x, 3.6, Z0 + 0.15, 2.4, 0.6, { bg: "#FFFDF5", fg: ["#1F2D63", "#7A1F25"], font: 70, sizes: [0.8, 0.7] });
+    // ── the concierge's stand ──
+    B.box(1.4, 1.1, 0.7, CONC.x, 0.55, CONC.z, grand ? "#4A2C1A" : "#FFFFFF"); B.box(1.5, 0.06, 0.8, CONC.x, 1.12, CONC.z, S.gold);
+    B.box(0.5, 0.02, 0.35, CONC.x - 0.2, 1.16, CONC.z, "#ECE2C6");
+    sign(rt, ["CONCIERGE", "קונסיירז'"], CONC.x, 1.6, CONC.z + 0.37, 1.3, 0.38, { bg: "#FFFDF5", fg: ["#1F2D63", "#7A1F25"], font: 70 });
+    B.col("conc", CONC.x - 0.75, CONC.x + 0.75, CONC.z - 0.4, CONC.z + 0.4);
+    // ── the breakfast buffet along the right wall: white cloth, FORTY little bowls of salads, shakshuka pans, bread ──
+    B.box(1.1, 0.9, 6.2, BUF.x, 0.45, BUF.z, "#FFFFFF"); B.box(1.2, 0.04, 6.3, BUF.x, 0.92, BUF.z, "#F5F5F5");
+    B.col("buffet", BUF.x - 0.6, BUF.x + 0.6, BUF.z - 3.1, BUF.z + 3.1);
+    const SAL = ["#8BC34A", "#E53935", "#FFB300", "#F4F1E8", "#6D4C41", "#FF7043", "#9CCC65", "#7E57C2", "#FFEE58", "#26A69A"];
+    for (let i = 0; i < 40; i++) { const r = i % 2, z = BUF.z - 2.85 + (i >> 1) * 0.3; B.cyl(0.12, 0.08, "#FFFFFF", BUF.x - 0.2 + r * 0.38, 0.97, z, 10); B.cyl(0.1, 0.04, SAL[(i * 7) % SAL.length], BUF.x - 0.2 + r * 0.38, 1.01, z, 10); }
+    for (const z of [BUF.z - 2.2, BUF.z + 2.2]) B.cyl(0.26, 0.06, "#37474F", BUF.x - 0.1, 0.97, z, 14);
+    sign(rt, ["BREAKFAST · ארוחת בוקר", "6:30 – 10:30"], BUF.x - 0.62, 1.95, BUF.z, 2.6, 0.62, { bg: "#FFFDF5", fg: ["#1F2D63", "#7A1F25"], font: 70 }, -Math.PI / 2);
+    // ── the piano lounge (left): a black grand piano on a rug, armchairs, palms ──
+    B.box(4.8, 0.02, 4.2, -7.0, 0.012, 0.2, grand ? "#7A1F25" : "#D7CCC8");
+    B.box(1.5, 0.35, 2.0, PIANO.x, 0.95, PIANO.z, "#151515"); B.box(1.5, 0.05, 1.9, PIANO.x - 0.1, 1.45, PIANO.z - 0.1, "#151515").rotation.z = 0.5;
+    for (const [lx, lz] of [[-0.6, -0.8], [0.6, -0.8], [0, 0.8]]) B.box(0.1, 0.8, 0.1, PIANO.x + lx, 0.4, PIANO.z + lz, "#151515");
+    B.box(1.4, 0.06, 0.3, PIANO.x, 0.8, PIANO.z + 1.1, "#FFFFFF"); B.box(0.9, 0.45, 0.4, PIANO.x, 0.23, PIANO.z + 1.6, "#151515");
+    B.col("piano", PIANO.x - 0.8, PIANO.x + 0.8, PIANO.z - 1.05, PIANO.z + 1.2);
+    for (const [x, z, ry] of [[-9.6, 0.4, Math.PI / 2], [-9.6, 1.6, Math.PI / 2], [-6.2, 1.9, Math.PI], [-4.8, 0.2, -Math.PI / 2]]) { armchair(B, x, z, ry, grand ? "#7A1F25" : "#D7CCC8"); B.col("ac" + x + z, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    B.cyl(0.45, 0.5, grand ? "#4A2C1A" : "#ECEFF1", -7.5, 0.25, 1.0, 14); B.col("tbl", -7.95, -7.05, 0.55, 1.45);
+    for (const [x, z] of [[-10.3, -5.3], [-2.6, -5.3], [2.6, -5.3], [10.3, -5.3], [-10.3, 4.2], [10.3, 4.4]]) { plant(B, x, z, 1.2); B.col("pl" + x + z, x - 0.4, x + 0.4, z - 0.4, z + 0.4); }
+    // ── the front: glass doors in a bronze frame (the revolving drum), the doorman's post ──
+    B.box(3.0, 3.0, 0.14, 0, 1.5, Z1 + 0.05, "#8C6A2E"); B.box(2.6, 2.7, 0.16, 0, 1.4, Z1 + 0.05, "#3A4A55");
+    sign(rt, ["YAFFO ST · רחוב יפו  →"], 0, 3.4, Z1 - 0.02, 2.6, 0.32, { bg: "#1F3B6B", fg: ["#E8C766"], font: 60 }, Math.PI);
+    B.bake();
+    // ── people: the named ones (the engine's: idles, ✋, bubbles) + the instanced guests ──
+    const I = P.info || {}, nm = (k, def) => (I[k] && I[k].name) || def;
+    d.desk = rt.person("desk", "npcMan", { x: DESK.x - 0.6, z: DESK.z - 0.75, ry: 0 }, { colors: (I.desk && I.desk.colors) || { Shirt: "#1F3B6B" }, name: nm("desk", "The front desk") });
+    d.conc = rt.person("concierge", "npcWoman", { x: CONC.x, z: CONC.z - 0.75, ry: 0 }, { colors: (I.concierge && I.concierge.colors) || { Shirt: "#3E2723" }, name: nm("concierge", "The concierge") });
+    d.door = rt.person("doorman", "npcMan", { x: -1.9, z: Z1 - 0.8, ry: Math.PI * 0.85 }, { colors: (I.doorman && I.doorman.colors) || { Shirt: "#8D1B1B" }, name: nm("doorman", "The doorman") });
+    d.pianist = rt.person("pianist", "npcMan", { x: PIANO.x, z: PIANO.z + 1.55, ry: Math.PI }, { colors: (I.pianist && I.pianist.colors) || { Shirt: "#1B1B1B" }, name: nm("pianist", "The pianist"), pose: { sit: true } });
+    const sh = ST.shabbosAt(P);
+    const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 8 : 14 });
+    // guests in the armchairs, a tour group in matching hats by the columns, a couple walking a slow loop, a kid near the buffet
+    C.add({ look: "woman", x: -9.6, z: 0.4, ry: Math.PI / 2, pose: { sit: true }, seed: 0.21 });
+    C.add({ look: "man", x: -6.2, z: 1.9, ry: Math.PI, pose: { sit: true, talk: true }, seed: 0.44 });
+    C.add({ look: "man", x: -4.8, z: 0.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.63 });
+    for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: 3.0 + (i % 2) * 0.7, z: 0.4 + (i >> 1) * 0.8, ry: -Math.PI / 2 + i * 0.4, top: "#C62828", bag: i === 0, seed: 0.1 * i + 0.05 });
+    C.add({ look: "woman", path: path([[-2.6, 2.6], [2.6, 2.6], [2.6, -0.6], [-2.6, -0.6]]), u: 0, speed: 0.55, seed: 0.77 });
+    C.add({ look: "man", path: path([[-2.6, 2.6], [2.6, 2.6], [2.6, -0.6], [-2.6, -0.6]]), u: 0.9, speed: 0.55, seed: 0.81 });
+    C.add({ look: "kid", x: 9.0, z: 2.6, ry: Math.PI / 2, seed: 0.35 });
+    // 🕯️ Shabbos: the lobby full of families (the kids running laps, grandparents in every armchair, a stroller convoy)
+    d.shabbos = sh;
+    if (sh) {
+        C.add({ look: "woman", x: -9.6, z: 1.6, ry: Math.PI / 2, pose: { sit: true }, seed: 0.12 });
+        for (let i = 0; i < 6; i++) C.add({ look: "kid", path: path([[-3.4, 3.6], [3.4, 3.6], [3.4, -0.8], [-3.4, -0.8]]), u: i * 2.6, speed: 1.6, seed: 0.05 + i * 0.13 });
+        for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: -1.6 + i * 1.1, z: 3.9 - (i % 2) * 0.5, ry: Math.PI * (i % 2), pose: { talk: true }, seed: 0.5 + i * 0.1 });
+    }
+    // where she starts: in from the street, or out of the lift
+    if (rt.opts.via === "lift") { rt.lulu.obj.position.set(LIFT.x, 0, LIFT.z + 1.2); rt.lulu.obj.rotation.y = 0; }
+    else { rt.lulu.obj.position.set(0, 0, Z1 - 1.0); rt.lulu.obj.rotation.y = Math.PI; }
+    // ── ✋ ──
+    rt.hot({ id: "ilDesk", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "desk", label: () => (ST.stayAt(P) ? `🛎️ The desk · room ${ST.stayAt(P).room}` : "🛎️ The front desk"), action: r => deskTalk(r, P) });
+    rt.hot({ id: "ilLift", x: LIFT.x, z: LIFT.z + 0.9, r: 1.2, label: () => (ST.stayAt(P) ? (ST.shabbosAt(P) ? "🛗 The Shabbos lift · to your room" : "🛗 Up to your room") : "🛗 The lift (guests)"), action: r => lift(r, P) });
+    rt.hot({ id: "ilConcierge", x: CONC.x, z: CONC.z + 0.95, r: 1.2, who: "concierge", label: CONCIERGE.label, action: r => concierge(r, P) });
+    rt.hot({ id: "ilBuffet", x: BUF.x - 1.2, z: BUF.z, r: 1.6, label: BUFFET.label, action: r => buffet(r, P) });
+    rt.hot({ id: "ilPiano", x: PIANO.x + 1.4, z: PIANO.z + 2.4, r: 1.3, who: "pianist", label: "🎹 Listen to the piano", action: r => r.bubble(pick((I.lines && I.lines.piano) || ["He plays. Everybody hums. It's lovely."]), r.lulu.obj, 3) });
+    rt.hot({ id: "ilDoorman", x: -1.2, z: Z1 - 0.9, r: 1.2, who: "doorman", label: () => `🚪 Out to the street`, action: r => r.leave() });
+    rt.every(9, 16, r => { const L = (I.lines && I.lines.guests) || []; if (L.length && !r.busy) r.bubble(pick(L), r.lulu.obj, 3.2); }, { first: 7 });
+    rt.every(14, 22, r => { const L = (I.lines && I.lines.doorman) || []; if (L.length && d.door) r.bubble(pick(L), d.door.p.obj, 3); }, { first: 4 });
+    if (sh) rt.every(10, 16, r => r.bubble(pick(["Shabbat shalom!", "Gut Shabbos!", "Kids — NOT in the lift!", "Who took my seat? I was sitting here since 1987."]), r.lulu.obj, 2.6), { first: 3 });
+    if (!rt.opts.via && !rt.used.arrive) { rt.used.arrive = true; const L = (I.lines && I.lines.arrive) || []; if (L.length) rt.wait(1.4).then(() => { if (!rt.disposed) rt.bubble(pick(L), rt.lulu.obj, 2.8); }); }
+    note("lobby", { place: P.id, shabbos: sh });
+    emit("ilhotel:lobby", { place: P.id, shabbos: sh });
+}
+
+async function deskTalk(rt, P) {
+    const I = P.info || {}, L = I.lines || {}, who = (I.desk && I.desk.name) || "The front desk", o = { emoji: "🛎️", person: rt.byId.desk };
+    const s = ST.stayAt(P), other = ST.stays.current();
+    faceTo(rt, rt.byId.desk);
+    if (s) {
+        const opts = ["Go up" + small(`${ST.shabbosAt(P) ? "the Shabbos lift" : "the lift"} to room ${s.room}`), s.late ? "Late checkout · you have it" + small("until 3 pm") : "Late checkout, nicely" + small("until 3 pm instead of noon"), "Check out" + small("the room's gone; nothing back"), "Just say hi"];
+        const i = await rt.choose(who, ST.shabbosAt(P) && L.shabbosBack ? L.shabbosBack(s.room) : L.back ? L.back(s.room) : `Room ${s.room}, welcome back.`, opts, o);
+        if (i === 0) return ST.goUp(rt, P);
+        if (i === 1) { const ok = ST.lateCheckout(); return rt.say(who, ok ? L.late || "Three o'clock. For you." : L.lateNo || "You have it already.", o); }
+        if (i === 2) { ST.endStay("desk"); return rt.say(who, L.checkedOut || "Checked out. Come back!", o); }
+        return rt.say(who, pick(L.desk || ["Welcome!"]), o);
+    }
+    if (other) return rt.say(who, `You're booked at ${(ST.stayPlace() || {}).name || "another place"} tonight, motek. One bed a night — even in Israel.`, o);
+    if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "It's Shabbos — no money at the desk until it's out.", o);
+    const R = P.rooms, keys = Object.keys(R), up = upgradeOffer(P);
+    const opts = keys.map(k => `Book ${R[k].name} · ${R[k].price}` + small(R[k].perks || (k === "suite" ? I.suiteSmall || "the longest Rested · everything a guest gets" : I.roomSmall || "sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · your day starts here")));
+    if (up && R.suite && R.room) opts.unshift(`The suite at the room's price · ${R.room.price}` + small(up.say || "someone put in a word"));
+    opts.push("Maybe later");
+    const i = await rt.choose(who, L.offer || "A room tonight?", opts, o);
+    const k = up && R.suite && R.room ? i - 1 : i;
+    if (rt.disposed || i < 0 || k >= keys.length) return;
+    let r;
+    if (up && R.suite && R.room && i === 0) { const off = ctx.connect && ctx.connect.take ? ctx.connect.take("ilLobby") : null; r = ST.book(P, "suite", { price: R.room.price, why: off ? "upgrade" : "desk" }); }
+    else r = ST.book(P, keys[k]);
+    if (!r.ok) {
+        note("no", { place: P.id, why: r.why });
+        if (r.why === "poor") { pingCheap(P); return rt.say(who, L.poor || "Ah — not tonight. There's a hostel, and family never charges.", o); }
+        return rt.say(who, r.why === "shabbos" ? L.shabbosNo || "Shabbos!" : "Hmm. Not tonight.", o);
+    }
+    rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C9A227", "#FFFDF5", "#1F3B6B"], 14, 2.0, 0.05);
+    const j = await rt.choose(who, L.key ? L.key(r.stay.room, r.stay.suite) : `Room ${r.stay.room}. Here's your key.`, ["Go up" + small("the lift, behind you"), "Later"], o);
+    if (j === 0 && !rt.disposed) ST.goUp(rt, P);
+}
+/** The waiting word for this hotel (features/connect): the suite at the room's price. */
+function upgradeOffer(P) { const o = ctx.connect && ctx.connect.offer; return o && o.where === "ilLobby" && o.kind === "open" && (!o.place || o.place === P.pid) ? o : null; }
+/** Broke at the desk: the cheaper beds in this town light up on the 📱 Map (the hostel, the cousin's couch). */
+function pingCheap(P) {
+    try {
+        const cheap = Object.values(ST.PL_.byId).filter(q => q.town === P.town && q.kind !== "hotel").sort((a, b) => a.price - b.price);
+        const can = cheap.find(q => q.price <= (wallet.coins | 0)) || cheap.find(q => q.price === 0);
+        if (can && ctx.pins && ctx.pins.ping && ctx.pins.get && ctx.pins.get("ilhotel:" + can.id)) ctx.pins.ping("ilhotel:" + can.id, { from: "ilhotel" });
+    } catch (e) { /* */ }
+}
+async function lift(rt, P) {
+    if (ST.stayAt(P)) return ST.goUp(rt, P);
+    return rt.say((P.info.desk && P.info.desk.name) || "The front desk", "The lift is for guests, motek — the desk can fix that.", { emoji: "🛗", person: rt.byId.desk });
+}
+async function concierge(rt, P) {
+    const I = P.info || {}, who = (I.concierge && I.concierge.name) || "The concierge", o = { emoji: "🗺️", person: rt.byId.concierge };
+    faceTo(rt, rt.byId.concierge);
+    const i = await rt.choose(who, CONCIERGE.hello, CONCIERGE.opts, o);
+    if (rt.disposed || i < 0 || i === 2) return;
+    if (i === 1) {
+        if (!ST.stayAt(P)) return rt.say(who, CONCIERGE.guestOnly, o);
+        const ok = ST.lateCheckout();
+        return rt.say(who, ok ? (I.lines && I.lines.late) || "Three o'clock." : (I.lines && I.lines.lateNo) || "You have it already.", o);
+    }
+    // a tip a day: a real place in this city, pinged on the 📱 Map
+    const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    if (ST.SAVE.tips[P.id] === day) return rt.say(who, CONCIERGE.again, o);
+    const t = tipFor(P);
+    if (!t) return rt.say(who, "Walk. Look up. Eat something. That's Israel.", o);
+    ST.SAVE.tips[P.id] = day;
+    try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping(t.pin, { from: "concierge" }); } catch (e) { /* */ }
+    emit("ilhotel:tip", { place: P.id, pin: t.pin });
+    note("tip", { pin: t.pin });
+    return rt.say(who, t.line, o);
+}
+/** A tip for P's city: its own list (data.js), else a real pinned place in that town (from 📍 the pins registry). */
+export function tipFor(P) {
+    const has = id => !!(ctx.pins && ctx.pins.get && ctx.pins.get(id));
+    const own = ((P.info && P.info.tips) || []).filter(t => has(t.pin));
+    if (own.length) return own[Math.floor(Math.random() * own.length)];
+    const L = ctx.pins && ctx.pins.list ? ctx.pins.list().filter(p => p.town === P.town && !String(p.id).startsWith("ilhotel")) : [];
+    if (!L.length) return null;
+    const p = L[Math.floor(Math.random() * L.length)];
+    return { pin: p.id, line: CONCIERGE.generic(p.name) };
+}
+async function buffet(rt, P) {
+    const s = ST.stayAt(P);
+    if (!s) return rt.bubble(BUFFET.guests, rt.lulu.obj, 2.8);
+    if (s.breakfast) return rt.bubble(BUFFET.done, rt.lulu.obj, 2.6);
+    const h = ST.ilHour(), open = h >= BREAKFAST.from && h < BREAKFAST.to;
+    rt.busy = true;
+    await rt.wait(0.6);
+    ST.feed(P, "breakfast");
+    rt.burst({ x: BUF.x - 0.6, y: 1.2, z: BUF.z }, ["#8BC34A", "#E53935", "#FFB300", "#FFFFFF"], 16, 1.8, 0.05);
+    rt.busy = false;
+    rt.bubble(open ? pick(BUFFET.open) : BUFFET.closed, rt.lulu.obj, 3.4);
+}
+function crowdTick(rt, dt) { const d = rt.data; if (d.crowd) { d.crowd.update(dt, rt.set.camera); if (!rt.auto) d.crowd.push(rt.lulu.obj.position, 0.32); } if (d.view) viewTick(rt, dt); }
+function crowdDispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); if (RM.room === rt) RM.room = null; }
+
+// ═══════════════════════ HER ROOM ═══════════════════════
+const RR = { X0: -4.2, X1: 4.2, Z0: -3.4, Z1: 3.2, H: 3.3 }, WIN = { x0: -2.0, x1: 2.0, y0: 0.45, y1: 3.0 }, BED = { x: -2.7, z: 0.3 };
+defineInterior({
+    id: "ilRoom", name: "her room", short: "the room", emoji: "🛏️", title: "YOUR ROOM", tagline: "",
+    model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#CDBFA6",
+    cam: { dist: 5.0, height: 2.9, lookY: 1.0, clampX: 2.6 }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
+    bounds: { x0: RR.X0 + 0.4, x1: RR.X1 - 0.4, z0: RR.Z0 + 0.5, z1: RR.Z1 - 0.4 },
+    build: roomBuild, tick: crowdTick, dispose: roomDispose,
+});
+function roomBuild(rt) {
+    const P = placeOf(rt), d = rt.data, S = STYLE[P.style] || STYLE.grand, grand = P.style !== "tower", B = kit(rt), set = rt.set, s = ST.stayAt(P);
+    d.P = P; RM.room = rt;
+    titled(rt, s ? (s.kind === "suite" ? "THE SUITE" : `ROOM ${s.room}`) : "YOUR ROOM", s ? (s.kind === "suite" ? "The suite" : `Room ${s.room}`) : "Your room", P.name);
+    rt.root.visible = false;
+    set.hemi.color.set(grand ? "#FFF3E0" : "#F5FBFF"); set.hemi.groundColor.set("#9E8B72"); set.hemi.intensity = 1.5; set.sun.intensity = 0.9;
+    rt.pointLight("ilr", "#FFE7C2", 3, 9, 1.4, true);
+    rt.cols.length = 0;
+    const { X0, X1, Z0, Z1, H } = RR;
+    shell(B, { X0, X1, Z0, Z1, H, floor: grand ? "#6D4C41" : "#E0D6C8", wall: grand ? "#EFE3CC" : "#FAFAF6", ceil: "#FBF7EE", trim: grand ? "#C9A227" : "#CFD8DC", hole: WIN, front: 1.0 });
+    for (let x = X0 + 0.3; x < X1; x += 0.6) B.box(0.02, 0.085, Z1 - Z0, x, -0.035, (Z0 + Z1) / 2, grand ? "#5D4037" : "#D7CCC8");      // floorboards
+    B.box(4.6, 0.02, 3.4, -0.4, 0.012, 0.6, grand ? "#8A1C25" : "#B3E5FC");                    // the rug
+    // the window: a stone frame, a sill, mullions, heavy drapes + a pelmet (grand) / a sliding door + linen (tower)
+    const { x0, x1, y0, y1 } = WIN, wx = (x0 + x1) / 2;
+    B.box(x1 - x0 + 0.3, 0.12, 0.4, wx, y0 - 0.06, Z0 + 0.08, grand ? "#E2CFA8" : "#ECEFF1");
+    for (const x of [x0, x1]) B.box(0.14, y1 - y0, 0.3, x, (y0 + y1) / 2, Z0, grand ? "#E2CFA8" : "#ECEFF1");
+    B.box(x1 - x0, 0.14, 0.3, wx, y1, Z0, grand ? "#E2CFA8" : "#ECEFF1");
+    B.box(0.07, y1 - y0, 0.08, wx, (y0 + y1) / 2, Z0 - 0.02, grand ? "#5D4037" : "#B0BEC5");
+    if (grand) B.box(x1 - x0, 0.06, 0.08, wx, y0 + (y1 - y0) * 0.62, Z0 - 0.02, "#5D4037");
+    for (const s2 of [-1, 1]) { const cx = s2 < 0 ? x0 - 0.35 : x1 + 0.35; B.box(0.7, y1 - y0 + 0.5, 0.16, cx, (y0 + y1) / 2 + 0.1, Z0 + 0.25, grand ? "#7A1F25" : "#F5F0E6"); B.box(0.2, 0.12, 0.2, cx, y0 + 0.9, Z0 + 0.3, grand ? "#C9A227" : "#B0BEC5"); }
+    B.box(x1 - x0 + 1.8, 0.4, 0.22, wx, y1 + 0.2, Z0 + 0.25, grand ? "#7A1F25" : "#ECEFF1");
+    // outside the glass: a Juliet rail (grand) / the balcony slab + its glass rail (tower)
+    if (grand) { B.box(x1 - x0, 0.05, 0.05, wx, y0 + 0.9, Z0 - 0.35, "#3B3026"); for (let x = x0 + 0.1; x < x1; x += 0.25) B.box(0.03, 0.9, 0.03, x, y0 + 0.45, Z0 - 0.35, "#3B3026"); }
+    else { B.box(x1 - x0 + 2, 0.15, 1.6, wx, -0.08, Z0 - 0.9, "#ECEFF1"); }
+    const glass = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(x1 - x0, y1 - y0)), rt.own(new THREE.MeshBasicMaterial({ color: "#DDEFFF", transparent: true, opacity: 0.12, depthWrite: false })));
+    glass.position.set(wx, (y0 + y1) / 2, Z0 - 0.12); rt.add(glass);
+    if (!grand) { const rail = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(x1 - x0 + 2, 1.0)), rt.own(new THREE.MeshBasicMaterial({ color: "#BFE3F0", transparent: true, opacity: 0.25, depthWrite: false }))); rail.position.set(wx, 0.5, Z0 - 1.65); rt.add(rail); }
+    B.col("win", X0, X1, Z0 - 0.5, Z0 + 0.25);
+    // the bed: an upholstered headboard against the left wall, a deep cover, pillows; nightstands + lamps
+    B.box(0.18, 1.5, 2.1, X0 + 0.1, 0.75, BED.z, grand ? "#7A1F25" : "#90A4AE");
+    B.box(2.1, 0.5, 1.9, BED.x, 0.25, BED.z, grand ? "#4A2C1A" : "#ECEFF1"); B.box(2.05, 0.2, 1.85, BED.x, 0.6, BED.z, "#FFFFFF");
+    B.box(1.4, 0.06, 1.95, BED.x + 0.35, 0.72, BED.z, grand ? "#C9A227" : "#4FC3F7");
+    for (const z of [-0.45, 0.45]) B.box(0.4, 0.18, 0.7, X0 + 0.5, 0.78, BED.z + z, "#FFFFFF");
+    B.col("bed", X0, BED.x + 1.05, BED.z - 0.95, BED.z + 0.95);
+    for (const z of [BED.z - 1.35, BED.z + 1.35]) { B.box(0.5, 0.55, 0.45, X0 + 0.3, 0.28, z, grand ? "#4A2C1A" : "#ECEFF1"); B.cyl(0.08, 0.35, "#C9A227", X0 + 0.3, 0.73, z, 8); lamp(rt, X0 + 0.3, 1.0, z, "#FFE3A8"); B.col("ns" + z, X0, X0 + 0.55, z - 0.25, z + 0.25); }
+    // the desk + a chair (right wall), the wardrobe with THE SAFE (front right), an armchair by the window, a picture
+    B.box(0.6, 0.06, 1.4, X1 - 0.35, 0.76, -1.2, grand ? "#4A2C1A" : "#FFFFFF"); for (const z of [-1.8, -0.6]) B.box(0.5, 0.74, 0.05, X1 - 0.35, 0.37, z, grand ? "#4A2C1A" : "#ECEFF1");
+    B.box(0.45, 0.45, 0.45, X1 - 0.9, 0.23, -1.2, grand ? "#7A1F25" : "#B0BEC5"); B.box(0.45, 0.5, 0.06, X1 - 1.12, 0.7, -1.2, grand ? "#7A1F25" : "#B0BEC5");
+    B.col("deskR", X1 - 1.2, X1, -1.9, -0.5);
+    B.box(0.6, 2.2, 1.4, X1 - 0.32, 1.1, 1.9, grand ? "#5D4037" : "#ECEFF1"); B.box(0.02, 2.0, 0.02, X1 - 0.63, 1.1, 1.9, "#3B3026");
+    B.box(0.36, 0.3, 0.36, X1 - 0.7, 0.3, 2.35, "#424242"); B.box(0.04, 0.08, 0.04, X1 - 0.9, 0.36, 2.35, "#C9A227");                 // the safe (door open: it's empty)
+    B.col("ward", X1 - 0.65, X1, 1.2, 2.6);
+    armchair(B, 2.6, -2.2, -Math.PI * 0.75, grand ? "#7A1F25" : "#B3E5FC"); B.col("arm", 2.15, 3.05, -2.65, -1.75);
+    B.box(1.2, 0.8, 0.05, X0 + 0.04, 2.25, -2.2, "#C9A227"); B.box(1.05, 0.65, 0.06, X0 + 0.06, 2.25, -2.2, grand ? "#B7A17A" : "#4FC3F7");
+    plant(B, X0 + 0.5, Z0 + 0.5, 0.9);
+    B.bake();
+    // the view (view.js) beyond the glass
+    d.view = buildView(rt, P.view === "sea" ? "sea" : "walls", Z0 - 0.12);
+    rt.add(d.view.group);
+    viewTick(rt, 0, true);
+    // where she starts: the door (front right) — or by the bed, in the morning
+    const wake = !!rt.opts.wake;
+    if (wake) { d.morning = true; rt.lulu.obj.position.set(BED.x + 1.5, 0, BED.z + 0.6); rt.lulu.obj.rotation.y = Math.PI * 0.75; }
+    else { rt.lulu.obj.position.set(2.6, 0, Z1 - 0.8); rt.lulu.obj.rotation.y = Math.PI; }
+    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.85, r: 1.4, label: () => (P.view === "sea" ? "🌅 Out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
+    rt.hot({ id: "ilBed", x: BED.x + 1.35, z: BED.z, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ The bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
+    rt.hot({ id: "ilSafe", x: X1 - 1.1, z: 2.2, r: 0.9, label: "🔐 The room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
+    rt.hot({ id: "ilRoomDoor", x: 2.6, z: Z1 - 0.5, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Down to the lobby (the Shabbos lift)" : "🛗 Down to the lobby"), action: r => r.leave() });
+    rt.askLeave = async () => { rt.leave(); };
+    if (wake) {
+        rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LULU.morning), rt.lulu.obj, 2.8); } });
+        rt.timers.push({ once: true, t: 4.2, gate: false, fn: () => { if (!rt.disposed && P.kind === "hotel") rt.bubble(`Breakfast's downstairs till ${fmtH(BREAKFAST.to)}. ${BREAKFAST.salads} salads. FORTY.`, rt.lulu.obj, 3.2); } });
+    }
+    note("room", { place: P.id, wake });
+    emit("ilhotel:room", { place: P.id, wake });
+}
+const fmtH = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+function viewTick(rt, dt, snap = false) {
+    const d = rt.data, v = d.view;
+    if (!v) return;
+    d.nightT = (d.nightT || 0) - dt;
+    if (snap || d.nightT <= 0) { d.nightT = 2; v.setNight(ST.isNight()); }
+}
+/** 🪟 The window shot: the lens AT the glass, looking out (any button / 6 s → back). */
+const LOOK = { secs: 6 };
+function lookOut(rt, P) {
+    const d = rt.data;
+    if (d.looking) return;
+    d.looking = true; d.lookT = LOOK.secs;
+    const cam = rt.set.camera, v = d.view;
+    d.camWas = rt.updateCamera;
+    rt.updateCamera = (dt, snap) => {
+        d.lookT -= dt || 0;
+        const up = cam.aspect < 1;
+        cam.position.copy(v.cam.pos); cam.lookAt(v.cam.at);
+        const fov = up ? 74 : 52; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+        if (d.lookT <= 0 && !RM.hold) stopLook(rt);
+    };
+    rt.lulu.obj.visible = false; rt.busy = true;
+    rt.updateCamera(0, true);
+    const night = ST.isNight();
+    rt.bubble(P.view === "sea" ? pick(LULU.sea) : pick(night ? LULU.windowNight : LULU.window), rt.lulu.obj, 3.2);
+    emit("ilhotel:view", { place: P.id, view: P.view, night });
+    note("view", { view: P.view, night });
+}
+function stopLook(rt) {
+    const d = rt.data;
+    if (!d.looking) return;
+    d.looking = false;
+    rt.updateCamera = d.camWas || rt.updateCamera;
+    const cam = rt.set.camera; if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); }
+    rt.lulu.obj.visible = true; rt.busy = false;
+    rt.updateCamera(0, true);
+}
+async function sleep(rt, P) {
+    const d = rt.data, s = ST.stayAt(P);
+    if (!s) return rt.bubble("Not my bed. Not tonight. Lovely bed though.", rt.lulu.obj, 2.4);
+    if (d.morning) return rt.bubble("I'm up! Fully. Mostly.", rt.lulu.obj, 2.2);
+    const kindL = s.kind === "bunk" ? LULU.bunkSleep : s.kind === "couch" ? LULU.couchSleep : LULU.sleep;
+    rt.bubble(pick(kindL), rt.lulu.obj, 2.2);
+    rt.busy = true;
+    await rt.wait(1.4);
+    if (rt.disposed) return;
+    const spot = d.wakeAt || { x: BED.x + 1.5, z: BED.z + 0.6, ry: Math.PI * 0.75 };
+    dissolve(() => { d.morning = true; rt.lulu.obj.position.set(spot.x, 0, spot.z); rt.lulu.obj.rotation.y = spot.ry; if (d.view) d.view.setNight(false); rt.updateCamera(0, true); }, { ms: 900 });
+    if (!d.morning) d.morning = true;
+    ST.slept(P);
+    rt.busy = false;
+    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LULU.morning), rt.lulu.obj, 2.8); } });
+    if (d.afterSleep) d.afterSleep(rt);
+}
+function roomDispose(rt) { stopLook(rt); crowdDispose(rt); }
+
+// ═══════════════════════ THE HOSTEL ═══════════════════════
+const HS = { X0: -5, X1: 5, Z0: -3.4, Z1: 3.4, H: 3.1 };
+defineInterior({
+    id: "ilHostel", name: "the hostel", short: "the hostel", emoji: "🛏️", title: "THE HOSTEL", tagline: "",
+    model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
+    cam: { dist: 5.6, height: 3.2, lookY: 1.0, clampX: 3 }, walkSpeed: 2.8, noWalkOut: true,
+    bounds: { x0: HS.X0 + 0.4, x1: HS.X1 - 0.4, z0: HS.Z0 + 0.4, z1: HS.Z1 - 0.4 },
+    build: hostelBuild, tick: crowdTick, dispose: crowdDispose,
+});
+function bunk(B, x, z, ry, c) {
+    const along = Math.abs(Math.sin(ry)) > 0.5;          // (along x when ry = ±π/2)
+    const w = along ? 2.0 : 0.95, dd = along ? 0.95 : 2.0;
+    for (const y of [0.35, 1.55]) { B.box(w, 0.14, dd, x, y, z, c); B.box(w - 0.1, 0.14, dd - 0.1, x, y + 0.14, z, "#ECEFF1"); }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(0.07, 2.0, 0.07, x + sx * (w / 2 - 0.04), 1.0, z + sz * (dd / 2 - 0.04), c);
+    B.box(along ? 0.05 : 0.05, 0.9, along ? 0.05 : 0.05, x + (along ? w / 2 - 0.2 : 0), 1.0, z + (along ? 0 : dd / 2 - 0.2), "#B0BEC5");
+}
+function hostelBuild(rt) {
+    const P = placeOf(rt), d = rt.data, B = kit(rt), set = rt.set, I = P.info || {}, L = I.lines || {};
+    d.P = P; RM.room = rt;
+    titled(rt, P.name.toUpperCase(), P.name, P.he);
+    rt.root.visible = false;
+    set.hemi.color.set("#FFF4E0"); set.hemi.groundColor.set("#8D7B66"); set.hemi.intensity = 1.5;
+    rt.pointLight("ilh", "#FFE0B0", 3, 10, 1.4, true);
+    rt.cols.length = 0;
+    const { X0, X1, Z0, Z1, H } = HS;
+    shell(B, { X0, X1, Z0, Z1, H, floor: "#B0896A", wall: "#F2E7D3", ceil: "#FBF7EE", trim: "#6D4C41", hole: { x0: -1.0, x1: 1.0, y0: 1.2, y1: 2.6 } });
+    B.box(2.2, 0.1, 0.3, 0, 1.15, Z0 + 0.1, "#6D4C41");
+    const COLS = ["#1E88E5", "#E53935", "#43A047", "#FDD835", "#8E24AA"];
+    d.bunks = [];
+    [[-3.6, -2.2, Math.PI / 2], [3.6, -2.2, Math.PI / 2], [-4.3, 1.2, 0]].forEach(([x, z, ry], i) => { bunk(B, x, z, ry, COLS[i]); d.bunks.push({ x, z }); B.col("bunk" + i, x - (ry ? 1.05 : 0.5), x + (ry ? 1.05 : 0.5), z - (ry ? 0.5 : 1.05), z + (ry ? 0.5 : 1.05)); });
+    // lockers, a common table with stools, string lights, a world map, backpacks everywhere, a pile of shoes
+    for (let i = 0; i < 5; i++) { B.box(0.5, 1.8, 0.5, 1.4 + i * 0.52, 0.9, Z0 + 0.3, COLS[i % COLS.length]); B.box(0.06, 0.1, 0.02, 1.55 + i * 0.52, 1.1, Z0 + 0.56, "#ECEFF1"); }
+    B.col("lockers", 1.1, 4.1, Z0, Z0 + 0.6);
+    B.box(1.8, 0.06, 1.0, 1.4, 0.75, 1.2, "#8D6E63"); for (const [sx, sz] of [[-0.8, -0.4], [0.8, -0.4], [-0.8, 0.4], [0.8, 0.4]]) B.box(0.06, 0.75, 0.06, 1.4 + sx, 0.37, 1.2 + sz, "#5D4037");
+    for (const [x, z] of [[0.3, 1.2], [2.5, 1.2], [1.4, 2.0]]) B.cyl(0.2, 0.45, "#455A64", x, 0.23, z, 10);
+    B.col("table", 0.4, 2.4, 0.65, 1.75);
+    B.box(0.18, 0.03, 0.22, 1.2, 0.79, 1.1, "#FFFFFF"); B.box(0.08, 0.2, 0.08, 1.7, 0.85, 1.3, "#2E7D32");   // a cucumber + a bottle of something green
+    B.box(2.6, 1.4, 0.04, -1.8, 2.0, Z0 + 0.04, "#90CAF9"); B.box(2.3, 1.1, 0.05, -1.8, 2.0, Z0 + 0.05, "#A5D6A7");
+    for (let i = 0; i < 14; i++) lamp(rt, X0 + 0.4 + i * 0.7, H - 0.25 - Math.sin(i / 13 * Math.PI) * 0.35, Z1 - 0.6 - (i % 2) * 0.05, ["#FFE082", "#FF8A80", "#80D8FF", "#B9F6CA"][i % 4]).scale.setScalar(0.35);
+    for (let i = 0; i < 4; i++) B.box(0.4, 0.55, 0.28, -2.4 + i * 0.6, 0.28, 2.6, COLS[(i + 2) % COLS.length]);
+    // the night desk by the door (front right): a counter, a bell, a sign with the rules
+    B.box(1.6, 1.0, 0.6, 3.6, 0.5, 2.2, "#6D4C41"); B.box(1.7, 0.05, 0.7, 3.6, 1.02, 2.2, "#A1887F"); B.col("hdesk", 2.8, 4.4, 1.9, 2.5);
+    sign(rt, ["RULES: 1. NO GUITARS AFTER 11", "2. SEE RULE 1  ·  יאללה"], 3.6, 2.3, Z1 - 0.06, 2.2, 0.5, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], font: 56 }, Math.PI);
+    sign(rt, [P.name.toUpperCase(), P.he], -1.8, 2.9, Z0 + 0.12, 2.6, 0.38, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], font: 70 });
+    B.bake();
+    d.host = rt.person("host", "npcMan", { x: 3.6, z: 2.8, ry: Math.PI }, { colors: (I.host && I.host.colors) || { Shirt: "#2E7D32" }, name: (I.host && I.host.name) || "The night desk" });
+    d.guitar = rt.person("guitar", "npcMan", { x: 0.3, z: 1.2, ry: Math.PI / 2 }, { colors: { Shirt: "#FF7043", Pants: "#37474F", Hair: "#8D6E63" }, name: (I.guitar && I.guitar.name) || "Guitar guy", pose: { sit: true } });
+    const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: 6 });
+    d.snorer = C.add({ id: "snorer", look: "man", x: 3.6, z: -2.2, y: 1.72, ry: Math.PI / 2, pose: { lie: true }, seed: 0.42, named: true });
+    C.add({ look: "woman", x: 2.5, z: 1.2, ry: -Math.PI / 2, pose: { sit: true }, seed: 0.66 });
+    C.add({ look: "woman", x: -1.0, z: 2.3, ry: Math.PI, bag: true, seed: 0.18 });
+    rt.lulu.obj.position.set(2.0, 0, Z1 - 0.6); rt.lulu.obj.rotation.y = Math.PI;
+    d.wakeAt = { x: -2.9, z: -1.2, ry: 0 };
+    const mine = () => d.bunks[0];
+    rt.hot({ id: "ilHostDesk", x: 3.6, z: 1.5, r: 1.2, who: "host", label: () => (ST.stayAt(P) ? `🛏️ Bunk ${ST.stayAt(P).room} · the desk` : `🛏️ A bunk · ${P.price}`), action: r => hostelDesk(r, P) });
+    rt.hot({ id: "ilBunk", x: mine().x + 0.6, z: mine().z + 0.9, r: 1.0, label: () => (!ST.stayAt(P) ? "🛏️ Somebody's bunk" : d.morning ? "🛏️ Your bunk" : "😴 Sleep (earplugs in)"), action: r => sleep(r, P) });
+    rt.hot({ id: "ilGuitar", x: 0.3, z: 0.4, r: 1.0, who: "guitar", label: "🎸 Guitar guy", action: r => r.bubble(pick(L.guitar || ["♪"]), d.guitar.p.obj, 3) });
+    rt.hot({ id: "ilHostelDoor", x: 2.0, z: Z1 - 0.3, r: 0.9, label: "🚪 Out to the street", action: r => r.leave() });
+    rt.every(6, 11, r => r.bubble(pick(L.snore || ["ZZZ"]), d.snorer.anchor, 2.2), { first: 3 });
+    rt.every(12, 18, r => r.bubble(pick(L.guitar || ["♪"]), d.guitar.p.obj, 2.8), { first: 8 });
+    note("hostel", { place: P.id });
+    emit("ilhotel:hostel", { place: P.id });
+}
+async function hostelDesk(rt, P) {
+    const I = P.info || {}, L = I.lines || {}, who = (I.host && I.host.name) || "The night desk", o = { emoji: "🛏️", person: rt.byId.host };
+    faceTo(rt, rt.byId.host);
+    const s = ST.stayAt(P);
+    if (s) return rt.say(who, L.back || "Your bunk's still yours.", o);
+    if (ST.stays.current()) return rt.say(who, `You're booked at ${(ST.stayPlace() || {}).name || "another place"}. One bed a night!`, o);
+    if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "Shabbos — no money till it's out.", o);
+    const i = await rt.choose(who, L.offer ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
+    if (rt.disposed || i !== 0) return;
+    const r = ST.book(P, "bunk");
+    if (!r.ok) { note("no", { place: P.id, why: r.why }); if (r.why === "poor") pingCheap(P); return rt.say(who, r.why === "poor" ? L.poor || "No coins, no bunk." : "Hmm. Not tonight.", o); }
+    return rt.say(who, L.key ? L.key(r.stay.room) : "Bunk's yours.", o);
+}
+
+// ═══════════════════════ DODAH RUCHIE'S ═══════════════════════
+const RC = { X0: -4.6, X1: 4.6, Z0: -3.2, Z1: 3.2, H: 3.0 };
+defineInterior({
+    id: "ilCouch", name: "Dodah Ruchie's", short: "Ruchie's", emoji: "🛋️", title: "DODAH RUCHIE'S", tagline: "",
+    model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
+    cam: { dist: 5.4, height: 3.1, lookY: 1.0, clampX: 3 }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
+    bounds: { x0: RC.X0 + 0.4, x1: RC.X1 - 0.4, z0: RC.Z0 + 0.4, z1: RC.Z1 - 0.4 },
+    build: couchBuild, tick: crowdTick, dispose: crowdDispose,
+});
+function couchBuild(rt) {
+    const P = placeOf(rt), d = rt.data, B = kit(rt), set = rt.set, I = P.info || {};
+    d.P = P; RM.room = rt;
+    titled(rt, P.name.toUpperCase(), P.name, P.he);
+    rt.root.visible = false;
+    set.hemi.color.set("#FFF1DC"); set.hemi.groundColor.set("#8D7B66"); set.hemi.intensity = 1.55;
+    rt.pointLight("ilc", "#FFE0B0", 3, 10, 1.4, true);
+    rt.cols.length = 0;
+    const { X0, X1, Z0, Z1, H } = RC;
+    shell(B, { X0, X1, Z0, Z1, H, floor: "#D7C4A3", wall: "#EADFC8", ceil: "#FBF7EE", trim: "#A1887F", hole: { x0: 0.6, x1: 2.6, y0: 1.0, y1: 2.4 } });
+    for (let x = X0 + 0.5; x < X1; x += 1.0) for (let z = Z0 + 0.5; z < Z1; z += 1.0) if ((((x - X0) | 0) + ((z - Z0) | 0)) % 2) B.box(0.98, 0.012, 0.98, x, 0.006, z, "#C9B48F");
+    // the couch (made up, a crocheted blanket), a coffee table with a candy dish, the dining table that's always set
+    B.box(2.4, 0.45, 0.9, -2.4, 0.23, -2.4, "#7E57C2"); B.box(2.4, 0.6, 0.2, -2.4, 0.75, -2.85, "#6A1B9A"); for (const s2 of [-1, 1]) B.box(0.2, 0.3, 0.9, -2.4 + s2 * 1.15, 0.6, -2.4, "#6A1B9A");
+    B.box(1.4, 0.06, 0.8, -2.6, 0.5, -2.3, "#FFFFFF"); for (let i = 0; i < 5; i++) B.box(0.22, 0.03, 0.22, -3.1 + i * 0.25, 0.54, -2.3 + (i % 2) * 0.2, ["#E53935", "#FDD835", "#43A047", "#1E88E5", "#FB8C00"][i]);
+    B.box(0.5, 0.18, 0.35, -3.3, 0.58, -2.6, "#FFFFFF");
+    B.col("couch", -3.65, -1.15, -3.0, -1.9);
+    B.box(1.1, 0.4, 0.6, -2.4, 0.2, -1.2, "#8D6E63"); B.cyl(0.2, 0.06, "#B0BEC5", -2.4, 0.43, -1.2, 12); B.col("ct", -2.95, -1.85, -1.5, -0.9);
+    B.box(2.2, 0.06, 1.2, 1.8, 0.76, 0.4, "#FFFFFF"); for (const [sx, sz] of [[-1, -0.5], [1, -0.5], [-1, 0.5], [1, 0.5]]) B.box(0.07, 0.74, 0.07, 1.8 + sx * 0.95, 0.37, 0.4 + sz, "#5D4037");
+    const DISH = ["#8BC34A", "#E53935", "#FFB300", "#F4F1E8", "#FF7043", "#9CCC65", "#7E57C2", "#FFEE58"];
+    for (let i = 0; i < 12; i++) { const x = 1.0 + (i % 4) * 0.5, z = 0.05 + (i >> 2) * 0.35; B.cyl(0.14, 0.06, "#FFFFFF", x, 0.82, z, 10); B.cyl(0.11, 0.04, DISH[i % DISH.length], x, 0.86, z, 10); }
+    for (const [x, z] of [[1.0, -0.4], [2.6, -0.4], [1.0, 1.2], [2.6, 1.2]]) { B.box(0.45, 0.45, 0.45, x, 0.23, z, "#6D4C41"); B.box(0.45, 0.5, 0.06, x, 0.7, z + (z < 0.4 ? -0.2 : 0.2), "#6D4C41"); }
+    B.col("dt", 0.6, 3.0, -0.3, 1.1);
+    // the glass cabinet with the good dishes, family photos, a plant, a lamp with a fringe
+    B.box(1.4, 2.0, 0.45, X1 - 0.3, 1.0, -1.8, "#5D4037"); B.box(1.2, 1.2, 0.05, X1 - 0.52, 1.35, -1.8, "#B3E5FC");
+    for (let i = 0; i < 6; i++) B.cyl(0.12, 0.03, "#FFFFFF", X1 - 0.5, 0.95 + (i % 3) * 0.4, -2.2 + (i >> 1) * 0.3, 10);
+    B.col("cab", X1 - 0.55, X1, -2.55, -1.05);
+    for (let i = 0; i < 7; i++) { const x = -3.8 + i * 0.5, y = 1.7 + (i % 3) * 0.32; B.box(0.36, 0.28, 0.03, x, y, Z0 + 0.03, "#C9A227"); B.box(0.3, 0.22, 0.04, x, y, Z0 + 0.04, ["#A1887F", "#90A4AE", "#BCAAA4", "#B0BEC5"][i % 4]); }
+    plant(B, X0 + 0.5, Z0 + 0.5, 0.9);
+    B.cyl(0.05, 1.5, "#5D4037", -0.6, 0.75, -2.7, 8); B.cyl(0.35, 0.3, "#F8BBD0", -0.6, 1.6, -2.7, 12);
+    // outside her window: Jerusalem's stone roofs with their solar tanks (a painted strip, unlit)
+    const roofs = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(2.2, 1.6)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(roofTex()) })));
+    roofs.position.set(1.6, 1.7, Z0 - 0.15); rt.add(roofs);
+    B.bake();
+    d.aunt = rt.person("ruchie", "npcWoman", { x: 1.8, z: 1.6, ry: Math.PI }, { colors: (I.aunt && I.aunt.colors) || { Shirt: "#6A1B9A" }, name: (I.aunt && I.aunt.name) || "Family" });
+    rt.lulu.obj.position.set(3.2, 0, Z1 - 0.7); rt.lulu.obj.rotation.y = Math.PI;
+    d.wakeAt = { x: -2.4, z: -1.5, ry: 0 };
+    d.afterSleep = r => { r.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!r.disposed) { r.bubble((I.lines && I.lines.morning) || "Breakfast!", d.aunt.p.obj, 3.2); ST.feed(P, "fed"); } } }); };
+    rt.hot({ id: "ilRuchie", x: 1.8, z: 2.2, r: 1.3, who: "ruchie", label: () => `💜 ${(I.aunt && I.aunt.name) || "Family"}`, action: r => ruchie(r, P) });
+    rt.hot({ id: "ilCouchBed", x: -2.4, z: -1.6, r: 1.1, label: () => (!ST.stayAt(P) ? "🛋️ The couch" : d.morning ? "🛋️ The couch (folded, sort of)" : "😴 Sleep on the couch"), action: r => (ST.stayAt(P) ? sleep(r, P) : ruchie(r, P)) });
+    rt.hot({ id: "ilCouchDoor", x: 3.2, z: Z1 - 0.3, r: 0.9, label: "🚪 Out to the street", action: r => r.leave() });
+    if (!rt.opts.wake) rt.wait(1.2).then(() => { if (!rt.disposed) rt.bubble(ST.shabbosAt(P) && I.lines ? I.lines.shabbos : pick((I.lines && I.lines.hello) || ["Come in!"]), d.aunt.p.obj, 3); });
+    else { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; d.afterSleep(rt); }
+    note("couch", { place: P.id });
+    emit("ilhotel:couch", { place: P.id });
+}
+function roofTex() {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 186;
+    const g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 186);
+    grd.addColorStop(0, "#9CC6E8"); grd.addColorStop(1, "#E8E0CC"); g.fillStyle = grd; g.fillRect(0, 0, 256, 186);
+    const ST2 = ["#E2CFA8", "#D9C39A", "#E8D6B2", "#D3BC92"];
+    for (let i = 0; i < 9; i++) { const x = i * 30 - 10, h = 50 + (i * 37 % 40); g.fillStyle = ST2[i % 4]; g.fillRect(x, 186 - h, 34, h); g.fillStyle = "#ECEFF1"; g.fillRect(x + 6, 186 - h - 10, 16, 10); g.fillStyle = "#455A64"; g.fillRect(x + 4, 186 - h - 4, 22, 3); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+async function ruchie(rt, P) {
+    const I = P.info || {}, L = I.lines || {}, who = (I.aunt && I.aunt.name) || "Family", o = { emoji: "💜", person: rt.byId.ruchie };
+    faceTo(rt, rt.byId.ruchie);
+    const s = ST.stayAt(P);
+    if (!s) {
+        if (ST.stays.current()) { await rt.say(who, `You have a bed at ${(ST.stayPlace() || {}).name || "a hotel"}? Fancy! Eat something first.`, o); return eat(rt, P, who, o); }
+        const i = await rt.choose(who, L.offer || "Sleep here tonight!", ["Stay the night" + small("free · 😴 Rested · 🍽️ Fed whether you want it or not · your day starts here"), "Just visiting"], o);
+        if (rt.disposed || i !== 0) return eat(rt, P, who, o);
+        const r = ST.book(P, "couch", { price: 0 });
+        if (!r.ok) return rt.say(who, "Nu — next time!", o);
+        return rt.say(who, L.sleep || "The couch is made up.", o);
+    }
+    if (!rt.data.morning) return rt.say(who, L.back || "The couch missed you.", o);
+    return eat(rt, P, who, o);
+}
+async function eat(rt, P, who, o) {
+    const I = P.info || {}, L = I.lines || {};
+    // fed whether she wants it or not: on her couch stay once (s.fed); a visitor gets a rugelach — a line, nothing more
+    if (ST.feed(P, "fed")) return rt.say(who, L.fed || "You ate! Good.", o);
+    return rt.say(who, L.already || "Eat something.", o);
+}
+
+/** Tests: the window view of the room she's in (view.js › viewMix through the window shot's lens). */
+export function roomViewMix(cols, rows) {
+    const rt = RM.room;
+    if (!rt || !rt.data.view) return null;
+    return viewMix(rt, rt.set.camera, cols, rows);
+}
+export { lookOut, stopLook };

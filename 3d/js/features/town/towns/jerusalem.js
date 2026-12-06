@@ -97,7 +97,8 @@ export default {
         { street: "Yaffo St", side: -1, from: SHIV + 10, to: 250, use: "yaffo2", depth: 14 },
         { street: "Yaffo St", side: 1, from: STR + 9, to: 40, use: "yaffo", depth: 14 },
         { street: "Yaffo St", side: 1, from: 48, to: 150, use: "iriya", depth: 16 },
-        { street: "Yaffo St", side: 1, from: 158, to: 250, use: "jstone", depth: 16 },
+        { street: "Yaffo St", side: 1, from: 158, to: 184, use: "jstone", depth: 16 },
+        // (z 190 … 250 on this side: the King Dovid's lot — `hotel` below; features/ilhotel builds it)
         { street: "Agrippas St", side: 1, from: KIACH - 6, to: STR + 4, use: "jstone", depth: 16 },
         { street: "HaNevi'im St", side: -1, from: STR - 6, to: SHIV + 6, use: "jstone", depth: 16 },
         { street: "Kiach St", side: -1, from: AGR + 10, to: YAF - 16, use: "jstone", depth: 16 },
@@ -157,6 +158,16 @@ export default {
     coins: [],
     entry: { street: "Yaffo St", along: -230, d: 0, dir: 1 },
     exits: [],
+    // 🛎️ where she sleeps (ci/ilhotel — features/ilhotel builds them from this data alone; names + lines in its data.js):
+    // The King Dovid on Yaffo's west side by the Jaffa Gate stop (local, metres: the lot, the door + the way it faces),
+    // a hostel bunk on HaNevi'im by HaDavidka, and Dodah Ruchie's couch on Shivtei Israel (free, always).
+    hotel: { id: "kingdovid", style: "grand", view: "walls", shabbos: true,
+        lot: { x0: -46, x1: -19, z0: 192, z1: 250 }, door: { x: -19, z: 221, ry: Math.PI / 2 },
+        rooms: [{ id: "room", price: 420 }, { id: "suite", price: 1200 }] },
+    beds: [
+        { id: "hostel", kind: "hostel", price: 25, door: { x: 130.2, z: -62, ry: -Math.PI / 2 } },
+        { id: "ruchie", kind: "couch", price: 0, door: { x: 60, z: 120.2, ry: Math.PI } },
+    ],
     traffic: {},
     routes: {},
     speedLimitMph: 15, speedingMph: 30,
