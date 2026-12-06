@@ -67,7 +67,7 @@ addWindowHook("permits", async (rt, who, name) => {
     emit("cityhall:permit", { phase: "form", kind: p.kind });
     await rt.say(name, PL.toStamp(winName(stampWindow())), o);
     return true;
-}, 10);
+}, 10, () => { const p = P.open.find(x => x.step === 2) || P.open.find(x => x.step === 0) || P.open.find(x => x.step === 1); return p ? `📝 My permit · ${PERMITS[p.kind].form}` : null; });
 async function stampHook(rt, who, name, id) {
     const p = P.open.find(x => x.step === 1);
     if (!p || stampWindow() !== id) return false;
@@ -79,8 +79,8 @@ async function stampHook(rt, who, name, id) {
     await rt.say(name, pick(PL.stamp), o);
     return true;
 }
-addWindowHook("taxes", (rt, who, name) => stampHook(rt, who, name, "taxes"), 10);
-addWindowHook("complaints", (rt, who, name) => stampHook(rt, who, name, "complaints"), 10);
+addWindowHook("taxes", (rt, who, name) => stampHook(rt, who, name, "taxes"), 10, () => (P.open.some(x => x.step === 1) && stampWindow() === "taxes" ? "🖃 Get my form stamped" : null));
+addWindowHook("complaints", (rt, who, name) => stampHook(rt, who, name, "complaints"), 10, () => (P.open.some(x => x.step === 1) && stampWindow() === "complaints" ? "🖃 Get my form stamped" : null));
 WIN_LABELS.taxes = () => (P.open.some(x => x.step === 1) && stampWindow() === "taxes" ? PL.stampLabel : null);
 WIN_LABELS.complaints = () => (P.open.some(x => x.step === 1) && stampWindow() === "complaints" ? PL.stampLabel : null);
 WIN_LABELS.permits = () => (P.open.some(x => x.step === 2) ? PL.backLabel : P.open.some(x => x.step === 0) ? "📝 PERMITS — you need a form" : null);

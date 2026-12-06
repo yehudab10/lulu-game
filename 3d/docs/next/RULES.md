@@ -57,6 +57,9 @@ a PS5 controller; reports are in plain English.
   below 0, nothing re-rollable by reloading.
 - **Calm**: no new pop-ups. A new line goes through the existing bubble / hint systems inside the calm budget
   (`grep -n "calm" 3d/ARCHITECTURE.md | head`).
+- **She gets what she came for** (AGENTS.md golden rule 13): a person with more than one piece of business ASKS what
+  she needs; something she owes never stands in front of what she walked in for; "not now" goes back to the menu; a
+  real block is said in one plain line. At a spot another feature owns, add yours through its hook WITH a label.
 - Controller, keyboard and touch all work; a phone held upright (390×844) and sideways; cheap on phones (no per-frame
   allocations, no new always-on meshes or lights).
 - No model names in code or docs. Commit trailers: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and

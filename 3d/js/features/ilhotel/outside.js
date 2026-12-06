@@ -165,10 +165,10 @@ function doorway(group, P, own) {
     W.sphere(0.16, 1.25, 2.55, 0.05, "#FFE9B0", { seg: 8 });
     if (hostel) {
         const C = ["#E53935", "#FDD835", "#43A047", "#1E88E5", "#8E24AA", "#FB8C00"];
-        for (let i = 0; i < 9; i++) A.cone(0.14, 0.3, -1.6 + i * 0.4, 4.68 - Math.abs(i - 4) * 0.03, 0.2, C[i % C.length], 3);
+        for (let i = 0; i < 7; i++) A.cone(0.14, 0.3, -1.2 + i * 0.4, 5.3 - Math.abs(i - 3) * 0.03, 0.2, C[i % C.length], 3);
         A.box(0.5, 0.65, 0.28, 2.0, 1.25, 0.9, "#558B2F");                                // a backpack, on a backpacker
         person(A, 2.0, 0.6, Math.PI * 0.85, { top: "#FFB74D", bottom: "#455A64", seed: 7 });
-        signMesh(group, own, SIGNS.hostel, 2.8, 0.9, 0, 4.0, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });
+        signMesh(group, own, SIGNS.hostel, 2.8, 0.9, 0, 4.62, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });
     } else {
         A.box(0.22, 0.5, 0.08, -1.25, 1.35, -0.18, "#9E9E9E");                             // the intercom
         for (const s of [-1, 1]) { A.box(0.55, 0.5, 0.55, s * 1.35, 0.25, 0.5, "#B07A50"); A.sphere(0.4, s * 1.35, 0.8, 0.5, "#4E8A3A", { seg: 8 }); }

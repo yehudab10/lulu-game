@@ -177,8 +177,10 @@ function blobTex() {
 }
 
 function colorsFor(type, R) {
-    const top = type === "mail" ? "#90CAF9" : type === "delivery" ? "#00C853" : type === "bochur" ? "#FFFFFF" : TOPS[Math.floor(R() * TOPS.length)];
-    const bot = type === "bochur" ? "#212121" : type === "mail" ? "#1A237E" : BOTTOMS[Math.floor(R() * BOTTOMS.length)];
+    // (a town's own clothes — `crowd.tops` / `crowd.bottoms`: ci/telaviv's summer colours)
+    const cc = C.def && C.def.crowd, TP = (cc && cc.tops) || TOPS, BT = (cc && cc.bottoms) || BOTTOMS;
+    const top = type === "mail" ? "#90CAF9" : type === "delivery" ? "#00C853" : type === "bochur" ? "#FFFFFF" : TP[Math.floor(R() * TP.length)];
+    const bot = type === "bochur" ? "#212121" : type === "mail" ? "#1A237E" : BT[Math.floor(R() * BT.length)];
     const hair = type === "woman" ? SHEITELS[Math.floor(R() * SHEITELS.length)] : HAIRS[Math.floor(R() * HAIRS.length)];
     return { top: col(top), bot: col(bot), hair: col(hair) };
 }
@@ -285,7 +287,7 @@ function tourStep(p, dt, t) {
 function addWalker(type, st, along, dir, side, R) {
     const look = type === "pair" || type === "stroller" || type === "dog" || type === "shopper" ? "woman" : type === "scooter" ? "kid" : type;
     if (!C.rigs[look === "pair" ? "woman" : look]) return null;
-    const sw = (st.outer + st.walk) / 2;
+    const sw = latFor(st);
     const p = basePed({ kind: "walker", type, look, colors: colorsFor(look, R), st, along, dir, side, lat: sw + (R() - 0.5) * 0.8, want: sw, rnd: R(), lastNode: null,
         base: type === "bochur" ? 1.75 + R() * 0.3 : type === "scooter" ? 2.8 + R() * 0.8 : type === "stroller" ? 1.0 : type === "mail" ? 1.1 : 1.2 + R() * 0.3 });
     p.speed = p.base;
@@ -301,6 +303,9 @@ function place(p) {
     toWorld(pt.x, pt.z, p);
     if (p.h === 0 && !p.turned) { p.h = headingOf(p.st, p.dir); p.turned = true; }
 }
+/** Where on a street a walker walks (lateral, from its centre line): the sidewalk's middle — or, with the town's
+ *  `crowd.walkAt[street] = { d, p }` (ci/telaviv: Rothschild's tree walk, the Tayelet), at d for a share p of them. */
+function latFor(st) { const w = C.def && C.def.crowd && C.def.crowd.walkAt && C.def.crowd.walkAt[st.name]; return w && Math.random() < w.p ? w.d : (st.outer + st.walk) / 2; }
 /** A street the town's crowd keeps off (cfg.weights 0: ci/jerusalem2's shuk lane, lined with stalls). */
 const noWalk = st => { const w = C.def && C.def.crowd && C.def.crowd.weights; return !!w && w[st.name] === 0; };
 /** A street's share of the walkers put back near her, 0…1 (its weight over the town's busiest; 1 without weights). */
@@ -328,7 +333,7 @@ function stepWalker(p, dt) {
                 const pt = streetPoint(st, edge, p.side * p.lat, _p);
                 const sc = streetCoords(cs, pt.x, pt.z, _l), na = nodeAlong(cs, c.node);
                 p.st = cs; p.along = sc.along; p.side = Math.sign(sc.d) || 1; p.lat = Math.abs(sc.d);
-                p.dir = sc.along >= na ? 1 : -1; p.want = (cs.outer + cs.walk) / 2;
+                p.dir = sc.along >= na ? 1 : -1; p.want = latFor(cs);
                 p.lastNode = c.node;
                 place(p); return;
             } else if (r > 0.8) { p.dir = -p.dir; along = p.along; }
@@ -354,7 +359,7 @@ function respawnNear(p, lp, _d) {
         if (Math.abs(sc.d) > TUNE.BACK[1]) continue;
         const off = (Math.random() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + Math.random() * (TUNE.BACK[1] - TUNE.BACK[0]));
         const along = Math.max(st.a0 + 8, Math.min(st.a1 - 8, sc.along + off));
-        const side = Math.random() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? (st.outer + st.walk) / 2 : 0;
+        const side = Math.random() < 0.5 ? -1 : 1, lat = p.kind === "walker" ? latFor(st) : 0;
         const pt = streetPoint(st, along, side * lat, _p), pw = toWorld(pt.x, pt.z, {}), wx = pw.x, wz = pw.z;
         const dl = Math.hypot(wx - lp.x, wz - lp.z);
         if (dl < TUNE.BACK[0] - 4 || dl > TUNE.BACK[1] + 12) continue;
