@@ -88,7 +88,7 @@ async function body(t) {
   await use("win_permits");
   let o = await menu(/passport/i);
   t.check("both: the window asks what she needs — the passport AND the release are on it", o.some(x => /passport/i.test(x)) && o.some(x => /release/i.test(x)) && o.some(x => /chatting/i.test(x)), JSON.stringify(o));
-  await t.shot && t.shot("windowmenu-both");
+  if (t.shot) await t.shot("both");
   await click(o.findIndex(x => /passport/i.test(x)));
   let seen = await talk(`(${D}.S.passport && ${idle})`, /Regular/i);
   t.check("both: she picked the passport → it's applied for", await g(`ctx.abroad.passport().state === "applied"`), seen.slice(-3).join(" | ").slice(0, 300));
