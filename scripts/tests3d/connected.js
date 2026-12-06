@@ -8,7 +8,7 @@
 module.exports = {
   name: "connected",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,shul,hotel,airport",
+  query: "&enable=connect,interiors,town,foot,places,usables,shops,storefronts,cityhall,phone,perks,shul,hotel,airport",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -55,8 +55,6 @@ module.exports = {
       await fresh(); await stats({ lanes200: 1 });
       const L = await spoke("lanes", "lanes200", `(ctx.lanes.enter({ exit: () => L3.setState("title") }), true)`);
       t.check(`🎳 Sheldon names the 200: "${L.slice(0, 70)}"`, /200|shirt/.test(L));
-      await t.until(`__interiors.room.t > 5`, "the bubble shows", 30000);
-      await t.shot("lanes-sheldon");
       const c0 = await coins();
       const paid = await g(`__interiors.room.pay(12)`);
       t.check("…the lane fee is waived (paid by the house, her coins unchanged)", paid === true && (await coins()) === c0);
@@ -172,6 +170,7 @@ module.exports = {
       const id = await g(`ctx.connect.check()`);
       const L = await g(`${D}.last && ${D}.last.line || ""`);
       t.check(`👩 Ima texts when she's broke: "${L.slice(0, 60)}"`, id === "imaBroke" && /5 coins/.test(L) && await texted("ima"));
+      await t.frames(30); await t.shot("ima-text");
       t.check("…a sandwich: 🍽️ fed (no coins)", await g(`ctx.perks.has("fed")`) && (await coins()) === 5);
       t.check("…once a real day", (await g(`ctx.connect.check()`)) !== "imaBroke");
       await setCoins(5000);

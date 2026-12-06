@@ -59,7 +59,7 @@ export const ROWS = [
       when: c => c.lanesBest() >= 200 || c.stat("lanes200") > 0 || c.wearing("lanes_shirt"),
       line: c => c.wearing("lanes_shirt") ? "That shirt! You EARNED that shirt. Bowlers who wear it don't pay for shoes — lane's on the house today."
           : `A ${Math.max(200, c.lanesBest())} game on my wall and you think I'm charging you? Lane and shoes are on the house today.`,
-      effect: (c, A) => A.offer({ kind: "waive", where: "lanes", max: 20, say: "🎳 on the house — Sheldon", wait: "your next lane, on the house" }),
+      effect: (c, A) => A.offer({ kind: "waive", where: "lanes", min: 10, max: 20, say: "🎳 on the house — Sheldon", wait: "your next lane, on the house" }),
       knows: c => `you bowled a ${Math.max(200, c.lanesBest())} — your lane's on the house` },
 
     // ── 🍸 the bar: a night in a cell gets around → Sol stands her a round (😎 charm) ──

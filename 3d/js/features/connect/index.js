@@ -37,7 +37,9 @@ const DAY = 86400000;
 const now = () => Date.now();
 export const dayKey = (d = new Date()) => { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const endOfDay = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); };
-const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
+// (off = no word, no line, no offer: Dina's mode, and a ?test run that didn't opt in — `&enable=connect` — so a connection
+//  never changes another feature's tested price / line)
+const dina = () => { const G = ctx.G || {}; return !ctx.enabled("connect") || G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const party = () => !!(ctx.party && ctx.party.active);
 export const log = [];
 const note = (ev, d = {}) => { log.push(Object.assign({ ev, t: now() }, d)); if (log.length > 60) log.shift(); };
@@ -151,7 +153,7 @@ export function refused(what) {
 /** A room's fee: waived by the waiting offer? → n (paid by the house) | 0. Interiors' Room.pay asks. */
 export function waive(roomId, n) {
     const o = S.offer;
-    if (!offerLive() || o.kind !== "waive" || o.where !== roomId || !(n > 0) || n > (o.max || 0) || dina()) return 0;
+    if (!offerLive() || o.kind !== "waive" || o.where !== roomId || !(n > 0) || n > (o.max || 0) || n < (o.min || 0) || dina()) return 0;
     S.offer = null; saveSoon();
     note("use", { id: o.id, n });
     emit("connect:use", { id: o.id, kind: "waive", where: roomId, n });
