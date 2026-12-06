@@ -51,7 +51,7 @@ css("power", `
 .pq-ideas .btn { flex: 1 1 140px; max-width: 220px; margin: 0; padding: 7px 10px; font-size: 16px; }
 .pq-in { width: 100%; box-sizing: border-box; font: 700 20px var(--font); text-align: center; border-radius: 12px; border: 2px solid #C9A227; background: #fffaf0; color: #3E2723; padding: 7px; }
 .pq-in.focus, .pq-in:focus { border-color: #FFB300; box-shadow: 0 0 0 3px rgba(255,179,0,.3); outline: none; }
-.pq-why { min-height: 1.3em; margin: 4px 0 2px; font-weight: 700; color: #FFCC80; } .pq-why.ok { color: #A5D6A7; }
+.pq-why { min-height: 1.3em; margin: 4px 0 2px; font-weight: 700; color: #BF360C; } .pq-why.ok { color: #2E7D32; }
 .pq-journal { margin: 4px auto 8px; max-width: 420px; background: #FBF5E6; color: #3E2723; border-radius: 6px; padding: 14px 16px 16px;
   border: 3px double #B8860B; box-shadow: inset 0 0 0 6px #FBF5E6, inset 0 0 0 8px #C9A227, 0 8px 22px rgba(0,0,0,.45); text-align: center; animation: pqIn .5s ease-out; }
 .pq-journal .pj-top { letter-spacing: .2em; font: 700 12px Georgia, serif; color: #8D6E63; }
@@ -172,8 +172,10 @@ export function standOf(P) {
         sp = { x: w.x + nx * 2.4, z: w.z + nz * 2.4, nx, nz, ux: -nz, uz: nx };
     } else {
         const s = T.spot && T.spot(P.spot);
-        if (!s || s.nx == null) return null;
-        sp = { x: s.x, z: s.z, nx: s.nx, nz: s.nz, ux: s.ux, uz: s.uz };
+        if (!s) return null;
+        if (s.nx != null) sp = { x: s.x, z: s.z, nx: s.nx, nz: s.nz, ux: s.ux, uz: s.uz };
+        else if (s.rot != null) { const nx = Math.sin(s.rot), nz = Math.cos(s.rot); sp = { x: s.x, z: s.z, nx, nz, ux: nz, uz: -nx }; }     // (a bench: only its facing)
+        else return null;
     }
     return { x: sp.x + sp.ux * P.along + sp.nx * P.out, z: sp.z + sp.uz * P.along + sp.nz * P.out, nx: sp.nx, nz: sp.nz, ux: sp.ux, uz: sp.uz };
 }
@@ -185,14 +187,14 @@ function buildOne(P) {
     g.position.set(at.x, 0, at.z);
     g.rotation.y = Math.atan2(at.nx, at.nz);           // local +z faces the street
     const big = P.tier >= 4, small = P.tier <= 1;
-    const w = small ? 0.62 : big ? 1.25 : 0.95, h = small ? 1.0 : big ? 1.45 : 1.15, d = small ? 0.12 : 0.36;
+    const w = small ? 0.62 : big ? 1.3 : 1.1, h = small ? 1.0 : big ? 1.5 : 1.25, d = small ? 0.12 : 0.36;
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), small ? capMat : brickMat);
     plinth.position.y = h / 2; g.add(plinth);
     if (!small) { const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.08, d + 0.12), capMat); cap.position.y = h + 0.04; g.add(cap); }
     const cv = document.createElement("canvas"); cv.width = 512; cv.height = 352;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const pw = w - 0.12, ph = pw * 352 / 512;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.55, roughness: 0.38, color: "#ffffff" }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.25, roughness: 0.45, color: "#ffffff" }));
     plate.position.set(0, small ? h - ph / 2 - 0.06 : h - ph / 2 - 0.1, d / 2 + 0.006);
     g.add(plate);
     ctx.scene.add(g);
@@ -314,17 +316,17 @@ export async function sponsor(id, text, price, opts = {}) {
 
 // ══ THE DINNER: the speech that runs long, the journal ad, the plaque spelt wrong ═════════════════════════════════════
 export async function dinner(P, text) {
-    const who = P.host.split(",")[0], O = host(P), n = text;
+    const who = P.host.split(",")[0], O = host(P), n = herName();
     emit("power:dinner", { id: P.id, phase: "start" });
     await say("", DINNER.room, O);
-    for (const l of DINNER.speech) await say(who, l(who, n), O);
+    for (const l of DINNER.speech) await say(who, l(n, text, P), O);
     await journal(P, text);
-    await say("", DINNER.plaqueWrong(n, R.misspell(n)), O);
+    await say("", DINNER.plaqueWrong(text, R.misspell(text)), O);
     emit("power:dinner", { id: P.id, phase: "end" });
 }
 export const journalHtml = (P, text) => `<div class="pq-journal"><div class="pj-top">THE ANNUAL DINNER · ${esc(P.of.toUpperCase())}</div>
   <div class="pj-thx">With heartfelt thanks</div><div class="pj-rule"></div>
-  <div class="pj-name">${esc(text)}</div><div class="pj-room">${esc(P.room)}</div><div class="pj-rule"></div>
+  <div class="pj-name">${esc(text)}</div><div class="pj-room">${esc(P.room)}</div><div class="pj-of">Guest of honour: ${esc(herName())}</div><div class="pj-rule"></div>
   <div class="pj-of">${esc(P.of)} — and ${esc(P.by)}</div>
   <div class="pj-ads"><div>Mazel tov!<br>— the Kugelman family</div><div>Best wishes<br>— Sal Mazel, Mazelati</div><div>Our honoree!<br>— everyone at table 9</div></div></div>`;
 function journal(P, text) {

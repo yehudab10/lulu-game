@@ -91,7 +91,7 @@ export const CAPTAIN = {
 // sanctuary): the shul's places are the kiddush room and the simcha hall, the yeshiva's is the dormitory.
 export const PLACES = [
     { id: "mw:bench", town: "midwood", spot: "bench", kind: "bench", tier: 1, price: 1500, hold: 14,
-      place: "a bench on Ocean Parkway", room: "This Bench", of: "Ocean Parkway", by: "the Parks Department", host: "Mr. Feld from Parks", along: 1.6, out: -0.4 },
+      place: "a bench on Ocean Parkway", room: "This Bench", of: "Ocean Parkway", by: "the Parks Department", host: "Mr. Feld from Parks", along: 1.3, out: 0.3 },
     { id: "mw:lanes", town: "midwood", lanes: true, kind: "league", tier: 2, price: 4000, hold: 21,
       place: "the Sunday bowling league", room: "The Sunday League", of: "East Midwood Lanes", by: "Sheldon", host: "Sheldon", along: 3.2, out: -0.6 },
     { id: "lw:kiddush", town: "lakewood", spot: "yeshiva", kind: "kiddush", tier: 3, price: 8000, hold: 30,
@@ -111,12 +111,12 @@ export const SPONSOR = {
     reportHide: true,                      // 🚩 hides it for her at once (the server replaces it after 3 reports)
 };
 export const DINNER = {
-    // the speech that runs long: the host's lines (the honoree's name is filled in)
+    // the speech that runs long: the host's lines (n = the honoree — her name; d = what the plaque says; P = the place)
     speech: [
-        (h, n) => `${h}: "Ladies and gentlemen — please, sit, the soup is getting cold, it's FINE — tonight we honour ${n}."`,
-        (h, n) => `${h}: "When I first met ${n}, I thought: this is a person who will one day pay for a room. And here we are."`,
-        (h, n) => `${h}: "I have eleven more pages. I'll skip to page nine." *He does not skip to page nine.*`,
-        (h, n) => `${h}: "…and so, without further ado — the further ado was the last twenty minutes — ${n}!"`,
+        (n, d, P) => `Ladies and gentlemen — please, sit, the soup is getting cold, it's FINE — tonight we honour ${n}.`,
+        (n, d, P) => `When I first met ${n}, I thought: this is a person who will one day pay for a room. And here we are.`,
+        (n, d, P) => `I have eleven more pages. I'll skip to page nine. *He does not skip to page nine.*`,
+        (n, d, P) => `…and so, without further ado — the further ado was the last twenty minutes — ${P.room}, "${d}"!`,
     ],
     room: "*Round tables. A centrepiece nobody can see over. Someone's uncle is already asleep.*",
     journal: "The dinner journal: a full page, gold border. \"With heartfelt thanks\" — and your name.",
