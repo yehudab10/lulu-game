@@ -142,12 +142,20 @@ export { carBox, pushC };
  * sign gantry (low things: a bench, a rail, a parked car's ring — and anything the camera is above — don't count).
  * Cheap: the same nearby circles collideAll walks, + a town's block rectangles.
  */
-const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {}, _crowns = new Array(48).fill(null);
+const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {}, _cl3 = {}, _crowns = new Array(48).fill(null);
 /** An open lot inside a town block (features/shops' car lot): walkable, the camera may stand over it. */
 const openLot = (x, z) => !!(ctx.shops && ctx.shops.onLot && ctx.shops.onLot(x, z))
     || !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(x, z))
     || !!(ctx.useit && ctx.useit.onLot && ctx.useit.onLot(x, z))       // (useit's half-court past Lakewood's bus depot)
     || !!(ctx.town && ctx.town.onDrive && ctx.town.onDrive(x, z));      // (a house's driveway: its minivan stands on it — sweep-health)      // (and her own lot on E 34th St: the camera stops at its hedge, not in the neighbours' houses)     // (pad < her radius: walking ALONG a wall the camera behind her stays out; closer than ~1.5 m it rises over her head — core/camera.js orbit)
+/** A point on / in front of block `r` that's open ground: inside the block, an open lot there; in the padding band in front of
+ *  it (house fronts stand up to CAM_FRONT out of the outline), an open lot right behind it (nothing stands out of a lot). */
+function openAt(pl, r, x, z) {
+    const L = pl.local(x, z, _cl2);
+    if (L.x > r.x0 && L.x < r.x1 && L.z > r.z0 && L.z < r.z1) return openLot(x, z);
+    const q = pl.world(Math.min(r.x1 - 0.3, Math.max(r.x0 + 0.3, L.x)), Math.min(r.z1 - 0.3, Math.max(r.z0 + 0.3, L.z)), _cl3);
+    return openLot(q.x, q.z);
+}
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;
     if (h2 < 1e-4) return D;
@@ -225,7 +233,18 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             else { let ta = (x0 - ax) / dx, tb = (x1 - ax) / dx; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); out = Math.min(out, tb); if (t0 > t1) continue; }
             if (Math.abs(dz) < 1e-9) { if (az < z0 || az > z1) continue; }
             else { let ta = (z0 - az) / dz, tb = (z1 - az) / dz; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); out = Math.min(out, tb); if (t0 > t1) continue; }
-            if (tgt.y + dy * t0 < 8) { best = t0; hard = Math.min(hard, t0); exitAt = out; }
+            if (!(tgt.y + dy * t0 < 8)) continue;
+            // (ci/fixes7: the line goes INTO an open lot from outside — her car pulling out of Ima's driveway, the lens still
+            //  over her own lot: the block's padded edge took the lens from 10 m to 0.6 m in one frame. The lot is open like
+            //  from inside (above): the lens stops where the lot ends and the block goes on — its house is camWall circles)
+            const tEnd = Math.min(best, out);
+            if (openAt(pl, r, tgt.x + wx * t0, tgt.z + wz * t0)) {
+                let lim = null;
+                for (let t = t0 + 0.3; t < tEnd; t += 0.3) if (!openAt(pl, r, tgt.x + wx * t, tgt.z + wz * t)) { lim = Math.max(CAM_MIN, t - 0.3); break; }
+                if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
+                continue;
+            }
+            best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
     }
     // (on foot: the family house's open garage — world/home.js: its circles leave the garage's front corners out. Her own

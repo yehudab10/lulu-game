@@ -74,6 +74,9 @@ const PROBE = `Promise.all([import("./js/core/ctx.js"), import("three"), import(
     car.syncObject && car.syncObject();
     const R = ctx.world.road; if (R && R.nearest) { const n = R.nearest(w.x, w.z, null, D.nn || (D.nn = {})); car.s = n.s; car.d = n.d; }
     ctx.G.invT = 9999;
+    // (she drives on rails, through anything: a car she'd have stopped behind is taken off the road as she reaches it —
+    //  else the lens, 10 m back, would come to sit inside it, which no real drive does)
+    for (const o of [...ctx.traffic.cars]) if (o !== car && Math.abs(o.x - w.x) < 4 && Math.abs(o.z - w.z) < 4 && Math.hypot(o.x - w.x, o.z - w.z) < 3.2) { ctx.traffic.remove(o); D.cleared = (D.cleared || 0) + 1; }
   }, -100);
   return true;
 })`;

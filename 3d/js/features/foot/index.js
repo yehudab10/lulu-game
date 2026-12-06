@@ -422,8 +422,9 @@ function enterCar(v) {
     G.invSoft = true;            // (a courtesy shield as she pulls away: no blink)
     G.lemon = v.lemon ? { type: v.lemon, drift: Math.random() < 0.5 ? -1 : 1, sput: 0 } : null;
     G.borrowed = v.own ? null : v.vtype;
-    // (the picture glides to the chase cam — from the door shot, one slower eased move: ci/camfix)
-    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(fromDoorShot ? 0.9 : 0.6, fromDoorShot ? () => _hd.set(ctx.car.pos.x, 1.2, ctx.car.pos.z) : null); else ctx.cam.snap(); }
+    // (the picture glides to the chase cam — from the door shot, one slower eased move: ci/camfix; round her, at most
+    //  ~0.6 m a frame, in a hurry too: core/camera.js › arcAt, ci/fixes7)
+    if (ctx.cam) { if (ctx.cam.blend) ctx.cam.blend(fromDoorShot ? 1.2 : 0.6, () => _hd.set(ctx.car.pos.x, 1.2, ctx.car.pos.z)); else ctx.cam.snap(); }
     fromDoorShot = false;
     setState(v.state && ctx.states[v.state] ? v.state : "playing");     // (v.state: a driving state of the caller's — world's driveway pull-out)
     A.setMusic("../luludriving.mp3");
