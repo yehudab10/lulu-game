@@ -93,7 +93,7 @@ let lowIM = null;
 const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 function lowMesh() {
     if (lowIM) return lowIM;
-    lowIM = nearCarsMesh(24);
+    lowIM = nearCarsMesh(24, false, { solid: true });     // (moving: never see-through — carshape.js › nearMaterial)
     lowIM.frustumCulled = false; lowIM.castShadow = false; lowIM.receiveShadow = true; lowIM.name = "townLowCars";
     ctx.scene.add(lowIM);
     return lowIM;
