@@ -610,6 +610,7 @@ cars rather than adding on top — the Places agent's precinct did exactly that)
 | Midwood | Avenue L, block 3,0 north face, the detached house at local (23, 24) | Morah Leah's playgroup on its driveway (a baby gate, tiny chairs; no new building) | `ci/family` |
 | Midwood | Avenue M, block "4,Kings Hwy" north face (the rail → Ocean Ave) | the Avenue M Ballroom (`uses.simchahall`: Lakewood's `town_hall` model + store rows either side) — Avigail's wedding | `ci/family` |
 | Midwood | E 34th St, block 4,1 west face (Avenue L → K), the house nearest local (98, 95) | Avigail's house (an existing house; homes gives the door up) | `ci/family` |
+| Jerusalem | Yaffo St east side across from the shuk: a lane at z −170 (the strip split there), the lot behind x 31 … 118, z −228 … −133 (the skyline line at x 44 now stops at z −232) | 🍋 Midreshet Tequila — a gated code-built campus (`features/sem/campus.js`) + her bunk (`beds` row `owner: "sem"`) | `ci/sem` |
 
 
 ### One world: what the client needs from the wire (ci/friends → ci/oneserver, 2026-11-27)
