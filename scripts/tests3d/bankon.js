@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "bankon",
   viewport: { width: 390, height: 844 },
-  query: "&enable=all&bank=1&tamper=1",
+  query: "&enable=all&bank=1&tamper=1&power=1",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { f: { meta: { tutorialDone: true } }, settings: { quality: "low" } },
   async run(t) {
@@ -29,12 +29,17 @@ async function body(t) {
   // (🔌 tampering went on for players the same day: the same page carries it — its own shipped default + its world service)
   t.check("switch: tampering's shipped default is ON too", /export const SWITCH = \{ on: true \}/.test(require("fs").readFileSync(require("path").join(__dirname, "../../3d/js/features/tamper/data.js"), "utf8")));
   t.check("world: ctx.tamper is on beside every other feature", await g(`!!(ctx.tamper && ctx.tamper.on)`));
+  // (🎩 wealth becomes power went on the same day too: its shipped default + its service beside everything else)
+  t.check("switch: power's shipped default is ON too", /export const SWITCH = \{ on: true \}/.test(require("fs").readFileSync(require("path").join(__dirname, "../../3d/js/features/power/data.js"), "utf8")));
+  t.check("world: ctx.power is live beside every other feature", await g(`!!(ctx.power && ctx.power.debug && ctx.power.debug.SWITCH.on)`));
   await g(`L3.startRun({ mode: "cruise", quick: true })`);
   if (!await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts", 90000)) return;
   await t.frames(240);
   t.check("world: still driving / walking after 240 frames", /playing|footRun/.test(await g(`L3.state`)), await g(`L3.state`));
   const w = await g(`(() => { try { const x = ctx.bank.worth(); return { ok: Number.isFinite(x.net) && Number.isFinite(x.coins) && Number.isFinite(x.debt), x }; } catch (e) { return { ok: false, e: String(e) }; } })()`);
   t.check("wallet: worth() adds up", w && w.ok, JSON.stringify(w).slice(0, 200));
+  const st = await g(`(() => { try { const x = ctx.power.standing(); return { ok: !!x && typeof x.name === "string" && Number.isFinite(x.weight != null ? x.weight : x.w != null ? x.w : 0), x }; } catch (e) { return { ok: false, e: String(e) }; } })()`);
+  t.check("power: her standing reads with everything on", st && st.ok, JSON.stringify(st).slice(0, 240));
   const pin = await g(`(() => { try { const h = ctx.bank.debug.pinHtml(); return typeof h === "string" ? h.length : -1; } catch (e) { return String(e); } })()`);
   t.check("wallet: the 📱 pin renders", typeof pin === "number" && pin !== 0, String(pin));
   if (await g(`ctx.state === "playing" && !ctx.foot.active`)) await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);

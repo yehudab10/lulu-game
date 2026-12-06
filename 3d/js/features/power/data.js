@@ -4,8 +4,9 @@
 // their name on a building or yeshiva or shul or something".
 // Tone: warm + affectionate, jokes about people only; fictional mayors, local issues; nothing holy is a prop / gag / reward.
 
-/** THE SWITCH — off until the coordinator looks (`?power=1` / `?power=0`; a test page: `&enable=…power…`). */
-export const SWITCH = { on: false };
+/** THE SWITCH — ON for players since 2026-12-06 (the coordinator looked at the three landings + the look pass; the plaque
+ *  registry is live on the relay). `?power=0` turns it off for a page; a test page: only with `&enable=…power…`. */
+export const SWITCH = { on: true };
 
 // ── THE STANDING (rules.js › standing): a weight from what the game already counts → a rung ──────────────────────
 /** Each part: per unit, its cap. Penalties are subtracted (a warrant on file, a scandal that fades, collections). */
