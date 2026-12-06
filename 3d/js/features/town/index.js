@@ -1119,6 +1119,8 @@ ctx.town = {
     // ── for features that live IN a town (features/community…): small, read-mostly ──
     /** The definition of the town she's in (data; don't mutate) — null on the highway. */
     get def() { return S.active ? S.def : null; },
+    /** The built town she's in (read-mostly: its lamps / pools / halos / merged clusters — features/tamper's dark block) | null. */
+    get built() { return S.active ? S.T || null : null; },
     /** Let another feature's own state play in town (any other state sends her back to the highway first). */
     allowState(name) { TOWN_OK.add(name); },
     /**

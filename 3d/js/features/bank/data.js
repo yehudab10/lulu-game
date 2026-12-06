@@ -5,8 +5,9 @@
 // THE COIN RULE (AGENTS golden rule 5): the bank never PAYS her. No interest on savings, no sign-up bonus, rewards are
 // never coins. Coins only move between her pocket and her account (and, later, to the bank as fees / interest — capped).
 
-/** THE SWITCH: off until the owner has looked at it. `?bank=1` turns it on for a page, `?bank=0` off. */
-export const SWITCH = { on: false };
+/** THE SWITCH: ON for players since 2026-12-06 (the three landings looked at: accounts, cards, loans). `?bank=0` turns it
+ *  off for a page, `?bank=1` on; in the test page it is on only with `&enable=…bank…` (index.js). */
+export const SWITCH = { on: true };
 
 /** The account. */
 export const ACCOUNT = {

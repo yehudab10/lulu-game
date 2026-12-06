@@ -6,7 +6,7 @@
 // and the group chat that knew before she got home.
 // Everything here reads the town's data (def.people / flock / geese / bikes / notices / lines).
 import * as THREE from "three";
-import { ctx, emit, pick } from "../../core/ctx.js";
+import { ctx, emit, pick, claimHooks } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import { models, findNodes, cloneWithColors } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
@@ -599,6 +599,7 @@ function tickOneway(dt) {
 export function patrolSees(r = 52) {
     const p = C.patrol;
     if (!p || p.hit || !ctx.traffic.cars.includes(p)) return false;
+    if (claimHooks("patrolBlind", p)) return false;        // (features/tamper: it's off to a noise call / looking at a car alarm)
     const lp = luluPos();
     if (Math.hypot(p.x - lp.x, p.z - lp.z) > r) return false;
     toLocal(p.x, p.z, _l); const ax = _l.x, az = _l.z;

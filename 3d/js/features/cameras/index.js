@@ -27,7 +27,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, on, emit, hook, css, MPH } from "../../core/ctx.js";
+import { ctx, on, emit, hook, claimHooks, css, MPH } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
@@ -160,7 +160,9 @@ function inZone(cam, x, z) {
     const n = ctx.world.road.nearest(x, z, ctx.car.s, _n);
     return n.street === cam.street && Math.abs(n.s - cam.s0) < SCHOOL.reach;
 }
-const live = () => (cam => cam.kind !== "school" || schoolHours());
+/** hook "camBlind" (cam) → true while something covers that camera's lens (features/tamper): it sees nothing. */
+const blind = cam => claimHooks("camBlind", cam);
+const live = () => (cam => (cam.kind !== "school" || schoolHours()) && !blind(cam));
 
 /** Can a camera ticket her right now (not a chase, not Dina, not a minigame, a car she drives herself)? → "" = yes, else why not */
 function noTicket() {
@@ -503,6 +505,8 @@ ctx.cameras = {
     get cams() { return CM.cams.map(c => ({ kind: c.kind, town: c.town, where: c.where, limit: c.limit, trigger: c.trigger, fine: c.fine, x: c.x, z: c.z, armed: c.armed })); },
     tickets: () => S.tickets.map(t => Object.assign({ owed: owedOf(t) }, t)),
     unread: () => unread().length, mailbox, read, schoolHours,
+    /** Does camera i see (and ticket) right now? (school hours, a covered lens…) */
+    sees: i => { const c = CM.cams[i]; return !!c && live()(c); },
     get warrant() { return S.warrant; },
     debug: { S, CM, buildCams, check, fire, ladder, rule, owedOf, inZone, addCase, noTicket },
 };
