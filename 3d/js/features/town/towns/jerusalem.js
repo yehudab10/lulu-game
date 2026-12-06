@@ -93,7 +93,9 @@ export default {
     },
     // rows of buildings outside the blocks (the town's edges + Yaffo's far sides)
     strips: [
-        { street: "Yaffo St", side: -1, from: -262, to: STR - 9, use: "yaffo", depth: 14 },
+        { street: "Yaffo St", side: -1, from: -262, to: MY - 8, use: "yaffo", depth: 14 },
+        // (z −170: the lane up to Midreshet Tequila's gate, across from the shuk — features/sem; its lot x 31…118, z −228…−133)
+        { street: "Yaffo St", side: -1, from: MY + 8, to: STR - 9, use: "yaffo", depth: 14 },
         { street: "Yaffo St", side: -1, from: SHIV + 10, to: 250, use: "yaffo2", depth: 14 },
         { street: "Yaffo St", side: 1, from: STR + 9, to: 40, use: "yaffo", depth: 14 },
         { street: "Yaffo St", side: 1, from: 48, to: 150, use: "iriya", depth: 16 },
@@ -170,7 +172,7 @@ export default {
     woods: [],
     // the city beyond: stone blocks with solar heaters (gaps where the tram runs out west)
     skyline: [
-        [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -285, 44, -122],
+        [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -232, 44, -290],
     ],
     skylineWalls: STONE.concat(["#D2C09C", "#C9B794"]),
     welcome: { street: "Yaffo St", along: -244, d: -13.2, rot: Math.PI, lines: L.SIGNS.welcome },
@@ -187,6 +189,8 @@ export default {
     beds: [
         { id: "hostel", kind: "hostel", price: 25, shabbos: true, door: { x: 130.2, z: -62, ry: -Math.PI / 2 } },
         { id: "ruchie", kind: "couch", price: 0, shabbos: true, door: { x: 60, z: 120.2, ry: Math.PI } },
+        // 🍋 her bunk at Midreshet Tequila (features/sem owns it — ctx.ilhotel.own: free; only while sem's switch is on)
+        { id: "sem", kind: "dorm", owner: "sem", price: 0, shabbos: true, door: { x: 97.6, z: -185, ry: -Math.PI / 2 } },
     ],
     traffic: {},
     routes: {},
