@@ -18,6 +18,8 @@ import { K, need, pt, place, rnd, pick, clamp, bubble, sfx, burst, confetti, cop
 
 // ── the passenger seat ─────────────────────────────────────────────────────
 export const seat = { riders: [], t: 0, wrap: null };
+/** She's at the wheel (a driving state, not on foot): the 2× window only counts down — and its bar only shows — then. */
+export const atWheel = () => !!(ctx.states[ctx.state] && ctx.states[ctx.state].driving) && !(ctx.foot && ctx.foot.active);
 // rider slots relative to the car's passenger anchor (three.js axes: +Z forward, +X left)
 const SLOTS = [[0, -0.33, 0.02], [0.0, -0.06, -0.86], [0.76, -0.06, -0.86], [0.38, 0.04, -1.3]];
 
@@ -53,7 +55,7 @@ export function seatRider(person, opts = {}) {
     return true;
 }
 
-function dropRider(r, quiet) {
+function dropRider(r, quiet, byDoor) {
     const i = seat.riders.indexOf(r);
     if (i < 0) return;
     seat.riders.splice(i, 1);
@@ -64,11 +66,13 @@ function dropRider(r, quiet) {
     if (quiet) return;
     // hop out onto the shoulder and wave goodbye for a few seconds
     const s = ctx.car.s - 4, side = ctx.car.d > 0 ? 1 : -1;
-    const obj = p.obj;
+    const obj = p.obj, car = ctx.car;
     obj.scale.setScalar(1);
-    place(obj, s, side * 9.6, Math.PI);
+    // (she parked and got out: they climb out of the door beside her, on the ground where the car is — not on the highway's
+    //  shoulder by road metre, which in a town or a lot is somewhere else entirely; ci/hudaway)
+    if (byDoor) { const k = seat.riders.length; obj.position.set(car.pos.x - Math.cos(car.h) * 2.1 - Math.sin(car.h) * k * 0.9, 0, car.pos.z + Math.sin(car.h) * 2.1 - Math.cos(car.h) * k * 0.9); obj.rotation.set(0, car.h - Math.PI / 2, 0); }
+    else place(obj, s, side * 9.6, Math.PI);
     ctx.scene.add(obj);
-    const car = ctx.car;
     burst(obj.position.x, 1.2, obj.position.z, 8, 2.5, [0.56, 0.64, 0.68], 0.4, 0.7);
     let t = 0;
     const known = r.who === "hitchhiker" && ctx.memory ? ctx.memory.recognize("hitch", { event: "drop" }) : "";     // features/memory
@@ -80,7 +84,7 @@ function dropRider(r, quiet) {
             t += dt;
             p.update(dt, { wave: true });
             p.face(car.pos.x, car.pos.z, dt, 3);
-            return t < 6 && Math.abs(ctx.car.s - s) < 200;
+            return t < 6 && (byDoor || Math.abs(ctx.car.s - s) < 200);
         },
         dispose() { if (obj.parent) obj.parent.remove(obj); },
     });
@@ -103,11 +107,11 @@ export function ridersBonus() { return seat.t > 0; }
 
 // the 2× coin window: every road coin is paid again
 on("coin", e => {
-    if (seat.t > 0 && e.why === "road" && e.n > 0 && ctx.state === "playing") addCoins(e.n, "passenger");
+    if (seat.t > 0 && e.why === "road" && e.n > 0 && ctx.state === "playing" && atWheel()) addCoins(e.n, "passenger");
 });
 
 hook("update", (dt, P, controlsOn) => {
-    if (seat.t > 0 && controlsOn) {
+    if (seat.t > 0 && controlsOn && atWheel()) {      // (paused while she's out of the car: a rider who stayed in waits for her)
         seat.t -= dt;
         if (seat.t <= 0) {
             seat.t = 0;
@@ -124,7 +128,13 @@ hook("update", (dt, P, controlsOn) => {
         r.person.update(dt, { sit: true, wave, talk: r.waveT > 0 && r.waveT < 0.8 });
     }
 });
-on("foot:start", () => { for (const r of seat.riders.slice()) if (!r.keep) dropRider(r, false); });
+// She gets out of the car: her riders get out too (by the door, a wave goodbye) and the 2× window ENDS with them — it was
+// the bar that stayed on screen inside a building, counting a ride nobody was on (the owner, 2026-12-06; ci/hudaway). A rider
+// a feature keeps all run (opts.keep) stays in the car; their window just waits (the countdown runs only at the wheel).
+on("foot:start", () => {
+    for (const r of seat.riders.slice()) if (!r.keep) dropRider(r, false, true);
+    if (!seat.riders.some(r => r.bonus)) seat.t = 0;
+});
 // arrested / taken to the ER: the hitchhiker (a parade marcher, Dina…) doesn't wait in the car through the booking, the
 // cell and court — she drove out of jail with them still in the seat and the 2× still to come (ci/sweep-logic2)
 on("state", ({ to }) => {
