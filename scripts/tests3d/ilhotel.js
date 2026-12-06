@@ -6,6 +6,8 @@
 //   • broke: the hostel says no, Ruchie's couch is free (never below 0) — sleep there → Rested + Fed
 //   • Shabbos by Israel's clock: no payments at the desk, a booked stay goes on (the Shabbos lift), the lobby full of families
 //   • a hotel from a town's data ALONE (a stub "tower" entry: the sea from the balcony, measured; the next run starts there)
+//   • Tel Aviv (its data: the Sababa Sands on the sea + a beach hostel): book, the sea day + sunset, the next run starts
+//     there; broke there → the hostel offers the sherut to Ruchie's couch (broke rides free)
 //   ILHOTEL_PART=<names> runs only those parts.
 const R = `window.__interiors.room`;
 const PART = (process.env.ILHOTEL_PART || "").split(",").filter(Boolean);
@@ -313,6 +315,87 @@ module.exports = {
       await t.frames(10);
       await g(`L3.startRun({ mode: "cruise" })`);
       if (await inRoom("ilRoom", "the next run starts in the stub tower's room", 120000)) t.check("…the stub tower's room", await g(`${R}.data.P.id === "jerusalem:stubsea"`));
+    });
+
+    await step("telaviv", async () => {
+      // 🏖️ Tel Aviv's own beds — its town data (telaviv.js › hotel + beds) + this feature's names and lines: The Sababa Sands
+      // (a tower on the sea; NOT a Shabbos-keeping place — the city stays open) and a beach hostel; no Dodah here, so broke
+      // → the hostel offers the sherut to Ruchie's couch in Jerusalem (broke rides free)
+      if (await g(`ctx.state === "interior"`)) await toStreet("back on the street (telaviv)");
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), true)`);
+      await IL({ day: 2, hour: 11 });
+      await setCoins(5000);
+      await g(`ctx.abroad.intercity("telaviv")`);
+      if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "the sherut to Tel Aviv", 120000)) return;
+      await g(`(ctx.law && ctx.law.hold && ctx.law.hold(1800), true)`);
+      await t.frames(20);
+      const tw = `ctx.ilhotel.debug.place("telaviv:tlvSeaHotel")`, hs = `ctx.ilhotel.debug.place("telaviv:tlvHostel")`;
+      const pl = await g(`({ ids: ctx.ilhotel.debug.W.places.map(p => p.id), name: ${tw} && ${tw}.name, hostel: ${hs} && ${hs}.name, sh: !!(${tw} && ${tw}.shabbos) })`);
+      t.check(`🏖️ Tel Aviv's beds stand: ${pl.name} (on the sea) + ${pl.hostel}`, pl.ids.includes("telaviv:tlvSeaHotel") && pl.ids.includes("telaviv:tlvHostel") && pl.name === "The Sababa Sands" && !pl.sh, JSON.stringify(pl));
+      const so = await g(`${tw}.out`), ho = await g(`${hs}.out`);
+      await stand(so.x + Math.sin(so.h) * 46, so.z + Math.cos(so.h) * 46, so.h + Math.PI);
+      await t.frames(40);
+      await t.shot("ilhotel-tlv-front");
+      await stand(ho.x + Math.sin(ho.h) * 9, ho.z + Math.cos(ho.h) * 9, ho.h + Math.PI);
+      await t.frames(30);
+      await t.shot("ilhotel-tlv-hostel-front");
+      await stand(so.x, so.z, so.h + Math.PI);
+      await t.frames(8);
+      const lab = await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
+      t.check(`✋ at the tower's doors: "${lab}"`, /SABABA/i.test(String(lab)), String(lab));
+      await g(`(ctx.ilhotel.debug.enter(${tw}), true)`);
+      if (!await inRoom("ilLobby", "into the Sababa Sands' lobby")) return;
+      await t.frames(30);
+      await g(`(() => { const r = ${R}; r.lulu.obj.position.set(0, 0, 1.2); r.lulu.obj.rotation.y = Math.PI; r.updateCamera(0, true); return true; })()`);
+      await t.frames(20);
+      await t.shot("ilhotel-tlv-lobby");
+      await setCoins(5000);
+      await use("ilDesk");
+      await talk(`ctx.ilhotel.stay() && ctx.ilhotel.stay().place === "telaviv:tlvSeaHotel"`, "book a sea-view room", /^Book A sea-view room/);
+      t.check("…booked a sea-view room at its town data's price (−360)", (await coins()) === 4640, String(await coins()));
+      await talk(`__lulu3d.state === "ilLift" || (${R} && ${R}.def.id === "ilRoom")`, "the key → go up (Tel Aviv)", /^Go up/);
+      if (!await inRoom("ilRoom", "up to the sea-view room")) return;
+      for (const [ph, hr] of [["day", 11], ["sunset", 18]]) {
+        await IL({ day: 2, hour: hr });
+        for (const [vp, w, h] of [["upright", 390, 844], ["sideways", 844, 390]]) {
+          await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
+          await g(`(ctx.ilhotel.debug.RM.hold = true, ctx.ilhotel.debug.stopLook(${R}), ${R}.data.nightT = 0, ctx.ilhotel.debug.lookOut(${R}, ${R}.data.P), true)`);
+          await t.frames(24);
+          const m = await g(`ctx.ilhotel.debug.roomViewMix()`), phase = await g(`${R}.data.view.phase`);
+          t.check(`🌅 the balcony (${vp}, ${ph}): the sea — sea ${Math.round(m.sea * 100)} %, beach ${Math.round(m.beach * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`, m.sea >= 0.35 && m.sea >= m.sky && m.room <= 0.12 && m.void === 0 && phase === (ph === "day" ? "day" : "dusk"), JSON.stringify(m) + " " + phase);
+          await t.shot(`ilhotel-tlv-sea-${vp}-${ph}`);
+        }
+      }
+      await g(`(ctx.ilhotel.debug.RM.hold = false, ctx.ilhotel.debug.stopLook(${R}), true)`);
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+      await IL({ day: 2, hour: 22 });
+      await use("ilBed");
+      await t.until(`window.__interiors.room.data.morning && __lulu3d.ctx.ilhotel.stay().slept > 0`, "a night on the sea", 20000);
+      await IL({ day: 3, hour: 8 });
+      // (this test's URL says town=jerusalem, which pins every run's start to Jerusalem: this one run starts where she's
+      // staying, as a real reload in Tel Aviv would — abroad's S.at, set after the URL's own run:start listener)
+      await t.L(`import("./js/core/ctx.js").then(m => { if (!window.__tlvHook) { window.__tlvHook = true; m.on("run:start", () => { if (window.__tlvNext) { window.__tlvNext = false; m.ctx.abroad.debug.S.at = "telaviv"; } }); } window.__tlvNext = true; return true; })`);
+      await g(`(ctx.foot.end && ctx.foot.end("test"), L3.setState("title"), true)`);
+      await t.frames(10);
+      await g(`L3.startRun({ mode: "cruise" })`);
+      if (await inRoom("ilRoom", "the next run starts in the Sababa Sands", 120000)) {
+        await t.frames(20);
+        const w = await g(`({ town: ctx.town.active && ctx.town.id, place: ${R}.data.P.id, morning: !!${R}.data.morning })`);
+        t.check("…the next run starts in her room on the sea, in Tel Aviv, in the morning", w.town === "telaviv" && w.place === "telaviv:tlvSeaHotel" && w.morning, JSON.stringify(w));
+      }
+      // broke in Tel Aviv: no bunk — but never stranded (the sherut to Ruchie's, broke rides free, never below 0)
+      await toStreet("out of the Sababa Sands");
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), true)`);
+      await IL({ day: 3, hour: 21 });
+      await setCoins(10);
+      await g(`(ctx.ilhotel.debug.enter(${hs}), true)`);
+      if (!await inRoom("ilHostel", "into the beach hostel")) return;
+      await t.frames(20);
+      await use("ilHostDesk");
+      await talk(`__lulu3d.state !== "interior" || ctx.ilhotel.debug.RM.log.some(e => e.ev === "stranded")`, "broke at the beach hostel → the sherut", /^(A bunk|🚐 The sherut)/, 80);
+      const back = await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "the sherut to Jerusalem", 120000);
+      t.check("🚐 broke in Tel Aviv: the hostel's desk offers the sherut to Ruchie's — she's in Jerusalem, never below 0", back && (await coins()) === 0 && !(await g(`ctx.ilhotel.stay()`)), String(await coins()));
+      await setCoins(5000);
     });
 
     t.check("the TKA's stay in New York, at the end: untouched", (await g(`JSON.stringify(ctx.hotel.debug.SAVE.stay)`)) === tka0);

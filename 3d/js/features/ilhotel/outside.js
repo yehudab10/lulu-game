@@ -154,11 +154,29 @@ function tower(group, P, own) {
 
 // ── 🚪 a doorway set into the building that's there: the hostel (painted, flags, a backpacker) / the cousin's (an intercom) ──
 function doorway(group, P, own) {
-    const A = new Parts(), W = new Parts(), hostel = P.kind === "hostel";
-    A.box(3.4, 4.2, 0.5, 0, 2.1, -0.45, "#E2D2B2");                                   // a stone panel bridging to the wall behind
-    for (const s of [-1, 1]) A.box(0.4, 3.0, 0.4, s * 0.95, 1.5, -0.05, "#D6C39C");
-    A.box(2.3, 0.45, 0.45, 0, 3.15, -0.05, "#D6C39C");
-    A.arch(0, -0.05, 0, 0.75, 3.35, 0.42, 0.3, "#D6C39C", 7);
+    const A = new Parts(), W = new Parts(), hostel = P.kind === "hostel", I = P.info || {}, cols = [[-1.45, -0.2, 0.4], [1.45, -0.2, 0.4]];
+    const pan = I.panel || "#E2D2B2", sur = I.surround || "#D6C39C";                       // (stone in Jerusalem; white by the sea)
+    A.box(3.4, 4.2, 0.5, 0, 2.1, -0.45, pan);                                         // a panel bridging to the wall behind
+    for (const s of [-1, 1]) A.box(0.4, 3.0, 0.4, s * 0.95, 1.5, -0.05, sur);
+    A.box(2.3, 0.45, 0.45, 0, 3.15, -0.05, sur);
+    A.arch(0, -0.05, 0, 0.75, 3.35, 0.42, 0.3, sur, 7);
+    // a place on an EMPTY lot brings its own little building (its data's `block`: { w, d, floors }) — white, shuttered
+    if (P.data.block) {
+        const b = P.data.block, fl = Math.max(2, b.floors | 0), FH = 3.2, H = fl * FH + 0.6, bw = Math.max(8, +b.w || 14), bd = Math.max(6, +b.d || 12), zc = -0.7 - bd / 2;
+        A.box(bw, H, bd, 0, H / 2, zc, b.color || "#F6F4EE");
+        A.box(bw + 0.3, 0.45, bd + 0.3, 0, H + 0.2, zc, "#E3E0D6");                           // the parapet
+        A.box(3.2, 1.0, 1.6, bw / 2 - 2.4, H + 0.9, zc - 1.5, "#ECEFF1"); A.cyl(0.45, 0.45, 1.6, bw / 2 - 2.4, H + 2.0, zc - 1.5, "#CFD8DC", 10);   // the roof's solar heater
+        const nW = Math.max(2, Math.floor(bw / 3.2));
+        for (let f = 0; f < fl; f++) for (let k = 0; k < nW; k++) {
+            const u = -bw / 2 + (k + 0.5) * bw / nW;
+            if (f === 0 && Math.abs(u) < 2.4) continue;                                             // (the doorway)
+            W.box(1.2, 1.5, 0.1, u, f * FH + 1.7, -0.66, "#3C5A6A");
+            for (const s of [-1, 1]) A.box(0.42, 1.6, 0.08, u + s * 0.82, f * FH + 1.7, -0.62, I.shutter || "#4FA3B8");
+            if (f > 0) A.box(1.9, 0.12, 0.7, u, f * FH + 0.85, -0.35, "#ECEAE2");                // a little balcony
+        }
+        for (let u = -bw / 2 + 1; u <= bw / 2 - 1 + 0.01; u += 2) { if (Math.abs(u) > 1.9) cols.push([u, -1.6, 1.0]); cols.push([u, -0.7 - bd + 0.9, 1.0]); }
+        for (let n = -1.6; n >= -0.7 - bd + 0.9; n -= 2) { cols.push([-bw / 2 + 0.9, n, 1.0]); cols.push([bw / 2 - 0.9, n, 1.0]); }
+    }
     A.box(1.5, 2.8, 0.1, 0, 1.4, -0.22, hostel ? "#1E88E5" : "#5D4037");                   // the door
     A.box(0.08, 0.3, 0.06, 0.55, 1.2, -0.15, "#C9A227");
     A.box(1.9, 0.12, 0.8, 0, 0.06, 0.3, "#CDB592");                                       // a step
@@ -168,13 +186,13 @@ function doorway(group, P, own) {
         for (let i = 0; i < 7; i++) A.cone(0.14, 0.3, -1.2 + i * 0.4, 5.3 - Math.abs(i - 3) * 0.03, 0.2, C[i % C.length], 3);
         A.box(0.5, 0.65, 0.28, 2.0, 1.25, 0.9, "#558B2F");                                // a backpack, on a backpacker
         person(A, 2.0, 0.6, Math.PI * 0.85, { top: "#FFB74D", bottom: "#455A64", seed: 7 });
-        signMesh(group, own, SIGNS.hostel, 2.8, 0.9, 0, 4.62, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });
+        signMesh(group, own, I.sign || SIGNS.hostel, 2.8, 0.9, 0, 4.62, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });
     } else {
         A.box(0.22, 0.5, 0.08, -1.25, 1.35, -0.18, "#9E9E9E");                             // the intercom
         for (const s of [-1, 1]) { A.box(0.55, 0.5, 0.55, s * 1.35, 0.25, 0.5, "#B07A50"); A.sphere(0.4, s * 1.35, 0.8, 0.5, "#4E8A3A", { seg: 8 }); }
         signMesh(group, own, SIGNS.ruchie, 1.4, 0.45, 0, 3.9, 0.0, { bg: "#ECEFF1", fg: ["#1F2D63", "#1F2D63"], sizes: [1, 0.8] });
     }
-    return finish(group, A, W, 0, [[-1.45, -0.2, 0.4], [1.45, -0.2, 0.4]], null);
+    return finish(group, A, W, 0, cols, null);
 }
 
 function finish(group, A, W, du, cols, F) {
