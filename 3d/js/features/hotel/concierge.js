@@ -33,7 +33,7 @@ export const CONC = { n: 0, cabs: 0, last: "" };
 export function cabBlock() {
     const G = ctx.G || {}, st = ctx.state;
     if (G.mode === "dina" || /^dina/.test(st || "")) return "Not while you're Dina.";
-    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive || (ctx.law.wanted || 0) > 0)) return "Not with the police looking for you. Lose them first.";
+    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return "Not with the police looking for you. Lose them first.";
     if (ctx.foot && ctx.foot.chasing) return "Not with the police looking for you. Lose them first.";
     if (ctx.hustle && ctx.hustle.job) return "Finish your job first.";
     if (ctx.heist && ctx.heist.busy && ctx.heist.busy()) return "Finish what you started first.";

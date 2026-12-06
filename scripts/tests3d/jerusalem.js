@@ -89,7 +89,17 @@ module.exports = {
           return { shot, cover: +cover.toFixed(2), name: Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1, nv: [+v.x.toFixed(2), +v.y.toFixed(2)] }; }); })`);
       t.check(`at the stop with the tram in: the stop frames itself, the tram covers < 60 % (${Math.round(fr.cover * 100)} %), the stop's name is on screen`, fr.shot && fr.cover < 0.6 && fr.name, JSON.stringify(fr));
       await t.shot("tram-zion");
-      const want = (lab || "").split("→ ")[1];
+      // (the framing check + the shot take real seconds: on a slow machine that tram has gone again and the stop's ✋ is
+      //  its bench — 🪑 SIT AND WAIT. Bring the next tram in before pressing ✋.)
+      let lab2 = await label();
+      for (let i = 0; i < 3 && !/RIDE → /.test(lab2 || ""); i++) {
+        const eta2 = await t.L(`import("./js/features/town/rail.js").then(m => { const T = __lulu3d.ctx.town.debug.S.T, s = T.rail.stations.find(s => s.name === "ZION SQUARE"); return T.trains.map(tr => m.railEta(tr, s.zc, m.railNow())); })`);
+        const f2 = eta2.filter(x => x > 4), w2 = f2.length ? Math.min(...f2) : Math.max(...eta2);
+        await t.L(`import("./js/features/town/rail.js").then(m => m.railSkip(${Math.max(0, w2 - 2)}))`);
+        await t.until(`!!__lulu3d.ctx.useit.debug.station.rideSpot()`, "the next tram stands at Zion Square", 4000);
+        lab2 = await label();
+      }
+      const want = (lab2 || lab || "").split("→ ")[1];
       await t.L(`import("./js/core/ctx.js").then(m => { window.__off = null; m.on("useit:trainOff", e => { window.__off = e; }); })`);
       await t.key("e");
       t.check("she rides the tram", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding`, "riding", 4000));
@@ -166,9 +176,9 @@ module.exports = {
       await t.shot("kotel");
       await putL(0, 330, Math.PI); await t.frames(8);
       t.check("…back up the steps: ✋ works again, the quiet is over", await g(`!${OD}.KS.inside && !ctx.foot.debug.F.hush`));
-      // the Map: the shuk, the tram, Ben Yehuda — each with what she gets; nothing for the Kotel
+      // the Map: the shuk, the tram, Ben Yehuda — each with what she gets; nothing for the Kotel (+ features/ilhotel's beds, "ilhotel:…")
       const pins = await g(`(() => { const L = ctx.pins.list().filter(p => p.town === "jerusalem"); return L.map(p => ({ id: p.id, good: ctx.pins.goodOf(p) || "" })); })()`);
-      t.check("📱 Map: the shuk, the light rail, Ben Yehuda — each with a 'what you get' line; no Kotel pin", pins.length === 3 && pins.every(p => p.good.length > 10) && !pins.some(p => /kotel|wall/i.test(p.id)), JSON.stringify(pins));
+      t.check("📱 Map: the shuk, the light rail, Ben Yehuda — each with a 'what you get' line; no Kotel pin", pins.filter(p => p.id.startsWith("jlm:")).length === 3 && pins.every(p => p.good.length > 10) && !pins.some(p => /kotel|wall/i.test(p.id)), JSON.stringify(pins));
     });
 
     await step("budget", async () => {

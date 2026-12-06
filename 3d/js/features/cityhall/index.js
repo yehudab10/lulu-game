@@ -131,7 +131,7 @@ ctx.cityhall = {
     get ribbon() { const R = RUN.ribbon; return R ? { what: R.what, town: R.town, phase: R.phase, x: R.x, z: R.z, snipped: R.snipped } : null; },
     windows: WIN_HOOKS,
     /** Stage 2 — the town's ledger: property tax, fees, the lien (tax.js / fees.js / court.js / pay.js). */
-    tax: { tick: TAXES.taxTick, owed: TAXES.owed, quote: TAXES.quote, payNow: TAXES.payNow, taxToday: TAXES.taxToday, lienOn: TAXES.lienOn,
+    tax: { tick: TAXES.taxTick, owed: TAXES.owed, quote: TAXES.quote, payNow: TAXES.payNow, payOnly: TAXES.payOnly, taxToday: TAXES.taxToday, lienOn: TAXES.lienOn,
         ruleLien: TAXES.ruleLien, newDay: TAXES.newDay, addLine: TAXES.addLine, get ledger() { return TAXES.ledger; }, TX: TAXES.TX, CT },
     fees: { charge: FEESM.charge, feesToday: FEESM.feesToday, FE: FEESM.FE },
     contactRender,

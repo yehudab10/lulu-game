@@ -118,6 +118,21 @@ module.exports = {
       await day(2, 14); await g(`(${D}.force.where = "makolet", true)`); await t.frames(6);
       const q = await g(`${D}.placeOf("makolet")`);
       await stand(q.x + q.nx * 1.5, q.z + q.nz * 1.5, q.x, q.z); await t.frames(10);
+      // carrying another family's mail: the bags are still offered — Fayge says to finish that delivery first
+      const other = await g(`(() => { const hs = ctx.homes.debug.HS.homes.filter(h => h.key !== "midwood:fayge"); return hs.length > 1 && ctx.homes.debug.job(hs[0].key, "mail", hs[1].key) ? hs[0].key : null; })()`);
+      if (other) {
+        await g(`(${D}.talk(), true)`);
+        await t.until(`__lulu3d.ctx.dialogOpen`, "Fayge at the makolet (busy)", 10000);
+        await talkThrough();
+        const offered = await t.L(`[...document.querySelectorAll("#dialog button")].some(b => /bags/i.test(b.textContent))`);
+        await choose(/bags/i);
+        await t.frames(10);
+        const said = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
+        t.check("🛍️ mid-delivery: the bags still offered → \"Finish the mail delivery first\"", offered && /Finish the mail delivery first/.test(said) && await g(`ctx.homes.delivery && ctx.homes.delivery.type === "mail"`), said.slice(0, 140));
+        await talkThrough(); await t.until(`!__lulu3d.ctx.dialogOpen`, "closed", 15000);
+        await g(`(ctx.homes.debug.VISITS.cur = null, true)`);
+        await t.frames(20);
+      }
       await g(`(${D}.talk(), true)`);
       await t.until(`__lulu3d.ctx.dialogOpen`, "Fayge at the makolet", 10000);
       await talkThrough();

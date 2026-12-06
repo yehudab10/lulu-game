@@ -82,5 +82,50 @@ Dina) + `bankrules` (pure). Local: both green.
 ### What's New note (ready, NOT added while the switch is off)
 `{ id: "bank1", date: "<the day you flip it>", kind: "big", emoji: "🏦", title: "Your own bank account", text: "Gitty in Lakewood and Rhoda in Midwood open one for free. Coins in the bank are safe from pickpockets, and the card pays when your pocket's short." }`
 
+## Landing 2 — credit cards (done)
+- `cards.js` (the service half), `rules.js` (pure: `apply` · `charge` · `post` · `overdue` · `payCards` · `stmtLeft` · `redeem` ·
+  `closeCard` · `worth`), `ui.js` (the statement card, the cards in 📱, a "Pay my statement" button on the account card).
+- Hooks outside the bank: `garage/buy.js` › `pay(price, kind)` (card first, then pocket + debit) + `canPay(price, kind)`;
+  dealers' `haggle.js` / `config.js` / `ev.js` (car + subscription) and `shops/card.js` + `clothes/limited.js` ask `canPay`
+  instead of `wallet.coins`; Sal's desk (`dealers/index.js`) and Shira after a ticket (`abroad/jfk.js`) call `offerAt`; the
+  Kugel Lounge lets a TKA / Onyx cardholder in with an economy ticket; `ctx.abroad.canUpgrade()` / `upgrade(why)` (points).
+
+### The cards (`data.js` › `CARDS`)
+| card | issuer · where | needs | limit | annual | rate / statement | late | points a coin | extras |
+|---|---|---|---|---|---|---|---|---|
+| Kugel Starter | the bank · teller | a deposit 100 / 250 / 500 | = the deposit | 0 | 3 % | 10 | 0 | the deposit back on closing |
+| Plain Bagel | the bank · teller | score 640 | 300 + 4 × (score − 640), ≤ 1 500 | 0 | 3.5 % | 15 | 1 | — |
+| TKA Kugel Miles | Trans Kugel Airlines · TKA counter (+ "hotel") | 670 + a TKA ticket / trip / hotel stay | 600 + 6 × (s − 670), ≤ 3 000 | 95 | 4 % | 20 | 2 (5 on TKA) | no foreign fee, the Kugel Lounge, points → business / a TKA Hotel night |
+| Clothes Club | Shmatta Financial · the clothes counter | 520 | 250 (400 ≥ 700) | 0 | 7 % | 25 | 0 | 10 % off clothes |
+| Mazelati Financial | Mazelati of Monsey · Sal | 720 + owns a Mazelati | 3 000 + 50 × (s − 720), ≤ 9 000 | 250 | 2.5 % | 25 | 1 (3 at the dealers) | Sal's concierge line |
+| The Onyx | Onyx Kugel & Sons · teller | 800 + 60 played days + a home | 12 000 | 500 | 2 % | 25 | 3 | no foreign fee, the lounge |
+
+Statement every 7 played days · due 3 played days later · minimum 10 % (≥ 10) · interest = rate × what was CARRIED past
+the last statement (simple) · interest + late fees ≤ 25 % of all she borrowed on that card · 2 missed in a row → frozen.
+Points: coffee 150 · spa-nap 300 · charm 1 500 (was 500 — 10 % off up to 150 was a 30 % rebate) · upgrade 1 200 · TKA night 2 000.
+
+### Rule 5 — every buy → sell loop (`data.js` › `LOOPS`; `bankrules` runs each on every card × 3 players × 90 days)
+| loop | through `pay()`? | gets coins back? | the card can't make it pay because |
+|---|---|---|---|
+| a home (realtor; sold at the office, today's value − 10 %, value drifts ≤ 7.3 %) | no — `wallet.spend` | ≤ 0.97 × | never on a card (REFUSE home / down) |
+| a home's rent (≤ 150 a day for all homes) | no | yes | the home itself isn't on a card |
+| a mortgage's down payment | no | — | REFUSE down |
+| a car (Refael · Mazelati · Tushla) | yes | nobody buys a car back (dealers' `tradeIn` is unused) | 0 back |
+| car options, F&I, care, tires, mufflers, Full Schlep | yes | no | 0 back |
+| Velvel's garage (a service) | no | no | — |
+| the chop shop (STOLEN cars only, a capped job) | no | for a stolen car | never a bought car |
+| player-shop stock (Feldman's dock, cash) | no — `wallet.spend` | ≤ 450 profit a day | stock never on a card |
+| items, horns, decor, clothes, goods, fuel, fares, hotel extras | yes | no resale anywhere | 0 back (the store card's 10 % off clothes can't be sold on) |
+| the lottery | no — coins only | 0.5–0.71 | REFUSE bet |
+| the casino | no — `purse.take` (pocket) | < 1 | REFUSE bet |
+Result: best gain over a cash-only twin = 0 (and the annual fee counts as a cost); no fee ever over the cap, no balance over a limit, no refused kind charged, nothing below 0.
+
+### Found
+- The TKA Hotel's front desk is ci/hotel's file (hands off): `offerAt("hotel", io)` is ready for its desk to call — a one-line
+  hook for that builder. The King Dovid's card: `ctx.bank.addCard({...})` from `features/abroad/ilhotel*` when it lands.
+- Charging a card at a till is silent (calm budget): the HUD's coin counter doesn't move, the card's balance does; the
+  📱 row badge counts unread bank mail.
+- `ctx.perks`' Charm (10 % off ≤ 150) as a points reward is a real rebate — priced at 1 500 points so it's ≤ 10 %.
+
 ## Left
-- landing 2 (cards, statements, pay-with, points) and landing 3 (loans, the default ladder, the ledger, the full simulation)
+- landing 3 (loans, the mortgage merge + carry-over, the default ladder, repossession, the lien, the ledger, the full simulation)

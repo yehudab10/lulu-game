@@ -66,7 +66,7 @@ async function body(t) {
       const o = await opts();
       if (o.length && re) {
         const k = o.findIndex(x => re.test(x));
-        if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); await t.frames(3); continue; }
+        if (k >= 0) { await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}])`); await t.frames(3); continue; }   // (the options can change between the read and the click — the next pass reads them again)
         // (the options still coming in one by one — a slow machine: ✋ now would take the FIRST one, e.g. the kerb's city)
         if (waited++ < 8) { await t.frames(6); continue; }
       }
@@ -168,6 +168,10 @@ async function body(t) {
     t.check("trip: …the same line in 📱", await g(`ctx.phone.pins().includes("abroad") && ${D}.pinRow().sub === ctx.abroad.statusLine()`));
     // ── the check-in line ──
     await use("tka");
+    await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").some(b => /Check me in/.test(b.textContent))`, "trip: Shira asks before checking her in", null, 20);
+    await t.frames(20);
+    t.check("trip: …check in / not yet (nothing happens until she says)", (await opts()).some(o => /Not yet/.test(o)) && !await g(`!!${D}.J.line`), (await opts()).join(" | "));
+    await talk(`!!${D}.J.line`, "trip: check me in → the line", /Check me in/, 20);
     await t.frames(10);
     t.check("trip: economy → the line (people ahead)", await g(`!!(${D}.J.line && ${D}.J.line.ahead >= 3)`), JSON.stringify(await g(`${D}.J.line && { a: ${D}.J.line.ahead, pos: ${D}.J.line.pos }`)));
     await t.frames(60);
@@ -266,6 +270,9 @@ async function body(t) {
     await use("bgDesk", "trip: the TKA desk");
     await talk(`ctx.abroad.status().dir === "back" && ctx.abroad.status().phase === "booked"`, "trip: the return picked", /TKA/, 40);
     await use("bgDesk");
+    await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").some(b => /Check me in/.test(b.textContent))`, "trip: the desk asks before checking her in", null, 20);
+    await t.frames(20);
+    t.check("trip: …check in / a different flight / not yet", (await opts()).some(o => /different flight/.test(o)) && (await opts()).some(o => /Not yet/.test(o)) && await phase() === "booked", (await opts()).join(" | "));
     await talk(`ctx.abroad.status().phase === "checkin" && ${idle}`, "trip: checked in for home", null, 200);
     await use("bgSec");
     await talk(`ctx.abroad.status().phase === "passport" && ${idle}`, "trip: one question at security", /./, 40);
@@ -320,15 +327,24 @@ async function body(t) {
     const k = await g(`ctx.abroad.onSale("out")[0].k`);
     await g(`(ctx.abroad.buy(${k}, "business"), ${D}.TK.advance("security"), ${R}.data.side = "air", true)`);
     await t.L(`import("./js/core/save.js").then(m => m.shared.update(s => { s.wanted = ["speeding", "jaywalking"]; }))`);
+    // an OLD property-tax bill + a camera ticket (its own City Hall bill): the booth quotes 130 + 75 and takes exactly that —
+    // the tax bill is not hers to pay here (it used to be paid first, oldest first, eating the coins)
+    const refs = await g(`(() => { const T = ctx.cityhall.tax; const old = T.addLine("tax", "🏛️ Property tax", 300); old.at = -100;
+      const fb = T.addLine("fine", "📸 Camera ticket", 75, { ticket: 9999 });
+      ctx.cameras.debug.S.tickets.push({ id: 9999, stage: "mailed", dueAt: 1e9, refs: [fb.ref], kind: "pkwy", where: "test", mph: 40, limit: 25, fine: 75, at: Date.now(), t0: 0, unread: false, photo: "" });
+      return { tax: old.ref, cam: fb.ref }; })()`);
+    const bill = ref => g(`(() => { const b = ctx.cityhall.tax.ledger.bills.find(x => x.ref === ${JSON.stringify(ref)}); return b ? b.paid : null; })()`);
     const c0 = await coins();
     await use("tkaPassport", "wanted: passport control");
     await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").some(b => /Settle/.test(b.textContent))`, "wanted: the officer reads law's file", null, 200);
-    t.check("wanted: the fee is the precinct's (50 + 40 a charge)", (await opts()).some(o => /130/.test(o)), (await opts()).join(" | "));
+    t.check("wanted: the fee is the precinct's (50 + 40 a charge) + the camera ticket", (await opts()).some(o => /205/.test(o)), (await opts()).join(" | "));
     await talk(`${idle}`, "wanted: no → turned back", /No/, 60);
     t.check("wanted: turned back (no stamp, nothing paid)", await phase() === "security" && (await coins()) === c0);
     await use("tkaPassport");
     await talk(`ctx.abroad.status().phase === "passport" && ${idle}`, "wanted: settle → stamped", /Settle/, 200);
-    t.check("wanted: settled = paid 130, the file clean", (c0 - await coins()) === 130 && await t.L(`import("./js/core/save.js").then(m => (m.shared.get().wanted || []).length === 0)`));
+    t.check("wanted: settled = paid exactly the quoted 205, the file clean", (c0 - await coins()) === 205 && await t.L(`import("./js/core/save.js").then(m => (m.shared.get().wanted || []).length === 0)`), `paid ${c0 - await coins()}`);
+    t.check("wanted: the camera ticket's bill is paid, the old tax bill untouched", (await bill(refs.cam)) === true && (await bill(refs.tax)) === false);
+    await g(`(ctx.cityhall.tax.ledger.bills.find(x => x.ref === ${JSON.stringify(refs.tax)}).paid = true, true)`);
     await g(`${D}.reset()`);
     await g(`(${R}.leave(), true)`);
     await t.until(`__lulu3d.state !== "interior"`, "wanted: out", 20000);

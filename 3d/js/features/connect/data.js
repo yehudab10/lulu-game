@@ -15,7 +15,7 @@
 //   knows: (c) → the one line in 📱 💬 Messages › 🤝 Who knows you }
 // `c` (index.js › C): stat(id) · visits(room) · word(id, days) → the last record · coins · wearing(piece) · local() (her home
 // town, if she's standing in it) · town · loss() (casino coins lost today) · bet() (all-time casino bets) · lanesBest() ·
-// tickets() · hotelGuest() · notoriety().
+// tickets() · hotelGuest() · notoriety() · tkaSuite() · flewBusiness() (features/ilhotel).
 
 export const PEOPLE = {
     sheldon: { name: "Sheldon", at: "East Midwood Lanes", icon: "🎳", color: "#5D4037" },
@@ -32,6 +32,7 @@ export const PEOPLE = {
     lou: { name: "Lou", at: "the plane's lounge", icon: "✈️", color: "#0D47A1" },
     candy: { name: "The candy man", at: "the shul", icon: "🍭", color: "#6A1B9A" },
     pizza: { name: "The pizza shop", at: "behind the counter", icon: "🍕", color: "#D84315" },
+    aharoni: { name: "Mr. Aharoni", at: "the King Dovid, Jerusalem", icon: "🛎️", color: "#1F3B6B" },
 };
 
 /** Tune here. */
@@ -153,4 +154,17 @@ export const ROWS = [
       line: () => "Wait — you BOUGHT on this block? Then you're a neighbour. Neighbours get a seat by the window and the good gossip.",
       effect: () => { },
       knows: () => "you're a neighbour now — the window seat" },
+
+    // ── 🛎️ the King Dovid (features/ilhotel): word travels between grand hotels — a TKA suite guest, or a business-class
+    //    flyer, gets the suite at the room's price at the desk (ilhotel's desk takes the offer: `take("ilLobby")`) ──
+    { id: "ilSuiteGuest", who: "aharoni", where: "ilLobby", person: ["desk"], cap: { days: 3 }, offer: true,
+      when: c => c.tkaSuite(),
+      line: () => "The TKA's suite, in New York? They called. Grand hotels talk, motek. Tonight: the suite, at the room's price.",
+      effect: (c, A) => A.offer({ kind: "open", where: "ilLobby", place: "kingdovid", days: 3, say: "🛎️ the TKA put in a word", wait: "the King Dovid's suite at the room's price" }),
+      knows: () => "the TKA's suite guest — the suite at the room's price" },
+    { id: "ilBusiness", who: "aharoni", where: "ilLobby", person: ["doorman", "desk"], cap: { days: 3 }, offer: true,
+      when: c => c.flewBusiness() && !c.tkaSuite(),
+      line: () => "Business class! The doorman saw the tag on the suitcase. He tells me everything. The suite — at the room's price.",
+      effect: (c, A) => A.offer({ kind: "open", where: "ilLobby", place: "kingdovid", days: 3, say: "🛎️ a business-class tag", wait: "the King Dovid's suite at the room's price" }),
+      knows: () => "flew business — the doorman noticed the tag" },
 ];

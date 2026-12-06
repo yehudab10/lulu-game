@@ -24,7 +24,7 @@ import { LAP, lapS } from "../../world.js";
 import { paved } from "../../core/driving.js";
 import { models, ensureModels, cloneWithColors, findNodes } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
-import { say } from "../../core/dialog.js";
+import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { SKIN_SHOP, SKIN_KEYS, STAT_ROWS, inv, syncInv } from "../garage/data.js";
 import { owns, equipSkin } from "../garage/buy.js";
@@ -156,8 +156,10 @@ const salSpot = {
     act: async () => {
         D.busy = true;
         try {
-            const r = remembered();
+            const r = remembered() || (ctx.connect && ctx.connect.greet && ctx.connect.greet("sal"));
             await say(SAL.name, r || pick(SAL.hello), { emoji: SAL.emoji, color: SAL.color });
+            // (features/bank: Mazelati Financial — Sal's own card, pitched at his desk once a real day; off = nothing)
+            if (ctx.bank && ctx.bank.offerAt) await ctx.bank.offerAt("sal", { say: t => say(SAL.name, t, { emoji: SAL.emoji, color: SAL.color }), choose: (t, o) => choose(SAL.name, t, o, { emoji: SAL.emoji, color: SAL.color }) });
         } finally { D.busy = false; }
         openShowroom(LUX_IDS.find(id => !owns("car", id)) || LUX_IDS[0]);
     },

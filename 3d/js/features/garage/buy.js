@@ -40,7 +40,7 @@ export function countOf(id) {
     return it && it.count ? inv[it.count] | 0 : 0;
 }
 
-function pay(price) {
+function pay(price, kind = "buy") {
     if (price == null) return { ok: false, why: "unknown" };
     // (features/perks' 😎 Charm: a little off at the till — the card's price, less what `ctx.perks.discount` says; ≤ the price)
     const off = price > 0 && ctx.perks && ctx.perks.discount ? Math.max(0, Math.min(price, ctx.perks.discount(price) | 0)) : 0;
@@ -48,11 +48,24 @@ function pay(price) {
     const off2 = price - off > 0 && ctx.connect && ctx.connect.discount ? Math.max(0, Math.min(price - off, ctx.connect.discount(price - off) | 0)) : 0;
     // (features/bank: the DEBIT CARD — her pocket is short → her account covers the rest, no prompt; off / no account = as before)
     const need = price - off - off2;
-    if (wallet.coins < need && ctx.bank && ctx.bank.cover) ctx.bank.cover(need - Math.floor(wallet.coins), "buy");
-    if (wallet.coins < need || !wallet.spend(need)) { ui("nope"); return { ok: false, why: "poor" }; }
+    // (features/bank: "pay with" a CREDIT CARD — the whole price on the card (its kind decides what a card may buy; refused →
+    //  pocket + debit below); then the DEBIT CARD — her pocket is short → her account covers the rest, no prompt)
+    const card = need > 0 && ctx.bank && ctx.bank.charge ? ctx.bank.charge(need, kind) : null;
+    if (!card) {
+        if (wallet.coins < need && ctx.bank && ctx.bank.cover) ctx.bank.cover(need - Math.floor(wallet.coins), "buy");
+        if (wallet.coins < need || !wallet.spend(need)) { ui("nope"); return { ok: false, why: "poor" }; }
+    }
     if (off && ctx.perks.discounted) ctx.perks.discounted(off);
     if (off2) ctx.connect.discounted(off2);
     return { ok: true };
+}
+
+/** Would `price` go through at a till right now — the pocket, or (features/bank) the account / the card she pays with?
+ *  kind = what's bought (a card refuses some kinds). A screen that greys out a BUY asks this, not `wallet.coins`. */
+export function canPay(price, kind = "buy") {
+    if (!(price >= 0)) return false;
+    if (wallet.coins >= price) return true;
+    return !!(ctx.bank && ctx.bank.canPay && ctx.bank.canPay(price, kind));
 }
 
 /** Put a car she owns in the driveway / under her (the shared save's selectedSkin + the 3D car). */
@@ -79,7 +92,7 @@ export function buyCar(id, opts = {}) {
     if (owns("car", id)) return { ok: false, why: "owned" };
     // (opts.price: a negotiated price — features/dealers' haggle; never more than the sticker, never below 85 % of it)
     const sticker = SKIN_SHOP[id].price, price = opts.price != null ? Math.round(Math.max(sticker * 0.85, Math.min(sticker, opts.price))) : sticker;
-    const r = pay(price);
+    const r = pay(price, "car");
     if (!r.ok) return r;
     writeShared(s => {
         s.ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : ["pink"];
@@ -98,7 +111,7 @@ export function buyCar(id, opts = {}) {
  *  `price` coins or nothing — never below 0. The feature records what was bought. → { ok, why? } */
 export function buyExtra(kind, id, price) {
     if (!(price >= 0)) return { ok: false, why: "unknown" };
-    const r = pay(Math.round(price));
+    const r = pay(Math.round(price), kind);
     if (!r.ok) return r;
     emit("shops:buy", { kind, id, price: Math.round(price) });
     return { ok: true };
@@ -112,7 +125,7 @@ export function buyItem(id, opts = {}) {
     // (opts.price: today's price at a shop — features/shops/kit.js: the daily special, the punch card's free one; never above
     //  the sticker, never below 0)
     const price = opts.price != null ? Math.max(0, Math.min(it.price, Math.round(opts.price))) : it.price;
-    const r = pay(price);
+    const r = pay(price, "item");
     if (!r.ok) return r;
     if (id === "distracted") writeShared(s => { s.distractedUnlocked = true; });
     else writeShared(s => { s[it.count] = Math.max(0, (s[it.count] | 0)) + it.give; });
@@ -127,7 +140,7 @@ export function buyHorn(id) {
     const def = hornById(id);
     if (!def) return { ok: false, why: "unknown" };
     if (owns("horn", id)) { writeShared(s => { s.horn = id; }); return { ok: true, equipped: true }; }
-    const r = pay(def.price);
+    const r = pay(def.price, "horn");
     if (!r.ok) return r;
     writeShared(s => {
         s.ownedHorns = Array.isArray(s.ownedHorns) ? s.ownedHorns : ["beep"];
@@ -148,7 +161,7 @@ export function buyDecor(id) {
         writeShared(s => { s.decor = on ? id : "none"; });
         return { ok: true, equipped: on, off: !on };
     }
-    const r = pay(def.price);
+    const r = pay(def.price, "decor");
     if (!r.ok) return r;
     writeShared(s => {
         s.ownedDecor = Array.isArray(s.ownedDecor) ? s.ownedDecor : [];
@@ -164,7 +177,7 @@ export function buyDecor(id) {
 export function buyClothes(def, { owned: has, give }) {
     if (!def || def.price == null || typeof give !== "function") return { ok: false, why: "unknown" };
     if (has && has(def.id)) return { ok: false, why: "owned" };
-    const r = pay(def.price);
+    const r = pay(def.price, "clothes");
     if (!r.ok) return r;
     give(def.id);
     emit("stat", { id: "clothesBought", n: 1 });

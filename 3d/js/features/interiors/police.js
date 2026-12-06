@@ -337,10 +337,12 @@ export default defineInterior({
                 if (fr.length) {
                     const f = fr[0];
                     const i = await rt.choose("Officer Pomerantz", `${f.name}? Bail's 💰${f.bail}. Cash or card. (We don't take card.)`,
-                        [`💰 Pay ${f.bail} — bail her out`, "Never mind"], Object.assign({ person: rt.byId.deskcop }, COP_S));
-                    if (i !== 0) return;
-                    const why = ctx.law.crew.bailOut(f.uid);
-                    return rt.say("Officer Pomerantz", why || `Paperwork's in. She'll be out the front door in a minute. 🍩`, Object.assign({ person: rt.byId.deskcop }, COP_S));
+                        [`💰 Pay ${f.bail} — bail her out`, "👮 Something else", "Never mind"], Object.assign({ person: rt.byId.deskcop }, COP_S));
+                    if (i === 0) {
+                        const why = ctx.law.crew.bailOut(f.uid);
+                        return rt.say("Officer Pomerantz", why || `Paperwork's in. She'll be out the front door in a minute. 🍩`, Object.assign({ person: rt.byId.deskcop }, COP_S));
+                    }
+                    if (i !== 1) return;          // ("Something else" → the desk's own lines, below)
                 }
                 return rt.say("Officer Pomerantz", DESK(), Object.assign({ person: rt.byId.deskcop }, COP_S));
             } });
