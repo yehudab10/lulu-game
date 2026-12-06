@@ -143,13 +143,14 @@ module.exports = {
     });
 
     await step("tolerance", async () => {
+      // (drinks: a 3rd Shvitz this fast is landing 4's ceiling — buzzhabit tests that)
       await g(`(${B}.S.doses = {}, true)`);
-      for (let k = 0; k < 3; k++) await g(`ctx.buzz.take("shvitz")`);
-      const last = await g(`${B}.log.filter(e => e.ev === "take" && e.id === "shvitz").slice(-1)[0]`);
-      t.check("tolerance: a 3rd Shvitz in a short while gives a fifth of the time", last && Math.abs(last.mul - 0.2) < 1e-9, JSON.stringify(last));
-      for (const k of ["shvitz", "crash"]) await end(k);
+      for (let k = 0; k < 3; k++) await g(`ctx.buzz.take("drink")`);
+      const last = await g(`${B}.log.filter(e => e.ev === "take" && e.id === "drink").slice(-1)[0]`);
+      t.check("tolerance: a 3rd drink in a short while — its upside gives a fifth of the time", last && Math.abs(last.mul - 0.2) < 1e-9, JSON.stringify(last));
+      for (const k of ["drunk", "tipsy", "charm", "nerve", "hangover"]) await end(k);
       await g(`(${B}.S.after = {}, ${B}.S.doses = {}, true)`);
-      for (const k of ["shvitz", "crash"]) await end(k);
+      await end("hangover");
     });
 
     await step("old courage", async () => {
