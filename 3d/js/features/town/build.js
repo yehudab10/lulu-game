@@ -216,6 +216,7 @@ export function* buildTownSteps(def) {
             if (st.lanes > 1) lines.push([-3.5, 0.1, "#E8E8E2", true], [3.5, 0.1, "#E8E8E2", true]);
             if (st.parkLane) lines.push([-3.5 * st.lanes, 0.09, "#E8E8E2"], [3.5 * st.lanes, 0.09, "#E8E8E2"]);
             if (st.boulevard) lines.push([-(st.svcIn + 3.5), 0.09, "#E8E8E2"], [st.svcIn + 3.5, 0.09, "#E8E8E2"]);
+            if (st.data.lines === false) lines.length = 0;          // (a walking street / a tram street: no paint — ci/jerusalem)
             for (const [off, w, color, dash] of lines) {
                 const m0 = c0 ? stretchEnd(st, c0, -1, off, o => o.outer + 3.9) : a0, m1 = c1 ? stretchEnd(st, c1, 1, off, o => o.outer + 3.9) : a1;
                 if (m1 - m0 <= 2) continue;
@@ -243,12 +244,13 @@ export function* buildTownSteps(def) {
             for (const dir of [-1, 1]) {
                 const along = cutAt(st, n, dir, dir * LANE, cs.outer + 2);
                 if (along < st.a0 || along > st.a1) continue;
+                if (st.data.lines === false && !st.data.zebra) continue;     // (no zebra across a walking street)
                 const kmax = Math.floor((st.curb - 0.8) / 1.2 + 1e-9);
                 for (let k = -kmax; k <= kmax; k++) {
                     const zc = cutAt(st, n, dir, k * 1.2, cs.outer + 1.6);
                     strip(marks, st, zc - 1.1, zc + 1.1, k * 1.2 - 0.3, k * 1.2 + 0.3, 0.04, "#F2F2EE");
                 }
-                if (!stopsAt(st, n) || (st.oneway && dir !== st.oneway)) continue;
+                if (def.noStops || !stopsAt(st, n) || (st.oneway && dir !== st.oneway)) continue;      // (a town with no cars: no stop signs)
                 const dA = dir * 0.4, dB = dir * (st.curb - 0.2);
                 const uA = cutAt(st, n, dir, dA, cs.outer + 2), uB = cutAt(st, n, dir, dB, cs.outer + 2);
                 strip(marks, st, uA - 0.25, uA + 0.25, dA, dB, 0.041, "#F2F2EE", uB - 0.25, uB + 0.25);
@@ -276,13 +278,13 @@ export function* buildTownSteps(def) {
     }
 
     // ── ground meshes ────────────────────────────────────────────────────
-    const asphaltTex = canvasTex(256, 256, (g, w, h) => {
+    const asphaltTex = def.paving === "stone" ? stoneTex(256, 32, 16, "#B5A993", "#978C78", ["#BDB19B", "#AEA28C", "#C2B6A0", "#A89C86"]) : canvasTex(256, 256, (g, w, h) => {
         g.fillStyle = "#5f636b"; g.fillRect(0, 0, w, h);
         for (let i = 0; i < 4200; i++) { g.fillStyle = ["#686c74", "#55595f", "#71757d", "#4e5258"][i % 4]; const r = Math.random() * 2 + 0.5; g.fillRect(Math.random() * w, Math.random() * h, r, r); }
         g.strokeStyle = "rgba(30,30,34,0.25)"; g.lineWidth = 1.5;   // patched cracks
         for (let i = 0; i < 6; i++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (Math.random() - 0.5) * 40; y += (Math.random() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
     });
-    const walkTex = canvasTex(128, 128, (g, w, h) => {
+    const walkTex = def.paving === "stone" ? stoneTex(128, 32, 32, "#E2D7C1", "#BFB29A", ["#E8DDC8", "#DDD1BA", "#E5D9C2", "#D8CCB4"]) : canvasTex(128, 128, (g, w, h) => {
         g.fillStyle = "#c9c4ba"; g.fillRect(0, 0, w, h);
         for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? "#d2cdc3" : "#bfbab0"; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
         g.fillStyle = "#a9a49a"; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h);
@@ -327,6 +329,13 @@ export function* buildTownSteps(def) {
         yield "blocks@293";
     }
     for (const sp of PL.STRIPS) { yield* buildStrip(B, sp, counters); yield "strip"; }
+    // (a town's own named spots on a sidewalk, as data — def.spots[name] = { street, along, d, bench? }: its people stand there)
+    for (const [name, sd] of Object.entries(def.spots || {})) {
+        const st = street(sd.street);
+        if (!st) continue;
+        const p = streetPoint(st, sd.along, sd.d, {}), sg = sd.d < 0 ? -1 : 1, nx = -sg * st.rx, nz = -sg * st.rz;
+        T.spots[name] = { x: p.x, z: p.z, ux: st.ux, uz: st.uz, nx, nz, rot: Math.atan2(nx, nz), bench: !!sd.bench };
+    }
 
     // ── street furniture: parked cars, lamps ─────────────────────────────
     const chair = def.chair && street(def.chair.street);
@@ -406,8 +415,14 @@ export function* buildTownSteps(def) {
         const x = n.x + Bs.ux * (A.outer + 1.8) / sn + A.ux * (Bs.outer + 1.8) / sn, z = n.z + Bs.uz * (A.outer + 1.8) / sn + A.uz * (Bs.outer + 1.8) / sn;
         poleAt(merge, x, z, 3.4);
         col(x, z, 0.12, "sign");
+        const BL = def.blade;          // (a town's own street plaques: two lines each — Jerusalem's Hebrew over English)
+        if (BL) {
+            for (const [st, y, yaw] of [[A, 2.85, A.h + Math.PI / 2], [Bs, 3.45, Bs.h - Math.PI / 2]])
+                sign({ lines: st.data.blade || [st.name], bg: BL.bg, fg: BL.fg, border: BL.border, w: 512, h: 160, radius: 10 }, x, y, z, yaw, 1.6, 0.5, true);
+        } else {
         sign({ lines: [A.name], bg: "#1E6B3C", fg: "#FFFFFF", w: 512, h: 96, radius: 8 }, x, 3.2, z, A.h + Math.PI / 2, 1.7, 0.32, true);
         sign({ lines: [Bs.name], bg: "#1E6B3C", fg: "#FFFFFF", w: 512, h: 96, radius: 8 }, x, 3.55, z, Bs.h - Math.PI / 2, 1.7, 0.32, true);
+        }
         // a ONE WAY arrow under the blade of a one-way street (one cell per face, so it points the right way from both sides)
         for (const [st, y] of [[A, 2.72], [Bs, 2.42]]) {
             if (!st.oneway) continue;
@@ -578,7 +593,7 @@ export function* buildTownSteps(def) {
     }
 
     // ── ground meshes (after the landmarks added their pieces) ───────────
-    const ag = quadsGeo(asphalt, 9);
+    const ag = quadsGeo(asphalt, def.paving === "stone" ? 3 : 9);
     const asphaltMesh = new THREE.Mesh(circleGeo ? mergeTwo(ag, uvPlanar(circleGeo, 9)) : ag, asphaltMat);
     yield "asphalt";
     const walkMesh = new THREE.Mesh(quadsGeo(walks, 3), walkMat);
@@ -674,6 +689,19 @@ export function* buildTownSteps(def) {
 }
 
 const pickOf = (list, R) => list[Math.floor(R() * list.length)];
+/** Stone paving (ci/jerusalem, def.paving "stone"): a running bond of bw × bh px blocks, each its own shade, joints between. */
+function stoneTex(size, bw, bh, joint, edge, shades) {
+    return canvasTex(size, size, (g, w, h) => {
+        g.fillStyle = joint; g.fillRect(0, 0, w, h);
+        let k = 0;
+        for (let y = 0, r = 0; y < h; y += bh, r++) for (let x = -(r % 2) * bw / 2; x < w; x += bw) {
+            g.fillStyle = shades[(k++ * 7 + r * 3) % shades.length]; g.fillRect(x + 1.5, y + 1.5, bw - 3, bh - 3);
+            g.fillStyle = "rgba(255,255,255,0.10)"; g.fillRect(x + 1.5, y + 1.5, bw - 3, 2);
+            g.fillStyle = edge; g.globalAlpha = 0.35; g.fillRect(x + 1.5, y + bh - 3.5, bw - 3, 2); g.globalAlpha = 1;
+        }
+        for (let i = 0; i < size * 6; i++) { g.fillStyle = i % 2 ? "rgba(255,255,255,0.07)" : "rgba(60,50,40,0.07)"; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    });
+}
 /** Distance (local) from a point to the nearest street centre line. */
 function streetGap(x, z) {
     let best = 1e9;
@@ -829,6 +857,9 @@ function layoutFace(kind, len, R, def = null) {
         let u = (len - total) / 2;
         for (const key of list) { out.push({ key, u: u + DIMS[key].w / 2 }); u += DIMS[key].w + 0.6; }
     };
+    // (a town's own face kinds, as data — ci/jerusalem: def.faceKinds[kind] = { fill: [keys], gap, list })
+    const FK = def && def.faceKinds && def.faceKinds[kind];
+    if (FK) { if (FK.fill && FK.fill.length) fill(FK.fill.slice(), false, FK.gap != null ? FK.gap : 0.4); if (FK.list) for (const o of out) if (o.key === "town_mw_store") o.list = FK.list; return out; }
     if (kind === "homes") fill(["town_duplex", "town_duplex", "town_townhouses"], true);
     else if (kind === "townhouses") fill(["town_townhouses"], true);
     else if (kind === "shops") fill(["town_shop"], false);
@@ -956,13 +987,13 @@ function* placeFace(B, kind, fr, counters) {
             continue;
         }
         const k = it.key;
-        const tints = k === "town_duplex" ? { Walls: pickOf(SIDING, R), Roof: pickOf(ROOFS, R) }
+        const tints = (B.def.tintsFor && B.def.tintsFor(k, R, it)) || (k === "town_duplex" ? { Walls: pickOf(SIDING, R), Roof: pickOf(ROOFS, R) }
             : k === "town_townhouses" ? { Walls: pickOf(TOWN_WALLS, R), Roof: pickOf(ROOFS, R) }
             : k === "town_shop" || k === "town_pizza" ? { Walls: pickOf(SHOP_WALLS, R), Awning: k === "town_pizza" ? "#C62828" : pickOf(AWNINGS, R) }
             : k === "town_mw_house" ? { Walls: R() < 0.5 ? pickOf(B.BRICK, R) : pickOf(B.STUCCO, R), Roof: pickOf(ROOFS, R) }
             : k === "town_mw_rowhouse" || k === "town_mw_apts" ? { Walls: pickOf(B.BRICK, R) }
             : k === "town_mw_store" || k === "town_mw_bakery" ? { Walls: pickOf(B.BRICK, R), Awning: k === "town_mw_bakery" ? "#6D4C41" : pickOf(AWNINGS, R) }
-            : null;
+            : null);
         // a duplex's deck sticks out on its model +X side: shift so the whole footprint fits the slot
         const shift = k === "town_duplex" ? -1.5 : 0;
         const sx = cx + Math.cos(fr.rot) * shift, sz = cz - Math.sin(fr.rot) * shift;
@@ -971,7 +1002,7 @@ function* placeFace(B, kind, fr, counters) {
         //    awning, porch things; the tints ride the house itself — free on every tier —, the things are merged into the
         //    "fronts" clusters, drawn on HIGH only and near: index.js › cullClusters)
         const fk = FRONT_KEYS.includes(k);
-        place(k, sx, sz, fr.rot, fk ? Object.assign({}, tints, frontTints(k, sx, sz)) : tints, { dark });
+        place(k, sx, sz, fr.rot, fk ? Object.assign({}, tints, frontTints(k, sx, sz)) : tints, B.def.stone ? { dark, fkey: "stone:" + k } : { dark });     // (stone: facade.js draws limestone courses)
         if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")
@@ -982,14 +1013,16 @@ function* placeFace(B, kind, fr, counters) {
         else if (k === "town_hall") text = S.hall;
         else if (k === "town_yeshiva") text = kind === "school" ? S.school : S.yeshiva;
         else if (k === "town_frame") text = kind === "construction2" ? S.construction2 : S.construction;
-        else if (k === "town_mw_store") { text = next(it.list, S[it.list] || S.avej); style = STORE_STYLE[it.list]; }
+        else if (k === "town_mw_store") { text = next(it.list, S[it.list] || S.avej); style = STORE_STYLE[it.list] || (B.def.storeStyle && B.def.storeStyle[it.list]) || undefined; }
         else if (k === "town_mw_bakery") text = S.bakery;
         else if (k === "town_mw_carbase") text = S.carService;
         else if (k === "town_mw_shul") text = S.shul;
         else if (k === "town_mw_apts") text = next("apts", S.apts);
         // (features/storefronts: every shopfront, in build order — its state + the name it really shows (a street never
         //  repeats one: town/fronts.js' namer), where its door is)
-        if (text && (k === "town_shop" || k === "town_mw_store")) {
+        // (a town abroad — region ≠ "us" — keeps its own signs: no storefront states / leases there)
+        const home = !B.def.region || B.def.region === "us";
+        if (home && text && (k === "town_shop" || k === "town_mw_store")) {
             const list = k === "town_shop" ? "shops" : (it.list || "avej");
             let st = null;
             if (FRONTS.namer) { try { st = FRONTS.namer({ town: B.def.id, list, lines: text, x: sx, z: sz, i: T.fronts.length }, T.frontMemo || (T.frontMemo = {})); } catch (e) { console.error("[town] front namer", e); } }
@@ -1002,7 +1035,7 @@ function* placeFace(B, kind, fr, counters) {
         const a = text && anchorAt(k, sx, sz, fr.rot);
         // (the PLAIN storefronts — decoration today; features/playershops leases them, ci/storefronts gives them states:
         //  local coords like T.homes; `sign` = its lines + the sign's anchor)
-        if (k === "town_shop" || k === "town_mw_store") T.stores.push({ key: k, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, list: it.list || kind, sign: text, door: { x: lotX + fr.nx * 0.4, z: lotZ + fr.nz * 0.4 }, anchor: a ? { x: a.x, y: a.y, z: a.z } : null });
+        if (home && (k === "town_shop" || k === "town_mw_store")) T.stores.push({ key: k, x: sx, z: sz, rot: fr.rot, ux: fr.ux, uz: fr.uz, nx: fr.nx, nz: fr.nz, lotX, lotZ, w: D.w, list: it.list || kind, sign: text, door: { x: lotX + fr.nx * 0.4, z: lotZ + fr.nz * 0.4 }, anchor: a ? { x: a.x, y: a.y, z: a.z } : null });
         if (a) {
             const big = k === "town_hall" ? [15.4, 1.45, 96] : k === "town_yeshiva" ? [11.4, 1.15, 104] : k === "town_frame" ? [11.6, 1.7, 150]
                 : k === "town_mw_store" || k === "town_mw_bakery" ? [8.4, 0.9, 88] : k === "town_mw_carbase" ? [11.0, 1.1, 104] : k === "town_mw_shul" ? [9.6, 0.9, 96]

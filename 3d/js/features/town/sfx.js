@@ -53,6 +53,8 @@ export function bell() { tone(1760, 0.18, { type: "triangle", vol: 0.05 }); tone
 export function ping() { tone(1318, 0.09, { type: "sine", vol: 0.06 }); tone(1760, 0.12, { type: "sine", vol: 0.05, at: 0.08 }); }
 /** A pigeon's coo (vol: 0..1 by distance). */
 export function coo(vol = 1) { tone(330, 0.22, { type: "sine", vol: 0.07 * vol, slide: 280, lp: 900 }); tone(300, 0.3, { type: "sine", vol: 0.06 * vol, at: 0.26, slide: 250, lp: 800 }); }
+/** 🚋 The tram's bell (ding-ding) as it pulls away — ci/jerusalem's light rail. */
+export function tramBell(vol = 1) { for (const at of [0, 0.22]) { tone(1318, 0.28, { type: "triangle", vol: 0.07 * vol, at }); tone(2637, 0.18, { type: "sine", vol: 0.025 * vol, at }); } }
 /** The subway's door chime (ding… dong): stand clear of the closing doors, please. */
 export function chime(vol = 1) { tone(988, 0.35, { type: "sine", vol: 0.06 * vol }); tone(784, 0.5, { type: "sine", vol: 0.06 * vol, at: 0.32 }); }
 // a train going over: a looping band of low noise whose loudness follows the nearest train (0 = silent)

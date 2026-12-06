@@ -747,7 +747,7 @@ const RAIL_HOOKS = {
     onPass(tr) { if (!LIFE.said.has("train")) { LIFE.said.add("train"); luluSay("train", true); later(3, () => gossip("train")); } emit("town:train", { line: tr.cfg.line }); },
     onDepart(tr) {
         const c = ctx.camera.position, w = toWorld(tr.obj.position.x, tr.z, {}), d = Math.hypot(w.x - c.x, w.z - c.z);
-        if (d < 90) SFX.chime(Math.max(0.2, 1 - d / 90));
+        if (d < 90) (tr.cfg.bell ? SFX.tramBell : SFX.chime)(Math.max(0.2, 1 - d / 90));
     },
 };
 
