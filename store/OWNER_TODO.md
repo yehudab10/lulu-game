@@ -4,6 +4,14 @@ Everything an agent could do is done (the build setup, the update channel, the l
 the screenshots). These are the steps that need YOU (your logins, your phone, your decisions), in order.
 All the text to paste is in `STORE_LISTING.md`; the build details are in `IOS_BUILD.md`.
 
+> **🔞 From app version 2.1.0 the app is an 18+ app (2026-12-06, your call: "flip on the 18+ stuff for iOS as well").**
+> The casino and the lottery are now ON inside the iPhone app. Before you send a 2.1.0 build to App Review:
+> App Store Connect → App Information → Age Rating → Edit → **Simulated Gambling: Frequent** (everything else as in
+> `STORE_LISTING.md` §5) → Apple shows **18+**; and paste the review note from `STORE_LISTING.md` › 5b step 3.
+> A 2.0.0 app already on a phone keeps working but stops getting new game updates until it is updated to 2.1.0
+> (TestFlight gets the 2.1.0 build by itself after the next push; the App Store gets it when you submit it).
+> The paragraphs below that say 13+ describe the old 2.0.0 app.
+
 > **Heads-up on the age rating:** Apple dropped "12+" in 2025 (it's now 4+, 9+, 13+, 16+, 18+). Answered honestly,
 > the game comes out **13+** — because of the bar / drinking jokes and the constant cartoon crashes. That's expected.
 
