@@ -47,8 +47,9 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
 
 - 2026-12-06 — 🎥 Two camera fixes the owner reported: on Ocean Parkway's service road the chase camera no longer pumps
   in and out past every mall tree (leaves are see-through now, they never pull the lens in; a real wall still does, and
-  it waits a moment before easing back out), and pulling out of Ima's garage is one smooth swing round the car from the
-  door shot to the chase view instead of three quick views. (ci/fixes7)
+  it waits a moment before easing back out), and pulling out of Ima's garage no longer flicks through views: the camera
+  swings smoothly ROUND the car between shots (it used to dip in at the car and back out), keeps the car in the picture,
+  and a car she swaps into at the kerb no longer jostles with the one she left. (ci/fixes7)
 
 - 2026-12-06 — 🤝 The town talks about you: people at one place now know what you did at another, and say so. Bowl a 200
   and Sheldon waives your lane; a night in a cell and Sol stands you a round; pay every camera ticket and the desk lets
