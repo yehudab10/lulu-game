@@ -51,6 +51,7 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
 
 ## 2026-12-06 — a world that's connected
 
+- 2026-12-06 — 🔌 Tampering, landing 1 (behind its switch, OFF): hold ✋ at a junction box (the block goes dark), a hydrant (a flood; ice in winter), a signal cabinet (all red, a jam) or a speed camera with the spray bottle (blind); comic when it goes wrong, a charge if seen, a City Hall repair bill if identified, a crew fixes it, 3 a real day, nothing pays; shared with friends via room notes. `?tamper=1` to try. (ci/tamper)
 - 2026-12-06 — 🎥 Two camera fixes the owner reported: on Ocean Parkway's service road the chase camera no longer pumps
   in and out past every mall tree (leaves are see-through now, they never pull the lens in; a real wall still does, and
   it waits a moment before easing back out), and pulling out of Ima's garage no longer flicks through views: the camera
