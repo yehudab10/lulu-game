@@ -341,7 +341,7 @@ function decline(opts = {}) {
     emit("day:decline", { day: DAY.day });
     const ima = ctx.places && ctx.places.home && ctx.places.home.people && ctx.places.home.people.ima;
     const line = pick(["Not today? OK, mamele — another day. Drive safe! 💕", "Fine, fine — go have a nice day. I'll ask Dina. 💕", "OK! Just be home in one piece. 💕"]);
-    if (opts.door && ima && ima.obj && ima.obj.visible && ctx.foot && ctx.foot.say) ctx.foot.say(ima.obj, line, 2.8, { cls: "pink" });
+    if (opts.door && ima && ima.obj && ima.obj.visible && ctx.foot && ctx.foot.say) ctx.foot.say(ima.obj, line, 2.8, { cls: "pink", own: true });      // (her answer to the ✋: always said)
     return true;
 }
 function undecline() {

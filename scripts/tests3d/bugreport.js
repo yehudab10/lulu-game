@@ -79,7 +79,7 @@ module.exports = {
     t.check("Send → GitHub's bug form for this repo, the bug template", !!q && q.origin === "https://github.com" && q.pathname === "/yehudab10/lulu-game/issues/new" && P("template") === "bug.yml", url.slice(0, 90));
     t.check("…with her sentence as the report + the start of the title", P("what") === typed && P("title").startsWith("🐞 The 2x bar stayed on"), JSON.stringify([P("title"), P("what")]));
     const d = P("details");
-    t.check("…and the game details: version, where she is, what she drives, the world, the device", /^version: page \d{4}-\d\d-\d\d/.test(d) && /where: state playing/.test(d) && /her: driving · car pink/.test(d) && /world: clock /.test(d) && /device: 844×390/.test(d), d.slice(0, 420));
+    t.check("…and the game details: version, where she is, what she drives, the world, the device", /^version: page \d{4}-\d\d-\d\d/.test(d) && /where: state playing.* region (us|il)$/m.test(d) && /her: driving · car pink/.test(d) && /world: clock /.test(d) && /device: 844×390/.test(d), d.slice(0, 420));
     t.check("…what is on the screen (words + where), and the error the page logged", /on screen:\n {2}\S+ \[\d+,\d+,\d+,\d+\]/.test(d) && /error: test: the widget fell over/.test(d), d.slice(-300));
     t.check("…in an address a browser + GitHub take (< 7000 characters), the device picked", url.length < 7000 && ["Android phone", "PC", "iPhone app"].includes(P("device")), `${url.length} · ${P("device")}`);
     const note = await t.L(`(document.getElementById("qaNote") || {}).textContent || ""`);

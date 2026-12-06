@@ -112,6 +112,8 @@ module.exports = {
       await t.frames(10);
       t.check("…she says it: no list today, kindly", await g(`ctx.day.declined && !ctx.day.active`));
       t.check("…and the ✋ is gone", !await g(`!!ctx.foot.spots().find(x => x.short === "NOT TODAY").pos()`));
+      const said = await t.L(`[...document.querySelectorAll(".fbub")].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { t: e.textContent.slice(0, 60), cls: e.className, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), op: cs.opacity, disp: cs.display }; })`);
+      t.check("…Ima's answer is ON the screen (a bubble over her)", said.some(b => /today|have a nice day|one piece/i.test(b.t) && !/calm-off/.test(b.cls) && b.disp !== "none" && b.w > 40 && b.x >= 0 && b.y >= 0 && b.x + b.w <= 392), JSON.stringify(said));
       if (t.shot) await t.shot("not-today-door");
     }
 
