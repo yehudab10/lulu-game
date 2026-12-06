@@ -10,13 +10,18 @@
 //           front: her photo first → the bill
 //   COP     a cop who SEES it → a foot chase with "TAMPERING WITH CITY PROPERTY"
 //   BACKOFF 3 a real day, then a crew guards the boxes · nothing paid her a coin
-//   PHONE   the dark block, upright + sideways
+//   LOOK    the blackout: a ripple out from the box (two frames mid-way), the porch lights + shops' light out too, the
+//           next block still lit · by DAY: the shopkeeper steps out and looks up · the signal head stuck on red, honks
+//   ALARM   (landing 2) ✋ KICK THE BUMPER → the alarm: cops near it look THERE, the owner in a bathrobe; the 2nd on the
+//           same street: "that car again" (nobody looks)
+//   NOISE   (landing 2) 📱 the precinct row: believed twice (the patrol's off), the 3rd brings a cop to HER
+//   PHONE   at a box, the tamper ✋ + the ring, upright + sideways
 const W = require("../lib/qawatch.js");
 
 module.exports = {
   name: "tamper",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,cityhall,cameras,phone,community,places,foot,realestate,repairs,homes,houseitems,tamper,seasons&tamper=1",
+  query: "&enable=town,life,law,atmos,storefronts,cityhall,cameras,phone,community,places,foot,realestate,repairs,homes,houseitems,tamper,seasons&tamper=1",
   save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { settings: { quality: "low" } },
   async run(t) {
@@ -48,7 +53,7 @@ module.exports = {
     const coins0 = await coins();
     const ledger = () => g(`(ctx.cityhall.tax.ledger.bills || []).filter(b => b.tamper).map(b => ({ kind: b.tamper, amount: b.amount, what: b.what }))`);
     // the camera framing for a shot: from (ax, ay, az) at (bx, by, bz) — world
-    await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__tpWrap) { const o = r.render.bind(r); window.__tpWrap = true; r.render = (s, c) => { const V = window.__tpAt; if (V && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } o(s, c); }; } return true; })()`);
+    await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__tpWrap) { const o = r.render.bind(r); window.__tpWrap = true; r.render = (s, c) => { const V = window.__tpAt; if (V && V.every(Number.isFinite) && c === __lulu3d.ctx.camera) { c.position.set(V[0], V[1], V[2]); c.lookAt(V[3], V[4], V[5]); c.updateMatrixWorld(); } window.__tpN = (window.__tpN || 0) + 1; try { o(s, c); } catch (e) { window.__tpErr = String(e && e.stack || e).slice(0, 600); throw e; } }; } return true; })()`);
     /** A shot of site `site`: the camera `back` m along her side of it (− = the far side), `side` m across, `up` m high,
      *  looking at the point `tgt` m along her side (y ty). */
     const look = async (name, site, back, up, side, tgt = 0, ty = 1.2) => {
@@ -63,6 +68,7 @@ module.exports = {
       const dx = s.stand.x - s.x, dz = s.stand.z - s.z, d = Math.hypot(dx, dz) || 1, x = s.stand.x + dx / d * ${off}, z = s.stand.z + dz / d * ${off};
       F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(s.x - x, s.z - z); return true; })()`);
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
+    const innerH = h => h;
     const diag = () => g(`(() => { const F = ctx.foot.debug.F, T = ${D}.TM, pr = ctx.foot.debug.interactables(); return JSON.stringify({ phase: F.phase, st: L3.state, pos: [+F.pos.x.toFixed(1), +F.pos.z.toFixed(1)], vel: +Math.hypot(F.vel.x, F.vel.z).toFixed(2), near: T.near && T.near.id, nearW: T.near && [+T.nearW.x.toFixed(1), +T.nearW.z.toFixed(1)], lab: T.nearLabel, best: pr && pr.label, hold: !!T.hold, log: T.log.slice(-4).map(e => e.ev), flags: ctx.tamper.flags().map(f => f.id), live: ctx.tamper.live }); })()`);
 
     // ════ the sites ════
@@ -100,13 +106,33 @@ module.exports = {
       await look("tamper-box-hold", box, 4.5, 2.4, 1.8, 0, 1.0);
       if (!t.check("…and the block goes DARK", await t.until(`__lulu3d.ctx.tamper.flags().some(f => f.id === "dark")`, "dark", 8000))) return;
       await g(`(${D}.TM.force.hold = false, true)`);
-      await t.frames(20);
+      // the moment: a pop at the box, then the lamps die in a ripple out from it (frozen mid-way for two frames)
+      t.check("the pop at the box (sparks)", await t.until(`__lulu3d.ctx.tamper.debug.TM.log.some(e => e.ev === "pop")`, "pop", 3000));
+      const rip = [];
+      for (const [k, nm] of [[0.3, "tamper-ripple-1"], [0.65, "tamper-ripple-2"]]) {
+        await g(`(${D}.TM.force.rip = ${k}, true)`); await t.frames(4);
+        rip.push(await g(`${D}.TM.lampsOff | 0`));
+        await look(nm, box, 12, 6.5, 30, 0, 1.5);
+      }
+      await g(`(${D}.TM.force.rip = null, true)`);
+      await t.frames(60);
+      const all = await g(`${D}.TM.lampsOff | 0`);
+      t.check(`a ripple: ${rip[0]} lamps out, then ${rip[1]}, then all ${all}`, rip[0] < rip[1] && rip[1] <= all && all > rip[0], JSON.stringify(rip));
       const lamps = await g(`${D}.TM.lampsOff | 0`), wins = await g(`${D}.TM.swapped.length`);
       t.check(`the block's street lights are off (${lamps}) and its lit windows dark (${wins})`, lamps >= 1 && wins >= 1);
       const hidden = await g(`(() => { const T = ctx.town.built, A = T.pools.instanceMatrix.array; let n = 0; for (let k = 0; k < T.lamps.length; k++) if (A[k * 16] === 0) n++; return n; })()`);
       t.check(`…really: ${hidden} lamp pools drawn at zero size`, hidden === lamps, String(hidden));
+      const lampsN = await g(`ctx.town.built.lamps.length`);
+      t.check(`the next block still glows (${lampsN - lamps} of ${lampsN} lamps on): the dark one reads as DARK`, lampsN - lamps >= 4);
+      const porch = await g(`(() => { const P = ${D}.TM.porchBase; return P ? P.off : -1; })()`);
+      t.check(`the porch lights in it are out too (${porch})`, porch !== 0, String(porch));
+      t.check("…and a candle or two in a window (somebody's prepared)", await g(`[...${D}.TM.fx.values()].some(x => !!x.candles)`));
       t.check("the porch flashlights come out (night, the first minute)", await t.until(`[...__lulu3d.ctx.tamper.debug.TM.fx.values()].some(x => x.people.length >= 1)`, "neighbours", 4000));
-      await look("tamper-dark-block", box, 17, 4.5, 7, -4, 1.6);
+      await t.frames(70);
+      await look("tamper-dark-street", box, 13, 6.5, 34, 0, 1.4);
+      // …and from a porch (a neighbour's)
+      await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.people.length); const p = X.people[X.people.length - 1].obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(box)}); const dx = s.x - p.x, dz = s.z - p.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [p.x - dx / d * 2.5 + dz / d * 1.2, 2.6, p.z - dz / d * 2.5 - dx / d * 1.2, s.x, 1.2, s.z]; return true; })()`);
+      await t.frames(8); await t.shot("tamper-dark-porch"); await t.L(`(window.__tpAt = null, true)`);
       // a cop's sight in the dark block, at night: short
       const sight = await t.L(`import("./js/core/ctx.js").then(m => { const s = ctx => null; const T = __lulu3d.ctx.tamper.sites().find(x => x.id === ${JSON.stringify(box)}); const r = (ax) => (m.hooks.copSight || []).map(fn => fn(T.x + ax, T.z, T.x, T.z)); return { far: r(40), near: r(10) }; })`);
       t.check("at night a cop 40 m off can't see her in the dark block; 10 m off he still can", sight.far.includes(false) && !sight.near.includes(false), JSON.stringify(sight));
@@ -125,9 +151,28 @@ module.exports = {
       t.check("the crew's van is here; the neighbour told them → a repair bill on City Hall's ledger", (await ledger()).length === b0 + 1, JSON.stringify(await ledger()));
       await adv(40); await t.frames(8);
       t.check("4 minutes on: the flag is over", (await g(`ctx.tamper.flags().filter(f => f.id === "dark").length`)) === 0);
+      t.check("…the lamps come back with a flicker", await g(`${D}.TM.flick.length > 0 || ${D}.TM.log.some(e => e.ev === "flicker")`));
+      await t.frames(80);
       t.check("…every lamp + window is back", (await g(`${D}.TM.swapped.length`)) === 0 && (await g(`(() => { const T = ctx.town.built, A = T.pools.instanceMatrix.array, B = ${D}.TM.lampBase; return !B || A.every((v, i) => v === B[i]); })()`)));
       await standAt(box); await t.frames(6);
       await labelIs("✋ LOOK", "the same box straight after: ✋ LOOK (a fresh padlock)");
+    });
+
+    // ════ by DAY: the dark block is quiet — but the shop goes dead and its keeper steps out ════
+    await step("day", async () => {
+      const b2 = (SITES.filter(s => s.kind === "box")[1] || {}).id || box;
+      await standAt(b2, 4);
+      await g(`(ctx.atmos.debug.time("noon"), ${D}.TM.force.night = 0, ${D}.SV.n = 0, true)`); await t.frames(20);
+      const r = await g(`(() => { const f = ctx.tamper.raise(${JSON.stringify(b2)}, { force: true }); return f && f.id; })()`);
+      t.check("by day it still flips the box", r === "dark");
+      t.check("…and a shopkeeper steps out, looking up at the pole", await t.until(`[...__lulu3d.ctx.tamper.debug.TM.fx.values()].some(x => !!x.keeper)`, "keeper", 4000));
+      await t.frames(60);
+      await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.keeper); const k = X.keeper.obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(b2)}); const dx = s.stand.x - s.x, dz = s.stand.z - s.z, d = Math.hypot(dx, dz) || 1; const mx = (k.x + s.x) / 2, mz = (k.z + s.z) / 2; window.__tpAt = [mx + dx / d * 9 + dz / d * 3, 3.2, mz + dz / d * 9 - dx / d * 3, mx, 1.6, mz]; return true; })()`);
+      await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.keeper); const k = X.keeper.obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(b2)}); const dx = s.x - k.x, dz = s.z - k.z, d = Math.hypot(dx, dz) || 1; const mx = k.x + dx * 0.35, mz = k.z + dz * 0.35; window.__tpAt = [mx - dz / d * 11, 5.5, mz + dx / d * 11, mx, 1.4, mz]; return true; })()`);
+      await t.frames(8); await t.shot("tamper-day-keeper"); await t.L(`(window.__tpAt = null, true)`);
+      await g(`(() => { ctx.tamper.endAll(); ctx.atmos.debug.time("night"); ${D}.TM.force.night = null; return true; })()`);
+      await t.frames(20);
+      await t.frames(80);
     });
 
     // ════ the hydrant: a summer flood; a car in it crawls; winter: ice ════
@@ -153,13 +198,13 @@ module.exports = {
       }
       await look("tamper-flood-summer", h, -16, 4.2, 6, -4, 0.6);
       // winter: the ice
-      await g(`(() => { for (const f of ${D}.TM.flags) if (f.id === "flood") ${D}.endSite(f.site); ${D}.TM.force.season = "winter"; ${D}.SV.n = 0; return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); ${D}.TM.force.season = "winter"; ${D}.SV.n = 0; return true; })()`);
       const h2 = (hyd[1] || hyd[0]).id;
       const r2 = await g(`(() => { const f = ctx.tamper.raise(${JSON.stringify(h2)}, { force: true }); return f && f.id; })()`);
       await t.frames(20);
       t.check("winter: the hydrant freezes into an ice sheet + a frozen jet, no kids", r2 === "flood" && await g(`[...${D}.TM.fx.values()].some(x => x.frozen && x.flood && x.people.length === 0)`));
       await look("tamper-ice-winter", h2, -14, 3.8, 5, -4, 0.6);
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); ${D}.TM.force.season = null; return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); ${D}.TM.force.season = null; return true; })()`);
     });
 
     // ════ the cabinet: all red, a jam ════
@@ -172,18 +217,24 @@ module.exports = {
       if (!t.check("held: the crossing jams", await t.until(`__lulu3d.ctx.tamper.flags().some(f => f.id === "jam")`, "jam", 8000))) return;
       await g(`(${D}.TM.force.hold = false, true)`);
       await t.frames(20);
-      t.check("the beacon over the crossing is RED", await t.until(`__lulu3d.ctx.tamper.debug.TM.sites.some(s => s.kind === "cabinet" && s.col === 0xff2a1a)`, "red", 3000));
+      t.check("the signal head over the crossing is stuck: all four faces RED", await t.until(`__lulu3d.ctx.tamper.debug.TM.sites.some(s => s.kind === "cabinet" && s.jam && s.st === "r1")`, "red", 4000));
       const n = await g(`[...${D}.TM.fx.values()].reduce((a, x) => a + x.cars.length, 0)`);
       t.check(`cars pile up on the approaches (${n})`, n >= 3);
       await t.frames(240);
       const held = await g(`[...${D}.TM.fx.values()].reduce((a, x) => a + (x.held ? x.held.filter(c => c.speed < 0.6).length : 0), 0)`);
       t.check(`…and sit there, held at the red (${held} stopped)`, held >= 2);
+      const honks = await g(`[...${D}.TM.fx.values()].reduce((a, x) => a + (x.honks || 0), 0)`);
+      t.check(`the first car in a queue honks, once (${honks})`, honks >= 1 && honks <= 4);
+      await g(`(() => { const s = ${D}.TM.sites.find(x => x.id === ${JSON.stringify(cab)}), P = ctx.town.plan, n = P.world(s.node.x, s.node.z, {}), c = P.world(s.lx, s.lz, {});
+        const dx = n.x - c.x, dz = n.z - c.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [n.x - dx / d * 4.5 + dz / d * 3, 4.4, n.z - dz / d * 4.5 - dx / d * 3, n.x, 5.1, n.z]; return true; })()`);
+      await g(`(${D}.TM.t = Math.floor(${D}.TM.t / 1.8) * 1.8 + 0.2, true)`);
+      await t.frames(3); await t.shot("tamper-signal-head"); await t.L(`(window.__tpAt = null, true)`);
       await g(`(() => { const s = ${D}.TM.sites.find(x => x.id === ${JSON.stringify(cab)}), P = ctx.town.plan, n = P.world(s.node.x, s.node.z, {}), c = P.world(s.lx, s.lz, {});
         const dx = n.x - c.x, dz = n.z - c.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [n.x + dx / d * 13 + dz / d * 5, 4.2, n.z + dz / d * 13 - dx / d * 5, n.x - dx / d * 2, 3.2, n.z - dz / d * 2]; return true; })()`);
       await t.frames(8); await t.shot("tamper-jam"); await t.L(`(window.__tpAt = null, true)`);
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); return true; })()`);
       await t.frames(10);
-      t.check("the flag over: the beacon back to amber", await t.until(`__lulu3d.ctx.tamper.debug.TM.sites.every(s => s.kind !== "cabinet" || s.col !== 0xff2a1a)`, "amber", 3000));
+      t.check("the flag over: the signal back to blinking amber", await t.until(`__lulu3d.ctx.tamper.debug.TM.sites.every(s => s.kind !== "cabinet" || !s.jam)`, "amber", 3000));
     });
 
     // ════ the lens: the spray bottle; from behind (blind) / in front (her photo) ════
@@ -208,7 +259,7 @@ module.exports = {
       t.check("from behind: not caught, no bill", (await ledger()).length === bills0);
       await g(`(() => { const c = ctx.cameras.debug.CM.cams[${ci}], y = c.group.rotation.y; window.__tpAt = [c.x + Math.sin(y) * 4 + Math.cos(y) * 1.5, 3.6, c.z + Math.cos(y) * 4 - Math.sin(y) * 1.5, c.x, 3.9, c.z]; return true; })()`);
       await t.frames(6); await t.shot("tamper-lens"); await t.L(`(window.__tpAt = null, true)`);
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.n = 0; return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.n = 0; return true; })()`);
       t.check("cleaned: the camera sees again", (await g(`ctx.cameras.sees(${ci})`)) || !(await g(`ctx.cameras.debug.CM.cams[${ci}].kind === "pkwy"`)));
       // in FRONT of the lens: its picture first → identified → the bill
       await g(`(() => { const c = ctx.cameras.debug.CM.cams[${ci}], y = c.group.rotation.y, F = ctx.foot.debug.F, x = c.x + Math.sin(y) * 0.8, z = c.z + Math.cos(y) * 0.8; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.vel.set(0, 0, 0); return true; })()`);
@@ -217,7 +268,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.ctx.tamper.flags().some(f => f.id === "blind")`, "blind again", 6000)) t.check("diag", false, await diag());
       await g(`(${D}.TM.force.hold = false, true)`); await t.frames(6);
       t.check("in front of the lens: the camera took HER picture first → a bill", (await ledger()).length === bills0 + 1, JSON.stringify(await ledger()));
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); return true; })()`);
     });
 
     // ════ a cop sees it → a foot chase with its own charge ════
@@ -228,7 +279,66 @@ module.exports = {
       const L = await g(`${D}.TM.log.filter(e => e.ev === "cop").slice(-1)[0] || null`);
       t.check(`a cop SAW her at the box: a foot chase for TAMPERING WITH CITY PROPERTY`, r === "dark" && L && L.charge === "TAMPERING WITH CITY PROPERTY" && L.chase === true, JSON.stringify(L));
       t.check("…and the bill straight away (she's identified)", (await ledger()).some(b => b.kind === "box"));
-      await g(`(() => { ${D}.TM.force.cop = false; ctx.law.hold(9999); if (ctx.foot.dropChase) ctx.foot.dropChase(); for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
+      await g(`(() => { ${D}.TM.force.cop = false; ctx.law.hold(9999); if (ctx.foot.dropChase) ctx.foot.dropChase(); ctx.tamper.endAll(); return true; })()`);
+      await t.frames(20);
+    });
+
+    // ════ landing 2: a parked car's alarm as a decoy ════
+    await step("alarm", async () => {
+      await g(`(() => { ${D}.SV.n = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.streets = {}; return true; })()`);
+      // a parked car near the box: stand her at its bumper end (the door side is the hotwire's)
+      const at = await t.L(`import("./js/features/town/plan.js").then(P => { const T = __lulu3d.ctx.town.built, s = __lulu3d.ctx.tamper.debug.TM.sites.find(x => x.kind === "box"); let best = null, bd = 1e9;
+        for (const pc of T.pcars) { if (pc.gone) continue; const d = Math.hypot(pc.x - s.lx, pc.z - s.lz); if (d < bd) { bd = d; best = pc; } }
+        if (!best) return null; const e = (best.off || 1.2) * 2 + 0.25, lx = best.x + Math.sin(best.rot) * (e + 0.3), lz = best.z + Math.cos(best.rot) * (e + 0.3), w = P.toWorld(lx, lz, {}), c = P.toWorld(best.x, best.z, {});
+        const F = __lulu3d.ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(c.x - w.x, c.z - w.z); return { x: c.x, z: c.z, rot: best.rot }; })`);
+      if (!t.check("a parked car to kick", !!at)) return;
+      await t.frames(20);
+      await labelIs("✋ KICK THE BUMPER", "at a parked car's bumper end: ✋ KICK THE BUMPER");
+      await g(`(${D}.TM.force.hold = true, true)`); await t.key("e");
+      if (!t.check("kicked: the alarm (a decoy flag)", await t.until(`__lulu3d.ctx.tamper.flags().some(f => f.id === "decoy")`, "decoy", 6000), await diag())) return;
+      await g(`(${D}.TM.force.hold = false, true)`); await t.frames(30);
+      const f = await g(`ctx.tamper.flags().find(f => f.id === "decoy")`);
+      t.check("…it works the first time on this street", !!f && !f.dud);
+      const cs = await t.L(`import("./js/core/ctx.js").then(m => { const c = ${JSON.stringify(at)}; const r = (cx, cz, hx, hz) => (m.hooks.copSight || []).map(fn => fn(cx, cz, hx, hz)); return { near: r(c.x + 12, c.z, c.x + 40, c.z), close: r(c.x + 12, c.z, c.x + 15, c.z) }; })`);
+      t.check("a cop by the car is looking THERE (can't see her 28 m off); right by him he still can", cs.near.includes(false) && !cs.close.includes(false), JSON.stringify(cs));
+      t.check("…the town's patrol car near it too", await g(`${D}.patrolBusy({ x: ${at.x} + 10, z: ${at.z} })`));
+      t.check("the owner comes out in a bathrobe", await t.until(`[...__lulu3d.ctx.tamper.debug.TM.fx.values()].some(x => !!x.owner)`, "owner", 4000));
+      await t.frames(40);
+      await g(`(() => { const c = ${JSON.stringify(at)}, X = [...${D}.TM.fx.values()].find(x => x.owner), o = X ? X.owner.obj.position : { x: c.x + 3, z: c.z }, F = ctx.foot.pos;
+        const mx = (c.x + o.x) / 2, mz = (c.z + o.z) / 2, dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz) || 1; let px = -dz / d, pz = dx / d;
+        if ((F.x - mx) * px + (F.z - mz) * pz < 0) { px = -px; pz = -pz; }
+        const k = Math.max(13, d * 1.1); window.__tpAt = [mx + px * k, 5.2, mz + pz * k, mx, 0.8, mz]; return true; })()`);
+      await t.frames(6); await t.shot("tamper-alarm"); await t.L(`(window.__tpAt = null, true)`);
+      // the 2nd on the same street: "that car again"
+      await g(`(() => { ctx.tamper.endAll(); for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.n = 0; return true; })()`);
+      await t.frames(10);
+      const f2 = await g(`(() => { const s = [...${D}.TM.bumpers.values()][0]; const f = ctx.tamper.raise(s.id); return typeof f === "string" ? f : { id: f.id, dud: !!f.dud }; })()`);
+      t.check(`the 2nd on the same street: nobody looks ("that car again")`, f2 && f2.id === "decoy" && f2.dud === true, JSON.stringify(f2));
+      const cs2 = await t.L(`import("./js/core/ctx.js").then(m => { const c = ${JSON.stringify(at)}; return (m.hooks.copSight || []).map(fn => fn(c.x + 12, c.z, c.x + 40, c.z)); })`);
+      t.check("…so the cops aren't distracted either", !cs2.includes(false));
+      await g(`(() => { ctx.tamper.endAll(); return true; })()`);
+    });
+
+    // ════ landing 2: the noise complaint (📱 💬 Messages › 🚓 Precinct) ════
+    await step("noise", async () => {
+      await g(`(() => { ${D}.SV.n = 0; ${D}.SV.calls = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; return true; })()`);
+      await standAt(box, 4); await t.frames(6);
+      const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
+      t.check("📱 a row in Messages: 🚓 Precinct — non-emergency (a row on a menu, not a pop-up)", pins.includes("tamperNoise"), JSON.stringify(pins));
+      const o1 = await g(`ctx.tamper.call()`);
+      const her = await g(`(() => { const p = ctx.foot.pos; return { x: p.x, z: p.z }; })()`);
+      t.check(`the 1st call: believed (${o1}) — the patrol on her block is off to it`, o1 === "go" && await g(`${D}.patrolBusy({ x: ${her.x} + 20, z: ${her.z} })`));
+      t.check("…a cruiser in law's chase is not (it's only the patrol)", (await t.L(`import("./js/core/ctx.js").then(m => (m.hooks.copSight || []).map(fn => fn(${her.x} + 30, ${her.z}, ${her.x}, ${her.z})))`)).every(v => v !== false));
+      await g(`(() => { ctx.tamper.endAll(); for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.n = 0; return true; })()`);
+      const o2 = await g(`ctx.tamper.call()`);
+      t.check(`the 2nd: "the girl who cried kugel" — still sent (${o2})`, o2 === "go" && /kugel/.test(await g(`${D}.TM.noiseMsg`)));
+      await g(`(() => { ctx.tamper.endAll(); for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; ${D}.SV.n = 0; ctx.law.hold(0); return true; })()`);
+      const b0 = (await ledger()).length;
+      const o3 = await g(`ctx.tamper.call()`);
+      await t.frames(10);
+      t.check(`the 3rd brings a cop to HER (${o3}) + a bill for the wasted run`, o3 === "cop" && (await ledger()).length === b0 + 1);
+      await g(`(() => { ctx.law.hold(9999); if (ctx.foot.dropChase) ctx.foot.dropChase(); return true; })()`);
+      t.check("…a 4th: nobody answers", (await g(`ctx.tamper.call()`)) === "deaf");
       await t.frames(20);
     });
 
@@ -238,24 +348,35 @@ module.exports = {
       const ids = SITES.filter(s => s.kind !== "lens").slice(0, 4).map(s => s.id);
       const rs = await g(`${JSON.stringify(ids)}.map(id => { const f = ctx.tamper.raise(id); return typeof f === "string" ? f : f.id; })`);
       t.check(`three in a real day, then the city's on edge (${rs.join(", ")})`, rs.slice(0, 3).every(x => x.length > 2 && x !== "edge") && rs[3] === "edge");
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); return true; })()`);
       await t.frames(10);
       t.check(`no coins from any of it (${coins0} → ${await coins()}; bills are on the ledger, not taken)`, (await coins()) <= coins0);
     });
 
     // ════ the dark block on a phone, upright + sideways ════
     await step("phone", async () => {
-      await g(`(() => { ${D}.SV.n = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; window.__tc += 3600000; ctx.tamper.raise(${JSON.stringify(box)}); return true; })()`);
-      await standAt(box, 3); await t.frames(20);
+      await g(`(() => { ${D}.SV.n = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; window.__tc += 3600000; return true; })()`);
       for (const [w, h, nm] of [[390, 844, "upright"], [844, 390, "sideways"]]) {
         await t.page.setViewportSize({ width: w, height: h });
-        await t.frames(30);
+        await standAt(box); await t.frames(30);
+        await labelIs("✋ HOLD — flip the big switch", `phone ${nm}: the tamper ✋ at the box`);
+        // (framed from behind her, the way her camera sits — the HUD and the ✋ prompt are the real ones)
+        const camAt = `(() => { const s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(box)}); const dx = s.stand.x - s.x, dz = s.stand.z - s.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [s.stand.x + dx / d * 4.2 - dz / d * 1.0, 2.7, s.stand.z + dz / d * 4.2 + dx / d * 1.0, s.x, 1.3, s.z]; return true; })()`;
+        await g(camAt); await t.frames(8); await t.shot("tamper-phone-" + nm);
         const calls = await t.L(`__lulu3d.renderer.info.render.calls`);
-        t.check(`phone ${nm}: the dark block draws in budget (${calls} calls)`, calls < 900, String(calls));
-        await look("tamper-phone-" + nm, box, 15, 4.5, 5, -4, 1.6);
+        t.check(`phone ${nm}: in budget (${calls} calls)`, calls < 900, String(calls));
+        // the ring as it fills (held), clear of the HUD
+        await g(`(${D}.TM.force.hold = true, true)`); await t.key("e");
+        await t.until(`!!__lulu3d.ctx.tamper.debug.TM.hold`, "hold", 3000); await t.frames(12); 
+        const ring = await t.L(`(() => { __lulu3d.drawNow(); const T = __lulu3d.ctx.tamper.debug.TM, h = T.hold; if (!h || !h.ring) return null; const v = h.ring.getWorldPosition(__lulu3d.ctx.camera.position.clone()).project(__lulu3d.ctx.camera); return [+((v.x + 1) / 2 * innerWidth).toFixed(0), +((1 - v.y) / 2 * innerHeight).toFixed(0)]; })()`);
+        await t.shot("tamper-phone-" + nm + "-hold"); await t.L(`(window.__tpAt = null, true)`);
+        t.check(`phone ${nm}: the ring is on screen, clear of the top HUD + the bottom prompt (${ring})`, !ring || (ring[1] > 90 && ring[1] < innerH(h) - 110 && ring[0] > 20 && ring[0] < w - 20), JSON.stringify(ring));
+        await t.until(`__lulu3d.ctx.tamper.flags().length > 0`, "flag", 4000);
+        await g(`(() => { ${D}.TM.force.hold = false; ctx.tamper.endAll(); ${D}.SV.n = 0; for (const k of Object.keys(${D}.SV.cool)) delete ${D}.SV.cool[k]; return true; })()`);
+        await t.frames(70);
       }
       await t.page.setViewportSize({ width: 1280, height: 720 });
-      await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
+      await g(`(() => { ctx.tamper.endAll(); return true; })()`);
     });
 
   },

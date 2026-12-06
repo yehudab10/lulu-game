@@ -83,6 +83,27 @@ export const THINGS = {
         charge: "TAMPERING WITH CITY PROPERTY", bill: 15, billWhat: w => `📸 Cleaning: the camera on ${w}`,
         crew: "rag",
     },
+    // ── landing 2: DECOYS (no crew, nothing to fix — a decoy is over when its seconds are) ──
+    alarm: {
+        name: "a parked car's bumper", where: "any parked car in town (the bumper end — the door is the hotwire's)",
+        label: "✋ KICK THE BUMPER", hold: 0.6, need: null, decoy: true,
+        flag: { id: "decoy", r: 40, min: 25 / 60 },        // (25 s: every cop / neighbour in 40 m looks THERE)
+        cool: 10,
+        react: { her: 6, bump: 2.6, owner: 22 },           // m: a looker this close still sees her · m: her bumper reach · s: the owner in her bathrobe
+        wrong: 0.2, wrongKind: "toe",
+        charge: "DISTURBING THE PEACE (A MINIVAN)", bill: 10, billWhat: st => `🚗 A dent check: the car you kicked on ${st}`,
+        crew: null,
+    },
+    noise: {
+        name: "a noise complaint", where: "📱 💬 Messages › 🚓 Precinct (non-emergency) — a row, never a pop-up",
+        label: "📞 Report a noise on the next block", hold: 0, need: null, decoy: true,
+        flag: { id: "away", r: 90, min: 2 },               // (the patrol on her block drives off to the noise for 2 min)
+        cool: 20,
+        react: { believe: 2 },                             // calls a real day the dispatcher believes; the next brings a cop to HER
+        wrong: 0.01, wrongKind: "dial",
+        charge: "FILING A FALSE NOISE COMPLAINT", bill: 15, billWhat: () => "📞 A wasted patrol run (a false report)",
+        crew: null,
+    },
 };
 
 export const TUNE = {
@@ -97,6 +118,10 @@ export const TUNE = {
     gossipAfter: 45,    // s into her first walk in a town with tampering on: ONE 📱 line from a neighbour
     frizz: 40,          // s of frizzy hair after a ZAP
     mpTtl: 60000,       // ms the relay keeps a note past its flag's end
+    ripple: 0.6,        // s: the lamps die in a ripple out from the box (and flicker back when the crew's done)
+    flicker: 0.9,       // s of flicker as they come back
+    candles: 2,         // a neighbour or two found a candle (a warm window inside the dark block)
+    keeper: 40,         // s a shopkeeper stands outside looking up at the pole (by day)
 };
 
 /** The law's charges (law.addCharge): court lines in the game's voice. */
@@ -121,6 +146,26 @@ export const CHARGES = [
             { who: "JUDGE", p: "judge", text: "…did it float WELL? Never mind. Strike that." },
         ],
     },
+    {
+        key: "DISTURBING THE PEACE (A MINIVAN)", name: "DISTURBING THE PEACE (A MINIVAN)", weight: 1, nudge: "help",
+        cop: ["You KICKED that minivan, miss. It has FEELINGS. And an alarm.", "The whole street's awake because of one bumper."],
+        lulu: ["My foot slipped. Into the bumper. Twice.", "I was testing the alarm! For SAFETY!"],
+        defense: "your honour, the minivan started it. It was parked in a very provocative way.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "WHOOP-WHOOP-WHOOP, your honour. For twenty-five seconds. I timed it." },
+            { who: "JUDGE", p: "judge", text: "I own that minivan. …Not THAT one. The same KIND. Continue." },
+        ],
+    },
+    {
+        key: "FILING A FALSE NOISE COMPLAINT", name: "FILING A FALSE NOISE COMPLAINT", weight: 1, nudge: "help",
+        cop: ["Third 'noise' tonight. All from YOUR phone. The only noise is YOU.", "We drove to Avenue J for a 'tuba emergency'. There was no tuba."],
+        lulu: ["There WAS a noise! …in my heart.", "It sounded like a tuba! A tiny one! Far away!"],
+        defense: "your honour, my client has very sensitive ears. She hears tubas others can only dream of.",
+        court: [
+            { who: "PROSECUTOR", p: "prosecutor", text: "The girl who cried kugel, your honour. Three times. There was never any kugel." },
+            { who: "JUDGE", p: "judge", text: "…there was no KUGEL? Now I'm upset for a different reason." },
+        ],
+    },
 ];
 
 /** Every line she / they say. Bubbles only (the calm budget): no toasts, no pop-ups. */
@@ -140,6 +185,8 @@ export const LINES = {
         soak: ["BLUBB — I'm FINE! I'm a fish now!", "*knocked flat by the spray* …refreshing."],
         beep: ["*the door won't shut* …BEEP. BEEP. BEEP. Why is it BEEPING?", "*the cabinet beeps at her* …shh! SHHH!"],
         eye: ["PSSHT — in my EYE! Why does it spray BACKWARDS?!", "*spritzes her own face* …that's on me."],
+        toe: ["OW. OW. My TOE. *hops*", "*kicks the bumper* …the bumper won."],
+        dial: ["*dials the pizza place by mistake* …one large, please."],
     },
     zapKey: "frizz",
     neighbours: ["Who turned off the LIGHTS?!", "Morty, the fuse! …it's not the fuse.", "Anybody else dark? The whole BLOCK?", "I was in the MIDDLE of my show!"],
@@ -148,6 +195,22 @@ export const LINES = {
     ice: ["*it froze mid-spray* …it's a SCULPTURE now.", "Ice rink! ICE RINK!"],
     honk: ["*HONK*", "MOVE IT!", "The light's RED! All of 'em!", "I've been here since TUESDAY!"],
     camPhoto: "*FLASH* …the camera took MY picture first. Rude.",
+    // landing 1, the look pass
+    ohh: ["Ohhhhh…!", "Ohhh — not AGAIN.", "OHHH. The LIGHTS."],
+    candle: "*a candle in a window* …somebody's prepared.",
+    keeper: ["Power's out! The register's DEAD!", "*looks up at the pole* …the box again?!", "No lights, no fridge, no ice cream. Great."],
+    // landing 2, the decoys
+    alarm: ["*THUNK* — WHOOP-WHOOP-WHOOP!", "*kicks the bumper* …that's LOUD."],
+    owner: ["My CAR! Who touched my car?!", "*in a bathrobe* …it's the MIDDLE of my bath!", "Again with this car?!"],
+    again: ["*nobody even looks* \"That car again.\"", "\"It's just Shloimy's minivan. It does that.\""],
+    lookThere: ["What's going on over THERE?", "Somebody's car!"],
+    calls: {
+        go: st => `🚓 "Thank you, ma'am. A car's on its way to ${st}." …the patrol pulls out.`,
+        doubt: "🚓 \"…you again? The girl who cried kugel? Fine. FINE. We'll send someone.\"",
+        cop: "🚓 \"Third time today. We're sending someone — to YOU.\"",
+        deaf: "🚓 *the line just rings and rings*",
+    },
+    noiseRow: { title: "🚓 Precinct — non-emergency", sub: st => `Report a noise on ${st}`, busy: "The patrol's out on your last call." },
     crewTold: "*the neighbour points her out to the crew*",
     bill: thing => `🧾 City Hall: a repair bill for ${thing}. It's on your ledger.`,
     gossip: {

@@ -18,7 +18,7 @@
 //    leasable() (FOR LEASE, not kept for a feature), reservedFor(tag), claim(id, spec), release(id), debug }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
-import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
+import { ctx, on, emit, hook, setState, claimHooks } from "../../core/ctx.js";
 import { setFrontNamer } from "../town/fronts.js";
 import { nameFront, soonLines } from "./assign.js";
 import { SHOPS, NAMED, STREETS, LULU_AT, titleCase } from "./data.js";
@@ -271,7 +271,7 @@ function packGlow() {
     const G = F.glow;
     if (!G) return;
     G.list.forEach((f, k) => {
-        const fa = f.facade, on = !f.shutDown;
+        const fa = f.facade, on = !f.shutDown && !claimHooks("shopDark", fa);        // (shopDark: features/tamper's dark block)
         // the plane's x → along the shop front, its y → out over the pavement (lying flat)
         _gx.set(f.ux, 0, f.uz).multiplyScalar(on ? GLOW.w : 0);
         _gz.set(-f.nx, 0, -f.nz).multiplyScalar(on ? GLOW.d : 0);
@@ -446,5 +446,7 @@ ctx.storefronts = {
     stateOf: f => stateOf(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     enter: f => enter(typeof f === "string" ? F.list.find(x => x.id === f) : f),
     directory, leasable, reservedFor, claim, release,
+    /** Re-lay the windows' light on the pavement (features/tamper: a block went dark / came back). */
+    relight: () => packGlow(),
     debug: { F, SHUT, GLOW, shutters, packGlow, row: rowOf, nearFront, nearBoard, openDirectory, label: f => label(typeof f === "string" ? F.list.find(x => x.id === f) : f), act: f => act(typeof f === "string" ? F.list.find(x => x.id === f) : f), refresh },
 };

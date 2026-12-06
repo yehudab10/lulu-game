@@ -113,10 +113,13 @@ export function partsOf(kind) {
     ];
     return [];
 }
-/** The flashing beacon: hung on a span wire over the middle of the crossing (wire height, the lamp's drop + size). */
-export const BEACON = { x: 0.62, wire: 6.0, y: 5.15, r: 0.4 };
+/** The signal head: a 4-way head hung on a span wire over the middle of the crossing (wire height, the head's middle,
+ *  its half-width, the three lenses' heights over the middle: red · amber · green). */
+export const BEACON = { x: 0.62, wire: 6.0, y: 5.2, half: 0.25, lens: [0.36, 0, -0.36], lr: 0.13 };
+/** The 4 faces (town-local x / z: the streets run along them). */
+export const FACES = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 const _up = new THREE.Vector3(0, 1, 0), _a = new THREE.Vector3(), _b = new THREE.Vector3();
-/** A cabinet's span wire (its pole top → over the crossing) + the beacon's housing there — town-local, no frame. */
+/** A cabinet's span wire (its pole top → over the crossing) + the signal head's body there — town-local, no frame. */
 function spanParts(s) {
     const cs = Math.cos(s.yaw), sn = Math.sin(s.yaw);
     _a.set(s.lx + BEACON.x * cs, BEACON.wire - 0.02, s.lz - BEACON.x * sn);
@@ -126,10 +129,13 @@ function spanParts(s) {
     wire.applyMatrix4(_m);
     const out = [wire];
     const hang = (g, y) => { g.applyMatrix4(_m.makeTranslation(s.node.x, y, s.node.z)); return g; };
-    out.push(hang(box(0.5, 0.56, 0.5, "#F9A825", 0, 0, 0), BEACON.wire - 0.36));                 // the yellow housing
-    out.push(hang(box(0.56, 0.05, 0.56, "#37474F", 0, 0, 0), BEACON.wire - 0.07));
-    out.push(hang(cyl(0.015, 0.015, 0.3, "#263238", 0, 0, 0, 4), BEACON.wire - 0.0));
-    for (const [dx, dz] of [[0, 0.26], [0, -0.26], [0.26, 0], [-0.26, 0]]) out.push(hang(box(dz ? 0.4 : 0.06, 0.08, dx ? 0.4 : 0.06, "#37474F", dx, 0, dz), BEACON.y + 0.2));   // visors
+    const H = BEACON.half * 2;
+    out.push(hang(box(H, 1.16, H, "#E0A800", 0, 0, 0), BEACON.y));                                   // the yellow body
+    out.push(hang(cyl(0.02, 0.02, BEACON.wire - BEACON.y - 0.58, "#263238", 0, 0, 0, 4), (BEACON.wire + BEACON.y + 0.58) / 2));   // its hanger
+    for (const [dx, dz] of FACES) {
+        out.push(hang(box(dz ? 0.62 : 0.05, 1.3, dx ? 0.62 : 0.05, "#1B1F22", dx * (BEACON.half + 0.03), 0, dz * (BEACON.half + 0.03)), BEACON.y));   // the black back plate
+        for (const ly of BEACON.lens) out.push(hang(box(dz ? 0.32 : 0.16, 0.04, dx ? 0.32 : 0.16, "#1B1F22", dx * (BEACON.half + 0.12), ly + BEACON.lr + 0.02, dz * (BEACON.half + 0.12)), BEACON.y));   // a visor over each lens
+    }
     return out;
 }
 

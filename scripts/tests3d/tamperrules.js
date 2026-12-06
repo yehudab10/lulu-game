@@ -20,12 +20,13 @@ module.exports = {
     // ── the table ──
     t.check("the switch is OFF in the source (the coordinator flips it)", D.SWITCH.on === false);
     const kinds = Object.keys(D.THINGS);
+    t.check("landing 2's decoys in the same table (a car alarm, a noise complaint)", ["alarm", "noise"].every(k => kinds.includes(k) && D.THINGS[k].decoy));
     t.check(`four things in landing 1 (${kinds.join(", ")})`, ["box", "hydrant", "cabinet", "lens"].every(k => kinds.includes(k)));
     for (const [k, T] of Object.entries(D.THINGS)) {
-      t.check(`${k}: a flag with an end (${T.flag.min} min), a radius, a cooldown, a short hold`, T.flag.min > 0 && T.flag.min <= 10 && T.flag.r > 0 && T.cool > 0 && T.hold > 0.5 && T.hold <= 3);
+      t.check(`${k}: a flag with an end (${(+T.flag.min).toFixed(2)} min), a radius, a cooldown, a short hold${T.decoy ? " (a decoy)" : ""}`, T.flag.min > 0 && T.flag.min <= 10 && T.flag.r > 0 && T.cool > 0 && (T.decoy ? T.hold >= 0 : T.hold > 0.5) && T.hold <= 3);
       t.check(`${k}: a charge + a repair bill + something that goes wrong`, typeof T.charge === "string" && T.bill > 0 && T.wrong > 0 && T.wrong < 0.5 && D.LINES.wrong[T.wrongKind]);
       t.check(`${k}: a charge with court lines in law's table`, D.CHARGES.some(c => c.key === T.charge && c.court && c.court.length && c.defense));
-      t.check(`${k}: a crew to put it right`, !!D.CREWS[T.crew]);
+      t.check(T.decoy ? `${k}: a decoy — nothing to fix, no crew` : `${k}: a crew to put it right`, T.decoy ? T.crew == null : !!D.CREWS[T.crew]);
     }
     const json = JSON.stringify(D.THINGS, (k, v) => typeof v === "function" ? "fn" : v);
     t.check("nothing in the table pays (no coins / pay / reward / tip)", !/"(coins?|pay|paid|reward|tip|earn)"\s*:/i.test(json));
@@ -94,9 +95,22 @@ module.exports = {
     t.check("a note longer than its thing allows makes nothing", R.fromNote(Object.assign({}, note, { b: note.a + 60 * MIN }), t0) === null);
     t.check("a junk note makes nothing", [null, {}, { k: "nuke", s: "x", a: 1, b: 2 }, Object.assign({}, note, { x: "NaN" }), Object.assign({}, note, { s: "x".repeat(200) })].every(n => R.fromNote(n, t0) === null));
 
+    // ── landing 2: the decoys wear out ──
+    const S4 = R.blank();
+    t.check("a car alarm: the 1st on a street works", R.alarmWorks(S4, "blk1", day) === true);
+    t.check("…the 2nd on that street: nobody looks (\"that car again\")", R.alarmWorks(S4, "blk1", day) === false);
+    t.check("…another street still works", R.alarmWorks(S4, "blk2", day) === true);
+    t.check("…and a new real day starts it again", R.alarmWorks(S4, "blk1", "2026-12-7") === true);
+    const S5 = R.blank(), outs = [1, 2, 3, 4].map(() => R.callOutcome(S5, day));
+    t.check(`noise complaints: believed twice, the 3rd brings a cop to HER, then nobody answers (${outs.join(", ")})`, outs.join() === "go,go,cop,deaf");
+    t.check("…a new real day: believed again", R.callOutcome(S5, "2026-12-7") === "go");
+    const S6 = R.blank();
+    for (const k of ["alarm", "noise", "box"]) R.raise(S6, k, "d-" + k, t0, day);
+    t.check("the decoys count in the town-wide back-off (3 a real day)", R.check(S6, "hydrant", "h9", t0, day) === "edge");
+
     // ── the save survives junk ──
-    const bad = R.sane({ n: -4, cool: { a: "x", b: 5 }, seen: { nuke: 1, box: 1 }, day: 7 });
-    t.check("a bad save is repaired", bad.n === 0 && bad.cool.b === 5 && !("a" in bad.cool) && bad.seen.box && !bad.seen.nuke && bad.day === "");
+    const bad = R.sane({ n: -4, cool: { a: "x", b: 5 }, seen: { nuke: 1, box: 1 }, day: 7, streets: { a: "x", b: 2 }, calls: "lots" });
+    t.check("a bad save is repaired", bad.n === 0 && bad.cool.b === 5 && !("a" in bad.cool) && bad.seen.box && !bad.seen.nuke && bad.day === "" && bad.streets.b === 2 && !("a" in bad.streets) && bad.calls === 0);
 
     // ── the season ──
     t.check("December–February: the ice; June–August: summer", R.season(11) === "winter" && R.season(0) === "winter" && R.season(6) === "summer" && R.season(3) === "mild");

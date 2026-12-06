@@ -30,7 +30,8 @@ import { models } from "../../models.js";
 import { toWorld, toLocal, PL, streetPoint, nodeAlong, LANE } from "../town/plan.js";
 import { SWITCH, ID, THINGS, TUNE, CHARGES, LINES, CREWS } from "./data.js";
 import * as R from "./rules.js";
-import { planSites, bakeProps, BEACON } from "./sites.js";
+import { planSites, bakeProps, BEACON, FACES } from "./sites.js";
+import { C as CROWD } from "../homes/crowd.js";
 import * as FX from "./fx.js";
 
 // ── the switch (the abroad/region.js + bank/data.js way) ─────────────────
@@ -47,7 +48,7 @@ if (typeof SV.gossip !== "boolean") SV.gossip = false;
 export const TM = {
     key: "", T: null, sites: [], lens: [], props: null, beacon: null, mat: null, darkMat: null,
     flags: [], fx: new Map(), near: null, nearW: { x: 0, z: 0 }, nearLabel: null, hold: null, t: 0, t5: 0,
-    darkKey: "", lampBase: null, haloBase: null, swapped: [], orphans: [], frizz: null, frizzT: 0, sparks: [], footT: 0,
+    darkKey: "", bumpers: new Map(), noiseMsg: "", darkW: [], rip: new Map(), flick: [], porchBase: null, lampBase: null, haloBase: null, swapped: [], orphans: [], frizz: null, frizzT: 0, sparks: [], footT: 0,
     force: {}, clock: null, log: [],
 };
 const log = (ev, d = {}) => { TM.log.push(Object.assign({ ev, t: +ctx.time.toFixed(2) }, d)); if (TM.log.length > 80) TM.log.shift(); emit("tamper:" + ev, d); };
@@ -69,7 +70,9 @@ export const on_ = () => SWITCH.on && !dina();
 export const live = () => on_() && inTown() && !abroad() && !holy() && !(ctx.G && ctx.G.tutorial);
 const townId = () => (ctx.town && ctx.town.id) || "";
 const hasItem = id => { try { const b = ctx.houseitems && ctx.houseitems.bag; return !!(b && b.some(x => x.id === id)) || (ctx.houseitems && ctx.houseitems.hand === id); } catch (e) { return false; } };
-const _l = {}, _w = {}, _v = new THREE.Vector3();
+const _l = {}, _w = {}, _v = new THREE.Vector3(), _c = new THREE.Color(), _Y = new THREE.Vector3(0, 1, 0);
+/** The signal's lenses: dim (off) and lit, red · amber · green. */
+const DIM = [0x3a0d0a, 0x3a2a08, 0x0b2a12], LIT = [0xff2a1a, 0xffb300, 0x2bd96b];
 function herPos() { return onFoot() && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos; }
 function bubble(text, obj, dur = 2.6) {
     if (!text || !obj || ctx.skipping) return false;
@@ -105,10 +108,19 @@ function buildTown() {
     if (TM.props) T.root.add(TM.props);
     const cabs = TM.sites.filter(s => s.kind === "cabinet");
     if (cabs.length) {
-        const geo = new THREE.SphereGeometry(BEACON.r, 12, 8);
-        const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: "#ffffff" }), cabs.length);
-        const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), c = new THREE.Color("#3a2a10");
-        cabs.forEach((s, i) => { s.bi = i; p.set(s.node.x, BEACON.y, s.node.z); m.setMatrixAt(i, M.compose(p, q, s1)); m.setColorAt(i, c); });
+        // the lenses: 4 faces × red / amber / green per crossing, ONE instanced mesh (a colour each: lit / dim)
+        const geo = new THREE.CylinderGeometry(BEACON.lr, BEACON.lr, 0.05, 14); geo.rotateX(Math.PI / 2);
+        const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: "#ffffff" }), cabs.length * 12);
+        const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
+        cabs.forEach((s, i) => {
+            s.bi = i; s.st = "";
+            FACES.forEach(([dx, dz], fi) => BEACON.lens.forEach((ly, li) => {
+                q.setFromAxisAngle(_Y, Math.atan2(dx, dz));
+                p.set(s.node.x + dx * (BEACON.half + 0.04), BEACON.y + ly, s.node.z + dz * (BEACON.half + 0.04));
+                const k = i * 12 + fi * 3 + li;
+                m.setMatrixAt(k, M.compose(p, q, s1)); m.setColorAt(k, _c.setHex(DIM[li]));
+            }));
+        });
         m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
         m.name = "tamperBeacons";
         T.root.add(m); TM.beacon = m;
@@ -116,7 +128,7 @@ function buildTown() {
         const pg = new THREE.BufferGeometry();
         pg.setAttribute("position", new THREE.Float32BufferAttribute(cabs.flatMap(s => [s.node.x, BEACON.y, s.node.z]), 3));
         pg.setAttribute("color", new THREE.Float32BufferAttribute(new Array(cabs.length * 3).fill(0), 3));
-        const pm = new THREE.PointsMaterial({ map: FX.shared().glow, size: 5.5, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        const pm = new THREE.PointsMaterial({ map: FX.shared().glow, size: 3.6, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
         TM.halo = new THREE.Points(pg, pm); TM.halo.name = "tamperBeaconGlow";
         T.root.add(TM.halo);
     }
@@ -135,8 +147,8 @@ function lensSites() {
 }
 const allSites = () => TM.sites.concat(TM.lens);
 /** How far out from the thing she stands to work it (m). */
-const standOff = s => (s.kind === "lens" ? 0.6 : 0.9);
-const siteById = id => allSites().find(s => s.id === id) || null;
+const standOff = s => (s.kind === "lens" ? 0.6 : s.kind === "alarm" ? 0 : 0.9);
+const siteById = id => allSites().find(s => s.id === id) || TM.bumpers.get(id) || null;
 /** Where a flag's middle is (town-local): the block round the box, the flood in the lane, the crossing, the lens. */
 function centreOf(s) { return s.kind === "hydrant" ? { lx: s.fx, lz: s.fz } : s.kind === "cabinet" ? { lx: s.node.x, lz: s.node.z } : { lx: s.lx, lz: s.lz }; }
 
@@ -158,6 +170,8 @@ function findNear() {
         const o9 = standOff(s), sx = s.lx + s.nx * o9, sz = s.lz + s.nz * o9, d = Math.hypot(P.x - sx, P.z - sz);
         if (d < bd) { bd = d; best = s; }
     }
+    const bp = bumperNear(P, bd);
+    if (bp) best = bp;
     if (!best) return;
     const res = R.check(SV, best.kind, best.id, now(), dayKey(), TM.flags, hasItem);
     if (res === "live") return;           // (it's still messed with: nothing to do)
@@ -165,6 +179,36 @@ function findNear() {
     const ob = standOff(best), w = toWorld(best.lx + best.nx * ob, best.lz + best.nz * ob, {});
     TM.nearW.x = w.x; TM.nearW.z = w.z;
     TM.nearLabel = res === "" ? THINGS[best.kind].label : "✋ LOOK";
+}
+
+/** 🚗 Landing 2: a parked car's BUMPER end (the door side stays the hotwire's ✋). → a site, or null. */
+function bumperNear(P, within) {
+    const T = TM.T;
+    if (!T || !T.pcars) return null;
+    let best = null, bd = Math.min(within, THINGS.alarm.react.bump);
+    for (const pc of T.pcars) {
+        if (pc.gone || Math.abs(pc.x - P.x) > 6 || Math.abs(pc.z - P.z) > 6) continue;
+        const fx = Math.sin(pc.rot), fz = Math.cos(pc.rot), e = (pc.off || 1.2) * 2 + 0.25;
+        for (const k of [1, -1]) {
+            const bx = pc.x + fx * e * k, bz = pc.z + fz * e * k, d = Math.hypot(P.x - bx, P.z - bz);
+            if (d < bd) { bd = d; best = { pc, bx, bz, k, fx, fz }; }
+        }
+    }
+    if (!best) return null;
+    const pc = best.pc, id = `${townId()}:alarm:${Math.round(pc.x)}:${Math.round(pc.z)}`;
+    let s = TM.bumpers.get(id);
+    if (!s) {
+        s = { kind: "alarm", id, pc, lx: best.bx, lz: best.bz, nx: best.fx * best.k, nz: best.fz * best.k, yaw: pc.rot, street: blockName(best.bx, best.bz), block: `${Math.round(pc.x / 60)}:${Math.round(pc.z / 60)}` };
+        TM.bumpers.set(id, s);
+        if (TM.bumpers.size > 40) TM.bumpers.delete(TM.bumpers.keys().next().value);
+    }
+    return s;
+}
+/** The street a town-local point is on (the nearest site's street — they're named from the plan). */
+function blockName(lx, lz) {
+    let b = null, bd = 1e9;
+    for (const s of TM.sites) { const d = Math.hypot(s.lx - lx, s.lz - lz); if (d < bd && s.street) { bd = d; b = s.street; } }
+    return b || "the block";
 }
 
 // ── doing it: a HOLD (a ring fills while she holds ✋; let go = she stops) ──
@@ -176,7 +220,7 @@ function begin(site) {
     if (res === "edge") { lulu(pick(LINES.edge)); return false; }
     if (res) return false;
     const ring = FX.ring();
-    ring.position.set(site.lx, kind === "lens" ? 3.3 : kind === "hydrant" ? 1.5 : 2.35, site.lz);
+    ring.position.set(site.lx, kind === "lens" ? 3.3 : kind === "hydrant" || kind === "alarm" ? 1.5 : 2.35, site.lz);
     if (TM.T) TM.T.root.add(ring);
     // (the lens: was she in FRONT of it when she started? then it got her picture first)
     let front = false;
@@ -194,10 +238,10 @@ function begin(site) {
             const w = toWorld(site.lx, site.lz, _w), o = F.lulu.obj;
             o.rotation.y = Math.atan2(w.x - o.position.x, w.z - o.position.z);
             F.lulu.update(dt, kind === "hydrant" ? { stop: true } : { point: true });
-            if (kind === "hydrant" || kind === "box") o.rotation.z = Math.sin(h.t * 18) * 0.03;
+            if (kind === "hydrant" || kind === "box" || kind === "alarm") o.rotation.z = Math.sin(h.t * 18) * 0.03;
             const k = Math.min(1, h.t / T.hold);
             h.ring.userData.set(k);
-            if (Math.floor(h.t / 0.45) !== h.beat) { h.beat = Math.floor(h.t / 0.45); sfx(kind === "box" ? "click" : kind === "hydrant" ? "squeak" : kind === "cabinet" ? "beep" : "whoosh"); rumble(0.15, 0.2, 60); }
+            if (Math.floor(h.t / 0.45) !== h.beat) { h.beat = Math.floor(h.t / 0.45); sfx(kind === "box" ? "click" : kind === "hydrant" ? "squeak" : kind === "cabinet" ? "beep" : kind === "alarm" ? "thud" : "whoosh"); rumble(0.15, 0.2, 60); }
             if (k >= 1) { o.rotation.z = 0; endHold(h); finish(site, { front: h.front }); return false; }
             return true;
         },
@@ -229,8 +273,9 @@ function finish(site, o = {}) {
     emit("stat", { id: "tamperDone", n: 1 });
     if (!SV.found) SV.found = {};
     if (!SV.found[kind]) { SV.found[kind] = true; emit("stat", { id: "tamperFound", n: 1 }); }
-    lulu(wrong ? pick(LINES.wrong[T.wrongKind]) : pick(LINES.done[kind]));
+    lulu(wrong ? pick(LINES.wrong[T.wrongKind]) : T.decoy ? pick(LINES[kind] || [""]) : pick(LINES.done[kind]));
     if (wrong) goneWrong(site, f);
+    if (kind === "alarm") alarmGoes(site, f);
     // who SAW it: a cop → a chase with its charge; a camera (its front side) → her photo → identified
     const w = toWorld(site.lx, site.lz, {});
     const cop = copSaw(w.x, w.z);
@@ -251,7 +296,7 @@ function copSaw(x, z) {
     if (TM.force.cop != null) return TM.force.cop ? { x: x + 15, z: z + 3 } : null;
     try { if (ctx.law && ctx.law.copSees && ctx.law.copSees(x, z, TUNE.copSight)) return { x, z }; } catch (e) { /* no law */ }
     const T = ctx.town, pat = T && T.debug && T.debug.C && T.debug.C.patrol;
-    if (pat && !pat.hit && ctx.traffic.cars.includes(pat)) {
+    if (pat && !pat.hit && ctx.traffic.cars.includes(pat) && !patrolBusy(pat)) {
         const d = Math.hypot(pat.x - x, pat.z - z);
         if (d < TUNE.copSight && (d < 12 || !(T.blocksSight && T.blocksSight(pat.x, pat.z, x, z)))) return { x: pat.x, z: pat.z };
     }
@@ -307,6 +352,9 @@ function goneWrong(site, f) {
     } else if (kind === "lens") {
         sfx("whoosh");
         stagger(site, 0.9, 0.4);
+    } else if (kind === "alarm") {
+        sfx("thud");
+        stagger(site, 0.7, 0.6);
     }
     log("wrong", { kind });
 }
@@ -329,11 +377,125 @@ function stagger(site, sec, dist) {
     } catch (e) { /* not on foot */ }
 }
 
+// ── 🚗 the decoy: the alarm goes off — everyone in range looks THERE for its seconds ──
+function alarmGoes(site, f) {
+    f.works = R.alarmWorks(SV, site.block, dayKey());
+    if (!f.works) f.dud = true;
+    saveSoon();
+    const pc = site.pc, fp = pc && pc.fp;
+    const obj = fp && fp.obj;
+    if (fp) fp.alarmT = 2.5;                       // (foot rocks it on its springs)
+    try { if (obj) emit("town:parkedHit", { impact: 3, key: pc.shape ? "pk_" + pc.shape : pc.key, obj, alarm: true }); } catch (e) { console.error("[tamper] alarm", e); }
+    if (!obj) sfx("honk");
+    log("alarm", { site: site.id, works: f.works });
+}
+/** The owner (in a bathrobe, from the nearest door) + the street's people turning to look. */
+function decoyFx(f, X) {
+    if (X.ownerDone) return;
+    X.ownerDone = true;
+    const c = toWorld(f.lx, f.lz, {});
+    let door = null, bd = 30;
+    for (const h of (CROWD && CROWD.homes) || []) { if (!h.door) continue; const d = Math.hypot(h.door.x - c.x, h.door.z - c.z); if (d < bd) { bd = d; door = h; } }
+    const p = person("npcWoman", { Shirt: "#EC407A", Pants: "#EC407A", Skirt: "#EC407A" });      // (the bathrobe: pink, head to toe)
+    if (p) {
+        const at = door ? { x: door.door.x + (door.nx || 0) * 1.2, z: door.door.z + (door.nz || 0) * 1.2 } : { x: c.x + 4, z: c.z + 3 };
+        p.obj.position.set(at.x, 0, at.z);
+        p.obj.rotation.y = Math.atan2(c.x - at.x, c.z - at.z);
+        X.owner = p; X.ownerT = THINGS.alarm.react.owner;
+        setTimeout(() => { if (X.owner === p) bubble(f.dud ? pick(LINES.again) : pick(LINES.owner), p.obj, 2.8); }, 900);
+    }
+}
+function decoyTick(f, X, dt) {
+    if (X.owner) {
+        X.owner.update(dt, { point: !f.dud, facepalm: !!f.dud });
+        if ((X.ownerT -= dt) <= 0) { X.owner.obj.removeFromParent(); X.owner = null; }
+    }
+    if (f.dud || (X.lookT = (X.lookT || 0) - dt) > 0) return;
+    X.lookT = 0.5;
+    const c = toWorld(f.lx, f.lz, {});
+    let n = 0;
+    // homes' crowd: everyone within its radius turns to look at the car
+    for (const p of (CROWD && CROWD.peds) || []) {
+        if (p.x == null || Math.hypot(p.x - c.x, p.z - c.z) > f.r) continue;
+        p.lookAt = { x: c.x, z: c.z }; p.lookAtT = 1.2; n++;
+        if (n === 1 && !X.said) { X.said = 1; if (p.obj) bubble(pick(LINES.lookThere), p.obj, 2); }
+    }
+    // a dark block's flashlights swing round to the car too
+    for (const [g, Y] of TM.fx) if (g.id === "dark") for (const q of Y.people) {
+        const o = q.obj.position;
+        if (Math.hypot(o.x - c.x, o.z - c.z) <= f.r) { q.yaw0 = Math.atan2(c.x - o.x, c.z - o.z); n++; }
+    }
+    X.lookers = Math.max(X.lookers || 0, n);
+}
+
+// ── 📞 the noise complaint (📱 💬 Messages › 🚓 Precinct: a row on a menu, never a pop-up) ──
+function nextStreet() {
+    const P = toLocal(herPos().x, herPos().z, _l);
+    const mine = blockName(P.x, P.z);
+    let b = null, bd = 1e9;
+    for (const s of TM.sites) { if (!s.street || s.street === mine) continue; const d = Math.hypot(s.lx - P.x, s.lz - P.z); if (d < bd) { bd = d; b = s.street; } }
+    return b || "the next block";
+}
+/** She calls it in. → "go" | "cop" | "deaf" | "busy" | "" (nothing: not here / not now) */
+function callNoise() {
+    if (!live()) return "";
+    const site = `${townId()}:noise`, t = now();
+    const res = R.check(SV, "noise", site, t, dayKey(), TM.flags, hasItem);
+    if (res === "live" || res === "cool") { TM.noiseMsg = LINES.noiseRow.busy; return "busy"; }
+    const out = R.callOutcome(SV, dayKey());
+    saveSoon();
+    const st = nextStreet();
+    if (out === "go") {
+        if (res === "edge") { TM.noiseMsg = LINES.calls.deaf; return "deaf"; }
+        const P = toLocal(herPos().x, herPos().z, _l);
+        const f = R.raise(SV, "noise", site, t, dayKey(), { town: townId(), lx: P.x, lz: P.z });
+        f.street = st;
+        TM.flags.push(f); saveSoon(); share(f);
+        TM.noiseMsg = SV.calls >= THINGS.noise.react.believe ? LINES.calls.doubt : LINES.calls.go(st);
+        // (the patrol car lights up and is off: patrolBlind says it sees nothing till it's back)
+        const T = ctx.town, pat = T && T.debug && T.debug.C && T.debug.C.patrol;
+        if (pat) pat.flash = 1;
+        log("call", { out, street: st });
+        return "go";
+    }
+    if (out === "cop") {
+        TM.noiseMsg = LINES.calls.cop;
+        const T = THINGS.noise, f = R.mkFlag("noise", site, t, t + 1000, { town: townId() }, true);
+        f.street = st; f.seen = true; bill(f);
+        const h = herPos();
+        try {
+            if (onFoot() && ctx.foot.startChase) ctx.foot.startChase({ x: h.x + 22, z: h.z + 8 }, { charges: [T.charge] });
+            else if (ctx.law && ctx.law.startChase) ctx.law.startChase(T.charge, { msg: "🚓 THE PRECINCT CALLED BACK", heat: 1 });
+        } catch (e) { console.error("[tamper] call cop", e); }
+        log("call", { out });
+        return "cop";
+    }
+    TM.noiseMsg = LINES.calls.deaf;
+    log("call", { out });
+    return "deaf";
+}
+function noisePin() {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        ctx.phone.addPin({
+            id: "tamperNoise", order: 66, visible: () => live() && !(ctx.party && ctx.party.active),
+            row: () => ({ icon: "🚓", color: "#1A3A6B", title: LINES.noiseRow.title, sub: LINES.noiseRow.sub(nextStreet()) }),
+            render(el, api) {
+                el.innerHTML = `<button class="btn lp-row" id="tpNoise"><span class="lp-av">📞</span><span class="lp-tx"><b>${esc(LINES.noiseRow.sub(nextStreet()))}</b><small>The non-emergency line</small></span></button>${TM.noiseMsg ? `<p class="lp-note">${esc(TM.noiseMsg)}</p>` : ""}`;
+                const b = el.querySelector("#tpNoise");
+                if (b) b.addEventListener("click", () => { callNoise(); if (api && api.refresh) api.refresh(); });
+            },
+        });
+    } catch (e) { console.warn("[tamper] phone", e); }
+}
+
 // ── the crew (ctx.repairs: the van turns up at b − lead, the thing is fixed at b) ──
 function registerCrews() {
     if (!ctx.repairs || !ctx.repairs.add) return;
     for (const [kind, T] of Object.entries(THINGS)) {
         const C = CREWS[T.crew];
+        if (!C) continue;                    // (a decoy: nothing to fix)
         ctx.repairs.add("tamper_" + kind, {
             dur: T.flag.min * 60, lead: TUNE.lead,
             vehicle: { model: C.vehicle }, models: ["npcMan"],
@@ -345,7 +507,7 @@ function registerCrews() {
 }
 function crew(f) {
     try {
-        if (!ctx.repairs || !ctx.repairs.note || !ctx.enabled("repairs")) return;
+        if (!ctx.repairs || !ctx.repairs.note || !ctx.enabled("repairs") || !THINGS[f.kind].crew) return;
         const s = siteById(f.site);
         ctx.repairs.note({ kind: "tamper_" + f.kind, key: f.site, since: f.a, until: f.b, at: { town: f.town, lx: s ? s.lx : f.lx, lz: s ? s.lz : f.lz, lh: s ? s.yaw : 0 } });
     } catch (e) { console.error("[tamper] crew", e); }
@@ -394,6 +556,31 @@ hook("copSight", (ax, az, bx, bz) => {
     if (f && Math.hypot(ax - bx, az - bz) > THINGS.box.react.copSee) return false;
     return undefined;
 });
+/** A live decoy / call (not a dud) whose radius holds world (x, z). */
+function lookingAway(x, z) {
+    if (!on_() || !TM.flags.length || !inTown()) return null;
+    const L = toLocal(x, z, _l), t = now();
+    for (const f of TM.flags) {
+        if ((f.id !== "decoy" && f.id !== "away") || f.dud || f.town !== townId() || !(f.b > t) || f.a > t) continue;
+        if (Math.hypot(L.x - f.lx, L.z - f.lz) <= f.r) return f;
+    }
+    return null;
+}
+/** The town's patrol car: off to a noise call (the whole time) or looking at a car alarm near it. */
+function patrolBusy(p) {
+    const f = p && lookingAway(p.x, p.z);
+    if (!f) return false;
+    if (f.id === "away") return true;
+    const h = herPos();
+    return Math.hypot(p.x - h.x, p.z - h.z) > THINGS.alarm.react.her;
+}
+hook("patrolBlind", p => patrolBusy(p));
+hook("copSight", (ax, az, bx, bz) => {
+    // a car alarm: every cop near it is looking THERE (unless she's right by him)
+    const f = lookingAway(ax, az);
+    if (f && f.id === "decoy" && Math.hypot(ax - bx, az - bz) > THINGS.alarm.react.her) return false;
+    return undefined;
+});
 hook("copLook", () => {
     if (!TM.flags.length || !inTown()) return 1;
     const p = herPos();
@@ -415,45 +602,97 @@ hook("homesVisit", V => {
     } catch (e) { console.error("[tamper] house", e); }
 });
 
-// the dark block: lamps' pools + halos and the lit windows round every live box go out
+// THE DARK BLOCK — everything that glows in it goes out: the street lamps (pools + halos + their globes), every lit window
+// on every building that fronts it (a cluster counts if any of it is inside — no half-lit facades), the porch lights
+// (homes' crowd), the shops' light on the pavement (storefronts' "shopDark" hook). It goes in a RIPPLE out from the box
+// (TUNE.ripple s) and comes back with a FLICKER (TUNE.flicker s) when the crew's done.
 function restoreDark() {
     const T = TM.T;
     if (T && TM.lampBase && T.pools) { T.pools.instanceMatrix.array.set(TM.lampBase); T.pools.instanceMatrix.needsUpdate = true; }
     if (T && TM.haloBase && T.halos) { T.halos.geometry.attributes.position.array.set(TM.haloBase); T.halos.geometry.attributes.position.needsUpdate = true; }
     for (const m of TM.swapped) if (m.userData.tampOrig) { m.material = m.userData.tampOrig; m.userData.tampOrig = null; }
     TM.swapped = [];
+    const PB = TM.porchBase;
+    if (PB && PB.obj && PB.off) { PB.obj.geometry.attributes.position.array.set(PB.arr); PB.obj.geometry.attributes.position.needsUpdate = true; PB.off = 0; }
+    if (TM.darkW.length) { TM.darkW = []; relightShops(); }
 }
+function relightShops() { try { if (ctx.storefronts && ctx.storefronts.relight) ctx.storefronts.relight(); } catch (e) { /* no shops */ } }
+/** World (x, z) inside the dark as it stands now (the ripple so far)? */
+function inDarkW(x, z) { for (const d of TM.darkW) if (Math.hypot(x - d.x, z - d.z) <= d.reach) return true; return false; }
+hook("shopDark", fa => !!(fa && TM.darkW.length && inDarkW(fa.x, fa.z)));
 const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+/** The dark flags now, each with how far its ripple has got (0…1) — + the ones flickering back on. */
+function darkNow() {
+    const t = now(), town = townId(), out = [];
+    for (const f of TM.flags) {
+        if (f.id !== "dark" || f.town !== town || !(f.b > t) || f.a > t) continue;
+        let r0 = TM.rip.get(f);
+        if (r0 == null) {
+            // (seen fresh: the ripple + the pop; a flag that's long been on — a friend's, a reload — is simply dark)
+            r0 = t - f.a > 4000 ? -99 : TM.t;
+            TM.rip.set(f, r0);
+            if (r0 > -99) popAt(f);
+        }
+        const p = TM.force.rip != null ? TM.force.rip : Math.min(1, (TM.t - r0) / TUNE.ripple);
+        out.push({ f, p });
+    }
+    for (let i = TM.flick.length - 1; i >= 0; i--) {
+        const k = TM.flick[i], e = TM.t - k.t0;
+        if (e > TUNE.flicker || k.f.town !== town) { TM.flick.splice(i, 1); continue; }
+        // (off · on · off · on · off · ON: the lamps stutter back)
+        if (e < 0.12 || (e > 0.22 && e < 0.3) || (e > 0.42 && e < 0.62)) out.push({ f: k.f, p: 1 });
+    }
+    return out;
+}
+function popAt(f) {
+    const s = siteById(f.site);
+    sfx("pop"); sfx("crunch", 0.05); rumble(0.25, 0.3, 90);
+    if (s && TM.T) { const sp = FX.sparks(s.lx, 1.4, s.lz); TM.T.root.add(sp.obj); TM.sparks.push(sp); }
+    log("pop", { site: f.site });
+}
 function applyDark() {
     const T = TM.T;
     if (!T) return;
-    const t = now(), darks = TM.flags.filter(f => f.id === "dark" && f.town === townId() && f.b > t && f.a <= t);
-    const key = darks.map(f => f.site).join("|");
+    const D = darkNow();
+    const key = D.map(d => `${d.f.site}@${d.p.toFixed(2)}`).join("|");
     if (key === TM.darkKey) return;
     TM.darkKey = key;
     restoreDark();
-    if (!darks.length) { log("light"); return; }
+    if (!D.length) { log("light"); return; }
     if (T.pools && !TM.lampBase) TM.lampBase = T.pools.instanceMatrix.array.slice();
     if (T.halos && !TM.haloBase) TM.haloBase = T.halos.geometry.attributes.position.array.slice();
     if (!TM.darkMat) TM.darkMat = new THREE.MeshStandardMaterial({ vertexColors: true, color: "#2c3440", roughness: 0.35, metalness: 0.1 });
-    const inDark = (x, z, pad = 0) => darks.some(f => Math.hypot(x - f.lx, z - f.lz) < f.r + pad);
+    // how far out from each box it's dark right now (local + world)
+    const reach = d => Math.min(d.f.r, d.p * (d.f.r + 14));
+    const inL = (x, z) => D.some(d => Math.hypot(x - d.f.lx, z - d.f.lz) <= reach(d));
+    TM.darkW = D.map(d => { const w = toWorld(d.f.lx, d.f.lz, {}); return { x: w.x, z: w.z, reach: reach(d) }; });
     let off = 0;
     (T.lamps || []).forEach((l, k) => {
-        if (!inDark(l.x, l.z)) return;
+        if (!inL(l.x, l.z)) return;
         off++;
         if (T.pools) T.pools.setMatrixAt(k, _zero);
         if (T.halos) T.halos.geometry.attributes.position.array[k * 3 + 1] = -200;
     });
     if (T.pools) T.pools.instanceMatrix.needsUpdate = true;
     if (T.halos) T.halos.geometry.attributes.position.needsUpdate = true;
+    // every lit window / lamp globe of a cluster any of which is in the dark (its nearest point to the box)
     for (const m of T.clusters || []) {
         const lk = m.userData.townLook, c = m.userData.cell;
         if ((lk !== "lit" && lk !== "glow") || !c) continue;
-        if (!darks.some(f => { const nx = Math.max(c.x0, Math.min(c.x1, f.lx)), nz = Math.max(c.z0, Math.min(c.z1, f.lz)); return Math.hypot(nx - f.lx, nz - f.lz) < f.r * 0.55; })) continue;
+        if (!D.some(d => { const nx = Math.max(c.x0, Math.min(c.x1, d.f.lx)), nz = Math.max(c.z0, Math.min(c.z1, d.f.lz)); return Math.hypot(nx - d.f.lx, nz - d.f.lz) <= reach(d); })) continue;
         m.userData.tampOrig = m.material; m.material = TM.darkMat; TM.swapped.push(m);
     }
+    // the porch lights (homes' crowd: one Points, world space)
+    const pl = CROWD && CROWD.lights;
+    if (pl && pl.geometry) {
+        if (!TM.porchBase || TM.porchBase.obj !== pl) TM.porchBase = { obj: pl, arr: pl.geometry.attributes.position.array.slice(), off: 0 };
+        const A = pl.geometry.attributes.position.array;
+        for (let i = 0; i < A.length; i += 3) if (inDarkW(A[i], A[i + 2])) { A[i + 1] = -200; TM.porchBase.off++; }
+        if (TM.porchBase.off) pl.geometry.attributes.position.needsUpdate = true;
+    }
+    relightShops();
     TM.lampsOff = off;
-    log("dark", { lamps: off, windows: TM.swapped.length });
+    log("dark", { lamps: off, windows: TM.swapped.length, porches: TM.porchBase ? TM.porchBase.off : 0, p: +Math.min(...D.map(d => d.p)).toFixed(2) });
 }
 
 // ── each flag's look (built near her, dropped when it ends) ─────────────
@@ -465,7 +704,7 @@ function fxOf(f) {
     X = { site: s, group: new THREE.Group(), people: [], pools: [], cars: [], t: 0, said: 0, pass: null, passT: 0, letT: 0 };
     TM.T.root.add(X.group);
     if (s.kind === "box" || s.kind === "cabinet") X.group.add(FX.openDoor(s));
-    if (f.id === "dark") { X.shade = FX.shade(f.r); X.shade.position.x = f.lx; X.shade.position.z = f.lz; X.group.add(X.shade); }
+    if (f.id === "dark") { X.shade = FX.shade(f.r); X.shade.position.x = f.lx; X.shade.position.z = f.lz; X.group.add(X.shade); X.candles = candles(f); }
     if (f.id === "flood") {
         X.frozen = TM.force.season ? TM.force.season === "winter" : R.season(new Date().getMonth()) === "winter";
         X.flood = FX.flood(s, X.frozen); X.group.add(X.flood);
@@ -483,6 +722,9 @@ function dropFx(f) {
     for (const p of X.people) { if (p.torch) p.torch.removeFromParent(); p.obj.removeFromParent(); }
     for (const pl of X.pools) pl.removeFromParent();
     if (X.smear) FX.dropGroup(X.smear);
+    if (X.candles) { X.candles.removeFromParent(); X.candles.geometry.dispose(); X.candles.material.dispose(); }
+    if (X.keeper) X.keeper.obj.removeFromParent();
+    if (X.owner) X.owner.obj.removeFromParent();
     if (X.flood) FX.dropGroup(X.flood);
     X.group.removeFromParent();
     X.group.traverse(o => { if (o.isMesh && o.userData.own) o.geometry.dispose(); });
@@ -490,6 +732,38 @@ function dropFx(f) {
 }
 function person(key, colors) { const k = models[key] ? key : models.npcMan ? "npcMan" : null; if (!k) return null; const p = spawnPerson(k, { colors }); ctx.scene.add(p.obj); return p; }
 
+/** A neighbour or two found a candle: a warm flickering window inside the dark block (world space, one Points). */
+function candles(f) {
+    const H = (CROWD && CROWD.homes) || [], c = toWorld(f.lx, f.lz, {});
+    const near = H.filter(h => h.door && Math.hypot(h.door.x - c.x, h.door.z - c.z) < f.r * 0.8)
+        .sort((a, b) => Math.hypot(a.door.x - c.x, a.door.z - c.z) - Math.hypot(b.door.x - c.x, b.door.z - c.z)).slice(1, 1 + TUNE.candles);
+    if (!near.length) return null;
+    const pos = [];
+    for (const h of near) { const nx = h.nx || 0, nz = h.nz || 0; pos.push(h.door.x - nz * 1.7 + nx * 0.18, 1.75, h.door.z + nx * 1.7 + nz * 0.18); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ map: FX.shared().glow, size: 1.3, color: "#ffb347", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+    const P = new THREE.Points(g, m); P.name = "tamperCandles"; P.frustumCulled = false;
+    ctx.scene.add(P);
+    return P;
+}
+/** By day the dark block is quiet — but the shop on it goes dead: its keeper steps out and looks up at the pole. */
+function keeper(f, X) {
+    if (X.keeperDone) return;
+    X.keeperDone = true;
+    const c = toWorld(f.lx, f.lz, {}), s = X.site, pole = toWorld(s.lx, s.lz, {});
+    let at = null, bd = f.r;
+    try { for (const fr of (ctx.storefronts && ctx.storefronts.fronts ? ctx.storefronts.fronts() : [])) { if (!fr.door || fr.landmark || !fr.facade) continue; const d = Math.hypot(fr.door.x - c.x, fr.door.z - c.z); if (d < bd) { bd = d; at = fr.door; } } } catch (e) { /* no shops */ }
+    if (!at) for (const h of (CROWD && CROWD.homes) || []) { if (!h.door) continue; const d = Math.hypot(h.door.x - c.x, h.door.z - c.z); if (d < bd) { bd = d; at = { x: h.door.x + (h.nx || 0) * 1.5, z: h.door.z + (h.nz || 0) * 1.5 }; } }
+    if (!at) at = toWorld(s.lx + s.nx * 3 + 2, s.lz + s.nz * 3, {});
+    const p = person("npcMan", { Shirt: "#ECEFF1", Pants: "#455A64" });       // (a white apron)
+    if (!p) return;
+    const dx = pole.x - at.x, dz = pole.z - at.z, d = Math.hypot(dx, dz) || 1, k = Math.min(2.2, d * 0.4);
+    p.obj.position.set(at.x + dx / d * k, 0, at.z + dz / d * k);
+    p.obj.rotation.y = Math.atan2(dx, dz);
+    X.keeper = p; X.keeperT = TUNE.keeper;
+    setTimeout(() => { if (X.keeper === p) bubble(pick(LINES.keeper), p.obj, 3); }, 700);
+    log("keeper", {});
+}
 /** Neighbours out on their porches with flashlights (night, the first minute): the doors nearest the box. */
 function neighbours(f, X) {
     if (X.nbDone) return;
@@ -514,7 +788,7 @@ function neighbours(f, X) {
         if (arm) p.torch = FX.torch(arm);
         const pl = FX.pool(); ctx.scene.add(pl); X.pools.push(pl); p.pool = pl;
         X.people.push(p);
-        setTimeout(() => { if (X.people.includes(p)) bubble(LINES.neighbours[(i + Math.floor(f.a / 1000)) % LINES.neighbours.length], p.obj, 2.8); }, 500 + i * 1300);
+        setTimeout(() => { if (X.people.includes(p)) bubble(i === 0 && !X.ohh ? (X.ohh = 1, pick(LINES.ohh)) : LINES.neighbours[(i + Math.floor(f.a / 1000)) % LINES.neighbours.length], p.obj, 2.4); }, 650 + i * 1500);
     });
     log("neighbours", { n: X.people.length });
 }
@@ -550,7 +824,7 @@ function jamCars(f, X) {
 
 // ── the frame: flags end, the look follows them, the cars obey them ─────
 function tickFlags(t) {
-    R.expire(TM.flags, t, f => { dropFx(f); log("end", { kind: f.kind, site: f.site }); });
+    R.expire(TM.flags, t, f => { dropFx(f); if (f.id === "dark" && TM.rip.has(f)) { TM.rip.delete(f); TM.flick.push({ f, t0: TM.t }); } log("end", { kind: f.kind, site: f.site }); });
     applyDark();
 }
 const _cl = {};
@@ -569,19 +843,24 @@ function frame(dt) {
         const hp = herPos();
         for (let i = TM.orphans.length - 1; i >= 0; i--) { const c = TM.orphans[i]; if (!ctx.traffic.cars.includes(c)) { TM.orphans.splice(i, 1); continue; } if (Math.hypot(c.x - hp.x, c.z - hp.z) > 70) { ctx.traffic.remove(c); TM.orphans.splice(i, 1); } }
     }
+    // the ripple out / the flicker back: every frame while it's moving
+    if (TM.flick.length || TM.force.rip != null) applyDark();
+    else for (const r0 of TM.rip.values()) if (TM.t - r0 < TUNE.ripple + 0.05) { applyDark(); break; }
     const t = now(), nt = night(), hp = herPos();
-    // the beacons: amber blinking (a caution crossing) · ALL RED, steady, at a jammed one (stuck = it never changes)
+    // the signal heads: amber blinking (a caution crossing) · STUCK: all four faces red, a slow blink
     if (TM.beacon) {
         let ch = false;
         for (const s of TM.sites) {
             if (s.kind !== "cabinet") continue;
-            const jam = R.flagAt(TM.flags, "jam", townId(), s.node.x, s.node.z, t);
-            const lit = jam ? true : (TM.t % 1.2) < 0.7;
-            const col = !lit ? 0x3a2a10 : jam ? 0xff2a1a : 0xffb300;
-            if (s.col !== col) {
-                s.col = col; TM.beacon.setColorAt(s.bi, _c.setHex(col)); ch = true;
-                if (TM.halo) { const a = TM.halo.geometry.attributes.color, k = lit ? 0.35 + 0.65 * Math.min(1, nt + 0.3) : 0; a.setXYZ(s.bi, _c.r * k, _c.g * k, _c.b * k); a.needsUpdate = true; }
-            }
+            const jam = !!R.flagAt(TM.flags, "jam", townId(), s.node.x, s.node.z, t);
+            const lit = jam ? (TM.t % 1.8) < 1.35 : (TM.t % 1.2) < 0.7;
+            const st = (jam ? "r" : "a") + (lit ? 1 : 0);
+            s.jam = jam;
+            if (s.st === st) continue;
+            s.st = st; ch = true;
+            const on = jam ? 0 : 1;
+            for (let fi = 0; fi < 4; fi++) for (let li = 0; li < 3; li++) TM.beacon.setColorAt(s.bi * 12 + fi * 3 + li, _c.setHex(lit && li === on ? LIT[li] : DIM[li]));
+            if (TM.halo) { const a = TM.halo.geometry.attributes.color, k = lit ? 0.35 + 0.65 * Math.min(1, nt + 0.3) : 0; _c.setHex(LIT[on]); a.setXYZ(s.bi, _c.r * k, _c.g * k, _c.b * k); a.needsUpdate = true; }
         }
         if (ch) TM.beacon.instanceColor.needsUpdate = true;
     }
@@ -598,6 +877,9 @@ function frame(dt) {
         X.t += dt;
         if (f.id === "dark") {
             if (X.shade) X.shade.material.opacity = 0.62 * nt;
+            if (X.candles) X.candles.material.opacity = (TM.rip.get(f) == null || TM.t - TM.rip.get(f) > TUNE.ripple + 0.8 ? 1 : 0) * Math.min(1, nt * 1.4) * (0.72 + 0.28 * Math.sin(TM.t * 9 + Math.sin(TM.t * 23)));
+            if (nt < 0.35 && t - f.a < TUNE.keeper * 1000) keeper(f, X);
+            if (X.keeper) { X.keeper.update(dt, { point: true }); if ((X.keeperT -= dt) <= 0) { X.keeper.obj.removeFromParent(); X.keeper = null; } }
             neighbours(f, X);
             const nbLive = t - f.a < THINGS.box.react.nbSec * 1000;
             if (!nbLive && X.people.length) { for (const p of X.people) { if (p.torch) p.torch.removeFromParent(); p.obj.removeFromParent(); } for (const pl of X.pools) pl.removeFromParent(); X.people = []; X.pools = []; }
@@ -625,6 +907,9 @@ function frame(dt) {
             }
             if (X.people.length && (X.said += dt) > 7) { X.said = 0; bubble(pick(X.frozen ? LINES.ice : LINES.kids), pick(X.people).obj, 2.2); }
             if (f.seen && !f.billed && t >= f.b - TUNE.lead * 1000) bill(f);
+        } else if (f.id === "decoy") {
+            decoyFx(f, X);
+            decoyTick(f, X, dt);
         } else if (f.id === "jam") {
             if (dHer < 150) jamCars(f, X);
             if (f.beep && dHer < 40 && Math.floor(X.t / 2) !== X.beepN) { X.beepN = Math.floor(X.t / 2); sfx("beep"); }
@@ -633,7 +918,6 @@ function frame(dt) {
     }
     clampCars(dt, t);
 }
-const _c = new THREE.Color();
 /** The water and the jam: every car in them (town drivers, cops, the highway's strays) and her own car obey them. */
 function clampCars(dt, t) {
     const town = townId();
@@ -671,6 +955,21 @@ function clampCars(dt, t) {
             X.held.push(c);
             const v = Math.max(0, (d - (n.r + 4)) * 0.6);
             if (c.speed > v) c.speed = v;
+        }
+    }
+    // the first car of each queue honks once (it's been red FOREVER)
+    for (const f of jams) {
+        const X = TM.fx.get(f);
+        if (!X || !X.held.length) continue;
+        if (!X.honked) X.honked = new Set();
+        const n = X.site.node;
+        for (const c of X.held) {
+            if (X.honked.has(c) || X.honked.size >= 4 || c.speed > 0.5) continue;
+            const L = toLocal(c.x, c.z, _cl);
+            if (Math.hypot(L.x - n.x, L.z - n.z) > n.r + 9) continue;
+            X.honked.add(c); X.honks = (X.honks || 0) + 1;
+            sfx("honk", X.honked.size * 0.15);
+            if (c.obj) bubble(pick(LINES.honk), c.obj, 1.6);
         }
     }
     // one let through every letGo s (the nearest to the line)
@@ -713,6 +1012,7 @@ on("boot", () => {
     try { if (ctx.law && ctx.law.addCharge) for (const c of CHARGES) ctx.law.addCharge(c); } catch (e) { /* no law */ }
     registerCrews();
     try { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(SPOT); } catch (e) { console.error("[tamper] spot", e); }
+    noisePin();
 });
 
 ctx.tamper = {
@@ -731,6 +1031,10 @@ ctx.tamper = {
         return finish(s, opts);
     },
     on(v = true) { SWITCH.on = !!v; },
-    debug: { TM, SV, R, SWITCH, begin, endSite, applyDark, buildTown, findNear, clampCars, bill, SPOT,
+    /** 📞 the noise complaint (the 📱 row does this). → "go" | "cop" | "deaf" | "busy" | "" */
+    call: () => callNoise(),
+    /** (tests) every flag over now. */
+    endAll: () => { for (const f of [...TM.flags]) endSite(f.site); },
+    debug: { TM, SV, R, SWITCH, begin, endSite, applyDark, buildTown, findNear, clampCars, bill, SPOT, bumperNear, patrolBusy, lookingAway,
         reset() { Object.assign(SV, R.blank()); SV.gossip = false; for (const f of TM.flags) dropFx(f); TM.flags.length = 0; applyDark(); TM.log.length = 0; saveSoon(); } },
 };
