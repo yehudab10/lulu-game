@@ -1148,7 +1148,8 @@ ctx.town = {
     /** The metre of town `id`'s own next exit at or past `from` (default: where she is) — planning the route on to it if
      *  it isn't yet (the same metres the run would plan: a pure function of the road). → s | null. */
     exitOf(id, from = null) {
-        if (!TOWNS[id] || !ctx.world || !ctx.world.highway) return null;
+        // (a town with no exit on this highway — abroad, ci/jerusalem — has none to plan toward: never plan the route on for it)
+        if (!TOWNS[id] || !ROUTE.stops.some(st => st.town.id === id) || !ctx.world || !ctx.world.highway) return null;
         const s0 = from != null ? from : (ctx.car ? hwS() : 0);
         if (X.exits.length && s0 < X.exits[0].s) planBack(s0 - 60);
         for (let n = 0; n < 4; n++) {
