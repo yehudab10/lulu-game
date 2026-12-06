@@ -247,8 +247,8 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 8. No secrets in commits. Don't put AI model names in commit messages or code.
    Don't open pull requests unless the owner asks.
 9. When you add a feature: register it in `3d/js/features/index.js`, add a row
-   to `3d/ARCHITECTURE.md` (+ party parity row), add it to the feature list in
-   `CLAUDE.md`, and add `scripts/tests3d/<id>.js`.
+   to `3d/ARCHITECTURE.md` (+ party parity row), add / update its ONE entry in
+   `3d/FEATURES.md` (the feature index — not `CLAUDE.md`, which every agent loads: keep it short), and add `scripts/tests3d/<id>.js`.
 10. **Interface text follows `3d/docs/words.md`** (one page): short whole sentences, everyday words, buttons
     that start with a verb, one emoji at most, no `X › Y › ➕` chains. Characters' lines, signs and jokes are the
     game's voice. Leave them alone.
