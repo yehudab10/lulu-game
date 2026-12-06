@@ -34,7 +34,7 @@ Every row is one rule, asked of the gate; "test" = the `abroad.js` part (`ABROAD
 | **world › the home start** (`world/depart.js`) | skipped abroad; `abroad`'s runStart starts her where she sleeps (a destination's start, else Ben Gurion's hall) | reload |
 | **onegame.home()** | abroad = where she sleeps there, never Midwood (wrapped from abroad's side) | reload |
 | **law at JFK** | passport control reads the file (warrants · wanted · a chase · unpaid camera notices) → settle (the precinct's 50 + 40 a charge + the notices) or turned back through the exit lane | wanted |
-| **law abroad** | ONE rule: arrested → the next flight home, the return forfeited (no second court) | (unit: `deport()`) |
+| **law abroad** | ONE rule: arrested → the next flight home, the return forfeited (no second court) | deport |
 | **a day abroad** | `ctx.region.ilTime()` = New York + 7 h with Shabbos by Israel's time (for stage 2) | gate |
 | **never stranded** | round trips; missed = rebook (fee; business + the way home free) or standby (free, a seat if she waits); 0 coins still gets home | missed · broke |
 | **money** | coins everywhere; nothing in the trip pays out | trip |
@@ -57,4 +57,15 @@ Every row is one rule, asked of the gate; "test" = the `abroad.js` part (`ABROAD
   JFK passport control next time. None needs a rule.
 
 ## Left
-- (filled in as batches land)
+- **The switch** (`data.js` › `SWITCH.on`) stays OFF until Jerusalem (`ci/jerusalem`) is on main: Ben Gurion's kerb then
+  lists it by itself (`index.js` registers `ctx.jerusalem.go` as a destination on boot) — flip SWITCH, add the What's New
+  note, run `abroad` + `jerusalem`. The 📱 row offers 🚐 the sherut back to Ben Gurion from anywhere abroad.
+- **The Mazel Trails coach** (`features/coach`, on main) runs Brooklyn ⇄ Lakewood; Israel's coach / sherut between cities is
+  stage 2+ (a destination's own `go()`).
+- **The ER abroad** (needs a rule, stage 2): hearts running out in a city abroad would ask `ctx.civic.claim("er")` for an
+  American hospital. Jerusalem needs its own hospital place, or route `er:admit` abroad to `ctx.abroad.startAbroad()`.
+- **A bed abroad**: `startAbroad()` = the destination's `start()` (Jerusalem: Yaffo St) else Ben Gurion's hall; the cousin's
+  couch (ISRAEL.md › A day abroad) is the destination's to add.
+- The terminal hall test (`airport-terminal`) has a pre-existing ✋ overlap at "the family with ten kids" (perks' duty-free cart
+  is nearer) — not this branch's (abroad builds nothing in the hall with the switch off).
+- Hotel favours (valet, concierge cab) are American; if the hotel ever offers one by phone, ask `ctx.region.allows("valet")`.

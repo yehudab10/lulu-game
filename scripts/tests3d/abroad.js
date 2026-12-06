@@ -10,7 +10,9 @@
 //   WANTED    passport control reads law's file: settle the fines, or turned back (the flight is no escape)
 //   BROKE     0 coins abroad still gets home (the return is paid; the desk's standby is free)
 //   RELOAD    a reload abroad starts abroad; her cars never move; Dina's mode gets nothing; no coins ever come out
-// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,reload to run parts.
+//   DEPORT    caught abroad → the next flight home, the return forfeited (no second court)
+//   KERB      the kerb → a city (addDestination: the card lifts when it's there) · 📱 the sherut back to the airport
+// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,kerb,deport,reload to run parts.
 const W = require("../lib/qawatch.js");
 
 const PART = (process.env.ABROAD_PART || "").split(",").filter(Boolean);
@@ -146,7 +148,7 @@ async function body(t) {
     t.check(`trip: paid ${c0 - await coins()} once, a round trip`, (c0 - await coins()) === price && await g(`ctx.abroad.ticket.leg === "out"`));
     t.check("trip: 📦 a courier favour asked (the only luggage)", await g(`!!${D}.S.box && !${D}.S.box.declared`));
     t.check("trip: the ✋ shows the status line", /^TKA \d+ (boards in|boarding now).* · Gate 18 · /.test(await g(`ctx.abroad.statusLine()`)), await g(`ctx.abroad.statusLine()`));
-    t.check("trip: …the same line in 📱", await g(`(() => { const p = ctx.phone && ctx.phone.pins ? ctx.phone.pins().find(x => x.id === "abroad") : null; return !p || p.row().sub === ctx.abroad.statusLine(); })()`));
+    t.check("trip: …the same line in 📱", await g(`ctx.phone.pins().includes("abroad") && ${D}.pinRow().sub === ctx.abroad.statusLine()`));
     // ── the check-in line ──
     await use("tka");
     await t.frames(10);
@@ -309,6 +311,43 @@ async function body(t) {
     await g(`${D}.reset()`);
   });
 
+  // ════ the kerb → a city (stage 2's addDestination) · the sherut back from 📱 ════
+  await step("kerb", async () => {
+    await g(`(${D}.reset(), ${D}.passport(), true)`);
+    const k = await g(`ctx.abroad.onSale("out")[0].k`);
+    await g(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("boarded"), true)`);
+    await g(`ctx.abroad.landed({ dir: "out", slept: true })`);
+    if (!await inRoom("benGurion", "kerb: Ben Gurion")) return;
+    await g(`(ctx.abroad.addDestination({ id: "testville", name: "Testville", emoji: "🏙️", line: "a test city", go: () => new Promise(r => setTimeout(() => { window.__went = (window.__went || 0) + 1; L3.setState("playing"); if (ctx.foot && ctx.foot.start) ctx.foot.start("parked", { noIntro: true }); r(true); }, 300)), start: () => true }), ${R}.data.stamped = true, true)`);
+    await use("bgKerb", "kerb: the sherut");
+    await talk(`window.__went === 1 && !document.getElementById("abroadCard").classList.contains("on")`, "kerb: → the city (the card lifts when it's there)", /Testville/, 60);
+    t.check("kerb: she's in the city (saved: where she is)", await g(`ctx.abroad.at === "testville" && ctx.region.abroad`));
+    t.check("kerb: 📱 offers the sherut back", await g(`ctx.phone.pins().includes("abroad")`));
+    await g(`${D}.sherut()`);
+    t.check("kerb: the sherut → Ben Gurion's hall", await inRoom("benGurion", "kerb: back at Ben Gurion") && await g(`ctx.abroad.at === "benGurion"`));
+    await g(`${D}.reset()`);
+    await g(`(${R}.leave(), true)`);
+    await t.until(`__lulu3d.state !== "interior"`, "kerb: out", 20000);
+    await g(`(ctx.abroad.debug.dropDest && ctx.abroad.debug.dropDest("testville"), true)`);
+  });
+
+  // ════ trouble abroad = ONE rule: caught → the next flight home, the return forfeited ════
+  await step("deport", async () => {
+    await g(`(${D}.reset(), ${D}.passport(), true)`);
+    await setCoins(9000);
+    const k = await g(`ctx.abroad.onSale("out")[0].k`);
+    await g(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("boarded"), true)`);
+    await g(`ctx.abroad.landed({ dir: "out", slept: true })`);
+    if (!await inRoom("benGurion", "deport: Ben Gurion")) return;
+    const c0 = await coins();
+    await t.L(`import("./js/core/ctx.js").then(m => (m.emit("law:arrest", { why: "test" }), true))`);
+    await talk(`__lulu3d.state === "interior" && window.__interiors.room.def.id === "tkaCabin"`, "deport: on the next flight home", null, 40);
+    t.check("deport: the return forfeited, no court, no coins taken", await g(`!!ctx.abroad.ticket && ctx.abroad.ticket.forfeit && ctx.abroad.status().dir === "back"`) && (await coins()) === c0);
+    await g(`${D}.reset()`);
+    await g(`(${R}.leave(), true)`);
+    await t.until(`__lulu3d.state !== "interior"`, "deport: out", 20000);
+  });
+
   // ════ reload abroad starts abroad · Dina gets nothing ════
   await step("reload", async () => {
     await g(`(${D}.reset(), ${D}.passport(), true)`);
@@ -334,6 +373,6 @@ async function body(t) {
     await t.frames(5);
     await g(`L3.startRun({ mode: "dina" })`);
     await t.frames(30);
-    t.check("dina: no TKA anywhere (the 📱 row, the counter)", await g(`!${D}.J || true`) && !(await g(`(() => { try { return !!(ctx.phone && ctx.phone.pins && ctx.phone.pins().some(p => p.id === "abroad" && p.visible())); } catch (e) { return false; } })()`)));
+    t.check("dina: no TKA anywhere (the 📱 row, the counter)", !(await g(`ctx.phone.pins().includes("abroad")`)) && await g(`!ctx.region.abroad && !ctx.abroad.ticket`));
   });
 }

@@ -88,6 +88,12 @@ export function transit(next, line, sub = "", hold = 1.2) {
     TR.next = next; TR.t = 0; TR.hold = ctx.TEST ? Math.min(hold, 0.4) : hold;
     if (ctx.state !== "abroadTransit") setState("abroadTransit");
 }
+/** Run a destination's go() / start() (sync or a promise) from behind the card; the card lifts when it's done.
+ *  → a promise of true, or false when it said no / threw (the caller falls back). */
+export async function arrive(fn) {
+    try { const ok = await fn(); if (ok === false) { return false; } cardHide(); return true; }
+    catch (e) { console.error("[abroad] destination", e); return false; }
+}
 /** Enter interior `id` from the card (warm first) and lift the card when it's built. */
 export async function enterRoom(id, opts) {
     const I = ctx.interiors[id];

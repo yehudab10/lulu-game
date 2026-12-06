@@ -16,7 +16,7 @@ import { L, SIGNS, LINES, SKED, COURIER } from "./data.js";
 import * as CO from "./courier.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
-import { kit, transit, enterRoom } from "./kit.js";
+import { kit, transit, enterRoom, arrive } from "./kit.js";
 import { Line } from "./line.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -158,7 +158,7 @@ async function kerb(rt) {
     if (rt.disposed || i < 0 || i >= D.length) return;
     await rt.say(L.bgKerb.who, fill(L.bgKerbGo, { name: D[i].name }), o);
     note("kerb", { to: D[i].id });
-    rt.opts.exit = () => transit(() => { S.at = D[i].id; try { if (D[i].go() === false) throw new Error("no go"); } catch (e) { console.error("[abroad] destination", e); ctx.abroad.startAbroad(); } }, `🚐 → ${D[i].name}`, "the sherut");
+    rt.opts.exit = () => transit(() => { S.at = D[i].id; arrive(() => D[i].go()).then(ok => { if (!ok) { S.at = "benGurion"; ctx.abroad.startAbroad(); } }); }, `🚐 → ${D[i].name}`, "the sherut");
     rt.leave();
 }
 async function desk(rt) {

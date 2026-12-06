@@ -19,6 +19,7 @@
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { current } from "../interiors/engine.js";
 import { saveSoon } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { SWITCH, L, JETLAG, CLASSES } from "./data.js";
@@ -28,7 +29,7 @@ import "./passport.js";
 import { JFK, J, statusLine, tripOn } from "./jfk.js";
 import { CB } from "./cabin.js";
 import { BG } from "./bengurion.js";
-import { transit, enterRoom, cardHide } from "./kit.js";
+import { transit, enterRoom, cardHide, cardShow, arrive } from "./kit.js";
 import { PHOTOS } from "./passport.js";
 import * as CO from "./courier.js";
 
@@ -62,7 +63,11 @@ function landed(info = {}) {
 /** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall. */
 function startAbroad() {
     const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
-    if (d) { try { if (d.start() !== false) return true; } catch (e) { console.error("[abroad] start", e); } }
+    if (d) { cardShow(`🇮🇱 ${d.name}`, region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(); }); return true; }
+    return hall();
+}
+/** Ben Gurion's hall (where a run abroad starts when there's nowhere else). */
+function hall() {
     S.at = "benGurion";
     BG.arriving = false;
     transit(() => enterRoom("benGurion", { exit: () => { } }), "🇮🇱 Israel", "Ben Gurion · " + region.ilTime().label, 0.6);
@@ -111,6 +116,7 @@ function pinHtml() {
             h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString()} 💰</small></span></button>`;
         }
     }
+    if (region.abroad && !inBG()) h += `<button class="btn lp-row ab-sherut"><span class="lp-av">🚐</span><span class="lp-tx"><b>Sherut to Ben Gurion</b><small>${esc(statusLine())}</small></span></button>`;
     if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString()} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
     if (V.msg) h += `<p class="lp-note">${esc(V.msg)}</p>`;
     h += `<p class="lp-fine">A departure every 20 minutes. Check-in closes ${TK.mmss(240)} before, the gate 1:00 before. Miss it and it's gone.</p>`;
@@ -118,17 +124,30 @@ function pinHtml() {
     return h;
 }
 const V = { confirm: null, msg: "" };
+const inBG = () => { const r = current(); return !!(r && r.def && r.def.id === "benGurion") || ctx.state === "abroadTransit"; };
+/** Back to the airport from wherever she is abroad (a destination's streets): the sherut, behind the card. */
+function sherut() {
+    if (!region.abroad || inBG()) return false;
+    try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
+    S.at = "benGurion"; BG.arriving = false; saveSoon();
+    note("sherut", {});
+    transit(() => enterRoom("benGurion", { exit: () => { } }), "🚐 → Ben Gurion", "the sherut · Kol Chai, 24/7");
+    return true;
+}
+const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: "TKA · Tel Aviv", sub: statusLine() });
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active),
-            row: () => ({ icon: "✈️", color: "#1A237E", title: "TKA · Tel Aviv", sub: statusLine() }),
+            row: PIN_ROW,
             render(el, api) {
                 el.innerHTML = pinHtml();
                 el.querySelectorAll(".ab-buy").forEach(b => b.addEventListener("click", () => {
                     const k = +b.dataset.k, cls = b.dataset.c, f = TK.flight(k, "out");
                     V.confirm = { k, cls: CLASSES[cls].name, c: cls, no: f.no, price: TK.fare(f, cls) }; V.msg = ""; api.refresh();
                 }));
+                const sh = el.querySelector(".ab-sherut");
+                if (sh) sh.addEventListener("click", () => sherut());
                 const y = el.querySelector(".ab-yes");
                 if (y) y.addEventListener("click", () => {
                     const c = V.confirm; V.confirm = null;
@@ -150,6 +169,14 @@ on("boot", () => {
     og.home.__abroad = true;
 });
 
+// ── stage 2's cities: Jerusalem (features/jerusalem) is reached from the kerb when it's in the game ──
+on("boot", () => {
+    const Jm = ctx.jerusalem;
+    if (!Jm || typeof Jm.go !== "function") return;
+    ctx.abroad.addDestination({ id: "jerusalem", name: "Jerusalem", emoji: "🏙️", line: "the sherut · Yaffo St",
+        go: () => Jm.go(), start: () => Jm.go() });
+});
+
 // ── jet lag: a little slower on foot while it's on (features/perks' boost `jetlag`) ──
 on("boot", () => { try { if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.slow) ctx.foot.bounds.slow.push(() => (ctx.perks && ctx.perks.has && ctx.perks.has("jetlag") ? JETLAG.mul : 1)); } catch (e) { /* */ } });
 
@@ -169,7 +196,7 @@ ctx.abroad = {
     addDestination(d) { if (d && d.id && typeof d.go === "function") { const i = DEST.findIndex(x => x.id === d.id); if (i >= 0) DEST.splice(i, 1); DEST.push(d); } },
     destinations: () => DEST.slice(),
     debug: {
-        S, TK, LOG, J, CB, BG, JFK, SWITCH,
+        S, TK, LOG, J, CB, BG, JFK, SWITCH, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },
@@ -177,6 +204,8 @@ ctx.abroad = {
         setRegion: (id, why = "debug") => region.set(id, why),
         skip: sec => TK.skip(sec),
         cardHide,
+        sherut,
+        dropDest: id => { const i = DEST.findIndex(x => x.id === id); if (i >= 0) DEST.splice(i, 1); },
         enterCabin: () => enterRoom("tkaCabin", { exit: () => { } }),
         enterBG: (arriving = true) => { BG.arriving = arriving; return enterRoom("benGurion", { exit: () => { } }); },
     },
