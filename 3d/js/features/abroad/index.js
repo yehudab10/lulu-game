@@ -14,7 +14,7 @@
 //  Behind the switch (data.js › SWITCH; ?abroad=1) until a city is in — off: no counter, no 📱 row, no passport window line.
 //
 //  ctx.abroad = { on, status(), statusLine(), ticket, passport(), buy(k, cls), onSale(), fare(f, cls), landed(info),
-//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), deport(why), debug }
+//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), intercity(to), deport(why), debug }
 //  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
@@ -22,7 +22,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SWITCH, L, JETLAG, CLASSES, MEDIC } from "./data.js";
+import { SWITCH, L, JETLAG, CLASSES, MEDIC, INTERCITY } from "./data.js";
 import { region, S } from "./region.js";
 import * as TK from "./tickets.js";
 import "./passport.js";
@@ -158,6 +158,23 @@ function sherut() {
     transit(() => enterRoom("benGurion", { exit: () => { } }), "🚐 → Ben Gurion", "the sherut · Kol Chai, 24/7");
     return true;
 }
+/** City ⇄ city abroad (ci/telaviv): the sherut from one destination's streets to another's — the fare (never below 0; a
+ *  broke Lulu rides free), behind the black card, then that destination's go(). → true when it set off. */
+const IC = { n: 0, last: null };
+function intercity(to) {
+    const d = DEST.find(x => x.id === to);
+    if (!d || !region.abroad || dina() || inBG() || S.at === to) return false;
+    try { if (ctx.phone && ctx.phone.closePhone) ctx.phone.closePhone(); } catch (e) { /* */ }
+    const from = DEST.find(x => x.id === S.at), pay = Math.max(0, Math.min(INTERCITY.fare, wallet.coins | 0));
+    if (pay > 0) wallet.spend(pay);
+    S.at = to; saveSoon();
+    IC.n++; IC.last = { from: from ? from.id : "", to, pay, t: Date.now() };
+    note("intercity", IC.last);
+    emit("abroad:intercity", IC.last);
+    const sub = fill(INTERCITY.sub, { from: from ? from.name : "here", to: d.name, fare: pay ? `−${pay} 💰` : INTERCITY.free });
+    transit(() => arrive(() => d.go()).then(ok => { if (!ok) startAbroad(); }), `🚐 → ${d.emoji || ""} ${d.name}`, sub, 1.6);
+    return true;
+}
 const PIN_ROW = () => ({ icon: "✈️", color: "#1A237E", title: "TKA · Tel Aviv", sub: statusLine() });
 on("boot", () => {
     try {
@@ -219,7 +236,10 @@ ctx.abroad = {
      *  begins abroad there) } — Ben Gurion's sherut lists them. */
     addDestination(d) { if (d && d.id && typeof d.go === "function") { const i = DEST.findIndex(x => x.id === d.id); if (i >= 0) DEST.splice(i, 1); DEST.push(d); } },
     destinations: () => DEST.slice(),
+    /** The sherut between two cities abroad (ci/telaviv) → true when it set off. */
+    intercity,
     debug: {
+        IC,
         S, TK, LOG, J, CB, BG, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
