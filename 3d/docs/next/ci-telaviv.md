@@ -24,7 +24,11 @@
   ways, ER abroad, budget upright + sideways.
 
 ## Left
-- Landing 1+2 (the spine, the beach, scooters, the sherut) is in. Landing 3 (night.js) follows.
+- All three landings are in: the spine, the beach, scooters, the sherut; the night (`night.js`: the beach bar, the late
+  kiosk, dancers, Thursday, a fuller Friday / Shabbos beach, the lit fountain; one What's New note `tel-aviv`).
+- Night is the game's sky (`ctx.atmos.night`); WHICH night is Israel's clock (`ctx.il`): the two can disagree (a dark
+  sky on any hour of Israel's Thursday, or Friday before 6 am, counts as Thursday night) — by design: the sky is the look,
+  Israel's calendar is the day.
 - No rooftop bar: the seafront blocks are town templates placed by the engine (no known roof to stand on). The night is a
   beach bar on the sand + Rothschild's kiosk turning into a late kiosk instead.
 - No hospital in Tel Aviv: stage 1's medics rule covers it (she wakes in Tel Aviv).

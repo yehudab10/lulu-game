@@ -24,6 +24,7 @@ module.exports = {
       F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = ${h}; F.h = F.camYaw = ${h}; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = ${h}; if (F.vel) F.vel.set(0, 0, 0); return true; })()`);
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
     const at = (lx, lz, h) => putL(lx, lz, h);
+    const offers = async re => { await t.until(`${re}.test((__lulu3d.ctx.foot.debug.interactables() || {}).label || "")`, "the ✋ " + re, 8000); return re.test(await label() || ""); };
 
     t.check("Tel Aviv is town data with region il (and no highway exit)", await t.L(`import("./js/features/town/towns/index.js").then(m => !!m.TOWNS.telaviv && m.TOWNS.telaviv.region === "il" && !m.ROUTE.stops.some(s => s.town.id === "telaviv"))`));
     t.check("Ben Gurion's kerb lists Jerusalem AND Tel Aviv", await g(`(() => { const D = ctx.abroad.destinations().map(d => d.id); return D.includes("jerusalem") && D.includes("telaviv"); })()`), JSON.stringify(await g(`ctx.abroad.destinations().map(d => d.id)`)));
@@ -89,7 +90,7 @@ module.exports = {
       if (!t.check("a free matkot paddle on the wet sand", !!a)) return;
       await at(a.x, a.z - 1, 0); await t.frames(10);
       const c0 = await coins();
-      t.check("✋ offers MATKOT there", /MATKOT/.test(await label() || ""), await label());
+      t.check("✋ offers MATKOT there", await offers(/MATKOT/), await label());
       t.check("the rally starts", await g(`${BD}.startMatkot()`) && await g(`${BD}.MK.on`));
       await t.until(`__lulu3d.ctx.telaviv.debug.beach.MK.phase === "in"`, "the ball coming", 5000);
       const hit = await g(`(() => { const M = ${BD}.MK; M.t = M.dur; return ${BD}.swing(); })()`);
@@ -102,8 +103,9 @@ module.exports = {
     // 🛴 a scooter: rent at a rack, ride faster than she walks, hop off
     await step("scooter", async () => {
       const S = `ctx.telaviv.debug.scooter`;
+      await t.until(`__lulu3d.ctx.foot.debug.F.phase === "walk"`, "walking again after the rally", 5000);
       await at(-12.6, -309, 0); await t.frames(10);
-      t.check("✋ offers a scooter at the Rothschild rack", /SCOOTER/.test(await label() || ""), await label());
+      t.check("✋ offers a scooter at the Rothschild rack", await offers(/SCOOTER/), JSON.stringify({ label: await label(), at: await g(`ctx.telaviv.debug.herLocal()`) }));
       const c0 = await coins();
       t.check("renting one costs the small fee", await g(`${S}.rent()`) && await g(`${S}.R.on`) && (c0 - await coins()) === 4, `${c0} → ${await coins()}`);
       await t.frames(5);
@@ -119,7 +121,7 @@ module.exports = {
     // 🚐 the sherut: Tel Aviv → Jerusalem → Tel Aviv
     await step("sherut", async () => {
       await at(-11, -324, 0); await t.frames(10);
-      t.check("✋ offers the sherut to Jerusalem at Rothschild's stop", /SHERUT → JERUSALEM/.test(await label() || ""), await label());
+      t.check("✋ offers the sherut to Jerusalem at Rothschild's stop", await offers(/SHERUT → JERUSALEM/), await label());
       const c0 = await coins();
       t.check("it sets off", await g(`ctx.abroad.intercity("jerusalem")`));
       const jlm = await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "in Jerusalem", 90000);
@@ -127,7 +129,7 @@ module.exports = {
       await t.frames(30);
       t.check("Jerusalem's end of the line: the minibus is there", (await g(`ctx.jerusalem.built`)).includes("telavivSherut"));
       await at(-7.8, -252.5, Math.PI); await t.frames(10);
-      t.check("✋ offers the sherut back to Tel Aviv", /SHERUT → TEL AVIV/.test(await label() || ""), await label());
+      t.check("✋ offers the sherut back to Tel Aviv", await offers(/SHERUT → TEL AVIV/), await label());
       t.check("…and back", await g(`ctx.abroad.intercity("telaviv")`));
       const tlv = await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "back in Tel Aviv", 90000);
       t.check("back on Rothschild, Tel Aviv", tlv && (await g(`ctx.abroad.at`)) === "telaviv");
@@ -138,6 +140,40 @@ module.exports = {
     const time = name => g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.freeze(false), ctx.atmos.debug.time("${name}"), ctx.atmos.debug.freeze(true)), true)`);
     // where the budget + the pictures are taken (local x, z, heading)
     const SPOTS = { Rothschild: [-2.4, -290, 0], "Dizengoff Square": [-7, -134, 0.15], beach: [-24, 80, 0.15], "the Tayelet": [-12, 47, 1.5] };
+
+    // 🌙 the night: a weekday morning vs Thursday night (Israel's clock) + the bars behind the 18+ switch
+    await step("night", async () => {
+      const NT = `ctx.telaviv.debug.night`;
+      const set = async (day, hour, when) => { await g(`(ctx.il.IL.force = { day: ${day}, hour: ${hour} }, true)`); await time(when); await t.frames(8); return g(`${NT}.nightState()`); };
+      const vis = () => g(`(() => { const G = ${NT}.N.groups; return { dance: !!(G.dance && G.dance.visible), dance2: !!(G.dance2 && G.dance2.visible), queue: !!(G.queue && G.queue.visible), friday: !!(G.friday && G.friday.visible) }; })()`);
+      t.check("the night piece is up", (await g(`ctx.telaviv.built`)).includes("night"));
+      const am = await set(2, 10, "noon"), v1 = await vis();
+      t.check("a weekday morning: a day at the beach, nobody dancing", am === "day" && !v1.dance && !v1.dance2 && !v1.friday, am + " " + JSON.stringify(v1));
+      const th = await set(4, 22, "night"), v2 = await vis();
+      t.check("THURSDAY night: the big one — the dance floor, a second crowd, a queue at the kiosk", th === "thursday" && v2.dance && v2.dance2 && v2.queue, th + " " + JSON.stringify(v2));
+      const mo = await set(1, 22, "night"), v3 = await vis();
+      t.check("a Monday night: dancing, but not Thursday's crowd", mo === "night" && v3.dance && !v3.dance2 && !v3.queue, mo + " " + JSON.stringify(v3));
+      const fr = await set(5, 14, "noon"), v4 = await vis();
+      t.check("Friday afternoon: the beach fills up (Tel Aviv stays open into Shabbos)", fr === "friday" && v4.friday, fr + " " + JSON.stringify(v4));
+      const goods = await g(`({ adult: ${NT}.barGoods("tlv_beachbar", true), kid: ${NT}.barGoods("tlv_beachbar", false), kioskDay: ${NT}.barGoods("tlv_kiosk", true) })`);
+      t.check("the beach bar's drinks only behind ctx.adult; limonana for everyone; the kiosk pours only after dark",
+        goods.adult.includes("tlvBeer") && !goods.kid.includes("tlvBeer") && !goods.kid.includes("tlvArak") && goods.kid.includes("tlvLimonana") && !goods.kioskDay.includes("tlvBeer"), JSON.stringify(goods));
+      // the bar's ✋ + a buy (a perk, never coins back)
+      await set(4, 22, "night");
+      await at(-135, 81.9, Math.PI); await t.frames(10);
+      t.check("✋ at the beach bar", await offers(/SANDY SHEKEL/), await label());
+      const c0 = await coins();
+      const r = await t.L(`import("./js/features/shops/kit.js").then(k => { const r = k.buyGood("tlv_beachbar", k.goodOf("tlvLimonana")); return { ok: r.ok, price: r.price }; })`);
+      const c1 = await coins();
+      t.check("a frozen limonana: paid for (never below 0), a ☕ boost, no coins back", r.ok && c1 <= c0 && c0 - c1 === r.price && await g(`ctx.perks.list().some(b => b.id === "coffee")`), JSON.stringify(r) + ` ${c0} → ${c1}`);
+      t.check("the card opens at the bar", await g(`${NT}.openBar("tlv_beachbar")`));
+      await t.frames(10);
+      await t.shot("beachbar-thursday");
+      await t.L(`import("./js/features/shops/card.js").then(m => (m.closeCard(true), true))`);
+      await t.frames(10);
+      await g(`(ctx.il.IL.force = null, true)`);
+      await time("noon");
+    });
 
     await step("shots", async () => {
       await time("noon");

@@ -123,8 +123,12 @@ export function buildBeach(group) {
     const flat = (w, d, x, z, y, mat) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); own.push(g, mat); return m; };
     // the Tayelet's paving (the whole street + its sidewalks), the sand, the wet sand
     flat(500, BEACH.PROM1 - BEACH.PROM0, 0, (BEACH.PROM0 + BEACH.PROM1) / 2, 0.075, new THREE.MeshStandardMaterial({ map: T.wave, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }));
-    flat(3000, BEACH.SHORE - BEACH.PROM1 + 1, 0, (BEACH.PROM1 + BEACH.SHORE) / 2, 0.04, new THREE.MeshStandardMaterial({ map: T.sand, roughness: 1, color: "#FFFFFF" }));
-    flat(3000, 12, 0, BEACH.SHORE - 5, 0.05, new THREE.MeshStandardMaterial({ map: T.sand, roughness: 0.6, color: "#BFA878" }));
+    // (the sand keeps a warm glow of the promenade's lamps at night — under the night sky's green-blue fill it read as a lawn)
+    const sandWarm = { emissive: new THREE.Color("#5A4128"), emissiveMap: T.sand, emissiveIntensity: 0 };
+    B.sandMats = [new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 1, color: "#FFFFFF" }, sandWarm)),
+        new THREE.MeshStandardMaterial(Object.assign({ map: T.sand, roughness: 0.6, color: "#BFA878" }, sandWarm, { emissive: new THREE.Color("#3A2A1A") }))];
+    flat(3000, BEACH.SHORE - BEACH.PROM1 + 1, 0, (BEACH.PROM1 + BEACH.SHORE) / 2, 0.04, B.sandMats[0]);
+    flat(3000, 12, 0, BEACH.SHORE - 5, 0.05, B.sandMats[1]);
     // the land along the coast beyond the town's ends (sand-coloured, under the promenade line)
     for (const s of [-1, 1]) flat(1300, 120, s * 900, 10, 0.03, new THREE.MeshStandardMaterial({ color: "#D9D2C4", roughness: 1 }));
     // the SEA: shallow turquoise at the shore → deep blue far out (vertex colours), the ripple map scrolls
@@ -253,7 +257,7 @@ export function buildBeach(group) {
         for (const o of own) { try { o.dispose(); } catch (e) { /* */ } }
         if (B.ring) B.ring.removeFromParent();
         if (HZ && B.hz != null) { HZ.on = B.hz; B.hz = null; }
-        endSwim(); B.built = false; B.balls = null; B.sea = null; B.foam = [];
+        endSwim(); B.built = false; B.balls = null; B.sea = null; B.foam = []; B.sandMats = null;
     } };
 }
 /** Jaffa to the south (+x): the old town's hill of sandstone houses, the clock tower, the port's lighthouse — far + cheap. */
@@ -280,6 +284,7 @@ function jaffa(P) {
 const _b = new THREE.Object3D();
 function tick(dt) {
     B.t += dt;
+    if (B.sandMats) { const k = ((ctx.atmos && ctx.atmos.night) || 0) * 0.75; for (const m of B.sandMats) m.emissiveIntensity = k; }
     const T = TEX;
     if (T) { T.sea.offset.x = (T.sea.offset.x + dt * 0.006) % 1; T.sea.offset.y = (T.sea.offset.y + dt * 0.004) % 1; T.foam.offset.x = (T.foam.offset.x + dt * 0.01) % 1; }
     B.foam.forEach((m, k) => { const s = Math.sin(B.t * 0.55 + k * 1.9); m.position.z = s * 1.6; m.material.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(B.t * 0.55 + k * 1.9 + 1.2)); });
@@ -361,6 +366,7 @@ export function startMatkot() {
     const ok = ctx.foot.script({
         hand: false,
         update(dt, P, FF) {
+            if (!MK.on) return false;          // (the rally's over: let go of her where she stands)
             const o = FF.lulu.obj;
             o.position.x += (stand.x - o.position.x) * Math.min(1, dt * 6); o.position.z += (stand.z - o.position.z) * Math.min(1, dt * 6);
             FF.pos.set(o.position.x, 0, o.position.z);
