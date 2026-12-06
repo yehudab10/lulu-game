@@ -18,6 +18,8 @@ const INK = "#2b1b2e";
 // default colours by role (themable per icon: --ic-a / --ic-b / --ic-c)
 const PINK = "#ff4f9a", RED = "#ff4b4b", GOLD = "#ffc62b", BLUE = "#4aa8ff", GREEN = "#43c463", PURPLE = "#9b6bff",
     ORANGE = "#ff9a2e", GREY = "#c9c1cf", TEAL = "#2fc7b4", BROWN = "#c9844a", SKY = "#8fd3ff", CREAM = "#fff3dc";
+// (the round face the mood icons share: the face + its highlight)
+const FACE = `<circle class="a" cx="12" cy="12" r="9.2"/><path class="h" d="M6 9a6.6 6.6 0 0 1 3-3.4l.5 1.1A5.4 5.4 0 0 0 7.2 9.4z"/>`;
 
 // name: [default a, default b, default c, inner markup]. Shapes stay inside 2..22 so the 2-px outline never clips.
 const D = {
@@ -174,6 +176,20 @@ const D = {
     swim: [BLUE, PINK, 0, `<path class="a" d="M2.6 16.4c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.4 0v4.4H2.6z"/><path class="n" d="M2.6 20.2c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.4 0" style="stroke:#fff;stroke-width:1.4;opacity:.8"/><circle class="b" cx="15.6" cy="7.4" r="3"/><path class="b" d="M4.4 13.2l5.4-4.6 4 2.6 3.8.6-1.4 2.4-3.6-.6-3-1.8-3.2 2.8z"/>`],
     swirl: [PURPLE, 0, 0, `<path class="n" d="M13.2 12A1.5 1.5 0 0 0 10.2 12A3 3 0 0 0 16.2 12A4.5 4.5 0 0 0 7.2 12A6 6 0 0 0 19.2 12" style="stroke:var(--ic-a,${PURPLE});stroke-width:2.8"/>`],
     polish: [PINK, GREY, 0, `<rect class="b" x="9.6" y="2.6" width="4.8" height="7" rx="1"/><path class="a" d="M6.6 13a3.4 3.4 0 0 1 3.4-3.4h4a3.4 3.4 0 0 1 3.4 3.4v6.4a2 2 0 0 1-2 2H8.6a2 2 0 0 1-2-2z"/><path class="h" d="M8.6 12.6h1.4v6.4H8.6z"/>`],
+    // ── features/buzz's boosts (the ✨ Boosts row hides an emoji the set can't draw — ci/artpass) ──
+    // faces (one round face, the mood in the eyes + mouth)
+    woozy: [GOLD, PINK, 0, `${FACE}<path class="n" d="M7.4 9.6l2.4 1M14.2 10.6l2.4-1.4" style="stroke-width:2"/><path class="n" d="M7.6 15.2c1.2-1 2.2 1 3.4 0s2.2 1 3.4 0 1.6.4 2 .6" style="stroke-width:2"/><circle class="b" cx="6.6" cy="13" r="1.3" style="stroke:none;opacity:.7"/><circle class="b" cx="17.4" cy="13" r="1.3" style="stroke:none;opacity:.7"/>`],
+    hangover: [GOLD, "#fff", 0, `${FACE}<path class="b" d="M4.2 7.6c2.2-2.4 5-3.6 7.8-3.6s5.6 1.2 7.8 3.6l-1 1.8c-2-1.8-4.4-2.8-6.8-2.8s-4.8 1-6.8 2.8z"/><path class="n" d="M7.6 11.4h2.8M13.6 11.4h2.8M9.4 16.4c1.6-1 3.6-1 5.2 0" style="stroke-width:2"/>`],
+    drool: [GOLD, SKY, 0, `${FACE}<path class="n" d="M7.8 10.6l1.6-1 1.4 1M13.2 10.6l1.4-1 1.6 1" style="stroke-width:1.8"/><path class="k" d="M7.8 13.6h8.4c0 2-1.8 3.6-4.2 3.6s-4.2-1.6-4.2-3.6z" style="stroke:none"/><path class="b" d="M14.6 15.8c.8 1 1.2 2 1.2 2.8a1.2 1.2 0 0 1-2.4 0c0-.8.4-1.8 1.2-2.8z"/>`],
+    sleepy: [GOLD, SKY, 0, `${FACE}<path class="n" d="M7.4 10.8c.8.8 2.2.8 3 0M13.6 10.8c.8.8 2.2.8 3 0M10 16h4" style="stroke-width:2"/><path class="b" d="M8 12.4c.6.8 1 1.6 1 2.2a1 1 0 0 1-2 0c0-.6.4-1.4 1-2.2z"/>`],
+    shaky: [GOLD, 0, 0, `${FACE}<circle class="w" cx="9" cy="10.4" r="2"/><circle class="w" cx="15" cy="10.4" r="2"/><circle class="k" cx="9" cy="10.4" r=".8" style="stroke:none"/><circle class="k" cx="15" cy="10.4" r=".8" style="stroke:none"/><path class="n" d="M8 15.4l1.3-1 1.4 1 1.3-1 1.4 1 1.3-1 1.3 1" style="stroke-width:1.6"/><path class="n" d="M1.4 9.4l1 1.4-1 1.4M22.6 9.4l-1 1.4 1 1.4" style="stroke-width:1.4"/>`],
+    yawn: [GOLD, 0, 0, `${FACE}<path class="n" d="M7.4 10c.8-.6 2.2-.6 3 0M13.6 10c.8-.6 2.2-.6 3 0" style="stroke-width:2"/><ellipse class="k" cx="12" cy="15.4" rx="2.2" ry="2.6" style="stroke:none"/>`],
+    // things
+    muscle: ["#ffd2b0", PINK, 0, `<path class="a" d="M4 19.6c-.6-3.4.4-6.6 2.6-9.6l1.6-4.4c.6-1.4 2.4-2 3.6-1l1.2 1.2-1.4 2-1.4-.4-.6 2.4c1.6-1 3.6-1.2 5.4-.4 2.6 1 4.2 3.6 3.6 6.6-.4 2.4-2.6 4.2-5.2 4.2H5.2z"/><path class="n" d="M12.6 11.6c1.8.2 3 1.4 3.4 3" style="stroke-width:1.5;opacity:.55"/><path class="h" d="M8.6 7.2l.6-1.6 1 .6-.6 1.4z"/>`],
+    mugs: [GOLD, "#fff", 0, `<path class="a" d="M2.6 8.2l6.6-1.6 2.4 10-5.2 1.2a1.4 1.4 0 0 1-1.6-1z"/><path class="b" d="M2.4 7.6c-.4-1.6.6-2.6 2-2.8 1-.8 2.6-.8 3.2.2 1.4-.2 2.4.8 2 2.2z"/><path class="a" d="M21.4 8.2l-6.6-1.6-2.4 10 5.2 1.2a1.4 1.4 0 0 0 1.6-1z"/><path class="b" d="M21.6 7.6c.4-1.6-.6-2.6-2-2.8-1-.8-2.6-.8-3.2.2-1.4-.2-2.4.8-2 2.2z"/><path class="n" d="M12 2v2M9.6 2.6l.8 1.6M14.4 2.6l-.8 1.6" style="stroke-width:1.4"/>`],
+    brownie: ["#8a5230", "#5a321c", 0, `<path class="b" d="M3.4 10.4L12 6.4l8.6 4v6.8L12 21.2l-8.6-4z"/><path class="a" d="M3.4 10.4L12 6.4l8.6 4L12 14.4z"/><path class="n" d="M12 14.4v6.8" style="opacity:.5"/><circle class="w" cx="9.6" cy="10.4" r=".7" style="stroke:none;opacity:.6"/><circle class="w" cx="13.8" cy="9.4" r=".7" style="stroke:none;opacity:.6"/><circle class="w" cx="14" cy="11.8" r=".7" style="stroke:none;opacity:.6"/>`],
+    pill: [PINK, "#fff", 0, `<path class="b" d="M10.4 18.8a4.2 4.2 0 0 1-5.9-5.9l3.6-3.6 5.9 5.9z"/><path class="a" d="M8.1 9.3l3.6-3.6a4.2 4.2 0 0 1 5.9 5.9L14 15.2z"/><path class="h" d="M12.6 6.4a2.6 2.6 0 0 1 2.6-.6l-.4 1.1a1.4 1.4 0 0 0-1.4.4z"/>`],
+    snail: ["#c9e86a", BROWN, 0, `<path class="a" d="M2.4 19.4h16.4c1.4 0 2.6-1 2.6-2.4v-3.4l-1.6-3 .6-2.6M19.8 10.6l-.4-2.8" style="fill:none"/><path class="a" d="M2.4 19.4c0-1.2 1-2 2.2-2h12.6l2-2.4V12l1.6-1.2 1 2v4c0 1.4-1.2 2.6-2.6 2.6z"/><circle class="b" cx="10.6" cy="11.8" r="5.4"/><path class="n" d="M10.6 11.8a1.4 1.4 0 0 1 2.8 0 2.8 2.8 0 0 1-5.6 0 4.2 4.2 0 0 1 8.4 0" style="stroke-width:1.4;opacity:.6"/>`],
 };
 // aliases: one drawing, several names (what a feature calls it)
 const ALIAS = { hearts: "heart", life: "heart", money: "coin", "coin-stack": "coins", wallet: "coins", wanted: "star", score: "star",
@@ -233,6 +249,8 @@ export const EMOJI = {
     "🥞": "food", "🍰": "food", "🎂": "gift", "🧃": "cup", "🍷": "cup", "🫖": "coffee",
     "🏊": "swim", "🏊‍♀️": "swim", "🌊": "swim", "🌀": "swirl", "💅": "polish", "🏈": "ball", "⚽": "ball", "🧸": "gift",
     "🐦": "paw", "🐟": "food", "🥒": "food", "🍋": "food", "🧊": "drop", "🛋️": "sit",
+    "🥴": "woozy", "💪": "muscle", "🍻": "mugs", "🍫": "brownie", "💊": "pill", "🤕": "hangover", "🐌": "snail",
+    "🤤": "drool", "😪": "sleepy", "🫨": "shaky", "🥱": "yawn",
 };
 // (longest first, so "🚶‍♀️" wins over "🚶")
 const EMOJI_KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);

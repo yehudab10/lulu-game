@@ -27,6 +27,7 @@ import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { SWITCH, ID, BOOSTS, SUBS, IMPAIRED, WANDER, SWAY, FOOT, NITRO, TIMING, SLEEPY, LINES, HABIT, WITHOUT } from "./data.js";
 import * as R from "./rules.js";
+import { isNative } from "../native/cap.js";
 // (the parts: their top level only defines + registers listeners — what they use from here is read later)
 import { bar, barLabel, buyZoom } from "./places.js";
 import "./law.js";
@@ -34,7 +35,7 @@ import "./habit.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QB = new URLSearchParams(Q).get(ID);
-if (QB === "1" || QB === "on") SWITCH.on = true;
+if (QB === "1" || QB === "on") { SWITCH.on = true; SWITCH.forced = true; }
 if (QB === "0" || QB === "off") SWITCH.on = false;
 if (ctx.TEST && QB == null) SWITCH.on = /[?&]enable=[^&]*\bbuzz\b/.test(Q);
 
@@ -44,8 +45,8 @@ export const BZ = { clock: () => Date.now(), force: {} };
 export const now = () => BZ.clock();
 export const today = () => R.dayNum(now());
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
-/** Is any of this on for this player right now? (18+ · the switch · not Dina) */
-export const live = () => !!ctx.adult && SWITCH.on && !dina();
+/** Is any of this on for this player right now? (18+ · the switch · the app's own gate · not Dina) */
+export const live = () => !!ctx.adult && SWITCH.on && (SWITCH.app || SWITCH.forced || !isNative()) && !dina();
 export const log = [];
 export const note = (ev, d = {}) => { log.push(Object.assign({ ev, t: now() }, d)); if (log.length > 80) log.shift(); };
 export const pick = a => a[Math.floor(Math.random() * a.length)];

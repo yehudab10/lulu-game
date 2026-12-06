@@ -26,7 +26,7 @@
   + the sneak, class, the schnitzel, Mrs. Ganz's chessed, Ima's texts, Ruchie's desk row, the area sign) — behind the switch.
 
 ## Left
-- THE SWITCH is off: the owner looks first. When it goes on, add this ONE What's New note (small, at the top of that day):
+- (done 2026-12-06: the coordinator looked at the pictures, THE SWITCH is ON and the note below is in notes.js.) It was: THE SWITCH is off: the owner looks first. When it goes on, add this ONE What's New note (small, at the top of that day):
   `{ id: "sem", date: "<that day>", kind: "small", emoji: "🍋", title: "You're in sem!", where: "sem:campus", text: "Ima
   signed you up for Midreshet Tequila in Jerusalem. Go to class, sleep in your bunk, help Mrs. Ganz. Curfew is 11:30!" }`
   (it isn't in notes.js yet: a note for a page nobody can see would be a note about nothing).
