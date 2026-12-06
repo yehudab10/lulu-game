@@ -19,16 +19,20 @@ import { Crowd } from "../airport/terminal-crowd.js";
 import { buildDates, datesTick } from "./dates.js";
 import { buildRoom, roomHots, roomTick, goRoom, wakeUp, bedCam } from "./room.js";
 import { buildPool, poolHots, poolTick, goPool, poolGround } from "./pool.js";
-import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, SHOOT, TOURISTS, CREW, CAST, ic } from "./data.js";
+import { buildTubes, tubeGround, tubeTick, enterTube, wingHots, tubeOff } from "./tubes.js";
+import { buildField, viewTick, watch, watchTick, viewZone } from "./view.js";
+import { buildMezz, mezzGround, mezzHots } from "./mezz.js";
+import { NAME, FLAPS, STATUS, FLAP, DESK, BAR, LINES, SHOOT, TOURISTS, CREW, CAST, MEZZ, CONCIERGE, ic } from "./data.js";
 
-const W = 26, ZB = -12, ZF = 10, CEIL = 7.0;
+// (ci/hotel2: 26 → 30 m wide, the vault 7 → 8 m high — the balconies + the footbridge live up there: mezz.js)
+const W = 30, ZB = -13, ZF = 10, CEIL = 8.0;
 export const DOOR = { x: 0, z: ZF - 0.4 };
 export const PIT = { x0: -6, x1: 6, z0: -10.4, z1: -3.4, y: -0.6, stepW: 2.2, r: 1.5 };
 export const DESKP = { x: 8.6, z: 4.2 };
 export const BARP = { x: -8.8, z: 3.2 };
 export const BOARD = { x: 0, y: 5.25, z: -2.7, w: 6.6, h: 2.5 };       // (hung from the vault over the pit's front edge: the lounge stays in view under it)
-export const LIFT_IN = { x: -12.5, z: -5.2 };      // (the lift up to the rooftop pool, on the left wall)
-export const TUBES = [{ x: -10.6, z: -8.6 }, { x: 10.6, z: -8.6 }];
+/** The lobby's walking box (her room, the pool, the tubes swap their own in). */
+export const LOBBY_BOUNDS = { x0: -W / 2 + 0.5, x1: W / 2 - 0.5, z0: ZB + 0.6, z1: ZF - 0.3 };
 const TABLES = CAST.tables;
 
 function roomKit() {
@@ -43,6 +47,10 @@ models.hotel_lobbykit = models.hotel_lobbykit || roomKit();
 /** The pit: the floor's height (m) — the engine walks her down the three steps at the front of it. */
 export function groundAt(x, z) {
     if (x < -30) { const w = poolGround(x, z); return w == null ? 0 : w; }       // (the rooftop pool's zone — pool.js)
+    if (x > 60) { const t = tubeGround(x, z); return t == null ? 0 : t; }       // (the tubes + the guest wing — tubes.js)
+    if (x > 30) return 0;                                                         // (her room)
+    const m = mezzGround(x, z);                                                   // (the balconies, their stairs, the footbridge)
+    if (m != null) return m;
     if (x < PIT.x0 || x > PIT.x1 || z < PIT.z0 || z > PIT.z1 + 1.0) return 0;
     if (z <= PIT.z1) return PIT.y;
     return Math.abs(x) < PIT.stepW ? PIT.y * (1 - (z - PIT.z1) / 1.0) : 0;
@@ -123,60 +131,15 @@ function pitPath() {
     return out;
 }
 
-function nightView(g, w, h) {
-    const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
-    sky.addColorStop(0, "#0B1430"); sky.addColorStop(1, "#2B3A66");
-    g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 70; i++) { const x = (i * 137.5) % w, y = (i * 61.3) % (h * 0.5); g.fillRect(x, y, i % 5 ? 1.5 : 2.5, i % 5 ? 1.5 : 2.5); }
-    g.fillStyle = "#FFF6D8"; g.beginPath(); g.arc(w * 0.82, h * 0.16, 16, 0, 7); g.fill();
-    g.fillStyle = "#1C2A1E"; g.fillRect(0, h * 0.62, w, h);
-    g.fillStyle = "#2E3236"; g.fillRect(0, h * 0.7, w, h * 0.09);
-    for (let x = 8; x < w; x += 22) { g.fillStyle = "#FFE082"; g.fillRect(x, h * 0.7, 4, 3); g.fillRect(x, h * 0.785, 4, 3); }
-    g.fillStyle = "#69F0AE"; for (let x = 20; x < w; x += 60) g.fillRect(x, h * 0.745, 3, 3);
-    // the Kugelstellation under floodlights
-    const cx = w * 0.36, cy = h * 0.66, L = w * 0.34;
-    const glow = g.createRadialGradient(cx, cy, 10, cx, cy, L * 0.7); glow.addColorStop(0, "rgba(255,230,170,.35)"); glow.addColorStop(1, "rgba(255,230,170,0)");
-    g.fillStyle = glow; g.fillRect(cx - L, cy - L * 0.5, L * 2, L);
-    g.fillStyle = "#E8E2D2"; g.beginPath(); g.ellipse(cx, cy, L / 2, h * 0.045, 0, 0, 7); g.fill();
-    g.fillStyle = "#B71C1C"; g.fillRect(cx - L / 2 + 10, cy - 2, L - 30, 7);
-    g.fillStyle = "#FFD54F"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(cx - L * 0.3 + i * L * 0.07, cy - 6, 3, 0, 7); g.fill(); }
-    g.fillStyle = "#E8E2D2"; g.beginPath(); g.moveTo(cx - L / 2 + 6, cy); g.lineTo(cx - L / 2 - 4, cy - h * 0.14); g.lineTo(cx - L / 2 + 34, cy - h * 0.14); g.lineTo(cx - L / 2 + 60, cy); g.fill();
-    g.fillStyle = "#FF5252"; g.beginPath(); g.arc(w * 0.7, h * 0.3, 3, 0, 7); g.fill();          // (a jet's beacon, climbing out)
-    g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(w * 0.72, h * 0.295, 2, 0, 7); g.fill();
-}
-
-// ── the airfield through the great window (one painted plane) ──
+// ── the great window: GLASS now (ci/hotel2) — the airfield behind it is real (view.js: the runway, the sky, the jets taking
+//    off and landing, the old prop plane on the plaza); at night the field is drawn dark (the world's clock when she walks in) ──
 function windowView(rt) {
-    // (at night — the world's clock when she walks in — the airfield is dark: stars, runway lights, the plane lit by floods)
     const night = !!(ctx.atmos && typeof ctx.atmos.night === "number" && ctx.atmos.night > 0.5);
     rt.data.night = night;
-    const p = canvasPlane(rt.set, W - 3, 5.6, (g, w, h) => {
-        if (night) return nightView(g, w, h);
-        const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
-        sky.addColorStop(0, "#5FA8E8"); sky.addColorStop(1, "#CFE8F7");
-        g.fillStyle = sky; g.fillRect(0, 0, w, h);
-        g.fillStyle = "#8FB86A"; g.fillRect(0, h * 0.62, w, h);
-        g.fillStyle = "#6E7478"; g.fillRect(0, h * 0.7, w, h * 0.09);              // the runway
-        g.fillStyle = "#F5F5F5"; for (let x = 10; x < w; x += 46) g.fillRect(x, h * 0.74, 24, 3);
-        g.fillStyle = "#9EA6AB"; g.fillRect(0, h * 0.86, w, h * 0.05);             // the taxiway
-        // a jet climbing out (white, red tail) + one far away
-        const jet = (x, y, s, tail) => { g.save(); g.translate(x, y); g.rotate(-0.18); g.fillStyle = "#FAFAFA"; g.fillRect(-60 * s, -7 * s, 120 * s, 14 * s); g.beginPath(); g.ellipse(60 * s, 0, 14 * s, 7 * s, 0, 0, 7); g.fill(); g.fillRect(-12 * s, -4 * s, 26 * s, 46 * s); g.fillRect(-12 * s, -42 * s, 26 * s, 40 * s); g.fillStyle = tail; g.fillRect(-62 * s, -30 * s, 18 * s, 26 * s); g.restore(); };
-        jet(w * 0.68, h * 0.28, 1.1, "#C62828"); jet(w * 0.2, h * 0.45, 0.45, "#1565C0");
-        // the Kugelstellation on the plaza outside: the old four-engine prop plane, close, nose to the right
-        {   const cx = w * 0.36, cy = h * 0.66, L = w * 0.34;
-            g.fillStyle = "#F5F3EE"; g.beginPath(); g.ellipse(cx, cy, L / 2, h * 0.045, 0, 0, 7); g.fill();
-            g.fillStyle = "#C62828"; g.fillRect(cx - L / 2 + 10, cy - 2, L - 30, 7);
-            g.fillStyle = "#F5F3EE"; g.beginPath(); g.moveTo(cx - L / 2 + 6, cy); g.lineTo(cx - L / 2 - 4, cy - h * 0.14); g.lineTo(cx - L / 2 + 34, cy - h * 0.14); g.lineTo(cx - L / 2 + 60, cy); g.fill();
-            g.fillStyle = "#C62828"; g.fillRect(cx - L / 2 - 2, cy - h * 0.14, 34, 10);
-            g.fillStyle = "#E8E4DA"; g.fillRect(cx - L * 0.38, cy + h * 0.01, L * 0.76, 8);
-            g.fillStyle = "#37474F"; for (const k of [-0.3, -0.16, 0.16, 0.3]) { g.fillRect(cx + L * k - 7, cy + 4, 14, 12); g.fillRect(cx + L * k + 6, cy - 2, 2, 26); }
-            g.fillStyle = "#1A237E"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(cx - L * 0.3 + i * L * 0.07, cy - 6, 3, 0, 7); g.fill(); }
-            g.fillStyle = "#212121"; g.fillRect(cx - L * 0.2, cy + h * 0.05, 3, h * 0.04); g.fillRect(cx + L * 0.22, cy + h * 0.05, 3, h * 0.04);
-        }
-        g.fillStyle = "rgba(255,255,255,.75)"; for (const [x, y, r] of [[120, 60, 30], [160, 70, 38], [600, 40, 26], [640, 52, 34], [860, 90, 28]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-    }, { px: 1024 });
-    p.mesh.position.set(0, 3.1, ZB + 0.12 - 0.5); p.mesh.rotation.x = -TILT;
-    rt.add(p.mesh);
+    const glass = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(W - 1.6, 5.8)), rt.own(new THREE.MeshBasicMaterial({ color: "#D6ECF7", transparent: true, opacity: 0.07, depthWrite: false })));
+    glass.position.set(0, 3.15, ZB + 0.12 - 0.5); glass.rotation.x = -TILT; glass.name = "hotel_greatGlass"; glass.renderOrder = 3;
+    rt.add(glass);
+    buildField(rt);
 }
 const TILT = 0.17;           // (the great window leans out at the top, as the real one does)
 
@@ -275,7 +238,9 @@ function hatsTick(rt) {
 function build(rt) {
     const D = rt.data;
     rt.lulu.obj.rotation.y = Math.PI;              // (in through the doors, facing the lounge)
-    rt.bounds = { x0: -W / 2 + 0.5, x1: W / 2 - 0.5, z0: ZB + 0.6, z1: ZF - 0.3 };
+    rt.bounds = Object.assign({}, LOBBY_BOUNDS);
+    D.lobbyBounds = rt.bounds;
+    D.npc = npc;
     rt.cols.length = 0;
     const col = (id, x0, x1, z0, z1) => rt.cols.push({ id, x0, x1, z0, z1, on: true });
     const K = kit(rt);
@@ -285,10 +250,10 @@ function build(rt) {
     floors(rt);
     for (const s of [-1, 1]) K.box(0.3, CEIL + 2, ZF - ZB, "#F3EFE7", s * W / 2, (CEIL + 2) / 2, (ZF + ZB) / 2);
     K.box(W, 1.0, 0.3, "#F3EFE7", 0, 0.5, ZB).box(W, 1.3, 0.3, "#F3EFE7", 0, CEIL - 0.25 + 1.3, ZB);
-    for (const x of [-9, -6, -3, 0, 3, 6, 9]) K.box(0.14, 5.8, 0.2, "#F3EFE7", x, 3.1, ZB + 0.2 - 0.5, { rx: -TILT });            // the window's mullions (tilted)
+    for (const x of [-12, -9, -6, -3, 0, 3, 6, 9, 12]) K.box(0.14, 5.8, 0.2, "#F3EFE7", x, 3.1, ZB + 0.2 - 0.5, { rx: -TILT });            // the window's mullions (tilted)
     K.box(W, 0.14, 0.2, "#F3EFE7", 0, 3.1, ZB + 0.2 - 0.5, { rx: -TILT });
     K.box(W, CEIL, 0.3, "#F3EFE7", 0, CEIL / 2, ZF + 0.15);
-    for (let k = 0; k < 8; k++) {                       // the vault: two shells sweeping up to the sides, a spine down the middle
+    for (let k = 0; k < 9; k++) {                       // the vault: two shells sweeping up to the sides, a spine down the middle
         const x = 1.6 + k * 1.45, y = CEIL - 0.2 + k * k * 0.035;
         for (const s of [-1, 1]) K.box(1.6, 0.18, ZF - ZB, k % 2 ? "#EFEAE1" : "#E2DCD0", s * x, y, (ZF + ZB) / 2, { emissive: true });
     }
@@ -330,24 +295,15 @@ function build(rt) {
     // the pit's front wall (under the upper floor's edge) beside the steps
     for (const s of [-1, 1]) K.box(PIT.x1 - PIT.stepW, -PIT.y + 0.05, 0.12, "#F3EFE7", s * (PIT.stepW + (PIT.x1 - PIT.stepW) / 2), PIT.y / 2, PIT.z1 + 0.06);
     // warm globe lamps at the pit's four corners (+ one warm light over it)
-    for (const [x, z] of [[PIT.x0 - 0.8, PIT.z0 + 0.4], [PIT.x1 + 0.8, PIT.z0 + 0.4], [-W / 2 + 2.2, PIT.z1 + 1.2], [W / 2 - 2.2, PIT.z1 + 1.2]]) {
+    for (const [x, z] of [[PIT.x0 - 0.8, PIT.z0 + 0.4], [PIT.x1 + 0.8, PIT.z0 + 0.4], [-10.4, PIT.z1 + 1.6], [10.4, PIT.z1 + 1.6]]) {
         K.cyl(0.03, 0.03, 1.5, "#CFD8DC", x, 0.75, z, { seg: 6, metal: 0.8, rough: 0.3 }).cyl(0.22, 0.26, 0.05, "#CFD8DC", x, 0.03, z, { metal: 0.8, rough: 0.3 });
         K.sph(0.26, "#FFE6B0", x, 1.62, z, { emissive: true });
     }
     {
         const L = new THREE.PointLight("#FFD9A6", 7, 16, 1.6); L.position.set(0, 3.2, (PIT.z0 + PIT.z1) / 2); L.name = "hotel_pitLight"; rt.add(L);
     }
-    // the balconies: an upper walkway along both side walls, a white curved parapet that rounds off toward the window
-    for (const s of [-1, 1]) {
-        const xe = s * (W / 2 - 1.7);
-        K.box(1.7, 0.25, 12, "#F3EFE7", s * (W / 2 - 0.85), 3.3, -2.0).box(0.16, 0.95, 12, "#FAFAFA", xe, 3.9, -2.0).box(0.3, 0.06, 12, "#FFFFFF", xe, 4.4, -2.0);
-        for (let k = 0; k < 6; k++) {               // (the rounded end: a quarter circle back to the wall)
-            const a0 = (k + 0.5) / 6 * Math.PI / 2, rr = 1.7, cx = s * (W / 2), cz = -8.0;
-            const x = cx - s * Math.cos(a0) * rr, z = cz - Math.sin(a0) * rr;
-            K.box(0.16, 0.95, 0.46, "#FAFAFA", x, 3.9, z, { ry: s * a0 }).box(0.3, 0.06, 0.48, "#FFFFFF", x, 4.4, z, { ry: s * a0 });
-        }
-        K.box(1.7, 0.25, 1.7, "#F3EFE7", s * (W / 2 - 0.85), 3.3, -8.85);
-    }
+    // the balconies, their stairs, the footbridge along the glass, the museum, the tube mouths (mezz.js)
+    buildMezz(rt, K, col);
     for (const t of TABLES) {
         K.cyl(0.55, 0.55, 0.05, "#FAFAFA", t.x, PIT.y + 0.72, t.z, { seg: 20 }).cyl(0.06, 0.32, 0.7, "#FAFAFA", t.x, PIT.y + 0.36, t.z);
         K.cyl(0.04, 0.04, 0.2, "#4E342E", t.x - 0.18, PIT.y + 0.85, t.z).cyl(0.04, 0.04, 0.2, "#4E342E", t.x + 0.18, PIT.y + 0.85, t.z);   // (the two Cokes)
@@ -365,12 +321,13 @@ function build(rt) {
     col("desk", DESKP.x - 2.9, DESKP.x + 2.9, DESKP.z - 0.6, DESKP.z + 0.8);
     col("deskBack", DESKP.x - 2.2, DESKP.x + 2.2, DESKP.z + 2.0, DESKP.z + 2.5);
     rt.person("doris", "npcWoman", { x: DESKP.x, z: DESKP.z + 1.35, ry: Math.PI }, { name: DESK.name, colors: DESK.colors });
+    rt.person("ostrow", "npcMan", { x: DESKP.x + 2.2, z: DESKP.z + 1.35, ry: Math.PI }, { name: CONCIERGE.name, colors: CONCIERGE.colors });
     // the bar (left): a red-fronted counter, white top, bottles of seltzer behind, chrome stools
     K.box(0.8, 1.1, 4.4, "#C62828", BARP.x + 0.6, 0.55, BARP.z).box(1.0, 0.08, 4.6, "#FAFAFA", BARP.x + 0.6, 1.14, BARP.z);
-    K.box(0.4, 2.2, 4.0, "#5D4037", -W / 2 + 0.5, 1.6, BARP.z);
-    for (let i = 0; i < 9; i++) K.cyl(0.07, 0.07, 0.32, i % 3 ? "#80DEEA" : "#A5D6A7", -W / 2 + 0.6, 2.05 + (i % 2) * 0.55, BARP.z - 1.6 + i * 0.4, { seg: 8 });
+    K.box(0.4, 2.2, 4.0, "#5D4037", -MEZZ.x + 0.45, 1.6, BARP.z);
+    for (let i = 0; i < 9; i++) K.cyl(0.07, 0.07, 0.32, i % 3 ? "#80DEEA" : "#A5D6A7", -MEZZ.x + 0.68, 2.05 + (i % 2) * 0.55, BARP.z - 1.6 + i * 0.4, { seg: 8 });
     col("bar", BARP.x + 0.15, BARP.x + 1.05, BARP.z - 2.25, BARP.z + 2.25);
-    col("barBack", -W / 2, -W / 2 + 0.75, BARP.z - 2.1, BARP.z + 2.1);
+    col("barBack", -MEZZ.x - 0.1, -MEZZ.x + 0.75, BARP.z - 2.1, BARP.z + 2.1);
     D.stools = [];
     for (let i = 0; i < 3; i++) {
         const z = BARP.z - 1.4 + i * 1.4, x = BARP.x + 1.55;
@@ -379,31 +336,18 @@ function build(rt) {
         D.stools.push({ x, z });
     }
     rt.person("sid", "npcMan", { x: BARP.x - 0.4, z: BARP.z, ry: Math.PI / 2 }, { name: BAR.name, colors: BAR.colors });
-    // the tubes (back corners): a white ring, a dark mouth, red carpet running in
-    for (const t of TUBES) {
-        const s = Math.sign(t.x);
-        K.cyl(1.7, 1.7, 0.4, "#FAFAFA", t.x, 1.7, t.z, { seg: 20 });
-        K.box(0.2, 2.9, 2.6, "#7F1D1D", t.x + s * 0.6, 1.45, t.z).box(1.4, 0.02, 1.8, "#B71C1C", t.x - s * 0.1, 0.012, t.z);
-        col("tube" + s, t.x - 1.9, t.x + 1.9, t.z - 0.35, t.z + 0.35);
-    }
     // the window: a low sill + the painted airfield
     K.box(W - 1, 0.5, 0.6, "#F3EFE7", 0, 0.25, ZB + 0.45);
     col("sill", -W, W, ZB, ZB + 0.8);
     windowView(rt);
     // a few white planters + low tables round the lobby (the period look)
-    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-11.5, -2], [11.5, -2]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+    for (const [x, z] of [[-6.5, 6.5], [6.5, 7.2], [-10.6, -1.4], [10.6, -1.4]]) { K.cyl(0.45, 0.35, 0.6, "#FAFAFA", x, 0.3, z).cyl(0.6, 0.2, 0.9, "#4CAF50", x, 1.0, z, { seg: 8 }); col("pl" + x, x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
     buildRoom(rt, K, col);
     D.goRoom = goRoom;
     buildPool(rt, K, col);
-    // the lift's doors (brushed steel, a red frame) on the left wall
-    K.box(0.12, 2.5, 1.7, "#B0BEC5", -W / 2 + 0.2, 1.25, LIFT_IN.z, { metal: 0.6, rough: 0.3 }).box(0.14, 0.25, 2.1, "#C62828", -W / 2 + 0.2, 2.6, LIFT_IN.z);
+    buildTubes(rt, K, col);
     K.finish();
-    // the signs: TO ROOMS over each tube, the hotel's name over the desk
-    TUBES.forEach((t, k) => {
-        const txt = k === 0 ? "TO TERMINAL 4½" : "TO THE ROOMS";
-        const s = canvasPlane(rt.set, 3.0, 0.7, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, txt, w / 2, h / 2, Math.round(h * 0.42), "#FFF8E1", { maxW: w * 0.92 }); }, { px: 512 });
-        s.mesh.position.set(t.x, 3.75, t.z + 0.25); rt.add(s.mesh);
-    });
+    // the hotel's name over the desk (the tube mouths' signs: mezz.js)
     { const s = canvasPlane(rt.set, 4.2, 0.8, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "TKA · FRONT DESK", w / 2, h / 2, Math.round(h * 0.42), "#C62828", { maxW: w * 0.94, font: "Georgia, serif" }); }, { px: 512 });
       s.mesh.position.set(DESKP.x, 3.75, DESKP.z + 2.42); s.mesh.rotation.y = Math.PI; rt.add(s.mesh); }
     // the board + its first rows
@@ -423,14 +367,14 @@ function build(rt) {
     D.tourist = npc(rt, { id: "tourist", look: "woman", x: -4.2, z: 3.6, ry: Math.PI - 0.5, top: "#FF7043", bot: "#5D4037", pose: { phone: true } });
     D.tourist2 = npc(rt, { id: "tourist2", look: "man", x: -3.3, z: 4.2, ry: Math.PI - 0.2, top: "#66BB6A", bot: "#795548", bag: "#1565C0" });
     D.crew = npc(rt, { id: "crew", look: "woman", x: 4.8, z: 6.6, ry: Math.PI, top: "#C62828", bot: "#C62828", hair: "#F9A825" });
-    D.spotter = npc(rt, { id: "spotter", look: "man", x: -8.5, z: ZB + 1.5, ry: Math.PI, top: "#2E7D32", bot: "#5D4037", pose: { hold: true } });
+    D.spotter = npc(rt, { id: "spotter", look: "man", x: -4.5, z: ZB + 0.9, y: MEZZ.y, ry: Math.PI, top: "#2E7D32", bot: "#5D4037", pose: { hold: true } });
     useThings(rt);
     hots(rt);
     life(rt);
     // 🌅 a day that starts at the hotel (wake.js): she's in her room, it's morning
     if (rt.opts && rt.opts.wake) wakeUp(rt);
-    // in from the terminal's tube: out of the left tube's mouth, facing the lobby
-    if (rt.opts && rt.opts.via === "tube") { rt.lulu.obj.position.set(TUBES[0].x + 0.4, 0, TUBES[0].z + 1.6); rt.lulu.obj.rotation.y = 0.6; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0.6; }
+    // in from the terminal: at the far end of the tube, walking back to the lobby
+    if (rt.opts && rt.opts.via === "tube") enterTube(rt, "terminal", { at: "far", cut: false });
 }
 
 /** ✋ to sit: the banquettes + the bar stools (features/usables: one ✋, her pose, friends see her sit). */
@@ -452,13 +396,16 @@ function useThings(rt) {
 
 function hots(rt) {
     const D = rt.data;
-    const deskLine = pool(LINES.desk), barLine = pool(LINES.bar), boardLine = pool(LINES.board), tubeLine = pool(LINES.tube);
-    rt.hot({ id: "desk", who: "doris", x: DESKP.x, z: DESKP.z - 1.0, r: 1.6, label: ic("bell", "Talk to Doris"),
+    const deskLine = pool(LINES.desk), barLine = pool(LINES.bar), boardLine = pool(LINES.board);
+    rt.hot({ id: "desk", who: "doris", x: DESKP.x - 0.6, z: DESKP.z - 1.0, r: 1.4, label: ic("bell", "Talk to Doris"),
         action: async r => {
             await r.say(DESK.name, deskLine(), { emoji: "🛎️", person: r.byId.doris });
             if (ctx.hotel && ctx.hotel.desk) return ctx.hotel.desk(r);
             await r.say(DESK.name, LINES.deskSoon, { emoji: "🛎️", person: r.byId.doris });
         } });
+    // 🧑‍💼 the concierge (the desk's second ✋ — guests: one favour a real day; concierge.js)
+    D.concierge = r => (ctx.hotel && ctx.hotel.debug && ctx.hotel.debug.conc ? ctx.hotel.debug.conc.talk(r) : null);
+    rt.hot({ id: "concierge", who: "ostrow", x: DESKP.x + 2.2, z: DESKP.z - 1.0, r: 1.1, label: ic("bell", "The concierge"), action: r => D.concierge(r) });
     rt.hot({ id: "bar", who: "sid", x: BARP.x + 2.3, z: BARP.z + 1.9, r: 1.4, label: ic("cup", "Order at the bar"),
         action: async r => {
             const i = await r.choose(BAR.name, barLine(), ["Order a seltzer · 2", "Order a Shirley Temple · 3", "Just look"], { emoji: "🥤", person: r.byId.sid });
@@ -470,20 +417,19 @@ function hots(rt) {
         } });
     rt.hot({ id: "board", x: BOARD.x, z: BOARD.z + 1.6, r: 1.6, label: ic("plane", "Read the board"),
         action: r => { const row = D.board.rows[Math.floor(Math.random() * D.board.rows.length)]; r.bubble(row ? `${row[0]}: ${row[2]}. …${boardLine()}` : boardLine(), r.lulu.obj, 3.2); emit("hotel:readBoard", {}); } });
-    const stay = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
-    // the left tube: the red-carpet walk to Terminal 4½ (index.js › toTerminal: a soft cut into the terminal hall)
-    rt.hot({ id: "tube0", x: TUBES[0].x, z: TUBES[0].z + 1.2, r: 1.5, label: ic("walk", "Walk to Terminal 4½"), action: r => (ctx.hotel && ctx.hotel.toTerminal ? ctx.hotel.toTerminal(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
-    // the right tube: up to her room (with a key from the desk)
-    rt.hot({ id: "tube1", x: TUBES[1].x, z: TUBES[1].z + 1.2, r: 1.5, label: () => ic(stay() ? "key" : "walk", stay() ? `Ride up to room ${stay().room}` : "Look down the tube"),
-        action: r => (stay() ? goRoom(r) : r.bubble(tubeLine(), r.lulu.obj, 2.8)) });
-    roomHots(rt, TUBES[1]);
-    rt.hot({ id: "poolLift", x: LIFT_IN.x + 1.0, z: LIFT_IN.z, r: 1.3, label: ic("up", "Ride up to the pool"), action: r => goPool(r) });
-    poolHots(rt, LIFT_IN);
+    // 🚇 the tubes (their mouths on the balconies — mezz.js), the guest wing at the rooms tube's far end, her room, the pool
+    D.goUp = r => enterTube(r, "rooms", { at: "start" });
+    D.toCorridor = (r, at = "door") => enterTube(r, "rooms", { at });
+    D.watchFn = r => watch(r, true);
+    wingHots(rt, { goRoom, goPool });
+    roomHots(rt);
+    poolHots(rt, r => D.toCorridor(r, "lift"));
+    mezzHots(rt, { enterTube, watch });
     // (the seats' stock first-time lines are stage directions — "*sits*": the hotel's seats speak through their own onUse)
     for (const u of rt.data.usables || []) u.used = Math.max(1, u.used | 0);
     rt.hot({ id: "shoot", x: 3.6, z: 2.6, r: 1.3, label: ic("camera", "Watch the photo shoot"), action: r => r.say(SHOOT.name, "You! In the teal! Step left — you're in the shot. …Actually stay. You make it look busy. Mazel tov to THEM, not you.", { emoji: "📸", person: r.byId.photog }) });
     rt.hot({ id: "crew", x: 4.8, z: 5.6, r: 1.3, label: ic("talk", "Talk to the stewardess"), action: r => r.say("A TKA stewardess", pick(CREW), { emoji: "✈️", person: r.byId.crew }) });
-    rt.hot({ id: "window", x: -6.5, z: ZB + 1.6, r: 1.5, label: ic("talk", "Talk to the plane-spotter"),
+    rt.hot({ id: "window", x: -4.5, z: ZB + 1.6, r: 1.2, enabled: r => r.lulu.obj.position.y > MEZZ.y - 0.5, label: ic("talk", "Talk to the plane-spotter"),
         action: r => r.say("A plane-spotter", pick(["That's a Kugel Air 7-Shmear-7. You can tell by the… everything.", "I've been coming here since 1974. The planes change. The carpet doesn't.", "Shh. A heavy is coming in. …It's a seagull."]), { emoji: "🔭", person: r.byId.spotter }) });
 }
 
@@ -505,9 +451,12 @@ function tick(rt, dt) {
     roomTick(rt, dt);
     poolTick(rt, dt);
     datesTick(rt, dt);
+    tubeTick(rt, dt);
+    viewTick(rt, dt);
+    watchTick(rt);
     // the cast: only the zone she's in is drawn (the lobby / the pool deck / her room — each out of the others' sight)
     if (D.crowd) {
-        const zone = D.inRoom ? "room" : D.atPool ? "pool" : "lobby";
+        const zone = D.inRoom ? "room" : D.atPool ? "pool" : D.inTube ? "tube" : "lobby";
         for (const a of D.crowd.agents) a.scale = (a.zone || "lobby") === zone ? 1 : 0.0001;
         D.crowd.update(dt, rt.set.camera);
         hatsTick(rt);
@@ -519,9 +468,11 @@ function tick(rt, dt) {
 export const LOBBY_DEF = defineInterior({
     id: "hotelLobby", name: NAME, short: "the hotel", emoji: "", title: "THE TKA HOTEL", model: "hotel_lobbykit",
     tagline: "The Flight Center · since 1962", models: ["npcWoman", "npcMan", "luluPerson"], light: "indoor",
-    get ceil() { const r = current(), d = r && r.data; return d && d.inRoom ? 3.0 : d && d.atPool ? 9.0 : CEIL - 0.8; },      // (her room's ceiling is lower)
+    // (her room's ceiling is lower; in a tube it's over the carpet she's on — the engine's orbit reads it above her feet, so
+    //  it follows her up the slope; the tube's camera sits below her eye line, so the clip's absolute use never applies)
+    get ceil() { const r = current(), d = r && r.data; return d && d.inRoom ? 3.0 : d && d.atPool ? 9.0 : d && d.inTube ? 2.15 : CEIL - 0.8; },
     cam: { dist: 7.4, height: 4.4 }, walkSpeed: 3.4,
     ground: (x, z) => groundAt(x, z),
     build, tick,
-    dispose(rt) { if (rt && rt.data && rt.data.bedCam) bedCam(rt, false); if (rt && rt.data && rt.data.crowd) rt.data.crowd.dispose(); },
+    dispose(rt) { if (rt && rt.data && rt.data.bedCam) bedCam(rt, false); if (rt && rt.data && rt.data.watch) watch(rt, false); if (rt && rt.data && rt.data.tubeCam) tubeOff(rt); if (rt && rt.data && rt.data.crowd) rt.data.crowd.dispose(); },
 });

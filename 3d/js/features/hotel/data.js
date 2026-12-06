@@ -120,6 +120,7 @@ export const PLANE_LINES = {
     cockpit: ["'NO PASSENGERS'. Rude, but fair.", "'We are cruising at zero feet,' says the door.", "I bet there's a kugel in there. A pilot's kugel."],
     tourist: ["Honey, the WINDOWS are round!", "It's like flying in 1960, minus the smoking. Thank goodness.", "Is the plane… on? No? Okay good."],
     stairs: "BOARD THE KUGELSTELLATION",
+    guestsNight: "\"After dark: hotel guests only.\" The plane has a bouncer now. It's a sign. The sign is the bouncer.",
 };
 
 /** 💑 THE LOUNGE'S DATES — a named cast, ACTED (body language first, a short line now and then). Each couple has an arc of
@@ -165,7 +166,7 @@ export const CAST = {
  *  the hotel's OWN signs on free ground (the airport's roads are untouched), the valet at the front (pricey — a comped stay
  *  includes it), the cheaper self-park lot round the corner (a walk; the shuttle "every 2 hours, ish"). Hotel-local (x, z). */
 export const PARK = {
-    valet: 25, self: 8,
+    valet: 25, self: 8, bringMax: 2,
     podium: { x: 4.6, z: -24.2 }, drop: { x: 6.0, z: -28.4 },               // (the drop: the kerb lane by the carpet)
     lot: { x0: -53, x1: -37, z0: -60, z1: -29 }, pay: { x: -36.2, z: -31.5 }, valetBay: { x: -50.5, z: -57.5 },
     signs: [
@@ -182,5 +183,100 @@ export const PARK = {
         valetBack: ["Here she is. I only drove her a LITTLE.", "Your car, madam. I adjusted the seat. And the radio. And the mirrors."],
         selfPaid: "…that's a very long ticket.",
         valetPoor: "No coins, no valet. The self-park's round the corner — the shuttle comes every two hours. Ish.",
+        bringAsk: "Which one, madam? I'll have it round front before you can say 'valet'.",
+        bringNone: "All your cars are here or with you, madam. Or in the impound. I don't do impounds.",
+        bring: name => `Your ${name}, madam. It came a LONG way. It's tired.`,
+        bringMax: "Two cars a day, madam. I have a back.",
     },
 };
+
+// ── ROUND 2 (ci/hotel2; the owner 2026-12-06: "slightly bigger from the inside… the long red halls walkable… viewing the
+//    planes from the hotel window doesn't really work… a reason to ever use the hotel room") ──
+
+/** 🚇 The two flight tubes, walked end to end (tubes.js): lobby-local zones far off the lobby's walls. z1 = the lobby end
+ *  (her start), z0 = the far end; the floor rises `rise` m along the way; the oval is 2·a wide, 2·b tall, its middle `cy`
+ *  over the carpet. "rooms" → the guest wing (her door, the pool lift); "terminal" → Terminal 4½. */
+export const TUBE = {
+    a: 1.5, b: 1.6, cy: 1.0, walk: 0.95, rise: 1.2, start: 3.6, out: 0.6,
+    tubes: {
+        rooms: { x: 80, z0: 24, z1: 62, mouth: 1 },       // (mouth: +1 = the lobby's right balcony, −1 its left)
+        terminal: { x: 110, z0: 24, z1: 62, mouth: -1 },
+    },
+    wing: { x0: 78.85, x1: 92, z0: 19.6, z1: 24.2, doors: [83.2, 86.6, 90.0], lift: { x: 91.3, z: 21.9 } },
+    passer: { speed: 1.25 },
+};
+export const TUBE_LINES = {
+    in: ["The tube! Red carpet the WHOLE way. I'm a movie star.", "It goes UP. Gently. Like my credit card bill.", "It's like walking through a seashell. A seashell with carpet."],
+    end: ["The guest wing. It's so quiet I can hear my earrings.", "Ooh, a hallway that curves. Very 1962."],
+    term: ["Terminal 4½ that way. The light at the end of the tube.", "Look at that glow. It's either the terminal or the future."],
+    locked: "Locked. Doris has the keys — and opinions.",
+    poolGuests: "The pool's for guests. The elevator knows. It's very strict.",
+    stewardess: ["Evening, hon!", "Mind the carpet — it's older than both of us.", "Nice walk, right? Best tube in Queens.", "Room 342 ordered six pickles. I don't ask."],
+};
+
+/** 🏛️ The lobby's upper level (lounge.js): balconies along both side walls, stairs up beside the desk + the bar, a
+ *  footbridge along the great window; a tiny museum on the left balcony. y = the balcony floor. */
+export const MEZZ = { y: 3.6, x: 12, z0: -12.8, z1: -0.5, bz: -10.9, stair: { x0: 12.2, x1: 14.8, bot: 6.5 }, mouthZ: -6.5 };
+export const MUSEUM = {
+    title: "THE TKA MUSEUM · 1962–FOREVER",
+    pieces: [
+        { id: "uniform62", z: -2.0, top: "#C62828", bot: "#C62828", hair: "#F9A825", label: "The 1962 stewardess uniform", line: "Pillbox hat, white gloves, a smile you could see from Teaneck. The gloves were for the kugel." },
+        { id: "uniform71", z: -3.5, top: "#FF8F00", bot: "#FF8F00", hair: "#5D4037", label: "The 1971 uniform", line: "ORANGE. Somebody in 1971 decided the passengers needed waking up." },
+        { id: "pilot", z: -5.0, top: "#1A237E", bot: "#1A237E", hair: "#9E9E9E", hat: true, label: "Captain Feivel's uniform", line: "Captain Feivel flew the Miami run 400 times. He landed every one. He clapped for himself every one." },
+    ],
+    living: { z0: -10.4, z1: -7.6, label: "The 1962 living room", line: "A sofa you sink into, a TV the size of a fridge, a lamp like a planet. Bubbe has this EXACT room. Still." },
+};
+
+/** ✈️ THE VIEW (view.js): one real airfield behind whichever window she's at — the ground with its runway, a sky, and a
+ *  full-size jet (the airport's own plane model in a parody livery) taking off or landing across it. Per zone: where the
+ *  glass is (lobby-local x, z) and how far above the ground she stands (h). */
+export const VIEW = {
+    run: 110, every: [20, 30], hum: 170,
+    zones: { lobby: { x: 0, z: -13.4, h: 0.3 }, room: { x: 46, z: -4.7, h: 10 }, pool: { x: -50, z: -7.2, h: 24 } },
+};
+/** 📒 The spotter's card: every tail she's seen from a TKA window (the airport's four parody airlines + four the hotel's
+ *  spotters swear by). Paint / Tail / Stripe = the plane model's three paint materials. Finishing it = a framed print in her
+ *  room + a badge — never coins. */
+export const SPOTTER = [
+    { name: "KUGEL AIR", Paint: "#FFF8E7", Tail: "#E0A526", Stripe: "#8D5524", line: "Kugel Air! Late, golden, a little heavy. Like the real thing." },
+    { name: "EL OY", Paint: "#F7FBFF", Tail: "#1E5AA8", Stripe: "#1E5AA8", line: "El Oy. Everyone on it is kvetching about the legroom. I can FEEL it." },
+    { name: "SHMEAR JET", Paint: "#FFFFFF", Tail: "#E53935", Stripe: "#FFB300", line: "Shmear Jet! The everything-bagel tail. I can almost smell the scallion." },
+    { name: "NU? AIR", Paint: "#F3F6F8", Tail: "#7B1FA2", Stripe: "#26A69A", line: "Nu? Air. Even the plane looks like it's asking a question." },
+    { name: "TRANS KUGEL", Paint: "#FFF8E1", Tail: "#C62828", Stripe: "#C62828", line: "A TKA! The old red tail! The plane-spotter's going to faint." },
+    { name: "BAGEL PACIFIC", Paint: "#FFFDF5", Tail: "#2E7D32", Stripe: "#F9A825", line: "Bagel Pacific. Nonstop to anywhere with a toaster." },
+    { name: "OY VEY EXPRESS", Paint: "#F5F5F5", Tail: "#00838F", Stripe: "#F06292", line: "Oy Vey Express! It even takes off with a sigh." },
+    { name: "SCHLEP AIR", Paint: "#EFEBE9", Tail: "#5D4037", Stripe: "#FF7043", line: "Schlep Air. Everyone's carrying four bags. On the OUTSIDE." },
+];
+export const VIEW_LINES = {
+    watch: ["Okay. Plane time. Shh.", "Front-row seat. Planes, please.", "I'm not staring. I'm SPOTTING."],
+    hum: ["The glass is humming!", "You can feel it in your teeth. Soundproof, my foot.", "WHOOSH. Okay, a quiet whoosh."],
+    card: n => `${n} of ${SPOTTER.length} on my spotter's card.`,
+    done: "THE WHOLE CARD! Every tail! I'm framing this.",
+    tableNo: "\"Reserved for hotel guests.\" — the little sign. It has an attitude.",
+};
+
+/** 🛎️ What a room is FOR — on the desk's card before she pays (stay.js); every line a real effect. */
+export const STAY2 = {
+    day: 60, dayHours: 3, dayRested: 45, dayMax: 1,
+    perks: "base till noon · sleep = Rested + breakfast · a stash · a hide-out · concierge · pool · valet brings any car",
+    dayPerks: "3 hours · a nap + a shower = Rested 45 min · your day goes on",
+};
+/** 🧑‍💼 The concierge (the desk's second ✋, guests only): ONE useful thing a real day. */
+export const CONCIERGE = {
+    name: "Mr. Ostrow (the concierge)", colors: { Shirt: "#212121", Top: "#212121", Pants: "#212121", Bottom: "#212121", Hair: "#BDBDBD" },
+    cab: 40, places: ["makolet", "pizza", "bakery", "van"],
+    lines: {
+        hi: "Ostrow, concierge. One favour a day, and I make it count. What'll it be?",
+        used: "I already did you a favour today. Tomorrow, another. That's how favours work.",
+        notGuest: "The concierge is for guests, dear. Take a room and I'm all yours — one favour a day.",
+        specials: (what, where) => `Today: ${what} at ${where}. It's on your Map. Don't say I never did anything for you.`,
+        noSpecials: "Nothing on special today. The whole town is full price. A tragedy.",
+        cab: where => `A cab to ${where}. Your car follows with the valet — he drives better than he parks.`,
+        cabNoPin: "Ping a place in town on your Map first — then I know where to send you.",
+        cabNo: why => `Not now, dear. ${why}`,
+        wake: "Tomorrow morning Manny brings coffee with the call. You'll wake up RESTED. Like a person.",
+        broke: "The cab is 40, dear. Your wallet says 'walk'.",
+    },
+};
+/** 📞 Room service from the shops (concierge.js): what the town's shops sell, brought up at a mark-up (a stay's cap). */
+export const RS_SHOP = { markup: 1.5, goods: ["pepper", "shield", "coffee", "bamba", "knots", "babka"], cap: 4 };

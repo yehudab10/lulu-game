@@ -9,7 +9,7 @@ module.exports = {
   async run(t) {
     const g = t.game;
     if (!await t.until(`__lulu3d.state === "title"`, "the title", 60000)) return;
-    await g(`(ctx.hotel.debug.SAVE.stay = { day: "x", until: Date.now() + 6 * 3600000, suite: false, from: "paid", room: 307, robe: false, rs: 0, slept: 1 }, true)`);
+    await g(`(ctx.hotel.debug.SAVE.stay = { day: "x", until: Date.now() + 6 * 3600000, suite: false, from: "paid", room: 307, robe: false, rs: 0, slept: 1, wake: 1 }, true)`);
     await g(`L3.startRun({ mode: "cruise" })`);
     const inn = await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "she wakes up in the hotel", 90000);
     t.check(`the run starts at the hotel (${await g(`ctx.hotel.debug.WAKE.last`)})`, inn);
@@ -17,6 +17,9 @@ module.exports = {
     await t.frames(30);
     const r = await g(`(() => { const r = __interiors.room; return { inRoom: !!r.data.inRoom, morning: !!r.data.morning, woke: ctx.hotel.stay().woke }; })()`);
     t.check("…in her room, in the morning (once a stay)", r.inRoom && r.morning && r.woke === true, JSON.stringify(r));
+    // ⏰ the concierge's wake-up call (ci/hotel2): she wakes Rested, with coffee
+    const wc = await g(`(() => { const L = ctx.perks && ctx.perks.list ? ctx.perks.list() : []; const r = L.find(b => b.id === "rested"), c = L.find(b => b.id === "coffee"); return { rested: r ? r.from : null, coffee: c ? c.from : null }; })()`);
+    t.check("⏰ …the wake-up call: Rested + coffee from the hotel", wc.rested === "hotel" && wc.coffee === "hotel", JSON.stringify(wc));
     await t.until(`!!(__interiors.room.data.manny && __interiors.room.data.manny.p.obj.visible)`, "Manny brings breakfast", 20000);
     await t.frames(20);
     await t.shot("wake-room");
