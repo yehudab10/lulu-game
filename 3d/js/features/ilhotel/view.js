@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { Parts } from "../jerusalem/geo.js";
 
 const tag = (m, v) => { m.userData.view = v; return m; };
-function basic(own, color = "#FFFFFF") { return own(new THREE.MeshBasicMaterial({ vertexColors: true, color, fog: false })); }
+function basic(own, color = "#FFFFFF") { return own(new THREE.MeshBasicMaterial({ vertexColors: true, color, fog: false, toneMapped: false })); }   // (untoned: the stone stays stone, not a pale wash)
 /** A vertical gradient plane (the sky): top → mid → bottom colours. */
 function skyPlane(own, w, h, cols, x, y, z) {
     const g = new THREE.PlaneGeometry(w, h, 1, 8), c = new THREE.Color(), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
@@ -41,8 +41,8 @@ export function buildView(rt, kind, zGlass) {
     let day = [], night = [];
     if (kind === "sea") {
         const Y = -40;                                     // (the 14th floor)
-        const skyD = tag(skyPlane(own, 900, 420, ["#F3B36A", "#F7C98B", "#AFCFE8", "#7FB2DE", "#5C97D1"], 0, Y + 200, z0 - 420), "sky");
-        const skyN = tag(skyPlane(own, 900, 420, ["#2A2F55", "#1B2147", "#121838", "#0B1030", "#070A22"], 0, Y + 200, z0 - 420), "sky");
+        const skyD = tag(skyPlane(own, 1800, 700, ["#F3B36A", "#F7C98B", "#AFCFE8", "#7FB2DE", "#5C97D1"], 0, Y + 300, z0 - 420), "sky");
+        const skyN = tag(skyPlane(own, 1800, 700, ["#2A2F55", "#1B2147", "#121838", "#0B1030", "#070A22"], 0, Y + 300, z0 - 420), "sky");
         const S = new Parts();
         S.box(1400, 0.2, 380, 0, Y, z0 - 230, "#2D7FB0");                                 // the sea
         for (let i = 0; i < 18; i++) S.box(60 + (i * 37) % 90, 0.05, 0.6, -300 + (i * 131) % 600, Y + 0.12, z0 - 70 - i * 18, "#BFE3F2");   // the swell
@@ -69,9 +69,9 @@ export function buildView(rt, kind, zGlass) {
         return finish(group, day, night, "sea", cam);
     }
     // ── the walls of the Old City ──
-    const Y = -15, ZW = z0 - 30;                            // (the room is high up; the walls stand across the valley)
-    const skyD = tag(skyPlane(own, 700, 300, ["#EAD9B8", "#D9E6EE", "#A9CBE6", "#86B6DF"], 0, Y + 150, z0 - 300), "sky");
-    const skyN = tag(skyPlane(own, 700, 300, ["#3A3450", "#1F2348", "#121838", "#090C26"], 0, Y + 150, z0 - 300), "sky");
+    const Y = -9, ZW = z0 - 34;                             // (the room is high up; the walls stand across the valley)
+    const skyD = tag(skyPlane(own, 1600, 640, ["#EAD9B8", "#D9E6EE", "#A9CBE6", "#86B6DF"], 0, Y + 260, z0 - 300), "sky");
+    const skyN = tag(skyPlane(own, 1600, 640, ["#3A3450", "#1F2348", "#121838", "#090C26"], 0, Y + 260, z0 - 300), "sky");
     const Wp = new Parts(), STONE = ["#E2CFA8", "#D9C39A", "#E8D6B2", "#D3BC92"];
     const wallTop = Y + 13;
     for (let x = -120; x < 120; x += 6) {
@@ -79,8 +79,10 @@ export function buildView(rt, kind, zGlass) {
         Wp.box(6.05, hgt, 3, x + 3, Y + hgt / 2, ZW, STONE[i % 4]);
         for (let k = 0; k < 3; k++) Wp.box(1.1, 1.2, 1.2, x + 0.9 + k * 2.1, Y + hgt + 0.6, ZW + 0.9, STONE[(i + k + 1) % 4]);
         Wp.box(6.05, 0.35, 0.3, x + 3, Y + 3.2, ZW + 1.6, "#CDB48A");
+        if (i % 2) Wp.box(0.5, 1.6, 0.2, x + 3, Y + hgt - 3, ZW + 1.55, "#4A3B2C");      // an arrow slit
+        Wp.box(6.05, 1.4, 0.2, x + 3, Y + 0.7, ZW + 1.55, "#B79F76");                // the old courses at the foot
     }
-    for (const x of [-96, -66, -38, 22, 50, 80, 110]) { Wp.box(9, 17, 7, x, Y + 8.5, ZW + 1.5, STONE[(x >>> 2) % 4]); for (let k = 0; k < 4; k++) Wp.box(1.2, 1.3, 1.3, x - 3.4 + k * 2.27, Y + 17.65, ZW + 4.6, STONE[k % 4]); }
+    for (const x of [-96, -66, -38, 22, 50, 80, 110]) { Wp.box(9, 17, 7, x, Y + 8.5, ZW + 1.5, STONE[(x >>> 2) % 4]); for (let k = 0; k < 4; k++) Wp.box(1.2, 1.3, 1.3, x - 3.4 + k * 2.27, Y + 17.65, ZW + 4.6, STONE[k % 4]); for (const y of [7, 12]) Wp.box(0.6, 1.9, 0.2, x, Y + y, ZW + 5.1, "#4A3B2C"); Wp.box(9.1, 0.4, 0.3, x, Y + 15.6, ZW + 5.05, "#BFA77C"); }
     // Jaffa Gate's tower + the gate's arch (dark), the citadel's mass + the Tower of David's minaret beside it
     Wp.box(14, 19, 10, -8, Y + 9.5, ZW + 2.5, "#D6BF93"); Wp.box(4.4, 6.5, 0.4, -8, Y + 3.3, ZW + 7.6, "#3B2F25");
     Wp.box(26, 21, 18, -30, Y + 10.5, ZW - 4, "#DCC49A");
@@ -93,8 +95,9 @@ export function buildView(rt, kind, zGlass) {
     for (let i = 0; i < 26; i++) { const x = -110 + i * 8.6 + (i * 37 % 5), h = 6 + (i * 13 % 7); C.box(7, h, 8, x, Y + h / 2 + 8, ZW - 14 - (i * 7 % 12), STONE[i % 4]); }
     C.sphere(6, 14, Y + 22, ZW - 22, "#F4EFE6", { sy: 0.8, seg: 12 }); C.box(10, 6, 10, 14, Y + 17, ZW - 22, "#E6D6B6");
     C.sphere(4, 64, Y + 18, ZW - 30, "#9E9E9E", { sy: 0.7, seg: 10 });
-    C.box(700, 0.5, 30, 0, Y, z0 - 14, "#B9A57A");                                 // the valley floor
-    for (let i = 0; i < 40; i++) { const x = -110 + (i * 53 % 220), z = z0 - 4 - (i * 7 % 22); if (i % 3) C.sphere(1.4 + (i % 3) * 0.3, x, Y + 1.6, z, "#7C8F5A", { seg: 6 }); else C.cone(0.9, 6, x, Y + 3, z, "#3F5F38", 7); }
+    C.box(700, 0.5, 40, 0, Y, z0 - 18, "#B9A57A");                                 // the valley floor
+    C.box(700, 0.3, 5, 0, Y + 0.3, ZW + 12, "#6E6A64");                            // the road along the walls
+    for (let i = 0; i < 70; i++) { const x = -110 + (i * 53 % 220), z = z0 - 5 - (i * 17 % 24); if (i % 3) C.sphere(1.4 + (i % 3) * 0.3, x, Y + 1.6, z, "#7C8F5A", { seg: 6 }); else C.cone(0.9, 6, x, Y + 3, z, "#3F5F38", 7); }
     for (let i = 0; i < 12; i++) C.box(9, 4 + (i % 4), 7, -100 + i * 18, Y + 2, z0 - 3 - (i % 2) * 4, STONE[(i + 1) % 4]);    // the roofs just below her window
     const city = tag(meshOf(C, own, basic(own)), "city");
     const cityN = city.clone(); cityN.material = basic(own, "#6B6A8A");
@@ -106,7 +109,7 @@ export function buildView(rt, kind, zGlass) {
     moon.position.set(40, Y + 75, z0 - 290);
     group.add(skyD, skyN, walls, wallsN, city, cityN, lights, moon);
     day = [skyD, walls, city]; night = [skyN, wallsN, cityN, lights, moon];
-    const cam = { pos: new THREE.Vector3(0, 1.55, zGlass - 0.25), at: new THREE.Vector3(-6, -4.5, ZW) };
+    const cam = { pos: new THREE.Vector3(0.9, 1.7, zGlass - 0.22), at: new THREE.Vector3(2, Y + 11, ZW), atUp: new THREE.Vector3(2, Y + 7, ZW) };   // (just past the glass, beside the mullion, over the rail)
     return finish(group, day, night, "walls", cam);
 }
 function finish(group, day, night, kind, cam) {

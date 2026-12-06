@@ -4121,3 +4121,25 @@ wraps `ctx.er.admit` while `region.abroad` → 🚑 Ichud Kugel (data `MEDIC`: t
 wing — drawn only then; `CABIN.window`), `CB.viewMix()` for tests. Tests `abroad.js` (on a phone held upright: the gate rows,
 the passport, the whole trip, missing a flight, turned back when wanted, 0 coins gets home, a reload abroad, Dina) +
 `abroadmp.js` (two pages: JOIN across the ocean refused both ways, allowed within one).
+
+## A place to stay abroad (`features/ilhotel/`, roadmap 49 stage 4)
+**One stays engine** — `features/hotel/stay.js` › `makeStays(SAVE, now, cfg)`: `book({ kind, price, item, nights, room,
+suite, from, extra })` pays through `buyExtra(cfg.shop…)` (never below 0), sets the key + checkout (`cfg.checkoutHour` on
+`cfg.offsetH`'s clock), emits `<cfg.ev>:checkin / :checkout`; `current()`, `checkOut(why)`, `guest()`. The TKA keeps its
+layer on top (`checkIn` — comps, the day room) with `TKA_CFG` = its old numbers; ilhotel builds its own with `data.js` ›
+`CFG` (Israel's clock, its own save `ilhotel`: a stay abroad never touches the TKA's stay or a home).
+**A town declares its beds as DATA** (`towns/<id>.js`): `hotel: { id, style: "grand" | "tower", view: "walls" | "sea",
+shabbos, lot, door, rooms: [{ id, price, name?, perks? }] }` (one or a list) + `beds: [{ id, kind: "hostel" | "couch",
+price, shabbos, door }]`; names + lines come from `data.js` › `PLACES[id]` when it has one, else the style's defaults — a
+town's data alone is enough (the test's stub "tower" proves it). On `town:enter` `index.js` builds the fronts on their lots
+(merged, jerusalem/geo.js Parts, one ✋ spot for every door, colliders through `ctx.town.addCollider`) and pins
+`ilhotel:<town>:<id>` with a "what you get" line. Rooms (`rooms.js`, interiors engine, code-built): `ilLobby` (grand /
+tower: the desk, the concierge, the forty-salad buffet, the pianist, the doorman, a guest crowd — Shabbos: families),
+`ilRoom` (the window: `view.js` builds the view INTO the room's scene beyond the glass, unlit + merged, MEASURED by
+`viewMix` — the test asks walls / sea most, upright + sideways), `ilHostel`, `ilCouch`. Lobby ⇄ room = the lift, its own
+state `ilLift` (the town keeps standing — `abroadTransit` isn't a town state); heist/bank.js's TOWN_INTERIORS lists the
+four rooms. **Where she wakes**: `ctx.abroad.addBed(fn)` — abroad's `startAbroad` asks each bed first; a stay in the city
+she's in starts the next run IN her room (morning after a night, once), out of the door into that town. **Shabbos** by
+Israel's clock (`ctx.il`): no paid booking, a booked stay goes on (the Shabbos lift). A stay ends on the flight home /
+a deport (`region` → us, `abroad:deported`). connect rows `ilSuiteGuest` / `ilBusiness` offer the suite at the room's
+price (`where: "ilLobby"`, the desk takes it). Test `ilhotel.js` (`ILHOTEL_PART=` runs parts).

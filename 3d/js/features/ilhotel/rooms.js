@@ -14,7 +14,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { Crowd, path } from "../airport/terminal-crowd.js";
 import { models } from "../../models.js";
 import { wallet } from "../../core/save.js";
-import { kit } from "../abroad/kit.js";
+import { kit as abroadKit } from "../abroad/kit.js";
 import { signTex } from "./outside.js";
 import { buildView, viewMix } from "./view.js";
 import { STYLE, LULU, BUFFET, BREAKFAST, CONCIERGE } from "./data.js";
@@ -25,9 +25,16 @@ const small = t => `<small>${t}</small>`;
 const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 const MODELS = ["airportTerminalProps", "npcMan", "npcWoman", "npcKid"];
 const placeOf = rt => (rt.opts && rt.opts.place) || ST.PL_.byId["jerusalem:kingdovid"] || Object.values(ST.PL_.byId)[0];
+/** abroad/kit.js's box kit, its box() here as box(w, h, d, x, y, z, colour, ry?) — the room code reads position first
+ *  (a colour / material in the 4th place still works: the kit's own order). */
+function kit(rt) {
+    const K = abroadKit(rt), box = K.box;
+    K.box = (w, h, d, a, b, c, e, ry = 0) => (typeof a === "string" || (a && a.isMaterial) ? box(w, h, d, a, b, c, e, ry) : box(w, h, d, e, a, b, c, ry));
+    return K;
+}
 
 /** The shell: a floor, four walls (the back one may have a window hole), a ceiling, a cornice. */
-function shell(B, { X0, X1, Z0, Z1, H, floor, wall, ceil, trim, hole = null, front = 1.2 }) {
+function shell(B, { X0, X1, Z0, Z1, H, floor, wall, ceil, trim, hole = null, front = 0.35 }) {
     B.box(X1 - X0, 0.08, Z1 - Z0, floor, (X0 + X1) / 2, -0.04, (Z0 + Z1) / 2);
     if (hole) {
         const { x0, x1, y0, y1 } = hole;
@@ -77,7 +84,7 @@ const DESK = { x: 0, z: -4.5 }, LIFT = { x: 8.2, z: -5.6 }, CONC = { x: 6.0, z: 
 defineInterior({
     id: "ilLobby", name: "the hotel", short: "the hotel", emoji: "🛎️", title: "THE HOTEL", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#D8C9AE",
-    cam: { dist: 7.0, height: 4.4, lookY: 1.0, clampX: 7 }, walkSpeed: 3.4, noWalkOut: true,
+    ceil: LB.H, cam: { dist: 7.0, height: 4.4, lookY: 1.0, clampX: 7, open: { z1: 4 } }, walkSpeed: 3.4, noWalkOut: true,
     bounds: { x0: LB.X0 + 0.5, x1: LB.X1 - 0.5, z0: LB.Z0 + 0.5, z1: LB.Z1 - 0.4 },
     build: lobbyBuild, tick: crowdTick, dispose: crowdDispose,
 });
@@ -291,7 +298,7 @@ const RR = { X0: -4.2, X1: 4.2, Z0: -3.4, Z1: 3.2, H: 3.3 }, WIN = { x0: -2.0, x
 defineInterior({
     id: "ilRoom", name: "her room", short: "the room", emoji: "🛏️", title: "YOUR ROOM", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#CDBFA6",
-    cam: { dist: 5.0, height: 2.9, lookY: 1.0, clampX: 2.6 }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
+    ceil: RR.H, cam: { dist: 5.0, height: 2.9, lookY: 1.0, clampX: 2.6, open: { z1: 3 } }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
     bounds: { x0: RR.X0 + 0.4, x1: RR.X1 - 0.4, z0: RR.Z0 + 0.5, z1: RR.Z1 - 0.4 },
     build: roomBuild, tick: crowdTick, dispose: roomDispose,
 });
@@ -304,7 +311,7 @@ function roomBuild(rt) {
     rt.pointLight("ilr", "#FFE7C2", 3, 9, 1.4, true);
     rt.cols.length = 0;
     const { X0, X1, Z0, Z1, H } = RR;
-    shell(B, { X0, X1, Z0, Z1, H, floor: grand ? "#6D4C41" : "#E0D6C8", wall: grand ? "#EFE3CC" : "#FAFAF6", ceil: "#FBF7EE", trim: grand ? "#C9A227" : "#CFD8DC", hole: WIN, front: 1.0 });
+    shell(B, { X0, X1, Z0, Z1, H, floor: grand ? "#6D4C41" : "#E0D6C8", wall: grand ? "#EFE3CC" : "#FAFAF6", ceil: "#FBF7EE", trim: grand ? "#C9A227" : "#CFD8DC", hole: WIN });
     for (let x = X0 + 0.3; x < X1; x += 0.6) B.box(0.02, 0.085, Z1 - Z0, x, -0.035, (Z0 + Z1) / 2, grand ? "#5D4037" : "#D7CCC8");      // floorboards
     B.box(4.6, 0.02, 3.4, -0.4, 0.012, 0.6, grand ? "#8A1C25" : "#B3E5FC");                    // the rug
     // the window: a stone frame, a sill, mullions, heavy drapes + a pelmet (grand) / a sliding door + linen (tower)
@@ -379,8 +386,8 @@ function lookOut(rt, P) {
     rt.updateCamera = (dt, snap) => {
         d.lookT -= dt || 0;
         const up = cam.aspect < 1;
-        cam.position.copy(v.cam.pos); cam.lookAt(v.cam.at);
-        const fov = up ? 74 : 52; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+        cam.position.copy(v.cam.pos); cam.lookAt(up && v.cam.atUp ? v.cam.atUp : v.cam.at);   // (a phone held upright: a touch lower — less sky)
+        const fov = up ? 58 : 52; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
         if (d.lookT <= 0 && !RM.hold) stopLook(rt);
     };
     rt.lulu.obj.visible = false; rt.busy = true;
@@ -423,7 +430,7 @@ const HS = { X0: -5, X1: 5, Z0: -3.4, Z1: 3.4, H: 3.1 };
 defineInterior({
     id: "ilHostel", name: "the hostel", short: "the hostel", emoji: "🛏️", title: "THE HOSTEL", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
-    cam: { dist: 5.6, height: 3.2, lookY: 1.0, clampX: 3 }, walkSpeed: 2.8, noWalkOut: true,
+    ceil: HS.H, cam: { dist: 5.6, height: 3.2, lookY: 1.0, clampX: 3, open: { z1: 3 } }, walkSpeed: 2.8, noWalkOut: true,
     bounds: { x0: HS.X0 + 0.4, x1: HS.X1 - 0.4, z0: HS.Z0 + 0.4, z1: HS.Z1 - 0.4 },
     build: hostelBuild, tick: crowdTick, dispose: crowdDispose,
 });
@@ -500,7 +507,7 @@ const RC = { X0: -4.6, X1: 4.6, Z0: -3.2, Z1: 3.2, H: 3.0 };
 defineInterior({
     id: "ilCouch", name: "Dodah Ruchie's", short: "Ruchie's", emoji: "🛋️", title: "DODAH RUCHIE'S", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
-    cam: { dist: 5.4, height: 3.1, lookY: 1.0, clampX: 3 }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
+    ceil: RC.H, cam: { dist: 5.4, height: 3.1, lookY: 1.0, clampX: 3, open: { z1: 3 } }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
     bounds: { x0: RC.X0 + 0.4, x1: RC.X1 - 0.4, z0: RC.Z0 + 0.4, z1: RC.Z1 - 0.4 },
     build: couchBuild, tick: crowdTick, dispose: crowdDispose,
 });

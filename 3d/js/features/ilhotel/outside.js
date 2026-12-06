@@ -165,7 +165,7 @@ function doorway(group, P, own) {
     W.sphere(0.16, 1.25, 2.55, 0.05, "#FFE9B0", { seg: 8 });
     if (hostel) {
         const C = ["#E53935", "#FDD835", "#43A047", "#1E88E5", "#8E24AA", "#FB8C00"];
-        for (let i = 0; i < 9; i++) A.cone(0.14, 0.3, -1.6 + i * 0.4, 3.95 - Math.abs(i - 4) * 0.03, 0.2, C[i % C.length], 3);
+        for (let i = 0; i < 9; i++) A.cone(0.14, 0.3, -1.6 + i * 0.4, 4.68 - Math.abs(i - 4) * 0.03, 0.2, C[i % C.length], 3);
         A.box(0.5, 0.65, 0.28, 2.0, 1.25, 0.9, "#558B2F");                                // a backpack, on a backpacker
         person(A, 2.0, 0.6, Math.PI * 0.85, { top: "#FFB74D", bottom: "#455A64", seed: 7 });
         signMesh(group, own, SIGNS.hostel, 2.8, 0.9, 0, 4.0, 0.0, { bg: "#FFF59D", fg: ["#D84315", "#1565C0"], sizes: [1, 0.7], border: "#D84315" });

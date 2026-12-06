@@ -4,10 +4,27 @@
 //
 // A stay record (SAVE.stay) = the engine's { kind ("room" | "suite" | "bunk" | "couch"), until (noon tomorrow, Israel's),
 // room, slept… } + { place ("jerusalem:kingdovid"), town, pkind ("hotel" | "hostel" | "couch") }. One bed a night.
-import { ctx, emit, setState } from "../../core/ctx.js";
+import { ctx, emit, setState, registerState, on } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { makeStays, checkoutAt } from "../hotel/stay.js";
-import { transit, enterRoom } from "../abroad/kit.js";
+import { enterRoom, cardShow, cardHide } from "../abroad/kit.js";
+
+// the lift: a short card between the lobby and her room, in its OWN state (abroad's "abroadTransit" isn't one the town
+// keeps standing in — and the hotel is IN the town: out of the lift she's still on Yaffo St)
+const LT = { next: null, t: 0, hold: 1 };
+registerState("ilLift", {
+    hud: false, touch: false, pausable: false, world: false, driving: false,
+    update(dt) {
+        LT.t += dt;
+        if (LT.next && LT.t >= LT.hold) { const f = LT.next; LT.next = null; try { f(); } catch (e) { console.error("[ilhotel] lift", e); cardHide(); } }
+    },
+});
+on("boot", () => { if (ctx.town && ctx.town.allowState) ctx.town.allowState("ilLift"); });
+function transit(next, line, sub = "", hold = 1.2) {
+    cardShow(line, sub);
+    LT.next = next; LT.t = 0; LT.hold = ctx.TEST ? Math.min(hold, 0.4) : hold;
+    if (ctx.state !== "ilLift") setState("ilLift");
+}
 import { CFG, PLACES, STYLE, RESTED, LATE, LIFT, NIGHT, GOOD } from "./data.js";
 
 export const SAVE = store("ilhotel", { stay: null, stays: 0, nights: 0, tka: 0, tips: {}, fed: "", log: [] });

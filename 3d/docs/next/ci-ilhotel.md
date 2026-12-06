@@ -17,3 +17,6 @@
 - Tel Aviv: not on main yet → a stub hotel entry in the test (style "tower", the sea) proves data alone is enough.
 
 ## Left
+- Tel Aviv's seafront tower: `towns/telaviv.js` isn't on main yet (the other builder). The day it lands, its data adds
+  `hotel: { id, style: "tower", view: "sea", lot, door, rooms }` (+ a `PLACES` entry in `features/ilhotel/data.js` for its
+  name + lines) — nothing else; the test's `stub` part already builds a tower from data alone (the balcony measured: sea).

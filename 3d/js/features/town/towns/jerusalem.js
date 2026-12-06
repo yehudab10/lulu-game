@@ -165,8 +165,8 @@ export default {
         lot: { x0: -46, x1: -19, z0: 192, z1: 250 }, door: { x: -19, z: 221, ry: Math.PI / 2 },
         rooms: [{ id: "room", price: 420 }, { id: "suite", price: 1200 }] },
     beds: [
-        { id: "hostel", kind: "hostel", price: 25, door: { x: 130.2, z: -62, ry: -Math.PI / 2 } },
-        { id: "ruchie", kind: "couch", price: 0, door: { x: 60, z: 120.2, ry: Math.PI } },
+        { id: "hostel", kind: "hostel", price: 25, shabbos: true, door: { x: 130.2, z: -62, ry: -Math.PI / 2 } },
+        { id: "ruchie", kind: "couch", price: 0, shabbos: true, door: { x: 60, z: 120.2, ry: Math.PI } },
     ],
     traffic: {},
     routes: {},

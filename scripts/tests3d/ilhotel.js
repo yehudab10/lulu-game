@@ -12,7 +12,7 @@ const PART = (process.env.ILHOTEL_PART || "").split(",").filter(Boolean);
 module.exports = {
   name: "ilhotel",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,useit,foot,homes,interiors,perks,unstuck,pins&abroad=il&town=jerusalem",
+  query: "&enable=town,useit,foot,homes,interiors,perks,unstuck,pins,connect&abroad=il&town=jerusalem",
   save2d: { totalCoins: 6000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -98,6 +98,8 @@ module.exports = {
       t.check(`the lobby has its people (${L.people} named + ${L.crowd} guests): desk, concierge, doorman, pianist`, L.people >= 4 && L.crowd >= 8 && ["ilDesk", "ilConcierge", "ilBuffet", "ilLift", "ilPiano"].every(h => L.hots.includes(h)), JSON.stringify(L));
       const pf = await perf(40);
       t.check(`the lobby on a phone: ${pf.calls} draw calls (max ${pf.maxCalls}), ${pf.tris} triangles`, pf.maxCalls <= 110 && pf.maxTris < 400000, JSON.stringify(pf));
+      await g(`(() => { const r = ${R}; r.lulu.obj.position.set(0, 0, 1.2); r.lulu.obj.rotation.y = Math.PI; r.updateCamera(0, true); return true; })()`);
+      await t.frames(20);
       await t.shot("ilhotel-lobby");
       // book a room (420): the ONE stays engine, Israel's clock, this feature's own save
       await setCoins(5000);
@@ -107,7 +109,7 @@ module.exports = {
       t.check(`booked: ${s.kind} ${s.room}, until noon tomorrow (Israel's) · −420`, s.kind === "room" && s.hrs > 0 && s.hrs <= 37 && (await coins()) === 4580, JSON.stringify(s));
       t.check("…and the TKA's stay in New York is untouched", (await g(`JSON.stringify(ctx.hotel.debug.SAVE.stay)`)) === tka0 && (await g(`ctx.hotel.stay() && ctx.hotel.stay().room === 214`)));
       t.check("the engine is the TKA's own (features/hotel/stay.js, the ilhotel config)", await g(`ctx.ilhotel.debug.ST.stays.cfg.shop === "ilhotel" && ctx.ilhotel.debug.ST.stays.cfg.offsetH === 7 && typeof ctx.hotel.debug.stays.book === "function"`));
-      await talk(`__lulu3d.state === "abroadTransit" || (${R} && ${R}.def.id === "ilRoom")`, "the key → go up", /^Go up/);
+      await talk(`__lulu3d.state === "ilLift" || (${R} && ${R}.def.id === "ilRoom")`, "the key → go up", /^Go up/);
       if (!await inRoom("ilRoom", "the lift → her room")) return;
       await t.frames(30);
       await t.shot("ilhotel-room");
@@ -147,7 +149,7 @@ module.exports = {
       if (!await g(`${R} && ${R}.def.id === "ilRoom"`)) return;
       await g(`(ctx.perks.give("jetlag", { mins: 10, quiet: true }), true)`);
       await use("ilBed");
-      await t.until(`window.__interiors.room.data.morning && ctx.ilhotel.stay().slept > 0`, "sleep till morning", 20000);
+      await t.until(`window.__interiors.room.data.morning && __lulu3d.ctx.ilhotel.stay().slept > 0`, "sleep till morning", 20000);
       await t.frames(30);
       const pk = await g(`(() => { const L = ctx.perks.list(); return { rested: (L.find(b => b.id === "rested") || {}).left || 0, jet: ctx.perks.has("jetlag") }; })()`);
       t.check(`😴 a night at the King Dovid: Rested (${Math.round(pk.rested / 60)} min), jet lag gone`, pk.rested > 150 * 60 && !pk.jet, JSON.stringify(pk));
@@ -163,9 +165,11 @@ module.exports = {
         // down the lift → the lobby → out of the doors onto Yaffo St
         await g(`(${R}.leave(), true)`);
         await inRoom("ilLobby", "the lift down to the lobby", 30000);
+        await IL({ day: 3, hour: 8 });
         await use("ilBuffet");
-        await t.frames(10);
-        t.check("🍳 the forty-salad breakfast → Fed (a guest, once a stay)", await g(`ctx.perks.has("fed") && ctx.ilhotel.stay().breakfast === 1`));
+        await t.until(`__lulu3d.ctx.perks.has("fed")`, "breakfast served", 15000);
+        const bf = await g(`({ fed: ctx.perks.has("fed"), b: ctx.ilhotel.stay() && ctx.ilhotel.stay().breakfast, room: window.__interiors.room && window.__interiors.room.def.id })`);
+        t.check("🍳 the forty-salad breakfast → Fed (a guest, once a stay)", bf.fed && bf.b === 1, JSON.stringify(bf));
         await toStreet("out of the King Dovid onto Yaffo St");
         const o = await g(`(() => { const P = ctx.ilhotel.debug.place("jerusalem:kingdovid"), p = ctx.foot.pos; return +Math.hypot(p.x - P.out.x, p.z - P.out.z).toFixed(1); })()`);
         t.check(`…standing at the King Dovid's doors (${o} m)`, o < 2.5);
@@ -198,6 +202,7 @@ module.exports = {
     });
 
     await step("broke", async () => {
+      if (await g(`ctx.state === "interior"`)) await toStreet("back on the street");
       await g(`(ctx.ilhotel.debug.ST.endStay("test"), ctx.perks.clear("fed"), ctx.perks.clear("rested"), true)`);
       await setCoins(0);
       // the hostel: a bunk costs coins — she has none
@@ -225,18 +230,38 @@ module.exports = {
         await flush();
         await t.frames(10);
         await use("ilCouchBed");
-        await t.until(`window.__interiors.room.data.morning && ctx.ilhotel.stay().slept > 0`, "sleep on the couch", 20000);
-        await t.until(`ctx.perks.has("fed")`, "Ruchie feeds her in the morning", 20000);
+        await t.until(`window.__interiors.room.data.morning && __lulu3d.ctx.ilhotel.stay().slept > 0`, "sleep on the couch", 20000);
+        await t.until(`__lulu3d.ctx.perks.has("fed")`, "Ruchie feeds her in the morning", 20000);
         t.check("🛋️ broke → Ruchie's couch: free, Rested + Fed, never below 0", (await g(`ctx.perks.has("rested") && ctx.perks.has("fed")`)) && (await coins()) === 0);
         await toStreet("out of Ruchie's");
       }
       await setCoins(5000);
     });
 
+    await step("connect", async () => {
+      // 🤝 grand hotels talk: a TKA suite guest → the King Dovid's desk offers the suite at the room's price (features/connect)
+      if (await g(`ctx.state === "interior"`)) await toStreet("back on the street (connect)");
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), ctx.ilhotel.debug.ST.SAVE.tka = 1, ctx.connect && ctx.connect.debug && ctx.connect.debug.reset && ctx.connect.debug.reset(), true)`);
+      await setCoins(5000);
+      await g(`(ctx.ilhotel.debug.enter(ctx.ilhotel.debug.place("jerusalem:kingdovid")), true)`);
+      if (!await inRoom("ilLobby", "into the lobby (connect)")) return;
+      const off = await t.until(`(() => { const o = __lulu3d.ctx.connect && __lulu3d.ctx.connect.offer; return !!(o && o.where === "ilLobby"); })()`, "the desk has heard (a connect offer)", 20000);
+      if (!off) return;
+      await flush();
+      await use("ilDesk");
+      await talk(`ctx.ilhotel.stay() && ctx.ilhotel.stay().kind === "suite"`, "the suite at the room's price", /^The suite at the room's price/);
+      t.check("🤝 a TKA suite guest: the King Dovid's suite at the room's price (−420, not 1,200)", (await coins()) === 4580 && await g(`ctx.ilhotel.stay().why === "upgrade"`), String(await coins()));
+      await talk(`!ctx.dialogOpen`, "the key — later", /^Later/, 30);
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), ctx.ilhotel.debug.ST.SAVE.tka = 0, true)`);
+      await toStreet("out after the upgrade");
+      await setCoins(5000);
+    });
+
     await step("stub", async () => {
       // a hotel from a town's data ALONE: a "tower" entry with the sea (Tel Aviv's shape) on a free lot of this town
+      if (await g(`ctx.state === "interior"`)) await toStreet("back on the street (stub)");
       await g(`ctx.ilhotel.debug.ST.endStay("test")`);
-      const ok = await g(`(() => { const def = ctx.town.def; def.hotel = [].concat(def.hotel).filter(h => h.id !== "stubsea").concat([{ id: "stubsea", style: "tower", view: "sea", lot: { x0: 40, x1: 72, z0: 150, z1: 180 }, door: { x: 56, z: 150, ry: Math.PI }, rooms: [{ id: "room", price: 260 }, { id: "suite", price: 700 }] }]);
+      const ok = await g(`(() => { const def = ctx.town.towns.jerusalem; def.hotel = [].concat(def.hotel).filter(h => h.id !== "stubsea").concat([{ id: "stubsea", style: "tower", view: "sea", lot: { x0: 40, x1: 72, z0: 150, z1: 180 }, door: { x: 56, z: 150, ry: Math.PI }, rooms: [{ id: "room", price: 260 }, { id: "suite", price: 700 }] }]);
         ctx.ilhotel.debug.build(def); return ctx.ilhotel.debug.W.places.some(p => p.id === "jerusalem:stubsea" && p.out); })()`);
       t.check("a hotel from data alone: the stub tower stands, with its door", ok);
       const P = `ctx.ilhotel.debug.place("jerusalem:stubsea")`;
@@ -251,7 +276,7 @@ module.exports = {
       await use("ilDesk");
       await talk(`ctx.ilhotel.stay() && ctx.ilhotel.stay().place === "jerusalem:stubsea"`, "book at the stub tower", /^Book a sea-view room/);
       t.check("…booked at its data's price (260)", (await coins()) === 4740);
-      await talk(`__lulu3d.state === "abroadTransit" || (${R} && ${R}.def.id === "ilRoom")`, "go up", /^Go up/);
+      await talk(`__lulu3d.state === "ilLift" || (${R} && ${R}.def.id === "ilRoom")`, "go up", /^Go up/);
       if (!await inRoom("ilRoom", "the tower room")) return;
       for (const [vp, w, h] of [["upright", 390, 844], ["sideways", 844, 390]]) {
         await t.page.setViewportSize({ width: w, height: h }); await t.frames(6);
