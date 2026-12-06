@@ -15,13 +15,28 @@ import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, CLERKS, COMPLAINTS, BOARD, WAITI
 import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
 import { dressHall } from "./hall-set.js";
 
-/** Other modules (stages 2–3) add what a window can DO: addWindowHook(id, async (rt, who, clerkName) → true when handled,
- *  prio) — higher prio is asked first; the first that handles it wins, else the clerk's small talk. */
+/** Other modules (stages 2–3) add what a window can DO: addWindowHook(id, async (rt, who, clerkName, { picked }) → true when
+ *  handled, prio, offer) — `offer(rt)` → a short label when the hook has business with her RIGHT NOW, else null.
+ *  SHE says what she came for (the owner, 2026-12-06: "when I wanted to get a passport from the permits table, I had to
+ *  first pay my other stuff before it let me get my passport"): with two or more offers the clerk asks and she picks
+ *  (the picked hook gets `picked: true` — it skips its own "what do you need?"); with one, or for hooks without an
+ *  `offer`, it is as before — higher prio is asked first, the first that handles it wins, else the clerk's small talk.
+ *  A NEW HOOK ALWAYS PASSES AN OFFER: business she didn't come for must never stand in front of what she did. */
 export const WIN_HOOKS = {};
-export function addWindowHook(id, fn, prio = 0) {
+export function addWindowHook(id, fn, prio = 0, offer = null) {
     const l = WIN_HOOKS[id] || (WIN_HOOKS[id] = []);
-    l.push({ fn, prio }); l.sort((a, b) => b.prio - a.prio);
+    l.push({ fn, prio, offer }); l.sort((a, b) => b.prio - a.prio);
 }
+/** What a window's hooks offer her right now → [{ h, label }] (in asking order). */
+export function windowOffers(id, rt) {
+    const out = [];
+    for (const h of WIN_HOOKS[id] || []) {
+        if (typeof h.offer !== "function") continue;
+        try { const label = h.offer(rt); if (label) out.push({ h, label }); } catch (e) { console.error("[cityhall] offer", e); }
+    }
+    return out;
+}
+const WIN_ASK = { permits: "Permits. What do you need?", taxes: "Taxes and fees. What'll it be?", complaints: "Complaints. Which one is yours?" };
 /** A window's label override (e.g. "🖃 Get your form stamped"): WIN_LABELS[id] = () → string | null */
 export const WIN_LABELS = {};
 /** More of the room from later stages: LOBBY_BUILDERS.push((rt, B, info) => …) — called at the end of build, before the
@@ -177,8 +192,20 @@ async function takeNumber(rt) {
 async function windowTalk(rt, w, shut) {
     if (shut) return rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
     const L = CLERK_LOOKS[w.id], who = rt.byId["clerk_" + w.id];
-    for (const h of WIN_HOOKS[w.id] || []) {
-        try { if (await h.fn(rt, who, L.name)) return; } catch (e) { console.error("[cityhall] window", e); }
+    let hooks = WIN_HOOKS[w.id] || [];
+    const offers = windowOffers(w.id, rt);
+    if (offers.length >= 2) {
+        // more than one thing she could be here for: she picks — nothing she owes stands in front of what she came for
+        const i = await rt.choose(L.name, WIN_ASK[w.id] || "What do you need?", offers.map(x => x.label).concat(["💬 Just chatting"]), { emoji: L.emoji, person: who });
+        if (rt.disposed) return;
+        if (i >= 0 && i < offers.length) {
+            try { await offers[i].h.fn(rt, who, L.name, { picked: true }); } catch (e) { console.error("[cityhall] window", e); }
+            return;
+        }
+        hooks = hooks.filter(h => typeof h.offer !== "function");     // (just chatting: only the hooks that decide for themselves)
+    }
+    for (const h of hooks) {
+        try { if (await h.fn(rt, who, L.name, { picked: false })) return; } catch (e) { console.error("[cityhall] window", e); }
         if (rt.disposed) return;
     }
     if (w.id === "complaints") {

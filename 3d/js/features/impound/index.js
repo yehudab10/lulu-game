@@ -216,7 +216,7 @@ addWindowHook("permits", async (rt, who, name) => {
     const r = pay("cityhall", bringOk && i === 0);
     await rt.say(name, r === "paid" ? (bringOk && i === 0 ? fill(TL.paidBring, { car }) : L.winDone) : brokeLine(), o);
     return true;
-}, 30);
+}, 30, () => (IM.held && !IM.released ? fill(L.winOpt, { fee: fee() }) : null));
 
 // ── 📞 Contacts › City Hall: two taps ─────────────────────────────────────
 const PH = { armed: false };

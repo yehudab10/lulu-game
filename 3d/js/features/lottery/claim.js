@@ -30,6 +30,6 @@ on("boot", () => {
     if (!W) return;
     const l = W.taxes || (W.taxes = []);
     if (l.some(h => h.fn === claimAtWindow)) return;
-    l.push({ fn: claimAtWindow, prio: 20 });
+    l.push({ fn: claimAtWindow, prio: 20, offer: () => (ctx.adult && !dina() && bigWaiting().n ? "🎟️ Claim a lottery win" : null) });
     l.sort((a, b) => b.prio - a.prio);
 });
