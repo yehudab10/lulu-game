@@ -16,7 +16,9 @@
 import { ctx, on, emit, css } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { current } from "../interiors/engine.js";
-import { transit, cardShow, cardHide } from "../abroad/kit.js";
+import { transit, enterRoom } from "../abroad/kit.js";
+import * as ST from "./jetstand.js";
+import { JCB } from "./jetcabin.js";
 import { JFK as AJ } from "../abroad/jfk.js";
 import { JET, JET_LINES as JL, DRIVER, DRIVER_LINES as VL } from "./data.js";
 import * as R from "./rules.js";
@@ -45,16 +47,17 @@ const TOWNCAR = `<svg viewBox="0 0 220 80" aria-hidden="true"><path fill="#1B1B2
 /** She's at JFK (the landside, or inside Terminal 4½). */
 export function atJfk() {
     if (JX.force.jfk != null) return !!JX.force.jfk;
-    const r = current();
-    if (r && r.def && r.def.id === "terminal") return true;
-    return !!(ctx.airport && ctx.airport.inside);
+    // (landing 4: the jet leaves from its private stand — she's at the private gate in the fence)
+    const w = ST.where(), me = ctx.foot && ctx.foot.active && ctx.foot.pos;
+    return !!(w && me && Math.hypot(me.x - w.gate.x, me.z - w.gate.z) < 8);
 }
-/** Can she fly the jet now? dir "out" (to Israel) | "back" (home) → "" | the plain line why not. */
-export function flyWhy(dir) {
+/** Can she fly the jet now? dir "out" (to Israel) | "back" (home) → "" | the plain line why not. o.gate: asked AT the
+ *  private gate (the stand's ✋ — she's there). */
+export function flyWhy(dir, o = {}) {
     const A = ctx.abroad;
     if (!A || !A.on) return JL.notOn;
     if (dir === "out" && abroad()) return "";
-    if (dir === "out" && !atJfk()) return JL.notJfk;
+    if (dir === "out" && !o.gate && !atJfk()) return JL.notJfk;
     const pp = A.passport ? A.passport() : { state: "none" };
     if (pp.state !== "ready") return JL.noPassport;
     if (A.ticket) return JL.hasTicket;
@@ -62,8 +65,8 @@ export function flyWhy(dir) {
     return "";
 }
 /** What Captain Bracha can do now: [{ id, label, sub, ok, why }] (each row always shown; a blocked one says why). */
-export function jetRows() {
-    const J = jet(), dir = abroad() ? "back" : "out", why = flyWhy(dir);
+export function jetRows(o = {}) {
+    const J = jet(), dir = abroad() ? "back" : "out", why = flyWhy(dir, o);
     const out = [];
     if (J.owned) out.push({ id: "fly", label: dir === "out" ? JL.rows.fly : JL.rows.home, sub: `N-LULU · ${JET.upkeep} coins a played day for the hangar`, ok: !why, why });
     else {
@@ -85,10 +88,10 @@ export function buyJet() {
     return JL.bought;
 }
 /** Fly now ("fly" in her own jet, or "charter"). → "" when she's on her way, else the line why not. */
-export function fly(how = "fly") {
+export function fly(how = "fly", o = {}) {
     if (!live() || rungNow() < JET.rung) return "";
     const dir = abroad() ? "back" : "out";
-    const why = flyWhy(dir);
+    const why = flyWhy(dir, { gate: !!o.walk });
     if (why) return why;
     const J = jet();
     if (how === "fly" && !J.owned) return "";
@@ -96,15 +99,19 @@ export function fly(how = "fly") {
     J.flights = (J.flights || 0) + 1; saveSoon();
     note("fly", { dir, how }); jlog("fly", { dir, how });
     emit("power:jet", { phase: "fly", dir, how });
-    board(dir);
+    try { if (ctx.phone && ctx.phone.closePhone && ctx.phone.isOpen) ctx.phone.closePhone(); } catch (e) { /* */ }
+    // out from the private gate: she walks through it, across the apron, up the stairs — then aboard
+    //  (from 📞 too, when she's on foot at the gate and the jet stands there)
+    if (dir === "out" && (o.walk || (ST.JS.g && JX.force.jfk == null && ctx.foot && ctx.foot.active && atJfk()))) { try { AJ.leaveCar(); } catch (e) { /* */ } ST.walkToStairs(() => board(dir)); }
+    else board(dir);
     return "";
 }
-/** ⚑ THE ONE PLACE TO SWAP for ci/jfk2's boarding entry (the jet bridge). Today: leave the room she's in / end the walk
- *  (her car stays where TKA's boarding leaves it — abroad/jfk.js › leaveCar), then the abroad feature's own travel card
- *  and `ctx.abroad.landed` — the same call the TKA cabin makes when it lands (business, slept: no jet lag to speak of). */
+/** ⚑ THE ONE PLACE TO SWAP for ci/jfk2's boarding entry. Today: leave the room she's in / end the walk (her car stays
+ *  where TKA's boarding leaves it — abroad/jfk.js › leaveCar), then behind the abroad feature's travel card into N-LULU's
+ *  cabin (jetcabin.js), which lands her through `ctx.abroad.landed` — the same call the TKA cabin makes. */
 export function board(dir) {
     try { if (ctx.phone && ctx.phone.closePhone && ctx.phone.isOpen) ctx.phone.closePhone(); } catch (e) { /* */ }
-    const go = () => transit(() => { if (ctx.abroad && ctx.abroad.landed) ctx.abroad.landed({ dir, biz: true, slept: true }); }, JL.card(dir), JL.cardSub, 2.4);
+    const go = () => transit(() => enterRoom("powerJet", { exit: () => { }, dir, owned: !!jet().owned }), JL.card(dir), JL.cardSub, ctx.TEST ? 0.4 : 1.6);
     if (dir === "out") { try { AJ.leaveCar(); } catch (e) { console.warn("[power] car", e); } }
     const r = current();
     if (r && ctx.state === "interior" && !r.disposed) { r.opts.exit = go; r.opts.from = "abroad"; r.leave(); return; }
@@ -226,4 +233,5 @@ on("boot", () => {
     } catch (e) { console.warn("[power] jet contacts", e); }
 });
 
-export const api = { atJfk, flyWhy, jetRows, buyJet, fly, board, dayTick, hire, hired, rideTo, ride, get jet() { return Object.assign({}, jet()); }, get driver() { return Object.assign({}, drv()); }, JX };
+export const api = { stand: ST.JS, cabin: JCB, where: ST.where, gate: ST.gate, atJfk, flyWhy, jetRows, buyJet, fly, board, dayTick, hire, hired, rideTo, ride, get jet() { return Object.assign({}, jet()); }, get driver() { return Object.assign({}, drv()); }, JX };
+ST.bindJet(api);

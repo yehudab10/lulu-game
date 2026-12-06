@@ -318,7 +318,11 @@ module.exports = {
       const r = await g(`ctx.power.jet.fly("charter")`);
       await t.frames(2); await t.shot("power-jet-wheelsup");
       t.check(`a charter: −6,000 (${c0} → ${await coins()}) and wheels up`, r === "" && c0 - await coins() === 6000);
-      t.check("…she lands in Israel (ctx.region il, Ben Gurion)", await t.until(`__lulu3d.ctx.region && __lulu3d.ctx.region.abroad`, "landed", 30000));
+      t.check("…aboard N-LULU's cabin (landing 4: powerjet.js walks it from the apron)", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.def.id === "powerJet"`, "the cabin", 20000));
+      // (the flight, the captain's line — tapped through as a player would)
+      let landed = false;
+      for (let k = 0; k < 60 && !landed; k++) { landed = await g(`!!(ctx.region && ctx.region.abroad)`); if (landed) break; if ((await dlg()).open) { await t.frames(20); await t.tap(0); } await t.frames(20); }
+      t.check("…she lands in Israel (ctx.region il, Ben Gurion)", landed || await t.until(`__lulu3d.ctx.region && __lulu3d.ctx.region.abroad`, "landed", 20000));
       t.check("abroad: the jet home, the plaques' 📱 row hidden", (await g(`ctx.power.jet.jetRows().map(r => r.id)`)).join() === "charter");
     });
     await step("the switch off", async () => {

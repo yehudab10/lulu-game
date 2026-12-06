@@ -85,9 +85,8 @@ production (`GET /plaques/config` answers). No client change needed: the game pr
   day for the hangar; 2 unpaid days → it goes back, nothing refunded) or charter one way (6,000). From JFK only (the
   landside or Terminal 4½). Skips the crowd, NOT the documents: passport ready, law's file clean (Officer Gluckstern at the
   private gate: abroad/jfk.js › lawFile — the same check), a booked TKA ticket flies first; `ctx.region` as for a ticket.
-  **THE ONE PLACE TO SWAP for ci/jfk2's boarding path: `3d/js/features/power/jet.js › board(dir)`.** ci/jfk2 had NOT landed
-  when this was built (origin/main c28f0f9cc), so today it leaves the room / ends the walk and calls `ctx.abroad.landed`
-  from behind the abroad feature's travel card — exactly what the TKA cabin does when it lands. features/airport untouched.
+  **THE ONE PLACE TO SWAP for ci/jfk2's boarding path: `3d/js/features/power/jet.js › board(dir)`** (landing 4 below: the
+  card now goes into N-LULU's cabin; from the private gate she walks to the stairs first). features/airport untouched.
 - 🚘 THE DRIVER (`jet.js`, rung 4+): 📞 Your driver — Shmuel, 900 a real week up front (renewed by hand). On foot in a town
   with a place pinged on the 📱 Map → "Take me to …" → the black Town Car's drawn card → she's at its door. Only in her town.
 - Hooks: `cameras/index.js` › `unlose(id)` (+ `lose` marks `lostFrom`) · `cityhall/permits.js` › `revokePermit` +
@@ -95,6 +94,34 @@ production (`GET /plaques/config` answers). No client change needed: the game pr
   `ctx.power.risk("inspector")`). No server change; PLACES / SPONSOR / the text rules unchanged (no relay redeploy needed).
 - Loop proof: `powerrules.js` — 20,000 random envelopes + jet days, coins never rise; the odds on the rows are the real
   odds (sampled); an envelope never costs 0 and never pays.
+
+## LANDING 4 — the jet is not only a card (switch OFF; the coordinator's go 2026-12-06)
+- Small fixes first (from the shots): the variance row's 🏠 is a drawn icon; the TV dedication card re-shot (two columns);
+  Midwood's simcha-hall plaque moved along the wall (`mw:simcha` along 5.8) clear of the gabbai — layout only: the place
+  ids, prices, hold days and the text rules are UNCHANGED (the relay bundles PLACES; no redeploy should be needed).
+- 🛩️ THE STAND (`jetstand.js`): a small cartoon jet on JFK's apron past the terminal's EAST end (airport frame f 112,
+  r 272 — the west end is the TKA Hotel's wing; clear of gate 18's plane and the tower). Owned → N-LULU, a pink cheatline,
+  the open hangar behind with "<HER NAME>'S HANGAR · N-LULU" over the door; chartered → a plain white N-SHMR. Red carpet +
+  airstair on the side facing the landside, so she sees it through the fence from the terminal side. Built only near the
+  airport (checked twice a second, never per frame) and dropped abroad / away: ONE merged mesh per material — 7 draws,
+  ~2.5k triangles (owned: + the sign). Rung 4+ or owned.
+- ✋ THE PRIVATE GATE in the runway fence (f 112, r 241): Officer Gluckstern's desk stays the documents check (the same
+  `flyWhy` → passport, law's file, a booked TKA ticket first), then Captain Bracha's rows (rule 13: charter / buy / fly +
+  "Not now"). Fly → she WALKS through the gate, across the apron, up the stairs (a foot script, ~7 s) → behind the travel
+  card into N-LULU's cabin.
+- 💺 THE CABIN (`jetcabin.js`, the interiors engine, room `powerJet`): four tall club seats in facing pairs + tables, a
+  couch, the snack (rugelach in a bowl), oval windows with the clouds going past (one texture), "N-LULU" on the bulkhead,
+  Captain Bracha at the door. ✋ in her seat = one menu (the snack · look out · sleep till we land · just sit); the flight
+  (~40 s, shorter than TKA's) → the captain's line → `ctx.abroad.landed` from behind the card, as the TKA cabin does. Its
+  own lens from the aisle (upright + sideways). Room draws: the baked shell + windows + sign + snack (≤ 12) + 2 people.
+- **ci/jfk2's boarding entry** (`abroad/bridge.js`: `ctx.abroad.boardVia` / `bridge.walk`) is TKA's jet BRIDGE — its own
+  plane, gate and flight number, a room shared by the flight. A private jet boards by stairs on the apron, so the walk-on
+  is power's own (`jetstand.js › walkToStairs`); `jet.js › board(dir)` keeps the bridge's shape (`next` behind the travel
+  card) and stays the one place to swap if the bridge grows a stairs mode. features/airport + abroad untouched.
+- Friends: NOT done — each player's stand is her own (it isn't in `together/rooms.js`, and a friend's jet would need the
+  owned flag in the room's presence: a relay-side field). Her friends see her N-LULU only if they own one themselves.
+- Tests: `scripts/tests3d/powerjet.js` (the stand charter → owned, dropped away, the gate's documents check, the walk-on,
+  the cabin, landing in Israel) + `power.js` (the card path still lands).
 
 ## Ready What's New note — ONE for the whole feature (not in notes.js; the coordinator decides small / big)
 - `{ id: "power", date: "<flip day>", kind: "big" /* or "small" */, emoji: "🎩", title: "Be somebody in town", where: "📞 Contacts", text: "Own more, and Midwood notices: the mayor's favours, your name on a plaque, a jet at JFK. Envelopes can make the paper." }` (text ≤ 140 chars)

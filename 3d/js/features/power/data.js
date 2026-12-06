@@ -196,6 +196,7 @@ export const JET = {
     lapse: 2,                              // played days she can't pay → the leasing company takes it back
     charter: 6000,                         // one way, without owning one (still rung 4; > a business fare)
     tail: "N-LULU",
+    charterTail: "N-SHMR",                 // the plain white charter (Shmear Jet Charter)
     pilot: "Captain Bracha",
 };
 export const JET_LINES = {
@@ -203,7 +204,9 @@ export const JET_LINES = {
     tag: "from JFK · on your clock",
     ask: "Captain Bracha: \"Wheels up whenever you say. What do you need?\"",
     askAway: "Captain Bracha, at the private gate: \"Home? Fuelled and waiting. Passports out, please.\"",
-    notJfk: "The jet's at JFK. Drive out there — Captain Bracha meets you at the private gate.",
+    notJfk: "The jet's at JFK's private stand — the gate in the fence past the terminal's east end (arrivals side). Captain Bracha meets you there.",
+    gateNoPassport: "No passport, no gate — not even for a jet. City Hall does them.",
+    gateOk: "Passport… stamped. File… clean. Enjoy the little towel. Through you go.",
     noPassport: "Captain Bracha: \"Passport first. City Hall does them — even a jet can't fly you without one.\"",
     file: what => `Officer Gluckstern's at the private gate too: "${what} on your file. Settle it inside the terminal, then fly."`,
     hasTicket: "You've got a TKA ticket booked. Fly that one first.",
@@ -215,6 +218,25 @@ export const JET_LINES = {
     rows: { fly: "✈️ Fly to Israel", home: "✈️ Fly home to JFK", charter: n => `✈️ Charter a jet to Israel · ${n.toLocaleString("en-US")} coins`, charterHome: n => `✈️ Charter a jet home · ${n.toLocaleString("en-US")} coins`, buy: n => `✈️ Buy a jet · ${n.toLocaleString("en-US")} coins`, nah: "Not now" },
     card: dir => (dir === "out" ? "N-LULU · JFK → TLV" : "N-LULU · TLV → JFK"),
     cardSub: "No lines. No middle seat. A little towel.",
+};
+/** N-LULU's cabin (jetcabin.js) + the private stand at JFK (jetstand.js). */
+export const JET_CABIN = {
+    flight: 40, testFlight: 5,             // s in the air (no lines, no cart — shorter than TKA's)
+    hello: ["Welcome aboard, boss. Seat's warm. The towel's warmer.", "Sit anywhere. They're all yours. That's the point."],
+    snack: "Rugelach. Chocolate. Baked this morning by my mother, who doesn't know what I do for a living.",
+    window: ["Clouds. Our clouds. Nobody else's.", "No wing in the way — the window's ALL sky.", "I can see a TKA plane down there. Stuck in a line, probably."],
+    noLeave: "We're at forty-one thousand feet. The door stays shut. The couch is very nice, though.",
+    landTLV: "Ben Gurion in five. Passports out — even ours.",
+    landJFK: "JFK in five. Welcome home. The hangar sends its regards.",
+    rows: { snack: "🍪 The snack", look: "🪟 Look out the window", sleep: "😴 Sleep till we land", sit: "‹ Just sit" },
+};
+export const STAND = {
+    f: 112, r: 272,                        // the private stand on JFK's apron (airport frame: past the terminal's EAST end, f 95 —
+                                           //  the west is the TKA Hotel's wing; clear of gate 18's plane at f 60 and the tower at f 138)
+    gate: { f: 112, r: 241 },              // the private gate in the runway fence (landside side of r 245)
+    hangar: 16,                            // m behind the jet (her name over the door, when she owns it)
+    near: 900,                             // m: built while she's this close to the airport
+    walk: 7,                               // s she walks from the gate to the stairs (a script, never dead time)
 };
 export const DRIVER = {
     rung: 4,
