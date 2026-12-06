@@ -15,7 +15,7 @@ a PS5 controller; reports are in plain English.
 
 ## Spend tokens on the game, not on overhead (the owner asked for this)
 
-- **Read narrowly.** `CLAUDE.md` is already in your context — don't open it again. Don't read `AGENTS.md` or
+- **Read narrowly.** `CLAUDE.md` is already in your context — don't open it again. What a feature is: its ONE entry in `3d/FEATURES.md` (grep the id; add / update yours there when you land — never in `CLAUDE.md`). Don't read `AGENTS.md` or
   `3d/ARCHITECTURE.md` top to bottom (they are 330 KB and 520 KB): `grep -n` for your feature's names and read those
   paragraphs. Read a source file once; after that work from line ranges.
 - **Decide, then build.** Write your plan as ≤ 15 lines at the top of `3d/docs/next/<branch>.md` in the first 20
