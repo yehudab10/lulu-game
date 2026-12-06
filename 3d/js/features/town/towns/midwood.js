@@ -46,7 +46,7 @@ export default {
     cell: 84,                              // merge clusters (m): Midwood is ~1.5× Lakewood, so bigger cells keep the draw calls level
 
     streets: [
-        ns("Ocean Pkwy", OP, -330, 300, { lanes: 2, park: false, boulevard: { mall: 6, service: 6.6 }, priority: true }),
+        ns("Ocean Pkwy", OP, -330, 300, { lanes: 2, park: false, boulevard: { mall: 6, service: 6.6 }, priority: true, flow: "boulevard" }),     // (flow: through traffic by the hour — features/town/flow.js)
         ns("E 8th St", E8, atKH(E8), AJ, { oneway: 1 }),
         ns("Coney Island Ave", CIA, atKH(CIA), AJ, { lanes: 2, priority: true }),
         ns("E 15th St", E15, atKH(E15), AJ, { oneway: 1 }),

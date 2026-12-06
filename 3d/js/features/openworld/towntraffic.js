@@ -14,10 +14,13 @@
 import { ctx, on } from "../../core/ctx.js";
 import { kindSpec } from "../../traffic.js";
 import { models, ensureModels } from "../../models.js";
+import { flowOf, share, V as FV } from "../town/flow.js";
+import { worldClockAt, hourOf, hourNow } from "../../core/daytime.js";
 const ASKED = new Set();   // models asked for once (a loop car waits for its own)
 
 const LANE = 1.75, R = 5.5, V = 7, BUS_V = 5.6, FAR = 140, STOP_DWELL = 8;
-export const TT = { town: null, seed: 0, loops: [], cars: new Map(), plan: null, claims: new Map(), dead: new Set(), clock: null, holdMs: 0, solo: false };
+export const TT = { town: null, seed: 0, loops: [], cars: new Map(), plan: null, claims: new Map(), dead: new Set(), clock: null, holdMs: 0, solo: false,
+    flow: [], fcars: new Map() };
 
 function h01(a, b) { let h = Math.imul(a ^ 0x2545F491, 0x9E3779B1) ^ Math.imul(b + 0x6C8E9CF5, 0x85EBCA77); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
 
@@ -292,12 +295,157 @@ export function syncTownTraffic(town, plan, seed, clockFn = null, extra = null, 
     // far ones hidden (the blocks hide most of them anyway)
     const cam = ctx.camera.position;
     for (const c of TT.cars.values()) c.obj.visible = Math.abs(c.x - cam.x) < FAR && Math.abs(c.z - cam.z) < FAR;
+    syncFlow(town, plan, seed, clockFn);
 }
 export function clearTownTraffic() {
     const tr = ctx.traffic;
     for (const c of TT.cars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
     TT.cars.clear();
+    clearFlow();
     TT.loops = []; TT.town = null; TT.plan = null; TT.only = null; TT.holdMs = 0; TT.solo = false; TT.lastRaw = null; TT.rawClock = null;
 }
 /** Live cars: [{key, x, z, at, claimed}] (tests compare them with townCarsAt(at) / townClaims.pose(key, at)). */
 export function townLive() { return [...TT.cars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, claimed: !!c.data.partyClaim })); }
+
+// ── 🚗 THROUGH TRAFFIC (ci/fixes7): the corridors of the streets with a FLOW (features/town/flow.js — data by street + hour) ──
+// A corridor runs a street's OUTER lanes between its first and last crossing and U-turns in those two boxes; its cars are
+// spaced in TIME round it (pose = path(clock + phase)), so they never catch each other, and on every screen of a party /
+// the online world they stand in the same places. Which ones are out is decided once a lap — half-way round the far
+// U-turn — from the hour then (share()), so a car never appears or vanishes along the street. Offline (nobody to agree
+// with) each car keeps its own hold: something in its lane just ahead (her, a town driver, the car in front) and it waits.
+const FLOW_HOLD = [4, 8, 12];      // (m ahead along its path it looks for something in its lane)
+function planFlow(plan, seed, town) {
+    const out = [];
+    plan.STREETS.forEach((st, si) => {
+        const prof = flowOf(st);
+        if (!prof || !st.cross || st.cross.length < 2) return;
+        const a0 = st.cross[0].a, a1 = st.cross[st.cross.length - 1].a, len = a1 - a0;
+        if (len < 80) return;
+        const d = Math.min(st.lanes * 3.5 - 1.75, 5.25);      // (the outer lane's middle)
+        // (a double-parked hazard van in that lane: no corridor on that street)
+        if ((plan.def.hazards || []).some(hz => hz.street === st.name && Math.abs(Math.abs(hz.d) - d) < 2)) return;
+        const T1 = len / FV.line, Ta = Math.PI * d / FV.turn, P = 2 * T1 + 2 * Ta;
+        const peak = Math.max(...prof), n = Math.max(1, Math.ceil(peak * len / 100));
+        // (a seeded order: which cars come out first as the hour fills up — stratified, so exactly `share` of n are out)
+        const order = [...Array(n).keys()].sort((x, y) => h01(seed + 41 + si, x) - h01(seed + 41 + si, y));
+        const cars = [];
+        for (let k = 0; k < n; k++) cars.push({ key: `tf:${town}:${si}:${k}`, k, rank: order.indexOf(k), phase: ((k + 0.5 + (h01(seed + 43 + si, k) - 0.5) * 0.5) / n) * P, hold: 0, lap: null, on: false, data: null });
+        out.push({ st, si, prof, a0, a1, d, T1, Ta, P, n, len, cars });
+    });
+    return out;
+}
+/** A corridor's pose at time tau (s) in the town's LOCAL frame; the lap starts half-way round the far (a1) U-turn. */
+function flowLocal(F, tau, o) {
+    const { st, a0, a1, d, T1, Ta, P } = F;
+    tau = (((tau + T1 + Ta * 0.5) % P) + P) % P;
+    let along, lat;
+    if (tau < T1) { along = a0 + FV.line * tau; lat = d; }
+    else if (tau < T1 + Ta) { const th = (tau - T1) / Ta * Math.PI; along = a1 + d * Math.sin(th); lat = d * Math.cos(th); }
+    else if (tau < 2 * T1 + Ta) { along = a1 - FV.line * (tau - T1 - Ta); lat = -d; }
+    else { const th = (tau - 2 * T1 - Ta) / Ta * Math.PI; along = a0 - d * Math.sin(th); lat = -d * Math.cos(th); }
+    if (st.axis === "ns") { o.x = st.c - lat; o.z = along; }
+    else if (st.axis === "ew") { o.x = along; o.z = st.c + lat; }
+    else { o.x = st.px + st.ux * along + st.rx * lat; o.z = st.pz + st.uz * along + st.rz * lat; }
+    return o;
+}
+const _f0 = {}, _f1 = {};
+/** World pose {x, z, h} of corridor F at time tau (s). */
+function flowPose(F, tau, o) {
+    flowLocal(F, tau, _f0); flowLocal(F, tau + 0.06, _f1);
+    const h = Math.atan2(_f1.x - _f0.x, _f1.z - _f0.z);
+    o.x = _f0.x; o.z = _f0.z; o.h = h;
+    return worldPose(o);
+}
+const tierNow = () => (ctx.gfx && ctx.gfx.tier) || "high";
+/** Is car k of corridor F out on the lap it's on at clock ms (pure online; offline the hour when the lap began, once a lap). */
+function flowOn(F, k, ms, solo) {
+    const t = ms / 1000 + k.phase, lap = Math.floor(t / F.P);
+    if (solo) {
+        if (k.lap === lap) return k.on;
+        const h = hourNow(), d = new Date();
+        k.lap = lap; k.on = k.rank < share(F.prof, h != null ? h : d.getHours() + d.getMinutes() / 60, F.n, tierNow(), F.len);
+        return k.on;
+    }
+    const startMs = (lap * F.P - k.phase) * 1000;
+    return k.rank < share(F.prof, hourOf(worldClockAt(startMs)), F.n, tierNow(), F.len);
+}
+function flowClock(k) {
+    if (TT.flowSolo) return (TT.flowRaw ? TT.flowRaw() : Date.now()) - k.hold;
+    return TT.clock ? TT.clock() : ctx.party ? ctx.party.clock() : ctx.time * 1000;
+}
+/** Offline: something in its lane just ahead of this corridor car (her, a town driver, any other car). */
+function flowBlocked(F, k, ms) {
+    const tau = ms / 1000 + k.phase, onFoot = ctx.foot && ctx.foot.active, P = onFoot ? ctx.foot.pos : ctx.car && ctx.car.pos;
+    for (const m of FLOW_HOLD) {
+        const p = flowPose(F, tau + m / FV.line, _fb);
+        if (P && Math.hypot(P.x - p.x, P.z - p.z) < (onFoot ? 1.6 : 2.3)) return true;
+        for (const o of ctx.traffic.cars) if (o.data !== k.data && Math.abs(o.x - p.x) < 2.3 && Math.abs(o.z - p.z) < 2.3 && Math.hypot(o.x - p.x, o.z - p.z) < 2.2) return true;
+    }
+    return false;
+}
+const _fb = {}, _fp = {};
+function flowAi(dt, c) {
+    const D = c.data, F = D.corr, k = D.fk;
+    if (TT.flowSolo && dt > 0) {
+        // (only near her: far away nobody sees it wait, and its lane is checked against every car on the road)
+        const P = ctx.car && ctx.car.pos, near = !P || Math.hypot(c.x - P.x, c.z - P.z) < 160;
+        if (near && flowBlocked(F, k, flowClock(k))) k.hold += dt * 1000;
+    }
+    const ms = flowClock(k);
+    flowPose(F, ms / 1000 + k.phase, _fp);
+    const moved = Math.hypot(_fp.x - c.x, _fp.z - c.z);
+    c.speed = dt > 0 ? Math.min(FV.line, moved / dt) : FV.line;
+    c.x = _fp.x; c.z = _fp.z; c.h = _fp.h;
+    D.at = ms;
+}
+function syncFlow(town, plan, seed, clockFn) {
+    const tr = ctx.traffic;
+    if (!tr) return;
+    if (TT.flowTown !== town || TT.flowPlan !== plan || TT.flowSeed !== seed) {
+        clearFlow();
+        TT.flowTown = town; TT.flowPlan = plan; TT.flowSeed = seed;
+        TT.flow = planFlow(plan, seed, town);
+    }
+    TT.flowSolo = TT.solo; TT.flowRaw = TT.solo ? clockFn : null;
+    const spec = kindSpec("town_van"), mk = spec && (spec.model || "town_van");
+    if (!spec || !models[mk]) { if (mk && !ASKED.has(mk)) { ASKED.add(mk); ensureModels([mk]).catch(() => ASKED.delete(mk)); } return; }
+    for (const F of TT.flow) for (const k of F.cars) {
+        const on = flowOn(F, k, flowClock(k), TT.flowSolo);
+        let c = TT.fcars.get(k.key);
+        if (c && !tr.cars.includes(c)) { TT.fcars.delete(k.key); c = null; }
+        if (!on) { if (c) { TT.fcars.delete(k.key); tr.remove(c); } continue; }
+        if (c) continue;
+        c = tr.add("town_van", ctx.car.s, LANE, 1, FV.line, {
+            ai: flowAi, keep: true, immune: true,
+            data: { key: k.key, flowCar: true, corr: F, fk: k, at: 0 },
+            onRemove: car => { if (TT.fcars.get(car.data.key) === car) TT.fcars.delete(car.data.key); },
+        });
+        k.data = c.data;
+        c.free = true;
+        if (!c.obj.userData.owLean) { c.obj.userData.owLean = true; c.obj.traverse(o => { if (o.isMesh) o.castShadow = /^(Paint)$/.test(o.material.name); }); }
+        flowAi(0, c); tr.place(c, 0);
+        TT.fcars.set(k.key, c);
+    }
+}
+function clearFlow() {
+    const tr = ctx.traffic;
+    for (const c of TT.fcars.values()) { c.obj.visible = true; if (tr) tr.remove(c); }
+    TT.fcars.clear(); TT.flow = []; TT.flowTown = null; TT.flowPlan = null;
+}
+/** Every corridor car out at clock ms, world poses (pure — the party test compares two screens with it): [{key, x, z, h}]. */
+export function flowCarsAt(ms) {
+    const out = [];
+    for (const F of TT.flow) for (const k of F.cars) {
+        if (!flowOn(F, k, ms, false)) continue;
+        const p = flowPose(F, ms / 1000 + k.phase, {});
+        out.push({ key: k.key, x: p.x, z: p.z, h: p.h, street: F.st.name });
+    }
+    return out;
+}
+/** Tests: the corridors (street, cars, how many are out) + the live cars. */
+export function flowInfo() {
+    return { corridors: TT.flow.map(F => ({ street: F.st.name, n: F.n, len: Math.round(F.len), out: F.cars.filter(k => TT.fcars.has(k.key)).length })),
+        live: [...TT.fcars.values()].map(c => ({ key: c.data.key, x: c.x, z: c.z, at: c.data.at, street: c.data.corr.st.name })), solo: !!TT.flowSolo };
+}
+/** Tests: decide every car's lap again (offline: after the test moved the sky's clock). */
+export function flowRefresh() { for (const F of TT.flow) for (const k of F.cars) k.lap = null; }

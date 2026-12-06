@@ -75,12 +75,16 @@ const _cl = {}, _ol = {};
 /** Past this a town minivan in sight is drawn as the parked cars' LOD model — every one of them in ONE instanced draw
  *  call (lodIM) instead of a dozen each; its pooled body is just hidden (nothing on it changes). */
 export const LOD_D = 100;
+/** Instances in each of the two instanced draws (the town's far minivans + the through traffic's — ci/fixes7: 24 → 40). */
+const LOD_N = 40;
+/** Past this a through-traffic car is the near build in the one instanced draw, on every tier (ci/fixes7). */
+export const FLOW_NEAR = 38;
 let lodIM = null;
 function lodMesh() {
     if (lodIM) return lodIM;
     const b = lodBody();
     if (!b) return null;
-    lodIM = new THREE.InstancedMesh(b.geo, b.mat, 24);
+    lodIM = new THREE.InstancedMesh(b.geo, b.mat, LOD_N);
     lodIM.frustumCulled = false; lodIM.castShadow = false; lodIM.receiveShadow = true; lodIM.count = 0; lodIM.name = "townLodCars";
     ctx.scene.add(lodIM);
     return lodIM;
@@ -93,7 +97,7 @@ let lowIM = null;
 const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 function lowMesh() {
     if (lowIM) return lowIM;
-    lowIM = nearCarsMesh(24, false, { solid: true });     // (moving: never see-through — carshape.js › nearMaterial)
+    lowIM = nearCarsMesh(LOD_N, false, { solid: true });     // (moving: never see-through — carshape.js › nearMaterial)
     lowIM.frustumCulled = false; lowIM.castShadow = false; lowIM.receiveShadow = true; lowIM.name = "townLowCars";
     ctx.scene.add(lowIM);
     return lowIM;
@@ -111,6 +115,20 @@ export function lodDrivers(cam, far = 210, near = 45) {
             if (c.data && c.data.town) { c.data.town.lod = lod; c.data.town.low = lw; }
             c.obj.visible = vis && !lod && !lw;
         }
+        // 🚗 the through traffic (features/town/flow.js → openworld/towntraffic.js's corridors): the same, and on every tier
+        // a car past FLOW_NEAR is the parked cars' near build in the one instanced draw — a busy boulevard costs ~2 draws
+        // more, not a dozen a car (ci/fixes7)
+        const lm = !!lowMesh();
+        for (const c of ctx.traffic.cars) {
+            const D = c.data;
+            if (!D || !D.flowCar) continue;
+            const d = Math.hypot(c.x - cam.x, c.z - cam.z);
+            let vis = d < near;
+            if (!vis && d < far) { toLocal(c.x, c.z, _ol); vis = !sightBlocked(_cl.x, _cl.z, _ol.x, _ol.z); }
+            D.flowLod = !!im && vis && d > LOD_D;
+            D.flowLow = lm && vis && !D.flowLod && d > FLOW_NEAR;
+            c.obj.visible = vis && !D.flowLod && !D.flowLow;
+        }
     }
     drawLod();
 }
@@ -120,7 +138,12 @@ function drawLod() {
     if (!lodIM) return;
     let n = 0;
     for (const c of C.cars) {
-        if (!(c.data && c.data.town && c.data.town.lod) || n >= 24 || !ctx.traffic.cars.includes(c)) continue;
+        if (!(c.data && c.data.town && c.data.town.lod) || n >= LOD_N || !ctx.traffic.cars.includes(c)) continue;
+        _m.compose(_v.set(c.x, 0, c.z), _q.setFromAxisAngle(UPV, c.h), _one);
+        lodIM.setMatrixAt(n++, _m);
+    }
+    for (const c of ctx.traffic.cars) {
+        if (!(c.data && c.data.flowCar && c.data.flowLod) || n >= LOD_N) continue;
         _m.compose(_v.set(c.x, 0, c.z), _q.setFromAxisAngle(UPV, c.h), _one);
         lodIM.setMatrixAt(n++, _m);
     }
@@ -129,7 +152,15 @@ function drawLod() {
     if (!lowIM) return;
     let k = 0;
     if (lowTier()) for (const c of C.cars) {
-        if (!(c.data && c.data.town && c.data.town.low) || k >= 24 || c.hit || !ctx.traffic.cars.includes(c)) continue;
+        if (!(c.data && c.data.town && c.data.town.low) || k >= LOD_N || c.hit || !ctx.traffic.cars.includes(c)) continue;
+        _m.compose(_v.set(c.x, 0, c.z), _q.setFromAxisAngle(UPV, c.h), _one);
+        lowIM.setMatrixAt(k, _m);
+        lowIM.setColorAt(k, LOW_PAINT);
+        setShapeAt(lowIM, k, "minivan");
+        k++;
+    }
+    for (const c of ctx.traffic.cars) {
+        if (!(c.data && c.data.flowCar && c.data.flowLow) || k >= LOD_N) continue;
         _m.compose(_v.set(c.x, 0, c.z), _q.setFromAxisAngle(UPV, c.h), _one);
         lowIM.setMatrixAt(k, _m);
         lowIM.setColorAt(k, LOW_PAINT);
