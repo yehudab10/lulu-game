@@ -228,7 +228,7 @@ async function body(t) {
     t.check("trip: security cleared = a step", await phase() === "security");
     // 🛫 finding the gate (ci/jfk2): out of security — the sign over the walkway with HER gate lit, TKA's board with her row lit,
     // the "go here" light on passport control (the 📱 row's next step)
-    await standAt(14.4, -3.4);
+    await standAt(14.6, -1.6, 1.9);
     await t.frames(60);
     t.check("gate: the hanging signs light her gate's number", await g(`${GW}.keys.lit === true && ${GW}.signs.length >= 2`));
     t.check("gate: TKA's board shows her flight, lit", await g(`${GW}.keys.board.includes("true")`));

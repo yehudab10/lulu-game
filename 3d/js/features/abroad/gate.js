@@ -20,6 +20,7 @@ import { FLIGHTS as HALL_FLIGHTS } from "../airport/terminal-data.js";
 import { GATEWAY as GW, SKED } from "./data.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
+const NO_RAY = () => {};
 
 const PLANE = typeof Path2D !== "undefined" ? new Path2D("M60 28c0-2-2-3-4-3H40L26 6h-6l7 19H14l-5-6H4l3 9-3 9h5l5-6h13l-7 19h6l14-19h16c2 0 4-1 4-3z") : null;
 const YEL = "#FFD200", INK = "#1E232A", NAVY = "#1A237E", GOLD = "#FFD54F";
@@ -111,6 +112,9 @@ export function dressGate(rt, B) {
     // ── the "go here" light on her next step ──
     G.light = beaconGroup(GOLD, 0.8, 3.0);
     G.light.visible = false;
+    // (light, not a thing: the room's camera rays pass through it — a ray hits hidden meshes too, and at the podium the
+    //  lens stopped on the column 0.3 m behind her, in her hair)
+    G.light.traverse(o => { o.raycast = NO_RAY; });
     rt.add(G.light);
     d.gateway = G;
     return G;
@@ -241,7 +245,7 @@ export function gateTick(rt, J) {
     const L = rt.lulu.obj.position;
     const show = !!at && !ctx.dialogOpen && Math.hypot(at.x - L.x, at.z - L.z) > 2.4;
     G.light.visible = show;
-    if (show) G.light.position.set(at.x, 0, at.z);
+    if (at) G.light.position.set(at.x, 0, at.z);
     G.at = at ? at.id : null;
 }
 /** Where her trip goes next in this hall: { id, x, z } — or null (nothing to do here / she's in a line). */
