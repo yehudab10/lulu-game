@@ -17,6 +17,10 @@ const Q = new URLSearchParams(typeof location !== "undefined" ? location.search 
 /** ?abroad=1 / ?abroad=il turns the trip on for this page (tests, a look); ?abroad=il also starts her in Israel. */
 const QA = Q.get("abroad");
 if (QA === "1" || QA === "il" || QA === "on") SWITCH.on = true;
+if (QA === "0" || QA === "off") SWITCH.on = false;            // (the kill switch for a page: no counter, no 📱 row, no passport line)
+// (the test page: like every feature, off in OTHER features' tests unless asked for — ?abroad=1 or &enable=abroad —, so the
+//  hall's counter, the Permits window's passport line and the 📱 row don't change what those tests measure)
+if (ctx.TEST && QA == null && !ctx.enabled("abroad")) SWITCH.on = false;
 
 export const S = store("abroad", { region: "us", at: "", passport: null, ticket: null, trips: 0, fav: null, favDay: "", seen: {}, log: [] });
 if (S.region !== "us" && S.region !== "il") S.region = "us";

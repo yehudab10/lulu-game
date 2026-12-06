@@ -2,8 +2,9 @@
 // Tone (3d/docs/next/ISRAEL.md › Tone + limits): parody airline (TKA — Trans Kugel Airlines, the hotel's airline), jokes
 // about PEOPLE only, airport security is the same harmless queue comedy as JFK's, nothing about real-world politics.
 
-/** The switch: off for players until a city is in (stage 2). `?abroad=1` (or `?abroad=il`) turns it on for a page. */
-export const SWITCH = { on: false };
+/** The switch: ON since 2026-12-06 (Jerusalem is in — stage 2). `?abroad=0` turns the trip off for a page; `?abroad=il`
+ *  also starts her in Israel. */
+export const SWITCH = { on: true };
 
 // ── the timetable (real seconds on the shared clock: friends who buy "the 2:25" are on the same plane) ──
 export const SKED = {
