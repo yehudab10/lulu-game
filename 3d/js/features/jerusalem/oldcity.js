@@ -8,10 +8,11 @@
 // THE KOTEL (ISRAEL.md › Tone): a quiet place. NO ✋ at all there (foot's addQuiet), no jobs, pickups, rewards or jokes;
 // the camera goes calm and wider (foot's F.hush), the music drops, and Lulu says one line of her own, once a visit.
 // No other faith's holy places are made interactive (none are built as places).
+import * as THREE from "three";
 import * as A from "../../audio.js";
 import { ctx } from "../../core/ctx.js";
 import { toLocal } from "../town/plan.js";
-import { Parts, mats } from "./geo.js";
+import { Parts, mats, person } from "./geo.js";
 import { solid } from "./index.js";
 
 const STONE = ["#E4D5B5", "#DCCBA8", "#E9DCC0", "#D6C39C", "#E1D0AE"];
@@ -42,12 +43,52 @@ function house(P, x, z, w, d, h, i) {
     if (i % 3 !== 1) P.sphere(Math.min(w, d) * 0.28, x + (i % 2 ? 0.6 : -0.6), h, z, "#EFE6D2", { sy: 0.55, seg: 8 });
     else P.box(w * 0.3, 1.1, d * 0.3, x, h + 0.55, z, shade(i + 2));
 }
-/** A simple standing figure (merged): coat colour, a white shirt band, a head, a hat or a scarf. */
-function figure(P, x, z, coat, { hat = false, scarf = null } = {}) {
-    P.cyl(0.22, 0.28, 1.15, x, 0.6, z, coat, 6);
-    P.sphere(0.16, x, 1.38, z, "#E0B48C", { seg: 6 });
-    if (hat) P.cyl(0.2, 0.2, 0.12, x, 1.56, z, "#111111", 8);
-    if (scarf) P.sphere(0.18, x, 1.43, z + 0.03, scarf, { seg: 6, sy: 0.9 });
+/** 🕍 The people praying at the Wall (ci/jerusalem2): spread the way people stand — clusters near the stones, a few
+ *  further back, the men's side left of the divider, the women's right — standing still or swaying, never a gesture or a
+ *  bubble. Two instanced figures (2 draws); the sway is each one's matrix, a slow rock at its feet. */
+const PRAY = { men: [], women: [], im: [] };
+function buildPrayers(group, z0, z1) {
+    const spots = { men: [], women: [] };
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const place = (list, xa, xb, n) => {
+        for (let k = 0, tries = 0; k < n && tries < 400; tries++) {
+            const near = rnd() < 0.7, x = xa + rnd() * (xb - xa), z = near ? z1 - 0.8 - rnd() * 2.2 : z1 - 4 - rnd() * (z1 - z0 - 8);
+            if (list.some(p => Math.hypot(p.x - x, p.z - z) < (near ? 0.85 : 1.6))) continue;
+            list.push({ x, z, ry: (rnd() - 0.5) * 0.3 + (near ? 0 : (rnd() - 0.5) * 0.5), sway: rnd() < 0.55 ? 0.05 + rnd() * 0.05 : 0, f: 0.9 + rnd() * 0.8, ph: rnd() * 6.3, k: k++ });
+        }
+    };
+    place(spots.men, -19.5, 1.8, 18); place(spots.women, 4.2, 19.5, 13);
+    const out = [];
+    for (const kind of ["men", "women"]) {
+        const Q = new Parts();
+        if (kind === "men") person(Q, 0, 0, 0, { top: "#F2F2F2", bottom: "#1C1C1C", hat: "#111111", skin: "#E0B48C", hair: "#2B1B12", seed: 1 });
+        else person(Q, 0, 0, 0, { top: "#455A64", bottom: "#1F2D63", skirt: true, skin: "#E0B48C", hair: "#E0E0E0", seed: 2 });
+        const tmp = new THREE.Group(); Q.build(tmp, mats());
+        const geo = tmp.children[0].geometry; tmp.children.forEach((c, i) => { if (i) c.geometry.dispose(); });
+        const list = spots[kind], tones = kind === "men" ? ["#FFFFFF", "#3A3A3A", "#FFFFFF", "#DDE3EA"] : ["#FFFFFF", "#C5D3E8", "#E8D5C4", "#D7E5D0"];
+        const im = new THREE.InstancedMesh(geo, mats().solid, list.length);
+        list.forEach((p, i) => im.setColorAt(i, new THREE.Color(tones[i % tones.length])));
+        im.instanceColor.needsUpdate = true;
+        im.name = "Jlm_prayers_" + kind; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+        group.add(im); out.push(im);
+        PRAY[kind] = list; PRAY.im.push({ im, list });
+    }
+    swayPrayers(0, true);
+    return { meshes: out };
+}
+const _sm = new THREE.Matrix4(), _st = new THREE.Matrix4(), _sx = new THREE.Matrix4();
+function swayPrayers(t, all = false) {
+    for (const { im, list } of PRAY.im) {
+        let any = false;
+        list.forEach((p, i) => {
+            if (!p.sway && !all) return;
+            const a = p.sway ? Math.max(0, Math.sin(t * p.f * 2 + p.ph)) * p.sway * 2.2 : 0;      // (a bow forward and back up)
+            _sm.makeTranslation(p.x, 0, p.z).multiply(_st.makeRotationY(p.ry)).multiply(_sx.makeRotationX(a));
+            im.setMatrixAt(i, _sm); any = true;
+        });
+        if (any) im.instanceMatrix.needsUpdate = true;
+    }
 }
 
 export function buildOldCity(group) {
@@ -55,27 +96,64 @@ export function buildOldCity(group) {
     const P = new Parts(), G = new Parts();
     const Z = OC.wallZ;
     // ── the walls: x −110 … 110 at Z, 12 m high, crenellations, towers every 44 m ──
+    // (ci/jerusalem2: a battered base of bigger, darker stones; the crenellations one strip along the top)
+    const merlons = (x0, x1, y, z, h = 1.4) => {
+        P.box(x1 - x0, 0.55, 0.7, (x0 + x1) / 2, y + 0.27, z, "#D3C096");                   // (the parapet's base: one strip)
+        for (let x = x0 + 0.5; x < x1 - 0.4; x += 1.8) P.box(1.0, h, 0.7, x, y + 0.55 + h / 2, z, "#D9C7A0");
+    };
     for (const [a, b] of [[-110, -7], [7, 110]]) {
         const w = b - a, c = (a + b) / 2;
         P.box(w, 12, 3, c, 6, Z, "#D9C7A0");
-        P.box(w, 0.5, 3.4, c, 4, Z, "#CDB98F");                  // (a string course)
-        for (let x = a + 0.5; x < b; x += 1.7) P.box(0.9, 1.1, 0.7, x, 12.55, Z - 1.15, "#D9C7A0");
+        P.box(w, 3.2, 3.06, c, 4.6, Z, "#CDB78D");                // (the lower courses: darker, bigger stones…)
+        for (const y of [3.1, 4.3, 5.5]) P.box(w, 0.07, 3.1, c, y, Z, "#AE9A74");                // (…their joints)
+        for (let x = a + 1.1, i = 0; x < b; x += 2.4, i++) P.box(0.07, 1.2, 3.1, x, 3.7 + (i % 2) * 1.2, Z, "#B4A07A");
+        P.box(w, 3.4, 1.7, c, 1.35, Z - 2.0, "#C7B087", { rx: 0.24 });                          // (the batter: a sloping base)
+        merlons(a, b, 12, Z - 1.15);
         wallLine(a, Z, b, Z, 1.6, 1.4);
     }
-    for (const x of [-96, -52, 52, 96]) { P.box(7, 15, 6, x, 7.5, Z - 0.5, "#D3C096"); for (let k = -3; k <= 3; k += 1.5) P.box(0.9, 1.1, 0.7, x + k, 15.55, Z - 3.6, "#D3C096"); }
-    // ── Jaffa Gate: the gatehouse, its arch, the dark passage ──
-    for (const s of [-1, 1]) P.box(4.6, 15, 6, s * (OC.gateHalf + 2.3), 7.5, Z, "#D6C39A");
-    P.box(OC.gateHalf * 2 + 0.2, 8.2, 6, 0, 10.9, Z, "#D6C39A");
+    for (const x of [-96, -52, 52, 96]) { P.box(7, 15, 6, x, 7.5, Z - 0.5, "#D3C096"); P.box(7.4, 3.4, 1.4, x, 1.35, Z - 3.9, "#C7B087", { rx: 0.24 }); merlons(x - 3.5, x + 3.5, 15, Z - 3.15); }
+    // ── Jaffa Gate: the gatehouse (its west tower taller than the wall + the gate), its arch, the dark passage ──
+    for (const s of [-1, 1]) {
+        const H = s < 0 ? 18.5 : 15.5, gx = s * (OC.gateHalf + 2.3);
+        P.box(4.6, H, 6, gx, H / 2, Z, "#D6C39A");
+        P.box(5.0, 3.4, 1.5, gx, 1.35, Z - 3.6, "#C7B087", { rx: 0.24 });
+        merlons(gx - 2.3, gx + 2.3, H, Z - 2.75, 1.2);
+        if (s < 0) { merlons(gx - 2.3, gx + 2.3, H, Z + 2.75, 1.2); P.box(1.0, 1.6, 0.3, gx, H - 3.5, Z - 3.05, "#3B2F25"); }   // (an arrow-slit window)
+    }
+    P.box(OC.gateHalf * 2 + 0.2, 8.7, 6, 0, 11.15, Z, "#D6C39A");
+    merlons(-OC.gateHalf - 0.1, OC.gateHalf + 0.1, 15.5, Z - 2.75, 1.2);
     P.arch(0, Z - 3.05, 0, OC.gateHalf, 6.8, 0.3, 0.55, "#C4AE84", 9);
     P.arch(0, Z + 3.05, 0, OC.gateHalf, 6.8, 0.3, 0.55, "#C4AE84", 9);
-    for (let k = -6; k <= 6; k += 1.5) P.box(0.9, 1.1, 0.8, k, 15.55, Z - 3.2, "#D6C39A");
+    P.box(3.2, 0.9, 0.15, 0, 10.2, Z - 3.08, "#F0E8D6");             // (the inscription plaque over the arch)
     for (const s of [-1, 1]) wallLine(s * (OC.gateHalf + 0.6), Z - 3, s * (OC.gateHalf + 0.6), Z + 3, 0.55, 1);
+    // the plaza outside the gate: cypresses + olive trees, an Ottoman lamp
+    for (const [x, z] of [[-15, 262.5], [-21, 262.8], [-34, 262.4], [-40, 262.8], [-60, 262.5], [44, 261.5], [62, 262.5]]) {
+        P.cyl(0.13, 0.18, 1.4, x, 0.7, z, "#5D4A36", 5);
+        G.sphere(0.95, x, 4.3, z, "#2F4A2A", { sy: 3.6, seg: 7 }); G.sphere(0.6, x + 0.15, 7.4, z, "#35532F", { sy: 2.4, seg: 6 });
+        solid(x, z, 0.8, "tree");
+    }
+    for (const [x, z] of [[-27, 256], [-50, 255.5], [52, 255]]) {
+        P.box(2.6, 0.5, 2.6, x, 0.25, z, "#CDBB98");
+        P.cyl(0.18, 0.32, 1.7, x, 1.1, z, "#6D5A44", 6, { rz: 0.25 }); P.cyl(0.12, 0.16, 1.2, x + 0.4, 2.0, z, "#6D5A44", 5, { rz: -0.5 });
+        G.sphere(1.7, x + 0.3, 3.0, z, "#8A9A66", { sy: 0.6, seg: 8 }); G.sphere(1.2, x - 0.8, 2.8, z + 0.6, "#94A372", { sy: 0.6, seg: 7 });
+        solid(x, z, 1.5, "planter");
+    }
+    { const x = -6.5, z = 257;          // an Ottoman lamp: a stone foot, a fluted iron post, a six-sided lantern under its little dome
+        P.cyl(0.55, 0.7, 0.7, x, 0.35, z, "#CDBB98", 6); P.cyl(0.11, 0.16, 3.6, x, 2.5, z, "#2E3B33", 8);
+        P.cyl(0.26, 0.2, 0.18, x, 4.35, z, "#2E3B33", 6);
+        G.cyl(0.3, 0.22, 0.8, x, 4.85, z, "#FFE3A0", 6, { look: "glow" });
+        P.cyl(0.42, 0.42, 0.06, x, 5.28, z, "#2E3B33", 6); P.sphere(0.3, x, 5.36, z, "#2E3B33", { sy: 0.8, seg: 6 }); P.cone(0.06, 0.4, x, 5.8, z, "#C9A227", 5);
+        solid(x, z, 0.6, "lamp"); }
     // ── the Tower of David: the citadel beside the gate (+x), its slender tower — a silhouette, not a place ──
     P.box(20, 13, 22, 27, 6.5, Z + 4, "#CDB68B");
     P.box(9, 19, 9, 21, 9.5, Z - 5, "#C9B286");
     for (let k = -4; k <= 4; k += 1.6) P.box(0.9, 1.1, 0.7, 21 + k, 19.55, Z - 9.4, "#C9B286");
-    P.cyl(1.5, 1.8, 14, 33, 20, Z + 9, "#D8C49C", 10); P.cyl(2.1, 2.1, 0.6, 33, 27.2, Z + 9, "#C4AE84", 10);
-    P.cyl(1.2, 1.3, 4, 33, 29.5, Z + 9, "#D8C49C", 10); P.cone(1.3, 2.4, 33, 32.7, Z + 9, "#8A7A60", 10);
+    // (its minaret — THE silhouette: a slender round shaft, a balcony, a thinner top, a small cap; ci/jerusalem2)
+    P.cyl(1.25, 1.5, 17, 33, 21.5, Z + 9, "#D8C49C", 12);
+    P.cyl(1.95, 1.4, 0.7, 33, 30.2, Z + 9, "#C4AE84", 12); P.cyl(1.95, 1.95, 0.75, 33, 30.9, Z + 9, "#CDB98F", 12, { open: true });
+    P.cyl(0.95, 1.05, 4.2, 33, 32.9, Z + 9, "#D8C49C", 12); P.cyl(1.25, 1.25, 0.3, 33, 35.1, Z + 9, "#C4AE84", 12);
+    P.sphere(1.0, 33, 35.3, Z + 9, "#9C8B6C", { sy: 1.1, seg: 10 }); P.cone(0.1, 1.4, 33, 36.9, Z + 9, "#8A7A60", 5);
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; P.box(0.25, 0.9, 0.08, 33 + Math.sin(a) * 1.27, 25.5, Z + 9 + Math.cos(a) * 1.27, "#3B2F25", { ry: a }); }
     P.box(24, 1.2, 3, 27, 0.6, Z - 8.5, "#7E8C5A");                       // (the old moat's green)
     wallLine(16.5, Z - 9.5, 16.5, Z + 16, 1.2, 1.4); wallLine(16.5, Z - 9.5, 38, Z - 9.5, 1.2, 1.4);
     // ── inside: the gate plaza (|x| < 14, Z + 3 … 288) ──
@@ -118,11 +196,16 @@ export function buildOldCity(group) {
     // the Wall: courses of great stones (the lowest the biggest), a little green in the joints, folded notes in the cracks
     const WZ = z1 + 1.6;
     for (let row = 0, y = 0; y < 19; row++) {
-        const h = row < 7 ? 1.15 : 0.85;
+        // (the great Herodian courses at the bottom, smaller ones above: ci/jerusalem2)
+        const h = row < 3 ? 1.4 : row < 7 ? 1.12 : row < 12 ? 0.88 : 0.72, wb = row < 3 ? 3.6 : row < 7 ? 2.6 : row < 12 ? 1.6 : 1.2;
         for (let x = -24 + (row % 2) * 1.3, i = 0; x < 24; i++) {
-            const w = row < 7 ? 2.6 + ((i * 5 + row * 3) % 4) * 0.4 : 1.6 + ((i * 3 + row) % 3) * 0.4, ww = Math.min(w, 24 - x);
+            const w = wb + ((i * 5 + row * 3) % 4) * (wb * 0.16), ww = Math.min(w, 24 - x);
             P.box(ww - 0.06, h - 0.06, 2.4, x + ww / 2, y + h / 2, WZ, ["#D8CBAA", "#CFC09C", "#DDD1B3", "#C9B994", "#D3C5A3"][(i + row * 2) % 5]);
-            if (row > 8 && (i * 7 + row) % 9 === 0) G.sphere(0.32, x + ww, y + h, WZ - 1.25, "#5E7F3E", { sy: 0.7, seg: 5 });
+            if (row > 7 && (i * 7 + row) % (row > 11 ? 5 : 8) === 0) {        // (caper bushes in the upper cracks: a tuft that hangs a little)
+                const tx = x + ww, ty = y + h;
+                G.sphere(0.3, tx, ty - 0.05, WZ - 1.3, "#5E7F3E", { sy: 0.75, seg: 5 }); G.sphere(0.2, tx + 0.22, ty - 0.25, WZ - 1.35, "#6F9148", { sy: 0.8, seg: 5 });
+                G.sphere(0.16, tx - 0.2, ty - 0.3, WZ - 1.32, "#4F6E33", { seg: 5 });
+            }
             if (row < 3 && (i * 5 + row) % 3 === 0) G.box(0.07, 0.05, 0.05, x + ww - 0.03, y + h - 0.02, WZ - 1.21, "#FFFFFF");
             x += ww;
         }
@@ -133,10 +216,7 @@ export function buildOldCity(group) {
     P.box(0.12, 1.7, z1 - (z0 + 9), 3, 0.85, (z0 + 9 + z1) / 2, "#E9E3D6");
     wallLine(3, z0 + 9, 3, z1, 0.3, 0.8, "rail");
     for (const [x, z] of [[-14, z0 + 3], [14, z0 + 3], [-14, z0 + 15], [14, z0 + 15]]) { P.cyl(0.08, 0.1, 5, x, 2.5, z, "#3E3E3E", 5); G.box(0.5, 0.5, 0.5, x, 5.1, z, "#FFE7A8", { look: "glow" }); }
-    for (let i = 0; i < 14; i++) {
-        const men = i < 8, x = men ? -16 + i * 2.2 : 5 + (i - 8) * 2.4, z = z1 - 0.9 - ((i * 3) % 4) * 0.5;
-        figure(G, x, z, men ? (i % 3 ? "#1C1C1C" : "#F2F2F2") : ["#1F5E8C", "#6D4C41", "#455A64", "#8D3B2E"][i % 4], men ? { hat: i % 2 === 0 } : { scarf: ["#E0E0E0", "#283593", "#5D4037"][i % 3] });
-    }
+    const pray = buildPrayers(group, z0, z1);
     // ── the far landmarks: the windmill past the walls, the bridge of strings at the west end ──
     { const x = 150, z = 300;
         P.cyl(3, 4.2, 12, x, 6, z, "#E3D6BC", 10); P.cone(3.4, 3.2, x, 13.6, z, "#4E4A44", 10);
@@ -146,13 +226,14 @@ export function buildOldCity(group) {
         P.box(2.2, 80, 2.2, x, 38, z, "#F5F5F5", { rz: -0.35 });
         for (let k = 0; k < 14; k++) { const t = 0.25 + k * 0.05, px = x - Math.sin(-0.35) * 80 * t, py = 78 * t, ex = x + 6 + k * 4.4, mx = (px + ex) / 2, my = (py + 7.6) / 2, L = Math.hypot(ex - px, py - 7.6);
             P.box(0.12, L, 0.12, mx, my, z, "#CFD8DC", { rz: Math.atan2(ex - px, py - 7.6) }); } }
-    const meshes = [...P.build(group, mats()), ...G.build(group, mats())];
+    const meshes = [...P.build(group, mats()), ...G.build(group, mats()), ...pray.meshes];
     return { meshes, tick, dispose };
 }
 
 // ── the quiet: in the plaza no ✋ (foot), a calmer camera (foot's F.hush), the music drops, one line of hers ──
 function tick() {
     const F = ctx.foot && ctx.foot.active ? ctx.foot.pos : null;
+    if (F && PRAY.im.length) { const l = toLocal(F.x, F.z); if (l.z > 300) swayPrayers(ctx.time || 0); }
     const inside = !!(F && ctx.state === "footRun" && atKotel(F.x, F.z));
     if (inside && !KS.inside) {
         if (!KS.music) { KS.music = true; A.duckMusic(0.04); }
@@ -161,7 +242,7 @@ function tick() {
     if (!inside && KS.inside) { if (KS.music) { KS.music = false; A.duckMusic(0.32); } KS.said = false; }
     KS.inside = inside;
 }
-function dispose() { if (KS.music) A.duckMusic(0.32); Object.assign(KS, { inside: false, said: false, music: false }); }
+function dispose() { PRAY.im = []; if (KS.music) A.duckMusic(0.32); Object.assign(KS, { inside: false, said: false, music: false }); }
 let quietOn = false;
 export function quietHook() { if (!quietOn && ctx.foot && ctx.foot.addQuiet) { quietOn = true; ctx.foot.addQuiet(p => atKotel(p.x, p.z)); } }
-export const oldDebug = { OC, KS, atKotel };
+export const oldDebug = { OC, KS, PRAY, atKotel };

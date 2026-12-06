@@ -17,7 +17,7 @@ import { GOODS, STOCK, KIT } from "../shops/data.js";
 import { FROM } from "../perks/data.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
-import { Parts, mats } from "./geo.js";
+import { Parts, mats, person } from "./geo.js";
 import { solid } from "./index.js";
 import { shukState } from "./clock.js";
 
@@ -91,6 +91,9 @@ export function buildShuk(group) {
     const M = mats();
     const STEP = 3.4;
     let n = 0;
+    // (ci/jerusalem2: fruit heaped in MOUNDS — a squashed sphere instanced a few hundred times in its colours, ONE draw)
+    const fruit = [], _c = new THREE.Color();
+    const SPICE = ["#C62828", "#F9A825", "#6D8B3A", "#8D5524", "#B71C1C", "#E65100"];
     for (const s of [-1, 1]) {
         for (let x = L.x1 - 1.7; x >= L.x0 + 1.7; x -= STEP, n++) {
             const zf = L.z + s * L.front, zb = L.z + s * L.back;
@@ -100,8 +103,24 @@ export function buildShuk(group) {
             frame.box(3.2, 2.6, 0.2, x, 1.3, zb, "#D8C6A2");
             frame.box(3.0, 0.08, 0.9, x, 1.55, zb - s * 0.5, "#6D4C41");
             frame.box(0.12, 3.2, 0.12, x + 1.6, 1.6, zf, "#455A64");
-            // produce: three heaps on the counter, crates on the shelf
-            for (let i = 0; i < 3; i++) goods.sphere(0.42, x - 1 + i, 0.95, zf + s * 0.55, cols[i], { sy: 0.55, seg: 6 });
+            // produce: three mounds on the counter (a low heap + fruit piled on it) — or, every third stall, spices: open
+            // sacks with a cone of each in them
+            if (n % 3 === 2) for (let i = 0; i < 4; i++) {
+                const sx = x - 1.12 + i * 0.75, sz = zf + s * 0.55;
+                goods.cyl(0.3, 0.27, 0.42, sx, 1.06, sz, "#B59A72", 8, { open: true });
+                goods.cyl(0.32, 0.32, 0.06, sx, 1.27, sz, "#A1886A", 8);
+                goods.cone(0.29, 0.34, sx, 1.44, sz, SPICE[(n + i) % SPICE.length], 8);
+            }
+            else for (let i = 0; i < 3; i++) {
+                const hx = x - 1 + i, hz = zf + s * 0.55, c = cols[i];
+                goods.sphere(0.4, hx, 0.88, hz, c, { sy: 0.4, seg: 6 });
+                for (let k = 0; k < 9; k++) {
+                    const ring = k < 6 ? 0 : k < 8 ? 1 : 2, a = k * 2.4 + i, r = [0.27, 0.13, 0][ring];
+                    fruit.push([hx + Math.cos(a) * r, 0.98 + ring * 0.12, hz + Math.sin(a) * r * 0.8, c, (k * 37 + n) % 7]);
+                }
+            }
+            // the vendor behind the counter (a merged figure; the four who sell are real people, shuk.js › vendors)
+            if (!SHUK.vendors.some(v => v.s === s && Math.abs(v.x - x) < 2)) person(goods, x + 0.4, zf + s * 1.6, s > 0 ? Math.PI : 0, { seed: n * 5 + 2, top: n % 4 ? undefined : "#FFFFFF", hat: n % 5 === 0 ? "#111111" : null });
             goods.box(0.7, 0.35, 0.5, x - 0.8, 1.77, zb - s * 0.5, cols[(n + 1) % 3]);
             goods.box(0.7, 0.35, 0.5, x + 0.6, 1.77, zb - s * 0.5, cols[(n + 2) % 3]);
             // the shutter: a ribbed metal sheet over the stall front
@@ -120,6 +139,18 @@ export function buildShuk(group) {
     for (const s of [-1, 1]) frame.box(L.x1 - L.x0, 0.06, half + 0.3, (L.x0 + L.x1) / 2, 6.45 + 0.0, L.z + s * (half / 2), s > 0 ? "#B0BEC5" : "#A7B4BA", { rx: s * 0.12 });
     // a few hanging lamps
     for (let x = L.x0 + 4; x < L.x1; x += 12) { frame.cyl(0.01, 0.01, 1.2, x, 5.6, L.z, "#212121", 3); goods.cone(0.35, 0.3, x, 4.95, L.z, "#FFE082", 7, "glow"); }
+    // strings of bulbs under the roof: two lines down the lane, sagging between the arches
+    for (const zs of [-1.3, 1.3]) for (let x = L.x0; x < L.x1 - 0.5; x += 0.9) {
+        const f = ((x - L.x0) % 8) / 8, y = 5.35 - Math.sin(f * Math.PI) * 0.45;
+        frame.box(0.9, 0.015, 0.015, x + 0.45, y - 0.02, L.z + zs, "#212121");
+        goods.sphere(0.06, x, y - 0.08, L.z + zs, "#FFE7A3", { seg: 5, look: "glow" });
+    }
+    // people shopping in the lane while it's open (the Friday crush adds the rest)
+    let p2 = 0;
+    for (let x = L.x0 + 4; x < L.x1 - 3; x += 3.1) {
+        const z = L.z + ((p2 * 7) % 5 - 2) * 0.55, face = p2 % 3 === 0 ? Math.PI / 2 : p2 % 3 === 1 ? -Math.PI / 2 : (p2 % 2 ? 0 : Math.PI);
+        if (p2++ % 4 !== 3) person(goods, x + ((p2 * 13) % 7) * 0.12, z, face, { seed: 300 + p2 * 3, skirt: p2 % 2 === 0 });
+    }
     // the entrance arch at Yaffo
     const ex = L.x1 + 0.6;
     for (const s of [-1, 1]) frame.box(0.6, 6.8, 0.6, ex, 3.4, L.z + s * (half - 0.2), "#C9B48D");
@@ -137,6 +168,18 @@ export function buildShuk(group) {
         if (q % 5 === 0) crowd.cyl(0.21, 0.21, 0.14, x, 1.62, z, "#111111", 8);      // (a black hat)
     }
     const g = { frame: frame.build(group, M), goods: goods.build(group, M), shut: shut.build(group, M), crowd: crowd.build(group, M) };
+    if (fruit.length) {
+        const geo = new THREE.SphereGeometry(0.12, 6, 4); geo.scale(1, 0.8, 1);
+        const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.55 }), fruit.length);
+        const m4 = new THREE.Matrix4();
+        fruit.forEach(([fx, fy, fz, c, v], i) => {
+            m4.makeTranslation(fx, fy, fz); im.setMatrixAt(i, m4);
+            _c.set(c).offsetHSL(0, 0, (v - 3) * 0.025); im.setColorAt(i, _c);
+        });
+        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.matrixAutoUpdate = false; im.name = "Jlm_shukFruit"; im.castShadow = false; im.receiveShadow = true;
+        group.add(im); g.goods.push(im); SH.fruitMat = im.material;
+    }
     // the boards: one atlas (Hebrew over English), one mesh
     g.boards = [boardsMesh(group, L, half)];
     SH.meshes = g; SH.built = true; SH.state = "";
@@ -177,6 +220,9 @@ function boardsMesh(group, L, half) {
         const b = v ? v.board : 1 + (i++ % (SHUK.boards.length - 1));
         quad(b, 2.8, 0.88, v ? v.x : x, 3.25, L.z + s * (L.front + 0.1), s > 0 ? Math.PI : 0);
     }
+    // (ci/jerusalem2: banners hung ACROSS the lane — read from down it, both faces)
+    let j = 0;
+    for (let x = L.x1 - 14; x > L.x0 + 6; x -= 16) { const b = 1 + (j++ * 3) % (SHUK.boards.length - 1); quad(b, 3.4, 1.06, x, 4.55, L.z, Math.PI / 2); quad(b, 3.4, 1.06, x - 0.02, 4.55, L.z, -Math.PI / 2); }
     const geo = mergeAll(geos);
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
     m.matrixAutoUpdate = false; m.name = "Jlm_shukBoards";
@@ -265,7 +311,7 @@ function tick(dt) {
 function dispose() {
     for (const id of Object.keys(SH.K)) dropVendor(id);
     if (cardOpen()) closeCard(true);
-    if (SH.tex) SH.tex.dispose(); if (SH.boardMat) SH.boardMat.dispose();
+    if (SH.tex) SH.tex.dispose(); if (SH.boardMat) SH.boardMat.dispose(); if (SH.fruitMat) SH.fruitMat.dispose();
     Object.assign(SH, { built: false, state: "", near: false, meshes: {}, tex: null, boardMat: null, group: null, cur: null });
 }
 

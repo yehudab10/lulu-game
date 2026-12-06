@@ -38,6 +38,18 @@ module.exports = {
     t.check("Jerusalem keeps its own signs (no US storefront states / leases), the signs atlas isn't squeezed", look.stores === 0 && look.fronts === 0 && look.scale >= 0.5, JSON.stringify(look));
     t.check("Hebrew draws right-to-left on the signs (kit.js)", await t.L(`import("./js/features/town/kit.js").then(m => { const c = document.createElement("canvas").getContext("2d"); let dir = []; const o = c.fillText.bind(c); c.fillText = (s, x, y, w) => { dir.push(c.direction); o(s, x, y, w); }; m.drawLines(c, ["רחוב יפו", "YAFFO ST"], 512, 160, "#000"); return dir.join(",") === "rtl,ltr"; })`));
     t.check("the walls are Jerusalem stone (limestone courses)", await t.L(`import("./js/features/town/facade.js").then(m => m.facadeClass("stone:town_mw_apts", "Walls", null) === m.FC.LIMESTONE && m.facadeClass("town_mw_apts", "Walls", null) === m.FC.BRICK)`));
+    // ci/jerusalem2 — Brooklyn isn't leaking: Jerusalem's own apartment houses (solar tanks + panels, balconies, no water
+    // tower / fire escape), two floors of flats over the shops, stone paving right up to the fronts
+    const jl = await t.L(`import("./js/models.js").then(m => { const def = __lulu3d.ctx.town.def, keys = ["jlm_apts3", "jlm_apts4", "jlm_apts4a", "jlm_upper"], mats = k => { const n = new Set(); m.models[k] && m.models[k].traverse(o => o.material && n.add(o.material.name)); return [...n]; };
+      return { fill: def.faceKinds.jstone.fill, upper: def.upper && def.upper.town_mw_store && def.upper.town_mw_store.key, pave: !!def.paveToFronts,
+        ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Stone") && !n.includes("TankWood") && !n.includes("TankRoof"); }) }; })`);
+    t.check("Jerusalem's own buildings: flat roofs with solar tanks, balconies, no water towers or fire escapes; stone to the fronts", jl.ok && jl.fill.every(k => /^jlm_/.test(k)) && jl.upper === "jlm_upper" && jl.pave, JSON.stringify(jl));
+
+    // the streets aren't empty: the town's walkers (busier on Ben Yehuda + Yaffo) — online they round the blocks on the world clock
+    const cr = await t.L(`import("./js/features/homes/crowd.js").then(m => { const C = m.C, o = __lulu3d.ctx.town.debug.PL.ORIGIN, near = (x, z, r) => C.peds.filter(p => p.kind === "walker" && Math.hypot(p.x - o.x - x, p.z - o.z - z) < r).length;
+      return { all: C.peds.filter(p => p.kind === "walker").length, ring: C.peds.filter(p => p.blk).length, benYehuda: near(60, 0, 60), yaffo: near(0, -60, 70) }; })`);
+    console.log("   CROWD", JSON.stringify(cr));
+    t.check(`the streets are busy: ${cr.all} walkers, ${cr.benYehuda} on Ben Yehuda, ${cr.yaffo} round Zion Square`, cr.all >= 50 && cr.benYehuda >= 10 && cr.yaffo >= 10, JSON.stringify(cr));
 
     await step("walk", async () => {
       // the walking line down Yaffo (both sidewalks) + Ben Yehuda: nothing solid on it
@@ -68,6 +80,20 @@ module.exports = {
       await t.until(`!!__lulu3d.ctx.useit.debug.station.rideSpot()`, "a tram stands at Zion Square", 4000);
       const lab = await label();
       t.check(`✋ names the next stop: "${lab}"`, /RIDE → (HADAVIDKA|CITY HALL)/.test(lab || ""), String(lab));
+      // 🎬 ci/jerusalem2: the stop frames itself — the stop's name, the tram's front + the street; the tram under 60 % of the frame
+      await t.frames(100);
+      const fr = await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, T = c.town.debug.S.T, st = T.rail.stations.find(s => s.name === "ZION SQUARE"), F = c.foot.debug.F;
+        const shot = !!c.useit.debug.station.stopShot(F), cam = c.camera; cam.updateMatrixWorld();
+        const tr = T.trains.find(tr => tr.obj.visible && Math.abs(tr.obj.position.z - st.zc) < 3) || T.trains.find(tr => tr.obj.visible);
+        const b = new THREE.Box3().setFromObject(tr.obj); let x0 = 1, x1 = -1, y0 = 1, y1 = -1, behind = 0;
+        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+          const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) { behind++; continue; }
+          x0 = Math.min(x0, Math.max(-1, v.x)); x1 = Math.max(x1, Math.min(1, v.x)); y0 = Math.min(y0, Math.max(-1, v.y)); y1 = Math.max(y1, Math.min(1, v.y)); }
+        const cover = behind ? 1 : Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / 4;
+        const tot = st.totems.find(o => o.e === tr.cfg.dir);
+        return import("./js/features/town/plan.js").then(m => { const q = m.toWorld(tot.x, tot.z, {}); const v = new THREE.Vector3(q.x, tot.y, q.z).project(cam);
+          return { shot, cover: +cover.toFixed(2), name: Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1, nv: [+v.x.toFixed(2), +v.y.toFixed(2)] }; }); })`);
+      t.check(`at the stop with the tram in: the stop frames itself, the tram covers < 60 % (${Math.round(fr.cover * 100)} %), the stop's name is on screen`, fr.shot && fr.cover < 0.6 && fr.name, JSON.stringify(fr));
       await t.shot("tram-zion");
       const want = (lab || "").split("→ ")[1];
       await t.L(`import("./js/core/ctx.js").then(m => { window.__off = null; m.on("useit:trainOff", e => { window.__off = e; }); })`);
@@ -85,6 +111,8 @@ module.exports = {
       t.check("Tuesday 11 am in Jerusalem: open — produce out, shutters up", await g(`(() => { const M = ${SK}.SH.meshes; return ${SK}.SH.state === "open" && M.goods[0].visible && !M.shut[0].visible && !M.crowd[0].visible; })()`));
       // walk up to Bracha's rugelach: ✋ names her stall; the card opens on her one good
       const L = await g(`${SK}.lane()`);
+      await put("Machane Yehuda St", -8, 0, -Math.PI / 2); await t.frames(40);
+      await t.shot("shuk-lane");
       await put("Machane Yehuda St", -30, L.front - 0.8, 0);
       await t.until(`/RUGELACH/.test((__lulu3d.ctx.foot.debug.interactables() || {}).label || "")`, "✋ at the rugelach stall", 8000);
       t.check(`✋ at a stall: "${await label()}"`, /BRACHA'S RUGELACH/.test(await label() || ""));
@@ -126,6 +154,11 @@ module.exports = {
       t.check("…the walls are solid either side of the gate", await g(`(() => { const T = ctx.town.debug.S.T, o = ctx.town.debug.PL.ORIGIN; return [-40, -9, 9, 60].every(lx => T.near(o.x + lx, o.z + 268).some(c => !c.off && Math.hypot(c.x - o.x - lx, c.z - o.z - 268) < c.r)); })()`));
       await putL(0, 246, 0); await t.frames(40);
       await t.shot("jaffagate");
+      // (sideways, from down Yaffo: the gate's tall tower, the crenellations, the minaret, the cypresses + olives, the lamp)
+      await t.page.setViewportSize({ width: 844, height: 390 });
+      await putL(2, 222, 0.1); await t.frames(40);
+      await t.shot("jaffagate-wide");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(5);
       await putL(0, 300, 0); await t.frames(30);
       await t.shot("davidst");
       // the Kotel plaza: a quiet place — no ✋ anywhere in it, a calmer camera, the music down

@@ -108,7 +108,9 @@ export function startCrowd(T, def, homes, opts = {}) {
         const R = Math.random;
         // walkers on every street, weighted by length
         const streets = PL.STREETS.filter(st => st.walk - st.outer > 1.5);
-        const len = streets.map(st => st.a1 - st.a0), total = len.reduce((a, b) => a + b, 0);
+        // (cfg.weights { street name: × } — a busier street gets more of them: ci/jerusalem2's Ben Yehuda + the shuk)
+        const wOf = st => (cfg.weights && cfg.weights[st.name] != null ? cfg.weights[st.name] : 1);
+        const len = streets.map(st => (st.a1 - st.a0) * wOf(st)), total = len.reduce((a, b) => a + b, 0);
         const nW = Math.round(cfg.walkers * scale);
         const mix = Object.entries(cfg.mix), mixW = mix.reduce((a, [, w]) => a + w, 0);
         // every town gets the signature walkers at least (a dice roll once left Lakewood with no dog at all)
@@ -235,7 +237,10 @@ function spawnShared(def, cfg, nW, mix, mixW, must, scale) {
     const dens = cfg.walkers / (Math.PI * DENS_R * DENS_R);
     let made = 0;
     for (const { b, bi, r } of rings) {
-        const n = Math.min(14, Math.round(r.area * dens + sharedRng(`walk:${def.id}:${b.key}`)() - 0.5));
+        // (cfg.weights: the busiest side street sets the block's density; a 0 — a street lined with stalls — keeps its ring empty)
+        const ws = cfg.weights && b.sides ? Object.values(b.sides).map(id => { const w = PL.STREETS[id] && cfg.weights[PL.STREETS[id].name]; return w == null ? 1 : w; }) : [1];
+        const bw = Math.min(...ws) === 0 ? 0 : Math.max(1, ...ws);
+        const n = Math.min(14 * bw, Math.round(r.area * dens * bw + sharedRng(`walk:${def.id}:${b.key}`)() - 0.5));
         for (let k = 0; k < n; k++) {
             const R = sharedRng(`walk:${def.id}:${b.key}:${k}`);          // (each walker its own generator)
             let w = R() * mixW, type = mix[0][0];
@@ -296,6 +301,8 @@ function place(p) {
     toWorld(pt.x, pt.z, p);
     if (p.h === 0 && !p.turned) { p.h = headingOf(p.st, p.dir); p.turned = true; }
 }
+/** A street the town's crowd keeps off (cfg.weights 0: ci/jerusalem2's shuk lane, lined with stalls). */
+const noWalk = st => { const w = C.def && C.def.crowd && C.def.crowd.weights; return !!w && w[st.name] === 0; };
 function stepWalker(p, dt) {
     if (p.flee) {                                   // jumping out of a car's way
         p.flee.t -= dt;
@@ -314,7 +321,7 @@ function stepWalker(p, dt) {
         if ((p.along - edge) * (along - edge) <= 0 && c.node !== p.lastNode) {
             p.lastNode = c.node;
             const r = Math.random();
-            if (r < 0.42 && cs.walk - cs.outer > 1.5) {
+            if (r < 0.42 && cs.walk - cs.outer > 1.5 && !noWalk(cs)) {
                 // round the corner: the same point on the cross street's sidewalk, walking away from the node
                 const pt = streetPoint(st, edge, p.side * p.lat, _p);
                 const sc = streetCoords(cs, pt.x, pt.z, _l), na = nodeAlong(cs, c.node);
@@ -339,7 +346,7 @@ function respawnNear(p, lp, _d) {
     const cam = ctx.camera.position, fx = ctx.car ? Math.sin(ctx.car.h) : 0, fz = ctx.car ? Math.cos(ctx.car.h) : 1;
     for (let k = 0; k < 8; k++) {
         const st = PL.STREETS[Math.floor(Math.random() * PL.STREETS.length)];
-        if (p.kind === "walker" && st.walk - st.outer < 1.5) continue;
+        if (p.kind === "walker" && (st.walk - st.outer < 1.5 || noWalk(st))) continue;
         const sc = streetCoords(st, _l.x, _l.z, {});
         if (Math.abs(sc.d) > TUNE.BACK[1]) continue;
         const off = (Math.random() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + Math.random() * (TUNE.BACK[1] - TUNE.BACK[0]));

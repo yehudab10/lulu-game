@@ -1333,6 +1333,13 @@ function footCamera(dt) {
         cam.cinematic(shot.from, shot.look, dt, 2, 50);
         return true;
     }
+    // 🎬 a place's own framing while she stands there (ci/jerusalem2: the tram stop — its name, the tram's front + the
+    //    street in one picture): fn(F) → { from, look, fov } | null; walking off it hands back to her camera
+    if (F.phase === "walk" || F.phase === "script") for (const fn of FRAMES) {
+        let s = null;
+        try { s = fn(F); } catch (e) { s = null; }
+        if (s) { cam.cinematic(s.from, s.look, dt, s.rate || 2.2, s.fov || 55); return true; }
+    }
     const close = F.phase === "hotwire" || F.phase === "approach" || F.phase === "getin";
     if (!F.camFree || !cam.orbit) {
         // (a quiet place — F.hush: a calmer, wider shot that looks a little up, ci/jerusalem's Kotel plaza)
@@ -1982,6 +1989,8 @@ function doorReach(at, o, p = F && F.pos) {
 }
 /** Places with NO ✋ at all (ci/jerusalem: the Kotel plaza — a quiet place): fn(pos) → true while she's in one. */
 const QUIET = [];
+/** Places that frame their own shot (see footCamera › FRAMES). */
+const FRAMES = [];
 function interactables() {
     F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
     if (F.hush) return null;
@@ -2709,6 +2718,8 @@ ctx.foot = {
     /** Add an on-foot interactable: { x, z } or pos() → {x, z}; r; label (string | fn); act(); first (urgent: it
      *  wins the ✋ button over other things in reach — a tackle). Returns a remover. */
     addQuiet(fn) { QUIET.push(fn); },
+    /** 🎬 A place's own camera while she stands in it: fn(F) → { from: Vector3, look: Vector3, fov?, rate? } | null (ci/jerusalem2). */
+    addFrame(fn) { FRAMES.push(fn); },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

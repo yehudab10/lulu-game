@@ -18,6 +18,7 @@ const ns = (name, x, a0, a1, o = {}) => Object.assign({ name, axis: "ns", c: x, 
 const ew = (name, z, a0, a1, o = {}) => Object.assign({ name, axis: "ew", c: z, a0, a1, lanes: 1, park: false, lines: false, blade: L.BLADES[name] }, o);
 // Jerusalem stone: warm creams and honeys (every building), shutters + awnings in the city's own colours
 const STONE = ["#E9DCC0", "#E2D2B2", "#EADFC8", "#DCCBA8", "#E6D6B8", "#D8C6A2", "#EFE4CF"];
+const SHUT = ["#5E7F7A", "#3F6E8C", "#7A8B6F", "#EDE6D6", "#4F6D5B"];        // (window shutters: sea-green, blue, white)
 const AWN = ["#1F5E8C", "#2E7D32", "#8D3B2E", "#6D4C41", "#455A64", "#B8860B", "#1A5E63"];
 const pick = (a, R) => a[Math.floor(R() * a.length)];
 
@@ -35,6 +36,15 @@ export default {
     paving: "stone",                      // streets in stone pavers, sidewalks in pale slabs (build.js)
     noStops: true,                        // nobody drives: no stop signs, no stop bars
     solar: true,                          // the skyline's roofs: solar water heaters, not water towers
+    paveToFronts: true,                   // the pale slabs run right up to the fronts (no lawn band) — ci/jerusalem2
+    // 🏢 ci/jerusalem2 ("Brooklyn is leaking"): no Brooklyn apartment house here — Jerusalem's own, code-built (features/
+    // jerusalem/apts.js: 3–4 floors, flat roofs behind a parapet with solar tanks, stone balconies, arched windows)
+    dims: {
+        jlm_apts3: { w: 20, d: 14, prot: 1.2 }, jlm_apts4: { w: 22, d: 14, prot: 1.2 }, jlm_apts4a: { w: 16, d: 14, prot: 1.2 },
+        jlm_upper: { w: 10, d: 13, prot: 1.5 },
+    },
+    // two storeys of flats over every shop (Yaffo + Ben Yehuda: 4 floors in all)
+    upper: { town_mw_store: { key: "jlm_upper", y: 7.4 } },
     blade: { bg: "#F4EDE0", fg: ["#1F2D63", "#1F2D63"], border: "#B59F78" },
 
     streets: [
@@ -57,7 +67,7 @@ export default {
         "1,3": { faces: { w: "yaffo", s: "benyehuda", n: "jstone", e: "jstone" } },
     },
     faceKinds: {
-        jstone: { fill: ["town_mw_apts"], gap: 0.3 },
+        jstone: { fill: ["jlm_apts3", "jlm_apts4", "jlm_apts4a"], gap: 0.3 },
         yaffo: { fill: ["town_mw_store"], gap: 0.2, list: "yaffo" },
         yaffo2: { fill: ["town_mw_store"], gap: 0.2, list: "yaffo2" },
         benyehuda: { fill: ["town_mw_store"], gap: 0.2, list: "benyehuda" },
@@ -71,14 +81,15 @@ export default {
     /** Every building in Jerusalem stone (build.js asks before its own colours). */
     tintsFor(k, R) {
         if (k === "town_mw_store") return { Walls: pick(STONE, R), Awning: pick(AWN, R) };
+        if (k.startsWith("jlm_")) return { Walls: pick(STONE, R), Shutter: pick(SHUT, R) };
         if (k === "town_mw_apts") return { Walls: pick(STONE, R), Roof: "#CDBFA4", Trim: "#F3EBDD", Door: "#5B3A29" };
         return null;
     },
     uses: {
         // City Hall (Safra Square) on Yaffo's south side: the borough-hall model in stone (spot "iriya" — no walk-in: just a place)
-        iriya: { key: "cityhall_hall", fallback: "town_mw_apts", dims: { w: 28, d: 14, prot: 2.6 }, sign: L.SIGNS.iriya, spot: "iriya",
+        iriya: { key: "cityhall_hall", fallback: "jlm_apts4", dims: { w: 28, d: 14, prot: 2.6 }, sign: L.SIGNS.iriya, spot: "iriya",
             tints: { Walls: "#E6D6B8", Trim: "#F3EBDD", Roof: "#BFAE8E", Accent: "#1F2D63" }, signSize: [10.4, 1.05, 48], signW: 512, signBg: "#F4EDE0", signFg: ["#1F2D63", "#1F2D63"],
-            with: [{ key: "town_mw_apts", u: -27 }, { key: "town_mw_apts", u: 27 }] },
+            with: [{ key: "jlm_apts4", u: -27 }, { key: "jlm_apts4", u: 27 }] },
     },
     // rows of buildings outside the blocks (the town's edges + Yaffo's far sides)
     strips: [
@@ -128,7 +139,8 @@ export default {
         { id: "sherut", at: "sherut" }, { id: "bochur", at: "bochur" }, { id: "savta", at: "savta" },
         { id: "commuter", at: "station", off: [1.2, 0.2] },
     ],
-    crowd: { walkers: 46, porches: 0, bikes: 0, mix: { man: 3, bochur: 3, woman: 5, pair: 5, stroller: 2, scooter: 2, dog: 1 }, porchMix: { reader: 1 } },
+    crowd: { walkers: 84, weights: { "Ben Yehuda St": 3, "Machane Yehuda St": 0, "Yaffo St": 1.5 },   // (busier: Ben Yehuda, Yaffo; the shuk lane has its own shoppers — shuk.js — walkers would walk through the stalls)
+            porches: 0, bikes: 0, mix: { man: 3, bochur: 3, woman: 5, pair: 5, stroller: 2, scooter: 2, dog: 1 }, porchMix: { reader: 1 } },
     bikes: 0, geese: 0,
     notices: [
         { spot: "zion", r: 26, cat: "zion", big: true }, { spot: "busker", r: 24, cat: "benyehuda", big: true },
