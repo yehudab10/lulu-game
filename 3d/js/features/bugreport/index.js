@@ -90,7 +90,7 @@ export function details() {
     L.push(`version: page ${built}${ota ? " · " + ota : ""} · reported ${new Date().toISOString().slice(0, 16).replace("T", " ")}Z`);
     const town = tryGet(() => (ctx.town && ctx.town.active ? ctx.town.id : "")), sign = tryGet(() => clip(document.getElementById("tripLabel").textContent, 50));
     const room = LOG.room;
-    L.push(`where: state ${ctx.state}${ctx.paused ? " (paused)" : ""}${town ? " · town " + town : " · highway"}${room ? " · room " + room : ""}${sign ? ` · sign "${sign}"` : ""} · region ${tryGet(() => ctx.region, "?")}`);
+    L.push(`where: state ${ctx.state}${ctx.paused ? " (paused)" : ""}${town ? " · town " + town : " · highway"}${room ? " · room " + room : ""}${sign ? ` · sign "${sign}"` : ""} · region ${tryGet(() => ctx.region.id, "us")}`);
     const car = ctx.car, foot = tryGet(() => !!(ctx.foot && ctx.foot.active), false);
     const p = tryGet(() => (foot && ctx.foot.lulu && ctx.foot.lulu.obj ? ctx.foot.lulu.obj.position : car && car.obj ? car.obj.position : null), null);
     const cam = tryGet(() => ctx.camera.position, null);
