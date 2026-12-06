@@ -156,6 +156,9 @@ addApp({
         if (arg && arg.pin) { V.pin = arg.pin; V.thread = null; V.list = V.house = false; PH.arg = null; }
         const pv = !V.thread && V.pin && PINS.find(p => p.id === V.pin && pinOn(p));
         if (V.pin && !pv) V.pin = null;
+        // (a pin that names its own page — { head, headIcon } — gets the phone's title bar: "Wallet", not "Messages")
+        const hd = el.closest && el.closest(".lp-appv") && el.closest(".lp-appv").querySelector(".lp-head");
+        if (hd) hd.innerHTML = pv && pv.head ? `<span class="lp-hic">${pv.headIcon || "💬"}</span><b>${esc(pv.head)}</b>` : `<span class="lp-hic">💬</span><b>Messages</b>`;
         if (pv) {
             try { pv.render(el, api); } catch (e) { console.error(`[phone] pin ${pv.id}.render`, e); el.innerHTML = `<p class="lp-empty">😵 This crashed.</p>`; }
             el.insertAdjacentHTML("beforeend", `<button class="btn lp-row lp-mini" id="lpPinBack">‹ All messages</button>`);

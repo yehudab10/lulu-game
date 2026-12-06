@@ -12,6 +12,10 @@
 //     sells for after the bank is paid (today's value − the 10 % sale fee − what she still owes), or HALF of everything she
 //     paid in. Never below zero: nothing here takes coins she doesn't have.
 //   • pay it all off early any time (two presses) and skip half of the bank's remaining fee.
+// ONE MORTGAGE SYSTEM (features/bank, landing 3): while the bank is on (`ctx.bank.loansOn()`), every mortgage here is handed
+// over to the bank at what's left (tick → ctx.bank.carry: the same coins owed, nothing forgiven, nothing added) and the
+// banker at this desk is the bank's LOAN OFFICER — the financing screen, payments on her statement, missed payments end
+// in a LIEN, never a foreclosure. Off: everything below, exactly as before.
 import * as THREE from "three";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
@@ -31,6 +35,7 @@ const townId = () => (ctx.town && ctx.town.active && ctx.town.id) || "lakewood";
 import { roam } from "./party.js";
 const party = () => (!!(ctx.party && ctx.party.active) || !!(ctx.G && ctx.G.mode === "party")) && !roam();     // (with friends: 🌍 Free Roam only)
 const banker = town => BANKERS[town] || BANKERS.lakewood;
+const bankOn = () => !!(ctx.bank && ctx.bank.loansOn && ctx.bank.loansOn());
 
 // ── the numbers ──────────────────────────────────────────────────────────
 /** A plan for a home worth `price`: { down, loan, fee, total, days, perDay }. */
@@ -70,6 +75,16 @@ const kindOf = id => OTHER[String(id).split(":")[0]] || null;
 export function takeFor(id, info, p) {
     if (!kindOf(id)) return { ok: false, why: "kind" };
     if (S.mortgage[id]) return { ok: false, why: "has" };
+    // (the bank on: the same plan, on the bank's rules — the down payment cash or debit, the rest a bank loan)
+    if (bankOn()) {
+        const bl = ctx.bank.blocked("shop");
+        if (bl) return { ok: false, why: bl };
+        if (!ctx.bank.payDown(p.down)) return { ok: false, why: "coins" };
+        ctx.bank.carry(id, { loan: p.loan, fee: p.fee, total: p.total, paid: 0, n: 0, days: p.days, address: info.address, kind: "shop" });
+        emit("realestate:mortgage", { id, phase: "start", plan: p, bank: true });
+        emit("stat", { id: "reMortgages", n: 1 });
+        return { ok: true };
+    }
     if (wallet.coins < p.down || !wallet.spend(p.down)) return { ok: false, why: "coins" };
     const d = today();
     S.mortgage[id] = { address: info.address, town: info.town, price: p.price, down: p.down, loan: p.loan, fee: p.fee, total: p.total, days: p.days, perDay: p.perDay,
@@ -155,6 +170,8 @@ export function foreclose(id) {
 export function tick() {
     const ids = Object.keys(S.mortgage);
     if (!ids.length) return;
+    // (the bank on: hand every mortgage over at what's left — the bank bills it from now on; never a foreclosure)
+    if (bankOn()) { for (const id of ids) if (ctx.bank.carry(id, S.mortgage[id])) delete S.mortgage[id]; saveSoon(); return; }
     const d = today();
     let changed = false;
     for (const id of ids) {
@@ -232,6 +249,7 @@ async function desk(rt) {
     const chooseB = (q, opts) => rt.choose(B.name, q, opts, { emoji: B.emoji, person: who });
     if (party()) { await sayB(BANK_LINES.party); return; }
     await sayB(pick(BANK_LINES.hello));
+    if (bankOn()) return officer(rt, sayB, chooseB);
     for (;;) {
         const mine = mortgages();
         const opts = ["🏠 Buy a home with a mortgage"];
@@ -242,6 +260,70 @@ async function desk(rt) {
         if (i === 0) { if (await buyWith(rt, sayB, chooseB)) return; continue; }
         await manage(rt, sayB, chooseB, mine);
     }
+}
+
+// ── the bank's LOAN OFFICER (features/bank on): the same desk, the bank's rules ──
+/** Golden rule 13: one menu of what's on offer — a home loan, what's due (a row, never a gate), her loans. */
+async function officer(rt, sayB, chooseB) {
+    const fmtN = n => Math.round(n).toLocaleString("en-US");
+    for (let guard = 0; guard < 8; guard++) {
+        const B = ctx.bank, mine = B.loans().filter(L => L.kind !== "car"), due = B.due;
+        if (!B.open) { await sayB("First an account, dear — the teller's right there. It's free. Then we talk homes."); return; }
+        const ops = [["🏠 A home loan (a mortgage)", "buy"]];
+        if (due > 0) ops.push([`💸 Pay what's due · ${fmtN(due)}`, "due"]);
+        if (mine.length) ops.push([`🏦 My home loans (${mine.length})`, "mine"]);
+        ops.push(["💬 Just asking", "bye"]);
+        const i = await chooseB(mine.length ? `You've got ${mine.length} home loan${mine.length === 1 ? "" : "s"} with us. What can I do?` : "What can I do for you?", ops.map(o => o[0]));
+        const a = i >= 0 && ops[i] ? ops[i][1] : "bye";
+        if (rt.disposed || a === "bye") return;
+        if (a === "due") { const k = B.payDue(); await sayB(k ? `Received, ${fmtN(k)}. *STAMP*. Lovely.` : BANK_LINES.broke); continue; }
+        if (a === "mine") {
+            const j = mine.length === 1 ? 0 : await pickPaged(chooseB, "Which one?", mine.map(L => `🏠 ${L.label} — ${fmtN(L.owed)} left`));
+            const L = j >= 0 ? mine[j] : null;
+            if (!L || rt.disposed) continue;
+            const opts = [`🏁 Pay it all off — ${fmtN(L.payoff)} 💰 (half the unused fee off)`, "‹ Back"];
+            const k = await chooseB(`${L.label}: ${fmtN(L.owed)} left · ${fmtN(L.per)} a statement${L.due ? ` · ${fmtN(L.due)} due now` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.lien ? " · a LIEN stands" : ""}.`, opts);
+            if (k === 0 && !rt.disposed) { const n = B.payOff(L.id); await sayB(n ? pick(BANK_LINES.paidOff) : BANK_LINES.broke); }
+            continue;
+        }
+        if (await bankBuy(rt, sayB, chooseB)) return;
+    }
+}
+/** 🏠 a listing → the financing screen → ✍️ sign. The banker explains a declined application in her own words. */
+async function bankBuy(rt, sayB, chooseB) {
+    const B = ctx.bank;
+    const bl = B.blocked("home");
+    if (bl) {
+        if (bl === "frozen" || bl === "lien") {
+            const due = B.due;
+            const i = await chooseB(B.blockLine(bl), due > 0 ? [`💸 Pay what's due · ${Math.round(due).toLocaleString("en-US")}`, "‹ Not now"] : ["‹ Not now"]);
+            if (i === 0 && due > 0) await sayB(B.payDue() ? "Caught up. NOW we can talk." : BANK_LINES.broke);
+        } else await sayB(B.blockLine(bl));
+        return false;
+    }
+    const list = listings();
+    if (!list.length) { await sayB(BANK_LINES.noList); return false; }
+    if (registry.count() >= CAP) { await sayB("TEN homes? The bank is impressed. The town clerk is not. That's the limit, dear."); return false; }
+    const i = await pickPaged(chooseB, "Which one? (Today's listings in town.)", list.map(r => `🏠 ${r.address} — ${Math.round(valueOf(r)).toLocaleString("en-US")} 💰`));
+    const rec = i >= 0 ? list[i] : null;
+    if (!rec || rt.disposed) return false;
+    const price = valueOf(rec), first = registry.count() === 0 && !(S.bought > 0);
+    if (first) await sayB("Your FIRST home? Mazel tov! For a first home the bank only needs ten percent down. We like you. Don't make it weird.");
+    const who = banker(townId());
+    const q = await B.loanScreen({ lender: "bank", kind: "home", what: rec.id, label: rec.address, price, first, who: { name: who.name } });
+    if (!q || rt.disposed) return false;
+    if (!q.ok) { await sayB(B.blockLine(q.why, q)); return false; }
+    await sayB(pick(BANK_LINES.paper));
+    const c = await svClaim(rec.id);
+    if (!c.ok) { await sayB(c.why === "seized" ? COUNCIL.held : c.why === "cap" ? "That's ten homes, dear. The limit." : COUNCIL.taken(c.by)); return false; }
+    if (!isListed(rec) || registry.count() >= CAP || !B.payDown(q.down)) { if (c.server) svRelease(rec.id); await sayB(BANK_LINES.broke); return false; }
+    const r = finalize(rec, q.down, "mortgage", { reg: !!c.server });
+    if (!r.ok) { if (c.server) svRelease(rec.id); wallet.add(q.down); await sayB("Oy — that one just sold! Pick another."); return false; }
+    B.sign(q, { kind: "home", what: rec.id, label: rec.address, id: rec.id });
+    emit("realestate:mortgage", { id: rec.id, phase: "start", plan: q, bank: true });
+    emit("stat", { id: "reMortgages", n: 1 });
+    await sayB(pick(BANK_LINES.done));
+    return true;
 }
 
 /** 🏠 the listings → one → the down payment → the term → the paperwork → ✍️ sign. → true when bought */

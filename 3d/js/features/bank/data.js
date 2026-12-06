@@ -222,3 +222,87 @@ export const CARD_LINES = {
     redeem: "Spend points",
     redeemed: r => `${r.name}: done. Points well spent.`,
 };
+
+// ── LOANS (landing 3) ────────────────────────────────────────────────────
+/** Every loan: a car (Sal's F&I · Tushla's tablet · Refael "knows a guy"), a home or a shop building (the bank's loan
+ *  officer — realestate's mortgage desk). SIMPLE and CAPPED: one flat fee on the day she signs (by her score and the term),
+ *  paid back in equal parts on her statements (every STMT.every played days); the fee + every late fee together never pass
+ *  `cap` of what she borrowed. Paying early: what's left, less `early` of the fee not yet earned — never a penalty. */
+export const LOAN = {
+    // by score: [at least, the down payment share, the flat fee on the loan]; below the last → declined
+    tiers: [[740, 0.10, 0.06], [670, 0.20, 0.09], [600, 0.30, 0.12], [540, 0.40, 0.15]],
+    first: 0.10,                      // a FIRST home: never more than 10 % down (realestate's old promise, kept)
+    terms: { car: [4, 8], home: [4, 8, 12], shop: [4, 8, 12] },   // statements (× 7 played days)
+    termFee: [1, 1.2, 1.4],           // the fee × this for the 1st / 2nd / 3rd term offered
+    feeMax: 0.20,                     // the flat fee alone never passes this (room left under the cap for late fees)
+    cap: 0.25,                        // fee + late fees ≤ this share of what she borrowed (the house rule; STMT.cap too)
+    min: 200,                         // the smallest loan worth the paperwork
+    early: 0.5,                       // paying off early: half the fee not yet earned is waived
+    late: { pct: 0.05, min: 5 },      // a missed payment's late fee (capped)
+    // the ladder — missed payments IN A ROW on one loan: 1 a letter · 2 the cards frozen + no new loans · 3 the collector
+    // (calls ≤ 1 a played day, never abroad) + a car loan's car repossessed / a home loan's LIEN · 4 a hearing in 2B →
+    // a payment plan (a tenth of what she earns goes to the loan until she's caught up). Caught up = all of it undone
+    // (the car comes back to the dealer's lot, the lien lifts); the score remembers.
+    ladder: { letter: 1, freeze: 2, collector: 3, court: 4 },
+    garnish: 0.10,
+    lenders: {
+        bank: { name: "the bank", add: 0 },
+        sal: { name: "Mazelati Financial", add: 0 },
+        tushla: { name: "Tushla Credit", add: 0 },
+        refael: { name: "Feivel (Refael's guy)", add: 0.05 },     // "knows a guy": a worse rate, same caps
+    },
+};
+export const LOAN_LINES = {
+    screen: "The paperwork",
+    down: "Down now", borrow: "Borrowed", fee: "The fee (all of it)", per: "Each statement", total: "Paid back in all",
+    terms: n => `${n} statements · ${n * 7} played days`,
+    fine: "Simple fee, no interest on top. Pay off early any time: half the fee you haven't used is waived. Late: a fee, then the cards freeze, then a polite collector.",
+    sign: "Sign", back: "Not now",
+    finance: (n, down) => `🏦 Finance it — ${down} down`,
+    no: {
+        account: "You'll need a bank account first, my friend. Any bank. They're free.",
+        score: (s, need) => `Your score is ${s}; a loan needs ${need}. Pay a few things on time and come back.`,
+        frozen: "The bank's got you on hold — a payment's behind. Catch up first (the teller, an ATM or 📱), then we talk.",
+        dina: "",
+        min: "That's too small to bother the bank with. Pay cash, sweetheart.",
+        down: n => `The down payment is ${n} — on you or in the account. Not on a card.`,
+        lien: "There's a lien on your file. Nobody can buy or sell a home till it's settled. Pay what's due and it lifts.",
+        one: "One loan on a car at a time.",
+    },
+    signed: (what, per, n) => `Signed. ${what} is yours. ${per} on each statement, ${n} of them. The bank sends a calendar. It's a calendar of you owing them.`,
+    paidOff: what => `Paid off! ${what} is yours free and clear. The bank sends a framed letter. You frame it. You hang it in the bathroom.`,
+    dueRow: n => `💸 Pay what's due · ${n}`,
+    loanRow: n => `🏦 My loans (${n})`,
+    letter: (what, n) => `A letter from the bank: your payment on ${what} is LATE (${n} behind). A late fee went on. Pay at the teller, an ATM or 📱.`,
+    freeze: "A second letter: two payments behind. Your cards are frozen and no new loans until you catch up.",
+    repo: (car, where) => `Tuvia's Towing took your ${car} back to ${where} for the bank. It waits there until the loan's caught up — then it's yours again, same as before.`,
+    repoBack: car => `Caught up! Your ${car} is back on the dealer's lot, keys at the desk. Nobody mention it.`,
+    lien: what => `A LIEN on ${what}: no buying or selling homes until the loan's caught up. The house stays yours.`,
+    lienOff: "Caught up — the lien is lifted. The bank sends a note. The note is mostly a logo.",
+    court: "A summons: Courtroom 2B, the bank's case. It's not a trial — a judge sets a payment plan.",
+    plan: "The payment plan: a tenth of what you earn goes to the loan until you're caught up. Nothing more. Nothing you don't have.",
+    planDone: "The payment plan's done — you're caught up. The judge would be proud. The judge doesn't know you.",
+    collector: [
+        ["Hi, it's Mendy — Gitty's cousin? From the bank's, um, collections. Is this a bad time?", "You're a little behind on {what}. {n}. No rush! Some rush. Whenever you're near an ATM.", "OK. Great talk. Love to the family."],
+        ["Mendy again! Don't hang up. My mother says I'm very good at this.", "{what}: {n} behind. The teller can take it, the ATM can take it, your phone can take it.", "I'll put you down for 'soon'. Soon is a date. Bye!"],
+    ],
+    collectorWho: "Mendy (collections)",
+    sold: (what, n) => `The sale paid the bank first: ${n} to close the loan on ${what}.`,
+    soldShort: (n) => `The sale doesn't cover the loan — ${n} short. Bring that from the account or your pocket and it's done.`,
+};
+/** The bank's Courtroom 2B case at the ladder's last step (ctx.civic.courts.addCase — data only). */
+export const LOAN_COURT = {
+    label: "⚖️ The bank's case (your loan)",
+    docket: "📋 2B — FIRST MINIVAN SAVINGS & BAGEL v. LULU · a payment plan",
+    title: "THE BANK v. LULU — THE LATE PAYMENTS",
+    counsel: { name: "THE BANK'S LAWYER", emoji: "👔", color: "#00695C" },
+    open: "All rise. The bank's matter. It's a payment plan. Nobody's going anywhere. Sit.",
+    bank: ["Your Honour, the defendant owes us. We're not angry. We're disappointed. We're also a little angry.", "Your Honour, the bank would like its money. That's the whole case. We printed it in a nice font."],
+    judgeAsk: "Young lady. Can you pay a little at a time?",
+    defence: [
+        { label: "\"Yes, Your Honour.\"", judge: "Good. Then that's what we'll do." },
+        { label: "\"Define 'a little'.\"", judge: "A tenth. Of whatever you earn. Until you're caught up. That's 'a little'." },
+        { label: "\"Can I pay in rugelach?\"", judge: "The court has rugelach. The court needs coins." },
+    ],
+    ruling: "The plan: a tenth of what she earns goes to the bank until she's caught up. Not a coin she doesn't have. Next case.",
+};

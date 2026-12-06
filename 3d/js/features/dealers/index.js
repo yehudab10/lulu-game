@@ -158,8 +158,24 @@ const salSpot = {
         try {
             const r = remembered() || (ctx.connect && ctx.connect.greet && ctx.connect.greet("sal"));
             await say(SAL.name, r || pick(SAL.hello), { emoji: SAL.emoji, color: SAL.color });
-            // (features/bank: Mazelati Financial — Sal's own card, pitched at his desk once a real day; off = nothing)
-            if (ctx.bank && ctx.bank.offerAt) await ctx.bank.offerAt("sal", { say: t => say(SAL.name, t, { emoji: SAL.emoji, color: SAL.color }), choose: (t, o) => choose(SAL.name, t, o, { emoji: SAL.emoji, color: SAL.color }) });
+            // (features/bank + golden rule 13: more than one piece of business → he ASKS — the cars, his card (only when she'd
+            //  qualify), a payment due on his financing; "not now" comes back here; nothing she owes stands in front of the cars)
+            const O = { emoji: SAL.emoji, color: SAL.color }, io = { say: t => say(SAL.name, t, O), choose: (t, o) => choose(SAL.name, t, o, O) };
+            for (let k = 0; k < 6; k++) {
+                const B = ctx.bank, ops = [["🚗 Show me the cars", "cars"]];
+                const card = B && B.offerable && B.offerable("sal");
+                if (card) ops.push([`💳 Ask about ${card.name}`, "card"]);
+                const due = B && B.on ? B.loans().filter(L => L.lender === "sal" && L.due > 0).reduce((a, L) => a + L.due, 0) : 0;
+                if (due > 0) ops.push([`💸 Pay what's due · ${due.toLocaleString("en-US")}`, "due"]);
+                if (ops.length === 1) break;
+                ops.push(["✖ Just looking", "bye"]);
+                const i = await choose(SAL.name, "What can I do for you?", ops.map(o => o[0]), O);
+                const a = i >= 0 && ops[i] ? ops[i][1] : "bye";
+                if (a === "cars") break;
+                if (a === "bye") return;
+                if (a === "card") { await B.offerAt("sal", io, { force: true }); continue; }
+                if (a === "due") { const n = B.payLoans(due); await say(SAL.name, n ? "Received. Mazelati Financial thanks you. I thank you. My boat thanks you." : SAL.poor, O); continue; }
+            }
         } finally { D.busy = false; }
         openShowroom(LUX_IDS.find(id => !owns("car", id)) || LUX_IDS[0]);
     },

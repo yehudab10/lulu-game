@@ -6,11 +6,12 @@ import { wallet } from "../../core/save.js";
 import { icon } from "../../core/icons.js";
 import * as H from "../../hud.js";
 import { ui } from "../../core/uisfx.js";
-import { ACCOUNT, LINES, SCORE, CARD_LINES as CL, REDEEM } from "./data.js";
+import { ACCOUNT, LINES, SCORE, CARD_LINES as CL, REDEEM, LOAN, LOAN_LINES as LL } from "./data.js";
 import * as R from "./rules.js";
 import { defOf, payBill, payWith, setPayWith, redeem, redeemables } from "./cards.js";
 import { saveSoon } from "../../core/save.js";
 import { S, deposit, withdraw, score, live } from "./index.js";
+import * as LO from "./loans.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -43,7 +44,7 @@ css("bank-ui", `
 .card.bk-card .menu .btn small { font-size: 12px; font-weight: 700; opacity: .85; } .card.bk-card .menu .btn.dep small { color: #00695C; } .card.bk-card .menu .btn.wd small { color: #8D5A00; }
 .card.bk-card .menu .btn b { font-size: 18px; }
 .card.bk-card .menu .btn.dim { opacity: .42; }
-.card.bk-card .menu .btn.bk-done { grid-column: 1 / -1; min-height: 46px; }
+.card.bk-card .menu .btn.bk-done, .card.bk-card .menu .btn.bk-sign { grid-column: 1 / -1; min-height: 46px; }
 .card.bk-card.atm { background: #F2FBF7; }
 @media (max-height: 460px) { .card.bk-card { padding: 8px 14px 8px; } .bk-top { margin-bottom: 6px; } .bk-ic { width: 36px; height: 36px; } .bk-top h2 { font-size: 18px; }
   .bk-tile b { font-size: 24px; } .bk-debit, .bk-fine { display: none; } .card.bk-card .menu { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); margin-top: 8px; gap: 6px; } .bk-letter { margin: 2px 0 4px; padding: 4px 8px; font-size: 13px; }
@@ -68,6 +69,15 @@ body.tv .card.bk-card { width: min(900px, 100%); } body.tv .bk-tile b { font-siz
 .bk-ph .bk-rd { width: 100%; display: flex; gap: 8px; margin: 4px 0; justify-content: flex-start; } .bk-ph .btn.dim { opacity: .45; }
 .bk-frz { font: 800 11px var(--font); color: #1565C0; border: 2px solid currentColor; border-radius: 6px; padding: 0 5px; margin-left: 6px; }
 .bk-msg { background: #FFF8E1 !important; font-weight: 700; }
+.bk-ic.sm { width: 36px; height: 36px; } .bk-ic.sm .ic { width: 22px; height: 22px; } .bk-late { color: #C62828; }
+.bk-letter.good { border-left-color: #2E7D32; background: #EEF8EF; }
+.bk-what { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 17px; margin: 2px 0 8px; } .bk-what span { font: 800 20px var(--font); font-variant-numeric: tabular-nums; }
+.bk-terms { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .card.bk-loanc .bk-term { min-height: 44px; flex: 1; font-size: 14px; padding: 6px 10px; }
+.card.bk-loanc .bk-term.on { background: #00695C; color: #fff; box-shadow: 0 3px 0 #004D40; }
+.bk-lrs { border-radius: 12px; background: #F3FAF7; padding: 6px 12px; margin-bottom: 6px; }
+.bk-lr { display: flex; justify-content: space-between; padding: 3px 0; font-size: 15px; border-bottom: 1px dashed rgba(0,77,64,.15); } .bk-lr:last-child { border-bottom: 0; }
+.bk-lr b { font-variant-numeric: tabular-nums; } .bk-lr.big b { font-size: 19px; }
+.lp-hic .ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 /* 📱 Wallet */
 .bk-ph .bk-box { display: block; background: #FFFFFF; color: #263238; border-radius: 14px; padding: 9px 11px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.14); font-size: 13px; line-height: 1.35; }
 .bk-ph h4 { margin: 0 0 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
@@ -85,7 +95,7 @@ body.tv .card.bk-card { width: min(900px, 100%); } body.tv .bk-tile b { font-siz
 `);
 
 // ── the account card ─────────────────────────────────────────────────────
-const V = { opts: null, bump: "", msg: "" };
+const V = { opts: null, bump: "", msg: "", arm: null };
 const debitArt = () => `<div class="bk-debit" aria-hidden="true"><span class="kd">DEBIT</span><span class="chip"></span><span class="nm">LULU</span><span class="no">•••• ${String(1000 + (S.acct.opened * 37 + 4242) % 9000).slice(-4)}</span></div>`;
 /** Open the account card: o = { kind: "teller" | "atm", name, who?, foreign? }. */
 export function showAccount(o = V.opts || {}, focus = 0) {
@@ -106,8 +116,8 @@ export function showAccount(o = V.opts || {}, focus = 0) {
     for (const n of ACCOUNT.withdraw) B.push(btn("bkWd" + n, "Withdraw", n, bal >= n + fee, wd(n)));
     B.push(btn("bkWdAll", "Withdraw", "all", bal > fee, wd("all")));
     const close = () => { V.opts = null; H.hideScreen(); };
-    const owe = R.owedCards(S.book);
-    if (owe > 0) B.push({ id: "bkBill", cls: "alt bk-done", label: `<small>Pay my statement</small><b>${fmt(R.stmtLeft(S.book).min || owe)}</b>`, action: () => showStatement({ back: o }) });
+    const owe = R.owedCards(S.book) + R.loansDue(S.book);
+    if (owe > 0) B.push({ id: "bkBill", cls: "alt bk-done", label: `<small>Pay my statement</small><b>${fmt(LO.dueNow() || R.owedCards(S.book))}</b>`, action: () => showStatement({ back: o }) });
     B.push({ id: "bkDone", cls: "ghost bk-done", label: LINES.done, action: close });
     H.showScreen(html, B, { onBack: close, focus, cls: "bk-card icons" + (o.kind === "atm" ? " atm" : "") });
     return true;
@@ -127,30 +137,81 @@ export function showStatement(o = {}) {
     const b = S.book, st = b.stmt, left = R.stmtLeft(b), owed = R.owedCards(b);
     const cards = Object.values(b.cards);
     const due = st ? st.due - S.played : 0;
-    const stamp = R.isFrozen(b) ? ["FROZEN", "frozen"] : st && st.late && !st.ok ? ["LATE", "late"] : st && st.ok ? ["PAID", "paid"] : ["STATEMENT", ""];
+    const ldue0 = R.loansDue(b), lbehind = LO.open().some(L => L.missed > 0 && L.due > 0);
+    const stamp = R.isFrozen(b) ? ["FROZEN", "frozen"] : (st && st.late && !st.ok) || lbehind ? ["LATE", "late"] : st && st.ok && !ldue0 ? ["PAID", "paid"] : ["STATEMENT", ""];
     const rows = cards.map(c => { const d = defOf(c.id) || { name: c.id, color: "#555", ink: "#fff", issuer: "", id: c.id }; return `<div class="bk-row">${cardArt(d, c, true)}<span class="bk-rt"><b>${esc(d.name)}</b><small>${fmt(c.bal)} of ${fmt(c.limit)}${c.pts ? ` · ${fmt(c.pts)} pts` : ""}</small></span><b class="bk-rn">${fmt(c.bal)}</b></div>`; }).join("");
-    const letters = (o.letters || []).filter(k => k !== "stmt").map(k => `<p class="bk-letter">${k === "frozen" ? CL.frozenLetter : CL.letter}</p>`).join("");
-    const chips = `<span class="cn-chip fine">${icon("coin")}${fmt(st ? Math.min(owed, st.total) : owed)}</span>`
+    const letters = (o.letters || []).map(m => (typeof m === "string" ? { k: m } : m)).filter(m => m.k !== "stmt").map(m => `<p class="bk-letter${/Off|Back|Done/.test(m.k) ? " good" : ""}">${letterOf(m)}</p>`).join("");
+    const lrows = LO.open().map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} a statement${L.missed ? ` · <b class="bk-late">${L.missed} behind</b>` : ""}${L.repo ? " · car held" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span><b class="bk-rn">${fmt(L.due)}</b></div>`).join("");
+    const ldue = R.loansDue(S.book);
+    const chips = (cards.length ? `<span class="cn-chip fine">${icon("coin")}${fmt(st ? Math.min(owed, st.total) : owed)}</span>` : "")
+        + (ldue > 0 ? `<span class="cn-chip">${icon("bank")}loans ${fmt(ldue)}</span>` : "")
         + (left.min > 0 ? `<span class="cn-chip">${icon("check")}min ${fmt(left.min)}</span>` : "")
         + (st && !st.ok ? `<span class="cn-chip${due <= 0 ? " late" : ""}">${icon("calendar")}${due > 0 ? `${due} day${due === 1 ? "" : "s"}` : "Due now"}</span>` : "");
     const html = `<div class="bk bk-st"><div class="bk-top"><span class="bk-ic">${icon("mail")}</span><div><h2>${CL.stmtTitle}</h2><small>${st ? `No. ${st.n} · ${S.book.autopay ? "autopay on" : "pay at the teller, an ATM or 📱"}` : CL.stmtNone}</small></div>${stamp[0] ? `<span class="cn-stamp ${stamp[1]}">${stamp[0]}</span>` : ""}</div>`
-        + letters + `<div class="bk-rows">${rows}</div><div class="cn-chips">${chips}</div></div>`;
+        + letters + `<div class="bk-rows">${rows}${lrows}</div><div class="cn-chips">${chips}</div></div>`;
     const full = st ? Math.max(left.full, 0) : owed, can = S.acct.bal + Math.floor(wallet.coins);
     const back = () => { if (o.back) showAccount(o.back); else H.hideScreen(); };
     const payN = n => () => { const k = payBill(n); ui(k ? "chaching" : "nope"); showStatement(Object.assign({}, o, { letters: [] })); };
     const B = [];
+    const dn = LO.dueNow();
+    if (ldue > 0) B.push({ id: "bkPayDue", cls: "alt" + (can >= dn ? "" : " dim"), label: `<small>Pay what's due</small><b>${fmt(dn)}</b>`, action: () => { const k = LO.payDue(); ui(k ? "chaching" : "nope"); showStatement(Object.assign({}, o, { letters: [] })); } });
     if (full > 0) B.push({ id: "bkPayFull", cls: "alt" + (can >= full ? "" : " dim"), label: `<small>Pay in full</small><b>${fmt(full)}</b>`, action: can >= full ? payN(full) : () => ui("nope") });
-    if (left.min > 0 && left.min < full) B.push({ id: "bkPayMin", cls: "alt" + (can >= left.min ? "" : " dim"), label: `<small>Pay the minimum</small><b>${fmt(left.min)}</b>`, action: can >= left.min ? payN(left.min) : () => ui("nope") });
+    if (left.min > 0 && left.min < full && !(ldue > 0)) B.push({ id: "bkPayMin", cls: "alt" + (can >= left.min ? "" : " dim"), label: `<small>Pay the minimum</small><b>${fmt(left.min)}</b>`, action: can >= left.min ? payN(left.min) : () => ui("nope") });
     B.push({ id: "bkStDone", cls: "ghost bk-done", label: o.back ? "Back" : "Done", action: back });
     H.showScreen(html, B, { onBack: back, cls: "bk-card bk-stc icons" });
     return true;
+}
+
+function letterOf(m) {
+    const w = m.what || "your loan";
+    switch (m.k) {
+        case "frozen": return CL.frozenLetter;
+        case "late": return CL.letter;
+        case "loanLate": return LL.letter(w, "a payment");
+        case "loanFreeze": return LL.freeze;
+        case "repo": return LL.repo(w, "the dealer");
+        case "repoBack": return LL.repoBack(w);
+        case "lien": return LL.lien(w);
+        case "lienOff": return LL.lienOff;
+        case "court": return LL.court;
+        case "plan": return LL.plan;
+        case "planDone": return LL.planDone;
+        default: return CL.letter;
+    }
+}
+
+// ── 🏦 THE FINANCING SCREEN (Sal's F&I, the bank's loan officer, Tushla, Refael's guy — one screen) ──
+/** o = { quotes: [q] (one a term), lender, kind, label, price, who: { name, title } } → Promise<q | null> */
+export function showLoan(o) {
+    return new Promise(done => {
+        const qs = (o.quotes || []).filter(q => q.ok);
+        if (!qs.length) { done(null); return; }
+        let k = Math.min(qs.length - 1, 1);
+        const lender = (LOAN.lenders[o.lender] || LOAN.lenders.bank).name;
+        const finish = q => { H.hideScreen(); done(q); };
+        const paint = () => {
+            const q = qs[k];
+            const row = (l, v, cls = "") => `<div class="bk-lr${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b></div>`;
+            const html = `<div class="bk bk-loan"><div class="bk-top"><span class="bk-ic">${icon(o.kind === "car" ? "car" : o.kind === "shop" ? "store" : "home")}</span><div><h2>${LL.screen}</h2><small>${esc(o.who && o.who.name ? `${o.who.name} · ${lender}` : lender)}</small></div></div>`
+                + `<div class="bk-what"><b>${esc(o.label || "")}</b><span>${fmt(q.price)}</span></div>`
+                + `<div class="bk-terms">${qs.map((x, i) => `<button class="btn alt bk-term${i === k ? " on" : ""}" data-t="${i}">${LL.terms(x.terms)}</button>`).join("")}</div>`
+                + `<div class="bk-lrs">${row(LL.down, fmt(q.down), "big")}${row(LL.borrow, fmt(q.loan))}${row(LL.fee, fmt(q.fee))}${row(LL.per, fmt(q.per), "big")}${row(LL.total, fmt(q.down + q.total))}</div>`
+                + `<span class="lp-fine">${LL.fine}</span></div>`;
+            const card = H.showScreen(html, [
+                { id: "bkSign", cls: "alt bk-sign", label: `<small>${LL.sign}</small><b>${fmt(q.down)} down</b>`, action: () => finish(q) },
+                { id: "bkLoanBack", cls: "ghost bk-done", label: LL.back, action: () => finish(null) },
+            ], { onBack: () => finish(null), cls: "bk-card bk-loanc icons" });
+            if (card) card.querySelectorAll(".bk-term").forEach(b => b.addEventListener("click", () => { k = +b.dataset.t; ui("pick"); paint(); }));
+        };
+        paint();
+    });
 }
 
 // ── 📱 💬 Messages › 💳 Wallet ───────────────────────────────────────────
 export function pinRow() {
     if (!S.acct.open) return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: LINES.pinNone };
     const s = score(), st = S.book.stmt, left = R.stmtLeft(S.book);
-    const due = st && !st.ok && left.min > 0 ? ` · ${fmt(left.min)} due` : "";
+    const dn = LO.dueNow(), due = dn > 0 ? ` · ${fmt(dn)} due` : "";
     return { icon: "💳", color: "#00695C", title: LINES.pinTitle, sub: `${fmt(S.acct.bal)} in the bank · score ${s.score}${due}`, badge: S.mail.filter(m => !m.read).length || 0 };
 }
 export function pinHtml() {
@@ -174,6 +235,11 @@ export function pinHtml() {
         const rd = redeemables().filter(r => r.have > 0 || r.ok);
         if (rd.length) h += `<div class="bk-box"><h4>${icon("star")}${CL.redeem}</h4>` + rd.map(r => `<button class="btn alt bk-rd${r.ok ? "" : " dim"}" data-r="${r.id}"><span class="bk-rt"><b>${esc(r.name)}</b><small>${esc(r.what)}</small></span><b class="bk-rn">${fmt(r.pts)}</b></button>`).join("") + `</div>`;
     }
+    const ls = LO.open();
+    if (ls.length) {
+        h += `<div class="bk-box"><h4>${icon("bank")}Loans</h4>` + ls.map(L => `<div class="bk-row"><span class="bk-ic sm">${icon(L.kind === "car" ? "car" : "home")}</span><span class="bk-rt"><b>${esc(L.label || "A loan")}</b><small>${fmt(R.loanOwed(L))} left · ${fmt(L.per)} a statement${L.due ? ` · ${fmt(L.due)} due` : ""}${L.missed ? ` · ${L.missed} behind` : ""}${L.repo ? " · car held at the dealer" : ""}${L.lien ? " · LIEN" : ""}${L.plan ? " · on a plan" : ""}</small></span></div>`
+            + `<div class="bk-acts">${L.due > 0 ? `<button class="btn alt bk-lpay" data-id="${esc(L.id)}" data-n="${L.due}">Pay due · ${fmt(L.due)}</button>` : ""}<button class="btn alt bk-loff" data-id="${esc(L.id)}">Pay off · ${fmt(R.payoffOf(L))}</button></div>`).join("") + `</div>`;
+    }
     h += `<div class="bk-box"><h4>${icon("chart")}${LINES.score}</h4><div class="bk-score"><b>${s.score}</b><span>${esc(s.tier)}</span></div>`
         + `<div class="bk-gauge" aria-hidden="true"><i style="left:${pos}%"></i></div>`
         + (why ? `<div class="lp-fine" style="margin-top:4px">${LINES.moving}</div>${why}` : "") + `</div>`;
@@ -189,6 +255,8 @@ export function pinWire(el, api) {
     el.querySelectorAll(".bk-pay").forEach(b => b.addEventListener("click", () => { const k = payBill(+b.dataset.n); V.msg = k ? (k >= +b.dataset.n && R.owedCards(S.book) === 0 ? CL.paidAll : CL.paidMin) : CL.cantPay; ui(k ? "chaching" : "nope"); re(); }));
     const a = el.querySelector(".bk-auto");
     if (a) a.addEventListener("click", () => { S.book.autopay = !S.book.autopay; saveSoon(); ui("pick"); re(); });
+    el.querySelectorAll(".bk-lpay").forEach(b => b.addEventListener("click", () => { const k = LO.payLoans(+b.dataset.n, null); V.msg = k ? `Paid ${fmt(k)}.` : CL.cantPay; ui(k ? "chaching" : "nope"); re(); }));
+    el.querySelectorAll(".bk-loff").forEach(b => b.addEventListener("click", () => { if (V.arm !== b.dataset.id) { V.arm = b.dataset.id; V.msg = "Tap Pay off again to pay it all now."; ui("pick"); re(); return; } V.arm = null; const k = LO.payOff(b.dataset.id); V.msg = k ? "Paid off. Free and clear." : CL.cantPay; ui(k ? "reward" : "nope"); re(); }));
     el.querySelectorAll(".bk-rd").forEach(b => b.addEventListener("click", () => { const r = redeem(b.dataset.r); const def = REDEEM.find(x => x.id === b.dataset.r); V.msg = r.ok ? CL.redeemed(def) : r.why === "noflight" ? "No booked TKA flight to upgrade yet." : r.why === "points" ? "Not enough points yet." : "Not right now."; ui(r.ok ? "reward" : "nope"); re(); }));
 }
 const ctxAbroad = () => !!(ctx.region && ctx.region.abroad);

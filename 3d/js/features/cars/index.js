@@ -593,6 +593,8 @@ function whereLine(k) {
     if (r.kind === "impound" && impoundOn()) return ctx.impound.whereLine(k, true);
     if (r.kind === "impound") return r.why === "tow" ? fill(L.towedAt, { town: townName(r.town), fee: TOW_FEE }) : fill(L.impound, { town: townName(r.town) });
     if (r.kind === "dealer") return fill(L.dealer, { name: r.name || "the dealer's lot" });
+    // (features/bank: repossessed for a loan that's behind — held at the dealer until she's caught up; never drawn, never towed)
+    if (r.kind === "repo") return `held at ${r.name || "the dealer"} for the bank — catch up on the loan and it's yours again`;
     if (r.kind === "left") return r.hw ? (Math.abs(r.hw.d) > TUNE.hwLot ? L.hwLot : L.hwLeft) : fill(L.left, { town: townName(r.town) });
     return "";
 }

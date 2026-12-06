@@ -372,6 +372,7 @@ async function buy(rec, opts = {}) {
     if (registry.mine(rec.id)) { await sayF("It's already yours, sweetheart! I'm good, but I can't sell you the same house twice. (I've tried.)"); return false; }
     if (!isListed(rec)) { await sayF("Ooh — that one's off the market today. Come see what's on the board!"); return false; }
     if (registry.count() >= CAP) { await sayF(OFFICE.capped); return false; }
+    if (ctx.bank && ctx.bank.lien && ctx.bank.lien()) { await sayF(ctx.bank.blockLine("lien")); return false; }
     const v = valueOf(rec);
     if (wallet.coins < v) { await sayF(`${OFFICE.broke} (You've got ${fmt(wallet.coins)} — this one's ${fmt(v)}.)`); return false; }
     const i = await chooseF(`${pick(SIGNING)} — ${fmt(v)} coins for ${rec.address}?`, [`✍️ Sign — ${fmt(v)} 💰`, "✖ Wait, let me think"]);
@@ -476,12 +477,21 @@ async function myPlaces(rt, who, R) {
         if (tn) { RN.tenantOut(h.id); await sayR(RENT_LINES.out); }
         else { const t = RN.findTenant(h.id); if (t) await sayR(RENT_LINES.found(t.name, h.address)); }
     } else if (j === 1) {
+        // (features/bank: a lien stands → no selling, said plainly, with the way out in the same choose — golden rule 13)
+        if (ctx.bank && ctx.bank.lien && ctx.bank.lien()) {
+            const due = ctx.bank.due;
+            const k = await chooseR(ctx.bank.blockLine("lien"), due > 0 ? [`💸 Pay what's due · ${fmt(due)}`, "‹ Not now"] : ["‹ Not now"]);
+            if (k === 0 && due > 0) await sayR(ctx.bank.payDue() ? "Caught up — the lien's lifting. NOW we can sell." : OFFICE.broke);
+            return;
+        }
+        if (q.short > 0) await sayR(`The sale doesn't cover the bank's loan — ${fmt(q.short)} short. Sign and that comes from your account or your pocket; or keep it. Your call, sweetheart.`);
         await sayR(SELL_LINES.ask);
         await sayR(SELL_LINES.rule);
         if (rt.disposed) return;
         const c = await chooseR(`Sell ${h.address}? ${fmt(q.value)} − my ${fmt(q.fee)}${q.bank ? ` − the bank's ${fmt(q.bank)}` : ""} = ${fmt(q.net)} for you.`, [`✍️ Sell — +${fmt(q.net)} 💰`, "✖ No, I'll keep it"]);
         if (c !== 0 || rt.disposed) return;
         const r = RN.sell(h.id);
+        if (!r && q.short > 0) await sayR(OFFICE.broke);
         if (r) { H.banner(`🪧 <b>SOLD!</b><small>${h.address} · +${fmt(r.net + r.pile)} 💰</small>`, 2800, { key: "re:sold", prio: 3 }); await sayR(pick(SELL_LINES.done)); }
     }
 }

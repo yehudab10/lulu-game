@@ -8,7 +8,7 @@
 //   ilHostel  one room of bunks: Noam at the desk, the snorer, the guitar guy
 //   ilCouch   Dodah Ruchie's salon: the couch, the table that's always set, Ruchie
 import * as THREE from "three";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, emit, on } from "../../core/ctx.js";
 import { dissolve } from "../../core/transition.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { Crowd, path } from "../airport/terminal-crowd.js";
@@ -242,6 +242,8 @@ async function deskTalk(rt, P) {
         return rt.say(who, r.why === "shabbos" ? L.shabbosNo || "Shabbos!" : "Hmm. Not tonight.", o);
     }
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C9A227", "#FFFDF5", "#1F3B6B"], 14, 2.0, 0.05);
+    // (features/bank: a hotel's own card — the King Dovid's — pitched AFTER the booking, once a real day, only when she'd qualify)
+    if (ctx.bank && ctx.bank.offerAt) { await ctx.bank.offerAt(P.id, { say: l => rt.say(who, l, o), choose: (q, o2) => rt.choose(who, q, o2, o) }); if (rt.disposed) return; }
     const j = await rt.choose(who, L.key ? L.key(r.stay.room, r.stay.suite) : `Room ${r.stay.room}. Here's your key.`, ["Go up" + small("the lift, behind you"), "Later"], o);
     if (j === 0 && !rt.disposed) ST.goUp(rt, P);
 }
@@ -672,3 +674,13 @@ export function roomViewMix(cols, rows) {
     return viewMix(rt, rt.set.camera, cols, rows);
 }
 export { lookOut, stopLook };
+
+// ── features/bank: the King Dovid's own card (a CARDS row through ctx.bank.addCard — the bank decides who qualifies) ──
+on("boot", () => {
+    try {
+        if (!ctx.bank || !ctx.bank.addCard) return;
+        ctx.bank.addCard({ id: "kingdovid", name: "King Dovid Royal-ish", issuer: "The King Dovid", at: ["kingdovid"], color: "#1F3B6B", ink: "#E8C766", min: 680,
+            needs: () => "", limit: s => Math.min(2500, Math.floor((500 + 5 * (s - 680)) / 50) * 50), annual: 60, rate: 0.04, late: 20, noFx: true,
+            pts: () => 2, gives: "The King Dovid card, motek: two points a coin, no foreign fee anywhere, and the doorman salutes. He salutes everyone. But MORE." });
+    } catch (e) { /* the bank isn't here */ }
+});

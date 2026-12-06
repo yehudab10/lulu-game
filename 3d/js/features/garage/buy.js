@@ -92,7 +92,9 @@ export function buyCar(id, opts = {}) {
     if (owns("car", id)) return { ok: false, why: "owned" };
     // (opts.price: a negotiated price — features/dealers' haggle; never more than the sticker, never below 85 % of it)
     const sticker = SKIN_SHOP[id].price, price = opts.price != null ? Math.round(Math.max(sticker * 0.85, Math.min(sticker, opts.price))) : sticker;
-    const r = pay(price, "car");
+    // (opts.financed: features/bank — a loan pays that part; she pays the down payment, cash or debit, never a card)
+    const fin = Math.max(0, Math.min(price, Math.round(opts.financed || 0)));
+    const r = fin ? pay(price - fin, "down") : pay(price, "car");
     if (!r.ok) return r;
     writeShared(s => {
         s.ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : ["pink"];

@@ -13,6 +13,7 @@ import { SKIN_SHOP } from "../garage/data.js";
 import * as R from "./rules.js";
 import { S, live, score, note } from "./index.js";
 import { showStatement } from "./ui.js";
+import * as LO from "./loans.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const abroad = () => !!(ctx.region && ctx.region.abroad);
@@ -43,6 +44,12 @@ export function applyFor(id, deposit = 0) {
 }
 const noLine = (why, def) => (why === "score" ? CL.no.score(def, score().score) : CL.no[why] || CL.no.score(def, score().score));
 
+/** The card offered at `where` she'd qualify for now (not held; a menu row — no pitch, no daily mark) → def | null. */
+export function offerable(where) {
+    if (!live() || !S.acct.open || R.isFrozen(B())) return null;
+    const f = applyFacts();
+    return CARDS.find(c => (c.at || []).includes(where) && !B().cards[c.id] && (f.score | 0) >= (c.min | 0) && !(c.needs && c.needs(f))) || null;
+}
 /** The offer where the brand lives: io = { say(line), choose(q, opts) } in that place's person's voice.
  *  "bank" lists the bank's cards (the teller calls it from her menu); elsewhere it's one short pitch, once a real day. → true if it talked */
 export async function offerAt(where, io, { force = false } = {}) {
@@ -74,6 +81,12 @@ export async function offerAt(where, io, { force = false } = {}) {
         deposit = steps[j];
     }
     const r = applyFor(def.id, deposit);
+    // (golden rule 13: a real block in one plain line — and the way out in the same choose)
+    if (!r.ok && r.why === "frozen" && LO.dueNow() > 0) {
+        const j = await io.choose(CL.no.frozen, [`💸 Pay what's due · ${fmt(LO.dueNow())}`, "‹ Not now"]);
+        if (j === 0) await io.say(LO.payDue() ? CL.paidMin : CL.cantPay);
+        return true;
+    }
     await io.say(r.ok ? CL.yes(def, r.limit) : noLine(r.why, def));
     return true;
 }
@@ -109,15 +122,17 @@ export const unreadMail = () => S.mail.filter(m => !m.read);
 /** A new played day (index.js › newDay): the due date first, then a new statement, then autopay. */
 export function cardDay() {
     const b = B();
-    if (!Object.keys(b.cards).length) return;
-    const od = R.overdue(b, defs, S.played);
+    if (!Object.keys(b.cards).length && !Object.keys(b.loans || {}).length) return;
+    try { LO.loanDay(); } catch (e) { console.error("[bank] loans day", e); }
+    const od = Object.keys(b.cards).length ? R.overdue(b, defs, S.played) : null;
     if (od) { mail(od.frozen ? "frozen" : "late"); note("late", od); emit("bank:late", Object.assign({ missed: b.missed }, od)); }
     const st = R.post(b, defs, S.played);
     if (st) {
         note("stmt", { n: st.n, total: st.total });
         emit("bank:statement", { n: st.n, total: st.total, min: st.min });
-        if (st.total > 0) { mail("stmt"); if (b.autopay) autopay(); }
+        if (st.total > 0 || st.loanDue > 0) { mail("stmt"); if (b.autopay) autopay(); }
     }
+    LO.writeLedger();
     saveSoon();
 }
 /** Autopay: the statement's balance from the account (never her pocket, never another card). */
@@ -182,7 +197,7 @@ export function readMail() {
     for (const m of list) m.read = true;
     if (B().stmt) B().stmt.read = true;
     saveSoon();
-    return showStatement({ letters: list.map(m => m.k) });
+    return showStatement({ letters: list.map(m => ({ k: m.k, what: m.what || "" })) });
 }
 on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(mailSpot); });
 
@@ -196,9 +211,10 @@ on("interior:enter", ({ id }) => {
     h.bank = true;
     h.action = async r => {
         const who = rt.byId.clerk, o = { emoji: "👗", color: "#AD1457", person: who }, name = (who && who.name) || "The clerk";
-        await offerAt("clothes", { say: l => rt.say(name, l, o), choose: (q, op) => rt.choose(name, q, op, o) });
-        if (rt.disposed) return;
-        return orig(r);
+        // (golden rule 13: her own business at the counter first — the card's pitch after it, never before)
+        const out = await orig(r);
+        if (!rt.disposed) await offerAt("clothes", { say: l => rt.say(name, l, o), choose: (q, op) => rt.choose(name, q, op, o) });
+        return out;
     };
 });
 
@@ -227,6 +243,7 @@ export function worth() {
     let homes = [], cars = [], mort = 0;
     try { homes = (ctx.realestate && ctx.realestate.owned ? ctx.realestate.owned() : []).map(h => h.price || h.paid || 0); } catch (e) { /* */ }
     try { mort = (ctx.realestate && ctx.realestate.mortgages ? ctx.realestate.mortgages() : []).reduce((a, m) => a + Math.max(0, (m.total || 0) - (m.paid || 0)), 0); } catch (e) { /* */ }
+    if (live()) mort += R.loansOwed(B());      // (the bank's loans — a carried-over mortgage lives here, never in both)
     try { cars = (shared.get().ownedSkins || []).map(k => (SKIN_SHOP[k] ? SKIN_SHOP[k].price : 0)); } catch (e) { /* */ }
     const held = Object.values(B().cards).reduce((a, c) => a + c.held, 0);
     return R.worth({ coins: wallet.coins, banked: live() ? S.acct.bal : 0, held: live() ? held : 0, debt: (live() ? R.owedCards(B()) : 0) + mort, homes, cars, score: live() ? score().score : null });
