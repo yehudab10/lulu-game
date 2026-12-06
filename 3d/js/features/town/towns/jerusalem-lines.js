@@ -123,7 +123,7 @@ export const CROWD_TALK = {
     busker: ["He knows four songs. He plays them very well.", "Shh — this is the good part. They're all the good part.", "I come every day. I'm his biggest fan. I'm his only fan who pays."],
     guide: ["Group! Group! Stay with the flag! The flag is your mother now!", "Three more stops, then gelato. I promised. I always promise.", "Left, everyone. My LEFT."],
     tourist: ["We're doing 'Jerusalem in a day'. We are very tired in a day.", "Our guide says this is the best street. She said that about the last one.", "Where's the bathroom? Asking for the whole group."],
-    cafe: ["Third coffee. The waiter stopped asking.", "Sit! Sit with us! …Not literally, there's no chair. But in spirit.", "Best people-watching in the world, this table."],
+    cafe: ["Third coffee. The waiter stopped asking.", "Sit, sit! Pull up a chair, the waiter will find you. Eventually.", "Best people-watching in the world, this table."],
     seminary: ["We're on a break between classes! The break is the best class.", "OMG, are you visiting too? Which seminary? …None? Iconic.", "We've had four iced coffees. We're fine. We're VIBRATING."],
     tram: ["Next tram in two minutes. The sign said two minutes five minutes ago.", "It comes, it stops, the doors open — you just hop on. Easy.", "I ride it to work. I ride it home. I know every bump. Like family."],
     vendor: ["For you, special price! Same as the sign. But SPECIAL.", "Taste, taste! Tasting is free! Buying is also very nice.", "Achoti! Where are you going? Everything good is HERE."],

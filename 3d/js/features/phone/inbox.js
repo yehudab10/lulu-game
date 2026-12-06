@@ -7,6 +7,7 @@ import { store, saveSoon } from "../../core/save.js";
 import { addApp, esc, PH, refresh, setHomeWidget } from "./ui.js";
 import { face, faces } from "./faces.js";
 import { icon, emojiIcon } from "../../core/icons.js";
+import * as H from "../../hud.js";
 
 const MAX = 50;
 export const INBOX = store("phone", { msgs: [], seq: 0 });
@@ -146,7 +147,23 @@ function imaNote() {
     const list = D.list();
     if (!list.length) return null;
     const done = list.filter(x => x.done).length, next = list.find(x => !x.done);
-    return { list, done, next, home: !!D.home };
+    // (ci/hudaway: 🙅 "not today" / 🫳 put away — the row says so, and the list view has the buttons to change her mind)
+    const no = !!D.declined, away = !no && !!(H.isAway && H.isAway("day", D.today));
+    return { list, done, next, home: !!D.home, no, away };
+}
+/** 🫳 / 🙅 the list's own buttons (ci/hudaway): show it on the screen / put it away · not today / I'll do it after all. */
+function listButtons(note) {
+    if (note.home) return "";
+    if (note.no) return `<div class="lp-acts"><button class="btn lp-row lp-mini" id="lpImaYes">📝 I'll do it after all</button></div>`;
+    if (note.done >= note.list.length) return "";
+    return `<div class="lp-acts"><button class="btn lp-row lp-mini" id="lpImaAway">${note.away ? "📝 Show it on my screen" : "🫳 Put it away"}</button>
+        <button class="btn lp-row lp-mini" id="lpImaNo">🙅 Not today</button></div>`;
+}
+function bindListButtons(el, api) {
+    const D = ctx.day, on = (id, f) => { const b = el.querySelector(id); if (b) b.addEventListener("click", () => { f(); api.refresh(); }); };
+    on("#lpImaAway", () => { if (H.isAway("day", D.today)) H.showAgain("day"); else H.putAway("day", D.today); });
+    on("#lpImaNo", () => D.decline && D.decline());
+    on("#lpImaYes", () => D.undecline && D.undecline());
 }
 addApp({
     id: "messages", icon: "💬", name: "Messages", order: 20, color: "#43A047", color2: "#1B5E20",
@@ -190,15 +207,17 @@ addApp({
             el.innerHTML = `<div class="lp-chat-h">${avOf({ k: "ima", title: "Ima", color: "#E91E63", last: { from: "Ima" } })}<b>Ima's list · ${note.done}/${note.list.length}</b></div>
                 <div class="lp-prog"><i style="width:${pct}%"></i></div>
                 <div class="lp-chat lp-check">${note.list.map(x => `<div class="lp-bub lp-ci${x.done ? " done" : ""}${x === note.next ? " next" : ""}"><span class="ic-vh">${x.done ? "✅" : x === note.next ? "👉" : "⬜"}</span><i class="lp-box">${x.done ? icon("check", { size: 18, cls: "flat" }) : ""}</i><span class="lp-ci-ic">${ic(x.icon)}</span><span class="lp-ci-tx">${esc(x.text || x.id)}</span>${x.n > 1 ? `<i class="lp-chip">${Math.min(x.prog, x.n)}/${x.n}</i>` : ""}</div>`).join("")}
-                <div class="lp-bub lp-sign" style="--c:#E91E63">${note.done >= note.list.length ? "Everything's done? Come HOME for dinner! 🍲" : note.home ? "Dinner's in the fridge 💕" : "Home for dinner! 💕"}</div></div>
+                <div class="lp-bub lp-sign" style="--c:#E91E63">${note.no ? "Not today — that's OK, mamele. 💕" : note.done >= note.list.length ? "Everything's done? Come HOME for dinner! 🍲" : note.home ? "Dinner's in the fridge 💕" : "Home for dinner! 💕"}</div></div>
+                ${listButtons(note)}
                 <button class="btn lp-row lp-mini" id="lpListBack">‹ All messages</button>`;
             el.querySelector("#lpListBack").addEventListener("click", () => { V.list = false; api.refresh(); });
+            bindListButtons(el, api);
             return;
         }
         if (!V.thread) {
             const list = threads();
             const pin = note ? `<button class="btn lp-row lp-ima" id="lpImaList"><span class="lp-av" style="--c:#E91E63">📝</span>
-                <span class="lp-tx"><b>Ima's list · ${note.done}/${note.list.length}</b><small>${note.done >= note.list.length ? "All done — home for dinner! 🍲" : "Next: " + esc((note.next.icon || "") + " " + (note.next.text || note.next.id))}</small></span></button>` : "";
+                <span class="lp-tx"><b>Ima's list · ${note.no ? "not today" : note.done + "/" + note.list.length}</b><small>${note.no ? "Changed your mind? Tap to see it" : note.done >= note.list.length ? "All done — home for dinner! 🍲" : (note.away ? "Put away · " : "Next: ") + esc((note.next.icon || "") + " " + (note.next.text || note.next.id))}</small></span></button>` : "";
             const hpin = hn ? `<button class="btn lp-row lp-hse" id="lpHouse"><span class="lp-av" style="--c:#8E24AA">🏠</span>
                 <span class="lp-tx"><b>My house · ${hn.s.bought.length} things</b><small>${hn.near.length ? "So close: " + esc(hn.near[0].icon + " " + hn.near[0].name) + " (" + hn.near[0].have + "/" + hn.near[0].need + ")" : hn.s.sets.filter(x => x.done).length + "/" + hn.s.sets.length + " sets complete"}</small></span></button>` : "";
             const ppins = PINS.filter(pinOn).map(p => [p, pinRow(p)]).filter(([, r]) => r).map(([p, r]) => `<button class="btn lp-row lp-pin" data-pin="${esc(p.id)}">

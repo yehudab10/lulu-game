@@ -3,11 +3,14 @@
 //      unique ids, a secret has a hint; notes.js is code (the service worker fetches it network first — never stale)
 //   2. a first visit: no chip (everything marked seen), ⚙️ More › ✨ What's new is still there
 //   3. a returning player with unread notes: the chip with its dot, under the tiles; ▶ PLAY keeps the focus; the card
-//      opens (≤ 6 highlights, big ones first, no secret's text, one teasing line); ✋ Got it clears the chip; a reload
-//      keeps it cleared; ⚙️ More still opens the latest notes
-//   4. an existing player from before this feature (a best score, no whatsnew save): the latest batch, grouped "This
-//      week / Earlier" when it's long, at most 10
+//      opens — EVERY recent note (the last 30 days, ≥ 20), a heading a day, the unread ones tagged NEW, no secret's
+//      text, one teasing line; it SCROLLS (✋ Got it stays on screen, a controller walks the rows); ✋ Got it clears
+//      the chip; a reload keeps it cleared; ⚙️ More opens the same list
+//   4. an existing player from before this feature (a best score, no whatsnew save): the list, at most 60, no NEW tags
 //   5. it fits: phone landscape 844×390, phone portrait, the TV layout; a controller reaches the chip and opens it
+//   6. the app's old copy (features/native/ota.js › the stable manifest's notes → incoming()): a note this copy doesn't
+//      have joins the list + the chip at once, tagged NEW; reading it here counts (same id) — junk is ignored
+//   7. IN the game: a ✨ row in 📱 Messages while anything is unread → the same list → Got it → the row is gone
 //   WHATSNEW_SHOTS=<dir>: the two phone pictures for the owner (the title with the chip; the open card).
 const path = require("path");
 const fs = require("fs");
@@ -16,7 +19,7 @@ const ROOT = path.resolve(__dirname, "..", "..");
 
 module.exports = {
   name: "whatsnew",
-  query: "&enable=whatsnew",
+  query: "&enable=whatsnew,phone",
   viewport: { width: 844, height: 390 },
   hasTouch: true,
   async run(t) {
@@ -79,12 +82,37 @@ module.exports = {
     await t.frames(4);
     const card = await L(`(() => { const c = document.querySelector("#screenCard.wn-card, .wn-card"); return c ? { text: c.innerText, items: c.querySelectorAll(".wn-item").length, tease: !!c.querySelector(".wn-tease"), h: c.getBoundingClientRect().height, b: c.getBoundingClientRect().bottom } : null; })()`);
     t.check("✕ on the chip opens the card: \"Since you were gone\"", !!card && /Since you were gone/.test(card.text), card && card.text.slice(0, 80));
-    t.check("…at most 6 highlights", !!card && card.items > 0 && card.items <= 6, card && String(card.items));
+    const hist = await G(`ctx.whatsnew.debug.history().map(n => ({ id: n.id, date: n.date, kind: n.kind }))`);
+    const shownAll = NOTES.filter(n => n.kind !== "secret" && (!n.adult || true));
+    t.check(`…EVERY recent note is on it (${card && card.items} rows: the last 30 days, at least 20, newest first)`, !!card && card.items === hist.length && hist.length >= Math.min(20, shownAll.length) && hist.length <= 60
+      && hist.every((n, i) => i === 0 || hist[i - 1].date >= n.date) && hist.every(n => n.kind !== "secret"), JSON.stringify({ rows: card && card.items, hist: hist.length }));
+    const look = await L(`(() => { const c = document.querySelector(".wn-card"), l = c.querySelector(".wn-list"); const kids = [...l.children];
+      return { heads: kids.filter(k => k.classList.contains("wn-head")).map(k => k.textContent), firstIsHead: kids[0] && kids[0].classList.contains("wn-head"),
+        news: [...l.querySelectorAll(".wn-item")].filter(r => r.querySelector(".wn-new")).length, rows: l.querySelectorAll(".wn-item").length }; })()`);
+    const days = [...new Set(hist.map(n => n.date))].length;
+    t.check(`…a heading a day (${look.heads.slice(0, 3).join(" · ")}…)`, look.firstIsHead && look.heads.length === days && look.heads.every(h => h && h.length < 24), JSON.stringify(look.heads));
+    const unreadShown = await G(`(() => { const h = new Set(ctx.whatsnew.debug.history().map(n => n.id)); return ctx.whatsnew.unseen().filter(id => h.has(id)).length; })()`);
+    t.check(`…the ones she hasn't read are tagged NEW (${look.news} of ${look.rows})`, look.news === unreadShown && look.news > 0 && look.news < look.rows, JSON.stringify({ news: look.news, unreadShown }));
     t.check("…a secret's text never shows (only the one teasing line)", !!card && secrets.every(n => !card.text.includes(n.text) && !card.text.includes(n.title)) && card.tease && /not telling you/.test(card.text));
     t.check("…the card fits the phone's screen", !!card && card.b <= 392, card && JSON.stringify({ h: card.h, b: card.b }));
-    const fit1 = await L(`(() => { const c = document.querySelector(".wn-card"), l = c && c.querySelector(".wn-list"), g = document.getElementById("wnGot"); if (!c || !l || !g) return null; const r = g.getBoundingClientRect();
-      return { clipped: l.scrollHeight > l.clientHeight + 1, got: r.top >= 0 && r.bottom <= innerHeight + 1, rows: l.querySelectorAll(".wn-item").length }; })()`);
-    t.check("…844×390: no highlight cut off, ✋ Got it on screen without scrolling", !!fit1 && !fit1.clipped && fit1.got && fit1.rows >= 3, JSON.stringify(fit1));
+    const fitJs = `(() => { const c = document.querySelector(".wn-card"), l = c && c.querySelector(".wn-list"), g = document.getElementById("wnGot"); if (!c || !l || !g) return null; const r = g.getBoundingClientRect(), lr = l.getBoundingClientRect();
+      const rows = [...l.querySelectorAll(".wn-item")];
+      return { scrolls: l.scrollHeight > l.clientHeight + 1, got: r.top >= 0 && r.bottom <= innerHeight + 1, rows: rows.length, top: l.scrollTop,
+        wide: rows.filter(x => { const q = x.getBoundingClientRect(); return q.left < lr.left - 1 || q.right > lr.right + 1; }).length,
+        cut: rows.filter(x => { const sp = x.querySelector(".wn-tx span"); return sp && sp.scrollHeight > sp.clientHeight + 1; }).length }; })()`;
+    const fit1 = await L(fitJs);
+    t.check("…844×390: the list scrolls from the top, ✋ Got it stays on screen, no row cut off sideways, no sentence cut short", !!fit1 && fit1.scrolls && fit1.got && fit1.top === 0 && fit1.wide === 0 && fit1.cut === 0, JSON.stringify(fit1));
+    t.check("…✋ Got it has the focus", await L(`!!document.querySelector("#wnGot.focus")`));
+    // a controller walks the rows: ↑ from Got it lands on a row, more ↑ scrolls the list with the focus
+    await t.tap(12); await t.frames(2);
+    const up1 = await L(`!!document.querySelector(".wn-item.focus")`);
+    for (let k = 0; k < 3; k++) { await t.tap(13); await t.frames(2); }
+    for (let k = 0; k < 14; k++) { await t.tap(13); await t.frames(1); }
+    await t.frames(30);
+    const walked = await L(`(() => { const l = document.querySelector(".wn-card .wn-list"), f = document.querySelector(".wn-card .focus"); if (!l || !f) return null; const a = l.getBoundingClientRect(), b = f.getBoundingClientRect();
+      return { top: l.scrollTop, row: f.classList.contains("wn-item"), got: f.id === "wnGot", inside: f.id === "wnGot" || (b.top >= a.top - 2 && b.bottom <= a.bottom + 2) }; })()`);
+    t.check("…a controller: ↑ from ✋ Got it is a row; ↓ ↓ ↓ walks down the list and it scrolls with her", up1 && !!walked && walked.inside && (walked.top > 0 || walked.got), JSON.stringify(walked));
+    await L(`(() => { const b = document.getElementById("wnGot"); if (b) __lulu3d.H.setFocus(b); const l = document.querySelector(".wn-card .wn-list"); if (l) l.scrollTop = 0; return 0; })()`);
     if (process.env.WHATSNEW_SHOTS) await t.page.screenshot({ path: path.join(process.env.WHATSNEW_SHOTS, "whatsnew-card-844x390.png") });
     t.check("…✋ Got it has the focus", await L(`!!document.querySelector("#wnGot.focus")`));
     if (process.env.WHATSNEW_SHOTS) {
@@ -136,8 +164,8 @@ module.exports = {
     await reboot();
     await t.frames(10);
     t.check("an existing player (a best score, no notes seen yet): the chip", !!(await chip()));
-    const big = await G(`(() => { const P = ctx.whatsnew.debug.pick(ctx.whatsnew.debug.visibleNotes()); return { n: P.groups.reduce((a, g) => a + g.items.length, 0), heads: P.groups.map(g => g.head), long: P.long }; })()`);
-    t.check("…the whole batch is capped (≤ 10, grouped This week / Earlier when it's long)", big.n <= 10 && (!big.long || big.heads.every(h => /This week|Earlier/.test(h))), JSON.stringify(big));
+    const big = await G(`(() => { const P = ctx.whatsnew.debug.pick(); return { n: P.n, rows: P.groups.reduce((a, g) => a + g.items.length, 0), fresh: P.fresh.size, max: ctx.whatsnew.debug.HIST.max }; })()`);
+    t.check(`…the whole list, at most ${big.max} (${big.n}); all of it new to her → no NEW tags`, big.n === big.rows && big.n > 0 && big.n <= big.max && big.fresh === 0, JSON.stringify(big));
 
     // ── 5. the other layouts ──
     for (const [w, h, tv] of [[390, 844, false], [1920, 1080, true]]) {
@@ -150,11 +178,58 @@ module.exports = {
       await L(`document.getElementById("wnChip") && document.getElementById("wnChip").click()`); await t.frames(4);
       const b = await L(`(() => { const c = document.querySelector(".wn-card"); if (!c) return null; const r = c.getBoundingClientRect(); return { t: r.top, b: r.bottom }; })()`);
       t.check(`${w}×${h}${tv ? " TV" : ""}: the card fits`, !!b && b.t >= -2 && b.b <= h + 2, JSON.stringify(b));
-      const f = await L(`(() => { const c = document.querySelector(".wn-card"), l = c && c.querySelector(".wn-list"), g = document.getElementById("wnGot"); if (!c || !l || !g) return null; const r = g.getBoundingClientRect();
-      return { clipped: l.scrollHeight > l.clientHeight + 1, got: r.top >= 0 && r.bottom <= innerHeight + 1, rows: l.querySelectorAll(".wn-item").length }; })()`);
-      t.check(`${w}×${h}${tv ? " TV" : ""}: no highlight cut off, ✋ Got it on screen`, !!f && !f.clipped && f.got, JSON.stringify(f));
+      const f = await L(fitJs);
+      t.check(`${w}×${h}${tv ? " TV" : ""}: ✋ Got it on screen, no row cut off sideways, no sentence cut short`, !!f && f.got && f.wide === 0 && f.cut === 0 && f.rows > 0, JSON.stringify(f));
+      if (process.env.WHATSNEW_SHOTS) await t.page.screenshot({ path: path.join(process.env.WHATSNEW_SHOTS, `whatsnew-card-${w}x${h}.png`) });
       await t.tap(1); await t.frames(4);
     }
     await setSave(`m.save3d.settings.tv = "off"`);
+    await G(`(ctx.applySettings && ctx.applySettings(), true)`);
+    await t.page.setViewportSize({ width: 844, height: 390 });
+
+    // ── 6. the app's old copy learns what the coming update brings (ota.js → incoming) ──
+    const vis2 = NOTES.filter(n => Date.parse(n.date + "T00:00:00Z") <= Date.now());
+    await setSave(`m.save3d.f.whatsnew = { played: true, ids: ${JSON.stringify(vis2.map(n => n.id))} }`);
+    await reboot(); await t.frames(10);
+    t.check("incoming: everything read → no chip", !(await chip()));
+    const inc = [
+      { title: "🛝 A slide in the park", text: "Climb up and slide down. Whee!", id: "t-inc-slide", date: vis2[0].date, kind: "small", emoji: "🛝", t: "A slide in the park" },
+      { title: "an old channel's note (no id)", text: "never listed" },
+      { id: "t-inc-secret", date: vis2[0].date, kind: "secret", emoji: "🤫", t: "Hush", text: "a secret never rides in the channel" },
+      { id: vis2[0].id, date: vis2[0].date, kind: "small", emoji: "✨", t: "a note this copy already has", text: "not twice" },
+      { id: "<img src=x onerror=alert(1)>", date: vis2[0].date, kind: "small", emoji: "✨", t: "bad id", text: "refused" },
+    ];
+    const took = await G(`ctx.whatsnew.incoming(${JSON.stringify(inc)})`);
+    await t.frames(6);
+    t.check("incoming: only the real, new note is taken (no id / a secret / a known id / a bad id are not)", took === 1 && await G(`ctx.whatsnew.debug.incoming.map(n => n.id).join() === "t-inc-slide"`), String(took));
+    t.check("incoming: the chip appears on the title at once (no relaunch)", !!(await chip()) && await L(`!!document.querySelector("#screenCard #play.focus")`));
+    await L(`document.getElementById("wnChip").click()`); await t.frames(4);
+    const ic = await L(`(() => { const c = document.querySelector(".wn-card"); if (!c) return null; const rows = [...c.querySelectorAll(".wn-item")]; const r = rows.find(x => /A slide in the park/.test(x.textContent));
+      return { first: rows[0] === r, isNew: !!(r && r.querySelector(".wn-new")), news: rows.filter(x => x.querySelector(".wn-new")).length, html: /onerror/.test(c.innerHTML) }; })()`);
+    t.check("incoming: the card lists it first, the only one tagged NEW", !!ic && ic.first && ic.isNew && ic.news === 1 && !ic.html, JSON.stringify(ic));
+    if (process.env.WHATSNEW_SHOTS) await t.page.screenshot({ path: path.join(process.env.WHATSNEW_SHOTS, "whatsnew-card-844x390.png") });
+    await t.tap(0); await t.frames(4);
+    t.check("incoming: ✋ Got it → read (its id is kept, so the new copy won't show it again)", !(await chip()) && await G(`ctx.whatsnew.debug.S.ids.includes("t-inc-slide")`));
+
+    // ── 7. IN the game: a ✨ row in 📱 Messages while anything is unread ──
+    await G(`ctx.whatsnew.incoming(${JSON.stringify([Object.assign({}, inc[0], { id: "t-inc-swing", t: "A swing too", title: "🛝 A swing too" })])})`);
+    t.check("phone: nothing on the title (the phone is for the game)", await G(`ctx.phone && typeof ctx.phone.pins === "function"`));
+    t.check("phone: unread → the ✨ What's new row is in 📱 Messages", await G(`ctx.phone.pins().includes("whatsnew")`), await G(`JSON.stringify(ctx.phone.pins())`));
+    await G(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "phone: a run starts", 90000)) {
+      await t.frames(20);
+      await G(`ctx.phone.openPhone("messages", { pin: "whatsnew" })`);
+      const openOk = await t.until(`!!document.querySelector("#lpApp .wn-phone .wn-item")`, "phone: the row opens the list inside the phone", 20000);
+      if (openOk) {
+        const pv = await L(`(() => { const a = document.querySelector("#lpApp .wn-phone"); const rows = [...a.querySelectorAll(".wn-item")], b = a.querySelector("#wnPhoneGot"); const ar = document.getElementById("lpApp").getBoundingClientRect();
+          return { rows: rows.length, first: rows[0] && rows[0].textContent, news: rows.filter(x => x.querySelector(".wn-new")).length, got: !!b,
+            wide: rows.filter(x => { const q = x.getBoundingClientRect(); return q.width > 0 && (q.left < ar.left - 2 || q.right > ar.right + 2); }).length }; })()`);
+        t.check(`phone: the same list (${pv.rows} rows), the new one first + tagged, nothing wider than the phone`, pv.rows > 5 && /A swing too/.test(pv.first || "") && pv.news === 1 && pv.got && pv.wide === 0, JSON.stringify(pv));
+        if (t.shot) await t.shot("phone");
+        await L(`document.getElementById("wnPhoneGot").click()`); await t.frames(6);
+        t.check("phone: Got it → read; the row is gone and she's back on her messages", await G(`!ctx.phone.pins().includes("whatsnew") && ctx.whatsnew.unseen().length === 0`) && await L(`!document.querySelector("#lpApp .wn-phone")`));
+      }
+      await G(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
+    }
   },
 };

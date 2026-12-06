@@ -5,12 +5,13 @@
 // LOD as Midwood's): the busker's ring, the tour group behind its guide, pairs talking on Yaffo, window-shoppers, families
 // and kids waiting at the tram stops, the café tables on Ben Yehuda, the shuk's vendors + shoppers (and the Friday crush) —
 // they talk with their hands, shift their weight, turn to look at her, and ✋ SAY HI answers in Jerusalem's own lines.
-// Seeded per town (friends see the same people in the same places). The Kotel's people stay quiet figures (no ✋ there).
+// Seeded per town (friends see the same people in the same places). The Kotel's people are QUIET (no ✋, no reactions; landing 2).
 import { ctx, on } from "../../core/ctx.js";
 import { PL } from "../town/plan.js";
 import { shukState } from "./clock.js";
 import { addStanders, addHold } from "../homes/crowd.js";
 import { CROWD_TALK } from "../town/towns/jerusalem-lines.js";
+import { OC } from "./oldcity.js";
 
 // the city's clothes: white shirts + dark trousers, navy, olive, the seminary girls' long skirts, the tourists' brights
 const TOP = ["#FFFFFF", "#F4EDE0", "#1F3B5C", "#2E4A3A", "#8D3B2E", "#455A64", "#90CAF9", "#E57373", "#6A1B9A", "#FFB74D", "#263238", "#B0BEC5"];
@@ -49,8 +50,9 @@ export function standers(R) {
     for (const u of [16, 34, 52, 70, 92, 110]) for (const s of [-1, 1]) {
         if ((u + s * 7) % 3 === 0) continue;
         const z = s * 2.6, sat = 1 + ((u + (s > 0 ? 5 : 0)) % 3);
-        [0, Math.PI, Math.PI / 2, Math.PI * 1.5].slice(0, sat).forEach((a, i) => {
-            const x = u + Math.sin(a) * 0.8, zz = z + Math.cos(a) * 0.8;
+        // (on the chairs: streets.js › cafeSet puts them at CH m, angles k·90° + 0.2)
+        [0, Math.PI, Math.PI / 2, Math.PI * 1.5].slice(0, sat).forEach((a0, i) => {
+            const a = a0 + 0.2, x = u + Math.sin(a) * 0.8, zz = z + Math.cos(a) * 0.8;
             add(x, zz, a + Math.PI, { sit: true, chat: sat > 1 && i < 2, look: i === 2 && u % 4 === 0 ? "kid" : undefined, lines: CROWD_TALK.cafe });
         });
     }
@@ -100,6 +102,25 @@ export function standers(R) {
             const z = L.z + s * (L.front - 1.2 - ((q * 7) % 5) * 0.12);
             add(x + ((q * 13) % 7) * 0.1, z, s > 0 ? 0 : Math.PI, { show: shukCrush, look: q % 7 === 3 ? "kid" : undefined, lines: CROWD_TALK.crush });
         }
+    }
+    // ── the Kotel plaza: people praying at the Wall (clusters at the stones, a few further back; the men's section +x of
+    //    the mechitza, the women's −x) and a few visitors standing in the upper plaza looking at it. All QUIET: no ✋, no
+    //    reactions, nobody turns to her — ci/jlm3 landing 2 (they were faceless code-built figures)
+    const K = OC.plaza, MX = OC.mechitza, WZ = K.z1;
+    const spread = (xa, xb, n, o) => {
+        const pts = [];
+        for (let tries = 0; pts.length < n && tries < 800; tries++) {
+            const near = R() < 0.7, x = xa + R() * (xb - xa), z = near ? WZ - 0.9 - R() * 2.6 : WZ - 5 - R() * 9;
+            if (pts.some(q => Math.hypot(q.x - x, q.z - z) < (near ? 0.95 : 1.8))) continue;
+            pts.push({ x, z });
+            add(x, z, (R() - 0.5) * 0.3, Object.assign({ quiet: true, pray: true }, o(pts.length)));
+        }
+    };
+    spread(MX + 1.3, K.x - 2, 26, i => ({ look: i % 3 ? "bochur" : "man", top: i % 2 ? "#F2F2F2" : "#1E1E1E", bot: "#1C1C1C" }));
+    spread(-K.x + 2, MX - 1.3, 18, i => ({ look: "woman", top: ["#BFD3E6", "#EFE6D2", "#F8BBD0", "#B0BEC5", "#FFFFFF"][i % 5], bot: ["#1F2D63", "#5D4037", "#263238"][i % 3] }));
+    for (let i = 0; i < 10; i++) {
+        const x = -K.x + 6 + R() * (K.x * 2 - 12), z = K.z0 + 8 + R() * (OC.part - K.z0 - 12);
+        add(x, z, (R() - 0.5) * 0.5, { quiet: true, look: i === 4 ? "kid" : undefined, top: pick(R, TOP) });
     }
     return out;
 }
