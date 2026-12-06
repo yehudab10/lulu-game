@@ -18,7 +18,7 @@ module.exports = {
     const MIN = 60000;
 
     // ── the table ──
-    t.check("the switch is OFF in the source (the coordinator flips it)", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (flipped 2026-12-06, after both landings were looked at)", D.SWITCH.on === true);
     const kinds = Object.keys(D.THINGS);
     t.check("landing 2's decoys in the same table (a car alarm, a noise complaint)", ["alarm", "noise"].every(k => kinds.includes(k) && D.THINGS[k].decoy));
     t.check(`four things in landing 1 (${kinds.join(", ")})`, ["box", "hydrant", "cabinet", "lens"].every(k => kinds.includes(k)));
