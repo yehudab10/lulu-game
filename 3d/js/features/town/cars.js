@@ -77,8 +77,6 @@ const _cl = {}, _ol = {};
 export const LOD_D = 100;
 /** Instances in each of the two instanced draws (the town’s far minivans + the through traffic’s — ci/fixes7: 24 → 64). */
 const LOD_N = 64;
-/** Past this a through-traffic car is the near build in the one instanced draw, on every tier (ci/fixes7). */
-export const FLOW_NEAR = 38;
 let lodIM = null;
 function lodMesh() {
     if (lodIM) return lodIM;
@@ -115,10 +113,8 @@ export function lodDrivers(cam, far = 210, near = 45) {
             if (c.data && c.data.town) { c.data.town.lod = lod; c.data.town.low = lw; }
             c.obj.visible = vis && !lod && !lw;
         }
-        // 🚗 the through traffic (features/town/flow.js → openworld/towntraffic.js's corridors): the same, and on every tier
-        // a car past FLOW_NEAR is the parked cars' near build in the one instanced draw — a busy boulevard costs ~2 draws
-        // more, not a dozen a car (ci/fixes7)
-        const lm = !!lowMesh();
+        // 🚗 the through traffic (features/town/flow.js → openworld/towntraffic.js's corridors): the same rules — past LOD_D
+        // in the one far instanced draw, on LOW in the near one (ci/fixes7)
         for (const c of ctx.traffic.cars) {
             const D = c.data;
             if (!D || !D.flowCar) continue;
@@ -126,7 +122,7 @@ export function lodDrivers(cam, far = 210, near = 45) {
             let vis = d < near;
             if (!vis && d < far) { toLocal(c.x, c.z, _ol); vis = !sightBlocked(_cl.x, _cl.z, _ol.x, _ol.z); }
             D.flowLod = !!im && vis && d > LOD_D;
-            D.flowLow = lm && vis && !D.flowLod && d > FLOW_NEAR;
+            D.flowLow = low && vis && !D.flowLod;
             c.obj.visible = vis && !D.flowLod && !D.flowLow;
         }
     }

@@ -32,7 +32,7 @@ const PARK = `(() => { const P = ctx.town.plan, st = P.STREETS.find(s => s.name 
   car.pos.set(w.x, 0, w.z); car.h = h; car.vx = car.vz = car.vF = car.vR = 0; car.spin = 0; car.syncObject && car.syncObject(); ctx.cam.snap();
   return true; })()`;
 /** The moving cars on the parkway's main roadway now (town drivers + corridor cars), and the corridor's own share. */
-const COUNT = h => `Promise.all([import("./js/features/town/plan.js"), ${FLOW}]).then(([PL, F]) => { const ctx = __lulu3d.ctx, P = ctx.town.plan;
+const COUNT = h => `import("./js/features/town/plan.js").then(PL => { const ctx = __lulu3d.ctx, P = ctx.town.plan;
   const st = P.STREETS.find(s => s.name === "Ocean Pkwy"), half = st.lanes * 3.5 + 0.3, l = {};
   let n = 0, own = 0;
   for (const c of ctx.traffic.cars) {
@@ -74,7 +74,7 @@ module.exports = {
         const n = ns.reduce((a, b) => a + b, 0) / ns.length, own = Math.max(...owns);
         const want = await t.L(`Promise.all([${TT}, ${FLOW}]).then(([M, F]) => { const st = __lulu3d.ctx.town.plan.STREETS.find(s => s.name === "Ocean Pkwy");
           const c = M.flowInfo ? M.flowInfo().corridors.find(c => c.street === "Ocean Pkwy") : null;
-          return c ? F.share(F.FLOW.boulevard, ${h}, c.n, "${tier}", c.len) : 0; })`);
+          return c ? F.share(F.FLOW.boulevard, ${h}, c.n, "${tier}", c.len) : 0; }).catch(() => 0)`);      // (before ci/fixes7: no flow.js — counted against 0)
         const day = h >= 7 && h < 21;
         const lo = Math.max(day ? 1 : 0, Math.floor(want * 0.7)), hi = want + own + 2;
         rows.push([tier, h, +n.toFixed(1), want]);

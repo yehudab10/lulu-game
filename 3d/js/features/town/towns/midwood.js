@@ -53,7 +53,7 @@ export default {
         ns("E 34th St", E16, atKH(E16), AJ, { oneway: -1 }),
         ns("Ocean Ave", OA, atKH(OA), AJ, { lanes: 2, priority: true, flow: "arterial" }),
         ew("Avenue M", AM), ew("Avenue L", AL), ew("Avenue K", AK), ew("Avenue J", AJ),
-        { name: "Kings Hwy", axis: "diag", from: [KH0, khZ(KH0)], to: [OA, khZ(OA)], lanes: 2, priority: true, flow: "arterial" },
+        { name: "Kings Hwy", axis: "diag", from: [KH0, khZ(KH0)], to: [OA, khZ(OA)], lanes: 2, priority: true },
     ],
     // block faces (s / n / w / e = z− / z+ / x− / x+). "k,l": column (0 = Ocean Pkwy → E 8th … 4 = E 16th → Ocean Ave),
     // row (0 = Ave M → L, 1 = L → K, 2 = K → J); "k,Kings Hwy": the 4-sided blocks between Kings Hwy and Avenue M.
