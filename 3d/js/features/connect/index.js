@@ -253,15 +253,18 @@ export function known() {
 }
 function pinHtml() {
     const L = known();
-    if (!L.length) return `<p class="lp-empty">Nobody's noticed you yet. Go be somebody's regular.</p>`;
-    let h = L.map(k => `<div class="btn lp-row cn-row"><span class="lp-av">${k.icon}</span><span class="lp-tx"><b>${esc(k.name)}${k.at ? ` <i>· ${esc(k.at)}</i>` : ""}</b><small>${esc(k.line)}</small></span></div>`).join("");
+    // (features/react: one line per group — how the block, the precinct, the bar… see her)
+    let rx = "";
+    try { rx = ctx.react && ctx.react.seenHtml ? ctx.react.seenHtml() : ""; } catch (e) { /* */ }
+    if (!L.length) return rx || `<p class="lp-empty">Nobody's noticed you yet. Go be somebody's regular.</p>`;
+    let h = rx + L.map(k => `<div class="btn lp-row cn-row"><span class="lp-av">${k.icon}</span><span class="lp-tx"><b>${esc(k.name)}${k.at ? ` <i>· ${esc(k.at)}</i>` : ""}</b><small>${esc(k.line)}</small></span></div>`).join("");
     if (offerLive()) { const P = PEOPLE[S.offer.who] || {}; h += `<p class="lp-fine">${P.icon || "🤝"} Waiting for you at ${esc(P.at || "")}: ${esc(S.offer.wait || "something")}</p>`; }
     return h;
 }
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && Object.keys(S.known).length > 0,
+        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && (Object.keys(S.known).length > 0 || !!(ctx.react && ctx.react.on && ctx.react.seen().length)),
             row: () => { const L = known(); return { icon: "🤝", color: "#00897B", title: "Who knows you", sub: L.slice(0, 3).map(k => `${k.icon} ${k.name}`).join(" · ") }; },
             render(el) { el.innerHTML = pinHtml(); } });
     } catch (e) { console.warn("[connect] phone", e); }
