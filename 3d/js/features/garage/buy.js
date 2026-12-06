@@ -44,8 +44,11 @@ function pay(price) {
     if (price == null) return { ok: false, why: "unknown" };
     // (features/perks' 😎 Charm: a little off at the till — the card's price, less what `ctx.perks.discount` says; ≤ the price)
     const off = price > 0 && ctx.perks && ctx.perks.discount ? Math.max(0, Math.min(price, ctx.perks.discount(price) | 0)) : 0;
-    if (wallet.coins < price - off || !wallet.spend(price - off)) { ui("nope"); return { ok: false, why: "poor" }; }
+    // (features/connect: a regulars' price where she's standing — the one waiting offer; taken only when she pays)
+    const off2 = price - off > 0 && ctx.connect && ctx.connect.discount ? Math.max(0, Math.min(price - off, ctx.connect.discount(price - off) | 0)) : 0;
+    if (wallet.coins < price - off - off2 || !wallet.spend(price - off - off2)) { ui("nope"); return { ok: false, why: "poor" }; }
     if (off && ctx.perks.discounted) ctx.perks.discounted(off);
+    if (off2) ctx.connect.discounted(off2);
     return { ok: true };
 }
 

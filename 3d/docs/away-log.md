@@ -1,5 +1,6 @@
-## 2026-12-06
+# 2026-12-06: the hotel, a connected game, 18+ in the app
 
+- **18+ is ON in the iPhone app from app version 2.1.0** (owner: "flip on the 18+ stuff for iOS as well"): `ADULT_APP = true` in `core/ctx.js`, `package.json` version + `ota.minNative` → 2.1.0 in the same commit, so a 2.0.0 (13+) app keeps its last copy until it is updated. The owner's App Store Connect steps (Simulated Gambling: Frequent → 18+) are at the top of `store/OWNER_TODO.md`. Builders `ci/hotel2` + `ci/connected` add their lines under this heading.
 - 2026-12-06 — ✈️ The TKA Hotel, round 2: curved stairs up to two balconies and a footbridge along the great window
   (a tiny museum on one side), the long red tubes are real now — walk them end to end to the guest wing or the
   terminal — and the windows (your room, the pool, the lobby) look out on a real airfield where real jets take off and
@@ -13,6 +14,15 @@
 
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
+
+## 2026-12-06 — a world that's connected
+
+- 2026-12-06 — 🤝 The town talks about you: people at one place now know what you did at another, and say so. Bowl a 200
+  and Sheldon waives your lane; a night in a cell and Sol stands you a round; pay every camera ticket and the desk lets
+  one small fine slide; a regular at the clothes shop gets 15 % off; the bakery sends a caterer off with a box; Ima packs
+  a sandwich when you're broke; a bad night at the casino and Lenny feeds you; a big win and the realtor + Sal Mazel
+  text (Sal opens under the sticker); wreck a test car and Uncle Refael won't let you test another that day. 📱 💬
+  Messages › 🤝 Who knows you lists them. (ci/connected)
 
 - 2026-12-05 — 📍 Every place says what it's good for: on the 📱 Map each place has a purple line under its name ("A
   check-up → every heart back"), the shops' lines say today's special, and the ✨ boosts say where they came from. New

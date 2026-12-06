@@ -655,6 +655,8 @@ export class Room {
     }
     /** Spend from the wallet (2D chargeCoins). Returns true if paid. */
     pay(n) {
+        // (features/connect: a person here may have said "on the house" — the one waiting offer covers this fee)
+        if (n > 0 && ctx.connect && ctx.connect.waive && ctx.connect.waive(this.def.id, n) >= n) { tone(660, 0.1, "triangle", 0.1, 990); return true; }
         const ok = wallet.spend(n);
         if (ok) { H.toast(`−${n} 💰`, "red"); tone(520, 0.08, "triangle", 0.1, 330); }
         return ok;

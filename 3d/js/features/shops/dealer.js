@@ -162,7 +162,7 @@ function statsHtml(k) {
     return `<span class="sp-name"><b>${sk.name}</b><span class="sp-chip">${skinClass(sk)}</span><span class="sp-fl"> — <i>${shop.flavor}</i></span></span><div class="sp-stats">${rows}</div>`;
 }
 function canTest() {
-    return !party() && !!ctx.foot && (ctx.foot.ownCar === "parked" || ctx.foot.ownCar === "ok") && !TD.on;
+    return !party() && !(ctx.connect && ctx.connect.refused("testdrive")) && !!ctx.foot && (ctx.foot.ownCar === "parked" || ctx.foot.ownCar === "ok") && !TD.on;
 }
 /** features/cars: a car she owns that ISN'T at home (impounded, parked in a town, on a dealer's lot) can't be "brought round"
  *  from here — it used to be: 🔑 Drive it off the lot set it "with" her, so an impounded car came out free (no release fee)
@@ -226,6 +226,7 @@ export function openLot(k) {
     });
     emit("stat", { id: "shopsVisits", n: 1 });
     emit("shops:open", { place: "dealer", town: ctx.town.id });
+    { const w = ctx.connect && ctx.connect.greet("refael"); if (w) { cardSay(`🚗 <b>Uncle Refael:</b> ${w}`); refaelSay(w, 4); } }     // (features/connect: he remembers)
     return true;
 }
 function endScript() {
@@ -298,7 +299,7 @@ export function startTest(k) {
     emit("shops:test", { id: k, phase: "start" });
     return true;
 }
-function canTestFrom() { return canShop() && !party() && (ctx.foot.ownCar === "parked" || ctx.foot.ownCar === "ok"); }
+function canTestFrom() { return canShop() && !party() && !(ctx.connect && ctx.connect.refused("testdrive")) && (ctx.foot.ownCar === "parked" || ctx.foot.ownCar === "ok"); }
 function chip(text) {
     if (!text) { if (TD.chip) { TD.chip.remove(); TD.chip = null; } return; }
     if (!TD.chip) { TD.chip = document.createElement("div"); TD.chip.className = "day-chip shops-chip"; H.hudSlot("left").appendChild(TD.chip); H.objective(TD.chip, { prio: H.OBJ.errand, id: "testdrive" }); }

@@ -33,7 +33,10 @@ export async function haggle(id) {
     const H = { offer: sticker, patience: HAGGLE.patience, countered: false, manager: false, lost: false, log: [] };
     DS.last = H;
     emit("dealers:haggle", { id, phase: "start", sticker });
-    await sal(fill(pick(SAL.sticker), { p: fmt(sticker) + " 💰" }));
+    // (features/connect: word of a big win reached him — he opens under the sticker, as he texted)
+    const told = ctx.connect && ctx.connect.take("sal");
+    if (told && told.kind === "open") { H.offer = Math.max(floor, Math.round(sticker * (1 - (told.pct || 0)))); await sal(`${told.say} ${fmt(H.offer)} 💰.`); }
+    else await sal(fill(pick(SAL.sticker), { p: fmt(sticker) + " 💰" }));
     for (let round = 0; round < 12; round++) {
         const opts = [], acts = [];
         opts.push(`✅ Deal — ${fmt(H.offer)} 💰`); acts.push("deal");

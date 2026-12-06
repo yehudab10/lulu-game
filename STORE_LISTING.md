@@ -17,7 +17,7 @@ _Text last checked against the game: 2026-11-30 (other players are drawn solid, 
 | **Primary category** | Games → **Simulation** (sub-category: **Adventure**) — or Games → Adventure; NOT the Kids category (ads aren't allowed there) |
 | **Secondary category** | Entertainment |
 | **Content Rights** | "No, it does not contain, show, or access third-party content" — the game, art, music and characters are your own (the airlines and shops are made-up parodies — Kugel Air, El Oy, Shmear Jet; the real place names — Midwood, Lakewood, JFK — are just places) |
-| **Age Rating** | answer as in §5 → Apple calculates **13+** |
+| **Age Rating** | from app 2.1.0: answer as in §5 **with §5b's change** (Simulated Gambling: Frequent) → Apple calculates **18+** (the 2.0.0 app was 13+) |
 | **Privacy Policy URL** | `https://lulu.boats/privacy.html` |
 | **Bundle ID / SKU** | already set (`boats.lulu.game`) — don't change |
 
@@ -196,12 +196,13 @@ The web game (lulu.boats) now has **Resorts Whirled**, a walk-in casino by JFK (
 machines (and, landing one by one, blackjack, roulette, craps, a poker room) where the player bets **in-game coins**
 with a real house edge and no daily cap. No real money, no in-app purchases, coins can't be bought or cashed out.
 
-**In the iPhone app it is OFF** — one switch, `ctx.adult` in `3d/js/core/ctx.js` (`ADULT_APP = false`): the building
-stands "closed for renovations", nothing takes a bet, the Map and What's new don't mention it. Because the app updates
-its web game over the air, this switch is what keeps the app's 13+ rating honest. So **today's app answers stay as in
-the table above** (Simulated Gambling: None).
+**In the iPhone app it is ON from app version 2.1.0** (the owner, 2026-12-06: "flip on the 18+ stuff for iOS as
+well") — one switch, `ctx.adult` in `3d/js/core/ctx.js` (`ADULT_APP = true`), and `package.json` "version" +
+"ota"."minNative" = 2.1.0 in the same commit. A 2.0.0 app (reviewed as 13+) keeps its last copy without the casino or
+the lottery and shows "a new version of the app is in the App Store"; the 2.1.0 build has both. **So every 2.1.0+
+build must be submitted with the 18+ answers below** — the table in §5 above is the OLD 13+ app.
 
-**When the owner wants the casino in the app (an 18+ build):**
+**The owner's steps in App Store Connect for the 2.1.0 build (the 18+ build):**
 1. Age Rating → **Simulated Gambling: Frequent** (casino games played for in-game currency, the core of a whole
    place) → Apple calculates **18+** (frequent simulated gambling = 18+). Everything else stays as above. Regional
    ratings may be stricter still (Australia, South Korea…) — accept them.
@@ -211,10 +212,11 @@ the table above** (Simulated Gambling: None).
    + the lottery (`3d/js/features/lottery/`, behind the same switch: "out of order" in the 13+ app): add "…and a parody
    lottery (scratch cards and a nightly number draw) played the same way, with in-game coins only." — it doesn't change
    any answer above (it is the same Simulated Gambling).
-4. In the SAME release (an agent does this, on the owner's word): `ADULT_APP = true` in `3d/js/core/ctx.js` and raise
-   `package.json` "version" + "ota"."minNative" together, so older 13+ app builds keep their last copy without the casino
+4. DONE 2026-12-06 (the code half): `ADULT_APP = true` in `3d/js/core/ctx.js` with `package.json` "version" +
+   "ota"."minNative" raised to 2.1.0 together, so older 13+ app builds keep their last copy without the casino
    (AGENTS golden rule 4c). Never flip it over the air alone.
-5. Going back to 13+ later: `ADULT_APP = false` + a new build, Simulated Gambling back to None.
+5. Going back to 13+ later: `ADULT_APP = false` + a new build (version + minNative raised again), Simulated Gambling back
+   to Infrequent (the cups con, §5).
 
 ---
 
