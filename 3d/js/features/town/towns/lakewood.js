@@ -129,6 +129,7 @@ export default {
 
     // the ramps: where the highway's off-ramp drops her, and the ways back out
     entry: { street: "Route 9", along: -58, d: 1.75, dir: 1 },
+    coach: { street: "Route 9", along: -52, name: "Route 9 by the Welcome sign" },   // features/coach: 🚌 Mazel Trails' stop
     exits: [
         { street: "Route 9", dir: -1, at: -66, name: "Route 9 South" },
         { street: "County Line Rd", dir: -1, at: -66, name: "County Line Rd West" },

@@ -3,7 +3,8 @@
 //   📋 a departures board on the wall between the doors: the next Q (and the B, on weekdays, where it stops) counting down
 //   🪑 a bench beside the doors (a seat: friends see her sitting)
 //   🚇 ✋ RIDE THE Q while the Q stands in this station: up the stairs, on the train (hidden inside; friends see her seated
-//      on it — seat id 3720 + the train), and off at the NEXT station, out of its door. Free (no turnstile drama — it's a
+//      on it — seat id 3720 + the train), and off at the NEXT station on that train's way (a Q runs each way: the ✋ and
+//      the board name where it goes), out of its door. Free (no turnstile drama — it's a
 //      ride, not a crime). Her car stays where she parked it (features/cars).
 // Light: the boards repaint once a second only while she's within 70 m; nothing runs per frame when nobody's near.
 import * as THREE from "three";
@@ -63,11 +64,11 @@ function paint(force = false) {
         for (const tr of trains()) {
             if (!tr.cfg.local && !s.express) continue;
             if (tr.cfg.weekdays && !weekday()) continue;
-            const eta = railEta(tr, s.zc, t);
-            if (tr.cfg.dest && !isFinite(eta)) continue;          // (a tram that doesn't call here: not on this board)
-            rows.push([tr.cfg.line, tr.cfg.color, eta, tr.cfg.dest]);
+            const to = nextStop(tr, s);
+            if (RD() && !to) continue;                     // (a tram at the end of its line: not on this stop's board)
+            rows.push([tr.cfg.line, tr.cfg.color, railEta(tr, s.zc, t), to ? to.name : BEYOND[s.name] || "LAST STOP"]);
         }
-        const key = rows.map(r => r[0] + fmt(r[2])).join("|");
+        const key = rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
         if (!force && key === s.last) continue;
         s.last = key;
         const g = s.can.getContext("2d");
@@ -77,9 +78,10 @@ function paint(force = false) {
             const y = 70 + k * 40;
             g.fillStyle = r[1]; g.beginPath(); g.arc(28, y - 8, 14, 0, Math.PI * 2); g.fill();
             g.fillStyle = r[0] === "Q" ? "#111" : "#FFF"; g.font = "bold 18px sans-serif"; g.textAlign = "center"; g.fillText(r[0], 28, y - 2);
-            g.textAlign = "left"; g.fillStyle = r[2] <= 0 ? "#69F0AE" : "#FFD54F"; g.font = "bold 24px monospace";
-            g.fillText(r[2] <= 0 ? "BOARDING" : fmt(r[2]), 56, y);
-            if (r[3]) { g.fillStyle = "#CFD8DC"; g.font = "bold 15px sans-serif"; g.fillText("→ " + r[3], 182, y - 3, 132); }
+            // where it goes next (the station she'd get off at) · when
+            g.textAlign = "left"; g.fillStyle = "#E8EEF2"; g.font = "bold 17px sans-serif"; g.fillText("→ " + r[3], 52, y - 2);
+            g.textAlign = "right"; g.fillStyle = r[2] <= 0 ? "#69F0AE" : "#FFD54F"; g.font = "bold 20px monospace";
+            g.fillText(r[2] <= 0 ? "NOW" : fmt(r[2]), 310, y - 1);
         });
         if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText("no trains. it happens.", 12, 90); }
         s.tex.needsUpdate = true;
@@ -98,40 +100,51 @@ if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => ST.list.map(s => s.seat)
 // ── 🚇 ride the Q ──
 const _w = new THREE.Vector3(), _r = {};
 const passengerEye = new THREE.Vector3(), windowView = new THREE.Vector3();
-/** The local train (the Q) standing in station s right now → { tr, i } | null. */
-function qIn(s) {
+// (beyond the last station in town a train is leaving for somewhere she can't ride to)
+const BEYOND = { "AVENUE J": "MANHATTAN", "KINGS HWY": "CONEY ISLAND" };
+/** The station train tr stops at NEXT after station s (the one she'd get off at) | null when it leaves town from s. */
+function nextStop(tr, s) {
+    const dir = tr.cfg.dir;
+    let best = null;
+    for (const o of ST.list) {
+        if (o === s || (!tr.cfg.local && !o.express)) continue;
+        const d = (o.zc - s.zc) * dir;
+        if (d > 1 && (!best || d < (best.zc - s.zc) * dir)) best = o;
+    }
+    return best;
+}
+/** A local train (a Q) standing in station s right now → { tr, i, to } | null. `ride` = only one with a next station in
+ *  town (the Q about to leave town from the last station isn't a ride: the other Q, the other way, is). */
+function qIn(s, ride = false) {
     const t = railNow();
     let i = 0;
     for (const tr of trains()) {
-        if (tr.cfg.local) { const r = railAt(tr, t, _r); if (r.on && r.dwell && Math.abs(r.z - s.zc) < 1 && (!RD() || nextOf(s, tr))) return { tr, i }; }
+        if (tr.cfg.local) {
+            const r = railAt(tr, t, _r);
+            if (r.on && r.dwell && Math.abs(r.z - s.zc) < 1) { const to = nextStop(tr, s); if (to || !ride) return { tr, i, to }; }
+        }
         i++;
     }
     return null;
-}
-/** The next station after s on train tr's run (its direction) — null at the end of the line. */
-function nextOf(s, tr) {
-    let best = null;
-    for (const o of ST.list) { const g = (o.zc - s.zc) * tr.cfg.dir; if (g > 1 && (!best || g < (best.zc - s.zc) * tr.cfg.dir)) best = o; }
-    return best;
 }
 function rideSpot() {
     if (ST.riding || !ensure()) return null;
     const P = ctx.foot.pos;
     for (const s of ST.list) {
         if (Math.hypot(s.door.x - P.x, s.door.z - P.z) > 3) continue;
-        const q = qIn(s);
+        const q = qIn(s, true);
         if (!q) continue;
-        return { x: s.door.x, z: s.door.z, s, q };
+        return { x: s.door.x, z: s.door.z, s, q, label: (RD() ? `${RD().icon} RIDE` : "🚇 RIDE THE Q") + " → " + q.to.name };
     }
     return null;
 }
-addUse({ id: "train", short: "RIDE", label: c => { const R = RD(), n = R && nextOf(c.s, c.q.tr); return R ? `${R.icon} RIDE → ${n ? n.name : ""}` : "🚇 RIDE THE Q"; }, find: rideSpot, act(c) {
+addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", find: rideSpot, act(c) {
     const Fd = footF(), L = Fd && Fd.lulu;
     if (!L) return;
     U.busy = true;
-    const from = c.s, tr = c.q.tr;
-    ST.riding = { from: from.i, tr };
-    let t = 0, phase = "in", offT = 0, said = false, out = null, offAt = null;
+    const from = c.s, tr = c.q.tr, to = c.q.to;
+    ST.riding = { from: from.i, to: to.i, tr };
+    let t = 0, phase = "in", offT = 0, said = false, out = null;
     const end = o => { o.visible = true; o.position.y = 0; ST.riding = null; U.busy = false; pose(0); };
     ctx.foot.script({
         update(dt) {
@@ -144,32 +157,32 @@ addUse({ id: "train", short: "RIDE", label: c => { const R = RD(), n = R && next
                 if (t > 0.7) {
                     phase = "ride"; o.visible = false; cue("hiss");
                     pose(11, { prop: SEAT_TRAIN + c.q.i });
-                    emit("useit:train", { from: from.name, to: (RD() && nextOf(from, tr) || {}).name || null });
+                    emit("useit:train", { from: from.name, to: to.name });
                     if (ctx.earn && ctx.earn.first) { const R = RD(); if (R && R.first) ctx.earn.first(R.first[0], R.first[1]); else ctx.earn.first("qTrain", "Your first ride on the Q"); }
                 }
             } else if (phase === "ride") {
-                if (!r.on) { out = nearestDoor(o); phase = "out"; offT = t; o.visible = true; pose(0); }
+                if (!r.on) { out = to.door; phase = "out"; offT = t; o.position.set(out.x, 0, out.z); o.visible = true; pose(0); }   // (a safety net: never back where she got on)
                 else {
                     tr.obj.getWorldPosition(_w);
                     o.position.copy(_w);
                     L.update(dt, { sit: true });
                     if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick((RD() && RD().ride) || LRIDE), 2.4); }
-                    // (off at the next station on the run: the train standing at a station that isn't the one she got on at)
-                    if (r.dwell && Math.abs(r.z - from.zc) > 5) {
-                        const s = ST.list.reduce((a, b) => (Math.abs(b.zc - r.z) < Math.abs(a.zc - r.z) ? b : a));
-                        out = s.door; offAt = s.name; phase = "out"; offT = t; cue("hiss");
+                    // (off at the NEXT station on this train's way — fixed when she got on, named on the ✋ and the board)
+                    if (r.dwell && Math.abs(r.z - to.zc) < 1) {
+                        const s = to;
+                        out = s.door; phase = "out"; offT = t; cue("hiss");
                         o.position.set(out.x, 0, out.z); o.visible = true; pose(0);
                     }
                 }
             } else {
                 // out of the door and a step onto the sidewalk
-                const q = { x: out.x + Math.sin(from.face) * 1.2, z: out.z + Math.cos(from.face) * 1.2 };
+                const q = { x: out.x + Math.sin(to.face) * 1.2, z: out.z + Math.cos(to.face) * 1.2 };
                 o.position.x += (q.x - o.position.x) * Math.min(1, dt * 4); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 4);
                 L.update(dt, { walk: 1.2 });
                 if (t - offT > 1.0) {
                     if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick((RD() && RD().off) || LOFF), 2.2);
                     Fd.pos.set(o.position.x, 0, o.position.z);
-                    emit("useit:trainOff", { at: offAt });
+                    emit("useit:trainOff", { at: to.name });
                     end(o);
                     return false;
                 }
@@ -189,7 +202,6 @@ addUse({ id: "train", short: "RIDE", label: c => { const R = RD(), n = R && next
         },
         abort() { end(L.obj); },
     });
-    function nearestDoor(o) { return ST.list.reduce((a, b) => (Math.hypot(b.door.x - o.position.x, b.door.z - o.position.z) < Math.hypot(a.door.x - o.position.x, a.door.z - o.position.z) ? b : a)).door; }
 } });
 // (friends' screens: her seat on train i = that train, wherever it is here)
 if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
@@ -200,5 +212,5 @@ if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     return { x: _w.x, y: _w.y + 1.0, z: _w.z, h: 0 };
 });
 
-export const stationDebug = { ST, ensure, qIn, rideSpot, paint };
+export const stationDebug = { ST, ensure, qIn, nextStop, rideSpot, paint, trains };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.station = stationDebug;

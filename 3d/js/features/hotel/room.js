@@ -14,7 +14,8 @@ import { dissolve } from "../../core/transition.js";
 import { findNodes } from "../../models.js";
 import { pick, pool } from "../interiors/engine.js";
 import { canvasPlane, drawLines, tone } from "../interiors/fx.js";
-import { LINES, ROOM_SERVICE, BELLHOP, STAY, ic } from "./data.js";
+import { LINES, ROOM_SERVICE, BELLHOP, STAY, STAY2, VIEW_LINES, ic } from "./data.js";
+import { watch, spotPrint } from "./view.js";
 import { PIECES, pieceById } from "../clothes/data.js";
 import { dress, current as wearing } from "../clothes/wear.js";
 
@@ -29,34 +30,6 @@ export const ROOM = { x0: RX - RW / 2, x1: RX + RW / 2, z0: -RD / 2, z1: RD / 2 
 export const RDOOR = { x: RX + 2.4, z: RD / 2 - 0.7 };
 const BED = { x: RX - 2.1, z: -0.4 }, PHONE = { x: RX - 3.25, z: 1.35 }, CART = { x: RX + 3.25, z: 0.6 }, HOOK = { x: RX + 3.55, z: 2.6 };
 const CHAIR = { x: RX + 2.1, z: -3.2 };
-
-function view(rt) {
-    const draw = (g, w, h) => {
-        const morning = !!rt.data.morning;
-        const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
-        if (morning) { sky.addColorStop(0, "#7EB6E8"); sky.addColorStop(0.7, "#FFD8A8"); sky.addColorStop(1, "#FFB07A"); }
-        else { sky.addColorStop(0, "#5FA8E8"); sky.addColorStop(1, "#D7ECF8"); }
-        g.fillStyle = sky; g.fillRect(0, 0, w, h);
-        if (morning) { g.fillStyle = "#FFE7A0"; g.beginPath(); g.arc(w * 0.78, h * 0.56, 34, 0, 7); g.fill(); }
-        g.fillStyle = "#86B064"; g.fillRect(0, h * 0.62, w, h);
-        g.fillStyle = "#6E7478"; g.fillRect(0, h * 0.68, w, h * 0.12);
-        g.fillStyle = "#F5F5F5"; for (let x = 14; x < w; x += 52) g.fillRect(x, h * 0.735, 26, 4);
-        g.fillStyle = "#B0BEC5"; g.fillRect(0, h * 0.86, w, h * 0.06);
-    };
-    const p = canvasPlane(rt.set, RW - 1.2, 2.5, draw, { px: 1024 });
-    p.mesh.position.set(RX, 1.55, ROOM.z0 + 0.1);
-    rt.add(p.mesh);
-    return p;
-}
-function jet(rt) {
-    const g = new THREE.Group();
-    const m = rt.own(new THREE.MeshBasicMaterial({ color: "#FAFAFA", toneMapped: false })), r = rt.own(new THREE.MeshBasicMaterial({ color: "#C62828", toneMapped: false }));
-    const b = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.9, 0.09, 0.01)), m), w = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.16, 0.5, 0.01)), m), t = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.12, 0.2, 0.01)), r);
-    w.position.x = 0.05; t.position.set(-0.4, 0.12, 0); g.add(b, w, t);
-    g.visible = false; g.position.set(RX, 1.3, ROOM.z0 + 0.14);
-    rt.add(g);
-    return g;
-}
 
 /** (ci/artpass2) The room's surfaces, not flat paint: ONE canvas atlas on ONE merged mesh of planes laid just over the boxes —
  *  oak planks on the floor, the red rug with a gold jet-age border, walnut slats on the left wall, a tufted headboard, a
@@ -79,11 +52,10 @@ function roomSkin(rt) {
     }
     // [0,3H/4]–[H,H]: the ceiling — warm cream, a cove line, the pendant's pool of light in the middle
     { const y0 = H * 0.75, hh = H / 4;
-      g.fillStyle = "#EFE6D6"; g.fillRect(0, y0, H, hh);
-      const gl = g.createRadialGradient(H / 2, y0 + hh / 2, 4, H / 2, y0 + hh / 2, hh * 0.9); gl.addColorStop(0, "rgba(255,214,140,.95)"); gl.addColorStop(0.35, "rgba(255,214,140,.45)"); gl.addColorStop(1, "rgba(255,214,140,0)");
-      g.fillStyle = gl; g.fillRect(0, y0, H, hh);
-      g.strokeStyle = "rgba(150,120,80,.45)"; g.lineWidth = 3; g.strokeRect(10, y0 + 6, H - 20, hh - 12);
-      g.fillStyle = "#E0B23A"; g.beginPath(); g.arc(H / 2, y0 + hh / 2, 9, 0, 7); g.fill(); }
+      // (ci/hotel2 follow-up: no painted "pool of light" + gold dot any more — with no lamp under it, it read as a stray
+      //  brown blob on the ceiling)
+      g.fillStyle = "#F4EEE3"; g.fillRect(0, y0, H, hh);
+      g.strokeStyle = "rgba(150,120,80,.35)"; g.lineWidth = 3; g.strokeRect(10, y0 + 6, H - 20, hh - 12); }
     // [H/2,H]–[H,N]: curtains — red velvet folds under a gold rail
     { const x0 = H / 2, w = H / 2;
       for (let x = 0; x < w; x += 16) { const gr = g.createLinearGradient(x0 + x, 0, x0 + x + 16, 0); gr.addColorStop(0, "#8E1616"); gr.addColorStop(0.5, "#D32F2F"); gr.addColorStop(1, "#8E1616"); g.fillStyle = gr; g.fillRect(x0 + x, H, 16, H); }
@@ -177,8 +149,11 @@ export function buildRoom(rt, K, col) {
     // the "do not disturb" joke on the door + the room number over it
     const sign = canvasPlane(rt.set, 1.2, 0.36, (g, w, h) => { g.fillStyle = "#C62828"; g.fillRect(0, 0, w, h); drawLines(g, "PLEASE DISTURB\n(room service)", w / 2, h / 2, Math.round(h * 0.3), "#FFF8E1", { maxW: w * 0.94 }); }, { px: 256 });
     sign.mesh.position.set(RDOOR.x, 2.55, z1 - 0.2); sign.mesh.rotation.y = Math.PI; rt.add(sign.mesh);
-    D.view = view(rt);
-    D.jet = jet(rt);
+    // (ci/hotel2) the window is GLASS: the shared airfield (view.js) stands behind it while she's in here — the old painted
+    //  canvas + the 0.9 m cut-out jet were the "planes don't really work" bug. A framed print of her spotter's card on the wall
+    const glass = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(RW - 0.6, RC - 0.7)), rt.own(new THREE.MeshBasicMaterial({ color: "#D6ECF7", transparent: true, opacity: 0.06, depthWrite: false })));
+    glass.position.set(RX, RC / 2, ROOM.z0 + 0.06); glass.renderOrder = 3; glass.name = "hotel_roomGlass"; rt.add(glass);
+    D.print = spotPrint(rt, x1 - 0.14, 1.65, -1.6, -Math.PI / 2);
     D.skin = roomSkin(rt);
 }
 
@@ -204,46 +179,32 @@ export function goRoom(rt, { cut = true } = {}) {
         rt.lulu.obj.position.set(RX + 1.3, 0, 1.5);
         rt.lulu.obj.rotation.y = Math.PI + 0.55;
         if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.PI + 0.55; ctx.cam.free.pitch = 0.2; }
-        D.inRoom = true;
+        D.inRoom = true; D.inTube = null; D.atPool = false;
         if (st.robe) robe(rt, true);
         rt.updateCamera(0, true);
     };
     if (cut) dissolve(swap);
     if (!D.inRoom) swap();         // (no renderer / skipping: dissolve calls swap anyway — this is a guard)
-    emit("hotel:room", { room: st.room, suite: !!st.suite });
+    emit("hotel:room", { room: st.room, suite: !!st.suite, day: st.kind === "day" });
+    // 🚓 the room is a hide-out: walking in wanted cools the cops (features/perks), like her own front door
+    try { if (ctx.law && ((ctx.law.wanted | 0) > 0 || ctx.law.chasing) && ctx.perks && ctx.perks.hideout) rt.timers.push({ once: true, t: 1.4, gate: false, fn: () => { if (!rt.disposed && D.inRoom) ctx.perks.hideout(true, rt); } }); } catch (e) { console.warn("[hotel] hideout", e); }
     rt.timers.push({ once: true, t: 0.9, gate: false, fn: () => { if (!rt.disposed && D.inRoom) rt.bubble(pick(LINES.room), rt.lulu.obj, 2.8); } });
     return true;
 }
-/** …and back to the lobby (out of the tube mouth on the right). */
-export function goLobby(rt, TUBE) {
-    const D = rt.data;
-    if (!D.inRoom || rt.disposed) return false;
-    const swap = () => {
-        rt.bounds = D.lobbyBounds;
-        rt.lulu.obj.position.set(TUBE.x - Math.sign(TUBE.x) * 0.2, 0, TUBE.z + 1.3);
-        rt.lulu.obj.rotation.y = 0;
-        if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = 0;
-        D.inRoom = false;
-        robe(rt, false);
-        if (D.svc) D.svc.g.visible = false;
-        rt.updateCamera(0, true);
-    };
-    dissolve(swap);
-    if (D.inRoom) swap();
-    return true;
-}
-
 /** The room's ✋ (they only work while she's in it: each hot is out of reach from the lobby anyway). */
-export function roomHots(rt, TUBE) {
+export function roomHots(rt) {
     const D = rt.data, U = ctx.usables;
-    const roomLine = pool(LINES.room), viewLine = pool(LINES.view);
+    const viewLine = pool(LINES.view);
     const st = () => (ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null);
-    rt.hot({ id: "roomDoor", x: RDOOR.x, z: RDOOR.z - 0.2, r: 1.2, label: ic("down", "Ride down to the lobby"), action: r => goLobby(r, TUBE) });
+    rt.hot({ id: "roomDoor", x: RDOOR.x, z: RDOOR.z - 0.2, r: 1.2, label: ic("door", "Out to the corridor"),
+        action: r => { robe(r, false); if (D.svc) D.svc.g.visible = false; if (D.manny) D.manny.p.obj.visible = false; if (D.watch) watch(r, false); D.toCorridor(r, "door"); } });
     rt.hot({ id: "phone", x: PHONE.x + 0.75, z: PHONE.z, r: 1.1, label: ic("phone", "Call room service"), action: r => roomService(r) });
     rt.hot({ id: "robe", x: HOOK.x - 0.7, z: HOOK.z, r: 1.0, label: () => ic("dress", D.robeOn ? "Hang up the robe" : "Put on the robe"),
         action: r => { const on = !D.robeOn; robe(r, on); const s = st(); if (s) { s.robe = on; ctx.hotel.saveSoon(); } r.bubble(pick(on ? LINES.robe : LINES.robeOff), r.lulu.obj, 2.6); emit("hotel:robe", { on }); } });
-    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: ic("plane", "Watch the planes"), action: r => { flyBy(r); r.bubble(viewLine(), r.lulu.obj, 3); } });
-    rt.hot({ id: "sleep", x: BED.x + 1.5, z: BED.z + 0.9, r: 0.9, label: () => ic(D.morning ? "bed" : "moon", D.morning ? "Make the bed" : "Sleep till morning"), enabled: () => !!st(), action: r => sleep(r) });
+    rt.hot({ id: "view", x: RX - 0.4, z: ROOM.z0 + 0.9, r: 1.2, label: ic("plane", "Watch the planes"), action: r => { if (watch(r, true)) r.bubble(viewLine(), r.lulu.obj, 3); } });
+    rt.hot({ id: "sleep", x: BED.x + 1.5, z: BED.z + 0.9, r: 0.9, label: () => { const s = st(); return s && s.kind === "day" ? ic("bed", s.napped ? "Make the bed" : "Nap + a shower") : ic(D.morning ? "bed" : "moon", D.morning ? "Make the bed" : "Sleep till morning"); }, enabled: () => !!st(), action: r => sleep(r) });
+    // 📦 the stash (features/perks — the same stash as her own homes', reachable here until checkout)
+    try { if (ctx.perks && ctx.perks.room) ctx.perks.room(rt, { stash: { x: RX - 0.3, z: ROOM.z1 - 1.05, r: 0.9 } }); } catch (e) { console.warn("[hotel] stash", e); }
     if (U && U.attach) {
         // (the ✋ spots are placed inside rt.bounds: the room's own walls while they're attached — with the lobby's, they all
         //  fell "outside the room" and none of them was ever usable)
@@ -257,23 +218,8 @@ export function roomHots(rt, TUBE) {
     }
 }
 
-function flyBy(rt) {
-    const D = rt.data;
-    if (!D.jet || D.jetT > 0) return;
-    D.jetT = 5.5; D.jet.visible = true;
-}
 export function roomTick(rt, dt) {
     const D = rt.data;
-    if (D.jet) {
-        if (!(D.jetT > 0) && D.inRoom) rt.moment("jet", 14, 22, dt, () => flyBy(rt));
-        if (D.jetT > 0) {
-            D.jetT -= dt;
-            const k = 1 - D.jetT / 5.5;
-            D.jet.position.set(ROOM.x1 - 0.8 - k * (RW - 1.6), 1.0 + k * 0.9, ROOM.z0 + 0.14);
-            D.jet.rotation.z = 0.18;
-            if (D.jetT <= 0) D.jet.visible = false;
-        }
-    }
     // the cart: rolls in (2.6 s) with Manny behind it → the dome lifts → she eats a bite every ~1.4 s (the gesture; the
     //  dish gets smaller a layer at a time) → Manny goes; the empty plate + the cart stay till she leaves the room
     if (D.svc && D.svc.g.visible && D.manny) {
@@ -342,9 +288,15 @@ export function bedCam(rt, on) {
 async function roomService(rt) {
     const D = rt.data, s = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null;
     if (!s) return;
-    if ((s.rs | 0) >= STAY.roomService) return rt.say("Lulu", LINES.rsMax, { emoji: "📞" });
-    const i = await rt.choose(BELLHOP.name, LINES.rsMenu, [...ROOM_SERVICE.map(r => r[0]), "Never mind"], { emoji: "📞" });
-    if (i < 0 || i >= ROOM_SERVICE.length) return;
+    // (ci/hotel2: the shops' goods, brought up at a mark-up — concierge.js; the kitchen's dishes are the stay's free ones)
+    const C = ctx.hotel && ctx.hotel.debug && ctx.hotel.debug.conc;
+    const shops = C ? ["From the shops in town <small>pepper spray · the shield · coffee · snacks — +50%, on a tray</small>"] : [];
+    const free = (s.rs | 0) < STAY.roomService;
+    if (!free && !C) return rt.say("Lulu", LINES.rsMax, { emoji: "📞" });
+    const i = await rt.choose(BELLHOP.name, LINES.rsMenu, [...(free ? ROOM_SERVICE.map(r => r[0]) : []), ...shops, "Never mind"], { emoji: "📞" });
+    const nFree = free ? ROOM_SERVICE.length : 0;
+    if (C && i === nFree) { if (await C.shopService(rt, s)) { rt.timers.push({ once: true, t: 2.2, gate: false, fn: () => { if (!rt.disposed && D.inRoom) { bellhop(rt, 1); rt.bubble("From the shops, madam. On a SILVER tray.", D.manny.p.obj, 2.6); } } }); } return; }
+    if (i < 0 || i >= nFree) return;
     s.rs = (s.rs | 0) + 1; ctx.hotel.saveSoon();
     emit("hotel:roomService", { what: i });
     tone(660, 0.12, "sine", 0.08, 520);
@@ -397,7 +349,8 @@ function bellhop(rt, dish = 0) {
 
 async function sleep(rt) {
     const D = rt.data, s = ctx.hotel && ctx.hotel.stay ? ctx.hotel.stay() : null;
-    if (!s || D.morning) { rt.bubble("Housekeeping will understand.", rt.lulu.obj, 2.6); return; }
+    if (!s || D.morning || s.napped) { rt.bubble("Housekeeping will understand.", rt.lulu.obj, 2.6); return; }
+    if (s.kind === "day") return nap(rt, s);
     rt.bubble(pick(LINES.sleep), rt.lulu.obj, 2.2);
     rt.busy = true;
     await rt.wait(1.6);
@@ -418,6 +371,22 @@ async function sleep(rt) {
     rt.busy = false;
     rt.timers.push({ once: true, t: 1.2, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LINES.morning), rt.lulu.obj, 2.8); } });
     rt.timers.push({ once: true, t: 4.2, gate: false, fn: () => { if (!rt.disposed && D.inRoom) { bellhop(rt, 0); rt.bubble("Breakfast! Compliments of the TKA.", D.manny.p.obj, 2.8); } } });
+}
+
+/** 🕒 A DAY ROOM's bed: a nap + a shower → a shorter Rested (STAY2.dayRested); her day goes on — no morning, no breakfast,
+ *  the next run doesn't start here. Once a day room. */
+async function nap(rt, s) {
+    rt.bubble(LINES.nap || "Twenty minutes. Then a shower. Then I'm a new woman.", rt.lulu.obj, 2.2);
+    rt.busy = true;
+    await rt.wait(1.4);
+    if (rt.disposed) return;
+    dissolve(() => { rt.lulu.obj.position.set(BED.x + 1.5, 0, BED.z + 0.9); rt.lulu.obj.rotation.y = -Math.PI / 2; rt.updateCamera(0, true); }, { ms: 700 });
+    s.napped = 1; ctx.hotel.saveSoon();
+    try { if (ctx.perks && ctx.perks.give) ctx.perks.give("rested", { mins: STAY2.dayRested, from: "hotel" }); } catch (e) { console.warn("[hotel] nap", e); }
+    emit("hotel:nap", { mins: STAY2.dayRested });
+    rt.busy = false;
+    tone(520, 0.2, "sine", 0.04, 780);
+    rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble("Napped. Showered. The robe smelled like 1962.", rt.lulu.obj, 2.8); } });
 }
 
 /** 🌅 Her day starts here (wake.js): the lobby builds with her already in her room, in the morning — sunrise in the window,

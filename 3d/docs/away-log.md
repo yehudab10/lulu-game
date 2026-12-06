@@ -1,6 +1,27 @@
 # 2026-12-06: the hotel, a connected game, 18+ in the app
 
+- 2026-12-06 — ✈️ Jerusalem is built (Israel stage 2) but not open to players yet: Yaffo St with the light rail at street
+  level (five stops, ✋ RIDE names the next), Ben Yehuda as a walking street, Jerusalem stone, Hebrew + English signs,
+  the shuk (4 buys → boosts, the Friday crush, shutters on Shabbos by Israel's clock), Jaffa Gate, the walls, David St
+  and the Kotel plaza (a quiet place: no ✋, the music drops). No What's New note until stage 1's flight brings players
+  there; to look now: `?abroad=il&town=jerusalem` → ▶ PLAY. (ci/jerusalem; notes `3d/docs/next/ci-israel-2.md`)
+- **The Q runs both ways** (owner: "I got on the train from Ave J and got off from there"): there was one Q, one way, so its last station in town had no ride. Now a Q on each outer track (`towns/midwood.js`), the ✋ and the board name the next stop, a Q leaving town isn't offered; `useitplay` rides J → M → J and checks the door she comes out of.
+- **Roadmap 49–55** in AGENTS.md: Israel from JFK (brief: `3d/docs/next/ISRAEL.md`, Jerusalem started) and the owner's keep-for-later list (Coney Island, the racetrack, the supermarket, the DMV, volunteer shifts, the Catskills).
 - **18+ is ON in the iPhone app from app version 2.1.0** (owner: "flip on the 18+ stuff for iOS as well"): `ADULT_APP = true` in `core/ctx.js`, `package.json` version + `ota.minNative` → 2.1.0 in the same commit, so a 2.0.0 (13+) app keeps its last copy until it is updated. The owner's App Store Connect steps (Simulated Gambling: Frequent → 18+) are at the top of `store/OWNER_TODO.md`. Builders `ci/hotel2` + `ci/connected` add their lines under this heading.
+- 2026-12-06 — 🚌 **Mazel Trails** (owner: "a parody of a Monsey trails bus … where the player can actually ride the bus"):
+  a coach stop on Avenue P (Midwood) and on Route 9 (Lakewood), each with a shelter, a bench and a departures board on
+  the world clock. Board it (12, every 10th ride free), sit at the window, ride out of town, down the highway, through
+  the exit and the stop sign, and get off on foot at the other town's stop. A knish from the snack lady, 😴 a nap till
+  you're there. Shimon waives a regular's ride, Tuvia texts about the bus when your car's impounded, Ima texts after
+  the late coach. No service on Shabbos / Yom Tov. Friends see each other sitting in the coach. (ci/coach)
+- 2026-12-06 — ✈️ The TKA Hotel, round 2: curved stairs up to two balconies and a footbridge along the great window
+  (a tiny museum on one side), the long red tubes are real now — walk them end to end to the guest wing or the
+  terminal — and the windows (your room, the pool, the lobby) look out on a real airfield where real jets take off and
+  land; ✋ a window to watch one and fill your plane-spotter's card (a framed print + a badge). Why the planes didn't
+  work before: a room is drawn on its own, so the airport's planes were never there — the windows were paintings with a
+  little cut-out jet. A room is worth taking now: the desk says what you get, a cheap day room (a nap, your day goes on),
+  your stash and hide-out, the concierge (today's specials on your Map, a cab to your ping, a wake-up call), room
+  service from the shops, and the valet brings any car you own. (ci/hotel2)
 
 # While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
 

@@ -1379,6 +1379,7 @@ function autoFollow() {
 
 // ── pickups ─────────────────────────────────────────────────────────────
 function pickups() {
+    if (F.phase === "script" && F.script && F.script.noPickups) return;       // (features/coach: a passenger collects nothing on the way)
     const G = ctx.G;
     for (const ch of ctx.world.activeChunks()) {
         if (Math.abs(ch.s0 + 100 - F.s) > 220) continue;
@@ -2625,7 +2626,7 @@ ctx.foot = {
     /** The prop index of the pose she's in (d.f[3]) or -1. */
     get propCode() { const P = F && F.netPose; return P && ctx.time < P.until && P.prop >= 0 ? P.prop : -1; },
     /** How high her feet are (decimetres) — friends' walker rides up with her (a jump, a bench, a car roof). */
-    get heightCode() { return F && F.phase === "walk" ? Math.max(0, Math.min(40, Math.round((F.y || 0) * 10))) : 0; },
+    get heightCode() { const y = !F ? 0 : F.phase === "walk" ? F.y : F.phase === "script" && F.script ? F.script.footY : 0; return Math.max(0, Math.min(40, Math.round((y || 0) * 10))); },   // (a script's footY: features/coach's seat)
     /** Her look on foot: 0 · 1 the jumpsuit (a jailbreak) · 2 old-lady / 3 old-man disguise. */
     get lookCode() { return !F ? 0 : F.disguise === "prison" ? 1 : F.disguise === "oldLady" ? 2 : F.disguise === "oldMan" ? 3 : 0; },
     /** The car she left on the road while she walks: { x, z, h, key ("lulu" | a ride's model), paint, wrecked, drivable } | null

@@ -44,6 +44,8 @@ export function installWake({ stays, build, enter, dina }) {
             A.debug.buildNow();
             if (!build()) { WAKE.last = "no hotel"; return false; }
             s.woke = true; saveSoon();
+            // ⏰ the concierge's wake-up call (concierge.js): she wakes up Rested, with coffee (features/perks)
+            if (s.wake && ctx.perks && ctx.perks.give) { try { ctx.perks.give("rested", { mins: 120, from: "hotel" }); ctx.perks.give("coffee", { from: "hotel", quiet: true }); } catch (e) { console.warn("[hotel] wake call", e); } emit("hotel:wakeCall", {}); }
             WAKE.n++; WAKE.last = "ok";
             emit("world:homeStart", { mode: G.mode, first: false, friday: false, via: "hotel", at: "hotel" });
             return enter({ wake: true }) !== false;
