@@ -25,6 +25,7 @@ import { createHomes, sqlStore } from "./homes.mjs";   // 🏘️ the world-wide
 import { createAccounts, doSql } from "./accounts.mjs";
 import * as W from "./world.mjs";                      // 🌍 one shared world: the clock, reliable events, the free-plan budget (ci/oneserver, owner-approved 2026-11-27) // 🪪 accounts + usernames + friends (ci/accounts, owner-approved 2026-11-26)
 import { createShops } from "./shops.mjs";             // 🏪 player-owned shops (ci/playershops, owner-approved 2026-11-27 — golden rule 3, fifth exception)
+import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server — NOT deployed until the owner approves)
 import { createWear } from "./wear.mjs";               // 👜 limited luxury pieces: a world-wide stock counter (ci/clothes, owner-approved 2026-11-27)
 
 const MAX_MEMBERS = 24;
@@ -449,7 +450,7 @@ export class Board {
       const q = doSql(this.sql);
       this.acct = createAccounts(q, {
         homeSech: (pid) => { try { const r = q("SELECT sech FROM homes WHERE owner = ? LIMIT 1", pid)[0]; return r ? r.sech : null; } catch (e) { return null; } },
-        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); },
+        onDelete: (pid) => { this.wearReg().releaseAll(pid); this.shopsReg().releaseAll(pid); this.plaquesReg().releaseAll(pid); },
       });
     }
     return this.acct;
@@ -459,6 +460,12 @@ export class Board {
     if (!this.shops) this.shops = createShops(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
       madeOf: (pid) => this.accounts().madeOf(pid), on: () => !!W.WORLD.shops });
     return this.shops;
+  }
+
+  plaquesReg() {
+    if (!this.plaques) this.plaques = createPlaques(doSql(this.sql), { sechOf: (pid) => this.accounts().sechOf(pid), nameOf: (pid) => this.accounts().nameOf(pid),
+      on: () => !!W.WORLD.plaques });
+    return this.plaques;
   }
 
   wearReg() {
@@ -566,6 +573,12 @@ export class Board {
     if (path.startsWith("/shops/")) {
       const body = method === "GET" ? {} : await this.readBody(request, 8 * 1024);
       const r = await this.shopsReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
+      return corsJson(r.body, r.status);
+    }
+    // 🏷️ /plaques/* — names on buildings (plaques.mjs): one more table in this same global object
+    if (path.startsWith("/plaques/")) {
+      const body = method === "GET" ? {} : await this.readBody(request, 2 * 1024);
+      const r = await this.plaquesReg().handle(path, method, body, this.clientIp(request), Object.fromEntries(url.searchParams));
       return corsJson(r.body, r.status);
     }
     if (path.startsWith("/wear/")) {
@@ -711,7 +724,7 @@ export default {
       }
     }
 
-    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops") {
+    if (parts[0] === "board" || parts[0] === "homes" || parts[0] === "acct" || parts[0] === "wear" || parts[0] === "shops" || parts[0] === "plaques") {
       const id = env.BOARD.idFromName("global");
       const stub = env.BOARD.get(id);
       return stub.fetch(request);
