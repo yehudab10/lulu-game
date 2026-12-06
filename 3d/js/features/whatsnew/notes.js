@@ -15,6 +15,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-06 ──
+    { id: "power", date: "2026-12-06", kind: "small", emoji: "🎩", title: "Be somebody in town",
+        text: "Own more, and Midwood notices: the mayor's favours, your name on a plaque, a jet at JFK. Envelopes can make the paper." },
+    { id: "whatsnew-list", date: "2026-12-06", kind: "small", emoji: "✨", title: "The whole list of what's new",
+        text: "What's new lists everything from the last few weeks now. Scroll it any time in ⚙️ More. News also waits in your phone." },
     { id: "tamper", date: "2026-12-06", kind: "small", emoji: "🔌", title: "Mess with the block",
         text: "Flip a junction box and the whole block goes dark. Open a hydrant, jam the lights, set off a car alarm. Don't get seen!" },
     { id: "bank", date: "2026-12-06", kind: "big", emoji: "🏦", title: "A bank account, cards and loans", where: "lakewood:bank",

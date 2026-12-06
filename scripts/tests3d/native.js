@@ -304,7 +304,7 @@ module.exports = {
     await t.shot("app-title");
 
     // ── 3. updates from the server ────────────────────────────────────────
-    const OTA_DIRS = ["www-ota-next", "www-ota-bad", "www-ota-test"].map(d => path.join(ROOT, d));
+    const OTA_DIRS = ["www-ota-next", "www-ota-bad", "www-ota-test", "www-ota-launch"].map(d => path.join(ROOT, d));
     const err0 = t.errors.length;
     try {
       t.check("ota: on in the app, running the bundled copy", await g(`ctx.native.ota.active && ctx.native.ota.debug.current.id === "builtin"`));
@@ -327,6 +327,10 @@ module.exports = {
       put("future.json", Object.assign({}, next, { version: "test-future", minNative: "9.0.0" }));
       put("bad.json", manifestOf("www-ota-bad", origin));
       put("old.json", Object.assign({}, next, { version: "test-old", committed: "2000-01-01T00:00:00Z" }));
+      makeCopy("www-ota-launch", { "3d/index.html": h => h.replace("</head>", '<script>window.__otaMarker = "launch";</script></head>') });
+      put("launch.json", Object.assign(manifestOf("www-ota-launch", origin), { notes: [
+        { title: "🛝 A slide in the park", text: "Climb up and slide down.", id: "t-ota-slide", date: "2026-01-02", kind: "small", emoji: "🛝", t: "A slide in the park" },
+        { title: "no id (an old channel's note)", text: "ignored by the list" }] }));
       const open = (q, label) => t.page.goto(`${origin}/www/3d/?test&otaManifest=${q}`).then(() => t.until(`window.__lulu3d && __lulu3d.state === "title"`, label, 120000));
       const otaLog = () => t.L(`window.__otaLog || []`);
       const fake = () => t.L(`JSON.parse(localStorage.getItem("__fakeCapgo"))`);
@@ -405,6 +409,33 @@ module.exports = {
         t.check("ota: …and is never tried again", await g(`ctx.native.ota.check()`) === "known bad");
         t.check("ota: the save is still untouched", (await saveNow()) === saveBefore);
       }
+
+      // ✨ the list isn't one app-open behind (the owner, 2026-12-06): (a) the OLD copy's What's new learns the notes of the
+      // copy that is coming; (b) a copy that finished downloading earlier is switched in at the next launch, before the
+      // title — and stays ON the title (nobody pressed ▶ PLAY)
+      await open("/www-ota-test/launch.json", "ota: relaunch (a newer copy is on the channel)");
+      t.check("ota: a newer copy downloads behind the title", await g(`ctx.native.ota.check()`) === "downloaded" && await g(`ctx.native.ota.debug.state.pending && ctx.native.ota.debug.state.pending.version === "test-launch"`));
+      t.check("ota: …and this copy's ✨ What's new already lists what it brings (never the note without an id)",
+        await g(`ctx.whatsnew.debug.incoming.map(n => n.id).join() === "t-ota-slide" && ctx.whatsnew.debug.history().some(n => n.id === "t-ota-slide") && ctx.whatsnew.unseen().includes("t-ota-slide")`),
+        await g(`JSON.stringify(ctx.whatsnew.debug.incoming)`));
+      t.check("ota: …still the old copy (nothing switched under the title)", await t.L(`window.__otaMarker !== "launch"`));
+      await t.page.goto(`${origin}/www/3d/?test&otaManifest=/www-ota-test/launch.json`);
+      const launched = await t.until(`location.pathname.startsWith("/www-ota-launch/") && window.__otaMarker === "launch" && window.__lulu3d && __lulu3d.state === "title"`,
+        "ota: the next launch opens ON the copy that was ready (before the title)", 180000);
+      if (!launched) t.check("ota: (why the launch switch didn't happen)", false, await g(`ctx.native.ota.debug.state.log.slice(-6).join(" | ")`) + " · " + await t.L(`location.pathname`));
+      if (launched) {
+        await t.until(`(window.__otaLog || []).includes("ready") && !__lulu3d.ctx.native.ota.debug.state.trying`, "ota: …it says ready", 60000);
+        await t.frames(20);
+        t.check("ota: …and waits on the title (a launch switch never starts a run)", await g(`ctx.state === "title" && ctx.native.ota.debug.state.good === "test-launch"`), await g(`ctx.state`));
+        t.check("ota: …its own notes are code now (nothing left 'incoming')", await g(`ctx.native.ota.check()`) === "up to date" && await g(`ctx.whatsnew.debug.incoming.length === 0`));
+        t.check("ota: …the save is untouched", (await saveNow()) === saveBefore);
+      }
+      // …but never on a channel that paused meanwhile (the brakes hold at launch too)
+      await t.L(`(() => { const s = JSON.parse(localStorage.getItem("luluOtaV1")); s.pending = { id: "ghost", version: "test-ghost" }; localStorage.setItem("luluOtaV1", JSON.stringify(s)); })()`);
+      put("ghost.json", Object.assign({}, next, { version: "test-ghost", paused: true }));
+      await open("/www-ota-test/ghost.json", "ota: relaunch with a ready copy on a paused channel");
+      t.check("ota: a paused channel: the launch switches nothing", await t.L(`!(window.__otaLog || []).some(x => /^set:ghost/.test(x))`) && await t.L(`location.pathname.startsWith("/www-ota-launch/") || location.pathname.startsWith("/www-ota-next/")`), (await otaLog()).join(","));
+      await t.L(`(() => { const s = JSON.parse(localStorage.getItem("luluOtaV1")); s.pending = null; localStorage.setItem("luluOtaV1", JSON.stringify(s)); })()`);
 
       // the app never shows a silent screen: a copy whose game code doesn't load → after a while a plain panel
       // (what failed, which copy) with "Use the built-in copy" → back to the bundled game, that copy never retried

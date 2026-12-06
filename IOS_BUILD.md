@@ -24,7 +24,7 @@ compliance" · the store listing + review notes: `STORE_LISTING.md` · the owner
 |------|---------|
 | `package.json`            | Capacitor + plugins; `version` = the APP version Codemagic stamps in; `ota.minNative` = the lowest app version the web game on this commit can run in |
 | `capacitor.config.json`   | App id, name, AdMob config and the updater's config (fully self-hosted: every Capgo URL blank). `webDir` is `www/`. |
-| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch on Play, roll back + remember bad copies |
+| `3d/js/features/native/ota.js` | The in-app updater logic: read the stable manifest, decide, download in the background, switch on Play (or at the next launch, behind the loading screen, when a copy had finished downloading earlier and the channel still names it before the title is up — `launchSwitch()`), hand the coming copy's notes to ✨ What's new, roll back + remember bad copies |
 | `scripts/ota-channel.js` + `.github/workflows/app-updates.yml` | Publish the **stable** channel (`stable.json` on the bot-only `ota` branch) after main's Smoke test is green; the PAUSE / REVERT / PIN / RESUME brakes |
 | `scripts/ios-configure.sh` + `ios-config/` | Run by Codemagic after `cap sync`: app version, export compliance, SKAdNetwork ids, the app's privacy manifest, plugin + icon checks |
 | `scripts/copy-web.js`     | Stages the runtime web assets into `www/` for bundling **and fails if a file the 3D game references is missing** |
