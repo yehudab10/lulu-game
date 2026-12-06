@@ -280,15 +280,34 @@ module.exports = {
     await step("selfdrive", async () => {
       await W.pause(t, false); await playing(); await W.pause(t, true); await W.moved(t);
       t.check("back in the car", await g(`L3.state === "playing" && !ctx.foot.active`));
-      // ⚡ no nitro in an electric car: no bar, no button, the boost button does nothing
+      // ⚡ no nitro in an electric car: no bar — and the nitro control is the ⚡ AUTO button (the owner, 2026-12-06: self-driving
+      // "should be more accessible and maybe be in place of the boost button instead of digging around in settings menu")
       // (the watchdog off: the camera is still swinging back to the car she just got into — the drive below re-arms it)
       await W.pause(t, false);
       await t.frames(4);
-      const ev = await t.L(`(() => { const b = document.querySelector("#hud .boost"), tb = document.getElementById("tBoost"); return { cls: document.body.classList.contains("ev-car"), bar: b ? getComputedStyle(b).display : "none", btn: tb ? getComputedStyle(tb).display : "none", ev: __lulu3d.ctx.G.evCar }; })()`);
-      t.check("⚡ a Tushla has no nitro: the bar + the button are gone", ev.cls && ev.ev && ev.bar === "none" && ev.btn === "none", JSON.stringify(ev));
+      const evLook = () => t.L(`(() => { const b = document.querySelector("#hud .boost"), tb = document.getElementById("tBoost"), lab = document.querySelector("#hud .boost-label"); return { cls: document.body.classList.contains("ev-car"), auto: document.body.classList.contains("ev-auto"), on: document.body.classList.contains("ev-auto-on"),
+        bar: b ? getComputedStyle(b).display : "none", btn: tb ? getComputedStyle(tb).display : "none", txt: tb ? tb.textContent : "", lab: lab ? lab.textContent : "", ev: __lulu3d.ctx.G.evCar }; })()`);
+      let ev = await evLook();
+      t.check("⚡ a Tushla has no nitro: the bar is gone, and the button is ⚡ AUTO", ev.cls && ev.ev && ev.auto && !ev.on && ev.bar === "none" && ev.btn !== "none" && /AUTO/.test(ev.txt) && /^AUTO/.test(ev.lab), JSON.stringify(ev));
+      // no subscription → the button says how (one line), ❚❚ offers Subscribe with its price, nothing is charged by the press
+      const cA = await coins();
+      await g(`(window.__sub0 = ctx.dealers.debug.DS.sub, ctx.dealers.debug.DS.sub = null, true)`);
+      await t.hold(5, 1); await t.frames(6); await t.hold(5, 0); await t.frames(3);
+      t.check("AUTO without the subscription: the car doesn't drive, nothing is charged, ❚❚ offers ⚡ Subscribe (not Let the car drive)",
+        !await g(`ctx.dealers.schlep.on`) && await g(`ctx.dealers.schlep.debug.why`) === "sub" && cA === await coins()
+        && await t.L(`import("./js/core/ctx.js").then(m => { const p = m.menuItems("pause"); const s = p.find(i => i.id === "schlepSub"); return !!s && /100/.test(typeof s.label === "function" ? s.label() : s.label) && !p.some(i => i.id === "schlepOn"); })`));
+      await g(`(ctx.dealers.debug.DS.sub = window.__sub0, true)`);
+      // subscribed: one press → the car drives (and it is NOT nitro); the button reads MY TURN; a second press → hers again
       await g(`(ctx.G.boost = 1, true)`); await t.hold(5, 1); await t.frames(10);
-      t.check("…and the nitro button does nothing", !await g(`ctx.G.boosting`));
-      await t.hold(5, 0); await t.frames(2);
+      ev = await evLook();
+      t.check("AUTO with the subscription: one press and the car drives itself (no nitro lit)", !await g(`ctx.G.boosting`) && await g(`ctx.dealers.schlep.on && ctx.G.selfDriving === true`) && ev.on && /MY TURN/.test(ev.txt) && /AUTO ON/.test(ev.lab), JSON.stringify(ev));
+      t.check("…holding the button doesn't flip it back", await g(`ctx.dealers.schlep.on`));
+      await t.hold(5, 0); await t.frames(4);
+      t.check("…letting go keeps it driving", await g(`ctx.dealers.schlep.on`));
+      await t.hold(5, 1); await t.frames(4); await t.hold(5, 0); await t.frames(3);
+      ev = await evLook();
+      t.check("…a second press gives the wheel back; the button reads AUTO again", !await g(`ctx.dealers.schlep.on`) && await g(`ctx.dealers.schlep.debug.last`) === "you" && !await g(`ctx.G.selfDriving`) && !ev.on && /AUTO/.test(ev.txt), JSON.stringify(ev));
+      t.check("…❚❚ has no Subscribe row once she's subscribed", await t.L(`import("./js/core/ctx.js").then(m => !m.menuItems("pause").some(i => i.id === "schlepSub"))`));
       await g(`(ctx.dealers.schlep.setMode("meshuga"), true)`);
       t.check("🌶️ Meshuga drives OVER the limit (it can get tickets — that's the price)", await g(`ctx.dealers.schlep.targetSpeed() * 2.23694`) > 75, String(await g(`ctx.dealers.schlep.targetSpeed() * 2.23694`)));
       await g(`(ctx.dealers.schlep.setMode("normal"), true)`);

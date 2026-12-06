@@ -2,14 +2,15 @@
 //   THE SUBSCRIPTION: 100 coins per 30 REAL days (data.js SUB), bought at Tushla's tablet. It shows "renews in N days";
 //   cancel any time (it runs to the end of what she paid, then stops); at the end it renews ONCE if she isn't cancelled and
 //   has the coins — otherwise it lapses quietly. Never a debt, never below 0 (garage/buy.js buyExtra).
-//   THE DRIVING: in a Tushla car on the highway, ❚❚ › "⚡ Let the car drive" → it holds a lane of OUR side at the mode's
+//   THE DRIVING: in a Tushla car on the highway, the ⚡ AUTO button (where NITRO sits — an electric car has none; RB /
+//   R1 / Shift; ❚❚ › "⚡ Let the car drive" still works) → it holds a lane of OUR side at the mode's
 //   speed, never over the limit (law/data.js SPEED_LIMIT; a camera / a trooper never sees a speeder), keeps its gap,
-//   overtakes (Normal / Meshuga) when the next lane is clear. Steering, braking, nitro or the handbrake take over at once.
+//   overtakes (Normal / Meshuga) when the next lane is clear. Steering, braking, the handbrake or AUTO again take over at once.
 //   It HANDS BACK with a chime: a chase, a work zone ahead, a job (💼 hustle), a town, getting out, a crash. It earns no
 //   close-call / style bonus (ctx.G.selfDriving — core/driving.js + moves/common.js) and pays nothing. Quirks now and then.
 //   WITH A 📍 PING (route.js): it takes the place's exit, follows the town's streets (stop signs, the limits, school zones,
 //   whatever's in the way) and pulls up by the door. In town without a ping it hands back (it only drives where it's sent).
-import { ctx, on, emit, hook, MPH, wrapAngle, addMenuItem } from "../../core/ctx.js";
+import { ctx, on, emit, hook, css, MPH, wrapAngle, addMenuItem } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { resume } from "../../core/screens.js";
 import { autoDrive } from "../../core/driving.js";
@@ -104,7 +105,7 @@ export function engage() {
     const b = blocker();
     SD.why = b;
     if (b) {
-        H.toast(b === "sub" ? "⚡ Full Schlep Driving needs a subscription (Tushla's tablet)" : b === "car" ? "⚡ Only a Tushla can drive itself" : BACK[b] || "⚡ Not now", "", { key: "schlep" });
+        H.toast(b === "sub" ? `⚡ Self-driving is Full Schlep Driving: ${SUB.price} 💰 for ${SUB.days} days. ❚❚ › Subscribe.` : b === "car" ? "⚡ Only a Tushla can drive itself" : BACK[b] || "⚡ Not now", "", { key: "schlep" });
         return false;
     }
     const d = ctx.car.d;
@@ -214,7 +215,7 @@ on("pins:clear", e => { if (SD.route && !(e && e.why === "arrived")) SD.route = 
 
 hook("controls", (ctl, dt) => {
     if (!SD.on) return;
-    if (Math.abs(input.steer) > 0.35 || input.brake > 0.35 || input.boost || input.handbrake) { handBack("you"); return; }
+    if (Math.abs(input.steer) > 0.35 || input.brake > 0.35 || input.handbrake) { handBack("you"); return; }      // (the ⚡ AUTO button is its own switch: autoButton below)
     const b = blocker();
     if (b) { handBack(b); return; }
     const nav = navTick(dt);
@@ -262,7 +263,58 @@ on("crash", () => { if (SD.on) handBack("crash"); });
 on("state", ({ to }) => { if (SD.on && to !== "playing") handBack("state"); });
 on("run:start", () => { if (SD.on) handBack("state"); });
 
-// ── ❚❚ the pause menu: on / off, the mode ──
+// ── ⚡ THE AUTO BUTTON (the owner, 2026-12-06: "full self driving on tushla cars should be more accessible and maybe be in
+//    place of the boost button instead of digging around in settings menu"). An electric car has no nitro, so in a
+//    Tushla the nitro control IS the self-driving switch: the touch button (⚡ AUTO, where 🔥 NITRO sits), RB / R1,
+//    Shift. One press → the car drives; again (or steer / brake) → hers. No subscription → one line saying how
+//    (❚❚ › Subscribe, below — no trip back to the showroom). The speedo's NITRO label reads AUTO + the button's glyph.
+const AUTO = { prev: false, face: "", btn0: null, hinted: false, tap: false, until: 0 };
+on("boot", () => {
+    const tb = document.getElementById("tBoost");
+    if (tb) for (const ev of ["touchstart", "pointerdown"]) tb.addEventListener(ev, () => { if (AUTO.face) AUTO.tap = true; }, { passive: true });
+});
+css("dealers-auto", `
+body.ev-auto #tBoost { display: flex !important; }
+body.ev-auto.ev-auto-on #tBoost { background: #2E7D32; color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 18px rgba(102, 187, 106, .9); }
+body.ev-auto:not(.touch):not(.hud-clean) #hud .boost-label { display: block !important; }
+body.ev-auto.ev-auto-on #hud .boost-label { opacity: 1; color: #2E7D32; }
+`);
+function paintAuto(face) {
+    const B = document.body, tb = document.getElementById("tBoost"), lab = document.querySelector("#hud .boost-label");
+    B.classList.toggle("ev-auto", !!face); B.classList.toggle("ev-auto-on", face === "on");
+    if (tb) {
+        if (AUTO.btn0 == null) AUTO.btn0 = tb.innerHTML;
+        tb.innerHTML = !face ? AUTO.btn0 : face === "on" ? "🫱<small>MY TURN</small>" : "⚡<small>AUTO</small>";
+        tb.setAttribute("aria-label", !face ? "Nitro" : face === "on" ? "Take the wheel back" : "Let the car drive");
+    }
+    if (lab && lab.firstChild && lab.firstChild.nodeType === 3) lab.firstChild.nodeValue = !face ? "NITRO " : face === "on" ? "AUTO ON " : "AUTO ";
+}
+hook("hud", () => {
+    const can = evCar() && ctx.state === "playing" && !(ctx.foot && ctx.foot.active) && !(ctx.G && ctx.G.mode === "dina");
+    const face = !can ? "" : SD.on ? "on" : "off";
+    if (face !== AUTO.face) { AUTO.face = face; paintAuto(face); }
+    // a press = the control going down (RB / Shift / the button held) OR a finger landing on the button (a quick tap can
+    // be shorter than a frame on a slow phone); one press flips once (a held button, or both signals, never flip it back)
+    const down = !!input.boost, t = performance.now();
+    const press = (AUTO.tap || (down && !AUTO.prev)) && t >= AUTO.until;
+    AUTO.tap = false; AUTO.prev = down;
+    if (can && press) { AUTO.until = t + 350; if (SD.on) handBack("you"); else engage(); }
+    // (once, the first time she drives a Tushla with the subscription: what that button is now)
+    if (face === "off" && !AUTO.hinted && !DS.autoHint && subActive() && ctx.car && Math.abs(ctx.car.v || 0) > 6) {
+        AUTO.hinted = true; DS.autoHint = 1; saveSoon();
+        H.toast("⚡ No nitro in a Tushla. That button is AUTO now: press it and the car drives.", "", { key: "schlepHint" });
+    }
+});
+on("state", () => { if (AUTO.face && ctx.state !== "playing") { AUTO.face = ""; paintAuto(""); } });
+
+// ── ❚❚ the pause menu: on / off, the mode — and Subscribe, right from the car ──
+addMenuItem("pause", { id: "schlepSub", order: 84, cls: "alt",
+    label: () => `⚡ Subscribe: the car drives itself · ${SUB.price} 💰 / ${SUB.days} days`,
+    visible: () => ctx.state === "playing" && !subActive() && evCar() && !(ctx.foot && ctx.foot.active) && !(ctx.G && ctx.G.mode === "dina"),
+    action: () => {
+        const r = subscribe(); resume();
+        H.toast(r.ok ? "⚡ Full Schlep Driving is on. Press AUTO and the car drives." : `⚡ ${SUB.price} 💰 for ${SUB.days} days. Not enough coins yet.`, r.ok ? "gold" : "", { key: "schlep" });
+    } });
 addMenuItem("pause", { id: "schlepOn", order: 84, cls: "alt",
     label: () => (SD.on ? "⚡ Take the wheel back" : `⚡ Let the car drive (${SUB.modes[mode()].name})`),
     visible: () => ctx.state === "playing" && subActive() && evCar() && (!(ctx.town && ctx.town.active) || SD.on || pingHere()) && !(ctx.foot && ctx.foot.active),
