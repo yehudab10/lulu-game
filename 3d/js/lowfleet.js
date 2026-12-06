@@ -18,7 +18,7 @@ const lowTier = () => !!(ctx.gfx && ctx.gfx.tier === "low");
 
 function meshes() {
     if (L.cars) return;
-    L.cars = nearCarsMesh(CAP);
+    L.cars = nearCarsMesh(CAP, false, { solid: true });    // (moving: never see-through — carshape.js › nearMaterial)
     L.trucks = truckMesh(TCAP);
     for (const m of [L.cars, L.trucks]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.name = "lowFleet"; ctx.scene.add(m); }
 }

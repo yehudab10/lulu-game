@@ -397,8 +397,14 @@ const T_SEAM = Array(4).fill(new THREE.Vector4(TRUCK.FZ - TRUCK.R - 0.115, TRUCK
 const T_SILL = Array(4).fill(new THREE.Vector4(TRUCK.sill, 0, 0, 0)), T_WHEEL = Array(4).fill(new THREE.Vector4(TRUCK.R, TRUCK.FZ, TRUCK.RZ, 0));
 const NEAR_MAT = {};
 export const CAR_TUBE = [2.2, 0.75];      // (the see-through tube's radius for kerb cars: at the lens, by her)
-export function nearMaterial(truck = false) {
-    if (NEAR_MAT[+truck]) return NEAR_MAT[+truck];
+// (solid: the same look WITHOUT the see-through cut — for MOVING cars drawn in this build: LOW's town minivans
+//  (town/cars.js › townLowCars) and LOW's highway fleet (lowfleet.js). A kerb car standing between the lens and her may
+//  thin out; a car DRIVING through that line is the one thing she has to see — cut away, it was an invisible van crossing
+//  between the camera and her on the sidewalk, or tailgating her car — ci/fixes6, the owner: "some driving npc cars can
+//  be invisible … mainly in the city")
+export function nearMaterial(truck = false, solid = false) {
+    const key = (+truck) + (solid ? 2 : 0);
+    if (NEAR_MAT[key]) return NEAR_MAT[key];
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
     m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, CAR_U, truck ? { uSeam: { value: T_SEAM }, uSill: { value: T_SILL }, uWheel: { value: T_WHEEL }, uBox: { value: new THREE.Vector4(1, TRUCK.zP2 - 0.02, 2.45, 0) } }
@@ -478,7 +484,8 @@ if ( kMetal ) {
     //  on foot at the kerb the camera behind her used to have half the screen one car's flank)
     // ci/worldlook2 step 3: a kerb car's tube is WIDER at the lens (2.2 m, narrowing to 0.75 m by her) — walking the
     // sidewalk, a kerb car beside the camera filled a corner of the screen without being on the line itself
-    NEAR_MAT[+truck] = seeThrough(m, { all: true });
+    if (solid) { m.userData.movingCars = true; return (NEAR_MAT[key] = m); }
+    NEAR_MAT[key] = seeThrough(m, { all: true });
     const see = m.onBeforeCompile, seeKey = m.customProgramCacheKey;
     if (typeof location !== "undefined" && new URLSearchParams(location.search).get("cartube") === "0") return m;     // (the plain tube: before / after pictures)
     m.onBeforeCompile = function (sh, r) {
@@ -511,14 +518,14 @@ export function nearCarObject(shape, paint, hero = false) {
     return root;
 }
 /** A street's near mesh: cap instances, each with its paint + shape (the geometry wrapper shares the vertex buffers). */
-export function nearCarsMesh(cap, hero = false) {
+export function nearCarsMesh(cap, hero = false, { solid = false } = {}) {
     const g = nearGeometry(hero), own = new THREE.BufferGeometry();
     for (const [k, a] of Object.entries(g.attributes)) own.setAttribute(k, a);
     const sh = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     sh.setUsage(THREE.DynamicDrawUsage);
     own.setAttribute("ishape", sh);
     own.boundingBox = g.boundingBox; own.boundingSphere = g.boundingSphere;
-    const mesh = new THREE.InstancedMesh(own, nearMaterial(), cap);
+    const mesh = new THREE.InstancedMesh(own, nearMaterial(false, solid), cap);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -531,7 +538,7 @@ export function truckMesh(cap) {
     for (const [k, a] of Object.entries(g.attributes)) own.setAttribute(k, a);
     own.setAttribute("ishape", new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3));
     own.boundingBox = g.boundingBox; own.boundingSphere = g.boundingSphere;
-    const mesh = new THREE.InstancedMesh(own, nearMaterial(true), cap);
+    const mesh = new THREE.InstancedMesh(own, nearMaterial(true, true), cap);      // (moving trucks: never cut — nearMaterial)
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
