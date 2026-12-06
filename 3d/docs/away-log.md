@@ -53,6 +53,8 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
 
 ## 2026-12-06 — a world that's connected
 
+- 2026-12-06 — 🎩 Wealth becomes power, landings 1 + 2 (behind its switch, OFF): one standing from what she owns and spends (Nobody → A Gantzer Macher, one 📱 row), the Mayor's office takes her calls (a favour a week: a permit, a lost camera ticket, a ribbon she cuts), the precinct captain lets a small thing go, hellos on the street; her NAME ON A PLACE — a bronze plaque by the door of a bench, the bowling league, a shul's kiddush room / simcha hall, the yeshiva's dorm or a hospital wing, the username filter, a dinner with a speech that runs long, spelt wrong the first day. The server-wide registry is on `ci/power-server`, NOT deployed (the owner decides). Notes `3d/docs/next/ci-power.md`.
+
 - 2026-12-06 — 🔌 Tampering, the look pass + landing 2 (switch still OFF): the blackout ripples out from the box and flickers back, porches / shops / whole facades go dark with a candle or two, a shopkeeper looks up by day, the stuck signal is a 4-way head all red with honks; decoys: kick a parked car's bumper (everyone looks there; twice on a street and nobody does), 📱 a noise complaint (the patrol leaves; the 3rd call brings a cop to her). (ci/tamper)
 - 2026-12-06 — 🔌 Tampering, landing 1 (behind its switch, OFF): hold ✋ at a junction box (the block goes dark), a hydrant (a flood; ice in winter), a signal cabinet (all red, a jam) or a speed camera with the spray bottle (blind); comic when it goes wrong, a charge if seen, a City Hall repair bill if identified, a crew fixes it, 3 a real day, nothing pays; shared with friends via room notes. `?tamper=1` to try. (ci/tamper)
 
