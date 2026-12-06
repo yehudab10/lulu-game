@@ -11,5 +11,15 @@
 8. Zoom: the Fixer, a 📞 contact (buy a pack, carried); possession at any stop (search), an arrest at JFK security (`airport:scanned`).
 9. Landing 4: ceilings (blackout / heart races / sleeps through / the ER), the habit meter (3 stages), the way back (days off, Ima, a check-up, the help line, the meeting at City Hall's Room 4B), DUI escalation (suspension), too-much-of-a-good-thing for coffee + food.
 
-## Left
-- everything (just started)
+## Done (2026-12-06)
+All four landings are built, still OFF (`SWITCH.on = false`). Tests: `buzz` (landings 1–3), `buzzhabit` (landing 4 + `?adult=0`), `buzzrules` (pure).
+
+## Left / not done
+- "Shidduch dates go better" with Charm: no player date mechanic exists (the hotel's dates are people-watching) — Charm works at tills + doors.
+- Shvitz is only on the makolet's shelf (gas stations have no shop shelf); the brownie only at Shmerel's van (no house party yet).
+- Timing: the hotwire + darts read `ctx.buzz.timing()`; the safe dial / lockpick don't yet.
+- DUI stops are highway-only (`law.stop` refuses in towns); the blackout doesn't move a game clock (the run just ends at home).
+- The ER's own doctor doesn't say the line — it comes as a text from "the ER" after.
+- The City Hall meeting is a choice off the notice board (scene of lines), not a separate room.
+- `roadevents/zones.js` › `courage()` is an older, unused buff API (no callers) — untouched.
+- The owner's App Store age-rating answer (`store/OWNER_TODO.md`) is his before the switch goes on.

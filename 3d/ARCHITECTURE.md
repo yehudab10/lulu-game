@@ -4391,3 +4391,40 @@ or shul" — "server wide … just use the current names filter for that". Behin
   `ctx.abroad.landed({ dir, biz, slept })` from behind `abroad/kit.js` › `transit` — what the TKA cabin does on landing.
   🚘 📞 Your driver — 900 a real week up front; on foot in a town with a 📍 ping there (`ctx.pins.target` kind "at") → a
   drawn Town Car card (a `foot.script` moves her to the door). features/airport is not touched.
+
+## Substances with a purpose (`features/buzz/`, roadmap 60, `ci/buzz`)
+
+The owner (2026-12-06): "alcohol and maybe some parody drugs should be a thing … These substances should have a reason
+to be used", then "What about addiction and stuff? Or overdoing something?". Behind THE 18+ SWITCH `ctx.adult` AND
+`data.js` › `SWITCH` (OFF; `?buzz=1`; tests `&enable=…buzz`); `live()` = both + not Dina's mode. Made-up, cartoon
+substances; nothing holy touched; no selling; no coins out (every one is a SINK).
+
+- **Files**: `data.js` (every number + line), `rules.js` (PURE: tolerance, drinks in a row, the habit meter by real
+  day, prices, DUI escalation — test `buzzrules`), `index.js` (the engine: `take(id)`, the boosts, the effects, the
+  slow `tick`), `places.js` (where she gets it), `law.js` (DUI stops, possession, JFK), `habit.js` (landing 4).
+  Module order: `index.js` imports the parts at its top; their top level only defines + registers listeners, and
+  anything that needs an index binding at load (`TAKE`, `TICK`) is handed over on `boot`.
+- **The effects are perks BOOSTS** registered into `ctx.perks.BOOSTS` on boot (tipsy, nerve, drunk, hangover, shvitz,
+  crash, mellow, hungry, sleepy, zoom, dud, jitters, coma, craving) — the ✨ Boosts row and the coins pill's strip are
+  the "what's in her system" display; gives are `quiet` (no toasts). Aftermaths (`S.after`) start the moment their
+  cause ends (drunk → hangover, shvitz → crash, mellow → sleepy). Foot speed through `ctx.foot.bounds.slow/fast`.
+- **Hooks into others (a few lines each)**: foot's `footHit` veto (Nerve: a knock → a shove, no heart) + the hotwire
+  needle × `ctx.buzz.timing()`; perks/bar.js darts × `timing().speed`; homes/safes-talk.js odds + `ctx.buzz.talk()`;
+  shops/kit.js `EXTRA` (Shvitz on the makolet's shelf, the brownie at Shmerel's van); interiors/bar.js (the old
+  liquid courage is 💪 Nerve on foot; with buzz on the spot is `ctx.buzz.bar(rt)`); the hotel lobby's Sid ✋ is
+  wrapped on `interior:enter` (nothing of the hotel edited); JFK through `airport:scanned`; the Fixer is a
+  `ctx.community.addContact`; law: `law.stop(opts)` (index.js: pull her over with `{ reason, charges, beat, impound }`),
+  bust.js plays `data.beat` lines, law/data.js has DRIVING UNDER THE INFLUENCE (weight 2, lines, defence), court.js
+  asks `ctx.buzz.courtOrder(charges)` (a 3rd DUI: a jail verdict becomes the fine + the meetings).
+- **At the wheel**: `impaired()` (tipsy .18 · mellow .22 · zoom .14 · drunk .42) drives a `controls` hook (prio −20)
+  that adds a slow drift + a wobble to the steer (drunk: late hands); ⚡ AUTO (`ctx.G.selfDriving` / the schlep) skips
+  it and is never a DUI. `law.js` rolls a DUI stop every 40–75 s (55 %) on the highway outside a chase / activity /
+  town / abroad; any stop while impaired adds the DUI; carrying Zoom at a stop → searched (60 %, a DUI stop always).
+- **Landing 4 (`habit.js`)**: `TAKE.before` returns "stop" past a CEILING (the dose is recorded, nothing given) and
+  queues `HB.pend`, run by the tick once she's out of any room (`onegame.home` with a line, or `ctx.er.admit("buzz")`
+  + a text afterwards). The habit record per substance (`S.rec[id]`: H, last, dec, days, peak, helped) moves only on
+  the first dose of a REAL day (`rules.dose`), winds down by `settle` on days off, and `help(kind)` takes it down once
+  a real day per kind (the meeting once a week). `WO[id]` (stage 2+, none in her) feeds foot speed / timing / talk.
+  `S.played` marks played days (clean days + the licence's countdown count those). DUI convictions are recorded on
+  `law:verdict` (`S.dui`); `S.licence = { left, last }`; a suspended-licence stop uses `law.stop({ impound: true })`
+  (`run.ride = "impounded"`: she walks out, the car behind the impound fence).
