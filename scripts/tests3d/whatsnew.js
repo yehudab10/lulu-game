@@ -231,5 +231,16 @@ module.exports = {
       }
       await G(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
     }
+
+    // ── 8. a `web: true` note (a thing the iPhone app doesn't have yet) is never listed inside the app ──
+    const webIds = NOTES.filter(n => n.web).map(n => n.id);
+    if (webIds.length) {
+      const seenBy = () => G(`ctx.whatsnew.debug.visibleNotes().map(n => n.id)`);       // (18+ is on here, on the web and in the app)
+      const onWeb = await seenBy();
+      await L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`);
+      const inApp = await seenBy();
+      await L(`(delete window.Capacitor, true)`);
+      t.check(`web-only notes (${webIds.join(", ")}): listed on the web, not inside the app`, webIds.every(id => onWeb.includes(id)) && webIds.every(id => !inApp.includes(id)) && inApp.length === onWeb.length - webIds.length, JSON.stringify({ web: onWeb.length, app: inApp.length }));
+    }
   },
 };

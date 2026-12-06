@@ -90,7 +90,7 @@ function manifestFor(sha, hold, by) {
             // OLD copy can list what the new one brings before it is switched in (the owner, 2026-12-06).
             notes: list.files["3d/js/features/whatsnew/notes.js"] ? JSON.parse(execFileSync(process.execPath, [
                 "--input-type=module", "-e",
-                "import fs from 'node:fs'; const {NOTES} = await import('data:text/javascript;base64,' + fs.readFileSync('www/3d/js/features/whatsnew/notes.js').toString('base64')); console.log(JSON.stringify(NOTES.filter(n => ['big','small'].includes(n.kind)).slice(0,40).map(n=>({title:n.emoji+' '+n.title,text:n.text,id:n.id,date:n.date,kind:n.kind,emoji:n.emoji,t:n.title,adult:n.adult?1:undefined,where:n.where}))));"
+                "import fs from 'node:fs'; const {NOTES} = await import('data:text/javascript;base64,' + fs.readFileSync('www/3d/js/features/whatsnew/notes.js').toString('base64')); console.log(JSON.stringify(NOTES.filter(n => ['big','small'].includes(n.kind) && !n.web).slice(0,40).map(n=>({title:n.emoji+' '+n.title,text:n.text,id:n.id,date:n.date,kind:n.kind,emoji:n.emoji,t:n.title,adult:n.adult?1:undefined,where:n.where}))));"
             ], { cwd: dir, encoding: "utf8" })) : [],
             files: list.files,
         };
