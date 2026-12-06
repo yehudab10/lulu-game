@@ -100,6 +100,12 @@ app"), a copy that doesn't start is rolled back automatically, and if a bad chan
 
 ---
 
+## Age rating: alcohol + parody drugs (asked for 2026-12-06)
+- The game is getting drinks and made-up parody drugs (roadmap 60), behind the same 18+ switch as the casino, and
+  they reach the app over the air. In **App Store Connect → App Information → Age Rating → Edit**, set
+  **"Alcohol, Tobacco, or Drug Use or References"** to **Frequent/Intense** (the app is already 17+/18+ for the
+  casino, so the rating itself should not move; this keeps the listing honest). Only you can do this.
+
 ## Good to know
 - **Cost:** the update channel costs nothing (GitHub's free Actions + file hosting for a public repo; no other
   accounts). Codemagic builds now only run for native changes, which saves build minutes.
