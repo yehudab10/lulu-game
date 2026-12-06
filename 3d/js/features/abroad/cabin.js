@@ -143,7 +143,7 @@ function build(rt) {
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 6 : 10 });
     let n = 0;
     for (const s of d.seats) {
-        if (s === mine || (s.r === mine.r && s.z < 0) || (s.r === mine.r + 1 && s.z === -0.45)) continue;   // (her row + the aisle seat behind: the camera looks at her across them)
+        if (s === mine || (s.r === mine.r && s.z < 0) || (s.r === mine.r + 1 && s.z > -1.2 && s.z < 0)) continue;   // (her row + the two seats behind her neighbours: the camera looks at her across them)
         const busy = s.biz ? s.r === 2 : (n++ % 7) !== 3;
         if (!busy) continue;
         C.add({ look: (s.r + Math.round(s.z * 10)) % 5 === 0 ? "kid" : (s.r + n) % 2 ? "woman" : "man", x: s.x, z: s.z, y: 0.02, ry: -Math.PI / 2, pose: { sit: true }, seed: (s.r * 0.37 + s.z * 0.11 + 1) % 1, collide: false });
