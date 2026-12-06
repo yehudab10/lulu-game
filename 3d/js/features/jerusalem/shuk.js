@@ -17,7 +17,7 @@ import { GOODS, STOCK, KIT } from "../shops/data.js";
 import { FROM } from "../perks/data.js";
 import * as kit from "../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
-import { Parts, mats, person } from "./geo.js";
+import { Parts, mats } from "./geo.js";
 import { solid } from "./index.js";
 import { shukState } from "./clock.js";
 
@@ -119,8 +119,7 @@ export function buildShuk(group) {
                     fruit.push([hx + Math.cos(a) * r, 0.98 + ring * 0.12, hz + Math.sin(a) * r * 0.8, c, (k * 37 + n) % 7]);
                 }
             }
-            // the vendor behind the counter (a merged figure; the four who sell are real people, shuk.js › vendors)
-            if (!SHUK.vendors.some(v => v.s === s && Math.abs(v.x - x) < 2)) person(goods, x + 0.4, zf + s * 1.6, s > 0 ? Math.PI : 0, { seed: n * 5 + 2, top: n % 4 ? undefined : "#FFFFFF", hat: n % 5 === 0 ? "#111111" : null });
+            // (the vendors behind the counters + the shoppers are the crowd's own people — people.js, ci/jlm3)
             goods.box(0.7, 0.35, 0.5, x - 0.8, 1.77, zb - s * 0.5, cols[(n + 1) % 3]);
             goods.box(0.7, 0.35, 0.5, x + 0.6, 1.77, zb - s * 0.5, cols[(n + 2) % 3]);
             // the shutter: a ribbed metal sheet over the stall front
@@ -145,28 +144,11 @@ export function buildShuk(group) {
         frame.box(0.9, 0.015, 0.015, x + 0.45, y - 0.02, L.z + zs, "#212121");
         goods.sphere(0.06, x, y - 0.08, L.z + zs, "#FFE7A3", { seg: 5, look: "glow" });
     }
-    // people shopping in the lane while it's open (the Friday crush adds the rest)
-    let p2 = 0;
-    for (let x = L.x0 + 4; x < L.x1 - 3; x += 3.1) {
-        const z = L.z + ((p2 * 7) % 5 - 2) * 0.55, face = p2 % 3 === 0 ? Math.PI / 2 : p2 % 3 === 1 ? -Math.PI / 2 : (p2 % 2 ? 0 : Math.PI);
-        if (p2++ % 4 !== 3) person(goods, x + ((p2 * 13) % 7) * 0.12, z, face, { seed: 300 + p2 * 3, skirt: p2 % 2 === 0 });
-    }
     // the entrance arch at Yaffo
     const ex = L.x1 + 0.6;
     for (const s of [-1, 1]) frame.box(0.6, 6.8, 0.6, ex, 3.4, L.z + s * (half - 0.2), "#C9B48D");
     frame.box(0.7, 1.4, half * 2 + 0.4, ex, 7.3, L.z, "#C9B48D");
 
-    // the Friday crush: a crowd of simple shoppers in the lane (merged; shown only Friday morning)
-    const COAT = ["#263238", "#5D4037", "#1A237E", "#4E342E", "#37474F", "#6A1B9A", "#00695C", "#212121"];
-    let q = 0;
-    for (let x = L.x0 + 3; x < L.x1 - 2; x += 2.3) for (const s of [-1, 1]) {
-        if ((q++ % 3) === 1) continue;
-        const z = L.z + s * (L.front - 1.3 - ((q * 7) % 5) * 0.12), c = COAT[q % COAT.length];
-        crowd.cyl(0.24, 0.3, 1.2, x + ((q * 13) % 7) * 0.1, 0.62, z, c, 6);
-        crowd.sphere(0.17, x + ((q * 13) % 7) * 0.1, 1.42, z, q % 4 ? "#E0B48C" : "#8D5524", { seg: 6 });
-        if (q % 2) crowd.box(0.28, 0.3, 0.14, x + 0.3, 0.75, z + 0.1, q % 4 ? "#FFFFFF" : "#2E7D32");
-        if (q % 5 === 0) crowd.cyl(0.21, 0.21, 0.14, x, 1.62, z, "#111111", 8);      // (a black hat)
-    }
     const g = { frame: frame.build(group, M), goods: goods.build(group, M), shut: shut.build(group, M), crowd: crowd.build(group, M) };
     if (fruit.length) {
         const geo = new THREE.SphereGeometry(0.12, 6, 4); geo.scale(1, 0.8, 1);

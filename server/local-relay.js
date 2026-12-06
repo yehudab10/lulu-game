@@ -388,6 +388,34 @@ function handleShops(req, res, pathname) {
   req.on("data", (c) => { raw += c; if (raw.length > 8 * 1024) req.destroy(); });
   req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
 }
+// --- 🏷️ names on buildings (plaques.mjs — the SAME code the worker runs, on node:sqlite; ci/power-server) --------------
+// Dev / test only: POST /plaques/_clock {offset} moves the same clock (the hold running out); PLAQUES_OFF=1 starts with the
+// kill switch off; PLAQUES_CFG='{"textGapMs":0}' changes the knobs. The production worker has none of these.
+let plaquesP = null;
+function plaquesReg() {
+  if (!plaquesP) plaquesP = acctReg().then((A) => Promise.all([import("./plaques.mjs"), import("./accounts.mjs"), import("./world.mjs")]).then(async ([m, a, w]) => {
+    const q = await a.nodeSql(":memory:");
+    if (!q || !A) return null;
+    return m.createPlaques(q, { clock: () => Date.now() + homesClock.offset, sechOf: (pid) => A.sechOf(pid), nameOf: (pid) => A.nameOf(pid),
+      on: () => process.env.PLAQUES_OFF !== "1" && !!w.WORLD.plaques,
+      config: Object.assign(process.env.ACCT_FAST === "1" ? { writeGapMs: 30, ipGapMs: 0 } : {}, (() => { try { return JSON.parse(process.env.PLAQUES_CFG || "{}"); } catch (e) { return {}; } })()) });
+  }));
+  return plaquesP;
+}
+function handlePlaques(req, res, pathname) {
+  if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
+  const done = (st, obj) => sendBoard(res, st, obj);
+  const qs = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const run = (body) => {
+    if (pathname === "/plaques/_clock" && req.method === "POST") { homesClock.offset = Number(body && body.offset) || 0; done(200, { ok: true, offset: homesClock.offset }); return; }
+    plaquesReg().then((P) => (P ? P.handle(pathname, req.method, body, boardClientIp(req), qs) : { status: 404, body: { error: "no plaques here" } }))
+      .then((r) => done(r.status, r.body)).catch((e) => done(500, { error: String(e && e.message) }));
+  };
+  if (req.method === "GET") { run({}); return; }
+  let raw = "";
+  req.on("data", (c) => { raw += c; if (raw.length > 2 * 1024) req.destroy(); });
+  req.on("end", () => { let body = null; try { body = JSON.parse(raw); } catch (_) { body = null; } run(body && typeof body === "object" ? body : null); });
+}
 function handleAcct(req, res, pathname) {
   if (req.method === "OPTIONS") { res.writeHead(204, CORS_HEADERS); res.end(); return; }
   const done = (st, obj) => sendBoard(res, st, obj);
@@ -436,6 +464,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith("/world/")) { handleWorld(req, res, pathname); return; }
   if (pathname.startsWith("/wear/")) { handleWear(req, res, pathname); return; }
   if (pathname.startsWith("/shops/")) { handleShops(req, res, pathname); return; }
+  if (pathname.startsWith("/plaques/")) { handlePlaques(req, res, pathname); return; }
   res.writeHead(426);
   res.end("expected websocket upgrade");
 });

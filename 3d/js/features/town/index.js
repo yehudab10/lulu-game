@@ -512,7 +512,10 @@ function enterTown(e = null, opts = {}) {
     if (ctx.cam && !(en && opts.drove)) ctx.cam.snap();
     // (quiet: she's simply there — the home start, a warp — no welcome sign, no lines, no visit counted)
     if (!opts.quiet) {
-        H.banner(`<b>${def.emoji} ${def.lines.SIGNS.welcome[0]}</b><small>${def.lines.SIGNS.welcome.slice(1).join(" · ")}</small>`, 2800, { key: "town", prio: 2, sign: true });
+        // (🎩 roadmap 58: the day she cut a ribbon here, the sign's small line says so — features/power › welcome)
+        let wl = def.lines.SIGNS.welcome.slice(1).join(" · ");
+        try { const pw = ctx.power && ctx.power.welcome ? ctx.power.welcome(def.id) : ""; if (pw) wl = pw; } catch (e) { /* */ }
+        H.banner(`<b>${def.emoji} ${def.lines.SIGNS.welcome[0]}</b><small>${wl}</small>`, 2800, { key: "town", prio: 2, sign: true });
         later(1.4, () => luluSay("enter", true));
         later(5, () => gossip("enter"));
         if (!S.bubbe.has(def.id) && def.lines.BUBBE) { S.bubbe.add(def.id); later(11, () => phoneText(def.lines.BUBBE, 0)); later(26, () => phoneText(def.lines.BUBBE, 1, true)); }

@@ -74,20 +74,14 @@ module.exports = {
       await t.until(`!!__lulu3d.ctx.useit.debug.station.rideSpot()`, "a tram stands at Zion Square", 4000);
       const lab = await label();
       t.check(`✋ names the next stop: "${lab}"`, /RIDE → (HADAVIDKA|CITY HALL)/.test(lab || ""), String(lab));
-      // 🎬 ci/jerusalem2: the stop frames itself — the stop's name, the tram's front + the street; the tram under 60 % of the frame
+      // 🎬 ci/jlm3 (was ci/jerusalem2's framed stop shot, which flew the camera 20+ m down the street — the owner: "the light
+      //  rail moves the camera too much for Lulu"): at the stop with a tram in, her own camera stays hers — at its own
+      //  distance, her on screen; it only turns (slowly) to look up the track. jlmtram.js measures it frame by frame.
       await t.frames(100);
-      const fr = await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, T = c.town.debug.S.T, st = T.rail.stations.find(s => s.name === "ZION SQUARE"), F = c.foot.debug.F;
-        const shot = !!c.useit.debug.station.stopShot(F), cam = c.camera; cam.updateMatrixWorld();
-        const tr = T.trains.find(tr => tr.obj.visible && Math.abs(tr.obj.position.z - st.zc) < 3) || T.trains.find(tr => tr.obj.visible);
-        const b = new THREE.Box3().setFromObject(tr.obj); let x0 = 1, x1 = -1, y0 = 1, y1 = -1, behind = 0;
-        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
-          const v = new THREE.Vector3(x, y, z).project(cam); if (v.z > 1) { behind++; continue; }
-          x0 = Math.min(x0, Math.max(-1, v.x)); x1 = Math.max(x1, Math.min(1, v.x)); y0 = Math.min(y0, Math.max(-1, v.y)); y1 = Math.max(y1, Math.min(1, v.y)); }
-        const cover = behind ? 1 : Math.max(0, x1 - x0) * Math.max(0, y1 - y0) / 4;
-        const tot = st.totems.find(o => o.e === tr.cfg.dir);
-        return import("./js/features/town/plan.js").then(m => { const q = m.toWorld(tot.x, tot.z, {}); const v = new THREE.Vector3(q.x, tot.y, q.z).project(cam);
-          return { shot, cover: +cover.toFixed(2), name: Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1, nv: [+v.x.toFixed(2), +v.y.toFixed(2)] }; }); })`);
-      t.check(`at the stop with the tram in: the stop frames itself, the tram covers < 60 % (${Math.round(fr.cover * 100)} %), the stop's name is on screen`, fr.shot && fr.cover < 0.6 && fr.name, JSON.stringify(fr));
+      const fr = await t.L(`import("three").then(THREE => { const c = __lulu3d.ctx, F = c.foot.debug.F, cam = c.camera; cam.updateMatrixWorld();
+        const v = new THREE.Vector3(F.pos.x, 1.2, F.pos.z), d = cam.position.distanceTo(v); v.project(cam);
+        return { shot: c.useit.debug.station.stopShot(F), d: +d.toFixed(2), on: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 }; })`);
+      t.check(`at the stop with the tram in: her camera stays hers (${fr.d} m away, she's on screen, no shot of its own)`, !fr.shot && fr.d < 12 && fr.on, JSON.stringify(fr));
       await t.shot("tram-zion");
       // (the framing check + the shot take real seconds: on a slow machine that tram has gone again and the stop's ✋ is
       //  its bench — 🪑 SIT AND WAIT. Bring the next tram in before pressing ✋.)
@@ -111,8 +105,8 @@ module.exports = {
       const SK = `ctx.jerusalem.debug.shuk`;
       await g(`(ctx.il.IL.force = { day: 2, hour: 11 }, true)`);           // a Tuesday morning in Jerusalem
       await t.frames(6);
-      t.check("the shuk is built (frame, produce, shutters, the crowd, the boards)", await g(`(() => { const M = ${SK}.SH.meshes; return ctx.jerusalem.built.includes("shuk") && ["frame", "goods", "shut", "crowd", "boards"].every(k => M[k] && M[k].length); })()`));
-      t.check("Tuesday 11 am in Jerusalem: open — produce out, shutters up", await g(`(() => { const M = ${SK}.SH.meshes; return ${SK}.SH.state === "open" && M.goods[0].visible && !M.shut[0].visible && !M.crowd[0].visible; })()`));
+      t.check("the shuk is built (frame, produce, shutters, the boards)", await g(`(() => { const M = ${SK}.SH.meshes; return ctx.jerusalem.built.includes("shuk") && ["frame", "goods", "shut", "boards"].every(k => M[k] && M[k].length); })()`));
+      t.check("Tuesday 11 am in Jerusalem: open — produce out, shutters up", await g(`(() => { const M = ${SK}.SH.meshes; return ${SK}.SH.state === "open" && M.goods[0].visible && !M.shut[0].visible; })()`));
       // walk up to Bracha's rugelach: ✋ names her stall; the card opens on her one good
       const L = await g(`${SK}.lane()`);
       await put("Machane Yehuda St", -8, 0, -Math.PI / 2); await t.frames(40);
@@ -134,7 +128,7 @@ module.exports = {
       t.check("…the boosts say where they came from (the shuk)", await t.L(`import("./js/features/perks/data.js").then(m => m.FROM.shuk_rug === "the shuk")`));
       // Friday 10 am in Jerusalem: the crush
       await g(`(ctx.il.IL.force = { day: 5, hour: 10 }, true)`); await t.frames(6);
-      t.check("Friday 10 am (Israel): the Friday crush — the crowd is in the lane", await g(`${SK}.SH.state === "crush" && ${SK}.SH.meshes.crowd[0].visible`));
+      t.check("Friday 10 am (Israel): the Friday crush — the crowd is in the lane (the crowd's own people: people.js)", await g(`${SK}.SH.state === "crush"`) && await t.L(`import("./js/features/homes/crowd.js").then(m => { const C = m.C, n = C.peds.filter(p => p.stand && p.show && p.show()).length; return n > 40; })`));
       // Shabbos by ISRAEL'S clock: Friday 7 pm there is only noon in New York
       await g(`(ctx.il.IL.force = { day: 5, hour: 19.5, month: 5 }, true)`); await t.frames(6);
       t.check("Friday 7:30 pm in Jerusalem (12:30 in New York) — Shabbos: shutters down, nothing to buy", await g(`(() => { const S = ${SK}.SH; return ctx.il.shabbosIL() && S.state === "shabbos" && S.meshes.shut[0].visible && !S.meshes.goods[0].visible && !Object.keys(S.K).length; })()`));

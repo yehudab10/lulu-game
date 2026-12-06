@@ -164,7 +164,8 @@ function police(kind) {
 }
 
 // ── the app ──────────────────────────────────────────────────────────────
-/** Contacts other features add below Ima (ctx.community.addContact): { id, icon, name, tag, color, render(el) }. */
+/** Contacts other features add below Ima (ctx.community.addContact): { id, icon, name, tag, color, render(el), when?() }
+ *  (when: shown only while it answers true — roadmap 58's Mayor's office, from a rung up). */
 export const CONTACTS = [];
 export function addContact(def) {
     if (!def || !def.id) return null;
@@ -207,7 +208,7 @@ export function registerApp() {
                 el.innerHTML = `<div class="lp-where">📍 <b>${esc(where())}</b></div><div class="lp-tiles">`
                     + HELP.map(o => row(`data-org="${o}"`, ORGS[o], ORGS[o].name, ORGS[o].tag, sceneFor(o) ? '<span class="lp-meta">!</span>' : "")).join("")
                     + row(`data-ima="1"`, ORGS.ima, ORGS.ima.name, ORGS.ima.tag, '<span class="lp-meta">📞</span>')
-                    + CONTACTS.map(c => row(`data-ct="${esc(c.id)}"`, { emoji: c.icon, color: c.color || "#78909C" }, c.name, c.tag || "")).join("")
+                    + CONTACTS.filter(c => { try { return !c.when || !!c.when(); } catch (e) { return false; } }).map(c => row(`data-ct="${esc(c.id)}"`, { emoji: c.icon, color: c.color || "#78909C" }, c.name, c.tag || "")).join("")
                     + `</div><p class="lp-fine">Not affiliated with anyone real.</p>`;
                 el.querySelectorAll("[data-org]").forEach(b => b.addEventListener("click", () => { CM.view = b.dataset.org; api.refresh({ top: true }); }));
                 el.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => { CM.view = "ct:" + b.dataset.ct; api.refresh({ top: true }); }));

@@ -109,6 +109,9 @@ export default {
     // (behind the skyline), Jaffa Gate is the terminus (rail.js › buildTramway)
     rail: {
         level: "street", x: YAF, z0: -262, zWest: -330, z1: 220, tracks: [-2.7, 2.7], platform: 2.4, wait: 26,
+        // (ci/jlm3: it stands 14 s at every stop with its doors open — the owner couldn't get on before it left; the trackway
+        //  is a basalt band between white lines + low bollards, open at the stops and where streets / Zion Square cross)
+        dwell: 14, trackway: { half: 4.4, every: 7, color: "#8C857A", cross: [[KIACH, 11], [MY, 11], [STR, 11], [BY, 13], [SHIV, 11]] },
         signBg: "#F4EDE0", signFg: ["#1F2D63", "#1F2D63"], signBorder: "#B59F78",
         stations: [
             { z: -205, name: "MACHANE YEHUDA", he: "מחנה יהודה" },
@@ -134,14 +137,20 @@ export default {
         sherut: { street: "Yaffo St", along: -250, d: 9.4 },
         bochur: { street: "Yaffo St", along: -70, d: 9.4 },
         savta: { street: "Yaffo St", along: 160, d: -9.4, bench: false },
+        board: { street: "Yaffo St", along: -30, d: 9.4 },          // (the party-games notice board — openworld/spots.js; ci/jlm3: on the sidewalk, not the tracks)
     },
     people: [
         { id: "guide", at: "zion", off: [0, 0.4] }, { id: "busker", at: "busker" }, { id: "seminary", at: "seminary" },
         { id: "sherut", at: "sherut" }, { id: "bochur", at: "bochur" }, { id: "savta", at: "savta" },
-        { id: "commuter", at: "station", off: [1.2, 0.2] },
+        { id: "commuter", at: "station", off: [12.5, -1.1] },       // (ci/jlm3: on the island, not the track — the tram went through him)
     ],
     crowd: { walkers: 150, weights: { "Ben Yehuda St": 3, "Machane Yehuda St": 0, "Yaffo St": 3 },   // (busier: Ben Yehuda, Yaffo; the shuk lane has its own shoppers — shuk.js — walkers would walk through the stalls)
-            porches: 0, bikes: 0, mix: { man: 3, bochur: 3, woman: 5, pair: 5, stroller: 2, scooter: 2, dog: 1 }, porchMix: { reader: 1 } },
+            porches: 0, bikes: 0, mix: { man: 3, bochur: 3, woman: 5, pair: 5, stroller: 2, scooter: 2, dog: 1 }, porchMix: { reader: 1 },
+            // (ci/jlm3: the people standing + sitting about the city are the crowd's own — features/jerusalem/people.js: more
+            //  full figures near her for a busy street, a bigger far pool, the city's clothes, Jerusalem's SAY HI lines)
+            near: { max: 34, rig: 1.6 }, lod: 260, talk: L.CROWD_TALK.general, kerbEnds: true,
+            tops: ["#FFFFFF", "#F4EDE0", "#1F3B5C", "#2E4A3A", "#8D3B2E", "#455A64", "#90CAF9", "#E57373", "#263238", "#B0BEC5", "#FFB74D"],
+            bottoms: ["#212121", "#263238", "#1A237E", "#3E2723", "#455A64", "#4E342E", "#37474F"] },
     bikes: 0, geese: 0,
     notices: [
         { spot: "zion", r: 26, cat: "zion", big: true }, { spot: "busker", r: 24, cat: "benyehuda", big: true },

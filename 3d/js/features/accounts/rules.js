@@ -98,7 +98,10 @@ export function shape(name) {
 export function check(name) {
     const sh = shape(name);
     if (sh) return sh;
-    const n = String(name);
+    return lists(String(name));
+}
+/** The blocklists alone (no shape) — shared by check() and checkText(), so the two never drift apart. */
+function lists(n) {
     const digits = (n.match(/[0-9]/g) || []).length;
     if (digits >= 5) return "contact";
     if (RUDE_RAW.some(r => r.test(n))) return "rude";
@@ -110,6 +113,24 @@ export function check(name) {
     return "";
 }
 
+// ── A LONGER TEXT under the SAME lists (roadmap 58: a dedication on a plaque — "In honour of Bubby Faiga") ──
+export const TEXT_MAX = 32;
+/** A short line a player types that other players will read (a plaque): letters, digits, spaces and ' . - & ,
+ *  3–`max` characters, starts with a letter or a digit, no double spaces; then the username's own blocklists
+ *  (the whole line + each word). → "" (fine) or a reason: "short" | "long" | "textchars" | "start" | "spaces" | "rude" |
+ *  "staff" | "contact". */
+export function checkText(text, max = TEXT_MAX) {
+    const n = String(text == null ? "" : text);
+    if (n.trim().length < MIN) return "short";
+    if (n.length > max) return "long";
+    if (!/^[A-Za-z0-9 '.,&-]+$/.test(n)) return "textchars";
+    if (!/^[A-Za-z0-9]/.test(n)) return "start";
+    if (/ {2}/.test(n) || / $/.test(n)) return "spaces";
+    return lists(n);
+}
+/** Tidy a typed line before checkText (trim, single spaces). */
+export const tidyText = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+
 /** A line for each reason (interface text: docs/words.md). */
 export const WHY = {
     short: `Use at least ${MIN} letters.`,
@@ -120,6 +141,8 @@ export const WHY = {
     rude: "That name isn't allowed. Try another one.",
     staff: "That sounds like someone who works on the game. Try another one.",
     contact: "Names can't have phone numbers or social media in them.",
+    textchars: "Use only letters, numbers, spaces and ' . - &.",
+    spaces: "Use one space at a time.",
     taken: "Someone already has that name.",
     retired: "That name can't be used. Try another one.",
     wait: "You can change your name once a month.",

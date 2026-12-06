@@ -36,7 +36,7 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { tone } from "../interiors/fx.js";
 import { shared as sharedTown, rng as sharedRng } from "../town/shared.js";
-import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear } from "./crowd.js";
+import { C as CR, CROWD_MODELS, startCrowd, stopCrowd, tickCrowd, crowdHonk, crowdTalkSpot, crowdInfo, crowdShared, sayPick, TUNE, crowdCamBlock, crowdNear, addStanders } from "./crowd.js";
 import { RUN, VISIT, prepare, roomInfo, applyItem, DEF, plural, distract, debugSpot } from "./house.js";
 import { current as currentRoom } from "../interiors/engine.js";
 import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
@@ -606,6 +606,8 @@ function reportCall(home, charges, { msg } = {}) {
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.homes = {
+    /** 🧍 A town's people who stay put, drawn as the crowd (ci/jlm3 — crowd.js › STANDERS): standers(townId, fn(R) → [...]). */
+    standers: addStanders,
     /** Is she inside a house right now? */
     get inside() { return !!VISIT.cur; },
     /** The house she's in: { name, key, mode } | null. */
