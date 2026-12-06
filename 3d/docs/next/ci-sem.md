@@ -21,5 +21,14 @@
    first — no repeatable coins), Ima's texts about sem, Dodah Ruchie on "the sem girls", the dining room's schnitzel.
 3. LANDING 3 — polish from my own screenshots (phone upright + sideways), docs, What's New (small).
 
+## Landed
+- Landings 1 + 2 went in together (the campus, the office + the list, both rooms, her bunk on the ONE stays engine, curfew
+  + the sneak, class, the schnitzel, Mrs. Ganz's chessed, Ima's texts, Ruchie's desk row, the area sign) — behind the switch.
+
 ## Left
-- (filled in as I land)
+- THE SWITCH is off: the owner looks first. When it goes on, add this ONE What's New note (small, at the top of that day):
+  `{ id: "sem", date: "<that day>", kind: "small", emoji: "🍋", title: "You're in sem!", where: "sem:campus", text: "Ima
+  signed you up for Midreshet Tequila in Jerusalem. Go to class, sleep in your bunk, help Mrs. Ganz. Curfew is 11:30!" }`
+  (it isn't in notes.js yet: a note for a page nobody can see would be a note about nothing).
+- Not done: a shared (party) sem — the rooms are solo; Shabbos at sem (the dorm just says it's Shabbos); a Shana Bet track.
+- Couldn't verify on a real phone — only the test browser's 390 × 844 / 844 × 390 screenshots.

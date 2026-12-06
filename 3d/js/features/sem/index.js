@@ -17,14 +17,13 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import { say, choose } from "../../core/dialog.js";
-import { current } from "../interiors/engine.js";
 import { toWorld, PL } from "../town/plan.js";
 import { TOWNS } from "../town/towns/index.js";
 import { addPiece } from "../jerusalem/index.js";
 import { buildCampus, CB, guardObj, guardTalk } from "./campus.js";
 import { RM, MAIN, DORM, semMainDef, semDormDef } from "./rooms.js";
 import * as SM from "./state.js";
-import { SWITCH, LOT, OTHERS, GUARD, GANZ, HOME, LULU, LIST, GOOD, PIN, BED, GIVES } from "./data.js";
+import { SWITCH, LOT, OTHERS, GUARD, GANZ, HOME, LULU, LIST, GOOD, PIN, BED, GIVES, NAME } from "./data.js";
 
 // ── THE SWITCH ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -197,24 +196,42 @@ hook("hud", dt => {
         else if (!V.said.gate && Math.hypot(p.x - S2.gate.x, p.z - S2.gate.z) < 4) { V.said.gate = true; const g = guardObj(); if (g && ctx.foot.say) { ctx.foot.say(g, SM.S.enrolled ? `${pick(["Lulu!", "Shalom, Lulu!", "Lulu! Boker tov!"])} ${pick(["Shira's looking for a highlighter.", "Your Ima called.", "The schnitzel's on."])}` : "Name? …Hey! Come here a second!", 2.8); guardTalk(3); } }
     } catch (e) { console.error("[sem] lines", e); }
 });
-on("town:enter", () => { V.said = {}; SPOTS = null; });
+// the on-foot sign names her area: the campus is "Midreshet Tequila" (only while the switch is on — so it's added here,
+// not in the town's data)
+const AREA = { name: NAME.name, x0: LOT.x0, x1: LOT.x1, z0: LOT.z0, z1: LOT.z1, sem: true };
+on("town:enter", () => {
+    V.said = {}; SPOTS = null;
+    const def = TOWNS.jerusalem;
+    if (!def) return;
+    const sq = def.squares || (def.squares = []), i = sq.indexOf(AREA);
+    if (SM.on() && i < 0) sq.unshift(AREA); else if (!SM.on() && i >= 0) sq.splice(i, 1);
+});
 on("town:leave", () => { V.said = {}; SPOTS = null; });
 
 // ── calling home: Ima once a morning in her dorm; Dodah Ruchie on "the sem girls" ──
 on("ilhotel:wake", e => { if (e && e.place === BED.id) { emit("sem:wake", { morning: !!e.morning }); SM.imaDaily(); } });
 on("sem:sleep", () => SM.imaDaily());
-on("ilhotel:couch", () => {
-    if (!SM.on() || !SM.S.enrolled) return;
-    setTimeout(() => { try { const r = current(); if (r && r.def.id === "ilCouch" && r.data.aunt && !r.disposed) { r.bubble(pick(HOME.ruchie), r.data.aunt.p.obj, 4); emit("sem:ruchie", {}); } } catch (e) { /* */ } }, ctx.TEST ? 2500 : 5200);
+// Dodah Ruchie's desk menu (ctx.ruchieBiz — features/jerusalem/list.js + ilhotel's couch; asked first, golden rule 13)
+(ctx.ruchieBiz || (ctx.ruchieBiz = [])).push({
+    offer: P => SM.on() && !!(P && /ruchie/.test(P.id || "")),
+    label: () => "🍋 The sem girls<small>Ruchie on your sem</small>",
+    async act(rt, who, o) {
+        const n = (SM.S.ruchie | 0);
+        SM.S.ruchie = n + 1;
+        await rt.say(who, SM.S.enrolled ? HOME.ruchie[n % HOME.ruchie.length] : HOME.ruchieNew, o);
+        if (!SM.S.enrolled) SM.pingGanz();
+        emit("sem:ruchie", { n: n + 1 });
+    },
 });
 
 // ── debug / tests ──
 /** Tests: put her on foot at a campus place: "lane" | "gate" | "main" | "dorm" | "ganz" | "court" (local → world). */
-function go(where = "court") {
+function go(where = "court", h = null) {
     const S2 = spots(), F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
     const at = { lane: S2.sign, gate: S2.gate, main: S2.doors[0].at, dorm: S2.doors[1].at, ganz: S2.talk[1].at, guard: S2.talk[0].at, court: W(66, -172) }[where];
     if (!F || !at) return false;
     F.pos.set(at.x, 0, at.z); if (F.vel) F.vel.set(0, 0, 0); if (F.lulu) F.lulu.obj.position.set(at.x, 0, at.z);
+    if (h != null) { if (F.lulu) F.lulu.obj.rotation.y = h; F.h = F.camYaw = h; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = h; }
     return true;
 }
 ctx.sem = {
@@ -227,7 +244,9 @@ ctx.sem = {
     spots: () => spots(),
     go, enterDoor,
     debug: { S: SM.S, SM, V, CB, RM, MAIN, DORM, LOG: SM.LOG, SWITCH, semMainDef, semDormDef, inCampus,
-        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "" }); } },
+        talk: id => talkAt(spots().talk.find(t => t.id === id)), doorPos, talkPos,
+        /** Local → world (tests). */ W,
+        reset() { Object.assign(SM.S, { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", ruchie: 0 }); } },
 };
 if (ctx.TEST) window.__sem = ctx.sem;
 // (the town data names this feature's bed: tests read it from there)

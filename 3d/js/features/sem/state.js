@@ -6,7 +6,7 @@ import { store, saveSoon } from "../../core/save.js";
 import * as ST from "../ilhotel/stays.js";
 import { CLOCK, GIVES, TODAY, HOME, CHESSED, BED, NAME, SWITCH, PIN } from "./data.js";
 
-export const S = store("sem", { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "" });
+export const S = store("sem", { enrolled: 0, by: "", at: 0, chessed: 0, chessedDay: "", classes: {}, meal: "", imaDay: "", late: 0, sneaked: 0, caught: 0, onTime: 0, lastCurfew: "", ruchie: 0 });
 export const LOG = [];
 export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 80) LOG.shift(); };
 export const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || !!G.dina || /^dina/.test(ctx.state || ""); };
@@ -21,7 +21,8 @@ export const shabbos = () => { const I = il(); return !!(I && I.shabbosIL && I.s
 /** Israel's date as a key ("2026-12-07"); before 5 am it's still yesterday (a late night is the same night). */
 export function ilDayKey() {
     const I = il(), d = I && I.ilDate ? I.ilDate() : new Date(Date.now() + 7 * 3600000);
-    if (ilHour() < 5) d.setTime(d.getTime() - 6 * 3600000);
+    d.setTime(d.getTime() + ((ilDay() - d.getDay() + 7) % 7) * 864e5);          // (a pinned clock — tests' IL.force — moves the date too)
+    if (ilHour() < 5) d.setTime(d.getTime() - 864e5);
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 const fmt = h => { const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60); const ap = hh >= 12 ? "pm" : "am", h12 = hh % 12 || 12; return mm ? `${h12}:${String(mm).padStart(2, "0")} ${ap}` : `${h12} ${ap}`; };

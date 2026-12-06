@@ -81,7 +81,7 @@ export const MAIN = { MB, SEAT, URN, DESK, BOARDP, FOOD };
 export const semMainDef = defineInterior({
     id: "semMain", name: NAME.name, short: "the sem", emoji: "🍋", title: "MIDRESHET TEQUILA", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#D8CCB2",
-    ceil: MB.H, cam: { dist: 6.4, height: 4.0, lookY: 1.0, clampX: 12, open: { z1: 4 } }, walkSpeed: 3.2, noWalkOut: true, sharedLife: false,
+    ceil: MB.H, cam: { dist: 6.4, height: 4.0, lookY: 1.0, clampX: 12, orbitDist: 4.8, open: { z1: 4 } }, walkSpeed: 3.2, noWalkOut: true, sharedLife: false,
     bounds: { x0: MB.X0 + 0.45, x1: MB.X1 - 0.45, z0: MB.Z0 + 0.45, z1: MB.Z1 - 0.4 },
     build: mainBuild, tick: mainTick, dispose: crowdDispose,
 });
@@ -146,7 +146,7 @@ function mainBuild(rt) {
     B.col("board", BOARDP.x - 0.9, BOARDP.x + 0.9, BOARDP.z - 0.1, BOARDP.z + 0.1);
     d.boardTex = null; d.boardPlane = null;
     paintBoard(rt);
-    B.box(2.4, 2.6, 0.1, "#4E342E", 0, 1.3, Z1 + 0.02);
+    B.box(2.4, 0.02, 0.9, "#6D4C41", 0, 0.012, Z1 - 0.55);                                           // (the door mat: the near wall is the cutaway)
     sign(rt, ["← OFFICE        CLASS        DINING →"], 0, 3.05, Z1 - 0.04, 4.6, 0.36, { bg: "#1F3B2C", fg: ["#E6F5C4"], font: 60 }, Math.PI);
     B.bake();
     // ── people ──
@@ -165,7 +165,7 @@ function mainBuild(rt) {
     if (meal) for (let i = 0; i < 9; i++) C.add({ look: "woman", x: dx - 2.6 + (i % 5) * 1.3, z: i < 5 ? -2.2 : 0.4, ry: i < 5 ? 0 : Math.PI, pose: { sit: true, talk: i % 3 === 0 }, seed: 0.11 * i + 0.02, collide: false });
     C.add({ look: "woman", path: path([[-4, 3.6], [8, 3.6]], false), u: 3, speed: 0.9, seed: 0.66 });
     if (!on && !meal) C.add({ look: "woman", x: BOARDP.x + 0.6, z: BOARDP.z + 0.9, ry: Math.PI, seed: 0.31 });
-    rt.lulu.obj.position.set(0, 0, Z1 - 0.9); rt.lulu.obj.rotation.y = Math.PI;
+    rt.lulu.obj.position.set(0, 0, Z1 - 1.6); rt.lulu.obj.rotation.y = Math.PI;
     // ── ✋ ──
     rt.hot({ id: "semOffice", x: DESK.x, z: DESK.z + 1.0, r: 1.5, who: "menaheles", label: () => (SM.S.enrolled ? "🗂️ The menaheles" : "🗂️ The office · the list"), action: r => office(r) });
     rt.hot({ id: "semSeat", x: SEAT.x, z: SEAT.z + 0.55, r: 0.9, label: () => (SM.classNow() ? (SM.classDone() ? "🪑 Your seat (you sat through it)" : "📓 Sit in on the class") : "🪑 Your seat"), action: r => sitClass(r) });
@@ -289,7 +289,7 @@ export const DORM = { DB, EIMP, DOORP, BUNK, CLOSET, WIN, SHIRA };
 export const semDormDef = defineInterior({
     id: "semDorm", name: "the dorm", short: "the dorm", emoji: "🍋", title: "THE DORM", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#C9B79A",
-    ceil: DB.H, cam: { dist: 6.0, height: 3.8, lookY: 1.0, clampX: 10, open: { z1: 4 } }, walkSpeed: 3.0, noWalkOut: true, sharedLife: false,
+    ceil: DB.H, cam: { dist: 6.0, height: 3.8, lookY: 1.0, clampX: 10, orbitDist: 4.4, open: { z1: 4 } }, walkSpeed: 3.0, noWalkOut: true, sharedLife: false,
     bounds: { x0: DB.X0 + 0.45, x1: DB.X1 - 0.45, z0: DB.Z0 + 0.45, z1: DB.Z1 - 0.4 },
     build: dormBuild, tick: dormTick, dispose: crowdDispose,
 });
@@ -311,7 +311,7 @@ function dormBuild(rt) {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { B.box(0.5, 0.42, 0.4, "#A1887F", -12.4 + i * 0.55, 0.25 + j * 0.45, Z0 + 0.25); B.box(0.3, 0.12, 0.25, ["#E53935", "#1E88E5", "#FDD835", "#212121", "#F48FB1"][(i + j * 2) % 5], -12.4 + i * 0.55, 0.12 + j * 0.45, Z0 + 0.25); }
     B.col("cubby", -12.8, -10.2, Z0, Z0 + 0.5);
     for (let i = 0; i < 6; i++) B.box(0.34, 0.85, 0.12, ["#37474F", "#6A1B9A", "#1B5E20", "#B71C1C", "#263238", "#F06292"][i], -9.8 + i * 0.42, 1.95, Z0 + 0.12);
-    sign(rt, ["CURFEW 11:30", "(WE MEAN IT) · עוצר"], -8.6, 2.75, Z0 + 0.08, 1.9, 0.6, { bg: "#FFF59D", fg: ["#C62828", "#5D4037"], font: 70, sizes: [1, 0.6] });
+    sign(rt, ["CURFEW 11:30", "(WE MEAN IT) · עוצר"], -8.4, 2.6, Z0 + 0.08, 2.7, 0.85, { bg: "#FFF59D", fg: ["#C62828", "#5D4037"], font: 70, sizes: [1, 0.6] });
     // ── the lounge: the Eim Bayit's armchair (facing the hall: she sees the door AND the stairs), a couch, the urn, a lamp ──
     B.box(0.9, 0.45, 0.85, "#7E57C2", EIMP.x, 0.23, EIMP.z); B.box(0.9, 0.6, 0.2, "#6A1B9A", EIMP.x, 0.75, EIMP.z - 0.4); for (const s of [-1, 1]) B.box(0.16, 0.3, 0.85, "#6A1B9A", EIMP.x + s * 0.42, 0.55, EIMP.z);
     B.col("eimChair", EIMP.x - 0.5, EIMP.x + 0.5, EIMP.z - 0.5, EIMP.z + 0.42);
@@ -336,7 +336,7 @@ function dormBuild(rt) {
     // ── the hall: the other rooms' doors along the back of the lounge's right, a rug runner, a laundry basket ──
     B.box(X1 - X0 - 2, 0.02, 1.2, "#8E3B46", 0, 0.012, 2.6);
     B.box(0.6, 0.45, 0.45, "#FFFFFF", 3.2, 0.23, 3.9); B.box(0.5, 0.15, 0.35, "#F48FB1", 3.2, 0.5, 3.9); B.col("basket", 2.9, 3.5, 3.66, 4.14);
-    B.box(1.1, 2.3, 0.1, "#5D4037", DOORP.x, 1.15, Z1 + 0.02);
+    B.box(1.2, 0.02, 0.8, "#6D4C41", DOORP.x, 0.012, Z1 - 0.5);                                          // (the door mat: the near wall is the cutaway)
     B.bake();
     // ── people: the Eim Bayit in her chair, the three roommates (their own bits) ──
     d.eim = rt.person("eim", "npcWoman", { x: EIMP.x, z: EIMP.z, ry: 0 }, { colors: CAST.eim.colors, name: CAST.eim.name, pose: { sit: true }, collide: false });
@@ -346,7 +346,7 @@ function dormBuild(rt) {
     d.wakeAt = { x: BUNK.x - 0.2, z: BUNK.z + 1.1, ry: Math.PI };
     // where she starts: at the front door (the street), or by her bunk (the morning)
     if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = 0; }
-    else { rt.lulu.obj.position.set(DOORP.x, 0, DOORP.z - 0.6); rt.lulu.obj.rotation.y = Math.PI / 2; }
+    else { rt.lulu.obj.position.set(DOORP.x + 1.2, 0, DOORP.z - 2.0); rt.lulu.obj.rotation.y = Math.PI * 0.8; }
     // ── ✋ ──
     rt.hot({ id: "semEim", x: EIMP.x, z: EIMP.z + 1.1, r: 1.3, who: "eim", label: () => (d.sneak && !d.sneak.done ? "😬 Own up to the Eim Bayit" : "💜 The Eim Bayit"), action: r => eimTalk(r) });
     rt.hot({ id: "semBunk", x: d.wakeAt.x, z: d.wakeAt.z, r: 1.0, label: () => (d.morning ? "🛏️ Your bunk (made, ish)" : SM.dormStay() ? "😴 Sleep" : "🛏️ Your bunk · sleep here tonight"), action: r => sleep(r) });

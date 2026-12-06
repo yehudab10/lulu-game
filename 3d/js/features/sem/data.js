@@ -219,6 +219,7 @@ export const HOME = {
         "My sem girls always bring flowers. Then they eat everything. The flowers are for the guilt. I love it.",
         "Midreshet Tequila? The one with the sign? Oy. Good girls. Terrible sign.",
     ],
+    ruchieNew: "The sem girls? YOU'RE a sem girl! Your mother signed you up — Midreshet Tequila, up the lane across from the shuk. Go! They're expecting you!",
 };
 
 /** The notice board in the main building's hall: news is a note on the board. */
