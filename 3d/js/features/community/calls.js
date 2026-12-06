@@ -189,6 +189,8 @@ function where() {
 }
 // (the phone closed: next time the app opens on the contacts, not on whichever org she looked at last)
 on("phone:close", () => { CM.view = null; });
+/** ✈️ She's overseas: who she called answers — and can't do a thing from there (ctx.region, features/abroad). */
+const awayLine = name => `📍 You're in ${ctx.region.label()} — ${name} picks up ("You're WHERE?"), but can't do anything from over there.`;
 export function registerApp() {
     if (!ctx.phone || !ctx.phone.addApp) return;
     ctx.phone.addApp({
@@ -215,13 +217,16 @@ export function registerApp() {
             if (org.startsWith("ct:")) {
                 const c = CONTACTS.find(x => "ct:" + x.id === org);
                 el.innerHTML = `<div class="lp-ct"></div><button class="btn lp-row lp-mini" id="cmBack">‹ Contacts</button>`;
-                try { if (c && c.render) c.render(el.querySelector(".lp-ct")); } catch (e) { console.error("[community] contact", e); }
+                // (✈️ abroad: an American contact picks up, in character, but can't DO anything from there — features/abroad's gate)
+                if (c && ctx.region && !ctx.region.allows(c.id)) el.querySelector(".lp-ct").innerHTML = `<div class="lp-card lp-hero"><span class="lp-av" style="background:${c.color || "#78909C"}">${c.icon}</span><span class="lp-tx"><b>${esc(c.name)}</b><small>${esc(c.tag || "")}</small></span></div><p class="lp-note">${esc(awayLine(c.name))}</p>`;
+                else try { if (c && c.render) c.render(el.querySelector(".lp-ct")); } catch (e) { console.error("[community] contact", e); }
             } else {
-                const O = ORGS[org], list = inRoom() ? [] : reasons(org);
+                const away = !!(ctx.region && !ctx.region.allows(org));
+                const O = ORGS[org], list = inRoom() || away ? [] : reasons(org);
                 el.innerHTML = `<div class="lp-card lp-hero"><span class="lp-av" style="background:${O.color}">${O.emoji}</span><span class="lp-tx"><b>${esc(O.name)}</b><small>${esc(O.tag)}</small></span></div>`
                     + (busy() && org !== "police" ? `<p class="lp-note">🚗 Somebody's already on the way to you.</p>` : "")
                     + (ctx.law && ctx.law.chasing && org !== "police" ? `<p class="lp-note">🚓 Lose the cops first — nobody pulls up mid-chase.</p>` : "")
-                    + (inRoom() ? `<p class="lp-note lp-stepout">${STEP_OUT}</p>` : list.length ? list.map((r, i) => `<button class="btn lp-row" data-i="${i}"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>${esc(local(r.label))}</b><small>${esc(local(r.sub || ""))}</small></span><span class="lp-meta">📞</span></button>`).join("") : `<p class="lp-empty">${esc(nothingLine(org))}</p>`)
+                    + (away ? `<p class="lp-note">${esc(awayLine(O.name))}</p>` : inRoom() ? `<p class="lp-note lp-stepout">${STEP_OUT}</p>` : list.length ? list.map((r, i) => `<button class="btn lp-row" data-i="${i}"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>${esc(local(r.label))}</b><small>${esc(local(r.sub || ""))}</small></span><span class="lp-meta">📞</span></button>`).join("") : `<p class="lp-empty">${esc(nothingLine(org))}</p>`)
                     + `<button class="btn lp-row lp-mini" id="cmBack">‹ Contacts</button>`;
                 el.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => {
                     const r = list[+b.dataset.i];

@@ -523,6 +523,7 @@ on("title", () => { if (live()) { try { resolve("title"); } catch (e) { console.
 // a new run: the car she uses comes from where her cars ARE — the one she left out there stays out there
 hook("runStart", (G, opts) => {
     if (!ctx.enabled(ID) || (G && (G.mode === "dina" || G.mode === "party")) || (ctx.party && ctx.party.active)) return;
+    if (ctx.region && ctx.region.abroad) return;              // (✈️ her cars stay in America: nothing is picked up or moved while she's away)
     try {
         if (!S.migrated) migrate();
         resolve("run");

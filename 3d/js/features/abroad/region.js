@@ -1,0 +1,56 @@
+// features/abroad/region.js — 🌍 ctx.region: WHERE SHE IS, the one source of truth (roadmap 49, ISRAEL.md › ctx.region).
+//
+//   ctx.region.id        "us" (default) | "il"          — saved: a reload abroad starts abroad
+//   ctx.region.abroad    id !== "us"
+//   ctx.region.allows(kind)  false abroad for anything in data.js › US_ONLY (Tuvia, City Hall, side jobs, the Fixer, a
+//                        JFK taxi run, Ima's list…) — THE GATE: every feature asks this one function, never its own flag
+//   ctx.region.set(id, why)  only features/abroad calls it (landing, a deport, the debug entry); emits "region" { id, from, why }
+//   ctx.region.ilTime()  Israel's clock (New York + 7 h): { h (0–24, fractional), dow (0 = Sunday), shabbos, label "14:05" }
+//   ctx.region.label(id) "Israel" | "America"
+// Abroad, she is IN AN ACTIVITY (core/ctx.js › one activity at a time): every scheduler that asks ctx.engaged() — robberies,
+// snatchers, the Fixer's / jobs' phone offers, payphones, cameos, street scenes, the Shabbos call — goes quiet by itself.
+import { ctx, emit, addActivity } from "../../core/ctx.js";
+import { store, saveSoon } from "../../core/save.js";
+import { US_ONLY, IL, SWITCH } from "./data.js";
+
+const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
+/** ?abroad=1 / ?abroad=il turns the trip on for this page (tests, a look); ?abroad=il also starts her in Israel. */
+const QA = Q.get("abroad");
+if (QA === "1" || QA === "il" || QA === "on") SWITCH.on = true;
+
+export const S = store("abroad", { region: "us", at: "", passport: null, ticket: null, trips: 0, fav: null, favDay: "", seen: {}, log: [] });
+if (S.region !== "us" && S.region !== "il") S.region = "us";
+// (the debug entry stage 2 uses: ?abroad=il[&town=jerusalem] — she's in Israel from the first frame)
+if (QA === "il") S.region = "il";
+
+const NAMES = { us: "America", il: "Israel" };
+const ONLY = new Set(US_ONLY);
+
+export const region = {
+    get id() { return SWITCH.on || S.region !== "us" ? S.region : "us"; },
+    get abroad() { return this.id !== "us"; },
+    /** Can `kind` (a contact id / an offer kind) happen where she is? (US_ONLY things only in America) */
+    allows(kind) { return !(this.abroad && ONLY.has(String(kind || ""))); },
+    label: id => NAMES[id || region.id] || "somewhere",
+    set(id, why = "") {
+        if (id !== "us" && id !== "il") return false;
+        const from = S.region;
+        if (from === id) return true;
+        S.region = id; saveSoon();
+        S.log.push({ ev: "region", id, from, why, t: Date.now() }); if (S.log.length > 40) S.log.shift();
+        emit("region", { id, from, why });
+        return true;
+    },
+    ilTime,
+    US_ONLY,
+};
+/** Israel's clock: New York (the device's own clock — the game's world time) + 7 h. */
+export function ilTime(t = Date.now()) {
+    const d = new Date(t + IL.dh * 3600000);
+    const h = d.getHours() + d.getMinutes() / 60, dow = d.getDay();
+    const sh = IL.shabbos, shabbos = (dow === 5 && h >= sh.friFrom) || (dow === 6 && h < sh.satTo);
+    return { h, dow, shabbos, label: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, date: d };
+}
+ctx.region = region;
+// abroad = an activity: nothing American is offered or started while she's overseas (except features/abroad's own)
+addActivity("abroad", () => region.abroad);

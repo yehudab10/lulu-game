@@ -35,6 +35,7 @@ export function goBlock(id, { friend = false } = {}) {
         if (tenantOf(id)) return "Your tenants live there now. You can't just walk in!";
     }
     const G = ctx.G || {}, st = ctx.state;
+    if (ctx.region && ctx.region.abroad) return "You're in Israel — your homes are in America. Fly home first ✈️";
     if (G.mode === "dina" || /^dina/.test(st || "")) return "Not while you're playing as Dina.";
     if (ctx.law && (ctx.law.chasing || (ctx.law.wanted || 0) > 0)) return "Lose the cops first!";
     if (/^law/.test(st || "") || (ctx.civic && ctx.civic.place) || (ctx.er && ctx.er.active)) return "Not right now. Sort this out first.";

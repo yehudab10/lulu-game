@@ -22,6 +22,13 @@
   little cut-out jet. A room is worth taking now: the desk says what you get, a cheap day room (a nap, your day goes on),
   your stash and hide-out, the concierge (today's specials on your Map, a cab to your ping, a wake-up call), room
   service from the shops, and the valet brings any car you own. (ci/hotel2)
+- 2026-12-06 — ✈️ Israel from JFK, stage 1 (the trip; behind `?abroad=1` until Jerusalem is in): a passport at City
+  Hall's Permits window (a bad photo forever, 3 real days or expedited), TKA round trips at a counter in Terminal 4½ or
+  📱 Messages › ✈️ TKA (economy ~1,200, business ~4,000, last-minute dearer, the red-eye cheaper; two presses), one
+  flight every 20 real minutes on the shared clock — the check-in line, security, passport control (wanted / warrants /
+  camera tickets: pay or turned back), the gate by groups, the cabin (window, kosher tray, sleep), Ben Gurion (brisk
+  stamp, balloons, the kerb), the way back, Ima at arrivals. Miss it → rebook or standby; 0 coins still gets home. Friends
+  can't JOIN across the ocean. One gate for everything overseas: `ctx.region`. (ci/israel1)
 
 # While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
 

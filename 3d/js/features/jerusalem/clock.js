@@ -14,7 +14,9 @@ export const IL = { OFFSET_H: 7, force: null };
 const QUERY = typeof location !== "undefined" ? new URLSearchParams(location.search || "") : new URLSearchParams("");
 /** Where she is: ctx.region (stage 1) wins; until it exists, the debug query. */
 export function regionNow() {
-    if (typeof ctx.region === "string" && ctx.region) return ctx.region;
+    const R = ctx.region;
+    if (R && typeof R === "object" && typeof R.id === "string") return R.id;          // (stage 1: features/abroad/region.js)
+    if (typeof R === "string" && R) return R;
     return QUERY.get("abroad") === "il" ? "il" : "us";
 }
 /** The debug entry: `?abroad=il&town=jerusalem` → "jerusalem" (else null). */

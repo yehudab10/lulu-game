@@ -123,7 +123,15 @@ export function useCode(code) {
 }
 
 // ── one-tap JOIN ──────────────────────────────────────────────────────────
-const NO = { nobody: "isn't taking visitors right now", busy: "is busy — try again in a minute", ask: "said not right now" };
+const NO = { nobody: "isn't taking visitors right now", busy: "is busy — try again in a minute", ask: "said not right now", overseas: "is on the other side of the ocean — fly there first ✈️" };
+/** ✈️ JOIN is a teleport: never across regions (features/abroad). → a line, or "" when she's on my side of the ocean. */
+function overseas(f, rg) {
+    const mine = ctx.region && ctx.region.abroad ? ctx.region.id : "us";
+    if (!rg || rg === mine) return "";
+    // (she's abroad and I'm home: the way there is JFK — pin it on my map)
+    if (mine === "us") { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "friends" }); } catch (e) { /* */ } return `${ST.labelOf(f)} is overseas — fly there (📍 JFK pinned on your map)`; }
+    return `${ST.labelOf(f)} is back in America — you can't teleport across the ocean. Fly home first.`;
+}
 /** ▶ Join a friend: knock "join"; on a yes, hop into their party right next to them. → a promise of a message */
 export async function join(fid, onWait) {
     const f = ST.friend(fid);
@@ -131,8 +139,10 @@ export async function join(fid, onWait) {
     if (!live()) return "You're offline";
     const P = ctx.party;
     if (!ST.ready(f)) return `${ST.labelOf(f)} isn't playing right now`;
+    { const s0 = BL.seen.get(fid), o = s0 && s0.on ? overseas(f, s0.rg) : ""; if (o) return o; }
     const v = await BL.knock(f, "join", onWait);
     if (!v.on) return `${ST.labelOf(f)} isn't playing right now`;
+    { const o = overseas(f, BL.rgOf(v)); if (o) return o; }
     if (v.no) return `${ST.labelOf(f)} ${NO[v.no] || NO.busy}`;
     if (!v.code) return `${ST.labelOf(f)} ${NO.busy}`;
     const s = BL.seen.get(fid); if (s) s.code = v.code;

@@ -94,7 +94,7 @@ on("run:start", () => { if (debugTown()) J.pending = 1.6; });
 hook("hud", dt => {
     if (J.pending > 0 && (ctx.state === "playing" || ctx.state === "footRun")) {
         J.pending -= dt;
-        if (J.pending <= 0) { J.pending = 0; goDebug(); }
+        if (J.pending <= 0) { J.pending = 0; if (!inJlm()) goDebug(); }      // (stage 1's runStart may have put her there already)
     }
 });
 let going = false;

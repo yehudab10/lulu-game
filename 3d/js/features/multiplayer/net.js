@@ -91,7 +91,10 @@ export function targetRoom() {
 }
 export function friendRoom() { return MP.connected && MP.roomKind === "friend"; }   // (a place room is strangers, like the lobby)
 /** The relay room I'm actually in (EVERYONE shards to lobby2… when the first is full). */
-export function roomPath() { return MP.room === "lobby" ? (MP.shard ? "lobby" + (MP.shard + 1) : "lobby") : MP.room.toUpperCase(); }
+// (✈️ features/abroad: the EVERYONE room is per region — overseas she's in "ILlobby", strangers in Israel only; ctx.region)
+const abroad = () => !!(ctx.region && ctx.region.abroad);
+const lobbyName = () => (abroad() ? "ILlobby" : "lobby");
+export function roomPath() { return MP.room === "lobby" ? (MP.shard ? lobbyName() + (MP.shard + 1) : lobbyName()) : MP.room.toUpperCase(); }
 function hash(s) { let h = 5381; s = String(s || ""); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h >>> 0; }
 /** A party's tag in EVERYONE (a hash of its code — tells nobody the code): members don't draw each other twice. */
 export function partyTag(code) { return (hash("pt:" + code) % 1679616).toString(36); }
@@ -130,7 +133,7 @@ export function send(obj) {
 export function connect(room, kind) {
     if (!allowed()) return;
     if (room) { MP.room = room; MP.roomKind = kind || (room === "lobby" ? "everyone" : "friend"); }
-    if (MP.room === "lobby" && MP.roomKind === "everyone" && WC.flag("place")) { const pr = PL.roomFor(MP.me.w); if (pr) { MP.room = pr; MP.roomKind = "place"; } }   // 🌍 step 3
+    if (MP.room === "lobby" && MP.roomKind === "everyone" && WC.flag("place") && !abroad()) { const pr = PL.roomFor(MP.me.w); if (pr) { MP.room = pr; MP.roomKind = "place"; } }   // 🌍 step 3
     if (!shared.get().mpName) shared.update(s => { s.mpName = CURATED_NAMES[Math.floor(Math.random() * CURATED_NAMES.length)]; });
     MP.want = true; MP.wantSince = MP.clock; MP.ever = true; MP.shard = 0;
     MP.connected = false; MP.peers = {}; MP.reconnectDelay = 1; MP.reconnectAt = MP.clock;
@@ -220,7 +223,7 @@ let probeAt = Infinity, stopProbe = null;
 function compactRoom() {
     if (!MP.connected || !MP.want || MP.clock < probeAt || stopProbe || !allowed()) return;
     const primary = MP.roomKind === "place" ? PL.baseOf(MP.room) :
-        MP.roomKind === "everyone" && MP.shard ? "lobby" : null;
+        MP.roomKind === "everyone" && MP.shard ? lobbyName() : null;
     if (!primary || primary === roomPath()) return;
     probeAt = MP.clock + 75 + Math.random() * 30;
     const previous = MP.sock;
@@ -946,7 +949,7 @@ function placeTick(dt) {
     if ((PS.at -= dt) > 0) return;
     PS.at = 0.5;
     if (MP.connected) WC.config();       // (the kill switches never arrived — offline at boot: ask again, every 15 s at most)
-    const on = WC.flag("place") && MP.want && (MP.roomKind === "place" || (MP.roomKind === "everyone" && MP.room === "lobby"));
+    const on = WC.flag("place") && !abroad() && MP.want && (MP.roomKind === "place" || (MP.roomKind === "everyone" && MP.room === "lobby"));
     if (!on) {
         if (MP.roomKind === "place" && MP.want) switchRoom("lobby", "everyone");     // (the kill switch went off: back to the lobby)
         placeStop();

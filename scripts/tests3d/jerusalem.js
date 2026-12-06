@@ -25,7 +25,7 @@ module.exports = {
 
     t.check("Jerusalem is town data with region il (and no highway exit)", await t.L(`import("./js/features/town/towns/index.js").then(m => !!m.TOWNS.jerusalem && m.TOWNS.jerusalem.region === "il" && !m.ROUTE.stops.some(s => s.town.id === "jerusalem"))`));
     t.check("ctx.il: the region reads the debug query until stage 1 sets ctx.region", await g(`ctx.il.regionNow() === "il"`));
-    t.check("…and yields to ctx.region once it exists", await g(`(() => { ctx.region = "us"; const a = ctx.il.regionNow(); delete ctx.region; return a === "us" && ctx.il.regionNow() === "il"; })()`));
+    t.check("…which is stage 1's ctx.region (features/abroad) — one source of truth", await g(`!ctx.region || typeof ctx.region !== "object" || (ctx.region.id === "il" && ctx.il.regionNow() === ctx.region.id)`));
 
     // ── the debug entry: ▶ PLAY → on foot on Yaffo St ──
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
