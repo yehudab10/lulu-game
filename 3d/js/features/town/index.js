@@ -1184,6 +1184,12 @@ ctx.town = {
         if (!P) return null;
         return withPlan(P, () => { const sp = lotSpot(name); return sp ? Object.assign(spotWorld(sp), { built: false }) : null; });
     },
+    /** 🚌 Where the town standing at exitS is placed — pure, built or not (features/coach plans its route through towns it
+     *  isn't in): → { x, z, rot, cu, d0 }; a local point (lx, lz) is world (x + lx·cos rot + lz·sin rot, z − lx·sin rot + lz·cos rot). */
+    placement(id, exitS) {
+        const def = TOWNS[id], P = def && def.attach && ctx.world && ctx.world.highway ? placeAt(def, exitS, branchK(def, exitS)) : null;
+        return P ? { x: P.at.x, z: P.at.z, rot: P.at.rot, cu: P.cu, d0: P.d0 } : null;
+    },
     /** Add a solid (WORLD {x, z, r, kind}) to the town she's in — or to the one standing at `at` = { town, exitS }
      *  (Lulu's house on its empty lot: ci/hometown). → the collider, or null. */
     addCollider(c, at = null) {
