@@ -20,8 +20,9 @@ a PS5 controller; reports are in plain English.
   paragraphs. Read a source file once; after that work from line ranges.
 - **Decide, then build.** Write your plan as ≤ 15 lines at the top of `3d/docs/next/<branch>.md` in the first 20
   minutes, then build it. Don't write other planning documents.
-- **Test what you touched, once per batch.** Local: `SMOKE3D_ONLY=core,platform,<your tests>` under
-  `flock /tmp/lulu3d-browser.lock` (other agents share the browser). CI: ONE "3D full suite" dispatch per landing, on
+- **Test what you touched, once per batch.** Local: `SMOKE3D_ONLY=core,platform,<your tests>
+  scripts/testslot.sh node scripts/smoke3d.js` — up to 3 runs at once on this machine (one core each), so you don't
+  queue behind every other agent as the old single `flock /tmp/lulu3d-browser.lock` made you. CI: ONE "3D full suite" dispatch per landing, on
   your own branch, with the `groups=` string from `node scripts/affected.js` — never the whole suite (one agent does
   that at the end), never on main. **Never poll CI turn by turn:** wait in ONE shell command that sleeps until the run
   is done (an until-loop with `sleep 60` and `gh api repos/yehudab10/lulu-game/actions/runs/<id>` — `gh` porcelain
