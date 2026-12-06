@@ -64,7 +64,8 @@ query `?abroad=il&town=<id>`.
    kerb: the sherut / coach to a city); the way back; `ctx.region` + the overseas audit above; courier jobs ("can you
    take something to my cousin?") as the only luggage. Kept behind `?abroad=1` until Jerusalem is in.
 2. **Jerusalem** (`ci/jerusalem`): see its section.
-3. **Tel Aviv** (`ci/telaviv`): the beach promenade, white Bauhaus blocks, cafés + bars + night life, scooters, matkot.
+3. **Tel Aviv** (`ci/telaviv`): see its section.
+4. **Hotels abroad** (`ci/ilhotel`): see its section.
 
 ## `ci/jerusalem` — stage 2
 A compact Jerusalem she walks and rides, in Jerusalem stone, built on the town engine where the engine fits and
@@ -92,3 +93,75 @@ code-built where it doesn't. West → east along ONE spine, as in the real city:
 - Tests `jerusalem.js`: the spine is walkable end to end with no hole or wall in the way; the tram runs both ways and
   she gets off at the named stop; each buy works and nothing pays coins; the Kotel plaza has no ✋ at all; Shabbos
   closes the shuk by Israel's clock; the budget; a phone upright + sideways.
+
+## `ci/telaviv` — stage 3
+The owner (2026-12-06): "Tel Aviv would be like a party secular city and nice beaches" · "get to tlv soon". The OPPOSITE
+feel to Jerusalem's stone and quiet: white, sea, sun, noise, night. Same recipe as `ci/jerusalem` + `ci/jerusalem2`
+(read `ci-israel-2.md` first — its switches on the town engine, `features/jerusalem/apts.js`, the crowd weights, the
+framed tram stop, the budget table — and REUSE them; a second copy of any of it is a bug).
+East → west, city to sea, on ONE spine:
+- **Rothschild Boulevard**: the tree-lined middle walk (ficus canopy, benches, kiosks with tables, the bike / scooter
+  lane), white **Bauhaus** blocks either side (flat roofs, rounded balconies, ribbon windows, pilotis — a `telaviv`
+  apartment builder in the `apts.js` style; solar tanks here too).
+- **Dizengoff**: the round square with the fountain (code-built, it turns / sprays), cafés, shops (the storefronts
+  engine, parody names), a few one-joke walk-in rooms.
+- **The Tayelet + the beach** at the west end — the hero shot: the promenade (wave-pattern paving, palms, outdoor gym
+  bars she can use, shower posts, the lifeguard hut on stilts), sand, umbrellas + sunbeds in rows, the **sea** (one
+  animated water plane, shore foam, a breakwater; she can wade + swim — the hotel pool's swim state if it fits),
+  **matkot** on the wet sand as a tiny rally game (tok-tok-tok; pays nothing, a best score), a volleyball net, the
+  sunset over the water (the town's sky faces west: make the sunset happen where she looks).
+- **The party city**: beach bars + a rooftop bar (drinks behind `ctx.adult`; juice / limonana without), night life by
+  Israel's clock — music from doors, lights on, queues, people dancing on the sand after dark; **Thursday night is the
+  big night** (Israel's weekend), Friday afternoon is the beach; on Shabbos the city stays OPEN here (that is the
+  contrast with Jerusalem — cafés + the beach busy, shops with their own hours; no jokes about either way of life).
+- **Getting around**: rentable **scooters** on the boulevard + the promenade (✋ a parked scooter → she rides: fast
+  walking with a lean, a bell, a few coins as a sink, hop off anywhere — reuse an existing ride state such as Dina's
+  bike / an e-bike, don't write a vehicle), no car for her here.
+- **Skyline, far + cheap**: glass towers inland (a few merged boxes with lit windows at night), the old port's Jaffa
+  clock tower as a silhouette to the south.
+- **People**: the instanced crowd in beach + city looks (shorts, sundresses, joggers, dog walkers, surfers carrying
+  boards, tourists) at Jerusalem2's densities; jokes about PEOPLE (the guy who has an app idea, the matkot players who
+  never miss and never move for anyone, the dog with more followers than you).
+- **Between the cities**: Tel Aviv registers with `ctx.abroad.addDestination` like Jerusalem; ADD the missing link — a
+  sherut / bus Jerusalem ⇄ Tel Aviv from a stop in each (the `coach` pattern or abroad's own sherut card: a small fare,
+  ~45 game-minutes as a short ride / a nap), so she never has to go back through Ben Gurion to change city.
+- **The hotel lot**: leave ONE seafront lot on the Tayelet for the beach hotel (`hotel` in the town data — see the next
+  section for the shape); `ci/ilhotel` builds it. Don't build a hotel yourself.
+- Signs Hebrew + English, right-to-left correct, the strings listed in the notes. Pins on the 📱 Map with "what you get"
+  lines. Budget: the same table, same limits; LOW keeps the cheap half (no dancing crowd, a flat sea).
+- Tests `telaviv.js`: the spine walks end to end (no hole / wall), into the sea and back out, a scooter ride starts +
+  ends, matkot plays + pays nothing, the bars respect `ctx.adult`, Thursday night vs. a weekday morning differ, the
+  city ⇄ city ride both ways, the ER rule abroad holds, the budget, a phone upright + sideways.
+
+## `ci/ilhotel` — stage 4: a place to stay in Israel
+The owner (2026-12-06): "Lulu likely needs a hotel to stay in Israel as well". Today a run that starts abroad begins at
+the city's start spot — she has nowhere to sleep. Build the STAY, reusing the TKA Hotel's (`features/hotel/stay.js`:
+a booked room until noon the next day, the robe, room service, sleep till morning, the next run starts there) — ONE
+stays engine for every hotel, not a copy: lift what is TKA-only out of it if needed, with the hotel's tests still green.
+- **A town abroad declares its hotel as data**: `hotel: { id, name, door: { x, z, ry }, lot: { x0, x1, z0, z1 },
+  rooms: [{ id, name, price, perks }], style }` — the stays module (`features/abroad/stay.js` or `features/ilhotel/`,
+  your call) builds the exterior on the lot, the lobby + the room on the interiors engine, and the desk.
+- **Jerusalem — "The King Dovid"** (a parody of the grand old stone hotel; no real marks): a dignified stone front near
+  Jaffa Gate's end of the spine (find a lot in `towns/jerusalem.js`; ask nothing of the Old City), a lobby with too
+  much marble and a pianist, a room whose **window looks at the Old City walls** (the TKA window-view trick: a framed
+  camera, the walls lit at night). Dear.
+- **Tel Aviv — a white seafront tower** on the lot `ci/telaviv` leaves on the Tayelet (if it hasn't landed when you
+  get there, build to the data shape and test with a stub town entry): a breezy lobby, a room with a **balcony over the
+  sea + the sunset**, the pool on the roof if the TKA pool reuses cheaply. Mid-priced.
+- **A cheap bed in each city** so price is a choice, not a wall: a hostel bunk (a few coins; a snorer, a guitar guy —
+  one room, one joke) — and the FREE fallback stays: with no coins she still sleeps (a cousin's couch: Dodah Ruchie's
+  salon in Jerusalem — one small room, she is fed whether she wants it or not). Never stranded, never below 0.
+- **Why stay** (the owner keeps asking for reasons, see `ci/perks` + `ctx.hotel.guest()`): where she sleeps abroad is
+  where her next run starts (`ctx.abroad.startAbroad`); a night's sleep clears jet lag and gives "rested"; a hotel
+  guest gets the breakfast buffet (the Israeli hotel breakfast IS the joke: forty salads at 7 am → "fed"), the
+  concierge's tips that point at real things in that city, a safe for nothing (a gag), late checkout if she asks
+  nicely. Prices in coins (a tag may SHOW ₪). The TKA comp idea carries over as DATA: a `features/connect` row or two
+  (the King Dovid's doorman knows a TKA suite guest; business-class flyers get an upgrade when a room is free).
+- Shabbos in a hotel in Jerusalem: the Shabbos lift that stops on every floor, the lobby full of families, no check-in
+  desk payments from candle-lighting (she can pay before; a stay already booked just continues) — warm, jokes about
+  people only.
+- Overseas logic stays whole: a stay abroad never touches a US stay / home (`ctx.hotel.stay()` is the TKA's), a flight
+  home ends the stay, being sent home (`deport`) ends it, the day abroad starts at her bed there.
+- Tests `ilhotel.js`: book → room → sleep → the next run starts in that room, in that city; broke → the couch works;
+  the window / balcony view shows what it promises (measure it like `hotel2` / the cabin window: mostly walls / sea,
+  not a blank); a TKA stay in New York is untouched by all of it; Shabbos rule; a phone upright + sideways.

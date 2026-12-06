@@ -1,4 +1,5 @@
 # 2026-12-06: the hotel, a connected game, 18+ in the app
+- Owner (2026-12-06): Tel Aviv soon + a hotel to stay in Israel → `ISRAEL.md` sections `ci/telaviv` (stage 3) + `ci/ilhotel` (stage 4), builders started; bank accounts + credit cards "eventually" → roadmap 56 (kept, not started).
 - ✈️ **Israel is ON** (`features/abroad/data.js` › `SWITCH.on`, after both look passes: the trip `ci/israel1` + `ci/israel1b`, Jerusalem `ci/jerusalem` + `ci/jerusalem2`). `?abroad=0` turns it off for a page. What's New: `fly-to-israel` (the hotel's round-2 note stepped down to small: ≤ 3 big a day). Tel Aviv (stage 3) not started.
 
 - 2026-12-06 — 🚐 **No more invisible cars on LOW** (owner: "some driving npc cars can be invisible … mainly in the city"): on the LOW graphics level the moving town minivans and highway cars were drawn with the parked cars' see-through look, so one driving between the camera and Lulu vanished; they're always solid now. Test `carsvisible` checks what the renderer really draws in both towns at every level (ci/fixes6).
