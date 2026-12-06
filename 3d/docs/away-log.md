@@ -1,4 +1,5 @@
 # 2026-12-06: the hotel, a connected game, 18+ in the app
+- 📄 **`CLAUDE.md` slimmed** (the owner's go-ahead, 2026-12-06): 48.8 KB → 10.2 KB. The per-feature paragraph moved, text unchanged, to **`3d/FEATURES.md`** (one entry per feature — add / update entries THERE now); the classic 2D fragment map moved to `src/README.md`. The rules that applied to everyone stayed in `CLAUDE.md` as a short list. AGENTS.md §9 + RULES.md point to the new place.
 - Owner (2026-12-06): Tel Aviv soon + a hotel to stay in Israel → `ISRAEL.md` sections `ci/telaviv` (stage 3) + `ci/ilhotel` (stage 4), builders started; bank accounts + credit cards "eventually" → roadmap 56 (kept, not started).
 - ✈️ **Israel is ON** (`features/abroad/data.js` › `SWITCH.on`, after both look passes: the trip `ci/israel1` + `ci/israel1b`, Jerusalem `ci/jerusalem` + `ci/jerusalem2`). `?abroad=0` turns it off for a page. What's New: `fly-to-israel` (the hotel's round-2 note stepped down to small: ≤ 3 big a day). Tel Aviv (stage 3) not started.
 
