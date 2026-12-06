@@ -25,3 +25,5 @@ call gives Rested + coffee at the TKA start (no clock setting); friends in the t
 tested). Nothing in `features/airport/` or `features/casino/` edited.
 Tests: `hotel`, `hotelwake`, `hotel2` (budget on a phone, the tube walk, the mezzanine, the window plane + card, the day
 room, the valet, room service, the concierge, the cab, caps, no coins out, cards upright + sideways).
+Follow-up: the runway moved right outside (46 m) + passes slow as they cross; the watch shot is at the glass beside her (measured:
+the jet ≥ 25 % of the width sideways / ≥ 35 % upright for seconds; Lulu off the middle); tube seams + lit doorway; no ceiling blob.

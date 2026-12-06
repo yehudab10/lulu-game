@@ -45,7 +45,7 @@ Every row is one rule, asked of the gate; "test" = the `abroad.js` part (`ABROAD
 - **Gated (by the activity / the table above)**: law, hustle, underworld, heist, crime, partners, earn, day (Ima's list), roadevents,
   cameos, banter, community, cars, realestate, friends, together, party, multiplayer, openworld, onegame, world, airport stage 3
   (taxi runs are jobs).
-- **Unaffected (they live in America and only run there — she isn't there)**: journey, garage, parking, streets, town, homes, rides,
+- **Unaffected (they live in America and only run there — she isn't there)**: coach (Mazel Trails), journey, garage, parking, streets, town, homes, rides,
   exits, airport (the trip uses it), hotel (America; its valet / concierge favours run in the hotel, which she can't reach abroad — hook
   if ever needed: `ctx.region.allows("valet")`, already in the table), casino, shops, dealers, fuel, carcare, cameras (notices still
   arrive by mail at home — read at JFK), impound, cityhall, places, yeshiva, shul, lanes, clothes, playershops, storefronts, family,

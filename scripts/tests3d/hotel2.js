@@ -121,14 +121,31 @@ module.exports = {
     t.check(`her room draws in ${br2.calls} calls, ${br2.tris} triangles`, br2.calls <= 130 && br2.tris <= 150000, JSON.stringify(br2));
     // ── ✈️ the window: a plane in the frame within a few seconds, the spotter's card ticks ──
     const seen0 = await g(`ctx.hotel.debug.SAVE.spot.seen.length`);
-    await use("view");
+    await put(46 - 0.4, 0, -4.4 + 1.3, Math.PI);          // (at the window's ✋)
+    await t.frames(4);    await use("view");
     const f0 = await g(`L3.frames`);
     const inFrame = await t.until(`${R}.data.field && ${R}.data.field.pass && ${R}.data.field.pass.seenNow`, "a plane in the window", 8000);
     const secs = ((await g(`L3.frames`)) - f0) / 30;
     t.check(`✈️ at her room's window a real plane is in the picture after ${secs.toFixed(1)} s (≤ 6)`, inFrame && secs <= 6);
-    await t.frames(6);
-    await t.shot("window-plane");
+    // the pass at its closest: wide on screen for seconds, Lulu not in the middle of the picture
+    const closest = async (where, minW, minT, shot) => {
+      await g(`(window.__P = ${R}.data.field.pass, true)`);
+      const near = await t.until(`window.__P && window.__P.s != null && Math.abs(window.__P.s) < 10`, `the jet at its closest (${where})`, 20000);
+      const cov = await g(`ctx.hotel.debug.view.luluCovers(${R})`);
+      if (shot) await t.shot(shot);
+      await t.until(`!window.__P || window.__P.crossed`, `the jet gone by (${where})`, 20000);
+      const P = await g(`(() => { const P = window.__P || {}; return { kind: P.kind, maxW: +(P.maxW || 0).toFixed(2), t25: +(P.t25 || 0).toFixed(1), t35: +(P.t35 || 0).toFixed(1), fov: ${R}.set.camera.fov }; })()`);
+      const tt = minW >= 0.35 ? P.t35 : P.t25;
+      t.check(`✈️ ${where}: at its closest the ${P.kind === "dep" ? "take-off" : "landing"} spans ${Math.round(P.maxW * 100)} % of the screen's width (≥ ${minW * 100} %), ${tt} s that big (≥ ${minT})`, near && P.maxW >= minW && tt >= minT, JSON.stringify(P));
+      t.check(`…Lulu isn't in the middle of the picture (${where})`, cov === false);
+    };
+    await closest("her room, a phone sideways", 0.25, 2, "window-plane");
     await t.until(`__lulu3d.ctx.hotel.debug.SAVE.spot.seen.length > ${seen0}`, "the spotter's card ticks", 8000);
+    // …and a phone upright
+    await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
+    await g(`(() => { const r = ${R}; ctx.hotel.debug.view.watch(r, false); r.data.field.pass = null; r.data.field.jet.visible = false; ctx.hotel.debug.view.watch(r, true); return true; })()`);
+    await closest("her room, a phone upright", 0.35, 1, "window-plane-upright");
+    await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(6);
     const card = await g(`ctx.hotel.debug.view.spotCard()`);
     t.check(`📒 …the spotter's card ticks (${card.seen.join(", ")} — ${card.seen.length}/${card.of})`, card.seen.length > seen0);
     const real = await g(`(() => { const j = ${R}.data.field.jet; return { tris: Math.round((j.geometry.index ? j.geometry.index.count : j.geometry.attributes.position.count) / 3), model: !!L3.ctx && true }; })()`);
@@ -161,7 +178,16 @@ module.exports = {
     await use("watchR");
     const lob = await t.until(`${R}.data.field.pass && ${R}.data.field.pass.seenNow`, "a plane past the lobby's glass", 8000);
     t.check("🔭 from the lobby floor's window: a plane in the picture within a few seconds", lob);
+    await closest("the lobby's window", 0.25, 2, "window-plane-lobby");
     await g(`(ctx.hotel.debug.view.watch(${R}, false), true)`);
+    // the pool deck's rail (on the roof: the same field, further below)
+    await g(`(${R}.data.goPool(${R}), true)`);
+    await t.until(`${R}.data.atPool`, "up to the pool", 8000); await t.frames(10);
+    await put(-50 - 3, 0, -999, Math.PI);
+    await g(`(() => { const r = ${R}, o = r.lulu.obj.position; o.z = r.bounds.z0 + 0.4; return true; })()`);
+    await use("poolView");
+    await closest("the pool deck's rail", 0.25, 2, "window-plane-pool");
+    await g(`(() => { const r = ${R}; ctx.hotel.debug.view.watch(r, false); r.lulu.obj.position.set(8.6, 0, 2.6); r.data.atPool = false; r.bounds = r.data.lobbyBounds; return true; })()`);
 
     // ── 🛎️ the desk's card: what a room does, before she pays — fits a phone sideways + upright ──
     for (const [w, h, ori] of [[844, 390, "sideways"], [390, 844, "upright"]]) {

@@ -52,11 +52,10 @@ function roomSkin(rt) {
     }
     // [0,3H/4]–[H,H]: the ceiling — warm cream, a cove line, the pendant's pool of light in the middle
     { const y0 = H * 0.75, hh = H / 4;
-      g.fillStyle = "#EFE6D6"; g.fillRect(0, y0, H, hh);
-      const gl = g.createRadialGradient(H / 2, y0 + hh / 2, 4, H / 2, y0 + hh / 2, hh * 0.9); gl.addColorStop(0, "rgba(255,214,140,.95)"); gl.addColorStop(0.35, "rgba(255,214,140,.45)"); gl.addColorStop(1, "rgba(255,214,140,0)");
-      g.fillStyle = gl; g.fillRect(0, y0, H, hh);
-      g.strokeStyle = "rgba(150,120,80,.45)"; g.lineWidth = 3; g.strokeRect(10, y0 + 6, H - 20, hh - 12);
-      g.fillStyle = "#E0B23A"; g.beginPath(); g.arc(H / 2, y0 + hh / 2, 9, 0, 7); g.fill(); }
+      // (ci/hotel2 follow-up: no painted "pool of light" + gold dot any more — with no lamp under it, it read as a stray
+      //  brown blob on the ceiling)
+      g.fillStyle = "#F4EEE3"; g.fillRect(0, y0, H, hh);
+      g.strokeStyle = "rgba(150,120,80,.35)"; g.lineWidth = 3; g.strokeRect(10, y0 + 6, H - 20, hh - 12); }
     // [H/2,H]–[H,N]: curtains — red velvet folds under a gold rail
     { const x0 = H / 2, w = H / 2;
       for (let x = 0; x < w; x += 16) { const gr = g.createLinearGradient(x0 + x, 0, x0 + x + 16, 0); gr.addColorStop(0, "#8E1616"); gr.addColorStop(0.5, "#D32F2F"); gr.addColorStop(1, "#8E1616"); g.fillStyle = gr; g.fillRect(x0 + x, H, 16, H); }

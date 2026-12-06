@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-06 ──
+    { id: "mazel-trails", date: "2026-12-06", kind: "small", emoji: "🚌", title: "Take the bus to Lakewood", where: "midwood:coach",
+        text: "Mazel Trails runs from Avenue P to Lakewood and back. Get a window seat, buy a knish, nap till you're there. 12 a ride." },
     { id: "q-both-ways", date: "2026-12-06", kind: "small", emoji: "🚇", title: "The Q goes both ways",
         text: "A train runs each way now: Avenue J to Avenue M, and back. The button and the board say where you'll get off." },
     { id: "tka-round2", date: "2026-12-06", kind: "big", emoji: "✈️", title: "Walk the TKA's red tubes", where: "jfk:hotel",

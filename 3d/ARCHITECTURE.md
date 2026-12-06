@@ -1325,6 +1325,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.heist` | heist | `job` (Lulu's heist `{town, plan, bags, lost, phase: inside \| getaway \| pulled, stars}`) · `plan` (a cased bank / the tip `{town \| null, plan, via}`) · `robbery` / `snatcher` / `thief` (the live event) · `busy(except)` · `planHeist(town, planId)` · `cooldownLeft()` · `gear.{fireNet(from, {sure}), laySpikes(ahead, d), ripNet(), flatTyres(dur), netted, flat}` · `store` · `tune` / `pay` / `plans` · `debug.{robbery(opts), endRobbery, schedRobbery(), job, tip, snatch(mode), carTheft, enterBank, bypass(on)}` — 🏦 (`features/heist/`). Events `heist:robbery` {phase: staged \| start \| foiled \| escaped, where, how, pay}, `heist:job` {phase: tip \| plan \| start \| escaped \| busted \| failed}, `heist:snatch` {phase: approach \| dodged \| grab \| caught \| lost, n}, `heist:theft` {phase: warn \| stopped \| stolen \| recovered \| ditched}, `heist:gear` {kind: net \| spikes, phase}; stats `heistFoils`, `heistTackles`, `heistJobs`, `heistJobsClean`, `heistBusted`, `heistCased`, `heistBankVisits`, `heistSnatched`, `heistSnatchDodged`, `heistSnatchCaught`, `heistCarStolen`, `heistCarsRecovered`, `heistTheftStopped`, `heistNetted`, `heistSpiked`, best `heistBestPay` |
 | `ctx.airport` | airport | ✈️ the JFK exit (ON by default; `?airport=0` off; tests `&enable=airport`): `on` · `planned` ({s, no, name} — its exit metre, a pure function of fixed data) · `ready` (built) · `inside` (she's in the fenced landside) · `spans()` ([{a, b}] signs → accel lane: other planners keep out) · `kerb.pickup()` (the ARRIVALS pickup point {x, z, h} in the kerb lane at f 24 — null until it's built; stage 3's taxi runs) · `zones(s0, s1)` ([{s, a, b}] where the airport WILL be, fixed data only — empty until the switch-on; the towns' + rest areas' planners keep out) · stage 2 attaches `terminal` (`enter({door})`, `warm()`, `canEnter()`) on boot · `debug.{S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, borrow, BORROW, SEE, lotCars(), kerbShared(v, t), kerbAt(ms), kerbDrift(), kerbIsShared(), kerbLags(), enable(v), party(v), townsKeepOut(v), placeAt(s, {force}), ahead(m), buildNow(), fits(E), findSpot(s), frame(E), world(f, r), local(x, z), roads(), G(), planes(), vehicles(), kerbStats(), route(fx, fz, tx, tz), routes(), pullSpots(), kerbHolds(), KERB_EDGE, netDist(x, z), security(), low(), nearFence(x, z), fenceJoke(force), jokePhase(), perf()}` — ARCHITECTURE › The airport (+ › Polish) |
 | `ctx.hotel` | hotel | 🛎️ the TKA Hotel by JFK (roadmap 48 b; `?hotel=0` off): `open` · `ready` (standing with the airport) · `enter()` (the lobby from the red carpet) · `board()` (up the plane's air stairs: the Kugelstellation lounge) · `comp({ nights 1–7, suite, from })` (a COMPED stay — the casino's hand-off; kept in the save until she checks in) · `comps()` · `stay()` (her stay now or null) · `guest()` ({ in, tier, kind, until, room, suite, from } — ci/connected) · `desk(rt)` (the front desk's check-in) · `at(x, z)` (hotel-local → world) · `debug.{H, SAVE, OPEN, LOBBY_DEF, local(x, z), doorPos(), colliders(), build(), perf()}`. Events `hotel:built` {ms, tris} · `hotel:enter` {wake} · `hotel:checkin` {suite, from, room, nights, kind, until} · `hotel:checkout` {kind, early} · `hotel:tube` · `hotel:watch` · `hotel:spot` {livery} · `hotel:nap` · `hotel:room` · `hotel:robe` · `hotel:roomService` · `hotel:sleep` · `hotel:wake` · `hotel:pool` · `hotel:swim` · `hotel:plane` · `hotel:board` {rows} · `hotel:sit` {id} · `hotel:order` {what, cost} · `hotel:comp`; stats `hotelVisits`, `hotelStays`, `hotelNights`, `hotelSwims` — ARCHITECTURE › The TKA Hotel |
+| `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
@@ -3980,9 +3981,15 @@ cut-out sliding over them. Now ONE airfield (a ground texture with the runway at
 plane in the lobby) stands behind whichever window she's at (`VIEW.zones`: the lobby, her room, the pool deck — moved + dropped by
 that zone's height), and a full-size jet — the airport's own plane model (`models.airport_plane`, `airport/bake.js` ›
 `bakeTemplate`, baked once per parody livery, the sun baked into its vertex colours: one MeshBasic draw) — takes off or lands across
-it on the room's shared clock. ✋ a window (her room's chair, the pool's rail, the lobby floor's two window spots, the bridge's table
-for guests) = the watch shot (the engine's fixed shot at the glass) + a pass staged to cross the frame within ~3 s; the glass hums
-when one goes by. 📒 The spotter's card (`SPOTTER`, 8 parody tails): a tail counts when the jet is in the camera's frustum; the full
+it on the room's shared clock — on the runway RIGHT OUTSIDE (`VIEW.run` 46 m), slowing to ~`VIEW.slow` of its speed as it crosses
+the window (a take-off rotating, a landing floating past: a few seconds at its biggest). ✋ a window (her room's chair, the pool's
+rail, the lobby floor's two window spots, the bridge's table for guests) = she steps up to the glass and the WATCH SHOT takes the
+lens (`watch()` swaps the room's `updateCamera` for `watchCam` until she walks off): at the glass beside her (she's out of the
+picture), a spotter's lens (`WATCH.fov` / `fovTall` upright), between the lobby's mullions, following the jet a little; a pass is
+staged to cross within a few seconds; the glass hums when one goes by. `hotel2` measures it: at its closest the jet spans ≥ 25 %
+of an 844×390 screen's width for ≥ 2 s (room, lobby, pool), ≥ 35 % upright, and Lulu's body never covers the screen's middle
+(`view.luluCovers`). The tubes' walls: warm-lit low, cooler at the crown, a dark panel seam ring every 2.4 m, the floor strips
+fog-free, a lit doorway (`farDoor`) at each far end, the free camera eased ~10° off her axis so her head isn't on it. 📒 The spotter's card (`SPOTTER`, 8 parody tails): a tail counts when the jet is in the camera's frustum; the full
 card hangs a framed print in her room + the `hotelSpotter` stat (a badge), never coins. Nothing of `features/airport/` edited.
 **🛎️ A reason to take a room:** the desk's card says what each option DOES before she pays (`STAY2`; `<small>` second lines); a
 DAY ROOM (`STAY2.day` 60, `dayHours` 3, once a real day): the bed = a nap + a shower → Rested `dayRested` min, no morning, the next run
@@ -4067,6 +4074,29 @@ while paused `body.unstuck-paused #screen` sits above every fade (law's / cameos
 Tests: `scripts/tests3d/unstuck.js` (each stuck case on the highway, a ramp, a rest area, both towns, a room, the home
 start; a chase / a job untouched; the cooldown; hung scenes; every fade; 3,000-frame monkey runs with no false rescue),
 `unstuck2.js` (two pages: a passenger, friends see the auto-rescue, refused in a party game).
+
+## The Mazel Trails coach (`features/coach/`)
+
+The owner (2026-12-06): "a parody of a Monsey trails bus that goes from Brooklyn to Lakewood and vice versa where the
+player can actually ride the bus". A SCHEDULE, not a simulation: each coach's pose is a pure function of the world
+clock (`railNow`, the Q's clock) along one fixed world path, so every screen shows the same coach in the same place
+with no new messages. `path.js` builds the path once per (town, exit) pair: the town street (town data
+`coach: { street, along, name }`) → the interchange's cross road (`town/exit.js`'s lanes) → the on-ramp → the highway
+(every 18 m) → the off-ramp → the STOP at the T → the other town's street to its stop. It is timed with a forward and
+backward speed pass (accelerate, brake, hold at the stop sign). `poseAt(P, t)` gives the position and heading.
+
+She RIDES as a foot script (`ctx.foot.script`, `noPickups`, `footY` = the coach floor): `F.pos` follows her seat,
+so world streaming, the town hand-over (`town:enter` / `leave`) and the highway all work as if she walked. The coach
+waits at the T (`holdForTown`) until the town ahead stands. The town's models are loaded at boarding
+(`ctx.town.load`). The camera is her window seat (look around with the stick or a drag). The inside (seats,
+racks, the coat on four seats, the driver, 5 passengers with the shared idles) exists only for the coach she's in.
+Friends see her seated through her foot code: pose 11 with a seat prop id, plus her height (`foot/index.js`
+`heightCode` reads a script's `footY`). `ctx.useit.spot` maps a seat id to a world point. ✋ before departure
+gets her off. The fare (12, through `garage/buy.js`) is taken when it pulls out; every 10th ride is free. After
+`RIDE.napAfter` s, ✋ = 😴 nap: a dissolve to `RIDE.lastM` before the other exit, `rested` once a real day.
+The model is code-built (`model.js`): one merged body, glass, wheels (none on LOW) and a livery canvas, ≤ 14 draw
+calls with its stop. No service on Shabbos / Yom Tov (`seasons/calendar.js`); on Friday the last coach goes
+at 3 pm, and the board jokes about it. Nothing in Dina's mode. Tests: `coach` (Midwood → Lakewood and back), `coachfriends` (two pages: the shared seat).
 
 ## Abroad: the trip to Israel (`features/abroad/`, roadmap 49 stage 1)
 **One gate** — `ctx.region` (`region.js`): "us" | "il", saved; abroad is an activity in core's one-activity rule, so the
