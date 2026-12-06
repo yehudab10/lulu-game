@@ -24,7 +24,7 @@ export const SCORE = {
     lie: { base: -1, nature: { nosy: -2, soft: 1, strict: -1 }, facts: { trusted: 1, wild: -0.5 } },
     bribe: { base: 0, nature: { greedy: 3, strict: -4, proud: -1, soft: -1 }, facts: { crooked: 1 } },
     threaten: { base: -2, nature: { soft: 2, tough: -3, proud: -1, strict: -1 }, facts: { feared: 1.5 } },
-    rank: { base: -1, nature: { greedy: 2, proud: -2, strict: -1, soft: 0.5 }, facts: { trusted: 0.5 }, rung: 1 },
+    rank: { base: -1.5, nature: { greedy: 2, proud: -2, strict: -1, soft: 0.5 }, facts: { trusted: 0.5 }, rung: 1 },
     truth: { base: 0, nature: { tough: 2, strict: 1, nosy: 1, proud: -3, greedy: -1 }, facts: { wild: 0.5 }, drunk: -1 },
 };
 /** What a stance leaves behind (the deed's marks): by outcome. */

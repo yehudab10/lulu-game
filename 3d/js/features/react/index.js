@@ -227,7 +227,7 @@ function passerBy(max = TUNE.streetNear) {
 
 /** Deliver `row` through its channel. opts.force: ignore the gap (tests / debug). → true when it's waiting for her. */
 export function offer(row, opts = {}) {
-    if (!row || K.wait || S.wait || K.running) return false;
+    if (!row || K.wait || S.wait || K.running || !live() || (row.adult && !ctx.adult)) return false;
     const F = view(), who = R.val(row.who, F), P = person(who);
     const ch = R.channelOf(row), hook0 = R.val(row.hook, F) || "";
     if (ch === "street") {
@@ -277,7 +277,7 @@ export function check(force = false) {
     const F = view();
     const row = R.pick(ROWS, env(F, ch));
     if (!row) return null;
-    return offer(row) ? row : null;
+    return offer(row, { force }) ? row : null;
 }
 
 // ── the ticker: waits expire, the picker, the block's lines ──
@@ -354,7 +354,7 @@ on("boot", () => {
                 if (!w) { el.innerHTML = `<p class="lp-empty">Nobody's waiting on you.</p>`; return; }
                 const P = person(w.who), mv = moving();
                 el.innerHTML = `<div class="lp-note">${P.icon} <b>${esc(P.name)}</b> — “${esc(w.line)}”</div>`
-                    + `<button class="btn lp-row" id="rxAnswer"${mv ? " disabled" : ""}><span class="lp-tx"><b>${mv ? "Pull over first" : "Talk to " + esc(P.name)}</b><small>${mv ? "they'll wait" : "it'll only take a minute"}</small></span></button>`
+                    + `<button class="btn lp-row" id="rxAnswer"${mv ? " disabled" : ""}><span class="lp-tx"><b>${mv ? "Pull over first" : "Talk to " + esc(P.name.replace(/^The /, "the "))}</b><small>${mv ? "they'll wait" : "it'll only take a minute"}</small></span></button>`
                     + `<button class="btn lp-row" id="rxLater"><span class="lp-tx"><b>Not now</b><small>they'll ask another time</small></span></button>`;
                 const a = el.querySelector("#rxAnswer"), b = el.querySelector("#rxLater");
                 if (a && !mv) a.addEventListener("click", () => answerText());

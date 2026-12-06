@@ -14,7 +14,7 @@ export const CAST = {
     // 🚓 the precinct
     pomerantz: { name: "Officer Pomerantz", icon: "🚓", color: "#1A3A6B", group: "law", town: "", at: "the precinct desk", nature: ["strict", "soft"], rel: { knish: "feud" } },
     knish: { name: "Officer Knish", icon: "👮", color: "#283593", group: "law", town: "", at: "the beat", nature: ["greedy"], rel: { pomerantz: "feud" } },
-    trafficCop: { name: "The officer", icon: "👮", color: "#1A3A6B", group: "law", town: "", at: "the side of the road", nature: ["strict", "proud"], rel: {} },
+    trafficCop: { name: "The officer", icon: "👮", color: "#1A3A6B", group: "law", town: "", at: "the side of the road", nature: ["strict", "greedy"], rel: {} },
     // 🏛️ City Hall
     mayor: { name: "The mayor", icon: "🎩", color: "#4E342E", group: "hall", town: "", at: "City Hall", nature: ["greedy", "proud"], rel: { teitelbaum: "friend" } },
     teitelbaum: { name: "Mrs. Teitelbaum", icon: "📝", color: "#6D4C41", group: "hall", town: "", at: "the Permits window", nature: ["strict", "nosy"], rel: { mayor: "friend", gold: "friend" } },

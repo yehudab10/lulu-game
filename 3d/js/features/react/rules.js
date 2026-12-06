@@ -26,7 +26,7 @@ export function points(fact, scope, counters, deeds, cast) {
         if (scope === "*") knows = true;
         else if (isPerson) knows = w.includes(scope);
         else knows = d.g === scope || w.some(id => cast && cast[id] && cast[id].group === scope);
-        if (knows) p += m * (d.x || 2);          // (a deed's mark is worth 2 points: one level-step needs a couple of them)
+        if (knows) p += m * (d.x || 3);          // (a deed's mark is worth 3 points: two good deeds make a level 2)
     }
     return Math.max(0, p);
 }
@@ -45,7 +45,7 @@ export function view(base) {
     F.is = (fact, scope) => (base.lv(fact, scope) | 0) >= TUNE.isAt;
     F.chose = id => (S.chose[id] ? S.chose[id].c : null);
     F.out = id => (S.chose[id] ? S.chose[id].o || "" : null);
-    F.since = id => (S.chose[id] ? (base.day | 0) - (S.chose[id].d | 0) : Infinity);
+    F.since = id => (S.chose[id] ? (base.day | 0) - (S.chose[id].d | 0) : -1);          // (-1: never — a consequence needs its first beat)
     F.flag = k => (S.flags ? S.flags[k] : undefined);
     F.drinking = () => base.state === "tipsy" || base.state === "drunk";
     return F;
