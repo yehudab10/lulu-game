@@ -53,8 +53,8 @@ ctx.enabled = id => !ctx.TEST || ENABLED.has(id) || ENABLED.has("all");
 // (a boolean). ON on the web AND in the iPhone app (Capacitor) since app version 2.1.0 — the owner, 2026-12-06: "flip on
 // the 18+ stuff for iOS as well". The app updates its web game over the air (AGENTS golden rule 4c), so its rating must
 // match what Apple reviewed: that is why package.json "version" + "ota"."minNative" went to 2.1.0 in the SAME commit —
-// a 2.0.0 (13+) app keeps its last copy, without the casino, until it is updated to the 2.1.0 build (whose Age Rating
-// answers say Simulated Gambling: Frequent → 18+; STORE_LISTING.md › 5b). To go back to 13+: ADULT_APP = false + a new
+// a 2.0.0 app keeps its last copy, without the casino, until it is updated to the 2.1.0 build (submitted by the owner with
+// Simulated Gambling: Infrequent — 13+; Frequent / 18+ is the fallback if App Review asks; STORE_LISTING.md › 5b). To go back to 13+: ADULT_APP = false + a new
 // build + minNative raised again. `?adult=0` turns it off anywhere (tests, a quick check).
 // Dina's mode never shows anything behind it (each feature checks ctx.G.mode too).
 const ADULT_APP = true;
