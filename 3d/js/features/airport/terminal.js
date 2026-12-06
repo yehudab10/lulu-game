@@ -134,7 +134,7 @@ function build(rt) {
     const dg = sp("dog");
     d.dog = C.addDog({ x: dg.x, z: dg.z, ry: dg.ry, home: { x: dg.x, z: dg.z } });
     // the check-in lines (inside each desk's ropes) — Kugel Air's is the long one, Shmear Jet has none
-    for (const [k, n] of [["kugel", 3], ["eloy", 2]]) {
+    for (const [k, n] of [["kugel", 2], ["eloy", 1]]) {      // (ci/jfk2, owner 2026-12-06: ~10 % fewer people — one off each line in front of the counters)
         const s = sp(k);
         for (let i = 0; i < n; i++) C.add({ look: i === 1 ? "woman" : "man", x: s.x + (i % 2 ? 0.12 : -0.1), z: -2.85 + i * 0.75, ry: Math.PI, bag: true, seed: 0.13 * (i + 1) + (k === "eloy" ? 0.5 : 0) });
     }
@@ -150,26 +150,28 @@ function build(rt) {
         });
     });
     d.shuffleT = 4; d.shuffleK = 0;
-    // the arrivals greeters (signs up) + the guy reading the board
+    // the arrivals greeters (signs up)
     for (let k = 0; k < 4; k++) { const s = sp("greeter" + k); C.add({ id: "greeter" + k, look: k === 2 ? "woman" : "man", x: s.x, z: s.z, ry: Math.PI, pose: { hold: true }, seed: 0.21 * k + 0.05 }); }
-    C.add({ look: "man", x: -6.6, z: -3.7, ry: Math.PI + 0.25, seed: 0.66, pose: { phone: true } });
+    // (ci/jfk2: the man who stood reading the departures board is gone — he hid it)
     // the gate: people waiting, the man asleep across four seats
-    for (const [r, i, look] of [[0, 1, "woman"], [0, 4, "man"], [1, 0, "man"], [1, 5, "woman"], [2, 5, "kid"]]) {
+    for (const [r, i, look] of [[0, 4, "man"], [1, 0, "man"], [1, 5, "woman"], [2, 5, "kid"]]) {      // (ci/jfk2: the front row by the gate desk thinned)
         const s = sp(`seat${r}_${i}`);
         C.add({ look, x: s.x, z: s.z, ry: Math.PI, pose: { sit: true }, seed: 0.17 * (r * 6 + i) + 0.02 });
     }
-    d.taken = new Set(["0_1", "0_4", "1_0", "1_5", "2_5", "2_0", "2_1", "2_2", "2_3"]);
+    d.taken = new Set(["0_4", "1_0", "1_5", "2_5", "2_0", "2_1", "2_2", "2_3"]);
     const sl = sp("sleeper");
     A.sleeper = C.add({ id: "sleeper", look: "man", x: sl.x - 0.95, z: sl.z - 0.1, y: 0.62, ry: -Math.PI / 2, pose: { lie: true }, top: "#6D4C41", scale: 1.08, named: true, collide: false });
     for (const k of [0, 3]) { const s = sp(`seat2_${k}`); const b = tprop("Suitcase"); b.position.set(s.x, 0.52, s.z); b.rotation.set(Math.PI / 2, 0, 0.2); recolour(b, k === 0 ? "#6A1B9A" : "#2E7D32"); rt.add(b); }
     // the food court: people eating
-    for (const [k, j] of [[0, 0], [1, 1], [2, 0]]) { const s = sp(`eat${k}_${j}`); C.add({ look: k === 1 ? "woman" : "man", x: s.x, z: s.z, ry: s.ry, pose: { sit: true, talk: k === 2 }, seed: 0.29 * k + 0.4 }); }
+    // (ci/jfk2: the table by the security exit is free)
+    for (const [k, j] of [[1, 1], [2, 0]]) { const s = sp(`eat${k}_${j}`); C.add({ look: k === 1 ? "woman" : "man", x: s.x, z: s.z, ry: s.ry, pose: { sit: true, talk: k === 2 }, seed: 0.29 * k + 0.4 }); }
     // walkers rolling suitcases: landside laps + airside laps
     const land = path([[-25.5, 3.4], [3.6, 3.4], [3.6, 0.2], [-25.5, 0.2]]), air = path([[13.6, 5.0], [27.0, 5.0], [27.0, 4.2], [13.6, 4.2]]);
-    for (let i = 0; i < 5; i++) C.add({ look: i === 2 ? "woman" : i === 4 ? "kid" : i % 2 ? "woman" : "man", path: land, u: i * land.total / 5, speed: 1.15 + (i % 3) * 0.15, bag: i !== 4, seed: 0.11 * i + 0.3 });
+    for (let i = 0; i < 4; i++) C.add({ look: i === 2 ? "woman" : i % 2 ? "woman" : "man", path: land, u: i * land.total / 4,      // (ci/jfk2: 5 → 4)
+        speed: 1.15 + (i % 3) * 0.15, bag: i !== 4, seed: 0.11 * i + 0.3 });
     for (let i = 0; i < 2; i++) C.add({ look: i ? "man" : "woman", path: air, u: i * air.total / 2, speed: 1.2, bag: true, seed: 0.37 * i + 0.6 });
     // the family with ten kids doing laps of the food court looking for gate 18 (it's right there)
-    const fam = path([[13.8, 3.1], [19.6, 3.1], [19.6, -3.9], [13.8, -3.9]]);
+    const fam = path([[13.8, 3.1], [19.6, 3.1], [19.6, -1.0], [13.8, -1.0]]);      // (ci/jfk2: off the security → gate walkway, was z −3.9)
     d.family = [];
     A.ima = C.add({ id: "ima", look: "woman", path: fam, u: 11, speed: 1.05, top: "#00897B", hair: "#3E2723", bag: true, named: true });
     d.family.push(A.ima);

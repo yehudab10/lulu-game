@@ -30,12 +30,28 @@ function matsFor(hex) {
     return m;
 }
 
+function geos() {
+    if (!geoCol) {
+        geoCol = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true); geoCol.translate(0, 0.5, 0);
+        geoRing = new THREE.RingGeometry(0.8, 1, 36, 1); geoRing.rotateX(-Math.PI / 2);
+    }
+}
+/** The same "go here" light for a room's OWN scene (the interiors engine — features/abroad: her next step in Terminal 4½):
+ *  a group to add + place + show / hide, on the shared geometry + materials (a room never owns them, so never frees them);
+ *  beaconTime(t) shimmers it where the world's tick doesn't run. */
+export function beaconGroup(hex = "#FFD54F", r = 1, h = 3) {
+    geos();
+    const m = matsFor(hex), g = new THREE.Group(), col = new THREE.Mesh(geoCol, m.col), ring = new THREE.Mesh(geoRing, m.ring);
+    col.scale.set(r * 0.55, h, r * 0.55); ring.scale.setScalar(r); ring.position.y = 0.04;
+    col.frustumCulled = false;
+    g.add(col, ring);
+    return g;
+}
+export function beaconTime(t) { for (const m of mats.values()) m.col.uniforms.time.value = t; }
+
 class Beacon {
     constructor() {
-        if (!geoCol) {
-            geoCol = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true); geoCol.translate(0, 0.5, 0);
-            geoRing = new THREE.RingGeometry(0.8, 1, 36, 1); geoRing.rotateX(-Math.PI / 2);
-        }
+        geos();
         this.g = new THREE.Group();
         this.col = new THREE.Mesh(geoCol, matsFor("#FFD54F").col);
         this.ring = new THREE.Mesh(geoRing, matsFor("#FFD54F").ring);

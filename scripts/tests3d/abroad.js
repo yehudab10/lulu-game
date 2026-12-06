@@ -85,6 +85,43 @@ async function body(t) {
     await t.frames(3);
   }
   const idle = `(!ctx.dialogOpen && !${R}.busy && !${R}.auto)`;
+  /** Stand her at (x, z) facing +x (down the hall toward the gates), the camera behind her. */
+  const standAt = (x, z, yaw = Math.PI / 2) => g(`(() => { const r = ${R}; r.lulu.obj.position.set(${x}, 0, ${z}); r.vel.set(0, 0, 0); r.lulu.obj.rotation.y = ${yaw}; r.yaw = ${yaw}; if (ctx.cam.free) { ctx.cam.free.yaw = ${yaw}; ctx.cam.free.release && ctx.cam.free.release(); } return true; })()`);
+  const GW = `${R}.data.gateway`;
+  /** 🛫 The jet bridge (ci/jfk2): she WALKS it — the stick held — behind the passengers ahead (never past them), the
+   *  attendant's one line at the door, ≤ 25 s; the lens stays inside the tube and doesn't pump. → true when she's through. */
+  async function walkTube(label, shots = null) {
+    if (!await inRoom("tkaBridge", `${label}: into the jet bridge`)) return false;
+    const way = await g(`${R}.data.on ? "on" : "off"`);
+    t.check(`${label}: passengers with bags ahead of her in the tube`, await g(`${R}.data.pax.filter(p => !p.a.gone).length >= 2`));
+    if (shots) { await t.frames(20); await t.shot(shots + "-tube"); }
+    await t.stick(0, -1);
+    let passed = false, inside = true, pump = [], tz = 0;
+    for (let i = 0; i < 400; i++) {
+      await t.frames(6);
+      const s = await g(`(() => { const r = window.__interiors.room; if (!r || r.def.id !== "tkaBridge" || !r.ready) return null; const P = r.lulu.obj.position, C = r.set.camera.position, d = r.data, on = d.on;
+        const ahead = d.pax.filter(p => !p.a.gone && (on ? p.a.z < P.z : p.a.z > P.z)).length, behind = d.pax.filter(p => !p.a.gone && (on ? p.a.z > P.z + 0.3 : p.a.z < P.z - 0.3)).length;
+        return { z: P.z, ahead, behind, cx: C.x, cy: C.y - (P.y || 0), cd: Math.abs(C.z - P.z), said: d.said, t: d.t }; })()`);
+      if (!s) break;
+      if (s.behind > 0) passed = true;
+      if (Math.abs(s.cx) > 0.7 || s.cy > 2.25 || s.cy < 1.3) inside = false;
+      if (way === "on" ? s.z < -2 && s.z > -12 : s.z > -12 && s.z < 0) pump.push(s.cd);
+      if (shots && !tz && (way === "on" ? s.z < -7 : s.z > -7)) {
+        tz = 1; await t.shot(shots + "-tube-walk");
+        await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(20); await t.shot(shots + "-tube-wide");
+        await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(10);
+      }
+      if (shots && way === "on" && s.said && tz === 1) { tz = 2; await t.shot(shots + "-plane-door"); }
+    }
+    await t.stick(0, 0);
+    const last = await g(`${D}.BR.last`);
+    t.check(`${label}: she walked the whole tube herself (${way}), ${last && last.t ? last.t.toFixed(1) : "?"} s — a queue that moves, never dead time`, !!last && last.t >= 6 && last.t <= 25, JSON.stringify(last));
+    t.check(`${label}: never squeezed past the passengers ahead (one person wide)`, !passed);
+    t.check(`${label}: the lens stays inside the tube (no wall, no ceiling)`, inside);
+    const pr = pump.length ? Math.max(...pump) - Math.min(...pump) : 0;
+    t.check(`${label}: …and doesn't pump in and out (${pr.toFixed(2)} m)`, pump.length >= 3 && pr < 0.45, JSON.stringify(pump.slice(0, 12).map(v => +v.toFixed(2))));
+    return true;
+  }
   const phase = () => g(`ctx.abroad.status().phase`);
   const startOnFoot = async () => {
     if (await g(`ctx.state === "footRun" && ctx.foot.phase === "walk"`)) return true;
@@ -189,20 +226,38 @@ async function body(t) {
     await use("line", "trip: the security line");
     await talk(`__lulu3d.ctx.abroad.status().phase === "security" && ${R}.data.side === "air" && ${idle}`, "trip: through security", /Wait in line/, 400);
     t.check("trip: security cleared = a step", await phase() === "security");
+    // 🛫 finding the gate (ci/jfk2): out of security — the sign over the walkway with HER gate lit, TKA's board with her row lit,
+    // the "go here" light on passport control (the 📱 row's next step)
+    await standAt(14.4, -3.4);
+    await t.frames(60);
+    t.check("gate: the hanging signs light her gate's number", await g(`${GW}.keys.lit === true && ${GW}.signs.length >= 2`));
+    t.check("gate: TKA's board shows her flight, lit", await g(`${GW}.keys.board.includes("true")`));
+    t.check("gate: the light points at passport control (her next step)", await g(`${GW}.at === "tkaPassport" && ${GW}.light.visible`), String(await g(`${GW}.at`)));
+    await t.shot("airside-exit");
     // ── passport control ──
     await use("tkaPassport", "trip: passport control");
     await t.frames(20);
     await t.shot("passport-control");
     await talk(`ctx.abroad.status().phase === "passport" && ${idle}`, "trip: stamped", /Settle/, 200);
     t.check("trip: stamped (a clean file)", await phase() === "passport");
+    t.check("gate: …then the light moves to the gate's podium", await g(`(() => { const G = ${GW}, h = ${R}.hots.find(h => h.id === "gateDesk"); return G.at === "gateDesk" && Math.hypot(G.light.position.x - h.x, G.light.position.z - h.z) < 0.1; })()`));
+    t.check("gate: the gate's board shows HER flight (not the hall's gag board)", await g(`${GW}.gate.mesh.visible && !${R}.data.gateBoard.mesh.visible`));
+    await standAt(14.2, -2.4);
+    await t.frames(60);
+    await t.shot("gate-from-12m");
     // ── the gate, by groups ──
     await skipTo(400);
     await use("gateDesk", "trip: gate 18");
     await talk(idle, "trip: not your group yet", null, 20);
     t.check("trip: still at the gate (not her group)", await phase() === "passport");
     await skipTo(420 - 35 * 4 - 2);
-    await use("gateDesk");
-    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaCabin"`, "trip: boarding", null, 40);
+    await t.frames(20);
+    t.check("gate: her group's called → the door's frame pulses", await g(`${GW}.pulse === 1`));
+    await use("gateDesk", "trip: the podium (her ✋, not the seats')");
+    await t.frames(12);
+    await t.shot("gate-podium");
+    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaBridge"`, "trip: scanned → the lane → the door", null, 60);
+    if (!await walkTube("trip: boarding", "board")) return;
     if (!await inRoom("tkaCabin", "trip: in the cabin")) return;
     t.check("trip: her car stays where it was", (await g(`JSON.stringify((ctx.cars && ctx.cars.list ? ctx.cars.list() : []).map(c => [c.key, c.kind === "with" ? "left" : c.kind]))`)).length >= 2);
     await t.frames(60);
@@ -248,6 +303,7 @@ async function body(t) {
     const c1 = await coins();
     await use("flight");
     await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id !== "tkaCabin"`, "trip: sleep", /Sleep|sleep/, 30);
+    if (!await walkTube("trip: landing — out of the plane, up the bridge", "arrive")) return;
     if (!await inRoom("benGurion", "trip: Ben Gurion")) return;
     t.check("trip: the region is Israel", await g(`ctx.region.abroad && ctx.region.id === "il"`));
     t.check("trip: jet lag (economy, slept = a little)", await g(`ctx.perks && ctx.perks.has ? ctx.perks.has("jetlag") : true`));
@@ -278,11 +334,13 @@ async function body(t) {
     await talk(`ctx.abroad.status().phase === "passport" && ${idle}`, "trip: one question at security", /./, 40);
     await skipTo(420 - 35 * 4 - 2);
     await use("bgGate");
-    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaCabin"`, "trip: boarding home", null, 40);
+    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaBridge"`, "trip: boarding home", null, 60);
+    if (!await walkTube("trip: Ben Gurion's jet bridge")) return;
     if (!await inRoom("tkaCabin", "trip: the cabin home")) return;
     t.check("trip: no coins came out (the trip is pure spend)", (await coins()) <= c1);
     await g(`(${R}.data.t = 999, true)`);
     await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id !== "tkaCabin"`, "trip: the captain lands it", null, 60);
+    if (!await walkTube("trip: JFK — up the bridge")) return;
     if (!await inRoom("terminal", "trip: landed at JFK", 120000)) return;
     t.check("trip: America again", await g(`!ctx.region.abroad`));
     await t.until(`window.__interiors.room.hots.some(h => h.id === "imaHome")`, "trip: Ima at arrivals", 10000);
@@ -312,7 +370,8 @@ async function body(t) {
     await g(`(() => { const r = ${R}; r.lulu.obj.position.set(24, 0, 0); return true; })()`);
     await skipTo(61);
     await talk(`ctx.abroad.status().phase === "boarded" || (window.__interiors.room && window.__interiors.room.def.id === "tkaCabin")`, "missed: standby — she waited it out → a seat", null, 80);
-    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaCabin"`, "missed: onto the plane", null, 20);
+    await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaBridge"`, "missed: onto the plane", null, 40);
+    await walkTube("missed: standby");
     await inRoom("tkaCabin", "missed: standby boarded");
     await g(`${D}.reset()`);
     await g(`(${R}.leave(), true)`);
