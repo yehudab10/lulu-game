@@ -387,9 +387,8 @@ const _fb = {}, _fp = {};
 function flowAi(dt, c) {
     const D = c.data, F = D.corr, k = D.fk;
     if (TT.flowSolo && dt > 0) {
-        // (only near her: far away nobody sees it wait, and its lane is checked against every car on the road)
-        const P = ctx.car && ctx.car.pos, near = !P || Math.hypot(c.x - P.x, c.z - P.z) < 160;
-        if (near && flowBlocked(F, k, flowClock(k))) k.hold += dt * 1000;
+        // (everywhere, not just near her car: she may be on foot a street away, watching a van wait at a crossing)
+        if (flowBlocked(F, k, flowClock(k))) k.hold += dt * 1000;
     }
     const ms = flowClock(k);
     flowPose(F, ms / 1000 + k.phase, _fp);

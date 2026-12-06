@@ -77,6 +77,9 @@ const _cl = {}, _ol = {};
 export const LOD_D = 100;
 /** Instances in each of the two instanced draws (the town’s far minivans + the through traffic’s — ci/fixes7: 24 → 64). */
 const LOD_N = 64;
+// (corridor cars: the FLOW_FULL.n nearest within FLOW_FULL.d are full builds, the rest the near instanced one — a bounded cost)
+const FLOW_FULL = { high: { d: 70, n: 4 }, other: { d: 40, n: 1 } };   // (~18 draws a full build)
+const _fullC = [];
 let lodIM = null;
 function lodMesh() {
     if (lodIM) return lodIM;
@@ -114,7 +117,10 @@ export function lodDrivers(cam, far = 210, near = 45) {
             c.obj.visible = vis && !lod && !lw;
         }
         // 🚗 the through traffic (features/town/flow.js → openworld/towntraffic.js's corridors): the same rules — past LOD_D
-        // in the one far instanced draw, on LOW in the near one (ci/fixes7)
+        // in the one far instanced draw, on LOW in the near one — and on the other levels past FLOW_FULL in the near one too
+        // (a parkway at rush hour is a dozen and more of them; full builds only up close) (ci/fixes7)
+        const full = ctx.gfx && ctx.gfx.tier === "high" ? FLOW_FULL.high : FLOW_FULL.other;
+        _fullC.length = 0;
         for (const c of ctx.traffic.cars) {
             const D = c.data;
             if (!D || !D.flowCar) continue;
@@ -122,9 +128,16 @@ export function lodDrivers(cam, far = 210, near = 45) {
             let vis = d < near;
             if (!vis && d < far) { toLocal(c.x, c.z, _ol); vis = !sightBlocked(_cl.x, _cl.z, _ol.x, _ol.z); }
             D.flowLod = !!im && vis && d > LOD_D;
-            D.flowLow = low && vis && !D.flowLod;
-            c.obj.visible = vis && !D.flowLod && !D.flowLow;
+            D.flowLow = vis && !D.flowLod && (low || (d > full.d && !!lowMesh()));
+            D.flowD = d;
+            if (vis && !D.flowLod && !D.flowLow) _fullC.push(c);
         }
+        if (_fullC.length > full.n && lowMesh()) {
+            _fullC.sort((a, b) => a.data.flowD - b.data.flowD);
+            for (let i = full.n; i < _fullC.length; i++) _fullC[i].data.flowLow = true;
+        }
+        for (const c of ctx.traffic.cars) { const D = c.data; if (D && D.flowCar) c.obj.visible = _fullC.includes(c) && !D.flowLow; }
+        _fullC.length = 0;
     }
     drawLod();
 }

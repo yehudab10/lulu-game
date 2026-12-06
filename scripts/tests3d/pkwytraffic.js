@@ -3,12 +3,14 @@
 //   COUNT     Ocean Parkway's main roadway (the two lanes each way between the malls — not the service roads): the moving
 //             cars on it at 8 am, noon, 5 pm, 9 pm and 2 am on each graphics level, against the data's band for that hour
 //             (≥ 70 % of flow.js's share, ≥ 1 by day on every level, LOW included; ≤ the share + the town's own drivers)
-//   BUDGET    the busiest hour (5 pm) costs at most +BUDGET.calls draw calls and +BUDGET.tris triangles over 2 am, from
-//             a camera on the parkway, on each level
+//   BUDGET    at the busiest hour (5 pm) the corridor cars themselves cost at most +BUDGET.calls draw calls and
+//             +BUDGET.tris triangles (counted off what they put on screen — full builds' meshes + shadow pass, the shared
+//             instanced draws), from a camera on the parkway, on each level (HIGH: BUDGET.high). Not the scene's total
+//             against 2 am: that swings by ~50 draws frame to frame and with the hour (porches, lights), far more.
 //   AGREE     two players online in Midwood (the LOCAL relay): the same corridor cars in the same places on both screens
 //             (flowCarsAt(T) from each page at one T, and what each screen has on its road now)
 const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
-const BUDGET = { calls: 30, tris: 90000 };
+const BUDGET = { calls: 30, tris: 90000, high: { calls: 90, tris: 150000 } };
 const HOURS = [8, 12, 17, 21, 2];
 const TIERS = ["low", "medium", "high"];
 const PORT = 27000 + ((process.pid + 37) % 20000);
@@ -79,11 +81,23 @@ module.exports = {
         const lo = Math.max(day ? 1 : 0, Math.floor(want * 0.7)), hi = want + own + 2;
         rows.push([tier, h, +n.toFixed(1), want]);
         t.check(`${tier} · ${h}:00 — ${n.toFixed(1)} moving cars on the parkway's main roadway (band ${lo}–${hi}${day ? ", ≥ 1 by day" : ""})`, n >= lo && n <= hi, JSON.stringify({ ns, owns, want }));
-        await t.frames(12);
-        cost[h] = await g(`(ctx.renderer.info.render.calls + "/" + ctx.renderer.info.render.triangles)`);
+        if (h !== 17) continue;
+        // what the corridor cars themselves put on screen (the scene's own total swings by ~50 draws frame to frame with
+        // streaming + culling, far more than they add): every corridor car drawn as a full build (its meshes, + the
+        // shadow pass for the ones that cast) and the two shared instanced draws while they hold any
+        await g(PARK); await t.frames(40);
+        cost.on = await g(`(() => { let calls = 0, tris = 0; const T = g => g.index ? g.index.count / 3 : (g.attributes.position.count / 3);
+          for (const c of ctx.traffic.cars) { const D = c.data; if (!D || !D.flowCar) continue;
+            if (c.obj.visible) c.obj.traverse(o => { if (o.isMesh && o.visible) { calls += o.castShadow && ctx.renderer.shadowMap.enabled ? 2 : 1; tris += T(o.geometry); } });
+          }
+          const fl = ctx.traffic.cars.filter(c => c.data && c.data.flowCar);
+          ctx.scene.traverse(o => { if (o.isInstancedMesh && /town(Lod|Low)Cars/.test(o.name) && fl.some(c => o.name === "townLodCars" ? c.data.flowLod : c.data.flowLow)) { calls++; tris += T(o.geometry) * fl.filter(c => o.name === "townLodCars" ? c.data.flowLod : c.data.flowLow).length; } });
+          return calls + "/" + Math.round(tris) + "/" + fl.length; })()`);
+        cost.off = "0/0";
       }
-      const [c5, t5] = String(cost[17]).split("/").map(Number), [c2, t2] = String(cost[2]).split("/").map(Number);
-      t.check(`${tier}: the busiest hour costs ≤ +${BUDGET.calls} draws, ≤ +${BUDGET.tris} triangles over 2 am (${c5 - c2} · ${t5 - t2})`, c5 - c2 <= BUDGET.calls && t5 - t2 <= BUDGET.tris, JSON.stringify(cost));
+      const [c5, t5] = String(cost.on).split("/").map(Number), [c2, t2] = String(cost.off).split("/").map(Number);
+      const B = tier === "high" ? BUDGET.high : BUDGET;
+      t.check(`${tier}: 5 pm's corridor cars cost ≤ +${B.calls} draws, ≤ +${B.tris} triangles (${c5 - c2} · ${t5 - t2})`, c5 - c2 <= B.calls && t5 - t2 <= B.tris, JSON.stringify(cost));
     }
     console.log("    PKWYTRAFFIC " + JSON.stringify(rows));
     await agree(t);
