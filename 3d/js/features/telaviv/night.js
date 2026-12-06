@@ -28,7 +28,7 @@ export const NIGHT = {
     at: 0.45,                                   // ctx.atmos.night above this = night here
     bar: { x: -135, z: 78 }, floor: { x: -135, z: 93 }, kiosk: { x: 0, z: -172 },
     goods: {
-        tlvLimonana: { icon: "🍋", name: "Frozen limonana (lemon + mint)", price: 6, perk: "coffee", mins: 10, does: "☕ walks + runs 15% faster for 10 min", look: "cup" },
+        tlvLimonana: { icon: "🥤", name: "Frozen limonana (lemon + mint)", price: 6, perk: "coffee", mins: 10, does: "☕ walks + runs 15% faster for 10 min", look: "cup" },
         tlvWatermelon: { icon: "🍉", name: "Watermelon + salty white cheese", price: 7, perk: "fed", mins: 30, does: "🍽️ Fed for 30 min — a lost heart comes back every minute", look: "slice" },
         tlvBeer: { icon: "🍺", name: "A cold beer from the tap", price: 9, perk: "charm", mins: 15, does: "😎 Charm for 15 min — 10% off anything she buys", look: "cup", adult: true },
         tlvArak: { icon: "🥃", name: "Arak with grapefruit, lots of ice", price: 12, perk: "lowkey", mins: 20, does: "🕶️ low profile for 20 min — she blends right into the crowd", look: "cup", adult: true },

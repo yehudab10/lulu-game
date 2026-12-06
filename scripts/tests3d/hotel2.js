@@ -256,6 +256,9 @@ module.exports = {
     await closeAll();
     t.check("…one favour a real day (no menu the second time)", !again && (await coins()) === c4);
     // 🚕 a cab to her ping (a new day): out of the lobby, into the town at the pinged place, 40 coins, her car beside her
+    // (a warrant on file is not the police looking for her: the cab still goes — only a chase / a fugitive stops it)
+    const wb = await t.L(`import("./js/core/save.js").then(async m => { m.shared.update(s => { s.wanted = ["TEST WARRANT"]; }); const c = await import("./js/features/hotel/concierge.js"); const why = c.cabBlock(); m.shared.update(s => { s.wanted = []; }); return why; })`);
+    t.check("🚕 a warrant on file alone doesn't stop the cab as \"the police\"", !/police/i.test(wb), wb);
     await g(`(ctx.hotel.debug.SAVE.conc = null, ctx.pins.ping("midwood:pizza", { from: "test" }), true)`);
     const c5 = await coins();
     await g(`(${R}.data.concierge(${R}), true)`);

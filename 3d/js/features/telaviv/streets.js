@@ -162,7 +162,12 @@ function square(P, Bd, group) {
     const jg = new THREE.Group(); jg.position.set(SQ.x, 0, SQ.z); group.add(jg);
     const J = new Parts();
     for (let t = 0; t < 8; t++) { const a = t * Math.PI / 4; J.cone(0.22, 2.6, Math.sin(a) * 3.0, 1.75, Math.cos(a) * 3.0, "#E3F2FD", 6); }
-    J.cone(0.35, 3.6, 0, 5.6, 0, "#E3F2FD", 7);
+    // the top jet: a short spout that opens into a crown and falls back as a bell of water over the rings (a lone tall
+    // cone here read as a white spire behind the fountain)
+    J.cyl(0.14, 0.22, 1.5, 0, 4.55, 0, "#E3F2FD", 8);
+    J.cyl(0.75, 0.16, 0.45, 0, 5.4, 0, "#E3F2FD", 10, { open: true });
+    J.sphere(0.75, 0, 5.62, 0, "#F5FBFF", { sy: 0.32, seg: 10 });
+    J.cyl(0.8, 1.9, 1.5, 0, 4.85, 0, "#E3F2FD", 14, { open: true });
     const jm = J.build(jg, { solid: new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }) });
     for (const m of jm) m.castShadow = false;
     return { rings, jets: jg, jm };

@@ -37,6 +37,7 @@ export default {
     noStops: true,                        // nobody drives: no stop signs, no stop bars
     solar: true,                          // the skyline's roofs: solar water heaters, never water towers
     paveToFronts: true,                   // paving right up to the fronts (no lawn band)
+    squares: [{ name: "Dizengoff Square", x: 0, z: -110, r: 22 }],    // (the street-name blade reads the square in it)
     dims: {
         tlv_b3: { w: 18, d: 14, prot: 1.6 }, tlv_b4: { w: 20, d: 14, prot: 1.6 }, tlv_b4a: { w: 15, d: 14, prot: 1.6 },
         tlv_sea8: { w: 24, d: 16, prot: 1.8 }, tlv_sea6: { w: 20, d: 15, prot: 1.8 },

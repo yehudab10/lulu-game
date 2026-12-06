@@ -373,7 +373,7 @@ export async function talk() {
         const rest = w.shabbos || w.yomtov;
         const opts = [["💬 Talk to Fayge", "talk"], ["👶 Say hi to Chani", "chani"]];
         if (!rest && where === "playgroup") opts.push([`${JOBS.circle.emoji} Lead circle time${payLeft("circle") ? ` (+${JOBS.circle.pay} 💰)` : ""}`, "circle"]);
-        if (!rest && (where === "makolet" || where === "bakery") && !(ctx.homes.delivery)) opts.push([`${JOBS.bags.emoji} Carry her bags home${payLeft("bags") ? ` (+${JOBS.bags.pay} 💰)` : ""}`, "bags"]);
+        if (!rest && (where === "makolet" || where === "bakery")) opts.push([`${JOBS.bags.emoji} Carry her bags home${payLeft("bags") ? ` (+${JOBS.bags.pay} 💰)` : ""}`, "bags"]);
         opts.push(["✖ Bye, Fayge", "bye"]);
         const i = await choose("👩‍👧 Fayge (+ Chani)", `${PLACE_NAME[where] || ""}. ${pick(FAYGE_TALK[where] || FAYGE_TALK.home)}`, opts.map(x => x[0]), { emoji: "👩" });
         if (i < 0 || st.done) return true;
@@ -390,6 +390,7 @@ export async function talk() {
             if (!st.done) await say("Fayge", pick(CHANI_REPLY), { emoji: "👩" });
             log("chani", { where });
         } else if (k === "circle") await circleTime(st);
+        else if (k === "bags" && ctx.homes.delivery) await say("Fayge", ctx.homes.delivery.to === FAYGE.key ? "You HAVE my bags! Go, go — before the ice cream melts." : `${ctx.homes.busyLine ? ctx.homes.busyLine() : "Finish that delivery first."} My bags can wait.`, { emoji: "👩" });
         else if (k === "bags") await bags(st);
         return true;
     } finally { st.done = true; F.talking = false; }

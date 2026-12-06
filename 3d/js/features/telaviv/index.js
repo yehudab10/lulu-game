@@ -130,7 +130,7 @@ export const PINS = [
     { id: "tlv:beach", name: "Gordon Beach + the Tayelet", icon: "🏖️", cat: "town", local: [0, 100], good: "🌊 swim in the sea · 🏓 matkot on the wet sand (a best score) · 🛏️ sunbeds · 🏋️ the outdoor gym · 🌅 the sunset over the water" },
     { id: "tlv:rothschild", name: "Rothschild Blvd", icon: "🌳", cat: "town", local: [0, -240], good: "🌳 the tree walk · 🪑 benches + kiosks · 🛴 scooters to rent · 🚐 the sherut to Jerusalem at the east end" },
     { id: "tlv:dizengoff", name: "Dizengoff Square", icon: "⛲", cat: "town", local: [0, -110], good: "⛲ the fountain's show (lit up at night) · ☕ cafés all round · 🛍️ Dizengoff's shops" },
-    { id: "tlv:beachbar", name: "The Sandy Shekel (beach bar)", icon: "🍹", cat: "town", local: [-135, 80], good: "🍋 frozen limonana + 🍉 watermelon & cheese (boosts) · 💃 dance on the sand after dark · 🎶 Thursday is the big night" },
+    { id: "tlv:beachbar", name: "The Sandy Shekel (beach bar)", icon: "🍹", cat: "town", local: [-135, 80], good: "🥤 frozen limonana + 🍉 watermelon & cheese (boosts) · 💃 dance on the sand after dark · 🎶 Thursday is the big night" },
     { id: "tlv:kiosk", name: "Kiosk 172", icon: "🧋", cat: "town", local: [0, -172], good: "🧋 ice coffee + 🥙 a sabich (boosts) · 🌙 open late" },
 ];
 on("boot", () => {

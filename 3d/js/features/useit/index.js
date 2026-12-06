@@ -21,7 +21,7 @@ import { input } from "../../input.js";
 import { GESTURES } from "../../core/people.js";
 import { PL, toWorld as townToWorld, wH as townWH } from "../town/plan.js";
 
-export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35 };
+export const TUNE = { REACH: 2.2, FRONT: 0.75, FACE: -0.2, WALK_IN: 0.7, STAND: 0.45, LEAN_AFTER: 3.2, STICK: 0.35, LET_GO: 8 };
 const U = { providers: [], spots: [], lots: [], sitting: null, stats: { sits: 0 } };
 const live = () => ctx.enabled("useit");
 const onFoot = () => !!(ctx.foot && ctx.foot.active && ctx.foot.pos);
@@ -81,6 +81,13 @@ function sit(b) {
         update(dt) {
             t += dt;
             const o = L.obj;
+            // (something moved her far off the seat — a rescue, a JOIN, a teleport —: she isn't sitting any more. Without
+            //  this the seat reeled her back across the town from wherever she'd been put.)
+            if (Math.hypot(o.position.x - b.sx, o.position.z - b.sz) > TUNE.LET_GO) {
+                o.position.y = 0; F.pos.set(o.position.x, 0, o.position.z);
+                U.sitting = null; pose(0); emit("useit:stand", { kind: b.kind || "bench" });
+                return false;
+            }
             const mv = Math.hypot(input.moveX || 0, input.moveY || 0);
             if (up < 0 && t > TUNE.WALK_IN + 0.4 && (mv > TUNE.STICK || U.wantUp)) { up = t; U.wantUp = false; }      // (she moves the stick: up she gets)
             if (t < TUNE.WALK_IN) {

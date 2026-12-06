@@ -180,6 +180,8 @@ module.exports = {
       await time("noon");
       await at(-2.4, -276, 0); await t.frames(40); await t.shot("rothschild");
       await at(0.4, -127.5, 0); await t.frames(40); await t.shot("dizengoff-square");
+      { const bl = await t.game(`ctx.trip && ctx.trip.blade ? ctx.trip.blade().street : null`);
+        t.check(`in Dizengoff Square the street sign reads the square ("${bl}")`, bl === "Dizengoff Square", String(bl)); }
       await at(...SPOTS.beach); await t.frames(40); await t.shot("beach-day");
       await time("sunset");
       await at(-22, 99, 0.3); await t.frames(40); await t.shot("beach-sunset");
