@@ -9,6 +9,8 @@
 //                 → ctx.perks), the Friday crush, shutters on Shabbos — by ISRAEL'S clock (clock.js)
 //    oldcity.js   Jaffa Gate, the walls + the Tower of David's silhouette, David St's steps + arches, the Jewish Quarter's
 //                 square, the Kotel plaza (a quiet place: no ✋ — ISRAEL.md › Tone), the far landmarks
+//    look.js      what makes it read as Jerusalem (ci/jlm3 landing 2): Yaffo's paving + catenary + trees + planters, Ben
+//                 Yehuda's string lights, the stone city out to the terraced hills
 //  clock.js       regionNow() (yields to ctx.region once stage 1 sets it), Israel's clock (NY + 7 h), shabbosIL, shukState
 //
 //  Getting there: until stage 1's flight, `?abroad=il&town=jerusalem` — ▶ PLAY, and once the day has started she's put on
@@ -25,6 +27,7 @@ import "./people.js";           // (the people standing + sitting about the city
 import { buildStreets } from "./streets.js";
 import { buildShuk, shukDebug } from "./shuk.js";
 import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
+import { buildLook, LK } from "./look.js";
 
 export const J = { active: false, group: null, pending: 0, built: [], parts: {}, hooks: [] };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
@@ -74,6 +77,7 @@ on("title", () => { if (J.active) stop(); });
 addPiece("streets", buildStreets);
 addPiece("shuk", buildShuk);
 addPiece("oldcity", buildOldCity);
+addPiece("look", buildLook);            // (ci/jlm3 landing 2: what makes it read as Jerusalem — look.js)
 
 // ── 📍 on the 📱 Map while she's in Jerusalem, each with what she gets there (none for the Kotel: a quiet place) ──
 const PINS = [
@@ -127,4 +131,4 @@ export async function goDebug(at = { along: -232, d: 9 }) {
     } catch (e) { console.error("[jerusalem] debug entry", e); return false; } finally { going = false; }
 }
 
-ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, PINS } };
+ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, look: LK, PINS } };

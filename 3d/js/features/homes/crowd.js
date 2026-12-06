@@ -41,7 +41,8 @@ export const TUNE = { RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.
  *  SAY HI; the one LOD figure far off, as everywhere). A feature registers them per town:
  *    addStanders(townId, fn(R) → [{ x, z, h (the town's LOCAL frame), look: man | woman | kid | bochur, sit?, chat?, y?,
  *                                   top? / bot? / hair? (colours), show?() → bool (out right now?), quiet? (no ✋, no
- *                                   reactions — a place to be quiet), lines? ([...] what they say to SAY HI) }])
+ *                                   reactions — a place to be quiet), pray? (a slow bow + sway, hands holding a
+ *                                   book — the Kotel, ci/jlm3), lines? ([...] what they say to SAY HI) }])
  *  A town's crowd config may also carry `near: { max, rig }` (more full figures near her: the cap + × each look's pool),
  *  `lod` (the far figures' pool) and `talk` (the town's own SAY HI lines). */
 export const STANDERS = {};
@@ -506,7 +507,7 @@ function addStander(o, R) {
     const c = colorsFor(look, R);
     if (o.top) c.top = col(o.top); if (o.bot) c.bot = col(o.bot); if (o.hair) c.hair = col(o.hair);
     const p = basePed({ kind: "porch", type: "stand", look, colors: c, x: w.x, z: w.z, h: wH(o.h || 0), still: true, stand: true,
-        sit: !!o.sit, chat: !!o.chat, quiet: !!o.quiet, show: o.show || null, lines: o.lines || null, y: o.y || 0 });
+        sit: !!o.sit, chat: !!o.chat, quiet: !!o.quiet, pray: !!o.pray, show: o.show || null, lines: o.lines || null, y: o.y || 0 });
     C.peds.push(p);
     return p;
 }
@@ -713,6 +714,12 @@ function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
     if (walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
     if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
+    if (p.pray && !o.sit) {
+        // (praying: both hands in front holding a book, a slow bow forward and back up — each at their own pace)
+        const ph = p.iseed * 6.283, f = 1.4 + p.iseed * 1.2;
+        a.armL = a.armR = -0.95; a.armLz = 0.3; a.armRz = -0.3; a.lean = Math.max(0, Math.sin(t * f + ph)) * 0.17; a.sway = 0;
+        return a;
+    }
     if (o.talk && !o.sit) {
         const ph = p.iseed * 6.283, x = Math.sin(t * 3.3 + ph), y = Math.sin(t * 2.1 + ph * 2);
         a.armR = -0.55 + x * 0.3; a.armRz = -0.08 + y * 0.22; a.armL = -0.35 - y * 0.22; a.armLz = 0.1 - x * 0.12;

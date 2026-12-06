@@ -17,6 +17,8 @@ export const NOTES = [
     // ── 2026-12-06 ──
     { id: "put-it-away", date: "2026-12-06", kind: "small", emoji: "🫳", title: "Put Ima's list away",
         text: "Not in the mood? Tap the line at the top and it hops into your phone. Or tell Ima \"not today\" — she won't mind." },
+    { id: "auto-button", date: "2026-12-06", kind: "small", emoji: "⚡", title: "AUTO, where NITRO was",
+        text: "In a Tushla the nitro button is AUTO now. One tap and the car drives itself, tap again to take over. Subscribe right from the pause menu." },
     { id: "power", date: "2026-12-06", kind: "small", emoji: "🎩", title: "Be somebody in town",
         text: "Own more, and Midwood notices: the mayor's favours, your name on a plaque, a jet at JFK. Envelopes can make the paper." },
     { id: "whatsnew-list", date: "2026-12-06", kind: "small", emoji: "✨", title: "The whole list of what's new",
