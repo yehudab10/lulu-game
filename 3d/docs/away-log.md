@@ -50,6 +50,10 @@ animation, and two name badges. Newest first. The rules every agent follows: `3d
 
 ## 2026-12-06 — a world that's connected
 
+- 2026-12-06 — 🚗 Ocean Parkway has traffic all day: cars run up and down its main lanes, busiest at rush hour and
+  quiet but never empty at night (Coney Island Ave and Ocean Ave too); how many by street and hour is data
+  (`features/town/flow.js`), every graphics level has some by day, and friends online see the same cars. (ci/fixes7)
+
 - 2026-12-06 — 🎥 Two camera fixes the owner reported: on Ocean Parkway's service road the chase camera no longer pumps
   in and out past every mall tree (leaves are see-through now, they never pull the lens in; a real wall still does, and
   it waits a moment before easing back out), and pulling out of Ima's garage no longer flicks through views: the camera

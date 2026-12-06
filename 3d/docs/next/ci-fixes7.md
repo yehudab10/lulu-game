@@ -16,4 +16,5 @@ Plan (≤ 15 lines):
    openworld/towntraffic.js, solo + party/online in sync. Test pkwytraffic. Branch ci/fixes7c until landed.
 
 Left: moving traffic on the service roads (they keep their parked cars); Lakewood has no 2-lane street (no corridor);
+Kings Hwy has no corridor (a corridor car brushed a parked car mid-street there — not traced);
 no highway overpass inside a town for camsteady (the B/Q bridge on Avenue L stands in).
