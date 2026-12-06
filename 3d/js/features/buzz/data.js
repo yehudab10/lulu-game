@@ -73,9 +73,9 @@ export const CEIL = {
     shvitzWindow: 20,
     brownie: 2,        // a 2nd brownie while still Mellow → she falls asleep where she is
     zoom: 2,           // a 2nd real Zoom while one is on → the ER, and they find the rest
+    drinkER: 8,        // …this many in the window (she kept going past the cut: the hotel bar after the Scholar) → the ER instead
     receipt: { min: 15, max: 60, cap: 60 },   // the blackout's receipt of daft buys (a sink, ≤ cap, never below 0)
-    lostHours: 7,      // game-clock hours that pass (where the world has a game clock)
-    clinic: 40,        // the check-up's bill (Shvitz) — a sink
+    receiptItems: 2,   // how many daft buys the receipt lists
 };
 
 // ── landing 4: the habit (a hidden meter per substance, by real day) ──
@@ -92,9 +92,63 @@ export const HABIT = {
     help: { ima: 1, clinic: 1.5, line: 0.7, meeting: 2.5 },  // how much each kind of help winds the meter down (once a real day each; the meeting once a week)
 };
 /** DUI escalation: a 2nd conviction within `window` real days → licence suspended `suspend` played days; a 3rd → the meetings. */
-export const LICENCE = { window: 14, suspend: 3 };
+export const LICENCE = { window: 14, suspend: 3, every: [35, 70], chance: 0.5, first: 25, charge: "DRIVING WITH A SUSPENDED LICENCE" };
 /** Too much of a good thing (existing perks): a 3rd coffee within `window` min → jitters; eating again while Fed → a food coma. */
 export const GOOD = { coffee: 3, window: 20 };
+/** Where each habit pinches without it (stage 2+, the substance not on): drink → people open up less at a door (talk odds
+ *  + this); Shvitz + Zoom → slower on foot (× HABIT.without); brownies → timing a touch harder (the needle ÷ HABIT.without). */
+export const WITHOUT = { talk: -0.06 };
+
+// ── landing 4: the lines (the way back is warm — the jokes are about chairs and coffee, never about her) ──
+export const HL = {
+    what: { drink: "a drink", shvitz: "Shvitz", brownie: "Bubbe's brownies", zoom: "\"Zoom\"" },
+    blackout: {
+        couch: "…Ima's couch. A blanket. A note: \"Water's on the table. We'll talk. — Ima\" 🛋️",
+        bench: "…a bench outside the bakery. A pigeon is judging her. It's morning. 🐦",
+    },
+    receipt: "🧾 A receipt in her pocket: {items} — 💰{n}. She remembers none of it.",
+    daft: ["a karaoke song (twice)", "a hat shaped like a fish", "seven pickles", "a ukulele lesson", "a portrait of a stranger's dog", "a raffle ticket for a raffle that ended in 2019", "a very large balloon"],
+    erDrink: "You came in singing. Then you came in NOT singing. Water. Bed. Fewer. — the ER",
+    shvitzHeart: "Your heart was doing a drum solo. Three of those things in twenty minutes? Water. A vegetable. Sleep. — the ER",
+    brownieSleep: "She fell asleep right there, a brownie in her hand. It's morning. A pigeon ate the brownie. 🐦",
+    zoomER: "Two \"Zoom\"s at once and your eyes went like a cartoon. Also, the police would like a word about the rest. — the ER",
+    // the habit: people notice (one line each)
+    solUsual: "The usual? I don't even have to ask anymore. …That's not a compliment, hon.",
+    fixerRegular: "Regulars pay more. That's how you know you're a regular.",
+    fixerClean: "Haven't seen you in a while. Honestly? Good for you.",
+    imaHabit: {
+        drink: "The bar AGAIN? Sit. Eat. We'll talk. — Ima",
+        shvitz: "Your hands are shaking over the soup. What ARE you drinking, rocket fuel? — Ima",
+        brownie: "You ate the whole kugel and then asked where the kugel went. Talk to me. — Ima",
+        zoom: "You haven't slept in your bed in days. I checked. I'm your mother. — Ima",
+    },
+    imaHelp: "Sit. Tea. We don't have to talk. (We're going to talk.) Love you. — Ima",
+    craving: "she misses {what}: a little under normal at the thing it helped",
+    // the way back
+    clinic: "And how much {what} are we having? …Mm-hm. Fewer. Start with fewer. Here's a pamphlet with a cartoon owl on it.",
+    lineRow: { icon: "☎️", label: "I just need to talk", sub: "a volunteer · a thermos of bad coffee" },
+    line: "📞 It's Mendy from Hatzalah. I'm not hanging up. Tell me about your day — I've got a whole thermos of bad coffee.",
+    meetingHot: "🪑 Room 4B · the weekly meeting",
+    meetingDone: "🪑 Room 4B · see you next week",
+    meeting: [
+        ["Room 4B", "Folding chairs in a circle. A coffee urn older than the building. A plate of slightly sad rugelach."],
+        ["Chair lady", "Welcome! Coffee's terrible. Sit anywhere. Not that one — it folds."],
+        ["Mr. Feldstein", "Day forty. Also I fixed my gutter. One thing at a time."],
+        ["Lulu", "Hi. I'm Lulu. I… mostly came for the coffee."],
+        ["Everyone", "Hi, Lulu."],
+        ["Chair lady", "Same time next week. Bring a friend. Not THAT kind of friend."],
+    ],
+    clean: "{n} days, mamaleh. I noticed. I'm making your favourite. — Ima",
+    badge: { id: "buzzClean", icon: "🪑", name: "Folding Chair", desc: "Kick a habit (and survive the coffee)" },
+    // DUI escalation
+    suspended: "🪪 Licence SUSPENDED for {n} days. The bus, the coach, Q's taxi — or the Tushla's ⚡ AUTO (it has its own licence, apparently).",
+    licenceBack: "🪪 Licence back. Drive like Ima's in the passenger seat.",
+    courtOrder: "Third time?! I'm not sending you to the clink — I'm sending you to Room 4B at City Hall. Folding chairs. Every week. GO.",
+    licenceBeat: [["cop", "Licence and registration."], ["lulu", "…Does a library card count?"], ["cop", "Suspended. Your car's going on a little vacation. To the impound."]],
+    // too much of a good thing
+    jitters: "Three coffees. I can see SOUND.",
+    coma: "Ate again. So… full… walking… is… a lot.",
+};
 
 export const LINES = {
     // the bar
@@ -141,4 +195,8 @@ export const CHARGES = {
         cop: ["Little pills called 'Zoom', Ms. Bruck. From a man in sunglasses.", "Breath mints don't come in a baggie labelled ZOOM."],
         lulu: ["I didn't even TAKE them! …that time.", "They could be fake! He's a very dishonest man!"],
         defense: "my client was sold, at best, a very expensive breath mint — there is no proof the 'Zoom' ever zoomed." },
+    licence: { key: "SUSPENDED LICENCE", name: LICENCE.charge, weight: 2,
+        cop: ["Your licence is suspended, Ms. Bruck. That means YOU don't drive. The car can't vouch for you."],
+        lulu: ["The bus smells like egg salad!", "It was only a LITTLE bit of driving."],
+        defense: "my client was driving to her meeting. Which this court ordered. Your Honor, it's a paradox." },
 };

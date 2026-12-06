@@ -25,11 +25,12 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook, css } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { SWITCH, ID, BOOSTS, SUBS, IMPAIRED, WANDER, SWAY, FOOT, NITRO, TIMING, SLEEPY, LINES } from "./data.js";
+import { SWITCH, ID, BOOSTS, SUBS, IMPAIRED, WANDER, SWAY, FOOT, NITRO, TIMING, SLEEPY, LINES, HABIT, WITHOUT } from "./data.js";
 import * as R from "./rules.js";
 // (the parts: their top level only defines + registers listeners — what they use from here is read later)
 import { bar, barLabel, buyZoom } from "./places.js";
 import "./law.js";
+import "./habit.js";
 
 const Q = typeof location !== "undefined" ? location.search : "";
 const QB = new URLSearchParams(Q).get(ID);
@@ -67,7 +68,7 @@ on("boot", () => {
     if (B) for (const k of MINE) if (!B[k]) B[k] = BOOSTS[k];
     try {
         const FB = ctx.foot && ctx.foot.bounds;
-        if (FB && FB.slow) FB.slow.push(() => { let k = 1; if (has("hangover")) k *= FOOT.hangover; if (has("crash")) k *= FOOT.crash; if (has("hungry")) k *= FOOT.hungry; if (has("coma")) k *= FOOT.coma; return k; });
+        if (FB && FB.slow) FB.slow.push(() => { if (!live()) return 1; let k = 1; if (has("hangover")) k *= FOOT.hangover; if (has("crash")) k *= FOOT.crash; if (has("hungry")) k *= FOOT.hungry; if (has("coma")) k *= FOOT.coma; if (WO.shvitz || WO.zoom) k *= HABIT.without; return k; });
         if (FB && FB.fast) FB.fast.push(() => (has("shvitz") ? FOOT.shvitz : 1));
     } catch (e) { console.warn("[buzz] foot bounds", e); }
 });
@@ -206,10 +207,13 @@ export function timing() {
     TM.speed = 1; TM.zone = 1;
     if (!live()) return TM;
     for (const id of Object.keys(TIMING)) if (has(id)) { TM.speed *= TIMING[id].speed; TM.zone *= TIMING[id].zone; }
+    if (WO.brownie) TM.speed /= HABIT.without;
     return TM;
 }
-/** People open up at a door (homes' safes talk): + odds while a drink's Charm is on. */
-export const talk = () => (live() && has("tipsy") && has("charm") ? 0.12 : 0);
+/** People open up at a door (homes' safes talk): + odds while a drink's Charm is on (a habit without one: a touch less). */
+export const talk = () => (!live() ? 0 : has("tipsy") && has("charm") ? 0.12 : WO.drink ? WITHOUT.talk : 0);
+/** A habit (stage 2+) and none in her right now, per substance (habit.js keeps it): { drink, shvitz, brownie, zoom } */
+export const WO = {};
 
 // the sway on foot (after foot drew her: prerender) — a lean she can see
 hook("prerender", () => {
@@ -275,7 +279,8 @@ ctx.buzz = {
     on(v = true) { SWITCH.on = !!v; },
     // (places.js) the Thirsty Scholar's old courage spot is the bar's drink
     bar: rt => bar(rt), barLabel: () => barLabel(), buyZoom: () => buyZoom(),
-    debug: { S, BZ, log, R, SWITCH, TAKE, TICK, tick, afterTick, give, clear,
-        reset() { for (const k of MINE) clear(k); for (const k of ["charm", "hangover"]) clear(k); S.doses = {}; S.rec = {}; S.after = {}; S.pills = 0; S.fake = false; S.played = {}; S.dui = []; S.licence = null; S.marks = {}; S.poss = false; S.stats = {}; saveSoon(); } },
+    debug: { S, BZ, log, R, SWITCH, TAKE, TICK, WO, tick, afterTick, give, clear,
+        reset() { for (const k of MINE) clear(k); for (const k of ["charm", "hangover"]) clear(k); S.doses = {}; S.rec = {}; S.after = {}; S.pills = 0; S.fake = false; S.played = {}; S.dui = []; S.licence = null; S.marks = {}; S.poss = false; S.stats = {}; S.ordered = false; S.meetWeek = null; for (const k of Object.keys(WO)) WO[k] = false;
+            const HB = this.HB; if (HB) { HB.pend = null; HB.msg.length = 0; HB.coffees = []; HB.fedUntil = 0; } saveSoon(); } },
 };
 

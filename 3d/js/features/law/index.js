@@ -44,6 +44,7 @@ law.stop = (opts = {}) => {
     let u = null;
     try { u = spawnPatrol({ fast: true, oncoming: false }); } catch (e) { console.error("[law] stop", e); }
     setState("lawBust", { unit: u, reason: opts.reason || "", charges: opts.charges || null, beat: opts.beat || null });
+    if (opts.impound) run.ride = "impounded";   // (features/buzz: a suspended licence — the car goes to the impound, she walks out)
     return true;
 };
 Object.assign(law._dbg, { spawnTrap, spawnPatrol, spawnK9, fireMissile, ensureChopper, startFugitive, jail: jailDebug, hideInfo });

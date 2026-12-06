@@ -11,8 +11,8 @@ import { buyExtra } from "../garage/buy.js";
 import { current } from "../interiors/engine.js";
 import { GOODS } from "../shops/data.js";
 import { EXTRA } from "../shops/kit.js";
-import { SUBS, LINES } from "./data.js";
-import { S, BZ, live, take, has, drinks, priceOf, pick, fill, note } from "./index.js";
+import { SUBS, LINES, HL } from "./data.js";
+import { S, BZ, live, take, has, drinks, priceOf, stageOf, pick, fill, note } from "./index.js";
 
 const SOL = { emoji: "🍸", color: "#8E1E3C" }, SID = { emoji: "🍸", color: "#C62828" };
 
@@ -24,7 +24,9 @@ async function drinkAt(rt, { who, style, base, lines, place }) {
     const r = take("drink", { from: place });
     if (!r.ok) return r;
     if (rt.disposed) return r;
-    await rt.say(who, r.cut ? LINES.solCut : r.too ? pick(LINES.solToo) : pick(lines), style);
+    // (landing 4: a habit — the bartender knows her order; past the ceiling — cut off, and out she goes)
+    await rt.say(who, r.cut ? LINES.solCut : r.too ? pick(LINES.solToo) : r.stage >= 2 ? HL.solUsual : pick(lines), style);
+    if (r.cut) { if (!rt.disposed) rt.leave(); return r; }
     // (the smart way home, taught where it's needed: the second drink + the first "too many")
     if (!rt.disposed && (r.n === 2 || (r.too && r.n === 3))) await rt.say(who, LINES.solAuto, style);
     return r;
@@ -90,6 +92,7 @@ function fixerRender(el) {
     const p = priceOf("zoom");
     el.innerHTML = `<div class="lp-card lp-hero"><span class="lp-av" style="background:#263238">🕶️</span><span class="lp-tx"><b>The Fixer</b><small>${LINES.fixerTag}</small></span></div>`
         + `<p class="lp-note">"Zoom." Keeps you up all night. No jet lag after a flight. Don't fly with it. Don't get stopped with it. Maybe it works.</p>`
+        + (stageOf("zoom") >= 2 ? `<p class="lp-note">🕶️ "${HL.fixerRegular}"</p>` : S.marks.zoom && stageOf("zoom") === 0 ? `<p class="lp-note">🕶️ "${HL.fixerClean}"</p>` : "")
         + `<button class="btn lp-row" id="bzZoom"><span class="lp-av">💊</span><span class="lp-tx"><b>A pack of "Zoom" (2) · ${p} 💰</b><small>${S.pills ? `you're carrying ${S.pills}` : "carried in her pocket until she takes one"}</small></span></button>`
         + `<p class="lp-fine" id="bzSaid"></p>`;
     const b = el.querySelector("#bzZoom");
