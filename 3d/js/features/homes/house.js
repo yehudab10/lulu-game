@@ -13,7 +13,7 @@
 // view cones don't catch her (only someone right next to her — HOUSE_ROLL.near — or the dog's nose), then a short
 // cooldown. A skill for slipping past a doorway while someone's looking. Her pose is posed here (luluPost), not people.js.
 import * as THREE from "three";
-import { ctx, emit, on } from "../../core/ctx.js";
+import { ctx, emit, on, runHooks } from "../../core/ctx.js";
 import { shared, store, saveSoon } from "../../core/save.js";
 import { models, findNodes } from "../../models.js";
 import { input, glyph, addTouchButton, rumble } from "../../input.js";
@@ -185,6 +185,7 @@ function build(rt) {
         alarm: false, reported: false, callT: 0, caller: null, used: [], looted: [], charges: [], exit: "door", t: 0, recognized: !!hm.recognized, ate: false, hudKey: "",
         scene, noCatch: !!hm.noCatch, noPhone: !!sd.noPhone, hush: sd.hush || 1, zones: [], catchRoll: R(), treated: false };
     VISIT.cur = { rt, mode: hm.mode, home, V };
+    runHooks("homesVisit", V);         // (another feature adjusts this visit: features/tamper's dark block — V.hush, V.noPhone)
     // the rooms (who's home: the scene's — work, school, shul, the mountains)
     const cast = hm.cast || home.cast;
     const allCast = home.cast;
