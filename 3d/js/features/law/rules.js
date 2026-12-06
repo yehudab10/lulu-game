@@ -61,6 +61,12 @@ export function chargeCoins(amount) {
     return pay;
 }
 export function canAfford(n) { return wallet.coins >= n; }
+/** A COURT FINE: her pocket first, then — features/bank — the law reaches her bank account for the rest (never below 0).
+ *  (Bail, the release fee, the ER: chargeCoins, her pocket only — what's banked is safe from a night in a cell.) */
+export function levyCoins(amount) {
+    const paid = chargeCoins(amount), rest = Math.max(0, Math.round(amount || 0) - paid);
+    return rest > 0 && ctx.bank && ctx.bank.levy ? paid + ctx.bank.levy(rest, "court") : paid;
+}
 
 /** A lifetime stat the 2D scrapbook / quests understand (meta forwards it). */
 export function stat(id, n = 1) { emit("stat", { id, n }); }

@@ -20,7 +20,7 @@ import * as X from "./sfx.js";
 import * as UI from "./ui.js";
 import { PROSECUTOR_LINES, JUDGE_INTROS, OBJECTIONS, JUDGE_SUSTAIN, JUDGE_OVERRULE, COURT_REACTS, COURT_GALLERY_GUESTS,
     AVIGAIL_FRIEND_LINES, AVIGAIL_FRIEND_EVENT, COURT_EVENTS, COURT_MISTRIAL, DEFENSE_POOL, SPEAKERS } from "./data.js";
-import { S, bump, rand, pick, clamp, bountyFor, worstCharge, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins,
+import { S, bump, rand, pick, clamp, bountyFor, worstCharge, courtLineFor, courtDramaTier, pleaFineFor, bribeCostFor, deliberate, chargeCoins, levyCoins,
     lawyerChargeArgument, clearWanted, clearLockup, sentenceDays, stat } from "./rules.js";
 import { Shot, V, runFlow, check, line, ask, person, lulu } from "./scene.js";
 import { FORCE, carBack, rideNote, goExit } from "./service.js";
@@ -379,8 +379,8 @@ async function trial(f, data) {
     // consequence
     let paid = 0, couldnt = false;
     if (verdict === "fine") {
-        couldnt = fine > wallet.coins;
-        paid = chargeCoins(fine);
+        paid = levyCoins(fine);
+        couldnt = paid < fine;
         X.coins();
     }
     emit("law:verdict", { verdict, fine, paid, charges: court.charges, plea: !!opt.plea });
