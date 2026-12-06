@@ -42,8 +42,9 @@ module.exports = {
       return { fill: def.faceKinds.bauhaus.fill, upper: def.upper.town_mw_store.key, pave: !!def.paveToFronts, solar: !!def.solar,
         ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Window") && !n.includes("TankWood") && !n.includes("TankRoof") && !n.includes("FireEscape"); }) }; })`);
     t.check("Tel Aviv's own white Bauhaus blocks: solar tanks, ribbon windows, no water towers / fire escapes; paving to the fronts", bh.ok && bh.fill.every(k => /^tlv_/.test(k)) && bh.upper === "tlv_upper" && bh.pave && bh.solar, JSON.stringify(bh));
-    t.check("the seafront hotel lot is left empty (no building on it)", await g(`(() => { const L = ctx.town.def.hotel.lot, T = ctx.town.debug.S.T, o = ctx.town.debug.PL.ORIGIN; let n = 0;
-      for (let x = L.x0 + 6; x < L.x1 - 6; x += 6) for (let z = L.z0 + 6; z < L.z1 - 6; z += 6) for (const c of T.near(o.x + x, o.z + z)) if (!c.off && c.kind !== "hoarding" && Math.hypot(c.x - o.x - x, c.z - o.z - z) < c.r) n++; return n === 0; })()`));
+    t.check("the seafront hotel lot is left to the hotel (no town building on it; ci/ilhotel's tower stands there when that feature is in)", await g(`(() => { const L = ctx.town.def.hotel.lot, T = ctx.town.debug.S.T, o = ctx.town.debug.PL.ORIGIN; let n = 0;
+      for (let x = L.x0 + 6; x < L.x1 - 6; x += 6) for (let z = L.z0 + 6; z < L.z1 - 6; z += 6) for (const c of T.near(o.x + x, o.z + z)) if (!c.off && !c.ilhotel && c.kind !== "hoarding" && Math.hypot(c.x - o.x - x, c.z - o.z - z) < c.r) n++; return n === 0; })()`));
+    if (await g(`!!ctx.ilhotel`)) t.check("…and the hotel feature builds its seafront tower there from the town's data", await g(`ctx.ilhotel.places("telaviv").some(p => p.id === "telaviv:tlvSeaHotel") && ctx.ilhotel.debug.W.places.some(p => p.id === "telaviv:tlvSeaHotel" && p.out)`), JSON.stringify(await g(`ctx.ilhotel.places("telaviv").map(p => p.id)`)));
 
     await step("walk", async () => {
       // the walking line: Rothschild's walk + both sidewalks, Gordon, Dizengoff, the Tayelet — nothing solid on it

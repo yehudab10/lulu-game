@@ -82,8 +82,10 @@ export default {
         if (k.startsWith("tlv_")) return { Walls: R() < 0.8 ? pick(WHITE, R) : pick(PASTEL, R), Shutter: pick(SHUT, R) };
         return null;
     },
-    // 🛎️ the beach hotel's lot — ci/ilhotel builds on it (the ISRAEL.md data shape); until then a site hoarding stands there
-    hotel: { id: "tlvSeaHotel", lot: { x0: 14, x1: 98, z0: -5, z1: 34 }, door: { x: 56, z: 34.5, ry: 0 } },
+    // 🛎️ the beach hotel's lot — features/ilhotel builds a seafront tower on it from this data alone (its name + lines are
+    // ilhotel's data.js › PLACES); without that feature a site hoarding stands there (features/telaviv/streets.js)
+    hotel: { id: "tlvSeaHotel", style: "tower", view: "sea", lot: { x0: 14, x1: 98, z0: -5, z1: 34 }, door: { x: 56, z: 34.5, ry: 0 },
+        rooms: [{ id: "room", price: 360 }, { id: "suite", price: 1000 }] },
     // rows of buildings outside the blocks (the town's edges)
     strips: [
         { street: "Dizengoff St", side: -1, from: FRI - 75, to: FRI - 9, use: "dizengoff2", depth: 14 },
