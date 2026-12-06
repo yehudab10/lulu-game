@@ -296,9 +296,11 @@ hook("hud", () => {
     // a press = the control going down (RB / Shift / the button held) OR a finger landing on the button (a quick tap can
     // be shorter than a frame on a slow phone); one press flips once (a held button, or both signals, never flip it back)
     const down = !!input.boost, t = performance.now();
-    const press = (AUTO.tap || (down && !AUTO.prev)) && t >= AUTO.until;
+    let press = false;
+    if (AUTO.tap) { press = true; if (!down) AUTO.until = t + 350; }                               // (the button's held state follows a frame later: the same press)
+    else if (down && !AUTO.prev) { if (t < AUTO.until) AUTO.until = 0; else press = true; }       // (RB / Shift / the held button: a plain edge, no wait between presses)
     AUTO.tap = false; AUTO.prev = down;
-    if (can && press) { AUTO.until = t + 350; if (SD.on) handBack("you"); else engage(); }
+    if (can && press) { if (SD.on) handBack("you"); else engage(); }
     // (once, the first time she drives a Tushla with the subscription: what that button is now)
     if (face === "off" && !AUTO.hinted && !DS.autoHint && subActive() && ctx.car && Math.abs(ctx.car.v || 0) > 6) {
         AUTO.hinted = true; DS.autoHint = 1; saveSoon();
