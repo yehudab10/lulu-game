@@ -303,6 +303,8 @@ function place(p) {
 }
 /** A street the town's crowd keeps off (cfg.weights 0: ci/jerusalem2's shuk lane, lined with stalls). */
 const noWalk = st => { const w = C.def && C.def.crowd && C.def.crowd.weights; return !!w && w[st.name] === 0; };
+/** A street's share of the walkers put back near her, 0…1 (its weight over the town's busiest; 1 without weights). */
+const weightOf = st => { const w = C.def && C.def.crowd && C.def.crowd.weights; if (!w) return 1; const m = Math.max(1, ...Object.values(w)), v = w[st.name] == null ? 1 : w[st.name]; return v / m; };
 function stepWalker(p, dt) {
     if (p.flee) {                                   // jumping out of a car's way
         p.flee.t -= dt;
@@ -347,6 +349,7 @@ function respawnNear(p, lp, _d) {
     for (let k = 0; k < 8; k++) {
         const st = PL.STREETS[Math.floor(Math.random() * PL.STREETS.length)];
         if (p.kind === "walker" && (st.walk - st.outer < 1.5 || noWalk(st))) continue;
+        if (p.kind === "walker" && Math.random() > weightOf(st)) continue;          // (cfg.weights: a quieter street gets fewer back)
         const sc = streetCoords(st, _l.x, _l.z, {});
         if (Math.abs(sc.d) > TUNE.BACK[1]) continue;
         const off = (Math.random() < 0.5 ? -1 : 1) * (TUNE.BACK[0] + Math.random() * (TUNE.BACK[1] - TUNE.BACK[0]));

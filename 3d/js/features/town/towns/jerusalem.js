@@ -139,7 +139,7 @@ export default {
         { id: "sherut", at: "sherut" }, { id: "bochur", at: "bochur" }, { id: "savta", at: "savta" },
         { id: "commuter", at: "station", off: [1.2, 0.2] },
     ],
-    crowd: { walkers: 84, weights: { "Ben Yehuda St": 3, "Machane Yehuda St": 0, "Yaffo St": 1.5 },   // (busier: Ben Yehuda, Yaffo; the shuk lane has its own shoppers — shuk.js — walkers would walk through the stalls)
+    crowd: { walkers: 150, weights: { "Ben Yehuda St": 3, "Machane Yehuda St": 0, "Yaffo St": 3 },   // (busier: Ben Yehuda, Yaffo; the shuk lane has its own shoppers — shuk.js — walkers would walk through the stalls)
             porches: 0, bikes: 0, mix: { man: 3, bochur: 3, woman: 5, pair: 5, stroller: 2, scooter: 2, dog: 1 }, porchMix: { reader: 1 } },
     bikes: 0, geese: 0,
     notices: [

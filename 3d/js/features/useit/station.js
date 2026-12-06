@@ -238,7 +238,7 @@ function stopShot(F) {
     if (!best) return null;
     const dir = best.cfg.dir, track = best.cfg.track, side = track > 0 ? -1 : 1, nose = st.zc + dir * best.half;
     toWorld(x + side * 1.6, nose + dir * 12, _tw); _sf.set(_tw.x, 2.7, _tw.z);
-    toWorld(x + track * 0.35, nose - dir * 5, _tw); _sl.set(_tw.x, 1.6, _tw.z);
+    toWorld(x + track * 0.35, nose - dir * 5, _tw); _sl.set(_tw.x, 2.2, _tw.z);
     return { from: _sf, look: _sl, fov: 52, rate: 2.2 };
 }
 if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(stopShot);

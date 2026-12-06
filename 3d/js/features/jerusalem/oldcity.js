@@ -45,7 +45,7 @@ function house(P, x, z, w, d, h, i) {
 }
 /** 🕍 The people praying at the Wall (ci/jerusalem2): spread the way people stand — clusters near the stones, a few
  *  further back, the men's side left of the divider, the women's right — standing still or swaying, never a gesture or a
- *  bubble. Two instanced figures (2 draws); the sway is each one's matrix, a slow rock at its feet. */
+ *  bubble. Four instanced figures (two looks a side: 4 draws); the sway is each one's matrix, a slow rock at its feet. */
 const PRAY = { men: [], women: [], im: [] };
 function buildPrayers(group, z0, z1) {
     const spots = { men: [], women: [] };
@@ -53,27 +53,33 @@ function buildPrayers(group, z0, z1) {
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const place = (list, xa, xb, n) => {
         for (let k = 0, tries = 0; k < n && tries < 400; tries++) {
-            const near = rnd() < 0.7, x = xa + rnd() * (xb - xa), z = near ? z1 - 0.8 - rnd() * 2.2 : z1 - 4 - rnd() * (z1 - z0 - 8);
+            const near = rnd() < 0.7, x = xa + rnd() * (xb - xa), z = near ? z1 - 0.8 - rnd() * 2.4 : z1 - 4.5 - rnd() * 7;
             if (list.some(p => Math.hypot(p.x - x, p.z - z) < (near ? 0.85 : 1.6))) continue;
             list.push({ x, z, ry: (rnd() - 0.5) * 0.3 + (near ? 0 : (rnd() - 0.5) * 0.5), sway: rnd() < 0.55 ? 0.05 + rnd() * 0.05 : 0, f: 0.9 + rnd() * 0.8, ph: rnd() * 6.3, k: k++ });
         }
     };
     place(spots.men, -19.5, 1.8, 18); place(spots.women, 4.2, 19.5, 13);
     const out = [];
-    for (const kind of ["men", "women"]) {
+    // (two looks a side, each its own instanced figure: a white shirt + black hat · a black coat; a long skirt + a scarf in two colours)
+    const LOOKS = [
+        ["men", { top: "#F2F2F2", bottom: "#1C1C1C", hat: "#111111", skin: "#E0B48C", hair: "#2B1B12" }],
+        ["men", { top: "#1E1E1E", bottom: "#1C1C1C", hat: "#111111", skin: "#C99A6E", hair: "#1B1B1B" }],
+        ["women", { top: "#BFD3E6", bottom: "#1F2D63", skirt: true, skin: "#E0B48C", hair: "#7B4B8A" }],
+        ["women", { top: "#EFE6D2", bottom: "#5D4037", skirt: true, skin: "#F1C9A5", hair: "#2E5E8C" }],
+    ];
+    LOOKS.forEach(([kind, look], li) => {
         const Q = new Parts();
-        if (kind === "men") person(Q, 0, 0, 0, { top: "#F2F2F2", bottom: "#1C1C1C", hat: "#111111", skin: "#E0B48C", hair: "#2B1B12", seed: 1 });
-        else person(Q, 0, 0, 0, { top: "#455A64", bottom: "#1F2D63", skirt: true, skin: "#E0B48C", hair: "#E0E0E0", seed: 2 });
+        person(Q, 0, 0, 0, Object.assign({ seed: li }, look));
         const tmp = new THREE.Group(); Q.build(tmp, mats());
         const geo = tmp.children[0].geometry; tmp.children.forEach((c, i) => { if (i) c.geometry.dispose(); });
-        const list = spots[kind], tones = kind === "men" ? ["#FFFFFF", "#3A3A3A", "#FFFFFF", "#DDE3EA"] : ["#FFFFFF", "#C5D3E8", "#E8D5C4", "#D7E5D0"];
+        const list = spots[kind].filter((p, i) => i % 2 === li % 2), tones = ["#FFFFFF", "#F0F0F0", "#E4E4E4"];
         const im = new THREE.InstancedMesh(geo, mats().solid, list.length);
         list.forEach((p, i) => im.setColorAt(i, new THREE.Color(tones[i % tones.length])));
         im.instanceColor.needsUpdate = true;
-        im.name = "Jlm_prayers_" + kind; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+        im.name = "Jlm_prayers_" + kind + li; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
         group.add(im); out.push(im);
-        PRAY[kind] = list; PRAY.im.push({ im, list });
-    }
+        PRAY[kind] = spots[kind]; PRAY.im.push({ im, list });
+    });
     swayPrayers(0, true);
     return { meshes: out };
 }

@@ -45,12 +45,6 @@ module.exports = {
         ok: keys.every(k => { const n = mats(k); return n.includes("Tank") && n.includes("Panel") && n.includes("Stone") && !n.includes("TankWood") && !n.includes("TankRoof"); }) }; })`);
     t.check("Jerusalem's own buildings: flat roofs with solar tanks, balconies, no water towers or fire escapes; stone to the fronts", jl.ok && jl.fill.every(k => /^jlm_/.test(k)) && jl.upper === "jlm_upper" && jl.pave, JSON.stringify(jl));
 
-    // the streets aren't empty: the town's walkers (busier on Ben Yehuda + Yaffo) — online they round the blocks on the world clock
-    const cr = await t.L(`import("./js/features/homes/crowd.js").then(m => { const C = m.C, o = __lulu3d.ctx.town.debug.PL.ORIGIN, near = (x, z, r) => C.peds.filter(p => p.kind === "walker" && Math.hypot(p.x - o.x - x, p.z - o.z - z) < r).length;
-      return { all: C.peds.filter(p => p.kind === "walker").length, ring: C.peds.filter(p => p.blk).length, benYehuda: near(60, 0, 60), yaffo: near(0, -60, 70) }; })`);
-    console.log("   CROWD", JSON.stringify(cr));
-    t.check(`the streets are busy: ${cr.all} walkers, ${cr.benYehuda} on Ben Yehuda, ${cr.yaffo} round Zion Square`, cr.all >= 50 && cr.benYehuda >= 10 && cr.yaffo >= 10, JSON.stringify(cr));
-
     await step("walk", async () => {
       // the walking line down Yaffo (both sidewalks) + Ben Yehuda: nothing solid on it
       const blocked = await g(`(() => { const D = ctx.town.debug, T = D.S.T, o = D.PL.ORIGIN, bad = [];
@@ -156,7 +150,7 @@ module.exports = {
       await t.shot("jaffagate");
       // (sideways, from down Yaffo: the gate's tall tower, the crenellations, the minaret, the cypresses + olives, the lamp)
       await t.page.setViewportSize({ width: 844, height: 390 });
-      await putL(2, 222, 0.1); await t.frames(40);
+      await putL(-7, 224, 0.3); await t.frames(40);
       await t.shot("jaffagate-wide");
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(5);
       await putL(0, 300, 0); await t.frames(30);
@@ -184,6 +178,12 @@ module.exports = {
       console.log("   PERF Zion Square, phone upright", JSON.stringify(up));
       t.check(`phone upright at Zion Square: ≤ 260 draws, ≤ 600k triangles (${up.maxCalls} / ${up.maxTris})`, up.maxCalls <= 260 && up.maxTris <= 600000, JSON.stringify(up));
       await t.shot("yaffo-upright");
+      // the streets aren't empty: the town's walkers (busier on Ben Yehuda + Yaffo; offline they're kept round her, online they
+      // round the blocks on the world clock)
+      const cr = await t.L(`import("./js/features/homes/crowd.js").then(m => { const C = m.C, F = __lulu3d.ctx.foot.debug.F.pos, W = C.peds.filter(p => p.kind === "walker");
+        return { drawn: C.stats.near + C.stats.far, all: W.length, ring: W.filter(p => p.blk).length, near: W.filter(p => Math.hypot(p.x - F.x, p.z - F.z) < 80).length }; })`);
+      console.log("   CROWD", JSON.stringify(cr));
+      t.check(`the streets are busy: ${cr.all} walkers, ${cr.near} within 80 m of her`, cr.all >= 80 && cr.near >= 25, JSON.stringify(cr));
       for (const [nm, lx, lz, h] of [["the shuk (open, vendors out)", -2, -170, -Math.PI / 2], ["Jaffa Gate", 0, 250, 0], ["the Kotel plaza", 0, 360, 0]]) {
         await g(`(ctx.il.IL.force = { day: 2, hour: 11 }, (() => { const o = ctx.town.debug.PL.ORIGIN, F = ctx.foot.debug.F, x = o.x + ${lx}, z = o.z + ${lz}; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.h = F.camYaw = ${h}; F.lulu.obj.rotation.y = ${h}; return true; })())`);
         if (lz === -170) { await t.stick(0, -1); await t.frames(60); await t.stick(0, 0); }
@@ -205,6 +205,14 @@ module.exports = {
       await t.shot("benyehuda");
       await t.page.setViewportSize({ width: 390, height: 844 });
       await t.frames(5);
+    });
+
+    // 🚑 out of hearts in Jerusalem: stage 1's one rule (features/abroad › medic) — never an American ER
+    await step("er", async () => {
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__med = null; window.__us = false; m.on("abroad:medic", e => { window.__med = e; }); m.on("town:enter", e => { if (e && e.id && e.id !== "jerusalem") window.__us = true; }); })`);
+      await g(`(ctx.er.admit("test"), true)`);
+      const back = await t.until(`!!window.__med && __lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "patched up, back in Jerusalem", 60000);
+      t.check("the ER never takes her to America from Jerusalem: the medics patch her up, she's still in Israel", back && !(await t.L(`window.__us`)) && (await g(`ctx.region.id`)) === "il", JSON.stringify(await t.L(`({ med: window.__med, us: window.__us, town: __lulu3d.ctx.town.id, region: __lulu3d.ctx.region.id, state: __lulu3d.state })`)));
     });
   },
 };

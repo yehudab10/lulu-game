@@ -232,7 +232,7 @@ function tramGroup(tc, own) {
         const g = new THREE.CylinderGeometry(r, r, y1 - y0, 14, 1, false, -Math.PI / 2, Math.PI);
         g.scale(1, 1, squash); if (s < 0) g.rotateY(Math.PI); g.translate(0, (y0 + y1) / 2, zz); add(list, g, color);
     };
-    const Y0 = 0.22, YW0 = 1.2, YW1 = 2.75, YT = 3.15;           // (floor · the window band · the roof: a LOW tram)
+    const Y0 = 0.22, YW0 = 1.2, YW1 = 2.75, YT = 3.15, YN = 1.5;      // (YN: the windscreen's foot — the nose is white below it)           // (floor · the window band · the roof: a LOW tram)
     for (let k = 0; k < cars; k++) {
         const zc = -len / 2 + CL / 2 + k * (CL + gap), first = k === 0, last = k === cars - 1;
         bx(parts, W - 0.1, Y0 + 0.1, CL - 0.4, 0, (Y0 + 0.1) / 2, zc, "#4A5258");               // the skirt (shadow under it)
@@ -248,8 +248,9 @@ function tramGroup(tc, own) {
         }
         for (const s of [first ? -1 : 0, last ? 1 : 0]) if (s) {
             const zz = zc + s * CL / 2;
-            nose(parts, W / 2, Y0, YW0, zz, s, body);                                           // the rounded nose
-            nose(glass, W / 2 - 0.04, YW0, YW1 - 0.05, zz, s, "#10171D", (NOSE - 0.05) / (W / 2));   // its wrap-round windscreen
+            nose(parts, W / 2, Y0, YN, zz, s, body);                                            // the rounded nose
+            nose(glass, W / 2 - 0.04, YN, YW1 - 0.05, zz, s, "#22313C", (NOSE - 0.05) / (W / 2));   // its wrap-round windscreen
+            bx(parts, 0.12, YW1 - YN, 0.1, 0, (YN + YW1) / 2, zz + s * (NOSE - 0.04), body);       // (its centre pillar)
             nose(parts, W / 2, YW1 - 0.05, YT, zz, s, body, (NOSE - 0.25) / (W / 2));
             nose(parts, W / 2 - 0.35, 0.02, Y0 + 0.02, zz, s, "#4A5258", (NOSE - 0.3) / (W / 2));
             bx(glass, 1.5, 0.22, 0.05, 0, YW1 + 0.15, zz + s * (NOSE - 0.32), "#FFB300");           // the destination display
