@@ -167,7 +167,7 @@ css("whatsnew", `
 .wn-show .ic { width: 24px; height: 24px; }
 .wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .wn-empty { text-align: center; }
-body.tv .wn-card { max-width: 900px; } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; }
+body.tv .wn-card { max-width: 900px; } body.tv .wn-list { max-height: min(66vh, 760px); } body.tv .wn-tx b { font-size: 26px; } body.tv .wn-tx span, body.tv .wn-tease { font-size: 20px; }
 body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .ic { width: 46px; height: 46px; }
 @media (max-height: 430px) { .wn-list { max-height: 52vh; } }
 @media (max-aspect-ratio: 3/4) { .wn-list { max-height: 64vh; } }
