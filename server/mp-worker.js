@@ -25,7 +25,7 @@ import { createHomes, sqlStore } from "./homes.mjs";   // 🏘️ the world-wide
 import { createAccounts, doSql } from "./accounts.mjs";
 import * as W from "./world.mjs";                      // 🌍 one shared world: the clock, reliable events, the free-plan budget (ci/oneserver, owner-approved 2026-11-27) // 🪪 accounts + usernames + friends (ci/accounts, owner-approved 2026-11-26)
 import { createShops } from "./shops.mjs";             // 🏪 player-owned shops (ci/playershops, owner-approved 2026-11-27 — golden rule 3, fifth exception)
-import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server — NOT deployed until the owner approves)
+import { createPlaques } from "./plaques.mjs";         // 🏷️ names on buildings (roadmap 58, ci/power-server, owner-approved 2026-12-06)
 import { createWear } from "./wear.mjs";               // 👜 limited luxury pieces: a world-wide stock counter (ci/clothes, owner-approved 2026-11-27)
 
 const MAX_MEMBERS = 24;

@@ -1,6 +1,6 @@
 // Shared Road — 🏷️ NAMES ON BUILDINGS (roadmap 58, ci/power-server; the owner 2026-12-06: "it would need to be server
 // wide and show for everyone custom names on buildings just use the current names filter for that").
-// ⚠️ NOT DEPLOYED, NOT ON MAIN (AGENTS.md golden rule 3): written on branch ci/power-server for the owner to approve.
+// The owner approved the server change on 2026-12-06 (AGENTS.md golden rule 3); deployed with the "Deploy Shared Road worker" workflow.
 //
 // ADDITIVE like /homes/* and /shops/*: new HTTP endpoints under /plaques/* on the existing global Board object + ONE small
 // table; nothing that exists changes shape; an old client never calls it; a new client against an old server gets a 404

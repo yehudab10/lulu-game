@@ -46,6 +46,7 @@
   camera tickets: pay or turned back), the gate by groups, the cabin (window, kosher tray, sleep), Ben Gurion (brisk
   stamp, balloons, the kerb), the way back, Ima at arrivals. Miss it → rebook or standby; 0 coins still gets home. Friends
   can't JOIN across the ocean. One gate for everything overseas: `ctx.region`. (ci/israel1)
+- **The names-on-buildings server went live** (the owner: "Yes you have my permission for the server change"): `ci/power-server` merged into main, the relay deployed with "Deploy Shared Road worker"; `/plaques/*` + the kill switch `WORLD.plaques`. The game's own switch (`features/power`) is still OFF — the look pass + landing 3 first. Prices/places are bundled into the worker at deploy: a change to `power/data.js` › `PLACES` / `SPONSOR` needs a redeploy (ask the owner).
 
 # While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
 
