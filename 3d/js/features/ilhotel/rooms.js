@@ -122,7 +122,8 @@ function lobbyBuild(rt) {
     } else {
         // the tower: white walls, a wall of glass at the back onto the terrace, rattan + linen, ceiling fans
         B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
-        for (let x = X0 + 2; x < X1 - 1; x += 3) B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1");
+        for (let x = X0 + 2; x < X1 - 1; x += 3) { if (Math.abs(x) < 3.5) continue;   // (no mullions behind the desk: they crossed the sign + the clocks)
+            B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1"); }
         for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
     }
     // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
