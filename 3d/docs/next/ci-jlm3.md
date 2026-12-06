@@ -16,4 +16,5 @@
    "what you get", the concierge's tips, ONE 📱 row "Jerusalem: n of N done"; nothing pays coins. One What's New note.
 
 ## Left
-- (filled in as it lands)
+- Landing 1 ON MAIN. Dropped: the tram does not brake for her (the timetable is shared with friends — it rings + nudges
+  instead); no soldier among the people (ISRAEL.md); the Kotel's figures stay quiet code-built ones until landing 2.
