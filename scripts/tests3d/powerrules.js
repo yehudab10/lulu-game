@@ -18,7 +18,7 @@ module.exports = {
     const A = await import(url.pathToFileURL(path.join(base, "accounts", "rules.js")).href);
     const DAY = 86400000, WEEK = 7 * DAY, t0 = 1_800_000_000_000;
 
-    t.check("the switch is OFF in the source (the coordinator looks, then flips it)", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (flipped 2026-12-06, after the coordinator looked)", D.SWITCH.on === true);
 
     // ── the standing ──
     const s0 = R.standing({});

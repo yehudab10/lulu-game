@@ -5,10 +5,17 @@
 //     an earlier visit: this feature's own `played`, or what the save already knows — a best score, an arrival, the
 //     tutorial done) and only while there are notes newer than the last ones she saw. Never a pop-up, never on a first
 //     visit. Not a play mode: the title stays ▶ PLAY + its small tiles.
-//   • the card: "Since you were gone" — at most 6 highlights (big ones first, shown newest first); away a long time →
-//     "This week" / "Earlier", at most 10; then ONE teasing line for the secrets (their text is never shown). ✋ Got it
-//     marks them seen. Instant + offline (the notes are code: notes.js).
-//   • always reachable: ⚙️ More › ✨ What's new (the latest notes, seen or not).
+//   • the card (owner, 2026-12-06: "make the feature list more basic, where it shows every single change over the last
+//     few versions, so people could always just scroll through it"): EVERY note of the last 30 days (≥ 20, ≤ 60 notes),
+//     newest first, a heading a day (Today · Yesterday · Fri, Dec 4), the ones she hasn't read tagged NEW. It scrolls
+//     (a controller walks the rows); ✋ Got it stays on screen. Then ONE teasing line for the secrets (their text is
+//     never shown). ✋ Got it marks them seen. Instant + offline (the notes are code: notes.js).
+//   • always reachable: ⚙️ More › ✨ What's new (the same list), and IN the game: a ✨ row in 📱 Messages while
+//     anything is unread (an update switched in on ▶ PLAY goes straight into the game — she never saw the title).
+//   • THE APP'S OLD COPY KNOWS WHAT'S COMING (the same report: "it wouldn't load new features even though they were
+//     already added, and instead shows up the next app open"): the iPhone app's title runs the copy it has, and the
+//     newer one is switched in on ▶ PLAY — so its list was one app-open behind. features/native/ota.js now hands the
+//     stable manifest's notes to incoming(): the ones this copy doesn't know join the list (and the chip) at once.
 //   • a brand-new player starts with everything marked seen (she never reads about things from before her time).
 //   • save: lulu3dSave › f.whatsnew { played, ids (every note id she's seen — secrets and same-day notes are never skipped),
 //     seen / seenDate (the newest, kept for old copies) } — it rides in the 💾 save code.
@@ -23,12 +30,15 @@ import * as H from "../../hud.js";
 import { NOTES } from "./notes.js";
 
 const S = store("whatsnew", { played: false, seen: "", seenDate: "", ids: null });
-const CAP = 6, CAP_LONG = 10, WEEK = 7;
+export const HIST = { days: 30, min: 20, max: 60 };      // the card: every note this many days back (at least `min`, at most `max`)
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const day = d => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
 const today = () => { const n = new Date(); return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), 12) / 864e5); };
 const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
-const visibleNotes = () => NOTES.filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult));      // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
+// Notes of the update the app is about to switch to (incoming() below) — the ones this copy's notes.js doesn't have.
+let INCOMING = [];
+const allNotes = () => (INCOMING.length ? [...INCOMING, ...NOTES] : NOTES);
+const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult));      // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {
@@ -53,7 +63,7 @@ const unseenShown = () => unseen().filter(n => n.kind !== "secret");
 /** The chip: a returning player with anything unseen — a new secret alone counts (its hint is the news). */
 export function chipShown() { return on_() && RETURNING && unseen().length > 0 && ctx.state === "title"; }
 export function markSeen() {
-    const known = new Set(NOTES.map(n => n.id)), ids = new Set(S.ids.filter(id => known.has(id)));      // (retired notes drop out)
+    const known = new Set(allNotes().map(n => n.id)), ids = new Set(S.ids.filter(id => known.has(id)));      // (retired notes drop out)
     for (const n of visibleNotes()) ids.add(n.id);
     S.ids = [...ids];
     const top = visibleNotes()[0];
@@ -61,67 +71,92 @@ export function markSeen() {
     saveSoon();
 }
 
-/** What the card shows: { groups: [{ head, items }], tease, long }. */
-function pick(list) {
-    const shown = list.filter(n => n.kind !== "secret");
-    const t = today(), spanDays = shown.length ? t - day(shown[shown.length - 1].date) : 0;
-    const long = shown.length > CAP && spanDays > WEEK;
-    const cap = long ? CAP_LONG : CAP;
-    // the big ones first, then the small ones, up to the cap — then shown newest first
-    const chosen = new Set([...shown.filter(n => n.kind === "big"), ...shown.filter(n => n.kind !== "big")].slice(0, cap));
-    const items = shown.filter(n => chosen.has(n));
-    let groups = [{ head: "", items }];
-    if (long) {
-        const week = items.filter(n => t - day(n.date) < WEEK), older = items.filter(n => t - day(n.date) >= WEEK);
-        groups = [{ head: "This week", items: week }, { head: "Earlier", items: older }].filter(g => g.items.length);
+/** The notes the card lists: every one of the last HIST.days (≥ min), + anything unread from before; ≤ max. Newest first. */
+function history() {
+    const all = visibleNotes().filter(n => n.kind !== "secret");
+    if (!all.length) return [];
+    const t0 = day(all[0].date), fresh = new Set(unseen().map(n => n.id));
+    const recent = new Set(all.filter(n => t0 - day(n.date) < HIST.days));
+    all.slice(0, HIST.min).forEach(n => recent.add(n));
+    return all.filter(n => recent.has(n) || fresh.has(n.id)).slice(0, HIST.max);
+}
+const dayName = d => {
+    const k = today() - day(d);
+    if (k === 0) return "Today";
+    if (k === 1) return "Yesterday";
+    try { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); } catch (e) { return d; }
+};
+/** What the card shows: { groups: [{ head, items }], tease, fresh (the ids tagged NEW) }. */
+function pick() {
+    const items = history(), groups = [];
+    for (const n of items) {
+        const g = groups[groups.length - 1];
+        if (g && g.date === n.date) g.items.push(n); else groups.push({ date: n.date, head: dayName(n.date), items: [n] });
     }
-    // the one teasing line: a NEW secret's hint first (the newest she hasn't seen); else one of this batch's, by the date
-    const secrets = list.filter(n => n.kind === "secret" && n.hint);
-    const fresh = new Set(unseen().map(n => n.id)), news = secrets.filter(n => fresh.has(n.id));
-    const tease = news.length ? news[0].hint : secrets.length ? secrets[t % secrets.length].hint : "";
-    return { groups, tease, long };
+    const un = unseen(), ids = new Set(un.map(n => n.id));
+    const fresh = new Set(items.filter(n => ids.has(n.id)).map(n => n.id));
+    if (fresh.size === items.length) fresh.clear();              // (all of it is new to her: no tags — a tag on every row says nothing)
+    // the one teasing line: a NEW secret's hint first (the newest she hasn't seen); else one of the secrets', by the date
+    const secrets = visibleNotes().filter(n => n.kind === "secret" && n.hint), news = secrets.filter(n => ids.has(n.id));
+    const tease = news.length ? news[0].hint : secrets.length ? secrets[today() % secrets.length].hint : "";
+    return { groups, tease, fresh, n: items.length };
 }
 
 const canShow = n => !!(n.where && ctx.pins && typeof ctx.pins.get === "function" && ctx.pins.get(n.where));
-function itemHtml(n) {
-    return `<div class="wn-item${n.kind === "big" ? " big" : ""}"><span class="wn-ic">${esc(n.emoji || "✨")}</span><div class="wn-tx"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></div>${
-        canShow(n) ? `<button class="btn alt wn-show nav" data-wn-where="${esc(n.where)}" aria-label="Show me on the map">📍<span class="ic-vh"> Show me</span></button>` : ""}</div>`;
+function itemHtml(n, fresh) {
+    const show = canShow(n);
+    return `<div class="wn-item nav${n.kind === "big" ? " big" : ""}"${show ? ` data-wn-where="${esc(n.where)}"` : ""}><span class="wn-ic">${esc(n.emoji || "✨")}</span><div class="wn-tx"><b>${esc(n.title)}${
+        fresh && fresh.has(n.id) ? ` <i class="wn-new">NEW</i>` : ""}</b><span>${esc(n.text)}</span></div>${
+        show ? `<button class="btn alt wn-show nonav" aria-label="Show me on the map">📍<span class="ic-vh"> Show me</span></button>` : ""}</div>`;
 }
-/** Open the card. from: "chip" (the unread notes) | "more" (⚙️ More: the latest notes, seen or not). */
+const listHtml = P => P.groups.map(g => `<div class="wn-head">${esc(g.head)}</div>` + g.items.map(n => itemHtml(n, P.fresh)).join("")).join("");
+/** A row with a place: 📍 (a tap on its button, or ✕ on the row with a controller) marks it on the Map. */
+function wireShow(root, say) {
+    root.querySelectorAll(".wn-item[data-wn-where]").forEach(row => row.addEventListener("click", e => {
+        if (e.isTrusted && !(e.target && e.target.closest && e.target.closest(".wn-show"))) return;      // (a finger on the text is a scroll, not a press)
+        try { ctx.pins.ping(row.dataset.wnWhere, { from: "whatsnew" }); } catch (err) { /* not on the map */ }
+        say("📍 It's marked on your Map.");
+    }));
+}
+/** Open the card. from: "chip" (she has unread notes) | "more" (⚙️ More). The same list either way: every recent note. */
 export function open(from = "chip", back = () => showTitle(true)) {
-    let list = unseen();
-    let head = "✨ Since you were gone";
-    if (from !== "chip" || !list.some(n => n.kind !== "secret")) {
-        const all = visibleNotes(), top = all[0];
-        // (nothing unread but a new secret, or from ⚙️ More: the latest real notes — this week's — + the new secret's hint)
-        const recent = top ? all.filter(n => day(top.date) - day(n.date) < WEEK) : [];
-        list = [...recent, ...list.filter(n => !recent.includes(n))];
-        head = "✨ What's new";
-    }
-    const P = pick(list);
-    const body = P.groups.map(g => (g.head ? `<div class="wn-head">${esc(g.head)}</div>` : "") + g.items.map(itemHtml).join("")).join("");
+    const P = pick();
+    const head = from === "chip" && unseenShown().length ? "✨ Since you were gone" : "✨ What's new";
     const tease = P.tease ? `<p class="wn-tease">…and a few things we're not telling you about. ${esc(P.tease)}</p>` : "";
     const done = () => { markSeen(); back(); };
-    const card = H.showScreen(`<h2>${head}</h2><div class="wn-list">${body || `<p class="wn-empty">Nothing new right now. Go play!</p>`}</div>${tease}`,
+    const card = H.showScreen(`<h2>${head}</h2><div class="wn-list">${listHtml(P) || `<p class="wn-empty">Nothing new right now. Go play!</p>`}</div>${tease}`,
         [{ id: "wnGot", label: `Got it ${glyph("confirm")}`, action: done }],
         { onBack: () => back(), cls: "wn-card", focus: 0 });
-    card.querySelectorAll("[data-wn-where]").forEach(b => b.addEventListener("click", () => {
-        try { ctx.pins.ping(b.dataset.wnWhere, { from: "whatsnew" }); } catch (e) { /* not on the map */ }
-        H.toast("📍 It's marked on your Map.");
-    }));
-    // nothing may look clipped: on a short screen, show as many highlights as fit (≥ 3) — never a row cut mid-sentence
-    const box = card.querySelector(".wn-list");
-    if (box) for (let k = 0; k < 12 && box.scrollHeight > box.clientHeight + 1; k++) {
-        const rows = box.querySelectorAll(".wn-item");
-        if (rows.length <= 3) break;
-        const last = rows[rows.length - 1], prev = last.previousElementSibling;
-        last.remove();
-        if (prev && prev.classList.contains("wn-head")) prev.remove();          // (a group heading left on its own)
-    }
-    // (✋ Got it first: a button press reads them, a "Show me" is a step down)
+    wireShow(card, t => H.toast(t));
+    // (✋ Got it first: one press reads them; up from it walks the rows, and the list scrolls with the focus)
     const got = card.querySelector("#wnGot");
     if (got) try { H.setFocus(got); } catch (e) { /* the default focus is fine */ }
+    const box = card.querySelector(".wn-list");
+    if (box) box.scrollTop = 0;
     return true;
+}
+
+/** The app's update (features/native/ota.js › the stable manifest's `notes`): the notes of the copy that ▶ PLAY will
+ *  switch to. The ones this copy doesn't have join the list now — same ids, so reading them here counts after the switch. */
+export function incoming(list) {
+    if (!Array.isArray(list)) return 0;
+    const have = new Set(NOTES.map(n => n.id)), out = [];
+    for (const n of list.slice(0, 60)) {
+        if (!n || typeof n.id !== "string" || !/^[\w.-]{1,64}$/.test(n.id) || have.has(n.id)) continue;
+        if (!/^\d{4}-\d\d-\d\d$/.test(n.date || "") || !isFinite(day(n.date)) || !["big", "small"].includes(n.kind)) continue;
+        if (typeof n.text !== "string" || !n.text || typeof (n.t || n.title) !== "string") continue;
+        have.add(n.id);
+        out.push({ id: n.id, date: n.date, kind: n.kind, emoji: String(n.emoji || "✨").slice(0, 8), title: String(n.t || n.title).slice(0, 60), text: n.text.slice(0, 180),
+            adult: !!n.adult, where: typeof n.where === "string" ? n.where.slice(0, 80) : undefined, incoming: true });
+    }
+    out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    const was = INCOMING.map(n => n.id).join();
+    INCOMING = out;
+    // (the title is up without the chip, and now there is news: draw the chip — only the home view, never over a card)
+    if (out.map(n => n.id).join() !== was && chipShown()) {
+        try { if (document.querySelector("#screenCard #play") && !document.getElementById("wnChip")) showTitle(true); } catch (e) { /* the next title shows it */ }
+    }
+    return out.length;
 }
 
 // ── the title: one quiet chip under the tiles (home-notes) ──
@@ -150,6 +185,15 @@ css("whatsnew", `
 .wn-card h2 { margin: 0 0 8px; }
 .wn-list { display: flex; flex-direction: column; gap: 8px; max-height: min(58vh, 520px); overflow-y: auto; text-align: left; padding: 2px 4px 6px; }
 .wn-head { font-weight: 800; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-top: 4px; }
+.wn-head:first-child { margin-top: 0; }
+.wn-new { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .05em; background: var(--pink, #E91E63); color: #fff; border-radius: 999px; padding: 1px 7px; vertical-align: 2px; white-space: nowrap; }
+.wn-item.focus { outline: 3px solid var(--pink, #E91E63); outline-offset: -1px; }
+.wn-list { scroll-behavior: smooth; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.wn-phone { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.wn-phone .wn-list { display: flex !important; flex-direction: column; max-height: none !important; padding: 2px; overflow: visible; }
+.wn-phone .wn-item { min-width: 0; } .wn-phone .wn-tx b { font-size: 15px; } .wn-phone .wn-tx span { font-size: 13px; }
+.wn-phone .wn-item { box-shadow: 0 2px 0 rgba(43, 27, 46, .1); }
+.wn-phone .wn-pgot { align-self: stretch; }
 /* ci/cardui2: each note a tile — its picture on a tinted disc (pink = a big one), the title, two lines at most, a pin button */
 .wn-item { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 18px; padding: 9px 12px 9px 9px;
   box-shadow: 0 3px 0 rgba(43, 27, 46, .1); animation: wnIn .18s cubic-bezier(.2, .8, .2, 1) both; }
@@ -162,7 +206,7 @@ css("whatsnew", `
 .wn-ic .ic { width: 30px; height: 30px; }
 .wn-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 .wn-tx b { font-size: var(--fs-md, 17px); line-height: 1.15; }
-.wn-tx span { font-size: var(--fs-sm); line-height: 1.3; color: #5d4a60; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wn-tx span { font-size: var(--fs-sm); line-height: 1.3; color: #5d4a60; }
 .wn-show { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
 .wn-show .ic { width: 24px; height: 24px; }
 .wn-tease { font-style: italic; font-size: var(--fs-sm); margin: 8px 0 2px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -180,7 +224,7 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
   .wn-head { grid-column: 1 / -1; }
   .wn-item { padding: 6px 10px 6px 6px; gap: 8px; }
   .wn-ic { width: 38px; height: 38px; font-size: 20px; } .wn-ic .ic { width: 25px; height: 25px; }
-  .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; -webkit-line-clamp: 1; }
+  .wn-tx b { font-size: 15px; } .wn-tx span { font-size: 12.5px; line-height: 1.25; }
   .wn-show { width: 44px; height: 44px; min-height: 44px; }
   .wn-tease { margin: 6px 0 0; font-size: 12.5px; -webkit-line-clamp: 1; }
   .wn-card .menu { margin-top: 6px; }
@@ -188,7 +232,22 @@ body.tv .wn-ic { width: 72px; height: 72px; font-size: 36px; } body.tv .wn-ic .i
 @media (prefers-reduced-motion: reduce) { .wn-item { animation: wnFade .15s both; } @keyframes wnFade { from { opacity: 0; } } }
 `);
 
+// ── IN the game: a ✨ row in 📱 Messages while anything is unread (never a pop-up; gone once she's read it) ──
+on("boot", () => {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        ctx.phone.addPin({ id: "whatsnew", order: 88, visible: () => on_() && RETURNING && unseenShown().length > 0,
+            row: () => { const u = unseenShown(); return { icon: "✨", color: "#E91E63", title: "What's new", sub: u[0] ? u[0].title + (u.length > 1 ? ` + ${u.length - 1} more` : "") : "", badge: u.length || 0 }; },
+            render(el, api) {
+                const P = pick();
+                el.innerHTML = `<div class="wn-phone"><div class="wn-list">${listHtml(P)}</div><button class="btn wn-pgot" id="wnPhoneGot">Got it</button></div>`;
+                wireShow(el, t => api.toast(t));
+                el.querySelector("#wnPhoneGot").addEventListener("click", () => { markSeen(); api.refresh({ top: true }); });
+            } });
+    } catch (e) { console.warn("[whatsnew] phone", e); }
+});
+
 ctx.whatsnew = {
-    unseen: () => unseen().map(n => n.id), chipShown, open, markSeen, returning: () => RETURNING,
-    debug: { S, NOTES, pick, visibleNotes },
+    unseen: () => unseen().map(n => n.id), chipShown, open, markSeen, incoming, returning: () => RETURNING,
+    debug: { S, NOTES, pick, history, visibleNotes, HIST, get incoming() { return INCOMING; } },
 };
