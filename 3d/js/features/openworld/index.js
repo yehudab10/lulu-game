@@ -237,6 +237,8 @@ function goToFriend0(t) {
     if (ctx.state !== "playing" && ctx.state !== "footRun") return "state " + ctx.state;
     if (onFoot()) {
         if (ctx.foot.phase && ctx.foot.phase !== "walk") return "phase " + ctx.foot.phase;
+        // (a ride she borrowed and got out of stays where it stands, a parked car — it vanished into thin air: ci/fixes6)
+        if (ctx.foot.leaveRide) { try { ctx.foot.leaveRide(); } catch (e) { console.error("[openworld] join: leave the ride", e); } }
         if (ctx.foot.drive) { const p = ctx.foot.pos; try { ctx.foot.drive({ own: true, x: p.x, z: p.z, h: ctx.foot.facing || 0 }); } catch (e) { console.error("[openworld] join: her car for the cut", e); } }
         if (onFoot()) return "still on foot";
     }

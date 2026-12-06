@@ -20,6 +20,7 @@ import { buyExtra, buyItem } from "../garage/buy.js";
 import { STOCK } from "../shops/data.js";
 import { special, goodOf } from "../shops/kit.js";
 import { CONCIERGE, RS_SHOP, BELLHOP } from "./data.js";
+import { teleportCar } from "../foot/teleport.js";
 
 const pad = n => String(n).padStart(2, "0");
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -120,21 +121,25 @@ export function makeConcierge(SAVE, stays) {
         const s = ctx.car && Number.isFinite(ctx.car.s) ? ctx.car.s : 0;
         const exitS = T.exitOf(town, Math.max(0, s - 4000));
         if (exitS == null) return false;
+        // (her car only when it's hers and in one piece: a borrowed ride stays where it stands, a wreck where features/cars
+        //  says — she arrives on foot; ../foot/teleport.js, ci/fixes6)
+        const tc = teleportCar();
         if (F && F.active && F.end) F.end("teleport");
         if (ctx.state !== "playing") setState("playing");
         if (!T.warp({ town, exitS, speed: 0, quiet: true })) return false;
         const t = ctx.pins.target(pinId);
         if (!t || t.kind !== "at") return false;
         const k = T.curbSpot && T.curbSpot({ near: { x: t.x, z: t.z }, minD: 0, maxD: 40, len: 6 });
-        if (k) { ctx.car.place(k.x, k.z, k.h); ctx.car.s = k.s; ctx.car.d = k.d; }
+        if (k && tc.car) { ctx.car.place(k.x, k.z, k.h); ctx.car.s = k.s; ctx.car.d = k.d; }
         ctx.car.vx = ctx.car.vz = ctx.car.vF = 0;
         if (ctx.car.showDriver) ctx.car.showDriver(false);
         // (on the sidewalk between the kerb and the place, facing it)
         const kx = k ? k.x : t.x + 4, kz = k ? k.z : t.z;
         const dx = t.x - kx, dz = t.z - kz, dd = Math.hypot(dx, dz) || 1, step = Math.min(3, dd * 0.5);
         const at = { x: kx + dx / dd * step, z: kz + dz / dd * step }, face = Math.atan2(dx, dz);
+        if (!tc.car) ctx.car.place(at.x, at.z, face);            // (no car of hers: the physics car is only her anchor)
         const ok = ctx.foot.start("home", {
-            at, face, noIntro: true, drivable: true, line: "", camBlend: 0,
+            at, face, noIntro: true, drivable: tc.car, noCar: !tc.car, line: "", camBlend: 0,
             home: { hazards: false, quiet: () => !!ctx.foot.pos && Math.hypot(ctx.foot.pos.x - at.x, ctx.foot.pos.z - at.z) < 30, driveState: "playing" },
         });
         if (ok && ctx.cam && ctx.cam.snap) ctx.cam.snap();

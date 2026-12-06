@@ -454,6 +454,7 @@ export class Atlas {
     }
 }
 
+const RTL = /[\u0590-\u05FF]/;
 /** Centered lines of text, each fitted to the width; the first line biggest. */
 export function drawLines(g, lines, w, h, fg, sizes, sub) {
     const n = lines.length;
@@ -466,6 +467,7 @@ export function drawLines(g, lines, w, h, fg, sizes, sub) {
         y += sz[i] * 0.56;
         g.font = `${i === 0 ? 700 : 600} ${Math.round(sz[i])}px ${FONT}`;
         g.fillStyle = Array.isArray(fg) ? fg[i] || fg[0] : fg;
+        g.direction = RTL.test(line) ? "rtl" : "ltr";       // (Hebrew reads right to left — ci/jerusalem's signs)
         g.fillText(line, w / 2, y, w * 0.9);
         y += sz[i] * 0.56;
     });

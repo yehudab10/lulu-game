@@ -528,32 +528,50 @@ hook("runStart", (G, opts) => {
         if (!S.migrated) migrate();
         resolve("run");
         dropAll();
-        S.minivan = false;
-        const k = sel(), r = rec(k);
-        if (r.kind === "with") return;
-        // a day that starts at a house she owns (features/realestate): a car she left there
-        const there = startHome();
-        const atIt = there && owned().find(x => { const q = rec(x); return q.kind === "left" && q.town === there.town && Math.hypot(q.lx - there.lx, q.lz - there.lz) < TUNE.atHouse; });
-        if (atIt) {
-            if (atIt !== k) { S.swapping = true; try { equipSkin(atIt); } finally { S.swapping = false; } }
-            setRec(atIt, { kind: "with" });
-            log("pick", { key: atIt, instead: k, at: "owned" });
-            return;
-        }
-        if (r.kind === "home") { setRec(k, { kind: "with" }); return; }
-        const alt = owned().find(x => rec(x).kind === "home");
-        if (alt) {
-            S.swapping = true;
-            try { equipSkin(alt); } finally { S.swapping = false; }
-            setRec(alt, { kind: "with" });
-            log("pick", { key: alt, instead: k });
-            return;
-        }
-        // none of her cars is at home: Ima's family minivan waits in the driveway (her own stay where they are)
-        S.minivan = true;
-        log("minivan", { key: k, kind: r.kind });
+        pickHome(startHome());
     } catch (e) { console.error("[cars] runStart", e); }
 }, 50);
+
+/** The car she uses when she starts at home — a new day, or a teleport home with no car of hers in play
+ *  (features/foot/teleport.js): the one she's using if it's with her; else one she left at the house she starts at
+ *  (`there` { town, lx, lz }); else one at home; else Ima's minivan waits there (the foot:start "home" below swaps it in).
+ *  → "with" | "picked" | "minivan". */
+function pickHome(there) {
+    S.minivan = false;
+    const k = sel(), r = rec(k);
+    if (r.kind === "with") return "with";
+    // a day that starts at a house she owns (features/realestate): a car she left there
+    const atIt = there && owned().find(x => { const q = rec(x); return q.kind === "left" && q.town === there.town && Math.hypot(q.lx - there.lx, q.lz - there.lz) < TUNE.atHouse; });
+    if (atIt) {
+        if (atIt !== k) { S.swapping = true; try { equipSkin(atIt); } finally { S.swapping = false; } }
+        setRec(atIt, { kind: "with" });
+        log("pick", { key: atIt, instead: k, at: "owned" });
+        return "picked";
+    }
+    if (r.kind === "home") { setRec(k, { kind: "with" }); return "picked"; }
+    const alt = owned().find(x => rec(x).kind === "home");
+    if (alt) {
+        S.swapping = true;
+        try { equipSkin(alt); } finally { S.swapping = false; }
+        setRec(alt, { kind: "with" });
+        log("pick", { key: alt, instead: k });
+        return "picked";
+    }
+    // none of her cars is at home: Ima's family minivan waits in the driveway (her own stay where they are)
+    S.minivan = true;
+    log("minivan", { key: k, kind: r.kind });
+    return "minivan";
+}
+/** She's going somewhere by a teleport and the car she was using stays behind (a wreck, a car left for a borrowed ride):
+ *  record it where it is now, exactly as a new day would (leaveIt: a wreck → Chaverim's free tow home; parked → "left"). */
+function leaveBehind(why = "teleport") {
+    if (!live() || !S.migrated) return false;
+    track();
+    const last = S.last;
+    if (!last) return false;
+    leaveIt(last.key, last, why);
+    return true;
+}
 
 /** The house a day starts at when it isn't Ima's (ctx.home.startAt, its door id "town:lx:lz") → { town, lx, lz } | null. */
 function startHome() {
@@ -641,6 +659,15 @@ ctx.cars = {
     /** The frame a world spot would be saved in ({ town, lx, lz, h } | { hw }). */
     frameOf: (x, z, h = 0) => frame(poseOf({ x, z, h })),
     getIn, held, impounded, fromImpound, deliver, tow,
+    /** A teleport home with no car of hers in play: the car a new day would pick (see pickHome). `there`: the house's door id
+     *  "town:lx:lz" (features/realestate) | { town, lx, lz } | null (Ima's). → "with" | "picked" | "minivan" | "" (cars off). */
+    pickHome(there = null) {
+        if (!live()) return "";
+        if (!S.migrated) migrate();
+        const m = typeof there === "string" && /^([a-z]+):(-?[\d.]+):(-?[\d.]+)$/.exec(there);
+        return pickHome(m ? { town: m[1], lx: +m[2], lz: +m[3] } : there && typeof there === "object" ? there : null);
+    },
+    leaveBehind,
     /** A spot that's never towed: fn(rec) → true (rec: { hw: { ls, d, dh } } or { town, lx, lz, h }) — features/perks. */
     safeSpot(fn) { if (typeof fn === "function") SAFE.push(fn); },
     /** Car k's condition, saved with its record (features/carcare: dirt, dents, tires, muffler) — the live object, created

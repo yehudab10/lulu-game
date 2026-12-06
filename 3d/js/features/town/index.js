@@ -747,7 +747,7 @@ const RAIL_HOOKS = {
     onPass(tr) { if (!LIFE.said.has("train")) { LIFE.said.add("train"); luluSay("train", true); later(3, () => gossip("train")); } emit("town:train", { line: tr.cfg.line }); },
     onDepart(tr) {
         const c = ctx.camera.position, w = toWorld(tr.obj.position.x, tr.z, {}), d = Math.hypot(w.x - c.x, w.z - c.z);
-        if (d < 90) SFX.chime(Math.max(0.2, 1 - d / 90));
+        if (d < 90) (tr.cfg.bell ? SFX.tramBell : SFX.chime)(Math.max(0.2, 1 - d / 90));
     },
 };
 
@@ -1148,7 +1148,8 @@ ctx.town = {
     /** The metre of town `id`'s own next exit at or past `from` (default: where she is) — planning the route on to it if
      *  it isn't yet (the same metres the run would plan: a pure function of the road). → s | null. */
     exitOf(id, from = null) {
-        if (!TOWNS[id] || !ctx.world || !ctx.world.highway) return null;
+        // (a town with no exit on this highway — abroad, ci/jerusalem — has none to plan toward: never plan the route on for it)
+        if (!TOWNS[id] || !ROUTE.stops.some(st => st.town.id === id) || !ctx.world || !ctx.world.highway) return null;
         const s0 = from != null ? from : (ctx.car ? hwS() : 0);
         if (X.exits.length && s0 < X.exits[0].s) planBack(s0 - 60);
         for (let n = 0; n < 4; n++) {

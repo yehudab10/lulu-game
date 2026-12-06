@@ -212,7 +212,8 @@ function start(reason = "carWreck", opts = {}) {
     if (F) end("restart");
     if (!ctx.world || !ctx.car) return false;
     // what happens to the wheels she's leaving (see ownCar)
-    if (CARLESS.has(reason)) { ownCar = "gone"; restoreCar(); }     // impounded / walked out of jail or the ER: no car, no stolen ride either
+    // (opts.noCar: a teleport with no car of hers coming along — ./teleport.js)
+    if (CARLESS.has(reason) || opts.noCar) { ownCar = "gone"; restoreCar(); }     // impounded / walked out of jail or the ER: no car, no stolen ride either
     else if (!shell) ownCar = (reason === "droveOff" || reason === "parked" || !!opts.drivable) && !opts.crash ? "parked" : "wrecked";
     // (out of a borrowed ride: her own car was already left behind — enterCar marked it "gone")
     if (ctx.G.hearts == null) resetRun({ mode: "cruise" });
@@ -249,7 +250,7 @@ function start(reason = "carWreck", opts = {}) {
     initAir(F);                  // jump.js: her height, the jump + landing state
     T.config.ours = 1;           // she isn't overtaking anything; cars come at her from behind (see trafficStep)
     // her car: parked (drivable) or wrecked, or gone (impounded / she broke out of jail)
-    if (!CARLESS.has(reason)) {
+    if (!CARLESS.has(reason) && !opts.noCar) {
         F.car = makeCarStub(pos, h, { drivable: (reason === "droveOff" || reason === "parked" || !!opts.drivable) && !opts.crash, ai: opts.stubAi || null, hazards: !(homeOpts && homeOpts.hazards === false) });
     }
     // Lulu, hopping out over the convertible's door toward the roadside
@@ -1335,7 +1336,8 @@ function footCamera(dt) {
     }
     const close = F.phase === "hotwire" || F.phase === "approach" || F.phase === "getin";
     if (!F.camFree || !cam.orbit) {
-        cam.follow(F.lulu.obj, { dist: close ? 4.4 : 6.3, height: close ? 2.3 : 3.0, look: 1.15, yaw: F.camYaw, fov: 58 }, dt);
+        // (a quiet place — F.hush: a calmer, wider shot that looks a little up, ci/jerusalem's Kotel plaza)
+        cam.follow(F.lulu.obj, F.hush ? { dist: 7.4, height: 2.3, look: 2.1, yaw: F.camYaw, fov: 52 } : { dist: close ? 4.4 : 6.3, height: close ? 2.3 : 3.0, look: 1.15, yaw: F.camYaw, fov: 58 }, dt);
         return true;
     }
     // the FREE camera: where the player put it. It frames what she stands on (a bench, a car roof) and only some of
@@ -1343,7 +1345,7 @@ function footCamera(dt) {
     F.camY += ((F.ground || 0) + Math.max(0, (F.y || 0) - (F.ground || 0)) * 0.4 - F.camY) * Math.min(1, dt * 6);
     let dip = 0;
     if (F.landT > 0 && !save3d.settings.calm) dip = Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) * (0.04 + 0.1 * (F.landP || 0));
-    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : 6.6, look: close ? 1.05 : 1.2, fov: 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
+    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
     return true;
 }
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
@@ -1979,7 +1981,11 @@ function doorReach(at, o, p = F && F.pos) {
     const u = clamp(dx * at.ux + dz * at.uz, -w, w), n = clamp(dx * at.nx + dz * at.nz, -inn, out);
     return { x: at.x + at.ux * u + at.nx * n, z: at.z + at.uz * u + at.nz * n };
 }
+/** Places with NO ✋ at all (ci/jerusalem: the Kotel plaza — a quiet place): fn(pos) → true while she's in one. */
+const QUIET = [];
 function interactables() {
+    F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
+    if (F.hush) return null;
     const out = [];
     const p = F.pos;
     const consider = (kind, ent, label, x, z, range) => {
@@ -2670,6 +2676,25 @@ ctx.foot = {
     },
     /** The borrowed ride is gone (taken back, towed, kept as evidence): she's back in her own car's shell. */
     dropRide() { const had = !!shell; restoreCar(); return had; },
+    /** She goes somewhere WITHOUT the ride she borrowed (a teleport — ./teleport.js): the car stays where it stands as an
+     *  ordinary parked car on the street — the one she got out of (left as features/cars' getIn leaves it), or the one
+     *  under her (stopped where it is) — and she's back in her own car's shell. → { x, z, h, key, stub } | null. */
+    leaveRide() {
+        let left = null;
+        if (F && F.car && F.car.stub && F.car.key !== "lulu") {
+            const c = F.car.stub;
+            c.keep = false;
+            left = { x: c.x, z: c.z, h: c.h, key: F.car.key, stub: c };
+            F.car = null;
+        } else if (!F && shell && ctx.car && ctx.traffic) {
+            const st = makeCarStub(ctx.car.pos, ctx.car.h, { drivable: true, hazards: false });
+            st.stub.keep = false;
+            left = { x: st.stub.x, z: st.stub.z, h: st.stub.h, key: st.key, stub: st.stub };
+        }
+        if (shell) restoreCar();
+        if (left) emit("foot:leftRide", { key: left.key, x: left.x, z: left.z });
+        return left;
+    },
     /** Which way she's facing on foot (yaw; same frame as car.h) — null when she isn't walking. */
     get facing() { return F && F.lulu ? F.lulu.obj.rotation.y : null; },
     /** Who's around her on foot for the garage's pepper spray: [{ pos, kind: "person" | "animal" | "cop", kid, pepper(e) }]. */
@@ -2703,6 +2728,7 @@ ctx.foot = {
 
     /** Add an on-foot interactable: { x, z } or pos() → {x, z}; r; label (string | fn); act(); first (urgent: it
      *  wins the ✋ button over other things in reach — a tackle). Returns a remover. */
+    addQuiet(fn) { QUIET.push(fn); },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's

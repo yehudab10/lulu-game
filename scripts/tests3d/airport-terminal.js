@@ -242,6 +242,9 @@ async function solo(t) {
   t.check("…a gate line", seenG.length >= 1);
   await use(t, "window", "the window"); await talk(t, idle, "the window line", null, 20);
   await use(t, "sleeper", "the sleeper"); await talk(t, idle, "the sleeper line", null, 20);
+  // the family WALKS (laps of the food court, past perks' duty-free cart): stand them still for the ✋, or on the fast test
+  // clock they are metres on by the time the prompt is read and the cart beside her is the nearer spot (the ✋ puts them back at walking pace)
+  await g(`(${R}.data.family.forEach(a => { a.speed = 0; }), true)`); await t.frames(2);
   await use(t, "family", "the family with ten kids"); await talk(t, idle, "the family line", null, 20);
   t.check("the family has ten kids", await g(`${R}.data.family.filter(a => a.look === "kid").length === 10`));
   // every hotspot is reachable (its prompt wins where it stands)

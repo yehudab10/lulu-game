@@ -39,6 +39,8 @@ const STUCCO_KEYS = /^(town_shop|town_pizza)$/;
 const brickish = c => c.r > 0.32 && c.r < 0.82 && c.r > c.g * 1.35 && c.r > c.b * 1.4;
 /** → a FC class (0 = plain) for material `name` of model `key`, tinted `col` (THREE.Color). */
 export function facadeClass(key, name, col) {
+    // (a town built in stone — ci/jerusalem's `stone: true`: its walls get the limestone courses whatever the model)
+    if ((name === "Walls" || name === "Siding") && key.startsWith("stone:")) return FC.LIMESTONE;
     switch (name) {
         case "Walls": case "Siding":
             if (SIDING_KEYS.test(key)) return FC.SIDING;

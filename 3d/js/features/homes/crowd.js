@@ -64,7 +64,7 @@ function skinOn(q) {
 export function startCrowd(T, def, homes, opts = {}) {
     stopCrowd();
     if (!models.npcMan || !models.homesStreet) return false;
-    const cfg = CROWD[def.id] || CROWD.lakewood;
+    const cfg = def.crowd || CROWD[def.id] || CROWD.lakewood;      // (a town can bring its own mix — ci/jerusalem)
     const party = !!(ctx.party && ctx.party.active);
     const q = (save3d.settings && save3d.settings.quality) || "auto";
     const scale = (q === "low" ? 0.6 : 1) * (party ? 0.7 : 1) * (opts.density || 1);
