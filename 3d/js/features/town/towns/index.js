@@ -5,9 +5,10 @@
 // needs new block uses or props) teach build.js's layoutFace / the asset modules about them.
 import lakewood from "./lakewood.js";
 import midwood from "./midwood.js";
+import jerusalem from "./jerusalem.js";      // (✈️ abroad — region "il": not on the ROUTE; ci/jerusalem)
 import { LAP } from "../../../world.js";
 
-export const TOWNS = { lakewood, midwood };
+export const TOWNS = { lakewood, midwood, jerusalem };
 /** The default town (tests / debug / `ctx.town.enter()` with no town): Lakewood. Kept for callers that index by k. */
 export function townFor(k = 0) { return k % 2 ? TOWNS.midwood : TOWNS.lakewood; }
 

@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { Merger } from "./kit.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { PL, toLocal, toWorld } from "./plan.js";
 import * as SFX from "./sfx.js";
 import { shared, clock, h01 } from "./shared.js";
@@ -22,6 +23,7 @@ const CAR_LEN = 15.2, PIECE = 40;
 export function* buildRail(B) {
     const { def, T, merge, col, sign, place, atlas, addColored, own, root } = B;
     const RL = def.rail, x = RL.x, top = RL.top, hb = RL.base / 2, hd = RL.deck / 2;
+    if (RL.level === "street") { yield* buildTramway(B); return; }
     // where streets pass under: every street that crosses the line x = RL.x
     const gaps = [];
     for (const st of PL.STREETS) {
@@ -145,6 +147,104 @@ export function* buildRail(B) {
         grp.visible = false;
     }
 }
+// ── 🚋 A LIGHT RAIL AT STREET LEVEL (def.rail.level "street" — ci/jerusalem: the tram down the middle of Yaffo St) ──
+// The same timetable engine as the B/Q (railProfile / railAt / railEta, the stations' boards + ✋ RIDE in useit/station.js);
+// none of the berm: two tracks set in the paving, an island platform + shelter at each stop (`stations: [{ z, name, sub }]`),
+// a code-built two-car tram (two draw calls each). The west end runs on past the town's edge (out of sight); the east end
+// is a TERMINUS: the eastbound tram's run ends at the last stop and the westbound one starts there, their timetables paired
+// so one leaves as the other stops (each on its own track: the turn-back is the one place a tram pops in).
+function* buildTramway(B) {
+    const { def, T, merge, sign, addColored, own, root } = B;
+    const RL = def.rail, x = RL.x;
+    const box = (w, h, d, cx, cy, cz, color, look = "flat") => { const g = new THREE.BoxGeometry(w, h, d); g.translate(cx, cy, cz); addColored(merge, g, color, cx, cz, look); };
+    const zEnd = RL.z1, zW = RL.zWest != null ? RL.zWest : RL.z0;
+    T.rail = { gaps: [], x, top: 0, stations: [], street: true };
+    // the tracks: a smooth concrete bed + two steel rails each, in pieces (culling)
+    for (let za = zW; za < zEnd + 6; za += PIECE) {
+        yield "tram";
+        const zb = Math.min(zEnd + 6, za + PIECE), zm = (za + zb) / 2, L = zb - za;
+        for (const t of RL.tracks) {
+            box(2.0, 0.02, L, x + t, 0.046, zm, RL.bed || "#A39C90");
+            for (const r of [-0.72, 0.72]) box(0.1, 0.03, L, x + t + r, 0.06, zm, "#6E6E6E");
+        }
+    }
+    for (const t of RL.tracks) box(2.2, 0.5, 0.5, x + t, 0.25, zEnd + 6.3, "#C62828");      // (the buffer stops at the terminus)
+    // the stops: an island platform between the tracks, a shelter with the stop's name (Hebrew over English) both ways
+    const pw = RL.platform || 2.4, PL2 = 30;
+    for (const sd of RL.stations || []) {
+        yield "tram";
+        const zc = sd.z;
+        box(pw, 0.14, PL2, x, 0.07, zc, "#D9CFBC", "solid");
+        for (const s of [-1, 1]) box(0.12, 0.16, PL2, x + s * (pw / 2 - 0.06), 0.08, zc, "#F2C230");      // the yellow edge
+        // the shelter: two posts, a roof, a glass-ish back panel
+        for (const dz of [-3.2, 3.2]) box(0.12, 2.6, 0.12, x, 1.37, zc + dz, "#37474F");
+        box(1.9, 0.12, 7.6, x, 2.72, zc, "#455A64", "solid");
+        box(0.06, 1.7, 6.2, x - 0.1, 1.25, zc, "#90A4AE", "solid");
+        const nameSpec = { lines: [sd.he || sd.name, sd.name], bg: RL.signBg || "#F5F1E6", fg: RL.signFg || ["#1F2D63", "#1F2D63"], border: RL.signBorder, w: 640, h: 220, radius: 12 };
+        for (const s of [-1, 1]) sign(nameSpec, x + s * 0.08, 2.35, zc + 1.4, s > 0 ? Math.PI / 2 : -Math.PI / 2, 2.4, 0.82);
+        // (useit/station.js: the departures board on the shelter's back panel, a bench under it, ✋ RIDE at the platform's middle)
+        const spot = { x: x + pw / 2 + 0.2, z: zc - 0.5, rot: Math.PI / 2, ux: 0, uz: 1, nx: 1, nz: 0 };
+        T.rail.stations.push({ name: sd.name, he: sd.he, zc, express: true, spot,
+            board: { x: x + 0.0, z: zc + 1.4, y: 1.55, rot: Math.PI / 2 }, bench: { x: x + 0.45, z: zc - 2.2, rot: Math.PI / 2 } });
+        if (!T.spots.station) T.spots.station = spot;
+    }
+    // the trams: code-built (white body, dark glass band, a coloured stripe, a pantograph), one merged group each
+    const trams = [];
+    for (const tc of RL.trains || []) {
+        const { grp, half } = tramGroup(tc, own);
+        grp.position.set(x + tc.track, 0, 0);
+        root.add(grp);
+        const stopsZ = T.rail.stations.map(s => s.zc);
+        const tr = { obj: grp, cfg: tc, half, z: 0, z0: zW - half - 30, z1: zEnd + 0.3, v: 12, vmax: tc.vmax || 12, state: "wait", t: 3, stops: stopsZ, nextStop: null, seen: false };
+        tr.z = tc.dir > 0 ? tr.z0 : tr.z1;
+        T.trains.push(tr); trams.push(tr);
+        grp.visible = false;
+    }
+    // pair the timetables: one period for both; the westbound starts as the eastbound ends at the terminus
+    const east = trams.find(t => t.cfg.dir > 0), west = trams.find(t => t.cfg.dir < 0);
+    if (east && west) {
+        const pe = railProfile(east), pw2 = railProfile(west), P = Math.max(pe.dur, pw2.dur) + (RL.wait || 24);
+        pe.P = pw2.P = P;
+        pw2.off = ((pe.off % P) - pe.dur + P * 2) % P;
+        pe.off = pe.off % P;
+        east.prof = pe; west.prof = pw2;
+    }
+}
+/** A two-car low-floor tram (local: +z forward, centred), merged with vertex colours: ~2 draw calls. → { grp, half } */
+function tramGroup(tc, own) {
+    const cars = tc.cars || 2, CL = tc.carLen || 15, W = 2.65, H = 3.3, gap = 0.6, len = cars * CL + (cars - 1) * gap, half = len / 2;
+    const parts = [], glass = [];
+    const add = (list, g, color) => { const c = new THREE.Color(color); const n = g.attributes.position.count, cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(cols, 3)); if (g.index) g = g.toNonIndexed(); list.push(g); };
+    const bx = (list, w, h, d, cx, cy, cz, color) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(cx, cy, cz); add(list, g, color); };
+    for (let k = 0; k < cars; k++) {
+        const zc = -half + CL / 2 + k * (CL + gap), first = k === 0, last = k === cars - 1;
+        bx(parts, W, 0.55, CL, 0, 0.55, zc, tc.skirt || "#5F6A72");          // the skirt over the bogies
+        bx(parts, W, 1.0, CL, 0, 1.3, zc, tc.body || "#E9ECEF");             // below the windows
+        bx(glass, W + 0.02, 1.15, CL - 0.6, 0, 2.35, zc, "#1E2A33");          // the window band
+        bx(parts, W, 0.45, CL, 0, 3.12, zc, tc.body || "#E9ECEF");            // above the windows
+        bx(parts, W + 0.03, 0.16, CL, 0, 1.72, zc, tc.color || "#B71C1C");    // the stripe
+        bx(parts, 2.0, 0.22, CL * 0.6, 0, 3.45, zc, "#9EA7AD");               // roof equipment
+        for (const dz of [-CL * 0.3, 0, CL * 0.3]) bx(parts, 0.04, 2.0, 1.3, (W / 2 + 0.01), 1.6, zc + dz, "#B0BEC5");   // the doors (right side)
+        for (const dz of [-CL * 0.3, 0, CL * 0.3]) bx(parts, 0.04, 2.0, 1.3, -(W / 2 + 0.01), 1.6, zc + dz, "#B0BEC5");
+        for (const s of [first ? -1 : 0, last ? 1 : 0]) if (s) {
+            const zz = zc + s * (CL / 2 + 0.45);
+            bx(parts, W - 0.2, 1.4, 0.9, 0, 1.15, zz, tc.body || "#E9ECEF");      // the nose
+            bx(glass, W - 0.3, 1.2, 0.7, 0, 2.3, zz - s * 0.05, "#1E2A33");       // the windscreen
+            for (const lx of [-0.85, 0.85]) bx(parts, 0.3, 0.14, 0.04, lx, 1.05, zz + s * 0.46, "#FFF6D5");    // the lamps
+        }
+        if (k < cars - 1) bx(parts, W - 0.4, 2.4, gap + 0.2, 0, 1.6, zc + CL / 2 + gap / 2, "#3E4A52");     // the bellows
+    }
+    // the pantograph on the first car
+    const pz = -half + CL * 0.35;
+    bx(parts, 0.08, 0.9, 0.08, 0, 4.0, pz, "#424242"); bx(parts, 1.4, 0.06, 0.12, 0, 4.45, pz, "#424242");
+    const grp = new THREE.Group();
+    grp.name = "Tram:" + (tc.line || "L1");
+    const mk = (list, mat) => { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.matrixAutoUpdate = false; grp.add(m); own.push(g, mat); for (const x of list) x.dispose(); };
+    mk(parts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.15 }));
+    mk(glass, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.4 }));
+    return { grp, half };
+}
+
 // (🌍 online: New York's weekday from the world clock — two players on the platform agree whether the B runs)
 export const weekday = () => { const d = (shared() && ctx.worldDate ? ctx.worldDate() : new Date()).getDay(); return d >= 1 && d <= 5; };
 

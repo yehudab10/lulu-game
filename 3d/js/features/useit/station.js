@@ -17,6 +17,9 @@ const SEAT_TRAIN = 3720, SEAT_BENCH = 3730;
 const LRIDE = ["Stand clear of the closing doors! …that's me. I'm the doors.", "Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q."];
 const LOFF = ["My stop! Excuse me. EXCUSE me.", "That was fast. For the Q.", "Out the doors, down the stairs, back on the street."];
 const ST = { town: null, list: [], group: null, lastT: 0, riding: null };
+/** A town's own line (ci/jerusalem's light rail): def.rail.ride = { icon, name, seat, ride: [lines], off: [lines], first: [id, text] }
+ *  — the labels + lines of THIS town's trains; null = the B/Q's (above). */
+const RD = () => (ctx.town && ctx.town.def && ctx.town.def.rail && ctx.town.def.rail.ride) || null;
 
 const TT = () => ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
 function drop() { if (ST.group) { ST.group.removeFromParent(); ST.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); } Object.assign(ST, { town: null, list: [], group: null }); }
@@ -36,15 +39,16 @@ function ensure() {
         const can = document.createElement("canvas"); can.width = 320; can.height = 160;
         const tex = new THREE.CanvasTexture(can); if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
         const board = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-        const bp = W(x, sz + fz * 0.47); board.position.set(bp.x, 2.05, bp.z); board.rotation.y = face; g.add(board);
+        // (a street-level stop names its own board + bench places — town/rail.js › buildTramway)
+        const bd = s.board, bp = bd ? W(bd.x, bd.z) : W(x, sz + fz * 0.47); board.position.set(bp.x, bd ? bd.y : 2.05, bp.z); board.rotation.y = bd ? wH(bd.rot) : face; g.add(board);
         // the bench by the house's end
-        const bc = W(x - 5.1, sz + fz * 0.75), bench = new THREE.Group(); bench.position.set(bc.x, 0, bc.z); bench.rotation.y = face; g.add(bench);
+        const bn = s.bench, bc = bn ? W(bn.x, bn.z) : W(x - 5.1, sz + fz * 0.75), bench = new THREE.Group(); bench.position.set(bc.x, 0, bc.z); bench.rotation.y = bn ? wH(bn.rot) : face; g.add(bench);
         const box = (m, w, h, d, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.castShadow = true; bench.add(o); };
         box(wood, 1.6, 0.07, 0.42, 0, 0.45, 0); box(wood, 1.6, 0.4, 0.06, 0, 0.72, -0.22);
         for (const lx of [-0.7, 0.7]) box(iron, 0.06, 0.45, 0.4, lx, 0.22, 0);
-        const door = W(sp.x, sp.z), seatW = W(x - 5.1, sz + fz * 0.75 + fz * 0.05);
+        const door = W(sp.x, sp.z), seatW = bn ? W(bn.x + Math.sin(bn.rot) * 0.05, bn.z + Math.cos(bn.rot) * 0.05) : W(x - 5.1, sz + fz * 0.75 + fz * 0.05);
         ST.list.push({ i, name: s.name, zc: s.zc, express: s.express, door, face, can, tex, last: "",
-            seat: { x: seatW.x, z: seatW.z, rot: face, kind: "bench", id: SEAT_BENCH + i, seat: 0.05, label: "🪑 SIT AND WAIT FOR THE Q" } });
+            seat: { x: seatW.x, z: seatW.z, rot: bn ? wH(bn.rot) : face, kind: "bench", id: SEAT_BENCH + i, seat: 0.05, label: RD() ? RD().seat : "🪑 SIT AND WAIT FOR THE Q" } });
     });
     ctx.scene.add(g);
     ST.group = g;
@@ -61,6 +65,7 @@ function paint(force = false) {
             if (!tr.cfg.local && !s.express) continue;
             if (tr.cfg.weekdays && !weekday()) continue;
             const to = nextStop(tr, s);
+            if (RD() && !to) continue;                     // (a tram at the end of its line: not on this stop's board)
             rows.push([tr.cfg.line, tr.cfg.color, railEta(tr, s.zc, t), to ? to.name : BEYOND[s.name] || "LAST STOP"]);
         }
         const key = rows.map(r => r[0] + r[3] + fmt(r[2])).join("|");
@@ -129,7 +134,7 @@ function rideSpot() {
         if (Math.hypot(s.door.x - P.x, s.door.z - P.z) > 3) continue;
         const q = qIn(s, true);
         if (!q) continue;
-        return { x: s.door.x, z: s.door.z, s, q, label: "🚇 RIDE THE Q → " + q.to.name };
+        return { x: s.door.x, z: s.door.z, s, q, label: (RD() ? `${RD().icon} RIDE` : "🚇 RIDE THE Q") + " → " + q.to.name };
     }
     return null;
 }
@@ -153,7 +158,7 @@ addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", f
                     phase = "ride"; o.visible = false; cue("hiss");
                     pose(11, { prop: SEAT_TRAIN + c.q.i });
                     emit("useit:train", { from: from.name, to: to.name });
-                    if (ctx.earn && ctx.earn.first) ctx.earn.first("qTrain", "Your first ride on the Q");
+                    if (ctx.earn && ctx.earn.first) { const R = RD(); if (R && R.first) ctx.earn.first(R.first[0], R.first[1]); else ctx.earn.first("qTrain", "Your first ride on the Q"); }
                 }
             } else if (phase === "ride") {
                 if (!r.on) { out = to.door; phase = "out"; offT = t; o.position.set(out.x, 0, out.z); o.visible = true; pose(0); }   // (a safety net: never back where she got on)
@@ -161,7 +166,7 @@ addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", f
                     tr.obj.getWorldPosition(_w);
                     o.position.copy(_w);
                     L.update(dt, { sit: true });
-                    if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick(LRIDE), 2.4); }
+                    if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick((RD() && RD().ride) || LRIDE), 2.4); }
                     // (off at the NEXT station on this train's way — fixed when she got on, named on the ✋ and the board)
                     if (r.dwell && Math.abs(r.z - to.zc) < 1) {
                         const s = to;
@@ -175,7 +180,7 @@ addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", f
                 o.position.x += (q.x - o.position.x) * Math.min(1, dt * 4); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 4);
                 L.update(dt, { walk: 1.2 });
                 if (t - offT > 1.0) {
-                    if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick(LOFF), 2.2);
+                    if (ctx.foot.say && Math.random() < 0.7) ctx.foot.say(o, pick((RD() && RD().off) || LOFF), 2.2);
                     Fd.pos.set(o.position.x, 0, o.position.z);
                     emit("useit:trainOff", { at: to.name });
                     end(o);
