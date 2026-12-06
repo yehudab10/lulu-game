@@ -180,6 +180,7 @@ module.exports = {
 
     await step("on track", async () => {
       await put(-120, -2.7, Math.PI);          // (on the westbound track — x +2.7: right of +z is −x — facing back at it)
+      await t.frames(30);                      // (her camera settles from the walkers' spot 20 m off before we measure it)
       await g(`(window.__jp.ev = [], true)`);
       await tramTo(-120, 50, -1);
       const a = await rec(260, null);
