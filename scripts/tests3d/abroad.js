@@ -58,6 +58,7 @@ async function body(t) {
   }
   /** Click through dialogue; pick the option matching re; until `done` holds. */
   async function talk(done, label, re = null, max = 160, seen = null) {
+    let waited = 0;
     for (let i = 0; i < max; i++) {
       if (await g(done)) return true;
       const txt = await dialog();
@@ -66,6 +67,8 @@ async function body(t) {
       if (o.length && re) {
         const k = o.findIndex(x => re.test(x));
         if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); await t.frames(3); continue; }
+        // (the options still coming in one by one — a slow machine: ✋ now would take the FIRST one, e.g. the kerb's city)
+        if (waited++ < 8) { await t.frames(6); continue; }
       }
       if (await g(`ctx.dialogOpen`)) await t.tap(0); else await t.frames(6);
     }
