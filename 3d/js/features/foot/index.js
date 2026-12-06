@@ -20,7 +20,7 @@
 // Emits foot:start {reason, level} / foot:end {why, reason, coins}, stat footDist / weddings.
 import { coachOn, coachOff } from "../../core/coach.js";
 import * as THREE from "three";
-import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle } from "../../core/ctx.js";
+import { ctx, on, emit, hook, registerState, setState, css, rand, pick, wrapAngle, vetoHooks } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d } from "../../core/save.js";
 import { updateActors, addCoins, heal, resetRun, knockout as runKnockout } from "../../core/driving.js";
 import { models, registerModels, ensureModels, cloneWithColors, findNodes, fullOf } from "../../models.js";
@@ -1050,6 +1050,8 @@ function knockout(c, sp) {
         F.vel.set(fx * 4, 0, fz * 4);
         return;
     }
+    // (hooks.footHit — features/buzz's 💪 Nerve: a knock that would cost a heart can be shrugged off — a shove instead)
+    if (!partyOn() && vetoHooks("footHit", { sp, who: c.who || "" })) { F.vel.set(fx * 4, 0, fz * 4); G.invT = Math.max(G.invT, 1.2); G.invSoft = true; return; }
     if (partyOn()) {
         // with friends a knock is a pratfall: flat on her back, up again, no heart lost (the party's BONK rules)
         G.invT = 2.0;
@@ -2315,7 +2317,8 @@ function updateApproach(dt) {
 }
 function startHotwire(pc) {
     const v = VEH[pc.vtype];
-    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW, speed: v.speed, hit: 0, misses: 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0 };
+    const tm = ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing() : null;     // (features/buzz: slow-motion / jittery hands)
+    F.hotwire = { pc, pins: v.pins, zoneW: v.zoneW * (tm ? tm.zone : 1), speed: v.speed * (tm ? tm.speed : 1), hit: 0, misses: 0, pos: 0, dir: 1, zoneC: rand(0.28, 0.72), result: null, resultT: 0 };
     F.phase = "hotwire"; F.phaseT = 0;
     hotTap = false;
     bubble(F.lulu.obj, pick(L.FOOT_STEAL_LINES), 2.0);

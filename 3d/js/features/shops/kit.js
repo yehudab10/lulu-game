@@ -126,8 +126,12 @@ export function goodOf(id, names = {}) {
 export function stockToday(place) {
     const st = STOCK[place];
     if (!st) return [];
-    return st.rare && rareOn(place) ? [...st.goods, st.rare] : st.goods.slice();
+    const out = st.rare && rareOn(place) ? [...st.goods, st.rare] : st.goods.slice();
+    for (const f of EXTRA) { try { for (const id of f(place) || []) if (GOODS[id] && !out.includes(id)) out.push(id); } catch (e) { /* not theirs */ } }
+    return out;
 }
+/** Goods another feature puts on a place's shelf while it says so (features/buzz: Shvitz at the makolet): fns (place) → [GOODS ids]. */
+export const EXTRA = [];
 const isRare = (place, id) => !!(STOCK[place] && STOCK[place].rare === id);
 const full = () => !!(ctx.G && ctx.G.shopsSnack);
 /** What she HAS of it now (the card's third line) — "" when nothing to say. */

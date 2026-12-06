@@ -37,6 +37,15 @@ ctx.law = law;
 law.crew = crewApi;          // 🔗 partners in crime with friends in a 🎉 party (crew.js)
 law.partners = partnersApi;  // …and another feature's crime for a crew (ci/bankfriends' bank job): crime({ id, crew, charge, heat, msg }) → law:crew { id, uid, result }
 setPullOver(pullOver);
+/** (features/buzz) A cruiser pulls her over right now — a DUI stop: { reason, charges, beat: [[who, text]…] (a short scene
+ *  before the outcome, e.g. the breath test) }. On the highway only, never mid-chase. → bool */
+law.stop = (opts = {}) => {
+    if (ctx.state !== "playing" || L.chase || !ctx.car || (ctx.town && ctx.town.active)) return false;
+    let u = null;
+    try { u = spawnPatrol({ fast: true, oncoming: false }); } catch (e) { console.error("[law] stop", e); }
+    setState("lawBust", { unit: u, reason: opts.reason || "", charges: opts.charges || null, beat: opts.beat || null });
+    return true;
+};
 Object.assign(law._dbg, { spawnTrap, spawnPatrol, spawnK9, fireMissile, ensureChopper, startFugitive, jail: jailDebug, hideInfo });
 for (const ev of ["cop:chase", "law:bust", "law:arrest", "law:booked", "law:verdict", "law:release", "stat"]) {
     on(ev, p => { const log = law._dbg.log; log.push(Object.assign({ ev }, p)); if (log.length > 80) log.shift(); });

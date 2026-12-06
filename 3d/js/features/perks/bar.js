@@ -108,7 +108,7 @@ async function darts(rt) {
         },
         update(r, dt, P) {
             this.t += dt;
-            const sp = BAR.darts.speed, x = Math.sin(this.t * sp * 1.3) * 0.82, y = Math.sin(this.t * sp * 1.9 + 0.7) * 0.82;
+            const sp = BAR.darts.speed * (ctx.buzz && ctx.buzz.timing ? ctx.buzz.timing().speed : 1), x = Math.sin(this.t * sp * 1.3) * 0.82, y = Math.sin(this.t * sp * 1.9 + 0.7) * 0.82;
             if (dot) dot.style.transform = `translate(${(x * 54).toFixed(1)}px, ${(y * 54).toFixed(1)}px)`;
             if (this.wait > 0) { this.wait -= dt; return this.n >= BAR.darts.throws && this.wait <= 0; }
             if ((P.interact || P.confirm) && this.t > 0.35) {

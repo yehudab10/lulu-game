@@ -115,17 +115,14 @@ module.exports = {
       await t.frames(10);
       await t.shot("bar-after");
       await leave("bar", "playing");
-      // back on the road (the same run): the courage shield vetoes a heart and doubles points
+      // back on the road (the same run): ci/buzz moved the courage OFF the wheel — no shield, no 2×, no chip; 💪 Nerve on foot
       await t.frames(6);
+      t.check("courage = 💪 Nerve (a perks boost, for on foot)", await t.game(`!!(ctx.perks && ctx.perks.has("nerve"))`));
       const h0 = await t.game(`ctx.G.hearts`);
       await t.game(`(ctx.G.invT = 0, L3.damage(1, "test", "test"))`);
-      t.check("courage shields Lulu's next drive", (await t.game(`ctx.G.hearts`)) === h0, `${h0} → ${await t.game(`ctx.G.hearts`)}`);
-      const sc0 = await t.game(`ctx.G.score`);
-      await t.hold(7, 1); await t.frames(30); await t.hold(7, 0);
-      const gained = (await t.game(`ctx.G.score`)) - sc0, dist = await t.game(`ctx.G.distance`);
-      t.check("courage doubles the points", gained > dist * 1.5, `+${gained.toFixed(0)} pts for ${dist.toFixed(0)} m`);
-      t.check("courage chip on the HUD", await t.L(`[...document.querySelectorAll(".int-meter")].some(e => e.offsetParent && /COURAGE/.test(e.textContent))`));
-      await t.shot("bar-courage-drive");
+      t.check("…nothing at the wheel: a crash costs a heart", (await t.game(`ctx.G.hearts`)) === h0 - 1, `${h0} → ${await t.game(`ctx.G.hearts`)}`);
+      t.check("…no COURAGE chip on the HUD", !(await t.L(`[...document.querySelectorAll(".int-meter")].some(e => e.offsetParent && /COURAGE/.test(e.textContent))`)));
+      await t.game(`(ctx.G.hearts = ctx.G.maxHearts, true)`);
       await t.game(`L3.setState("title")`);
       await t.frames(4);
     }
