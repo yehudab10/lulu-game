@@ -16,4 +16,10 @@ Plan (decided after walking it in screenshots):
    (JFK, Ben Gurion; business / the private jet later). Arrival reversed (out of the door, up the tube) if cheap.
    Its own lens on the tube's axis (no wall clipping, no pumping). Friends: SHARED.tkaBridge = the flight (free).
 
-Left: (kept current below)
+Done (all three). Measured (low tier, 390×844, ticket stamped; same five spots before → after): people 60 → 54
+(airport-terminal's own config 52); draw calls 65 → 75 (security exit), 85 → 96 (landside west), 59 → 61, 58 → 65 (gate),
+78 → 89 — the dressing's ~8–11 quads, inside the terminal's ≤ 110 budget (the crowd is instanced, so fewer people
+mostly buys a clearer walkway, not calls). The tube: ~27–33 calls, 19–20 s a walk.
+
+Left (not done): the boarding call jumps straight to her group's line only in tests that skip the clock (two calls
+35 s apart never overlap in play); business class / the private jet don't use `boardVia` yet (ci/power can).
