@@ -20,9 +20,9 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
-import { saveSoon } from "../../core/save.js";
+import { saveSoon, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
-import { SWITCH, L, JETLAG, CLASSES } from "./data.js";
+import { SWITCH, L, JETLAG, CLASSES, MEDIC } from "./data.js";
 import { region, S } from "./region.js";
 import * as TK from "./tickets.js";
 import "./passport.js";
@@ -60,19 +60,43 @@ function landed(info = {}) {
     S.at = ""; CO.drop(); saveSoon();
     return JFK.landAtJfk();
 }
-/** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall. */
-function startAbroad() {
+/** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall.
+ *  `card` { line, sub, hold } words the black card (the medics' patch-up below). */
+function startAbroad(card = null) {
     const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
-    if (d) { cardShow(`🇮🇱 ${d.name}`, region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(); }); return true; }
-    return hall();
+    if (d) { cardShow(card ? card.line : `🇮🇱 ${d.name}`, card ? card.sub : region.ilTime().label); arrive(() => d.start()).then(ok => { if (!ok) hall(card); }); return true; }
+    return hall(card);
 }
 /** Ben Gurion's hall (where a run abroad starts when there's nowhere else). */
-function hall() {
+function hall(card = null) {
     S.at = "benGurion";
     BG.arriving = false;
-    transit(() => enterRoom("benGurion", { exit: () => { } }), "🇮🇱 Israel", "Ben Gurion · " + region.ilTime().label, 0.6);
+    transit(() => enterRoom("benGurion", { exit: () => { } }), card ? card.line : "🇮🇱 Israel", card ? card.sub : "Ben Gurion · " + region.ilTime().label, card ? card.hold || 2.6 : 0.6);
     return true;
 }
+// ── 🚑 out of hearts abroad: never an American ER. Until a city there has a hospital, ONE rule — Ichud Kugel's medics patch
+// her up, the ER's own bill (never below 0), hearts back, and she wakes where she sleeps abroad (startAbroad). Every caller
+// of ctx.er.admit (a knock-out on foot, a crash) goes through here while she's abroad.
+const MED = { n: 0, last: null };
+function medic(reason) {
+    const pay = Math.max(0, Math.min(MEDIC.bill, wallet.coins | 0));
+    if (pay > 0) wallet.spend(pay);
+    const G = ctx.G || {};
+    G.hearts = G.maxHearts || 3;
+    const line = MEDIC.lines[MED.n++ % MEDIC.lines.length];
+    MED.last = { reason, pay, line, at: S.at || "benGurion", t: Date.now() };
+    note("medic", { reason, pay });
+    emit("abroad:medic", { reason, pay });
+    startAbroad({ line: MEDIC.card, sub: `${MEDIC.emoji} ${MEDIC.who}: “${line}”${pay ? ` · −${pay} 💰` : ""}`, hold: 3.2 });
+    return true;
+}
+on("boot", () => {
+    const er = ctx.er;
+    if (!er || typeof er.admit !== "function" || er.admit.__abroad) return;
+    const orig = er.admit;
+    er.admit = function (reason) { if (region.abroad && !dina()) return medic(reason); return orig.apply(this, arguments); };
+    er.admit.__abroad = true;
+});
 /** Trouble abroad is ONE rule: caught → home on the next flight, the return ticket forfeited (no second court system). */
 function deport(why = "law") {
     if (!region.abroad) return false;
@@ -196,7 +220,7 @@ ctx.abroad = {
     addDestination(d) { if (d && d.id && typeof d.go === "function") { const i = DEST.findIndex(x => x.id === d.id); if (i >= 0) DEST.splice(i, 1); DEST.push(d); } },
     destinations: () => DEST.slice(),
     debug: {
-        S, TK, LOG, J, CB, BG, JFK, SWITCH, pinRow: PIN_ROW,
+        S, TK, LOG, J, CB, BG, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },

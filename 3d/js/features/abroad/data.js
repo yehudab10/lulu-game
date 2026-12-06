@@ -54,7 +54,18 @@ export const CABIN = {
     meal: 24,              // the cart comes round
     rows: 9,
     economyRow: [4, 9],    // her row in economy (seeded by the flight + her id)
+    // 🪟 the window view (cabin.js): on by itself for a few seconds after takeoff + before landing (the coast coming up), or
+    // from her seat's menu; the coast shows in the last `coast` seconds of the flight
+    window: { afterTakeoff: [4, 10], beforeLanding: 12, look: 6, coast: 26 },
 };
+// ── 🚑 out of hearts abroad (index.js): no American ER — Ichud Kugel's volunteer medics patch her up where it happened and
+// she wakes where she sleeps abroad (startAbroad), the ER's own "patch me up" bill (cameos/er.js: ~25–55, so 40), never
+// below 0 coins. Until a city there has a hospital.
+export const MEDIC = { bill: 40, who: "Ichud Kugel", emoji: "🚑", color: "#F57C00",
+    lines: ["Ichud Kugel! Volunteer medics, eleven of us, we got here before you hit the ground. Drink this. It's water. Mostly.",
+        "Ichud Kugel, don't get up. You're fine, you're dehydrated, you're American. Here, a cracker and a bill.",
+        "Ichud Kugel — I was at a bris, I came on a scooter. Follow my finger. Good. Go lie down."],
+    card: "🚑 Ichud Kugel patched you up" };
 // ── jet lag: a short mild penalty (features/perks' BOOSTS entry `jetlag`; the walk is slower while it's on) ──
 export const JETLAG = { mins: 10, slept: 5, flat: 0, mul: 0.88 };
 // ── Israel's clock (New York + 7 h; Shabbos by Israel's time) ──
@@ -178,6 +189,7 @@ export const SIGNS = {
     exit: ["יציאה · מוניות · שירות", "EXIT · TAXIS · SHERUT"],
     tka: ["TKA", "TRANS KUGEL AIRLINES"],
     greeters: ["WELCOME HOME SHIRA", "BRUCHIM HABA'IM", "MAZEL TOV YOSSI!", "SAVTA ♥ YOU"],
+    board: ["ARRIVALS · הגעות", "TKA 001   NEW YORK JFK   LANDED", "TKA 003   NEW YORK JFK   ON TIME", "TKA 007   NEW YORK JFK   DELAYED (KUGEL)"],
 };
 /** ✈️ TKA's island in Terminal 4½ (room coords, the hall's landside: inside the walkers' loop). */
 export const ISLAND = { x: -18.6, z: 1.55, w: 3.0, line: { x0: -16.6, dx: 0.78, z: 2.55 } };
