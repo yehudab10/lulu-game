@@ -204,6 +204,7 @@ export default {
 
     // the ramps: Ocean Parkway from the Belt, and the ways back out
     entry: { street: "Ocean Pkwy", along: -300, d: 1.75, dir: 1 },
+    coach: { street: "Avenue P", along: -318, name: "Avenue P & Ocean Pkwy" },   // features/coach: 🚌 Mazel Trails' stop
     exits: [
         { street: "Ocean Pkwy", dir: -1, at: -314, name: "Ocean Pkwy South" },
         { street: "Kings Hwy", dir: -1, at: khA(KH0) + 12, name: "Kings Hwy West" },

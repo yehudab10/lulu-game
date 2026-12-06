@@ -72,7 +72,9 @@ export const L = {
     nap: "…zzz…",
     wake: ["Lakewood! LAKEWOOD! Who's for Lakewood? Wake up, Lakewood!", "Brooklyn! Avenue P! Everybody off, I'm not your mother!"],
     off: ["Thank you, Shimon!", "Off the bus. Everything smells like knish now.", "That was… an experience."],
-    ima: "Taking the late bus? Text me from Avenue P. There's soup. 🥣",
+    ima: "The late coach? Shimon's mother called me. You're home? There's soup on the stove. Eat it. 🥣",
+    regular: n => `${n} rides! You're a regular. Put your coins away, this one's on Shimon. Don't tell Mrs. Gold.`,
+    tuvia: "Your car's with me, mameleh. No car? Mazel Trails stops on Avenue P. Shimon drives slower than me, but he drives. 🚌",
     gossip: s => `Across the aisle: "…the ${s} family? A SAFE. In the house. Everybody knows. Nobody says."`,
 };
 
@@ -82,6 +84,9 @@ export const BOARD = { title: NAME.toUpperCase(), sub: "DEPARTURES", boarding: "
     foot: "times are approximate. like everything." };
 /** Friday: the last coach goes at this hour (local); Shabbos + Yom Tov: none. */
 export const SERVICE = { fridayLast: 15 };
+
+/** features/connect rows (index.js adds them): a regular's ride on the house, Tuvia's tow text, Ima after the late coach. */
+export const LINK = { regular: 6, regularDays: 7, tuviaDays: 3, lateHour: 21 };
 
 /** The 📍 Map + goodfor line. */
 export const PIN = { icon: "🚌", name: `${NAME} stop`, good: to => `🚌 to ${to} · ${FARE.price} (every 10th free) · your car stays put` };

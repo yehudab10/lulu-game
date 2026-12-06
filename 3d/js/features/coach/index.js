@@ -40,7 +40,7 @@ import { buyExtra } from "../garage/buy.js";
 import { hebrewOf, classify, isYomTov, DAYS } from "../seasons/calendar.js";
 import { build, poseAt, stopAt, stopLocalOf, lastStretch, pathDebug } from "./path.js";
 import { buildCoach, buildInside, DIM } from "./model.js";
-import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN } from "./data.js";
+import { NAME, TO, TOWN_NAME, TIMES, RIDE, FARE, SNACK, NAP, CAST, DRIVER, L, BOARD, SERVICE, PIN, LINK } from "./data.js";
 
 export const CS = store("coach", { v: 1, rides: 0, punch: 0, napDay: "", snackDay: "", spent: 0, late: 0 });
 const CO = {
@@ -356,7 +356,9 @@ export function board(n = null) {
     try { if (ctx.town.load) Promise.resolve(ctx.town.load(I.to)).catch(() => {}); } catch (e) { /* */ }
     const k = seatIdx();
     CO.ride = { I, k, phase: "in", t: 0, offT: 0, said: 0, paid: false, free: false, snack: false, nap: false, napT: 0, yaw: 0, pitch: 0, cast: [], wanted: !!(ctx.law && ctx.law.wanted > 0) };
-    say(drv || Lp.obj, CO.ride.wanted ? L.wanted : pick(L.board), 3.0);
+    let greet = "";
+    try { greet = !CO.ride.wanted && ctx.connect && ctx.connect.greet ? ctx.connect.greet("coach") : ""; } catch (e) { /* */ }
+    say(drv || Lp.obj, CO.ride.wanted ? L.wanted : greet || pick(L.board), greet ? 4.2 : 3.0);
     emit("coach:board", { from: I.from, to: I.to, n });
     note("board", { from: I.from, to: I.to, n, dep: I.dep });
     ctx.foot.script({ hand: true, noPickups: true, get footY() { return CO.ride && (CO.ride.phase === "wait" || CO.ride.phase === "ride") ? DIM.floor : 0; }, update: (dt, P) => rideTick(dt, P), camera: () => rideCam(), abort: why => endRide(null, why || "abort") });
@@ -480,7 +482,7 @@ function arrive(R) {
     say(R.drv && R.drv.obj, pick(L.wake), 2.8);
     emit("coach:arrive", { town: I.to, from: I.from });
     note("arrive", { town: I.to, held: +(R.held || 0).toFixed(1) });
-    if (I.to === "midwood" && new Date().getHours() >= 21 && ctx.connect && ctx.connect.did) ctx.connect.did("lateCoach");
+    if (I.to === "midwood" && new Date().getHours() >= LINK.lateHour && ctx.connect && ctx.connect.did) ctx.connect.did("lateCoach");
 }
 function endRide(o, why) {
     const R = CO.ride;
@@ -606,6 +608,33 @@ function stopLocal(town) {
     try { const p = stopLocalOf(town); return p ? [Math.round(p.x), Math.round(p.z)] : null; } catch (e) { return null; }
 }
 on("boot", () => { try { pins(); } catch (e) { console.error("[coach] pins", e); } });
+
+// ── 🤝 a world that knows her (features/connect rows — data, delivered by a person, never coins) ──
+function links() {
+    const C = ctx.connect;
+    if (!C || !C.add) return;
+    Object.assign(C.PEOPLE, {
+        shimon: { name: "Shimon", at: `the ${NAME} coach`, icon: "🚌", color: "#00796B" },
+        tuvia: C.PEOPLE.tuvia || { name: "Tuvia", at: "Tuvia's Towing", icon: "🚛", color: "#F9A825" },
+    });
+    // a regular: the driver waives her ride (pay() asks connect.waive("coach") — the same ride she's boarding)
+    C.add({ id: "coachRegular", who: "shimon", where: "greet:coach", cap: { days: LINK.regularDays }, offer: true,
+        when: () => CS.rides >= LINK.regular, line: () => L.regular(CS.rides),
+        effect: (c, A) => A.offer({ kind: "waive", where: "coach", min: 1, max: FARE.price, say: `🚌 on the house — Shimon`, wait: "a coach ride, on the house" }),
+        knows: () => `knows your seat on the ${NAME} coach` });
+    // her car's in the impound and she's on foot: Tuvia points her at the coach (a 📍 lead)
+    C.add({ id: "tuviaCoach", who: "tuvia", where: "text", cap: { days: LINK.tuviaDays },
+        when: () => !!(ctx.impound && ctx.impound.held && !ctx.impound.released) && ctx.state === "footRun" && !CO.ride,
+        line: () => L.tuvia,
+        effect: (c, A) => A.ping(`${ctx.town && ctx.town.active && STOP_TOWNS.includes(ctx.town.id) ? ctx.town.id : "midwood"}:coach`),
+        knows: () => "tows your car, tells you about the bus" });
+    // the late coach home: Ima heard (Shimon's mother) → soup (🍽️ fed)
+    C.add({ id: "imaLateCoach", who: "ima", where: "text", cap: { days: 1 },
+        when: c => !!c.word("lateCoach", 0.05), line: () => L.ima,
+        effect: (c, A) => A.boost("fed", "Ima"), knows: () => "knows when you take the late coach" });
+}
+const STOP_TOWNS = ["midwood", "lakewood"];
+on("boot", () => { try { links(); } catch (e) { console.error("[coach] links", e); } });
 
 ctx.coach = {
     next, board, service, boardText,

@@ -162,5 +162,8 @@ module.exports = {
     const row = await t.L(`(() => { const b = document.querySelector('#lpApp [data-pin="midwood:coach"]'); return b ? b.textContent : null; })()`);
     t.check("📱 🗺️ Map: the Mazel Trails stop has its row (what you get there)", !!row && /Mazel Trails/.test(row), String(row));
     await t.shot("coach-map");
+    // 🤝 features/connect: the three rows are there (a regular's ride on the house, Tuvia's tow text, Ima after the late coach)
+    const rows = await g(`ctx.connect ? ctx.connect.ROWS.filter(r => /^(coachRegular|tuviaCoach|imaLateCoach)$/.test(r.id)).map(r => r.id + ":" + r.where) : []`);
+    t.check("🤝 the coach's connections are rows in features/connect", rows.length === 3, JSON.stringify(rows));
   },
 };
