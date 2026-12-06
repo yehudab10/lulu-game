@@ -1,8 +1,8 @@
 // features/lottery/claim.js — 🏛️ A BIG WIN IS CLAIMED AT CITY HALL: a prize of TUNE.big or more (a scratch-off or a
 // Kvetch 5 ticket) waits in her bag until she brings it to the TAXES window (Mrs. Penny Katz) in either town's city hall —
 // a reason to go there. The city keeps a "processing fee" (TUNE.fee — a sink, and a joke). Hooked on through city hall's
-// public window hooks (ctx.cityhall.windows — features/cityhall/lobby.js › addWindowHook: the first hook that handles a
-// window wins; ours only when she has a big win waiting, so the window's own business runs the rest of the time).
+// public window hooks (ctx.cityhall.windows — features/cityhall/lobby.js › addWindowHook: each hook passes an OFFER — the window
+// asks what she came for when two or more have business; ours offers only while she has a big win waiting).
 import { ctx, on } from "../../core/ctx.js";
 import { sfxCoin } from "../../audio.js";
 import { LINES } from "./data.js";

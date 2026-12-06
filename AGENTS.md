@@ -287,6 +287,16 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
     (e) **Judge your own screenshots harshly before you land** — phone sideways AND upright: would this pass in a
     store trailer? Cut-off text, a flat grey box, a black silhouette, stacked labels or a plain rectangle of a
     building = not done. Still inside the phone budgets (golden rule: cheap on phones).
+13. **She gets what she came for** (owner, 2026-12-06: at City Hall's Permits window "I had to first pay my other stuff
+    before it let me get my passport which would've been confusing… make sure other areas of the game will be aware of
+    stuff like this"). When one person / counter / desk / contact has more than one piece of business for her, it ASKS
+    what she needs — a short menu of what's on offer right now — and never runs a fixed order in which something she
+    owes (a fee, a fine, a bill, a held car, an open form) stands in front of the thing she walked in for. "Not now" on
+    one item goes back to the others, it doesn't end the conversation. One thing may block another only when the world
+    really requires it — and then the person SAYS so in one plain line (passport control: "there's a fine on your name:
+    settle it or you don't fly"). Adding business to a spot another feature owns: go through its hook with a label
+    (City Hall's windows: `addWindowHook(id, fn, prio, offer)` — `features/cityhall/lobby.js`; test
+    `scripts/tests3d/windowmenu.js` fails on a window hook without an offer).
 
 ## 4. Setup and tests
 

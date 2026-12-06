@@ -2528,7 +2528,7 @@ walk on. Bubbles only (the pop-up budget), nothing pays. Events `cityhall:enter`
 `cityhall:complaint` {about}, `cityhall:ribbon` {phase, what, town, held}; stats `cityhallVisits`, `cityhallTickets`,
 `cityhallComplaints`, `cityhallSelfies`, `cityhallRibbonsHeld`, `cityhallRibbonPhotos`. Save `store("cityhall")` (3D only).
 `ctx.cityhall` = `{ spot, enter, mayorIn, closedWindow, here, mayor(town), ribbon, windows, tax, fees, contactRender, permits,
-inspect, protest, story, debug }`. Later stages extend the room through `addWindowHook(id, fn, prio)` / `WIN_LABELS` /
+inspect, protest, story, debug }`. Later stages extend the room through `addWindowHook(id, fn, prio, offer)` (`offer(rt)` → the label of what the hook has for her right now, or null: two or more → the window ASKS what she needs and runs the one she picks with `{ picked: true }`, so nothing she owes stands in front of what she came for — AGENTS.md golden rule 13, test `windowmenu`) / `WIN_LABELS` /
 `LOBBY_BUILDERS` / `MAYOR_LINES` (lobby.js) and the phone contact through `CONTACT_EXTRAS` (pay.js).
 **Stage 2 — property tax, silly fees, the lien** (`tax.js`, `fees.js`, `pay.js`, `court.js`; numbers in `data.js` › `TAX`,
 `FEES`, `FEE_CAP`, `FEE_TUNE`). ONE ledger (`S.ledger.bills`: kind `tax` · `fee` · `lien`) and its own played-day clock: a new
