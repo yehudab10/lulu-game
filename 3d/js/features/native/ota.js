@@ -150,11 +150,11 @@ async function launch() {
 // channel must still name this exact version (not paused, not reverted, not superseded, not needing a newer app).
 // THE DEADLINE IS THE TITLE, not a clock: an answer that comes after the game is up changes nothing here (▶ PLAY
 // handles it as before) — never a switch under the title. It runs BESIDE launch (never holds up notifyAppReady).
+let early = null;      // the channel's answer, asked for FIRST THING at launch (below) — ahead of everything the game loads
 async function launchSwitch() {
     if (readySent || !S.pending || S.trying || cur.id === S.pending.id || S.bad.includes(S.pending.version)) return;
     const want = S.pending.version;
-    let m = null;
-    try { m = await fetchJSON(OTA.manifestUrl); } catch (e) { m = null; }
+    const m = await (early || fetchJSON(OTA.manifestUrl).catch(() => null));
     const why = readySent ? "the game was already up" : !m || !validManifest(m) ? "no answer from the channel" : m.revert || m.paused ? "the channel is braked"
         : !S.pending || S.pending.version !== want || m.version !== want ? "the channel moved on" : cmpVersion((info && info.version) || "0", m.minNative) < 0 ? "needs a newer app" : "";
     if (why) { note(`launch: ${want} waits for Play (${why})`); return; }
@@ -407,6 +407,8 @@ async function play(go) {
     choices(result);
 }
 if (isNative() && U()) {
+    // (a copy is waiting: ask the channel about it before anything else is fetched, so the answer beats the title)
+    if (S.pending && !S.trying) early = fetchJSON(OTA.manifestUrl).catch(() => null);
     launched = launch().catch(e => note("launch: " + (e && e.message || e)));
     launched.then(() => launchSwitch()).catch(e => note("launch switch: " + (e && e.message || e)));
     on("state", e => { if (e && e.to && e.to !== "loading") ready(); });
