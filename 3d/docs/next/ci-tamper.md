@@ -13,7 +13,19 @@
 10. Off: Dina, abroad (ctx.region), Shabbos / Yom Tov / quiet days (seasons.day()), the tutorial. Gossip: ONE quiet 📱 inbox row from a neighbour the first town visit.
 
 ## Hooks touched
-(filled in as built)
+Added (one line each, minimal):
+- `3d/js/features/town/index.js:1123` — `get built()` on `ctx.town` (the built town's lamps / pools / halos / clusters; read-only).
+- `3d/js/features/cameras/index.js:163-164` — hook `camBlind` (cam) folded into `live()`; `:509` `ctx.cameras.sees(i)` (tests + tamper).
+- `3d/js/features/homes/house.js:188` — `runHooks("homesVisit", V)` after a visit starts (tamper: `V.hush`, `V.noPhone`).
+Used as they stood: law `copSight` (`law/cops.js:350`), `copLook` (`law/cops.js:344`, `copMul`), `ctx.law.addCharge` /
+`copSees` / `ctx.foot.startChase`, `ctx.repairs.add`, `ctx.cityhall.tax.addLine`, `ctx.mp.note` + `mp:note`,
+`ctx.town.addDriver`, `ctx.foot.addSpot` / `script`, `ctx.houseitems.bag` (the spray bottle), `ctx.seasons.day()`.
+
+## What's New note (ready — goes into `features/whatsnew/notes.js` the day the switch flips)
+```js
+{ id: "tamper", date: "<the day>", kind: "small", emoji: "🔌", title: "Mess with the block",
+    text: "Hold ✋ at a junction box and the block goes dark. Open a hydrant, jam the lights, spritz a camera. Just don't get seen!" },
+```
 
 ## Left
 - Landing 2 (decoys and people)
