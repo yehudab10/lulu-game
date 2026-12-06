@@ -17,6 +17,9 @@ Added (one line each, minimal):
 - `3d/js/features/town/index.js:1123` — `get built()` on `ctx.town` (the built town's lamps / pools / halos / clusters; read-only).
 - `3d/js/features/cameras/index.js:163-164` — hook `camBlind` (cam) folded into `live()`; `:509` `ctx.cameras.sees(i)` (tests + tamper).
 - `3d/js/features/homes/house.js:188` — `runHooks("homesVisit", V)` after a visit starts (tamper: `V.hush`, `V.noPhone`).
+- `3d/js/features/town/life.js:602` — `patrolSees` asks hook `patrolBlind` (p) (landing 2: the noise call, a car alarm).
+- `3d/js/features/storefronts/index.js:274` — `packGlow` asks hook `shopDark` (facade); `:450` `ctx.storefronts.relight()`.
+- Read, not changed: `homes/crowd.js` › `C` (the porch-light Points, the homes' doors, the crowd's `lookAt`).
 Used as they stood: law `copSight` (`law/cops.js:350`), `copLook` (`law/cops.js:344`, `copMul`), `ctx.law.addCharge` /
 `copSees` / `ctx.foot.startChase`, `ctx.repairs.add`, `ctx.cityhall.tax.addLine`, `ctx.mp.note` + `mp:note`,
 `ctx.town.addDriver`, `ctx.foot.addSpot` / `script`, `ctx.houseitems.bag` (the spray bottle), `ctx.seasons.day()`.
@@ -24,8 +27,10 @@ Used as they stood: law `copSight` (`law/cops.js:350`), `copLook` (`law/cops.js:
 ## What's New note (ready — goes into `features/whatsnew/notes.js` the day the switch flips)
 ```js
 { id: "tamper", date: "<the day>", kind: "small", emoji: "🔌", title: "Mess with the block",
-    text: "Hold ✋ at a junction box and the block goes dark. Open a hydrant, jam the lights, spritz a camera. Just don't get seen!" },
+    text: "Flip a junction box and the whole block goes dark. Open a hydrant, jam the lights, set off a car alarm. Don't get seen!" },
 ```
 
-## Left
-- Landing 2 (decoys and people)
+## Landing 2 (decoys)
+- Built: 🚗 the car-alarm kick, 📞 the noise complaint.
+- Dropped: 🍕 the pizza decoy (no ordering in the game to hook — a new system); 🗑️ a dumpster / hedge hide (features/roll's
+  🌳 HIDE is already that mechanic — reuse, not a second one).

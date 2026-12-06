@@ -168,7 +168,7 @@ module.exports = {
       t.check("…and a shopkeeper steps out, looking up at the pole", await t.until(`[...__lulu3d.ctx.tamper.debug.TM.fx.values()].some(x => !!x.keeper)`, "keeper", 4000));
       await t.frames(60);
       await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.keeper); const k = X.keeper.obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(b2)}); const dx = s.stand.x - s.x, dz = s.stand.z - s.z, d = Math.hypot(dx, dz) || 1; const mx = (k.x + s.x) / 2, mz = (k.z + s.z) / 2; window.__tpAt = [mx + dx / d * 9 + dz / d * 3, 3.2, mz + dz / d * 9 - dx / d * 3, mx, 1.6, mz]; return true; })()`);
-      await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.keeper); const k = X.keeper.obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(b2)}); const dx = s.x - k.x, dz = s.z - k.z, d = Math.hypot(dx, dz) || 1; const mx = k.x + dx * 0.35, mz = k.z + dz * 0.35; window.__tpAt = [mx - dz / d * 11, 5.5, mz + dx / d * 11, mx, 1.4, mz]; return true; })()`);
+      await g(`(() => { const X = [...${D}.TM.fx.values()].find(x => x.keeper); const k = X.keeper.obj.position, s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(b2)}); const ux = s.stand.x - s.x, uz = s.stand.z - s.z, u = Math.hypot(ux, uz) || 1; window.__tpAt = [s.x + ux / u * 12 + uz / u * 4, 3.6, s.z + uz / u * 12 - ux / u * 4, (k.x + s.x) / 2, 1.5, (k.z + s.z) / 2]; return true; })()`);
       await t.frames(8); await t.shot("tamper-day-keeper"); await t.L(`(window.__tpAt = null, true)`);
       await g(`(() => { ctx.tamper.endAll(); ctx.atmos.debug.time("night"); ${D}.TM.force.night = null; return true; })()`);
       await t.frames(20);
