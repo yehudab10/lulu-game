@@ -155,20 +155,36 @@ module.exports = {
     if (t.check("Midwood's three stations have a departures board + a bench", await t.until(`(() => { const D = __lulu3d.ctx.useit.debug.station; return D.ensure() && D.ST.list.length === 3 && D.ST.list.every(s => s.last); })()`, "the boards", 20000))) {
       const boards = await g(`ctx.useit.debug.station.ST.list.map(s => s.name + " " + s.last)`);
       t.check(`…the boards count down to the next train (${boards.join(" · ")})`, boards.every(b => /Q/.test(b)), JSON.stringify(boards));
-      if (await t.until(`__lulu3d.ctx.useit.debug.station.ST.list.some(s => !!__lulu3d.ctx.useit.debug.station.qIn(s))`, "the Q stands in a station", 240000)) {
-        await g(`(() => { const D = ctx.useit.debug.station, s = D.ST.list.find(s => !!D.qIn(s)), F = ctx.foot.debug.F, x = s.door.x + Math.sin(s.face) * 1.5, z = s.door.z + Math.cos(s.face) * 1.5;
+      // a Q runs EACH way (the owner, 2026-12-06: "I got on the train from Ave J and got off from there"): every station
+      // has a ride to the next one, and the Q leaving town from the last station is never offered
+      t.check("every station has a Q onward to another station", await g(`(() => { const D = ctx.useit.debug.station; return D.ST.list.every(s => D.trains().some(tr => tr.cfg.local && D.nextStop(tr, s))); })()`));
+      t.check("…Avenue J's goes to Avenue M and Avenue M has one back to Avenue J", await g(`(() => { const D = ctx.useit.debug.station, by = n => D.ST.list.find(s => s.name === n), L = D.trains().filter(tr => tr.cfg.local);
+        return L.some(tr => (D.nextStop(tr, by("AVENUE J")) || {}).name === "AVENUE M") && L.some(tr => (D.nextStop(tr, by("AVENUE M")) || {}).name === "AVENUE J"); })()`));
+      // (the timetable moved on, a second at a time, until the Q for `to` stands at `from`: the offline clock is the test's)
+      const bring = (from, to) => t.L(`import("./js/features/town/rail.js").then(R => { const D = __lulu3d.ctx.useit.debug.station, s = D.ST.list.find(s => s.name === "${from}");
+        for (let k = 0; k < 900; k++) { const q = D.qIn(s, true); if (q && q.to.name === "${to}") return true; R.railSkip(0.5); } return false; })`);
+      const rideQ = async (from, to, first) => {
+        if (!t.check(`the Q to ${to} pulls into ${from}`, await bring(from, to))) return false;
+        await g(`(() => { const D = ctx.useit.debug.station, s = D.ST.list.find(s => s.name === "${from}"), F = ctx.foot.debug.F, x = s.door.x + Math.sin(s.face) * 1.5, z = s.door.z + Math.cos(s.face) * 1.5;
             F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = s.face + Math.PI; return s.name; })()`);
         await t.frames(4);
-        t.check("at the station house while the Q is in: 🚇 RIDE THE Q", (await label()) === "🚇 RIDE THE Q", String(await label()));
+        t.check(`at ${from} while that Q is in: 🚇 RIDE THE Q → ${to}`, (await label()) === "🚇 RIDE THE Q → " + to, String(await label()));
+        await t.L(`(window.__tr = [], true)`);
         await t.key("e");
         t.check("…she's on the Q", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding && !__lulu3d.ctx.foot.debug.F.lulu.obj.visible`, "on the train", 10000));
-        t.check("passenger camera rides at window height above the tracks", await g(`(() => {
+        if (first) t.check("passenger camera rides at window height above the tracks", await g(`(() => {
           const tr = ctx.useit.debug.station.ST.riding?.tr;
           if (!tr) return false;
           const eye = tr.obj.worldToLocal(ctx.camera.position.clone());
           return Math.abs(eye.y - 2.1) < .15;
         })()`));
-        t.check("…and off at the next station, out of its door", await t.until(`!__lulu3d.ctx.useit.debug.station.ST.riding && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the train", 200000) && (await t.L(`window.__tr.join(",")`)) === "on,off", await t.L(`window.__tr.join(",")`));
+        const off = await t.until(`!__lulu3d.ctx.useit.debug.station.ST.riding && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "off the train", 200000);
+        const where = await g(`(() => { const D = ctx.useit.debug.station, P = ctx.foot.pos, d = n => { const s = D.ST.list.find(s => s.name === n); return Math.hypot(s.door.x - P.x, s.door.z - P.z); }; return { to: d("${to}"), from: d("${from}") }; })()`);
+        return t.check(`…and off at ${to}, out of ITS door — not back at ${from}`, off && (await t.L(`window.__tr.join(",")`)) === "on,off" && where.to < 4 && where.from > 20, JSON.stringify(where) + " " + await t.L(`window.__tr.join(",")`));
+      };
+      if (await rideQ("AVENUE J", "AVENUE M", true)) {
+        await rideQ("AVENUE M", "AVENUE J", false);
+        t.check("a Q leaving town from its last station isn't a ride", await g(`(() => { const D = ctx.useit.debug.station; return D.trains().filter(tr => tr.cfg.local).every(tr => { const ends = D.ST.list.filter(s => !D.nextStop(tr, s)); return ends.length === 1; }); })()`));
         await t.shot("useit-train-off-midwood");
       }
     }

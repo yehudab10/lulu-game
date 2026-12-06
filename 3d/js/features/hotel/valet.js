@@ -16,6 +16,7 @@ import { spawnPerson } from "../../core/people.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { PARK } from "./data.js";
+import { choose } from "../../core/dialog.js";
 
 const C = new THREE.Color();
 function col(g, hex) {
@@ -126,10 +127,42 @@ export function makeValet(H_, world, enabledFn) {
                 r: 2.6, short: "VALET", label: () => (comped() ? "VALET MY CAR · FREE (YOUR COMP)" : `VALET MY CAR · ${PARK.valet}`), act: () => valet() },
             { pos: () => { if (!ok() || !H_.valeted) return null; const p = world(PARK.podium.x, PARK.podium.z - 0.9); return near(p, 3.2) ? { x: p.x, z: p.z } : null; },
                 r: 2.6, short: "CAR", label: () => "GET MY CAR BACK", act: () => fetch() },
+            // 🔑 a guest's other cars: the valet fetches any car she owns that's parked in a town / at Ima's (ci/hotel2)
+            { pos: () => { if (!ok() || H_.valeted || !guest()) return null; const p = world(PARK.podium.x + 1.6, PARK.podium.z - 0.9); return near(p, 2.2) ? { x: p.x, z: p.z } : null; },
+                r: 1.8, short: "CARS", label: () => "BRING ONE OF MY CARS (GUESTS)", act: () => { bring(); return true; } },
             { pos: () => { if (!ok() || V.paidSelf) return null; const c = stub(), L = PARK.lot, p = world(PARK.pay.x - 0.7, PARK.pay.z); if (!c) return null; const q = H_.F.local(c.x, c.z, {}), lx = q.f - H_.AT.f, lz = q.r - H_.AT.r; if (lx < L.x0 || lx > L.x1 || lz < L.z0 || lz > L.z1) return null; return near(p, 2.6) ? { x: p.x, z: p.z } : null; },
                 r: 2.2, short: "PAY", label: () => `PAY FOR PARKING · ${PARK.self}`, act: () => paySelf() },
         ];
     }
+    const guest = () => !!(ctx.hotel && ctx.hotel.stay && ctx.hotel.stay());
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+    /** The cars she could have brought round: parked in a town (left) or at home — not the one she's using, not impounded. */
+    function bringable() { try { return (ctx.cars && ctx.cars.list ? ctx.cars.list() : []).filter(c => c.kind === "left" || c.kind === "home"); } catch (e) { return []; } }
+    /** 🔑 → a car of hers parked at the kerb by the carpet (left there — a real parked car she can ✋ get in; never towed:
+     *  safeSpot below). PARK.bringMax a real day; free (a guest perk). → the key, or null. */
+    async function bring(pick = null) {
+        const S = ctx.hotel && ctx.hotel.debug && ctx.hotel.debug.SAVE;
+        if (!S) return null;
+        if (!S.bring || S.bring.day !== today()) S.bring = { day: today(), n: 0 };
+        if (S.bring.n >= PARK.bringMax) { say(PARK.lines.bringMax); return null; }
+        const list = bringable();
+        if (!list.length) { say(PARK.lines.bringNone); return null; }
+        let c = pick ? list.find(x => x.key === pick) : null;
+        if (!c) {
+            const i = await choose("The valet", PARK.lines.bringAsk, [...list.slice(0, 5).map(x => `${x.name} <small>${x.where || ""}</small>`), "Never mind"], { emoji: "🔑" });
+            c = list[i];
+            if (!c) return null;
+        }
+        const n = S.bring.n, d = world(PARK.drop.x - 7 - n * 6.5, PARK.drop.z);
+        if (!ctx.cars.leaveAt(c.key, { kind: "left", x: d.x, z: d.z, h: yawF(), valet: "tka" })) return null;
+        S.bring.n++;
+        saveSoonH();
+        V.keyT = 2;
+        say(PARK.lines.bring(c.name));
+        emit("hotel:valetBring", { key: c.key, from: c.kind });
+        return c.key;
+    }
+    const saveSoonH = () => { if (ctx.hotel && ctx.hotel.saveSoon) ctx.hotel.saveSoon(); };
     const comped = () => { const s = ctx.hotel && ctx.hotel.stay && ctx.hotel.stay(); return !!(s && s.from !== "paid"); };
     function say(text, who) { try { if (ctx.foot && ctx.foot.say) ctx.foot.say(who || (V.person ? V.person.obj : ctx.foot.obj), text, 2.8); } catch (e) { /* */ } }
     function valet() {
@@ -162,5 +195,5 @@ export function makeValet(H_, world, enabledFn) {
         emit("hotel:selfPark", { paid: PARK.self });
         return true;
     }
-    return { tick, spots, valet, fetch, paySelf, V, dropPerson };
+    return { tick, spots, valet, fetch, paySelf, bring, bringable, V, dropPerson };
 }

@@ -133,9 +133,12 @@ export default {
             { street: "Avenue J", name: "AVENUE J", house: -1 }, { street: "Avenue M", name: "AVENUE M", house: -1 },
             { street: "Kings Hwy", name: "KINGS HWY", house: 1, express: true },
         ],
-        // the Q stops everywhere; the B (weekdays only) runs express on the middle tracks and stops only at Kings Hwy
+        // the Q stops everywhere, one on each outer track — one each way, so every station has a train to the next one
+        // (with one Q, the last station on its way out of town had no ride: she got off where she got on);
+        // the B (weekdays only) runs express on the middle tracks and stops only at Kings Hwy
         trains: [
             { line: "Q", color: "#FCCC0A", track: 5.55, dir: 1, local: true, cars: 4 },
+            { line: "Q", color: "#FCCC0A", track: -5.55, dir: -1, local: true, cars: 4 },
             { line: "B", color: "#FF6319", track: -1.85, dir: -1, local: false, cars: 4, weekdays: true },
         ],
         pigeons: "Avenue M",
