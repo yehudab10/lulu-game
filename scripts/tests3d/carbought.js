@@ -105,7 +105,7 @@ module.exports = {
     // ── 5. Mazelati: the same delivery (talk() → deliverBought at its forecourt) ──
     const m = await t.L(`Promise.all([import("./js/features/garage/buy.js"), import("./js/features/dealers/deliver.js")]).then(([B, D]) => { const ctx = __lulu3d.ctx;
       const s = 16800, p = ctx.world.road.point(s - 40, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s - 40; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild(s);
-      return new Promise(res => setTimeout(() => { const sp = ctx.dealers.debug.D.spots.find(x => Math.abs(x.s - 16800) < 1); const r = B.buyCar("machatunim", { equip: !D.carsLive() }); const w = r.ok ? D.deliverBought("machatunim", sp, "Mazelati of Monsey") : ""; res({ ok: r.ok, w, rec: ctx.cars.where("machatunim"), sel: ctx.car.skinKey, side: sp && sp.place && sp.place.side }); }, 1500)); })`);
+      return new Promise(res => setTimeout(() => { const sp = ctx.dealers.debug.D.spots.find(x => Math.abs(x.s - 16800) < 1); const r = B.buyCar("machatunim", { equip: !D.carsLive(), select: !D.carsLive() }); const w = r.ok ? D.deliverBought("machatunim", sp, "Mazelati of Monsey") : ""; res({ ok: r.ok, w, rec: ctx.cars.where("machatunim"), sel: ctx.car.skinKey, side: sp && sp.place && sp.place.side }); }, 1500)); })`);
     t.check("5. Mazelati: bought → it waits on Mazelati's forecourt, not \"with\" her", m.ok && m.w === "dealer" && m.rec && m.rec.kind === "dealer" && m.sel !== "machatunim", JSON.stringify(m));
 
     // ── 6. a reload: still there ──

@@ -210,7 +210,7 @@ export function order() {
     let spent = 0;
     // (features/cars on: the new car is DELIVERED — it stands on the forecourt, she gets in it there — deliver.js, ci/fixes6)
     const toLot = !own && carsLive();
-    if (!own) { const r = buyCar(id, { equip: !toLot }); if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; } spent += r.price; }
+    if (!own) { const r = buyCar(id, { equip: !toLot, select: !toLot }); if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; } spent += r.price; }
     for (const l of L) {
         if (l.sub) { if (schlep.subscribe().ok) spent += l.price; continue; }
         if (!l.g) continue;

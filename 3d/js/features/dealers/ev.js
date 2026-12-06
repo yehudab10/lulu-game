@@ -167,7 +167,7 @@ function buyHere(k) {
     E.armed = null;
     // (features/cars on: it's delivered to the forecourt as her parked car — deliver.js, ci/fixes6)
     const toLot = carsLive();
-    const r = buyCar(k, { equip: !toLot });
+    const r = buyCar(k, { equip: !toLot, select: !toLot });
     if (!r.ok) { cardSay("The tablet froze. Then unfroze. Try again."); return; }
     if (toLot) deliverBought(k, E.at, EV.full);
     else if (ctx.foot.repaintCar) ctx.foot.repaintCar();

@@ -81,9 +81,9 @@ export function buyCar(id, opts = {}) {
     writeShared(s => {
         s.ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : ["pink"];
         if (!s.ownedSkins.includes(id)) s.ownedSkins.push(id);
-        // (equip false: owned, not driven yet — the car she's in stays the selected one until she gets in the new one;
-        //  a selected car nobody is in read as "with her" in features/cars: ci/fixes6)
-        if (opts.equip !== false) s.selectedSkin = id;
+        // (select false: owned, not driven yet — the car she's in stays the selected one until she gets in the new one,
+        //  features/dealers' delivery to the forecourt; a selected car nobody is in read as "with her" in features/cars)
+        if (opts.select !== false) s.selectedSkin = id;
     });
     if (opts.equip !== false) equipSkin(id);
     emit("stat", { id: "skinsBought", n: 1 });
