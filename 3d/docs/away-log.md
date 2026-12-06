@@ -1,5 +1,6 @@
 # 2026-12-06: the hotel, a connected game, 18+ in the app
 
+- 2026-12-06 — 🏠 **Going home is never refused because of which car she has** (owner: "it says to return a car she borrowed first when that seems practically impossible"): 🏠 Go there, the hotel's cab and friends' JOIN share one rule (`features/foot/teleport.js`) — a borrowed car stays where it stands, a wreck goes where `features/cars` says, and at home she gets the car a new day would give her; test `gohome` (ci/fixes6).
 - 2026-12-06 — ✈️ Jerusalem is built (Israel stage 2) but not open to players yet: Yaffo St with the light rail at street
   level (five stops, ✋ RIDE names the next), Ben Yehuda as a walking street, Jerusalem stone, Hebrew + English signs,
   the shuk (4 buys → boosts, the Friday crush, shutters on Shabbos by Israel's clock), Jaffa Gate, the walls, David St

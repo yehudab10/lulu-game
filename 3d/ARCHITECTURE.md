@@ -4114,6 +4114,10 @@ so the engine's exit never drops her to the title; no US street ever flashes). *
 line-mates on the terminal crowd, one step every 6–8 s, ≤ 90 s, ✋ the line-mates; walking off = losing the place.
 **The way in for stage 2**: `ctx.abroad.addDestination({ id, name, emoji, line, go, start })`; `ctx.region.ilTime()`.
 **Luggage** = a courier favour only (`courier.js`, data `COURIER`): a text after buying, declared at check-in, customs'
-question at Ben Gurion, handed over at the rail for a boost. Tests `abroad.js` (on a phone held upright: the gate rows,
+question at Ben Gurion, handed over at the rail for a boost. **Hearts out abroad** never reach an American ER: `index.js`
+wraps `ctx.er.admit` while `region.abroad` → 🚑 Ichud Kugel (data `MEDIC`: the ER's bill, never below 0, hearts back) and
+`startAbroad()` — she wakes where she sleeps there (`abroad:medic`). **The cabin's lens** is its own (`cabin.js` ›
+`seatCam`, `cam.fixed`): the aisle shot, or the window view (an outside group — sky dome, cloud deck, sea, the coast, the
+wing — drawn only then; `CABIN.window`), `CB.viewMix()` for tests. Tests `abroad.js` (on a phone held upright: the gate rows,
 the passport, the whole trip, missing a flight, turned back when wanted, 0 coins gets home, a reload abroad, Dina) +
 `abroadmp.js` (two pages: JOIN across the ocean refused both ways, allowed within one).

@@ -7,9 +7,10 @@
 //   • keyed by the house's FIXED address ("<town>:<lx>:<lz>") — the door is looked up in the town it lands in, so it's the
 //     right house on every lap.
 //   • free, never a way out of trouble: refused (one plain line) while chased / wanted, on a job, in a game with friends,
-//     on a test drive, under arrest / in court / jail / the ER, on the road trip or the Friday rush, in Dina's mode, with
-//     her car wrecked / impounded / a borrowed ride under her; and for a home that isn't hers to walk into (the Council's,
-//     a tenant's). A short cooldown. With friends: she goes alone (the friend finder points to her).
+//     on a test drive, under arrest / in court / jail / the ER, on the road trip or the Friday rush, in Dina's mode, and for a home
+//     that isn't hers to walk into (the Council's, a tenant's). A short cooldown. With friends: she goes alone (the friend
+//     finder points to her). Never refused because of which car she has: a borrowed ride stays where it stands, a wreck /
+//     a car left behind stays where features/cars says, and at home she uses what's there (../foot/teleport.js — ci/fixes6).
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import { dissolve } from "../../core/transition.js";
@@ -17,6 +18,7 @@ import { current as roomNow } from "../interiors/engine.js";
 import { registry } from "./registry.js";
 import { lookup } from "./market.js";
 import { tenantOf } from "./rent.js";
+import { teleportCar } from "../foot/teleport.js";
 
 export const GO = { cool: 20, last: -1e9, testDrive: false, busy: false, n: 0 };
 const now = () => performance.now() / 1000;
@@ -48,9 +50,10 @@ export function goBlock(id, { friend = false } = {}) {
     if (!["playing", "footRun", "interior"].includes(st)) return "Not right now.";
     const r = st === "interior" ? roomNow() : null;
     if (st === "interior" && (!r || r.busy || r.leaving)) return "Finish what you're doing in here first.";
+    // (never refused because of which car she has — a borrowed ride stays where it stands, a wreck where features/cars
+    //  says; at home she uses what's there: features/foot/teleport.js. ci/fixes6: "give back the car you borrowed first"
+    //  was a dead end — nobody to give it back to)
     const F = ctx.foot;
-    if (F && F.active && F.vehicle) return "Give back the car you borrowed first.";
-    if (F && F.active && F.ownCar && F.ownCar !== "parked" && F.ownCar !== "ok") return "Your car isn't in one piece. Sort that out first.";
     if (F && F.active && F.phase && F.phase !== "walk") return "Not right now.";
     if (GO.busy) return "On your way already!";
     const left = Math.ceil(GO.cool - (now() - GO.last));
@@ -87,7 +90,7 @@ async function run(id, opts = {}) {
     const why = goBlock(id, opts).replace(/^On your way already!$/, "");
     if (why) { H.toast(why, "red"); return false; }       // (something happened on the way out: say what, never just nothing)
     GO.last = now();
-    return new Promise(res => dissolve(() => res(land(id, town)), { ms: 650 }));
+    return new Promise(res => dissolve(() => res(land(id, town, opts)), { ms: 650 }));
 }
 
 /** The copy of `town` she's nearest to (the lap she's on): in that town → the very copy she stands in; anywhere else →
@@ -105,25 +108,28 @@ function exitNear(town) {
     return opts.length ? opts.sort((a, b) => Math.abs(a - s) - Math.abs(b - s))[0] : null;
 }
 
-function land(id, town) {
+function land(id, town, opts = {}) {
     const T = ctx.town, F = ctx.foot;
     const exitS = exitNear(town);
     if (exitS == null) return false;
+    // which car comes along (a borrowed ride stays where it stands; no car of hers in play → what's at home)
+    const tc = teleportCar({ home: opts.friend ? null : id });
     if (F && F.active && F.end) F.end("teleport");
     if (ctx.state !== "playing") setState("playing");
     // into the town on the lap she's on, then the door looked up there (its fixed address)
     if (!T.warp({ town, exitS, speed: 0, quiet: true })) return false;
     const rec = lookup(id);
     if (!rec) { console.warn("[realestate] go there: no such door", id); return false; }
-    const k = T.curbSpot && T.curbSpot({ near: { x: rec.ap.x, z: rec.ap.z }, minD: 0, maxD: 40, len: 6 });
+    const k = tc.car && T.curbSpot && T.curbSpot({ near: { x: rec.ap.x, z: rec.ap.z }, minD: 0, maxD: 40, len: 6 });
     if (k) { ctx.car.place(k.x, k.z, k.h); ctx.car.s = k.s; ctx.car.d = k.d; }
-    else ctx.car.place(rec.ap.x + rec.nx * 4, rec.ap.z + rec.nz * 4, Math.atan2(rec.ux, rec.uz));
+    else if (tc.car) ctx.car.place(rec.ap.x + rec.nx * 4, rec.ap.z + rec.nz * 4, Math.atan2(rec.ux, rec.uz));
+    else ctx.car.place(rec.ap.x, rec.ap.z, Math.atan2(rec.ux, rec.uz));        // (no car: the physics car is only her anchor)
     ctx.car.vx = ctx.car.vz = ctx.car.vF = 0;
     if (ctx.car.showDriver) ctx.car.showDriver(false);
     // (facing her own front door: the camera behind her stays out on the sidewalk — facing the street put it in the house)
     const ap = { x: rec.ap.x, z: rec.ap.z }, face = Math.atan2(-rec.nx, -rec.nz);
     const ok = ctx.foot.start("home", {
-        at: ap, face, noIntro: true, drivable: true, line: "", camBlend: 0,
+        at: ap, face, noIntro: true, drivable: tc.car, noCar: !tc.car, line: "", camBlend: 0,
         home: { hazards: false, quiet: () => !!ctx.foot.pos && Math.hypot(ctx.foot.pos.x - ap.x, ctx.foot.pos.z - ap.z) < 40, driveState: "playing" },
     });
     if (ok && ctx.cam && ctx.cam.snap) ctx.cam.snap();
