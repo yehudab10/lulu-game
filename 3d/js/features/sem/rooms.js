@@ -464,8 +464,8 @@ function sneakTick(rt, dt) {
     const sees = !S.dozing && dist < SNEAK.see * (S.crouch ? 0.6 : 1) && (Math.abs(a) < SNEAK.cone || dist < 0.9);
     S.seen = sees;
     S.meter = Math.max(0, Math.min(1, S.meter + (sees ? SNEAK.gain : -SNEAK.fall) * dt));
-    S.cone.material.color.set(S.meter > 0.66 ? "#FF5252" : S.meter > 0.3 ? "#FFAB40" : "#FFE082");
-    S.cone.material.opacity = 0.16 + S.meter * 0.22;
+    S.cone.material.color.set(S.meter > 0.66 ? "#FF5252" : S.meter > 0.3 ? "#FFAB40" : "#FFD54F");
+    S.cone.material.opacity = 0.3 + S.meter * 0.25;
     drawInd(S, S.dozing ? "z" : S.meter > 0.02 ? "?" + Math.round(S.meter * 10) : "");
     if (S.meter >= 1) return caught(rt, false);
     // made it: into her room's bay
