@@ -27,6 +27,14 @@ function buildPeople(P) {
         const row = Math.floor(i / 4), col = i % 4, x = gx - 2.2 - row * 0.9 - (col % 2) * 0.2, z = gz - 1.4 + col * 0.95 + row * 0.25;
         person(P, x, z, Math.atan2(gx - x, gz - z), { hat: "#C62828", top: i % 3 ? "#FFFFFF" : "#90CAF9", seed: 60 + i * 5, skirt: i % 4 === 1 });
     }
+    // Yaffo's sidewalks: window-shoppers at the fronts + pairs stopped to talk (the walkers go past them)
+    const Y = PL.byName && PL.byName["Yaffo St"];
+    if (Y) for (let u = Y.a0 + 12, k = 0; u < Y.a1 - 12; u += 13, k++) for (const sd of [-1, 1]) {
+        if (Math.abs(u) < 12 || ((k + (sd > 0 ? 1 : 0)) % 3 === 2)) continue;
+        const x = Y.c + sd * (Y.walk - 0.9), z = u + ((k * 5) % 7) - 3;
+        if ((k + sd) % 2) person(P, x, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2, { seed: 200 + k * 2 + (sd > 0 ? 1 : 0), skirt: k % 3 === 0 });      // (looking in a window)
+        else { const xm = Y.c + sd * (Y.walk - 2.2); person(P, xm, z, 0, { seed: 230 + k, skirt: k % 2 === 0 }); person(P, xm, z + 0.9, Math.PI, { seed: 260 + k, hat: k % 4 === 0 ? "#111111" : null }); }
+    }
     // people waiting at every tram stop (clear of the ✋ RIDE spot + the bench, on the platform's middle)
     const RL = PL.def && PL.def.rail;
     if (RL && RL.stations) RL.stations.forEach((sd, k) => {

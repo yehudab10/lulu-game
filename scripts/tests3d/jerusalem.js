@@ -68,7 +68,7 @@ module.exports = {
       // wait until the westbound tram stands at Zion Square, stand on the platform: ✋ RIDE → CITY HALL? (westbound → HADAVIDKA)
       const eta = await t.L(`import("./js/features/town/rail.js").then(m => { const T = __lulu3d.ctx.town.debug.S.T, s = T.rail.stations.find(s => s.name === "ZION SQUARE"); return T.trains.map(tr => m.railEta(tr, s.zc, m.railNow())); })`);
       t.check("both trams call at Zion Square", eta.every(x => isFinite(x)), JSON.stringify(eta));
-      const wait = Math.min(...eta);
+      const fresh = eta.filter(x => x > 4), wait = fresh.length ? Math.min(...fresh) : Math.max(...eta);     // (a tram arriving, not one about to leave)
       await t.L(`import("./js/features/town/rail.js").then(m => m.railSkip(${Math.max(0, wait - 2)}))`);
       await put("Yaffo St", -45.5, -1.4, Math.PI / 2);
       await t.until(`!!__lulu3d.ctx.useit.debug.station.rideSpot()`, "a tram stands at Zion Square", 4000);
@@ -150,7 +150,7 @@ module.exports = {
       await t.shot("jaffagate");
       // (sideways, from down Yaffo: the gate's tall tower, the crenellations, the minaret, the cypresses + olives, the lamp)
       await t.page.setViewportSize({ width: 844, height: 390 });
-      await putL(-7, 224, 0.3); await t.frames(40);
+      await putL(-4, 242, 0.4); await t.frames(60);
       await t.shot("jaffagate-wide");
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(5);
       await putL(0, 300, 0); await t.frames(30);

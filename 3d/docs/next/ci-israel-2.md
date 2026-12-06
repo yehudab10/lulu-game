@@ -41,7 +41,7 @@
 - PEOPLE: `crowd.walkers` 150 with `crowd.weights` (Ben Yehuda 3, Yaffo 3, the shuk lane 0 — walkers kept out of the
   stalls; homes/crowd.js honours weights in the spawn, the respawn near her and the shared rings); merged static figures
   (`geo.js › person`, ~250 triangles each, one draw with their street): café sitters, a ring round the busker, a tour group
-  in red caps behind an orange flag, 3–5 waiting at each tram stop, vendors behind every stall, shoppers in the lane.
+  in red caps behind an orange flag, 3–5 waiting at each tram stop, window-shoppers + pairs talking on Yaffo, vendors behind every stall, shoppers in the lane.
 - SHUK: fruit mounds (a low heap + an instanced squashed sphere ×9 a heap, ~1 draw), spice cones in open sacks every third
   stall, two strings of bulbs sagging between the arches, banners hung across the lane.
 - JAFFA GATE: a battered base + darker lower courses, the crenellations one strip, the gatehouse's west tower taller than
