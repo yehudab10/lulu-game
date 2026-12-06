@@ -26,7 +26,9 @@ import { current } from "../interiors/engine.js";
 import { SWITCH, ACCOUNT, BANKS, LINES } from "./data.js";
 import { BANK as HB } from "../heist/data.js";
 import * as R from "./rules.js";
-import { showAccount, pinHtml, pinRow } from "./ui.js";
+import { showAccount, pinHtml, pinRow, pinWire, showStatement } from "./ui.js";
+import * as CA from "./cards.js";
+import { CARD_LINES as CL } from "./data.js";
 
 // ── the switch (the abroad/region.js way) ────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -36,8 +38,11 @@ if (QB === "0" || QB === "off") SWITCH.on = false;
 // (other features' tests: off unless asked — ?bank=1 or &enable=…bank… named explicitly, never by "all")
 if (ctx.TEST && QB == null) SWITCH.on = /[?&]enable=[^&]*\bbank\b/.test(Q);
 
-export const S = store("bank", { v: 1, acct: R.blankAccount(), played: 0, day: null });
+export const S = store("bank", { v: 1, acct: R.blankAccount(), played: 0, day: null, book: R.blankBook(), mail: [], pitched: {} });
 S.acct = R.sane(S.acct);
+S.book = R.saneBook(S.book);
+if (!Array.isArray(S.mail)) S.mail = [];
+if (!S.pitched || typeof S.pitched !== "object") S.pitched = {};
 if (typeof S.played !== "number") S.played = 0;
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -48,13 +53,14 @@ export const townId = () => (ctx.town && ctx.town.active && ctx.town.id) || "lak
 export const bankOf = (town = townId()) => BANKS[town] || BANKS.lakewood;
 export const bankName = (town = townId()) => (HB[town] || HB.lakewood).name;
 export const LOG = [];
-const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 60) LOG.shift(); };
+export const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 60) LOG.shift(); };
 
 // ── the played-day clock (only days she plays count — City Hall's property-tax rule; its own counter) ──
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
 export function newDay(d = today()) {
     if (S.day === d) return false;
     S.day = d; S.played++;
+    try { CA.cardDay(); } catch (e) { console.error("[bank] cards day", e); }
     saveSoon();
     emit("bank:day", { played: S.played });
     return true;
@@ -92,7 +98,7 @@ export function withdraw(n, fee = 0) {
 }
 /** THE DEBIT CARD — garage/buy.js › pay(): her pocket is `short` coins short → the account covers it (all or nothing). */
 export function cover(short, why = "buy") {
-    if (!live() || !S.acct.open) return false;
+    if (!live() || !S.acct.open || CA.payWith() === "cash") return false;
     const r = R.cover(S.acct, short, abroad());
     if (!r.ok) return false;
     toPocket(r.give);
@@ -109,7 +115,8 @@ export function levy(n, why = "court") {
 
 // ── the credit score: from what the game already tracks ──────────────────
 export function facts() {
-    const f = { open: S.acct.open, age: Math.max(0, S.played - S.acct.opened) };
+    const b = S.book;
+    const f = { open: S.acct.open, age: Math.max(0, S.played - S.acct.opened), onTime: b.onTime, late: b.late, lateAgo: b.lateAt >= 0 ? S.played - b.lateAt : null, util: R.utilOf(b) };
     try { const T = ctx.cityhall && ctx.cityhall.tax; if (T) { f.lien = !!(T.lienOn && T.lienOn()); f.taxLate = !!(T.ledger && T.ledger.letter); } } catch (e) { /* no city hall */ }
     try { f.warrant = ((shared.get().wanted) || []).length > 0; } catch (e) { /* */ }
     try { if (ctx.cameras && ctx.cameras.tickets) f.camLate = ctx.cameras.tickets().filter(t => (t.stage === "late" || t.stage === "summons") && t.owed > 0).length; } catch (e) { /* */ }
@@ -156,10 +163,20 @@ async function teller(rt, chat) {
         return;
     }
     const line = (ctx.connect && ctx.connect.greet && ctx.connect.greet("bank")) || pick(LINES.hello[town] || LINES.hello.lakewood);
-    const i = await chooseT(line, [LINES.money, LINES.scoreAsk, LINES.chat, LINES.nah]);
-    if (rt.disposed || i < 0 || i === 3) return;
-    if (i === 2) return chat(rt);
-    if (i === 1) {
+    const owe = CA.owedCards(), sec = S.book.cards.secured;
+    const ops = [[LINES.money, "money"]];
+    if (owe > 0) ops.push([CL.payBill(CA.fmt(owe)), "bill"]);
+    ops.push([CL.apply, "apply"]);
+    if (sec && sec.bal === 0) ops.push([CL.securedClose, "close"]);
+    ops.push([LINES.scoreAsk, "score"], [LINES.chat, "chat"], [LINES.nah, "nah"]);
+    const k = await chooseT(line, ops.map(o => o[0]));
+    const a = k >= 0 && ops[k] ? ops[k][1] : "nah";
+    if (rt.disposed || a === "nah") return;
+    if (a === "chat") return chat(rt);
+    if (a === "bill") { showStatement({}); return; }
+    if (a === "apply") { await CA.offerAt("bank", { say: sayT, choose: chooseT }); return; }
+    if (a === "close") { if (R.closeCard(S.book, S.acct, "secured")) { if (S.book.payWith === "secured") S.book.payWith = "debit"; saveSoon(); await sayT("Closed. Your deposit's back in the account, every coin. Look at you, graduating."); } return; }
+    if (a === "score") {
         const s = score();
         await sayT(s.score == null ? LINES.noFile : LINES.scoreSay(s.score, s.tier, s.top[0] ? s.top[0].words + "." : "", s.top[1] ? s.top[1].words + "." : ""));
         return;
@@ -172,7 +189,7 @@ on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "bank", order: 58, visible: () => live() && !(ctx.party && ctx.party.active && !S.acct.open),
-            row: pinRow, render(el) { el.innerHTML = pinHtml(); } });
+            row: pinRow, render(el, api) { el.innerHTML = pinHtml(); pinWire(el, api); } });
     } catch (e) { console.warn("[bank] phone", e); }
 });
 
@@ -200,13 +217,19 @@ ctx.bank = {
     get balance() { return live() && S.acct.open ? S.acct.bal : 0; },
     get played() { return S.played; },
     score, facts, cover, levy, deposit, withdraw, atm, addAtm, openAccount,
+    // ── cards (landing 2) ──
+    charge: CA.charge, canPay: CA.canPay, payWith: CA.payWith, setPayWith: CA.setPayWith, applyFor: CA.applyFor, offerAt: CA.offerAt,
+    addCard: CA.addCard, payBill: CA.payBill, redeem: CA.redeem, lounge: CA.lounge, readMail: CA.readMail, worth: CA.worth,
+    get owed() { return live() ? CA.owedCards() : 0; },
+    cards: () => (live() ? Object.values(S.book.cards).map(c => Object.assign({ name: (CA.defOf(c.id) || {}).name }, c)) : []),
+    get statement() { return live() && S.book.stmt ? Object.assign({ left: R.stmtLeft(S.book) }, S.book.stmt) : null; },
     account: () => (live() ? { open: S.acct.open, bal: S.acct.bal, opened: S.acct.opened, log: S.acct.log.slice() } : null),
     ACCOUNT,
     debug: {
-        S, LOG, R, SWITCH, ATMS, newDay, teller, showAccount, pinHtml,
+        S, LOG, R, SWITCH, ATMS, newDay, teller, showAccount, pinHtml, CA, showStatement,
         on(v = true) { SWITCH.on = !!v; },
         /** Move the played-day clock on n days (tests). */
-        days(n = 1) { for (let k = 0; k < n; k++) { S.day = null; S.played++; } saveSoon(); return S.played; },
-        reset() { S.acct = R.blankAccount(); S.played = 0; S.day = null; saveSoon(); },
+        days(n = 1) { for (let k = 0; k < n; k++) { S.day = null; S.played++; try { CA.cardDay(); } catch (e) { console.error(e); } } saveSoon(); return S.played; },
+        reset() { S.acct = R.blankAccount(); S.book = R.blankBook(); S.mail = []; S.pitched = {}; S.played = 0; S.day = null; saveSoon(); },
     },
 };

@@ -12,7 +12,7 @@
 import { ctx, on, emit } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { MP_URL } from "../multiplayer/net.js";
-import { buyClothes } from "../garage/buy.js";
+import { buyClothes, canPay } from "../garage/buy.js";
 import { LIMITED, pieceById } from "./data.js";
 import { S, owns, addOwned } from "./wear.js";
 
@@ -80,7 +80,7 @@ export async function buyLimited(p) {
     if (!p || !isLimited(p.id)) return { ok: false, why: "unknown" };
     if (owns(p.id)) return { ok: false, why: "owned" };
     if (!hasAccount()) return { ok: false, why: "account" };
-    if (wallet.coins < p.price) return { ok: false, why: "poor" };
+    if (!canPay(p.price, "clothes")) return { ok: false, why: "poor" };
     if (L.busy) return { ok: false, why: "busy" };
     L.busy = p.id;
     try {

@@ -12,7 +12,7 @@ import { models, cloneWithColors, findNodes } from "../../models.js";
 import * as H from "../../hud.js";
 import { wallet } from "../../core/save.js";
 import { SKIN_SHOP, SKIN_KEYS, STAT_ROWS, inv, syncInv } from "../garage/data.js";
-import { owns, equipSkin, buyCar, carAway } from "../garage/buy.js";
+import { owns, equipSkin, buyCar, carAway, canPay } from "../garage/buy.js";
 import { addPlace, local } from "../world/places.js";
 import { openCard, cardTick, cardOpen, closeCard, cardSay, repaint } from "../shops/card.js";
 import { EV, EV_CARS, EV_IDS, LAP_M, ZEV, SUB } from "./data.js";
@@ -162,7 +162,7 @@ function buyHere(k) {
     if (owns("car", k) && inv.selectedSkin !== k && carAway(k)) { cardSay(`Yours — but it's ${carAway(k)}. The tablet can't summon it. (Yet.)`); return; }
     if (owns("car", k) && inv.selectedSkin !== k && homeLine(k)) { cardSay(homeLine(k)); return; }
     if (owns("car", k)) { if (equipSkin(k)) { ctx.foot.repaintCar && ctx.foot.repaintCar(); cardSay("It's out front. It'll unlock when it senses you. Eventually."); repaint(); } return; }
-    if (wallet.coins < c.price) { cardSay(`The tablet says: <b>insufficient funds</b>. It says it very calmly. (${fmt(c.price - wallet.coins)} 💰 short)`); return; }
+    if (!canPay(c.price, "car")) { cardSay(`The tablet says: <b>insufficient funds</b>. It says it very calmly. (${fmt(c.price - wallet.coins)} 💰 short)`); return; }
     if (E.armed !== k) { E.armed = k; cardSay(`Tap again to buy the ${c.name} for ${fmt(c.price)} 💰.`); repaint(); return; }
     E.armed = null;
     // (features/cars on: it's delivered to the forecourt as her parked car — deliver.js, ci/fixes6)
@@ -194,7 +194,7 @@ function subHere() {
         if (E.armed !== "cancel") { E.armed = "cancel"; cardSay(`Tap again to cancel. It keeps working for the ${schlep.daysLeft()} days you paid for, then stops — no more charges.`); repaint(); return; }
         E.armed = null; schlep.cancel(); cardSay("Cancelled. 😢 Reb Zev Volt posted about it."); repaint(); return;
     }
-    if (wallet.coins < SUB.price) { cardSay(`${SUB.price} 💰 for ${SUB.days} days — come back with the coins.`); return; }
+    if (!canPay(SUB.price, "subscription")) { cardSay(`${SUB.price} 💰 for ${SUB.days} days — come back with the coins.`); return; }
     if (E.armed !== "schlep") { E.armed = "schlep"; cardSay(`Tap again to subscribe: ${SUB.price} 💰 now, ${SUB.days} real days, cancel any time.`); repaint(); return; }
     E.armed = null;
     const r = schlep.subscribe();
