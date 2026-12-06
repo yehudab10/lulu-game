@@ -230,7 +230,7 @@ module.exports = {
       await g(`ctx.perks.clear("charm")`);
       c0 = await coins();
       // hot (a warrant on file): the lay-low tip is listed first — not the only one on the menu
-      const hot = await t.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.wanted = ["TEST WARRANT"]; }); const k = __lulu3d.ctx.perks.debug.BARX.tipsNow().map(x => x.kind); m.shared.update(s => { s.wanted = []; }); return k; })`);
+      const hot = await t.L(`import("./js/core/save.js").then(m => { __lulu3d.ctx.law.addWarrant("TEST WARRANT"); const k = __lulu3d.ctx.perks.debug.BARX.tipsNow().map(x => x.kind); m.shared.update(s => { s.wanted = []; }); return k; })`);
       t.check("💬 hot: Sol lists the lay-low tip first, and the others too (she picks)", hot[0] === "laylow" && hot.includes("safe"), JSON.stringify(hot));
       await g(`(window.__tip = null, ctx.perks.debug.BARX.buyTip(${room}).then(k => window.__tip = k), true)`);
       await talk(`window.__tip !== null`, "a tip from Sol", /safe/);
