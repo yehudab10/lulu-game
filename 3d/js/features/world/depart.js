@@ -305,7 +305,7 @@ hook("hud", dt => {
 // The car is nose-out in front of the garage, so the chase cam would sit IN the garage: until she's out on the
 // road this state frames her from the lawn side, along the road — which IS the chase cam's view once she turns
 // onto the street, so the hand-over to "playing" doesn't move the picture.
-const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new THREE.Vector3(), w: new THREE.Vector3() };
+const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new THREE.Vector3(), w: new THREE.Vector3(), f: new THREE.Vector3() };
 registerState("worldPullOut", {
     hud: true, touch: true, pausable: true, driving: true,
     enter() { PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true; },
@@ -326,10 +326,11 @@ registerState("worldPullOut", {
         const onRoad = Math.abs(car.d) < edge + 0.6;
         if ((onRoad && lined) || Math.abs(car.d) < edge - 1.5 || gone > 30 || ctx.stateT > 15) {
             const st = ctx.cam && ctx.cam.state;
-            // (in town the chase cam has had her all along — nothing to hand over: no glide, no second shot)
-            if (st && home.site !== "town") { st.yaw = PO.yaw; st.pos.copy(ctx.camera.position); st.snap = false; }
+            if (st) { st.yaw = PO.yaw; st.pos.copy(ctx.camera.position); st.snap = false; }
             // (lined up along the road, the chase cam is where this one already is; at an angle, glide over)
-            if (!lined && home.site !== "town" && ctx.cam && ctx.cam.blend) ctx.cam.blend(0.8);
+            // (town: one glide ROUND her car — core/camera.js arcAt, ≤ ~0.6 m a frame; the straight chord dipped in at her
+            //  and back out: ci/fixes7)
+            if ((!lined || home.site === "town") && ctx.cam && ctx.cam.blend) ctx.cam.blend(home.site === "town" ? 1.0 : 0.8, home.site === "town" ? () => PO.f.set(ctx.car.pos.x, 1.2, ctx.car.pos.z) : null);
             if (PO.hint && G.hint === PO.hint) G.hint = null;
             PO.hint = null;
             setState("playing");
@@ -341,12 +342,24 @@ registerState("worldPullOut", {
         const al = Math.abs(wrapAngle(car.h - rh));
         PO.yaw += wrapAngle((al < 1.2 ? car.h : rh) - PO.yaw) * Math.min(1, dt * (al < 1.2 ? 3 : 6));
         const portrait = cam.aspect < 1;
-        // a town lot (her garage behind the nose-out car, the neighbours' houses either side): the CHASE cam itself, from the
-        // door shot's one glide on — core/camera.js carClip holds it out of the garage / hedge and lifts it over the car
-        // (camfix2), then it eases back and down as she pulls away. ci/fixes7 — the owner: "as she pulls out of the garage,
-        // the camera chips in some povs for 2 secs": it was the door shot → a kerb shot looking back at the house → a
-        // swing round to the chase cam once she was on the street, three shots in two seconds.
-        if (home.site === "town") return false;
+        if (home.site === "town") {
+            // a town lot (neighbours' houses either side, the porch roof behind): from out by the kerb, looking back at her
+            // car, the house and Ima in the doorway as she pulls out — then the chase cam glides in once she's on the street
+            const P = home.park, fx = Math.sin(P.h), fz = Math.cos(P.h), xx = Math.cos(P.h), xz = -Math.sin(P.h);
+            const out = portrait ? 11 : 9.5, side = portrait ? 1.5 : 3, hi = portrait ? 4.2 : 3.2;
+            PO.v.set(P.x + fx * out + xx * side, hi, P.z + fz * out + xz * side);
+            // (her car's middle, held in the picture — eased, the car slid off a phone's narrow side as she pulled out: ci/fixes7)
+            PO.w.set(car.pos.x, 1.1, car.pos.z);
+            if (PO.snap) { PO.pos.copy(PO.v); PO.look.copy(PO.w); PO.snap = false; }
+            PO.pos.lerp(PO.v, Math.min(1, dt * 4));
+            PO.look.lerp(PO.w, Math.min(1, dt * 12));
+            cam.position.copy(PO.pos);
+            cam.lookAt(PO.look);
+            cam.fov += (55 + (portrait ? 16 : 0) - cam.fov) * Math.min(1, dt * 3);
+            cam.updateProjectionMatrix();
+            if (ctx.cam) ctx.cam.state.pos.copy(cam.position);
+            return true;
+        }
         const dist = 7.2 * (portrait ? 1.25 : 1), up = 3.4 * (portrait ? 1.2 : 1);
         const rx = -Math.cos(rh), rz = Math.sin(rh);            // (toward the road from her lawn: −d)
         const side = Math.max(0, Math.min(3, Math.abs(car.d) - homeEdge())) * 0.9;

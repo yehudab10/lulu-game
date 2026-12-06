@@ -8,8 +8,11 @@ Plan (≤ 15 lines):
    leaves); traffic must stay on the line 0.3 s first unless the lens is inside it; after a pull-in the lens waits 0.7 s
    of clear line before easing out (≤ 6 m/s) while moving; the wall climb eases. Test camsteady.
 2. B · Ima's garage pull-out. Cause: world/depart.js worldPullOut in town = a kerb shot looking back at the house, between
-   the door shot and the chase cam (swing round once she's on the street). Fix: the chase rig owns it from the door
-   shot's one glide on (camfix2's wall lift keeps it out of the garage). Test camgarage.
-3. C · Ocean Parkway traffic all day: per-street flow by hour as data (town data), solo + party/online in sync. pkwytraffic.
+   the door shot and the chase cam; the door-shot glide was a straight chord that dipped to ~3 m off the car and back.
+   Fix: the chase rig owns it; core/camera.js glides ROUND her (short way / long way / chord, ≤ ~0.6 m a frame, ≤ 3 s);
+   features/cars: the car she swaps out of never takes the kerb space she sits in. Test camgarage.
+3. C · Ocean Parkway traffic all day: per-street flow by hour as data (`features/town/flow.js`), corridors in
+   openworld/towntraffic.js, solo + party/online in sync. Test pkwytraffic. Branch ci/fixes7c until landed.
 
-Left: (kept current)
+Left: moving traffic on the service roads (they keep their parked cars); Lakewood has no 2-lane street (no corridor);
+no highway overpass inside a town for camsteady (the B/Q bridge on Avenue L stands in).
