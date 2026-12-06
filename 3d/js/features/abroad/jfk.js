@@ -19,6 +19,7 @@ import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom } from "./kit.js";
 import { Line } from "./line.js";
+import * as CO from "./courier.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const SAY = o => Object.assign({}, o);
@@ -162,6 +163,7 @@ async function checkin(rt, agent) {
         note("checkin", { k: s.f.k, seat: seat.seat });
         emit("stat", { id: "abroadCheckins", n: 1 });
         await tkaSay(rt, fill(biz ? L.checkinBiz : L.checkinAsk, { no: s.f.no, group: seat.group, seat: seat.seat }), agent);
+        await CO.declare(rt, SAY(L.tka));     // (📦 a courier favour: declared here)
     };
     const n = biz ? LINES.checkin.business : LINES.checkin.economy;
     J.line = new Line(rt, C, { id: "checkin", ahead: n, step: LINES.checkin.step, face: -Math.PI / 2, mates: biz ? [] : L.mates.slice(0, 3),

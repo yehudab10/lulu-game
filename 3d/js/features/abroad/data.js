@@ -185,3 +185,30 @@ export const ISLAND = { x: -18.6, z: 1.55, w: 3.0, line: { x0: -16.6, dx: 0.78, 
 export const BOOTH = { x: 23.4, z: -4.4, line: { x0: 22.4, dx: -0.8, z: -3.05 } };
 /** The Kugel Lounge's door (business): airside, by the exit lane. */
 export const LOUNGE = { x: 15.4, z: 5.6 };
+/** 📦 THE ONLY LUGGAGE: a courier favour ("can you take something to my cousin?"). Asked by text right after she buys a
+ *  ticket (one a ticket, rotating through ASKS), declared at TKA's check-in, asked about at Ben Gurion's passport control,
+ *  handed over at the greeters' rail. The thank-you is a boost (ctx.perks) + a line — never coins. */
+export const COURIER = {
+    thanks: "fed",               // the boost the hug comes with (features/perks)
+    ASKS: [
+        { id: "kugel", from: "IMA", emoji: "👩", to: "Cousin Shoshi", sign: "SHOSHI ♥ LULU", what: "a frozen potato kugel, double-wrapped",
+          ask: "Mamele, since you're going — take a kugel to Cousin Shoshi? She'll be at arrivals. It's frozen. Hold it upright.",
+          customs: "It's a kugel. Potato. Frozen. My mother made it. She'd like the dish back.",
+          thanks: "A KUGEL! From your mother! Come here — you're too thin, eat something, take a rugelach for the sherut." },
+        { id: "drawings", from: "FAYGE", emoji: "👩‍🍼", to: "Aunt Pnina", sign: "PNINA ♥ LULU", what: "Chani's drawings + a jar of Ima's chrein",
+          ask: "Since you're flying — take Chani's drawings to Aunt Pnina? And a jar of Ima's chrein. Don't open the chrein. Seriously.",
+          customs: "Drawings by a two-year-old and a jar of horseradish. The horseradish is the dangerous one.",
+          thanks: "Chani drew me? Is this a horse or a challah? …It's both. I love it. Here, a sandwich for the road." },
+        { id: "sweater", from: "MRS. GELBFISH", emoji: "👵", to: "her grandson Moishy", sign: "MOISHY (YES, THAT ONE)", what: "a hand-knitted wool sweater",
+          ask: "You're going to Israel? Take my Moishy his sweater. I know it's hot there. He'll wear it. Tell him I said.",
+          customs: "A wool sweater. For a man. In Israel. In this weather. His bubby insists.",
+          thanks: "Bubby's sweater… it's 34 degrees. I'm putting it on right now. Tell her. Here — falafel, I insist." },
+    ],
+    declare: "📦 A box for {to}, from {from}",
+    nothing: "‹ Nothing, just me",
+    checkinQ: "Did anyone give you anything to carry?",
+    checkin: "A box for {to}? …Fine. It flies with you, under the seat. Hold it upright.",
+    customsQ: "And the box? What's in the box?",
+    handLabel: "📦 Give {to} the box",
+    toast: "📦 Delivered to {to}!",
+};

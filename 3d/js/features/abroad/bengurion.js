@@ -12,7 +12,8 @@ import { models } from "../../models.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
-import { L, SIGNS, LINES, SKED } from "./data.js";
+import { L, SIGNS, LINES, SKED, COURIER } from "./data.js";
+import * as CO from "./courier.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom } from "./kit.js";
@@ -100,7 +101,14 @@ function build(rt) {
     BG.arriving = false;
     // ── hotspots ──
     PC.zs.forEach((z, i) => rt.hot({ id: "bgPassport" + i, x: PC.x - 1.2, z: z - 0.2, r: 1.3, label: () => d.stamped ? "🛂 Passport control (stamped!)" : "🛂 Passport control", action: r => passport(r, i) }));
-    rt.hot({ id: "bgGreeters", x: 0.4, z: 1.6, r: 1.6, label: "🎈 The crowd with balloons", action: r => r.say("Lulu", pick(L.bgHall), { emoji: "🎈" }) });
+    // 📦 a courier favour: the person it's for waits at the rail with a sign (courier.js)
+    const bx = CO.box();
+    if (bx) {
+        d.A.courier = C.add({ id: "courierTo", look: bx.id === "sweater" ? "man" : "woman", x: 1.75, z: 3.4, ry: -Math.PI / 2, pose: { hold: true }, top: "#AD1457", named: true });
+        kit(rt).sign([bx.sign], 1.95, 1.95, 3.4, 1.3, 0.36, { bg: "#FFFFFF", fg: "#AD1457", ry: -Math.PI / 2, font: 56, border: "#F48FB1" });
+    }
+    rt.hot({ id: "bgGreeters", x: 0.4, z: 1.6, r: 1.6, label: () => (CO.box() && d.stamped ? fill(COURIER.handLabel, { to: CO.box().to }) : "🎈 The crowd with balloons"),
+        action: async r => { if (CO.box() && d.stamped) { const p = d.A.courier; if (p) { p.talkT = 99; p.faceTo = r.lulu.obj.position; } await CO.deliver(r); if (p) { p.talkT = 0; p.faceTo = null; } return; } return r.say("Lulu", pick(L.bgHall), { emoji: "🎈" }); } });
     rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => `🚐 The kerb · ${destLine()}`, action: r => kerb(r) });
     rt.hot({ id: "bgDesk", x: DESK.x, z: DESK.z + 1.1, r: 1.4, label: () => `🎫 TKA · ${statusHere()}`, action: r => desk(r) });
     rt.hot({ id: "bgSec", x: SEC.x, z: SEC.z + 0.2, r: 1.2, label: "🛂 Security", action: r => security(r) });
@@ -127,6 +135,8 @@ async function passport(rt, i) {
             d.line = null;
             if (who) { who.talkT = 99; who.faceTo = rt.lulu.obj.position; }
             await rt.say(L.bg.who, pick(L.bgHello), o);
+            if (rt.disposed) return;
+            await CO.customs(rt, o);
             if (rt.disposed) return;
             d.stamped = true; setLanes(d, true);
             emit("stat", { id: "abroadStampsTLV", n: 1 });

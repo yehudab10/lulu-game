@@ -144,7 +144,8 @@ async function body(t) {
     t.check("trip: nothing paid before the second press", (await coins()) === c0);
     await talk(`!!ctx.abroad.ticket && ${idle}`, "trip: press 2 = bought", /Buy/, 40);
     t.check(`trip: paid ${c0 - await coins()} once, a round trip`, (c0 - await coins()) === price && await g(`ctx.abroad.ticket.leg === "out"`));
-    t.check("trip: the ✋ shows the status line", /boards in .* · Gate 18 · /.test(await g(`ctx.abroad.statusLine()`)), await g(`ctx.abroad.statusLine()`));
+    t.check("trip: 📦 a courier favour asked (the only luggage)", await g(`!!${D}.S.box && !${D}.S.box.declared`));
+    t.check("trip: the ✋ shows the status line", /^TKA \d+ (boards in|boarding now).* · Gate 18 · /.test(await g(`ctx.abroad.statusLine()`)), await g(`ctx.abroad.statusLine()`));
     t.check("trip: …the same line in 📱", await g(`(() => { const p = ctx.phone && ctx.phone.pins ? ctx.phone.pins().find(x => x.id === "abroad") : null; return !p || p.row().sub === ctx.abroad.statusLine(); })()`));
     // ── the check-in line ──
     await use("tka");
@@ -185,7 +186,7 @@ async function body(t) {
     await use("flight", "trip: the seat");
     await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").length > 0`, "trip: the flight menu", null, 10);
     await talk(`!!${R}.focusAt`, "trip: the window", /window/, 10);
-    await t.frames(20);
+    await t.frames(75);
     await t.shot("cabin-window");
     await talk(idle, "trip: window lines", null, 20);
     // the meal
@@ -206,9 +207,10 @@ async function body(t) {
     await talk(`${R}.data.stamped && ${idle}`, "trip: Ben Gurion stamp", null, 200);
     await use("bgGreeters");
     await talk(idle, "trip: the greeters", null, 20);
-    for (const [yaw, lab] of [[Math.PI / 2, "ben-gurion-arrivals"], [-Math.PI / 2, "ben-gurion-arrivals-b"]]) {
+    t.check("trip: 📦 the courier favour handed over at the rail (a boost, no coins)", await g(`!${D}.S.box && (${D}.S.boxN | 0) >= 1 && (!ctx.perks || ctx.perks.has("fed"))`));
+    for (const [yaw, lab] of [[-Math.PI / 2, "ben-gurion-arrivals"]]) {
       await g(`(() => { const r = ${R}; r.lulu.obj.position.set(5.5, 0, 1.2); r.lulu.obj.rotation.y = ${yaw}; r.yaw = ${yaw}; if (ctx.cam.free) ctx.cam.free.yaw = ${yaw}; return true; })()`);
-      await t.frames(30);
+      await t.frames(120);
       await t.shot(lab);
     }
     await use("bgKerb", "trip: the kerb");
@@ -255,7 +257,7 @@ async function body(t) {
     await g(`(ctx.abroad.debug.TK.advance("passport"), ${R}.data.side = "air", true)`);
     await g(`(() => { const r = ${R}; r.lulu.obj.position.set(24, 0, 0); return true; })()`);
     await skipTo(61);
-    await t.until(`__lulu3d.ctx.abroad.status().phase === "boarded" || (window.__interiors.room && window.__interiors.room.def.id === "tkaCabin")`, "missed: standby — she waited it out → a seat", 20000);
+    await talk(`ctx.abroad.status().phase === "boarded" || (window.__interiors.room && window.__interiors.room.def.id === "tkaCabin")`, "missed: standby — she waited it out → a seat", null, 80);
     await talk(`__lulu3d.state !== "interior" || window.__interiors.room.def.id === "tkaCabin"`, "missed: onto the plane", null, 20);
     await inRoom("tkaCabin", "missed: standby boarded");
     await g(`${D}.reset()`);

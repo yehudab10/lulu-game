@@ -30,6 +30,7 @@ import { CB } from "./cabin.js";
 import { BG } from "./bengurion.js";
 import { transit, enterRoom, cardHide } from "./kit.js";
 import { PHOTOS } from "./passport.js";
+import * as CO from "./courier.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
@@ -55,7 +56,7 @@ function landed(info = {}) {
         return enterRoom("benGurion", { exit: () => { } });
     }
     region.set("us", "landed");
-    S.at = ""; saveSoon();
+    S.at = ""; CO.drop(); saveSoon();
     return JFK.landAtJfk();
 }
 /** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall. */
@@ -71,6 +72,7 @@ function startAbroad() {
 function deport(why = "law") {
     if (!region.abroad) return false;
     const f = TK.deport();
+    CO.drop();
     note("deport", { why, k: f.k });
     emit("abroad:deported", { why });
     H.toast(L.deported, "red", { key: "abroad:deport", prio: 3 });
@@ -171,7 +173,7 @@ ctx.abroad = {
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },
-        reset() { S.passport = null; S.ticket = null; S.at = ""; region.set("us", "debug"); saveSoon(); },
+        reset() { S.passport = null; S.ticket = null; S.at = ""; S.box = null; region.set("us", "debug"); saveSoon(); },
         setRegion: (id, why = "debug") => region.set(id, why),
         skip: sec => TK.skip(sec),
         cardHide,
