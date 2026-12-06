@@ -3621,9 +3621,10 @@ their own quiet. Dina's mode: life is off there.
   in hi-vis (online: round a block on the world clock like the shared walkers) and a late crowd of four by the pizza shop's door.
   `ctx.homes.crowd().night` = { shift, late, out, home }.
 - 🧍 **Standers + holds** (ci/jlm3, `features/homes/crowd.js` › `STANDERS`, `HOLDS`): a town's people who stay put are the crowd's
-  own — `ctx.homes.standers(townId, fn(R) → [{ x, z, h (local), look, sit?, chat?, show?(), quiet?, lines?, top/bot/hair? }])`
+  own — `ctx.homes.standers(townId, fn(R) → [{ x, z, h (local), look, sit?, chat?, show?(), quiet?, pray?, lines?, top/bot/hair? }])`
   (seeded per town; a porch-kind ped with `stand: true`: the rigs' faces + hair + idles near her, the LOD far off — sitting ones
-  squat; `show()` gates them (the shuk's hours); `quiet` = no ✋ / no reactions; they never pull the lens in — `crowdCamBlock`
+  squat; `show()` gates them (the shuk's hours); `quiet` = no ✋ / no reactions; `pray` = hands holding a book + a slow bow, at
+  their own pace (the Kotel's people, landing 2); they never pull the lens in — `crowdCamBlock`
   skips them). `addHold(townId, fn(lx, lz))` = a walker waits before stepping onto that local point (Jerusalem: the trackway with a
   tram coming); the town's crowd config adds `near: { max, rig }` (the full-figure cap + × each look's pool; the radius draws in
   when more are about, nearest first; a full pool falls back to the LOD, never vanishes), `lod` (the far pool), `talk` (the

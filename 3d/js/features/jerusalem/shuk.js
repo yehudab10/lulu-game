@@ -70,6 +70,8 @@ for (const v of SHUK.vendors) {
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SH = { st: null, built: false, state: "", near: false, said: {}, K: {}, cur: null, callT: 3, meshes: {}, crowd: null, group: null };
+// (the shutters' paint: the shuk's own bright colours — ci/jlm3 landing 2)
+const SHUTTER = ["#1F5E8C", "#C62828", "#F9A825", "#2E7D32", "#6A1B9A", "#00838F", "#EF6C00", "#AD1457", "#283593"];
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
 const openNow = () => { const s = shukState(); return s === "open" || s === "crush"; };
 
@@ -122,9 +124,14 @@ export function buildShuk(group) {
             // (the vendors behind the counters + the shoppers are the crowd's own people — people.js, ci/jlm3)
             goods.box(0.7, 0.35, 0.5, x - 0.8, 1.77, zb - s * 0.5, cols[(n + 1) % 3]);
             goods.box(0.7, 0.35, 0.5, x + 0.6, 1.77, zb - s * 0.5, cols[(n + 2) % 3]);
-            // the shutter: a ribbed metal sheet over the stall front
-            shut.box(3.15, 2.9, 0.08, x, 1.45, zf - s * 0.05, n % 4 === 0 ? "#78909C" : "#90A4AE");
-            for (let r = 0; r < 6; r++) shut.box(3.17, 0.05, 0.1, x, 0.3 + r * 0.45, zf - s * 0.08, "#607D8B");
+            // the shutter: a ribbed metal sheet over the stall front — PAINTED, as the shuk's are (ci/jlm3 landing 2): a
+            // ground colour, a broad band + a disc of another (no faces, no words); rolled up into its drum while open
+            const sc = SHUTTER[n % SHUTTER.length], sb = SHUTTER[(n * 3 + 2) % SHUTTER.length];
+            shut.box(3.15, 2.9, 0.08, x, 1.45, zf - s * 0.05, sc);
+            shut.box(3.16, 0.7, 0.09, x, 1.0 + (n % 3) * 0.35, zf - s * 0.055, sb);
+            shut.cyl(0.55, 0.55, 0.1, x + ((n % 5) - 2) * 0.3, 1.8, zf - s * 0.1, SHUTTER[(n + 4) % SHUTTER.length], 12, { rx: Math.PI / 2 });
+            for (let r = 0; r < 6; r++) shut.box(3.17, 0.03, 0.1, x, 0.3 + r * 0.45, zf - s * 0.08, "#4E5A60");
+            frame.cyl(0.2, 0.2, 3.15, x, 3.05, zf - s * 0.05, sc, 8, { rz: Math.PI / 2 });
         }
     }
     // the counters as a wall of colliders (circles every 1.4 m along both rows: she walks the lane, not through a stall)

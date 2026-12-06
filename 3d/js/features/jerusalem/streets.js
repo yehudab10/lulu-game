@@ -1,6 +1,7 @@
 // features/jerusalem/streets.js — BEN YEHUDA as a walking street (ci/jerusalem): down its middle, planters with olive
 // trees + benches you can sit on (ctx.useit seats), café tables with umbrellas outside the cafés, a busker's spot; Zion
 // Square's paving ring where it meets Yaffo. All merged (2 draw calls), colliders on the tables + planters.
+import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { PL, toWorld, wH } from "../town/plan.js";
 import { Parts, mats } from "./geo.js";
@@ -17,6 +18,30 @@ function buildProps(P) {
     const gx = 76, gz = -1.6;
     P.cyl(0.025, 0.025, 2.5, gx + 0.05, 1.25, gz + 0.42, "#424242", 5);
     P.box(0.04, 0.36, 0.52, gx + 0.05, 2.32, gz + 0.7, "#FF7043");
+}
+
+/** One café set at (x, z): a bistro table, four chairs CH m out facing it, a panelled market umbrella. kind 0 = rattan,
+ *  1 = green iron. (people.js seats the café's people at the same CH.) */
+export const CH = 0.8;
+function cafeSet(P, x, z, col, kind) {
+    const seatC = kind ? "#2F5240" : "#B08453", legC = kind ? "#243F31" : "#3A2E25";
+    P.cyl(0.38, 0.38, 0.04, x, 0.74, z, "#F1EDE6", 14); P.cyl(0.39, 0.39, 0.02, x, 0.715, z, "#9E9A92", 14);
+    P.cyl(0.035, 0.05, 0.7, x, 0.37, z, "#2E2E2E", 6); P.cyl(0.22, 0.24, 0.03, x, 0.02, z, "#2E2E2E", 10);
+    for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI / 2 + 0.2, sx = Math.sin(a), sz = Math.cos(a), cx = x + sx * CH, cz = z + sz * CH;
+        P.cyl(0.21, 0.2, 0.05, cx, 0.46, cz, seatC, 10);
+        for (const [l, m] of [[0.14, 0.14], [-0.14, 0.14], [0.14, -0.14], [-0.14, -0.14]]) P.cyl(0.016, 0.016, 0.45, cx + l, 0.225, cz + m, legC, 4);
+        // the back: two posts + a curved rail, on the side away from the table
+        for (const t of [-1, 1]) { const px = cx + Math.sin(a + t * 1.2) * 0.19, pz = cz + Math.cos(a + t * 1.2) * 0.19; P.cyl(0.018, 0.018, 0.44, px, 0.69, pz, legC, 4); }
+        P.cyl(0.2, 0.2, 0.13, cx, 0.84, cz, seatC, 9, { open: true, arc: 2.4, ry: a - 1.2 - Math.PI / 2 });
+    }
+    P.cyl(0.03, 0.03, 2.45, x, 1.22, z, "#EDE6D6", 5);
+    for (let k = 0; k < 8; k++) {
+        const c = k % 2 ? "#F4EDE0" : col, t0 = k * Math.PI / 4;
+        const g = new THREE.ConeGeometry(1.5, 0.45, 1, 1, false, t0, Math.PI / 4); g.translate(x, 2.35, z); P.add(g, c);
+        const v = new THREE.CylinderGeometry(1.5, 1.5, 0.2, 1, 1, true, t0, Math.PI / 4); v.translate(x, 2.03, z); P.add(v, c);
+    }
+    P.sphere(0.06, x, 2.62, z, "#EDE6D6", { seg: 5 });
 }
 
 export function buildStreets(group) {
@@ -40,15 +65,14 @@ export function buildStreets(group) {
             SEATS.push({ x: w.x, z: w.z, rot: wH(s > 0 ? 0 : Math.PI), kind: "bench", id: SEAT0 + k++, seat: 0.05, label: "🪑 SIT ON BEN YEHUDA", y: 0, _r: rot });
         }
     }
-    // café tables + umbrellas outside the cafés, both sides of the paved middle
+    // café sets outside the cafés, both sides of the paved middle (ci/jlm3 landing 2 — "the umbrella is one flat cone and
+    //  the chairs are black boxes"): a marble-topped bistro table on its iron foot, four rattan bistro chairs round it
+    //  (seat, legs, a curved back — people.js sits the café's people ON them), a market umbrella in panels with a valance
     for (const u of [16, 34, 52, 70, 92, 110]) for (const s of [-1, 1]) {
         if ((u + s * 7) % 3 === 0) continue;
-        const z = s * 2.6, c = UMB[(u / 2 + (s > 0 ? 1 : 0)) % UMB.length | 0];
-        P.cyl(0.42, 0.42, 0.05, u, 0.74, z, "#ECEFF1", 10); P.cyl(0.05, 0.05, 0.72, u, 0.37, z, "#37474F", 5);
-        for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { const cx = u + Math.sin(a) * 0.75, cz = z + Math.cos(a) * 0.75; P.box(0.4, 0.05, 0.4, cx, 0.45, cz, "#37474F"); P.box(0.4, 0.4, 0.05, cx + Math.sin(a) * 0.18, 0.66, cz + Math.cos(a) * 0.18, "#37474F", { ry: a }); }
-        P.cyl(0.03, 0.03, 2.3, u, 1.15, z, "#ECEFF1", 4);
-        P.cone(1.35, 0.55, u, 2.35, z, c, 8);
-        solid(u, z, 0.8, "table");
+        const z = s * 2.6;
+        cafeSet(P, u, z, UMB[(u / 2 + (s > 0 ? 1 : 0)) % UMB.length | 0], (u + (s > 0 ? 3 : 0)) % 2);
+        solid(u, z, 0.9, "table");
     }
     buildProps(P);
     // Zion Square: a ring of darker stone where Ben Yehuda meets Yaffo (flat, under her feet)

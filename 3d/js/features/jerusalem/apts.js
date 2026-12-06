@@ -17,7 +17,7 @@ const FH = 3.2;                 // a floor
 /** One building: { w, d, floors, base (a stone plinth), arch(f) → arched windows on floor f, balc: [[floor, column, "laundry" | "plants"]],
  *  tanks (solar heaters on the roof) }. Front = +z (the town engine's convention for its models). */
 function apt(spec) {
-    const { w, d, floors, base = true, arch = () => false, balc = [], tanks = 2, shutters = false } = spec;
+    const { w, d, floors, base = true, arch = () => false, balc = [], tanks = 2, shutters = false, iron = () => false } = spec;
     const L = {};
     const add = (mat, g) => (L[mat] || (L[mat] = [])).push(g);
     const box = (mat, sx, sy, sz, x, y, z, rx = 0) => { const g = new THREE.BoxGeometry(sx, sy, sz); if (rx) g.rotateX(rx); g.translate(x, y, z); add(mat, g); };
@@ -52,13 +52,14 @@ function apt(spec) {
                 lunette(add, x, y0 + 2.7, fz + 0.05, 0.75);
                 continue;
             }
-            const kind = bAt.get(f + ":" + c);
-            const wh = kind ? 2.2 : 1.5, wy = y0 + (kind ? 0.35 + wh / 2 : 1.0 + wh / 2);
+            const kind = bAt.get(f + ":" + c), fr = !kind && iron(f) && (c + f) % 2 === 0;      // (fr: a French window + its iron balconette)
+            const wh = kind ? 2.2 : fr ? 2.0 : 1.5, wy = y0 + (kind ? 0.35 + wh / 2 : fr ? 0.5 + wh / 2 : 1.0 + wh / 2);
             box("Window", 1.1, wh, 0.12, x, wy, fz + 0.03);
             if (arch(f)) lunette(add, x, wy + wh / 2, fz + 0.03, 0.55);
             else box("Stone", 1.45, 0.2, 0.16, x, wy + wh / 2 + 0.12, fz + 0.05);
             if (shutters && !kind && !arch(f)) { box("Shutter", 0.5, wh, 0.06, x - 0.82, wy, fz + 0.05); box("Shutter", 0.5, wh, 0.06, x + 0.82, wy, fz + 0.05); }
             if (kind) balcony(box, x, y0, fz, kind, f + c);
+            else if (fr) balconette(box, x, y0 + 0.5, fz);
         }
     }
     // the sides: two windows a floor
@@ -75,9 +76,9 @@ function apt(spec) {
 }
 /** The half-disc glazing over an arched window (or a door), facing +z. */
 function lunette(add, x, y, z, r) {
-    const g = new THREE.CylinderGeometry(r, r, 0.12, 9, 1, false, -Math.PI / 2, Math.PI);
+    const g = new THREE.CylinderGeometry(r, r, 0.12, 6, 1, false, -Math.PI / 2, Math.PI);
     g.rotateX(-Math.PI / 2); g.translate(x, y, z); add("ArchTop", g);
-    const s = new THREE.CylinderGeometry(r + 0.16, r + 0.16, 0.08, 9, 1, false, -Math.PI / 2, Math.PI);      // (its stone ring, just behind)
+    const s = new THREE.CylinderGeometry(r + 0.16, r + 0.16, 0.08, 6, 1, false, -Math.PI / 2, Math.PI);      // (its stone ring, just behind)
     s.rotateX(-Math.PI / 2); s.translate(x, y, z - 0.03); add("Stone", s);
 }
 /** A stone balcony: its slab, an iron railing, and either a line of laundry or a few pots of plants. */
@@ -100,12 +101,21 @@ function balcony(box, x, y0, fz, kind, n) {
     }
 }
 
+/** A French window's iron balconette (ci/jlm3 landing 2 — the iron that reads at phone size): a stone ledge, a rail on
+ *  bars, a curl of iron at each end. */
+function balconette(box, x, sill, fz) {
+    box("Stone", 1.6, 0.14, 0.45, x, sill - 0.05, fz + 0.22);
+    box("Iron", 1.5, 0.05, 0.05, x, sill + 0.9, fz + 0.42);
+    box("Iron", 1.5, 0.04, 0.04, x, sill + 0.12, fz + 0.42);
+    for (let k = 0; k < 5; k++) box("Iron", 0.03, 0.78, 0.03, x - 0.72 + k * 0.36, sill + 0.5, fz + 0.42);
+}
+
 /** The models the town data names (dims: jerusalem.js › dims). */
 export const APTS = {
-    jlm_apts3: { w: 20, d: 14, floors: 3, arch: () => true, tanks: 3, balc: [[1, 1, "laundry"], [2, 4, "plants"], [2, 1, "plants"]] },
-    jlm_apts4: { w: 22, d: 14, floors: 4, arch: f => f === 3, shutters: true, tanks: 3, balc: [[1, 2, "plants"], [2, 2, "laundry"], [3, 5, "plants"]] },
-    jlm_apts4a: { w: 16, d: 14, floors: 4, arch: f => f === 0, tanks: 2, balc: [[2, 0, "laundry"], [3, 3, "plants"], [1, 3, "laundry"]] },
+    jlm_apts3: { w: 20, d: 14, floors: 3, arch: () => true, iron: f => f === 2, tanks: 3, balc: [[1, 1, "laundry"], [2, 4, "plants"], [2, 1, "plants"]] },
+    jlm_apts4: { w: 22, d: 14, floors: 4, arch: f => f === 3, iron: f => f === 1 || f === 2, shutters: true, tanks: 3, balc: [[1, 2, "plants"], [2, 2, "laundry"], [3, 5, "plants"]] },
+    jlm_apts4a: { w: 16, d: 14, floors: 4, arch: f => f === 0 || f === 3, iron: f => f === 1 || f === 2, tanks: 2, balc: [[2, 0, "laundry"], [3, 3, "plants"], [1, 3, "laundry"]] },
     // (Yaffo's + Ben Yehuda's shops' upper floors: two storeys of flats sat on the shop — build.js › def.upper)
-    jlm_upper: { w: 10, d: 13, floors: 2, base: false, arch: f => f === 1, shutters: true, tanks: 1, balc: [[0, 1, "plants"]] },
+    jlm_upper: { w: 10, d: 13, floors: 2, base: false, arch: () => true, iron: () => true, shutters: true, tanks: 1, balc: [[0, 1, "plants"]] },
 };
 for (const [key, spec] of Object.entries(APTS)) if (!models[key]) models[key] = apt(spec);
