@@ -12,7 +12,8 @@
 //      copy's files and earlier downloads are reused), checks every file's SHA-256 natively, keeps finished
 //      files so an interrupted download resumes, and accepts HTTPS only;
 //   3. the new copy is switched in on Play, before starting the run — never under a running
-//      game — and calls notifyAppReady() once it reaches its first screen. If it never does, the plugin's
+//      game — or at the NEXT LAUNCH while the loading screen is still up, when it had finished downloading earlier
+//      (launch() below) — and calls notifyAppReady() once it reaches its first screen. If it never does, the plugin's
 //      native timer (appReadyTimeout, 40 s) throws it away and goes back to the last good copy; this file then
 //      remembers that version as bad and never tries it again.
 //
@@ -140,17 +141,36 @@ async function launch() {
         await call(u, "reset", { toLastSuccessful: false });  // reloads into the bundled copy
         return;
     }
-    // Pending copies are revalidated on Play, including the pause/revert switches.
+    // Pending copies are revalidated on Play, including the pause/revert switches — and at launch: launchSwitch() below.
 }
 
-async function installPending() {
+// A copy that finished downloading EARLIER (behind a game, or she never pressed ▶ PLAY): switch it in at launch, while
+// the loading screen is still up, so the title she lands on — its ✨ What's new, its menus — is already the new one
+// (the owner, 2026-12-06: the list "shows up the next app open"). Revalidated first, like ▶ PLAY does: the stable
+// channel must still name this exact version (not paused, not reverted, not superseded, not needing a newer app).
+// THE DEADLINE IS THE TITLE, not a clock: an answer that comes after the game is up changes nothing here (▶ PLAY
+// handles it as before) — never a switch under the title. It runs BESIDE launch (never holds up notifyAppReady).
+async function launchSwitch() {
+    if (readySent || !S.pending || S.trying || cur.id === S.pending.id || S.bad.includes(S.pending.version)) return;
+    const want = S.pending.version;
+    let m = null;
+    try { m = await fetchJSON(OTA.manifestUrl); } catch (e) { m = null; }
+    const why = readySent ? "the game was already up" : !m || !validManifest(m) ? "no answer from the channel" : m.revert || m.paused ? "the channel is braked"
+        : !S.pending || S.pending.version !== want || m.version !== want ? "the channel moved on" : cmpVersion((info && info.version) || "0", m.minNative) < 0 ? "needs a newer app" : "";
+    if (why) { note(`launch: ${want} waits for Play (${why})`); return; }
+    note(`launch: ${want} was ready`);
+    await installPending(false, () => !readySent);
+}
+
+async function installPending(play = true, still = null) {
     const u = U();
     if (S.pending && !S.trying && cur.id !== S.pending.id) {
         const p = S.pending;
         const list = await call(u, "list");
+        if (still && !still()) { note(`launch: ${p.version} waits for Play (the game came up first)`); return; }
         const b = list && (list.bundles || []).find(x => x.id === p.id);
         if (!b || b.status === "error" || S.bad.includes(p.version)) { note(`dropped pending ${p.version}`); S.pending = null; save(); return; }
-        S.trying = { id: p.id, version: p.version, at: Date.now(), play: true };
+        S.trying = { id: p.id, version: p.version, at: Date.now(), play };      // play: go straight on into the game once the new copy is up (▶ PLAY asked); false = the launch switch, onto the title
         S.pending = null;
         note(`switching to ${p.version}`);
         try { await u.set({ id: p.id }); return true; }                    // the page reloads into the new copy
@@ -189,6 +209,10 @@ async function check(force) {
     return flight;
 }
 
+/** A newer copy is on its way (downloading, or ready): the title's ✨ What's new learns its notes now, before the
+ *  switch (features/whatsnew › incoming) — so the list this copy shows isn't one app-open behind. */
+function tellNotes(m) { try { ctx.whatsnew?.incoming?.(m.notes); } catch (e) { /* the list stays as this copy knows it */ } }
+
 async function decide(u) {
     let m;
     try { m = await fetchJSON(OTA.manifestUrl); } catch (e) { return "offline"; }
@@ -219,6 +243,7 @@ async function decide(u) {
     }
 
     if (S.pending && S.pending.version === m.version) {
+        tellNotes(m);
         updateView("Update ready", m, 100);
         return "already downloaded";
     }
@@ -236,6 +261,7 @@ async function decide(u) {
         file_name: f, file_hash: m.files[f][0],
         download_url: m.base + f.split("/").map(encodeURIComponent).join("/"),
     }));
+    tellNotes(m);
     note(`downloading ${m.version} (~${mb.toFixed(1)} MB new)`);
     let b;
     updateView("Downloading update…", m);
@@ -382,6 +408,7 @@ async function play(go) {
 }
 if (isNative() && U()) {
     launched = launch().catch(e => note("launch: " + (e && e.message || e)));
+    launched.then(() => launchSwitch()).catch(e => note("launch switch: " + (e && e.message || e)));
     on("state", e => { if (e && e.to && e.to !== "loading") ready(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && readySent) check(); });
 }
