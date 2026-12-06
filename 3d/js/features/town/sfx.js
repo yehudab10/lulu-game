@@ -49,6 +49,15 @@ export function minivanHorn(vol = 1) {
     tone(466, 0.32, { type: "square", vol: 0.05 * vol, at: 0.22, lp: 1800 });
 }
 export function thunk(power = 1) { tone(90, 0.16, { type: "sine", vol: 0.25 * Math.min(1, power), slide: 50 }); tone(140, 0.06, { type: "triangle", vol: 0.08 * power }); }
+/** A little tune: [[freq Hz, beats], …] at `bpm` (a busker's guitar: a plucked triangle + its octave, softly). */
+export function tune(notes, bpm = 120, vol = 1, at0 = 0) {
+    const b = 60 / bpm;
+    let at = at0;
+    for (const [f, n] of notes) { if (f) { tone(f, Math.min(0.5, n * b * 0.9), { type: "triangle", vol: 0.06 * vol, at, lp: 2400 }); tone(f / 2, n * b * 0.8, { type: "sine", vol: 0.03 * vol, at }); } at += n * b; }
+    return at - at0;
+}
+/** A clap (a short noise-ish burst). */
+export function clap(vol = 1) { tone(1900, 0.05, { type: "square", vol: 0.03 * vol, slide: 600, lp: 3000 }); tone(320, 0.06, { type: "triangle", vol: 0.04 * vol, slide: 140 }); }
 export function bell() { tone(1760, 0.18, { type: "triangle", vol: 0.05 }); tone(1760, 0.22, { type: "triangle", vol: 0.05, at: 0.12 }); }
 export function ping() { tone(1318, 0.09, { type: "sine", vol: 0.06 }); tone(1760, 0.12, { type: "sine", vol: 0.05, at: 0.08 }); }
 /** A pigeon's coo (vol: 0..1 by distance). */

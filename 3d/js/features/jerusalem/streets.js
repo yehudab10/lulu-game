@@ -23,6 +23,17 @@ function buildProps(P) {
 /** One café set at (x, z): a bistro table, four chairs CH m out facing it, a panelled market umbrella. kind 0 = rattan,
  *  1 = green iron. (people.js seats the café's people at the same CH.) */
 export const CH = 0.8;
+/** Ben Yehuda's café tables (local): [{ i, u, z, sat }] — sat = how many sit at it (people.js; do.js sits her at the next
+ *  free chair: angles k·90° + 0.2 in the order 0, π, π/2, 3π/2). */
+export function cafeTables() {
+    const out = [];
+    for (const u of [16, 34, 52, 70, 92, 110]) for (const s of [-1, 1]) {
+        if ((u + s * 7) % 3 === 0) continue;
+        out.push({ i: out.length, u, z: s * 2.6, sat: 1 + ((u + (s > 0 ? 5 : 0)) % 3) });
+    }
+    return out;
+}
+export const CHAIRS = [0, Math.PI, Math.PI / 2, Math.PI * 1.5];
 function cafeSet(P, x, z, col, kind) {
     const seatC = kind ? "#2F5240" : "#B08453", legC = kind ? "#243F31" : "#3A2E25";
     P.cyl(0.38, 0.38, 0.04, x, 0.74, z, "#F1EDE6", 14); P.cyl(0.39, 0.39, 0.02, x, 0.715, z, "#9E9A92", 14);
@@ -68,9 +79,8 @@ export function buildStreets(group) {
     // café sets outside the cafés, both sides of the paved middle (ci/jlm3 landing 2 — "the umbrella is one flat cone and
     //  the chairs are black boxes"): a marble-topped bistro table on its iron foot, four rattan bistro chairs round it
     //  (seat, legs, a curved back — people.js sits the café's people ON them), a market umbrella in panels with a valance
-    for (const u of [16, 34, 52, 70, 92, 110]) for (const s of [-1, 1]) {
-        if ((u + s * 7) % 3 === 0) continue;
-        const z = s * 2.6;
+    for (const { u, z } of cafeTables()) {
+        const s = Math.sign(z);
         cafeSet(P, u, z, UMB[(u / 2 + (s > 0 ? 1 : 0)) % UMB.length | 0], (u + (s > 0 ? 3 : 0)) % 2);
         solid(u, z, 0.9, "table");
     }

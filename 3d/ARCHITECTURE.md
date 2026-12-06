@@ -3656,6 +3656,21 @@ their own quiet. Dina's mode: life is off there.
   counts down to the next tram, sitting there as it comes the ✋ is RIDE, on board ✋ = stay on one more stop; the stop never
   takes the camera (it only turns hers, ≤ 0.5 rad/s, standing still with the look idle); the tram is solid to her and rings +
   nudges her off its track (the shared timetable never brakes for one player). Test `jlmtram`.
+- 🪧 **Where she is, on foot** (`town/index.js` › `here()`, ci/jlm3 landing 3): the blade at the top reads the first of
+  `def.squares` that holds her — a circle `{ name, x, z, r }` or a box `{ name, x0, x1, z0, z1 }` (local m; Jerusalem: the Kotel
+  plaza, the Jewish Quarter, David St, Jaffa Gate, the Old City, the shuk, Zion Square) — else, on foot, the street nearest HER
+  (≤ 40 m; it used to read the parked car's street), else the car's.
+- 🗣️ **More business on a townsperson** (`town/life.js` › `TALK_HOOKS`, ci/jlm3): `ctx.town.talkHook(town, id, { label?(r),
+  act(r) → truthy })` takes that person's ✋ (rule 13: the hook's own menu; its "just chat" calls `ctx.town.chat(r)`, their
+  own next line); `ctx.town.person(id)` → the live record (its Person in `r.p` — a feature may walk them: Moti's tour).
+  Dodah Ruchie's ✋ (ilhotel's couch) takes extra business the same way through `ctx.ruchieBiz` [{ offer(P), label(P),
+  act(rt, who, o, P) }] — offered in the one menu with the couch.
+- 🗺️ **Things to do in Jerusalem** (`features/jerusalem/do.js` + `list.js` + `sheshbesh.js`, words `dolines.js`): seven
+  played things, none paying coins (golden rule 5) — the tour, Ruchie's shuk list (her purse in ₪, never coins), the tastes
+  passport (stamps; the shuk's buys arrive through `shops:good`), shesh-besh, the busker's clap-along (`town/sfx.js` › `tune`,
+  `clap`), a café sit-down, a postcard. Save `store("jlmdo")`; ONE 📱 row (`jlmdo`); pins `jlm:tour|busker|sheshbesh|postcard|
+  sabich` + `jlmtour:<stop>` while on the tour; gifts + posted cards → texts on the next `town:enter` of Midwood. `ctx.jlmdo`.
+  Test `jlmdo`.
 - 🌙 **Moments** (`features/life/night.js`, tune `NIGHT`): garbage night (≈ 8 % of houses put a can by the front walk — hashed by
   house; walk / roll slowly up to one and, at most once a can a night, a raccoon pops out, stares, scurries off over the lawn; an
   earn first "raccoon"), motion-sensor porch lights (≈ 1 house in 4: walk up its front path → a click + a warm lamp + a pool of

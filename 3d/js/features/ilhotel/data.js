@@ -61,6 +61,8 @@ export const PLACES = {
             { pin: "jlm:shuk", line: "Machane Yehuda — the shuk. Go hungry, go early, and when he says 'for you, special price', smile. It's the same price." },
             { pin: "jlm:tram", line: "The light rail runs right past our door. Jaffa Gate to the shuk in ten minutes. Hold on — the drivers are enthusiastic." },
             { pin: "jlm:benyehuda", line: "Ben Yehuda after dark: the buskers, the cafés, the seminary girls buying the same sweatshirt. Go, sit, watch." },
+            { pin: "jlm:tour", line: "First time? Moti with the orange flag on Zion Square does a free walking tour. His facts are… mostly facts. He walks you to everything." },
+            { pin: "jlm:sheshbesh", line: "There's a man called Zvika at a little table on Ben Yehuda. Play him at shesh-besh. Lose graciously — he'll tell everyone either way." },
         ],
         rested: { room: RESTED.room, suite: RESTED.suite },
     },

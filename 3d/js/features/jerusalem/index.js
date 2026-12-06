@@ -11,6 +11,9 @@
 //                 square, the Kotel plaza (a quiet place: no ✋ — ISRAEL.md › Tone), the far landmarks
 //    look.js      what makes it read as Jerusalem (ci/jlm3 landing 2): Yaffo's paving + catenary + trees + planters, Ben
 //                 Yehuda's string lights, the stone city out to the terraced hills
+//    do.js        THINGS TO DO (ci/jlm3 landing 3): Moti's walking tour, Dodah Ruchie's shuk list (list.js), the tastes
+//                 passport, shesh-besh with Zvika (sheshbesh.js), the busker, sitting with someone at a café, a postcard
+//                 home — played, repeatable, no coins paid out; words in dolines.js
 //  clock.js       regionNow() (yields to ctx.region once stage 1 sets it), Israel's clock (NY + 7 h), shabbosIL, shukState
 //
 //  Getting there: until stage 1's flight, `?abroad=il&town=jerusalem` — ▶ PLAY, and once the day has started she's put on
@@ -28,6 +31,7 @@ import { buildStreets } from "./streets.js";
 import { buildShuk, shukDebug } from "./shuk.js";
 import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
 import { buildLook, LK } from "./look.js";
+import { buildDo } from "./do.js";        // (ci/jlm3 landing 3: THINGS TO DO — the tour, Ruchie's list, the tastes passport, shesh-besh, the busker, the cafés, postcards)
 
 export const J = { active: false, group: null, pending: 0, built: [], parts: {}, hooks: [] };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
@@ -78,6 +82,7 @@ addPiece("streets", buildStreets);
 addPiece("shuk", buildShuk);
 addPiece("oldcity", buildOldCity);
 addPiece("look", buildLook);            // (ci/jlm3 landing 2: what makes it read as Jerusalem — look.js)
+addPiece("do", buildDo);                // (ci/jlm3 landing 3: the props of the things to do — do.js)
 
 // ── 📍 on the 📱 Map while she's in Jerusalem, each with what she gets there (none for the Kotel: a quiet place) ──
 const PINS = [

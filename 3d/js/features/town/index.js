@@ -37,14 +37,14 @@ import { save3d } from "../../core/save.js";
 import { models, ensureModels, registerModels } from "../../models.js";
 import { input } from "../../input.js";
 import * as H from "../../hud.js";
-import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
+import { PL, setPlan, TownRoad, LANE, street, streetOfS, streetPoint, streetCoords, headingOf, toLocal, toWorld, wH, dirWorld, segmentBlocked, sightBlocked } from "./plan.js";
 import { buildTown, buildTownSteps, BUILD_MODELS, lotSpot } from "./build.js";
 import { facadeTier } from "./facade.js";
 import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
 import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
-import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour } from "./life.js";
+import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour, TALK_HOOKS, talkTo } from "./life.js";
 import { dissolve } from "../../core/transition.js";
 import { blocksSight, copRoute, copSpawn, hideSpot, searchPoint, prowlPoint } from "./cops.js";
 import { PK, setupParked, tickParked, clearParked } from "./parked.js";
@@ -56,7 +56,7 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
-const _cpose = {}, _here = {};
+const _cpose = {}, _here = {}, _hsc = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -498,8 +498,17 @@ function enterTown(e = null, opts = {}) {
     S.savedTrip = ctx.trip;
     // (a town's named squares — def.squares [{ name, x, z, r }] in local metres — win over the street she's on: in
     //  Dizengoff Square the blade reads the square, not the boulevard through it)
-    const here = () => { const p = def.squares && ctx.state === "footRun" && ctx.foot && ctx.foot.pos;
-        if (p) { const l = toLocal(p.x, p.z, _here); for (const q of def.squares) if (Math.hypot(l.x - q.x, l.z - q.z) < q.r) return q.name; }
+    const here = () => { const p = ctx.state === "footRun" && ctx.foot && ctx.foot.pos;
+        // (ci/jlm3: a square is a circle { x, z, r } or a box { x0, x1, z0, z1 } — Jerusalem's Old City, its Kotel plaza, the shuk:
+        //  the blade read "Yaffo St" in the Kotel plaza, the nearest street; the first that holds her wins)
+        if (p) {
+            const l = toLocal(p.x, p.z, _here);
+            for (const q of def.squares || []) if (q.r != null ? Math.hypot(l.x - q.x, l.z - q.z) < q.r : l.x > q.x0 && l.x < q.x1 && l.z > q.z0 && l.z < q.z1) return q.name;
+            // (on foot: the street SHE is on — the car's was read, parked streets away: "Strauss St" on Yaffo)
+            let best = null, bd = 40;
+            for (const st of PL.STREETS) { if (st.a0 == null) continue; const c = streetCoords(st, l.x, l.z, _hsc), a = Math.max(st.a0, Math.min(st.a1, c.along)), d = Math.hypot(c.along - a, c.d); if (d < bd) { bd = d; best = st; } }
+            if (best) return best.name;
+        }
         const s = streetOfS(ctx.car.s); return s ? s.name : def.name; };
     ctx.trip = { progress: () => 1, label: () => `${def.emoji} ${here()} · ${def.name.toUpperCase()}`,
         blade: () => ({ street: here(), town: def.name.toUpperCase() }) };      // (the street-name blade at the top: ci/exitsign)
@@ -1073,6 +1082,12 @@ ctx.town = {
     onDrive(x, z) { return onDrive(x, z); },
     /** The townsfolk you can talk to: [{id, name, x, z}] (world). */
     people: () => S.active ? LIFE.people.filter(r => r.lines).map(r => ({ id: r.id, name: r.name, x: r.p.obj.position.x, z: r.p.obj.position.z })) : [],
+    /** One of the townsfolk's own record (its Person in r.p) while she's in that town | null — a feature that walks him. */
+    person: id => (S.active ? LIFE.people.find(r => r.id === id) || null : null),
+    /** More business on one of a town's people (rule 13): hook { label?(r), act(r) → truthy if it took the ✋ } — life.js. */
+    talkHook(town, id, h) { TALK_HOOKS[town + ":" + id] = h; },
+    /** That person's own next line (a hook's "just chat"). */
+    chat: r => (r && r.lines ? talkTo(r) : null),
     /** Go into town now (no ramp; tests / debug). opts: { town: "lakewood" | "midwood", exitS, speed }. Its models must be
      *  loaded (await ctx.town.load(id)). */
     enter(opts = {}) {
