@@ -15,5 +15,47 @@
 - (6) the world keeps the marks: shop signs / hours, the cast moving up or out, two of the cast arguing on a corner (step in, take a side), the Kvetch pin's line about her week, Ruchie in Jerusalem has heard.
 - Shared version (NOT built): friends would need the relay to carry a small per-player "reputation card" (5 numbers per group, a few public deeds) — a server change, the owner's word.
 
+## Open source (the coordinator's decision, recorded)
+- The picker is the "quality-based narrative" / storylets pattern (as in SimpleQBN, MIT) written here on the game's own bus
+  (`rules.js`, ~150 lines). No dependency in landing 1. No model at runtime (no API, no key, no server).
+- Only CC0 / MIT may ever be vendored; a blocked download is reported, not worked around.
+
+### ink (`inkjs`) for LONG authored conversations — evaluation (2026-12-06, inkjs 2.4.0, looked at the npm tarball only)
+- **License** MIT. **Dependencies** none (`npm view inkjs dependencies` is empty).
+- **No build step: yes.** The package ships `dist/ink.mjs` — ONE self-contained ES module (no `import` lines) exporting
+  `Story` and `InkList`: vendor it as `3d/vendor/ink/ink.mjs` and `import { Story } from "../../../vendor/ink/ink.mjs"`, the
+  same as three.js. **Size**: 128 KB raw / ~31 KB gzipped (the runtime only). `ink-full.mjs` (248 KB) adds the compiler —
+  not needed: stories are written in Inky (the free editor) and exported to `.ink.json`, which is plain data the game loads
+  with `fetch` (and `sw-version.js` / `copy-web.js` must learn the new file type).
+- **How a situation's `open` would hand a conversation to it** (one page):
+  ```js
+  // features/react/situations/<x>.js — a row whose talk is too long for 2–4 choices
+  { id: "salFamily", chain: "…", who: "sal", where: "room:…", when: F => …,
+    async open(api) {                       // (api = the runner: io.say / io.choose, the view F, apply(choiceKey))
+        const { Story } = await import("../../../vendor/ink/ink.mjs");          // lazy: only when this row opens
+        const story = new Story(await (await fetch("assets/ink/salFamily.ink.json")).json());
+        // what she IS goes in as ink variables — the story reads them, never rolls dice
+        for (const f of ["generous", "crooked", "wild", "feared", "trusted"]) story.variablesState[f] = api.F.lv(f, "sal");
+        story.variablesState.state = api.F.state;
+        story.BindExternalFunction("stance", id => api.resolve(id).ok);           // a stance inside the ink = our resolve()
+        while (true) {
+            while (story.canContinue) await api.say(story.Continue().trim());     // each line through the dialog box
+            if (!story.currentChoices.length) break;
+            const i = await api.choose(story.currentChoices.map(c => c.text).concat("‹ Not now"));
+            if (i < 0 || i >= story.currentChoices.length) return api.notNow();
+            story.ChooseChoiceIndex(i);
+        }
+        return api.end(story.variablesState.end, { flags: story.variablesState.flags, marks: … });   // back to OUR state
+    } }
+  ```
+  The ink story owns only the WORDS of a long talk; the facts going in, the end / flags / marks coming out and every rule
+  (no coins out, "Not now", one at a time) stay in `features/react`. Tests: the `.ink.json` is data, so `reactrules` can
+  walk every path of it with the same Story class in Node.
+- **Verdict**: fits the game's no-build rule; adopt it the day one conversation needs more than ~3 beats of branching.
+  Not vendored in landing 1.
+
 ## Left
-- (fill in as landings go)
+- Landing 2: buzz / power hooks once `ci/buzz` lands (state comes from buzz's boosts already; `ctx.buzz.state()` is read
+  first when it exists); Sol's seltzer-only refusal for buzz to ask (`ctx.react.refused("barDrink")`).
+- The street walk-up uses the town's own crowd (`LIFE.people`); in the test page nobody was within 16 m so the ✋ sat on
+  an empty spot beside her (the test's fallback) — check a real walk-up in a played session.
