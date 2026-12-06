@@ -164,6 +164,8 @@ async function script(f, data) {
     st.talking = true;
     const again = ctx.memory ? ctx.memory.recognize("cop") : "";      // features/memory: "Oh, it's YOU again." at 3+ arrests
     await line(f, "cop", `${again ? again + " " : ""}You're pulled over for: ${rt}.`, { auto: COP_LINE_DUR + 1.2 + (again ? 1 : 0) });
+    // (features/buzz: a short scene of the stop's own — the breath test — before the outcome)
+    for (const [who, text] of data.beat || []) { st.talking = who === "cop"; await line(f, who, text, { auto: COP_LINE_DUR + text.length / 55 }); }
     // 3 — the outcome (2D odds: 10% impound · ~22% let off · the rest booked)
     const forced = !!(data.charges && data.charges.length) || data.fugitive;
     let outcome, scene, tactic = null;

@@ -122,6 +122,9 @@ export const CHARGE_DIALOGUE = [
         lulu: ["I have very ASSERTIVE hands.", "He was ASKING for it, your hon— officer."] },
     { key: "HIT AND RUN", cop: ["You FLED the scene, Bruck!", "Hit somethin' and BOLTED. Classy."],
         lulu: ["I didn't flee, I... left briskly.", "There was NO scene. I made GREAT time though."] },
+    // (features/buzz: driving with a drink / a "special" brownie / a Zoom in her — a ⚡ AUTO Tushla driving is never this)
+    { key: "UNDER THE INFLUENCE", cop: ["The breathalyzer played the WHOLE polka, Ms. Bruck.", "You were weaving like a challah. Out of the car."],
+        lulu: ["I was driving in a STRAIGHT line. The road was the one weaving!", "One drink! …and a second drink. To keep the first one company."] },
     { key: "RECKLESS", cop: ["Drivin' like a MANIAC out there!", "Reckless! You coulda killed a GOOSE!"],
         lulu: ["I prefer 'spirited.'", "Reckless? I PARALLEL park flawlessly!"] },
     { key: "SPEEDING", cop: ["Eighty in a forty, Ms. Bruck.", "You blew past me like I was PARKED."],
@@ -140,6 +143,7 @@ export const CHARGE_DEFENSE = [
     { key: "PEPPER", arg: "the spray was a textbook reflexive act of SELF-DEFENSE." },
     { key: "ASSAULT", arg: "my client never STRUCK the officer — she GESTURED. Emphatically. It's protected expression." },
     { key: "HIT AND RUN", arg: "she did not 'flee' — she departed to summon HELP. Deeply civic, really." },
+    { key: "UNDER THE INFLUENCE", arg: "the so-called 'breathalyzer' is a kazoo with a light on it, your honor — it plays a polka for EVERYONE." },
     { key: "RECKLESS", arg: "'reckless' is subjective; the record shows only CONFIDENT car-handling." },
     { key: "SPEEDING", arg: "the radar gun was plainly miscalibrated, as these devices notoriously are." },
     { key: "ESCAPE", arg: "one cannot 'escape' a cell whose door was, arguably, left AJAR." },
@@ -306,7 +310,7 @@ export const ABBA_RETAIN_LINES = ["👨‍⚖️ ABBA took the case — for FREE
 // The BOUNTY: severity-weighted and capped; bail / fine / plea all derive from it.
 export const CHARGE_WEIGHT = {
     "SPEEDING": 1, "DISTURBING THE PEACE": 1, "BEING SUSPICIOUS": 1, "JAYWALKING": 1,
-    "RECKLESS DRIVING": 2, "RESISTING ARREST": 2, "ATTEMPTED ESCAPE": 2,
+    "RECKLESS DRIVING": 2, "DRIVING UNDER THE INFLUENCE": 2, "RESISTING ARREST": 2, "ATTEMPTED ESCAPE": 2,
     "ATTEMPTED BRIBERY": 2, "BRIBING A COURT OFFICIAL": 2, "CONTEMPT OF COURT": 2,
     "RUNNING FROM THE LAW": 3, "HIT AND RUN": 3, "JOYRIDING A STEAMROLLER": 3, "ESCAPE FROM CUSTODY": 3,
     "GRAND THEFT AUTO": 4, "VEHICULAR DESTRUCTION": 4,

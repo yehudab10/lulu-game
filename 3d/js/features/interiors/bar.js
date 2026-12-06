@@ -2,10 +2,11 @@
 // Big Schlomo the bouncer, two tipsy regulars (one clinks glasses: "my round!"),
 // the guy passed out on the bar ("🔑? ...it's a chip clip."), the jukebox (a
 // dance-floor rhythm boogie), the TV, neon, the disco ball — and LIQUID COURAGE
-// (💰35): a 20-second gold shield + double points on her next drive.
+// (💰35): 💪 Nerve ON FOOT (ci/buzz, roadmap 60: "driving is always the wrong place" — it used to be a gold shield + double
+// points at the wheel). With features/buzz on (18+), the same spot is the bar's DRINK (ctx.buzz.bar).
 // All lines are the 2D game's (src/08c-foot-bar.js).
 import * as THREE from "three";
-import { ctx, hook, on } from "../../core/ctx.js";
+import { ctx, on } from "../../core/ctx.js";
 import { wallet, saveSoon } from "../../core/save.js";
 import { glyph } from "../../input.js";
 import * as A from "../../audio.js";
@@ -114,10 +115,10 @@ const CLINK = pool([
     "To the chef! To the bartender!\nTo whoever invented the PICKLE!",
 ]);
 const COURAGE_FEE = 35;
-const COURAGE_LINES = ["One 'liquid courage,' coming up. Drive bold, mamaleh! 🍺",
-    "On the rocks of RECKLESSNESS. Go get 'em, kid.",
-    "Bottoms up — you're invincible now. (Legally: you're NOT.)",
-    "L'chaim! Points double when you've got moxie like THAT."];
+const COURAGE_LINES = ["One 'liquid courage,' coming up. WALK bold, mamaleh — we don't serve drivers. 🍺",
+    "On the rocks of RECKLESSNESS. On FOOT. Go get 'em, kid.",
+    "Bottoms up — the next bump on the sidewalk, you'll shrug it off. The car stays parked.",
+    "Moxie, to go. Your feet go. Your car does NOT."];
 const TV_CHANNELS = [
     { label: "4 : 4", fg: "#FFEB3B", bg: "#1B5E20", scan: "#A5D6A7" },
     { label: "♥ LIVE", fg: "#FF80AB", bg: "#4A148C", scan: "#CE93D8" },
@@ -129,68 +130,25 @@ const TV_CHANNELS = [
 const SOL = { emoji: "🍸", color: "#8E1E3C" }, SCHLOMO = { emoji: "🕴️", color: "#37474F" }, TIPSY = { emoji: "🥴", color: "#E65100" },
     SNOOZE = { emoji: "😴", color: "#5C6BC0" }, JUKE = { emoji: "🎵", color: "#FF8F00" }, LULU = { emoji: "💁‍♀️", color: "#E91E63" };
 
-// ── LIQUID COURAGE: shield + 2× score while DRIVING (the 2D courageT) ─────
-export const courage = { t: 0, last: 0, lastFrame: -9, chip: null, shield: null };
-const driving = () => ctx.state === "playing" && !(ctx.foot && ctx.foot.active);
-on("title", () => { courage.t = 0; });   // a fresh game clears it (the 2D resetGame); a borrowed car keeps it
-hook("damage", () => (courage.t > 0 && driving() ? false : undefined), 15);
-hook("update", (dt, P, controlsOn) => {
-    if (courage.t <= 0 || !driving()) return;
-    const G = ctx.G;
-    if (courage.lastFrame === ctx.frames - 1) {
-        const gain = G.score - courage.last;
-        if (gain > 0 && gain < 20000) G.score += gain;            // double points
-    }
-    courage.last = G.score;
-    courage.lastFrame = ctx.frames;
-    courage.t = Math.max(0, courage.t - dt);
-    if (courage.t <= 0) H.toast("🍺 courage wore off", "pink");
-}, -50);
-hook("hud", () => {
-    const on = courage.t > 0 && driving();
-    if (on && !courage.chip) {
-        courage.chip = document.createElement("div");
-        courage.chip.className = "int-meter";
-        courage.chip.innerHTML = `🍺 COURAGE ×2<div class="bar"><i></i></div>`;
-        H.hudSlot("center").appendChild(courage.chip);
-    }
-    if (courage.chip) {
-        courage.chip.style.display = on ? "" : "none";
-        if (on) courage.chip.querySelector("i").style.width = (courage.t / 20 * 100).toFixed(1) + "%";
-    }
-    // a gold bubble around the car for the whole buff
-    if (on && !courage.shield && ctx.scene) {
-        courage.shield = new THREE.Mesh(new THREE.SphereGeometry(2.9, 24, 16),
-            new THREE.MeshBasicMaterial({ color: "#FFD54F", transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
-        courage.shield.scale.set(1, 0.62, 1.25);
-        ctx.scene.add(courage.shield);
-    }
-    if (courage.shield) {
-        courage.shield.visible = on;
-        if (on) {
-            courage.shield.position.set(ctx.car.pos.x, 0.9, ctx.car.pos.z);
-            courage.shield.rotation.y = ctx.car.h;
-            courage.shield.material.opacity = 0.12 + 0.06 * Math.sin(ctx.time * 9);
-        }
-    }
-});
-
+// ── LIQUID COURAGE: 💪 Nerve ON FOOT (a perks boost; features/buzz wires it: the next knock on foot costs no heart) ─────
+// (ci/buzz: no shield, no 2× points, no chip at the wheel any more — driving is always the wrong place for it)
+export const courage = { mins: 10 };
+const buzzOn = () => !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live());
 async function buyCourage(rt) {
+    if (buzzOn()) return ctx.buzz.bar(rt);           // (18+ with features/buzz on: the spot is the bar's drink)
     const sol = rt.byId.bartender;
-    if (courage.t > 0) { await rt.say("Sol", "Easy, tiger — you've still got a buzz on. Go DRIVE.", Object.assign({ person: sol }, SOL)); return; }
+    if (ctx.perks && ctx.perks.has && ctx.perks.has("nerve")) { await rt.say("Sol", "Easy, tiger — you've still got your nerve up. Go WALK it off.", Object.assign({ person: sol }, SOL)); return; }
     if (wallet.coins < COURAGE_FEE) {
         sfx.deny();
         await rt.say("Sol", "No coins, no courage. House doesn't run a tab, hon.", Object.assign({ person: sol }, SOL));
         return;
     }
     if (!rt.pay(COURAGE_FEE)) return;
-    courage.t = 20;
-    courage.lastFrame = -9;
+    if (ctx.perks && ctx.perks.give) ctx.perks.give("nerve", { mins: courage.mins, from: "the bar", quiet: true });
     const tap = rt.spot("courage");
     rt.burst(new THREE.Vector3(tap.x, 1.6, tap.z - 0.7), GOLD, 16, 1.6, 0.06);
     tone(523, 0.1, "triangle", 0.12, 784);
     rt.data.flash = 0.8;
-    H.toast("🍺 LIQUID COURAGE — next drive!", "gold");
     rt.luluHold("Beer");
     await rt.say("Sol", pick(COURAGE_LINES), Object.assign({ person: sol }, SOL));
 }
@@ -430,7 +388,7 @@ export default defineInterior({
             }
         } });
         rt.hot({ id: "courage", spot: "courage", r: 0.95,
-            label: () => courage.t > 0 ? "🍺 Got a buzz — go drive bold!" : `🍺 Liquid courage · 💰${COURAGE_FEE} (shield + 2× next drive)`,
+            label: () => buzzOn() ? ctx.buzz.barLabel() : ctx.perks && ctx.perks.has && ctx.perks.has("nerve") ? "🍺 Nerve's up — go walk bold!" : `🍺 Liquid courage · 💰${COURAGE_FEE} (💪 nerve on foot)`,
             action: buyCourage });
 
         // ── micro-events: a room-wide L'CHAIM! toast, or a regular sliding off a stool ──
