@@ -4204,7 +4204,7 @@ price (`where: "ilLobby"`, the desk takes it). Test `ilhotel.js` (`ILHOTEL_PART=
 
 ## Midreshet Tequila (`features/sem/`, `ci/sem`)
 
-Behind its own switch (`data.js` › `SWITCH.on = false`; `?sem=1` / `?sem=0` for a page; other tests: off unless the page
+Behind its own switch (`data.js` › `SWITCH.on = true` since 2026-12-06 — it landed off; `?sem=1` / `?sem=0` for a page; other tests: off unless the page
 names it in `&enable=…sem…`); never in Dina's mode. **The campus** (`campus.js`) is a `jerusalem/index.js` › `addPiece`
 built in Jerusalem's local frame on `town:enter` (merged Parts + canvas signs, colliders through `solid`), on the lot in
 `data.js` › `LOT` (Yaffo's east strip is split at z −170 for the lane; the skyline line at x 44 stops at z −232). Foot's
