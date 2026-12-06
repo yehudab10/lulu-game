@@ -93,7 +93,9 @@ export default {
     },
     // rows of buildings outside the blocks (the town's edges + Yaffo's far sides)
     strips: [
-        { street: "Yaffo St", side: -1, from: -262, to: STR - 9, use: "yaffo", depth: 14 },
+        { street: "Yaffo St", side: -1, from: -262, to: MY - 8, use: "yaffo", depth: 14 },
+        // (z −170: the lane up to Midreshet Tequila's gate, across from the shuk — features/sem; its lot x 31…118, z −228…−133)
+        { street: "Yaffo St", side: -1, from: MY + 8, to: STR - 9, use: "yaffo", depth: 14 },
         { street: "Yaffo St", side: -1, from: SHIV + 10, to: 250, use: "yaffo2", depth: 14 },
         { street: "Yaffo St", side: 1, from: STR + 9, to: 40, use: "yaffo", depth: 14 },
         { street: "Yaffo St", side: 1, from: 48, to: 150, use: "iriya", depth: 16 },
@@ -129,6 +131,17 @@ export default {
             ride: ["Ding-ding! I'm on a TRAM. In JERUSALEM.", "Everyone's on their phone. Same as the Q. But in Hebrew.", "A tram with a view. Of more stone. Beautiful stone."],
             off: ["My stop! Slicha! Excuse me! Both!", "Off the tram, onto the stone. Love it here.", "That was smooth. The Q could never."] },
     },
+    // 🪧 where she is, for the street blade at the top (town/index.js › here(): the first that holds her wins, else the street
+    //  she's on) — ci/jlm3: in the Kotel plaza it read "Yaffo St", the nearest street. jlmdo.js walks every one.
+    squares: [
+        { name: "The Kotel plaza", x0: -52, x1: 52, z0: 344, z1: 405 },
+        { name: "The Jewish Quarter", x0: -40, x1: 40, z0: 328, z1: 344 },
+        { name: "David St · Old City", x0: -16, x1: 16, z0: 288, z1: 328 },
+        { name: "Jaffa Gate", x0: -60, x1: 60, z0: 240, z1: 288 },
+        { name: "The Old City", x0: -112, x1: 112, z0: 262, z1: 420 },
+        { name: "Machane Yehuda Market", x0: -112, x1: -5, z0: -177, z1: -163 },
+        { name: "Zion Square", x: 0, z: 0, r: 11 },
+    ],
     // (named sidewalk spots: the people stand there — build.js › def.spots)
     spots: {
         zion: { street: "Yaffo St", along: 14, d: -9.4 },
@@ -159,7 +172,7 @@ export default {
     woods: [],
     // the city beyond: stone blocks with solar heaters (gaps where the tram runs out west)
     skyline: [
-        [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -285, 44, -122],
+        [-150, -285, -150, 250], [160, -110, 160, 250], [-140, -290, -14, -290], [14, -290, 150, -290], [44, -232, 44, -290],
     ],
     skylineWalls: STONE.concat(["#D2C09C", "#C9B794"]),
     welcome: { street: "Yaffo St", along: -244, d: -13.2, rot: Math.PI, lines: L.SIGNS.welcome },
@@ -176,6 +189,8 @@ export default {
     beds: [
         { id: "hostel", kind: "hostel", price: 25, shabbos: true, door: { x: 130.2, z: -62, ry: -Math.PI / 2 } },
         { id: "ruchie", kind: "couch", price: 0, shabbos: true, door: { x: 60, z: 120.2, ry: Math.PI } },
+        // 🍋 her bunk at Midreshet Tequila (features/sem owns it — ctx.ilhotel.own: free; only while sem's switch is on)
+        { id: "sem", kind: "dorm", owner: "sem", price: 0, shabbos: true, door: { x: 97.6, z: -185, ry: -Math.PI / 2 } },
     ],
     traffic: {},
     routes: {},

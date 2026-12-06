@@ -61,6 +61,7 @@ export async function doorChat(home, io) {
     let odds = A.best[kind] != null ? A.best[kind] : A.odds;
     if (A.liked && (io.opinion === "likes" || io.opinion === "loves")) odds = Math.max(odds, A.liked);
     odds -= 0.15 * sus.n;
+    if (ctx.buzz && ctx.buzz.talk) odds += ctx.buzz.talk();      // (features/buzz: a drink in her — people open up)
     const hit = SF.force.talk ? SF.force.talk === "hit" : Math.random() < odds;
     if (hit) {
         const piece = nextPiece(home, kid);

@@ -360,10 +360,13 @@ async function trial(f, data) {
         if (ctx.TEST) courtLog.push({ factors: court.factors.map(x => `${x.t} ${x.a.toFixed(3)}`), lean: +court.lean.toFixed(4), mistrial: !!court.mistrial,
             strikes: !!court.threeStrikes, plea: opt.label, outcomes: opt.outcomes, rolled: verdict });   // (tests: the jury's inputs + its roll, before FORCE)
         if (FORCE.verdict) { verdict = FORCE.verdict; bribeFlop = false; }
+        // (features/buzz: a 3rd DUI in its window — the judge sends her to the weekly meetings instead of the clink)
+        const order = verdict !== "dismissed" && ctx.buzz && ctx.buzz.courtOrder ? ctx.buzz.courtOrder(court.charges) : "";
+        if (order && verdict === "jail") verdict = "fine";
         if (verdict === "fine") fine = bribeFlop ? Math.max(8, Math.round(bountyFor(court.charges) * 0.3)) : bountyFor(court.charges);
         if (verdict !== "dismissed") bump("convictions", 1);
         else stat("dismissed", 1);
-        vt = bribeFlop ? `Hmph — THAT'S your offer? Just a small fine then. Now scram. 😒 (💰${fine})`
+        vt = order ? `${order}${fine ? ` (💰${fine})` : ""}` : bribeFlop ? `Hmph — THAT'S your offer? Just a small fine then. Now scram. 😒 (💰${fine})`
             : verdict === "dismissed" ? (opt.bribe ? "Case... 'dismissed.' *quietly pockets the envelope* 🤫" : "CASE DISMISSED! Now get outta my court. 🎉")
             : verdict === "jail" ? (strikes >= 2 ? "THREE STRIKES! You're doing HARD time! ⛓️" : "GUILTY! Off to the clink, missy! ⛓️")
             : `GUILTY! That'll be 💰${fine}. See the clerk on your way out. 💸`;

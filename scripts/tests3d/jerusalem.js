@@ -172,7 +172,8 @@ module.exports = {
       t.check("…back up the steps: ✋ works again, the quiet is over", await g(`!${OD}.KS.inside && !ctx.foot.debug.F.hush`));
       // the Map: the shuk, the tram, Ben Yehuda — each with what she gets; nothing for the Kotel (+ features/ilhotel's beds, "ilhotel:…")
       const pins = await g(`(() => { const L = ctx.pins.list().filter(p => p.town === "jerusalem"); return L.map(p => ({ id: p.id, good: ctx.pins.goodOf(p) || "" })); })()`);
-      t.check("📱 Map: the shuk, the light rail, Ben Yehuda — each with a 'what you get' line; no Kotel pin", pins.filter(p => p.id.startsWith("jlm:")).length === 3 && pins.every(p => p.good.length > 10) && !pins.some(p => /kotel|wall/i.test(p.id)), JSON.stringify(pins));
+      // (ci/jlm3 landing 3: + the things to do — the tour, the busker, Zvika's table, the postcard kiosk, the sabich stand)
+      t.check("📱 Map: the shuk, the light rail, Ben Yehuda + the 5 things to do — each with a 'what you get' line; no Kotel pin", pins.filter(p => p.id.startsWith("jlm:")).length === 8 && pins.every(p => p.good.length > 10) && !pins.some(p => /kotel|wall/i.test(p.id)), JSON.stringify(pins));
     });
 
     await step("budget", async () => {

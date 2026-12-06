@@ -205,7 +205,7 @@ function lobbyBuild(rt) {
 
 /** Booked somewhere else in Israel tonight: one bed a night — but the way forward is right here (golden rule 13): cancel
  *  that one (no refund: the night's paid — or it was free) and carry on, or never mind. → true = she cancelled. */
-async function otherBed(rt, P, who, o, line = null, keep = "‹ Never mind") {
+export async function otherBed(rt, P, who, o, line = null, keep = "‹ Never mind") {
     const Q = ST.stayPlace(), cur = ST.stays.current(), name = (Q && Q.name) || "another place", paid = !!(cur && cur.paid > 0);
     const i = await rt.choose(who, line || `You're booked at ${name} tonight, motek. One bed a night — even in Israel.`,
         [`Cancel my bed at ${name} and stay here` + small(paid ? "no refund — that night's paid" : "it was free — nothing to refund"), keep], o);
@@ -668,19 +668,30 @@ function roofTex() {
     for (let i = 0; i < 9; i++) { const x = i * 30 - 10, h = 50 + (i * 37 % 40); g.fillStyle = ST2[i % 4]; g.fillRect(x, 186 - h, 34, h); g.fillStyle = "#ECEFF1"; g.fillRect(x + 6, 186 - h - 10, 16, 10); g.fillStyle = "#455A64"; g.fillRect(x + 4, 186 - h - 4, 22, 3); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** More business with Dodah Ruchie (AGENTS rule 13: her ✋ asks what she came for — one menu): another feature pushes
+ *  { offer(P) → bool, label(P) → option html, act(rt, who, o, P) → promise } onto ctx.ruchieBiz (features/jerusalem/list.js:
+ *  her shuk list — through ctx, so neither feature imports the other). */
 async function ruchie(rt, P) {
     const I = P.info || {}, L = I.lines || {}, who = (I.aunt && I.aunt.name) || "Family", o = { emoji: "💜", person: rt.byId.ruchie };
     faceTo(rt, rt.byId.ruchie);
     const s = ST.stayAt(P);
+    const biz = (ctx.ruchieBiz || []).filter(b => { try { return b.offer(P); } catch (e) { return false; } });
+    const more = async i => (rt.disposed || i < 0 || i >= biz.length ? false : (await biz[i].act(rt, who, o, P), true));
     if (!s) {
         if (ST.stays.current() && !(await otherBed(rt, P, who, o, `You have a bed at ${(ST.stayPlace() || {}).name || "a hotel"}? Fancy! One bed a night, though.`, "Just eat something"))) return eat(rt, P, who, o);
-        const i = await rt.choose(who, L.offer || "Sleep here tonight!", ["Stay the night" + small("free · 😴 Rested · 🍽️ Fed whether you want it or not · your day starts here"), "Just visiting"], o);
+        const i = await rt.choose(who, L.offer || "Sleep here tonight!", ["Stay the night" + small("free · 😴 Rested · 🍽️ Fed whether you want it or not · your day starts here"), ...biz.map(b => b.label(P)), "Just visiting"], o);
+        if (await more(i - 1)) return;
         if (rt.disposed || i !== 0) return eat(rt, P, who, o);
         const r = ST.book(P, "couch", { price: 0 });
         if (!r.ok) return rt.say(who, "Nu — next time!", o);
         return rt.say(who, L.sleep || "The couch is made up.", o);
     }
-    if (!rt.data.morning) return rt.say(who, L.back || "The couch missed you.", o);
+    if (biz.length) {
+        const i = await rt.choose(who, rt.data.morning ? (L.morning || "Good morning!") : (L.back || "The couch missed you."), [...biz.map(b => b.label(P)), rt.data.morning ? "Breakfast" : "Just saying hi"], o);
+        if (await more(i)) return;
+        if (rt.disposed) return;
+    } else if (!rt.data.morning) return rt.say(who, L.back || "The couch missed you.", o);
+    if (!rt.data.morning) return;
     return eat(rt, P, who, o);
 }
 async function eat(rt, P, who, o) {

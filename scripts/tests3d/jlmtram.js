@@ -196,10 +196,16 @@ module.exports = {
       const ci = await g(`(() => { const C = ctx.homes.debug.CR; return { stand: C.peds.filter(p => p.stand).length, near: C.stats.near, nearCap: C.nearCap, nearR: C.nearR }; })()`);
       t.check(`Jerusalem's people standing + sitting about are the crowd's own (${ci.stand} of them; ${ci.near} drawn as full figures near her)`, ci.stand > 80 && ci.near >= 10, JSON.stringify(ci));
       // ✋ SAY HI to someone at a café table on Ben Yehuda → a Jerusalem line
-      const who = await g(`(() => { const C = ctx.homes.debug.CR, P = window.__jpP; const p = C.peds.find(p => p.stand && p.sit && p.out); if (!p) return null; const F = ctx.foot.debug.F, a = p.h; const x = p.x + Math.sin(a) * 1.2, z = p.z + Math.cos(a) * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return { x: p.x, z: p.z }; })()`);
-      await t.frames(20);
-      const lab = await label();
-      t.check(`✋ SAY HI to someone at a café table ("${lab}")`, /SAY HI/.test(lab || ""), String(lab));
+      // (ci/jlm3 landing 3: the six café regulars of features/jerusalem/do.js offer ☕ SIT WITH THEM instead — try the next sitter, then someone standing)
+      let lab = null;
+      for (let i = 0; i < 60; i++) {
+        const who = await g(`(() => { const C = ctx.homes.debug.CR; const p = C.peds.filter(p => p.stand && (p.sit ? ${i} < 30 : ${i} >= 30))[${i} % 30]; if (!p) return null; const F = ctx.foot.debug.F, a = p.h; const x = p.x + Math.sin(a) * 1.2, z = p.z + Math.cos(a) * 1.2; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); return { x: p.x, z: p.z }; })()`);
+        if (!who) continue;
+        await t.frames(20);
+        lab = await label();
+        if (/SAY HI/.test(lab || "")) break;
+      }
+      t.check(`✋ SAY HI to someone sitting or standing about ("${lab}")`, /SAY HI/.test(lab || ""), String(lab));
       await t.L(`import("./js/features/town/towns/jerusalem-lines.js").then(m => { window.__jt = [].concat(...Object.values(m.CROWD_TALK)); const c = __lulu3d.ctx, o = c.foot.say; window.__said = []; if (!c.foot.__sayWrap) { c.foot.__sayWrap = true; c.foot.say = (obj, text, ...a) => { (window.__said || []).push(text); return o(obj, text, ...a); }; } })`);
       await t.key("e"); await t.frames(20);
       const said = await t.L(`(window.__said || []).join(" | ")`);

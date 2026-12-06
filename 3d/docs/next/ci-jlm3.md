@@ -42,3 +42,12 @@ entries, the Kotel heritage site's facts page. What they and the owner's notes s
   arcade + great arch, the low wall, the mechitza, cabinets / tables / shtenders / chairs, lamps, the Wall gold at night),
   its people the crowd's own (quiet, `pray`). Test `jlmlook`. Dropped: flags (ISRAEL.md — no politics); street lamps that
   really light the street at night (only their lanterns glow); the café chairs as seats (landing 3).
+- Landing 3 ON MAIN (run 47699048045; Zvika's table then moved off Ben Yehuda's walking line, z −7.6): things to do (`features/jerusalem/do.js` + `dolines.js` (all words + numbers) + `sheshbesh.js` +
+  `list.js`): Moti's tour (5 stops), Ruchie's shuk list (haggle, purse 60, crush prices ×1.25, eggs crack on 2 jumps),
+  shesh-besh vs Zvika (18 points, 3 checkers; 300 AI games all end, ≤ 56 turns), the busker's clap-along (3 songs), café
+  seats with 6 regulars + a limonana (5), the tastes passport (5), a postcard home (3) → texts at Midwood; gifts for Ima /
+  Bubbe / Heshy. Led by Ruchie's text on arrival, 8 `jlm:` pins, a 📱 row "x of 7", her desk menu (`ctx.ruchieBiz`) and the
+  concierge. The street blade names where she is on foot (`def.squares` + the nearest street). Skyline: the near ring of
+  blocks gets window bands + parapets; the "green blocky stuff" was this city's own low trees (not a leak) — fewer, rounder,
+  darker now. Budget worst (the sabich stand, sideways): 137 calls / 553k tris. Test `jlmdo`. Dropped: the cats, the
+  ramparts walk, a Friday wind-down, a photo for the house (no photo engine to lean on yet).

@@ -40,7 +40,7 @@ export const PL_ = { byId: {} };
 export function placeOf(townId, raw, kind) {
     const id = `${townId}:${raw.id}`;
     if (PL_.byId[id] && PL_.byId[id].data === raw) return PL_.byId[id];
-    const info = PLACES[raw.id] || {}, st = STYLE[raw.style] || STYLE.grand;
+    const info = PLACES[raw.id] || (raw.owner && OWNED[raw.owner] && OWNED[raw.owner].info) || {}, st = STYLE[raw.style] || STYLE.grand;
     const rooms = {};
     for (const r of raw.rooms || []) rooms[r.id] = { price: Math.max(0, r.price | 0), name: r.name || (r.id === "suite" ? info.suiteName || st.suiteName : info.roomName || st.roomName), perks: r.perks || null };
     const P = { id, town: townId, pid: raw.id, kind, data: raw, info, style: raw.style || (kind === "hotel" ? "grand" : kind),
@@ -55,7 +55,7 @@ export function placesOf(def) {
     if (!def) return [];
     const out = [];
     for (const h of [].concat(def.hotel || [])) if (h && h.id && h.door) out.push(placeOf(def.id, h, "hotel"));
-    for (const b of def.beds || []) if (b && b.id && b.door && (b.kind === "hostel" || b.kind === "couch")) out.push(placeOf(def.id, b, b.kind));
+    for (const b of def.beds || []) if (b && b.id && b.door && (b.owner ? ownedOn(b.owner) : b.kind === "hostel" || b.kind === "couch")) out.push(placeOf(def.id, b, b.kind));
     return out;
 }
 export const goodLine = P => (P.info && P.info.good) || GOOD[P.kind] || GOOD.hotel;
@@ -122,6 +122,13 @@ export function feed(P, key = "breakfast") {
 
 // ── in + out of the rooms (abroad's travel card between them: never a frame of somewhere else) ──
 export const ROOM_OF = { hotel: "ilLobby", hostel: "ilHostel", couch: "ilCouch" };
+/** Beds ANOTHER feature owns (a town's `beds` row with `owner`, e.g. features/sem's dorm): owner → { room (its interior id),
+ *  on() (off → the bed isn't there at all), info? (names) }. The owner builds its own front + door + room; this engine books
+ *  it, sleeps it and starts the next run in it like any other bed (ctx.ilhotel.own). */
+export const OWNED = {};
+const ownedOn = o => { try { return !!(OWNED[o] && OWNED[o].on()); } catch (e) { return false; } };
+/** The room a place's door leads into. */
+export const roomOf = P => (P && P.data && P.data.owner ? (OWNED[P.data.owner] || {}).room : ROOM_OF[P.kind]);
 const OUT = { at: null, t: 0 };
 export const outCool = () => OUT;
 /** Back out of the door onto the street, facing out (the room's exit callback). */

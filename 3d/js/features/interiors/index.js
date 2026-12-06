@@ -9,7 +9,8 @@
 //     so the caller resumes its walking state (no exit → back to the title screen).
 // Events: interior:enter {id} · interior:exit {id} · stat {id: "interiorVisits" | "interiorCoins"}
 // Consumes: ctx.law (settle charges at the precinct), ctx.G hearts (rest at the beach cabana),
-//           the shared wallet, hooks.update/damage/hud (the bar's liquid-courage buff while driving).
+//           the shared wallet, ctx.perks (the bar's liquid courage = 💪 Nerve ON FOOT — never at the wheel; with
+//           features/buzz on, that spot is the bar's drink).
 import "./bar.js";
 import "./school.js";
 import "./hospital.js";
