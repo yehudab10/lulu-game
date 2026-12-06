@@ -33,12 +33,14 @@ document.body.appendChild(root);
 const live = [];   // { el, anchor (Object3D | Vector3), y, until, t0, float }
 const _v = new THREE.Vector3();
 
-/** Pin a speech bubble above `anchor` (a person's obj or a Vector3) for `secs`. One per anchor. */
-export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05 } = {}) {
+/** Pin a speech bubble above `anchor` (a person's obj or a Vector3) for `secs`. One per anchor.
+ *  opts.own: it answers a ✋ choice she just made (always shown — use it for that only, never for flavour). */
+export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = false } = {}) {
     if (!anchor || !text) return null;
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float) kill(i);
     const el = document.createElement("div");
-    const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor });
+    // (own: the answer to a choice SHE just made at a ✋ — never rationed, whatever was said a moment ago; it still takes the turn)
+    const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) || own;
     el.className = "fbub " + cls + (ok ? "" : " calm-off");     // (the pop-up budget, hud.js: nearer voices win)
     // 🎬 its *stage directions* are played on the speaker, never written (core/showit.js) — even a rationed line's
     fill(el, stage(text, anchor, { el, mute: !ok }));

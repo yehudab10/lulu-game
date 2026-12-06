@@ -120,6 +120,8 @@ async function solo(t) {
   t.check("presence: ✈️ in the JFK terminal", await g(`(() => { const r = ctx.interiors.terminal; return r.emoji === "✈️" && /JFK terminal/.test(r.name); })()`));
   const crowd = await g(`ctx.airport.terminal.debug.crowd()`);
   t.check("the hall is busy (≥ 45 people on instanced rigs)", crowd && crowd.n >= 45, JSON.stringify(crowd));
+  // (ci/jfk2 — the owner, 2026-12-06: "cut down 10% of people from inside jfk": 6 fewer, off the walkway / the counters / the board)
+  t.check(`…but easier to walk: ~10 % fewer than before (${crowd && crowd.n} ≤ 54)`, crowd && crowd.n <= 54, JSON.stringify(crowd));
   await t.shot("enter");
   // ── check-in ──
   for (const k of ["kugel", "eloy", "shmear"]) {

@@ -751,6 +751,26 @@ friends' requests / asks to join. Home screen: 👯 Friends · 🗺️ Map · �
 📸 Camera. An app with `home: false` is opened from another app (📍 Nearby from Friends, 🎨 Paint & Pray from a Jobs
 row while she's wanted).
 
+**🫳 Put it away — THE ONE GESTURE (`ci/hudaway`, 2026-12-06 — the owner: "the player may not want to do imas list or xyz
+yet it's there on the screen and seems impossible to remove"; hud.js › PUT IT AWAY):** every chip registered with
+`H.objective` below `OBJ.timed` can be put away, and the HUD core does it — never a feature's own ✕. A full chip on the
+objective line wears a small drawn ✕ (`.obj-canaway::after`) and a tap anywhere on it (not on a button inside it) folds it
+into the 📱 (a ghost flies to the phone button, which bumps — no words, no pop-up). The controller / keyboard half:
+📱 › 💬 Messages › **🫳 On my screen** (`features/phone/onscreen.js`) lists every line that can go, each with Put away /
+Show. It never comes back on its own except: (a) `H.objective(el, { …, away: { stamp: () => v } })` saves it away in
+`lulu3dSave › hudaway` for as long as the stamp holds — a NEW stamp (Ima's list: tomorrow's date) shows once for 8 s, then
+goes back away; (b) any other chip is away while it stays on — once it goes quiet (empty / hidden / removed: its cause
+ended) the next one is news. **Never put away:** `prio ≥ OBJ.timed` (a chase, a timer she started) or `away: false` — the
+urgent stays. Opts: `label` (the 📱's name for it). API: `H.putAway(id, stamp?)`, `H.showAgain(id)`, `H.isAway(id, stamp?)`
+(a feature keeps its world marker quiet too — Ima's light column), `H.awayList()`; `H.objectives().away` (tests). A chip
+put away is `.obj-away` (display none) in its own slot; the layout treats it as on-but-unseen. Ima's list also has
+**🙅 Not today** (📱 its view, or a ✋ NOT TODAY, IMA beside her at the door while she hands it out — not on the first-ever
+start): no chip, no light column, no list line from Ima for the rest of the day; only its reward is missed; "I'll do it
+after all" brings it back (`ctx.day.decline / undecline / declined`). Test `hudaway`. **Timed bonus bars are driving bars:**
+roadevents' 2× / nitro / courage / crush chips show only at the wheel (a `driving` state, not on foot); the 2× window ENDS
+when her riders get out with her (`foot:start`), counts down only at the wheel, and a chip is kept by reference — the
+objective line moves it out of its slot, so looking it up there made a second bar (test `passbar`).
+
 **Places on the map + 📍 ping (`features/pins`, `ci/hud`, 2026-11-27 — the owner: "an easier way for players to see
 where each store is … they should be able to ping it"):** a registry, `ctx.pins.add({ id, name, icon, cat: "shops" |
 "town" | "help" | "mine", town + spot (a town build's spot) | local: [lx, lz] | lap: m | "jfk", group?, sub? })` — the
@@ -2772,7 +2792,7 @@ showroom by itself + a software-update joke; 🔑 TEST DRIVE from the screen: se
 and the founder, Reb Zev Volt, who posts too much (toasts while she's there). **⚡ Full Schlep Driving** (`schlep.js`, the
 numbers in `data.js` › `SUB`): 100 coins per 30 REAL days, "renews in N days"; cancel any time (it runs to the end of
 what she paid); at the end it renews once if not cancelled and she has the coins, else it lapses quietly — never a debt
-(`buyExtra`). In a Tushla on the highway, ❚❚ › "⚡ Let the car drive": a `controls` hook (after `core/driving.js` ›
+(`buyExtra`). In a Tushla on the highway, the ⚡ AUTO button (an electric car has no nitro, so the NITRO control — the touch button, RB / R1, Shift — is the self-driving switch there: a press flips it, a finger landing on the button counts even when shorter than a frame; ❚❚ › "⚡ Let the car drive" still works, and ❚❚ › "⚡ Subscribe" sells the subscription from the car): a `controls` hook (after `core/driving.js` ›
 `autoDrive`) holds a lane of OUR side at the mode's speed — 👵 Bubbe 50 mph / 🙂 Normal / 🌶️ Meshuga at the limit
 (`law/data.js` › `SPEED_LIMIT` − 1 mph: a radar never flags it), a gap to the car ahead, overtakes when the next lane is
 clear (`traffic.laneFree`). Steer / brake / nitro / handbrake take over; it hands back with a chime for a chase, a work

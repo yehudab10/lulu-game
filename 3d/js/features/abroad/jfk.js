@@ -14,12 +14,15 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { shared, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { pick } from "../interiors/engine.js";
-import { L, SKED, LINES, CLASSES, ISLAND, BOOTH, LOUNGE, LAW, SWITCH } from "./data.js";
+import { L, SKED, LINES, CLASSES, ISLAND, BOOTH, LOUNGE, LAW, SWITCH, GATEWAY } from "./data.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom } from "./kit.js";
 import { Line } from "./line.js";
 import * as CO from "./courier.js";
+import { dressGate, gateTick, gateFrame } from "./gate.js";
+import { boardVia } from "./bridge.js";
+import { tone } from "../interiors/fx.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const SAY = o => Object.assign({}, o);
@@ -102,6 +105,8 @@ function builder(rt, api) {
     B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x - 0.7, 0.23, Lg.z); B.box(1.2, 0.45, 0.8, "#6D4C41", Lg.x + 0.7, 0.23, Lg.z);
     B.box(0.5, 0.5, 0.5, "#D7CCC8", Lg.x, 0.25, Lg.z);
     B.sign(["KUGEL LOUNGE", "BUSINESS CLASS"], Lg.x, 1.6, Lg.z - 0.55, 1.4, 0.42, { bg: "#3E2723", fg: ["#FFD54F", "#FFFFFF"], font: 70 });
+    // 🛫 a gate you can find (gate.js): the signs at each decision point, TKA's board, the podium, the lantern, the jet-bridge door
+    dressGate(rt, B);
     B.bake();
 
     // ── hotspots ──
@@ -114,10 +119,16 @@ function builder(rt, api) {
         const orig = gh.action, origLabel = gh.label;
         gh.label = () => (S.ticket && TK.status().f && TK.status().dir === "out" ? `🎫 Gate 18 · ${statusLine()}` : (typeof origLabel === "function" ? origLabel(rt) : origLabel));
         gh.action = async r => { if (S.ticket && S.ticket.leg === "out" && await gateDesk(r)) return; return orig(r, gh); };
+        // (her gate's ✋ is the podium's near end, facing the agent — it was wedged between the desk and the seats, the camera
+        //  in her hair; the gate seats' "Sit down" a step away stands aside while she's flying from here)
+        gh.x = GATEWAY.scan.x; gh.z = GATEWAY.scan.z; gh.r = 1.6;
+        const sh = rt.hots.find(h => h.id === "seats0"), en0 = sh && sh.enabled;
+        if (sh) sh.enabled = r2 => (!en0 || en0(r2)) && !(gateReady() && Math.hypot(r2.lulu.obj.position.x - gh.x, r2.lulu.obj.position.z - gh.z) < 2.2);
     }
     // the ticker: lines, boarding calls, a missed flight, standby
-    d.tka = { called: 0, said: 0 };
+    d.tka = { called: 0, said: 0, looked: false };
     rt.every(0.25, 0.25, () => tick(rt, 0.25), { gate: false, mine: true });
+    rt.every(0, 0, r => { const t = r.t, dt = Math.min(0.1, t - (r.data.tkaT == null ? t : r.data.tkaT)); r.data.tkaT = t; gateFrame(r, dt); }, { gate: false, mine: true });
     // 🛬 coming home: she walks out of the arrivals doors; Ima waits by the greeters with a sign
     if (J.homeComing) arriveHome(rt);
 }
@@ -262,11 +273,20 @@ async function gateDesk(rt) {
     const now = TK.groupNow(st.f);
     if (st.standby) { await rt.say(L.gate.who, fill(L.standby, { no: st.f.no }), g); return true; }
     if (now < st.group) { await rt.say(L.gate.who, fill(L.gateNotYet, { group: st.group, now: Math.max(0, now) || "nobody yet" }), g); return true; }
+    // the scan: one beep, the podium's light goes green, and she's through
+    const G = rt.data.gateway, agent = rt.data.A && rt.data.A.gate;
+    if (agent) { agent.talkT = 99; agent.faceTo = rt.lulu.obj.position; }
+    try { tone(1320, 0.12, "sine", 0.09, 1320); } catch (e) { /* no audio */ }
+    if (G) G.scan = 1.2;
+    rt.burst(new THREE.Vector3(GATEWAY.podium.x, 1.25, GATEWAY.podium.z + 0.3), ["#69F0AE", "#FFFFFF"], 8, 1.0, 0.05);
     await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), g);
+    if (agent) { agent.talkT = 0; agent.faceTo = null; }
     if (!rt.disposed) board(rt);
     return true;
 }
-/** Through the jet bridge → the cabin (the hall closes behind the travel card). */
+/** Is she stamped, flying out of this gate (the podium's ✋ is hers)? */
+function gateReady() { const st = TK.status(); return !!S.ticket && st.dir === "out" && (st.phase === "passport" || st.phase === "missed"); }
+/** Through the podium, down the rope lane, through the door → the jet bridge (bridge.js) → the cabin. */
 export function board(rt) {
     const st = TK.status();
     TK.advance("boarded");
@@ -274,9 +294,8 @@ export function board(rt) {
     emit("abroad:board", { k: st.f.k, dir: st.dir });
     // her car stays where it is (cars keep their own rules — JFK's lot is the safe spot)
     try { leaveCar(); } catch (e) { console.warn("[abroad] car", e); }
-    rt.opts.exit = () => transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${st.f.no} · ${st.f.from} → ${st.f.to.split(" ")[0]}`, "Boarding…");
-    rt.opts.from = "abroad";
-    rt.leave();
+    return boardVia(rt, { f: st.f, seat: st.seat, walk: GATEWAY.walk, door: `Gate 18 · ${st.f.no}`,
+        line: `${st.f.no} · ${st.f.from} → ${st.f.to.replace(/ *\(.*\)$/, "")}`, sub: "Boarding…", next: () => enterRoom("tkaCabin", { exit: () => { } }) });
 }
 /** The car she was using is left where it stands (features/cars' own record + rules: towed if it's somewhere silly). */
 export function leaveCar() {
@@ -303,11 +322,23 @@ function tick(rt, dt) {
     const st = TK.status();
     if (!S.ticket || st.dir !== "out" || !st.f) return;
     const d = rt.data, gate = d.A && d.A.gate;
-    // boarding calls over the gate (a bubble on the agent — the hall's PA style, no toasts)
+    gateTick(rt, J);
+    // boarding calls over the gate (a bubble on the agent — the hall's PA style, no toasts): once when boarding opens, once
+    // for HER group — not a nag (ci/jfk2)
     const g = TK.groupNow(st.f);
     if (g > d.tka.called && g <= SKED.groups && st.left > SKED.gateClose && gate) {
         d.tka.called = g;
-        rt.bubble(fill(L.gateCall, { no: st.f.no, g }), gate.anchor, 2.6);
+        if (g === 1 || g === st.group) rt.bubble(fill(L.gateCall, { no: st.f.no, g }) + (g === st.group && st.phase === "passport" ? " That's you!" : ""), gate.anchor, 2.6);
+    }
+    // …and when it's her group, one calm look toward the gate (once; never while she sits at the window or talks)
+    const P = GATEWAY.podium, far = Math.hypot(rt.lulu.obj.position.x - P.x, rt.lulu.obj.position.z - P.z) > 6;
+    if (!d.tka.looked && st.phase === "passport" && !st.standby && g >= st.group && g <= SKED.groups && st.left > SKED.gateClose && d.side === "air") {
+        if (!far) d.tka.looked = true;          // (she's already there: no look)
+        else if (!ctx.dialogOpen && !rt.busy && !rt.focusAt && !d.sit) {
+            d.tka.looked = true;
+            rt.focusAt = new THREE.Vector3(P.x, 1.2, P.z);
+            rt.wait(1.6).then(() => { if (!rt.disposed && rt.focusAt && rt.focusAt.x === P.x) rt.focusAt = null; });
+        }
     }
     // standby: at the gate's close, she's airside (waited it out) → a seat
     if (st.standby && st.phase === "passport" && st.left <= SKED.gateClose + 2 && st.left > SKED.gateClose - 8 && d.side === "air") {

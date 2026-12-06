@@ -146,6 +146,12 @@ export const L = {
     gateNotYet: "Group {group}. We're boarding group {now}. You'll know. Everyone will know.",
     gateBoard: "Group {group}, welcome aboard! Seat {seat}. Mind the man with the cholent pot.",
     gateClosed: "The doors are closed for {no}. I'm sorry — TKA at the counter can rebook you.",
+    // 🛫 the jet bridge (bridge.js): one line from the attendant at the plane's door; the B button in the tube
+    fa: { who: "Flight attendant", emoji: "🛫", color: "#1A237E" },
+    bridgeHi: "Welcome aboard! {seat}? On your left, sweetie. Hold the kugel upright.",
+    bridgeBye: "Bye-bye! Thanks for flying TKA. Mind the step — and the kugel.",
+    bridgeBack: "The plane's THAT way. The gate agent already said goodbye. Emotionally, she's moved on.",
+    bridgeUp: "The terminal's at the top. Everyone walks. Nobody knows why it's uphill both ways.",
     lounge: { who: "The Kugel Lounge", emoji: "🛋️", color: "#6D4C41" },
     loungeIn: ["Business class: the Kugel Lounge. Free rugelach, free seltzer, free judgement from the man in the good chair.", "The lounge smells like warm rugelach and someone's expensive cologne."],
     loungeNo: "Business passengers only. You can look at the rugelach through the glass. Sadly.",
@@ -200,6 +206,23 @@ export const SIGNS = {
 export const ISLAND = { x: -18.6, z: 1.55, w: 3.0, line: { x0: -16.6, dx: 0.78, z: 2.55 } };
 /** Outbound passport control (airside, beside gate 18, in front of the window). */
 export const BOOTH = { x: 23.4, z: -4.4, line: { x0: 22.4, dx: -0.8, z: -3.05 } };
+/** 🛫 Gate 18 as a real gate (ci/jfk2; the hall's room coords, landside x < 12 < airside): the jet-bridge DOOR in the end wall
+ *  by the podium, the rope lane from the podium to it, a hanging sign at each decision point (landside → security, airside →
+ *  passport control + the gate), the TKA departures board, the "18" lantern over the podium (seen over the crowd). */
+export const GATEWAY = {
+    podium: { x: 26.4, z: -3.2 },                 // (the hall's gate desk: airport's model)
+    door: { x: 27.9, z: -5.4, w: 1.4, h: 2.5 },
+    lane: { x0: 25.35, x1: 27.4, z0: -4.75, z1: -6.05 },
+    scan: { x: 25.0, z: -3.55 },                  // her ✋ at the podium: its near end, facing the agent (not wedged against the seats)
+    walk: [[24.95, -5.4], [27.25, -5.4]],          // the podium → into the lane → the door
+    signs: [{ x: -3.0, z: 0.8, to: "security" }, { x: 15.6, z: -3.3, to: "gate" }],
+    board: { x: 17.7, z: -5.15, ry: -1.25 },     // on a stand between the deli + the water bar, turned to the security exit
+    lantern: { x: 26.4, y: 4.25, z: -3.2 },
+    hang: 3.55,                                   // the hanging signs' middle (m): over every head, under the camera's top edge
+};
+/** 🛫 The jet bridge (bridge.js): a tube along −z — flat for `flat` m, then down `slope` per m for `len` m, the accordion,
+ *  the plane's door. A few passengers ahead shuffle on (walk, pause, walk): never more than ~20 s. */
+export const BRIDGE = { flat: 2.6, len: 13.4, slope: 0.045, acc: 1.9, half: 0.82, high: 2.3, ahead: 3, pace: 1.0, every: [2.4, 3.6], pause: 0.8 };
 /** The Kugel Lounge's door (business): airside, by the exit lane. */
 export const LOUNGE = { x: 15.4, z: 5.6 };
 /** 📦 THE ONLY LUGGAGE: a courier favour ("can you take something to my cousin?"). Asked by text right after she buys a

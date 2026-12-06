@@ -31,6 +31,7 @@ import "./look.js";                // (after style.js: the game-UI layer on top 
 import { APPS, PH, PHONE_STATES, addApp, openPhone, closePhone, canOpen, openApp, refresh, buildCorner, refreshCorner, visibleApps, partyOn } from "./ui.js";
 import { INBOX, post, unread, threads, markRead, clearInbox, onInbox, view, familyLines, addPin, pins, needs, shown } from "./inbox.js";
 import "./apps.js";
+import "./onscreen.js";          // 🫳 "On my screen": put a HUD line away / bring it back (ci/hudaway)
 import { ONEGAME } from "../onegame/switches.js";
 
 const S = store("phone", { hinted: false });

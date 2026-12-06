@@ -4,6 +4,7 @@ import { sfxMove, sfxSelect, coinChimeAgo } from "./audio.js";
 import { ui } from "./core/uisfx.js";
 import { parse as parseLine } from "./core/showit.js";
 import { icon, iconUrl, watchIcons } from "./core/icons.js";
+import { store, saveSoon } from "./core/save.js";
 
 const $ = id => document.getElementById(id);
 const el = {};
@@ -649,17 +650,112 @@ export function objective(e, opts = {}) {
     o.short = opts.badge !== undefined ? opts.badge : null;
     o.home = opts.home ? hudSlot(opts.home) : e.parentElement && e.parentElement !== OB.main ? e.parentElement : o.home || hudSlot("center");
     e.dataset.obj = opts.id || String(e.className || "chip").split(" ")[0];
+    // 🫳 PUT IT AWAY (ci/hudaway): anything below a timed job can be put away — a chase / a timer she started is never hidden
+    o.away = opts.away === false ? false : opts.away && typeof opts.away === "object" ? opts.away : opts.away === true || o.prio < OBJ.timed;
+    o.label = opts.label || o.label || "";
+    e.classList.toggle("obj-canaway", !!o.away);
+    if (o.away && !e.dataset.awayBound) {
+        e.dataset.awayBound = 1;
+        e.addEventListener("pointerdown", ev => {
+            if (e.parentElement !== OB.main || (ev.target.closest && ev.target.closest("button, a, input, .nav"))) return;
+            ev.preventDefault(); ev.stopPropagation(); putAwayObj(o, true);
+        });
+    }
     OB.dirty = true;
     // (a chip that turns on / changes between two layout passes is placed at once — never a moment full-size in its slot)
     if (!OB.mo && typeof MutationObserver === "function") OB.mo = new MutationObserver(() => { if (!OB.q) { OB.q = true; queueMicrotask(() => { OB.q = false; if (!el.hud.classList.contains("hidden")) layoutObjectives(); }); } });
     if (OB.mo) OB.mo.observe(e, { childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
     return e;
 }
-/** What the line shows now: { main: [ids], badges: [ids], phone } (tests, calm). */
+// ── 🫳 PUT IT AWAY (ci/hudaway — the owner 2026-12-06: "the player may not want to do imas list or xyz yet it's there on the
+// screen and seems impossible to remove"). THE ONE GESTURE for every persistent line on the objective line:
+//   • a tap / click on the chip (it wears a small drawn tuck mark) folds it into the 📱 — gone from the screen;
+//   • a controller / keyboard: 📱 › Messages › "On my screen" lists every line that can go, each a Put away / Show button;
+//   • it comes back from that same 📱 row (Ima's list: its own row too). Nothing re-shows it on its own, except:
+//       – a chip registered with { away: { stamp } } is SAVED away (lulu3dSave › hudaway) for as long as its stamp holds
+//         (Ima's list: today's date) — a NEW stamp (tomorrow's list) shows once for PEEK seconds, then goes back away;
+//       – any other chip is away for as long as it stays on: when its cause ends (the chip goes quiet) the next one is news.
+//   • never: a chase / a timed job (prio ≥ OBJ.timed) or a chip registered { away: false } — the urgent stays.
+const PEEK = 8;
+const AWS = () => store("hudaway", { away: {} });
+function stampOf(o) { try { const s = o.away && typeof o.away === "object" && o.away.stamp; return typeof s === "function" ? s() : s != null ? s : null; } catch (e) { return null; } }
+const saved = o => !!(o.away && typeof o.away === "object");
+/** Is this chip put away right now? (saved ones: by id + stamp, with the new stamp's one short peek) */
+function isAwayObj(o) {
+    if (!o.away) return false;
+    if (!saved(o)) return !!o.tucked;
+    const rec = AWS().away[o.el.dataset.obj];
+    if (!rec) return false;
+    const st = stampOf(o);
+    if (rec.s === st) return true;
+    // (a new list: shown once, briefly — then back where she left it)
+    if (!o.peekT) o.peekT = NT.now + PEEK;
+    if (NT.now < o.peekT) return false;
+    rec.s = st; o.peekT = 0; saveSoon();
+    return true;
+}
+function putAwayObj(o, fly) {
+    if (!o || !o.away) return false;
+    if (fly && o.el.isConnected) foldToPhone(o.el);
+    if (saved(o)) { AWS().away[o.el.dataset.obj] = { s: stampOf(o), t: Date.now() }; saveSoon(); }
+    o.tucked = true; o.peekT = 0;
+    try { ui("close"); } catch (e) { /* no sound */ }
+    OB.dirty = true; layoutObjectives();
+    return true;
+}
+/** The chip folds up into the 📱 button (show where it went: no words, no pop-up). */
+function foldToPhone(e) {
+    const ph = document.getElementById("phoneBtn"), r = e.getBoundingClientRect();
+    if (!r.width || typeof e.cloneNode !== "function") return;
+    const g = e.cloneNode(true);
+    g.removeAttribute("data-obj"); g.classList.add("obj-ghost"); g.classList.remove("obj-canaway");
+    Object.assign(g.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", margin: "0", zIndex: 40, pointerEvents: "none", transformOrigin: "50% 50%" });
+    el.hud.appendChild(g);
+    const p = ph && shownEl(ph) ? ph.getBoundingClientRect() : { left: innerWidth - 40, top: 12, width: 24, height: 24 };
+    const dx = p.left + p.width / 2 - (r.left + r.width / 2), dy = p.top + p.height / 2 - (r.top + r.height / 2);
+    requestAnimationFrame(() => { g.style.transition = "transform .42s cubic-bezier(.5,0,.75,.4), opacity .42s ease-in"; g.style.transform = `translate(${dx}px, ${dy}px) scale(.12)`; g.style.opacity = "0.2"; });
+    setTimeout(() => { g.remove(); if (ph) { ph.classList.remove("obj-got"); void ph.offsetWidth; ph.classList.add("obj-got"); setTimeout(() => ph.classList.remove("obj-got"), 700); } }, 440);
+}
+const findObj = id => OB.list.find(o => o.el.isConnected && o.el.dataset.obj === id);
+/** Put a line away by its id (📱, tests) — or a saved one that isn't on screen right now (its stamp: `stamp`). */
+export function putAway(id, stamp) {
+    const o = findObj(id);
+    if (o) return putAwayObj(o, false);
+    if (stamp !== undefined) { AWS().away[id] = { s: stamp, t: Date.now() }; saveSoon(); return true; }
+    return false;
+}
+/** Bring a put-away line back (📱 "Show", Ima's list's row). */
+export function showAgain(id) {
+    let any = false;
+    if (AWS().away[id]) { delete AWS().away[id]; saveSoon(); any = true; }
+    for (const o of OB.list) if (o.el.dataset.obj === id && (o.tucked || o.peekT)) { o.tucked = false; o.peekT = 0; any = true; }
+    OB.dirty = true; if (!el.hud.classList.contains("hidden")) layoutObjectives();
+    return any;
+}
+/** Is the line with this id put away? (a feature may keep its world marker quiet too — Ima's list's light column) */
+export function isAway(id, stamp) {
+    const o = findObj(id);
+    if (o) return isAwayObj(o);
+    const rec = AWS().away[id];
+    return !!rec && (stamp === undefined || rec.s === stamp);
+}
+/** Every line that can be put away and is on now or put away now: [{ id, label, away }] — the 📱's "On my screen" row. */
+export function awayList() {
+    const out = [];
+    for (const o of OB.list) {
+        if (!o.away || !o.el.isConnected || out.some(x => x.id === o.el.dataset.obj)) continue;
+        const away = isAwayObj(o);
+        if (!away && !objActive(o.el)) continue;
+        const txt = (o.el.textContent || "").replace(/\s+/g, " ").trim();
+        out.push({ id: o.el.dataset.obj, label: o.label || txt.slice(0, 40), icon: o.icon || ((txt.match(EMOJI) || [""])[0]), away });
+    }
+    return out;
+}
+/** What the line shows now: { main: [ids], badges: [ids], away: [ids], phone } (tests, calm). */
 export function objectives() {
     const ids = l => l.map(o => o.el.dataset.obj);
-    const act = OB.list.filter(o => o.el.isConnected && !o.el.classList.contains("obj-folded") && objActive(o.el));
-    return { main: ids(act), badges: ids(OB.list.filter(o => o.el.isConnected && o.el.classList.contains("obj-folded"))), phone: OB.phone, full: OB.full };
+    const act = OB.list.filter(o => o.el.isConnected && !o.el.classList.contains("obj-folded") && !o.el.classList.contains("obj-away") && objActive(o.el));
+    return { main: ids(act), badges: ids(OB.list.filter(o => o.el.isConnected && o.el.classList.contains("obj-folded"))), away: ids(OB.list.filter(o => o.el.isConnected && o.el.classList.contains("obj-away"))), phone: OB.phone, full: OB.full };
 }
 function objLine() {
     if (OB.line) return OB.line;
@@ -673,7 +769,7 @@ function objLine() {
 }
 function objActive(e) {
     if (!e.isConnected || e.classList.contains("hidden")) return false;
-    for (let n = e; n && n !== el.hud; n = n.parentElement) if (getComputedStyle(n).display === "none") return false;
+    for (let n = e; n && n !== el.hud; n = n.parentElement) if (!(n === e && e.classList.contains("obj-away")) && getComputedStyle(n).display === "none") return false;
     return !!e.textContent.trim();
 }
 const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u;
@@ -714,7 +810,16 @@ function layoutObjectives() {
     for (const o of OB.list) o.el.classList.remove("obj-folded");
     // (a chip that went quiet goes home first, so its own "hidden" rules are the ones that count)
     for (const o of OB.list) if (o.el.parentElement === OB.main && !objActive(o.el) && o.home && o.home.isConnected) o.home.appendChild(o.el);
-    const act = OB.list.filter(o => objActive(o.el)).sort((a, b) => b.prio - a.prio || a.seq - b.seq);
+    // 🫳 put away: off the line, out of sight in its own slot; a chip away "while it's on" is forgotten once it goes quiet
+    for (const o of OB.list) {
+        const on = objActive(o.el);
+        if (o.tucked && !saved(o) && !on) o.tucked = false;
+        const away = on && isAwayObj(o);
+        o.el.classList.toggle("obj-away", away);
+        o.el.classList.toggle("obj-peek", !!(on && !away && o.peekT));
+        if (away && o.el.parentElement === OB.main && o.home && o.home.isConnected) o.home.appendChild(o.el);
+    }
+    const act = OB.list.filter(o => objActive(o.el) && !o.el.classList.contains("obj-away")).sort((a, b) => b.prio - a.prio || a.seq - b.seq);
     if (OB.pin && (!act.includes(OB.pin) || NT.now > OB.pinT)) OB.pin = null;
     if (OB.pin) { act.splice(act.indexOf(OB.pin), 1); act.unshift(OB.pin); }
     const tripWins = OB.tripWins = phone && !OB.pin && act.length > 0 && act[0].prio <= OB.tripP;

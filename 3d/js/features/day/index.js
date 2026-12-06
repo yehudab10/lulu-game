@@ -34,7 +34,7 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import "./together.js";            // 👯 Ima's list with friends (a 👯 › Missions invitation)
 
-const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0 });
+const DAY = store("day", { day: -1, list: [], prog: {}, paid: [], home: false, days: 0, best: 0, no: -1 });      // no: the day she said "not today"
 export const PAY = { item: 25, home: 60, good: 100 };          // (ci/earn: was 15 / 40; `good` is new)
 // 🌟 A GOOD DAY (ci/earn): home for dinner on a day with no wreck, no arrest, no ticket, no ER and no speed-camera
 // flash → Ima adds PAY.good, once a real day (the same `paid` ledger as the rest of the list).
@@ -88,6 +88,8 @@ function ensureToday() {
     DAY.day = d; DAY.list = listFor(d); DAY.prog = {}; DAY.paid = []; DAY.home = false; DAY.bad = null;
     saveSoon();
 }
+/** 🙅 She said "not today" to today's list (ci/hudaway): no chip, no light column, no list lines — just no list reward. */
+const declined = () => DAY.no === DAY.day && DAY.day !== -1;
 const isDone = id => (DAY.prog[id] || 0) >= ((byId(id) || {}).n || 1);
 const complete = () => DAY.list.length > 0 && DAY.list.every(isDone);
 
@@ -95,6 +97,7 @@ const complete = () => DAY.list.length > 0 && DAY.list.every(isDone);
 function imaLine() {
     ensureToday();
     if (DAY.home) return pick(["Back again? Dinner's in the fridge. Drive SAFE!", "You did everything already — go have FUN. Carefully!"]);
+    if (declined()) return pick(["Have a good day, mamele! Drive SAFE! 💕", "Go, have fun — carefully! 💕"]);      // (no list, no nagging: she said not today)
     const todo = DAY.list.filter(id => !isDone(id)).map(byId);
     if (!todo.length) return "Everything's done? Then come HOME for dinner! 🍲";
     const parts = todo.map(it => it.ima);
@@ -110,7 +113,7 @@ on("world:homeStart", ({ mode, friday }) => {
     // (a real Friday afternoon: Ima asks for the Erev Shabbos Rush instead — the list waits until she walks off / made it)
     if (mode !== "cruise" || !allowed() || friday) { S.active = false; return; }
     ensureToday();
-    S.active = !DAY.home;
+    S.active = !DAY.home && !declined();
     if (S.active) emit("day:start", { list: DAY.list.slice() });
 });
 on("run:start", () => { S.active = false; clearChip(); hideBeacon(); });
@@ -118,7 +121,7 @@ on("run:start", () => { S.active = false; clearChip(); hideBeacon(); });
 on("world:depart", ({ mode, left }) => {
     if (S.active || mode !== "cruise" || !left || !allowed() || !(ctx.shabbos && ctx.shabbos.atDoor && ctx.shabbos.atDoor())) return;
     ensureToday();
-    S.active = !DAY.home;
+    S.active = !DAY.home && !declined();
     if (S.active) emit("day:start", { list: DAY.list.slice() });
 });
 on("state", ({ to }) => { if (to === "title") { S.active = false; clearChip(); hideBeacon(); } });
@@ -246,7 +249,8 @@ function chipTick() {
     const sl = t ? shortLabel(t) : "";
     const txt = `📝 <span class="ic-vh">Ima's list </span><span class="ok">${n}/${DAY.list.length}</span><small>${sl}${dist}${t && sl !== t.label ? `<span class="ic-vh"> — ${t.label}</span>` : ""}</small>`;
     if (!S.chip) { S.chip = document.createElement("div"); S.chip.className = "day-chip"; H.hudSlot("left").appendChild(S.chip); S.chipText = "";
-        H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok" }); }
+        // (🫳 a tap puts it away until she asks for it in 📱 — saved for today; tomorrow's list shows once, briefly, then stays away)
+        H.objective(S.chip, { prio: H.OBJ.list, id: "day", icon: "📝", badge: ".ok", label: "Ima's list", away: { stamp: () => DAY.day } }); }
     if (txt !== S.chipText) { S.chipText = txt; S.chip.innerHTML = txt; }
 }
 function beacon() {
@@ -268,7 +272,7 @@ function hideBeacon() { if (S.beacon) S.beacon.visible = false; }
 function beaconTick(dt) {
     const t = viaWayOut(target());
     const b = beacon();
-    const on = !!(t && t.x != null && Math.hypot(t.x - ctx.car.pos.x, t.z - ctx.car.pos.z) < 450 && (t.kind !== "home" || ctx.state !== "footRun" || Math.hypot(t.x - ctx.car.pos.x, t.z - ctx.car.pos.z) > 4));
+    const on = !!(t && t.x != null && !(H.isAway && H.isAway("day", DAY.day)) && Math.hypot(t.x - ctx.car.pos.x, t.z - ctx.car.pos.z) < 450 && (t.kind !== "home" || ctx.state !== "footRun" || Math.hypot(t.x - ctx.car.pos.x, t.z - ctx.car.pos.z) > 4));
     b.visible = on;
     if (!on) return;
     b.position.set(t.x, 0, t.z);
@@ -328,6 +332,40 @@ hook("hud", dt => {
     homeTick(dt);
 });
 
+// ── 🙅 "not today" (ci/hudaway): from 📱 Ima's list, or to Ima herself at the door (a ✋ beside her while she hands it out) ──
+function decline(opts = {}) {
+    ensureToday();
+    if (DAY.home || declined() || S.group) return false;      // (a list shared with friends: theirs too — no)
+    DAY.no = DAY.day; saveSoon();
+    S.active = false; clearChip(); hideBeacon();
+    emit("day:decline", { day: DAY.day });
+    const ima = ctx.places && ctx.places.home && ctx.places.home.people && ctx.places.home.people.ima;
+    const line = pick(["Not today? OK, mamele — another day. Drive safe! 💕", "Fine, fine — go have a nice day. I'll ask Dina. 💕", "OK! Just be home in one piece. 💕"]);
+    if (opts.door && ima && ima.obj && ima.obj.visible && ctx.foot && ctx.foot.say) ctx.foot.say(ima.obj, line, 2.8, { cls: "pink", own: true });      // (her answer to the ✋: always said)
+    return true;
+}
+function undecline() {
+    ensureToday();
+    if (!declined()) return false;
+    DAY.no = -1; saveSoon();
+    if (H.showAgain) H.showAgain("day");
+    const def = ctx.states[ctx.state];
+    if (allowed() && def && def.hud) { S.active = !DAY.home; S.chipText = ""; if (S.active) emit("day:start", { list: DAY.list.slice() }); }
+    return true;
+}
+// (the ✋ beside Ima: only while she's handing out today's list at the door — not on the first-ever start, nothing ticked yet)
+on("boot", () => {
+    if (!ctx.foot || !ctx.foot.addSpot) return;
+    const ima = () => {
+        const P = ctx.places && ctx.places.home, p = P && P.people && P.people.ima;
+        if (!p || !p.obj || !p.obj.visible || !S.active || S.group || declined() || DAY.list.some(isDone) || ctx.state !== "footRun") return null;
+        const d = P.depart && P.depart();
+        if (!d || !d.live || d.first) return null;
+        return { x: p.obj.position.x, z: p.obj.position.z };
+    };
+    ctx.foot.addSpot({ pos: ima, r: 1.9, label: "🙅 NOT TODAY, IMA", short: "NOT TODAY", act: () => decline({ door: true }) });
+});
+
 // ── the service ──────────────────────────────────────────────────────────
 ctx.day = {
     get active() { return S.active; },
@@ -337,6 +375,11 @@ ctx.day = {
     get complete() { return complete(); },
     get home() { return DAY.home; },
     imaLine: () => allowed() ? imaLine() : null,
+    /** 🙅 Not today (📱 / the ✋ at Ima): no list today — no chip, no beacon, no list lines; only its reward is missed. */
+    decline: opts => decline(opts),
+    /** Changed her mind (📱): today's list is back. */
+    undecline: () => undecline(),
+    get declined() { ensureToday(); return declined(); },
     PAY, ITEMS,
     /** Another feature adds a list item (group "errand" | "job" | "silly"; kind "event" = done when `ev` fires —
      *  features/shops: "say hi to Uncle Refael", "pick up pepper spray at the makolet"). Same rules: once a day. */

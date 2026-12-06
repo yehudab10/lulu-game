@@ -28,6 +28,7 @@ import * as TK from "./tickets.js";
 import "./passport.js";
 import { JFK, J, statusLine, tripOn } from "./jfk.js";
 import { CB } from "./cabin.js";
+import { BR, boardVia, walk as bridgeWalk } from "./bridge.js";
 import { BG } from "./bengurion.js";
 import { transit, enterRoom, cardHide, cardShow, arrive } from "./kit.js";
 import { PHOTOS } from "./passport.js";
@@ -233,6 +234,13 @@ ctx.abroad = {
     passport: () => TK.passport(),
     onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
     landed, startAbroad, deport,
+    /** 🛫 THE ONE WAY ONTO A PLANE (bridge.js; JFK's gate 18, Ben Gurion's C4 — business / the private jet reuse it): from a gate
+     *  room `rt`, she walks `o.walk` ([[x, z]…]: the podium → the door), then down the jet bridge; at the plane's door `o.next()`
+     *  runs behind the travel card (e.g. () => enterRoom("tkaCabin")). o: { f (the flight), seat, walk, next, line, sub, door }.
+     *  The caller has already scanned her (TK.advance("boarded")). → a promise */
+    boardVia: (rt, o) => boardVia(rt, o),
+    /** …and straight into the tube from behind the card: { way: "on" | "off" (landing: out of the plane, up to the terminal), f, seat, next, line, sub } */
+    bridge: o => bridgeWalk(o),
     /** Where she is abroad: "benGurion" | a destination id | "" (America). */
     get at() { return region.abroad ? S.at || "benGurion" : ""; },
     /** The kerb's places (stage 2+): { id, name, emoji, line, go() (from the kerb: start her there), start() (a run that
@@ -251,7 +259,7 @@ ctx.abroad = {
     cardShow, cardHide, arrive,
     debug: {
         IC,
-        S, TK, LOG, J, CB, BG, JFK, SWITCH, MED, pinRow: PIN_ROW,
+        S, TK, LOG, J, CB, BG, BR, JFK, SWITCH, MED, pinRow: PIN_ROW,
         on(v = true) { SWITCH.on = !!v; },
         /** A ready passport now (tests). */
         passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },
