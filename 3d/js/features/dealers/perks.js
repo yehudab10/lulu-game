@@ -40,6 +40,7 @@ function line(text) {
 // the nitro tank (every frame: cheap; the car can change under her at any time) — and NO nitro at all in an electric car
 // (the owner: "nitro shouldn't work for the electric cars" — their punch is the acceleration): core/driving.js reads
 // G.evCar, and the nitro bar + the touch button hide while she's in one
+// (in a Tushla the button comes back as ⚡ AUTO — schlep.js › the AUTO button; its rules come after this one)
 css("dealers-ev", `body.ev-car #hud .boost, body.ev-car #hud .boost-label, body.ev-car #tBoost { display: none !important; }`);
 hook("hud", () => {
     const G = ctx.G, car = ctx.car;

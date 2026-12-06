@@ -17,7 +17,7 @@ import * as H from "../../hud.js";
 import { SPAWN_CONFIG, OWN_SPAWNS, MIN_TIME, RATES, PAY } from "./config.js";
 import { EVENTS, R, live, tally, canSpawn } from "./state.js";
 import { ID, loadAll, need, rnd, clamp, governTraffic, updateBubbles, resetCommon, blockers, funnels } from "./common.js";
-import { seat, seatRider, unseatRider, ridersBonus, resetPassengers, honkHitch, honkScarePeds } from "./passengers.js";
+import { seat, atWheel, seatRider, unseatRider, ridersBonus, resetPassengers, honkHitch, honkScarePeds } from "./passengers.js";
 import "./toll.js";
 import "./train.js";
 import "./treats.js";
@@ -203,11 +203,15 @@ on("crash", e => {
 // ── HUD badges (passenger 2× window, nitro, courage, crush-mode diesel) ─────
 css(ID + "-hud", `#re-badges { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }`);
 let badges = null;
-const shown = {};
+const shown = {}, els = {};
+// (ci/hudaway — the owner 2026-12-06: "that bar can overlap twice and it could also remain even after entering a building".
+//  A chip is kept by its own reference, never looked up in #re-badges: the objective line MOVES a registered chip out of its
+//  slot (hud.js › layoutObjectives), so the old `badges.querySelector` came back empty, made a SECOND 2× bar each time the
+//  first was on the line, and never removed the first — frozen at "30s", on foot, inside, after the time ran out.)
 function badge(id, html, frac, low) {
-    let el = badges.querySelector(`[data-b="${id}"]`);
-    if (html == null) { if (el) el.remove(); shown[id] = null; return; }
-    if (!el) { el = document.createElement("div"); el.className = "re-badge"; el.dataset.b = id; el.innerHTML = `<span></span><div class="bar"><i></i></div>`; badges.appendChild(el);
+    let el = els[id];
+    if (html == null) { if (el) el.remove(); els[id] = null; shown[id] = null; return; }
+    if (!el || !el.isConnected) { el = els[id] = document.createElement("div"); el.className = "re-badge"; el.dataset.b = id; el.innerHTML = `<span></span><div class="bar"><i></i></div>`; badges.appendChild(el); shown[id] = null;
         H.objective(el, { prio: H.OBJ.bonus, id: "re-" + id, badge: e => { const m = e.textContent.match(/(\d+)s\s*$/); return m ? m[1] + "s" : ""; } }); }
     if (shown[id] !== html) { el.firstChild.innerHTML = html; shown[id] = html; }
     el.querySelector("i").style.width = (clamp(frac, 0, 1) * 100).toFixed(0) + "%";
@@ -216,12 +220,13 @@ function badge(id, html, frac, low) {
 hook("hud", dt => {
     updateBubbles(dt);
     if (!badges) { badges = document.createElement("div"); badges.id = "re-badges"; H.hudSlot("left").appendChild(badges); }
-    badge("pass", seat.t > 0 ? `👥 2× COINS · ${Math.ceil(seat.t)}s` : null, seat.t / PAY.passengerSecs);
-    badge("nitro", buffs.nitro > 0 ? "🔥 NITRO TURBO" : null, buffs.nitro / PAY.nitroMax);
-    badge("courage", buffs.courage > 0 ? "🍺 COURAGE ×2" : null, buffs.courage / PAY.courageSecs);
-    badge("dozer", D.active ? `🚜 CRUSH MODE${D.t / D.max < 0.25 ? " — ⛽ LOW!" : ""}` : null, D.t / D.max, D.t / D.max < 0.25);
+    const w = atWheel();      // (every one of these is a DRIVING bonus: on screen only while she's at the wheel)
+    badge("pass", w && seat.t > 0 ? `👥 2× COINS · ${Math.ceil(seat.t)}s` : null, seat.t / PAY.passengerSecs);
+    badge("nitro", w && buffs.nitro > 0 ? "🔥 NITRO TURBO" : null, buffs.nitro / PAY.nitroMax);
+    badge("courage", w && buffs.courage > 0 ? "🍺 COURAGE ×2" : null, buffs.courage / PAY.courageSecs);
+    badge("dozer", w && D.active ? `🚜 CRUSH MODE${D.t / D.max < 0.25 ? " — ⛽ LOW!" : ""}` : null, D.t / D.max, D.t / D.max < 0.25);
 });
-on("state", ({ to }) => { if (badges && !(ctx.states[to] && ctx.states[to].hud)) for (const id of Object.keys(shown)) badge(id, null); });
+on("state", ({ to }) => { if (badges && !(ctx.states[to] && ctx.states[to].hud && ctx.states[to].driving)) for (const id of Object.keys(shown)) badge(id, null); });
 
 // ── boot: register + background-load the models once the game is up ────────
 on("boot", () => {

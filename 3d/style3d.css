@@ -790,6 +790,21 @@ body.tv #objLine .obj-main { zoom: 1.25; }
 #objLine.only-badges .obj-main { display: none; }
 #objLine .obj-main > * { margin: 0 !important; max-width: 100% !important; min-width: 0; pointer-events: none; }
 #objLine .obj-badges { flex: none; display: flex; gap: 4px; }
+/* 🫳 ci/hudaway — THE ONE PUT-AWAY GESTURE (hud.js › PUT IT AWAY): a line that can go wears a small drawn × at its end; a tap
+   anywhere on it folds it into the 📱 (the ghost flies to the phone button, which bumps); 📱 › Messages brings it back */
+#objLine .obj-main > .obj-canaway { pointer-events: auto; cursor: pointer; position: relative; padding-right: 27px !important; }
+#objLine .obj-main > .obj-canaway::after { content: ""; position: absolute; right: 7px; top: 50%; translate: 0 -50%; width: 15px; height: 15px;
+  background: currentColor; opacity: .5; border-radius: 50%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+#objLine .obj-main > .obj-canaway:hover::after { opacity: .85; }
+body.tv #objLine .obj-main > .obj-canaway { padding-right: 32px !important; } body.tv #objLine .obj-main > .obj-canaway::after { width: 20px; height: 20px; }
+.obj-away { display: none !important; }
+.obj-ghost { transition: none; }
+#objLine .obj-main > .obj-peek { animation: objPeek 1.2s ease-in-out 2; }
+@keyframes objPeek { 50% { filter: brightness(1.08); transform: scale(1.03); } }
+#phoneBtn.obj-got { animation: objGot .6s cubic-bezier(.2,.8,.2,1); }
+@keyframes objGot { 30% { transform: scale(1.22); } 60% { transform: scale(.94); } }
 /* ci/artpass: the distance as a small chip at the end of the line (hud.js › distChips) */
 #objLine .obj-dist { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(43, 27, 46, .1);
   font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: 1px; }

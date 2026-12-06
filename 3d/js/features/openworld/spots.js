@@ -26,7 +26,8 @@ const SP = { list: [], cols: [], group: null, town: "", texs: [], mats: [], geos
 // what goes where: the first named spot a town has wins (data — a new town just needs one of these landmarks)
 const PLACES = [
     { kind: "arcade", keys: ["pizza", "bakery"], u: -7.5, n: 0.4, name: (t, k) => k === "pizza" ? (t === "midwood" ? "the Slice of Sinai arcade" : "the Pizza Shmizza arcade") : "the arcade on the avenue" },
-    { kind: "board", keys: ["hall", "shul", "yeshiva", "welcome"], u: 9.5, n: 0.2, name: (t, k) => k === "shul" ? "the shul notice board" : k === "hall" ? "the notice board by the hall" : "the town notice board" },
+    // (ci/jlm3: a town's own "board" spot first — Jerusalem's welcome sign put the board on the tram tracks)
+    { kind: "board", keys: ["board", "hall", "shul", "yeshiva", "welcome"], u: 9.5, n: 0.2, name: (t, k) => k === "shul" ? "the shul notice board" : k === "hall" ? "the notice board by the hall" : "the town notice board" },
 ];
 
 function canvasTex(draw, w = 512, h = 256) {

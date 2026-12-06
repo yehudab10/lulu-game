@@ -35,6 +35,35 @@ const PROPS = { Stroller: 6, Scooter: 6, Rocker: 8, Newspaper: 8, LemonadeStand:
 /** Hooks other homes modules set: porch(p, d) → a line (a wave-in / her name) | null. */
 export const HOOKS = { porch: null };
 export const TUNE = { RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
+/** 🧍 STANDERS (ci/jlm3 — the owner: "people in Jerusalem streets aren't real … don't have the same types of faces as regular
+ *  people"): a town's people who stay PUT — two talking on a corner, a family waiting for the tram, a café table, a vendor
+ *  behind a stall — as the SAME people as the walkers (these rigs: the faces, the hair, the clothes' slots, the idles, a ✋
+ *  SAY HI; the one LOD figure far off, as everywhere). A feature registers them per town:
+ *    addStanders(townId, fn(R) → [{ x, z, h (the town's LOCAL frame), look: man | woman | kid | bochur, sit?, chat?, y?,
+ *                                   top? / bot? / hair? (colours), show?() → bool (out right now?), quiet? (no ✋, no
+ *                                   reactions — a place to be quiet), pray? (a slow bow + sway, hands holding a
+ *                                   book — the Kotel, ci/jlm3), lines? ([...] what they say to SAY HI) }])
+ *  A town's crowd config may also carry `near: { max, rig }` (more full figures near her: the cap + × each look's pool),
+ *  `lod` (the far figures' pool) and `talk` (the town's own SAY HI lines). */
+export const STANDERS = {};
+export function addStanders(town, fn) { STANDERS[town] = fn; }
+/** 🚦 HOLDS (ci/jlm3): where a walker waits before stepping in — addHold(townId, fn(lx, lz) → true while that LOCAL point is
+ *  no place to walk into right now: Jerusalem's trackway with a tram coming). One already in it walks on out. A town's crowd
+ *  config `kerbEnds: true` also turns a walker back at the kerb of the street its own street ends at (a T), not in its middle. */
+export const HOLDS = {};
+export function addHold(town, fn) { HOLDS[town] = fn; }
+/** A street's walkable ends with kerbEnds: [lo, hi] along it (cached on the street). */
+function kerbEnds(st) {
+    if (st._kerb) return st._kerb;
+    let lo = st.a0 + 4, hi = st.a1 - 4;
+    for (const c of st.cross || []) {
+        const cs = otherAt(c.node, st.id);
+        if (!cs) continue;
+        if (Math.abs(c.a - st.a1) < 1.5) hi = Math.min(hi, c.a - (cs.outer + 1.2));
+        if (Math.abs(c.a - st.a0) < 1.5) lo = Math.max(lo, c.a + (cs.outer + 1.2));
+    }
+    return (st._kerb = hi - lo > 6 ? [lo, hi] : [st.a0 + 4, st.a1 - 4]);
+}
 
 export const C = { on: false, peds: [], rigs: {}, props: {}, dog: null, bike: null, lod: null, blobs: null, leash: null, lights: null, group: null,
     frame: 0, stats: { peds: 0, near: 0, far: 0, hidden: 0, ms: 0 }, said: 0, honkT: 0, kidsLoop: null, kidsAnchor: null, jingleT: 30, anchors: [], talk: null };
@@ -73,8 +102,8 @@ export function startCrowd(T, def, homes, opts = {}) {
     const skin = skinOn(q);
     for (const [k, key] of Object.entries(LOOKS)) if (models[key]) {
         let r = null;
-        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], MAXR[k], { name: k }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
-        C.rigs[k] = r || new Rig(models[key], PERSON, MAXR[k], { name: k });
+        if (skin && skinnable(models[key])) { try { r = new SkinRig(models[key], Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k }); } catch (e) { console.warn("[homes] skinned", k, e); r = null; } }
+        C.rigs[k] = r || new Rig(models[key], PERSON, Math.round(MAXR[k] * ((cfg.near && cfg.near.rig) || 1)), { name: k });
         C.group.add(C.rigs[k].group);
     }
     if (models.homesDog) { C.dog = new Rig(models.homesDog, ["Body", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR", "Tail"], 6, { name: "dog" }); C.group.add(C.dog.group); }
@@ -84,12 +113,13 @@ export function startCrowd(T, def, homes, opts = {}) {
         const node = findNodes(models.homesStreet, "Prop_" + name)[0];
         if (node) { C.props[name] = new Rig(node, [], n, { name }); C.group.add(C.props[name].group); }
     }
-    C.lod = new LodCrowd(140); C.group.add(C.lod.im);
+    C.lod = new LodCrowd(cfg.lod || 140); C.group.add(C.lod.im);
+    C.nearCap = (cfg.near && cfg.near.max) || TUNE.MAX_NEAR; C.nearR = TUNE.NEAR;
     // soft blobs under the near ones (one draw call)
     const bt = blobTex();
     C.blobMat = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: "#000000", opacity: 0.32 });
     const bg = new THREE.PlaneGeometry(0.9, 0.9); bg.rotateX(-Math.PI / 2);
-    C.blobs = new THREE.InstancedMesh(bg, C.blobMat, TUNE.MAX_NEAR + 12); C.blobs.frustumCulled = false; C.blobs.count = 0; C.blobs.renderOrder = 1;
+    C.blobs = new THREE.InstancedMesh(bg, C.blobMat, C.nearCap + 12); C.blobs.frustumCulled = false; C.blobs.count = 0; C.blobs.renderOrder = 1;
     C.group.add(C.blobs);
     // leashes (one line-segments draw call)
     const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6 * 2 * 3), 3));
@@ -148,6 +178,13 @@ export function startCrowd(T, def, homes, opts = {}) {
         }
         // 🌙 who's out only after dark (ci/nightlife)
         addNight(def, sh ? sharedRng("night:" + def.id) : R, streets, len, total);
+        // 🧍 the town's standers (ci/jlm3) — seeded per town, so friends see the same people in the same places
+        const sf = STANDERS[def.id];
+        if (sf) {
+            let list = [];
+            try { list = sf(sh ? sharedRng("stand:" + def.id) : R) || []; } catch (e) { console.error("[homes] standers", e); }
+            for (const o of list) addStander(o, R);
+        }
     };
     if (party && ctx.openworld && ctx.openworld.seeded) ctx.openworld.seeded(def.id + ":crowd", spawn);
     else if (sharedTown()) sharedSeeded(def.id + ":crowd", spawn);       // (🌍 online: the same porches + crowd for everyone)
@@ -340,7 +377,15 @@ function stepWalker(p, dt) {
             break;
         }
     }
-    if (along < st.a0 + 4 || along > st.a1 - 4) { p.dir = -p.dir; along = Math.max(st.a0 + 4, Math.min(st.a1 - 4, along)); }
+    const [lo, hi] = C.def && C.def.crowd && C.def.crowd.kerbEnds ? kerbEnds(st) : [st.a0 + 4, st.a1 - 4];
+    if (along < lo || along > hi) { p.dir = -p.dir; along = Math.max(lo, Math.min(hi, along)); }
+    // (a hold ahead — the tram's trackway with a tram coming: wait at its edge; one already on it walks on out)
+    const hold = C.def && HOLDS[C.def.id];
+    if (hold) {
+        const nx = streetPoint(st, along, p.side * p.lat, _p), ax = nx.x, az = nx.z;
+        if (hold(ax, az)) { const cur = streetPoint(st, p.along, p.side * p.lat, _p); if (!hold(cur.x, cur.z)) { along = p.along; p.speed = 0; p.held = (p.held || 0) + dt; } }
+        else p.held = 0;
+    }
     p.along = along;
     p.lat += (p.want - p.lat) * Math.min(1, dt * 0.8);
     place(p);
@@ -456,6 +501,17 @@ function addPorch(type, h, R, drives) {
     return null;
 }
 
+/** One stander (local o.x / o.z / o.h → world). */
+function addStander(o, R) {
+    const look = C.rigs[o.look] ? o.look : "man", w = toWorld(o.x, o.z, {});
+    const c = colorsFor(look, R);
+    if (o.top) c.top = col(o.top); if (o.bot) c.bot = col(o.bot); if (o.hair) c.hair = col(o.hair);
+    const p = basePed({ kind: "porch", type: "stand", look, colors: c, x: w.x, z: w.z, h: wH(o.h || 0), still: true, stand: true,
+        sit: !!o.sit, chat: !!o.chat, quiet: !!o.quiet, pray: !!o.pray, show: o.show || null, lines: o.lines || null, y: o.y || 0 });
+    C.peds.push(p);
+    return p;
+}
+
 // ── e-bikes ──────────────────────────────────────────────────────────────
 function addBike(st, along, dir, R) {
     const p = basePed({ kind: "bike", type: "delivery", look: "delivery", colors: colorsFor("delivery", R), st, along, dir, base: 7 + R() * 2.5, spin: 0, lastNode: null, ring: 0 });
@@ -510,8 +566,8 @@ export function tickCrowd(dt) {
     C.honkT -= dt; C.said -= dt;
     const fast = !foot && car.speed > TUNE.SCATTER_V;
     const cfx = Math.sin(car.h), cfz = Math.cos(car.h);
-    const nearCap = TUNE.MAX_NEAR;
-    let nNear = 0, nFar = 0, nHid = 0, nNight = 0, nHome = 0;
+    const nearCap = C.nearCap || TUNE.MAX_NEAR, nearR = Math.min(TUNE.NEAR, C.nearR || TUNE.NEAR);
+    let nNear = 0, nFar = 0, nHid = 0, nNight = 0, nHome = 0, cand = 0, cand2 = 0;
     for (const r of Object.values(C.rigs)) r.begin();
     for (const r of Object.values(C.props)) r.begin();
     if (C.dog) C.dog.begin(); if (C.bike) C.bike.begin();
@@ -523,14 +579,18 @@ export function tickCrowd(dt) {
         // who's out: kids + yard work go in at night, half the walkers stay in in the rain
         const out = p.nightOnly ? nightOut
             : !((night > 0.55 && (p.look === "kid" || p.yard || p.lemonade || NIGHT.home.has(p.type))) || ((night > 0.55 || wet) && p.kind === "walker" && (p.id % 2 === 0) && !NIGHT.stay.has(p.type)) || (wet && p.kind === "porch" && !p.sit));
-        p.out = !!out;
-        if (!out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
+        p.out = !!out && !(p.show && !p.show());
+        if (!p.out) { nHid++; if (NIGHT.home.has(p.type)) nHome++; continue; }
         if (p.nightOnly) nNight++;
         const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz);
         p.dist = d;
         // the town lives where SHE is: a walker / e-bike that's drifted far off comes back round a corner near her
         if ((p.kind === "walker" || p.kind === "bike") && !p.blk && !p.tour && (C.frame + i) % 8 === 0 && Math.hypot(p.x - lp.x, p.z - lp.z) > TUNE.RECYCLE && !p.flee) respawnNear(p, lp, d);
-        const near = d < TUNE.NEAR && nNear < nearCap;
+        // (the nearest get the full figure: with more people about than the cap — a busy square — the radius draws in a
+        //  little, so it's always the closest ones, and a look whose pool is full takes the LOD rather than vanishing)
+        if (d < nearR) cand++; if (d < nearR + 1.5) cand2++;
+        const rg = C.rigs[p.look];
+        const near = d < nearR && nNear < nearCap && (!rg || p.kind === "bike" || rg.n < rg.max);
         p.acc += dt;
         if (near || (C.frame + i) % 3 === 0) {
             const sdt = Math.min(0.2, p.acc); p.acc = 0;
@@ -548,20 +608,20 @@ export function tickCrowd(dt) {
         // heading: walkers face where they go (or flee), the still ones face their spot / whoever's talking
         if (p.kind === "walker" && !(p.chatT > 0 && p.lookAt)) { const want = p.flee ? Math.atan2(p.flee.vx, p.flee.vz) : p.blk ? p.lh : headingOf(p.st, p.dir); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 7); }
         else if (p.lookAt && p.lookAtT > 0) { p.lookAtT -= dt; const want = Math.atan2(p.lookAt.x - p.x, p.lookAt.z - p.z); let dh = want - p.h; while (dh > Math.PI) dh -= Math.PI * 2; while (dh < -Math.PI) dh += Math.PI * 2; p.h += dh * Math.min(1, dt * 5); }
-        const y = p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0;
+        const y = (p.y || 0) + (p.jumpT > 0 ? Math.sin(Math.min(1, p.jumpT / 0.45) * Math.PI) * 0.35 : 0);
         if (p.jumpT > 0) p.jumpT -= dt;
         _root.compose(_v.set(p.x, y, p.z), q3(0, p.h, 0), _s.set(1, 1, 1));
         if (!near) {
             nFar++;
             const sc = p.look === "kid" ? 0.72 : 1;
             if (p.kind === "bike") { _m.compose(_v.set(p.x, 0.42, p.z), q3(0, p.h, 0), _s.set(1, 0.8, 1)); C.lod.add(p, p.colors, _m); }
-            else { _m.compose(_v.set(p.x, y, p.z), q3(0, p.h, 0), _s.set(sc, sc, sc)); C.lod.add(p, p.colors, _m); }
+            else { _m.compose(_v.set(p.x, y + (p.sit ? -0.05 : 0), p.z), q3(0, p.h, 0), _s.set(sc, sc * (p.sit ? 0.74 : 1), sc)); C.lod.add(p, p.colors, _m); }
             if (p.buddy) { _v.set(0.75, 0, 0).applyAxisAngle(UP, p.h); _m.compose(_v.add(_v2.set(p.x, 0, p.z)), q3(0, p.h, 0), _s.set(1, 1, 1)); C.lod.add(p.buddy, p.buddy.colors, _m); }
             continue;
         }
         nNear++;
         drawNear(p, dt);
-        if (blobs < C.blobs.count + 999 && blobs < TUNE.MAX_NEAR + 12) { _m.compose(_v.set(p.x, 0.06, p.z), _q.identity(), _s.set(p.look === "kid" ? 0.8 : 1, 1, p.look === "kid" ? 0.8 : 1)); C.blobs.setMatrixAt(blobs++, _m); }
+        if (blobs < C.blobs.count + 999 && blobs < nearCap + 12) { _m.compose(_v.set(p.x, 0.06, p.z), _q.identity(), _s.set(p.look === "kid" ? 0.8 : 1, 1, p.look === "kid" ? 0.8 : 1)); C.blobs.setMatrixAt(blobs++, _m); }
         if (p.dogPos && leashes < 6) {
             lpos.setXYZ(leashes * 2, p.hand.x, p.hand.y, p.hand.z);
             lpos.setXYZ(leashes * 2 + 1, p.dogPos.x, 0.42, p.dogPos.z);
@@ -572,6 +632,7 @@ export function tickCrowd(dt) {
     for (const r of Object.values(C.props)) r.end();
     if (C.dog) C.dog.end(); if (C.bike) C.bike.end();
     C.lod.end();
+    C.nearR = cand > nearCap ? Math.max(10, nearR - 0.5) : cand2 <= nearCap ? Math.min(TUNE.NEAR, nearR + 0.25) : nearR;
     C.blobs.count = blobs; C.blobs.visible = blobs > 0; if (blobs) C.blobs.instanceMatrix.needsUpdate = true;
     C.leash.geometry.setDrawRange(0, leashes * 2); C.leash.visible = leashes > 0; if (leashes) lpos.needsUpdate = true;
     // porch lights at night
@@ -653,6 +714,12 @@ function crowdIdle(p, o, walk, t, armL, armR, armLz, armRz, legL, legR) {
     a.armL = armL; a.armR = armR; a.armLz = armLz; a.armRz = armRz; a.legL = legL; a.legR = legR; a.sway = 0; a.lean = 0;
     if (walk > 0.05 || o.push || o.kick || o.read || o.scrub || o.rake || o.water || o.bike || o.cheer || p.hopT > 0 || o.wave || o.point) return null;
     if (p.iseed == null) p.iseed = hn((p.x || 0) * 10, (p.z || 0) * 10 + (p.phase || 0) * 100);
+    if (p.pray && !o.sit) {
+        // (praying: both hands in front holding a book, a slow bow forward and back up — each at their own pace)
+        const ph = p.iseed * 6.283, f = 1.4 + p.iseed * 1.2;
+        a.armL = a.armR = -0.95; a.armLz = 0.3; a.armRz = -0.3; a.lean = Math.max(0, Math.sin(t * f + ph)) * 0.17; a.sway = 0;
+        return a;
+    }
     if (o.talk && !o.sit) {
         const ph = p.iseed * 6.283, x = Math.sin(t * 3.3 + ph), y = Math.sin(t * 2.1 + ph * 2);
         a.armR = -0.55 + x * 0.3; a.armRz = -0.08 + y * 0.22; a.armL = -0.35 - y * 0.22; a.armLz = 0.1 - x * 0.12;
@@ -740,7 +807,7 @@ function notoriety() {
 function react(p, dt, lp, foot, fast, cfx, cfz) {
     if (p.waveT > 0) p.waveT -= dt; if (p.talkT > 0) p.talkT -= dt; if (p.pointT > 0) p.pointT -= dt; if (p.hopT > 0) p.hopT -= dt;
     const dx = p.x - lp.x, dz = p.z - lp.z, d = Math.hypot(dx, dz);
-    if (d > 30) return;
+    if (d > 30 || p.quiet) return;
     // a speeding car coming at them: out of the way!
     if (fast && d < TUNE.SCATTER && (dx * cfx + dz * cfz) > -1.5) {
         if (p.kind === "walker" && !p.flee) {
@@ -825,7 +892,7 @@ export const crowdTalkSpot = {
         const f = ctx.foot.pos;
         let bd = 2.3;
         for (const p of C.peds) {
-            if (p.kind === "bike" || p.dist > TUNE.NEAR) continue;
+            if (p.kind === "bike" || p.quiet || p.dist > TUNE.NEAR || !p.out) continue;
             const d = Math.hypot(p.x - f.x, p.z - f.z);
             if (d < bd) { bd = d; nearPed = p; }
         }
@@ -847,7 +914,8 @@ export const crowdTalkSpot = {
         // 🔐 near a house she's working on: a neighbour gossips (safes-talk.js — once a real day a house)
         const slip = p.type !== "mail" ? neighbourSlip({ x: p.x, z: p.z }) : null;
         if (slip) { sayAt(p, slip, 4.2); p.waveT = 1; emit("homes:talk", { type: p.type, safe: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
-        const pool = p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : PED.talk;
+        const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
+        const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;
         sayAt(p, pick(pool), 2.8);
         p.waveT = 1;
         emit("homes:talk", { type: p.type });
@@ -937,7 +1005,7 @@ export function crowdCamBlock(tgt, dx, dy, dz, D) {
     const ux = dx / hn, uz = dz / hn, smax = Math.min(CAM_BLOCK.near, D * hn);
     let best = null;
     for (const p of C.peds) {
-        if (!p.out || p.kind === "bike") continue;
+        if (!p.out || p.kind === "bike" || p.stand) continue;      // (ci/jlm3: not the people who stand about — walking past a row of them pumped the lens 7 m in and out)
         const px = p.x - tgt.x, pz = p.z - tgt.z, sp = px * ux + pz * uz;
         if (sp < 0.5 || sp > smax) continue;
         if (Math.abs(px * uz - pz * ux) > CAM_BLOCK.r) continue;

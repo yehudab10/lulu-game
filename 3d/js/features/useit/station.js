@@ -12,6 +12,9 @@ import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { toWorld, toLocal, wH } from "../town/plan.js";
 import { railAt, railEta, railNow, weekday } from "../town/rail.js";
 import { addUse, U, footF, pose, cue } from "./index.js";
+import { input, glyph } from "../../input.js";
+import * as H from "../../hud.js";
+import * as SFX from "../town/sfx.js";
 
 const SEAT_TRAIN = 3720, SEAT_BENCH = 3730;
 const LRIDE = ["Stand clear of the closing doors! …that's me. I'm the doors.", "Window seat on the Q. Living the dream.", "It smells like… the Q. Exactly like the Q."];
@@ -85,6 +88,8 @@ function paint(force = false) {
         });
         if (!rows.length) { g.fillStyle = "#90A4AE"; g.font = "18px monospace"; g.fillText("no trains. it happens.", 12, 90); }
         s.tex.needsUpdate = true;
+        // (ci/jlm3: a street tram stop's bench says when the next one comes — "🪑 WAIT FOR THE TRAM · 0:40")
+        if (RD() && s.seat) { const nx = rows.reduce((m, r) => Math.min(m, r[2]), Infinity); s.seat.label = `${RD().seat}${isFinite(nx) && nx > 0 ? " · " + fmt(nx) : ""}`; }
     }
 }
 hook("prerender", () => {
@@ -127,34 +132,72 @@ function qIn(s, ride = false) {
     }
     return null;
 }
+/** Is world point P on street stop s's platform (or right at its edge)? (ci/jlm3: ✋ RIDE from anywhere on it) */
+const _op = {};
+function onPlatform(s, P, pad = 0.9) {
+    const T = TT();
+    if (!T || !T.rail || !T.rail.street) return false;
+    const st = T.rail.stations[s.i], lp = toLocal(P.x, P.z, _op);
+    return !!st && Math.abs(lp.x - T.rail.x) < (st.pw || 2.4) / 2 + pad && Math.abs(lp.z - st.zc) < 15.5;
+}
 function rideSpot() {
     if (ST.riding || !ensure()) return null;
     const P = ctx.foot.pos;
     for (const s of ST.list) {
-        if (Math.hypot(s.door.x - P.x, s.door.z - P.z) > 3) continue;
+        const plat = onPlatform(s, P);
+        if (!plat && Math.hypot(s.door.x - P.x, s.door.z - P.z) > 3) continue;
         const q = qIn(s, true);
         if (!q) continue;
-        return { x: s.door.x, z: s.door.z, s, q, label: (RD() ? `${RD().icon} RIDE` : "🚇 RIDE THE Q") + " → " + q.to.name };
+        // (on a street platform the ✋ is where she stands: the whole island is the stop — it outranks the bench)
+        return { x: plat ? P.x : s.door.x, z: plat ? P.z : s.door.z, s, q, label: (RD() ? `${RD().icon} RIDE` : "🚇 RIDE THE Q") + " → " + q.to.name };
     }
     return null;
 }
-addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", find: rideSpot, act(c) {
+/** The stops after s on tram tr's way, nearest first (ci/jlm3: she can stay on past the next one). */
+function stopsAfter(tr, s) {
+    const out = [];
+    for (let o = nextStop(tr, s); o; o = nextStop(tr, o)) out.push(o);
+    return out;
+}
+/** The open door of tram tr nearest world point P → world { x, z } (a street tram; else null). */
+const _dw = new THREE.Vector3();
+function nearDoor(tr, P) {
+    const D = tr.obj.userData && tr.obj.userData.doors;
+    if (!D || !D.z || !D.z.length) return null;
+    let best = null, bd = 1e9;
+    for (const dz of D.z) {
+        tr.obj.localToWorld(_dw.set(D.side * (D.w / 2 + 0.45), 0, dz));
+        const d = Math.hypot(_dw.x - P.x, _dw.z - P.z);
+        if (d < bd) { bd = d; best = { x: _dw.x, z: _dw.z }; }
+    }
+    return best;
+}
+// (a ✋ tap this frame — the input's edge or the held state rising — as the swings read it, useit/play.js)
+const tapped = (() => { let was = false, lastT = -1; return () => { const edge = !!(input.pressed && input.pressed.interact); const now = !!input.interactHeld; const r = (edge || (now && !was)) && ctx.time !== lastT; was = now; if (r) lastT = ctx.time; return r; }; })();
+const TRAIN = addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", find: rideSpot, act(c) {
     const Fd = footF(), L = Fd && Fd.lulu;
     if (!L) return;
     U.busy = true;
-    const from = c.s, tr = c.q.tr, to = c.q.to;
-    ST.riding = { from: from.i, to: to.i, tr };
+    const from = c.s, tr = c.q.tr;
+    let to = c.q.to;
+    const ahead = RD() ? stopsAfter(tr, from) : [to];
+    ST.riding = { from: from.i, to: to.i, tr, ahead };
     let t = 0, phase = "in", offT = 0, said = false, out = null;
-    const end = o => { o.visible = true; o.position.y = 0; ST.riding = null; U.busy = false; pose(0); };
+    const door = RD() ? nearDoor(tr, L.obj.position) : null, inAt = door || from.door;
+    const end = o => { o.visible = true; o.position.y = 0; ST.riding = null; U.busy = false; pose(0); H.prompt(""); };
+    tapped();
+    // (the ✋ while riding: stay on one more stop — the prompt names the stop after the one she's set for)
+    const stayLabel = () => { const k = ahead.indexOf(to); return k >= 0 && k < ahead.length - 1 ? `${glyph("interact")} STAY ON → ${ahead[k + 1].name}` : ""; };
     ctx.foot.script({
         update(dt) {
             t += dt;
             const o = L.obj, r = railAt(tr, railNow(), _r);
             if (phase === "in") {
                 // into the station house and up the stairs
-                o.position.x += (from.door.x - o.position.x) * Math.min(1, dt * 5); o.position.z += (from.door.z - o.position.z) * Math.min(1, dt * 5);
+                o.position.x += (inAt.x - o.position.x) * Math.min(1, dt * 5); o.position.z += (inAt.z - o.position.z) * Math.min(1, dt * 5);
+                L.face(inAt.x, inAt.z, dt, 10);
                 L.update(dt, { walk: 1.3 });
-                if (t > 0.7) {
+                if (t > (door ? 0.9 : 0.7)) {
                     phase = "ride"; o.visible = false; cue("hiss");
                     pose(11, { prop: SEAT_TRAIN + c.q.i });
                     emit("useit:train", { from: from.name, to: to.name });
@@ -167,16 +210,21 @@ addUse({ id: "train", short: "RIDE", label: c => c.label || "🚇 RIDE THE Q", f
                     o.position.copy(_w);
                     L.update(dt, { sit: true });
                     if (!said && t > 3) { said = true; if (ctx.foot.say) ctx.foot.say(o, pick((RD() && RD().ride) || LRIDE), 2.4); }
-                    // (off at the NEXT station on this train's way — fixed when she got on, named on the ✋ and the board)
+                    if (RD()) {
+                        H.prompt(stayLabel());
+                        if (tapped()) { const k = ahead.indexOf(to); if (k >= 0 && k < ahead.length - 1) { to = ahead[k + 1]; ST.riding.to = to.i; cue("tick"); if (ctx.foot.say) ctx.foot.say(o, `Staying on — ${to.name}!`, 1.6); } }
+                    }
+                    // (off at the NEXT station on this train's way — named on the ✋ and the board; on a street tram she can stay on)
                     if (r.dwell && Math.abs(r.z - to.zc) < 1) {
                         const s = to;
-                        out = s.door; phase = "out"; offT = t; cue("hiss");
+                        out = (RD() && nearDoor(tr, s.door)) || s.door; phase = "out"; offT = t; cue("hiss"); H.prompt("");
                         o.position.set(out.x, 0, out.z); o.visible = true; pose(0);
                     }
                 }
             } else {
-                // out of the door and a step onto the sidewalk
+                // out of the door and a step onto the sidewalk (a street tram: a step onto the island, away from the doors)
                 const q = { x: out.x + Math.sin(to.face) * 1.2, z: out.z + Math.cos(to.face) * 1.2 };
+                if (RD()) { const T = TT(), c = toWorld(T.rail.x, toLocal(out.x, out.z, _op).z, {}); q.x = out.x + (c.x - out.x) * 0.6; q.z = out.z + (c.z - out.z) * 0.6; }
                 o.position.x += (q.x - o.position.x) * Math.min(1, dt * 4); o.position.z += (q.z - o.position.z) * Math.min(1, dt * 4);
                 L.update(dt, { walk: 1.2 });
                 if (t - offT > 1.0) {
@@ -212,23 +260,27 @@ if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     return { x: _w.x, y: _w.y + 1.0, z: _w.z, h: 0 };
 });
 
-// 🎬 a street-level tram stop frames itself (ci/jerusalem2): while she stands on the platform with a tram in or coming
-// in, the camera stands down the street ahead of where the tram's nose stops — the stop's name totem, the tram's front
-// and the street behind in one picture (never the side of a tram filling the screen). Walking off hands it back.
-const _sf = new THREE.Vector3(), _sl = new THREE.Vector3(), _lp = {}, _tw = {}, _sr = {};
+// 🎬 a street-level tram stop (ci/jerusalem2 → ci/jlm3). It USED to take the camera 20–28 m down the street for a framed
+// shot whenever she stood still on a platform with a tram coming, and hand it back the moment she took a step — the owner:
+// "the light rail moves the camera too much". Now her own camera stays hers, at its own distance: standing still a moment on
+// the island with a tram coming in (and the player not steering the look), it only TURNS, slowly (≤ 0.5 rad/s), to look up the
+// track at it — her in front, the tram sliding in behind her. Walking, looking, boarding: nothing at all.
+const _lp = {}, _sr = {};
+const TURN = { still: 1.0, idle: 2.5, rate: 0.5, off: 0.32 };
+let stillT = 0, lastT = 0;
 function stopShot(F) {
     const T = TT();
     if (!T || !T.rail || !T.rail.street || !F.pos || !ST.list.length) return null;
-    const boarding = F.phase === "script" && ST.riding;
-    if (F.phase === "script" && !boarding) return null;
-    if (!boarding && F.vel && Math.hypot(F.vel.x, F.vel.z) > 0.6) return null;
+    const now0 = ctx.time, dt = Math.min(0.1, Math.max(0, now0 - lastT)); lastT = now0;
+    const moving = F.phase !== "walk" || (F.vel && Math.hypot(F.vel.x, F.vel.z) > 0.3);
+    stillT = moving ? 0 : stillT + dt;
+    if (stillT < TURN.still) return null;
     const x = T.rail.x, lp = toLocal(F.pos.x, F.pos.z, _lp);
     const st = T.rail.stations.find(s => Math.abs(lp.x - x) < (s.pw || 2.4) / 2 + 0.9 && Math.abs(lp.z - s.zc) < 15.5);
     if (!st) return null;
     const now = railNow();
     let best = null, bd = 1e9;
     for (const tr of trains()) {
-        if (boarding && tr !== ST.riding.tr) continue;
         const r = railAt(tr, now, _sr);
         if (!r.on) continue;
         const ahead = (st.zc - r.z) * tr.cfg.dir;            // (metres still to come to this stop)
@@ -236,12 +288,89 @@ function stopShot(F) {
         if (ahead < bd) { bd = ahead; best = tr; }
     }
     if (!best) return null;
-    const dir = best.cfg.dir, track = best.cfg.track, side = track > 0 ? -1 : 1, nose = st.zc + dir * best.half;
-    toWorld(x + side * 1.6, nose + dir * 12, _tw); _sf.set(_tw.x, 2.7, _tw.z);
-    toWorld(x + track * 0.35, nose - dir * 5, _tw); _sl.set(_tw.x, 2.2, _tw.z);
-    return { from: _sf, look: _sl, fov: 52, rate: 2.2 };
+    // (look up the track, toward where it comes from — a little off its side, so the island + the tram's front both show)
+    const dir = best.cfg.dir, side = best.cfg.track > 0 ? -1 : 1;
+    const want = wH(dir > 0 ? Math.PI : 0) + side * dir * TURN.off;
+    const turn = y => { let d = want - y; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return y + Math.max(-TURN.rate * dt, Math.min(TURN.rate * dt, d)); };
+    const fr = ctx.cam && ctx.cam.free;
+    if (fr && fr.on) { if (fr.idle > TURN.idle) fr.yaw = turn(fr.yaw); }
+    else if (F.camYaw != null) F.camYaw = turn(F.camYaw);
+    return null;           // (never a shot of its own)
 }
 if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(stopShot);
 
-export const stationDebug = { ST, ensure, qIn, nextStop, rideSpot, paint, trains, stopShot };
+// 🪑→🚋 sitting on a stop's bench when the tram comes in: the ✋ is the tram's (one press: up and on) — ci/jlm3
+let benchSaid = null;
+hook("hud", () => {
+    if (!RD() || !ST.list.length || ST.riding || !U.sitting || !ctx.foot || !ctx.foot.pos) return;
+    const P = ctx.foot.pos;
+    const s = ST.list.find(q => Math.hypot(q.seat.x - P.x, q.seat.z - P.z) < 1.2);
+    if (!s) return;
+    const q = qIn(s, true);
+    if (!q) { if (benchSaid === s) H.prompt(""); benchSaid = null; tapped(); return; }
+    H.prompt(`${glyph("interact")} ${RD().icon} RIDE → ${q.to.name}`);
+    if (benchSaid !== s) {
+        benchSaid = s; tapped();
+        const L = footF() && footF().lulu;
+        if (L && ctx.foot.say) ctx.foot.say(L.obj, "My tram! Up, up —", 1.6);
+        return;
+    }
+    if (tapped()) {
+        benchSaid = null;
+        U.sitting = null; pose(0); emit("useit:stand", { kind: "bench" });
+        TRAIN.act({ s, q });
+    }
+});
+
+// 🛤️ the tram's right of way (ci/jlm3 — "it goes through things"): the tram is solid to her (inside its body she's put
+// back out of the side she's nearer), and someone on its track ahead hears the bell (at 35 m, again at 14 m) and, as the
+// nose reaches her, is nudged aside with a hop and a line — comic, never hit. (The tram keeps the shared timetable — a
+// friend's tram is the same tram — so it rings instead of braking for her.)
+const RIGHT = { her: 0.35, bell1: 35, bell2: 14, nudge: 3.2, push: 5.5 };
+const _hl = {}, _hw = {};
+hook("prerender", dt => {
+    const T = TT();
+    if (!T || !T.rail || !T.rail.street || ST.riding || !ctx.foot || !ctx.foot.active) return;
+    const F = footF();
+    if (!F || !F.pos || F.phase !== "walk") return;
+    const lp = toLocal(F.pos.x, F.pos.z, _hl), now = railNow();
+    for (const tr of trains()) {
+        const r = railAt(tr, now, _sr);
+        if (!r.on || !tr.obj.visible) { tr.bellK = 0; continue; }
+        const D = tr.obj.userData.doors, hw = ((D && D.w) || 2.65) / 2, cx = T.rail.x + tr.cfg.track, dx = lp.x - cx, dir = tr.cfg.dir;
+        const along = (lp.z - r.z) * dir;              // (+ : ahead of its middle, the way it goes)
+        if (Math.abs(dx) > hw + RIGHT.her + 0.4) { tr.bellK = 0; continue; }
+        const gap = along - tr.half;                    // (metres from its nose to her)
+        if (gap > -tr.half * 2 - 0.3 && gap < 0.3) {
+            // inside (or touching) its body: out of the nearer side
+            const sd = dx >= 0 ? 1 : -1, nx = cx + sd * (hw + RIGHT.her + 0.05);
+            if (Math.abs(dx) < hw + RIGHT.her) {
+                toWorld(nx, lp.z, _hw);
+                F.pos.x = _hw.x; F.pos.z = _hw.z;
+                if (F.lulu) { F.lulu.obj.position.x = _hw.x; F.lulu.obj.position.z = _hw.z; }
+            }
+            continue;
+        }
+        if (r.v < 0.6 || gap < 0 || gap > RIGHT.bell1) { if (gap > RIGHT.bell1 + 5) tr.bellK = 0; continue; }
+        if ((tr.bellK || 0) < 1 || (tr.bellK < 2 && gap < RIGHT.bell2)) {
+            tr.bellK = gap < RIGHT.bell2 ? 2 : 1;
+            SFX.tramBell(1);
+            emit("town:tramBell", { at: Math.round(gap) });
+        }
+        if (gap < RIGHT.nudge + r.v * 0.45 && Math.abs(dx) < hw + RIGHT.her + 0.2) {
+            // the nudge: a quick sidestep, clear of its side (≤ RIGHT.push m/s: the camera glides with her)
+            const sd = dx >= 0 ? 1 : -1, tx = cx + sd * (hw + RIGHT.her + 0.25), mv = Math.min(Math.abs(tx - lp.x), (dt || 0.016) * RIGHT.push);
+            toWorld(lp.x + Math.sign(tx - lp.x) * mv, lp.z, _hw);
+            F.pos.x = _hw.x; F.pos.z = _hw.z;
+            if (F.lulu) { F.lulu.obj.position.x = _hw.x; F.lulu.obj.position.z = _hw.z; }
+            if (!tr.nudged || ctx.time - tr.nudged > 6) {
+                tr.nudged = ctx.time;
+                if (ctx.foot.say && F.lulu) ctx.foot.say(F.lulu.obj, pick(["Okay okay OKAY! Ding-ding to you too!", "The tram wins. The tram always wins.", "Slicha! Moving! Moved!"]), 2.0);
+                emit("town:tramNudge", {});
+            }
+        }
+    }
+});
+
+export const stationDebug = { ST, ensure, qIn, nextStop, rideSpot, paint, trains, stopShot, onPlatform, nearDoor, stopsAfter, TURN, RIGHT, get TRAIN() { return TRAIN; } };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.station = stationDebug;

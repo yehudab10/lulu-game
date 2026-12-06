@@ -19,6 +19,7 @@ import { L, CABIN } from "./data.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, cardShow } from "./kit.js";
+import { walk as bridgeWalk } from "./bridge.js";
 
 const X0 = -8.2, X1 = 8.2, ZW = -1.95, ZF = 3.05, PITCH = 0.86, ROW0 = -6.6, AISLE = 0.55;
 const ceilY = z => 2.12 + 0.5 * Math.sin(Math.PI * Math.max(0, Math.min(1, (z - ZW) / (ZF - ZW))));
@@ -198,7 +199,10 @@ export function land(rt, slept = false) {
     CB.landed = { dir: d.dir, slept, biz: d.biz, k: d.f.k, at: Date.now() };
     CB.log.push(CB.landed); if (CB.log.length > 20) CB.log.shift();
     if (slept) cardShow(L.sleepCard, d.f.no);
-    rt.opts.exit = () => transit(() => { if (ctx.abroad && ctx.abroad.landed) ctx.abroad.landed(CB.landed); }, d.dir === "out" ? "🛬 Ben Gurion" : "🛬 JFK", d.f.no, slept ? 1.6 : 0.9);
+    // (ci/jfk2: off the plane like a real airport — out of the door and UP the jet bridge, then the terminal)
+    const info = CB.landed, here = d.dir === "out" ? "🛬 Ben Gurion" : "🛬 JFK";
+    rt.opts.exit = () => transit(() => bridgeWalk({ way: "off", f: d.f, line: here, sub: d.dir === "out" ? "Arrivals · passport control" : "Arrivals",
+        next: () => { if (ctx.abroad && ctx.abroad.landed) ctx.abroad.landed(info); } }), here, d.f.no, slept ? 1.6 : 0.9);
     rt.leave();
 }
 function tick(rt, dt) {

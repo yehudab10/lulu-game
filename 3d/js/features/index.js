@@ -112,3 +112,4 @@ import "./coach/index.js";         // 🚌 Mazel Trails: a parody intercity coac
 import "./power/index.js";         // 🎩 wealth becomes power (roadmap 58, behind ?power=1): one standing from what she owns + spends, the mayor's weekly favour, the captain's warning, her name on a plaque (the dinner, the username filter)
 import "./tamper/index.js";        // 🔌 tampering (roadmap 57, behind ?tamper=1): a junction box (the block goes dark), a hydrant (a flood), a signal cabinet (a jam), a camera lens (blind) — flags the systems already there read
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)
+import "./bugreport/index.js";   // 🐞 the tester's bug button (only after ?qa=1 on that device): one tap → a picture of the moment + the game details → GitHub's bug form, filled in

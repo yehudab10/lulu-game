@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "🎮 Open the game with the 🐞 bug button"
+    url: https://lulu.boats/?qa=1
+    about: "Testers: open this once on each device. The 🐞 button then stays on the left edge of the game and fills this form in for you."

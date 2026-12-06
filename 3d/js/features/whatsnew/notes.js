@@ -15,6 +15,16 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-06 ──
+    { id: "jet-bridge", date: "2026-12-06", kind: "small", emoji: "🛫", title: "Walk the jet bridge", where: "hw:jfk",
+        text: "At JFK the signs and the board light up your gate. Scan your pass and walk down the jet bridge to your plane." },
+    { id: "put-it-away", date: "2026-12-06", kind: "small", emoji: "🫳", title: "Put Ima's list away",
+        text: "Not in the mood? Tap the line at the top and it hops into your phone. Or tell Ima \"not today\" — she won't mind." },
+    { id: "auto-button", date: "2026-12-06", kind: "small", emoji: "⚡", title: "AUTO, where NITRO was",
+        text: "In a Tushla the nitro button is AUTO now. One tap and the car drives itself, tap again to take over. Subscribe right from the pause menu." },
+    { id: "power", date: "2026-12-06", kind: "small", emoji: "🎩", title: "Be somebody in town",
+        text: "Own more, and Midwood notices: the mayor's favours, your name on a plaque, a jet at JFK. Envelopes can make the paper." },
+    { id: "whatsnew-list", date: "2026-12-06", kind: "small", emoji: "✨", title: "The whole list of what's new",
+        text: "What's new lists everything from the last few weeks now. Scroll it any time in ⚙️ More. News also waits in your phone." },
     { id: "tamper", date: "2026-12-06", kind: "small", emoji: "🔌", title: "Mess with the block",
         text: "Flip a junction box and the whole block goes dark. Open a hydrant, jam the lights, set off a car alarm. Don't get seen!" },
     { id: "bank", date: "2026-12-06", kind: "big", emoji: "🏦", title: "A bank account, cards and loans", where: "lakewood:bank",

@@ -95,7 +95,7 @@ production (`GET /plaques/config` answers). No client change needed: the game pr
 - Loop proof: `powerrules.js` — 20,000 random envelopes + jet days, coins never rise; the odds on the rows are the real
   odds (sampled); an envelope never costs 0 and never pays.
 
-## LANDING 4 — the jet is not only a card (switch OFF; the coordinator's go 2026-12-06)
+## LANDING 4 — the jet is not only a card (live: the switch is on; the coordinator's go 2026-12-06)
 - Small fixes first (from the shots): the variance row's 🏠 is a drawn icon; the TV dedication card re-shot (two columns);
   Midwood's simcha-hall plaque moved along the wall (`mw:simcha` along 5.8) clear of the gabbai — layout only: the place
   ids, prices, hold days and the text rules are UNCHANGED (the relay bundles PLACES; no redeploy should be needed).

@@ -20,6 +20,7 @@ import * as CO from "./courier.js";
 import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, enterRoom, arrive } from "./kit.js";
+import { boardVia } from "./bridge.js";
 import { Line } from "./line.js";
 
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
@@ -290,8 +291,9 @@ async function gate(rt) {
     TK.advance("boarded");
     note("board", { k: st.f.k });
     emit("abroad:board", { k: st.f.k, dir: "back" });
-    rt.opts.exit = () => transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${st.f.no} · TLV → JFK`, "Boarding…");
-    rt.leave();
+    // (ci/jfk2: through Gate C4's door and down the jet bridge — the same one entry as JFK's gate 18)
+    return boardVia(rt, { f: st.f, seat: st.seat, walk: [[GATE.x - 0.3, GATE.z]], door: `Gate C4 · ${st.f.no}`, line: `${st.f.no} · TLV → JFK`, sub: "Boarding…",
+        next: () => enterRoom("tkaCabin", { exit: () => { } }) });
 }
 function gateTick(rt) {
     const d = rt.data, st = TK.status();

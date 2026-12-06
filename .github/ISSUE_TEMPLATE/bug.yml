@@ -1,0 +1,39 @@
+name: "🐞 Report a bug"
+description: "Something in the game looked or worked wrong."
+title: "🐞 "
+labels: ["qa"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What went wrong?"
+      description: "One or two sentences is plenty: what you did, and what happened."
+      placeholder: "I walked into the bank and the 2× coins bar stayed on the screen."
+    validations:
+      required: true
+  - type: textarea
+    id: shot
+    attributes:
+      label: "Picture or video (optional)"
+      description: "Tap here, then attach the picture the game saved (or any screenshot / screen recording). On a PC you can paste with Ctrl+V."
+    validations:
+      required: false
+  - type: dropdown
+    id: device
+    attributes:
+      label: "Played on"
+      options:
+        - Android phone
+        - PC
+        - iPhone app
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: "Game details"
+      description: "The game's 🐞 button fills this in by itself. Leave it as it is (empty is fine too)."
+      render: text
+    validations:
+      required: false
