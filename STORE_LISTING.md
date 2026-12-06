@@ -17,7 +17,7 @@ _Text last checked against the game: 2026-11-30 (other players are drawn solid, 
 | **Primary category** | Games → **Simulation** (sub-category: **Adventure**) — or Games → Adventure; NOT the Kids category (ads aren't allowed there) |
 | **Secondary category** | Entertainment |
 | **Content Rights** | "No, it does not contain, show, or access third-party content" — the game, art, music and characters are your own (the airlines and shops are made-up parodies — Kugel Air, El Oy, Shmear Jet; the real place names — Midwood, Lakewood, JFK — are just places) |
-| **Age Rating** | from app 2.1.0: answer as in §5 **with §5b's change** (Simulated Gambling: Frequent) → Apple calculates **18+** (the 2.0.0 app was 13+) |
+| **Age Rating** | answer as in §5 (Simulated Gambling: **Infrequent**) → **13+**. From app 2.1.0 the casino + lottery are in the app: the owner submitted 2.1.0 with **Simulated Gambling: Infrequent** (2026-12-06: the casino is one optional place in a big game; Apple gives no definition of "frequent") → **13+**. If App Review asks for **Frequent** (→ 18+), change that one answer — nothing in the code changes (§5b) |
 | **Privacy Policy URL** | `https://lulu.boats/privacy.html` |
 | **Bundle ID / SKU** | already set (`boats.lulu.game`) — don't change |
 
@@ -203,7 +203,9 @@ the lottery and shows "a new version of the app is in the App Store"; the 2.1.0 
 build must be submitted with the 18+ answers below** — the table in §5 above is the OLD 13+ app.
 
 **The owner's steps in App Store Connect for the 2.1.0 build (the 18+ build):**
-1. Age Rating → **Simulated Gambling: Frequent** (casino games played for in-game currency, the core of a whole
+0. **THE OWNER'S DECISION (2026-12-06):** the owner submitted 2.1.0 with **Simulated Gambling: Infrequent** (2026-12-06: the casino is one optional place in a big game; Apple gives no definition of "frequent") → **13+**. If App Review asks for **Frequent** (→ 18+), change that one answer — nothing in the code changes. Steps 1–2 below are the FALLBACK if Apple disagrees; step 3's
+   review note is worth pasting either way (it tells the reviewer plainly what is there).
+1. (fallback) Age Rating → **Simulated Gambling: Frequent** (casino games played for in-game currency, the core of a whole
    place) → Apple calculates **18+** (frequent simulated gambling = 18+). Everything else stays as above. Regional
    ratings may be stricter still (Australia, South Korea…) — accept them.
 2. Gambling (real money): **No** · Loot Boxes: **No** · Contests: **None** — unchanged.

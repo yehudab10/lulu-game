@@ -436,8 +436,8 @@ message thread AND keep a copy in the App Review Information notes.
 - **Age rating**: item-by-item answers for 2.0 in `STORE_LISTING.md` › Age rating.
 - **The 18+ switch (the casino + the lottery, roadmap 48)**: ON in the app from version 2.1.0 (`ADULT_APP = true` in
   `3d/js/core/ctx.js`, `package.json` "version" + "ota"."minNative" = 2.1.0 in the same commit, the owner 2026-12-06).
-  A 2.0.0 app keeps its last 13+ copy. Every 2.1.0+ build is an **18+** build: Age Rating → Simulated Gambling →
-  Frequent — the steps are in `STORE_LISTING.md` › 5b.
+  A 2.0.0 app keeps its last copy without them. The owner submitted 2.1.0 with Simulated Gambling: **Infrequent** (13+);
+  **Frequent** (18+) is the fallback if App Review asks — `STORE_LISTING.md` › 5b.
 - **Multiplayer**: no accounts, no free-text chat, curated names only, no UGC —
   nothing extra to declare.
 
