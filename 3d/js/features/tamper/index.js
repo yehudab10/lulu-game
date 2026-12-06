@@ -116,7 +116,7 @@ function buildTown() {
         const pg = new THREE.BufferGeometry();
         pg.setAttribute("position", new THREE.Float32BufferAttribute(cabs.flatMap(s => [s.node.x, BEACON.y, s.node.z]), 3));
         pg.setAttribute("color", new THREE.Float32BufferAttribute(new Array(cabs.length * 3).fill(0), 3));
-        const pm = new THREE.PointsMaterial({ map: FX.shared().glow, size: 3.4, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        const pm = new THREE.PointsMaterial({ map: FX.shared().glow, size: 5.5, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
         TM.halo = new THREE.Points(pg, pm); TM.halo.name = "tamperBeaconGlow";
         T.root.add(TM.halo);
     }
@@ -570,13 +570,13 @@ function frame(dt) {
         for (let i = TM.orphans.length - 1; i >= 0; i--) { const c = TM.orphans[i]; if (!ctx.traffic.cars.includes(c)) { TM.orphans.splice(i, 1); continue; } if (Math.hypot(c.x - hp.x, c.z - hp.z) > 70) { ctx.traffic.remove(c); TM.orphans.splice(i, 1); } }
     }
     const t = now(), nt = night(), hp = herPos();
-    // the beacons: amber blinking (a caution crossing) · ALL RED, fast, at a jammed one
+    // the beacons: amber blinking (a caution crossing) · ALL RED, steady, at a jammed one (stuck = it never changes)
     if (TM.beacon) {
         let ch = false;
         for (const s of TM.sites) {
             if (s.kind !== "cabinet") continue;
             const jam = R.flagAt(TM.flags, "jam", townId(), s.node.x, s.node.z, t);
-            const lit = jam ? (TM.t % 0.5) < 0.3 : (TM.t % 1.2) < 0.7;
+            const lit = jam ? true : (TM.t % 1.2) < 0.7;
             const col = !lit ? 0x3a2a10 : jam ? 0xff2a1a : 0xffb300;
             if (s.col !== col) {
                 s.col = col; TM.beacon.setColorAt(s.bi, _c.setHex(col)); ch = true;

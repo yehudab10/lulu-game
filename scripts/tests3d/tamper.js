@@ -97,7 +97,7 @@ module.exports = {
       await g(`(${D}.TM.force.hold = true, true)`);
       await t.key("e");
       t.check("held: the ring fills over the box", await t.until(`!!__lulu3d.ctx.tamper.debug.TM.hold || __lulu3d.ctx.tamper.flags().length > 0`, "the hold", 4000), await diag());
-      await t.frames(8); await t.shot("tamper-box-hold");
+      await look("tamper-box-hold", box, 4.5, 2.4, 1.8, 0, 1.0);
       if (!t.check("…and the block goes DARK", await t.until(`__lulu3d.ctx.tamper.flags().some(f => f.id === "dark")`, "dark", 8000))) return;
       await g(`(${D}.TM.force.hold = false, true)`);
       await t.frames(20);
@@ -179,7 +179,7 @@ module.exports = {
       const held = await g(`[...${D}.TM.fx.values()].reduce((a, x) => a + (x.held ? x.held.filter(c => c.speed < 0.6).length : 0), 0)`);
       t.check(`…and sit there, held at the red (${held} stopped)`, held >= 2);
       await g(`(() => { const s = ${D}.TM.sites.find(x => x.id === ${JSON.stringify(cab)}), P = ctx.town.plan, n = P.world(s.node.x, s.node.z, {}), c = P.world(s.lx, s.lz, {});
-        const dx = n.x - c.x, dz = n.z - c.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [n.x + dx / d * 22 + dz / d * 9, 7.5, n.z + dz / d * 22 - dx / d * 9, n.x - dx / d * 4, 2.6, n.z - dz / d * 4]; return true; })()`);
+        const dx = n.x - c.x, dz = n.z - c.z, d = Math.hypot(dx, dz) || 1; window.__tpAt = [n.x + dx / d * 13 + dz / d * 5, 4.2, n.z + dz / d * 13 - dx / d * 5, n.x - dx / d * 2, 3.2, n.z - dz / d * 2]; return true; })()`);
       await t.frames(8); await t.shot("tamper-jam"); await t.L(`(window.__tpAt = null, true)`);
       await g(`(() => { for (const f of ${D}.TM.flags) ${D}.endSite(f.site); return true; })()`);
       await t.frames(10);

@@ -114,7 +114,7 @@ export function partsOf(kind) {
     return [];
 }
 /** The flashing beacon: hung on a span wire over the middle of the crossing (wire height, the lamp's drop + size). */
-export const BEACON = { x: 0.62, wire: 6.0, y: 5.28, r: 0.26 };
+export const BEACON = { x: 0.62, wire: 6.0, y: 5.15, r: 0.4 };
 const _up = new THREE.Vector3(0, 1, 0), _a = new THREE.Vector3(), _b = new THREE.Vector3();
 /** A cabinet's span wire (its pole top → over the crossing) + the beacon's housing there — town-local, no frame. */
 function spanParts(s) {
