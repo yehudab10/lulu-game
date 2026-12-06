@@ -62,10 +62,19 @@ Every row is one rule, asked of the gate; "test" = the `abroad.js` part (`ABROAD
   note, run `abroad` + `jerusalem`. The 📱 row offers 🚐 the sherut back to Ben Gurion from anywhere abroad.
 - **The Mazel Trails coach** (`features/coach`, on main) runs Brooklyn ⇄ Lakewood; Israel's coach / sherut between cities is
   stage 2+ (a destination's own `go()`).
-- **The ER abroad** (needs a rule, stage 2): hearts running out in a city abroad would ask `ctx.civic.claim("er")` for an
-  American hospital. Jerusalem needs its own hospital place, or route `er:admit` abroad to `ctx.abroad.startAbroad()`.
+- **The ER abroad — DONE in `ci/israel1b`**: `index.js` wraps `ctx.er.admit` while she's abroad → 🚑 Ichud Kugel (data
+  `MEDIC`): the ER's own bill (40, never below 0), hearts back, she wakes where she sleeps (`startAbroad()`), one medic line
+  on the travel card; emits `abroad:medic` (test part `er`). When a city there gets its own hospital place, its feature
+  claims `er:admit` first (or `MEDIC` routes to it) — the wrap is the one place to change.
 - **A bed abroad**: `startAbroad()` = the destination's `start()` (Jerusalem: Yaffo St) else Ben Gurion's hall; the cousin's
   couch (ISRAEL.md › A day abroad) is the destination's to add.
 - The terminal hall test (`airport-terminal`) has a pre-existing ✋ overlap at "the family with ten kids" (perks' duty-free cart
-  is nearer) — not this branch's (abroad builds nothing in the hall with the switch off).
+  is nearer) — not this branch's (abroad builds nothing in the hall with the switch off). Not a test-setup fix: the cart's
+  hotspot (`features/perks/jfk.js` › `CART`, foodTalk + dz 3.4) stands where a player would reach for the family too.
+- **The look (`ci/israel1b`)**: the cabin is a whole tube (both seat banks, a curved ceiling, the bins, the aisle light strips —
+  the shell 1 draw, the lights 1) on its own lens (`cabin.js` › `seatCam`: the aisle shot, or 🪟 AT her window — the wing with
+  TKA's winglet, the sky + the cloud deck streaming past, the coast in the last stretch; on by itself after takeoff + before
+  landing, `CABIN.window`); Ben Gurion has the welcome banner (both faces, Hebrew drawn rtl), stone courses, the sloping
+  ramp, palms, the fountain under the round skylight, TKA's arrivals board, the benches moved out of the first frame. Test:
+  `CB.viewMix()` (a grid of rays: sky / wing / ground / cabin / void) + the screenshot's pixels, upright and sideways.
 - Hotel favours (valet, concierge cab) are American; if the hotel ever offers one by phone, ask `ctx.region.allows("valet")`.

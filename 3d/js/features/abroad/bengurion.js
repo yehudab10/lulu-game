@@ -6,6 +6,9 @@
 //             the driver's "next week" and she stays in the hall
 //   DEPARTURES (the back wall) TKA's desk → pick the flight home (already paid) → its line → security's one question → Gate C4
 // Back / LEAVE asks the kerb (never a frame of the American street behind).
+// Its look (ci/israel1b): the welcome banner hung across the hall (ברוכים הבאים · WELCOME TO ISRAEL, both faces, drawn
+// right-to-left), Jerusalem-stone courses on the walls, the long sloping arrivals ramp down the back wall, palms in planters,
+// the round skylight over the fountain, TKA's arrivals board — all in the one baked mesh but the banner, the board, the water.
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
 import { models } from "../../models.js";
@@ -22,6 +25,20 @@ import { Line } from "./line.js";
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const SAY = o => Object.assign({}, o);
 export const BG = { room: null, arriving: false, log: [] };
+/** ברוכים הבאים · WELCOME TO ISRAEL — its own canvas: the Hebrew line drawn with direction rtl (never mirrored). */
+function welcomeTexture() {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 300;
+    const g = c.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 1024, 300);
+    g.fillStyle = "#0D47A1"; g.fillRect(0, 14, 1024, 22); g.fillRect(0, 264, 1024, 22);         // two blue bands
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.direction = "rtl"; g.fillStyle = "#0D47A1"; g.font = "700 118px Fredoka, Arial, sans-serif";
+    g.fillText(SIGNS.hall[0], 512, 112, 980);
+    g.direction = "ltr"; g.fillStyle = "#1565C0"; g.font = "700 64px Fredoka, Arial, sans-serif";
+    g.fillText(SIGNS.hall[1], 512, 212, 980);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
 const note = (ev, d = {}) => { BG.log.push(Object.assign({ ev, t: Date.now() }, d)); if (BG.log.length > 40) BG.log.shift(); };
 const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 const X0 = -12, X1 = 12, Z0 = -5, Z1 = 5, WALL = 5.2;
@@ -45,15 +62,62 @@ function build(rt) {
     rt.pointLight("bg1", "#FFF3DE", 4, 16, 1.4, true);
     rt.bounds = { x0: X0 + 0.4, x1: X1 - 0.4, z0: Z0 + 0.4, z1: Z1 - 0.3 };
     rt.cols.length = 0;
-    // the shell: Jerusalem-stone floor + walls, a long skylight strip
+    // the shell: a pale stone floor, Jerusalem-stone walls laid in courses (warm, a shade apart, staggered joints), a ceiling
     B.box(X1 - X0, 0.08, Z1 - Z0, "#E8DCC4", 0, -0.04, 0);
     for (let i = 0; i < 8; i++) B.box(0.04, 0.085, Z1 - Z0, "#D8C9AC", X0 + 3 * i, -0.035, 0);
-    B.box(X1 - X0, WALL, 0.2, "#EFE3CB", 0, WALL / 2, Z0 - 0.1);
-    B.box(0.2, WALL, Z1 - Z0, "#EFE3CB", X0 - 0.1, WALL / 2, 0);
-    B.box(0.2, WALL, Z1 - Z0, "#EFE3CB", X1 + 0.1, WALL / 2, 0);
+    B.box(X1 - X0, WALL, 0.2, "#D9C49C", 0, WALL / 2, Z0 - 0.1);
+    B.box(0.2, WALL, Z1 - Z0, "#D9C49C", X0 - 0.1, WALL / 2, 0);
+    B.box(0.2, WALL, Z1 - Z0, "#D9C49C", X1 + 0.1, WALL / 2, 0);
+    const STONE = ["#E9D7B2", "#DFCA9F", "#ECDDBC", "#E3CFA8"], CH = 0.52;
+    for (let r = 0; r * CH < WALL; r++) {
+        const y = r * CH + CH / 2 - 0.01, h = CH - 0.03;
+        B.box(X1 - X0, h, 0.04, STONE[r % 4], 0, y, Z0 + 0.01);
+        B.box(0.04, h, Z1 - Z0, STONE[(r + 2) % 4], X0 + 0.01, y, 0);
+        B.box(0.04, h, Z1 - Z0, STONE[(r + 1) % 4], X1 - 0.01, y, 0);
+        for (let x = X0 + 0.6 + (r % 2) * 0.7; x < X1; x += 1.4) B.box(0.035, h, 0.05, "#C9B28A", x, y, Z0 + 0.02);
+        for (let z = Z0 + 0.5 + (r % 2) * 0.7; z < Z1; z += 1.4) { B.box(0.05, h, 0.035, "#C9B28A", X0 + 0.02, y, z); B.box(0.05, h, 0.035, "#C9B28A", X1 - 0.02, y, z); }
+    }
+    B.box(X1 - X0, 0.2, Z1 - Z0, "#F4ECDC", 0, WALL + 0.1, 0);                     // the ceiling
     B.box(X1 - X0, 0.3, 1.4, "#FFFFFF", 0, WALL - 0.15, Z0 + 1.2);
     B.col("back", X0 - 1, X1 + 1, Z0 - 0.5, Z0 + 0.1);
-    B.sign(SIGNS.hall, -0.5, 4.1, Z0 + 0.02, 4.4, 1.2, { bg: "#0D47A1", fg: ["#FFFFFF", "#FFD54F"], font: 90, emissive: 0.25 });
+    // the long sloping arrivals ramp down the back wall (what the hall is known for): a stone deck + its parapet + piers
+    {
+        const xa = X0 + 0.2, ya = 3.1, xb = -0.6, yb = 0.04, len = Math.hypot(xb - xa, yb - ya), a = Math.atan2(yb - ya, xb - xa);
+        const deck = B.box(len, 0.16, 0.9, "#E4D3B0", (xa + xb) / 2, (ya + yb) / 2, Z0 + 0.5); deck.rotation.z = a;
+        const par = B.box(len, 0.85, 0.14, "#DCC69C", (xa + xb) / 2, (ya + yb) / 2 + 0.5, Z0 + 0.97); par.rotation.z = a;
+        const cap = B.box(len, 0.06, 0.2, "#F1E6CF", (xa + xb) / 2, (ya + yb) / 2 + 0.95, Z0 + 0.97); cap.rotation.z = a;
+        for (const x of [-9.4, -7.0, -4.6]) { const y = ya + (x - xa) * (yb - ya) / (xb - xa); B.box(0.4, y, 0.4, "#D6BF93", x, y / 2, Z0 + 0.5); }
+        B.col("ramp", -5.0, -0.3, Z0 - 0.2, Z0 + 1.1);
+    }
+    // the round fountain hall's skylight (the ceiling's bright disc) + the water falling from it into a stone basin
+    const FX = -8.4, FZ = 3.0;
+    B.cyl(2.1, 0.06, "#E3F2FD", FX, WALL - 0.02, FZ, 28);
+    B.cyl(2.25, 0.08, "#CDB894", FX, WALL - 0.05, FZ, 28);
+    B.cyl(1.15, 0.42, "#D6BF93", FX, 0.21, FZ, 24);
+    B.cyl(1.0, 0.44, "#4FA3D1", FX, 0.22, FZ, 24);
+    B.col("fountain", FX - 1.15, FX + 1.15, FZ - 1.15, FZ + 1.15);
+    const water = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.28, 0.42, WALL - 0.4, 14, 1, true)), rt.own(new THREE.MeshBasicMaterial({ color: "#B3E5FC", transparent: true, opacity: 0.45, depthWrite: false })));
+    water.position.set(FX, (WALL - 0.4) / 2 + 0.4, FZ); rt.add(water);
+    // palms in stone planters
+    for (const [px, pz] of [[-10.9, 4.2], [-4.6, 4.2], [6.9, 4.4]]) {
+        B.box(0.9, 0.7, 0.9, "#D6BF93", px, 0.35, pz);
+        B.box(0.8, 0.05, 0.8, "#5D4A36", px, 0.71, pz);
+        B.cyl(0.11, 2.6, "#8D6E63", px, 2.0, pz, 8);
+        for (let k = 0; k < 7; k++) {
+            const ry = k * Math.PI * 2 / 7 + px, f = B.box(1.5, 0.04, 0.3, k % 2 ? "#4E8A3A" : "#5E9E45", px + Math.cos(ry) * 0.62, 3.12, pz - Math.sin(ry) * 0.62, ry);
+            f.rotation.z = -0.42;
+        }
+        B.col("palm" + px, px - 0.5, px + 0.5, pz - 0.5, pz + 0.5);
+    }
+    // the welcome banner hung across the hall (both faces: arriving she reads it ahead, in the hall it's behind the greeters)
+    {
+        const tex = rt.own(welcomeTexture()), mat = rt.own(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.25 }));
+        const geo = rt.own(new THREE.PlaneGeometry(6.6, 1.93));
+        for (const ry of [Math.PI / 2, -Math.PI / 2]) { const m = new THREE.Mesh(geo, mat); m.position.set(-0.4 + (ry > 0 ? -0.03 : 0.03), 4.05, 0.6); m.rotation.y = ry; rt.add(m); }
+        for (const z of [-2.5, 3.7]) B.box(0.02, WALL - 5.05 + 0.2, 0.02, "#9E9E9E", -0.4, 5.12, z);
+    }
+    // TKA's arrivals board (the only airline here; no real names)
+    B.sign(SIGNS.board, 1.6, 3.55, Z0 + 0.03, 3.8, 1.5, { bg: "#101820", fg: ["#FFFFFF", "#FFD54F", "#FFD54F", "#FF8A65"], font: 60, sizes: [0.9, 0.62, 0.62, 0.62], emissive: 0.4 });
     // ARRIVALS: the jet-bridge door (left wall), the passport booths, a low barrier between them
     B.box(0.12, 2.6, 1.8, "#90A4AE", X0 + 0.07, 1.3, -1.2);
     B.sign(["← GATES", "שערים"], X0 + 0.15, 3.0, -1.2, 1.3, 0.5, { bg: "#263238", fg: "#FFFFFF", ry: Math.PI / 2, font: 70 });
@@ -62,7 +126,7 @@ function build(rt) {
         B.box(1.3, 0.06, 1.1, "#263238", PC.x, 1.18, z - 0.9);
         B.col("pc" + z, PC.x - 0.65, PC.x + 0.65, z - 1.45, z - 0.35);
     }
-    B.sign(SIGNS.passport, PC.x, 2.6, Z0 + 0.02, 2.6, 0.8, { bg: "#263238", fg: ["#FFFFFF", "#FFD54F"], font: 80 });
+    B.sign(SIGNS.passport, PC.x, 3.45, Z0 + 0.03, 2.6, 0.8, { bg: "#263238", fg: ["#FFFFFF", "#FFD54F"], font: 80 });
     // the barrier (open only once she's stamped): x = PC.x, everywhere but the booth lanes
     const bars = [[Z0, PC.zs[0] - 1.45], [PC.zs[0] - 0.35 + 0.9, PC.zs[1] - 1.45], [PC.zs[1] - 0.35 + 0.9, Z1]];
     d.gate = [];
@@ -84,7 +148,8 @@ function build(rt) {
     B.box(0.8, 1.1, 0.5, "#455A64", SEC.x, 0.55, SEC.z - 0.6); B.col("sec", SEC.x - 0.45, SEC.x + 0.45, SEC.z - 0.9, SEC.z - 0.3);
     B.box(0.12, 2.6, 1.6, "#78909C", X1 - 0.07, 1.3, GATE.z);
     B.sign(["GATE C4 · TKA", "שער C4"], X1 - 0.15, 3.0, GATE.z, 1.6, 0.5, { bg: "#263238", fg: "#FFFFFF", ry: -Math.PI / 2, font: 64 });
-    for (let i = 0; i < 3; i++) { B.box(1.8, 0.45, 0.5, "#5D4037", 6.6 + (i % 2) * 2.2, 0.23, -0.4 + i * 1.0); }
+    // benches (steel, with backs) along the front, out of the hall's first frame
+    for (const bx of [5.2, 8.6]) { B.box(1.8, 0.08, 0.5, "#B0BEC5", bx, 0.45, Z1 - 0.55); B.box(1.8, 0.5, 0.06, "#90A4AE", bx, 0.72, Z1 - 0.3); B.box(0.06, 0.45, 0.45, "#78909C", bx - 0.8, 0.22, Z1 - 0.55); B.box(0.06, 0.45, 0.45, "#78909C", bx + 0.8, 0.22, Z1 - 0.55); B.col("bench" + bx, bx - 0.95, bx + 0.95, Z1 - 0.85, Z1); }
     B.bake();
     // ── people ──
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 8 : 12 });
@@ -95,7 +160,7 @@ function build(rt) {
     for (let i = 0; i < 7; i++) C.add({ look: i % 3 === 2 ? "kid" : i % 2 ? "woman" : "man", x: 2.0 + (i % 2) * 0.6, z: -0.8 + i * 0.75, ry: -Math.PI / 2, pose: { hold: i % 2 === 0, cheer: i === 3 }, seed: 0.13 * i + 0.2 });
     for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: 5.4 + i * 1.6, z: 3.6 - (i % 2) * 0.8, ry: Math.PI * (i % 2), bag: true, seed: 0.31 * i + 0.1 });
     // where she starts: off the plane (arriving) or in the hall
-    if (BG.arriving) { rt.lulu.obj.position.set(X0 + 0.9, 0, -1.2); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = false; }
+    if (BG.arriving) { rt.lulu.obj.position.set(X0 + 3.0, 0, -1.2); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = false; }
     else { rt.lulu.obj.position.set(4.2, 0, 1.4); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = true; }
     setLanes(d, d.stamped);
     BG.arriving = false;

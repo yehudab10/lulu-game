@@ -3,11 +3,16 @@
 // Her seat (economy: a window seat in rows 4–9; business: a seat that lies flat in row 1–2), the sky going past, the seat-back
 // map, the kosher meal (double-wrapped), her neighbour; ✋ in her seat = one menu; 😴 after a few seconds = sleep till we land.
 // Friends who booked the same flight share it (features/together SHARED.tkaCabin = the flight). Landing → the next room.
+// The shell is a whole tube (ci/israel1b): both seat banks, a curved ceiling with the overhead bins + the aisle light strips
+// (the shell baked = 1 draw, the lights = 1), framed from the aisle so it fills a phone upright. 🪟 THE WINDOW VIEW: the lens
+// at her window — the wing (TKA's winglet), the sky + clouds going past, and on the way in the coast coming up — by itself
+// for a few seconds after takeoff + before landing, or from her seat's menu (an outside group, drawn only then: ~5 draws).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { ctx, emit } from "../../core/ctx.js";
+import { ctx, emit, css } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { defineInterior, pick } from "../interiors/engine.js";
+import { input } from "../../input.js";
 import { SHARED } from "../together/rooms.js";
 import { Crowd } from "../airport/terminal-crowd.js";
 import { L, CABIN } from "./data.js";
@@ -15,7 +20,8 @@ import { S } from "./region.js";
 import * as TK from "./tickets.js";
 import { kit, transit, cardShow } from "./kit.js";
 
-const X0 = -8.2, X1 = 8.2, ZW = -1.95, ZF = 2.3, PITCH = 0.86, ROW0 = -6.6;
+const X0 = -8.2, X1 = 8.2, ZW = -1.95, ZF = 3.05, PITCH = 0.86, ROW0 = -6.6, AISLE = 0.55;
+const ceilY = z => 2.12 + 0.5 * Math.sin(Math.PI * Math.max(0, Math.min(1, (z - ZW) / (ZF - ZW))));
 const rowX = r => ROW0 + (r - 1) * PITCH;
 export const CB = { landed: null, log: [] };
 const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
@@ -24,8 +30,9 @@ const def = defineInterior({
     id: "tkaCabin", name: "the plane", short: "the plane", emoji: "✈️",
     title: "✈️ TKA · IN FLIGHT", tagline: "Please remain seated",
     model: "homesKit", models: ["airportTerminalProps", "npcMan", "npcWoman", "npcKid", "copPerson"],
-    music: "../story-relax.mp3", light: "indoor", sky: "#9CC9F0",
-    cam: { dist: 3.6, height: 2.0, lookY: 0.9, clampX: 6.5 }, walkSpeed: 2.2, noWalkOut: true, sharedLife: false,
+    music: "../story-relax.mp3", light: "indoor", sky: "#B9B3C9",
+    // (the camera is the cabin's own — seatCam below: from the aisle, or at her window; fixed = the free orbit stays off)
+    cam: { dist: 3.6, height: 2.0, lookY: 0.9, clampX: 6.5, fixed: true }, walkSpeed: 2.2, noWalkOut: true, sharedLife: false,
     build, tick, luluPost, dispose,
 });
 SHARED.tkaCabin = () => { const st = TK.status(); return st.f ? st.f.no.replace(/\s/g, "") + "-" + st.f.k : null; };
@@ -61,22 +68,43 @@ function build(rt) {
     // light: a warm cabin
     const set = rt.set; set.hemi.color.set("#FFF4E0"); set.hemi.groundColor.set("#8D8A86"); set.hemi.intensity = 1.5; set.sun.intensity = 0.9;
     rt.pointLight("cab1", "#FFF1DC", 3, 10, 1.6, true);
-    // the shell: floor, the window wall, the overhead bins, the ceiling strip, the front bulkhead
+    // the shell: floor + the aisle runner, both side walls, the overhead bins on both sides, a curved ceiling, the bulkheads
     B.box(X1 - X0, 0.08, ZF - ZW, "#5C6BC0", 0, -0.04, (ZW + ZF) / 2);
-    B.box(X1 - X0, 0.5, 0.06, "#37474F", 0, 0.01, 0.75);                          // the aisle runner's edge
-    B.box(X1 - X0, 2.5, 0.14, "#ECEFF1", 0, 1.25, ZW - 0.07);
-    B.box(X1 - X0, 0.42, 0.62, "#E0E0E0", 0, 2.12, ZW + 0.31);                    // overhead bins
-    B.box(X1 - X0, 0.06, 0.62, "#90A4AE", 0, 1.9, ZW + 0.31);
-    B.box(X1 - X0, 0.1, 1.4, "#F5F5F5", 0, 2.5, ZW + 0.7);
-    B.box(0.14, 2.5, ZF - ZW, "#D7CCC8", X0, 1.25, (ZW + ZF) / 2);
-    B.box(0.14, 2.5, ZF - ZW, "#D7CCC8", X1, 1.25, (ZW + ZF) / 2);
+    B.box(X1 - X0, 0.012, 0.62, "#3949AB", 0, 0.006, AISLE);                     // the aisle runner
+    for (const [z, sg] of [[ZW, -1], [ZF, 1]]) {
+        B.box(X1 - X0, 2.3, 0.14, "#ECEFF1", 0, 1.15, z + sg * 0.07);             // the side wall (the windows sit on it)
+        B.box(X1 - X0, 0.36, 0.1, "#CFD8DC", 0, 0.18, z - sg * 0.05);               // the kick panel
+        B.box(X1 - X0, 0.42, 0.62, "#E7E3DA", 0, 1.98, z - sg * 0.31);              // the overhead bins
+        B.box(X1 - X0, 0.05, 0.64, "#9AA5AE", 0, 1.75, z - sg * 0.31);              // …their underside
+        B.box(X1 - X0, 0.36, 0.03, "#D9D3C7", 0, 1.98, z - sg * 0.625);             // …their doors' face
+        for (let x = X0 + 1.1; x < X1; x += 1.64) B.box(0.02, 0.36, 0.035, "#B9B2A5", x, 1.98, z - sg * 0.64);   // the seams
+    }
+    const N = 10;
+    for (let i = 0; i < N; i++) {           // the curved ceiling: ten tilted panels from wall to wall
+        const za = ZW + (ZF - ZW) * i / N, zb = ZW + (ZF - ZW) * (i + 1) / N, ya = ceilY(za), yb = ceilY(zb);
+        const o = B.box(X1 - X0, 0.05, Math.hypot(zb - za, yb - ya) + 0.02, "#F3EFE7", 0, (ya + yb) / 2 + 0.03, (za + zb) / 2);
+        o.rotation.x = -Math.atan2(yb - ya, zb - za);
+    }
+    B.box(0.14, 2.7, ZF - ZW, "#D7CCC8", X0, 1.35, (ZW + ZF) / 2);
+    B.box(0.14, 2.7, ZF - ZW, "#D7CCC8", X1, 1.35, (ZW + ZF) / 2);
+    B.box(0.06, 0.5, 0.9, "#1A237E", X0 + 0.1, 2.0, AISLE);                        // the exit sign's frame
+    // the aisle lights (two strips along the ceiling) + the bins' reading lights: ONE merged, unlit mesh
+    {
+        const lg = [];
+        const strip = (len, w, x, y, z, ry = 0) => { const g = new THREE.BoxGeometry(len, 0.02, w); if (ry) g.rotateX(ry); g.translate(x, y, z); lg.push(g); };
+        for (const z of [AISLE - 0.42, AISLE + 0.42]) strip(X1 - X0 - 0.4, 0.07, 0, ceilY(z) - 0.005, z, -Math.atan2(ceilY(z + 0.05) - ceilY(z - 0.05), 0.1));
+        for (const z of [ZW + 0.6, ZF - 0.6]) for (let r = 1; r <= CABIN.rows + 2; r++) strip(0.12, 0.05, rowX(r) - 0.05, 1.72, z);
+        const lm = new THREE.Mesh(rt.own(mergeGeometries(lg)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFF1CF" })));
+        for (const g of lg) g.dispose();
+        rt.add(lm);
+    }
     B.sign(["TKA", "TRANS KUGEL AIRLINES"], X0 + 0.09, 1.7, 0.2, 1.4, 0.5, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], ry: Math.PI / 2, font: 80 });
     // seats: rows of three on the window side (the aisle in front); business: two wide seats up front
     d.seats = [];
     const myRow = biz ? 1 : Math.max(CABIN.economyRow[0], Math.min(CABIN.economyRow[1], parseInt(st.seat || "6", 10) || 6));
     for (let r = 1; r <= CABIN.rows + 2; r++) {
         const x = rowX(r), bizRow = r <= 2;
-        const zs = bizRow ? [-1.15] : [-1.45, -0.95, -0.45];
+        const zs = bizRow ? [-1.15, 2.25] : [-1.45, -0.95, -0.45, 1.55, 2.05, 2.55];
         for (const z of zs) {
             const w = bizRow ? 1.0 : 0.46, col = bizRow ? "#3E2723" : "#283593";
             B.box(0.48, 0.12, w, col, x, 0.44, z);
@@ -84,7 +112,7 @@ function build(rt) {
             B.box(0.48, 0.06, 0.06, "#9E9E9E", x, 0.62, z + w / 2);
             d.seats.push({ r, x, z, biz: bizRow });
         }
-        if (bizRow) B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, -1.15);       // a privacy wall
+        if (bizRow) { B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, -1.15); B.box(0.1, 1.2, 1.3, "#BCAAA4", x - 0.42, 0.6, 2.25); }   // privacy walls
     }
     // her seat
     const mine = d.seats.find(s => s.r === myRow && (biz ? true : s.z === -1.45)) || d.seats[0];
@@ -92,7 +120,10 @@ function build(rt) {
     // the windows: one merged mesh, one sky texture (it scrolls past — a texture offset, nothing per frame allocated)
     d.sky = rt.own(skyTexture());
     const geos = [];
-    for (let r = 1; r <= CABIN.rows + 2; r++) { const g = new THREE.PlaneGeometry(0.34, 0.46); g.translate(rowX(r) - 0.08, 1.3, ZW + 0.005); geos.push(g); }
+    for (let r = 1; r <= CABIN.rows + 2; r++) {
+        const g = new THREE.PlaneGeometry(0.34, 0.46); g.translate(rowX(r) - 0.08, 1.3, ZW + 0.005); geos.push(g);
+        const h = new THREE.PlaneGeometry(0.34, 0.46); h.rotateY(Math.PI); h.translate(rowX(r) - 0.08, 1.3, ZF - 0.005); geos.push(h);
+    }
     const wm = new THREE.Mesh(rt.own(mergeGeometries(geos)), rt.own(new THREE.MeshBasicMaterial({ map: d.sky })));
     for (const g of geos) g.dispose();
     rt.add(wm);
@@ -112,7 +143,7 @@ function build(rt) {
     const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 6 : 10 });
     let n = 0;
     for (const s of d.seats) {
-        if (s === mine || (s.r === mine.r && !biz && s.z === -0.95 && false)) continue;
+        if (s === mine || (s.r === mine.r && s.z < 0) || (s.r === mine.r + 1 && s.z === -0.45)) continue;   // (her row + the aisle seat behind: the camera looks at her across them)
         const busy = s.biz ? s.r === 2 : (n++ % 7) !== 3;
         if (!busy) continue;
         C.add({ look: (s.r + Math.round(s.z * 10)) % 5 === 0 ? "kid" : (s.r + n) % 2 ? "woman" : "man", x: s.x, z: s.z, y: 0.02, ry: -Math.PI / 2, pose: { sit: true }, seed: (s.r * 0.37 + s.z * 0.11 + 1) % 1, collide: false });
@@ -127,6 +158,9 @@ function build(rt) {
     // ✋ one menu in her seat
     rt.hot({ id: "flight", x: mine.x, z: mine.z, r: 1.6, label: () => d.t > CABIN.sleepAfter ? `${L.sleepLabel} · ✈️ more` : "✈️ In flight", action: r => menu(r) });
     rt.askLeave = async () => { await rt.say("Lulu", "Get off? We're at thirty-six thousand feet. I checked the door. It's a no.", { emoji: "🚪" }); };
+    outside(rt);
+    d.win = 0; d.winOn = false; d.camMode = "";
+    rt.updateCamera = (dt, snap) => seatCam(rt, dt, snap);      // (this room's own lens: the aisle shot / her window)
     CB.room = rt;
     emit("abroad:cabin", { in: true, k: d.f.k, dir });
 }
@@ -134,7 +168,7 @@ async function menu(rt) {
     const d = rt.data;
     const opts = [], acts = [];
     if (d.t > CABIN.sleepAfter) { opts.push(L.sleepLabel); acts.push(sleep); }
-    opts.push("🪟 Look out the window"); acts.push(r => { r.focusAt = new THREE.Vector3(d.mine.x - 0.08, 1.3, ZW); r.wait(3.5).then(() => { r.focusAt = null; }); return r.say("Lulu", pick(L.windowLines), { emoji: "🪟" }); });
+    opts.push("🪟 Look out the window"); acts.push(r => { d.win = CABIN.window.look; return r.say("Lulu", pick(L.windowLines), { emoji: "🪟" }); });
     opts.push("🗺️ The seat-back map"); acts.push(r => r.say("Lulu", pick(L.mapLines), { emoji: "🗺️" }));
     opts.push("💬 Your neighbour"); acts.push(r => r.say("Lulu", pick(L.neighbour), { emoji: "💬" }));
     if (d.cartHere && !d.ate) { opts.unshift("🍽️ The meal"); acts.unshift(meal); }
@@ -175,7 +209,12 @@ function tick(rt, dt) {
     if (d.sky) d.sky.offset.x = (d.sky.offset.x + dt * 0.035) % 1;
     // takeoff: a shake + the clap
     if (!d.tookOff && d.t > 3) { d.tookOff = true; d.shake = 1.2; rt.bubble(L.takeoff, rt.lulu.obj, 3.2); }
-    if (d.shake > 0) { d.shake -= dt; rt.set.camera.position.y += Math.sin(d.t * 60) * 0.01 * d.shake; }
+    if (d.shake > 0) d.shake -= dt;
+    // 🪟 the window view: on by itself after takeoff + before landing, or for a few seconds from the menu (held while she talks)
+    const W = CABIN.window;
+    if (d.win > 0 && !(ctx.dialogOpen && d.win < 1)) d.win -= dt;
+    d.winOn = d.phase !== "landing" && (d.win > 0 || (d.t > W.afterTakeoff[0] && d.t < W.afterTakeoff[1]) || d.t > CABIN.flight - W.beforeLanding);
+    outsideTick(rt, dt);
     if ((d.mapT = (d.mapT || 0) - dt) <= 0) { d.mapT = 2; drawMap(d.mapC, d.t / CABIN.flight); d.mapTex.needsUpdate = true; }
     // the cart comes round
     if (d.t > CABIN.meal && !d.ate) {
@@ -195,5 +234,141 @@ function luluPost(rt) {
     if (!d.sit) return;
     o.position.set(d.sit.x, 0.02, d.sit.z); o.rotation.y = d.sit.ry; rt.vel.set(0, 0, 0);
 }
-function dispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); CB.room = null; emit("abroad:cabin", { in: false }); }
+function dispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); frame(false); CB.room = null; emit("abroad:cabin", { in: false }); }
+
+// ── 🪟 outside: the sky dome, the cloud deck, the sea, the coast (the last stretch), the wing — a group drawn only in the view ──
+const SKY_R = 280, WY = -0.45;     // (the wing's top: a metre and a half under her window)
+function cloudTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d");
+    for (let i = 0; i < 46; i++) {
+        const x = (i * 157) % 512, y = (i * 263) % 512, r = 26 + (i * 37) % 44;
+        for (const [ox, oy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) {
+            const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+            gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.6, "rgba(255,255,255,0.7)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+            g.fillStyle = gr; g.beginPath(); g.ellipse(x + ox, y + oy, r * 1.6, r, 0, 0, Math.PI * 2); g.fill();
+        }
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5);
+    return t;
+}
+function landTexture() {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = "#9DB36B"; g.fillRect(0, 0, 512, 512);
+    const F = ["#B7C47F", "#8FA65C", "#C9B27C", "#A7B86E", "#7E9A55"];
+    for (let i = 0; i < 90; i++) { g.fillStyle = F[i % F.length]; g.fillRect((i * 97) % 470, (i * 61) % 490, 24 + (i * 13) % 40, 18 + (i * 29) % 36); }
+    g.fillStyle = "#EDE6D6"; for (let i = 0; i < 120; i++) g.fillRect(380 + (i * 37) % 100, (i * 53) % 512, 7, 6);   // the city by the sea
+    g.fillStyle = "#6E7B6A"; g.fillRect(0, 250, 470, 4);                                                                  // a highway
+    g.fillStyle = "#F2DFA6"; g.fillRect(480, 0, 32, 512);                                                                 // the beach
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+function outside(rt) {
+    const d = rt.data, m = d.mine, G = d.out = new THREE.Group();
+    G.visible = false;
+    const tag = (o, v) => { o.userData.view = v; return o; };
+    // the dome: a vertex-coloured gradient (deep blue up top → haze at the horizon → pale below)
+    const sg = new THREE.SphereGeometry(SKY_R, 24, 14), pos = sg.attributes.position, col = new Float32Array(pos.count * 3);
+    const top = new THREE.Color("#2F6BC9"), mid = new THREE.Color("#B9D9F5"), low = new THREE.Color("#E6EFF6"), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i) / SKY_R;
+        if (y >= 0) c.copy(mid).lerp(top, Math.pow(y, 0.6)); else c.copy(mid).lerp(low, Math.min(1, -y * 3));
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    sg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    G.add(tag(new THREE.Mesh(rt.own(sg), rt.own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false }))), "sky"));
+    // the sea far below, the coast (slides in over the last stretch), the cloud deck between
+    const sea = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(SKY_R * 1.8, SKY_R * 1.8)), rt.own(new THREE.MeshBasicMaterial({ color: "#3A78B5", fog: false })));
+    sea.rotation.x = -Math.PI / 2; sea.position.set(m.x, -60, ZW); G.add(tag(sea, "ground"));
+    const land = d.land = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(320, 420)), rt.own(new THREE.MeshBasicMaterial({ map: rt.own(landTexture()), fog: false })));
+    land.rotation.x = -Math.PI / 2; land.position.set(m.x - 600, -59.8, ZW - 160); land.visible = false; G.add(tag(land, "ground"));
+    d.clouds = rt.own(cloudTexture());
+    const deck = d.deck = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(SKY_R * 1.7, SKY_R * 1.7)), rt.own(new THREE.MeshBasicMaterial({ map: d.clouds, transparent: true, opacity: 0.9, depthWrite: false, fog: false })));
+    deck.rotation.x = -Math.PI / 2; deck.position.set(m.x, -16, ZW); G.add(tag(deck, "sky"));
+    // the wing: a swept, tapered slab off the fuselage below her window (seat-relative: every window seat sees it), an engine
+    // under it and TKA's navy winglet with the gold stripe — three meshes
+    const sh = new THREE.Shape(), rx = m.x - 0.6, span = 10.5;
+    sh.moveTo(rx, 0); sh.lineTo(rx + 3.8, 0); sh.lineTo(rx + 6.3, -span); sh.lineTo(rx + 5.2, -span); sh.lineTo(rx, 0);
+    const wg = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false });
+    wg.rotateX(Math.PI / 2); wg.translate(0, WY, ZW - 0.35);
+    const wmat = rt.own(new THREE.MeshStandardMaterial({ color: "#EEF2F7", roughness: 0.45, metalness: 0.1 }));
+    const wing = new THREE.Mesh(rt.own(wg), wmat); G.add(tag(wing, "wing"));
+    const eng = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.62, 0.55, 2.6, 16)), wmat);
+    eng.rotation.z = Math.PI / 2; eng.position.set(rx + 2.0, WY - 0.8, ZW - 3.6); G.add(tag(eng, "wing"));
+    const wl = new THREE.Shape();
+    wl.moveTo(0, 0); wl.lineTo(1.1, 0); wl.lineTo(1.5, 1.5); wl.lineTo(1.0, 1.5); wl.lineTo(0, 0);
+    const wlg = new THREE.ExtrudeGeometry(wl, { depth: 0.08, bevelEnabled: false });
+    wlg.translate(rx + 5.2, WY + 0.08, ZW - 0.35 - span);
+    G.add(tag(new THREE.Mesh(rt.own(wlg), rt.own(new THREE.MeshStandardMaterial({ color: "#1A237E", roughness: 0.5 }))), "wing"));
+    rt.add(G);
+}
+function outsideTick(rt, dt) {
+    const d = rt.data, G = d.out;
+    if (!G) return;
+    G.visible = d.winOn;
+    frame(d.winOn);
+    if (!d.winOn) return;
+    d.clouds.offset.x = (d.clouds.offset.x + dt * 0.09) % 1;                 // (the deck streams back past the wing)
+    const W = CABIN.window, c0 = CABIN.flight - W.coast, u = (d.t - c0) / W.coast;
+    d.land.visible = u > 0;
+    if (u > 0) d.land.position.x = d.mine.x - 140 + Math.min(1.2, u) * 220 - 160;    // (its beach comes in from ahead, under the wing)
+    d.deck.material.opacity = u > 0 ? Math.max(0.3, 0.9 - u * 0.8) : 0.9;
+}
+// the window's frame: a rounded port drawn over the picture while the view is on (CSS, no 3D)
+css("abroadPort", `#abroadPort { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#abroadPort.on { opacity: 1; }
+#abroadPort i { position: absolute; inset: 3.5vmin; border-radius: 30vmin / 26vmin; box-shadow: 0 0 0 200vmax #E8E3D9, inset 0 0 4vmin 1vmin rgba(60,50,40,.35); }`);
+const port = document.createElement("div");
+port.id = "abroadPort"; port.innerHTML = "<i></i>";
+document.body.insertBefore(port, document.getElementById("hud") || document.getElementById("screen"));     // (under the HUD)
+function frame(on) { if (port.classList.contains("on") !== on) port.classList.toggle("on", on); }
+
+// ── the cabin's lens: from the aisle (her at her window, the bins + the ceiling over her) or AT the window ──
+const CV = new THREE.Vector3(), CL = new THREE.Vector3(), CT = new THREE.Vector3();
+function seatCam(rt, dt, snap) {
+    const d = rt.data, cam = rt.set.camera, m = d.mine, up = cam.aspect < 1;
+    if (!m) return;
+    const mode = d.winOn ? "win" : "seat";
+    if (mode !== d.camMode) { d.camMode = mode; snap = true; }
+    const lx = input.lookX || 0, ly = input.lookY || 0;
+    let fov;
+    if (d.winOn) {
+        CV.set(m.x - 0.08, 1.32, ZW - 0.3);
+        CT.set(m.x + 1.7 + lx * 3, -0.35 + ly * 2.5, ZW - 8);
+        fov = up ? 72 : 50;
+    } else {
+        CV.set(m.x + (up ? 1.45 : 1.6), up ? 1.92 : 1.8, up ? 0.62 : 1.0);
+        CT.set(m.x - (up ? 0.2 : 1.1) + lx * 1.4, 1.05 + ly * 0.6, m.z + 0.15);
+        fov = up ? 66 : 54;
+    }
+    const k = snap ? 1 : 1 - Math.exp(-dt * 6);
+    cam.position.lerp(CV, k);
+    if (snap) CL.copy(CT); else CL.lerp(CT, k);
+    if (d.shake > 0) cam.position.y += Math.sin(d.t * 60) * 0.01 * d.shake;
+    cam.lookAt(CL);
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+}
+/** Tests: what's on screen through the lens now — a grid of rays → the share of { sky, wing, ground, cabin, void }. */
+const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
+CB.viewMix = (cols = 18, rows = 32) => {
+    const rt = CB.room; if (!rt) return null;
+    const cam = rt.set.camera, out = { sky: 0, wing: 0, ground: 0, cabin: 0, void: 0 }, sc = rt.set.scene;
+    cam.updateMatrixWorld();
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+        NDC.set((i + 0.5) / cols * 2 - 1, (j + 0.5) / rows * 2 - 1);
+        RC.setFromCamera(NDC, cam);
+        const hit = RC.intersectObjects(sc.children, true).find(h => {
+            for (let o = h.object; o; o = o.parent) if (!o.visible) return false;
+            const mt = h.object.material;
+            return !!mt && !(mt.transparent && mt.opacity < 0.6);          // (a thinned cloud deck: what's under it shows)
+        });
+        let v = "void";
+        if (hit) { v = "cabin"; for (let o = hit.object; o; o = o.parent) if (o.userData.view) { v = o.userData.view; break; } }
+        out[v]++;
+    }
+    const n = cols * rows;
+    for (const k in out) out[k] = Math.round(out[k] / n * 1000) / 1000;
+    return out;
+};
 export { def as cabinDef };

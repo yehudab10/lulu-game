@@ -12,7 +12,7 @@
 //   RELOAD    a reload abroad starts abroad; her cars never move; Dina's mode gets nothing; no coins ever come out
 //   DEPORT    caught abroad → the next flight home, the return forfeited (no second court)
 //   KERB      the kerb → a city (addDestination: the card lifts when it's there) · 📱 the sherut back to the airport
-// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,kerb,deport,reload to run parts.
+// Set ABROAD_PART=gate,passport,trip,missed,wanted,broke,kerb,er,deport,reload to run parts.
 const W = require("../lib/qawatch.js");
 
 const PART = (process.env.ABROAD_PART || "").split(",").filter(Boolean);
@@ -42,6 +42,20 @@ async function body(t) {
   const dialog = () => t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
   const roomId = () => g(`(${R} && ${R}.def.id) || ""`);
   const inRoom = (id, label, ms = 90000) => t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === ${JSON.stringify(id)} && window.__interiors.room.ready && !document.getElementById("abroadCard")?.classList.contains("on")`, label, ms);
+  /** The screenshot's pixels: share near-black, the room's empty background (the cabin's sky colour), the window port's frame. */
+  async function pixels() {
+    const b64 = (await t.page.screenshot()).toString("base64");
+    return t.page.evaluate(async src => {
+      const im = new Image(); im.src = "data:image/png;base64," + src; await im.decode();
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+      const px = x.getImageData(0, 0, c.width, c.height).data, near = (i, r, g, b) => Math.abs(px[i] - r) < 5 && Math.abs(px[i + 1] - g) < 5 && Math.abs(px[i + 2] - b) < 5;
+      let n = 0, dark = 0, bg = 0, frame = 0;
+      for (let i = 0; i < px.length; i += 4 * 7) { n++; if (px[i] + px[i + 1] + px[i + 2] < 75) dark++; if (near(i, 185, 179, 201)) bg++; if (near(i, 232, 227, 217)) frame++; }
+      const r = v => Math.round(v / n * 1000) / 1000;
+      return { dark: r(dark), bg: r(bg), frame: r(frame) };
+    }, b64);
+  }
   /** Click through dialogue; pick the option matching re; until `done` holds. */
   async function talk(done, label, re = null, max = 160, seen = null) {
     for (let i = 0; i < max; i++) {
@@ -185,12 +199,39 @@ async function body(t) {
     if (!await inRoom("tkaCabin", "trip: in the cabin")) return;
     t.check("trip: her car stays where it was", (await g(`JSON.stringify((ctx.cars && ctx.cars.list ? ctx.cars.list() : []).map(c => [c.key, c.kind === "with" ? "left" : c.kind]))`)).length >= 2);
     await t.frames(60);
+    // 💺 the seat shot (past the takeoff window view): the cabin fills the phone — ceiling, bins, no empty void
+    await g(`(${R}.data.t = 14, true)`);
+    await t.frames(20);
+    let mix = await g(`${D}.CB.viewMix()`), px = await pixels();
+    t.check("cabin: the aisle shot is all cabin (no void above, no unlit background)", mix && mix.void <= 0.02 && mix.cabin >= 0.95 && px.bg <= 0.03 && px.dark <= 0.1, JSON.stringify({ mix, px }));
+    await t.shot("cabin-seat");
     await use("flight", "trip: the seat");
     await talk(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").length > 0`, "trip: the flight menu", null, 10);
-    await talk(`!!${R}.focusAt`, "trip: the window", /window/, 10);
-    await t.frames(75);
-    await t.shot("cabin-window");
+    await talk(`${R}.data.winOn`, "trip: the window", /window/, 10);
+    await t.frames(40);
+    // 🪟 the window view: mostly sky + the wing (not the cabin wall), upright AND sideways; only the port's thin frame
+    const winOk = async (lab, shot) => {
+      const m = await g(`${D}.CB.viewMix()`), p = await pixels();
+      t.check(`cabin: ${lab} — sky + wing fill the window view`, m && m.sky + m.wing >= 0.6 && m.wing >= 0.04 && m.sky + m.wing + m.ground >= 0.95 && m.cabin <= 0.03 && m.void === 0, JSON.stringify(m));
+      t.check(`cabin: ${lab} — only a thin frame, nothing unlit / empty`, p.dark <= 0.04 && p.bg <= 0.01 && p.frame <= 0.2, JSON.stringify(p));
+      await t.shot(shot);
+    };
+    await winOk("upright", "cabin-window");
+    await t.page.setViewportSize({ width: 844, height: 390 });
+    await t.frames(30);
+    await winOk("sideways", "cabin-window-wide");
+    await t.page.setViewportSize({ width: 390, height: 844 });
+    await t.frames(20);
     await talk(idle, "trip: window lines", null, 20);
+    // …and by itself before landing: the coast coming up
+    await g(`(${R}.data.t = ${95 - 7}, ${R}.data.win = 0, true)`);
+    await t.frames(30);
+    mix = await g(`${D}.CB.viewMix()`);
+    t.check("cabin: before landing the window view comes on by itself — the coast coming up", await g(`${R}.data.winOn && ${R}.data.land.visible`) && mix.ground >= 0.05 && mix.sky + mix.wing + mix.ground >= 0.95, JSON.stringify(mix));
+    await t.shot("cabin-coast");
+    await g(`(${R}.data.t = 14, true)`);
+    await t.frames(10);
+    t.check("cabin: …and back to the aisle", !(await g(`${R}.data.winOn`)));
     // the meal
     await g(`(${R}.data.t = 30, true)`);
     await t.until(`window.__interiors.room.data.cartHere`, "trip: the cart comes", 20000);
@@ -205,6 +246,7 @@ async function body(t) {
     t.check("trip: jet lag (economy, slept = a little)", await g(`ctx.perks && ctx.perks.has ? ctx.perks.has("jetlag") : true`));
     // ── Ben Gurion: brisk passport control ──
     await t.frames(20);
+    await t.shot("ben-gurion-off-the-plane");
     await use("bgPassport0", "trip: Ben Gurion passport control");
     await talk(`${R}.data.stamped && ${idle}`, "trip: Ben Gurion stamp", null, 200);
     await use("bgGreeters");
@@ -329,6 +371,30 @@ async function body(t) {
     await g(`(${R}.leave(), true)`);
     await t.until(`__lulu3d.state !== "interior"`, "kerb: out", 20000);
     await g(`(ctx.abroad.debug.dropDest && ctx.abroad.debug.dropDest("testville"), true)`);
+  });
+
+  // ════ 🚑 out of hearts abroad: Ichud Kugel, never an American ER — she wakes where she sleeps, the ER's bill ════
+  await step("er", async () => {
+    await g(`(${D}.reset(), ${D}.passport(), true)`);
+    const k = await g(`ctx.abroad.onSale("out")[0].k`);
+    await g(`(ctx.abroad.buy(${k}, "economy"), ${D}.TK.advance("boarded"), true)`);
+    await g(`ctx.abroad.landed({ dir: "out", slept: true })`);
+    if (!await inRoom("benGurion", "er: Ben Gurion")) return;
+    await setCoins(500);
+    await g(`(ctx.G.hearts = 0, ctx.er.admit("knockout"), true)`);
+    t.check("er: no American ER abroad (no ambulance, no Tammy)", !(await g(`ctx.er.active || /^cameos(ER|Ambulance)$/.test(__lulu3d.state)`)));
+    t.check("er: …Ichud Kugel's card", await g(`/Ichud Kugel/.test(document.getElementById("abroadCard").textContent)`));
+    await inRoom("benGurion", "er: she wakes where she sleeps abroad (Ben Gurion's hall)");
+    t.check("er: the ER's bill (40), hearts back", (await coins()) === 460 && await g(`ctx.G.hearts === ctx.G.maxHearts && ${D}.MED.last.pay === 40 && ctx.region.abroad`));
+    // staying in a city: she wakes there · broke: never below 0
+    await g(`(ctx.abroad.addDestination({ id: "medtown", name: "Medtown", emoji: "🏙️", line: "a test city", go: () => true, start: () => { window.__medStart = (window.__medStart || 0) + 1; return true; } }), ${D}.S.at = "medtown", true)`);
+    await setCoins(15);
+    await g(`(ctx.er.admit("crash"), true)`);
+    await t.until(`window.__medStart === 1 && !document.getElementById("abroadCard").classList.contains("on")`, "er: she wakes in the city she's staying in", 20000);
+    t.check("er: broke → 0 coins, never below", (await coins()) === 0 && await g(`${D}.MED.last.pay === 15 && !ctx.er.active`));
+    await g(`(ctx.abroad.debug.dropDest && ctx.abroad.debug.dropDest("medtown"), ${D}.reset(), true)`);
+    await g(`(${R} && ${R}.leave(), true)`);
+    await t.until(`__lulu3d.state !== "interior"`, "er: out", 20000);
   });
 
   // ════ trouble abroad = ONE rule: caught → the next flight home, the return forfeited ════
