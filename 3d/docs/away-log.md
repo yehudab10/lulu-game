@@ -3,6 +3,15 @@
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more
 animation, and two name badges. Newest first. The rules every agent follows: `3d/docs/next/RULES.md`.
 
+## 2026-12-06 — a world that's connected
+
+- 2026-12-06 — 🤝 The town talks about you: people at one place now know what you did at another, and say so. Bowl a 200
+  and Sheldon waives your lane; a night in a cell and Sol stands you a round; pay every camera ticket and the desk lets
+  one small fine slide; a regular at the clothes shop gets 15 % off; the bakery sends a caterer off with a box; Ima packs
+  a sandwich when you're broke; a bad night at the casino and Lenny feeds you; a big win and the realtor + Sal Mazel
+  text (Sal opens under the sticker); wreck a test car and Uncle Refael won't let you test another that day. 📱 💬
+  Messages › 🤝 Who knows you lists them. (ci/connected)
+
 - 2026-12-05 — 📍 Every place says what it's good for: on the 📱 Map each place has a purple line under its name ("A
   check-up → every heart back"), the shops' lines say today's special, and the ✨ boosts say where they came from. New
   reasons to go: a check-up at urgent care (hearts to full, 15, once a day), the Neighbourhood Watch sheet at the

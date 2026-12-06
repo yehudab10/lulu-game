@@ -100,6 +100,7 @@ import "./horizon/index.js";      // 🌄 far hills all round the horizon (one d
 import "./highwaylook/index.js";  // 🛣️ the highway as a designed world: mown verge + fields in the ground shader, asphalt wear + rumble strip, seeded roadside (clumps, hedgerows, farms, billboards, posts, guardrails) — one draw a chunk
 import "./install/index.js";      // 📥 install on this PC / phone (optional): the service worker (/sw.js) + one quiet ⚙️ row when the browser offers it
 import "./fresh/index.js";        // 🔄 a fresh tab on ▶ PLAY (website only): a newer version live → one quiet reload straight into the game
+import "./connect/index.js";       // 🤝 a world that knows her: places notice what she did elsewhere (data rows: a person says why — a fee waived, a price, a boost, a lead, a refusal); 📱 💬 Messages › 🤝 Who knows you
 import "./perks/index.js";         // ✨ perks: timed boosts with a real use (😴 rested · 🍽️ fed · ☕ coffee · 😎 charm · 🕶️ low profile) — her own home's bed / kitchen / 📦 stash / 🚓 hide-out, the bar's tip + round + darts, JFK's duty-free + lay low + long-term parking, ctx.perks.stay() for the hotel
 import "./goodfor/index.js";       // 📍 what each place is good for: a line per place on the 📱 🗺️ Map + new uses (🩺 a check-up, 📋 the Neighbourhood Watch, 🅿️ a parking permit, 🔐 a safe-deposit box, 🎳 a game → charm, ☕ the yeshiva's coffee room, 💤 a rest-area nap)
 import "./whatsnew/index.js";    // ✨ What's new: a quiet title chip for a returning player + the notes card (notes are data: whatsnew/notes.js)

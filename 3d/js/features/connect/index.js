@@ -1,0 +1,278 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/connect — 🤝 A WORLD THAT KNOWS HER (ci/connected; the owner 2026-12-06: "You know how the game can let high
+//  casino rollers stay in the TKA for free in luxury? … I want to make the whole game feel more connected built off that
+//  idea … not in ways for the sake of connecting but more so in a way that makes sense.")
+//
+//  One small shared piece; the connections themselves are DATA (data.js › ROWS):
+//   • STANDING is derived, never a new bar: the counters features already keep (the shared save's stats, the rooms'
+//     visits, cameras' tickets, lanes' best, the casino's all-time bets, her homes) — read on demand (C below).
+//   • WORD GETS AROUND through features/memory's capped log (`ctx.memory.remember("w:<id>")`, no second log): a big win,
+//     a wrecked test car… + memory's own records (booked).
+//   • A row is DELIVERED by a person: the one in the room she walks into (a bubble a beat after the title card), a 📱 text
+//     from someone who'd text her, or the place's own one-line `ctx.connect.greet(place)`. The person says WHY.
+//   • Effects go through doors that exist: ctx.perks boosts, ONE waiting offer (a room's fee waived — the interiors
+//     engine's Room.pay asks `waive` —, a till price — garage/buy.js asks `discount` —, Sal's opening — `take("sal")`), a
+//     📍 lead (ctx.pins), a refusal (`refused("testdrive")`). Never coins. A cap per real day on everything.
+//   • Nothing in Dina's mode; a row with a bet behind it is off when ctx.adult is.
+//   • 📱 💬 Messages › 🤝 Who knows you: each person, one line of what she is to them.
+//
+//  Service ctx.connect: did(id, data) · word(id, days) · greet(place) → line | "" · waive(roomId, n) → n | 0 ·
+//  discount(price) / discounted(off) · take(where) → offer | null · refused(what) · offer · known() · check() ·
+//  ROWS / PEOPLE (add a row: ctx.connect.add(row)) · debug.
+//  Events: connect:fire {id, who, where} · connect:use {id, kind, where, n}.
+// ─────────────────────────────────────────────────────────────────────────
+import { ctx, on, emit } from "../../core/ctx.js";
+import { store, saveSoon, shared, save3d, wallet } from "../../core/save.js";
+import * as H from "../../hud.js";
+import { current } from "../interiors/engine.js";
+import { ROWS, PEOPLE, TUNE } from "./data.js";
+
+export const S = store("connect", { v: 1, used: {}, offer: null, refuse: {}, known: {}, loss: { d: "", n: 0 } });
+if (!S.used || typeof S.used !== "object") S.used = {};
+if (!S.refuse || typeof S.refuse !== "object") S.refuse = {};
+if (!S.known || typeof S.known !== "object") S.known = {};
+if (!S.loss || typeof S.loss !== "object") S.loss = { d: "", n: 0 };
+
+const DAY = 86400000;
+const now = () => Date.now();
+export const dayKey = (d = new Date()) => { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const endOfDay = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); };
+const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
+const party = () => !!(ctx.party && ctx.party.active);
+export const log = [];
+const note = (ev, d = {}) => { log.push(Object.assign({ ev, t: now() }, d)); if (log.length > 60) log.shift(); };
+const K = { played: 0, last: null };
+
+// ── word gets around (features/memory's log) ─────────────────────────────
+/** Remember something notable she did (other places read it back with word(id, days)). */
+export function did(id, data = {}) {
+    if (dina()) return null;
+    note("did", { id });
+    if (ctx.memory && ctx.memory.remember) return ctx.memory.remember("w:" + id, data);
+    return null;
+}
+/** The last record of `id` within `days` real days (memory's own kinds work too: "booked") → record | null. */
+export function word(id, days = 3) {
+    if (!ctx.memory || !ctx.memory.recall) return null;
+    const L = ctx.memory.recall(id === "booked" ? "booked" : "w:" + id) || [];
+    const r = L[L.length - 1];
+    return r && r.at && now() - r.at <= days * DAY ? r : null;
+}
+// the events features already emit → word
+on("casino:jackpot", e => { if (e && e.win >= TUNE.bigWin) did("bigwin", { win: e.win | 0, how: "casino" }); });
+on("casino:bet", e => {
+    if (!e) return;
+    const d = dayKey();
+    if (S.loss.d !== d) S.loss = { d, n: 0 };
+    S.loss.n = Math.max(0, S.loss.n + (e.bet | 0) - (e.win | 0));
+    saveSoon();
+    if ((e.win | 0) >= TUNE.bigWin && (e.win | 0) > (e.bet | 0) * 4) did("bigwin", { win: e.win | 0, how: "casino" });
+});
+on("lottery:settle", e => { if (e && (e.win | 0) >= TUNE.bigWin) did("bigwin", { win: e.win | 0, how: "lottery" }); });
+let wreckAt = 0;
+on("wreck", () => { wreckAt = now(); });
+on("shops:test", e => { if (e && e.phase === "end" && (e.why === "left" || (e.why === "abort" && now() - wreckAt < 4000))) did("testwreck", { why: e.why, car: e.id }); });
+
+// ── standing: derived from what features already count ───────────────────
+let s2c = null, s2t = 0;
+const s2 = () => { if (!s2c || now() - s2t > 400) { s2c = shared.get(); s2t = now(); } return s2c; };
+/** What a row reads (see data.js). */
+export const C = {
+    stat: id => ((s2().stats || {})[id] | 0),
+    visits: id => { const f = save3d.f.interiors; return (f && f.visits && f.visits[id]) | 0; },
+    word,
+    coins: () => wallet.coins,
+    wearing: id => { try { const o = ctx.clothes && ctx.clothes.current(); return !!o && Object.values(o).includes(id); } catch (e) { return false; } },
+    local: () => { try { return ctx.perks && ctx.perks.localTown ? ctx.perks.localTown() : ""; } catch (e) { return ""; } },
+    get town() { return ctx.town && ctx.town.active ? ctx.town.id : ""; },
+    loss: () => (S.loss.d === dayKey() ? S.loss.n | 0 : 0),
+    bet: () => { const f = save3d.f.casino; return (f && f.bet) | 0; },
+    lanesBest: () => { try { return (ctx.lanes && ctx.lanes.best) | 0; } catch (e) { return 0; } },
+    tickets: () => { try { return ctx.cameras ? ctx.cameras.tickets() : []; } catch (e) { return []; } },
+    hotelGuest: () => { try { return !!((ctx.hotel && ctx.hotel.stay && ctx.hotel.stay()) || (ctx.perks && ctx.perks.inStay && ctx.perks.inStay("hotel"))); } catch (e) { return false; } },
+    notoriety: () => { try { return ctx.memory ? ctx.memory.notoriety() : { level: 0 }; } catch (e) { return { level: 0 }; } },
+    played: () => K.played,
+};
+
+// ── the one waiting offer + the effects ───────────────────────────────────
+const offerLive = () => !!(S.offer && S.offer.until > now());
+const A = {
+    row: null,
+    /** ONE offer waits at a time (a fee waived, a price, an opening): { kind: waive | off | open, where, max | pct + cap, say, days }. */
+    offer(o) {
+        S.offer = Object.assign({ id: A.row && A.row.id, who: A.row && A.row.who, at: now() }, o, { until: o.days ? now() + o.days * DAY : endOfDay() });
+        saveSoon();
+    },
+    boost(id, from) { if (ctx.perks && ctx.perks.give) ctx.perks.give(id, { from }); },
+    ping(id) { try { if (ctx.pins && ctx.pins.ping && !ctx.pins.current) ctx.pins.ping(id, { from: "connect" }); } catch (e) { /* not on the map */ } },
+    refuse(what) { S.refuse[what] = { until: endOfDay(), id: A.row && A.row.id }; saveSoon(); },
+    word: did,
+};
+/** Is `row` allowed now (not counting its own `when`)? */
+function open(row) {
+    if (dina()) return false;
+    if (row.adult && !ctx.adult) return false;
+    const u = S.used[row.id], days = (row.cap && row.cap.days) || 1;
+    if (u && (days <= 1 ? dayKey(new Date(u)) === dayKey() : now() - u < days * DAY)) return false;   // (once a real day / in N days)
+    if (row.offer && offerLive()) return false;
+    return true;
+}
+function when(row) { try { return !!row.when(C); } catch (e) { return false; } }
+/** Fire `row`: its line (the caller shows it), its effect, it's remembered. → the line. */
+function fire(row, name) {
+    let line = "";
+    try { line = String(row.line(C)); } catch (e) { console.warn("[connect] line", row.id, e); return ""; }
+    A.row = row;
+    try { row.effect(C, A); } catch (e) { console.warn("[connect] effect", row.id, e); }
+    A.row = null;
+    S.used[row.id] = now();
+    const P = PEOPLE[row.who] || {};
+    let k = "";
+    try { k = row.knows ? String(row.knows(C)) : ""; } catch (e) { /* */ }
+    S.known[row.who] = { name: name || P.name || row.who, line: k, at: now(), id: row.id };
+    saveSoon();
+    K.last = { id: row.id, who: row.who, where: row.where, line, at: now() };
+    note("fire", { id: row.id });
+    emit("connect:fire", { id: row.id, who: row.who, where: row.where });
+    return line;
+}
+const rowsAt = where => ROWS.filter(r => r.where === where);
+/** A place asks: is there a word for her here? → the person's line (effect applied) or "". */
+export function greet(place) {
+    if (dina()) return "";
+    for (const r of rowsAt("greet:" + place)) if (open(r) && when(r)) return fire(r);
+    return "";
+}
+/** Is `what` refused today ("testdrive")? → the reason row id or "". */
+export function refused(what) {
+    const r = S.refuse[what];
+    return r && r.until > now() && !dina() ? r.id || what : "";
+}
+/** A room's fee: waived by the waiting offer? → n (paid by the house) | 0. Interiors' Room.pay asks. */
+export function waive(roomId, n) {
+    const o = S.offer;
+    if (!offerLive() || o.kind !== "waive" || o.where !== roomId || !(n > 0) || n > (o.max || 0) || dina()) return 0;
+    S.offer = null; saveSoon();
+    note("use", { id: o.id, n });
+    emit("connect:use", { id: o.id, kind: "waive", where: roomId, n });
+    H.toast(o.say || "🤝 on the house", "gold", { prio: 2, key: "connect" });
+    return n;
+}
+let pendingOff = 0;
+/** garage/buy.js asks at the till: the regulars' price where she's standing? → coins off (taken on discounted()). */
+export function discount(price) {
+    pendingOff = 0;
+    const o = S.offer, rt = current();
+    if (!offerLive() || o.kind !== "off" || !(price > 0) || dina()) return 0;
+    if (!rt || !rt.def || rt.def.id !== o.where) return 0;
+    pendingOff = Math.max(0, Math.min(o.cap || price, Math.round(price * (o.pct || 0)), price));
+    return pendingOff;
+}
+export function discounted(off) {
+    if (!(off > 0) || !S.offer) return;
+    const o = S.offer;
+    S.offer = null; saveSoon(); pendingOff = 0;
+    note("use", { id: o.id, n: off });
+    emit("connect:use", { id: o.id, kind: "off", where: o.where, n: off });
+    H.toast(`${o.say || "🤝"} · −${off} 💰`, "gold", { prio: 2, key: "connect" });
+}
+/** A place takes its waiting offer (Sal's opening) → the offer (gone after) | null. */
+export function take(where) {
+    const o = S.offer;
+    if (!offerLive() || o.where !== where || dina()) return null;
+    S.offer = null; saveSoon();
+    note("use", { id: o.id });
+    emit("connect:use", { id: o.id, kind: o.kind, where });
+    return o;
+}
+
+// ── delivery 1: the person in the room she walks into ─────────────────────
+function personIn(rt, ids) {
+    for (const id of ids || []) { const r = rt.byId && rt.byId[id]; if (r && r.p && r.p.obj) return r; }
+    return null;
+}
+export function arrive(rt) {
+    if (!rt || !rt.def || dina() || party()) return null;
+    for (const row of rowsAt(rt.def.id)) {
+        if (!open(row) || !when(row)) continue;
+        const who = personIn(rt, row.person);
+        if (!who) continue;
+        const line = fire(row, who.name);
+        if (line) { try { rt.bubble(line, who.p.obj, TUNE.sayFor); } catch (e) { console.warn("[connect] bubble", e); } }
+        return row.id;
+    }
+    return null;
+}
+on("interior:enter", e => {
+    const rt = current();
+    if (!rt || !rt.def || !e || rt.def.id !== e.id || dina()) return;
+    if (!rowsAt(e.id).length) return;
+    try { rt.wait(TUNE.sayAfter).then(() => { if (!rt.disposed && current() === rt) arrive(rt); }); } catch (e2) { /* */ }
+});
+
+// ── delivery 2: a 📱 text from someone who'd text her ────────────────────
+/** Check the text rows now (the ticker does this every TUNE.tick s while she's free). → the row id that fired | null. */
+export function check() {
+    if (dina() || !ctx.phone || !ctx.phone.text) return null;
+    for (const row of rowsAt("text")) {
+        if (!open(row) || !when(row)) continue;
+        const line = fire(row);
+        if (!line) continue;
+        const P = PEOPLE[row.who] || {};
+        try { ctx.phone.text({ from: `${P.icon || "💬"} ${P.name || row.who}`, emoji: P.icon, color: P.color, msg: line, thread: "connect:" + row.who, need: true, dur: 5 }); } catch (e) { console.warn("[connect] text", e); }
+        return row.id;
+    }
+    return null;
+}
+let tickT = 0;
+on("run:start", () => { K.played = 0; });
+on("boot", () => {
+    setInterval(() => {
+        const st = ctx.state;
+        if (st !== "playing" && st !== "footRun") return;
+        if (ctx.paused) return;
+        K.played += 1;
+        if ((tickT += 1) < TUNE.tick) return;
+        tickT = 0;
+        if (ctx.engaged && ctx.engaged()) return;          // (one activity at a time: never mid-chase / mid-job)
+        if (ctx.dialogOpen) return;
+        try { check(); } catch (e) { console.warn("[connect] check", e); }
+    }, 1000);
+});
+
+// ── 📱 💬 Messages › 🤝 Who knows you ─────────────────────────────────────
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** Who knows her: [{ who, icon, name, at (the place), line }] newest first. */
+export function known() {
+    return Object.keys(S.known).map(k => { const P = PEOPLE[k] || {}, r = S.known[k]; return { who: k, icon: P.icon || "🤝", name: r.name || P.name || k, at: P.at || "", line: r.line || "", t: r.at || 0 }; })
+        .sort((a, b) => b.t - a.t);
+}
+function pinHtml() {
+    const L = known();
+    if (!L.length) return `<p class="lp-empty">Nobody's noticed you yet. Go be somebody's regular.</p>`;
+    let h = L.map(k => `<div class="btn lp-row cn-row"><span class="lp-av">${k.icon}</span><span class="lp-tx"><b>${esc(k.name)}${k.at ? ` <i>· ${esc(k.at)}</i>` : ""}</b><small>${esc(k.line)}</small></span></div>`).join("");
+    if (offerLive()) { const P = PEOPLE[S.offer.who] || {}; h += `<p class="lp-fine">${P.icon || "🤝"} Waiting for you at ${esc(P.at || "")}: ${esc(S.offer.wait || "something")}</p>`; }
+    return h;
+}
+on("boot", () => {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && Object.keys(S.known).length > 0,
+            row: () => { const L = known(); return { icon: "🤝", color: "#00897B", title: "Who knows you", sub: L.slice(0, 3).map(k => `${k.icon} ${k.name}`).join(" · ") }; },
+            render(el) { el.innerHTML = pinHtml(); } });
+    } catch (e) { console.warn("[connect] phone", e); }
+});
+
+// ── the service ───────────────────────────────────────────────────────────
+ctx.connect = {
+    did, word, greet, refused, waive, discount, discounted, take, check, known,
+    get offer() { return offerLive() ? Object.assign({}, S.offer) : null; },
+    ROWS, PEOPLE, TUNE,
+    /** Another feature's connection: one data row (see data.js). */
+    add(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); },
+    debug: {
+        S, C, log, K, arrive, open, fire: id => { const r = ROWS.find(x => x.id === id); return r ? fire(r) : ""; },
+        get last() { return K.last; },
+        reset() { S.used = {}; S.offer = null; S.refuse = {}; S.known = {}; S.loss = { d: "", n: 0 }; K.last = null; log.length = 0; saveSoon(); },
+    },
+};
