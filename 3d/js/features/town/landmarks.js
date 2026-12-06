@@ -255,7 +255,7 @@ function clockFace(g, w, h) {
 export function* buildSkyline(B) {
     const { def, R, mergeFar: merge, addColored, col, BRICK, STUCCO } = B;
     if (!def.skyline) return;
-    const WALLS = [...BRICK, ...STUCCO, "#9E9E9E", "#A1887F", "#BCAAA4"];
+    const WALLS = def.skylineWalls || [...BRICK, ...STUCCO, "#9E9E9E", "#A1887F", "#BCAAA4"];
     for (const [x0, z0, x1, z1] of def.skyline) {
         const len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len, uz = (z1 - z0) / len, rot = Math.atan2(ux, uz);
         // the side away from the town's middle (the buildings stand back from the line)
@@ -278,7 +278,16 @@ export function* buildSkyline(B) {
                 const band = new THREE.BoxGeometry(d + 0.12, 1.15, w - 2.4); band.rotateY(rot); band.translate(x, y, z);
                 addColored(merge, band, "#33414F", x, z, R() < 0.7 ? "farglow" : "far");
             }
-            if (R() < 0.35) {       // a water tower on the roof (very New York)
+            const roofThing = R() < 0.35;
+            if (roofThing && def.solar) {       // (a stone town's roofs: solar water heaters — a white tank + a tilted panel, ci/jerusalem)
+                const tx = x + (R() - 0.5) * d * 0.4, tz = z + (R() - 0.5) * w * 0.4;
+                for (const o of [-1.6, 1.6]) {
+                    const tank = new THREE.BoxGeometry(0.7, 0.7, 1.6); tank.rotateY(rot); tank.translate(tx + Math.cos(rot) * o, h + 1.0, tz - Math.sin(rot) * o);
+                    addColored(merge, tank, "#ECEFF1", tx, tz, "far");
+                    const pan = new THREE.BoxGeometry(1.3, 0.08, 1.9); pan.rotateX(0.6); pan.rotateY(rot); pan.translate(tx + Math.cos(rot) * o + Math.sin(rot) * 1.0, h + 0.75, tz - Math.sin(rot) * o + Math.cos(rot) * 1.0);
+                    addColored(merge, pan, "#22313F", tx, tz, "far");
+                }
+            } else if (roofThing) {       // a water tower on the roof (very New York)
                 const tx = x + (R() - 0.5) * d * 0.4, tz = z + (R() - 0.5) * w * 0.4;
                 const tank = new THREE.CylinderGeometry(1.7, 1.7, 3.2, 10); tank.translate(tx, h + 3.3, tz);
                 addColored(merge, tank, "#6D4C41", tx, tz, "far");

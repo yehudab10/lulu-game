@@ -215,6 +215,7 @@ function atlas() {
         } }),
     };
     for (const t of Object.values(TOWNS)) {
+        if (t.region && t.region !== "us") continue;      // (an overseas town has no interchange on this highway — ci/jerusalem)
         const S = t.lines.SIGNS, id = t.id;
         const W = S.welcome || [`WELCOME TO ${t.name.toUpperCase()}`];
         C["welcome_" + id] = cell("welcome_" + id, { lines: [W[0].replace(/^WELCOME TO /i, "Welcome to "), ...W.slice(1, 3)], bg: "#F6EEDC", fg: ["#1F3A5F", "#6D4C41"], w: 768, h: 256, border: "#6D4C41" });

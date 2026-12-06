@@ -1,0 +1,128 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/jerusalem — ✈️ JERUSALEM (roadmap 49 · Israel stage 2, ci/jerusalem; brief 3d/docs/next/ISRAEL.md)
+//
+//  The town itself is DATA on the town engine (town/towns/jerusalem.js: Yaffo St + the light rail, Ben Yehuda, the stone
+//  look, the crowd, the people, the Hebrew + English signs). This feature adds what the engine can't do, CODE-BUILT and
+//  merged (geo.js: a few draw calls each), on `town:enter` of Jerusalem and gone on `town:leave`:
+//    streets.js   Ben Yehuda's café tables, umbrellas, planters + benches (seats: ctx.useit), Zion Square's paving
+//    shuk.js      Machane Yehuda: the covered lane, ~50 stalls with their produce, vendors who call out, 4 buys (shops kit
+//                 → ctx.perks), the Friday crush, shutters on Shabbos — by ISRAEL'S clock (clock.js)
+//    oldcity.js   Jaffa Gate, the walls + the Tower of David's silhouette, David St's steps + arches, the Jewish Quarter's
+//                 square, the Kotel plaza (a quiet place: no ✋ — ISRAEL.md › Tone), the far landmarks
+//  clock.js       regionNow() (yields to ctx.region once stage 1 sets it), Israel's clock (NY + 7 h), shabbosIL, shukState
+//
+//  Getting there: until stage 1's flight, `?abroad=il&town=jerusalem` — ▶ PLAY, and once the day has started she's put on
+//  foot at the west end of Yaffo St (her car is left out of sight: stage 1 owns "her cars stay in America").
+//  ctx.jerusalem { active, built, debug }
+// ─────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
+import { ctx, on, hook, setState } from "../../core/ctx.js";
+import { PL, toWorld } from "../town/plan.js";
+import { debugTown, regionNow } from "./clock.js";
+import { drop } from "./geo.js";
+import { buildStreets } from "./streets.js";
+import { buildShuk, shukDebug } from "./shuk.js";
+import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
+
+export const J = { active: false, group: null, pending: 0, built: [], parts: {}, hooks: [] };
+const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
+
+/** Pieces other files add: build(group) on entering → { tick?(dt), dispose?() }. */
+export function addPiece(name, build) { J.hooks.push({ name, build }); if (J.active) start1(J.hooks[J.hooks.length - 1]); }
+function start1(h) {
+    try { J.parts[h.name] = h.build(J.group) || {}; J.built.push(h.name); } catch (e) { console.error("[jerusalem]", h.name, e); }
+}
+/** The town's local frame as a Group (children in local metres, like the town's own root). */
+function frameGroup() {
+    const g = new THREE.Group();
+    g.name = "Jerusalem";
+    g.position.set(PL.ORIGIN.x, 0, PL.ORIGIN.z);
+    g.rotation.y = PL.ROT;
+    g.updateMatrixWorld(true);
+    return g;
+}
+/** A collider at LOCAL (lx, lz). */
+export function solid(lx, lz, r, kind = "wall") {
+    const w = toWorld(lx, lz, {});
+    return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind }) : null;
+}
+on("town:enter", e => {
+    if (!e || e.town !== "jerusalem") return;
+    stop();
+    J.active = true;
+    J.group = frameGroup();
+    ctx.scene.add(J.group);
+    for (const h of J.hooks) start1(h);
+    J.group.updateMatrixWorld(true);
+});
+// (every frame while she's in Jerusalem: the pieces' ticks — a hud hook, like the debug entry: it runs in every play state)
+hook("hud", dt => {
+    if (!J.active) return;
+    for (const k in J.parts) { const p = J.parts[k]; if (p.tick) { try { p.tick(dt || 1 / 60); } catch (err) { console.error("[jerusalem] tick", k, err); } } }
+});
+function stop() {
+    for (const k in J.parts) { const p = J.parts[k]; if (p.dispose) { try { p.dispose(); } catch (e) { /* gone */ } } }
+    J.parts = {}; J.built = [];
+    drop(J.group); J.group = null;
+    J.active = false;
+}
+on("town:leave", e => { if (J.active && (!e || !e.town || e.town === "jerusalem")) stop(); });
+on("title", () => { if (J.active) stop(); });
+
+addPiece("streets", buildStreets);
+addPiece("shuk", buildShuk);
+addPiece("oldcity", buildOldCity);
+
+// ── 📍 on the 📱 Map while she's in Jerusalem, each with what she gets there (none for the Kotel: a quiet place) ──
+const PINS = [
+    { id: "jlm:shuk", name: "Machane Yehuda — the shuk", icon: "🧺", cat: "shops", local: [-40, -170], good: "🥐 rugelach → 🍽️ Fed · 🍯 halva → 😎 Charm · 🧃 juice → ☕ Coffee · 🌿 za'atar → 🕶️ Low profile" },
+    { id: "jlm:tram", name: "The light rail — Zion Square stop", icon: "🚋", cat: "town", local: [0, -45], good: "🚋 ride it stop to stop down Yaffo St: the shuk · HaDavidka · Zion Square · City Hall · Jaffa Gate" },
+    { id: "jlm:benyehuda", name: "Ben Yehuda St", icon: "🪑", cat: "town", local: [40, 0], good: "🪑 benches under the olive trees, café tables, the buskers — sit a while" },
+];
+on("boot", () => {
+    quietHook();
+    if (!ctx.pins || !ctx.pins.add) return;
+    for (const p of PINS) {
+        if (ctx.pins.get(p.id)) continue;
+        ctx.pins.add({ id: p.id, name: p.name, icon: p.icon, cat: p.cat, town: "jerusalem", local: p.local, essential: true, hidden: () => !inJlm() });
+        if (ctx.pins.good) ctx.pins.good(p.id, p.good);
+    }
+});
+
+// ── the debug entry: ?abroad=il&town=jerusalem (stage 1's flight replaces it) ──
+// (with stage 1 in — features/abroad: ?abroad=il starts the run in Israel — the debug query says WHERE: Jerusalem, and
+//  stage 1's own run start takes her there through its destination; without it, this feature's own hop after 1.6 s)
+const abroadS = () => (ctx.abroad && ctx.abroad.debug && ctx.abroad.debug.S) || null;
+on("boot", () => { const S = abroadS(); if (debugTown() && S) S.at = "jerusalem"; });
+on("run:start", () => { if (debugTown()) { const S = abroadS(); if (S) S.at = "jerusalem"; else J.pending = 1.6; } });
+hook("hud", dt => {
+    if (J.pending > 0 && (ctx.state === "playing" || ctx.state === "footRun")) {
+        J.pending -= dt;
+        if (J.pending <= 0) { J.pending = 0; if (!inJlm()) goDebug(); }      // (stage 1's runStart may have put her there already)
+    }
+});
+let going = false;
+/** Put her on foot at the west end of Yaffo St (loads the town first). → a promise of true once she's there. */
+export async function goDebug(at = { along: -232, d: 9 }) {
+    if (going || !ctx.town) return false;
+    going = true;
+    try {
+        await ctx.town.load("jerusalem");
+        if (ctx.foot && ctx.foot.active && ctx.foot.end) ctx.foot.end("test");
+        if (ctx.town.active) ctx.town.leave("reset");
+        if (ctx.state !== "playing") setState("playing");
+        const def = ctx.town.towns.jerusalem;
+        const st = def.streets.find(s => s.name === "Yaffo St");
+        const o = def.origin, lx = st.c - at.d, lz = at.along;       // (d right of +z = −x)
+        if (!ctx.town.enter({ town: "jerusalem", at: { x: o.x + lx, z: o.z + lz, h: 0 }, speed: 0 })) return false;
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff");
+        // (her car stays out of sight, far past the town's west edge — stage 1 decides where her cars really are)
+        const far = toWorld(-600, -900, {});
+        ctx.car.place(far.x, far.z, 0);
+        const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
+        if (F && F.pos) { const p = toWorld(lx, lz + 1.5, {}); F.pos.set(p.x, 0, p.z); if (F.lulu) F.lulu.obj.position.set(p.x, 0, p.z); }
+        return true;
+    } catch (e) { console.error("[jerusalem] debug entry", e); return false; } finally { going = false; }
+}
+
+ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, PINS } };
