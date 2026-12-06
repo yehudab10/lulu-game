@@ -16,7 +16,7 @@
 export const NOTES = [
     // ── 2026-12-06 ──
     { id: "tka-round2", date: "2026-12-06", kind: "big", emoji: "✈️", title: "Walk the TKA's red tubes", where: "jfk:hotel",
-        text: "Climb to the balcony, walk the long red tubes and watch real jets from your window. A room is your base: day rooms, a concierge, your cars." },
+        text: "Walk the long red tubes, climb to the balcony and watch real jets from your window. Your room is a base now." },
     { id: "world-knows-you", date: "2026-12-06", kind: "big", emoji: "🤝", title: "The town talks about you",
         text: "Bowl a 200 and Sheldon waives your lane. Pay your tickets and the desk lets one slide. Go broke and Ima packs a sandwich." },
     // ── 2026-12-05 ──
