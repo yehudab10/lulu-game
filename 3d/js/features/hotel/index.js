@@ -16,8 +16,8 @@
 //  rigid frame: a pure function of the exit metre) — and puts its own colliders in the highway's chunks the way the
 //  airport does (chunk key = ⌊s / 200⌋ of the nearest highway point).
 //
-//  ctx.hotel = { open, ready, enter(), comp({ nights, suite, from }), comps(), stay(), desk(rt), at(x, z), debug }
-//  Events: hotel:enter · hotel:board {rows} · hotel:sit {id} · hotel:order {what, cost} · hotel:comp {nights, suite, from}
+//  ctx.hotel = { open, ready, enter(), comp({ nights, suite, from }), comps(), stay(), guest(), desk(rt), at(x, z), debug }
+//  Events: hotel:checkin {kind, until…} · hotel:checkout · hotel:tube · hotel:watch · hotel:spot {livery} · hotel:enter · hotel:board {rows} · hotel:sit {id} · hotel:order {what, cost} · hotel:comp {nights, suite, from}
 //  Stats: hotelVisits. Save: "hotel" (visits, comps).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
@@ -31,12 +31,15 @@ import { PLANE_DEF } from "./plane.js";
 import { makeStays, deskTalk } from "./stay.js";
 import { installWake, WAKE } from "./wake.js";
 import { buildValet, makeValet } from "./valet.js";
+import { makeConcierge } from "./concierge.js";
+import * as VIEWJS from "./view.js";
 
 const Q = new URLSearchParams(location.search);
 /** On everywhere (no betting: web + the iPhone app); `?hotel=0` switches it off for a page. Never in Dina's mode. */
 export const OPEN = { on: Q.get("hotel") !== "0" };
 const SAVE = store("hotel", { visits: 0, comps: [], seen: 0, stay: null, stays: 0 });
 const stays = makeStays(SAVE);
+const conc = makeConcierge(SAVE, stays);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 /** The near build within `near` m of the camera, the far one beyond (tests: `force` "near" | "far"). */
 // near / far by the camera's distance to the head house's FOOTPRINT (m, not its centre): from JFK's kerb road the near
@@ -250,6 +253,9 @@ function stairsPos() {
 }
 export function board() {
     if (!H_.stairs || !ctx.interiors.hotelPlane) return false;
+    // (after dark the lounge is for hotel guests — ci/hotel2)
+    const night = !!(ctx.atmos && typeof ctx.atmos.night === "number" && ctx.atmos.night > 0.5);
+    if (night && !stays.current()) { try { if (ctx.foot && ctx.foot.say) ctx.foot.say(ctx.foot.obj, PLANE_LINES.guestsNight, 2.8); } catch (e) { /* */ } emit("hotel:planeNo", {}); return false; }
     const at = { x: H_.stairs.x, z: H_.stairs.z };
     emit("hotel:plane", {});
     emit("stat", { id: "footInteriors", n: 1 });
@@ -267,8 +273,12 @@ on("boot", () => {
     if (ctx.foot && ctx.foot.addSpot) for (const sp of valet.spots()) ctx.foot.addSpot(sp);
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => stairsPos(), r: 2.4, door: true, short: "PLANE", label: () => PLANE_LINES.stairs, act: () => board() });
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 3.0, door: true, walkIn: { id: "hotelLobby", n: 0.4 }, short: "HOTEL", label: () => "GO INTO THE TKA HOTEL", act: () => enter() });
+    // (a car the valet brought round — valet.js › bring — is never towed from the hotel's kerb)
+    if (ctx.cars && ctx.cars.safeSpot) ctx.cars.safeSpot(r => !!(r && r.valet === "tka"));
+    // 📒 the spotter's card's badge (a full card: every parody tail seen from a hotel window)
+    if (ctx.meta && ctx.meta.addBadge) ctx.meta.addBadge({ id: "hotelSpotter", icon: "✈️", name: "Plane Spotter", desc: "Spot every tail from the TKA Hotel's windows", prog: s => [Math.min(8, (s.stats && s.stats.hotelTails) || 0), 8] });
     // 📍 on the 📱 Map with JFK's places
-    if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "by Terminal 4½ · the sunken lounge", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
+    if (ctx.pins && ctx.pins.add) try { ctx.pins.add({ id: "jfk:hotel", lap: "jfk", cat: "town", icon: "🛎️", name: NAME, sub: "rooms · day rooms · the tubes · plane-spotting", group: "jfk", arrive: "jfk" }); } catch (e) { console.warn("[hotel] pin", e); }
 });
 
 // 🌅 her day can start here after a night in her room (wake.js)
@@ -300,13 +310,15 @@ ctx.hotel = {
     comps: () => SAVE.comps.slice(),
     /** Her stay right now ({ day, until, suite, from, room, robe, rs, slept }) or null — booked at the desk, until noon the next real day. */
     stay: () => stays.current(),
+    /** (ci/connected) Is she a guest right now: { in, tier (0–3), kind ("room" | "suite" | "day"), until (ms), room, suite, from }. */
+    guest: () => stays.guest(),
     /** The front desk's check-in (lounge.js asks after Doris's hello). */
     desk: rt => deskTalk(rt, stays, SAVE),
     saveSoon,
     /** World {x, z} of a hotel-local point (null until it stands). */
     at(x, z) { return H_.F ? world(x, z) : null; },
     debug: {
-        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos, valet,
+        H: H_, SAVE, OPEN, LOBBY_DEF, PLANE_DEF, stays, WAKE, stairsPos, valet, view: VIEWJS, conc,
         /** Tests: the shared wallet's coins (set them with a number). */
         wallet(n) { if (n != null && n !== wallet.coins) wallet.add(n - wallet.coins); return wallet.coins; }, local, doorPos, colliders: () => H_.cols.slice(), build: () => { if (wanted()) build(); return !!H_.group; },
         LOD,

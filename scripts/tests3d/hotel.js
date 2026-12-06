@@ -88,7 +88,7 @@ module.exports = {
     const lob = await g(`(() => { const r = __interiors.room, D = r.data; return { rows: D.board.rows.length, first: D.board.rows[0] && D.board.rows[0][0], dates: (D.couples || []).length, seats: (r.data.usables || []).length, hots: r.hots.map(h => h.id) }; })()`);
     t.check(`the split-flap board has ${lob.rows} rows (first: ${lob.first})`, lob.rows === 6);
     t.check(`four couples on dates at the tulip tables`, lob.dates === 4);
-    t.check(`the desk, the bar, the board and the tubes are ✋ spots (${lob.hots.join(", ")})`, ["desk", "bar", "board", "tube0"].every(k => lob.hots.includes(k)));
+    t.check(`the desk, the bar, the board and the tubes are ✋ spots (${lob.hots.join(", ")})`, ["desk", "bar", "board", "tubeRooms", "tubeTerm"].every(k => lob.hots.includes(k)));
     // the board flips on its own (≈ every 26 s)
     const k0 = await g(`__interiors.room.data.slot`);
     await t.until(`__interiors.room.data.slot > ${k0}`, "the board flips", 60000);
@@ -129,7 +129,8 @@ module.exports = {
     await use("robe");
     t.check("✋ the robe: she wears it", await g(`!!__interiors.room.data.robeOn && ctx.hotel.stay().robe === true`));
     await use("view");
-    t.check("✋ the window: a jet slides past", await g(`__interiors.room.data.jetT > 0`));
+    t.check("✋ the window: the plane-watching view + a real jet on its way", await g(`!!(__interiors.room.data.watch && __interiors.room.data.field && __interiors.room.data.field.pass)`));
+    await g(`(() => { const r = __interiors.room; r.data.watch && ctx.hotel.debug.view.watch(r, false); return true; })()`);
     await t.frames(30);
     await t.shot("room-robe");
     // room service (the menu: the first item)
@@ -160,10 +161,10 @@ module.exports = {
     await t.frames(40);
     await t.shot("room-morning");
     await use("roomDoor");
-    await t.until(`!__interiors.room.data.inRoom`, "back down the tube", 20000);
-    t.check("🚇 back in the lobby, by the tube", await g(`(() => { const o = __interiors.room.lulu.obj.position; return o.x > 6 && o.x < 13 && !__interiors.room.data.robeOn; })()`));
+    await t.until(`!__interiors.room.data.inRoom`, "out to the corridor", 20000);
+    t.check("🚇 out in the guest wing's corridor, the robe left in the room", await g(`(() => { const D = __interiors.room.data; return D.inTube === "rooms" && !D.robeOn; })()`));
     // 🏊 the rooftop pool: up the lift, into the water, a lounger, back down
-    await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < 0); h.action(r, h); return true; })()`);
+    await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "wingLift"); h.action(r, h); return true; })()`);
     await t.until(`__interiors.room.data.atPool`, "up the lift to the pool", 20000);
     await t.frames(20);
     const deck = await g(`(() => { const r = __interiors.room; return { x: +r.lulu.obj.position.x.toFixed(1), b: r.bounds.x1 }; })()`);
@@ -180,7 +181,7 @@ module.exports = {
     await t.shot("pool-swim");
     await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "poolLift" && h.x < -30); h.action(r, h); return true; })()`);
     await t.until(`!__interiors.room.data.atPool`, "back down", 20000);
-    t.check("🛗 back down in the lobby", await g(`__interiors.room.lulu.obj.position.x > -13 && __interiors.room.lulu.obj.position.x < 0`));
+    t.check("🛗 back down in the guest wing", await g(`__interiors.room.data.inTube === "rooms"`));
     // a comp from the casino: checked in for free
     await g(`(ctx.hotel.debug.stays.checkOut(), ctx.hotel.comp({ nights: 2, suite: true, from: "casino" }), true)`);
     const c1 = await g(`ctx.hotel.debug.wallet()`);
@@ -197,7 +198,11 @@ module.exports = {
     await g(`ctx.hotel.enter()`);
     if (await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "back in the lobby", 60000)) {
       await t.frames(10);
-      await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "tube0"); h.action(r, h); return true; })()`);
+      await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "tubeTerm"); h.action(r, h); return true; })()`);
+      await t.until(`__interiors.room.data.inTube === "terminal"`, "in the terminal tube", 10000);
+      await t.frames(70);
+      // (walked to the far end: the glow is the terminal)
+      await g(`(() => { const r = __interiors.room; r.lulu.obj.position.z = r.bounds.z0 + 0.2; return true; })()`);
       const term = await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "terminal"`, "through the tube into the terminal hall", 60000);
       t.check("🚇 the lobby's left tube walks her into Terminal 4½", term);
       if (term) {
@@ -207,7 +212,7 @@ module.exports = {
         await t.shot("terminal-tube");
         await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === "tkaTube"); h.action(r, h); return true; })()`);
         const back2 = await t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "hotelLobby"`, "back through the tube into the lobby", 60000);
-        t.check("🚇 …and back: out of the lobby's tube mouth", back2 && await g(`__interiors.room.lulu.obj.position.x < -8`));
+        t.check("🚇 …and back: at the far end of the tube, walking to the lobby", back2 && await g(`__interiors.room.data.inTube === "terminal"`));
         await g(`(__interiors.room.leave(), true)`);
         await t.until(`__lulu3d.state === "footRun"`, "out on the carpet", 30000);
         await t.frames(10);

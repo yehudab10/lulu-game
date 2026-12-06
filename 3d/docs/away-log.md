@@ -1,3 +1,14 @@
+## 2026-12-06
+
+- 2026-12-06 — ✈️ The TKA Hotel, round 2: curved stairs up to two balconies and a footbridge along the great window
+  (a tiny museum on one side), the long red tubes are real now — walk them end to end to the guest wing or the
+  terminal — and the windows (your room, the pool, the lobby) look out on a real airfield where real jets take off and
+  land; ✋ a window to watch one and fill your plane-spotter's card (a framed print + a badge). Why the planes didn't
+  work before: a room is drawn on its own, so the airport's planes were never there — the windows were paintings with a
+  little cut-out jet. A room is worth taking now: the desk says what you get, a cheap day room (a nap, your day goes on),
+  your stash and hide-out, the concierge (today's specials on your Map, a cab to your ping, a wake-up call), room
+  service from the shops, and the valet brings any car you own. (ci/hotel2)
+
 # While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
 
 More reasons to go places and own things, the lottery, different houses, better shops, a more useful roll, more

@@ -57,30 +57,6 @@ function ring(rt, x, z, big) {
     R.t = big ? 1.6 : 1.1; R.T = R.t; R.big = big; R.m.position.x = x; R.m.position.z = z; R.m.visible = true;
 }
 
-function backdrop(rt) {
-    const p = canvasPlane(rt.set, 40, 13, (g, w, h) => {
-        const sky = g.createLinearGradient(0, 0, 0, h * 0.7);
-        sky.addColorStop(0, "#4F9DE6"); sky.addColorStop(1, "#D3EAF8");
-        g.fillStyle = sky; g.fillRect(0, 0, w, h);
-        g.fillStyle = "rgba(255,255,255,.8)"; for (const [x, y, r] of [[90, 70, 26], [124, 78, 34], [520, 50, 22], [560, 60, 30], [880, 96, 26], [910, 90, 20]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-        g.fillStyle = "#8FB86A"; g.fillRect(0, h * 0.7, w, h);
-        g.fillStyle = "#6E7478"; g.fillRect(0, h * 0.76, w, h * 0.08);
-        g.fillStyle = "#F5F5F5"; for (let x = 10; x < w; x += 40) g.fillRect(x, h * 0.795, 20, 3);
-        g.fillStyle = "#9EA6AB"; g.fillRect(0, h * 0.9, w, h * 0.04);
-    }, { px: 1024 });
-    p.mesh.position.set(PX, 4.6, DECK.z0 - 9);
-    rt.add(p.mesh);
-}
-function jetSprite(rt) {
-    const g = new THREE.Group();
-    const w = rt.own(new THREE.MeshBasicMaterial({ color: "#FAFAFA", toneMapped: false })), r = rt.own(new THREE.MeshBasicMaterial({ color: "#1565C0", toneMapped: false }));
-    const body = new THREE.Mesh(rt.own(new THREE.BoxGeometry(5.0, 0.5, 0.05)), w), wing = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.9, 2.4, 0.05)), w), tail = new THREE.Mesh(rt.own(new THREE.BoxGeometry(0.7, 1.1, 0.05)), r);
-    tail.position.set(-2.2, 0.7, 0); g.add(body, wing, tail);
-    g.visible = false; g.position.set(PX, 2, DECK.z0 - 8.8);
-    rt.add(g);
-    return g;
-}
-
 /** The deck's boxes into the lobby's kit + its people + its ✋. */
 /** (ci/artpass2) The deck in sun-bleached stone tiles (grout lines, a little colour in each), not a flat cream slab: one
  *  texture on four planes round the water, a thin blue mosaic band along the edge. One draw. */
@@ -167,8 +143,7 @@ export function buildPool(rt, K, col) {
     // the sign over the lift
     const s = canvasPlane(rt.set, 3.0, 0.7, (g, w, h) => { g.fillStyle = "#FBF8F1"; g.fillRect(0, 0, w, h); drawLines(g, "THE POOL · ADULTS & KUGEL ONLY", w / 2, h / 2, Math.round(h * 0.34), "#C62828", { maxW: w * 0.94 }); }, { px: 512 });
     s.mesh.position.set(PX, 3.2, DECK.z1 - 0.17); s.mesh.rotation.y = Math.PI; rt.add(s.mesh);
-    backdrop(rt);
-    D.poolJet = jetSprite(rt);
+    // (ci/hotel2: the painted backdrop + the 5 m cut-out jet are gone — the real airfield stands past the rail: view.js)
 }
 
 /** The lift: lobby ⇄ the deck (a soft cut). */
@@ -181,7 +156,7 @@ export function goPool(rt) {
         rt.lulu.obj.position.set(LIFT.x, 0, LIFT.z - 1.0);
         rt.lulu.obj.rotation.y = Math.PI;
         if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.PI;
-        D.atPool = true;
+        D.atPool = true; D.inTube = null; D.inRoom = false;
         rt.updateCamera(0, true);
     };
     dissolve(swap);
@@ -190,27 +165,20 @@ export function goPool(rt) {
     rt.timers.push({ once: true, t: 0.9, gate: false, fn: () => { if (!rt.disposed && D.atPool) rt.bubble(pick(POOL_LINES.arrive), rt.lulu.obj, 2.8); } });
     return true;
 }
+/** …and back down: the lift opens on the guest wing's corridor (back = lounge.js' toCorridor). */
 export function leavePool(rt, back) {
     const D = rt.data;
     if (!D.atPool || rt.disposed) return false;
-    const swap = () => {
-        rt.bounds = D.lobbyBounds;
-        rt.lulu.obj.position.set(back.x + 1.2, 0, back.z);
-        rt.lulu.obj.rotation.y = Math.PI / 2;
-        if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.PI / 2;
-        D.atPool = false;
-        rt.updateCamera(0, true);
-    };
-    dissolve(swap);
-    if (D.atPool) swap();
+    D.atPool = false;
+    back(rt);
     return true;
 }
 
 export function poolHots(rt, back) {
     const D = rt.data, U = ctx.usables, towelLine = linePool(POOL_LINES.towel);
-    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: ic("down", "Ride down to the lobby"), action: r => leavePool(r, back) });
+    rt.hot({ id: "poolLift", x: LIFT.x, z: LIFT.z - 0.9, r: 1.2, label: ic("down", "Ride down to the rooms"), action: r => leavePool(r, back) });
     rt.hot({ id: "towels", x: PX - 7.6, z: 3.0, r: 1.2, label: ic("hand", "Get a towel"), action: r => r.say(ATTENDANT.name, towelLine(), { emoji: "🧺" }) });
-    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: ic("plane", "Watch the runway"), action: r => { poolJet(r); r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
+    rt.hot({ id: "poolView", x: PX - 3, z: DECK.z0 + 0.8, r: 1.4, label: ic("plane", "Watch the runway"), action: r => { if (r.data.watch) return; if (r.data.watchFn && r.data.watchFn(r)) r.bubble(pick(POOL_LINES.view), r.lulu.obj, 3); } });
     const B0 = rt.bounds; rt.bounds = { x0: DECK.x0 + 0.4, x1: DECK.x1 - 0.4, z0: DECK.z0 + 0.45, z1: DECK.z1 - 0.45 };      // (see room.js: the deck's own walls while its ✋ are placed)
     if (U && U.attach) for (const L of LOUNGERS) {
         if (L.i === 3) continue;            // (the sunbather's)
@@ -220,12 +188,6 @@ export function poolHots(rt, back) {
 
 }
 
-function poolJet(rt) {
-    const D = rt.data;
-    if (!D.poolJet || D.poolJetT > 0) return;
-    D.poolJetT = 7; D.poolJet.visible = true;
-    tone(140, 1.6, "sawtooth", 0.02, 90);
-}
 function print(rt, x, z, yaw) {
     const D = rt.data;
     if (!D.prints) {
@@ -238,16 +200,6 @@ function print(rt, x, z, yaw) {
 }
 export function poolTick(rt, dt) {
     const D = rt.data;
-    if (!D.poolJet) return;
-    // the runway: a jet takes off now and then (the shared clock online — every swimmer sees the same one)
-    if (!(D.poolJetT > 0)) rt.moment("poolJet", 16, 26, dt, () => { if (D.atPool) poolJet(rt); });
-    if (D.poolJetT > 0) {
-        D.poolJetT -= dt;
-        const k = 1 - D.poolJetT / 7;
-        D.poolJet.position.set(PX + 22 - k * 44, 1.6 + Math.max(0, k - 0.35) * 9, DECK.z0 - 8.8);
-        D.poolJet.rotation.z = k > 0.35 ? 0.16 : 0;
-        if (D.poolJetT <= 0) D.poolJet.visible = false;
-    }
     // the water moves: the caustics on the floor drift one way, the surface ripples the other; the rings spread + fade
     if (D.caus && D.atPool) { D.caus.offset.x += dt * 0.03; D.caus.offset.y += dt * 0.018; D.rip.offset.x -= dt * 0.025; D.rip.offset.y += dt * 0.012; }
     if (D.rings) for (const R of D.rings) {

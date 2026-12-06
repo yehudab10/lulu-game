@@ -14,6 +14,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-06 ──
+    { id: "tka-round2", date: "2026-12-06", kind: "big", emoji: "✈️", title: "Walk the TKA's red tubes", where: "jfk:hotel",
+        text: "Climb to the balcony, walk the long red tubes and watch real jets from your window. A room is your base: day rooms, a concierge, your cars." },
     // ── 2026-12-05 ──
     { id: "rooms-alive", date: "2026-12-05", kind: "small", emoji: "🧍", title: "Nobody stands like a statue",
         text: "Tellers type, guards rock on their heels, dealers deal and people in line peek ahead. Walk close and they turn to look at you." },
