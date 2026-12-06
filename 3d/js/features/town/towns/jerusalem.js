@@ -129,6 +129,17 @@ export default {
             ride: ["Ding-ding! I'm on a TRAM. In JERUSALEM.", "Everyone's on their phone. Same as the Q. But in Hebrew.", "A tram with a view. Of more stone. Beautiful stone."],
             off: ["My stop! Slicha! Excuse me! Both!", "Off the tram, onto the stone. Love it here.", "That was smooth. The Q could never."] },
     },
+    // 🪧 where she is, for the street blade at the top (town/index.js › here(): the first that holds her wins, else the street
+    //  she's on) — ci/jlm3: in the Kotel plaza it read "Yaffo St", the nearest street. jlmdo.js walks every one.
+    squares: [
+        { name: "The Kotel plaza", x0: -52, x1: 52, z0: 344, z1: 405 },
+        { name: "The Jewish Quarter", x0: -40, x1: 40, z0: 328, z1: 344 },
+        { name: "David St · Old City", x0: -16, x1: 16, z0: 288, z1: 328 },
+        { name: "Jaffa Gate", x0: -60, x1: 60, z0: 240, z1: 288 },
+        { name: "The Old City", x0: -112, x1: 112, z0: 262, z1: 420 },
+        { name: "Machane Yehuda Market", x0: -112, x1: -5, z0: -177, z1: -163 },
+        { name: "Zion Square", x: 0, z: 0, r: 11 },
+    ],
     // (named sidewalk spots: the people stand there — build.js › def.spots)
     spots: {
         zion: { street: "Yaffo St", along: 14, d: -9.4 },

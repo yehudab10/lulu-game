@@ -12,6 +12,8 @@ import { shukState } from "./clock.js";
 import { addStanders, addHold } from "../homes/crowd.js";
 import { CROWD_TALK } from "../town/towns/jerusalem-lines.js";
 import { OC } from "./oldcity.js";
+import { cafeTables } from "./streets.js";
+import { CAFE } from "./dolines.js";
 
 // the city's clothes: white shirts + dark trousers, navy, olive, the seminary girls' long skirts, the tourists' brights
 const TOP = ["#FFFFFF", "#F4EDE0", "#1F3B5C", "#2E4A3A", "#8D3B2E", "#455A64", "#90CAF9", "#E57373", "#6A1B9A", "#FFB74D", "#263238", "#B0BEC5"];
@@ -47,13 +49,12 @@ export function standers(R) {
         add(x, z, face(x, z, gx, gz), { look: i === 5 ? "kid" : i % 3 === 0 ? "man" : "woman", top: i % 3 ? "#FFFFFF" : "#90CAF9", bot: i % 2 ? "#5D4037" : "#1A237E", lines: CROWD_TALK.tourist });
     }
     // the café tables: one to three at each, on the chairs, facing the table (streets.js builds the tables at these spots)
-    for (const u of [16, 34, 52, 70, 92, 110]) for (const s of [-1, 1]) {
-        if ((u + s * 7) % 3 === 0) continue;
-        const z = s * 2.6, sat = 1 + ((u + (s > 0 ? 5 : 0)) % 3);
-        // (on the chairs: streets.js › cafeSet puts them at CH m, angles k·90° + 0.2)
-        [0, Math.PI, Math.PI / 2, Math.PI * 1.5].slice(0, sat).forEach((a0, i) => {
-            const a = a0 + 0.2, x = u + Math.sin(a) * 0.8, zz = z + Math.cos(a) * 0.8;
-            add(x, zz, a + Math.PI, { sit: true, chat: sat > 1 && i < 2, look: i === 2 && u % 4 === 0 ? "kid" : undefined, lines: CROWD_TALK.cafe });
+    // (ci/jlm3 landing 3: who sits at each is do.js's — dolines.js CAFE.tables › people[].looks: she sits with them)
+    for (const t of cafeTables()) {
+        const who = CAFE.people[CAFE.tables[t.i]] || {}, looks = who.looks || [];
+        [0, Math.PI, Math.PI / 2, Math.PI * 1.5].slice(0, t.sat).forEach((a0, i) => {
+            const a = a0 + 0.2, x = t.u + Math.sin(a) * 0.8, zz = t.z + Math.cos(a) * 0.8;
+            add(x, zz, a + Math.PI, { sit: true, chat: t.sat > 1 && i < 2, look: looks[i] || (i === 2 && t.u % 4 === 0 ? "kid" : undefined), lines: CROWD_TALK.cafe });
         });
     }
     // seminary girls on a break (def.spots.seminary is along 84 on the −z side): three in long skirts, talking

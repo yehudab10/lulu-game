@@ -178,9 +178,14 @@ export const talkSpot = {
         }
         return near ? { x: near.p.obj.position.x, z: near.p.obj.position.z } : null;
     },
-    label() { return near ? `💬 ${near.name || "TALK"}` : null; },
-    act() { if (near) talkTo(near); },
+    label() { if (!near) return null; const h = talkHookOf(near), l = h && h.label ? h.label(near) : null; return l || `💬 ${near.name || "TALK"}`; },
+    act() { if (!near) return; const h = talkHookOf(near); if (h && h.act(near)) return; talkTo(near); },
 };
+/** More business on one of a town's people (AGENTS rule 13 — the ✋ asks what she came for: the hook's own menu, its
+ *  "just chat" calls talkTo): TALK_HOOKS["<town>:<person id>"] = { label?(r) → string, act(r) → truthy when it took the ✋ }.
+ *  ctx.town.talkHook(town, id, hook) sets one (features/jerusalem/do.js: the tour guide, the busker). */
+export const TALK_HOOKS = {};
+const talkHookOf = r => (LIFE.def && TALK_HOOKS[LIFE.def.id + ":" + r.id]) || null;
 export function talkTo(r) {
     const line = r.lines[r.k++ % r.lines.length];
     r.talkT = 3.2;

@@ -146,7 +146,16 @@ function beyond(F, n) {
             const far = Math.min(1, Math.hypot(bx, bz - 40) / 420), h = 8 + R() * 6 + far * 10 * R();
             F.box(w, h, d, bx, h / 2, bz, STONE[(i + Math.round(bx * 3 + bz)) % STONE.length]);
             if (R() < 0.4) F.box(1.8, 0.9, 0.9, bx + (R() - 0.5) * w * 0.5, h + 0.45, bz + (R() - 0.5) * d * 0.5, "#F2F2EE");      // (a solar tank)
-            if (R() < 0.18) F.sphere(2.6, bx + (R() - 0.5) * 6, 4.2, bz + (R() - 0.5) * 6, "#6F8550", { sy: 1.1, seg: 5 });
+            // (ci/jlm3 landing 3 — "big blank beige boxes right beside the playable strip": the nearest ring, ≤ 90 m from the
+            //  streets, gets a band of windows per floor + a parapet; the "green blocky stuff" was these blocks' own trees, low
+            //  5-sided balls — now fewer, rounder, darker, and on the ground)
+            const ex = Math.max(-162 - bx, 0, bx - 172), ez = Math.max(-345 - bz, 0, bz - 262);
+            if (Math.hypot(ex, ez) < 90) {
+                for (let y = 2.4; y < h - 1.2; y += 3) F.box(w + 0.1, 0.95, d + 0.1, bx, y, bz, "#7A6E5C");
+                F.box(w + 0.35, 0.45, d + 0.35, bx, h + 0.22, bz, "#EFE6D2");
+                n.windows = (n.windows || 0) + 1;
+            }
+            if (R() < 0.1) F.sphere(2.1, bx + (R() - 0.5) * 6, 2.3, bz + (R() - 0.5) * 6, "#55693E", { sy: 1.05, seg: 8 });
             n.blocks++;
         }
     }
@@ -159,6 +168,7 @@ function beyond(F, n) {
         const h = 5 + R() * 5;
         F.box(w, h, d, hx, h / 2, hz, STONE[Math.floor(R() * STONE.length)]);
         if (R() < 0.4) F.sphere(Math.min(w, d) * 0.3, hx + (R() - 0.5) * 2, h, hz, "#EFE6D2", { sy: 0.6, seg: 6 });
+        else if (R() < 0.5) F.box(w * 0.5, 0.5, 0.12, hx, h * 0.6, hz - d / 2, "#6E6250");     // (a row of small windows on its lane side)
         else if (R() < 0.15) F.sphere(0.7, hx, h + 2.4, hz, "#2F4A2A", { sy: 3.2, seg: 5 });
         n.oldcity++;
     }
