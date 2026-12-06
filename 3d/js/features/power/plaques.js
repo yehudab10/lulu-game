@@ -300,7 +300,7 @@ export async function sponsor(id, text, price, opts = {}) {
     const d = R.dedication(text);
     if (d.why) { plog("refused", { id, why: d.why }); return false; }
     const cl = await serverClaim(id, d.text, price);
-    if (!cl.ok) { await say(P.host.split(",")[0], cl.why === "held" ? SL.held(P, cl.days || 1) : "Somebody just took it. Today of all days.", host(P)); return false; }
+    if (!cl.ok) { await say(P.host.split(",")[0], cl.why === "held" ? SL.held(P, cl.days || 1) : cl.why === "text" ? (cl.w || "We can't engrave that one.") : cl.why === "cap" ? "Three names up already? Leave some glory for the rest of the town." : cl.why === "price" ? "The price went up while we were talking. Ask me again." : "Somebody just took it. Today of all days.", host(P)); return false; }
     if (!payFor(price)) { serverRelease(id); return false; }
     S.plaques[id] = R.take(P, meId(), d.text, price, now());
     saveSoon();
@@ -451,11 +451,12 @@ export async function probe() {
 async function list(town) {
     SV.listAt = performance.now(); SV.town = town;
     try {
-        const r = await req(`/plaques/list?town=${encodeURIComponent(town)}`);
+        const w = who();
+        const r = await req(`/plaques/list?town=${encodeURIComponent(town)}${w ? `&pid=${encodeURIComponent(w.pid)}` : ""}`);
         if (r.st === 200 && r.j && Array.isArray(r.j.list)) {
             for (const P of PLACES) if (P.town === town) SV.list.delete(P.id);
             for (const x of r.j.list.slice(0, 40)) {
-                const rec = R.sane({ id: x.id, text: x.text, by: x.by, at: x.at, price: x.price });
+                const rec = R.sane({ id: x.id, text: x.text, by: x.mine ? meId() : String(x.o || "someone"), at: x.at, price: x.price });
                 if (rec && rec.id.startsWith(town === "midwood" ? "mw:" : "lw:") && !checkText(rec.text)) SV.list.set(rec.id, rec);
             }
             redraw();
@@ -471,7 +472,7 @@ async function serverClaim(id, text, price) {
     if (!SV.on) return { ok: true, local: true };
     try {
         const r = await req("/plaques/claim", { id, text, price });
-        if (r.st === 200 && r.j) return r.j.ok ? { ok: true } : { ok: false, why: r.j.why, days: r.j.days };
+        if (r.st === 200 && r.j) return r.j.ok ? { ok: true } : { ok: false, why: r.j.why, days: r.j.days, w: r.j.w };
         return r.st === 429 ? { ok: false, why: "rate" } : { ok: true, local: true };
     } catch (e) { return { ok: true, local: true }; }
 }
