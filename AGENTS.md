@@ -292,6 +292,8 @@ scene, nothing built in one long frame). `ci/flow` step 1 already landed those t
 > 2. Paste it: `gh workflow run smoke3d-full.yml --ref ci/<name> -f groups="<that string>"` — one dispatch per branch.
 > 3. Every file runs on the **fast test clock** by default (~5–8× quicker, same checks); `-f clock=slow` = the old one.
 > 4. Locally: `SMOKE3D_ONLY=<files> node scripts/smoke3d.js` (fast too); `SMOKE3D_PROF=1` shows where the time goes.
+>    Several agents on one machine: `SMOKE3D_ONLY=<files> scripts/testslot.sh node scripts/smoke3d.js` — up to 3 runs at
+>    once (one core each; own ports), not one behind the other as with `flock /tmp/lulu3d-browser.lock` (2026-12-06).
 > 5. In a test, wait with `t.frames(n)` / `t.until(…)` — never a real-time sleep; a file that measures draws says `fast: false`.
 
 ```bash

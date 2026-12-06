@@ -14,8 +14,9 @@
 //   SMOKE3D_PROF=1          a PROF line per file: wall, boot, game frames, draws, ms per game frame
 //   SMOKE3D_TIMES=<file>    each file's seconds + pass, as JSON (CI → scripts/durations.js)
 //
-// Running several test processes at once on a small machine? Serialize them:
-//   flock /tmp/lulu3d-browser.lock node scripts/smoke3d.js
+// Several agents testing on one machine? Use the test slots (up to 3 runs at once, one core each):
+//   scripts/testslot.sh node scripts/smoke3d.js
+// (the old way, one run at a time: flock /tmp/lulu3d-browser.lock node scripts/smoke3d.js)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
