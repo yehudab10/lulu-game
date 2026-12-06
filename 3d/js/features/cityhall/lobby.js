@@ -193,16 +193,22 @@ async function windowTalk(rt, w, shut) {
     if (shut) return rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
     const L = CLERK_LOOKS[w.id], who = rt.byId["clerk_" + w.id];
     let hooks = WIN_HOOKS[w.id] || [];
-    const offers = windowOffers(w.id, rt);
-    if (offers.length >= 2) {
-        // more than one thing she could be here for: she picks — nothing she owes stands in front of what she came for
-        const i = await rt.choose(L.name, WIN_ASK[w.id] || "What do you need?", offers.map(x => x.label).concat(["💬 Just chatting"]), { emoji: L.emoji, person: who });
+    // more than one thing she could be here for: she picks — nothing she owes stands in front of what she came for
+    // (AGENTS.md golden rule 13). A picked item that answers "not now / something else" (→ false) comes BACK to the menu.
+    let offers = windowOffers(w.id, rt);
+    for (let round = 0; offers.length >= 2; round++) {
+        const i = await rt.choose(L.name, round ? "Anything else?" : WIN_ASK[w.id] || "What do you need?", offers.map(x => x.label).concat([round ? "👋 That's all" : "💬 Just chatting"]), { emoji: L.emoji, person: who });
         if (rt.disposed) return;
-        if (i >= 0 && i < offers.length) {
-            try { await offers[i].h.fn(rt, who, L.name, { picked: true }); } catch (e) { console.error("[cityhall] window", e); }
-            return;
+        if (!(i >= 0 && i < offers.length)) {
+            if (round) return;
+            hooks = hooks.filter(h => typeof h.offer !== "function");     // (just chatting: only the hooks that decide for themselves)
+            break;
         }
-        hooks = hooks.filter(h => typeof h.offer !== "function");     // (just chatting: only the hooks that decide for themselves)
+        let done = true;
+        try { done = await offers[i].h.fn(rt, who, L.name, { picked: true }); } catch (e) { console.error("[cityhall] window", e); }
+        if (done || rt.disposed || round >= 3) return;
+        offers = windowOffers(w.id, rt);
+        if (offers.length < 2) return;
     }
     for (const h of hooks) {
         try { if (await h.fn(rt, who, L.name, { picked: false })) return; } catch (e) { console.error("[cityhall] window", e); }

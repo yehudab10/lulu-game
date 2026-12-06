@@ -101,6 +101,12 @@ async function body(t) {
   await use("win_permits");
   o = await menu(/release/i);
   t.check("next: the menu again (is my passport ready? · the release)", o.some(x => /passport/i.test(x)) && o.some(x => /release/i.test(x)), JSON.stringify(o));
+  // ("not now" on the release comes BACK to the menu — it doesn't end the talk)
+  await click(o.findIndex(x => /release/i.test(x)));
+  await menu(/Not now/i);
+  await click((await opts()).findIndex(x => /Not now/i.test(x)));
+  o = await menu(/That's all/i);
+  t.check("next: 'not now' on the release → the menu again (anything else?)", o.some(x => /passport/i.test(x)) && o.some(x => /release/i.test(x)) && o.some(x => /That's all/i.test(x)) && c0 === await coins(), JSON.stringify(o));
   await click(o.findIndex(x => /release/i.test(x)));
   seen = await talk(`(${IM}.released && ${idle})`, /stamp|pay|sign|yes/i);
   const fee = c0 - await coins();

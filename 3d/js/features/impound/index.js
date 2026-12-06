@@ -204,14 +204,15 @@ export async function gate() {
 export const gateLabel = () => (live() && heldHere() ? (IM.released ? L.gateReady : L.gateLabel) : null);
 
 // ── 🏛️ City Hall: the PERMITS window, in triplicate ───────────────────────
-addWindowHook("permits", async (rt, who, name) => {
+addWindowHook("permits", async (rt, who, name, how) => {
     if (!IM.held || IM.released) return false;
     const f = fee(), o = { emoji: "📝", person: who };
     // (the choice is one plain line at the moment she pays — "bring it to me" first; ci/towhome)
     const bringOk = carsOn() && !!IM.held.key;
     const opt = bringOk ? [`${fill(L.winYes, { fee: f })} · ${TL.bring}`, `${fill(L.winYes, { fee: f })} · ${TL.collect}`, L.winNo] : [fill(L.winYes, { fee: f }), L.winNo];
     const i = await rt.choose(name, bringOk ? `${fill(L.winAsk, { fee: f })} ${whereLine(IM.held.key)}` : fill(L.winAsk, { fee: f }), opt, o);
-    if (rt.disposed || i === opt.length - 1 || i < 0) return true;
+    if (rt.disposed) return true;
+    if (i === opt.length - 1 || i < 0) return !(how && how.picked);       // ("not now" at the window's menu → back to the menu)
     const car = IM.held.key && SKINS[IM.held.key] ? SKINS[IM.held.key].name : "car";
     const r = pay("cityhall", bringOk && i === 0);
     await rt.say(name, r === "paid" ? (bringOk && i === 0 ? fill(TL.paidBring, { car }) : L.winDone) : brokeLine(), o);
