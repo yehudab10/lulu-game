@@ -116,5 +116,38 @@ module.exports = {
     t.check(`the lost tickets only cancel her own debts, ≤ ${D.FAVOURS.ticketMax} a real week (worst calendar week ${worstWeek})`, worstWeek <= D.FAVOURS.ticketMax * 2 && R.loseable([{ id: 1, stage: "mailed", owed: D.FAVOURS.ticketMax + 1 }]) === null);
     const fjson = JSON.stringify({ F: D.FAVOURS, P: D.PLACES, S: D.SPONSOR }, (k, v) => typeof v === "function" ? "fn" : v);
     t.check("nothing in the favours / places / sponsor tables pays (no coins / reward / refund / tip field)", !/"(coins?|reward|refund|payout|tip|earn|bonus)"\s*:/i.test(fjson));
+
+    // ── LANDING 3: the envelopes ──
+    const E = D.DEALS;
+    t.check(`a fixed ticket costs ${Math.round(E.ticket.cut * 100)} % (≥ ${E.ticket.min}): 300 → ${R.envelope("ticket", 300)}, 50 → ${R.envelope("ticket", 50)}`, R.envelope("ticket", 300) === 120 && R.envelope("ticket", 50) === E.ticket.min);
+    t.check("an envelope is never free, never for a ticket that isn't one or is too big", R.envelope("ticket", 0) === 0 && R.envelope("ticket", E.ticket.maxOwed + 1) === 0 && R.envelope("variance") === E.variance.price && R.envelope("nope") === 0);
+    t.check("the envelope always costs less than what it saves on a ticket (it saves a cost — it never pays)", [40, 100, 150, 400, 2000].every(o => R.envelope("ticket", o) > 0 && R.envelope("ticket", o) <= Math.max(o, E.ticket.min)));
+    const fo = R.fate("ticket", 10, 0.1, 0.99), fs = R.fate("ticket", 10, 0.9, 0.5);
+    t.check(`the fate is decided on the spot: found (day ${fo.outDay}) / safe (day ${fs.outDay})`, fo.out && fo.outDay >= 10 + E.ticket.outIn[0] && fo.outDay <= 10 + E.ticket.outIn[1] && !fs.out && fs.outDay === 10 + E.safeAfter);
+    t.check("…and the same rolls give the same fate (a reload never re-rolls it)", JSON.stringify(R.fate("variance", 3, 0.2, 0.4)) === JSON.stringify(R.fate("variance", 3, 0.2, 0.4)));
+    let outs = 0; const N = 20000; for (let i = 0; i < N; i++) if (R.fate("ticket", 0, rnd(), rnd()).out) outs++;
+    t.check(`the odds on the row are the real odds (ticket: 1 in 4 → ${(outs / N * 100).toFixed(1)} %)`, Math.abs(outs / N - E.ticket.chance) < 0.015);
+    const dl = [{ kind: "ticket", out: true, outDay: 4 }, { kind: "variance", out: false, outDay: 6 }, { kind: "inspector", out: true, outDay: 9 }];
+    const due = R.dealsDue(dl, 6);
+    t.check("day 6: the paper has the ticket, the variance goes quiet for good, the inspector's still out there", due.due.length === 1 && due.due[0].kind === "ticket" && due.safe.length === 1 && due.open.length === 1);
+    t.check(`at most ${E.max} envelopes out, each kind once a real week`, R.canDeal([{ kind: "ticket", at: t0 }], "ticket", t0 + DAY) === "weekly" && R.canDeal([{ kind: "ticket", at: t0 }], "ticket", t0 + WEEK + 1) === "" && R.canDeal([{ kind: "a", at: 0 }, { kind: "b", at: 0 }, { kind: "c", at: 0 }], "ticket", t0) === "tooMany");
+    // ── the jet: a sink ──
+    t.check(`the jet costs ${D.JET.buy.toLocaleString("en-US")} and a charter (${D.JET.charter}) costs more than a business fare`, D.JET.buy >= 100000 && D.JET.charter > 4000);
+    t.check("the hangar bills a played day she can pay", R.jetDay({ owned: true }, 1000).pay === D.JET.upkeep);
+    const j1 = R.jetDay({ owned: true, owing: 0 }, 10), j2 = R.jetDay({ owned: true, owing: j1.owing }, 10);
+    t.check(`can't pay: nothing taken (never below 0), ${D.JET.lapse} days → it goes back`, j1.pay === 0 && !j1.gone && j2.gone);
+    // ── THE LOOP PROOF, landing 3: a year of random envelopes + jet days — coins only ever leave ──
+    let c3 = 1e7, up3 = 0; const deals3 = [];
+    for (let i = 0, day = 0; i < 20000; i++) {
+      const before = c3, a = Math.floor(rnd() * 4);
+      if (a === 0) { const owed = Math.floor(rnd() * 600); const env = R.envelope("ticket", owed); if (env && !R.canDeal(deals3, "ticket", i * 3600000)) { c3 -= env; deals3.push(Object.assign({ kind: "ticket", at: i * 3600000 }, R.fate("ticket", day, rnd(), rnd()))); } }
+      else if (a === 1) { const env = R.envelope("variance"); if (!R.canDeal(deals3, "variance", i * 3600000)) { c3 -= env; deals3.push(Object.assign({ kind: "variance", at: i * 3600000 }, R.fate("variance", day, rnd(), rnd()))); } }
+      else if (a === 2) { day++; for (const d of R.dealsDue(deals3, day).due.concat(R.dealsDue(deals3, day).safe)) d.done = true; c3 -= R.jetDay({ owned: true }, c3).pay; }
+      else { /* exposed: undone + a scandal + a charge — nothing comes back */ }
+      if (c3 > before) up3++;
+    }
+    t.check(`20,000 random envelopes + jet days: coins NEVER went up (${up3} times)`, up3 === 0 && c3 < 1e7);
+    const j3 = JSON.stringify({ E: D.DEALS, J: D.JET, V: D.DRIVER }, (k, v) => typeof v === "function" ? "fn" : v);
+    t.check("nothing in the envelope / jet / driver tables pays (no reward / refund / payout field)", !/"(reward|refund|payout|tip|earn|bonus|resale|sellBack)"\s*:/i.test(j3));
   },
 };

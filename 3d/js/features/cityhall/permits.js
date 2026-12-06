@@ -44,7 +44,18 @@ export function wavePermit() {
     saveSoon();
     stat("cityhallPermits");
     emit("cityhall:permit", { phase: "granted", kind: p.kind, home: p.home, waved: true });
-    return { kind: p.kind, form: def ? def.form : "permit" };
+    return { kind: p.kind, home: p.home, form: def ? def.form : "permit" };
+}
+/** 🎩 roadmap 58 landing 3 (features/power): a waved permit that came out in the paper — City Hall pulls it and it's open
+ *  again (the three windows, the long way; the usual quiet note). → true when one was pulled. */
+export function revokePermit(kind, home = null) {
+    const i = P.granted.findIndex(g => g.waved && g.kind === kind && (home == null || g.home === home));
+    if (i < 0) return false;
+    P.granted.splice(i, 1);
+    saveSoon();
+    needPermit(kind, home);
+    emit("cityhall:permit", { phase: "revoked", kind, home });
+    return true;
 }
 /** Where the stamp is today: Taxes, unless Taxes is the closed window (then Complaints). */
 export const stampWindow = () => (closedWindow() === 1 ? "complaints" : "taxes");

@@ -137,3 +137,105 @@ export const SPONSOR_LINES = {
     reported: "Thanks. Somebody will look at it.",
     opts: { sponsor: "🏷️ Put my name on it", read: "👀 Read the plaque", report: "🚩 Report this plaque", change: "✏️ Change what it says", nah: "Not now" },
 };
+
+// ── LANDING 3a: CORRUPTION — each a played choice with a VISIBLE risk (deals.js) ───────────────────────────────
+// An envelope saves her a cost or a wait; it never mints a coin (golden rule 5: the envelope leaves the wallet first, and
+// nothing comes back when it goes wrong). The outcome is decided WHEN she hands it over (stored — a reload can't re-roll
+// it): found out → `outIn` played days later the paper has it, the favour is undone, the standing drops (WEIGHT.scandal),
+// and a charge goes on law's file (court hears it). Parody only: fictional officials, local nonsense, no real politics.
+export const DEALS = {
+    max: 3,                                // open envelopes at once (not yet safe / not yet found out)
+    safeAfter: 5,                          // played days: after this, nobody ever mentions it again
+    week: 7 * 86400000,                    // each kind once a rolling real week
+    ticket: { rung: 2, who: "Captain Ostrow", chance: 0.25, cut: 0.4, min: 40, maxOwed: 2000, outIn: [1, 4],
+        charge: "ATTEMPTED BRIBERY (A FIXED TICKET)", row: "🧾 Fix a camera ticket" },
+    variance: { rung: 3, who: "the mayor's aide", chance: 1 / 3, price: 300, outIn: [1, 4],
+        charge: "ATTEMPTED BRIBERY (A ZONING VARIANCE)", row: "🏗️ A variance for my building" },
+    inspector: { who: "Inspector Pinchas", chance: 0.2, outIn: [1, 3], finding: 10,
+        charge: "ATTEMPTED BRIBERY (THE INSPECTOR'S DONUT FUND)" },
+};
+export const DEAL_LINES = {
+    odds: c => (c >= 0.33 ? "1 in 3 it comes out" : c >= 0.25 ? "1 in 4 it comes out" : "1 in 5 it comes out"),
+    ticketAsk: (owed, env) => `Captain Ostrow, low: "That ${owed}-coin ticket? An envelope — ${env} — for the Policemen's Kugel Fund, and it falls behind a filing cabinet. I'm not promising the cabinet keeps quiet."`,
+    ticketDone: env => `The envelope's gone. So's the ticket. (${env} coins — the Kugel Fund thanks you.)`,
+    ticketNone: "No camera ticket on file to lose. Drive worse, then call me. Don't drive worse.",
+    varianceAsk: env => `The mayor's aide: "A ${env}-coin donation to the re-election fund and your permit goes through tonight. No windows, no stamp. People talk, though. People LOVE to talk."`,
+    varianceDone: kind => `Your ${kind} is GRANTED. Nobody filled anything in. That's the problem, if anybody looks.`,
+    varianceNone: "You don't have a permit waiting. The aide is disappointed. He had the envelope ready.",
+    weekly: "Not again this week. Even an envelope needs a rest.",
+    broke: n => `It's ${n} coins. In an envelope. You don't have the envelope.`,
+    tooMany: "Too many envelopes out there already. Let one settle first.",
+    shabbos: "Nobody's taking envelopes on Shabbos. Nobody's taking ANYTHING on Shabbos.",
+    nah: "Not now",
+};
+/** The story when it comes out: the paper (fictional), a headline per kind, what's undone, the street after. */
+export const STORY = {
+    paper: "The Midwood Shmooze",
+    head: {
+        ticket: n => `CAMERA TICKET "FELL BEHIND A CABINET" — local macher ${n} and a very generous Kugel Fund`,
+        variance: n => `PERMIT GRANTED WITH NO FORMS — City Hall "shocked"; ${n} "a big supporter of the re-election fund"`,
+        inspector: n => `INSPECTOR'S DONUT FUND AUDITED — ${n} named as "a regular contributor"`,
+    },
+    undone: {
+        ticket: "The ticket's back on file. With a note from the cabinet.",
+        variance: "City Hall pulled the permit. You'll have to do it the long way — the three windows.",
+        inspector: "The inspector's finding went on the ledger after all.",
+    },
+    court: "Captain Ostrow: \"Sorry, Macher. It's on your file now. The judge wants a word.\"",
+    gossip: [n => `Is that ${n}? From the PAPER?`, () => "*whispers* …the envelope lady.", n => `${n}! I read about you. Page one!`, () => "My cousin says it was a DONATION."],
+    gossipDays: 3,                         // played days the street talks about it
+};
+
+// ── LANDING 3b: TOYS — the private jet (from JFK) + a driver (jet.js) ─────────────────────────────────────────
+// Real coin SINKS; nothing pays back. The jet skips the terminal crowd, NOT the documents: the passport, law's file at
+// the private gate and ctx.region's rules stand exactly as for a TKA ticket.
+export const JET = {
+    rung: 4,                               // A Big Macher
+    buy: 150000,                           // hers (a sink; it's a lease — nothing comes back)
+    upkeep: 350,                           // a played day (the hangar, Captain Bracha, the little towels)
+    lapse: 2,                              // played days she can't pay → the leasing company takes it back
+    charter: 6000,                         // one way, without owning one (still rung 4; > a business fare)
+    tail: "N-LULU",
+    pilot: "Captain Bracha",
+};
+export const JET_LINES = {
+    name: "Your jet",
+    tag: "from JFK · on your clock",
+    ask: "Captain Bracha: \"Wheels up whenever you say. What do you need?\"",
+    askAway: "Captain Bracha, at the private gate: \"Home? Fuelled and waiting. Passports out, please.\"",
+    notJfk: "The jet's at JFK. Drive out there — Captain Bracha meets you at the private gate.",
+    noPassport: "Captain Bracha: \"Passport first. City Hall does them — even a jet can't fly you without one.\"",
+    file: what => `Officer Gluckstern's at the private gate too: "${what} on your file. Settle it inside the terminal, then fly."`,
+    hasTicket: "You've got a TKA ticket booked. Fly that one first.",
+    notOn: "Overseas trips aren't open yet.",
+    broke: n => `${n.toLocaleString("en-US")} coins. The jet runs on money. Mostly money.`,
+    bought: "She's yours: N-LULU, in the hangar at JFK. Captain Bracha already put your name on the cushions.",
+    lapsed: "The leasing company took the jet back. Captain Bracha says it was an honour.",
+    upkeep: n => `The hangar billed ${n} coins for the jet today.`,
+    rows: { fly: "✈️ Fly to Israel", home: "✈️ Fly home to JFK", charter: n => `✈️ Charter a jet to Israel · ${n.toLocaleString("en-US")} coins`, charterHome: n => `✈️ Charter a jet home · ${n.toLocaleString("en-US")} coins`, buy: n => `🛩️ Buy a jet · ${n.toLocaleString("en-US")} coins`, nah: "Not now" },
+    card: dir => (dir === "out" ? "N-LULU · JFK → TLV" : "N-LULU · TLV → JFK"),
+    cardSub: "No lines. No middle seat. A little towel.",
+};
+export const DRIVER = {
+    rung: 4,
+    wage: 900,                             // a real week, paid up front (renewed by hand — never a surprise charge)
+    week: 7 * 86400000,
+    name: "Shmuel",
+};
+export const DRIVER_LINES = {
+    name: "Your driver",
+    tag: "Shmuel · the black Town Car",
+    ask: "Shmuel: \"Where to, boss?\"",
+    pitch: "Shmuel: \"A driver? For you? I'm free all week. Nine hundred, I bring my own mints.\"",
+    hire: n => `🚘 Hire Shmuel for a week · ${n.toLocaleString("en-US")} coins`,
+    hired: "Shmuel: \"I'm yours for the week. I know every shortcut. Some of them are even legal.\"",
+    renew: n => `🚘 Another week · ${n.toLocaleString("en-US")} coins`,
+    to: name => `🚘 Take me to ${name}`,
+    noPin: "Ping a place on the 📱 Map first — Shmuel takes you there.",
+    otherTown: "That's out of town. Shmuel only drives in town — the highway's yours.",
+    notFoot: "Shmuel picks you up when you're on foot in town.",
+    ride: name => `Shmuel drives you to ${name}`,
+    rideSub: "He takes the long way. He says it's the short way.",
+    broke: n => `${n.toLocaleString("en-US")} coins a week. Shmuel has kids.`,
+    nah: "Not now",
+};

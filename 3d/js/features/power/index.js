@@ -31,6 +31,9 @@ import { LIFE } from "../town/life.js";
 import { SWITCH, RUNGS, OPENS, FAVOURS as F, MAYOR_LINES as ML, CAPTAIN } from "./data.js";
 import * as R from "./rules.js";
 import * as PL from "./plaques.js";
+import * as DLS from "./deals.js";
+import * as JT from "./jet.js";
+import { STORY } from "./data.js";
 
 // ── the switch (the bank's way) ──────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -69,7 +72,14 @@ on("lottery:buy", e => { if (e) unspend(e.price | 0); });
 
 // ── the played-day clock (only days she plays count) ──
 const today = () => (ctx.realestate && ctx.realestate.today ? ctx.realestate.today() : Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000));
-function newDay(d = today()) { if (S.day === d) return false; S.day = d; S.played++; saveSoon(); return true; }
+function newDay(d = today()) {
+    if (S.day === d) return false;
+    S.day = d; S.played++; saveSoon();
+    // (landing 3: the paper has an envelope that came out · the jet's hangar bill)
+    try { DLS.dayTick(); } catch (e) { console.warn("[power] deals", e); }
+    try { JT.dayTick(); } catch (e) { console.warn("[power] jet", e); }
+    return true;
+}
 
 // ── THE STANDING: the facts from what the game counts ──
 export function facts() {
@@ -196,8 +206,11 @@ function mayorRender(el) {
         const dis = !left || !f.ok;
         h += `<button class="btn lp-row${dis ? " pw-dim" : ""}" data-fav="${f.kind}"><span class="lp-tx"><b>${esc(f.label)}</b><small>${esc(!left ? "next week" : f.ok ? "ask the mayor" : f.why)}</small></span></button>`;
     }
+    // (landing 3: the aide's envelope — its price and its odds on the row)
+    if (!holy()) h += DLS.rowsHtml("mayor");
     h += `<p class="lp-fine" id="pwSaid"></p><p class="lp-fine">${esc(s.name)} · the mayor's friends get one favour a week.</p>`;
     el.innerHTML = h;
+    DLS.bind(el, () => mayorRender(el), line => { const p = el.querySelector("#pwSaid"); if (p && line) p.textContent = line; });
     el.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
         const line = mayor(b.dataset.fav);
         mayorRender(el);
@@ -250,7 +263,8 @@ let stT = 0, stNext = 90;
 hook("hud", dt => {
     if (!live() || (stT += dt) < stNext) return;
     stT = 0; stNext = F.streetGap[0] + Math.random() * (F.streetGap[1] - F.streetGap[0]);
-    if (ctx.state !== "footRun" || !ctx.town || !ctx.town.active || abroad() || ctx.dialogOpen || rung() < F.streetRung) return;
+    const talk = DLS.gossiping();          // (landing 3: in the paper → the street talks about it, at any rung)
+    if (ctx.state !== "footRun" || !ctx.town || !ctx.town.active || abroad() || ctx.dialogOpen || (rung() < F.streetRung && !talk)) return;
     const me = ctx.foot && ctx.foot.pos;
     if (!me || !ctx.foot.say) return;
     let best = null, bd = F.streetNear;
@@ -261,7 +275,7 @@ hook("hud", dt => {
         if (d < bd) { bd = d; best = o; }
     }
     if (!best) return;
-    try { ctx.foot.say(best, pick(STREET.hi)(herName()), 2.8); note("street", {}); } catch (e) { /* */ }
+    try { ctx.foot.say(best, pick(talk ? STORY.gossip : STREET.hi)(herName()), 2.8); note("street", { talk }); } catch (e) { /* */ }
 });
 
 // ── the people (ctx.connect rows — a person, a line, never a number) ──
@@ -298,11 +312,15 @@ ctx.power = {
     /** (landing 3) found out: the standing drops, fading over played days. */
     scandal() { if (!live()) return; S.scandal = S.played; saveSoon(); note("scandal", {}); },
     plaques: PL.api,
+    /** (landing 3) an envelope's odds in words, for any label that offers one — cityhall's inspector asks ("" = off). */
+    risk: k => DLS.risk(k),
+    deals: DLS.api,
+    jet: JT.api,
     RUNGS,
     debug: {
-        S, LOG, R, SWITCH, FORCE, PL, newDay,
+        S, LOG, R, SWITCH, FORCE, PL, DLS, JT, newDay,
         on(v = true) { SWITCH.on = !!v; },
-        reset() { S.spent = 0; S.mayor = []; S.captain = []; S.ribbon = null; S.scandal = -1; S.rung = 0; S.plaques = {}; S.hidden = {}; S.edits = {}; FORCE.facts = null; stCache = null; saveSoon(); },
+        reset() { S.spent = 0; S.mayor = []; S.captain = []; S.ribbon = null; S.scandal = -1; S.rung = 0; S.plaques = {}; S.hidden = {}; S.edits = {}; S.deals = []; S.story = null; S.jet = { owned: false, owing: 0, flights: 0 }; S.driver = { until: 0, rides: 0 }; FORCE.facts = null; stCache = null; saveSoon(); },
         days(n = 1) { S.played += n; S.day = null; stCache = null; saveSoon(); return S.played; },
         facts(f) { FORCE.facts = f || null; stCache = null; },
     },

@@ -7,7 +7,7 @@
 //  favours: a rolling real week of timestamps — left(list, now, per) / use(list, now, per) (never more than `per`).
 //  sponsorships: quote(place, rec, me, now) → { ok, price, why, days } · take(place, rec?, me, text, price, now) → rec ·
 //    shown(rec, now) (the misspelt day) · misspell(text). Every sponsorship is a coin SINK: nothing here pays anyone back.
-import { WEIGHT as W, RUNGS, FAVOURS, PLACES, SPONSOR } from "./data.js";
+import { WEIGHT as W, RUNGS, FAVOURS, PLACES, SPONSOR, DEALS, JET } from "./data.js";
 import { checkText, tidyText, generated, WHY } from "../accounts/rules.js";
 
 const whole = n => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
@@ -124,3 +124,46 @@ export function misspell(text) {
 export const shown = (rec, now) => (!rec ? "" : now - whole(rec.at) < SPONSOR.misspeltMs ? misspell(rec.text) : rec.text);
 /** A reported plaque's replacement (exactly like a reported username). */
 export const replaced = (rnd = Math.random) => `A Friend, ${generated(rnd)}`;
+
+// ── LANDING 3: THE ENVELOPES (a risk, not a button) ─────────────────────────────────────────────────────────────
+/** What the envelope costs: a fixed ticket = `cut` of what she owes (≥ min, to the 10) · a variance = its price. Always ≥ 1:
+ *  an envelope is never free and never pays. → coins | 0 (no such deal / out of range) */
+export function envelope(kind, owed = 0) {
+    const D = DEALS[kind];
+    if (!D) return 0;
+    if (kind === "ticket") { const o = whole(owed); if (!o || o > D.maxOwed) return 0; return Math.max(D.min, Math.round(o * D.cut / 10) * 10); }
+    if (kind === "variance") return D.price;
+    return 0;
+}
+/** Decided WHEN she hands it over (r1, r2 in [0, 1) — stored, so a reload never re-rolls it): → { out, outDay }
+ *  out = it comes out; outDay = the played day the paper has it (day + outIn), or the day it's safe for good. */
+export function fate(kind, day, r1, r2) {
+    const D = DEALS[kind];
+    if (!D) return { out: false, outDay: whole(day) + DEALS.safeAfter };
+    const out = r1 < D.chance;
+    const [a, b] = D.outIn;
+    return { out, outDay: whole(day) + (out ? a + Math.min(b - a, Math.floor(r2 * (b - a + 1))) : DEALS.safeAfter) };
+}
+/** Open envelopes on `played` day → { due: the ones the paper has today, safe: the ones nobody will ever mention, open } */
+export function dealsDue(list, played) {
+    const due = [], safe = [], open = [];
+    for (const d of list || []) {
+        if (!d || d.done) continue;
+        if (played >= d.outDay) (d.out ? due : safe).push(d); else open.push(d);
+    }
+    return { due, safe, open };
+}
+/** Can she hand one over now? → "" | why ("weekly" | "tooMany"). */
+export function canDeal(list, kind, now, week = DEALS.week) {
+    const L = (list || []).filter(d => d && !d.done);
+    if (L.length >= DEALS.max) return "tooMany";
+    if ((list || []).some(d => d && d.kind === kind && now - whole(d.at) < week)) return "weekly";
+    return "";
+}
+/** The jet's played day: she pays the upkeep if she can; `lapse` unpaid days → it goes back. Pure: → { pay, owing, gone } */
+export function jetDay(jet, coins) {
+    if (!jet || !jet.owned) return { pay: 0, owing: 0, gone: false };
+    if (whole(coins) >= JET.upkeep) return { pay: JET.upkeep, owing: 0, gone: false };
+    const owing = whole(jet.owing) + 1;
+    return { pay: 0, owing, gone: owing >= JET.lapse };
+}

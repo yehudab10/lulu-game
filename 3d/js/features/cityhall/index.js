@@ -138,7 +138,7 @@ ctx.cityhall = {
     fees: { charge: FEESM.charge, feesToday: FEESM.feesToday, FE: FEESM.FE },
     contactRender,
     /** Stage 3 — permits (permits.js) + the inspector (inspect.js). */
-    permits: { need: PERMITS.needPermit, has: PERMITS.hasPermit, open: PERMITS.openPermits, stampWindow: PERMITS.stampWindow, wave: PERMITS.wavePermit, PM: PERMITS.PM },
+    permits: { need: PERMITS.needPermit, has: PERMITS.hasPermit, open: PERMITS.openPermits, stampWindow: PERMITS.stampWindow, wave: PERMITS.wavePermit, revoke: PERMITS.revokePermit, PM: PERMITS.PM },
     inspect: { start: INSPECT.startInspection, end: INSPECT.endInspection, inspector: INSPECT.inspector, homesHere: INSPECT.homesHere, IN: INSPECT.IN, reset: INSPECT.inspectReset },
     /** Stage 4 — protests (protest.js). */
     protest: { start: PROTEST.protestStart, stop: PROTEST.protestStop, hours: PROTEST.protestHours, topic: PROTEST.topicToday, chant: PROTEST.startChant, PR: PROTEST.PR },

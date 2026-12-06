@@ -6,7 +6,8 @@
 3. LANDING 1 — connections: rung 1 the bar's "the usual" · rung 2 Captain Ostrow (law/cops.js › notice: a 2nd petty strike → one more warning, 2 a real week, never a chase / warrant / court) · rung 3 the mayors take her calls (📱 Contacts › the Mayor's office, ONE favour a real week: a permit waved through, a camera ticket "lost" (≤ 150 owed, never a summons), a ribbon she cuts + the town's welcome line names her that day) · the hotel desk's "the usual" · rung 4 people greet her by name on the street + Sal's first look · rung 5 the maître d' holds a table. All `ctx.connect` rows (lines, never coins).
 4. LANDING 2 — her name on things: 7 places (a bench on Ocean Pkwy 1,500 · the bowling league 4,000 · Carpool Lane Shul's kiddush room 8,000 · Young Israel's simcha hall 10,000 · the yeshiva's dormitory 18,000 · each hospital's wing 30,000). A pure sink; one sponsor a place; held 14–60 real days then outbid at 1.5×; the hospital wings are FOREVER. A bronze plaque on a brick plinth by each door; ✋ → the dedication card (a live drawn plaque, `accounts/rules.js` › `checkText`), the dinner, misspelt for a real day. 🚩 report.
 5. Server-wide: `server/plaques.mjs` on `ci/power-server` ONLY; the client probes `/plaques/config`, local on 404. Friends: room notes.
-6. LANDING 3 if budget remains; else stop after 2 and say so.
+6. LANDING 3 (the coordinator's go, after a look pass): envelopes with visible odds that can make the paper; the jet
+   from JFK (documents stand); a driver. See below.
 
 ## What a player can do, per rung (the numbers — every one in `features/power/data.js`)
 | rung | name | weight | opens |
@@ -61,14 +62,46 @@ usual relay deploy from the head of `main` ("Deploy Shared Road worker" workflow
 before and after (every flag still on + `plaques: 1`), then `node server/test-plaques.mjs` style checks against
 production (`GET /plaques/config` answers). No client change needed: the game probes `/plaques/config` and starts using it.
 
-## Ready What's New notes (not in notes.js — the coordinator adds them when the switch flips)
-- `{ id: "power", date: "<flip day>", kind: "big", emoji: "🎩", title: "Be somebody in town", text: "Own homes, run shops, spend around town — and people notice. The mayor takes your calls. The captain lets one go." }`
-- `{ id: "plaques", date: "<flip day>", kind: "big", emoji: "🏷️", title: "Your name on the building", text: "Sponsor a bench, the bowling league, a simcha hall or a hospital wing. There's a dinner. The plaque is spelt wrong. Once." }`
+## The look pass (after landing 2, from the owner's eye)
+- The dedication card: sideways (≤ 620 px tall, landscape) and on the TV it's TWO columns — the live plaque left (≤ 44–46 %),
+  the words + ✓ right; the test checks "Put it on the plaque" is on the screen with no scrolling upright, sideways and TV.
+- The plaque from the street: a MONUMENT sign now (1.9 m of bronze, 2.3 m for the dorm / the wings; the bench keeps a
+  small plate), a light polished bronze (a little self-lit so shade doesn't swallow it), the name as big as it fits
+  (≤ 66 px on the 512 canvas, else two big lines). Shots: `power-plaque-sidewalk`, `power-plaque-from-car`. Still 3 meshes a place.
+- The dinner staged in a hall (tables, a dais, her walking up): NOT cheap — no banquet room exists on the interiors engine
+  for these places, and building one is its own job. Left as the speech + the drawn journal page.
+
+## LANDING 3 — corruption + the toys (on main with the switch OFF)
+- 🧾 / 🏗️ / 🍩 THE ENVELOPES (`deals.js`): 📞 Captain Ostrow (rung 2+, a new contact) fixes a camera ticket for 40 % of it
+  (≥ 40, ≤ 2,000 owed; 1 in 4 it comes out) · 📞 the Mayor's office (rung 3+) — the aide's variance: 300 to the re-election
+  fund, her open permit granted tonight (1 in 3) · cityhall's own inspector "donation" now says "1 in 5 it comes out" on its
+  row and goes on her list. Each kind once a real week, ≤ 3 out at once; tap 1 = he asks (the price + the odds in his
+  words), tap 2 = hand it over; "Not now" is the phone's back. The fate is rolled at the hand-over and STORED (a reload never
+  re-rolls). Found out 1–4 played days later: a row in 📱 Messages from *The Midwood Shmooze* (no pop-up), the favour undone
+  (the ticket owes again — `ctx.cameras.unlose`; the permit pulled and open again — `ctx.cityhall.permits.revoke`; the
+  inspector's finding on the ledger), the standing's scandal part (−30, fading over 10 played days), the street talks for 3
+  played days (at any rung), and `ATTEMPTED BRIBERY (…)` on law's file — the court hears it. Nothing refunded. Safe after 5.
+- ✈️ THE JET (`jet.js`, rung 4+): 📞 Your jet — Captain Bracha asks what she needs: buy (150,000, a lease; 350 a played
+  day for the hangar; 2 unpaid days → it goes back, nothing refunded) or charter one way (6,000). From JFK only (the
+  landside or Terminal 4½). Skips the crowd, NOT the documents: passport ready, law's file clean (Officer Gluckstern at the
+  private gate: abroad/jfk.js › lawFile — the same check), a booked TKA ticket flies first; `ctx.region` as for a ticket.
+  **THE ONE PLACE TO SWAP for ci/jfk2's boarding path: `3d/js/features/power/jet.js › board(dir)`.** ci/jfk2 had NOT landed
+  when this was built (origin/main c28f0f9cc), so today it leaves the room / ends the walk and calls `ctx.abroad.landed`
+  from behind the abroad feature's travel card — exactly what the TKA cabin does when it lands. features/airport untouched.
+- 🚘 THE DRIVER (`jet.js`, rung 4+): 📞 Your driver — Shmuel, 900 a real week up front (renewed by hand). On foot in a town
+  with a place pinged on the 📱 Map → "Take me to …" → the black Town Car's drawn card → she's at its door. Only in her town.
+- Hooks: `cameras/index.js` › `unlose(id)` (+ `lose` marks `lostFrom`) · `cityhall/permits.js` › `revokePermit` +
+  `ctx.cityhall.permits.revoke` (+ `wavePermit` returns `home`) · `cityhall/inspect.js` (the donation row's label asks
+  `ctx.power.risk("inspector")`). No server change; PLACES / SPONSOR / the text rules unchanged (no relay redeploy needed).
+- Loop proof: `powerrules.js` — 20,000 random envelopes + jet days, coins never rise; the odds on the rows are the real
+  odds (sampled); an envelope never costs 0 and never pays.
+
+## Ready What's New note — ONE for the whole feature (not in notes.js; the coordinator decides small / big)
+- `{ id: "power", date: "<flip day>", kind: "big" /* or "small" */, emoji: "🎩", title: "Be somebody in town", where: "📞 Contacts", text: "Own more, and Midwood notices: the mayor's favours, your name on a plaque, a jet at JFK. Envelopes can make the paper." }` (text ≤ 140 chars)
 
 ## Left / dropped
-- LANDING 3 (corruption: a "donation" for zoning / a board seat / a contract with a real chance of the paper, I.A. or a
-  hearing in 2B; the PRIVATE JET at JFK with upkeep, flying on her clock through `ctx.abroad`; the driver) — NOT built:
-  stopped after landing 2. `ctx.power.scandal()` + the standing's scandal part are ready for it.
+- From landing 3: a board seat / city contracts (the paving cut already lives in cityhall/story.js); Internal Affairs as
+  the one who finds out (the paper does it, one rule); flying the jet to a destination other than Ben Gurion / JFK.
 - The Little League: no ball field in either town — the bowling league stands in.
 - "A few ask her for favours back" (a capped errand through features/earn): dropped — no existing earn hook fits without a new job.
 - The dinner is a dialogue + the drawn journal page at the plaque, not a banquet room.

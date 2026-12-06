@@ -517,8 +517,19 @@ ctx.cameras = {
         if (!(n > 0) || n > max) return 0;
         for (const r of t.refs) { const b = billOf(r); if (b && !b.paid) { b.paid = true; b.waived = true; } }
         t.stage = "dismissed"; t.unread = false;
+        t.lostFrom = t.lostFrom || "late";
         saveSoon(); log("lost", { id, n });
         return n;
+    },
+    /** 🎩 roadmap 58 landing 3: a "lost" ticket turns up again (the envelope came out in the paper) — its waived bills owe
+     *  again and it's back on file as late. → what it owes again (0: no such lost ticket). */
+    unlose(id) {
+        const t = S.tickets.find(x => x.id === id);
+        if (!t || t.stage !== "dismissed" || !t.lostFrom) return 0;
+        for (const r of t.refs) { const b = billOf(r); if (b && b.waived) { b.paid = false; b.waived = false; } }
+        t.stage = "late"; t.unread = true; delete t.lostFrom;
+        saveSoon(); log("found", { id });
+        return owedOf(t);
     },
     debug: { S, CM, buildCams, check, fire, ladder, rule, owedOf, inZone, addCase, noTicket },
 };

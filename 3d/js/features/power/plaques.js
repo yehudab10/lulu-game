@@ -63,6 +63,22 @@ css("power", `
 .pq-journal .pj-ads div { flex: 1; border: 1px solid #D7C39A; padding: 4px; border-radius: 3px; }
 @keyframes pqIn { from { transform: translateY(14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 420px) { .pq-ideas .btn { flex-basis: 100%; max-width: none; } .pq-journal .pj-name { font-size: 24px; } }
+/* the look pass: a phone held sideways / a short window — the plaque on the left, the words + ✓ on the right, no scrolling */
+@media (orientation: landscape) and (max-height: 620px) {
+  .card.pq-ded { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); column-gap: 16px; max-width: min(860px, 96vw); align-items: start; padding-top: 12px; padding-bottom: 12px; }
+  .card.pq-ded > * { grid-column: 2; }
+  .card.pq-ded > .pq-prev { grid-column: 1; grid-row: 1 / span 6; align-self: center; width: 100%; max-height: calc(100vh - 70px); object-fit: contain; margin: 0; }
+  .card.pq-ded h2 { font-size: 22px; margin: 0; } .card.pq-ded .pq-sub { margin: 0 0 4px; font-size: 14px; }
+  .card.pq-ded .pq-ideas { gap: 4px; margin: 0 0 4px; } .card.pq-ded .pq-ideas .btn { flex: 1 1 45%; max-width: none; padding: 5px 8px; font-size: 14px; min-height: 0; }
+  .card.pq-ded .pq-in { font-size: 17px; padding: 5px; } .card.pq-ded .pq-why { margin: 2px 0; font-size: 14px; }
+  .card.pq-ded .menu { margin-top: 2px; gap: 4px; } .card.pq-ded .menu .btn { padding: 7px 10px; font-size: 16px; min-height: 0; }
+}
+/* the TV: the same two columns at couch distance */
+body.tv .card.pq-ded { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); column-gap: 28px; max-width: 1500px; align-items: start; }
+body.tv .card.pq-ded > * { grid-column: 2; }
+body.tv .card.pq-ded > .pq-prev { grid-column: 1; grid-row: 1 / span 6; align-self: center; width: 100%; max-width: none; margin: 0; }
+body.tv .card.pq-ded .pq-ideas .btn { flex: 1 1 100%; max-width: none; font-size: 24px; padding: 8px 12px; min-height: 0; }
+body.tv .card.pq-ded .pq-in { font-size: 30px; padding: 10px; } body.tv .card.pq-ded .pq-why { font-size: 22px; }
 `);
 
 // ══ THE REGISTRY: who is on each place ═══════════════════════════════════════════════════════════════════════════
@@ -111,9 +127,10 @@ export function paint(g, P, text, W = 512, H0 = 352) {
     const k = W / 512, H = H0;
     g.save(); g.scale(k, k);
     // the bronze: a warm gradient, a bevelled edge, four bolts
+    // (a LIGHT polished bronze — the look pass: from the sidewalk the old dark one was a brown rectangle)
     const bg = g.createLinearGradient(0, 0, 512, 352);
-    bg.addColorStop(0, "#C89B4A"); bg.addColorStop(0.45, "#A8772E"); bg.addColorStop(0.55, "#B98A3E"); bg.addColorStop(1, "#7A5220");
-    g.fillStyle = "#4A3010"; g.fillRect(0, 0, 512, 352);
+    bg.addColorStop(0, "#F0CF86"); bg.addColorStop(0.45, "#D9AA55"); bg.addColorStop(0.55, "#E4BA68"); bg.addColorStop(1, "#B8873A");
+    g.fillStyle = "#5A3A12"; g.fillRect(0, 0, 512, 352);
     g.fillStyle = bg; g.fillRect(8, 8, 496, 336);
     g.strokeStyle = "rgba(255,236,170,.55)"; g.lineWidth = 3; g.strokeRect(22, 22, 468, 308);
     g.strokeStyle = "rgba(60,35,5,.6)"; g.lineWidth = 2; g.strokeRect(26, 26, 460, 300);
@@ -125,27 +142,29 @@ export function paint(g, P, text, W = 512, H0 = 352) {
     const cut = (t, y, face, s, a = 1) => {
         g.font = face.replace("{s}", s); g.textAlign = "center"; g.textBaseline = "middle";
         g.globalAlpha = a;
-        g.fillStyle = "rgba(255,240,190,.55)"; g.fillText(t, 256, y + 1.6);
-        g.fillStyle = "#3B2206"; g.fillText(t, 256, y);
+        g.fillStyle = "rgba(255,246,210,.7)"; g.fillText(t, 256, y + 1.6);
+        g.fillStyle = "#2B1600"; g.fillText(t, 256, y);
         g.globalAlpha = 1;
     };
     const SERIF = "700 {s}px Georgia, 'Times New Roman', serif", ITAL = "italic 600 {s}px Georgia, serif";
-    cut(P.room.toUpperCase(), 72, SERIF, fitFont(g, P.room.toUpperCase(), 420, 30, 16, SERIF));
+    cut(P.room.toUpperCase(), 66, SERIF, fitFont(g, P.room.toUpperCase(), 420, 30, 16, SERIF));
     // a little rule
-    g.fillStyle = "rgba(60,35,5,.55)"; g.fillRect(176, 94, 160, 2); g.fillStyle = "rgba(255,240,190,.5)"; g.fillRect(176, 96, 160, 1);
+    g.fillStyle = "rgba(60,35,5,.55)"; g.fillRect(176, 88, 160, 2); g.fillStyle = "rgba(255,240,190,.5)"; g.fillRect(176, 90, 160, 1);
     if (text) {
-        cut(/^in (honou?r|memory) of/i.test(text) ? "is dedicated" : "is dedicated by", 122, ITAL, 22);
-        const s = fitFont(g, text, 420, 44, 26, SERIF);
-        const lines = s <= 28 ? wrap2(g, text, 420, SERIF, 34) : [text];
-        if (lines.length === 2) { cut(lines[0], 176, SERIF, 34); cut(lines[1], 218, SERIF, 34); }
-        else cut(text, 196, SERIF, s);
+        cut(/^in (honou?r|memory) of/i.test(text) ? "is dedicated" : "is dedicated by", 112, ITAL, 20);
+        // THE NAME is the plaque: as big as it fits (≤ 66 px — readable from the street), else two big lines
+        const s = fitFont(g, text, 440, 66, 34, SERIF);
+        let lines = [text], ls = 56;
+        if (s < 52) { lines = wrap2(g, text, 440, SERIF, 56); if (lines.length < 2) { lines = wrap2(g, text, 440, SERIF, 44); ls = 44; } }
+        if (lines.length === 2) { const a = fitFont(g, lines[0], 440, ls, 30, SERIF), b = fitFont(g, lines[1], 440, ls, 30, SERIF), k2 = Math.min(a, b); cut(lines[0], 164, SERIF, k2); cut(lines[1], 164 + k2 * 1.08, SERIF, k2); }
+        else cut(text, 190, SERIF, s);
     } else {
         cut("is waiting for a name", 150, ITAL, 24, 0.85);
         g.setLineDash([10, 8]); g.strokeStyle = "rgba(60,35,5,.45)"; g.lineWidth = 2; g.strokeRect(90, 172, 332, 56); g.setLineDash([]);
         cut("your name here", 200, ITAL, 26, 0.6);
     }
-    g.fillStyle = "rgba(60,35,5,.55)"; g.fillRect(146, 252, 220, 2);
-    cut(P.of, 282, ITAL, fitFont(g, P.of, 420, 22, 14, ITAL));
+    g.fillStyle = "rgba(60,35,5,.55)"; g.fillRect(146, 262, 220, 2);
+    cut(P.of, 290, ITAL, fitFont(g, P.of, 420, 20, 14, ITAL));
     g.restore();
 }
 
@@ -186,15 +205,18 @@ function buildOne(P) {
     const g = new THREE.Group();
     g.position.set(at.x, 0, at.z);
     g.rotation.y = Math.atan2(at.nx, at.nz);           // local +z faces the street
+    // (the look pass: a MONUMENT sign, ~2 m of bronze facing the street — a friend driving past reads whose name it is;
+    //  the bench keeps a small brass plate on a post)
     const big = P.tier >= 4, small = P.tier <= 1;
-    const w = small ? 0.62 : big ? 1.3 : 1.1, h = small ? 1.0 : big ? 1.5 : 1.25, d = small ? 0.12 : 0.36;
+    const w = small ? 0.9 : big ? 2.3 : 1.9, d = small ? 0.12 : 0.34;
+    const h = small ? 1.05 : (w - 0.12) * 352 / 512 + (big ? 0.75 : 0.6);
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), small ? capMat : brickMat);
     plinth.position.y = h / 2; g.add(plinth);
     if (!small) { const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.08, d + 0.12), capMat); cap.position.y = h + 0.04; g.add(cap); }
     const cv = document.createElement("canvas"); cv.width = 512; cv.height = 352;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const pw = w - 0.12, ph = pw * 352 / 512;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.25, roughness: 0.45, color: "#ffffff" }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.15, roughness: 0.5, color: "#ffffff", emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.28 }));
     plate.position.set(0, small ? h - ph / 2 - 0.06 : h - ph / 2 - 0.1, d / 2 + 0.006);
     g.add(plate);
     ctx.scene.add(g);
@@ -356,7 +378,7 @@ export function dedicationCard(P, price, start = "") {
             <p class="pq-why" id="pqWhy"></p>`,
             [{ label: price ? `Put it on the plaque · ${price.toLocaleString("en-US")} coins` : "Engrave it", id: "pqUse", action: () => use() },
              { label: `Back ${glyph("back")}`, id: "pqBack", cls: "alt", action: () => done(null) }],
-            { onBack: () => done(null), cls: "pq-card", focus: "pqIdea0" });
+            { onBack: () => done(null), cls: "pq-card pq-ded", focus: "pqIdea0" });
         const cv = card.querySelector("#pqPrev"), inp = card.querySelector("#pqIn"), why = card.querySelector("#pqWhy");
         const show = () => {
             const d = R.dedication(inp.value);
