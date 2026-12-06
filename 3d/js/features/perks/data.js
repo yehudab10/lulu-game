@@ -10,6 +10,8 @@ export const BOOSTS = {
     coffee:  { emoji: "☕", name: "Coffee", mins: 8, does: "walks and runs 15% faster", short: "15% faster on foot", mul: 1.15 },
     charm:   { emoji: "😎", name: "Charm", mins: 15, does: "10% off anything she buys (up to 150 off)", short: "10% off in shops", pct: 0.10, cap: 150 },
     lowkey:  { emoji: "🕶️", name: "Low profile", mins: 20, does: "cops take longer to notice her", short: "cops notice slower", look: 0.6 },
+    // (the one that isn't a treat — features/abroad gives it after a flight and wires the walk itself: foot bounds SLOW)
+    jetlag:  { emoji: "🥱", name: "Jet lag", mins: 10, does: "walks a little slower (it wears off)", short: "a little slow", mul: 0.88 },
 };
 /** The weak versions (Ima's house): shorter. */
 export const WEAK = { rested: 45, fed: 20 };

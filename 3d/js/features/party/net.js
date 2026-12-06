@@ -143,7 +143,7 @@ export function start(code, host) {
     if (!shared.get().mpName || !NAMES.includes(shared.get().mpName)) shared.update(s => { s.mpName = NAMES[rint(0, NAMES.length - 1)]; });
     // (expect: a joiner expects friends there — a group of one she joined dissolves by itself, index.js › soloTick; the
     //  one who hosts may wait alone for her first friend)
-    Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code, connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
+    Object.assign(N, { want: true, expect: !host, code, room: ROOM_PREFIX + code + (ctx.region && ctx.region.abroad ? "IL" : ""), connected: false, rid: null, joinedAt: now(), connectedAt: 0, everConnected: false,
         reconnectAt: 0, backoff: 500, attempts: 0, host: null, epoch: 0, roster: [], A: { v: 0, k: "lobby", id: 0 }, isHost: false,
         pending: [], bcast: [], seen: {}, acks: {}, replies: [], full: false, lost: false, xk: {} });
     N.players.clear(); N.byRid.clear();

@@ -30,12 +30,17 @@ export function where() {
     const place = town ? `in ${(T && T[town] && T[town].name) || town}` : "on the highway";
     let label = pr && pr.label ? pr.label : "playing";
     if (pr && pr.mode === "drive" && pr.icon === "🚗") label = "";
-    const w = label && pr.mode === "in" ? label : label ? `${place} · ${label}` : place;
-    const out = { w: String(w).slice(0, 48), i: String((pr && pr.icon) || "🚗").slice(0, 8) };
+    let w = label && pr.mode === "in" ? label : label ? `${place} · ${label}` : place;
+    // (✈️ features/abroad: overseas she shows as "✈️ in Israel" — and the knock carries her region, rg)
+    const R = ctx.region, rg = R && R.abroad ? R.id : "us";
+    if (rg !== "us") w = `✈️ in ${R.label(rg)}${town ? ` · ${(T && T[town] && T[town].name) || town}` : ""}`;
+    const out = { w: String(w).slice(0, 48), i: String(rg !== "us" ? "✈️" : (pr && pr.icon) || "🚗").slice(0, 8), rg };
     const M = ctx.mp;
     if (M && M.connected && M.room === "lobby" && validM(M.myId)) out.m = M.myId;        // (which ghost I am in EVERYONE)
     return out;
 }
+/** A knock's / an answer's region ("us" when an older copy of the game didn't say). */
+export const rgOf = q => (q && typeof q.rg === "string" && /^[a-z]{2}$/.test(q.rg) ? q.rg : "us");
 const M_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const validM = m => typeof m === "string" && M_RE.test(m);
 /** A ghost in the EVERYONE room → my friend's label if it's one of my friends (they told me, sealed), else null. */
@@ -92,12 +97,14 @@ async function onKnock(r, pid, d) {
     if (typeof q.sk === "string" && /^[a-z0-9_]{1,24}$/.test(q.sk)) f.sk = q.sk;
     if (typeof q.nb === "string" && BELL_RE.test(q.nb)) f.b = q.nb;
     f.nb = 0;
-    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", at: Date.now(), from: "knocked" });
+    seen.set(f.f, { on: true, w: typeof q.w === "string" ? q.w.slice(0, 48) : "", i: typeof q.i === "string" ? q.i.slice(0, 8) : "🚗", m: validM(q.m) ? q.m : "", rg: rgOf(q), at: Date.now(), from: "knocked" });
     emit("friends:presence", { f: f.f });
     const base = Object.assign({ on: 1, j: S.join, re: q.nn }, where());
     if (q.q !== "join") { reply(pid, await seal(f.s, base)); return; }
     // a friend wants to hop in next to me
     if (S.join === "nobody") { reply(pid, await seal(f.s, Object.assign(base, { no: "nobody" }))); return; }
+    // (a JOIN is a teleport: never across an ocean — features/abroad)
+    if (rgOf(q) !== base.rg) { reply(pid, await seal(f.s, Object.assign(base, { no: "overseas" }))); return; }
     if (!inWorld()) { reply(pid, await seal(f.s, Object.assign(base, { no: "busy" }))); return; }
     if (S.join === "always") { await letIn(f, pid, base); return; }
     // ask me: one quiet chip + the 👯 app; they wait (≤ 30 s)
@@ -147,7 +154,7 @@ export function knock(f, q = "where", onWait = null) {
         const finish = v => {
             if (done) return; done = true; clearTimeout(timer); r.close();
             const t = Date.now();
-            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", at: t, from: "knock" });
+            if (v && v.on) seen.set(f.f, { on: true, w: v.w || "", i: v.i || "🚗", j: v.j || "ask", m: validM(v.m) ? v.m : "", rg: rgOf(v), at: t, from: "knock" });
             else if (v) seen.set(f.f, { on: false, at: t, from: "knock" });
             emit("friends:presence", { f: f.f });
             resolve(v || { on: false });

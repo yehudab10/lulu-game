@@ -1,0 +1,182 @@
+// ─────────────────────────────────────────────────────────────────────────
+//  features/abroad — ✈️ ISRAEL FROM JFK, STAGE 1: THE TRIP (roadmap 49; the brief: 3d/docs/next/ISRAEL.md).
+//  The owner (2026-12-06): "the thing that excites me the most is making the airport usable… Lulu would have to purchase
+//  tickets… a similar price to irl… she needs to make her flight and if she misses it it's just like irl. Waiting on line.
+//  Passport control." · "a friend shouldn't be able to teleport into different countries".
+//
+//   region.js     ctx.region — "us" | "il", saved, THE ONE GATE (allows(kind)); abroad = an activity (core/ctx.js)
+//   tickets.js    the timetable on the shared clock, fares, the round trip's legs, missing + rebook / standby, the passport
+//   passport.js   City Hall's Permits window: a photo (bad, forever), a form, 3 real days or the expedite fee
+//   jfk.js        Terminal 4½ (the airport's addBuilder): the TKA island + its line, security as a step, passport control +
+//                 law's file, boarding by groups at gate 18, the Kugel Lounge, Ima at arrivals coming home
+//   line.js       a real line that's never dead time      cabin.js  the plane      bengurion.js  Ben Gurion
+//   kit.js        code-built boxes + signs, the travel card between rooms
+//  Behind the switch (data.js › SWITCH; ?abroad=1) until a city is in — off: no counter, no 📱 row, no passport window line.
+//
+//  ctx.abroad = { on, status(), statusLine(), ticket, passport(), buy(k, cls), onSale(), fare(f, cls), landed(info),
+//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), deport(why), debug }
+//  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
+//          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
+// ─────────────────────────────────────────────────────────────────────────
+import { ctx, on, emit, hook } from "../../core/ctx.js";
+import { saveSoon } from "../../core/save.js";
+import * as H from "../../hud.js";
+import { SWITCH, L, JETLAG, CLASSES } from "./data.js";
+import { region, S } from "./region.js";
+import * as TK from "./tickets.js";
+import "./passport.js";
+import { JFK, J, statusLine, tripOn } from "./jfk.js";
+import { CB } from "./cabin.js";
+import { BG } from "./bengurion.js";
+import { transit, enterRoom, cardHide } from "./kit.js";
+import { PHOTOS } from "./passport.js";
+
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
+const DEST = [];
+const LOG = [];
+const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: Date.now() }, d)); if (LOG.length > 60) LOG.shift(); };
+
+// ── landing (the cabin calls this from behind the travel card) ──
+function landed(info = {}) {
+    const dir = info.dir || "out";
+    TK.landed();
+    // jet lag: business slept flat = none; slept in economy = a little; awake = the full dose
+    const mins = info.biz && info.slept ? JETLAG.flat : info.slept ? JETLAG.slept : JETLAG.mins;
+    if (mins > 0 && ctx.perks && ctx.perks.give) { try { ctx.perks.give("jetlag", { mins, from: dir === "out" ? "TKA" : "TKA", quiet: true }); H.toast(L.jetlag, "", { key: "abroad:jetlag" }); } catch (e) { /* */ } }
+    note("landed", { dir, slept: !!info.slept, jetlag: mins });
+    emit("abroad:landed", { dir, slept: !!info.slept });
+    if (dir === "out") {
+        region.set("il", "landed");
+        S.at = "benGurion"; saveSoon();
+        BG.arriving = true;
+        // Ima texts, with the time difference
+        setTimeout(() => { try { if (ctx.phone && ctx.phone.text) ctx.phone.text({ from: "IMA", emoji: "👩", msg: L.texts.first, dur: 4 }); } catch (e) { /* */ } }, 6000);
+        return enterRoom("benGurion", { exit: () => { } });
+    }
+    region.set("us", "landed");
+    S.at = ""; saveSoon();
+    return JFK.landAtJfk();
+}
+/** A run that starts abroad (a reload, ▶ PLAY): where she sleeps — a destination's own start, else Ben Gurion's hall. */
+function startAbroad() {
+    const d = DEST.find(x => x.id === S.at && typeof x.start === "function");
+    if (d) { try { if (d.start() !== false) return true; } catch (e) { console.error("[abroad] start", e); } }
+    S.at = "benGurion";
+    BG.arriving = false;
+    transit(() => enterRoom("benGurion", { exit: () => { } }), "🇮🇱 Israel", "Ben Gurion · " + region.ilTime().label, 0.6);
+    return true;
+}
+/** Trouble abroad is ONE rule: caught → home on the next flight, the return ticket forfeited (no second court system). */
+function deport(why = "law") {
+    if (!region.abroad) return false;
+    const f = TK.deport();
+    note("deport", { why, k: f.k });
+    emit("abroad:deported", { why });
+    H.toast(L.deported, "red", { key: "abroad:deport", prio: 3 });
+    TK.advance("boarded");
+    transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${f.no} · TLV → JFK`, "escorted, politely");
+    return true;
+}
+
+// ── a run from the title / ↺ restart while she's abroad: it starts abroad (world/depart.js + cars skip themselves) ──
+hook("runStart", (G, opts) => {
+    if (!region.abroad || dina() || (G && (G.mode === "dina" || G.mode === "party"))) return;
+    if (ctx.party && ctx.party.active) return;
+    G.introStart = () => startAbroad();
+}, -120);
+// caught abroad → the next flight home
+on("law:arrest", () => { if (region.abroad) setTimeout(() => deport("law"), 0); });
+// she crossed the ocean: a 🎉 group stays on its side (the party room is per region — features/party/net.js)
+on("region", e => {
+    try { if (ctx.party && ctx.party.active && ctx.party.leave) { ctx.party.leave(false); H.toast(L.partyLeft, "", { key: "abroad:party" }); } } catch (err) { console.warn("[abroad] party", err); }
+    // (the EVERYONE world is per region too — multiplayer/net.js lobbyName(): hop to this side's room)
+    try { const N = ctx.mpNet, M = N && N.MP; if (M && M.want && (M.roomKind === "everyone" || M.roomKind === "place")) N.switchRoom("lobby", "everyone"); } catch (err) { /* */ }
+    note("region", e);
+});
+// the clock ticks on the title too: a missed flight is missed whether she's looking or not
+setInterval(() => { try { if (!SWITCH.on || !S.ticket) return; const st = TK.status(); if (st.phase === "missed" && S.ticket[S.ticket.leg].missedK !== st.f.k) TK.markMissed(); } catch (e) { /* */ } }, 2000);
+
+// ── 📱 Messages › ✈️ TKA (a row, not an app tile) ──
+function pinHtml() {
+    const pp = TK.passport(), st = TK.status(), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    let h = `<div class="lp-card lp-hero"><span class="lp-av" style="background:#1A237E">✈️</span><span class="lp-tx"><b>TKA · Trans Kugel Airlines</b><small>JFK ⇄ Tel Aviv · round trips only</small></span></div>`;
+    h += `<div class="btn lp-row"><span class="lp-av">📘</span><span class="lp-tx"><b>Passport · ${pp.state === "ready" ? "ready" : pp.state === "applied" ? "being made · " + TK.mmss(pp.left) : "none"}</b><small>${pp.state === "none" ? "City Hall · the Permits window" : "photo: " + esc(PHOTOS[pp.photo | 0] || PHOTOS[0])}</small></span></div>`;
+    h += `<div class="btn lp-row"><span class="lp-av">🎫</span><span class="lp-tx"><b>${S.ticket ? esc(S.ticket.cls === "business" ? "Business" : "Economy") + " · round trip" : "No ticket"}</b><small>${esc(statusLine())}</small></span></div>`;
+    if (!S.ticket && pp.state === "ready" && !region.abroad) {
+        for (const f of TK.onSale("out")) for (const cls of ["economy", "business"]) {
+            const p = TK.fare(f, cls);
+            h += `<button class="btn lp-row ab-buy" data-k="${f.k}" data-c="${cls}"><span class="lp-av">${CLASSES[cls].emoji}</span><span class="lp-tx"><b>${f.no} · ${TK.clockOf(f.dep)} · ${CLASSES[cls].name}${f.redeye ? " · red-eye" : ""}</b><small>in ${TK.mmss(f.dep - TK.nowS())} · ${p.toLocaleString()} 💰</small></span></button>`;
+        }
+    }
+    if (V.confirm) h += `<button class="btn lp-row ab-yes"><span class="lp-av">✅</span><span class="lp-tx"><b>Buy ${esc(V.confirm.no)} · ${V.confirm.price.toLocaleString()} 💰</b><small>${esc(V.confirm.cls)} · round trip</small></span></button>`;
+    if (V.msg) h += `<p class="lp-note">${esc(V.msg)}</p>`;
+    h += `<p class="lp-fine">A departure every 20 minutes. Check-in closes ${TK.mmss(240)} before, the gate 1:00 before. Miss it and it's gone.</p>`;
+    void st;
+    return h;
+}
+const V = { confirm: null, msg: "" };
+on("boot", () => {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        ctx.phone.addPin({ id: "abroad", order: 56, visible: () => tripOn() && !(ctx.party && ctx.party.active),
+            row: () => ({ icon: "✈️", color: "#1A237E", title: "TKA · Tel Aviv", sub: statusLine() }),
+            render(el, api) {
+                el.innerHTML = pinHtml();
+                el.querySelectorAll(".ab-buy").forEach(b => b.addEventListener("click", () => {
+                    const k = +b.dataset.k, cls = b.dataset.c, f = TK.flight(k, "out");
+                    V.confirm = { k, cls: CLASSES[cls].name, c: cls, no: f.no, price: TK.fare(f, cls) }; V.msg = ""; api.refresh();
+                }));
+                const y = el.querySelector(".ab-yes");
+                if (y) y.addEventListener("click", () => {
+                    const c = V.confirm; V.confirm = null;
+                    const r = TK.buy(c.k, c.c);
+                    V.msg = r.ok ? fill(L.bought, { no: c.no, gate: "Gate 18", close: TK.mmss(240) }) : r.why === "broke" ? L.broke : r.why === "gone" ? "That one just closed." : "Hmm.";
+                    api.refresh();
+                });
+            } });
+    } catch (e) { console.warn("[abroad] phone", e); }
+});
+on("phone:close", () => { V.confirm = null; V.msg = ""; });
+
+// ── "home" abroad is where she sleeps there, never Midwood (ctx.onegame.home is every feature's way back to the world) ──
+on("boot", () => {
+    const og = ctx.onegame;
+    if (!og || typeof og.home !== "function" || og.home.__abroad) return;
+    const orig = og.home;
+    og.home = function (opts) { if (region.abroad && !dina() && !(opts && opts.via === "dina")) return startAbroad(); return orig.apply(this, arguments); };
+    og.home.__abroad = true;
+});
+
+// ── jet lag: a little slower on foot while it's on (features/perks' boost `jetlag`) ──
+on("boot", () => { try { if (ctx.foot && ctx.foot.bounds && ctx.foot.bounds.slow) ctx.foot.bounds.slow.push(() => (ctx.perks && ctx.perks.has && ctx.perks.has("jetlag") ? JETLAG.mul : 1)); } catch (e) { /* */ } });
+
+// ── the service ──
+ctx.abroad = {
+    get on() { return SWITCH.on; },
+    get region() { return region.id; },
+    status: () => TK.status(), statusLine,
+    get ticket() { return S.ticket ? JSON.parse(JSON.stringify(S.ticket)) : null; },
+    passport: () => TK.passport(),
+    onSale: dir => TK.onSale(dir), fare: (f, c) => TK.fare(f, c), buy: (k, c) => TK.buy(k, c),
+    landed, startAbroad, deport,
+    /** Where she is abroad: "benGurion" | a destination id | "" (America). */
+    get at() { return region.abroad ? S.at || "benGurion" : ""; },
+    /** The kerb's places (stage 2+): { id, name, emoji, line, go() (from the kerb: start her there), start() (a run that
+     *  begins abroad there) } — Ben Gurion's sherut lists them. */
+    addDestination(d) { if (d && d.id && typeof d.go === "function") { const i = DEST.findIndex(x => x.id === d.id); if (i >= 0) DEST.splice(i, 1); DEST.push(d); } },
+    destinations: () => DEST.slice(),
+    debug: {
+        S, TK, LOG, J, CB, BG, JFK, SWITCH,
+        on(v = true) { SWITCH.on = !!v; },
+        /** A ready passport now (tests). */
+        passport() { S.passport = { at: Date.now(), readyAt: Date.now() - 1, exp: false, photo: 0, paid: 0 }; saveSoon(); return true; },
+        reset() { S.passport = null; S.ticket = null; S.at = ""; region.set("us", "debug"); saveSoon(); },
+        setRegion: (id, why = "debug") => region.set(id, why),
+        skip: sec => TK.skip(sec),
+        cardHide,
+        enterCabin: () => enterRoom("tkaCabin", { exit: () => { } }),
+        enterBG: (arriving = true) => { BG.arriving = arriving; return enterRoom("benGurion", { exit: () => { } }); },
+    },
+};
+if (ctx.TEST) window.__abroad = ctx.abroad;

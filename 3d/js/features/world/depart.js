@@ -61,6 +61,7 @@ export function wantsDeparture(G, opts) {
 
 hook("runStart", (G, opts) => {
     if (!wantsDeparture(G, opts)) return;
+    if (ctx.region && ctx.region.abroad) return;            // (✈️ overseas: features/abroad starts her where she sleeps)
     // a house she owns, picked as where her day starts (ctx.home.startAt — features/realestate): there, on foot by its door
     // (dinner / anything asking for the FAMILY house still means Ima's)
     const alt = altStart(opts);

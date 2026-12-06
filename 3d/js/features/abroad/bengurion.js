@@ -1,0 +1,220 @@
+// features/abroad/bengurion.js — 🛬 BEN GURION (a code-built room on the interiors engine; one baked mesh + a few signs + the
+// terminal's instanced crowd). Left → right:
+//   ARRIVALS  off the plane → passport control (a different comedy: short, brisk — two people ahead, "NEXT!")
+//   THE HALL  the crowd behind the rail with balloons and signs, waiting for everyone but her
+//   THE KERB  the sherut / the coach to a city: ctx.abroad.destinations (stage 2's Jerusalem registers itself) — none yet:
+//             the driver's "next week" and she stays in the hall
+//   DEPARTURES (the back wall) TKA's desk → pick the flight home (already paid) → its line → security's one question → Gate C4
+// Back / LEAVE asks the kerb (never a frame of the American street behind).
+import * as THREE from "three";
+import { ctx, emit } from "../../core/ctx.js";
+import { models } from "../../models.js";
+import { defineInterior, pick } from "../interiors/engine.js";
+import { SHARED } from "../together/rooms.js";
+import { Crowd } from "../airport/terminal-crowd.js";
+import { L, SIGNS, LINES, SKED } from "./data.js";
+import { S } from "./region.js";
+import * as TK from "./tickets.js";
+import { kit, transit, enterRoom } from "./kit.js";
+import { Line } from "./line.js";
+
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const SAY = o => Object.assign({}, o);
+export const BG = { room: null, arriving: false, log: [] };
+const note = (ev, d = {}) => { BG.log.push(Object.assign({ ev, t: Date.now() }, d)); if (BG.log.length > 40) BG.log.shift(); };
+const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
+const X0 = -12, X1 = 12, Z0 = -5, Z1 = 5, WALL = 5.2;
+const PC = { x: -5.2, zs: [-2.6, 0.4] };       // the two booths (arrivals)
+const DESK = { x: 5.4, z: -3.9 }, SEC = { x: 8.8, z: -2.6 }, GATE = { x: 11.0, z: -3.6 }, KERB = { x: 11.2, z: 2.6 };
+
+const def = defineInterior({
+    id: "benGurion", name: "Ben Gurion airport", short: "Ben Gurion", emoji: "🛬",
+    title: "🛬 BEN GURION · TLV", tagline: "Bruchim haba'im",
+    model: "homesKit", models: ["airportTerminalProps", "npcMan", "npcWoman", "npcKid", "copPerson"],
+    music: "../story-relax.mp3", light: "indoor", sky: "#F3E5C8",
+    cam: { dist: 7.4, height: 4.6, lookY: 0.9, clampX: 9 }, walkSpeed: 3.6, noWalkOut: true,
+    build, tick, dispose,
+});
+SHARED.benGurion = () => "tlv";
+
+function build(rt) {
+    rt.root.visible = false;
+    const d = rt.data, B = kit(rt), set = rt.set;
+    set.hemi.color.set("#FFF8EC"); set.hemi.groundColor.set("#B7A88F"); set.hemi.intensity = 1.6; set.sun.intensity = 1.2;
+    rt.pointLight("bg1", "#FFF3DE", 4, 16, 1.4, true);
+    rt.bounds = { x0: X0 + 0.4, x1: X1 - 0.4, z0: Z0 + 0.4, z1: Z1 - 0.3 };
+    rt.cols.length = 0;
+    // the shell: Jerusalem-stone floor + walls, a long skylight strip
+    B.box(X1 - X0, 0.08, Z1 - Z0, "#E8DCC4", 0, -0.04, 0);
+    for (let i = 0; i < 8; i++) B.box(0.04, 0.085, Z1 - Z0, "#D8C9AC", X0 + 3 * i, -0.035, 0);
+    B.box(X1 - X0, WALL, 0.2, "#EFE3CB", 0, WALL / 2, Z0 - 0.1);
+    B.box(0.2, WALL, Z1 - Z0, "#EFE3CB", X0 - 0.1, WALL / 2, 0);
+    B.box(0.2, WALL, Z1 - Z0, "#EFE3CB", X1 + 0.1, WALL / 2, 0);
+    B.box(X1 - X0, 0.3, 1.4, "#FFFFFF", 0, WALL - 0.15, Z0 + 1.2);
+    B.col("back", X0 - 1, X1 + 1, Z0 - 0.5, Z0 + 0.1);
+    B.sign(SIGNS.hall, -0.5, 4.1, Z0 + 0.02, 4.4, 1.2, { bg: "#0D47A1", fg: ["#FFFFFF", "#FFD54F"], font: 90, emissive: 0.25 });
+    // ARRIVALS: the jet-bridge door (left wall), the passport booths, a low barrier between them
+    B.box(0.12, 2.6, 1.8, "#90A4AE", X0 + 0.07, 1.3, -1.2);
+    B.sign(["← GATES", "שערים"], X0 + 0.15, 3.0, -1.2, 1.3, 0.5, { bg: "#263238", fg: "#FFFFFF", ry: Math.PI / 2, font: 70 });
+    for (const z of PC.zs) {
+        B.box(1.2, 1.15, 1.0, "#546E7A", PC.x, 0.58, z - 0.9);
+        B.box(1.3, 0.06, 1.1, "#263238", PC.x, 1.18, z - 0.9);
+        B.col("pc" + z, PC.x - 0.65, PC.x + 0.65, z - 1.45, z - 0.35);
+    }
+    B.sign(SIGNS.passport, PC.x, 2.6, Z0 + 0.02, 2.6, 0.8, { bg: "#263238", fg: ["#FFFFFF", "#FFD54F"], font: 80 });
+    // the barrier (open only once she's stamped): x = PC.x, everywhere but the booth lanes
+    const bars = [[Z0, PC.zs[0] - 1.45], [PC.zs[0] - 0.35 + 0.9, PC.zs[1] - 1.45], [PC.zs[1] - 0.35 + 0.9, Z1]];
+    d.gate = [];
+    for (const [a, b] of bars) { if (b <= a) continue; B.box(0.08, 1.0, b - a, "#B0BEC5", PC.x + 0.8, 0.5, (a + b) / 2); rt.cols.push({ id: "bar" + a, x0: PC.x + 0.74, x1: PC.x + 0.86, z0: a, z1: b, on: true }); }
+    for (const z of PC.zs) { const c = { id: "lane" + z, x0: PC.x + 0.7, x1: PC.x + 0.9, z0: z - 0.35, z1: z + 0.55, on: true }; rt.cols.push(c); d.gate.push(c); }
+    // THE HALL: the rail + the greeters with balloons and signs
+    B.box(0.06, 0.95, 6.0, "#B0BEC5", 1.2, 0.95, 1.6);
+    B.col("rail", 1.16, 1.24, -1.4, 4.6);
+    const BAL = ["#E53935", "#1E88E5", "#FDD835", "#43A047", "#8E24AA", "#FB8C00", "#FFFFFF"];
+    for (let i = 0; i < 9; i++) { const z = -0.6 + i * 0.6; B.box(0.01, 1.1, 0.01, "#ECEFF1", 2.2 + (i % 2) * 0.3, 2.0, z); const s = new THREE.Mesh(rt.own(new THREE.SphereGeometry(0.2, 10, 8)), B.mat(BAL[i % BAL.length])); s.position.set(2.2 + (i % 2) * 0.3, 2.7 + (i % 3) * 0.12, z); s.scale.y = 1.2; rt.add(s); }
+    SIGNS.greeters.forEach((t, i) => B.sign([t], 1.9, 1.75, -0.4 + i * 1.3, 1.1, 0.34, { bg: "#FFFFFF", fg: ["#C62828", "#1565C0", "#2E7D32", "#6A1B9A"][i], ry: -Math.PI / 2, font: 56, border: "#FFD54F" }));
+    // THE KERB: glass doors (right wall) + the sherut sign
+    B.box(0.12, 2.6, 2.4, "#B3E5FC", X1 - 0.07, 1.3, KERB.z).material = rt.own(new THREE.MeshStandardMaterial({ color: "#B3E5FC", transparent: true, opacity: 0.5 }));
+    B.sign(SIGNS.exit, X1 - 0.15, 3.0, KERB.z, 2.4, 0.6, { bg: "#F9A825", fg: "#1B1B1B", ry: -Math.PI / 2, font: 64 });
+    // DEPARTURES: TKA's desk on the back wall, security's podium, Gate C4
+    B.box(2.4, 1.0, 0.7, "#ECEFF1", DESK.x, 0.5, DESK.z); B.box(2.5, 0.06, 0.8, "#1A237E", DESK.x, 1.03, DESK.z);
+    B.sign(SIGNS.tka, DESK.x, 2.4, Z0 + 0.02, 2.4, 0.7, { bg: "#1A237E", fg: ["#FFD54F", "#FFFFFF"], font: 90, sizes: [1.2, 0.45], emissive: 0.3 });
+    B.col("desk", DESK.x - 1.25, DESK.x + 1.25, DESK.z - 0.4, DESK.z + 0.4);
+    B.box(0.8, 1.1, 0.5, "#455A64", SEC.x, 0.55, SEC.z - 0.6); B.col("sec", SEC.x - 0.45, SEC.x + 0.45, SEC.z - 0.9, SEC.z - 0.3);
+    B.box(0.12, 2.6, 1.6, "#78909C", X1 - 0.07, 1.3, GATE.z);
+    B.sign(["GATE C4 · TKA", "שער C4"], X1 - 0.15, 3.0, GATE.z, 1.6, 0.5, { bg: "#263238", fg: "#FFFFFF", ry: -Math.PI / 2, font: 64 });
+    for (let i = 0; i < 3; i++) { B.box(1.8, 0.45, 0.5, "#5D4037", 6.6 + (i % 2) * 2.2, 0.23, -0.4 + i * 1.0); }
+    B.bake();
+    // ── people ──
+    const C = d.crowd = new Crowd(set, models.airportTerminalProps, { fullMax: tier() === "low" ? 8 : 12 });
+    d.A = {};
+    PC.zs.forEach((z, i) => { d.A["pc" + i] = C.add({ id: "pc" + i, look: i ? "woman" : "man", x: PC.x, z: z - 1.45, ry: 0, top: "#37474F", named: true }); });
+    d.A.tka = C.add({ id: "tkaTLV", look: "woman", x: DESK.x - 0.3, z: DESK.z - 0.55, ry: 0, top: "#1A237E", hair: "#212121", named: true });
+    d.A.sec = C.add({ id: "secTLV", look: "man", x: SEC.x, z: SEC.z - 1.1, ry: 0, top: "#263238", named: true });
+    for (let i = 0; i < 7; i++) C.add({ look: i % 3 === 2 ? "kid" : i % 2 ? "woman" : "man", x: 2.0 + (i % 2) * 0.6, z: -0.8 + i * 0.75, ry: -Math.PI / 2, pose: { hold: i % 2 === 0, cheer: i === 3 }, seed: 0.13 * i + 0.2 });
+    for (let i = 0; i < 4; i++) C.add({ look: i % 2 ? "woman" : "man", x: 5.4 + i * 1.6, z: 3.6 - (i % 2) * 0.8, ry: Math.PI * (i % 2), bag: true, seed: 0.31 * i + 0.1 });
+    // where she starts: off the plane (arriving) or in the hall
+    if (BG.arriving) { rt.lulu.obj.position.set(X0 + 0.9, 0, -1.2); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = false; }
+    else { rt.lulu.obj.position.set(4.2, 0, 1.4); rt.lulu.obj.rotation.y = Math.PI / 2; d.stamped = true; }
+    setLanes(d, d.stamped);
+    BG.arriving = false;
+    // ── hotspots ──
+    PC.zs.forEach((z, i) => rt.hot({ id: "bgPassport" + i, x: PC.x - 1.2, z: z - 0.2, r: 1.3, label: () => d.stamped ? "🛂 Passport control (stamped!)" : "🛂 Passport control", action: r => passport(r, i) }));
+    rt.hot({ id: "bgGreeters", x: 0.4, z: 1.6, r: 1.6, label: "🎈 The crowd with balloons", action: r => r.say("Lulu", pick(L.bgHall), { emoji: "🎈" }) });
+    rt.hot({ id: "bgKerb", x: KERB.x - 1.2, z: KERB.z, r: 1.6, label: () => `🚐 The kerb · ${destLine()}`, action: r => kerb(r) });
+    rt.hot({ id: "bgDesk", x: DESK.x, z: DESK.z + 1.1, r: 1.4, label: () => `🎫 TKA · ${statusHere()}`, action: r => desk(r) });
+    rt.hot({ id: "bgSec", x: SEC.x, z: SEC.z + 0.2, r: 1.2, label: "🛂 Security", action: r => security(r) });
+    rt.hot({ id: "bgGate", x: GATE.x - 1.1, z: GATE.z, r: 1.4, label: () => `🛫 Gate C4 · ${statusHere()}`, action: r => gate(r) });
+    rt.askLeave = async () => { await kerb(rt); };
+    rt.every(0.25, 0.25, () => { if (d.line) d.line.tick(0.25); gateTick(rt); }, { gate: false, mine: true });
+    BG.room = rt;
+    rt.wait(1.2).then(() => { if (!rt.disposed && !d.stamped) rt.bubble("Shalom, Israel! …Okay. Passport control first.", rt.lulu.obj, 2.6); });
+    emit("abroad:benGurion", { in: true });
+}
+function setLanes(d, open) { for (const c of d.gate) c.on = !open; }
+const statusHere = () => { const st = TK.status(); return st.phase === "none" ? "flights home" : st.phase === "open" ? "pick your flight home" : `${st.f.no} · ${st.phase === "missed" ? "missed" : st.left > 0 ? "departs in " + TK.mmss(st.left) : "gone"}`; };
+function destLine() { const D = ctx.abroad ? ctx.abroad.destinations() : []; return D.length ? D.map(x => x.name).join(" · ") : "sherut"; }
+
+async function passport(rt, i) {
+    const d = rt.data, o = SAY(L.bg), who = d.A["pc" + i];
+    if (d.stamped) return rt.say(L.bg.who, "You're stamped. Go! Israel is that way. All of it.", o);
+    if (d.line && !d.line.done) return;
+    const z = PC.zs[i];
+    d.line = new Line(rt, d.crowd, { id: "bgpc", ahead: LINES.tlvPassport.ahead, step: LINES.tlvPassport.step, face: Math.PI / 2,
+        slot: k => (k === 0 ? { x: PC.x - 1.2, z: z - 0.2 } : { x: PC.x - 1.2 - k * 0.8, z: z - 0.2 }),
+        exit: { x: PC.x + 2.5, z: z + 0.4 },
+        onTurn: async () => {
+            d.line = null;
+            if (who) { who.talkT = 99; who.faceTo = rt.lulu.obj.position; }
+            await rt.say(L.bg.who, pick(L.bgHello), o);
+            if (rt.disposed) return;
+            d.stamped = true; setLanes(d, true);
+            emit("stat", { id: "abroadStampsTLV", n: 1 });
+            note("stamp", {});
+            rt.burst(new THREE.Vector3(PC.x, 1.3, z - 0.6), ["#0D47A1", "#FFFFFF"], 8, 1.2, 0.05);
+            await rt.say(L.bg.who, L.bgStamp, o);
+            if (who) { who.talkT = 0; who.faceTo = null; }
+            if (!rt.disposed) rt.walkTo(PC.x + 1.6, z + 0.1, 2);
+        },
+        onLost: () => { d.line = null; } });
+    await d.line.join();
+}
+/** 🚐 The kerb: a city (stage 2 registers its own) — or the driver's "next week". */
+async function kerb(rt) {
+    const o = SAY(L.bgKerb), D = ctx.abroad ? ctx.abroad.destinations() : [];
+    if (!rt.data.stamped) return rt.say("Lulu", "Passport control first. They're very nice. Very fast. Very loud.", { emoji: "🛂" });
+    if (!D.length) return rt.say(L.bgKerb.who, pick(L.bgKerbNone), o);
+    const i = await rt.choose(L.bgKerb.who, "Where to, motek?", D.map(x => `${x.emoji || "🚐"} ${x.name}${x.line ? " · " + x.line : ""}`).concat(["‹ Not yet"]), o);
+    if (rt.disposed || i < 0 || i >= D.length) return;
+    await rt.say(L.bgKerb.who, fill(L.bgKerbGo, { name: D[i].name }), o);
+    note("kerb", { to: D[i].id });
+    rt.opts.exit = () => transit(() => { S.at = D[i].id; try { if (D[i].go() === false) throw new Error("no go"); } catch (e) { console.error("[abroad] destination", e); ctx.abroad.startAbroad(); } }, `🚐 → ${D[i].name}`, "the sherut");
+    rt.leave();
+}
+async function desk(rt) {
+    const o = SAY(L.tka), st = TK.status(), who = rt.data.A.tka;
+    if (!S.ticket) return rt.say(L.tka.who, "No ticket home? Motek. Okay — standby on the next one. It's on us. Don't tell anyone.", o).then(() => { TK.deport(); TK.advance("booked"); });
+    if (st.phase === "missed") {
+        TK.markMissed();
+        const r = TK.rebook("fee");
+        return rt.say(L.tka.who, `${st.f.no} left without you. The way home changes free: ${r.f.no} at ${TK.clockOf(r.f.dep)}.`, o);
+    }
+    if (st.phase === "open") {
+        const fl = TK.onSale("back");
+        const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})`).concat(["‹ Not yet — I'm staying"]), o);
+        if (rt.disposed || i < 0 || i >= fl.length) return;
+        TK.pickBack(fl[i].k);
+        note("pickBack", { k: fl[i].k });
+        return rt.say(L.tka.who, `${fl[i].no}. Check in with me when you're ready to go — before ${TK.mmss(SKED.checkinClose)} to departure.`, o);
+    }
+    if (st.phase === "booked") {
+        const d = rt.data, biz = S.ticket.cls === "business";
+        if (d.line && !d.line.done) return;
+        d.line = new Line(rt, d.crowd, { id: "bgck", ahead: biz ? LINES.tlvCheckin.business : LINES.tlvCheckin.economy, step: LINES.tlvCheckin.step, face: Math.PI,
+            slot: k => (k === 0 ? { x: DESK.x, z: DESK.z + 1.1 } : { x: DESK.x - 0.3, z: DESK.z + 1.1 + k * 0.75 }), exit: { x: DESK.x - 3, z: DESK.z + 2 },
+            onTurn: async () => {
+                d.line = null;
+                const s = TK.status();
+                if (s.phase === "missed") return desk(rt);
+                const seat = TK.seatFor(s.f.k, S.ticket.cls);
+                TK.advance("checkin", seat);
+                if (who) { who.talkT = 2; }
+                await rt.say(L.tka.who, `Boarding pass: ${s.f.no}, group ${seat.group}, seat ${seat.seat}. Security's right there, then Gate C4.`, o);
+            }, onLost: () => { d.line = null; } });
+        return d.line.join();
+    }
+    return rt.say(L.tka.who, `${statusHere()}. Yalla!`, o);
+}
+async function security(rt) {
+    const o = SAY(L.bgSec), st = TK.status();
+    if (!S.ticket || st.phase !== "checkin") return rt.say(L.bgSec.who, st.phase === "booked" ? "Boarding pass first — TKA's desk." : "Flying? Boarding pass, please. No? Then have a lovely day in Israel.", o);
+    await rt.say(L.bgSec.who, pick(L.bgSecQ), o);
+    TK.advance("passport");          // (out of Israel there's one booth: this is it)
+    note("security", {});
+}
+async function gate(rt) {
+    const o = SAY(L.gate), st = TK.status();
+    if (!S.ticket || !st.f) return rt.say(L.gate.who, "Gate C4. TKA to New York. You'll need a ticket — TKA's desk.", o);
+    if (st.phase === "missed") return rt.say(L.gate.who, `${st.f.no} has gone, motek. TKA's desk will rebook you — free.`, o);
+    if (st.phase === "booked" || st.phase === "checkin") return rt.say(L.gate.who, st.phase === "booked" ? "Check in at TKA's desk first." : "Security first — the man with the questions.", o);
+    if (st.phase !== "passport") return;
+    const g = TK.groupNow(st.f);
+    if (g < st.group) return rt.say(L.gate.who, fill(L.gateNotYet, { group: st.group, now: g || "nobody yet" }), o);
+    await rt.say(L.gate.who, fill(L.gateBoard, { group: st.group, seat: st.seat }), o);
+    if (rt.disposed) return;
+    TK.advance("boarded");
+    note("board", { k: st.f.k });
+    emit("abroad:board", { k: st.f.k, dir: "back" });
+    rt.opts.exit = () => transit(() => enterRoom("tkaCabin", { exit: () => { } }), `${st.f.no} · TLV → JFK`, "Boarding…");
+    rt.leave();
+}
+function gateTick(rt) {
+    const d = rt.data, st = TK.status();
+    if (!S.ticket || st.dir !== "back" || !st.f) return;
+    if (st.phase === "missed" && S.ticket.back.missedK !== st.f.k) { TK.markMissed(); rt.bubble(`Final call for ${st.f.no}… the doors are closed.`, rt.lulu.obj, 2.6); }
+    const g = TK.groupNow(st.f);
+    if (g > (d.called || 0) && g <= SKED.groups && st.left > SKED.gateClose) { d.called = g; if (d.A.sec) rt.bubble(`Now boarding ${st.f.no} to New York — group ${g}!`, d.A.sec.anchor, 2.4); }
+}
+function tick(rt, dt) { const d = rt.data; if (d.crowd) { d.crowd.update(dt, rt.set.camera); if (!rt.auto) d.crowd.push(rt.lulu.obj.position, 0.32); } }
+function dispose(rt) { const d = rt.data; if (d.line) d.line.done = true; if (d.crowd) d.crowd.dispose(); BG.room = null; emit("abroad:benGurion", { in: false }); }
+export { def as bgDef };

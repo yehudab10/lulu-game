@@ -2,7 +2,7 @@
 
 ## Plan (≤ 15 lines)
 - `features/abroad/` (every number + line in `data.js`) owns **`ctx.region`** (`"us"` | `"il"`, saved; one gate) and **`ctx.abroad`**
-  (tickets, passport, the trip's step, the destinations registry stage 2 plugs into). Behind `?abroad=1` (ABROAD.on) until a city is in.
+  (tickets, passport, the trip's step, the destinations registry stage 2 plugs into). Behind `?abroad=1` (SWITCH.on) until a city is in.
 - THE GATE: `ctx.region.abroad` + `ctx.region.allows(kind)` (one table `US_ONLY` in data.js) + an activity "abroad" in core's
   one-activity rule → every scheduler that asks `ctx.engaged()` goes quiet abroad. Edits elsewhere are one-line asks of the gate.
 - Friends: the knock carries `rg` (sealed, client data — no relay change) → JOIN across regions = "she's overseas: fly there" (+ a
@@ -14,11 +14,47 @@
 - JFK process (terminal builder): TKA check-in line → security (the snake gag, now a step) → passport control (law check:
   pay or turned back) → gate 18 boarding by groups → the cabin. Lines = instanced line-mates, step every few s, ≤ 90 s, ✋ line-mates.
 - Missed: check-in closes −4:00, gate −1:00 → the agent's sympathy → rebook (fee; business free) or standby (free; wait it out).
-- Cabin (code-built room): her window seat, the sky, the seat-back map, the kosher tray, sleep after a few s; friends on the same
-  flight share it. Landing → jet lag (a perks entry, data) → Ben Gurion (code-built): brisk passport, the balloons hall, the kerb.
-- Kerb: `ctx.abroad.addDestination({ id, name, go })` (stage 2's Jerusalem registers; coach later) — none yet = the hall + fly home.
-- Way back: BG's TKA desk → the same steps → land at JFK → Ima at arrivals → home (`ctx.onegame.home`). Courier favours (batch 3).
-- Tests `abroad.js` (+ `abroadmp.js`); notes' audit table below.
+- Cabin + Ben Gurion (code-built rooms on the interiors engine); the kerb = `ctx.abroad.addDestination(...)`; the way back → JFK
+  arrivals → Ima → `ctx.onegame.home`. Tests `abroad.js` (+ `abroadmp.js`).
+
+## The overseas audit (one gate: `ctx.region` — `features/abroad/region.js` + `US_ONLY` in `data.js`)
+Every row is one rule, asked of the gate; "test" = the `abroad.js` part (`ABROAD_PART=…`) or `abroadmp.js` that checks it.
+
+| system | abroad behaviour | test |
+|---|---|---|
+| **friends › JOIN** (`friends/index.js`, `bell.js`) | the sealed knock carries `rg`; across regions → refused both ways ("she's overseas — fly there", 📍 JFK pinned for the one at home); same region → as today | abroadmp |
+| **friends › presence** | "✈️ in Israel" (+ the town once a destination says) instead of a street | gate · abroadmp |
+| **together › pointers / map dots** | follow party membership; a party can't span the ocean (below) → never point across it | abroadmp |
+| **party** (`party/net.js`) | the room name gets an `IL` suffix abroad (client-chosen); crossing the ocean leaves the group with a toast | abroadmp |
+| **EVERYONE / place rooms** (`multiplayer/net.js`) | `ILlobby` abroad (client-chosen name on the same relay — no server change); place rooms off abroad; hops on landing | gate |
+| **cars** (`cars/index.js`) | runStart skips abroad: nothing picks up / moves a car; the car she boarded from is left where it stood (towing rules unchanged; JFK's lot = the safe spot) | trip |
+| **phone › US contacts / help orgs** (`community/calls.js`) | towing, Chaverim, City Hall, the realtor, Hatzalah, Shomrim, police, I.A. answer "You're WHERE?" and do nothing | gate |
+| **US-only offers** (jobs, Fixer, JFK taxi runs, Ima's list, robberies, underworld, crime, earn's deliveries / shifts / rides) | the "abroad" activity → `ctx.engaged()` is non-null → every scheduler that asks it stays quiet | gate |
+| **realestate › go home** (`realestate/goto.js`) | "your homes are in America. Fly home first" | gate |
+| **world › the home start** (`world/depart.js`) | skipped abroad; `abroad`'s runStart starts her where she sleeps (a destination's start, else Ben Gurion's hall) | reload |
+| **onegame.home()** | abroad = where she sleeps there, never Midwood (wrapped from abroad's side) | reload |
+| **law at JFK** | passport control reads the file (warrants · wanted · a chase · unpaid camera notices) → settle (the precinct's 50 + 40 a charge + the notices) or turned back through the exit lane | wanted |
+| **law abroad** | ONE rule: arrested → the next flight home, the return forfeited (no second court) | (unit: `deport()`) |
+| **a day abroad** | `ctx.region.ilTime()` = New York + 7 h with Shabbos by Israel's time (for stage 2) | gate |
+| **never stranded** | round trips; missed = rebook (fee; business + the way home free) or standby (free, a seat if she waits); 0 coins still gets home | missed · broke |
+| **money** | coins everywhere; nothing in the trip pays out | trip |
+| **Dina's mode** | nothing: no counter, no 📱 row, no region change | reload |
+| **reload** | `region` + ticket saved; ▶ PLAY abroad starts abroad | reload |
+
+### The CLAUDE.md feature list, by name
+- **Gated (by the activity / the table above)**: law, hustle, underworld, heist, crime, partners, earn, day (Ima's list), roadevents,
+  cameos, banter, community, cars, realestate, friends, together, party, multiplayer, openworld, onegame, world, airport stage 3
+  (taxi runs are jobs).
+- **Unaffected (they live in America and only run there — she isn't there)**: journey, garage, parking, streets, town, homes, rides,
+  exits, airport (the trip uses it), hotel (America; its valet / concierge favours run in the hotel, which she can't reach abroad — hook
+  if ever needed: `ctx.region.allows("valet")`, already in the table), casino, shops, dealers, fuel, carcare, cameras (notices still
+  arrive by mail at home — read at JFK), impound, cityhall, places, yeshiva, shul, lanes, clothes, playershops, storefronts, family,
+  safes, usables, useit, houseitems, seasons (follows the device's calendar; Israel's own season dressing is stage 2), life, decor.
+- **Unaffected (whole-game, region-free)**: lulu, cardoors, looktest, nozoom, whatsnew, fresh, install, accounts, unstuck, moves,
+  feel, atmos, music, meta, dualsense, native, pins.
+- **Timers at home keep their own rules**: property tax counts days she PLAYS (a day abroad is a played day — fine, she owns the
+  homes); hotel stays end on their own; player-shop orders lapse like any day away; speed-camera notices accrue and are read at
+  JFK passport control next time. None needs a rule.
 
 ## Left
 - (filled in as batches land)
