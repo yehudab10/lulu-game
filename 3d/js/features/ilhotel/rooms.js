@@ -702,7 +702,7 @@ export { lookOut, stopLook };
 on("boot", () => {
     try {
         if (!ctx.bank || !ctx.bank.addCard) return;
-        ctx.bank.addCard({ id: "kingdovid", name: "King Dovid Royal-ish", issuer: "The King Dovid", at: ["kingdovid"], color: "#1F3B6B", ink: "#E8C766", min: 680,
+        ctx.bank.addCard({ id: "kingdovid", name: "King Dovid Royal-ish", issuer: "The King Dovid", at: ["jerusalem:kingdovid", "kingdovid"], color: "#1F3B6B", ink: "#E8C766", min: 680,
             needs: () => "", limit: s => Math.min(2500, Math.floor((500 + 5 * (s - 680)) / 50) * 50), annual: 60, rate: 0.04, late: 20, noFx: true,
             pts: () => 2, gives: "The King Dovid card, motek: two points a coin, no foreign fee anywhere, and the doorman salutes. He salutes everyone. But MORE." });
     } catch (e) { /* the bank isn't here */ }
