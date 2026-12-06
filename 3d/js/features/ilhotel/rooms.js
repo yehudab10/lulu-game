@@ -107,7 +107,8 @@ function lobbyBuild(rt) {
         B.box(X1 - X0, 1.3, 0.06, 0, 0.65, Z0 + 0.03, "#CDB48A");
         for (const x of [X0 + 0.03, X1 - 0.03]) B.box(0.06, 1.3, Z1 - Z0, x, 0.65, (Z0 + Z1) / 2, "#CDB48A");
         for (const [y, c] of [[H - 0.55, "#1F3B6B"], [H - 0.82, S.gold], [H - 1.0, "#7A1F25"]]) { B.box(X1 - X0, 0.2, 0.05, 0, y, Z0 + 0.04, c); B.box(0.05, 0.2, Z1 - Z0, X0 + 0.04, y, (Z0 + Z1) / 2, c); B.box(0.05, 0.2, Z1 - Z0, X1 - 0.04, y, (Z0 + Z1) / 2, c); }
-        for (let x = X0 + 2.2; x < X1 - 1; x += 4.4) { B.box(0.6, H - 1.2, 0.2, x, (H - 1.2) / 2, Z0 + 0.1, S.stone[2]); B.box(0.8, 0.3, 0.3, x, H - 1.3, Z0 + 0.15, S.gold); }
+        for (let x = X0 + 2.2; x < X1 - 1; x += 4.4) { if (Math.abs(x) < 3.5) continue;   // (none behind the desk: the sign + the clocks hang there)
+            B.box(0.6, H - 1.2, 0.2, x, (H - 1.2) / 2, Z0 + 0.1, S.stone[2]); B.box(0.8, 0.3, 0.3, x, H - 1.3, Z0 + 0.15, S.gold); }
         // the painted ceiling: coffers in blue with gold frames
         for (let x = X0 + 2; x < X1 - 1; x += 4) for (let z = Z0 + 1.8; z < Z1 - 0.5; z += 3.6) { B.box(3.2, 0.06, 2.8, x, H - 0.03, z, S.gold); B.box(2.8, 0.08, 2.4, x, H - 0.05, z, "#2B4F86"); B.box(0.6, 0.1, 0.6, x, H - 0.08, z, "#C08A2A"); }
         // the columns: four, square, stone with gilded capitals and bases
@@ -116,7 +117,8 @@ function lobbyBuild(rt) {
             B.box(1.15, 0.45, 1.15, x, H - 0.55, z, S.gold); B.col("c" + x + z, x - 0.5, x + 0.5, z - 0.5, z + 0.5);
         }
         // chandeliers: a gilded ring + glowing bulbs
-        for (const z of [-2.2, 1.8]) { B.cyl(0.9, 0.12, S.gold, 0, H - 1.5, z, 18); B.cyl(0.04, 1.3, S.gold, 0, H - 0.8, z, 6); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lamp(rt, Math.cos(a) * 0.9, H - 1.35, z + Math.sin(a) * 0.9, "#FFE7B0"); } }
+        // (two, either side of the runner — clear of the desk's sign + clocks — each on a thin chain from the ceiling)
+        for (const x of [-2.6, 2.6]) { const z = -0.6; B.cyl(0.9, 0.12, S.gold, x, H - 1.5, z, 18); B.cyl(0.5, 0.1, S.gold, x, H - 1.8, z, 14); B.cyl(0.02, 1.45, "#8C6A2E", x, H - 0.72, z, 4); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lamp(rt, x + Math.cos(a) * 0.9, H - 1.35, z + Math.sin(a) * 0.9, "#FFE7B0"); } }
     } else {
         // the tower: white walls, a wall of glass at the back onto the terrace, rattan + linen, ceiling fans
         B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
@@ -200,6 +202,16 @@ function lobbyBuild(rt) {
     emit("ilhotel:lobby", { place: P.id, shabbos: sh });
 }
 
+/** Booked somewhere else in Israel tonight: one bed a night — but the way forward is right here (golden rule 13): cancel
+ *  that one (no refund: the night's paid — or it was free) and carry on, or never mind. → true = she cancelled. */
+async function otherBed(rt, P, who, o, line = null, keep = "‹ Never mind") {
+    const Q = ST.stayPlace(), cur = ST.stays.current(), name = (Q && Q.name) || "another place", paid = !!(cur && cur.paid > 0);
+    const i = await rt.choose(who, line || `You're booked at ${name} tonight, motek. One bed a night — even in Israel.`,
+        [`Cancel my bed at ${name} and stay here` + small(paid ? "no refund — that night's paid" : "it was free — nothing to refund"), keep], o);
+    if (rt.disposed || i !== 0) return false;
+    ST.endStay("switch"); note("switch", { from: Q ? Q.id : null, to: P.id });
+    return true;
+}
 async function deskTalk(rt, P) {
     const I = P.info || {}, L = I.lines || {}, who = (I.desk && I.desk.name) || "The front desk", o = { emoji: "🛎️", person: rt.byId.desk };
     const s = ST.stayAt(P), other = ST.stays.current();
@@ -212,8 +224,8 @@ async function deskTalk(rt, P) {
         if (i === 2) { ST.endStay("desk"); return rt.say(who, L.checkedOut || "Checked out. Come back!", o); }
         return rt.say(who, pick(L.desk || ["Welcome!"]), o);
     }
-    if (other) return rt.say(who, `You're booked at ${(ST.stayPlace() || {}).name || "another place"} tonight, motek. One bed a night — even in Israel.`, o);
     if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "It's Shabbos — no money at the desk until it's out.", o);
+    if (other && !(await otherBed(rt, P, who, o))) return;
     const R = P.rooms, keys = Object.keys(R), up = upgradeOffer(P);
     const opts = keys.map(k => `Book ${R[k].name} · ${R[k].price}` + small(R[k].perks || (k === "suite" ? I.suiteSmall || "the longest Rested · everything a guest gets" : I.roomSmall || "sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · your day starts here")));
     if (up && R.suite && R.room) opts.unshift(`The suite at the room's price · ${R.room.price}` + small(up.say || "someone put in a word"));
@@ -294,79 +306,146 @@ function crowdTick(rt, dt) { const d = rt.data; if (d.crowd) { d.crowd.update(dt
 function crowdDispose(rt) { const d = rt.data; if (d.crowd) d.crowd.dispose(); if (RM.room === rt) RM.room = null; }
 
 // ═══════════════════════ HER ROOM ═══════════════════════
-const RR = { X0: -4.2, X1: 4.2, Z0: -3.4, Z1: 3.2, H: 3.3 }, WIN = { x0: -2.0, x1: 2.0, y0: 0.45, y1: 3.0 }, BED = { x: -2.7, z: 0.3 };
+// Two sizes from one def: the room, and the suite (bigger + richer: a four-poster, a sitting area, a chandelier, a wider
+// window). Closed on all four sides with the camera INSIDE (nothing between the lens and the room); she starts mid-room
+// facing THE window, so the first look is the bed on the left, the drapes framing the view ahead.
+const RR = { X0: -4.6, X1: 4.6, Z0: -3.6, Z1: 4.4, H: 3.4, win: { x0: 0.9, x1: 3.3, y0: 0.5, y1: 2.85 } };
+const RS = { X0: -6.2, X1: 6.2, Z0: -3.6, Z1: 5.6, H: 3.4, win: { x0: 0.2, x1: 4.6, y0: 0.45, y1: 3.0 } };
 defineInterior({
     id: "ilRoom", name: "her room", short: "the room", emoji: "🛏️", title: "YOUR ROOM", tagline: "",
     model: "homesKit", models: MODELS, music: "../story-relax.mp3", light: "indoor", sky: "#CDBFA6",
-    ceil: RR.H, cam: { dist: 5.0, height: 2.9, lookY: 1.0, clampX: 2.6, open: { z1: 3 } }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
-    bounds: { x0: RR.X0 + 0.4, x1: RR.X1 - 0.4, z0: RR.Z0 + 0.5, z1: RR.Z1 - 0.4 },
+    ceil: RR.H, cam: { dist: 4.6, height: 2.6, lookY: 1.1, clampX: 2.4 }, walkSpeed: 2.6, noWalkOut: true, sharedLife: false,
+    bounds: { x0: RR.X0 + 0.4, x1: RR.X1 - 0.4, z0: RR.Z0 + 0.6, z1: RR.Z1 - 0.5 },
     build: roomBuild, tick: crowdTick, dispose: roomDispose,
 });
 function roomBuild(rt) {
     const P = placeOf(rt), d = rt.data, S = STYLE[P.style] || STYLE.grand, grand = P.style !== "tower", B = kit(rt), set = rt.set, s = ST.stayAt(P);
-    d.P = P; RM.room = rt;
-    titled(rt, s ? (s.kind === "suite" ? "THE SUITE" : `ROOM ${s.room}`) : "YOUR ROOM", s ? (s.kind === "suite" ? "The suite" : `Room ${s.room}`) : "Your room", P.name);
+    const suite = !!(s && s.kind === "suite"), R = suite ? RS : RR, { X0, X1, Z0, Z1, H } = R, WIN = R.win;
+    d.P = P; d.suite = suite; RM.room = rt;
+    rt.bounds = { x0: X0 + 0.4, x1: X1 - 0.4, z0: Z0 + 0.6, z1: Z1 - 0.5 };
+    titled(rt, s ? (suite ? "THE SUITE" : `ROOM ${s.room}`) : "YOUR ROOM", s ? (suite ? "The suite" : `Room ${s.room}`) : "Your room", P.name);
     rt.root.visible = false;
-    set.hemi.color.set(grand ? "#FFF3E0" : "#F5FBFF"); set.hemi.groundColor.set("#9E8B72"); set.hemi.intensity = 1.5; set.sun.intensity = 0.9;
-    rt.pointLight("ilr", "#FFE7C2", 3, 9, 1.4, true);
+    rt.data.alive = { loops: [], auto: true };   // (no auto ceiling fan in the camera's face, no clock on the drapes: a grand room)
+    set.hemi.color.set(grand ? "#FFF3E0" : "#F5FBFF"); set.hemi.groundColor.set("#9E8B72"); set.hemi.intensity = 1.45; set.sun.intensity = 0.85;
+    rt.pointLight("ilr", "#FFE7C2", 3, 10, 1.4, true).position.set(0, R.H - 0.4, 0.5);
     rt.cols.length = 0;
-    const { X0, X1, Z0, Z1, H } = RR;
-    shell(B, { X0, X1, Z0, Z1, H, floor: grand ? "#6D4C41" : "#E0D6C8", wall: grand ? "#EFE3CC" : "#FAFAF6", ceil: "#FBF7EE", trim: grand ? "#C9A227" : "#CFD8DC", hole: WIN });
-    for (let x = X0 + 0.3; x < X1; x += 0.6) B.box(0.02, 0.085, Z1 - Z0, x, -0.035, (Z0 + Z1) / 2, grand ? "#5D4037" : "#D7CCC8");      // floorboards
-    B.box(4.6, 0.02, 3.4, -0.4, 0.012, 0.6, grand ? "#8A1C25" : "#B3E5FC");                    // the rug
-    // the window: a stone frame, a sill, mullions, heavy drapes + a pelmet (grand) / a sliding door + linen (tower)
+    const C = grand
+        ? { floor: "#6D4C41", board: "#5D4037", wall: "#EFE3CC", dado: "#D9C7A4", trim: "#C9A227", wood: "#4A2C1A", fab: "#7A1F25", drape: "#7A1F25", rug: "#8A1C25", rugB: "#C9A227", sheet: "#FFFDF7" }
+        : { floor: "#E0D6C8", board: "#D7CCC8", wall: "#FAFAF6", dado: "#EEF2F3", trim: "#CFD8DC", wood: "#ECEFF1", fab: "#90A4AE", drape: "#F5F0E6", rug: "#B3E5FC", rugB: "#4FC3F7", sheet: "#FFFFFF" };
+    // the shell: four full walls (the window in the back one), the ceiling, a cornice + skirting all round, a dado rail
     const { x0, x1, y0, y1 } = WIN, wx = (x0 + x1) / 2;
-    B.box(x1 - x0 + 0.3, 0.12, 0.4, wx, y0 - 0.06, Z0 + 0.08, grand ? "#E2CFA8" : "#ECEFF1");
-    for (const x of [x0, x1]) B.box(0.14, y1 - y0, 0.3, x, (y0 + y1) / 2, Z0, grand ? "#E2CFA8" : "#ECEFF1");
-    B.box(x1 - x0, 0.14, 0.3, wx, y1, Z0, grand ? "#E2CFA8" : "#ECEFF1");
-    B.box(0.07, y1 - y0, 0.08, wx, (y0 + y1) / 2, Z0 - 0.02, grand ? "#5D4037" : "#B0BEC5");
-    if (grand) B.box(x1 - x0, 0.06, 0.08, wx, y0 + (y1 - y0) * 0.62, Z0 - 0.02, "#5D4037");
-    for (const s2 of [-1, 1]) { const cx = s2 < 0 ? x0 - 0.35 : x1 + 0.35; B.box(0.7, y1 - y0 + 0.5, 0.16, cx, (y0 + y1) / 2 + 0.1, Z0 + 0.25, grand ? "#7A1F25" : "#F5F0E6"); B.box(0.2, 0.12, 0.2, cx, y0 + 0.9, Z0 + 0.3, grand ? "#C9A227" : "#B0BEC5"); }
-    B.box(x1 - x0 + 1.8, 0.4, 0.22, wx, y1 + 0.2, Z0 + 0.25, grand ? "#7A1F25" : "#ECEFF1");
-    // outside the glass: a Juliet rail (grand) / the balcony slab + its glass rail (tower)
-    if (grand) { B.box(x1 - x0, 0.05, 0.05, wx, y0 + 0.9, Z0 - 0.35, "#3B3026"); for (let x = x0 + 0.1; x < x1; x += 0.25) B.box(0.03, 0.9, 0.03, x, y0 + 0.45, Z0 - 0.35, "#3B3026"); }
-    else { B.box(x1 - x0 + 2, 0.15, 1.6, wx, -0.08, Z0 - 0.9, "#ECEFF1"); }
-    const glass = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(x1 - x0, y1 - y0)), rt.own(new THREE.MeshBasicMaterial({ color: "#DDEFFF", transparent: true, opacity: 0.12, depthWrite: false })));
+    B.box(X1 - X0, 0.08, Z1 - Z0, (X0 + X1) / 2, -0.04, (Z0 + Z1) / 2, C.floor);
+    B.box(x0 - X0, H, 0.2, (X0 + x0) / 2, H / 2, Z0 - 0.1, C.wall); B.box(X1 - x1, H, 0.2, (x1 + X1) / 2, H / 2, Z0 - 0.1, C.wall);
+    B.box(x1 - x0, y0, 0.2, wx, y0 / 2, Z0 - 0.1, C.wall); B.box(x1 - x0, H - y1, 0.2, wx, (H + y1) / 2, Z0 - 0.1, C.wall);
+    for (const x of [X0 - 0.1, X1 + 0.1]) B.box(0.2, H, Z1 - Z0, x, H / 2, (Z0 + Z1) / 2, C.wall);
+    B.box(X1 - X0, H, 0.2, (X0 + X1) / 2, H / 2, Z1 + 0.1, C.wall);
+    B.box(X1 - X0, 0.2, Z1 - Z0, (X0 + X1) / 2, H + 0.1, (Z0 + Z1) / 2, "#FBF7EE");
+    for (const [w, dd, x, z] of [[X1 - X0, 0.2, (X0 + X1) / 2, Z0 + 0.1], [X1 - X0, 0.2, (X0 + X1) / 2, Z1 - 0.1], [0.2, Z1 - Z0, X0 + 0.1, (Z0 + Z1) / 2], [0.2, Z1 - Z0, X1 - 0.1, (Z0 + Z1) / 2]]) {
+        B.box(w, 0.22, dd, x, H - 0.11, z, C.trim); B.box(w, 0.14, dd, x, 0.07, z, C.trim);
+        if (grand) B.box(w, 0.06, dd + 0.02, x, 0.95, z, C.dado);
+    }
+    for (let x = X0 + 0.3; x < X1; x += 0.6) B.box(0.02, 0.085, Z1 - Z0, x, -0.035, (Z0 + Z1) / 2, C.board);
+    // the rug (bordered) under the bed's foot + the room's middle
+    B.box(5.0, 0.02, 3.6, -0.3, 0.012, 0.5, C.rugB); B.box(4.7, 0.025, 3.3, -0.3, 0.016, 0.5, C.rug);
+    if (suite) { B.box(3.6, 0.02, 3.0, 3.6, 0.012, 2.2, C.rugB); B.box(3.3, 0.025, 2.7, 3.6, 0.016, 2.2, "#1F3B6B"); }
+    // THE WINDOW: a stone surround + sill, one big pane under a transom; heavy drapes from floor to pelmet with gold
+    // tie-backs, a sheer between; outside, a Juliet rail low enough to stay out of the view (grand) / the balcony (tower)
+    const st = grand ? "#E2CFA8" : "#ECEFF1";
+    B.box(x1 - x0 + 0.36, 0.14, 0.42, wx, y0 - 0.07, Z0 + 0.1, st);
+    for (const x of [x0 - 0.09, x1 + 0.09]) B.box(0.18, y1 - y0 + 0.2, 0.32, x, (y0 + y1) / 2, Z0 + 0.02, st);
+    B.box(x1 - x0 + 0.36, 0.2, 0.32, wx, y1 + 0.1, Z0 + 0.02, st);
+    if (grand) B.box(x1 - x0, 0.06, 0.08, wx, y1 - 0.45, Z0 - 0.04, "#5D4037");              // the transom (above the lens)
+    const dw = suite ? 1.25 : 1.05;
+    for (const sg of [-1, 1]) {
+        const cx = sg < 0 ? x0 - dw / 2 + 0.25 : x1 + dw / 2 - 0.25;
+        B.box(dw, H - 0.35, 0.18, cx, (H - 0.35) / 2, Z0 + 0.3, C.drape);
+        for (let k = 0; k < 4; k++) B.box(0.05, H - 0.4, 0.06, cx - dw / 2 + 0.15 + k * (dw - 0.3) / 3, (H - 0.4) / 2, Z0 + 0.41, grand ? "#5E1219" : "#E8E0D0");   // the folds
+        B.box(dw + 0.1, 0.12, 0.26, cx, 1.05, Z0 + 0.32, grand ? "#C9A227" : "#B0BEC5");      // the tie-back
+    }
+    B.box(x1 - x0 + dw * 2 + 0.2, 0.5, 0.3, wx, H - 0.45, Z0 + 0.32, C.drape); B.box(x1 - x0 + dw * 2 + 0.22, 0.07, 0.32, wx, H - 0.7, Z0 + 0.33, C.trim);   // the pelmet
+    if (grand) { B.box(x1 - x0, 0.05, 0.05, wx, y0 + 0.55, Z0 - 0.4, "#3B3026"); for (let x = x0 + 0.1; x < x1; x += 0.25) B.box(0.03, 0.55, 0.03, x, y0 + 0.27, Z0 - 0.4, "#3B3026"); }
+    else B.box(x1 - x0 + 2, 0.15, 1.6, wx, -0.08, Z0 - 0.9, "#ECEFF1");
+    const glass = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(x1 - x0, y1 - y0)), rt.own(new THREE.MeshBasicMaterial({ color: "#DDEFFF", transparent: true, opacity: 0.08, depthWrite: false })));
     glass.position.set(wx, (y0 + y1) / 2, Z0 - 0.12); rt.add(glass);
     if (!grand) { const rail = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(x1 - x0 + 2, 1.0)), rt.own(new THREE.MeshBasicMaterial({ color: "#BFE3F0", transparent: true, opacity: 0.25, depthWrite: false }))); rail.position.set(wx, 0.5, Z0 - 1.65); rt.add(rail); }
-    B.col("win", X0, X1, Z0 - 0.5, Z0 + 0.25);
-    // the bed: an upholstered headboard against the left wall, a deep cover, pillows; nightstands + lamps
-    B.box(0.18, 1.5, 2.1, X0 + 0.1, 0.75, BED.z, grand ? "#7A1F25" : "#90A4AE");
-    B.box(2.1, 0.5, 1.9, BED.x, 0.25, BED.z, grand ? "#4A2C1A" : "#ECEFF1"); B.box(2.05, 0.2, 1.85, BED.x, 0.6, BED.z, "#FFFFFF");
-    B.box(1.4, 0.06, 1.95, BED.x + 0.35, 0.72, BED.z, grand ? "#C9A227" : "#4FC3F7");
-    for (const z of [-0.45, 0.45]) B.box(0.4, 0.18, 0.7, X0 + 0.5, 0.78, BED.z + z, "#FFFFFF");
-    B.col("bed", X0, BED.x + 1.05, BED.z - 0.95, BED.z + 0.95);
-    for (const z of [BED.z - 1.35, BED.z + 1.35]) { B.box(0.5, 0.55, 0.45, X0 + 0.3, 0.28, z, grand ? "#4A2C1A" : "#ECEFF1"); B.cyl(0.08, 0.35, "#C9A227", X0 + 0.3, 0.73, z, 8); lamp(rt, X0 + 0.3, 1.0, z, "#FFE3A8"); B.col("ns" + z, X0, X0 + 0.55, z - 0.25, z + 0.25); }
-    // the desk + a chair (right wall), the wardrobe with THE SAFE (front right), an armchair by the window, a picture
-    B.box(0.6, 0.06, 1.4, X1 - 0.35, 0.76, -1.2, grand ? "#4A2C1A" : "#FFFFFF"); for (const z of [-1.8, -0.6]) B.box(0.5, 0.74, 0.05, X1 - 0.35, 0.37, z, grand ? "#4A2C1A" : "#ECEFF1");
-    B.box(0.45, 0.45, 0.45, X1 - 0.9, 0.23, -1.2, grand ? "#7A1F25" : "#B0BEC5"); B.box(0.45, 0.5, 0.06, X1 - 1.12, 0.7, -1.2, grand ? "#7A1F25" : "#B0BEC5");
-    B.col("deskR", X1 - 1.2, X1, -1.9, -0.5);
-    B.box(0.6, 2.2, 1.4, X1 - 0.32, 1.1, 1.9, grand ? "#5D4037" : "#ECEFF1"); B.box(0.02, 2.0, 0.02, X1 - 0.63, 1.1, 1.9, "#3B3026");
-    B.box(0.36, 0.3, 0.36, X1 - 0.7, 0.3, 2.35, "#424242"); B.box(0.04, 0.08, 0.04, X1 - 0.9, 0.36, 2.35, "#C9A227");                 // the safe (door open: it's empty)
-    B.col("ward", X1 - 0.65, X1, 1.2, 2.6);
-    armchair(B, 2.6, -2.2, -Math.PI * 0.75, grand ? "#7A1F25" : "#B3E5FC"); B.col("arm", 2.15, 3.05, -2.65, -1.75);
-    B.box(1.2, 0.8, 0.05, X0 + 0.04, 2.25, -2.2, "#C9A227"); B.box(1.05, 0.65, 0.06, X0 + 0.06, 2.25, -2.2, grand ? "#B7A17A" : "#4FC3F7");
-    plant(B, X0 + 0.5, Z0 + 0.5, 0.9);
+    B.col("win", X0, X1, Z0 - 0.5, Z0 + 0.45);
+    // THE BED, its headboard against the back wall beside THE window (so the first look holds both): a tall buttoned
+    // headboard, a deep mattress, the white duvet folded back, four pillows, a throw at the foot; the suite's is a
+    // four-poster with a canopy. bb() places a box in the bed's frame (l: from the headboard into the room, a: across).
+    const BL = suite ? 2.5 : 2.3, BW = suite ? 2.3 : 2.0, bcx = suite ? -3.0 : -1.6, hz = Z0 + 0.12, HB = suite ? 2.0 : 1.7;
+    const bb = (wl, h, dw, l, y, a, c) => B.box(dw, h, wl, bcx + a, y, hz + l, c);
+    bb(0.2, HB, BW + 0.3, 0, HB / 2, 0, C.fab); bb(0.24, 0.12, BW + 0.42, 0, HB + 0.06, 0, C.trim);
+    for (let k = 0; k < 5; k++) for (let j = 0; j < 2; j++) bb(0.06, 0.06, 0.04, 0.11, 0.95 + j * 0.42, -BW / 2 + 0.3 + k * (BW - 0.6) / 4, C.trim);
+    bb(BL, 0.3, BW, BL / 2, 0.25, 0, C.wood);                                                 // the base
+    bb(BL - 0.05, 0.28, BW - 0.06, BL / 2, 0.53, 0, C.sheet);                                // the mattress
+    bb(BL - 0.75, 0.12, BW + 0.04, BL / 2 + 0.36, 0.72, 0, "#FFFFFF");                        // the duvet
+    bb(0.28, 0.14, BW + 0.06, 0.92, 0.73, 0, "#F3EEE2");                                      // folded back
+    bb(0.55, 0.14, BW + 0.08, BL - 0.35, 0.8, 0, grand ? "#C9A227" : "#4FC3F7");               // the throw
+    for (const sg of [-1, 1]) { bb(0.42, 0.24, 0.8, 0.36, 0.83, sg * BW / 4.1, "#FFFFFF"); bb(0.3, 0.22, 0.56, 0.66, 0.81, sg * BW / 4.1, grand ? "#7A1F25" : "#B3E5FC"); }
+    if (suite) {
+        for (const l of [0.1, BL]) for (const sg of [-1, 1]) bb(0.12, 2.6, 0.12, l, 1.3, sg * (BW / 2 + 0.1), C.wood);
+        bb(BL + 0.2, 0.16, BW + 0.4, BL / 2, 2.62, 0, C.wood);
+        for (const sg of [-1, 1]) bb(BL + 0.3, 0.35, 0.06, BL / 2, 2.45, sg * (BW / 2 + 0.12), C.drape);
+        bb(0.06, 0.35, BW + 0.3, BL + 0.02, 2.45, 0, C.drape);
+    } else { B.box(1.3, 0.75, 0.05, bcx, 2.45, Z0 + 0.03, C.trim); B.box(1.15, 0.6, 0.06, bcx, 2.45, Z0 + 0.04, grand ? "#B7A17A" : "#4FC3F7"); }   // a painting over the bed
+    B.col("bed", bcx - BW / 2 - 0.15, bcx + BW / 2 + 0.15, Z0, hz + BL + 0.1);
+    // bedside tables + lamps (warm shades that glow) + the bed's own warm light
+    for (const sg of [-1, 1]) {
+        const a = sg * (BW / 2 + 0.45), x = bcx + a, z = hz + 0.32;
+        bb(0.5, 0.6, 0.55, 0.32, 0.3, a, C.wood); bb(0.53, 0.04, 0.58, 0.32, 0.62, a, C.trim);
+        B.cyl(0.05, 0.4, "#C9A227", x, 0.84, z, 8);
+        const sh = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.15, 0.23, 0.28, 14, 1, true)), rt.own(new THREE.MeshStandardMaterial({ color: "#FFE9C4", emissive: "#FFC870", emissiveIntensity: 1.1, side: THREE.DoubleSide })));
+        sh.position.set(x, 1.12, z); rt.add(sh);
+        B.col("ns" + sg, x - 0.3, x + 0.3, Z0, z + 0.3);
+    }
+    rt.pointLight("ilbed", "#FFC98A", 2.2, 5.5, 1.3, true).position.set(bcx, 1.4, hz + 0.7);
+    // the desk + chair + a mirror (right wall), the wardrobe with THE SAFE (left wall, front), a plant by the window
+    B.box(0.6, 0.06, 1.4, X1 - 0.35, 0.76, 0.6, C.wood); for (const z of [0, 1.2]) B.box(0.5, 0.74, 0.05, X1 - 0.35, 0.37, z, C.wood);
+    B.box(0.45, 0.45, 0.45, X1 - 0.9, 0.23, 0.6, C.fab); B.box(0.45, 0.5, 0.06, X1 - 1.12, 0.7, 0.6, C.fab, Math.PI / 2);
+    B.box(0.06, 0.75, 0.55, X1 - 0.05, 1.5, 0.6, C.trim); B.box(0.07, 0.62, 0.44, X1 - 0.06, 1.5, 0.6, "#BFD3DB");
+    B.col("deskR", X1 - 1.2, X1, -0.1, 1.3);
+    const wz = Z1 - 1.3;
+    B.box(0.6, 2.3, 1.5, X0 + 0.32, 1.15, wz, C.wood); B.box(0.02, 2.1, 0.02, X0 + 0.63, 1.15, wz, "#3B3026");
+    B.box(0.36, 0.3, 0.36, X0 + 0.78, 0.3, wz + 0.45, "#424242"); B.box(0.04, 0.08, 0.04, X0 + 0.98, 0.36, wz + 0.45, "#C9A227");   // the safe (open: empty)
+    B.col("ward", X0, X0 + 0.65, wz - 0.75, wz + 0.75);
+    plant(B, X1 - 0.55, Z0 + 0.6, 0.9);
+    // the suite: a sitting area (a sofa, two armchairs, a low table with a fruit bowl + flowers), a chandelier on a chain
+    if (suite) {
+        const sx = 3.4, sz = 2.6;
+        B.box(2.3, 0.45, 0.85, sx, 0.23, sz + 1.0, C.fab); B.box(2.3, 0.6, 0.2, sx, 0.68, sz + 1.38, C.fab); for (const sg of [-1, 1]) B.box(0.2, 0.62, 0.85, sx + sg * 1.12, 0.45, sz + 1.0, C.fab);
+        armchair(B, sx - 1.55, sz, Math.PI / 2, "#1F3B6B"); armchair(B, sx + 1.55, sz, -Math.PI / 2, "#1F3B6B");
+        B.box(1.3, 0.06, 0.75, sx, 0.45, sz, C.wood); for (const [a, b] of [[-0.55, -0.3], [0.55, -0.3], [-0.55, 0.3], [0.55, 0.3]]) B.box(0.05, 0.42, 0.05, sx + a, 0.21, sz + b, C.wood);
+        B.cyl(0.22, 0.1, "#C9A227", sx - 0.3, 0.53, sz, 12); for (const [a, b, c] of [[-0.38, 0, "#E53935"], [-0.25, 0.08, "#FDD835"], [-0.3, -0.08, "#7CB342"]]) B.cyl(0.07, 0.12, c, sx + a, 0.62, sz + b, 8);
+        B.cyl(0.09, 0.32, "#ECEFF1", sx + 0.35, 0.64, sz, 10); for (let k = 0; k < 5; k++) B.cyl(0.07, 0.08, ["#F48FB1", "#FFFFFF", "#CE93D8"][k % 3], sx + 0.35 + Math.cos(k * 1.3) * 0.08, 0.86, sz + Math.sin(k * 1.3) * 0.08, 8);
+        B.col("sofa", sx - 2.1, sx + 2.1, sz - 0.45, sz + 1.5);
+        B.cyl(0.015, 0.9, "#8C6A2E", sx, H - 0.45, sz - 0.5, 4);                              // the chain
+        B.cyl(0.42, 0.12, "#C9A227", sx, H - 0.95, sz - 0.5, 12); B.cyl(0.18, 0.3, "#C9A227", sx, H - 1.12, sz - 0.5, 10);
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; lamp(rt, sx + Math.cos(a) * 0.42, H - 0.82, sz - 0.5 + Math.sin(a) * 0.42, "#FFE3A8").scale.setScalar(0.32); }
+        B.box(1.7, 1.1, 0.05, sx, 2.0, Z1 - 0.04, C.trim); B.box(1.55, 0.95, 0.06, sx, 2.0, Z1 - 0.05, "#5D7A9A");     // a big painting
+    }
+    B.box(1.0, 2.2, 0.08, 0.6, 1.1, Z1 - 0.02, "#4A2C1A"); B.box(0.06, 0.06, 0.1, 0.25, 1.05, Z1 - 0.07, "#C9A227");   // the door, behind her
     B.bake();
     // the view (view.js) beyond the glass
     d.view = buildView(rt, P.view === "sea" ? "sea" : "walls", Z0 - 0.12);
     rt.add(d.view.group);
+    d.view.cam.pos.x += wx; d.view.cam.at.x += wx; if (d.view.cam.atUp && d.view.cam.atUp !== d.view.cam.at) d.view.cam.atUp.x += wx;   // (the window is right of centre)
     viewTick(rt, 0, true);
-    // where she starts: the door (front right) — or by the bed, in the morning
+    // where she starts: mid-room facing THE window (the camera behind her, inside the room) — or by the bed, in the morning
     const wake = !!rt.opts.wake;
-    if (wake) { d.morning = true; rt.lulu.obj.position.set(BED.x + 1.5, 0, BED.z + 0.6); rt.lulu.obj.rotation.y = Math.PI * 0.75; }
-    else { rt.lulu.obj.position.set(2.6, 0, Z1 - 0.8); rt.lulu.obj.rotation.y = Math.PI; }
-    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.85, r: 1.4, label: () => (P.view === "sea" ? "🌅 Out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
-    rt.hot({ id: "ilBed", x: BED.x + 1.35, z: BED.z, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ The bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
-    rt.hot({ id: "ilSafe", x: X1 - 1.1, z: 2.2, r: 0.9, label: "🔐 The room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
-    rt.hot({ id: "ilRoomDoor", x: 2.6, z: Z1 - 0.5, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Down to the lobby (the Shabbos lift)" : "🛗 Down to the lobby"), action: r => r.leave() });
+    d.wakeAt = { x: bcx + BW / 2 + 0.55, z: hz + BL - 0.3, ry: Math.PI };
+    if (wake) { d.morning = true; rt.lulu.obj.position.set(d.wakeAt.x, 0, d.wakeAt.z); rt.lulu.obj.rotation.y = d.wakeAt.ry; }
+    else { rt.lulu.obj.position.set(suite ? -0.2 : 0.35, 0, Z0 + 3.4); rt.lulu.obj.rotation.y = Math.PI; }
+    rt.hot({ id: "ilWindow", x: wx, z: Z0 + 0.95, r: 1.4, label: () => (P.view === "sea" ? "🌅 Out on the balcony" : "🪟 Look at the walls"), action: r => lookOut(r, P) });
+    rt.hot({ id: "ilBed", x: bcx, z: hz + BL + 0.45, r: 1.2, label: () => (!ST.stayAt(P) ? "🛏️ The bed" : d.morning ? "🛏️ Make the bed (ha)" : "😴 Sleep till morning"), action: r => sleep(r, P) });
+    rt.hot({ id: "ilSafe", x: X0 + 1.2, z: wz + 0.45, r: 0.9, label: "🔐 The room safe", action: r => r.bubble(pick(LULU.safe), r.lulu.obj, 3) });
+    rt.hot({ id: "ilRoomDoor", x: 0.6, z: Z1 - 0.7, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Down to the lobby (the Shabbos lift)" : "🛗 Down to the lobby"), action: r => r.leave() });
     rt.askLeave = async () => { rt.leave(); };
     if (wake) {
         rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LULU.morning), rt.lulu.obj, 2.8); } });
         rt.timers.push({ once: true, t: 4.2, gate: false, fn: () => { if (!rt.disposed && P.kind === "hotel") rt.bubble(`Breakfast's downstairs till ${fmtH(BREAKFAST.to)}. ${BREAKFAST.salads} salads. FORTY.`, rt.lulu.obj, 3.2); } });
     }
-    note("room", { place: P.id, wake });
-    emit("ilhotel:room", { place: P.id, wake });
+    note("room", { place: P.id, wake, suite });
+    emit("ilhotel:room", { place: P.id, wake, suite });
 }
 const fmtH = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
 function viewTick(rt, dt, snap = false) {
@@ -415,7 +494,7 @@ async function sleep(rt, P) {
     rt.busy = true;
     await rt.wait(1.4);
     if (rt.disposed) return;
-    const spot = d.wakeAt || { x: BED.x + 1.5, z: BED.z + 0.6, ry: Math.PI * 0.75 };
+    const spot = d.wakeAt || { x: 0, z: 0, ry: 0 };
     dissolve(() => { d.morning = true; rt.lulu.obj.position.set(spot.x, 0, spot.z); rt.lulu.obj.rotation.y = spot.ry; if (d.view) d.view.setNight(false); rt.updateCamera(0, true); }, { ms: 900 });
     if (!d.morning) d.morning = true;
     ST.slept(P);
@@ -493,8 +572,8 @@ async function hostelDesk(rt, P) {
     faceTo(rt, rt.byId.host);
     const s = ST.stayAt(P);
     if (s) return rt.say(who, L.back || "Your bunk's still yours.", o);
-    if (ST.stays.current()) return rt.say(who, `You're booked at ${(ST.stayPlace() || {}).name || "another place"}. One bed a night!`, o);
     if (ST.shabbosAt(P)) return rt.say(who, L.shabbosNo || "Shabbos — no money till it's out.", o);
+    if (ST.stays.current() && !(await otherBed(rt, P, who, o, `You're booked at ${(ST.stayPlace() || {}).name || "another place"}. One bed a night!`))) return;
     const i = await rt.choose(who, L.offer ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
     if (rt.disposed || i !== 0) return;
     const r = ST.book(P, "bunk");
@@ -569,7 +648,7 @@ async function ruchie(rt, P) {
     faceTo(rt, rt.byId.ruchie);
     const s = ST.stayAt(P);
     if (!s) {
-        if (ST.stays.current()) { await rt.say(who, `You have a bed at ${(ST.stayPlace() || {}).name || "a hotel"}? Fancy! Eat something first.`, o); return eat(rt, P, who, o); }
+        if (ST.stays.current() && !(await otherBed(rt, P, who, o, `You have a bed at ${(ST.stayPlace() || {}).name || "a hotel"}? Fancy! One bed a night, though.`, "Just eat something"))) return eat(rt, P, who, o);
         const i = await rt.choose(who, L.offer || "Sleep here tonight!", ["Stay the night" + small("free · 😴 Rested · 🍽️ Fed whether you want it or not · your day starts here"), "Just visiting"], o);
         if (rt.disposed || i !== 0) return eat(rt, P, who, o);
         const r = ST.book(P, "couch", { price: 0 });

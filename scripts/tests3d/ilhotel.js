@@ -135,9 +135,9 @@ module.exports = {
           const m = await mix(`${vp}-${nt}`, w, h);
           out[vp + "-" + nt] = m;
           const lit = await g(`${R}.data.view.night === ${nt === "night"}`);
-          t.check(`🪟 the window (${vp}, ${nt}): mostly the Old City's walls — walls ${Math.round(m.walls * 100)} %, city ${Math.round(m.city * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`,
-            m.walls >= 0.35 && m.walls >= m.sky && m.walls + m.city >= 0.55 && m.room <= 0.12 && m.void === 0 && lit, JSON.stringify(m));
-          if (vp === "upright" || nt === "night") await t.shot(`ilhotel-window-${vp}-${nt}`);
+          t.check(`🪟 the window (${vp}, ${nt}): across the valley to the Old City's walls — walls ${Math.round(m.walls * 100)} %, the city above them ${Math.round(m.city * 100)} %, the valley ${Math.round(m.valley * 100)} %, sky ${Math.round(m.sky * 100)} %, room ${Math.round(m.room * 100)} %`,
+            m.walls >= 0.12 && m.walls + m.city >= 0.2 && m.sky >= 0.2 && m.sky <= 0.45 && m.valley <= 0.5 && m.room <= 0.1 && m.void === 0 && lit, JSON.stringify(m));
+          await t.shot(`ilhotel-window-${vp}-${nt}`);
         }
       }
       await g(`(ctx.ilhotel.debug.RM.hold = false, ctx.ilhotel.debug.stopLook(${R}), true)`);
@@ -251,9 +251,30 @@ module.exports = {
       await use("ilDesk");
       await talk(`ctx.ilhotel.stay() && ctx.ilhotel.stay().kind === "suite"`, "the suite at the room's price", /^The suite at the room's price/);
       t.check("🤝 a TKA suite guest: the King Dovid's suite at the room's price (−420, not 1,200)", (await coins()) === 4580 && await g(`ctx.ilhotel.stay().why === "upgrade"`), String(await coins()));
-      await talk(`!ctx.dialogOpen`, "the key — later", /^Later/, 30);
+      await talk(`__lulu3d.state === "ilLift" || (${R} && ${R}.def.id === "ilRoom")`, "the suite: go up", /^Go up/);
+      if (await inRoom("ilRoom", "up to the suite")) { await t.frames(30); t.check("…the suite is bigger than a room", await g(`${R}.data.suite && ${R}.bounds.x1 - ${R}.bounds.x0 > 11`)); await t.shot("ilhotel-suite"); const sp = await perf(30); t.check(`the suite on a phone: ${sp.maxCalls} draw calls`, sp.maxCalls <= 80, JSON.stringify(sp)); }
       await g(`(ctx.ilhotel.debug.ST.endStay("test"), ctx.ilhotel.debug.ST.SAVE.tka = 0, true)`);
       await toStreet("out after the upgrade");
+      await setCoins(5000);
+    });
+
+    await step("switch", async () => {
+      // golden rule 13 — she gets what she came for: booked at the hostel, she walks into the King Dovid → one bed a night,
+      // but the desk offers the way forward (cancel the bunk, no refund) and carries on into the booking
+      if (await g(`ctx.state === "interior"`)) await toStreet("back on the street (switch)");
+      await IL({ day: 2, hour: 11 });
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), true)`);
+      await setCoins(5000);
+      await g(`ctx.ilhotel.debug.ST.book(ctx.ilhotel.debug.place("jerusalem:hostel"), "bunk").ok`);
+      await g(`(ctx.ilhotel.debug.enter(ctx.ilhotel.debug.place("jerusalem:kingdovid")), true)`);
+      if (!await inRoom("ilLobby", "into the lobby (switch)")) return;
+      await t.frames(10); await flush();
+      await use("ilDesk");
+      await talk(`ctx.ilhotel.stay() && ctx.ilhotel.stay().place === "jerusalem:kingdovid"`, "cancel the bunk → book here", /^(Cancel my bed at|Book A room)/);
+      t.check("🛏️ booked elsewhere: the desk offers 'cancel and stay here' and the booking goes on (−25 bunk, −420 room, no refund)", (await coins()) === 4555 && await g(`ctx.ilhotel.debug.RM.log.some(e => e.ev === "switch")`), String(await coins()));
+      await talk(`!ctx.dialogOpen`, "the key — later", /^Later/, 30);
+      await g(`(ctx.ilhotel.debug.ST.endStay("test"), true)`);
+      await toStreet("out after the switch");
       await setCoins(5000);
     });
 
