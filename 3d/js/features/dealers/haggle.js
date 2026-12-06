@@ -45,11 +45,21 @@ export async function haggle(id) {
         if (!H.lost) {
             for (const k of HAGGLE.steps) { const c = Math.round(sticker * k); if (c < H.offer) { opts.push(`🤏 How about ${fmt(c)}?`); acts.push(k); } }
             if (floor < H.offer) { opts.push(`💪 ${fmt(floor)}. Final offer.`); acts.push("final"); }
+            // (features/react: how she plays it — Sal's nature + what he knows of her decides it, never a dice roll; each once)
+            const RS = ctx.react && ctx.react.on ? ctx.react.stances("sal", { only: ["kind", "rank", "truth", "threaten"] }).filter(s => !(H.st && H.st[s.id])).slice(0, 2) : [];
+            for (const s of RS) { opts.push(`${s.icon} ${s.label}`); acts.push("react:" + s.id); }
         }
         opts.push(H.manager || H.lost || !H.countered ? "🚪 Leave" : "🚪 Walk toward the door…"); acts.push("walk");
         const i = await ask(`On the table: ${fmt(H.offer)} 💰${H.lost ? " (he's done haggling)" : ` · his patience: ${"🙂".repeat(Math.max(0, H.patience))}`}`, opts);
         const a = acts[i] == null ? "walk" : acts[i];
         H.log.push(a);
+        if (typeof a === "string" && a.startsWith("react:")) {
+            const r = await ctx.react.haggle("sal", a.slice(6), { sticker, floor, offer: H.offer, say: sal });
+            (H.st || (H.st = {}))[a.slice(6)] = 1;
+            H.offer = r.offer; H.patience += r.patience; H.countered = true;
+            if (H.patience < 0) { H.lost = true; H.offer = sticker; await sal(fill(pick(SAL.lost), { p: fmt(sticker) + " 💰" })); }
+            continue;
+        }
         if (a === "deal" || a === "finance") {
             // (features/bank: 🏦 Mazelati Financial — the financing screen; a loan pays the rest of the deal)
             let q = null;
