@@ -142,12 +142,20 @@ export { carBox, pushC };
  * sign gantry (low things: a bench, a rail, a parked car's ring — and anything the camera is above — don't count).
  * Cheap: the same nearby circles collideAll walks, + a town's block rectangles.
  */
-const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {};
+const CAM_PAD = 0.25, CAM_PAD_BIG = 0.95, CAM_WALL = 0.65, CAM_FRONT = 2.4, CAM_MIN = 0.05, _cl = {}, _cl2 = {}, _cl3 = {}, _crowns = new Array(48).fill(null);
 /** An open lot inside a town block (features/shops' car lot): walkable, the camera may stand over it. */
 const openLot = (x, z) => !!(ctx.shops && ctx.shops.onLot && ctx.shops.onLot(x, z))
     || !!(ctx.home && ctx.home.isFamily && ctx.home.isFamily(x, z))
     || !!(ctx.useit && ctx.useit.onLot && ctx.useit.onLot(x, z))       // (useit's half-court past Lakewood's bus depot)
     || !!(ctx.town && ctx.town.onDrive && ctx.town.onDrive(x, z));      // (a house's driveway: its minivan stands on it — sweep-health)      // (and her own lot on E 34th St: the camera stops at its hedge, not in the neighbours' houses)     // (pad < her radius: walking ALONG a wall the camera behind her stays out; closer than ~1.5 m it rises over her head — core/camera.js orbit)
+/** A point on / in front of block `r` that's open ground: inside the block, an open lot there; in the padding band in front of
+ *  it (house fronts stand up to CAM_FRONT out of the outline), an open lot right behind it (nothing stands out of a lot). */
+function openAt(pl, r, x, z) {
+    const L = pl.local(x, z, _cl2);
+    if (L.x > r.x0 && L.x < r.x1 && L.z > r.z0 && L.z < r.z1) return openLot(x, z);
+    const q = pl.world(Math.min(r.x1 - 0.3, Math.max(r.x0 + 0.3, L.x)), Math.min(r.z1 - 0.3, Math.max(r.z0 + 0.3, L.z)), _cl3);
+    return openLot(q.x, q.z);
+}
 export function camClip(F, tgt, dx, dy, dz, D) {
     const h2 = dx * dx + dz * dz;
     if (h2 < 1e-4) return D;
@@ -155,7 +163,7 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     let best = D, under = false, outOf = 0, hard = D;      // (hard: the nearest house / wall / block — never gone through)
     // (out: where the line LEAVES what stops the camera at `best` (∞: unknown / it never leaves). A camera already past it is
     //  clear of it — core/camera.js lets that one glide in instead of coming in at once)
-    let exitAt = Infinity;
+    let exitAt = Infinity, nCrown = 0;
     const T = ctx.town, pl = T && T.active && T.plan;
     // (in a town the BLOCK outlines below are the houses' real front line — the ring of circles round a block stands
     //  ~1 m out in front of it, and hugging a wall the camera behind her kept catching those)
@@ -174,15 +182,8 @@ export function camClip(F, tgt, dx, dy, dz, D) {
                     //  out along its line to where it leaves the trunk, never sits in it — ci/qa's "camera in a tree")
                     else if (cc <= 0) outOf = Math.max(outOf, (-b + Math.sqrt(Math.max(0, b * b - h2 * cc))) / h2 + 0.1);
                 }
-                // a tree's LEAVES (its collider is just the trunk): only when the camera's own spot would be inside the
-                // canopy does it come in to its near edge — inside, the screen goes dark green / black for a moment
-                // (a trunk merely between them doesn't pull it in: it would pop in and out past every street tree)
-                const R = canopyR(c), ex = tgt.x + dx * best - c.x, ez = tgt.z + dz * best - c.z, ey = tgt.y + dy * best;
-                const ox = tgt.x - c.x, oz = tgt.z - c.z, cc = ox * ox + oz * oz - R * R;
-                if (cc <= 0) { under = true; continue; }      // (she's under it herself: the camera stays back, out past the leaves)
-                if (ey < 1.5 || ey > 8.5 || ex * ex + ez * ez > R * R) continue;
-                const b = ox * dx + oz * dz, disc = b * b - h2 * cc;
-                if (disc > 0) { const t = (-b - Math.sqrt(disc)) / h2; if (t < best) { best = t; exitAt = Infinity; } }
+                // (its leaves: after the solid things below — _crowns)
+                if (nCrown < _crowns.length) _crowns[nCrown++] = c;
                 continue;
             }
             if (c.r < 0.8 || topOf(c) != null || (blocks && c.kind === "house" && !c.camWall)) continue;
@@ -232,7 +233,18 @@ export function camClip(F, tgt, dx, dy, dz, D) {
             else { let ta = (x0 - ax) / dx, tb = (x1 - ax) / dx; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); out = Math.min(out, tb); if (t0 > t1) continue; }
             if (Math.abs(dz) < 1e-9) { if (az < z0 || az > z1) continue; }
             else { let ta = (z0 - az) / dz, tb = (z1 - az) / dz; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); out = Math.min(out, tb); if (t0 > t1) continue; }
-            if (tgt.y + dy * t0 < 8) { best = t0; hard = Math.min(hard, t0); exitAt = out; }
+            if (!(tgt.y + dy * t0 < 8)) continue;
+            // (ci/fixes7: the line goes INTO an open lot from outside — her car pulling out of Ima's driveway, the lens still
+            //  over her own lot: the block's padded edge took the lens from 10 m to 0.6 m in one frame. The lot is open like
+            //  from inside (above): the lens stops where the lot ends and the block goes on — its house is camWall circles)
+            const tEnd = Math.min(best, out);
+            if (openAt(pl, r, tgt.x + wx * t0, tgt.z + wz * t0)) {
+                let lim = null;
+                for (let t = t0 + 0.3; t < tEnd; t += 0.3) if (!openAt(pl, r, tgt.x + wx * t, tgt.z + wz * t)) { lim = Math.max(CAM_MIN, t - 0.3); break; }
+                if (lim != null) { best = lim; hard = Math.min(hard, lim); exitAt = Infinity; }
+                continue;
+            }
+            best = t0; hard = Math.min(hard, t0); exitAt = out;
         }
     }
     // (on foot: the family house's open garage — world/home.js: its circles leave the garage's front corners out. Her own
@@ -240,9 +252,28 @@ export function camClip(F, tgt, dx, dy, dz, D) {
     const hh = F && F.lulu && ctx.houseCamHit ? ctx.houseCamHit(tgt, wdx, dy, wdz, D) : null;
     if (hh && hh.t - CAM_PAD < best) { best = Math.max(CAM_MIN, hh.t - CAM_PAD); hard = Math.min(hard, best); exitAt = hh.out; }
     if (outOf > 0 && best < outOf) { best = Math.min(D, outOf, hard); exitAt = Infinity; }      // (out of the trunk she's inside — never through a house / wall)
+    // a tree's LEAVES (its collider is just the trunk): only when the camera's own spot would be inside the
+    // canopy does it come in to its near edge — inside, the screen goes dark green / black for a moment
+    // (a trunk merely between them doesn't pull it in: it would pop in and out past every street tree)
+    const solid = best;
+    for (let i = 0; i < nCrown; i++) {
+        const c = _crowns[i]; _crowns[i] = null;
+        const R = canopyR(c), ex = tgt.x + wdx * best - c.x, ez = tgt.z + wdz * best - c.z, ey = tgt.y + dy * best;
+        const ox = tgt.x - c.x, oz = tgt.z - c.z, cc = ox * ox + oz * oz - R * R;
+        if (cc <= 0) { under = true; continue; }      // (she's under it herself: the camera stays back, out past the leaves)
+        if (ey < 1.5 || ey > 8.5 || ex * ex + ez * ez > R * R) continue;
+        const b = ox * wdx + oz * wdz, disc = b * b - h2 * cc;
+        if (disc > 0) { const t = (-b - Math.sqrt(disc)) / h2; if (t < best) { best = t; exitAt = Infinity; } }
+    }
     const d = best >= D ? D : Math.max(CAM_MIN, best);
+    // (ci/fixes7: what stopped the lens was only a tree's LEAVES → `leaves`: where it may sit if leaves don't count. The
+    //  driving chase cam (core/camera.js carClip) takes that one — the see-through cuts the leaves round the lens and along
+    //  the line (core/seethrough.js); pulled in to each crown's edge (and, since camfix2, lifted with it) it pumped in and out
+    //  past every tree of Ocean Parkway's malls. On foot and in a scene's shot the old rule stands.)
+    const leaves = best < solid - 1e-6 ? (solid >= D ? D : Math.max(CAM_MIN, solid)) : null;
     // (under a tree, a camera pulled in close must not rise over her head — that's up into the leaves)
-    if (under) return { d, noLift: true };
+    if (under) return leaves != null ? { d, noLift: true, leaves } : { d, noLift: true };
+    if (leaves != null) return { d, leaves };
     return d < D && exitAt < Infinity ? { d, out: exitAt } : d;
 }
 /** How far a tree's leaves reach from its trunk (tree_round's canopy is ~2.2 m × its scale; the colliders don't carry the

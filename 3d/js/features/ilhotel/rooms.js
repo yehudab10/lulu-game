@@ -122,7 +122,8 @@ function lobbyBuild(rt) {
     } else {
         // the tower: white walls, a wall of glass at the back onto the terrace, rattan + linen, ceiling fans
         B.box(X1 - X0 - 2, H - 1.6, 0.06, 0, (H - 1.6) / 2 + 0.6, Z0 + 0.05, "#BFE6F5");
-        for (let x = X0 + 2; x < X1 - 1; x += 3) B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1");
+        for (let x = X0 + 2; x < X1 - 1; x += 3) { if (Math.abs(x) < 3.5) continue;   // (no mullions behind the desk: they crossed the sign + the clocks)
+            B.box(0.12, H - 1.6, 0.1, x, (H - 1.6) / 2 + 0.6, Z0 + 0.1, "#ECEFF1"); }
         for (const z of [-2.2, 1.8]) for (const x of [-5, 5]) { B.cyl(0.1, 0.5, "#B0BEC5", x, H - 0.3, z, 8); for (let k = 0; k < 4; k++) B.box(1.4, 0.03, 0.22, x, H - 0.55, z, "#ECEFF1", k * Math.PI / 4); }
     }
     // ── the front desk: a long counter, the key cubbies, the three clocks (JERUSALEM · NEW YORK · LONDON), the name ──
@@ -130,7 +131,7 @@ function lobbyBuild(rt) {
     B.col("desk", DESK.x - 3.1, DESK.x + 3.1, DESK.z - 0.45, DESK.z + 0.45);
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { B.box(0.42, 0.34, 0.12, DESK.x - 1.1 + i * 0.44, 1.6 + j * 0.37, Z0 + 0.12, grand ? "#6D4C41" : "#ECEFF1"); if ((i + j) % 3) B.box(0.06, 0.12, 0.04, DESK.x - 1.1 + i * 0.44, 1.55 + j * 0.37, Z0 + 0.2, S.gold); }
     ["JERUSALEM", "NEW YORK", "LONDON"].forEach((c, i) => { const x = DESK.x - 2.6 + i * 2.6 + (i === 1 ? 0 : (i ? 0.4 : -0.4)); B.cyl(0.38, 0.06, "#FFFDF5", x, 3.6, Z0 + 0.12, 20).rotation.x = Math.PI / 2; B.cyl(0.43, 0.04, S.gold, x, 3.6, Z0 + 0.1, 20).rotation.x = Math.PI / 2; });
-    sign(rt, ["JERUSALEM   ·   NEW YORK   ·   LONDON"], DESK.x, 3.0, Z0 + 0.14, 6.4, 0.3, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD"], font: 60 });
+    sign(rt, [(P.info && P.info.clocks) || "JERUSALEM   ·   NEW YORK   ·   LONDON"], DESK.x, 3.0, Z0 + 0.14, 6.4, 0.3, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD"], font: 60 });
     sign(rt, [P.name.toUpperCase(), P.he], DESK.x, 4.6, Z0 + 0.14, 5.6, 1.0, { bg: grand ? "#1F3B6B" : "#FFFFFF", fg: [grand ? "#E8C766" : "#0277BD", grand ? "#F3E8D3" : "#455A64"], sizes: [1, 0.6], border: grand ? "#C9A227" : null, glow: 0.35 });
     // ── the lift: brass doors + the floor dial; the Shabbos lift's sign ──
     B.box(1.8, 2.6, 0.12, LIFT.x, 1.3, Z0 + 0.08, grand ? "#B08D3A" : "#B0BEC5"); B.box(0.04, 2.6, 0.14, LIFT.x, 1.3, Z0 + 0.1, "#5D4A1F");
@@ -238,7 +239,7 @@ async function deskTalk(rt, P) {
     else r = ST.book(P, keys[k]);
     if (!r.ok) {
         note("no", { place: P.id, why: r.why });
-        if (r.why === "poor") { pingCheap(P); return rt.say(who, L.poor || "Ah — not tonight. There's a hostel, and family never charges.", o); }
+        if (r.why === "poor") { pingCheap(P); return stranded(rt, P, who, o, L.poor || "Ah — not tonight. There's a hostel, and family never charges."); }
         return rt.say(who, r.why === "shabbos" ? L.shabbosNo || "Shabbos!" : "Hmm. Not tonight.", o);
     }
     rt.burst({ x: rt.lulu.obj.position.x, y: 1.4, z: rt.lulu.obj.position.z }, ["#C9A227", "#FFFDF5", "#1F3B6B"], 14, 2.0, 0.05);
@@ -249,6 +250,26 @@ async function deskTalk(rt, P) {
 }
 /** The waiting word for this hotel (features/connect): the suite at the room's price. */
 function upgradeOffer(P) { const o = ctx.connect && ctx.connect.offer; return o && o.where === "ilLobby" && o.kind === "open" && (!o.place || o.place === P.pid) ? o : null; }
+/** Broke, and no bed in this town she can pay for (none free here — Tel Aviv has no Dodah): never stranded — the sherut to
+ *  the city with a free bed (Ruchie's couch, Jerusalem) is offered right here (abroad's intercity: up to its fare, broke
+ *  rides free). Else just the line. → true when she set off. */
+async function stranded(rt, P, who, o, line) {
+    const coins = wallet.coins | 0;
+    const here = Object.values(ST.PL_.byId).filter(q => q.town === P.town && q.kind !== "hotel" && q.price <= coins);
+    let free = null;
+    if (!here.length && ctx.abroad && ctx.abroad.intercity && ctx.town && ctx.town.towns) {
+        const reg = (ctx.town.towns[P.town] || {}).region;
+        for (const def of Object.values(ctx.town.towns)) { if (!def || def.id === P.town || !reg || def.region !== reg) continue; const c = ST.placesOf(def).find(q => q.kind === "couch" && q.price === 0); if (c) { free = c; break; } }
+    }
+    if (!free) { await rt.say(who, line, o); return false; }
+    const i = await rt.choose(who, line, [`🚐 The sherut to ${free.name} · ${(ctx.town.towns[free.town] || {}).name || free.town}` + small("a free bed there · the fare's what you have, up to 25 — broke rides free"), "Not now"], o);
+    if (rt.disposed || i !== 0) return false;
+    note("stranded", { from: P.id, to: free.id });
+    rt.opts.exit = () => { if (!ctx.abroad.intercity(free.town)) toStreetNow(P); };
+    rt.leave();
+    return true;
+}
+const toStreetNow = P => ST.toStreet(P)();
 /** Broke at the desk: the cheaper beds in this town light up on the 📱 Map (the hostel, the cousin's couch). */
 function pingCheap(P) {
     try {
@@ -443,7 +464,7 @@ function roomBuild(rt) {
     rt.hot({ id: "ilRoomDoor", x: 0.6, z: Z1 - 0.7, r: 1.0, label: () => (ST.shabbosAt(P) ? "🛗 Down to the lobby (the Shabbos lift)" : "🛗 Down to the lobby"), action: r => r.leave() });
     rt.askLeave = async () => { rt.leave(); };
     if (wake) {
-        rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LULU.morning), rt.lulu.obj, 2.8); } });
+        rt.timers.push({ once: true, t: 1.0, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(lu(P, "morning")), rt.lulu.obj, 2.8); } });
         rt.timers.push({ once: true, t: 4.2, gate: false, fn: () => { if (!rt.disposed && P.kind === "hotel") rt.bubble(`Breakfast's downstairs till ${fmtH(BREAKFAST.to)}. ${BREAKFAST.salads} salads. FORTY.`, rt.lulu.obj, 3.2); } });
     }
     note("room", { place: P.id, wake, suite });
@@ -454,7 +475,7 @@ function viewTick(rt, dt, snap = false) {
     const d = rt.data, v = d.view;
     if (!v) return;
     d.nightT = (d.nightT || 0) - dt;
-    if (snap || d.nightT <= 0) { d.nightT = 2; v.setNight(ST.isNight()); }
+    if (snap || d.nightT <= 0) { d.nightT = 2; v.setPhase(ST.isNight() ? "night" : ST.isDusk() ? "dusk" : "day"); }
 }
 /** 🪟 The window shot: the lens AT the glass, looking out (any button / 6 s → back). */
 const LOOK = { secs: 6 };
@@ -487,11 +508,13 @@ function stopLook(rt) {
     rt.lulu.obj.visible = true; rt.busy = false;
     rt.updateCamera(0, true);
 }
+/** Her line for this place (its data.js entry's `lulu`, else the shared LULU — which is Jerusalem-flavoured). */
+const lu = (P, k) => (P.info && P.info.lulu && P.info.lulu[k]) || LULU[k];
 async function sleep(rt, P) {
     const d = rt.data, s = ST.stayAt(P);
     if (!s) return rt.bubble("Not my bed. Not tonight. Lovely bed though.", rt.lulu.obj, 2.4);
     if (d.morning) return rt.bubble("I'm up! Fully. Mostly.", rt.lulu.obj, 2.2);
-    const kindL = s.kind === "bunk" ? LULU.bunkSleep : s.kind === "couch" ? LULU.couchSleep : LULU.sleep;
+    const kindL = s.kind === "bunk" ? lu(P, "bunkSleep") : s.kind === "couch" ? lu(P, "couchSleep") : lu(P, "sleep");
     rt.bubble(pick(kindL), rt.lulu.obj, 2.2);
     rt.busy = true;
     await rt.wait(1.4);
@@ -501,7 +524,7 @@ async function sleep(rt, P) {
     if (!d.morning) d.morning = true;
     ST.slept(P);
     rt.busy = false;
-    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(LULU.morning), rt.lulu.obj, 2.8); } });
+    rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { if (!rt.disposed) rt.bubble(pick(lu(P, "morning")), rt.lulu.obj, 2.8); } });
     if (d.afterSleep) d.afterSleep(rt);
 }
 function roomDispose(rt) { stopLook(rt); crowdDispose(rt); }
@@ -579,7 +602,7 @@ async function hostelDesk(rt, P) {
     const i = await rt.choose(who, L.offer ? L.offer(P.price) : `A bunk? ${P.price}.`, [`A bunk · ${P.price}` + small("sleep → 😴 Rested (a bit), jet lag gone · your day starts here"), "Maybe later"], o);
     if (rt.disposed || i !== 0) return;
     const r = ST.book(P, "bunk");
-    if (!r.ok) { note("no", { place: P.id, why: r.why }); if (r.why === "poor") pingCheap(P); return rt.say(who, r.why === "poor" ? L.poor || "No coins, no bunk." : "Hmm. Not tonight.", o); }
+    if (!r.ok) { note("no", { place: P.id, why: r.why }); if (r.why === "poor") { pingCheap(P); return stranded(rt, P, who, o, L.poor || "No coins, no bunk."); } return rt.say(who, "Hmm. Not tonight.", o); }
     return rt.say(who, L.key ? L.key(r.stay.room) : "Bunk's yours.", o);
 }
 

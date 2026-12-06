@@ -87,6 +87,9 @@ export default {
     // ilhotel's data.js › PLACES); without that feature a site hoarding stands there (features/telaviv/streets.js)
     hotel: { id: "tlvSeaHotel", style: "tower", view: "sea", lot: { x0: 14, x1: 98, z0: -5, z1: 34 }, door: { x: 56, z: 34.5, ry: 0 },
         rooms: [{ id: "room", price: 360 }, { id: "suite", price: 1000 }] },
+    // 🛏️ the cheap bed (ci/ilhotel): a beach hostel on the same empty lot, east of the tower — `block` = ilhotel builds its
+    // little white building too (no Dodah here: broke, its desk offers the sherut to Ruchie's couch in Jerusalem)
+    beds: [{ id: "tlvHostel", kind: "hostel", price: 30, door: { x: 86, z: 34.5, ry: 0 }, block: { w: 16, d: 13, floors: 3 } }],
     // rows of buildings outside the blocks (the town's edges)
     strips: [
         { street: "Dizengoff St", side: -1, from: FRI - 75, to: FRI - 9, use: "dizengoff2", depth: 14 },

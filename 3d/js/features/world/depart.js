@@ -305,7 +305,7 @@ hook("hud", dt => {
 // The car is nose-out in front of the garage, so the chase cam would sit IN the garage: until she's out on the
 // road this state frames her from the lawn side, along the road — which IS the chase cam's view once she turns
 // onto the street, so the hand-over to "playing" doesn't move the picture.
-const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new THREE.Vector3(), w: new THREE.Vector3() };
+const PO = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), v: new THREE.Vector3(), w: new THREE.Vector3(), f: new THREE.Vector3() };
 registerState("worldPullOut", {
     hud: true, touch: true, pausable: true, driving: true,
     enter() { PO.yaw = ctx.world.road.at(ctx.car.s).h; PO.snap = true; },
@@ -328,7 +328,9 @@ registerState("worldPullOut", {
             const st = ctx.cam && ctx.cam.state;
             if (st) { st.yaw = PO.yaw; st.pos.copy(ctx.camera.position); st.snap = false; }
             // (lined up along the road, the chase cam is where this one already is; at an angle, glide over)
-            if ((!lined || home.site === "town") && ctx.cam && ctx.cam.blend) ctx.cam.blend(home.site === "town" ? 1.0 : 0.8);
+            // (town: one glide ROUND her car — core/camera.js arcAt, ≤ ~0.6 m a frame; the straight chord dipped in at her
+            //  and back out: ci/fixes7)
+            if ((!lined || home.site === "town") && ctx.cam && ctx.cam.blend) ctx.cam.blend(home.site === "town" ? 1.0 : 0.8, home.site === "town" ? () => PO.f.set(ctx.car.pos.x, 1.2, ctx.car.pos.z) : null);
             if (PO.hint && G.hint === PO.hint) G.hint = null;
             PO.hint = null;
             setState("playing");
@@ -346,10 +348,11 @@ registerState("worldPullOut", {
             const P = home.park, fx = Math.sin(P.h), fz = Math.cos(P.h), xx = Math.cos(P.h), xz = -Math.sin(P.h);
             const out = portrait ? 11 : 9.5, side = portrait ? 1.5 : 3, hi = portrait ? 4.2 : 3.2;
             PO.v.set(P.x + fx * out + xx * side, hi, P.z + fz * out + xz * side);
-            PO.w.set(car.pos.x - fx * 1.5, 1.1, car.pos.z - fz * 1.5);
+            // (her car's middle, held in the picture — eased, the car slid off a phone's narrow side as she pulled out: ci/fixes7)
+            PO.w.set(car.pos.x, 1.1, car.pos.z);
             if (PO.snap) { PO.pos.copy(PO.v); PO.look.copy(PO.w); PO.snap = false; }
             PO.pos.lerp(PO.v, Math.min(1, dt * 4));
-            PO.look.lerp(PO.w, Math.min(1, dt * 6));
+            PO.look.lerp(PO.w, Math.min(1, dt * 12));
             cam.position.copy(PO.pos);
             cam.lookAt(PO.look);
             cam.fov += (55 + (portrait ? 16 : 0) - cam.fov) * Math.min(1, dt * 3);

@@ -58,11 +58,13 @@ export function placesOf(def) {
     for (const b of def.beds || []) if (b && b.id && b.door && (b.kind === "hostel" || b.kind === "couch")) out.push(placeOf(def.id, b, b.kind));
     return out;
 }
-export const goodLine = P => GOOD[P.kind] || GOOD.hotel;
+export const goodLine = P => (P.info && P.info.good) || GOOD[P.kind] || GOOD.hotel;
 
 // ── Israel's clock (ctx.il — features/jerusalem/clock.js; ctx.region's as a fallback) ──
 export function ilHour() { if (ctx.il && ctx.il.ilHour) return ctx.il.ilHour(); const d = new Date(Date.now() + CFG.offsetH * 3600000); return d.getHours() + d.getMinutes() / 60; }
 export const isNight = () => { const h = ilHour(); return h >= NIGHT.from || h < NIGHT.to; };
+/** The hour before night (Israel's): the sunset — a view that has one (the sea) shows it. */
+export const isDusk = () => { const h = ilHour(); return h >= NIGHT.dusk && h < NIGHT.from; };
 /** Shabbos at this place now (a place that keeps it: its data's `shabbos`). */
 export function shabbosAt(P) { return !!(P && P.shabbos) && !!(ctx.il && ctx.il.shabbosIL ? ctx.il.shabbosIL() : ctx.region && ctx.region.ilTime && ctx.region.ilTime().shabbos); }
 

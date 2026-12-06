@@ -279,13 +279,21 @@ function homeWants(me, want) {
     if (!town || ctx.town.id !== town || (ctx.state !== "footRun" && ctx.state !== "playing")) return;
     const ks = owned().filter(k => rec(k).kind === "home");
     if (!ks.length) return;
-    const park = ctx.home.park, busy = drivewayTaken(), slots = kerbSlots(ks.length);
+    const park = ctx.home.park, busy = drivewayTaken(), slots = kerbSlots(ks.length + 1);
+    // (a spot she's sitting in / stepping into right now is nobody else's: the car she just swapped out of went back to
+    //  the kerb space the one she picked had stood in — under her, and the two cars shoved each other for ~6 frames, the
+    //  car and the camera with them; ci/fixes7)
+    const seat = [];
+    if (ctx.state === "playing" && ctx.car) seat.push(ctx.car.pos);
+    for (const q of Object.values(S.props)) if (q.boarding) seat.push(q.c);
+    const free = w => !w || !seat.some(o => Math.hypot(o.x - w.x, o.z - w.z) < 3.5);
     let i = 0;
     for (const k of ks) {
         const r = rec(k);
         let w = r.town === town && r.lx != null ? worldOf(r) : null;
         if (w && busy && Math.hypot(w.x - park.x, w.z - park.z) < 3.5) w = null;     // (the car she's using has the driveway)
-        if (!w && i < slots.length) w = worldOf(Object.assign({ town }, slots[i++]));
+        if (w && !free(w)) w = null;
+        while (!w && i < slots.length) { w = worldOf(Object.assign({ town }, slots[i++])); if (!free(w)) w = null; }
         if (w && Math.hypot(w.x - me.x, w.z - me.z) < (S.props[k] ? TUNE.far : TUNE.near)) want[k] = w;
     }
 }
