@@ -761,6 +761,17 @@ export function notice(charge, opts = {}) {
     const amount = opts.amount != null ? opts.amount : TUNE.susWarn;
     // (a warning stays live until it has drained: any offense meanwhile is the second strike)
     if (amount >= 0.999 || L.sus > 0.04) {
+        // (🎩 roadmap 58: a captain who knows her lets a SECOND petty strike go as one more warning — 2 a real week,
+        //  never a reckless one (amount ≥ 1), never once a chase / call-in is on; features/power › pass)
+        const cap = amount < 0.999 && !L.bolo && ctx.power && ctx.power.pass ? ctx.power.pass(charge) : "";
+        if (cap) {
+            L.susT = ctx.time;
+            if (opts.src) opts.src.noticeUntil = ctx.time + 4;
+            H.banner(`<b>${cap}</b><small>${charge.toLowerCase()} · a warning — the captain knows you</small>`, 2600, { key: "law:warn", prio: 2 });
+            X.chirp();
+            emit("law:warning", { charge, heat: L.sus, captain: true });
+            return "warn";
+        }
         L.sus = 0;
         const unit = opts.unit || (opts.trap ? trapUnit(opts.trap) : null);
         if (unit || opts.witness) beginChase(charge, { msg: opts.msg, unit, heat: opts.heat });

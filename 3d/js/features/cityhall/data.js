@@ -180,6 +180,10 @@ export const RIBBON_HELP = {
     held: "*SNIP* — and the crowd goes mild!",
     photo: "Got it. The mayor, mid-snip, eyes closed. Perfect.",
     walk: "She keeps walking. The mayor cuts it himself. With some difficulty.",
+    // 🎩 roadmap 58 (features/power): the mayor's favour — SHE cuts this one
+    hersAsk: "Our friend is here! Ladies and gentlemen — the scissors go to HER. Careful, they're heavier than they look.",
+    hersOpts: ["✂️ Cut the ribbon", "Not yet"],
+    hersCut: "*SNIP* — made possible by a friend of the town. Three people clap. One of them is the mayor.",
 };
 /** Timing: one ribbon cutting at most every `gap` s on foot in town, ≤ perRun a run. */
 export const RIBBON_TUNE = { gap: [150, 260], firstAfter: 45, perRun: 2, near: [22, 40], life: 40 };

@@ -100,6 +100,8 @@ async function talk() {
     await say(D.name, `${IL.hello} ${c.finding}`, o);
     if (IN.cur !== c) return;
     const opts = IL.opts.slice();
+    // (🎩 roadmap 58 landing 3: with features/power on, the "donation" says its risk out loud — it can come out in the paper)
+    try { const rk = ctx.power && ctx.power.risk && c.who === "pinchas" ? ctx.power.risk("inspector") : ""; if (rk) opts[2] += ` · ${rk}`; } catch (e) { /* */ }
     const i = await choose(D.name, c.finding, opts, o);
     if (IN.cur !== c) return;
     if (i === 0) {
