@@ -22,11 +22,6 @@ module.exports = {
     const put = (street, along, d, h = 0) => g(`(() => { const D = ctx.town.debug, p = D.pt("${street}", ${along}, ${d}), o = D.PL.ORIGIN, F = ctx.foot.debug.F, x = o.x + p.x, z = o.z + p.z;
       F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = ${h}; F.h = F.camYaw = ${h}; if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = ${h}; if (ctx.foot.debug.F.vel) F.vel.set(0, 0, 0); return { x, z }; })()`);
     const label = () => g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
-    // TEMP (ci/jlmci): where is she, what's she doing, what would ✋ do
-    const diag = async tag => (await jumps(tag), console.log)("   DIAG " + tag + " " + JSON.stringify(await g(`(() => { const D = ctx.town.debug, o = D.PL.ORIGIN, F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables();
-      let H = null; try { H = { dlg: !!ctx.dialogOpen, eng: ctx.engaged ? ctx.engaged() : "?", paused: !!ctx.paused } } catch (e) { H = String(e); }
-      return { at: [+(F.pos.x - o.x).toFixed(1), +(F.pos.z - o.z).toFixed(1)], obj: [+(F.lulu.obj.position.x - o.x).toFixed(1), +(F.lulu.obj.position.z - o.z).toFixed(1)], st: ctx.state, ph: F.phase, sc: F.script ? Object.keys(F.script).join("+") : null,
-        hand: pr ? pr.label : null, H, un: ctx.unstuck && ctx.unstuck.debug.U.log.slice(-2), abroad: ctx.abroad && ctx.abroad.at, reg: ctx.region && ctx.region.id, town: ctx.town.id, t: +ctx.time.toFixed(2), dt: ctx.dt, inp: (() => { try { return Object.assign({}, ctx.input && { i: ctx.input.interact }); } catch (e) { return null; } })() }; })()`)));
 
     t.check("Jerusalem is town data with region il (and no highway exit)", await t.L(`import("./js/features/town/towns/index.js").then(m => !!m.TOWNS.jerusalem && m.TOWNS.jerusalem.region === "il" && !m.ROUTE.stops.some(s => s.town.id === "jerusalem"))`));
     t.check("ctx.il: the region reads the debug query until stage 1 sets ctx.region", await g(`ctx.il.regionNow() === "il"`));
@@ -37,11 +32,6 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "?abroad=il&town=jerusalem puts her on foot in Jerusalem", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
-    // TEMP (ci/jlmci): log every big jump of F.pos with who did it
-    await g(`(() => { const F = ctx.foot.debug.F, o = ctx.town.debug.PL.ORIGIN; window.__jumps = []; let last = F.pos.clone(); const note = (k) => { const d = Math.hypot(F.pos.x - last.x, F.pos.z - last.z); if (d > 3) window.__jumps.push({ k, d: +d.toFixed(1), to: [+(F.pos.x - o.x).toFixed(1), +(F.pos.z - o.z).toFixed(1)], st: ctx.state, t: +ctx.time.toFixed(2), by: String(new Error().stack).split("\\n").slice(2, 6).map(s => s.trim().replace(/^at /, "").replace(/https?:\\/\\/[^/]+\\//, "")).join(" < ") }); last.copy(F.pos); };
-      for (const m of ["set", "copy", "add", "addScaledVector", "lerp"]) { const f = F.pos[m]; F.pos[m] = function (...a) { const r = f.apply(this, a); note(m); return r; }; }
-      const tick = () => { note("frame"); requestAnimationFrame(tick); }; requestAnimationFrame(tick); return true; })()`);
-    const jumps = async tag => console.log("   JUMPS " + tag + " " + JSON.stringify(await g(`(window.__jumps || []).splice(0)`)));
     t.check("the code-built pieces are up (Ben Yehuda's street)", (await g(`ctx.jerusalem.built`)).includes("streets"), JSON.stringify(await g(`ctx.jerusalem.built`)));
     const look = await g(`(() => { const D = ctx.town.debug, T = D.S.T, def = ctx.town.def; return { cars: ctx.traffic.cars.length + (D.C ? D.C.cars ? D.C.cars.length : 0 : 0), stops: T.stops.length, parked: T.pcars.length, stores: T.stores.length, fronts: T.fronts.length, homes: T.homes.length, scale: T.signs.scale, stone: def.stone, paving: def.paving }; })()`);
     t.check("no cars, no parked cars, no stop signs (a walking town)", look.stops === 0 && look.parked === 0 && look.homes === 0, JSON.stringify(look));
@@ -111,9 +101,7 @@ module.exports = {
       }
       const want = (lab2 || lab || "").split("→ ")[1];
       await t.L(`import("./js/core/ctx.js").then(m => { window.__off = null; m.on("useit:trainOff", e => { window.__off = e; }); })`);
-      await diag("tram:before-e");
       await t.key("e");
-      await diag("tram:after-e");
       t.check("she rides the tram", await t.until(`!!__lulu3d.ctx.useit.debug.station.ST.riding`, "riding", 4000));
       t.check(`…and gets off at the next stop (${want})`, await t.until(`!!window.__off`, "off at the next stop", 40000) && (await t.L(`window.__off && window.__off.at`)) === want, JSON.stringify(await t.L(`window.__off`)));
       await t.frames(20);
@@ -133,9 +121,7 @@ module.exports = {
       await t.until(`/RUGELACH/.test((__lulu3d.ctx.foot.debug.interactables() || {}).label || "")`, "✋ at the rugelach stall", 8000);
       t.check(`✋ at a stall: "${await label()}"`, /BRACHA'S RUGELACH/.test(await label() || ""));
       await t.frames(30);
-      await diag("shuk:before-e");
       await t.key("e");
-      await diag("shuk:after-e");
       t.check("…the buy card opens with her rugelach", await t.until(`!!document.querySelector(".shops-card .dp-opt[data-opt='jrug']")`, "the shuk card", 4000));
       await t.shot("shuk");
       await t.L(`(() => { const b = [...document.querySelectorAll(".btn")].find(b => /Done/.test(b.textContent)); if (b) b.click(); return !!b; })()`); await t.frames(10);
@@ -153,7 +139,6 @@ module.exports = {
       await g(`(ctx.il.IL.force = { day: 5, hour: 19.5, month: 5 }, true)`); await t.frames(6);
       t.check("Friday 7:30 pm in Jerusalem (12:30 in New York) — Shabbos: shutters down, nothing to buy", await g(`(() => { const S = ${SK}.SH; return ctx.il.shabbosIL() && S.state === "shabbos" && S.meshes.shut[0].visible && !S.meshes.goods[0].visible && !Object.keys(S.K).length; })()`));
       await put("Machane Yehuda St", -30, L.front - 0.8, 0); await t.frames(4);
-      await diag("shuk:shabbos-put");
       const shl = await g(`(() => { const sp = ${SK}.SPOTS.shuk_rug; return { at: !!sp.pos(), label: sp.label() }; })()`);
       t.check(`…the stall's ✋ says so: "${shl.label}"`, shl.at && /SHABBAT SHALOM/.test(shl.label), JSON.stringify(shl));
       t.check("…and the card won't open", await g(`${SK}.openVendor("shuk_rug") === false`));
@@ -181,14 +166,12 @@ module.exports = {
       await putL(0, 300, 0); await t.frames(30);
       await t.shot("davidst");
       // the Kotel plaza: a quiet place — no ✋ anywhere in it, a calmer camera, the music down
-      await putL(11, 366, 0); await diag("kotel:put"); await t.frames(40);
-      await diag("kotel:after40");
+      await putL(11, 366, 0); await t.frames(40);
       t.check("in the Kotel plaza: it knows (quiet + calm camera)", await g(`${OD}.KS.inside && ctx.foot.debug.F.hush === true`), JSON.stringify(await g(`({ k: ${OD}.KS, hush: ctx.foot.debug.F.hush })`)));
       let any = [];
       for (const [x, z] of [[-18, 355], [-6, 366], [0, 375], [6, 370], [18, 360], [10, 376]]) { await putL(x, z, 0); await t.frames(3); const l = await label(); if (l) any.push(`${x},${z}:${l}`); }
       t.check("…no ✋ anywhere in the plaza (no job, pickup, seat or chat)", any.length === 0, JSON.stringify(any));
       await putL(11, 368, 0); await t.frames(150);
-      await diag("kotel:after150");
       t.check("…and she stays there (nothing 'rescues' her from the plaza)", await g(`(() => { const D = ctx.town.debug, o = D.PL.ORIGIN, F = ctx.foot.debug.F; return Math.abs(F.pos.z - o.z - 368) < 3 && Math.abs(F.pos.x - o.x - 11) < 3; })()`));
       await t.shot("kotel");
       await putL(0, 330, Math.PI); await t.frames(8);
