@@ -42,6 +42,26 @@ module.exports = {
       await t.frames(8);
     };
 
+    /** Play the trip out as a player would: tap through lines, hold the stick in a jet bridge (she walks it herself), until
+     *  ctx.region.abroad === wantAbroad. → { ok, ways: the tubes walked ("on" / "off"), rooms: the rooms passed through } */
+    const flyThrough = async wantAbroad => {
+      const ways = [], rooms = [];
+      let holding = false;
+      for (let k = 0; k < 400; k++) {
+        const s = await g(`(() => { const r = window.__interiors && __interiors.room; const id = ctx.state === "interior" && r && r.ready && !r.disposed ? r.def.id : ""; return { ab: !!(ctx.region && ctx.region.abroad), id, way: id === "tkaBridge" ? (r.data.on ? "on" : "off") : "" }; })()`);
+        if (s.ab === wantAbroad && s.id !== "tkaBridge" && s.id !== "powerJet" && rooms.length) { if (holding) await t.stick(0, 0); return { ok: true, ways, rooms }; }
+        if (s.id && rooms[rooms.length - 1] !== s.id) rooms.push(s.id);
+        if (s.way && ways[ways.length - 1] !== s.way) ways.push(s.way);
+        if (s.id === "tkaBridge") { if (!holding) { await t.stick(0, -1); holding = true; } }
+        else if (holding) { await t.stick(0, 0); holding = false; }
+        const d = await dlg();
+        if (d.open && d.text) { if (!lines.includes(d.text)) lines.push(d.text); await t.frames(12); await t.tap(0); }
+        await t.frames(10);
+      }
+      if (holding) await t.stick(0, 0);
+      return { ok: false, ways, rooms };
+    };
+
     // ── to JFK (as the casino test goes): a cruise, the airport built, her car in the lot, out on foot ──
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts")) return;
@@ -127,18 +147,24 @@ module.exports = {
       await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(16); await t.shot("cabin-sideways");
       await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
       await g(`(${J}.cabin.hold = false, true)`);
-      // the captain's "we're landing" line (tap through it, as a player would)
-      let landed = false;
-      for (let k = 0; k < 60 && !landed; k++) {
-        landed = await g(`!!(ctx.region && ctx.region.abroad)`);
-        if (landed) break;
-        const d = await dlg();
-        if (d.open && d.text) { if (!lines.includes(d.text)) lines.push(d.text); await t.frames(20); await t.tap(0); }
-        await t.frames(20);
-      }
-      t.check("the flight passes, the captain says so, and she lands in Israel (ctx.region il)", landed || await t.until(`__lulu3d.ctx.region && __lulu3d.ctx.region.abroad`, "landed", 20000), lines.slice(-2).join(" / ").slice(0, 200));
+      const r1 = await flyThrough(true);
+      await t.frames(20);
+      t.check("the flight passes, the captain says so, and she lands in Israel (ctx.region il)", r1.ok, lines.slice(-2).join(" / ").slice(0, 200));
+      t.check("…off the plane UP the jet bridge (abroad's one entry, way off), then arrivals", r1.ways.includes("off"), JSON.stringify(r1));
       t.check("…through ctx.abroad.landed, business, rested", await g(`!!(${J}.cabin.landed && ${J}.cabin.landed.dir === "out" && ${J}.cabin.landed.biz)`));
       t.check("abroad: no jet on JFK's apron", await t.until(`!__lulu3d.ctx.power.jet.stand.g`, "dropped abroad", 5000));
+    });
+
+    // ════ home from Israel: no stand of her own there → down Ben Gurion's jet bridge (the ONE boarding entry) ════
+    await step("home", async () => {
+      const rows = await g(`${J}.jetRows().map(r => r.id + ":" + r.ok)`);
+      t.check(`abroad, her own jet flies her home (${rows.join(", ")})`, rows.join() === "fly:true");
+      const r = await g(`${J}.fly("fly")`);
+      t.check("wheels up for home", r === "", r);
+      const r2 = await flyThrough(false);
+      t.check(`down the jet bridge (way on) → N-LULU's cabin → up the bridge at JFK (${r2.ways.join(" → ")})`, r2.ways[0] === "on" && r2.rooms.includes("powerJet") && r2.ways.includes("off"), JSON.stringify(r2));
+      t.check("…and she's home (ctx.region us)", r2.ok);
+      t.check("power logged the bridge for the trip home", await g(`${J}.JX.log.some(e => e.ev === "board" && e.dir === "back" && e.via === "bridge")`));
     });
   },
 };

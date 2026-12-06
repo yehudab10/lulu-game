@@ -4358,5 +4358,5 @@ or shul" — "server wide … just use the current names filter for that". Behin
   `jetcabin.js` — room `powerJet` (`defineInterior`, `abroad/kit.js` boxes baked to one mesh, one merged window mesh with
   a scrolling sky, Captain Bracha a `rt.person`), Lulu seated (`luluPose.sit`, sunk into the chair), ✋ one menu, its own
   lens from the aisle; after `JET_CABIN.flight` the captain's line → `land()` → `ctx.abroad.landed` behind the card.
-  ci/jfk2's `abroad/bridge.js` (the TKA tube) is NOT used: a private jet boards by stairs. Friends don't see her stand
+  ci/jfk2's one entry: home from Israel `board` goes `ctx.abroad.bridge({ way: "on", f: jetFlight(dir), next })`, and every landing `ctx.abroad.bridge({ way: "off", next: ctx.abroad.landed })` (as the TKA cabin); out from JFK the stairs stand in for the tube. Friends don't see her stand
   (per player). features/airport + abroad are not touched.

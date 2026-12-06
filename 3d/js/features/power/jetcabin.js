@@ -123,7 +123,13 @@ export function land(rt, slept = false) {
     d.phase = "landing"; d.slept = slept;
     JCB.landed = { dir: d.dir, slept: true, biz: true, at: Date.now() };
     JCB.log.push(JCB.landed); if (JCB.log.length > 20) JCB.log.shift();
-    rt.opts.exit = () => transit(() => { if (ctx.abroad && ctx.abroad.landed) ctx.abroad.landed(JCB.landed); }, d.dir === "out" ? "🛬 Ben Gurion" : "🛬 JFK", "N-LULU", 0.9);
+    // (as the TKA cabin since ci/jfk2: out of the door and UP the jet bridge — abroad's one entry — then the terminal)
+    const info = JCB.landed, here = d.dir === "out" ? "🛬 Ben Gurion" : "🛬 JFK", f = rt.opts.f;
+    const landed = () => { if (ctx.abroad && ctx.abroad.landed) ctx.abroad.landed(info); };
+    const off = () => (f && ctx.abroad && typeof ctx.abroad.bridge === "function"
+        ? ctx.abroad.bridge({ way: "off", f, line: here, sub: d.dir === "out" ? "Arrivals · passport control" : "Arrivals", next: landed })
+        : landed());
+    rt.opts.exit = () => transit(off, here, f ? f.no : "N-LULU", 0.9);
     rt.leave();
 }
 function tick(rt, dt) {

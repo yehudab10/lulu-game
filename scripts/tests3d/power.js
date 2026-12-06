@@ -321,7 +321,17 @@ module.exports = {
       t.check("…aboard N-LULU's cabin (landing 4: powerjet.js walks it from the apron)", await t.until(`__lulu3d.state === "interior" && window.__interiors && __interiors.room && __interiors.room.def.id === "powerJet"`, "the cabin", 20000));
       // (the flight, the captain's line — tapped through as a player would)
       let landed = false;
-      for (let k = 0; k < 60 && !landed; k++) { landed = await g(`!!(ctx.region && ctx.region.abroad)`); if (landed) break; if ((await dlg()).open) { await t.frames(20); await t.tap(0); } await t.frames(20); }
+      // (…and up the jet bridge at Ben Gurion — abroad's one entry, way off — the stick held: she walks it herself)
+      let tube = false;
+      for (let k = 0; k < 200 && !landed; k++) {
+        landed = await g(`!!(ctx.region && ctx.region.abroad) && !(ctx.state === "interior" && window.__interiors && __interiors.room && ["tkaBridge", "powerJet"].includes(__interiors.room.def.id))`);
+        if (landed) break;
+        const inTube = await g(`ctx.state === "interior" && !!window.__interiors && !!__interiors.room && __interiors.room.def.id === "tkaBridge"`);
+        if (inTube !== tube) { tube = inTube; await t.stick(0, tube ? -1 : 0); }
+        if ((await dlg()).open) { await t.frames(12); await t.tap(0); }
+        await t.frames(10);
+      }
+      if (tube) await t.stick(0, 0);
       t.check("…she lands in Israel (ctx.region il, Ben Gurion)", landed || await t.until(`__lulu3d.ctx.region && __lulu3d.ctx.region.abroad`, "landed", 20000));
       t.check("abroad: the jet home, the plaques' 📱 row hidden", (await g(`ctx.power.jet.jetRows().map(r => r.id)`)).join() === "charter");
     });

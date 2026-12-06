@@ -106,12 +106,28 @@ export function fly(how = "fly", o = {}) {
     else board(dir);
     return "";
 }
-/** ⚑ THE ONE PLACE TO SWAP for ci/jfk2's boarding entry. Today: leave the room she's in / end the walk (her car stays
- *  where TKA's boarding leaves it — abroad/jfk.js › leaveCar), then behind the abroad feature's travel card into N-LULU's
- *  cabin (jetcabin.js), which lands her through `ctx.abroad.landed` — the same call the TKA cabin makes. */
+/** The jet's leg in the shape abroad's flights have (the jet bridge reads no / gate / from / to / k). Not a TKA ticket:
+ *  `SHARED.tkaBridge` keys on her TKA ticket, so her tube is never shared with a TKA flight's passengers' room. */
+export function jetFlight(dir) {
+    const out = dir === "out";
+    return { k: "jet", dir, no: jet().owned ? JET.tail : JET.charterTail, gate: out ? "The private stand" : "Gate C4",
+        from: out ? "New York (JFK)" : "Tel Aviv (TLV)", to: out ? "Tel Aviv (TLV)" : "New York (JFK)", dep: 0 };
+}
+/** ⚑ ONE PLACE for how she gets aboard. Leave the room she's in / end the walk (her car stays where TKA's boarding leaves it
+ *  — abroad/jfk.js › leaveCar), then behind the travel card:
+ *   · OUT from JFK: she has just walked up N-LULU's red-carpet stairs on the apron (jetstand.js) → straight into the cabin;
+ *   · HOME from Israel (no stand of her own at Ben Gurion): ci/jfk2's ONE boarding entry, `ctx.abroad.bridge({ way: "on" })`
+ *     — down the jet bridge, `next()` at the plane's door → the cabin.
+ *  The cabin lands her the way the TKA cabin does: up the jet bridge (`way: "off"`), then `ctx.abroad.landed`. */
 export function board(dir) {
     try { if (ctx.phone && ctx.phone.closePhone && ctx.phone.isOpen) ctx.phone.closePhone(); } catch (e) { /* */ }
-    const go = () => transit(() => enterRoom("powerJet", { exit: () => { }, dir, owned: !!jet().owned }), JL.card(dir), JL.cardSub, ctx.TEST ? 0.4 : 1.6);
+    const f = jetFlight(dir);
+    const cabin = () => enterRoom("powerJet", { exit: () => { }, dir, owned: !!jet().owned, f });
+    const A = ctx.abroad, viaBridge = dir !== "out" && A && typeof A.bridge === "function";
+    const go = viaBridge
+        ? () => transit(() => A.bridge({ way: "on", f, next: cabin, line: JL.card(dir), sub: JL.cardSub }), `${f.gate} · ${f.no}`, "Down the jet bridge…", ctx.TEST ? 0.4 : 0.6)
+        : () => transit(cabin, JL.card(dir), JL.cardSub, ctx.TEST ? 0.4 : 1.6);
+    jlog("board", { dir, via: viaBridge ? "bridge" : "stairs" });
     if (dir === "out") { try { AJ.leaveCar(); } catch (e) { console.warn("[power] car", e); } }
     const r = current();
     if (r && ctx.state === "interior" && !r.disposed) { r.opts.exit = go; r.opts.from = "abroad"; r.leave(); return; }

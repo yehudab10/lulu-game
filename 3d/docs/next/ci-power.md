@@ -114,10 +114,15 @@ production (`GET /plaques/config` answers). No client change needed: the game pr
   Captain Bracha at the door. ✋ in her seat = one menu (the snack · look out · sleep till we land · just sit); the flight
   (~40 s, shorter than TKA's) → the captain's line → `ctx.abroad.landed` from behind the card, as the TKA cabin does. Its
   own lens from the aisle (upright + sideways). Room draws: the baked shell + windows + sign + snack (≤ 12) + 2 people.
-- **ci/jfk2's boarding entry** (`abroad/bridge.js`: `ctx.abroad.boardVia` / `bridge.walk`) is TKA's jet BRIDGE — its own
-  plane, gate and flight number, a room shared by the flight. A private jet boards by stairs on the apron, so the walk-on
-  is power's own (`jetstand.js › walkToStairs`); `jet.js › board(dir)` keeps the bridge's shape (`next` behind the travel
-  card) and stays the one place to swap if the bridge grows a stairs mode. features/airport + abroad untouched.
+- **ci/jfk2's boarding entry** (`ctx.abroad.bridge` / `boardVia`, `abroad/bridge.js`) — wired in `jet.js › board(dir)` +
+  `jetcabin.js › land` (the coordinator's word, after jfk2 landed): OUT from JFK she walks up N-LULU's red-carpet STAIRS
+  from the apron stand (the brief's stand; the tube would show TKA's nose + passengers) → the cabin; HOME from Israel (no
+  stand of hers at Ben Gurion) → `ctx.abroad.bridge({ way: "on", f: jetFlight("back"), next: cabin })` → down the tube →
+  the cabin; EVERY landing → `ctx.abroad.bridge({ way: "off", next: ctx.abroad.landed })`, exactly as the TKA cabin does
+  since jfk2. `jetFlight(dir)` gives the bridge a flight-shaped leg (no N-LULU / N-SHMR, gate, from, to, k "jet"); it isn't
+  her TKA ticket, so `SHARED.tkaBridge` never puts her in a TKA flight's tube. What shows in the tube is abroad's (TKA's
+  nose in the far window, a few passengers with bags): a `plane` / private option there would be jfk2's hook to add —
+  not done here (features/abroad untouched).
 - Friends: NOT done — each player's stand is her own (it isn't in `together/rooms.js`, and a friend's jet would need the
   owned flag in the room's presence: a relay-side field). Her friends see her N-LULU only if they own one themselves.
 - Tests: `scripts/tests3d/powerjet.js` (the stand charter → owned, dropped away, the gate's documents check, the walk-on,
