@@ -297,7 +297,7 @@ export const LAWYER_TIERS = [
             "By the time I'm done, THEY'LL be apologizing to YOU."] },
 ];
 export const ABBA_TIER = { name: "Abba", feeMul: 0, free: true, mitig: 0.80, blunder: 0, accent: "#FFB74D",
-    portrait: "abba", tag: "FREE — he's your DAD ❤️",
+    portrait: "abba", tag: "FREE — he's your DAD",
     says: ["That's my DAUGHTER, your honor. Show a little RACHMONES. ❤️", "I changed her diapers. THIS is who you're prosecuting?",
         "Your honor, between us fathers... let it slide, nu?", "She's a GOOD girl. A FAST girl, but a good one. ❤️"] };
 export const ABBA_RETAIN_LINES = ["👨‍⚖️ ABBA took the case — for FREE! ❤️", "👨‍⚖️ \"For you, bubbeleh? No charge.\"",
