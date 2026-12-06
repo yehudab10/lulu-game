@@ -29,7 +29,7 @@ const st = { mode: save3d.cam || 0, yaw: 0, lookYaw: 0, lookPitch: 0, pos: new T
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
-const bl = { on: false, fresh: false, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3() };
+const bl = { on: false, fresh: false, arc: 0, ab: null, sg: 0, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3(), fo0: new THREE.Vector3() };
 const ease = k => k * k * (3 - 2 * k);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -274,13 +274,23 @@ function applyBlend(dt) {
     if (bl.fresh) {
         bl.fresh = false;
         if (camera.position.distanceTo(bl.pos) > BLEND_MAX) { bl.on = false; return; }      // a teleport: cut
+        // (round her the short way if that's clear of walls — checked once, against where the rig stands now —, else the
+        //  long way, else the straight chord)
+        const fo = bl.focus ? (typeof bl.focus === "function" ? bl.focus() : bl.focus) : null;
+        bl.arc = 0;
+        if (fo) { bl.fo0.copy(fo); rigBearing(camera, fo); for (const w of [1, -1]) { bl.sg = 0; if (arcClear(fo, camera.position, w)) { bl.arc = w; break; } } }
+        if (!bl.arc) bl.sg = 0;
+        // (a long swing takes longer — at most ~0.6 m a 30 fps frame at its fastest, never over 3 s (half round her) — not a whip pan)
+        if (fo) bl.dur = Math.max(bl.dur, Math.min(ARC_MAX_S, (bl.arc ? arcLength(fo, camera.position, bl.arc) : camera.position.distanceTo(bl.pos)) / ARC_MPS));
     }
     bl.t += dt;
     const k = bl.t / bl.dur;
     if (k >= 1) { bl.on = false; return; }
     const e = ease(k);
     _rig.copy(camera.position);
-    camera.position.lerpVectors(bl.pos, camera.position, e);
+    const fo = bl.arc && bl.focus ? (typeof bl.focus === "function" ? bl.focus() : bl.focus) : null;
+    if (fo) { rigBearing(camera, fo); arcAt(fo, _rig, e, bl.arc, camera.position).lerp(_rig, Math.pow(e, 8)); }
+    else camera.position.lerpVectors(bl.pos, camera.position, e);
     // (a glide that would pass through a wall — the title's street shot to her on her lot, through the neighbours' house:
     //  one flat colour for 8 frames — ends there: a cut to the rig's own pose, which is clear of the walls; ci/sweep-camera)
     if (SEEF.f === ctx.frames && SEEF.clip) {
@@ -301,7 +311,8 @@ function applyBlend(dt) {
             _w.set(0, 0, -1).applyQuaternion(camera.quaternion);
             _t.copy(_rig).addScaledVector(_w, Math.max(1, _rig.distanceTo(f)));
             _w.set(0, 0, -1).applyQuaternion(bl.quat);
-            bl.look0.copy(bl.pos).addScaledVector(_w, Math.max(1, bl.pos.distanceTo(f)));
+            bl.look0.copy(bl.pos).addScaledVector(_w, Math.max(1, bl.pos.distanceTo(bl.arc ? bl.fo0 : f)));
+            if (bl.arc) bl.look0.add(f).sub(bl.fo0);      // (round her: the old picture's look rides along with her too)
             _t.lerpVectors(bl.look0, _t, e);
             camera.lookAt(_t);
         }
@@ -312,18 +323,72 @@ function applyBlend(dt) {
     camera.fov = bl.fov + (camera.fov - bl.fov) * e;
     camera.updateProjectionMatrix();
 }
-const _q = new THREE.Quaternion(), _rig = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _rig = new THREE.Vector3(), _arc = new THREE.Vector3();
+// (round her, not through her: with a focus the glide swings round it — the distance, the bearing and the height each ease
+//  on their own — where the straight chord from the door shot to the chase cam dipped to ~3 m off the car and back out, two
+//  moves in one; ci/fixes7)
+function arcAt(fo, to, e, way, out) {
+    // (the old picture's place is held relative to her as she drives off: a swing ROUND her, not toward a spot she left)
+    const ax = bl.pos.x - bl.fo0.x, az = bl.pos.z - bl.fo0.z, ra = Math.hypot(ax, az), rb = Math.hypot(to.x - fo.x, to.z - fo.z), aa = Math.atan2(ax, az);
+    const sw = swing(bl.ab - aa, way), r = ra + (rb - ra) * e, an = aa + sw * e;
+    return out.set(fo.x + Math.sin(an) * r, bl.pos.y + (to.y - bl.pos.y) * e, fo.z + Math.cos(an) * r);
+}
+/** The swing (rad) to the rig's bearing: the short way (way 1) or the long way (−1), round the same side all glide long
+ *  (the side is fixed when the glide starts — a target near the far side of her would otherwise flip it mid-swing). */
+function swing(d, way) {
+    let sw = wrapAngle(d);
+    if (!bl.sg) bl.sg = (way > 0 ? 1 : -1) * (Math.sign(sw) || 1);
+    if (bl.sg > 0 && sw < 0) sw += Math.PI * 2;
+    else if (bl.sg < 0 && sw > 0) sw -= Math.PI * 2;
+    return sw;
+}
+/** The side of her the rig's lens is on, from where it LOOKS (steady even when a wall has pulled the lens in over her,
+ *  where its own bearing from her swings about). */
+function rigBearing(camera, fo) {
+    _w.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const h = Math.hypot(_w.x, _w.z);
+    if (h > 0.2) bl.ab = Math.atan2(-_w.x, -_w.z);
+    else if (bl.ab == null) bl.ab = Math.atan2(camera.position.x - fo.x, camera.position.z - fo.z);
+}
+const ARC_MPS = 9, ARC_MAX_S = 3;
+/** About how far (m) the lens travels swinging round `fo` to `to` the `way` way. */
+function arcLength(fo, to, way) {
+    const ax = bl.pos.x - bl.fo0.x, az = bl.pos.z - bl.fo0.z, ra = Math.hypot(ax, az), rb = Math.hypot(to.x - fo.x, to.z - fo.z);
+    const sw = swing(bl.ab - Math.atan2(ax, az), way);
+    return Math.hypot(Math.abs(sw) * (ra + rb) / 2, Math.abs(rb - ra), Math.abs(to.y - bl.pos.y));
+}
+/** Is the swing round `fo` to `to` clear of the walls the rig knows this frame (no clip known: yes)? */
+function arcClear(fo, to, way) {
+    if (SEEF.f !== ctx.frames || !SEEF.clip) return true;
+    for (const e of [0.2, 0.4, 0.6, 0.8]) {
+        _v.subVectors(arcAt(fo, to, e, way, _arc), SEEF.piv);
+        const D = _v.length();
+        if (D < 0.6) continue;
+        let r = null;
+        try { r = SEEF.clip(SEEF.piv, _v.x / D, _v.y / D, _v.z / D, D); } catch (err) { r = null; }
+        const lim = r == null ? D : typeof r === "number" ? r : r.d;
+        if (lim < D - 0.3) return false;
+    }
+    return true;
+}
 /** The last frame the camera CUT on its own (a glide stopped at a wall) — tests: a declared cut, not a glitch. */
 const CUT = { f: -9 };
 
 // ── the chase cam's walls (cam.carClip — set by foot while she's in a TOWN; null on the highway: no cost there) ──
 // Like the free camera on foot: a house / a block / the circle's statue / a tree's leaves between the car and the camera
 // brings it in at once to this side (rising a little when it's very close), then it eases back out.
-const CAR = { clipD: 99, rise: 0 }, _cp = new THREE.Vector3();
+const CAR = { clipD: 99, rise: 0, lift: 0, tvT: 0, tvIn: false, hold: 0 }, _cp = new THREE.Vector3();
+// (ci/fixes7 — the owner: "on Ocean Parkway's service road the camera cuts back and forth". The lens is pulled in by what
+//  ENCLOSES it — a wall, a block, the garage, a big trunk, a vehicle the lens would sit in — never by what merely passes:
+//  a tree's leaves (the see-through cuts them: foot/jump.js camClip's `leaves`), a car crossing the line for a moment
+//  (it has to stay there TV_DWELL s first, unless the lens is inside it). Once in, the lens waits OUT_HOLD s of clear
+//  line before it eases back out while she's moving, and its climb over a wall (camfix2) eases instead of jumping.)
+const TV_DWELL = 0.3, OUT_HOLD = 0.7;
 /** The first traffic vehicle on the line from the pivot to the lens (an upright box per car, padded) → its distance
  *  along the line (≥ 1 m: one touching her bumper still leaves the lens on her side) | null. A handful of cars near her. */
 function trafficClip(p, dx, dy, dz, D) {
     const T = ctx.traffic;
+    CAR.tvIn = false;
     if (!T || !T.cars || !T.cars.length) return null;
     let best = null;
     for (const c of T.cars) {
@@ -345,6 +410,7 @@ function trafficClip(p, dx, dy, dz, D) {
         if (t0 > t1) continue;
         const top = (sp.mass || 1) >= 2.5 || sp.len > 6.5 ? 3.8 : 2.1;     // (a truck / a bus / an ambulance · a car)
         if (p.y + dy * t0 > top) continue;      // (the line passes over its roof)
+        if (t1 >= D - 1e-3 && p.y + dy * D < top) CAR.tvIn = true;      // (the lens itself is inside it)
         if (best == null || t0 < best) best = t0;
     }
     return best == null ? null : Math.max(1, best - 0.3);
@@ -356,14 +422,22 @@ function carClip(snapped, dt) {
     let r = fn && D > 0.5 ? fn(_cp, vx / D, vy / D, vz / D, D) : null;
     // (the traffic too, everywhere: a truck / a bus / a tailgater right behind her — after a spin, or passing through
     //  the lens — was the whole picture in one flat colour; redsweep5, sweeproad3)
-    const tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
+    // (a tree's crown alone: the leaves are cut, the lens stays where it is — ci/fixes7)
+    if (r != null && typeof r === "object" && r.leaves != null) r = r.leaves >= D - 1e-3 ? null : { d: r.leaves, noLift: r.noLift };
+    let tv = D > 0.5 ? trafficClip(_cp, vx / D, vy / D, vz / D, D) : null;
+    CAR.tvT = tv != null ? CAR.tvT + dt : 0;
+    if (tv != null && !snapped && !CAR.tvIn && CAR.tvT < TV_DWELL) tv = null;      // (passing through the line: not yet)
     if (tv != null && (r == null || tv < (typeof r === "number" ? r : r.d))) r = { d: tv, noLift: true };
-    if (r == null) { CAR.clipD = 99; CAR.rise = 0; return; }
-    const lim = typeof r === "number" ? r : r.d;
-    if (snapped || lim < CAR.clipD) CAR.clipD = lim;
-    else CAR.clipD = Math.min(lim, CAR.clipD + (D - CAR.clipD) * Math.min(1, dt * 4) + dt * 2);
+    const moving = car.speed > 3;
+    let lim = r == null ? 99 : typeof r === "number" ? r : r.d;
+    if (snapped || lim < CAR.clipD) { CAR.clipD = lim; CAR.hold = OUT_HOLD; }
+    else if (lim > CAR.clipD + 1e-3) {
+        // (clear again: hold a moment while she's moving — the next tree / car / post a second on mustn't pump it)
+        CAR.hold = moving ? CAR.hold - dt : 0;
+        if (CAR.hold <= 0) CAR.clipD = Math.min(lim, CAR.clipD + Math.min((Math.min(D, lim) - CAR.clipD) * Math.min(1, dt * 3) + dt * 1.5, dt * 6));     // (≤ 6 m/s: never a step out)
+    }
+    if (CAR.clipD >= D) { CAR.clipD = r == null ? 99 : CAR.clipD; CAR.rise = 0; CAR.lift = 0; return; }
     const d = Math.min(D, CAR.clipD);
-    if (d >= D) { CAR.rise = 0; return; }
     const k = d / D;
     // (ci/camfix2: a WALL held in close — the hedge / garage / house behind the car at the home start — used to leave the
     //  lens at her head height 3 m back, the Chanukah menorah on the trunk filling half an upright screen. Now the lens
@@ -372,12 +446,17 @@ function carClip(snapped, dt) {
     //  over a truck — those keep the small lift.)
     // (only among a town's houses + hedges: a rest area's buildings / the terminal have roofs that overhang their walls — a
     //  lens climbing beside one ended up in the eaves; there the small lift stays — sweepcamera's rest-area check)
-    const noLift = typeof r === "object" && r.noLift;
+    const noLift = r != null && typeof r === "object" && r.noLift;
     const town = !!(ctx.town && ctx.town.active) && !(ctx.exits && ctx.exits.inside);
     const port = (camera.aspect || 1) < 0.9;
     const lost = D - d;
-    const lift = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0);
-    CAR.rise = noLift || !town ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
+    const lift0 = noLift ? 0 : Math.max(d < 2.5 ? (2.5 - d) * 0.8 : 0, town ? Math.min(5.5, lost * (port ? 0.7 : 1.0)) : 0);
+    const rise0 = noLift || !town ? 0 : Math.min(1, lost / Math.max(2, D * 0.6));
+    // (the climb eases: a wall coming in at once mustn't throw the lens 2 m up in one frame — ci/fixes7)
+    const e = snapped ? 1 : Math.min(1, dt * 5);
+    CAR.lift += (lift0 - CAR.lift) * e; CAR.rise += (rise0 - CAR.rise) * e;
+    if (d < 2.5 && !noLift) CAR.lift = Math.max(CAR.lift, (2.5 - d) * 0.8);      // (right at the car: up over it at once)
+    const lift = CAR.lift;
     camera.position.set(_cp.x + vx * k, _cp.y + vy * k + lift, _cp.z + vz * k);
     st.pos.copy(camera.position);     // (so a shot that starts from here — climbing out, a scene — starts outside the wall too)
 }

@@ -41,6 +41,7 @@ export async function haggle(id) {
     for (let round = 0; round < 12; round++) {
         const opts = [], acts = [];
         opts.push(`✅ Deal — ${fmt(H.offer)} 💰`); acts.push("deal");
+        if (ctx.bank && ctx.bank.loansOn && ctx.bank.loansOn() && ctx.bank.open) { const q0 = ctx.bank.quotes({ lender: "sal", kind: "car", price: H.offer })[0]; if (q0 && q0.ok) { opts.push(`🏦 Finance it — ${fmt(q0.down)} 💰 down`); acts.push("finance"); } }
         if (!H.lost) {
             for (const k of HAGGLE.steps) { const c = Math.round(sticker * k); if (c < H.offer) { opts.push(`🤏 How about ${fmt(c)}?`); acts.push(k); } }
             if (floor < H.offer) { opts.push(`💪 ${fmt(floor)}. Final offer.`); acts.push("final"); }
@@ -49,10 +50,22 @@ export async function haggle(id) {
         const i = await ask(`On the table: ${fmt(H.offer)} 💰${H.lost ? " (he's done haggling)" : ` · his patience: ${"🙂".repeat(Math.max(0, H.patience))}`}`, opts);
         const a = acts[i] == null ? "walk" : acts[i];
         H.log.push(a);
-        if (a === "deal") {
-            if (!canPay(H.offer, "car")) { await sal(SAL.poor); emit("dealers:haggle", { id, phase: "poor", price: H.offer }); return { ok: false, why: "poor" }; }
-            const r = buyCar(id, { price: H.offer, equip: !carsLive(), select: !carsLive() });       // (features/cars on: delivered to the forecourt — deliver.js)
+        if (a === "deal" || a === "finance") {
+            // (features/bank: 🏦 Mazelati Financial — the financing screen; a loan pays the rest of the deal)
+            let q = null;
+            if (a === "finance") {
+                q = await ctx.bank.loanScreen({ lender: "sal", kind: "car", what: id, label: sk.name, price: H.offer, who: { name: SAL.name } });
+                if (!q) continue;
+                if (!q.ok && q.why) {
+                    // (golden rule 13: a real block in one plain line, the way out in the same choose)
+                    if (q.why === "frozen" && ctx.bank.due > 0) { const j = await ask(ctx.bank.blockLine(q.why, q), [`💸 Pay what's due · ${fmt(ctx.bank.due)}`, "‹ Not now"]); if (j === 0) await sal(ctx.bank.payDue() ? "Caught up! Look at you. Now, where were we." : SAL.poor); }
+                    else await sal(ctx.bank.blockLine(q.why, q));
+                    continue;
+                }
+            } else if (!canPay(H.offer, "car")) { await sal(SAL.poor); emit("dealers:haggle", { id, phase: "poor", price: H.offer }); return { ok: false, why: "poor" }; }
+            const r = buyCar(id, { price: H.offer, equip: !carsLive(), select: !carsLive(), financed: q ? q.loan : 0 });       // (features/cars on: delivered to the forecourt — deliver.js)
             if (!r.ok) { await sal(SAL.poor); return { ok: false, why: r.why }; }
+            if (q) { ctx.bank.sign(q, { kind: "car", what: id, label: sk.name }); await sal(`Signed, sealed, financed. ${fmt(q.per)} 💰 on each statement, ${q.terms} of them. Welcome to the family.`); }
             DS.deals++; DS.saved = (DS.saved || 0) + (sticker - r.price); saveSoon();
             emit("dealers:haggle", { id, phase: "deal", price: r.price, sticker });
             await sal(pick(SAL.deal));

@@ -193,6 +193,26 @@ function buyHere(k) {
     setTimeout(() => { if (cardOpen()) { closeCard(true); endScript(); } driveOff(k, "bought"); }, 650);
     return r;
 }
+/** Feivel's offer on car k (the 2nd term) — or null (the bank's off, no account, blocked, too small). */
+function finQ(k) {
+    const B = ctx.bank;
+    if (!B || !B.loansOn || !B.loansOn() || !B.open || B.blocked("car") || !SKIN_SHOP[k]) return null;
+    const qs = B.quotes({ lender: "refael", kind: "car", price: SKIN_SHOP[k].price });
+    const q = qs[Math.min(1, qs.length - 1)];
+    return q && q.ok ? q : null;
+}
+async function financeIt(k) {
+    const sk = SKINS[k], B = ctx.bank;
+    const q = await B.loanScreen({ lender: "refael", kind: "car", what: k, label: sk.name, price: SKIN_SHOP[k].price, who: { name: "Feivel, Refael's guy" } });
+    if (!q) return;
+    if (!q.ok) { refaelSay(B.blockLine(q.why, q), 4); return; }
+    const r = buyCar(k, { equip: false, financed: q.loan });
+    if (!r.ok) { refaelSay(pick(REFAEL.poor)); return; }
+    B.sign(q, { kind: "car", what: k, label: sk.name });
+    H.toast(`🎉 ${sk.name} is yours! Feivel's paperwork is… creative. Refael tosses you the keys 🔑`, "gold", { prio: 3, key: "shopsBuy" });
+    emit("shops:car", { id: k, how: "financed" });
+    setTimeout(() => driveOff(k, "bought"), 650);
+}
 export function openLot(k) {
     if (!canShop() || D.busy || !ctx.foot.script) return false;
     syncInv();
@@ -220,6 +240,8 @@ export function openLot(k) {
         onFocus: id => { lift(id); D.cam.k = id; },
         buttons: [
             { id: "test", label: id => `🔑 Test drive the ${SKINS[id].name}`, visible: id => !owns("car", id) && canTest(), action: id => { closeCard(true); endScript(); startTest(id); } },
+            // (features/bank: Refael "knows a guy" — Feivel finances it, at a worse rate; the bank's caps all the same)
+            { id: "finance", label: id => { const q = finQ(id); return q ? `🏦 Feivel can finance it — ${q.down.toLocaleString("en-US")} 💰 down` : ""; }, visible: id => !owns("car", id) && !party() && !!finQ(id), action: id => { closeCard(true); endScript(); financeIt(id); } },
             { id: "drive", label: id => `🔑 Drive it off the lot`, visible: id => owns("car", id) && inv.selectedSkin !== id && !party() && !away(id), action: id => { closeCard(true); endScript(); driveOff(id, "owned"); } },
         ],
         onClose: () => { drop(); },

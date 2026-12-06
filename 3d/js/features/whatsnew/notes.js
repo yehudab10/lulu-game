@@ -15,6 +15,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-06 ──
+    { id: "room-on-the-sea", date: "2026-12-06", kind: "small", emoji: "🌅", title: "A room on the sea in Tel Aviv", where: "ilhotel:telaviv:tlvSeaHotel",
+        text: "The Sababa Sands has a balcony on the beach. Watch the sun set into the sea, then sleep there. Low on coins? The beach hostel is next door." },
     { id: "tel-aviv", date: "2026-12-06", kind: "big", emoji: "🏖️", title: "Tel Aviv by the sea", where: "tlv:beach",
         text: "Take the sherut from Jerusalem. Swim in the sea, play matkot, ride a scooter down Rothschild, and dance on the sand on Thursday night." },
     { id: "stay-in-jerusalem", date: "2026-12-06", kind: "small", emoji: "🛎️", title: "A bed in Jerusalem", where: "ilhotel:jerusalem:kingdovid",

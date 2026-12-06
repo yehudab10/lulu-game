@@ -158,6 +158,8 @@ module.exports = {
       await t.until(`__lulu3d.state !== "footRun"`, "she's in", 4000);
       for (let i = 0; i < 3; i++) { await pic(`${label}-seat${i}`); await t.frames(5); }
       await t.frames(20);
+      // (the glide from the door shot round her to the chase cam is one move of up to ~3 s since ci/fixes7: its end)
+      await t.until(`!__lulu3d.ctx.cam.blending`, `${label}: the glide to the chase cam ends`, 6000);
       await pic(`${label}-driving`);
       // (B) seated at speed 0: a proper chase view — the whole car inside the frame, the lens well back from her head
       const cv = await g(CHASE);

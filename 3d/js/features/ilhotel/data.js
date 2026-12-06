@@ -16,7 +16,7 @@ export const LATE = { hour: 15 };
 /** The breakfast buffet (guests, once a stay): 🍽️ Fed. Its open hours by Israel's clock (outside them: the leftovers). */
 export const BREAKFAST = { from: 6.5, to: 10.5, salads: 40 };
 /** Nights (Israel's clock) — the window's floodlights, the lobby's lamps. */
-export const NIGHT = { from: 18.6, to: 5.6 };
+export const NIGHT = { from: 18.6, to: 5.6, dusk: 17.4 };
 
 /** The look of a hotel by its `style` (and every default a place without its own entry takes). */
 export const STYLE = {
@@ -93,6 +93,68 @@ export const PLACES = {
             shabbos: "Shabbat shalom! Family doesn't pay, Shabbos or not. Sit. There's chulent. There's always chulent.",
         },
         rested: { couch: RESTED.couch },
+    },
+    // ── 🏖️ Tel Aviv (its town data: telaviv.js › hotel + beds). Not Shabbos-keeping places (no `shabbos` in their data):
+    //    the city stays open, so the desk takes a booking on Shabbos there.
+    tlvSeaHotel: {
+        name: "The Sababa Sands", he: "מלון סבבה על החול", sub: "TEL AVIV · ON THE BEACH · ROUGHLY", emoji: "🏖️",
+        roomName: "A sea-view room", suiteName: "The Very Corner Suite",
+        roomSmall: "a balcony on the sea · sleep → 😴 Rested, jet lag gone · breakfast → 🍽️ Fed · the concierge",
+        suiteSmall: "the corner over the beach · the longest Rested · everything a guest gets",
+        clocks: "TEL AVIV   ·   NEW YORK   ·   LONDON",
+        desk: { name: "Shiri (front desk)", colors: { Shirt: "#0277BD", Pants: "#ECEFF1", Hair: "#4E342E" } },
+        concierge: { name: "Gadi (the concierge)", colors: { Shirt: "#FFFFFF", Pants: "#455A64", Hair: "#212121" } },
+        doorman: { name: "Moti (the doorman)", colors: { Shirt: "#00897B", Pants: "#ECEFF1", Hair: "#795548" } },
+        pianist: { name: "The lounge DJ", colors: { Shirt: "#212121", Pants: "#212121", Hair: "#FFB300" } },
+        lines: {
+            arrive: ["White, glass, a breeze, sand on the floor. This lobby is on vacation.", "Everyone here is wearing flip-flops. Even the manager.", "It smells like sunscreen and coffee. I live here now."],
+            desk: [
+                "Welcome to the Sababa Sands! Every room has a balcony. Every balcony has the sea. Every sea has… one guy doing push-ups.",
+                "Towels for the beach are by the lift. Please return them. Last year we lost four hundred. To the sea, we think.",
+                "Checkout is at noon. Nobody in Tel Aviv is awake before noon, so: relax.",
+            ],
+            offer: "A room tonight? A balcony on the sea — the sun goes into the water right in front of you. Every evening. People clap.",
+            back: room => `Room ${room}, welcome back! The lift is behind you. It's fast. This isn't Jerusalem.`,
+            key: (room, suite) => `${suite ? "The Very Corner Suite" : `Room ${room}`}. Your key card — keep it away from your phone, it gets shy. Enjoy the sea!`,
+            poor: "Ooh — not tonight, motek. There's a hostel right next door, Sandy Feet — cheap, cheerful, sand included.",
+            shabbosNo: "Shabbat shalom! Desk's open — this is Tel Aviv.",
+            shabbosBack: room => `Shabbat shalom! Room ${room} — the regular lift and the Shabbos lift, take your pick.`,
+            late: "Late checkout? Three o'clock. Go swim, come back, shower. That's the Tel Aviv way.",
+            lateNo: "You already have late checkout. Any later and you'd need a lifeguard license.",
+            checkedOut: "Checked out! The sea isn't going anywhere. Come back.",
+            doorman: ["Shalom! Shoes optional, smile required.", "Beach is that way. Everything is that way, actually.", "My brother teaches surfing. He's very bad at it. Very fun."],
+            piano: ["The DJ is playing something with waves in it. Real waves are right there, but okay.", "The lounge DJ takes requests. He plays them three hours later.", "Somebody's dancing by the pool. It's eleven in the morning."],
+            guests: ["A family from Brooklyn is comparing sunburns.", "A man in a towel is on a work call. With video.", "Two grandmothers have taken every beach chair 'for the grandchildren'. The grandchildren are in Haifa."],
+        },
+        tips: [
+            { pin: "tlv:beach", line: "The beach, motek — the sand starts outside the door. Swim between the flags, the lifeguard yells either way." },
+            { pin: "tlv:rothschild", line: "Rothschild Boulevard: walk the middle, under the trees. Every bench has a dog, every dog has an opinion." },
+            { pin: "tlv:dizengoff", line: "Dizengoff Square — the fountain turns, the shops are open, the coffee is strong. Sit and watch the whole city go past." },
+            { pin: "tlv:dizengoff", line: "Thursday night? Everybody's out on Dizengoff till two. You'll be asleep. Good — but go see it before." },
+        ],
+        lulu: {
+            sleep: ["Lights out. The sea is RIGHT there, shushing me.", "Okay. Bed. Waves, you can keep going, I'm sleeping.", "Balcony door open a crack. Sea breeze. ZZZ."],
+            morning: ["Good morning, Tel Aviv! The sea's still there. I checked.", "I slept like a seagull. A very tired seagull.", "Rested. Salty. Ready for the beach. And breakfast."],
+        },
+        good: "🛏️ a balcony on the sea until noon tomorrow (Israel's) · 😴 Rested + 🥱 jet lag gone · 🍽️ the breakfast · 🗺️ the concierge's tip · your day starts here",
+        rested: { room: RESTED.room, suite: RESTED.suite },
+    },
+    tlvHostel: {
+        name: "Sandy Feet Hostel", he: "הוסטל רגליים בחול", sub: "BUNKS · SURFBOARDS · SAND EVERYWHERE", emoji: "🛏️",
+        sign: ["SANDY FEET HOSTEL", "הוסטל רגליים בחול"], panel: "#F6F4EE", surround: "#FFFFFF", shutter: "#4FA3B8",
+        host: { name: "Yoav (the night desk)", colors: { Shirt: "#00838F", Pants: "#37474F", Hair: "#FBC02D" } },
+        snorer: { name: "The snorer (top bunk)" }, guitar: { name: "Ukulele guy" },
+        lines: {
+            offer: price => `A bunk tonight? ${price} coins, a locker, a towel that used to be white, and the beach forty steps away. I counted.`,
+            key: bunk => `Bunk ${bunk}. Shake the sand out first. It won't help, but shake it.`,
+            poor: "No coins, no bunk, sorry! But you're never stuck here — the sherut runs to Jerusalem all night, and broke rides free. You have family there? Everybody has family there.",
+            back: "Your bunk's still yours. There's sand in it. There's always sand in it.",
+            shabbosNo: "Shabbos — we don't take money till it's out. You booked already? Then your bunk is waiting!",
+            guitar: ["♪ a ukulele version of a song that didn't need one ♪", "He knows three chords. On a ukulele, that's plenty.", "'This one's about the sea.' They're all about the sea."],
+            snore: ["ZZZRRRRRNK.", "…hhhhhhHHHNNNGK.", "(a snore with the rhythm of the waves)"],
+        },
+        good: "🛏️ a bunk by the beach, cheap · 😴 Rested (a bit — the snorer) + jet lag gone · broke? the sherut to family in Jerusalem rides free · your day starts here",
+        rested: { bunk: RESTED.bunk },
     },
 };
 

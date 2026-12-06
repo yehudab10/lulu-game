@@ -150,6 +150,63 @@ module.exports = {
       const c = B.cards.dealer;
       t.check(`never pays for 90 days: owes ${c.bal} ≤ limit ${c.limit}, fees ${c.extra} ≤ 25 % of ${c.borrowed}, frozen`, c.bal <= c.limit && c.extra <= Math.floor(c.borrowed * 0.25) && R.isFrozen(B)); }
     t.check("points buy perks / an upgrade / a stay — never coins", D.REDEEM.every(r => !/coin/i.test(r.give)));
+    // ════ LANDING 3 — LOANS ════
+    { const q = R.loanQuote({ score: 700, price: 10000, kind: "car", lender: "sal", term: 1 });
+      t.check(`a 10 000 car at score 700: ${q.down} down, ${q.loan} borrowed, a ${q.fee} fee, ${q.per} × ${q.terms}`, q.ok && q.down === 2000 && q.loan === 8000 && q.fee === Math.round(8000 * 0.09 * 1.2) && q.terms === 8 && q.per === Math.ceil((8000 + q.fee) / 8), JSON.stringify(q));
+      const f = R.loanQuote({ score: 700, price: 10000, kind: "car", lender: "refael", term: 1 });
+      t.check(`Refael's guy is dearer (${f.fee} vs ${q.fee}) — under the same caps`, f.fee > q.fee && f.fee <= Math.floor(f.loan * D.LOAN.feeMax));
+      t.check("a score under 540 → declined (why: score)", R.loanQuote({ score: 520, price: 5000, kind: "car" }).why === "score");
+      t.check("a FIRST home: never more than 10 % down", R.loanQuote({ score: 610, price: 4000, kind: "home", first: true }).down === 400 && R.loanQuote({ score: 610, price: 4000, kind: "home" }).down === 1200);
+      t.check("the flat fee never passes 20 % of the loan, on any score / term / lender",
+        [540, 600, 670, 760].every(s => ["bank", "sal", "tushla", "refael"].every(l => [0, 1, 2].every(i => { const x = R.loanQuote({ score: s, price: 30000, kind: "home", lender: l, term: i }); return x.ok && x.fee <= Math.floor(x.loan * 0.2) + 1; })))); }
+    // carry-over: realestate's per-day mortgage → the bank, same coins owed
+    { const B = R.blankBook(); const m = { loan: 3200, fee: 320, total: 3520, paid: 1100, n: 9, days: 20, missed: 2, due: true, address: "12 Oak" };
+      const L = R.carryOver(B, "lakewood:1:2", m, 40);
+      t.check(`carry-over: ${m.total - m.paid} owed before → ${R.loanOwed(L)} after (nothing forgiven, nothing added); 2 missed → frozen, not taken`, R.loanOwed(L) === m.total - m.paid && L.kind === "home" && R.inDefault(B) && R.isFrozen(B) && L.fee === m.fee, JSON.stringify(L)); }
+    // the ladder + the cap, a loan she never pays
+    { const B = R.blankBook(); const q = R.loanQuote({ score: 560, price: 20000, kind: "car", lender: "refael", term: 1 });
+      R.openLoan(B, q, { kind: "car", what: "x", day: 0 });
+      const L = Object.values(B.loans)[0];
+      let maxMissed = 0;
+      for (let day = 1; day <= 120; day++) { R.post(B, () => null, day); R.loanCheck(B, day); maxMissed = Math.max(maxMissed, L.missed); }
+      t.check(`never pays for 120 days: ${L.missed} behind, owes ${R.loanOwed(L)} ≤ ${q.loan} × 1.25; fee + late fees ${L.fee + L.extra} ≤ 25 %`, L.fee + L.extra <= Math.floor(q.loan * 0.25) && R.loanOwed(L) <= Math.floor(q.loan * 1.25) && L.missed >= 4 && R.inDefault(B), JSON.stringify(L));
+      t.check("…no new loan while in default", !R.openLoan(B, R.loanQuote({ score: 800, price: 5000, kind: "car" }), { kind: "car", what: "y" }).ok);
+      const r = R.loanPay(B, L.due);
+      t.check("paying what's due → caught up (the ladder undoes)", r.caught.includes(L.id) && L.due === 0); }
+    // early payoff: no penalty — half the unused fee off
+    { const B = R.blankBook(); const q = R.loanQuote({ score: 700, price: 6000, kind: "car", term: 1 }); R.openLoan(B, q, { kind: "car", what: "z", day: 0 });
+      const L = Object.values(B.loans)[0]; const p0 = R.payoffOf(L);
+      t.check(`paying off on day 0: ${p0} = the loan + half the fee (${q.loan} + ${q.fee / 2})`, p0 === q.loan + Math.ceil(q.fee / 2) || p0 === q.loan + Math.floor(q.fee / 2) + (q.fee % 2), JSON.stringify([p0, q])); }
+    // the scripted players with loans: every loan × every buy→sell loop, 90 days, against cash play
+    { let worstL = { gain: -Infinity }, bad = [];
+      const kinds = { car: ["car", "carExtras", "items", "velvel", "chop"], home: ["home", "homeRent", "mortgage", "stock"] };
+      for (const [kind, loopIds] of Object.entries(kinds)) for (const lid of loopIds) for (const lender of ["bank", "sal", "tushla", "refael"]) for (const style of ["careful", "minimum", "never", "early"]) {
+        const Lp = D.LOOPS.find(x => x.id === lid);
+        seed = 4242 + lid.length * 13 + lender.length * 7 + style.length;
+        const B = R.blankBook(); let pocket = 1e6, twin = 1e6;
+        const price = 3000 + Math.floor(rnd() * 20000);
+        const q = R.loanQuote({ score: 600 + Math.floor(rnd() * 200), price, kind, lender, term: 1 });
+        if (!q.ok) continue;
+        // with the loan: the down now, the rest borrowed; the thing (and anything it pays back) the same as the twin's
+        pocket -= q.down; R.openLoan(B, q, { kind, what: lid, day: 0 });
+        twin -= price;
+        const back = Lp.back(price); pocket += back; twin += back;
+        const L = Object.values(B.loans)[0];
+        for (let day = 1; day <= 90; day++) {
+          R.post(B, () => null, day);
+          if (style === "careful" || (style === "minimum" && day % 2)) { const k = Math.min(L.due, pocket); pocket -= R.loanPay(B, k).used; }
+          if (style === "early" && day === 20 && B.loans[L.id]) { const p = R.payoffOf(L); pocket -= p; R.payOffLoan(B, L.id); }
+          R.loanCheck(B, day);
+          if (L.fee + L.extra > Math.floor(L.principal * D.LOAN.cap)) bad.push("cap:" + lid);
+          if (R.loanOwed(L) > L.principal + Math.floor(L.principal * D.LOAN.cap)) bad.push("owe:" + lid);
+        }
+        const gain = (pocket - R.loanOwed(L)) - twin;
+        if (gain > worstL.gain) worstL = { gain, lid, lender, style };
+      }
+      t.check(`loans × buy→sell loops × careful / minimum / never / pays early, 90 days: none beats paying cash (best ${worstL.gain} — ${worstL.lid} / ${worstL.lender} / ${worstL.style})`, worstL.gain <= 0, JSON.stringify(worstL));
+      t.check("no loan's fee + late fees passed 25 %, nobody owed more than borrowed + 25 %", bad.length === 0, bad.slice(0, 4).join()); }
+    { const w = R.worth({ coins: 0, banked: 0, debt: 5000 + 1200, homes: [6000], cars: [], score: 650 });
+      t.check("worth(): loans count as debt (a 6 000 home with 5 000 still owed + 1 200 on a card → net −200)", w.net === -200); }
     { const w = R.worth({ coins: 100, banked: 200, held: 50, debt: 120, homes: [4000], cars: [1500], score: 700 });
       t.check(`worth(): net ${w.net} = 100 + 250 + 4000 + 1500 − 120`, w.net === 5730 && w.banked === 250 && !!w.tier); }
   },

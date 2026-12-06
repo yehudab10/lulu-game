@@ -127,5 +127,68 @@ Result: best gain over a cash-only twin = 0 (and the annual fee counts as a cost
   📱 row badge counts unread bank mail.
 - `ctx.perks`' Charm (10 % off ≤ 150) as a points reward is a real rebate — priced at 1 500 points so it's ≤ 10 %.
 
+## Landing 3 — loans (done)
+- `loans.js` (the service half: who may borrow, the financing screen's offer, sign, pay / pay what's due / pay off, the
+  played-day ladder, repossession through `ctx.cars`, the hearing, the plan, Mendy's call, the carry-over, the device
+  ledger), `rules.js` (pure: `loanQuote` · `openLoan` · `loanPost` · `loanPay` · `payoffOf` · `payOffLoan` · `loanCheck` ·
+  `carryOver` · `loansOwed` · `inDefault`), `ui.js` › `showLoan` (THE financing screen, the same for every lender).
+- Where she borrows: 🏦 Finance it on Sal's haggle table (`dealers/haggle.js`), a "finance" toggle on Tushla's tablet
+  (`dealers/config.js`), a finance button on Refael's car card (`shops/dealer.js` — "Feivel, Refael's guy", +5 % fee), the
+  bank lobby's desk (`realestate/mortgage.js` — the banker becomes the bank's LOAN OFFICER while the switch is on).
+- Hooks: `garage/buy.js` › `buyCar(…, { financed })` takes only the down payment; `realestate/rent.js` › `quote` / `sell`
+  (the sale pays the bank first; short → she brings the rest or keeps it); `realestate/index.js` (a lien blocks a sale / a
+  buy, said plainly, the way out in the same choose); `cars/index.js` › `whereLine` ("held at … for the bank");
+  `hotel/stay.js` + `ilhotel/rooms.js` (a card pitch AFTER the check-in / booking; the King Dovid's own card via `addCard`);
+  `phone/inbox.js` (a pin's own `head` + `headIcon`: the 📱 screen says "Wallet", not "Messages").
+
+### Numbers (`data.js` › `LOAN`)
+| score ≥ | down | fee (flat, simple) |
+|---|---|---|
+| 740 | 10 % | 6 % |
+| 670 | 20 % | 9 % |
+| 600 | 30 % | 12 % |
+| 540 | 40 % | 15 % |
+| < 540 | declined — "your score is N; a loan needs 540" | |
+
+A FIRST home: ≤ 10 % down. Terms (statements of 7 played days): a car 4 / 8, a home or a shop 4 / 8 / 12; the fee × 1 /
+1.2 / 1.4 by term, never over 20 % of the loan; Refael's guy +5 %. Smallest loan 200. Fixed payment = (loan + fee) / terms
+on every statement. Early payoff any day: half the fee not yet earned is waived (no penalty). Late: 5 % of the payment
+(≥ 5) — fee + late fees ≤ 25 % of what she borrowed (THE CAP), then nothing more is ever added. One car loan at a time.
+
+### The ladder (a payment behind = the statement's due day passed with something still due)
+1 behind → 📬 a letter + a late fee + the score · 2 → FROZEN (no new loan, the cards frozen) · 3 → a car: HELD AT THE
+DEALER (`ctx.cars.leaveAt(k, { kind: "repo" })` — never her last car, never while she's in it: it waits for `cars:change`) /
+a home or shop: a LIEN (no selling, no new home) — and 📞 Mendy (collections) calls, ≤ once a played day, never abroad ·
+4 → a hearing in Courtroom 2B (`ctx.civic.courts.addCase`) → the ruling: a PAYMENT PLAN (a tenth of every coin she earns
+goes to what's due until she's caught up). Paying what's due at any step undoes all of it (the car back home, the lien
+lifted, the plan over). The bank never takes a home, her last car, or a coin below 0. Golden rule 13: what's due is ONE
+row ("💸 Pay what's due · N") on the teller's, Sal's and the officer's menus — a real block is one plain line with the way
+out in the same choose; a card pitch away from the bank comes AFTER her business there.
+
+### ONE mortgage system
+While the switch is on, realestate's `tick()` hands every per-day mortgage to the bank at exactly what's left
+(`carryOver`: the same total, the same fee, the rest in statements; missed payments carried, so 2 missed = frozen, never a
+foreclosure) and `takeFor` (shops) signs a bank loan. Off: realestate's desk and mortgages exactly as before (tested).
+
+### Rule 5 — loans × every buy → sell loop (`bankrules`)
+Every lender × car loops (car, carExtras, items, Velvel, chop) / home loops (home, homeRent, mortgage, stock) × careful /
+minimum-payer / never-pays / pays-early, 90 played days, against a twin who paid cash: best gain −137 (paying early still
+costs half the fee) — no loop pays. Never-pays for 120 days: owes exactly borrowed + 25 % and no more. Nothing pays coins.
+
+### Tests
+`bankloans` (browser): Sal's financing screen (terms, fits 390 × 844 + 844 × 390, controls ≥ 44 × 40) → signed → the
+statement → 📱 Wallet ("Wallet" header) → the ladder (letter, frozen, the car held at Mazelati, Mendy, the hearing, the
+plan's tenth) → pay what's due undoes it → pay off early → the loan officer's mortgage screen → a lien stops a sale → a
+financed sale pays the bank first → the carry-over → the switch off leaves the desk alone. `bankrules` (+ loans, Node).
+
+### Found
+- Selling a financed home in its first weeks is usually SHORT (the office's 10 % fee + the bank's payoff > the price):
+  she brings the difference or keeps it. Said before she signs the sale.
+- The repossessed car waits at the dealer as a `cars` record kind "repo" (not drawn, not towed); pickHome picks another car.
+- Score after a repo + 4 behind ≈ 400: she can't borrow again till it fades — the officer says so in her own words.
+
+### What's New note (ready, NOT added while the switch is off)
+`{ id: "bank3", kind: "big", emoji: "🏦", title: "Loans", text: "Finance a car at Sal's, Tushla's or Refael's, or a home at the bank — the payments come on your statement." }`
+
 ## Left
-- landing 3 (loans, the mortgage merge + carry-over, the default ladder, repossession, the lien, the ledger, the full simulation)
+- the owner flips the switch (`SWITCH.on`) and adds the three notes
