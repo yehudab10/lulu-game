@@ -3618,6 +3618,21 @@ their own quiet. Dina's mode: life is off there.
   the mail go home with the kids; dog walkers + bochurim stay out; night-only people come out over 0.5 — two night-shift workers
   in hi-vis (online: round a block on the world clock like the shared walkers) and a late crowd of four by the pizza shop's door.
   `ctx.homes.crowd().night` = { shift, late, out, home }.
+- 🧍 **Standers + holds** (ci/jlm3, `features/homes/crowd.js` › `STANDERS`, `HOLDS`): a town's people who stay put are the crowd's
+  own — `ctx.homes.standers(townId, fn(R) → [{ x, z, h (local), look, sit?, chat?, show?(), quiet?, lines?, top/bot/hair? }])`
+  (seeded per town; a porch-kind ped with `stand: true`: the rigs' faces + hair + idles near her, the LOD far off — sitting ones
+  squat; `show()` gates them (the shuk's hours); `quiet` = no ✋ / no reactions; they never pull the lens in — `crowdCamBlock`
+  skips them). `addHold(townId, fn(lx, lz))` = a walker waits before stepping onto that local point (Jerusalem: the trackway with a
+  tram coming); the town's crowd config adds `near: { max, rig }` (the full-figure cap + × each look's pool; the radius draws in
+  when more are about, nearest first; a full pool falls back to the LOD, never vanishes), `lod` (the far pool), `talk` (the
+  town's SAY HI lines), `kerbEnds: true` (walkers turn back at the kerb of the street theirs ends at, not in its middle).
+- 🚋 **A street tram** (`town/rail.js` › `buildTramway`, ci/jlm3): `rail.dwell` (s at each stop — Jerusalem 14), the platform-side
+  doors are their own two meshes (`tr.doors.set(open)` on the dwell), `rail.trackway { half, every, cross: [[z, w]] }` (a basalt
+  band, white lines, bollards with colliders, gaps at the stops + crossings), the terminus' buffers past the nose
+  (`rail.bufferAt`). `useit/station.js` on a street stop: ✋ RIDE from anywhere on the island (outranks the bench), the bench's ✋
+  counts down to the next tram, sitting there as it comes the ✋ is RIDE, on board ✋ = stay on one more stop; the stop never
+  takes the camera (it only turns hers, ≤ 0.5 rad/s, standing still with the look idle); the tram is solid to her and rings +
+  nudges her off its track (the shared timetable never brakes for one player). Test `jlmtram`.
 - 🌙 **Moments** (`features/life/night.js`, tune `NIGHT`): garbage night (≈ 8 % of houses put a can by the front walk — hashed by
   house; walk / roll slowly up to one and, at most once a can a night, a raccoon pops out, stares, scurries off over the lawn; an
   earn first "raccoon"), motion-sensor porch lights (≈ 1 house in 4: walk up its front path → a click + a warm lamp + a pool of

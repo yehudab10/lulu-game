@@ -168,7 +168,29 @@ function* buildTramway(B) {
             for (const r of [-0.72, 0.72]) box(0.1, 0.03, L, x + t + r, 0.06, zm, "#6E6E6E");
         }
     }
-    for (const t of RL.tracks) box(2.2, 0.5, 0.5, x + t, 0.25, zEnd + 6.3, "#C62828");      // (the buffer stops at the terminus)
+    // (the buffer stops at the terminus — ci/jlm3: past where the tram's NOSE stops, not 6 m on from its middle: the tram
+    //  drove through them)
+    const bufZ = zEnd + (RL.bufferAt || 19);
+    for (const t of RL.tracks) { box(2.2, 0.5, 0.5, x + t, 0.25, bufZ, "#C62828"); for (const e of [-0.9, 0.9]) box(0.12, 0.9, 0.12, x + t + e, 0.45, bufZ + 0.3, "#37474F"); }
+    T.rail.bufZ = bufZ;
+    // 🛤️ the trackway's right of way (ci/jlm3, RL.trackway): the tracks run in a band of darker basalt between two white lines
+    //  and a row of low bollards each side (gaps at the stops + the crossings) — what's on it is the tram's
+    const TW = RL.trackway;
+    if (TW) {
+        const half = TW.half || 4.4, gapsZ = (RL.stations || []).map(s => [s.z - 16, s.z + 16]).concat((TW.cross || []).map(c => (Array.isArray(c) ? [c[0] - c[1], c[0] + c[1]] : [c - 5, c + 5])));
+        const open = z => gapsZ.some(([a, b]) => z > a && z < b);
+        for (let za = zW; za < bufZ + 2; za += PIECE) {
+            yield "tram";
+            const zb = Math.min(bufZ + 2, za + PIECE), zm = (za + zb) / 2, L = zb - za;
+            box(half * 2, 0.012, L, x, 0.038, zm, TW.color || "#8E8679");
+            for (const s of [-1, 1]) box(0.14, 0.014, L, x + s * half, 0.041, zm, "#F3EEE4");
+            for (let z = za + 2; z < zb; z += TW.every || 7) if (!open(z) && z > (TW.from != null ? TW.from : -1e9)) for (const s of [-1, 1]) {
+                const g = new THREE.CylinderGeometry(0.11, 0.13, 0.85, 8); g.translate(x + s * (half + 0.25), 0.43, z); addColored(merge, g, "#5B5F63", x, z, "flat");
+                const c = new THREE.SphereGeometry(0.12, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2); c.translate(x + s * (half + 0.25), 0.85, z); addColored(merge, c, "#D9D3C7", x, z, "flat");
+                if (B.col) B.col(x + s * (half + 0.25), z, 0.16, "bollard");
+            }
+        }
+    }
     // the stops: an island platform between the tracks, a shelter with the stop's name (Hebrew over English) both ways
     const pw = RL.platform || 2.4, PL2 = 30;
     for (const sd of RL.stations || []) {
@@ -179,7 +201,7 @@ function* buildTramway(B) {
         // the shelter: two posts, a roof, a glass-ish back panel
         for (const dz of [-3.2, 3.2]) box(0.12, 2.6, 0.12, x, 1.37, zc + dz, "#37474F");
         box(1.9, 0.12, 7.6, x, 2.72, zc, "#455A64", "solid");
-        box(0.06, 1.7, 6.2, x - 0.1, 1.25, zc, "#90A4AE", "solid");
+        box(0.06, 1.7, 6.2, x - 0.1, 1.25, zc, "#BFDCE8", "glass");      // (ci/jlm3: glass — she stood behind an opaque panel and vanished)
         const nameSpec = { lines: [sd.he || sd.name, sd.name], bg: RL.signBg || "#F5F1E6", fg: RL.signFg || ["#1F2D63", "#1F2D63"], border: RL.signBorder, w: 640, h: 220, radius: 12 };
         for (const s of [-1, 1]) sign(nameSpec, x + s * 0.08, 2.35, zc + 1.4, s > 0 ? Math.PI / 2 : -Math.PI / 2, 2.4, 0.82);
         // (ci/jerusalem2: a name totem at each end of the platform, read from along the street — the tram stop's shot frames it)
@@ -200,11 +222,12 @@ function* buildTramway(B) {
     // the trams: code-built (white body, dark glass band, a coloured stripe, a pantograph), one merged group each
     const trams = [];
     for (const tc of RL.trains || []) {
-        const { grp, half } = tramGroup(tc, own);
+        const { grp, half } = tramGroup(tc, own, RL);
         grp.position.set(x + tc.track, 0, 0);
         root.add(grp);
         const stopsZ = T.rail.stations.map(s => s.zc);
-        const tr = { obj: grp, cfg: tc, half, z: 0, z0: zW - half - 30, z1: zEnd + 0.3, v: 12, vmax: tc.vmax || 12, state: "wait", t: 3, stops: stopsZ, nextStop: null, seen: false };
+        const tr = { obj: grp, cfg: tc, half, z: 0, z0: zW - half - 30, z1: zEnd + 0.3, v: 12, vmax: tc.vmax || 12, state: "wait", t: 3, stops: stopsZ, nextStop: null, seen: false,
+            dwell: RL.dwell || null, doors: grp.userData.doors || null, street: true };
         tr.z = tc.dir > 0 ? tr.z0 : tr.z1;
         T.trains.push(tr); trams.push(tr);
         grp.visible = false;
@@ -221,10 +244,14 @@ function* buildTramway(B) {
 }
 /** A long, low, silver-white tram (local: +z forward, centred) — ci/jerusalem2: big dark windows, a rounded nose at
  *  each end, the doors, a pantograph; merged with vertex colours into TWO draws (body + glass). → { grp, half } */
-function tramGroup(tc, own) {
+function tramGroup(tc, own, RL = {}) {
     const cars = tc.cars || 2, CL = tc.carLen || 15, W = 2.65, gap = 0.5, NOSE = 1.5, body = tc.body || "#E4E7EA";
     const len = cars * CL + (cars - 1) * gap, half = len / 2 + NOSE * 0.7;
-    const parts = [], glass = [];
+    const parts = [], glass = [], shut = [], open = [];
+    // (ci/jlm3: the doors on the PLATFORM side — the island is between the tracks — are their own two meshes, shut / open,
+    //  one shown at a time: open while it stands at a stop, so she can see she can get on)
+    const ps = (tc.track || 0) < 0 ? 1 : -1;
+    const doorZ = [];
     const add = (list, g, color) => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute("uv"); const c = new THREE.Color(color); const n = g.attributes.position.count, cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(cols, 3)); list.push(g); };
     const bx = (list, w, h, d, cx, cy, cz, color, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(cx, cy, cz); add(list, g, color); };
     // (a rounded end: half a squashed cylinder facing s = ±1, between y0 and y1)
@@ -243,8 +270,20 @@ function tramGroup(tc, own) {
         bx(parts, W + 0.03, 0.07, CL, 0, 0.95, zc, tc.color || "#B71C1C");                        // a thin stripe
         // the doors, both sides: pale panels with a window each (they cut the dark band like the real ones)
         for (const sx of [-1, 1]) for (const dz of [-CL * 0.3, CL * 0.3]) {
-            bx(parts, 0.05, YW1 - Y0 - 0.1, 1.4, sx * (W / 2 + 0.015), (Y0 + YW1) / 2, zc + dz, "#AEB6BC");
-            bx(glass, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz - 0.33, "#1D262E"); bx(glass, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz + 0.33, "#1D262E");
+            const P0 = sx === ps ? shut : parts, G0 = sx === ps ? shut : glass;
+            bx(P0, 0.05, YW1 - Y0 - 0.1, 1.4, sx * (W / 2 + 0.015), (Y0 + YW1) / 2, zc + dz, "#AEB6BC");
+            bx(G0, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz - 0.33, "#1D262E"); bx(G0, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz + 0.33, "#1D262E");
+            if (sx === ps) {
+                doorZ.push(zc + dz);
+                // open: the lit doorway (a warm floor + the inside wall) and the two leaves slid aside along the body
+                bx(open, 0.04, YW1 - Y0 - 0.1, 1.36, sx * (W / 2 - 0.12), (Y0 + YW1) / 2, zc + dz, "#F4E7C6");
+                bx(open, 0.5, 0.04, 1.36, sx * (W / 2 - 0.3), Y0 + 0.08, zc + dz, "#9EA4A8");
+                bx(open, 0.06, 0.08, 1.5, sx * (W / 2 + 0.02), YW1 - 0.02, zc + dz, "#37474F");
+                for (const e of [-1, 1]) {
+                    bx(open, 0.05, YW1 - Y0 - 0.1, 0.62, sx * (W / 2 + 0.06), (Y0 + YW1) / 2, zc + dz + e * 1.0, "#AEB6BC");
+                    bx(open, 0.06, 1.2, 0.4, sx * (W / 2 + 0.09), 1.95, zc + dz + e * 1.0, "#1D262E");
+                }
+            }
         }
         for (const s of [first ? -1 : 0, last ? 1 : 0]) if (s) {
             const zz = zc + s * CL / 2;
@@ -269,6 +308,11 @@ function tramGroup(tc, own) {
     // (a little lift of its own: silver-white stays silver-white on the shady side of the street)
     mk(parts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: new THREE.Color("#2B2E31") }));
     mk(glass, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.3 }));
+    const dm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.05, emissive: new THREE.Color("#2B2E31") });
+    mk(shut, dm); mk(open, dm);
+    const [mShut, mOpen] = grp.children.slice(-2);
+    mShut.name = "TramDoorsShut"; mOpen.name = "TramDoorsOpen"; mOpen.visible = false;
+    grp.userData.doors = { shut: mShut, open: mOpen, side: ps, z: doorZ, w: W, set(o) { mOpen.visible = !!o; mShut.visible = !o; } };
     return { grp, half };
 }
 
@@ -306,6 +350,7 @@ const DT = 0.1, WAIT = 31, DWELL = 7.5;
 export function railProfile(tr) {
     const dir = tr.cfg.dir, zs = [], vs = [], st = [];
     let z = dir > 0 ? tr.z0 : tr.z1, v = tr.vmax, dwell = 0;
+    const DW = tr.dwell || DWELL;      // (a street tram's own dwell — ci/jlm3: Jerusalem's stands 14 s, doors open, so she can get on)
     const served = new Set(), h = 0.025;
     for (let t = 0, k = 0; t < 900; t += h, k++) {
         if (k % 4 === 0) { zs.push(z); vs.push(v); st.push(dwell > 0 ? 1 : 0); }
@@ -316,7 +361,7 @@ export function railProfile(tr) {
         if (next != null) want = Math.min(want, Math.sqrt(2 * 1.4 * Math.max(0, gap)) + 0.4);
         v += Math.max(-3.5 * h, Math.min(1.6 * h, want - v));
         z += v * dir * h;
-        if (next != null && gap < 0.6) { served.add(next); z = next; v = 0; dwell = DWELL; }
+        if (next != null && gap < 0.6) { served.add(next); z = next; v = 0; dwell = DW; }
         if ((dir > 0 && z > tr.z1) || (dir < 0 && z < tr.z0)) break;
     }
     const dur = zs.length * DT, P = dur + WAIT;
@@ -363,10 +408,10 @@ export function tickRail(T, dt, cam, hooks = {}) {
         if (sh) {
             // 🌍 on the timetable: the state follows the clock (the station chimes fire on the way in / out, as before)
             const r = railAt(tr, now, _ra);
-            if (!r.on) { if (tr.state !== "wait") { tr.state = "wait"; tr.t = 1; tr.obj.visible = false; } continue; }
+            if (!r.on) { if (tr.state !== "wait") { tr.state = "wait"; tr.t = 1; tr.obj.visible = false; if (tr.doors) tr.doors.set(false); } continue; }
             if (tr.state === "wait") { tr.state = "run"; tr.served = new Set(); tr.obj.visible = true; }
-            if (r.dwell && tr.state !== "dwell") { tr.state = "dwell"; tr.served.add(r.z); if (hooks.onStop) hooks.onStop(tr, r.z); }
-            else if (!r.dwell && tr.state === "dwell") { tr.state = "run"; if (hooks.onDepart) hooks.onDepart(tr); }
+            if (r.dwell && tr.state !== "dwell") { tr.state = "dwell"; tr.served.add(r.z); if (tr.doors) tr.doors.set(true); if (hooks.onStop) hooks.onStop(tr, r.z); }
+            else if (!r.dwell && tr.state === "dwell") { tr.state = "run"; if (tr.doors) tr.doors.set(false); if (hooks.onDepart) hooks.onDepart(tr); }
             tr.z = r.z; tr.v = r.v;
         } else if (tr.state === "wait") {
             tr.t -= dt;

@@ -113,6 +113,23 @@ export const KVETCH = [
     { h: "Weather", b: "Sunny, then cold, then someone's Savta tells you to wear a sweater." },
     { h: "Busker on Zion Square learns a second song", b: "Crowd: 'Play the first one.'" },
 ];
+// ── 💬 SAY HI to someone in the street (ci/jlm3: the crowd's own people — homes/crowd.js; `crowd.talk` + per spot) ──
+export const CROWD_TALK = {
+    general: ["Shalom! First time in Jerusalem? You have the face. Enjoy it!", "You need directions? I'll give you directions. Maybe not the right ones, but with love.",
+        "From America? My cousin is in America. Teaneck. You know him? Tall. Glasses.", "Drink water! It's Jerusalem. Everyone will tell you. I'm telling you.",
+        "Try the falafel on the corner. Not THAT corner. The other corner.", "Sit, have a coffee. Nobody runs on Ben Yehuda. Only tourists run.",
+        "My grandson learns near here. Very smart boy. Never calls.", "The stones are slippery when it rains. It never rains. But be careful.",
+        "Welcome, welcome! Don't buy the first thing you see. Buy the second.", "You walk fast. You'll live here a month, you'll walk slower. And louder."],
+    busker: ["He knows four songs. He plays them very well.", "Shh — this is the good part. They're all the good part.", "I come every day. I'm his biggest fan. I'm his only fan who pays."],
+    guide: ["Group! Group! Stay with the flag! The flag is your mother now!", "Three more stops, then gelato. I promised. I always promise.", "Left, everyone. My LEFT."],
+    tourist: ["We're doing 'Jerusalem in a day'. We are very tired in a day.", "Our guide says this is the best street. She said that about the last one.", "Where's the bathroom? Asking for the whole group."],
+    cafe: ["Third coffee. The waiter stopped asking.", "Sit! Sit with us! …Not literally, there's no chair. But in spirit.", "Best people-watching in the world, this table."],
+    seminary: ["We're on a break between classes! The break is the best class.", "OMG, are you visiting too? Which seminary? …None? Iconic.", "We've had four iced coffees. We're fine. We're VIBRATING."],
+    tram: ["Next tram in two minutes. The sign said two minutes five minutes ago.", "It comes, it stops, the doors open — you just hop on. Easy.", "I ride it to work. I ride it home. I know every bump. Like family."],
+    vendor: ["For you, special price! Same as the sign. But SPECIAL.", "Taste, taste! Tasting is free! Buying is also very nice.", "Achoti! Where are you going? Everything good is HERE."],
+    shopper: ["Two kilo tomatoes, one kilo cucumbers, and a fight about the price. Every week.", "Don't buy from the first stall. Look first. Then buy from the first stall.", "The smell of this place! I could live on the smell."],
+    crush: ["Friday! Everybody's here! Hold your bag, keep your elbows friendly!", "Challah, flowers, fish — in that order, before the siren!", "It's a crush, motek. Go with it. Like a river."],
+};
 export const KVETCH_LIVE = {
     train: { h: "Tram rings bell at pink-haired tourist", b: "'It was a friendly ding,' says the driver." },
 };
