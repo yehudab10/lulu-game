@@ -60,6 +60,11 @@ a PS5 controller; reports are in plain English.
 - **She gets what she came for** (AGENTS.md golden rule 13): a person with more than one piece of business ASKS what
   she needs; something she owes never stands in front of what she walked in for; "not now" goes back to the menu; a
   real block is said in one plain line. At a spot another feature owns, add yours through its hook WITH a label.
+- **Put it away** (ci/hudaway, the owner 2026-12-06): a line you keep on the HUD either ends on its own or can be put
+  away — register it with `H.objective` (below `OBJ.timed`; `away: { stamp }` to save it) and the core does the rest: a tap
+  folds it into the 📱, 📱 › 💬 › 🫳 On my screen brings it back. No ✕ of your own; nothing re-shows or punishes after she
+  put it away; a chase / a timer she started can't go. Timed bonus bars show only where they mean something (a driving
+  bonus: at the wheel) and end with their cause. Test `hudaway` / `passbar`.
 - Controller, keyboard and touch all work; a phone held upright (390×844) and sideways; cheap on phones (no per-frame
   allocations, no new always-on meshes or lights).
 - No model names in code or docs. Commit trailers: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
