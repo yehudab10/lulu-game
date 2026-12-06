@@ -216,7 +216,7 @@ async function body(t) {
       await t.shot(lab);
     }
     await use("bgKerb", "trip: the kerb");
-    await talk(idle, "trip: the kerb (a sherut / nowhere yet)", null, 30);
+    await talk(idle, "trip: the kerb (a sherut / nowhere yet)", /Not yet/, 30);      // (Jerusalem is a destination now: not this time)
     // ── the way back: the desk picks the return (already paid) ──
     await use("bgDesk", "trip: the TKA desk");
     await talk(`ctx.abroad.status().dir === "back" && ctx.abroad.status().phase === "booked"`, "trip: the return picked", /TKA/, 40);

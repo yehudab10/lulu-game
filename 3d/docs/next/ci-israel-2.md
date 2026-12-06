@@ -12,6 +12,15 @@
 - CODE-BUILT (`features/jerusalem/`, merged via geo.js): Ben Yehuda's street furniture, the shuk, the Old City + far landmarks.
 - A town abroad (`region` ≠ "us") keeps its own signs: no storefront states / leases there (town/build.js skips T.fronts/T.stores).
 
+## With stage 1 (features/abroad, on main)
+- `regionNow()` reads `ctx.region.id` (stage 1's object); `ctx.il` stays as a thin helper (shukState / shabbosIL by Israel's clock).
+- `?abroad=il&town=jerusalem`: stage 1 puts her in Israel; this feature sets stage 1's `S.at = "jerusalem"`, so stage 1's own
+  run start takes her to Yaffo St through its destination (`ctx.abroad.addDestination` → `ctx.jerusalem.go`). The 1.6 s hop
+  below only runs when stage 1 isn't there.
+- `town/index.js › exitOf()` now returns null for a town with no exit on the highway (it planned 4 laps ahead looking for
+  Jerusalem's exit — openworld's "same exits on both screens" failed).
+- `abroad.js`'s trip step answers the kerb's choice "‹ Not yet" (Jerusalem is a destination now).
+
 ## What was added for the debug entry (stage 1 replaces it)
 - `?abroad=il&town=jerusalem`: on `run:start` + 1.6 s of play, `features/jerusalem/index.js › goDebug()` loads the town, enters
   it at the west end of Yaffo St and starts her on foot; her car is parked far out of sight (stage 1 owns "her cars stay in
@@ -28,6 +37,9 @@
 - The shuk: שוק מחנה יהודה · פירות וירקות · תבלינים · חלבה · רוגלך · מיץ רימונים · פיצוחים · גבינות · שבת שלום
 
 ## Left
+- Stage 1's switch (`abroad/data.js › SWITCH.on`) is still OFF: flipping it (+ the What's New note) is the coordinator's /
+  the owner's call — Ben Gurion's kerb already lists Jerusalem.
+- The ER abroad (stage 1's note): hearts running out in Jerusalem still uses the American ER path; needs a rule.
 - No What's New note: the town isn't reachable in normal play until stage 1's flight.
 - The Old City is a short, flat walk (steps are drawn, not climbed); the Muslim / Christian quarters and other faiths' holy
   places are not built as places (only the Tower of David's silhouette by the gate).

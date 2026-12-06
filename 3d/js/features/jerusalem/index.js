@@ -90,7 +90,11 @@ on("boot", () => {
 });
 
 // ── the debug entry: ?abroad=il&town=jerusalem (stage 1's flight replaces it) ──
-on("run:start", () => { if (debugTown()) J.pending = 1.6; });
+// (with stage 1 in — features/abroad: ?abroad=il starts the run in Israel — the debug query says WHERE: Jerusalem, and
+//  stage 1's own run start takes her there through its destination; without it, this feature's own hop after 1.6 s)
+const abroadS = () => (ctx.abroad && ctx.abroad.debug && ctx.abroad.debug.S) || null;
+on("boot", () => { const S = abroadS(); if (debugTown() && S) S.at = "jerusalem"; });
+on("run:start", () => { if (debugTown()) { const S = abroadS(); if (S) S.at = "jerusalem"; else J.pending = 1.6; } });
 hook("hud", dt => {
     if (J.pending > 0 && (ctx.state === "playing" || ctx.state === "footRun")) {
         J.pending -= dt;
