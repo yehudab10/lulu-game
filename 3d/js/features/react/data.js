@@ -59,3 +59,37 @@ export const SEEN_NONE = "doesn't know you yet";
 /** "Not now" — the one word the dialog always offers (golden rule 13). */
 export const NOT_NOW = "‹ Not now";
 export const NOT_NOW_REPLY = ["Another time.", "Sure, sure. I'll catch you.", "No rush. It'll keep.", "Go, go."];
+
+// ── landing 4: the story as the neighbourhood tells it (social.js) ──
+/** What a deed IS, in a few words: by deed kind ("<row>:<choice>" or "stance:<id>"; a prefix matches), else by its
+ *  biggest mark. Cartoon; about what she did, never about anything holy. */
+export const TELL = {
+    kinds: {
+        "wallet:back": "gave a lost wallet back, every dollar", "wallet:keep": "kept a wallet she found", "wallet:cops": "walked a lost wallet to the precinct",
+        "copAsks:pay": "paid off Officer Knish", "copAsks:report": "reported Officer Knish", "copAsks:no": "told Officer Knish no",
+        "solCut:argue": "argued with Sol over the last drink", "solCut:truth": "told Sol EXACTLY what she thinks of his bar", "solCut:water": "took the seltzer like a mensch",
+        "friendDrive:drive": "drove after a few, with Chaim in the car", "friendDrive:couch": "put Chaim on a couch instead of behind a wheel", "friendDrive:auto": "took Chaim's keys",
+        "rentShort:lend": "covered Mrs. Feldman's rent", "rentShort:broke": "said no to Mrs. Feldman",
+        "mayorAsk:yes": "did the mayor a little favour", "mayorAsk:bribe": "did the mayor a favour with an envelope in it", "mayorPaper:spill": "told the paper everything",
+        "coverKid:cover": "covered for Yanky", "coverKid:snitch": "told on Yanky",
+        "plaqueGripe:share": "shared the plaque with Mr. Pincus", "plaqueGripe:lean": "leaned on Mr. Pincus",
+        "argue:": "stepped into an argument on the corner", "introduce:yes": "introduced Chaim and Malka", "hush:pay": "paid somebody to keep quiet",
+        "secret:tell": "spilled somebody's secret", "secret:use": "has something on somebody", "callIn:no": "wouldn't return a favour",
+        "stance:bribe": "slipped somebody an envelope", "stance:threaten": "leaned on somebody", "stance:rank": "pulled rank — \"do you know who I am?\"",
+    },
+    marks: { "+generous": "did something nice for somebody", "+crooked": "did something a little crooked", "+wild": "made a scene", "+feared": "scared somebody",
+        "+trusted": "kept her word", "-trusted": "got caught in a fib", "-generous": "was stingy", any: "did a thing" },
+};
+/** How each nature tells a story (the teller's FIRST nature): {what} = the story, {from} = who told them. */
+export const VOICE = {
+    nosy: "Did you HEAR? Lulu {what}. ({from} told me, I'm just saying.)",
+    soft: "Poor thing — Lulu {what}. Somebody should bring her a kugel.",
+    proud: "Not that I'd repeat it, but Lulu {what}.",
+    strict: "For the record: Lulu {what}. {from} confirms.",
+    greedy: "Lulu {what}. Interesting. VERY interesting.",
+    tough: "Lulu {what}. Good for her.",
+};
+/** The weekly paper (its line lives in the chat — ci/hud took the Kvetch out of the phone). */
+export const PAPER = { who: "kvetchman", line: "🗞️ THE KVETCH, this week: local girl {what}. Details nobody asked for, page 6." };
+/** Landing 5: favours. A person owes her at most `owe` (and she them); a refused call-in closes their favours `cold` days. */
+export const FAVOUR = { owe: 2, cold: 7, callAfter: 2, callCost: 30 };

@@ -264,7 +264,7 @@ function pinHtml() {
 on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
-        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && (Object.keys(S.known).length > 0 || !!(ctx.react && ctx.react.on && ctx.react.seen().length)),
+        ctx.phone.addPin({ id: "connect", order: 57, visible: () => !dina() && (Object.keys(S.known).length > 0 || !!(ctx.react && ctx.react.on && (ctx.react.seen().length || ctx.react.ledgerShown()))),
             row: () => { const L = known(); return { icon: "🤝", color: "#00897B", title: "Who knows you", sub: L.slice(0, 3).map(k => `${k.icon} ${k.name}`).join(" · ") }; },
             render(el) { el.innerHTML = pinHtml(); } });
     } catch (e) { console.warn("[connect] phone", e); }
@@ -277,6 +277,9 @@ ctx.connect = {
     ROWS, PEOPLE, TUNE,
     /** Another feature's connection: one data row (see data.js). */
     add(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); },
+    /** A favour someone owed her (features/react): put ONE waiting offer, the same as a row's A.offer — false while one is
+     *  already waiting (still one at a time) or in Dina's mode. o: { kind, where, max | pct, say, wait, days, who }. */
+    give(o) { if (dina() || offerLive() || !o || !o.kind || !o.where) return false; A.offer(Object.assign({ id: "react:" + (o.who || "favour") }, o)); return true; },
     debug: {
         S, C, log, K, arrive, open, fire: id => { const r = ROWS.find(x => x.id === id); return r ? fire(r) : ""; },
         get last() { return K.last; },

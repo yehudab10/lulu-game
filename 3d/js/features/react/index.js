@@ -26,11 +26,14 @@ import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
 import { LIFE } from "../town/life.js";
-import { SWITCH, ID, FACTS, GROUPS, TUNE, SEEN, SEEN_NONE, NOT_NOW, NOT_NOW_REPLY } from "./data.js";
-import { CAST, person, addPerson } from "./cast.js";
+import { SWITCH, ID, FACTS, GROUPS, TUNE, SEEN, SEEN_NONE, NOT_NOW, NOT_NOW_REPLY, TELL, VOICE, PAPER, FAVOUR } from "./data.js";
+import { CAST, OVER, person, addPerson, whereAt } from "./cast.js";
 import * as R from "./rules.js";
 import * as ST from "./stances.js";
-import { ROWS, WORLD, LINES, CHAINS } from "./situations/index.js";
+import * as SO from "./social.js";
+import * as FV from "./favours.js";
+import { SECRETS, ORDER as SECRET_ORDER } from "./secrets.js";
+import { ROWS, WORLD, LINES, CHAINS, ARGUE, RECURRING } from "./situations/index.js";
 import * as TK from "./talks.js";
 
 // ── the switch (power's way) ─────────────────────────────────────────────
@@ -40,8 +43,9 @@ if (QP === "1" || QP === "on") SWITCH.on = true;
 if (QP === "0" || QP === "off") SWITCH.on = false;
 if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\breact\b/.test(Q);
 
-export const S = store("react", { v: 1, deeds: [], chose: {}, flags: {}, done: {}, seen: {}, ends: {}, cnt: {}, liar: {}, day: null, played: 0, wait: null });
-for (const k of ["chose", "flags", "done", "seen", "ends", "cnt", "liar"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
+export const S = store("react", { v: 1, deeds: [], chose: {}, flags: {}, done: {}, seen: {}, ends: {}, cnt: {}, liar: {}, day: null, played: 0, wait: null,
+    owe: {}, used: {}, cold: {}, rel: {}, secrets: {}, rival: {}, argued: {}, heard: 0, trip: "", mute: false, read: 0 });
+for (const k of ["chose", "flags", "done", "seen", "ends", "cnt", "liar", "owe", "used", "cold", "rel", "secrets", "rival", "argued"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
 if (!Array.isArray(S.deeds)) S.deeds = [];
 if (typeof S.played !== "number") S.played = 0;
 
@@ -76,9 +80,48 @@ export function counters() {
     return c;
 }
 const scopeOf = s => (!s ? "*" : s === (ctx.town && ctx.town.id) || s === "midwood" || s === "lakewood" ? "street" : s);
+
+// ── 🗣️ landing 4: who KNOWS what (social.js): the relations graph + the deeds as the world knows them today ──
+let gCache = null, gKey = "", kCache = null, kKey = "";
+const relKey = () => JSON.stringify(S.rel);
+/** The relations both ways (+ what she changed: S.rel). */
+export function rels() { const k = relKey(); if (!gCache || k !== gKey) { gCache = SO.graph(CAST, S.rel); gKey = k; } return gCache; }
+/** The deeds with `w` = everyone who knows by today (cached per played day / deeds / relations / hushes). */
+export function knownDeeds() {
+    const k = S.played + "|" + S.deeds.length + "|" + (S.deeds.length ? S.deeds[S.deeds.length - 1].at : 0) + "|" + relKey() + "|" + S.deeds.reduce((a, d) => a + ((d.h && d.h.length) | 0) + (d.loud ? 1 : 0), 0);
+    if (!kCache || k !== kKey) { kCache = SO.known(S.deeds, CAST, rels(), S.played); kKey = k; }
+    return kCache;
+}
+const touched = () => { kCache = null; cCache = null; };
 /** A fact's level 0–3 in a scope (a group id, a person id, a town id → its street; none = everyone). */
-export function level(fact, scope) { return R.level(fact, scopeOf(scope), counters(), S.deeds, CAST); }
-export function facts(scope) { return R.facts(scopeOf(scope), counters(), S.deeds, CAST); }
+export function level(fact, scope) { return R.level(fact, scopeOf(scope), counters(), knownDeeds(), CAST); }
+export function facts(scope) { return R.facts(scopeOf(scope), counters(), knownDeeds(), CAST); }
+/** Who knows deed i (S.deeds index) today → [ids]. */
+export const whoKnows = i => [...SO.knowers(S.deeds[i], CAST, rels(), S.played).keys()];
+
+// ── 🤫 secrets she holds about others · 🤐 hers somebody wants hushed · 🤝 call-ins · 🗯️ arguments ──
+/** The secret she learned and hasn't decided about yet → { id, about, wants, line } | null */
+function heldSecret() {
+    for (const id of SECRET_ORDER) { const s = S.secrets[id]; if (s && !s.did && SECRETS[id]) return Object.assign({ id }, SECRETS[id]); }
+    return null;
+}
+function hushNow() { const h = SO.hushable(S.deeds, CAST, rels(), S.played); return h ? { who: h.who, k: h.d.k, d: h.d } : null; }
+/** Someone she owes, who's waited long enough, calls it in → id | "" */
+function callInNow() {
+    for (const [w, n] of Object.entries(S.owe)) if (n < 0 && CAST[w] && S.played - ((S.used["in:" + w]) | 0) >= FAVOUR.callAfter) return w;
+    return "";
+}
+/** A feud on the corner today (both of the pair still feuding; not argued in 3 played days) → ARGUE row | null */
+function argueNow() {
+    const G = rels();
+    for (const A of ARGUE) {
+        if ((G[A.a] || {})[A.b] !== "feud") continue;
+        const k = A.a + "|" + A.b;
+        if (S.argued[k] != null && S.played - S.argued[k] < 3) continue;
+        return A;
+    }
+    return null;
+}
 export const is = (fact, scope) => level(fact, scope) >= TUNE.isAt;
 
 /** Her state right now: sober · tipsy · drunk · high (features/buzz's boosts, feature-detected; none → sober). */
@@ -102,7 +145,22 @@ export function view() {
         town: (ctx.town && ctx.town.active && ctx.town.id) || "", day: S.played, adult: !!ctx.adult, power: !!(ctx.power && ctx.power.on) || FORCE.rung != null,
         plaques: FORCE.plaques != null ? FORCE.plaques : plaquesNow(), S,
         /** a deed of kind `k` within `days` played days */
-        didRecent: (k, days = 3) => S.deeds.some(d => d.k === k && S.played - (d.d | 0) <= days) });
+        didRecent: (k, days = 3) => S.deeds.some(d => d.k === k && S.played - (d.d | 0) <= days),
+        // (landings 4–6: who the social rows are about — held for the length of a talk, see run)
+        hush: () => (HOLD.hush !== undefined ? HOLD.hush : hushNow()),
+        secret: () => (HOLD.secret !== undefined ? HOLD.secret : heldSecret()),
+        callIn: () => (HOLD.callIn !== undefined ? HOLD.callIn : callInNow()),
+        argue: () => (HOLD.argue !== undefined ? HOLD.argue : argueNow()),
+        owes: w => S.owe[w] | 0 });
+}
+/** What the social rows point at, frozen while one is being offered / talked (so a talk never changes its subject). */
+const HOLD = {};
+const SUBJECT = { hushAsk: "hush", secretAsk: "secret", callIn: "callIn", argue: "argue" };
+function holdFor(row) {
+    for (const k of ["hush", "secret", "callIn", "argue"]) delete HOLD[k];
+    if (!row) return;
+    const fn = { hushAsk: hushNow, secretAsk: heldSecret, callIn: callInNow, argue: argueNow }[row.id];
+    if (fn) HOLD[SUBJECT[row.id]] = fn();
 }
 
 // ── deeds: what she did + who saw it (landing 4's gossip grows `w`) ──
@@ -112,7 +170,7 @@ export function did(kind, marks, witnesses = [], group = "") {
     const d = { k: kind, m: Object.assign({}, marks), w: witnesses.filter(Boolean), g: group || (witnesses[0] && person(witnesses[0]).group) || "", d: S.played, at: now() };
     S.deeds.push(d);
     while (S.deeds.length > TUNE.deeds) S.deeds.shift();
-    cCache = null; saveSoon();
+    touched(); saveSoon();
     note("deed", { kind });
     return d;
 }
@@ -131,6 +189,8 @@ export function resolve(id, who, opts = {}) {
     if (!live()) return r;
     if (id === "bribe" && opts.bribe > 0) { if (!wallet.spend(opts.bribe)) return Object.assign(r, { ok: false, broke: true }); }
     if (id === "lie" && !r.ok) S.liar[who] = 1;
+    // (an envelope that lands buys more than the moment: they owe her one — favours.js; capped)
+    if (id === "bribe" && r.ok && opts.bribe > 0 && FV.FAVOURS[who]) FV.owe(S, who, 1, FAVOUR.owe);
     if (opts.record !== false) did("stance:" + id, r.marks, [who].concat(opts.witness || []));
     saveSoon();
     note("stance", { id, who, ok: r.ok });
@@ -143,25 +203,32 @@ const K = { wait: null, running: null, play: 0, lastOffer: -1e9, runPlay: 0, las
 const ioDefault = { say: (n, t, o) => say(n, t, o), choose: (n, t, l, o) => choose(n, t, l, o) };
 function available(c, F, who) {
     if (c.careful && (F.state === "drunk" || F.state === "high")) return false;
-    if (c.cost && (F.coins | 0) < c.cost) return false;
+    const cost = R.val(c.cost, F) | 0;
+    if (cost && (F.coins | 0) < cost) return false;
     if (!R.meets(c.needs, F)) return false;
     if (c.stance && !ST.stances(person(who), P4(who), { only: [c.stance] }).length) return false;
     return true;
 }
 /** Run `row` now through `io` (a room's rt.say/choose, or the dialog box). → the choice key | "notnow" */
 export async function run(row, io = ioDefault, extra = {}) {
+    const hold = Object.assign({}, HOLD);
+    clearWait();
+    Object.assign(HOLD, hold);                     // (the subject stays put for the talk)
     const F = view();
+    let ok0 = false;
+    try { ok0 = !!row.when(F); } catch (e) { ok0 = false; }
+    if (!ok0) { holdFor(null); snooze(row, "stale"); return "notnow"; }      // (the moment passed — e.g. a reload)
     const who = R.val(row.who, F), P = person(who);
     K.running = row.id;
-    clearWait();
     const o = { emoji: P.icon, color: P.color, person: extra.person };
     const opts = (row.choices || []).filter(c => available(c, F, who));
-    const labels = opts.map(c => c.label).concat(NOT_NOW);
+    const labels = opts.map(c => R.val(c.label, F)).concat(NOT_NOW);
     let i = -1;
     try { i = await io.choose(P.name, R.val(row.ask, F), labels, o); } catch (e) { console.warn("[react] choose", e); }
     if (i < 0 || i >= opts.length) {
         snooze(row, "notnow");
         if (i >= 0) { try { await io.say(P.name, pickOf(NOT_NOW_REPLY), o); } catch (e) { /* */ } }
+        holdFor(null);
         K.running = null;
         return "notnow";
     }
@@ -169,13 +236,20 @@ export async function run(row, io = ioDefault, extra = {}) {
     let out = "", marks = {};
     if (c.stance) { const r = resolve(c.stance, who, { record: false }); out = r.ok ? "ok" : "no"; marks = r.marks; }
     const b = R.branchOf(c, out);
-    const cost = (c.cost | 0) + (b !== c ? b.cost | 0 : 0);
+    const cost = (R.val(c.cost, F) | 0) + (b !== c ? R.val(b.cost, F) | 0 : 0);
     if (cost > 0 && !wallet.spend(Math.min(cost, wallet.coins | 0))) { /* (she had it a moment ago — whatever's in her pocket) */ }
     for (const m of [c.stance ? null : c.marks, b !== c ? b.marks : null]) if (m) for (const k of Object.keys(m)) marks[k] = (marks[k] || 0) + m[k];
     const end = R.apply(S, row, c, out, S.played, F);
-    did(row.id + ":" + c.key, marks, [who].concat(row.witness || [], c.witness || [], b.witness || []), P.group);
+    // ($about / $b: the person the social row is about — the secret's subject, the other side of the argument)
+    const sec = F.secret && row.id === "secretAsk" ? F.secret() : null, arg = row.id === "argue" ? F.argue() : null;
+    const sub = id => (id === "$about" ? (sec && sec.about) : id === "$from" ? (sec && sec.from) : id === "$b" ? (arg && arg.b) : id);
+    const wit = [who].concat(row.witness || [], c.witness || [], b.witness || []).map(sub).filter(Boolean);
+    const deed = did(row.id + ":" + c.key, marks, wit, P.group);
+    social(row, b, F, who, sub, deed);
     if (b.boost) { try { ctx.perks && ctx.perks.give && ctx.perks.give(b.boost, { from: P.name }); } catch (e) { /* */ } }
     if (b.scandal) { try { ctx.power && ctx.power.scandal && ctx.power.scandal(); } catch (e) { /* */ } }
+    holdFor(null);
+    marksNow();
     S.seen[row.id] = now();
     saveSoon();
     K.last = { id: row.id, key: c.key, out, end };
@@ -185,6 +259,52 @@ export async function run(row, io = ioDefault, extra = {}) {
     K.running = null;
     return c.key;
 }
+/** A branch's social fields (situations/social.js): owe · hush · loud · secret · settle · cold · side · peace · rel. */
+function social(row, b, F, who, sub, deed) {
+    const oweN = (w, n) => { const v = FV.owe(S, w, n, FAVOUR.owe); if (v < 0 && n < 0) S.used["in:" + w] = S.played; };
+    if (typeof b.owe === "number") oweN(who, b.owe);
+    else if (b.owe) for (const [w, n] of Object.entries(b.owe)) oweN(sub(w), n);
+    const H = row.id === "hushAsk" ? F.hush() : null;
+    if (H && H.d) {
+        if (b.hush) (H.d.h || (H.d.h = [])).push(H.who);
+        if (b.loud) H.d.loud = true;
+        if (!b.hush && !b.loud) (H.d.h || (H.d.h = [])).push(H.who);        // (answered: they don't come back about this one)
+    }
+    if (b.secret && row.id === "secretAsk") {
+        const s = F.secret();
+        if (s && S.secrets[s.id]) { S.secrets[s.id].did = b.secret; S.secrets[s.id].d2 = S.played; S.secrets[s.id].to = who; }
+    }
+    if (b.settle) { delete S.owe[who]; delete S.used["in:" + who]; }
+    if (b.cold) S.cold[who] = S.played + FAVOUR.cold;
+    if (row.id === "argue") {
+        const A = F.argue();
+        if (A) {
+            S.argued[A.a + "|" + A.b] = S.played;
+            if (b.side === 0 || b.side === 1) { const win = b.side ? A.b : A.a, lose = b.side ? A.a : A.b; FV.owe(S, win, 1, FAVOUR.owe); S.rival[lose] = S.played; }
+            if (b.peace) { S.rel[A.a + "|" + A.b] = ""; delete S.rival[A.a]; delete S.rival[A.b]; }
+        }
+    }
+    if (b.rel) Object.assign(S.rel, b.rel);
+    // (a hush paid / a secret used on someone: the one person who knows has every reason to keep THAT quiet)
+    if (deed && (row.id === "hushAsk" || b.secret === "used")) deed.h = deed.w.slice();
+    if (b.cold && deed) deed.loud = true;                                   // (saying no to a call-in: the whole group hears)
+    touched();
+    saveSoon();
+}
+/** LANDING 6 — the world keeps the marks: people who moved up / out (laid over their records: cast.js › OVER). */
+export const MARKED = [
+    { id: "knish", when: () => S.ends.knish === "done", set: { name: "Mr. Knish", icon: "🧥", group: "street", at: "the unemployment office, telling everyone it was a misunderstanding" } },
+    { id: "pomerantz", when: () => S.ends.knish === "done", set: { name: "Sergeant Pomerantz", at: "the precinct desk (a bigger desk)" } },
+    { id: "sol", when: () => S.ends.sol === "seltzer", set: { at: "the Thirsty Scholar — he pours you seltzer before you sit" } },
+    { id: "kvetchman", when: () => S.ends.mayor === "scandal", set: { name: "Yenta Kvetchman, Editor-in-Chief", at: "The Midwood Shmooze (a new office, same desk)" } },
+    { id: "malka", when: () => S.ends.match === "pair", set: { at: "on the bench with Chaim" } },
+    { id: "chaim", when: () => S.ends.match === "pair", set: { at: "on the bench with Malka (not at the bar)" } },
+];
+export function marksNow() {
+    for (const k of Object.keys(OVER)) delete OVER[k];
+    for (const m of MARKED) { try { if (m.when()) OVER[m.id] = Object.assign({}, OVER[m.id] || {}, m.set); } catch (e) { /* */ } }
+}
+marksNow();
 function snooze(row, why) { S.seen[row.id] = now(); saveSoon(); note("snooze", { id: row.id, why }); emit("react:snooze", { id: row.id, why }); }
 
 // ── the waiting one (≤ 1) ──
@@ -200,6 +320,7 @@ function expire(why) {
     if (!w) return;
     const row = ROWS.find(r => r.id === w.id);
     clearWait();
+    holdFor(null);
     if (row) snooze(row, why);
 }
 const roomId = () => { const rt = current(); return ctx.state === "interior" && rt && rt.def && !rt.disposed ? rt.def.id : null; };
@@ -228,7 +349,10 @@ function passerBy(max = TUNE.streetNear) {
 /** Deliver `row` through its channel. opts.force: ignore the gap (tests / debug). → true when it's waiting for her. */
 export function offer(row, opts = {}) {
     if (!row || K.wait || S.wait || K.running || !live() || (row.adult && !ctx.adult)) return false;
-    const F = view(), who = R.val(row.who, F), P = person(who);
+    holdFor(row);
+    const F = view();
+    if (RECURRING.includes(row.id) && !HOLD[SUBJECT[row.id]]) { holdFor(null); return false; }     // (nobody to be about)
+    const who = R.val(row.who, F), P = person(who);
     const ch = R.channelOf(row), hook0 = R.val(row.hook, F) || "";
     if (ch === "street") {
         if (ctx.state !== "footRun" || !ctx.foot) return false;
@@ -303,12 +427,23 @@ on("boot", () => {
         if (S.wait && S.wait.ch === "text" && now() - S.wait.at > TUNE.waitText * 1000) expire("lapsed");
         if (K.play % TUNE.tick === 0) { try { check(); } catch (e) { console.warn("[react] check", e); } }
         try { streetLine(); } catch (e) { /* */ }
+        if (K.play % 10 === 0) { try { ruchie(); } catch (e) { /* */ } }
     }, 1000);
 });
 // (a room she walks into: the picker looks a beat after connect's own line — never two people at once)
 on("interior:enter", e => {
     const rt = current();
     if (!rt || !live() || !rt.def || !e || rt.def.id !== e.id) return;
+    // (a door that stays shut: after the seltzer ending, Sol pours her seltzer — the bar's drink spot, wrapped, no charge)
+    if (e.id === "bar" && S.ends.sol === "seltzer") {
+        const h = (rt.hots || []).find(x => x.id === "courage");
+        if (h && !h.__react) {
+            const was = h.action, wasLabel = h.label;
+            h.__react = true;
+            h.label = () => (live() && S.ends.sol === "seltzer" ? "🥤 Sol's already pouring you a seltzer" : typeof wasLabel === "function" ? wasLabel() : wasLabel);
+            h.action = r => (live() && S.ends.sol === "seltzer" ? r.say("Sol", "Seltzer. On the house. Don't look at me like that — we agreed.", { person: r.byId.bartender, emoji: "🍸", color: "#8E1E3C" }) : was(r));
+        }
+    }
     if (!ROWS.some(r => r.where === "room:" + e.id)) return;
     try { rt.wait(6.5).then(() => { if (!rt.disposed && current() === rt) check(); }); } catch (e2) { /* */ }
 });
@@ -319,13 +454,50 @@ function streetLine() {
     if (ctx.state !== "footRun" || !ctx.town || !ctx.town.active || abroad() || ctx.dialogOpen || K.wait) return;
     if ((K.streetT += 1) < K.streetNext) return;
     K.streetT = 0; K.streetNext = TUNE.streetLine[0] + ((K.lineI * 37) % (TUNE.streetLine[1] - TUNE.streetLine[0]));
-    const L = LINES.filter(l => endIs(l.end));
+    const L = linesNow();
     if (!L.length) return;
     const o = passerBy(14);
     if (!o || !ctx.foot.say) return;
     const l = L[K.lineI++ % L.length];
     ctx.foot.say(o, l.line, 3);
-    note("line", { line: l.line });
+    if (l.secret) { S.secrets[l.secret] = { d: S.played }; S.heard = (S.heard | 0) + 1; saveSoon(); }
+    note("line", { line: l.line, secret: l.secret || "" });
+}
+/** What the street can say right now: the ends' lines · a RIVAL who shows up where she goes · a secret she OVERHEARS
+ *  (someone telling someone else as she walks past: one at a time, every other line, the first time she hears it). */
+export function linesNow() {
+    const L = LINES.filter(l => endIs(l.end));
+    for (const [id, d] of Object.entries(S.rival)) if (S.played - d <= 7 && CAST[id]) L.push({ line: `${person(id).name}: "Oh. YOU. Of course you're here. Everywhere I go — you."`, rival: id });
+    const next = SECRET_ORDER.find(id => !S.secrets[id]);
+    if (next && (K.lineI % 2 === 0 || !L.length)) { const s = SECRETS[next]; L.unshift({ line: `${person(s.from).name}, to someone else: "${s.line}"`, secret: next }); }
+    return L;
+}
+/** Learn a secret now (a situation, a test). */
+export function learn(id) { if (SECRETS[id] && !S.secrets[id]) { S.secrets[id] = { d: S.played }; saveSoon(); return true; } return false; }
+
+// ── ✈️ her standing follows her abroad: Dodah Ruchie has heard (one text a trip) ──
+function ruchie() {
+    if (!abroad() || !textOk()) return;
+    const trip = String((ctx.abroad && ctx.abroad.ticket && (ctx.abroad.ticket.id || ctx.abroad.ticket.at)) || S.played);
+    if (S.trip === trip) return;
+    const b = SO.biggest(S.deeds, CAST, rels(), S.played, 14);
+    if (!b) return;
+    S.trip = trip; saveSoon();
+    const P = person("ruchie");
+    try { ctx.phone.text({ from: `${P.icon} ${P.name}`, emoji: P.icon, color: P.color, msg: `Lulu! Your mother tells me you ${SO.what(b, TELL).replace(/^Lulu /, "")}. In JERUSALEM we heard. Call me.`, thread: "react:ruchie", dur: 4 }); } catch (e) { /* */ }
+    note("ruchie", { k: b.k });
+}
+
+// ── 🗞️ the group chat (read-only; one message each time the story reached a chatty person) + the paper's weekly line ──
+export function chatNow() {
+    if (!live()) return [];
+    const extra = [];
+    const b = SO.biggest(S.deeds, CAST, rels(), S.played, 7);
+    if (b) extra.push({ day: S.played, who: PAPER.who, text: PAPER.line.replace("{what}", SO.what(b, TELL).replace(/^Lulu /, "")), paper: true });
+    for (const [id, s] of Object.entries(S.secrets)) if (s.did === "told" && SECRETS[id]) extra.push({ day: s.d2 | 0, who: SECRETS[id].wants, text: `EVERYONE. ${SECRETS[id].line} (You didn't hear it from me. You heard it from me.)` });
+    for (const [k, v] of Object.entries(S.rel)) if (v === "" ) { const [a, c] = k.split("|"); if (CAST[a] && CAST[c]) extra.push({ day: S.played, who: "grossman", text: `${person(a).name} and ${person(c).name} SHOOK HANDS. On the corner. I have a picture. It's blurry. It happened.` }); }
+    if (S.ends.match === "pair") extra.push({ day: (S.chose.introduceNext && S.chose.introduceNext.d) | 0, who: "gold", text: "My niece Malka and Chaim — the soup one — are on the bench. TOGETHER. Lulu's doing. I'm not crying, you're crying." });
+    return SO.chat(S.deeds, CAST, rels(), S.played, TELL, VOICE, extra);
 }
 
 // ── end states the world shows: connect rows (a person's line, an offer that's a thing) ──
@@ -386,9 +558,92 @@ export function seen() {
 }
 function seenHtml() {
     const L = seen();
-    if (!L.length) return "";
-    return `<div class="rx-seen">` + L.map(s => `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${s.icon}</span><span class="lp-tx"><b>${esc(s.name)}</b><small>${esc(s.line)}</small></span></div>`).join("") + `</div>`;
+    const led = ledgerHtml();
+    const mute = live() && S.mute ? `<button class="btn lp-row rx-unmute"><span class="lp-av">🥯</span><span class="lp-tx"><b>Show the group chat again</b><small>${esc(SO.CHAT.name)} — muted</small></span></button>` : "";
+    if (!L.length && !led && !mute) return "";
+    return `<div class="rx-seen">` + L.map(s => `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${s.icon}</span><span class="lp-tx"><b>${esc(s.name)}</b><small>${esc(s.line)}</small></span></div>`).join("") + led + mute + `</div>`;
 }
+
+// ── 🤝 LANDING 5: favours (favours.js) — what they owe her, asked in a talk or from the ledger ──
+const day = () => S.played;
+/** What `who` can do for her right now → [{ id, label, … }] */
+export function favours(who) { return live() ? FV.askable(who, S, day(), !!ctx.adult) : []; }
+/** Ask `who` for favour `id`: spends what they owe, runs it through the hook it's wired to. → { id, said } | null.
+ *  No kind pays coins (favours.js › KINDS). */
+export function ask(who, id) {
+    if (!live()) return null;
+    const f0 = favours(who).find(x => x.id === id);
+    if (!f0 || !DO[f0.do]) return null;
+    let ok = false;
+    try { ok = DO[f0.do](f0, who) !== false; } catch (e) { console.warn("[react] favour", e); ok = false; }
+    if (!ok) return null;                                         // (it didn't apply here — they still owe her)
+    const f = FV.spend(who, id, S, day(), !!ctx.adult);
+    saveSoon();
+    note("favour", { who, id });
+    emit("react:favour", { who, id, kind: f0.do });
+    return Object.assign({ said: FAVOUR_SAID[f0.do] || "Done. We're square." }, f);
+}
+const FAVOUR_SAID = { waive: "Next one's on me. ONE.", open: "Come by the lot. I'll start low. Lower than low.", heat: "She was with me. All night. Ask anyone. (Don't ask anyone.)",
+    ticket: "What ticket? I don't see a ticket.", boost: "Here. Don't tell the others.", flag: "Done. Go. Before I change my mind." };
+/** The hooks a favour runs through (favours.js › KINDS). Returning false = it doesn't apply now (nothing spent). */
+const DO = {
+    waive: f => { const C = ctx.connect; if (!C || !C.give) return false; return C.give({ kind: "waive", where: f.where, max: f.max, say: `🤝 ${f.label}`, wait: f.label, days: 3 }); },
+    open: f => { const C = ctx.connect; if (!C || !C.give) return false; return C.give({ kind: "open", where: f.where, pct: f.pct, say: "🤝 like I said — under the sticker", wait: f.label, days: 7 }); },
+    heat: () => { const L = ctx.law; if (!L || !L.clearHeat) return false; L.clearHeat("🤝 An alibi — nobody's looking for you now", { lowKey: true }); return true; },
+    ticket: f => { const C = ctx.cameras; if (!C || !C.lose || !C.tickets) return false; const t = C.tickets().find(x => ["new", "mailed", "late"].includes(x.stage) && x.owed > 0 && x.owed <= f.max); return t ? C.lose(t.id, f.max) > 0 : false; },
+    boost: (f, who) => { const P = ctx.perks; if (!P || !P.give) return false; P.give(f.boost, { from: person(who).name }); return true; },
+    flag: f => { S.flags["fav:" + f.flag] = 1; return true; },
+};
+/** A one-shot flag a favour left (the bouncer's door, the Permits stamp): true once, then gone. */
+export function useFlag(k) { if (!live() || !S.flags["fav:" + k]) return false; delete S.flags["fav:" + k]; saveSoon(); return true; }
+/** Did she refuse `who` a call-in lately (their favours are closed)? */
+export const cold = who => live() && (S.cold[who] | 0) > S.played;
+function ledgerHtml() {
+    if (!live()) return "";
+    const L = FV.ledger(S);
+    if (!L.theyOwe.length && !L.sheOwes.length) return "";
+    let h = `<div class="lp-note rx-ledger">🤝 <b>Favours</b> · who owes you, whom you owe</div>`;
+    if (K.asked) { h += `<div class="lp-note rx-said">${esc(K.asked)}</div>`; K.asked = ""; }
+    for (const [w, n] of L.theyOwe) {
+        const P = person(w), fs = favours(w);
+        h += `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)} owes you${n > 1 ? " two" : " one"}</b><small>${fs.length ? esc(fs.map(f => f.label).join(" · ")) : cold(w) ? "not after you said no" : "nothing they can do right now"} · now: ${esc(whereAt(w, new Date(now()).getHours()))}</small></span></div>`;
+        for (const f of fs) h += `<button class="btn lp-row rx-ask" data-who="${esc(w)}" data-id="${esc(f.id)}"><span class="lp-av">🤝</span><span class="lp-tx"><b>Ask: ${esc(f.label)}</b><small>a text to ${esc(P.name.replace(/^The /, "the "))} — one favour</small></span></button>`;
+    }
+    for (const [w, n] of L.sheOwes) { const P = person(w); h += `<div class="btn lp-row nonav rx-row" style="pointer-events:none"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>You owe ${esc(P.name.replace(/^The /, "the "))}${n > 1 ? " two" : " one"}</b><small>they'll call it in — saying no costs</small></span></div>`; }
+    return h;
+}
+// (the ledger's Ask buttons: connect's page renders our html — one delegated listener on the phone)
+if (typeof document !== "undefined") document.addEventListener("click", e => {
+    const u = e.target && e.target.closest && e.target.closest(".rx-unmute");
+    if (u) { S.mute = false; saveSoon(); try { u.remove(); } catch (e2) { /* */ } return; }
+    const b = e.target && e.target.closest && e.target.closest(".rx-ask");
+    if (!b) return;
+    const r = ask(b.dataset.who, b.dataset.id);
+    K.asked = r ? `${person(b.dataset.who).name}: “${r.said}”` : "Not right now — they'll still owe you.";
+    try { b.closest(".rx-seen").outerHTML = seenHtml(); } catch (e2) { /* */ }
+});
+
+// ── 📱 the group chat pin (read-only, mutable — "put it away": never a pop-up, no badge buzz) ──
+function chatHtml() {
+    const M = chatNow();
+    const head = `<div class="lp-note">🥯 <b>${esc(SO.CHAT.name)}</b> · the neighbourhood group chat (read-only — you were added by your mother)</div>`;
+    const body = M.length ? M.map(m => { const P = person(m.who); return `<button class="btn lp-row rx-chat"><span class="lp-av">${P.icon}</span><span class="lp-tx"><b>${esc(P.name)}</b><small>${esc(m.text)}</small></span></button>`; }).join("")
+        : `<p class="lp-empty">Nobody's talking about you. Yet.</p>`;
+    return head + body + `<button class="btn lp-row" id="rxMute"><span class="lp-tx"><b>${S.mute ? "Unmute the group" : "🔕 Mute the group"}</b><small>${S.mute ? "it'll show in Messages again" : "it goes away from Messages; Who knows you keeps a way back"}</small></span></button>`;
+}
+on("boot", () => {
+    try {
+        if (!ctx.phone || !ctx.phone.addPin) return;
+        ctx.phone.addPin({ id: "reactChat", order: 57.2, visible: () => live() && !S.mute && chatNow().length > 0,
+            row: () => { const M = chatNow(), last = M[M.length - 1]; const n = Math.max(0, M.length - (S.read | 0)); return { icon: "🥯", color: "#6D4C41", title: SO.CHAT.name, sub: last ? `${person(last.who).name}: ${last.text}` : "", badge: n || null }; },
+            render(el) {
+                S.read = chatNow().length; saveSoon();
+                el.innerHTML = chatHtml();
+                const m = el.querySelector("#rxMute");
+                if (m) m.addEventListener("click", () => { S.mute = !S.mute; saveSoon(); el.innerHTML = chatHtml(); });
+            } });
+    } catch (e) { console.warn("[react] chat pin", e); }
+});
 
 // ── the service ──────────────────────────────────────────────────────────
 ctx.react = {
@@ -406,13 +661,21 @@ ctx.react = {
     get waiting() { return K.wait ? { id: K.wait.id, ch: K.wait.ch } : S.wait ? { id: S.wait.id, ch: "text" } : null; },
     add(row) { if (row && row.id && !ROWS.some(r => r.id === row.id)) ROWS.push(row); },
     addWorld, addLine: l => LINES.push(l), addPerson,
+    // 🗣️ landings 4–6: who knows what · the group chat · secrets · favours + debts · the marks the world keeps
+    whoKnows, chat: chatNow, lines: linesNow, learn, favours, ask, useFlag, cold, whereAt,
+    /** The ledger → { theyOwe: [[who, n]], sheOwes: [[who, n]] } */
+    ledger: () => FV.ledger(S),
+    ledgerShown: () => live() && (Object.keys(S.owe).length > 0 || !!S.mute),
+    person, rels,
     CAST, ROWS, CHAINS, FACTS, GROUPS,
     debug: {
         S, K, LOG, FORCE, R, ST, SWITCH, ROWS, WORLD, LINES, counters, check, offer: (id, o) => offer(ROWS.find(r => r.id === id), Object.assign({ force: true }, o)),
-        run: id => run(ROWS.find(r => r.id === id)), expire, answerText, newDay, view,
+        run: id => run(ROWS.find(r => r.id === id)), expire, answerText, newDay, view, HOLD, FV, SO, DO, MARKED, marksNow, knownDeeds, ruchie,
+        owe(who, n) { const v = FV.owe(S, who, n, FAVOUR.owe); if (n < 0) S.used["in:" + who] = S.played; saveSoon(); return v; },
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { S.played += n; saveSoon(); return S.played; },
-        reset() { S.deeds = []; S.chose = {}; S.flags = {}; S.done = {}; S.seen = {}; S.ends = {}; S.cnt = {}; S.liar = {}; S.played = 0; S.wait = null; clearWait(); K.running = null; K.lastOffer = -1e9; K.last = null; LOG.length = 0; FORCE.state = null; FORCE.counters = null; FORCE.rung = null; FORCE.plaques = null; cCache = null; saveSoon(); },
+        reset() { S.deeds = []; S.chose = {}; S.flags = {}; S.done = {}; S.seen = {}; S.ends = {}; S.cnt = {}; S.liar = {}; S.played = 0; S.wait = null; clearWait(); holdFor(null);
+            S.owe = {}; S.used = {}; S.cold = {}; S.rel = {}; S.secrets = {}; S.rival = {}; S.argued = {}; S.heard = 0; S.trip = ""; S.mute = false; S.read = 0; touched(); marksNow(); K.running = null; K.lastOffer = -1e9; K.last = null; LOG.length = 0; FORCE.state = null; FORCE.counters = null; FORCE.rung = null; FORCE.plaques = null; cCache = null; saveSoon(); },
     },
 };
 FORCE.plaques = null;

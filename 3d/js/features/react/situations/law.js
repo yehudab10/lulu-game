@@ -9,11 +9,11 @@ export const ROWS = [
       hook: "Psst. Lulu. Remember me? Officer Knish. The Kugel Fund?",
       ask: "My kid graduates Sunday. The DJ costs like a car. You're a friend of the Fund — a little something?",
       choices: [
-          { key: "pay", label: "✉️ A little something", cost: 40, say: "You're a doll. The DJ thanks you. The DJ is my cousin.", flags: { knish: "paid" }, marks: { crooked: 2 } },
+          { key: "pay", label: "✉️ A little something", cost: 40, say: "You're a doll. The DJ thanks you. The DJ is my cousin.", flags: { knish: "paid" }, marks: { crooked: 2 }, owe: 1 },
           { key: "no", label: "🫵 \"No more envelopes\"", stance: "blunt",
             ok: { say: "Okay, okay. Forget it. Forget ME. I was never here.", flags: { knish: "refused" } },
             no: { say: "…Sure. Sure. I'll remember your plates. I'm good with plates.", flags: { knish: "sour" } } },
-          { key: "report", label: "🙋 Tell Officer Pomerantz", careful: true, say: "Tell— Pomerantz? You wouldn't. …You would. You've got the face.", flags: { knish: "reported" }, marks: { trusted: 2 } },
+          { key: "report", label: "🙋 Tell Officer Pomerantz", careful: true, say: "Tell— Pomerantz? You wouldn't. …You would. You've got the face.", flags: { knish: "reported" }, marks: { trusted: 2 }, owe: { ostrow: 1 } },
       ] },
     // ── …a played day later: Knish again — or the desk, if she told ──
     { id: "copNext", chain: "cop", thread: "knish", who: F => (k(F, "reported") ? "pomerantz" : "knish"), where: "street", weight: 4,

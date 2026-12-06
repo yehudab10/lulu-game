@@ -8,7 +8,25 @@
 5. ETHICS: deeds move facts; end states are connect rows (a line, an offer, a refusal) + street lines + one line per group in 📱 › 🤝 Who knows you.
 6. Tests `reactrules` (pure) + `react` (played).
 
-## Landings 4–6 (the owner, 2026-12-06: "take it even further") — the model is shaped for them now
+## Landings 4–6 — BUILT on the branch (one landing; the plan below is what it does)
+- (4) `cast.js` 33 people · `social.js` gossip (delays family 0 / friend 1 / debt 1 / feud 2, ≤ 3 tellers, tough = quiet,
+  hushed = quiet, loud = the whole group) · the 🥯 Avenue J Shmooze pin (read-only, Mute; the Kvetch's weekly line lives
+  there because ci/hud took the Kvetch out of the phone) · `secrets.js` 7 secrets (overheard on foot → `secretAsk`) ·
+  `hushAsk` (one nosy / greedy witness wants something).
+- (5) `favours.js` 17 favours / 16 people, kinds waive · open · heat · ticket · boost · flag; earned by situation branches
+  (`owe`), a kept secret (the one who let it slip), a warned / used secret (its subject), siding in an argument, an envelope
+  that lands; asked in a talk (`talks.js › talk` puts "🤝 Call in a favour" first) or from the ledger's Ask buttons;
+  `callIn` after 2 played days, "not this time" = their favours closed 7 days + trusted −2 told LOUD. One small addition
+  outside: `ctx.connect.give(o)`.
+- (6) the marks: `MARKED` (Knish → Mr. Knish at the unemployment office, Sergeant Pomerantz, Sol's seltzer, the
+  Shmooze's Editor-in-Chief, Chaim + Malka on the bench), Sol pours seltzer at the bar's drink spot after the seltzer end,
+  a rival's line where she goes (7 played days), Big Schlomo's shut door after a refused call-in, `argue` on the corner
+  (side / shake hands → the feud is gone from the map), Dodah Ruchie's text abroad (one a trip).
+- Not built (no hook): Tuvia's tow, the teller's late fee, Dr. Feh's note for court, the Eim Bayit's curfew, the
+  realtor's first look, the gabbai (a gossip node only — paperwork, never the service); shop signs / hours changing, a
+  bench or a wall with her name (no 3D prop: the marks are lines, names and doors).
+
+## Landings 4–6 (the owner, 2026-12-06: "take it even further") — the model was shaped for them in landing 1
 - People are RECORDS (`cast.js`: id, name, group, town, nature, rel { id: family | friend | feud | debt }); deeds carry WITNESSES (`w: [ids]`) so a person knows only what they saw (or, from landing 4, were told); facts per person = what THEY know.
 - (4) the cast to ~30–40, where they are by the hour, GOSSIP along `rel` with a delay (a deed's `w` grows; told in the teller's voice), SECRETS (deeds nobody else saw; hers + theirs), a read-only parody group chat pin in 📱.
 - (5) FAVOURS + DEBTS: each cast record gets `can: [favour ids]` wired to hooks that exist; a ledger `S.owe` { person: ± }; ✋ "ask a favour" in a talk; people call in what she owes.

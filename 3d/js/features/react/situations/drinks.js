@@ -39,7 +39,7 @@ export const ROWS = [
             ok: { say: "…Okay. Apology accepted. The carpet forgives you too.", end: "forgiven" },
             no: { say: "Sorry's a start. Seltzer's the middle. We'll see about the end.", end: "seltzer" } },
           { key: "shrug", label: "🤷 Seltzer's fine", needs: { fn: F => was(F, "barred") }, say: "Seltzer it is. With the little umbrella, because I'm not a monster.", end: "seltzer" },
-          { key: "pay", label: "💸 Pay the tab", cost: 25, needs: { fn: F => was(F, "one") || was(F, "tab") }, say: "Paid! I'm taking the magnet off. I'm keeping the magnet.", end: "square", marks: { trusted: 1 } },
+          { key: "pay", label: "💸 Pay the tab", cost: 25, needs: { fn: F => was(F, "one") || was(F, "tab") }, say: "Paid! I'm taking the magnet off. I'm keeping the magnet.", end: "square", marks: { trusted: 1 }, owe: { sol: 1 } },
           { key: "walk", label: "🚪 Walk out on it", needs: { fn: F => was(F, "one") || was(F, "tab") }, say: "…Did she just— SHE DID. Schlomo! The magnet stays!", end: "tab", marks: { crooked: 2 } },
       ] },
 
@@ -50,7 +50,7 @@ export const ROWS = [
       ask: "My car's right there. You'll drive? You look fine. You look GREAT. You look like two of you.",
       choices: [
           { key: "auto", label: "⚡ Call him a Tushla on AUTO", cost: 12, say: "A robot drives me? Like a KING. Tell it I'm a king.", flags: { chaimHome: "auto" }, marks: { trusted: 1 } },
-          { key: "couch", label: "🛋️ \"Sleep on Ima's couch\"", say: "Your mother's couch! The one with the plastic! I'll stick to it. Literally.", flags: { chaimHome: "couch" }, marks: { generous: 1 } },
+          { key: "couch", label: "🛋️ \"Sleep on Ima's couch\"", say: "Your mother's couch! The one with the plastic! I'll stick to it. Literally.", flags: { chaimHome: "couch" }, marks: { generous: 1 }, owe: { chaim: 1 } },
           { key: "drive", label: "🔑 Fine — give me the keys", say: "WHEEEE— wait, which one's the brake? Kidding. Which one is it?", flags: { chaimHome: "drove" }, marks: { wild: 2 } },
           { key: "mess", label: "🫵 \"You're a mess, Chaim\"", stance: "blunt",
             ok: { say: "…I am a mess. Okay. I'll walk. Slowly. In a straight line. Ish.", flags: { chaimHome: "walked" } },
