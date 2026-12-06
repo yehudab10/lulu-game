@@ -130,13 +130,15 @@ ctx.cityhall = {
     /** A ribbon cutting is on right now: { what, town, phase, x, z } | null */
     get ribbon() { const R = RUN.ribbon; return R ? { what: R.what, town: R.town, phase: R.phase, x: R.x, z: R.z, snipped: R.snipped } : null; },
     windows: WIN_HOOKS,
+    /** 🎩 roadmap 58 (features/power): a ribbon cutting where SHE cuts it (o.hers) — up her sidewalk, like any other. → bool */
+    cutRibbon: (o = {}) => startRibbon(null, o),
     /** Stage 2 — the town's ledger: property tax, fees, the lien (tax.js / fees.js / court.js / pay.js). */
     tax: { tick: TAXES.taxTick, owed: TAXES.owed, quote: TAXES.quote, payNow: TAXES.payNow, payOnly: TAXES.payOnly, taxToday: TAXES.taxToday, lienOn: TAXES.lienOn,
         ruleLien: TAXES.ruleLien, newDay: TAXES.newDay, addLine: TAXES.addLine, get ledger() { return TAXES.ledger; }, TX: TAXES.TX, CT },
     fees: { charge: FEESM.charge, feesToday: FEESM.feesToday, FE: FEESM.FE },
     contactRender,
     /** Stage 3 — permits (permits.js) + the inspector (inspect.js). */
-    permits: { need: PERMITS.needPermit, has: PERMITS.hasPermit, open: PERMITS.openPermits, stampWindow: PERMITS.stampWindow, PM: PERMITS.PM },
+    permits: { need: PERMITS.needPermit, has: PERMITS.hasPermit, open: PERMITS.openPermits, stampWindow: PERMITS.stampWindow, wave: PERMITS.wavePermit, PM: PERMITS.PM },
     inspect: { start: INSPECT.startInspection, end: INSPECT.endInspection, inspector: INSPECT.inspector, homesHere: INSPECT.homesHere, IN: INSPECT.IN, reset: INSPECT.inspectReset },
     /** Stage 4 — protests (protest.js). */
     protest: { start: PROTEST.protestStart, stop: PROTEST.protestStop, hours: PROTEST.protestHours, topic: PROTEST.topicToday, chant: PROTEST.startChant, PR: PROTEST.PR },

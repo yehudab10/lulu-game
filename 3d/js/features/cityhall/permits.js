@@ -32,6 +32,20 @@ export function needPermit(kind, home = null) {
 /** Has she a granted permit for this home (or, with no home, for this kind)? */
 export const hasPermit = (home, kind = null) => P.granted.some(g => (home && g.home === home) || (!home && kind && g.kind === kind));
 export const openPermits = () => P.open.slice();
+/** 🎩 roadmap 58 (features/power): the mayor waves her oldest open permit through — granted without the three windows.
+ *  → { kind, form } | null (none open). */
+export function wavePermit() {
+    const p = P.open[0];
+    if (!p) return null;
+    const def = PERMITS[p.kind];
+    P.open.splice(0, 1);
+    P.granted.push({ kind: p.kind, home: p.home, at: Date.now(), waved: true });
+    if (P.granted.length > 30) P.granted.shift();
+    saveSoon();
+    stat("cityhallPermits");
+    emit("cityhall:permit", { phase: "granted", kind: p.kind, home: p.home, waved: true });
+    return { kind: p.kind, form: def ? def.form : "permit" };
+}
 /** Where the stamp is today: Taxes, unless Taxes is the closed window (then Complaints). */
 export const stampWindow = () => (closedWindow() === 1 ? "complaints" : "taxes");
 const winName = id => (WINDOWS.find(w => w.id === id) || { label: id }).label;

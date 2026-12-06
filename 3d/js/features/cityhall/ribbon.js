@@ -57,7 +57,7 @@ function thingParts(what) {
 }
 
 /** Start a ribbon cutting near her now (tests: force). → bool */
-export function startRibbon(at = null) {
+export function startRibbon(at = null, opts = {}) {
     if (RUN.ribbon || !inTown()) return false;
     const lp = herPos(), road = ctx.world && ctx.world.road;
     if (!lp || !road || !road.town) return false;
@@ -80,7 +80,7 @@ export function startRibbon(at = null) {
     const Sx = road.point(s, sd * st.curb, {});
     const nx = Sx.x - P.x, nz = Sx.z - P.z, nl = Math.hypot(nx, nz) || 1;      // toward the street
     const R = RUN.ribbon = { world: at ? at.t0 : null, wkey: at ? at.key : null, town, what: it.what, speech: it.speech, x: P.x, z: P.z, ux, uz, nx: nx / nl, nz: nz / nl, t: 0, phase: "wait", seen: false,
-        snipped: false, held: false, group: null, halves: [], people: [], mayor: null, rm: null, cheerT: 0 };
+        snipped: false, held: false, group: null, halves: [], people: [], mayor: null, rm: null, cheerT: 0, hers: !!opts.hers };
     const g = R.group = new THREE.Group();
     g.position.set(P.x, 0, P.z);
     g.rotation.y = Math.atan2(R.ux, R.uz) - Math.PI / 2;     // local +x along the sidewalk, +z toward the street
@@ -141,6 +141,13 @@ async function help() {
     if (!R || R.snipped || ctx.dialogOpen) return;
     R.asking = true;
     const T = TOWNS[R.town] || TOWNS.lakewood;
+    if (R.hers) {                  // (🎩 roadmap 58: the mayor's favour — he hands HER the big scissors)
+        const k = await choose(T.mayor.short, RIBBON_HELP.hersAsk, RIBBON_HELP.hersOpts, { emoji: "✂️" });
+        R.asking = false;
+        if (RUN.ribbon !== R) return;
+        if (k === 0) { R.held = true; R.byHer = true; stat("cityhallRibbonsCut"); log("help", { how: "cut" }); snip(R); say(ctx.foot.obj, RIBBON_HELP.hersCut, 2.6); }
+        return;
+    }
     const i = await choose(T.mayor.short, RIBBON_HELP.ask, RIBBON_HELP.opts, { emoji: "✂️" });
     R.asking = false;
     if (RUN.ribbon !== R) return;
@@ -153,7 +160,7 @@ function snip(R) {
     R.snipped = true; R.phase = "cut"; R.t = Math.max(R.t, 0); R.cutT = 0;
     S.ribbons = (S.ribbons || 0) + 1; saveSoon();
     if (R.mayor) say(R.mayor.obj, "*SNIP!*", 1.6);
-    emit("cityhall:ribbon", { phase: "snip", what: R.what, town: R.town, held: R.held });
+    emit("cityhall:ribbon", { phase: "snip", what: R.what, town: R.town, held: R.held, hers: !!R.byHer });
     log("snip", { held: R.held });
 }
 export function endRibbon(why = "") {
@@ -237,7 +244,7 @@ export function ribbonTick(dt) {
     } else if (R.phase === "speech") {
         R.speechT += dt;
         if (R.speechT > 1.8 && !R.crowdSaid && R.people[2]) { R.crowdSaid = true; say(R.people[2].obj, pick(RIBBON_CROWD), 1.8); }
-        if (R.world != null ? R.t > 13 : (R.speechT > 7 && !R.asking)) snip(R);
+        if (R.world != null ? R.t > 13 : (R.speechT > (R.hers ? 45 : 7) && !R.asking)) snip(R);      // (hers: he waits for her)
     } else if (R.phase === "cut") {
         R.cutT += dt;
         if (R.cutT < 0.1) R.cheerT = 3.2;

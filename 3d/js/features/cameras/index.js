@@ -508,5 +508,17 @@ ctx.cameras = {
     /** Does camera i see (and ticket) right now? (school hours, a covered lens…) */
     sees: i => { const c = CM.cams[i]; return !!c && live()(c); },
     get warrant() { return S.warrant; },
+    /** 🎩 roadmap 58 (features/power): the mayor "loses" ticket `id` — only one not yet a summons / served, owed ≤ max:
+     *  its lines waived on City Hall's ledger, the ticket dismissed. → the coins it no longer owes (0 = not that one). */
+    lose(id, max = 150) {
+        const t = S.tickets.find(x => x.id === id);
+        if (!t || !open(t) || !["new", "mailed", "late"].includes(t.stage)) return 0;
+        const n = owedOf(t);
+        if (!(n > 0) || n > max) return 0;
+        for (const r of t.refs) { const b = billOf(r); if (b && !b.paid) { b.paid = true; b.waived = true; } }
+        t.stage = "dismissed"; t.unread = false;
+        saveSoon(); log("lost", { id, n });
+        return n;
+    },
     debug: { S, CM, buildCams, check, fire, ladder, rule, owedOf, inZone, addCase, noTicket },
 };
