@@ -495,7 +495,7 @@ function hopIn(v, opts = {}) {
     // 🎥 the door shot (ci/camfix): the beat is watched from a clear three-quarter shot, the picture glides there (a cut if
     // the glide would pass through her head), and the driving camera takes over with one eased glide once she's seated
     if (door && !hurry && ctx.camera && ctx.cam && ctx.cam.blend && !ctx.skipping) {
-        const shot = pickDoorShot(v, side, clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: v.state === "worldPullOut" ? "front" : "behind" });
+        const shot = pickDoorShot(v, side, clipCam, ctx.camera, [door, F.lulu.obj, ctx.car.obj], { her: F.pos, next: "behind" });
         if (shot) {
             g.shot = shot;
             // (a glide from a picture that doesn't show her properly — her head off the screen, the lens in her hair —
