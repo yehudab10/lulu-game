@@ -16,11 +16,13 @@
 //  ctx.jerusalem { active, built, debug }
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from "three";
-import { ctx, on, hook, addActor, setState } from "../../core/ctx.js";
+import { ctx, on, hook, setState } from "../../core/ctx.js";
 import { PL, toWorld } from "../town/plan.js";
 import { debugTown, regionNow } from "./clock.js";
 import { drop } from "./geo.js";
 import { buildStreets } from "./streets.js";
+import { buildShuk, shukDebug } from "./shuk.js";
+import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
 
 export const J = { active: false, group: null, pending: 0, built: [], parts: {}, hooks: [] };
 const inJlm = () => !!(ctx.town && ctx.town.active && ctx.town.id === "jerusalem");
@@ -52,11 +54,11 @@ on("town:enter", e => {
     ctx.scene.add(J.group);
     for (const h of J.hooks) start1(h);
     J.group.updateMatrixWorld(true);
-    addActor({ foot: true, update: dt => {
-        if (!J.active) return false;
-        for (const k in J.parts) { const p = J.parts[k]; if (p.tick) { try { p.tick(dt); } catch (err) { console.error("[jerusalem] tick", k, err); } } }
-        return true;
-    } });
+});
+// (every frame while she's in Jerusalem: the pieces' ticks — a hud hook, like the debug entry: it runs in every play state)
+hook("hud", dt => {
+    if (!J.active) return;
+    for (const k in J.parts) { const p = J.parts[k]; if (p.tick) { try { p.tick(dt || 1 / 60); } catch (err) { console.error("[jerusalem] tick", k, err); } } }
 });
 function stop() {
     for (const k in J.parts) { const p = J.parts[k]; if (p.dispose) { try { p.dispose(); } catch (e) { /* gone */ } } }
@@ -68,6 +70,24 @@ on("town:leave", e => { if (J.active && (!e || !e.town || e.town === "jerusalem"
 on("title", () => { if (J.active) stop(); });
 
 addPiece("streets", buildStreets);
+addPiece("shuk", buildShuk);
+addPiece("oldcity", buildOldCity);
+
+// ── 📍 on the 📱 Map while she's in Jerusalem, each with what she gets there (none for the Kotel: a quiet place) ──
+const PINS = [
+    { id: "jlm:shuk", name: "Machane Yehuda — the shuk", icon: "🧺", cat: "shops", local: [-40, -170], good: "🥐 rugelach → 🍽️ Fed · 🍯 halva → 😎 Charm · 🧃 juice → ☕ Coffee · 🌿 za'atar → 🕶️ Low profile" },
+    { id: "jlm:tram", name: "The light rail — Zion Square stop", icon: "🚋", cat: "town", local: [0, -45], good: "🚋 ride it stop to stop down Yaffo St: the shuk · HaDavidka · Zion Square · City Hall · Jaffa Gate" },
+    { id: "jlm:benyehuda", name: "Ben Yehuda St", icon: "🪑", cat: "town", local: [40, 0], good: "🪑 benches under the olive trees, café tables, the buskers — sit a while" },
+];
+on("boot", () => {
+    quietHook();
+    if (!ctx.pins || !ctx.pins.add) return;
+    for (const p of PINS) {
+        if (ctx.pins.get(p.id)) continue;
+        ctx.pins.add({ id: p.id, name: p.name, icon: p.icon, cat: p.cat, town: "jerusalem", local: p.local, essential: true, hidden: () => !inJlm() });
+        if (ctx.pins.good) ctx.pins.good(p.id, p.good);
+    }
+});
 
 // ── the debug entry: ?abroad=il&town=jerusalem (stage 1's flight replaces it) ──
 on("run:start", () => { if (debugTown()) J.pending = 1.6; });
@@ -101,4 +121,4 @@ export async function goDebug(at = { along: -232, d: 9 }) {
     } catch (e) { console.error("[jerusalem] debug entry", e); return false; } finally { going = false; }
 }
 
-ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm } };
+ctx.jerusalem = { get active() { return J.active; }, get built() { return J.built.slice(); }, region: regionNow, go: goDebug, debug: { J, inJlm, shuk: shukDebug, old: oldDebug, PINS } };

@@ -1335,7 +1335,8 @@ function footCamera(dt) {
     }
     const close = F.phase === "hotwire" || F.phase === "approach" || F.phase === "getin";
     if (!F.camFree || !cam.orbit) {
-        cam.follow(F.lulu.obj, { dist: close ? 4.4 : 6.3, height: close ? 2.3 : 3.0, look: 1.15, yaw: F.camYaw, fov: 58 }, dt);
+        // (a quiet place — F.hush: a calmer, wider shot that looks a little up, ci/jerusalem's Kotel plaza)
+        cam.follow(F.lulu.obj, F.hush ? { dist: 7.4, height: 2.3, look: 2.1, yaw: F.camYaw, fov: 52 } : { dist: close ? 4.4 : 6.3, height: close ? 2.3 : 3.0, look: 1.15, yaw: F.camYaw, fov: 58 }, dt);
         return true;
     }
     // the FREE camera: where the player put it. It frames what she stands on (a bench, a car roof) and only some of
@@ -1343,7 +1344,7 @@ function footCamera(dt) {
     F.camY += ((F.ground || 0) + Math.max(0, (F.y || 0) - (F.ground || 0)) * 0.4 - F.camY) * Math.min(1, dt * 6);
     let dip = 0;
     if (F.landT > 0 && !save3d.settings.calm) dip = Math.sin(Math.min(1, F.landT / (F.landHard ? 0.26 : 0.16)) * Math.PI) * (0.04 + 0.1 * (F.landP || 0));
-    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : 6.6, look: close ? 1.05 : 1.2, fov: 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
+    cam.orbit(F.lulu.obj, { dist: close ? 4.8 : F.hush ? 7.4 : 6.6, look: close ? 1.05 : F.hush ? 1.8 : 1.2, fov: F.hush ? 52 : 58, y: F.camY - dip, auto: autoFollow(), clip: clipCam }, dt);
     return true;
 }
 // (the free camera stays on her side of a wall: jump.js camClip — the colliders she walks into, a town's blocks)
@@ -1978,7 +1979,11 @@ function doorReach(at, o, p = F && F.pos) {
     const u = clamp(dx * at.ux + dz * at.uz, -w, w), n = clamp(dx * at.nx + dz * at.nz, -inn, out);
     return { x: at.x + at.ux * u + at.nx * n, z: at.z + at.uz * u + at.nz * n };
 }
+/** Places with NO ✋ at all (ci/jerusalem: the Kotel plaza — a quiet place): fn(pos) → true while she's in one. */
+const QUIET = [];
 function interactables() {
+    F.hush = !!(QUIET.length && F.pos && QUIET.some(f => { try { return f(F.pos); } catch (e) { return false; } }));
+    if (F.hush) return null;
     const out = [];
     const p = F.pos;
     const consider = (kind, ent, label, x, z, range) => {
@@ -2702,6 +2707,7 @@ ctx.foot = {
 
     /** Add an on-foot interactable: { x, z } or pos() → {x, z}; r; label (string | fn); act(); first (urgent: it
      *  wins the ✋ button over other things in reach — a tackle). Returns a remover. */
+    addQuiet(fn) { QUIET.push(fn); },
     addSpot(spot) { spotList.push(spot); return () => { const i = spotList.indexOf(spot); if (i >= 0) spotList.splice(i, 1); }; },
     /** 🚪 ci/doors: a door spot's reach — `at` ({x, z, ux, uz, nx, nz}) slid toward `p` (default: her) within the doorway
      *  strip (o = { w, inn, out }, see DOOR). A spot with `door: true` (or door: o) and a pos() that returns the town's
