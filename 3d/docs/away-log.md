@@ -1,5 +1,7 @@
 # 2026-12-06: the hotel, a connected game, 18+ in the app
 
+- **The Q runs both ways** (owner: "I got on the train from Ave J and got off from there"): there was one Q, one way, so its last station in town had no ride. Now a Q on each outer track (`towns/midwood.js`), the ✋ and the board name the next stop, a Q leaving town isn't offered; `useitplay` rides J → M → J and checks the door she comes out of.
+- **Roadmap 49–55** in AGENTS.md: Israel from JFK (brief: `3d/docs/next/ISRAEL.md`, Jerusalem started) and the owner's keep-for-later list (Coney Island, the racetrack, the supermarket, the DMV, volunteer shifts, the Catskills).
 - **18+ is ON in the iPhone app from app version 2.1.0** (owner: "flip on the 18+ stuff for iOS as well"): `ADULT_APP = true` in `core/ctx.js`, `package.json` version + `ota.minNative` → 2.1.0 in the same commit, so a 2.0.0 (13+) app keeps its last copy until it is updated. The owner's App Store Connect steps (Simulated Gambling: Frequent → 18+) are at the top of `store/OWNER_TODO.md`. Builders `ci/hotel2` + `ci/connected` add their lines under this heading.
 
 # While you were away (Shabbos, 2026-12-04 → 12-05) — the next phase
