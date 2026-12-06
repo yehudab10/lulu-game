@@ -43,7 +43,7 @@ import { ITEMS as ITEMS_, REACT as REACT_, EXTRA as EXTRA_ } from "./data.js";
 import { SURNAMES, FIRST, KINDS, PEOPLE_MODELS, KNOCK, LOCKED, UNLOCKED, TOWN_CFG, CHARGE, CHARGE_EXTRA, CALL_MSG, COURT_DIALOGUE, COURT_DEFENSE } from "./data.js";
 import { identity, sceneFor, presentCast, when, opinion, OPINION_LINE, byName, LIFE, clockFor, rngOf as lifeRng, hash as lifeHash, TRAITS } from "./life.js";
 import { SCENES } from "./scenes.js";
-import { JOBS, DAY_CAP, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, finishDelivery, thanksLines,
+import { JOBS, DAY_CAP, payJob, initVisits, ledger, offerFor, offerHint, offerLabel, askLines, markDone, startDelivery, delivery, deliveryFor, deliveryLabel, busyLine, finishDelivery, thanksLines,
     cancelDelivery, porchHook, invited, useInvite, VISITS } from "./visits.js";
 import { HOOKS as CROWD_HOOKS } from "./crowd.js";
 
@@ -321,8 +321,9 @@ async function doorMenu(home) {
         const dlv = deliveryFor(home);
         if (dlv) add(deliveryLabel(dlv), async () => { await deliverAt(home, sc, dlv); return true; });
         if (invited(home)) add("🙋 Go in — they waved you in", () => { useInvite(home); emit("stat", { id: "homesWaveIns", n: 1 }); sc.go = { home, mode: "guest", via: "door", scene: scn }; return true; });
-        const job = !delivery() ? offerFor(home, scn.w, scn) : null;
-        if (job && opinion(rec, home) !== "furious") add(offerLabel(job), async () => { await offerHand(home, sc, scn, job); return true; });
+        // (carrying another family's delivery: the offer still shows — they tell her to finish that one first)
+        const job = offerFor(home, scn.w, scn);
+        if (job && opinion(rec, home) !== "furious") add(offerLabel(job), async () => { await offerHand(home, sc, scn, job, !!delivery()); return true; });
         add("✊ Knock", async () => { await knock(home, sc); return true; });
         add("🔑 Try the door", () => {
             const cfg = TOWN_CFG[home.town] || TOWN_CFG.lakewood;
@@ -371,12 +372,13 @@ async function specialMenu(home, sc) {
     if (!sc.go) { clearAns(sc); sc.done = true; }
 }
 /** 🤝 She offers a hand: someone comes to the door and explains; inside jobs go in as a guest with the job. */
-async function offerHand(home, sc, scn, job) {
+async function offerHand(home, sc, scn, job, busy = false) {
     const here = presentCast(home, scn, scn.w).filter(k => KINDS[k] && KINDS[k].adult);
     const kind = job.type === "glasses" ? (here.find(k => k === "bubbe" || k === "zeidy") || here[0]) : (here.find(k => k === "mom") || here[0]);
     if (!kind) { H.toast("🤝 Nobody answers. Maybe later.", "pink"); sc.done = true; return; }
     await answerAt(sc, home, kind);
     const who = home.names[kind] || `The ${plural(home.name)}`, em = KINDS[kind].emoji;
+    if (busy) { await say(who, busyLine(), { emoji: em }); clearAns(sc); sc.done = true; return; }
     for (const l of askLines(home, job)) { await say(who, l, { emoji: em }); if (sc.done) return; }
     emit("homes:offer", { key: home.key, type: job.type });
     if (JOBS[job.type].deliver) {
@@ -659,6 +661,8 @@ ctx.homes = {
     /** Today's homes jobs ledger: { d, n: {type: count}, coins (of DAY_CAP), done } · the job tables · the delivery she's carrying. */
     jobs: () => Object.assign({ cap: DAY_CAP, table: JOBS }, JSON.parse(JSON.stringify(ledger()))),
     get delivery() { const d = delivery(); return d ? Object.assign({}, d) : null; },
+    /** What someone with another errand says while she's carrying one: "Finish the mail delivery first." */
+    busyLine: () => busyLine(),
     /** What a family remembers about her: { visits, seen, burgled, guest, favours, items, last (scene), … } | null. */
     family: key => S.fam[key] ? Object.assign({}, S.fam[key]) : null,
     /** What they think of her: "stranger" | "knows" | "likes" | "loves" | "wary" | "furious". */

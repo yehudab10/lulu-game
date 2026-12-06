@@ -229,8 +229,11 @@ module.exports = {
       t.check("🥂 the round cost 25 and made her charming", c0 - await coins() === 25 && await g(`ctx.perks.has("charm")`));
       await g(`ctx.perks.clear("charm")`);
       c0 = await coins();
+      // hot (a warrant on file): the lay-low tip is listed first — not the only one on the menu
+      const hot = await t.L(`import("./js/core/save.js").then(m => { m.shared.update(s => { s.wanted = ["TEST WARRANT"]; }); const k = __lulu3d.ctx.perks.debug.BARX.tipsNow().map(x => x.kind); m.shared.update(s => { s.wanted = []; }); return k; })`);
+      t.check("💬 hot: Sol lists the lay-low tip first, and the others too (she picks)", hot[0] === "laylow" && hot.includes("safe"), JSON.stringify(hot));
       await g(`(window.__tip = null, ctx.perks.debug.BARX.buyTip(${room}).then(k => window.__tip = k), true)`);
-      await talk(`window.__tip !== null`, "a tip from Sol");
+      await talk(`window.__tip !== null`, "a tip from Sol", /safe/);
       t.check("💬 a tip: 8 coins — a family with a safe, the next time she's in a town", window_ok(await g(`window.__tip`)) && c0 - await coins() === 8 && await g(`!!ctx.perks.debug.S.lead`), String(await g(`window.__tip`)));
       for (let k = 0; k < 2; k++) { await g(`(window.__tip = null, ctx.perks.debug.BARX.buyTip(${room}).then(k => window.__tip = k), true)`); await talk(`window.__tip !== null`, "another tip"); }
       t.check("…≤ 2 a real day (the third is free talk, no charge)", c0 - await coins() <= 16 && await g(`ctx.perks.debug.BARX.tipsToday()`) <= 2);

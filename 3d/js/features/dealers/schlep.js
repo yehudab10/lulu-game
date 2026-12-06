@@ -80,7 +80,7 @@ function blocker() {
     if (ctx.G && ctx.G.mode === "dina") return "dina";
     if (ctx.town && ctx.town.active && !(SD.route && SD.route.kind === "town") && !pingHere()) return pingAway() ? "away" : "town";
     if (ctx.foot && ctx.foot.active) return "foot";
-    if (ctx.law && (ctx.law.chasing || ctx.law.wanted > 0)) return "chase";
+    if (ctx.law && (ctx.law.chasing || ctx.law.fugitive)) return "chase";      // (a warrant on file alone isn't a chase)
     if (ctx.hustle && ctx.hustle.job) return "job";
     if (ctx.fuel && ctx.fuel.dry && ctx.fuel.dry()) return "dry";
     if (ctx.car && zoneAhead(ctx.car.s, 150)) return "construction";

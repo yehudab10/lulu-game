@@ -82,7 +82,7 @@ hook("hud", () => {
     let fee = 0;
     if (chavFree()) FS.chavDay = today();
     else if (wallet.coins >= RESCUE.chaverim.fee && buyExtra("fuel", "chaverim", RESCUE.chaverim.fee).ok) fee = RESCUE.chaverim.fee;
-    else FS.iou = (FS.iou || 0) + RESCUE.chaverim.fee;
+    else FS.tab = (FS.tab || 0) + RESCUE.chaverim.fee;   // (on account — Chaverim's, not the pump's: the pump still fronts her once)
     saveSoon();
     ctx.fuel.set(c.k, Math.min(1, ctx.fuel.level(c.k) + RESCUE.chaverim.splash));
     H.toast(L.chavHere(isEV(c.k)), "gold", { key: "fuel" });

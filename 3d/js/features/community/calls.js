@@ -11,7 +11,7 @@ import { ctx, emit, on } from "../../core/ctx.js";
 import { say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { CM, onFoot, pick, luluSay, sfx, stat, townCfg, townId, later, local, whenLoaded } from "./common.js";
-import { request, busy, ownStub, healReady, healLeft } from "./help.js";
+import { request, busy, ownStub, healReady, healLeft, cancelHelp } from "./help.js";
 import { callFor } from "./scenes.js";
 import { startShomrim } from "./shomrim.js";
 import { ORGS, SCENES, LULU_CALL, SHOMRIM, POLICE, NOTHING, NOTHING_BY, DISPATCH, IMA_CALL } from "./lines.js";
@@ -115,7 +115,8 @@ export function callOut(org, lines, then = null, done = "") {
 
 function dispatch(org, kind) {
     if ((ctx.law && ctx.law.chasing) || (CM.chase && org !== "shomrim")) { H.toast(`${ORGS[org].emoji} "Lose the cops first, THEN call us."`, ""); return; }
-    if (busy()) { H.toast(`${ORGS[org].emoji} Somebody's already on the way!`, ""); return; }
+    // (one car at a time — but she can call them off: the 📞 page names who's coming and has the button)
+    if (busy()) { H.toast(CM.help ? `${ORGS[CM.help.org].emoji} ${ORGS[CM.help.org].name} is already on the way. Call them off first.` : `${ORGS[org].emoji} Somebody's already on the way!`, ""); return; }
     const D = DISPATCH[org], where = townId() === "midwood" ? "midwood" : townId() ? "town" : "road";
     const first = D[where] || D.town;
     const lines = org === "shomrim" ? [first, kind === "geese" ? "Geese. Okay. We'll send… somebody brave." : "A suspicious car? We're on it. We're SO on it."] : [first];
@@ -224,7 +225,8 @@ export function registerApp() {
                 const away = !!(ctx.region && !ctx.region.allows(org));
                 const O = ORGS[org], list = inRoom() || away ? [] : reasons(org);
                 el.innerHTML = `<div class="lp-card lp-hero"><span class="lp-av" style="background:${O.color}">${O.emoji}</span><span class="lp-tx"><b>${esc(O.name)}</b><small>${esc(O.tag)}</small></span></div>`
-                    + (busy() && org !== "police" ? `<p class="lp-note">🚗 Somebody's already on the way to you.</p>` : "")
+                    + (CM.help && org !== "police" ? `<p class="lp-note">${ORGS[CM.help.org].emoji} ${esc(ORGS[CM.help.org].name)} is on the way to you.</p><button class="btn lp-row lp-mini" id="cmCallOff">✋ Call them off</button>`
+                        : busy() && org !== "police" ? `<p class="lp-note">🚗 Somebody's already on the way to you.</p>` : "")
                     + (ctx.law && ctx.law.chasing && org !== "police" ? `<p class="lp-note">🚓 Lose the cops first — nobody pulls up mid-chase.</p>` : "")
                     + (away ? `<p class="lp-note">${esc(awayLine(O.name))}</p>` : inRoom() ? `<p class="lp-note lp-stepout">${STEP_OUT}</p>` : list.length ? list.map((r, i) => `<button class="btn lp-row" data-i="${i}"><span class="lp-av">${r.icon}</span><span class="lp-tx"><b>${esc(local(r.label))}</b><small>${esc(local(r.sub || ""))}</small></span><span class="lp-meta">📞</span></button>`).join("") : `<p class="lp-empty">${esc(nothingLine(org))}</p>`)
                     + `<button class="btn lp-row lp-mini" id="cmBack">‹ Contacts</button>`;
@@ -236,6 +238,8 @@ export function registerApp() {
                     r.run();
                 }));
             }
+            const off = el.querySelector("#cmCallOff");
+            if (off) off.addEventListener("click", () => { const h = CM.help; if (h) cancelHelp(`${ORGS[h.org].emoji} "No problem — we'll turn around."`); api.refresh(); });
             const bk = el.querySelector("#cmBack");
             if (bk) bk.addEventListener("click", () => { const from = CM.view; CM.view = null; api.refresh(); refocus(api, from); });
         },

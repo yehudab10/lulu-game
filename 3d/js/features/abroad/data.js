@@ -92,6 +92,7 @@ export const L = {
     bought: "Done! {no}, {gate}. Check-in here closes {close} before — don't be the one I page.",
     broke: "Your card says no. Your card says it in HEBREW, which is worse.",
     already: "You already have a ticket, motek: {no} at {when}.",
+    checkinQ: "{no} to Tel Aviv. Check in now?",
     checkinAsk: "Passport? …Oh. Oh no. Okay, it's you. Boarding pass for {no}: group {group}, seat {seat}.",
     checkinBiz: "Business! Right this way — no line for you. Seat {seat}. The lounge is past security on the right.",
     checkinClosed: "Check-in for {no} closed {ago} ago. I'm so sorry. Truly. (I'm not allowed to cry at work.)",

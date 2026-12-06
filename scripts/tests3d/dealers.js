@@ -332,6 +332,12 @@ module.exports = {
         `engaged ${eng} (first try: ${why || "ok"}) · on before ${onBefore} · last ${await g(`ctx.dealers.schlep.debug.last`)} · chasing ${await g(`!!ctx.law.chasing`)}`);
       t.check("…and it won't start again while she's wanted", !await g(`ctx.dealers.schlep.engage()`));
       await g(`(ctx.law.lose && ctx.law.lose("lost"), true)`);
+      // a warrant on file with no chase isn't a chase: the car may still drive (whatever else it says, never "Police!")
+      await g(`(ctx.law.standDown("test"), ctx.law.addWarrant("TEST WARRANT"), true)`); await t.frames(3);
+      const engW = await g(`ctx.dealers.schlep.engage()`), whyW = await g(`ctx.dealers.schlep.debug.why`);
+      t.check("a warrant on file alone doesn't switch it off as \"Police!\"", whyW !== "chase", `engaged ${engW} · why ${whyW} · wanted ${await g(`ctx.law.wanted`)}`);
+      await g(`(ctx.dealers.schlep.on && ctx.dealers.schlep.handBack("you"), true)`);
+      await t.L(`import("./js/core/save.js").then(m => m.shared.update(s => { s.wanted = []; }))`);
     });
     { const r = await W.report(t); W.log(r); W.check(t, "Tushla + Full Schlep Driving", r); }
   },

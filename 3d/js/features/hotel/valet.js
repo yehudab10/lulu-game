@@ -128,7 +128,8 @@ export function makeValet(H_, world, enabledFn) {
             { pos: () => { if (!ok() || !H_.valeted) return null; const p = world(PARK.podium.x, PARK.podium.z - 0.9); return near(p, 3.2) ? { x: p.x, z: p.z } : null; },
                 r: 2.6, short: "CAR", label: () => "GET MY CAR BACK", act: () => fetch() },
             // 🔑 a guest's other cars: the valet fetches any car she owns that's parked in a town / at Ima's (ci/hotel2)
-            { pos: () => { if (!ok() || H_.valeted || !guest()) return null; const p = world(PARK.podium.x + 1.6, PARK.podium.z - 0.9); return near(p, 2.2) ? { x: p.x, z: p.z } : null; },
+            // (also while her own car is valeted: the brought car parks further up the kerb — nothing stands in the way)
+            { pos: () => { if (!ok() || !guest()) return null; const p = world(PARK.podium.x + 1.6, PARK.podium.z - 0.9); return near(p, 2.2) ? { x: p.x, z: p.z } : null; },
                 r: 1.8, short: "CARS", label: () => "BRING ONE OF MY CARS (GUESTS)", act: () => { bring(); return true; } },
             { pos: () => { if (!ok() || V.paidSelf) return null; const c = stub(), L = PARK.lot, p = world(PARK.pay.x - 0.7, PARK.pay.z); if (!c) return null; const q = H_.F.local(c.x, c.z, {}), lx = q.f - H_.AT.f, lz = q.r - H_.AT.r; if (lx < L.x0 || lx > L.x1 || lz < L.z0 || lz > L.z1) return null; return near(p, 2.6) ? { x: p.x, z: p.z } : null; },
                 r: 2.2, short: "PAY", label: () => `PAY FOR PARKING · ${PARK.self}`, act: () => paySelf() },

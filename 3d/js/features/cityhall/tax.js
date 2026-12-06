@@ -158,6 +158,21 @@ export function payNow(reason = "window") {
     saveSoon();
     return q.n;
 }
+/** Pay exactly these bills (by ref): all of them or none, never below 0; the rest stay as they are
+ *  (passport control pays the camera tickets it quoted, not her oldest tax). → coins paid */
+export function payOnly(refs, reason = "window") {
+    const want = new Set(refs || []), bills = unpaid().filter(b => want.has(b.ref));
+    const n = bills.reduce((a, b) => a + b.amount, 0);
+    if (!n || !wallet.spend(n)) return 0;
+    for (const b of bills) settle(b);
+    L.paidTotal += n;
+    stat("cityhallPaid", n);
+    emit("cityhall:paid", { n, bills: bills.length, reason });
+    log("paid", { n, k: bills.length, reason });
+    lateCheck();
+    saveSoon();
+    return n;
+}
 /** The court's ruling on the lien: won → the lien fee waived + the lien lifted; lost → pay what she can now. */
 export function ruleLien(won) {
     if (!lienOn()) return { none: true };
