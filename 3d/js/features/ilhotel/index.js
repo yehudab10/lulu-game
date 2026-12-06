@@ -50,7 +50,7 @@ function build(def) {
         const d = P.data.door, sub = new THREE.Group();
         sub.position.set(d.x, 0, d.z); sub.rotation.y = d.ry || 0;
         g.add(sub);
-        try {
+        if (!P.data.owner) try {            // (a bed another feature owns: it builds its own front + door — features/sem)
             const r = buildFront(sub, P, own);
             W.wins.push(r.win); W.tris += r.tris;
             for (const [u, n, rad] of r.cols) { const l = toLot(d, u, n), w = toWorld(l.x, l.z, {}); if (ctx.town.addCollider) ctx.town.addCollider({ x: w.x, z: w.z, r: rad, kind: "wall", ilhotel: true }); }
@@ -85,7 +85,7 @@ hook("hud", () => {
     // warm the room she's walking up to (the step inside is then a soft cut)
     const p = ctx.foot && ctx.foot.active && ctx.foot.pos;
     if (!p) return;
-    for (const P of W.places) if (P.world && Math.hypot(p.x - P.world.x, p.z - P.world.z) < 22) { const I = ctx.interiors[ST.ROOM_OF[P.kind]]; if (I && I.warm) I.warm(); }
+    for (const P of W.places) if (P.world && !P.data.owner && Math.hypot(p.x - P.world.x, p.z - P.world.z) < 22) { const I = ctx.interiors[ST.roomOf(P)]; if (I && I.warm) I.warm(); }
 });
 
 // ── the ✋ door (one spot for every place: the nearest door) ──
@@ -97,7 +97,7 @@ function nearDoor() {
     const O = ST.outCool();
     let best = null, bd = 7;
     for (const P of W.places) {
-        if (!P.world) continue;
+        if (!P.world || P.data.owner) continue;
         const dd = Math.hypot(p.x - P.world.x, p.z - P.world.z);
         if (dd < bd) { bd = dd; best = P; }
     }
@@ -110,7 +110,7 @@ const LABEL = { hotel: P => `GO INTO ${P.name.toUpperCase()}`, hostel: () => "GO
 /** In through P's door (the ✋, or walking straight in). */
 export function enter(P, opts = {}) {
     if (!P || ST.dina()) return false;
-    const I = ctx.interiors[ST.ROOM_OF[P.kind]];
+    const I = ctx.interiors[ST.roomOf(P)];
     if (!I) return false;
     emit("stat", { id: "footInteriors", n: 1 });
     return I.enter(Object.assign({ from: "foot", place: P, exit: ST.toStreet(P) }, opts));
@@ -125,6 +125,7 @@ on("boot", () => {
     if (ctx.pins && ctx.pins.add) {
         for (const def of Object.values(TOWNS)) {
             for (const P of ST.placesOf(def)) {
+                if (P.data.owner) continue;                // (its owner puts it on the Map)
                 const pid = "ilhotel:" + P.id;
                 if (ctx.pins.get && ctx.pins.get(pid)) continue;
                 try {
@@ -158,7 +159,7 @@ function bedStart(at, card) {
         const F = ctx.foot.debug && ctx.foot.debug.F, o = P.out;
         if (F) { F.pos.set(o.x, 0, o.z); if (F.vel) F.vel.set(0, 0, 0); if (F.lulu) F.lulu.obj.position.set(o.x, 0, o.z); }
         if (morning) { s.woke = 1; saveSoon(); }
-        const id = P.kind === "hotel" ? "ilRoom" : ST.ROOM_OF[P.kind];
+        const id = P.kind === "hotel" ? "ilRoom" : ST.roomOf(P);
         await enterRoom(id, { from: "wake", place: P, wake: morning, exit: P.kind === "hotel" ? ST.roomExit(P) : ST.toStreet(P) });
         W.wakes++; W.last = "ok"; W.waking = null;
         emit("ilhotel:wake", { place: P.id, morning });
@@ -183,6 +184,8 @@ ctx.ilhotel = {
     at: () => (RM.room && !RM.room.disposed && RM.room.data.P ? RM.room.data.P.id : null),
     /** Has she ever had the TKA's suite (features/connect's row asks). */
     tkaSuite: () => (ST.SAVE.tka | 0) > 0,
+    /** A feature that owns a bed in a town's `beds` (a row with `owner`): own(owner, { room, on(), info? }) — features/sem. */
+    own: (owner, spec) => { ST.OWNED[owner] = spec; },
     debug: { W, ST, RM, OPEN, PLACES, VIEW, build, enter, bedStart, roomViewMix, lookOut, stopLook,
         place: id => ST.PL_.byId[id] || null,
         reset() { ST.SAVE.stay = null; ST.SAVE.tips = {}; ST.SAVE.tka = 0; saveSoon(); } },

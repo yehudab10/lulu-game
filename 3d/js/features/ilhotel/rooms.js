@@ -205,7 +205,7 @@ function lobbyBuild(rt) {
 
 /** Booked somewhere else in Israel tonight: one bed a night — but the way forward is right here (golden rule 13): cancel
  *  that one (no refund: the night's paid — or it was free) and carry on, or never mind. → true = she cancelled. */
-async function otherBed(rt, P, who, o, line = null, keep = "‹ Never mind") {
+export async function otherBed(rt, P, who, o, line = null, keep = "‹ Never mind") {
     const Q = ST.stayPlace(), cur = ST.stays.current(), name = (Q && Q.name) || "another place", paid = !!(cur && cur.paid > 0);
     const i = await rt.choose(who, line || `You're booked at ${name} tonight, motek. One bed a night — even in Israel.`,
         [`Cancel my bed at ${name} and stay here` + small(paid ? "no refund — that night's paid" : "it was free — nothing to refund"), keep], o);

@@ -10,7 +10,7 @@
 export const CFG = { shop: "ilhotel", ev: "ilhotel", stat: "ilhotelStays", checkoutHour: 12, offsetH: 7, rooms: [312, 318, 415, 418, 521, 524] };
 
 /** How long she's 😴 Rested after a night (minutes, features/perks), by what she slept in. */
-export const RESTED = { suite: 240, room: 180, bunk: 60, couch: 120 };
+export const RESTED = { suite: 240, room: 180, bunk: 60, couch: 120, dorm: 150 };      // (dorm: features/sem's bunk)
 /** Late checkout (asked nicely at the desk, once a stay): until this hour (Israel's) on the checkout day. */
 export const LATE = { hour: 15 };
 /** The breakfast buffet (guests, once a stay): 🍽️ Fed. Its open hours by Israel's clock (outside them: the leftovers). */
