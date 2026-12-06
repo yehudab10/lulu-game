@@ -9,7 +9,7 @@ const W = require("../lib/qawatch.js");
 module.exports = {
   name: "bankon",
   viewport: { width: 390, height: 844 },
-  query: "&enable=all&bank=1",
+  query: "&enable=all&bank=1&tamper=1",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, offenses: 0, wanted: [] },
   save3d: { f: { meta: { tutorialDone: true } }, settings: { quality: "low" } },
   async run(t) {
@@ -26,6 +26,9 @@ async function body(t) {
   t.check("switch: the shipped default is ON", /export const SWITCH = \{ on: true \}/.test(src));
   t.check("switch: ?bank=0 / off still turns it off for a page", /QB === "0" \|\| QB === "off"\) SWITCH\.on = false/.test(require("fs").readFileSync(require("path").join(__dirname, "../../3d/js/features/bank/index.js"), "utf8")));
   t.check("world: ctx.bank is live beside every other feature", await g(`!!(ctx.bank && ctx.bank.debug && ctx.bank.debug.SWITCH.on)`));
+  // (🔌 tampering went on for players the same day: the same page carries it — its own shipped default + its world service)
+  t.check("switch: tampering's shipped default is ON too", /export const SWITCH = \{ on: true \}/.test(require("fs").readFileSync(require("path").join(__dirname, "../../3d/js/features/tamper/data.js"), "utf8")));
+  t.check("world: ctx.tamper is on beside every other feature", await g(`!!(ctx.tamper && ctx.tamper.on)`));
   await g(`L3.startRun({ mode: "cruise", quick: true })`);
   if (!await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts", 90000)) return;
   await t.frames(240);
@@ -37,6 +40,8 @@ async function body(t) {
   if (await g(`ctx.state === "playing" && !ctx.foot.active`)) await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
   await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot", 60000);
   await t.frames(120);
+  const things = await g(`(() => { try { const l = ctx.tamper.sites ? ctx.tamper.sites() : null; return l ? l.length : -1; } catch (e) { return String(e); } })()`);
+  t.check("world: tampering answers on foot (its sites list never throws)", typeof things === "number", String(things));
   const r = await W.report(t); W.log(r);
   W.check(t, "bankon", r, ["nan", "flat", "underground"]);
 }

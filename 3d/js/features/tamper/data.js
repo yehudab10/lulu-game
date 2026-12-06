@@ -9,8 +9,9 @@
 // CARTOON ONLY: she "flips the big switch", "turns the wheel", "kicks the box". Nothing here is a real instruction.
 // THE COIN RULE (AGENTS golden rule 5): nothing here pays. Tampering only makes the jobs that already exist easier.
 
-/** THE SWITCH: off until the owner has looked at it. `?tamper=1` turns it on for a page, `?tamper=0` off. */
-export const SWITCH = { on: false };
+/** THE SWITCH: ON for players since 2026-12-06 (both landings looked at). `?tamper=0` turns it off for a page, `?tamper=1`
+ *  on; in the test page it is on only with `&enable=…tamper…` (index.js). */
+export const SWITCH = { on: true };
 
 export const ID = "tamper";
 
