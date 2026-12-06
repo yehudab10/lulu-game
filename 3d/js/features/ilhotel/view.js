@@ -43,32 +43,44 @@ export function buildView(rt, kind, zGlass) {
     let day = [], night = [];
     if (kind === "sea") {
         const Y = -40;                                     // (the 14th floor)
-        const skyD = tag(skyPlane(own, 1800, 700, ["#F3B36A", "#F7C98B", "#AFCFE8", "#7FB2DE", "#5C97D1"], 0, Y + 300, z0 - 420), "sky");
+        const skyD = tag(skyPlane(own, 1800, 700, ["#E6F1F5", "#CFE6F2", "#A9D3EE", "#83BDE6", "#629FD9"], 0, Y + 300, z0 - 420), "sky");
         const skyN = tag(skyPlane(own, 1800, 700, ["#2A2F55", "#1B2147", "#121838", "#0B1030", "#070A22"], 0, Y + 300, z0 - 420), "sky");
         const S = new Parts();
-        S.box(1400, 0.2, 380, 0, Y, z0 - 230, "#2D7FB0");                                 // the sea
+        // (from the balcony down: the promenade + its palms, the sand + umbrellas, the foam, the sea to the horizon)
+        S.box(1400, 0.2, 358, 0, Y, z0 - 241, "#2D7FB0");                                 // the sea
         for (let i = 0; i < 18; i++) S.box(60 + (i * 37) % 90, 0.05, 0.6, -300 + (i * 131) % 600, Y + 0.12, z0 - 70 - i * 18, "#BFE3F2");   // the swell
-        S.box(1400, 0.3, 4, 0, Y + 0.1, z0 - 42, "#E8F4F8");                              // the foam line
+        S.box(1400, 0.3, 4, 0, Y + 0.1, z0 - 63, "#E8F4F8");                              // the foam line
         const sea = tag(meshOf(S, own, basic(own)), "sea");
         const N = new Parts();
-        N.box(1400, 0.2, 380, 0, Y, z0 - 230, "#1A3550");
+        N.box(1400, 0.2, 358, 0, Y, z0 - 241, "#1A3550");
         for (let i = 0; i < 12; i++) N.box(4 + i * 0.8, 0.06, 2.2, (i % 3 - 1) * 1.5, Y + 0.12, z0 - 80 - i * 22, "#E8E2C4");    // the moon's path
         const seaN = tag(meshOf(N, own, basic(own)), "sea");
         const B = new Parts();
-        B.box(1400, 0.4, 40, 0, Y + 0.2, z0 - 20, "#EAD7A8");                              // the sand
-        B.box(1400, 0.5, 6, 0, Y + 0.3, z0 - 2, "#D8D2C4");                                // the promenade
-        for (let x = -120; x <= 120; x += 12) { B.cyl(0.25, 0.35, 8, x, Y + 4.4, z0 - 4, "#8D6E63", 5); B.sphere(2.2, x, Y + 8.6, z0 - 4, "#4E8A3A", { sy: 0.5, seg: 6 }); }
-        for (let x = -100; x <= 100; x += 7) { B.cone(1.6, 0.6, x, Y + 2.3, z0 - 22 - (x * 7 % 9), ["#E53935", "#FDD835", "#1E88E5", "#FFFFFF"][((x / 7) | 0) & 3], 8); B.cyl(0.05, 0.05, 2, x, Y + 1.2, z0 - 22 - (x * 7 % 9), "#ECEFF1", 4); }
+        B.box(1400, 0.4, 46, 0, Y + 0.2, z0 - 39, "#EAD7A8");                              // the sand
+        B.box(1400, 0.5, 14, 0, Y + 0.3, z0 - 9, "#D8D2C4");                               // the promenade (the Tayelet)
+        for (let x = -120; x <= 120; x += 12) { B.cyl(0.25, 0.35, 8, x, Y + 4.4, z0 - 12, "#8D6E63", 5); B.sphere(2.2, x, Y + 8.6, z0 - 12, "#4E8A3A", { sy: 0.5, seg: 6 }); }
+        for (let x = -100; x <= 100; x += 7) { const z = z0 - 40 - ((x * 7 % 9) + 9) % 9 * 1.4; B.cone(1.6, 0.6, x, Y + 2.3, z, ["#E53935", "#FDD835", "#1E88E5", "#FFFFFF"][((x / 7) | 0) & 3], 8); B.cyl(0.05, 0.05, 2, x, Y + 1.2, z, "#ECEFF1", 4); }
         const beach = tag(meshOf(B, own, basic(own)), "beach");
-        const sun = tag(new THREE.Mesh(own(new THREE.CircleGeometry(16, 24)), own(new THREE.MeshBasicMaterial({ color: "#FFE08A", fog: false }))), "sky");
-        sun.position.set(30, Y + 22, z0 - 400);
+        const sun = tag(new THREE.Mesh(own(new THREE.CircleGeometry(14, 24)), own(new THREE.MeshBasicMaterial({ color: "#FFF4C2", fog: false }))), "sky");
+        sun.position.set(60, Y + 250, z0 - 400);   // (noon: high overhead, out of the shot — the sunset has its own)
         const moon = tag(new THREE.Mesh(own(new THREE.CircleGeometry(9, 20)), own(new THREE.MeshBasicMaterial({ color: "#F4EFD8", fog: false }))), "sky");
         moon.position.set(-10, Y + 70, z0 - 400);
         const beachN = beach.clone(); beachN.material = basic(own, "#5A6A88");
-        group.add(skyD, skyN, sea, seaN, beach, beachN, sun, moon);
+        // the SUNSET (the city faces west: the sun goes into the water in front of her) — an orange-to-violet sky, the sun
+        // half under the horizon (the sea hides its lower half), its path in gold across the water, the sand gone pink
+        const skyK = tag(skyPlane(own, 1800, 700, ["#FF8A3D", "#F98A5A", "#D9708A", "#8A5C9E", "#3E4A8A"], 0, Y + 300, z0 - 420), "sky");
+        const K = new Parts();
+        K.box(1400, 0.2, 358, 0, Y, z0 - 241, "#3B5E8A");
+        for (let i = 0; i < 34; i++) K.box(4 + i * 0.9, 0.06, 2.2, 30 * (70 + i * 10) / 400 + (i % 3 - 1) * 1.5, Y + 0.12, z0 - 70 - i * 10, i % 2 ? "#FFB347" : "#FF8F3D");   // the sun's path
+        K.box(1400, 0.3, 4, 0, Y + 0.1, z0 - 63, "#F6D9C4");                              // the foam line, pink
+        const seaK = tag(meshOf(K, own, basic(own)), "sea");
+        const beachK = beach.clone(); beachK.material = basic(own, "#F0B990");
+        const sunK = tag(new THREE.Mesh(own(new THREE.CircleGeometry(22, 28)), own(new THREE.MeshBasicMaterial({ color: "#FF7A2F", fog: false }))), "sky");
+        sunK.position.set(30, Y + 5, z0 - 400);
+        group.add(skyD, skyN, sea, seaN, beach, beachN, sun, moon, skyK, seaK, beachK, sunK);
         day = [skyD, sea, beach, sun]; night = [skyN, seaN, beachN, moon];
-        const cam = { pos: new THREE.Vector3(0, 1.6, zGlass - 1.0), at: new THREE.Vector3(0, -16, zGlass - 90) };
-        return finish(group, day, night, "sea", cam);
+        const cam = { pos: new THREE.Vector3(0, 1.6, zGlass - 1.0), at: new THREE.Vector3(0, -27.6, zGlass - 90) };
+        return finish(group, day, night, "sea", cam, [skyK, seaK, beachK, sunK]);
     }
     // ── the walls of the Old City: a panorama ACROSS the valley (the owner's look pass) ──
     // The room is high on the west side; below her the valley (olives, cypresses, a road), then the hill with the long
@@ -193,10 +205,17 @@ function night_(m, own, fn) {
     const o = new THREE.Mesh(g, m.material); o.userData.view = m.userData.view; o.matrixAutoUpdate = false; o.matrix.copy(m.matrix);
     return o;
 }
-function finish(group, day, night, kind, cam) {
-    const V = { group, kind, cam, night: null,
-        setNight(on) { on = !!on; if (V.night === on) return; V.night = on; for (const m of day) m.visible = !on; for (const m of night) m.visible = on; } };
-    V.setNight(false);
+/** → the view: setPhase("day" | "dusk" | "night") (a view without a dusk set shows its day), setNight(on). */
+function finish(group, day, night, kind, cam, dusk = null) {
+    const V = { group, kind, cam, night: null, phase: null,
+        setPhase(p) {
+            if (p === "dusk" && !dusk) p = "day";
+            if (V.phase === p) return;
+            V.phase = p; V.night = p === "night";
+            for (const m of day) m.visible = p === "day"; for (const m of night) m.visible = p === "night"; if (dusk) for (const m of dusk) m.visible = p === "dusk";
+        },
+        setNight(on) { V.setPhase(on ? "night" : "day"); } };
+    V.setPhase("day");
     return V;
 }
 
