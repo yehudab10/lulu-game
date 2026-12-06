@@ -166,7 +166,7 @@ module.exports = {
       const sims = await g(`(() => { const S = ${D}.shesh; let seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); const out = { me: 0, him: 0, none: 0, maxT: 0, bad: 0 };
         for (let i = 0; i < 300; i++) { const r = S.sim(R); out[r.winner || "none"]++; out.maxT = Math.max(out.maxT, r.turns); if (!r.ok) out.bad++; } return out; })()`);
       t.check(`🎲 the rules: 300 games AI vs AI all end, nothing lost (${JSON.stringify(sims)})`, sims.none === 0 && sims.bad === 0 && sims.me > 30 && sims.him > 30, JSON.stringify(sims));
-      await putL(58.2, -4.2, 1.9, 0.3); await t.frames(30);
+      await putL(58.2, -6.4, 1.9, 0.3); await t.frames(30);
       if (!await press(/ZVIKA/, "Zvika's table")) return;
       t.check(`…he asks: ${(await opts()).join(" | ")}`, (await opts()).some(x => /Play a game/.test(x)) && (await opts()).some(x => /How do you play/.test(x)));
       // (through the real dialog: sit, three of her own moves on the board, then "Get up")
@@ -275,7 +275,7 @@ module.exports = {
         return t.L(`(() => { const P = window.__pf; window.__pf = null; return P; })()`);
       };
       const B = {};
-      for (const [k, x, z, h] of [["benyehuda", 22, -4, Math.PI / 2], ["zvika", 54, -3, 1.9], ["sabich", 9, -28, 0.3]]) {
+      for (const [k, x, z, h] of [["benyehuda", 22, -4, Math.PI / 2], ["zvika", 54, -5.2, 1.9], ["sabich", 9, -28, 0.3]]) {
         await putL(x, z, h, 0.2); await t.frames(30); B[k + "-up"] = await perf(30);
         await t.page.setViewportSize({ width: 844, height: 390 }); await putL(x, z, h, 0.2); await t.frames(20); B[k + "-side"] = await perf(30);
         await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(5);

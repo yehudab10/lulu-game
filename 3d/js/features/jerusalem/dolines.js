@@ -20,7 +20,7 @@ export const ROW = { title: "Jerusalem", done: n => `${n} of ${THINGS.length} do
 export const PINS = [
     { id: "jlm:tour", name: "Moti's free walking tour", icon: "🚩", local: [9.4, 14], good: "🚩 a walk with the funniest guide on Yaffo — he takes you to everything worth doing, ends at Jaffa Gate" },
     { id: "jlm:busker", name: "The busker on Ben Yehuda", icon: "🎸", local: [46, 5.6], good: "🎸 request a song, clap along on the beat — get the whole street clapping" },
-    { id: "jlm:sheshbesh", name: "Zvika's shesh-besh table", icon: "🎲", local: [60, -5.4], good: "🎲 a real game of shesh-besh with Zvika — beat him, take home his old dice" },
+    { id: "jlm:sheshbesh", name: "Zvika's shesh-besh table", icon: "🎲", local: [60, -7.6], good: "🎲 a real game of shesh-besh with Zvika — beat him, take home his old dice" },
     { id: "jlm:postcard", name: "The postcard kiosk", icon: "✉️", local: [30, -7.6], good: "✉️ write a postcard home (3 coins) — it lands in the mailbox in Midwood" },
     { id: "jlm:sabich", name: "Sabich on Yaffo St", icon: "🥙", local: [12.6, -22], good: "🥙 a sabich (6 coins) — a stamp in the tastes passport, 🍽️ Fed" },
 ];
@@ -29,7 +29,7 @@ export const BENYEHUDA_GOOD = "☕ sit with someone at a café table · 🎸 the
 // ── where things stand (Jerusalem's local metres: Yaffo runs along z at x 0, Ben Yehuda along x at z 0) ──
 export const AT = {
     kiosk: { x: 30, z: -7.6 }, postbox: { x: 21.5, z: -7.7 }, sabich: { x: 12.9, z: -22 },
-    board: { x: 60, z: -5.4 }, zvika: { x: 60.95, z: -5.4 }, herStool: { x: 59.05, z: -5.4 },
+    board: { x: 60, z: -7.6 }, zvika: { x: 60.95, z: -7.6 }, herStool: { x: 59.05, z: -7.6 },
 };
 
 // ── 👋 the first time she's in Jerusalem: Dodah Ruchie texts (it stays in 💬 Messages) ──
@@ -67,7 +67,7 @@ export const TOUR = {
             "The busker came for one semester in 1998. Request a song! Clap along! He feeds on clapping. Also falafel.",
             "And the cafés — sit with somebody. In Jerusalem a stranger at your table is just a cousin you haven't met.",
         ], leads: "busker" },
-        { id: "zvika", name: "Zvika's table", at: [57.4, -3.0], lines: [
+        { id: "zvika", name: "Zvika's table", at: [57.4, -5.0], lines: [
             "This is Zvika. Zvika has played shesh-besh on this corner for forty years. He has lost four times. He remembers each one.",
             "Play him! He talks the whole game. It's part of the game. It's MOST of the game.",
             "Last stop: Jaffa Gate and the Old City. Take the tram — two stops — I'll meet you there. I walk faster. I'm a professional.",
