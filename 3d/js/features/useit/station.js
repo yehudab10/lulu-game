@@ -9,7 +9,7 @@
 // Light: the boards repaint once a second only while she's within 70 m; nothing runs per frame when nobody's near.
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
-import { toWorld, wH } from "../town/plan.js";
+import { toWorld, toLocal, wH } from "../town/plan.js";
 import { railAt, railEta, railNow, weekday } from "../town/rail.js";
 import { addUse, U, footF, pose, cue } from "./index.js";
 
@@ -212,5 +212,36 @@ if (ctx.useit && ctx.useit.spot) ctx.useit.spot(id => {
     return { x: _w.x, y: _w.y + 1.0, z: _w.z, h: 0 };
 });
 
-export const stationDebug = { ST, ensure, qIn, nextStop, rideSpot, paint, trains };
+// 🎬 a street-level tram stop frames itself (ci/jerusalem2): while she stands on the platform with a tram in or coming
+// in, the camera stands down the street ahead of where the tram's nose stops — the stop's name totem, the tram's front
+// and the street behind in one picture (never the side of a tram filling the screen). Walking off hands it back.
+const _sf = new THREE.Vector3(), _sl = new THREE.Vector3(), _lp = {}, _tw = {}, _sr = {};
+function stopShot(F) {
+    const T = TT();
+    if (!T || !T.rail || !T.rail.street || !F.pos || !ST.list.length) return null;
+    const boarding = F.phase === "script" && ST.riding;
+    if (F.phase === "script" && !boarding) return null;
+    if (!boarding && F.vel && Math.hypot(F.vel.x, F.vel.z) > 0.6) return null;
+    const x = T.rail.x, lp = toLocal(F.pos.x, F.pos.z, _lp);
+    const st = T.rail.stations.find(s => Math.abs(lp.x - x) < (s.pw || 2.4) / 2 + 0.9 && Math.abs(lp.z - s.zc) < 15.5);
+    if (!st) return null;
+    const now = railNow();
+    let best = null, bd = 1e9;
+    for (const tr of trains()) {
+        if (boarding && tr !== ST.riding.tr) continue;
+        const r = railAt(tr, now, _sr);
+        if (!r.on) continue;
+        const ahead = (st.zc - r.z) * tr.cfg.dir;            // (metres still to come to this stop)
+        if (ahead < -1 || ahead > 90) continue;
+        if (ahead < bd) { bd = ahead; best = tr; }
+    }
+    if (!best) return null;
+    const dir = best.cfg.dir, track = best.cfg.track, side = track > 0 ? -1 : 1, nose = st.zc + dir * best.half;
+    toWorld(x + side * 1.6, nose + dir * 12, _tw); _sf.set(_tw.x, 2.7, _tw.z);
+    toWorld(x + track * 0.35, nose - dir * 5, _tw); _sl.set(_tw.x, 2.2, _tw.z);
+    return { from: _sf, look: _sl, fov: 52, rate: 2.2 };
+}
+if (ctx.foot && ctx.foot.addFrame) ctx.foot.addFrame(stopShot);
+
+export const stationDebug = { ST, ensure, qIn, nextStop, rideSpot, paint, trains, stopShot };
 if (ctx.useit && ctx.useit.debug) ctx.useit.debug.station = stationDebug;

@@ -93,6 +93,7 @@ export function buildTown(def) {
  */
 export function* buildTownSteps(def) {
     const R = rng(def.seed || 91);
+    if (def.dims) Object.assign(DIMS, def.dims);        // (a town's own code-built models — ci/jerusalem2: features/jerusalem/apts.js)
     const S = def.lines.SIGNS;
     const O = PL.ORIGIN;
     const root = new THREE.Group();
@@ -199,7 +200,7 @@ export function* buildTownSteps(def) {
             if (c0 && c1 === null && c0.a >= a1 - 1) continue;
             if (c1 && c0 === null && c1.a <= a0 + 1) continue;
             for (const side of [-1, 1]) {
-                const dA = side * st.outer, dB = side * st.walk;
+                const dA = side * st.outer, dB = side * (def.paveToFronts ? st.front + 0.8 : st.walk);     // (ci/jerusalem2: stone right up to the fronts, no lawn band)
                 const uA0 = c0 ? stretchEnd(st, c0, -1, dA, o => o.outer) : a0, uB0 = c0 ? stretchEnd(st, c0, -1, dB, o => o.outer) : a0;
                 const uA1 = c1 ? stretchEnd(st, c1, 1, dA, o => o.outer) : a1, uB1 = c1 ? stretchEnd(st, c1, 1, dB, o => o.outer) : a1;
                 if (uA1 - uA0 < 1 || uB1 - uB0 < 1) continue;
@@ -811,6 +812,7 @@ function railSplit(fr, rail) {
  *  e.g. Lakewood's Bais Yaakov (a model features/community builds; town loads it with the town's models). */
 function layoutFace(kind, len, R, def = null) {
     const out = [];
+    if (def && def.dims) Object.assign(DIMS, def.dims);
     const use = def && def.uses && def.uses[kind];
     if (use && use.lot) {
         // an EMPTY lot among ordinary houses (`among`: the face's usual kind) — another feature draws what stands on it
@@ -1003,6 +1005,10 @@ function* placeFace(B, kind, fr, counters) {
         //    "fronts" clusters, drawn on HIGH only and near: index.js › cullClusters)
         const fk = FRONT_KEYS.includes(k);
         place(k, sx, sz, fr.rot, fk ? Object.assign({}, tints, frontTints(k, sx, sz)) : tints, B.def.stone ? { dark, fkey: "stone:" + k } : { dark });     // (stone: facade.js draws limestone courses)
+        // (a town's upper floors over a low model — ci/jerusalem2 `def.upper[key] = { key, y }`: Yaffo's shops get two storeys of
+        //  stone flats with balconies + solar heaters on top)
+        const up = B.def.upper && B.def.upper[k];
+        if (up) place(up.key, sx, sz, fr.rot, (B.def.tintsFor && B.def.tintsFor(up.key, R, it)) || null, { dark: R() < 0.32, y: up.y, fkey: (B.def.stone ? "stone:" : "") + up.key });
         if (fk) { const FM = mtx(sx, sz, fr.rot); dressFront(k, sx, sz, (g, hex) => { g.applyMatrix4(FM); addColored(merge, g, hex, sx, sz, "fronts"); }); }
         // (features/homes: the front doors people live behind — model origin + frame, local coords)
         if (k === "town_duplex" || k === "town_townhouses" || k === "town_mw_house" || k === "town_mw_rowhouse")

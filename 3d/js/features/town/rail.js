@@ -182,9 +182,18 @@ function* buildTramway(B) {
         box(0.06, 1.7, 6.2, x - 0.1, 1.25, zc, "#90A4AE", "solid");
         const nameSpec = { lines: [sd.he || sd.name, sd.name], bg: RL.signBg || "#F5F1E6", fg: RL.signFg || ["#1F2D63", "#1F2D63"], border: RL.signBorder, w: 640, h: 220, radius: 12 };
         for (const s of [-1, 1]) sign(nameSpec, x + s * 0.08, 2.35, zc + 1.4, s > 0 ? Math.PI / 2 : -Math.PI / 2, 2.4, 0.82);
+        // (ci/jerusalem2: a name totem at each end of the platform, read from along the street — the tram stop's shot frames it)
+        const totems = [];
+        for (const e of [-1, 1]) {
+            const tz = zc + e * (PL2 / 2 - 0.6);
+            box(0.14, 3.2, 0.14, x, 1.6, tz, "#37474F");
+            box(2.3, 0.95, 0.08, x, 2.75, tz, "#37474F", "solid");
+            sign(nameSpec, x, 2.75, tz + e * 0.05, e > 0 ? 0 : Math.PI, 2.2, 0.76);
+            totems.push({ x, y: 2.75, z: tz, e });
+        }
         // (useit/station.js: the departures board on the shelter's back panel, a bench under it, ✋ RIDE at the platform's middle)
         const spot = { x: x + pw / 2 + 0.2, z: zc - 0.5, rot: Math.PI / 2, ux: 0, uz: 1, nx: 1, nz: 0 };
-        T.rail.stations.push({ name: sd.name, he: sd.he, zc, express: true, spot,
+        T.rail.stations.push({ name: sd.name, he: sd.he, zc, express: true, spot, totems, pw,
             board: { x: x + 0.0, z: zc + 1.4, y: 1.55, rot: Math.PI / 2 }, bench: { x: x + 0.45, z: zc - 2.2, rot: Math.PI / 2 } });
         if (!T.spots.station) T.spots.station = spot;
     }
@@ -210,38 +219,56 @@ function* buildTramway(B) {
         east.prof = pe; west.prof = pw2;
     }
 }
-/** A two-car low-floor tram (local: +z forward, centred), merged with vertex colours: ~2 draw calls. → { grp, half } */
+/** A long, low, silver-white tram (local: +z forward, centred) — ci/jerusalem2: big dark windows, a rounded nose at
+ *  each end, the doors, a pantograph; merged with vertex colours into TWO draws (body + glass). → { grp, half } */
 function tramGroup(tc, own) {
-    const cars = tc.cars || 2, CL = tc.carLen || 15, W = 2.65, H = 3.3, gap = 0.6, len = cars * CL + (cars - 1) * gap, half = len / 2;
+    const cars = tc.cars || 2, CL = tc.carLen || 15, W = 2.65, gap = 0.5, NOSE = 1.5, body = tc.body || "#E4E7EA";
+    const len = cars * CL + (cars - 1) * gap, half = len / 2 + NOSE * 0.7;
     const parts = [], glass = [];
-    const add = (list, g, color) => { const c = new THREE.Color(color); const n = g.attributes.position.count, cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(cols, 3)); if (g.index) g = g.toNonIndexed(); list.push(g); };
-    const bx = (list, w, h, d, cx, cy, cz, color) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(cx, cy, cz); add(list, g, color); };
+    const add = (list, g, color) => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute("uv"); const c = new THREE.Color(color); const n = g.attributes.position.count, cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(cols, 3)); list.push(g); };
+    const bx = (list, w, h, d, cx, cy, cz, color, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(cx, cy, cz); add(list, g, color); };
+    // (a rounded end: half a squashed cylinder facing s = ±1, between y0 and y1)
+    const nose = (list, r, y0, y1, zz, s, color, squash = NOSE / (W / 2)) => {
+        const g = new THREE.CylinderGeometry(r, r, y1 - y0, 14, 1, false, -Math.PI / 2, Math.PI);
+        g.scale(1, 1, squash); if (s < 0) g.rotateY(Math.PI); g.translate(0, (y0 + y1) / 2, zz); add(list, g, color);
+    };
+    const Y0 = 0.22, YW0 = 1.2, YW1 = 2.75, YT = 3.15, YN = 1.5;      // (YN: the windscreen's foot — the nose is white below it)           // (floor · the window band · the roof: a LOW tram)
     for (let k = 0; k < cars; k++) {
-        const zc = -half + CL / 2 + k * (CL + gap), first = k === 0, last = k === cars - 1;
-        bx(parts, W, 0.55, CL, 0, 0.55, zc, tc.skirt || "#5F6A72");          // the skirt over the bogies
-        bx(parts, W, 1.0, CL, 0, 1.3, zc, tc.body || "#E9ECEF");             // below the windows
-        bx(glass, W + 0.02, 1.15, CL - 0.6, 0, 2.35, zc, "#1E2A33");          // the window band
-        bx(parts, W, 0.45, CL, 0, 3.12, zc, tc.body || "#E9ECEF");            // above the windows
-        bx(parts, W + 0.03, 0.16, CL, 0, 1.72, zc, tc.color || "#B71C1C");    // the stripe
-        bx(parts, 2.0, 0.22, CL * 0.6, 0, 3.45, zc, "#9EA7AD");               // roof equipment
-        for (const dz of [-CL * 0.3, 0, CL * 0.3]) bx(parts, 0.04, 2.0, 1.3, (W / 2 + 0.01), 1.6, zc + dz, "#B0BEC5");   // the doors (right side)
-        for (const dz of [-CL * 0.3, 0, CL * 0.3]) bx(parts, 0.04, 2.0, 1.3, -(W / 2 + 0.01), 1.6, zc + dz, "#B0BEC5");
-        for (const s of [first ? -1 : 0, last ? 1 : 0]) if (s) {
-            const zz = zc + s * (CL / 2 + 0.45);
-            bx(parts, W - 0.2, 1.4, 0.9, 0, 1.15, zz, tc.body || "#E9ECEF");      // the nose
-            bx(glass, W - 0.3, 1.2, 0.7, 0, 2.3, zz - s * 0.05, "#1E2A33");       // the windscreen
-            for (const lx of [-0.85, 0.85]) bx(parts, 0.3, 0.14, 0.04, lx, 1.05, zz + s * 0.46, "#FFF6D5");    // the lamps
+        const zc = -len / 2 + CL / 2 + k * (CL + gap), first = k === 0, last = k === cars - 1;
+        bx(parts, W - 0.1, Y0 + 0.1, CL - 0.4, 0, (Y0 + 0.1) / 2, zc, "#4A5258");               // the skirt (shadow under it)
+        bx(parts, W, YW0 - Y0, CL, 0, (Y0 + YW0) / 2, zc, body);                                 // below the windows
+        bx(glass, W + 0.02, YW1 - YW0, CL - 0.3, 0, (YW0 + YW1) / 2, zc, "#151D24");              // the big dark windows
+        bx(parts, W, YT - YW1, CL, 0, (YW1 + YT) / 2, zc, body);                                 // above them
+        bx(parts, W - 0.5, 0.18, CL - 1.2, 0, YT + 0.09, zc, "#C9CED2");                         // the roof fairing
+        bx(parts, W + 0.03, 0.07, CL, 0, 0.95, zc, tc.color || "#B71C1C");                        // a thin stripe
+        // the doors, both sides: pale panels with a window each (they cut the dark band like the real ones)
+        for (const sx of [-1, 1]) for (const dz of [-CL * 0.3, CL * 0.3]) {
+            bx(parts, 0.05, YW1 - Y0 - 0.1, 1.4, sx * (W / 2 + 0.015), (Y0 + YW1) / 2, zc + dz, "#AEB6BC");
+            bx(glass, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz - 0.33, "#1D262E"); bx(glass, 0.06, 1.2, 0.5, sx * (W / 2 + 0.03), 1.95, zc + dz + 0.33, "#1D262E");
         }
-        if (k < cars - 1) bx(parts, W - 0.4, 2.4, gap + 0.2, 0, 1.6, zc + CL / 2 + gap / 2, "#3E4A52");     // the bellows
+        for (const s of [first ? -1 : 0, last ? 1 : 0]) if (s) {
+            const zz = zc + s * CL / 2;
+            nose(parts, W / 2, Y0, YN, zz, s, body);                                            // the rounded nose
+            nose(glass, W / 2 - 0.04, YN, YW1 - 0.05, zz, s, "#22313C", (NOSE - 0.05) / (W / 2));   // its wrap-round windscreen
+            bx(parts, 0.12, YW1 - YN, 0.1, 0, (YN + YW1) / 2, zz + s * (NOSE - 0.04), body);       // (its centre pillar)
+            nose(parts, W / 2, YW1 - 0.05, YT, zz, s, body, (NOSE - 0.25) / (W / 2));
+            nose(parts, W / 2 - 0.35, 0.02, Y0 + 0.02, zz, s, "#4A5258", (NOSE - 0.3) / (W / 2));
+            bx(glass, 1.5, 0.22, 0.05, 0, YW1 + 0.15, zz + s * (NOSE - 0.32), "#FFB300");           // the destination display
+            for (const lx of [-0.8, 0.8]) bx(parts, 0.34, 0.12, 0.05, lx, 0.85, zz + s * (NOSE - 0.12) - s * Math.abs(lx) * 0.35, "#FFF6D5");    // the lamps
+        }
+        if (k < cars - 1) bx(parts, W - 0.35, YT - Y0 - 0.3, gap + 0.2, 0, (Y0 + YT) / 2, zc + CL / 2 + gap / 2, "#3E4A52");     // the bellows
     }
-    // the pantograph on the first car
-    const pz = -half + CL * 0.35;
-    bx(parts, 0.08, 0.9, 0.08, 0, 4.0, pz, "#424242"); bx(parts, 1.4, 0.06, 0.12, 0, 4.45, pz, "#424242");
+    // the pantograph on the first car: a folded diamond + its pan
+    const pz = -len / 2 + CL * 0.4;
+    bx(parts, 0.6, 0.16, 0.6, 0, YT + 0.26, pz, "#5A6268");
+    bx(parts, 0.06, 0.06, 1.3, 0, YT + 0.62, pz - 0.3, "#3C3C3C", 0.75); bx(parts, 0.06, 0.06, 1.3, 0, YT + 0.62, pz + 0.3, "#3C3C3C", -0.75);
+    bx(parts, 1.5, 0.06, 0.14, 0, YT + 1.0, pz, "#3C3C3C");
     const grp = new THREE.Group();
     grp.name = "Tram:" + (tc.line || "L1");
     const mk = (list, mat) => { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.matrixAutoUpdate = false; grp.add(m); own.push(g, mat); for (const x of list) x.dispose(); };
-    mk(parts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.15 }));
-    mk(glass, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.4 }));
+    // (a little lift of its own: silver-white stays silver-white on the shady side of the street)
+    mk(parts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: new THREE.Color("#2B2E31") }));
+    mk(glass, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.3 }));
     return { grp, half };
 }
 

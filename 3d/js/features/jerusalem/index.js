@@ -20,6 +20,7 @@ import { ctx, on, hook, setState } from "../../core/ctx.js";
 import { PL, toWorld } from "../town/plan.js";
 import { debugTown, regionNow } from "./clock.js";
 import { drop } from "./geo.js";
+import "./apts.js";             // (Jerusalem's own apartment houses: town templates the town data names — ci/jerusalem2)
 import { buildStreets } from "./streets.js";
 import { buildShuk, shukDebug } from "./shuk.js";
 import { buildOldCity, quietHook, oldDebug } from "./oldcity.js";
