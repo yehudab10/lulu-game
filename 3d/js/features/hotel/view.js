@@ -9,8 +9,8 @@
 // NOW: one real airfield behind whichever window she's at (the lobby's great glass + its balconies / the footbridge, her
 // room's floor-to-ceiling window, the rooftop pool's rail): a ground with the runway + the taxiway, a sky all round, and a
 // FULL-SIZE jet — the airport's own plane model (baked per parody livery, features/airport/bake.js — read-only) — taking off
-// or landing across it, ~110 m out. The field sits at the zone's height (the lobby at grade, her room three floors up, the
-// pool on the roof). ✋ the window → the watch shot (the camera at the glass, over her shoulder) and a pass within a few
+// or landing across it on the runway right outside (VIEW.run, ~46 m), slowing as it crosses the window. The field sits at the zone's height (the lobby at grade, her room three floors up, the
+// pool on the roof). ✋ the window → the watch shot (the camera at the glass beside her, following the jet) and a pass within a few
 // seconds; the glass hums as it goes by. 📒 THE SPOTTER'S CARD: every parody tail she sees from a TKA window ticks off
 // (`SPOTTER` in data.js); the full card → a framed print in her room + a badge (never coins).
 // Cost: 4 draw calls (ground, sky, the jet, the lobby's old prop plane outside) — drawn only in a zone with a window.
@@ -25,7 +25,7 @@ import { VIEW, SPOTTER, VIEW_LINES } from "./data.js";
 const GEO = new Map();               // livery index → baked + shaded geometry (kept across visits)
 let FALLBACK = null;
 const LDIR = new THREE.Vector3(0.35, 0.85, 0.4).normalize();
-/** Bake the plane template in livery `li`, with a soft sun baked into the colours (the room's lights don't reach 110 m out). */
+/** Bake the plane template in livery `li`, with a soft sun baked into the colours (the room's lights don't reach the runway). */
 function jetGeo(li) {
     if (GEO.has(li)) return GEO.get(li);
     const tpl = models.airport_plane;
@@ -84,16 +84,16 @@ function groundTex(night) {
         const zr = m => h * (1 - m / GD);       // metres out → canvas row (row 0 = the far edge)
         g.fillStyle = night ? "#1A2A1C" : "#7FA35A"; g.fillRect(0, 0, w, h);
         for (let i = 0; i < 260; i++) { g.fillStyle = night ? "rgba(0,0,0,.18)" : (i % 2 ? "rgba(60,90,30,.12)" : "rgba(170,200,110,.12)"); g.fillRect(Math.random() * w, Math.random() * h, 40 + Math.random() * 120, 6 + Math.random() * 14); }
-        // the apron by the building, the taxiway, the runway (VIEW.run out), a far runway
-        g.fillStyle = night ? "#2A2E33" : "#9EA4A8"; g.fillRect(0, zr(36), w, zr(0) - zr(36));
-        g.fillStyle = night ? "#23272B" : "#8A9095"; g.fillRect(0, zr(72), w, zr(58) - zr(72));
-        g.fillStyle = night ? "#FFE082" : "#F2C94C"; g.fillRect(0, zr(65.4), w, 2);
+        // the apron by the building, the runway right outside (VIEW.run out), the taxiway past it, a far runway
+        g.fillStyle = night ? "#2A2E33" : "#9EA4A8"; g.fillRect(0, zr(20), w, zr(0) - zr(20));
+        g.fillStyle = night ? "#23272B" : "#8A9095"; g.fillRect(0, zr(96), w, zr(82) - zr(96));
+        g.fillStyle = night ? "#FFE082" : "#F2C94C"; g.fillRect(0, zr(89.4), w, 2);
         const r0 = zr(VIEW.run + 22), r1 = zr(VIEW.run - 22);
         g.fillStyle = night ? "#202326" : "#6B7175"; g.fillRect(0, r0, w, r1 - r0);
         g.fillStyle = "#F5F5F5"; for (let x = 0; x < w; x += 64) g.fillRect(x, (r0 + r1) / 2 - 1.5, 34, 3);
         g.fillRect(0, r0 + 4, w, 2); g.fillRect(0, r1 - 6, w, 2);
-        if (night) { for (let x = 8; x < w; x += 40) { g.fillStyle = "#FFF3C4"; g.fillRect(x, r0 + 1, 4, 4); g.fillRect(x, r1 - 5, 4, 4); g.fillStyle = "#69F0AE"; g.fillRect(x + 20, zr(65) - 1, 3, 3); } }
-        const f0 = zr(250), f1 = zr(215);
+        if (night) { for (let x = 8; x < w; x += 40) { g.fillStyle = "#FFF3C4"; g.fillRect(x, r0 + 1, 4, 4); g.fillRect(x, r1 - 5, 4, 4); g.fillStyle = "#69F0AE"; g.fillRect(x + 20, zr(89) - 1, 3, 3); } }
+        const f0 = zr(VIEW.far + 18), f1 = zr(VIEW.far - 18);
         g.fillStyle = night ? "#1E2124" : "#737A7E"; g.fillRect(0, f0, w, f1 - f0);
         g.fillStyle = "#EEEEEE"; for (let x = 0; x < w; x += 64) g.fillRect(x, (f0 + f1) / 2 - 1, 30, 2);
     });
@@ -145,7 +145,7 @@ export function buildField(rt) {
     const jet = new THREE.Mesh(fallbackGeo(), own(new THREE.MeshBasicMaterial({ vertexColors: true, color: night ? "#7C88A8" : "#FFFFFF" })));
     jet.name = "hotel_fieldJet"; jet.visible = false; jet.rotation.order = "YXZ"; jet.frustumCulled = false;
     const prop = new THREE.Mesh(own(new THREE.PlaneGeometry(34, 10.6)), own(new THREE.MeshBasicMaterial({ map: own(propTex(night)), transparent: true, alphaTest: 0.4 })));
-    prop.position.set(-9, 4.4, -34); prop.name = "hotel_fieldProp";
+    prop.position.set(-34, 4.4, -24); prop.rotation.y = 0.5; prop.name = "hotel_fieldProp";      // (off to the side: the runway right outside stays clear)
     for (const m of [ground, sky, jet, prop]) { m.userData.fadeOk = false; m.userData.noRay = true; m.raycast = () => { }; grp.add(m); }
     grp.visible = false;
     rt.add(grp);
@@ -162,18 +162,20 @@ export function viewZone(D) { return D.inRoom ? "room" : D.atPool ? "pool" : D.i
 
 // ── a pass: a take-off ("dep") or a landing ("arr") along the runway, ±1 direction; s = metres along it from the window's middle ──
 function pathAt(P, t, out) {
-    let s, y, pitch;
+    let s, y, pitch, v;
     if (P.kind === "dep") {
-        s = -330 + 46 * t + 2.4 * t * t;
+        // (the take-off roll; it rotates right outside the window and climbs away)
+        s = -330 + 46 * t + 2.4 * t * t; v = 46 + 4.8 * t;
         const k = s + 15;
         y = k > 0 ? k * 0.16 + k * k * 0.0007 : 0; pitch = k > 0 ? Math.min(0.26, Math.atan(0.16 + k * 0.0014)) : 0;
     } else {
+        // (a landing floating down past the window, touching down just beyond it)
         const tt = Math.min(t, 15);                    // (decelerating on the roll-out; it's gone past by then)
-        s = -470 + 74 * tt - 2.2 * tt * tt;
+        s = -470 + 74 * tt - 2.2 * tt * tt; v = Math.max(8, 74 - 4.4 * tt);
         const k = 30 - s;
         y = k > 0 ? k * 0.11 : 0; pitch = k > 0 ? 0.06 : 0;
     }
-    out.s = s; out.x = P.dir * s; out.y = y; out.z = -VIEW.run - P.lane; out.pitch = pitch;
+    out.s = s; out.x = P.dir * s; out.y = y; out.z = -VIEW.run - P.lane; out.pitch = pitch; out.v = v;
     return out;
 }
 function chooseLivery() {
@@ -186,9 +188,10 @@ function chooseLivery() {
 export function startPass(rt, { lead = false, kind = null, li = null } = {}) {
     const F = rt.data.field;
     if (!F) return null;
-    const P = { kind: kind || (Math.random() < 0.55 ? "dep" : "arr"), dir: Math.random() < 0.5 ? 1 : -1, li: li != null ? li : chooseLivery(), t: 0, lane: 0, counted: false, hummed: false };
-    // (a watched pass starts closer in: the plane comes into view within ~2–3 s)
-    if (lead) P.t = P.kind === "dep" ? 2.0 : 2.4;
+    const P = { kind: kind || (Math.random() < 0.55 ? "dep" : "arr"), dir: Math.random() < 0.5 ? 1 : -1, li: li != null ? li : chooseLivery(), t: 0, lane: 0, counted: false, hummed: false,
+        w: 0, maxW: 0, t25: 0, t35: 0 };
+    // (a watched pass starts closer in: ~150 m short of the window — in the picture within a couple of seconds)
+    if (lead) P.t = P.kind === "dep" ? 3.3 : 4.9;
     F.jet.geometry = jetGeo(P.li);
     F.jet.visible = true;
     F.pass = P;
@@ -196,7 +199,21 @@ export function startPass(rt, { lead = false, kind = null, li = null } = {}) {
     return P;
 }
 
-const _o = {};
+const _o = {}, _c = new THREE.Vector3();
+/** The jet's width on screen (its bounding box's 8 corners projected, clamped to the picture) → 0–1 of the screen's width. */
+function screenW(F, cam) {
+    const g = F.jet.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox;
+    let lo = 1, hi = -1;
+    for (let i = 0; i < 8; i++) {
+        _c.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(F.jet.matrixWorld).project(cam);
+        if (_c.z > 1) continue;                       // (behind the lens)
+        const x = Math.max(-1, Math.min(1, _c.x));
+        if (x < lo) lo = x; if (x > hi) hi = x;
+    }
+    return hi > lo ? (hi - lo) / 2 : 0;
+}
 /** Every frame: the field behind the right window, the pass flying, the spotter's card. */
 export function viewTick(rt, dt) {
     const D = rt.data, F = D.field;
@@ -214,16 +231,26 @@ export function viewTick(rt, dt) {
     if (!F.pass) rt.moment("fieldJet", VIEW.every[0], VIEW.every[1], dt, () => { if (!F.pass && viewZone(D)) startPass(rt); });
     const P = F.pass;
     if (!P) return;
-    P.t += dt;
+    // (the moment: crossing the window it slows — a take-off rotating / a landing floating past for a few seconds, never
+    //  slower than ~24 m/s; the same on every screen, it's the pass's own clock)
     pathAt(P, P.t, _o);
+    const near = Math.min(1, Math.abs(_o.s) / VIEW.slowR), ease = near * near * (3 - 2 * near);
+    P.t += dt * Math.max(VIEW.slow + (1 - VIEW.slow) * ease, Math.min(1, 24 / _o.v));
+    pathAt(P, P.t, _o);
+    P.s = _o.s; if (_o.s > 45) P.crossed = true;
     F.jet.position.set(_o.x, _o.y, _o.z);
     F.jet.rotation.set(-_o.pitch, P.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
     // in the picture? (the camera's frustum, the jet's world position) → the spotter's card; close → the glass hums
     const cam = rt.set.camera;
-    F.grp.updateMatrixWorld(); F.jet.getWorldPosition(F.v);
+    F.grp.updateMatrixWorld(); F.jet.updateMatrixWorld(); F.jet.getWorldPosition(F.v);
     F.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.frustum.setFromProjectionMatrix(F.m4);
     const inView = F.frustum.containsPoint(F.v);
     P.seenNow = inView;
+    // how wide it is on screen right now (0–1 of the width), and how long it's been big
+    P.w = inView ? screenW(F, cam) : 0;
+    if (P.w > P.maxW) P.maxW = P.w;
+    if (P.w >= 0.25) P.t25 += dt;
+    if (P.w >= 0.35) P.t35 += dt;
     if (inView && !P.counted && Math.abs(_o.s) < 260) { P.counted = true; spotted(rt, P.li); }
     if (!P.hummed && Math.abs(_o.s) < 40) {
         P.hummed = true;
@@ -261,29 +288,69 @@ function spotted(rt, li) {
     rt.bubble(`${L.line} ${VIEW_LINES.card(n)}`, rt.lulu.obj, 3.4);
 }
 
-// ── ✋ the watch shot: the camera at the glass, over her shoulder, looking out (the engine's fixed shot, like the bed's) ──
-/** on: she stands at (x, z) facing out (−z); the camera behind her, low, looking past her at the sky. */
+// ── ✋ the watch shot: the camera steps up to the glass beside her (she's out of the picture's middle — in the first cut
+//    she stood right in front of the plane), a spotter's narrower lens, and it follows the jet a little as it goes by ──
+const WATCH = { side: 0.62, fwd: 0.22, eye: 1.55, fov: 50, fovTall: 68, follow: 0.6, maxYaw: 0.55, glass: 0.75 };
+const _wp = new THREE.Vector3(), _wl = new THREE.Vector3(), _wj = new THREE.Vector3();
+function watchCam(rt, dt, snap) {
+    const D = rt.data, W = D.watch, F = D.field, cam = rt.set.camera, o = rt.lulu.obj.position;
+    if (!W) return;
+    const B = rt.bounds;
+    let cx = o.x + WATCH.side;
+    if (F && F.zone === "lobby") cx = Math.round((cx - 1.5) / 3) * 3 + 1.5;          // (between two of the great window's mullions — every 3 m)
+    _wp.set(Math.min(cx, B.x1 - 0.3), o.y + WATCH.eye, Math.max(o.z - WATCH.fwd, F && F.zone ? F.grp.position.z + 0.35 : B.z0));
+    const pk = snap ? 1 : 1 - Math.exp(-dt * 4);
+    cam.position.lerp(_wp, pk);
+    const fov = cam.aspect < 1 ? WATCH.fovTall : WATCH.fov;          // (upright: a wider lens, or the whole jet won't fit across)
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    // straight out at the runway's middle; drawn toward the jet while one is passing (never more than ~30° off)
+    const gy = F ? F.grp.position.y : 0;
+    _wl.set(cam.position.x, gy + 6, (F ? F.grp.position.z : o.z) - VIEW.run);
+    if (F && F.pass && F.jet.visible) {
+        F.jet.getWorldPosition(_wj);
+        _wl.lerp(_wj, WATCH.follow);
+        const dz = cam.position.z - _wl.z, lim = Math.tan(WATCH.maxYaw) * Math.max(1, dz);
+        _wl.x = cam.position.x + Math.max(-lim, Math.min(lim, _wl.x - cam.position.x));
+    }
+    if (snap || !W.look) W.look = _wl.clone(); else W.look.lerp(_wl, 1 - Math.exp(-dt * 2.5));
+    cam.lookAt(W.look);
+}
+/** on: she stands where she is, facing out (−z); the camera at the glass beside her, looking out. */
 export function watch(rt, on) {
     const D = rt.data;
     if (on) {
         if (D.watch) return true;
-        const o = rt.lulu.obj.position;
-        D.watch = { cam: rt.def.cam, yaw: rt.yaw, x: o.x, z: o.z };
+        const o = rt.lulu.obj.position, F0 = D.field;
+        // (she steps up to the glass — from a little way back the chair / the table / the curtains filled the view)
+        if (F0 && F0.zone) { const gz = Math.max(F0.grp.position.z + WATCH.glass, rt.bounds.z0 + 0.2); if (o.z > gz && o.z - gz < 1.8) o.z = gz; }
+        D.watch = { cam: rt.def.cam, yaw: rt.yaw, x: o.x, z: o.z, fov: rt.set.camera.fov, look: null };
         rt.lulu.obj.rotation.y = Math.PI;
-        const asp = window.innerWidth / Math.max(1, window.innerHeight), k = asp < 0.7 ? 1.6 : asp < 1.05 ? 1.3 : 1;
-        // (upright: further back + a touch higher, so the glass + the sky fill the tall picture past her shoulder)
-        rt.def.cam = Object.assign({}, rt.def.cam || {}, { fixed: true, dist: (asp < 1 ? 2.3 : 1.9) / k, height: (asp < 1 ? 1.6 : 1.45) / k, lookY: 1.75, clampX: 0 });
+        // (the engine's fixed mode first — it lets go of the orbit rig cleanly — then this shot drives the lens)
+        rt.def.cam = Object.assign({}, rt.def.cam || {}, { fixed: true });
         rt.yaw = 0;
         rt.updateCamera(0, true);
+        rt.updateCamera = (dt, snap) => watchCam(rt, dt, snap);
         const F = D.field;
-        if (F && !F.pass) startPass(rt, { lead: true });
+        // (a pass on its way that hasn't crossed yet is kept; otherwise a new one, aimed to cross within a few seconds)
+        if (F && !(F.pass && (pathAt(F.pass, F.pass.t, _o), _o.s > -200 && _o.s < 30))) startPass(rt, { lead: true });
+        watchCam(rt, 0, true);
         rt.bubble(pick(VIEW_LINES.watch), rt.lulu.obj, 2.2);
         emit("hotel:watch", { zone: viewZone(D) });
         return true;
     }
     if (!D.watch) return false;
+    delete rt.updateCamera;                    // (back to the engine's own)
+    const cam = rt.set.camera;
+    if (D.watch.fov && cam.fov !== D.watch.fov) { cam.fov = D.watch.fov; cam.updateProjectionMatrix(); }
     rt.def.cam = D.watch.cam; rt.yaw = D.watch.yaw; D.watch = null;
     return true;
+}
+/** (tests) Does Lulu's body cover the middle of the screen? Her box in the camera's space vs the ray down the lens' axis. */
+export function luluCovers(rt) {
+    const cam = rt.set.camera, box = new THREE.Box3().setFromObject(rt.lulu.obj), inv = cam.matrixWorldInverse, v = new THREE.Vector3();
+    const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    for (let i = 0; i < 8; i++) { v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(inv); lo.min(v); hi.max(v); }
+    return lo.x < 0 && hi.x > 0 && lo.y < 0 && hi.y > 0 && lo.z < 0;
 }
 /** Leave the watch shot when she walks off (the stick moved her) or the zone changed. */
 export function watchTick(rt) {

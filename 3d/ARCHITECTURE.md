@@ -3978,9 +3978,15 @@ cut-out sliding over them. Now ONE airfield (a ground texture with the runway at
 plane in the lobby) stands behind whichever window she's at (`VIEW.zones`: the lobby, her room, the pool deck — moved + dropped by
 that zone's height), and a full-size jet — the airport's own plane model (`models.airport_plane`, `airport/bake.js` ›
 `bakeTemplate`, baked once per parody livery, the sun baked into its vertex colours: one MeshBasic draw) — takes off or lands across
-it on the room's shared clock. ✋ a window (her room's chair, the pool's rail, the lobby floor's two window spots, the bridge's table
-for guests) = the watch shot (the engine's fixed shot at the glass) + a pass staged to cross the frame within ~3 s; the glass hums
-when one goes by. 📒 The spotter's card (`SPOTTER`, 8 parody tails): a tail counts when the jet is in the camera's frustum; the full
+it on the room's shared clock — on the runway RIGHT OUTSIDE (`VIEW.run` 46 m), slowing to ~`VIEW.slow` of its speed as it crosses
+the window (a take-off rotating, a landing floating past: a few seconds at its biggest). ✋ a window (her room's chair, the pool's
+rail, the lobby floor's two window spots, the bridge's table for guests) = she steps up to the glass and the WATCH SHOT takes the
+lens (`watch()` swaps the room's `updateCamera` for `watchCam` until she walks off): at the glass beside her (she's out of the
+picture), a spotter's lens (`WATCH.fov` / `fovTall` upright), between the lobby's mullions, following the jet a little; a pass is
+staged to cross within a few seconds; the glass hums when one goes by. `hotel2` measures it: at its closest the jet spans ≥ 25 %
+of an 844×390 screen's width for ≥ 2 s (room, lobby, pool), ≥ 35 % upright, and Lulu's body never covers the screen's middle
+(`view.luluCovers`). The tubes' walls: warm-lit low, cooler at the crown, a dark panel seam ring every 2.4 m, the floor strips
+fog-free, a lit doorway (`farDoor`) at each far end, the free camera eased ~10° off her axis so her head isn't on it. 📒 The spotter's card (`SPOTTER`, 8 parody tails): a tail counts when the jet is in the camera's frustum; the full
 card hangs a framed print in her room + the `hotelSpotter` stat (a badge), never coins. Nothing of `features/airport/` edited.
 **🛎️ A reason to take a room:** the desk's card says what each option DOES before she pays (`STAY2`; `<small>` second lines); a
 DAY ROOM (`STAY2.day` 60, `dayHours` 3, once a real day): the bed = a nap + a shower → Rested `dayRested` min, no morning, the next run

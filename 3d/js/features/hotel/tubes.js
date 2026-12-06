@@ -37,18 +37,32 @@ export function tubeBounds(id) {
     return { x0: t.x - w, x1: t.x + w, z0: t.z0 + 0.4, z1: t.z1 };
 }
 
-// ── the shell: an oval ring every metre, vertex-coloured (white, a little darker toward the floor, a seam every 2.4 m) ──
+// ── the shell: oval rings along the tube, vertex-coloured — warm + bright low on the walls (lit by the floor strips), cooler
+//    toward the crown, and a crisp dark panel seam every 2.4 m (4 rows each, so the band stays sharp: the rings read as an
+//    oval tunnel, not a grey fog) ──
+const SHELL = { top: "#D8D3CA", low: "#FFF8EA", glow: "#FFD98A", seam: "#8F8579", every: 2.4, half: 0.07 };
 function shellGeo(t, { capFar }) {
-    const M = 30, z0 = t.z0 - (capFar ? 0.6 : 0.3), z1 = t.z1 + 1.4, N = Math.ceil(z1 - z0), P = [], C = [], I = [];
+    const M = 30, z0 = t.z0 - (capFar ? 0.6 : 0.3), z1 = t.z1 + 1.4, P = [], C = [], I = [];
     const floorAt = z => TUBE.rise * Math.max(0, Math.min(1, (t.z1 - z) / (t.z1 - t.z0)));
-    const col = new THREE.Color();
+    const seams = [];
+    for (let zb = t.z0 + SHELL.every; zb < z1 - 0.3; zb += SHELL.every) seams.push(zb);
+    const rows = [];
+    for (let z = z0; z < z1; z += 1) if (!seams.some(zb => Math.abs(z - zb) < SHELL.half + 0.06)) rows.push([z, 0]);
+    rows.push([z1, 0]);
+    for (const zb of seams) rows.push([zb - SHELL.half - 0.04, 0], [zb - SHELL.half, 1], [zb + SHELL.half, 1], [zb + SHELL.half + 0.04, 0]);
+    rows.sort((a, b) => a[0] - b[0]);
+    const N = rows.length - 1;
+    const col = new THREE.Color(), top = new THREE.Color(SHELL.top), low = new THREE.Color(SHELL.low), glow = new THREE.Color(SHELL.glow), seamC = new THREE.Color(SHELL.seam);
+    const sFloor = -TUBE.cy / TUBE.b;
     for (let i = 0; i <= N; i++) {
-        const z = z0 + (z1 - z0) * i / N, fy = floorAt(z), seam = Math.abs(((z - t.z0) / 2.4) % 1) < 0.08;
+        const [z, seam] = rows[i], fy = floorAt(z);
         for (let j = 0; j <= M; j++) {
             const th = j / M * Math.PI * 2, s = Math.sin(th);
             P.push(t.x + TUBE.a * Math.cos(th), fy + TUBE.cy + TUBE.b * s, z);
-            const k = 0.8 + 0.2 * (s * 0.5 + 0.5);
-            col.set(seam ? "#DCD6CB" : "#F6F2EA").multiplyScalar(k);
+            col.copy(low).lerp(top, Math.max(0, Math.min(1, (s - sFloor) / (1 - sFloor))) ** 0.8);
+            const gl = Math.max(0, 1 - (s - sFloor) / 0.45);           // (the strips' warm wash up the wall's foot)
+            if (gl > 0) col.lerp(glow, gl * 0.75);
+            if (seam) col.lerp(seamC, 0.85);
             C.push(col.r, col.g, col.b);
         }
     }
@@ -75,6 +89,32 @@ function ribbon(t, xa, xb, dy, hex, shadeEdge = false) {
     g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
     return g;
 }
+function mergeRibbons(list) {
+    let n = 0, m = 0; for (const g of list) { n += g.attributes.position.count; m += g.index.count; }
+    const P = new Float32Array(n * 3), C = new Float32Array(n * 3), I = [];
+    let o = 0;
+    for (const g of list) { P.set(g.attributes.position.array, o * 3); C.set(g.attributes.color.array, o * 3); for (const i of g.index.array) I.push(i + o); o += g.attributes.position.count; g.dispose(); }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute("position", new THREE.BufferAttribute(P, 3)); out.setAttribute("color", new THREE.BufferAttribute(C, 3));
+    out.setIndex(I); out.computeBoundingSphere();
+    return out;
+}
+/** The far end: a lit oval doorway (a canvas: a bright core, a frame, light spilling round it), fog-free so it reads from
+ *  the near end. 1 draw call. */
+function farDoor(rt, terminal) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d"), core = terminal ? "255,255,255" : "255,236,196", rim = terminal ? "210,236,255" : "255,200,110";
+    const sp = g.createRadialGradient(128, 128, 60, 128, 128, 128);
+    sp.addColorStop(0, `rgba(${rim},.85)`); sp.addColorStop(1, `rgba(${rim},0)`);
+    g.fillStyle = sp; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = `rgba(${core},${terminal ? 1 : 0.92})`; g.beginPath(); g.ellipse(128, 128, 84, 84, 0, 0, 7); g.fill();
+    g.strokeStyle = terminal ? "#90A4AE" : "#C62828"; g.lineWidth = 7; g.beginPath(); g.ellipse(128, 128, 86, 86, 0, 0, 7); g.stroke();
+    if (!terminal) { g.fillStyle = "rgba(183,28,28,.85)"; g.fillRect(88, 150, 80, 64); g.fillStyle = "rgba(121,85,72,.55)"; g.fillRect(104, 92, 48, 58); }   // (the wing's red carpet + a walnut door, glimpsed)
+    const tex = rt.own(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(rt.own(new THREE.PlaneGeometry(TUBE.a * 3, TUBE.b * 3)), rt.own(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false })));
+    m.name = "hotel_tubeFar"; m.raycast = () => { }; m.userData.fadeOk = false; m.userData.noRay = true;
+    return m;
+}
 function glowDisc(rt, x, y, z, w, h, hex) {
     const m = new THREE.Mesh(rt.own(new THREE.CircleGeometry(1, 36)), rt.own(new THREE.MeshBasicMaterial({ color: hex, toneMapped: false, side: THREE.DoubleSide })));
     m.scale.set(w, h, 1); m.position.set(x, y, z);
@@ -94,18 +134,18 @@ export function buildTubes(rt, K, col) {
         const carpet = new THREE.Mesh(own(ribbon(t, -w, w, 0.012, "#B3171C")), own(new THREE.MeshLambertMaterial({ vertexColors: true })));
         carpet.name = "hotel_tubeCarpet"; carpet.receiveShadow = true; carpet.userData.fadeOk = false;
         // the glowing strips along each side, where the wall meets the floor
-        const s1 = ribbon(t, -w + 0.02, -w + 0.16, 0.03, "#FFF1C9"), s2 = ribbon(t, w - 0.16, w - 0.02, 0.03, "#FFF1C9");
-        const sm = own(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-        const strips = [new THREE.Mesh(own(s1), sm), new THREE.Mesh(own(s2), sm)];
-        // a soft glow up the walls over each strip (a second, fainter ribbon a little higher)
-        const g1 = ribbon(t, -w - 0.06, -w + 0.02, 0.22, "#FFE7A8"), g2 = ribbon(t, w - 0.02, w + 0.06, 0.22, "#FFE7A8");
-        strips.push(new THREE.Mesh(own(g1), sm), new THREE.Mesh(own(g2), sm));
-        for (const m of strips) { m.name = "hotel_tubeLight"; m.userData.fadeOk = false; m.raycast = () => { }; }
-        // the ends: the lobby end glows warm (the lobby's light); the terminal tube's far end is the bright oval of Terminal 4½
+        // (one merged mesh, fog-free + not tone-mapped: the strips read as LIGHT all the way down, not as a pale line in the haze)
+        const s1 = ribbon(t, -w + 0.02, -w + 0.2, 0.03, "#FFE08A"), s2 = ribbon(t, w - 0.2, w - 0.02, 0.03, "#FFE08A");
+        const sm = own(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }));
+        const strips = new THREE.Mesh(own(mergeRibbons([s1, s2])), sm);
+        strips.name = "hotel_tubeLight"; strips.userData.fadeOk = false; strips.raycast = () => { };
+        // the ends: the lobby end glows warm (the lobby's light); the far end is a lit DOORWAY — a bright oval with light
+        //  spilling round it (the guest wing's warm cove / Terminal 4½'s white), a little larger than the tube so it reads
         const near = glowDisc(rt, t.x, TUBE.cy, t.z1 + 1.35, TUBE.a, TUBE.b, "#FFE9C2");
         near.rotation.y = Math.PI; near.name = "hotel_tubeNear"; near.raycast = () => { };
-        grp.add(shell, carpet, ...strips, near);
-        if (id === "terminal") { const far = glowDisc(rt, t.x, TUBE.rise + TUBE.cy, t.z0 - 0.55, TUBE.a, TUBE.b, "#FFFFFF"); far.name = "hotel_tubeFar"; far.raycast = () => { }; grp.add(far); }
+        const far = farDoor(rt, id === "terminal");
+        far.position.set(t.x, TUBE.rise + TUBE.cy, id === "terminal" ? t.z0 - 0.55 : t.z0 + 0.25);
+        grp.add(shell, carpet, strips, near, far);
         grp.visible = false;
         rt.add(grp);
         D.tubes[id] = grp;
@@ -239,6 +279,15 @@ export function tubeTick(rt, dt) {
     //  a height above the floor for the orbit but as an absolute height for a lens pitched up — on the slope that pinned it)
     if (ctx.cam && ctx.cam.free && ctx.cam.free.pitch > -0.04) ctx.cam.free.pitch = -0.04;
     const t = T[id], o = rt.lulu.obj.position;
+    // (a touch off her axis while the player isn't looking round: straight behind her, her head sat right on the far end's
+    //  lit doorway — ~10° to one side, the doorway glows beside her and the oval rings run away past her shoulder)
+    const F = ctx.cam && ctx.cam.free;
+    if (F && !(F.idle < 0.8)) {
+        const base = Math.cos(rt.lulu.obj.rotation.y) < 0 ? Math.PI : 0, side = o.x > t.x + 0.1 ? -1 : 1;
+        let d = base + side * TUBE.camOff - F.yaw;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        F.yaw += d * Math.min(1, dt * 2);
+    }
     // her steps on the carpet: soft
     const sp = D.stepAt || (D.stepAt = { x: o.x, z: o.z });
     if (Math.hypot(o.x - sp.x, o.z - sp.z) > 0.62) { sp.x = o.x; sp.z = o.z; tone(120 + Math.random() * 30, 0.05, "sine", 0.02, 80); }

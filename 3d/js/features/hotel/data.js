@@ -197,7 +197,7 @@ export const PARK = {
  *  (her start), z0 = the far end; the floor rises `rise` m along the way; the oval is 2·a wide, 2·b tall, its middle `cy`
  *  over the carpet. "rooms" → the guest wing (her door, the pool lift); "terminal" → Terminal 4½. */
 export const TUBE = {
-    a: 1.5, b: 1.6, cy: 1.0, walk: 0.95, rise: 1.2, start: 3.6, out: 0.6,
+    a: 1.5, b: 1.6, cy: 1.0, walk: 0.95, rise: 1.2, start: 3.6, out: 0.6, camOff: 0.18,
     tubes: {
         rooms: { x: 80, z0: 24, z1: 62, mouth: 1 },       // (mouth: +1 = the lobby's right balcony, −1 its left)
         terminal: { x: 110, z0: 24, z1: 62, mouth: -1 },
@@ -231,7 +231,9 @@ export const MUSEUM = {
  *  full-size jet (the airport's own plane model in a parody livery) taking off or landing across it. Per zone: where the
  *  glass is (lobby-local x, z) and how far above the ground she stands (h). */
 export const VIEW = {
-    run: 110, every: [20, 30], hum: 170,
+    // run: the runway right outside, m from the glass (close: at its nearest a jet spans a third of a phone's width);
+    // slow: how much a pass slows as it crosses the window (a moment to watch it), within `slowR` m of the middle
+    run: 46, far: 232, every: [20, 30], hum: 170, slow: 0.33, slowR: 90,
     zones: { lobby: { x: 0, z: -13.4, h: 0.3 }, room: { x: 46, z: -4.7, h: 10 }, pool: { x: -50, z: -7.2, h: 24 } },
 };
 /** 📒 The spotter's card: every tail she's seen from a TKA window (the airport's four parody airlines + four the hotel's

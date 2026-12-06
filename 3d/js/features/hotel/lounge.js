@@ -419,6 +419,7 @@ function hots(rt) {
         action: r => { const row = D.board.rows[Math.floor(Math.random() * D.board.rows.length)]; r.bubble(row ? `${row[0]}: ${row[2]}. …${boardLine()}` : boardLine(), r.lulu.obj, 3.2); emit("hotel:readBoard", {}); } });
     // 🚇 the tubes (their mouths on the balconies — mezz.js), the guest wing at the rooms tube's far end, her room, the pool
     D.goUp = r => enterTube(r, "rooms", { at: "start" });
+    D.goPool = r => goPool(r);
     D.toCorridor = (r, at = "door") => enterTube(r, "rooms", { at });
     D.watchFn = r => watch(r, true);
     wingHots(rt, { goRoom, goPool });
