@@ -6,8 +6,10 @@
 // Every substance COSTS coins and never pays any (golden rule 5). Minutes are REAL minutes (perks' clock).
 
 /** THE SWITCH: lands OFF — the coordinator looks, then turns it on. `?buzz=1` / `?buzz=0` for a page; a test page only with
- *  `&enable=…buzz…`. Everything also sits behind THE 18+ SWITCH `ctx.adult` and is never in Dina's mode. */
-export const SWITCH = { on: false };
+ *  `&enable=…buzz…`. Everything also sits behind THE 18+ SWITCH `ctx.adult` and is never in Dina's mode.
+ *  `app`: the iPhone app (features/native › isNative) gets it only when this is true too — the owner changes the App Store's
+ *  "Alcohol, Tobacco, or Drug Use or References" answer first (store/OWNER_TODO.md). `?buzz=1` forces it on anywhere. */
+export const SWITCH = { on: false, app: false };
 export const ID = "buzz";
 
 /** The boosts this feature adds to the perks engine (perks/data.js › BOOSTS format; `does` is the 📱 row's line). */
