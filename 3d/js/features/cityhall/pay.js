@@ -42,7 +42,7 @@ addWindowHook("taxes", async (rt, who, name) => {
         }
         return true;
     }
-}, 0);
+}, 0, () => (owed() ? `💰 Pay what I owe · ${owed()} 💰` : null));
 
 // ── 📞 Phone › 🏛️ City Hall ──
 const PH = { armed: 0 };

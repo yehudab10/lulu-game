@@ -60,6 +60,16 @@ module.exports = {
     const drain = async (n = 12) => { for (let i = 0; i < n && await g(`ctx.dialogOpen`); i++) { if ((await opts()).length) return; await t.tap(0); await t.frames(2); } };
     const inside = () => t.until(`__lulu3d.state === "interior" && __interiors.room && __interiors.room.ready && __interiors.room.def.id === "cityhall"`, "inside city hall", 60000);
     const useHot = async id => { await g(`(() => { const r = __interiors.room, h = r.hots.find(h => h.id === ${JSON.stringify(id)}); if (!h) return false; r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`); };
+    /** The window's own "what do you need?" menu (cityhall/lobby.js › offers — two or more things on offer): pick `re` when it shows. */
+    const menuPick = async re => {
+      for (let i = 0; i < 12; i++) {
+        const o = await opts(), k = o.findIndex(x => re.test(x));
+        if (k >= 0) { await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}])`); await t.frames(4); return true; }
+        if (o.length) return false;
+        await t.frames(3);
+      }
+      return false;
+    };
     const ledgerFees = () => g(`${CH}.tax.ledger.bills.filter(b => b.kind === "fee" && !b.paid).map(b => b.fee)`);
     const perf = async frames => {
       await t.L(`(() => { const r = __lulu3d.renderer; if (!window.__pfWrap) { const o = r.render.bind(r); window.__pfWrap = true; r.render = (s, c) => { o(s, c); const P = window.__pf; if (!P) return; P.n++; P.maxCalls = Math.max(P.maxCalls, r.info.render.calls); }; } window.__pf = { n: 0, maxCalls: 0 }; })()`);
@@ -91,14 +101,17 @@ module.exports = {
       if (!await inside()) return;
       t.check("the Permits window says a form is waiting", /form/i.test(await g(`(() => { const h = __interiors.room.hots.find(h => h.id === "win_permits"); return h.label(); })()`)));
       await useHot("win_permits");
+      t.check("…the window asks what she needs when it has more than one thing (her form is on the menu)", await menuPick(/My permit/) || !(await opts()).some(x => /chatting/i.test(x)));
+      await drain();
       await answer(0); await answer(1); await drain(); await t.frames(10);
       t.check("step 1: the form filled in (two questions)", await g(`${CH}.permits.PM.open.some(p => p.step === 1)`));
       t.check(`…the stamp is at ${await g(`${CH}.permits.stampWindow()`)} — its window says so`, /stamp/i.test(await g(`(() => { const h = __interiors.room.hots.find(h => h.id === "win_" + ${CH}.permits.stampWindow()); return h.label(); })()`)));
       await useHot("win_" + await g(`${CH}.permits.stampWindow()`));
+      await menuPick(/stamped/i);
       await drain(); await t.frames(10);
       t.check("step 2: stamped", await g(`${CH}.permits.PM.open.some(p => p.step === 2)`));
       const c0 = await coins(), e0 = await t.game(`ctx.earn ? ctx.earn.today().paid : 0`);   // (earn's firsts — a first permit — may pay on the way)
-      await useHot("win_permits"); await drain(); await t.frames(10);
+      await useHot("win_permits"); await menuPick(/My permit/); await drain(); await t.frames(10);
       t.check("step 3: PERMIT GRANTED", await g(`${CH}.permits.has(${JSON.stringify(home)}) && !${CH}.permits.open().length`));
       t.check(`…and it's free (coins ${c0} → ${await coins()})`, await coins() - c0 === (await t.game(`ctx.earn ? ctx.earn.today().paid : 0`)) - e0);
       // the stamp moves to Complaints when Taxes is out

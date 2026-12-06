@@ -66,7 +66,7 @@ async function body(t) {
       const o = await opts();
       if (o.length && re) {
         const k = o.findIndex(x => re.test(x));
-        if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); await t.frames(3); continue; }
+        if (k >= 0) { await t.L(`(b => b && b.click())([...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}])`); await t.frames(3); continue; }   // (the options can change between the read and the click — the next pass reads them again)
         // (the options still coming in one by one — a slow machine: ✋ now would take the FIRST one, e.g. the kerb's city)
         if (waited++ < 8) { await t.frames(6); continue; }
       }

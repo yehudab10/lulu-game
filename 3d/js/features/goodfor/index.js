@@ -198,7 +198,11 @@ addWindowHook("permits", async (rt, who, name) => {
     note("permit", { town });
     await rt.say(name, fill(L.permitOk, { town: tn }), o);
     return true;
-}, -50);
+}, -50, rt => {
+    if (dina()) return null;
+    const town = (rt && rt.data && rt.data.V && rt.data.V.town) || (ctx.town && ctx.town.id) || "";
+    return !town ? null : permitted(town) ? "🅿️ My parking permit" : `🅿️ A residents' parking permit · ${USE.permit.price} 💰`;
+});
 // (the window's ✋ says it — after the errands' own labels, which win)
 on("boot", () => {
     const prev = WIN_LABELS.permits;
