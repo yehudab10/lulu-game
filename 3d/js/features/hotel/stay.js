@@ -1,66 +1,83 @@
-// features/hotel/stay.js — 🛏️ STAYS: checking in at the front desk (a paid night through the shared wallet — garage/buy.js'
-// buyExtra, never below 0 — or a COMP from the casino, ctx.hotel.comp), the key, and how long a stay lasts.
+// features/hotel/stay.js — 🛏️ STAYS: THE ONE STAYS ENGINE (every hotel's — the TKA by JFK and the hotels abroad, ci/ilhotel)
+// + the TKA's own front desk on top of it.
 //
-// A stay is booked on a REAL day (the device's date) and lasts until noon the next real day: that evening and the next
-// morning the tube takes her to her room (room.js). Paying again while a stay is on isn't offered. A comp is used up when
-// she checks in with it. Everything here is the hotel's own save ("hotel"): no relay, nothing shared.
+// makeStays(SAVE, now, cfg) → the engine: book a stay through the shared wallet (garage/buy.js' buyExtra, never below 0),
+// the key, how long it lasts (until noon the next day on cfg's clock: `cfg.offsetH` hours from the device's — Israel's is
+// +7), check out, `guest()`. cfg = { shop (buyExtra's shop id), ev (the event prefix: `<ev>:checkin` / `<ev>:checkout`),
+// stat (the stays stat), checkoutHour, offsetH, rooms (room numbers to draw from) }. With no cfg it is the TKA's (below):
+// the same numbers, events and save as before — features/hotel's tests pin that. Each caller keeps its OWN save, so a stay
+// abroad never touches the TKA's (ISRAEL.md › overseas logic).
+//
+// What is TKA-only stays here as a thin layer: checkIn({ suite, comp, day }) — the casino's comps (SAVE.comps) and the
+// day room (STAY2) — and deskTalk, Doris's desk. Everything is the caller's own save: no relay, nothing shared.
 import { ctx, emit } from "../../core/ctx.js";
 import { saveSoon } from "../../core/save.js";
 import { buyExtra } from "../garage/buy.js";
 import { STAY, STAY2, DESK, LINES } from "./data.js";
 
 const pad = n => String(n).padStart(2, "0");
-const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-/** Noon on the real day after `d` (ms). */
-function checkout(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, STAY.checkoutHour, 0, 0, 0); return x.getTime(); }
+const dayKeyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** The TKA's settings (the engine's defaults). */
+export const TKA_CFG = { shop: "hotel", ev: "hotel", stat: "hotelStays", checkoutHour: STAY.checkoutHour, offsetH: 0, rooms: STAY.rooms };
+/** Noon (`hour`) on the day `nights` after the day of `ms`, on a clock `offsetH` hours from the device's → ms. */
+export function checkoutAt(ms, nights = 1, hour = 12, offsetH = 0) {
+    const sh = offsetH * 3600000, d = new Date(ms + sh);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + Math.max(1, nights | 0), hour, 0, 0, 0).getTime() - sh;
+}
 
-export function makeStays(SAVE, now = () => Date.now()) {
+export function makeStays(SAVE, now = () => Date.now(), cfg = TKA_CFG) {
+    cfg = Object.assign({}, TKA_CFG, cfg);
+    const dayKey = ms => dayKeyOf(new Date(ms + cfg.offsetH * 3600000));
+    const pickRoom = () => cfg.rooms[Math.floor(Math.random() * cfg.rooms.length)];
     const api = {
+        cfg,
         /** The stay she's in right now (booked, not checked out) or null. */
         current() {
             const s = SAVE.stay;
             if (!s || !(s.until > now())) return null;
             return s;
         },
-        /** A day room today already? (once a real day) */
-        dayUsed() { return SAVE.dayRoom === dayKey(new Date(now())); },
-        /** Book a stay → { ok, stay?, why? }. kind "room" | "suite"; comp: use the oldest comp (free); day: a DAY ROOM (STAY2:
-         *  a few hours, a nap + a shower, her day goes on; once a real day). */
+        /** THE BOOKING (every hotel's): pay `price` (0 = free) for `item` at cfg.shop → { ok, stay } or { ok: false, why }.
+         *  o = { kind, price, item, nights, hours (a stay of hours instead of nights), room, suite, from ("paid" | a comp's),
+         *  extra (more fields on the record: where it is, its tier…) }. Booking again while a stay is on isn't offered. */
+        book({ kind = "room", price = 0, item = kind, nights = 1, hours = 0, room = null, suite = false, from = "paid", extra = null } = {}) {
+            if (api.current()) return { ok: false, why: "booked" };
+            if (price > 0) {
+                const r = buyExtra(cfg.shop, item, price);
+                if (!r.ok) return { ok: false, why: r.why || "poor" };
+            }
+            const t = now(), until = hours > 0 ? t + hours * 3600000 : checkoutAt(t, nights, cfg.checkoutHour, cfg.offsetH);
+            SAVE.stay = Object.assign({ day: dayKey(t), kind, until, suite: !!suite, from, room: room != null ? room : pickRoom(), robe: false, rs: 0, slept: 0 }, extra || {});
+            SAVE.stays = (SAVE.stays | 0) + 1;
+            saveSoon();
+            emit(cfg.ev + ":checkin", Object.assign({ suite: !!suite, from, room: SAVE.stay.room, nights: hours > 0 ? 0 : nights, kind, until }, extra || {}));
+            return { ok: true, stay: SAVE.stay };
+        },
+        /** A day room today already? (the TKA's: once a real day) */
+        dayUsed() { return SAVE.dayRoom === dayKey(now()); },
+        /** The TKA's desk: kind "room" | "suite"; comp: use the oldest comp (free); day: a DAY ROOM (STAY2: a few hours, a nap +
+         *  a shower, her day goes on; once a real day). */
         checkIn({ suite = false, comp = false, day = false } = {}) {
             if (api.current()) return { ok: false, why: "booked" };
             if (day) {
                 if (api.dayUsed()) return { ok: false, why: "dayUsed" };
-                const r = buyExtra("hotel", "dayroom", STAY2.day);
-                if (!r.ok) return { ok: false, why: r.why || "poor" };
-                const d = new Date(now());
-                SAVE.dayRoom = dayKey(d);
-                SAVE.stay = { day: dayKey(d), kind: "day", until: now() + STAY2.dayHours * 3600000, suite: false, from: "paid", room: STAY.rooms[Math.floor(Math.random() * STAY.rooms.length)], robe: false, rs: 0, slept: 0, napped: 0 };
-                SAVE.stays = (SAVE.stays | 0) + 1;
-                saveSoon();
-                emit("hotel:checkin", { suite: false, from: "paid", room: SAVE.stay.room, nights: 0, kind: "day", until: SAVE.stay.until });
-                return { ok: true, stay: SAVE.stay };
+                const r = api.book({ kind: "day", price: STAY2.day, item: "dayroom", hours: STAY2.dayHours, extra: { napped: 0 } });
+                if (r.ok) { SAVE.dayRoom = dayKey(now()); saveSoon(); }
+                return r;
             }
             let from = "paid", c = null;
             if (comp) {
                 c = SAVE.comps.shift();
                 if (!c) return { ok: false, why: "nocomp" };
                 suite = !!c.suite; from = c.from || "casino";
-            } else {
-                const r = buyExtra("hotel", suite ? "suite" : "room", suite ? STAY.suite : STAY.room);
-                if (!r.ok) return { ok: false, why: r.why || "poor" };
             }
-            const d = new Date(now());
             const nights = c ? Math.max(1, c.nights | 0) : 1;
-            const until = checkout(new Date(d.getFullYear(), d.getMonth(), d.getDate() + nights - 1));
-            SAVE.stay = { day: dayKey(d), kind: suite ? "suite" : "room", until, suite: !!suite, from, room: suite ? STAY.suiteNo : STAY.rooms[Math.floor(Math.random() * STAY.rooms.length)], robe: false, rs: 0, slept: 0 };
-            SAVE.stays = (SAVE.stays | 0) + 1;
-            saveSoon();
-            emit("hotel:checkin", { suite: !!suite, from, room: SAVE.stay.room, nights, kind: SAVE.stay.kind, until });
-            emit("stat", { id: "hotelStays", n: 1 });
-            return { ok: true, stay: SAVE.stay };
+            const r = api.book({ kind: suite ? "suite" : "room", price: c ? 0 : suite ? STAY.suite : STAY.room, item: suite ? "suite" : "room", nights, suite, from, room: suite ? STAY.suiteNo : null });
+            if (r.ok) emit("stat", { id: cfg.stat, n: 1 });
+            return r;
         },
-        /** Leave early (the desk's "check out"). */
-        checkOut() { if (!SAVE.stay) return false; const was = SAVE.stay; SAVE.stay = null; saveSoon(); emit("hotel:checkout", { room: was.room, kind: was.kind || "room", early: was.until > now() }); return true; },
+        /** Leave early (the desk's "check out"); `why` rides on the event (a flight home, a deport…). */
+        checkOut(why = "desk") { if (!SAVE.stay) return false; const was = SAVE.stay; SAVE.stay = null; saveSoon(); emit(cfg.ev + ":checkout", { room: was.room, kind: was.kind || "room", early: was.until > now(), why }); return true; },
         /** For other features (ci/connected): { in, tier (0 none · 1 a paid room / a day room · 2 a comp · 3 the suite), kind, until, room, suite, from }. */
         guest() {
             const s = api.current();

@@ -22,14 +22,19 @@ const LAST = { darts: null };
 const tipsToday = () => (S.tips && S.tips.d === dayKey() ? S.tips.n | 0 : 0);
 
 // ── 💬 the tips ──
-/** The tip Sol would sell right now → { kind, line, act() } | null. */
-export function tipNow() {
-    const wanted = !!(ctx.law && (ctx.law.wanted | 0) > 0);
-    if (wanted) return { kind: "laylow", line: "Hot? Go to JFK. Terminal 4½'s gate desk sells a ticket out of town — come back in three days, nobody remembers your face. I put it on your map.", act() { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "perks" }); } catch (e) { /* no pins */ } } };
-    if (!S.lead) return { kind: "safe", line: "My cousin installs safes. He TALKS. Next time you're in Midwood or Lakewood, I'll text you which family has one. Their kid's birthday is probably the code. (You didn't hear it from me.)", act() { S.lead = { at: Date.now() }; saveSoon(); tryLead(); } };
-    if (ctx.earn && ctx.earn.firstJobPaid && !ctx.earn.firstJobPaid()) return { kind: "firstjob", line: "The first job you finish today pays a hundred extra on top. Every day. Nobody reads the fine print. 📱 💼 Jobs.", act() { } };
-    return null;
+/** Every tip Sol has for her right now (lay-low first when she's hot) → [{ kind, name, line, act() }] — she picks. */
+export function tipsNow() {
+    const out = [];
+    for (const f of TIPS) { const x = f(); if (x) out.push(x); }
+    return out;
 }
+/** The first tip Sol would sell right now → { kind, line, act() } | null. */
+export const tipNow = () => tipsNow()[0] || null;
+const TIPS = [
+    () => (ctx.law && (ctx.law.wanted | 0) > 0 ? { kind: "laylow", name: "🛫 Where to lie low", line: "Hot? Go to JFK. Terminal 4½'s gate desk sells a ticket out of town — come back in three days, nobody remembers your face. I put it on your map.", act() { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("hw:jfk", { from: "perks" }); } catch (e) { /* no pins */ } } } : null),
+    () => (!S.lead ? { kind: "safe", name: "🔐 Who has a safe", line: "My cousin installs safes. He TALKS. Next time you're in Midwood or Lakewood, I'll text you which family has one. Their kid's birthday is probably the code. (You didn't hear it from me.)", act() { S.lead = { at: Date.now() }; saveSoon(); tryLead(); } } : null),
+    () => (ctx.earn && ctx.earn.firstJobPaid && !ctx.earn.firstJobPaid() ? { kind: "firstjob", name: "💼 A job that pays extra", line: "The first job you finish today pays a hundred extra on top. Every day. Nobody reads the fine print. 📱 💼 Jobs.", act() { } } : null),
+];
 /** A safe lead Sol promised → the first town she's in: the nearest family with a safe she could crack, into 📱 Notes. */
 export function tryLead() {
     if (!S.lead || !ctx.town || !ctx.town.active || !ctx.foot) return false;
@@ -54,8 +59,15 @@ on("boot", () => { const tick = () => { if (S.lead && ctx.town && ctx.town.activ
 async function buyTip(rt) {
     const who = { person: rt.byId.bartender };
     if (tipsToday() >= BAR.tipsADay) { await rt.say("Sol", L.tipNone, Object.assign({}, SOL, who)); return false; }
-    const t = tipNow();
-    if (!t) { await rt.say("Sol", L.tipNone, Object.assign({}, SOL, who)); return false; }
+    const all = tipsNow();
+    if (!all.length) { await rt.say("Sol", L.tipNone, Object.assign({}, SOL, who)); return false; }
+    // (more than one: she picks — being hot doesn't make the lay-low tip the only one on the menu)
+    let t = all[0];
+    if (all.length > 1) {
+        const i = await rt.choose("Sol", "Which one?", all.map(x => x.name).concat(["‹ Never mind"]), Object.assign({}, SOL, who));
+        if (rt.disposed || i < 0 || i >= all.length) return false;
+        t = all[i];
+    }
     if (!wallet.spend(BAR.tip)) { await rt.say("Sol", fill(L.tipPoor, { n: BAR.tip }), Object.assign({}, SOL, who)); return false; }
     S.tips = { d: dayKey(), n: tipsToday() + 1 }; saveSoon();
     note("tip", { kind: t.kind });
@@ -152,4 +164,4 @@ st.textContent = `.perk-darts { display: flex; flex-direction: column; align-ite
 .perk-darts .pd-s { font-weight: 800; color: #FFE082; font-size: 15px; }`;
 document.head.appendChild(st);
 
-export const BARX = { LAST, tipNow, tryLead, buyTip, round, darts, scoreOf, tipsToday };
+export const BARX = { LAST, tipNow, tipsNow, tryLead, buyTip, round, darts, scoreOf, tipsToday };

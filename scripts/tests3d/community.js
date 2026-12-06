@@ -169,6 +169,16 @@ module.exports = {
       // (a fresh heart allowance: help.js HEAL lets the volunteers heal once a minute, 3 a run — the fix above just used one)
       await g(`(${C}.debug.CM.assistCool = 999, ctx.G.hearts = 1, ${C}.debug.CM.heals = 0, ${C}.debug.CM.healAt = null, true)`);
       await t.until(`!__lulu3d.ctx.community.help && __lulu3d.state === "playing"`, "the Chaverim car leaves", 20000);
+      // one car at a time — but the 📞 page names who's coming and lets her call them off, then call who she needs
+      if (await g(`${C}.request("tow")`)) {
+        await g(`ctx.phone.openPhone("community")`); await t.frames(4);
+        await t.click(/Hatzalah/); await t.frames(3);
+        const pg = await t.L(`(document.querySelector(".lp-note") || {}).textContent || ""`);
+        t.check("📞 help on its way: the page says who (Chaverim) + ✋ Call them off", /Chaverim is on the way/.test(pg) && await t.click(/Call them off/), pg);
+        await t.frames(3);
+        t.check("…called off: nobody's coming, the call she needs is free", !await g(`${C}.help`));
+        await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`); await t.frames(3);
+      }
       t.check("request('patch') dispatches Hatzalah", await g(`${C}.request("patch")`));
       if (!await t.until(`__lulu3d.state === "communityScene"`, "Hatzalah patch-up scene", 40000))
         console.log("   DIAG", await g(`JSON.stringify({ help: ${C}.help && { kind: ${C}.help.kind, phase: ${C}.help.phase, t: ${C}.help.t, hop: ${C}.help.hop }, veh: ${C}.vehicles.map(v => [v.org, v.mode, Math.round(Math.hypot(v.x - ctx.car.pos.x, v.z - ctx.car.pos.z))]), speed: ctx.car.speed, state: __lulu3d.state })`));

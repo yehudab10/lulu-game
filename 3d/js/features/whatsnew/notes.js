@@ -17,6 +17,12 @@ export const NOTES = [
     // ── 2026-12-06 ──
     { id: "pkwy-traffic", date: "2026-12-06", kind: "small", emoji: "🚗", title: "Ocean Parkway is busy",
         text: "Cars run up and down Ocean Parkway all day now, busiest at rush hour, quieter late at night. Coney Island Ave and Ocean Ave too." },
+    { id: "room-on-the-sea", date: "2026-12-06", kind: "small", emoji: "🌅", title: "A room on the sea in Tel Aviv", where: "ilhotel:telaviv:tlvSeaHotel",
+        text: "The Sababa Sands has a balcony on the beach. Watch the sun set into the sea, then sleep there. Low on coins? The beach hostel is next door." },
+    { id: "tel-aviv", date: "2026-12-06", kind: "big", emoji: "🏖️", title: "Tel Aviv by the sea", where: "tlv:beach",
+        text: "Take the sherut from Jerusalem. Swim in the sea, play matkot, ride a scooter down Rothschild, and dance on the sand on Thursday night." },
+    { id: "stay-in-jerusalem", date: "2026-12-06", kind: "small", emoji: "🛎️", title: "A bed in Jerusalem", where: "ilhotel:jerusalem:kingdovid",
+        text: "Book a room at the King Dovid and wake up looking at the Old City walls. Short on coins? A hostel bunk, or Dodah Ruchie's couch." },
     { id: "fly-to-israel", date: "2026-12-06", kind: "big", emoji: "✈️", title: "Fly to Israel from JFK",
         text: "Get a passport at City Hall, buy a TKA ticket and make your flight. Then walk Jerusalem: Yaffo, Ben Yehuda, the shuk." },
     { id: "mazel-trails", date: "2026-12-06", kind: "small", emoji: "🚌", title: "Take the bus to Lakewood", where: "midwood:coach",

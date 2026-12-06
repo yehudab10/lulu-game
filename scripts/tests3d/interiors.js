@@ -194,6 +194,20 @@ module.exports = {
       await t.tap(0); await t.frames(10); await advance(); await t.frames(30);
       t.check("police: paying the fine costs 130", w0 - (await t.L(W)) === 130, `${w0} → ${await t.L(W)}`);
       t.check("police: …and wipes the wanted file", await t.L(`(JSON.parse(localStorage.getItem("luluSaveV2")).wanted || []).length === 0`));
+      // a friend in the cell doesn't take the desk over: "Something else" → the desk's own lines (nothing paid)
+      if (await t.game(`!!(ctx.law && ctx.law.crew)`)) {
+        await t.game(`(() => { const c = ctx.law.crew; window.__fi = c.friendsInside; c.friendsInside = () => [{ name: "Shiffy", bail: 99, uid: "test" }]; return true; })()`);
+        w0 = await t.L(W);
+        await use("desk", "police: the desk (a friend inside)"); await t.frames(8);
+        await advance(1); await t.frames(4);
+        const se = await t.click(/Something else/);
+        await t.frames(6);
+        const said = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
+        t.check("police: the desk asks — bail her out / something else (→ the desk's own lines)", se && await t.game(`ctx.dialogOpen`) && !/Bail's/.test(said), said.slice(0, 120));
+        await advance();
+        t.check("police: …nothing paid", (await t.L(W)) === w0);
+        await t.game(`(ctx.law.crew.friendsInside = window.__fi, true)`);
+      }
       await use("board", "police: most wanted"); await t.frames(6); await advance();
       await use("cell", "police: the perp"); await t.frames(8);
       await t.shot("police-perp");

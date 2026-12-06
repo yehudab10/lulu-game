@@ -50,11 +50,15 @@ export function lawFile() {
     const what = [n > 0 ? `${n} charge${n > 1 ? "s" : ""}` : "", fines > 0 ? `${fines} coins of camera tickets` : ""].filter(Boolean).join(" and ");
     return { n, fines, fee, what, clean: fee === 0 };
 }
-/** Settle it all at the booth (the precinct's fines window, the same sum) → true when she's clean. */
+/** Settle it all at the booth → true when she's clean. The charges cost what the precinct's fines window asks (50 + 40 a
+ *  charge); the camera tickets are paid as their own City Hall bills — exactly those, never her other bills — and nothing
+ *  is taken unless the whole quoted sum can be paid. */
 export function settleFile() {
     const f = lawFile();
     if (f.clean) return true;
     if (wallet.coins < f.fee) return false;
+    const refs = [];
+    try { if (ctx.cameras && ctx.cameras.tickets) for (const t of ctx.cameras.tickets()) if ((t.owed || 0) > 0) refs.push(...(t.refs || [])); } catch (e) { /* none */ }
     if (f.n > 0) {
         if (!wallet.spend(LAW.base + LAW.per * f.n)) return false;
         shared.update(s => { s.wanted = []; });
@@ -62,7 +66,7 @@ export function settleFile() {
         try { if (ctx.law && ctx.law.standDown) ctx.law.standDown("passport"); } catch (e) { /* */ }
         emit("law:cleared", { by: "passport" });
     }
-    if (f.fines > 0) { try { if (ctx.cityhall && ctx.cityhall.tax) ctx.cityhall.tax.payNow("passport"); } catch (e) { console.error(e); } }
+    if (f.fines > 0) { try { if (ctx.cityhall && ctx.cityhall.tax) ctx.cityhall.tax.payOnly(refs, "passport"); } catch (e) { console.error(e); } }
     return lawFile().clean;
 }
 
@@ -125,7 +129,13 @@ async function desk(rt, agent) {
     if (st.phase === "none") return sell(rt, agent);
     if (st.phase === "missed") return missed(rt, agent);
     if (st.dir !== "out") return tkaSay(rt, "Your return's from Tel Aviv, motek — this is New York. Have a nice trip!", agent);
-    if (st.phase === "booked") return checkin(rt, agent);
+    if (st.phase === "booked") {
+        if (J.line && !J.line.done) return checkin(rt, agent);
+        // (she might only be asking — Shira asks before she's put in the line)
+        const k = await rt.choose(L.tka.who, fill(L.checkinQ, { no: st.f.no }), ["✅ Check me in", "‹ Not yet"], SAY(L.tka));
+        if (rt.disposed || k !== 0) return;
+        return checkin(rt, agent);
+    }
     return tkaSay(rt, `${statusLine()}. Go, go!`, agent);
 }
 /** Buy: pick a flight + class (press 1) → confirm (press 2). */
@@ -147,6 +157,8 @@ export async function sell(rt, agent) {
     if (!r.ok) { await tkaSay(rt, r.why === "broke" ? L.broke : r.why === "gone" ? "That one just closed. Pick another?" : "Hmm.", agent); return; }
     note("buy", { k: o.f.k, cls: o.cls, price: r.price });
     await tkaSay(rt, fill(L.bought, { no: o.f.no, gate: o.f.gate, close: TK.mmss(SKED.checkinClose) }), agent);
+    // (features/bank: the TKA card — Shira's pitch at her own counter, once a real day; off / no account = nothing)
+    if (!rt.disposed && ctx.bank && ctx.bank.offerAt) await ctx.bank.offerAt("tka", { say: (t) => tkaSay(rt, t, agent), choose: (t, o2) => rt.choose(L.tka.who, t, o2, SAY(L.tka)) });
 }
 /** Check-in: business is called straight up; economy queues (a real line). */
 async function checkin(rt, agent) {
@@ -277,7 +289,7 @@ export function leaveCar() {
 }
 async function lounge(rt) {
     const st = TK.status(), lg = SAY(L.lounge);
-    if (!S.ticket || S.ticket.cls !== "business" || !(st.phase === "security" || st.phase === "passport")) return rt.say(L.lounge.who, L.loungeNo, lg);
+    if (!S.ticket || (S.ticket.cls !== "business" && !(ctx.bank && ctx.bank.lounge && ctx.bank.lounge())) || !(st.phase === "security" || st.phase === "passport")) return rt.say(L.lounge.who, L.loungeNo, lg);
     await rt.say(L.lounge.who, pick(L.loungeIn), lg);
     const L2 = S.ticket[S.ticket.leg];
     if (!L2.lounge && ctx.perks && ctx.perks.give) { L2.lounge = true; ctx.perks.give("rested", { from: "the Kugel Lounge" }); }

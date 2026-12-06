@@ -56,7 +56,7 @@ import { TOWNS, townFor, INTERCHANGE, ROUTE, routeAt, routeFrom, attachedDef } f
 import "./doors.js";                     // (🚪 ci/realdoors: doors that open + close)
 import "./shoppers.js";                  // (🛍️ customers walk in and out of the open shops through their doors)
 import { coinPose } from "../../core/coin.js";
-const _cpose = {};
+const _cpose = {}, _here = {};
 
 const NEEDS = [...new Set([...BUILD_MODELS, ...PEOPLE_MODELS, "cop"])];
 /** The models a town needs: Lakewood's set, or the town's own list (def.models). */
@@ -496,8 +496,13 @@ function enterTown(e = null, opts = {}) {
     addActor({ foot: true, update: dt => { try { tick(dt); } catch (err) { console.error("[town] tick", err); } return S.active; } });
     // the trip bar becomes the street chip
     S.savedTrip = ctx.trip;
-    ctx.trip = { progress: () => 1, label: () => { const s = streetOfS(ctx.car.s); return `${def.emoji} ${s ? s.name : def.name} · ${def.name.toUpperCase()}`; },
-        blade: () => { const s = streetOfS(ctx.car.s); return { street: s ? s.name : def.name, town: def.name.toUpperCase() }; } };      // (the street-name blade at the top: ci/exitsign)
+    // (a town's named squares — def.squares [{ name, x, z, r }] in local metres — win over the street she's on: in
+    //  Dizengoff Square the blade reads the square, not the boulevard through it)
+    const here = () => { const p = def.squares && ctx.state === "footRun" && ctx.foot && ctx.foot.pos;
+        if (p) { const l = toLocal(p.x, p.z, _here); for (const q of def.squares) if (Math.hypot(l.x - q.x, l.z - q.z) < q.r) return q.name; }
+        const s = streetOfS(ctx.car.s); return s ? s.name : def.name; };
+    ctx.trip = { progress: () => 1, label: () => `${def.emoji} ${here()} · ${def.name.toUpperCase()}`,
+        blade: () => ({ street: here(), town: def.name.toUpperCase() }) };      // (the street-name blade at the top: ci/exitsign)
     const icon = document.querySelector(".trip-to");
     S.savedIcon = icon ? icon.textContent : null;
     if (icon) icon.textContent = def.emoji;

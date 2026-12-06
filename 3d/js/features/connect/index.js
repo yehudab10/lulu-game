@@ -92,6 +92,8 @@ export const C = {
     lanesBest: () => { try { return (ctx.lanes && ctx.lanes.best) | 0; } catch (e) { return 0; } },
     tickets: () => { try { return ctx.cameras ? ctx.cameras.tickets() : []; } catch (e) { return []; } },
     hotelGuest: () => { try { return !!((ctx.hotel && ctx.hotel.stay && ctx.hotel.stay()) || (ctx.perks && ctx.perks.inStay && ctx.perks.inStay("hotel"))); } catch (e) { return false; } },
+    tkaSuite: () => { try { return !!(ctx.ilhotel && ctx.ilhotel.tkaSuite()); } catch (e) { return false; } },
+    flewBusiness: () => { try { const t = ctx.abroad && ctx.abroad.ticket; return !!(t && t.cls === "business"); } catch (e) { return false; } },
     notoriety: () => { try { return ctx.memory ? ctx.memory.notoriety() : { level: 0 }; } catch (e) { return { level: 0 }; } },
     played: () => K.played,
 };

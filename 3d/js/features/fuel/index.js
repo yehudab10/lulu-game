@@ -31,7 +31,9 @@ import { RANGE, NITRO_BURN, PRICE, IOU, TIME, LOW, BORROWED, PUMPS, PINS, NO_GAU
 import { initCharge, chargeDebug, buyHome } from "./charge.js";
 import { initDry, burnFumes, refilled, isDry, onFumes, dryGrace, nearestPump, dryDebug } from "./dry.js";
 
-export const FS = store("fuel", { cars: {}, iou: 0, fills: 0, km: 0 });
+// iou = the pump's own front (one at a time); tab = Chaverim's fee fronted while she was broke — someone else's, so it
+// never stops the pump's front; both are collected at the next paid fill
+export const FS = store("fuel", { cars: {}, iou: 0, tab: 0, fills: 0, km: 0 });
 const F = { ride: new Map(), anim: null, pad: { armed: true, t: 0 }, ui: null, fill: null, chip: null, chipTxt: "", log: [] };
 initCharge(FS, F);
 initDry(FS);
@@ -124,6 +126,7 @@ export function fill(why = "pump") {
     // last time's IOU, paid off now if she can
     let paidIou = 0;
     if (!iou && cost > 0 && FS.iou && wallet.coins >= FS.iou && buyExtra("fuel", "iou", FS.iou).ok) { paidIou = FS.iou; FS.iou = 0; }
+    if (!iou && cost > 0 && FS.tab > 0 && wallet.coins >= FS.tab && buyExtra("fuel", "chaverim", FS.tab).ok) { paidIou += FS.tab; FS.tab = 0; }
     if (to <= from + 1e-4) { H.toast(L.owed, "", { key: "fuel" }); return { ok: false, why: "owed" }; }
     // the gauge climbs over TIME.fill s (the money's already gone: no take-backs)
     F.anim = { k, from, to, t: 0 };

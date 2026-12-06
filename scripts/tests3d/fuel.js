@@ -92,9 +92,10 @@ module.exports = {
     await step("broke", async () => {
       await t.frames(130);
       await t.L(`import("./js/core/save.js").then(m => m.wallet.spend(m.wallet.coins))`);
-      await g(`(ctx.fuel.set("pink", 0.1), true)`);
+      // she ran dry broke earlier and Chaverim's 10 went on account: someone else's fee — the pump still fronts her once
+      await g(`(ctx.fuel.set("pink", 0.1), ctx.fuel.debug.FS.tab = 10, true)`);
       const r = await g(`ctx.fuel.fill("test")`);
-      t.check("0 coins: a quarter tank on account (never below 0)", r.ok && r.cost === 0 && r.iou === 8 && await coins() === 0, JSON.stringify(r));
+      t.check("0 coins: a quarter tank on account (never below 0) — Chaverim's fee on account doesn't stop it", r.ok && r.cost === 0 && r.iou === 8 && await coins() === 0, JSON.stringify(r));
       await t.frames(130);
       t.check("…the tank got it", Math.abs(await g(`ctx.fuel.level()`) - 0.35) < 0.01);
       t.check("one IOU at a time: no second tab", (await g(`ctx.fuel.fill("test")`)).ok === false);
@@ -104,7 +105,7 @@ module.exports = {
       await t.frames(130);
       await t.L(`import("./js/core/save.js").then(m => m.wallet.add(100))`); await t.frames(40);
       const r3 = await g(`ctx.fuel.fill("test")`);
-      t.check("next paid fill pays the IOU off too", r3.ok && await g(`ctx.fuel.debug.FS.iou`) === 0 && 100 - await coins() === r3.cost + 8, `${JSON.stringify(r3)} · ${await coins()}`);
+      t.check("next paid fill pays the IOU + Chaverim's fee off too", r3.ok && await g(`ctx.fuel.debug.FS.iou`) === 0 && await g(`ctx.fuel.debug.FS.tab`) === 0 && 100 - await coins() === r3.cost + 8 + 10, `${JSON.stringify(r3)} · ${await coins()}`);
     });
 
     await step("town pump", async () => {

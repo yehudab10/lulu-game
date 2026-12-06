@@ -79,7 +79,7 @@ module.exports = {
       t.check("every line is short (≤ 90 letters)", !long.length, JSON.stringify(long));
       // each line names a use that's checked: here (this branch's) or by the feature's own test (named)
       const COVER = [[/:(hospital|precinct|cityhall|bank)$|^hw:rest:|^midwood:lanes$|^campus$|:realty$|^mine:/, "places2"], [/^home:ima$|^hw:jfk$/, "perks"], [/^jfk:hotel$/, "perks (stay)"],
-        [/:(makolet|pizza|bakery|van|dealer|bling|clothes)$/, "shops3 / shops / clothes"], [/^hw:fuel:|^hw:charge:|:charger$/, "fuel"], [/^carcare:/, "carcare"], [/^hw:(mazelati|tushla)$/, "dealers"]];
+        [/:(makolet|pizza|bakery|van|dealer|bling|clothes)$/, "shops3 / shops / clothes"], [/^hw:fuel:|^hw:charge:|:charger$/, "fuel"], [/^carcare:/, "carcare"], [/^hw:(mazelati|tushla)$/, "dealers"], [/:coach$/, "coach"]];
       const orphan = L.filter(p => p.good && !COVER.some(([re]) => re.test(p.id))).map(p => p.id);
       t.check(`every line names a use some test fires (${L.filter(p => p.good).length} lines)`, !orphan.length, orphan.join(", "));
     });

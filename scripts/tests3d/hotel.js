@@ -253,6 +253,10 @@ module.exports = {
       await t.tap(0); await t.frames(10);
       const lot = await g(`(() => { const c = ctx.foot.debug.F.car.stub; return { at: ctx.hotel.debug.local(c.x, c.z), coins: ctx.hotel.debug.wallet() }; })()`);
       t.check(`…the valet drives her car to the self-park lot (hotel-local ${lot.at.x.toFixed(0)}, ${lot.at.z.toFixed(0)}; 100 → ${lot.coins})`, lot.at.x < -36 && lot.at.z < -28 && lot.coins === 75, JSON.stringify(lot));
+      // a guest whose car is valeted can still ask for another of her cars (the spot doesn't vanish)
+      const bs = await g(`(() => { const H = ctx.hotel, st = H.stay; H.stay = () => ({ from: "paid" }); const F = ctx.foot.debug.F, o = F.pos.clone(), p = H.at(4.6 + 1.6, -24.2 - 0.9);
+        F.pos.set(p.x, 0.05, p.z); ctx.foot.obj.position.copy(F.pos); const r = !!H.debug.valet.spots()[2].pos(); F.pos.copy(o); ctx.foot.obj.position.copy(o); H.stay = st; return r; })()`);
+      t.check("…a guest with her car valeted still gets ✋ BRING ONE OF MY CARS", bs);
       await t.frames(4);
       const bl = await g(`(ctx.foot.debug.interactables() || {}).label || ""`);
       t.check(`✋ ${bl}`, /GET MY CAR BACK/.test(bl));

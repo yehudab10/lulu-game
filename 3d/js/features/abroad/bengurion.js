@@ -228,23 +228,33 @@ async function kerb(rt) {
 }
 async function desk(rt) {
     const o = SAY(L.tka), st = TK.status(), who = rt.data.A.tka;
-    if (!S.ticket) return rt.say(L.tka.who, "No ticket home? Motek. Okay — standby on the next one. It's on us. Don't tell anyone.", o).then(() => { TK.deport(); TK.advance("booked"); });
+    if (!S.ticket) {
+        const k = await rt.choose(L.tka.who, "No ticket home? Motek. Standby on the next one — it's on us. Don't tell anyone.", ["🧍 Standby home, please", "‹ Not yet"], o);
+        if (rt.disposed || k !== 0) return;
+        TK.deport(); TK.advance("booked");
+        return;
+    }
     if (st.phase === "missed") {
         TK.markMissed();
         const r = TK.rebook("fee");
         return rt.say(L.tka.who, `${st.f.no} left without you. The way home changes free: ${r.f.no} at ${TK.clockOf(r.f.dep)}.`, o);
     }
-    if (st.phase === "open") {
+    const pickReturn = async () => {
         const fl = TK.onSale("back");
         const i = await rt.choose(L.tka.who, L.bgDesk, fl.map(f => `🛫 ${f.no} · ${TK.clockOf(f.dep)} (in ${TK.mmss(f.dep - TK.nowS())})`).concat(["‹ Not yet — I'm staying"]), o);
         if (rt.disposed || i < 0 || i >= fl.length) return;
         TK.pickBack(fl[i].k);
         note("pickBack", { k: fl[i].k });
         return rt.say(L.tka.who, `${fl[i].no}. Check in with me when you're ready to go — before ${TK.mmss(SKED.checkinClose)} to departure.`, o);
-    }
+    };
+    if (st.phase === "open") return pickReturn();
     if (st.phase === "booked") {
         const d = rt.data, biz = S.ticket.cls === "business";
         if (d.line && !d.line.done) return;
+        // (ask first: she may want a later flight, or only be asking)
+        const k = await rt.choose(L.tka.who, `${st.f.no} home. Check in now?`, ["✅ Check me in", "🔁 A different flight", "‹ Not yet"], o);
+        if (rt.disposed || k < 0 || k > 1) return;
+        if (k === 1) return pickReturn();
         d.line = new Line(rt, d.crowd, { id: "bgck", ahead: biz ? LINES.tlvCheckin.business : LINES.tlvCheckin.economy, step: LINES.tlvCheckin.step, face: Math.PI,
             slot: k => (k === 0 ? { x: DESK.x, z: DESK.z + 1.1 } : { x: DESK.x - 0.3, z: DESK.z + 1.1 + k * 0.75 }), exit: { x: DESK.x - 3, z: DESK.z + 2 },
             onTurn: async () => {

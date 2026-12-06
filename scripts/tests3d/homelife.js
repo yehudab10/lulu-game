@@ -225,6 +225,20 @@ module.exports = {
       const [a, b] = await g(`(() => { const H = ${D}.HS.homes.filter(h => ctx.homes.livedIn(h.key)); const A = H[3]; const B = H.find(h => h !== A && h.name !== A.name && Math.hypot(h.ap.x - A.ap.x, h.ap.z - A.ap.z) > 30); return [A.key, B.key]; })()`);
       await g(`(${D}.VISITS.S.jobs = null, ${D}.job(${JSON.stringify(a)}, "mail", ${JSON.stringify(b)}), true)`);
       t.check("📬 a delivery: carrying the mail to another family", (await g(`ctx.homes.delivery`) || {}).to === b);
+      // a third door with a job today: its offer doesn't vanish while she carries the mail — they say to finish that first
+      const c = await g(`(() => { const h = ${D}.HS.homes.find(h => ctx.homes.livedIn(h.key) && h.key !== ${JSON.stringify(a)} && h.key !== ${JSON.stringify(b)} && ${D}.offerFor(h.key)); return h ? h.key : null; })()`);
+      if (c) {
+        await toDoor(c);
+        await g(`${D}.door(${JSON.stringify(c)})`);
+        await t.until(`__lulu3d.ctx.dialogOpen`, "a door with a job (mid-delivery)", 10000);
+        await t.frames(10);
+        const offered = await t.L(`[...document.querySelectorAll("#dialog button")].some(b => /Offer a hand/.test(b.textContent))`);
+        await choose(/Offer a hand/);
+        let said = "";
+        for (let k = 0; k < 10 && await g(`ctx.dialogOpen || ctx.homes.debug.HS.busy`); k++) { await t.frames(20); const d = await t.L(`((document.querySelector("#dialog") || {}).textContent || "") + " " + document.body.innerText`); if (/Finish the mail delivery first|Nobody answers/.test(d)) said = d.match(/[^\n]*(Finish the mail delivery first|Nobody answers)[^\n]*/)[0]; if (await g(`ctx.dialogOpen`)) await t.tap(0); }
+        await t.until(`!__lulu3d.ctx.homes.debug.HS.busy`, "…closed", 20000);
+        t.check("…mid-delivery, another door's offer still shows → \"Finish the mail delivery first\" (the mail still hers)", offered && (await g(`ctx.homes.delivery`) || {}).to === b && !!said, said.slice(0, 120));
+      }
       await toDoor(b);
       t.check("…their ✋ says DELIVER", /DELIVER/.test(await g(`${D}.label()`) || ""), await g(`${D}.label()`));
       await g(`${D}.door(${JSON.stringify(b)})`);

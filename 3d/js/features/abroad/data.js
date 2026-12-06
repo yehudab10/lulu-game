@@ -73,6 +73,9 @@ export const JETLAG = { mins: 10, slept: 5, flat: 0, mul: 0.88 };
 export const IL = { dh: 7, shabbos: { friFrom: 16.5, satTo: 17.5 } };
 // ── the law at passport control (the precinct fines window's own sum: 50 + 40 a charge) ──
 export const LAW = { base: 50, per: 40 };
+// ── the sherut between two cities abroad (ci/telaviv: Jerusalem ⇄ Tel Aviv — ctx.abroad.intercity(to)); a broke Lulu rides
+//    anyway (the driver sighs), never below 0 ──
+export const INTERCITY = { fare: 25, sub: "the sherut · {from} → {to} · {fare}", free: "the driver lets it go. this once. (he says that every time)" };
 /** Things that need America (ctx.region.allows(kind) — the ONE table; a contact id or an offer kind). */
 export const US_ONLY = [
     "towing", "chaverim", "cityhall", "realtor", "hatzalah", "shomrim", "police", "crimeIA", "impound", "valet", "bringCar", "tow",
@@ -92,6 +95,7 @@ export const L = {
     bought: "Done! {no}, {gate}. Check-in here closes {close} before — don't be the one I page.",
     broke: "Your card says no. Your card says it in HEBREW, which is worse.",
     already: "You already have a ticket, motek: {no} at {when}.",
+    checkinQ: "{no} to Tel Aviv. Check in now?",
     checkinAsk: "Passport? …Oh. Oh no. Okay, it's you. Boarding pass for {no}: group {group}, seat {seat}.",
     checkinBiz: "Business! Right this way — no line for you. Seat {seat}. The lounge is past security on the right.",
     checkinClosed: "Check-in for {no} closed {ago} ago. I'm so sorry. Truly. (I'm not allowed to cry at work.)",

@@ -14,6 +14,7 @@
 import { parse as parseLine } from "../../core/showit.js";
 import { ctx, css } from "../../core/ctx.js";
 import { wallet } from "../../core/save.js";
+import { canPay } from "../garage/buy.js";
 import { glyph, rumble } from "../../input.js";
 import * as H from "../../hud.js";
 import * as A from "../../audio.js";
@@ -152,7 +153,7 @@ function paint() {
         b.classList.toggle("owned", st === "owned");
         b.classList.toggle("na", st === "na");
         const p = pr(t);
-        b.classList.toggle("poor", st === "buy" && p != null && wallet.coins < p && C.confirm !== t.id);
+        b.classList.toggle("poor", st === "buy" && p != null && !canPay(p, t.kind || "buy") && C.confirm !== t.id);
         b.classList.toggle("confirm", C.confirm === t.id);
         const em = b.querySelector("em");
         const tg = tagOf(t);
@@ -228,7 +229,7 @@ export function press(id, btn = null) {
         return;
     }
     const price = pr(t);
-    if (wallet.coins < price) {
+    if (!canPay(price, t.kind || "buy")) {
         C.confirm = null;
         S.sfxDeny(); shake(btn);
         C.msg = `Need <b>${fmt(price - wallet.coins)}</b> more coins.`;

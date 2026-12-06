@@ -108,7 +108,7 @@ function analyse(rows) {
 module.exports = {
   name: "camsteady",
   viewport: { width: 390, height: 844 },
-  query: "&enable=world,foot,town,homes,life,openworld,cars,atmos,law,highwaylook,storefronts,useit,cameras,seasons,crime",
+  query: "&enable=world,foot,town,homes,life,openworld,cars,atmos,law,highwaylook,storefronts,cameras,seasons,crime",
   save2d: { totalCoins: 100, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
