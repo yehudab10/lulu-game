@@ -225,6 +225,10 @@ ctx.abroad = {
     /** Where she sleeps abroad (ci/ilhotel): fn(at — the destination id she's in, card — the black card's words or null) →
      *  true when it started her run in its bed (it shows the card itself); anything else = the destination's start. */
     addBed(fn) { if (typeof fn === "function" && !BEDS.includes(fn)) BEDS.push(fn); },
+    /** features/bank (card points): can her economy ticket go up to business now? (booked / checked in, before boarding) */
+    canUpgrade() { if (!S.ticket || S.ticket.cls !== "economy") return false; const p = TK.status().phase; return p !== "none" && p !== "open" && p !== "boarded" && p !== "missed"; },
+    /** …and do it (both legs, no coins either way). → true when it went up */
+    upgrade(why = "") { if (!ctx.abroad.canUpgrade()) return false; S.ticket.cls = "business"; saveSoon(); note("upgrade", { why }); emit("abroad:ticket", { phase: "upgrade", cls: "business", why }); return true; },
     cardShow, cardHide, arrive,
     debug: {
         S, TK, LOG, J, CB, BG, JFK, SWITCH, MED, pinRow: PIN_ROW,

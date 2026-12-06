@@ -147,6 +147,8 @@ export async function sell(rt, agent) {
     if (!r.ok) { await tkaSay(rt, r.why === "broke" ? L.broke : r.why === "gone" ? "That one just closed. Pick another?" : "Hmm.", agent); return; }
     note("buy", { k: o.f.k, cls: o.cls, price: r.price });
     await tkaSay(rt, fill(L.bought, { no: o.f.no, gate: o.f.gate, close: TK.mmss(SKED.checkinClose) }), agent);
+    // (features/bank: the TKA card — Shira's pitch at her own counter, once a real day; off / no account = nothing)
+    if (!rt.disposed && ctx.bank && ctx.bank.offerAt) await ctx.bank.offerAt("tka", { say: (t) => tkaSay(rt, t, agent), choose: (t, o2) => rt.choose(L.tka.who, t, o2, SAY(L.tka)) });
 }
 /** Check-in: business is called straight up; economy queues (a real line). */
 async function checkin(rt, agent) {
@@ -277,7 +279,7 @@ export function leaveCar() {
 }
 async function lounge(rt) {
     const st = TK.status(), lg = SAY(L.lounge);
-    if (!S.ticket || S.ticket.cls !== "business" || !(st.phase === "security" || st.phase === "passport")) return rt.say(L.lounge.who, L.loungeNo, lg);
+    if (!S.ticket || (S.ticket.cls !== "business" && !(ctx.bank && ctx.bank.lounge && ctx.bank.lounge())) || !(st.phase === "security" || st.phase === "passport")) return rt.say(L.lounge.who, L.loungeNo, lg);
     await rt.say(L.lounge.who, pick(L.loungeIn), lg);
     const L2 = S.ticket[S.ticket.leg];
     if (!L2.lounge && ctx.perks && ctx.perks.give) { L2.lounge = true; ctx.perks.give("rested", { from: "the Kugel Lounge" }); }
