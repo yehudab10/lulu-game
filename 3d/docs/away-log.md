@@ -420,3 +420,4 @@ Work is checked hourly and restarted automatically if a usage limit or a machine
   stage 1 (the exit and the kerb) lands.
 - 2026-11-20 21:10 UTC — Started: ✈️ JFK stage 1 (the exit, the drop-off loop, parking, planes overhead) and
   stage 2 (the terminal you walk into). Your 12 answers are in `3d/docs/airport-plan.md` › Decisions.
+- 🐞 The tester's bug route: the game's 🐞 tab (after `?qa=1`) → GitHub's bug form filled in; `QA.md` for him; `scripts/qa-inbox.js` + an hourly check for the coordinator (AGENTS.md › The QA inbox). Comments post under the owner's GitHub name with the Claude Code footer.
