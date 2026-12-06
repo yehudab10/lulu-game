@@ -212,7 +212,8 @@ function start(reason = "carWreck", opts = {}) {
     if (F) end("restart");
     if (!ctx.world || !ctx.car) return false;
     // what happens to the wheels she's leaving (see ownCar)
-    if (CARLESS.has(reason)) { ownCar = "gone"; restoreCar(); }     // impounded / walked out of jail or the ER: no car, no stolen ride either
+    // (opts.noCar: a teleport with no car of hers coming along — ./teleport.js)
+    if (CARLESS.has(reason) || opts.noCar) { ownCar = "gone"; restoreCar(); }     // impounded / walked out of jail or the ER: no car, no stolen ride either
     else if (!shell) ownCar = (reason === "droveOff" || reason === "parked" || !!opts.drivable) && !opts.crash ? "parked" : "wrecked";
     // (out of a borrowed ride: her own car was already left behind — enterCar marked it "gone")
     if (ctx.G.hearts == null) resetRun({ mode: "cruise" });
@@ -249,7 +250,7 @@ function start(reason = "carWreck", opts = {}) {
     initAir(F);                  // jump.js: her height, the jump + landing state
     T.config.ours = 1;           // she isn't overtaking anything; cars come at her from behind (see trafficStep)
     // her car: parked (drivable) or wrecked, or gone (impounded / she broke out of jail)
-    if (!CARLESS.has(reason)) {
+    if (!CARLESS.has(reason) && !opts.noCar) {
         F.car = makeCarStub(pos, h, { drivable: (reason === "droveOff" || reason === "parked" || !!opts.drivable) && !opts.crash, ai: opts.stubAi || null, hazards: !(homeOpts && homeOpts.hazards === false) });
     }
     // Lulu, hopping out over the convertible's door toward the roadside
@@ -2670,6 +2671,25 @@ ctx.foot = {
     },
     /** The borrowed ride is gone (taken back, towed, kept as evidence): she's back in her own car's shell. */
     dropRide() { const had = !!shell; restoreCar(); return had; },
+    /** She goes somewhere WITHOUT the ride she borrowed (a teleport — ./teleport.js): the car stays where it stands as an
+     *  ordinary parked car on the street — the one she got out of (left as features/cars' getIn leaves it), or the one
+     *  under her (stopped where it is) — and she's back in her own car's shell. → { x, z, h, key, stub } | null. */
+    leaveRide() {
+        let left = null;
+        if (F && F.car && F.car.stub && F.car.key !== "lulu") {
+            const c = F.car.stub;
+            c.keep = false;
+            left = { x: c.x, z: c.z, h: c.h, key: F.car.key, stub: c };
+            F.car = null;
+        } else if (!F && shell && ctx.car && ctx.traffic) {
+            const st = makeCarStub(ctx.car.pos, ctx.car.h, { drivable: true, hazards: false });
+            st.stub.keep = false;
+            left = { x: st.stub.x, z: st.stub.z, h: st.stub.h, key: st.key, stub: st.stub };
+        }
+        if (shell) restoreCar();
+        if (left) emit("foot:leftRide", { key: left.key, x: left.x, z: left.z });
+        return left;
+    },
     /** Which way she's facing on foot (yaw; same frame as car.h) — null when she isn't walking. */
     get facing() { return F && F.lulu ? F.lulu.obj.rotation.y : null; },
     /** Who's around her on foot for the garage's pepper spray: [{ pos, kind: "person" | "animal" | "cop", kid, pepper(e) }]. */
