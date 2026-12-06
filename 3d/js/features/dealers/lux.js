@@ -14,6 +14,7 @@ import { inv, syncInv, STAT_ROWS } from "../garage/data.js";
 import { owns, equipSkin, carAway } from "../garage/buy.js";
 import { LUX_CARS, LUX_IDS, OPTIONS, BUILT_IN, LUX } from "./data.js";
 import { perksOf } from "./perks.js";
+import { homeLine } from "./deliver.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 /** A stat multiplier → 0..10 (0.7 → 0, 1.6 → 10: Refael's best sits about halfway). */
@@ -99,7 +100,8 @@ function paint(focus = null) {
     const card = H.showScreen(html(id), [
         { label: "◀", cls: "lux-arrow", id: "luxPrev", action: () => flip(-1) },
         { label: "▶", cls: "lux-arrow", id: "luxNext", action: () => flip(1) },
-        own ? (inv.selectedSkin !== id && carAway(id) ? { label: `📍 It's ${carAway(id)}`, cls: "lux-go", id: "luxAct", action: () => paint() }      // (an impounded / parked-away car isn't here to drive)
+        own ? (inv.selectedSkin !== id && homeLine(id) ? { label: "📍 It's at home", cls: "lux-go", id: "luxAct", action: () => paint() }
+            : inv.selectedSkin !== id && carAway(id) ? { label: `📍 It's ${carAway(id)}`, cls: "lux-go", id: "luxAct", action: () => paint() }      // (an impounded / parked-away car isn't here to drive)
             : { label: inv.selectedSkin === id ? "✓ Driving it" : "🔑 Drive this one", cls: "lux-go", id: "luxAct", action: () => { if (equipSkin(id)) { ctx.foot.repaintCar && ctx.foot.repaintCar(); paint(); } } })
             : { label: "🤵 Talk to Sal — make an offer", cls: "lux-go", id: "luxAct", action: () => talk(id) },
         { label: `Close ${glyph("back")}`, cls: "secondary", id: "luxClose", action: () => close() },

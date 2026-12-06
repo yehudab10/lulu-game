@@ -36,6 +36,7 @@ import { haggle, remembered } from "./haggle.js";
 import { DS, perksOf, hasPerk, perksDebug } from "./perks.js";
 import { openTablet, evDebug } from "./ev.js";
 import { openLux, luxDebug } from "./lux.js";
+import { deliverBought } from "./deliver.js";
 import { schlep } from "./schlep.js";
 import { otherKit, myCfg } from "./config.js";
 
@@ -175,8 +176,9 @@ async function talk(id) {
     try {
         const r = await haggle(id);
         if (r.ok) {
-            // she drives it away from right here: the car she parked out front takes the new paint + kit
-            if (ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar();
+            // it stands on the forecourt as her parked car — ✋ get in (deliver.js, ci/fixes6); features/cars off: the car she
+            // parked out front takes the new paint + kit, as before
+            if (!deliverBought(id, nearSpot(), LUX.full) && ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar();
             H.toast(`🏎️ The ${LUX_CARS[id].name} is yours! ${fmt(r.price)} 💰${r.price < LUX_CARS[id].price ? ` (saved ${fmt(LUX_CARS[id].price - r.price)})` : ""}`, "gold", { prio: 3, key: "dealersBuy" });
         }
     } finally { D.busy = false; }
