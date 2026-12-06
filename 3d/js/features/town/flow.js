@@ -6,7 +6,7 @@
 // Their poses are a pure function of the clock (the same cars in the same places on every screen of a 🎉 party / the 🌍
 // online world), and which of them are out is decided once a lap from the hour (so a car never vanishes mid-street).
 //
-//   on a street (towns/<id>.js):  flow: "boulevard" | "arterial" | "none"   (a `priority: true` street without one: arterial)
+//   on a street (towns/<id>.js):  flow: "boulevard" | "arterial" | [24 numbers]   (none: no through traffic)
 //   FLOW[name]                     cars per 100 m of the street (both directions together), hour 0 … 23 of the game's day
 //   TIER                           the share each graphics level keeps (LOW: fewer, never none in daytime — see share())
 //   MIN_LANES                      a flow needs a second lane each way (the outer lane is its own)
@@ -25,10 +25,9 @@ export const DAY = [7, 21];
 /** A plan street's flow profile (the 24 numbers) or null. */
 export function flowOf(st) {
     const f = st && st.data ? st.data.flow : null;
-    if (f === "none" || !st || (st.lanes || 1) < MIN_LANES) return null;
+    if (!f || !st || (st.lanes || 1) < MIN_LANES) return null;
     if (typeof f === "string" && FLOW[f]) return FLOW[f];
-    if (Array.isArray(f) && f.length === 24) return f;
-    return st.priority ? FLOW.arterial : null;
+    return Array.isArray(f) && f.length === 24 ? f : null;
 }
 /** The profile's value at hour h (0–24, blended between whole hours). */
 export function perHundred(prof, h) {

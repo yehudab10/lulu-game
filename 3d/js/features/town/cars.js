@@ -75,8 +75,8 @@ const _cl = {}, _ol = {};
 /** Past this a town minivan in sight is drawn as the parked cars' LOD model — every one of them in ONE instanced draw
  *  call (lodIM) instead of a dozen each; its pooled body is just hidden (nothing on it changes). */
 export const LOD_D = 100;
-/** Instances in each of the two instanced draws (the town's far minivans + the through traffic's — ci/fixes7: 24 → 40). */
-const LOD_N = 40;
+/** Instances in each of the two instanced draws (the town’s far minivans + the through traffic’s — ci/fixes7: 24 → 64). */
+const LOD_N = 64;
 /** Past this a through-traffic car is the near build in the one instanced draw, on every tier (ci/fixes7). */
 export const FLOW_NEAR = 38;
 let lodIM = null;
