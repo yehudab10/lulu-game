@@ -20,6 +20,7 @@ import { EVSHOW } from "./models.js";
 import { schlep } from "./schlep.js";
 import { DS } from "./perks.js";
 import { openConfig, wrapKit, configDebug, CF } from "./config.js";
+import { carsLive, deliverBought, homeLine } from "./deliver.js";
 
 for (const [id, c] of Object.entries(EV_CARS)) {
     SKINS[id] = { name: c.name, body: c.body, light: c.light, dark: c.dark, top: c.top, acc: c.acc, grip: c.grip, brake: c.brake,
@@ -159,13 +160,17 @@ export function openTabletCard(focus) {
 function buyHere(k) {
     const c = EV_CARS[k];
     if (owns("car", k) && inv.selectedSkin !== k && carAway(k)) { cardSay(`Yours — but it's ${carAway(k)}. The tablet can't summon it. (Yet.)`); return; }
+    if (owns("car", k) && inv.selectedSkin !== k && homeLine(k)) { cardSay(homeLine(k)); return; }
     if (owns("car", k)) { if (equipSkin(k)) { ctx.foot.repaintCar && ctx.foot.repaintCar(); cardSay("It's out front. It'll unlock when it senses you. Eventually."); repaint(); } return; }
     if (wallet.coins < c.price) { cardSay(`The tablet says: <b>insufficient funds</b>. It says it very calmly. (${fmt(c.price - wallet.coins)} 💰 short)`); return; }
     if (E.armed !== k) { E.armed = k; cardSay(`Tap again to buy the ${c.name} for ${fmt(c.price)} 💰.`); repaint(); return; }
     E.armed = null;
-    const r = buyCar(k);
+    // (features/cars on: it's delivered to the forecourt as her parked car — deliver.js, ci/fixes6)
+    const toLot = carsLive();
+    const r = buyCar(k, { equip: !toLot });
     if (!r.ok) { cardSay("The tablet froze. Then unfroze. Try again."); return; }
-    ctx.foot.repaintCar && ctx.foot.repaintCar();
+    if (toLot) deliverBought(k, E.at, EV.full);
+    else if (ctx.foot.repaintCar) ctx.foot.repaintCar();
     cardSay(`✓ The ${c.name} is yours — it's out front. ${schlep.active() ? "Full Schlep Driving is on your account." : "Add ⚡ Full Schlep Driving any time."}`);
     emit("dealers:ev", { id: k, price: r.price });
     repaint();

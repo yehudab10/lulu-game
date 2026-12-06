@@ -14,6 +14,7 @@ import { say, choose } from "../../core/dialog.js";
 import { SKINS } from "../../car.js";
 import { SKIN_SHOP } from "../garage/data.js";
 import { buyCar, buyExtra, owns } from "../garage/buy.js";
+import { carsLive } from "./deliver.js";
 import { SAL, HAGGLE, OPTIONS, NONSENSE, LUX_CARS } from "./data.js";
 import { DS } from "./perks.js";
 
@@ -50,7 +51,7 @@ export async function haggle(id) {
         H.log.push(a);
         if (a === "deal") {
             if (wallet.coins < H.offer) { await sal(SAL.poor); emit("dealers:haggle", { id, phase: "poor", price: H.offer }); return { ok: false, why: "poor" }; }
-            const r = buyCar(id, { price: H.offer });
+            const r = buyCar(id, { price: H.offer, equip: !carsLive() });       // (features/cars on: delivered to the forecourt — deliver.js)
             if (!r.ok) { await sal(SAL.poor); return { ok: false, why: r.why }; }
             DS.deals++; DS.saved = (DS.saved || 0) + (sticker - r.price); saveSoon();
             emit("dealers:haggle", { id, phase: "deal", price: r.price, sticker });

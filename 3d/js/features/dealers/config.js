@@ -21,6 +21,7 @@ import { EV_CARS, EV_IDS, EV_CONFIG, SUB, ZEV, EV } from "./data.js";
 import { DS } from "./perks.js";
 import { schlep } from "./schlep.js";
 import { score10 } from "./lux.js";
+import { carsLive, deliverBought, forecourt, homeLine, slotFor } from "./deliver.js";
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -201,12 +202,15 @@ function homeCharger() {
 export function order() {
     const id = CF.id, own = owns("car", id), L = lines(), tot = L.reduce((a, l) => a + l.price, 0);
     if (own && !tot && inv.selectedSkin !== id && carAway(id)) { CF.msg = `Yours — but it's ${carAway(id)}. Go get it.`; paint("tslOrder"); return { ok: false, why: "away" }; }
+    if (own && !tot && inv.selectedSkin !== id && homeLine(id)) { CF.msg = homeLine(id); paint("tslOrder"); return { ok: false, why: "away" }; }
     if (own && !tot) { if (inv.selectedSkin !== id && equipSkin(id)) { ctx.foot.repaintCar && ctx.foot.repaintCar(); CF.msg = "It's out front. It unlocked when it sensed you. Probably."; } paint("tslOrder"); return { ok: true, price: 0 }; }
     if (wallet.coins < tot) { CF.msg = `Insufficient funds — ${fmt(tot - wallet.coins)} 💰 short. The screen says it very calmly.`; CF.armed = false; paint("tslOrder"); return { ok: false, why: "poor" }; }
     if (!CF.armed) { CF.armed = true; CF.msg = "One more tap. (That's the whole sales process.)"; paint("tslOrder"); return { ok: false, why: "armed" }; }
     CF.armed = false;
     let spent = 0;
-    if (!own) { const r = buyCar(id); if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; } spent += r.price; }
+    // (features/cars on: the new car is DELIVERED — it stands on the forecourt, she gets in it there — deliver.js, ci/fixes6)
+    const toLot = !own && carsLive();
+    if (!own) { const r = buyCar(id, { equip: !toLot }); if (!r.ok) { CF.msg = "The screen froze. Then unfroze. Try again."; paint("tslOrder"); return r; } spent += r.price; }
     for (const l of L) {
         if (l.sub) { if (schlep.subscribe().ok) spent += l.price; continue; }
         if (!l.g) continue;
@@ -214,18 +218,26 @@ export function order() {
     }
     DS.evCfg[id] = Object.assign({}, CF.cfg); saveSoon();
     // (buyCar already put her in it — before the configuration was saved: re-skin so it wears it)
-    if (!own) equipSkin(id);
+    if (!own && !toLot) equipSkin(id);
     if (ctx.car && ctx.car.skinKey === id) ctx.car.setSkin(id);
     emit("dealers:ev", { id, price: spent, cfg: DS.evCfg[id], act: own ? "update" : "order" });
     CF.log.push({ ev: "order", id, spent });
     close();
-    deliver(id, own);
+    deliver(id, own, toLot);
     return { ok: true, price: spent };
 }
-function deliver(id, own) {
+function deliver(id, own, toLot) {
     const E = CF.E && CF.E(), c = E && E.cars.find(x => x.id === id);
     if (c) CF.roll = { c, t: 0, from: c.obj.position.clone(), h: c.obj.rotation.y, id };
     H.toast(own ? `⚡ Updated — the ${EV_CARS[id].name} has its new look.` : `🚗 Delivery! The ${EV_CARS[id].name} rolls out of the showroom by itself. Nobody's in it. This is normal.`, "gold", { prio: 2, key: "tslOrder" });
+    // (to the lot: it rolls out onto the forecourt and STAYS there as her parked car — the rolling showroom model hands
+    //  over to it when it stops; no model to roll → there at once. Until then a reload finds it at home — never nowhere)
+    if (toLot) {
+        const sp = E && E.at, w = forecourt(sp, slotFor(id, EV.full));
+        const done = () => { deliverBought(id, sp, EV.full, w); CF.log.push({ ev: "delivered", id, at: w ? "forecourt" : "home" }); };
+        if (CF.roll && w) { CF.roll.to = w; CF.roll.done = done; } else done();
+        return;
+    }
     setTimeout(() => { H.toast(pick(EV_CONFIG.updates), "", { key: "tslUpdate" }); if (ctx.foot && ctx.foot.repaintCar) ctx.foot.repaintCar(); }, 3200);
 }
 hook("hud", dt => {
@@ -233,6 +245,14 @@ hook("hud", dt => {
     if (!R) return;
     R.t += dt;
     const k = Math.min(1, R.t / 3), e = k * k * (3 - 2 * k), fx = Math.sin(R.h), fz = Math.cos(R.h);
+    if (R.to) {
+        // (to the forecourt spot where her parked car will stand: the showroom model drives there, then hands over)
+        R.c.obj.position.set(R.from.x + (R.to.x - R.from.x) * e, R.from.y, R.from.z + (R.to.z - R.from.z) * e);
+        const dh = Math.atan2(Math.sin(R.to.h - R.h), Math.cos(R.to.h - R.h));
+        R.c.obj.rotation.y = R.h + dh * e;
+        if (R.t > 3) { R.c.obj.visible = false; CF.roll = null; if (R.done) R.done(); }
+        return;
+    }
     R.c.obj.position.set(R.from.x + fx * 9 * e, R.from.y, R.from.z + fz * 9 * e);
     if (R.t > 4.5) { R.c.obj.visible = false; CF.roll = null; }        // (out of the door and off to her: the plinth's empty)
 });

@@ -77,6 +77,11 @@ function migrate() {
     if (!SAVE.care || typeof SAVE.care !== "object") SAVE.care = {};
     for (const k of Object.keys(SAVE.care)) if (!have.includes(k)) delete SAVE.care[k];
     for (const k of have) rec(k);
+    // (ci/fixes6 repair: a car bought while she wasn't in her own car was recorded "with" her though no such car stood
+    //  anywhere — the owner's Tushla "never came into my possession". Only the car she's using can be with her: the rest
+    //  are at home, where the driveway / kerb shows them)
+    const cur = sel();
+    for (const k of have) if (k !== cur && SAVE.cars[k].kind === "with") { SAVE.cars[k] = { kind: "home" }; log("repair", { key: k }); }
     // a walk that never finished (the page closed with her car parked out in a town): it's still there
     const p = SAVE.pend;
     if (p && p.key && SAVE.cars[p.key] && SAVE.cars[p.key].kind === "with" && p.at) {
@@ -668,6 +673,24 @@ ctx.cars = {
         return pickHome(m ? { town: m[1], lx: +m[2], lz: +m[3] } : there && typeof there === "object" ? there : null);
     },
     leaveBehind,
+    /** Is the car records' world on right now (not Dina's mode / a party game / cars switched off)? */
+    get live() { return !!live(); },
+    /** A car she just BOUGHT (features/dealers, ci/fixes6): it stands at `at` ({ x, z, h, name } world — a dealer's
+     *  forecourt) as one of her parked cars she can ✋ GET IN at once (the car she came in stays where it is); no `at` →
+     *  delivered home (Ima's driveway / kerb). Never "with" her: she isn't in it yet. → "dealer" | "home" | "" (not live). */
+    delivered(k, at = null) {
+        if (!SKINS[k] || !live()) return "";
+        if (!S.migrated) migrate();
+        if (at && Number.isFinite(at.x) && Number.isFinite(at.z)) {
+            ctx.cars.leaveAt(k, { kind: "dealer", name: at.name || "the dealer's lot", x: at.x, z: at.z, h: at.h || 0 });
+            S.t = 0;                                    // (drawn on the next look, not in 0.4 s)
+            log("delivered", { key: k, at: "dealer" });
+            return "dealer";
+        }
+        setRec(k, { kind: "home" });
+        log("delivered", { key: k, at: "home" });
+        return "home";
+    },
     /** A spot that's never towed: fn(rec) → true (rec: { hw: { ls, d, dh } } or { town, lx, lz, h }) — features/perks. */
     safeSpot(fn) { if (typeof fn === "function") SAFE.push(fn); },
     /** Car k's condition, saved with its record (features/carcare: dirt, dents, tires, muffler) — the live object, created
