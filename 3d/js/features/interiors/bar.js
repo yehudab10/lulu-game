@@ -352,7 +352,8 @@ export default defineInterior({
 
         // ── hotspots ──
         rt.hot({ id: "bouncer", spot: "bouncer", who: "bouncer", r: 1.8, label: "🕴️ Talk to Big Schlomo",
-            action: rt => rt.say("Big Schlomo", BOUNCER(), Object.assign({ person: rt.byId.bouncer }, SCHLOMO)) });
+            // (features/react: with it on, how she plays him — a stance menu; off, his one line as always)
+            action: rt => (ctx.react && ctx.react.on ?ctx.react.bouncer(rt) : Promise.resolve(false)).then(h => h || rt.say("Big Schlomo", BOUNCER(), Object.assign({ person: rt.byId.bouncer }, SCHLOMO))) });
         rt.hot({ id: "jukebox", spot: "jukebox", r: 1.5, label: "🎵 Play the jukebox", action: jukebox });
         rt.hot({ id: "drunkA", spot: "drunkA", who: "drunkA", r: 1.6, label: "🥴 Talk to the tipsy regular",
             action: rt => rt.say("Tipsy regular", DRUNK_A(), Object.assign({ person: rt.byId.drunkA }, TIPSY)) });
