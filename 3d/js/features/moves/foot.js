@@ -285,6 +285,7 @@ export function footMove() {
     const foot = ctx.foot;
     if (!live() || !foot || ctx.state !== "footRun" || foot.phase !== "walk" || ctx.dialogOpen || ctx.paused || M.on) return false;
     if (foot.airborne) { M.pend = 0.4; return false; }
+    if (ctx.soldiers && ctx.soldiers.refuse && ctx.soldiers.refuse("roll")) return false;     // (🪖 a time-out in Israel: they're watching — features/soldiers)
     if (M.coolT > 0) { M.buf = M.coolT + 0.12; return false; }     // (a breath between moves: the press is remembered)
     let started = false;
     M.keep = false;

@@ -1260,6 +1260,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | tamper 🔌 | **shared flags** (room notes) | Behind its switch. A flag (dark block / flood / jam / blind lens) rides the relay's room memory notes (`ctx.mp.note("tp:<site>")`, the streets hydrant pattern, no `server/` change): a friend in the same town sees the same dark block, water, red beacon and smear until its end on the world clock. The charge, the chase and the bill stay hers. |
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
 | react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
+| soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (`?soldiers=1`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
 
 `scripts/tests3d/<id>.js`:
@@ -4500,3 +4501,40 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
   `ctx.perks.give` or a one-shot flag (`useFlag("door" | "stamp")` — the bouncer + the Permits window ask it). Recurring
   rows (`situations/social.js`: `hushAsk`, `secretAsk`, `callIn`, `argue` + the `introduce` chain) read their subject from
   the view (`F.hush() / secret() / callIn() / argue()`), held for the length of the talk (`HOLD`).
+
+## Soldiers (`features/soldiers/`, roadmap 62, `ci/soldiers`)
+
+The owner, 2026-12-07: soldiers who walk around Israel "and act kind of like cops who don't let Lulu or others cause
+trouble". Behind `data.js › SWITCH` (OFF; `?soldiers=1` / `?soldiers=0`; a test page only with `&enable=…soldiers…`).
+`live()` = the switch + il (`ctx.region`) + a town in `PLACES` (jerusalem, telaviv) + not Dina + not a party. Notes:
+`3d/docs/next/ci-soldiers.md` (the trouble inventory lives there).
+
+- **Hard lines**: no weapon modelled, drawn or mentioned; no checkpoints, searches, IDs, arrests, enemies, units, insignia,
+  flags, politics or news. The Kotel (`PLACES.jerusalem.quiet`): two standing still, no lines, no ✋, no reactions. No coins,
+  no hearts, no lock-out — the heaviest thing is 20 s on a bench. `soldiersrules` greps every line for the words.
+- **Figures** (`figures.js`): ONE `homes/rig.js › Rig` of the crowd's `npcMan` (instanced, per-instance colours) + a `Kit`
+  of merged instanced pieces hung on posed parts (kit matrix = posed part × rest⁻¹ × piece-in-root-frame): base (belt,
+  beret, daypack — no front straps: side-on they read like something slung), duty (cap + a belt radio), big (the huge
+  pack + bedroll), pony, boots (per leg), falafel / phone (right hand), scooter, ball. Full figures ≤ `TUNE.draw` (36 m),
+  `LodCrowd` far figures to `TUNE.far`; ≤ `TUNE.maxFig`. Zion Square: +10 draws, +21k triangles.
+- **Where** (`data.js › PLACES`, the town's LOCAL frame): patrols (`route: { st, side | d, from, to }` ping-pong on a
+  street's sidewalk via `plan.js › streetPoint`, or `{ pts }` a loop), posts, `quiet`, `off` (a seat via useit's benches or
+  a standing spot). Patrol position = `rules.js › along(path, clock / length)` with clock = `ctx.worldClock.now()` when
+  synced. Per-person states (`index.js › step`): route → (go → here → watch → back) | talk | scene.
+- **The referee** (`index.js › trouble(kind)`; `rules.js › next / apply / newDay`): a trouble (`town:tramNudge`; a scooter
+  ≥ `scooterV` within `scooterR` of a crowd walker; a roll / slide within `bowlR` of one — debounced by `gap`) is only
+  counted if a soldier SEES it (`canSee`: `see` m in the `cone`, or `hear` m any way, + `sightBlocked`). Warn → the pair
+  walks over (brisk), the talker stops `stand` m off and bubbles `L.warn[kind]`. Again within `again` s of play → cool:
+  a black card (`#soldCard`, the only overlay, no pop-up), she's sat on the nearest free seat (`ctx.useit.debug.sit`, ≤
+  `seatR`), the camera faces the pair, `L.sit`; `cool` s with `ctx.soldiers.refuse(kind)` → "They're still watching."
+  (called by `telaviv/scooter.js › rent` and `moves/foot.js › footMove`). Ruchie: `ctx.react.did("soldiers:cool", …)`
+  when react is live, else one `ctx.phone.text` a day. The third cool-down a day → `L.again3` (same bench).
+- **Scenes** (`SCENES`, `SCENE_ORDER`): `rules.js › sceneOk` — not while `ctx.engaged("abroad")` / a dialog / calm says
+  busy / a cool-down; ≥ `sceneFirst` s in, ≥ `sceneGap` s apart, she's walking within `sceneNear` of a pair on screen.
+- **✋ talk** (`talk(e)`): a choose menu (golden rule 13) — say hi (first `L.hello`, then `L.duty` / `L.off[kind]`), ask
+  the way (`L.way[town]` rows whose 📍 exists → `ctx.pins.ping`, the soldier points, `soldiers:way`), with react on: be
+  nice / pull rank (comedy).
+- **Events**: `soldiers:trouble { kind, step }`, `soldiers:cool`, `soldiers:coolEnd`, `soldiers:way`, `soldiers:scene`.
+  API: `ctx.soldiers = { on, live, refuse(kind), trouble(kind), cooling(), debug }`.
+- Tests: `scripts/tests3d/soldiers.js` (played: the pair on Yaffo, the Kotel two, ✋ + the way, the ladder to the bench +
+  refusal + the third, each scene, off-duty, the Zion Square budget, Tel Aviv, the gates) + `soldiersrules.js` (pure).

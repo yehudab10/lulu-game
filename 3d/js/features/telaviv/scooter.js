@@ -90,6 +90,7 @@ function nearRack(L, r = 3) {
 }
 export function rent(rack = null) {
     if (R.on || !inTlv() || !ctx.foot || !ctx.foot.active) return false;
+    if (ctx.soldiers && ctx.soldiers.refuse && ctx.soldiers.refuse("scooter")) return false;     // (🪖 a time-out: they're watching — features/soldiers)
     const r = buyExtra("telaviv", "scooter", SC.fee);
     const F = F_();
     if (!r.ok) { if (F && F.lulu && ctx.foot.say) ctx.foot.say(F.lulu.obj, SL.broke, 2.6); return false; }
