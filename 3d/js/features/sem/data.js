@@ -7,9 +7,9 @@
 // (a lime-green logo is as far as it goes). Jokes are about people and sem life — never about Torah, prayer or anything
 // holy; no holy text is ever shown, quoted or a prop. Warm: it's HER sem, a place she belongs, never a duty that nags.
 
-/** THE SWITCH: lands OFF for players (the coordinator looks at it, then switches it on). `?sem=1` turns it on for a page,
- *  `?sem=0` off; a test page only with `&enable=…sem…`. */
-export const SWITCH = { on: false };
+/** THE SWITCH: ON for players since 2026-12-06 (it landed off; the coordinator looked at it, then switched it on).
+ *  `?sem=0` turns it off for a page, `?sem=1` on; a test page only with `&enable=…sem…`. */
+export const SWITCH = { on: true };
 
 export const NAME = {
     name: "Midreshet Tequila", he: "מדרשת טקילה", short: "sem", emoji: "🍋",

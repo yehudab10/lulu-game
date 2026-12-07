@@ -47,10 +47,19 @@ export async function talk(who, opts = {}) {
     const P = person(who), o = Object.assign({ emoji: P.icon, color: P.color }, opts.o || {});
     const io = opts.io || { say: (n, t, x) => say(n, t, x), choose: (n, t, l, x) => choose(n, t, l, x) };
     const S = R.stances(who, { only: opts.only, bribe: opts.bribe });
-    if (!S.length) return null;
-    const i = await io.choose(P.name, opts.ask || "Well?", S.map(s => `${s.icon} ${s.label}`).concat(NOT_NOW), o);
-    if (i < 0 || i >= S.length) return null;
-    const id = S[i].id;
+    // 🤝 landing 5: what they owe her can be called in right here (one per talk: the first that applies)
+    const fav = (R.favours ? R.favours(who) : [])[0];
+    if (!S.length && !fav) return null;
+    const labels = S.map(s => `${s.icon} ${s.label}`);
+    if (fav) labels.unshift(`🤝 Call in a favour: ${fav.label}`);
+    const i = await io.choose(P.name, opts.ask || "Well?", labels.concat(NOT_NOW), o);
+    if (i < 0 || i >= labels.length) return null;
+    if (fav && i === 0) {
+        const f = R.ask(who, fav.id);
+        await io.say(P.name, f ? (f.said || "Okay, okay. We're square.") : "Not now, sweetheart.", o);
+        return { id: "favour", ok: !!f, fav: f };
+    }
+    const id = S[i - (fav ? 1 : 0)].id;
     const r = R.resolve(id, who, { bribe: id === "bribe" ? opts.bribe : 0 });
     const L = (opts.lines || LINES[who] || {})[id];
     if (L) { await io.say("Lulu", L[0], { emoji: "👧", color: "#E91E63" }); await io.say(P.name, r.ok ? L[1] : L[2], o); }
@@ -82,6 +91,8 @@ export async function bouncer(rt) {
     const R = ctx.react;
     if (!R || !R.on) return false;
     const who = rt.byId && rt.byId.bouncer;
+    if (R.useFlag && R.useFlag("door")) { await rt.say("Big Schlomo", "For you? The door's open. No questions. We're square.", { person: who }); return true; }
+    if (R.cold && R.cold("schlomo")) { await rt.say("Big Schlomo", "You. The one who forgot what she owed. The door remembers.", { person: who }); return true; }
     const res = await talk("schlomo", { ask: "Big Schlomo looks down at you. Way down. \"Yeah?\"", bribe: 10, only: ["kind", "blunt", "threaten", "truth", "rank", "bribe"],
         io: { say: (n, t, o) => rt.say(n, t, Object.assign({}, o, n === "Lulu" ? {} : { person: who })), choose: (n, t, l, o) => rt.choose(n, t, l, Object.assign({}, o, { person: who })) } });
     if (!res) { await rt.say("Big Schlomo", "Then I'm watching the door. It's a good door.", { person: who }); }
@@ -94,9 +105,13 @@ addWindowHook("permits", async (rt, who, name) => {
     const R = ctx.react;
     if (!R || !R.on || !step0()) return false;
     const o = { emoji: "📝", color: "#6D4C41", person: who };
+    // (a stamp she asked for by phone, earlier: it's waiting at the window)
+    if (R.useFlag && R.useFlag("stamp")) {
+        try { if (ctx.cityhall.permits.wave()) { await rt.say(name, "Ah — the one Mrs. Teitelbaum owes. *stamp*. We're square.", o); return true; } } catch (e) { /* */ }
+    }
     const res = await talk("teitelbaum", { ask: "Permits. You want to TALK? People don't talk here. They fill in.", bribe: 20, only: ["kind", "blunt", "lie", "bribe", "rank"],
         io: { say: (n, t, x) => rt.say(n === "Lulu" ? n : name, t, n === "Lulu" ? x : o), choose: (n, t, l) => rt.choose(name, t, l, o) } });
-    if (res && res.ok && (res.id === "rank" || res.id === "bribe")) {
+    if (res && res.ok && (res.id === "rank" || res.id === "bribe" || (res.id === "favour" && res.fav && res.fav.flag === "stamp"))) {
         try { if (ctx.cityhall.permits.wave()) { await rt.say(name, "*stamp* *stamp* *stamp* Done. Don't tell the other windows.", o); return true; } } catch (e) { /* */ }
     }
     return res ? false : true;          // (a kind word / straight talk: then the form, as always — she still gets her permit)

@@ -208,6 +208,96 @@ module.exports = {
       await g(`(${D}.FORCE.rung = null, ${D}.FORCE.state = null, true)`);
     });
 
+    // ════ LANDINGS 4–6: gossip · the group chat · hush · favours · call-ins · secrets · the corner · the marks ════
+    const onFoot = async () => {
+      if (await g(`L3.state`) !== "footRun") {
+        await g(`(ctx.foot.start("droveOff"), true)`);
+        await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on foot", 30000);
+      }
+    };
+    const answer = async re => { await g(`${D}.answerText()`); await t.frames(30); const r = await pickOpt(re); await talkOut(); return r; };
+    await step("gossip + chat", async () => {
+      await onFoot(); await fresh();
+      await g(`(ctx.react.did("wallet:keep", { crooked: 2 }, ["yanky"], "street"), true)`);
+      const k0 = await g(`ctx.react.whoKnows(0).length`);
+      await g(`${D}.days(3)`);
+      const k3 = await g(`ctx.react.whoKnows(0)`);
+      t.check(`👀 a deed is known by who SAW it, then travels along the relations (${k0} on the day → ${k3.length} three played days later: ${k3.join(", ")})`, k0 >= 1 && k3.length > k0 && k3.includes("mayor"));
+      const chat = await g(`ctx.react.chat().map(m => m.text)`);
+      t.check(`🥯 the group chat tells it in each teller's voice (${chat.length}: "${chat[0]}")`, chat.length >= 2 && chat.some(x => /kept a wallet/.test(x)));
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
+      await g(`(ctx.phone.openPhone("messages", { pin: "reactChat" }), true)`); await t.frames(20);
+      const r = await t.L(`(() => { const rows = [...document.querySelectorAll(".rx-chat")]; return { n: rows.length, mute: !!document.getElementById("rxMute"), fit: rows.every(e => { const b = e.getBoundingClientRect(); return b.left >= -1 && b.right <= innerWidth + 1; }) }; })()`);
+      t.check(`…in 📱 Messages, read-only (${r.n} posts), fits the phone, with a Mute`, r.n >= 2 && r.mute && r.fit, JSON.stringify(r));
+      await t.shot("react-chat-upright");
+      await t.L(`document.getElementById("rxMute").click()`); await t.frames(4);
+      t.check("…muted: it goes away (a way back sits in Who knows you)", (await g(`${D}.S.mute`)) === true && (await g(`ctx.react.seenHtml()`)).includes("rx-unmute"));
+      await g(`(${D}.S.mute = false, ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
+    });
+    await step("hush", async () => {
+      await onFoot(); await fresh();
+      await g(`(ctx.react.did("copAsks:pay", { crooked: 2 }, ["knish"], "law"), true)`);
+      const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
+      t.check(`🤐 one greedy witness → he texts that he SAW it (${id}), a 📱 text not a pop-up`, id === "hushAsk" && (await g(`ctx.react.waiting.ch`)) === "text");
+      const c0 = await coins();
+      const r = await answer(/For your trouble/);
+      await g(`${D}.days(4)`);
+      t.check(`…"for your trouble" (a sink: ${c0} → ${await coins()}) and the story stops with him`, r.ok && (await coins()) === c0 - 30 && (await g(`ctx.react.whoKnows(0).length`)) === 1, JSON.stringify(r.opts));
+    });
+    await step("favours", async () => {
+      await onFoot(); await fresh();
+      await g(`(${D}.owe("feldman", 1), true)`);
+      const c0 = await coins();
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
+      await g(`(ctx.phone.openPhone("messages", { pin: "connect" }), true)`); await t.frames(20);
+      const L = await t.L(`(() => ({ txt: document.querySelector(".rx-ledger") ? document.querySelector(".rx-seen").textContent : "", asks: [...document.querySelectorAll(".rx-ask")].map(b => b.textContent) }))()`);
+      t.check(`🤝 the ledger in Who knows you: who owes her + Ask (${L.asks.join(" · ")})`, /Feldman owes you one/.test(L.txt) && L.asks.some(a => /kugel/.test(a)), JSON.stringify(L));
+      await t.shot("react-ledger-upright");
+      await t.L(`[...document.querySelectorAll(".rx-ask")].find(b => /kugel/.test(b.textContent)).click()`); await t.frames(6);
+      t.check(`…asked: a plate of kugel (🍽️ fed), the debt spent, no coins out (${c0} → ${await coins()})`, (await g(`!!(ctx.perks.has("fed"))`)) && (await g(`ctx.react.ledger().theyOwe.length`)) === 0 && (await coins()) === c0);
+      await g(`(ctx.phone.closePhone && ctx.phone.closePhone(), true)`);
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
+      // in a talk: Sal owes her one → "Call in a favour" on his stance menu → connect's ONE waiting offer opens his haggle low
+      await g(`(${D}.owe("sal", 1), ctx.connect.debug.reset(), window.__t = ctx.react.talk("sal", { ask: "Well?" }), true)`);
+      const o = await toChoice();
+      t.check(`…in a talk: "Call in a favour" first on Sal's menu (${o[0]})`, /Call in a favour/.test(o[0] || ""), JSON.stringify(o));
+      await pickOpt(/Call in a favour/); await talkOut();
+      t.check("…and it's a waiting offer (his haggle opens under the sticker) — a price, never coins", (await g(`(ctx.connect.offer || {}).kind`)) === "open" && (await g(`ctx.react.favours("sal").length`)) === 0);
+      await g(`(ctx.connect.debug.reset(), true)`);
+    });
+    await step("call-in", async () => {
+      await onFoot(); await fresh();
+      await g(`(${D}.owe("knish", -1), ${D}.days(2), true)`);
+      const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
+      t.check(`📞 she owes Officer Knish; two played days on he calls it in (${id})`, id === "callIn");
+      const c0 = await coins();
+      const r = await answer(/Not this time/);
+      t.check(`…"not this time" costs: his favours close, trust drops, the precinct hears (coins ${c0} → ${await coins()})`, r.ok && (await g(`ctx.react.cold("knish")`)) && (await g(`${D}.S.deeds.slice(-1)[0].loud`)) === true && (await coins()) === c0, JSON.stringify(r.opts));
+    });
+    await step("secrets", async () => {
+      await onFoot(); await fresh();
+      const L0 = await g(`ctx.react.lines().map(l => l.line)`);
+      t.check(`🤫 on foot she can OVERHEAR one ("${(L0[0] || "").slice(0, 70)}…")`, /to someone else/.test(L0[0] || ""));
+      await g(`ctx.react.learn("roses")`);
+      const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
+      t.check(`…the one who'd want it (Mrs. Feldman — Grossman's feud) asks (${id})`, id === "secretAsk" && (await g(`${D}.S.wait.who`)) === "feldman");
+      const r = await answer(/warn them/);
+      t.check("…she warns Mr. Grossman instead: he owes her one (an alibi)", r.ok && (await g(`ctx.react.favours("grossman").map(f => f.id).join()`)) === "alibi", JSON.stringify(r.opts));
+    });
+    await step("corner + marks", async () => {
+      await onFoot(); await fresh();
+      await g(`(${D}.offer("argue"), true)`);
+      t.check("🗯️ two of the cast arguing on the corner: they call her over (a ✋, no pop-up)", (await g(`(ctx.react.waiting || {}).id`)) === "argue");
+      await g(`(${D}.run("argue"), true)`);
+      const r = await pickOpt(/Side with Mrs. Feldman/); await talkOut();
+      t.check("…she sides with Mrs. Feldman: Feldman owes her one, Grossman turns up as a RIVAL where she goes", r.ok && (await g(`ctx.react.ledger().theyOwe.some(x => x[0] === "feldman")`)) && (await g(`ctx.react.lines().some(l => l.rival === "grossman")`)), JSON.stringify(r.opts));
+      await g(`(${D}.S.ends.knish = "done", ${D}.marksNow(), true)`);
+      t.check(`🧥 the world keeps the marks: after she reported him, ${await g(`ctx.react.person("knish").name`)} (${await g(`ctx.react.person("knish").at`)}); ${await g(`ctx.react.person("pomerantz").name`)}`,
+        (await g(`ctx.react.person("knish").name`)) === "Mr. Knish" && /Sergeant/.test(await g(`ctx.react.person("pomerantz").name`)));
+      await g(`(${D}.reset(), true)`);
+    });
+
     // ════ ?adult=0: no 18+ row ════
     await step("adult off", async () => {
       if (!await t.boot(module.exports.query + "&adult=0")) return;

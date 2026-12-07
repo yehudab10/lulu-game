@@ -9,8 +9,12 @@ import * as power from "./power.js";
 import * as law from "./law.js";
 import * as money from "./money.js";
 import * as block from "./block.js";
+import * as social from "./social.js";
 
-const ALL = [drinks, power, law, money, block];
+const ALL = [drinks, power, law, money, block, social];
+/** Rows that come back (once: false) and are about whoever the view points at — not a chain with ends. */
+export const RECURRING = ["hushAsk", "secretAsk", "callIn", "argue"];
+export { ARGUE } from "./social.js";
 export const ROWS = ALL.flatMap(m => m.ROWS);
 export const WORLD = ALL.flatMap(m => m.WORLD || []);
 export const LINES = ALL.flatMap(m => m.LINES || []);
@@ -22,4 +26,5 @@ export const CHAINS = {
     cop: { name: "The cop she paid", threads: { knish: ["straight", "payroll", "done", "sour"] } },
     money: { name: "Money", threads: { rent: ["kugel", "family", "mattress"], wallet: ["slice", "away", "caught", "square"] } },
     kid: { name: "The block", threads: { yanky: ["supper", "truth", "bird", "busted"] } },
+    match: { name: "The introduction", threads: { match: ["pair", "single"] } },
 };

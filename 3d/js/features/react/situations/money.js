@@ -11,8 +11,8 @@ export const ROWS = [
       hook: "Lulu, mamele, come here a second. Just a second. Maybe two.",
       ask: "The rent's due and my pension check is late. Sixty coins — I'll pay you back Thursday. Which Thursday, I can't promise.",
       choices: [
-          { key: "lend", label: "💸 Lend her 60", cost: 60, say: "An ANGEL. I'm telling your mother. I'm telling HER mother.", flags: { rent: "lent" }, marks: { generous: 2 } },
-          { key: "half", label: "💸 \"I can do 30\"", cost: 30, say: "Thirty! Thirty is half an angel. Still an angel.", flags: { rent: "half" }, marks: { generous: 1 } },
+          { key: "lend", label: "💸 Lend her 60", cost: 60, say: "An ANGEL. I'm telling your mother. I'm telling HER mother.", flags: { rent: "lent" }, marks: { generous: 2 }, owe: 1 },
+          { key: "half", label: "💸 \"I can do 30\"", cost: 30, say: "Thirty! Thirty is half an angel. Still an angel.", flags: { rent: "half" }, marks: { generous: 1 }, owe: 1 },
           { key: "broke", label: "🤥 \"I'm broke too\"", stance: "lie",
             ok: { say: "Oy, you too? This economy. Go, eat something.", flags: { rent: "no" } },
             no: { say: "Broke? With those shoes? …Fine. Fine. I'll manage. I always manage.", flags: { rent: "no" } } },
@@ -48,7 +48,7 @@ export const ROWS = [
       ask: F => (w(F, "kept") ? "Bought rugelach. Forty rugelach. Yanky says he saw a pink car near Kosher Kingdom. Know anything?"
           : "That ugly baby is my GRANDSON. I told Moti at the pizza shop — your next slice, he puts on my account."),
       choices: [
-          { key: "thanks", label: "😊 \"Glad it found you\"", needs: { fn: F => !w(F, "kept") }, say: "Found me! Like a song. Go — Moti's waiting with the slice.", end: "slice" },
+          { key: "thanks", label: "😊 \"Glad it found you\"", needs: { fn: F => !w(F, "kept") }, say: "Found me! Like a song. Go — Moti's waiting with the slice.", end: "slice", owe: 1 },
           { key: "lie", label: "🤥 \"Pink cars are everywhere\"", stance: "lie", needs: { fn: F => w(F, "kept") },
             ok: { say: "True. Everywhere. It's a pink time. …Never mind.", end: "away" },
             no: { say: "Pink cars are everywhere. Your SCARF isn't. I'll be counting my pockets when you walk by.", end: "caught" } },

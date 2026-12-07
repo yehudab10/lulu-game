@@ -60,6 +60,17 @@ module.exports = {
       const stock2 = await t.L(`${kit}.then(k => [k.stockToday("makolet"), k.stockToday("black")])`);
       t.check("switch on: Shvitz on the makolet's shelf, the brownie at Shmerel's van", stock2[0].includes("shvitz") && stock2[1].includes("brownie"), JSON.stringify(stock2));
       t.check("…the Fixer in Contacts", (await t.L(`import("./js/features/community/calls.js").then(m => m.CONTACTS.filter(c => c.id === "fixer" && (!c.when || c.when())).length)`)) === 1);
+      // the iPhone app's own gate (SWITCH.app — the owner's App Store answer first): native + app off → not live
+      t.check("the app gate lands closed (SWITCH.app false)", await g(`${B}.SWITCH.app === false`));
+      await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`);
+      t.check("…inside the iPhone app with app: false → not live", (await g(`ctx.buzz.live()`)) === false && (await g(`ctx.buzz.take("drink").ok`)) === false);
+      await g(`(${B}.SWITCH.forced = true, true)`);
+      t.check("…?buzz=1 forces it on even there (testing)", await g(`ctx.buzz.live()`));
+      await g(`(${B}.SWITCH.forced = false, ${B}.SWITCH.app = true, true)`);
+      t.check("…app: true → live in the app", await g(`ctx.buzz.live()`));
+      await g(`(${B}.SWITCH.app = false, true)`);
+      await t.L(`(delete window.Capacitor, true)`);
+      t.check("…on the web → live", await g(`ctx.buzz.live()`));
       await g(`(window.__mode = ctx.G.mode, ctx.G.mode = "dina", true)`);
       t.check("Dina's mode: none of it", (await g(`ctx.buzz.live()`)) === false && (await g(`ctx.buzz.take("drink").ok`)) === false);
       await g(`(ctx.G.mode = window.__mode, true)`);
@@ -315,8 +326,17 @@ module.exports = {
         await t.shot(`hud-${w}x${h}`);
       }
       // the 📱 row says what's in her system and when it wears off
+      // (every buzz boost's emoji has a drawing in core/icons.js — an undrawable one among words is hidden, ci/artpass)
+      const undrawn = await t.L(`import("./js/core/icons.js").then(m => Object.values(__lulu3d.ctx.perks.BOOSTS).filter(b => ["tipsy","nerve","drunk","hangover","shvitz","crash","mellow","hungry","sleepy","zoom","dud","jitters","coma","craving"].some(k => __lulu3d.ctx.perks.BOOSTS[k] === b)).map(b => b.emoji).filter(e => !m.emojiIcon(e)))`);
+      t.check("every buzz boost's emoji has a drawn icon (💊 🤕 🐌 🤤 😪 🫨 🥱 too)", !undrawn.length, JSON.stringify(undrawn));
+      for (const id of ["hangover", "crash", "hungry", "sleepy", "zoom", "jitters", "coma"]) await g(`ctx.buzz.debug.give(${JSON.stringify(id)}, 10)`);
       await g(`(ctx.phone.openPhone("messages"), true)`);
       await t.frames(20);
+      const row = await t.L(`(() => { const b = [...document.querySelectorAll(".lp-tx")].find(e => { const h = e.querySelector("b"); return h && /^\\s*Boosts/.test(h.textContent); }); if (!b) return null; const s = b.querySelector("small"); if (!s) return null;
+        const parts = s.textContent.split(" · ").length;
+        const glyphs = [...s.querySelectorAll(".ie svg")].filter(v => v.getBoundingClientRect().width > 0).length;
+        return { parts, glyphs, hidden: s.querySelectorAll(".ie-x").length, txt: s.textContent.slice(0, 200) }; })()`);
+      t.check("📱 › Boosts: every boost shows a glyph next to its time (none hidden)", row && row.glyphs >= row.parts && row.hidden === 0, JSON.stringify(row));
       await t.shot("phone-boosts");
       await g(`(ctx.phone.closePhone(), true)`);
       await t.page.setViewportSize({ width: 1280, height: 720 });

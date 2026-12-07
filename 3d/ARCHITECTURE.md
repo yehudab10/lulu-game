@@ -4206,7 +4206,7 @@ price (`where: "ilLobby"`, the desk takes it). Test `ilhotel.js` (`ILHOTEL_PART=
 
 ## Midreshet Tequila (`features/sem/`, `ci/sem`)
 
-Behind its own switch (`data.js` › `SWITCH.on = false`; `?sem=1` / `?sem=0` for a page; other tests: off unless the page
+Behind its own switch (`data.js` › `SWITCH.on = true` since 2026-12-06 — it landed off; `?sem=1` / `?sem=0` for a page; other tests: off unless the page
 names it in `&enable=…sem…`); never in Dina's mode. **The campus** (`campus.js`) is a `jerusalem/index.js` › `addPiece`
 built in Jerusalem's local frame on `town:enter` (merged Parts + canvas signs, colliders through `solid`), on the lot in
 `data.js` › `LOT` (Yaffo's east strip is split at z −170 for the lane; the skyline line at x 44 stops at z −232). Foot's
@@ -4477,3 +4477,15 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
   permit waved; anything else → the form as always).
 - **Add a situation from your feature**: `ctx.react.add(row)` (+ `addWorld`, `addLine`, `addPerson`); use stances in your
   own talk: `const r = await ctx.react.talk("<person>", { ask, only, bribe, io })` or `ctx.react.resolve(id, person)`.
+- **Landings 4–6 — the cast, gossip, favours, the marks** (all small data, computed on demand: nothing per frame).
+  `cast.js`: 33 records (`hrs` = where by the hour; `OVER` = the marks laid over a record — Knish out of a job, Sergeant
+  Pomerantz…). `social.js` (pure): `graph` (relations both ways + her changes `S.rel`), `knowers(deed, day)` (the witnesses,
+  then along the relations: family 0 / friend + debt 1 / feud 2 played days, ≤ 3 tellers; a TOUGH one tells only family; a
+  hushed one tells nobody; LOUD = the whole group next day; a deed with no witness is a secret) — `index.js › knownDeeds()`
+  feeds the facts, so a group's opinion follows the story. `chat()` = the 🥯 group-chat pin in 📱 (`reactChat`; read-only,
+  mutable — the way back is in Who knows you), the Kvetch's weekly line (`biggest`), `hushable`. `secrets.js`: overheard
+  on foot (a passer-by's line, `linesNow`), then `secretAsk`. `favours.js`: the table + `askable / spend / owe / ledger`;
+  `index.js › DO` runs a favour through `ctx.connect.give` (the ONE waiting offer), `ctx.law.clearHeat`, `ctx.cameras.lose`,
+  `ctx.perks.give` or a one-shot flag (`useFlag("door" | "stamp")` — the bouncer + the Permits window ask it). Recurring
+  rows (`situations/social.js`: `hushAsk`, `secretAsk`, `callIn`, `argue` + the `introduce` chain) read their subject from
+  the view (`F.hush() / secret() / callIn() / argue()`), held for the length of the talk (`HOLD`).
