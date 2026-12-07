@@ -209,8 +209,12 @@ module.exports = {
         await t.frames(60);
         const pf = await t.L(`(() => { const P = window.__pf; window.__pf = null; return { calls: Math.round(P.calls / Math.max(1, P.n)), maxCalls: P.maxCalls, tris: Math.round(P.tris / Math.max(1, P.n)), maxTris: P.maxTris }; })()`);
         const o = w < h ? "upright" : "sideways";
-        console.log(`    · Zion Square ${o}: the soldiers ${JSON.stringify(st)} · the frame ${JSON.stringify(pf)}`);
-        t.check(`the soldiers add little at Zion Square, ${o}: ${st.calls} draws, ${Math.round(st.tris / 1000)}k triangles (≤ 14, ≤ 40k)`, st.calls <= 14 && st.tris <= 40000, JSON.stringify(st));
+        // the same view without them (their group hidden): the town's own load, for the report
+        await t.L(`(() => { const V = ${SDU}.V; if (V.group) V.group.visible = false; window.__pf = { n: 0, calls: 0, tris: 0, maxCalls: 0, maxTris: 0 }; })()`);
+        await t.frames(60);
+        const pf0 = await t.L(`(() => { const P = window.__pf; window.__pf = null; const V = ${SDU}.V; if (V.group) V.group.visible = true; return { calls: Math.round(P.calls / Math.max(1, P.n)), maxCalls: P.maxCalls, tris: Math.round(P.tris / Math.max(1, P.n)), maxTris: P.maxTris }; })()`);
+        console.log(`    · Zion Square ${o}: the soldiers ${JSON.stringify(st)} · the frame ${JSON.stringify(pf)} · without them ${JSON.stringify(pf0)}`);
+        t.check(`the soldiers add little at Zion Square, ${o}: ${st.calls} draws, ${Math.round(st.tris / 1000)}k triangles (≤ 12, ≤ 12k)`, st.calls <= 12 && st.tris <= 12000, JSON.stringify(st));
         t.check(`the scene's budget at Zion Square with them, ${o}: ${pf.maxCalls} draws (≤ 260), ${Math.round(pf.maxTris / 1000)}k triangles (≤ 600k)`, pf.maxCalls <= 260 && pf.maxTris <= 600000, JSON.stringify(pf));
       }
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);

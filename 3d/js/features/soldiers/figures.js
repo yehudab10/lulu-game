@@ -216,11 +216,14 @@ export class Figures {
     /** Draw calls + triangles for what's out this frame (tests / the hand-back). */
     stats() {
         let calls = 0, tris = 0;
+        const by = {}, t3 = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
         const per = this.rig.list;
-        for (const P of per) if (P.im.visible && P.im.count) { calls++; tris += (P.geo.index ? P.geo.index.count / 3 : P.geo.attributes.position.count / 3) * P.im.count; }
-        for (const k in this.kits) { const K = this.kits[k]; if (K.im.visible && K.im.count) { calls++; tris += K.geo.attributes.position.count / 3 * K.im.count; } }
-        if (this.lod.im.visible && this.lod.im.count) { calls++; tris += this.lod.geo.attributes.position.count / 3 * this.lod.im.count; }
-        return { calls, tris: Math.round(tris) };
+        let rt = 0;
+        for (const P of per) if (P.im.visible && P.im.count) { calls++; rt += t3(P.geo) * P.im.count; by.full = P.im.count; }
+        by.rig = Math.round(rt); tris += rt;
+        for (const k in this.kits) { const K = this.kits[k]; if (K.im.visible && K.im.count) { calls++; const x = t3(K.geo) * K.im.count; tris += x; by[k] = Math.round(x); } }
+        if (this.lod.im.visible && this.lod.im.count) { calls++; const x = t3(this.lod.geo) * this.lod.im.count; tris += x; by.far = this.lod.im.count; by.farTris = Math.round(x); }
+        return { calls, tris: Math.round(tris), by };
     }
 }
 const DUMMY = { top: new THREE.Color("#fff"), bot: new THREE.Color("#fff"), hair: new THREE.Color("#fff") };

@@ -12,7 +12,8 @@
 export const SWITCH = { on: false };
 
 export const TUNE = {
-    draw: 36,          // m: a full figure within this of her (beyond: the crowd's one-draw far figure out to `far` — like the crowd's own NEAR)
+    draw: 20,          // m: a full figure within this of her (beyond: the crowd's one-draw far figure out to `far` — like the crowd's own NEAR)
+    full: 2,           // … and only the nearest this many in full (the rest near her: the far figure) — the phone budget
     far: 150,
     walk: 1.15,        // m/s on patrol
     brisk: 2.3,        // m/s walking over to her

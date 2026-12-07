@@ -4,7 +4,7 @@
 1. `features/soldiers/` behind `data.js › SWITCH` (off; `?soldiers=1`; a test page only with `&enable=…soldiers…`); live only in an
    `il` town (`ctx.region` il + Jerusalem / Tel Aviv), never Dina, never a party.
 2. Figures: ONE instanced rig of the crowd's own `npcMan` (homes/rig.js — ~6 draws for every soldier) in olive + a merged kit per
-   piece (cap, beret in the strap, radio, daypack, the huge pack, ponytail, boots on the legs, a hand prop) — drawn in full only ≤ 36 m (the crowd's one-draw far figure out to 150 m).
+   piece (cap, beret in the strap, radio, daypack, the huge pack, ponytail, boots on the legs, a hand prop) — drawn in full only ≤ 20 m and only the nearest 2 (4 in a scene); everyone else the crowd's one-draw far figure out to 150 m.
 3. Routes + posts + off-duty people + scenes are DATA in `data.js` (street-relative, the town's local frame).
 4. Trouble abroad today (inventory below) → a soldier who SEES it (range + cone + `plan.js › sightBlocked`, like the crowd's) →
    a whistle + the pair walks over + a warning bubble; again within 4 min → a black card, she's sat on the nearest bench, 20 s
@@ -42,12 +42,16 @@ While a cool-down runs, `ctx.soldiers.refuse(kind)` turns the scooter rental (`t
   the walking street, the runaway ball, two over who was first in line.
 - Stances (react on): Be nice → a warm line + a wave; Pull rank → "everybody outranks me. The CAT on this street outranks me."
 - The kit has NO front straps and no aerial: on the round body they floated off it and, side-on, read like something slung.
-- Phone perf at Zion Square: the soldiers add 10 draws, 21k triangles (upright and sideways); the frame 89 / 445k upright,
-  139 / 594k sideways (limits 260 / 600k).
+- Phone perf at Zion Square (the test measures the same view with the soldiers hidden): the soldiers add 10 draws, ~11k
+  triangles (2 full figures 9.5k + kit 0.6k + 7–9 far figures 1.1–1.4k). Frame peak upright 91 draws / 417k (without them
+  81 / 437k), sideways 143 / 598k (without them 127 / 568k). Limits 260 / 600k. The first cut (4+ full figures, 36 m) was
+  21k and broke 600k sideways — hence `TUNE.full` and nothing drawn behind the camera.
 
 ## What's left / not built
 - No pair in Ben Gurion's hall (the terminal has its own crowd system; skipped as not cheap). No one asleep on the tram (skipped).
-- The sideways Zion Square frame sits at 594k of 600k triangles — the town's own load; the soldiers' share is 21k.
+- The sideways Zion Square frame peaks at 598k of 600k triangles with them. The town alone already swings 568k–604k (the
+  `jlmtram` test, which never loads soldiers, measured 604k on CI run 47750838580) — the headroom is the town's problem, but
+  it means this check can flake until the town sheds some triangles.
 - "Messing with a stall" has no game action to hook yet.
 - Scenes use the soldiers' own instanced figures for the civilians (olive kit hidden), not the crowd's people.
 

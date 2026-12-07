@@ -4515,8 +4515,9 @@ trouble". Behind `data.js › SWITCH` (OFF; `?soldiers=1` / `?soldiers=0`; a tes
 - **Figures** (`figures.js`): ONE `homes/rig.js › Rig` of the crowd's `npcMan` (instanced, per-instance colours) + a `Kit`
   of merged instanced pieces hung on posed parts (kit matrix = posed part × rest⁻¹ × piece-in-root-frame): base (belt,
   beret, daypack — no front straps: side-on they read like something slung), duty (cap + a belt radio), big (the huge
-  pack + bedroll), pony, boots (per leg), falafel / phone (right hand), scooter, ball. Full figures ≤ `TUNE.draw` (36 m),
-  `LodCrowd` far figures to `TUNE.far`; ≤ `TUNE.maxFig`. Zion Square: +10 draws, +21k triangles.
+  pack + bedroll), pony, boots (per leg), falafel / phone (right hand), scooter, ball. Full figures ≤ `TUNE.draw` (20 m) and only
+  the nearest `TUNE.full` (2; +2 in a scene, its people first), nothing behind the camera, `LodCrowd` far figures to
+  `TUNE.far`; ≤ `TUNE.maxFig`. Zion Square: +10 draws, ~+11k triangles (the town alone peaks ~568–604k sideways).
 - **Where** (`data.js › PLACES`, the town's LOCAL frame): patrols (`route: { st, side | d, from, to }` ping-pong on a
   street's sidewalk via `plan.js › streetPoint`, or `{ pts }` a loop), posts, `quiet`, `off` (a seat via useit's benches or
   a standing spot). Patrol position = `rules.js › along(path, clock / length)` with clock = `ctx.worldClock.now()` when

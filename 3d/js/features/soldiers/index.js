@@ -630,6 +630,7 @@ function endScene() {
 }
 
 // ── drawing (only near her: a full figure within TUNE.draw, the crowd's far figure out to TUNE.far, nothing beyond) ──
+const _fwd = new THREE.Vector3();
 const POSE = { walk: 0, sit: false, eat: false, phone: false, talk: false, point: false, wave: false, stop: false, shake: false, kick: 0, calm: false, hands: false, still: false };
 function draw(me) {
     const Fg = V.figs;
@@ -638,11 +639,31 @@ function draw(me) {
     Fg.begin();
     let n = 0;
     const shab = shabbos();
+    // the phone budget (Zion Square already sits near 600k triangles sideways): nothing behind the camera, and only the
+    // nearest TUNE.full people get a full figure — anyone else near is the one-draw far figure
+    const cam = ctx.camera;
+    if (cam) cam.getWorldDirection(_fwd);
+    const near = [];
     for (const e of V.ents) {
-        e.drawn = false;
+        e.drawn = false; e._d = -1;
         if (e.notShabbos && shab) continue;
         const d = Math.hypot(e.x - cx, e.z - cz);
         if (d > TUNE.far) continue;
+        if (cam) {
+            const vx = e.x - cam.position.x, vz = e.z - cam.position.z, vd = Math.hypot(vx, vz) || 1;
+            if (vd > 3 && (vx * _fwd.x + vz * _fwd.z) / vd < -0.35) continue;      // behind the camera: not drawn at all
+        }
+        e._d = d;
+        if (d <= TUNE.draw) near.push(e);
+    }
+    // (whoever is in a scene / a talk / walking over to her comes first: they're the ones on stage)
+    const key = e => e._d - (e.kind === "civ" || (e.state && e.state !== "route") ? 1000 : 0);
+    near.sort((a, b) => key(a) - key(b));
+    const cap = V.scene ? TUNE.full + 2 : TUNE.full;      // (a scene's two people on top, for its minute)
+    for (let i = cap; i < near.length; i++) near[i]._d = TUNE.draw + 1;
+    for (const e of V.ents) {
+        if (e._d < 0) continue;
+        const d = e._d;
         if (d > TUNE.draw) { Fg.far(e); continue; }
         const o = POSE;
         o.walk = e.walkV || (e.kind === "civ" && e.ride ? 0 : 0); o.sit = e.sit; o.eat = e.off === "falafel"; o.phone = e.off === "phone";
