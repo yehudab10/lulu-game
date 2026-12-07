@@ -14,13 +14,21 @@ export const INBOX = store("phone", { msgs: [], seq: 0 });
 if (!Array.isArray(INBOX.msgs)) INBOX.msgs = [];
 
 /** Known thread titles (a `thread` key that isn't here is shown as given). */
-const TITLES = { mishpacha: "Mishpacha 💕🙄", jfk: "JFK Dispatch", fixer: "The Fixer", realtor: "Realtor", council: "Town Council", bank: "The Bank", sol: "Sol (the bar)" };      // (a lower-case thread key read "jfk" as its title — ci/artpass)
+const TITLES = { mishpacha: "Mishpacha 💕🙄", jlmhome: "From home 💌", jfk: "JFK Dispatch", fixer: "The Fixer", realtor: "Realtor", council: "Town Council", bank: "The Bank", sol: "Sol (the bar)" };      // (a lower-case thread key read "jfk" as its title — ci/artpass)
 const PEOPLE = {   // a face + colour for the regulars, whatever case they're sent in
     ima: { emoji: "👩", color: "#E91E63", name: "Ima" }, bubbe: { emoji: "👵", color: "#8E24AA", name: "Bubbe" },
     heshy: { emoji: "🏊", color: "#1E88E5", name: "Heshy" }, avigail: { emoji: "💅", color: "#F06292", name: "Avigail" },
     dina: { emoji: "👧", color: "#FF7043", name: "Dina" },
 };
 const keyOf = s => String(s || "").trim().toLowerCase();
+// A thread's KEY is an id for code ("react:chaim", "connect:mayor", "ruchie") — never words for the screen. A thread shows
+// its known title (TITLES), the title its sender gave (opts.title), a thread given AS words ("City Hall"), else the
+// sender's name. Worked out when it's SHOWN, so messages already in a save are right too. (QA #3: a text from Lipa sat
+// under "react:chaim".)
+const idLike = s => /^[a-z0-9_-]+(:[\w-]+)*$/.test(String(s || ""));
+/** A sender without the picture in front ("🧔 Lipa" → "Lipa"). */
+export const bare = s => String(s || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+export function titleOf(m) { return TITLES[m.k] || (m.title && !idLike(m.title) ? m.title : bare(m.from) || m.title || ""); }
 
 let listeners = [];
 /** Called after every change (index.js: the corner dot). */
@@ -41,7 +49,7 @@ export const needs = (opts = {}) => opts.need != null ? !!opts.need : NEED.has(k
 /** The messages Messages shows (the kept ones). */
 export const shown = () => INBOX.msgs.filter(isNeed);
 
-/** Store a message (no bubble). opts: { from, emoji, color, msg, thread?, read?, need? } → the stored message, or null
+/** Store a message (no bubble). opts: { from, emoji, color, msg, thread? (its key), title? (its words), read?, need? } → the stored message, or null
  *  when it isn't one to keep (see above: it's only a bubble then). */
 export function post(opts = {}) {
     if (!needs(opts)) { emit("phone:text", { from: String(opts.from || "IMA"), thread: keyOf(opts.thread || opts.from), msg: String(opts.msg || ""), quiet: true }); return null; }
@@ -49,7 +57,7 @@ export function post(opts = {}) {
     const thread = opts.thread ? String(opts.thread) : from;
     const k = keyOf(thread), who = PEOPLE[keyOf(from)];
     const m = {
-        id: ++INBOX.seq, k, title: TITLES[k] || (opts.thread ? thread : (who ? who.name : from)),
+        id: ++INBOX.seq, k, title: TITLES[k] || (opts.title ? String(opts.title) : opts.thread ? thread : (who ? who.name : from)),
         from: who && !opts.thread ? who.name : from, emoji: opts.emoji || (who && who.emoji) || "💬",
         color: opts.color || (who && who.color) || "#E91E63", msg: String(opts.msg || ""), t: Date.now(), r: !!opts.read,
         g: !!opts.thread, n: true,
@@ -75,7 +83,7 @@ export function threads() {
     const by = new Map();
     for (const m of shown()) {
         let t = by.get(m.k);
-        if (!t) { t = { k: m.k, title: m.title, emoji: m.emoji, color: m.color, n: 0, unread: 0, group: m.g }; by.set(m.k, t); }
+        if (!t) { t = { k: m.k, title: titleOf(m), emoji: m.emoji, color: m.color, n: 0, unread: 0, group: m.g }; by.set(m.k, t); }
         t.last = m; t.n++; if (!m.r) t.unread++;
         if (!m.g) { t.emoji = m.emoji; t.color = m.color; }
         // (ci/artpass: a thread from a PLACE / an office — City Hall, the realtor, the bank, JFK dispatch… — wears its own
@@ -235,7 +243,7 @@ addApp({
             if (!list.length) { el.innerHTML = pin + hpin + ppins + `<p class="lp-empty">No messages yet.<br><small>The family will text. Oh, they'll text.</small></p>`; bind(); return; }
             el.innerHTML = pin + hpin + ppins + list.map(t => `<button class="btn lp-row lp-thr${t.unread ? " new" : ""}" data-k="${esc(t.k)}">
                 ${avOf(t)}
-                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
+                <span class="lp-tx"><b>${esc(t.title)}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span>
                 <span class="lp-meta">${ago(t.last.t)}${t.unread ? `<i class="lp-badge">${t.unread}</i>` : ""}</span></button>`).join("");
             el.querySelectorAll(".lp-thr").forEach(b => b.addEventListener("click", () => { V.thread = b.dataset.k; api.refresh(); }));
             bind();
@@ -256,7 +264,7 @@ addApp({
 });
 // the home screen's notification cards: the latest unread threads (hidden on short screens)
 setHomeWidget(() => threads().filter(t => t.unread).slice(0, 2).map(t => `<button class="lp-notif" data-open="messages" data-thread="${esc(t.k)}">
-    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group && keyOf(t.last.from) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
+    ${avOf(t)}<span class="lp-tx"><b>${esc(t.title)}${t.unread > 1 ? ` <i class="lp-cnt">${t.unread}</i>` : ""}</b><small class="lp-one">${t.group && keyOf(bare(t.last.from)) !== keyOf(t.title) ? esc(t.last.from) + ": " : ""}${esc(t.last.msg)}</small></span></button>`).join(""));
 /** Tests / other features: which thread the Messages app shows (null = the list). */
 export const view = V;
 
