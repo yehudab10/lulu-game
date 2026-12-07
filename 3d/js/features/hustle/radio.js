@@ -1,7 +1,7 @@
 // features/hustle — 📻 THE CAR RADIO.
 //
 //   LULU FM (default: whatever the game plays — each Story leg's music, the Cruise track)
-//   🕺 SIMCHA 101.3 · 🍸 SMOOTH 88.8 · 🎙️ KVETCH 1450 AM (talk + call-ins) ·
+//   🕺 SIMCHA 101.3 · 🍸 SMOOTH 88.8 · 🎙️ KVETCH 1450 AM (talk + call-ins + two recorded shows: data.js › SHOWS) ·
 //   🎤 DOVID DOV FM (the whole of 'I Don't Wanna Be Frum', on a loop) · 🤠 ROUTE 9 COUNTRY 99.9 · 📴 off
 //
 // The first three started on the music the game already ships and now have songs of their own too
@@ -21,7 +21,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, saveSoon, store } from "../../core/save.js";
 import * as A from "../../audio.js";
 import * as H from "../../hud.js";
-import { STATIONS, SONGS, ADS, NEWS, CHATTER, RADIO, DOVID } from "./data.js";
+import { STATIONS, SONGS, SHOWS, ADS, NEWS, CHATTER, RADIO, DOVID } from "./data.js";
 import { tickerShow, tickerHide, tickerGone, tickerLayout, ticker, esc } from "./ui.js";
 import { rand, pick } from "./util.js";
 import * as SFX from "./sfx.js";
@@ -67,7 +67,10 @@ const QUIET_LINES = {
 /** Providers of topical DJ lines: fn(station) → a line | null (radio.topical(fn) — features/life's weather + sunset). */
 const TOPICAL = [];
 const chatter = () => CHATTER[(save3d.settings && save3d.settings.chatter) || "normal"] || CHATTER.normal;
-const vol = st => (st.bed || 0.32);
+/** How loud: a recorded show (data.js › SHOWS) like a song, a talk station's hold music as a quiet bed. */
+const vol = st => (SHOWS[track(st)] ? RADIO.showVol : st.bed || 0.32);
+/** How long a track may run before the next one: a show to its end, a song to its end or RADIO.songLen. */
+const songSecs = src => (SHOWS[src] ? SHOWS[src] + 6 : rand(...RADIO.songLen));
 export function inCar() { return IN_CAR.has(ctx.state) && !(ctx.foot && ctx.foot.active) && !ctx.view; }
 /** A station's playlist right now: a seasonal song first (data.js `seasonal` — SIMCHA's Chanukah song on Chanukah), then its own. */
 const SEASON = { at: -1e9, on: {} };       // (the calendar is asked every few seconds, not every frame)
@@ -86,7 +89,8 @@ function track(st) {
     const list = tracksOf(st);
     if (!list.length || silenced(st)) return null;
     // the first time she tunes in this session the station is on whichever song is "on": any of its songs (a seasonal one first)
-    if (R.idx[st.id] == null) R.idx[st.id] = list.length > st.tracks.length ? 0 : Math.floor(Math.random() * list.length);
+    // (a talk station opens on its call-in bed: the recorded show comes on after it)
+    if (R.idx[st.id] == null) R.idx[st.id] = list.length > st.tracks.length || st.bed ? 0 : Math.floor(Math.random() * list.length);
     return list[R.idx[st.id] % list.length];
 }
 const musicSrc = () => (typeof A.musicSrc === "function" ? A.musicSrc() : R.ov.src);
@@ -111,7 +115,7 @@ export function apply() {
     ov.src = want;
     A.setMusic(want);
     if (want) A.duckMusic(ctx.paused ? 0.12 : vol(st));
-    R.songT = rand(...RADIO.songLen);
+    R.songT = songSecs(want);
 }
 
 /** Next station (dir ±1). Static, the ticker, the save. */
@@ -132,7 +136,11 @@ export function tune(id) {
     apply();
     const st = station();
     const song = st.tracks && st.tracks.length ? SONGS[track(st)] : "";
-    say(st, silenced(st) ? "🕯️ No music till after Tisha B'Av — just talk" : song ? `🎵 ${song}` : esc(st.tag), 3.2, true);
+    const list = tracksOf(st), after = list.length ? list[((R.idx[st.id] || 0) + 1) % list.length] : null;
+    say(st, silenced(st) ? "🕯️ No music till after Tisha B'Av — just talk"
+        : SHOWS[track(st)] ? `🎙️ ${esc(song)}`
+        : SHOWS[after] ? `📞 the phones are open · next: ${esc(SONGS[after])}`
+        : song ? `🎵 ${song}` : esc(st.tag), 3.2, true);
     R.msgT = Math.max(R.msgT, 7);
     R.dovT = id === "dovid" ? 3.4 : 0;
     if (document.body.classList.contains("hud-clean")) H.toast(`📻 ${st.name}`, "", { key: "hs-radio" });
@@ -162,6 +170,7 @@ function nextMessage(st) {
     if (ctx.hustle && ctx.hustle.job && ctx.hustle.job.id === "getaway" && ctx.hustle.job.heisted && !R.news.heist) { R.news.heist = true; return { lines: [["NEWS", NEWS.heist[0]]] }; }
     // something topical another feature offers (features/life: the weather turning, the sunset) — the DJ says that instead
     for (const fn of TOPICAL) { let t = null; try { t = fn(st); } catch (e) { t = null; } if (t) return { lines: [[st.dj || "DJ", t]] }; }
+    if (SHOWS[track(st)]) return null;          // a recorded show is talking: the text call-ins, ads and filler wait
     const adOdds = (st.id === "talk" ? 0.45 : 0.3) * ch.ads;
     if (Math.random() < adOdds && ctx.time - R.lastAd > 25) { R.lastAd = ctx.time; return { ad: pick(ADS) }; }
     if (st.id === "talk" && st.segments && Math.random() < 0.6) return { lines: pick(st.segments) };
@@ -172,7 +181,7 @@ function showNext(st) {
     if (!q) return false;
     const html = q.ad ? `<b>AD</b> ${esc(q.ad)}` : `<b>${esc(q.who)}:</b> ${esc(q.text)}`;
     const ok = say(st, html, secsFor(q.ad || q.text));
-    if (ok && (st.id === "talk" || silenced(st)) && !q.ad) SFX.babble(Math.min(14, 5 + Math.floor((q.text || "").length / 9)), /BUBBE|UNCLE|DR/.test(q.who || ""));
+    if (ok && (st.id === "talk" || silenced(st)) && !q.ad && !SHOWS[track(st)]) SFX.babble(Math.min(14, 5 + Math.floor((q.text || "").length / 9)), /BUBBE|UNCLE|DR/.test(q.who || ""));
     return ok;
 }
 
@@ -225,7 +234,7 @@ export function radioTick(dt, P) {
                 apply();
                 if (typeof A.restartMusic === "function") A.restartMusic();
                 A.duckMusic(0.02);
-                R.fade = { t: 0, dur: 1.4, from: 0.02, to: v };
+                R.fade = { t: 0, dur: 1.4, from: 0.02, to: vol(st) };
                 if (talkOn() && (!inTown() || turn(st, SONGS[track(st)] || "up next"))) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
             } };
         }
@@ -291,6 +300,8 @@ export const radio = {
     playlist(id) { const st = BY_ID[id]; return st ? tracksOf(st).slice() : []; },
     /** Tests: the song is over — on to the next one now. */
     debugNextSong() { R.songT = 0; return true; },
+    /** How loud the station is right now (tests: a show is heard, the hold music is a bed). */
+    volume() { return vol(station()); },
     /** Tests: forget what the calendar said (after a season preview changes). */
     debugSeason() { SEASON.at = -1e9; R.idx = {}; return true; },
     /** Tests: fast-forward the message clock. */

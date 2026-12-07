@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "kvetch-shows", date: "2026-12-07", kind: "small", emoji: "🎙️", title: "Two real shows on KVETCH 1450",
+        text: "Tune the car radio to KVETCH 1450 AM: after the call-ins, Barry Buckman's Lulu Breaking News and the Daily Kvetch come on. With voices." },
     { id: "car-alarm", date: "2026-12-07", kind: "small", emoji: "🚨", title: "Car alarms",
         text: "A thief in a parking lot can't find the way out: your car stays where you left it. Fancy cars have locks — the best ones an alarm." },
     { id: "camera-not-yours", date: "2026-12-07", kind: "small", emoji: "📸", title: "Not your car, not your ticket",

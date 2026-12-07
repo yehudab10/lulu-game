@@ -22,7 +22,7 @@ module.exports = {
       tracks: Object.values(s.TRACK), rooms: s.ROOM_MUSIC, moments: s.MOMENTS,
       songs: Object.keys(d.SONGS), stations: d.STATIONS.map(x => ({ id: x.id, tracks: (x.tracks || []).concat(...Object.values(x.seasonal || {})) })) }))`);
     const own = [...new Set(files.tracks.concat(files.songs.filter(u => u.startsWith("assets/music/"))))];
-    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs)`, own.length === 15, own.join(", "));
+    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs, 2 talk shows)`, own.length === 17, own.join(", "));
     const sizes = await t.L(`Promise.all(${JSON.stringify(own)}.map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b ? b.size : 0])))`);
     t.check("…every one of them is really there (an mp3 of 0.5–2 MB)", sizes.every(([, n]) => n > 5e5 && n < 2e6), sizes.filter(([, n]) => !(n > 5e5 && n < 2e6)).map(x => x.join(" ")).join(" | "));
     const unnamed = files.stations.flatMap(s => s.tracks.filter(u => !files.songs.includes(u)).map(u => s.id + ": " + u));
@@ -51,6 +51,26 @@ module.exports = {
     t.check("…the DJ says what's on", await t.L(`/up next/.test(document.querySelector(".hs-radio .tx").textContent)`), await t.L(`document.querySelector(".hs-radio .tx").textContent`));
     const left = await t.L(`import("./js/audio.js").then(m => m.musicLeft())`);
     t.check("…and how much of it is left can be read (a song plays to its end)", left == null || left > 60, String(left));
+
+    // ── 🎙️ KVETCH 1450: the call-in bed, then a recorded show (heard like a song, to its end), then calls again ──
+    const vol = () => g(`ctx.hustle.radio.volume()`);
+    const tick = () => t.L(`document.querySelector(".hs-radio .tx").textContent`);
+    const shows = await t.L(`${DATA}.then(d => d.SHOWS)`);
+    await g(`ctx.hustle.radio.tune("talk")`);
+    await t.frames(4);
+    t.check("KVETCH opens on its hold music, as a quiet bed", await src() === "../lulu.mp3" && await vol() < 0.15, `${await src()} @ ${await vol()}`);
+    t.check("…and the ticker says which show is next", /next: .*Barry Buckman/.test(await tick()), await tick());
+    await g(`ctx.hustle.radio.debugNextSong()`);
+    await t.until(`import("./js/audio.js").then(m => m.musicSrc() !== "../lulu.mp3")`, "the show comes on", 8000);
+    await t.frames(100);
+    t.check("then 'Lulu Breaking News' comes on", /breaking-news/.test(await src() || "") && !!shows[await src()], await src());
+    t.check("…at a song's volume, not the bed's", await vol() >= 0.3, String(await vol()));
+    t.check("…Dr. Feh's text call-ins wait while it talks", await g(`(ctx.hustle.radio.debugMsgT(0), true)`) && (await t.frames(30), !/CALLER|^\s*AD\b/.test(await tick())), await tick());
+    await g(`ctx.hustle.radio.debugNextSong()`);
+    await t.until(`import("./js/audio.js").then(m => m.musicSrc() === "../lulu.mp3")`, "back to the phones", 8000);
+    await g(`ctx.hustle.radio.debugNextSong()`);
+    await t.until(`import("./js/audio.js").then(m => /daily-kvetch/.test(m.musicSrc() || ""))`, "the other show", 8000);
+    t.check("…calls again, then the other show ('The Daily Kvetch')", /daily-kvetch/.test(await src() || ""), await src());
 
     // ── 🕎 on Chanukah SIMCHA starts on its Chanukah song ────────────────────
     const plain = await g(`ctx.hustle.radio.playlist("simcha")`);

@@ -236,6 +236,16 @@ export const SONGS = {
     "assets/music/minivan-left-me.mp3": "'My Minivan Left Me' — Dusty Rosenblatt",
     "assets/music/stuck-on-route-9.mp3": "'Stuck on Route 9' — The Shoulder Riders",
     "assets/music/cholent-tailgate.mp3": "'Cholent on the Tailgate' — Big Shmuli & the Crock-Pots",
+    "assets/music/breaking-news.mp3": "'Lulu Breaking News' — The Barry Buckman Show",
+    "assets/music/daily-kvetch.mp3": "'The Stupidity Discount' — The Daily Kvetch with Ben Shapirough",
+};
+/** KVETCH's recorded SHOWS (the owner's own, 2026-12-07 — real voices, 64k mono like the AM dial): src → seconds. A show
+ *  plays at a song's volume (RADIO.showVol — not the quiet hold-music bed) and to its END; while one is on, the ticker's
+ *  text call-ins, ads and filler wait (live news and the weather still cut in). KVETCH opens on its call-in bed (one pass
+ *  of the hold music), then a show, then calls again, then the other show. */
+export const SHOWS = {
+    "assets/music/breaking-news.mp3": 203,
+    "assets/music/daily-kvetch.mp3": 245,
 };
 export const STATIONS = [
     { id: "auto", name: "LULU FM", emoji: "🎵", tag: "the trip's own soundtrack" },
@@ -265,7 +275,7 @@ export const STATIONS = [
             "A listener asks what linen smells like. Nobody knows. That's why it's relaxing.",
         ] },
     { id: "talk", name: "KVETCH 1450 AM", emoji: "🎙️", tag: "talk radio for people with opinions", dj: "Dr. Feh", bed: 0.09,
-        tracks: ["../lulu.mp3"],
+        tracks: ["../lulu.mp3", "assets/music/breaking-news.mp3", "../lulu.mp3", "assets/music/daily-kvetch.mp3"],
         lines: [
             "You're listening to Kvetch 1450 — if you're not upset, you're not listening.",
             "Weather: hot. Bubbe says take a sweater anyway.",
@@ -334,7 +344,7 @@ export const NEWS = {
 export const CHATTER = { chatty: { gap: 0.6, ads: 1.2 }, normal: { gap: 1, ads: 1 }, quiet: { gap: 2.4, ads: 0.35 } };
 // songLen: the longest a song stays on before the next one (the radio's own songs are ~2½ min and play to their end;
 // the older, longer tracks are cut here).
-export const RADIO = { gap: [16, 26], songLen: [150, 165], firstMsg: [6, 10] };
+export const RADIO = { gap: [16, 26], songLen: [150, 165], firstMsg: [6, 10], showVol: 0.4 };
 /** What Lulu says when her brother's song comes on (she knows; the DJ doesn't). At most one per `every` seconds. */
 export const DOVID = { every: 150, lulu: [
     "That's my BROTHER. …You didn't hear that from me.",
