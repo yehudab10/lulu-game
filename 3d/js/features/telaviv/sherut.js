@@ -3,6 +3,7 @@
 // ctx.abroad.intercity(to): the fare, the black card, off at the other city's stop. Code-built + merged: the bus + its sign
 // are a few draw calls, only while she's in that city (each city's own piece: telaviv/index.js · jerusalem/index.js).
 import { ctx } from "../../core/ctx.js";
+import { choose } from "../../core/dialog.js";
 import { PL, toWorld } from "../town/plan.js";
 import { Parts, mats, person } from "../jerusalem/geo.js";
 import { Boards } from "./signs.js";
@@ -73,6 +74,27 @@ export function buildStop(id) {
     };
 }
 
+/** Where to? The other city, or BEN GURION for the flight home (the owner, 2026-12-07: "Is it possible to get to Ben
+ *  gurion from Jerusalem or tlv? I can't seem to find a way out" — it was only a row in 📱 › ✈️ TKA). → what she picked */
+export const ASK = { busy: false, last: "" };
+const CITY = { telaviv: "Tel Aviv", jerusalem: "Jerusalem" };
+export async function ride() {
+    const S = STOPS[here()];
+    if (!S || ASK.busy || !ctx.abroad) return "";
+    ASK.busy = true;
+    try {
+        const i = await choose("Sherut driver", "Where to? I go when I'm full. I'm full when you get in.", [
+            `${CITY[S.to] || S.to}<small>${fare()} 💰 · the other city</small>`,
+            `✈️ Ben Gurion airport<small>your flight home · it's on your ticket</small>`,
+            "‹ Not now",
+        ], { emoji: "🚐", color: "#F9A825" });
+        ASK.last = i === 0 ? "city" : i === 1 ? "airport" : "no";
+        if (i === 0) ctx.abroad.intercity(S.to);
+        else if (i === 1) ctx.abroad.sherut();
+        return ASK.last;
+    } finally { ASK.busy = false; }
+}
+
 /** The ✋ at the bus's kerb-side door in whichever city she's in. */
 export function sherutSpot() {
     return {
@@ -86,7 +108,7 @@ export function sherutSpot() {
             const w = toWorld(S.bus.x - 1.7, S.bus.z + 1.9, {});
             return { x: w.x, z: w.z };
         },
-        label: () => `${SHERUT_LINES[here()] || "🚐 SHERUT"} · ${fare()} 💰`,
-        act() { const S = STOPS[here()]; if (S) ctx.abroad.intercity(S.to); },
+        label: () => `${SHERUT_LINES[here()] || "🚐 SHERUT"} · ✈ AIRPORT`,
+        act() { ride(); },
     };
 }

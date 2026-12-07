@@ -46,8 +46,8 @@ hook("hud", () => {
     const G = ctx.G, car = ctx.car;
     if (!G || !car) return;
     const sk = SKINS[car.skinKey] || {};
-    G.nitroTank = (sk.nitro || 1) * (hasPerk("tank") ? 1.3 : 1);
-    const ev = !!sk.ev && !(ctx.foot && ctx.foot.active);
+    G.nitroTank = (G.borrowed ? 1 : (sk.nitro || 1)) * (hasPerk("tank") ? 1.3 : 1);
+    const ev = !!sk.ev && !(ctx.foot && ctx.foot.active) && !G.borrowed;      // (a borrowed ride isn't her electric car: it has its nitro)
     if (G.evCar !== ev) { G.evCar = ev; document.body.classList.toggle("ev-car", ev); }
 });
 

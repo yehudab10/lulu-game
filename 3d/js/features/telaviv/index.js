@@ -22,7 +22,7 @@ import "./apts.js";             // (the White City's blocks: town templates the 
 import { buildStreets } from "./streets.js";
 import { buildBeach, beachSpots, beachDebug } from "./beach.js";
 import { buildRacks, scooterSpots, scooterDebug } from "./scooter.js";
-import { buildStop, sherutSpot, STOPS } from "./sherut.js";
+import { buildStop, sherutSpot, STOPS, ride as sherutRide, ASK as sherutAsk } from "./sherut.js";
 import { buildNight, nightSpots, nightDebug } from "./night.js";
 import { addPiece as addJlmPiece } from "../jerusalem/index.js";
 
@@ -143,7 +143,7 @@ on("boot", () => {
 });
 
 ctx.telaviv = { get active() { return TA.active; }, get built() { return TA.built.slice(); }, go: goTo,
-    debug: { TA, inTlv, herLocal, PINS, PLACES, beach: beachDebug, scooter: scooterDebug, sherut: STOPS, night: nightDebug } };
+    debug: { TA, inTlv, herLocal, PINS, PLACES, beach: beachDebug, scooter: scooterDebug, sherut: STOPS, sherutRide, sherutAsk, night: nightDebug } };
 
 // (the pieces: added here, not from their own files — those import this one)
 addPiece("streets", buildStreets);

@@ -58,5 +58,16 @@ module.exports = {
     await t.frames(10);
     L = await look();
     t.check("a petrol car: the button is 🔥 NITRO again", !!L && /NITRO/.test(L.txt) && !L.on, JSON.stringify(L));
+    // a BORROWED petrol car while her own is a Tushla: its body rides on her car — still NITRO, and it has its nitro
+    await g(`(ctx.car.setSkin("tushla_nu"), true)`); await t.frames(10);
+    L = await look();
+    const evBack = !!L && /AUTO/.test(L.txt) && await g(`ctx.G.evCar === true`);
+    await g(`(ctx.G.borrowed = "sedan", true)`); await t.frames(10);
+    L = await look();
+    const B = await g(`({ ev: ctx.G.evCar, cls: document.body.classList.contains("ev-auto") || document.body.classList.contains("ev-car"), lab: (document.querySelector("#hud .boost-label") || {}).textContent || "" })`);
+    t.check("a borrowed petrol car over her Tushla: 🔥 NITRO, not AUTO — and nitro works (not an electric car)", evBack && !!L && /NITRO/.test(L.txt) && !/AUTO/.test(L.txt) && B.ev === false && !B.cls && !/AUTO/.test(B.lab), JSON.stringify({ evBack, L, B }));
+    await g(`(ctx.G.borrowed = null, true)`); await t.frames(10);
+    L = await look();
+    t.check("…back in her own Tushla: AUTO again", !!L && /AUTO/.test(L.txt), JSON.stringify(L));
   },
 };

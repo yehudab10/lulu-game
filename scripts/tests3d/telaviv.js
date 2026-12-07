@@ -225,5 +225,23 @@ module.exports = {
       const back = await t.until(`!!window.__med && __lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "telaviv" && __lulu3d.state === "footRun"`, "patched up, back in Tel Aviv", 60000);
       t.check("the ER never takes her to America from Tel Aviv: the medics patch her up, she wakes in Tel Aviv", back && !(await t.L(`window.__us`)) && (await g(`ctx.region.id`)) === "il", JSON.stringify(await t.L(`({ med: window.__med, us: window.__us, town: __lulu3d.ctx.town.id, region: __lulu3d.ctx.region.id, state: __lulu3d.state })`)));
     });
+
+    // ✈️ the way home: the street sherut asks "where to?" — the other city, or BEN GURION (it was only a row in 📱 › ✈️ TKA)
+    await step("airport", async () => {
+      await at(-11, -324, 0); await t.frames(10);
+      t.check("the ✋ at the stop names the airport too", await offers(/SHERUT → JERUSALEM · ✈ AIRPORT/), await label());
+      await g(`(ctx.telaviv.debug.sherutRide(), true)`);
+      await t.until(`__lulu3d.ctx.dialogOpen`, "the driver asks where to", 8000);
+      const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
+      t.check("the driver asks: Jerusalem · Ben Gurion airport · Not now", opts.length === 3 && /Jerusalem/.test(opts[0]) && /Ben Gurion airport/.test(opts[1]) && /Not now/.test(opts[2]), JSON.stringify(opts));
+      const c0 = await coins();
+      await t.L(`(document.querySelectorAll("#dialog .opt")[2].click(), 0)`); await t.frames(10);
+      t.check("Not now: she stays, nothing paid", (await g(`ctx.telaviv.debug.sherutAsk.last`)) === "no" && (await g(`ctx.abroad.at`)) === "telaviv" && (await coins()) === c0);
+      await g(`(ctx.telaviv.debug.sherutRide(), true)`);
+      await t.until(`__lulu3d.ctx.dialogOpen`, "the driver asks again", 8000);
+      await t.L(`(document.querySelectorAll("#dialog .opt")[1].click(), 0)`);
+      const bg = await t.until(`__lulu3d.ctx.abroad.at === "benGurion" && __lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "benGurion" && window.__interiors.room.ready`, "at Ben Gurion", 90000);
+      t.check("Ben Gurion airport → she's in Ben Gurion's hall, still in Israel, nothing paid", bg && (await g(`ctx.region.id`)) === "il" && (await coins()) === c0, `${await g(`ctx.abroad.at`)} · ${c0 - await coins()}`);
+    });
   },
 };

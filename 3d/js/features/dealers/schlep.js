@@ -71,7 +71,9 @@ let subT = 0;
 hook("hud", dt => { if ((subT -= dt) <= 0) { subT = 30; renewCheck(); } });
 
 // ── the self-driving ──
-const evCar = () => !!(ctx.car && EV_IDS.includes(ctx.car.skinKey));
+// (a BORROWED ride is its own car — its body rides on hers, foot's `G.borrowed` — so her Tushla underneath doesn't count:
+//  the owner, 2026-12-07: "FSD seems to be replacing the boost for even gas cars")
+const evCar = () => !!(ctx.car && EV_IDS.includes(ctx.car.skinKey) && !(ctx.G && ctx.G.borrowed));
 const mode = () => SUB.modes[DS.sdMode] ? DS.sdMode : "normal";
 /** Why it can't drive right now ("" = it can). */
 function blocker() {
