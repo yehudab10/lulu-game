@@ -160,6 +160,8 @@ export function setBeacon(target, color = "#FF4081") {
     beacon.rotation.y += 0.04;
     beacon.userData.f = ctx.frames;
 }
+/** Where the beacon is now ({ x, z }) or null (tests). */
+export const beaconAt = () => (beacon && beacon.parent ? { x: beacon.position.x, z: beacon.position.z } : null);
 // The chip and the beacon live only while someone keeps setting them: whatever isn't refreshed this frame goes away
 // (no stale objective after an event ends some unexpected way), and a state change clears both.
 hook("hud", () => {
@@ -200,6 +202,7 @@ export const sfx = {
     yay() { tone(523, 0.12, "triangle", 0.08); tone(659, 0.12, "triangle", 0.08, 0, 0.1); tone(784, 0.2, "triangle", 0.08, 0, 0.2); },
     womp() { tone(330, 0.25, "triangle", 0.08, -120); tone(220, 0.4, "triangle", 0.08, -80, 0.22); },
     coin() { try { A.sfxCoin(); } catch (e) { /* */ } },
+    alarm() { for (let i = 0; i < 6; i++) tone(i % 2 ? 1250 : 760, 0.26, "square", 0.05, i % 2 ? -480 : 480, i * 0.28); },
     siren(sec = 1.5) { try { A.sfxSiren(sec); } catch (e) { /* */ } },
 };
 /** Particles from Lulu's car's emitter (skipped while skipping). */

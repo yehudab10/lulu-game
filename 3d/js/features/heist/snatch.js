@@ -9,6 +9,9 @@
 //                     back in time and he bolts; too late and he drives off in it (foot's parked-car stub, its
 //                     `ai` swapped for a lurching, stalling learner driver). Catch up → ✋ YANK HIM OUT (a bonus);
 //                     lose him → he ditches it on the shoulder up the road. She NEVER loses her car for good.
+//                     Parked off the road (a lot — the TKA's is ~200 m off the highway's line) he can't find the way out:
+//                     he lurches back and forth in the space and leaves it there. After a ditch the chip + beacon point at
+//                     her car until she reaches it. 🔒 Better cars are harder to take (guardOf: locks / an alarm).
 import { ctx, on, hook, emit } from "../../core/ctx.js";
 import { addCoins } from "../../core/driving.js";
 import { wallet, store, saveSoon } from "../../core/save.js";
@@ -17,13 +20,14 @@ import * as H from "../../hud.js";
 import { TUNE, PAY, SNATCH, THEFT } from "./data.js";
 import { models, cloneWithColors, findNodes, need, live, rand, pick, clamp, pt, onFoot, luluPos, distTo, stat, remember,
     luluSays, npcSays, setChip, setBeacon, fmtM, sfx, burst, inTown, g, freeMode } from "./common.js";
+import { SKIN_SHOP } from "../garage/data.js";
 
 const TS = TUNE.snatch, TT = TUNE.theft;
 const MODELS = ["heistMoped", "heistRobber", "heistProps"];
 export const SN = { nextT: rand(TS.first[0], TS.first[1]), still: 0, ev: null };
 const SDS = store("heistSnatch", { d: "", n: 0 });
 function snatchDay() { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (SDS.d !== k || !(SDS.n >= 0)) { SDS.d = k; SDS.n = 0; } return SDS; }
-export const CT = { awayT: 0, want: rand(TT.away[0], TT.away[1]), ev: null, tried: false };
+export const CT = { awayT: 0, want: rand(TT.away[0], TT.away[1]), ev: null, tried: false, lost: null, guardFor: null };
 const _n = {};
 
 // ════════════════════════════════ the moped snatch ═════════════════════
@@ -185,6 +189,14 @@ export function endSnatch() {
 on("honk", () => { const ev = SN.ev; if (ev && ev.phase === "warn") dodge(ev, "honk"); });
 
 // ════════════════════════════════ the car thief ════════════════════════
+/** 🔒 How well a car (a skin id) is protected, by its price: "none" | "lock" | "alarm" (TUNE.theft.guard). */
+export function guardOf(id) {
+    const G = TT.guard, p = (SKIN_SHOP[id] && SKIN_SHOP[id].price) || 0;
+    return p >= G.alarm ? "alarm" : p >= G.lock ? "lock" : "none";
+}
+/** The car card's perk line for it ("" for an unprotected car). */
+export const guardLabel = id => TT.guard.label[guardOf(id)] || "";
+export const guardTable = () => Object.keys(SKIN_SHOP).map(key => ({ key, price: SKIN_SHOP[key].price || 0, tier: guardOf(key) }));
 function stub() {
     const f = ctx.foot;
     if (!f || !f.active || f.ownCar !== "parked") return null;
@@ -203,7 +215,12 @@ export function carTheft() {
     p.obj.position.set(c.x - fx * 9 + lx * 2.2, 0, c.z - fz * 9 + lz * 2.2);
     ctx.scene.add(p.obj);
     const ai0 = c.ai;
-    CT.ev = { phase: "sneak", t: 0, car: c, ai0, p, s: c.s, d: c.d, v: 0, stallT: rand(TT.stallEvery[0], TT.stallEvery[1]), stall: 0, spotRm: null };
+    // (the road coordinates from where the car IS now: a valet / a lot moves it without touching c.s / c.d)
+    const n = ctx.world.road.nearest(c.x, c.z, c.s, {});
+    const tier = guardOf(CT.guardFor || (ctx.car && ctx.car.skinKey) || "pink");
+    CT.lost = null;
+    CT.ev = { phase: "sneak", t: 0, car: c, ai0, p, s: n.s, d: n.d, v: 0, stallT: rand(TT.stallEvery[0], TT.stallEvery[1]), stall: 0, spotRm: null,
+        off: Math.abs(n.d) > TT.offRoad, x0: c.x, z0: c.z, h0: c.h, u: 0, dir: 1, tier, warn: TT.warn * (tier === "lock" ? TT.guard.lockWarn : 1) };
     H.banner(THEFT.warn, 2800, { key: "heist:theft", prio: 3 });
     npcSays(p.obj, pick(THEFT.thief), 2.4);
     sfx.siren(0.4);
@@ -228,8 +245,9 @@ function theftTick(dt) {
             H.toast("😤 He legged it — your car's fine!", "gold", { key: "heist:theft" });
             stat("heistTheftStopped", 1);
             emit("heist:theft", { phase: "stopped" });
-        } else if (ev.t >= TT.warn) drive(ev);
-        setChip("🚨 GET BACK TO YOUR CAR", `${fmtM(gap)} · quick!`, 1 - ev.t / TT.warn, "#FF7043");
+        } else if (ev.tier === "alarm" && ev.t >= TT.guard.alarmAt) return alarm(ev);
+        else if (ev.t >= ev.warn) drive(ev);
+        setChip("🚨 GET BACK TO YOUR CAR", `${ev.tier === "lock" ? "🔒 he's fiddling with the lock · " : ""}${fmtM(gap)} · quick!`, 1 - ev.t / ev.warn, "#FF7043");
         setBeacon({ x: c.x, y: 0, z: c.z, lift: 2.6 }, "#FF7043");
     } else if (ev.phase === "bolt") {
         const o = ev.p.obj.position, fx = Math.sin(c.h), fz = Math.cos(c.h);
@@ -252,6 +270,16 @@ function theftTick(dt) {
         }
         if (ev.t > 3) endTheft();
     }
+}
+/** 🚨 an alarmed car: it whoops at the handle, he bolts — the theft never happens. */
+function alarm(ev) {
+    ev.phase = "bolt"; ev.t = 0;
+    sfx.alarm();
+    npcSays(ev.p.obj, pick(THEFT.alarmThief), 1.8);
+    H.banner(THEFT.alarm, 2600, { key: "heist:theft", prio: 3 });      // (replaces the "someone's at your car" one)
+    setTimeout(() => luluSays(pick(THEFT.alarmLulu), true), 900);
+    stat("heistTheftStopped", 1);
+    emit("heist:theft", { phase: "alarm" });
 }
 function drive(ev) {
     const c = ev.car;
@@ -277,14 +305,21 @@ function thiefAi(dt, c, ev) {
     if (ev.stallT <= 0 && ev.stall <= 0) { ev.stall = rand(TT.stallFor[0], TT.stallFor[1]); ev.stallT = rand(TT.stallEvery[0], TT.stallEvery[1]); if (Math.random() < 0.5) npcSays(ev.p.obj, pick(["Which one's the CLUTCH?!", "Stalled AGAIN?!", "Why is it PINK inside?!"]), 1.4); }
     if (ev.stall > 0) ev.stall -= dt;
     const me = luluPos(), close = Math.hypot(c.x - me.x, c.z - me.z) < 5;
-    const want = ev.stall > 0 || close ? 0 : TT.drive;
+    const want = ev.stall > 0 || close ? 0 : ev.off ? TT.drive * 0.4 : TT.drive;
     ev.v += clamp(want - ev.v, -14 * dt, 4 * dt);
     if (close) ev.v = Math.min(ev.v, 2.5);
+    c.free = true; c.speed = ev.v;
+    if (ev.off) {
+        // off the road (a lot): he can't find the way out — back and forth in the space she left it, never through a wall
+        ev.u += ev.v * ev.dir * dt;
+        if (Math.abs(ev.u) >= TT.lotRoam) { ev.u = Math.sign(ev.u) * TT.lotRoam; ev.dir = -ev.dir; ev.v = 0; ev.stall = Math.max(ev.stall, 0.6); if (Math.random() < 0.5) npcSays(ev.p.obj, pick(THEFT.lotStall), 1.4); }
+        c.x = ev.x0 + Math.sin(ev.h0) * ev.u; c.z = ev.z0 + Math.cos(ev.h0) * ev.u; c.h = ev.h0;
+        return;
+    }
     ev.s += ev.v * dt;
     ev.d += (Math.min(ev.d, 7.4) - ev.d) * Math.min(1, dt);
     rd.point(ev.s, ev.d, _n);
-    c.x = _n.x; c.z = _n.z; c.h = _n.h; c.s = ev.s; c.d = ev.d; c.speed = ev.v;
-    c.free = true;
+    c.x = _n.x; c.z = _n.z; c.h = _n.h; c.s = ev.s; c.d = ev.d;
 }
 function yank(ev, how) {
     if (ev.phase !== "drive") return;
@@ -310,15 +345,18 @@ function yank(ev, how) {
 function ditch(ev) {
     const c = ev.car;
     ev.phase = "out"; ev.t = 0;
-    // he pulls onto the shoulder, gets out and walks off whistling
-    ev.d = 8.0;
-    ctx.world.road.point(ev.s, ev.d, _n);
-    c.x = _n.x; c.z = _n.z; c.h = _n.h;
+    // he pulls onto the shoulder (off the road: leaves it where it stands), gets out and walks off whistling
+    if (!ev.off) {
+        ev.d = 8.0;
+        ctx.world.road.point(ev.s, ev.d, _n);
+        c.x = _n.x; c.z = _n.z; c.h = _n.h; c.s = ev.s; c.d = ev.d;
+    }
     restoreCar(ev);
+    CT.lost = c;              // (the chip + beacon point at it until she's there)
     c.obj.remove(ev.p.obj);
     ev.p.obj.position.set(c.x + Math.cos(c.h) * 1.5, 0, c.z - Math.sin(c.h) * 1.5);
     ctx.scene.add(ev.p.obj);
-    H.banner(THEFT.ditched, 3000, { key: "heist:theft", prio: 2 });
+    H.banner(ev.off ? THEFT.ditchedLot : THEFT.ditched, 3000, { key: "heist:theft", prio: 2 });
     setChip(null); setBeacon(null);
     remember("theft", { got: false });
     emit("heist:theft", { phase: "ditched" });
@@ -355,6 +393,7 @@ hook("hud", dt => {
     try {
         snatchTick(dt);
         theftTick(dt);
+        lostTick();
         if (!canStart()) return;
         // the moped: she's stopped (driving) or walking
         if (!SN.ev && !CT.ev) {
@@ -371,9 +410,19 @@ hook("hud", dt => {
         }
     } catch (e) { console.error("[heist snatch]", e); }
 });
-on("foot:end", () => { if (CT.ev) { const ev = CT.ev; if (ev.phase === "drive") ditchQuiet(ev); endTheft(); } });
+/** After a ditch: the chip + beacon show where her car is until she's beside it (or it's gone / she's driving). */
+function lostTick() {
+    const c = CT.lost;
+    if (!c || CT.ev) return;
+    if (!onFoot() || !ctx.traffic.cars.includes(c) || !stub()) { CT.lost = null; return; }
+    const gap = distTo(c.x, c.z);
+    if (gap < TT.foundR) { CT.lost = null; return; }
+    setChip(THEFT.lost, fmtM(gap), null, "#FF7043");
+    setBeacon({ x: c.x, y: 0, z: c.z, lift: 2.6 }, "#FF7043");
+}
+on("foot:end", () => { CT.lost = null; if (CT.ev) { const ev = CT.ev; if (ev.phase === "drive") ditchQuiet(ev); endTheft(); } });
 function ditchQuiet(ev) { try { restoreCar(ev); if (ev.p.obj.parent) ev.p.obj.parent.remove(ev.p.obj); } catch (e) { /* */ } }
-hook("runStart", () => { endSnatch(); endTheft(); SN.nextT = rand(TS.first[0], TS.first[1]); SN.still = 0; CT.tried = false; });
+hook("runStart", () => { endSnatch(); endTheft(); CT.lost = null; SN.nextT = rand(TS.first[0], TS.first[1]); SN.still = 0; CT.tried = false; });
 on("title", () => { endSnatch(); endTheft(); });
 on("town:enter", () => endSnatch());
 on("town:leave", () => endSnatch());

@@ -349,6 +349,32 @@ module.exports = {
       t.check("she drives her own car again", await g(`!ctx.foot.vehicle && ctx.foot.ownCar === "ok"`));
     });
 
+    // ════ 9b. nobody catches him → he ditches it up the road: the car is still HERS — ✋ GET BACK IN works there ════
+    // (the owner, 2026-12-07: "after they abandoned the car it seems it was just stuck there with no way to interact with it")
+    await step("car ditched", async () => {
+      await playing();
+      await g(`(ctx.law.clearHeat(), ctx.traffic.clear(), ctx.car.vx = ctx.car.vz = 0, true)`);
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "parked + out walking", 8000);
+      await g(`(() => { const F = ctx.foot.debug.F, r = ctx.world.road, p = r.point(F.s + 32, 9.5, {}); F.pos.set(p.x, 0.05, p.z); F.phase = "walk"; return true; })()`);
+      await t.frames(4);
+      t.check("a thief tries her car", await g(`${HD}.carTheft()`));
+      await t.until(`__lulu3d.ctx.heist.thief && __lulu3d.ctx.heist.thief.phase === "drive"`, "he drives off in it", 8000);
+      await t.frames(40);
+      await g(`(ctx.heist.thief.t = 1e3, true)`);                      // (nobody caught him: the 45 s are up)
+      await t.until(`window.__ev.some(e => /heist:theft.*"ditched"/.test(e))`, "he ditches it on the shoulder", 4000);
+      await t.until(`!__lulu3d.ctx.heist.thief`, "the thief is gone", 8000);
+      const pc = await g(`(() => { const c = ctx.foot.parkedCar; return c ? { own: ctx.foot.ownCar, drivable: c.drivable, wrecked: c.wrecked } : null; })()`);
+      t.check("the ditched car is still her parked car, in one piece", !!pc && pc.own === "parked" && pc.drivable && !pc.wrecked, JSON.stringify(pc));
+      await g(`(() => { const c = ctx.foot.parkedCar, F = ctx.foot.debug.F; F.pos.set(c.x + Math.cos(c.h) * 1.8, 0.05, c.z - Math.sin(c.h) * 1.8); F.phase = "walk"; return true; })()`);
+      await t.frames(30);
+      const lb = await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : null; })()`);
+      t.check("beside it: ✋ GET BACK IN", /GET BACK IN|GET IN/.test(lb || ""), String(lb));
+      await t.tap(0);
+      await t.until(`__lulu3d.state === "playing" && !__lulu3d.ctx.foot.active`, "✋ GET BACK IN — she drives it away", 6000);
+      t.check("she drives her own car again, from where he left it", await g(`!ctx.foot.vehicle && ctx.foot.ownCar === "ok"`));
+    });
+
     // ════ 10. the cops' gear: a stun net + a spike strip, both wear off ════
     await step("gear", async () => {
       await playing();

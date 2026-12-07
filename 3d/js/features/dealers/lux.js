@@ -72,6 +72,8 @@ function html(id) {
         return `<div class="lux-row"><b>${NAMES[key] || key}</b><span class="lux-bar"><i style="width:${v * 10}%"></i><u style="left:calc(${m * 10}% - 1px)"></u></span><em>${v.toFixed(1)}<small>${v >= m ? "+" : "−"}${Math.abs(v - m).toFixed(1)}</small></em></div>`;
     }).join("");
     const perks = [...perksOf(id)].map(k => OPTIONS[k] ? `${OPTIONS[k].name} — ${OPTIONS[k].desc}` : BUILT_IN[k] || k);
+    const guard = (ctx.heist && ctx.heist.guardLabel ? ctx.heist.guardLabel(id) : "");      // (🔒 heist: a thief can't take it)
+    if (guard) perks.push(`${guard} — car thieves stay away`);
     if (sk.nitro > 1) perks.unshift(`🔋 A bigger nitro tank — ${Math.round((sk.nitro - 1) * 100)} % more`);
     const own = owns("car", id), drv = own && inv.selectedSkin === id;
     const n = V.ids.length;

@@ -121,7 +121,8 @@ function headHtml(id) {
     }
     const sk = SKINS[id], c = EV_CARS[id];
     const rows = STAT_ROWS.map(([lab, key]) => `<div><span class="sp-stat">${lab}</span><span class="sp-bar"><i style="width:${Math.round(evBar(sk[key]) * 100)}%;background:#111"></i></span></div>`).join("");
-    return `<div class="dl-ev"><b>${c.name}</b> — <i>${c.flavor}</i><div class="sp-stats">${rows}</div>`
+    const guard = (ctx.heist && ctx.heist.guardLabel ? ctx.heist.guardLabel(id) : "");      // (🔒 heist: better cars are harder to steal)
+    return `<div class="dl-ev"><b>${c.name}</b> — <i>${c.flavor}</i>${guard ? ` · <b>${guard}</b>` : ""}<div class="sp-stats">${rows}</div>`
         + `<div class="dl-post">⚡ Full Schlep Driving ready (subscription). No haggling — the price is the price.<br>📱 ${ZEV.name}: “${pick(ZEV.posts)}”</div></div>`;
 }
 /** ✋ the tablet / a car on the floor → the configurator (config.js: the model, paint, wheels, interior, horn, add-ons,

@@ -84,6 +84,13 @@ export const TUNE = {
         yankR: 4.4,          // m: ✋ YANK HIM OUT
         maxT: 45,            // s — then he ditches it on the shoulder
         chance: 0.5,         // per check (each away window)
+        offRoad: 12,         // m off the road's line (a lot, a landside — the TKA lot is ~200 m off): he can't find the
+        lotRoam: 5,          //   way out — lurches ± this many m in the space she left it (never through a wall) + ditches it there
+        foundR: 6,           // m: after a ditch, the chip + beacon point at her car until she's this close
+        // 🔒 the better the car, the harder it is to take (a perk of owning one; shown on the car's card). By its price
+        // (garage SKIN_SHOP, the dealers' cars too): ≥ lock → he needs `lockWarn`× longer at the door; ≥ alarm → the
+        // alarm whoops at the handle after `alarmAt` s and he bolts — an alarmed car is never driven off.
+        guard: { lock: 900, alarm: 4000, lockWarn: 2, alarmAt: 1.6, label: { lock: "🔒 Good locks", alarm: "🚨 Car alarm" } },
     },
     tip: { after: 240, chance: 0.35, every: [180, 300] },   // the payphone tip (Cruise): s of driving / odds / s between tries
     gear: {
@@ -139,6 +146,12 @@ export const THEFT = {
     yank: ["OUT of my car!", "That's MY pink convertible!", "Bye-bye, bandit!"],
     thiefOut: ["OK! It stalls ANYWAY!", "Who drives a stick?!"],
     ditched: "<b>🚗 He ditched your car up the road</b><small>the radio was stuck on LULU FM — he couldn't take it. Walk on up, it's fine.</small>",
+    ditchedLot: "<b>🚗 He gave up and left your car</b><small>he couldn't find the way out of the lot. Follow the arrow — it's fine.</small>",
+    lost: "🚗 YOUR CAR",
+    lotStall: ["Which way is OUT?!", "Where's REVERSE?!", "Why are there so many LINES?!"],
+    alarm: "<b>🚨 WEE-OO! WEE-OO!</b><small>the car alarm scared him off — your car's fine</small>",
+    alarmThief: ["AAAH! It SCREAMS!", "Nope. Nope nope nope.", "Who alarms a CAR?!"],
+    alarmLulu: ["Ha! Best money I ever spent.", "That's what the alarm's FOR.", "Bye! Say hi to nobody!"],
 };
 export const JOB = {
     tip: { from: "SHMULIK (A PAYPHONE)", emoji: "☎️", color: "#66BB6A",
