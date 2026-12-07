@@ -397,7 +397,7 @@ function ruchie(third) {
     if (S.texts === key || !ctx.phone || !ctx.phone.text) return;
     if (!third && V.st.cools > 1) return;
     S.texts = key; saveSoon();
-    try { ctx.phone.text({ from: L.ruchie.from, emoji: "🧕", color: L.ruchie.color, msg: third ? L.ruchie.again : L.ruchie.first, thread: "soldiers:ruchie", dur: 4 }); note("text", { third }); } catch (e) { /* */ }
+    try { ctx.phone.text({ from: L.ruchie.from, emoji: "🧕", color: L.ruchie.color, msg: third ? L.ruchie.again : L.ruchie.first, thread: "ruchie", dur: 4 }); note("text", { third }); } catch (e) { /* */ }
 }
 /** A feature asks before a thing she'd do (renting a scooter, the roll button): true = refused now (she says why). */
 export function refuse(kind = "") {
