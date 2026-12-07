@@ -73,7 +73,7 @@ export const TELL = {
         "mayorAsk:yes": "did the mayor a little favour", "mayorAsk:bribe": "did the mayor a favour with an envelope in it", "mayorPaper:spill": "told the paper everything",
         "coverKid:cover": "covered for Yanky", "coverKid:snitch": "told on Yanky",
         "plaqueGripe:share": "shared the plaque with Mr. Pincus", "plaqueGripe:lean": "leaned on Mr. Pincus",
-        "argue:": "stepped into an argument on the corner", "introduce:yes": "introduced Chaim and Malka", "hush:pay": "paid somebody to keep quiet",
+        "powerExposed": "got caught in a deal — it's in the Shmooze", "argue:": "stepped into an argument on the corner", "introduce:yes": "introduced Chaim and Malka", "hush:pay": "paid somebody to keep quiet",
         "secret:tell": "spilled somebody's secret", "secret:use": "has something on somebody", "callIn:no": "wouldn't return a favour",
         "stance:bribe": "slipped somebody an envelope", "stance:threaten": "leaned on somebody", "stance:rank": "pulled rank — \"do you know who I am?\"",
     },

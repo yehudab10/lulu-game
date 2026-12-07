@@ -66,7 +66,11 @@ function newDay() { const d = dayNum(); if (S.day === d) return false; S.day = d
 // ── what the game already counts (+ the few this listens for) ──
 on("buzz:take", e => { if (e && e.ok !== false && (e.id === "drink" || !e.id)) { S.cnt.drinks = (S.cnt.drinks | 0) + 1; saveSoon(); } });
 on("power:favour", () => { S.cnt.powerFavours = (S.cnt.powerFavours | 0) + 1; saveSoon(); });
-on("power:deal", e => { if (e && e.phase === "made") { S.cnt.powerDeals = (S.cnt.powerDeals | 0) + 1; saveSoon(); } });
+on("power:deal", e => {
+    if (e && e.phase === "made") { S.cnt.powerDeals = (S.cnt.powerDeals | 0) + 1; saveSoon(); }
+    // (landing 2: a deal of hers in the paper — the Shmooze saw it, and it's LOUD: the whole street knows next day)
+    if (e && e.phase === "exposed") { const d = did("powerExposed", { crooked: 2 }, ["kvetchman"], "street"); if (d) { d.loud = true; touched(); } }
+});
 let cCache = null, cAt = -1e9;
 export function counters() {
     if (FORCE.counters) return FORCE.counters;

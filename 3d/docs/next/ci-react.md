@@ -72,8 +72,14 @@
 - **Verdict**: fits the game's no-build rule; adopt it the day one conversation needs more than ~3 beats of branching.
   Not vendored in landing 1.
 
+## Landing 2 (buzz + power, both on main now) — done from this side, nothing edited in their folders
+- buzz: her state is read from its boosts through `ctx.perks.has` (tipsy / drunk / mellow · zoom · shvitz = high) while
+  `ctx.buzz.live()`; `buzz:take` (id "drink") counts drinks → wild with the bar crowd; after Sol's seltzer end the bar's
+  drink spot is wrapped from `interior:enter` (Sol pours seltzer, no charge) — buzz never has to ask `refused("barDrink")`.
+- power: `power:favour` / `power:deal {made}` count → crooked with City Hall; `power:deal {exposed}` → a LOUD deed the
+  Shmooze saw (the whole block knows the next played day; the chat tells it).
+
 ## Left
-- Landing 2: buzz / power hooks once `ci/buzz` lands (state comes from buzz's boosts already; `ctx.buzz.state()` is read
-  first when it exists); Sol's seltzer-only refusal for buzz to ask (`ctx.react.refused("barDrink")`).
+- Shared version: friends would need the relay to carry a small per-player reputation card — a server change (not built).
 - The street walk-up uses the town's own crowd (`LIFE.people`); in the test page nobody was within 16 m so the ✋ sat on
   an empty spot beside her (the test's fallback) — check a real walk-up in a played session.

@@ -296,6 +296,11 @@ module.exports = {
       t.check(`🧥 the world keeps the marks: after she reported him, ${await g(`ctx.react.person("knish").name`)} (${await g(`ctx.react.person("knish").at`)}); ${await g(`ctx.react.person("pomerantz").name`)}`,
         (await g(`ctx.react.person("knish").name`)) === "Mr. Knish" && /Sergeant/.test(await g(`ctx.react.person("pomerantz").name`)));
       await g(`(${D}.reset(), true)`);
+      // landing 2: a power deal of hers exposed in the paper → a LOUD deed: the whole block knows by the next played day
+      await t.L(`import("./js/core/ctx.js").then(m => (m.emit("power:deal", { kind: "x", phase: "exposed" }), true))`);
+      await g(`${D}.days(1)`);
+      t.check("🎩 a deal of hers in the paper: the Shmooze saw it and the whole block knows the next day", (await g(`ctx.react.whoKnows(0).includes("feldman") && ${D}.S.deeds[0].k === "powerExposed"`)) === true);
+      await g(`(${D}.reset(), true)`);
     });
 
     // ════ ?adult=0: no 18+ row ════
