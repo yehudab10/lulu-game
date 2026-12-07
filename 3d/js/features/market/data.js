@@ -148,11 +148,12 @@ export const LIST = {
     id: "glattmahal", icon: "🛒", short: "The shopping",
     text: "Ima's shopping at Glatt Mahal (the supermarket in town)",
     ima: "do the Thursday-night shopping at Glatt Mahal — the list is on your phone, and NO extra Bamba",
+    // (any three cost MORE than the list item pays — features/day PAY.item 25 — so the shopping is a sink: golden rule 5)
     things: [
-        { id: "challah", icon: "🍞", name: "Two challahs", price: 8 }, { id: "chicken", icon: "🍗", name: "A chicken (for Shabbos)", price: 14 },
-        { id: "grape", icon: "🍇", name: "Grape juice (the big one)", price: 7 }, { id: "eggs", icon: "🥚", name: "Eggs (two dozen)", price: 6 },
-        { id: "potato", icon: "🥔", name: "Potatoes (for the kugel)", price: 5 }, { id: "foil", icon: "🧻", name: "Foil pans (twelve)", price: 6 },
-        { id: "seltzer", icon: "🫧", name: "Seltzer (a case)", price: 5 }, { id: "onions", icon: "🧅", name: "Onions (a sack)", price: 4 },
+        { id: "challah", icon: "🍞", name: "Two challahs", price: 10 }, { id: "chicken", icon: "🍗", name: "A chicken (for Shabbos)", price: 16 },
+        { id: "grape", icon: "🍇", name: "Grape juice (the big one)", price: 10 }, { id: "eggs", icon: "🥚", name: "Eggs (two dozen)", price: 9 },
+        { id: "potato", icon: "🥔", name: "Potatoes (for the kugel)", price: 9 }, { id: "foil", icon: "🧻", name: "Foil pans (twelve)", price: 9 },
+        { id: "seltzer", icon: "🫧", name: "Seltzer (a case)", price: 9 }, { id: "onions", icon: "🧅", name: "Onions (a sack)", price: 9 },
     ],
     n: 3,
 };

@@ -142,7 +142,9 @@ module.exports = {
     const total = await g(`ctx.market.debug.SL.total()`), W2 = await coins();
     await use("kiosk");
     await t.until(`${R}.busy === false && __lulu3d.ctx.market.debug.SL.paid()`, "the self-checkout pays", 20000);
-    t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, the list item is done`, await coins() === W2 - total && await g(`ctx.day.done("glattmahal")`) && await ev(/market:shopping/) === 1);
+    const W3 = await coins();
+    t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, the list item is done (+25 from Ima's list: ${W3 - W2})`, W3 === W2 - total + 25 && await g(`ctx.day.done("glattmahal")`) && await ev(/market:shopping/) === 1);
+    t.check(`…and the shopping still costs more than the list pays (a sink: ${total} > 25)`, total > 25);
     await t.shot("shopping-paid");
     await g(`(__interiors.room.leave(), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "out again", 20000);
