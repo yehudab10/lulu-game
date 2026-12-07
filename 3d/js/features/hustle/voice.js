@@ -1,9 +1,11 @@
 // features/hustle — 📣 VOICES: short spoken lines (the owner, 2026-12-07: "introduce short phrases ideally in different
 // voices… one download only, cut them up… use them wherever it would enhance the game").
 //
-// ONE sound file (3d/assets/voice/lines.mp3, ~100 s, 64k mono) holds every line; voicecues.js says where each one is.
-// The lines are one performer doing characters — a radio announcer's station idents, Dr. Feh and the DJs, a police
-// megaphone, City Hall's clerk, a pilot, a bus driver, a soldier, a judge, callers on the phone — with the megaphone /
+// ONE sound file (3d/assets/voice/lines.mp3, ~2¾ min, 64k mono) holds every line; voicecues.js says where each one is.
+// Two performers doing characters: a man — a radio announcer's station idents, Dr. Feh and the DJs, a police megaphone,
+// City Hall's clerk, a pilot, a bus driver, a soldier, a judge, Uncle Moishe — and (the owner, later that day: "feel free
+// to do a woman's voice as well") a woman — Ima and Bubbe on the phone, the car's autopilot voice, the airport's and the
+// hotel's announcements, the lift, the tram, Dvorah at dispatch, the mayor's secretary — with the megaphone /
 // loudspeaker / phone sound baked in. Nobody the player KNOWS by face speaks (Lulu never does): a voice is a radio, a
 // megaphone, a loudspeaker or a phone line.
 //
@@ -11,9 +13,11 @@
 //   one line at a time: a new one waits its turn unless `cut` (the radio's ident cuts the last ident)
 //
 // WHERE (data below; the radio's own lines are in radio.js › VOICED): tuning the radio · a chase starting · the bust ·
-// a warning · walking into City Hall · the coach leaving for Lakewood · a soldier · a gutter ball · a dismissed case ·
-// the cabin + landing in Israel · Ima / Bubbe / Uncle Moishe picking up the phone. Lines in the sprite with no hook yet
-// (judge.order, cop.pink, clerk.next, ima.call…) are there to be used: ctx.hustle.voice.say("<id>").
+// a warning · walking into City Hall · the mayor's door · the coach leaving for Lakewood · a soldier · a gutter ball · a
+// dismissed case · boarding, the cabin + landing in Israel · the terminal · AUTO on / off, running on fumes, home · a
+// hotel wake-up call, room service, the lift · the tram's bell · Ima / Bubbe / Uncle Moishe / Dvorah on the phone.
+// Lines in the sprite with no hook yet (judge.order, cop.pink, clerk.next, gps.recalc, gps.exit, gps.camera, airport.ny,
+// sec.serving…) are there to be used: ctx.hustle.voice.say("<id>").
 import { ctx, on } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
 import { CUES } from "./voicecues.js";
@@ -93,5 +97,22 @@ on("soldiers:way", () => say("soldier.shalom", { cool: 45, delay: 0.2 }));
 on("lanes:ball", e => { if (e && e.gutter) say("bowl.gutter", { cool: 20, delay: 0.3 }); });
 on("abroad:cabin", e => { if (e && e.in) say("pilot.captain", { cool: 120, delay: 1.5 }); });
 on("abroad:landed", e => { if (e && e.dir === "out") say("pilot.israel", { cool: 120, delay: 0.6 }); });
-const CALLERS = { "IMA": ["ima.drive", "ima.sweater"], "BUBBE": ["bubbe.eat"], "UNCLE MOISHE": ["moishe.job"] };
-on("phone:answer", e => { const ids = e && CALLERS[String(e.from || "").toUpperCase()]; if (ids) say(pick(ids), { cool: 90, delay: 0.25 }); });
+on("cityhall:mayor", () => say("sec.mayor", { cool: 60, delay: 0.2 }));
+on("abroad:board", () => say("airport.final", { cool: 120, delay: 0.4 }));
+on("airport:terminal", e => { if (e && e.in) say("airport.bags", { cool: 240, delay: 2.5 }); });
+// the car's own voice: AUTO engaging / letting go (the first, plain form of the event only), fumes, home
+on("dealers:selfdrive", e => {
+    if (!e || e.nav !== undefined || e.lane !== undefined || e.quirk !== undefined) return;
+    if (e.on && e.mode !== undefined) say("gps.on", { cool: 6, cut: true });
+    else if (e.on === false) say("gps.off", { cool: 6, cut: true });
+});
+on("fuel:empty", e => { if (e && e.act === "fumes") say("gps.fuel", { cool: 120, delay: 0.5 }); });
+on("onegame:home", () => say("gps.home", { cool: 120, delay: 0.8 }));
+on("ilhotel:wake", e => { if (e && e.morning) say("hotel.wake", { cool: 120, delay: 0.6 }); });
+on("hotel:wakeCall", () => say("hotel.wake", { cool: 120, delay: 0.6 }));
+on("hotel:roomService", () => say("hotel.roomservice", { cool: 60, delay: 0.4 }));
+on("ilhotel:lift", e => { if (e && !e.shabbos) say(e.up ? "lift.up" : "lift.down", { cool: 8, delay: 0.2 }); });      // (the Shabbos lift is quiet)
+on("town:tramBell", () => say("tram.next", { cool: 90, delay: 1 }));
+const CALLERS = [[/^IMA$/, ["ima.mother", "ima.drive", "ima.sweater", "ima.eat", "ima.worried", "ima.text"]], [/^BUBBE/, ["bubbe.eat", "bubbe.fast", "bubbe.kugel"]],
+    [/^UNCLE MOISHE/, ["moishe.job"]], [/^DVORAH/, ["dvorah.fare"]]];
+on("phone:answer", e => { const c = e && CALLERS.find(([re]) => re.test(String(e.from || "").toUpperCase())); if (c) say(pick(c[1]), { cool: 90, delay: 0.25 }); });

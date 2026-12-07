@@ -80,7 +80,7 @@ module.exports = {
     const ids = Object.keys(cues), spans = ids.map(k => cues[k]);
     const vsize = await t.L(`fetch("assets/voice/lines.mp3").then(r => r.ok ? r.blob() : null).then(b => b ? b.size : 0)`);
     t.check(`the voice sprite is there (${ids.length} lines, ${Math.round(vsize / 1024)} KB) and its cues don't overlap`,
-      vsize > 3e5 && vsize < 1.2e6 && ids.length >= 30 && spans.every(([a, d], i) => d > 0.3 && d < 6 && (i === 0 || a >= spans[i - 1][0] + spans[i - 1][1] + 0.2)) && spans[spans.length - 1][0] + spans[spans.length - 1][1] < 101, JSON.stringify(spans.slice(-1)));
+      vsize > 3e5 && vsize < 1.6e6 && ids.length >= 55 && spans.every(([a, d], i) => d > 0.3 && d < 6 && (i === 0 || a >= spans[i - 1][0] + spans[i - 1][1] + 0.2)) && spans[spans.length - 1][0] + spans[spans.length - 1][1] < 170, JSON.stringify(spans.slice(-1)));
     const said = () => g(`ctx.hustle.voice.VOICE.log.map(x => x.id)`);
     await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("country"), true)`);
     t.check("tuning in: the announcer says the station's name", (await said()).includes("id.country"), JSON.stringify(await said()));
@@ -98,6 +98,12 @@ module.exports = {
     await g(`(ctx.hustle.voice.debugReset(), L3.emit("cityhall:enter", { town: "lakewood" }), true)`);
     t.check("the world's hooks: City Hall's clerk ('Please take a number')", (await said()).includes("clerk.number"), JSON.stringify(await said()));
     t.check("…one line at a time (a second one doesn't talk over it)", await g(`ctx.hustle.voice.say("soldier.easy")`) === false);
+    await g(`(ctx.hustle.voice.debugReset(), L3.emit("phone:answer", { from: "IMA" }), true)`);
+    t.check("the woman's take: Ima picks up in her own voice", (await said()).some(id => /^ima\./.test(id)), JSON.stringify(await said()));
+    await g(`(ctx.hustle.voice.debugReset(), L3.emit("dealers:selfdrive", { on: true, mode: "auto" }), L3.emit("dealers:selfdrive", { on: true, lane: 1 }), L3.emit("dealers:selfdrive", { on: false, why: "test" }), true)`);
+    t.check("…the car says 'Autopilot on' / 'Autopilot off' (not on every lane change)", JSON.stringify(await said()) === JSON.stringify(["gps.on", "gps.off"]), JSON.stringify(await said()));
+    await g(`(ctx.hustle.voice.debugReset(), L3.emit("ilhotel:lift", { up: true, shabbos: true }), L3.emit("ilhotel:lift", { up: true, shabbos: false }), true)`);
+    t.check("…the lift says 'Going up' — but the Shabbos lift is quiet", JSON.stringify(await said()) === JSON.stringify(["lift.up"]), JSON.stringify(await said()));
     await g(`ctx.hustle.voice.debugReset()`);
     await t.L(`import("./js/core/save.js").then(m => (window.__snd = m.save3d.sound, m.save3d.sound = false, true))`);
     t.check("Sound off: no voice", await g(`ctx.hustle.voice.say("cop.pullover")`) === false);

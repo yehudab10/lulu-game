@@ -18,7 +18,7 @@
 export const NOTES = [
     // ── 2026-12-07 ──
     { id: "voices", date: "2026-12-07", kind: "small", emoji: "📣", title: "Voices",
-        text: "The radio says its own name when you tune in, Dr. Feh greets his callers out loud, and a megaphone tells you to pull over." },
+        text: "The radio says its own name, a megaphone tells you to pull over, Ima asks about your sweater out loud, and the car says \"Autopilot on\"." },
     { id: "kvetch-address", date: "2026-12-07", kind: "small", emoji: "📻", title: "The Lakewood Address",
         text: "A third show on KVETCH 1450 AM: a Very Important Caller promises wide roads, gold fences and jobs for the geese. A parody." },
     { id: "kvetch-shows", date: "2026-12-07", kind: "small", emoji: "🎙️", title: "Two real shows on KVETCH 1450",
