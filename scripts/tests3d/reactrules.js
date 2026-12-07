@@ -15,7 +15,7 @@ module.exports = {
     const R = await imp("rules.js"), ST = await imp("stances.js"), D = await imp("data.js"), C = await imp("cast.js"), SI = await imp("situations/index.js");
     const CAST = C.CAST;
 
-    t.check("the switch lands OFF in the source (the coordinator switches it on)", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (since 2026-12-07: the coordinator looked, then switched it on)", D.SWITCH.on === true);
     t.check("≤ 6 facts", D.FACTS.length >= 4 && D.FACTS.length <= 6);
 
     // ── facts from counters ──
