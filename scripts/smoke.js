@@ -248,7 +248,7 @@ const CHECKS = [
     if (f !== "true/full/40/false") throw new Error("full call: " + f);
   }],
   ["holidays: Chanukah night 3 detected, gift once per day; none on a plain day", async (page, ev) => {
-    const r = await ev("holidayTestDate = new Date(2026, 11, 7, 12); var c = currentHoliday(); save.totalCoins = 0; menuMsgTimer = 0; " +
+    const r = await ev("holidayTestDate = new Date(2026, 11, 7, 12); var c = currentHoliday(); save.totalCoins = 0; save.holidayGiftKey = null; menuMsgTimer = 0; " +   // (the key: on the real 2026-12-07 the menu had already given today's gift, so the check found none)
       "holidayMenuTick(); menuMsgTimer = 0; holidayMenuTick(); c.h.id + '/' + c.dayNum + '/' + save.totalCoins");
     if (r !== "chanukah/3/18") throw new Error("chanukah: " + r);
     const p = await ev("holidayTestDate = new Date(2027, 2, 23, 12); (currentHoliday() || {h:{}}).h.id");
