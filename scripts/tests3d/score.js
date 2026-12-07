@@ -61,15 +61,15 @@ module.exports = {
     t.check("KVETCH opens on its hold music, as a quiet bed", await src() === "../lulu.mp3" && await vol() < 0.15, `${await src()} @ ${await vol()}`);
     t.check("…and the ticker says which show is next", /next: .*Barry Buckman/.test(await tick()), await tick());
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`import("./js/audio.js").then(m => m.musicSrc() !== "../lulu.mp3")`, "the show comes on", 8000);
-    await t.frames(100);
+    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src !== "../lulu.mp3"`, "the show comes on", 8000);
+    await t.frames(4);
     t.check("then 'Lulu Breaking News' comes on", /breaking-news/.test(await src() || "") && !!shows[await src()], await src());
     t.check("…at a song's volume, not the bed's", await vol() >= 0.3, String(await vol()));
     t.check("…Dr. Feh's text call-ins wait while it talks", await g(`(ctx.hustle.radio.debugMsgT(0), true)`) && (await t.frames(30), !/CALLER|^\s*AD\b/.test(await tick())), await tick());
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`import("./js/audio.js").then(m => m.musicSrc() === "../lulu.mp3")`, "back to the phones", 8000);
+    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src === "../lulu.mp3"`, "back to the phones", 8000);
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`import("./js/audio.js").then(m => /daily-kvetch/.test(m.musicSrc() || ""))`, "the other show", 8000);
+    await t.until(`/daily-kvetch/.test(window.__lulu3d.ctx.hustle.radio.state().src || "")`, "the other show", 8000);
     t.check("…calls again, then the other show ('The Daily Kvetch')", /daily-kvetch/.test(await src() || ""), await src());
 
     // ── 🕎 on Chanukah SIMCHA starts on its Chanukah song ────────────────────
