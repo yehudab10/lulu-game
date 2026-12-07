@@ -13,6 +13,7 @@
 ## Done
 - Landing 1 (switch OFF): all of 1–8 built; test `dmv` green locally (36 checks); pictures looked at (the street, the waiting room, the 📱 card).
 
+- Landing 1 on main (e3ccd7c3, OFF) + the sw.json key fix (70073400); landing 2 = the switch ON + one whatsnew note.
+
 ## Left
-- CI on the branch, land on main, then switch ON + one whatsnew note.
 - Later ideas (not built): a DMV in Lakewood too; in-town stops by the precinct's patrols.

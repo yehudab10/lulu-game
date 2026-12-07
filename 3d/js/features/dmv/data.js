@@ -1,8 +1,9 @@
 // features/dmv — 🪪 the numbers and the words (roadmap 53). Every point / day / fee lives here (tune freely).
 export const ID = "dmv";
 
-/** THE SWITCH: lands OFF. `?dmv=1` / `?dmv=0` for a page; a test page only with `&enable=…dmv…`. */
-export const SWITCH = { on: false };
+/** THE SWITCH: ON for players since 2026-12-07 (it landed off; switched on after the pictures + CI). `?dmv=0` / `?dmv=1` for a
+ *  page; a test page only with `&enable=…dmv…`. */
+export const SWITCH = { on: true };
 
 export const TUNE = {
     limit: 11,          // points on her licence at once → SUSPENDED
