@@ -141,7 +141,7 @@ module.exports = {
     t.check(`…into her arms / the cart (${things.join(", ")}): all three, now owed at a till`, await g(`ctx.market.debug.SL.owed()`) && await ev(/market:list/) === 3);
     const total = await g(`ctx.market.debug.SL.total()`), W2 = await coins();
     await use("kiosk");
-    await t.until(`${R}.busy === false && ctx.market.debug.SL.paid()`, "the self-checkout pays", 45000);
+    await t.until(`${R}.busy === false && __lulu3d.ctx.market.debug.SL.paid()`, "the self-checkout pays", 20000);
     t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, the list item is done`, await coins() === W2 - total && await g(`ctx.day.done("glattmahal")`) && await ev(/market:shopping/) === 1);
     await t.shot("shopping-paid");
     await g(`(__interiors.room.leave(), true)`);
