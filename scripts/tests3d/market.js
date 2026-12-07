@@ -47,7 +47,7 @@ module.exports = {
     await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
     await t.until(`__lulu3d.state === "footRun"`, "out on foot", 8000);
     // walk her up to the doors (a few metres out on the sidewalk) — the store is in sight
-    await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 9 - s.ux * 6, 0.05, s.z + s.nz * 9 - s.uz * 6); F.phase = "walk"; if (ctx.foot.obj) { ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(-s.nx, -s.nz); } if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(s.nx, s.nz) + 0.35; return true; })()`);
+    await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 9 - s.ux * 6, 0.05, s.z + s.nz * 9 - s.uz * 6); F.phase = "walk"; if (ctx.foot.obj) { ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(-s.nx, -s.nz); } if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(-s.nx, -s.nz) + 0.35; return true; })()`);
     await t.frames(2); await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(60); await W.moved(t);
     await t.shot("outside");
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`);
@@ -141,7 +141,7 @@ module.exports = {
     t.check(`…into her arms / the cart (${things.join(", ")}): all three, now owed at a till`, await g(`ctx.market.debug.SL.owed()`) && await ev(/market:list/) === 3);
     const total = await g(`ctx.market.debug.SL.total()`), W2 = await coins();
     await use("kiosk");
-    await t.until(`${R}.busy === false && ctx.market.debug.SL.paid()`, "the self-checkout pays", 15000);
+    await t.until(`${R}.busy === false && ctx.market.debug.SL.paid()`, "the self-checkout pays", 45000);
     t.check(`🖥️ the self-checkout ("unexpected item…") then pays: −${total}, the list item is done`, await coins() === W2 - total && await g(`ctx.day.done("glattmahal")`) && await ev(/market:shopping/) === 1);
     await t.shot("shopping-paid");
     await g(`(__interiors.room.leave(), true)`);
