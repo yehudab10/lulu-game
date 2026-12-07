@@ -239,7 +239,9 @@ on("law:verdict", e => {
     if (!e || !live() || e.verdict === "dismissed" || !(e.charges || []).includes(DUI.charge)) return;
     const t = today(), what = R.duiNext(S.dui, t);
     S.dui = S.dui.filter(d => t - d < LICENCE.window).concat([t]);
-    if (what === "suspend") { S.licence = { left: LICENCE.suspend, last: t }; HB.msg.push(["the DMV", "🪪", fill(HL.suspended, { n: LICENCE.suspend })]); }
+    // (🪪 features/dmv live: the DMV owns her licence — the suspension, the stops, getting it back)
+    if (what === "suspend" && dmvLive()) ctx.dmv.suspend("dui");
+    else if (what === "suspend") { S.licence = { left: LICENCE.suspend, last: t }; HB.msg.push(["the DMV", "🪪", fill(HL.suspended, { n: LICENCE.suspend })]); }
     if (what === "meetings") S.ordered = true;
     saveSoon();
     note("dui", { what, n: S.dui.length });
@@ -252,8 +254,10 @@ function licenceTick() {
     if (L.left <= 0) { S.licence = null; saveSoon(); HB.msg.push(["the DMV", "🪪", HL.licenceBack]); note("licenceBack", {}); }
 }
 /** Can a suspended-licence stop happen now? → "" or why not. */
+const dmvLive = () => !!(ctx.dmv && ctx.dmv.live && ctx.dmv.live());
 export function licBlocked() {
     if (!live()) return "off";
+    if (dmvLive()) return "dmv";          // (features/dmv runs the suspended-licence stops while it's live)
     if (!S.licence) return "licensed";
     if (auto()) return "auto";
     if (ctx.state !== "playing" || (ctx.foot && ctx.foot.active)) return "notDriving";

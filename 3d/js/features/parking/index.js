@@ -66,7 +66,11 @@ const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const _a = {}, _b = {}, _c = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const solo = () => !(ctx.party && ctx.party.active) && !(ctx.G && ctx.G.mode === "party");
-const unlocked = () => !!shared.get().parkingUnlocked;
+/** 🪪 features/dmv: a road test booked for today — the START box starts a run for it without the 1,000 unlock. */
+const roadTest = () => !!(ctx.dmv && ctx.dmv.roadTest && ctx.dmv.roadTest());
+/** …and a run that IS the test (she never unlocked the challenge): no coins, it ends after its one bay (dmv ends it). */
+const testRun = () => !shared.get().parkingUnlocked && roadTest();
+const unlocked = () => !!shared.get().parkingUnlocked || roadTest();
 
 // ── where she is, in the course's frame ───────────────────────────────────
 /** Her car in course c's local frame: { x, z, h, fx, fz } (x / z metres, h local heading). */
@@ -160,7 +164,7 @@ hook("update", (dt, P, controlsOn) => {
     if (why) { H.prompt(`🅿️ ${why}`); return; }
     if (unlocked()) {
         // stop in the box → level 1 (no button: she pulled up to the attendant)
-        H.prompt(`🅿️ Parking Challenge — stop in the box to start`);
+        H.prompt(testRun() ? `🚗 Road test — stop in the box to start` : `🅿️ Parking Challenge — stop in the box to start`);
         S.boxT = ctx.car.speed < 0.6 ? S.boxT + dt : 0;
         if (S.boxT >= BOX_STOP) { clearOffer(); beginRun(c, 1, S.opts.from || "box"); }
         return;
@@ -861,7 +865,7 @@ function success(auto = false) {
     notes([[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.18, "triangle", 0.22]], 0.1);
     rumble(0.3, 0.7, 300, true);
     const stars = auto ? 1 : calcStars();
-    const bonus = auto ? 0 : S.level * 25 + stars * 15;
+    const bonus = auto || testRun() ? 0 : S.level * 25 + stars * 15;
     S.stars = stars; S.bonus = bonus;
     addCoins(bonus, "parking");
     S.chCoins += bonus;
