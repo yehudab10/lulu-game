@@ -156,14 +156,14 @@ module.exports = {
     t.check("…and the doors stay shut", (await g(`ctx.market.enter()`)) === false && await g(`ctx.state`) === "footRun");
     await setDate("2026-12-10T12:00");
 
-    // ════ 9. Midwood has one too (Coney Island Ave) ════
+    // ════ 9. Midwood has one too (Avenue L) ════
     await g(`(ctx.town.leave && ctx.town.leave("quiet"), true)`); await t.frames(10);
     await g(`(ctx.town.load("midwood"), true)`);
     await t.until(`__lulu3d.ctx.town.loaded("midwood")`, "Midwood's models", 90000);
     await g(`ctx.town.enter({ town: "midwood", speed: 0 })`);
     await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "into Midwood", 8000);
     await t.frames(10);
-    t.check("🏬 Midwood's Glatt Mahal (Coney Island Ave) has its door", await g(`!!ctx.town.spot("market")`));
+    t.check("🏬 Midwood's Glatt Mahal (Avenue L) has its door", await g(`!!ctx.town.spot("market")`));
 
     { const r = await W.report(t); W.log(r); W.check(t, "market", r, ["nan", "underground", "inwall", "invisible"]); await W.reset(t); }
   },

@@ -1,6 +1,6 @@
 // ────────────────────────────────────────────────────────────────────────────
 //  features/market — 🛒 GLATT MAHAL, THE BIG KOSHER SUPERMARKET (roadmap 52, ci/supermarket): a parody Thursday-night
-//  mega-store in each town (Lakewood: Route 9 · Midwood: Coney Island Ave) you walk into.
+//  mega-store in each town (Lakewood: Route 9 · Midwood: Avenue L) you walk into.
 //
 //   models.js  the building (code-built, merged into the town like City Hall) + the cart (also the room's)
 //   place.js   town data: `uses.market` + the face kind (only while THE SWITCH is on — off, the towns keep their old face)

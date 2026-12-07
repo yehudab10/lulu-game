@@ -4545,8 +4545,9 @@ trouble". Behind `data.js › SWITCH` (ON since 2026-12-07; `?soldiers=1` / `?so
 
 The big kosher supermarket: a parody Thursday-night mega-store in each town, a room she walks into. Behind `data.js › SWITCH`
 (parsed in data.js at import, because the TOWN FILES read it while they lay out: `place.js › marketFace(was)` gives the
-face kind "market" only while it's on — off, Lakewood's Route 9 face 0,2 w keeps its homes and Midwood's Coney Island Ave
-face 1,2 e its store row). `?market=1` / `?market=0`; a test page only with `&enable=…market…`. Notes `3d/docs/next/ci-supermarket.md`.
+face kind "market" only while it's on — off, Lakewood's Route 9 face 0,2 w keeps its homes and Midwood's Avenue L
+face 1,1 s its houses; both are house rows — realestate buys back a house a landmark replaces, while a player shop's front
+is keyed by its lot, so a store row is never used). `?market=1` / `?market=0`; a test page only with `&enable=…market…`. Notes `3d/docs/next/ci-supermarket.md`.
 
 - **The building** (`models.js`, `market_store`, ~2k triangles merged by the town engine like City Hall's): a big low box, a
   taller portal round the sliding doors (the town's sign on it: `Anchor_sign`; `Anchor_door` right of centre), glass + striped

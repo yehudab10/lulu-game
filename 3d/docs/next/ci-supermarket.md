@@ -2,7 +2,8 @@
 
 ## Plan (≤ 15 lines)
 1. **GLATT MAHAL** (a parody: its own name, no real brands) — one per town: Lakewood on Route 9 (block 0,2 west face), Midwood
-   on Coney Island Ave (block 1,2 east face, inside the store row). A code-built building (`features/market/models.js`) as town
+   on Avenue L across from Midwood General (block 1,1 south face — first Coney Island Ave's store row; moved:
+   a player shop's front is keyed by its lot, a house is bought back by realestate). A code-built building (`features/market/models.js`) as town
    data `uses.market` — only while THE SWITCH is on (`?market=1`; off = the old houses / stores, nothing changes).
 2. Inside: ONE room on the interiors engine (`marketStore`, ~24 × 16 m): aisles of stocked shelves (merged boxes), produce,
    the deli counter + its take-a-number machine, the sushi counter, the bakery rack, the sample lady, checkout lanes, carts.
