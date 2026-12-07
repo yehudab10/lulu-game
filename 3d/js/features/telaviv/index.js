@@ -22,7 +22,7 @@ import "./apts.js";             // (the White City's blocks: town templates the 
 import { buildStreets } from "./streets.js";
 import { buildBeach, beachSpots, beachDebug } from "./beach.js";
 import { buildRacks, scooterSpots, scooterDebug } from "./scooter.js";
-import { buildStop, sherutSpot, STOPS, ride as sherutRide, ASK as sherutAsk } from "./sherut.js";
+import { buildStop, sherutSpot, sherutPins, STOPS, ride as sherutRide, ASK as sherutAsk } from "./sherut.js";
 import { buildNight, nightSpots, nightDebug } from "./night.js";
 import { addPiece as addJlmPiece } from "../jerusalem/index.js";
 
@@ -128,7 +128,7 @@ hook("hud", dt => {
 // ── 📍 on the 📱 Map while she's in Tel Aviv, each with what she gets there ──
 export const PINS = [
     { id: "tlv:beach", name: "Gordon Beach + the Tayelet", icon: "🏖️", cat: "town", local: [0, 100], good: "🌊 swim in the sea · 🏓 matkot on the wet sand (a best score) · 🛏️ sunbeds · 🏋️ the outdoor gym · 🌅 the sunset over the water" },
-    { id: "tlv:rothschild", name: "Rothschild Blvd", icon: "🌳", cat: "town", local: [0, -240], good: "🌳 the tree walk · 🪑 benches + kiosks · 🛴 scooters to rent · 🚐 the sherut to Jerusalem at the east end" },
+    { id: "tlv:rothschild", name: "Rothschild Blvd", icon: "🌳", cat: "town", local: [0, -240], good: "🌳 the tree walk · 🪑 benches + kiosks · 🛴 scooters to rent · 🚐 the sherut to Jerusalem + ✈️ the airport at the east end" },
     { id: "tlv:dizengoff", name: "Dizengoff Square", icon: "⛲", cat: "town", local: [0, -110], good: "⛲ the fountain's show (lit up at night) · ☕ cafés all round · 🛍️ Dizengoff's shops" },
     { id: "tlv:beachbar", name: "The Sandy Shekel (beach bar)", icon: "🍹", cat: "town", local: [-135, 80], good: "🥤 frozen limonana + 🍉 watermelon & cheese (boosts) · 💃 dance on the sand after dark · 🎶 Thursday is the big night" },
     { id: "tlv:kiosk", name: "Kiosk 172", icon: "🧋", cat: "town", local: [0, -172], good: "🧋 ice coffee + 🥙 a sabich (boosts) · 🌙 open late" },
@@ -152,4 +152,4 @@ addPiece("scooters", buildRacks);
 addPiece("sherut", buildStop("telaviv"));
 addPiece("night", buildNight);
 addJlmPiece("telavivSherut", buildStop("jerusalem"));         // (Jerusalem's end of the line: its own piece, in its own frame)
-on("boot", () => { beachSpots(); scooterSpots(); nightSpots(); if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(sherutSpot()); });
+on("boot", () => { beachSpots(); scooterSpots(); nightSpots(); if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(sherutSpot()); sherutPins(); });

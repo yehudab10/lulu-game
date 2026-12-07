@@ -229,6 +229,8 @@ module.exports = {
     // ✈️ the way home: the street sherut asks "where to?" — the other city, or BEN GURION (it was only a row in 📱 › ✈️ TKA)
     await step("airport", async () => {
       await at(-11, -324, 0); await t.frames(10);
+      const pin = await g(`(() => { const p = ctx.pins.get("sherut:telaviv"), j = ctx.pins.get("sherut:jerusalem"); return { here: !!p && ctx.pins.list().some(x => x.id === "sherut:telaviv"), good: p ? ctx.pins.goodOf(p) || "" : "", other: !!j && ctx.pins.list().some(x => x.id === "sherut:jerusalem") }; })()`);
+      t.check("📱 Map: the sherut stop is a pin here, and says it goes to the airport (Jerusalem's isn't listed in Tel Aviv)", pin.here && /airport/i.test(pin.good) && !pin.other, JSON.stringify(pin));
       t.check("the ✋ at the stop names the airport too", await offers(/SHERUT → JERUSALEM · ✈ AIRPORT/), await label());
       await g(`(ctx.telaviv.debug.sherutRide(), true)`);
       await t.until(`__lulu3d.ctx.dialogOpen`, "the driver asks where to", 8000);

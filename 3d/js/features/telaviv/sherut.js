@@ -95,6 +95,22 @@ export async function ride() {
     } finally { ASK.busy = false; }
 }
 
+/** 📍 Each city's stop on the 📱 Map — the way to the other city AND the way home (the owner, 2026-12-07: "I figured out
+ *  how to get to the airport in Israel but was hard to find"). */
+export const SHERUT_PINS = {
+    jerusalem: { id: "sherut:jerusalem", name: "The sherut — Tel Aviv + ✈️ the airport", good: "🚐 the yellow minibus to Tel Aviv · ✈️ Ben Gurion airport, for your flight home (it's on your ticket)" },
+    telaviv: { id: "sherut:telaviv", name: "The sherut — Jerusalem + ✈️ the airport", good: "🚐 the yellow minibus to Jerusalem · ✈️ Ben Gurion airport, for your flight home (it's on your ticket)" },
+};
+export function sherutPins() {
+    if (!ctx.pins || !ctx.pins.add) return;
+    for (const [town, p] of Object.entries(SHERUT_PINS)) {
+        if (ctx.pins.get(p.id)) continue;
+        const S = STOPS[town];
+        ctx.pins.add({ id: p.id, name: p.name, icon: "🚐", cat: "town", town, local: [S.bus.x - 1.7, S.bus.z + 1.9], essential: true, hidden: () => here() !== town });
+        if (ctx.pins.good) ctx.pins.good(p.id, p.good);
+    }
+}
+
 /** The ✋ at the bus's kerb-side door in whichever city she's in. */
 export function sherutSpot() {
     return {
