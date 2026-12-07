@@ -10,6 +10,8 @@
 //   delivery.js  🔥 HOT DELIVERY — cholent / kugel / pizza: 🔥 heat + 💦 spill, reviews
 //   markers.js   payphones + the HELP WANTED board on the shoulder, phone offers, when
 //   radio.js     📻 the car radio: 4 stations + off, DJ chatter / parody ads / call-ins
+//   voice.js     📣 short spoken lines from ONE sprite (assets/voice/lines.mp3 + voicecues.js): station idents, Dr. Feh,
+//                a police megaphone, City Hall's clerk, phone callers… → ctx.hustle.voice.say(id)
 //   rider.js     getting in and out of the car (ONE eased move each; roadevents' seat)
 //   beacon.js    the soft light column + ground ring (pooled, shared materials)
 //   log.js       the 💼 Side Jobs log (📒 Scrapbook group) + lifetime records
@@ -26,6 +28,7 @@ import { resume } from "../../core/screens.js";
 import { J, startJob, finishJob, abandonJob, jobsTick, registerJob } from "./jobs.js";
 import { M, offersTick, spawnMarker, phoneOffer, clearMarker, offerCooldown } from "./markers.js";
 import { radio, radioTick } from "./radio.js";
+import { voice } from "./voice.js";          // 📣 short spoken lines (one sprite)
 import { score, scoreTick } from "./score.js";
 import { updateBeacons, hideBeacons, beacons } from "./beacon.js";
 import { updateOwnSeat, clearOwnSeat } from "./rider.js";
@@ -105,6 +108,7 @@ ctx.hustle = {
     /** The registered extra job ids the 💼 Jobs app lists right now. */
     listed() { return [...EXTRA].filter(([, fn]) => { try { return !fn || !!fn(); } catch (e) { return false; } }).map(([id]) => id); },
     radio,
+    voice,
     score,
     log: LOG,
     openLog,

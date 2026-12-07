@@ -25,6 +25,16 @@ import { STATIONS, SONGS, SHOWS, ADS, NEWS, CHATTER, RADIO, DOVID } from "./data
 import { tickerShow, tickerHide, tickerGone, tickerLayout, ticker, esc } from "./ui.js";
 import { rand, pick } from "./util.js";
 import * as SFX from "./sfx.js";
+import { say as voiceSay } from "./voice.js";
+
+/** 📣 Ticker lines that are also HEARD (voice.js): [who matches, the line starts with, the clip]. */
+const VOICED = [
+    [/DR\. FEH/, "Caller, you're on the air.", "feh.onair"], [/DR\. FEH/, "Next caller.", "feh.next"], [/DR\. FEH/, "Go ahead, caller.", "feh.goahead"],
+    [/DR\. FEH/, "Hello, you're on Kvetch.", "feh.goahead"], [/DR\. FEH/, "First-time caller?", "feh.first"], [/DR\. FEH/, "Ma'am, this is a talk show.", "feh.maam"],
+    [/^IMA/, "Lulu, if you're listening", "ima.call"], [/^BUBBE/, "Is this the radio?", "bubbe.slow"],
+    [/Tex/, "Tex Teitelbaum here.", "dj.tex"], [/Yossi/, "Lean back.", "dj.yossi"], [/Shloimy/, "Request line's open!", "dj.shloimy"],
+];
+const voiced = q => { const v = VOICED.find(([who, start]) => who.test(q.who || "") && String(q.text || "").startsWith(start)); return v ? v[2] : /sixty dollars is sixty dollars/.test(q.text || "") ? "tow.sixty" : null; };
 
 export const S = store("hustle", { station: "auto" });
 if (!STATIONS.some(s => s.id === S.station)) S.station = "auto";
@@ -135,6 +145,8 @@ export function tune(id) {
     R.queue.length = 0;
     apply();
     const st = station();
+    // 📣 the announcer says which station this is (not over a recorded show, not in the quiet weeks)
+    if (id !== "off" && !silenced(st) && !SHOWS[track(st)]) voiceSay("id." + id, { cool: 0, cut: true, delay: 0.3 });
     const song = st.tracks && st.tracks.length ? SONGS[track(st)] : "";
     const list = tracksOf(st), after = list.length ? list[((R.idx[st.id] || 0) + 1) % list.length] : null;
     say(st, silenced(st) ? "🕯️ No music till after Tisha B'Av — just talk"
@@ -181,6 +193,8 @@ function showNext(st) {
     if (!q) return false;
     const html = q.ad ? `<b>AD</b> ${esc(q.ad)}` : `<b>${esc(q.who)}:</b> ${esc(q.text)}`;
     const ok = say(st, html, secsFor(q.ad || q.text));
+    const clip = ok && !SHOWS[track(st)] ? (q.ad ? "radio.sponsors" : voiced(q)) : null;
+    if (clip && voiceSay(clip, { cool: q.ad ? 120 : 20 })) return ok;          // 📣 heard: no babble under it
     if (ok && (st.id === "talk" || silenced(st)) && !q.ad && !SHOWS[track(st)]) SFX.babble(Math.min(14, 5 + Math.floor((q.text || "").length / 9)), /BUBBE|UNCLE|DR/.test(q.who || ""));
     return ok;
 }

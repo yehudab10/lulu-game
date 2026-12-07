@@ -74,6 +74,39 @@ module.exports = {
     const talk = await g(`ctx.hustle.radio.playlist("talk")`);
     t.check("…and a third, 'The Lakewood Address': every show has the phones before it", talk.length === 6 && talk.every((u, i) => (i % 2 ? !!shows[u] : u === "../lulu.mp3")) && /lakewood-address/.test(talk[5]), talk.join(", "));
 
+    // ── 📣 voices: one sprite of short spoken lines (features/hustle/voice.js) ──────────────────────────────────────
+    const VO = `import("./js/features/hustle/voice.js")`, CU = `import("./js/features/hustle/voicecues.js")`;
+    const cues = await t.L(`${CU}.then(m => m.CUES)`);
+    const ids = Object.keys(cues), spans = ids.map(k => cues[k]);
+    const vsize = await t.L(`fetch("assets/voice/lines.mp3").then(r => r.ok ? r.blob() : null).then(b => b ? b.size : 0)`);
+    t.check(`the voice sprite is there (${ids.length} lines, ${Math.round(vsize / 1024)} KB) and its cues don't overlap`,
+      vsize > 3e5 && vsize < 1.2e6 && ids.length >= 30 && spans.every(([a, d], i) => d > 0.3 && d < 6 && (i === 0 || a >= spans[i - 1][0] + spans[i - 1][1] + 0.2)) && spans[spans.length - 1][0] + spans[spans.length - 1][1] < 101, JSON.stringify(spans.slice(-1)));
+    const said = () => g(`ctx.hustle.voice.VOICE.log.map(x => x.id)`);
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("country"), true)`);
+    t.check("tuning in: the announcer says the station's name", (await said()).includes("id.country"), JSON.stringify(await said()));
+    await g(`(ctx.hustle.radio.tune("simcha"), ctx.hustle.radio.tune("lounge"), true)`);
+    t.check("…each station its own ident (cycling cuts the last one)", JSON.stringify(await said()) === JSON.stringify(["id.country", "id.simcha", "id.lounge"]), JSON.stringify(await said()));
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("talk"), true)`);
+    t.check("…but not over a recorded show that's talking", (await said()).length === 0 && !!shows[await src()], `${await src()} ${JSON.stringify(await said())}`);
+    await g(`ctx.hustle.radio.debugNextSong()`);
+    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src === "../lulu.mp3"`, "KVETCH back on the phones", 8000);
+    await t.frames(4);
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.debugSay("talk"), true)`);
+    t.check("Dr. Feh's 'Caller, you're on the air.' is heard, not only read", (await said()).includes("feh.onair"), JSON.stringify(await said()));
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.debugSay("ad"), true)`);
+    t.check("an ad gets 'a word from our sponsors'", (await said()).includes("radio.sponsors"), JSON.stringify(await said()));
+    await g(`(ctx.hustle.voice.debugReset(), L3.emit("cityhall:enter", { town: "lakewood" }), true)`);
+    t.check("the world's hooks: City Hall's clerk ('Please take a number')", (await said()).includes("clerk.number"), JSON.stringify(await said()));
+    t.check("…one line at a time (a second one doesn't talk over it)", await g(`ctx.hustle.voice.say("soldier.easy")`) === false);
+    await g(`ctx.hustle.voice.debugReset()`);
+    await t.L(`import("./js/core/save.js").then(m => (window.__snd = m.save3d.sound, m.save3d.sound = false, true))`);
+    t.check("Sound off: no voice", await g(`ctx.hustle.voice.say("cop.pullover")`) === false);
+    await t.L(`import("./js/core/save.js").then(m => (m.save3d.sound = window.__snd, true))`);
+    await g(`(window.__mode = ctx.G.mode, ctx.G.mode = "dina", true)`);
+    t.check("Dina's mode: no voice", await g(`ctx.hustle.voice.say("cop.pullover")`) === false);
+    await g(`(ctx.G.mode = window.__mode, ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("talk"), true)`);
+    void VO;
+
     // ── 🕎 on Chanukah SIMCHA starts on its Chanukah song ────────────────────
     const plain = await g(`ctx.hustle.radio.playlist("simcha")`);
     t.check("SIMCHA on an ordinary day: five songs, no Chanukah song", plain.length === 5 && !plain.some(u => /dreidel/.test(u)), plain.join(", "));
