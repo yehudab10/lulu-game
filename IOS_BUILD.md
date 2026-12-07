@@ -157,7 +157,7 @@ The steps, in order (each fails with a plain "✗ …" line saying what went wro
 | 9 | Set up code signing | fetch / create the distribution certificate + App Store profile for `boats.lulu.game` (the "Jogley" key + `CERTIFICATE_PRIVATE_KEY`) |
 | 10 | Build the .ipa | `xcode-project build-ipa` → uploaded to TestFlight |
 
-**What was verified without a Mac (2026-11-22, Linux container):** `npm install` with Capacitor 8.3.4 + all five
+**What was verified without a Mac (2026-11-22, Linux container; again 2026-12-07 with Capacitor 8.6.3):** `npm install` with Capacitor 8.3.4 + all five
 plugins (every one declares Capacitor 8 as its peer, all ship a `Package.swift`); `node build.js`;
 `node scripts/copy-web.js`; **`npx cap add ios` and `npx cap sync ios` both succeed** and list the five plugins
 (AdMob 8.0.0, App 8.1.0, Haptics 8.0.2, Network 8.0.1, the updater 8.54.2) in `ios/App/CapApp-SPM/Package.swift`;
@@ -412,6 +412,25 @@ themselves — plain ES5, no imports, inside the app only:
 Anything else: copy the red step's log and paste it to an agent.
 
 ## App Review compliance (read before every submission)
+
+### "The app crashed on launch" (Apple's automated check, 2026-12-07, version 2.1.0)
+Apple's message had no detail, and no crash log reached an agent, so this is the **most likely cause, not a proven one**:
+the build pinned **Capacitor 8.3.4**, whose generated Xcode project has no **scene life cycle** (no
+`UIApplicationSceneManifest` in Info.plist, no `SceneDelegate.swift`). `codemagic.yaml` builds with `xcode: latest`,
+and Apple's rule (TN3187) is that an app built with the newest SDK without the scene life cycle **does not launch** on
+the newest iOS. An iPhone on an older iOS still opens the same build, which is why TestFlight on one phone can look fine.
+- **Fix (2026-12-07):** `@capacitor/core` / `ios` / `cli` → **8.6.3** (the template has the scene manifest + a
+  `SceneDelegate` from 8.5). Checked on Linux: `npm ci`, `npx cap add ios` list the same five plugins; the generated
+  project has the manifest + `SceneDelegate.swift` in the App target; the audio-session patch still lands in
+  `AppDelegate.swift`; AdMob 8.0.0 and the updater 8.54.2 already look windows up through the scene.
+- **Guards:** `scripts/ios-configure.sh` now FAILS the build when the manifest or the `SceneDelegate` is missing, and
+  `scripts/ios-configure-test.sh` (run by `guard.js` on every push) fails when `package-lock.json` pins a Capacitor
+  older than 8.5.
+- **The app version stays 2.1.0** (it was never released): Codemagic uploads a new build number, and that build is
+  the one to pick in App Store Connect before resubmitting.
+- **If Apple says it again:** App Store Connect → the app → the rejected version's message usually has a crash log
+  attached (a `.crash` / `.ips` file). Paste its first ~40 lines to an agent: the "Termination Reason" / "Last
+  Exception Backtrace" lines name the real cause.
 
 ### App Tracking Transparency (fixes the July 2026 Guideline 2.1 rejection)
 The AdMob SDK links Apple's ATT framework, so the tracking-permission prompt

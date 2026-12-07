@@ -16,6 +16,14 @@ fail() { echo "ios-configure-test: ✗ $*" >&2; exit 1; }
 
 python3 "$ROOT/scripts/ios-privacy.py" check >/dev/null || fail "ios-config/PrivacyInfo.xcprivacy breaks Apple's tracking rules: run  python3 scripts/ios-privacy.py check"
 
+# Capacitor must be 8.5 or newer: older project templates have no scene life cycle, and such an app, built with the newest
+# Xcode, crashes at launch on the newest iOS (Apple rejected 2.1.0 for it on 2026-12-07)
+node -e '
+  const L = require(process.argv[1]).packages, bad = [];
+  for (const k of ["@capacitor/cli", "@capacitor/ios", "@capacitor/core"]) { const v = (L["node_modules/" + k] || {}).version || "0.0.0", [a, b] = v.split(".").map(Number); if (a < 8 || (a === 8 && b < 5)) bad.push(k + " " + v); }
+  if (bad.length) { console.error(bad.join(", ")); process.exit(1); }
+' "$ROOT/package-lock.json" || fail "package-lock.json pins a Capacitor older than 8.5 (above): no scene life cycle → the app crashes at launch on the newest iOS"
+
 # a tiny stand-in checkout: only what the script reads
 mkdir -p "$T/repo/scripts" "$T/repo/ios/App/App/Assets.xcassets/AppIcon.appiconset" "$T/repo/ios/App/App.xcodeproj" "$T/repo/ios/App/CapApp-SPM" "$T/bin"
 cp "$ROOT/package.json" "$T/repo/"
@@ -23,8 +31,9 @@ cp -R "$ROOT/ios-config" "$T/repo/ios-config"
 cp "$ROOT/scripts/ios-privacy.py" "$T/repo/scripts/"
 sed "s#PB=/usr/libexec/PlistBuddy#PB=$T/bin/PlistBuddy#" "$ROOT/scripts/ios-configure.sh" > "$T/repo/scripts/ios-configure.sh"
 grep -q "PB=$T/bin/PlistBuddy" "$T/repo/scripts/ios-configure.sh" || fail "ios-configure.sh no longer sets PB=/usr/libexec/PlistBuddy — update this test"
-echo '<plist/>' > "$T/repo/ios/App/App/Info.plist"
-echo 'MARKETING_VERSION = 1.0;' > "$T/repo/ios/App/App.xcodeproj/project.pbxproj"
+echo '<plist><key>UIApplicationSceneManifest</key><dict/></plist>' > "$T/repo/ios/App/App/Info.plist"
+printf 'MARKETING_VERSION = 1.0;\nSceneDelegate.swift in Sources\n' > "$T/repo/ios/App/App.xcodeproj/project.pbxproj"
+echo 'class SceneDelegate {}' > "$T/repo/ios/App/App/SceneDelegate.swift"
 echo 'CapacitorCommunityAdmob CapacitorApp CapacitorHaptics CapacitorNetwork CapgoCapacitorUpdater' > "$T/repo/ios/App/CapApp-SPM/Package.swift"
 printf 'x' > "$T/repo/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon.png"
 
@@ -50,4 +59,4 @@ echo "$out" | grep -q "ios-configure done" || fail "scripts/ios-configure.sh nev
 grep -q "project.save" "$T/ruby.program" || fail "the ruby program handed to ruby is cut short (no project.save) — an apostrophe inside the ruby -e block?"
 if command -v ruby >/dev/null; then ruby -c "$T/ruby.program" >/dev/null 2>&1 || fail "the ruby program in scripts/ios-configure.sh has a syntax error"; fi
 cmp -s "$T/repo/ios/App/App/PrivacyInfo.xcprivacy" "$ROOT/ios-config/PrivacyInfo.xcprivacy" || fail "the privacy manifest copied into the app differs from ios-config/PrivacyInfo.xcprivacy"
-echo "ios-configure-test: ✓ the iOS finishing step runs to the end; the privacy manifest is valid and copied unchanged"
+echo "ios-configure-test: ✓ the iOS finishing step runs to the end; Capacitor has the scene life cycle; the privacy manifest is valid and copied unchanged"

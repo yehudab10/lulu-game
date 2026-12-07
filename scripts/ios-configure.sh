@@ -9,7 +9,8 @@
 #   2. Info.plist: the home-screen name, ITSAppUsesNonExemptEncryption = NO (export compliance, see IOS_BUILD.md),
 #      SKAdNetworkItems (Google's list, ios-config/skadnetwork.txt)
 #   3. the app's privacy manifest (ios-config/PrivacyInfo.xcprivacy) copied in AND added to the App target
-#   4. checks: every plugin from package.json made it into the Xcode project; the app icon is there
+#   4. checks: the scene life cycle is there (else: a crash at launch on the newest iOS); every plugin from package.json
+#      made it into the Xcode project; the app icon is there
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -76,7 +77,14 @@ plutil -lint ios/App/App/PrivacyInfo.xcprivacy >/dev/null || fail "PrivacyInfo.x
 grep -q "PrivacyInfo.xcprivacy in Resources" "$PBX" || fail "PrivacyInfo.xcprivacy is not in the App target's resources"
 echo "✓ privacy manifest in the App target"
 
-# 4. checks: plugins + icon
+# 4. checks: the scene life cycle, plugins + icon
+# (Apple, 2026-12-07, build of 2.1.0: "The app crashed on launch." An app built with the newest Xcode WITHOUT the
+#  scene life cycle — a scene manifest in Info.plist + a SceneDelegate — does not launch on the newest iOS. Capacitor's
+#  project template has both from 8.5; 8.3.4 did not. Fail HERE, not in App Review.)
+grep -q "UIApplicationSceneManifest" "$PLIST" || fail "Info.plist has no UIApplicationSceneManifest — the app would crash at launch on the newest iOS. @capacitor/cli + @capacitor/ios must be 8.5 or newer (package.json + package-lock.json)."
+[ -f ios/App/App/SceneDelegate.swift ] || fail "no ios/App/App/SceneDelegate.swift — the app would crash at launch on the newest iOS (Capacitor 8.5+ generates it)."
+grep -q "SceneDelegate.swift in Sources" "$PBX" || fail "SceneDelegate.swift is not compiled into the App target."
+echo "✓ scene life cycle: the scene manifest + SceneDelegate are in the project"
 SPM="ios/App/CapApp-SPM/Package.swift"
 if [ -f "$SPM" ]; then
   for p in CapacitorCommunityAdmob CapacitorApp CapacitorHaptics CapacitorNetwork CapgoCapacitorUpdater; do
