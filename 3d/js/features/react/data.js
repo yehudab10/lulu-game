@@ -2,9 +2,10 @@
 // The owner, 2026-12-06: "Shouldn't there be more open world possibilities based on dialogue and based on drinks and drugs?
 // Maybe with ethics also … we need more immersion". Tone: affectionate, cartoon, jokes about people; nobody lectures.
 
-/** THE SWITCH — lands OFF (the coordinator looks, then switches it on). `?react=1` on for a page; a test page only with
- *  `&enable=…react…`. Rows marked `adult` also need ctx.adult; Dina's mode gets none of it. */
-export const SWITCH = { on: false };
+/** THE SWITCH — ON since 2026-12-07 (it landed off; the coordinator looked, then switched it on). `?react=0` off for a page,
+ *  `?react=1` on; a test page only with `&enable=…react…`. Rows marked `adult` also need THE 18+ SWITCH — and, inside the
+ *  iPhone app, substances on there too (index.js › adultOk); Dina's mode gets none of it. */
+export const SWITCH = { on: true };
 export const ID = "react";
 
 /** The facts (≤ 6). A level 0–3 per GROUP and per PERSON; `is(fact)` = level ≥ TUNE.isAt. */

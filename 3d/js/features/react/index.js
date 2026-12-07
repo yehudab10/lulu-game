@@ -37,6 +37,7 @@ import { ROWS, WORLD, LINES, CHAINS, ARGUE, RECURRING } from "./situations/index
 import * as TK from "./talks.js";
 import * as WU from "./walkup.js";
 import * as KN from "./known.js";
+import { isNative } from "../native/cap.js";
 KN.applyKnown(WU.LOOKS);      // the name audit: the game's own people under their own names, places and looks
 
 // ── the switch (power's way) ─────────────────────────────────────────────
@@ -58,6 +59,9 @@ export const LOG = [];
 const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: now() }, d)); if (LOG.length > 80) LOG.shift(); };
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const party = () => !!(ctx.party && ctx.party.active);
+/** May an 18+ row (the drinks chains, a drink as a favour) be offered? THE 18+ SWITCH — and inside the iPhone app only once
+ *  substances are on there too (buzz's own `app` gate: the App Store age rating comes first, store/OWNER_TODO.md). */
+export const adultOk = () => !!ctx.adult && (!isNative() || !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()));
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 export const live = () => SWITCH.on && !dina() && !party();
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
@@ -149,7 +153,7 @@ const plaquesNow = () => { try { const P = ctx.power && ctx.power.on && ctx.powe
 /** The view a situation reads (rules.js › view). */
 export function view() {
     return R.view({ lv: (f, s) => level(f, s), state: stateNow(), rung: rungNow(), wanted: (ctx.law && ctx.law.wanted) | 0, coins: wallet.coins | 0,
-        town: (ctx.town && ctx.town.active && ctx.town.id) || "", day: S.played, adult: !!ctx.adult, power: !!(ctx.power && ctx.power.on) || FORCE.rung != null,
+        town: (ctx.town && ctx.town.active && ctx.town.id) || "", day: S.played, adult: adultOk(), power: !!(ctx.power && ctx.power.on) || FORCE.rung != null,
         plaques: FORCE.plaques != null ? FORCE.plaques : plaquesNow(), S,
         /** a deed of kind `k` within `days` played days */
         didRecent: (k, days = 3) => S.deeds.some(d => d.k === k && S.played - (d.d | 0) <= days),
@@ -343,7 +347,7 @@ const textOk = () => (ctx.state === "playing" || ctx.state === "footRun") && !!(
 function chan() {
     return { street: ctx.state === "footRun" && !!(ctx.town && ctx.town.active), room: roomId(), text: textOk() };
 }
-function env(F, ch) { return { F, now: now(), S, chan: ch, adult: !!ctx.adult, town: F.town, notWho: S.lastWho || "" }; }
+function env(F, ch) { return { F, now: now(), S, chan: ch, adult: adultOk(), town: F.town, notWho: S.lastWho || "" }; }
 /** How many were offered today (played day) — TUNE.perDay caps it. */
 const today = () => (S.today && S.today.d === S.played ? S.today.n | 0 : 0);
 
@@ -363,7 +367,7 @@ function passerBy(max = TUNE.streetNear) {
 
 /** Deliver `row` through its channel. opts.force: ignore the gap (tests / debug). → true when it's waiting for her. */
 export function offer(row, opts = {}) {
-    if (!row || K.wait || S.wait || K.running || !live() || (row.adult && !ctx.adult)) return false;
+    if (!row || K.wait || S.wait || K.running || !live() || (row.adult && !adultOk())) return false;
     holdFor(row);
     const F = view();
     if (RECURRING.includes(row.id) && !HOLD[SUBJECT[row.id]]) { holdFor(null); return false; }     // (nobody to be about)
@@ -594,7 +598,7 @@ function seenHtml() {
 // ── 🤝 LANDING 5: favours (favours.js) — what they owe her, asked in a talk or from the ledger ──
 const day = () => S.played;
 /** What `who` can do for her right now → [{ id, label, … }] */
-export function favours(who) { return live() ? FV.askable(who, S, day(), !!ctx.adult) : []; }
+export function favours(who) { return live() ? FV.askable(who, S, day(), adultOk()) : []; }
 /** Ask `who` for favour `id`: spends what they owe, runs it through the hook it's wired to. → { id, said } | null.
  *  No kind pays coins (favours.js › KINDS). */
 export function ask(who, id) {
@@ -604,7 +608,7 @@ export function ask(who, id) {
     let ok = false;
     try { ok = DO[f0.do](f0, who) !== false; } catch (e) { console.warn("[react] favour", e); ok = false; }
     if (!ok) return null;                                         // (it didn't apply here — they still owe her)
-    const f = FV.spend(who, id, S, day(), !!ctx.adult);
+    const f = FV.spend(who, id, S, day(), adultOk());
     saveSoon();
     note("favour", { who, id });
     emit("react:favour", { who, id, kind: f0.do });
@@ -696,7 +700,7 @@ ctx.react = {
     person, rels,
     CAST, ROWS, CHAINS, FACTS, GROUPS,
     debug: {
-        S, K, LOG, FORCE, R, ST, SWITCH, TUNE, ROWS, WORLD, LINES, counters, check, offer: (id, o) => offer(ROWS.find(r => r.id === id), Object.assign({ force: true }, o)),
+        S, K, LOG, FORCE, R, ST, SWITCH, TUNE, adultOk, ROWS, WORLD, LINES, counters, check, offer: (id, o) => offer(ROWS.find(r => r.id === id), Object.assign({ force: true }, o)),
         run: id => run(ROWS.find(r => r.id === id)), expire, answerText, newDay, view, HOLD, FV, SO, DO, MARKED, marksNow, knownDeeds, ruchie, WU, KN, fig: () => WU.probe(),
         owe(who, n) { const v = FV.owe(S, who, n, FAVOUR.owe); if (n < 0) S.used["in:" + who] = S.played; saveSoon(); return v; },
         on(v = true) { SWITCH.on = !!v; },

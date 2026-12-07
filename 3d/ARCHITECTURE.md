@@ -4444,7 +4444,7 @@ substances; nothing holy touched; no selling; no coins out (every one is a SINK)
 ## The world reacts (`features/react/`, roadmap 61, `ci/react`)
 
 The owner, 2026-12-06: "Shouldn't there be more open world possibilities based on dialogue and based on drinks and drugs?
-Maybe with ethics also … we need more immersion". Behind `data.js › SWITCH` (lands OFF; `?react=1`; a test page only with
+Maybe with ethics also … we need more immersion". Behind `data.js › SWITCH` (ON since 2026-12-07 — it landed off; `?react=0` / `?react=1`; 18+ rows: `adultOk()` = ctx.adult, and in the iPhone app buzz live too; a test page only with
 `&enable=…react…`); never in Dina's mode or a party; rows marked `adult` also need `ctx.adult`. Notes + the plan for
 landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
 
