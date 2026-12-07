@@ -60,7 +60,7 @@ const note = (ev, d = {}) => { LOG.push(Object.assign({ ev, t: now() }, d)); if 
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 const party = () => !!(ctx.party && ctx.party.active);
 /** May an 18+ row (the drinks chains, a drink as a favour) be offered? THE 18+ SWITCH — and inside the iPhone app only once
- *  substances are on there too (buzz's own `app` gate: the App Store age rating comes first, store/OWNER_TODO.md). */
+ *  substances are on there too (buzz's own `app` gate — open since 2026-12-07, the owner's word; store/OWNER_TODO.md). */
 export const adultOk = () => !!ctx.adult && (!isNative() || !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()));
 const abroad = () => !!(ctx.region && ctx.region.abroad);
 export const live = () => SWITCH.on && !dina() && !party();

@@ -61,14 +61,15 @@ module.exports = {
       t.check("switch on: Shvitz on the makolet's shelf, the brownie at Shmerel's van", stock2[0].includes("shvitz") && stock2[1].includes("brownie"), JSON.stringify(stock2));
       t.check("…the Fixer in Contacts", (await t.L(`import("./js/features/community/calls.js").then(m => m.CONTACTS.filter(c => c.id === "fixer" && (!c.when || c.when())).length)`)) === 1);
       // the iPhone app's own gate (SWITCH.app — the owner's App Store answer first): native + app off → not live
-      t.check("the app gate lands closed (SWITCH.app false)", await g(`${B}.SWITCH.app === false`));
+      t.check("the app gate is open (SWITCH.app true since 2026-12-07 — the owner: iOS and the web are the same)", await g(`${B}.SWITCH.app === true`));
       await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`);
+      t.check("…inside the iPhone app → live", await g(`ctx.buzz.live()`));
+      await g(`(${B}.SWITCH.app = false, true)`);
       t.check("…inside the iPhone app with app: false → not live", (await g(`ctx.buzz.live()`)) === false && (await g(`ctx.buzz.take("drink").ok`)) === false);
       await g(`(${B}.SWITCH.forced = true, true)`);
       t.check("…?buzz=1 forces it on even there (testing)", await g(`ctx.buzz.live()`));
       await g(`(${B}.SWITCH.forced = false, ${B}.SWITCH.app = true, true)`);
       t.check("…app: true → live in the app", await g(`ctx.buzz.live()`));
-      await g(`(${B}.SWITCH.app = false, true)`);
       await t.L(`(delete window.Capacitor, true)`);
       t.check("…on the web → live", await g(`ctx.buzz.live()`));
       await g(`(window.__mode = ctx.G.mode, ctx.G.mode = "dina", true)`);

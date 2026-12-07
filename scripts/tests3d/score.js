@@ -22,9 +22,9 @@ module.exports = {
       tracks: Object.values(s.TRACK), rooms: s.ROOM_MUSIC, moments: s.MOMENTS,
       songs: Object.keys(d.SONGS), stations: d.STATIONS.map(x => ({ id: x.id, tracks: (x.tracks || []).concat(...Object.values(x.seasonal || {})) })) }))`);
     const own = [...new Set(files.tracks.concat(files.songs.filter(u => u.startsWith("assets/music/"))))];
-    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs, 2 talk shows)`, own.length === 17, own.join(", "));
+    t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs, 3 talk shows)`, own.length === 18, own.join(", "));
     const sizes = await t.L(`Promise.all(${JSON.stringify(own)}.map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b ? b.size : 0])))`);
-    t.check("…every one of them is really there (an mp3 of 0.5–2 MB)", sizes.every(([, n]) => n > 5e5 && n < 2e6), sizes.filter(([, n]) => !(n > 5e5 && n < 2e6)).map(x => x.join(" ")).join(" | "));
+    t.check("…every one of them is really there (an mp3 of 0.5–2.5 MB)", sizes.every(([, n]) => n > 5e5 && n < 2.5e6), sizes.filter(([, n]) => !(n > 5e5 && n < 2.5e6)).map(x => x.join(" ")).join(" | "));
     const unnamed = files.stations.flatMap(s => s.tracks.filter(u => !files.songs.includes(u)).map(u => s.id + ": " + u));
     t.check("every station song has a name for the ticker (SONGS)", unnamed.length === 0, unnamed.join(" | "));
     const country = files.stations.find(s => s.id === "country");
@@ -71,6 +71,8 @@ module.exports = {
     await g(`ctx.hustle.radio.debugNextSong()`);
     await t.until(`/daily-kvetch/.test(window.__lulu3d.ctx.hustle.radio.state().src || "")`, "the other show", 8000);
     t.check("…calls again, then the other show ('The Daily Kvetch')", /daily-kvetch/.test(await src() || ""), await src());
+    const talk = await g(`ctx.hustle.radio.playlist("talk")`);
+    t.check("…and a third, 'The Lakewood Address': every show has the phones before it", talk.length === 6 && talk.every((u, i) => (i % 2 ? !!shows[u] : u === "../lulu.mp3")) && /lakewood-address/.test(talk[5]), talk.join(", "));
 
     // ── 🕎 on Chanukah SIMCHA starts on its Chanukah song ────────────────────
     const plain = await g(`ctx.hustle.radio.playlist("simcha")`);

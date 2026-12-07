@@ -238,14 +238,16 @@ export const SONGS = {
     "assets/music/cholent-tailgate.mp3": "'Cholent on the Tailgate' — Big Shmuli & the Crock-Pots",
     "assets/music/breaking-news.mp3": "'Lulu Breaking News' — The Barry Buckman Show",
     "assets/music/daily-kvetch.mp3": "'The Stupidity Discount' — The Daily Kvetch with Ben Shapirough",
+    "assets/music/lakewood-address.mp3": "'The Lakewood Address' — a Very Important Caller (a parody)",
 };
 /** KVETCH's recorded SHOWS (the owner's own, 2026-12-07 — real voices, 64k mono like the AM dial): src → seconds. A show
  *  plays at a song's volume (RADIO.showVol — not the quiet hold-music bed) and to its END; while one is on, the ticker's
  *  text call-ins, ads and filler wait (live news and the weather still cut in). KVETCH opens on its call-in bed (one pass
- *  of the hold music), then a show, then calls again, then the other show. */
+ *  of the hold music), then a show, then calls again, then the next show. */
 export const SHOWS = {
     "assets/music/breaking-news.mp3": 203,
     "assets/music/daily-kvetch.mp3": 245,
+    "assets/music/lakewood-address.mp3": 377,       // (a synthetic-voice parody, 48k mono; on the web and in the app — the owner, 2026-12-07)
 };
 export const STATIONS = [
     { id: "auto", name: "LULU FM", emoji: "🎵", tag: "the trip's own soundtrack" },
@@ -275,7 +277,7 @@ export const STATIONS = [
             "A listener asks what linen smells like. Nobody knows. That's why it's relaxing.",
         ] },
     { id: "talk", name: "KVETCH 1450 AM", emoji: "🎙️", tag: "talk radio for people with opinions", dj: "Dr. Feh", bed: 0.09,
-        tracks: ["../lulu.mp3", "assets/music/breaking-news.mp3", "../lulu.mp3", "assets/music/daily-kvetch.mp3"],
+        tracks: ["../lulu.mp3", "assets/music/breaking-news.mp3", "../lulu.mp3", "assets/music/daily-kvetch.mp3", "../lulu.mp3", "assets/music/lakewood-address.mp3"],
         lines: [
             "You're listening to Kvetch 1450 — if you're not upset, you're not listening.",
             "Weather: hot. Bubbe says take a sweater anyway.",

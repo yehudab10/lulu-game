@@ -372,13 +372,18 @@ module.exports = {
       await g(`(ctx.connect.debug.reset(), ${D}.reset(), true)`);
     });
 
-    // ════ the iPhone app: the 18+ rows wait for substances to be on there (buzz's `app` gate) ════
+    // ════ the iPhone app: the 18+ rows follow substances there (buzz's `app` gate — open since 2026-12-07, the owner) ════
     await step("18+ rows in the app", async () => {
       const web = await g(`${D}.adultOk()`);
       await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`);
       const app = await g(`({ ok: ${D}.adultOk(), adult: !!ctx.adult, buzz: !!(ctx.buzz && ctx.buzz.live && ctx.buzz.live()) })`);
+      const BZ = `import("./js/features/buzz/data.js")`;
+      const open = await t.L(`${BZ}.then(m => m.SWITCH.app)`);
+      await t.L(`${BZ}.then(m => (m.SWITCH.app = false, true))`);
+      const shut = await g(`${D}.adultOk()`);
+      await t.L(`${BZ}.then(m => (m.SWITCH.app = true, true))`);
       await t.L(`(delete window.Capacitor, true)`);
-      t.check("on the web the 18+ rows are on; inside the app (substances off there) they are not, though 18+ is on", web === true && app.adult === true && app.buzz === false && app.ok === false, JSON.stringify({ web, app }));
+      t.check("on the web the 18+ rows are on; inside the app they follow substances there (the gate is open; shut it → no 18+ row)", web === true && app.adult === true && open === true && app.ok === app.buzz && shut === false, JSON.stringify({ web, app, open, shut }));
     });
 
     // ════ ?adult=0: no 18+ row ════

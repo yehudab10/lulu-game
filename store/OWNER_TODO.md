@@ -10,6 +10,12 @@ All the text to paste is in `STORE_LISTING.md`; the build details are in `IOS_BU
 > the code changes. The review note to paste is in `STORE_LISTING.md` › 5b step 3.
 > A 2.0.0 app already on a phone keeps working but stops getting new game updates until it is updated to 2.1.0.
 
+> **🍻 2026-12-07 — the iPhone app now has everything the web has** (your call: "I want iOS and the web to be the same"):
+> the drinks + made-up substances and the drink storylines are ON in the app. **One answer to match in App Store Connect**
+> (App Information › Age Rating): **"Alcohol, Tobacco, or Drug Use or References"** — set it to Infrequent/Mild or
+> Frequent/Intense (not None) before you resubmit 2.1.0, or App Review can reject the build for a rating that doesn't match.
+> Changing your mind is one word in the code (`3d/js/features/buzz/data.js › SWITCH.app`), no new build.
+
 > **🍎 2026-12-07 — Apple: "The app crashed on launch" (2.1.0).** Most likely cause: the app's wrapper was too old
 > for the newest iOS (details: `IOS_BUILD.md` › "The app crashed on launch"). The fix is on main and Codemagic builds
 > it by itself. What you do: **1.** wait for the new build in TestFlight (Codemagic → Builds: green; if nothing started,

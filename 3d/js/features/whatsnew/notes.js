@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "kvetch-address", date: "2026-12-07", kind: "small", emoji: "📻", title: "The Lakewood Address",
+        text: "A third show on KVETCH 1450 AM: a Very Important Caller promises wide roads, gold fences and jobs for the geese. A parody." },
     { id: "kvetch-shows", date: "2026-12-07", kind: "small", emoji: "🎙️", title: "Two real shows on KVETCH 1450",
         text: "Tune the car radio to KVETCH 1450 AM: after the call-ins, Barry Buckman's Lulu Breaking News and the Daily Kvetch come on. With voices." },
     { id: "car-alarm", date: "2026-12-07", kind: "small", emoji: "🚨", title: "Car alarms",
@@ -29,7 +31,7 @@ export const NOTES = [
         text: "Ready to fly home? The yellow sherut in Jerusalem and Tel Aviv takes you to Ben Gurion now. It's a pin on your Map." },
     { id: "town-comes-to-you", date: "2026-12-07", kind: "big", emoji: "🗣️", title: "The neighbours come to you",
         text: "People walk up with a problem, a secret or a favour to ask. Help, fib or pull rank: word gets around, and they remember." },
-    { id: "buzz", date: "2026-12-07", kind: "small", emoji: "🍻", title: "A drink has a catch now", adult: true, web: true,
+    { id: "buzz", date: "2026-12-07", kind: "small", emoji: "🍻", title: "A drink has a catch now", adult: true,
         text: "A drink at the Thirsty Scholar makes you charming and a bit wobbly. Don't drive after: let AUTO take you home. Coffee fixes the headache." },
     // ── 2026-12-06 ──
     { id: "sem", date: "2026-12-06", kind: "small", emoji: "🍋", title: "You're in sem!", where: "sem:campus",
