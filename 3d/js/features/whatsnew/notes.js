@@ -16,9 +16,10 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
-    // ── 2026-12-06 ──
-    { id: "buzz", date: "2026-12-06", kind: "small", emoji: "🍻", title: "A drink has a catch now", adult: true, web: true,
+    // ── 2026-12-07 ──
+    { id: "buzz", date: "2026-12-07", kind: "small", emoji: "🍻", title: "A drink has a catch now", adult: true, web: true,
         text: "A drink at the Thirsty Scholar makes you charming and a bit wobbly. Don't drive after: let AUTO take you home. Coffee fixes the headache." },
+    // ── 2026-12-06 ──
     { id: "sem", date: "2026-12-06", kind: "small", emoji: "🍋", title: "You're in sem!", where: "sem:campus",
         text: "Ima signed you up for Midreshet Tequila in Jerusalem. Go to class, sleep in your bunk, help Mrs. Ganz. Curfew is 11:30!" },
     { id: "jerusalem-things-to-do", date: "2026-12-06", kind: "small", emoji: "🚩", title: "Things to do in Jerusalem", where: "jlm:tour",
