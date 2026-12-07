@@ -2,9 +2,9 @@
 // ci/supermarket). A parody: its own name, its own brands, nobody real. Tune here; the code reads nothing else.
 // The jokes are about shoppers, lines and kugel — never about anything holy, never a people.
 
-/** THE SWITCH. Off: the towns keep their old houses / stores on the two lots and nothing here runs. `?market=1` / `?market=0`;
+/** THE SWITCH — ON for players since 2026-12-07 (it landed off). Off: the towns keep their old houses / stores on the two lots and nothing here runs. `?market=1` / `?market=0`;
  *  a test page only with `&enable=…market…`. (Parsed HERE, at import: the town files read it while they lay out.) */
-export const SWITCH = { on: false };
+export const SWITCH = { on: true };
 {
     const Q = typeof location !== "undefined" ? location.search : "";
     const QS = new URLSearchParams(Q).get("market");

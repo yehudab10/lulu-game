@@ -4545,7 +4545,7 @@ trouble". Behind `data.js › SWITCH` (ON since 2026-12-07; `?soldiers=1` / `?so
 
 ## Glatt Mahal (`features/market/`, roadmap 52, `ci/supermarket`)
 
-The big kosher supermarket: a parody Thursday-night mega-store in each town, a room she walks into. Behind `data.js › SWITCH`
+The big kosher supermarket: a parody Thursday-night mega-store in each town, a room she walks into. Behind `data.js › SWITCH` (ON for players since 2026-12-07; it landed off)
 (parsed in data.js at import, because the TOWN FILES read it while they lay out: `place.js › marketFace(was)` gives the
 face kind "market" only while it's on — off, Lakewood's Route 9 face 0,2 w keeps its homes and Midwood's Avenue L
 face 1,1 s its houses; both are house rows — realestate buys back a house a landmark replaces, while a player shop's front
