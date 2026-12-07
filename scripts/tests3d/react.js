@@ -156,13 +156,15 @@ module.exports = {
       t.check(`…and it comes to her (${got})`, got === "walletNext");
       await g(`(${D}.K.wait.spot.act(), true)`);
       await pickOpt(/Glad/); await talkOut();
-      t.check("the thread ends: \"slice\" (Grossman's on Moti's wall)", (await g(`ctx.react.end("wallet")`)) === "slice");
-      // the world shows it: Moti says so and the slice is on Grossman (a waiting offer — a thing, not coins)
+      t.check("the thread ends: \"slice\" (Grossman's on Shloimy's wall)", (await g(`ctx.react.end("wallet")`)) === "slice");
+      // the world shows it: Shloimy says so and the slice is on Grossman (a waiting offer — a thing, not coins)
       await g(`(ctx.interiors.shopsPizza.enter({ exit: () => { L3.setState("title"); } }), true)`);
       if (await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready`, "in the pizza shop", 90000)) {
-        await t.until(`(() => { const d = __lulu3d.ctx.connect.debug; return (d.last && d.last.id === "reactMotiSlice") || __interiors.room.t > 9; })()`, "Moti's line", 60000);
+        await t.until(`(() => { const d = __lulu3d.ctx.connect.debug; return (d.last && d.last.id === "reactMotiSlice") || __interiors.room.t > 9; })()`, "Shloimy's line", 60000);
         const L = await g(`ctx.connect.debug.last && ctx.connect.debug.last.id === "reactMotiSlice" ? ctx.connect.debug.last.line : ""`);
-        t.check(`🍕 Moti: "${L.slice(0, 60)}"`, /Grossman/.test(L));
+        t.check(`🍕 Shloimy: "${L.slice(0, 60)}"`, /Grossman/.test(L));
+        const kn = await g(`(ctx.connect.known().find(k => k.who === "pizza") || {}).at`);
+        t.check(`…Who knows you places him at his own shop, by its name ("${kn}")`, kn === "Slice of Sinai");
         const o = await g(`ctx.connect.offer`);
         t.check("…the slice waits for her on Grossman's account", !!o && o.where === "shopsPizza" && o.kind === "waive");
         await t.frames(8); await t.shot("react-world-moti");
@@ -303,7 +305,7 @@ module.exports = {
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(8);
       await g(`(ctx.phone.openPhone("messages", { pin: "connect" }), true)`); await t.frames(20);
       const L = await t.L(`(() => ({ txt: document.querySelector(".rx-ledger") ? document.querySelector(".rx-seen").textContent : "", asks: [...document.querySelectorAll(".rx-ask")].map(b => b.textContent) }))()`);
-      t.check(`🤝 the ledger in Who knows you: who owes her + Ask (${L.asks.join(" · ")})`, /Feldman owes you one/.test(L.txt) && L.asks.some(a => /kugel/.test(a)), JSON.stringify(L));
+      t.check(`🤝 the ledger in Who knows you: who owes her + Ask (${L.asks.join(" · ")})`, /Birnbaum owes you one/.test(L.txt) && L.asks.some(a => /kugel/.test(a)), JSON.stringify(L));
       await t.shot("react-ledger-upright");
       await t.L(`[...document.querySelectorAll(".rx-ask")].find(b => /kugel/.test(b.textContent)).click()`); await t.frames(6);
       t.check(`…asked: a plate of kugel (🍽️ fed), the debt spent, no coins out (${c0} → ${await coins()})`, (await g(`!!(ctx.perks.has("fed"))`)) && (await g(`ctx.react.ledger().theyOwe.length`)) === 0 && (await coins()) === c0);
@@ -332,7 +334,7 @@ module.exports = {
       t.check(`🤫 on foot she can OVERHEAR one ("${(L0[0] || "").slice(0, 70)}…")`, /to someone else/.test(L0[0] || ""));
       await g(`ctx.react.learn("roses")`);
       const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
-      t.check(`…the one who'd want it (Mrs. Feldman — Grossman's feud) asks (${id})`, id === "secretAsk" && (await g(`${D}.S.wait.who`)) === "feldman");
+      t.check(`…the one who'd want it (Mrs. Birnbaum — Grossman's feud) asks (${id})`, id === "secretAsk" && (await g(`${D}.S.wait.who`)) === "feldman");
       const r = await answer(/warn them/);
       t.check("…she warns Mr. Grossman instead: he owes her one (an alibi)", r.ok && (await g(`ctx.react.favours("grossman").map(f => f.id).join()`)) === "alibi", JSON.stringify(r.opts));
     });
@@ -341,8 +343,8 @@ module.exports = {
       await g(`(${D}.offer("argue"), true)`);
       t.check("🗯️ two of the cast arguing on the corner: they call her over (a ✋, no pop-up)", (await g(`(ctx.react.waiting || {}).id`)) === "argue");
       await g(`(${D}.run("argue"), true)`);
-      const r = await pickOpt(/Side with Mrs. Feldman/); await talkOut();
-      t.check("…she sides with Mrs. Feldman: Feldman owes her one, Grossman turns up as a RIVAL where she goes", r.ok && (await g(`ctx.react.ledger().theyOwe.some(x => x[0] === "feldman")`)) && (await g(`ctx.react.lines().some(l => l.rival === "grossman")`)), JSON.stringify(r.opts));
+      const r = await pickOpt(/Side with Mrs. Birnbaum/); await talkOut();
+      t.check("…she sides with Mrs. Birnbaum: Birnbaum owes her one, Grossman turns up as a RIVAL where she goes", r.ok && (await g(`ctx.react.ledger().theyOwe.some(x => x[0] === "feldman")`)) && (await g(`ctx.react.lines().some(l => l.rival === "grossman")`)), JSON.stringify(r.opts));
       await g(`(${D}.S.ends.knish = "done", ${D}.marksNow(), true)`);
       t.check(`🧥 the world keeps the marks: after she reported him, ${await g(`ctx.react.person("knish").name`)} (${await g(`ctx.react.person("knish").at`)}); ${await g(`ctx.react.person("pomerantz").name`)}`,
         (await g(`ctx.react.person("knish").name`)) === "Mr. Knish" && /Sergeant/.test(await g(`ctx.react.person("pomerantz").name`)));
@@ -361,7 +363,7 @@ module.exports = {
       await g(`(ctx.connect.debug.reset(), ctx.react.ask("moti", "slice"), true)`);
       const txt = await g(`[ctx.react.seenHtml(), ctx.react.chat().map(m => m.text).join(" | "), ctx.connect.waitingLine(), ctx.react.lines().map(l => l.line).join(" | ")].join(" | ")`);
       const w = await g(`ctx.connect.waitingLine()`);
-      t.check(`a waiting offer reads as a sentence with the real place + person ("${w}")`, /waiting for you at Pizza Shmizza/.test(w) && /Moti/.test(w));
+      t.check(`a waiting offer reads as a sentence with the real place + person ("${w}")`, /waiting for you at Slice of Sinai/.test(w) && /Shloimy/.test(w));
       const bad = ["at behind", "at at", "undefined", "null", "[object", "NaN", "<b></b>", "· now: ."].filter(x => txt.includes(x));
       t.check(`no ledger / chat / street / waiting line has a template bug (${bad.join(", ") || "none"})`, bad.length === 0, txt.slice(0, 400));
       await g(`(ctx.connect.debug.reset(), ${D}.reset(), true)`);

@@ -1,4 +1,4 @@
-// features/react/situations/drinks.js — 🍻 THE DRINKS CHAIN (18+): Sol cuts her off and remembers how she took it; Chaim
+// features/react/situations/drinks.js — 🍻 THE DRINKS CHAIN (18+): Sol cuts her off and remembers how she took it; Lipa
 // had "a number" and wants her to drive him home. A row (see situations/index.js for the whole shape):
 //   { id, chain, thread, who, where: "street" | "room:<id>" | "text", person: [room person ids], adult, weight, cooldown,
 //     when(F), hook (the one line said walking up / the text), ask (the question), choices: [{ key, label, needs, cost,
@@ -43,7 +43,7 @@ export const ROWS = [
           { key: "walk", label: "🚪 Walk out on it", needs: { fn: F => was(F, "one") || was(F, "tab") }, say: "…Did she just— SHE DID. Schlomo! The magnet stays!", end: "tab", marks: { crooked: 2 } },
       ] },
 
-    // ── 🚗 Chaim had "a number" and wants her to drive (on foot in town, with a drink in her too) ──
+    // ── 🚗 Lipa had "a number" and wants her to drive (on foot in town, with a drink in her too) ──
     { id: "friendDrive", chain: "drinks", thread: "chaim", who: "chaim", where: "street", adult: true, weight: 3,
       when: F => F.drinking(),
       hook: "Lulu! LULU. Can you drive me home? I had… a number.",
@@ -52,11 +52,11 @@ export const ROWS = [
           { key: "auto", label: "⚡ Call him a Tushla on AUTO", cost: 12, say: "A robot drives me? Like a KING. Tell it I'm a king.", flags: { chaimHome: "auto" }, marks: { trusted: 1 } },
           { key: "couch", label: "🛋️ \"Sleep on Ima's couch\"", say: "Your mother's couch! The one with the plastic! I'll stick to it. Literally.", flags: { chaimHome: "couch" }, marks: { generous: 1 }, owe: { chaim: 1 } },
           { key: "drive", label: "🔑 Fine — give me the keys", say: "WHEEEE— wait, which one's the brake? Kidding. Which one is it?", flags: { chaimHome: "drove" }, marks: { wild: 2 } },
-          { key: "mess", label: "🫵 \"You're a mess, Chaim\"", stance: "blunt",
+          { key: "mess", label: "🫵 \"You're a mess, Lipa\"", stance: "blunt",
             ok: { say: "…I am a mess. Okay. I'll walk. Slowly. In a straight line. Ish.", flags: { chaimHome: "walked" } },
             no: { say: "A MESS? Fine! I'll drive MYSELF!", flags: { chaimHome: "selfdrove" } } },
       ] },
-    // ── …the next played day: Chaim's thanks (texted), or the hedge on Avenue J has questions ──
+    // ── …the next played day: Lipa's thanks (texted), or the hedge on Avenue J has questions ──
     { id: "chaimThanks", chain: "drinks", thread: "chaim", who: "chaim", where: "text", adult: true, weight: 3,
       when: F => F.since("friendDrive") >= 1 && ["auto", "couch", "walked"].includes(F.flag("chaimHome")),
       hook: "My head hurts. My car is fine. My dignity is… we'll see. You're a mensch.",
@@ -67,13 +67,13 @@ export const ROWS = [
       ] },
     { id: "chaimCops", chain: "drinks", thread: "chaim", who: "pomerantz", where: "street", adult: true, weight: 4,
       when: F => F.since("friendDrive") >= 1 && ["drove", "selfdrove"].includes(F.flag("chaimHome")),
-      hook: "Lulu. A word. Somebody drove a Buick through Mrs. Feldman's hedge last night.",
+      hook: "Lulu. A word. Somebody drove a Buick through Mrs. Birnbaum's hedge last night.",
       ask: "The hedge is shaped like a car now. Know anything about it?",
       choices: [
           { key: "lie", label: "🤥 \"Must've been the wind\"", stance: "lie",
             ok: { say: "The wind. Huh. A strong wind. With a Buick. …Fine. Drive safe.", end: "clean" },
             no: { say: "The hedge has your friend's paint AND your scarf in it. Pay the hedge, Lulu.", end: "known", cost: 30 } },
-          { key: "own", label: "🙋 \"It was us. I'll pay the hedge.\"", cost: 30, say: "Honest. Rare. The hedge thanks you. Mrs. Feldman doesn't, yet.", end: "owned", marks: { trusted: 1 } },
+          { key: "own", label: "🙋 \"It was us. I'll pay the hedge.\"", cost: 30, say: "Honest. Rare. The hedge thanks you. Mrs. Birnbaum doesn't, yet.", end: "owned", marks: { trusted: 1 } },
           { key: "prove", label: "🫵 \"Prove it\"", stance: "blunt",
             ok: { say: "…I can't. The hedge won't testify. Go.", end: "clean" },
             no: { say: "Oh, I'll prove it. I've got time. I've got a LOT of time.", end: "known" } },
@@ -97,7 +97,7 @@ export const WORLD = [
 ];
 /** What the block says as she walks by (one now and then, inside the shared speech turn). */
 export const LINES = [
-    { end: ["chaim", "mensch"], line: "Chaim says you're a mensch. He says it to EVERYBODY. Loudly." },
+    { end: ["chaim", "mensch"], line: "Lipa says you're a mensch. He says it to EVERYBODY. Loudly." },
     { end: ["chaim", "known"], line: "Watch your hedges, everybody — Lulu's out!" },
     { end: ["chaim", "owned"], line: "She paid for the hedge herself. Who does that?" },
 ];

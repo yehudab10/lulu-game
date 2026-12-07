@@ -17,6 +17,8 @@
 // town, if she's standing in it) · town · loss() (casino coins lost today) · bet() (all-time casino bets) · lanesBest() ·
 // tickets() · hotelGuest() · notoriety() · tkaSuite() · flewBusiness() (features/ilhotel).
 
+import { ROOMS } from "../shops/data.js";      // (the places' real names, per town)
+
 export const PEOPLE = {
     sheldon: { name: "Sheldon", at: "East Midwood Lanes", icon: "🎳", color: "#5D4037" },
     sol: { name: "Sol", at: "the Thirsty Scholar", icon: "🍸", color: "#8E1E3C" },
@@ -31,13 +33,13 @@ export const PEOPLE = {
     sid: { name: "The hotel bar", at: "the TKA Hotel", icon: "🛎️", color: "#B71C1C" },
     lou: { name: "Lou", at: "the plane's lounge", icon: "✈️", color: "#0D47A1" },
     candy: { name: "The candy man", at: "the shul", icon: "🍭", color: "#6A1B9A" },
-    pizza: { name: "The pizza shop", at: "Pizza Shmizza", icon: "🍕", color: "#D84315" },
+    pizza: { name: "The pizza shop", at: `${ROOMS.pizza.midwood.name} or ${ROOMS.pizza.lakewood.name}`, icon: "🍕", color: "#D84315" },
     aharoni: { name: "Mr. Aharoni", at: "the King Dovid, Jerusalem", icon: "🛎️", color: "#1F3B6B" },
 };
 
 /** Where an offer waits, as a place name a sentence can use ("… waiting for you at <this>"). */
 export const PLACE = {
-    shopsPizza: "Pizza Shmizza", shopsBakery: "the bakery", bar: "the Thirsty Scholar", police: "the precinct", lanes: "East Midwood Lanes",
+    shopsPizza: `${ROOMS.pizza.midwood.name} or ${ROOMS.pizza.lakewood.name}`, shopsBakery: ROOMS.bakery.midwood.name, bar: "the Thirsty Scholar", police: "the precinct", lanes: "East Midwood Lanes",
     clothesShop: "the clothes shop", hotelLobby: "the TKA Hotel's bar", hotelPlane: "the plane's lounge", sal: "Mazelati of Monsey",
     ilLobby: "the King Dovid", coach: "the Mazel Trails coach",
 };

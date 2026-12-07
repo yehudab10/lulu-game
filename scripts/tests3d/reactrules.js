@@ -30,7 +30,7 @@ module.exports = {
 
     // ── deeds: who SAW it ──
     const deeds = [{ k: "x", m: { generous: 3 }, w: ["feldman"], g: "street", d: 0 }];
-    t.check("Mrs. Feldman saw her kindness: generous to HER", R.level("generous", "feldman", {}, deeds, CAST) >= 2);
+    t.check("Mrs. Birnbaum saw her kindness: generous to HER", R.level("generous", "feldman", {}, deeds, CAST) >= 2);
     t.check("…Officer Knish didn't see it (a person knows only what they saw)", R.level("generous", "knish", {}, deeds, CAST) === 0);
     t.check("…the block knows it (one of theirs saw)", R.level("generous", "street", {}, deeds, CAST) >= 2);
     t.check("…the precinct doesn't", R.level("generous", "law", {}, deeds, CAST) === 0);
@@ -59,9 +59,9 @@ module.exports = {
       if (JSON.stringify(ST.resolve(s, CAST[id], p)) !== JSON.stringify(ST.resolve(s, CAST[id], p))) same = false;
     }
     t.check("a stance's outcome is the same every time for the same facts (no dice to re-roll)", same);
-    t.check("natures decide: an envelope works on greedy Sal, never on strict Mrs. Teitelbaum", ST.resolve("bribe", CAST.sal, P()).ok && !ST.resolve("bribe", CAST.teitelbaum, P({ lv: { crooked: 3 } })).ok);
-    t.check("a threat bounces off tough Mr. Pincus even when she's feared; soft Yanky folds", !ST.resolve("threaten", CAST.pincus, P({ lv: { feared: 3 } })).ok && ST.resolve("threaten", CAST.yanky, P({ lv: { feared: 2 } })).ok);
-    t.check("a lie fools soft Chaim, not nosy Mrs. Gold; caught once → harder with that person", ST.resolve("lie", CAST.chaim, P()).ok && !ST.resolve("lie", CAST.gold, P()).ok && !ST.resolve("lie", CAST.chaim, P({ liar: true })).ok);
+    t.check("natures decide: an envelope works on greedy Sal, never on strict Mr. Stempler", ST.resolve("bribe", CAST.sal, P()).ok && !ST.resolve("bribe", CAST.teitelbaum, P({ lv: { crooked: 3 } })).ok);
+    t.check("a threat bounces off tough Mr. Pincus even when she's feared; soft Ezzy folds", !ST.resolve("threaten", CAST.pincus, P({ lv: { feared: 3 } })).ok && ST.resolve("threaten", CAST.yanky, P({ lv: { feared: 2 } })).ok);
+    t.check("a lie fools soft Lipa, not nosy Mrs. Fruchter; caught once → harder with that person", ST.resolve("lie", CAST.chaim, P()).ok && !ST.resolve("lie", CAST.gold, P()).ok && !ST.resolve("lie", CAST.chaim, P({ liar: true })).ok);
     t.check("pulling rank needs real standing (rung 3 fails with proud Sal, rung 5 works with the greedy mayor)", !ST.resolve("rank", CAST.sal, P({ rung: 3 })).ok && ST.resolve("rank", CAST.mayor, P({ rung: 5 })).ok);
     t.check("trust pays: a lie lands with someone who trusts her", !ST.resolve("lie", CAST.pomerantz, P()).ok && ST.resolve("lie", CAST.pomerantz, P({ lv: { trusted: 3 } })).ok);
     t.check("every stance leaves a mark for both outcomes (the crooked way closes doors)", ST.ORDER.every(s => ST.MARKS[s] && ST.MARKS[s].ok && ST.MARKS[s].no) && ST.MARKS.bribe.ok.crooked > 0);
@@ -122,7 +122,7 @@ module.exports = {
     t.check("a chosen row is done (once)", !R.eligible(rows, envOf({ now: 2e12 })).some(r => r.id === a.id));
     t.check("no street channel, no text → nothing on the street or the phone", R.eligible(rows, envOf({ chan: { street: false, room: null, text: false } })).length === 0);
     const Fd = R.view({ lv: () => 0, state: "drunk", rung: 0, coins: 500, town: "midwood", day: 0, adult: true, S: { chose: {}, flags: {} } });
-    t.check("drunk on foot: Chaim's ask can come (18+ on)", R.eligible(rows, envOf({ F: Fd })).some(r => r.id === "friendDrive"));
+    t.check("drunk on foot: Lipa's ask can come (18+ on)", R.eligible(rows, envOf({ F: Fd })).some(r => r.id === "friendDrive"));
     t.check("…ctx.adult off: no 18+ row at all", !R.eligible(rows, envOf({ F: Fd, adult: false, chan: { street: true, room: "bar", text: true } })).some(r => r.adult));
 
     // ═══ LANDINGS 4–6 ═══
@@ -133,13 +133,13 @@ module.exports = {
     t.check("every person has a group, a nature (known traits) and where to find them", cids.every(a => D.GROUPS[CAST[a].group] && (CAST[a].nature || []).every(n => ["soft", "proud", "greedy", "strict", "nosy", "tough"].includes(n)) && CAST[a].at));
     t.check("where they are by the hour (the bartender's at the bar in the evening, home asleep by day)", /bar/.test(C.whereAt("sol", 20)) && /asleep/.test(C.whereAt("sol", 10)));
     const G = SO.graph(CAST);
-    t.check("relations read both ways (Feldman ⇄ Grossman: a feud)", G.feldman.grossman === "feud" && G.grossman.feldman === "feud");
+    t.check("relations read both ways (Birnbaum ⇄ Grossman: a feud)", G.feldman.grossman === "feud" && G.grossman.feldman === "feud");
     // ── witnesses + gossip ──
     const dw = { k: "wallet:keep", m: { crooked: 2 }, w: ["yanky"], g: "street", d: 0 };
     const k0 = SO.knowers(dw, CAST, G, 0), k1 = SO.knowers(dw, CAST, G, 1), k3 = SO.knowers(dw, CAST, G, 3);
-    t.check(`day 0: Yanky saw it, and his family hears at once (${[...k0.keys()].join(", ")})`, k0.has("yanky") && k0.has("gold") && !k0.has("teitelbaum"));
-    t.check(`day 1: Mrs. Gold's friend Mrs. Teitelbaum has heard (${[...k1.keys()].length} know)`, k1.has("teitelbaum") && k1.get("teitelbaum").from === "gold");
-    t.check(`day 3: it reached City Hall's mayor through Teitelbaum, never more than ${SO.HOPS} tellers away (${[...k3.keys()].join(", ")})`, k3.has("mayor") && [...k3.values()].every(v => v.hop <= SO.HOPS));
+    t.check(`day 0: Ezzy saw it, and his family hears at once (${[...k0.keys()].join(", ")})`, k0.has("yanky") && k0.has("gold") && !k0.has("teitelbaum"));
+    t.check(`day 1: Mrs. Fruchter's friend Mr. Stempler has heard (${[...k1.keys()].length} know)`, k1.has("teitelbaum") && k1.get("teitelbaum").from === "gold");
+    t.check(`day 3: it reached City Hall's mayor through Mr. Stempler, never more than ${SO.HOPS} tellers away (${[...k3.keys()].join(", ")})`, k3.has("mayor") && [...k3.values()].every(v => v.hop <= SO.HOPS));
     const kd = R.level("crooked", "hall", {}, SO.known([dw], CAST, G, 0), CAST), kd3 = R.level("crooked", "hall", {}, SO.known([dw], CAST, G, 3), CAST);
     t.check(`City Hall's opinion follows the story: crooked ${kd} on the day → ${kd3} once it got there`, kd === 0 && kd3 >= 1);
     const tough = { k: "x", m: { wild: 2 }, w: ["pincus"], g: "street", d: 0 };
@@ -147,7 +147,7 @@ module.exports = {
     t.check("what nobody saw is a SECRET: it counts nowhere and travels nowhere", SO.knowers({ k: "x", m: { crooked: 3 }, w: [], d: 0 }, CAST, G, 9).size === 0
       && R.level("crooked", "street", {}, SO.known([{ k: "x", m: { crooked: 3 }, w: [], g: "street", d: 0, s: true }], CAST, G, 9), CAST) === 0);
     const hushed = Object.assign({}, dw, { h: ["yanky"] });
-    t.check("a HUSHED witness doesn't pass it on (Yanky kept quiet: only Yanky knows)", SO.knowers(hushed, CAST, G, 9).size === 1);
+    t.check("a HUSHED witness doesn't pass it on (Ezzy kept quiet: only Ezzy knows)", SO.knowers(hushed, CAST, G, 9).size === 1);
     const loud = { k: "x", m: { wild: 1 }, w: ["kvetchman"], g: "street", d: 0, loud: true };
     t.check("LOUD (a refused hush): the whole of the teller's group knows the next day", cids.filter(i => CAST[i].group === "street").every(i => SO.knowers(loud, CAST, G, 1).has(i)));
     const G2 = SO.graph(CAST, { "feldman|grossman": "" });
@@ -177,7 +177,7 @@ module.exports = {
     const FS = { owe: {}, used: {}, cold: {} };
     t.check("nobody owes her → nothing to ask", FV.askable("feldman", FS, 0, true).length === 0);
     FV.owe(FS, "feldman", 1, D.FAVOUR.owe);
-    t.check("Mrs. Feldman owes her one → a kugel or an alibi", FV.askable("feldman", FS, 0, true).map(f => f.id).join() === "kugel,alibi");
+    t.check("Mrs. Birnbaum owes her one → a kugel or an alibi", FV.askable("feldman", FS, 0, true).map(f => f.id).join() === "kugel,alibi");
     const sp = FV.spend("feldman", "kugel", FS, 0, true);
     t.check("ONE-SHOT: asking spends the debt (nothing more to ask)", sp && sp.id === "kugel" && !FS.owe.feldman && FV.askable("feldman", FS, 0, true).length === 0 && FV.spend("feldman", "kugel", FS, 0, true) === null);
     FV.owe(FS, "feldman", 1, D.FAVOUR.owe);
@@ -193,5 +193,45 @@ module.exports = {
     const soc = all.filter(r => SI.RECURRING.includes(r.id));
     t.check(`the recurring rows (${soc.map(r => r.id).join(", ")}): "Not now" is the runner's; each has 2–4 choices and nobody to be about = never offered`, soc.length === 4 && soc.every(r => r.choices.length >= 2 && r.choices.length <= 4 && r.once === false && r.cooldown >= 60)
       && soc.every(r => { const F0 = R.view({ lv: () => 0, state: "sober", S: { chose: {}, flags: {} }, day: 0 }); Object.assign(F0, { hush: () => null, secret: () => null, callIn: () => "", argue: () => null }); return !r.when(F0); }));
+
+    // ── 🪪 the name audit: the game's own people under their own names (known.js; read from their features' data) ──
+    {
+      const fs = require("fs");
+      const feat = path.join(base, "..");
+      const KN = await imp("known.js");
+      const bad = [];
+      for (const id in KN.KNOWN) {
+        const k = KN.KNOWN[id].get(), c = CAST[id];
+        if (!c) { bad.push(id + ": not in the cast"); continue; }
+        if (KN.bare(k.name) !== c.name) bad.push(`${id}: "${c.name}" ≠ ${KN.KNOWN[id].src} "${k.name}"`);
+        if (k.at && k.at !== c.at) bad.push(`${id}: at "${c.at}" ≠ "${k.at}"`);
+      }
+      for (const id in KN.TEXT) {
+        const T = KN.TEXT[id], src = fs.readFileSync(path.join(feat, T.file), "utf8");
+        if (!CAST[id] || CAST[id].name !== T.name) bad.push(`${id}: "${CAST[id] && CAST[id].name}" ≠ "${T.name}"`);
+        if (!src.includes(`name: "${T.name}"`)) bad.push(`${id}: ${T.file} no longer says name: "${T.name}"`);
+      }
+      t.check(`every cast member the game already has resolves to that feature's record and the names are equal${bad.length ? " — " + bad.join(" · ") : ""}`, bad.length === 0);
+      const must = ["sol", "schlomo", "pomerantz", "ostrow", "mayor", "teitelbaum", "lefkowitz", "sal", "moti", "rubin", "tuvia", "teller", "sheldon", "lenny", "shmerel", "ima", "gabbai", "rebbetzin", "eimBayit", "drFeh", "ruchie"];
+      const rows = KN.audit(), miss = must.filter(id => (rows.find(r => r.id === id) || {}).src === "new");
+      t.check(`the roles the game already has are all mapped to a source (${rows.filter(r => r.src !== "new").length} of ${rows.length}; missing: ${miss.join(", ") || "none"})`, miss.length === 0);
+      // the invented ones: no first name (or "Title Surname") one of the game's people already uses
+      const all = [];
+      (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, f.name); if (f.isDirectory()) { if (f.name !== "react") walk(q); } else if (f.name.endsWith(".js")) all.push(fs.readFileSync(q, "utf8")); } })(feat);
+      const text = all.join("\n"), clash = [];
+      for (const r of rows.filter(r => r.src === "new" || r.src.startsWith("new"))) {
+        const n = r.name;
+        if (/^The /.test(n)) continue;                    // a role ("The officer"), not a name
+        const first = /^(Mr\.|Mrs\.|Officer|Yenta) /.test(n) ? n : n.split(" ")[0];
+        const re = new RegExp(`name: "${first.replace(/[.]/g, "\\.")}\\b`);
+        if (re.test(text)) clash.push(`${r.id} "${n}"`);
+      }
+      t.check(`no invented name is one the game already gives someone (${rows.filter(r => r.src.startsWith("new")).map(r => r.name).join(", ")})${clash.length ? " — clash: " + clash.join(", ") : ""}`, clash.length === 0);
+      // the old names are gone from every line react says
+      const said = fs.readdirSync(base).concat(fs.readdirSync(path.join(base, "situations")).map(f => "situations/" + f)).filter(f => f.endsWith(".js") && f !== "known.js")
+        .map(f => fs.readFileSync(path.join(base, f), "utf8")).join("\n");
+      const old = ["Moti", "Lenny", "Teitelbaum", "Lefkowitz", "Mrs. Rubin", "Mrs. Gold", "Yanky", "Malka", "Yossi", "Chaim", "Dr. Feh", "Pizza Shmizza", "Mrs. Feldman"].filter(w => new RegExp(`\\b${w.replace(".", "\\.")}\\b`).test(said));
+      t.check(`no line react says still uses an old name (${old.join(", ") || "none left"})`, old.length === 0);
+    }
   },
 };

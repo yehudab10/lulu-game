@@ -19,10 +19,10 @@
   `callIn` after 2 played days, "not this time" = their favours closed 7 days + trusted −2 told LOUD. One small addition
   outside: `ctx.connect.give(o)`.
 - (6) the marks: `MARKED` (Knish → Mr. Knish at the unemployment office, Sergeant Pomerantz, Sol's seltzer, the
-  Shmooze's Editor-in-Chief, Chaim + Malka on the bench), Sol pours seltzer at the bar's drink spot after the seltzer end,
+  Shmooze's Editor-in-Chief, Lipa + Blimi on the bench), Sol pours seltzer at the bar's drink spot after the seltzer end,
   a rival's line where she goes (7 played days), Big Schlomo's shut door after a refused call-in, `argue` on the corner
   (side / shake hands → the feud is gone from the map), Dodah Ruchie's text abroad (one a trip).
-- Not built (no hook): Tuvia's tow, the teller's late fee, Dr. Feh's note for court, the Eim Bayit's curfew, the
+- Not built (no hook): Tuvia's tow, the teller's late fee, the doctor's note for court, Miriam the Eim Bayit's curfew, the
   realtor's first look, the gabbai (a gossip node only — paperwork, never the service); shop signs / hours changing, a
   bench or a wall with her name (no 3D prop: the marks are lines, names and doors).
 
@@ -93,7 +93,50 @@
 - How often: the first approach no sooner than 3 min of play into a run (`TUNE.firstGap` 180 s), then ≥ 9 min of play
   between approaches (`TUNE.gap` 540 s), ≤ 5 a played day (`TUNE.perDay`), never the same person twice in a row, and a row
   that was ignored / "Not now" rests 30 real minutes. An hour of play: at most ~6 chances, capped at 5 a played day.
-- Wording: connect's pin is `ctx.connect.waitingLine()` — "🍕 A slice on the house — waiting for you at Pizza Shmizza
-  (from Moti)." (`connect/data.js › PLACE` names each place); the `react` test checks the ledger + chat + pin for
+- Wording: connect's pin is `ctx.connect.waitingLine()` — "🍕 A slice on the house — waiting for you at Slice of Sinai
+  (from Shloimy)." (the giver's own place, `o.place`; connect's own rows read the shops' names) (`connect/data.js › PLACE` names each place); the `react` test checks the ledger + chat + pin for
   "at behind", "at at", "undefined", "null", "[object", empty names.
 - 🥯 has its own bagel icon in `core/icons.js` (it showed as a pizza slice).
+
+## The name audit (coordinator, 2026-12-07)
+Every cast member who IS someone the game already has goes by that person's name, place and look, read from that
+feature's data (`known.js › KNOWN`, laid over `cast.js` at load; `TEXT` for people who live only inside a room builder —
+the test checks the file still names them). Where a role differs per town it's MIDWOOD's. ids never changed (saves), only
+what's shown. `reactrules` checks: every mapped id resolves and the names are equal; every role below is mapped; no
+invented name is one the game already gives someone (it caught "Mrs. Feldman, P.I." in hustle → ours is Mrs. Birnbaum);
+no line react says still uses an old name.
+
+| cast id | shown as | source |
+|---|---|---|
+| sol | Sol | interiors/bar.js › bartender |
+| schlomo | Big Schlomo | interiors/bar.js › bouncer |
+| chaim | Lipa | new (was Chaim — Big Chaim bowls at the lanes) |
+| pomerantz | Officer Pomerantz | interiors/police.js › deskcop (+ connect › PEOPLE.desk) |
+| knish | Officer Knish | new |
+| ostrow | Captain Ostrow | power/data.js › CAPTAIN |
+| trafficCop | The officer | new (a role: the traffic stop's officer) |
+| mayor | The mayor | cityhall/data.js › TOWNS.midwood.mayor — look + Midwood Borough Hall; the NAME is withheld: react's mayor asks a crooked favour and Midwood's mayor's name is a pun on a real one (no real-world politics) |
+| teitelbaum | Mr. Stempler | cityhall/lobby.js › CLERK_LOOKS.permits |
+| lefkowitz | Mendel Brick (Brick by Brick Realty) | realestate/data.js › REALTORS.midwood |
+| kvetchman | Yenta Kvetchman | new (her paper: power/data.js › STORY.paper, The Midwood Shmooze) |
+| sal | Sal Mazel | dealers/data.js › SAL |
+| moti | Shloimy (Slice of Sinai) | shops/data.js › ROOMS.pizza.midwood.server (Lakewood's is Mendy at Pizza Shmizza) |
+| rubin | Mrs. Glick (Challah-Day Inn) | shops/data.js › ROOMS.bakery.midwood.server |
+| tuvia | Tuvia | coach/index.js › PEOPLE.tuvia |
+| teller | Rhoda (Savings & Bagel) | bank/data.js › BANKS.midwood.teller (Lakewood's is Gitty) |
+| sheldon | Sheldon (East Midwood Lanes) | lanes/data.js › SHELDON |
+| lenny | Sid (the TKA Hotel's bar) | hotel/data.js › BAR (Lenny is the casino's host — a different man) |
+| shmerel | Shmerel (his van) | shops/data.js › BLACK |
+| ima | Ima | community/lines.js › ORGS.ima |
+| feldman | Mrs. Birnbaum | new (was Mrs. Feldman — hustle has Mrs. Feldman, P.I.) |
+| grossman | Mr. Grossman | new |
+| pincus | Mr. Pincus | new |
+| gold | Mrs. Fruchter | new (was Mrs. Gold — City Hall's Mrs. Tziporah Gold, the realtor Shprintzy Gold) |
+| yanky | Ezzy | new (was Yanky — Yanky's 24-Hour Makolet) |
+| malka | Blimi | new (was Malka — Malka the meter maid) |
+| yossi | Bentzy | new (was Yossi — the valet, the lanes' birthday boy) |
+| gabbai | The gabbai | shul/room.js › gabbai |
+| rebbetzin | The rebbetzin | shul/room.js › rebb |
+| eimBayit | Miriam | sem/data.js › CAST.eim |
+| drFeh | The doctor (Midwood General) | interiors/hospital.js › doctor + places/data.js › NAMES.midwood.hospital (St. Shloimy's is Lakewood's) |
+| ruchie | Dodah Ruchie | ilhotel/data.js › PLACES.ruchie.aunt |

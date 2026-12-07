@@ -1,4 +1,4 @@
-// features/react/situations/block.js — 🏘️ PLAIN NEIGHBOURHOOD LIFE: Yanky broke his mother's window and wants a cover
+// features/react/situations/block.js — 🏘️ PLAIN NEIGHBOURHOOD LIFE: Ezzy broke his mother's window and wants a cover
 // story (a big bird). Some situations have no clean answer. Row shape: situations/drinks.js.
 
 const kd = (F, ...v) => v.includes(F.flag("kid"));
@@ -25,15 +25,15 @@ export const ROWS = [
           { key: "supper", label: "🍗 \"Tuesday. I'll be there.\"", needs: { fn: F => kd(F, "told") }, say: "Seven o'clock. Bring nothing. Bring dessert.", end: "supper", boost: "fed" },
           { key: "shoot", label: "😊 \"It means I don't lie to your mother\"", needs: { fn: F => kd(F, "snitched") }, say: "…That's a weird superpower. Okay.", end: "truth" },
           { key: "bird", label: "🐦 \"It was a BIG bird\"", stance: "lie", needs: { fn: F => kd(F, "covered", "ran") },
-            ok: { say: "…A big bird. Fine. I'll call the bird people. Yanky, you're helping me sweep.", end: "bird" },
+            ok: { say: "…A big bird. Fine. I'll call the bird people. Ezzy, you're helping me sweep.", end: "bird" },
             no: { say: "Lulu. You flapped your arms. NOBODY flaps their arms. I'm telling the block you lie like a rug. A nice rug.", end: "busted" } },
-          { key: "truth", label: "🙋 \"It was Yanky. He's sorry.\"", needs: { fn: F => kd(F, "covered", "ran") }, say: "I KNEW it. Thank you. Yanky — inside. NOW.", end: "truth", marks: { trusted: 1 } },
+          { key: "truth", label: "🙋 \"It was Ezzy. He's sorry.\"", needs: { fn: F => kd(F, "covered", "ran") }, say: "I KNEW it. Thank you. Ezzy — inside. NOW.", end: "truth", marks: { trusted: 1 } },
       ] },
 ];
 
 export const WORLD = [];
 export const LINES = [
-    { end: ["yanky", "bird"], line: "Yanky waves at you like you're a rock star. A rock star who saw a big bird." },
-    { end: ["yanky", "busted"], line: "Mrs. Gold says you lie like a rug. A NICE rug. Still a rug." },
-    { end: ["yanky", "supper"], line: "Mrs. Gold's chicken! You got invited for the chicken? Nobody gets the chicken." },
+    { end: ["yanky", "bird"], line: "Ezzy waves at you like you're a rock star. A rock star who saw a big bird." },
+    { end: ["yanky", "busted"], line: "Mrs. Fruchter says you lie like a rug. A NICE rug. Still a rug." },
+    { end: ["yanky", "supper"], line: "Mrs. Fruchter's chicken! You got invited for the chicken? Nobody gets the chicken." },
 ];

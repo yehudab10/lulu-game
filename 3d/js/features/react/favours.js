@@ -36,8 +36,8 @@ export const FAVOURS = {
     yossi: [{ id: "coffee", label: "A coffee off the back of the bike", do: "boost", boost: "coffee", cd: 2 }],
 };
 /** Who has no favour on purpose: Tuvia (no tow hook takes a favour yet), the teller (the bank's fees aren't a hook), the
- *  gabbai (paperwork only — never the service; no hook for the lists), the Eim Bayit (curfew lives in yeshiva, no hook),
- *  Dr. Feh (court takes no note yet), Ima (she does it anyway), the mayor (that's features/power's ladder). */
+ *  gabbai (paperwork only — never the service; no hook for the lists), Miriam the Eim Bayit (curfew lives in yeshiva, no hook),
+ *  the doctor at Midwood General (court takes no note yet), Ima (she does it anyway), the mayor (that's features/power's ladder). */
 
 /** What she can ask `who` right now (pure): S = { owe, used: { "who:id": played day }, cold: { who: until day } }. */
 export function askable(who, S, day, adult) {
@@ -75,7 +75,7 @@ export const CALLIN = {
     feldman: { ask: "Lulu, sweetheart. My nephew's moving Sunday. You have a car. You see where I'm going.", yes: "I'll drive the boxes", cost: 0 },
     knish: { ask: "Hey. Remember me looking away? My cousin's raffle. Tickets are thirty.", yes: "Buy a ticket", cost: 30 },
     mayor: { ask: "A ribbon-cutting Sunday. I need a crowd. You're a crowd.", yes: "Show up and clap", cost: 0 },
-    gold: { ask: "You owe me. Yanky needs someone to hear his spelling words. All forty.", yes: "Forty words it is", cost: 0 },
+    gold: { ask: "You owe me. Ezzy needs someone to hear his spelling words. All forty.", yes: "Forty words it is", cost: 0 },
     kvetchman: { ask: "I kept quiet for you. Now: an exclusive. Anything. Make it juicy.", yes: "Give her a small one", cost: 0 },
     lefkowitz: { ask: "I need a warm body at an open house Sunday. Look interested.", yes: "Look VERY interested", cost: 0 },
     grossman: { ask: "My gutters. You're young. I'm not.", yes: "Clean the gutters", cost: 0 },

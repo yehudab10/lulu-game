@@ -107,7 +107,7 @@ addWindowHook("permits", async (rt, who, name) => {
     const o = { emoji: "📝", color: "#6D4C41", person: who };
     // (a stamp she asked for by phone, earlier: it's waiting at the window)
     if (R.useFlag && R.useFlag("stamp")) {
-        try { if (ctx.cityhall.permits.wave()) { await rt.say(name, "Ah — the one Mrs. Teitelbaum owes. *stamp*. We're square.", o); return true; } } catch (e) { /* */ }
+        try { if (ctx.cityhall.permits.wave()) { await rt.say(name, "Ah — the one Mr. Stempler owes. *stamp*. We're square.", o); return true; } } catch (e) { /* */ }
     }
     const res = await talk("teitelbaum", { ask: "Permits. You want to TALK? People don't talk here. They fill in.", bribe: 20, only: ["kind", "blunt", "lie", "bribe", "rank"],
         io: { say: (n, t, x) => rt.say(n === "Lulu" ? n : name, t, n === "Lulu" ? x : o), choose: (n, t, l) => rt.choose(name, t, l, o) } });

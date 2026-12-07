@@ -133,7 +133,7 @@ function fire(row, name) {
     const P = PEOPLE[row.who] || {};
     let k = "";
     try { k = row.knows ? String(row.knows(C)) : ""; } catch (e) { /* */ }
-    S.known[row.who] = { name: name || P.name || row.who, line: k, at: now(), id: row.id };
+    S.known[row.who] = { name: name || P.name || row.who, line: k, at: now(), id: row.id, place: row.place || "" };
     saveSoon();
     K.last = { id: row.id, who: row.who, where: row.where, line, at: now() };
     note("fire", { id: row.id });
@@ -248,14 +248,14 @@ on("boot", () => {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 /** Who knows her: [{ who, icon, name, at (the place), line }] newest first. */
 export function known() {
-    return Object.keys(S.known).map(k => { const P = PEOPLE[k] || {}, r = S.known[k]; return { who: k, icon: P.icon || "🤝", name: r.name || P.name || k, at: P.at || "", line: r.line || "", t: r.at || 0 }; })
+    return Object.keys(S.known).map(k => { const P = PEOPLE[k] || {}, r = S.known[k]; return { who: k, icon: P.icon || "🤝", name: r.name || P.name || k, at: r.place || P.at || "", line: r.line || "", t: r.at || 0 }; })
         .sort((a, b) => b.t - a.t);
 }
-/** The waiting offer as one sentence: "🍕 A slice, on Mr. Grossman — waiting for you at Pizza Shmizza." */
+/** The waiting offer as one sentence: "🍕 A slice on the house — waiting for you at Slice of Sinai (from Shloimy)." */
 export function waitingLine() {
     if (!offerLive()) return "";
     const o = S.offer, P = PEOPLE[o.who] || {};
-    const place = PLACE[o.where] || P.at || "";
+    const place = o.place || PLACE[o.where] || P.at || "";      // (o.place: the giver's own — react's Shloimy → Slice of Sinai)
     const what = String(o.wait || "something on the house");
     return `${o.icon || P.icon || "🤝"} ${what.charAt(0).toUpperCase() + what.slice(1)}${place ? ` — waiting for you at ${place}` : " — waiting for you"}${o.from ? ` (from ${o.from})` : ""}.`;
 }

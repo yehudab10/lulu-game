@@ -4481,6 +4481,11 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
   you play this?", free or the ticket by the sum), Big Schlomo (`interiors/bar.js`: his ✋ is a stance menu while this is
   on), City Hall's Permits window (its own `addWindowHook("permits", …, offer)` — pull rank / an envelope that lands → the
   permit waved; anything else → the form as always).
+- **The game's own people under their own names** (`known.js`): a cast member who already exists elsewhere takes that
+  feature's name, place and look (`KNOWN`: read from its exported data and laid over `cast.js` at load — Midwood's where a
+  role differs per town; `TEXT`: people who live only in a room builder, the test reads the file). ids never change, only
+  what's shown. `reactrules` checks every name against its source and that no invented name is one the game already uses.
+  Adding someone another feature has? Map them here, don't retype. The table: `3d/docs/next/ci-react.md › The name audit`.
 - **Add a situation from your feature**: `ctx.react.add(row)` (+ `addWorld`, `addLine`, `addPerson`); use stances in your
   own talk: `const r = await ctx.react.talk("<person>", { ask, only, bribe, io })` or `ctx.react.resolve(id, person)`.
 - **Landings 4–6 — the cast, gossip, favours, the marks** (all small data, computed on demand: nothing per frame).

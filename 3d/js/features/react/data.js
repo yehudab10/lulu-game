@@ -70,12 +70,12 @@ export const TELL = {
         "wallet:back": "gave a lost wallet back, every dollar", "wallet:keep": "kept a wallet she found", "wallet:cops": "walked a lost wallet to the precinct",
         "copAsks:pay": "paid off Officer Knish", "copAsks:report": "reported Officer Knish", "copAsks:no": "told Officer Knish no",
         "solCut:argue": "argued with Sol over the last drink", "solCut:truth": "told Sol EXACTLY what she thinks of his bar", "solCut:water": "took the seltzer like a mensch",
-        "friendDrive:drive": "drove after a few, with Chaim in the car", "friendDrive:couch": "put Chaim on a couch instead of behind a wheel", "friendDrive:auto": "took Chaim's keys",
-        "rentShort:lend": "covered Mrs. Feldman's rent", "rentShort:broke": "said no to Mrs. Feldman",
+        "friendDrive:drive": "drove after a few, with Lipa in the car", "friendDrive:couch": "put Lipa on a couch instead of behind a wheel", "friendDrive:auto": "took Lipa's keys",
+        "rentShort:lend": "covered Mrs. Birnbaum's rent", "rentShort:broke": "said no to Mrs. Birnbaum",
         "mayorAsk:yes": "did the mayor a little favour", "mayorAsk:bribe": "did the mayor a favour with an envelope in it", "mayorPaper:spill": "told the paper everything",
-        "coverKid:cover": "covered for Yanky", "coverKid:snitch": "told on Yanky",
+        "coverKid:cover": "covered for Ezzy", "coverKid:snitch": "told on Ezzy",
         "plaqueGripe:share": "shared the plaque with Mr. Pincus", "plaqueGripe:lean": "leaned on Mr. Pincus",
-        "powerExposed": "got caught in a deal — it's in the Shmooze", "argue:": "stepped into an argument on the corner", "introduce:yes": "introduced Chaim and Malka", "hush:pay": "paid somebody to keep quiet",
+        "powerExposed": "got caught in a deal — it's in the Shmooze", "argue:": "stepped into an argument on the corner", "introduce:yes": "introduced Lipa and Blimi", "hush:pay": "paid somebody to keep quiet",
         "secret:tell": "spilled somebody's secret", "secret:use": "has something on somebody", "callIn:no": "wouldn't return a favour",
         "stance:bribe": "slipped somebody an envelope", "stance:threaten": "leaned on somebody", "stance:rank": "pulled rank — \"do you know who I am?\"",
     },
@@ -92,6 +92,6 @@ export const VOICE = {
     tough: "Lulu {what}. Good for her.",
 };
 /** The weekly paper (its line lives in the chat — ci/hud took the Kvetch out of the phone). */
-export const PAPER = { who: "kvetchman", line: "🗞️ THE KVETCH, this week: local girl {what}. Details nobody asked for, page 6." };
+export const PAPER = { who: "kvetchman", line: "🗞️ THE MIDWOOD SHMOOZE, this week: local girl {what}. Details nobody asked for, page 6." };
 /** Landing 5: favours. A person owes her at most `owe` (and she them); a refused call-in closes their favours `cold` days. */
 export const FAVOUR = { owe: 2, cold: 7, callAfter: 2, callCost: 30 };

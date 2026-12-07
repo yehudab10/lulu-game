@@ -36,6 +36,8 @@ import { SECRETS, ORDER as SECRET_ORDER } from "./secrets.js";
 import { ROWS, WORLD, LINES, CHAINS, ARGUE, RECURRING } from "./situations/index.js";
 import * as TK from "./talks.js";
 import * as WU from "./walkup.js";
+import * as KN from "./known.js";
+KN.applyKnown(WU.LOOKS);      // the name audit: the game's own people under their own names, places and looks
 
 // ── the switch (power's way) ─────────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -307,8 +309,8 @@ export const MARKED = [
     { id: "pomerantz", when: () => S.ends.knish === "done", set: { name: "Sergeant Pomerantz", at: "the precinct desk (a bigger desk)" } },
     { id: "sol", when: () => S.ends.sol === "seltzer", set: { at: "the Thirsty Scholar — he pours you seltzer before you sit" } },
     { id: "kvetchman", when: () => S.ends.mayor === "scandal", set: { name: "Yenta Kvetchman, Editor-in-Chief", at: "The Midwood Shmooze (a new office, same desk)" } },
-    { id: "malka", when: () => S.ends.match === "pair", set: { at: "on the bench with Chaim" } },
-    { id: "chaim", when: () => S.ends.match === "pair", set: { at: "on the bench with Malka (not at the bar)" } },
+    { id: "malka", when: () => S.ends.match === "pair", set: { at: "on the bench with Lipa" } },
+    { id: "chaim", when: () => S.ends.match === "pair", set: { at: "on the bench with Blimi (not at the bar)" } },
 ];
 export function marksNow() {
     for (const k of Object.keys(OVER)) delete OVER[k];
@@ -521,7 +523,7 @@ export function chatNow() {
     if (b) extra.push({ day: S.played, who: PAPER.who, text: PAPER.line.replace("{what}", SO.what(b, TELL).replace(/^Lulu /, "")), paper: true });
     for (const [id, s] of Object.entries(S.secrets)) if (s.did === "told" && SECRETS[id]) extra.push({ day: s.d2 | 0, who: SECRETS[id].wants, text: `EVERYONE. ${SECRETS[id].line} (You didn't hear it from me. You heard it from me.)` });
     for (const [k, v] of Object.entries(S.rel)) if (v === "" ) { const [a, c] = k.split("|"); if (CAST[a] && CAST[c]) extra.push({ day: S.played, who: "grossman", text: `${person(a).name} and ${person(c).name} SHOOK HANDS. On the corner. I have a picture. It's blurry. It happened.` }); }
-    if (S.ends.match === "pair") extra.push({ day: (S.chose.introduceNext && S.chose.introduceNext.d) | 0, who: "gold", text: "My niece Malka and Chaim — the soup one — are on the bench. TOGETHER. Lulu's doing. I'm not crying, you're crying." });
+    if (S.ends.match === "pair") extra.push({ day: (S.chose.introduceNext && S.chose.introduceNext.d) | 0, who: "gold", text: "My niece Blimi and Lipa — the soup one — are on the bench. TOGETHER. Lulu's doing. I'm not crying, you're crying." });
     return SO.chat(S.deeds, CAST, rels(), S.played, TELL, VOICE, extra);
 }
 
@@ -529,7 +531,7 @@ export function chatNow() {
 function addWorld(w) {
     const C = ctx.connect;
     if (!C || !C.add) return;
-    C.add({ id: w.id, who: w.who, where: w.where, person: w.person, cap: w.cap || { days: 1 }, offer: !!w.offer, adult: !!w.adult,
+    C.add({ id: w.id, who: w.who, where: w.where, place: w.place, person: w.person, cap: w.cap || { days: 1 }, offer: !!w.offer, adult: !!w.adult,
         when: () => live() && (w.end ? endIs(w.end) : w.when ? w.when(view()) : false),
         line: () => (typeof w.line === "function" ? w.line(view()) : w.line),
         effect: w.effect || (() => { }),
@@ -612,7 +614,7 @@ const FAVOUR_SAID = { waive: "Next one's on me. ONE.", open: "Come by the lot. I
     ticket: "What ticket? I don't see a ticket.", boost: "Here. Don't tell the others.", flag: "Done. Go. Before I change my mind." };
 /** The hooks a favour runs through (favours.js › KINDS). Returning false = it doesn't apply now (nothing spent). */
 const DO = {
-    waive: (f, who) => { const C = ctx.connect; if (!C || !C.give) return false; return C.give({ kind: "waive", where: f.where, max: f.max, say: `🤝 ${f.label}`, wait: f.label, days: 3, who, from: person(who).name, icon: person(who).icon }); },
+    waive: (f, who) => { const C = ctx.connect; if (!C || !C.give) return false; return C.give({ kind: "waive", where: f.where, max: f.max, say: `🤝 ${f.label}`, wait: f.label, days: 3, who, from: person(who).name, icon: person(who).icon, place: person(who).at }); },
     open: (f, who) => { const C = ctx.connect; if (!C || !C.give) return false; return C.give({ kind: "open", where: f.where, pct: f.pct, say: "🤝 like I said — under the sticker", wait: f.label, days: 7, who, from: person(who).name, icon: person(who).icon }); },
     heat: () => { const L = ctx.law; if (!L || !L.clearHeat) return false; L.clearHeat("🤝 An alibi — nobody's looking for you now", { lowKey: true }); return true; },
     ticket: f => { const C = ctx.cameras; if (!C || !C.lose || !C.tickets) return false; const t = C.tickets().find(x => ["new", "mailed", "late"].includes(x.stage) && x.owed > 0 && x.owed <= f.max); return t ? C.lose(t.id, f.max) > 0 : false; },
@@ -695,7 +697,7 @@ ctx.react = {
     CAST, ROWS, CHAINS, FACTS, GROUPS,
     debug: {
         S, K, LOG, FORCE, R, ST, SWITCH, TUNE, ROWS, WORLD, LINES, counters, check, offer: (id, o) => offer(ROWS.find(r => r.id === id), Object.assign({ force: true }, o)),
-        run: id => run(ROWS.find(r => r.id === id)), expire, answerText, newDay, view, HOLD, FV, SO, DO, MARKED, marksNow, knownDeeds, ruchie, WU, fig: () => WU.probe(),
+        run: id => run(ROWS.find(r => r.id === id)), expire, answerText, newDay, view, HOLD, FV, SO, DO, MARKED, marksNow, knownDeeds, ruchie, WU, KN, fig: () => WU.probe(),
         owe(who, n) { const v = FV.owe(S, who, n, FAVOUR.owe); if (n < 0) S.used["in:" + who] = S.played; saveSoon(); return v; },
         on(v = true) { SWITCH.on = !!v; },
         days(n = 1) { S.played += n; saveSoon(); return S.played; },

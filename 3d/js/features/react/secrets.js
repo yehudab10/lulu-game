@@ -6,12 +6,12 @@
 
 export const SECRETS = {
     roses: { about: "grossman", from: "yossi", wants: "feldman", line: "Mr. Grossman's prize roses? Plastic. He dusts them." },
-    kugel: { about: "feldman", from: "rubin", wants: "grossman", line: "Mrs. Feldman's famous kugel comes from MY bakery. Tuesdays. In a bag." },
+    kugel: { about: "feldman", from: "rubin", wants: "grossman", line: "Mrs. Birnbaum's famous kugel comes from MY bakery. Tuesdays. In a bag." },
     glasses: { about: "pincus", from: "grossman", wants: "kvetchman", line: "Pincus hasn't read the paper in a year. Won't wear the glasses. He kvetches from the PICTURES." },
     patrol: { about: "knish", from: "moti", wants: "pomerantz", line: "Officer Knish's \"patrol\"? It's my back table. Every night. Extra cheese." },
     shirts: { about: "mayor", from: "teitelbaum", wants: "ostrow", line: "The mayor's \"self-made man\" speech? His mother still irons his shirts. Starch, level four." },
     jersey: { about: "sal", from: "tuvia", wants: "lenny", line: "Sal's \"Italian\" Mazelatis? Bolted together in New Jersey. I tow the crates." },
-    sauce: { about: "moti", from: "yossi", wants: "kvetchman", line: "Moti's \"secret family sauce\"? Number ten can. I deliver it." },
+    sauce: { about: "moti", from: "yossi", wants: "kvetchman", line: "Shloimy's \"secret family sauce\"? Number ten can. I deliver it." },
 };
 /** The order she can overhear them in (one per overheard line). */
 export const ORDER = ["roses", "patrol", "kugel", "glasses", "sauce", "shirts", "jersey"];

@@ -74,10 +74,10 @@ export const ROWS = [
           { key: "out", label: "🚶 Stay out of it", say: "Coward. …Smart, but coward." },
       ] },
 
-    // ── 💞 an introduction (Chaim, at the end of the bar, + Malka, Mrs. Gold's niece) ──
+    // ── 💞 an introduction (Lipa, at the end of the bar, + Blimi, Mrs. Fruchter's niece) ──
     { id: "introduce", chain: "match", thread: "match", who: "chaim", where: "text", weight: 1,
       when: F => F.day >= 1 && (F.lv("trusted", "chaim") >= 1 || F.lv("generous", "street") >= 1),
-      hook: "Random question. Do you know Malka? Mrs. Gold's niece? Asking for a friend. The friend is me.",
+      hook: "Random question. Do you know Blimi? Mrs. Fruchter's niece? Asking for a friend. The friend is me.",
       ask: "She reads at the library steps. I can't just WALK UP. Could you… mention me? Nicely? Leave out the bar.",
       choices: [
           { key: "yes", label: "💞 Put in a good word", say: "You're the best. If this works I'm naming a sandwich after you.", flags: { match: "set" }, marks: { generous: 1 }, witness: ["malka"] },
@@ -87,7 +87,7 @@ export const ROWS = [
       ] },
     { id: "introduceNext", chain: "match", thread: "match", who: "malka", where: "street", town: "midwood", weight: 3,
       when: F => F.since("introduce") >= 2 && (F.flag("match") === "set" || F.flag("match") === "self"),
-      hook: F => (F.flag("match") === "set" ? "You! The one who talked up Chaim!" : "Do you know a Chaim? He keeps walking past the library. Eleven times."),
+      hook: F => (F.flag("match") === "set" ? "You! The one who talked up Lipa!" : "Do you know a Lipa? He keeps walking past the library. Eleven times."),
       ask: F => (F.flag("match") === "set" ? "We had coffee. Twice. He talks about soup a lot. Is that normal?" : "Eleven times. With a book upside down. Should I say hello?"),
       choices: [
           { key: "normal", label: "🤗 \"Very normal. Marry him.\"", say: "MARRY — I've had TWO coffees! …Maybe three.", end: "pair", rel: { "chaim|malka": "friend" }, marks: { generous: 1 } },
@@ -98,7 +98,7 @@ export const ROWS = [
 
 /** The marks the street keeps (lines a passer-by says): `end` like the other files. */
 export const LINES = [
-    { end: ["match", "pair"], line: "Chaim and Malka, on the bench, sharing a knish. Your doing, the block says." },
-    { end: ["match", "single"], line: "Poor Chaim. Still walking past the library." },
+    { end: ["match", "pair"], line: "Lipa and Blimi, on the bench, sharing a knish. Your doing, the block says." },
+    { end: ["match", "single"], line: "Poor Lipa. Still walking past the library." },
 ];
 export const WORLD = [];
