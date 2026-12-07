@@ -142,9 +142,22 @@ module.exports = {
       const cab = await g(`(() => { const r = ${J}.cabin.room; let room = 0; const cap = r.data.captain.p.obj; for (const b of (r.built || [])) if (b.parent) b.traverseVisible(o => { let p = o; while (p && p !== cap) p = p.parent; if (o.isMesh && !p) room++; }); return { room, kitHidden: r.root.visible === false, dir: r.data.dir, sit: !!r.data.sit }; })()`);
       t.check(`seated, out to Israel (the room draws ${cab.room} meshes + the two people)`, cab.dir === "out" && cab.sit && cab.kitHidden && cab.room <= 12, JSON.stringify(cab));
       await t.L(`(document.querySelector(".hud-top") && (document.querySelector(".hud-top").style.visibility = ""), true)`);
+      const sign = await t.L(`/N-LULU\\s·\\sPrivate/.test(document.body.innerText)`);         // (en spaces: the sign's font eats a plain one)
+      t.check(`the room's sign reads "N-LULU · Private" (the registration in capitals)`, sign);
+      /** From the lens to her head and her chest: nothing of the room's in between (a seat back, the couch, a table…). */
+      const clear = async label => {
+        const r = await t.L(`import("three").then(T => { const r = window.__interiors.room, cam = r.set.camera, me = r.lulu.obj, cap = r.data.captain.p.obj;
+          cam.updateMatrixWorld(); const box = new T.Box3().setFromObject(me), top = box.max.y, cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+          const meshes = []; for (const b of (r.built || [])) if (b.parent) b.traverseVisible(o => { let p = o; while (p && p !== cap && p !== me) p = p.parent; if (o.isMesh && !p) meshes.push(o); });
+          const out = {}; for (const [k, y] of [["head", top - 0.18], ["chest", top - 0.55]]) { const to = new T.Vector3(cx, y, cz), from = cam.getWorldPosition(new T.Vector3()), dir = to.clone().sub(from), L = dir.length();
+            const ray = new T.Raycaster(from, dir.normalize(), 0.05, L - 0.25); const h = ray.intersectObjects(meshes, false); out[k] = h.length ? (h[0].object.name || h[0].object.type) + "@" + h[0].distance.toFixed(2) : ""; }
+          out.dist = +cam.position.distanceTo(new T.Vector3(cx, top - 0.4, cz)).toFixed(2); return out; })`);
+        t.check(`${label}: nothing of the room covers her head or upper body (${JSON.stringify(r)})`, !r.head && !r.chest);
+      };
+      await clear("1280×720");
       await t.shot("cabin-wide");
-      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(16); await t.shot("cabin-upright");
-      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(16); await t.shot("cabin-sideways");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(16); await clear("390×844"); await t.shot("cabin-upright");
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(16); await clear("844×390"); await t.shot("cabin-sideways");
       await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
       await g(`(${J}.cabin.hold = false, true)`);
       const r1 = await flyThrough(true);
