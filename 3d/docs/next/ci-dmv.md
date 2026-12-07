@@ -11,7 +11,8 @@
 8. Test `scripts/tests3d/dmv.js`; FEATURES / ARCHITECTURE / AGENTS rows; land OFF → screenshots → switch ON + one whatsnew note.
 
 ## Done
-- (nothing yet)
+- Landing 1 (switch OFF): all of 1–8 built; test `dmv` green locally (36 checks); pictures looked at (the street, the waiting room, the 📱 card).
 
 ## Left
-- everything above
+- CI on the branch, land on main, then switch ON + one whatsnew note.
+- Later ideas (not built): a DMV in Lakewood too; in-town stops by the precinct's patrols.

@@ -51,19 +51,14 @@ function build(rt) {
     const mx = WR + 2.55, mz = 1.6;
     B.box(0.08, 1.0, 0.08, "#9E9E9E", mx, 0.5, mz); B.box(0.36, 0.42, 0.28, "#C62828", mx, 1.2, mz); B.box(0.2, 0.05, 0.05, "#FFFFFF", mx, 1.15, mz + 0.15);
     B.col("ticket", mx - 0.25, mx + 0.25, mz - 0.2, mz + 0.2);
-    // two rows of joined plastic chairs facing the screen
+    // two rows of chairs facing the screen (homes' kit chairs on a shared rail, in DMV colours: the rail + a bin)
     const chairs = [];
-    for (const [rz, n0] of [[-0.6, 0], [0.9, 4]]) {
-        B.box(3.6, 0.06, 0.5, "#90A4AE", WR - 0.4, 0.45, rz); B.box(3.6, 0.06, 0.5, "#90A4AE", WR - 0.4, 0.45, rz);
-        for (let k = 0; k < 4; k++) {
-            const x = WR - 1.75 + k * 0.9;
-            B.box(0.78, 0.07, 0.46, ["#1E88E5", "#F4511E", "#1E88E5", "#FDD835"][(k + n0) % 4], x, 0.5, rz);
-            B.box(0.78, 0.5, 0.06, ["#1E88E5", "#F4511E", "#1E88E5", "#FDD835"][(k + n0) % 4], x, 0.78, rz + 0.24);
-            chairs.push({ x, z: rz });
-        }
-        B.box(0.05, 0.45, 0.4, "#607D8B", WR - 2.2, 0.22, rz); B.box(0.05, 0.45, 0.4, "#607D8B", WR + 1.4, 0.22, rz);
+    for (const rz of [-0.6, 0.9]) {
+        B.box(3.7, 0.05, 0.08, "#78909C", WR - 0.4, 0.2, rz + 0.12);
+        for (let k = 0; k < 4; k++) { const x = WR - 1.75 + k * 0.9; B.put("Chair", x, rz, Math.PI); chairs.push({ x, z: rz }); }
         B.col("row" + rz, WR - 2.25, WR + 1.45, rz - 0.28, rz + 0.3);
     }
+    B.box(0.34, 0.5, 0.34, "#546E7A", WR + 1.75, 0.25, 0.9);
     B.sign(["YOUR WAIT TIME IS:", "YES"], WR - 1.7, 1.9, bz + 0.03, 1.2, 0.6, { bg: "#FFFFFF", fg: [blue, "#C62828"], font: 64, border: blue });
     B.put("Plant", WR - 2.7, bz + 0.45, 0, 0.4, 0.4);
     // the regulars: three of four, sat in the chairs (one asleep)

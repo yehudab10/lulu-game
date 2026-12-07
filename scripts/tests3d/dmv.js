@@ -48,7 +48,8 @@ module.exports = {
     /** A camera ticket of her own on file (the stage the ladder would have reached). */
     let tid = 900;
     const ticket = (kind, stage, daysAgo = 0) => g(`(() => { const S = ctx.cameras.debug.S; S.tickets.push({ id: ${++tid}, town: "midwood", cam: "x", kind: ${JSON.stringify(kind)}, where: "Ocean Parkway", mph: 41, limit: 25, fine: 40,
-      at: ${D}.LC.now() - ${daysAgo} * 86400000, t0: 0, stage: ${JSON.stringify(stage)}, refs: [], unread: false, photo: "" }); return ${tid}; })()`);
+      at: ${D}.LC.now() - ${daysAgo} * 86400000, t0: 0, stage: ${JSON.stringify(stage)}, refs: [], unread: false, photo: "" });
+      const k = S.tickets[S.tickets.length - 1]; if (k.stage !== "new" && k.stage !== "paid") k.refs.push(ctx.cityhall.tax.addLine("fine", "test", 40, { ticket: k.id }).ref); return ${tid}; })()`);
     const pts = () => g(`ctx.dmv.points()`);
 
     await t.click(/PLAY/);
@@ -64,7 +65,7 @@ module.exports = {
       t.check("a clean licence: 0 points", await pts() === 0);
       const a = await ticket("pkwy", "new");
       t.check("a flash not yet in the mail: no points yet", await pts() === 0);
-      await g(`(ctx.cameras.debug.S.tickets.find(x => x.id === ${a}).stage = "mailed", true)`);
+      await g(`(k => { k.stage = "mailed"; k.refs.push(ctx.cityhall.tax.addLine("fine", "test", 40, { ticket: k.id }).ref); return true; })(ctx.cameras.debug.S.tickets.find(x => x.id === ${a}))`);
       t.check("the notice in the mail: Ocean Parkway = 2 points", await pts() === 2);
       await ticket("school", "late");
       t.check("a school-zone ticket = 3 more (5)", await pts() === 5);
@@ -119,12 +120,14 @@ module.exports = {
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "on foot", 8000);
       // the building from the street (a screenshot)
-      await g(`(() => { const sp = ctx.dmv.spot(); const f = ctx.foot.pos, x = sp.x + sp.nx * 19 + sp.ny * 0, z = sp.z + sp.nz * 19; f.set(x, 0.05, z); ctx.foot.vel.set(0, 0, 0); ctx.foot.obj.position.copy(f);
-        const F = ctx.cam.free; if (F) { F.yaw = Math.atan2(sp.x - sp.nx * 6 - x, sp.z - sp.nz * 6 - z); F.pitch = 0.2; F.idle = 0; } ctx.foot.obj.rotation.y = Math.atan2(-sp.nx, -sp.nz); return true; })()`);
+      await g(`(() => { const sp = ctx.dmv.spot(), ux = sp.ux != null ? sp.ux : sp.nz, uz = sp.uz != null ? sp.uz : -sp.nx; const f = ctx.foot.pos, x = sp.x + sp.nx * 15 + ux * 7, z = sp.z + sp.nz * 15 + uz * 7; f.set(x, 0.05, z); ctx.foot.vel.set(0, 0, 0); ctx.foot.obj.position.copy(f);
+        const tx = sp.x - sp.nx * 4 + ux * 3, tz = sp.z - sp.nz * 4 + uz * 3; const F = ctx.cam.free; if (F) { F.yaw = Math.atan2(tx - x, tz - z); F.pitch = 0.12; F.idle = 0; } ctx.foot.obj.rotation.y = Math.atan2(tx - x, tz - z); return true; })()`);
       await t.frames(50);
       await t.shot("dmv-street");
       await g(`(() => { const sp = ctx.dmv.spot(), F = ctx.foot.debug.F; F.pos.set(sp.x + sp.nx * 1.2, 0.05, sp.z + sp.nz * 1.2); F.phase = "walk"; return true; })()`);
       await t.frames(8);
+      const pr = await t.L(`((document.querySelector("#slot-bottom .prompt") || {}).textContent || "") + " | " + ((document.getElementById("tx_foot_hand") || {}).textContent || "")`);
+      t.check(`✋ at the door offers ENTER THE DMV (${pr.slice(0, 60)})`, /DMV/.test(pr));
       await W.reset(t);
       await setCoins(25);
       await g(`ctx.dmv.enter()`);
@@ -142,11 +145,12 @@ module.exports = {
       await g(`(${D}.OF.force.tick = 0.05, true)`);
       await t.until(`__interiors.room.data.V.called`, "her number is called", 15000);
       t.check("the NOW SERVING screen reached her number", await room(`r.data.V.now === r.data.V.mine`));
-      await room(`(r.use(r.hots.find(h => h.id === "win1")), true)`); await t.frames(4);
-      const menu = await opts();
+      await room(`(r.use(r.hots.find(h => h.id === "win1")), true)`);
+      const waitOpts = async () => { for (let i = 0; i < 60 && !(await opts()).length; i++) { if (!await g(`ctx.dialogOpen`)) await t.frames(2); else { await t.frames(2); if (i % 6 === 5) await t.tap(0); } } return opts(); };
+      const menu = await waitOpts();
       t.check(`window 1 ASKS what she came for (${menu.join(" | ")})`, menu.some(x => /licence back/.test(x)) && menu.some(x => /points/.test(x)) && menu.length >= 3);
       await answer(/licence back/);
-      await t.frames(3);
+      await waitOpts();
       t.check("the fee card says it's short (the hardship form)", /hardship/.test(await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`)));
       await answer(/Pay/);
       await drain(6);
