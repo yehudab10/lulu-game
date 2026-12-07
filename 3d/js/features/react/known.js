@@ -4,7 +4,7 @@
 // town (the pizza server, the teller, the realtor, the bakery, the hospital) it's MIDWOOD's (where Lulu lives).
 // Two kinds of source:
 //   KNOWN[id] = { src, get() → { name, at?, key?, colors? } } — an exported record, read live and laid over CAST at load;
-//   TEXT[id]  = { src, file, name } — a person who exists only inside a room builder (not exported): the name is kept in
+//   TEXT[id]  = { src, file (under features/, no .js), name } — a person who exists only inside a room builder (not exported): the name is kept in
 //               cast.js and the `react` test checks the file still says `name: "<that name>"`.
 // ids never change (saves keep working); only what's shown does. The table: 3d/docs/next/ci-react.md › The name audit.
 import { CAST } from "./cast.js";
@@ -48,14 +48,14 @@ export const KNOWN = {
     kvetchman: { src: "new (her paper: power/data.js › STORY.paper)", place: true, get: () => ({ name: "Yenta Kvetchman", at: STORY.paper }) },
 };
 export const TEXT = {
-    sol: { src: "interiors/bar.js › bartender", file: "interiors/bar.js", name: "Sol" },
-    schlomo: { src: "interiors/bar.js › bouncer", file: "interiors/bar.js", name: "Big Schlomo" },
-    pomerantz: { src: "interiors/police.js › deskcop (+ connect/data.js › PEOPLE.desk)", file: "interiors/police.js", name: "Officer Pomerantz" },
-    teitelbaum: { src: "cityhall/lobby.js › CLERK_LOOKS.permits", file: "cityhall/lobby.js", name: "Mr. Stempler" },
-    tuvia: { src: "coach/index.js › PEOPLE.tuvia", file: "coach/index.js", name: "Tuvia" },
-    gabbai: { src: "shul/room.js › gabbai", file: "shul/room.js", name: "The gabbai" },
-    rebbetzin: { src: "shul/room.js › rebb", file: "shul/room.js", name: "The rebbetzin" },
-    drFeh: { src: "interiors/hospital.js › doctor", file: "interiors/hospital.js", name: "The doctor" },
+    sol: { src: "interiors/bar.js › bartender", file: "interiors/bar", name: "Sol" },
+    schlomo: { src: "interiors/bar.js › bouncer", file: "interiors/bar", name: "Big Schlomo" },
+    pomerantz: { src: "interiors/police.js › deskcop (+ connect/data.js › PEOPLE.desk)", file: "interiors/police", name: "Officer Pomerantz" },
+    teitelbaum: { src: "cityhall/lobby.js › CLERK_LOOKS.permits", file: "cityhall/lobby", name: "Mr. Stempler" },
+    tuvia: { src: "coach/index.js › PEOPLE.tuvia", file: "coach/index", name: "Tuvia" },
+    gabbai: { src: "shul/room.js › gabbai", file: "shul/room", name: "The gabbai" },
+    rebbetzin: { src: "shul/room.js › rebb", file: "shul/room", name: "The rebbetzin" },
+    drFeh: { src: "interiors/hospital.js › doctor", file: "interiors/hospital", name: "The doctor" },
 };
 
 /** Lay the existing records over the cast (once, at load) and give the walk-up figure their look. */

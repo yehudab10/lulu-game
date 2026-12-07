@@ -207,7 +207,7 @@ module.exports = {
         if (k.at && k.at !== c.at) bad.push(`${id}: at "${c.at}" ≠ "${k.at}"`);
       }
       for (const id in KN.TEXT) {
-        const T = KN.TEXT[id], src = fs.readFileSync(path.join(feat, T.file), "utf8");
+        const T = KN.TEXT[id], src = fs.readFileSync(path.join(feat, T.file + ".js"), "utf8");
         if (!CAST[id] || CAST[id].name !== T.name) bad.push(`${id}: "${CAST[id] && CAST[id].name}" ≠ "${T.name}"`);
         if (!src.includes(`name: "${T.name}"`)) bad.push(`${id}: ${T.file} no longer says name: "${T.name}"`);
       }
