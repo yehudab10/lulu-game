@@ -13,5 +13,20 @@
 10. Test `scripts/tests3d/phonestore.js`: the front, ✋ → the room, buy with trade-in (coins exact, never < 0), the Map layers, the case on the handset, switch off = coming soon. Screenshots: front, room, the card, the Map.
 11. Landing 2 (b) security + hacking on tamper's table (a "from her phone" column + a played timing minigame); landing 3 (c) the feds — only if (a) is solid.
 
+## Hooks touched (small, additive)
+- `features/storefronts/data.js` — the "KINGS HWY SAVINGS BANK" NAMED row gains `reserved: "phonestore"` + `open` (KUMQUAT); `assign.js` uses `open` only while `ctx[reserved].on`.
+- `features/heist/bank.js` › `TOWN_INTERIORS` + "phonestore" (else the town is left when she walks in — she came back out on the highway).
+- `features/pins/map.js` › `TOWN_LAYERS` (drawn over the town map, under her arrow).
+- `features/law/service.js` › `law.near(x, z, r)` (read-only: cop cars + parked traps near a point).
+- `features/journey/phone.js` › `caseTint` (the GLB's `PhoneCase` material takes her case's colour).
+- `features/together/rooms.js` › SHARED `phonestore: () => "midwood"`.
+
+## What's New note (ready — goes into `features/whatsnew/notes.js` the day the switch flips)
+```js
+{ id: "phonestore", date: "<the day>", kind: "big", emoji: "📱", title: "Kumquat is open",
+    text: "The phone store on Kings Hwy is finally open. Trade up your phone and it does more: speed cameras, cops nearby, find your car." },
+```
+
 ## Left
-- everything (started 2026-12-07)
+- landing 1: CI on the branch → main → look → switch on + the note
+- landing 2 (b) security + hacking; landing 3 (c) the feds

@@ -36,6 +36,9 @@ body.tv .lphone .pin-filter .btn.lp-mini { font-size: 18px; min-height: 52px; } 
 `);
 
 const F = { cat: "", sel: null, pts: [], here: null };
+/** Other features' drawings over the TOWN map, under her arrow: { id, draw(g, px, py, U, T) } — px / py take WORLD x, z
+ *  (features/phonestore: the speed cameras + cop cars her phone can see). */
+export const TOWN_LAYERS = [];
 const CATS = [["", "🌍 All"], ["shops", "🛍️ Shops"], ["town", "🏛️ Town"], ["help", "🚑 Help"], ["mine", "🏠 Mine"]];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
@@ -143,6 +146,7 @@ export function drawTown(cv) {
         F.pts.push({ id: p.id, x, y });
     }
     if (pin) { icon(g, U, pin.x, pin.y, pin.p.icon, true, 15); F.pts.push({ id: pin.p.id, x: pin.x, y: pin.y }); }
+    for (const L of TOWN_LAYERS) { try { L.draw(g, px, py, U, T); } catch (e) { console.error("[pins] layer", L.id, e); } }
     // me: a pink arrow (the map never spins: a local heading h points it at −h)
     const me = myPos(), h = ctx.foot && ctx.foot.active && ctx.foot.facing != null ? ctx.foot.facing : ctx.car.h;
     g.save(); g.translate(px(me.x, me.z), py(me.x, me.z)); g.rotate(-(h + (plan.ROT || 0))); g.scale(U, U);
