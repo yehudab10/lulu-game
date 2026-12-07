@@ -127,7 +127,7 @@ module.exports = {
     await t.until(`__lulu3d.state === "footRun"`, "back out on the street", 20000);
 
     // ════ 7. Ima's shopping: three things → the cart → the self-checkout → the list ticks ════
-    await g(`(ctx.day.list(), ctx.day.debug.DAY.list.includes("glattmahal") || ctx.day.debug.DAY.list.push("glattmahal"), true)`);
+    await g(`(ctx.day.list(), ctx.day.debug.DAY.list.includes("glattmahal") || ctx.day.debug.DAY.list.push("glattmahal"), ctx.day.debug.activate(), true)`);
     t.check("📝 Ima's list can send her here (the list item exists)", await g(`ctx.day.list().some(x => x.id === "glattmahal" && !x.done)`));
     await g(`(ctx.market.debug.OUT.at = null, true)`);
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`); await t.frames(4); await W.moved(t);
