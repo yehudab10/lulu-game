@@ -8,8 +8,11 @@
 //     a case at the Maven Bar
 //  4. HER PHONE: the handset shows the model + the case; the 📱 Map draws the speed cameras (7) + a cop car near her
 //     (7 Pro); Find My Car (Pro Max) puts her parked car on the Map
-//  5. THE SWITCH: off → the claim + the windows go, the front is as it was
-const Q = "&enable=town,world,foot,storefronts,interiors,phone,pins,cameras,law,cars,shops,garage,journey,phonestore&phonestore=1";
+//  5. 📡 THE REMOTE (landing 2): the rules (a lock per thing, a better phone traces slower, a miss fills the trace); on a 7
+//     Max by a junction box: the app lists it, the ring is drawn, four taps in the green → tamper's dark block (from her
+//     phone, no coins); a too-cheap phone → 🔒; traced at a 2nd box → the repair bill + that box on its cooldown
+//  6. THE SWITCH: off → the claim + the windows go, the front is as it was
+const Q = "&enable=town,world,foot,storefronts,interiors,phone,pins,cameras,law,cars,shops,garage,journey,cityhall,tamper,phonestore&phonestore=1&tamper=1";
 module.exports = {
   name: "phonestore",
   viewport: { width: 1280, height: 720 },
@@ -169,7 +172,58 @@ module.exports = {
       await g(`(() => { const S = ${D}.SV; S.owned = S.owned.filter(x => x !== "k7max"); S.model = "k7pro"; ${D}.syncCars(); return true; })()`);
     });
 
-    // ════ 5. the switch ════
+    // ════ 5. 📡 the Remote ════
+    await step("remote", async () => {
+      const r = await t.L(`import("./js/features/phonestore/rules.js").then(R => {
+        const o = {}, s = R.blank();
+        o.mini = R.hackWhy(s, "lens") === "tier"; s.model = "k7"; o.k7lens = R.hackWhy(s, "lens") === ""; o.k7box = R.hackWhy(s, "box") === "tier";
+        o.forBox = R.phoneFor("box").id;
+        const a = R.game("lens", 1, () => 0.5), b = R.game("lens", 3, () => 0.5), x = R.game("box", 3, () => 0.5);
+        o.securer = b.traceSec > a.traceSec && b.slice > a.slice; o.harder = x.need > a.need && x.spin > a.spin;
+        a.a = (a.gap + a.slice + 0.05) % 1; o.miss = R.tap(a) === "miss" && a.trace > 0.2;
+        const c = R.game("lens", 1, () => 0.5); for (let i = 0; i < c.need; i++) { c.a = (c.gap + 0.01) % 1; R.tap(c); } o.win = c.done === "win";
+        const d = R.game("lens", 1, () => 0.5); R.tick(d, d.traceSec + 0.1); o.traced = d.done === "traced";
+        return o; })`);
+      t.check("remote rules: a lock per thing (the Mini can't, a 7 does cameras, a box needs the Max)", r.mini && r.k7lens && r.k7box && r.forBox === "k7max", JSON.stringify(r));
+      t.check("remote rules: a better phone traces slower (security), a box is harder than a camera", r.securer && r.harder, JSON.stringify(r));
+      t.check("remote rules: a miss fills the trace, taps in the green get in, time runs out = traced", r.miss && r.win && r.traced, JSON.stringify(r));
+      await onFoot();
+      await t.until(`__lulu3d.ctx.tamper.sites().some(s => s.kind === "box")`, "boxes stand", 8000);
+      const boxes = await g(`ctx.tamper.sites().filter(s => s.kind === "box").map(s => s.id)`);
+      const standBy = id => g(`(() => { const s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(id)}); const F = ctx.foot.debug.F, x = s.stand.x, z = s.stand.z;
+        F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.vel.set(0, 0, 0); return true; })()`);
+      await standBy(boxes[0]);
+      await g(`(${D}.SV.model = "k7pro", true)`);
+      const lock = await g(`ctx.phonestore.remote.targets().find(x => x.id === ${JSON.stringify(boxes[0])})`);
+      t.check("remote: on a 7 Pro the junction box is 🔒 (needs the Max)", !!lock && lock.why === "tier", JSON.stringify(lock));
+      await g(`(() => { const S = ${D}.SV; if (!S.owned.includes("k7max")) S.owned.push("k7max"); S.model = "k7max"; return true; })()`);
+      const c0 = await coins();
+      await g(`(ctx.phone.openPhone("kqremote"), true)`);
+      await t.frames(6);
+      const row = await t.L(`(() => { const b = [...document.querySelectorAll("#lpApp [data-i]")]; return b.map(x => x.textContent); })()`);
+      t.check("remote: the 📡 app lists the junction box near her", row.some(x => /Junction box/.test(x)), JSON.stringify(row));
+      await t.L(`(() => { const b = [...document.querySelectorAll("#lpApp [data-i]")].find(x => /Junction box/.test(x.textContent) && !x.getAttribute("aria-disabled")); b && b.click(); return !!b; })()`);
+      await t.frames(6);
+      t.check("remote: the ring is drawn (a kumquat, the green, the trace bar)", await t.L(`!!document.querySelector("#lpApp .pst-rm-ring .g") && !!document.querySelector("#lpApp .pst-rm-trace")`));
+      await t.shot("remote");
+      const won = await t.L(`(() => { const D = __lulu3d.ctx.phonestore.debug, b = () => document.querySelector("#pstTap"); let n = 0; while (D.HK.g && n++ < 10) { D.HK.g.trace = 0; D.HK.g.a = (D.HK.g.gap + 0.01) % 1; b().click(); } return { left: !!D.HK.g, res: D.HK.res, log: D.HK.log.slice(-1)[0] }; })()`);
+      await t.frames(4);
+      const fl = await g(`(() => { const s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(boxes[0])}); const f = ctx.tamper.flag("dark", s.x, s.z); return f && { id: f.id, via: f.via, seen: f.seen, mine: f.mine }; })()`);
+      t.check("remote: four taps in the green → the block goes dark, from her phone (nobody saw)", !won.left && !!fl && fl.via === "phone" && !fl.seen, JSON.stringify({ won, fl }));
+      t.check("remote: …and the app says so", /Lights out/.test(await t.L(`document.querySelector("#lpApp") ? document.querySelector("#lpApp").textContent : ""`)));
+      t.check("remote: it never pays (coins unchanged)", await coins() === c0, `${c0} → ${await coins()}`);
+      await g(`(ctx.phone.closePhone(), true)`);
+      // traced at another box: the bill, the cooldown, no flag
+      if (boxes[1]) {
+        await standBy(boxes[1]);
+        const tr = await g(`(() => { const D = ${D}, g = D.begin(${JSON.stringify(boxes[1])}); if (typeof g !== "object") return { g }; D.R.tick(g, g.traceSec + 1); const res = D.settle(); const s = ctx.tamper.sites().find(x => x.id === ${JSON.stringify(boxes[1])});
+          return { res, flag: !!ctx.tamper.flag("dark", s.x, s.z), check: ctx.tamper.check(${JSON.stringify(boxes[1])}, { via: "phone" }), bill: ctx.tamper.debug.TM.log.some(l => l.ev === "bill" && l.kind === "box") }; })()`);
+        t.check("remote: traced → City Hall's bill, that box on its cooldown, no dark block", /Traced/.test(tr.res) && !tr.flag && tr.check === "cool" && tr.bill, JSON.stringify(tr));
+      }
+      await g(`(() => { ctx.tamper.endAll(); const S = ${D}.SV; S.owned = S.owned.filter(x => x !== "k7max"); S.model = "k7pro"; return true; })()`);
+    });
+
+    // ════ 6. the switch ════
     await step("switch", async () => {
       await g(`(ctx.phonestore.on_(false), true)`);
       await t.frames(50);

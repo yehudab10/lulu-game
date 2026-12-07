@@ -262,7 +262,8 @@ function endHold(h) {
 /** It's done: the flag, the crew, who saw, what went wrong. → flag */
 function finish(site, o = {}) {
     const kind = site.kind, T = THINGS[kind], t = now();
-    const wrong = TM.force.wrong != null ? !!TM.force.wrong : R.goesWrong(kind, Math.random());
+    const phone = o.via === "phone";          // (from her 📱 — features/phonestore's Remote: nothing zaps her from across the street)
+    const wrong = phone ? false : TM.force.wrong != null ? !!TM.force.wrong : R.goesWrong(kind, Math.random());
     const c = centreOf(site);
     const f = R.raise(SV, kind, site.id, t, dayKey(), { town: townId(), lx: c.lx, lz: c.lz, wrong });
     f.street = site.street;
@@ -278,8 +279,9 @@ function finish(site, o = {}) {
     if (kind === "alarm") alarmGoes(site, f);
     // who SAW it: a cop → a chase with its charge; a camera (its front side) → her photo → identified
     const w = toWorld(site.lx, site.lz, {});
-    const cop = copSaw(w.x, w.z);
-    if (cop) {
+    const cop = phone ? null : copSaw(w.x, w.z);      // (from her 📱 nobody SAW it: the phonestore Remote's trace is the risk)
+    if (phone) f.via = "phone";
+    else if (cop) {
         f.seen = true; f.by = "cop"; bill(f);
         let ok = false;
         try { ok = !!(ctx.foot && ctx.foot.startChase && ctx.foot.startChase({ x: cop.x, z: cop.z }, { charges: [T.charge] })); } catch (e) { console.error("[tamper] chase", e); }
@@ -1027,8 +1029,24 @@ ctx.tamper = {
     raise(siteId, opts = {}) {
         const s = siteById(siteId);
         if (!s) return "?";
-        if (!opts.force) { const r = R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, hasItem); if (r) return r; }
+        if (!opts.force) { const r = R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, opts.via === "phone" ? () => true : hasItem); if (r) return r; }
         return finish(s, opts);
+    },
+    /** Could it be done at a site now? → "" | live | cool | edge | need | "?" (opts.via "phone": nothing to carry) */
+    check(siteId, opts = {}) {
+        const s = siteById(siteId);
+        return s ? R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, opts.via === "phone" ? () => true : hasItem) : "?";
+    },
+    /** features/phonestore's Remote was TRACED at a site: the repair bill (identified) + the site's cooldown — no flag. → bool */
+    traced(siteId) {
+        const s = siteById(siteId);
+        if (!s || !live()) return false;
+        const t = now(), f = R.mkFlag(s.kind, s.id, t, t + 1000, { town: townId() }, true);
+        f.street = s.street; f.seen = true; f.by = "trace";
+        SV.cool[s.id] = t + THINGS[s.kind].cool * 60000; saveSoon();
+        bill(f);
+        log("traced", { kind: s.kind, site: s.id });
+        return true;
     },
     on(v = true) { SWITCH.on = !!v; },
     /** 📞 the noise complaint (the 📱 row does this). → "go" | "cop" | "deaf" | "busy" | "" */

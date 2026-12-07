@@ -80,3 +80,46 @@ export const L = {
     yours: "In your hand",
     trade: "−{off} trade-in",
 };
+
+// ── landing 2 (roadmap 59 b): 📡 THE KUMQUAT REMOTE — security + "hacking", on tamper's table (features/tamper/data.js THINGS) ──
+// A 📱 app (a list, never a pop-up) on a Kumquat 7 and up: the city things tamper already has, from across the street. CARTOON
+// ONLY — a TV remote for the block: she taps when the kumquat spins into the green. Nothing here is a real technique; only
+// the city's own boxes (never a person, never another player, their save or their phone). Nothing pays (golden rule 5):
+// it raises the same tamper flag (a dark block, a red light, a blinking camera) and counts in tamper's 3 a day.
+// SECURITY: each thing has a LOCK (1–3); her phone must be at least that tier. A better phone than the lock needs is
+// harder to trace: City Hall's Wi-Fi guy fills the trace bar slower. Trace full = she's identified: tamper's repair bill.
+/** kind (tamper's THINGS key) → { lock, r (m: how near her phone must be), verb (the row's button), done } */
+export const HACK = {
+    lens: { lock: 1, r: 34, icon: "📷", name: "Speed camera", verb: "Make it blink",
+        done: "📷 The camera's blinking. It thinks it's at a wedding." },
+    cabinet: { lock: 2, r: 38, icon: "🚦", name: "Traffic light box", verb: "All red, please",
+        done: "🚦 All red. The whole crossing is thinking about its choices." },
+    box: { lock: 3, r: 32, icon: "💡", name: "Junction box", verb: "Lights out",
+        done: "💡 Lights out on the block. Somebody's fridge is sad." },
+};
+export const HTUNE = {
+    taps: 1,            // + the lock: taps in the green to get in (lock 1 → 2 taps, lock 3 → 4)
+    spin: 0.42,         // turns a second, + spinLock per lock
+    spinLock: 0.12,
+    slice: 0.22,        // the green's share of the ring, − sliceLock per lock, + sliceTier per tier she has above it
+    sliceLock: 0.03, sliceTier: 0.03,
+    trace: 7,           // s for the trace bar to fill when her phone is just good enough…
+    traceTier: 0.45,    // …× (1 + this) for every tier above the lock (security!)
+    miss: 0.22,         // a tap outside the green: this much trace at once
+};
+L.hack = {
+    app: "Remote",
+    head: "📡 Kumquat Remote",
+    sub: "A TV remote for the whole block. Point. Tap. Act natural.",
+    none: "Nothing in reach. Walk up near a speed camera, a traffic light box or a junction box.",
+    off: "The Remote's off here. (Shabbos, abroad, or the city took a day off.)",
+    needs: "Needs a {name}",
+    why: { live: "Already messed up", cool: "Just fixed — they're watching it", edge: "The city's on edge today", "?": "Out of reach" },
+    how: "Tap when the kumquat hits the green.",
+    trace: "City Hall's Wi-Fi guy is looking for you…",
+    tap: "TAP",
+    stop: "Never mind",
+    traced: "🔎 Traced! City Hall's Wi-Fi guy found you. He's writing you a bill.",
+    stopped: "You put the phone away. Very casual. Nobody noticed. Probably.",
+    again: "‹ Back to the list",
+};

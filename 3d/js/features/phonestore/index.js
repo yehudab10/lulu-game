@@ -11,13 +11,16 @@
 //   room.js     inside: the white glass box, the phones table (the card), the Maven Bar (Dovi ASKS: a phone / a case)
 //   phonefx.js  what her phone does: 📷 speed cameras · 🚓 cops near her · 🚗 Find My Car on the 📱 Map; the handset's
 //               finish + notch + her case; the case on her 3D phone in the car (journey/phone.js asks caseHex())
+//   hack.js     landing 2 (roadmap 59 b): 📡 the Kumquat Remote — a 📱 app on a 7 and up: tamper's city things from across
+//               the street, each with a LOCK her phone's tier must meet; a drawn timing ring + City Hall's trace bar (a better
+//               phone traces slower: SECURITY); in → tamper's flag (`ctx.tamper.raise(id, { via: "phone" })`), traced → its bill
 //  Nothing she has today is taken away: the Mini is the phone she had (every app), always hers. Coin sink only (golden
 //  rule 5). Off in Dina's mode. Her model + case are hers alone (nothing sent — nobody sees inside her pocket); the store
 //  is the world's (everyone sees it).
 //
 //  ctx.phonestore = { on, live, model() → PHONES row, can(k) (cams | cops | car), caseHex(), owned(), buy(id), case(id),
 //    priceOf(id), tradeIn(id), debug }
-//  events phonestore:buy { id, price, off, from } · phonestore:case { id, price } · phonestore:model { id } · phonestore:enter
+//  events phonestore:remote { kind, site } · phonestore:traced { kind, site } · phonestore:buy { id, price, off, from } · phonestore:case { id, price } · phonestore:model { id } · phonestore:enter
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
 import { SWITCH, ID, PHONES, BY_ID, CASES, TUNE } from "./data.js";
@@ -26,6 +29,7 @@ import { SV, LIVE, live, buyPhone, getCase, model, can, caseHex, reset } from ".
 import { FS, claimTown, drop, frontHere, enter, shopOpen } from "./front.js";
 import { ROOM_ID, phonesCard, casesCard } from "./room.js";
 import { FX, syncCars, dressHandset } from "./phonefx.js";
+import { HK, targets, begin, settle, quit, hasRemote } from "./hack.js";
 
 // ── the switch (the tamper / bank way) ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -64,6 +68,8 @@ ctx.phonestore = {
     priceOf: id => R.priceFor(SV, id),
     tradeIn: id => R.tradeIn(SV, id),
     on_(v = true) { SWITCH.on = !!v; },
-    debug: { SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, syncCars, dressHandset, reset },
+    /** 📡 the Remote: the city things in reach [{ id, kind, street, d, why }] · is the app on her phone */
+    remote: { targets: () => targets(), get has() { return hasRemote(); } },
+    debug: { HK, begin, settle, quit, SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, syncCars, dressHandset, reset },
 };
 on("boot", () => { try { syncCars(); } catch (e) { /* */ } });
