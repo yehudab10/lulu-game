@@ -20,4 +20,6 @@
    (3) look at the pictures, switch ON + one What's New. Test `market`.
 
 ## Left
-- everything (started 2026-12-07)
+- 2026-12-07: built end to end (building in both towns, the room, deli / sushi / samples / cart + joyride / line + self-checkout,
+  Ima's list, rush, stock run) in one go; test `market`. Left after the switch: friends see each other's carts (only the
+  shared room now); a Pesach-aisle season dressing; the deli card uses the generic food icon.

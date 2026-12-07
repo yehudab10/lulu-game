@@ -56,9 +56,9 @@ export const SAMPLE = { x: 4.4, z: 6.2 }, CORRAL = { x: 11.6, z: 7.8 }, BACKROOM
 export const ENDCAP = { x: GONDOLAS[1], z: G_Z1 + 0.75 };
 
 /** The busy-ness right now: "friday" (the rush) · "thursday" (Thursday night) · "quiet". The date + the world clock's hour. */
-export function rushNow() {
+export function rushNow(at = null) {
     try {
-        const t = worldNow();
+        const t = at || worldNow();
         const wd = t.getDay(), h = t.getHours();
         if (wd === 5 && h < WEEK.fridayTo) return "friday";
         if (wd === 4 && h >= WEEK.thursdayFrom) return "thursday";
@@ -153,7 +153,8 @@ function dressStore(rt) {
     const T = townOf(), D2 = dresser(rt), low = D2.low;
     const band = T.signBg;
     // the floor: big pale tiles with a darker border lane
-    D2.floor(-W / 2, W / 2, -D / 2, D / 2, 1.6, (g, w, h) => {
+    D2.floor(-W / 2, W / 2, -D / 2, D / 2, 1.6, (g, w) => {
+        const h = w;
         g.fillStyle = "#ECE7DC"; g.fillRect(0, 0, w, h);
         g.strokeStyle = "rgba(120,110,95,0.35)"; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2);
         g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(6, 6, w * 0.4, h * 0.12);
@@ -206,6 +207,13 @@ function dressStore(rt) {
             }
             // a price strip on the shelf's edge
             if (!low) D2.box(0.02, 0.05, G_Z1 - G_Z0, "#FFF59D", gx + side * 0.56, y + 0.02, zc);
+        }
+        // overstock on top: cardboard cases (the room camera looks down on the tops — bare, they read as white planks)
+        D2.cluster("overstock" + gi, { cast: false });
+        for (let z = G_Z0 + 0.4; z < G_Z1 - 0.3; z += low ? 1.1 : 0.72) {
+            const h = 0.3 + R() * 0.25, w = 0.5 + R() * 0.15, c = ["#C8A27A", "#B98D5F", "#D4B48C"][Math.floor(R() * 3)];
+            D2.box(0.9, h, w, c, gx + (R() - 0.5) * 0.1, 2.01 + h / 2, z, { ry: (R() - 0.5) * 0.12 });
+            if (!low) D2.box(0.92, 0.08, w + 0.01, PRODUCT[Math.floor(R() * PRODUCT.length)], gx, 2.01 + h * 0.6, z);
         }
         D2.col(gx - G_HALF, gx + G_HALF, G_Z0, G_Z1, "gondola" + gi);
     });
@@ -441,7 +449,7 @@ function build(rt) {
     rt.cols.push({ id: "f2", x0: DOOR.x + 1.4, x1: W, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true });
     rt.data.low = lowTier();
     try { dressStore(rt); } catch (e) { console.error("[market] dress", e); }
-    const cm = { wire: M("#B8C2C8", { metalness: 0.5, roughness: 0.4 }), dark: M("#78848C", { metalness: 0.6, roughness: 0.4 }), handle: M(T.signBg), wheel: M("#263238") };
+    const cm = { wire: M("#B8C2C8", { metalness: 0.5, roughness: 0.4 }), dark: M("#78848C", { metalness: 0.6, roughness: 0.4 }), handle: M(T.signBg), wheel: M("#263238"), goods: PRODUCT.map(c => M(c)) };
     rt.data.cm = cm;
 
     // ── the counters' goods (the shop kit) ──
@@ -542,7 +550,7 @@ function build(rt) {
         const who = rt.byId.sample;
         const line = rush === "friday" ? pick(LINES.rush) : rush === "thursday" ? pick(LINES.thursday) : pick(KIT_FRONT_ENTER);
         if (who) rt.bubble(line, who.p.obj, 3);
-        if (SL.onList() && !SL.paid()) rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`Ima's list: ${SL.things().map(t => t.icon).join(" ")} — the yellow rings.`, rt.lulu.obj, 3); } });
+        if (SL.onList() && !SL.paid()) rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`Ima's list: ${SL.things().map(t => t.name.replace(/ \(.*\)$/, "").toLowerCase()).join(", ")}. Look for the yellow rings.`, rt.lulu.obj, 3.4); } });
     } });
     emit("market:enter", { town: townId(), rush });
 }
@@ -552,8 +560,7 @@ const KIT_FRONT_ENTER = ["Welcome to Glatt Mahal! Carts by the door. Lane three.
 function fillCart(c, n, cm) {
     const g = new THREE.Group(); g.position.set(0, 1.02, 0.05); c.add(g);
     for (let i = 0; i < n; i++) {
-        const m = new THREE.Mesh(BOXG, cm.goods || (cm.goods = PRODUCT.map(col => new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }))));
-        m.material = cm.goods[i % cm.goods.length];
+        const m = new THREE.Mesh(BOXG, cm.goods[i % cm.goods.length]);
         m.scale.set(0.16 + (i % 3) * 0.04, 0.16 + (i % 2) * 0.1, 0.16);
         m.position.set(-0.17 + (i % 3) * 0.17, (i % 2) * 0.05, -0.25 + Math.floor(i / 3) * 0.2);
         g.add(m);
@@ -768,7 +775,8 @@ function tick(rt, dt) {
         const s = rt.byId.sample; if (s) { rt.bubble("Try! Try! It's free! Kugel on a toothpick!", s.p.obj, 2.4); if (s.p.act) s.p.act("show"); }
     }
     const d = rt.spots.door;
-    if (d && !rt.data.byeSaid && rt.t > 3 && Math.hypot(L.x - d.x, L.z - d.z) < 1.6) {
+    if (d && !rt.data.inside && Math.hypot(L.x - d.x, L.z - d.z) > 4) rt.data.inside = true;
+    if (d && rt.data.inside && !rt.data.byeSaid && Math.hypot(L.x - d.x, L.z - d.z) < 1.6) {
         rt.data.byeSaid = true;
         const c = rt.byId.cashier;
         kit.react(c && c.p, "mktFront", rt.data.bought || SL.paid() ? "bye" : "nothing", t => { if (c) rt.bubble(t, c.p.obj, 2.4); });
