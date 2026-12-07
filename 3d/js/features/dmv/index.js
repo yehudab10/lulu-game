@@ -74,6 +74,11 @@ export function stopNow() {
     return ctx.law.stop({ reason: CHARGE.name, charges: [CHARGE.name], beat: [["cop", "Licence and registration."], ["lulu", "…Does a library card count?"], ["cop", "Your licence is suspended. That's a court date."]] });
 }
 hook("update", dt => {
+    // a booked road test: the first time she's at the wheel on the highway that day, the nearest course is marked
+    if (live() && LC.testBooked() && ctx.state === "playing" && !inTown() && !(ctx.foot && ctx.foot.active) && DV.marked !== LC.S.susp.road) {
+        DV.marked = LC.S.susp.road;
+        try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* no parking */ }
+    }
     const why = stopBlocked();
     if (why) { if (why !== "notDriving" && why !== "busy") DV.stopT = TUNE.stop.first; return; }
     // her one line when she pulls out suspended (once a real day)
