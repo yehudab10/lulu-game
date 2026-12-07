@@ -75,7 +75,7 @@ module.exports = {
     t.check("…and the camera did NOT change (View isn't a 2nd camera button any more)", await g(`ctx.cam.mode`) === 0);
     await t.tap(8);
     t.check("→ KVETCH 1450 AM", await st() === "talk");
-    t.check("…talk radio sits on a quiet bed", await t.L(`import("./js/audio.js").then(m => m.musicSrc())`) === "../lulu.mp3");
+    t.check("…talk radio is a recorded show, no hold music", /assets\/music\/(breaking-news|daily-kvetch|lakewood-address)\.mp3/.test(await t.L(`import("./js/audio.js").then(m => m.musicSrc())`) || ""));
     t.check("a call-in plays on the ticker", await g(`ctx.hustle.radio.debugSay("talk")`));
     await t.frames(2);
     t.check("…with the caller's line", await t.L(`/DR\\. FEH|CALLER/.test(document.querySelector(".hs-radio .tx").textContent)`));

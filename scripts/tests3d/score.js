@@ -20,7 +20,7 @@ module.exports = {
     // ── the files ────────────────────────────────────────────────────────────
     const files = await t.L(`Promise.all([${SCORE}, ${DATA}]).then(([s, d]) => ({
       tracks: Object.values(s.TRACK), rooms: s.ROOM_MUSIC, moments: s.MOMENTS,
-      songs: Object.keys(d.SONGS), stations: d.STATIONS.map(x => ({ id: x.id, tracks: (x.tracks || []).concat(...Object.values(x.seasonal || {})) })) }))`);
+      songs: Object.keys(d.SONGS), stations: d.STATIONS.map(x => ({ id: x.id, tracks: (x.tracks || []).concat(...Object.values(x.seasonal || {})).filter(Boolean) })) }))`);
     const own = [...new Set(files.tracks.concat(files.songs.filter(u => u.startsWith("assets/music/"))))];
     t.check(`the game's own music: ${own.length} tracks (7 for moments + rooms, 8 radio songs, 3 talk shows)`, own.length === 18, own.join(", "));
     const sizes = await t.L(`Promise.all(${JSON.stringify(own)}.map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b ? b.size : 0])))`);
@@ -52,27 +52,29 @@ module.exports = {
     const left = await t.L(`import("./js/audio.js").then(m => m.musicLeft())`);
     t.check("…and how much of it is left can be read (a song plays to its end)", left == null || left > 60, String(left));
 
-    // ── 🎙️ KVETCH 1450: the call-in bed, then a recorded show (heard like a song, to its end), then calls again ──
+    // ── 🎙️ KVETCH 1450: recorded shows (heard like a song, to their end), the phones open between them — NO music ──
     const vol = () => g(`ctx.hustle.radio.volume()`);
     const tick = () => t.L(`document.querySelector(".hs-radio .tx").textContent`);
     const shows = await t.L(`${DATA}.then(d => d.SHOWS)`);
+    const rsrc = `window.__lulu3d.ctx.hustle.radio.state().src`;
     await g(`ctx.hustle.radio.tune("talk")`);
     await t.frames(4);
-    t.check("KVETCH opens on its hold music, as a quiet bed", await src() === "../lulu.mp3" && await vol() < 0.15, `${await src()} @ ${await vol()}`);
-    t.check("…and the ticker says which show is next", /next: .*Barry Buckman/.test(await tick()), await tick());
-    await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src !== "../lulu.mp3"`, "the show comes on", 8000);
+    t.check("KVETCH opens on one of its recorded shows (no hold music)", !!shows[await src()], String(await src()));
+    await g(`ctx.hustle.radio.debugTrack("talk", 0)`);
     await t.frames(4);
-    t.check("then 'Lulu Breaking News' comes on", /breaking-news/.test(await src() || "") && !!shows[await src()], await src());
-    t.check("…at a song's volume, not the bed's", await vol() >= 0.3, String(await vol()));
+    t.check("'Lulu Breaking News' is on", /breaking-news/.test(await src() || ""), await src());
+    t.check("…at a song's volume", await vol() >= 0.3, String(await vol()));
     t.check("…Dr. Feh's text call-ins wait while it talks", await g(`(ctx.hustle.radio.debugMsgT(0), true)`) && (await t.frames(30), !/CALLER|^\s*AD\b/.test(await tick())), await tick());
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src === "../lulu.mp3"`, "back to the phones", 8000);
+    await t.until(`${rsrc} == null`, "the phones open", 8000);
+    t.check("after the show the phones are open: no music at all", (await src()) == null, String(await src()));
+    await t.until(`/DR\\. FEH|CALLER/.test(document.querySelector(".hs-radio .tx").textContent)`, "Dr. Feh takes a call", 20000);
+    t.check("…and Dr. Feh takes a call right away", /DR\. FEH|CALLER/.test(await tick()), await tick());
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`/daily-kvetch/.test(window.__lulu3d.ctx.hustle.radio.state().src || "")`, "the other show", 8000);
-    t.check("…calls again, then the other show ('The Daily Kvetch')", /daily-kvetch/.test(await src() || ""), await src());
+    await t.until(`/daily-kvetch/.test(${rsrc} || "")`, "the other show", 8000);
+    t.check("…then the next show ('The Daily Kvetch')", /daily-kvetch/.test(await src() || ""), await src());
     const talk = await g(`ctx.hustle.radio.playlist("talk")`);
-    t.check("…and a third, 'The Lakewood Address': every show has the phones before it", talk.length === 6 && talk.every((u, i) => (i % 2 ? !!shows[u] : u === "../lulu.mp3")) && /lakewood-address/.test(talk[5]), talk.join(", "));
+    t.check("…three shows, the phones between them, and not one song", talk.length === 6 && talk.every((u, i) => (i % 2 ? u === "" : !!shows[u])) && /lakewood-address/.test(talk[4]), talk.join(", "));
 
     // ── 📣 voices: one sprite of short spoken lines (features/hustle/voice.js) ──────────────────────────────────────
     const VO = `import("./js/features/hustle/voice.js")`, CU = `import("./js/features/hustle/voicecues.js")`;
@@ -89,7 +91,7 @@ module.exports = {
     await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("talk"), true)`);
     t.check("…but not over a recorded show that's talking", (await said()).length === 0 && !!shows[await src()], `${await src()} ${JSON.stringify(await said())}`);
     await g(`ctx.hustle.radio.debugNextSong()`);
-    await t.until(`window.__lulu3d.ctx.hustle.radio.state().src === "../lulu.mp3"`, "KVETCH back on the phones", 8000);
+    await t.until(`${rsrc} == null`, "KVETCH back on the phones", 8000);
     await t.frames(4);
     await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.debugSay("talk"), true)`);
     t.check("Dr. Feh's 'Caller, you're on the air.' is heard, not only read", (await said()).includes("feh.onair"), JSON.stringify(await said()));

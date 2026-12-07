@@ -226,7 +226,6 @@ export const SONGS = {
     "../story-beach.mp3": "'SPF Bubbe' — Sunscreen Sinatra",
     "../salon.mp3": "'Blowout (Fabio's Theme)' — Hair Supply",
     "../avigail.mp3": "'Frenemies Forever' — Avi & the Gails",
-    "../lulu.mp3": "the KVETCH 1450 hold music",
     "../dont-wanna-be-frum.mp3": "'I Don't Wanna Be Frum' — Dovid Dov",
     "assets/music/merge-left.mp3": "'Mazel Tov, Merge Left' — The Lakewood Five",
     "assets/music/table-nine.mp3": "'Table Nine' — The Singles Table",
@@ -241,9 +240,10 @@ export const SONGS = {
     "assets/music/lakewood-address.mp3": "'The Lakewood Address' — a Very Important Caller (a parody)",
 };
 /** KVETCH's recorded SHOWS (the owner's own, 2026-12-07 — real voices, 64k mono like the AM dial): src → seconds. A show
- *  plays at a song's volume (RADIO.showVol — not the quiet hold-music bed) and to its END; while one is on, the ticker's
- *  text call-ins, ads and filler wait (live news and the weather still cut in). KVETCH opens on its call-in bed (one pass
- *  of the hold music), then a show, then calls again, then the next show. */
+ *  plays at a song's volume (RADIO.showVol) and to its END; while one is on, the ticker's text call-ins, ads and filler
+ *  wait (live news and the weather still cut in). KVETCH has NO music (the owner, 2026-12-07: "remove the in between
+ *  music"): it opens on a show; between two shows the phones are open for RADIO.breakLen seconds — a "" track: silence,
+ *  Dr. Feh takes one call — then the next show. */
 export const SHOWS = {
     "assets/music/breaking-news.mp3": 203,
     "assets/music/daily-kvetch.mp3": 245,
@@ -276,8 +276,8 @@ export const STATIONS = [
             "Yes, 'Slow Merge' is my own record. It's my show. I'm allowed.",
             "A listener asks what linen smells like. Nobody knows. That's why it's relaxing.",
         ] },
-    { id: "talk", name: "KVETCH 1450 AM", emoji: "🎙️", tag: "talk radio for people with opinions", dj: "Dr. Feh", bed: 0.09,
-        tracks: ["../lulu.mp3", "assets/music/breaking-news.mp3", "../lulu.mp3", "assets/music/daily-kvetch.mp3", "../lulu.mp3", "assets/music/lakewood-address.mp3"],
+    { id: "talk", name: "KVETCH 1450 AM", emoji: "🎙️", tag: "talk radio for people with opinions", dj: "Dr. Feh", talk: true,
+        tracks: ["assets/music/breaking-news.mp3", "", "assets/music/daily-kvetch.mp3", "", "assets/music/lakewood-address.mp3", ""],
         lines: [
             "You're listening to Kvetch 1450 — if you're not upset, you're not listening.",
             "Weather: hot. Bubbe says take a sweater anyway.",
@@ -346,7 +346,7 @@ export const NEWS = {
 export const CHATTER = { chatty: { gap: 0.6, ads: 1.2 }, normal: { gap: 1, ads: 1 }, quiet: { gap: 2.4, ads: 0.35 } };
 // songLen: the longest a song stays on before the next one (the radio's own songs are ~2½ min and play to their end;
 // the older, longer tracks are cut here).
-export const RADIO = { gap: [16, 26], songLen: [150, 165], firstMsg: [6, 10], showVol: 0.4 };
+export const RADIO = { gap: [16, 26], songLen: [150, 165], firstMsg: [6, 10], showVol: 0.4, breakLen: [22, 28] };
 /** What Lulu says when her brother's song comes on (she knows; the DJ doesn't). At most one per `every` seconds. */
 export const DOVID = { every: 150, lulu: [
     "That's my BROTHER. …You didn't hear that from me.",

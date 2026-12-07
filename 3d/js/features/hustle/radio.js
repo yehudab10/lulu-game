@@ -1,7 +1,7 @@
 // features/hustle — 📻 THE CAR RADIO.
 //
 //   LULU FM (default: whatever the game plays — each Story leg's music, the Cruise track)
-//   🕺 SIMCHA 101.3 · 🍸 SMOOTH 88.8 · 🎙️ KVETCH 1450 AM (talk + call-ins + three recorded shows: data.js › SHOWS) ·
+//   🕺 SIMCHA 101.3 · 🍸 SMOOTH 88.8 · 🎙️ KVETCH 1450 AM (talk: three recorded shows, a call-in between them, no music: data.js › SHOWS) ·
 //   🎤 DOVID DOV FM (the whole of 'I Don't Wanna Be Frum', on a loop) · 🤠 ROUTE 9 COUNTRY 99.9 · 📴 off
 //
 // The first three started on the music the game already ships and now have songs of their own too
@@ -77,10 +77,11 @@ const QUIET_LINES = {
 /** Providers of topical DJ lines: fn(station) → a line | null (radio.topical(fn) — features/life's weather + sunset). */
 const TOPICAL = [];
 const chatter = () => CHATTER[(save3d.settings && save3d.settings.chatter) || "normal"] || CHATTER.normal;
-/** How loud: a recorded show (data.js › SHOWS) like a song, a talk station's hold music as a quiet bed. */
+/** How loud: a recorded show (data.js › SHOWS) like a song (a station may set a quieter `bed`). */
 const vol = st => (SHOWS[track(st)] ? RADIO.showVol : st.bed || 0.32);
-/** How long a track may run before the next one: a show to its end, a song to its end or RADIO.songLen. */
-const songSecs = src => (SHOWS[src] ? SHOWS[src] + 6 : rand(...RADIO.songLen));
+/** How long a track may run before the next one: a show to its end, a song to its end or RADIO.songLen, the talk
+ *  station's open phones (a "" track: no music at all) RADIO.breakLen. */
+const songSecs = src => (SHOWS[src] ? SHOWS[src] + 6 : !src ? rand(...RADIO.breakLen) : rand(...RADIO.songLen));
 export function inCar() { return IN_CAR.has(ctx.state) && !(ctx.foot && ctx.foot.active) && !ctx.view; }
 /** A station's playlist right now: a seasonal song first (data.js `seasonal` — SIMCHA's Chanukah song on Chanukah), then its own. */
 const SEASON = { at: -1e9, on: {} };       // (the calendar is asked every few seconds, not every frame)
@@ -99,8 +100,8 @@ function track(st) {
     const list = tracksOf(st);
     if (!list.length || silenced(st)) return null;
     // the first time she tunes in this session the station is on whichever song is "on": any of its songs (a seasonal one first)
-    // (a talk station opens on its call-in bed: the recorded show comes on after it)
-    if (R.idx[st.id] == null) R.idx[st.id] = list.length > st.tracks.length || st.bed ? 0 : Math.floor(Math.random() * list.length);
+    // (a talk station opens on one of its recorded shows — the even entries; the odd ones are the open phones)
+    if (R.idx[st.id] == null) R.idx[st.id] = list.length > st.tracks.length ? 0 : st.talk ? 2 * Math.floor(Math.random() * list.length / 2) : Math.floor(Math.random() * list.length);
     return list[R.idx[st.id] % list.length];
 }
 const musicSrc = () => (typeof A.musicSrc === "function" ? A.musicSrc() : R.ov.src);
@@ -118,7 +119,7 @@ export function apply() {
         }
         return;
     }
-    const want = st.id === "off" ? null : track(st);
+    const want = st.id === "off" ? null : (track(st) || null);       // (null: no music — off, or the talk station's open phones)
     if (ov.on && cur === want) return;
     if (cur !== ov.src) ov.gameSrc = cur;          // someone else picked this music: that's the game's choice
     ov.on = true;
@@ -183,9 +184,10 @@ function nextMessage(st) {
     // something topical another feature offers (features/life: the weather turning, the sunset) — the DJ says that instead
     for (const fn of TOPICAL) { let t = null; try { t = fn(st); } catch (e) { t = null; } if (t) return { lines: [[st.dj || "DJ", t]] }; }
     if (SHOWS[track(st)]) return null;          // a recorded show is talking: the text call-ins, ads and filler wait
+    const phones = !!st.talk && !track(st);          // between two shows: a call, not an ad
     const adOdds = (st.id === "talk" ? 0.45 : 0.3) * ch.ads;
-    if (Math.random() < adOdds && ctx.time - R.lastAd > 25) { R.lastAd = ctx.time; return { ad: pick(ADS) }; }
-    if (st.id === "talk" && st.segments && Math.random() < 0.6) return { lines: pick(st.segments) };
+    if (!phones && Math.random() < adOdds && ctx.time - R.lastAd > 25) { R.lastAd = ctx.time; return { ad: pick(ADS) }; }
+    if (st.id === "talk" && st.segments && (phones || Math.random() < 0.6)) return { lines: pick(st.segments) };
     return { lines: [[st.dj || "DJ", pick(st.lines)]] };
 }
 function showNext(st) {
@@ -249,7 +251,10 @@ export function radioTick(dt, P) {
                 if (typeof A.restartMusic === "function") A.restartMusic();
                 A.duckMusic(0.02);
                 R.fade = { t: 0, dur: 1.4, from: 0.02, to: vol(st) };
-                if (talkOn() && (!inTown() || turn(st, SONGS[track(st)] || "up next"))) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
+                const on = track(st);
+                if (SHOWS[on]) R.queue.length = 0;                 // a show starts: the call that was on is over
+                if (!on) R.msgT = Math.min(R.msgT, 1.2);           // the phones are open: Dr. Feh takes a call right away
+                if (on && talkOn() && (!inTown() || turn(st, SONGS[track(st)] || "up next"))) say(st, `<b>${esc(st.dj)}:</b> up next — ${esc(SONGS[track(st)] || "a classic")}`, 4.5);
             } };
         }
     }
@@ -314,7 +319,9 @@ export const radio = {
     playlist(id) { const st = BY_ID[id]; return st ? tracksOf(st).slice() : []; },
     /** Tests: the song is over — on to the next one now. */
     debugNextSong() { R.songT = 0; return true; },
-    /** How loud the station is right now (tests: a show is heard, the hold music is a bed). */
+    /** Tests: put a station on its n-th track now. */
+    debugTrack(id, n) { if (!BY_ID[id]) return false; R.idx[id] = n; R.fade = null; apply(); return true; },
+    /** How loud the station is right now (tests: a show is heard like a song). */
     volume() { return vol(station()); },
     /** Tests: forget what the calendar said (after a season preview changes). */
     debugSeason() { SEASON.at = -1e9; R.idx = {}; return true; },
