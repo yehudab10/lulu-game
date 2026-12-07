@@ -81,5 +81,19 @@
 
 ## Left
 - Shared version: friends would need the relay to carry a small per-player reputation card — a server change (not built).
-- The street walk-up uses the town's own crowd (`LIFE.people`); in the test page nobody was within 16 m so the ✋ sat on
-  an empty spot beside her (the test's fallback) — check a real walk-up in a played session.
+- Each person's figure is a town model in her own colours (`walkup.js › LOOKS`), not a bespoke model; a person with no
+  look, or no clear on-screen spot near Lulu, means the street row simply waits (no text fallback for street rows).
+- The gap counts PLAYED seconds (`K.play`), which includes driving and rooms — so an approach can be due the moment she
+  steps out of the car.
+
+## The walk-up landing (coordinator review, 2026-12-07)
+- `walkup.js`: the named person walks up (8 m → 1.8 m, on a clear spot inside the frame), faces Lulu, waves, says the
+  hook in her own bubble (`ctx.foot.say(…, { own: true })`); the ✋ TALK spot is on her and wins over the car's GET BACK IN
+  (`first: true`); "Not now" / the end / ignored → she walks ~7 m off and is removed. Rooms: only when Lulu is within 4.5 m.
+- How often: the first approach no sooner than 3 min of play into a run (`TUNE.firstGap` 180 s), then ≥ 9 min of play
+  between approaches (`TUNE.gap` 540 s), ≤ 5 a played day (`TUNE.perDay`), never the same person twice in a row, and a row
+  that was ignored / "Not now" rests 30 real minutes. An hour of play: at most ~6 chances, capped at 5 a played day.
+- Wording: connect's pin is `ctx.connect.waitingLine()` — "🍕 A slice on the house — waiting for you at Pizza Shmizza
+  (from Moti)." (`connect/data.js › PLACE` names each place); the `react` test checks the ledger + chat + pin for
+  "at behind", "at at", "undefined", "null", "[object", empty names.
+- 🥯 has its own bagel icon in `core/icons.js` (it showed as a pizza slice).

@@ -79,6 +79,8 @@ export function eligible(rows, env) {
         if (r.town && env.town !== r.town) continue;
         let ok = false;
         try { ok = !!r.when(env.F); } catch (e) { ok = false; }
+        // (never two in a row from the same person — the coordinator: a living town, not a nag)
+        if (ok && env.notWho) { let w = ""; try { w = val(r.who, env.F); } catch (e) { w = ""; } if (w === env.notWho) ok = false; }
         if (ok) out.push(r);
     }
     return out;

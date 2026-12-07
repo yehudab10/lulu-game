@@ -33,8 +33,10 @@ export const TUNE = {
     levels: [3, 7, 14],      // points → level 1 / 2 / 3
     isAt: 2,                 // is(fact) = level ≥ this
     tick: 2,                 // s between picker checks (game time, while she's free)
-    gap: 240,                // s of play between two situations offered (whatever she answered)
-    firstGap: 90,            // s of play in a run before the first
+    gap: 540,                // s of play between two situations offered (whatever she answered): ≥ 9 minutes — a living town, not a nag
+    perDay: 5,               // at most this many offered in a PLAYED day (the coordinator: "~5 a played day")
+    roomNear: 4.5,           // m: in a room, the person speaks only once she's this close (so she SEES them)
+    firstGap: 180,           // s of play in a run before the first
     waitStreet: 45,          // s a passer-by waits with ✋ TALK before walking on (= "not now")
     waitRoom: 60,            // s the person in a room waits
     waitText: 1800,          // s a 📱 "wants a word" waits (real time) before it lapses

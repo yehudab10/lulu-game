@@ -22,7 +22,7 @@ export const PEOPLE = {
     sol: { name: "Sol", at: "the Thirsty Scholar", icon: "🍸", color: "#8E1E3C" },
     desk: { name: "Officer Pomerantz", at: "the precinct desk", icon: "🚓", color: "#1A3A6B" },
     clerk: { name: "The clothes shop", at: "the fitting rooms", icon: "👗", color: "#AD1457" },
-    baker: { name: "The bakery", at: "behind the counter", icon: "🥖", color: "#8D6E63" },
+    baker: { name: "The bakery", at: "the bakery", icon: "🥖", color: "#8D6E63" },
     ima: { name: "Ima", at: "home", icon: "👩", color: "#C2185B" },
     host: { name: "Lenny", at: "the casino", icon: "🤵", color: "#4A148C" },
     refael: { name: "Uncle Refael", at: "the car lot", icon: "🚗", color: "#E65100" },
@@ -31,8 +31,15 @@ export const PEOPLE = {
     sid: { name: "The hotel bar", at: "the TKA Hotel", icon: "🛎️", color: "#B71C1C" },
     lou: { name: "Lou", at: "the plane's lounge", icon: "✈️", color: "#0D47A1" },
     candy: { name: "The candy man", at: "the shul", icon: "🍭", color: "#6A1B9A" },
-    pizza: { name: "The pizza shop", at: "behind the counter", icon: "🍕", color: "#D84315" },
+    pizza: { name: "The pizza shop", at: "Pizza Shmizza", icon: "🍕", color: "#D84315" },
     aharoni: { name: "Mr. Aharoni", at: "the King Dovid, Jerusalem", icon: "🛎️", color: "#1F3B6B" },
+};
+
+/** Where an offer waits, as a place name a sentence can use ("… waiting for you at <this>"). */
+export const PLACE = {
+    shopsPizza: "Pizza Shmizza", shopsBakery: "the bakery", bar: "the Thirsty Scholar", police: "the precinct", lanes: "East Midwood Lanes",
+    clothesShop: "the clothes shop", hotelLobby: "the TKA Hotel's bar", hotelPlane: "the plane's lounge", sal: "Mazelati of Monsey",
+    ilLobby: "the King Dovid", coach: "the Mazel Trails coach",
 };
 
 /** Tune here. */

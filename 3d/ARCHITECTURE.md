@@ -1259,7 +1259,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | bank 🏦 | **personal** (nothing shared) | Behind its switch (`?bank=1`). The bank lobby is heist's room (shared in 🌍 Free Roam as before); her account, score, cards and loans are her own save — no lending between players, nothing shared with friends. With friends the teller works as solo; the 📱 💳 row shows only once her account is open |
 | tamper 🔌 | **shared flags** (room notes) | Behind its switch. A flag (dark block / flood / jam / blind lens) rides the relay's room memory notes (`ctx.mp.note("tp:<site>")`, the streets hydrant pattern, no `server/` change): a friend in the same town sees the same dark block, water, red beacon and smear until its end on the world clock. The charge, the chase and the bill stay hers. |
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
-| react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: a passer-by's walk-up line is a local bubble, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
+| react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
 
 `scripts/tests3d/<id>.js`:
@@ -4457,10 +4457,16 @@ landings 4–6 + the ink evaluation: `3d/docs/next/ci-react.md`.
   choices: [{ key, label, needs, cost, stance, careful, say, flags, marks, end, boost, ok, no }] }`. `F` (rules.js › view):
   `is / lv / state / drinking() / rung / coins / since(id)` (PLAYED days since that choice, −1 = never) `/ chose / out / flag
   / didRecent`. THE PICKER (`rules.js › pick`, deterministic): ≤ 1 waiting, never while `ctx.engaged()` / a dialog / a
-  screen, `TUNE.gap` s of play between offers, a cooldown after it was offered (ignored or "Not now" — never nags), a
-  chosen row is done. Delivery, no pop-up of its own: **street** — on foot in a town the nearest townsperson
-  (`town/life.js › LIFE.people`) says the hook (foot's bubble, inside the shared speech turn) and a ✋ `TALK TO …` spot sits
-  on them (walk 30 m away / 45 s = not now); **room** — the person in the room bubbles it and a ✋ hot goes on them;
+  screen, `TUNE.firstGap` (180) s of play into a run, then `TUNE.gap` (540) s of play between offers, ≤ `TUNE.perDay` (5)
+  a PLAYED day, never the same person twice in a row (`env.notWho`), a cooldown after it was offered (ignored or "Not now"
+  — never nags), a chosen row is done. Delivery, no pop-up of its own: **street** — `walkup.js`: the PERSON HERSELF (her
+  look fixed per cast id in `LOOKS`: a town model + her colours, from `core/people.js › spawnPerson`) walks up from ~8 m to
+  ~1.8 m of Lulu, on a clear spot on screen (`findSpot`: not in an occluder, a clear line, inside the frame), turns to her,
+  waves and says the hook in her OWN bubble; the ✋ `TALK TO <NAME>` spot (`first: true`) is on her. No clear spot → the row
+  waits (never a ✋ on empty ground, never a passer-by in her name). "Not now" / the talk's end / walking 30 m away / 45 s →
+  she walks off ~7 m and is gone. A cast line with a `who` (a rival, an overheard secret) is the same figure in pass mode
+  (says it, leaves); **room** — only when Lulu is within `TUNE.roomNear` (4.5 m) of the person, who turns to her, bubbles
+  it and gets the ✋ hot (Sol's cut-off is framed at the bar, not from the door);
   **text** — a 📱 text (`need: true`) + a pinned 💬 row "… wants a word" (Talk / Not now; "Pull over first" while driving).
   The dialog always ends with "‹ Not now". A choice: its cost leaves her wallet (a sink — NEVER a payout), flags, an END
   for its thread, a deed (marks + witnesses), a perks boost, `ctx.power.scandal()`.

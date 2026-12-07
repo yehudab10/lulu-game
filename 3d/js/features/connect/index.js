@@ -25,7 +25,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, shared, save3d, wallet } from "../../core/save.js";
 import * as H from "../../hud.js";
 import { current } from "../interiors/engine.js";
-import { ROWS, PEOPLE, TUNE } from "./data.js";
+import { ROWS, PEOPLE, TUNE, PLACE } from "./data.js";
 
 export const S = store("connect", { v: 1, used: {}, offer: null, refuse: {}, known: {}, loss: { d: "", n: 0 } });
 if (!S.used || typeof S.used !== "object") S.used = {};
@@ -251,6 +251,14 @@ export function known() {
     return Object.keys(S.known).map(k => { const P = PEOPLE[k] || {}, r = S.known[k]; return { who: k, icon: P.icon || "🤝", name: r.name || P.name || k, at: P.at || "", line: r.line || "", t: r.at || 0 }; })
         .sort((a, b) => b.t - a.t);
 }
+/** The waiting offer as one sentence: "🍕 A slice, on Mr. Grossman — waiting for you at Pizza Shmizza." */
+export function waitingLine() {
+    if (!offerLive()) return "";
+    const o = S.offer, P = PEOPLE[o.who] || {};
+    const place = PLACE[o.where] || P.at || "";
+    const what = String(o.wait || "something on the house");
+    return `${o.icon || P.icon || "🤝"} ${what.charAt(0).toUpperCase() + what.slice(1)}${place ? ` — waiting for you at ${place}` : " — waiting for you"}${o.from ? ` (from ${o.from})` : ""}.`;
+}
 function pinHtml() {
     const L = known();
     // (features/react: one line per group — how the block, the precinct, the bar… see her)
@@ -258,7 +266,7 @@ function pinHtml() {
     try { rx = ctx.react && ctx.react.seenHtml ? ctx.react.seenHtml() : ""; } catch (e) { /* */ }
     if (!L.length) return rx || `<p class="lp-empty">Nobody's noticed you yet. Go be somebody's regular.</p>`;
     let h = rx + L.map(k => `<div class="btn lp-row cn-row"><span class="lp-av">${k.icon}</span><span class="lp-tx"><b>${esc(k.name)}${k.at ? ` <i>· ${esc(k.at)}</i>` : ""}</b><small>${esc(k.line)}</small></span></div>`).join("");
-    if (offerLive()) { const P = PEOPLE[S.offer.who] || {}; h += `<p class="lp-fine">${P.icon || "🤝"} Waiting for you at ${esc(P.at || "")}: ${esc(S.offer.wait || "something")}</p>`; }
+    if (offerLive()) h += `<p class="lp-fine">${esc(waitingLine())}</p>`;
     return h;
 }
 on("boot", () => {
@@ -272,7 +280,7 @@ on("boot", () => {
 
 // ── the service ───────────────────────────────────────────────────────────
 ctx.connect = {
-    did, word, greet, refused, waive, discount, discounted, take, check, known,
+    did, word, greet, refused, waive, discount, discounted, take, check, known, waitingLine,
     get offer() { return offerLive() ? Object.assign({}, S.offer) : null; },
     ROWS, PEOPLE, TUNE,
     /** Another feature's connection: one data row (see data.js). */

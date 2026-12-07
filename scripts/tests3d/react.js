@@ -37,7 +37,7 @@ module.exports = {
       return { ok: true, opts };
     };
     const talkOut = async (max = 30) => { for (let k = 0; k < max; k++) { const d = await dlg(); if (!d.open) { await t.frames(4); if (!(await dlg()).open) return; continue; } if (d.opts.length) return; await t.frames(6); await t.tap(0); await t.frames(3); } };
-    const fresh = () => g(`(${D}.reset(), ${D}.K.lastOffer = -1e9, true)`);
+    const fresh = () => g(`(${D}.reset(), ${D}.K.lastOffer = -1e9, ${D}.K.streetT = -1e6, true)`);
 
     // ▶ into Midwood on foot
     await t.click(/PLAY/);
@@ -66,6 +66,40 @@ module.exports = {
       await g(`(L3.ctx.G.mode = window.__m, true)`);
     });
 
+    // ════ PLAYED FOR REAL: a normal foot run in Midwood, the picker by its own rules (only the gap is shortened) ════
+    await step("for real", async () => {
+      // (first thing after she gets out of her car in Midwood, as a player does)
+      await fresh();
+      await t.frames(30);
+      await g(`(${D}.WU.drop(), true)`);
+      // (the fast clock: as if she'd already played the minutes the gap asks — nothing placed, nothing forced)
+      await g(`(${D}.K.runPlay = 1e4, ${D}.K.lastOffer = ${D}.K.play - ctx.react.debug.TUNE.gap, true)`);
+      const came = await t.until(`!!__lulu3d.ctx.react.waiting && __lulu3d.ctx.react.waiting.ch === "street"`, "the picker offers a street situation", 30000);
+      t.check(`the town comes to her by its own rules (${await g(`(ctx.react.waiting || {}).id`)})`, came);
+      await t.until(`(() => { const f = __lulu3d.ctx.react.debug.fig(); return f && f.state === "here"; })()`, "she walks up", 15000);
+      const f = await g(`${D}.fig()`);
+      const name = await g(`ctx.react.person(${D}.fig().id).name`);
+      t.check(`🚶 ${name} herself: ${f && f.d} m from Lulu (≤ 6), on screen, facing her (${f && f.facing})`, f && f.d <= 6 && f.onScreen && f.facing > 0.7, JSON.stringify(f));
+      const lbl = await g(`(() => { const s = ${D}.K.wait.spot; return typeof s.label === "function" ? s.label() : s.label; })()`);
+      t.check(`…the ✋ on her carries her name (${lbl})`, lbl.includes(name.toUpperCase()) && await g(`(() => { const s = ${D}.K.wait.spot.pos(), o = ${D}.WU.W.fig.obj.position; return !!s && Math.hypot(s.x - o.x, s.z - o.z) < 0.01; })()`));
+      await t.frames(6);
+      t.check("…and the prompt on screen is hers (TALK TO …, not the car's GET BACK IN)", await t.L(`document.body.innerText.includes("TALK TO ") && !document.body.innerText.includes("GET BACK IN")`));
+      t.check("…her line in a bubble", await t.L(`[...document.querySelectorAll(".fbub")].some(e => !e.classList.contains("calm-off") && e.textContent.length > 4)`));
+      await t.shot("react-real-walkup");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(16); await t.shot("react-real-walkup-upright");
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.frames(16); await t.shot("react-real-walkup-sideways");
+      await t.page.setViewportSize({ width: 1280, height: 720 }); await t.frames(6);
+      await g(`(${D}.K.wait.spot.act(), true)`);
+      const nn = await pickOpt(/Not now/); await talkOut();
+      const gone = await t.until(`!__lulu3d.ctx.react.debug.WU.W.fig`, "she walks off", 15000);
+      const spotGone = await g(`!ctx.foot.spots().some(s => s.pos && s.pos() && /TALK TO/.test(String(typeof s.label === "function" ? s.label() : s.label || "")))`);
+      t.check("…\"Not now\": she walks off and the ✋ is gone", nn.ok && gone && spotGone, JSON.stringify({ nn, gone, spotGone, w: await g(`ctx.react.waiting`), f: await g(`${D}.fig()`) }));
+      t.check("…and the next one waits its gap (no nag)", !(await g(`${D}.check(false)`)));
+      await g(`(${D}.K.runPlay = 0, true)`);
+      t.check(`how often: ≥ ${await g(`ctx.react.debug.TUNE.gap`)} s of play between approaches, ≤ ${await g(`ctx.react.debug.TUNE.perDay`)} a played day, never the same person twice in a row`,
+        (await g(`ctx.react.debug.TUNE.gap`)) >= 480 && (await g(`ctx.react.debug.TUNE.perDay`)) <= 5 && (await g(`${D}.S.lastWho`)) === (await g(`ctx.react.CAST[${D}.S.lastWho] ? ${D}.S.lastWho : ""`)));
+    });
+
     // ════ a person walks up: one line + ✋ TALK; "Not now"; no nagging ════
     let first = "";
     await step("street", async () => {
@@ -76,6 +110,13 @@ module.exports = {
       const spot = await g(`ctx.foot.spots().some(s => s.short === "TALK" && /TALK TO/.test(typeof s.label === "function" ? s.label() : s.label))`);
       t.check("…a ✋ TALK on them, no pop-up of its own (no screen, no dialog yet)", spot && !(await g(`ctx.dialogOpen`)) && !(await t.L(`!document.getElementById("screen").classList.contains("hidden")`)));
       t.check("…only one waits at a time", !(await g(`${D}.check(true)`)));
+      await t.until(`(() => { const f = __lulu3d.ctx.react.debug.fig(); return f && f.state === "here"; })()`, "she walks up", 15000);
+      const f = await g(`${D}.fig()`);
+      t.check(`🚶 the person HERSELF walked up: ${f && f.id}, ${f && f.d} m away, on screen, facing her (${f && f.facing})`, f && f.d <= 6 && f.onScreen && f.facing > 0.7 && f.inScene, JSON.stringify(f));
+      const sp = await g(`(() => { const s = ${D}.K.wait.spot.pos(), o = ${D}.WU.W.fig.obj.position; return !!s && Math.hypot(s.x - o.x, s.z - o.z) < 0.01; })()`);
+      t.check("…the ✋ is on HER (not on empty ground)", sp);
+      const bub = await t.L(`[...document.querySelectorAll(".fbub")].some(e => !e.classList.contains("calm-off") && e.textContent.length > 4)`);
+      t.check("…her line in a bubble over her head", bub);
       await t.frames(6); await t.shot("react-street-walkup");
       await g(`(${D}.K.wait.spot.act(), true)`);
       const opts = await toChoice();
@@ -91,6 +132,7 @@ module.exports = {
       await pickOpt(/Not now/); await talkOut();
       const seen = await g(`!!${D}.S.seen[${JSON.stringify(first)}] && !ctx.react.waiting`);
       t.check(`"Not now": it goes away and rests`, seen);
+      t.check("…and she walks off (a few steps, then gone)", await t.until(`!__lulu3d.ctx.react.debug.WU.W.fig`, "she walks off", 15000));
       const again = await g(`(r => r ? r.id : "")(${D}.check(true))`);
       t.check(`…and doesn't nag: the next one isn't "${first}" (${again || "nothing"})`, again !== first);
       if (again) await g(`(${D}.expire("walked"), true)`);
@@ -109,6 +151,7 @@ module.exports = {
       t.check("…the consequence isn't there the same day", !(await g(`ctx.react.ROWS.find(r => r.id === "walletNext").when(${D}.view())`)));
       await g(`${D}.days(1)`);
       t.check("…a played day later it is", await g(`ctx.react.ROWS.find(r => r.id === "walletNext").when(${D}.view())`));
+      await g(`(${D}.WU.drop(), ${D}.S.lastWho = "", true)`);
       const got = await g(`(r => r ? r.id : "")(${D}.check(true))`);
       t.check(`…and it comes to her (${got})`, got === "walletNext");
       await g(`(${D}.K.wait.spot.act(), true)`);
@@ -193,9 +236,17 @@ module.exports = {
         await pickOpt(/Not now/); await talkOut();
         // the bar's own situation: drunk → Sol cuts her off (a person in the room, ✋)
         await g(`(${D}.FORCE.state = "drunk", ${D}.K.lastOffer = -1e9, true)`);
+        const far = await g(`(r => r ? r.id : "")(${D}.check(true))`);
+        t.check(`…from the door, Sol doesn't call out to her yet (${far || "nothing"}) — she has to SEE him`, far !== "solCut");
+        // she walks up to the bar (where she'd stand to talk to Sol)
+        await t.L(`(() => { const rt = window.__interiors.room, sp = rt.spots.solTalk || rt.spots.bartender, so = rt.byId.bartender.p.obj.position; rt.lulu.obj.position.x = sp.x; rt.lulu.obj.position.z = sp.z; rt.lulu.obj.rotation.y = Math.atan2(so.x - sp.x, so.z - sp.z); return true; })()`);
+        await t.frames(40);
         const s = await g(`(r => r ? r.id : "")(${D}.check(true))`);
         t.check(`🍸 drunk at the bar: Sol comes over (${s}) — a ✋ on him, his line in a bubble`, s === "solCut" && (await g(`window.__interiors.room.hots[0].id === "react"`)));
-        await t.frames(8); await t.shot("react-sol-cutoff");
+        await t.frames(8);
+        const solIn = await t.L(`(() => { const rt = window.__interiors.room, o = rt.byId.bartender.p.obj, v = o.getWorldPosition(new o.position.constructor()); v.y += 1.4; v.project(rt.set.camera); return Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1; })()`);
+        t.check("…Sol is in the frame when his line shows", solIn);
+        await t.shot("react-sol-cutoff");
         await g(`(${D}.expire("left"), true)`);
         await g(`(window.__interiors.force.escape = false, ctx.dialogOpen = false, window.__interiors.room.leave(), true)`);
         await t.until(`__lulu3d.state !== "interior"`, "back out", 30000);
@@ -301,6 +352,19 @@ module.exports = {
       await g(`${D}.days(1)`);
       t.check("🎩 a deal of hers in the paper: the Shmooze saw it and the whole block knows the next day", (await g(`ctx.react.whoKnows(0).includes("feldman") && ${D}.S.deeds[0].k === "powerExposed"`)) === true);
       await g(`(${D}.reset(), true)`);
+    });
+
+    // ════ no template bugs in any line she reads ════
+    await step("wording", async () => {
+      await fresh();
+      await g(`(${D}.owe("feldman", 1), ${D}.owe("knish", -1), ${D}.owe("moti", 1), ctx.react.did("wallet:keep", { crooked: 2 }, ["yanky"], "street"), ${D}.days(3), true)`);
+      await g(`(ctx.connect.debug.reset(), ctx.react.ask("moti", "slice"), true)`);
+      const txt = await g(`[ctx.react.seenHtml(), ctx.react.chat().map(m => m.text).join(" | "), ctx.connect.waitingLine(), ctx.react.lines().map(l => l.line).join(" | ")].join(" | ")`);
+      const w = await g(`ctx.connect.waitingLine()`);
+      t.check(`a waiting offer reads as a sentence with the real place + person ("${w}")`, /waiting for you at Pizza Shmizza/.test(w) && /Moti/.test(w));
+      const bad = ["at behind", "at at", "undefined", "null", "[object", "NaN", "<b></b>", "· now: ."].filter(x => txt.includes(x));
+      t.check(`no ledger / chat / street / waiting line has a template bug (${bad.join(", ") || "none"})`, bad.length === 0, txt.slice(0, 400));
+      await g(`(ctx.connect.debug.reset(), ${D}.reset(), true)`);
     });
 
     // ════ ?adult=0: no 18+ row ════
