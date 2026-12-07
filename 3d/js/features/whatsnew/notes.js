@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "camera-not-yours", date: "2026-12-07", kind: "small", emoji: "📸", title: "Not your car, not your ticket",
+        text: "A speed camera can't mail you a ticket in a car you took. And its flash no longer makes the game stutter." },
     { id: "soldiers", date: "2026-12-07", kind: "big", emoji: "🪖", title: "Soldiers in Israel",
         text: "Young soldiers walk Jerusalem and Tel Aviv. Say hi, ask the way, and behave: roll into people twice and you're sitting on a bench." },
     { id: "sherut-airport", date: "2026-12-07", kind: "small", emoji: "🚐", title: "The sherut goes to the airport", where: "sherut:jerusalem",

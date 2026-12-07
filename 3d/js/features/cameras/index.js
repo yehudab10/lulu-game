@@ -7,7 +7,7 @@
 //  • THE CAMERAS (built on town:enter, disposed on leave; a grey box on a pole + its sign, school ones with a yellow beacon):
 //    Ocean Parkway (Midwood) — 2 poles, limit 25, fires ONLY above 35 mph (data.js PKWY). Every school block (town spots
 //    "school" / "yeshiva" / "baisyaakov") — limit 15, fires above 25 mph, only in school hours (the beacon flashes = it's on).
-//    Her own car or a borrowed one; one ticket per pass (re-armed TUNE.rearm m past); ≤ TUNE.dayCap a real day; never in a
+//    Her own car (a car she took isn't hers: the flash, no ticket — flashNotHers); one ticket per pass (re-armed TUNE.rearm m past); ≤ TUNE.dayCap a real day; never in a
 //    chase (the cops already have her), never in Dina's mode / a minigame run; a self-driving car keeps the limit.
 //  • THE FLASH: one soft white pop on the screen + the car lit for a moment (reduced motion: a gentler fade), and the PICTURE:
 //    the scene rendered small from the pole, a ~5 kB JPEG kept with the ticket (≤ TUNE.photos). No pop-up: the flash, and at
@@ -229,34 +229,44 @@ function flash() {
     void el.offsetWidth;
     el.style.transition = ""; el.style.opacity = "0";
 }
-/** Render a small picture of her car from the pole → a JPEG data URL (~5 kB). */
+/** A small picture of her car from the pole → a JPEG data URL (~5 kB).
+ *  ONE render straight to the SCREEN, copied back with drawImage (like 📸 photo mode) — NOT a render target: three builds
+ *  a second copy of every material's shader for a target (its output is linear), which froze a phone for a second or more
+ *  at the flash (the owner, 2026-12-07). The frame's own render follows in the same tick and paints over it; the
+ *  shadow maps are the last frame's. */
 function snapshot(cam, mph) {
     try {
-        const r = ctx.renderer, W = 192, Hh = 112;
-        const target = new THREE.WebGLRenderTarget(W, Hh);
-        const c = new THREE.PerspectiveCamera(32, W / Hh, 0.5, 300);
+        const r = ctx.renderer, el = r.domElement, W = 192, Hh = 112;
+        const sa = el.width / Math.max(1, el.height), da = W / Hh;
+        // (the picture is the middle of the screen at 192:112 — on an upright phone the lens opens so that band still spans 32°)
+        const fov = sa >= da ? 32 : 2 * Math.atan(Math.tan(16 * Math.PI / 180) * da / sa) * 180 / Math.PI;
+        const c = new THREE.PerspectiveCamera(Math.min(120, fov), sa, 0.5, 300);
         const car = ctx.car.pos;
         c.position.set(cam.x, 4.0, cam.z); c.lookAt(car.x, 0.7, car.z);
-        const prev = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
+        const prev = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), sm = r.shadowMap.autoUpdate;
         r.setClearColor("#B9D7EC", 1);                                          // (the sky is drawn elsewhere: a pale sky behind)
-        r.setRenderTarget(target); r.clear(); r.render(ctx.scene, c); r.setRenderTarget(prev);
-        r.setClearColor(cc, ca);
-        const buf = new Uint8Array(W * Hh * 4);
-        r.readRenderTargetPixels(target, 0, 0, W, Hh, buf);
-        target.dispose();
+        r.shadowMap.autoUpdate = false;
+        try { r.setRenderTarget(null); r.clear(); r.render(ctx.scene, c); }
+        finally { r.shadowMap.autoUpdate = sm; r.setRenderTarget(prev); r.setClearColor(cc, ca); }
         const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
-        const g = cv.getContext("2d"), img = g.createImageData(W, Hh);
-        for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
-            const s = ((Hh - 1 - y) * W + x) * 4, d = (y * W + x) * 4;
-            for (let k = 0; k < 3; k++) img.data[d + k] = Math.min(255, 255 * Math.pow(buf[s + k] / 255, 1 / 2.2) * 1.08);
-            img.data[d + 3] = 255;
-        }
-        g.putImageData(img, 0, 0);
+        const g = cv.getContext("2d");
+        const sw = sa >= da ? el.height * da : el.width, sh = sa >= da ? el.height : el.width / da;
+        g.fillStyle = "#B9D7EC"; g.fillRect(0, 0, W, Hh);
+        g.drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, 0, 0, W, Hh);
         g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, Hh - 18, W, 18);
         g.fillStyle = "#FFEB3B"; g.font = "bold 12px monospace"; g.textBaseline = "middle";
         g.fillText(`${mph} MPH · LIMIT ${cam.limit} · ${cam.where.toUpperCase()}`.slice(0, 30), 5, Hh - 9);
         return cv.toDataURL("image/jpeg", 0.6);
     } catch (e) { console.warn("[cameras] snapshot", e); return ""; }
+}
+/** A car that isn't hers (a parked car she took: ctx.G.borrowed): the camera flashes, the notice goes to whoever owns the
+ *  plate — nothing is written, nothing comes to HER mailbox (the owner, 2026-12-07: "how would they know it was her?"). */
+function flashNotHers(cam, mph) {
+    flash();
+    if (CM.light) { CM.light.position.set(ctx.car.pos.x, 3, ctx.car.pos.z); CM.light.intensity = 40; CM.flashT = 0.15; }
+    try { if (ctx.banter && ctx.banter.say && H.bubbleOk && H.bubbleOk(2.4)) ctx.banter.say(pick(L.flashNotHers)); } catch (e) { /* none */ }
+    log("notHers", { mph: Math.round(mph), kind: cam.kind, town: cam.town, car: ctx.G.borrowed });
+    return null;
 }
 /** The camera fires: the flash, the picture, the ticket (it's mailed later). → the ticket or null */
 export function fire(cam, mph) {
@@ -480,7 +490,7 @@ export function check(cam, mph, x = ctx.car.pos.x, z = ctx.car.pos.z) {
     if (inside) {
         if (cam.armed && mph > cam.trigger && live()(cam)) {
             const why = noTicket();
-            if (!why) { cam.armed = false; return fire(cam, mph); }
+            if (!why) { cam.armed = false; return ctx.G && ctx.G.borrowed ? flashNotHers(cam, mph) : fire(cam, mph); }
             if (CM.why !== why) { CM.why = why; log("skip", { why }); }
         }
     } else if (!cam.armed && Math.hypot(x - cam.x, z - cam.z) > TUNE.rearm) cam.armed = true;

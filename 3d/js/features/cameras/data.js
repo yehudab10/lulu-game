@@ -31,6 +31,7 @@ export const CHARGE = {
 };
 export const L = {
     flash: ["…was that a FLASH?", "Did that pole just take my PICTURE?", "Oh no. That was a camera."],
+    flashNotHers: ["Smile! That one's going to somebody else's mailbox.", "Not my car. Not my ticket.", "Good luck finding me in THIS thing."],
     sign: { pkwy: ["SPEED LIMIT 25", "PHOTO ENFORCED"], school: ["SCHOOL ZONE · 15", "WHEN FLASHING · PHOTO ENFORCED"] },
     // (who writes: the town whose camera flashed — Lakewood's school zones are the City of Lakewood's, not Midwood's borough)
     mailFrom: town => (town === "lakewood" ? "City of Lakewood" : "Borough of Midwood"),

@@ -80,7 +80,17 @@ module.exports = {
       await atCam(PK[0]); await t.frames(4);
       t.check("in the parkway camera's zone", await g(`${D}.inZone(${D}.CM.cams[${PK[0]}], window.__camPt[0], window.__camPt[1])`));
       t.check("30 mph on the parkway (over 25, not over 35): no flash", (await fire(PK[0], 30)) === null);
+      // (a car she took isn't hers: the flash, but no ticket — "how would they know it was her?")
+      const n0 = (await g(`ctx.cameras.tickets().length`));
+      await g(`(ctx.G.borrowed = "sedan", true)`);
+      const nb = await fire(PK[0], 44);
+      await g(`(ctx.G.borrowed = null, true)`);
+      t.check("in a car she took: the flash, NO ticket, nothing for her mailbox", nb === null && (await g(`ctx.cameras.tickets().length`)) === n0 && (await g(`${D}.CM.log.some(e => e.ev === "notHers" || e.what === "notHers" || e[0] === "notHers" || JSON.stringify(e).includes("notHers"))`)) && await t.L(`!!document.getElementById("camFlash")`));
+      await away(PK[0]); await atCam(PK[0]); await t.frames(4);
+      const pr0 = await t.L(`__lulu3d.renderer.info.programs.length`);
       const a = await fire(PK[0], 41);
+      const pr1 = await t.L(`__lulu3d.renderer.info.programs.length`);
+      t.check(`the picture compiles no new shaders (the lag at the flash): ${pr0} → ${pr1} programs`, pr1 === pr0, `${pr0} → ${pr1}`);
       t.check("41 mph: FLASH — a ticket with a picture", !!a && a.mph === 41 && a.photo > 1500, JSON.stringify(a));
       t.check("the white flash showed", await t.L(`(() => { const e = document.getElementById("camFlash"); return !!e; })()`));
       t.check("same pass at 50: no second ticket", (await fire(PK[0], 50)) === null);
