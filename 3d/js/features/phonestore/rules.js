@@ -1,5 +1,5 @@
 // features/phonestore/rules.js — the money + what-she-has rules, PURE (no ctx, no DOM): tested on their own.
-import { PHONES, BY_ID, CASES, CASE_BY_ID, ADDS, TUNE, HACK, HTUNE } from "./data.js";
+import { PHONES, BY_ID, CASES, CASE_BY_ID, ADDS, TUNE } from "./data.js";
 
 /** A fresh save: the Mini in her hand (the phone she has today), no case. */
 export const blank = () => ({ model: "mini", owned: ["mini"], case: "none", cases: ["none"], bought: 0, spent: 0, seen: false });
@@ -63,46 +63,3 @@ export function abilities(s) {
 export function casePrice(s, id) { const c = CASE_BY_ID[id]; return !c ? null : s.cases.includes(id) ? 0 : c.price; }
 export function takeCase(s, id, paid) { if (!s.cases.includes(id)) s.cases.push(id); s.case = id; s.spent += Math.max(0, paid | 0); return s; }
 export const caseHex = s => (CASE_BY_ID[s.case] || CASES[0]).hex;
-
-// ── landing 2: 📡 the Remote (pure — the game is a little state machine the app ticks) ──
-/** Her phone's tier (0 = the Mini). */
-export const tierOf = s => (BY_ID[s.model] || BY_ID.mini).tier;
-/** Can her phone even try `kind`? → "" | "tier" (needs a better phone) | "?" (not a Remote thing) */
-export function hackWhy(s, kind) { const H = HACK[kind]; return !H ? "?" : tierOf(s) < H.lock ? "tier" : ""; }
-/** The phone that's just good enough for `kind` (its PHONES row). */
-export const phoneFor = kind => PHONES.find(p => HACK[kind] && p.tier >= HACK[kind].lock) || null;
-/** A new round: her tier vs the thing's lock. rnd() → 0…1 (tests pass their own). */
-export function game(kind, tier, rnd = Math.random) {
-    const H = HACK[kind], over = Math.max(0, tier - H.lock);
-    return {
-        kind, need: HTUNE.taps + H.lock, got: 0,
-        spin: HTUNE.spin + HTUNE.spinLock * H.lock,
-        slice: Math.max(0.06, HTUNE.slice - HTUNE.sliceLock * H.lock + HTUNE.sliceTier * over),
-        traceSec: HTUNE.trace * (1 + HTUNE.traceTier * over),
-        a: 0, gap: 0.35 + rnd() * 0.5, trace: 0, done: "", misses: 0, rnd,
-    };
-}
-/** Is a ring position (0…1) inside the green that starts at gap? */
-export function inGreen(a, gap, slice) { const d = (((a - gap) % 1) + 1) % 1; return d <= slice; }
-/** Time passes (s): the kumquat spins, the trace fills. → g */
-export function tick(g, dt) {
-    if (g.done) return g;
-    g.a = (g.a + g.spin * dt) % 1;
-    g.trace = Math.min(1, g.trace + dt / g.traceSec);
-    if (g.trace >= 1) g.done = "traced";
-    return g;
-}
-/** She taps. → "hit" | "miss" | "" (over) */
-export function tap(g) {
-    if (g.done) return "";
-    if (inGreen(g.a, g.gap, g.slice)) {
-        g.got++;
-        if (g.got >= g.need) { g.done = "win"; return "hit"; }
-        g.gap = (g.a + 0.3 + g.rnd() * 0.4) % 1;          // (the green jumps somewhere else)
-        return "hit";
-    }
-    g.misses++;
-    g.trace = Math.min(1, g.trace + HTUNE.miss);
-    if (g.trace >= 1) g.done = "traced";
-    return "miss";
-}

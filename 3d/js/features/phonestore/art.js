@@ -55,13 +55,3 @@ ${cs ? `<rect x="1" y="1" width="38" height="62" rx="9" fill="${cs}"/>` : ""}
 ${face}${p.front === "bezel" ? `<path d="M25 18l4 6-3 3 3 5" fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".8"/>` : ""}
 </svg>`;
 }
-
-/** The kumquat as SVG markup (the 📡 Remote's ring), centred on (x, y), size s (its height). */
-export function drawKumquatSvg(x, y, s) {
-    const f = n => (n * s).toFixed(1);
-    return `<g transform="translate(${x} ${y})">`
-        + `<path d="M${f(0.02)} ${f(-0.42)} Q${f(0.34)} ${f(-0.66)} ${f(0.42)} ${f(-0.44)} Q${f(0.2)} ${f(-0.34)} ${f(0.02)} ${f(-0.42)}Z" fill="${LOGO.leaf}"/>`
-        + `<ellipse cx="0" cy="${f(0.04)}" rx="${f(0.3)}" ry="${f(0.4)}" fill="${LOGO.fruit}" stroke="${LOGO.fruit2}" stroke-width="${f(0.04)}"/>`
-        + `<ellipse cx="${f(-0.12)}" cy="${f(-0.12)}" rx="${f(0.06)}" ry="${f(0.11)}" fill="rgba(255,255,255,.55)" transform="rotate(-23 ${f(-0.12)} ${f(-0.12)})"/>`
-        + `</g>`;
-}
