@@ -19,6 +19,7 @@ import * as L from "./midwood-lines.js";
 import { dealerUse } from "../../shops/lot.js";
 import { clothesUse } from "../../clothes/data.js";
 import { cityhallUse } from "../../cityhall/place.js";
+import { dmvUse } from "../../dmv/place.js";
 
 // the grid
 const OP = -250, E8 = -165, CIA = -80, E15 = 5, RAIL = 45, E16 = 85, OA = 175;
@@ -63,7 +64,7 @@ export default {
         "3,0": { faces: { s: "avem" } }, "4,0": { faces: { s: "avem", n: "school", e: "apts" } },
         "0,1": { faces: { w: "pkwy", e: "parkLot" } }, "1,1": { faces: { n: "shul", e: "cia" } }, "2,1": { faces: { w: "carsvc", e: "shtiebel", n: "civic" } },
         "3,1": { faces: { w: "rowhouses", e: "rowhouses" } }, "4,1": { faces: { e: "apts" } },
-        "0,2": { faces: { w: "pkwy", n: "makolet" } }, "1,2": { faces: { n: "clothes", e: "cia" } }, "2,2": { faces: { n: "mwpizza", w: "cia", s: "cityhall" } },
+        "0,2": { faces: { w: "pkwy", n: "makolet" } }, "1,2": { faces: { n: "clothes", e: "cia", s: "dmv" } }, "2,2": { faces: { n: "mwpizza", w: "cia", s: "cityhall" } },
         "3,2": { faces: { n: "bakery" } }, "4,2": { faces: { n: "bank", e: "apts", w: "luluHome" } },
         "0,Kings Hwy": { faces: { s: "kh", w: "pkwy", n: "avem" } }, "1,Kings Hwy": { faces: { s: "kh", n: "avem", e: "cia" } },
         "2,Kings Hwy": { faces: { s: "kh", n: "avem", w: "cia" } }, "3,Kings Hwy": { faces: { s: "kh", n: "avem", w: "rowhouses", e: "rowhouses" } },
@@ -109,6 +110,9 @@ export default {
             with: [{ key: "town_mw_store", u: -10.5, list: "avem" }, { key: "town_mw_store", u: 10.5, list: "avem" }, { key: "town_mw_store", u: -21, list: "avem" }, { key: "town_mw_store", u: 21, list: "avem" }] },
         // features/cityhall (roadmap 17): Midwood Borough Hall on Avenue K, across from the precinct + courthouse, a house either side
         cityhall: cityhallUse("midwood", { with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
+        // features/dmv (roadmap 53): the Midwood DMV on Avenue K, next door west of Borough Hall (across Coney Island Ave) — a
+        // code-built one-storey office + its road-test lot, a house either side; its door is a ✋ (features/dmv/office.js)
+        dmv: dmvUse({ with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
         // features/family (roadmap 32 · stage C): the Avenue M Ballroom — Lakewood's simcha-hall model in Midwood, a store row
         // either side; its door is a ✋ (Avigail's wedding plays inside on the hall's evenings — features/family/hall.js)
         simchahall: { key: "town_hall", fallback: "town_mw_store", dims: { w: 34, d: 22, prot: 4.3 }, sign: L.SIGNS.simchahall, spot: "simchaHall",
