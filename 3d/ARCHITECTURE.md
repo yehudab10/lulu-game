@@ -4408,7 +4408,7 @@ or shul" — "server wide … just use the current names filter for that". Behin
 
 The owner (2026-12-06): "alcohol and maybe some parody drugs should be a thing … These substances should have a reason
 to be used", then "What about addiction and stuff? Or overdoing something?". Behind THE 18+ SWITCH `ctx.adult` AND
-`data.js` › `SWITCH` (OFF; `?buzz=1`; tests `&enable=…buzz`); `live()` = both + not Dina's mode. Made-up, cartoon
+`data.js` › `SWITCH` (`on: true` for the web since 2026-12-06, `app: false` = not in the iPhone app yet; `?buzz=1` / `?buzz=0`; tests `&enable=…buzz`); `live()` = both + not Dina's mode. Made-up, cartoon
 substances; nothing holy touched; no selling; no coins out (every one is a SINK).
 
 - **Files**: `data.js` (every number + line), `rules.js` (PURE: tolerance, drinks in a row, the habit meter by real

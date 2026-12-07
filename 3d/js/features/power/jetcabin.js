@@ -1,5 +1,6 @@
 // features/power/jetcabin.js — ✈️ N-LULU's CABIN (roadmap 58 landing 4): a small code-built room on the interiors engine,
-// like TKA's cabin but hers: four big cream club seats facing in pairs, a couch along the wall, the windows on both sides
+// like TKA's cabin but hers: four big cream club seats (hers faces aft down an OPEN aisle — the lens is aft, so nothing tall
+// stands between it and her), a couch along the wall, the windows on both sides
 // with the clouds going past, a side table with the snack, Captain Bracha at the door. She sits; ✋ in her seat = one menu
 // (the snack · look out · sleep till we land · ‹ just sit). After the flight (shorter than TKA's: no lines, no cart), the
 // captain's line, and she lands — `ctx.abroad.landed` from behind the travel card, exactly as the TKA cabin does.
@@ -39,6 +40,10 @@ function skyTexture() {
 function build(rt) {
     rt.root.visible = false;
     const d = rt.data, o = rt.opts, B = kit(rt);
+    // the room's sign (the engine shows a capitalised name as it is — the title would be title-cased to "N-Lulu")
+    const own = o.owned !== false;
+    def.name = `${own ? JET.tail : JET.charterTail}\u2002·\u2002${own ? "Private" : "Charter"}`;
+    def.title = `✈️ ${def.name.toUpperCase()}`;
     d.dir = o.dir || "out"; d.t = 0; d.phase = "seat"; d.slept = false; d.ate = false;
     d.flight = ctx.TEST ? JC.testFlight : JC.flight;
     const set = rt.set; set.hemi.color.set("#FFF6E8"); set.hemi.groundColor.set("#9A9088"); set.hemi.intensity = 1.6; set.sun.intensity = 0.9;
@@ -55,30 +60,37 @@ function build(rt) {
     B.box(0.14, CEIL + 0.5, ZF - ZW, "#EDE7DC", X0, (CEIL + 0.5) / 2, 0);            // the cockpit bulkhead
     B.box(0.14, CEIL + 0.5, ZF - ZW, "#EDE7DC", X1, (CEIL + 0.5) / 2, 0);            // the washroom's wall at the back
     B.box(0.04, 1.9, 0.86, "#CFC6B8", X0 + 0.09, 0.95, ZF - 0.62);                   // the door (cockpit side, by the captain)
-    B.sign(["N-LULU"], X1 - 0.08, 1.55, 0, 1.2, 0.36, { bg: "#FBF8F2", fg: "#AD1457", font: 90, ry: -Math.PI / 2 });
-    // four big club seats in two facing pairs (cream leather, walnut arms) + the table between each pair
+    // the registration on the cockpit bulkhead, facing down the cabin (the camera's end): hers, or the charter's
+    B.sign([o.owned === false ? JET.charterTail : JET.tail], X0 + 0.08, 1.62, -0.35, 1.2, 0.36, { bg: "#FBF8F2", fg: o.owned === false ? "#37474F" : "#AD1457", font: 90, ry: Math.PI / 2 });
+    // four big club seats (cream leather, walnut arms). Her row: her seat facing aft, the table, then the aisle open down to
+    // the couch — the seat that would face her turns side-on against the windows, so nothing tall stands between the lens
+    // (aft, by the washroom) and her. The far row: a facing pair + its table.
     d.seats = [];
-    const seat = (x, z, face) => {
-        B.box(0.78, 0.42, 0.74, "#F3E7CF", x, 0.21, z);                              // the cushion block
-        B.box(0.18, 1.12, 0.8, "#EFE0C2", x - face * 0.37, 0.82, z);                 // the back (a tall club chair: her head just over it)
-        B.box(0.2, 0.2, 0.62, "#F8EEDB", x - face * 0.25, 1.2, z);                   // the headrest cushion
-        for (const az of [z - 0.4, z + 0.4]) B.box(0.78, 0.14, 0.08, "#6D4C41", x, 0.5, az);   // the arms
-        d.seats.push({ x, z, ry: face > 0 ? Math.PI / 2 : -Math.PI / 2 });
+    const seat = (x, z, ry) => {                                   // ry 0 = facing +x (aft); the box kit bakes each rotated box
+        const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+        let p = at(0, 0); B.box(0.78, 0.42, 0.74, "#F3E7CF", p[0], 0.21, p[1], ry);            // the cushion block
+        p = at(-0.37, 0); B.box(0.18, 1.12, 0.8, "#EFE0C2", p[0], 0.82, p[1], ry);             // the back (a tall club chair)
+        p = at(-0.25, 0); B.box(0.2, 0.2, 0.62, "#F8EEDB", p[0], 1.2, p[1], ry);               // the headrest cushion
+        for (const az of [-0.4, 0.4]) { p = at(0, az); B.box(0.78, 0.14, 0.08, "#6D4C41", p[0], 0.5, p[1], ry); }   // the arms
+        d.seats.push({ x, z, ry: ry + Math.PI / 2 });
     };
-    seat(-2.3, -0.68, 1); seat(-0.9, -0.68, -1);
-    seat(-2.3, 0.68, 1); seat(-0.9, 0.68, -1);
+    seat(-2.3, -0.68, 0);                                          // hers: by the window, facing aft down the aisle
+    seat(-0.55, -0.8, -Math.PI / 2);                               // side-on, its back to the windows
+    seat(-2.3, 0.68, 0); seat(-0.9, 0.68, Math.PI);                // the far pair
     for (const z of [-0.68, 0.68]) { B.box(0.5, 0.05, 0.5, "#6D4C41", -1.6, 0.62, z); B.box(0.08, 0.6, 0.08, "#4E342E", -1.6, 0.3, z); }
-    // the couch along the wall (three cushions) + the side table with the snack
-    B.box(2.2, 0.4, 0.7, "#F3E7CF", 1.85, 0.2, ZF - 0.4);
-    B.box(2.2, 0.72, 0.16, "#EFE0C2", 1.85, 0.62, ZF - 0.08);
-    for (const x of [1.15, 1.85, 2.55]) B.box(0.66, 0.08, 0.6, "#F8EEDB", x, 0.44, ZF - 0.42);
-    B.box(0.55, 0.55, 0.45, "#6D4C41", 0.4, 0.27, ZF - 0.3);
+    // the couch along the far wall (three cushions) + the side table with the snack at its aft end
+    const CX = 0.65;                                               // (forward, by the far pair: a low run of cushions, not a block by the lens)
+    B.box(2.0, 0.4, 0.7, "#F3E7CF", CX, 0.2, ZF - 0.4);
+    B.box(2.0, 0.6, 0.16, "#EFE0C2", CX, 0.56, ZF - 0.08);
+    for (const x of [CX - 0.64, CX, CX + 0.64]) B.box(0.6, 0.08, 0.6, "#F8EEDB", x, 0.44, ZF - 0.42);
+    const SX = 1.98;
+    B.box(0.55, 0.55, 0.45, "#6D4C41", SX, 0.27, ZF - 0.3);
     B.bake();
     // the snack: a little bowl + the rugelach (two small meshes)
     d.snack = new THREE.Group();
     const bowl = new THREE.Mesh(rt.own(new THREE.CylinderGeometry(0.14, 0.09, 0.07, 14)), rt.own(new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.4 })));
-    bowl.position.set(0.4, 0.59, ZF - 0.3); d.snack.add(bowl);
-    const rg = []; for (let i = 0; i < 5; i++) { const g = new THREE.TorusGeometry(0.035, 0.018, 6, 10, Math.PI * 1.3); g.rotateX(Math.PI / 2); g.translate(0.4 + Math.cos(i * 1.3) * 0.06, 0.64, ZF - 0.3 + Math.sin(i * 1.3) * 0.06); rg.push(g); }
+    bowl.position.set(SX, 0.59, ZF - 0.3); d.snack.add(bowl);
+    const rg = []; for (let i = 0; i < 5; i++) { const g = new THREE.TorusGeometry(0.035, 0.018, 6, 10, Math.PI * 1.3); g.rotateX(Math.PI / 2); g.translate(SX + Math.cos(i * 1.3) * 0.06, 0.64, ZF - 0.3 + Math.sin(i * 1.3) * 0.06); rg.push(g); }
     const rug = new THREE.Mesh(rt.own(mergeGeometries(rg)), rt.own(new THREE.MeshStandardMaterial({ color: "#8D5524", roughness: 0.7 })));
     for (const g of rg) g.dispose();
     d.snack.add(rug); rt.add(d.snack);
@@ -152,10 +164,11 @@ function dispose() { JCB.room = null; }
 function cam(rt, dt, snap) {
     const d = rt.data, c = rt.set.camera, up = c.aspect < 1;
     const lx = input.lookX || 0, ly = input.lookY || 0;
-    // (both from the aisle, over the facing seat's back: her in her seat, the table, the windows, the captain at the door)
-    if (up) { CV.set(0.75, 1.9, 0.2); CT.set(-2.2 + lx * 1.2, 0.7 + ly * 0.5, -0.5); }
-    else { CV.set(0.7, 1.95, 0.25); CT.set(-1.9 + lx * 1.4, 0.75 + ly * 0.5, -0.35); }
-    const fov = up ? 70 : 58;
+    // (both from the aft end, down the open aisle: her facing us in her club seat with her table, the windows + clouds on both
+    //  walls, the couch + the snack along the far wall, the far pair, the captain at the cockpit door — nothing tall between)
+    if (up) { CV.set(3.45, 1.72, -0.25); CT.set(-2.0 + lx * 1.2, 0.85 + ly * 0.5, -0.35); }
+    else { CV.set(3.45, 1.72, -0.2); CT.set(-1.6 + lx * 1.4, 0.9 + ly * 0.5, -0.05); }
+    const fov = up ? 64 : 56;
     const k = snap ? 1 : 1 - Math.exp(-dt * 6);
     c.position.lerp(CV, k);
     if (snap) CL.copy(CT); else CL.lerp(CT, k);

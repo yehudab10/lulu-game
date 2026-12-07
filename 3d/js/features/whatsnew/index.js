@@ -28,6 +28,7 @@ import { showTitle } from "../../core/screens.js";
 import { glyph } from "../../input.js";
 import * as H from "../../hud.js";
 import { NOTES } from "./notes.js";
+import { isNative } from "../native/cap.js";
 
 const S = store("whatsnew", { played: false, seen: "", seenDate: "", ids: null });
 export const HIST = { days: 30, min: 20, max: 60 };      // the card: every note this many days back (at least `min`, at most `max`)
@@ -38,7 +39,7 @@ const on_ = () => !ctx.TEST || ctx.enabled("whatsnew");
 // Notes of the update the app is about to switch to (incoming() below) — the ones this copy's notes.js doesn't have.
 let INCOMING = [];
 const allNotes = () => (INCOMING.length ? [...INCOMING, ...NOTES] : NOTES);
-const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult));      // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
+const visibleNotes = () => allNotes().filter(n => (!n.date || day(n.date) <= today()) && (!n.adult || ctx.adult) && (!n.web || !isNative()));      // (`web: true`: not in the iPhone app)  // (a note dated ahead waits for its day; an `adult: true` note — the 🎰 casino — only where the 18+ switch is on, never in the 13+ iPhone app)
 
 /** She played on an EARLIER visit (decided once, as the page loads — playing today counts from the next visit). */
 const RETURNING = (() => {

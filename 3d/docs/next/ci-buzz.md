@@ -22,4 +22,4 @@ All four landings are built, still OFF (`SWITCH.on = false`). Tests: `buzz` (lan
 - The ER's own doctor doesn't say the line — it comes as a text from "the ER" after.
 - The City Hall meeting is a choice off the notice board (scene of lines), not a separate room.
 - `roadevents/zones.js` › `courage()` is an older, unused buff API (no callers) — untouched.
-- The owner's App Store age-rating answer (`store/OWNER_TODO.md`) is his before the switch goes on.
+- 2026-12-06: the coordinator switched it ON for the web (`SWITCH.on`); the iPhone app stays off (`SWITCH.app = false`) until the owner's App Store age-rating answer (`store/OWNER_TODO.md`) is changed.
