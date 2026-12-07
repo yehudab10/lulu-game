@@ -7,9 +7,9 @@
 // real unit names or insignia, news. A friendly presence and a LIGHT referee: a warning, then a sit on a bench. Nobody is
 // hurt, nothing is taken, she's never kept out of anywhere. The Kotel's approach: two standing quietly — no lines, no ✋.
 
-/** THE SWITCH: lands OFF (the coordinator looks at the pictures, then switches it on). `?soldiers=1` / `?soldiers=0` for a
- *  page; a test page only with `&enable=…soldiers…`. */
-export const SWITCH = { on: false };
+/** THE SWITCH: ON since 2026-12-07 (it landed off; the coordinator looked at the pictures, then switched it on).
+ *  `?soldiers=1` / `?soldiers=0` for a page; a test page only with `&enable=…soldiers…`. */
+export const SWITCH = { on: true };
 
 export const TUNE = {
     draw: 20,          // m: a full figure within this of her (beyond: the crowd's one-draw far figure out to `far` — like the crowd's own NEAR)

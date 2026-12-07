@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "soldiers", date: "2026-12-07", kind: "big", emoji: "🪖", title: "Soldiers in Israel",
+        text: "Young soldiers walk Jerusalem and Tel Aviv. Say hi, ask the way, and behave: roll into people twice and you're sitting on a bench." },
     { id: "sherut-airport", date: "2026-12-07", kind: "small", emoji: "🚐", title: "The sherut goes to the airport", where: "sherut:jerusalem",
         text: "Ready to fly home? The yellow sherut in Jerusalem and Tel Aviv takes you to Ben Gurion now. It's a pin on your Map." },
     { id: "town-comes-to-you", date: "2026-12-07", kind: "big", emoji: "🗣️", title: "The neighbours come to you",

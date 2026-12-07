@@ -14,7 +14,7 @@ module.exports = {
     const R = await imp("rules.js"), D = await imp("data.js");
     const T = D.TUNE;
 
-    t.check("the switch is OFF in the source (it lands off; the coordinator looks, then switches it on)", D.SWITCH.on === false);
+    t.check("the switch is ON in the source (it landed off; the coordinator looked at the pictures and switched it on, 2026-12-07)", D.SWITCH.on === true);
 
     // ── who sees ──
     t.check("straight ahead, in range → seen", R.canSee(0, 0, 0, 0, 10, T));
