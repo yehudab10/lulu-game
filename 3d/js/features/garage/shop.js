@@ -254,7 +254,8 @@ function renderDetail(el) {
             return `<div class="gx-stat"><span>${label}</span><div class="gx-bar"><i style="width:${(statFill(m) * 100).toFixed(0)}%"></i><u style="left:${(statFill(1) * 100).toFixed(0)}%"></u></div>
                 <em class="${pct > 0 ? "up" : pct < 0 ? "down" : ""}">${pct > 0 ? "+" : ""}${pct}%</em></div>`;
         }).join("");
-        html = `<div class="gx-dh"><b>${sk.name}</b><span class="gx-class">${skinClass(sk)}</span></div>
+        const guard = (ctx.heist && ctx.heist.guardLabel ? ctx.heist.guardLabel(id) : "");      // (🔒 heist: better cars are harder to steal)
+        html = `<div class="gx-dh"><b>${sk.name}</b><span class="gx-class">${skinClass(sk)}</span>${guard ? `<span class="gx-class">${guard}</span>` : ""}</div>
             <p class="gx-flavor">${SKIN_SHOP[id].flavor}</p><div class="gx-stats">${rows}</div>`;
     } else if (kind === "item") {
         const it = itemDef(id);

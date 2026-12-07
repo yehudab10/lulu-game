@@ -44,7 +44,7 @@ section) — not in `CLAUDE.md`. Contracts and how features plug together are in
 
 - **install** — 📥 install on this PC / phone (optional, roadmap 46): `/manifest.webmanifest` + the service worker `/sw.js` registered from `features/install/` after the title (never in the iOS app; network first for code, cache first for models / vendor / audio / images; before every push to main run `node scripts/sw-version.js` — the key of every cache-first file, checked by the Smoke workflow; kill switch `"off": true` in `/sw.json` or `?sw=off`) + one quiet ⚙️ row only when the browser offers install
 
-- **heist** — 🏦 a bank in each town + cartoon robberies to foil + Lulu's own opt-in heist + road snatchers + the cops' stun nets / spike strips, cartoon only
+- **heist** — 🏦 a bank in each town + cartoon robberies to foil + Lulu's own opt-in heist + road snatchers + the cops' stun nets / spike strips, cartoon only; the car thief (`snatch.js`, `TUNE.theft`) never takes her car for good — parked off the road (a lot) he can't find the way out and leaves it there, after a ditch the chip + beacon lead to it; 🔒 by its price a car has good locks (a longer warning) or an alarm (he bolts) — `TUNE.theft.guard`, shown on the car's card
 
 - **underworld** — 😈 crooked cops (the Kugel Fund + I.A. stings), Velvel's no-questions garage, the Fixer's dirty jobs + heat, road-ragers / gang cars / pickpockets (tune `SPAWN` in `features/underworld/data.js`)
 

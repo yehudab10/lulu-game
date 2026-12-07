@@ -23,10 +23,10 @@
 // (the cops' net / spikes in her own chase, the moped snatcher, the thief at her parked car) on a Road Trip / Free
 // Roam run; robberies and Lulu's own heist stay solo (ARCHITECTURE › the party parity table).
 import { ctx, on } from "../../core/ctx.js";
-import { live } from "./common.js";
+import { live, beaconAt } from "./common.js";
 import { R, stage, schedNow, cleanup as endRobbery } from "./robbery.js";
 import { J, S, setPlan, dropPlan, startJob, offerTip, cooldownLeft } from "./job.js";
-import { SN, CT, snatch, carTheft, endSnatch, endTheft } from "./snatch.js";
+import { SN, CT, snatch, carTheft, endSnatch, endTheft, guardOf, guardLabel, guardTable } from "./snatch.js";
 import { GEAR, fireNet, laySpikes, ripNet, flatTyres, isFlat } from "./gear.js";
 import { enterBank, bankDef } from "./bank.js";
 import { partyDebug } from "./party.js";
@@ -44,6 +44,8 @@ ctx.heist = {
     get robbery() { return R.ev; },
     get snatcher() { return SN.ev; },
     get thief() { return CT.ev; },
+    /** 🔒 a car's protection from thieves (skin id → "none" | "lock" | "alarm") + its card line ("" when none). */
+    guardOf, guardLabel,
     /** Is any heist thing going on (other than `except`: "robbery" | "snatch" | "job" | "plan" — a job only planned)?
      *  Schedulers stand down. */
     busy(except = "") {
@@ -67,6 +69,7 @@ ctx.heist = {
         snatch: mode => snatch(mode),
         endSnatch,
         carTheft: () => carTheft(),
+        guardOf, guardTable, beacon: beaconAt,
         endTheft,
         enterBank,
         bankDef,
