@@ -515,7 +515,7 @@ function ruchie() {
     if (!b) return;
     S.trip = trip; saveSoon();
     const P = person("ruchie");
-    try { ctx.phone.text({ from: `${P.icon} ${P.name}`, emoji: P.icon, color: P.color, msg: `Lulu! Your mother tells me you ${SO.what(b, TELL).replace(/^Lulu /, "")}. In JERUSALEM we heard. Call me.`, thread: "react:ruchie", dur: 4 }); } catch (e) { /* */ }
+    try { ctx.phone.text({ from: `${P.icon} ${P.name}`, emoji: P.icon, color: P.color, msg: `Lulu! Your mother tells me you ${SO.what(b, TELL).replace(/^Lulu /, "")}. In JERUSALEM we heard. Call me.`, thread: "ruchie", dur: 4 }); } catch (e) { /* */ }
     note("ruchie", { k: b.k });
 }
 

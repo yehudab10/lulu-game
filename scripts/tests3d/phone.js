@@ -116,6 +116,9 @@ module.exports = {
     await g(`ctx.phone.text({ from: "IMA", msg: "And wear a sweater.", need: true })`);
     await g(`ctx.phone.text({ from: "Heshy", thread: "mishpacha", msg: "lol", need: true })`);
     t.check("texts group into threads by from (any case) or thread", await g(`ctx.phone.inbox.threads().length`) === 2 && await g(`ctx.phone.inbox.unread("ima")`) === 2, JSON.stringify(await g(`ctx.phone.inbox.threads().map(t => t.k + ":" + t.unread)`)));
+    // (QA #3) a thread's key is for code: the screen shows a title, a thread given as words, else the sender's name
+    const tt = await t.L(`import("./js/features/phone/inbox.js").then(m => [m.titleOf({ k: "react:chaim", title: "react:chaim", from: "🧔 Lipa" }), m.titleOf({ k: "connect:mayor", title: "connect:mayor", from: "🎩 The mayor" }), m.titleOf({ k: "ruchie", title: "ruchie", from: "DODAH RUCHIE" }), m.titleOf({ k: "city hall", title: "City Hall", from: "CLERK" }), m.titleOf({ k: "mishpacha", title: "mishpacha", from: "Heshy" }), m.titleOf({ k: "x:y", title: "Given Words", from: "A" })])`);
+    t.check("a thread is never titled with its key: react:chaim → Lipa, connect:mayor → The mayor, ruchie → DODAH RUCHIE; words + known titles stay", JSON.stringify(tt) === JSON.stringify(["Lipa", "The mayor", "DODAH RUCHIE", "City Hall", "Mishpacha 💕🙄", "Given Words"]), JSON.stringify(tt));
     await t.frames(2);
     await t.key("Tab");
     t.check("the 💬 app icon shows 3 unread", await t.L(`(document.querySelector("#lpa_messages .lp-badge") || {}).textContent`) === "3");

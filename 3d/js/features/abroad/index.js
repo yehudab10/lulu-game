@@ -14,7 +14,7 @@
 //  Behind the switch (data.js › SWITCH; ?abroad=1) until a city is in — off: no counter, no 📱 row, no passport window line.
 //
 //  ctx.abroad = { on, status(), statusLine(), ticket, passport(), buy(k, cls), onSale(), fare(f, cls), landed(info),
-//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), intercity(to), deport(why), debug }
+//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), intercity(to), sherut() (→ Ben Gurion), deport(why), debug }
 //  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
@@ -249,6 +249,8 @@ ctx.abroad = {
     destinations: () => DEST.slice(),
     /** The sherut between two cities abroad (ci/telaviv) → true when it set off. */
     intercity,
+    /** …and the sherut back to Ben Gurion from a destination's streets (the 📱 › ✈️ TKA row; each city's street stop asks too). */
+    sherut,
     /** Where she sleeps abroad (ci/ilhotel): fn(at — the destination id she's in, card — the black card's words or null) →
      *  true when it started her run in its bed (it shows the card itself); anything else = the destination's start. */
     addBed(fn) { if (typeof fn === "function" && !BEDS.includes(fn)) BEDS.push(fn); },

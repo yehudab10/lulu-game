@@ -22,7 +22,7 @@ import "./apts.js";             // (the White City's blocks: town templates the 
 import { buildStreets } from "./streets.js";
 import { buildBeach, beachSpots, beachDebug } from "./beach.js";
 import { buildRacks, scooterSpots, scooterDebug } from "./scooter.js";
-import { buildStop, sherutSpot, STOPS } from "./sherut.js";
+import { buildStop, sherutSpot, sherutPins, STOPS, ride as sherutRide, ASK as sherutAsk } from "./sherut.js";
 import { buildNight, nightSpots, nightDebug } from "./night.js";
 import { addPiece as addJlmPiece } from "../jerusalem/index.js";
 
@@ -99,8 +99,10 @@ export async function goTo(where = "rothschild") {
         // (d is right of the street's +along: −x for a ns street, +z for an ew one)
         const lx = st.axis === "ns" ? st.c - at.d : at.along, lz = st.axis === "ns" ? at.along : st.c + at.d;
         if (!ctx.town.enter({ town: "telaviv", at: { x: o.x + lx, z: o.z + lz, h: at.h || 0 }, speed: 0 })) return false;
-        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff");
-        // (her car stays in America: put out of sight, far past the town's east edge — features/abroad owns where her cars are)
+        // (noCar: her car stays in America — no parked car of hers at the kerb here, no 🚗 GET BACK IN, and features/cars
+        //  never records it as "with her" in Israel; before, the car she "got out of" stood on Rothschild's sidewalk)
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff", { noCar: true });
+        // (…and the car she drives is put out of sight, far past the town's east edge — features/abroad owns where her cars are)
         const far = toWorld(-700, -1400, {});
         ctx.car.place(far.x, far.z, 0);
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;
@@ -128,7 +130,7 @@ hook("hud", dt => {
 // ── 📍 on the 📱 Map while she's in Tel Aviv, each with what she gets there ──
 export const PINS = [
     { id: "tlv:beach", name: "Gordon Beach + the Tayelet", icon: "🏖️", cat: "town", local: [0, 100], good: "🌊 swim in the sea · 🏓 matkot on the wet sand (a best score) · 🛏️ sunbeds · 🏋️ the outdoor gym · 🌅 the sunset over the water" },
-    { id: "tlv:rothschild", name: "Rothschild Blvd", icon: "🌳", cat: "town", local: [0, -240], good: "🌳 the tree walk · 🪑 benches + kiosks · 🛴 scooters to rent · 🚐 the sherut to Jerusalem at the east end" },
+    { id: "tlv:rothschild", name: "Rothschild Blvd", icon: "🌳", cat: "town", local: [0, -240], good: "🌳 the tree walk · 🪑 benches + kiosks · 🛴 scooters to rent · 🚐 the sherut to Jerusalem + ✈️ the airport at the east end" },
     { id: "tlv:dizengoff", name: "Dizengoff Square", icon: "⛲", cat: "town", local: [0, -110], good: "⛲ the fountain's show (lit up at night) · ☕ cafés all round · 🛍️ Dizengoff's shops" },
     { id: "tlv:beachbar", name: "The Sandy Shekel (beach bar)", icon: "🍹", cat: "town", local: [-135, 80], good: "🥤 frozen limonana + 🍉 watermelon & cheese (boosts) · 💃 dance on the sand after dark · 🎶 Thursday is the big night" },
     { id: "tlv:kiosk", name: "Kiosk 172", icon: "🧋", cat: "town", local: [0, -172], good: "🧋 ice coffee + 🥙 a sabich (boosts) · 🌙 open late" },
@@ -143,7 +145,7 @@ on("boot", () => {
 });
 
 ctx.telaviv = { get active() { return TA.active; }, get built() { return TA.built.slice(); }, go: goTo,
-    debug: { TA, inTlv, herLocal, PINS, PLACES, beach: beachDebug, scooter: scooterDebug, sherut: STOPS, night: nightDebug } };
+    debug: { TA, inTlv, herLocal, PINS, PLACES, beach: beachDebug, scooter: scooterDebug, sherut: STOPS, sherutRide, sherutAsk, night: nightDebug } };
 
 // (the pieces: added here, not from their own files — those import this one)
 addPiece("streets", buildStreets);
@@ -152,4 +154,4 @@ addPiece("scooters", buildRacks);
 addPiece("sherut", buildStop("telaviv"));
 addPiece("night", buildNight);
 addJlmPiece("telavivSherut", buildStop("jerusalem"));         // (Jerusalem's end of the line: its own piece, in its own frame)
-on("boot", () => { beachSpots(); scooterSpots(); nightSpots(); if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(sherutSpot()); });
+on("boot", () => { beachSpots(); scooterSpots(); nightSpots(); if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(sherutSpot()); sherutPins(); });

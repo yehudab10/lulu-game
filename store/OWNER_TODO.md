@@ -10,6 +10,15 @@ All the text to paste is in `STORE_LISTING.md`; the build details are in `IOS_BU
 > the code changes. The review note to paste is in `STORE_LISTING.md` › 5b step 3.
 > A 2.0.0 app already on a phone keeps working but stops getting new game updates until it is updated to 2.1.0.
 
+> **🍎 2026-12-07 — Apple: "The app crashed on launch" (2.1.0).** Most likely cause: the app's wrapper was too old
+> for the newest iOS (details: `IOS_BUILD.md` › "The app crashed on launch"). The fix is on main and Codemagic builds
+> it by itself. What you do: **1.** wait for the new build in TestFlight (Codemagic → Builds: green; if nothing started,
+> press **Start new build**). **2.** Install it from TestFlight and open it — ideally on a phone or iPad with the
+> NEWEST iOS (Settings → General → Software Update). The title screen must appear and stay. **3.** App Store Connect →
+> the 2.1.0 version → **Build** → remove the old build, pick the new one → **Resubmit to App Review** (nothing else
+> on the page changes). If it opens on your phone but Apple still says it crashed, send an agent the crash log attached
+> to Apple's message.
+
 > **Heads-up on the age rating:** Apple dropped "12+" in 2025 (it's now 4+, 9+, 13+, 16+, 18+). Answered honestly,
 > the game comes out **13+** — because of the bar / drinking jokes and the constant cartoon crashes. That's expected.
 

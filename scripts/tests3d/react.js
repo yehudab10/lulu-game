@@ -184,6 +184,9 @@ module.exports = {
       await g(`(${D}.FORCE.rung = 3, true)`);
       const id = await g(`(r => r ? r.id : "")(${D}.check(true))`);
       t.check(`a Macher: the mayor texts (${id}) — a 📱 text, not a pop-up`, id === "mayorAsk" && (await g(`ctx.react.waiting.ch`)) === "text");
+      // (QA #3: the thread sat under its key — "react:mayor"; a thread shows who it's from)
+      const thr = await g(`ctx.phone.inbox.threads().map(x => x.k + " → " + x.title)`);
+      t.check("…and its thread in 💬 Messages is titled with the sender's name, never the thread's key", thr.some(x => /^react:mayor → /.test(x)) && thr.every(x => { const ti = x.split(" → ")[1]; return ti && !/^[a-z0-9_-]+:/.test(ti) && !/^[a-z0-9_-]+$/.test(ti); }), JSON.stringify(thr));
       await g(`(ctx.phone.openPhone("messages", { pin: "react" }), true)`);
       await t.frames(20);
       const btn = await t.L(`!!document.getElementById("rxAnswer")`);
