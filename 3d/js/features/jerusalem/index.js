@@ -126,8 +126,9 @@ export async function goDebug(at = { along: -232, d: 9 }) {
         const st = def.streets.find(s => s.name === "Yaffo St");
         const o = def.origin, lx = st.c - at.d, lz = at.along;       // (d right of +z = −x)
         if (!ctx.town.enter({ town: "jerusalem", at: { x: o.x + lx, z: o.z + lz, h: 0 }, speed: 0 })) return false;
-        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff");
-        // (her car stays out of sight, far past the town's west edge — stage 1 decides where her cars really are)
+        // (noCar: her car stays in America — no parked car of hers on Yaffo St, no 🚗 GET BACK IN; see features/telaviv)
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff", { noCar: true });
+        // (…and the car she drives is out of sight, far past the town's west edge — stage 1 decides where her cars really are)
         const far = toWorld(-600, -900, {});
         ctx.car.place(far.x, far.z, 0);
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;

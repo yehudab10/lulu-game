@@ -99,8 +99,10 @@ export async function goTo(where = "rothschild") {
         // (d is right of the street's +along: −x for a ns street, +z for an ew one)
         const lx = st.axis === "ns" ? st.c - at.d : at.along, lz = st.axis === "ns" ? at.along : st.c + at.d;
         if (!ctx.town.enter({ town: "telaviv", at: { x: o.x + lx, z: o.z + lz, h: at.h || 0 }, speed: 0 })) return false;
-        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff");
-        // (her car stays in America: put out of sight, far past the town's east edge — features/abroad owns where her cars are)
+        // (noCar: her car stays in America — no parked car of hers at the kerb here, no 🚗 GET BACK IN, and features/cars
+        //  never records it as "with her" in Israel; before, the car she "got out of" stood on Rothschild's sidewalk)
+        if (ctx.foot && ctx.foot.start) ctx.foot.start("droveOff", { noCar: true });
+        // (…and the car she drives is put out of sight, far past the town's east edge — features/abroad owns where her cars are)
         const far = toWorld(-700, -1400, {});
         ctx.car.place(far.x, far.z, 0);
         const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F;

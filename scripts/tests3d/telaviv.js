@@ -35,6 +35,8 @@ module.exports = {
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
     t.check("she's in Israel (ctx.region) at Tel Aviv (stage 1's ctx.abroad.at)", (await g(`ctx.region.id + ":" + ctx.abroad.at`)) === "il:telaviv", await g(`ctx.region.id + ":" + ctx.abroad.at`));
+    const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
+    t.check("her car stayed in America: no car of hers at the kerb, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
     t.check("the code-built pieces are up", (await g(`ctx.telaviv.built`)).includes("streets"), JSON.stringify(await g(`ctx.telaviv.built`)));
     const look = await g(`(() => { const D = ctx.town.debug, T = D.S.T; return { stops: T.stops.length, parked: T.pcars.length, stores: T.stores.length, fronts: T.fronts.length, homes: T.homes.length, scale: T.signs.scale }; })()`);
     t.check("no cars, no parked cars, no stop signs; no US storefront states / FOR LEASE fronts", look.stops === 0 && look.parked === 0 && look.homes === 0 && look.stores === 0 && look.fronts === 0 && look.scale >= 0.5, JSON.stringify(look));
@@ -228,6 +230,7 @@ module.exports = {
 
     // ✈️ the way home: the street sherut asks "where to?" — the other city, or BEN GURION (it was only a row in 📱 › ✈️ TKA)
     await step("airport", async () => {
+      await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on her feet after the medics", 20000);
       await at(-11, -324, 0); await t.frames(10);
       const pin = await g(`(() => { const p = ctx.pins.get("sherut:telaviv"), j = ctx.pins.get("sherut:jerusalem"); return { here: !!p && ctx.pins.list().some(x => x.id === "sherut:telaviv"), good: p ? ctx.pins.goodOf(p) || "" : "", other: !!j && ctx.pins.list().some(x => x.id === "sherut:jerusalem") }; })()`);
       t.check("📱 Map: the sherut stop is a pin here, and says it goes to the airport (Jerusalem's isn't listed in Tel Aviv)", pin.here && /airport/i.test(pin.good) && !pin.other, JSON.stringify(pin));
@@ -237,11 +240,14 @@ module.exports = {
       const opts = await t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`);
       t.check("the driver asks: Jerusalem · Ben Gurion airport · Not now", opts.length === 3 && /Jerusalem/.test(opts[0]) && /Ben Gurion airport/.test(opts[1]) && /Not now/.test(opts[2]), JSON.stringify(opts));
       const c0 = await coins();
-      await t.L(`(document.querySelectorAll("#dialog .opt")[2].click(), 0)`); await t.frames(10);
+      // (the first tap only finishes the driver's line while it's still typing; the next one picks)
+      const pick = async i => { for (let k = 0; k < 2 && await g(`!!ctx.dialogOpen`); k++) { await t.L(`(document.querySelectorAll("#dialog .opt")[${i}].click(), 0)`); await t.frames(6); } };
+      await pick(2);
+      await t.until(`__lulu3d.ctx.telaviv.debug.sherutAsk.last === "no" && !__lulu3d.ctx.telaviv.debug.sherutAsk.busy`, "she said not now", 8000);
       t.check("Not now: she stays, nothing paid", (await g(`ctx.telaviv.debug.sherutAsk.last`)) === "no" && (await g(`ctx.abroad.at`)) === "telaviv" && (await coins()) === c0);
       await g(`(ctx.telaviv.debug.sherutRide(), true)`);
       await t.until(`__lulu3d.ctx.dialogOpen`, "the driver asks again", 8000);
-      await t.L(`(document.querySelectorAll("#dialog .opt")[1].click(), 0)`);
+      await pick(1);
       const bg = await t.until(`__lulu3d.ctx.abroad.at === "benGurion" && __lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.def.id === "benGurion" && window.__interiors.room.ready`, "at Ben Gurion", 90000);
       t.check("Ben Gurion airport → she's in Ben Gurion's hall, still in Israel, nothing paid", bg && (await g(`ctx.region.id`)) === "il" && (await coins()) === c0, `${await g(`ctx.abroad.at`)} · ${c0 - await coins()}`);
     });

@@ -249,6 +249,8 @@ ctx.abroad = {
     destinations: () => DEST.slice(),
     /** The sherut between two cities abroad (ci/telaviv) → true when it set off. */
     intercity,
+    /** …and the sherut back to Ben Gurion from a destination's streets (the 📱 › ✈️ TKA row; each city's street stop asks too). */
+    sherut,
     /** Where she sleeps abroad (ci/ilhotel): fn(at — the destination id she's in, card — the black card's words or null) →
      *  true when it started her run in its bed (it shows the card itself); anything else = the destination's start. */
     addBed(fn) { if (typeof fn === "function" && !BEDS.includes(fn)) BEDS.push(fn); },

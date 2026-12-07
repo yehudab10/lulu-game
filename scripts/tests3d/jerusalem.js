@@ -32,6 +32,8 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "jerusalem" && __lulu3d.state === "footRun"`, "?abroad=il&town=jerusalem puts her on foot in Jerusalem", 120000)) return;
     await g(`(ctx.atmos && ctx.atmos.debug && (ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true)), ctx.law && ctx.law.hold && ctx.law.hold(900), true)`);
     await t.frames(20);
+    const hers = await g(`(() => { const F = ctx.foot.debug.F, pr = ctx.foot.debug.interactables(); return { car: !!F.car, own: ctx.foot.ownCar, label: pr ? pr.label : "" }; })()`);
+    t.check("her car stayed in America: no car of hers on Yaffo St, no 🚗 GET BACK IN", !hers.car && hers.own === "gone" && !/GET BACK IN|GET IN/.test(hers.label), JSON.stringify(hers));
     t.check("the code-built pieces are up (Ben Yehuda's street)", (await g(`ctx.jerusalem.built`)).includes("streets"), JSON.stringify(await g(`ctx.jerusalem.built`)));
     const look = await g(`(() => { const D = ctx.town.debug, T = D.S.T, def = ctx.town.def; return { cars: ctx.traffic.cars.length + (D.C ? D.C.cars ? D.C.cars.length : 0 : 0), stops: T.stops.length, parked: T.pcars.length, stores: T.stores.length, fronts: T.fronts.length, homes: T.homes.length, scale: T.signs.scale, stone: def.stone, paving: def.paving }; })()`);
     t.check("no cars, no parked cars, no stop signs (a walking town)", look.stops === 0 && look.parked === 0 && look.homes === 0, JSON.stringify(look));
