@@ -14,7 +14,7 @@
 //  Behind the switch (data.js › SWITCH; ?abroad=1) until a city is in — off: no counter, no 📱 row, no passport window line.
 //
 //  ctx.abroad = { on, status(), statusLine(), ticket, passport(), buy(k, cls), onSale(), fare(f, cls), landed(info),
-//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), intercity(to), deport(why), debug }
+//                 startAbroad(), destinations(), addDestination({ id, name, emoji, line, go(), start() }), intercity(to), sherut() (→ Ben Gurion), deport(why), debug }
 //  Events: region {id, from, why} · abroad:passport · abroad:ticket · abroad:step · abroad:missed · abroad:rebook ·
 //          abroad:board · abroad:cabin · abroad:landed {dir} · abroad:benGurion · abroad:home · abroad:turnedBack · abroad:deported
 // ─────────────────────────────────────────────────────────────────────────
