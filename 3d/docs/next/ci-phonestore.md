@@ -1,6 +1,6 @@
 # ci/phonestore — roadmap 59: 📱 the phone store, phone security + hacking, the feds
 
-**Status (2026-12-07): APPROVED — the owner: "Use its picks" (every decision below as recommended: 3 = the radar buzz). Stage (a) LANDED + ON 2026-12-07. Stages (b) + (c): the full plan is §14–§18 (2026-12-07), waiting for the owner's go.** The owner: "the phone store and phone system need to be really well
+**Status (2026-12-07): APPROVED — the owner: "Use its picks" (every decision below as recommended: 3 = the radar buzz). Stage (a) LANDED + ON 2026-12-07. Stages (b) + (c): the full plan is §14–§18, APPROVED 2026-12-07 (the owner: "yes all that sounds good" — all ten picks in §18 as recommended); building stage (b) first, then (c). The owner also asked this session and `ci/purpose` to collaborate on taking it a step further.** The owner: "the phone store and phone system need to be really well
 and must be really planned out. we also don't want any bugs in the experience." Nothing is on `main`. The branch holds a
 working DRAFT (stage a + a sketch of stage b, switch OFF): a prototype to learn from, not the thing we ship. After the go we
 build stage (a) only, prove every edge case below with a test, play it on a phone-sized page and with a pad, and only then
@@ -190,9 +190,9 @@ storefronts, shops, shops2, shops3, sharedrooms, interiors, partyworld, together
   `app.js` pauses before the card sees "back"); Resume leaves the card closed. ○/B closes cards as it should.
 - Line endings: `sw.json` stays identical to main's (no cache-first asset added); restore it after `sw-version.js`.
 
-## 14. Stage 2 (b) — 📡 the Remote: tampering from her phone (THE PLAN, waiting for the owner's go)
+## 14. Stage 2 (b) — 📡 the Remote: tampering from her phone (LANDED + ON 2026-12-08)
 
-**Status: a plan only.** The owner approved the idea with the stage 1 plan ("use its picks", decision 7: the Remote, sharing
+**Status: APPROVED 2026-12-07 (all of §18 as recommended).** The owner approved the idea with the stage 1 plan ("use its picks", decision 7: the Remote, sharing
 tampering's 3 a day) and asked for this full plan before any code (2026-12-07: "Yes, plan 2 and 3"). The parked sketch on
 `ci/phonestore-remote-sketch` (`fa798db8`) proved the hooks work; it is a prototype to learn from, not what ships.
 
@@ -281,9 +281,9 @@ Nothing in the Remote pays: a flag only makes the jobs that already exist easier
 block for a quiet getaway). The count is tampering's 3 a REAL day for ✋ and 📡 together; a traced try counts too (so trying
 again and again is not free); each box keeps its cooldown. A traced try costs her the repair bill.
 
-## 15. Stage 3 (c) — 🕴️ the Bureau of Beeps: the feds (THE PLAN, waiting for the owner's go)
+## 15. Stage 3 (c) — 🕴️ the Bureau of Beeps: the feds (APPROVED 2026-12-07; after stage 2)
 
-**Status: a plan only** (the owner, 2026-12-07: "Yes, plan 2 and 3"). Already agreed with the stage 1 plan: the suggested
+**Status: APPROVED 2026-12-07 (all of §18 as recommended; built after stage 2).** Already agreed with the stage 1 plan: the suggested
 agency name, coming slowly (the van down the block, the knock at dawn), only for a big crime record; a big fine, a frozen
 card for a day and a short stay; never her phone, homes or cars.
 
@@ -332,8 +332,8 @@ story is.
 
 - **The record it reads:** `ctx.memory.notoriety()` — the game's existing "how notorious is she" score (arrests ×3, escapes ×2,
   carjacks ×2, the most stars she's had ×2, ER visits, offences), which already gives the titles *Upstanding citizen → Local
-  menace → Person of interest → Most wanted → Folk legend*. Plus, from stage 2, the times her Remote was TRACED (tampering's
-  own `tamperFound` count).
+  menace → Person of interest → Most wanted → Folk legend*. Plus, from stage 2, the times her Remote was TRACED (the phone
+  store's own `traced` count — `ctx.phonestore.remote.traced()`).
 - **The line ("a big record"):** her notoriety reaches **Most wanted (20 points)** AND she has added at least 6 points since
   the Bureau last closed a case on her (decision S4). So a first offence never does it, an old record alone never does it,
   and after a knock she starts again from where she was.
@@ -397,6 +397,18 @@ story is.
 ### 15.6 Never a coin source (golden rule 5)
 The Bureau only ever TAKES (a fine, a day's hold, a stay). Nothing pays: no reward for lying low, no bounty for anyone, no
 "tip off the Bureau about a friend". The fine is never below 0 and never a debt. The scrapbook sticker is just a sticker.
+
+### 15.7 Room for later (nothing built)
+
+- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 65–67 in AGENTS §2b — a secretary, scandals,
+  a play-coin stock market where player businesses "go public"): if that market is ever built, a tip leaked by a
+  secretary and traded on could be one more thing that feeds the Bureau's case, the way the Remote's traces do. Same
+  rules: derived from that feature's own record, never a second copy; only her own trades; nothing pays.
+- **Purpose's ties** (agreed 2026-12-07, `3d/docs/next/ci-purpose.md` › "With the phone store"): real days abroad count as
+  CLEAN days (this replaces "paused" in 15.5 / B15 — lying low in Israel works); a knock morning that finds her home empty
+  (a night at the hotel / another home of hers) doesn't advance; a change of look + car out of sight
+  (`ctx.purpose.lookKey()` / `carKey()`, `purpose:disguise`) makes the van wait one real day, once a step. The Bureau
+  gives `ctx.phonestore.bureau()` → `{ step }` and the event `phonestore:bureau { step }`.
 
 ## 16. Edge cases → the test that proves each (stages 2 + 3)
 

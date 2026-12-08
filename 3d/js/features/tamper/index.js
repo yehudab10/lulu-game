@@ -15,7 +15,8 @@
 //    📸 a camera's lens  → BLIND  a pink spritz from her spray bottle: the camera tickets nobody until a worker cleans it
 //
 //  Service ctx.tamper: flag(id, x, z) → the live flag of that id covering world (x, z) | null · flags() · sites() ·
-//  raise(siteId, opts) (the feature itself + tests) · on · debug. Hooks it READS through: law "copSight" / "copLook",
+//  raise(siteId, opts) (the feature itself + tests; opts.via "phone" = features/phonestore's 📡 Remote) · check(siteId, opts) ·
+//  traced(siteId) (the Remote was traced: the bill + one of the 3 a day) · on · debug. Hooks it READS through: law "copSight" / "copLook",
 //  cameras "camBlind", homes "homesVisit"; ctx.town.built (lamps, windows), ctx.traffic (speeds), ctx.repairs (the crew),
 //  ctx.cityhall.tax (the repair bill), ctx.law (the charge), ctx.mp notes (friends see the flag).
 //  Off: Dina, abroad (ctx.region / an "il" town), Shabbos / Yom Tov / quiet days (seasons), the tutorial.
@@ -262,7 +263,10 @@ function endHold(h) {
 /** It's done: the flag, the crew, who saw, what went wrong. → flag */
 function finish(site, o = {}) {
     const kind = site.kind, T = THINGS[kind], t = now();
-    const wrong = TM.force.wrong != null ? !!TM.force.wrong : R.goesWrong(kind, Math.random());
+    // (o.via "phone": features/phonestore's 📡 Remote, from across the street — nothing zaps / soaks her, nobody SAW her;
+    //  the Remote's own risk is its trace bar → traced())
+    const phone = o.via === "phone";
+    const wrong = phone ? false : TM.force.wrong != null ? !!TM.force.wrong : R.goesWrong(kind, Math.random());
     const c = centreOf(site);
     const f = R.raise(SV, kind, site.id, t, dayKey(), { town: townId(), lx: c.lx, lz: c.lz, wrong });
     f.street = site.street;
@@ -278,18 +282,19 @@ function finish(site, o = {}) {
     if (kind === "alarm") alarmGoes(site, f);
     // who SAW it: a cop → a chase with its charge; a camera (its front side) → her photo → identified
     const w = toWorld(site.lx, site.lz, {});
-    const cop = copSaw(w.x, w.z);
-    if (cop) {
+    const cop = phone ? null : copSaw(w.x, w.z);
+    if (phone) f.via = "phone";
+    else if (cop) {
         f.seen = true; f.by = "cop"; bill(f);
         let ok = false;
         try { ok = !!(ctx.foot && ctx.foot.startChase && ctx.foot.startChase({ x: cop.x, z: cop.z }, { charges: [T.charge] })); } catch (e) { console.error("[tamper] chase", e); }
         log("cop", { kind, chase: ok, charge: T.charge });
-    } else if ((kind === "lens" && o.front) || camSaw(site)) {
+    } else if (!phone && ((kind === "lens" && o.front) || camSaw(site))) {
         f.seen = true; f.by = "camera"; bill(f);
         setTimeout(() => lulu(LINES.camPhoto), 1400);
         log("camera", { kind });
     }
-    log("raise", { kind, site: site.id, id: f.id, wrong, a: f.a, b: f.b, seen: f.seen });
+    log("raise", { kind, site: site.id, id: f.id, wrong, a: f.a, b: f.b, seen: f.seen, via: f.via || "hand" });
     return f;
 }
 function copSaw(x, z) {
@@ -1027,8 +1032,34 @@ ctx.tamper = {
     raise(siteId, opts = {}) {
         const s = siteById(siteId);
         if (!s) return "?";
-        if (!opts.force) { const r = R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, hasItem); if (r) return r; }
+        if (opts.via === "phone" && !live()) return "off";
+        if (!opts.force) { const r = R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, opts.via === "phone" ? () => true : hasItem); if (r) return r; }
         return finish(s, opts);
+    },
+    /** Could it be done at a site now? → "" | "live" | "cool" | "edge" | "need" | "off" | "?" (opts.via "phone": nothing to
+     *  carry — features/phonestore's 📡 Remote asks this for each row). */
+    check(siteId, opts = {}) {
+        const s = siteById(siteId);
+        if (!s) return "?";
+        if (!live()) return "off";
+        return R.check(SV, s.kind, s.id, now(), dayKey(), TM.flags, opts.via === "phone" ? () => true : hasItem);
+    },
+    /** features/phonestore's 📡 Remote was TRACED at a site: the repair bill (she's identified), the site's cooldown and one
+     *  of the 3 a day (a failed try isn't free) — no flag, no chase. → true | a reason ("" never) */
+    traced(siteId) {
+        const s = siteById(siteId);
+        if (!s) return "?";
+        if (!live()) return "off";
+        const t = now(), r = R.check(SV, s.kind, s.id, t, dayKey(), TM.flags, () => true);
+        if (r) return r;
+        R.traced(SV, s.id, s.kind, t, dayKey());
+        saveSoon();
+        const f = R.mkFlag(s.kind, s.id, t, t + 1000, { town: townId() }, true);
+        f.street = s.street; f.seen = true; f.by = "trace";
+        bill(f);
+        emit("stat", { id: "tamperTraced", n: 1 });
+        log("traced", { kind: s.kind, site: s.id });
+        return true;
     },
     on(v = true) { SWITCH.on = !!v; },
     /** 📞 the noise complaint (the 📱 row does this). → "go" | "cop" | "deaf" | "busy" | "" */

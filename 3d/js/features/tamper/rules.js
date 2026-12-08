@@ -50,6 +50,15 @@ export function raise(state, kind, site, now, day, at = {}) {
     state.seen[kind] = true;
     return mkFlag(kind, site, a, b, at, true);
 }
+/** The 📡 Remote (features/phonestore) was traced at a site: one of the day's count + the site's cooldown, no flag.
+ *  (check() first.) → state */
+export function traced(state, site, kind, now, day) {
+    const T = THINGS[kind];
+    roll(state, day);
+    state.n++;
+    state.cool[site] = Math.round(now) + (T ? T.cool : 25) * 60000;
+    return state;
+}
 /** A flag (hers, or a friend's off the relay). */
 export function mkFlag(kind, site, a, b, at = {}, mine = false) {
     const T = THINGS[kind];
