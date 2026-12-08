@@ -42,8 +42,8 @@ cartoon, built on the underworld that exists.
 10. The player mayor: ONE real mayor per town for the whole world, chosen in a real election every 2 real weeks (the
     relay; the owner's word). Players' votes + the town's NPC voters, half each. Powers = silly local decrees that land
     on everyone equally, inside bands. Two-term limit, scandals, recall.
-11. Apps (the bonus): a "Her work" permission group and `job.*` + three public `world.*` rows, so makers build the case
-    book, the campaign app, the dispatch screen, the market prices. Read-only; one action (ping a call).
+11. Apps (the bonus): a "Your work" permission group, `job.*` rows and `world.market`, so makers build the case book,
+    the campaign app, the dispatch screen, the market prices. Read-only; no action of their own (they use `map.ping`).
 12. Gates: Dina's mode none; `ctx.adult` for the guru + the mafia's card game; US only (abroad a role just pauses);
     no shift starts on Shabbos / Yom Tov; old saves start with no role; all of it over the air.
 13. Server: elections + office holders + reports + the official titles need `server/civic.mjs` (stages 4–5). Stages
@@ -51,7 +51,7 @@ cartoon, built on the underworld that exists.
 14. Six stages, each something a player notices: (1) get a job: cop + nurse · (2) the courthouse + City Hall: lawyer,
     judge, clerk · (3) the other side of town: mafia, farmer, guru · (4) the town hall: advisor, reporter, the election
     · (5) player law · (6) families + turf.
-15. 18 numbered decisions for the owner at the end (§17), my pick first on each.
+15. 19 numbered decisions for the owner at the end (§17), my pick first on each.
 
 ## 2. What a player sees (the test of the plan)
 
@@ -192,19 +192,33 @@ showTitle: bool }`. Pay lives in earn's ledger, not here. Nothing about any othe
 | people noticing her | connect (`ctx.connect.add`) | rows per rank ("Officer Lulu! Coffee's on me." — a waived coffee, never coins) |
 | the scrapbook | meta | stickers per rank event |
 
-**What careers exposes** (`ctx.careers`): `on` · `roles()` → `[{ id, rank, rankName, since, onShift }]` · `has(id)` ·
-`rank(id)` → 0 (none) … 5 · `onShift()` → id | null · `title()` → "Sgt. Lulu" | null · `office()` → 0–15 · `nextShift()`
-→ `{ role, place }` | null (where she'd clock in; never a time — nothing is scheduled) · events `careers:role { role,
+**What careers exposes** (`ctx.careers`): `on` · `roles()` → `[{ id, role, rank, rankName, title, where, since,
+onShift }]` (`title` = "Sergeant", `where` = "Midwood precinct": words careers owns) · `line(id)` → one display line
+("Sergeant at the Midwood precinct since Kislev") · `has(id)` · `rank(id)` → 0 (none) … 5 · `onShift()` → id | null ·
+`title()` → "Sgt. Lulu" | null · `office()` → 0–15 · `nextShift()` → `{ role, place, at, icon }` | null (`place` is a
+town spot name as `ctx.town.spot` takes it; `at` = when that place is next open for her role today — the precinct and
+the hospital are always open, so "now"; nothing is ever scheduled) · events `careers:role { role,
 rank, how: "hired" | "promoted" | "quit" | "fired" | "elected" | "lost" | "suspended" }`, `careers:shift { role, on }`.
 
 ### 5.1 Agreed with purpose (`ci/purpose`, roadmap — places worth going for)
 
-_Proposed 2026-12-07 by message; the answers are written here when they come (§18 keeps the exchange)._
-1. Purpose's stage-4 résumé reads `ctx.careers.roles()` for one line per role.
-2. A `uniform` piece: on shift it reads as "dressed for work" to purpose's look; off shift as plain.
-3. Purpose's sem reference letter is one "reference" in a careers application (`ctx.purpose.reference()`).
-4. `ctx.careers.nextShift()` is there for purpose's needs layer if it wants a pin.
-5. A uniform never blocks and never opens a dress-code door.
+**AGREED 2026-12-07** (purpose's answer; also in `ci-purpose.md` › "With careers"). Purpose keeps the look, needs, the
+week, the simcha, the suitcase, the sem + reference, the résumé; careers keeps no standing number of its own.
+1. **The résumé** (purpose stage 4) prints one line per role from `ctx.careers.roles()` / `ctx.careers.line(id)` —
+   the words stay careers'.
+2. **`dressed("work")` is purpose's code**, off the dressy ladder: a piece with style `uniform` + its `role` field is
+   worth 0 dressy points and doesn't spoil an outfit; on shift in that role's uniform `look()` adds `work: role` and
+   `dressed("work")` is true (`dressed("simcha" / "luxury")` stay false); off shift a uniform reads as plain. Purpose
+   reads `ctx.careers.onShift()` + the piece's `role`.
+3. **`ctx.purpose.reference()`** → true / false counts as one reference in an application. False until purpose's
+   stage 3e (the sem year) lands: careers guards it.
+4. **The needs layer** pins `ctx.careers.nextShift()` when it's today and `place` is a spot in the town she's in, with
+   the role's `icon`.
+5. **A uniform never blocks and never grants**: at purpose's doors it is everyday clothes (in scrubs, Mr. Gold still
+   sends her home to change for the simcha); the casino's high-roller room is the other fleet's call. Changing into a
+   uniform out of sight while wanted is an ordinary change of clothes for purpose's disguise (cools the chase once,
+   as now): no extra power.
+Timing: purpose codes (2) + (4) against these names, guarded, after `ctx.careers` exists; (1) in its stage 4, (3) in its stage 3.
 
 ## 6. Every role in detail
 
@@ -592,30 +606,46 @@ world-clock time), the seminar (a shared room), the farm's crops (room notes at 
 
 ## 10. Apps — the bonus (roadmap 63's SDK)
 
-Careers adds rows with `ctx.apps.sdk.add(row)` (the App Store's way), each stage adding its own. Read-only plain
-copies, lists capped at 30 rows, a feature that's off returns empty (never throws).
+Agreed with the App Store session (§18). Each row's FACTS (name, gives, doc, eg) go in `features/apps/sdktable.js` ›
+`SDK_ROWS` (so the Workshop's Book and the generated `3d/docs/apps-sdk.md` show them); careers supplies only `fn`
+through `ctx.apps.sdk.add`. Rules of the box: plain data only (no functions or live objects), lists ≤ 30 rows, records
+≤ ~10 keys, `fn` cheap (reads a cached table, never builds a docket per call — screens redraw often) and never throws
+(returns `nothing`), list rows `cost: 40`. A row asks the SAME gate its role does (`ctx.adult`, `ctx.region`, the
+switch) — never a gate of its own. Apps don't exist in Dina's mode. Never a row that moves coins, items or the save
+(`appslang` holds it for every row). Optional `tier: 1..3` on a row would need a better Kumquat (decision 17).
 
-**A new permission group "Her work"** (asked on the app's card like the others):
+**A new permission group "Your work"** (id `work`; one line in `sdktable.js` › `PERMS`: "The roles you hold, your
+shift, and your own cases, calls and takings. Looking only."; careers' stage-1 landing adds it and tells the App Store
+session):
 
 | row | returns |
 |---|---|
 | `job.roles()` | list of { role, rank, rankName, since, onShift } |
 | `job.shift()` | { role, place, calls, done, endsIn } or nothing |
-| `job.calls()` | open NPC calls for her role near her: list of { id, kind, place, far, ageS } — **never a player** |
-| `job.cases()` | her own docket (lawyer / judge / DA): list of { id, charge, client, hearingIn, stage } — a player client only as "a player" unless that player said yes to her as counsel |
+| `job.calls()` | open NPC calls for her role near her: list of { id, kind, place (a Map place id), far, ageS } — **never a player** |
+| `job.cases()` | her own docket (lawyer / judge / DA): list of { id, charge, client, hearingIn, stage } — a player client is always "a player" (a charge on another player's record is not public) |
 | `job.ledger()` | her own week in the role: shifts, pay, the cap left; a racket's / a farm's take — looking only |
 
-**Public (the world group, no question):** `world.election(town)` → { stage, closesIn, candidates: [{ name, share }] }
-(candidates chose to run: their username is public on the poster already) · `world.officials(town)` → { mayor, …
-} (NPC or player office holders) · `world.market()` → today's crop prices { crop, price, trend }.
+**Public (the world group, no question):** `world.market()` → today's crop prices { crop, price, trend } · and, ONLY if
+the owner says yes (decision 19, a change to roadmap 63's approved "never another player's anything"):
+`world.election(town)` → { stage, closesIn, candidates: [{ name, share }] } and `world.officials(town)` → { mayor, … },
+under ONE rule: **an app may read about another player only what the game itself already shows any player standing in
+that town** (the poster, City Hall's board): the name exactly as the game displays it and nothing else — no id, no
+online / last-seen, no place, no coins; shares as whole percent. If the game doesn't post it on a wall, the app doesn't
+get it. (An app can't send what it reads anywhere: no network, no chat, no other player — this is display only.) With
+a "no", player office holders show as "a player".
 
-**One action:** `job.ping(callId)` = the map ping on that call's place, from her own press. Nothing that clocks in,
-arrests, rules, votes, campaigns, sells or pays — ever.
+**No action row.** `job.calls()` gives each call's Map place id; the app calls the existing `map.ping(c.place)` from
+her press. Nothing that clocks in, arrests, rules, votes, campaigns, sells or pays — ever. And no role whose income an
+app could both read AND trigger (roadmap 63's stage 5 may let apps sell things for coins through the phone's own pay
+screen; careers' income never runs through an app).
 
 **Apps makers could build:** a lawyer's case book (hearings, which defence won before), a campaign tracker (days
 left, the shares), a cop's dispatch board, a nurse's shift log, a farmer's price watcher + "water today" list, a
-reporter's beat (officials' decrees), a mafia "accountant" (her week's take vs the cap). **Role-tagged apps:** an app
-may say who it's for (agreed with the App Store session — §18); the Grove files it under the role.
+reporter's beat (officials' decrees), a mafia "accountant" (her week's take vs the cap). **For one role:** for now the
+app checks `job.roles()` itself and draws "this is for lawyers" otherwise (`job.*` gives nothing for a role she doesn't
+hold — that is the real gate). A `role "lawyer"` label in the app's head (a LABEL, never a gate) may come with the
+App Store's stage 3, when the Grove has shelves to file it under.
 
 ## 11. Server (golden rule 3 — the owner's word, stages 4–5)
 
@@ -657,9 +687,9 @@ Each stage behind its own switch in `features/careers/data.js › SWITCH` (`?car
 
 | stage | a player notices | server |
 |---|---|---|
-| **1 — Get a job** | the engine (roles, ways in, ranks, shifts, the career cap, quit / fired, 💼 Work row, uniforms) + 👮 **cop** + 🩺 **nurse** (with the ambulance), HELP WANTED boards point to them; SDK `job.roles/shift/calls/ledger`, `job.ping` | none |
+| **1 — Get a job** | the engine (roles, ways in, ranks, shifts, the career cap, quit / fired, 💼 Work row, uniforms) + 👮 **cop** + 🩺 **nurse** (with the ambulance), HELP WANTED boards point to them; SDK `job.roles/shift/calls/ledger` + the "Your work" group | none |
 | **2 — The courthouse + City Hall** | ⚖️ **lawyer** (defence + DA) + the bar exam, 👩‍⚖️ **judge** (Night Court), 🗂️ **clerk**; SDK `job.cases` | none |
-| **3 — The other side of town** | 🕴️ **the mafia** (the Shpilkis family), 🚜 **Kugel Acres** + the Sunday market, ✨ **the guru** (18+); SDK `world.market` | none |
+| **3 — The other side of town** | 🕴️ **the mafia** (the Shpilkis family), 🚜 **Kugel Acres** + the Sunday market, ✨ **the guru** (18+); SDK `world.market` (+ `world.election/officials` in stage 4 if decision 19 is yes) | none |
 | **4 — The town hall** | 🧑‍💼 **advisor** (to the NPC mayor at once), 📰 **reporter**, 🏛️ **the election + player mayors**, titles | `civic.mjs` (owner's word) |
 | **5 — Player law** | ⚖️ Player law setting, player cops / lawyers / DA / judges / nurses / clerks on players, reports + review | `civic.mjs` reports + lists |
 | **6 — Families + turf** | player families, opt-in turf | names + membership |
@@ -685,7 +715,7 @@ party parity row, ONE `FEATURES.md` entry, tests below.
   (a porch pirate stopped, a radar stop with stances, a bust paying SP not coins); a nurse shift at both hospitals + the
   ambulance call; pay at the cap → 0 + the line; quit / rejoin one rank lower; 3 strikes → fired → reapply after 7
   days; reload mid-shift → the same calls; Shabbos → no shift; abroad → paused; Dina → none; a party's Free Roam shift;
-  `job.*` rows return copies + empty when off.
+  `job.*` rows return copies + empty when off; `appslang` green with the new rows in `SDK_ROWS`.
 - **careers2:** the bar exam's three rounds; defence + DA branches; a case on court.js with the same verdict maths
   (seeded, compared with the NPC tier); Abba's gallery lines in Midwood; Night Court's sign after 18:00, rulings stay
   in the band; the clerk's windows through `addWindowHook` (+ `windowmenu` stays green); disbarred; envelopes' odds.
@@ -749,14 +779,30 @@ party parity row, ONE `FEATURES.md` entry, tests below.
 14. Shabbos: **no shift starts on Shabbos / Yom Tov; crops pause; elections avoid it** — or roles run as usual.
 15. Israel: **roles pause abroad (nothing lost)** — or some roles abroad later.
 16. Where it lives on the phone: **one 💼 Work row in 📱 Messages, no new icon** (the owner's no-clutter rule) — or a Work app.
-17. Apps: **the "Her work" group + `job.*` + `world.election/officials/market`, read-only, one action (ping)** — or apps
-    can't see work at all.
+17. Apps: **the "Your work" group + `job.*` + `world.market`, read-only, no action row (apps use the existing
+    `map.ping`), dispatch on any Kumquat 7 (no extra tier)** — or apps can't see work at all.
 18. The server (`server/civic.mjs`, stages 4–5): **approve it with the plan, each deploy announced before and after** —
     or ask again at stage 4.
+19. May apps show the names of players who RAN for office or HOLD one (mayor, judges), exactly as the posters and City
+    Hall's board already show them to anyone in town, and nothing else about them? **Yes** — or no (apps say "a
+    player"). (This changes one line of roadmap 63's approved rule "never another player's anything"; the App Store
+    session rewords it if you say yes.)
 
 ## 18. Agreed with the sibling sessions (2026-12-07)
 
-_Filled in from the replies of `ci/purpose` and `ci/appstore-ugc`._
+- **`ci/purpose`** (purpose's session): yes to the split; the five points as written in §5.1 (purpose owns
+  `dressed("work")`; careers gives `roles()` with `title` / `where` + `line(id)`, and `nextShift()` with `place` as a
+  town spot name + `at` + `icon`; `ctx.purpose.reference()` is false until purpose's stage 3e).
+- **`ci/appstore-ugc`** (the App Store's session): `job.*` is free (row names `/^[a-z][a-z0-9]{1,15}\.[a-zA-Z][a-zA-Z0-9]{1,23}$/`);
+  the group is "Your work" (id `work`), its line in `sdktable.js › PERMS`; row facts in `SDK_ROWS`, careers gives `fn`;
+  no `for` line (Pip's loop word) — a `role "…"` label maybe at its stage 3, the app checks `job.roles()` meanwhile; no
+  `job.ping` (return the place id, use `map.ping`); `job.cases` shows player clients as "a player"; `world.election` /
+  `world.officials` wait for the owner (decision 19) under the "only what the game already shows on a wall" rule; list
+  rows `cost: 40`, cheap `fn`, never throw; never a role whose income an app could read AND trigger. Its stages 1 + 2
+  (the folder, the box, the Workshop) are built; the Grove is its stage 3.
+- **power** (no live session): the "office" part in `power/rules.js › standing(f)` is decision 11; careers would add it
+  with powerrules' loop proof kept green.
+- **phone store**: no ask — the mafia's record reaches the Bureau of Beeps through `ctx.memory.notoriety()`, as its plan reads it.
 
 ## What's New notes (ready, one per stage)
 - Stage 1: `{ id: "careers1", kind: "big", title: "Get a job", where: "The precinct · the hospital", text: "Join the force or the night shift at the ER. Ranks, a uniform and real calls." }`
