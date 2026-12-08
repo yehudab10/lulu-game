@@ -639,7 +639,7 @@ async function serveTime(f, sv) {
     const j = jailShow();
     UI.fadeTo(false, 400);
     const total = sv.total || sentenceDays();
-    st.serve = { days: sv.days || 0, serveDays: sv.days || 0, total, rate: clamp(total / 110, 0.8, 1.5), tapCool: 0, act: 0, actT: rand(3.4, 5), clock: 0, banterT: 1.0, who: "mate", lifeT: 5, work: 0 };
+    st.serve = { days: sv.days || 0, serveDays: sv.days || 0, total, rate: clamp(total / 110, 0.8, 1.5), tapCool: 0, act: 0, actT: rand(3.4, 5), clock: 0, banterT: 1.0, who: "mate", lifeT: 5, work: 0, fed: !!sv.fed };
     if (!sv.persisted) saveLockup("serving", [], 0, st.serve.days, total, 0, 0, false, { mode3d: run.mode, fed: !!sv.fed });
     st.phase = "serve";
     st.pose = { who: "serve" };
@@ -698,7 +698,8 @@ function updateServe(dt, P) {
     J.tally.count = Math.min(150, sv.days);
     // (on a phone: "mash Tap (or tap)" — ci/sweep-phone)
     UI.caption("⛓️ SERVING YOUR SENTENCE", `${SERVE_ACTS[sv.act]} · ${input.device === "touch" ? "tap tap tap" : `mash ${glyph("confirm")} (or tap)`} to do your time`);
-    UI.progress(sv.days / sv.total, `DAY ${sv.days} / ${sv.total} · car impounded — you'll walk out 🚶‍♀️`);
+    // (🕴️ a Bureau stay never touches her car: out at her own front door)
+    UI.progress(sv.days / sv.total, `DAY ${sv.days} / ${sv.total} · ${sv.fed ? "Bureau walls — then home 🏠" : "car impounded — you'll walk out 🚶‍♀️"}`);
 }
 
 // ── animation of the cast ────────────────────────────────────────────────
