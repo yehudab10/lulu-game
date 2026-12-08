@@ -195,7 +195,9 @@ export const NAMED = {
     "24 HR GAS & GOSSIP": { state: "use", reserved: "carcare", shut: "OPEN 24 HRS (the gossip; the gas is back in 5)" },
     // the never-open ones
     "SHEITEL SHACK": { state: "closed", shut: "WALK-INS: NEVER — next appointment: 2031" },
-    "KINGS HWY SAVINGS BANK": { state: "soon", sign: ["KINGS HWY SAVINGS BANK", "NOW A PHONE STORE — coming soon"] },
+    // (features/phonestore: while its switch is off this stays "coming soon"; on → Kumquat, the phone store — `open`)
+    "KINGS HWY SAVINGS BANK": { state: "soon", sign: ["KINGS HWY SAVINGS BANK", "NOW A PHONE STORE — coming soon"], reserved: "phonestore",
+        open: { state: "use", sign: ["KUMQUAT", "phones · cases · the Maven Bar"], shut: "BACK IN 5 — the Mavens are at a launch event" } },
 };
 
 /** COMING SOON's sign changes each real week (the same for every player and every papered front that week). */

@@ -17,6 +17,8 @@ const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCo
 /** A safe colour: the app's own if it is a plain #hex, else one picked by `id` (always the same one). */
 export const colourOf = (c, id) => (typeof c === "string" && HEX.test(c) ? c : TILE_COLOURS[hash(id || "") % TILE_COLOURS.length]);
 export const glyphOf = g => (typeof g === "string" && hasIcon(g) ? g : "sparkle");
+/** The folder's own icon: four little tiles (drawn in the house style of core/icons.js, in its svg shell). */
+export const APPS_ICON = icon("dot").replace(/ic-dot/, "ic-apps").replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)$/, `$1<rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.2" style="fill:#fff"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.2" style="fill:#ffc62b"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.2" style="fill:#2fd0c0"/><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.2" style="fill:#fff"/>$2`);
 /** An app's icon: a drawn glyph on a coloured tile. */
 export const tile = (glyph, colour, id, cls = "") => `<span class="pa-tile ${cls}" style="--c:${colourOf(colour, id)}">${icon(glyphOf(glyph))}</span>`;
 const words = (s, ok, pre) => String(s || "").split(/\s+/).filter(w => ok.includes(w)).map(w => pre + w).join(" ");

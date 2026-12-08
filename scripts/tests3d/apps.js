@@ -6,7 +6,7 @@
 module.exports = {
   name: "apps",
   viewport: { width: 1280, height: 720 },
-  query: "&enable=town,law,atmos,phone,places,foot,pins,fuel,cars,carcare,day,hustle,coach,cameras,cityhall,apps&apps=1&appstier=1",
+  query: "&enable=town,law,atmos,phone,places,foot,pins,fuel,cars,carcare,day,hustle,coach,cameras,cityhall,phonestore,apps&apps=1&appstier=1&phonestore=1",
   save2d: { totalCoins: 777, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" } },
   async run(t) {
@@ -37,6 +37,13 @@ module.exports = {
       t.check("the Kumquat Mini has no Apps icon at all (nothing greyed out)", !(await g(`${A}.live()`)) && !(await g(`ctx.phone.apps()`)).includes("apps"));
       await g(`(${D}.tier_(2), true)`); t.check("the 7 Pro keeps 10", await g(`${A}.slots()`) === 10);
       await g(`(${D}.tier_(3), true)`); t.check("the Ultra keeps 20", await g(`${A}.slots()`) === 20);
+      // the REAL phone (features/phonestore): Apps follows the model in her hand
+      const real = [];
+      for (const id of ["mini", "k7", "k7pro", "k7max"]) { await g(`(${D}.tier_("phone"), ctx.phonestore.debug.SV.model = ${JSON.stringify(id)}, true)`); real.push(`${id}:${await g(`${A}.live()`) ? await g(`${A}.slots()`) : "none"}`); }
+      t.check("with the phone store on, Apps follows the phone she really holds (Mini: none · 7: 4 · 7 Pro: 10 · Ultra: 20)", await g(`ctx.phonestore.live`) && real.join() === "mini:none,k7:4,k7pro:10,k7max:20", real.join());
+      await g(`(ctx.phonestore.on_(false), true)`);
+      t.check("…and with the phone store OFF nobody has a Kumquat 7, so there is no Apps icon", !(await g(`${A}.live()`)));
+      await g(`(ctx.phonestore.on_(true), ctx.phonestore.debug.reset(), true)`);
       await g(`(${D}.tier_(1), ${D}.on_(false), true)`);
       t.check("THE SWITCH off → no icon, nothing opens", !(await g(`${A}.live()`)) && !(await g(`ctx.phone.apps()`)).includes("apps") && !(await g(`${A}.open("k.notes")`)));
       await g(`(${D}.on_(true), true)`);

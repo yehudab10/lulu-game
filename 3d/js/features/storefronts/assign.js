@@ -37,7 +37,11 @@ function pickState(f, memo) {
     if (name && !used.has(name)) {
         used.add(name);
         if (SHOPS[name]) return { lines: SHOPS[name].sign || f.lines, state: "open", shop: name };
-        if (NAMED[name]) { const N = NAMED[name]; return { lines: N.sign || f.lines, state: N.state, named: name, reserved: N.reserved || null }; }
+        if (NAMED[name]) {
+            // (a row kept for a feature that isn't on yet stays as it is: features/phonestore's Kings Hwy front is "coming soon")
+            const N0 = NAMED[name], N = N0.open && N0.reserved && ctx[N0.reserved] && ctx[N0.reserved].on ? Object.assign({}, N0, N0.open) : N0;
+            return { lines: N.sign || f.lines, state: N.state, named: name, reserved: N.reserved || null };
+        }
     }
     // a copy: this street's next new shop…
     for (const id of Object.keys(SHOPS)) {

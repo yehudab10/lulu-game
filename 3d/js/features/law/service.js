@@ -180,6 +180,14 @@ export const law = {
         for (const { c } of list.slice(0, n)) out.push(Math.round(c.x * 10), Math.round(c.z * 10), Math.round(c.h * 1000) % 6283);
         return out;
     },
+    /** Every cop car + parked speed trap within r m of (x, z), world (features/phonestore: the 7 Pro's 📱 Map layer — read only):
+     *  [{ x, z, h, kind: "unit" | "trap", chase }] */
+    near(x, z, r = 400) {
+        const out = [];
+        for (const u of L.units) { const c = u.car; if (c && !c.hit && Number.isFinite(c.x) && Math.hypot(c.x - x, c.z - z) < r) out.push({ x: c.x, z: c.z, h: c.h || 0, kind: "unit", chase: u.mode === "chase" }); }
+        for (const t of L.traps) if (!t.gone && Number.isFinite(t.x) && Math.hypot(t.x - x, t.z - z) < r) out.push({ x: t.x, z: t.z, h: t.h || 0, kind: "trap", chase: false });
+        return out;
+    },
     config,
     /** Park a hidden speed-trap cruiser `ahead` metres up the road (another feature wants a cop around: underworld's
      *  "lead the bad guy past a cop"). Never mid-chase / in a town. → bool */

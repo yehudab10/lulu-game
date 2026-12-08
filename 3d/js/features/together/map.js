@@ -97,6 +97,8 @@ function draw(cv, list, dest) {
             dot(x, y, l.hex, l.name, l.uid === dest, l.inside ? "🏠" : l.foot ? "🚶‍♀️" : "");
             pts.push({ uid: l.uid, x, y });
         }
+        // (other features' layers over the town — the same ones the solo Map draws: features/phonestore's cameras + cops)
+        for (const L of PINS.TOWN_LAYERS) { try { L.draw(g, px, py, U, T); } catch (e) { console.error("[together] layer", L.id, e); } }
         const h = ctx.foot && ctx.foot.active && ctx.foot.facing != null ? ctx.foot.facing : ctx.car.h;
         meArrow(px(me.x, me.z), py(me.x, me.z), -(h + (plan.ROT || 0)));
         return pts;

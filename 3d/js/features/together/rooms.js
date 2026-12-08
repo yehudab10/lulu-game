@@ -45,6 +45,7 @@ export const SHARED = {
     clothesShop: () => (ctx.clothes && ctx.clothes.shopNow ? ctx.clothes.shopNow() : null),   // 👗 features/clothes: one per town (+ JFK's luxury house)
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
     casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
+    phonestore: () => "midwood",                                // 📱 features/phonestore: Kumquat on Kings Hwy (one store; what she buys stays hers)
     hotelLobby: () => "jfk", hotelPlane: () => "jfk",                                    // 🛎️ features/hotel: the TKA Hotel's lobby (one hotel, by JFK)
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)
@@ -85,10 +86,15 @@ export function publicRoom() {
     return { id: R.id, inst: R.inst, x: Math.round(o.position.x * 100), z: Math.round(o.position.z * 100), h: Math.round(wrap(o.rotation.y) * 100), bits: myBits(R.rt) };
 }
 
-/** Pose bits of my Lulu in the room (what friends need to draw her like I see her). */
+/** Pose bits of my Lulu in the room (what friends need to draw her like I see her). Bits 1–32 are the engine's; a room
+ *  may add its OWN from 64 up (`def.shareBits(rt)` — features/market: 64 = she's pushing a cart) and draw them on the
+ *  others with `def.mate(rt, person, bits, dt)` (called after each friend's pose). An older client ignores the extra bits. */
+const ROOM_BITS = 0x3fc0;
 function myBits(rt) {
     const p = rt.luluPose || {}, o = rt.lulu.obj;
-    return (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.point ? 4 : 0) | (p.cheer ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0);
+    let own = 0;
+    if (rt.def && rt.def.shareBits) { try { own = (rt.def.shareBits(rt) | 0) & ROOM_BITS; } catch (e) { own = 0; } }
+    return (p.sit ? 1 : 0) | (p.dance ? 2 : 0) | (p.point ? 4 : 0) | (p.cheer ? 8 : 0) | (o.scale.y < 0.88 ? 16 : 0) | (ctx.dialogOpen ? 32 : 0) | own;
 }
 function poseOf(bits, walk) {
     return { walk, sit: !!(bits & 1), dance: !!(bits & 2), point: !!(bits & 4), cheer: !!(bits & 8), talk: !!(bits & 32) };
@@ -181,6 +187,8 @@ class Mate {
         if (this.em) { this.em.t += dt; if (this.em.t > (this.em.E.dur || 2.6) || walk > 0.6) this.em = null; }
         const pose = this.em ? Object.assign({ walk }, this.em.E.pose) : poseOf(bits, walk);
         this.person.update(dt, pose);
+        // (the room's own extras on her — features/market: her cart in front, her hands on it)
+        if (rt.def && rt.def.mate) { try { rt.def.mate(rt, this.person, bits & ROOM_BITS, dt); } catch (e) { /* a room's extra never breaks the friend */ } }
         if (this.em && this.em.E.hop) o.position.y += Math.abs(Math.sin(this.em.t * 7)) * this.em.E.hop;
         // the nametag: over her head, readable from the room's camera, out of the way when the camera's close
         if (this.tag) {

@@ -96,6 +96,7 @@ module.exports = {
       await g(`(ctx.G.selfDriving = true, true)`);
       t.check("⚡ AUTO drives → no stop", await g(`ctx.dmv.stopBlocked() === "auto"`));
       await g(`(ctx.G.selfDriving = false, true)`);
+      t.check("an ambulance / cruiser with its siren on → no stop", await g(`(() => { const r = ctx.rides; ctx.rides = { siren: true }; const w = ctx.dmv.stopBlocked(); ctx.rides = r; return w; })() === "siren"`));
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "out on foot", 8000);
       t.check("on foot → no stop", await g(`ctx.dmv.stopBlocked() !== ""`));
@@ -162,6 +163,8 @@ module.exports = {
       for (let i = 0; i < 40 && await g(`ctx.dialogOpen`); i++) { const o = await opts(); if (o.length) { await answer(/That's all|Just chatting/); } else { await t.tap(0); await t.frames(2); } }
       t.check("the road test is booked (today)", await g(`ctx.dmv.roadTest()`));
       t.check("booked → she may drive to it: no stop (the permit)", await g(`ctx.dmv.stopBlocked() === "permit"`));
+      await new Promise(r => setTimeout(r, 1500));
+      t.check("the window's progress is saved (fee · test · booking)", await t.L(`(() => { const s = (JSON.parse(localStorage.lulu3dSave || "{}").f || {}).dmv; return !!(s && s.susp && s.susp.paid && s.susp.quiz && s.susp.road != null); })()`));
       await t.shot("dmv-licence-row");
       await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out on Avenue K", 30000);
@@ -169,6 +172,9 @@ module.exports = {
 
     // ════ the road test: one bay on the parking course → the licence back; the 📱 card ════
     await step("road", async () => {
+      await emit("parking:result", { ok: true, stars: 1, level: 1, coins: 0, mode: "challenge", auto: true });
+      await t.frames(3);
+      t.check("⚡ the car parked itself → the test isn't passed (still booked)", await g(`ctx.dmv.suspended() && ctx.dmv.roadTest()`));
       await emit("parking:result", { ok: true, stars: 2, level: 1, coins: 0, mode: "challenge" });
       await t.frames(3);
       t.check("level 1 parked on a booked road test → licence back", !await g(`ctx.dmv.suspended()`));

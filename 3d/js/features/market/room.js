@@ -23,7 +23,7 @@ import { wallet } from "../../core/save.js";
 import * as kit from "../shops/kit.js";
 import { shelf } from "../shops/goods.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../shops/card.js";
-import { ROOM, CAST, SHOPPERS, AISLES, LINES, TUNE, WEEK, TOWNS, LIST, STOCKRUN } from "./data.js";
+import { ROOM, CAST, SHOPPERS, AISLES, LINES, TUNE, WEEK, TOWNS, LIST, STOCKRUN, SEASONS } from "./data.js";
 import { cartParts } from "./models.js";
 import * as SL from "./list.js";
 
@@ -83,6 +83,20 @@ function localPathAt(t, path, speed, wait, out) {
 }
 /** The shoppers' loops (never aisle 3: the joyride's lane): round an aisle and back along a cross aisle. */
 const FRONT_Z = 2.7, BACK_Z = -7.6;
+
+// ── 📅 the season (data.js › SEASONS; features/seasons' calendar day) ──
+/** The store's season for a calendar day's ids (ctx.seasons.day().ids) → a SEASONS key or null. Pure (tests). */
+export function seasonOf(ids = []) {
+    for (const k of Object.keys(SEASONS)) if (SEASONS[k].when.some(id => ids.includes(id))) return k;
+    return null;
+}
+/** Tests pin a season here (undefined = the calendar's). */
+export const SEASON = { force: undefined };
+/** Today's season (the host's day in a 🎉 party — features/seasons decides) → a SEASONS key or null. */
+export function seasonNow() {
+    if (SEASON.force !== undefined) return SEASON.force;
+    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); return d ? seasonOf(d.ids || []) : null; } catch (e) { return null; }
+}
 const ROUTES = [
     [[AISLE_X[0], FRONT_Z], [AISLE_X[0], BACK_Z], [AISLE_X[1], BACK_Z], [AISLE_X[1], FRONT_Z]],
     [[AISLE_X[3], FRONT_Z], [AISLE_X[3], BACK_Z + 0.4], [10.6, BACK_Z + 0.4], [10.6, FRONT_Z]],
@@ -218,8 +232,10 @@ function dressStore(rt) {
         D2.col(gx - G_HALF, gx + G_HALF, G_Z0, G_Z1, "gondola" + gi);
     });
     // the aisle signs (hung over each aisle's front end, both sides painted)
-    AISLES.forEach((A, i) => {
-        const r = D2.paint("aisle" + A.no, 360, 220, (g, w, h) => {
+    const SZ = SEASONS[rt.data.season] || null;
+    AISLES.forEach((A0, i) => {
+        const A = SZ && SZ.aisle4 && A0.no === 4 ? Object.assign({}, A0, { a: SZ.aisle4[0], b: SZ.aisle4[1] }) : A0;
+        const r = D2.paint("aisle" + A.no + (A === A0 ? "" : rt.data.season), 360, 220, (g, w, h) => {
             g.fillStyle = band; rrect(g, 0, 0, w, h, 18); g.fill();
             g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(58, h / 2, 42, 0, 7); g.fill();
             text(g, String(A.no), 58, h / 2 + 3, 54, band);
@@ -368,7 +384,8 @@ function dressStore(rt) {
     // the end-cap's display stand (its goods are the kit's shelf: real, priced, ✋)
     D2.cluster("endcap");
     D2.box(1.3, 0.9, 0.5, band, ENDCAP.x, 0.45, ENDCAP.z);
-    const ec = D2.paint("endcap", 300, 110, (g, w, h) => { g.fillStyle = "#FFEB3B"; rrect(g, 0, 0, w, h, 12); g.fill(); text(g, "★ END-CAP SPECIAL ★", w / 2, h * 0.4, 30, "#C62828", { maxW: w * 0.92 }); text(g, "(it's the same stuff, but on the end)", w / 2, h * 0.74, 18, "#5D4037", { maxW: w * 0.92, weight: 600 }); });
+    const ec = D2.paint("endcap" + (SZ && SZ.endcap ? rt.data.season : ""), 300, 110, (g, w, h) => { g.fillStyle = "#FFEB3B"; rrect(g, 0, 0, w, h, 12); g.fill(); text(g, SZ && SZ.endcap ? SZ.endcap[0] : "★ END-CAP SPECIAL ★", w / 2, h * 0.4, 30, "#C62828", { maxW: w * 0.92 }); text(g, SZ && SZ.endcap ? SZ.endcap[1] : "(it's the same stuff, but on the end)", w / 2, h * 0.74, 18, "#5D4037", { maxW: w * 0.92, weight: 600 }); });
+    dressSeason(D2, rt.data.season, low);
     D2.decal(ec, 1.3, 0.48, ENDCAP.x, 0.5, ENDCAP.z + 0.26, { lit: true });
     // a banner over the front: THURSDAY NIGHT CHOLENT
     const ban = D2.paint("banner", 640, 120, (g, w, h) => { g.fillStyle = "#FFF8E1"; rrect(g, 0, 0, w, h, 10); g.fill(); g.strokeStyle = "#C62828"; g.lineWidth = 8; rrect(g, 6, 6, w - 12, h - 12, 8); g.stroke(); text(g, "THURSDAY NIGHT: HOT CHOLENT AT THE DELI", w / 2, h * 0.42, 34, "#C62828", { maxW: w * 0.92 }); text(g, "bring a container · bring a friend · bring an antacid", w / 2, h * 0.75, 22, "#6D4C41", { maxW: w * 0.92, weight: 600 }); });
@@ -383,6 +400,51 @@ function dressStore(rt) {
 }
 
 // ── the pyramid of cans at the end of aisle 3 (the joyride knocks it over) ──
+/** 📅 What the season stands in the store: the Pesach pallets in aisle 4 (+ the LIMIT sign), the end-cap's treats. */
+function dressSeason(D2, key, low) {
+    const SZ = SEASONS[key];
+    if (!SZ) return;
+    const R = (() => { let a = 4242; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })();
+    if (SZ.pallets) {
+        // two pallets against gondola 4's right face, the aisle's middle (the shoppers' path) left clear
+        const px = GONDOLAS[3] + G_HALF + 0.62;
+        D2.cluster("pesachPallets", { cast: false });
+        for (const pz of [-2.6, -5.0]) {
+            D2.box(1.0, 0.12, 1.2, "#A1887F", px, 0.06, pz);
+            const rows = low ? 2 : 3;
+            for (let y = 0; y < rows; y++) for (let ix = 0; ix < 2; ix++) for (let iz = 0; iz < 3; iz++) {
+                const c = ["#1565C0", "#F5F5F5", "#1E88E5", "#E3F2FD"][Math.floor(R() * 4)];
+                D2.box(0.46, 0.36, 0.38, c, px - 0.24 + ix * 0.48, 0.12 + 0.18 + y * 0.37, pz - 0.4 + iz * 0.4, { ry: (R() - 0.5) * 0.08 });
+            }
+            D2.col(px - 0.52, px + 0.52, pz - 0.62, pz + 0.62, "pallet" + pz);
+        }
+        const lim = D2.paint("pesachLimit", 220, 150, (g, w, h) => {
+            g.fillStyle = "#D7B98E"; rrect(g, 0, 0, w, h, 6); g.fill();
+            text(g, "LIMIT 40", w / 2, h * 0.38, 44, "#B71C1C", { maxW: w * 0.9 });
+            text(g, "PER CUSTOMER", w / 2, h * 0.72, 28, "#4E342E", { maxW: w * 0.9, weight: 700 });
+        });
+        D2.decal(lim, 0.7, 0.48, px + 0.53, 1.45, -2.6, { ry: Math.PI / 2 });
+    }
+    if (SZ.treats) {
+        // beside the end-cap: a stack of pink doughnut boxes (Chanukah) or cellophane baskets (Purim)
+        const tx = ENDCAP.x + 0.95, tz = ENDCAP.z;
+        D2.cluster("seasonTreats", { cast: false });
+        D2.box(0.6, 0.5, 0.5, "#8D6E63", tx, 0.25, tz);
+        if (SZ.treats === "donuts") {
+            for (let i = 0; i < (low ? 3 : 5); i++) D2.box(0.42, 0.12, 0.34, i % 2 ? "#F8BBD0" : "#F48FB1", tx + (R() - 0.5) * 0.05, 0.56 + i * 0.125, tz, { ry: (R() - 0.5) * 0.2 });
+            if (!low) for (let i = 0; i < 4; i++) { D2.sph(0.07, "#E0A050", tx - 0.12 + (i % 2) * 0.24, 1.19, tz - 0.06 + Math.floor(i / 2) * 0.12); D2.sph(0.025, "#C62828", tx - 0.12 + (i % 2) * 0.24, 1.25, tz - 0.06 + Math.floor(i / 2) * 0.12); }
+        } else {
+            for (let i = 0; i < (low ? 2 : 4); i++) {
+                const bx = tx - 0.15 + (i % 2) * 0.3, bz = tz - 0.1 + Math.floor(i / 2) * 0.2;
+                D2.box(0.26, 0.14, 0.18, "#C9A26B", bx, 0.57, bz);
+                D2.box(0.27, 0.22, 0.19, ["#E1F5FE", "#FCE4EC", "#FFF9C4", "#E8F5E9"][i], bx, 0.75, bz);
+                D2.sph(0.04, "#E53935", bx, 0.88, bz);
+            }
+        }
+        D2.col(tx - 0.32, tx + 0.32, tz - 0.27, tz + 0.27, "seasonTreats");
+    }
+}
+
 function buildPyramid(rt, M) {
     const lowN = rt.data.low;
     const rows = lowN ? [4, 3, 2, 1] : [5, 4, 3, 2, 1];
@@ -448,6 +510,7 @@ function build(rt) {
     rt.cols.push({ id: "f1", x0: -W, x1: DOOR.x - 1.4, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true });
     rt.cols.push({ id: "f2", x0: DOOR.x + 1.4, x1: W, z0: D / 2 - 0.12, z1: D / 2 + 1, on: true });
     rt.data.low = lowTier();
+    rt.data.season = seasonNow();
     try { dressStore(rt); } catch (e) { console.error("[market] dress", e); }
     const cm = { wire: M("#B8C2C8", { metalness: 0.5, roughness: 0.4 }), dark: M("#78848C", { metalness: 0.6, roughness: 0.4 }), handle: M(T.signBg), wheel: M("#263238"), goods: PRODUCT.map(c => M(c)) };
     rt.data.cm = cm;
@@ -539,7 +602,8 @@ function build(rt) {
         label: "💬 Mr. Pinter (the manager)", action: () => rt.bubble(pick(["Welcome to Glatt Mahal! If it's not here, you don't need it. If you need it, it's on aisle three.", "Please don't touch the pyramid. It took me since Sukkos.", "Thursday night, everybody's 'just running in.' Nobody has ever just run in."]), rt.byId.manager.p.obj, 3.2) });
 
     // ── the room talks: the deli calls numbers, the line kvetches, the cashier asks for a price check ──
-    const LINE = pool(LINES.line), CASH = pool(LINES.cashier), WAIT = pool(LINES.numberWait);
+    const SZL = (SEASONS[rt.data.season] || {}).lines;
+    const LINE = pool(SZL ? LINES.line.concat(SZL, SZL) : LINES.line), CASH = pool(LINES.cashier), WAIT = pool(LINES.numberWait);
     rt.every(7, 12, () => { const q = rt.data.line && rt.data.line[1]; if (q && !rt.busy) rt.bubble(LINE(), q.p.obj, 3); });
     rt.every(9, 15, () => { const c = rt.byId.cashier; if (c && !rt.busy) rt.bubble(CASH(), c.p.obj, 3); });
     rt.every(10, 16, () => { const d = rt.byId.deli; if (d && !rt.busy) rt.bubble(WAIT(), d.p.obj, 2.6); });
@@ -548,11 +612,11 @@ function build(rt) {
     rt.timers.push({ once: true, t: 1.3, gate: false, fn: () => {
         if (rt.disposed) return;
         const who = rt.byId.sample;
-        const line = rush === "friday" ? pick(LINES.rush) : rush === "thursday" ? pick(LINES.thursday) : pick(KIT_FRONT_ENTER);
+        const line = rush === "friday" ? pick(LINES.rush) : SZL ? pick(SZL) : rush === "thursday" ? pick(LINES.thursday) : pick(KIT_FRONT_ENTER);
         if (who) rt.bubble(line, who.p.obj, 3);
         if (SL.onList() && !SL.paid()) rt.timers.push({ once: true, t: 3.4, gate: false, fn: () => { if (!rt.disposed) rt.bubble(`Ima's list: ${SL.things().map(t => t.name.replace(/ \(.*\)$/, "").toLowerCase()).join(", ")}. Look for the yellow rings.`, rt.lulu.obj, 3.4); } });
     } });
-    emit("market:enter", { town: townId(), rush });
+    emit("market:enter", { town: townId(), rush, season: rt.data.season });
 }
 const KIT_FRONT_ENTER = ["Welcome to Glatt Mahal! Carts by the door. Lane three. Lanes one and two are… philosophical.", "Hello hello! Try the kugel! It's free! The kugel is free! Everything else is not!"];
 
@@ -603,6 +667,22 @@ function luluPost(rt, dt) {
     const L = rt.lulu.limbs;
     if (L) { if (L.Arm_L) L.Arm_L.rotateX(-1.05); if (L.Arm_R) L.Arm_R.rotateX(-1.05); }
     if (rt.data.riding) { o.position.y = 0.32; if (L) { if (L.Leg_L) L.Leg_L.rotateX(0.2); if (L.Leg_R) L.Leg_R.rotateX(-0.3); } }
+}
+
+// ── 👯 friends / other players in the same Glatt Mahal (together/rooms.js): who has a cart rides in the pose bits ──
+const CART_BIT = 64;
+/** My extra bits for the others: 64 = I'm pushing a cart (riding it too). */
+const shareBits = rt => (rt.data.pushing ? CART_BIT : 0);
+/** Draw another player's cart: a cart in front of her (a child of her figure, like the shoppers'), her hands on it. */
+function mate(rt, person, bits) {
+    const o = person && person.obj;
+    if (!o || !rt.data.cm) return;
+    const has = !!(bits & CART_BIT);
+    let c = o.userData.mktCart;
+    if (has && !c) c = o.userData.mktCart = cartParts(o, rt.data.cm, 0, TUNE.cart.ahead, 0);
+    else if (!has && c) { c.removeFromParent(); o.userData.mktCart = null; }
+    const L = person.limbs;
+    if (has && L) { if (L.Arm_L) L.Arm_L.rotateX(-1.05); if (L.Arm_R) L.Arm_R.rotateX(-1.05); }
 }
 
 // ── 🛒 THE CART JOYRIDE (once a visit; nothing paid) ─────────────────────
@@ -788,7 +868,7 @@ export const marketDef = defineInterior({
     id: "marketStore", name: "Glatt Mahal", short: "Glatt Mahal", emoji: "🛒", title: "🛒 GLATT MAHAL", model: "market_roomkit",
     tagline: "if it's not here, you don't need it", models: ["npcMan", "npcWoman", "npcKid", "town_mom"], light: "indoor",
     cam: { dist: 8.4, height: 5.8, lookY: 0.8 }, ceil: 4.9, walkSpeed: 3.6,
-    build, tick, luluPost,
+    build, tick, luluPost, shareBits, mate,
 });
 
-export const roomDebug = { GONDOLAS, AISLE_X, JOY, PYRAMID, LANES, DELI, SUSHI, SAMPLE, CORRAL, BACKROOM, KIOSK, ENDCAP, ROUTES, rushNow, toggleCart, joyride, sample, takeNumber, grab, checkout, stockRun, localPathAt };
+export const roomDebug = { CART_BIT, shareBits, mate, SEASON, seasonOf, seasonNow, GONDOLAS, AISLE_X, JOY, PYRAMID, LANES, DELI, SUSHI, SAMPLE, CORRAL, BACKROOM, KIOSK, ENDCAP, ROUTES, rushNow, toggleCart, joyride, sample, takeNumber, grab, checkout, stockRun, localPathAt };

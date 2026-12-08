@@ -64,9 +64,25 @@ function showPhoneProp(on, pose = "ear") {
         phoneObj.scale.setScalar(1.6);
     }
     if (!phoneObj) return;
-    if (on) { const P = POSES[pose] || POSES.ear; phoneObj.position.set(...P.p); phoneObj.rotation.set(...P.r); }
+    if (on) { const P = POSES[pose] || POSES.ear; phoneObj.position.set(...P.p); phoneObj.rotation.set(...P.r); caseTint(phoneObj); }
     if (on && phoneObj.parent !== car.anchors.head) car.anchors.head.add(phoneObj);
     if (!on && phoneObj.parent) phoneObj.parent.remove(phoneObj);
+}
+
+// (features/phonestore: her case's colour on the phone's body — the "PhoneCase" material, swapped for a tinted copy)
+function caseTint(o) {
+    let hex = null;
+    try { hex = ctx.phonestore && ctx.phonestore.caseHex ? ctx.phonestore.caseHex() : null; } catch (e) { hex = null; }
+    if (o.userData.caseHex === hex) return;
+    o.userData.caseHex = hex;
+    o.traverse(m => {
+        if (!m.isMesh) return;
+        const base = m.userData.baseMat || (m.userData.baseMat = m.material);
+        if (base.name !== "PhoneCase") return;
+        if (m.material !== base) m.material.dispose();
+        if (!hex) { m.material = base; return; }
+        m.material = base.clone(); m.material.color.set(hex);
+    });
 }
 
 // ── the card ──────────────────────────────────────────────────────────────

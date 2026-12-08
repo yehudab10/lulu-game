@@ -10,7 +10,7 @@
 // class, a new photo. Nothing she owes stands in front of what she came for; "not now" goes back to the menu.
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
-import { wallet } from "../../core/save.js";
+import { wallet, saveSoon } from "../../core/save.js";
 import { defineInterior, pick } from "../interiors/engine.js";
 import { tone } from "../interiors/fx.js";
 import { rooms, signTexture, D } from "../cityhall/rooms.js";
@@ -138,10 +138,10 @@ async function takeNumber(rt) {
     const [a, b] = TUNE.line.ahead;
     V.mine = V.now + a + Math.floor(Math.random() * (b - a + 1));
     V.called = false;
-    S.num = (S.num || 0) + 1;
+    S.num = (S.num || 0) + 1; saveSoon();
     tone(880, 0.06, "square", 0.08, 660);
     LC.note("number", { mine: V.mine, now: V.now });
-    await rt.say("🎫 Take-a-number", L.ticket(V.mine), { emoji: "🎫", color: "#C62828" });
+    await rt.say("🎫 Take-a-number", L.ticket(V.mine, V.now), { emoji: "🎫", color: "#C62828" });
 }
 
 function tick(rt, dt) {
@@ -197,7 +197,7 @@ async function payFee(rt, o) {
     if (rt.disposed || i !== 0) return;
     const n = Math.min(fee, have);
     if (n > 0 && !rt.pay(n)) return;
-    s.paid = true; LC.stat("fees"); LC.note("paid", { n });
+    s.paid = true; saveSoon(); LC.stat("fees"); LC.note("paid", { n });
     emit("dmv:fee", { n });
     await rt.say(L.clerk.name, L.feePaid, o);
 }
@@ -216,7 +216,7 @@ async function quiz(rt, o = { emoji: L.clerk.emoji, person: rt.byId.clerk, color
         tone(ok ? 784 : 220, 0.09, ok ? "triangle" : "sawtooth", 0.08, ok ? 988 : 180);
     }
     LC.note("quiz", { right });
-    if (right >= TUNE.quiz.pass) { s.quiz = true; LC.stat("quizPassed"); await rt.say(L.clerk.name, L.quizPass, o); return bookRoad(rt, o, true); }
+    if (right >= TUNE.quiz.pass) { s.quiz = true; saveSoon(); LC.stat("quizPassed"); await rt.say(L.clerk.name, L.quizPass, o); return bookRoad(rt, o, true); }
     LC.stat("quizFailed");
     await rt.say(L.clerk.name, L.quizFail, o);
 }
@@ -225,7 +225,7 @@ async function bookRoad(rt, o, quiet = false) {
     if (!s) return rt.say(L.clerk.name, L.notSuspended, o);
     if (!s.quiz) return rt.say(L.clerk.name, L.roadFirst, o);
     if (LC.testBooked() && !quiet) return rt.say(L.clerk.name, L.roadAlready, o);
-    s.road = LC.today() + TUNE.roadDays - 1;
+    s.road = LC.today() + TUNE.roadDays - 1; saveSoon();
     LC.note("booked", {}); LC.stat("roadBooked");
     if (!quiet) await rt.say(L.clerk.name, L.roadBooked, o);
 }

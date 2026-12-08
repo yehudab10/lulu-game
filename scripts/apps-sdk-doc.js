@@ -164,7 +164,7 @@ async function build() {
 module.exports = { build, OUT };
 
 if (require.main === module) build().then(text => {
-    const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8").replace(/\r\n/g, "\n") : "";
+    const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8").replace(/\r\n/g, "\n") : "";          // (--check is to the letter, picture names included)
     if (process.argv.includes("--check")) { if (cur !== text) { console.error("apps-sdk-doc: 3d/docs/apps-sdk.md is OUT OF DATE (run node scripts/apps-sdk-doc.js)"); process.exit(1); } console.log("apps-sdk-doc: ✓ up to date"); return; }
     fs.writeFileSync(OUT, text); console.log("apps-sdk-doc: wrote " + path.relative(ROOT, OUT) + " (" + text.split("\n").length + " lines)");
 }).catch(e => { console.error(e); process.exit(1); });

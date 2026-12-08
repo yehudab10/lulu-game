@@ -23,7 +23,6 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
-import { icon } from "../../core/icons.js";
 import { badgeTotals } from "../meta/badges.js";
 import { compile, Runtime, MemStore, LIMITS, toPip } from "./lang.js";
 import { SDK, addRow, PERMS, dina } from "./sdk.js";
@@ -45,13 +44,13 @@ const S = store(ID, { kept: null, grants: {} });
 if (!S.grants || typeof S.grants !== "object") S.grants = {};
 
 /** Which Kumquat she holds: 0 Mini · 1 the 7 · 2 the 7 Pro · 3 the Ultra. */
-let TIER = null;          // (tests: debug.tier_(n))
+let TIER = null;          // (tests: debug.tier_(n) pins a tier; debug.tier_("phone") = read the real phone, whatever the page's link says)
 function tier() {
-    if (TIER != null) return TIER;
-    if (QT != null && (ctx.TEST || QP === "1")) return Math.max(0, Math.min(3, QT | 0));
+    if (typeof TIER === "number") return TIER;
+    if (TIER !== "phone" && QT != null && (ctx.TEST || QP === "1")) return Math.max(0, Math.min(3, QT | 0));
     const ps = ctx.phonestore;
     if (ps && ps.live) return Math.max(0, Math.min(3, safe(() => ps.model().tier | 0, 0)));
-    return QP === "1" ? 3 : 0;          // (a build with no phone store: the link `?apps=1` shows it as the top phone)
+    return QP === "1" && TIER !== "phone" ? 3 : 0;          // (the phone store is off: the link `?apps=1` shows Apps as the top phone would have it)
 }
 const slots = () => SLOTS[tier()] || 0;
 const onIphone = () => !!(ctx.native && ctx.native.active);
@@ -273,7 +272,7 @@ function back(api) {
     return false;
 }
 
-if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: icon("apps"), name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back });
+if (ctx.phone && ctx.phone.addApp) ctx.phone.addApp({ id: ID, icon: UI.APPS_ICON, name: "Apps", order: 64, color: "#2FA6A0", color2: "#1B6F7A", visible: live, render, back });
 // she left the folder for another app on the phone → the open app really closes (putting the phone away only lets it sleep)
 on("phone:app", e => { if (e && e.app !== ID && RUN.rt) { stopApp(); NAV.page = "home"; } });
 
@@ -294,5 +293,5 @@ ctx.apps = {
     debug: { S, RUN, NAV, REG, SDK, SWITCH, HOST, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
         /** (tests) put the seven examples on this phone's list too */
         examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
-        on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : Math.max(0, Math.min(3, n | 0)); } },
+        on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : n === "phone" ? n : Math.max(0, Math.min(3, n | 0)); } },
 };
