@@ -263,6 +263,11 @@ The owner asked both sessions to work together; each side builds small public re
   and emits `purpose:disguise`; the Bureau stores both when the van spots her and waits one real day when both changed
   out of sight — once a Bureau stage. No outfit effect at the knock.
 - Purpose reads (later) `ctx.phonestore.bureau()` / a `phonestore:bureau` event for people's lines about the van.
+- **Names, confirmed by both sides:** phonestore gives `ctx.phonestore.can("needs")` (7 Pro up), `glowNear(fn)`
+  (fn(x, z) → true lights the 📱 button like a cop ahead), `bureau()` → { step 0–3 }, the event `phonestore:bureau { step }`,
+  and a `MAP_NOTES` row may have `bind(el, api)`. Rows above the Map's chips move the first focus back to the chips after a
+  render (phonestore/remote.js › bind), and `.btn.lp-mini` inside an `.lp-card` needs its own colours. Purpose gives
+  `ctx.purpose.needsOn` (the needs layer is live: s2, not Dina's mode), `lookKey()` and `carKey()`.
 
 ## Left
 - Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
