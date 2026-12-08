@@ -218,7 +218,8 @@ module.exports = {
       await t.L(`(() => { const b = [...document.querySelectorAll("#lpApp [data-new]")].find(x => /Stopwatch/.test(x.textContent)); b.click(); return true; })()`); await t.frames(3);
       await t.L(`(window.__pwBtn = document.querySelector("#paItems .pa-btn"), true)`);
       await clickSel("#paItems .pa-btn");
-      const a = (await texts())[0]; await g(`(${D}.beat(0.4), ${D}.beat(0.4), true)`); await t.frames(2); const b = (await texts())[0];
+      const a = (await texts())[0]; let b = a;          // (the stopwatch reads the real clock: give it real time, however fast the machine draws)
+      for (let i = 0; i < 20 && b === a; i++) { await t.page.waitForTimeout(150); await g(`(${D}.beat(0.4), true)`); await t.frames(2); b = (await texts())[0]; }
       t.check("an app with a timer TICKS inside Try, in place (the button under her finger stays the same button, the tabs stay put)", a !== b && await t.L(`window.__pwBtn === document.querySelector("#paItems .pa-btn")`) && await count("#lpApp .pw-tab") === 4, `${a} → ${b}`);
       await tab("steps");
       t.check("…and stops ticking the moment she leaves Try", await g(`${D}.beat(0.4)`) === false);

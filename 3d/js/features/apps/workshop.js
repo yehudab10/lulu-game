@@ -43,7 +43,7 @@ css("appsws", `
 .pw-hint { margin: -3px 4px 0; font-size: 11.5px; font-weight: 600; opacity: .55; flex: none; }
 .pa-in.pw-mono, .pw-code, .pw-eg { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .pa-in.pw-mono { font-size: 14px; }
-.pw-code { width: 100%; box-sizing: border-box; flex: 1 0 auto; min-height: 260px; resize: none; border: 2px solid rgba(43, 27, 46, .16); border-radius: 14px; padding: 9px 10px; font-size: 12.5px; line-height: 1.45;
+.pw-code { width: 100%; box-sizing: border-box; flex: 1 0 auto; min-height: 260px; resize: none; border: 2px solid rgba(43, 27, 46, .16); border-radius: 14px; padding: 9px 10px; font-size: 16px; line-height: 1.4;
   background: #fff; color: var(--ink); outline: none; white-space: pre; overflow: auto; tab-size: 2; }
 .pw-code:focus, .pw-code.focus { border-color: var(--pc, #2FA6A0); }
 .pw-eg { margin: 0; padding: 8px 10px; border-radius: 12px; background: rgba(43, 27, 46, .07); font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; flex: none; }
