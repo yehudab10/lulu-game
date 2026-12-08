@@ -4830,3 +4830,6 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 - **Sol's tips**: perks/bar.js `addTip(fn)` (fn → `{ kind, name, line, act() } | null`); purpose's `solTip()` is null once
   she's been to this week's simcha or it's past.
 
+- **The Bureau's van** (phonestore stage 3, roadmap 59 (c)): `look.js › bureauOut()` = `ctx.phonestore.bureau().step >= 2`; with
+  it a change of clothes unseen emits `purpose:disguise { how: "bureau" }` even with no warrant (the law is not touched); the
+  van compares `lookKey()` + `carKey()` itself.
