@@ -234,27 +234,38 @@ end
 `;
 
 const gas = `
-app "Cheapest Gas"
+app "Pump Finder"
 icon "fuel" "#58B368"
-about "Every pump you know, cheapest first. Tap one to put your ping on it."
+about "The nearest pump the car you're driving can use, and what a fill-up costs right now. Tap one to put your ping on it."
 
-var by = "Cheapest"
+var showAll = false
 var said = ""
 
 screen main
-  pick by, ["Cheapest", "Nearest"]
-  var pumps = list.sort(world.fuel(), by == "Nearest" and "far" or "price")
+  var pumps = list.sort(world.fuel(), "far")
+  var mine = list.where(pumps, "fits", true)
   if #pumps == 0 then
     text "No pumps on your Map yet. Drive past one and it shows up here.", "dim"
+  elseif #mine == 0 then
+    text "Get in a car, and the pumps it can use come first.", "dim"
+    mine = pumps
   else
-    text "The price is for a full tank in the car you're driving.", "dim"
+    if mine[1].fill == 0 then
+      text "Your tank is full.", "big good"
+    else
+      text "A fill-up now: " .. mine[1].fill .. " coins", "big"
+    end
+    text "It costs the same at every pump your car can use (a full tank from empty: " .. mine[1].full .. ").", "dim"
+    toggle showAll, "Show the ones my car can't use too"
+    if showAll then
+      mine = pumps
+    end
   end
   if said ~= "" then
     text said, "good"
   end
-  for each s in pumps do
-    var far = s.far == nothing and "" or (" - " .. s.far .. " m")
-    row s.name, (s.kind == "charge" and "Charger" or "Gas") .. far, s.price .. " coins" do
+  for each s in mine do
+    row s.name, s.kind == "charge" and "Charger" or "Gas", s.far == nothing and "" or (s.far .. " m") do
       if map.ping(s.place) then
         said = "Pinged: " .. s.name
       else
@@ -418,6 +429,7 @@ about "You are X, the phone is O. Three in a row wins."
 
 var b = ["", "", "", "", "", "", "", "", ""]
 var over = ""
+var level = "Hard"
 var score = { you = 0, phone = 0, draws = 0 }
 var rows = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [1, 4, 7], [2, 5, 8], [3, 6, 9], [1, 5, 9], [3, 5, 7]]
 
@@ -459,12 +471,15 @@ function finish(who)
 end
 
 function phoneMove()
-  var m = finish("O")
-  if m == nothing then
-    m = finish("X")
-  end
-  if m == nothing and b[5] == "" then
-    m = 5
+  var m = nothing
+  if level == "Hard" then
+    m = finish("O")
+    if m == nothing then
+      m = finish("X")
+    end
+    if m == nothing and b[5] == "" then
+      m = 5
+    end
   end
   if m == nothing then
     var free = []
@@ -531,6 +546,7 @@ screen main
     b = ["", "", "", "", "", "", "", "", ""]
     over = ""
   end
+  pick level, ["Easy", "Hard"]
   text "You " .. score.you .. " - Phone " .. score.phone .. " - Draws " .. score.draws, "dim center"
 end
 `;
@@ -572,7 +588,7 @@ const row = a => Object.assign(a, { src: a.src.trim() + "\n" });
 /** ON THE PHONE: three, each one useful in the game and none a copy of something the phone already does (the owner,
  *  2026-12-08: no clutter). They fit a Kumquat 7's four places with one to spare. */
 export const STARTER = [
-    { id: "k.gas", v: 1, blurb: "The cheapest pump you know", src: gas },
+    { id: "k.gas", v: 1, blurb: "The nearest pump for your car", src: gas },
     { id: "k.record", v: 1, blurb: "Points, tickets and bills", src: record },
     { id: "k.notes", v: 1, blurb: "Notes that stay on your phone", src: notes },
 ].map(row);

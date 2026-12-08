@@ -46,9 +46,9 @@ module.exports = {
     }
     t.check(`all ${S.ALL.length} apps (the phone's three + seven examples) compile and print back to the SAME tree (and the print is stable)`, rtOk === S.ALL.length && S.ALL.length === 10);
     t.check(`…each a short text (the biggest ${Math.max(...sizes)} letters of ${LIM.src} allowed), with a name, a drawn icon and an "about"`, Math.max(...sizes) < LIM.src / 4 && S.ALL.every(a => { const c = L.compile(a.src, sdk).ast; return c.name && c.icon && c.icon.glyph && /^#[0-9A-Fa-f]{6}$/.test(c.icon.colour) && c.about; }));
-    t.check("NO CLUTTER (the owner, 2026-12-08): three apps on the phone — Cheapest Gas, Tickets & Points, Notes — with a place to spare on a Kumquat 7; the other seven are examples, not on the phone", S.STARTER.map(a => a.id).join() === "k.gas,k.record,k.notes" && S.STARTER.length < D.SLOTS[1] && S.EXAMPLES.length === 7 && S.ALL.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.ALL.map(a => a.id)).size === 10);
+    t.check("NO CLUTTER (the owner, 2026-12-08): three apps on the phone — Pump Finder, Tickets & Points, Notes — with a place to spare on a Kumquat 7; the other seven are examples, not on the phone", S.STARTER.map(a => a.id).join() === "k.gas,k.record,k.notes" && S.STARTER.length < D.SLOTS[1] && S.EXAMPLES.length === 7 && S.ALL.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.ALL.map(a => a.id)).size === 10);
     const usesAll = new Set(); for (const a of S.ALL) for (const u of L.compile(a.src, sdk).uses) usesAll.add(u);
-    t.check("what an app asks to see is worked out from its text (Cheapest Gas: the map; Notes: nothing)", L.compile(S.ALL.find(a => a.id === "k.gas").src, sdk).perms.join() === "map" && L.compile(S.ALL.find(a => a.id === "k.notes").src, sdk).perms.length === 0);
+    t.check("what an app asks to see is worked out from its text (Pump Finder: the map; Notes: nothing)", L.compile(S.ALL.find(a => a.id === "k.gas").src, sdk).perms.join() === "map" && L.compile(S.ALL.find(a => a.id === "k.notes").src, sdk).perms.length === 0);
     // every starter, mashed, with everything allowed and with everything refused
     let mash = 0, mashErr = [], worst = 0;
     for (const allow of [true, false]) for (const a of S.ALL) {

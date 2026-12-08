@@ -140,7 +140,7 @@ uses, and can change her mind any time with the i button.
 | `world.time()` | { hour, minute, text, night } | The time in the game right now. | `text "It is " .. world.time().text` |
 | `world.weather()` | "clear" \| "rain" \| "fog" \| "snow" | The weather right now. | `if world.weather() == "rain" then` |
 | `world.date()` | { day, month, year, weekday, weekdayName, hebrew, shabbos, yomtov, friday, holiday } | Today on her own calendar, with the Hebrew date. | `text world.date().hebrew` |
-| `world.fuel()` | list of { place, name, kind, far, price } | Every gas station and charger she knows, with the price of a full tank for the car she's in. | `for each s in list.sort(world.fuel(), "far") do` |
+| `world.fuel()` | list of { place, name, kind ("gas" \| "charge"), far, fits, full, fill } | Every gas pump and charger she knows. fits: the car she's driving can use it. full / fill: coins for a full tank from empty / to fill it up right now (the price follows her car, not the pump). | `for each s in list.where(world.fuel(), "fits", true) do` |
 | `world.coach()` | { running, why, price, stops: list of { town, name, to, leavesIn, boarding } } | The Mazel Trails coach: is it running, the fare, and when the next one leaves each stop (seconds). | `for each s in world.coach().stops do` |
 | `world.flights([…])` | list of { no, from, to, time, gate, note } | Flights on sale from JFK ("out", the default) or home from Israel ("back"). | `for each f in world.flights("out") do` |
 | `phone.model()` | { name, tier } | Which Kumquat she is holding (tier 1 = the 7, 2 = the 7 Pro, 3 = the Ultra). | `text phone.model().name` |
@@ -241,7 +241,7 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 
 | App | What it shows off |
 |---|---|
-| **Cheapest Gas** (`k.gas`) — on the phone | a public read, `pick`, `list.sort`, the one thing an app can do on the map (`map.ping`) |
+| **Pump Finder** (`k.gas`) — on the phone | a public read, `list.sort` / `list.where`, a `toggle`, the one thing an app can do on the map (`map.ping`) |
 | **Tickets & Points** (`k.record`) — on the phone | several reads, `list.where`, `list.sum` |
 | **Notes** (`k.notes`) — on the phone | a text box, a list, a second screen, `store` |
 | **Calculator** (`k.calc`) | `columns` as a keypad, functions |
@@ -249,7 +249,7 @@ on a phone; the rest are examples (the Workshop will offer them as things to sta
 | **Stopwatch** (`k.stopwatch`) | `every`, `time.now()`, buttons that change their word |
 | **Coach Times** (`k.coach`) | a countdown that redraws every second |
 | **My Cars** (`k.cars`) | a screen that takes a thing (`-> car(c)`) |
-| **Tic-tac-toe** (`k.ttt`) | a game: a board in `columns`, a little opponent, a score in `store`, `sound.play` |
+| **Tic-tac-toe** (`k.ttt`) | a game: a board in `columns`, a little opponent, `pick` (Easy / Hard), a score in `store`, `sound.play` |
 | **Ask Bubbe** (`k.bubbe`) | `after`, `math.random`, an `icon` |
 
 ## Picture names (for `icon`)

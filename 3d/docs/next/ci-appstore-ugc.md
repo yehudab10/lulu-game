@@ -28,7 +28,7 @@ accounts (roadmap 22). It does not touch the phone store's files.
 > `3d/docs/apps-sdk.md`. Where it differs from the plan below, the code and that reference are right:
 > **THREE apps on the phone, not ten** (the owner, 2026-12-08: "idk if we need so many starter apps, prefrbly none at
 > all, but 1-3 could be ok above what the current phone has. i dont want to clutter the phone with unuseful features"):
-> Cheapest Gas, Tickets & Points, Notes; the other seven are examples that are not on the phone (the Workshop's
+> Pump Finder, Tickets & Points, Notes; the other seven are examples that are not on the phone (the Workshop's
 > starting points) ·
 > the text library is `string.*` (not `text.*`, which is a screen part) · a handler runs in one go under its
 > 20,000-step budget (about a millisecond or three; no 4 ms slicing was needed) · the tenth example is Tic-tac-toe
@@ -77,7 +77,7 @@ accounts (roadmap 22). It does not touch the phone store's files.
 
 **Stage 1 — Apps on her phone (no server, nobody else's content).** A Kumquat 7 or better shows a new **Apps** icon.
 Inside are ten small apps we wrote ourselves, in the same format players will use: Notes, Calculator, Stopwatch,
-Cheapest Gas, Ima's List Helper, Tickets & Points, Coach Times, Where I Parked, Snake, Ask Bubbe. She keeps the ones
+Pump Finder, Ima's List Helper, Tickets & Points, Coach Times, Where I Parked, Snake, Ask Bubbe. She keeps the ones
 she wants (a phone has a number of slots). They feel like part of the phone: thumb, pad and keyboard all work, upright
 and sideways.
 
@@ -194,7 +194,7 @@ computed from it, on her phone and again on the server. `by` and `id` are stampe
 3. **Pip.** The same app as text. It reads like Lua on purpose, so a Roblox scripter is at home in a minute:
 
    ```
-   app "Cheapest Gas"
+   app "Pump Finder"
 
    screen main
      title "Cheapest gas near you"
@@ -233,7 +233,7 @@ paste text in as a new draft of her own.
 
 | App | What it uses |
 |---|---|
-| Cheapest Gas — every station by price or distance; tap to ping it | `world.fuel`, `map.ping` |
+| Pump Finder — every station by price or distance; tap to ping it | `world.fuel`, `map.ping` |
 | Ima's List Helper — today's errands, the nearest shop for each, a tick as she goes | `day.errands`, `map.places`, saved data |
 | Tickets & Points — fines due, licence points, when they drop off, the way to the DMV | `record.*`, `map.ping` |
 | Coach & Flight Times — next departures with a countdown and a reminder five minutes before | `world.coach`, `world.flights`, timers, `remind` |

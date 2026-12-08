@@ -57,7 +57,7 @@ module.exports = {
     // ── the folder ──
     await step("the folder", async () => {
       t.check("the phone opens on Apps", await openFolder() && await page() === "home");
-      t.check("NO CLUTTER: a new Kumquat 7 has THREE apps (Cheapest Gas, Tickets & Points, Notes) and a place to spare", await count("#lpApp .pa-app") === 3 && (await g(`${A}.kept()`)).join() === "k.gas,k.record,k.notes" && /3 of 4/.test(await q("#lpApp .pa-sec") || ""), (await g(`${A}.kept()`)).join());
+      t.check("NO CLUTTER: a new Kumquat 7 has THREE apps (Pump Finder, Tickets & Points, Notes) and a place to spare", await count("#lpApp .pa-app") === 3 && (await g(`${A}.kept()`)).join() === "k.gas,k.record,k.notes" && /3 of 4/.test(await q("#lpApp .pa-sec") || ""), (await g(`${A}.kept()`)).join());
       t.check("…and nothing else: no list of more apps, no note, no empty shelf", await count("#lpApp [data-info]") === 0 && await count("#lpApp .lp-note") === 0 && await count("#lpApp .pa-sec") === 1 && (await g(`${A}.list().length`)) === 3);
       await t.shot("folder");
       t.check("(the test puts the seven examples on this phone's list, to use every screen part)", await g(`${D}.examples()`) === 10 && await openFolder() && await count("#lpApp [data-info]") === 7);
@@ -108,14 +108,14 @@ module.exports = {
     // ── an app that wants to see something of hers ──
     await step("the question", async () => {
       await clickSel(`#lpApp [data-open="k.gas"]`);
-      t.check("Cheapest Gas asks BEFORE it opens, inside the phone (no pop-up): what it wants to see, in plain words", await page() === "info" && await g(`${D}.NAV.ask`) && /Your map/.test(await q("#lpApp .pa-rowd") || "") && await g(`${D}.RUN.rt`) === null && !(await g(`ctx.dialogOpen`)));
+      t.check("Pump Finder asks BEFORE it opens, inside the phone (no pop-up): what it wants to see, in plain words", await page() === "info" && await g(`${D}.NAV.ask`) && /Your map/.test(await q("#lpApp .pa-rowd") || "") && await g(`${D}.RUN.rt`) === null && !(await g(`ctx.dialogOpen`)));
       await t.shot("ask");
       await clickText(/^Open without$/);
       t.check("'Open without' opens it anyway", await page() === "app" && await g(`${D}.RUN.app.id`) === "k.gas");
-      const pumps = await count("#paItems .pa-row");
+      const pumps = await count("#paItems .pa-row[data-f]");
       t.check("the pumps are public (every app may read the world): they list without her map", pumps > 0, String(pumps));
       const ping0 = await g(`ctx.pins.current`);
-      await clickSel("#paItems .pa-row");
+      await clickSel("#paItems .pa-row[data-f]");
       t.check("…but a 'no' is a NO: tapping a pump does not move her ping, and the app says why", await g(`ctx.pins.current`) === ping0 && /let this app see your map/.test((await texts()).join("|")) && /can't see your map/.test(await q("#paDeny") || ""));
       await clickSel("#paMore");
       t.check("the i button shows what it can see, as a switch", await page() === "info" && await count(`#lpApp [data-perm="map"]`) === 1 && await t.L(`document.querySelector('#lpApp [data-perm="map"]').getAttribute("aria-checked")`) === "false");
@@ -123,11 +123,14 @@ module.exports = {
       t.check("she flips it on", await g(`${D}.granted("k.gas", "map")`));
       await clickSel("#lpBackBtn");
       t.check("back in the app (still open)", await page() === "app" && await g(`${D}.RUN.app.id`) === "k.gas");
-      await clickSel("#paItems .pa-row");
+      await clickSel("#paItems .pa-row[data-f]");
       const pinged = await g(`ctx.pins.current`);
       t.check("now a tap puts her ping on that pump — the same ping as her Map's", !!pinged && /fuel|charg/i.test(pinged) && /Pinged/.test((await texts()).join("|")), String(pinged));
-      await clickText(/^Nearest$/, "#paItems");
-      t.check("the Cheapest / Nearest chips switch (and stay the same buttons)", await t.L(`document.querySelector("#paItems .pa-chip.on").textContent`) === "Nearest");
+      const fuel = await g(`${D}.SDK.get("world.fuel").fn({})`), key = await g(`ctx.fuel.key()`), want = await g(`(() => { const k = ctx.fuel.key(); return k ? Math.ceil((1 - ctx.fuel.level(k)) * ctx.fuel.debug.price(k)) : null; })()`);
+      const fit = fuel.filter(p => p.fits);
+      t.check("IT TELLS THE TRUTH: the pumps listed are the ones the car she's driving can use, and the fill-up is the game's own price (her car's, pro rata)", !!key && fit.length > 0 && fit.every(p => p.kind === fit[0].kind && p.full === fit[0].full) && Math.abs(fit[0].fill - want) <= 1 && await count("#paItems .pa-row[data-f]") === fit.length && new RegExp(fit[0].fill === 0 ? "tank is full" : "fill-up now: " + fit[0].fill + " coins").test((await texts()).join("|")), JSON.stringify({ key, want, fit: fit[0], rows: await count("#paItems .pa-row[data-f]"), texts: (await texts()).slice(0, 2) }));
+      await clickSel(`#paItems [data-g]`);
+      t.check("a switch in an app flips, and the list follows (every pump, the ones her car can't use too)", await t.L(`document.querySelector("#paItems [data-g]").getAttribute("aria-checked")`) === "true" && await count("#paItems .pa-row[data-f]") === fuel.length, `${await count("#paItems .pa-row[data-f]")} of ${fuel.length}`);
       await t.shot("gas");
       await g(`(ctx.pins.clear("clear"), true)`);
       await home();
@@ -167,6 +170,18 @@ module.exports = {
       await g(`(ctx.phone._dbg.openApp("messages") || ctx.phone._dbg.openApp(ctx.phone.apps().find(a => a !== "apps")), true)`); await t.frames(2);
       t.check("opening another app on the phone really closes it", await g(`${D}.RUN.rt`) === null);
       await openFolder();
+    });
+
+    // ── chips ──
+    await step("chips", async () => {
+      await g(`(${D}.tier_(3), ctx.apps.keep("k.ttt"), true)`); await openFolder(); await home();
+      await clickSel(`#lpApp [data-open="k.ttt"]`);
+      await t.L(`(window.__paChip = document.querySelector("#paItems .pa-chip"), true)`);
+      await clickText(/^Easy$/, "#paItems");
+      t.check("a row of chips picks one (and stays the same buttons)", await t.L(`document.querySelector("#paItems .pa-chip.on").textContent`) === "Easy" && await t.L(`window.__paChip === document.querySelector("#paItems .pa-chip")`) && await g(`${D}.RUN.rt.g.v.level`) === "Easy");
+      await clickSel("#paItems .pa-cols .pa-btn");
+      t.check("a tap on the board plays X and the phone answers O", (await t.L(`[...document.querySelectorAll("#paItems .pa-cols .pa-btn")].map(b => b.textContent.trim()).join("")`)).split("").sort().join("") === "OX");
+      await home(); await g(`(ctx.apps.drop("k.ttt"), ${D}.tier_(1), true)`); await openFolder();
     });
 
     // ── a controller ──

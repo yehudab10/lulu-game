@@ -46,10 +46,14 @@ const farOf = id => safe(() => { const t = ctx.pins.target(id); return t && type
 const pinRow = p => ({ id: String(p.id), name: clean(p.name), kind: clean(p.cat), about: clean(p.sub), area: clean(p.group || p.town), far: farOf(p.id) });
 const pinsShown = () => safe(() => ctx.pins.list().filter(p => p && p.id && (!ctx.pins.shown || ctx.pins.shown(p))), []);
 function fuelStations() {
-    const key = safe(() => ctx.fuel.key(), ""), kind = /lux/.test(key) ? "lux" : /machatunim/.test(key) ? "machatunim" : "gas";
+    // (the game's rule, fuel/index.js › price: a fill-up's price depends on HER CAR, not on the pump — every gas pump
+    //  costs the same; an electric car uses chargers, the others gas pumps)
+    const key = safe(() => ctx.fuel.key(), ""), full = key ? num(safe(() => ctx.fuel.debug.price(key), null)) : null;
+    const ev = full === FUEL_PRICE.charge, lvl = key ? safe(() => ctx.fuel.level(key), null) : null;
+    const fill = full != null && typeof lvl === "number" ? (1 - lvl < 0.01 ? 0 : Math.max(1, Math.ceil((1 - lvl) * full))) : null;
     return pinsShown().filter(p => /fuel|charge/.test(p.id)).map(p => {
-        const charge = /charg/i.test(p.id) && !/fuel/.test(p.id);
-        return { place: String(p.id), name: clean(p.name), kind: charge ? "charge" : "gas", far: farOf(p.id), price: charge ? FUEL_PRICE.charge : FUEL_PRICE[kind] || FUEL_PRICE.gas };
+        const charge = /charg/i.test(p.id) && !/fuel/.test(p.id), fits = full != null && charge === ev;
+        return { place: String(p.id), name: clean(p.name), kind: charge ? "charge" : "gas", far: farOf(p.id), fits, full: fits ? full : null, fill: fits ? fill : null };
     });
 }
 function coach() {
