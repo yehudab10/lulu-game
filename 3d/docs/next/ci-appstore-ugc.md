@@ -44,6 +44,10 @@ accounts (roadmap 22). It does not touch the phone store's files.
 > browser's storage beside the save (3 / 6 / 12 by phone) · **NOT built yet: the drawing canvas for games, and the
 > pretend-data switch** (both can land later without changing an existing app).
 >
+> **SWITCHED ON 2026-12-08** (stages 1 + 2): they landed off, the full suite ran on the branch, the phone store had gone
+> live the day before (the condition: an Apps icon is for a Kumquat 7 and up), then `SWITCH.on = true` + ONE What's New
+> note. The website and the iPhone app (over the air; `SWITCH.native` is its brake). Every later stage lands OFF first.
+>
 > **THE BOX WAS REVIEWED FROM OUTSIDE (2026-12-07)** by a second agent told to break it: no way out of the box, no way
 > to put anything into the page, no way to reach a coin; FOUR ways to freeze the phone (work the step budget never
 > saw: an empty counting loop, writing out a small value that stands for a huge one, the copy of what an app hands the

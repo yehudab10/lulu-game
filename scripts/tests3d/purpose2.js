@@ -116,8 +116,9 @@ module.exports = {
       const row = await notes();
       t.check(`…and the Map's row says it: "${(row.match(/Ima's list[^<]*/) || [""])[0]}"`, /Ima's list · 1 to go/.test(row));
       // the Max's radar
-      const glow = await g(`(() => { const f = window.__glow; if (typeof f !== "function") return "no hook"; const s = ctx.town.spot("market"); return { near: f(s.x + 10, s.z), far: f(s.x + 400, s.z) }; })()`);
-      t.check(`📡 the radar glows by Glatt Mahal, not far away (${JSON.stringify(glow)})`, glow === "no hook" ? !!(await g(`ctx.phonestore.glowNear && !window.__glow`)) : glow.near === true && glow.far === false);
+      // (the real hook: the phone store's GLOW list — purpose's callback is one of them; the stand-in only before it landed)
+      const glow = await g(`(() => { const G = ctx.phonestore.debug && ctx.phonestore.debug.GLOW; const s0 = ctx.town.spot("market"); const f = G && G.length ? ((x, z) => G.some(fn => { try { return fn(x, z); } catch (e) { return false; } })) : window.__glow; if (typeof f !== "function") return "no hook"; const s = ctx.town.spot("market"); return { near: f(s.x + 10, s.z), far: f(s.x + 400, s.z) }; })()`);
+      t.check(`📡 the radar glows by Glatt Mahal, not far away (${JSON.stringify(glow)})`, glow !== "no hook" && glow.near === true && glow.far === false);
       // the picture: the 📱 Map with the pin
       await g(`(ctx.phone.openPhone("lapmap"), true)`);
       await t.frames(15);
