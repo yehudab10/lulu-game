@@ -592,7 +592,7 @@ export class Runtime {
         this.g = new Scope(null); this.fns = new Map(); this.screens = new Map(); this.every = [];
         for (const d of ast.decls) { if (d.t === "fn") this.fns.set(d.name, d); if (d.t === "screen") this.screens.set(d.name, d); if (d.t === "every") this.every.push(d); }
         this.nav = []; this.timers = []; this.handlers = []; this.out = null; this.boxes = null;
-        this.err = null; this.dead = null; this.denied = new Set(); this.acted = [];
+        this.err = null; this.herr = null; this.dead = null; this.denied = new Set(); this.acted = [];
         this.steps = 0; this.cap = 0; this.calls = 0; this.ln = 0; this.mode = "idle"; this.press = null; this.pend = null;
         this.win = { t: 0, n: 0 }; this.over = []; this.acc = new Map(); this.dirty = true; this.opened = false;
     }
@@ -615,6 +615,7 @@ export class Runtime {
             ok = false;
             this.err = e instanceof PipError ? e : new PipError(e instanceof RangeError ? "limit" : "internal", e instanceof RangeError ? "This app went too deep and was cut off." : "Pip tripped (" + (e && e.message) + ").", this.ln);
             if (!this.err.ln) this.err.ln = this.ln;
+            if (mode !== "render") this.herr = this.err;          // (what a press / a timer tripped over stays on screen until her next press)
             if (this.err.kind === "limit") { this.over = this.over.filter(x => t - x < 60000); this.over.push(t); if (this.over.length >= this.L.overruns) this.dead = "This app stopped responding."; }
         }
         this.win.n += this.steps; this.mode = "idle"; this.press = null;
@@ -646,17 +647,18 @@ export class Runtime {
             case "id": { const h = this.look(s, e.name); if (!h) bad("runtime", "Pip doesn't know `" + e.name + "` here.", e.ln); return h.v[e.name]; }
             case "list": { const a = []; for (const x of e.items) a.push(this.ev(x, s)); return this.list(a); }
             case "rec": { if (e.keys.length > this.L.keys) bad("limit", "A record has " + this.L.keys + " parts at most.", e.ln); const o = Object.create(null); for (let i = 0; i < e.keys.length; i++) { const v = this.ev(e.vals[i], s); if (v !== null) o[e.keys[i]] = v; } return o; }
-            case "dot": { const o = this.ev(e.obj, s); if (isRec(o)) return field(o, e.key); return bad("runtime", (o === null ? "There is nothing here, so it has no ." + e.key : "Only a record has parts like ." + e.key + " — this is " + aType(o)) + ".", e.ln); }
+            case "dot": { const o = this.ev(e.obj, s); if (isRec(o)) return field(o, e.key); if (o === null) return null; return bad("runtime", "Only a record has parts like ." + e.key + " — this is " + aType(o) + ".", e.ln); }          // (nothing.part is nothing: a read she said no to shows blanks, it doesn't trip the app)
             case "idx": {
                 const o = this.ev(e.obj, s), i = this.ev(e.i, s);
                 if (isList(o)) { if (typeof i !== "number") bad("runtime", "A place in a list is a number, not " + aType(i) + ".", e.ln); const v = o[Math.floor(i) - 1]; return v === undefined ? null : v; }
                 if (isRec(o)) { if (typeof i !== "string") bad("runtime", "A part of a record is named with text, not " + aType(i) + ".", e.ln); return field(o, i); }
-                return bad("runtime", (o === null ? "There is nothing here to look inside" : "Only a list or a record can be looked inside with [ ] — this is " + aType(o)) + ".", e.ln);
+                if (o === null) return null;
+                return bad("runtime", "Only a list or a record can be looked inside with [ ] — this is " + aType(o) + ".", e.ln);
             }
             case "un": {
                 const a = this.ev(e.a, s);
                 if (e.op === "not") return a === false || a === null;
-                if (e.op === "#") return typeof a === "string" ? a.length : isList(a) ? a.length : isRec(a) ? Object.keys(a).length : bad("runtime", "# counts a list or text, not " + aType(a) + ".", e.ln);
+                if (e.op === "#") return a === null ? 0 : typeof a === "string" ? a.length : isList(a) ? a.length : isRec(a) ? Object.keys(a).length : bad("runtime", "# counts a list or text, not " + aType(a) + ".", e.ln);
                 return typeof a === "number" ? -a : bad("runtime", "Only a number can have a minus in front, not " + aType(a) + ".", e.ln);
             }
             case "bin": return this.bin(e, s);
@@ -851,18 +853,20 @@ export class Runtime {
         const top = this.nav[this.nav.length - 1], sc = top && this.screens.get(top.name);
         this.handlers = []; this.title = this.ast.name; this.count = 0; const items = []; this.boxes = [items];
         if (sc) this.run(() => { this.exec(sc.body, top.scope); }, "render");
-        const error = this.err; this.boxes = null;
+        const error = this.err || this.herr || null; this.boxes = null;
         return { title: this.title, items, error, dead: this.dead, screen: top ? top.name : "", depth: this.nav.length };
     }
     /** She pressed thing `id` (a button, a row). */
     fire(id) {
         const h = this.handlers[id]; if (!h || this.dead) return false;
+        this.herr = null;
         const ok = this.run(() => { this.press = { acts: 0 }; if (h.go) this.goTo(h.go, h.scope); else if (h.body) this.exec(h.body, h.scope); }, "handler");
         this.navApply(); this.dirty = true; return ok;
     }
     /** She changed the value of thing `id` (a text box, a switch, a slider…). */
     setBind(id, value) {
         const h = this.handlers[id]; if (!h || !h.bind || this.dead) return false;
+        this.herr = null;
         const ok = this.run(() => { this.press = { acts: 0 }; this.assign(h.bind, h.scope, toPip(value, this.L)); if (h.body) this.exec(h.body, h.scope); }, "handler");
         this.navApply(); this.dirty = true; return ok;
     }

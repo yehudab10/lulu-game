@@ -14,16 +14,16 @@
 // model it needs: 1 = 7, 2 = 7 Pro, 3 = Ultra) · act · since (SDK version) · gives (the shape) · doc (one line) · eg.
 export const SDK_VERSION = 1;
 
-/** The groups she is asked about when she adds an app ("what it can see"). */
+/** The groups she is asked about when she adds an app ("what it can see"). name / line are shown to the PLAYER ("you"). */
 export const PERMS = {
-    place: { name: "Where she is", icon: "pin", line: "The town she's in and whether she's driving or on foot." },
-    map: { name: "Her map", icon: "map", line: "The places on her Map and how far they are. It can set her ping when she taps." },
-    cars: { name: "Her cars", icon: "car", line: "Her cars, where each one is and how much fuel it has." },
-    wallet: { name: "Her wallet, to look", icon: "coin", line: "How many coins she has. It can never spend, move or add any." },
-    day: { name: "Her errands and jobs", icon: "list", line: "Ima's list for today and the side jobs on offer." },
-    record: { name: "Her record", icon: "badge", line: "Stars, licence points, tickets and what she owes City Hall." },
-    property: { name: "Her property", icon: "home", line: "The homes and shops she owns." },
-    progress: { name: "Her progress", icon: "trophy", line: "Badges and her standing in town." },
+    place: { name: "Where you are", icon: "pin", line: "The town you're in and whether you're driving or on foot." },
+    map: { name: "Your map", icon: "map", line: "The places on your Map and how far they are. It can set your ping when you tap." },
+    cars: { name: "Your cars", icon: "car", line: "Your cars, where each one is and how much fuel it has." },
+    wallet: { name: "Your wallet (looking only)", icon: "coin", line: "How many coins you have. It can never spend, move or add any." },
+    day: { name: "Your errands and jobs", icon: "list", line: "Ima's list for today and the side jobs on offer." },
+    record: { name: "Your record", icon: "badge", line: "Stars, licence points, tickets and what you owe City Hall." },
+    property: { name: "Your property", icon: "home", line: "The homes and shops you own." },
+    progress: { name: "Your progress", icon: "trophy", line: "Badges and your standing in town." },
 };
 
 export const SDK_ROWS = [

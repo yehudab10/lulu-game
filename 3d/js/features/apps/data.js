@@ -21,7 +21,7 @@ export const TUNE = {
 };
 
 /** The words a `text` / `button` may be styled with (anything else is ignored). */
-export const TEXT_STYLES = ["dim", "big", "huge", "good", "bad", "warn", "center", "bold"];
+export const TEXT_STYLES = ["dim", "big", "huge", "good", "bad", "warn", "center", "right", "bold"];
 export const BUTTON_STYLES = ["primary", "danger", "quiet", "small"];
 /** The colours an app's icon tile may have when it gives none (by the app id, so it never changes). */
 export const TILE_COLOURS = ["#F26B5B", "#F2994A", "#E8B93C", "#58B368", "#2FA6A0", "#4A90D9", "#7A6FD6", "#C264B8", "#8D6E63", "#5C6B7A"];

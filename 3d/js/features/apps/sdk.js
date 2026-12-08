@@ -142,7 +142,7 @@ const FN = {
     "map.ping": (rt, id) => { if (typeof id !== "string" || !ctx.pins || !safe(() => ctx.pins.get(id), null)) return false; const ok = !!safe(() => ctx.pins.ping(id, { from: "apps" }), false); if (ok) rt.acted.push("map.ping " + id); return ok; },
     "map.clear": rt => { safe(() => ctx.pins.clear("clear")); rt.acted.push("map.clear"); return null; },
     "radio.play": (rt, id) => { const r = ctx.hustle && ctx.hustle.radio; if (!r || typeof id !== "string" || !(r.stations || STATIONS.map(s => s.id)).includes(id)) return false; safe(() => r.tune(id)); rt.acted.push("radio.play " + id); return true; },
-    "sound.play": (rt, name) => { if (typeof name !== "string" || !SOUNDS.has(name)) return null; rt.sounds = (rt.sounds || 0) + 1; if (rt.sounds <= 60) safe(() => uiSound(name)); return null; },
+    "sound.play": (rt, name) => { if (typeof name !== "string" || !SOUNDS.has(name)) return null; const t = Date.now(); if (t - (rt.soundT || 0) > 1000) { rt.soundT = t; rt.soundN = 0; } if (++rt.soundN <= 4) safe(() => uiSound(name)); return null; },
 };
 
 /** THE TABLE the Runtime is given: name → row (the table's facts + fn). */

@@ -26,7 +26,8 @@ const pctOf = it => (it.max > it.min ? Math.round(((it.value - it.min) / (it.max
 css("apps", `
 .pa { display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
 .pa-items { min-height: 0; flex: none; }
-.pa-top { display: flex; align-items: center; gap: 10px; flex: none; padding: 0 2px; }
+.pa-top { display: flex; align-items: center; gap: 10px; flex: none; padding: 0 2px; order: -2; }
+.pa-msg { order: -1; flex: none; } .pa-msg:empty { display: none; }
 .pa-top b { flex: 1; min-width: 0; font-size: 18px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pa-top small { display: block; font-size: 11.5px; font-weight: 600; opacity: .6; }
 .pa-tile { flex: none; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
@@ -38,21 +39,22 @@ css("apps", `
 .lphone .btn.pa-more .ic { width: 22px; height: 22px; }
 .pa-t { margin: 0 4px; font-size: 14.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-wrap; flex: none; }
 .pa-t.s-dim { opacity: .62; font-size: 13px; } .pa-t.s-big { font-size: 22px; font-weight: 800; } .pa-t.s-huge { font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.pa-t.s-good { color: #1E8E4E; } .pa-t.s-bad { color: #C62828; } .pa-t.s-warn { color: #B26A00; } .pa-t.s-center { text-align: center; } .pa-t.s-bold { font-weight: 800; }
-.lphone .btn.pa-btn { width: 100%; min-height: 48px; flex: none; border-radius: 15px; font-size: 15.5px; padding: 6px 12px; background: #fff; color: var(--ink); overflow-wrap: anywhere; }
-.lphone .btn.pa-btn.b-primary { background: var(--pc, #2FA6A0); color: #fff; }
-.lphone .btn.pa-btn.b-danger { background: #E5484D; color: #fff; }
+.pa-t.s-good { color: #1E8E4E; } .pa-t.s-bad { color: #C62828; } .pa-t.s-warn { color: #B26A00; } .pa-t.s-center { text-align: center; } .pa-t.s-right { text-align: right; } .pa-t.s-bold { font-weight: 800; }
+.lphone .btn.pa-btn { width: 100%; min-height: 48px; flex: none; border-radius: 15px; font-size: 15.5px; padding: 6px 12px; background: #fff; color: var(--ink); overflow-wrap: anywhere; box-shadow: 0 3px 0 rgba(43, 27, 46, .14); }
+.lphone .btn.pa-btn.b-primary { background: var(--pc, #2FA6A0); color: #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--pc, #2FA6A0) 62%, #000); }
+.lphone .btn.pa-btn.b-danger { background: #E5484D; color: #fff; box-shadow: 0 3px 0 #A52A2E; }
 .lphone .btn.pa-btn.b-quiet { background: rgba(43, 27, 46, .07); box-shadow: none; }
 .lphone .btn.pa-btn.b-small { min-height: 38px; font-size: 13.5px; }
 .lphone .btn.pa-btn.focus, .lphone .btn.pa-chip.focus, .lphone .btn.pa-sb.focus, .lphone .btn.pa-more.focus { transform: none; box-shadow: 0 0 0 3px var(--pc, #2FA6A0), 0 2px 8px rgba(0, 0, 0, .12); }
 .lphone .btn.lp-row.pa-row { --a: var(--pc, #2FA6A0); }
+.pa-rowd small, .pa .btn.lp-row[data-perm] small { -webkit-line-clamp: 4; }
 .pa-rowd { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: 15px; background: rgba(255, 255, 255, .7); flex: none; }
 .pa-in { width: 100%; min-height: 46px; box-sizing: border-box; flex: none; border: 2px solid rgba(43, 27, 46, .16); border-radius: 14px; padding: 8px 12px; font: inherit; font-size: 16px; font-weight: 600;
   background: #fff; color: var(--ink); outline: none; text-transform: none; letter-spacing: 0; }
 .pa-in:focus, .pa-in.focus { border-color: var(--pc, #2FA6A0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc, #2FA6A0) 30%, transparent); }
 .pa-step { display: flex; align-items: center; gap: 8px; flex: none; }
 .pa-step > b { flex: 1; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
-.lphone .btn.pa-sb { flex: none; width: 48px; min-width: 48px; min-height: 44px; padding: 0; border-radius: 14px; font-size: 24px; line-height: 1; background: #fff; color: var(--ink); }
+.lphone .btn.pa-sb { flex: none; width: 48px; min-width: 48px; min-height: 44px; padding: 0; border-radius: 14px; font-size: 24px; line-height: 1; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(43, 27, 46, .14); }
 .pa-bar { flex: 1; height: 14px; border-radius: 8px; background: rgba(43, 27, 46, .12); overflow: hidden; cursor: pointer; }
 .pa-bar > i, .pa-prog > i { display: block; height: 100%; border-radius: 8px; background: var(--pc, #2FA6A0); }
 .pa-prog { height: 12px; border-radius: 8px; background: rgba(43, 27, 46, .12); overflow: hidden; flex: none; margin: 0 4px; }
@@ -60,8 +62,8 @@ css("apps", `
 .pa-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: left .12s; }
 .pa-sw.on { background: var(--pc, #2FA6A0); } .pa-sw.on::after { left: 23px; }
 .pa-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
-.lphone .btn.pa-chip { min-height: 40px; padding: 4px 13px; border-radius: 20px; font-size: 14px; background: #fff; color: var(--ink); width: auto; flex: none; }
-.lphone .btn.pa-chip.on { background: var(--pc, #2FA6A0); color: #fff; }
+.lphone .btn.pa-chip { min-height: 40px; padding: 4px 13px; border-radius: 20px; font-size: 14px; background: #fff; color: var(--ink); width: auto; flex: none; box-shadow: 0 3px 0 rgba(43, 27, 46, .14); }
+.lphone .btn.pa-chip.on { background: var(--pc, #2FA6A0); color: #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--pc, #2FA6A0) 62%, #000); }
 .pa-icon { align-self: center; flex: none; }
 .pa-space { height: 8px; flex: none; } .pa-line { height: 2px; border-radius: 1px; background: rgba(43, 27, 46, .12); margin: 2px 6px; flex: none; }
 .pa-cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 6px; flex: none; align-items: stretch; }
@@ -78,7 +80,8 @@ css("apps", `
 .pa-hero { display: flex; align-items: center; gap: 12px; flex: none; padding: 4px 2px; }
 .pa-hero b { display: block; font-size: 19px; line-height: 1.15; } .pa-hero small { font-size: 12.5px; font-weight: 600; opacity: .65; }
 @media (max-height: 520px) {
-  .pa { gap: 6px; } .lphone .btn.pa-btn { min-height: 42px; } .pa-t.s-huge { font-size: 32px; } .pa-app .pa-tile { width: 44px; height: 44px; }
+  .pa { gap: 6px; } .lphone .btn.pa-btn { min-height: 40px; } .pa-top small { display: none; } .pa-top .pa-tile { width: 30px; height: 30px; border-radius: 9px; } .pa-top .pa-tile .ic { width: 20px; height: 20px; }
+  .lphone .btn.pa-more { width: 34px; min-width: 34px; height: 34px; min-height: 34px; } .pa-t.s-huge { font-size: 32px; } .pa-app .pa-tile { width: 44px; height: 44px; }
   .pa-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 body.tv .pa-t { font-size: 20px; } body.tv .pa-t.s-dim { font-size: 17px; } body.tv .pa-t.s-big { font-size: 30px; } body.tv .pa-t.s-huge { font-size: 56px; }
@@ -164,10 +167,12 @@ function stepOf(root, dir) {
 export function draw(el, view, h, head) {
     const box = document.createElement("div");
     box.className = "pa"; box.style.setProperty("--pc", colourOf(head.colour, head.id));
-    box.innerHTML = `<div class="pa-top">${tile(head.glyph, head.colour, head.id)}<b>${esc(view.title || head.name)}<small>${esc(head.by ? "by " + head.by : "")}</small></b>` +
+    // (the bar is LAST in the page and first on screen: a controller's ring starts on the app's own first button, not on i)
+    box.innerHTML = `<div class="pa pa-items" id="paItems">${view.items.map(one).join("")}</div>` +
+        (view.dead ? `<button class="btn pa-btn b-primary" id="paClose">Close</button>` : "") +
+        `<div class="pa-top">${tile(head.glyph, head.colour, head.id)}<b>${esc(view.title || head.name)}<small>${esc(head.by ? "by " + head.by : "")}</small></b>` +
         `<button class="btn pa-more" id="paMore" aria-label="About this app">${icon("info")}</button></div>` +
-        `<div class="pa-msg">${errCard(view)}</div><div class="pa pa-items" id="paItems">${view.items.map(one).join("")}</div>` +
-        (view.dead ? `<button class="btn pa-btn b-primary" id="paClose">Close</button>` : "");
+        `<div class="pa-msg">${errCard(view)}</div>`;
     box._sig = sig(view.items); box._screen = view.screen + "/" + view.depth;
     box.addEventListener("click", e => {
         const t = e.target.closest ? e.target : e.target.parentNode; if (!t || !t.closest) return;

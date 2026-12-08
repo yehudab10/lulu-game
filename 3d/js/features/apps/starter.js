@@ -159,8 +159,8 @@ function tap(k)
 end
 
 screen main
-  text op == "" and " " or (acc .. " " .. op), "dim"
-  text shown, "huge"
+  text op == "" and " " or (acc .. " " .. op), "dim right"
+  text shown, "huge right"
   columns 4 do
     for each k in keys do
       button k do
