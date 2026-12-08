@@ -1,6 +1,7 @@
 # ci/careers — roadmap 64: 💼 become anyone (careers and roles, GTA-level freedom)
 
-**Status (2026-12-07): A PLAN ONLY, waiting for the owner's go.** No game code until the owner approves. Every number
+**Status: APPROVED 2026-12-07** — the owner: "Yes approve all 19" (every decision in §17 as recommended, the server
+work of stages 4–5 and decision 19 included). Building stage 1 → 6, each behind its own switch, OFF until green and looked at. Every number
 below is a first number for `features/careers/data.js`; the builder may tune them inside the caps, never past them.
 
 > The owner, 2026-12-07: "It's in regards to the status a person brings tho I do believe that we have an agent already
