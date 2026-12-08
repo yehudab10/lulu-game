@@ -225,7 +225,7 @@ module.exports = {
       // every tile's picture sits above its name, inside the tile, and the card stays on screen
       const cardFit = `(() => { const c = document.querySelector(".shops-card"); if (!c || c.offsetParent === null) return { open: false }; const bad = [];
         for (const o of c.querySelectorAll(".dp-opt")) { const r = o.getBoundingClientRect(), i = o.querySelector("i"), b = o.querySelector("b"); if (!i || !b) continue;
-          const ir = i.getBoundingClientRect(), br = b.getBoundingClientRect();
+          const ir = (i.querySelector("svg") || i).getBoundingClientRect(), br = b.getBoundingClientRect();   // (the drawn phone itself: it can spill out of its <i>)
           if (ir.bottom > br.top + 1 || ir.top < r.top - 1 || br.bottom > r.bottom + 1 || ir.left < r.left - 1 || ir.right > r.right + 1) bad.push(o.dataset.opt); }
         const cr = c.getBoundingClientRect(); return { open: true, bad, n: c.querySelectorAll(".dp-opt").length, onScreen: cr.top >= -1 && cr.bottom <= innerHeight + 1 }; })()`;
       const closeIt = () => t.L(`import("./js/features/shops/card.js").then(m => (m.closeCard(), true))`);
