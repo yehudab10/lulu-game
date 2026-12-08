@@ -75,7 +75,7 @@ module.exports = {
     t.check(`🛒 shoppers walk the aisles (${moved} of ${p0.length} moved in 2 s)`, moved >= 2);
     t.check("👋 the room greets her (the bell + the store's line)", await ev(/market:enter/) === 1);
     await t.shot("inside");
-    const ch = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, treats: rt.cols.some(c => c.id === "seasonTreats"), pallets: rt.cols.some(c => /^pallet-d/.test(c.id)) }; })()`);
+    const ch = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, treats: rt.cols.some(c => c.id === "seasonTreats"), pallets: rt.cols.some(c => /^pallet-[0-9]/.test(c.id)) }; })()`);
     t.check(`🍩 Chanukah: sufganiyot stacked by the end-cap (${JSON.stringify(ch)})`, ch.season === "chanukah" && ch.treats && !ch.pallets);
 
     // ════ 3. the cart + the joyride ════
@@ -146,7 +146,7 @@ module.exports = {
     await g(`ctx.market.enter()`);
     await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "back inside", 60000);
     await t.frames(20);
-    const pp = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, pallets: rt.cols.filter(c => /^pallet-d/.test(c.id)).length, treats: rt.cols.some(c => c.id === "seasonTreats") }; })()`);
+    const pp = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, pallets: rt.cols.filter(c => /^pallet-[0-9]/.test(c.id)).length, treats: rt.cols.some(c => c.id === "seasonTreats") }; })()`);
     t.check(`📦 before Pesach: the Pesach aisle spills over — two pallets in aisle 4 (${JSON.stringify(pp)})`, pp.season === "pesachPrep" && pp.pallets === 2 && !pp.treats);
     await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.4, 0, 1.6); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(40);
     await t.shot("pesach-aisle");
