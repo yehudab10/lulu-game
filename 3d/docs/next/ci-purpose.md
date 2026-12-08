@@ -1,4 +1,7 @@
-# ci/purpose — places and things worth going for (a PLAN; no game code until the owner says yes)
+# ci/purpose — places and things worth going for
+
+**APPROVED 2026-12-07** — the owner: "Yes, all of them" (every recommendation in the decisions below, in bold). Building
+stage 1 → 2 → 3 → 4, each behind its own switch in `features/purpose/data.js`.
 
 > The owner, 2026-12-07: "add more usefulness to an in game mechanic? for example a player doesn't have much reason to say
 > go shopping at the moment or to fly to israel etc". The same complaint, 2026-12-04 (`RULES.md`): "Some places also lack
@@ -230,5 +233,5 @@ the outfit, and the cops roll past.
 - App Store plan (`ci/appstore-ugc`): stage 2's needs are data rows a player's app could read (read-only) — nothing more.
 
 ## Left
-- Waiting for the owner's decisions. The audit is from the code + the earlier rounds' notes; not re-played on a phone
+- Stage 1: building. The audit is from the code + the earlier rounds' notes; not re-played on a phone
   this round — each stage is played by hand before its switch goes on.
