@@ -1,7 +1,11 @@
 # ci/appstore-ugc — roadmap 63: 📲 apps that players make, on the Kumquat phones
 
-**Status (2026-12-07): A PLAN. Nothing is built. No game code until the owner says go.**
-The decisions the owner has to make are in §16, each with a recommendation.
+**Status (2026-12-07): APPROVED. Building stage 1.** The owner, after reading the report: "yes go ahead. try do as much as
+possible on ur own. if u must need me for anything make it as simple as possible. the only chnage is i want u to put it on
+ios by defualt as well from the start, its my approval." So: every decision in §16 as recommended, EXCEPT decision 9 —
+**the iPhone app gets it from the start, over the air, like the website** (the owner's call; §13 says what that means and
+the brake that stays). The server work of stages 3 and 4 is approved with it (golden rule 3: this row only — `server/apps.mjs`,
+the badge field on the name ticket, the GitHub log, the model call; each deploy still announced before and after).
 
 The owner's words (2026-12-07): "develop an app store for the luxury phones and then somehow develop some sort of
 operating system where players can actually develop apps for the ingame phone… its own coding language… u may not even
@@ -42,14 +46,14 @@ accounts (roadmap 22). It does not touch the phone store's files.
    slots and Pro data; the **Ultra** the most slots and "describe it".
 10. Stages: (1) Apps + ten apps of our own, no server → (2) the Workshop → (3) the Grove + Review + the GitHub log
     (server) → (4) "describe it" (server + a model) → (5) depth: in-world rewards, sprites, apps for two.
-11. The website gets each stage first. **The iPhone app gets it only in an App Store release that tells Apple about
-    it** (their rules forbid switching on a feature like this quietly over the air).
+11. The website AND the iPhone app get each stage when it is switched on (the owner's decision, 2026-12-07). Apple's
+    rules on this are in §10; the iPhone app keeps its own off switch as the brake (§13).
 12. Cost: stages 1–3 are free to run. "Describe it" costs about a third of a cent a build: roughly $1 a month at 100
     players, $11 at 1,000, $105 at 10,000, with a hard ceiling the owner sets.
 13. Biggest risks: Apple's review of user-made content, two reviewers' time, and the game changing under creators'
     apps. Each has a brake (§15).
 14. What the owner has to do himself: say yes to the server work, create one GitHub token (stage 3) and one model
-    key with a spend limit (stage 4), and submit the iPhone build when he wants it there.
+    key with a spend limit (stage 4). Nothing else.
 15. No bugs is the bar: every stage lands switched OFF, is proven by the tests in §14, is played on a phone-sized
     page and with a pad, and only then switched on.
 
@@ -451,7 +455,7 @@ their mini-apps lane (4.7). It is built to satisfy both.
 | 1.2 | a filter, a way to report with timely answers, blocking abusive users, published contact details; the owner removes what breaks the rules | the name filter on every string + human review before listing; Report on every app; "Hide this creator"; stopping a maker; the contact address on `privacy.html`; pull / remove |
 | 1.2.1 | creator content "must not change the core features and functionality" of the app | an app lives inside the in-game phone, cannot draw outside it and cannot change the game |
 | 2.5.2 | no downloading code that changes the app | apps are data read by a reader that ships with the game; the source is always viewable and editable (the educational wording Apple uses) |
-| 2.5.19 (new, Oct 2026) | no "hidden, dormant, or undocumented features" | **not switched on in the iPhone app over the air**: it arrives in a build whose review notes describe it (decision 9) |
+| 2.5.19 (new, Oct 2026) | no "hidden, dormant, or undocumented features" | the owner chose over the air from the start (§13). What lowers the risk: nothing is hidden (one visible icon, a What's New note), the next App Store submission's review notes describe it, and the iPhone app has its own off switch |
 | 3.1.1 / 4.7.1 | anything sold goes through Apple's in-app purchase | nothing is sold: no paid apps, no tips, no coins for creators |
 | 3.2.2(i) | no "interface for displaying third-party apps … similar to the App Store" | it is not called a store and does not look like one: "the Grove", inside the game's phone, no charts or price tags; one game, curated |
 | 4.7.2 | no native iPhone features exposed | the SDK has none (no haptics, camera, location, files) |
@@ -548,17 +552,26 @@ Stages 1 and 2 need **no server at all**.
 ## 13. The iPhone app and over-the-air updates
 
 - All of this is web code. No native plugin, no change to `package.json` "version" or "minNative".
-- **The website and the installed web game get each stage when it is switched on.**
-- **The iPhone app does not get it over the air.** Apple's 2.5.19 and 2.5.2 make quietly adding a system for
-  player-made content the riskiest thing in this plan. So `scripts/copy-web.js` leaves `features/apps/` out of the
-  app's bundle (the feature loads lazily; without its files it simply is not there — nothing dormant ships) until the
-  owner submits a build whose review notes describe it: the editor, the interpreter, the review queue, report / hide /
-  pull, the AI consent, and a demo account for Apple's reviewer. That submission, the "user-generated content" answers
-  in App Store Connect and the privacy label are the owner's (`store/OWNER_TODO.md` gets the list).
+- **The owner's decision (2026-12-07): the iPhone app gets every stage from the start, over the air, exactly like the
+  website** ("put it on ios by default as well from the start, its my approval"). `scripts/copy-web.js` stages
+  `features/apps/` like any other feature. A 2.1.0 app gets it at its next launch after each green landing.
+- **What that means with Apple, said once and plainly:** the guidelines read on 2026-12-07 (2.5.19, 2.5.2, 4.7, 1.2.1)
+  are written against quietly adding a system for player-made content to an app they already reviewed. Stages 1–2 carry
+  almost none of that risk (our own apps, and apps she makes for her own phone: nothing is shared). Stage 3 (other
+  players' apps) is where it is real. The plan lowers it without taking the feature away:
+  - nothing is hidden: one visible icon and a What's New note each stage;
+  - it is never called or styled as a store, nothing is sold, the source is always viewable;
+  - filter + human review before listing + report + hide a creator + pull are all there on day one of stage 3;
+  - **the iPhone app has its own off switch** (`SWITCH.native` in `features/apps/data.js`, and from stage 3 a flag in
+    the server's `/apps/config`): if Apple ever objects, Apps disappears from the iPhone app within minutes, without
+    a release, and stays on the website;
+  - `store/OWNER_TODO.md` gets ONE line when stage 3 lands: the paragraph to paste into the review notes of his next
+    App Store submission, and the two App Store Connect answers that change (user-generated content; the privacy
+    label once "Describe it" exists). That is the only thing asked of him, and only when he next submits anyway.
 - Opening a catalogue link straight into the iPhone app needs an Associated Domains entry (a native change): it rides
-  with that same build. Until then links open the website.
-- Emergency brakes that need no release: `?apps=0` for a page, the feature's own switch, `WORLD.apps` on the server,
-  one app pulled, the service-worker emergency switch that already exists.
+  with whichever build he next submits. Until then links open the website.
+- Emergency brakes that need no release: `?apps=0` for a page, the feature's own switch, the iPhone-only switch,
+  `WORLD.apps` on the server, one app pulled, the service-worker emergency switch that already exists.
 
 ---
 
@@ -573,7 +586,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | **2. The Workshop** | templates, Remix, Steps, the Pip editor, live preview, the Book, test data, the canvas for games | stage 1 | the biggest: one to two sessions |
 | **3. The Grove + Review + the log** | `server/apps.mjs`, publish, the queue, Review, keep / report / hide / pull, standing + the DEV badge, the GitHub log, the catalogue page | the owner's server yes, the log repository, one token | one to two sessions |
 | **4. Describe it** | `/apps/ai/build`, the consent screen, the reviewers' three-line read | the model key + a spend limit | one session |
-| **5. Depth** | App of the week + the wall, trophies, the sprite editor, features adding SDK rows, apps for two, Blockly on PC if wanted, the iPhone build | the owner, piece by piece | open-ended |
+| **5. Depth** | App of the week + the wall, trophies, the sprite editor, features adding SDK rows, apps for two, Blockly on PC if wanted | the owner, piece by piece | open-ended |
 
 **Tests.**
 
@@ -588,7 +601,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | `node server/test-apps.mjs` | the whole state machine; limits; the filter on every string; reserved names; roles by account id (a forged role refused); nobody approves their own; 18+ only by the admin; three reports hide; the pulled list; the outbox against a pretend GitHub (down, slow, token expired); kill switches; an old client |
 | `appsreview` (3D) | Review appears only for staff; Try lists actions instead of doing them; decisions reach the maker's Messages |
 | `appsai` (node + 3D, a pretend model) | only a valid app comes out; a description full of "ignore your instructions" changes nothing; the caps; the consent line first; a refusal and a timeout end in one plain line |
-| existing: `phoneui`, `hudfit`, `calm`, `qa26`, `accounts`, `native`, `copy-web` | nothing overflows; no new pop-up; the phone's own rules hold; the iPhone bundle does not contain `features/apps/` before the declared build |
+| existing: `phoneui`, `hudfit`, `calm`, `qa26`, `accounts`, `native`, `copy-web` | nothing overflows; no new pop-up; the phone's own rules hold; the iPhone bundle holds every file `features/apps/` needs; the iPhone-only switch hides Apps there and nowhere else |
 
 ---
 
@@ -596,7 +609,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 
 | Risk | Brake |
 |---|---|
-| **Apple rejects it, or objects after the fact** | web first; iPhone only in a declared build; not called or styled as a store; nothing sold; source viewable; a demo account + screenshots of the queue in the review notes |
+| **Apple objects** (it is in the iPhone app from the start, over the air: the owner's decision) | nothing hidden; not called or styled as a store; nothing sold; source viewable; review + report + hide + pull from the first shared app; the iPhone-only off switch (minutes, no release); the review-notes paragraph ready for his next submission |
 | **Two reviewers cannot keep up** | automatic checks reject the obvious before the queue; submission caps; the queue holds 50; the admin can pause submissions; the model's three-line read (stage 4) |
 | **Something rude gets through** | the filter on every string + a human before listing; Report on every app; three reports hide it; pull reaches every phone within the hour; the log shows who approved it |
 | **A hole in our interpreter** | no `eval`, no host objects ever handed in, null-prototype records, the fuzz + tripwire tests in the always-run group; three switches (page, feature, server) |
@@ -613,6 +626,8 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 
 ## 16. Decisions for the owner
 
+**All decided on 2026-12-07: "yes go ahead" = every recommendation below, except 9 (his own call, marked).**
+
 | # | Decision | Recommendation |
 |---|---|---|
 | 1 | **How apps run:** our own small interpreter (apps are data), or a real language engine in a sandbox | **Our own.** Smallest, exact limits, no WebAssembly, one format for every builder; a real engine can be added later without breaking apps (§3) |
@@ -623,7 +638,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | 6 | **Where the log lives:** a separate public repository `lulu-apps` (issues), or issues in the game's own | **Separate.** The tester's bug inbox stays clean and the bot's token cannot touch the game |
 | 7 | **Is a published app's source public** (in the Grove and in the log), and can anyone Remix it? | **Yes to both,** with the credit kept. It is how people learn, it is the Scratch model, and it helps with Apple |
 | 8 | **May an app SEE her coin count** (never change it) if she allows it? | **Yes.** Budget and price apps need it; nothing an app reads can leave her phone |
-| 9 | **The iPhone app:** website first, iPhone only in an App Store build that declares it — or over the air at once | **Website first.** Over the air risks the whole app for one feature (Apple 2.5.19) |
+| 9 | **The iPhone app:** website first, iPhone only in an App Store build that declares it — or over the air at once | ~~Website first~~ → **DECIDED by the owner, 2026-12-07: on the iPhone app from the start, over the air** (§13) |
 | 10 | **"Describe it":** build it as stage 4 with 5 a day a player, 500 a day in all and a $25 monthly limit — or hold it | **Build it at stage 4** with those caps; it needs the owner's model key |
 | 11 | **Rewards:** standing, the DEV badge, the window, the wall, trophies — and never coins | **As written** (§11) |
 | 12 | **Names:** Apps · the Grove · the Workshop · Steps · Pip · Review | **As written.** "Store" is avoided on purpose (Apple 3.2.2) |
