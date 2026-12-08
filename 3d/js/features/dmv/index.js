@@ -59,6 +59,7 @@ export function stopBlocked() {
     if (auto()) return "auto";
     if (ctx.state !== "playing" || (ctx.foot && ctx.foot.active)) return "notDriving";
     if (ctx.openworld && ctx.openworld.riding) return "riding";
+    if (ctx.rides && ctx.rides.siren) return "siren";         // (an ambulance / a cruiser on a call: an emergency, not her licence)
     if (!ctx.law || !ctx.law.stop || !ctx.enabled("law")) return "noLaw";
     if (inTown()) return "town";
     if (ctx.law.chasing || ctx.law.fugitive) return "chase";
@@ -78,6 +79,7 @@ hook("update", dt => {
     if (live() && LC.testBooked() && ctx.state === "playing" && !inTown() && !(ctx.foot && ctx.foot.active) && DV.marked !== LC.S.susp.road) {
         DV.marked = LC.S.susp.road;
         try { if (ctx.parking && ctx.parking.mark) ctx.parking.mark(); } catch (e) { /* no parking */ }
+        try { if (ctx.banter && ctx.banter.say && H.bubbleOk && H.bubbleOk(2.6)) ctx.banter.say(L.permit); } catch (e) { /* none */ }
     }
     const why = stopBlocked();
     if (why) { if (why !== "notDriving" && why !== "busy") DV.stopT = TUNE.stop.first; return; }
@@ -99,6 +101,8 @@ on("boot", () => { try { if (ctx.law && ctx.law.addCharge) ctx.law.addCharge(CHA
 on("parking:run", e => { if (e && e.phase === "start") DV.testRun = live() && LC.testBooked() && !shared.get().parkingUnlocked; if (e && e.phase === "end") DV.testRun = false; });
 on("parking:result", e => {
     if (!e || !e.ok || !live() || !LC.testBooked()) return;
+    // (⚡ AUTO / self-parking: the car passed, not her — the test stays booked)
+    if (e.auto) { LC.note("roadAuto", {}); try { H.toast(L.roadAuto, "pink"); } catch (err) { /* none */ } return; }
     LC.note("roadPass", { stars: e.stars });
     try { H.toast(L.roadPassed, "gold"); } catch (err) { /* none */ }
     LC.reinstate("test");

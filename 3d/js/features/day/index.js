@@ -72,7 +72,10 @@ function hash(n, k) { let h = (n * 2654435761 + k * 40503) >>> 0; h ^= h >>> 15;
 /** Errands that can't be done in the one world: Bubbe's driveway is the Story Trip's road, not on the Cruise lap
  *  (world/places.js familyStops → none), so "drop the challah at Bubbe's" never ticked off and the list never finished. */
 const OFF_MAP = new Set(["bubbe"]);
-const errands = () => ITEMS.errand.filter(x => !OFF_MAP.has(x.id));          // (live: features/shops adds errands with addItem)
+// (an added errand may say when it can't be done: `can()` → false drops it from that DAY's pool — features/market: its store
+//  is closed for Pesach. It reads the date, so friends on one date still get one list.)
+const canDo = x => { try { return !x.can || x.can() !== false; } catch (e) { return true; } };
+const errands = () => ITEMS.errand.filter(x => !OFF_MAP.has(x.id) && canDo(x));          // (live: features/shops adds errands with addItem)
 function listFor(d) {
     const E = errands();
     return [E[hash(d, 1) % E.length].id, ITEMS.job[hash(d, 2) % ITEMS.job.length].id, ITEMS.silly[hash(d, 3) % ITEMS.silly.length].id];

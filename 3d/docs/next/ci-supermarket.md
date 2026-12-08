@@ -21,6 +21,8 @@
    (3) look at the pictures, switch ON + one What's New. Test `market`.
 
 ## Left
+- 2026-12-07 round 2: friends see each other's carts, the season dressing (Chanukah / Purim / before Pesach / closed for
+  Pesach), drawn food icons. Nothing left on the list.
 - 2026-12-07: LANDED (cdf4cd85, switch off) and SWITCHED ON the same day + one What's New (`glatt-mahal`, small: the day's 3 big were taken).
 - 2026-12-07: built end to end (building in both towns, the room, deli / sushi / samples / cart + joyride / line + self-checkout,
   Ima's list, rush, stock run) in one go; test `market`. Left after the switch: friends see each other's carts (only the
