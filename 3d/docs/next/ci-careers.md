@@ -702,8 +702,9 @@ cruiser; a cop's shift is on foot at real doors (porch pirate, locked out, noise
 up the traffic stop with react's four stances + the envelope) — the cruiser, the radar hour and underworld's bust-as-SP
 hook are 1b; a nurse's shift is house calls at real doors (fainted at a vort, Bubbe's "heart", the domino, "YOU again?",
 the purple thumb) — the ER bedside, the bandage timing and the paramedic's ambulance (roadmap 54) are 1b. 💼 Your work is
-a card in 📱 › 💼 Jobs (the app already there) rather than a row in 💬 Messages (decision 16's spirit: no new icon). The
-`job.*` rows + the "Your work" group wait for the App Store's `features/apps` on main.
+a card in 📱 › 💼 Jobs (the app already there) rather than a row in 💬 Messages (decision 16's spirit: no new icon). Apps on
+the Kumquats get the "Your work" group (`work`) + four looking-only rows: `job.roles` / `job.shift` / `job.calls` /
+`job.ledger` (stage-1 shapes in `apps/sdktable.js`; careers gives the code in `careers/apps.js`; `job.cases` comes with stage 2).
 The owner said yes to these picks on 2026-12-08 ("Yes, all picks").
 
 ## 14. Where things live (for the builder)

@@ -4834,7 +4834,9 @@ back via `restoreSoon`, never mid-chase: a change then would be purpose's disgui
 = a strike 2 in every role). `desks.js`: on `interior:enter` wraps the role's desk ✋ (`h._careers`): a menu [the role's
 row · 💬 Something else (the desk's own action) · Not now]; the gates' one lines; the exam (3 rounds seeded by the day,
 `K.force.exam` for tests), `licence()` (the wait, `ctx.purpose.reference()` guarded). `work.js`: a `JOB_EXTRAS` card in
-📱 💼 Jobs. Events `careers:role` / `careers:shift` / `careers:call`. Test knobs `ctx.careers.debug.K` { clock, force:
+📱 💼 Jobs. `apps.js`: the "Your work" rows for apps (`job.roles` / `job.shift` / `job.calls` / `job.ledger`; their
+facts in `apps/sdktable.js`, the code `engine.js › app*`, added through `ctx.apps.sdk.add` on boot; empty when off).
+Events `careers:role` / `careers:shift` / `careers:call`. Test knobs `ctx.careers.debug.K` { clock, force:
 { shabbos, abroad, exam, pick, sting, conn }, quiet }. Tests `careersrules`, `careers1`.
 Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
-paramedic's ambulance calls, the bandage timing, `job.*` app rows (the App Store's `features/apps` isn't on main yet).
+paramedic's ambulance calls, the bandage timing.

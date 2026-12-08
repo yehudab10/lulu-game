@@ -22,6 +22,7 @@ import * as R from "./rules.js";
 import * as EN from "./engine.js";
 import { exam, deskDebug } from "./desks.js";
 import "./work.js";
+import "./apps.js";
 
 // ── THE SWITCHES ──
 const Q = (typeof location !== "undefined" && location.search) || "";
@@ -48,5 +49,6 @@ ctx.careers = {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
         exam, desk: deskDebug,
+        app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },
 };

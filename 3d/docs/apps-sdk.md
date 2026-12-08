@@ -203,6 +203,15 @@ uses, and can change her mind any time with the i button.
 |---|---|---|---|
 | `me.progress()` | { badges, badgesTotal, standing, rung } | Her badges and her standing in town. | `text me.progress().standing` |
 
+### "Your work" (group `work`)
+
+| Call | Gives back | What it is | Example |
+|---|---|---|---|
+| `job.roles()` | list of { role, name, rank, rankName, place, days, onShift } | The jobs she holds. rank goes 1 to 5; place is her workplace on the Map (map.ping it); days since she joined. | `for each j in job.roles() do` |
+| `job.shift()` | { role, place, calls, done, endsIn } or nothing | Her shift right now: how many calls, how many done, seconds left. Nothing when she's off. | `if job.shift() then` |
+| `job.calls()` | list of { id, kind, name, done, now, far, place } | The calls on her shift. now: the one she's on (far: metres to it). place: a Map place, or nothing for a house call. | `for each c in list.where(job.calls(), "done", false) do` |
+| `job.ledger()` | { shifts, paid, cap, capLeft } | Her shifts and job pay today, and how much more the jobs can pay today. Looking only. | `text job.ledger().capLeft .. " left today"` |
+
 ### Things an app can DO (only from the player's own press, one a press)
 
 | Call | Gives back | What it is | Example |

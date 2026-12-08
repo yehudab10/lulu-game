@@ -418,3 +418,34 @@ export function nextShift() {
 export const left = id => Math.max(0, PER_ROLE_DAY - ((ledger().by[id]) | 0));
 export const paidToday = () => ledger().coins | 0;
 export { DAY, RANKS, isCur };
+
+// ── what an app on her Kumquat may read (apps.js: the "Your work" rows). Plain copies; empty when off. Never a player. ──
+const placeId = (town, r) => (town ? `${town}:${r.home.spot}` : null);
+export function appShift() {
+    if (!live()) return null;
+    const sh = S().shift;
+    if (!sh || !ROLES[sh.role]) return null;
+    const r = ROLES[sh.role];
+    return { role: sh.role, place: placeId(sh.town || townId(), r), calls: sh.calls.length, done: sh.res.length, endsIn: Math.max(0, Math.round(sh.t)) };
+}
+export function appCalls() {
+    if (!live()) return [];
+    const sh = S().shift;
+    if (!sh || !ROLES[sh.role]) return [];
+    const r = ROLES[sh.role], t = sh.back ? null : target(), me = herPos();
+    return sh.calls.map((c, i) => {
+        const d = r.calls.find(x => x.id === c.id) || {};
+        const here = i === sh.i && !sh.back;
+        const far = here && t && me ? Math.round(Math.hypot(t.x - me.x, t.z - me.z)) : null;
+        return { id: `${sh.role}:${i + 1}`, kind: c.id, name: String(d.name || c.id), done: i < sh.res.length, now: here, far, place: null };
+    });
+}
+export function appLedger() {
+    if (!live()) return { shifts: 0, paid: 0, cap: CAREER_DAY, capLeft: CAREER_DAY };
+    const L = ledger(), paid = L.coins | 0;
+    return { shifts: L.n | 0, paid, cap: CAREER_DAY, capLeft: Math.max(0, CAREER_DAY - paid) };
+}
+export function appRoles() {
+    const s = S(), t = now();
+    return roles().map(x => ({ role: x.id, name: x.role, rank: x.rank, rankName: x.rankName, place: placeId(s.roles[x.id].town, ROLES[x.id]), days: Math.max(0, Math.floor((t - (x.since || t)) / 864e5)), onShift: x.onShift }));
+}

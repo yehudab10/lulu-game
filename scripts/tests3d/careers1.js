@@ -172,6 +172,13 @@ module.exports = {
       const tg = await g(`${D}.target()`);
       t.check(`the first call has a place at a real door (${tg && tg.label})`, !!tg && tg.x != null && !!tg.door);
       t.check("…the chip on the HUD", await t.L(`!!document.querySelector(".careers-chip")`));
+      // 📲 the "Your work" rows an app on her Kumquat may read (looking only, plain copies)
+      t.check("📲 the job.* rows are in the apps' SDK table", await g(`["job.roles", "job.shift", "job.calls", "job.ledger"].every(n => ctx.apps && ctx.apps.sdk.rows().includes(n))`));
+      const ap = await g(`(() => { const A = ${D}.app; return { roles: A.roles(), shift: A.shift(), calls: A.calls(), ledger: A.ledger() }; })()`);
+      t.check(`…job.shift(): ${JSON.stringify(ap.shift)}`, !!ap.shift && ap.shift.role === "cop" && /:precinct$/.test(ap.shift.place) && ap.shift.calls === sh.n && ap.shift.done === 0 && ap.shift.endsIn > 0);
+      t.check(`…job.calls(): one a call, the first is "now" with metres to it, no player, no house as a Map place`, ap.calls.length === sh.n && ap.calls.filter(c => c.now).length === 1 && ap.calls[0].now && typeof ap.calls[0].far === "number" && ap.calls.every(c => c.place === null && !c.done && c.name && c.kind), JSON.stringify(ap.calls).slice(0, 200));
+      t.check(`…job.roles(): ${JSON.stringify(ap.roles)}`, ap.roles.length === 1 && ap.roles[0].role === "cop" && ap.roles[0].rankName === "Probie" && ap.roles[0].onShift === true && /:precinct$/.test(ap.roles[0].place) && ap.roles[0].days >= 0);
+      t.check(`…job.ledger(): ${JSON.stringify(ap.ledger)}`, ap.ledger.cap === 500 && ap.ledger.capLeft === 500 - ap.ledger.paid);
       // a "reload": the save read again from disk → the same calls, the same door
       const before = JSON.stringify(await g(`${D}.S().shift.calls`)), door = tg && tg.door;
       await g(`(() => { const L3s = ${D}.S(); const copy = JSON.parse(JSON.stringify(L3s)); ${D}.K.S = null; ${D}.K.tgt = null; return true; })()`);
@@ -339,6 +346,8 @@ module.exports = {
       const ns = await g(`${C}.nextShift()`);
       t.check(`nextShift() for purpose's needs layer: ${JSON.stringify(ns)}`, !!ns && ns.at === "now" && ["precinct", "hospital"].includes(ns.place) && !!ns.icon);
       t.check(`office(): ${await g(`${C}.office()`)} (a rank-1 cop + nurse = 0)`, await g(`${C}.office() === 0`));
+      const off = await g(`(() => { const W = ${D}.SWITCH, was = W.s1; W.s1 = false; const A = ${D}.app; const o = { roles: A.roles(), shift: A.shift(), calls: A.calls(), ledger: A.ledger() }; W.s1 = was; return o; })()`);
+      t.check("📲 careers off → the job.* rows give nothing (empty lists, no shift, nothing paid)", off.roles.length === 0 && off.shift === null && off.calls.length === 0 && off.ledger.paid === 0 && off.ledger.capLeft === 500);
     });
   },
 };
