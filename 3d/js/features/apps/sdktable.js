@@ -9,6 +9,9 @@
 //   • reads are read-only. The few `act` rows change something she can see, only from her own press, one a press
 //   • NEVER a row for: coins in or out, items, the save, the law's state, another player, chat, the internet, links,
 //     files, photos, the microphone, real location, the clipboard, anything native
+//     (another player — THE WALL RULE, the one exception, roadmap 64's decision 19: a row may give what the game itself
+//     already shows any player standing in that town — the displayed name of a player who ran for / holds an office,
+//     shares in whole percent. Never an id, online / last-seen, a place, coins, a record. Plan §5.)
 //
 // A row: name · min / max arguments · perm (the group she is asked about; none = public world facts) · tier (the Kumquat
 // model it needs: 1 = 7, 2 = 7 Pro, 3 = Ultra) · act · since (SDK version) · gives (the shape) · doc (one line) · eg.

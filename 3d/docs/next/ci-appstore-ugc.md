@@ -310,6 +310,14 @@ the model's instructions are all generated from that table, so the documentation
 internet, links, files, photos, the microphone, real location, the clipboard, the iPhone's own features (Apple 4.7.2:
 no native platform features exposed to this kind of content — so no haptics from apps either).
 
+**The one exception to "another player's anything" — the wall rule** (roadmap 64 careers, its decision 19; that
+session reports the owner's yes on 2026-12-07, "Yes approve all 19"): *an app may read about another player only what
+the game itself already shows any player standing in that town* — a poster, the City Hall board. That means the name
+of a player who RAN for or HOLDS an office, exactly as the game displays it, and vote shares in whole percent. Never an
+id, online or last-seen, a place, coins, a record, or anything about a player who did not choose a public office. The
+rows (`world.election`, `world.officials`) come with careers' stage 4, not before; an app still has no way to send
+what it reads anywhere.
+
 **Rules of the table.**
 - Every function returns plain copies (numbers, text, lists). An app never holds a piece of the game.
 - A feature that is off, absent abroad or missing in a party returns an empty list or `nothing`. It never throws.
