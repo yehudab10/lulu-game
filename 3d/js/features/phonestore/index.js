@@ -13,13 +13,17 @@
 //               finish + notch + her case; the case on her 3D phone in the car (journey/phone.js asks caseHex())
 //   remote.js   📡 THE REMOTE (stage 2, its own switch REMOTE.on / ?remote=1): tampering from her phone, inside the 📱 Map
 //               (a reach ring + the city boxes, rows, a tap game, Gary's trace) — ctx.tamper.raise(via phone) / traced()
+//   bureaurules.js + bureau.js  🕴️ THE BUREAU OF BEEPS (stage 3, its own switch BUREAU.on / ?bureau=1): a big NEW record →
+//               a 💬 row, the flower van down her block, the knock at home in the morning (it ASKS) → a fine, a day's hold
+//               on her cards, a short fed stay (out at her own door) — never her phone, homes, cars or save; nothing pays
 //  Nothing she has today is taken away: the Mini is the phone she had (every app), always hers. Coin sink only (golden
 //  rule 5). Off in Dina's mode. Her model + case are hers alone (nothing sent — nobody sees inside her pocket); the store
 //  is the world's (everyone sees it).
 //
 //  ctx.phonestore = { on, live, model() → PHONES row, can(k) (cams | cops | radar | needs), glowNear(fn), caseHex(), owned(), buy(id), case(id),
-//    priceOf(id), tradeIn(id), remote { on, has, targets(), begin(id), press(), step(dt), quit(), hacks(), traced() }, debug }
-//  events phonestore:buy { id, price, off, from } · phonestore:case { id, price } · phonestore:model { id } · phonestore:enter · phonestore:remote { kind, site } · phonestore:traced { kind, site }
+//    priceOf(id), tradeIn(id), remote { on, has, targets(), begin(id), press(), step(dt), quit(), hacks(), traced() },
+//    bureau() → { step } (0 quiet · 1 the line clicks · 2 the van), bureauOn, debug }
+//  events phonestore:bureau { step, … } · phonestore:knock { where } · phonestore:buy { id, price, off, from } · phonestore:case { id, price } · phonestore:model { id } · phonestore:enter · phonestore:remote { kind, site } · phonestore:traced { kind, site }
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
 import { SWITCH, ID, PHONES, BY_ID, CASES, TUNE } from "./data.js";
@@ -29,7 +33,8 @@ import { FS, claimTown, drop, frontHere, enter, shopOpen } from "./front.js";
 import { ROOM_ID, phonesCard, casesCard, effLine } from "./room.js";
 import { FX, GLOW, radarScan, dressHandset } from "./phonefx.js";
 import { RM, has as remoteHas, targets as remoteTargets, begin as remoteBegin, press as remotePress, step as remoteStep, quit as remoteQuit } from "./remote.js";
-import { REMOTE } from "./data.js";
+import { REMOTE, BUREAU } from "./data.js";
+import { BU, B as bureauCase, knock as bureauKnock, dropVan as bureauDrop, scoreNow as bureauScore, bureauInfo, on_ as bureauLive, tick as bureauTick, windowSpot as bureauWindow } from "./bureau.js";
 
 // ── the switch (the tamper / bank way) ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -84,5 +89,9 @@ ctx.phonestore = {
         traced: () => SV.traced | 0,
         on_(v = true) { REMOTE.on = !!v; },
     },
-    debug: { SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, radarScan, dressHandset, reset, RM, REMOTE, GLOW, effLine },
+    /** 🕴️ The Bureau's case on her: { step } (0 quiet · 1 the line clicks · 2 the van down her block). */
+    bureau: () => bureauInfo(),
+    get bureauOn() { return bureauLive(); },
+    bureauOn_(v = true) { BUREAU.on = !!v; },
+    debug: { BU, BUREAU, bureauCase, bureauKnock, bureauDrop, bureauScore, bureauTick, bureauWindow, SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, radarScan, dressHandset, reset, RM, REMOTE, GLOW, effLine },
 };

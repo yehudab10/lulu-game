@@ -145,3 +145,42 @@ L.remote = {
     again: "‹ Back",
     security: "🛡️ {n}",
 };
+
+// ── 🕴️ THE BUREAU OF BEEPS (stage 3, roadmap 59 (c); 3d/docs/next/ci-phonestore.md § 15) — made up from nothing real: never
+// "Federal Bureau of…", no real letters, badges or seals, no politics. Grey suits, sunglasses indoors, one clipboard. ──
+/** ITS OWN SWITCH — ON since 2026-12-08 (landed OFF, CI + hand-played first). `?bureau=0` turns it off for a page
+ *  (`?bureau=1` on); tests: `enable=…bureau`. */
+export const BUREAU = { on: true };
+/** Every line the Bureau says (numbers: bureaurules.js › BTUNE). */
+export const BL = {
+    fishel: "Agent Feinkuchen", ruthie: "Agent Brack",
+    say: { emoji: "🕴️", color: "#546E7A" },
+    unknown: { from: "Unknown", thread: "Unknown", emoji: "🎧", color: "#455A64",
+        msg: "Click. …hello? Is this thing on? FISHEL, IS THIS THING ON?" },
+    bored: "Click. …she's been very boring, Fishel. Three days. Let's go home. Click.",
+    letter: { from: "Bureau of Beeps", thread: "Bureau of Beeps", emoji: "✉️", color: "#546E7A",
+        msg: "Case closed. Please stop. Warm regards, F. Feinkuchen (Agent)" },
+    van: ["FLOWERS & PLUMBING", "& FLOWERS"],
+    window: "🚐 KNOCK ON THE WINDOW",
+    florist: [
+        "Lovely… tulips. We sell tulips. And pipes.",
+        "Flowers! Plumbing! …Flowers. Can I interest you in a fern? We have one fern.",
+        "We are NOT watching your house. We are watching the tulips. Grow.",
+        "Crunch, crunch. …Sunflower seed? No? More for me.",
+        "A leak? We can fix a leak. With… flowers.",
+    ],
+    agent: ["Crunch, crunch.", "Lovely weather for… flowers.", "Nothing to see here. Just flowers. And pipes.", "Hm. Noted. On the clipboard."],
+    knock: "Knock knock! Bureau of Beeps. Agent Fishel Feinkuchen. This is my clipboard. It's a very good clipboard.",
+    file: n => `We have a file on you, miss. Arrests: ${n.arrests}. Escapes: ${n.escapes}. Cars you "borrowed": ${n.carjacks}. Your best chase: ${n.maxStars || 0} stars. City boxes that went beep: ${n.traced}. Also you jaywalk.`,
+    ask: "We can do this the easy way… or the other easy way.",
+    quietly: "🙋 Fine. I'll come quietly.",
+    lawyer: "🤵 I want my lawyer.",
+    lawyerAsk: "A lawyer. Of course. Who's your lawyer?",
+    broke: "None you can afford, sweetie. …Coming quietly, then.",
+    noLawyer: "‹ Never mind — I'll come quietly",
+    lawyerTag: (fee, cut) => `${fee} coins · fine −${Math.round(cut * 100)}%`,
+    bill: paid => `${paid > 0 ? `That's ${paid.toLocaleString()} coins` : "No coins? …We'll write that down"}, and a day's hold on your credit cards. Your debit card still works. We're not monsters.`,
+    stay: "Crunch, crunch. …Bureau walls, sweetie. Very thick. Just a little while.",
+    fooled: "The flower van lady squints at you… and goes back to her crossword.",
+    badge: { id: "bureauMet", icon: "🕴️", name: "Met the Bureau", desc: "Get a knock on the door from the Bureau of Beeps" },
+};
