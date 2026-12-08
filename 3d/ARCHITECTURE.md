@@ -4603,7 +4603,7 @@ and not Dina's mode. The owner's approved plan, its decisions and its 24 edge ca
 - **With features/purpose** (agreed 2026-12-07): `ADDS.needs` (a PHONES row's `also`, from the 7 Pro) → `can("needs")`: purpose draws
   her errands on the Map; `room.js` › `effLine` shows the card's line only while `ctx.purpose.needsOn`. `glowNear(fn)` puts
   fn(x, z) in `phonefx.js` › `GLOW`: the radar scan asks it after the cops + cameras (kind `near`).
-- **🕴️ The Bureau of Beeps** (stage 3; its own switch `data.js` › `BUREAU`, landed OFF 2026-12-08, `?bureau=1` on; the plan:
+- **🕴️ The Bureau of Beeps** (stage 3; its own switch `data.js` › `BUREAU`, ON since 2026-12-08, `?bureau=0` off; the plan:
   `3d/docs/next/ci-phonestore.md` › 15 + 15.7). `bureaurules.js` (PURE, every number in `BTUNE`): the case file
   `{ step 0–2, base, last, day, dirty, clean, at, knocks, wait, spot, fooled, disg, mail }` (in the store's own save,
   `SV.bureau`; `sane(b, score)` — missing / broken = step 0 with base = her score NOW, so an old save is never knocked for

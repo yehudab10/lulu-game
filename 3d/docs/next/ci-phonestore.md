@@ -283,7 +283,7 @@ again and again is not free); each box keeps its cooldown. A traced try costs he
 
 ## 15. Stage 3 (c) — 🕴️ the Bureau of Beeps: the feds (APPROVED 2026-12-07; after stage 2)
 
-**Status: APPROVED 2026-12-07 (all of §18 as recommended; built after stage 2). BUILT 2026-12-08** — `features/phonestore/bureaurules.js`
+**Status: APPROVED 2026-12-07 (all of §18 as recommended; built after stage 2). BUILT 2026-12-08, ON since 2026-12-08 (`?bureau=0` off)** — `features/phonestore/bureaurules.js`
 (pure) + `bureau.js`, its own switch `data.js` › `BUREAU` (lands OFF, `?bureau=1`); the two small hooks it needed: `ctx.bank.hold(ms, why)`
 and `ctx.law.serveFed(total)`; test `bureau` (B1–B24 below). What landed differently from the text below, on purpose: the case keeps
 steps 0–2 (the knock isn't a stored step: it's the moment step 2 meets her at home) and no van spot (the van finds a free kerb

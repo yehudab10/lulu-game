@@ -148,8 +148,9 @@ L.remote = {
 
 // ── 🕴️ THE BUREAU OF BEEPS (stage 3, roadmap 59 (c); 3d/docs/next/ci-phonestore.md § 15) — made up from nothing real: never
 // "Federal Bureau of…", no real letters, badges or seals, no politics. Grey suits, sunglasses indoors, one clipboard. ──
-/** ITS OWN SWITCH — lands OFF. `?bureau=1` turns it on for a page (`?bureau=0` off); tests: `enable=…bureau`. */
-export const BUREAU = { on: false };
+/** ITS OWN SWITCH — ON since 2026-12-08 (landed OFF, CI + hand-played first). `?bureau=0` turns it off for a page
+ *  (`?bureau=1` on); tests: `enable=…bureau`. */
+export const BUREAU = { on: true };
 /** Every line the Bureau says (numbers: bureaurules.js › BTUNE). */
 export const BL = {
     fishel: "Agent Feinkuchen", ruthie: "Agent Brack",

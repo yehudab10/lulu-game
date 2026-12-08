@@ -13,7 +13,7 @@ module.exports = {
     const B = await import(url.pathToFileURL(path.join(base, "bureaurules.js")).href);
     const DT = await import(url.pathToFileURL(path.join(base, "data.js")).href);
     const D = B.DAY, ok = (n, c, d = "") => t.check(n, !!c, d);
-    ok("the switch lands OFF in the source", DT.BUREAU.on === false);
+    ok("the switch is ON in the source (since 2026-12-08)", DT.BUREAU.on === true);
     ok("the agency is made up (never a real one): no 'Federal', no real letters", !/federal|fbi|cia|nsa/i.test(JSON.stringify(Object.assign({}, DT.BL, { file: "" }))));
     let b = B.blank(30);                                   // an old "Most wanted" save
     ok("B2 old save: no case at 30", B.roll(b, { score: 30, day: "d1", now: 0 }) === "" && b.step === 0);
