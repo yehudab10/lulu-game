@@ -84,7 +84,8 @@ function ensureToday() {
     const d = today();
     if (DAY.day === d && DAY.list.length) {
         // (a list handed out before this fix: swap an impossible errand for today's doable one — the rest stays as it was)
-        const i = DAY.list.findIndex(id => OFF_MAP.has(id) && !isDone(id));
+        // (…and an added errand that can't be done today — features/market closed for Pesach — the same way)
+        const i = DAY.list.findIndex(id => (OFF_MAP.has(id) || !canDo(byId(id) || {})) && !isDone(id));
         if (i >= 0) { DAY.list[i] = listFor(d)[0]; saveSoon(); }
         return;
     }
@@ -204,6 +205,13 @@ function target() {
     if (board) {
         const me = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos;
         return { kind: "job", x: board.x, z: board.z, far: Math.hypot(board.x - me.x, board.z - me.z), label: `${job.icon} ${job.text} · ${board.emoji} HELP WANTED`, it: job };
+    }
+    // (in town with an errand at one of ITS doors — features/market's Glatt Mahal, the makolet: `place` = a town spot name —
+    //  the light column over that door, like the HELP WANTED board)
+    const atDoor = T0 && T0.active && T0.spot ? todo.find(it => it.kind === "event" && it.place && T0.spot(it.place)) : null;
+    if (atDoor) {
+        const sp = T0.spot(atDoor.place), me = ctx.state === "footRun" && ctx.foot && ctx.foot.pos ? ctx.foot.pos : ctx.car.pos;
+        return { kind: "spot", x: sp.x, z: sp.z, far: Math.hypot(sp.x - me.x, sp.z - me.z), label: `${atDoor.icon} ${atDoor.text}`, it: atDoor };
     }
     const place = todo.find(it => it.kind === "place");
     if (place) {

@@ -16,9 +16,9 @@ export const SWITCH = { on: true };
 export const NAME = "Glatt Mahal";
 /** Per town: the sign over the doors (the town's sign atlas — two lines), the room's title, the tints. */
 export const TOWNS = {
-    lakewood: { sign: ["GLATT MAHAL", "ROUTE 9 · OPEN THURSDAY NIGHT TILL WHENEVER"], title: "🛒 GLATT MAHAL — ROUTE 9", short: "Glatt Mahal",
+    lakewood: { street: "Route 9", sign: ["GLATT MAHAL", "ROUTE 9 · OPEN THURSDAY NIGHT TILL WHENEVER"], title: "🛒 GLATT MAHAL — ROUTE 9", short: "Glatt Mahal",
         tints: { Walls: "#E8E1D3", Band: "#1B5E20", Trim: "#F5F1E6", Roof: "#5B5F66", Awning: "#C62828" }, signBg: "#1B5E20", signFg: ["#FFFFFF", "#FFE082"] },
-    midwood: { sign: ["GLATT MAHAL", "AVENUE L · PARKING: GOOD LUCK"], title: "🛒 GLATT MAHAL — AVENUE L", short: "Glatt Mahal",
+    midwood: { street: "Avenue L", sign: ["GLATT MAHAL", "AVENUE L · PARKING: GOOD LUCK"], title: "🛒 GLATT MAHAL — AVENUE L", short: "Glatt Mahal",
         tints: { Walls: "#D9CFC0", Band: "#0D47A1", Trim: "#F5F1E6", Roof: "#4E5258", Awning: "#F9A825" }, signBg: "#0D47A1", signFg: ["#FFFFFF", "#FFE082"] },
 };
 

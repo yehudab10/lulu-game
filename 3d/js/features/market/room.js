@@ -765,7 +765,7 @@ function grab(rt, th) {
     tone(660, 0.06, "triangle", 0.07, 880);
     const mk = rt.data.listMarks.find(m => m.th.id === th.id); if (mk) mk.g.visible = false;
     const left = SL.things().filter(t => !SL.got(t.id));
-    rt.bubble(`${th.icon} ${th.name} — ${rt.data.pushing ? "into the cart" : "in her arms (a cart would help)"}.${left.length ? ` ${left.length} to go.` : " That's the list! Now: lane 3. 😬"}`, rt.lulu.obj, 2.6);
+    rt.bubble(`${th.name} — ${rt.data.pushing ? "into the cart" : "in her arms (a cart would help)"}.${left.length ? ` ${left.length} to go.` : " That's the list! Now: a till. Lane 3, or the self-checkout."}`, rt.lulu.obj, 2.6);
     if (rt.data.pushing) refillHerCart(rt);
     emit("market:list", { id: th.id, left: left.length });
 }
