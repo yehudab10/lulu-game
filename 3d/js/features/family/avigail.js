@@ -51,6 +51,12 @@ export function hallNow(w = when()) {
     if (h >= 9) return "setup";
     return "closed";
 }
+/** Another feature's simcha in the hall's AFTERNOON (the "vort" hours — Avigail's evenings are never taken):
+ *  HALL_HOOKS.push({ at(now) → { marquee: "LINE 1
+LINE 2", label } | null, enter() → Promise<bool> }) — features/purpose:
+ *  a family simcha one afternoon a real week (its own room, a dress-code door). */
+export const HALL_HOOKS = [];
+const hooked = now => { for (const h of HALL_HOOKS) { try { const v = h.at(now); if (v) return { h, v }; } catch (e) { console.error("[family] hall hook", e); } } return null; };
 const NOTE = {
     salon: "A note on the door, in purple glitter pen: \"AT THE NAIL SALON. Back at 2. Don't touch my mailbox, Bruck. 💅\"",
     shopping: "A note: \"SHOPPING ON AVENUE J. If this is about the rugelach you owe me — I'm back at 2:30.\"",
@@ -172,12 +178,15 @@ const hallSpot = {
         if (!sp) return null;
         return Math.hypot(sp.x - ctx.foot.pos.x, sp.z - ctx.foot.pos.z) < 3.2 ? { x: sp.x, z: sp.z } : null;
     },
-    label: () => (hallNow() === "wedding" ? "💍 THE BALLROOM — AVIGAIL'S WEDDING (GO IN)" : "🎉 THE AVENUE M BALLROOM"),
+    label: () => { const hk = hooked(hallNow()); return hk ? hk.v.label : hallLabel(); },
     act() { hall().catch(e => { console.error("[family] hall", e); A.busy = false; }); },
 };
+const hallLabel = () => (hallNow() === "wedding" ? "💍 THE BALLROOM — AVIGAIL'S WEDDING (GO IN)" : "🎉 THE AVENUE M BALLROOM");
 export async function hall() {
     if (A.busy) return false;
     const now = hallNow();
+    const hk = hooked(now);
+    if (hk) { A.busy = true; try { return !!(await hk.h.enter()); } finally { A.busy = false; } }
     if (now !== "wedding") { A.busy = true; try { await say("🎉", HALL_LINE[now], { emoji: "🎉" }); } finally { A.busy = false; } log("hall:peek", { now }); return true; }
     const paidToday = SAVE.bouquet === today();
     const ok = ctx.foot && ctx.foot.wedding && ctx.foot.wedding({
@@ -189,7 +198,7 @@ export async function hall() {
 }
 function drawMarquee() {
     const sp = ctx.town && ctx.town.spot && ctx.town.spot("simchaHall");
-    const text = MARQUEE[hallNow()];
+    const hk = hooked(hallNow()), text = hk ? hk.v.marquee : MARQUEE[hallNow()];
     if (!sp) return;
     if (A.marquee && A.mq === text) return;
     dropMarquee();

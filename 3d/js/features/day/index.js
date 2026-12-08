@@ -76,9 +76,17 @@ const OFF_MAP = new Set(["bubbe"]);
 //  is closed for Pesach. It reads the date, so friends on one date still get one list.)
 const canDo = x => { try { return !x.can || x.can() !== false; } catch (e) { return true; } };
 const errands = () => ITEMS.errand.filter(x => !OFF_MAP.has(x.id) && canDo(x));          // (live: features/shops adds errands with addItem)
+/** A feature may NAME the day's errand (features/purpose: the weekday's — Thursday's big shop, Friday's bakery run):
+ *  LIST_HOOKS.errand.push((yyyymmdd, ids) → an errand id | null). It reads the date, so friends on one date get one list;
+ *  an id not in today's pool is ignored (the hash picks, as before). */
+export const LIST_HOOKS = { errand: [] };
+function namedErrand(d, E) {
+    for (const f of LIST_HOOKS.errand) { try { const id = f(d, E.map(x => x.id)); if (id && E.some(x => x.id === id)) return id; } catch (e) { console.error("[day] errand hook", e); } }
+    return null;
+}
 function listFor(d) {
     const E = errands();
-    return [E[hash(d, 1) % E.length].id, ITEMS.job[hash(d, 2) % ITEMS.job.length].id, ITEMS.silly[hash(d, 3) % ITEMS.silly.length].id];
+    return [namedErrand(d, E) || E[hash(d, 1) % E.length].id, ITEMS.job[hash(d, 2) % ITEMS.job.length].id, ITEMS.silly[hash(d, 3) % ITEMS.silly.length].id];
 }
 function ensureToday() {
     const d = today();

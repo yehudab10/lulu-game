@@ -26,7 +26,7 @@ export const LOCAL = { pct: 0.05, cap: 20 };
 /** Where a boost came from, in plain words (a boost's `from`; anything not here is shown as it is). */
 export const FROM = {
     home: "your home", "Ima's": "Ima's house", hotel: "the hotel", darts: "darts at the bar", Boca: "Bubbe's in Boca",
-    makolet: "the makolet", black: "Shmerel's van", pizza: "the pizza shop", bakery: "the bakery", jfk: "JFK duty-free", kitchen: "your own kitchen",
+    makolet: "the makolet", black: "Shmerel's van", pizza: "the pizza shop", bakery: "the bakery", jfk: "JFK duty-free", kitchen: "your own kitchen", simcha: "a family simcha",
 };
 export const STASH_MAX = 12;
 /** Inside her own home with the cops after her: they give up unless one was this close (m) when she went in. */

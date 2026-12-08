@@ -9,8 +9,13 @@
 //                the cops · 💬 people's lines read it · 🚪 fancy doors (below) · the look said after every change
 //    kitchen.js  🍲 groceries (Glatt Mahal's end-cap) → ✋ Cook at the stove of a home she owns → Home cooked (perks engine);
 //                her hands or the trunk of her car parked by the store decide how many bags; a car's seats + trunk on its card
-//  Service: ctx.purpose { on(stage), look(), dressed(code), townLook(town), lineFor(town), meals(), trunkOf(car),
-//    seatsOf(car), debug }
+//  Stage 2 — PEOPLE NEED THINGS (switch SWITCH.s2):
+//    week.js     📅 Ima's list names the weekday's errand (Thu: the big shop · Fri: challah + flowers · Sun: the dry cleaning)
+//    simcha.js   🎉 a family simcha one afternoon a real week at the Avenue M Ballroom (family's HALL_HOOKS): the first door
+//                that says no (not dressed for it), a gift from a shop in town, its own room (Fed from the smorgasbord)
+//    needs.js    📍 from the Kumquat 7 Pro her open errands are pins on the 📱 Map + a row; the Max's radar glows near one
+//  Service: ctx.purpose { on(stage), needsOn, look(), lookKey(), carKey(), dressed(code), townLook(town), lineFor(town), meals(),
+//    trunkOf(car), seatsOf(car), debug }
 //  Events: purpose:disguise {how} · purpose:groceries {servings} · purpose:cooked {from, left} · purpose:serve
 //  Save: store("purposeKitchen") (kitchen.js). Never in Dina's mode; nothing here pays coins (golden rule 5).
 // ─────────────────────────────────────────────────────────────────────────
@@ -23,6 +28,9 @@ import { CUR as RE_CUR } from "../realestate/house.js";
 import { SWITCH, STYLE_NAME, L } from "./data.js";
 import { LOOK, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } from "./look.js";
 import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js";
+import { initWeek, WEEK_DBG } from "./week.js";
+import { initNeeds, NEEDS_DBG } from "./needs.js";
+import { initSimcha, SIMCHA_DBG } from "./simcha.js";
 
 export const ID = "purpose";
 // ── THE SWITCHES ──
@@ -35,6 +43,11 @@ if (ctx.TEST && force == null) { const t = /[?&]enable=[^&]*\bpurpose\b/.test(Q)
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 /** Is stage `n` on for her right now? */
 export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
+
+// ── 📅 stage 2: the week (Ima's list by weekday) + 📍 her errands on the Map (a 7 Pro and up) ──
+initWeek(() => live(2));
+initNeeds(() => live(2));
+initSimcha(() => live(2));
 
 // ── 👗 the look ──
 on("interior:enter", () => { try { onEnter(live(1)); } catch (e) { console.error("[purpose] enter", e); } });
@@ -120,6 +133,12 @@ const SAL_PCT = 0.05;
 
 ctx.purpose = {
     get on() { return live(1); },
+    /** Stage 2's needs layer is live (the phone store's 7 Pro card line asks this — roadmap 59). */
+    get needsOn() { return live(2); },
+    /** A short signature of what she's wearing now (the Bureau's van remembers it — roadmap 59 (c)). */
+    lookKey: () => { try { return ctx.clothes && ctx.clothes.encode ? String(ctx.clothes.encode(ctx.clothes.current())) : ""; } catch (e) { return ""; } },
+    /** …and of the car the cops would describe: her car's skin / the shell she's in + its paint (Paint & Pray changes it). */
+    carKey: () => { const sh = ctx.foot && ctx.foot.shellObj, pc = ctx.streets && ctx.streets.paint && ctx.streets.paint.color; return `${(ctx.car && ctx.car.skinKey) || "pink"}|${sh ? sh.uuid : "own"}|${pc ? pc.name : ""}`; },
     stage: n => live(n),
     look, dressed, townLook, lineFor, meals, trunkOf, seatsOf,
     /** A car's seats + trunk (its card) → { seats, trunk } | null (stage 1 off). */
@@ -130,5 +149,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG },
 };

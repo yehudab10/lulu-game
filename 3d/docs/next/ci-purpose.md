@@ -269,6 +269,25 @@ The owner asked both sessions to work together; each side builds small public re
   render (phonestore/remote.js › bind), and `.btn.lp-mini` inside an `.lp-card` needs its own colours. Purpose gives
   `ctx.purpose.needsOn` (the needs layer is live: s2, not Dina's mode), `lookKey()` and `carKey()`.
 
+## With careers (roadmap 64, `ci/careers`) — agreed 2026-12-07
+
+Careers keeps no standing number of its own (power's rung + react's facts + the look, read live). Every read is guarded
+(`ctx.careers && …`, `ctx.purpose && …`).
+- The résumé (stage 4) prints one line per role from `ctx.careers.roles()`, in careers' own words (title / where / since).
+- Purpose owns `dressed("work")`, off the dressy ladder: uniform pieces (clothes style `"uniform"` + a `role` field) are
+  0 dressy points and never spoil an outfit; ON SHIFT (`ctx.careers.onShift()`) in that role's uniform, `look()` gets
+  `work: role` and `dressed("work")` is true; off shift a uniform is plain.
+- `ctx.purpose.reference()` → true once the sem year's reference letter is hers (stage 3e): one reference in a careers
+  application.
+- `ctx.careers.nextShift()` → { role, place (a town spot), at, icon } is pinned on the needs layer when it's today, in the
+  town she's in.
+- A uniform never blocks and never grants: at purpose's doors it counts as everyday clothes; changing into one unseen is
+  an ordinary change of clothes for the disguise.
+- Later (AGENTS §2b rows 65–67, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
+  react) and a play-coin stock market. Purpose keeps no status number of its own, so it has nothing to dent. The résumé (stage 4)
+  reads a scandal and shares live from their owners when they exist: a line, never a second copy.
+
 ## Left
+- Stage 2: DONE — switched ON 2026-12-07 (CI 47977734063 + 47986040333; its What's New note "A simcha every week"). Built in three landings — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) Sol's tip kind (`perks/bar.js › addTip`). A+B+C built on `ci/purpose` (test `purpose2`). The react rows that point at places (2c) come as their own small landing after the switch-on: they need the react chains' registry + reactrules' reachability, not just data.
 - Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
 - Stages 2 → 3 → 4 after it.

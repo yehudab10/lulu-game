@@ -35,6 +35,8 @@ const TIPS = [
     () => (!S.lead ? { kind: "safe", name: "🔐 Who has a safe", line: "My cousin installs safes. He TALKS. Next time you're in Midwood or Lakewood, I'll text you which family has one. Their kid's birthday is probably the code. (You didn't hear it from me.)", act() { S.lead = { at: Date.now() }; saveSoon(); tryLead(); } } : null),
     () => (ctx.earn && ctx.earn.firstJobPaid && !ctx.earn.firstJobPaid() ? { kind: "firstjob", name: "💼 A job that pays extra", line: "The first job you finish today pays a hundred extra on top. Every day. Nobody reads the fine print. 📱 💼 Jobs.", act() { } } : null),
 ];
+/** Another feature's tip kind: addTip(() → { kind, name, line, act() } | null) — features/purpose: "who needs what this week". */
+export const addTip = f => { TIPS.push(f); };
 /** A safe lead Sol promised → the first town she's in: the nearest family with a safe she could crack, into 📱 Notes. */
 export function tryLead() {
     if (!S.lead || !ctx.town || !ctx.town.active || !ctx.foot) return false;
