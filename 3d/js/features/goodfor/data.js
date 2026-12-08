@@ -5,6 +5,7 @@
 // (the file is named beside it) — never a promise the game doesn't keep. A line may be a function (p) → text.
 // NOTHING here pays coins: every use is a boost, a heart, a cheaper / safer thing, or a thing kept for her.
 import { L as CL } from "../carcare/data.js";
+import { ctx } from "../../core/ctx.js";
 
 // ── the new uses (index.js) ──
 export const USE = {
@@ -59,7 +60,11 @@ export const LINES = [
     // ci/perks (perks/home.js) — Ima's house: the old bed (a short Rested) + Ima's dinner (a short Fed)
     ["home:ima", "Nap in your old bed → Rested · dinner → Fed"],
     // her own homes (perks/home.js + this branch's locals' price in perks/index.js)
-    [/^mine:/, "Bed → Rested · fridge → Fed · your stash · a hide-out · no towing · locals' price in town"],
+    [/^mine:/, () => (ctx.purpose && ctx.purpose.on ? "Cook → 🍲 home cooked (the best food there is) · bed → Rested · your stash · a hide-out · no towing · locals' price"
+        : "Bed → Rested · fridge → Fed · your stash · a hide-out · no towing · locals' price in town")],
+    // ci/purpose (purpose/groceries.js) — Glatt Mahal: groceries for her own kitchen + market's deli / sushi (Fed)
+    [/:market$/, () => (ctx.purpose && ctx.purpose.on ? "🛒 Groceries → cook at YOUR home (🍲) · the deli + sushi → Fed · Ima's list"
+        : "The deli + sushi → Fed · Ima's Thursday shopping")],
     // shops3 (shops/data.js › STOCK + GOODS) — today's special is added live (index.js)
     [/:makolet$/, "☕ coffee → faster on foot · pepper spray · the bubble shield"],
     [/:pizza$/, "🍕 a slice → +1 heart · 🧄 knots → Fed (hearts come back)"],

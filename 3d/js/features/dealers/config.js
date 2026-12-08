@@ -113,7 +113,9 @@ body.tv #screenCard.card.tsl-card { width: min(1200px, calc(100vw - 80px)); } bo
 `);
 function html() {
     const id = CF.id, c = EV_CARS[id], sk = SKINS[id], cfg = CF.cfg, own = owns("car", id), L = lines(), tot = L.reduce((a, l) => a + l.price, 0);
-    const specs = STAT_ROWS.map(([lab, key]) => `<div><b>${score10(sk[key]).toFixed(1)}</b><small>${lab.toLowerCase()}</small></div>`).join("");
+    const cr = ctx.purpose && ctx.purpose.carry ? ctx.purpose.carry(id) : null;     // (features/purpose: seats + trunk)
+    const specs = STAT_ROWS.map(([lab, key]) => `<div><b>${score10(sk[key]).toFixed(1)}</b><small>${lab.toLowerCase()}</small></div>`).join("")
+        + (cr ? `<div><b>${cr.seats}</b><small>seats</small></div><div><b>${cr.trunk}</b><small>grocery bags</small></div>` : "");
     const models = EV_IDS.map(k => `<button class="btn nav${k === id ? " on" : ""}" id="tsl-m-${k}" data-tm="${k}">${EV_CARS[k].name}<em>${owns("car", k) ? "✓ yours" : fmt(EV_CARS[k].price) + " 💰"}</em></button>`).join("");
     const group = g => `<div class="tsl-g">${NAMES[g]}<span>${opt(g, cfg[g]).name}</span></div><div class="tsl-opts">${EV_CONFIG[g].map(o => {
         const sw = o.hex ? `<i style="background:${o.hex}"></i>` : g === "paint" ? `<i style="background:${sk.body}"></i>` : "";

@@ -156,10 +156,12 @@ function drop() {
 function hideLot(k, hide) { const sp = spot("lot_" + k); if (sp && sp.tag) hideTagged(sp.tag, hide); }
 
 // ── the card ─────────────────────────────────────────────────────────────
+/** (features/purpose: "Seats 4 · Trunk 2 grocery bags" under the stats — what the car is good for besides speed) */
+const carLine = k => { const t = ctx.purpose && ctx.purpose.carLine ? ctx.purpose.carLine(k) : ""; return t ? `<div class="sp-carry">${t}</div>` : ""; };
 function statsHtml(k) {
     const sk = SKINS[k], shop = SKIN_SHOP[k];
     const rows = STAT_ROWS.map(([lab, key]) => `<div><span class="sp-stat">${lab}</span><span class="sp-bar"><i style="width:${Math.round(statFill(sk[key]) * 100)}%;background:linear-gradient(90deg, ${sk.dark}, ${sk.body})"></i></span></div>`).join("");
-    return `<span class="sp-name"><b>${sk.name}</b><span class="sp-chip">${skinClass(sk)}</span><span class="sp-fl"> — <i>${shop.flavor}</i></span></span><div class="sp-stats">${rows}</div>`;
+    return `<span class="sp-name"><b>${sk.name}</b><span class="sp-chip">${skinClass(sk)}</span><span class="sp-fl"> — <i>${shop.flavor}</i></span></span><div class="sp-stats">${rows}</div>${carLine(k)}`;
 }
 function canTest() {
     return !party() && !(ctx.connect && ctx.connect.refused("testdrive")) && !!ctx.foot && (ctx.foot.ownCar === "parked" || ctx.foot.ownCar === "ok") && !TD.on;
