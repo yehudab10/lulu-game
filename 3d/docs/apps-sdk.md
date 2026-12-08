@@ -234,18 +234,19 @@ player, chat, the internet, links, files, photos, the microphone, real location 
 
 A phone keeps 4 / 10 / 20 apps (Kumquat 7 / 7 Pro / Ultra). The Kumquat Mini has no Apps.
 
-## The apps that come with the phone
+## The three apps on the phone, and seven examples
 
-They are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`.
+All ten are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`. Only the first three are
+on a phone; the rest are examples (the Workshop will offer them as things to start from).
 
 | App | What it shows off |
 |---|---|
-| **Notes** (`k.notes`) | a text box, a list, a second screen, `store` |
+| **Cheapest Gas** (`k.gas`) — on the phone | a public read, `pick`, `list.sort`, the one thing an app can do on the map (`map.ping`) |
+| **Tickets & Points** (`k.record`) — on the phone | several reads, `list.where`, `list.sum` |
+| **Notes** (`k.notes`) — on the phone | a text box, a list, a second screen, `store` |
 | **Calculator** (`k.calc`) | `columns` as a keypad, functions |
-| **Cheapest Gas** (`k.gas`) | a public read, `pick`, `list.sort`, the one thing an app can do on the map (`map.ping`) |
 | **Ima's List Helper** (`k.errands`) | a read she is asked about, `progress`, what to show when she says no |
 | **Stopwatch** (`k.stopwatch`) | `every`, `time.now()`, buttons that change their word |
-| **Tickets & Points** (`k.record`) | several reads, `list.where`, `list.sum` |
 | **Coach Times** (`k.coach`) | a countdown that redraws every second |
 | **My Cars** (`k.cars`) | a screen that takes a thing (`-> car(c)`) |
 | **Tic-tac-toe** (`k.ttt`) | a game: a board in `columns`, a little opponent, a score in `store`, `sound.play` |

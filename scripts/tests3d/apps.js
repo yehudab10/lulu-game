@@ -1,5 +1,5 @@
 // 📲 features/apps — apps on the Kumquat phones (roadmap 63, stage 1): the Apps icon by phone model (the Mini has none),
-// the folder (her four places + "More from Kumquat"), every starter app opened and used with a finger, the keys and a
+// the folder (THREE apps on a new phone and nothing else: no clutter), the screen kit used through the three + the examples with a finger, the keys and a
 // pad, the question before an app sees anything of hers (and "no" really means no), what an app remembers (outside the
 // save), an app that misbehaves (cut off, the game untouched), the SDK's own contract in a live game (plain copies, never
 // a throw) and THE COIN PROOF: every app mashed at random never moves a coin. Phone-shaped screens both ways up.
@@ -50,11 +50,13 @@ module.exports = {
     // ── the folder ──
     await step("the folder", async () => {
       t.check("the phone opens on Apps", await openFolder() && await page() === "home");
-      t.check("her four places hold the four apps a new Kumquat 7 comes with", await count("#lpApp .pa-app") === 4 && (await g(`${A}.kept()`)).join() === "k.notes,k.calc,k.gas,k.errands", (await g(`${A}.kept()`)).join());
-      t.check("…and six more from Kumquat are listed below, with why she can't add one yet", await count("#lpApp [data-info]") === 6 && /keeps 4 apps/.test(await q("#lpApp .lp-note") || ""));
+      t.check("NO CLUTTER: a new Kumquat 7 has THREE apps (Cheapest Gas, Tickets & Points, Notes) and a place to spare", await count("#lpApp .pa-app") === 3 && (await g(`${A}.kept()`)).join() === "k.gas,k.record,k.notes" && /3 of 4/.test(await q("#lpApp .pa-sec") || ""), (await g(`${A}.kept()`)).join());
+      t.check("…and nothing else: no list of more apps, no note, no empty shelf", await count("#lpApp [data-info]") === 0 && await count("#lpApp .lp-note") === 0 && await count("#lpApp .pa-sec") === 1 && (await g(`${A}.list().length`)) === 3);
+      await t.shot("folder");
+      t.check("(the test puts the seven examples on this phone's list, to use every screen part)", await g(`${D}.examples()`) === 10 && await openFolder() && await count("#lpApp [data-info]") === 7);
       t.check("every icon is a DRAWN one (no emoji on the tiles)", await t.L(`[...document.querySelectorAll("#lpApp .pa-tile")].every(e => e.querySelector("svg") && !/\\p{Extended_Pictographic}/u.test(e.textContent))`));
       t.check("it fits the phone (nothing sticks out sideways)", await fits() === "", await fits());
-      await t.shot("folder");
+      await t.shot("folder-examples");
     });
 
     // ── Notes: typing, remembering, screens ──
@@ -85,6 +87,7 @@ module.exports = {
 
     // ── Calculator: a grid of buttons ──
     await step("calculator", async () => {
+      t.check("the fourth place takes one more app", (await g(`${A}.keep("k.calc")`)).ok && await openFolder() && await count("#lpApp .pa-app") === 4);
       await clickSel(`#lpApp [data-open="k.calc"]`);
       for (const k of ["7", "x", "6", "="]) await clickText(new RegExp("^" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "#paItems");
       t.check("7 x 6 = 42", (await texts()).includes("42"), (await texts()).join("|"));
@@ -129,7 +132,7 @@ module.exports = {
       t.check("a full phone says so instead of offering Add", await page() === "info" && !(await count(`#lpApp [data-do="keep"]`)) && /keeps 4 apps/.test(await q("#lpApp .lp-note") || ""));
       t.check("…and ctx.apps.keep refuses too", (await g(`${A}.keep("k.stopwatch")`)).why === "full");
       await home();
-      await clickSel(`#lpApp [data-open="k.errands"]`); await clickText(/^Open without$/); await clickSel("#paMore"); await clickText(/^Take it off my phone$/);
+      await clickSel(`#lpApp [data-open="k.record"]`); await clickText(/^Open without$/); await clickSel("#paMore"); await clickText(/^Take it off my phone$/);
       t.check("'Take it off my phone' frees a place", await page() === "home" && (await g(`${A}.kept()`)).length === 3 && await count("#lpApp .pa-app") === 3);
       await clickSel(`#lpApp [data-info="k.stopwatch"]`); await clickText(/^Add to my phone$/);
       t.check("the Stopwatch is added", (await g(`${A}.kept()`)).includes("k.stopwatch"));
@@ -166,6 +169,7 @@ module.exports = {
       const foc = () => t.L(`(() => { const f = document.querySelector("#lpApp .focus"); return f ? (f.dataset.open || f.dataset.info || f.textContent.trim()) : null; })()`);
       const a = await foc(); await t.tap(15); const b = await foc(); await t.tap(13); const c = await foc();
       t.check("the D-pad walks the folder (right, then down)", !!a && !!b && a !== b && c !== b, `${a} → ${b} → ${c}`);
+      await g(`(ctx.apps.allow("k.gas", "map", true), true)`);
       await openFolder(); await t.tap(15); const tile = await foc(); await t.tap(0);
       t.check("✕ opens the app under the ring", await page() !== "home" || (await g(`${D}.RUN.app`)) !== null, String(tile));
       if (await page() === "info") await clickText(/^Open without$/);

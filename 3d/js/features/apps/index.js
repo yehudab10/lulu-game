@@ -3,14 +3,14 @@
 //
 //  The owner: "an app store for the luxury phones … players can actually develop apps for the ingame phone … it should
 //  be safe obv but i want it to be simple to build upon". STAGE 1 (this landing): the Apps icon, the box apps run in and
-//  the ten apps that come with the phone. The Workshop (stage 2), the Grove + Review (3) and "Describe it" (4) plug in here.
+//  the THREE apps that come with the phone (the owner, 2026-12-08: no clutter — "1-3 could be ok"). The Workshop (stage 2), the Grove + Review (3) and "Describe it" (4) plug in here.
 //
 //   data.js      THE SWITCH (off) + the iPhone brake + the numbers
 //   lang.js      Pip: the tiny language an app is written in — parse / print / check / Runtime (pure; apps are DATA)
 //   sdktable.js  THE SDK TABLE: every game fact an app may read, the three things it may do (pure: the docs read it)
 //   sdk.js       the code behind each row (read-only copies of `ctx.<feature>`)
 //   ui.js        the screen kit: draws an app's screen with the phone's own pieces (finger, keys, pad)
-//   starter.js   the ten apps, in Pip
+//   starter.js   the three apps on the phone + seven examples that are NOT on it (tests, the docs, the Workshop), in Pip
 //
 //  HOW AN APP IS BOXED IN (ARCHITECTURE › Apps on the phone): no eval, no page, no network — its text is walked by
 //  lang.js with a step budget; it sees the game only through sdk.js; she is asked before it sees anything of hers; what
@@ -29,7 +29,7 @@ import { compile, Runtime, MemStore, LIMITS, toPip } from "./lang.js";
 import { SDK, addRow, PERMS, dina } from "./sdk.js";
 import { SDK_VERSION } from "./sdktable.js";
 import { SWITCH, ID, SLOTS, KUMQUAT, TUNE } from "./data.js";
-import { STARTER } from "./starter.js";
+import { STARTER, EXAMPLES } from "./starter.js";
 import * as UI from "./ui.js";
 
 const esc = UI.esc;
@@ -58,12 +58,12 @@ const onIphone = () => !!(ctx.native && ctx.native.active);
 /** Is there an Apps icon on her phone right now? */
 const live = () => SWITCH.on && ctx.enabled(ID) && !dina() && !(onIphone() && !SWITCH.native) && tier() >= 1;
 
-// ── the apps this phone knows (stage 1: the ten that come with it) ──
+// ── the apps this phone knows (stage 1: the three that come with it) ──
 const REG = new Map();
 function register(def, by = KUMQUAT) {
     const c = compile(def.src, SDK);
     if (!c.ok) { console.warn(`[apps] ${def.id} did not compile (line ${c.error && c.error.ln}): ${c.error && c.error.message}`); return null; }
-    const a = { id: def.id, v: def.v || 1, by, blurb: def.blurb || "", first: !!def.first, src: def.src, ast: c.ast, name: c.ast.name,
+    const a = { id: def.id, v: def.v || 1, by, blurb: def.blurb || "", src: def.src, ast: c.ast, name: c.ast.name,
         glyph: c.ast.icon ? c.ast.icon.glyph : "", colour: c.ast.icon ? c.ast.icon.colour : "", about: c.ast.about || def.blurb || "", perms: c.perms.filter(p => PERMS[p]), uses: c.uses, tier: c.tier || 0 };
     REG.set(a.id, a); return a;
 }
@@ -72,7 +72,7 @@ function ensure() { if (ready) return; ready = true; for (const a of STARTER) re
 
 function kept() {
     ensure();
-    if (!Array.isArray(S.kept)) { S.kept = STARTER.filter(a => a.first).map(a => a.id); saveSoon(); }
+    if (!Array.isArray(S.kept)) { S.kept = STARTER.map(a => a.id); saveSoon(); }
     return S.kept.filter(id => REG.has(id));
 }
 const usable = id => { const k = kept(), i = k.indexOf(id), a = REG.get(id); return i >= 0 && i < slots() && !!a && a.tier <= tier(); };
@@ -292,5 +292,7 @@ ctx.apps = {
     sdk: { add: addRow, rows: () => [...SDK.keys()], version: SDK_VERSION },
     _badges: () => badgeTotals(),
     debug: { S, RUN, NAV, REG, SDK, SWITCH, HOST, ensure, startApp, stopApp, beat, show, data, forget, granted, usable, register,
+        /** (tests) put the seven examples on this phone's list too */
+        examples() { ensure(); for (const a of EXAMPLES) if (!REG.has(a.id)) register(a); return REG.size; },
         on_(v = true) { SWITCH.on = !!v; }, tier_(n) { TIER = n == null ? null : Math.max(0, Math.min(3, n | 0)); } },
 };

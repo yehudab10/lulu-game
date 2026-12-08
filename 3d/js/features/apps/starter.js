@@ -1,9 +1,9 @@
-// features/apps/starter.js — 📲 the TEN apps that come with a Kumquat (roadmap 63, stage 1). Each one is a short text in
-// Pip (lang.js) — the SAME kind of text a player's app will be — so they are the proof that the box is big enough, the
-// templates the Workshop will "Remix" (stage 2), and the examples in 3d/docs/apps-sdk.md. No imports: node tests run them.
+// features/apps/starter.js — 📲 the THREE apps on a Kumquat + SEVEN examples that are NOT on the phone (roadmap 63,
+// stage 1). Each one is a short text in Pip (lang.js) — the SAME kind of text a player's app will be — so they are the
+// proof that the box is big enough, the things the Workshop will start from (stage 2), and the examples in
+// 3d/docs/apps-sdk.md. No imports: node tests run them.
 //
-// A row: id (k.<name>: "k." = made by Kumquat) · v · blurb (one line in the list) · first (true = already on a new
-// Kumquat 7's four places) · src. The name, the icon and the "about" line are in the app's own first lines.
+// A row: id (k.<name>: "k." = made by Kumquat) · v · blurb (one line in the list) · src. The name, the icon and the "about" line are in the app's own first lines.
 // Rules for an app here: it reads the game only through the SDK table; it must still make sense when she says no to what
 // it asks to see (the read gives `nothing`); nothing in it earns, spends or moves a coin (scripts/tests3d/appscoins.js).
 
@@ -568,15 +568,23 @@ screen main
 end
 `;
 
+const row = a => Object.assign(a, { src: a.src.trim() + "\n" });
+/** ON THE PHONE: three, each one useful in the game and none a copy of something the phone already does (the owner,
+ *  2026-12-08: no clutter). They fit a Kumquat 7's four places with one to spare. */
 export const STARTER = [
-    { id: "k.notes", v: 1, first: true, blurb: "Notes that stay on your phone", src: notes },
-    { id: "k.calc", v: 1, first: true, blurb: "Sums, quickly", src: calc },
-    { id: "k.gas", v: 1, first: true, blurb: "The cheapest pump you know", src: gas },
-    { id: "k.errands", v: 1, first: true, blurb: "What's left on Ima's list", src: errands },
-    { id: "k.stopwatch", v: 1, blurb: "Time a lap around the block", src: stopwatch },
+    { id: "k.gas", v: 1, blurb: "The cheapest pump you know", src: gas },
     { id: "k.record", v: 1, blurb: "Points, tickets and bills", src: record },
+    { id: "k.notes", v: 1, blurb: "Notes that stay on your phone", src: notes },
+].map(row);
+/** NOT on the phone: examples. They prove the box and the screen kit in the tests, they are the worked examples in
+ *  3d/docs/apps-sdk.md, and the Workshop (stage 2) offers them as things to start from. */
+export const EXAMPLES = [
+    { id: "k.calc", v: 1, blurb: "Sums, quickly", src: calc },
+    { id: "k.errands", v: 1, blurb: "What's left on Ima's list", src: errands },
+    { id: "k.stopwatch", v: 1, blurb: "Time a lap around the block", src: stopwatch },
     { id: "k.coach", v: 1, blurb: "When the next coach leaves", src: coach },
     { id: "k.cars", v: 1, blurb: "Where your cars are", src: cars },
     { id: "k.ttt", v: 1, blurb: "You against the phone", src: ttt },
     { id: "k.bubbe", v: 1, blurb: "She always has an answer", src: bubbe },
-].map(a => Object.assign(a, { src: a.src.trim() + "\n" }));
+].map(row);
+export const ALL = STARTER.concat(EXAMPLES);

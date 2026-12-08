@@ -23,6 +23,20 @@ accounts (roadmap 22). It does not touch the phone store's files.
 
 ---
 
+
+> **STAGE 1 AS BUILT (2026-12-07/08).** `3d/js/features/apps/` + tests `apps`, `appslang` + the generated reference
+> `3d/docs/apps-sdk.md`. Where it differs from the plan below, the code and that reference are right:
+> **THREE apps on the phone, not ten** (the owner, 2026-12-08: "idk if we need so many starter apps, prefrbly none at
+> all, but 1-3 could be ok above what the current phone has. i dont want to clutter the phone with unuseful features"):
+> Cheapest Gas, Tickets & Points, Notes; the other seven are examples that are not on the phone (the Workshop's
+> starting points) ·
+> the text library is `string.*` (not `text.*`, which is a screen part) · a handler runs in one go under its
+> 20,000-step budget (about a millisecond or three; no 4 ms slicing was needed) · the tenth example is Tic-tac-toe
+> (Snake needs the drawing canvas, which comes with the Workshop in stage 2) · `remind`, haptics, `world.hours` and the
+> Pro's cop data are not in SDK version 1 yet (rows are only ever added) · the files are `index.js` (the folder),
+> `starter.js` (the apps as text), `sdktable.js` + `sdk.js` · what an app remembers is in the browser's own storage
+> beside the save until stage 3 gives it a home on her account.
+
 ## 1. The plan in 15 lines
 
 1. Her phone gets ONE new icon, **Apps**. Inside: the apps she has, **the Grove** (where players' apps are found),

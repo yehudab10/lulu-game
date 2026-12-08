@@ -1,5 +1,5 @@
 // Writes 3d/docs/apps-sdk.md — the makers' reference for apps on the Kumquat phones (roadmap 63) — FROM the code:
-// the SDK table (3d/js/features/apps/sdktable.js), the screen kit + the limits (lang.js) and the starter apps.
+// the SDK table (3d/js/features/apps/sdktable.js), the screen kit + the limits (lang.js) and the starter apps and the examples.
 //
 //   node scripts/apps-sdk-doc.js            # write the file
 //   node scripts/apps-sdk-doc.js --check    # exit 1 if the file on disk is out of date
@@ -49,7 +49,7 @@ async function build() {
     o.push("## A whole app");
     o.push("");
     o.push("```");
-    o.push(S.STARTER.find(a => a.id === "k.stopwatch").src.trimEnd());
+    o.push(S.ALL.find(a => a.id === "k.stopwatch").src.trimEnd());
     o.push("```");
     o.push("");
     o.push("## The language");
@@ -138,14 +138,15 @@ async function build() {
     o.push("");
     o.push(`A phone keeps ${D.SLOTS.slice(1).join(" / ")} apps (Kumquat 7 / 7 Pro / Ultra). The Kumquat Mini has no Apps.`);
     o.push("");
-    o.push("## The apps that come with the phone");
+    o.push("## The three apps on the phone, and seven examples");
     o.push("");
-    o.push("They are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`.");
+    o.push("All ten are written in Pip like any other app: read them in `3d/js/features/apps/starter.js`. Only the first three are");
+    o.push("on a phone; the rest are examples (the Workshop will offer them as things to start from).");
     o.push("");
     o.push("| App | What it shows off |");
     o.push("|---|---|");
     const SHOWS = { "k.notes": "a text box, a list, a second screen, `store`", "k.calc": "`columns` as a keypad, functions", "k.gas": "a public read, `pick`, `list.sort`, the one thing an app can do on the map (`map.ping`)", "k.errands": "a read she is asked about, `progress`, what to show when she says no", "k.stopwatch": "`every`, `time.now()`, buttons that change their word", "k.record": "several reads, `list.where`, `list.sum`", "k.coach": "a countdown that redraws every second", "k.cars": "a screen that takes a thing (`-> car(c)`)", "k.ttt": "a game: a board in `columns`, a little opponent, a score in `store`, `sound.play`", "k.bubbe": "`after`, `math.random`, an `icon`" };
-    for (const a of S.STARTER) { const c = L.compile(a.src); o.push(`| **${c.ast ? c.ast.name : a.id}** (\`${a.id}\`) | ${SHOWS[a.id] || a.blurb} |`); }
+    for (const a of S.ALL) { const c = L.compile(a.src); o.push(`| **${c.ast ? c.ast.name : a.id}** (\`${a.id}\`)${S.STARTER.includes(a) ? " — on the phone" : ""} | ${SHOWS[a.id] || a.blurb} |`); }
     o.push("");
     o.push("## Picture names (for `icon`)");
     o.push("");

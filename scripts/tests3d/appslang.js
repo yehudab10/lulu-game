@@ -1,5 +1,5 @@
 // 📲 PIP + THE BOX, pure (features/apps/lang.js, sdktable.js, starter.js — roadmap 63), run in Node: no browser work, fast.
-//   • the language: every starter app compiles, prints back to the SAME tree (the Steps editor will rely on it), runs
+//   • the language: every app we ship (the phone's three + the seven examples) compiles, prints back to the SAME tree (the Steps editor will rely on it), runs
 //   • THE BOX: endless loops, runaway text / lists / records / recursion / nesting, hoarding, the three forbidden names,
 //     things that are not Pip — each one contained with a plain sentence, in a blink, never a throw
 //   • the doors: a read she said no to gives nothing; a thing an app DOES only works from her own press, one a press;
@@ -37,21 +37,21 @@ module.exports = {
 
     // ── the starter apps ──
     let rtOk = 0; const sizes = [];
-    for (const a of S.STARTER) {
+    for (const a of S.ALL) {
       const c = L.compile(a.src, sdk);
       if (!c.ok) { t.check(`${a.id} compiles`, false, `line ${c.error.ln}: ${c.error.message}`); continue; }
       const p1 = L.print(c.ast), c2 = L.compile(p1, sdk);
       if (c2.ok && JSON.stringify(L.bare(c.ast)) === JSON.stringify(L.bare(c2.ast)) && L.print(c2.ast) === p1) rtOk++; else t.check(`${a.id} prints back to the same tree`, false, c2.error ? c2.error.message : "different");
       sizes.push(a.src.length);
     }
-    t.check(`all ${S.STARTER.length} starter apps compile and print back to the SAME tree (and the print is stable)`, rtOk === S.STARTER.length && S.STARTER.length === 10);
-    t.check(`…each a short text (the biggest ${Math.max(...sizes)} letters of ${LIM.src} allowed), with a name, a drawn icon and an "about"`, Math.max(...sizes) < LIM.src / 4 && S.STARTER.every(a => { const c = L.compile(a.src, sdk).ast; return c.name && c.icon && c.icon.glyph && /^#[0-9A-Fa-f]{6}$/.test(c.icon.colour) && c.about; }));
-    t.check("four of them are on a new Kumquat 7 (its four places), ids are k.<name>, no two alike", S.STARTER.filter(a => a.first).length === D.SLOTS[1] && S.STARTER.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.STARTER.map(a => a.id)).size === 10);
-    const usesAll = new Set(); for (const a of S.STARTER) for (const u of L.compile(a.src, sdk).uses) usesAll.add(u);
-    t.check("what an app asks to see is worked out from its text (Cheapest Gas: the map; Notes: nothing)", L.compile(S.STARTER.find(a => a.id === "k.gas").src, sdk).perms.join() === "map" && L.compile(S.STARTER.find(a => a.id === "k.notes").src, sdk).perms.length === 0);
+    t.check(`all ${S.ALL.length} apps (the phone's three + seven examples) compile and print back to the SAME tree (and the print is stable)`, rtOk === S.ALL.length && S.ALL.length === 10);
+    t.check(`…each a short text (the biggest ${Math.max(...sizes)} letters of ${LIM.src} allowed), with a name, a drawn icon and an "about"`, Math.max(...sizes) < LIM.src / 4 && S.ALL.every(a => { const c = L.compile(a.src, sdk).ast; return c.name && c.icon && c.icon.glyph && /^#[0-9A-Fa-f]{6}$/.test(c.icon.colour) && c.about; }));
+    t.check("NO CLUTTER (the owner, 2026-12-08): three apps on the phone — Cheapest Gas, Tickets & Points, Notes — with a place to spare on a Kumquat 7; the other seven are examples, not on the phone", S.STARTER.map(a => a.id).join() === "k.gas,k.record,k.notes" && S.STARTER.length < D.SLOTS[1] && S.EXAMPLES.length === 7 && S.ALL.every(a => /^k\.[a-z]+$/.test(a.id)) && new Set(S.ALL.map(a => a.id)).size === 10);
+    const usesAll = new Set(); for (const a of S.ALL) for (const u of L.compile(a.src, sdk).uses) usesAll.add(u);
+    t.check("what an app asks to see is worked out from its text (Cheapest Gas: the map; Notes: nothing)", L.compile(S.ALL.find(a => a.id === "k.gas").src, sdk).perms.join() === "map" && L.compile(S.ALL.find(a => a.id === "k.notes").src, sdk).perms.length === 0);
     // every starter, mashed, with everything allowed and with everything refused
     let mash = 0, mashErr = [], worst = 0;
-    for (const allow of [true, false]) for (const a of S.STARTER) {
+    for (const allow of [true, false]) for (const a of S.ALL) {
       const rt = new L.Runtime(L.compile(a.src, sdk).ast, host(allow)); rt.open(); if (rt.err) mashErr.push(a.id + " open: " + rt.err.message);
       for (let i = 0; i < 120 && !rt.dead; i++) {
         const v = rt.render(); if (v.error) mashErr.push(`${a.id} draw line ${v.error.ln}: ${v.error.message}`);
@@ -65,7 +65,7 @@ module.exports = {
       if (rt.dead) mashErr.push(a.id + " died: " + rt.dead);
       rt.close();
     }
-    t.check(`mashed at random — allowed everything, then refused everything — no starter app ever trips (${mash} presses; the busiest press used ${worst} of ${LIM.steps} steps)`, mashErr.length === 0 && mash > 800 && worst < LIM.steps / 4, [...new Set(mashErr)].slice(0, 4).join(" | "));
+    t.check(`mashed at random — allowed everything, then refused everything — none of the ten ever trips (${mash} presses; the busiest press used ${worst} of ${LIM.steps} steps)`, mashErr.length === 0 && mash > 800 && worst < LIM.steps / 4, [...new Set(mashErr)].slice(0, 4).join(" | "));
 
     // ── THE BOX ──
     const box = (label, src, want, presses = 1) => { const r = run(src, presses); const e = r.compile || r.err; const ok = !!e && want.test(e.message) && (r.ms || 0) < 1500; t.check(label, ok, e ? `${e.kind}: ${e.message}${r.ms != null ? ` (${r.ms} ms)` : ""}` : "no error"); return r; };
@@ -127,7 +127,7 @@ module.exports = {
     t.check(`what an app remembers stops at ${LIM.store / 1024} KB (store.set is refused, the rest stays)`, /saved things are full/.test(st.err || "") && st.size <= LIM.store, JSON.stringify(st));
 
     // ── 6,000 broken programs ──
-    const srcs = S.STARTER.map(a => a.src), words = ["if", "then", "end", "do", "for", "each", "in", "while", "screen", "button", "text", "var", "function", "return", "go", "back", "after", "every", "on", "open", "app", "->", "..", "==", "(", ")", "[", "]", "{", "}", ",", "=", "+", "-", "*", "/", "#", ".", '"', "\n", "\n", " ", "x", "n", "1", "0", "nothing", "true", "list.add", "store.set", "map.ping", "wallet.coins()", "world.fuel()", "__proto__", "constructor", "'", "\\", "-- note", "~=", "and", "or", "not", "row", "input", "columns", "icon", "break"];
+    const srcs = S.ALL.map(a => a.src), words = ["if", "then", "end", "do", "for", "each", "in", "while", "screen", "button", "text", "var", "function", "return", "go", "back", "after", "every", "on", "open", "app", "->", "..", "==", "(", ")", "[", "]", "{", "}", ",", "=", "+", "-", "*", "/", "#", ".", '"', "\n", "\n", " ", "x", "n", "1", "0", "nothing", "true", "list.add", "store.set", "map.ping", "wallet.coins()", "world.fuel()", "__proto__", "constructor", "'", "\\", "-- note", "~=", "and", "or", "not", "row", "input", "columns", "icon", "break"];
     let threw = [], ranOk = 0, slow = 0, t0 = Date.now();
     for (let i = 0; i < 6000; i++) {
       let src;
