@@ -57,6 +57,8 @@ module.exports = {
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`);
     await t.frames(6); await W.moved(t);
     t.check(`✋ at the doors: "${await label()}"`, /GLATT MAHAL/.test(await label()));
+    const pins = await g(`ctx.pins.list().filter(p => /:market$/.test(p.id)).map(p => p.id + "@" + p.spot)`);
+    t.check(`📍 on the 📱 Map in both towns (${pins})`, pins.includes("lakewood:market@market") && pins.includes("midwood:market@market"));
 
     // ════ 2. inside (in Chanukah) ════
     await g(`(ctx.market.debug.room.SEASON.force = "chanukah", true)`);
@@ -140,6 +142,10 @@ module.exports = {
     // ════ 7. Ima's shopping: three things → the cart → the self-checkout → the list ticks ════
     await g(`(ctx.day.list(), ctx.day.debug.DAY.list.includes("glattmahal") || ctx.day.debug.DAY.list.push("glattmahal"), ctx.day.debug.activate(), true)`);
     t.check("📝 Ima's list can send her here (the list item exists)", await g(`ctx.day.list().some(x => x.id === "glattmahal" && !x.done)`));
+    const idle = await g(`(() => { const S = ctx.day.debug.S, was = S.active; S.active = false; const on = ctx.market.debug.SL.onList(); S.active = was; return { on, back: ctx.market.debug.SL.onList() }; })()`);
+    t.check(`…only while the day runs ("not today" / home: no rings, nothing charged for a list that can't tick) (${JSON.stringify(idle)})`, idle.on === false && idle.back === true);
+    const beam = await g(`(() => { const t = ctx.day.debug.target(), s = ctx.town.spot("market"), m = ctx.town.spot("makolet"); return { kind: t && t.kind, at: t && t.x != null && [s, m].some(q => q && Math.hypot(t.x - q.x, t.z - q.z) < 0.5) }; })()`);
+    t.check(`…and in town the list's light column stands over a door it needs (${JSON.stringify(beam)})`, beam.kind === "spot" && beam.at);
     await g(`(ctx.market.debug.OUT.at = null, true)`);
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`); await t.frames(4); await W.moved(t);
     await g(`(ctx.market.debug.room.SEASON.force = "pesachPrep", true)`);
@@ -185,6 +191,11 @@ module.exports = {
     await t.until(`__lulu3d.ctx.town.active && __lulu3d.ctx.town.id === "midwood"`, "into Midwood", 8000);
     await t.frames(10);
     t.check("🏬 Midwood's Glatt Mahal (Avenue L) has its door", await g(`!!ctx.town.spot("market")`));
+    await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+    await t.until(`__lulu3d.state === "footRun"`, "out on foot in Midwood", 8000);
+    await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 9 - s.ux * 6, 0.05, s.z + s.nz * 9 - s.uz * 6); F.phase = "walk"; if (ctx.foot.obj) { ctx.foot.obj.position.copy(F.pos); ctx.foot.obj.rotation.y = Math.atan2(-s.nx, -s.nz); } if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(-s.nx, -s.nz) + 0.35; return true; })()`);
+    await t.frames(2); await g(`(ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(60); await W.moved(t);
+    await t.shot("outside-midwood");
 
     { const r = await W.report(t); W.log(r); W.check(t, "market", r, ["nan", "underground", "inwall", "invisible"]); await W.reset(t); }
   },

@@ -102,6 +102,10 @@ on("boot", () => {
     if (!SWITCH.on) return;
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 2.6, door: true, walkIn: { id: marketDef.id }, short: "GLATT MAHAL",
         label: () => `🛒 ${isOpen() ? "GO INTO GLATT MAHAL" : "GLATT MAHAL — " + (shutFor() ? "CLOSED FOR PESACH" : kit.closedLine(OPEN))}`, act: () => enter() });
+    // 📍 on the 📱 Map (features/pins), both towns: the doors' spot
+    if (ctx.pins && ctx.pins.add) for (const t of Object.keys(TOWNS)) {
+        try { ctx.pins.add({ id: `${t}:market`, town: t, spot: "market", cat: "shops", icon: LIST.icon, name: "Glatt Mahal", sub: `the supermarket · ${TOWNS[t].street}` }); } catch (e) { /* (the map without it) */ }
+    }
     // 📝 Ima's list: the Thursday-night shopping (once a day like every item; done when she pays at a till)
     if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, ima: LIST.ima, can: () => !shutFor() });
 });
