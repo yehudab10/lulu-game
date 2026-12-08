@@ -1,6 +1,6 @@
 # ci/phonestore — roadmap 59: 📱 the phone store, phone security + hacking, the feds
 
-**Status (2026-12-07): APPROVED — the owner: "Use its picks" (every decision below as recommended: 3 = the radar buzz). Building stage (a).** The owner: "the phone store and phone system need to be really well
+**Status (2026-12-07): APPROVED — the owner: "Use its picks" (every decision below as recommended: 3 = the radar buzz). Stage (a) LANDED + ON 2026-12-07; (b) and (c) come back to the owner as their own plans.** The owner: "the phone store and phone system need to be really well
 and must be really planned out. we also don't want any bugs in the experience." Nothing is on `main`. The branch holds a
 working DRAFT (stage a + a sketch of stage b, switch OFF): a prototype to learn from, not the thing we ship. After the go we
 build stage (a) only, prove every edge case below with a test, play it on a phone-sized page and with a pad, and only then

@@ -6,8 +6,8 @@
 // (features/phone), never a number. Every model keeps everything the ones below it do; the Mini (the phone she has today)
 // always works and keeps every app. A coin SINK only (golden rule 5): a trade-in is money OFF, never coins back.
 
-/** THE SWITCH: OFF until the landing is looked at. `?phonestore=1` turns it on for a page, `?phonestore=0` off. */
-export const SWITCH = { on: false };
+/** THE SWITCH — ON for players since 2026-12-07 (it landed off). `?phonestore=0` turns it off for a page, `?phonestore=1` on. */
+export const SWITCH = { on: true };
 export const ID = "phonestore";
 
 /** What a model adds to her 📱 (cumulative: a model has its own + every one below it). */
