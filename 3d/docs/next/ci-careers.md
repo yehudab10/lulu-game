@@ -1,0 +1,763 @@
+# ci/careers — roadmap 64: 💼 become anyone (careers and roles, GTA-level freedom)
+
+**Status (2026-12-07): A PLAN ONLY, waiting for the owner's go.** No game code until the owner approves. Every number
+below is a first number for `features/careers/data.js`; the builder may tune them inside the caps, never past them.
+
+> The owner, 2026-12-07: "It's in regards to the status a person brings tho I do believe that we have an agent already
+> building upon that somewhat so they will need to collaborate with each other. I want more gta level style freedom.
+> People should have tons of agency — eventually being able to become mayor. Or an advisor. Or a mafia gangster. A
+> lawyer. A clerk. A cop. A judge. A nurse. A cult leader? A terrorist? A farmer? Multiple things. This would need to be
+> built first as a roadmap and with the details already baked in and then it would get to building. Bonus points if we
+> can incorporate the phone apps builder thing into it so devs can make their apps more immersive and useful potentially."
+
+**Agreed with the owner before planning:** **no terrorist role**, and no terrorism, bombs or attacks on civilians in any
+form or under any other name (the game's own rule: no conflict or security-threat content, `3d/docs/next/ISRAEL.md`;
+App Store rules; real-world harm). The "cult leader" is a **clearly secular parody** only: a self-help seminar /
+pyramid-scheme "movement" that never touches Judaism or any faith, nothing holy, no clergy look. The mafia stays
+cartoon, built on the underworld that exists.
+
+## 1. The plan in 15 lines
+
+1. ONE career model for every role (`features/careers/` → `ctx.careers`): a role is a DATA row (where, ways in, ranks,
+   what a shift is, pay, how she leaves, what she may do to NPCs and to players). No role is a one-off.
+2. Ways in are the same six for every role: **apply** at a desk that asks · **an exam** (a short minigame: the bar exam,
+   the academy, the triage test, the civil-service stamp test) · **connections** (power's rung, a react favour, purpose's
+   reference letter) · **an election** · **rising through deeds** (the Fixer's jobs → the family) · **buying in** (land, a room).
+3. A SHIFT is 6–12 minutes of real activity on systems that exist (cops' chases + the street's crime, the ER bedside,
+   City Hall's windows, Courtroom 2B, the underworld's jobs, the market). Clock in where the role lives, clock out any
+   time. Nobody is ever scheduled: no chores, no penalty for not working.
+4. Ranks (4–5 a role) come from shifts done well + real days in the rank; each rank OPENS something (a power, a place,
+   a person's line), not a bigger number.
+5. Pay goes through earn's per-real-day ledger: ≤ 2 shifts a role a real day, **≤ 500 coins a real day from ALL careers
+   together** (golden rule 5). **Nothing done to another player ever pays coins.**
+6. Up to 3 roles at once, only one of them a public office (mayor / judge), a short conflicts table.
+7. Status is NOT a new number: it is power's rung + react's five facts + purpose's look, read live. Careers adds an
+   "office" part to power's standing (≤ 15) and deeds to react. Agreed names with purpose: §5.
+8. Roles: cop · lawyer (defence or the DA) · judge · nurse (+ the ambulance) · clerk · advisor · mayor · the mafia ·
+   the guru (secular parody, 18+) · farmer · reporter (new: the check on player power). The NPC mayors, Captain
+   Ostrow, Judge Pfeffer and Judge Kessler stay exactly as they are; player roles stand beside them.
+9. Players vs players: heavy things (an arrest, a prosecution, a verdict) happen only to a player who switched
+   **⚖️ Player law** on, only for something THE GAME saw her do, and always run on HER OWN device under the game's own
+   rules. Offline players are never touched. Five fairness rules (§8).
+10. The player mayor: ONE real mayor per town for the whole world, chosen in a real election every 2 real weeks (the
+    relay; the owner's word). Players' votes + the town's NPC voters, half each. Powers = silly local decrees that land
+    on everyone equally, inside bands. Two-term limit, scandals, recall.
+11. Apps (the bonus): a "Her work" permission group and `job.*` + three public `world.*` rows, so makers build the case
+    book, the campaign app, the dispatch screen, the market prices. Read-only; one action (ping a call).
+12. Gates: Dina's mode none; `ctx.adult` for the guru + the mafia's card game; US only (abroad a role just pauses);
+    no shift starts on Shabbos / Yom Tov; old saves start with no role; all of it over the air.
+13. Server: elections + office holders + reports + the official titles need `server/civic.mjs` (stages 4–5). Stages
+    1–3 are client only.
+14. Six stages, each something a player notices: (1) get a job: cop + nurse · (2) the courthouse + City Hall: lawyer,
+    judge, clerk · (3) the other side of town: mafia, farmer, guru · (4) the town hall: advisor, reporter, the election
+    · (5) player law · (6) families + turf.
+15. 18 numbered decisions for the owner at the end (§17), my pick first on each.
+
+## 2. What a player sees (the test of the plan)
+
+**A week, lawful.** Lulu reads the HELP WANTED board outside the Midwood precinct: "NOW HIRING — must own shoes". At
+the desk Officer Pomerantz ASKS what she needs (rule 13) → "Join the force" → the academy is three minutes on the rest
+area's parking course: a foot obstacle run (roll, vault, the jump), a radio-codes quiz ("10-4 means…? a) yes b) a
+bagel order"), and parking a cruiser. She passes. A uniform in her closet, 💼 Work in her 📱. Her first shift is a
+ride-along with Officer Knish: a porch pirate on East 15th (crime's street crime, now hers to stop), a radar hour on
+Ocean Parkway (law's trap, from the other side: ticket an NPC speeder, he argues), a lost kid back to his door. 142
+coins, 3 service points. Two weeks of evenings later she's a Sergeant; Sol pours her coffee "for the badge". She
+studies for the bar on the side, passes on the second try, and defends Mr. Pincus over his bench in Courtroom 2B.
+
+**A week, crooked.** Lulu has done the Fixer's packages for a month. The payphone rings: "Someone wants to meet you.
+The back of the Thirsty Scholar. Wear something nice." Don Zalman "the Herring" Shpilkis, a small man with a huge
+napkin, makes her an associate. She collects "insurance" from three NPC shops a day (a cop can see her), runs a hot
+truck of cholent pots to Velvel's, and climbs to Capo with a crew of NPC goons. The Bureau of Beeps' van appears on her
+block (phone store stage 3 reads the same record). She's also a Sergeant. Internal Affairs gets curious.
+
+**A month, to mayor.** Lulu is A Macher (power rung 3), a clerk at Borough Hall, and an advisor to Mayor Marxdani,
+whose speeches she now writes. On the 1st of the next term she files Form C-1 ("in triplicate") with 1,000 coins and 50
+signatures from Midwood's households. Her drawn poster goes up on the town's poster walls (everyone online sees it).
+She holds a rally on Avenue J, wins the debate in the council chamber with three good picks, gets Sol's endorsement and
+loses Big Schlomo's. Election night: 41 % of players' votes, 55 % of the NPC voters: Mayor Lulu. Her first decree:
+Free Parking Fridays. Marxdani demands a recount from a pickle stand. The Shmooze's reporter (another player) writes
+"MAYOR'S FIRST WEEK: PARKING FREE, PIGEONS FURIOUS".
+
+## 3. Rules every role follows
+
+- **Golden rule 5.** Pay through earn's ledger: a kind `career` on `features/earn`'s per-real-day ledger, cap
+  `CAREER_DAY` = 500 across all roles; per role ≤ 2 shifts a real day. Rackets, farm sales and the mayor's stipend
+  count in the same cap. Sinks (exam fees, filing fees, seeds, uniforms) are never refunded. Nothing done to, for or
+  against another player pays coins. A loop test (§15) runs 20,000 random career actions: coins never rise past the cap.
+- **No chores.** Nothing is scheduled. Not working costs nothing but the pay. A rank never drops from not playing.
+- **She gets what she came for (rule 13).** Every desk ASKS; a role's business is one labelled row among the place's
+  others; "Not now" goes back to the menu; a real block is one plain line ("You've got a warrant, sweetie. Cops don't.").
+- **Calm budget.** No pop-ups. A call is a bubble, a 💬 row, or the person walking up. A shift's line on the HUD is an
+  `H.objective` (put-away-able; a call she accepted with a timer can't go, as now).
+- **Golden rule 12.** Uniforms are real clothes pieces; the exams are drawn minigames, not quizzes in a grey box; every
+  rank-up is a small scene (a pin on her lapel, a handshake, the photo for the wall) — not a toast.
+- **Words.** Interface text by `3d/docs/words.md`; characters keep their voice. **No free text between players** in any
+  role: speeches, debates, verdicts, reporters' stories are PICKED lines. Names (a family, a farm, the welcome sign)
+  go through `accounts/rules.js › checkText`.
+- **No real-world politics** in elections: no real parties, slogans, issues or people; every policy is a silly LOCAL
+  one (parking, pigeons, kugel). Nothing religious is a policy, a racket, a seminar topic, a reward or a prop.
+
+## 4. The career model (ONE engine)
+
+### 4.1 A role is a data row (`features/careers/roles/<id>.js`, collected in `roles/index.js`)
+
+```js
+{ id: "cop", name: "Police officer", icon: "badge",           // a drawn icon in core/icons.js
+  home: ["mw:precinct", "lw:precinct", "hw:trooper"],          // where she clocks in (places / town spot ids)
+  region: ["us"], adult: false,                                // ctx.region / ctx.adult gates; Dina's mode: never
+  ways: ["apply", "exam"],                                     // §4.2
+  need: { warrant: false, notorietyMax: 2, convictedDays: 7 }, // checked at the desk, said in one line if not met
+  exam: "academy",                                             // features/careers/exams/academy.js
+  ranks: [ { name: "Probie", sp: 0 }, { name: "Officer", sp: 12, opens: [...] }, ... ],
+  shift: { mins: [6, 10], calls: "cop" },                      // the call table in roles/cop.js
+  pay: [[90, 120], [120, 160], [150, 200], [180, 240], [220, 280]],   // coins a shift by rank (inside CAREER_DAY)
+  uniform: ["copTop", "copCap"],                               // clothes pieces, style "uniform"
+  strikes: { onShiftCrime: 1, convicted: 2, envelopeFound: 3 },
+  conflicts: [],                                               // §4.6
+  players: { look: true, light: ["help", "warn"], heavy: ["arrest"] } }   // §8: what she may do to players, by class
+```
+
+Adding a role later = one file + its exam + its call table + a test. The engine never names a role.
+
+### 4.2 Ways in (the same six)
+
+| way | how it plays | used by |
+|---|---|---|
+| **Apply** | the role's desk ASKS (rule 13): "Join the force" / "Apply for a job" beside the place's other rows; requirements said in one line each; passing = the uniform in her closet + 💼 Work | every role |
+| **Exam** | a 2–4 minute drawn minigame at a real place, a fee (a sink), one retry a real day, a pass mark; passing is kept forever (the bar card / the licence in 📱 › 💼) | cop (academy), lawyer (bar), nurse (triage), clerk (civil service), judge (the bench test) |
+| **Connections** | skip a requirement or a wait: power rung ≥ N, a react favour called in (`ctx.react` favours of kind `open`), purpose's reference letter (`ctx.purpose.reference()`), a role she already holds | advisor (needs one), clerk / nurse (a reference skips the wait), judge (a mayor's nomination) |
+| **Election** | filing → campaign → the vote → the term (§6.7) | mayor |
+| **Rising by deeds** | the existing jobs count: the Fixer's packages / wheelman / tail jobs → the family's call | mafia |
+| **Buying in** | land at the realtor / a room at the TKA Hotel's conference floor (through their hooks) | farmer, guru |
+
+### 4.3 Ranks
+
+- Service points (SP) a shift: done well 3 · okay 2 · walked off 1. The shift's own score decides "well".
+- Thresholds (all roles): rank 2 at 12 SP · rank 3 at 36 + its rank event · rank 4 at 80 + 7 real days in rank 3 ·
+  rank 5 at 150 + 14 real days in rank 4 + a connection (power rung ≥ 3 OR a react favour). With ≤ 2 shifts a role a
+  real day, the top takes ≥ ~25 real days: a long arc, never a grind in one sitting.
+- A rank event is one short scene in the place (the pin on her lapel, the partners' dinner, Ima's phone call "my
+  daughter the SERGEANT"), a scrapbook sticker and a `ctx.earn.first` (≤ once, the small-firsts cap).
+- Each rank OPENS something (§6 lists them). Ranks never decay from absence.
+
+### 4.4 A shift
+
+1. Clock in at the role's home: ✋ at the locker / the desk / the barn door → the uniform goes on (the closet's change
+   animation; her own outfit comes back at clock-out).
+2. A shift is 6–12 minutes of play with 2–4 CALLS drawn from the role's call table, seeded per shift (a reload never
+   re-rolls; the shift is saved like the lockup is). Calls arrive as a person walking up, a radio bubble, or a row on
+   💼 Work; each points with the ONE ping (`features/pins`).
+3. Clock out: back at the home, or 📱 › 💼 Work › "End my shift" anywhere (pay for calls done; never a penalty).
+   Knocked out / arrested / leaving the town → the shift ends with what was done.
+4. One shift at a time. A shift doesn't start in a chase, on Shabbos / Yom Tov (US clock), abroad, or in a party
+   lobby activity (a 🎉 party's Free Roam is fine: §10).
+
+### 4.5 Pay, quitting, firing, getting caught
+
+- Pay by rank (`pay` in each row; every role's top is ≤ 280 a shift) + the day's career cap. Paid at clock-out,
+  through `ctx.earn` (the ledger kind `career`), never above the cap (paid 0 past it, with one line: "the payroll
+  office closed for the day").
+- **Quit**: 📱 › 💼 Work › the role › Quit (asks once). Coming back within 30 real days = one rank lower, the exam
+  kept; after that, the exam is kept and she starts at rank 1.
+- **Strikes** (per role, fade after 14 real days): a crime a cop SAW while on shift (1), a conviction for a charge
+  weighted ≥ 3 (2), an envelope the Shmooze found out (3), a judge's 3 reversed verdicts (2), a confirmed abuse report
+  from players (3). **3 strikes = fired**: the role's door says so in one line; reapply after 7 real days at rank 1.
+- **Suspended**: arrested while holding a public role (cop, judge, clerk, mayor's advisor) = no shifts for 3 real days
+  (a 💬 row); convicted = a strike as above. Mayors: §6.7 scandals.
+- **Caught** = the game's own law: every racket, bribe or theft is a charge in `ctx.law` (`addCharge`) with its court
+  lines; courts and fines are law's, never a copy.
+
+### 4.6 Holding more than one
+
+- Up to **3 roles** at once; **one public office** among them (mayor OR judge).
+- Conflicts: judge ✗ lawyer · mayor ✗ judge · mayor ✗ clerk (she'd be her own window) · the DA branch ✗ defence
+  branch. Everything else may combine — **including a cop in the mafia**, which is the corrupt-cop story: each shift
+  she works while in the family rolls Internal Affairs (underworld's I.A. stings, 1 in 12 a shift); caught = fired
+  from the force + a charge. Freedom with a cost.
+- 📱 › 💼 Work lists her roles, rank, SP to the next, today's pay vs the cap, strikes, the exam cards.
+
+### 4.7 Save (`lulu3dSave › f.careers`, one key; a missing or broken key = no roles)
+
+`{ v: 1, roles: { <id>: { rank, sp, since, rankAt, strikes: [[at, n]], susp, quitAt, branch } }, exams: { <id>:
+passedAt }, tries: { <id>: dayKey }, shift: { role, seed, calls, done, at } | null, pl: "off" | "friends" | "all",
+showTitle: bool }`. Pay lives in earn's ledger, not here. Nothing about any other player is saved here.
+
+## 5. Status — built on purpose, power and react (no second copy)
+
+| what | owner | careers' part |
+|---|---|---|
+| standing + rungs (Nobody → Gantzer Macher) | power (`ctx.power.standing()`) | a new optional part **"office"** (≤ 15 weight): mayor 15 · judge 12 · rank-5 anything 8 · rank-3+ public role 5 — one labelled input to `power/rules.js › standing(f)` (`f.office` from `ctx.careers.office()`), powerrules' loop proof kept green (decision 11) |
+| the five facts (generous · crooked · wild · feared · trusted) per group + person | react (`ctx.react.did`) | each role's deeds go to the right group: a fair arrest → trusted (law); a racket round → feared (block) + crooked (trade); a kind nurse → trusted (block); a guru seminar → crooked (trade); a judge's lenient ruling → generous (hall). Data, in each role file |
+| her look + the needs layer + the résumé | purpose (`ctx.purpose.look/dressed/townLook/lookKey/needsOn`) | uniforms are clothes pieces with style `uniform`; purpose decides what they mean to the look (§5.1) |
+| people noticing her | connect (`ctx.connect.add`) | rows per rank ("Officer Lulu! Coffee's on me." — a waived coffee, never coins) |
+| the scrapbook | meta | stickers per rank event |
+
+**What careers exposes** (`ctx.careers`): `on` · `roles()` → `[{ id, rank, rankName, since, onShift }]` · `has(id)` ·
+`rank(id)` → 0 (none) … 5 · `onShift()` → id | null · `title()` → "Sgt. Lulu" | null · `office()` → 0–15 · `nextShift()`
+→ `{ role, place }` | null (where she'd clock in; never a time — nothing is scheduled) · events `careers:role { role,
+rank, how: "hired" | "promoted" | "quit" | "fired" | "elected" | "lost" | "suspended" }`, `careers:shift { role, on }`.
+
+### 5.1 Agreed with purpose (`ci/purpose`, roadmap — places worth going for)
+
+_Proposed 2026-12-07 by message; the answers are written here when they come (§18 keeps the exchange)._
+1. Purpose's stage-4 résumé reads `ctx.careers.roles()` for one line per role.
+2. A `uniform` piece: on shift it reads as "dressed for work" to purpose's look; off shift as plain.
+3. Purpose's sem reference letter is one "reference" in a careers application (`ctx.purpose.reference()`).
+4. `ctx.careers.nextShift()` is there for purpose's needs layer if it wants a pin.
+5. A uniform never blocks and never opens a dress-code door.
+
+## 6. Every role in detail
+
+Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
+
+### 6.1 👮 Cop — the precincts (Midwood, Lakewood) + Trooper Post 7
+
+- **In:** apply at Officer Pomerantz's desk (needs: no warrant, notoriety level ≤ 2 "Person of interest", no
+  conviction in 7 real days) → **the academy** (exam, 60 coins): on the nearest rest area's parking course (the lot
+  exists): a foot obstacle run with the roll / vault / jump (moves), the radio-codes quiz (3 picks, comedy answers), park
+  the cruiser in a bay (the parking challenge's scoring). Pass = 2 of 3.
+- **Ranks:** Probie (ride-along with Officer Knish; Knish drives) → Officer (her own cruiser: rides' shell + law's
+  `lightBar`) → Sergeant (the radar gun on Ocean Parkway's trap; can write NPC tickets) → Detective (cases: the safes'
+  burglaries, react's secrets, the porch-pirate ring — a 3-step investigation across shifts) → Lieutenant (the
+  Captain's right hand: picks the shift's patrol area; Ostrow's lines change; her name on the precinct's board).
+  Captain Ostrow stays the NPC captain above her.
+- **A shift's calls** (all existing NPC systems, from the other side): the street's crime (`crime/others.js`: the cups
+  table, the watch guy, the porch pirate → she stops them; crime's report/foil already has the beats) · underworld's
+  pickpockets, road-ragers, gang cars (`copBust`, `reward.bust` becomes SP, not coins, while on shift) · a radar hour
+  (law's `trap`: clock an NPC speeder, the traffic stop with react's stances — he's kind, blunt, lies, offers a
+  "donation") · a tamper repair to guard (tamper's crew) · a lost kid / a locked-out neighbour (homes) · a parade or a
+  protest to keep moving (cityhall's protests, seasons' parade) · "Shomrim on the radio" (community).
+- **Pay:** 90–120 · 120–160 · 150–200 · 180–240 · 220–280.
+- **Corruption:** underworld's Kugel Fund already exists for crooked cops: as a cop, NPCs offer envelopes at stops;
+  taking one = crooked + coins inside the cap, and the I.A. sting odds that exist (caught = fired + BRIBERY in court).
+- **To players:** §8 (an arrest only under Player law, only a player already wanted, the same court).
+
+### 6.2 ⚖️ Lawyer — the courthouses (defence, or the DA's office)
+
+- **In:** **the bar exam** at the courthouse clerk's window (exam, 150 coins, one try a real day): three rounds in
+  Courtroom 2B, empty after hours — **Objection!** (a witness's lines scroll; tap at the one that's wrong: timing),
+  **Cite the precedent** (match the charge to the joke case: "State v. Kugel, 1987"), **Billable hours** (fill the
+  timesheet before the clock: a quick sort). Pass = 2 of 3; Abba texts.
+- **Branch at rank 2:** Defence (the existing tiers from the defendant's side) or **the DA** (prosecutes NPC cases).
+- **Ranks:** Fresh Out (plays like the Public Defender tier: may blunder) → Associate (Local Attorney's numbers) →
+  Partner (Hotshot's) → Name Partner (her name on an office door: a storefront leased through playershops' lease flow
+  as an "office" kind — a sink, decor) → Of Counsel (Judge Pfeffer asks her opinion; the bench test opens).
+- **A shift:** the docket (`ctx.civic.courts.addCase` — Courtroom 2B's cases are already data): NPC clients from the
+  street (the cups-table man she saw arrested; Mr. Pincus's bench; Shloime's custody case gets a second lawyer; react's
+  cast in trouble: Ezzy's wallet). A case = meet the client (react stances: they lie / they're kind), pick a defence
+  (law's defence lines), the hearing on court.js with the **same verdict maths**, her rank's `mitig` / `blunder`.
+  The DA branch is the same hearing from the other table.
+- **Abba:** in Midwood with Lulu as counsel he sits in the gallery: "That's my daughter. The LAWYER." (lines only).
+- **Pay:** 100–130 · 130–170 · 160–210 · 190–250 · 220–280 (legal aid, inside the cap).
+- **Disbarred:** a conviction weighted ≥ 4, or a found-out bribe → disbarred 14 real days, the bar exam again.
+- **To players:** defending a player is HELP (the client asks for her; §8.4); prosecuting a player needs Player law.
+
+### 6.3 👩‍⚖️ Judge — Night Court (a new evening bench in each courthouse)
+
+- Courtroom 2B and Judge Pfeffer stay as they are; Judge Kessler keeps the Highway Traffic Court. Player judges sit in
+  **Night Court** (the same courtroom set after 18:00 on the game clock, a different sign on the door, a sleepy
+  bailiff): small claims + petty charges.
+- **In:** lawyer rank 4+, 10 cases won, no conviction in 14 real days, **the bench test** (an exam: three practice
+  hearings, ruled within the band) **and** a nomination: Mayor Kugelman / Marxdani's office nominates when she's A
+  Macher (power rung 3) or the town's player mayor nominates her (§6.7). Unlimited judges (each sits her own Night
+  Court; players choose who hears them: §8).
+- **Ranks:** Magistrate → Judge → Senior Judge → Chief Judge of Night Court (her portrait in the hall).
+- **A shift:** 3–4 hearings from a table of ~30 small claims (Mrs. Fruchter v. Slice of Sinai, "the pie was cold";
+  the neighbour's leaf blower; a parking spot "saved with a chair"; Sheldon v. the bowler who threw the ball into lane
+  9) and petty NPC charges. Each: hear both sides (two picked questions), rule **within the band** the law's formula
+  gives (lenient · standard · strict). React facts follow (lenient → generous; consistent → trusted).
+- **Pay:** 110–140 · 140–180 · 170–220 · 200–260 (4 ranks).
+- **Corruption:** an envelope from one side (power's envelope rules: the odds on the row, stored at hand-over); the
+  Shmooze finds out → removed from the bench + BRIBERY.
+- **To players:** only when the player defendant CHOSE a player judge (§8.4).
+
+### 6.4 🩺 Nurse — Midwood General, St. Shloimy's, the Hatzalah Highway Station (absorbs roadmap 54)
+
+- **In:** apply at the hospital's front desk → **the licence** (exam, 80 coins): triage six silly patients by urgency
+  ("my thumb is purple" vs "I swallowed a domino"), then the bandage
+  timing. A purpose reference letter skips the 2-day wait for the result.
+- **Ranks:** Volunteer (the waiting room: water, forms, calm) → Nurse (the ER bedside: `cameos/er.js` from the other
+  side) → Charge Nurse (triage desk: who goes first) → **Paramedic** branch or Head Nurse (the ambulance: rides'
+  ambulance with the siren — roadmap 54's volunteer calls: a flat, a lockout, a fainting at a simcha, driven like a
+  job; the DMV's "a siren on is no stop" holds).
+- **A shift:** knocked-out NPC drivers from road events, the knocked-out townspeople she herself bumped earlier
+  (comedy: "YOU again?"), a simcha's fainting uncle, Bubbe's "heart" (indigestion). A patient = a short care
+  minigame (pick the right thing from the cart, a timing press). Golden rule 12: the cart, the curtain, the beep.
+- **Pay:** 90–120 · 120–160 · 150–200 · 180–240 · 210–270.
+- **To players:** a fast discharge for a knocked-out player in the same hospital (§8.4: help, they accept).
+
+### 6.5 🗂️ Clerk — City Hall's windows, the courthouse clerk, the DMV's window 1
+
+- **In:** apply at the Permits window (Mr. Stempler) → **the civil service exam** (exam, 40 coins): a stamping rhythm
+  game (APPROVED / DENIED / "back in 5 minutes" to the beat) + filing forms in triplicate. A reference skips the wait.
+- **Ranks:** Temp → Clerk → Senior Clerk → Deputy Commissioner (of the window she likes) → Commissioner (her name on
+  the window's sign; the take-a-number machine moves on her word — it un-sticks from 37 for an hour).
+- **A shift:** the line (cityhall's lobby people: the man holding ticket 38!) comes to HER window: a permit, a tax
+  question, a joke complaint (`COMPLAINTS` data) — each a short stamp-and-sort; she can put up the "back in 5 minutes"
+  sign and take a coffee (the comedy; a strike only if she does it 3 times in a shift). The DMV's window 1 the same.
+- **Pay:** 80–110 · 110–150 · 140–180 · 170–220 · 200–250 (the lowest-paid role; the easiest to get).
+- **Corruption:** the "expediting fee" from NPCs (power's inspector-donation rule: 1 in 5 it comes out).
+- **To players:** a player at a window may pick her window instead of the NPC's; she can only make it FASTER (skip the
+  line) or warmer, never slower, never refuse what the rules give (§8.4).
+
+### 6.6 🧑‍💼 Advisor — the mayor's office
+
+- **In:** **connections only**: power rung ≥ 3 OR a called-in react favour from City Hall OR purpose's reference + a
+  clerk rank ≥ 3; then the interview in the mayor's office: three questions answered with react stances (kind, blunt,
+  lie, pull rank) scored by the mayor's nature (Kugelman likes blunt; Marxdani likes "the People").
+- **Ranks:** Intern → Aide → Senior Advisor → Chief of Staff.
+- **A shift:** steer the NPC mayor's week INSIDE the tables that exist: pick which of three ribbons he cuts (cityhall
+  ribbon), which pothole gets fixed, how he answers a protest (cityhall's protests), the welcome sign's small line
+  (power's hook), write his speech (a fill-in comedy with picked words), spin a scandal for him (react stances vs
+  Yenta Kvetchman). What she picks is what the town sees that week, in HER world (and the shared world's NPC mayor
+  when no player mayor holds the town — stage 4).
+- **Pay:** 100–140 · 140–180 · 170–220 · 210–260.
+- **To a player mayor:** the mayor appoints an advisor who agrees (both tap yes); she proposes, the mayor decides. The
+  mayor's scandals splash on her standing (power's scandal part, half).
+
+### 6.7 🏛️ Mayor — one real mayor per town, elected (stage 4, the server)
+
+**Who is mayor.** Each US town (Midwood, Lakewood) has ONE mayor for the whole world. While no player holds the
+office (or the server is off, or she's offline-solo), the NPC mayor (Kugelman / Marxdani) governs exactly as today.
+A player who WINS becomes mayor for the term; the NPC becomes "former mayor" — still in the world, campaigning
+(Marxdani's "the People's Recount" from a pickle stand; Kugelman's "Kugelman 2027" van) — and runs again every term.
+
+**The term = 14 real days** (on the world date, Sunday 00:00 US Eastern start, never closing on Shabbos / Yom Tov:
+a deadline that would fall on one moves to the next weekday evening).
+1. **Filing (days 1–4).** At the Permits window: Form C-1 "in triplicate", fee **1,000 coins** (a sink, never
+   refunded). Needs: an account with a username, ≥ 21 played days, power rung ≥ 2, no conviction in 7 real days, not a
+   judge, ≥ **50 signatures** from the town's NPC households (a petition run: knock on doors — homes' knock flow — a
+   household signs by react facts and luck: ~1 in 2; a household signs once a term). Max 6 player candidates a town a
+   term (first come; the 7th is told "the ballot is full — try next term").
+2. **Campaign (days 5–11).** Her drawn poster (her look + a picked slogan from ~40, e.g. "LULU: SHE PARKS LEGALLY")
+   on the town's poster walls (memory's poster spots) for everyone; lawn signs in front of homes she owns; a **rally**
+   (a scheduled event on the world clock at a town square: NPC crowd + any player there; she picks three lines, the
+   crowd's mood answers — a rhythm of cheers); **the debate** (one evening at Borough Hall's council chamber, world
+   clock; candidates online take part; three prompts, each answered by picking one of four lines; the NPC audience
+   scores by the town's react facts; offline candidates "send a cardboard cutout"); **endorsements** from the cast
+   (`react` people endorse by their facts about her: Sol, Big Schlomo, Mrs. Glick, Sheldon); canvassing (knock: the
+   household's lean moves). Campaign spending is a sink only (posters 50, a rally 200), capped at 1,500 a term.
+3. **The vote (day 12, 08:00–20:00 world clock).** Players vote **in person** at the ballot booth in City Hall
+   (a curtain, a lever, a sticker "I VOTED (ONCE)") or by absentee ballot in 📱 (any day 5–12). One vote per account
+   per town per term; voters need an account ≥ 7 days old with a username and ≥ 3 played days. **The NPC voters**
+   (the town's households) vote by a pure, seeded formula: each candidate's "appeal" = campaign effort + standing +
+   the town group's react facts + endorsements − scandals; the NPC incumbent gets a fixed base.
+   **Result = 50 % players' share + 50 % the NPC share** (when fewer than 20 players voted, the player half shrinks:
+   players × n/20, NPC × the rest). Ties → a recount comedy, then the earlier filer.
+4. **Election night (day 12, 20:00).** Results on the board at City Hall + a 💬 row for every voter; the winner's
+   speech (picked lines) on the steps if she's there; Marxdani's recount demand either way.
+5. **In office (the next term's 14 days).**
+
+**What a player mayor can change** — on everyone equally, inside a band, logged on City Hall's notice board and 📱:
+- **The weekly decree** (one a real week) from a table of ~20 silly local policies, each a real, visible effect for 7
+  real days in that town: Free Parking Fridays (meters off) · The Pothole Blitz (the potholes on the street she picks get
+  fixed for good; speed cameras are never a decree) · Pigeon Protection Week (pigeons don't scatter, the comedy) · The Kugel Festival (a Sunday street
+  fair: stalls on the shop kit, sinks only) · Hat Day (every NPC in a silly hat) · Mandatory Jaywalking Lessons
+  (jaywalking warnings only, a week) · Double Meter Maids (Malka's twin) · The People's Pickle (the pickle shop 15 %
+  off, the town pays) · Quiet Hours (no honking fines… honking itself makes NPCs shush) · Leaf Week (raked piles
+  everywhere) · Free Coach Day (Mazel Trails costs 0 one Sunday). The table is data; each row names its effect, band
+  and the feature it touches through its hook.
+- **Property tax** rate in a band ×0.8 – ×1.2 (cityhall's tax; still only on days a player plays; never takes a home).
+- **The player-shop cap** for the town inside a band (Midwood 2–4, Lakewood 4–6), never closing a shop already open.
+- **The welcome sign's line** (checkText, ≤ 32) and her name on it.
+- **Appoint** one advisor (a consenting player, or an NPC) and nominate Night Court judges (a qualified player agrees).
+- **One "key to the city"** a term to a player who accepts (an honour, a plaque-like card; no coins).
+- **Ribbon cuttings** (power's `cutRibbon` with `hers`), the mayor's office as hers (her portrait, her chair).
+- **The stipend:** 400 coins a real week, paid only if she did ≥ 2 duties that week (a decree + one ribbon / meeting),
+  inside the career cap.
+
+**What a mayor can never do:** arrest, fine, tax, ban, evict or name any one player; touch anyone's coins, items,
+homes, cars or shops; change law, court, the casino, the lottery or Israel; anything religious; any real-world issue.
+
+**Term limits:** two terms in a row, then she sits one out. **Resign** any time (📱; the NPC mayor is back at once).
+
+**Scandals + recall:** the mayor's office has envelopes (power's rules: a developer's "contribution" to push a decree
+the developer wants; odds on the row; the Shmooze finds out 1–4 played days later). One found-out scandal = standing
+hit + the decree undone; two in a term = an **impeachment hearing** in Courtroom 2B (NPC Judge Pfeffer, the same court
+maths: removed = the NPC mayor back, no running next term). **Recall:** players who voted that term can sign a recall
+(📱); ≥ 60 % of that term's player voters AND ≥ 10 → a snap 5-day election. Abuse reports: §8.6.
+
+**Offline mayor:** the town runs on the NPC deputy (the decree defaults to the NPC's pick for the week; the stipend
+isn't paid). Nothing waits on her.
+
+### 6.8 🕴️ The mafia — the Shpilkis family (cartoon, on the underworld)
+
+- **The family (NPC):** Don Zalman "the Herring" Shpilkis (small man, huge napkin, the back room of the Thirsty
+  Scholar — a new door through the bar's existing room, Big Schlomo minds it), his consigliere Aunt Frumie (knits,
+  hears everything), capos and goons in loud tracksuits. Cartoon only: no guns, nobody hurt, the threats are comedy
+  ("It'd be a shame if something happened to this… rugelach").
+- **In:** rising by deeds: 8 of the Fixer's jobs done (packages, wheelman, tail — they already count) + heat under 50
+  → the payphone: "Someone wants to meet you." The making ceremony is a sworn oath on Bubbe's kugel recipe card
+  (food, not anything holy), a pin-prick of the finger replaced by a paper cut from the card.
+- **Ranks:** Associate → Soldier ("made") → Capo (her own crew of 3 NPC goons who follow her on foot and help in a
+  job) → Consigliere (Aunt Frumie retires to Boca; Lulu hears the town's secrets — react's `secrets` surface to her) →
+  **Don** (a family of her OWN: she names it (checkText), the bar's back room becomes hers, Shpilkis "retires" — his
+  lines change; in stage 6 friends can be made into it).
+- **Rackets** (her shift = a "round"): "insurance" from 3 NPC shops (walk in, the shopkeeper's lines by react facts —
+  pays or calls the cops; a cop who SEES it = RACKETEERING (CARTOON)), the hot truck (a road event: drive a truck of
+  cholent pots to Velvel's garage), the bootleg (the van's no-questions goods moved to her shelf), the card game in the
+  back room (**behind `ctx.adult`**; she only HOSTS NPC players — she never bets and never runs a wager; her cut is a
+  fixed fee inside the cap), "a favour for the Don" (one of react's people needs leaning on
+  — she can refuse).
+- **Pay:** 100–140 · 140–180 · 170–220 · 200–260 · 230–280, inside the career cap like every role; heat added per
+  round (underworld's heat table).
+- **Getting caught:** law's chase → court (RACKETEERING, EXTORTION OF A BAKERY) → jail; her notoriety climbs →
+  the phone store's **Bureau of Beeps** (stage 3 there) reads the same record and comes for her; the Don rank is the
+  Bureau's favourite. A made member who's arrested and "doesn't talk" (a court choice) keeps her rank; "talks" = she
+  walks with a lighter sentence and is OUT of the family for good (the family's cold lines for 3 real days, a tail
+  once — cartoon).
+- **Leaving:** "Nobody leaves the family" — she can, with the same 3 days of disappointed lines and a grey sedan that
+  follows her once (underworld's tail job, reversed).
+- **To players:** none in stages 1–5. Stage 6: families + opt-in turf (§12).
+
+### 6.9 ✨ The guru — "The Kvell Method™" (secular parody; behind `ctx.adult`, decision 9)
+
+- **What it is:** a self-help + multi-level-marketing parody. **Never** a religion, a prayer, a holy word or object,
+  robes, a "messiah", a temple, a real faith's look or a real movement. The jokes are about seminars and pyramids:
+  whiteboards, headsets, "unlock your inner kvell", "Essential Schmaltz" oils, laminated certificates.
+- **In:** buying in: Coach Brendan Fishbaum (her "upline", a headset at a bad suit) sells her the Starter Kit at the
+  TKA Hotel's conference floor (500 coins, a sink — through the hotel's hook, never its files) + a seminar room booked
+  through the hotel's room hook.
+- **Ranks (pyramid parody):** Bronze Kveller → Silver → Gold → Diamond → **Visionary**.
+- **A shift = a seminar:** NPC attendees (react's cast with a "gullible" or "skeptical" nature) fill chairs; she reads
+  the room and picks buzzwords to a rhythm (the crowd's mood bar), sells Kvell Kits, recruits "downlines". The joke is
+  the maths: most of the money flows UP to Brendan; she earns little unless she recruits; recruits drop out.
+- **Pay:** 60–110 · 100–150 · 140–190 · 180–240 · 220–280 — the slowest start of any role (the satire).
+- **The ending she chooses:** at Diamond, the State Attorney's letter (an NPC) — FRAUD (A LITTLE) in court, OR she
+  "has an awakening", refunds her NPC recruits (a sink) and gets trusted +2 with the block and a scrapbook page. Both
+  close the role; she can start again.
+- **To players:** a player may sit in the audience (a shared room, emote reactions). Nothing costs or binds a player.
+- **Gates:** `ctx.adult`; never Dina; US only.
+
+### 6.10 🚜 Farmer — Kugel Acres, a farm off the highway
+
+- **The place:** Kugel Acres, a new roadside pull-off once a lap (the `places/roadside.js` pattern; a lot in AGENTS
+  › Town lots) between Lakewood and the rest area: a red barn, a farm stand, 12 fenced plots, a scarecrow, Farmer
+  Yankel (an old man who has opinions about everything). The highway's fields (highwaylook) frame it. Built only near
+  it; merged meshes; no always-on meshes elsewhere.
+- **In:** buying in: lease plots from Farmer Yankel (2 plots, 150 coins a real week, a sink) or buy them through the
+  realtor's farmland listing (realestate's buy flow; counts in power's homes part as land). Rank 1 = 2 plots, then 4 ·
+  6 · 9 · 12.
+- **Crops** (6, nothing ritual): cucumbers (→ the pickle shop), potatoes (→ kugel; her own stove's recipe), apples,
+  pumpkins (fall), strawberries (summer), sunflowers (Agent Ruthie Brack's seeds). Each: seed cost, grow time 1–3 real
+  days (seasons from the real calendar), water once a real day for quality (forgetting lowers quality, never kills;
+  Shabbos / Yom Tov days pause growth — nothing dies, nothing needs doing), crows (a scarecrow from decor helps).
+- **Selling:** Yankel's farm stand, Glatt Mahal's produce buyer (market's hook), her own player shop (playershops
+  stock), the **Sunday farmers' market** on Midwood's Avenue J (a world-clock street market, stalls on the shop kit).
+  **Prices** are the same for everyone on a day (seeded by the world date: `world.market()`), with her own demand dip
+  if she sells a lot of one crop the same day. Profit counts in the career cap.
+- **The tractor:** a ride (rides' borrowed-vehicle shell; slow; on the highway's slow lane a trooper may cite
+  IMPEDING TRAFFIC — comedy).
+- **Ranks:** Hobby Gardener → Farmer → Big Farmer → Co-op Chair (stage 5+: friends' plots beside hers) → Agri-Macher.
+- **To players:** friends see her crops (`ctx.mp.showMine` / room notes at the pull-off); nothing else.
+
+### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
+
+- **Why:** a player mayor / judge / Don with nobody watching is how griefing starts. The paper is the game's own
+  check: everything an official did in public is news.
+- **In:** apply to Yenta Kvetchman (the Shmooze's office: a storefront through storefronts' namer) + a short "headline
+  test" (pick the best of four headlines for a photo, three rounds).
+- **Ranks:** Stringer → Reporter → Columnist (a weekly column line in react's 🥯 Shmooze pin) → Editor.
+- **A shift:** cover the town: photograph a scene (earn's photos-for-the-paper engine, a beat higher), interview a
+  react cast member (stances), and **write a story** from templates (picked lines, no free text) about NPC news or a
+  player OFFICIAL's **public** record: the decrees, election results, a scandal the game itself already made public.
+  Never a private player, never anything the game didn't publish. Stories show in the town's 🥯 Shmooze pin.
+- **Pay:** 80–110 · 110–150 · 140–190 · 170–230.
+
+### 6.12 Roles that already exist, shown in 💼 Work (no new code)
+Shop owner (`ctx.playershops.mine()`), landlord (`ctx.realestate.owned()` with a tenant), the sem student (purpose),
+the Fixer's courier (underworld). Read-only rows, so 💼 Work is the one place her "jobs" live.
+
+## 7. Which places and systems each role touches (hooks only; no edits in other fleets' folders)
+
+| role | features touched | how |
+|---|---|---|
+| cop | law, crime, underworld, community, rides, interiors `police`, parking (the academy) | law: `addCharge`, `trap`, one new `law.onDuty()` read so cops never chase an on-shift officer for siren driving; crime + underworld: a `cop` hook "she's the cop" on the report/foil beats |
+| lawyer / judge | places (courts), law/court.js | `ctx.civic.courts.addCase` (exists) + one hook `court.counsel(tier, charges)` that already exists for Abba; Night Court = the same set + a sign |
+| nurse | cameos/er.js, rides (ambulance), community | an `er` hook: the bedside from the nurse's side |
+| clerk / advisor / mayor | cityhall (`addWindowHook` with a label, ribbon, tax, permits, protests, mayor.js), power (`cutRibbon`, welcome) | windows through the hook (test `windowmenu`); decrees as data that call each feature's existing knob |
+| mafia | underworld (fixer, heat, Velvel, I.A.), interiors `bar` (the back room door), law | the bar's room gets ONE door hook |
+| guru | hotel (the other fleet's) | the hotel's room / conference hook only; asked in our AGENTS row |
+| farmer | places/roadside, rides, market, playershops, realestate, seasons, decor | a new pull-off; the others through their ctx |
+| reporter | react (the Shmooze pin), earn (photos), storefronts | a pin row kind `story` |
+
+## 8. Players vs players — the hard part
+
+### 8.1 The five fairness rules (every role, every stage)
+
+1. **Heavy things only to a player who said yes** — her ⚖️ Player law setting — **and only for something the GAME saw
+   her do** (a ★ the law gave her). A player official can never make anyone wanted, never accuse, never frame.
+2. **Every consequence runs on the target's own device, under the game's own rules.** The same court maths, the same
+   fines, the same jail. A player official only picks INSIDE the band the game computes (lenient / standard / strict).
+   A modified client can't make another player lose a coin, because the loser's own game decides.
+3. **Offline players are never touched**, except by the town's equal-for-everyone rules (a decree, a tax rate in its
+   band, only on days they play).
+4. **Limits:** never the same player twice a real day (arrest, prosecution, verdict); ≤ 3 heavy actions a real day per
+   official; blocks stop everything both ways; a conflict of interest (a friend, someone who reported her, someone she
+   arrested) hands the case to the NPC.
+5. **Nothing done to a player pays coins, and abuse is reportable**: 🚩 on any official action; reports pause powers;
+   staff review (§8.6).
+
+### 8.2 ⚖️ Player law — the setting (⚙️ Settings › 🌐 Online, beside "who can join me")
+
+| choice | means |
+|---|---|
+| **Off** (the default) | no player can arrest, prosecute or judge her. Player cops see her as an NPC case: the NPC law handles her |
+| **Friends** | only friends on her list who hold a role |
+| **Everyone** | any player official, inside the five rules |
+
+- A player with Player law on shows a small ⚖️ beside her name for players in a role (nobody else sees it).
+- Changing it takes effect after 10 minutes and never mid-chase (no switching off when the siren starts).
+- Dina's mode, a party lobby activity, Israel, inside a home, the casino floor: Player law is off there, whatever the setting.
+- Help actions (a lawyer, a nurse, a clerk's express) need no setting: the player asks for them or taps accept.
+
+### 8.3 The three classes of action
+
+| class | examples | needs |
+|---|---|---|
+| **Look** | a cop sees a player's ★ (already public on the online wanted board); a reporter reads a mayor's decrees | nothing |
+| **Help** | a lawyer defends, a nurse discharges faster, a clerk skips her the line, a cop answers her call (§8.4), a mayor's key to the city | the player asks or accepts; no setting |
+| **Heavy** | a cop's arrest, the DA's prosecution, a judge's verdict | Player law + a ★ the game gave + the five rules |
+
+### 8.4 Each role, against players
+
+- **👮 A player cop arresting a player:** on shift, within 8 m with line of sight, the target has Player law that
+  allows her AND ★ ≥ 1 from the game. ✋ ARREST → the target sees a 5 s chip "🚔 Officer <name>: stop!" and either
+  stops (cuffs: the same scene as the NPC arrest) or runs (law's chase with the player cop as one of the units; losing
+  her works the same as losing NPC cops). The arrest hands the target to the SAME booking → court as an NPC arrest,
+  with the charges the game recorded. The cop gets SP (≤ 1 a real day from players), never coins. Never in a party
+  activity, inside a home, at a shop counter, abroad, on Shabbos. A target who goes offline mid-chase: the chase ends
+  for both; nothing carries over.
+- **🚓 A player calling a player cop:** "📞 Call the police" (pickpocketed, a road-rager) → the dispatch row of any
+  player cop on shift within the town; she can answer (help). Fixes the robbed player's problem the NPC way.
+- **⚖️ A player lawyer for a player:** in the court screen's lawyer choice, a new row "Lawyers online (n)" → the
+  defendant asks one → the lawyer gets a 💬 "Courtroom 2B needs you — 60 s" → she joins the hearing as a seat (law's
+  crew.js co-defendant court shows the same courtroom on two screens: a third seat). Her rank's tier numbers (never
+  better than Hotshot). Paid legal aid like an NPC case (the cap), once a real day per client.
+- **🏛️ The DA vs a player:** only when the defendant has Player law on; the DA argues, the NPC or chosen judge rules
+  inside the band.
+- **👩‍⚖️ A player judge:** only when the defendant CHOSE "a player judge" (the default is the NPC). She rules in the
+  band. **Appeal:** the defendant can appeal once, free, to Judge Pfeffer (the NPC rerolls the standard). A verdict
+  overturned = a "reversed" mark; 3 in 14 days = a strike.
+- **🩺 A player nurse:** a knocked-out player in the same hospital → "Fast discharge?" on the patient's screen →
+  accepted: out in half the time + one heart, the bill −25 % (≤ once a real day per patient; on the patient's device).
+- **🗂️ A player clerk:** the player picks her window; express only (skip the line); never slower, never refuse.
+- **🏛️ The mayor:** §6.7 — equal for everyone, nothing targeted.
+- **🕴️ The mafia / ✨ the guru / 🚜 the farmer:** none (stage 6 families: opt-in turf only).
+- **📰 The reporter:** public official records only.
+
+### 8.5 Friends vs strangers
+
+- Friends who both chose "Friends" may arrest / prosecute / judge each other in play (a friends' cops-and-robbers).
+  The rules stay: once a real day, the game's ★ only, the same court, no coins.
+- A friend is never the judge of a friend's case unless the defendant picked her by name (then it's play).
+- Strangers only under "Everyone".
+
+### 8.6 Reports, pauses, review
+
+- 🚩 on any official action (an arrest, a verdict, a decree, a story) → the existing report path (accounts' reports,
+  server-side). **3 reports from different accounts in 7 days** → that official's powers over PLAYERS pause for 3 real
+  days (NPC shifts go on) and a row goes to the review queue.
+- Review: the App Store's server-held staff roles (admin + QA, plan `ci-appstore-ugc.md` §7) get a "Roles" tab in the
+  🛡️ Review app: confirm (a strike) or dismiss. Logged like app decisions (usernames + ids only).
+- A confirmed abuse = a strike in that role (§4.5); 2 confirmed in 30 days = barred from player-facing powers for 30
+  real days.
+- Report spam: an account's reports that are dismissed 3 times stop counting for 7 days.
+
+### 8.7 What other players see (golden rule 11)
+
+Uniforms (outfits are already shared), the cruiser's lights + siren and the ambulance (`ctx.mp.showMine`, 0 messages),
+her job title under her name **if she turns on "Show my job title"** (from the server's signed ticket for offices —
+nobody can fake "Mayor"), the election posters + lawn signs (server data), the rally + the debate (a shared room at a
+world-clock time), the seminar (a shared room), the farm's crops (room notes at the pull-off), the decree's effects
+(everyone in the town). Never: her pay, her strikes, her cases' details.
+
+## 9. Gates
+
+- **Dina's mode:** none of it (Dina's mode gets nothing new).
+- **`ctx.adult`:** the guru (all of it, decision 9) and the mafia's card game. The rest is for everyone (cartoon crime
+  and the law are already in the game for everyone).
+- **Israel (`ctx.region`):** every role is US-only. Abroad, roles **pause**: no shifts, nothing lost, no strikes. A
+  mayor abroad is still mayor: the decree can be picked from 📱 (it's City Hall's paper). No player law abroad (the
+  soldiers referee there, ISRAEL.md). A later stage may add a volunteer shift at the sem's chessed through purpose.
+- **Shabbos / Yom Tov (US clock):** no shift starts; a running shift ends at candle-lighting with what was done; crops
+  pause; elections never open or close on one; Player law is off. Nothing holy is touched or rewarded in any role.
+- **Old saves:** no `f.careers` = no roles, nothing to repair. Settings default: Player law Off, title hidden.
+- **The iPhone app:** all web code → over the air (golden rule 4c). No native code, no `minNative` change. App
+  Review: elections + roles use picked lines only (no user text besides filtered names); the guru is inside the app's
+  existing 17+ rating with `ctx.adult`; the mafia is cartoon like the underworld.
+- **A party (🎉):** shifts work in a party's Free Roam (her own calls, seeded by her; a friend may ride along in the
+  cruiser and gets SP for her own shift only if she holds the role); never inside a lobby activity; friends never
+  frozen by her scene (golden rule 6). Party parity row in ARCHITECTURE.
+
+## 10. Apps — the bonus (roadmap 63's SDK)
+
+Careers adds rows with `ctx.apps.sdk.add(row)` (the App Store's way), each stage adding its own. Read-only plain
+copies, lists capped at 30 rows, a feature that's off returns empty (never throws).
+
+**A new permission group "Her work"** (asked on the app's card like the others):
+
+| row | returns |
+|---|---|
+| `job.roles()` | list of { role, rank, rankName, since, onShift } |
+| `job.shift()` | { role, place, calls, done, endsIn } or nothing |
+| `job.calls()` | open NPC calls for her role near her: list of { id, kind, place, far, ageS } — **never a player** |
+| `job.cases()` | her own docket (lawyer / judge / DA): list of { id, charge, client, hearingIn, stage } — a player client only as "a player" unless that player said yes to her as counsel |
+| `job.ledger()` | her own week in the role: shifts, pay, the cap left; a racket's / a farm's take — looking only |
+
+**Public (the world group, no question):** `world.election(town)` → { stage, closesIn, candidates: [{ name, share }] }
+(candidates chose to run: their username is public on the poster already) · `world.officials(town)` → { mayor, …
+} (NPC or player office holders) · `world.market()` → today's crop prices { crop, price, trend }.
+
+**One action:** `job.ping(callId)` = the map ping on that call's place, from her own press. Nothing that clocks in,
+arrests, rules, votes, campaigns, sells or pays — ever.
+
+**Apps makers could build:** a lawyer's case book (hearings, which defence won before), a campaign tracker (days
+left, the shares), a cop's dispatch board, a nurse's shift log, a farmer's price watcher + "water today" list, a
+reporter's beat (officials' decrees), a mafia "accountant" (her week's take vs the cap). **Role-tagged apps:** an app
+may say who it's for (agreed with the App Store session — §18); the Grove files it under the role.
+
+## 11. Server (golden rule 3 — the owner's word, stages 4–5)
+
+`server/civic.mjs` on the Board, additive + backwards-compatible, a kill switch `WORLD.civic`, tests
+`server/test-civic.mjs`, deployed from the head of `main` with the before / after `/world/config` lists.
+
+| needs the server | why it can't be client-only |
+|---|---|
+| elections: filings, the ballot, one vote per account, results, the term's holder | one mayor for the whole world; votes must be counted once |
+| office holders + titles on the name ticket (`badge`-like field, shared with the App Store's) | nobody can fake "Mayor" or "Judge" |
+| decrees: the current one per town, the log | every player's town must show the same decree |
+| reports + pauses + the review queue rows for roles | a client can't be trusted to pause itself |
+| "lawyers / cops online" lists | finding a role holder across rooms |
+| stage 6: family names + membership | shared names, one family per player |
+
+Tables: `civic_terms (town, term, stage, startAt)` · `civic_candidates (town, term, owner, slogan, filedAt)` ·
+`civic_votes (town, term, voter, cand)` (one row per voter) · `civic_office (town, role, owner, from, to)` ·
+`civic_decrees (town, week, id, by)` · `civic_reports (target, role, action, by, at)`.
+Limits: one write per 600 ms per account + 200 ms per IP (power's plaques numbers); votes need an account ≥ 7 days with
+a username. The NPC half of the vote is computed by the SERVER from the same pure rules file the game uses
+(`careers/vote.js`, bundled like power's PLACES), seeded by the term, so every player sees one result.
+**Message cost:** a vote, a filing, a decree = one request each (a handful per player a term); titles ride the name
+ticket that's already fetched; lawyers / cops online = one presence field. Well inside the Free plan.
+
+Stages 1–3 need NOTHING from the server. Without the server (or offline), stage 4's mayor stays the NPC; advisor and
+reporter work against the NPC mayor; player law (stage 5) is simply off.
+
+## 12. Stage 6 — families + turf (opt-in, later)
+
+A Don (§6.8) can make friends into her family (both say yes; ≤ 6). Families may switch on **Turf** (both families'
+Dons agree): cartoon rivalry only — tagging a wall with the family's colour (cleaned by NPC crews), stealing the other
+family's delivery van in a road event, a sit-down at the bar (picked lines). Never coins between players, never
+anything to a player outside a turf-on family, never at homes. Its own plan before it's built.
+
+## 13. Delivery — six stages, each one something a player notices
+
+Each stage behind its own switch in `features/careers/data.js › SWITCH` (`?careers=1` / `0`; tests
+`&enable=…careers`), ON with ONE What's New note when green and looked at.
+
+| stage | a player notices | server |
+|---|---|---|
+| **1 — Get a job** | the engine (roles, ways in, ranks, shifts, the career cap, quit / fired, 💼 Work row, uniforms) + 👮 **cop** + 🩺 **nurse** (with the ambulance), HELP WANTED boards point to them; SDK `job.roles/shift/calls/ledger`, `job.ping` | none |
+| **2 — The courthouse + City Hall** | ⚖️ **lawyer** (defence + DA) + the bar exam, 👩‍⚖️ **judge** (Night Court), 🗂️ **clerk**; SDK `job.cases` | none |
+| **3 — The other side of town** | 🕴️ **the mafia** (the Shpilkis family), 🚜 **Kugel Acres** + the Sunday market, ✨ **the guru** (18+); SDK `world.market` | none |
+| **4 — The town hall** | 🧑‍💼 **advisor** (to the NPC mayor at once), 📰 **reporter**, 🏛️ **the election + player mayors**, titles | `civic.mjs` (owner's word) |
+| **5 — Player law** | ⚖️ Player law setting, player cops / lawyers / DA / judges / nurses / clerks on players, reports + review | `civic.mjs` reports + lists |
+| **6 — Families + turf** | player families, opt-in turf | names + membership |
+
+## 14. Where things live (for the builder)
+
+`features/careers/`: `data.js` (SWITCH, CAREER_DAY, thresholds, every number) · `rules.js` (pure: ranks, SP, pay vs
+cap, strikes, conflicts, the five fairness rules as `canAct(actor, target, action)`) · `engine.js` (shifts, clock in /
+out, save) · `roles/<id>.js` (one per role: row + call table + lines) · `exams/<id>.js` (the minigames) · `work.js`
+(📱 › 💼 Work) · `vote.js` (pure NPC-vote formula, shared with the server) · `civic.js` (the client for stage 4–5) ·
+`pvp.js` (stage 5) · `sdk.js` (the app rows) · `index.js`. Registered in `features/index.js`, an ARCHITECTURE section +
+party parity row, ONE `FEATURES.md` entry, tests below.
+
+## 15. Tests per stage (each: `SMOKE3D_ONLY=core,platform,<these>` + the "3D full suite" on the branch with
+`node scripts/affected.js`'s groups; played by hand at 390×844 upright + sideways + a pad; 2–4 screenshots looked at)
+
+- **careersrules (node, pure, every stage):** 20,000 random career actions (shifts, rackets, farm sales, the stipend,
+  exams, quits) — coins never rise past `CAREER_DAY` a real day, never from a player action, exam / filing / seed fees
+  never refunded; SP thresholds; strikes fade; conflicts; the five rules' `canAct` table (every combination of
+  setting × friend × blocked × offline × region × Shabbos × party × ★ × same-day repeat).
+- **careers1:** apply at each desk (rule 13 menu + "Not now"; each requirement's one line); the academy + the triage
+  exam pass / fail / retry once a real day; uniform on/off at clock-in/out; a cop shift's calls on the real systems
+  (a porch pirate stopped, a radar stop with stances, a bust paying SP not coins); a nurse shift at both hospitals + the
+  ambulance call; pay at the cap → 0 + the line; quit / rejoin one rank lower; 3 strikes → fired → reapply after 7
+  days; reload mid-shift → the same calls; Shabbos → no shift; abroad → paused; Dina → none; a party's Free Roam shift;
+  `job.*` rows return copies + empty when off.
+- **careers2:** the bar exam's three rounds; defence + DA branches; a case on court.js with the same verdict maths
+  (seeded, compared with the NPC tier); Abba's gallery lines in Midwood; Night Court's sign after 18:00, rulings stay
+  in the band; the clerk's windows through `addWindowHook` (+ `windowmenu` stays green); disbarred; envelopes' odds.
+- **careers3:** the Fixer's 8 jobs → the call → made; rackets with a cop watching → a charge; the Don's family name
+  through checkText; the card game only with `ctx.adult`; the Bureau reads the same record (phonestore's test with
+  careers on); Kugel Acres builds only near, drops away; crops' grow / water / Shabbos pause / no death; prices equal on
+  two pages on one world date; the tractor citation; the guru's whole arc both endings; guru off without `ctx.adult`.
+- **careers4:** the election on a pinned world clock + `local-relay.js`: filing rules (each refusal's line), 50
+  signatures, the poster on two pages, the rally + debate rooms, absentee + in-person votes (one per account), the NPC
+  formula (pure, same as the server's), the 50/50 + the shrink under 20 voters, ties, election night, decrees' effects
+  per row and their bands, never a targeted action, term limits, resign, scandal → impeachment, recall; offline mayor
+  → the NPC deputy; server off → the NPC mayor; advisor against the NPC mayor; a reporter's story only from public
+  records. `node server/test-civic.mjs`.
+- **careers5:** Player law off / friends / everyone × every heavy action; the 10-minute switch + never mid-chase; an
+  arrest only with ★ from the game; the target's own device applies it (a page that refuses an event stays clean);
+  offline mid-chase; once a real day per target; ≤ 3 a day per official; blocks both ways; recusal; appeal; reports →
+  pause → review → strike; the "Lawyers online" seat in court on two pages; the nurse's fast discharge accept/decline.
+- **careers6:** families + turf (its own plan).
+
+## 16. Risks, and the brake on each
+
+- **Griefing** (the biggest). The brake: Player law off by default, the game's ★ only, the target's own device
+  decides, once a day, reports pause powers server-side. If it still goes wrong: `WORLD.civic` off = every player power
+  gone at once, NPC careers untouched.
+- **Size.** This is the largest system yet. The brake: six stages, each switchable; the engine in stage 1 is small
+  (a table + shifts); each role is a file on existing systems; no stage starts before the last is green.
+- **Economy.** One cap for all careers through earn's ledger, the loop test, no coins from players, sinks never refunded.
+- **Real politics creeping into elections.** Picked lines only, a fixed policy table of silly local things, no parties.
+- **Religion.** The guru is a seminar + pyramid parody, reviewed against the rule; nothing holy anywhere; Shabbos
+  closes shifts.
+- **Apple.** No user text but filtered names; 18+ things behind `ctx.adult`; elections are a game mechanic, not real
+  voting; no real money.
+- **Collisions** with live sessions (purpose, phone store, App Store) and the other fleet (hotel, casino, airport):
+  their `ctx` APIs + labelled hooks only; agreed names in §5.1 / §18.
+- **Chores.** Nothing scheduled; nothing lost by not working; ranks never decay.
+- **Phones.** Kugel Acres built only near; uniforms are clothes; no new always-on meshes or lights; the call tables run
+  twice a second, not per frame.
+- **A scarce office nobody can get.** Max 6 candidates, 2-term limit, the NPC half of the vote lets a small town's
+  player win against a big clan of alts.
+
+## 17. Decisions for the owner (my pick first, in bold)
+
+1. **One career engine, every role a data row** — or each role built separately.
+2. The roles: **cop, lawyer (+ DA), judge, nurse (+ ambulance), clerk, advisor, mayor, mafia, guru, farmer, plus a
+   reporter** — add / drop any.
+3. Stage order: **1 cop + nurse → 2 lawyer, judge, clerk → 3 mafia, farmer, guru → 4 advisor, reporter, the election →
+   5 player law → 6 families** — or another order.
+4. Mayor: **one real mayor per town for the whole world, elected every 2 real weeks (needs the server)** — or each
+   player can be mayor in her own copy of the town (no server, but it means less).
+5. The vote: **half players' votes, half the town's NPC voters** — or players only.
+6. Term limits: **2 terms in a row, then sit one out** — or none.
+7. What a player mayor can change: **the weekly silly decree, the tax rate ±20 %, the shop cap in a band, the welcome
+   line, appointments, a key to the city — all equal for everyone, never one player** — or less / more.
+8. Player law: **off by default; on = only for a ★ the game gave; the target's own device decides** — or on by default
+   for wanted players.
+9. The guru: **"The Kvell Method", a seminar + pyramid-scheme parody, behind 18+** — or not 18+ — or drop it.
+10. The mafia: **for everyone, cartoon, like the underworld today (its card game behind 18+)** — or all of it behind 18+.
+11. Office counts in power's standing: **yes, an "office" part up to 15** — or titles are only titles.
+12. Pay: **≤ 2 shifts a role a real day, ≤ 500 coins a real day from all careers, nothing from players** — or other caps.
+13. Holding roles: **up to 3, one public office, a cop may be in the mafia (Internal Affairs risk)** — or one role at a time.
+14. Shabbos: **no shift starts on Shabbos / Yom Tov; crops pause; elections avoid it** — or roles run as usual.
+15. Israel: **roles pause abroad (nothing lost)** — or some roles abroad later.
+16. Where it lives on the phone: **one 💼 Work row in 📱 Messages, no new icon** (the owner's no-clutter rule) — or a Work app.
+17. Apps: **the "Her work" group + `job.*` + `world.election/officials/market`, read-only, one action (ping)** — or apps
+    can't see work at all.
+18. The server (`server/civic.mjs`, stages 4–5): **approve it with the plan, each deploy announced before and after** —
+    or ask again at stage 4.
+
+## 18. Agreed with the sibling sessions (2026-12-07)
+
+_Filled in from the replies of `ci/purpose` and `ci/appstore-ugc`._
+
+## What's New notes (ready, one per stage)
+- Stage 1: `{ id: "careers1", kind: "big", title: "Get a job", where: "The precinct · the hospital", text: "Join the force or the night shift at the ER. Ranks, a uniform and real calls." }`
+- Later stages: one each, written when they land.
