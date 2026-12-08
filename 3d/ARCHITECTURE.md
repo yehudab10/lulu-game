@@ -1261,6 +1261,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | power 🎩 | **her plaque + her ribbon shared** (room notes); the rest personal | Behind its switch (`?power=1`). Her plaques in the town she's in ride the relay's room memory notes (`ctx.mp.note("pq:<place>")`, ≤ 1 per plaque per 25 min, re-checked by the username filter on arrival) and the ribbon she cut (`rb:<town>`, once): friends see her name on the building and in the town's welcome line. Her standing, the mayor's favour and the captain are her own. SERVER-WIDE names (everyone, not just friends) need `server/plaques.mjs` (branch `ci/power-server`, not deployed): the client probes `/plaques/config` and stays on notes on a 404. |
 | react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
 | soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (ON; `?soldiers=0`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
+| market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the cart, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own. 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
 
@@ -4541,6 +4542,42 @@ trouble". Behind `data.js › SWITCH` (ON since 2026-12-07; `?soldiers=1` / `?so
   API: `ctx.soldiers = { on, live, refuse(kind), trouble(kind), cooling(), debug }`.
 - Tests: `scripts/tests3d/soldiers.js` (played: the pair on Yaffo, the Kotel two, ✋ + the way, the ladder to the bench +
   refusal + the third, each scene, off-duty, the Zion Square budget, Tel Aviv, the gates) + `soldiersrules.js` (pure).
+
+## Glatt Mahal (`features/market/`, roadmap 52, `ci/supermarket`)
+
+The big kosher supermarket: a parody Thursday-night mega-store in each town, a room she walks into. Behind `data.js › SWITCH` (ON for players since 2026-12-07; it landed off)
+(parsed in data.js at import, because the TOWN FILES read it while they lay out: `place.js › marketFace(was)` gives the
+face kind "market" only while it's on — off, Lakewood's Route 9 face 0,2 w keeps its homes and Midwood's Avenue L
+face 1,1 s its houses; both are house rows — realestate buys back a house a landmark replaces, while a player shop's front
+is keyed by its lot, so a store row is never used). `?market=1` / `?market=0`; a test page only with `&enable=…market…`. Notes `3d/docs/next/ci-supermarket.md`.
+
+- **The building** (`models.js`, `market_store`, ~2k triangles merged by the town engine like City Hall's): a big low box, a
+  taller portal round the sliding doors (the town's sign on it: `Anchor_sign`; `Anchor_door` right of centre), glass + striped
+  awnings, a cart corral + loose carts + bollards on the apron. `uses.market` = `marketUse(town, { with })` (`walls` keeps her
+  + the camera out of the box). The spot `market` is the doors' ✋ (`index.js › doorPos`, warmed within 26 m: a soft cut).
+- **The room** (`room.js`, interiors engine `marketStore`, 26 × 22 m, ceiling 4.9 for the camera; the set through
+  `interiors/dress.js`: merged clusters + one painted atlas — the gondolas' products are a few hundred merged boxes, fewer on LOW).
+  Layout constants are exported (`GONDOLAS`, `AISLE_X`, `JOY`, `PYRAMID`, `LANES`, `DELI`, `SUSHI`, …). Counters are the
+  shop kit's places `mktDeli` / `mktSushi` / `mktFront` (index.js adds their GOODS / STOCK / hours / keeper lines to
+  `shops/data.js` at import, and their looks to `shops/goods.js › LOOKS`): goods stand on the counter, one ✋ each → the one
+  buy card. Food → `ctx.perks` (`FROM` names the counter).
+- **People**: Shimmy (deli), Yanky (sushi), Mrs. Ehrenfeld (samples), Rivky (lane 3), Mr. Pinter (the manager, by the pyramid);
+  THE LINE (`WEEK.line` by `rushNow()`: Thursday from 5 pm / Friday till 3 pm / quiet — the seasons date + the world clock's
+  hour) standing still with full carts; shoppers pushing carts round fixed loops (`ROUTES`, never aisle 3) — `rt.pathAt` in a
+  shared room, `localPathAt` otherwise. Carts are `cartParts()` children of whoever pushes them; arms on the handle in `post`.
+- **Her cart**: ✋ at the corral; `luluPost` keeps it `TUNE.cart.ahead` in front of her. **The joyride** (✋ at aisle 3's
+  mouth while pushing): a run mode — she hops on, accelerates down the aisle, the pyramid (one InstancedMesh of cans) is
+  knocked over, Mr. Pinter's line. Once a visit, no coins, off in a party's shared room.
+- **Free things pay nothing**: one sample a visit (flavour only), the deli number (`TUNE.numberWait` s, then "THIRTY-SEVEN!").
+- **Ima's shopping** (`list.js`, list item `glattmahal`, kind "event" ev `market:shopping`): today's three things from the
+  date (`LIST.things`, a hash — friends match), rings on gondola faces (`SPOTS`), saved per day (`store("market")`); the till:
+  THE LINE (a choice: wait `TUNE.lineSecs` of comedy) or the self-checkout (two "unexpected item" beeps) — both take the total
+  (never below 0; too short → a line, nothing lost) and emit `market:shopping` (the list ticks; the list's own 25 💰).
+- **Stock runs** (the back-room door): `ctx.playershops.stockRun({ who, goods, … })` (playershops/depot.js) — Feldman's boxes,
+  prices, per-visit + car limits, only `STOCKRUN.goods`. No shop → "for shop owners" and nothing else.
+- Events `market:enter / buy / cart / joyride / sample / number / list / shopping / stockrun`; stats `marketShops`,
+  `marketJoyrides`, `marketSamples`. Town interior (`heist/bank.js › TOWN_INTERIORS`), music `ROOM_MUSIC.marketStore`.
+  API: `ctx.market = { on, enter(), rush(), debug }`. Test: `scripts/tests3d/market.js`.
 
 ## The DMV + licence points (`features/dmv/`, roadmap 53, `ci/dmv`)
 

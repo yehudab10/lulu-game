@@ -19,6 +19,7 @@ import * as L from "./midwood-lines.js";
 import { dealerUse } from "../../shops/lot.js";
 import { clothesUse } from "../../clothes/data.js";
 import { cityhallUse } from "../../cityhall/place.js";
+import { marketUse, marketFace } from "../../market/place.js";
 import { dmvUse } from "../../dmv/place.js";
 
 // the grid
@@ -62,7 +63,7 @@ export default {
     blocks: {
         "0,0": { faces: { w: "pkwy", s: "avem" } }, "1,0": { faces: { s: "avem", e: "dealer", n: "hospital" } }, "2,0": { faces: { s: "realty", w: "cia" } },    // (features/realestate: Brick by Brick Realty on Avenue M)
         "3,0": { faces: { s: "avem" } }, "4,0": { faces: { s: "avem", n: "school", e: "apts" } },
-        "0,1": { faces: { w: "pkwy", e: "parkLot" } }, "1,1": { faces: { n: "shul", e: "cia" } }, "2,1": { faces: { w: "carsvc", e: "shtiebel", n: "civic" } },
+        "0,1": { faces: { w: "pkwy", e: "parkLot" } }, "1,1": { faces: { n: "shul", e: "cia", s: marketFace("mwhomes") } }, "2,1": { faces: { w: "carsvc", e: "shtiebel", n: "civic" } },
         "3,1": { faces: { w: "rowhouses", e: "rowhouses" } }, "4,1": { faces: { e: "apts" } },
         "0,2": { faces: { w: "pkwy", n: "makolet" } }, "1,2": { faces: { n: "clothes", e: "cia", s: "dmv" } }, "2,2": { faces: { n: "mwpizza", w: "cia", s: "cityhall" } },
         "3,2": { faces: { n: "bakery" } }, "4,2": { faces: { n: "bank", e: "apts", w: "luluHome" } },
@@ -110,6 +111,10 @@ export default {
             with: [{ key: "town_mw_store", u: -10.5, list: "avem" }, { key: "town_mw_store", u: 10.5, list: "avem" }, { key: "town_mw_store", u: -21, list: "avem" }, { key: "town_mw_store", u: 21, list: "avem" }] },
         // features/cityhall (roadmap 17): Midwood Borough Hall on Avenue K, across from the precinct + courthouse, a house either side
         cityhall: cityhallUse("midwood", { with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
+        // features/market (roadmap 52): 🛒 Glatt Mahal on Avenue L, block 1,1 s (E 8th → Coney Island Ave; across Avenue L from
+        // Midwood General) — on a row of houses (realestate buys back a house a landmark replaces; a store row would strand a
+        // player shop's front), the store alone on the face with its car-park frontage — only while its switch is on
+        market: marketUse("midwood"),
         // features/dmv (roadmap 53): the Midwood DMV on Avenue K, next door west of Borough Hall (across Coney Island Ave) — a
         // code-built one-storey office + its road-test lot, a house either side; its door is a ✋ (features/dmv/office.js)
         dmv: dmvUse({ with: [{ key: "town_mw_house", u: -21 }, { key: "town_mw_house", u: 21 }] }),
