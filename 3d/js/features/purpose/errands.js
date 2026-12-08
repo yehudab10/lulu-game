@@ -57,9 +57,13 @@ export function initErrands(live) {
     GUESTS.push((rt, at) => {
         const a = A.simcha;
         if (!live() || !a || a.week !== thisWeek().week) return;
-        try { rt.person("ezzy", "npcKid", { x: at.DF + 0.5, z: 0.4, ry: 0.2 }, { name: "Ezzy", colors: { Top: "#1565C0", Bottom: "#37474F", Hair: "#4E342E" }, pose: {} }); } catch (e) { return; }
-        rt.hot({ id: "purpose:ezzy", who: "ezzy", track: true, r: 1.2, label: "👦 Ezzy",
-            action: r => r.say("Ezzy", "Squeak! Squeak! These shoes were MADE for this! Don't tell my mother I had three pieces of cake.", Object.assign({ person: r.byId.ezzy }, at.tag)) });
+        // (react's own Ezzy — his name from its cast, one source: reactrules' name audit)
+        let ez = null;
+        try { ez = ctx.react && ctx.react.person ? ctx.react.person("yanky") : null; } catch (e) { ez = null; }
+        const nm = (ez && ez.name) || "Ezzy";
+        try { rt.person("ezzy", "npcKid", { x: at.DF + 0.5, z: 0.4, ry: 0.2 }, { name: nm, colors: { Top: (ez && ez.color) || "#1565C0", Bottom: "#37474F", Hair: "#4E342E" }, pose: {} }); } catch (e) { return; }
+        rt.hot({ id: "purpose:ezzy", who: "ezzy", track: true, r: 1.2, label: `👦 ${nm}`,
+            action: r => r.say(nm, "Squeak! Squeak! These shoes were MADE for this! Don't tell my mother I had three pieces of cake.", Object.assign({ person: r.byId.ezzy }, at.tag)) });
     });
     const add = () => {
         const R = ctx.react;
