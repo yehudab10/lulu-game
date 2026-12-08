@@ -7,8 +7,8 @@
 // NOTHING here pays coins (golden rule 5): groceries are a sink; a look changes words, doors and the law — never a price.
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
- *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks). */
-export const SWITCH = { s1: true, s2: true, s2c: false };
+ *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks: ON 2026-12-08). */
+export const SWITCH = { s1: true, s2: true, s2c: true };
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */

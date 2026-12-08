@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-08 ──
+    { id: "purpose-block-asks", date: "2026-12-08", kind: "small", emoji: "🙋", title: "The block asks",
+        text: "Neighbours in Midwood may stop you with an errand: a shop at Glatt Mahal, a babka, taking Ezzy to the simcha. They remember." },
     { id: "apps-workshop", date: "2026-12-08", kind: "small", emoji: "📲", title: "Make your own apps", where: "phonestore:kumquat",
         text: "Got a Kumquat 7 or better? Your phone has Apps now: three handy ones, and a Workshop where you build your own, card by card." },
     { id: "phone-remote", date: "2026-12-08", kind: "small", emoji: "📡", title: "Your phone, the remote",
