@@ -33,7 +33,7 @@ module.exports = {
     }
     const pressOnce = body => app("var n = 0\nvar s = \"ab\"\nvar xs = [1]\nvar r = {}\nscreen main\n  text \"n \" .. n\n  button \"Go\" do\n" + body + "\n  end\nend");
 
-    t.check("the switch is OFF in the source, and the iPhone app is included (the owner's call; `native` is the brake)", D.SWITCH.on === false && D.SWITCH.native === true);
+    t.check("the switch is ON in the source (since 2026-12-08; it landed off), and the iPhone app is included (the owner's call; `native` is the brake)", D.SWITCH.on === true && D.SWITCH.native === true);
 
     // ── the starter apps ──
     let rtOk = 0; const sizes = [];
