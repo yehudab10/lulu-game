@@ -1,0 +1,31 @@
+// features/apps/data.js — 📲 the switches and numbers of the Apps folder (roadmap 63, ci/appstore-ugc). No imports.
+//
+// THE SWITCH: OFF until each landing is looked at. `?apps=1` turns it on for a page, `?apps=0` off (the tamper / bank way).
+//   on      the whole feature (the Apps icon, the apps, later the Workshop and the Grove)
+//   native  the iPhone app too — the owner's call, from the start (plan §13, 2026-12-07). It is the BRAKE: if Apple ever
+//           objects, this one line (over the air) takes Apps off the iPhone app without touching the website.
+export const SWITCH = { on: false, native: true };
+export const ID = "apps";
+
+/** How many apps a Kumquat keeps, by its tier (features/phonestore › PHONES): Mini 0 (no Apps at all) · 7 · 7 Pro · Ultra. */
+export const SLOTS = [0, 4, 10, 20];
+/** How many apps OF HER OWN (the Workshop's drafts) a Kumquat keeps, by its tier. They use none of the places above. */
+export const DRAFTS = [0, 3, 6, 12];
+/** Who made the apps that ship with the phone (the Grove's players come later). */
+export const KUMQUAT = "Kumquat";
+
+export const TUNE = {
+    tickMs: 100,          // how often an open app's timers run
+    maxDt: 0.5,           // a timer never gets more than this at once (a tab that slept)
+    inputWait: 350,       // ms after she leaves a text box before the screen redraws (her tap on a button comes first)
+    dataKey: "lulu3dApps",// localStorage: what apps remember (NOT in the game save: an app can never bloat or break it)
+    dataApps: 40,         // apps that may keep something
+    draftKey: "lulu3dAppDrafts",   // localStorage: the apps she is making (text; beside the save, like the above)
+    draftsKept: 24,       // drafts read back at most (twice the dearest phone's own)
+};
+
+/** The words a `text` / `button` may be styled with (anything else is ignored). */
+export const TEXT_STYLES = ["dim", "big", "huge", "good", "bad", "warn", "center", "right", "bold"];
+export const BUTTON_STYLES = ["primary", "danger", "quiet", "small"];
+/** The colours an app's icon tile may have when it gives none (by the app id, so it never changes). */
+export const TILE_COLOURS = ["#F26B5B", "#F2994A", "#E8B93C", "#58B368", "#2FA6A0", "#4A90D9", "#7A6FD6", "#C264B8", "#8D6E63", "#5C6B7A"];
