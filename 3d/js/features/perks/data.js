@@ -11,6 +11,8 @@ export const BOOSTS = {
     charm:   { emoji: "😎", name: "Charm", mins: 15, does: "10% off anything she buys (up to 150 off)", short: "10% off in shops", pct: 0.10, cap: 150 },
     lowkey:  { emoji: "🕶️", name: "Low profile", mins: 20, does: "cops take longer to notice her", short: "cops notice slower", look: 0.6 },
     // (the one that isn't a treat — features/abroad gives it after a flight and wires the walk itself: foot bounds SLOW)
+    // (ci/purpose: the food only a home of hers makes — features/purpose/kitchen.js cooks it + wires its two effects)
+    homecooked: { emoji: "🍲", name: "Home cooked", mins: 180, does: "hearts come back (up to 3) + the next knock is forgiven, in the car or on foot", short: "hearts back + one knock forgiven" },
     jetlag:  { emoji: "🥱", name: "Jet lag", mins: 10, does: "walks a little slower (it wears off)", short: "a little slow", mul: 0.88 },
 };
 /** The weak versions (Ima's house): shorter. */
@@ -24,7 +26,7 @@ export const LOCAL = { pct: 0.05, cap: 20 };
 /** Where a boost came from, in plain words (a boost's `from`; anything not here is shown as it is). */
 export const FROM = {
     home: "your home", "Ima's": "Ima's house", hotel: "the hotel", darts: "darts at the bar", Boca: "Bubbe's in Boca",
-    makolet: "the makolet", black: "Shmerel's van", pizza: "the pizza shop", bakery: "the bakery", jfk: "JFK duty-free",
+    makolet: "the makolet", black: "Shmerel's van", pizza: "the pizza shop", bakery: "the bakery", jfk: "JFK duty-free", kitchen: "your own kitchen",
 };
 export const STASH_MAX = 12;
 /** Inside her own home with the cops after her: they give up unless one was this close (m) when she went in. */

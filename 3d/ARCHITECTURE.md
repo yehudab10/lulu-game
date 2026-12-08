@@ -4688,3 +4688,23 @@ Behind `data.js` › `SWITCH` (ON for players since 2026-12-07 — it landed off
 - Tests: `scripts/tests3d/dmv.js` (points incl. power's lose / unlose + a faded one, the suspension + the card, the stop's
   gates + the stop, the door on Avenue K, the line, window 1's block + menu, the short fee, the test, booking, the road-test
   pass, the wait-out, Israel = off).
+
+## Purpose (`features/purpose/`, `ci/purpose`)
+The glue that makes places need each other (the owner 2026-12-07; plan + audit + decisions: `3d/docs/next/ci-purpose.md`).
+Owns no place: everything is added to other features' rooms / cards / rows from outside, labelled, behind `data.js › SWITCH`
+(one key per stage; `?purpose=1|0`; a test page only with `&enable=…purpose`). Never Dina's mode; never pays a coin.
+**Stage 1 (`s1`).** `look.js`: a piece → `{ p, kill, style }` (`DRESS`, else 1 / own 0; style from the piece's shop —
+`STYLE_OF_SHOP`); an outfit → `{ pts, kill, lux, level, style, counts }` (`LEVELS`: simcha ≥ 5 pts, luxury ≥ 9 pts + ≥ 2
+Maison de Gelt; a `kill` piece = never dressed up). The disguise: `interior:enter` remembers whether she was wanted and
+whether foot's chase was within `DISGUISE.close` m; the first `clothes:changed` (closet / fitting) to a DIFFERENT outfit in
+that visit, while wanted and nobody close → `ctx.law.changeLook("outfit")` (law/data.js `LOOK_MSG.outfit`) or, a fugitive,
+`clearHeat`. homes/crowd.js `HOOKS.sayHi(p, town)` → a line or null (`HI`: 35 %, ≥ 40 s apart). Connect row `purposeSal`
+(`greet:sal`, an `open` offer, 5 %). `kitchen.js`: `store("purposeKitchen")` (servings at home, one pantry for all her
+homes), `trunkOf` / `seatsOf(skinKey)` (rows over key + marque + kit + name, like playershops' CARRY); `ctx.purpose.carry /
+carLine` read by shops/dealer.js, dealers/lux.js, dealers/config.js. `groceries.js`: a ✋ by market's `ENDCAP` (goodfor's
+`placeNear`), paid with `garage/buy.js › buyExtra` (Charm / bank work), the cap per room visit = 1 in her hands or the trunk
+of her car (or Ima's minivan) parked ≤ `GROCERIES.near` m from where she walked in. The stove = a ✋ in realestate's owner
+room (the stove of a 3-room house / the counter + a pot otherwise); 🍲 Home cooked is a perks boost (`BOOSTS.homecooked`):
+its two effects are wired here — `damage` at −21 (after Rested) + foot's `footHit`, one forgiven a meal (`S.on.homecooked.k`),
+and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `purpose:serve` → `party.setX("pc", "home|t")` for
+20 s; a friend in `realestate` visit mode of that home takes it once (`served`). Test `purpose1`.

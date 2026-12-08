@@ -351,6 +351,7 @@ export const LOOK_MSG = {
     car: "🔄 New wheels — they're looking for the other car!",
     paint: "🎨 Fresh paint — nobody recognises you!",
     disguise: "🥸 New look — nobody recognises you!",
+    outfit: "👗 New outfit — they're looking for a girl in the OTHER clothes!",     // (ci/purpose: a change of clothes, unseen)
     clear: "😎 The heat's off — keep it low-key.",
 };
 export const PEPPER_COP = "😡 BIG mistake!";

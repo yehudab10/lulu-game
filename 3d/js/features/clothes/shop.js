@@ -198,7 +198,9 @@ function stateTag(p) {
 }
 async function browse(rt, items, title) {
     let next = null;
-    const desc = p => { const lt = limitedTag(p.id); return `<b>${p.brand}</b> · ${p.name}<br>${lt ? `<b>${lt.line}</b> ` : ""}${p.line}`; };
+    // (features/purpose: what a piece adds to her LOOK — "Dressy ★★ · Lakewood classic")
+    const lookTag = p => { const t = ctx.purpose && ctx.purpose.pieceTag ? ctx.purpose.pieceTag(p.id) : ""; return t ? `<br><small>${t}</small>` : ""; };
+    const desc = p => { const lt = limitedTag(p.id); return `<b>${p.brand}</b> · ${p.name}<br>${lt ? `<b>${lt.line}</b> ` : ""}${p.line}${lookTag(p)}`; };
     await rt.runMode({
         start() {
             openCard({

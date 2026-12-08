@@ -31,6 +31,7 @@ css("shops-card", `
 .sp-head { margin: 0 2px 8px; color: #3b2140; font-size: 14px; }
 .sp-head:empty { display: none; }
 .sp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 4px; }
+.sp-carry { margin-top: 5px; font-size: 12px; opacity: .85; }
 .sp-stat { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #6d5a70; }
 .sp-bar { display: block; height: 7px; border-radius: 999px; background: #EDE4EF; overflow: hidden; margin-top: 2px; }
 .sp-bar i { display: block; height: 100%; border-radius: 999px; }
