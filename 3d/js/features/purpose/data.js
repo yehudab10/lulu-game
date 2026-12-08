@@ -7,8 +7,8 @@
 // NOTHING here pays coins (golden rule 5): groceries are a sink; a look changes words, doors and the law — never a price.
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
- *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1: ON 2026-12-07). */
-export const SWITCH = { s1: true };
+ *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07). */
+export const SWITCH = { s1: true, s2: true };
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -62,6 +62,32 @@ export const SEATS_DEFAULT = 4;
 /** The boost only a home of hers makes (perks engine — perks/data.js › BOOSTS.homecooked). */
 export const COOK = { mins: 180, heals: 3, every: 60 };
 
+// ── 📅 STAGE 2a: THE WEEK ─────────────────────────────────────────────────
+/** The errand Ima names by weekday (0 = Sunday): ids of day's errands (market's "glattmahal", day's own "town", ours). */
+export const WEEK = {
+    byDay: { 0: "town", 4: "glattmahal", 5: "purposeFriday" },
+    friday: { id: "purposeFriday", flowers: "FLOWERS BY FRIDAY" },     // (storefronts' sign name: Avenue M, open Wed–Fri)
+};
+/** 📍 The needs layer on the 📱 Map (the phone store's 7 Pro and up — ctx.phonestore.can("needs")); glow: the Max's radar
+ *  lights within this many m of a place on her list. */
+export const NEEDS = { glow: 35 };
+
+// ── 🎉 STAGE 2b: A SIMCHA A REAL WEEK ─────────────────────────────────────
+/** The family simchas, in turn by calendar week. hostKey: the person model. */
+export const SIMCHA = {
+    kinds: [
+        { id: "barmitzvah", title: "SHLOIMY'S BAR MITZVAH", marquee: "SHLOIMY'S BAR MITZVAH 🎉", banner: "SHLOIMY IS 13!", tag: "the hat is two sizes too big",
+            host: "Cousin Shloimy", hostKey: "npcKid", hostColors: { Top: "#212121", Bottom: "#212121", Hair: "#5D4037" },
+            noGift: ["You CAME! Lulu came! Mendy said you wouldn't come. MENDY.", "My speech was eleven minutes. Nobody fell asleep. Okay, Zaidy. Zaidy fell asleep."] },
+        { id: "vort", title: "RIVKY & DOVI'S VORT", marquee: "RIVKY & DOVI · MAZEL TOV 💍", banner: "RIVKY & DOVI", tag: "she said yes in four minutes",
+            host: "Cousin Rivky", hostKey: "npcWoman", hostColors: { Top: "#F8BBD0", Bottom: "#4A148C", Hair: "#4E342E" },
+            noGift: ["LULU! You came! Did you see him? Isn't he TALL? He's so tall.", "Four dates. FOUR. Ima says that's \"very efficient\"."] },
+    ],
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbos"],
+    /** A gift = something from a shop in town that week: bakery goods (shops:good ids) + storefronts' sign names. */
+    gifts: { babka: "a babka", challah: "a giant challah", rugelach: "rugelach", "FLOWERS BY FRIDAY": "flowers", "RUGELACH RUSH": "a bag of rugelach" },
+};
+
 export const L = {
     // the look
     look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
@@ -103,5 +129,25 @@ export const L = {
     salKnows: "saw you walk in dressed like money — opens under the sticker",
     carTrunk: (s, t) => `Seats ${s} · Trunk ${t} grocery bag${t === 1 ? "" : "s"}`,
     homeLine: "your own kitchen (cook → 🍲) · your stash · a hide-out · rent",
+    // the week
+    fridayBoth: "Friday: a challah from Challah-Day Inn + flowers from Flowers by Friday (Avenue M)",
+    fridayBakery: "Friday: now a challah from Challah-Day Inn (by Lulu's block)",
+    fridayFlowers: "Friday: now flowers from Flowers by Friday (Avenue M) — they close at 1!",
+    fridayIma: "a challah from the bakery and flowers for the table — before everything closes, it's FRIDAY",
+    // the simcha
+    doorNo: ["\"Mamaleh. It's a SIMCHA. Go home and change — the clothes shop's two blocks. I'll save you a seat.\"",
+        "\"In THAT? Your Bubbe is inside. Go. Change. Come back looking like a mentsch.\""],
+    hostGift: (g, K) => `${g[0].toUpperCase() + g.slice(1)}? For ME? ${K.id === "vort" ? "Dovi, LOOK, Lulu brought " + g + "!" : "Ima! Lulu brought " + g + "! Can I have some NOW?"}`,
+    bubbe: ["Come, sit, you're too thin. Did you eat? Eat something.", "Look at you. A real lady. When is it YOUR turn? I'm just asking."],
+    bubbeGift: g => `You brought ${g}? From the shop in town? My granddaughter. I'm telling the whole block.`,
+    bubbeMoney: ["Is that from the fancy store at the airport? Ptu ptu ptu. You look like a million.", "Such a coat. Sit by me — let them all see."],
+    aunt: ["So? Are you seeing anyone? I have a boy. Very learned. A little short. Very learned.", "The caterer is NOT the one from Leah's. You can taste it. You can TASTE it."],
+    food: ["Herring. Potato kugel. A tiny hot dog in a tiny blanket. You're Fed.", "Three plates. Nobody's counting. Tante Fraidy is counting."],
+    foodFull: "One more tiny hot dog and you'll need a tiny blanket. You're full.",
+    dance: ["Into the circle! Cousin Mendy grabs your hand, Yitzi steps on your foot. Joy.", "Round and round. Someone's uncle does the kazatsky. Someone's uncle should NOT do the kazatsky."],
+    solTip: (K, day, today) => `Who needs what? Your ${K.host.replace(/^Cousin/, "cousin")} — ${K.id === "vort" ? "the vort" : "the bar mitzvah"}, ${today ? "TODAY" : day} afternoon, three to six, the Avenue M Ballroom. Gold's on the door: dress like you mean it. Bring something from the bakery. I put the hall on your map.`,
+    // the needs layer
+    needsRow: n => `📝 Ima's list · ${n} to go`,
+    needsSub: "📍 pinned on the map",
     pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
 };
