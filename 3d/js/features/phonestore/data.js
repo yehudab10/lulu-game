@@ -83,3 +83,62 @@ export const L = {
     yours: "In your hand",
     trade: "−{off} trade-in",
 };
+
+// ── stage 2 (roadmap 59 b): 📡 THE REMOTE — tampering from her phone (3d/docs/next/ci-phonestore.md §14; the owner approved
+// 2026-12-07). It lives INSIDE the 📱 Map (no new icon: the owner wants no phone clutter): the city things features/tamper
+// already has, within reach, each with a LOCK her phone's tier must meet; a tap-in-the-green game + City Hall's trace bar
+// (a better phone traces slower: SECURITY). In = tamper's own flag; traced = tamper's own bill. CARTOON ONLY: a tap game and
+// a funny IT guy, never a real technique; only the city's own boxes — never a person, a car, a house, another player, their
+// phone or their save. Nothing pays (golden rule 5); it shares tamper's 3 a real day, a traced try included.
+
+/** THE REMOTE'S OWN SWITCH (the store stays on either way): OFF until the landing is looked at. `?remote=1` / `?remote=0`. */
+export const REMOTE = { on: false };
+
+/** tamper's THINGS key → { lock (the tier she needs: 1 = a 7, 2 = a 7 Pro, 3 = a 7 Pro Max Ultra), r (m: her reach) }.
+ *  NEVER on this list: the hydrant (a wheel, not a computer), a parked car's alarm (someone's car), the noise complaint
+ *  (already a 📱 Messages row). */
+export const HACK = {
+    lens: { lock: 1, r: 60, icon: "📸", name: "Speed camera", verb: "Make it blink",
+        done: "📸 The camera's blinking. It thinks it's at a wedding." },
+    cabinet: { lock: 2, r: 60, icon: "🚦", name: "Traffic light box", verb: "All red, please",
+        done: "🚦 All red. The whole crossing is thinking about its choices." },
+    box: { lock: 3, r: 60, icon: "🔌", name: "Junction box", verb: "Lights out",
+        done: "🔌 Lights out on the block. Somebody's fridge is sad." },
+};
+export const HTUNE = {
+    taps: 1,            // + the lock = good taps to get in (lock 1 → 2, lock 2 → 3, lock 3 → 4)
+    spin: 0.42,         // turns a second, + spinLock per lock
+    spinLock: 0.12,
+    slice: 0.22,        // the green's share of the ring, − sliceLock per lock (never under sliceMin)
+    sliceLock: 0.03, sliceMin: 0.1,
+    trace: 7,           // s for the trace bar to fill when her phone is just good enough for the lock…
+    traceTier: 0.75,    // …the bar's SPEED × this for every tier above the lock (a better phone is harder to trace)
+    missLock: 0.5,      // s: after a tap outside the green, taps don't count (a miss costs time — mashing never works)
+    rows: 3,            // at most this many rows in the Map (nearest first)
+};
+L.remote = {
+    head: "📡 City boxes in reach",
+    off: "",
+    none: "No city boxes in reach. Walk near a speed camera, a traffic light box or a junction box.",
+    lock: "🔒 {n}",
+    why: {
+        tier: "Your phone's too old for this lock — a {phone} can",
+        live: "Already messed with",
+        cool: "Just fixed — they're watching it",
+        edge: "The city's on edge (3 today)",
+        need: "Not now",
+        off: "Not now",
+        hunted: "Not now — they're LOOKING for you",
+        "?": "Out of reach",
+    },
+    try: "📡 Try it",
+    how: "Tap when the kumquat's in the green.",
+    trace: "Gary from City Hall IT is looking for you…",
+    tap: "TAP",
+    stop: "Never mind",
+    win: "Done. Close the phone and look.",
+    traced: "🔎 Gary from City Hall IT: \"Found you. Probably. Stop it.\" — a repair bill's on its way.",
+    stopped: "You put the phone away. Very casual.",
+    again: "‹ Back",
+    security: "🛡️ {n}",
+};
