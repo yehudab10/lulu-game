@@ -2,19 +2,19 @@
 //   📷 cams  the town's speed cameras on the 📱 🗺️ Map (ctx.cameras.cams — a lens that's on now is red, off grey)
 //   🚓 cops  the cop cars + parked speed traps within TUNE.copsR of her, where they are the moment she opens the Map
 //            (ctx.law.near); on the highway a chip under the ring: how many, how close
-//   🚗 car   FIND MY CAR: each car she owns that's parked in a town is a place on her Map (ctx.pins, "mine": always shown) —
-//            ping it like any place and the beacon walks her there
-// Drawn only when the Map draws (pins/map.js › TOWN_LAYERS): nothing per frame. The handset shows the model (its frame's
+//   📡 radar THE RADAR BUZZ: while she drives, the 📱 corner button glows (+ one soft rumble) when a cop car, a parked trap
+//            or a speed camera that's on now is just ahead (TUNE.radar; checked 4× a second — no pop-up, no sound)
+// The Map layers are drawn only when the Map draws (pins/map.js › TOWN_LAYERS — the party Map too): nothing per frame. The handset shows the model (its frame's
 // finish + the shape of its notch) and her case (a coloured rim); her 3D phone in the car takes the case's colour
 // (journey/phone.js asks ctx.phonestore.caseHex()).
-import { ctx, on, css } from "../../core/ctx.js";
-import { TOWN_LAYERS } from "../pins/map.js";
-import { MAP_EXTRAS } from "../phone/apps.js";
+import { ctx, on, css, hook } from "../../core/ctx.js";
+import { rumble } from "../../input.js";
+import { TOWN_LAYERS, MAP_NOTES } from "../pins/map.js";
 import { icon } from "../../core/icons.js";
 import { ADDS, TUNE } from "./data.js";
 import { SV, can, model, caseHex, live } from "./state.js";
 
-const FX = { cars: new Set(), drawn: { cams: 0, cops: 0 }, log: [] };
+const FX = { drawn: { cams: 0, cops: 0 }, radar: { on: false, kind: "", d: 0, n: 0 }, log: [] };
 export { FX };
 
 // ── the Map: speed cameras + cop cars (the town map) ──
@@ -59,8 +59,9 @@ function herPos() {
     if (ctx.foot && ctx.foot.active && ctx.foot.pos) return ctx.foot.pos;
     return ctx.car && ctx.car.pos ? ctx.car.pos : null;
 }
-// (on the highway: one small row under the ring — how many cop cars are near her, how close the nearest)
-MAP_EXTRAS.push({
+// (on the highway: one small row on the places card — how many cop cars are near her, how close the nearest; the solo
+//  Map and the party Map both show that card)
+MAP_NOTES.push({
     id: "phonestore",
     html() {
         if (!live() || !can("cops") || (ctx.town && ctx.town.active) || !ctx.law || !ctx.law.near) return "";
@@ -71,24 +72,51 @@ MAP_EXTRAS.push({
     },
 });
 
-// ── 🚗 Find My Car: her parked cars as places on her Map ──
-export function syncCars() {
-    const want = new Map();
-    if (live() && can("car") && ctx.cars && ctx.cars.list && ctx.pins && ctx.pins.add) {
-        try {
-            for (const c of ctx.cars.list()) {
-                if (!c.town || c.lx == null || c.lz == null) continue;
-                want.set("phonestore:car:" + c.key, { name: `Your ${c.name}`, town: c.town, local: [+(+c.lx).toFixed(1), +(+c.lz).toFixed(1)] });
-            }
-        } catch (e) { console.error("[phonestore] cars", e); }
-    }
-    for (const id of FX.cars) if (!want.has(id)) { try { ctx.pins.remove(id); } catch (e) { /* */ } FX.cars.delete(id); }
-    for (const [id, p] of want) {
-        try { ctx.pins.add({ id, name: p.name, icon: "🚗", cat: "mine", town: p.town, local: p.local, sub: ADDS.car.name }); FX.cars.add(id); } catch (e) { /* */ }
-    }
-    return [...FX.cars];
+// ── 📡 the radar buzz (the Pro Max): while she drives, the 📱 corner button glows when a cop / a camera is just ahead ──
+// (no pop-up, no sound: the button she already has glows red, one soft rumble as it starts; checked 4× a second)
+const RA = TUNE.radar;
+/** What's just ahead of her car now → { on, kind: "cop" | "trap" | "cam" | "", d } (pure-ish: reads ctx only). */
+export function radarScan() {
+    const out = { on: false, kind: "", d: 0 };
+    const car = ctx.car;
+    if (!car || !car.pos) return out;
+    const fx = Math.sin(car.h || 0), fz = Math.cos(car.h || 0), px = car.pos.x, pz = car.pos.z;
+    let best = 1e9;
+    const look = (x, z, kind) => {
+        const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
+        if (!(d < RA.ahead) || d < 0.5 || (dx * fx + dz * fz) / d < RA.cone || d >= best) return;
+        best = d; out.on = true; out.kind = kind; out.d = Math.round(d);
+    };
+    try { if (ctx.law && ctx.law.near) for (const u of ctx.law.near(px, pz, RA.ahead)) look(u.x, u.z, u.kind === "trap" ? "trap" : "cop"); } catch (e) { /* no law */ }
+    try {
+        if (ctx.cameras && ctx.cameras.cams) ctx.cameras.cams.forEach((c, i) => { if (Number.isFinite(c.x) && ctx.cameras.sees(i)) look(c.x, c.z, "cam"); });
+    } catch (e) { /* no cameras */ }
+    return out;
 }
-for (const ev of ["phone:open", "cars:change", "phonestore:model", "town:enter", "foot:start"]) on(ev, () => { try { syncCars(); } catch (e) { /* */ } });
+const driving = () => ctx.state === "playing" && !(ctx.foot && ctx.foot.active) && !ctx.paused;
+function setGlow(on) {
+    const b = document.getElementById("phoneBtn");
+    if (b) b.classList.toggle("pst-radar", !!on);
+}
+let rt = 0;
+hook("hud", dt => {
+    rt -= dt || 0.033;
+    if (rt > 0) return;
+    rt = RA.every;
+    const want = live() && can("radar") && driving();
+    const r = want ? radarScan() : { on: false, kind: "", d: 0 };
+    if (r.on && !FX.radar.on) {
+        FX.radar.n++;
+        try { rumble(0.12, 0.25, 90); } catch (e) { /* no pad */ }
+    }
+    FX.radar.on = r.on; FX.radar.kind = r.kind; FX.radar.d = r.d;
+    setGlow(r.on);
+});
+css("phonestore-radar", `
+#phoneBtn.pst-radar { box-shadow: 0 0 0 3px #E53935, 0 0 16px 5px rgba(229, 57, 53, .7); animation: pstRadar .8s ease-in-out infinite alternate; }
+@keyframes pstRadar { from { box-shadow: 0 0 0 3px #E53935, 0 0 8px 2px rgba(229, 57, 53, .45); } to { box-shadow: 0 0 0 3px #FF8A80, 0 0 20px 7px rgba(229, 57, 53, .8); } }
+@media (prefers-reduced-motion: reduce) { #phoneBtn.pst-radar { animation: none; } }
+`);
 
 // ── the handset: the model's frame + front, her case ──
 css("phonestore-handset", `
@@ -100,6 +128,11 @@ body .card.lphone.pst-f-island .lp-notch { width: 60px; height: 18px; position: 
 body .card.lphone.pst-f-island .lp-notch::after { content: ""; position: absolute; right: 9px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #2c2f4a; box-shadow: inset 0 0 0 2px #0e0f1a; }
 body .card.lphone.pst-gold { box-shadow: inset 0 0 0 2px #f3dca0, inset 0 0 0 5px #120a16, 0 0 0 1px #8a6d2f, 0 22px 60px rgba(0, 0, 0, .55); }
 .pst-ph svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.shops-card .dp-opt .pst-ph { display: block; line-height: 0; }
+.shops-card .dp-opt .pst-ph svg { height: 40px; width: auto; }
+@media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt .pst-ph svg { height: 32px; } }
+@media (max-height: 460px) { .shops-card .dp-opt .pst-ph svg { height: 24px; } }
+body.tv .shops-card .dp-opt .pst-ph svg { height: 56px; }
 .pst-t { letter-spacing: .08em; font-weight: 700; color: #E8590C; }
 `);
 export function dressHandset(card = document.querySelector(".card.lphone")) {

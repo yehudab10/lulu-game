@@ -1,6 +1,6 @@
 # ci/phonestore — roadmap 59: 📱 the phone store, phone security + hacking, the feds
 
-**Status (2026-12-07): PLAN — waiting for the owner's go.** The owner: "the phone store and phone system need to be really well
+**Status (2026-12-07): APPROVED — the owner: "Use its picks" (every decision below as recommended: 3 = the radar buzz). Building stage (a).** The owner: "the phone store and phone system need to be really well
 and must be really planned out. we also don't want any bugs in the experience." Nothing is on `main`. The branch holds a
 working DRAFT (stage a + a sketch of stage b, switch OFF): a prototype to learn from, not the thing we ship. After the go we
 build stage (a) only, prove every edge case below with a test, play it on a phone-sized page and with a pad, and only then
@@ -81,7 +81,7 @@ is sold.
 | Kumquat Mini | — (hers) | Every app she has today | nothing |
 | Kumquat 7 | 300 | 📷 **Speed cameras on the Map** — every camera in the town she's in, red when it's switched on now | `pins/map.js › TOWN_LAYERS` (new, additive list drawn when the Map draws) + the same on the party Map |
 | Kumquat 7 Pro | 800 | 🚓 **Cop cars near her on the Map** — patrol cars + parked speed traps within ~400 m; on the highway one line "N cop cars near you" | `ctx.law.near(x, z, r)` (new, read-only) + a `MAP_EXTRAS` row |
-| Kumquat 7 Pro Max Ultra | 2000 | **decision 3** — the draft has 🚗 Find My Car (each parked car a place she can ping), but the Map already lists her cars | — |
+| Kumquat 7 Pro Max Ultra | 2000 | 📡 **The radar buzz** — while she DRIVES, the 📱 corner button glows red (+ one soft rumble) when a cop car, a parked trap or a speed camera that's on is just ahead (~170 m, in front of her). No pop-up, no sound | a hud check 4× a second (`phonefx.js`), `ctx.law.near` + `ctx.cameras.sees` |
 
 Every feature is drawn only when the Map is open (no per-frame cost). Numbers live in `features/phonestore/data.js`.
 
@@ -189,11 +189,16 @@ storefronts, shops, shops2, shops3, sharedrooms, interiors, partyworld, together
 - `together/rooms.js` SHARED.
 - (stage b, draft only) `tamper/index.js`: `raise(…, {via:"phone"})`, `check`, `traced`.
 
-## 13. Draft on the branch vs this plan (what changes after the go)
-- Party Map layers (#15) — not built yet.
-- Tier 3 per decision 3. The Remote (stage b) is taken out of stage (a)'s landing (or kept behind its own switch).
-- Tests #1, #3–5, #9, #10 (Shabbos), #13 (every model × size), #15, #17, #18, #20–23 — to add.
-- Line endings: set this worktree to LF before any `sw-version.js` run (a CRLF checkout hashes files wrongly).
+## 13. Built (stage a) — and what hand-play found
+- Built as planned: the party Map layers (#15), the radar buzz on the top phone, the Remote kept OFF stage (a)
+  (branch `ci/phonestore-remote-sketch` for stage b's own plan), all 24 edge cases in `phonestore` + `phonestore2`.
+- Hand-play at 375×812 upright and 844×390 sideways found and fixed: Rivky stood in the upright card's camera
+  (moved behind the phones table); the drawn phones covered the names on the store cards sideways (smaller
+  pictures; #13 now checks both cards both ways); the KUMQUAT letters sat in Dovi's talking portrait (logo raised).
+- The controller flow is #21 (the test harness's pad: D-pad, ✕/A, ○/B) — no physical pad on this machine.
+- Follow-up (not the phone store's, every shop): Esc on any shop card opens Pause (Esc is "pause" in `input.js`,
+  `app.js` pauses before the card sees "back"); Resume leaves the card closed. ○/B closes cards as it should.
+- Line endings: `sw.json` stays identical to main's (no cache-first asset added); restore it after `sw-version.js`.
 
 ## What's New note (ready for switch-on day)
 ```js

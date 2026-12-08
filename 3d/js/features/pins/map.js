@@ -39,6 +39,9 @@ const F = { cat: "", sel: null, pts: [], here: null };
 /** Other features' drawings over the TOWN map, under her arrow: { id, draw(g, px, py, U, T) } — px / py take WORLD x, z
  *  (features/phonestore: the speed cameras + cop cars her phone can see). */
 export const TOWN_LAYERS = [];
+/** Other features' one-line rows at the top of the places card — on BOTH Maps (solo + the party Map, which share this
+ *  card): { id, html() → string } (features/phonestore: "N cop cars near you" on the highway). */
+export const MAP_NOTES = [];
 const CATS = [["", "🌍 All"], ["shops", "🛍️ Shops"], ["town", "🏛️ Town"], ["help", "🚑 Help"], ["mine", "🏠 Mine"]];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const inTown = () => (ctx.town && ctx.town.active ? ctx.town.id : "");
@@ -50,6 +53,7 @@ export function html() {
     const cur = PN.get(PN.ctxCurrent());
     const groups = PN.groups();
     let out = "";
+    for (const N of MAP_NOTES) { try { out += N.html() || ""; } catch (e) { console.error("[pins] note", N.id, e); } }
     if (cur) {
         const t = PN.target(cur.id);
         out += `<div class="lp-card pin-now"><span class="lp-av">📍</span><span class="lp-tx"><b>${esc(cur.name)}</b><small>${t ? esc(t.label || "follow the light") + " · " + fmtDist(t.d) : "pinned"}</small></span>

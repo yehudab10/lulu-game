@@ -7,7 +7,7 @@
 //     phones), a buy with the trade-in: the coins go down by exactly the price, too few coins → nothing changes, never < 0;
 //     a case at the Maven Bar
 //  4. HER PHONE: the handset shows the model + the case; the 📱 Map draws the speed cameras (7) + a cop car near her
-//     (7 Pro); Find My Car (Pro Max) puts her parked car on the Map
+//     (7 Pro). (The edge cases — the radar buzz, every model on a phone, paying, the pad, abroad, Dina…: phonestore2.js)
 //  5. THE SWITCH: off → the claim + the windows go, the front is as it was
 const Q = "&enable=town,world,foot,storefronts,interiors,phone,pins,cameras,law,cars,shops,garage,journey,phonestore&phonestore=1";
 module.exports = {
@@ -44,7 +44,7 @@ module.exports = {
       t.check("rules: a new player has the Mini (her phone today)", r.fresh);
       t.check("rules: the Kumquat 7 costs its price", r.p7 === 300, String(r.p7));
       t.check("rules: the phone in her hand is a trade-in DISCOUNT (30 % of 300 off the 7 Pro)", r.tr === 90 && r.pPro === 710, JSON.stringify(r));
-      t.check("rules: the 7 sees cameras, not cops; the 7 Pro sees both", r.can7.cams && !r.can7.cops && r.canPro.cams && r.canPro.cops && !r.canPro.car, JSON.stringify(r));
+      t.check("rules: the 7 sees cameras, not cops; the 7 Pro sees both", r.can7.cams && !r.can7.cops && r.canPro.cams && r.canPro.cops && !r.canPro.radar, JSON.stringify(r));
       t.check("rules: the traded-in phone goes, the Mini always stays", r.after === "k7pro,mini", r.after);
       t.check("rules: no going down for money", r.lower === "lower", r.lower);
       t.check("rules: a broken save is repaired (the Mini back, a case she doesn't have off)", r.sane);
@@ -162,11 +162,6 @@ module.exports = {
       t.check("phone: the Map shows the cop car near her", fx.cops >= 1, JSON.stringify(fx));
       await t.shot("map");
       await g(`(() => { const T = ctx.law._dbg.L.traps; for (let i = T.length - 1; i >= 0; i--) if (T[i].__pst) T.splice(i, 1); ctx.phone.closePhone(); return true; })()`);
-      // Find My Car (the Pro Max): her parked cars as places on the Map
-      await g(`(() => { const S = ${D}.SV; if (!S.owned.includes("k7max")) S.owned.push("k7max"); S.model = "k7max"; return true; })()`);
-      const fm = await g(`(() => { const ids = ${D}.syncCars(); const parked = (ctx.cars && ctx.cars.list ? ctx.cars.list() : []).filter(c => c.town && c.lx != null); return { ids, parked: parked.length, pins: ids.filter(id => !!ctx.pins.get(id)).length }; })()`);
-      t.check("phone: Find My Car — every parked car is a place on her Map", fm.ids.length === fm.parked && fm.pins === fm.ids.length, JSON.stringify(fm));
-      await g(`(() => { const S = ${D}.SV; S.owned = S.owned.filter(x => x !== "k7max"); S.model = "k7pro"; ${D}.syncCars(); return true; })()`);
     });
 
     // ════ 5. the switch ════

@@ -9,13 +9,13 @@
 //   state.js    her phone (the save) + the two things that change it — every coin through garage/buy.js (never below 0)
 //   front.js    the storefront: the claim (storefronts' NAMED row `reserved: "phonestore"`), the lit windows + logo, the pin
 //   room.js     inside: the white glass box, the phones table (the card), the Maven Bar (Dovi ASKS: a phone / a case)
-//   phonefx.js  what her phone does: 📷 speed cameras · 🚓 cops near her · 🚗 Find My Car on the 📱 Map; the handset's
+//   phonefx.js  what her phone does: 📷 speed cameras · 🚓 cops near her on the 📱 Map · 📡 the radar buzz; the handset's
 //               finish + notch + her case; the case on her 3D phone in the car (journey/phone.js asks caseHex())
 //  Nothing she has today is taken away: the Mini is the phone she had (every app), always hers. Coin sink only (golden
 //  rule 5). Off in Dina's mode. Her model + case are hers alone (nothing sent — nobody sees inside her pocket); the store
 //  is the world's (everyone sees it).
 //
-//  ctx.phonestore = { on, live, model() → PHONES row, can(k) (cams | cops | car), caseHex(), owned(), buy(id), case(id),
+//  ctx.phonestore = { on, live, model() → PHONES row, can(k) (cams | cops | radar), caseHex(), owned(), buy(id), case(id),
 //    priceOf(id), tradeIn(id), debug }
 //  events phonestore:buy { id, price, off, from } · phonestore:case { id, price } · phonestore:model { id } · phonestore:enter
 // ─────────────────────────────────────────────────────────────────────────
@@ -25,7 +25,7 @@ import * as R from "./rules.js";
 import { SV, LIVE, live, buyPhone, getCase, model, can, caseHex, reset } from "./state.js";
 import { FS, claimTown, drop, frontHere, enter, shopOpen } from "./front.js";
 import { ROOM_ID, phonesCard, casesCard } from "./room.js";
-import { FX, syncCars, dressHandset } from "./phonefx.js";
+import { FX, radarScan, dressHandset } from "./phonefx.js";
 
 // ── the switch (the tamper / bank way) ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -52,7 +52,7 @@ ctx.phonestore = {
     get live() { return live(); },
     /** The phone in her hand: its PHONES row. */
     model: () => Object.assign({}, model()),
-    /** Can her phone do k now? (cams | cops | car) */
+    /** Can her phone do k now? (cams | cops | radar) */
     can: k => live() && can(k),
     /** Her case's colour (or null). */
     caseHex: () => (live() ? caseHex() : null),
@@ -64,6 +64,5 @@ ctx.phonestore = {
     priceOf: id => R.priceFor(SV, id),
     tradeIn: id => R.tradeIn(SV, id),
     on_(v = true) { SWITCH.on = !!v; },
-    debug: { SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, syncCars, dressHandset, reset },
+    debug: { SV, R, FS, FX, SWITCH, PHONES, BY_ID, CASES, TUNE, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen, phonesCard, casesCard, radarScan, dressHandset, reset },
 };
-on("boot", () => { try { syncCars(); } catch (e) { /* */ } });

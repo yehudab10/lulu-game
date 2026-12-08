@@ -14,7 +14,7 @@ export const ID = "phonestore";
 export const ADDS = {
     cams: { icon: "📷", name: "Speed cameras on your Map", short: "Cameras on the Map" },
     cops: { icon: "🚓", name: "Cop cars near you on your Map", short: "Cops on the Map" },
-    car: { icon: "🚗", name: "Find My Car", short: "Find My Car" },
+    radar: { icon: "📡", name: "Radar buzz: your 📱 glows when a cop or a camera is just ahead", short: "Radar buzz" },
 };
 
 /** THE ONE TABLE: tier → what it unlocks. finish = the handset's frame; front = how its face looks ("bezel" | "notch" |
@@ -26,8 +26,8 @@ export const PHONES = [
         line: "Sees every speed camera in town. Ocean Parkway will never get you again." },
     { id: "k7pro", tier: 2, name: "Kumquat 7 Pro", price: 800, adds: "cops", finish: ["#4a4f57", "#1c1f24"], front: "island",
         line: "Shows the cop cars near you. Live. Don't ask how. Moishe says don't ask." },
-    { id: "k7max", tier: 3, name: "Kumquat 7 Pro Max Ultra", price: 2000, adds: "car", finish: ["#c9a86a", "#6b5428"], front: "island",
-        line: "Finds your car. Every car. It also finds your keys, emotionally." },
+    { id: "k7max", tier: 3, name: "Kumquat 7 Pro Max Ultra", price: 2000, adds: "radar", finish: ["#c9a86a", "#6b5428"], front: "island",
+        line: "It glows when there's a cop up ahead. Moishe says it's a feature. The cops say it's rude." },
 ];
 export const BY_ID = Object.fromEntries(PHONES.map(p => [p.id, p]));
 
@@ -48,6 +48,9 @@ export const TUNE = {
     hours: "0-4 10-21; 5 10-14; 6 20.5-24", // the store's hours (storefronts/hours.js format); Shabbos: opens after it
     copsR: 420,                // m — the 🚓 layer: cop cars + parked traps within this of her
     staffNear: 26, staffFar: 40,
+    // 📡 the radar buzz (the Pro Max): while she DRIVES, the 📱 corner button glows (+ one soft rumble) when a cop car / a
+    // parked trap / a speed camera that's switched on is within `ahead` m in FRONT of her (cos of the angle > `cone`)
+    radar: { ahead: 170, cone: 0.5, every: 0.25 },
 };
 
 /** The front: the storefront row this front used to be (features/storefronts NAMED "KINGS HWY SAVINGS BANK"). */

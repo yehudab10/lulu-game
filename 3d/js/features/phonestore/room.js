@@ -118,7 +118,7 @@ function build(rt) {
         drawKumquat(g, w / 2, h * 0.4, h * 0.62);
         drawLines(g, SIGN[0], w / 2, h * 0.86, h * 0.13, "#37474F", { weight: 600 });
     }, { px: 512, lit: true });
-    logo.mesh.position.set(0, 2.7, D / 2 - 0.07); logo.mesh.rotation.y = Math.PI; rt.add(logo.mesh);
+    logo.mesh.position.set(0, 3.25, D / 2 - 0.07); logo.mesh.rotation.y = Math.PI; rt.add(logo.mesh);   // (high: the letters stay out of Dovi's talking portrait)
     // ── the case wall (the right wall, toward the back): a pegboard of cases in every colour ──
     const caseWall = canvasPlane(rt.set, 2.6, 1.4, (g, w, h) => {
         g.fillStyle = "#ECEFF1"; g.fillRect(0, 0, w, h);
@@ -147,7 +147,7 @@ function build(rt) {
     // ── the people: Dovi behind the bar, Rivky the Maven at the phones table, a shopper at the demo table ──
     const tee = { Top: "#FF8A3D", Bottom: "#37474F" };
     rt.person("maven", "npcMan", { x: 0, z: 4.0, ry: Math.PI }, { name: L.maven, colors: tee });
-    rt.person("maven2", "npcWoman", { x: -1.55, z: 2.0, ry: Math.PI * 0.85 }, { name: "Rivky the Maven", colors: { Top: "#FF8A3D", Bottom: "#455A64" } });
+    rt.person("maven2", "npcWoman", { x: -4.25, z: -0.3, ry: Math.PI / 2 }, { name: "Rivky the Maven", colors: { Top: "#FF8A3D", Bottom: "#455A64" } });
     rt.person("shopper", "npcMan", { x: 1.6, z: 0.2, ry: Math.PI / 2 }, { name: "a man trying every phone", colors: { Top: "#37474F", Bottom: "#212121" } });
     kit.bell();
     rt.data.did = false;
