@@ -211,6 +211,23 @@ module.exports = {
       await t.page.setViewportSize(UP);
     });
 
+    // ════ ci/purpose (c): a change of look + car out of sight after the van saw her → it waits a day, once a step ════
+    await step("disguise", async () => {
+      const H4 = await home(); await standAt(H4.x, H4.z);
+      await g(`(() => { if (ctx.G) ctx.G.tutorial = false; const k = ${D}.bureauCase(); k.step = 2; k.at = Date.now(); k.wait = 0; k.fooled = -1; k.spot = { look: "L1", car: "C1" }; k.disg = false;
+        window.__keepP = ctx.purpose; ctx.purpose = Object.assign(Object.create(ctx.purpose || {}), { lookKey: () => "L2", carKey: () => "C2" }); ${D}.BU.force.hour = 12; return true; })()`);
+      await t.L(`import("./js/core/ctx.js").then(m => (m.emit("purpose:disguise", { how: "bureau" }), true))`);
+      let k = await kase();
+      t.check("purpose (c): purpose:disguise after the van saw her is noted", k.disg === true, JSON.stringify(k));
+      await force({ hour: 6 }); await tick();
+      await t.until(`/squints/.test((document.querySelector("#dialog") || {}).textContent || "")`, "purpose (c): a line at the knock's moment", 4000);
+      const txt = await dlg();
+      k = await kase();
+      t.check("purpose (c): the van lady squints… and waits a real day (no knock, step 2, once a step)", /squints/.test(txt) && k.step === 2 && k.fooled === 2 && k.wait > Date.now() + 23 * 3600e3, txt.slice(0, 90));
+      for (let i = 0; i < 6 && await g(`!!ctx.dialogOpen`); i++) { await t.tap(0); await t.frames(4); }
+      await g(`(ctx.purpose = window.__keepP, ${D}.BU.force.hour = 12, true)`);
+    });
+
     // ════ B6 walking INTO her house in the morning: the knock there too (and the stay starts from inside) ════
     await step("inside", async () => {
       await g(`(() => { if (ctx.G) ctx.G.tutorial = false; const k = ${D}.bureauCase(); k.step = 2; k.at = Date.now(); k.wait = 0; ${D}.BU.force.hour = 12; return true; })()`);
