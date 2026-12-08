@@ -398,6 +398,18 @@ story is.
 The Bureau only ever TAKES (a fine, a day's hold, a stay). Nothing pays: no reward for lying low, no bounty for anyone, no
 "tip off the Bureau about a friend". The fine is never below 0 and never a debt. The scrapbook sticker is just a sticker.
 
+### 15.7 Room for later (nothing built)
+
+- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 65–67 in AGENTS §2b — a secretary, scandals,
+  a play-coin stock market where player businesses "go public"): if that market is ever built, a tip leaked by a
+  secretary and traded on could be one more thing that feeds the Bureau's case, the way the Remote's traces do. Same
+  rules: derived from that feature's own record, never a second copy; only her own trades; nothing pays.
+- **Purpose's ties** (agreed 2026-12-07, `3d/docs/next/ci-purpose.md` › "With the phone store"): real days abroad count as
+  CLEAN days (this replaces "paused" in 15.5 / B15 — lying low in Israel works); a knock morning that finds her home empty
+  (a night at the hotel / another home of hers) doesn't advance; a change of look + car out of sight
+  (`ctx.purpose.lookKey()` / `carKey()`, `purpose:disguise`) makes the van wait one real day, once a step. The Bureau
+  gives `ctx.phonestore.bureau()` → `{ step }` and the event `phonestore:bureau { step }`.
+
 ## 16. Edge cases → the test that proves each (stages 2 + 3)
 
 Two new test files, the stage 1 way: `phonestore3` (the Remote) and `bureau` (the Bureau), plus the pure rules in Node
