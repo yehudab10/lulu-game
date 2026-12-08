@@ -109,7 +109,8 @@ for anyone curious, a Remix button. Report and "hide this creator" on every app.
 
 **Stage 4 — "Describe it".** On the Ultra: she types "a tip calculator that splits the bill between friends" and gets
 a working draft in the Workshop a few seconds later, which she can then change by hand or by asking again. A draft
-made this way goes through the same checks and the same review as any other.
+made this way goes through the same checks and the same review as any other. Five builds a day; when they are gone,
+she may watch an ad for one more (the iPhone app and the website; never coins — §19).
 
 **Stage 5 — paid things in apps.** A maker can put things that cost coins inside an app; the phone's own pay screen
 takes the coins (never the app); the maker gets 70 of every 100 and the other 30 leave the game, as on Roblox. The
@@ -455,6 +456,7 @@ player's anything. It has no tools and holds no secret.
 
 **Limits (first numbers):** an Ultra phone · a chosen username · an account at least a day old · **5 builds a day an
 account** · 20 an hour an IP address · **500 a day for the whole game** · the answer capped at 6,000 tokens.
+**+5 a day an account for watched ads** (the owner, 2026-12-07; inside the 500, never on top of it): §19.
 
 **Cost** (Haiku 5.5 list prices: $0.10 a million tokens in, $0.50 out; cached input a tenth of that):
 
@@ -570,7 +572,9 @@ Deployed from the head of `main` with the before / after flag lists, as every re
   plaques import theirs.
 - **Endpoints `/apps/*`:** `config` (limits, the pulled list, switches) · `list` · `get` · `mine` · `submit` ·
   `withdraw` · `keep` · `report` · `hide` · `review/queue` · `review/get` · `review/decide` · `review/pull` ·
-  `review/staff` · `ai/build`. Signed with the player id + device secret the accounts already use.
+  `review/staff` · `ai/build` · (stage 4, §19) `ad/ticket` · `ad/claim` · `ad/ssv` — the last is called by Google's
+  servers, not by a player: it trusts nothing but Google's signature. The rest are signed with the player id + device
+  secret the accounts already use.
 - **Accounts:** the name ticket gains one small field for server-given badges (`dev`, `staff`). Additive; old clients
   ignore it.
 - **New for this server: it calls out** — to GitHub (the log) and, at stage 4, to the model's API. Today it calls
@@ -623,7 +627,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | **1. Apps** | `lang.js` (parser, printer, interpreter), `sdk.js`, `ui.js` (the screen kit), the Apps folder, slots, ten starter apps written in Pip, `3d/docs/apps-sdk.md` | the phone store's stage (a) on `main` | one long session |
 | **2. The Workshop** | templates, Remix, Steps, the Pip editor, live preview, the Book, test data, the canvas for games | stage 1 | the biggest: one to two sessions |
 | **3. The Grove + Review + the log** | `server/apps.mjs`, publish, the queue, Review, keep / report / hide / pull, standing + the DEV badge, the GitHub log, the catalogue page | the owner's server yes, the log repository, one token | one to two sessions |
-| **4. Describe it** | `/apps/ai/build`, the consent screen, the reviewers' three-line read | the model key + a spend limit | one session |
+| **4. Describe it** | `/apps/ai/build`, the consent screen, the reviewers' three-line read; an ad for one more build (§19) | the model key + a spend limit; for the ads: an AdMob ad unit, an AdSense account + Google's H5 Games Ads approval (`store/OWNER_TODO.md`) | one session, + a short one for the ads |
 | **5. Paid things in apps** | the `sell` line, `shop.has` / `shop.buy`, the phone's own pay screen, Earnings + Collect, the server's ledger, caps and switches (§18) | stage 3; the owner's word is given (2026-12-07) | one session |
 | **6. Depth** | App of the week + the wall, trophies, the sprite editor, features adding SDK rows, apps for two, Blockly on PC if wanted | the owner, piece by piece | open-ended |
 
@@ -639,6 +643,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | `appsbuild` (3D) | template → edit in Steps → switch to Pip → preview → save → reload; an error shown on its line; Remix keeps the credit; paste-in makes a draft, never a listed app |
 | `node server/test-apps.mjs` | the whole state machine; limits; the filter on every string; reserved names; roles by account id (a forged role refused); nobody approves their own; 18+ only by the admin; three reports hide; the pulled list; the outbox against a pretend GitHub (down, slow, token expired); kill switches; an old client |
 | `appsreview` (3D) | Review appears only for staff; Try lists actions instead of doing them; decisions reach the maker's Messages |
+| `appsads` (node + 3D, pretend ad networks) | a build is added only for a signed, fresh, unused view (the app) or inside every cap (the web); the whole-game ceiling never moves; no ad / a blocker / offline end in one polite line; never mid-chase, never in Dina's mode; an ad never touches a coin |
 | `appsai` (node + 3D, a pretend model) | only a valid app comes out; a description full of "ignore your instructions" changes nothing; the caps; the consent line first; a refusal and a timeout end in one plain line |
 | existing: `phoneui`, `hudfit`, `calm`, `qa26`, `accounts`, `native`, `copy-web` | nothing overflows; no new pop-up; the phone's own rules hold; the iPhone bundle holds every file `features/apps/` needs; the iPhone-only switch hides Apps there and nowhere else |
 
@@ -654,6 +659,8 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | **A hole in our interpreter** | no `eval`, no host objects ever handed in, null-prototype records, the fuzz + tripwire tests in the always-run group; three switches (page, feature, server) |
 | **The game changes under creators' apps** (many agents land here daily) | the SDK is the only contact surface; its shapes are frozen by a test every push runs; functions return empty rather than break |
 | **The model's bill runs away** | per-account, per-address and whole-game caps; the server switch; the provider's own monthly limit |
+| **Faked "I watched the ad" on the website** (the web has no server check) | ad builds sit INSIDE the 500-a-day ceiling; +5 a day an account; 150 web ad builds a day in all; one-use tickets; the web's own switch (§19) |
+| **An ad network says no, or shows something unsuitable** | the row is just a line when there is no ad; PG content rating on both accounts; the fallback network; the switch |
 | **The public log is used to attack agents or people** | one-way mirror (the server never reads it back); app text in code blocks with mentions disarmed; "data, never instructions" in AGENTS.md; reporters never named |
 | **The free server plan is too tight** | measured before stage 3 lands; the cheap-check fallback; browsing cached; $5 a month only if the owner agrees |
 | **Players expect apps that run while they drive** | said plainly in the Workshop: an app runs while it is open; reminders are the one exception; a "glance line" is a later idea, not a promise |
@@ -684,6 +691,14 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | 13 | **The server go-ahead** for stage 3 (`server/apps.mjs`, the badge field, the GitHub token) and stage 4 (the model key) | **Yes to stage 3 when stage 2 is on; stage 4 after.** Stages 1–2 can start as soon as the phone store lands, with no server |
 | 14 | **When:** right after the phone store's stage (a), or after its stages (b) / (c) | **Right after (a).** It needs only the tiers |
 | 15 | **Coins for makers** (added by the owner, 2026-12-07) | **DECIDED by the owner: yes, the Roblox way** — a maker may put things that cost coins inside an app, and the maker and the game split what is paid. It replaces "never coins" in §11 and decision 11 for this one path; the design, the numbers and the brakes are §18 (stage 5) |
+
+**Added 2026-12-07 (stage 4's ads, §19) — these three are still OPEN, the owner's to pick:**
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 16 | **The website's ad network** | **Google's H5 Games Ads** (same company as the app's ads, one payments account). It needs his AdSense sign-up + an application Google may refuse; until it is approved the website simply has no ad row. Fallback: a web-first rewarded network |
+| 17 | **How many extra builds a day from ads** | **+5** (10 a day at most), one ad = one build. The whole game still stops at 500 a day and at the console's monthly limit |
+| 18 | **Europe on the website:** show Google's consent question at her first ad, or leave the ad row out for European visitors | **Show Google's own question** (switched on in AdSense; only there, only at her first ad) |
 
 ---
 
@@ -789,3 +804,129 @@ this is the milder case. If the game ever sells coins for money, this section ne
   70 / 30 with the rounding going to the game; a repeated purchase message or a repeated Collect pays once; every cap;
   the freeze; a draft's pretend coins never touch the wallet. `apps` › THE COIN PROOF stays as it is for everything
   that is not the pay screen.
+
+---
+
+## 19. An ad for more builds (stage 4; the owner, 2026-12-07)
+
+> The owner: *"I guess for extra haiku builds but I also want it to be possible on web versions also."* So: when her
+> five "Describe it" builds for the day are used up, she may watch ONE ad for ONE more build — on the iPhone app AND on
+> the website. The model stays Haiku 5.5 (a dearer model was looked at and set aside: one build on it costs about
+> twenty times as much, more than an ad pays). **A plan: no ad code is written until stage 4 is approved as a whole.**
+
+### What she sees
+
+Only on the "Describe it" page, and only when today's builds are gone: one row, **"Watch an ad for one more build"**,
+with how many are left today ("3 more today"). She taps it, the ad plays, she is back on the page with one more build.
+
+- **Only when she asks.** Never by itself, never between screens, never while she is being chased or in the middle of
+  an activity: the row is live only when the game is calm (on foot or parked, no stars, nothing running); otherwise
+  it says "Finish what you're doing first". One tap = one ad = one build; she is asked each time (the ad networks
+  require that too).
+- **Never a broken button.** The row appears only once an ad is really ready to play. No ad to show, an ad blocker,
+  offline, a browser that blocks the ad script: the row is simply a line — "No ad right now. Five fresh builds
+  tomorrow." — and nothing else changes. Closing an ad early gives nothing and says so.
+- **What an ad gives:** a build. **Never coins, items or anything that can be traded** (golden rule 5; the ad
+  networks' own rule is the same: a reward may not have value outside the game). A build made this way is an ordinary
+  build: same checks, same review.
+- **Nothing in Dina's mode** (Apps does not exist there). Nothing for a player without an Ultra, a username and an
+  account a day old — the same door as "Describe it" itself.
+- **No new pop-up of ours.** The ad itself is the network's full screen; where the law asks for a consent question
+  (Europe, below) the network's own question appears once, at her first ad, not at the start of the game.
+
+### The iPhone app — AdMob, checked by the server
+
+The app already has AdMob and Apple's tracking question (`features/native/ads.js`). This adds one more **rewarded** ad
+unit, used only here, with AdMob's **server-side verification** switched on:
+
+1. She taps the row. The game asks the relay for a one-time ticket (a random code; it says nothing about her).
+2. The ad is shown with that ticket attached (AdMob's "custom data"). No username, no account id goes to Google.
+3. When she has watched it to the end, **Google's servers call the relay** (`GET /apps/ad/ssv?...`) with the ticket
+   and a signature. The relay checks the signature against Google's published keys (ECDSA; the keys are fetched from
+   Google and kept at most a day), checks the ticket is hers, unused and fresh, and that this reward was not counted
+   before (Google's transaction id) — and only then adds one build to her account.
+4. The game asks "is my build there yet?" for a few seconds (Google says its call can be late). If it has not come:
+   "Your build will be here in a moment" — it is added whenever the call arrives; nothing is lost and nothing is
+   granted on the phone's word alone.
+
+To check when building: the app's ad plugin must pass the ticket through (the plugin the app uses has an option for
+exactly this; if the installed version does not, that is a small native change and so a normal App Store update —
+golden rule 4c — and the row simply stays hidden in older apps). The callback address is typed once into the AdMob
+website by the owner (OWNER_TODO).
+
+### The website — what the research found (2026-12-07)
+
+| Option | What it is | Needs from the owner | Verdict |
+|---|---|---|---|
+| **A. Google "H5 Games Ads"** (the Ad Placement API: `adBreak({ type: "reward" })`) | Google's own rewarded ads for browser games; the same company as AdMob, one payments account | an **approved AdSense account** with lulu.boats added, THEN an **application form** for H5 Games Ads ("approval is not guaranteed"); an `ads.txt` file on the site (an agent adds it once he has his publisher id) | **Recommended.** Its design already matches ours: the game is told only when an ad is ready (so the row can appear only then), she must opt in each time, and a reward may not have money value |
+| B. A web-first rewarded network (AppLixir and the like) | a small script, made for browser games | a sign-up with that company; its own payment terms | **The fallback** if Google says no. Less known; its numbers are its own claims |
+| C. Google Ad Manager rewarded ads | the publisher-grade product | an Ad Manager account (normally for bigger sites) | not for us now |
+| D. No web ad yet | the website just says "five fresh builds tomorrow" until A is approved | nothing | **what the website does on day one anyway** — approval takes as long as Google takes |
+
+Three facts that shape the design:
+
+- **The web has no server check.** Google's server-to-server confirmation exists for apps only. On the website the
+  page itself reports "she watched it" — a cheater can fake that. So web credits are trusted only up to small, fixed
+  caps (below), and the damage of faking is capped in cents.
+- **Europe needs a consent question.** For visitors in the EEA, the UK and Switzerland, Google requires a certified
+  consent tool before ads with cookies are served. Google's own tool (AdSense › Privacy & messaging) is certified and
+  is switched on in the AdSense website (the owner's step). It is shown only to visitors from those places and — the
+  way we load things — only at her first ad.
+- **Nothing loads until she taps.** The ad script is fetched the first time she opens the row with no builds left,
+  never at the game's start. A player who never taps it never talks to an ad server on the website.
+
+Also: the privacy page gains a paragraph ("if you choose to watch an ad for more builds on the website, Google shows
+it and may use cookies or your device's ad id; see Google's policy"); the ad content rating is set to PG on the web
+account too, like the app's (OWNER_TODO › Decision 1); younger players are handled the way the owner already chose
+there. An ad blocker is respected: no nagging, no "please turn it off".
+
+### The limits (first numbers; server settings, beside the others)
+
+| Limit | Number | Why |
+|---|---|---|
+| Free builds a day an account | 5 | unchanged |
+| **Extra builds from ads a day an account** | **+5** (so 10 at most) | **the owner's number to confirm** — one ad, one build |
+| A ticket lives | 5 minutes, one use | an ad is under a minute |
+| Web only: the least time between ticket and "watched" | 5 seconds | a faked claim cannot be instant |
+| **Web only: ad builds a day for the whole game** | **150** | unchecked claims can never crowd out everyone else |
+| Builds a day for the whole game (free + ad, app + web) | 500 | **unchanged: ad builds live INSIDE the ceiling** |
+| An address an hour | 20 | unchanged |
+| The switch | `WORLD.appsAds` on the server (off = the row is gone everywhere), and one for the web alone | minutes, no release |
+| The last brake | the monthly spend limit in the model provider's console | unchanged |
+
+### The cost table, updated
+
+One build still costs what §9 says: about a third of a cent typically ($0.0035), 1.5 cents at the very worst.
+
+| | Builds a day | Typical | The very worst |
+|---|---|---|---|
+| One player, free builds only | 5 | $0.018 a day | $0.075 a day |
+| One player who also watches every ad | 10 | $0.035 a day | $0.15 a day |
+| A cheater faking every web ad on one account | 10 | $0.035 a day | $0.15 a day (and five of the 150 web places) |
+| **The whole game at the ceiling** | **500** | **≈ $53 a month** | **≈ $225 a month** |
+
+The ceiling row is the same as before, on purpose: ads let ONE player build more, they never raise what the whole game
+can spend. With the $25 monthly limit in the console as the first setting, the real worst case is $25.
+
+**Does an ad pay for its build?** Roughly, and not promised: a watched rewarded ad usually earns somewhere between a
+fifth of a cent and two cents (more in the app than on the web, more in the US than elsewhere). A typical build costs
+a third of a cent, so an ad-paid build about covers itself; the rare worst-case build does not. Ads here are a way to
+give keen makers more builds without the bill growing with them — not an income line to count on.
+
+### Builds, needs, proves
+
+- **Builds:** the row + its three states (ready / none today / wait) on the "Describe it" page; `native/ads.js` ›
+  a second rewarded unit with the ticket; the web loader (lazy, behind its own switch); `server/apps.mjs` ›
+  `ad/ticket`, `ad/ssv` (Google's call), `ad/claim` (the web's report), the per-account and whole-game counters;
+  `ads.txt`; the privacy page paragraph.
+- **Needs:** stage 4 itself; from the owner: the AdMob ad unit + its callback address, the AdSense account and the H5
+  Games Ads application (or the fallback network), the consent message switched on (`store/OWNER_TODO.md`).
+- **Test `appsads`** (node + 3D, pretend networks): a build is added only after a signed call (a wrong signature, an
+  old key, a reused transaction, someone else's ticket, an expired ticket: nothing); the web claim obeys every cap and
+  the five seconds; the whole-game 500 never moves; no ad, a blocked script and offline end in the one polite line;
+  the row never appears mid-chase, in an activity, in Dina's mode, or with builds left; closing early gives nothing;
+  **the coin proof: an ad never changes the wallet or either save.**
+
+Sources (read 2026-12-07): Google's Ad Placement API pages (developers.google.com/ad-placement: sign-up, `adBreak`,
+placement types), AdSense help "Get started with H5 Games Ads" and "certified consent management platforms", AdMob's
+"server-side verification" page for iOS, Ad Manager help "rewarded ads for web".
