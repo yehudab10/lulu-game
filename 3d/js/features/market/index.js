@@ -18,7 +18,7 @@
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../core/ctx.js";
 import "./models.js";
-import { SWITCH, GOODS as MGOODS, STOCK as MSTOCK, HOURS, KEEPER, FROM as MFROM, LIST, TOWNS, LINES } from "./data.js";
+import { SWITCH, GOODS as MGOODS, STOCK as MSTOCK, HOURS, KEEPER, FROM as MFROM, LIST, TOWNS, LINES, SEASONS } from "./data.js";
 import { GOODS, STOCK, KIT } from "../shops/data.js";
 import { LOOKS } from "../shops/goods.js";
 import * as kit from "../shops/kit.js";
@@ -26,7 +26,7 @@ import { FROM } from "../perks/data.js";
 import { SHARED } from "../together/rooms.js";
 import { ROOM_MUSIC } from "../../score.js";
 import { pick } from "../interiors/engine.js";
-import { marketDef, roomDebug, rushNow } from "./room.js";
+import { marketDef, roomDebug, rushNow, seasonNow } from "./room.js";
 import * as SL from "./list.js";
 
 // ── the shop kit learns the store's counters (goods, stock, hours, keepers) ──
@@ -59,6 +59,9 @@ const inTown = () => !!(ctx.town && ctx.town.active);
 const townId = () => (inTown() && ctx.town.id) || "lakewood";
 const herPos = () => (ctx.foot && ctx.foot.active && ctx.foot.pos) || null;
 const OPEN = "mktFront";
+/** 📅 Closed for the season (all eight days of Pesach — data.js › SEASONS) → the season's entry, or null. */
+const shutFor = () => { const z = SEASONS[seasonNow()]; return z && z.closed ? z : null; };
+const isOpen = () => kit.open(OPEN) && !shutFor();
 
 function canWalkIn() {
     if (!live() || !inTown() || ctx.state !== "footRun" || !ctx.interiors) return false;
@@ -83,7 +86,7 @@ function doorPos() {
 export function enter() {
     const sp = inTown() && ctx.town.spot("market");
     if (!live() || !sp || !ctx.interiors[marketDef.id]) return false;
-    if (!kit.open(OPEN)) { if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(LINES.closed), 2.6); return false; }
+    if (!isOpen()) { const z = shutFor(); if (ctx.foot && ctx.foot.say && ctx.foot.obj) ctx.foot.say(ctx.foot.obj, pick(z ? z.closedLines : LINES.closed), 2.6); return false; }
     const T = TOWNS[townId()] || TOWNS.lakewood;
     marketDef.title = T.title; marketDef.name = "Glatt Mahal"; ctx.interiors[marketDef.id].name = "Glatt Mahal";
     const n = ctx.world.road.nearest(sp.x, sp.z, ctx.car.s, {});
@@ -98,13 +101,13 @@ export function enter() {
 on("boot", () => {
     if (!SWITCH.on) return;
     if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot({ pos: () => doorPos(), r: 2.6, door: true, walkIn: { id: marketDef.id }, short: "GLATT MAHAL",
-        label: () => `🛒 ${kit.open(OPEN) ? "GO INTO GLATT MAHAL" : "GLATT MAHAL — " + kit.closedLine(OPEN)}`, act: () => enter() });
+        label: () => `🛒 ${isOpen() ? "GO INTO GLATT MAHAL" : "GLATT MAHAL — " + (shutFor() ? "CLOSED FOR PESACH" : kit.closedLine(OPEN))}`, act: () => enter() });
     // 📝 Ima's list: the Thursday-night shopping (once a day like every item; done when she pays at a till)
-    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, ima: LIST.ima });
+    if (ctx.day && ctx.day.addItem) ctx.day.addItem("errand", { id: LIST.id, kind: "event", ev: "market:shopping", icon: LIST.icon, short: LIST.short, place: "market", text: LIST.text, ima: LIST.ima, can: () => !shutFor() });
 });
 
 ctx.market = {
     get on() { return live(); },
-    enter, rush: () => rushNow(),
+    enter, rush: () => rushNow(), season: () => seasonNow(),
     debug: { SWITCH, SL, room: roomDebug, def: marketDef, canWalkIn, doorPos, OUT },
 };

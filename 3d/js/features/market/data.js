@@ -163,8 +163,28 @@ export const STOCKRUN = { who: "Mr. Pinter", goods: ["kugel", "kugelSweet", "cak
     intro: "Shop owner? The back room's wholesale — same boxes as Feldman's, same price. Into your car.",
     notOwner: "The back room is for shop owners, motek. Get a shop in town first. Then we talk pallets." };
 
+/** 📅 THE SEASON (features/seasons' calendar day — `ctx.seasons.day().ids`): what the store is dressed for. room.js ›
+ *  seasonOf(ids) picks the first that matches. The jokes stay on the SHOPPERS (the rush, the quantities) — the food is
+ *  just groceries, nothing holy is a prop. Pesach itself: closed all eight days ("see you after"), like Shabbos.
+ *    aisle4: the Pesach aisle's sign · pallets: boxes spill into aisle 4 · endcap: the end-cap's sign + what stands beside it
+ *    lines: what the line + the sample lady say (mixed in) · closed: the store is shut (the doors' line) */
+export const SEASONS = {
+    pesachPrep: { when: ["pesachPrep", "erevPesach"], aisle4: ["PESACH", "(IT'S HAPPENING)"], pallets: true,
+        endcap: ["PESACH ORDERS", "(ORDER BY TUESDAY. WHICH TUESDAY? YES)"],
+        lines: ["Forty boxes. My mother-in-law is coming. For a week. FORTY.", "Is there a Pesach aisle for the Pesach aisle?",
+            "Pesach is in two weeks. I'm buying for Pesach. I'm also crying a little.", "LIMIT 40 PER CUSTOMER. He's buying 40 for each of his kids. He has nine kids."] },
+    pesach: { when: ["pesach"], closed: true,
+        closedLines: ["Closed for Pesach! See you after. The sign is handwritten. It's very sure of itself.", "GLATT MAHAL — CLOSED FOR PESACH. Chag kasher v'sameach! (The carts are on vacation.)"] },
+    chanukah: { when: ["chanukah"], endcap: ["SUFGANIYOT · 4 FOR 10", "(jelly, custard, and 'mystery')"], treats: "donuts",
+        lines: ["Eight nights, eight dozen sufganiyot. That's the math. Don't check my math.", "She's buying the custard ones. All of them. There were never any custard ones.",
+            "I'm here for latkes oil. The big one. The BIG one."] },
+    purim: { when: ["purim", "purimPrep"], endcap: ["MISHLOACH MANOS BASKETS", "(cellophane included, at no extra charge*)"], treats: "baskets",
+        lines: ["Forty baskets. Every one has a hamantasch and a tiny grape juice. It's an ARMY.", "*the cellophane is extra.",
+            "My kids are dressed as cashiers this year. They've been in line since Tuesday."] },
+};
+
 export const TUNE = {
-    joy: { speed: 9.5, accel: 7, secs: 3.2 },        // the cart joyride (m/s top speed, m/s², ride time cap)
+    joy:{ speed: 9.5, accel: 7, secs: 3.2 },        // the cart joyride (m/s top speed, m/s², ride time cap)
     cart: { ahead: 0.95 },                            // the cart in front of her (m)
     numberWait: 9,                                    // s of "now serving" before the deli calls her (a skippable gag)
     lineSecs: 6,                                      // s of the line that never moves before she can give up / it gives up
