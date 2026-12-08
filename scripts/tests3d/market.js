@@ -75,7 +75,7 @@ module.exports = {
     t.check(`🛒 shoppers walk the aisles (${moved} of ${p0.length} moved in 2 s)`, moved >= 2);
     t.check("👋 the room greets her (the bell + the store's line)", await ev(/market:enter/) === 1);
     await t.shot("inside");
-    const ch = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, treats: rt.cols.some(c => c.id === "seasonTreats"), pallets: rt.cols.some(c => /^pallet/.test(c.id)) }; })()`);
+    const ch = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, treats: rt.cols.some(c => c.id === "seasonTreats"), pallets: rt.cols.some(c => /^pallet-d/.test(c.id)) }; })()`);
     t.check(`🍩 Chanukah: sufganiyot stacked by the end-cap (${JSON.stringify(ch)})`, ch.season === "chanukah" && ch.treats && !ch.pallets);
 
     // ════ 3. the cart + the joyride ════
@@ -85,7 +85,7 @@ module.exports = {
     t.check("🛒 she takes a cart from the corral", await t.L(`${R}.data.pushing === true`));
     const sent = await t.L(`import("./js/features/together/rooms.js").then(m => { const r = m.publicRoom(); return r ? r.bits : -1; })`);
     t.check(`👯 the others in the room learn she has a cart (her pose bits: ${sent})`, sent >= 0 && (sent & 64) === 64);
-    const mt = await t.L(`(() => { const rt = ${R}, P = rt.byId.manager.p, D = ctx.market.debug.room; D.mate(rt, P, 64); const on = !!P.obj.userData.mktCart && !!P.obj.userData.mktCart.parent; D.mate(rt, P, 0); return { on, off: !P.obj.userData.mktCart }; })()`);
+    const mt = await t.L(`(() => { const rt = ${R}, P = rt.byId.manager.p, D = __lulu3d.ctx.market.debug.room; D.mate(rt, P, 64); const on = !!P.obj.userData.mktCart && !!P.obj.userData.mktCart.parent; D.mate(rt, P, 0); return { on, off: !P.obj.userData.mktCart }; })()`);
     t.check("…and a friend with a cart is drawn pushing one (and without, without)", mt.on && mt.off, JSON.stringify(mt));
     await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(5, 0, 3.6); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(4);
     const gap = await t.L(`(() => { const rt = ${R}, c = rt.data.cart.position, o = rt.lulu.obj.position; return Math.hypot(c.x - o.x, c.z - o.z); })()`);
@@ -146,7 +146,7 @@ module.exports = {
     await g(`ctx.market.enter()`);
     await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "back inside", 60000);
     await t.frames(20);
-    const pp = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, pallets: rt.cols.filter(c => /^pallet/.test(c.id)).length, treats: rt.cols.some(c => c.id === "seasonTreats") }; })()`);
+    const pp = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, pallets: rt.cols.filter(c => /^pallet-d/.test(c.id)).length, treats: rt.cols.some(c => c.id === "seasonTreats") }; })()`);
     t.check(`📦 before Pesach: the Pesach aisle spills over — two pallets in aisle 4 (${JSON.stringify(pp)})`, pp.season === "pesachPrep" && pp.pallets === 2 && !pp.treats);
     await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.4, 0, 1.6); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(40);
     await t.shot("pesach-aisle");
