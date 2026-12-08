@@ -67,7 +67,7 @@ export const L = {
     pass: ["The DMV. Abandon hope, all ye who take a number.", "I can feel the line from out here.", "Ima says she renewed her licence here in 1994. She's still waiting for the photo."],
     title: "🪪 THE DMV", tagline: "Take a number. Then take a seat. Then take a nap.",
     machine: "🎫 Take a number",
-    ticket: n => `A-${String(n).padStart(3, "0")}. The screen says NOW SERVING A-${String(n - 1).padStart(3, "0")}… no, wait, it went BACKWARDS.`,
+    ticket: (n, now) => `A-${String(n).padStart(3, "0")}. NOW SERVING A-${String(now).padStart(3, "0")}. ${n - now} people ahead of me. In DMV time, that's a week.`,
     ticketHave: n => `I already have A-${String(n).padStart(3, "0")}. Clutching it like a lottery ticket.`,
     called: n => `*ding* A-${String(n).padStart(3, "0")}, window 1!`,
     calledMe: "That's me! THAT'S ME!",
@@ -128,10 +128,10 @@ export const L = {
     desk: "📝 The test desks",
     deskSay: "Three desks with three ancient screens. One says TEST IN PROGRESS. Since Tuesday.",
     waiting: [
-        { name: "Mr. Shapiro (A-019)", line: "I came in for a renewal. My licence has expired TWICE while I've been sitting here.", colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#9E9E9E" }, key: "npcMan" },
-        { name: "Mrs. Rubin (A-022)", line: "I've knitted a scarf. Then a sweater. This is a blanket now. For my grandchildren. Who will also wait here.", colors: { Top: "#AD1457", Bottom: "#37474F", Hair: "#3E2723" }, key: "npcWoman" },
-        { name: "Yossi (A-024)", line: "I brought a sandwich. Then another sandwich. I'm on dinner now.", colors: { Top: "#1565C0", Bottom: "#212121", Hair: "#212121" }, key: "npcMan" },
-        { name: "Chaya Sara (A-027)", line: "My road test is at three. Three o'clock WHICH day, they didn't say.", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#4E342E" }, key: "npcWoman" },
+        { name: "Mr. Shapiro (B-019)", line: "B-019. The screen only calls A. I asked once. In 2011. I came in for a renewal. My licence has expired TWICE while I've been sitting here.", colors: { Top: "#5D4037", Bottom: "#263238", Hair: "#9E9E9E" }, key: "npcMan" },
+        { name: "Mrs. Rubin (B-022)", line: "I've knitted a scarf. Then a sweater. This is a blanket now. For my grandchildren. Who will also wait here.", colors: { Top: "#AD1457", Bottom: "#37474F", Hair: "#3E2723" }, key: "npcWoman" },
+        { name: "Yossi (B-024)", line: "I brought a sandwich. Then another sandwich. I'm on dinner now.", colors: { Top: "#1565C0", Bottom: "#212121", Hair: "#212121" }, key: "npcMan" },
+        { name: "Chaya Sara (B-027)", line: "My road test is at three. Three o'clock WHICH day, they didn't say.", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#4E342E" }, key: "npcWoman" },
     ],
     // the written test (each: the question, the answers, the right one)
     quiz: [
@@ -144,5 +144,5 @@ export const L = {
         { q: "A man in a lawn chair is saving a parking spot. You…", a: ["Move the chair", "Find another spot", "Sit in the chair"], ok: 1 },
     ],
     roadPassed: "🪪 Road test PASSED. The examiner wrote \"fine\" on his clipboard and underlined it twice.",
-    roadMark: "🚗 Road test: drive into the START box at any rest area's parking course.",
+    roadAuto: "🚗 The examiner: \"The CAR parked itself. Lovely car. It passes. YOU still have to.\" (⚡ AUTO off, then park it yourself.)",
 };
