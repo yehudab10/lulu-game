@@ -19,10 +19,12 @@ export const SPOTS = [
     { x: -4.85, z: 0.0, ry: Math.PI / 2, hx: -4.0, hz: 0.0 },
 ];
 
-/** Is Ima's shopping on today's list, not done, not declined (and the store's switch on)? */
+/** Is Ima's shopping on today's list, not done, and the day running (the store's switch on)? `ctx.day.active` is false when
+ *  she said "not today", is home for dinner, or the day never started — then paying would tick nothing (the list only
+ *  pays while it runs), so the rings, the bubble and the till's list total stay off too. */
 export function onList() {
-    if (!SWITCH.on || !ctx.day || !ctx.day.list) return false;
-    try { if (ctx.day.declined) return false; return ctx.day.list().some(x => x.id === LIST.id && !x.done); } catch (e) { return false; }
+    if (!SWITCH.on || !ctx.day || !ctx.day.list || !ctx.day.active) return false;
+    try { return ctx.day.list().some(x => x.id === LIST.id && !x.done); } catch (e) { return false; }
 }
 /** Today's three things (from the date: the same for friends). */
 export function things() {
