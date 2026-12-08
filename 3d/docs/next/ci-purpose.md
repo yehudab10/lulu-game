@@ -270,5 +270,6 @@ The owner asked both sessions to work together; each side builds small public re
   `ctx.purpose.needsOn` (the needs layer is live: s2, not Dina's mode), `lookKey()` and `carKey()`.
 
 ## Left
+- Stage 2: in three landings, switch `s2` OFF until all three are in — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) react rows + Sol's tip kind (a small export in `perks/bar.js`).
 - Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
 - Stages 2 → 3 → 4 after it.

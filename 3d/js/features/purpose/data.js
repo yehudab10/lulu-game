@@ -8,7 +8,7 @@
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1: ON 2026-12-07). */
-export const SWITCH = { s1: true };
+export const SWITCH = { s1: true, s2: false };
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -62,6 +62,16 @@ export const SEATS_DEFAULT = 4;
 /** The boost only a home of hers makes (perks engine — perks/data.js › BOOSTS.homecooked). */
 export const COOK = { mins: 180, heals: 3, every: 60 };
 
+// ── 📅 STAGE 2a: THE WEEK ─────────────────────────────────────────────────
+/** The errand Ima names by weekday (0 = Sunday): ids of day's errands (market's "glattmahal", day's own "town", ours). */
+export const WEEK = {
+    byDay: { 0: "town", 4: "glattmahal", 5: "purposeFriday" },
+    friday: { id: "purposeFriday", flowers: "FLOWERS BY FRIDAY" },     // (storefronts' sign name: Avenue M, open Wed–Fri)
+};
+/** 📍 The needs layer on the 📱 Map (the phone store's 7 Pro and up — ctx.phonestore.can("needs")); glow: the Max's radar
+ *  lights within this many m of a place on her list. */
+export const NEEDS = { glow: 35 };
+
 export const L = {
     // the look
     look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
@@ -103,5 +113,13 @@ export const L = {
     salKnows: "saw you walk in dressed like money — opens under the sticker",
     carTrunk: (s, t) => `Seats ${s} · Trunk ${t} grocery bag${t === 1 ? "" : "s"}`,
     homeLine: "your own kitchen (cook → 🍲) · your stash · a hide-out · rent",
+    // the week
+    fridayBoth: "Friday: a challah from Challah-Day Inn + flowers from Flowers by Friday (Avenue M)",
+    fridayBakery: "Friday: now a challah from Challah-Day Inn (by Lulu's block)",
+    fridayFlowers: "Friday: now flowers from Flowers by Friday (Avenue M) — they close at 1!",
+    fridayIma: "a challah from the bakery and flowers for the table — before everything closes, it's FRIDAY",
+    // the needs layer
+    needsRow: n => `📝 Ima's list · ${n} to go`,
+    needsSub: "📍 pinned on the map",
     pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
 };

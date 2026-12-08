@@ -4693,3 +4693,16 @@ room (the stove of a 3-room house / the counter + a pot otherwise); 🍲 Home co
 its two effects are wired here — `damage` at −21 (after Rested) + foot's `footHit`, one forgiven a meal (`S.on.homecooked.k`),
 and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `purpose:serve` → `party.setX("pc", "home|t")` for
 20 s; a friend in `realestate` visit mode of that home takes it once (`served`). Test `purpose1`.
+
+### Stage 2 (`SWITCH.s2`) — the week + her errands on the Map
+- **day's `LIST_HOOKS.errand`** (`features/day/index.js`, additive): `(yyyymmdd, ids) → id | null` names the day's errand
+  before the hash; an id not in today's pool is ignored. Purpose's hook reads the weekday from the list's own date (so
+  friends on one date share it): 4 → `glattmahal`, 5 → `purposeFriday`, 0 → `town`; null abroad / switch off.
+- **`purposeFriday`** is an ordinary day errand (`kind: "event"`, `ev: "purpose:friday"`) whose `place` / `text` are
+  GETTERS on what's left (`store("purposeWeek")`): the beam over the bakery until it's done, then the florist's words.
+  Its `can()` is false on every other day, so the pool (and everyone's hash) only changes on a Friday with s2 on.
+  NB: never read `ctx.day.today` inside a `can()` — it re-checks every `can()` (a loop); `week.js › dayNum()`.
+- **`needs.js`**: `openNeeds()` = today's undone `kind: "event"` items whose `place` is a spot in the town she's in →
+  a glyph on `TOWN_LAYERS` (only for the town she's in) + one `MAP_NOTES` row (no buttons: no focus fix needed). Gated
+  on `ctx.phonestore.can("needs")`; `glowNear` is registered once, on boot or the first `town:enter` it exists.
+
