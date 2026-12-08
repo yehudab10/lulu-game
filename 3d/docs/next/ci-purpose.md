@@ -283,6 +283,9 @@ Careers keeps no standing number of its own (power's rung + react's facts + the 
   town she's in.
 - A uniform never blocks and never grants: at purpose's doors it counts as everyday clothes; changing into one unseen is
   an ordinary change of clothes for the disguise.
+- Later (AGENTS §2b rows 65–67, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
+  react) and a play-coin stock market. Purpose keeps no status number of its own, so it has nothing to dent. The résumé (stage 4)
+  reads a scandal and shares live from their owners when they exist: a line, never a second copy.
 
 ## Left
 - Stage 2: DONE — switched ON 2026-12-07 (CI 47977734063 + 47986040333; its What's New note "A simcha every week"). Built in three landings — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) Sol's tip kind (`perks/bar.js › addTip`). A+B+C built on `ci/purpose` (test `purpose2`). The react rows that point at places (2c) come as their own small landing after the switch-on: they need the react chains' registry + reactrules' reachability, not just data.

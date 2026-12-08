@@ -170,6 +170,13 @@ async function ask(rt) {
     return null;
 }
 
+/** A model's "what it adds" on the phones card: its headline + any `also` whose feature is live (a gated one — "needs" —
+ *  only while features/purpose's errands layer is on). */
+export function effLine(p) {
+    const live = k => { const A = ADDS[k]; return !!A && (A.gate !== "purpose" || !!(ctx.purpose && ctx.purpose.needsOn)); };
+    if (!p.adds) return `<span class="sp-eff">Every app you have now</span>`;
+    return [p.adds].concat(p.also || []).filter(live).map(k => `<span class="sp-eff">${ADDS[k].icon} ${ADDS[k].name}</span>`).join(" ");
+}
 const svgFor = (p, cs) => `<span class="pst-ph">${svgPhone(p, cs, 46)}</span>`;
 function phoneTiles(rt) {
     const say = t => { const o = rt.byId.maven; if (o && !rt.disposed) rt.bubble(t, (rt.byId.maven2 || o).p.obj, 3.2); };
@@ -179,7 +186,7 @@ function phoneTiles(rt) {
         was: () => (R.tradeIn(SV, p.id) > 0 ? p.price : null),
         state: () => (SV.model === p.id ? "placed" : SV.owned.includes(p.id) ? "owned" : R.whyNot(SV, p.id) === "lower" ? "na" : "buy"),
         tag: () => (SV.model === p.id ? L.yours : R.whyNot(SV, p.id) === "lower" ? "Older" : ""),
-        desc: () => `<b>${p.name}</b> ${p.adds ? `<span class="sp-eff">${ADDS[p.adds].icon} ${ADDS[p.adds].name}</span>` : `<span class="sp-eff">Every app you have now</span>`}${R.tradeIn(SV, p.id) > 0 ? ` <span class="sp-has">${L.trade.replace("{off}", R.tradeIn(SV, p.id))}</span>` : ""}<br><small>${p.line}</small>`,
+        desc: () => `<b>${p.name}</b> ${effLine(p)}${R.tradeIn(SV, p.id) > 0 ? ` <span class="sp-has">${L.trade.replace("{off}", R.tradeIn(SV, p.id))}</span>` : ""}<br><small>${p.line}</small>`,
         act: () => { if (SV.owned.includes(p.id) && SV.model !== p.id) { R.use(SV, p.id); emit("phonestore:model", { id: p.id }); } },
         buy: () => {
             const r = buyPhone(p.id);

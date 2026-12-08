@@ -15,16 +15,19 @@ export const ADDS = {
     cams: { icon: "📷", name: "Speed cameras on your Map", short: "Cameras on the Map" },
     cops: { icon: "🚓", name: "Cop cars near you on your Map", short: "Cops on the Map" },
     radar: { icon: "📡", name: "Radar buzz: your 📱 glows when a cop or a camera is just ahead", short: "Radar buzz" },
+    // (with features/purpose, agreed 2026-12-07: her errands as pins on the Map — purpose draws them; the line on the card
+    //  shows only while ctx.purpose.needsOn; on the Max the radar also glows near one: ctx.phonestore.glowNear)
+    needs: { icon: "📝", name: "Your errands on the Map", short: "Errands on the Map", gate: "purpose" },
 };
 
-/** THE ONE TABLE: tier → what it unlocks. finish = the handset's frame; front = how its face looks ("bezel" | "notch" |
+/** THE ONE TABLE: tier → what it unlocks (`adds`: its headline; `also`: anything more it brings). finish = the handset's frame; front = how its face looks ("bezel" | "notch" |
  *  "island"); price in coins (the Mini is hers already). */
 export const PHONES = [
     { id: "mini", tier: 0, name: "Kumquat Mini", price: 0, adds: null, finish: ["#5a4062", "#241629"], front: "bezel",
         line: "Ima's old one. The crack is load-bearing." },
     { id: "k7", tier: 1, name: "Kumquat 7", price: 300, adds: "cams", finish: ["#2f6f8f", "#123446"], front: "notch",
         line: "Sees every speed camera in town. Ocean Parkway will never get you again." },
-    { id: "k7pro", tier: 2, name: "Kumquat 7 Pro", price: 800, adds: "cops", finish: ["#4a4f57", "#1c1f24"], front: "island",
+    { id: "k7pro", tier: 2, name: "Kumquat 7 Pro", price: 800, adds: "cops", also: ["needs"], finish: ["#4a4f57", "#1c1f24"], front: "island",
         line: "Shows the cop cars near you. Live. Don't ask how. Moishe says don't ask." },
     { id: "k7max", tier: 3, name: "Kumquat 7 Pro Max Ultra", price: 2000, adds: "radar", finish: ["#c9a86a", "#6b5428"], front: "island",
         line: "It glows when there's a cop up ahead. Moishe says it's a feature. The cops say it's rude." },
@@ -82,4 +85,63 @@ export const L = {
     pin: "phones · cases · the Maven Bar",
     yours: "In your hand",
     trade: "−{off} trade-in",
+};
+
+// ── stage 2 (roadmap 59 b): 📡 THE REMOTE — tampering from her phone (3d/docs/next/ci-phonestore.md §14; the owner approved
+// 2026-12-07). It lives INSIDE the 📱 Map (no new icon: the owner wants no phone clutter): the city things features/tamper
+// already has, within reach, each with a LOCK her phone's tier must meet; a tap-in-the-green game + City Hall's trace bar
+// (a better phone traces slower: SECURITY). In = tamper's own flag; traced = tamper's own bill. CARTOON ONLY: a tap game and
+// a funny IT guy, never a real technique; only the city's own boxes — never a person, a car, a house, another player, their
+// phone or their save. Nothing pays (golden rule 5); it shares tamper's 3 a real day, a traced try included.
+
+/** THE REMOTE'S OWN SWITCH (the store stays on either way): ON since 2026-12-08. `?remote=0` turns it off for a page. */
+export const REMOTE = { on: true };
+
+/** tamper's THINGS key → { lock (the tier she needs: 1 = a 7, 2 = a 7 Pro, 3 = a 7 Pro Max Ultra), r (m: her reach) }.
+ *  NEVER on this list: the hydrant (a wheel, not a computer), a parked car's alarm (someone's car), the noise complaint
+ *  (already a 📱 Messages row). */
+export const HACK = {
+    lens: { lock: 1, r: 60, icon: "📸", name: "Speed camera", verb: "Make it blink",
+        done: "📸 The camera's blinking. It thinks it's at a wedding." },
+    cabinet: { lock: 2, r: 60, icon: "🚦", name: "Traffic light box", verb: "All red, please",
+        done: "🚦 All red. The whole crossing is thinking about its choices." },
+    box: { lock: 3, r: 60, icon: "🔌", name: "Junction box", verb: "Lights out",
+        done: "🔌 Lights out on the block. Somebody's fridge is sad." },
+};
+export const HTUNE = {
+    taps: 1,            // + the lock = good taps to get in (lock 1 → 2, lock 2 → 3, lock 3 → 4)
+    spin: 0.42,         // turns a second, + spinLock per lock
+    spinLock: 0.12,
+    slice: 0.22,        // the green's share of the ring, − sliceLock per lock (never under sliceMin)
+    sliceLock: 0.03, sliceMin: 0.1,
+    trace: 7,           // s for the trace bar to fill when her phone is just good enough for the lock…
+    traceTier: 0.75,    // …the bar's SPEED × this for every tier above the lock (a better phone is harder to trace)
+    missLock: 0.5,      // s: after a tap outside the green, taps don't count (a miss costs time — mashing never works)
+    rows: 3,            // at most this many rows in the Map (nearest first)
+};
+L.remote = {
+    head: "📡 City boxes in reach",
+    off: "",
+    none: "No city boxes in reach. Walk near a speed camera, a traffic light box or a junction box.",
+    lock: "🔒 {n}",
+    why: {
+        tier: "Your phone's too old for this lock — a {phone} can",
+        live: "Already messed with",
+        cool: "Just fixed — they're watching it",
+        edge: "The city's on edge (3 today)",
+        need: "Not now",
+        off: "Not now",
+        hunted: "Not now — they're LOOKING for you",
+        "?": "Out of reach",
+    },
+    try: "📡 Try it",
+    how: "Tap when the kumquat's in the green.",
+    trace: "Gary from City Hall IT is looking for you…",
+    tap: "TAP",
+    stop: "Never mind",
+    win: "Done. Close the phone and look.",
+    traced: "🔎 Gary from City Hall IT: \"Found you. Probably. Stop it.\" — a repair bill's on its way.",
+    stopped: "You put the phone away. Very casual.",
+    again: "‹ Back",
+    security: "🛡️ {n}",
 };
