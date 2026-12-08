@@ -640,7 +640,7 @@ async function serveTime(f, sv) {
     UI.fadeTo(false, 400);
     const total = sv.total || sentenceDays();
     st.serve = { days: sv.days || 0, serveDays: sv.days || 0, total, rate: clamp(total / 110, 0.8, 1.5), tapCool: 0, act: 0, actT: rand(3.4, 5), clock: 0, banterT: 1.0, who: "mate", lifeT: 5, work: 0 };
-    if (!sv.persisted) saveLockup("serving", [], 0, st.serve.days, total, 0, 0, false, { mode3d: run.mode });
+    if (!sv.persisted) saveLockup("serving", [], 0, st.serve.days, total, 0, 0, false, { mode3d: run.mode, fed: !!sv.fed });
     st.phase = "serve";
     st.pose = { who: "serve" };
     j.mate.obj.visible = true; j.guard.obj.visible = true; j.me.obj.visible = true;
@@ -651,6 +651,17 @@ async function serveTime(f, sv) {
     await f.until(() => st.serve.days >= st.serve.total, 99999);
     check(f);
     tapArmed = false;
+    // 🕴️ a FED stay (phonestore's Bureau, `ctx.law.serveFed`): no release fee (the Bureau fined her at the door), and out at
+    // HER FRONT DOOR — never the precinct's, whose exit impounds the car (the Bureau never touches her cars)
+    if (sv.fed) {
+        clearLockup();
+        UI.progress(null); UI.caption("");
+        emit("law:release", { how: "fed", days: total, fees: 0 });
+        const line = "Bureau walls, sweetie. Very thick. …Home sweet home. 🏠";
+        if (ctx.onegame && ctx.onegame.home) { ctx.onegame.home({ via: "bureau", line }); return; }
+        goExit({ kind: "jail", dest: "drive", note: line, sResume: st.sResume });
+        return;
+    }
     // a modest, capped release fee (court costs) — skims only what she can afford
     const fees = chargeCoins(releaseFee(total));
     clearLockup();
