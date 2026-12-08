@@ -1,0 +1,107 @@
+// features/purpose/data.js — every number + line of 🧭 PURPOSE (ci/purpose; the owner, 2026-12-07: "a player doesn't have
+// much reason to say go shopping at the moment or to fly to israel"; plan + audit: 3d/docs/next/ci-purpose.md). Tune here.
+//
+// Stage 1 — WHAT SHE OWNS DOES SOMETHING: her outfit has a LOOK (dressy points + a style) that people read, that opens a
+// few fancy doors, and that hides her from the cops when she changes it unseen; her own kitchen cooks the best food in the
+// game from groceries; a car's seats + trunk are said where she buys it and matter for the groceries she can carry home.
+// NOTHING here pays coins (golden rule 5): groceries are a sink; a look changes words, doors and the law — never a price.
+
+/** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
+ *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1: ON 2026-12-07). */
+export const SWITCH = { s1: true };
+
+// ── 👗 THE LOOK ────────────────────────────────────────────────────────────
+/** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
+export const STYLE_OF_SHOP = { own: "plain", midwood: "japy", lakewood: "yeshivish", jfk: "luxury", prize: "sporty" };
+export const STYLE_NAME = { plain: "Everyday", japy: "Avenue J", yeshivish: "Lakewood classic", luxury: "Maison de Gelt", sporty: "Sporty" };
+/** Dressy points per piece (0 = casual, 3 = couture). Anything not listed: 1 (own pieces 0). `kill`: no outfit with it
+ *  counts as dressed up, whatever else she has on (dad sneakers, a latte prop, a bowling shirt, a housecoat). */
+export const DRESS = {
+    mw_coffee: { p: 0, kill: true }, mw_headband: 1, mw_flats: 1, mw_shades: 1, mw_turtle: 1, mw_sweater: 1, mw_tennis: 1,
+    mw_satin: 2, mw_sneakers: { p: 0, kill: true }, mw_itbag: 2, mw_puffer: 1, mw_camel: 2,
+    lk_tights: 1, lk_nude: 1, lk_blouse: 1, lk_blue: 1, lk_navy: 1, lk_black: 1, lk_cardigan: 1, lk_shoes: 1, lk_pearls: 2,
+    lk_pocketbook: 1, lk_robe: { p: 0, kill: true }, lk_coat: 2,
+    jfk_slippers: 3, jfk_tights: 3, jfk_silk: 3, jfk_shades: 3, jfk_midi: 3, jfk_wrap: 3, jfk_trench: 3, jfk_bag: 3,
+    lanes_shirt: { p: 0, kill: true },
+};
+/** The levels, low → high: `at` dressy points (and no `kill` piece for the dressed ones). `lux`: Maison de Gelt pieces. */
+export const LEVELS = [
+    { id: "everyday", at: 0, name: "Everyday", stars: 0 },
+    { id: "simcha", at: 5, name: "Dressed up", stars: 1 },          // ready for a simcha, a date, the King Dovid's lounge
+    { id: "luxury", at: 9, lux: 2, name: "Dressed like money", stars: 2 },   // ≥ 9 points AND ≥ 2 Maison de Gelt pieces
+];
+/** A look "of the town": ≥ this many pieces of the town's own shop. */
+export const LOCAL_LOOK = { n: 2, town: { midwood: "japy", lakewood: "yeshivish" } };
+
+/** 🥸 A change of clothes, unseen, while the cops still know her face: law's changeLook (a fugitive: clearHeat). She has
+ *  to have walked in with nobody right behind her (m) — the same rule as her home's hide-out. */
+export const DISGUISE = { close: 7, window: 120 };   // window: s from walking in to changing (the room visit)
+
+// ── 🍲 THE KITCHEN ─────────────────────────────────────────────────────────
+/** 🛒 Groceries (Glatt Mahal's end-cap counter): one bag = `servings` meals at her own stove. What she can take home in one
+ *  visit: her hands (on foot / no car of hers parked near) or the car's trunk. `bags` she keeps at home at most. */
+export const GROCERIES = { price: 24, servings: 3, hands: 1, near: 60, keep: 6 };
+/** Bags a car's trunk takes, by the same rows playershops reads (first match on marque / skin / name wins). */
+export const TRUNK = [
+    [/minivan|schlepper|wagon/i, 4],
+    [/mazelati|coupe|spider|roadster/i, 1],
+    [/tushla/i, 2],
+    [/^(red|ninja)\b/i, 1],          // (Racing Red, Black Ninja: sporty — a trunk for a gym bag)
+    [/^gold\b/i, 3],                  // (Golden Lux: a big old sedan)
+];
+export const TRUNK_DEFAULT = 2;
+/** Seats (said on a car's card; stage 2's simcha drive uses them). */
+export const SEATS = [
+    [/minivan|schlepper/i, 7],
+    [/mazelati|coupe|spider|roadster/i, 2],
+    [/tushla/i, 5],
+    [/^(red|ninja)\b/i, 2],
+];
+export const SEATS_DEFAULT = 4;
+
+/** The boost only a home of hers makes (perks engine — perks/data.js › BOOSTS.homecooked). */
+export const COOK = { mins: 180, heals: 3, every: 60 };
+
+export const L = {
+    // the look
+    look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
+    lookCard: (pts, lv) => `Dressy ${"★".repeat(Math.min(3, pts))}${pts ? "" : "—"} · ${lv}`,
+    // disguise
+    outfit: "👗 New outfit — they're looking for a girl in the OTHER clothes!",
+    jumpsuit: "👗 Out of the jumpsuit — nobody looks twice at you now.",
+    outfitClose: "He saw me come in. Changing my top won't fool him.",
+    // doors
+    luxIn: ["\"…You're with the Feldman party? Go on up, ma'am.\" (She is not with the Feldman party.)",
+        "The bouncer looks at the coat. Then at the bag. Then he unhooks the rope."],
+    // town looks
+    localYesh: ["\"Who's your mother? You look like a Bais Yaakov girl!\"", "\"Such a nice girl. Navy AND black. Very aidel.\"",
+        "\"Simcha's? I can tell. Mrs. Rosenbaum measured that hem with her EYES.\""],
+    localJapy: ["\"Okay, Avenue J! I see you!\"", "\"Is that the It Bag? It's the It Bag. Stop.\"", "\"Very Avenue J'adore. Very SO you.\""],
+    offYesh: ["\"…Brooklyn?\" *a long look at the shoes*", "\"Nice. Very… colourful.\""],
+    offJapy: ["\"Lakewood? I can tell from the cardigan.\"", "\"Cute! Very… sensible.\""],
+    dressed: ["\"Going to a simcha? You look beautiful, mamaleh.\"", "\"Look at YOU. Who's the lucky shadchan?\""],
+    money: ["\"Is that Maison de Gelt? On Avenue J? In THIS economy?\"", "*a man drops his coffee* \"…Sorry. The coat.\""],
+    // kitchen
+    cook: "🍳 Cook dinner (🍲 home cooked)",
+    cookNone: "🍳 The stove — no groceries (Glatt Mahal)",
+    cookFull: "🍳 The stove — still full",
+    cooking: ["*chops, stirs, burns one thing, saves the rest* Dinner!", "Schnitzel. From scratch. Ima would faint.",
+        "A whole roast chicken on a Tuesday. Because I CAN.", "Soup. Real soup. With the bones and everything."],
+    noGroceries: "The fridge has a lemon and a dream. Groceries from Glatt Mahal first.",
+    stillFull: "I'm still full from the last one. Any more and I'm a kugel.",
+    cooked: n => `🍲 Home cooked — ${n} left in the bag${n === 1 ? "" : "s"}`,
+    friendFed: "🍲 She shared — home cooked!",
+    groceriesGood: { name: "Groceries for the week", icon: "🛒", line: "Chicken, potatoes, onions, the good oil. Cook them at YOUR home." },
+    groceriesDoes: n => `${n} home-cooked meals at your own stove — the best food there is`,
+    trunkFull: (n, by) => `That's all you can carry ${by}: ${n} bag${n === 1 ? "" : "s"}.`,
+    keepFull: n => `Your kitchen holds ${n} bags already. Cook some first!`,
+    noHome: "You need your OWN kitchen for these. (The realtor's on Main St / Avenue J.)",
+    homeBuy: "Yours: 🍳 your own kitchen (groceries → 🍲 home cooked, the best food there is) ·",
+    salLine: "…The coat. The bag. You're not here to kick tyres. For you I don't start at the sticker — five under, before you open your mouth.",
+    salSay: "Like I said: dressed like that, I start under the sticker.",
+    salWait: "his haggle opens 5 % under the sticker",
+    salKnows: "saw you walk in dressed like money — opens under the sticker",
+    carTrunk: (s, t) => `Seats ${s} · Trunk ${t} grocery bag${t === 1 ? "" : "s"}`,
+    homeLine: "your own kitchen (cook → 🍲) · your stash · a hide-out · rent",
+    pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
+};

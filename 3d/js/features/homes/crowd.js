@@ -32,8 +32,9 @@ const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
 const LOOKS = { man: "npcMan", woman: "npcWoman", kid: "npcKid", bochur: "town_bochur", mail: "homesMail", delivery: "homesDelivery" };
 const MAXR = { man: 12, woman: 14, kid: 14, bochur: 10, mail: 2, delivery: 6 };
 const PROPS = { Stroller: 6, Scooter: 6, Rocker: 8, Newspaper: 8, LemonadeStand: 3, Bucket: 4, Rake: 4, Shovel: 4, Hose: 4, HoseCoil: 4, LeafPile: 4, SnowPile: 4, MailBag: 2, DeliveryBag: 6, Kickball: 4 };
-/** Hooks other homes modules set: porch(p, d) → a line (a wave-in / her name) | null. */
-export const HOOKS = { porch: null };
+/** Hooks other modules set: porch(p, d) → a line (a wave-in / her name) | null · sayHi(p, town) → a line instead of the
+ *  person's own now and then (features/purpose: what they make of her outfit) | null. */
+export const HOOKS = { porch: null, sayHi: null };
 export const TUNE = { RING_FAR: 75, NEAR: 30, FAR: 96, MAX_NEAR: 26, SCATTER: 8.5, SCATTER_V: 8.5, RECYCLE: 105, BACK: [34, 80] };
 /** 🧍 STANDERS (ci/jlm3 — the owner: "people in Jerusalem streets aren't real … don't have the same types of faces as regular
  *  people"): a town's people who stay PUT — two talking on a corner, a family waiting for the tram, a café table, a vendor
@@ -914,6 +915,10 @@ export const crowdTalkSpot = {
         // 🔐 near a house she's working on: a neighbour gossips (safes-talk.js — once a real day a house)
         const slip = p.type !== "mail" ? neighbourSlip({ x: p.x, z: p.z }) : null;
         if (slip) { sayAt(p, slip, 4.2); p.waveT = 1; emit("homes:talk", { type: p.type, safe: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
+        // (features/purpose: now and then a passer-by says what she makes of Lulu's look — a line, nothing more)
+        let hi = null;
+        try { hi = HOOKS.sayHi && p.type !== "mail" && !p.lines ? HOOKS.sayHi(p, C.def && C.def.id) : null; } catch (e) { hi = null; }
+        if (hi) { sayAt(p, hi, 3.0); p.waveT = 1; emit("homes:talk", { type: p.type, look: true }); emit("stat", { id: "homesChats", n: 1 }); return; }
         const own = p.lines || (C.def && C.def.crowd && C.def.crowd.talk) || null;
         const pool = p.lines ? p.lines : p.read ? PED.reader : p.scrub ? PED.washer : p.yard === "rake" ? PED.rake : p.yard === "shovel" ? PED.shovel : p.water ? PED.hose : p.ball ? PED.kids : p.type === "mail" ? PED.mail : own || PED.talk;
         sayAt(p, pick(pool), 2.8);

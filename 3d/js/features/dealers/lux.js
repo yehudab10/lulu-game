@@ -74,6 +74,8 @@ function html(id) {
     const perks = [...perksOf(id)].map(k => OPTIONS[k] ? `${OPTIONS[k].name} — ${OPTIONS[k].desc}` : BUILT_IN[k] || k);
     const guard = (ctx.heist && ctx.heist.guardLabel ? ctx.heist.guardLabel(id) : "");      // (🔒 heist: a thief can't take it)
     if (guard) perks.push(`${guard} — car thieves stay away`);
+    const carry = ctx.purpose && ctx.purpose.carLine ? ctx.purpose.carLine(id) : "";     // (features/purpose: seats + trunk)
+    if (carry) perks.push(`🧳 ${carry}`);
     if (sk.nitro > 1) perks.unshift(`🔋 A bigger nitro tank — ${Math.round((sk.nitro - 1) * 100)} % more`);
     const own = owns("car", id), drv = own && inv.selectedSkin === id;
     const n = V.ids.length;

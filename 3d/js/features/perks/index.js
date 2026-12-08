@@ -214,7 +214,7 @@ export const inStay = (place = null) => !!(S.stay && S.stay.until > now() && (!p
 ctx.perks = {
     give, has, list, clear, once, stay, inStay, discount, discounted, BOOSTS, room, hideout, localTown, fromName,
     /** What a home of her own gives, in a few plain words (the realtor's card). */
-    homeLine: () => HOME_LINE,
+    homeLine: () => (ctx.purpose && ctx.purpose.on && ctx.purpose.homeLine ? ctx.purpose.homeLine(HOME_LINE) : HOME_LINE),
     get stash() { return S.stash.map(x => Object.assign({}, x)); },
     debug: { S, log, HOME, BARX, JFKX, fedTick, dayKey, tickStrip, reset() { S.on = {}; S.day = {}; S.stash = []; S.stay = null; S.tips = {}; saveSoon(); tickStrip(true); } },
 };

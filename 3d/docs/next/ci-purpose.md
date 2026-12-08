@@ -1,4 +1,7 @@
-# ci/purpose — places and things worth going for (a PLAN; no game code until the owner says yes)
+# ci/purpose — places and things worth going for
+
+**APPROVED 2026-12-07** — the owner: "Yes, all of them" (every recommendation in the decisions below, in bold). Building
+stage 1 → 2 → 3 → 4, each behind its own switch in `features/purpose/data.js`.
 
 > The owner, 2026-12-07: "add more usefulness to an in game mechanic? for example a player doesn't have much reason to say
 > go shopping at the moment or to fly to israel etc". The same complaint, 2026-12-04 (`RULES.md`): "Some places also lack
@@ -229,6 +232,43 @@ the outfit, and the cops roll past.
   the owner wants few apps). A better Kumquat could show the week's needs on its lock screen, if it wants a perk.
 - App Store plan (`ci/appstore-ugc`): stage 2's needs are data rows a player's app could read (read-only) — nothing more.
 
+## Stage 1 — as built (`ci/purpose`, switch `SWITCH.s1`)
+- 👗 THE LOOK: dressy points + a style per piece; three levels; the clothes card's tag; the look said after a change.
+- 🥸 THE DISGUISE: a change of clothes (closet / fitting room), unseen, while the cops know her face → law's
+  `changeLook("outfit")`; a fugitive → `clearHeat`. (Clothes shops already turn her away mid-chase, so in practice it's
+  for after a chase, while she's still "wanted".)
+- 💬 People read it: homes' crowd `HOOKS.sayHi` (a new labelled slot) — words only, ~1 chat in 3, ≥ 40 s apart.
+- 🚪 Doors: what's in reach without editing the other fleet's folders is POSITIVE — Sal opens 5 % under the sticker for
+  her dressed like money (a connect row). The TKA plane lounge after dark ("guests only") would let a dressed-up
+  non-guest in: that's `hotel/index.js › board()` (the other fleet's) — asked in our AGENTS row. Stage 2's simcha has
+  the first door that turns her away for her clothes (decision 2).
+- 🚗 Seats + trunk on Refael's / Mazelati's / Tushla's cards. 🛒 Groceries at Glatt Mahal (hands = 1 bag a visit, a
+  trunk = more) → 🍳 her own stove → 🍲 Home cooked; a friend at her table gets it too.
+- DROPPED (on purpose): "the garage swap cools a chase" — her own home is ALREADY a full hide-out (perks/home.js) and
+  Paint & Pray already gives a car a new description; a third copy would be the "more of the same" this plan is against.
+
+## With the phone store (roadmap 59, `ci/phonestore`) — agreed 2026-12-07
+
+The owner asked both sessions to work together; each side builds small public reads in its OWN files, guarded with
+`ctx.phonestore && …` / `ctx.purpose && …`, so either side can land first.
+- **(a) A better phone shows where her needs are** (purpose stage 2): the week's needs (Ima's list, the simcha's gift +
+  outfit) are `ctx.day` rows for everyone; from the 7 Pro (`ctx.phonestore.can("needs")`) each open need is a pin on the
+  📱 Map (a "needs" layer through `pins/map.js › TOWN_LAYERS` + `MAP_NOTES`, purpose's); the Max's radar glow also lights
+  near a place on her list (a ping / extra-glow hook of phonestore's). Phonestore: `can("needs")` + one line on the
+  7 Pro's card. No new icon, no pop-up.
+- **(b) The Bureau of Beeps makes lying low a need** (phonestore stage 3): real days abroad (`ctx.region === "il"`)
+  count as clean days, and a knock morning that finds her home empty (a night at the hotel / another home of hers) doesn't
+  advance — so Israel, the hotel and a second house are places to lie low. Purpose's stage-3 lines say so.
+- **(c) A change of look fools the van, once** (decision 3): purpose gives `ctx.purpose.lookKey()` + `carKey()`
+  and emits `purpose:disguise`; the Bureau stores both when the van spots her and waits one real day when both changed
+  out of sight — once a Bureau stage. No outfit effect at the knock.
+- Purpose reads (later) `ctx.phonestore.bureau()` / a `phonestore:bureau` event for people's lines about the van.
+- **Names, confirmed by both sides:** phonestore gives `ctx.phonestore.can("needs")` (7 Pro up), `glowNear(fn)`
+  (fn(x, z) → true lights the 📱 button like a cop ahead), `bureau()` → { step 0–3 }, the event `phonestore:bureau { step }`,
+  and a `MAP_NOTES` row may have `bind(el, api)`. Rows above the Map's chips move the first focus back to the chips after a
+  render (phonestore/remote.js › bind), and `.btn.lp-mini` inside an `.lp-card` needs its own colours. Purpose gives
+  `ctx.purpose.needsOn` (the needs layer is live: s2, not Dina's mode), `lookKey()` and `carKey()`.
+
 ## Left
-- Waiting for the owner's decisions. The audit is from the code + the earlier rounds' notes; not re-played on a phone
-  this round — each stage is played by hand before its switch goes on.
+- Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
+- Stages 2 → 3 → 4 after it.
