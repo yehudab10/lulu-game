@@ -72,6 +72,21 @@ export const WEEK = {
  *  lights within this many m of a place on her list. */
 export const NEEDS = { glow: 35 };
 
+// ── 🎉 STAGE 2b: A SIMCHA A REAL WEEK ─────────────────────────────────────
+/** The family simchas, in turn by calendar week. hostKey: the person model. */
+export const SIMCHA = {
+    kinds: [
+        { id: "barmitzvah", title: "SHLOIMY'S BAR MITZVAH", marquee: "SHLOIMY'S BAR MITZVAH 🎉", banner: "SHLOIMY IS 13!", tag: "the hat is two sizes too big",
+            host: "Cousin Shloimy", hostKey: "npcKid", hostColors: { Top: "#212121", Bottom: "#212121", Hair: "#5D4037" },
+            noGift: ["You CAME! Lulu came! Mendy said you wouldn't come. MENDY.", "My speech was eleven minutes. Nobody fell asleep. Okay, Zaidy. Zaidy fell asleep."] },
+        { id: "vort", title: "RIVKY & DOVI'S VORT", marquee: "RIVKY & DOVI · MAZEL TOV 💍", banner: "RIVKY & DOVI", tag: "she said yes in four minutes",
+            host: "Cousin Rivky", hostKey: "npcWoman", hostColors: { Top: "#F8BBD0", Bottom: "#4A148C", Hair: "#4E342E" },
+            noGift: ["LULU! You came! Did you see him? Isn't he TALL? He's so tall.", "Four dates. FOUR. Ima says that's \"very efficient\"."] },
+    ],
+    /** A gift = something from a shop in town that week: bakery goods (shops:good ids) + storefronts' sign names. */
+    gifts: { babka: "a babka", challah: "a giant challah", rugelach: "rugelach", "FLOWERS BY FRIDAY": "flowers", "RUGELACH RUSH": "a bag of rugelach" },
+};
+
 export const L = {
     // the look
     look: (lv, st) => `👗 Your look: ${lv}${st ? ` · ${st}` : ""}`,
@@ -118,6 +133,17 @@ export const L = {
     fridayBakery: "Friday: now a challah from Challah-Day Inn (by Lulu's block)",
     fridayFlowers: "Friday: now flowers from Flowers by Friday (Avenue M) — they close at 1!",
     fridayIma: "a challah from the bakery and flowers for the table — before everything closes, it's FRIDAY",
+    // the simcha
+    doorNo: ["\"Mamaleh. It's a SIMCHA. Go home and change — the clothes shop's two blocks. I'll save you a seat.\"",
+        "\"In THAT? Your Bubbe is inside. Go. Change. Come back looking like a mentsch.\""],
+    hostGift: (g, K) => `${g[0].toUpperCase() + g.slice(1)}? For ME? ${K.id === "vort" ? "Dovi, LOOK, Lulu brought " + g + "!" : "Ima! Lulu brought " + g + "! Can I have some NOW?"}`,
+    bubbe: ["Come, sit, you're too thin. Did you eat? Eat something.", "Look at you. A real lady. When is it YOUR turn? I'm just asking."],
+    bubbeGift: g => `You brought ${g}? From the shop in town? My granddaughter. I'm telling the whole block.`,
+    bubbeMoney: ["Is that from the fancy store at the airport? Ptu ptu ptu. You look like a million.", "Such a coat. Sit by me — let them all see."],
+    aunt: ["So? Are you seeing anyone? I have a boy. Very learned. A little short. Very learned.", "The caterer is NOT the one from Leah's. You can taste it. You can TASTE it."],
+    food: ["Herring. Potato kugel. A tiny hot dog in a tiny blanket. You're Fed.", "Three plates. Nobody's counting. Tante Fraidy is counting."],
+    foodFull: "One more tiny hot dog and you'll need a tiny blanket. You're full.",
+    dance: ["Into the circle! Cousin Mendy grabs your hand, Yitzi steps on your foot. Joy.", "Round and round. Someone's uncle does the kazatsky. Someone's uncle should NOT do the kazatsky."],
     // the needs layer
     needsRow: n => `📝 Ima's list · ${n} to go`,
     needsSub: "📍 pinned on the map",

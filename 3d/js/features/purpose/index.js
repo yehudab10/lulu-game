@@ -11,6 +11,8 @@
 //                her hands or the trunk of her car parked by the store decide how many bags; a car's seats + trunk on its card
 //  Stage 2 — PEOPLE NEED THINGS (switch SWITCH.s2):
 //    week.js     📅 Ima's list names the weekday's errand (Thu: the big shop · Fri: challah + flowers · Sun: the dry cleaning)
+//    simcha.js   🎉 a family simcha one afternoon a real week at the Avenue M Ballroom (family's HALL_HOOKS): the first door
+//                that says no (not dressed for it), a gift from a shop in town, its own room (Fed from the smorgasbord)
 //    needs.js    📍 from the Kumquat 7 Pro her open errands are pins on the 📱 Map + a row; the Max's radar glows near one
 //  Service: ctx.purpose { on(stage), needsOn, look(), lookKey(), carKey(), dressed(code), townLook(town), lineFor(town), meals(),
 //    trunkOf(car), seatsOf(car), debug }
@@ -28,6 +30,7 @@ import { LOOK, look, dressed, townLook, lineFor, onEnter, onChange, toastLook } 
 import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js";
 import { initWeek, WEEK_DBG } from "./week.js";
 import { initNeeds, NEEDS_DBG } from "./needs.js";
+import { initSimcha, SIMCHA_DBG } from "./simcha.js";
 
 export const ID = "purpose";
 // ── THE SWITCHES ──
@@ -44,6 +47,7 @@ export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
 // ── 📅 stage 2: the week (Ima's list by weekday) + 📍 her errands on the Map (a 7 Pro and up) ──
 initWeek(() => live(2));
 initNeeds(() => live(2));
+initSimcha(() => live(2));
 
 // ── 👗 the look ──
 on("interior:enter", () => { try { onEnter(live(1)); } catch (e) { console.error("[purpose] enter", e); } });
@@ -145,5 +149,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG },
 };

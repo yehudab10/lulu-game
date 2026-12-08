@@ -5,11 +5,14 @@
 //   • 💐 Friday's errand has two stops, either order; its words + its beam follow what's left; done only with both
 //   • 📍 from the Kumquat 7 Pro (ctx.phonestore.can("needs")) an open errand with a door in town is a pin + a row on the
 //     📱 Map; a Mini: nothing; the Max's radar glow (ctx.phonestore.glowNear) lights near one, not far
-//   • the switch off → no named errand, no Friday errand, no row; nobody's list moves
+//   • 🎉 a family simcha one afternoon a real week (the same day for everyone; Avigail's evenings untouched): not dressed →
+//     Mr. Gold sends her to change (the first door that says no); dressed → its own room: the cousin knows her gift, the
+//     smorgasbord feeds her once, a scrapbook stat once; nothing pays a coin
+//   • the switch off → no named errand, no Friday errand, no row, no simcha; nobody's list moves
 module.exports = {
   name: "purpose2",
-  viewport: { width: 390, height: 844 },
-  query: "&enable=world,foot,town,interiors,day,law,cars,garage,phone,pins,homes,perks,market,seasons,clothes,shops,storefronts,phonestore,purpose&phonestore=1",
+  viewport: process.env.P2_LAND ? { width: 844, height: 390 } : { width: 390, height: 844 },
+  query: "&enable=world,foot,town,interiors,family,day,law,cars,garage,phone,pins,homes,perks,market,seasons,clothes,shops,storefronts,phonestore,purpose&phonestore=1",
   save2d: { totalCoins: 5000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
@@ -38,6 +41,7 @@ module.exports = {
       t.check(`switch off: a Friday is the hash's, no Friday errand (${friOff[0]})`, friOff[0] !== "purposeFriday" && !friOff.includes("purposeFriday") && tueOff.length === 3);
       t.check("switch off: ctx.purpose.needsOn is false", !(await g(`${P}.needsOn`)));
       await g(`(${SW}.s2 = true, true)`);
+      await t.L(`import("./js/features/family/avigail.js").then(m => (delete m.A.force.hall, true))`);
     });
 
     // ════ 💐 Friday's two stops ════
@@ -71,6 +75,16 @@ module.exports = {
       await emit("shops:good", { place: "bakery", id: "challah", price: 12 });
       t.check("…then the bakery → done", (await row()).done === true);
       t.check("the Friday stops are saved (a reload keeps them)", await t.L(`import("./js/core/save.js").then(m => { const s = m.store("purposeWeek", {}); return s.day === 20261225 && s.bakery && s.flowers; })`));
+    });
+
+    const setDate = iso => t.L(`import("./js/features/seasons/calendar.js").then(m => (m.setDate(${JSON.stringify(iso)}), true))`);
+    const SD = `${P}.debug.SIMCHA`;
+    // ════ 🎉 the simcha's week (pure) ════
+    await step("simcha week", async () => {
+      const w = await g(`(() => { const out = []; for (let i = 0; i < 6; i++) out.push(${SD}.thisWeek(new Date(2026, 11, 6 + i * 7, 12))); return out.map(x => ({ wd: x.wd, k: x.kind.id })); })()`);
+      t.check(`one simcha a week, Mon–Thu (${w.map(x => x.wd).join(",")})`, w.every(x => x.wd >= 1 && x.wd <= 4));
+      t.check(`…the bar mitzvah and the vort take turns (${w.map(x => x.k).join(",")})`, w.every((x, i) => i === 0 || x.k !== w[i - 1].k));
+      t.check("…a week runs Sunday → Shabbos", await g(`${SD}.thisWeek(new Date(2026, 11, 12, 12)).week === ${SD}.thisWeek(new Date(2026, 11, 6, 12)).week && ${SD}.thisWeek(new Date(2026, 11, 13, 12)).week !== ${SD}.thisWeek(new Date(2026, 11, 12, 12)).week`));
     });
 
     // ════ 📍 her errands on the Map ════
@@ -118,6 +132,68 @@ module.exports = {
       await g(`(${SW}.s2 = false, true)`);
       t.check("switch off: no row on the Map", !/Ima's list/.test(await notes()));
       await g(`(${SW}.s2 = true, window.__canStub && (ctx.phonestore.can = window.__canStub), true)`);
+    });
+
+    // ════ 🎉 the simcha at the Avenue M Ballroom ════
+    await step("simcha", async () => {
+      if (!await g(`ctx.town.active && ctx.town.id === "midwood"`)) { t.check("(still in Midwood)", false); return; }
+      // its day this week (the week of Sun 6 Dec 2026), 4 pm
+      const day = await g(`(() => { const tw = ${SD}.thisWeek(new Date(2026, 11, 8, 12)); return { d: 6 + tw.wd, kind: tw.kind.id }; })()`);
+      const iso = d => `2026-12-${String(d).padStart(2, "0")}T16:00`;
+      await setDate(iso(day.d));
+      const hk = () => t.L(`import("./js/features/family/avigail.js").then(m => ({ vort: m.HALL_HOOKS.map(h => h.at("vort")).find(Boolean) || null, wedding: m.HALL_HOOKS.map(h => h.at("wedding")).find(Boolean) || null }))`);
+      const h1 = await hk();
+      t.check(`its afternoon: the hall's ✋ + marquee say the simcha ("${h1.vort && h1.vort.label}")`, !!h1.vort && /GO IN/.test(h1.vort.label) && /TODAY 3–6 PM/.test(h1.vort.marquee));
+      t.check("Avigail's evening is never taken", h1.wedding === null);
+      await setDate(iso(day.d === 10 ? 9 : 10));
+      t.check("another day that week: no simcha", (await hk()).vort === null);
+      await setDate(iso(day.d));
+      // a gift from the bakery this week
+      await g(`(${SD}.W.gift = null, true)`);
+      await emit("shops:good", { place: "bakery", id: "babka", price: 9 });
+      t.check(`a babka from the bakery = her gift ("${await g(`${SD}.giftNow()`)}")`, (await g(`${SD}.giftNow()`)) === "a babka");
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__door = []; window.__coin = []; if (!window.__doorOn) { window.__doorOn = 1; m.on("purpose:door", e => __door.push(e.ok)); m.on("coin", e => __coin.push(e)); } return true; })`);
+      // (the hall's clock is the sky's — its afternoon forced here; the simcha's own day is the pinned date)
+      const knock = () => t.L(`import("./js/features/family/avigail.js").then(m => { m.A.busy = false; m.A.force.hall = "vort"; m.hall(); return true; })`);
+      if (await t.L(`__lulu3d.state`) !== "footRun") { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun"`, "on foot", 10000); }
+      const closeAll = async () => { for (let k = 0; k < 30 && await g(`ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(3); } };
+      // ── the door: everyday clothes → Mr. Gold says no ──
+      await g(`(ctx.clothes.wear({}, "closet"), true)`);
+      await knock(); await t.frames(40);
+      const no = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`);
+      t.check(`not dressed: Mr. Gold sends her to change ("${no.slice(0, 80)}")`, /Gold/.test(no) && /change/i.test(no) && (await t.L(`__door.join()`)) === "false");
+      await closeAll();
+      t.check("…and she's still outside", (await t.L(`__lulu3d.state`)) !== "interior");
+      // ── dressed for it → in ──
+      for (const id of ["lk_blouse", "lk_navy", "lk_tights", "lk_shoes", "lk_pearls"]) await g(`ctx.clothes.give(${JSON.stringify(id)})`);
+      await g(`(ctx.clothes.wear({ top: "lk_blouse", skirt: "lk_navy", tights: "lk_tights", shoes: "lk_shoes", acc: "lk_pearls" }, "closet"), true)`);
+      t.check("(dressed up now)", await g(`${P}.dressed("simcha")`));
+      const been0 = await g(`${SD}.W.been`);
+      await knock();
+      if (!await t.until(`__lulu3d.state === "interior" && window.__interiors.room && window.__interiors.room.ready && window.__interiors.room.def.id === "purposeSimcha"`, "into the simcha", 30000)) return;
+      await t.frames(20);
+      const R = `__interiors.room`;
+      const ids = await g(`${R}.hots.map(h => h.id).join(",")`);
+      t.check(`dressed: the door opens — the simcha's own room (${ids})`, /purpose:host/.test(ids) && /purpose:food/.test(ids) && /purpose:bubbe/.test(ids) && (await t.L(`__door.slice(-1)[0]`)) === true);
+      t.check("a scrapbook stat, once a simcha", (await g(`${SD}.W.been`)) !== been0);
+      const useHot = async id => { await g(`(() => { const rt = ${R}, h = rt.hots.find(x => x.id === ${JSON.stringify(id)}); rt.use(h); return true; })()`); await t.frames(60); const d = await t.L(`(document.querySelector("#dialog") || {}).textContent || ""`); await closeAll(); return d; };
+      const host = await useHot("purpose:host");
+      t.check(`the cousin knows what she brought ("${host.slice(0, 90)}")`, /babka/i.test(host));
+      await g(`(ctx.perks.clear && ctx.perks.clear("fed"), true)`);
+      await useHot("purpose:food");
+      t.check("🍽️ the smorgasbord: Fed, from a family simcha", await g(`ctx.perks.has("fed")`));
+      t.check("…once a simcha (the label says she's full)", /full/.test(await g(`(() => { const h = ${R}.hots.find(x => x.id === "purpose:food"); return h.label(${R}); })()`)));
+      // the picture: her in front of the cousin, facing in
+      await g(`(() => { const rt = ${R}, q = rt.byId.host, P = rt.lulu.obj.position; if (!q) return false; const hp = q.p.obj.position; P.set(hp.x, 0, hp.z + 1.3); const yaw = Math.PI; rt.lulu.obj.rotation.y = yaw; rt.yaw = yaw; if (ctx.cam.free) { ctx.cam.free.yaw = yaw; ctx.cam.free.release && ctx.cam.free.release(); } return true; })()`);
+      await t.frames(30);
+      t.check("standing at the cousin: HER prompt (not the circle)", (await g(`(${R}.near || {}).id`)) === "purpose:host", await g(`(${R}.near || {}).id`));
+      await t.shot("purpose-simcha");
+      await g(`(${R}.leave(), true)`);
+      t.check("she walks back out onto the street", await t.until(`__lulu3d.state === "footRun"`, "out", 30000));
+      t.check(`💰 nothing at the simcha paid a coin (${await t.L(`__coin.length`)})`, (await t.L(`__coin.length`)) === 0);
+      await g(`(${SW}.s2 = false, true)`);
+      t.check("switch off: no simcha in the hall", (await hk()).vort === null);
+      await g(`(${SW}.s2 = true, true)`);
     });
 
   },
