@@ -55,11 +55,14 @@ accounts (roadmap 22). It does not touch the phone store's files.
    from day one.
 7. Every submission, decision, report count and take-down is **written to GitHub** by the server (a bot token that
    lives only on the server), with usernames and app ids only.
-8. Creators earn **standing, a badge, a plaque and "App of the week" in the Kumquat window** — never coins.
+8. Creators earn **standing, a badge, a plaque and "App of the week" in the Kumquat window**. From stage 5 they may
+   also **sell things inside their apps for coins**, split 70 / 30 with the game the way Roblox does it (the owner,
+   2026-12-07; §18). Never coins for downloads, likes or approvals.
 9. Which phone: the Mini stays exactly as today; the **7** gets Apps (a few slots) and the Workshop; the **7 Pro** more
    slots and Pro data; the **Ultra** the most slots and "describe it".
 10. Stages: (1) Apps + ten apps of our own, no server → (2) the Workshop → (3) the Grove + Review + the GitHub log
-    (server) → (4) "describe it" (server + a model) → (5) depth: in-world rewards, sprites, apps for two.
+    (server) → (4) "describe it" (server + a model) → (5) paid things in apps, the Roblox split (server; §18) →
+    (6) depth: in-world rewards, sprites, apps for two.
 11. The website AND the iPhone app get each stage when it is switched on (the owner's decision, 2026-12-07). Apple's
     rules on this are in §10; the iPhone app keeps its own off switch as the brake (§13).
 12. Cost: stages 1–3 are free to run. "Describe it" costs about a third of a cent a build: roughly $1 a month at 100
@@ -95,7 +98,11 @@ for anyone curious, a Remix button. Report and "hide this creator" on every app.
 a working draft in the Workshop a few seconds later, which she can then change by hand or by asking again. A draft
 made this way goes through the same checks and the same review as any other.
 
-**Stage 5 — depth.** The Kumquat store window shows the App of the week with its maker's name; a wall of developers
+**Stage 5 — paid things in apps.** A maker can put things that cost coins inside an app; the phone's own pay screen
+takes the coins (never the app); the maker gets 70 of every 100 and the other 30 leave the game, as on Roblox. The
+maker collects in the Workshop. The whole design is §18.
+
+**Stage 6 — depth.** The Kumquat store window shows the App of the week with its maker's name; a wall of developers
 inside; a 16×16 sprite editor for games; more game functions as other features add theirs; apps two friends use
 together in a party (numbers only, never typed text); Blockly on a PC if creators ask for it.
 
@@ -518,6 +525,10 @@ Kumquat window (drawn from the server's list like a plaque, zero extra messages 
 
 ## 11. Creator rewards — without a coin (golden rule 5)
 
+> **Changed by the owner, 2026-12-07:** a maker MAY sell things inside an app for coins, split with the game the way
+> Roblox does it — §18 (stage 5). Everything below still holds: the game itself never pays a coin for a download, a
+> like, an approval or a week at the top, and there are no tips between players.
+
 Not one coin, ever, for a download, a like, an approval or a week at the top: a reward that pays per install is a
 farm with extra steps. No selling apps, no tips between players. What a creator gets instead:
 
@@ -600,7 +611,8 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | **2. The Workshop** | templates, Remix, Steps, the Pip editor, live preview, the Book, test data, the canvas for games | stage 1 | the biggest: one to two sessions |
 | **3. The Grove + Review + the log** | `server/apps.mjs`, publish, the queue, Review, keep / report / hide / pull, standing + the DEV badge, the GitHub log, the catalogue page | the owner's server yes, the log repository, one token | one to two sessions |
 | **4. Describe it** | `/apps/ai/build`, the consent screen, the reviewers' three-line read | the model key + a spend limit | one session |
-| **5. Depth** | App of the week + the wall, trophies, the sprite editor, features adding SDK rows, apps for two, Blockly on PC if wanted | the owner, piece by piece | open-ended |
+| **5. Paid things in apps** | the `sell` line, `shop.has` / `shop.buy`, the phone's own pay screen, Earnings + Collect, the server's ledger, caps and switches (§18) | stage 3; the owner's word is given (2026-12-07) | one session |
+| **6. Depth** | App of the week + the wall, trophies, the sprite editor, features adding SDK rows, apps for two, Blockly on PC if wanted | the owner, piece by piece | open-ended |
 
 **Tests.**
 
@@ -658,6 +670,7 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 | 12 | **Names:** Apps · the Grove · the Workshop · Steps · Pip · Review | **As written.** "Store" is avoided on purpose (Apple 3.2.2) |
 | 13 | **The server go-ahead** for stage 3 (`server/apps.mjs`, the badge field, the GitHub token) and stage 4 (the model key) | **Yes to stage 3 when stage 2 is on; stage 4 after.** Stages 1–2 can start as soon as the phone store lands, with no server |
 | 14 | **When:** right after the phone store's stage (a), or after its stages (b) / (c) | **Right after (a).** It needs only the tiers |
+| 15 | **Coins for makers** (added by the owner, 2026-12-07) | **DECIDED by the owner: yes, the Roblox way** — a maker may put things that cost coins inside an app, and the maker and the game split what is paid. It replaces "never coins" in §11 and decision 11 for this one path; the design, the numbers and the brakes are §18 (stage 5) |
 
 ---
 
@@ -674,3 +687,92 @@ coordinator its screenshots, and only then is switched on. Feature id `apps` (`f
 - One FEATURES.md entry (`apps`), one ARCHITECTURE section + party parity row (works in a party; Dina none), tests as
   in §14, one What's New note a stage.
 - Don't touch: `features/phonestore/` (theirs), `server/` before the owner's word, the app version.
+
+---
+
+## 18. Paid things in apps — the Roblox split (stage 5; the owner, 2026-12-07)
+
+> The owner: "to add to the app plan dev plan im thinking simialr to roblox devs can choose to implinent stuff that
+> costs coins and then the game econmy and the dev split the coin profit the same as roblox".
+
+**In one paragraph.** A maker may put things that cost coins inside an app: a level pack, a theme, a hint, a "pro"
+side of a tool. A player who wants one pays with the coins she already has. **70 of every 100 coins go to the maker;
+the other 30 leave the game** (Roblox's split on its game passes and developer products: the maker 70 %, the platform
+30 %). No real money is ever involved, in or out: coins are earned by playing, and a maker's coins are spent in the
+game like anybody's.
+
+**Why this is not a free-coin farm (golden rule 5).** Every coin a maker receives is a coin another player spent,
+less 30 %. Across the whole game coins only ever shrink through this path. A maker who buys their own thing (or gets
+a friend to) loses 30 % each time. It is still a repeatable way for ONE player to gain coins, so it is recorded as
+the second exception to golden rule 5 on the owner's word (the casino's bets are the first), and AGENTS.md gets that
+line when stage 5 lands, not before.
+
+### What a maker writes
+
+Declared at the top of the app, where the reviewers and the buyer can see every price before anything runs:
+
+```
+sell "levels2", 40, "Twenty more levels", "once"      -- bought once, hers for good (Roblox: a game pass)
+sell "hint", 5, "One hint", "each"                    -- bought every time (Roblox: a developer product)
+```
+
+- `shop.has("levels2")` → yes / no. `shop.buy("hint")` asks; it never takes.
+- **The app can only ask. The phone takes the coins.** `shop.buy` opens the phone's OWN pay screen, drawn by the game
+  inside the phone (no pop-up): the app's name and maker, what is being bought in the maker's words, the price from
+  the declaration, her coins now. Two buttons: **Pay** and **Not now**. An app cannot draw that screen, press it,
+  change a price while it runs, or ask outside her own press. Two "Not now" in a row and that app cannot ask again for
+  a minute (no nagging).
+- Only an **approved, published** app can sell. A price change is a new version and goes through Review again. In the
+  Workshop a draft's pay screen uses pretend coins and says so.
+- What cannot be sold: anything decided by chance (no paid spins, no boxes with a surprise inside), anything that
+  claims to give coins, cars, homes or progress in the game itself (an app cannot give those, so it would be a lie),
+  anything in Dina's mode (there are no apps there).
+
+### Where the coins go
+
+1. **Pay** → the price leaves her wallet at once (an ordinary spend) and the purchase goes to the server with her
+   account and the app's version. Offline, or without a username: the pay screen says so and nothing is taken.
+2. The server writes it down once (a repeated message never counts twice), gives the maker 70 % rounded down, and the
+   rest is gone.
+3. The maker sees **Earnings** in the Workshop: today, this week, by app. Coins wait a day, then **Collect** puts them
+   in the maker's wallet (once: the server marks them collected before the wallet gets them).
+4. Every sale, hold, refund and freeze is in the GitHub log like everything else (usernames, app ids, amounts).
+
+### The brakes (first numbers; one table, `features/apps/data.js › PAY`)
+
+| Brake | First number |
+|---|---|
+| The dearest thing an app may sell | 200 coins |
+| What one player can spend in apps in a real day | 500 coins |
+| What one maker can collect in a real day (the rest waits, it is not lost) | 2,000 coins |
+| How long earnings wait before Collect | 24 hours |
+| An account must be this old to buy or to earn | 3 days |
+| "I paid and it gave me nothing" (a report from the pay receipt) | staff can refund from the waiting coins and freeze the maker's earnings |
+| One switch on the server stops all selling at once; one more stops Collect | — |
+
+### The honest risk
+
+**Coins live in the save on each player's own device, not on the server.** Someone who edits their own save could
+"pay" a friend's app with coins they never earned, and the friend would collect real ones. Today a cheater can only
+cheat themselves; this path lets cheated coins travel to another player. The brakes above (approved apps only,
+account age, the daily caps, the one-day wait, the freeze) keep that small and visible in the log, but they do not
+make it impossible. If it is ever abused in earnest, the fix is to keep makers' earnings as their own counter on the
+server (spendable only on other apps and on Kumquat things) instead of paying them into the wallet.
+
+**Apple.** Nothing here uses real money: the game sells no coins (they come from play and from opt-in ads) and a
+maker cannot cash out. Roblox does the same thing in its iPhone app with a currency that IS bought with money, so
+this is the milder case. If the game ever sells coins for money, this section needs another look before that ships.
+
+### Builds, needs, proves
+
+- **Builds:** the `sell` line in Pip (parser, printer, checker: every `shop.buy` names a declared thing), `shop.has` /
+  `shop.buy` in the SDK table, the pay screen and the receipt in the Apps folder, Earnings + Collect in the Workshop,
+  `server/apps.mjs` › the ledger (sales, holds, collects, refunds, freezes, the two switches), the prices on an app's
+  page in the Grove ("Has things to buy: 5 to 40 coins") and in Review.
+- **Needs:** stage 3 (published apps, accounts, the server). Server work under the same word as the rest of roadmap
+  63, announced before and after each deploy.
+- **Test `appspay`:** no line of an app can move a coin by itself — only her press on the phone's own Pay button does,
+  for exactly the declared price; a price cannot change at run time; "Not now", offline and no username take nothing;
+  70 / 30 with the rounding going to the game; a repeated purchase message or a repeated Collect pays once; every cap;
+  the freeze; a draft's pretend coins never touch the wallet. `apps` › THE COIN PROOF stays as it is for everything
+  that is not the pay screen.
