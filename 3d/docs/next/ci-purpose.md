@@ -247,6 +247,23 @@ the outfit, and the cops roll past.
 - DROPPED (on purpose): "the garage swap cools a chase" — her own home is ALREADY a full hide-out (perks/home.js) and
   Paint & Pray already gives a car a new description; a third copy would be the "more of the same" this plan is against.
 
+## With the phone store (roadmap 59, `ci/phonestore`) — agreed 2026-12-07
+
+The owner asked both sessions to work together; each side builds small public reads in its OWN files, guarded with
+`ctx.phonestore && …` / `ctx.purpose && …`, so either side can land first.
+- **(a) A better phone shows where her needs are** (purpose stage 2): the week's needs (Ima's list, the simcha's gift +
+  outfit) are `ctx.day` rows for everyone; from the 7 Pro (`ctx.phonestore.can("needs")`) each open need is a pin on the
+  📱 Map (a "needs" layer through `pins/map.js › TOWN_LAYERS` + `MAP_NOTES`, purpose's); the Max's radar glow also lights
+  near a place on her list (a ping / extra-glow hook of phonestore's). Phonestore: `can("needs")` + one line on the
+  7 Pro's card. No new icon, no pop-up.
+- **(b) The Bureau of Beeps makes lying low a need** (phonestore stage 3): real days abroad (`ctx.region === "il"`)
+  count as clean days, and a knock morning that finds her home empty (a night at the hotel / another home of hers) doesn't
+  advance — so Israel, the hotel and a second house are places to lie low. Purpose's stage-3 lines say so.
+- **(c) A change of look fools the van, once** (decision 3): purpose gives `ctx.purpose.lookKey()` + `carKey()`
+  and emits `purpose:disguise`; the Bureau stores both when the van spots her and waits one real day when both changed
+  out of sight — once a Bureau stage. No outfit effect at the knock.
+- Purpose reads (later) `ctx.phonestore.bureau()` / a `phonestore:bureau` event for people's lines about the van.
+
 ## Left
-- Stage 1: on `ci/purpose`, switch OFF, test `purpose1`; then CI, pictures at phone size + a pad, switch ON + one note.
+- Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
 - Stages 2 → 3 → 4 after it.

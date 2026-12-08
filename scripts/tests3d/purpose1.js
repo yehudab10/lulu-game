@@ -12,7 +12,7 @@
 const W = require("../lib/qawatch.js");
 module.exports = {
   name: "purpose1",
-  viewport: { width: 390, height: 844 },
+  viewport: process.env.P1_LAND ? { width: 844, height: 390 } : { width: 390, height: 844 },
   query: "&enable=world,foot,town,interiors,realestate,decor,day,law,houseitems,cars,garage,phone,homes,perks,market,seasons,clothes,connect,dealers,shops,atmos,playershops,purpose",
   save2d: { totalCoins: 60000, cruiseUnlocked: true, cruisePlayed: true, ownedSkins: ["pink"], selectedSkin: "pink", convictions: 0, wanted: [] },
   save3d: { settings: { quality: "low" }, f: { meta: { tutorialDone: true } } },
