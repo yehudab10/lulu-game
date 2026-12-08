@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "purpose-simcha", date: "2026-12-07", kind: "small", emoji: "🎉", title: "A simcha every week", where: "family:hall",
+        text: "A cousin's simcha every week at the Avenue M Ballroom: dress up (Mr. Gold is on the door) and bring a babka. Ima's list knows the weekday." },
     { id: "purpose-home-cooked", date: "2026-12-07", kind: "small", emoji: "🍳", title: "Cook at home, dress the part",
         text: "Buy groceries at Glatt Mahal, cook at your own home, get hearts back. People notice your outfit, and new clothes can shake the cops." },
     { id: "phonestore", date: "2026-12-07", kind: "small", emoji: "📱", title: "Kumquat is open", where: "phonestore:kumquat",

@@ -285,6 +285,6 @@ Careers keeps no standing number of its own (power's rung + react's facts + the 
   an ordinary change of clothes for the disguise.
 
 ## Left
-- Stage 2: in three landings, switch `s2` OFF until all three are in — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) Sol's tip kind (`perks/bar.js › addTip`). A+B+C built on `ci/purpose` (test `purpose2`). The react rows that point at places (2c) come as their own small landing after the switch-on: they need the react chains' registry + reactrules' reachability, not just data.
+- Stage 2: DONE — switched ON 2026-12-07 (CI 47977734063 + 47986040333; its What's New note "A simcha every week"). Built in three landings — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) Sol's tip kind (`perks/bar.js › addTip`). A+B+C built on `ci/purpose` (test `purpose2`). The react rows that point at places (2c) come as their own small landing after the switch-on: they need the react chains' registry + reactrules' reachability, not just data.
 - Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
 - Stages 2 → 3 → 4 after it.
