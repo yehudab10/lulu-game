@@ -7,8 +7,8 @@
 // NOTHING here pays coins (golden rule 5): groceries are a sink; a look changes words, doors and the law — never a price.
 
 /** THE SWITCHES, one per stage. `?purpose=1` / `0` forces every stage for a page; a test page only with
- *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07). */
-export const SWITCH = { s1: true, s2: true };
+ *  `&enable=…purpose…`. A stage lands OFF and goes ON after the pictures + CI (s1 + s2: ON 2026-12-07; s2c = stage 2c, the asks). */
+export const SWITCH = { s1: true, s2: true, s2c: false };
 
 // ── 👗 THE LOOK ────────────────────────────────────────────────────────────
 /** A piece's style by the shop it comes from (a piece may override in DRESS below with { s }). */
@@ -147,7 +147,7 @@ export const L = {
     dance: ["Into the circle! Cousin Mendy grabs your hand, Yitzi steps on your foot. Joy.", "Round and round. Someone's uncle does the kazatsky. Someone's uncle should NOT do the kazatsky."],
     solTip: (K, day, today) => `Who needs what? Your ${K.host.replace(/^Cousin/, "cousin")} — ${K.id === "vort" ? "the vort" : "the bar mitzvah"}, ${today ? "TODAY" : day} afternoon, three to six, the Avenue M Ballroom. Gold's on the door: dress like you mean it. Bring something from the bakery. I put the hall on your map.`,
     // the needs layer
-    needsRow: n => `📝 Ima's list · ${n} to go`,
+    needsRow: n => `📝 Your errands · ${n} to go`,
     needsSub: "📍 pinned on the map",
     pinMine: "Cook → 🍲 home cooked · bed → Rested · your stash · a hide-out · no towing",
 };

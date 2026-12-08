@@ -4830,6 +4830,18 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 - **Sol's tips**: perks/bar.js `addTip(fn)` (fn → `{ kind, name, line, act() } | null`); purpose's `solTip()` is null once
   she's been to this week's simcha or it's past.
 
+### Stage 2c (`SWITCH.s2c`) — the block asks her for errands
+- **`asks.js`** is pure (no ctx: the test imports it with react/rules.js in the page): `makeRows(P)` → react rows, chain
+  `errands`, threads shop / babka / simcha (`ASK_CHAINS`, every end proven reachable with `R.explore` over P's states),
+  `ERRANDS` (icon, words, the town spot it pins, the row + key that says yes), `ASK_LINES` (react's passer-by lines). `P` =
+  `{ state(id) → "open" | "done" | "missed", ahead() }`. A row-level `kill` is copied onto every branch (react's `apply`
+  reads a branch's), so once one ending of a thread has come the other can't follow it.
+- **`errands.js`**: on `boot`, `ctx.react.add` each row with `when` wrapped in the switch (`live(2) && live("2c")`), plus
+  `addLine` + `CHAINS.errands`. `react:choice {id, key}` with the yes key → `store("purposeAsks")[id] = { at, week, done }`;
+  only events AFTER it count (`market:shopping`, `shops:good` bakery babka, `purpose:simcha` in that week). simcha
+  "missed" = its week gone or its day past. `openAsks()` → needs.js' pins (dropped once react's thread has ended).
+  simcha.js `GUESTS` (fn(rt, { DF, SM, tag })) puts Ezzy in the room; `simchaAhead()` gates his ask.
+
 - **The Bureau's van** (phonestore stage 3, roadmap 59 (c)): `look.js › bureauOut()` = `ctx.phonestore.bureau().step >= 2`; with
   it a change of clothes unseen emits `purpose:disguise { how: "bureau" }` even with no warrant (the law is not touched); the
   van compares `lookKey()` + `carKey()` itself.
