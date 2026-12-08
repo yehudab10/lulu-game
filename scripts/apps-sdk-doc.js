@@ -11,23 +11,6 @@ const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "3d", "docs", "apps-sdk.md");
 const mod = f => import(url.pathToFileURL(path.join(ROOT, "3d", "js", "features", "apps", f)).href);
 
-const UI_DOC = {
-    title: ['title "Shopping"', "The name on top of this screen (the app's own name when there is none)."],
-    text: ['text "Hello", "big"', "A line of words. Styles (mix them): dim, big, huge, good, bad, warn, center, right, bold."],
-    button: ['button "Add", "primary" do … end', "A button. Styles: primary, danger, quiet, small. Or jump straight to a screen:  button \"More\" -> details"],
-    row: ['row "Milk", "2 left", "12" do … end', "A list row: a name, a smaller line under it, a word on the right. With `do … end` or `-> screen` it can be tapped."],
-    input: ['input name, "Your name"', "A text box that fills the variable. The hint shows while it is empty."],
-    number: ["number count, 0, 10, 1", "A − / + stepper for a number variable: lowest, highest, step."],
-    toggle: ['toggle loud, "Sound"', "An on / off switch for a yes / no variable."],
-    slider: ["slider speed, 0, 100, 5", "A bar with − / + for a number variable: lowest, highest, step."],
-    pick: ['pick size, ["S", "M", "L"]', "A row of chips: the variable becomes the one she taps."],
-    progress: ["progress done, total", "A bar, filled done / total (just one number = 0 to 1)."],
-    icon: ['icon "car", "#4A90D9"', "A big drawn picture on a coloured tile (the picture names: the list at the bottom)."],
-    space: ["space", "A little gap."],
-    line: ["line", "A thin line across."],
-    columns: ["columns 3 do … end", "Puts the things inside it side by side, that many across (a keypad, a board)."],
-};
-
 async function build() {
     const L = await mod("lang.js"), T = await mod("sdktable.js"), S = await mod("starter.js"), D = await mod("data.js");
     const iconsSrc = fs.readFileSync(path.join(ROOT, "3d", "js", "core", "icons.js"), "utf8").replace(/\r\n/g, "\n");
@@ -56,26 +39,7 @@ async function build() {
     o.push("");
     o.push("| You write | It means |");
     o.push("|---|---|");
-    for (const [a, b] of [
-        ['`app "Name"`', "The first line of every app. Then, if you like: `icon \"car\" \"#4A90D9\"` and `about \"One sentence.\"`"],
-        ["`var count = 0`", "A variable. At the top of the app it lives as long as the app is open; inside a block it lives in that block."],
-        ["`count = count + 1`", "Change it. Also `person.name = \"Lulu\"` and `scores[2] = 10` (lists start at 1)."],
-        ['`"text"`, `12.5`, `true` / `false`, `nothing`', "Text, numbers, yes / no, and nothing at all."],
-        ['`[1, 2, 3]`, `{ name = "Lulu", age = 9 }`', "A list, and a record (named parts: `r.name` or `r[\"name\"]`)."],
-        ["`+ - * / %`, `..`", "Sums, and `..` joins text: `\"Lap \" .. n`"],
-        ["`== ~= < <= > >=`, `and or not`", "Comparing. `a and b or c` picks b when a is true, else c. Only `false` and `nothing` count as no."],
-        ["`#things`", "How many are in a list (or letters in a text)."],
-        ["`if … then … elseif … else … end`", "Choosing."],
-        ["`for each x, i in things do … end`", "Once for each thing (i is its place: 1, 2, 3…). The `, i` is optional."],
-        ["`for i = 1, 10 do … end`", "Counting (a third number is the step). `while … do … end` repeats while something is true; `break` leaves a loop."],
-        ["`function double(x) … return x * 2 … end`", "Your own function, at the top of the app."],
-        ["`screen main … end`", "A screen. `main` is the first one. A screen can take things: `screen detail(item)`."],
-        ["`go detail(item)`, `back`", "Under a button: open another screen, or go one back. (The phone's own Back does the same.)"],
-        ["`on open … end`, `on close … end`", "Runs once when the app opens / closes."],
-        ["`every 1 do … end`", "Runs again and again, that many seconds apart, while the app is on screen (up to " + L.LIMITS.timers + " timers)."],
-        ["`after 2 do … end`", "Under a button: runs once, that many seconds later."],
-        ["`-- a note`", "A note for whoever reads the app. Pip skips it."],
-    ]) o.push(`| ${a} | ${b} |`);
+    for (const [a, b] of T.LANG_DOCS) o.push(`| ${a} | ${b.replace("{timers}", L.LIMITS.timers)} |`);
     o.push("");
     o.push("A screen is drawn again after every button press and every timer, from the variables as they are then: change a");
     o.push("variable and the screen follows. There is nothing to \"update\" by hand.");
@@ -84,7 +48,7 @@ async function build() {
     o.push("");
     o.push("| Part | Example | What it is |");
     o.push("|---|---|---|");
-    for (const k of Object.keys(L.UI)) { const d = UI_DOC[k]; if (!d) throw new Error("apps-sdk-doc: no words for the screen part `" + k + "`"); o.push(`| \`${k}\` | \`${d[0]}\` | ${d[1]} |`); }
+    for (const k of Object.keys(L.UI)) { const d = T.PART_DOCS[k]; if (!d) throw new Error("apps-sdk-doc: no words for the screen part `" + k + "`"); o.push(`| \`${k}\` | \`${d[0]}\` | ${d[1]} |`); }
     o.push("");
     o.push("Everything works with a finger, the keyboard and a controller without the app doing anything. Text boxes need a");
     o.push("keyboard: give a controller player another way where you can (the Notes app has quick notes).");

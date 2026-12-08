@@ -86,6 +86,21 @@ module.exports = {
     box("a fifth timer is refused", pressOnce("    for i = 1, 9 do\n      after 5 do\n        n = n + 1\n      end\n    end"), /timers/);
     const sec = (() => { const c = L.compile(app("var n = 0\nevery 0.1 do\n  for i = 1, 4000 do\n    n = n + 1\n  end\nend\nscreen main\n  text n\nend"), sdk); let now = 5e6; const rt = new L.Runtime(c.ast, { sdk, now: () => now }); rt.open(); let cut = 0; for (let i = 0; i < 30; i++) { rt.tick_(0.1); if (rt.err && /every second|too much/.test(rt.err.message)) cut++; now += 20; } return { cut, dead: rt.dead }; })();
     t.check(`a timer that burns the whole second's budget (${LIM.perSecond} steps) is cut off, then the app is closed`, sec.cut >= 1 && !!sec.dead, JSON.stringify(sec));
+    // — work the step budget must still see (an outside review, 2026-12-07: each of these froze a tab for seconds) —
+    box("an EMPTY loop that counts to five hundred million is cut off like any other (every turn of a loop costs a step)", app("screen main\n  for i = 1, 500000000 do\n  end\n  text 1\nend"), /too much at once/, 0);
+    box("…and one that creeps up in tiny steps", app("screen main\n  for i = 0, 1, 0.000000001 do\n  end\n  text 1\nend"), /too much at once/, 0);
+    // a value that is small to hold and enormous to write out: c = 20 × b, b = 20 × a, a = 20 × a 4,000-letter text
+    const fat = '  var s = string.rep("x", 4000)\n  var a = [s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s]\n  var b = [a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a]\n  var c = [b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b]\n  var xs = []\n  for i = 1, 60 do\n    list.add(xs, c)\n  end\n';
+    const quick = (label, body, want) => { const m0 = process.memoryUsage().heapUsed, r = run(app("var p = \"\"\nvar out = \"\"\nscreen main\n" + fat + body + "\nend"), 1), e = r.compile || r.err, grew = (process.memoryUsage().heapUsed - m0) / 1048576; t.check(label, !r.compile && r.ms < 400 && grew < 64 && (want ? !!e && want.test(e.message) : !e), `${r.ms} ms, ${Math.round(grew)} MB${e ? ": " + e.message : ""}`); return r; };
+    const shown = quick("a small value that stands for 32 MB of text is SHOWN as a short text, in a blink", "  text c");
+    t.check(`…cut to what a screen shows (${(shown.view.items[0] || { text: "" }).text.length} letters)`, shown.view.items.length === 1 && shown.view.items[0].text.length <= 400);
+    quick("…as the choices of a row of chips", "  pick p, xs");
+    quick("…joined into one text: refused at the size limit, at once", "  text list.join(xs)", /too long/);
+    quick("…sorted (each thing's key is worked out once, and is short)", "  var ys = list.sort(xs)\n  text #ys");
+    quick("…handed to the game: the copy has a budget", "  text #world.flights(c)");
+    quick("…saved: weighed first, and refused", "  button \"Go\" do\n    store.set(\"k\", [xs, xs, xs, xs, xs, xs, xs, xs])\n  end", /saved things are full/);
+    const held = run(app('var n = 0\nscreen main\n  text n\n  button "Go" do\n    var big = []\n    for i = 1, 80 do\n      list.add(big, string.rep("x", 4000))\n    end\n    after 60 do\n      n = #big\n    end\n  end\nend'), 1);
+    t.check("what a waiting `after` holds counts as held: hoarding there closes the app too", /remember too much/.test(held.dead || ""), held.dead || (held.err && held.err.message) || "still open");
     for (const [what, src, want] of [
       ["__proto__ as a part", pressOnce('    r["__proto__"] = 1'), /can.t have a part called __proto__|Nothing can have a part/],
       ["constructor as a part", app("var r = {}\nscreen main\n  text r.constructor\nend"), /Nothing has a part called constructor/],

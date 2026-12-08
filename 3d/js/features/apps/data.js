@@ -9,6 +9,8 @@ export const ID = "apps";
 
 /** How many apps a Kumquat keeps, by its tier (features/phonestore › PHONES): Mini 0 (no Apps at all) · 7 · 7 Pro · Ultra. */
 export const SLOTS = [0, 4, 10, 20];
+/** How many apps OF HER OWN (the Workshop's drafts) a Kumquat keeps, by its tier. They use none of the places above. */
+export const DRAFTS = [0, 3, 6, 12];
 /** Who made the apps that ship with the phone (the Grove's players come later). */
 export const KUMQUAT = "Kumquat";
 
@@ -18,6 +20,8 @@ export const TUNE = {
     inputWait: 350,       // ms after she leaves a text box before the screen redraws (her tap on a button comes first)
     dataKey: "lulu3dApps",// localStorage: what apps remember (NOT in the game save: an app can never bloat or break it)
     dataApps: 40,         // apps that may keep something
+    draftKey: "lulu3dAppDrafts",   // localStorage: the apps she is making (text; beside the save, like the above)
+    draftsKept: 24,       // drafts read back at most (twice the dearest phone's own)
 };
 
 /** The words a `text` / `button` may be styled with (anything else is ignored). */

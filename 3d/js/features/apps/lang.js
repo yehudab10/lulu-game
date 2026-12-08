@@ -340,6 +340,9 @@ function ps(s, ind, out) {
         case "every": L("every " + s.secs + " do"); pb(s.body, ind + 1, out); L("end"); break;
     }
 }
+/** One value's text (the Steps editor's blanks) · text in quotes, the way Pip writes it. */
+export const printExpr = e => pe(e);
+export const quote = q;
 /** The tree → canonical Pip. */
 export function print(ast) {
     const out = [], lead = [], rest = [];
@@ -369,21 +372,32 @@ const isRec = v => v !== null && typeof v === "object" && !isList(v);
 export const typeOf = v => (v === null || v === undefined ? "nothing" : isList(v) ? "list" : typeof v === "object" ? "record" : typeof v === "number" ? "number" : typeof v === "string" ? "text" : "yes/no");
 const aType = v => { const t = typeOf(v); return (t === "nothing" ? "" : /^[aeiou]/.test(t) ? "an " : "a ") + t; };
 function fmtNum(n) { if (Number.isInteger(n)) return String(n); const s = n.toFixed(6).replace(/0+$/, "").replace(/\.$/, ""); return s === "-0" ? "0" : s; }
-/** Any value → the text a player sees. */
-export function show(v, deep = 0) {
-    if (v === null || v === undefined) return "nothing";
-    if (typeof v === "number") return fmtNum(v);
-    if (typeof v === "string") return v;
-    if (typeof v === "boolean") return v ? "true" : "false";
-    if (deep > 2) return isList(v) ? "[…]" : "{…}";
-    if (isList(v)) return "[" + v.slice(0, 20).map(x => show(x, deep + 1)).join(", ") + (v.length > 20 ? ", …" : "") + "]";
-    const ks = Object.keys(v); return "{ " + ks.slice(0, 12).map(k => k + " = " + show(v[k], deep + 1)).join(", ") + (ks.length > 12 ? ", …" : "") + " }";
+/** Any value → the text a player sees. NEVER more than about `left.n` letters, however the value is built: a value
+ *  can be small to hold and huge to write out ([b, b, b…] where b = [a, a, a…]), and writing it out is not charged steps. */
+export function show(v, deep = 0, left = { n: LIMITS.str }) {
+    if (v === null || v === undefined) { left.n -= 7; return "nothing"; }
+    if (typeof v === "number") { const s = fmtNum(v); left.n -= s.length; return s; }
+    if (typeof v === "string") { const s = v.length > left.n ? v.slice(0, Math.max(0, left.n)) : v; left.n -= s.length; return s; }
+    if (typeof v === "boolean") { left.n -= 5; return v ? "true" : "false"; }
+    if (deep > 2) { left.n -= 3; return isList(v) ? "[…]" : "{…}"; }
+    const out = [];
+    if (isList(v)) { for (let i = 0; i < v.length && i < 20 && left.n > 0; i++) { left.n -= 2; out.push(show(v[i], deep + 1, left)); } return "[" + out.join(", ") + (v.length > out.length ? ", …" : "") + "]"; }
+    const ks = Object.keys(v); for (let i = 0; i < ks.length && i < 12 && left.n > 0; i++) { left.n -= ks[i].length + 5; out.push(ks[i] + " = " + show(v[ks[i]], deep + 1, left)); }
+    return "{ " + out.join(", ") + (ks.length > out.length ? ", …" : "") + " }";
+}
+/** How much a value weighs written out in full (letters + 8 a cell), counted only as far as `cap`. */
+export function weight(v, cap = LIMITS.heap) {
+    let n = 0;
+    const w = x => { if (n > cap) return; if (typeof x === "string") n += x.length + 8; else if (isList(x)) { n += 8; for (const y of x) { if (n > cap) return; w(y); } } else if (isRec(x)) { n += 8; for (const k in x) { if (n > cap) return; n += k.length + 8; w(x[k]); } } else n += 8; };
+    w(v); return n;
 }
 const numArg = (v, fn, i) => (typeof v === "number" ? v : bad("runtime", fn + " needs a number" + (i ? " as its " + i + " thing" : "") + ", not " + aType(v) + "."));
 const strArg = (v, fn) => (typeof v === "string" ? v : typeof v === "number" ? fmtNum(v) : bad("runtime", fn + " needs text, not " + aType(v) + "."));
 const listArg = (v, fn) => (isList(v) ? v : bad("runtime", fn + " needs a list, not " + aType(v) + "."));
 const fin = (n, fn) => (Number.isFinite(n) ? n : bad("runtime", fn + " didn't come out as a real number."));
-const cmp = (a, b) => (typeof a === "number" && typeof b === "number" ? a - b : String(show(a)).localeCompare(String(show(b))));
+// (sorting: each thing's key is worked out ONCE, and a text key is its first 200 letters)
+const sortKey = v => (typeof v === "number" ? v : show(v, 0, { n: 200 }));
+const cmp = (a, b) => (typeof a === "number" && typeof b === "number" ? a - b : String(typeof a === "number" ? fmtNum(a) : a).localeCompare(String(typeof b === "number" ? fmtNum(b) : b)));
 
 /** name → { min, max, fn(rt, …args), mut? (as a statement on a variable it changes that variable) } */
 export const CORE = new Map(Object.entries({
@@ -419,11 +433,11 @@ export const CORE = new Map(Object.entries({
     "list.find": { min: 2, max: 3, fn: (rt, xs, a, b) => { const i = listArg(xs, "list.find").findIndex(x => (b === undefined ? rt.eq(x, a) : isRec(x) && rt.eq(field(x, strArg(a, "list.find")), b))); return i < 0 ? null : i + 1; } },
     "list.where": { min: 3, max: 3, fn: (rt, xs, k, v) => { k = strArg(k, "list.where"); return rt.list(listArg(xs, "list.where").filter(x => isRec(x) && rt.eq(field(x, k), v))); } },
     "list.pluck": { min: 2, max: 2, fn: (rt, xs, k) => { k = strArg(k, "list.pluck"); return rt.list(listArg(xs, "list.pluck").map(x => (isRec(x) ? field(x, k) : null))); } },
-    "list.sort": { min: 1, max: 3, mut: true, fn: (rt, xs, k, dir) => { const a = listArg(xs, "list.sort").slice(); rt.cost(a.length * 4); const key = k == null ? null : strArg(k, "list.sort"); a.sort((x, y) => cmp(key && isRec(x) ? field(x, key) : x, key && isRec(y) ? field(y, key) : y)); if (dir === "desc" || dir === true) a.reverse(); return rt.list(a); } },
+    "list.sort": { min: 1, max: 3, mut: true, fn: (rt, xs, k, dir) => { const src = listArg(xs, "list.sort"); rt.cost(src.length * 8); const key = k == null ? null : strArg(k, "list.sort"); const a = src.map(x => ({ x, k: sortKey(key && isRec(x) ? field(x, key) : x) })); a.sort((x, y) => cmp(x.k, y.k)); if (dir === "desc" || dir === true) a.reverse(); return rt.list(a.map(o => o.x)); } },
     "list.reverse": { min: 1, max: 1, mut: true, fn: (rt, xs) => rt.list(listArg(xs, "list.reverse").slice().reverse()) },
     "list.shuffle": { min: 1, max: 1, mut: true, fn: (rt, xs) => { const a = listArg(xs, "list.shuffle").slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rt.rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return rt.list(a); } },
     "list.slice": { min: 2, max: 3, fn: (rt, xs, i, j) => { xs = listArg(xs, "list.slice"); return rt.list(xs.slice(Math.max(0, (numArg(i, "list.slice") | 0) - 1), j == null ? xs.length : Math.max(0, numArg(j, "list.slice") | 0))); } },
-    "list.join": { min: 1, max: 2, fn: (rt, xs, sep) => rt.str(listArg(xs, "list.join").map(x => show(x)).join(sep == null ? ", " : strArg(sep, "list.join"))) },
+    "list.join": { min: 1, max: 2, fn: (rt, xs, sep) => { xs = listArg(xs, "list.join"); sep = sep == null ? ", " : strArg(sep, "list.join"); rt.cost(xs.length); let out = ""; for (let i = 0; i < xs.length; i++) { out += (i ? sep : "") + show(xs[i], 0, { n: rt.L.str + 1 - out.length }); if (out.length > rt.L.str) break; } return rt.str(out); } },
     "list.sum": { min: 1, max: 2, fn: (rt, xs, k) => { const key = k == null ? null : strArg(k, "list.sum"); let s = 0; for (const x of listArg(xs, "list.sum")) { const v = key && isRec(x) ? field(x, key) : x; if (typeof v === "number") s += v; } return fin(s, "list.sum"); } },
     "list.range": { min: 2, max: 2, fn: (rt, a, b) => { a = numArg(a, "list.range") | 0; b = numArg(b, "list.range") | 0; if (b - a + 1 > rt.L.list) bad("limit", "That list would be too long (" + rt.L.list + " at most)."); const o = []; for (let i = a; i <= b; i++) o.push(i); return rt.list(o); } },
     "list.keys": { min: 1, max: 1, fn: (rt, r) => (isRec(r) ? rt.list(Object.keys(r)) : bad("runtime", "list.keys needs a record, not " + aType(r) + ".")) },
@@ -441,7 +455,7 @@ export class MemStore {
     constructor(data, cap = LIMITS.store) { this.d = Object.create(null); this.cap = cap; if (data && typeof data === "object") for (const k of Object.keys(data)) if (!BADKEY.has(k)) this.d[k] = data[k]; }
     get(k) { return BADKEY.has(k) || !(k in this.d) ? undefined : this.d[k]; }
     set(k, v) {
-        if (BADKEY.has(k)) return false;
+        if (BADKEY.has(k) || (v != null && weight(v, this.cap * 8) > this.cap * 8)) return false;          // (weighed first: writing a value out is what costs)
         const old = this.d[k], had = k in this.d;
         if (v === null || v === undefined) delete this.d[k]; else this.d[k] = v;
         if (v != null && JSON.stringify(this.d).length > this.cap) { if (had) this.d[k] = old; else delete this.d[k]; return false; }
@@ -567,17 +581,17 @@ const BRK = { brk: 1 };
 class Scope { constructor(p) { this.v = Object.create(null); this.p = p; } }
 
 /** Host data → Pip data: plain numbers / text / yes-no / lists / records only, cut to the limits. Anything else is nothing. */
-export function toPip(v, L = LIMITS, deep = 0) {
-    if (v === null || v === undefined) return null;
+export function toPip(v, L = LIMITS, deep = 0, left = { n: 20000 }) {
+    if (v === null || v === undefined || --left.n < 0) return null;
     const t = typeof v;
     if (t === "number") return Number.isFinite(v) ? v : null;
     if (t === "string") return v.length > L.str ? v.slice(0, L.str) : v;
     if (t === "boolean") return v;
     if (t !== "object" || deep > 6) return null;
-    if (Array.isArray(v)) { const o = []; const n = Math.min(v.length, L.list); for (let i = 0; i < n; i++) o.push(toPip(v[i], L, deep + 1)); return o; }
+    if (Array.isArray(v)) { const o = []; const n = Math.min(v.length, L.list); for (let i = 0; i < n && left.n > 0; i++) o.push(toPip(v[i], L, deep + 1, left)); return o; }
     const proto = Object.getPrototypeOf(v); if (proto !== null && proto !== Object.prototype) return null;
     const o = Object.create(null); let n = 0;
-    for (const k of Object.keys(v)) { if (BADKEY.has(k) || n >= L.keys) continue; const x = toPip(v[k], L, deep + 1); if (x !== null) { o[k] = x; n++; } }
+    for (const k of Object.keys(v)) { if (BADKEY.has(k) || n >= L.keys || left.n <= 0) continue; const x = toPip(v[k], L, deep + 1, left); if (x !== null) { o[k] = x; n++; } }
     return o;
 }
 
@@ -626,6 +640,7 @@ export class Runtime {
         const w = v => { if (n > cap) return; if (typeof v === "string") n += v.length + 8; else if (isList(v)) { n += 8; for (const x of v) w(x); } else if (isRec(v)) { n += 8; for (const k in v) { n += k.length + 8; w(v[k]); } } else n += 8; };
         for (const k in this.g.v) w(this.g.v[k]);
         for (const e of this.nav) for (const k in e.scope.v) w(e.scope.v[k]);
+        for (const t of this.timers) for (let s = t.scope; s && s !== this.g; s = s.p) for (const k in s.v) w(s.v[k]);          // (an `after` that is waiting holds its variables)
         return n;
     }
     // — values —
@@ -717,7 +732,8 @@ export class Runtime {
                 if (this.press.acts >= 1) bad("runtime", "One press can do one thing in the game: " + e.name + "( ) is the second.", e.ln);
                 this.press.acts++;
             }
-            let raw; try { raw = row.fn(this, ...args.map(a => toPip(a, this.L))); } catch (x) { if (x instanceof PipError) throw x; raw = null; }
+            const left = { n: 2000 }, given = args.map(a => toPip(a, this.L, 0, left)); this.cost((2000 - left.n) >> 2);          // (what it hands the game: 2,000 cells at most, and the copy is paid for)
+            let raw; try { raw = row.fn(this, ...given); } catch (x) { if (x instanceof PipError) throw x; raw = null; }
             r = toPip(raw, this.L);
         }
         if (r === undefined) r = null;
@@ -765,16 +781,16 @@ export class Runtime {
             case "each": {
                 const xs = this.ev(st.list, s); if (xs === null) return null;
                 const items = isList(xs) ? xs : isRec(xs) ? Object.keys(xs) : bad("runtime", "`for each` walks a list, not " + aType(xs) + ".", st.ln);
-                for (let i = 0; i < items.length; i++) { const ls = new Scope(s); ls.v[st.v] = items[i]; if (st.i) ls.v[st.i] = i + 1; const r = this.exec(st.body, ls); if (r === BRK) break; if (r) return r; }
+                for (let i = 0; i < items.length; i++) { this.tick(); const ls = new Scope(s); ls.v[st.v] = items[i]; if (st.i) ls.v[st.i] = i + 1; const r = this.exec(st.body, ls); if (r === BRK) break; if (r) return r; }
                 return null;
             }
             case "for": {
                 const a = this.ev(st.from, s), b = this.ev(st.to, s), step = st.step ? this.ev(st.step, s) : 1;
                 if (typeof a !== "number" || typeof b !== "number" || typeof step !== "number" || step === 0) bad("runtime", "A counting loop needs numbers (and a step that isn't 0).", st.ln);
-                for (let i = a; step > 0 ? i <= b : i >= b; i += step) { const ls = new Scope(s); ls.v[st.v] = i; const r = this.exec(st.body, ls); if (r === BRK) break; if (r) return r; }
+                for (let i = a; step > 0 ? i <= b : i >= b; i += step) { this.tick(); const ls = new Scope(s); ls.v[st.v] = i; const r = this.exec(st.body, ls); if (r === BRK) break; if (r) return r; }
                 return null;
             }
-            case "while": while (this.truthy(this.ev(st.cond, s))) { const r = this.exec(st.body, s); if (r === BRK) break; if (r) return r; } return null;
+            case "while": while (this.truthy(this.ev(st.cond, s))) { this.tick(); const r = this.exec(st.body, s); if (r === BRK) break; if (r) return r; } return null;
             case "return": return { ret: st.value ? this.ev(st.value, s) : null };
             case "break": return BRK;
             case "go": this.goTo(st, s); return null;
@@ -799,7 +815,7 @@ export class Runtime {
     emit(item) { if (++this.count > this.L.items) bad("limit", "This screen has too many things on it (" + this.L.items + " at most).", this.ln); this.boxes[this.boxes.length - 1].push(item); return item; }
     ui(st, s) {
         if (this.mode !== "render") bad("runtime", "`" + st.k + "` puts something on the screen, so it belongs in a screen, not under a button.", st.ln);
-        const a = st.args.map(x => this.ev(x, s)), k = st.k, txt = v => this.str(show(v)).slice(0, 400);
+        const a = st.args.map(x => this.ev(x, s)), k = st.k, txt = v => show(v, 0, { n: 400 }).slice(0, 400);          // (what a screen shows of a value: its first 400 letters)
         const handler = (body, go) => { this.handlers.push({ body, go, scope: s, bind: st.bind || null, ln: st.ln }); return this.handlers.length - 1; };
         const num = (v, d) => (typeof v === "number" ? v : d);
         switch (k) {
@@ -811,7 +827,7 @@ export class Runtime {
             case "number": { const v = this.ev(st.bind, s); this.emit({ k, value: num(v, 0), min: num(a[0], 0), max: num(a[1], 999999), step: num(a[2], 1) || 1, id: handler(st.body, null) }); break; }
             case "toggle": { const v = this.ev(st.bind, s); this.emit({ k, value: this.truthy(v), text: txt(a[0]).slice(0, 60), id: handler(st.body, null) }); break; }
             case "slider": { const v = this.ev(st.bind, s); const lo = num(a[0], 0), hi = Math.max(lo, num(a[1], 100)); this.emit({ k, value: Math.min(hi, Math.max(lo, num(v, lo))), min: lo, max: hi, step: num(a[2], 1) || 1, id: handler(st.body, null) }); break; }
-            case "pick": { const v = this.ev(st.bind, s); const opts = isList(a[0]) ? a[0].slice(0, 40).map(x => show(x).slice(0, 40)) : []; this.emit({ k, value: v === null ? "" : show(v), options: opts, id: handler(st.body, null) }); break; }
+            case "pick": { const v = this.ev(st.bind, s); const opts = isList(a[0]) ? a[0].slice(0, 40).map(x => show(x, 0, { n: 40 })) : []; this.emit({ k, value: v === null ? "" : show(v, 0, { n: 40 }), options: opts, id: handler(st.body, null) }); break; }
             case "progress": { const hi = num(a[1], 1) || 1; this.emit({ k, value: Math.min(1, Math.max(0, num(a[0], 0) / hi)) }); break; }
             case "icon": this.emit({ k, glyph: txt(a[0]).slice(0, 24), colour: typeof a[1] === "string" ? a[1].slice(0, 9) : "" }); break;
             case "space": this.emit({ k }); break;

@@ -36,6 +36,19 @@ accounts (roadmap 22). It does not touch the phone store's files.
 > Pro's cop data are not in SDK version 1 yet (rows are only ever added) · the files are `index.js` (the folder),
 > `starter.js` (the apps as text), `sdktable.js` + `sdk.js` · what an app remembers is in the browser's own storage
 > beside the save until stage 3 gives it a home on her account.
+>
+> **STAGE 2 AS BUILT (2026-12-07).** `workshop.js` + `steps.js`, test `appsbuild`. "Made by you" in the folder; start
+> from nothing, from any of the ten, or as a copy of an app on her phone; four tabs over one text — Try, Steps, Pip, the
+> Book. Where it differs from the plan below: Try is a TAB, not a pane beside the editor (the phone is one narrow
+> column on every screen) · "a step-by-step mode" is the Variables page in Try for now · her own apps are kept in the
+> browser's storage beside the save (3 / 6 / 12 by phone) · **NOT built yet: the drawing canvas for games, and the
+> pretend-data switch** (both can land later without changing an existing app).
+>
+> **THE BOX WAS REVIEWED FROM OUTSIDE (2026-12-07)** by a second agent told to break it: no way out of the box, no way
+> to put anything into the page, no way to reach a coin; FOUR ways to freeze the phone (work the step budget never
+> saw: an empty counting loop, writing out a small value that stands for a huge one, the copy of what an app hands the
+> game, what a waiting `after` holds) — all four fixed, plus `store.set` of the same family, each with a test in
+> `appslang`. Stage 3 (strangers' apps) should have the same review again before the Grove opens.
 
 ## 1. The plan in 15 lines
 
