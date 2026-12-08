@@ -190,7 +190,7 @@ storefronts, shops, shops2, shops3, sharedrooms, interiors, partyworld, together
   `app.js` pauses before the card sees "back"); Resume leaves the card closed. ○/B closes cards as it should.
 - Line endings: `sw.json` stays identical to main's (no cache-first asset added); restore it after `sw-version.js`.
 
-## 14. Stage 2 (b) — 📡 the Remote: tampering from her phone (APPROVED 2026-12-07; building)
+## 14. Stage 2 (b) — 📡 the Remote: tampering from her phone (LANDED + ON 2026-12-08)
 
 **Status: APPROVED 2026-12-07 (all of §18 as recommended).** The owner approved the idea with the stage 1 plan ("use its picks", decision 7: the Remote, sharing
 tampering's 3 a day) and asked for this full plan before any code (2026-12-07: "Yes, plan 2 and 3"). The parked sketch on

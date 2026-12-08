@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-08 ──
+    { id: "phone-remote", date: "2026-12-08", kind: "small", emoji: "📡", title: "Your phone, the remote",
+        text: "A Kumquat 7 or better can mess with the city's boxes from your phone's Map. Tap in the green before Gary from City Hall IT finds you." },
     // ── 2026-12-07 ──
     { id: "purpose-simcha", date: "2026-12-07", kind: "small", emoji: "🎉", title: "A simcha every week", where: "family:hall",
         text: "A cousin's simcha every week at the Avenue M Ballroom: dress up (Mr. Gold is on the door) and bring a babka. Ima's list knows the weekday." },

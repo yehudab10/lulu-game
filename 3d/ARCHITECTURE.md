@@ -4585,7 +4585,7 @@ and not Dina's mode. The owner's approved plan, its decisions and its 24 edge ca
   coins, a case, the handset, the Map layers, the switch) + `phonestore2.js` (the plan's edge cases: an old save, the
   highway line, the radar, every model upright + sideways, the case in her hand, mid-chase, Shabbos, pocket → debit, a frozen
   card, can't afford, the phone she has, the 📱 in the store, a controller only, the party Map, abroad, shared, Dina).
-- **📡 The Remote** (stage 2, `remote.js`; its own switch `data.js` › `REMOTE`, `?remote=1` / `?remote=0`; the plan:
+- **📡 The Remote** (stage 2, `remote.js`; its own switch `data.js` › `REMOTE`, ON since 2026-12-08, `?remote=0` off; the plan:
   `3d/docs/next/ci-phonestore.md` › 14): tampering from her phone, INSIDE the 📱 Map (no new icon). `has()` = the switch +
   the store live + a 7 or better + `ctx.tamper.live`. `targets()` = tampering's own `sites()` within each `HACK` row's reach
   (`data.js` › `HACK`: lens lock 1 · cabinet lock 2 · box lock 3, 60 m), nearest first, each with why not (`tier` — the phone

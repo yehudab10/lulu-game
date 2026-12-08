@@ -91,8 +91,8 @@ export const L = {
 // a funny IT guy, never a real technique; only the city's own boxes — never a person, a car, a house, another player, their
 // phone or their save. Nothing pays (golden rule 5); it shares tamper's 3 a real day, a traced try included.
 
-/** THE REMOTE'S OWN SWITCH (the store stays on either way): OFF until the landing is looked at. `?remote=1` / `?remote=0`. */
-export const REMOTE = { on: false };
+/** THE REMOTE'S OWN SWITCH (the store stays on either way): ON since 2026-12-08. `?remote=0` turns it off for a page. */
+export const REMOTE = { on: true };
 
 /** tamper's THINGS key → { lock (the tier she needs: 1 = a 7, 2 = a 7 Pro, 3 = a 7 Pro Max Ultra), r (m: her reach) }.
  *  NEVER on this list: the hydrant (a wheel, not a computer), a parked car's alarm (someone's car), the noise complaint
