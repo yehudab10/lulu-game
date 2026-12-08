@@ -147,7 +147,7 @@ module.exports = {
       await t.until(`__interiors.room.data.V.called`, "her number is called", 15000);
       t.check("the NOW SERVING screen reached her number", await room(`r.data.V.now === r.data.V.mine`));
       await room(`(r.use(r.hots.find(h => h.id === "win1")), true)`);
-      const waitOpts = async () => { for (let i = 0; i < 60 && !(await opts()).length; i++) { if (!await g(`ctx.dialogOpen`)) await t.frames(2); else { await t.frames(2); if (i % 6 === 5) await t.tap(0); } } return opts(); };
+      const waitOpts = async () => { for (let i = 0; i < 60 && !(await opts()).length; i++) { if (!await g(`ctx.dialogOpen`)) await t.frames(2); else { await t.frames(2); if (i % 6 === 5 && !(await opts()).length) await t.tap(0); } } return opts(); };
       const menu = await waitOpts();
       t.check(`window 1 ASKS what she came for (${menu.join(" | ")})`, menu.some(x => /licence back/.test(x)) && menu.some(x => /points/.test(x)) && menu.length >= 3);
       await answer(/licence back/);
@@ -168,6 +168,9 @@ module.exports = {
       await t.shot("dmv-licence-row");
       await g(`(window.__interiors.room && window.__interiors.room.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back out on Avenue K", 30000);
+      await t.frames(10);
+      const out = await g(`(() => { const sp = ctx.dmv.spot(), p = ctx.foot.pos; return { town: !!(ctx.town && ctx.town.active), d: sp && p ? Math.round(Math.hypot(sp.x - p.x, sp.z - p.z) * 10) / 10 : null, hw: !!(ctx.world.road && !ctx.world.road.town) }; })()`);
+      t.check(`out of the DMV: on Avenue K by its door, not the highway (${JSON.stringify(out)})`, out.town && !out.hw && out.d != null && out.d < 10);
     });
 
     // ════ the road test: one bay on the parking course → the licence back; the 📱 card ════
