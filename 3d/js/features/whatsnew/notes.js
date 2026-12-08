@@ -17,6 +17,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-07 ──
+    { id: "glatt-mahal-season", date: "2026-12-07", kind: "small", emoji: "🍩", title: "Sufganiyot at Glatt Mahal",
+        text: "Glatt Mahal dresses for the season: doughnuts by the end-cap for Chanukah, Pesach boxes everywhere later. Friends see your cart." },
     { id: "glatt-mahal", date: "2026-12-07", kind: "small", emoji: "🛒", title: "Glatt Mahal, the supermarket",
         text: "A huge kosher supermarket in both towns. Push a cart (or ride it), take a number at the deli, try a sample. The line never moves." },
     { id: "dmv", date: "2026-12-07", kind: "big", emoji: "🪪", title: "Licence points + the DMV",

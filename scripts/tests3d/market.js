@@ -7,6 +7,8 @@
 //   • Ima's shopping: today's three things glow → into the cart → the self-checkout → −total, the list item ticks
 //   • the week: Thursday night / the Friday rush / quiet; closed on Shabbos (the ✋ says so, the doors stay shut)
 //   • the back room: player shops' stock runs (no shop → the "shop owners" line); a phone upright + sideways
+//   • the season (features/seasons' day): Chanukah's doughnuts by the end-cap, the Pesach pallets in aisle 4, closed for Pesach
+//   • 👯 friends / other players in the room see her cart (her pose bits carry it; the room draws it on them)
 const W = require("../lib/qawatch.js");
 module.exports = {
   name: "market",
@@ -32,6 +34,8 @@ module.exports = {
     // ════ the week ════
     const wk = await g(`[new Date(2026, 11, 10, 20), new Date(2026, 11, 11, 10), new Date(2026, 11, 8, 12)].map(d => ctx.market.debug.room.rushNow(d))`);
     t.check(`📅 Thursday night = "thursday", Friday morning = the RUSH, a Tuesday = quiet (${wk})`, wk.join() === "thursday,friday,quiet");
+    const ss = await g(`[["pesachPrep"], ["erevPesach", "pesachPrep"], ["pesach"], ["chanukah", "friday"], ["purimPrep"], ["shabbos"], []].map(ids => ctx.market.debug.room.seasonOf(ids))`);
+    t.check(`📅 the season from the calendar's day (${ss})`, ss.join() === "pesachPrep,pesachPrep,pesach,chanukah,purim,,");
 
     // ════ 1. the building in Lakewood (Route 9) ════
     await setDate("2026-12-10T12:00");             // a Thursday
@@ -54,7 +58,8 @@ module.exports = {
     await t.frames(6); await W.moved(t);
     t.check(`✋ at the doors: "${await label()}"`, /GLATT MAHAL/.test(await label()));
 
-    // ════ 2. inside ════
+    // ════ 2. inside (in Chanukah) ════
+    await g(`(ctx.market.debug.room.SEASON.force = "chanukah", true)`);
     await g(`ctx.market.enter()`);
     t.check("🛒 into Glatt Mahal (the room on the interiors engine)", await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "inside", 60000));
     await t.frames(30);
@@ -70,12 +75,18 @@ module.exports = {
     t.check(`🛒 shoppers walk the aisles (${moved} of ${p0.length} moved in 2 s)`, moved >= 2);
     t.check("👋 the room greets her (the bell + the store's line)", await ev(/market:enter/) === 1);
     await t.shot("inside");
+    const ch = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, treats: rt.cols.some(c => c.id === "seasonTreats"), pallets: rt.cols.some(c => /^pallet-[0-9]/.test(c.id)) }; })()`);
+    t.check(`🍩 Chanukah: sufganiyot stacked by the end-cap (${JSON.stringify(ch)})`, ch.season === "chanukah" && ch.treats && !ch.pallets);
 
     // ════ 3. the cart + the joyride ════
     const W0 = await coins();
     await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(${10.6}, 0, ${8.4}); return true; })()`); await t.frames(2);
     await use("cart"); await t.frames(4);
     t.check("🛒 she takes a cart from the corral", await t.L(`${R}.data.pushing === true`));
+    const sent = await t.L(`import("./js/features/together/rooms.js").then(m => { const r = m.publicRoom(); return r ? r.bits : -1; })`);
+    t.check(`👯 the others in the room learn she has a cart (her pose bits: ${sent})`, sent >= 0 && (sent & 64) === 64);
+    const mt = await t.L(`(() => { const rt = ${R}, P = rt.byId.manager.p, D = __lulu3d.ctx.market.debug.room; D.mate(rt, P, 64); const on = !!P.obj.userData.mktCart && !!P.obj.userData.mktCart.parent; D.mate(rt, P, 0); return { on, off: !P.obj.userData.mktCart }; })()`);
+    t.check("…and a friend with a cart is drawn pushing one (and without, without)", mt.on && mt.off, JSON.stringify(mt));
     await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(5, 0, 3.6); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(4);
     const gap = await t.L(`(() => { const rt = ${R}, c = rt.data.cart.position, o = rt.lulu.obj.position; return Math.hypot(c.x - o.x, c.z - o.z); })()`);
     t.check(`…it stays in front of her as she goes (${gap.toFixed(2)} m)`, gap > 0.7 && gap < 1.2);
@@ -131,9 +142,14 @@ module.exports = {
     t.check("📝 Ima's list can send her here (the list item exists)", await g(`ctx.day.list().some(x => x.id === "glattmahal" && !x.done)`));
     await g(`(ctx.market.debug.OUT.at = null, true)`);
     await g(`(() => { const s = ctx.town.spot("market"), F = ctx.foot.debug.F; F.pos.set(s.x + s.nx * 0.3, 0.05, s.z + s.nz * 0.3); return true; })()`); await t.frames(4); await W.moved(t);
+    await g(`(ctx.market.debug.room.SEASON.force = "pesachPrep", true)`);
     await g(`ctx.market.enter()`);
     await t.until(`__lulu3d.state === "interior" && ${roomUp}`, "back inside", 60000);
     await t.frames(20);
+    const pp = await t.L(`(() => { const rt = ${R}; return { season: rt.data.season, pallets: rt.cols.filter(c => /^pallet-[0-9]/.test(c.id)).length, treats: rt.cols.some(c => c.id === "seasonTreats") }; })()`);
+    t.check(`📦 before Pesach: the Pesach aisle spills over — two pallets in aisle 4 (${JSON.stringify(pp)})`, pp.season === "pesachPrep" && pp.pallets === 2 && !pp.treats);
+    await t.L(`(() => { const rt = ${R}; rt.lulu.obj.position.set(6.4, 0, 1.6); rt.lulu.obj.rotation.y = Math.PI; return true; })()`); await t.frames(40);
+    await t.shot("pesach-aisle");
     const marks = await t.L(`${R}.data.listMarks.length`);
     t.check(`✨ today's three things glow on the shelves (${marks})`, marks === 3);
     const things = await t.L(`${R}.data.listMarks.map(m => m.th.id)`);
@@ -157,6 +173,9 @@ module.exports = {
     t.check(`🕯️ Shabbos: Glatt Mahal is closed (${await label()})`, open === false && /CLOSED/.test(await label()));
     t.check("…and the doors stay shut", (await g(`ctx.market.enter()`)) === false && await g(`ctx.state`) === "footRun");
     await setDate("2026-12-10T12:00");
+    await g(`(ctx.market.debug.room.SEASON.force = "pesach", true)`); await t.frames(4);
+    t.check(`🫓 Pesach: closed all eight days (${await label()})`, /CLOSED FOR PESACH/.test(await label()) && (await g(`ctx.market.enter()`)) === false && await g(`ctx.state`) === "footRun");
+    await g(`(ctx.market.debug.room.SEASON.force = undefined, true)`);
 
     // ════ 9. Midwood has one too (Avenue L) ════
     await g(`(ctx.town.leave && ctx.town.leave("quiet"), true)`); await t.frames(10);
