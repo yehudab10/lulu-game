@@ -23,7 +23,7 @@ import { CAP, TOTAL, FOR_LEASE, LEASE, BUY, BUY_TERMS, BUY_DOWN, SELL_FEE, PERMI
 import { addressAt } from "../realestate/market.js";
 import * as MG from "../realestate/mortgage.js";
 import { bindRoom, enterShop, ROOM } from "./room.js";
-import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt } from "./depot.js";
+import { depotSpot, depotTick, bindDepot, depotTalk, DEPOT_STATE, depotSpotAt, stockRun } from "./depot.js";
 import * as LOOK from "./look.js";
 import { bindOrders, ordersApi, stockCap } from "./orders.js";   // 📋 shops2 stage 3: orders from the world, upgrades, looks
 import { publish, friendShops, SHOP_PARTY, bindParty } from "./party.js";
@@ -590,6 +590,8 @@ ctx.playershops = {
         return W.forLease.has(id) ? { state: "lease" } : null;
     },
     kinds: KINDS,
+    /** 📦 a stock run at another counter (features/market's back room): the depot's boxes + prices (depot.js › stockRun) */
+    stockRun: opts => stockRun(opts),
     /** 📋 shops2 stage 3: orders from the world (orders.js) */
     orders: ordersApi,
     /** 🎨🎞️ ci/shops2: how her shop looks + moves (look.js) */

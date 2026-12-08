@@ -113,6 +113,38 @@ async function talk() {
         await say(DEPOT.who, "That's your limit for today's visit. Drive safe. The boxes aren't strapped down.", who);
     } finally { D.busy = false; }
 }
+/**
+ * 📦 A stock run somewhere else (features/market: Glatt Mahal's back room) — the SAME boxes, prices, car limit and per-visit
+ * limit as Feldman's (nothing about the economy changes here), only the goods `goods` lists, sold by `who`.
+ * opts: { who, goods: [GOODS ids], intro, notOwner, emoji, color } → Promise (done)
+ */
+export async function stockRun(opts = {}) {
+    if (D.busy || !API) return;
+    const w = { emoji: opts.emoji || DEPOT.emoji, color: opts.color || who.color }, name = opts.who || DEPOT.who;
+    D.busy = true;
+    try {
+        const kinds = [...new Set(API.mine().map(s => s.kind))];
+        const goods = [...new Set(kinds.flatMap(k => KINDS[k].goods))].filter(g => !opts.goods || opts.goods.includes(g));
+        if (!kinds.length) { await say(name, opts.notOwner || "Wholesale is for shop owners.", w); return; }
+        if (!goods.length) { await say(name, "Nothing back here for the kind of shop you run, motek. Feldman's, at the rest areas, has the rest.", w); return; }
+        let n = 0;
+        while (n < DEPOT.perVisit) {
+            const room = API.carCap() - API.carBoxes();
+            if (room <= 0) { await say(name, "Your car's full. Bring the minivan next time.", w); return; }
+            const rows = goods.map(g => `${GOODS[g].emoji} ${GOODS[g].baked ? "Ingredients: " + GOODS[g].name + " (bakes " + BAKE.perBatch + ")" : GOODS[g].name + " ×" + GOODS[g].box} — ${fmt(boxCost(g))} 💰`);
+            const i = await choose(name, `${n ? "" : (opts.intro || "") + " "}Room for ${room} more box${room === 1 ? "" : "es"} in your car.`.trim(), rows.concat(["✖ That's all"]), w);
+            if (i < 0 || i >= goods.length) return;
+            const g = goods[i], cost = boxCost(g);
+            if (wallet.coins < cost) { await say(name, `That's ${fmt(cost)}. You've got ${fmt(wallet.coins)}.`, w); continue; }
+            const j = await choose(name, `One box: ${GOODS[g].emoji} ${GOODS[g].name}. ${fmt(cost)} coins.`, [`✅ Load it — ${fmt(cost)} 💰`, "‹ Back"], w);
+            if (j !== 0) continue;
+            if (!wallet.spend(cost)) continue;
+            if (!API.loadCar(g, !!GOODS[g].baked)) { wallet.add(cost); await say(name, "It won't fit. Physics.", w); return; }
+            n++;
+        }
+        await say(name, "That's the limit for one visit. Drive careful — the eggs are on top.", w);
+    } finally { D.busy = false; }
+}
 export { D as DEPOT_STATE, talk as depotTalk };
 /** (tests) where the ✋ stands at the depot she's near → { x, z } | null */
 export const depotSpotAt = () => (D.at ? spotOf(D.at) : null);

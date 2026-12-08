@@ -10,6 +10,7 @@ import * as L from "./lakewood-lines.js";
 import { dealerUse } from "../../shops/lot.js";
 import { clothesUse } from "../../clothes/data.js";
 import { cityhallUse } from "../../cityhall/place.js";
+import { marketUse, marketFace } from "../../market/place.js";
 import "../../yeshiva/models.js";       // (the campus's code-built pieces register into models[] before the town builds)
 
 const P = 76, SPAN = 304;
@@ -34,7 +35,7 @@ export default {
         "1,0": { faces: { s: "townhouses", w: "townhouses" } },
         "2,0": { faces: { s: "construction" } },
         "1,1": { faces: { n: "pizza" } }, "2,1": { faces: { n: "clothes" } }, "3,1": { faces: { n: "realty" } },    // (features/realestate: Gold Standard Realty on Main St, across from the bank)
-        "0,2": { faces: { s: "shops" } }, "1,2": { faces: { s: "makolet" } }, "3,2": { faces: { s: "bank", n: "cityhall" } },     // (features/shops: Zissy's makolet on Main St, block 1,2; features/cityhall: City Hall on Minivan Way, block 3,2 n — next door to the precinct + court)
+        "0,2": { faces: { s: "shops", w: marketFace("homes") } }, "1,2": { faces: { s: "makolet" } }, "3,2": { faces: { s: "bank", n: "cityhall" } },     // (features/shops: Zissy's makolet on Main St, block 1,2; features/cityhall: City Hall on Minivan Way, block 3,2 n — next door to the precinct + court)
         "0,3": { faces: { n: "construction2" } },
         "1,3": { faces: { n: "yeshiva", e: "buses" } },
         "2,3": { faces: { s: "campus", n: "townhouses", w: "townhouses", e: "townhouses" } },    // (features/yeshiva: the big yeshiva on Minivan Way, across from the precinct)
@@ -83,6 +84,8 @@ export default {
             with: [{ key: "town_shop", u: -13 }, { key: "town_shop", u: 13 }] },
         // features/cityhall (roadmap 17): Lakewood City Hall on Minivan Way (the civic block: the precinct + court next door), a duplex either side
         cityhall: cityhallUse("lakewood", { with: [{ key: "town_duplex", u: -21.5 }, { key: "town_duplex", u: 21.5 }] }),
+        // features/market (roadmap 52): 🛒 Glatt Mahal on Route 9, block 0,2 w (between Main St and Minivan Way) — only while its switch is on
+        market: marketUse("lakewood"),
     },
 
     // landmarks

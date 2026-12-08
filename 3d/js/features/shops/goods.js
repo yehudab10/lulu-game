@@ -25,8 +25,8 @@ function part(g, color, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) {
     m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
     return m;
 }
-/** The kit's own goods, built from a few parts (≈ 0.3–0.45 m, sitting on y = 0). */
-const LOOKS = {
+/** The kit's own goods, built from a few parts (≈ 0.3–0.45 m, sitting on y = 0). Exported: features/market adds its own. */
+export const LOOKS = {
     cup: g => { g.add(part(CYL(), "#FFFFFF", 0.14, 0.22, 0.14, 0, 0.11, 0)); g.add(part(CYL(), "#6D4C41", 0.15, 0.05, 0.15, 0, 0.2, 0)); g.add(part(CYL(), "#A1887F", 0.145, 0.06, 0.145, 0, 0.09, 0)); },
     bag: g => { g.add(part(BOX(), "#FFC107", 0.3, 0.38, 0.12, 0, 0.19, 0)); g.add(part(BOX(), "#1565C0", 0.31, 0.1, 0.125, 0, 0.26, 0)); },
     hoodie: g => { g.add(part(BOX(), "#37474F", 0.42, 0.08, 0.32, 0, 0.04, 0)); g.add(part(BOX(), "#263238", 0.2, 0.06, 0.12, 0, 0.1, -0.08)); },

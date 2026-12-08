@@ -2,7 +2,8 @@
 
 ## Plan (≤ 15 lines)
 1. **GLATT MAHAL** (a parody: its own name, no real brands) — one per town: Lakewood on Route 9 (block 0,2 west face), Midwood
-   on Coney Island Ave (block 1,2 east face, inside the store row). A code-built building (`features/market/models.js`) as town
+   on Avenue L across from Midwood General (block 1,1 south face — first Coney Island Ave's store row; moved:
+   a player shop's front is keyed by its lot, a house is bought back by realestate). A code-built building (`features/market/models.js`) as town
    data `uses.market` — only while THE SWITCH is on (`?market=1`; off = the old houses / stores, nothing changes).
 2. Inside: ONE room on the interiors engine (`marketStore`, ~24 × 16 m): aisles of stocked shelves (merged boxes), produce,
    the deli counter + its take-a-number machine, the sushi counter, the bakery rack, the sample lady, checkout lanes, carts.
@@ -20,4 +21,7 @@
    (3) look at the pictures, switch ON + one What's New. Test `market`.
 
 ## Left
-- everything (started 2026-12-07)
+- 2026-12-07: LANDED (cdf4cd85, switch off) and SWITCHED ON the same day + one What's New (`glatt-mahal`, small: the day's 3 big were taken).
+- 2026-12-07: built end to end (building in both towns, the room, deli / sushi / samples / cart + joyride / line + self-checkout,
+  Ima's list, rush, stock run) in one go; test `market`. Left after the switch: friends see each other's carts (only the
+  shared room now); a Pesach-aisle season dressing; the deli card uses the generic food icon.
