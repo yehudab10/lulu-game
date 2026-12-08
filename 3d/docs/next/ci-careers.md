@@ -704,6 +704,7 @@ hook are 1b; a nurse's shift is house calls at real doors (fainted at a vort, Bu
 the purple thumb) — the ER bedside, the bandage timing and the paramedic's ambulance (roadmap 54) are 1b. 💼 Your work is
 a card in 📱 › 💼 Jobs (the app already there) rather than a row in 💬 Messages (decision 16's spirit: no new icon). The
 `job.*` rows + the "Your work" group wait for the App Store's `features/apps` on main.
+The owner said yes to these picks on 2026-12-08 ("Yes, all picks").
 
 ## 14. Where things live (for the builder)
 
