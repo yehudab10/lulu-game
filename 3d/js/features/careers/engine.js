@@ -193,7 +193,7 @@ export function target() {
         const dice = R.rng((sh.seed ^ ((sh.i + 1) * 7919) ^ (sh.leg * 104729)) >>> 0);
         const d = c.length ? c[Math.floor(dice() * c.length)] : null;
         const call = callDef(sh);
-        if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", door: d.id };
+        if (d) t = { x: d.ap.x, z: d.ap.z, label: d.name ? `the ${fams(d.name)}'` : "the house", fam: d.name ? `the ${fams(d.name)}` : "the neighbours", name: d.name || "Katz", door: d.id };
         else if (home) t = { x: home.x + (home.ux || 1) * 12, z: home.z + (home.uz || 0) * 12, label: "down the street", fam: "the neighbours" };
         if (t && call && call.at === "corner") t.label = `near ${t.label}`;
     }
@@ -263,10 +263,11 @@ export async function runCall() {
     const c = sh && sh.calls[sh.i], def = sh && callDef(sh);
     if (!c || !def || K.busy) return null;
     K.busy = true;
-    const r = ROLES[sh.role], t = target() || {}, fill = s => String(s).replace(/\{fam\}/g, t.fam || "the neighbours");
+    const r = ROLES[sh.role], t = target() || {};
+    const fill = s => String(s).replace(/\{fam\}/g, t.fam || "the neighbours").replace(/\{name\}/g, t.name || "Katz");
     try {
         if (sh.leg === 1 && def.then) {
-            if (!K.quiet) await say(`${def.emoji} ${def.then.who}`, fill(def.then.ask));
+            if (!K.quiet) await say(`${def.emoji} ${fill(def.then.who)}`, fill(def.then.ask));
             react(def.then.fact, def.id);
             return finishCall(sh, sh.q0 || "okay");
         }
@@ -274,10 +275,10 @@ export async function runCall() {
         const order = shuffled(node.opts.length, c.pick);
         const opts = order.map(k => node.opts[k].t).concat(["Not now"]);
         const i = K.force.pick != null ? order.findIndex(k => node.opts[k].q === K.force.pick || (K.force.pick === "envelope" && node.opts[k].envelope))
-            : await choose(`${def.emoji} ${def.who}`, fill(node.ask), opts);
+            : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts);
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
-        if (!K.quiet) await say(`${def.emoji} ${def.who}`, fill(o.say));
+        if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say));
         react(o.fact, def.id);
         if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }

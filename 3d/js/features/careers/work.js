@@ -50,4 +50,5 @@ export function bind(el, api) {
         }
     }));
 }
-JOB_EXTRAS.push({ id: "careers", html, bind });
+// (first of the cards: someone with a job opens Jobs for it — under the side jobs + shifts it was off the bottom of a phone)
+JOB_EXTRAS.unshift({ id: "careers", html, bind });

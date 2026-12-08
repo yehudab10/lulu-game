@@ -43,7 +43,7 @@ export default {
             5: "Head Nurse. Your name on the door. The doctor asks YOU now.",
         })[r] || "",
         fired: "We have to let you go. Leave the clogs.",
-        welcome: "Nurse Lulu! Sit, sit. Have a rugelach.",
+        welcome: t => `${t}! Sit, sit. Have a rugelach.`,
     },
 
     // ── the triage licence: 3 rounds, "who goes first?" of three, pass 2 ──
@@ -94,7 +94,7 @@ export default {
             { t: "🧊 An ice pack and a sorry", q: "okay", say: "\"Sorry\" helps. The ice helps more." },
             { t: "🙈 Pretend it wasn't you", q: "bad", say: "\"It was a PINK car. Your car is pink.\"" },
           ] },
-        { id: "thumb", emoji: "👍", name: "A purple thumb", min: 1, at: "door", who: "Mr. Feld",
+        { id: "thumb", emoji: "👍", name: "A purple thumb", min: 1, at: "door", who: "Mr. {name}",
           ask: "My thumb is purple. Is purple bad? It feels like purple is bad.",
           opts: [
             { t: "🧤 Take off the rubber band", q: "well", say: "A rubber band! From the challah bag. Pink again in a minute.", fact: ["block", "trusted"] },

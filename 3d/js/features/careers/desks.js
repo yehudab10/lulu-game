@@ -43,7 +43,8 @@ function wrap(h, r) {
 function greet(r) {
     const rec = S().roles[r.id];
     if (!rec) return r.id === "cop" ? "Precinct. What can I do for you?" : "Hi! Sign in, take a number. Unless you're here to work?";
-    return r.L.welcome;
+    const rk = r.ranks[rec.rank - 1];
+    return r.L.welcome(`${rk.title ? rk.title + " " : ""}Lulu`);
 }
 
 /** The role's business at its desk. → true = back to the desk's menu. */

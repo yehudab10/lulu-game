@@ -49,7 +49,7 @@ export default {
             5: "Lieutenant. Your name goes on the board by the door. The good board.",
         })[r] || "",
         fired: "Hand in the badge. Sorry, kid.",
-        welcome: "Officer Lulu! Coffee's on me.",
+        welcome: t => `${t}! Coffee's on me.`,
     },
 
     // ── the academy (exams/academy in exams.js): 3 rounds, pass 2 ──
@@ -74,14 +74,14 @@ export default {
 
     // ── a shift's calls (stage 1: on foot in town, at the doors of real houses) ──
     calls: [
-        { id: "porch", emoji: "📦", name: "A porch pirate", min: 1, at: "door", who: "Mrs. Katz",
+        { id: "porch", emoji: "📦", name: "A porch pirate", min: 1, at: "door", who: "Mrs. {name}",
           ask: "Someone took my package! A man in a beanie went THAT way. It was a kugel tray. A GOOD one.",
           opts: [
             { t: "🔎 Check the doorbell camera", q: "well", say: "There he is. Beanie, tray, guilty face. We'll find him by lunch.", fact: ["block", "trusted"] },
             { t: "🗒️ Write it all down", q: "okay", say: "\"Kugel tray. Good one.\" Got it. We'll be in touch." },
             { t: "📦 Tell her to order another", q: "bad", say: "\"ORDER ANOTHER?\" She's calling your captain." },
           ] },
-        { id: "lockout", emoji: "🔑", name: "Locked out", min: 1, at: "door", who: "Mr. Gross",
+        { id: "lockout", emoji: "🔑", name: "Locked out", min: 1, at: "door", who: "Mr. {name}",
           ask: "I locked myself out. In my socks. The wife has the key and she's at a vort until midnight.",
           opts: [
             { t: "📞 Call the locksmith on the fridge magnet… through the window", q: "well", say: "He can read it from here! A locksmith's on the way.", fact: ["block", "trusted"] },

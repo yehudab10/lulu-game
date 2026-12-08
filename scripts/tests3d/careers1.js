@@ -155,7 +155,10 @@ module.exports = {
     let firstCalls = null;
     await step("shift", async () => {
       await g(`(window.__wasTop = ctx.clothes.current().top || null, true)`);
-      await desk("desk"); await pickOpt(/My shift \(Probie\)/, "my shift");
+      await desk("desk");
+      for (let i = 0; i < 40 && !(await opts()).length; i++) await t.frames(3);
+      t.check(`the desk greets her by her rank (${(await dlg()).slice(0, 60)})`, /Probie Lulu! Coffee/.test(await dlg()));
+      await pickOpt(/My shift \(Probie\)/, "my shift");
       await pickOpt(/Start my shift/, "start");
       await closeAll();
       t.check("clocked in: on shift as a cop", await g(`${C}.onShift() === "cop"`));
@@ -179,6 +182,8 @@ module.exports = {
       await at(tg.x, tg.z);
       const o = await (async () => { for (let i = 0; i < 80; i++) { const x = await opts(); if (x.length) return x; await t.frames(3); } return []; })();
       t.check(`at the door: a picked-line choice + "Not now" (${JSON.stringify(o).slice(0, 120)})`, o.length >= 3 && /Not now/.test(o[o.length - 1]));
+      const said = await dlg();
+      t.check(`…the person at the door is of that house, no {placeholders} (${said.slice(0, 60)})`, !/[{}]/.test(said) && (!/Mrs?\. /.test(said) || said.includes(tg.name || "@")));
       await t.shot("careers1-call");
       await pickOpt(/^(?!Not now)/, "an answer");
       await readOut(); await closeAll();
