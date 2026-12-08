@@ -18,6 +18,7 @@ import { defineInterior, pick } from "../interiors/engine.js";
 import { rooms, D } from "../realestate/rooms.js";
 import { worldNow } from "../storefronts/hours.js";
 import { HALL_HOOKS } from "../family/avigail.js";
+import { addTip } from "../perks/bar.js";
 import { dressed } from "./look.js";
 import { SIMCHA, L } from "./data.js";
 
@@ -78,9 +79,19 @@ async function enter() {
     return R.enter({ exit, door: "simchaHall", from: "foot" });
 }
 
+/** 💬 Sol's tip "who needs what this week": the simcha she hasn't been to yet, still ahead this week → its day + the hall on
+ *  the Map. null otherwise (Sol sells another tip, or none). */
+export function solTip() {
+    if (!S.live()) return null;
+    const tw = thisWeek(), { wd } = weekOf();
+    if (W.been === tw.week || wd > tw.wd) return null;
+    return { kind: "simcha", name: "🎉 Who needs what this week", line: L.solTip(tw.kind, SIMCHA.days[tw.wd], wd === tw.wd),
+        act() { try { if (ctx.pins && ctx.pins.ping) ctx.pins.ping("family:hall", { from: "perks" }); } catch (e) { /* */ } } };
+}
 /** Wire it into the family's hall. `live` = stage 2 is on. */
 export function initSimcha(live) {
     S.live = live;
+    addTip(solTip);
     HALL_HOOKS.push({
         at: now => { const s = simchaNow(now); return s ? { marquee: `TODAY 3–6 PM\n${s.kind.marquee}`, label: `🎉 THE BALLROOM — ${s.kind.title} (GO IN)` } : null; },
         enter,
@@ -161,4 +172,4 @@ on("interior:enter", e => {
     emit("purpose:simcha", { kind: (S.cur || thisWeek()).kind.id, gift: giftNow(), dressed: dressed("luxury") ? "luxury" : "simcha" });
 });
 
-export const SIMCHA_DBG = { W, S, thisWeek, weekOf, simchaNow, giftNow, enter };
+export const SIMCHA_DBG = { W, S, thisWeek, weekOf, simchaNow, giftNow, enter, solTip };

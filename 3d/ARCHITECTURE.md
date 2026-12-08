@@ -4705,4 +4705,14 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 - **`needs.js`**: `openNeeds()` = today's undone `kind: "event"` items whose `place` is a spot in the town she's in →
   a glyph on `TOWN_LAYERS` (only for the town she's in) + one `MAP_NOTES` row (no buttons: no focus fix needed). Gated
   on `ctx.phonestore.can("needs")`; `glowNear` is registered once, on boot or the first `town:enter` it exists.
+- **`simcha.js`**: family/avigail.js `HALL_HOOKS.push({ at(now) → { marquee, label } | null, enter() })` — asked by the hall's
+  ✋ label, its `hall()` and the marquee; purpose answers only when `now === "vort"` on this week's day (`thisWeek()`: the
+  calendar week, Sunday-start, from `storefronts/hours.js › worldNow()`; the day = a hash of the week, 1–4; the kind by week
+  parity). `enter()`: `dressed("simcha")` or Mr. Gold's line (`purpose:door {ok:false}` emitted BEFORE the dialog) + a
+  ping of `<town>:clothes`; else the room (`defineInterior`, homes' kit, `realestate/rooms.js › rooms(rt, 2)`), its exit
+  back to foot like city hall's. `purposeSimcha` is in heist/bank.js `TOWN_INTERIORS`. Save `store("purposeSimcha")`
+  { week, gift, been, gave, fed }. Tests force the hall's afternoon with `family.debug.avigail.force.hall` (its clock is the
+  sky's, the pinned date only moves the weekday).
+- **Sol's tips**: perks/bar.js `addTip(fn)` (fn → `{ kind, name, line, act() } | null`); purpose's `solTip()` is null once
+  she's been to this week's simcha or it's past.
 

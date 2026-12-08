@@ -83,6 +83,7 @@ export const SIMCHA = {
             host: "Cousin Rivky", hostKey: "npcWoman", hostColors: { Top: "#F8BBD0", Bottom: "#4A148C", Hair: "#4E342E" },
             noGift: ["LULU! You came! Did you see him? Isn't he TALL? He's so tall.", "Four dates. FOUR. Ima says that's \"very efficient\"."] },
     ],
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbos"],
     /** A gift = something from a shop in town that week: bakery goods (shops:good ids) + storefronts' sign names. */
     gifts: { babka: "a babka", challah: "a giant challah", rugelach: "rugelach", "FLOWERS BY FRIDAY": "flowers", "RUGELACH RUSH": "a bag of rugelach" },
 };
@@ -144,6 +145,7 @@ export const L = {
     food: ["Herring. Potato kugel. A tiny hot dog in a tiny blanket. You're Fed.", "Three plates. Nobody's counting. Tante Fraidy is counting."],
     foodFull: "One more tiny hot dog and you'll need a tiny blanket. You're full.",
     dance: ["Into the circle! Cousin Mendy grabs your hand, Yitzi steps on your foot. Joy.", "Round and round. Someone's uncle does the kazatsky. Someone's uncle should NOT do the kazatsky."],
+    solTip: (K, day, today) => `Who needs what? Your ${K.host.replace(/^Cousin/, "cousin")} — ${K.id === "vort" ? "the vort" : "the bar mitzvah"}, ${today ? "TODAY" : day} afternoon, three to six, the Avenue M Ballroom. Gold's on the door: dress like you mean it. Bring something from the bakery. I put the hall on your map.`,
     // the needs layer
     needsRow: n => `📝 Ima's list · ${n} to go`,
     needsSub: "📍 pinned on the map",

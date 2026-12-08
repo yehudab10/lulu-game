@@ -84,6 +84,10 @@ module.exports = {
       const w = await g(`(() => { const out = []; for (let i = 0; i < 6; i++) out.push(${SD}.thisWeek(new Date(2026, 11, 6 + i * 7, 12))); return out.map(x => ({ wd: x.wd, k: x.kind.id })); })()`);
       t.check(`one simcha a week, Mon–Thu (${w.map(x => x.wd).join(",")})`, w.every(x => x.wd >= 1 && x.wd <= 4));
       t.check(`…the bar mitzvah and the vort take turns (${w.map(x => x.k).join(",")})`, w.every((x, i) => i === 0 || x.k !== w[i - 1].k));
+      // 💬 Sol: who needs what this week (the Sunday before the simcha)
+      await setDate("2026-12-06T12:00");
+      const tip = await t.L(`import("./js/features/perks/bar.js").then(m => { const x = m.tipsNow().find(k => k.kind === "simcha"); return x ? { name: x.name, line: x.line } : null; })`);
+      t.check(`💬 Sol sells "who needs what this week" ("${tip && tip.line.slice(0, 70)}")`, !!tip && /Ballroom/.test(tip.line) && /cousin [A-Z]/.test(tip.line) && /(Monday|Tuesday|Wednesday|Thursday)/.test(tip.line));
       t.check("…a week runs Sunday → Shabbos", await g(`${SD}.thisWeek(new Date(2026, 11, 12, 12)).week === ${SD}.thisWeek(new Date(2026, 11, 6, 12)).week && ${SD}.thisWeek(new Date(2026, 11, 13, 12)).week !== ${SD}.thisWeek(new Date(2026, 11, 12, 12)).week`));
     });
 
@@ -192,6 +196,7 @@ module.exports = {
       t.check("she walks back out onto the street", await t.until(`__lulu3d.state === "footRun"`, "out", 30000));
       t.check(`💰 nothing at the simcha paid a coin (${await t.L(`__coin.length`)})`, (await t.L(`__coin.length`)) === 0);
       await g(`(${SW}.s2 = false, true)`);
+      t.check("…been to it: Sol has nothing more to say about it", (await g(`${SD}.solTip()`)) === null);
       t.check("switch off: no simcha in the hall", (await hk()).vort === null);
       await g(`(${SW}.s2 = true, true)`);
     });
