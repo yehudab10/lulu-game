@@ -1,0 +1,106 @@
+// features/careers/roles/nurse.js — 🩺 THE NURSE (plan §6.4; absorbs roadmap 54's volunteer calls). PURE data, like
+// roles/cop.js: the row, the triage licence's rounds, the house-call table and every line. Picked lines only.
+
+export default {
+    id: "nurse", name: "Nurse", icon: "🩺", color: "#00897B",
+    home: { spot: "hospital", room: "hospital", hot: "reception", who: "Receptionist", place: "hospital" },
+    region: ["us"], adult: false, public: false,
+    ways: ["apply", "exam", "connections"],
+    need: {},
+    exam: "triage",
+    // the licence comes this many real days after the exam — a reference (purpose's sem letter) skips the wait
+    licenceWait: 2,
+    ranks: [
+        { name: "Volunteer", title: "" },
+        { name: "Nurse", title: "Nurse" },
+        { name: "Charge Nurse", title: "Nurse" },
+        { name: "Paramedic", title: "Medic" },
+        { name: "Head Nurse", title: "Head Nurse" },
+    ],
+    shift: { mins: [6, 10], calls: [2, 4] },
+    pay: [[90, 120], [120, 160], [150, 200], [180, 240], [210, 270]],
+    uniform: [
+        { id: "rn_scrubs", slot: "top", color: "#26A69A", name: "Scrubs top", icon: "🩺", line: "Teal, soft, a pocket for a pen that always goes missing." },
+        { id: "rn_skirt", slot: "skirt", color: "#00796B", name: "Scrubs skirt", icon: "👗", line: "Long, teal, washable. Very washable. Don't ask." },
+        { id: "rn_shoes", slot: "shoes", color: "#ECEFF1", name: "Clogs", icon: "👟", line: "White clogs. Twelve-hour clogs. Squeak on purpose." },
+    ],
+    strikes: { seen: 1, convicted: 2 },
+    players: { look: false, light: ["help"], heavy: [] },
+
+    L: {
+        row: "🩺 Work here (nurse)",
+        rowHeld: r => `🩺 My shift (${r})`,
+        pitch: "The licence test is 80 💰. Six patients, who goes first? Pass and you're a Volunteer. Interested?",
+        hired: "Welcome aboard. Your scrubs are in the closet. The coffee machine is broken. It's always broken.",
+        wait: d => `Your licence comes in ${d} day${d === 1 ? "" : "s"}. A reference letter would speed it up.`,
+        refSkip: "A reference letter! Then we don't need to wait. Welcome.",
+        clockIn: "The board's lit up. House calls first.",
+        clockOut: "Go home and sit down. Feet up.",
+        promoted: r => ({
+            2: "Nurse Lulu. A real badge. With your real name. Spelled right!",
+            3: "Charge Nurse. You decide who goes first now. Everyone will argue. Smile.",
+            4: "Paramedic. The ambulance keys. The siren is NOT a toy. (It's a little bit a toy.)",
+            5: "Head Nurse. Your name on the door. The doctor asks YOU now.",
+        })[r] || "",
+        fired: "We have to let you go. Leave the clogs.",
+        welcome: "Nurse Lulu! Sit, sit. Have a rugelach.",
+    },
+
+    // ── the triage licence: 3 rounds, "who goes first?" of three, pass 2 ──
+    examFee: 80,
+    examPass: 2,
+    examName: "The triage test",
+    examRounds: [
+        { q: "🚨 Three patients. Who goes first?", a: [["🫁 \"I swallowed a domino.\"", 1], ["👍 \"My thumb is purple.\"", 0], ["🤧 \"I sneezed. Twice.\"", 0]] },
+        { q: "🚨 Who goes first?", a: [["🤕 \"I fell off a ladder. Where am I?\"", 1], ["🦶 \"My shoe is too tight.\"", 0], ["🥱 \"I'm bored.\"", 0]] },
+        { q: "🚨 Who goes first?", a: [["😵 \"I can't breathe right.\"", 1], ["🍝 \"I ate too much kugel.\"", 0], ["💅 \"I broke a nail.\"", 0]] },
+        { q: "🚨 Who goes first?", a: [["🩸 \"I cut my hand. It won't stop.\"", 1], ["😤 \"I've been waiting an HOUR.\"", 0], ["🎵 \"I have a song stuck in my head.\"", 0]] },
+        { q: "🚨 Who goes first?", a: [["🤒 \"Baby's got a high fever.\"", 1], ["🧦 \"Odd socks. Is that bad?\"", 0], ["📱 \"My phone's at 2 %.\"", 0]] },
+    ],
+    examLines: {
+        intro: "Nurse Pessie holds a clipboard like a sword. \"Who goes first? Three times. Two right and you pass.\"",
+        right: ["Good.", "Right. That one can't wait.", "Exactly."],
+        wrong: ["No, that one can wait.", "Hm. The purple thumb can wait.", "No. Think: who can't wait?"],
+        pass: "You passed! Your licence is on its way.",
+        fail: "Not this time. Try again tomorrow.",
+    },
+
+    calls: [
+        { id: "faint", emoji: "😵", name: "Fainted at a vort", min: 1, at: "door", who: "Uncle Shmerel",
+          ask: "(He's on the floor. Everyone is fanning him with napkins. Someone is fanning him with a kugel.)",
+          opts: [
+            { t: "💧 Water, feet up, give him air", q: "well", say: "He sits up. \"Is there more cake?\" He's fine.", fact: ["block", "trusted"] },
+            { t: "🍰 A piece of cake", q: "okay", say: "He's up. For the cake. It works, technically." },
+            { t: "🧂 Smelling salts… it's horseradish", q: "bad", say: "He's VERY awake now. And crying. And awake." },
+          ] },
+        { id: "bubbe", emoji: "💔", name: "Bubbe's \"heart\"", min: 1, at: "door", who: "Bubbe Raizy",
+          ask: "My heart! It's burning! Right here. Right after the cholent. Is that the heart?",
+          opts: [
+            { t: "🩺 Check her, then an antacid", q: "well", say: "Heart's perfect. It was the cholent. It's always the cholent.", fact: ["block", "trusted"] },
+            { t: "🚑 Rush her in to be safe", q: "okay", say: "Better safe. The doctor agrees: cholent." },
+            { t: "🥣 More cholent", q: "bad", say: "\"MORE?\" She's offended and also hungry." },
+          ] },
+        { id: "domino", emoji: "🁫", name: "Swallowed a domino", min: 1, at: "door", who: "Yossi (7)",
+          ask: "I swallowed the double six. Am I going to die? Can I still go to the party?",
+          opts: [
+            { t: "📞 Calm voice, then the ER for an X-ray", q: "well", say: "It's in there. It'll come out. He's thrilled.", fact: ["block", "trusted"] },
+            { t: "🎲 Count the dominoes first", q: "okay", say: "Double six: missing. Confirmed. Now the X-ray." },
+            { t: "🥖 Bread, to \"push it down\"", q: "bad", say: "That's not medicine. That's lunch." },
+          ] },
+        { id: "bumped", emoji: "🤕", name: "\"YOU again?\"", min: 1, at: "corner", who: "A man with a bruise",
+          ask: "YOU? You're the nurse? You're the one who bumped me with your CAR last week!",
+          opts: [
+            { t: "🩹 Clean it and bandage it, nicely", q: "well", say: "\"…That's actually a very good bandage.\" He forgives you. A little.", fact: ["block", "generous"] },
+            { t: "🧊 An ice pack and a sorry", q: "okay", say: "\"Sorry\" helps. The ice helps more." },
+            { t: "🙈 Pretend it wasn't you", q: "bad", say: "\"It was a PINK car. Your car is pink.\"" },
+          ] },
+        { id: "thumb", emoji: "👍", name: "A purple thumb", min: 1, at: "door", who: "Mr. Feld",
+          ask: "My thumb is purple. Is purple bad? It feels like purple is bad.",
+          opts: [
+            { t: "🧤 Take off the rubber band", q: "well", say: "A rubber band! From the challah bag. Pink again in a minute.", fact: ["block", "trusted"] },
+            { t: "🧊 Ice and wait", q: "okay", say: "It's a little less purple. Lavender." },
+            { t: "💜 Say purple suits him", q: "bad", say: "\"It's not a FASHION thumb!\"" },
+          ] },
+    ],
+    radio: ["📟 The pager beeps. Next house call's on your board.", "📟 \"Nurse to the board, please.\"", "📟 Pessie: \"Grab more bandages on your way.\""],
+};

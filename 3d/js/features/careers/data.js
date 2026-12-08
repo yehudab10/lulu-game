@@ -1,0 +1,79 @@
+// features/careers/data.js — every number of 💼 CAREERS (roadmap 64, ci/careers; the owner 2026-12-07: "I want more gta
+// level style freedom… eventually being able to become mayor… a lawyer. A clerk. A cop. A judge. A nurse…"; plan + the
+// owner's 19 decisions: 3d/docs/next/ci-careers.md). PURE: no ctx, no three — scripts/tests3d/careersrules.js imports it
+// in Node. Tune here; the roles' own numbers are in roles/<id>.js.
+
+/** THE SWITCHES, one per stage (plan §13). `?careers=1` / `0` forces every stage for a page; a test page only with
+ *  `&enable=…careers…`. A stage lands OFF and goes ON after the pictures + CI. */
+export const SWITCH = { s1: false };
+
+export const DAY = 86400000;
+
+/** Golden rule 5: every career's pay together, a real day (rackets, farm sales and the stipend later count here too). */
+export const CAREER_DAY = 500;
+/** Shifts a role a real day. */
+export const PER_ROLE_DAY = 2;
+
+/** Service points a shift: done well · okay · walked off (plan §4.3). */
+export const SP = { well: 3, okay: 2, off: 1 };
+/** Rank thresholds, rank 1 → 5 (index 0 = rank 1): sp · real days in the rank below · its rank event · a connection. */
+export const RANKS = [
+    { sp: 0 },
+    { sp: 12 },
+    { sp: 36, event: true },
+    { sp: 80, days: 7, event: true },
+    { sp: 150, days: 14, event: true, conn: true },
+];
+
+/** Strikes (plan §4.5): fade after `fade` days; `fired` of them = fired; reapply after `wait` days at rank 1. */
+export const STRIKES = { fade: 14, fired: 3, wait: 7, seen: 1, convicted: 2, envelope: 3, ia: 3, heavy: 3 };
+/** Arrested while holding a public role = no shifts this many real days. */
+export const SUSPEND_DAYS = 3;
+/** Quit and come back within this many real days = one rank lower (the exam kept); after it, rank 1 (the exam kept). */
+export const COMEBACK_DAYS = 30;
+/** Holding more than one (plan §4.6). */
+export const MAX_ROLES = 3;
+export const OFFICES = ["mayor", "judge"];
+export const CONFLICTS = [["judge", "lawyer"], ["mayor", "judge"], ["mayor", "clerk"]];
+/** A cop in the mafia: Internal Affairs looks at a shift, 1 in this many. */
+export const IA_ODDS = 12;
+/** An envelope at a traffic stop (cop): what's inside (inside the career cap) and the I.A. sting's odds (1 in n). */
+export const ENVELOPE = { coins: 40, sting: 4 };
+
+/** Exams: one try a real day; the pass mark is in each exam. */
+export const EXAM_TRIES_DAY = 1;
+
+/** A shift on the street: how close she has to be to a call (on foot) and the most time a call may take. */
+export const CALL = { reach: 2.4, far: [25, 230] };
+
+/** office() weights (plan §5; power's "office" part, decision 11). */
+export const OFFICE = { mayor: 15, judge: 12, top: 8, publicHigh: 5 };
+export const PUBLIC = ["cop", "judge", "clerk", "advisor", "mayor"];
+
+/** The five fairness rules (plan §8.1) — numbers for rules.canAct (used from stage 5; tested from stage 1). */
+export const FAIR = { heavyPerDay: 3 };
+
+/** The Hebrew month names for line(id) ("…since Kislev"). Civil month → a rough Hebrew month is enough for a label. */
+export const HEB_MONTH = ["Teves", "Shvat", "Adar", "Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan", "Kislev"];
+
+/** Words (3d/docs/words.md: short, plain, kind). */
+export const L = {
+    capHit: "The payroll office closed for the day. Come back tomorrow for more pay.",
+    twoShifts: "That's two shifts today. Come back tomorrow.",
+    maxRoles: "You've got three jobs already. Quit one first (📱 › 💼 Jobs).",
+    office: "One public office at a time.",
+    conflict: (a, b) => `You can't be a ${a} and a ${b} at the same time.`,
+    fired: d => `You were let go. You can apply again in ${d} day${d === 1 ? "" : "s"}.`,
+    suspended: d => `You're suspended for ${d} more day${d === 1 ? "" : "s"}.`,
+    shabbos: "Not today. Shifts start again after Shabbos and Yom Tov.",
+    abroad: "Your job's back home. It'll keep.",
+    chase: "Lose the cops first.",
+    town: "Shifts are in town.",
+    party: "Not in a party game.",
+    busy: "Finish what you're doing first.",
+    already: "You're already on a shift.",
+    examDone: "You already tried today. Come back tomorrow.",
+    poor: n => `That's ${n} 💰. You don't have it yet.`,
+    endOk: "Shift's over.",
+    walked: "You walked off the shift.",
+};

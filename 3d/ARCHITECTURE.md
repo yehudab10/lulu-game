@@ -1207,6 +1207,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
+| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform (clothes' `x.ot`). 0 messages. |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -4693,3 +4694,28 @@ room (the stove of a 3-room house / the counter + a pot otherwise); 🍲 Home co
 its two effects are wired here — `damage` at −21 (after Rested) + foot's `footHit`, one forgiven a meal (`S.on.homecooked.k`),
 and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `purpose:serve` → `party.setX("pc", "home|t")` for
 20 s; a friend in `realestate` visit mode of that home takes it once (`served`). Test `purpose1`.
+
+## Careers (`features/careers/`, roadmap 64, `ci/careers`)
+Become anyone (the owner 2026-12-07; plan + the 19 approved decisions: `3d/docs/next/ci-careers.md`). ONE engine; a role is
+a data row in `roles/<id>.js` (collected in `roles/index.js`, each with its `stage`): `home` { spot (a `ctx.town.spot`
+name), room (an interiors id), hot (the desk ✋ careers wraps), who } · `need` · `examFee / examPass / examRounds /
+examLines` · `ranks` (5 names + titles) · `shift` { mins, calls } · `pay` (5 bands) · `uniform` (clothes pieces) ·
+`calls` [{ id, emoji, name, min rank, at, who, ask, opts: [{ t, q, say, fact, envelope }], stances?, then? }] · `L`.
+`data.js` (SWITCH per stage, CAREER_DAY 500, PER_ROLE_DAY 2, SP, RANKS, STRIKES, …) and `rules.js` are PURE (Node:
+`careersrules`): `planShift(role, rank, seed)` (a reload never re-rolls), `quality`, `payFor`, `capPay`, `nextRank`,
+strikes / suspend / join / quit / `canJoin` / `canShift`, `office`, and the five fairness rules as `canAct(actor,
+target, action)` (stage 5 uses it). `engine.js`: `f.careers` (cleaned once per object: broken = no roles), the day's
+ledger in earn's save (`f.earn.career` { d, n, coins, by }), `startShift` (uniform on: `ctx.clothes.give/wear`, her
+outfit kept in the shift), `target()` (homes' doors sorted by id, seeded per call + leg; the home spot to clock out),
+`runCall` (core/dialog `choose`; the envelope → `payCareer` inside the cap or I.A. → `strike` + `ctx.law.addWarrant`),
+`endShift` (pay through earn's `payJob` — its 🌅 first job a day applies — SP, `nextRank` + the rank-up line; her clothes
+back via `restoreSoon`, never mid-chase: a change then would be purpose's disguise), a `hud` hook (the clock, the chip
+`H.OBJ.timed`, the beacon `careers:call`, arriving on foot; abroad / Shabbos end it in any state; a chase = a strike
+"seen" + the end; leaving town ends it), `law:arrest` (public roles suspended 3 d) + `law:verdict` (a charge weighted ≥ 3
+= a strike 2 in every role). `desks.js`: on `interior:enter` wraps the role's desk ✋ (`h._careers`): a menu [the role's
+row · 💬 Something else (the desk's own action) · Not now]; the gates' one lines; the exam (3 rounds seeded by the day,
+`K.force.exam` for tests), `licence()` (the wait, `ctx.purpose.reference()` guarded). `work.js`: a `JOB_EXTRAS` card in
+📱 💼 Jobs. Events `careers:role` / `careers:shift` / `careers:call`. Test knobs `ctx.careers.debug.K` { clock, force:
+{ shabbos, abroad, exam, pick, sting, conn }, quiet }. Tests `careersrules`, `careers1`.
+Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
+paramedic's ambulance calls, the bandage timing, `job.*` app rows (the App Store's `features/apps` isn't on main yet).

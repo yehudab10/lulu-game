@@ -1,0 +1,131 @@
+// features/careers/desks.js — the role's DESK (golden rule 13: the desk ASKS; the role's business is one labelled row
+// among the place's own; "Not now" goes back to the menu; a real block is one plain line) + the EXAMS (plan §4.2): a
+// fee (a sink, never refunded), three drawn rounds through the room's own dialog (emoji + colour, like the DMV's written
+// test), pass 2 of 3, one try a real day, passing kept forever. The nurse's licence comes 2 real days later unless she
+// has a reference (purpose's sem letter: false until purpose's stage 3e — guarded).
+// Wraps the desk ✋ of the room the role names (police › desk, hospital › reception) when she walks in: no edit there.
+import { ctx, on } from "../../core/ctx.js";
+import { current } from "../interiors/engine.js";
+import { ROLES } from "./roles/index.js";
+import * as R from "./rules.js";
+import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left } from "./engine.js";
+import { DAY, L, RANKS } from "./data.js";
+
+const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
+
+on("interior:enter", e => {
+    if (!e || !live()) return;
+    const rt = current();
+    if (!rt || !rt.hots) return;
+    for (const r of Object.values(ROLES)) {
+        if (r.home.room !== e.id || !live(r.stage || 1)) continue;
+        const h = rt.hots.find(x => x.id === r.home.hot);
+        if (h && !h._careers) wrap(h, r);
+    }
+});
+
+function wrap(h, r) {
+    const orig = h.action;
+    h._careers = r.id;
+    h.action = async (rt, hh) => {
+        if (!live(r.stage || 1)) return orig(rt, hh);
+        const o = { person: h.who ? rt.byId[h.who] : null, emoji: r.icon, color: r.color };
+        for (let n = 0; n < 8; n++) {
+            const rec = S().roles[r.id], sh = S().shift;
+            const row = !rec ? r.L.row : sh && sh.role === r.id ? `${r.icon} End my shift` : r.L.rowHeld(r.ranks[rec.rank - 1].name);
+            const i = await rt.choose(r.home.who, greet(r), [row, "💬 Something else", "Not now"], o);
+            if (i === 0) { if (await business(rt, r, o)) continue; return; }
+            if (i === 1) return orig(rt, hh);
+            return;
+        }
+    };
+}
+function greet(r) {
+    const rec = S().roles[r.id];
+    if (!rec) return r.id === "cop" ? "Precinct. What can I do for you?" : "Hi! Sign in, take a number. Unless you're here to work?";
+    return r.L.welcome;
+}
+
+/** The role's business at its desk. → true = back to the desk's menu. */
+async function business(rt, r, o) {
+    const s = S(), rec = s.roles[r.id], who = r.home.who;
+    if (rec) {
+        const sh = s.shift;
+        if (sh && sh.role === r.id) {
+            const i = await rt.choose(who, sh.back ? "All done? Clock out here." : `${sh.res.length} of ${sh.calls.length} calls done. Clock out now? You're paid for what's done.`, ["🏁 Clock out", "Not now"], o);
+            if (i === 0) { endShift(sh.back ? "done" : "walked"); return false; }
+            return true;
+        }
+        const rk = r.ranks[rec.rank - 1].name, nx = RANKS[rec.rank];
+        const status = `${rk}. ${nx ? `${Math.max(0, nx.sp - rec.sp)} more points to ${r.ranks[rec.rank].name}.` : "Top of the ladder."} Shifts left today: ${left(r.id)}.`;
+        const i = await rt.choose(who, status, ["▶️ Start my shift", "🎒 Quit the job", "Not now"], o);
+        if (i === 0) {
+            const b = blocked(r.id);
+            if (b) { await rt.say(who, why(b, r.id) || L.busy, o); return true; }
+            startShift(r.id);
+            return false;
+        }
+        if (i === 1) {
+            const j = await rt.choose(who, "Quit? Come back within 30 days and you start one rank lower.", ["🎒 Yes, I quit", "Not now"], o);
+            if (j === 0) { quit(r.id); await rt.say(who, "Okay. The door's open if you want to come back.", o); return false; }
+        }
+        return true;
+    }
+    // ── not hers yet: the gates, one plain line each ──
+    const t = now(), nope = R.canJoin(s, r.id, t);
+    if (nope) {
+        const line = nope.why === "fired" ? L.fired(nope.n) : nope.why === "max" ? L.maxRoles : nope.why === "office" ? L.office : nope.why === "conflict" ? L.conflict(nope.a, nope.b) : "";
+        if (line) { await rt.say(who, line, o); return true; }
+    }
+    const need = r.need || {};
+    if (need.warrant === false && ctx.law && ((ctx.law.warrants && ctx.law.warrants.length) || ctx.law.wanted > 0 || ctx.law.fugitive)) { await rt.say(who, r.L.warrant, o); return true; }
+    if (need.notorietyMax != null && ctx.memory && ctx.memory.notoriety) {
+        let lv = 0; try { lv = ctx.memory.notoriety().level | 0; } catch (e) { /* */ }
+        if (lv > need.notorietyMax) { await rt.say(who, r.L.notoriety, o); return true; }
+    }
+    if (need.convictedDays && s.conv && t - s.conv < need.convictedDays * DAY) { await rt.say(who, r.L.convicted(Math.floor((t - s.conv) / DAY)), o); return true; }
+    const ex = s.exams[r.exam || r.id];
+    if (ex) return licence(rt, r, o, ex);
+    if (R.triedToday(s, r.exam || r.id, t)) { await rt.say(who, L.examDone, o); return true; }
+    const i = await rt.choose(who, r.L.pitch, [`✅ Take the test · ${r.examFee} 💰`, "Not now"], o);
+    if (i !== 0) return true;
+    if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; }
+    s.tries[r.exam || r.id] = R.dayKeyOf(t);
+    const ok = await exam(rt, r);
+    if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }
+    s.exams[r.exam || r.id] = { at: t, ready: t + (r.licenceWait || 0) * DAY };
+    return licence(rt, r, o, s.exams[r.exam || r.id]);
+}
+/** The exam passed: hired now, or the licence's wait (a reference skips it). */
+async function licence(rt, r, o, ex) {
+    const t = now(), who = r.home.who;
+    if (ex.ready > t && !reference()) { await rt.say(who, r.L.wait(Math.ceil((ex.ready - t) / DAY)), o); return false; }
+    if (ex.ready > t) { ex.ready = t; await rt.say(who, r.L.refSkip, o); }
+    if (!hire(r.id)) return true;
+    await rt.say(who, r.L.hired, o);
+    return false;
+}
+
+/** Three drawn rounds (seeded by the day: a retry tomorrow asks other questions). → passed? */
+export async function exam(rt, r) {
+    const L2 = r.examLines, day = R.dayKeyOf(now()), d = R.rng([...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) ^ r.id.length);
+    const pool = r.examRounds.slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    await rt.say(`📝 ${r.examName}`, L2.intro, { emoji: "📝", color: r.color });
+    let right = 0;
+    for (const q of pool.slice(0, 3)) {
+        const order = q.a.map((_, k) => k);
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        const f = K.force.exam;
+        const pick = f === "pass" ? order.findIndex(k => q.a[k][1]) : f === "fail" ? order.findIndex(k => !q.a[k][1])
+            : await rt.choose(`📝 ${r.examName}`, q.q, order.map(k => q.a[k][0]), { emoji: "📝", color: r.color });
+        const ok = pick >= 0 && !!q.a[order[pick]] && !!q.a[order[pick]][1];
+        if (ok) right++;
+        if (!f) await rt.say(`📝 ${r.examName}`, (ok ? L2.right : L2.wrong)[Math.floor(d() * 3)], { emoji: ok ? "✅" : "❌", color: r.color });
+    }
+    const pass = right >= (r.examPass || 2);
+    K.log.push({ ev: "exam", role: r.id, right, pass, at: now() });
+    if (pass && !K.force.exam) await rt.say(`📝 ${r.examName}`, L2.pass, { emoji: "🎓", color: r.color });
+    return pass;
+}
+export const deskDebug = { business, licence, ledger };

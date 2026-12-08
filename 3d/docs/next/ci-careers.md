@@ -695,6 +695,16 @@ Each stage behind its own switch in `features/careers/data.js › SWITCH` (`?car
 | **5 — Player law** | ⚖️ Player law setting, player cops / lawyers / DA / judges / nurses / clerks on players, reports + review | `civic.mjs` reports + lists |
 | **6 — Families + turf** | player families, opt-in turf | names + membership |
 
+**Stage 1 as built (2026-12-07, `features/careers/`, OFF until looked at).** The engine, 👮 cop and 🩺 nurse, as above,
+with these changes from the plan, each to come back in a **stage 1b** before stage 2: the academy is three drawn rounds at
+the precinct (radio codes, the line-up, the report: the DMV test's way) — the rest-area parking course comes back with the
+cruiser; a cop's shift is on foot at real doors (porch pirate, locked out, noise, a lost kid walked home, and from Officer
+up the traffic stop with react's four stances + the envelope) — the cruiser, the radar hour and underworld's bust-as-SP
+hook are 1b; a nurse's shift is house calls at real doors (fainted at a vort, Bubbe's "heart", the domino, "YOU again?",
+the purple thumb) — the ER bedside, the bandage timing and the paramedic's ambulance (roadmap 54) are 1b. 💼 Your work is
+a card in 📱 › 💼 Jobs (the app already there) rather than a row in 💬 Messages (decision 16's spirit: no new icon). The
+`job.*` rows + the "Your work" group wait for the App Store's `features/apps` on main.
+
 ## 14. Where things live (for the builder)
 
 `features/careers/`: `data.js` (SWITCH, CAREER_DAY, thresholds, every number) · `rules.js` (pure: ranks, SP, pay vs
