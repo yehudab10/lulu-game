@@ -53,11 +53,11 @@ export function take(s, id, paid) {
 /** Switch to a phone she owns (the Mini is always there). → bool */
 export function use(s, id) { if (!s.owned.includes(id)) return false; s.model = id; return true; }
 
-/** What her phone does now: { cams, cops, radar } (a model has its own + every one below it). */
+/** What her phone does now: { cams, cops, radar, needs } (a model has its own + every one below it). */
 export function abilities(s) {
     const t = (BY_ID[s.model] || BY_ID.mini).tier, out = {};
     for (const k of Object.keys(ADDS)) out[k] = false;
-    for (const p of PHONES) if (p.tier <= t && p.adds) out[p.adds] = true;
+    for (const p of PHONES) if (p.tier <= t) { if (p.adds) out[p.adds] = true; for (const k of p.also || []) out[k] = true; }
     return out;
 }
 /** A case: its price now (owned → 0). */

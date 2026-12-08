@@ -75,6 +75,9 @@ MAP_NOTES.push({
 // ── 📡 the radar buzz (the Pro Max): while she drives, the 📱 corner button glows when a cop / a camera is just ahead ──
 // (no pop-up, no sound: the button she already has glows red, one soft rumble as it starts; checked 4× a second)
 const RA = TUNE.radar;
+/** Other features' "glow here too" tests (ctx.phonestore.glowNear(fn): fn(x, z) → true near one of theirs — features/purpose's
+ *  errands): checked after the cops + cameras, with her car's position. */
+export const GLOW = [];
 /** What's just ahead of her car now → { on, kind: "cop" | "trap" | "cam" | "", d } (pure-ish: reads ctx only). */
 export function radarScan() {
     const out = { on: false, kind: "", d: 0 };
@@ -91,6 +94,7 @@ export function radarScan() {
     try {
         if (ctx.cameras && ctx.cameras.cams) ctx.cameras.cams.forEach((c, i) => { if (Number.isFinite(c.x) && ctx.cameras.sees(i)) look(c.x, c.z, "cam"); });
     } catch (e) { /* no cameras */ }
+    if (!out.on) for (const fn of GLOW) { try { if (fn(px, pz)) { out.on = true; out.kind = "near"; out.d = 0; break; } } catch (e) { /* theirs */ } }
     return out;
 }
 const driving = () => ctx.state === "playing" && !(ctx.foot && ctx.foot.active) && !ctx.paused;

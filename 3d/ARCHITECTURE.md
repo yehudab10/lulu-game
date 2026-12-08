@@ -4600,6 +4600,9 @@ and not Dina's mode. The owner's approved plan, its decisions and its 24 edge ca
   `ctx.tamper.traced(id)` (tampering's repair bill on City Hall's ledger + the cooldown + 1 of the 3 a day, no flag). Both
   share tampering's 3 a real day with the ✋. Saves only `hacks` / `traced` (the scrapbook). Nothing pays. Test
   `phonestore3` (the plan's R1–R20).
+- **With features/purpose** (agreed 2026-12-07): `ADDS.needs` (a PHONES row's `also`, from the 7 Pro) → `can("needs")`: purpose draws
+  her errands on the Map; `room.js` › `effLine` shows the card's line only while `ctx.purpose.needsOn`. `glowNear(fn)` puts
+  fn(x, z) in `phonefx.js` › `GLOW`: the radar scan asks it after the cops + cameras (kind `near`).
 - **Next** (roadmap 59 c, APPROVED 2026-12-07, after the Remote is on): the Bureau of Beeps (`3d/docs/next/ci-phonestore.md`
   › 15).
 

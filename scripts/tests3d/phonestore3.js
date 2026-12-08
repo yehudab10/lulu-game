@@ -1,4 +1,4 @@
-// 3D smoke: features/phonestore, part 3 — 📡 THE REMOTE (roadmap 59 stage 2; the plan: 3d/docs/next/ci-phonestore.md › 14,
+// 3D smoke: features/phonestore, part 3 — 📡 THE REMOTE (+ the ties with features/purpose: can("needs"), the card's line, glowNear) (roadmap 59 stage 2; the plan: 3d/docs/next/ci-phonestore.md › 14,
 // its edge cases › 16 R1–R20). In Midwood at night, on foot, on a phone upright (390 × 844, fingers) AND sideways, + a pad:
 //   R20 an old save: nothing new needed, both counts start at 0 (and a broken one is made sane)
 //   R1  a Mini: no 📡 card, nothing drawn on the Map
@@ -68,6 +68,20 @@ module.exports = {
       const r = await g(`({ h: ${P}.hacks(), tr: ${P}.traced(), on: ${P}.on, s: ${D}.R.sane({ model: "k7", hacks: -4, traced: "lots" }) })`);
       t.check("R20 an old save: no Remote data needed — both counts at 0, the switch is on (?remote=1)", r.h === 0 && r.tr === 0 && r.on === true, JSON.stringify(r));
       t.check("R20 …a broken one is made sane (counts ≥ 0, whole numbers)", r.s && r.s.hacks === 0 && r.s.traced === 0, JSON.stringify(r.s));
+    });
+
+    // ════ with features/purpose (agreed 2026-12-07): can("needs") · the card's line · glowNear ════
+    await step("needs", async () => {
+      const ab = await g(`(() => { const R = ${D}.R; return ["mini", "k7", "k7pro", "k7max"].map(id => R.abilities({ model: id }).needs ? 1 : 0).join(""); })()`);
+      t.check("purpose: errands on the Map from the 7 Pro up (Mini, 7: no)", ab === "0011", ab);
+      const line = await g(`(() => { const P = ${D}.PHONES.find(p => p.id === "k7pro"), keep = ctx.purpose; const off = ${D}.effLine(P);
+        ctx.purpose = { needsOn: true }; const on = ${D}.effLine(P); ctx.purpose = keep; return { off, on }; })()`);
+      t.check("purpose: the 7 Pro's card says 'Your errands on the Map' only while purpose's errands layer is on",
+        !/errands/.test(line.off) && /Cop cars/.test(line.off) && /Your errands on the Map/.test(line.on) && /Cop cars/.test(line.on), JSON.stringify(line));
+      const gl = await g(`(() => { const G = ${D}.GLOW, n0 = G.length, a = ${D}.radarScan(), fn = () => true; ctx.phonestore.glowNear(fn); ctx.phonestore.glowNear(fn); ctx.phonestore.glowNear("junk");
+        const b = ${D}.radarScan(), n1 = G.length; G.splice(G.indexOf(fn), 1); return { n0, n1, a: a.kind, b: b.kind, bOn: b.on }; })()`);
+      t.check("purpose: glowNear(fn) → the radar glows near one of theirs (cops + cameras first); once per fn, junk ignored",
+        gl.n1 === gl.n0 + 1 && gl.bOn && (gl.b === "near" || (gl.a && gl.a === gl.b)), JSON.stringify(gl));
     });
 
     // ════ R1 a Mini ════
