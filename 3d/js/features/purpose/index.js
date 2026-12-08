@@ -17,6 +17,7 @@
 import { ctx, on, hook } from "../../core/ctx.js";
 import { HOOKS as CROWD_HOOKS } from "../homes/crowd.js";
 import { enterStore, groceriesHot, GROC } from "./groceries.js";
+import { placeNear } from "../goodfor/index.js";
 import { current } from "../interiors/engine.js";
 import { CUR as RE_CUR } from "../realestate/house.js";
 import { SWITCH, STYLE_NAME, L } from "./data.js";
@@ -57,7 +58,10 @@ on("interior:enter", e => {
         const kx = n === 3 ? V.cx[0] : V.lx - 1.4;
         const sx = n === 3 ? kx - 2.0 : kx - 0.5;
         if (n !== 3 && V.B && V.B.box) { V.B.box(0.34, 0.06, 0.34, "#37474F", sx, 0.93, bz + 0.33); V.B.box(0.26, 0.2, 0.26, "#B0BEC5", sx, 1.06, bz + 0.33); }
-        stoveHot(rt, sx, bz + 1.05);
+        // (free floor in front of the stove / the pot, clear of the room's own ✋ — the window's sits by the counter in a cozy house)
+        const at = [{ x: sx, z: bz + 1.05 }, { x: sx - 0.6, z: bz + 1.0 }, { x: sx + 0.5, z: bz + 1.6 }].find(p => rt.hots.every(h => Math.hypot(h.x - p.x, h.z - p.z) >= 1.0))
+            || placeNear(rt, { x: sx, z: bz + 1.05 }) || { x: sx, z: bz + 1.05 };
+        stoveHot(rt, at.x, at.z);
     } catch (err) { console.error("[purpose] stove", err); }
 });
 
