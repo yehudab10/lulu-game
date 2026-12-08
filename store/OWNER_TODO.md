@@ -121,6 +121,26 @@ app"), a copy that doesn't start is rolled back automatically, and if a bad chan
   **"Alcohol, Tobacco, or Drug Use or References"** to **Frequent/Intense** (the app is already 17+/18+ for the
   casino, so the rating itself should not move; this keeps the listing honest). Only you can do this.
 
+## Later — ads for extra app builds (roadmap 63 stage 4). NOT needed yet: only once you approve stage 4
+You asked that watching an ad gives extra "Describe it" builds, on the iPhone app and on the website (the plan:
+`3d/docs/next/ci-appstore-ugc.md` §19). No coins come from these ads. These are the parts only you can do:
+
+1. **AdMob (the iPhone app), 5 minutes.** AdMob website → Apps → Lulu's Road Trip → Ad units → **Add ad unit →
+   Rewarded**. Name it "More builds". Send an agent the ad unit id (it is not a secret). Later an agent gives you ONE
+   web address to paste into that ad unit's **Server-side verification → Callback URL** box.
+2. **AdSense (the website).** Go to adsense.google.com, sign up with the same Google account as AdMob, add the site
+   **lulu.boats**, and follow its steps (it asks to confirm you own the site: tell an agent what it asks for and they
+   add it). Google reviews the site; this can take days or weeks and they can say no.
+3. **Ask for game ads.** Once AdSense says the site is ready: search "AdSense H5 Games Ads" → **apply for access**
+   (a short form). Approval is Google's choice. Send an agent your publisher id ("pub-…", not a secret).
+4. **Europe's consent question.** In AdSense → **Privacy & messaging** → European regulations → create the message
+   and publish it. (It is shown only to visitors from Europe, and in our game only at their first ad.)
+5. **Ad content rating.** In AdSense → Brand safety → Blocking controls, block the mature categories, the same idea
+   as the app's **PG** setting in Decision 1 above.
+
+If Google says no at step 2 or 3, tell an agent: there is a fallback ad company for browser games, with its own
+sign-up. Until one of them is approved, the website simply shows "five fresh builds tomorrow" and nothing is broken.
+
 ## Good to know
 - **Cost:** the update channel costs nothing (GitHub's free Actions + file hosting for a public repo; no other
   accounts). Codemagic builds now only run for native changes, which saves build minutes.

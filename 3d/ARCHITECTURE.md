@@ -1262,6 +1262,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
 | phonestore 📱 | **shared room** (the store); her phone personal | ON since 2026-12-07 (`?phonestore=0` off). Kumquat is the world's: its front, windows + logo are Midwood's for everyone, and its room is in `together/rooms.js` SHARED (`"midwood"`: friends inside see each other, the room's life on the world clock). What she buys — the model, the case, the Map layers — is hers alone (her pocket: nothing sent). |
 | soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (ON; `?soldiers=0`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
+| apps 📲 | **personal** | Her phone, her apps: which ones she keeps, what each may see and what each remembers are hers (the save + her own `lulu3dApps` store). Apps work the same in a 🎉 party (they read HER game through the SDK table; a row whose feature is off there gives nothing). No app can see or message another player — the SDK has no such row, and never will. A friend sees her holding her phone, as with any app. |
 | market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own; HER CART shows on the others (pose bit 64: `def.shareBits` / `def.mate`, in the bits the room already sends). 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
@@ -1331,6 +1332,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.tamper` | tamper | 🔌 **tampering** (roadmap 57, `ci/tamper`; behind `features/tamper/data.js` › `SWITCH`, `?tamper=1`). `on` · `live` (she can do one here, now) · `call()` (📞 the noise complaint) · `endAll()` (tests) · `flag(id, x, z)` → the live flag of that id (`dark` / `flood` / `jam` / `blind` / `decoy` / `away`) covering a world point, or null · `flags()` (every live flag, hers + friends') · `sites()` (world x, z + where she stands) · `raise(siteId, {force})` (tests / other features) · `debug`. Hooks it ANSWERS: law `copSight` / `copLook`, cameras `camBlind`, homes `homesVisit`, town `patrolBlind`, storefronts `shopDark`. ARCHITECTURE › Tampering. |
 | `ctx.phonestore` | phonestore | 📱 **the phone store** (roadmap 59, `ci/phonestore`; ON since 2026-12-07 — `features/phonestore/data.js` › `SWITCH`, `?phonestore=0` off). `on` · `live` · `model()` (her PHONES row) · `can(k)` (`cams` / `cops` / `radar`) · `caseHex()` · `owned()` · `buy(id)` / `case(id)` (→ `{ ok, why, paid, off }`, through garage/buy.js) · `priceOf(id)` / `tradeIn(id)` · `on_(v)` (tests) · `debug`. Events `phonestore:buy` / `:case` / `:model` / `:enter`. ARCHITECTURE › The phone store. |
 | `ctx.dmv` | dmv | 🪪 **the licence** (roadmap 53, `ci/dmv`; ON since 2026-12-07 — `features/dmv/data.js` › `SWITCH`, `?dmv=0`). `live()` · `points()` / `records()` (camera tickets READ from `ctx.cameras`, court records; faded / spent flags) · `suspended()` / `daysLeft()` · `suspend(why)` (features/buzz's 2nd DUI) · `reinstate(how)` · `roadTest()` (features/parking: the START box starts a run without the unlock) · `stopBlocked()` · `enter()` / `spot()`. Events `dmv:<suspend · reinstate · points · warn · stop · number · called · paid · quiz · booked · roadPass · class · enter · fee>`. |
+| `ctx.apps` | apps | 📲 **apps on the Kumquat phones** (roadmap 63, `ci/appstore-ugc`; behind `features/apps/data.js` › `SWITCH`, `?apps=1`). `on` · `live()` (the switch, not Dina, a Kumquat 7 +, the iPhone brake) · `tier()` (0–3, from `ctx.phonestore`) · `slots()` · `list()` → `[{ id, name, by, blurb, about, perms, kept, usable }]` · `kept()` · `keep(id)` → `{ ok, why? }` · `drop(id)` · `open(id)` (the phone opens on that app) · `allow(id, perm, yes)` · **`sdk.add(row)`** — a feature gives apps something to READ: `{ name: "ns.fn", min, max, perm?, gives, doc, eg, fn: (…args) => plainCopy }` (never replaces a row; never a row that moves coins, items or the save) · `sdk.rows()` · `sdk.version`. Events `apps:open / close / keep / drop { id }`. |
 | `ctx.power` | power | 🎩 **wealth becomes power** (roadmap 58, `ci/power`; behind `features/power/data.js` › `SWITCH`, `?power=1`). `on` · `rung` (0–5) · `standing()` → `{ w, rung, name, line, parts, top, next }` (rules.js, pure; from `ctx.bank.worth()`, homes, cars, `ctx.playershops.mine()`, her own lifetime-spend + played-day counters, a warrant, a scandal) · `facts()` · `favours()` / `mayor(kind)` (`permit` · `ticket` · `ribbon`; ONE a real week from rung 3) · `mayorLeft()` · `pass(charge)` (law/cops.js › notice asks on a 2nd PETTY strike: the captain's line → one more warning, 2 a real week from rung 2; never reckless, never once a call-in is on) · `welcome(town)` (town/index.js's welcome sign asks: "ribbon cut today by …") · `scandal()` · `risk(kind)` (an envelope's odds in words — cityhall's inspector row asks) · `deals` { `offers(who)`, `deal(kind)`, `list()`, `gossiping()` } · `jet` { `jetRows()`, `fly(how, { walk })`, `buyJet()`, `board(dir)`, `flyWhy(dir, { gate })`, `where()`, `gate()`, `stand`, `cabin`, `hire()`, `hired()`, `ride()` } · `plaques` { `PLACES`, `recordOf(id)`, `textOf(id)`, `mine()`, `sponsor(id, text, price)`, `report(id)`, `refresh()`, `atPlaque(id)`, `built` } · `debug`. Events: `power:rung` · `power:favour` · `power:pass` · `power:sponsor` · `power:dinner` · `power:report` · `power:deal` {kind, phase made|exposed} · `power:jet` · `power:driver`. ARCHITECTURE › Wealth becomes power. |
 | `ctx.bank` | bank | 🏦 **bank accounts** (roadmap 56, `ci/bank`; behind `features/bank/data.js` › `SWITCH`, `?bank=1`). `on` · `open` · `balance` · `played` (its own played-day clock) · `score()` → { score 300–850 \| null, tier, parts, top (the two that move it most, in words) } · `facts()` · `cover(short, why)` (THE DEBIT CARD — `garage/buy.js` › `pay()` asks it when her pocket is short: the account tops it up, all or nothing, abroad + 3 %) · `levy(n, why)` (`law/rules.js` › `levyCoins`: a court fine reaches the account) · `deposit(n)` / `withdraw(n, fee)` · `atm(id)` (useit's ATM opens the account card) · `addAtm({ id, name, foreign })` (abroad's cities, later) · `openAccount()` · `account()`. **Cards (landing 2):** `payWith()` / `setPayWith("cash" \| "debit" \| card id)` · `charge(n, kind)` (`pay()` asks it first; null = not a card / refused → pocket + debit) · `canPay(price, kind)` (also `garage/buy.js` › `canPay` — a screen that greys a BUY asks this) · `offerAt(where, io)` (where = "bank" \| "clothes" \| "sal" \| "tka" \| "hotel"; io = { say, choose } in that place's person's voice) · `applyFor(id, deposit)` · `addCard(row)` (a CARDS row: `{ id, name, issuer, at, min, needs(f), limit(score, f), annual, rate, late, pts(kind), noFx, lounge, discount }`) · `payBill(n)` · `redeem(id)` · `lounge()` · `readMail()` · `owed` · `cards()` · `statement` · `worth()` → { coins, banked, debt, score, tier, homes, cars, net } (homes + cars at what she paid; no market; nothing reads it yet — `rules.js` › `worth`). Events `bank:apply` · `bank:charge` · `bank:statement` · `bank:late` · `bank:pay` · `bank:redeem`. **Loans (landing 3):** `loansOn()` · `loans()` (+ owed, payoff) · `debt` · `due` (loans + the cards' minimum) · `blocked(kind)` ("" \| "account" \| "frozen" \| "lien" \| "one") · `blockLine(why, q)` · `quotes({ lender, kind, price, first })` · `canFinance(kind, price)` · `canDown(n)` / `payDown(n)` (pocket, then the account — never a card) · `loanScreen({ lender: "bank" \| "sal" \| "tushla" \| "refael", kind: "car" \| "home" \| "shop", what, label, price, first, who })` → the signed-for quote \| { ok: false, why } \| null · `sign(q, { kind, what, label, id })` (after the seller delivered) · `payLoans(n, id)` · `payDue()` · `payOff(id)` · `loanOn(what)` · `payoffFor(what)` · `settleSale(what, n)` (realestate's sale pays the bank first) · `lien()` · `carry(id, m)` (realestate's old mortgage → the bank at what's left). Event `bank:loan` {id, phase: signed \| missed \| repo \| repoBack \| lien \| plan \| caughtUp \| paidOff \| sold \| carried \| collector}. The money rules are PURE in `rules.js` (Node runs them: test `bankrules`). Events `bank:open` · `bank:move` {k, n} · `bank:day`. Never pays her (no interest). Off in Dina's mode. See § The bank. |
 | `ctx.region` | abroad | ✈️ **THE ONE GATE OVERSEAS** (roadmap 49; `3d/docs/next/ci-israel-1.md` has the audit). `id` ("us" \| "il", saved) · `abroad` (bool) · `allows(kind)` (false for the US-only ids in `features/abroad/data.js` › `US_ONLY`: towing, Chaverim, City Hall, the realtor, Hatzalah, Shomrim, police, I.A., impound, valet, bring-my-car, jobs…) · `label(id)` · `set(id, why)` → event `region` {id, from, why} · `ilTime(t?)` → { h, dow, shabbos, label, date } (New York + 7 h; Shabbos by Israel's clock — stage 2 reads it). Abroad is an ACTIVITY in core's one-activity rule (`addActivity("abroad")`): every scheduler that asks `ctx.engaged()` stays quiet there, no per-feature edits. Asked by: friends (the knock's sealed `rg` — JOIN never crosses an ocean, presence "✈️ in Israel"), party (`room` + "IL"), multiplayer (EVERYONE = `ILlobby` abroad, no place rooms — client-chosen names, no relay change), community/calls (a US contact answers, does nothing), cars + world/depart (runStart skips), realestate's `goBlock`. A new US-only thing: add its id to `US_ONLY` and ask `ctx.region.allows(id)`. |
@@ -4673,6 +4675,100 @@ Behind `data.js` › `SWITCH` (ON for players since 2026-12-07 — it landed off
 - Tests: `scripts/tests3d/dmv.js` (points incl. power's lose / unlose + a faded one, the suspension + the card, the stop's
   gates + the stop, the door on Avenue K, the line, window 1's block + menu, the short fee, the test, booking, the road-test
   pass, the wait-out, Israel = off).
+
+## Apps on the phone (`features/apps/`, roadmap 63, `ci/appstore-ugc`)
+
+STAGES 1–2 of the plan `3d/docs/next/ci-appstore-ugc.md`: the folder and the Workshop (the Grove + Review, "Describe it" and
+paid things in apps come next and plug into this). Behind `data.js` › `SWITCH` (**OFF**; `?apps=1` / `?apps=0`; a test page only with `&enable=…apps…`).
+`SWITCH.native` is the iPhone-only brake (the owner chose the iPhone app from the start: plan §13). Never Dina's mode.
+The makers' reference is `3d/docs/apps-sdk.md` — GENERATED by `node scripts/apps-sdk-doc.js` (test `appslang` compares).
+
+**An app is DATA.** A short text in Pip, walked by the game. Nothing in `features/apps/` reaches `eval`, `new Function`,
+`import()`, a frame or a worker, and an app has no way to name the page, the network, the save or `ctx`.
+
+- **`lang.js` — Pip** (pure: node tests import it; the relay will too). `compile(src, sdk)` → `{ ok, ast, error, perms,
+  uses, tier }` never throws; `print(ast)` is canonical (`parse(print(x))` is the same tree — the Steps editor of stage 2
+  edits the tree and prints it); `check` resolves every name statically, so WHAT AN APP CAN SEE is worked out from its
+  text, before it runs. `Runtime(ast, host)`: `open()`, `render()` → plain data `{ title, items, error, dead, screen,
+  depth }`, `fire(id)`, `setBind(id, value)`, `tick_(dt)`, `back()`, `close()` — none of them throws.
+  - **The box** (`LIMITS`): every node walked is a step; a press / a timer / one drawing of a screen gets
+    `steps` of them (and any one second `perSecond`), so an endless loop costs a few milliseconds and ends in a plain
+    sentence; `overruns` cut-offs in a minute close the app. Text, lists, records, the heap an app holds between presses,
+    things on a screen, screens deep, call depth, timers and the app's own store all have hard sizes.
+    **Whatever does work must be charged or capped** (an outside review, 2026-12-07, froze a tab four ways with work
+    the budget never saw): every turn of a loop is a step even when the loop is empty; `show()` (a value → text) has a
+    hard length budget, because a value can be small to hold and enormous to write out (`[b, b, b…]` where
+    `b = [a, a, a…]`); `list.sort` works out each key once, `list.join` stops at the size limit as it goes; what an app
+    hands the game is copied with a cell budget (`toPip(v, L, 0, left)`) and paid for; `store.set` weighs a value
+    (`weight()`) before writing it out; a waiting `after` counts in `weigh()`. A new library function or SDK row must
+    follow the same rule — `appslang` holds one check for each.
+  - **Values are immutable**: a "change" (`r.a.b = 1`, `list.add(xs, v)` as a statement) rebuilds the path from the
+    variable down, so there are no cycles and nothing an app holds can alias the host. Records have no prototype;
+    `__proto__`, `constructor` and `prototype` are refused as names everywhere. What the host hands in goes through
+    `toPip` (numbers, text, yes / no, lists, plain records — anything else is nothing).
+  - **A screen is a function of the variables** (immediate mode): it is run again after every press and timer. Looking
+    inside `nothing` is `nothing` (a refused read shows blanks instead of tripping the app).
+- **`sdktable.js` + `sdk.js` — THE SDK TABLE**: the only doors out. The table is pure metadata (name, arguments, the
+  group she is asked about, what it gives, one line, an example); `sdk.js` is the code behind each row: it READS a
+  feature's public `ctx.<feature>` API inside `safe()` and hands back a plain copy (a feature that is off / absent → an
+  empty list or nothing). Within `SDK_VERSION` rows are only ADDED and never change shape. Three rows DO something
+  (`map.ping`, `map.clear`, `radio.play`): the Runtime runs an `act` row only inside her own press, one a press — never
+  from `on open`, a timer or a drawing. **There is no row, and there must never be one, that moves coins, items or the
+  save** (golden rule 5: test `apps` mashes every app with everything allowed and compares her coins; `appslang` holds
+  the table's rules). A feature adds a read with `ctx.apps.sdk.add(row)` (it cannot replace a row).
+- **`ui.js` — the screen kit**: draws `render()`'s items with the phone's own classes (14 parts: `lang.js` › `UI`).
+  `draw()` builds a screen; `patch()` changes the SAME screen in place when its shape (`sig`) is unchanged — a
+  stopwatch redraws ten times a second and the button under her finger must stay the same element (and keep the
+  controller's ring). A text box hands its text over before the button she taps next runs (`flush`), stops the game's
+  keys from hearing her typing, and the redraw waits `TUNE.inputWait` so her tap lands. The app's bar (its icon, name,
+  the i button) is LAST in the page and first on screen (CSS `order`), so a pad's ring starts on the app's own first
+  control. Icons are drawn ones (`core/icons.js`; an unknown name → a sparkle), colours only plain `#hex`.
+- **`index.js` — the folder**: ONE `ctx.phone.addApp` ("Apps", `visible: live`), three pages (her apps — and a "More from
+  Kumquat" list only when this phone knows apps she doesn't keep · an app's page: add / open / what it can see / forget / take off · the running app). The first time an app
+  that reads something of hers is opened she is asked on that page ("Allow and open" / "Open without") — no pop-up
+  (the calm budget); grants are per app, per group (`S.grants`), changed any time with the i button. One app is open at
+  a time: putting the phone away lets it SLEEP (timers stop, `time.now()` keeps counting — the Stopwatch times a lap);
+  another phone app or ‹ Back to the folder closes it (`on close`). `render` / `back` are the phone's own contract.
+- **Where things are kept**: the save (`store("apps")`) holds only which apps she keeps and what each may see. What an
+  app remembers (`store.get / set`) is in localStorage `lulu3dApps` (≤ `LIMITS.store` an app, ≤ `TUNE.dataApps` apps):
+  an app can never bloat or break the game save. (Stage 3 moves it to her account.)
+- **Which phone**: `tier()` reads `ctx.phonestore.model().tier` when the phone store is live; `SLOTS` = places by tier
+  (the Mini 0 → no icon). While the phone store's own switch is off, nobody has a Kumquat 7, so `live()` is false even
+  with this switch on — except on a page opened with `?apps=1` (shown as the top phone) or a test's `&appstier=N`.
+- **`starter.js`**: `STARTER` = the THREE apps on the phone (Pump Finder, Tickets & Points, Notes — the owner,
+  2026-12-08: "1-3 could be ok … i dont want to clutter the phone with unuseful features"; don't add a fourth without
+  his word) · `EXAMPLES` = seven more that are NOT on the phone (the tests' and the reference's worked examples; the
+  Workshop will offer them to start from; a test page lists them with `ctx.apps.debug.examples()`). All are Pip text —
+  the same thing a player's app will be; `appslang` compiles, round-trips and mashes every one, allowed and refused.
+
+- **`workshop.js` — THE WORKSHOP (stage 2)**: her own apps ("drafts"). A draft is Pip text in localStorage
+  `lulu3dAppDrafts` (`{ n, list: [{ id: "my.N", src, at }] }`, read back defensively: a damaged list never breaks the
+  folder; a text may be up to twice an app's size so a half-typed one is not lost). A draft that compiles is put in the
+  folder's `REG` as an app `by: "you", draft: true`: it runs through the SAME `startApp` / `Runtime` / screen kit as
+  every app, takes none of `SLOTS` (`DRAFTS` = her own count by tier), and is not asked the "may it see…" question
+  (she wrote what it reads; no app has any way to send what it reads anywhere; the i page keeps the switches). The
+  folder hands the Workshop its pieces once (`init(H)`); `NAV.page` gains `"new"` and `"make"` (`NAV.tab`: try · steps ·
+  pip · book; `NAV.card` / `NAV.add` / `NAV.pick` inside Steps). Try draws the running app into `#pwStage` under the
+  tabs (`startApp(id, true)`: the page stays the Workshop's, and a stopped app stays stopped so its card shows);
+  `running()` / `stage()` in `index.js` are the two places that know an app can be on screen in either page. The tabs are
+  LAST in the page and first on screen (the pad's ring starts in the content) and stay put while a long page scrolls.
+  A changed draft stops its running copy; Try starts the new text. Delete and "Take it out" always take two presses.
+- **`steps.js` — the card editor's MODEL (pure: node tests import it)**. Steps keeps NO second copy of an app. The
+  canonical text (`print`) has one step per line, so a card IS a line: `outline(src)` → cards `{ ln, depth, kind, chip,
+  tone, text, opens, bad }` (the tree gives each line its words; `else` / `elseif` are cards of their `if`); `form(m, ln)`
+  → a card's blanks (`expr` blanks are `{ mode: "words" | "pip", text }` — Words writes the quotes for her); `save` /
+  `add` / `copy` / `move` / `remove` change LINES, parse the result again (the parser stays the one judge) and print it
+  back, finding the card again by its place in reading order. A change that does not PARSE is refused with the parser's
+  own sentence and nothing changes; one that parses but is not right yet (a screen she has not made) is KEPT and the
+  card flagged. `PALETTE` = the steps she can add, each a few lines of Pip that already work (`$v` brings a new
+  variable with it). The Book reads `sdktable.js` (`LANG_DOCS`, `PART_DOCS`, `SDK_ROWS`, `CORE_DOCS`) — the same tables
+  `scripts/apps-sdk-doc.js` writes the reference from, so neither can fall behind the code.
+
+Tests: `appslang` (node: the language, the box, the doors, 6,000 broken programs, the table's rules, the generated doc) ·
+`appsbuild` (the Workshop in the game: the way in, Try, cards and their blanks, add / move / copy / take out, mistakes kept
+and named, Pip, the Book, a copy of an app, her own count, a reload and a damaged list, a pad, both ways up, the coins) ·
+`apps` (the game: which phone, the folder, typing / remembering / screens, the question and a real "no", her places,
+a ticking screen, a pad, a bad app, the SDK live, THE COIN PROOF, phone-shaped screens both ways up).
 
 ## Purpose (`features/purpose/`, `ci/purpose`)
 The glue that makes places need each other (the owner 2026-12-07; plan + audit + decisions: `3d/docs/next/ci-purpose.md`).
