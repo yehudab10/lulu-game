@@ -20,7 +20,7 @@ Three branches, one base:
 | 3 | the pet in the world: follows on foot (heel / aloof / hop / shoulder) · ✋ pet / fetch / tricks / feed · the car seat · waits at doors / comes into `COMES` rooms · her room at home | ✅ landed (test `pets`) |
 | 4 | every player sees it: `d.pe` on her update (26–34 bytes, 0 extra messages), a trick / pat = one event · ✋ another player's pet · two dogs say hello · test `petsmp` | ✅ landed |
 | 5 | the 🐾 row in 📱 (drawn portraits) · the world notices (lines) · pictures `3d/docs/qa/pets-*.png` | ✅ landed |
-| 6 | ON: the switch + FEATURES.md entry + ARCHITECTURE › Pets | see "ON" below |
+| 6 | ON for the WEB (2026-12-11, the coordinator's go, together with the pet store): `SWITCH = { on: true, app: false }` + the What's New note "Kvetch & Fetch is open" (`web: true`) | ✅ landed — the iPhone-app brake stays OFF (the owner's call) |
 
 **ON.** The pet system's checklist is met. Its switch only makes `ctx.pets` live — a player still needs a way to GET a
 pet, and that is the pet store (`features/pets/store/`, `ci/petstore`). So: **the What's New note belongs to the landing

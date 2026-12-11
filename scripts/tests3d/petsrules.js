@@ -24,7 +24,7 @@ module.exports = {
     t.check("every item: a price > 0, a kind, species it is for", D.ITEM_ORDER.length === Object.keys(D.ITEMS).length && D.ITEM_ORDER.every(id => { const i = D.ITEMS[id]; return i && i.id === id && i.price > 0 && ["food", "toy", "wear"].includes(i.kind) && i.for.every(s => D.SPECIES[s]); }));
     t.check("every species has a food it eats", D.SPECIES_ORDER.every(sp => D.ITEM_ORDER.some(id => D.ITEMS[id].kind === "food" && D.ITEMS[id].for.includes(sp))));
     t.check("MONEY only goes in: nothing in the data pays (no pay / reward / coins / sell fields)", !/\b(pay|reward|coins|sell|refund)\s*:/.test(JSON.stringify([D.SPECIES, D.LOOKS, D.ITEMS, D.TRICKS, D.TUNE]).replace(/"/g, "")));
-    t.check("the switch is OFF in the source until the checklist is met", D.SWITCH.on === false);
+    t.check("the switch is ON for the web in the source (since 2026-12-11) — and THE APP BRAKE is off: `app` is the owner's to flip", D.SWITCH.on === true && D.SWITCH.app === false);
 
     // ── adopting ──
     const S = R.blank();
