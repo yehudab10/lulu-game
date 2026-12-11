@@ -17,7 +17,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { buyExtra, canPay } from "../garage/buy.js";
 import { hebrewOf, isYomTov } from "../seasons/calendar.js";
-import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, COMES, FIRSTS } from "./data.js";
+import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, COMES, FIRSTS, SIZE } from "./data.js";
 import * as R from "./rules.js";
 import { isNative } from "../native/cap.js";
 import { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT } from "./rig.js";
@@ -80,6 +80,8 @@ function view(p) {
 }
 /** { neck: itemId } → { neck: { shape, col } } for the rig. */
 export const wearDefs = w => { const o = {}; for (const slot of Object.keys(w || {})) { const it = ITEMS[w[slot]]; if (it) o[slot] = { shape: it.shape, col: it.col, trim: it.trim }; } return o; };
+/** How big this pet stands in the world (× the kit's size): data.js › SIZE. */
+export const sizeOf = (sp, look) => SIZE[sp + "." + look] || SIZE[sp] || 1;
 const byId = id => S.list.find(p => p.id === id) || null;
 const activeRaw = () => (live() ? byId(S.active) : null);
 
@@ -229,6 +231,8 @@ ctx.pets = {
     tricks(id) { const p = byId(id || S.active); if (!p) return []; const L = R.learning(p); return R.tricksFor(p).map(t => ({ id: t.id, name: t.name, anim: t.anim, knows: p.tricks.includes(t.id), learning: !!L && L.id === t.id, reps: L && L.id === t.id ? p.learn.reps | 0 : 0, need: TUNE.trickReps })); },
     /** Does a pet wait at this room's door (true) or come in (false)? */
     waitsAt: roomId => { const id = String(roomId || ""); return !COMES.some(w => id === w || id.startsWith(w)); },
+    /** The world scale of a species / look (the store's pens + podium use it too). */
+    sizeOf,
     rollDay,
     /** (multiplayer asks every tick) her pet for the wire: [wire, letter, dx×10, dz×10, h×100] | null — net.js */
     wireNow: () => null,
@@ -237,7 +241,7 @@ ctx.pets = {
     /** THE ANIMAL KIT (rig.js): build any defined animal — the store's shelves, the farm, her pet. */
     kit: { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT },
     /** One of her pets (or any species + look) as a live animal: → rig.js Animal { group, set, move, update, … } */
-    make(pet, opts = {}) { const p = typeof pet === "string" ? byId(pet) : pet; if (!p) return null; const sp = p.sp || p.species; return makeAnimal(sp, Object.assign({ look: p.look, wear: wearDefs(p.wear) }, opts)); },
+    make(pet, opts = {}) { const p = typeof pet === "string" ? byId(pet) : pet; if (!p) return null; const sp = p.sp || p.species; return makeAnimal(sp, Object.assign({ look: p.look, wear: wearDefs(p.wear), scale: sizeOf(sp, p.look) }, opts)); },
     debug: {
         S, SWITCH, TUNE, R,
         /** (tests) pin today: "2026-12-11" · "" = the real date */

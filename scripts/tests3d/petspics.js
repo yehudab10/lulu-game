@@ -85,13 +85,19 @@ module.exports = {
       await t.until(`!__lulu3d.${W}.fetch`, "fetch ends", 40000);
       // a trick
       await g(`(() => { const p = ctx.pets.world.activeRaw(); p.tricks = ["sit", "paw"]; ctx.pets.world.doTrick(p, { id: "paw", name: "Paw", anim: "paw" }); return true; })()`);
-      await t.frames(24); await shots("trick-paw");
+      await t.frames(24);
+      t.check("a trick is done SIDE-ON to the camera behind her", await g(`(() => { const c = ${W}.comp, d = Math.abs(Math.sin(c.h - ctx.foot.facing)); return d > 0.9; })()`));
+      await shots("trick-paw");
       await t.frames(60);
     });
 
     await step("species", async () => {
+      let moved = false;
+      if (await g(`L3.state`) !== "footRun") { await g(`(ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot"); }
       for (const [sp, look] of [["cat", "tuxedo"], ["rabbit", "lop"], ["parrot", "green"], ["dog", "fluffy"], ["dog", "sausage"]]) {
         await reset(sp, look, sp === "dog" ? `ctx.pets.give(${JSON.stringify(look === "fluffy" ? "bandana" : "sweater")}, { pet: ctx.pets.active().id })` : "true");
+        // (out from under the median's trees: on the open roadway — traffic is off)
+        if (!moved) { moved = true; const Q = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z, h: ctx.foot.facing || 0 })`); await stand(Q.x + Math.cos(Q.h) * 9, Q.z - Math.sin(Q.h) * 9, Q.h); await t.frames(30); }
         await t.stick(0, -1); await t.frames(110); await t.stick(0, 0); await t.frames(sp === "parrot" ? 12 : 50);
         await shots(`along-${sp === "dog" ? look : sp}`, undefined, `the ${sp}`, 45);
       }
@@ -104,7 +110,7 @@ module.exports = {
       if (!await t.until(`__lulu3d.state === "interior"`, "inside her house", 40000)) return;
       await t.frames(70);
       await shots("home", `ctx.pets.rooms.RM.home && ctx.pets.rooms.RM.home.props.find(p => p.group.name === "petBed").group`, "the bed by the door");
-      await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(); rt.focusAt = null; rt.lulu.obj.position.set(4.9, 0, 0.7); rt.lulu.obj.rotation.y = -0.95; const h = rt.hots.find(x => x.id === "petConsole"); if (h) h.action(rt, h); return true; })`);
+      await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(); rt.focusAt = null; rt.lulu.obj.position.set(1.2, 0, 0.4); rt.lulu.obj.rotation.y = 1.4; const h = rt.hots.find(x => x.id === "petConsole"); if (h) h.action(rt, h); return true; })`);
       await t.frames(100);
       await shots("home-little-ones", `ctx.pets.rooms.RM.home && ctx.pets.rooms.RM.home.props.find(p => p.kind === "console").group`, "the console with the little ones");
       await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(); if (rt) rt.leave(); return true; })`);

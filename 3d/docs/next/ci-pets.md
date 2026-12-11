@@ -56,6 +56,18 @@ The dark-green "camera inside a sign" picture was the test walking her into Midw
 has no part in the camera). Still weak, said plainly: `pets-home-little-ones-*` shows the console half behind her, and
 `pets-mp-pat.png` is two players at walking-camera distance (the camera is the game's own).
 
+**Round 3 (2026-12-11): cartoon sizes + close company.** `data.js › SIZE` is ONE world scale per species / look
+(`ctx.pets.sizeOf(species, look)`): fluffy dog ×1.6, big dog ×1.08, sausage ×1.6, cat ×1.55, rabbit ×2.1, parrot ×1.25
+(×1.2 more on her shoulder); hamster / goldfish / turtle ×1 (sized by their cage / bowl / tank). Standing heights in the
+world now: big dog ≈ 0.85 m, fluffy ≈ 0.6 m, sausage ≈ 0.5 m, cat ≈ 0.7 m to the tail tip (≈ 0.45 m at the head),
+rabbit ≈ 0.5 m with ears, parrot ≈ 0.35 m. **`ci/petstore`: a pen / podium / shelf that shows an animal at its real
+size should pass `scale: ctx.pets.sizeOf(sp, look)` to `makeAnimal` (or use `ctx.pets.make(pet)`, which already does)
+— your fixtures were sized for ×1.** The ball is `BALL_R` 0.17 m (0.1 m in its mouth); the bed is 0.44 m, the bowl
+0.12 m. The cat and the rabbit no longer hang back while she walks (they keep within about a metre, ahead and to the
+side; a cat still takes its time when she stands still). A trick is done SIDE-ON to the camera. At home the console
+with the little ones stands beside the bed on the right of the front door (the left is where Ima's bubble goes).
+The cat / rabbit / parrot pictures are on the open roadway, clear of the median's trees.
+
 **Left / known limits (honest list):**
 - A pet in a BORROWED ride (bus, cop car) is not drawn: those models have no seat (it is "in the car"; it reappears on foot).
 - In rooms the pet follows and sits; ✋ on it works in the street only (rooms: the bowl at home).

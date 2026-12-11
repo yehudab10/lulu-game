@@ -80,7 +80,7 @@ function drive(P, pe, base, dt, o) {
         if (g.parent !== attach) attach.add(g);
         const s = letter === STATE.car ? SEAT : SHOULDER;
         g.visible = true; g.position.set(s[0], letter === STATE.car ? seatY(c, s[1]) : s[1], s[2]); g.rotation.set(0, 0, 0);
-        g.scale.setScalar(c.animal.scale / (attach.scale.x || 1) * (letter === STATE.car ? seatScale(c) : 1.3));
+        g.scale.setScalar(c.animal.scale / (attach.scale.x || 1) * (letter === STATE.car ? seatScale(c) : 1.2));
         if (letter === STATE.car) { g.rotation.y = -0.35; c.animal.mood((o.speed || 0) > 3 ? 1 : 0.3); }
         if (c.animal.blob) c.animal.blob.visible = false;
         if (letter === STATE.car) c.animal.flap(Math.max(0, Math.min(1, ((o.speed || 0) - 3) / 14)));
