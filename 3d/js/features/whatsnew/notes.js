@@ -16,6 +16,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-11 ──
+    { id: "kugel-acres", date: "2026-12-11", kind: "big", emoji: "🐐", title: "Kugel Acres, the farm", where: "hw:farm", web: true,
+        text: "A farm just past Midwood: pet the cow, feed the goats, mind the goose. Keep your own chicks there and sell the eggs to Yankel." },
     // ── 2026-12-08 ──
     { id: "purpose-block-asks", date: "2026-12-08", kind: "small", emoji: "🙋", title: "The block asks",
         text: "Neighbours in Midwood may stop you with an errand: a shop at Glatt Mahal, a babka, taking Ezzy to the simcha. They remember." },

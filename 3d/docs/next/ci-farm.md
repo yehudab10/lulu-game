@@ -51,7 +51,7 @@ flipping `app` is the owner's call.
 | Farmer Yankel (his stand menu, his opinions, the free kitten through `ctx.pets.adopt`) | ✅ built |
 | Every player sees it (the world clock + one small event; test `farmmp`) | ✅ built |
 | The farmer CAREER (crops, ranks, shifts, the tractor ride, the Sunday market) | ❌ NOT this branch: `ci/careers` §6.10 — the hooks below are ready |
-| Switched ON for players | see "Landing" at the bottom |
+| Switched ON for players | ✅ the WEB, 2026-12-11 (`?farm=0` off for a page) · ❌ the iPhone app (the brake `SWITCH.app`: the owner's call) |
 
 ## Where it stands, and why not where the careers plan said
 
