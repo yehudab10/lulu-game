@@ -192,6 +192,10 @@ something else, keep the answers honest and accept its result — don't change a
 
 ### 5b. The casino and the 18+ build (roadmap 48, the owner's decision of 2026-12-04)
 
+> ⚠️ **2026-12-11: Apple rejected the 2.1.0 submission described here** ("hidden features": the casino was not in the
+> review notes). The answers to use now — **Simulated Gambling: Frequent**, **Alcohol / Tobacco / Drugs: Frequent**,
+> the full notes and the reply to Apple — are in **`store/RESUBMIT_18PLUS.md`**. Step 0 below is history.
+
 The web game (lulu.boats) now has **Resorts Whirled**, a walk-in casino by JFK (`3d/js/features/casino/`): slot
 machines (and, landing one by one, blackjack, roulette, craps, a poker room) where the player bets **in-game coins**
 with a real house edge and no daily cap. No real money, no in-app purchases, coins can't be bought or cashed out.
@@ -227,7 +231,10 @@ build must be submitted with the 18+ answers below** — the table in §5 above 
 - **Sign-in required:** No (uncheck "Sign-in required").
 - **Contact:** [first name] [last name] · [phone] · [email]
 - **Attachment:** the ATT screen recording (see `store/OWNER_TODO.md` step 7).
-- **Notes** (paste — ≤ 4000 characters; this is 3938):
+- ⚠️ **2026-12-11: do NOT paste the note below for 2.1.0** — Apple rejected 2.1.0 because this note does not mention
+  the casino, the lottery, the substances or the name plaques (guideline 2.5.19). The note for 2.1.0 is in
+  **`store/RESUBMIT_18PLUS.md`** › D. The one below is the 2.0.0 (13+) note, kept for the record.
+- **Notes** (the 2.0.0 note — ≤ 4000 characters; this is 3938):
 ```
 Lulu's Road Trip 2.0 is a 3D open-world comedy game built with web technology (Capacitor + WebKit). No login, email or password; online players pick a made-up username (optional — "Later" skips it). It works fully offline; online play is optional and on by default.
 
