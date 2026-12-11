@@ -116,6 +116,7 @@ module.exports = {
       t.check("inside: the room is cheap enough for a phone (≤ 150 draws)", r.calls <= 150, String(r.calls));
       const a = await t.L(`${R}.data.pens.puppies.list.map(m => [m.x, m.z])`); await t.frames(50);
       const b = await t.L(`${R}.data.pens.puppies.list.map(m => [m.x, m.z])`);
+      t.check("inside: every animal is the pet system's size (the dog in the pen = the dog that walks out)", await t.L(`(() => { const r = ${R}, P = __lulu3d.ctx.pets; return ["puppies", "kittens", "rabbits", "birds"].every(id => r.data.pens[id].list.every(m => Math.abs(m.a.an.scale / (m.a.an.def.scale || 1) - P.sizeOf(m.sp, m.look)) < 0.01)); })()`));
       t.check("inside: the puppies move", a.some((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 0.03));
       t.check("inside: the pens are full — five puppies + a sleeping pile, four kittens + sleepers, all in the front half by the rail", r.pens.puppies >= 5 && r.pens.kittens >= 4 && await t.L(`${R}.data.herds.length === 2 && ${R}.data.pens.puppies.list.every(m => m.z > -4.4)`));
       await put(4.6, -2.2, Math.PI); await t.frames(70);

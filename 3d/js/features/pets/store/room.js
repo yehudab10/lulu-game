@@ -18,7 +18,7 @@ import { canvasPlane, drawLines, tone } from "../../interiors/fx.js";
 import { bakeBoxes } from "../../interiors/dress.js";
 import * as kit from "../../shops/kit.js";
 import { PENS, L, SIGN, LOOK } from "./data.js";
-import { make, speciesById, looksOf, clockNow, wander, swim, h01 } from "./animals.js";
+import { make, speciesById, looksOf, clockNow, wander, swim, h01, sizeOf } from "./animals.js";
 import { makeHerd } from "../rig.js";
 import { drawMark } from "./art.js";
 import { meet } from "./adopt.js";
@@ -281,7 +281,7 @@ function build(rt) {
         const looks = looksOf(sp), n = looks.length + (low ? Math.min(pen.more, 2) : pen.more), list = [];
         for (let i = 0; i < n; i++) {
             // (the fish come in a few sizes: big enough to see from the middle of the room)
-            const lk = looks[i % looks.length], a = make(sp.id, lk.id, pen.id === "fish" ? { scale: 2.0 + h01(pen.id + i, 3) * 1.6 } : {});
+            const lk = looks[i % looks.length], a = make(sp.id, lk.id, pen.id === "fish" && i >= looks.length ? { scale: 1.5 + h01(pen.id + i, 3) * 1.5 } : {});      // (the tanks' company fish come in sizes; the one she can take home is its true size)
             rt.add(a.obj);
             list.push({ a, pen: pen.id, sp: sp.id, look: lk.id, key: `${pen.id}:${i}`, i, first: i < looks.length, k: 0, x: 0, y: 0, z: 0, h: 0 });
         }
@@ -291,7 +291,7 @@ function build(rt) {
     // …and the ones asleep in a pile (the kit's herd: ONE draw a pose — they only breathe): puppies on their bed, kittens on
     // the cat tree and the cushion — a pen is never an empty floor
     D0.herds = [];
-    const pile = (spId, list) => { try { const sp = speciesById(spId); if (!sp) return; const lk = looksOf(sp); const h = makeHerd(spId, list.map((q, i) => Object.assign({ look: lk[(i + 1) % lk.length].id }, q)), { tier: low ? "low" : "medium" }); rt.add(h.group); D0.herds.push(h); } catch (e) { console.warn("[petstore] pile", e); } };
+    const pile = (spId, list) => { try { const sp = speciesById(spId); if (!sp) return; const lk = looksOf(sp); const h = makeHerd(spId, list.map((q, i) => { const look = lk[(i + 1) % lk.length].id; return Object.assign({ look }, q, { scale: (q.scale || 1) * sizeOf(spId, look) }); }), { tier: low ? "low" : "medium" }); rt.add(h.group); D0.herds.push(h); } catch (e) { console.warn("[petstore] pile", e); } };
     pile("dog", [{ x: 5.35, y: 0.16, z: -4.42, h: 0.5, pose: "sleep" }, { x: 5.72, y: 0.16, z: -4.3, h: -2.2, pose: "sleep", scale: 0.9 }, { x: 5.5, y: 0.16, z: -4.12, h: 2.6, pose: "lie", scale: 0.85 }]);
     pile("cat", [{ x: -5.7, y: 1.06, z: -4.45, h: 0.8, pose: "sleep" }, { x: -5.7, y: 0.56, z: -4.3, h: -0.9, pose: "lie", scale: 0.9 }, { x: -3.0, y: 0.09, z: -4.35, h: 2.2, pose: "sleep" }]);
 

@@ -19,6 +19,7 @@ export const speciesById = id => species().find(s => s.id === id) || null;
 export const looksOf = sp => (sp && sp.looks && sp.looks.length ? sp.looks : [{ id: "plain", name: "", price: 0 }]);
 export const lookOf = (sp, lookId) => looksOf(sp).find(l => l.id === lookId) || looksOf(sp)[0];
 export const namesOf = id => (P() && P().names ? P().names(id) : []);
+export const sizeOf = (sp, look) => (P() && P().sizeOf ? P().sizeOf(sp, look) : 1);
 export const items = () => (P() && P().items ? P().items() : []);
 
 const toWear = rows => { const w = {}; for (const r of [].concat(rows || [])) if (r && r.col) w[r.slot || "neck"] = { shape: r.shape || "collar", col: r.col }; return Object.keys(w).length ? w : null; };
@@ -33,7 +34,10 @@ const STILL = { sit: "sit", lie: "lie", sleep: "sleep", sniff: "sniff", eat: "ea
  */
 export function make(speciesId, lookId, opts = {}) {
     const sp = speciesById(speciesId), look = lookOf(sp, lookId);
-    const an = makeAnimal(speciesId, { look: look.id, scale: opts.scale || 1, wear: toWear(opts.wear) });
+    // (THE SIZE IS THE PET SYSTEM'S — `ctx.pets.sizeOf(species, look)`: the animal in a pen, a window, the close-up or on
+    //  the podium is exactly as big as the one that walks out with her; opts.scale only for the tanks' company fish)
+    const size = P() && P().sizeOf ? P().sizeOf(speciesId, look.id) : 1;
+    const an = makeAnimal(speciesId, { look: look.id, scale: (opts.scale || 1) * size, wear: toWear(opts.wear) });
     const o = an.group;
     let px = null, py = 0, pz = 0, key = "", fluffed = false;
     return {

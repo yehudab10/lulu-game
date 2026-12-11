@@ -159,7 +159,7 @@ export { Merge };
 const DOORW = 0.62;
 export const BAY = { off: 2.62, hw: 1.42, d: 0.86, sill: 0.56, top: 2.46, deck: 0.98 };      // (deck: the display platform the animals stand on — at a passer-by's eye)
 const TANK = { x0: -1.2, x1: 0.3, y0: BAY.deck + 0.02, y1: BAY.deck + 0.98, z0: 0.16, z1: 0.66 };
-const AREA_L = { x0: -1.05, x1: 1.05, z0: 0.3, z1: 0.6 }, AREA_CAT = { x0: 0.7, x1: 1.1, z0: 0.34, z1: 0.56 };
+const AREA_L = { x0: -0.85, x1: 0.85, z0: 0.36, z1: 0.52 }, AREA_CAT = { x0: 0.7, x1: 1.1, z0: 0.34, z1: 0.56 };
 
 function look(f) {
     if (FS.g || !ctx.scene) return;
@@ -275,8 +275,8 @@ function populate() {
     const G = FS.g;
     if (!G || !FS.pending) return;
     for (const c of cast(FS.pending.town)) {
-        // (behind glass they're PUPPIES: smaller than the dog she takes home)
-        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 1.0 : c.kind === "cat" ? 1.05 : 2.6 + h01(c.key, 2) * 1.2 });
+        // (the pet system's own sizes — the dog in the window is the dog she takes home; the fish are the tank's big ones)
+        const a = make(c.sp, c.look, { scale: c.kind === "fish" ? 2.4 + h01(c.key, 2) * 1.2 : 1 });
         G.add(a.obj);
         FS.animals.push(Object.assign(c, { a }));
     }
@@ -320,7 +320,8 @@ export function tick(dt) {
             wander(c.key, T, AREA_L, { leg: 2.6, rest: 0.34 }, _w);
             o.position.set(-BAY.off + _w.x, BAY.deck, _w.z);
             // (in a window they parade: mostly side-on to the street, a turn of the head toward the glass)
-            o.rotation.y = _w.rest >= 0 ? Math.sin(_w.leg * 1.7) * 0.9 : (Math.cos(_w.h) >= 0 ? 0 : 0) + Math.sign(Math.sin(_w.h) || 1) * 1.25;
+            const side = Math.sign(Math.sin(_w.h) || 1);
+            o.rotation.y = _w.rest >= 0 ? side * (1.25 - 0.7 * Math.min(1, _w.rest * 3)) : side * 1.25;
             // (a rest is a tumble, a sit or a play-bow — which, from the leg's own dice)
             const r = h01(c.key, _w.leg + 99);
             c.a.update(dt, { gait: r < 0.35 ? "roll" : r < 0.6 ? "play" : r < 0.8 ? "sniff" : "sit", n: _w.leg, wag: 0.7 });
