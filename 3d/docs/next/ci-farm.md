@@ -19,7 +19,7 @@ flipping `app` is the owner's call.
 - **The place:** a red barn you walk straight into (stalls with each animal's name on a plate, a hayloft, light falling
   through the windows, lanterns at night), Farmer Yankel's stand under a striped awning, a pond with a little dock,
   fenced yards, an orchard, beehives, a scarecrow, an old blue tractor, a hay wagon. It is on the 📱 Map.
-- **The animals (23, each with a name):** Big Shprintza the cow, Feivel the donkey, the goats Kneidel, Latke and little
+- **The animals (31, each with a name):** Big Shprintza the cow, Feivel the donkey, the goats Kneidel, Latke and little
   Tzimmes (they climb the rocks and the cable spool), four sheep, five hens and Mr. Kukuriku the rooster with three chicks
   behind their mother, three ducks on the pond, Mrs. Ganz the goose who runs the pond, and Ketzele the barn cat on the
   fence. They wander, graze, peck, climb and sleep. At night they walk to the barn and sleep in their stalls; in the
@@ -45,13 +45,13 @@ flipping `app` is the owner's call.
 | part | state |
 |---|---|
 | The place (one code-built model, colliders, the Map pin, day / night / rain) | ✅ built |
-| The herd on the shared clock (23 animals on the animal kit, the barn at night) | ✅ built |
+| The herd on the shared clock (31 animals on the animal kit, the barn at night) | ✅ built |
 | The petting zoo (pet · 1-coin feed · the brush · scatter · nibble · the dog + the goose) | ✅ built |
 | Her pen (chick / kid, real days, eggs, the stand, the hard daily cap, Shabbos) | ✅ built · pure rules + test `farmrules` |
 | Farmer Yankel (his stand menu, his opinions, the free kitten through `ctx.pets.adopt`) | ✅ built |
 | Every player sees it (the world clock + one small event; test `farmmp`) | ✅ built |
 | The farmer CAREER (crops, ranks, shifts, the tractor ride, the Sunday market) | ❌ NOT this branch: `ci/careers` §6.10 — the hooks below are ready |
-| Switched ON for players | see "Landing" at the bottom |
+| Switched ON for players | ✅ the WEB, 2026-12-11 (`?farm=0` off for a page) · ❌ the iPhone app (the brake `SWITCH.app`: the owner's call) |
 
 ## Where it stands, and why not where the careers plan said
 
@@ -134,14 +134,18 @@ Yankel, the dog; `FARM_SHOTS=1` takes the pictures) · `farmmp` (two players on 
 
 | where | MEDIUM (phones) | LOW |
 |---|---|---|
-| the open highway (lap metre 1,450, for comparison) | 171 / 233 k | 169 / 223 k |
-| 200 m before the farm (only its model is built; Midwood's exit furniture is on this stretch too) | 263 / 186 k | 190 / 148 k |
-| passing at 60 m (the herd is live) | 230 / 192 k | 233 / 184 k |
-| parked in the lot | 225 / 175 k | 223 / 164 k |
-| on foot in the yard | 167 / 189 k | 200 / 219 k |
+| the open highway (lap metre 1,450, for comparison) | 180 / 239 k | 175 / 226 k |
+| 200 m before the farm (only its model is built; Midwood's exit furniture is on this stretch too) | 263 / 180 k | 190 / 141 k |
+| passing at 60 m (the herd is live) | 228 / 190 k | 239 / 185 k |
+| parked in the lot | 229 / 181 k | 218 / 159 k |
+| on foot in the yard | 173 / 188 k | 197 / 208 k |
+
+Re-measured 2026-12-11 with the herd of 31 (20 drawn on LOW) on the kit after its polish pass: the same within noise as
+with 23 — the extra animals are small ones that only draw within 62 m. The herd alone is 57 k triangles on MEDIUM, 29 k on
+LOW (all 31 / 20 of them, most not on screen at once).
 
 - The place: 8 draws, ~30 k triangles (one mesh + roof, inside, signs, water, glow, shafts, fan), built with its road chunk.
-- The herd: 23 animals = 37 k triangles on MEDIUM (birds are built one detail level down), 17 animals / 20 k on LOW. A
+- The herd: birds are built one detail level down. A
   hen is drawn within 62 m, a goat / sheep / the goose within 96 m, the cow + the donkey within 200 m; an animal casts a
   real shadow only within 42 m of the camera (LOW: the kit's blob, within 30 m). First cut was 285 draws / 255 k passing
   by; the numbers above are after those trims. Nothing of the living farm exists past 230 m.

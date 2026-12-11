@@ -20,9 +20,18 @@ export const HERD = [
     { id: "farfel", look: "speck",    species: "chicken", name: "Farfel",        yard: "chick", stall: "hens" },
     { id: "mandel", look: "red",    species: "chicken", name: "Mandel",        yard: "chick", stall: "hens" },
     { id: "kukuriku",  species: "rooster", name: "Mr. Kukuriku",  yard: "chick", stall: "hens" },
+    { id: "kichel",    species: "chicken", look: "speck", name: "Kichel",   yard: "chick", stall: "hens" },
+    { id: "blintz",    species: "chicken", look: "white", name: "Blintz",   yard: "chick", stall: "hens" },
+    { id: "kreplach",  species: "chicken", look: "buff",  name: "Kreplach", yard: "chick", stall: "hens" },
     { id: "chick1",    species: "chick",   name: "a chick",       yard: "chick", stall: "hens", follows: "babka" },
     { id: "chick2",    species: "chick",   name: "a chick",       yard: "chick", stall: "hens", follows: "babka" },
     { id: "chick3",    species: "chick",   name: "a chick",       yard: "chick", stall: "hens", follows: "babka" },
+    { id: "chick4",    species: "chick",   name: "a chick",       yard: "chick", stall: "hens", follows: "kichel" },
+    { id: "chick5",    species: "chick",   name: "a chick",       yard: "chick", stall: "hens", follows: "kichel" },
+    // (in the barn by day too: the calf in her mother's stall, two old hens who run the aisle)
+    { id: "kleineh",   species: "cow",     name: "Kleineh",       yard: "calf",  stall: "cow", calf: true },
+    { id: "bobbe",     species: "chicken", look: "red",   name: "Bobbe Henne", yard: "aisle", stall: "hens" },
+    { id: "tante",     species: "chicken", look: "white", name: "Tante Pesha", yard: "aisle", stall: "hens" },
     { id: "motke", look: "mallard",     species: "duck",    name: "Motke",         yard: "pond" },
     { id: "zlata", look: "white",     species: "duck",    name: "Zlata",         yard: "pond" },
     { id: "pinky", look: "brown",     species: "duck",    name: "Pinky",         yard: "pond" },
@@ -68,10 +77,14 @@ export const BEHAVE = {
         pet: ["Prrrrrr.", "Mrrp.", "Mew."], voice: "purr", tall: 0.6 },
 };
 /** Things standing in the yards (model-local circles the animals walk round): yard → [[x, z, r]…]. */
+/** Where each yard's animals like to be: [x, z, radius] — by the gate / the feeder, where she stands and looks (4 stops
+ *  in 5 are round it; the fifth anywhere in the yard). */
+export const FOCUS = { sheep: [-25.5, -6, 7.5], chick: [17.6, -1.5, 3.6], cow: [36, -4, 6.5], pen: [32, -37.5, 3.6] };
 export const OBST = {
     sheep: [[-40, -12, 2.2], [-38.7, -11.4, 1.4], [-31, -2, 1.4], [-44.5, 0.1, 1.6], [-25.8, -15.5, 1.5], [-34, -20.2, 2.4], [-22.7, 4.1, 1.7], [-47, -17, 1.2]],
-    chick: [[22.5, -9.5, 2.9], [19.6, -9.5, 1.0], [17, 0, 0.9], [15.5, -7.5, 0.8]],
-    cow: [[50, -15, 1.6], [39.6, 5, 2.2], [46, -3, 0.8], [53.1, 3.8, 2.2]],
+    chick: [[22.5, -9.5, 2.9], [19.6, -9.5, 1.0], [17, 0, 0.45], [15.5, -7.5, 0.4]],
+    calf: [], aisle: [[-0.3, -22.6, 1.6]],
+    cow: [[50, -15, 1.6], [39.6, 5, 2.2], [46, -3, 1.3], [53.1, 3.8, 2.2]],
     pen: [],
 };
 /** Where a goat stands when it has climbed something: [x, z, the top's height]. */
@@ -84,4 +97,5 @@ export const WAY = {
     chick: [[14.6, -2], [11.2, -2], [11.2, 1.2], [0, 1.2], [0, -4.5]],
     cow: [[31.8, -6], [28.5, -6], [28.5, 6.6], [0, 6.6], [0, -4.5]],
     fence: [[0, 6.6], [0, -4.5]],
+    calf: [], aisle: [],
 };

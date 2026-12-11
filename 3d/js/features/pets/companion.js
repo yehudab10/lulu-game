@@ -8,14 +8,15 @@
 // No collisions, no pathfinding: it is company, not an obstacle (it steps round HER, and `opts.clamp` keeps it in a room).
 import * as THREE from "three";
 import { makeAnimal } from "./rig.js";
-import { SPECIES } from "./data.js";
+import { SPECIES, SIZE } from "./data.js";
 
 export const STATE = { follow: "w", sit: "s", lie: "l", car: "c", perch: "p", wait: "d" };      // (the wire letters)
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI * 3) % TAU) - Math.PI;
 const STYLE = {
-    heel: { ahead: 1.7, side: 0.75, near: 1.05, sitAfter: 1.1, vmax: 7.5, lag: 0, far: 26 },
-    aloof: { ahead: -1.2, side: 0.9, near: 1.5, sitAfter: 0.5, vmax: 6.5, lag: 4.2, far: 15 },
-    hop: { ahead: -1.1, side: 0.5, near: 0.95, sitAfter: 1.4, vmax: 5, lag: 0, far: 22 },
+    // (the camera walks BEHIND her: a pet is always a good step to the SIDE, never behind her legs)
+    heel: { ahead: 2.0, side: 0.95, near: 1.3, sitAfter: 1.1, vmax: 7.5, lag: 0, far: 26 },
+    aloof: { ahead: 1.2, side: 0.85, near: 1.45, sitAfter: 0.5, vmax: 6.5, lag: 1.8, far: 12 },
+    hop: { ahead: 1.2, side: 0.8, near: 1.2, sitAfter: 1.4, vmax: 5, lag: 0, far: 22 },
     shoulder: { ahead: 0, side: 0, near: 0, sitAfter: 0, vmax: 0, lag: 0, far: 1e9 },
 };
 const _v = new THREE.Vector3();
@@ -26,7 +27,7 @@ export class Companion {
         this.sp = pet.sp || pet.species; this.look = pet.look; this.def = SPECIES[this.sp];
         this.style = this.sp === "rabbit" ? "hop" : this.def.comes === "home" ? "heel" : this.def.comes;
         this.K = STYLE[this.style] || STYLE.heel;
-        this.animal = makeAnimal(this.sp, { look: this.look, wear: opts.wear || null, tier: opts.tier });
+        this.animal = makeAnimal(this.sp, { look: this.look, wear: opts.wear || null, tier: opts.tier, scale: SIZE[this.sp + "." + this.look] || SIZE[this.sp] || 1 });
         this.group = this.animal.group;
         this.x = 0; this.z = 0; this.y = 0; this.h = 0; this.v = 0;
         this.state = "follow"; this.stillT = 0; this.side = Math.random() < 0.5 ? 1 : -1; this.sideT = 6; this.lookT = 3; this.lookBack = 0;
@@ -58,6 +59,7 @@ export class Companion {
         if (this.shoulder) { A.update(dt); return; }
         if (!this.placed) this.place(her.x - Math.sin(her.h) * 1.2, her.z - Math.cos(her.h) * 1.2, her.h);
         const dHer = Math.hypot(her.x - this.x, her.z - this.z);
+        if (this.minHer == null) this.minHer = 0.42 + this.animal.scale * 0.12;
         if (opts.wait) {                                                        // by a door: go there, sit, watch the door
             const W = opts.wait, d = this.goto(W.x, W.z, 3.2, dt, 0.15);
             if (d < 0.2) { this.v = 0; this.h += wrap(W.h - this.h) * Math.min(1, dt * 5); this.state = "wait"; if (!this.busy) A.set(this.def.comes === "aloof" ? "lie" : "sit"); A.wag(0); }
@@ -71,18 +73,18 @@ export class Companion {
         this.stillT = moving ? 0 : this.stillT + dt;
         this.sideT -= dt; if (this.sideT <= 0 && moving) { this.sideT = 7 + Math.random() * 9; if (Math.random() < 0.35) this.side = -this.side; }
         const fx = Math.sin(her.h), fz = Math.cos(her.h), rx = fz, rz = -fx;
-        let tx, tz, vmax = Math.min(K.vmax, her.speed * 1.35 + 1.6);
+        let tx, tz, vmax = Math.min(K.vmax, Math.max(her.speed * 1.35 + 1.6, dHer * 1.6));      // (far from her → it RUNS to catch up, whatever she is doing)
         if (moving) {
             const ahead = opts.calm ? Math.min(K.ahead, 0.4) : K.ahead;
             tx = her.x + fx * ahead + rx * K.side * this.side; tz = her.z + fz * ahead + rz * K.side * this.side;
-            if (K.lag) {                                                        // (a cat: lets her go, then catches up in one go)
-                if (!this.going) { this.lagT += dt; if (dHer > 3.2 && this.lagT > K.lag * (0.5 + this.side * 0.1 + 0.5)) this.going = true; if (dHer > 9) this.going = true; }
-                if (this.going && dHer < 1.6) { this.going = false; this.lagT = 0; }
+            if (K.lag && false) {                                               // (a cat used to hang back while she walked: it was never in the picture — it wanders only when she stands still)
+                if (!this.going) { this.lagT += dt; if (dHer > 2.6 && this.lagT > K.lag) this.going = true; if (dHer > 5.5) this.going = true; }
+                if (this.going && dHer < 1.9) { this.going = false; this.lagT = 0; }
                 if (!this.going) vmax = 0; else vmax = Math.max(vmax, 4.2);
             }
         } else {
-            tx = her.x + fx * 0.3 + rx * K.near * 0.85 * this.side; tz = her.z + fz * 0.3 + rz * K.near * 0.85 * this.side;      // (at her SIDE: the camera is behind her)
-            if (K.lag && dHer < 4.5) vmax = 0;                                  // (a cat stays where it stopped, unless she's far)
+            tx = her.x + fx * 1.1 + rx * K.near * 0.8 * this.side; tz = her.z + fz * 1.1 + rz * K.near * 0.8 * this.side;      // (a step AHEAD and to the side, turned to face her: the camera behind her sees its face)      // (at her SIDE: the camera is behind her)
+            if (K.lag) vmax = this.stillT > 0.8 ? (dHer > 2 ? 3.6 : 1.5) : 0;      // (a cat: a beat, then it strolls over to her side — in its own time)
             this.going = false; this.lagT = 0;
         }
         // a sniff at something on the way (a dog, a rabbit), only at a stroll
@@ -90,7 +92,7 @@ export class Companion {
         else if (moving && !K.lag && her.speed < 2.6 && !opts.calm) { this.sniffT -= dt; if (this.sniffT <= 0) { this.sniffT = 9 + Math.random() * 14; this.sniffing = 1.6 + Math.random(); } }
         const d = vmax > 0 ? this.goto(tx, tz, vmax, dt, moving ? 0.12 : 0.18) : (this.v += (0 - this.v) * Math.min(1, dt * 9), Math.hypot(tx - this.x, tz - this.z));
         // never inside her
-        if (dHer < 0.42) { const a = Math.atan2(this.x - her.x, this.z - her.z); this.x = her.x + Math.sin(a) * 0.42; this.z = her.z + Math.cos(a) * 0.42; }
+        if (dHer < this.minHer) { const a = Math.atan2(this.x - her.x, this.z - her.z); this.x = her.x + Math.sin(a) * this.minHer; this.z = her.z + Math.cos(a) * this.minHer; }
         const arrived = this.v < 0.12;
         if (arrived && !moving) {
             this.face(her.x, her.z, dt, K.lag ? 2 : 6);

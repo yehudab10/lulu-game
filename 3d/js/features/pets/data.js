@@ -121,7 +121,7 @@ export const WORLD = {
     crossGap: 260, crossR: 7,      // a neighbour makes room for a dog (affectionate: it is about the neighbour)
     greetGap: 45, greetR: 5,       // her dog and a street dog say hello
     parrotGap: 95,                 // the parrot repeats something it "heard"
-    fetchDist: 7.5,                // m the ball flies
+    fetchDist: 5.5,                // m the ball flies (it lands inside the picture)
 };
 export const LINES = {
     kid: ["Can I pet him? Can I? Can I?", "Does he bite? My cousin's does.", "What's his NAME?", "Ma! MA! Look!", "He likes me. I can tell."],
@@ -138,11 +138,22 @@ export const LINES = {
 /** Sounds per species (audio.js sfxFoley families; "" = silent). */
 export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "" };
 
-/** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: in HER room (Ima's opinion: "not in
- *  my living room") — the console under the picture on the back wall, the bed + the bowl by her rug. A house without a
+/** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: the bed + the bowl just inside the front door (the first thing she
+ *  sees coming home) and the console with the little ones beside them, on the right — the side Ima's bubble doesn't use. A house without a
  *  row here gets them along the door's wall. */
 export const HOME_SPOTS = {
-    luluHome: { console: [3.55, 1.7, 1.5708], bed: [8.2, 0.9, -0.6], bowl: [8.75, 1.55, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
+    luluHome: { console: [2.72, -0.75, -1.5708], bed: [2.3, 0.75, -0.9], bowl: [2.8, 1.45, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
+};
+
+/** How a pet "feels", in a word of its own (the 📱 row): species → { sulk, ok, happy }. */
+export const MOODS = {
+    dog:      { sulk: "moping by the door", ok: "content", happy: "tail going like mad" },
+    cat:      { sulk: "ignoring you", ok: "tolerating you", happy: "purring" },
+    parrot:   { sulk: "giving the silent treatment", ok: "chatty", happy: "showing off" },
+    rabbit:   { sulk: "hiding", ok: "nibbling", happy: "doing zoomies" },
+    hamster:  { sulk: "in its little house", ok: "busy", happy: "on the wheel" },
+    goldfish: { sulk: "sulking by the plant", ok: "blowing bubbles", happy: "doing laps" },
+    turtle:   { sulk: "in its shell", ok: "basking", happy: "on the move" },
 };
 
 
@@ -152,3 +163,10 @@ export const HOME_SPOTS = {
 ITEMS.bedPlush = { id: "bedPlush", kind: "toy", shape: "bed", name: "Plush bed", price: 250, col: "#7E57C2", for: ["dog", "cat", "rabbit"] };
 ITEMS.bedRoyal = { id: "bedRoyal", kind: "toy", shape: "bed", name: "Royal bed (it has tassels)", price: 600, col: "#B8860B", for: ["dog", "cat"] };
 ITEM_ORDER.push("bedPlush", "bedRoyal");
+
+/** HOW BIG A PET IS IN THE WORLD (× the kit's own size; key = species or species.look). She is a cartoon with a big head —
+ *  her pets are cartoon-sized too, so they read at the walking camera: a dog to about mid-thigh, a cat / a rabbit to her
+ *  knee. Used wherever a pet stands in the world (with her, at home, other players' pets): `ctx.pets.sizeOf(species, look)`.
+ *  The pet store's pens / podium should ask the same number. The stay-home little ones are sized by their cage / bowl / tank. */
+export const SIZE = { "dog.fluffy": 1.6, "dog.goofy": 1.08, "dog.sausage": 1.6, cat: 1.55, rabbit: 2.1, parrot: 1.25, hamster: 1, goldfish: 1, turtle: 1 };
+export const BALL_R = 0.17;        // m: the fetch ball (reads at 10 m)

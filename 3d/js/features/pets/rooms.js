@@ -11,7 +11,7 @@ import { current } from "../interiors/engine.js";
 import { makeAnimal } from "./rig.js";
 import { makeBed, makeBowl, makeFishBowl, makeCage, makeTank, makePerch, makeHutch, makeConsole } from "./props.js";
 import { TUNE, HOMES, LINES, SPECIES, HOME_SPOTS } from "./data.js";
-import { live, S, wearDefs } from "./index.js";
+import { live, S, wearDefs, sizeOf } from "./index.js";
 import { W, worldApi } from "./world.js";
 import * as R from "./rules.js";
 
@@ -44,7 +44,7 @@ function enter(e) {
     }
     W.room = { id, waits: false };
     const L = rt.lulu.obj;
-    if (c.shoulder) { L.add(c.group); c.group.position.set(-0.3, 1.3, 0.02); c.group.rotation.set(0, 0, 0); c.group.scale.setScalar(c.animal.scale / (L.scale.x || 1)); if (c.animal.blob) c.animal.blob.visible = false; }
+    if (c.shoulder) { L.add(c.group); c.group.position.set(-0.42, 1.36, 0.0); c.group.rotation.set(0, 0, 0); c.group.scale.setScalar(c.animal.scale * 1.2 / (L.scale.x || 1)); if (c.animal.blob) c.animal.blob.visible = false; }
     else { rt.set.add(c.group); c.group.scale.setScalar(c.animal.scale); c.group.rotation.set(0, 0, 0); c.animal.flap(0); if (c.animal.blob) c.animal.blob.visible = true; c.place(L.position.x - (rt.out ? rt.out.x : 0) * -0.1 + 0.6, L.position.z + 0.3, L.rotation.y); }
     c.group.visible = true; W.where = "room";
     worldApi.note("comes", { id });
@@ -93,8 +93,8 @@ function buildHome(rt) {
     const home = S.list.filter(p => p.id !== S.active || !W.comp), ground = S.list.filter(p => SPECIES[p.sp].home === "bed");
     const inn0 = -0.25;        // (the door spot stands ~0.75 in from the wall: back toward the wall)
     if (ground.length) {
-        put(makeBed(0.3, "#C2456B"), spot("bed", 1.35, inn0 + 0.05));
-        H.bowl = put(makeBowl(), spot("bowl", 2.05, inn0 - 0.1));
+        put(makeBed(0.44, "#C2456B"), spot("bed", 1.35, inn0 + 0.05));
+        H.bowl = put(makeBowl(0.12), spot("bowl", 2.05, inn0 - 0.1));
         H.bowl.set(ground.some(p => p.mood >= TUNE.sulk));
         const b = spot("bowl", 2.05, inn0 - 0.1);
         rt.hot({ id: "petBowl", x: b.x, z: b.z - 0.35, r: 1.0, label: "Fill the bowl", action: () => fillBowl(rt, H) });
@@ -102,7 +102,7 @@ function buildHome(rt) {
     // a pet that stayed home (a dog / a cat that isn't the one with her): in the bed
     for (const p of home) {
         if (SPECIES[p.sp].home !== "bed") continue;
-        const a = makeAnimal(p.sp, { look: p.look, wear: wearDefs(p.wear), clip: R.feeling(p) === "sulk" ? "lie" : "sleep" });
+        const a = makeAnimal(p.sp, { look: p.look, wear: wearDefs(p.wear), clip: R.feeling(p) === "sulk" ? "lie" : "sleep", scale: sizeOf(p.sp, p.look) });
         const b = spot("bed", 1.35, inn0 + 0.05); a.group.position.set(b.x, 0.05, b.z); a.group.rotation.y = (b.yaw != null ? b.yaw : yaw) + 0.6; a.mood(worldApi.moodOf(p));
         rt.add(a.group); H.pets.push({ p, a, kind: "bed" });
         break;                                                                      // (one bed: the others are "in the other room")
@@ -120,13 +120,13 @@ function buildHome(rt) {
     }
     const bird = home.find(p => p.sp === "parrot");
     if (bird) {
-        const pr = put(makePerch(), spot("perch", -3.1, inn0 + 0.1)), a = makeAnimal("parrot", { look: bird.look, wear: wearDefs(bird.wear), clip: "perch", shadow: false });
+        const pr = put(makePerch(), spot("perch", -3.1, inn0 + 0.1)), a = makeAnimal("parrot", { look: bird.look, wear: wearDefs(bird.wear), clip: "perch", shadow: false, scale: sizeOf("parrot", bird.look) });
         a.group.position.copy(pr.seat); pr.group.add(a.group); a.group.rotation.y = 0;
         H.pets.push({ p: bird, a, kind: "perch" });
     }
     const bun = home.find(p => p.sp === "rabbit");
     if (bun) {
-        const pr = put(makeHutch(), spot("hutch", 2.9, inn0 + 0.0)), a = makeAnimal("rabbit", { look: bun.look, clip: "sit", shadow: false });
+        const pr = put(makeHutch(), spot("hutch", 2.9, inn0 + 0.0)), a = makeAnimal("rabbit", { look: bun.look, clip: "sit", shadow: false, scale: sizeOf("rabbit", bun.look) * 0.8 });
         a.group.position.set(0, 0.06, 0); pr.group.add(a.group); H.pets.push({ p: bun, a, kind: "hutch" });
     }
     RM.home = H;
@@ -134,6 +134,7 @@ function buildHome(rt) {
 }
 function dropHome() {
     const H = RM.home; if (!H) return;
+    if (RM.rt && RM.rt.focusAt && H.focusT > 0) RM.rt.focusAt = null;
     for (const q of H.pets) if (!q.prop) q.a.dispose();
     for (const p of H.props) p.dispose();
     RM.home = null;

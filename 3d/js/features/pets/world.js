@@ -11,7 +11,7 @@ import { choose } from "../../core/dialog.js";
 import { floater } from "../foot/bubbles.js";
 import { sfxFoley, sfxPop } from "../../audio.js";
 import { C as CROWD, sayPick } from "../homes/crowd.js";
-import { TUNE, ITEMS, WORLD, LINES, VOICE, FIRSTS, SPECIES } from "./data.js";
+import { TUNE, ITEMS, WORLD, LINES, VOICE, FIRSTS, SPECIES, BALL_R } from "./data.js";
 import { Companion, STATE } from "./companion.js";
 import { makeBall } from "./props.js";
 import { live, S, wearDefs } from "./index.js";
@@ -60,7 +60,7 @@ function park(parent, where) {
 }
 
 // ── the car: the passenger seat (the back seat when somebody rides shotgun) ──
-const SEAT = { front: [-0.38, 0.6, -0.36], back: [-0.36, 0.62, -1.12] };
+const SEAT = { front: [-0.52, 0.6, -0.3], back: [-0.5, 0.62, -1.1] };      // (hard against the door: its head is over the side, in the wind)
 function inCar(dt, p) {
     const car = ctx.car, c = W.comp;
     if (!car || !car.tilt) return hide();
@@ -69,32 +69,34 @@ function inCar(dt, p) {
     W.seat = taken ? "back" : "front";
     const g = c.group, k = seatScale(c);
     g.visible = !!(car.model && car.model.visible);
-    g.position.set(s[0], seatY(c, s[1]), s[2]); g.rotation.set(0, c.shoulder ? 0 : 0.12, 0);
+    g.position.set(s[0], seatY(c, s[1]), s[2]); g.rotation.set(0, c.shoulder ? 0 : -0.35, 0);
     g.scale.setScalar(c.animal.scale * k);
     if (c.animal.blob) c.animal.blob.visible = false;
     const sp = Math.abs(car.vF || 0);
     c.animal.set(c.animal.clips.ride ? "ride" : "idle");
-    c.animal.flap(Math.max(0, Math.min(1, (sp - 6) / 22)));
+    c.animal.flap(Math.max(0, Math.min(1, (sp - 3) / 14)));
+    c.animal.mood(Math.max(c.mood, sp > 3 ? 1 : 0.3));      // (the wind: mouth open, tongue out)
     c.animal.wag(sp > 2 ? 0.5 : 0.2);
     c.animal.lookAt(null);
     c.state = "car"; c.animal.update(dt);
 }
 /** A big dog folds itself into a small car; a small pet sits up high enough to see out (cartoon logic: on the armrest). */
-export const seatScale = c => (c.sp === "dog" && c.look === "goofy" ? 0.85 : 1);
-export function seatY(c, base) { const head = ((c.animal.dim.hc && c.animal.dim.hc[1]) || 0.3) * c.animal.scale * seatScale(c); return Math.max(base, 1.32 - head * 0.8); }
+export const seatScale = c => { const head = ((c.animal.dim.hc && c.animal.dim.hc[1]) || 0.3) * c.animal.scale; return head > 0.62 ? 0.62 / head : 1; };      // (a big dog folds itself into a small car)
+export function seatY(c, base) { const head = ((c.animal.dim.hc && c.animal.dim.hc[1]) || 0.3) * c.animal.scale * seatScale(c); return Math.max(base, 1.62 - head); }      // (its head clears the door and the headrest)
 function hide() { if (W.comp) W.comp.group.visible = false; W.near = false; }
 
 // ── on foot ──
 function onFoot(dt, p) {
     const c = W.comp, her = herNow();
     const g = c.group;
-    g.visible = true; g.scale.setScalar(c.animal.scale); c.animal.flap(0);
+    g.visible = true; g.scale.setScalar(c.animal.scale); c.animal.flap(0); c.animal.mood(c.mood);
     if (c.animal.blob) c.animal.blob.visible = true;
     if (c.shoulder) {                                                            // a parrot: on her shoulder, facing where she faces
         const fig = ctx.foot.obj;
         park(fig, "shoulder");
-        g.position.set(-0.3, 1.3, 0.02); g.rotation.set(0, 0, 0);
-        g.scale.setScalar(c.animal.scale / (fig.scale.x || 1));
+        g.position.set(-0.42, 1.36, 0.0); g.rotation.set(0, 0.25, 0);
+        g.scale.setScalar(c.animal.scale * 1.2 / (fig.scale.x || 1));      // (a big parrot, out on her shoulder: it reads from behind, clear of her hair)
+        c.animal.lookAt(Math.sin(W.t * 0.7) > 0.3 ? _w.set(her.x - Math.sin(her.h) * 3, 1.5, her.z - Math.cos(her.h) * 3) : null);      // (it looks back over her shoulder now and then)
         if (c.animal.blob) c.animal.blob.visible = false;
         if (!c.busy) c.animal.set(her.speed > 4.5 ? "flap" : "perch", her.speed > 4.5 ? { once: true, then: "perch" } : {});
         else { c.busyT -= dt; if (c.busyT <= 0) c.busy = null; }
@@ -126,6 +128,7 @@ function doPet(p) {
 }
 function doTrick(p, t) {
     const c = W.comp, r = ctx.pets.trick(p.id, t.id), knows = r.ok && (r.knows || r.learnt);
+    if (!c.shoulder && ctx.foot && ctx.foot.facing != null) c.h = ctx.foot.facing + Math.PI / 2 * (c.side || 1);      // (SIDE-ON to the camera behind her: the paw / the roll is seen, not hidden by its own body)
     if (knows) { c.act(t.anim, null); if (t.id === "speak") { voice(p.sp); setTimeout(() => voice(p.sp), 480); } heart(2); emit("pets:show", { kind: "trick", pet: p.id, trick: t.id }); }
     else if (r.sulk) { c.act("sit", 1.2); floater(c.group, pickOf(LINES.sulk), "#B0BEC5", 1.4, 0.9); }
     else { c.act(Math.random() < 0.5 ? "sit" : "speak", 1.3); floater(c.group, r.wait ? "…!" : "?", "#FFE082", 1.3, 0.9); }      // (practising: it tries)
@@ -141,7 +144,7 @@ function doFeed(p) {
 }
 function throwBall(p) {
     const c = W.comp, her = herNow();
-    if (!W.ball) W.ball = makeBall();
+    if (!W.ball) W.ball = makeBall(BALL_R);      // (cartoon-big: it has to read from the walking camera)
     ctx.scene.add(W.ball.group);
     const fx = Math.sin(her.h), fz = Math.cos(her.h);
     W.fetch = { phase: "fly", t: 0, x0: her.x + fx * 0.4, z0: her.z + fz * 0.4, x1: her.x + fx * WORLD.fetchDist, z1: her.z + fz * WORLD.fetchDist, bx: her.x, bz: her.z, by: 1.2 };
@@ -154,19 +157,19 @@ function fetchStep(dt, her, p) {
     const F = W.fetch, c = W.comp, A = c.animal, b = W.ball.group;
     F.t += dt;
     if (F.phase === "fly") {
-        const k = Math.min(1, F.t / 0.85);
-        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = 0.04 + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.5 + (k >= 1 ? 0 : 0);
+        const k = Math.min(1, F.t / 1.15);
+        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = BALL_R + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.9;
         b.position.set(F.bx, F.by, F.bz); b.rotation.x += dt * 9;
         if (F.t > 0.25) { c.goto(F.x1, F.z1, 8.5, dt, 0.2); A.set("run"); A.rate = 2.2; A.lookAt(null); A.wag(0.6); }
         else { A.lookAt(_w.set(F.bx, F.by, F.bz)); A.set("idle"); }
-        if (k >= 1) { F.phase = "chase"; b.position.y = 0.04; }
+        if (k >= 1) { F.phase = "chase"; b.position.y = BALL_R; }
     } else if (F.phase === "chase") {
         const d = c.goto(F.x1, F.z1, 8.5, dt, 0.2); A.set(c.v > 0.3 ? "run" : "sniff"); A.rate = 2.2;
-        if (d < 0.3) { F.phase = "back"; const jaw = A.bone("jaw") || A.bone("head"); jaw.add(b); b.position.set(0, -0.01, 0.07); b.scale.setScalar(1 / A.scale); voice(p.sp); }
+        if (d < 0.3) { F.phase = "back"; const jaw = A.bone("jaw") || A.bone("head"); jaw.add(b); b.position.set(0, 0.0, 0.1); b.scale.setScalar(0.62 / A.scale); /* (in its mouth the ball is a mouthful, not a beach ball) */ voice(p.sp); }
     } else if (F.phase === "back") {
-        const tx = her.x + Math.sin(her.h) * 0.9, tz = her.z + Math.cos(her.h) * 0.9, d = c.goto(tx, tz, 7.5, dt, 0.2);
-        A.set(c.v > 0.3 ? "run" : "idle"); A.rate = 2; A.wag(1);
-        if (d < 0.3 || F.t > 12) { F.phase = "drop"; F.t = 0; ctx.scene.add(b); b.scale.setScalar(1); b.position.set(c.x + Math.sin(c.h) * 0.3, 0.04, c.z + Math.cos(c.h) * 0.3); c.state = "sit"; A.set("sit"); }
+        const tx = her.x + Math.sin(her.h) * 1.2 + Math.cos(her.h) * 1.1, tz = her.z + Math.cos(her.h) * 1.2 - Math.sin(her.h) * 1.1, d = c.goto(tx, tz, 4.2, dt, 0.2);      // (a proud trot back, not a sprint: she gets to watch)
+        A.move(c.v); A.wag(1);
+        if (d < 0.3 || F.t > 12) { F.phase = "drop"; F.t = 0; ctx.scene.add(b); b.scale.setScalar(1); b.position.set(c.x + Math.sin(c.h) * 0.5, BALL_R, c.z + Math.cos(c.h) * 0.5); c.state = "sit"; A.set("sit"); }
     } else {
         c.face(her.x, her.z, dt); A.lookAt(_w.set(her.x, 1.3, her.z)); A.wag(1);
         if (F.t > 1.6) {

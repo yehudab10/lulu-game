@@ -19,7 +19,7 @@ import { live, isOn, S, wearDefs } from "./index.js";
 import { W, worldApi, seatY, seatScale } from "./world.js";
 import * as R from "./rules.js";
 
-const MAX = 4, SEAT = [-0.38, 0.6, -0.36], SHOULDER = [-0.3, 1.3, 0.02];
+const MAX = 4, SEAT = [-0.52, 0.6, -0.3], SHOULDER = [-0.42, 1.36, 0.0];
 export const N = { pups: new Map(), lastShow: -9, lastPat: -9, t: 0, near: null, sent: 0, got: 0, log: [] };
 const party = () => !!(ctx.party && ctx.party.active);
 const _v = new THREE.Vector3();
@@ -80,9 +80,10 @@ function drive(P, pe, base, dt, o) {
         if (g.parent !== attach) attach.add(g);
         const s = letter === STATE.car ? SEAT : SHOULDER;
         g.visible = true; g.position.set(s[0], letter === STATE.car ? seatY(c, s[1]) : s[1], s[2]); g.rotation.set(0, 0, 0);
-        g.scale.setScalar(c.animal.scale / (attach.scale.x || 1) * (letter === STATE.car ? seatScale(c) : 1));
+        g.scale.setScalar(c.animal.scale / (attach.scale.x || 1) * (letter === STATE.car ? seatScale(c) : 1.2));
+        if (letter === STATE.car) { g.rotation.y = -0.35; c.animal.mood((o.speed || 0) > 3 ? 1 : 0.3); }
         if (c.animal.blob) c.animal.blob.visible = false;
-        if (letter === STATE.car) c.animal.flap(Math.max(0, Math.min(1, ((o.speed || 0) - 6) / 22)));
+        if (letter === STATE.car) c.animal.flap(Math.max(0, Math.min(1, ((o.speed || 0) - 3) / 14)));
         if (!c.busy) c.animal.set(letter === STATE.car ? "ride" : "perch"); else { c.busyT -= dt; if (c.busyT <= 0) c.busy = null; }
         c.animal.update(dt);
         attach.getWorldPosition(_v); P.x = _v.x; P.z = _v.z; c.x = P.x; c.z = P.z;

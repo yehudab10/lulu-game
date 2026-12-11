@@ -68,14 +68,14 @@ module.exports = {
     await step("herd", async () => {
       t.check("the living farm is built when she's near: the herd + Yankel", await t.until(`!!${"__lulu3d.ctx.farm.debug.live"}.L.herd && !!__lulu3d.ctx.farm.debug.live.L.yankel`, "the herd + Yankel", 30000));
       const H = await g(`(() => { const L = ${LV}.L; return { n: L.herd.list.length, drawn: L.herd.list.filter(a => a.view && a.view.drawn).length, kit: ctx.farm.drawn, names: L.herd.list.map(a => a.def.name).join() }; })()`);
-      t.check("23 named animals, every one drawn by the animal kit", H.n === 23 && H.drawn === 23 && H.kit, JSON.stringify(H).slice(0, 200));
+      t.check("31 named animals, every one drawn by the animal kit", H.n === 31 && H.drawn === 31 && H.kit, JSON.stringify(H).slice(0, 200));
       t.check("the cow, the donkey, goats, sheep, hens + the rooster, chicks, ducks, the goose, the cat", /Big Shprintza/.test(H.names) && /Feivel/.test(H.names) && /Kneidel/.test(H.names) && /Mrs\. Ganz/.test(H.names) && /Ketzele/.test(H.names));
       const D = await t.L(`import("./js/features/farm/herd.js").then(M => { const ctx = __lulu3d.ctx, L = ctx.farm.debug.live.L, Y = ctx.farm.debug.YARDS; let same = true, moved = 0, out = [];
         for (const a of L.herd.list) { const p = M.planAt(a, 5000.5, {}), q = M.planAt(a, 5000.5, {}), r = M.planAt(a, 5400, {}); if (p.x !== q.x || p.z !== q.z || p.pose !== q.pose) same = false; if (Math.hypot(p.x - r.x, p.z - r.z) > 0.5) moved++;
           const y = Y[a.def.yard]; if (y) for (let T = 0; T < 3000; T += 7.3) { const s = M.planAt(a, T, {}); if (s.x < y.x0 || s.x > y.x1 || s.z < y.z0 || s.z > y.z1) { out.push(a.def.id + "@" + T); break; } } }
         return { same, moved, out }; })`);
       t.check("the plan is a pure function of the shared clock (the same time → the same place, on any screen)", D.same);
-      t.check("…they do move about over time, and never leave their own yard", D.moved >= 15 && D.out.length === 0, JSON.stringify(D));
+      t.check("…they do move about over time, and never leave their own yard", D.moved >= 20 && D.out.length === 0, JSON.stringify(D));
       const C = await g(`(() => { const a = ${LV}.L.herd.list[0]; return { clock: typeof ctx.farm.debug.live.L.herd.t, x: a.cur.x, pose: a.pose }; })()`);
       t.check("the cow is in her pasture", C.x > 30 && C.x < 57, JSON.stringify(C));
     });
@@ -85,13 +85,50 @@ module.exports = {
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
       await stand(2, 20); await t.frames(30);
-      await this.shots(t, "day");
+      if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
+      const WORDS = process.env.FARM_SHOTS === "words";
+      if (!WORDS) {
+      if (process.env.FARM_SHOTS !== "feed") await this.shots(t, "day");
       // feeding: a handful, in among the sheep
-      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
       await stand(mid.x, mid.z); await g(`(${LV}.L.feedT = 60, true)`); await t.frames(260);
       await g(`(() => { const L = ${LV}.L, a = L.herd.list.filter(a => a.def.yard === "sheep").sort((p, q) => Math.hypot(p.cur.x - L.me.x, p.cur.z - L.me.z) - Math.hypot(q.cur.x - L.me.x, q.cur.z - L.me.z))[0]; ${LV}.petIt(a); return true; })()`); await t.frames(24);
       await this.shots(t, "feed", mid);
+      if (process.env.FARM_SHOTS === "feed") return;
       await g(`(${LV}.L.feedT = 0, true)`);
+      }
+      // ── the pictures WITH WORDS: the game's own camera + HUD (what she reads: the ✋, Yankel's menu, his lines) ──
+      const hud = async (name, wait = 10) => { await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`); await t.frames(wait); await t.page.waitForTimeout(300); await t.page.screenshot({ path: path.join(QA, `farm-words-${name}${UPRIGHT ? "-upright" : ""}.png`) }); };
+      const face = (x, z, tx, tz) => g(`(() => { const sp = ${LV}.L.spot, L = ctx.farm.debug.local, w = L(sp, ${x}, ${z}, {}), q = L(sp, ${tx}, ${tz}, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(q.x - w.x, q.z - w.z); if (F.camYaw != null) F.camYaw = F.lulu.obj.rotation.y; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+      const near = id => g(`(() => { const a = ${LV}.L.herd.list.find(a => a.def.id === ${JSON.stringify("ID")}); return [a.cur.x, a.cur.z]; })()`.replace("ID", id));
+      await setCoins(300); await g(`(${LV}.L.force.day = 40000, ${LV}.L.force.rest = false, true)`);
+      // the ✋ on one animal: pet · feed · brush
+      const beside = async id => { await g(`(() => { const V = ${LV}, a = V.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); a.petT = 6; return true; })()`); await t.frames(10);
+        await g(`(() => { const V = ${LV}, a = V.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}), F = ctx.foot.debug.F, sp = V.L.spot, w0 = ctx.farm.debug.local(sp, a.cur.x + Math.cos(a.cur.h) * 3, a.cur.z - Math.sin(a.cur.h) * 3, {}); F.pos.set(w0.x, 0, w0.z);
+          const s = V.shoulder(a, F.pos); F.pos.set(s.x, 0, s.z); F.lulu.obj.position.set(s.x, 0, s.z); F.lulu.obj.rotation.y = Math.atan2(s.px - s.x, s.pz - s.z); if (F.camYaw != null) F.camYaw = F.lulu.obj.rotation.y + 0.9; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`); };
+      await beside("feivel"); await hud("pet", 10);
+      await g(`(${LV}.L.feedT = 60, true)`); await beside("kneidel"); await hud("feed", 8); await g(`(${LV}.L.feedT = 0, true)`);
+      await g(`(${LV}.L.brushT = 60, true)`); await beside("shprintza"); await hud("brush", 8); await g(`(${LV}.L.brushT = 0, true)`);
+      // Yankel: what he offers, a chick
+      await face(-16, 15.6, -16, 12.3); await t.frames(20);
+      await useSpot("YANKEL"); await lines(); await t.frames(10); await hud("yankel-menu", 4);
+      await pickOpt(`/A chick for my pen/`); await t.frames(14); await hud("chick", 4);
+      await lines(); await pickOpt(`/Just looking/`); await lines(); await t.until(`!__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.farm.debug.live.L.busy`, "the talk ends", 8000);
+      // her pen three real days on: her own hens, the eggs in the nest, collecting them
+      await g(`(${LV}.buyAnimal("chick"), ${LV}.buyAnimal("chick"), ${LV}.L.force.day = 40003, ${LV}.L.penKey = "", ${LV}.syncPen(), ${LV}.syncEggs(), true)`);
+      await face(29.5, -33.5, 32, -37.5); await t.frames(150); await hud("pen", 20);
+      await face(36, -38.3, 36, -39.8); await hud("eggs-nest", 8);
+      await useSpot("EGGS"); await t.frames(16); await hud("eggs-collect", 2);
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the eggs are in", 6000);
+      // the stand: sold — and the capped day (a full basket carried in: he takes what the day allows, then no more)
+      await g(`(${LV}.S.basket = 12, true)`);
+      await face(-16, 15.6, -16, 12.3); await t.frames(10);
+      await useSpot("YANKEL"); await lines(); await pickOpt(`/Sell my eggs/`); await t.frames(14); await hud("sold", 4);
+      await lines(); await pickOpt(`/Sell my eggs/`); await t.frames(14); await hud("cap", 4);
+      await lines(); await pickOpt(`/Just looking/`); await lines(); await t.until(`!__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.farm.debug.live.L.busy`, "the talk ends", 8000);
+      await stand(1, 6); await t.frames(10);
+      await this.shots(t, "pen");
+      if (WORDS) return;
       // night: straight to bed (no waiting for the walk), then the rain
       await g(`(ctx.atmos.debug.time("night"), ${LV}.L.herd.list.forEach(a => { a.placed = false; }), true)`); await t.frames(60);
       await stand(-1.3, -9.5); await t.frames(10);
@@ -120,7 +157,7 @@ module.exports = {
       t.check("the dispenser: FEED · 1 coin, taken", /FEED · 1/.test(fl || "") && await coins() === 49 && await g(`${LV}.L.feedT > 10`), `${fl} · ${await coins()}`);
       await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the handful's hers", 4000);
       // (into the sheep yard, among them — wherever the clock has them right now)
-      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
       await stand(mid.x, mid.z); await t.frames(2);
       const dist = () => g(`(() => { const L = ${LV}.L; const d = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)); return { mean: d.reduce((n, v) => n + v, 0) / d.length, near: d.filter(v => v < 3.2).length, eat: L.herd.list.some(a => a.pose === "eat" || a.eatT > 0) }; })()`);
       const d0 = await dist();
@@ -267,10 +304,11 @@ module.exports = {
     const sfx = (UPRIGHT ? "-upright" : "") + (TIER === "low" ? "-low" : "");
     if (!this._cam) { this._cam = true; await t.L(`import("./js/core/ctx.js").then(m => { m.hook("prerender", (dt, cam) => { const c = window.__cam; if (!c) return; cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]); cam.updateMatrixWorld(true); }, -1000); })`); await t.page.addStyleTag({ content: "body.farmshot > *:not(canvas) { visibility: hidden !important; }" }); }
     const A = id => g(`(() => { const a = ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); return [a.cur.x, a.cur.z, a.cur.h, a.cur.y]; })()`);
-    const LIST = tag === "night" ? [["barn-night", [1.5, 2.0, -5.2, -1.5, 1.2, -16]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
+    const LIST = tag === "animals" ? [] : tag === "night" ? [["barn-night", [0.6, 3.1, -4.6, -2.2, 0.6, -13]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
       : tag === "rain" ? [["yard-rain", [8, 2.6, 30, -4, 3, -6]]]
+      : tag === "pen" ? [["pen-hers", [29, 1.5, -31, 25.5, 0.4, -35.5]]]
       : tag === "feed" ? [["feeding", [at.x + 4.6, 1.7, at.z + 3.2, at.x - 0.6, 0.8, at.z - 0.4]], ["feeding-wide", [at.x + 9, 3.2, at.z + 8, at.x, 0.6, at.z]]]
-      : [["road", [-78, 2.6, 43.5, 0, 4, 0]], ["road-down", [86, 2.6, 43.5, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.5, 2.0, -5.2, -1.5, 1.4, -16]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],
+      : [["road", [-78, 2.6, 43.5, 0, 4, 0]], ["road-down", [86, 2.6, 43.5, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.2, 2.6, -4.6, -2.4, 0.8, -13]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],
         ["pond", [29, 2.2, 13, 43, 0.4, 23]], ["plots", [-4, 3.5, -25, -30, 0.5, -38]], ["pen", [26, 2.4, -25.5, 30, 0.6, -38]], ["sheep", [-15.5, 2.0, -3, -32, 0.6, -9]], ["hens", [15.2, 0.9, 2.6, 19.5, 0.35, -4.5]]];
     const snap = async (name, c, wait = 8) => {
       await g(`(() => { const sp = ctx.farm.debug.live.L.spot, L = ctx.farm.debug.local, a = L(sp, ${c[0]}, ${c[2]}, {}), b = L(sp, ${c[3]}, ${c[5]}, {}); window.__cam = [a.x, ${c[1]}, a.z, b.x, ${c[4]}, b.z]; document.body.classList.add("farmshot"); return true; })()`);
@@ -278,9 +316,12 @@ module.exports = {
       await t.page.screenshot({ path: path.join(QA, `farm-${name}${sfx}.png`) });
     };
     for (const [name, c] of LIST) await snap(name, c);
-    if (tag === "day") {
-      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 1.15, 0.55], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.7, 1.5]]) {
-        const [x, z, hd, y] = await A(id), small = d < 1.6, ang = small ? Math.atan2(20 - x, -4 - z) : hd + 0.6;      // (a hen: from inside her yard, never through the fence) await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
+    if (tag === "day" || tag === "animals") {
+      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 0.9, 0.42], ["kleineh", 2.2, 0.9], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.5, 0.9]]) {
+        // (it holds still for the picture — a pat's worth — and is taken from its front, close)
+        await g(`(ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}).petT = 4, true)`); await t.frames(14);
+        const [x, z, hd, y] = await A(id), small = d < 1.6, ang = hd + 0.5;      // (a hen: from inside her yard, never through the fence)
+        await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
       }
     }
     await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`);

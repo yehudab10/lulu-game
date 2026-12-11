@@ -98,6 +98,9 @@ async function body(t, pages) {
   const coinsA = await g(`ctx.pets.debug.coins()`), coinsB = await B.game(`ctx.pets.debug.coins()`);
   await g(`(ctx.foot.spots().find(s => { try { return s.pos && s.pos() && /PET /.test(s.label()); } catch (e) { return false; } }).act(), true)`);
   await A.frames(6);
+  // (the picture: A two steps from B and her dog, looking at them)
+  await g(`(() => { const F = ctx.foot.debug.F, p = ctx.pets.netDebug().pups[0], h = Math.atan2(p.x - F.pos.x, p.z - F.pos.z); const bx = p.x - Math.sin(h) * 2.6, bz = p.z - Math.cos(h) * 2.6; F.lulu.obj.rotation.y = h; F.h = h; if (ctx.cam && ctx.cam.free && ctx.cam.free.reset) ctx.cam.free.reset(h); if (ctx.cam && ctx.cam.snap) ctx.cam.snap(); return true; })()`);
+  await A.frames(8); await t.shot("pat");
   t.check("on A's screen the dog wiggles", (await pups())[0].clip === "happy");
   await B.until(`ctx.pets.netDebug().log.some(l => l.kind === "patted")`, "B's own dog feels it (one event)", 20000);
   t.check("… B's dog wiggles on B's screen", await B.game(`ctx.pets.world.W.comp.animal.clip === "happy"`));

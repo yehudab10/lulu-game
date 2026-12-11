@@ -18,6 +18,7 @@ export function defineFarmSpecies(KIT) {
         tail: { len: 0.8, r: 0.028, tip: 0.07, pitch: -1.35, curl: 0.0, up: 0.5, back: 0.9, tipAt: 0.2 },
         fur: { base: "#F7F4EE", belly: "#F7F4EE", muzzle: PINK, jaw: PINK, paws: HOOF, ears: DARK, earIn: PINK, tail: "#F7F4EE", tailTip: DARK, tongue: null, eye: "#1a1414" },
         gait: { trot: 2.4, run: 4.5, swing: 0.3, lift: 0.5 },
+        eatReach: 1.95,          // (a long neck swings right down to the grass: no bow of the front legs)
         sitPitch: 0.4,
         extra: [
             // the patches (on the trunk's surface) + one over an eye
@@ -38,12 +39,13 @@ export function defineFarmSpecies(KIT) {
         plan: "quad",
         body: { len: 0.92, rx: 0.235, ry: 0.27, chest: 1.04, rump: 1.02 },
         legs: { len: 0.58, r: 0.046, paw: 0.058, thigh: 1.7, shoulder: 1.45, sock: 0.88, spread: 0.14 },
-        neck: { len: 0.4, r: 0.125, pitch: 0.78, up: 0.3 },
+        neck: { len: 0.46, r: 0.125, pitch: 0.78, up: 0.3 },
         head: { r: [0.11, 0.12, 0.165], muzzle: { len: 0.2, rx: 0.085, ry: 0.08, drop: -0.02 }, nose: 0, eye: 0.026, eyeX: 0.088, eyeY: 0.04, eyeZ: 0.07,
             ears: { kind: "long", len: 0.32, w: 0.095, at: [0.065, 0.1, -0.06], lean: 0.3, thick: 0.03 } },
         tail: { len: 0.5, r: 0.022, tip: 0.055, pitch: -1.3, up: 0.4, back: 0.9, tipAt: 0.25 },
         fur: { base: "#938A7E", belly: "#EDE5D6", muzzle: "#F1EADC", jaw: "#F1EADC", paws: HOOF, ears: "#847B70", earIn: "#EAD9C6", tail: "#938A7E", tailTip: "#4a433c", tongue: null, legs: "#8a8176" },
         gait: { trot: 2.2, run: 4.6, swing: 0.36, lift: 0.6 },
+        eatReach: 2.25,
         extra: [
             { type: "cap", bone: "neck", a: [0, 0.1, -0.12], b: [0, 0.36, 0.2], ra: 0.05, rb: 0.035, flat: 0.45, col: "#4a433c", steps: 2 },     // the mane
             { type: "ell", bone: "root", c: [0, 0.255, 0], r: [0.035, 0.03, 0.5], col: "#5a524a", seg: "small" },                                // the stripe down the back
@@ -62,6 +64,7 @@ export function defineFarmSpecies(KIT) {
         tail: { len: 0.1, r: 0.028, tip: 0.018, pitch: 1.25, curl: 0.2 },
         fur: { base: "#F5F0E6", belly: "#FFFFFF", muzzle: "#FBF6EE", jaw: "#FBF6EE", paws: HOOF, ears: "#E7DCC8", earIn: PINK, nose: "#C99", iris: "#E0BE48", eye: "#201810", tongue: null },
         gait: { trot: 1.5, run: 3.4, swing: 0.46, lift: 0.9 },
+        eatReach: 2.3,
         extra: [
             { type: "cap", bone: "head", mirror: true, a: [0.035, 0.07, -0.03], b: [0.06, 0.2, -0.12], ra: 0.02, rb: 0.007, col: "#CDBFA5", steps: 2 },    // horns, swept back
             { type: "cap", bone: "jaw", a: [0, -0.03, 0.02], b: [0, -0.13, 0.0], ra: 0.022, rb: 0.006, col: "beard", steps: 2 },                        // the beard

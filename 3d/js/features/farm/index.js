@@ -147,7 +147,7 @@ hook("hud", () => {
 });
 on("run:start", () => { F.spots = []; });
 // ── the living part (live.js): built when she's near a copy, dropped when she's far ──
-hook("hud", dt => { try { liveTick(dt, nearSpot); } catch (e) { if (!F.err) { F.err = true; console.error("[farm] live", e); } } });
+hook("hud", dt => { try { liveTick(dt, nearSpot); } catch (e) { if (!F.err) { F.err = String((e && e.stack) || e).slice(0, 400); console.error("[farm] live", e); } } });
 const today = () => liveDebug.today();
 
 /** The 12 plots (ci/careers §6.10 — the farmer career plugs in here): model-local rectangles + a world-space getter. */
