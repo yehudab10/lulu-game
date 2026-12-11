@@ -121,7 +121,7 @@ export const WORLD = {
     crossGap: 260, crossR: 7,      // a neighbour makes room for a dog (affectionate: it is about the neighbour)
     greetGap: 45, greetR: 5,       // her dog and a street dog say hello
     parrotGap: 95,                 // the parrot repeats something it "heard"
-    fetchDist: 7.5,                // m the ball flies
+    fetchDist: 5.5,                // m the ball flies (it lands inside the picture)
 };
 export const LINES = {
     kid: ["Can I pet him? Can I? Can I?", "Does he bite? My cousin's does.", "What's his NAME?", "Ma! MA! Look!", "He likes me. I can tell."],
@@ -138,11 +138,22 @@ export const LINES = {
 /** Sounds per species (audio.js sfxFoley families; "" = silent). */
 export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "" };
 
-/** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: in HER room (Ima's opinion: "not in
- *  my living room") — the console under the picture on the back wall, the bed + the bowl by her rug. A house without a
+/** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: the bed + the bowl just inside the front door (the first thing she
+ *  sees coming home), the console with the little ones in HER room (Ima: "not in my living room"). A house without a
  *  row here gets them along the door's wall. */
 export const HOME_SPOTS = {
-    luluHome: { console: [3.55, 1.7, 1.5708], bed: [8.2, 0.9, -0.6], bowl: [8.75, 1.55, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
+    luluHome: { console: [3.55, 1.7, 1.5708], bed: [2.45, 0.15, -0.9], bowl: [2.8, 0.95, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
+};
+
+/** How a pet "feels", in a word of its own (the 📱 row): species → { sulk, ok, happy }. */
+export const MOODS = {
+    dog:      { sulk: "moping by the door", ok: "content", happy: "tail going like mad" },
+    cat:      { sulk: "ignoring you", ok: "tolerating you", happy: "purring" },
+    parrot:   { sulk: "giving the silent treatment", ok: "chatty", happy: "showing off" },
+    rabbit:   { sulk: "hiding", ok: "nibbling", happy: "doing zoomies" },
+    hamster:  { sulk: "in its little house", ok: "busy", happy: "on the wheel" },
+    goldfish: { sulk: "sulking by the plant", ok: "blowing bubbles", happy: "doing laps" },
+    turtle:   { sulk: "in its shell", ok: "basking", happy: "on the move" },
 };
 
 

@@ -43,6 +43,19 @@ hamster, the goldfish and the turtle are met close up: bigger in their cage / bo
 the console leans the camera in, and each has a drawn close-up in 📱 — `pets-kit-small-close.png`; (7) faces: upper
 lids + brows on the dogs (each look its own), the parrot's brow, slit pupils on the cats; a blink is in the sheet.
 
+**The world pictures, round 2 (the coordinator's 10 points, 2026-12-11) — done, the full set retaken upright + sideways
+in Midwood in daylight (`scripts/tests3d/petspics.js`; every picture has a check that the animal is IN the frame):**
+a pet now keeps a step AHEAD and to the side of her (the camera walks behind her: it was hidden by her legs / off the
+bottom of a sideways phone), sits a step ahead turned to face her, and RUNS to catch up when it is far; the cat strolls
+to her side instead of staying behind; the parrot is bigger, out on her shoulder, and looks back; in the car the pet
+sits against the door with its head over the side, ears flapping from 3 m/s and its mouth open; the ball is big and
+red, lands inside the picture, and the dog trots back to her SIDE with it; the bed + the bowl are just inside her
+front door (the first thing she sees coming home), the little ones on their console in her room; the cat's bow is a bow
+under the chin; the 📱 card has one primary button, quiet rows for what it wears, and a mood word per species.
+The dark-green "camera inside a sign" picture was the test walking her into Midwood's welcome sign, not the pet (the pet
+has no part in the camera). Still weak, said plainly: `pets-home-little-ones-*` shows the console half behind her, and
+`pets-mp-pat.png` is two players at walking-camera distance (the camera is the game's own).
+
 **Left / known limits (honest list):**
 - A pet in a BORROWED ride (bus, cop car) is not drawn: those models have no seat (it is "in the car"; it reappears on foot).
 - In rooms the pet follows and sits; ✋ on it works in the street only (rooms: the bowl at home).
