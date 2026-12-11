@@ -122,6 +122,26 @@ class Builder {
         for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < ring; i++) { const a = base + j * R + i, b = a + R; this.idx.push(a, a + 1, b, a + 1, b + 1, b); }
         for (let i = 0; i < ring; i++) { this.idx.push(p0, base + i + 1, base + i); const a = base + (rows.length - 1) * R + i; this.idx.push(p1, a, a + 1); }
     }
+    /** ONE smooth body along z from elliptical rings (no seams between a chest, a waist and a rump).
+     *  o: { rings: [{ z, rx, ry, y }] (back → front), col, col2? (the belly: below `split` −1..1 of the ring), skin(x, y, z) } */
+    loft(o) {
+        const ws = this.S.big[0], base = this.n, c1 = rgb(o.col), c2 = o.col2 ? rgb(o.col2) : null, R = o.rings, n = R.length, split = o.split == null ? -0.45 : o.split;
+        const P = [];
+        for (let j = 0; j < n; j++) for (let i = 0; i <= ws; i++) { const ph = (i / ws) * Math.PI * 2; P.push([Math.cos(ph) * R[j].rx, R[j].y + Math.sin(ph) * R[j].ry, R[j].z, Math.sin(ph)]); }
+        const at = (j, i) => P[Math.max(0, Math.min(n - 1, j)) * (ws + 1) + ((i % ws) + ws) % ws];
+        for (let j = 0; j < n; j++) for (let i = 0; i <= ws; i++) {
+            const p = P[j * (ws + 1) + i], a = at(j, i + 1), b = at(j, i - 1), c = at(j + 1, i), d = at(j - 1, i);
+            _v.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]); _n.set(c[0] - d[0], c[1] - d[1], c[2] - d[2]); _n.crossVectors(_v, _n).normalize();      // (around × along z = outward)
+            if (!(_n.lengthSq() > 0.5)) _n.set(0, 0, j === 0 ? -1 : 1);
+            let col = c1; if (c2) { const k = 1 - sstep(split - 0.22, split + 0.22, p[3]); col = [c1[0] + (c2[0] - c1[0]) * k, c1[1] + (c2[1] - c1[1]) * k, c1[2] + (c2[2] - c1[2]) * k]; }
+            this.v(p[0], p[1], p[2], _n.x, _n.y, _n.z, col, o.skin(p[0], p[1], p[2]));
+        }
+        for (let j = 0; j < n - 1; j++) for (let i = 0; i < ws; i++) { const q = base + j * (ws + 1) + i, r = q + ws + 1; this.idx.push(q, q + 1, r, q + 1, r + 1, r); }
+        // the two ends
+        const end = (j, nz) => { const r = R[j]; this.v(0, r.y, r.z + nz * Math.max(r.rx, r.ry) * 0.6, 0, 0, nz, c1, o.skin(0, r.y, r.z)); return this.n - 1; };
+        const e0 = end(0, -1), e1 = end(n - 1, 1);
+        for (let i = 0; i < ws; i++) { this.idx.push(e0, base + i + 1, base + i); const q = base + (n - 1) * (ws + 1) + i; this.idx.push(e1, q, q + 1); }
+    }
     /** A ring (a collar). o: { c, r, tube, rot?: [x,y,z], col, bone | skin, squash?: [x, z] } — its axis is local Y. */
     ring(o) {
         const n = Math.max(8, this.S.ring + 4), m = 5, base = this.n, c1 = rgb(o.col), rot = o.rot ? _q.setFromEuler(_e.set(o.rot[0], o.rot[1], o.rot[2])).clone() : null, sq = o.squash || [1, 1];
@@ -207,23 +227,28 @@ function buildQuad(def, wear, tier) {
     ]);
     const I = sk.i, hips = I("hips"), chest = I("chest");
     const spine = (x, y, z) => { const w = sstep(-L * 0.42, L * 0.42, z); return [chest, w, hips, 1 - w]; };
-    // the trunk: one long body + a chest + a rump (the belly a lighter colour)
-    B.ell({ c: [0, H, 0], r: [rx, ry, L / 2 + ry * 0.55], col: f.base, col2: f.belly, split: -0.45, seg: "big", skin: spine });
-    B.ell({ c: [0, H + ry * (bd.chestUp || 0), L / 2 - ry * 0.1], r: [rx * (bd.chest || 1.05), ry * (bd.chest || 1.05), ry * 1.05], col: f.chest || f.base, col2: f.belly, split: -0.3, seg: "mid", bone: chest });
-    B.ell({ c: [0, H - ry * 0.02, -L / 2 + ry * 0.1], r: [rx * (bd.rump || 1), ry * (bd.rump || 1), ry * 1.05], col: f.rump || f.base, col2: f.belly, split: -0.45, seg: "mid", bone: hips });
+    // the trunk: ONE smooth loft — a rump, a waist, a deep chest (the belly a lighter colour)
+    const trunk = k => { const ch = bd.chest || 1.05, ru = bd.rump || 1, wa = bd.waist || 0.94, z0 = -L / 2 - ry * 0.62, z1 = L / 2 + ry * 0.62, out = [];
+        const prof = [[0, 0.3, 0], [0.06, 0.62 * ru, 0], [0.16, 0.9 * ru, 0], [0.3, ru, 0], [0.5, wa, 0], [0.7, ch, 0], [0.84, ch * 0.95, 0.4], [0.94, ch * 0.68, 0.8], [1, ch * 0.36, 1]];
+        for (const [t, r, up] of prof) out.push({ z: z0 + (z1 - z0) * t, rx: rx * r * k, ry: ry * r * k, y: H + ry * (bd.chestUp || 0) * up + ry * 0.06 * up });
+        return out; };
+    B.loft({ rings: trunk(1), col: f.base, col2: f.belly, split: -0.45, skin: spine });
     if (bd.shell) {       // (a turtle: a dome over everything + the flat plate under it)
         const s = bd.shell;
         B.ell({ c: [0, H + ry * 0.35, 0], r: [rx * s.w, ry * s.h, (L / 2 + ry) * s.l], col: f.shell, col2: f.shellRim || f.shell, split: -0.35, seg: "big", bone: I("root") });
         B.ell({ c: [0, H - ry * 0.25, 0], r: [rx * s.w * 0.92, ry * 0.5, (L / 2 + ry) * s.l * 0.92], col: f.belly, seg: "mid", bone: I("root") });
         for (const [x, z, r] of s.spots || []) B.ell({ c: [x * rx * s.w, H + ry * 0.35 + ry * s.h * Math.sqrt(Math.max(0.05, 1 - x * x - z * z)) * 0.97, z * (L / 2 + ry) * s.l], r: [r, r * 0.25, r], col: f.shellSpot || f.shellRim, seg: "small", bone: I("root") });
     }
-    // legs: a thigh / shoulder that thins to the paw, a soft knee; socks if the fur has them
+    // legs with JOINTS (bend 0 = a straight post … 1 = a dog's leg): the hind thigh comes forward to the knee and the shank
+    // goes back down to the hock; the front leg has an elbow behind it. Thick where it leaves the body, a paw at the end.
+    const bend = lg.bend == null ? 0.6 : lg.bend;
     for (const [n, x, z, back] of [["FL", sx, zf, 0], ["FR", -sx, zf, 0], ["BL", sx, zb, 1], ["BR", -sx, zb, 1]]) {
-        const up = I(n + "u"), lo = I(n + "l"), top = shY + (back ? ry * 0.15 : ry * 0.1), pawY = lg.paw * 0.55;
-        const sp = lg.splay || 0, fx = x + Math.sign(x) * sp;
-        B.cap({ a: [x, top, z], b: [fx, pawY + lg.r * 0.4, z], ra: lg.r * (back ? (lg.thigh || 1.5) : (lg.shoulder || 1.3)), rb: lg.r, col: f.legs || f.base, col2: f.paws, split: lg.sock == null ? 0.72 : lg.sock,
-            skin: t => { const yk = top + (pawY - top) * t, w = sstep(shY - knee - lg.len * 0.12, shY - knee + lg.len * 0.12, yk); const wt = t < 0.18 ? sstep(0, 0.18, t) : 1; return wt < 1 ? [up, wt, back ? hips : chest, 1 - wt] : [up, w, lo, 1 - w]; } });
-        B.ell({ c: [fx, pawY, z + lg.paw * 0.3], r: [lg.paw, lg.paw * 0.62, lg.paw * 1.25], col: f.paws || f.legs || f.base, seg: "small", bone: lo });
+        const up = I(n + "u"), lo = I(n + "l"), top = shY + (back ? ry * 0.18 : ry * 0.12), pawY = lg.paw * 0.55, col = f.legs || f.base;
+        const sp = lg.splay || 0, fx = x + Math.sign(x) * sp, ky = shY - knee, kz = z + (back ? 1 : -0.35) * lg.len * 0.22 * bend, az = z + (back ? -0.5 : 0.1) * lg.len * 0.22 * bend;
+        const r0 = lg.r * (back ? (lg.thigh || 1.5) : (lg.shoulder || 1.3)), r1 = lg.r * (back ? 1.12 : 1.08);
+        B.cap({ a: [x, top, z + (back ? -lg.len * 0.05 * bend : 0)], b: [(x + fx) / 2, ky, kz], ra: r0, rb: r1, col, steps: 2, skin: t => { const w = sstep(0, 0.3, t), k = sstep(0.75, 1.15, t) * 0.5; return w < 1 ? [up, w, back ? hips : chest, 1 - w] : [up, 1 - k, lo, k]; } });
+        B.cap({ a: [(x + fx) / 2, ky, kz], b: [fx, pawY + lg.r * 0.5, az], ra: r1, rb: lg.r * 0.9, col, col2: f.paws, split: lg.sock == null ? 0.45 : (lg.sock - 0.5) * 2, steps: 2, skin: t => { const k = 0.5 + sstep(0, 0.3, t) * 0.5; return [lo, k, up, 1 - k]; } });
+        B.ell({ c: [fx, pawY, az + lg.paw * 0.32], r: [lg.paw, lg.paw * 0.62, lg.paw * 1.25], col: f.paws || col, seg: "small", bone: lo });
     }
     // neck + head
     if (nk.len > 0.001) B.cap({ a: add3(nb, mul3(nd, -nk.len * 0.45 - ry * 0.25)), b: add3(hc, mul3(nd, -hd.r[2] * 0.3)), ra: nk.r * 1.25, rb: nk.r, col: f.neck || f.base, col2: undefined,
@@ -250,6 +275,9 @@ function buildQuad(def, wear, tier) {
         if (f.iris) B.ell({ c: add3(ec, [0, 0, er * 0.42]), r: [er * (hd.pupil || 0.55), er * 0.82, er * 0.5], col: f.eye || "#17131A", seg: "small", bone: eyes });
         B.ell({ c: add3(ec, [s * er * 0.3 + er * 0.12, er * 0.42, er * 0.62]), r: [er * 0.3, er * 0.3, er * 0.22], col: "#FFFFFF", seg: "small", bone: eyes });
     }
+    // a face of its own: upper lids (soft, sleepy, kind) and / or brows, in the fur's colour, on the head (they stay when it blinks)
+    if (hd.lid) for (const s of [1, -1]) B.ell({ c: [s * hd.eyeX, eyeAt[1] + er * (1.15 - hd.lid * 0.55), eyeAt[2] + er * 0.1], r: [er * 1.25, er * 0.6, er * 0.95], rot: [0.25, 0, -s * (hd.lidTilt || 0)], col: f.lid || f.head || f.base, seg: "small", bone: head });
+    if (hd.brow) for (const s of [1, -1]) B.cap({ a: [s * (hd.eyeX - er * 0.9), eyeAt[1] + er * (1.9 + (hd.browIn || 0)), eyeAt[2] + er * 0.15], b: [s * (hd.eyeX + er * 1.1), eyeAt[1] + er * (1.9 + (hd.browOut || 0)), eyeAt[2] - er * 0.2], ra: er * hd.brow, rb: er * hd.brow * 0.7, flat: 0.6, col: f.brow || f.ears || f.base, bone: head, steps: 1 });
     // ears
     const er0 = hd.ears;
     if (er0) for (const s of [1, -1]) {
@@ -291,13 +319,22 @@ function buildQuad(def, wear, tier) {
         const front = add3(c, mul3([0, -Math.cos(tilt) * 0 - Math.sin(np) * 0 - 0.0, 0], 1)), fdir = [0, -Math.sin(tilt), Math.cos(tilt)];
         const fp = add3(front, mul3(fdir, r));
         if (W.neck.shape === "collar") B.ell({ c: add3(fp, [0, -nk.r * 0.3, nk.r * 0.08]), r: [nk.r * 0.2, nk.r * 0.24, nk.r * 0.08], col: "#F2C230", seg: "small", skin: wsk });
-        if (W.neck.shape === "bandana") B.cap({ a: add3(fp, [0, -nk.r * 0.05, nk.r * 0.02]), b: add3(fp, [0, -nk.r * 1.5, nk.r * 0.05]), ra: nk.r * 0.95, rb: nk.r * 0.08, flat: 0.22, col: W.neck.col, skin: wsk, steps: 2 });
-        if (W.neck.shape === "bowtie") { for (const s of [1, -1]) B.cap({ a: add3(fp, [0, -nk.r * 0.1, nk.r * 0.1]), b: add3(fp, [s * nk.r * 0.95, -nk.r * 0.1, nk.r * 0.05]), ra: nk.r * 0.12, rb: nk.r * 0.42, flat: 0.35, col: W.neck.col, skin: wsk, steps: 1 }); B.ell({ c: add3(fp, [0, -nk.r * 0.1, nk.r * 0.14]), r: [nk.r * 0.17, nk.r * 0.2, nk.r * 0.14], col: W.neck.col, seg: "small", skin: wsk }); }
+        if (W.neck.shape === "bandana") {
+            B.cap({ a: add3(fp, [0, nk.r * 0.1, nk.r * 0.04]), b: add3(fp, [0, -nk.r * 1.75, nk.r * 0.12]), ra: nk.r * 1.12, rb: nk.r * 0.06, flat: 0.2, col: W.neck.col, skin: wsk, steps: 3 });
+            B.cap({ a: add3(fp, [0, -nk.r * 1.2, nk.r * 0.19]), b: add3(fp, [0, -nk.r * 1.78, nk.r * 0.16]), ra: nk.r * 0.42, rb: nk.r * 0.05, flat: 0.2, col: W.neck.trim || "#FFFFFF", skin: wsk, steps: 1 });
+            for (const s of [1, -1]) B.ell({ c: add3(fp, [s * nk.r * 0.5, -nk.r * 0.55, nk.r * 0.2]), r: [nk.r * 0.1, nk.r * 0.1, nk.r * 0.05], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
+        }
+        if (W.neck.shape === "bowtie") {
+            const u = Math.max(nk.r, hd.r[0] * 0.78), bc = add3(fp, [0, -u * 0.35, u * 0.2]), bw = u * 1.15;      // (sized by the HEAD: a bow you can read on a thin neck)
+            for (const s of [1, -1]) { B.cap({ a: bc, b: add3(bc, [s * bw, 0, -u * 0.08]), ra: u * 0.14, rb: u * 0.6, flat: 0.32, col: W.neck.col, skin: wsk, steps: 2 }); B.ell({ c: add3(bc, [s * bw, 0, -u * 0.06]), r: [u * 0.12, u * 0.6, u * 0.2], col: W.neck.col, seg: "small", skin: wsk }); }
+            B.ell({ c: add3(bc, [0, 0, u * 0.08]), r: [u * 0.26, u * 0.32, u * 0.22], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
+        }
     }
     if (W.body) {
         const k = 1.09, col = W.body.col, trim = W.body.trim || "#FFFFFF";
-        B.ell({ c: [0, H, L * 0.04], r: [rx * k, ry * k, (L / 2 + ry * 0.55) * 0.84], col, col2: trim, split: -0.84, splitAxis: "z", soft: 0.04, seg: "big", skin: spine });
-        B.ell({ c: [0, H + ry * (bd.chestUp || 0), L / 2 - ry * 0.1], r: [rx * (bd.chest || 1.05) * k, ry * (bd.chest || 1.05) * k, ry * 1.05 * k], col, seg: "mid", bone: chest });
+        const rings = trunk(k).slice(2, 8);
+        B.loft({ rings, col, skin: spine });
+        B.ring({ c: [0, rings[0].y, rings[0].z], r: Math.max(rings[0].rx, rings[0].ry) * 0.99, tube: ry * 0.07, rot: [Math.PI / 2, 0, 0], squash: [rings[0].rx / Math.max(rings[0].rx, rings[0].ry), rings[0].ry / Math.max(rings[0].rx, rings[0].ry)], col: trim, bone: hips });
         for (const [n, x] of [["FL", sx], ["FR", -sx]]) B.cap({ a: [x, shY + ry * 0.1, zf], b: [x, shY - knee * 0.75, zf], ra: lg.r * (lg.shoulder || 1.3) * 1.25, rb: lg.r * 1.3, col, col2: trim, split: 0.8, bone: I(n + "u"), steps: 2 });
     }
     return { geo: B.geometry(), sk, dim: { H, L, leg: lg.len, ry, rx, knee, paw: lg.paw, neck: nk.len, shY, zf, zb, hc, tail: tl.len, tailPitch: tp }, plan: "quad" };
@@ -327,9 +364,11 @@ function buildBird(def, wear, tier) {
     // the beak
     const bt = add3(hc, [0, -hd.r * 0.1 + (bk.up || 0), hd.r * 0.82]);
     if (bk.kind === "hook") {
-        B.ell({ c: add3(bt, [0, 0, bk.len * 0.25]), r: [bk.r, bk.r * 1.05, bk.len * 0.62], col: f.beak, seg: "mid", bone: head });
-        B.ell({ c: add3(bt, [0, -bk.r * 0.75, bk.len * 0.62]), r: [bk.r * 0.5, bk.r * 0.8, bk.r * 0.55], col: f.beakTip || f.beak, seg: "small", bone: head });
-        B.ell({ c: add3(bt, [0, -bk.r * 0.85, bk.len * 0.1]), r: [bk.r * 0.72, bk.r * 0.5, bk.len * 0.42], col: f.beakLow || f.beakTip || f.beak, seg: "small", bone: I("jaw") });
+        const mid = add3(bt, [0, bk.r * 0.15, bk.len * 0.55]), tip = add3(bt, [0, -bk.r * 1.25, bk.len * 0.72]);
+        B.cap({ a: add3(bt, [0, bk.r * 0.1, -bk.len * 0.2]), b: mid, ra: bk.r * 1.05, rb: bk.r * 0.78, col: f.beak, bone: head, steps: 2 });
+        B.cap({ a: mid, b: tip, ra: bk.r * 0.78, rb: bk.r * 0.1, col: f.beak, col2: f.beakTip, split: 0.55, bone: head, steps: 3 });
+        B.ell({ c: add3(bt, [0, bk.r * 0.7, bk.len * 0.22]), r: [bk.r * 0.32, bk.r * 0.14, bk.len * 0.3], col: f.beakShine || "#FFFFFF", seg: "small", bone: head });
+        B.cap({ a: add3(bt, [0, -bk.r * 0.75, -bk.len * 0.15]), b: add3(bt, [0, -bk.r * 1.0, bk.len * 0.38]), ra: bk.r * 0.62, rb: bk.r * 0.2, col: f.beakLow || f.beakTip || f.beak, bone: I("jaw"), steps: 2 });
     } else if (bk.kind === "bill") {
         B.ell({ c: add3(bt, [0, 0, bk.len * 0.45]), r: [bk.r, bk.r * 0.38, bk.len * 0.6], col: f.beak, seg: "mid", bone: head });
         B.ell({ c: add3(bt, [0, -bk.r * 0.4, bk.len * 0.38]), r: [bk.r * 0.85, bk.r * 0.22, bk.len * 0.5], col: f.beakLow || f.beak, seg: "small", bone: I("jaw") });
@@ -340,13 +379,22 @@ function buildBird(def, wear, tier) {
     const eyes = I("eyes"), er = hd.eye;
     for (const s of [1, -1]) {
         const ec = [s * (hd.eyeX == null ? hd.r * 0.78 : hd.eyeX), eyeAt[1], eyeAt[2]];
+        if (hd.ring) B.ell({ c: add3(ec, [-s * er * 0.25, 0, 0]), r: [er * 0.6, er * (1 + hd.ring), er * (1 + hd.ring)], col: f.eyeRing || "#FFFFFF", seg: "small", bone: head });
         B.ell({ c: ec, r: [er * 0.7, er * 1.1, er], col: f.eye || "#17131A", seg: "small", bone: eyes });
         B.ell({ c: add3(ec, [s * er * 0.5, er * 0.4, er * 0.35]), r: [er * 0.25, er * 0.3, er * 0.3], col: "#FFFFFF", seg: "small", bone: eyes });
+        if (hd.brow) B.cap({ a: add3(ec, [s * er * 0.2, er * (1.7 + (hd.browIn || 0)), er * 1.3]), b: add3(ec, [s * er * 0.3, er * (1.9 + (hd.browOut || 0)), -er * 1.4]), ra: er * hd.brow, rb: er * hd.brow * 0.6, col: f.brow || f.head || f.base, bone: head, steps: 1 });
     }
     // wings (folded along the body), tail feathers
     for (const s of [1, -1]) {
         const wc = add3([s * shoulder[0], shoulder[1], shoulder[2]], add3(mul3(up, -wg.len * 0.46), mul3(fw, -wg.w * 0.15)));
-        B.ell({ c: wc, r: [wg.thick || 0.012, wg.len * 0.55, wg.w * 0.5], rot: [tilt + (wg.sweep || 0.25), 0, 0], col: f.wing || f.base, col2: f.wingTip, split: -0.25, soft: 0.2, seg: "mid", bone: I(s > 0 ? "wingL" : "wingR") });
+        const wb = I(s > 0 ? "wingL" : "wingR"), wr = [tilt + (wg.sweep || 0.25), 0, 0], th = wg.thick || 0.012;
+        B.ell({ c: wc, r: [th, wg.len * 0.5, wg.w * 0.5], rot: wr, col: f.wing || f.base, seg: "mid", bone: wb });
+        // feather steps: three rows of flight feathers down the wing's trailing edge, each a shade on
+        const down = [0, -Math.cos(wr[0]), -Math.sin(wr[0])], bk2 = [0, Math.sin(wr[0]), -Math.cos(wr[0])], cols = [f.wingMid || f.wing || f.base, f.wingTip || f.wing || f.base, f.wingEnd || f.wingTip || f.base];
+        for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) {
+            const o = add3(wc, add3(mul3(down, wg.len * (0.12 + r * 0.2)), add3(mul3(bk2, wg.w * (0.02 - q * 0.3)), [s * th * (0.9 + r * 0.35), 0, 0])));
+            B.ell({ c: o, r: [th * 0.6, wg.len * 0.19, wg.w * 0.2], rot: wr, col: cols[r], seg: "small", bone: wb });
+        }
     }
     if (tl && tl.len > 0) {
         const tp = tl.pitch == null ? -1.0 : tl.pitch, td = [0, Math.sin(tp), -Math.cos(tp)];
@@ -357,7 +405,7 @@ function buildBird(def, wear, tier) {
     for (const s of [1, -1]) {
         const li = I(s > 0 ? "legL" : "legR"), x = s * lg.spread, z = lg.z || 0;
         B.cap({ a: [x, lg.len + bd.r[1] * 0.2, z], b: [x, lg.r, z], ra: lg.r * (lg.thigh || 1.6), rb: lg.r, col: f.feet || f.beak, bone: li, steps: 2 });
-        B.ell({ c: [x, lg.r * 0.9, z + lg.foot * 0.35], r: [lg.foot * 0.55, lg.r * 0.9, lg.foot * 0.8], col: f.feet || f.beak, seg: "small", bone: li });
+        for (const [a, len] of [[-0.5, 1], [0, 1.1], [0.5, 1], [Math.PI, 0.7]]) B.cap({ a: [x, lg.r * 0.9, z], b: [x + Math.sin(a) * lg.foot * len, lg.r * 0.6, z + Math.cos(a) * lg.foot * len], ra: lg.r * 0.9, rb: lg.r * 0.55, col: f.feet || f.beak, bone: li, steps: 1, ring: 4 });
     }
     addExtras(B, def, sk);
     const W = wear || {};

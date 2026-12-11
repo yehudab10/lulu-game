@@ -440,6 +440,8 @@ function encTick(dt, show) {
     for (const [key, P] of ENC) if (!keep.has(key)) { P.obj.removeFromParent(); ENC.delete(key); }
 }
 function encClear() { for (const P of ENC.values()) P.obj.removeFromParent(); ENC.clear(); }
+/** Every ghost with its peer: fn(id, peer, ghost) — read-only (features/pets/net.js draws each player's pet beside her). */
+export function eachGhost(fn) { for (const id in ghosts) { const g = ghosts[id], p = MP.peers[id]; if (g && p) fn(id, p, g); } }
 export const encDebug = () => [...ENC.entries()].map(([k, P]) => ({ key: k, kind: P.kind, x: +P.obj.position.x.toFixed(1), z: +P.obj.position.z.toFixed(1) }));
 
 /** Where a shown ghost's name tag is on screen (client px) + its half size, or null. */

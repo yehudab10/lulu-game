@@ -39,12 +39,12 @@ module.exports = {
     console.log("    triangles (low / medium / high): " + Object.entries(tris).map(([k, v]) => `${k} ${v.low}/${v.medium}/${v.high}`).join(" · "));
     t.check("every species + look builds at every graphics level", Object.values(tris).every(v => v.low > 50 && v.medium > v.low && v.high > v.medium));
     t.check("LOW is ≤ half of HIGH's triangles", Object.values(tris).every(v => v.low <= v.high * 0.5), JSON.stringify(tris));
-    t.check("ceilings: HIGH ≤ 5,200 · MEDIUM ≤ 3,000 · LOW ≤ 1,600 triangles an animal", Object.values(tris).every(v => v.high <= 5200 && v.medium <= 3000 && v.low <= 1600), JSON.stringify(tris));
+    t.check("ceilings: HIGH ≤ 5,200 · MEDIUM ≤ 3,100 · LOW ≤ 1,700 triangles an animal", Object.values(tris).every(v => v.high <= 5200 && v.medium <= 3100 && v.low <= 1700), JSON.stringify(tris));
     t.check("one skinned mesh (+ a ground blob): ≤ 2 draws an animal", await g(`(() => { const a = ${K}.K.makeAnimal("dog", { look: "goofy" }); let n = 0; a.group.traverse(o => { if (o.isMesh) n++; }); a.dispose(); return n; })()`) <= 2);
     t.check("a collar + a sweater are part of the same mesh (still ≤ 2 draws, more triangles)", await g(`(() => { const a = ${K}.K.makeAnimal("dog", { look: "goofy" }), t0 = a.tris; a.dress({ neck: { shape: "bandana", col: "#F2B01E" }, body: { shape: "sweater", col: "#C2456B" } }); let n = 0; a.group.traverse(o => { if (o.isMesh) n++; }); const ok = n <= 2 && a.tris > t0; a.dispose(); return ok; })()`));
 
     // ── the line-up ──
-    await g(`(() => { const S = ${K}; S.clear(); const L = ${JSON.stringify(ALL)}; const xs = [-0.9, -0.1, 0.75, 1.4, 1.95, 2.45, 2.9, 3.3, 3.6, 3.85]; L.forEach(([id, look], i) => { const a = S.add(id, { look, x: xs[i] - 1.6, z: 0, h: 0.5, y: id === "goldfish" ? 0.12 : 0 }); a.mood(0.6).wag(id === "dog" ? 0.7 : 0); }); S.look(0.3, 0.75, 5.2, 0.3, 0.3, 0, 30); return true; })()`);
+    await g(`(() => { const S = ${K}; S.clear(); const L = ${JSON.stringify(ALL)}; const xs = [-0.9, -0.1, 0.75, 1.4, 1.95, 2.45, 2.9, 3.3, 3.6, 3.85]; L.forEach(([id, look], i) => { const a = S.add(id, { look, x: xs[i] - 1.2, z: 0, h: 0.5, y: id === "goldfish" ? 0.12 : 0 }); a.mood(0.6).wag(id === "dog" ? 0.7 : 0); }); S.look(0.3, 0.8, 5.6, 0.3, 0.3, 0, 30); return true; })()`);
     await t.frames(40);
     t.check("the line-up: nothing has a NaN bone", (await g(`${K}.bad()`)).length === 0);
     await t.shot("lineup");
@@ -65,8 +65,14 @@ module.exports = {
       }
       t.check(`${id}.${look}: every clip played (${clips.length}), no NaN, about ${(size.h * 100).toFixed(0)} cm tall`, true);
     }
+    // a blink, caught (the sheet shows it) + the three small ones, close
+    await g(`(() => { const S = ${K}; S.clear(); const a = S.add("dog", { look: "goofy", h: 0.5 }), b = S.add("cat", { look: "tabby", h: 0.5, x: 0.75 }); a.L.blink = 9; b.L.blink = 9; S.look(0.9, 0.75, 1.9, 0.3, 0.5, 0, 28); return true; })()`);
+    await t.frames(10); await t.shot("blink");
+    t.check("a blink shuts the eyes (the eye bone flattens)", await g(`${K}.list[0].bone("eyes").scale.y < 0.2`));
+    await g(`(() => { const S = ${K}; S.clear(); S.add("hamster", { look: "golden", h: 0.6, x: -0.14 }); S.add("turtle", { look: "box", h: 0.5, x: 0.04 }); S.add("goldfish", { look: "gold", h: 0.9, x: 0.2, y: 0.05 }); S.look(0.14, 0.2, 0.95, 0.03, 0.04, 0, 30); return true; })()`);
+    await t.frames(16); await t.shot("small-close");
     // dressed
-    await g(`(() => { const S = ${K}; S.clear(); const W = [{ neck: { shape: "collar", col: "#D7263D" } }, { neck: { shape: "bandana", col: "#F2B01E" } }, { neck: { shape: "bowtie", col: "#1B1B26" } }, { body: { shape: "sweater", col: "#C2456B" }, neck: { shape: "collar", col: "#2E6FD9" } }]; W.forEach((w, i) => S.add(i === 2 ? "cat" : "dog", { look: i === 0 ? "fluffy" : i === 2 ? "tuxedo" : i === 1 ? "goofy" : "sausage", wear: w, x: [-0.75, 0.05, 0.7, 1.15][i], h: 0.55 }).mood(0.6)); S.add("parrot", { look: "green", wear: { neck: { shape: "bowtie", col: "#D7263D" } }, x: 1.75, h: 0.5 }); S.look(0.9, 0.75, 3.6, 0.45, 0.3, 0, 30); return true; })()`);
+    await g(`(() => { const S = ${K}; S.clear(); const W = [{ neck: { shape: "collar", col: "#D7263D" } }, { neck: { shape: "bandana", col: "#17A7B8", trim: "#FFFFFF" } }, { neck: { shape: "bowtie", col: "#C2185B", trim: "#FFD54F" } }, { body: { shape: "sweater", col: "#C2456B" }, neck: { shape: "collar", col: "#2E6FD9" } }]; W.forEach((w, i) => S.add(i === 2 ? "cat" : "dog", { look: i === 0 ? "fluffy" : i === 2 ? "tuxedo" : i === 1 ? "goofy" : "sausage", wear: w, x: [-0.75, 0.05, 0.7, 1.15][i], h: 0.55 }).mood(0.6)); S.add("parrot", { look: "green", wear: { neck: { shape: "bowtie", col: "#C2185B", trim: "#FFD54F" } }, x: 1.75, h: 0.5 }); S.look(0.9, 0.75, 3.6, 0.45, 0.3, 0, 30); return true; })()`);
     await t.frames(24);
     await t.shot("dressed");
     // a herd

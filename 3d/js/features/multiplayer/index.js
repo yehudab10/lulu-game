@@ -27,7 +27,7 @@ import * as WC from "./worldclock.js";
 import * as MEMORY from "./memory.js";
 import "./roommem.js";      // (🧠 ctx.roomMemory — a room remembers, golden rule 11 (d))
 import { MP, DI_PER_M, X_PER_M, X_MID } from "./net.js";
-import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug } from "./ghosts.js";
+import { updateGhosts, clearGhosts, ghostStats, ghostAt, tagOnScreen, encDebug, eachGhost } from "./ghosts.js";
 import * as U from "./ui.js";
 import { tone } from "../parking/sfx.js";
 import { worldClockAt } from "../../core/daytime.js";
@@ -160,6 +160,8 @@ function myPose() {
     // 🎭 her encounter's cars near her (≤ 3, within 110 m): strangers see them as puppets around her (net.js ENC_KINDS) — not
     // in a group (friends get the group's own presence), not law's units (the chase above draws those)
     me.ec = !(ctx.party && ctx.party.active) ? encounterCars(foot) : null;       // (on foot too: measured from where she walks)
+    // 🐾 her pet (features/pets/net.js › mine: null when she has none with her) — everyone near her draws it
+    { let pe = null; try { pe = ctx.pets && ctx.pets.wireNow ? ctx.pets.wireNow() : null; } catch (e) { pe = null; } me.pe = pe; }
     // 🎳 her game in the alley (a public room): everyone in the alley watches it on its lane (lanes/net.js publicWire)
     { let bw = null; try { bw = me.in && me.in[0] === "lanes" && ctx.lanes && ctx.lanes.publicWire ? ctx.lanes.publicWire() : null; } catch (e) { bw = null; } me.bw = bw; }
     // 🎡 at the casino: when she walked in + the roulette spin she has a bet on (features/casino/roulette.js — who draws the shared wheel's number)
@@ -494,6 +496,8 @@ Object.defineProperty(ctx.mp, "allowed", { get: () => N.allowed() });
 Object.defineProperty(ctx.mp, "online", { get: onlineOn });
 Object.defineProperty(ctx.mp, "near", { get: () => Object.values(MP.peers).filter(p => p.onScreen).length });
 ctx.mp.ghostStats = ghostStats;
+/** Every OTHER player drawn in the street right now: fn(id, peer, ghost { obj, body, person, shown }) — features/pets draws their pets. */
+ctx.mp.eachGhost = eachGhost;
 addMenuItem("settings", {
     id: "online", order: 58,
     visible: () => N.allowed(),

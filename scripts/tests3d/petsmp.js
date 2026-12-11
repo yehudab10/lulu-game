@@ -1,0 +1,115 @@
+// 🐾👀 PETS, SEEN BY ANOTHER PLAYER (ci/pets, roadmap 65; golden rule 11) — two pages against the LOCAL relay (never
+// production), strangers in the EVERYONE room. Her pet rides the update she already sends (`d.pe`, 0 extra messages):
+//   CAR     B drives with a dog → on A's screen the dog sits in B's car
+//   FOOT    B gets out → A sees the same dog (species, look, picked name, its bandana) on the ground beside B, sitting
+//   TRICK   B asks for PAW → ONE small event → A's copy gives the paw
+//   PAT     A walks up and ✋ pets B's dog → a heart on A's screen, B's own dog wiggles (one event, nothing paid)
+//   HELLO   A has a dog too → the two dogs look at each other
+//   COST    the bytes the pet adds to an update; events sent
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+let relay = null;
+const PORT = 29000 + (process.pid % 20000);
+const URL = `ws://127.0.0.1:${PORT}`;
+const Q = url => `&enable=multiplayer,foot,pets&mpurl=${encodeURIComponent(url)}`;
+const S = `ctx.mp._debug`;
+const PLACE = (s, d) => `(() => { ctx.traffic.clear(); ctx.traffic.config.enabled = false; const p = ctx.world.road.point(${s}, ${d}, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = ${s}; ctx.car.d = ${d}; ctx.car.vx = ctx.car.vz = 0; ctx.car.vF = 0; return true; })()`;
+const HOLD = `(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, true)`;
+const DOG = { list: [{ id: "p1", sp: "dog", look: "goofy", name: 3, mood: 80, wear: { neck: "bandana" }, tricks: ["sit", "paw"], learn: { reps: 0, day: "" }, day: "", pets: 0, plays: 0 }], active: "p1", seq: 1, bag: {}, own: ["bandana"], ima: "", v: 1 };
+const SAVE3D = pets => ({ settings: { quality: "medium" }, f: Object.assign({ meta: { tutorialDone: true } }, pets ? { pets } : {}) });
+
+module.exports = {
+  name: "petsmp",
+  viewport: { width: 960, height: 540 },
+  query: Q(URL),
+  save2d: { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Pet Watcher" },
+  save3d: SAVE3D(null),
+  async run(t) {
+    relay = await startRelay(PORT);
+    setWallCap(8 * 60000);
+    const pages = [];
+    try { await body(t, pages); }
+    catch (e) { t.check("petsmp threw", false, String(e && e.stack || e).slice(0, 400)); }
+    finally {
+      for (const p of pages) {
+        t.check(`${p.label}: no page errors`, p.errors.length === 0, p.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | "));
+        try { await p.page.close(); } catch (e) { }
+      }
+      relay.kill();
+    }
+  },
+};
+
+async function body(t, pages) {
+  const A = hostPage(t), g = t.game;
+  const drive = async P => {
+    await P.game(`L3.startRun({ mode: "cruise", quick: true })`);
+    await P.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run starts");
+    if (await P.game(`ctx.foot.active`)) { await P.game(`(ctx.foot.end("test"), true)`); await P.frames(3); }
+    if (await P.game(`L3.state`) !== "playing") { await P.game(`(L3.setState("playing"), true)`); await P.frames(3); }
+    await P.game(HOLD);
+  };
+  await drive(A); await g(PLACE(400, 1.75));
+  if (!await A.until(`${S}.connected`, "A: online")) return;
+  t.check("A has no pet: nothing of hers on the wire", (await g(`ctx.pets.wireNow()`)) === null);
+
+  const B = await guestPage(t, "B", { totalCoins: 500, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Dog Owner" }, Q(URL), undefined, SAVE3D(DOG));
+  pages.push(B);
+  await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
+  await drive(B); await B.game(PLACE(412, 5.5));
+  await B.until(`${S}.connected`, "B: online");
+  t.check("B's save has her dog, wearing its bandana", await B.game(`ctx.pets.active() && ctx.pets.active().species === "dog" && ctx.pets.active().wear.neck === "bandana"`));
+  if (!await A.until(`Object.values(${S}.peers).some(p => p.onScreen)`, "A sees B", 60000)) return;
+  const pups = () => g(`ctx.pets.netDebug().pups`);
+
+  // ── CAR ──
+  await A.until(`ctx.pets.netDebug().pups.some(p => p.letter === "c" && p.visible)`, "A sees B's dog in B's car", 40000);
+  let P = (await pups())[0] || {};
+  t.check("in B's car on A's screen: the SAME dog (goofy, its picked name, the bandana), riding", P.sp === "dog" && P.look === "goofy" && P.wear && P.wear.neck === "bandana" && P.clip === "ride" && !!P.attached, JSON.stringify(P));
+  t.check("its name is the picked one B chose", P.name === await B.game(`ctx.pets.active().name`), P.name);
+  const pe = await B.game(`ctx.pets.wireNow()`), bytes = JSON.stringify(pe).length + 6;
+  t.check(`the cost: ${bytes} bytes on the update she already sends (≤ 40), 0 extra messages`, bytes <= 40, JSON.stringify(pe));
+
+  // ── FOOT ──
+  await B.game(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+  await B.until(`ctx.foot.phase === "walk"`, "B walking");
+  await A.until(`ctx.mp.ghostStats().kinds.includes("foot")`, "A sees B walking", 30000);
+  await A.until(`ctx.pets.netDebug().pups.some(p => p.letter === "s" && p.visible && !p.attached && p.clip === "sit")`, "A sees B's dog sit beside her", 40000);
+  P = (await pups())[0] || {};
+  const bw = await B.game(`(() => { const c = ctx.pets.world.W.comp; return { x: c.x, z: c.z }; })()`);
+  t.check("on the ground on A's screen where it is on B's (within 1.5 m), sitting", P.clip === "sit" && Math.hypot(P.x - bw.x, P.z - bw.z) < 1.5, JSON.stringify({ P, bw }));
+  await t.shot("A-sees-dog");
+
+  // ── TRICK ──
+  const sent0 = await B.game(`ctx.pets.netDebug().sent`);
+  await B.game(`(ctx.pets.world.doTrick(ctx.pets.world.activeRaw(), { id: "paw", name: "Paw", anim: "paw" }), true)`);
+  await A.until(`ctx.pets.netDebug().pups.some(p => p.clip === "paw")`, "A sees the dog give its paw", 20000);
+  console.log("    A's log: " + JSON.stringify(await g(`ctx.pets.netDebug().log`)) + " · B sent " + (await B.game(`ctx.pets.netDebug().sent`)));
+  t.check("a trick is ONE small event", (await B.game(`ctx.pets.netDebug().sent`)) - sent0 === 1 && (await g(`ctx.pets.netDebug().got`)) === 1);
+  await t.shot("A-sees-paw");
+  await A.frames(70);
+
+  // ── PAT ──
+  await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+  await A.until(`ctx.foot.phase === "walk"`, "A walking");
+  await g(`(() => { const F = ctx.foot.debug.F, p = ctx.pets.netDebug().pups[0]; F.pos.set(p.x + 0.9, 0.05, p.z + 0.4); F.vel.set(0, 0, 0); return true; })()`);
+  await A.frames(12);
+  const lab = await g(`(ctx.foot.spots().map(s => { try { return s.pos && s.pos() ? (typeof s.label === "function" ? s.label() : s.label) : ""; } catch (e) { return ""; } }).find(l => /PET /.test(l || "")) || "")`);
+  t.check("A stands by B's dog: ✋ offers to pet it, by name", /🐾 PET /.test(lab), lab);
+  const coinsA = await g(`ctx.pets.debug.coins()`), coinsB = await B.game(`ctx.pets.debug.coins()`);
+  await g(`(ctx.foot.spots().find(s => { try { return s.pos && s.pos() && /PET /.test(s.label()); } catch (e) { return false; } }).act(), true)`);
+  await A.frames(6);
+  t.check("on A's screen the dog wiggles", (await pups())[0].clip === "happy");
+  await B.until(`ctx.pets.netDebug().log.some(l => l.kind === "patted")`, "B's own dog feels it (one event)", 20000);
+  t.check("… B's dog wiggles on B's screen", await B.game(`ctx.pets.world.W.comp.animal.clip === "happy"`));
+  await A.frames(20);
+  t.check("nobody was paid, nothing was taken", (await g(`ctx.pets.debug.coins()`)) === coinsA && (await B.game(`ctx.pets.debug.coins()`)) === coinsB && await B.game(`ctx.pets.mine().length === 1`));
+
+  // ── HELLO: two dogs ──
+  await g(`(ctx.pets.adopt("dog", { look: "sausage", free: true }), true)`);
+  await A.until(`ctx.pets.world.W.comp && ctx.pets.world.W.where === "foot"`, "A's own dog is out with her");
+  await B.until(`ctx.pets.netDebug().pups.some(p => p.sp === "dog" && p.look === "sausage" && p.visible)`, "B sees A's new dog", 40000);
+  await g(`(() => { const c = ctx.pets.world.W.comp, p = ctx.pets.netDebug().pups[0]; c.place(p.x + 1.2, p.z + 0.2, 0); return true; })()`);
+  await A.until(`ctx.pets.world.W.greet > 0`, "the two dogs say hello on A's screen", 20000);
+  await t.shot("two-dogs");
+  t.check("strangers' pets are capped (≤ 4 drawn) and built on LOW", await g(`ctx.pets.netDebug().pups.length <= 4`));
+}
