@@ -208,7 +208,7 @@ module.exports = {
     // ════ 5. the wash + the check-up ════
     await step("services", async () => {
       const b = await coins();
-      await put(5.2, 3.4, 0);
+      await put(4.45, 3.7, 0);
       t.L(`(${R}.use(${R}.hots.find(h => h.id === "groom")), true)`);
       await t.until(`__lulu3d.ctx.dialogOpen`, "Shaindy asks", 6000);
       await t.tap(0); await t.frames(4); await t.tap(0);            // (the line finishes, then: Yes)
@@ -219,7 +219,7 @@ module.exports = {
       t.check("wash: the puppy comes out fluffed", await t.L(`!!${R}.data.fols[0].fluffed`));
       for (let k = 0; k < 6 && await g(`!!ctx.dialogOpen`); k++) { await t.tap(0); await t.frames(6); }
       const b2 = await coins();
-      await put(-5.4, 3.3, 0);
+      await put(-4.3, 3.6, 0);
       t.L(`(${R}.use(${R}.hots.find(h => h.id === "vet")), true)`);
       await t.until(`__lulu3d.ctx.dialogOpen`, "Dr. Katz asks", 6000);
       for (let k = 0; k < 8 && !await t.L(`${R}.data.doing === "vet"`); k++) { await t.tap(0); await t.frames(6); }

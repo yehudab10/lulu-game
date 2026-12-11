@@ -13,7 +13,7 @@ import * as kit from "../../shops/kit.js";
 import { openCard, cardTick, cardOpen, closeCard } from "../../shops/card.js";
 import * as H from "../../../hud.js";
 import { L, CHIPS, LOOK } from "./data.js";
-import { LAY } from "./layout.js";
+import { LAY, camTo, camBack } from "./layout.js";
 import { make, looksOf, namesOf, portrait } from "./animals.js";
 import { svgMark } from "./art.js";
 import { addFollower } from "./shop.js";
@@ -57,9 +57,7 @@ export function meet(rt, penId) {
     }));
     return rt.runMode({
         start() {
-            rt.focusAt = new THREE.Vector3(lay.focus[0], lay.focus[1], lay.focus[2]);
-            // (the camera comes in close on the pen: the animal is the picture, the card sits under it)
-            if (lay.cam) { rt.data.cam0 = rt.def.cam; rt.def.cam = Object.assign({}, rt.def.cam, lay.cam); rt.yaw = lay.cam.yaw; }
+            camTo(rt, lay, THREE);        // (the camera comes in close on the pen: the animal is the picture, the card sits under it)
             P.want = cur;
             openCard({
                 title: `<span class="pst-t">${svgMark(18)} ${P.def.title || sp.name}</span>`, tiles, focus: cur,
@@ -69,11 +67,9 @@ export function meet(rt, penId) {
             });
         },
         update(r, dt, Pin) { return !cardTick(Pin); },
-        stop() { if (cardOpen()) closeCard(true); rt.focusAt = null; if (!got || rt.disposed) { P.want = null; camBack(rt); } },
+        stop() { if (cardOpen()) closeCard(true); if (!got || rt.disposed) { P.want = null; camBack(rt); } },
     }).then(() => (got && !rt.disposed ? walkOut(rt, P, got) : null));
 }
-
-function camBack(rt) { if (rt.data.cam0) { rt.def.cam = rt.data.cam0; rt.data.cam0 = null; rt.yaw = rt.def.cam.yaw || 0; } }
 
 /** It's hers: the gate swings, it comes out to her, the pen gets a new friend a little later. */
 function walkOut(rt, P, got) {
@@ -89,7 +85,7 @@ function walkOut(rt, P, got) {
     tone(659, 0.09, "triangle", 0.09); tone(880, 0.12, "triangle", 0.09, 0, 0.1); tone(1175, 0.2, "triangle", 0.09, 0, 0.22);
     const dur = comes === "heel" || comes === "aloof" ? 1.9 : 1.3;
     return rt.runMode({
-        start() { rt.focusAt = new THREE.Vector3(lay.focus[0], lay.focus[1], lay.focus[2]); rt.luluPose = { cheer: true }; },
+        start() { camTo(rt, lay, THREE); rt.luluPose = { cheer: true }; },
         update(r, dt) {
             t += dt;
             const u = Math.min(1, t / dur), e = u * u * (3 - 2 * u), o = m.a.obj;
@@ -116,7 +112,7 @@ function walkOut(rt, P, got) {
             return u >= 1;
         },
         stop() {
-            rt.focusAt = null; rt.luluPose = null; camBack(rt);
+            rt.luluPose = null; camBack(rt);
             P.want = null;
             m.gone = true;
             addFollower(rt, { a: m.a, sp: sp.id, look: got.look, comes, pet: got.pet, isNew: true });

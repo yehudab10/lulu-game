@@ -15,10 +15,21 @@ export const LAY = {
     turtle: { area: { x0: -6.75, x1: -6.35, z0: 1.55, z1: 2.3 }, y: 0.97, front: { x: -6.25, z: 1.9, h: Math.PI / 2 }, hot: { x: -5.3, z: 2.45 }, focus: [-6.5, 0.6, 1.9], cam: { dist: 2.6, height: 1.5, yaw: Math.PI / 2 } },
     counter: { x0: 0.3, x1: 3.9, z0: 3.75, z1: 4.35, clerk: { x: 2.2, z: 4.95 }, hot: { x: 2.2, z: 3.05 } },
     shelves: { x0: -4.3, x1: -0.9, hot: { x: -2.6, z: 4.0 }, podium: { x: -0.35, y: 0.5, z: 4.45 }, focus: [-0.35, 0.85, 4.45] },
-    groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 5.2, z: 3.45 }, focus: [5.75, 1.15, 4.55] },
-    vet: { table: { x: -5.6, z: 4.35 }, who: { x: -6.2, z: 4.95 }, hot: { x: -5.4, z: 3.35 }, focus: [-5.6, 1.15, 4.35] },
+    groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 4.45, z: 3.7 }, focus: [5.75, 0.95, 4.55], cam: { dist: 3.4, height: 2.0, yaw: Math.PI } },
+    vet: { table: { x: -5.6, z: 4.35 }, who: { x: -6.2, z: 4.95 }, hot: { x: -4.3, z: 3.6 }, focus: [-5.6, 1.0, 4.35], cam: { dist: 3.4, height: 2.0, yaw: Math.PI } },
 };
 /** The six tanks on the left wall: { x0, x1 (depth, from the wall in), y0, y1, z0, z1 (along the wall) }. */
 export const TANKS = [];
 for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) TANKS.push({ x0: 6.42, x1: 6.86, y0: 0.82 + r * 0.92, y1: 1.5 + r * 0.92, z0: -2.15 + c * 1.52, z1: -2.15 + c * 1.52 + 1.4 });
 
+
+/** The close-up for a spot (a pen, the tub, the table): swap the room's camera for `lay.cam`, look at `lay.focus` — on a
+ *  short screen (a phone held sideways: the card takes the bottom half) the look point drops toward the lens, so the
+ *  animal sits in the top half, above the card. camBack() undoes it. */
+export function camTo(rt, lay, THREE) {
+    const short = typeof window !== "undefined" && window.innerHeight <= 500, f = lay.focus, yaw = lay.cam ? lay.cam.yaw : Math.PI;
+    const k = short ? 1.15 : 0;
+    rt.focusAt = new THREE.Vector3(f[0] + Math.sin(yaw) * k, f[1] - (short ? 0.55 : 0), f[2] + Math.cos(yaw) * k);
+    if (lay.cam && !rt.data.cam0) { rt.data.cam0 = rt.def.cam; rt.def.cam = Object.assign({}, rt.def.cam, lay.cam); rt.yaw = lay.cam.yaw; }
+}
+export function camBack(rt) { rt.focusAt = null; if (rt.data.cam0) { rt.def.cam = rt.data.cam0; rt.data.cam0 = null; rt.yaw = rt.def.cam.yaw || 0; } }

@@ -16,7 +16,7 @@ import { openCard, cardTick, cardOpen, closeCard } from "../../shops/card.js";
 import { buyExtra, canPay } from "../../garage/buy.js";
 import { SPECIES_ORDER } from "../data.js";
 import { L, TUNE, LOOK, PENS } from "./data.js";
-import { LAY } from "./layout.js";
+import { LAY, camTo, camBack } from "./layout.js";
 import { make, speciesById, looksOf, items, clockNow } from "./animals.js";
 import { svgItem, svgMark } from "./art.js";
 
@@ -277,7 +277,7 @@ export async function checkup(rt) {
 function wash(rt, f, who, at) {
     let t = 0, sud = 0;
     return {
-        start() { rt.data.doing = "groom"; rt.focusAt = new THREE.Vector3(LAY.groom.focus[0], LAY.groom.focus[1], LAY.groom.focus[2]); f.stay = { x: at.x, z: at.z, y: at.y, h: Math.PI }; f.gait = null; if (who && who.p.act) who.p.act("reach"); },
+        start() { rt.data.doing = "groom"; camTo(rt, LAY.groom, THREE); f.stay = { x: at.x, z: at.z, y: at.y, h: Math.PI }; f.gait = null; if (who && who.p.act) who.p.act("reach"); },
         update(r, dt) {
             t += dt;
             const inTub = Math.hypot(f.x - at.x, f.z - at.z) < 0.15;
@@ -289,14 +289,14 @@ function wash(rt, f, who, at) {
             if (t > 3.4 && !f.fluffed) { f.fluffed = true; f.wob = 0; f.stay = null; f.gait = "happy"; f.gaitN = (f.gaitN | 0) + 1; f.a.fluff(); rt.burst({ x: f.x, y: at.y + 0.35, z: f.z }, ["#FFF59D", "#FFFFFF", "#FF7A59"], 18, 2.2, 0.06); tone(988, 0.08, "triangle", 0.08); tone(1319, 0.16, "triangle", 0.08, 0, 0.08); }
             return t > 4.4 || (t > 6 && !inTub);
         },
-        stop() { rt.data.doing = null; rt.focusAt = null; f.stay = null; f.wob = 0; f.gait = null; },
+        stop() { rt.data.doing = null; camBack(rt); f.stay = null; f.wob = 0; f.gait = null; },
     };
 }
 /** The check-up: up on the table, the doctor leans in and listens, a treat. */
 function exam(rt, f, who, at) {
     let t = 0;
     return {
-        start() { rt.data.doing = "vet"; rt.focusAt = new THREE.Vector3(LAY.vet.focus[0], LAY.vet.focus[1], LAY.vet.focus[2]); f.stay = { x: at.x, z: at.z, y: at.y, h: Math.PI }; },
+        start() { rt.data.doing = "vet"; camTo(rt, LAY.vet, THREE); f.stay = { x: at.x, z: at.z, y: at.y, h: Math.PI }; },
         update(r, dt) {
             t += dt;
             if (who && who.p.act && Math.floor(t / 1.1) !== Math.floor((t - dt) / 1.1)) who.p.act(t < 1.5 ? "sniff" : t < 2.6 ? "look" : "give");
@@ -304,7 +304,7 @@ function exam(rt, f, who, at) {
             if (t > 2.9 && !f.treat) { f.treat = true; f.gait = "eat"; f.gaitN = (f.gaitN | 0) + 1; rt.burst({ x: at.x, y: at.y + 0.4, z: at.z }, ["#FF4F9A", "#FF7A59"], 8, 1.4, 0.06); }
             return t > 3.6;
         },
-        stop() { rt.data.doing = null; rt.focusAt = null; f.stay = null; f.gait = null; f.treat = false; },
+        stop() { rt.data.doing = null; camBack(rt); f.stay = null; f.gait = null; f.treat = false; },
     };
 }
 export const shopDebug = { shareBits, mate, showOn, STATE, heel, clockNow };
