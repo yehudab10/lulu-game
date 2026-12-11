@@ -59,3 +59,31 @@ export const COL = {
     awning2: "#f6f3ea", crate: "#c49a5e", green: "#4e8c3a", pumpkin: "#e67e22", apple: "#d0312d", pickle: "#5f8f3a", egg: "#f3e9d2",
     straw: "#d9b24a", shirt: "#c0392b", denim: "#3f5f8a", lamp: "#ffd98a",
 };
+
+// ── HER PEN + THE EGGS (golden rule 5: every number here; the hard daily cap is `PEN.dayCap`; test `farmrules`) ────
+/** She may board a few animals of her own in the pen behind the barn. They grow over REAL days; hens lay once a real
+ *  day; the eggs sell at Yankel's stand. Nothing here ever pays more than `dayCap` coins in one real day, whatever she
+ *  does, and nothing is lost for skipping days (they wait; on Shabbos / Yom Tov nothing needs doing and the stand is shut). */
+export const PEN = {
+    max: 4,                 // animals in her pen, all kinds together
+    kinds: {
+        chick: { grown: "hen", label: "a chick", grownLabel: "a hen", price: 40, growDays: 3, eggs: 1, max: 4 },
+        kid:   { grown: "goat", label: "a goat kid", grownLabel: "a goat", price: 150, growDays: 5, eggs: 0, max: 1 },
+    },
+    eggPrice: 4,            // coins an egg at the stand
+    basket: 12,             // eggs her basket holds (collected, not yet sold)
+    dayCap: 20,             // HARD CAP: coins from the stand in one real day
+    /** Picked names (no free text: visitors read them on her gate) — the first one not in use. */
+    names: { chick: ["Pepper", "Dotty", "Bamba", "Noodle", "Sprinkles", "Mazel", "Peanut", "Cookie"], kid: ["Shmendrik", "Bissel", "Nudnik", "Kvetch"] },
+};
+/** The petting zoo (a SINK: nothing here pays). */
+export const ZOO = {
+    feedPrice: 1,           // coins a handful from the dispenser
+    feedSecs: 22,           // how long a handful lasts in her hand
+    feedReach: 11,          // animals this near come to her
+    petReach: 2.3,          // ✋ reach to an animal
+    scatterSpeed: 4.4,      // m/s on foot: faster than this near the hens → they scatter
+    scatterReach: 4.2,
+    nibbleSecs: 2.2,        // standing this long beside a goat → it starts on her sleeve
+    shareEvery: 30,         // s: at most one "farm" event to other players per this long (pet / feed / brush)
+};
