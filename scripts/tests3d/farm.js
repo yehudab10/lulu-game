@@ -86,6 +86,8 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
       await stand(2, 20); await t.frames(30);
       if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
+      const WORDS = process.env.FARM_SHOTS === "words";
+      if (!WORDS) {
       if (process.env.FARM_SHOTS !== "feed") await this.shots(t, "day");
       // feeding: a handful, in among the sheep
       const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
@@ -94,15 +96,19 @@ module.exports = {
       await this.shots(t, "feed", mid);
       if (process.env.FARM_SHOTS === "feed") return;
       await g(`(${LV}.L.feedT = 0, true)`);
+      }
       // ── the pictures WITH WORDS: the game's own camera + HUD (what she reads: the ✋, Yankel's menu, his lines) ──
       const hud = async (name, wait = 10) => { await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`); await t.frames(wait); await t.page.waitForTimeout(300); await t.page.screenshot({ path: path.join(QA, `farm-words-${name}${UPRIGHT ? "-upright" : ""}.png`) }); };
       const face = (x, z, tx, tz) => g(`(() => { const sp = ${LV}.L.spot, L = ctx.farm.debug.local, w = L(sp, ${x}, ${z}, {}), q = L(sp, ${tx}, ${tz}, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.lulu.obj.rotation.y = Math.atan2(q.x - w.x, q.z - w.z); if (F.camYaw != null) F.camYaw = F.lulu.obj.rotation.y; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
       const near = id => g(`(() => { const a = ${LV}.L.herd.list.find(a => a.def.id === ${JSON.stringify("ID")}); return [a.cur.x, a.cur.z]; })()`.replace("ID", id));
       await setCoins(300); await g(`(${LV}.L.force.day = 40000, ${LV}.L.force.rest = false, true)`);
       // the ✋ on one animal: pet · feed · brush
-      { const [x, z] = await near("feivel"); await face(x - 1.9, z, x, z); await hud("pet", 14);
-        await g(`(${LV}.L.feedT = 60, true)`); await face(x - 1.9, z, x, z); await hud("feed", 6); await g(`(${LV}.L.feedT = 0, true)`);
-        const [cx, cz] = await near("shprintza"); await g(`(${LV}.L.brushT = 60, true)`); await face(cx - 2.6, cz, cx, cz); await hud("brush", 6); await g(`(${LV}.L.brushT = 0, true)`); }
+      const beside = async id => { await g(`(() => { const V = ${LV}, a = V.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); a.petT = 6; return true; })()`); await t.frames(10);
+        await g(`(() => { const V = ${LV}, a = V.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}), F = ctx.foot.debug.F, sp = V.L.spot, w0 = ctx.farm.debug.local(sp, a.cur.x + Math.cos(a.cur.h) * 3, a.cur.z - Math.sin(a.cur.h) * 3, {}); F.pos.set(w0.x, 0, w0.z);
+          const s = V.shoulder(a, F.pos); F.pos.set(s.x, 0, s.z); F.lulu.obj.position.set(s.x, 0, s.z); F.lulu.obj.rotation.y = Math.atan2(s.px - s.x, s.pz - s.z); if (F.camYaw != null) F.camYaw = F.lulu.obj.rotation.y + 0.9; ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`); };
+      await beside("feivel"); await hud("pet", 10);
+      await g(`(${LV}.L.feedT = 60, true)`); await beside("kneidel"); await hud("feed", 8); await g(`(${LV}.L.feedT = 0, true)`);
+      await g(`(${LV}.L.brushT = 60, true)`); await beside("shprintza"); await hud("brush", 8); await g(`(${LV}.L.brushT = 0, true)`);
       // Yankel: what he offers, a chick
       await face(-16, 15.6, -16, 12.3); await t.frames(20);
       await useSpot("YANKEL"); await lines(); await t.frames(10); await hud("yankel-menu", 4);
@@ -110,7 +116,7 @@ module.exports = {
       await lines(); await pickOpt(`/Just looking/`); await lines(); await t.until(`!__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.farm.debug.live.L.busy`, "the talk ends", 8000);
       // her pen three real days on: her own hens, the eggs in the nest, collecting them
       await g(`(${LV}.buyAnimal("chick"), ${LV}.buyAnimal("chick"), ${LV}.L.force.day = 40003, ${LV}.L.penKey = "", ${LV}.syncPen(), ${LV}.syncEggs(), true)`);
-      await face(27.5, -27.6, 27.5, -34); await t.frames(120); await hud("pen", 6);
+      await face(29.5, -33.5, 32, -37.5); await t.frames(150); await hud("pen", 20);
       await face(36, -38.3, 36, -39.8); await hud("eggs-nest", 8);
       await useSpot("EGGS"); await t.frames(16); await hud("eggs-collect", 2);
       await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the eggs are in", 6000);
@@ -122,6 +128,7 @@ module.exports = {
       await lines(); await pickOpt(`/Just looking/`); await lines(); await t.until(`!__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.farm.debug.live.L.busy`, "the talk ends", 8000);
       await stand(1, 6); await t.frames(10);
       await this.shots(t, "pen");
+      if (WORDS) return;
       // night: straight to bed (no waiting for the walk), then the rain
       await g(`(ctx.atmos.debug.time("night"), ${LV}.L.herd.list.forEach(a => { a.placed = false; }), true)`); await t.frames(60);
       await stand(-1.3, -9.5); await t.frames(10);

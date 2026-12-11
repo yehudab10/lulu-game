@@ -134,14 +134,18 @@ Yankel, the dog; `FARM_SHOTS=1` takes the pictures) · `farmmp` (two players on 
 
 | where | MEDIUM (phones) | LOW |
 |---|---|---|
-| the open highway (lap metre 1,450, for comparison) | 171 / 233 k | 169 / 223 k |
-| 200 m before the farm (only its model is built; Midwood's exit furniture is on this stretch too) | 263 / 186 k | 190 / 148 k |
-| passing at 60 m (the herd is live) | 230 / 192 k | 233 / 184 k |
-| parked in the lot | 225 / 175 k | 223 / 164 k |
-| on foot in the yard | 167 / 189 k | 200 / 219 k |
+| the open highway (lap metre 1,450, for comparison) | 180 / 239 k | 175 / 226 k |
+| 200 m before the farm (only its model is built; Midwood's exit furniture is on this stretch too) | 263 / 180 k | 190 / 141 k |
+| passing at 60 m (the herd is live) | 228 / 190 k | 239 / 185 k |
+| parked in the lot | 229 / 181 k | 218 / 159 k |
+| on foot in the yard | 173 / 188 k | 197 / 208 k |
+
+Re-measured 2026-12-11 with the herd of 31 (20 drawn on LOW) on the kit after its polish pass: the same within noise as
+with 23 — the extra animals are small ones that only draw within 62 m. The herd alone is 57 k triangles on MEDIUM, 29 k on
+LOW (all 31 / 20 of them, most not on screen at once).
 
 - The place: 8 draws, ~30 k triangles (one mesh + roof, inside, signs, water, glow, shafts, fan), built with its road chunk.
-- The herd: 31 animals (was 23 when measured: 37 k) triangles on MEDIUM (birds are built one detail level down), 17 animals / 20 k on LOW. A
+- The herd: birds are built one detail level down. A
   hen is drawn within 62 m, a goat / sheep / the goose within 96 m, the cow + the donkey within 200 m; an animal casts a
   real shadow only within 42 m of the camera (LOW: the kit's blob, within 30 m). First cut was 285 draws / 255 k passing
   by; the numbers above are after those trims. Nothing of the living farm exists past 230 m.
