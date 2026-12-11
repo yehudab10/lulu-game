@@ -34,6 +34,9 @@ module.exports = {
     const card = code => t.L(`import("./js/features/shops/card.js").then(C => (${code}))`);
     const towns = (process.env.PETSTORE_TOWNS || "midwood,lakewood").split(",");
     await t.until(`__lulu3d.state === "title"`, "title", 90000);
+    // (a page that navigates away mid-test takes every later check with it: say so, with where it went)
+    t.page.on("framenavigated", f => { if (f === t.page.mainFrame()) console.log("  ⚠ the page navigated:", f.url().slice(0, 160)); });
+    t.page.on("crash", () => console.log("  ⚠ the page crashed"));
     await g(`(L3.startRun({ mode: "cruise", quick: true }), true)`);
     await t.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, "a run", 60000);
     await setDate("2026-11-24T12:00");              // a Tuesday at noon: open
