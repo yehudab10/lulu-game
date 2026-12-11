@@ -9,8 +9,13 @@
 //  skyline, 12 EMPTY tilled plots (the farmer CAREER is ci/careers §6.10: it plugs in through ctx.farm.plots() /
 //  .stand / .sold()), and a pen that can be hers.
 //
-//  Files: data.js (THE SWITCH + every number) · build.js + geo.js (the place) · herd-data.js (who lives here)
-//  ctx.farm = { on, at(), plots(), stand, sold(), debug }
+//  Files: data.js (THE SWITCH + every number) · build.js + geo.js (the place) · herd-data.js + herd.js (who lives
+//  here, on the world clock) · animals.js (the kit's adapter) · live.js (the herd, Yankel, her pen, the ✋) · rules.js
+//  (her pen: pure) · lines.js · fx.js
+//  ctx.farm = { on, at(), inside(x, z), plots(), stand, sold(), sell(), pen(), canAddChick(), addChick(), drawn, debug }
+//  Events: farm:live · farm:pet {id, species, brush, feed} · farm:feed · farm:brush · farm:eggs {n, basket} ·
+//          farm:sold {eggs, coins, today} · farm:animal {kind, name, from} · farm:cat · farm:nibble · farm:scatter ·
+//          farm:herded · farm:goose.  Stats: farmVisits, farmPets, farmFeeds.  3D save: "farm" (rules.js).
 // ─────────────────────────────────────────────────────────────────────────
 import { ctx, on, hook } from "../../core/ctx.js";
 import { LAP, lapS, paved } from "../../world.js";
@@ -18,6 +23,10 @@ import { models } from "../../models.js";
 import { addPlace, local, sayAt } from "../world/places.js";
 import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, STAND, PLOTS, YARDS, MILL } from "./data.js";
 import { buildFarm } from "./build.js";
+import { tick as liveTick, liveDebug, S as PENSAVE, sellEggs, buyAnimal, isRest } from "./live.js";
+import * as RULES from "./rules.js";
+import { hasKit } from "./animals.js";
+import { PEN } from "./data.js";
 
 const MODEL = "farm_kugel";
 const FARM_AT = [];
@@ -113,6 +122,9 @@ hook("hud", () => {
     try { ctx.pins.add({ id: ADDR, name: NAME, icon: "🐐", cat: "town", lap: LAP_M, d: PLACE_D, group: "highway", sub: "petting zoo · fresh eggs · Farmer Yankel" }); } catch (e) { /* the registry's own rules */ }
 });
 on("run:start", () => { F.spots = []; });
+// ── the living part (live.js): built when she's near a copy, dropped when she's far ──
+hook("hud", dt => { try { liveTick(dt, nearSpot); } catch (e) { if (!F.err) { F.err = true; console.error("[farm] live", e); } } });
+const today = () => liveDebug.today();
 
 /** The 12 plots (ci/careers §6.10 — the farmer career plugs in here): model-local rectangles + a world-space getter. */
 function plots() {
@@ -136,8 +148,22 @@ ctx.farm = {
     plots,
     /** Yankel's farm stand (model-local): where he stands, the counter. Selling goes through sold(). */
     stand: { x: STAND.yankel.x, z: STAND.yankel.z, counter: { x0: STAND.x0, x1: STAND.x1, z: STAND.z1 - 0.5 } },
-    /** Coins she got from selling at the stand TODAY (her real day) — for careers' daily cap. (Filled in by the pen.) */
-    sold: () => 0,
-    debug: { F, FARM_AT, SWITCH, nearSpot, inFarm, toLocal, local, YARDS, MILL, built: () => F.built || buildFarm() },
+    /** Coins the stand has paid her TODAY (her real day) — careers' daily cap counts it (the farm's own cap: PEN.dayCap). */
+    sold: () => RULES.soldToday(PENSAVE, today()),
+    /** Sell her basket at the stand → { eggs, coins, why } (the one way coins leave the farm: capped a real day). */
+    sell: () => sellEggs(),
+    /** Her pen: { max, left, basket, eggs (waiting in the nests), today (coins sold), cap, animals: [{ kind, name, grown, daysLeft, from }] } */
+    pen() {
+        const t = today();
+        return { max: PEN.max, left: PEN.max - PENSAVE.list.length, basket: PENSAVE.basket, eggs: RULES.waiting(PENSAVE, t, isRest), today: RULES.soldToday(PENSAVE, t), cap: PEN.dayCap,
+            animals: PENSAVE.list.map(a => { const st = RULES.stage(a, t); return { kind: st.kind, name: RULES.nameOf(a), grown: st.grown, daysLeft: st.left, from: a.from }; }) };
+    },
+    /** FOR THE PET STORE (ci/petstore): may a chick it sells go to her pen? → { ok } | { ok: false, why: "off" | "full" | "kind" } */
+    canAddChick: () => (farmOn() ? RULES.canAdd(PENSAVE, "chick", Infinity, true) : { ok: false, why: "off", price: 0 }),
+    /** …and put it there (the store has taken ITS price; the farm takes nothing) → { ok, name } | { ok: false, why } */
+    addChick: (o = {}) => buyAnimal("chick", { free: true, from: o.from || "store" }),
+    /** Is the animal kit there (features/pets/rig.js)? Without it the herd runs but isn't drawn. */
+    get drawn() { return hasKit(); },
+    debug: { F, FARM_AT, SWITCH, nearSpot, inFarm, toLocal, local, YARDS, MILL, built: () => F.built || buildFarm(), live: liveDebug, RULES },
 };
 export { F, nearSpot, inFarm, toLocal, live, sayAt };

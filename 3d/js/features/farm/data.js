@@ -27,7 +27,9 @@ export const BARN = { x0: -9, x1: 9, z0: -24, z1: -4, wall: 5.6, ridge: 9.6, doo
     loft: 3.5, loftZ: -13 };                                               // the hayloft: a floor at `loft` m over z < loftZ
 export const SILO = { x: -13.2, z: -20.2, r: 2.5, h: 12.5 };
 export const MILL = { x: -44, z: 23, h: 12.5, r: 2.7 };                     // the windmill (the skyline, with the silo)
-export const STAND = { x0: -20, x1: -12, z0: 10.6, z1: 14.2, yankel: { x: -16, z: 15.4 } };
+export const STAND = { x0: -20, x1: -12, z0: 10.6, z1: 14.2, yankel: { x: -16, z: 12.3 }, talk: { x: -16, z: 15.3 } };
+/** Where Yankel sits once it's dark: a chair by the barn doors. */
+export const CHAIR = { x: 5.6, z: -2.4 };
 export const SIGN = { x: 33, z: 31.5, w: 9, h: 3.4, y: 3.6 };               // the hand-painted board by the road
 export const POND = { x: 43, z: 22, rx: 9.5, rz: 7.5 };
 export const FEED = { x: -6.6, z: 8.2 };                                   // the 1-coin feed dispenser, at the yard gate

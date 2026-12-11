@@ -1,0 +1,414 @@
+// features/farm/live.js — 🐐 what's ALIVE at the farm while she's near it: the herd (herd.js), Farmer Yankel, her pen's
+// animals + the eggs in the nests, the little effects — and everything she can do there with the ✋ she already knows:
+// pet an animal, take a handful of feed (1 coin), brush the cow, collect her eggs, talk to Yankel.
+// Built when she comes within NEAR m of a copy of the farm, dropped when she's FAR from it (nothing lives on the open road).
+//
+// Other players (golden rule 11): the herd is the world clock's (0 messages); her gestures ride on her own update (useit's
+// poses); one small "farm" event tells the players near her what she just did (a pat / a handful / the brush — at most one
+// per ZOO.shareEvery s) and what's in her pen (once when she arrives, once more for each player who arrives after her).
+import * as THREE from "three";
+import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
+import { wallet, store, saveSoon } from "../../core/save.js";
+import { addCoins } from "../../core/driving.js";
+import { models, ensureModels } from "../../models.js";
+import { spawnPerson } from "../../core/people.js";
+import { say, choose } from "../../core/dialog.js";
+import * as A from "../../audio.js";
+import { useAt, footF } from "../useit/index.js";
+import { local } from "../world/places.js";
+import { SWITCH, ZOO, PEN, FEED, STAND, CHAIR, YARDS, POND } from "./data.js";
+import { BEHAVE } from "./herd-data.js";
+import { makeHerd, disposeHerd, tickHerd, nearestAnimal } from "./herd.js";
+import { makeFx } from "./fx.js";
+import * as R from "./rules.js";
+import { YANKEL, HELLO, GAP, FIRST, OPINIONS, SHOP, LULU, GOOSE, DOG_TOLD, SHEEP_HERDED, PETTED } from "./lines.js";
+
+const NEAR = 170, FAR = 230;
+export const S = R.mend(store("farm", R.blank()));
+/** The live farm (one at a time: the copy she's near). */
+export const L = { spot: null, herd: null, pen: null, penKey: "", fx: null, yankel: null, eggs: null, plate: null,
+    feedT: 0, brushT: 0, busy: false, shareAt: -99, penSentAt: -99, feeders: [], guests: new Map(), me: { x: 0, z: 0, speed: 0, foot: false, feed: false, me: true },
+    last: null, hello: false, onGrounds: false, scatterAt: -99, dogAt: -99, force: {} };
+const now = () => ctx.time || 0;
+const today = () => (L.force.day != null ? L.force.day : R.dayNo(ctx.worldDate ? ctx.worldDate() : new Date()));
+/** Shabbos / Yom Tov (her own calendar day — never the shared clock's): nothing needs doing, the stand is shut. */
+export function isRest() {
+    if (L.force.rest != null) return !!L.force.rest;
+    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); if (d) return !!(d.shabbos || d.yomtov); } catch (e) { /* no calendar */ }
+    return new Date().getDay() === 6;
+}
+const rest = () => isRest();
+const dina = () => !!(ctx.G && ctx.G.mode === "dina");
+const onFoot = () => ctx.state === "footRun" && !!ctx.foot && !!ctx.foot.pos && (!ctx.foot.phase || ctx.foot.phase === "walk") && !L.busy && !ctx.dialogOpen;
+const herObj = () => { const F = footF(); return F && F.lulu ? F.lulu.obj : null; };
+const herSay = (text, sec = 2.4) => { const o = herObj(); if (o && text && ctx.foot.say) try { ctx.foot.say(o, text, sec); } catch (e) { /* no bubbles */ } };
+const sayOver = (obj, text, y, sec = 2.2) => { if (obj && text && ctx.foot && ctx.foot.say) try { ctx.foot.say(obj, text, sec, { y }); } catch (e) { /* no bubbles */ } };
+const toLocal = (sp, x, z, out = {}) => { const c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = x - sp.x, dz = z - sp.z; out.x = dx * c - dz * s; out.z = dx * s + dz * c; return out; };
+const W = (x, z) => local(L.spot, x, z, {});
+const fmt = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ""));
+
+// ── her pen: who's in it (hers + a visiting player's), drawn by the same herd engine ─────────────────────────────
+const SPECIES_OF = { chick: "chick", hen: "chicken", kid: "goat", goat: "goat" };
+function penDefs() {
+    const out = [], t = today();
+    S.list.forEach((a, i) => { const st = R.stage(a, t); out.push({ id: "mine" + i, species: SPECIES_OF[st.kind], name: R.nameOf(a), yard: "pen", kid: st.kind === "kid", mine: true }); });
+    for (const [key, G] of L.guests) G.list.forEach((a, i) => out.push({ id: key + ":" + i, species: SPECIES_OF[a.kind], name: PEN.names[a.k][a.n], yard: "pen", kid: a.kind === "kid", guest: G.name }));
+    return out;
+}
+const penOwners = () => { const n = []; if (S.list.length) n.push((ctx.player && ctx.player.name && ctx.player.name()) || "Lulu"); for (const G of L.guests.values()) if (G.list.length) n.push(G.name); return n.slice(0, 2); };
+function syncPen() {
+    if (!L.spot) return;
+    const defs = penDefs(), key = defs.map(d => d.id + d.species).join("|") + "#" + penOwners().join("+");
+    if (key === L.penKey) return;
+    L.penKey = key;
+    disposeHerd(L.pen);
+    L.pen = defs.length ? makeHerd(L.spot.obj, { defs, k0: 100, name: "FarmPen" }) : null;
+    drawPlate();
+}
+/** The board on her pen's gate: whose animals these are (a canvas of its own over the "THIS PEN: FREE" board). */
+function drawPlate() {
+    const names = penOwners(), P = (ctx.farm.debug.built() || {}).penPlate;
+    if (!P || !L.spot) return;
+    if (!names.length) { if (L.plate) L.plate.visible = false; return; }
+    if (!L.plate) {
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 170;
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+        L.plate = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+        L.plate.position.set(P.x, P.y, P.z + 0.02); L.plate.userData.cv = cv; L.plate.name = "FarmPenPlate";
+        L.spot.obj.add(L.plate);
+    }
+    const cv = L.plate.userData.cv, g = cv.getContext("2d");
+    g.fillStyle = "#fbf3dc"; g.fillRect(0, 0, 512, 170);
+    g.strokeStyle = "#7a5230"; g.lineWidth = 9; g.strokeRect(5, 5, 502, 160);
+    g.fillStyle = "#5a2a16"; g.textAlign = "center"; g.textBaseline = "middle";
+    const title = names.map(n => String(n).toUpperCase()).join(" + ") + (names.length > 1 ? "" : "’S PEN");
+    let px = 58; g.font = `900 ${px}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
+    while (g.measureText(title).width > 460 && px > 22) { px -= 3; g.font = `900 ${px}px Fredoka, 'Trebuchet MS', Arial, sans-serif`; }
+    g.fillText(title, 256, 68);
+    g.fillStyle = "#6b5a3a"; g.font = "700 22px Fredoka, 'Trebuchet MS', Arial, sans-serif";
+    const who = penDefs().map(d => d.name).slice(0, 6).join(" · ");
+    g.fillText(who.length > 44 ? who.slice(0, 42) + "…" : who, 256, 126);
+    L.plate.material.map.needsUpdate = true; L.plate.visible = true;
+}
+/** The eggs waiting in the nests: real eggs on the straw by the hutch's door (show, don't write). */
+const NEST = { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 1.9, stand: { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 3.3 } };
+function syncEggs() {
+    if (!L.spot) return;
+    const n = R.waiting(S, today(), rest);
+    if (!L.eggs) {
+        L.eggs = new THREE.Group(); L.eggs.name = "FarmEggs";
+        const geo = new THREE.SphereGeometry(0.075, 8, 6).scale(1, 1.3, 1), mat = new THREE.MeshStandardMaterial({ color: "#f3e9d2", roughness: 0.6 });
+        for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(geo, mat); m.position.set(NEST.x - 0.3 + (i % 3) * 0.3, 0.42 + (i > 2 ? 0.0 : 0.02), NEST.z - 0.25 + Math.floor(i / 3) * 0.2); m.rotation.z = 0.4 + i; L.eggs.add(m); }
+        L.spot.obj.add(L.eggs);
+    }
+    L.eggs.children.forEach((m, i) => { m.visible = i < n; });
+}
+
+// ── building / dropping the live farm ────────────────────────────────────────────────────────────────────────────
+function build(sp) {
+    drop();
+    L.spot = sp;
+    const low = !!(ctx.gfx && ctx.gfx.tier === "low");
+    L.herd = makeHerd(sp.obj, { low });
+    L.fx = makeFx(sp.obj);
+    L.penKey = ""; syncPen(); syncEggs();
+    L.hello = false; L.onGrounds = false; L.last = null;
+    emit("farm:live", { s: sp.s });
+}
+function drop() {
+    if (!L.spot) return;
+    disposeHerd(L.herd); disposeHerd(L.pen);
+    if (L.fx) L.fx.dispose();
+    if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
+    if (L.eggs) { L.eggs.removeFromParent(); L.eggs = null; }
+    if (L.plate) { L.plate.removeFromParent(); L.plate.material.map.dispose(); L.plate.material.dispose(); L.plate.geometry.dispose(); L.plate = null; }
+    L.spot = null; L.herd = null; L.pen = null; L.fx = null; L.feeders = []; L.guests.clear(); L.feedT = 0; L.brushT = 0;
+}
+on("run:start", drop);
+on("chunk:dispose", ({ chunk }) => { if (L.spot && L.spot.chunk === chunk) drop(); });
+
+// ── Farmer Yankel ────────────────────────────────────────────────────────────────────────────────────────────────
+function yankelAt() {
+    const night = ((ctx.atmos && ctx.atmos.night) || 0) > 0.55;
+    return night ? { x: CHAIR.x, z: CHAIR.z, talk: { x: CHAIR.x - 0.2, z: CHAIR.z + 1.7 }, night } : { x: STAND.yankel.x, z: STAND.yankel.z, talk: STAND.talk, night };
+}
+function tickYankel(dt, me) {
+    if (rest()) { if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; } return; }      // (Shabbos / Yom Tov: he's home; the stand is shut)
+    if (!L.yankel) {
+        if (!models.npcMan) { ensureModels(["npcMan"]).catch(() => {}); return; }
+        L.yankel = spawnPerson("npcMan", { colors: YANKEL.colors });
+        L.yankel.obj.name = "FarmerYankel";
+        ctx.scene.add(L.yankel.obj);
+        L.yAt = null;
+    }
+    const at = yankelAt(), w = W(at.x, at.z), o = L.yankel.obj;
+    if (!L.yAt || L.yAt.night !== at.night) { o.position.set(w.x, 0, w.z); L.yAt = at; }
+    else { o.position.x += (w.x - o.position.x) * Math.min(1, dt * 2); o.position.z += (w.z - o.position.z) * Math.min(1, dt * 2); }
+    const hx = (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos);
+    if (hx) L.yankel.face(hx.x, hx.z, dt, 3);
+    const d = hx ? Math.hypot(hx.x - o.position.x, hx.z - o.position.z) : 99;
+    L.yankel.update(dt, { talk: L.busy === "yankel", wave: !L.busy && d < 16 && d > 5 && Math.sin(now() * 0.9) > 0.94 });
+    // his hello, once a visit, when she walks up
+    if (!L.hello && me.foot && d < 9 && !ctx.dialogOpen) {
+        L.hello = true;
+        const gap = R.visit(S, today()); saveSoon();
+        const g = gap < 0 ? FIRST : (GAP.find(([n]) => gap >= n) || [0, pick(HELLO)])[1];
+        sayOver(o, g, 2.25, 3.4);
+        if (ctx.earn && ctx.earn.first) try { ctx.earn.first("farm", "Your first visit to Kugel Acres"); } catch (e) { /* earn's own rules */ }
+        emit("stat", { id: "farmVisits", n: 1 });
+    }
+}
+const PHASE_HOUR = { dawn: 6, morning: 8, noon: 13, afternoon: 15, golden: 18, sunset: 19, dusk: 20, night: 23 };
+/** What Yankel can see right now (for his opinions). */
+export function context() {
+    const at = ctx.atmos, info = at && at.info ? at.info() : {}, t = today();
+    let season = null, erev = false;
+    try { const d = ctx.seasons && ctx.seasons.day && ctx.seasons.day(); if (d) { season = d.main || (d.chanukah ? "chanukah" : null); erev = !!d.erev; } } catch (e) { /* no calendar */ }
+    let pet = null, petName = "";
+    try { const p = ctx.pets && ctx.pets.active && ctx.pets.active(); if (p) { pet = p.species; petName = p.name; } } catch (e) { /* no pets */ }
+    return { hour: PHASE_HOUR[info.phase] != null ? PHASE_HOUR[info.phase] : 13, night: ((at && at.night) || 0) > 0.55, rain: !!(at && at.weather === "rain"), snow: !!(at && at.weather === "snow"),
+        season, erev, pet, petName, hens: R.hens(S, t).length, chicks: S.list.length - R.hens(S, t).length, rest: rest() };
+}
+export function opinion(c = context(), all = false) {
+    const fits = OPINIONS.filter(([when]) => { try { return when(c); } catch (e) { return false; } });
+    if (all) return fits.flatMap(f => f[1]);
+    // (the more particular the moment, the likelier he talks about it: the first two that fit, else his standing stock)
+    const from = fits.length > 1 && Math.random() < 0.7 ? fits[Math.floor(Math.random() * Math.min(2, fits.length - 1))] : fits[fits.length - 1];
+    return pick(from[1]);
+}
+const YO = { emoji: YANKEL.emoji, color: YANKEL.color };
+/** ✋ at Yankel: he ASKS what she needs (golden rule 13) — her eggs, a chick, a goat kid, the kitten, or just his opinion. */
+async function talk() {
+    if (L.busy) return;
+    L.busy = "yankel";
+    try {
+        for (let k = 0; k < 8; k++) {
+            const t = today(), q = R.quote(S, t, rest), ops = [];
+            if (S.basket > 0) ops.push([q.eggs ? `🥚 Sell my eggs · ${q.eggs} for ${q.coins}` : "🥚 Sell my eggs", "sell"]);
+            const cc = R.canAdd(S, "chick", wallet.coins), ck = R.canAdd(S, "kid", wallet.coins);
+            if (cc.why !== "full" && cc.why !== "kind") ops.push([`🐥 A chick for my pen · ${PEN.kinds.chick.price}`, "chick"]);
+            if (ck.why !== "full" && ck.why !== "kind") ops.push([`🐐 A goat kid for my pen · ${PEN.kinds.kid.price}`, "kid"]);
+            if (!S.cat && ctx.pets && ctx.pets.on && ctx.pets.on()) ops.push(["🐈 That kitten keeps following me", "cat"]);
+            ops.push(["💬 What do you think, Yankel?", "think"], ["✖ Just looking", "bye"]);
+            const i = await choose(YANKEL.name, k ? "Anything else?" : SHOP.ask, ops.map(o => o[0]), YO);
+            const a = i >= 0 && ops[i] ? ops[i][1] : "bye";
+            if (a === "bye") { await say(YANKEL.name, pick(SHOP.bye), YO); return; }
+            if (a === "think") { await say(YANKEL.name, opinion(), YO); continue; }
+            if (a === "sell") {
+                const r = sellEggs();
+                await say(YANKEL.name, r.coins ? (S.basket > 0 ? fmt(SHOP.capPart, { n: r.eggs, c: r.coins }) : fmt(pick(SHOP.sold), { n: r.eggs, c: r.coins })) : r.why === "rest" ? SHOP.rest : r.why === "cap" ? SHOP.cap : SHOP.empty, YO);
+                continue;
+            }
+            if (a === "chick" || a === "kid") {
+                const r = buyAnimal(a);
+                await say(YANKEL.name, r.ok ? fmt(pick(SHOP[a]), { name: r.name }) : r.why === "poor" ? fmt(SHOP.poor, { c: r.price }) : r.why === "kind" ? SHOP.oneKid : r.why === "rest" ? SHOP.rest : SHOP.full, YO);
+                continue;
+            }
+            if (a === "cat") {
+                let r = null;
+                try { r = ctx.pets.adopt("cat", { free: true }); } catch (e) { r = null; }
+                if (r && r.ok) { S.cat = true; saveSoon(); A.sfxFanfare(); emit("farm:cat", { pet: r.pet }); }
+                await say(YANKEL.name, r && r.ok ? pick(SHOP.cat) : SHOP.catNo, YO);
+            }
+        }
+    } finally { L.busy = false; }
+}
+/** Sell her basket at the stand (the rules' hard daily cap). → { eggs, coins, why } */
+export function sellEggs() {
+    const r = R.sell(S, today(), rest);
+    if (r.coins > 0) { addCoins(r.coins, "farm eggs"); A.sfxCoin(); saveSoon(); emit("farm:sold", { eggs: r.eggs, coins: r.coins, today: R.soldToday(S, today()) }); }
+    return r;
+}
+/** A chick / a goat kid from Yankel (her coins) or from the pet store (`free`: the store took its own price). */
+export function buyAnimal(k, { free = false, from = "yankel" } = {}) {
+    if (!SWITCH.on || dina()) return { ok: false, why: "off", price: 0 };
+    if (!free && rest()) return { ok: false, why: "rest", price: PEN.kinds[k] ? PEN.kinds[k].price : 0 };
+    const c = R.canAdd(S, k, wallet.coins, free);
+    if (!c.ok) return c;
+    if (c.price > 0 && !wallet.spend(c.price)) return { ok: false, why: "poor", price: c.price };
+    const a = R.add(S, k, today(), from);
+    saveSoon(); L.penKey = ""; syncPen(); sharePen(true);
+    emit("farm:animal", { kind: k, name: R.nameOf(a), from });
+    return { ok: true, price: c.price, name: R.nameOf(a), kind: k };
+}
+
+// ── what she does with her hands ─────────────────────────────────────────────────────────────────────────────────
+function share(a, i) {
+    if (now() - L.shareAt < ZOO.shareEvery || !ctx.mp || !ctx.mp.event || !ctx.mp.connected) return false;
+    L.shareAt = now();
+    try { ctx.mp.event("farm", { a, i }); L.sent = (L.sent || 0) + 1; } catch (e) { /* offline */ }
+    return true;
+}
+function sharePen(force = false) {
+    if (!ctx.mp || !ctx.mp.event || !ctx.mp.connected || !S.list.length) return;
+    if (!force && now() - L.penSentAt < 60) return;
+    L.penSentAt = now();
+    try { ctx.mp.event("farm", { a: "n", w: R.toWire(S, today()) }); L.sent = (L.sent || 0) + 1; } catch (e) { /* offline */ }
+}
+on("mp:event", e => {
+    if (!e || e.k !== "farm" || !e.d || !L.spot || !SWITCH.on) return;
+    const d = e.d, p = e.peer;
+    if (d.a === "n" && p) {
+        const key = String(e.from).slice(0, 24), list = R.fromWire(d.w);
+        if (list.length) L.guests.set(key, { name: String(p.name || "A friend").slice(0, 18), list, peer: p, at: now() }); else L.guests.delete(key);
+        L.penKey = ""; syncPen();
+        if (!e.late) sharePen();              // (she just arrived: she should see mine too — at most one a minute)
+        return;
+    }
+    if (e.late) return;
+    if (d.a === "f" && p) { L.feeders.push({ peer: p, until: now() + ZOO.feedSecs }); return; }
+    const a = L.herd && L.herd.list[d.i | 0];
+    if (a && (d.a === "p" || d.a === "b")) { a.petT = d.a === "b" ? 3.2 : 2; if (L.fx) L.fx.hearts(a.cur.x, a.cur.y + a.B.tall, a.cur.z, 3); }
+});
+function petIt(a, brush = false) {
+    const F = footF();
+    if (!F || !L.spot) return;
+    const w = W(a.cur.x, a.cur.z), P = ctx.foot.pos, dx = P.x - w.x, dz = P.z - w.z, d = Math.hypot(dx, dz) || 1, r = a.B.r + 0.55;
+    const feeding = L.feedT > 0 && !brush;
+    L.busy = "pet";
+    let did = false;
+    const ok = useAt({ x: w.x + dx / d * r, z: w.z + dz / d * r, px: w.x, pz: w.z }, { g: feeding ? "toss" : "rub", at: 0.25, dur: brush ? 2.6 : 1.5,
+        beat(t) {
+            if (did || t < 0.35) return;
+            did = true;
+            a.petT = brush ? 3.4 : 2.2;
+            L.fx.hearts(a.cur.x, a.cur.y + a.B.tall, a.cur.z, brush ? 6 : 4);
+            if (feeding) { const h = toLocal(L.spot, P.x, P.z); L.fx.feed(h.x, 1.1, h.z, a.cur.x, a.cur.z, 8); A.sfxFoley("crunch"); L.feedT = Math.min(L.feedT, 2.5); }
+            else A.sfxPop(0.6);
+            if (a.view) sayOver(a.view.group, pick(a.B.pet), a.B.tall + 0.55, 2);
+            emit("stat", { id: "farmPets", n: 1 });
+            emit("farm:pet", { id: a.def.id, species: a.def.species, brush, feed: feeding });
+            if (a.def.mine == null && !a.def.guest) share(brush ? "b" : "p", a.k);
+        },
+        end(o) {
+            L.busy = false;
+            if (!o) return;
+            if (brush) { herSay(pick(LULU.brush)); L.brushT = 0; }
+            else if (Math.random() < 0.34 && PETTED[a.def.species]) herSay(pick(PETTED[a.def.species]));
+        } });
+    if (!ok) L.busy = false;
+}
+function takeFeed() {
+    if (L.busy) return;
+    if (!wallet.spend || !wallet.spend(ZOO.feedPrice)) { herSay(pick(LULU.noCoin)); A.sfxFoley("click"); return; }
+    const w = W(FEED.x, FEED.z), P = ctx.foot.pos;
+    L.busy = "feed";
+    const ok = useAt({ x: P.x, z: P.z, px: w.x, pz: w.z }, { g: "tap", at: 0.2, dur: 1.0, end() { L.busy = false; } });
+    if (!ok) L.busy = false;
+    A.sfxFoley("clink"); A.sfxFoley("crunch", 0.25);
+    L.feedT = ZOO.feedSecs;
+    emit("stat", { id: "farmFeeds", n: 1 }); emit("farm:feed", { price: ZOO.feedPrice });
+    share("f", 0);
+}
+const BRUSH = { x: YARDS.cow.x0 + 0.5, z: YARDS.cow.gate[1] - 3.4 };
+function takeBrush() { L.brushT = 120; A.sfxFoley("click"); herSay("Got the brush."); emit("farm:brush", {}); }
+function collectEggs() {
+    if (L.busy || !L.spot) return;
+    const t = today();
+    if (rest()) { herSay(pick(LULU.restEggs)); return; }
+    const w = R.waiting(S, t, rest);
+    if (!w) { herSay(pick(LULU.noEggs)); return; }
+    if (S.basket >= PEN.basket) { herSay(pick(LULU.basketFull)); return; }
+    const n = R.collect(S, t, rest), P = ctx.foot.pos, nw = W(NEST.x, NEST.z), h = toLocal(L.spot, P.x, P.z);
+    saveSoon();
+    L.busy = "eggs";
+    const ok = useAt({ x: P.x, z: P.z, px: nw.x, pz: nw.z }, { g: "rub", at: 0.2, dur: 0.9 + n * 0.18,
+        beat(tt) { if (L.eggT == null) { L.eggT = 0; for (let i = 0; i < n; i++) { L.fx.egg(NEST.x - 0.3 + (i % 3) * 0.3, 0.45, NEST.z, h.x, 1.0, h.z, 0.25 + i * 0.18); A.sfxPop(0.5); } syncEggs(); } },
+        end(o) { L.busy = false; L.eggT = null; if (o) herSay(pick(LULU.eggs)); } });
+    if (!ok) { L.busy = false; L.eggT = null; }
+    syncEggs();
+    emit("farm:eggs", { n, basket: S.basket });
+}
+
+// ── the ✋ spots (foot's): one each — the nearest animal, the dispenser, the brush, the nests, Yankel ──────────────
+let curA = null;
+const here = () => SWITCH.on && !dina() && !!L.spot && onFoot();
+const SPOTS = [
+    { r: 2.2, short: "PET",
+        pos() {
+            curA = null;
+            if (!here() || !L.herd) return null;
+            const p = toLocal(L.spot, ctx.foot.pos.x, ctx.foot.pos.z);
+            curA = nearestAnimal(L.herd, p.x, p.z, ZOO.petReach) || (L.pen && nearestAnimal(L.pen, p.x, p.z, ZOO.petReach));
+            return curA ? W(curA.cur.x, curA.cur.z) : null;
+        },
+        label() { if (!curA) return null; const n = curA.def.name.toUpperCase(); return L.brushT > 0 && curA.def.species === "cow" ? `🪮 BRUSH ${n}` : L.feedT > 0 ? `🌾 FEED ${n}` : curA.inside && curA.pose === "sleep" ? `🤫 PET ${n}` : `✋ PET ${n}`; },
+        act() { if (curA) petIt(curA, L.brushT > 0 && curA.def.species === "cow"); } },
+    { r: 2.0, short: "FEED", pos() { return here() && !rest() && L.feedT <= 0 ? W(FEED.x, FEED.z + 0.8) : null; }, label: () => `🌾 FEED · ${ZOO.feedPrice} 💰`, act: takeFeed },
+    { r: 1.9, short: "BRUSH", pos() { return here() && L.brushT <= 0 ? W(BRUSH.x - 1.1, BRUSH.z) : null; }, label: () => "🪮 TAKE THE BRUSH", act: takeBrush },
+    { r: 2.0, short: "EGGS", pos() { return here() && R.hens(S, today()).length ? W(NEST.stand.x, NEST.stand.z) : null; },
+        label() { const n = R.waiting(S, today(), rest); return n ? `🥚 COLLECT ${n} EGG${n > 1 ? "S" : ""}` : "🥚 THE NESTS"; }, act: collectEggs },
+    { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 FARMER YANKEL — TALK", act: () => { talk(); } },
+];
+on("boot", () => { if (SWITCH.on && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
+
+// ── every frame while a copy is near ─────────────────────────────────────────────────────────────────────────────
+const _peers = [], _pl = [];
+export function tick(dt, nearSpot) {
+    if (!SWITCH.on || dina()) { drop(); return; }
+    const sp = nearSpot(L.spot ? FAR : NEAR);
+    if (sp !== L.spot) { if (sp) build(sp); else drop(); }
+    if (!L.spot) return;
+    // who's here: her (in the farm's metres, with her speed) + the other players this screen draws
+    const foot = !!(ctx.foot && ctx.foot.active && ctx.foot.pos), hp = foot ? ctx.foot.pos : ctx.car && ctx.car.pos, me = L.me;
+    if (hp) {
+        const p = toLocal(L.spot, hp.x, hp.z);
+        me.speed = L.last && dt > 0 ? Math.min(40, Math.hypot(p.x - L.last.x, p.z - L.last.z) / dt) : 0;
+        me.x = p.x; me.z = p.z; me.foot = foot; me.feed = L.feedT > 0;
+        L.last = { x: p.x, z: p.z };
+    }
+    _pl.length = 0; _pl.push(me);
+    if (ctx.mp && ctx.mp.drawnPeers) {
+        _peers.length = 0; ctx.mp.drawnPeers(_peers);
+        for (const q of _peers) { const p = toLocal(L.spot, q.x, q.z); _pl.push({ x: p.x, z: p.z, speed: q.mps || 0, foot: q.foot, feed: false, me: false }); }
+    }
+    for (let i = L.feeders.length - 1; i >= 0; i--) {
+        const f = L.feeders[i];
+        if (now() > f.until || !Number.isFinite(f.peer.drawnX)) { L.feeders.splice(i, 1); continue; }
+        const p = toLocal(L.spot, f.peer.drawnX, f.peer.drawnZ); _pl.push({ x: p.x, z: p.z, speed: 0, foot: true, feed: true, me: false });
+    }
+    tickHerd(L.herd, dt, _pl);
+    if (L.pen) tickHerd(L.pen, dt, _pl);
+    L.fx.update(dt);
+    tickYankel(dt, me);
+    if (L.feedT > 0) {
+        L.feedT -= dt;
+        // (the handful trickles out of her hand while somebody's eating)
+        if ((L.feedDrip = (L.feedDrip || 0) - dt) <= 0) { L.feedDrip = 1.1; const e = L.herd.list.find(a => a.eatT > 0); if (e) { L.fx.feed(me.x, 1.0, me.z, e.cur.x, e.cur.z, 4); A.sfxFoley("crunch"); if (Math.random() < 0.3) herSay(pick(LULU.feed)); } }
+        for (const a of L.herd.list) if (a.eatT > 0) a.eatT -= dt;
+    }
+    if (L.brushT > 0) L.brushT -= dt;
+    // on the grounds: her pen goes out to the players near her, once
+    const inside = Math.abs(me.x) < 60 && me.z > -46 && me.z < 37;
+    if (inside && !L.onGrounds) { sharePen(); if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
+    L.onGrounds = inside;
+    // the hens she ran through, the goat on her sleeve — she says so (now and then)
+    for (const a of L.herd.list) {
+        if (a.nib) { a.nib = false; herSay(pick(LULU.nibble)); A.sfxFoley("crunch"); emit("farm:nibble", { id: a.def.id }); }
+        if (a.fright > 1.25 && now() - L.scatterAt > 9 && me.foot && me.speed > ZOO.scatterSpeed) { L.scatterAt = now(); herSay(pick(LULU.scatter)); A.sfxFoley("squeak"); emit("farm:scatter", {}); }
+    }
+    dogAndGoose(dt, me);
+    // guests who left: their animals go with them
+    for (const [key, G] of L.guests) if (now() - G.at > 20 && !(G.peer && G.peer.onScreen)) { L.guests.delete(key); L.penKey = ""; syncPen(); }
+}
+/** Her own dog herds the sheep — and gets told off by the goose. Comedy, no harm: the sheep bunch up, Mrs. Ganz honks. */
+function dogAndGoose(dt, me) {
+    let dog = null;
+    try { const p = ctx.pets && ctx.pets.active && ctx.pets.active(); if (p && p.species === "dog") dog = p; } catch (e) { dog = null; }
+    if (L.force.dog) dog = L.force.dog;
+    if (!dog || !me.foot || now() - L.dogAt < 55) return;
+    const Y = YARDS.sheep, near = me.x > Y.x0 - 3 && me.x < Y.x1 + 3 && me.z > Y.z0 - 3 && me.z < Y.z1 + 3;
+    const pond = Math.hypot(me.x - POND.x, me.z - POND.z) < POND.rx + 7;
+    if (near) {
+        L.dogAt = now();
+        for (const a of L.herd.list) if (a.B.flock) { const d = Math.hypot(a.cur.x - me.x, a.cur.z - me.z) || 1; a.fright = 2.2; a.fx = (a.cur.x - me.x) / d; a.fz = (a.cur.z - me.z) / d; }
+        herSay(pick(SHEEP_HERDED)); emit("farm:herded", { dog: dog.name });
+    } else if (pond) {
+        L.dogAt = now();
+        const g = L.herd.list.find(a => a.def.species === "goose");
+        if (g && !g.inside) { g.way = [[me.x + 1.2, me.z + 0.6, 0]]; g.wi = 0; if (g.view) sayOver(g.view.group, pick(GOOSE), 1.6, 2.4); A.sfxFoley("honk"); A.sfxFoley("honk", 0.35); }
+        setTimeout(() => herSay(fmt(pick(DOG_TOLD), { dog: dog.name || "The dog" }), 3), 1400);
+        emit("farm:goose", { dog: dog.name });
+    }
+}
+export const liveDebug = { L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };
