@@ -86,12 +86,13 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
       await stand(2, 20); await t.frames(30);
       if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
-      await this.shots(t, "day");
+      if (process.env.FARM_SHOTS !== "feed") await this.shots(t, "day");
       // feeding: a handful, in among the sheep
-      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
       await stand(mid.x, mid.z); await g(`(${LV}.L.feedT = 60, true)`); await t.frames(260);
       await g(`(() => { const L = ${LV}.L, a = L.herd.list.filter(a => a.def.yard === "sheep").sort((p, q) => Math.hypot(p.cur.x - L.me.x, p.cur.z - L.me.z) - Math.hypot(q.cur.x - L.me.x, q.cur.z - L.me.z))[0]; ${LV}.petIt(a); return true; })()`); await t.frames(24);
       await this.shots(t, "feed", mid);
+      if (process.env.FARM_SHOTS === "feed") return;
       await g(`(${LV}.L.feedT = 0, true)`);
       // ── the pictures WITH WORDS: the game's own camera + HUD (what she reads: the ✋, Yankel's menu, his lines) ──
       const hud = async (name, wait = 10) => { await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`); await t.frames(wait); await t.page.waitForTimeout(300); await t.page.screenshot({ path: path.join(QA, `farm-words-${name}${UPRIGHT ? "-upright" : ""}.png`) }); };
@@ -149,7 +150,7 @@ module.exports = {
       t.check("the dispenser: FEED · 1 coin, taken", /FEED · 1/.test(fl || "") && await coins() === 49 && await g(`${LV}.L.feedT > 10`), `${fl} · ${await coins()}`);
       await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the handful's hers", 4000);
       // (into the sheep yard, among them — wherever the clock has them right now)
-      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+      const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
       await stand(mid.x, mid.z); await t.frames(2);
       const dist = () => g(`(() => { const L = ${LV}.L; const d = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)); return { mean: d.reduce((n, v) => n + v, 0) / d.length, near: d.filter(v => v < 3.2).length, eat: L.herd.list.some(a => a.pose === "eat" || a.eatT > 0) }; })()`);
       const d0 = await dist();

@@ -100,7 +100,7 @@ async function body(t, pages) {
   await stand(A, -6.6, 9.2); await A.frames(4);
   await useSpot(A, "FEED"); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the handful", 6000);
   // (A walks into the sheep yard and stands among them — the plan is the clock's, so wherever they are right now)
-  const mid = await A.game(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+  const mid = await A.game(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; const p = { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; for (const [ox, oz] of [[-40, -12], [-31, -2], [-44.5, 0], [-26, -15.5], [-34, -20], [-22.7, 4]]) { const d = Math.hypot(p.x - ox, p.z - oz); if (d < 3.2) { p.x = ox + (d > 0.1 ? (p.x - ox) / d : 1) * 3.2; p.z = oz + (d > 0.1 ? (p.z - oz) / d : 0) * 3.2; } } return p; })()`);     // (never staged inside the rock / the spool)
   await stand(A, mid.x, mid.z); await A.frames(6);
   console.log('   mid', JSON.stringify(mid), JSON.stringify(await A.game(`[${LV}.L.me.x, ${LV}.L.me.z, ${LV}.L.herd.list.filter(a => a.def.yard === "sheep").map(a => [Math.round(a.cur.x), Math.round(a.cur.z), a.inside ? 1 : 0])]`)));
   t.check("FEED: B's screen knows A holds feed", await B.until(`__lulu3d.ctx.farm.debug.live.L.feeders.length === 1`, "B: A is a feeder", 20000));

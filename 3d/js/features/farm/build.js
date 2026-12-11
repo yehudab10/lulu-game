@@ -509,7 +509,7 @@ function yardsAndProps(G, T, GL, S) {
         S.solid.push([x, z, 0.4, "prop"]); }
     // the sheep + goat yard: things to climb, a hay rack, a trough, the board
     for (const [x, z, kind] of CLIMB) {
-        if (kind === "rock") { G.prim("ico1", x, -0.3, z, 0.4, 1.9, 1.5, 1.5, COL.stone, 0.12); G.prim("ico1", x + 1.3, -0.2, z + 0.6, 1, 1.1, 0.9, 1.0, COL.stoneDark, 0.12); S.solid.push([x, z, 1.5, "prop"]); }
+        if (kind === "rock") { G.prim("ico1", x, -0.3, z, 0.4, 1.9, 1.5, 1.5, COL.stone, 0.12); G.prim("ico1", x + 1.3, -0.2, z + 0.6, 1, 1.1, 0.9, 1.0, COL.stoneDark, 0.12); S.solid.push([x, z, 1.7, "prop"], [x + 1.3, z + 0.6, 1.05, "prop"]); }
         if (kind === "spool") { G.prim("cyl12", x, 0, z, 0, 1.0, 0.1, 1.0, COL.woodLight, 0.06); G.prim("cyl12", x, 0.1, z, 0, 0.45, 0.72, 0.45, COL.wood); G.prim("cyl12", x, 0.82, z, 0, 1.0, 0.1, 1.0, COL.woodLight, 0.06); S.solid.push([x, z, 0.95, "bench"]); }
         if (kind === "crates") { crate(G, x, 0, z, 0.2, null, 1.5); crate(G, x + 1.2, 0, z + 0.3, -0.3, null, 1.5); crate(G, x + 0.5, 0.63, z + 0.1, 0.5, null, 1.4); S.solid.push([x + 0.5, z + 0.1, 1.0, "bench"]); }
         if (kind === "bales") { haybale(G, x, 0, z, 0.2); haybale(G, x + 0.3, 0, z + 0.9, 0.1); haybale(G, x + 0.15, 0.55, z + 0.45, 0.6); G.stick(x - 0.9, 0, z - 0.6, x + 0.1, 1.05, z + 0.3, 0.5, COL.woodLight); S.solid.push([x + 0.15, z + 0.45, 0.9, "bench"]); }
