@@ -4883,7 +4883,7 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
   `FarmSigns` (one 1024² canvas atlas, hand-lettered), `FarmWater`, `FarmGlow` (panes + lanterns: emissive × `atmos.night`),
   `FarmShafts` (additive light through the barn windows, by day), `FarmFan` (turns) — 8 draws, ~30 k triangles; the same
   build returns the colliders (`rail` = fences she can hop, `bench` = bales / the spool she can stand on, `building`).
-- **The herd** (`herd-data.js`, `herd.js`): 23 named animals. `planAt(a, T)` is pure: the shared clock (`herdClock()`:
+- **The herd** (`herd-data.js`, `herd.js`): 31 named animals. `planAt(a, T)` is pure: the shared clock (`herdClock()`:
   the world clock while `ctx.mp.worldSky.on()`, the party clock in a 🎉 party, `ctx.time` offline) and a fixed seed give
   every animal a stop (a seeded spot in its own yard, a new corner every 5 stops; goats now and then on top of a rock /
   spool / bales; ducks on the water; the goose on the bank; the cat on a perch; chicks a beat behind their mother), the

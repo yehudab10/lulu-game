@@ -467,7 +467,7 @@ isn't paid). Nothing waits on her.
 - **To players:** friends see her crops (`ctx.mp.showMine` / room notes at the pull-off); nothing else.
 
 > **2026-12-11 — THE PLACE EXISTS (`ci/farm`, `features/farm/` → `ctx.farm`; report + hand-off: `3d/docs/next/ci-farm.md`).**
-> Kugel Acres is built as a place with animals (the red barn, Yankel's stand, the pond, fenced yards, a herd of 23 on the
+> Kugel Acres is built as a place with animals (the red barn, Yankel's stand, the pond, fenced yards, a herd of 31 on the
 > world clock, a petting zoo, a pen for the player's own chicks / goat kid with a small capped egg income) — behind
 > `features/farm/data.js › SWITCH`. **Two things differ from the text above:**
 > 1. **It is NOT between Lakewood and the rest area.** Lap metres 11.3–16 km are the Story's coast on the first lap (the

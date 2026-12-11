@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { YARDS, POND, STALLS, ZOO } from "./data.js";
-import { HERD, BEHAVE, OBST, TOPS, PERCH, WAY } from "./herd-data.js";
+import { HERD, BEHAVE, OBST, TOPS, PERCH, WAY, FOCUS } from "./herd-data.js";
 import { make } from "./animals.js";
 
 const SEED = 0x4b554745;   // "KUGE"
@@ -55,7 +55,10 @@ function stopOf(a, n, out) {
         out.x = T[0]; out.z = T[1]; out.y = T[2]; out.top = true;
         return out;
     }
-    const cx = Y.x0 + pad + h01(SEED + k * 31 + 3, m) * (Y.x1 - Y.x0 - 2 * pad), cz = Y.z0 + pad + h01(SEED + k * 31 + 4, m) * (Y.z1 - Y.z0 - 2 * pad);
+    let cx = Y.x0 + pad + h01(SEED + k * 31 + 3, m) * (Y.x1 - Y.x0 - 2 * pad), cz = Y.z0 + pad + h01(SEED + k * 31 + 4, m) * (Y.z1 - Y.z0 - 2 * pad);
+    // (company: most of the time they're where she stands and looks — by the gate, round the feeder)
+    const F = FOCUS[a.def.yard];
+    if (F && h01(SEED + k * 31 + 8, m) < 0.8) { const fa = h01(SEED + k * 31 + 3, m) * 6.283, fr = Math.sqrt(h01(SEED + k * 31 + 4, m)) * F[2]; cx = F[0] + Math.cos(fa) * fr; cz = F[1] + Math.sin(fa) * fr; }
     const ja = h01(SEED + k * 31 + 1, n) * 6.283, jr = Math.sqrt(h01(SEED + k * 31 + 2, n)) * B.step;
     out.x = cx + Math.cos(ja) * jr; out.z = cz + Math.sin(ja) * jr;
     clampYard(out, Y, pad); pushOut(out, OBST[a.def.yard], B.r + 0.25); clampYard(out, Y, pad);
@@ -68,6 +71,7 @@ export function planAt(a, T, out = {}) {
         planAt(a.leader, T - 0.9 - a.trail * 0.7, out);
         const s = a.trail % 2 ? 1 : -1;
         out.x += Math.cos(out.h) * 0.35 * s - Math.sin(out.h) * (0.45 + a.trail * 0.3); out.z += -Math.sin(out.h) * 0.35 * s - Math.cos(out.h) * (0.45 + a.trail * 0.3);
+        { const Y = YARDS[a.def.yard]; if (Y) clampYard(out, Y, a.B.r + 0.3); }
         out.pose = out.moving ? "walk" : a.B.idles[Math.floor(h01(SEED + a.k * 7, Math.floor(T / 3)) * a.B.idles.length) % a.B.idles.length];
         return out;
     }
@@ -98,6 +102,7 @@ function sleepSpot(a) {
     if (a.def.yard === "pond") { const ang = 2.2 + a.k * 0.55; return [POND.x + Math.sin(ang) * (POND.rx - 0.9), POND.z + Math.cos(ang) * (POND.rz - 0.9), 0.02]; }
     if (a.def.yard === "bank") return [POND.x - POND.rx - 1.8, POND.z - 2.6, 0];
     if (a.B.perch) return PERCH[PERCH.length - 1];
+    if (YARDS[a.def.yard] && YARDS[a.def.yard].inside) { const Y = YARDS[a.def.yard]; return [Y.x0 + 0.8 + h01(SEED + a.k, 77) * (Y.x1 - Y.x0 - 1.6), Y.z0 + 0.8 + h01(SEED + a.k, 78) * (Y.z1 - Y.z0 - 1.6), 0]; }
     if (a.def.yard === "pen") return [YARDS.pen.x1 - 6.2 + (a.k % 4) * 0.8, YARDS.pen.z0 + 5.6 + (a.k % 2) * 0.7, 0];     // (her own: by their hutch)
     const st = STALL[a.def.stall] || [0, -12], sg = Math.sign(st[0]) || 1;
     return [st[0] + sg * (h01(SEED + a.k, 77) * 1.6 - 0.2), st[1] + (h01(SEED + a.k, 78) - 0.5) * 3.0, 0];
@@ -108,7 +113,7 @@ export function makeHerd(parent, { low = false, tier = "medium", defs = HERD, k0
     parent.add(group);
     const list = defs.map((def, i) => {
         const k = k0 + i;
-        const B = BEHAVE[def.species];
+        const B = def.calf ? Object.assign({}, BEHAVE.cow, { r: 0.75, step: 1.4, tall: 1.1, speed: 0.8 }) : BEHAVE[def.species];
         const a = { def, k, B, period: B.period[0] + h01(SEED + k, 1) * (B.period[1] - B.period[0]), phase: h01(SEED + k, 2) * 1000,
             cur: { x: 0, z: 0, y: 0, h: 0 }, plan: {}, off: { x: 0, z: 0 }, speed: 0, way: null, inside: false, shy: h01(SEED + k, 3) * 0.16,
             fright: 0, petT: 0, eatT: 0, nibT: 0, nibCd: 0, still: 0, said: -99, view: null, sleep: null, trail: 0, leader: null, placed: false };
@@ -118,11 +123,11 @@ export function makeHerd(parent, { low = false, tier = "medium", defs = HERD, k0
     let trail = 0;
     for (const a of list) if (a.def.follows) { a.leader = list.find(b => b.def.id === a.def.follows) || null; a.trail = trail++; }
     for (const a of list) {
-        if (low && (a.def.species === "chick" || a.def.id === "pinky" || a.def.id === "bubbeleh" || a.def.id === "mandel")) continue;
+        if (low && (a.def.species === "chick" || ["pinky", "bubbeleh", "mandel", "kreplach", "blintz", "tante"].includes(a.def.id))) continue;
         // (the budget: a bird is built one detail level under the game's — it's a hand's width on screen; on MEDIUM / HIGH an
         //  animal near the camera casts a real shadow, so the kit's blob shadow is only for LOW)
         const small = a.B.r < 0.5, t = low ? "low" : small ? (tier === "high" ? "medium" : "low") : tier;
-        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.18 : a.def.kid ? 0.6 : 1, sit: a.def.species === "cat" ? "sit" : null, tier: t, shadow: low });
+        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.18 : a.def.calf ? 0.5 : a.def.kid ? 0.6 : 1, sit: a.def.species === "cat" ? "sit" : null, tier: t, shadow: low });
         a.far = small ? 62 : a.B.r < 1 ? 96 : 200;          // (how far off it's still drawn: a hen can't be seen from the road)
         a.view.group.userData.farmAnimal = a.def.id;
         group.add(a.view.group);
@@ -137,11 +142,13 @@ export function disposeHerd(H) {
 
 /** Does this animal belong inside right now? (night — each one a little earlier / later than the next — or rain) */
 function wantsIn(H, a) {
+    if (H.force) return H.force === "in";            // (tests: the shared sky may be at any hour)
     const n = (ctx.atmos && ctx.atmos.night) || 0;
     const night = a.inside ? n > 0.42 - a.shy : n > 0.6 + a.shy;
     return night || (!!a.B.shelter && H.rain);
 }
 function wayFor(a, toBarn) {
+    if (YARDS[a.def.yard] && YARDS[a.def.yard].inside) return toBarn ? [[a.sleep[0], a.sleep[1], 0]] : null;      // (it lives in the barn: it just lies down)
     const sl = a.sleep, w = WAY[a.def.yard === "fence" ? "fence" : a.def.yard];
     if (!w) return toBarn ? [[sl[0], sl[1], sl[2]]] : null;            // (ducks, the goose: straight to the bank and back)
     const st = STALL[a.def.stall], pts = w.map(p => [p[0], p[1], 0]);

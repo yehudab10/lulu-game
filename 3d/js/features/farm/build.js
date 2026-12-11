@@ -175,7 +175,7 @@ function grounds(G) {
     for (let i = 0; i < 90; i++) G.chip(LOT.x0 + 0.6 + G.rnd() * (LOT.x1 - LOT.x0 - 1.2), 0.072, LOT.z0 + 0.4 + G.rnd() * (LOT.z1 - LOT.z0 - 0.6), G.rnd() * 3, 0.1 + G.rnd() * 0.12, 0.1 + G.rnd() * 0.1, ["#a89a80", "#ded0ae", "#978a72"][i % 3]);     // loose stones
     for (let i = 0; i < 40; i++) { const e = i % 2 ? LOT.x0 + G.rnd() * 1.2 : LOT.x1 - G.rnd() * 1.2, z = LOT.z0 + G.rnd() * (LOT.z1 - LOT.z0); G.spike(e, 0.04, z, 0.2, 0.3 + G.rnd() * 0.25, "#6aa346"); }
     // parking logs along the yard side of the lot
-    for (let x = -10; x <= 14; x += 4) if (Math.abs(x) > 3) G.rbox(x, 0.05, 15.6, Math.PI / 2, 0.3, 0.26, 2.6, COL.woodDark);
+    for (let x = -10; x <= 14; x += 4) if (Math.abs(x) > 3) { G.rbox(x, 0.05, 15.6, Math.PI / 2, 0.26, 0.15, 1.9, "#d2ccbd"); G.rbox(x, 0.2, 15.6, Math.PI / 2, 0.18, 0.02, 1.86, "#e4dfd2"); G.quad([x - 1.05, 0.068, 15.95], [x + 1.05, 0.068, 15.95], [x + 1.05, 0.068, 15.72], [x - 1.05, 0.068, 15.72], "#a89a80"); }
     // the yard path: lot gate → the barn doors, and the lane round the barn + behind the yards
     const tuft = (x, z) => G.spike(x + (G.rnd() - 0.5) * 0.5, 0.03, z + (G.rnd() - 0.5) * 0.5, 0.15 + G.rnd() * 0.1, 0.2 + G.rnd() * 0.22, G.rnd() < 0.5 ? "#6aa346" : "#7db552");
     const path = (x0, x1, z0, z1, c = COL.dirt) => {
@@ -245,8 +245,7 @@ function barn(G, R, GL, SH, S, I) {
         G.box(x + o + sgn * 0.11 - 0.02, x + o + sgn * 0.11 + 0.02, 3.05, 4.15, z - 0.04, z + 0.04, COL.trim);
         // the shaft: from the pane down across the aisle to the floor
         const xi = x - sgn * 0.3, xf = x - sgn * 5.2;
-        SH.quad([xi, 4.1, z - 0.6], [xi, 4.1, z + 0.6], [xf, 0.1, z + 1.0], [xf, 0.1, z - 1.0], "#fff0c0", true);
-        SH.quad([xf - 0.9, 0.09, z + 1.0], [xf + 0.9, 0.09, z + 1.0], [xf + 0.9, 0.09, z - 1.0], [xf - 0.9, 0.09, z - 1.0], "#fff3cf", true);
+        SH.disc(xf, 0.09, z, 1.15, 0.85, "#ffe9a8", 10); SH.disc(xf, 0.092, z, 0.7, 0.5, "#fff3cf", 10);     // (a pool of window light on the floor)
     }
     // inside: posts + tie beams, the stalls (partitions, a front rail with a gap), the loft over the back + its ladder
     for (const z of [-7, -13, -19]) {
@@ -418,6 +417,11 @@ function bigSign(G, T, S) {
         const P = (u, v, o = 0) => [ox + c * u + s * o, y + v, oz - s * u + c * o];
         T.face(P(-w / 2, -h / 2, 0.06), P(w / 2, -h / 2, 0.06), P(w / 2, h / 2, 0.06), P(-w / 2, h / 2, 0.06), uvOf("big"));
         G.rbox(ox, y - h / 2 - 0.08, oz, rot, w + 0.3, h + 0.16, 0.1, COL.woodDark);
+        // its back, seen from the pond: weathered planks, battens and braces (never a blank brown slab)
+        for (let i = 0; i < 9; i++) { const u = -w / 2 + (i + 0.5) * w / 9, p = P(u, 0, -0.07); G.rbox(p[0], y - h / 2, p[2], rot, w / 9 - 0.04, h, 0.03, i % 2 ? "#b9ab8e" : "#a8997c", 0.08); }
+        for (const v of [-h * 0.3, h * 0.3]) { const p = P(0, v, -0.11); G.rbox(p[0], y + v - 0.07, p[2], rot, w + 0.1, 0.14, 0.05, "#8a7a5e"); }
+        { const a = P(-w / 2 + 0.6, -h / 2, -0.14), b = P(w / 2 - 0.6, h / 2, -0.14), c = P(-w / 2 + 0.6, 0, -0.3), d = P(-w / 2 + 0.6 - 0, 0, -0.3); G.stick(a[0], y - h / 2, a[2], b[0], y + h / 2, b[2], 0.09, "#8a7a5e"); }
+        for (const u of [-w / 2 + 0.6, w / 2 - 0.6]) { const a = P(u, 0, -0.2), b = P(u, 0, -2.0); G.stick(a[0], y - 0.4, a[2], b[0], 0.05, b[2], 0.12, COL.post); }
         for (const u of [-w / 2 + 0.6, w / 2 - 0.6]) { const p = P(u, 0, -0.12); G.box(p[0] - 0.16, p[0] + 0.16, 0, y + h / 2 + 0.35, p[2] - 0.16, p[2] + 0.16, COL.post); S.solid.push([p[0], p[2], 0.35, "prop"]); }
     }
     // a wagon wheel + flower barrels at its foot
@@ -479,7 +483,7 @@ function plots(G, T, S) {
 }
 
 function yardsAndProps(G, T, GL, S) {
-    for (const k of Object.keys(YARDS)) yard(G, S, YARDS[k]);
+    for (const k of Object.keys(YARDS)) if (!YARDS[k].inside) yard(G, S, YARDS[k]);
     // the lot's yard fence (white boards) with the walk-through gate at x 0 + the road-front fences either side of the lot
     fenceRun(G, S, LOT.x0, LOT.z0 - 0.5, -5.2, LOT.z0 - 0.5, true); fenceRun(G, S, 5.2, LOT.z0 - 0.5, LOT.x1, LOT.z0 - 0.5, true);
     fenceRun(G, S, FOOT.x0 + 1, 35.2, LOT.x0, 35.2, true); fenceRun(G, S, LOT.x1, 35.2, FOOT.x1 - 1, 35.2, true);
@@ -529,14 +533,18 @@ function yardsAndProps(G, T, GL, S) {
         for (const dx of [-0.93, 0, 0.93]) { G.box(x + dx - 0.36, x + dx + 0.36, 1.0, 1.42, z + 1.94, z + 1.97, "#2a1a12"); G.disc(x + dx, 1.02, z + 1.72, 0.3, 0.2, COL.straw, 7); }
         G.box(x - 0.45, x + 0.45, 1.3, 1.75, z - 1.43, z - 1.4, "#ffe2a0");
         S.solid.push([x - 0.9, z, 1.5, "building"], [x + 0.9, z, 1.5, "building"]);
-        G.prim("cyl12", 17, 0.04, 0, 0, 0.5, 0.1, 0.5, COL.metal); G.prim("cyl12", 17, 0.14, 0, 0, 0.26, 0.6, 0.26, "#c62828"); G.prim("cone12", 17, 0.74, 0, 0, 0.3, 0.2, 0.3, "#9a1f1f");
-        G.prim("cyl12", 15.5, 0.04, -7.5, 0, 0.42, 0.09, 0.42, "#5a9fd0"); G.prim("cyl12", 15.5, 0.13, -7.5, 0, 0.24, 0.5, 0.24, COL.white);
-        S.solid.push([17, 0, 0.45, "prop"], [15.5, -7.5, 0.4, "prop"]);
+        // a hen-sized feeder (a little galvanised hopper on a pan) + a shallow water dish
+        G.prim("cyl12", 17, 0.04, 0, 0, 0.27, 0.05, 0.27, COL.metal); G.prim("cyl12", 17, 0.09, 0, 0, 0.13, 0.26, 0.13, COL.siloDark); G.prim("cone12", 17, 0.35, 0, 0, 0.17, 0.1, 0.17, COL.siloCap); G.prim("cyl12", 17, 0.085, 0, 0, 0.24, 0.012, 0.24, "#d9b25a");
+        G.prim("cyl12", 15.5, 0.04, -7.5, 0, 0.26, 0.06, 0.26, COL.siloDark); G.prim("cyl12", 15.5, 0.095, -7.5, 0, 0.22, 0.01, 0.22, "#5a9fd0");
+        S.solid.push([17, 0, 0.2, "prop"]);
     }
     // the pasture: a shade oak, a trough, a salt lick, the cow's board + the brush on its hook
     tree(G, S, 50, -15, 1.45, "oak");
     G.box(38, 41.2, 0, 0.6, 4.4, 5.6, COL.metal); G.box(38.1, 41.1, 0.52, 0.57, 4.5, 5.5, "#5a9fd0"); S.solid.push([38.8, 5, 0.7, "prop"], [40.4, 5, 0.7, "prop"]);
-    G.box(45.8, 46.2, 0, 0.5, -3.2, -2.8, COL.post); G.box(45.7, 46.3, 0.5, 0.78, -3.3, -2.7, "#e9e3da");
+    // a hay manger: a V of slats on legs, hay spilling out
+    for (const x of [45, 47]) for (const z of [-3.4, -2.6]) G.box(x - 0.05, x + 0.05, 0, 0.75, z - 0.05, z + 0.05, COL.woodDark);
+    G.box(44.9, 47.1, 0.7, 0.78, -3.5, -2.5, COL.wood); for (let i = 0; i < 8; i++) { const x = 45.05 + i * 0.27; G.stick(x, 0.78, -3.0, x, 1.25, -3.45, 0.04, COL.woodLight); G.stick(x, 0.78, -3.0, x, 1.25, -2.55, 0.04, COL.woodLight); }
+    G.box(45, 47, 0.82, 1.2, -3.3, -2.7, COL.hay, 0.12); G.prim("cone", 46, 1.15, -3, 0.4, 0.9, 0.3, 0.3, COL.hayDark, 0.1); S.solid.push([45.5, -3, 0.6, "prop"], [46.5, -3, 0.6, "prop"]);
     { const Y = YARDS.cow, x = Y.x0 + 0.5, z = Y.gate[1] + 3.8; G.box(x - 0.06, x + 0.06, 0, 2.2, z - 0.06, z + 0.06, COL.post); T.face([x - 0.08, 1.4, z - 0.85], [x - 0.08, 1.4, z + 0.85], [x - 0.08, 2.25, z + 0.85], [x - 0.08, 2.25, z - 0.85], uvOf("cow"), true);
         const bz = Y.gate[1] - 3.4; G.box(x - 0.07, x + 0.07, 0, 1.6, bz - 0.07, bz + 0.07, COL.post); T.face([x - 0.09, 1.05, bz - 0.6], [x - 0.09, 1.05, bz + 0.6], [x - 0.09, 1.65, bz + 0.6], [x - 0.09, 1.65, bz - 0.6], uvOf("brush"), true);
         G.box(x - 0.2, x - 0.07, 0.72, 0.84, bz - 0.2, bz + 0.2, "#a0522d"); G.box(x - 0.26, x - 0.2, 0.7, 0.86, bz - 0.2, bz + 0.2, "#e8d9a8"); }

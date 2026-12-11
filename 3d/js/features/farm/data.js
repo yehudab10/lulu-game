@@ -42,6 +42,8 @@ export const YARDS = {
     chick:  { x0: 13,  x1: 27,    z0: -13, z1: 5,  gate: [13, -2, 1.0, "z"],    ground: "dirt" },
     cow:    { x0: 30,  x1: 57,    z0: -22, z1: 7,  gate: [30, -6, 1.4, "z"],    ground: "pasture" },
     plots:  { x0: -52, x1: -8,    z0: -45, z1: -28, gate: [-8, -36, 1.2, "z"],  ground: "soil" },
+    calf:   { x0: -8.4, x1: -3.9, z0: -10.1, z1: -5.6, gate: [-3.9, -7, 0.1, "z"], ground: "straw", inside: true },      // the cow's stall (no fence of its own: the barn's)
+    aisle:  { x0: -2.7, x1: 2.7,  z0: -21,  z1: -5.5, gate: [2.7, -7, 0.1, "z"], ground: "straw", inside: true },      // the barn's aisle
     pen:    { x0: 12,  x1: 40,    z0: -45, z1: -29, gate: [26, -29, 1.3, "x"],  ground: "pasture" },
 };
 /** The 12 plots (the farmer career's — ci/careers §6.10; here they're empty tilled beds): 6 × 2, each w × d. */
