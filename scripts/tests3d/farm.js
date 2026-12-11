@@ -1,0 +1,255 @@
+// 🐐 KUGEL ACRES (features/farm, ci/farm): the farm off the highway, its herd, the petting zoo, her pen, Farmer Yankel.
+//   • THE PLACE: one code-built model at lap metre 4650 (right side, the same every lap): the lot is gravel she can
+//     drive on, the whole farm is grounds she can walk (past the highway's fence line), on the 📱 Map; 12 empty plots +
+//     the stand as hooks for the farmer career (ctx.farm.plots / .stand / .sold); inside the triangle budget
+//   • THE HERD: 23 named animals drawn by the animal kit, their places a pure function of the shared clock (the same
+//     answer twice; always inside their own yard); they walk to the barn at night and out in the morning; hens in for rain
+//   • THE PETTING ZOO: ✋ pet (hearts, its voice), a handful of feed for 1 coin (they come to her; no coin → nothing
+//     taken), the brush for the cow, the hens scatter when she runs, a goat starts on her sleeve when she stands still
+//   • HER PEN: a chick from Yankel (40 coins), real days → a hen → an egg a day in the nest → her basket → the stand,
+//     never more than the daily cap; the pet store's hook (ctx.farm.addChick); the board on the gate reads her name
+//   • SHABBOS / YOM TOV: Yankel's home, no feed, no collecting, no selling — and the eggs are there the day after
+//   • YANKEL: he asks what she needs (a menu); an opinion for the hour / the weather / her pet
+//   • her dog herds the sheep and the goose tells it off (comedy, no harm)
+//   • pictures (FARM_SHOTS=1 [FARM_UPRIGHT=1] [FARM_TIER=low]): 3d/docs/qa/farm-*.png
+const path = require("path"), fs = require("fs");
+const SHOTS = !!process.env.FARM_SHOTS, UPRIGHT = !!process.env.FARM_UPRIGHT, TIER = process.env.FARM_TIER || "medium";
+const QA = path.join(__dirname, "..", "..", "3d", "docs", "qa");
+const S0 = 16000 + 4650;
+
+module.exports = {
+  name: "farm",
+  fast: !SHOTS,
+  viewport: UPRIGHT ? { width: 390, height: 844 } : { width: 844, height: 390 },
+  deviceScaleFactor: SHOTS ? 2 : 1,
+  hasTouch: true,
+  query: "&enable=world,farm,foot,useit,atmos" + (SHOTS ? ",highwaylook,horizon" : ""),
+  save2d: { totalCoins: 300, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink" },
+  save3d: { settings: { quality: TIER }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const g = t.game;
+    const step = async (label, fn) => { try { await fn(); } catch (e) { t.check(`${label}: threw`, false, String(e && e.stack || e).slice(0, 300)); } };
+    const coins = () => t.L(`import("./js/core/save.js").then(m => m.wallet.coins)`);
+    const setCoins = n => t.L(`import("./js/core/save.js").then(m => { const d = ${n} - m.wallet.coins; if (d > 0) m.wallet.add(d); else if (d < 0) m.wallet.spend(-d); return m.wallet.coins; })`);
+    const LV = `ctx.farm.debug.live`;
+    const dlgOpen = () => g(`ctx.dialogOpen`);
+    const lines = async (max = 12) => { for (let i = 0; i < max; i++) { if (!await dlgOpen()) return; if (await t.L(`document.querySelectorAll("#dialog .opt").length > 0`)) return; await t.L(`import("./js/core/dialog.js").then(m => m.dialogFastForward())`); await t.frames(3); } };
+    const pickOpt = async re => { await lines(); const txt = await t.L(`(() => { const b = [...document.querySelectorAll("#dialog .opt")].find(b => ${re}.test(b.textContent)); if (!b) return null; b.click(); b.click(); return b.textContent; })()`); await t.frames(3); return txt; };
+    const opts = async () => { await lines(); return t.L(`[...document.querySelectorAll("#dialog .opt")].map(b => b.textContent)`); };
+    // put her (on foot) at the farm's own metres (x, z)
+    const stand = (x, z) => g(`(() => { const sp = ${LV}.L.spot, w = ctx.farm.debug.local(sp, ${x}, ${z}, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); F.vel && F.vel.set && F.vel.set(0, 0, 0); return true; })()`);
+    const spot = short => `${LV}.SPOTS.find(s => s.short === ${JSON.stringify(short)})`;
+    const useSpot = short => g(`(() => { const s = ${spot(short)}, p = s.pos(); if (!p) return null; const l = s.label(); s.act(); return l; })()`);
+    await t.L(`import("./js/core/ctx.js").then(m => { window.__ev = []; for (const n of ["farm:pet", "farm:feed", "farm:brush", "farm:eggs", "farm:sold", "farm:animal", "farm:nibble", "farm:scatter", "farm:herded", "farm:goose", "farm:live"]) m.on(n, e => __ev.push(n + ":" + JSON.stringify(e || {}))); })`);
+    const evs = re => t.L(`window.__ev.filter(e => ${re}.test(e)).length`);
+
+    await g(`L3.startRun({ mode: "cruise", quick: true })`);
+    if (!await t.until(`__lulu3d.state === "playing"`, "cruise starts", 60000)) return;
+    await g(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.G.tutorial = false, ctx.atmos.debug.weather("clear", 0, true), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), true)`);
+    await g(`(() => { const s = ${S0} - 30, p = ctx.world.road.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(s); ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+
+    // ── the place ──
+    await step("place", async () => {
+      t.check("the farm is built at lap metre 4650 (the same place every lap)", await t.until(`__lulu3d.ctx.farm.debug.F.spots.some(s => Math.abs(s.s - ${S0}) < 1)`, "the farm's chunk", 60000));
+      const P = await t.L(`import("./js/world.js").then(m => { const ctx = __lulu3d.ctx; return { lot: m.pavedAt(${S0}, 20), yard: m.pavedAt(${S0}, 70), road: m.pavedAt(${S0}, 3), off: m.pavedAt(${S0} + 200, 30),
+        res: ctx.world.reserved.some(r => r.s0 <= ${S0} - 60 && r.s1 >= ${S0} + 60 && r.side === 1 && r.dMax > 90), free: ctx.foot.bounds.free.some(f => { const sp = ctx.farm.debug.F.spots[0], w = ctx.farm.debug.local(sp, 30, -38, {}); return f(w.x, w.z); }) }; })`);
+      t.check("the lot is gravel she drives on, the farm is grounds she walks, the road + the fields beside it are untouched", P.lot === 2 && P.yard === 1 && P.road === 0 && P.off === 0, JSON.stringify(P));
+      t.check("the trees are kept off it; the highway's fence line has a hole there (her pen is 80 m out)", P.res && P.free);
+      const B = await g(`(() => { const b = ctx.farm.debug.built(), o = ctx.farm.debug.F.spots[0].obj; return { tris: Object.values(b.tris).reduce((a, n) => a + n, 0), meshes: o.children.filter(c => c.isMesh).map(c => c.name), solid: b.solid.length }; })()`);
+      t.check("one model: the farm, the roof, the inside, the signs, the water, the glow, the shafts, the fan (8 draws)", ["FarmStatic", "FarmInside", "FarmRoof", "FarmSigns", "FarmWater", "FarmGlow", "FarmShafts", "FarmFan"].every(n => B.meshes.includes(n)), B.meshes.join());
+      t.check("inside the triangle budget (≤ 32,000)", B.tris <= 32000, `${B.tris} triangles, ${B.solid} colliders`);
+      t.check("on the 📱 Map", await g(`!ctx.pins || !!ctx.pins.get("hw:farm")`));
+      const H = await g(`({ n: ctx.farm.plots().length, w: !!ctx.farm.plots()[0].world(), stand: ctx.farm.stand.x, sold: ctx.farm.sold(), at: !!ctx.farm.at(), lap: ctx.farm.lap })`);
+      t.check("the farmer career's hooks: 12 plots (with a world spot), the stand, sold() = 0", H.n === 12 && H.w && typeof H.stand === "number" && H.sold === 0 && H.at && H.lap === 4650, JSON.stringify(H));
+    });
+
+    // ── the herd ──
+    await step("herd", async () => {
+      t.check("the living farm is built when she's near: the herd + Yankel", await t.until(`!!${"__lulu3d.ctx.farm.debug.live"}.L.herd && !!__lulu3d.ctx.farm.debug.live.L.yankel`, "the herd + Yankel", 30000));
+      const H = await g(`(() => { const L = ${LV}.L; return { n: L.herd.list.length, drawn: L.herd.list.filter(a => a.view && a.view.drawn).length, kit: ctx.farm.drawn, names: L.herd.list.map(a => a.def.name).join() }; })()`);
+      t.check("23 named animals, every one drawn by the animal kit", H.n === 23 && H.drawn === 23 && H.kit, JSON.stringify(H).slice(0, 200));
+      t.check("the cow, the donkey, goats, sheep, hens + the rooster, chicks, ducks, the goose, the cat", /Big Shprintza/.test(H.names) && /Feivel/.test(H.names) && /Kneidel/.test(H.names) && /Mrs\. Ganz/.test(H.names) && /Ketzele/.test(H.names));
+      const D = await t.L(`import("./js/features/farm/herd.js").then(M => { const ctx = __lulu3d.ctx, L = ctx.farm.debug.live.L, Y = ctx.farm.debug.YARDS; let same = true, moved = 0, out = [];
+        for (const a of L.herd.list) { const p = M.planAt(a, 5000.5, {}), q = M.planAt(a, 5000.5, {}), r = M.planAt(a, 5400, {}); if (p.x !== q.x || p.z !== q.z || p.pose !== q.pose) same = false; if (Math.hypot(p.x - r.x, p.z - r.z) > 0.5) moved++;
+          const y = Y[a.def.yard]; if (y) for (let T = 0; T < 3000; T += 7.3) { const s = M.planAt(a, T, {}); if (s.x < y.x0 || s.x > y.x1 || s.z < y.z0 || s.z > y.z1) { out.push(a.def.id + "@" + T); break; } } }
+        return { same, moved, out }; })`);
+      t.check("the plan is a pure function of the shared clock (the same time → the same place, on any screen)", D.same);
+      t.check("…they do move about over time, and never leave their own yard", D.moved >= 15 && D.out.length === 0, JSON.stringify(D));
+      const C = await g(`(() => { const a = ${LV}.L.herd.list[0]; return { clock: typeof ctx.farm.debug.live.L.herd.t, x: a.cur.x, pose: a.pose }; })()`);
+      t.check("the cow is in her pasture", C.x > 30 && C.x < 57, JSON.stringify(C));
+    });
+
+    // ── on foot: the petting zoo ──
+    await step("zoo", async () => {
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
+      // beside the donkey
+      const at = await g(`(() => { const a = ${LV}.L.herd.list[1]; return { x: a.cur.x, z: a.cur.z }; })()`);
+      await stand(at.x - 1.6, at.z); await t.frames(4);
+      const lab = await useSpot("PET");
+      t.check("✋ beside the donkey reads PET FEIVEL", /PET FEIVEL/.test(lab || ""), String(lab));
+      t.check("…a pat: his own reaction, hearts over him", await t.until(`window.__ev.some(e => /farm:pet.*feivel/.test(e)) && __lulu3d.ctx.farm.debug.live.L.fx.count > 0 && __lulu3d.ctx.farm.debug.live.L.herd.list[1].petT > 0`, "the pat lands", 5000));
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the pat ends", 6000);
+      // the feed dispenser: one coin, a handful, they come to her
+      await setCoins(50);
+      await stand(-6.6, 9.2); await t.frames(4);
+      const fl = await useSpot("FEED");
+      t.check("the dispenser: FEED · 1 coin, taken", /FEED · 1/.test(fl || "") && await coins() === 49 && await g(`${LV}.L.feedT > 10`), `${fl} · ${await coins()}`);
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the handful's hers", 4000);
+      await stand(-19.4, -6); await t.frames(2);
+      const d0 = await g(`(() => { const L = ${LV}.L; return L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)).sort((a, b) => a - b)[0]; })()`);
+      await t.frames(150); await g(`(${LV}.L.feedT = 12, true)`); await t.frames(120);
+      const d1 = await g(`(() => { const L = ${LV}.L; const near = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)).sort((a, b) => a - b); return { d: near[0], n: near.filter(d => d < 4).length, eat: L.herd.list.some(a => a.pose === "eat" || a.pose === "peck") }; })()`);
+      t.check("they come to her at the fence for it (and never through the fence)", d1.d < Math.max(2.6, d0 - 1) && d1.n >= 1, `${(+d0).toFixed(1)} → ${JSON.stringify(d1)}`);
+      t.check("…in their yard still", await g(`${LV}.L.herd.list.filter(a => a.def.yard === "sheep").every(a => a.cur.x <= -18.5 && a.cur.x >= -52)`));
+      await g(`(${LV}.L.feedT = 0, true)`);
+      // no coin: nothing is taken
+      await setCoins(0);
+      await stand(-6.6, 9.2); await t.frames(4);
+      await useSpot("FEED");
+      t.check("no coin: no handful, the wallet stays at 0 (never below)", await coins() === 0 && await g(`${LV}.L.feedT <= 0`));
+      await setCoins(300);
+      // the brush
+      await stand(29.2, -9.4); await t.frames(4);
+      const bl = await useSpot("BRUSH");
+      const cow = await g(`(() => { const a = ${LV}.L.herd.list[0]; return { x: a.cur.x, z: a.cur.z }; })()`);
+      await stand(cow.x - 2.1, cow.z); await t.frames(4);
+      const cl = await useSpot("PET");
+      t.check("the brush off its hook → ✋ at the cow reads BRUSH BIG SHPRINTZA", /TAKE THE BRUSH/.test(bl || "") && /BRUSH BIG SHPRINTZA/.test(cl || ""), `${bl} · ${cl}`);
+      t.check("…brushed", await t.until(`window.__ev.some(e => /farm:pet.*shprintza.*"brush":true/.test(e))`, "the brushing", 6000));
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the brushing ends", 8000);
+      // she runs through the hens: they scatter
+      const hen = await g(`(() => { const a = ${LV}.L.herd.list.find(a => a.def.id === "lokshen"); return { x: a.cur.x, z: a.cur.z }; })()`);
+      for (let i = 0; i < 6; i++) { await stand(hen.x - 3 + i * 1.0, hen.z + 0.4); await t.frames(1); }
+      t.check("running through the hens: they scatter", await g(`${LV}.L.herd.list.some(a => a.B.scatter && a.fright > 0)`));
+      // standing still by a goat: it starts on her sleeve
+      await g(`(${LV}.L.last = null, true)`);
+      const goat = await g(`(() => { const a = ${LV}.L.herd.list.find(a => a.def.id === "latke"); return { x: a.cur.x, z: a.cur.z, y: a.cur.y }; })()`);
+      let nib = false;
+      for (let i = 0; i < 40 && !nib; i++) { const p = await g(`(() => { const a = ${LV}.L.herd.list.find(a => a.def.id === "latke"); return { x: a.cur.x, z: a.cur.z }; })()`); await stand(p.x - 1.2, p.z); await g(`(${LV}.L.last = { x: ${LV}.L.me.x, z: ${LV}.L.me.z }, true)`); await t.frames(6); nib = (await evs(`/farm:nibble/`)) > 0; }
+      t.check("standing by a goat: it starts on her sleeve", nib, JSON.stringify(goat));
+    });
+
+    // ── night + rain ──
+    await step("night", async () => {
+      await g(`(ctx.atmos.debug.time("night"), true)`);
+      t.check("night: they walk to the barn (a few at a time)", await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list.filter(a => a.way).length >= 3`, "the walk in starts", 30000));
+      t.check("…and sleep in their stalls (the ducks on the bank)", await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list.every(a => a.inside && !a.way)`, "everybody's in", 240000));
+      await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list[0].pose === "sleep"`, "the cow lies down", 20000);
+      const N = await g(`(() => { const L = ${LV}.L, cow = L.herd.list[0], hen = L.herd.list.find(a => a.def.id === "lokshen"); return { cow: [cow.cur.x, cow.cur.z], hen: [hen.cur.x, hen.cur.z], pose: cow.pose, glow: L.spot.glow.material.emissiveIntensity, yz: ${LV}.L.yAt && ${LV}.L.yAt.night }; })()`);
+      t.check("the cow is in her stall, the hens in theirs, the lanterns are lit, Yankel's on his chair by the doors", N.cow[0] < -3 && N.cow[0] > -9 && N.cow[1] < -4 && N.hen[0] > 3 && N.hen[1] < -4 && N.pose === "sleep" && N.glow > 1 && N.yz === true, JSON.stringify(N));
+      if (SHOTS) await this.shots(t, "night");
+      await g(`(ctx.atmos.debug.time("morning"), true)`);
+      t.check("morning: out they come, back to their yards", await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list.every(a => !a.inside && !a.way)`, "everybody's out", 240000));
+      await g(`(ctx.atmos.debug.time("noon"), ctx.atmos.debug.weather("rain", 1, true), true)`);
+      t.check("rain: the hens + the cat go in; the cow doesn't mind", await t.until(`(() => { const l = __lulu3d.ctx.farm.debug.live.L.herd.list; return l.filter(a => a.B.shelter).every(a => a.inside) && !l[0].inside; })()`, "the hens go in", 60000));
+      if (SHOTS) await this.shots(t, "rain");
+      await g(`(ctx.atmos.debug.weather("clear", 0, true), true)`);
+      await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list.every(a => !a.inside)`, "the rain's over", 30000);
+    });
+
+    // ── her pen, the eggs, the stand ──
+    await step("pen", async () => {
+      await setCoins(300);
+      await g(`(${LV}.L.force.day = 40000, ${LV}.L.force.rest = false, true)`);
+      const hook = await g(`ctx.farm.canAddChick()`);
+      const r = await g(`${LV}.buyAnimal("chick")`);
+      t.check("a chick from Yankel: 40 coins, a picked name, in her pen", r.ok && r.price === 40 && await coins() === 260 && !!r.name && hook.ok, JSON.stringify(r));
+      const P1 = await g(`(() => { const p = ctx.farm.pen(), L = ${LV}.L; return { n: p.animals.length, kind: p.animals[0].kind, left: p.animals[0].daysLeft, pen: L.pen && L.pen.list.length, sp: L.pen && L.pen.list[0].def.species, plate: !!(L.plate && L.plate.visible), eggs: p.eggs }; })()`);
+      t.check("…a chick today (no eggs), drawn in the pen, the board on the gate reads her name", P1.n === 1 && P1.kind === "chick" && P1.left === 3 && P1.pen === 1 && P1.sp === "chick" && P1.plate && P1.eggs === 0, JSON.stringify(P1));
+      const st = await g(`ctx.farm.addChick({ from: "store" })`);
+      t.check("the pet store's hook: a chick it sold goes to her pen, the farm takes nothing", st.ok && await coins() === 260 && (await g(`ctx.farm.pen().animals[1].from`)) === "store", JSON.stringify(st));
+      await g(`(${LV}.buyAnimal("chick"), ${LV}.buyAnimal("kid"), true)`);
+      const full = await g(`[${LV}.buyAnimal("chick").why, ctx.farm.canAddChick().why, ctx.farm.pen().left]`);
+      t.check("the pen holds 4: the next is refused, nothing taken", full[0] === "full" && full[1] === "full" && full[2] === 0 && await coins() === 260 - 40 - 150, JSON.stringify(full));
+      // three real days on
+      await g(`(${LV}.L.force.day = 40003, ${LV}.L.penKey = "", ${LV}.syncPen(), ${LV}.syncEggs(), true)`);
+      const P2 = await g(`(() => { const p = ctx.farm.pen(), L = ${LV}.L; return { kinds: p.animals.map(a => a.kind).join(), eggs: p.eggs, shown: L.eggs.children.filter(m => m.visible).length, sp: L.pen.list.map(a => a.def.species).join() }; })()`);
+      t.check("three real days on: three hens (the kid still a kid), three eggs lying in the nest", P2.kinds === "hen,hen,hen,kid" && P2.eggs === 3 && P2.shown === 3 && /chicken,chicken,chicken,goat/.test(P2.sp), JSON.stringify(P2));
+      await stand(36, -38.4); await t.frames(4);
+      const el = await useSpot("EGGS");
+      t.check("✋ at the nests: COLLECT 3 EGGS → her basket", /COLLECT 3 EGGS/.test(el || "") && await t.until(`__lulu3d.ctx.farm.pen().basket === 3 && __lulu3d.ctx.farm.pen().eggs === 0`, "collected", 5000), String(el));
+      await t.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "the eggs are in", 6000);
+      const c0 = await coins(), s = await g(`ctx.farm.sell()`);
+      t.check("the stand buys them: 3 eggs, 12 coins; sold() says so", s.eggs === 3 && s.coins === 12 && await coins() === c0 + 12 && (await g(`ctx.farm.sold()`)) === 12, JSON.stringify(s));
+      // the cap: a full basket carried in, the same day
+      await g(`(${LV}.S.basket = 12, true)`);
+      const s2 = await g(`ctx.farm.sell()`), s3 = await g(`ctx.farm.sell()`);
+      t.check("THE DAILY CAP: the same day, a full basket → only up to 20 coins that day, then nothing", s2.coins === 8 && s3.coins === 0 && (await g(`ctx.farm.sold()`)) === 20 && await coins() === c0 + 20, `${JSON.stringify(s2)} ${JSON.stringify(s3)}`);
+      // Shabbos / Yom Tov
+      await g(`(${LV}.L.force.day = 40004, ${LV}.L.force.rest = true, true)`);
+      await t.frames(6);
+      await stand(36, -38.4); await t.frames(3);
+      const R = await g(`(() => { const L = ${LV}.L; const feed = ${spot("FEED")}.pos(); ${LV}.collectEggs(); return { yankel: !!L.yankel, feed: !!feed, eggs: ctx.farm.pen().eggs, basket: ctx.farm.pen().basket, sell: ctx.farm.sell(), buy: ${LV}.buyAnimal("chick").why }; })()`);
+      t.check("Shabbos / Yom Tov: Yankel's home, no feed, nothing to collect, the stand is shut", !R.yankel && !R.feed && R.eggs === 0 && R.sell.coins === 0 && R.sell.why === "rest", JSON.stringify(R));
+      await g(`(${LV}.L.force.day = 40005, ${LV}.L.force.rest = false, true)`);
+      t.check("…and the day after the eggs are there (nothing lost)", (await g(`ctx.farm.pen().eggs`)) === 3);
+      await t.until(`!!__lulu3d.ctx.farm.debug.live.L.yankel`, "Yankel's back", 10000);
+    });
+
+    // ── Yankel ──
+    await step("yankel", async () => {
+      await g(`(ctx.atmos.debug.time("noon"), true)`); await t.frames(20);
+      await stand(-16, 15.6); await t.frames(4);
+      const lab = await useSpot("YANKEL");
+      t.check("✋ at the stand: FARMER YANKEL — TALK", /FARMER YANKEL/.test(lab || ""), String(lab));
+      const o = await opts();
+      t.check("he ASKS what she needs: her eggs (the basket has some), a chick? (the pen's full: not offered), his opinion, just looking", o.some(x => /Sell my eggs/.test(x)) && !o.some(x => /chick/i.test(x)) && o.some(x => /What do you think/.test(x)) && o.some(x => /Just looking/.test(x)), o.join(" | "));
+      await pickOpt(`/What do you think/`);
+      await lines();
+      const o2 = await opts();
+      t.check("an opinion, then the menu again (not now ≠ goodbye)", o2.some(x => /Just looking/.test(x)), o2.join(" | "));
+      await pickOpt(`/Just looking/`); await lines(); await t.frames(6);
+      t.check("…and she's free again", await t.until(`!__lulu3d.ctx.dialogOpen && !__lulu3d.ctx.farm.debug.live.L.busy`, "the talk ends", 8000));
+      const O = await g(`(() => { const V = ${LV}; const rain = V.opinion({ hour: 13, rain: true }, true), night = V.opinion({ hour: 23, night: true }, true), dog = V.opinion({ hour: 13, pet: "dog" }, true), plain = V.opinion({ hour: 10 }, true), early = V.opinion({ hour: 7 }, true);
+        return { rain: rain.some(l => /Rain|knee|hens are inside/.test(l)), night: night.some(l => /barn|Stars|breathing/.test(l)), dog: dog.some(l => /dog/i.test(l)), plain: plain.length >= 5, early: early.some(l => /Kukuriku|early/.test(l)), one: typeof V.opinion() === "string" }; })()`);
+      t.check("his opinions follow the hour, the weather and her pet", O.rain && O.night && O.dog && O.plain && O.early && O.one, JSON.stringify(O));
+    });
+
+    // ── her dog + the goose ──
+    await step("dog", async () => {
+      await g(`(${LV}.L.force.dog = { species: "dog", name: "Kugel" }, ${LV}.L.dogAt = -99, true)`);
+      await stand(-17.4, -6); await t.frames(8);
+      t.check("her dog at the sheep yard: the sheep bunch away (nobody's hurt)", (await evs(`/farm:herded/`)) > 0 && await g(`${LV}.L.herd.list.some(a => a.B.flock && a.fright > 0)`));
+      await g(`(${LV}.L.dogAt = -99, true)`);
+      await stand(31, 18); await t.frames(8);
+      t.check("…and at the pond Mrs. Ganz tells it off", (await evs(`/farm:goose/`)) > 0);
+      await g(`(${LV}.L.force.dog = null, true)`);
+    });
+
+    if (SHOTS) await this.shots(t, "day");
+
+    // ── leaving: nothing of it lives on the open road ──
+    await step("leave", async () => {
+      await g(`(ctx.foot.end && ctx.foot.end("test"), true)`); await t.frames(4);
+      if (await g(`L3.state`) !== "playing") { await g(`(L3.setState("playing"), true)`); await t.frames(3); }
+      await g(`(() => { const s = ${S0} + 900, p = ctx.world.road.point(s, 1.75, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 1.75; ctx.world.prebuild && ctx.world.prebuild(s); return true; })()`);
+      t.check("900 m on: the herd, Yankel and the effects are gone", await t.until(`(() => { const L = __lulu3d.ctx.farm.debug.live.L; return !L.spot && !L.herd && !L.yankel; })()`, "the live farm is dropped", 20000));
+    });
+  },
+
+  /** Pictures for 3d/docs/qa (a free camera in the farm's own metres). */
+  async shots(t, tag) {
+    const g = t.game;
+    fs.mkdirSync(QA, { recursive: true });
+    const sfx = (UPRIGHT ? "-upright" : "") + (TIER === "low" ? "-low" : "");
+    if (!this._cam) { this._cam = true; await t.L(`import("./js/core/ctx.js").then(m => { m.hook("prerender", (dt, cam) => { const c = window.__cam; if (!c) return; cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]); cam.updateMatrixWorld(true); }, -1000); })`); await t.page.addStyleTag({ content: "body.farmshot > *:not(canvas) { visibility: hidden !important; }" }); }
+    const A = id => g(`(() => { const a = ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); return [a.cur.x, a.cur.z]; })()`);
+    const LIST = tag === "night" ? [["barn-night", [1.5, 2.0, -5.2, -1.5, 1.2, -16]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
+      : tag === "rain" ? [["yard-rain", [8, 2.6, 30, -4, 3, -6]]]
+      : [["road", [-74, 3.2, 41, 0, 3, 0]], ["road-down", [82, 3.2, 41, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.5, 2.0, -5.2, -1.5, 1.4, -16]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],
+        ["pond", [29, 2.2, 13, 43, 0.4, 23]], ["plots", [-4, 3.5, -25, -30, 0.5, -38]], ["pen", [26, 2.4, -25.5, 30, 0.6, -38]], ["sheep", [-15.5, 2.0, -3, -32, 0.6, -9]], ["hens", [10.5, 1.3, 3.5, 20, 0.4, -5]]];
+    const snap = async (name, c) => {
+      await g(`(() => { const sp = ctx.farm.debug.live.L.spot, L = ctx.farm.debug.local, a = L(sp, ${c[0]}, ${c[2]}, {}), b = L(sp, ${c[3]}, ${c[5]}, {}); window.__cam = [a.x, ${c[1]}, a.z, b.x, ${c[4]}, b.z]; document.body.classList.add("farmshot"); return true; })()`);
+      await t.frames(8); await t.page.waitForTimeout(350);
+      await t.page.screenshot({ path: path.join(QA, `farm-${name}${sfx}.png`) });
+    };
+    for (const [name, c] of LIST) await snap(name, c);
+    if (tag === "day") {
+      for (const [id, d, h] of [["shprintza", 4.2, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.4, 1.0], ["shayna", 2.4, 0.9], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.7, 1.5]]) {
+        const [x, z] = await A(id); await snap("animal-" + id, [x + d * 0.7, h, z + d * 0.7, x, h * 0.45, z]);
+      }
+    }
+    await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`);
+  },
+};

@@ -90,3 +90,5 @@ export const PETTED = {
 };
 export const DOG_TOLD = ["{dog} has been told. {dog} is thinking about what he did.", "{dog} retreats with dignity. Some dignity."];
 export const SHEEP_HERDED = ["The sheep have formed a committee.", "Baa. (They're not impressed.)"];
+/** One more line for the Mazel Trails driver (features/coach › L.ride), added only while the farm is switched on. */
+export const COACH = "Shimon, to nobody: \"Kugel Acres on the right. The goats know this bus. They wave. I'm not joking.\"";

@@ -1266,6 +1266,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own; HER CART shows on the others (pose bit 64: `def.shareBits` / `def.mate`, in the bits the room already sends). 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
+| farm 🐐 | **the world's** (the place + the herd); her pen personal, shown | Behind its switch (`?farm=1`). The place is a fixed lap metre; the herd is a pure function of the shared clock (the world clock online, the party's clock in a 🎉 party — `herd.js › herdClock`): every friend sees the same animals in the same places, nothing sent. Petting / feeding / her pen / the eggs / Yankel's talk are her own; friends near her see her gesture (useit's pose), the animal answer and her pen's animals through one small `farm` event (`ctx.mp.event`; the public relay only — in a 🎉 party's own room the herd still matches, the pats aren't relayed). Never in Dina's mode. |
 
 `scripts/tests3d/<id>.js`:
 ```js
@@ -1363,6 +1364,7 @@ and keep working sensibly when another feature is missing.
 | `ctx.airport` | airport | ✈️ the JFK exit (ON by default; `?airport=0` off; tests `&enable=airport`): `on` · `planned` ({s, no, name} — its exit metre, a pure function of fixed data) · `ready` (built) · `inside` (she's in the fenced landside) · `spans()` ([{a, b}] signs → accel lane: other planners keep out) · `kerb.pickup()` (the ARRIVALS pickup point {x, z, h} in the kerb lane at f 24 — null until it's built; stage 3's taxi runs) · `zones(s0, s1)` ([{s, a, b}] where the airport WILL be, fixed data only — empty until the switch-on; the towns' + rest areas' planners keep out) · stage 2 attaches `terminal` (`enter({door})`, `warm()`, `canEnter()`) on boot · `debug.{S, LY, AIR, BUILD, PLANES, VEH, JOKE, KERB_HIT, SEC, borrow, BORROW, SEE, lotCars(), kerbShared(v, t), kerbAt(ms), kerbDrift(), kerbIsShared(), kerbLags(), enable(v), party(v), townsKeepOut(v), placeAt(s, {force}), ahead(m), buildNow(), fits(E), findSpot(s), frame(E), world(f, r), local(x, z), roads(), G(), planes(), vehicles(), kerbStats(), route(fx, fz, tx, tz), routes(), pullSpots(), kerbHolds(), KERB_EDGE, netDist(x, z), security(), low(), nearFence(x, z), fenceJoke(force), jokePhase(), perf()}` — ARCHITECTURE › The airport (+ › Polish) |
 | `ctx.hotel` | hotel | 🛎️ the TKA Hotel by JFK (roadmap 48 b; `?hotel=0` off): `open` · `ready` (standing with the airport) · `enter()` (the lobby from the red carpet) · `board()` (up the plane's air stairs: the Kugelstellation lounge) · `comp({ nights 1–7, suite, from })` (a COMPED stay — the casino's hand-off; kept in the save until she checks in) · `comps()` · `stay()` (her stay now or null) · `guest()` ({ in, tier, kind, until, room, suite, from } — ci/connected) · `desk(rt)` (the front desk's check-in) · `at(x, z)` (hotel-local → world) · `debug.{H, SAVE, OPEN, LOBBY_DEF, local(x, z), doorPos(), colliders(), build(), perf()}`. Events `hotel:built` {ms, tris} · `hotel:enter` {wake} · `hotel:checkin` {suite, from, room, nights, kind, until} · `hotel:checkout` {kind, early} · `hotel:tube` · `hotel:watch` · `hotel:spot` {livery} · `hotel:nap` · `hotel:room` · `hotel:robe` · `hotel:roomService` · `hotel:sleep` · `hotel:wake` · `hotel:pool` · `hotel:swim` · `hotel:plane` · `hotel:board` {rows} · `hotel:sit` {id} · `hotel:order` {what, cost} · `hotel:comp`; stats `hotelVisits`, `hotelStays`, `hotelNights`, `hotelSwims` — ARCHITECTURE › The TKA Hotel |
 | `ctx.coach` | coach | 🚌 Mazel Trails, the Midwood ⇄ Lakewood coach she really rides (`features/coach/`; every number + line in `data.js`): `next(town)` → { n, dep, in, boarding } on the world clock (`railNow`) · `board(n?)` → bool (refused: Dina's mode, no service, a chase, too poor) · `service()` → ok \| shabbos \| yomtov \| friday · `boardText()` · `riding` → { phase: in \| wait \| ride \| off, from, to, tau, dur, nap, held } \| null · `stop` (this town's stop points) · `stops(town)` · `debug.{CO, CS, refuse, instFor, want, tauOf, nap(), snack(), getOff(), path}`. The stop is town data `coach: { street, along, name }`. Events `coach:board` {from, to, n} · `coach:refused` {why} · `coach:depart` · `coach:snack` · `coach:nap` · `coach:arrive` · `coach:off`; stat `coachRides`; foot-pose prop ids 3950–3951 (the shelter benches), 3960–3991 (coach seats); connect rows `coachRegular` (`greet:coach`), `tuviaCoach`, `imaLateCoach` — ARCHITECTURE › The Mazel Trails coach |
+| `ctx.farm` | farm | 🐐 Kugel Acres (`features/farm/`, behind `data.js › SWITCH`, `?farm=1`): `on` · `at(max)` → the copy she's near `{ s, x, z, rot, toWorld, toLocal }` · `inside(x, z)` · `plots()` (12 empty beds: the farmer career's) · `stand` · `sold()` (coins the stand paid today) · `sell()` · `pen()` · `canAddChick()` / `addChick({ from })` (the pet store's hook) · `drawn` (the animal kit is there). Events `farm:live` · `farm:pet` · `farm:feed` · `farm:brush` · `farm:eggs` · `farm:sold` · `farm:animal` · `farm:cat` · `farm:nibble` · `farm:scatter` · `farm:herded` · `farm:goose`; stats `farmVisits` / `farmPets` / `farmFeeds`; 3D save `farm` (her pen: `rules.js`). See § Kugel Acres. |
 | `ctx.cutscene` | core | `begin(id, {onSkip})` / `end(id)` / `active(id)` — an in-state cutscene gets the ⏭ Skip pill (see States) |
 
 **Damage you can see (feel):** a lost heart (`damage` event) dents Lulu's car where the last `crash` (within
@@ -4865,3 +4867,48 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 - **The Bureau's van** (phonestore stage 3, roadmap 59 (c)): `look.js › bureauOut()` = `ctx.phonestore.bureau().step >= 2`; with
   it a change of clothes unseen emits `purpose:disguise { how: "bureau" }` even with no warrant (the law is not touched); the
   van compares `lookKey()` + `carKey()` itself.
+
+## Kugel Acres (`features/farm/`, `ci/farm`)
+
+🐐 A farm off the highway with animals (the owner, 2026-12-11) — `ctx.farm`, behind `data.js › SWITCH` (`?farm=1` / `?farm=0`;
+tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
+
+- **The place** (`data.js` layout, `build.js` + `geo.js`): the `places/roadside.js` pattern — `addPlace` at lap metre
+  `LAP_M` = 4,650 (right side, a kilometre past Midwood's on-ramp; NOT lap metres 11.3–16 km: the Story's coast is there on
+  the first lap), `world.reserve`, `paved` (the gravel lot = 2: she drives on it; the whole farm = 1: grounds she walks) and
+  `foot.bounds.free` (the highway's fence line stands at 52 m; the farm goes to 92 m behind fences of its own). ONE model,
+  built once and cloned per lap copy: `FarmStatic` (one vertex-coloured flat-shaded mesh), `FarmInside` (unlit: the barn's
+  inside is in the roof's shade by day and lantern-lit at night — its material's colour is the light), `FarmRoof`,
+  `FarmSigns` (one 1024² canvas atlas, hand-lettered), `FarmWater`, `FarmGlow` (panes + lanterns: emissive × `atmos.night`),
+  `FarmShafts` (additive light through the barn windows, by day), `FarmFan` (turns) — 8 draws, ~28 k triangles; the same
+  build returns the colliders (`rail` = fences she can hop, `bench` = bales / the spool she can stand on, `building`).
+- **The herd** (`herd-data.js`, `herd.js`): 23 named animals. `planAt(a, T)` is pure: the shared clock (`herdClock()`:
+  the world clock while `ctx.mp.worldSky.on()`, the party clock in a 🎉 party, `ctx.time` offline) and a fixed seed give
+  every animal a stop (a seeded spot in its own yard, a new corner every 5 stops; goats now and then on top of a rock /
+  spool / bales; ducks on the water; the goose on the bank; the cat on a perch; chicks a beat behind their mother), the
+  walk to it and what it does there. On top, per screen: it walks to where the plan says on its own legs (never a jump);
+  players this screen knows of (`ctx.mp.drawnPeers` + her) scatter the hens when they run, draw the yard to the fence
+  when they hold feed, get nibbled when they stand by a goat. Night (`atmos.night`, each animal a little earlier / later)
+  or rain (hens + the cat): the walk yard gate → lane → barn doors → its stall (`WAY`, `STALLS`), asleep; arriving
+  mid-night she finds them asleep. Built within 170 m of her, dropped past 230 m; LOW draws 6 fewer.
+- **The animals are the kit's** (`features/pets/rig.js`): `species.js › defineFarmSpecies` adds cow, donkey, goat, sheep,
+  chicken, rooster, chick, duck, goose as data; `animals.js` maps the farm's poses to the kit's clips and gives it the
+  ground speed (`move`) for the gait. No second animal builder.
+- **The ✋** (`live.js › SPOTS`, foot's `addSpot`): the nearest animal (PET / FEED / BRUSH), the dispenser (1 coin,
+  `wallet.spend`), the brush's hook, the nests in her pen, Yankel. Gestures are useit's `useAt` (other players see the pose).
+- **Her pen** (`rules.js`, pure; save `farm`): chicks (40) / one goat kid (150) from Yankel, or a chick through the pet
+  store's hook; real days → hen / goat; a hen lays 1 egg a real day (one day's eggs wait, never more); `collect` → her
+  basket (12) → `sell` at the stand: 4 coins an egg, **HARD CAP `PEN.dayCap` = 20 coins a real day** (test `farmrules`:
+  300 random weeks). Shabbos / Yom Tov (`ctx.seasons.day()`, her own date): Yankel's home, no feed, no collecting, the
+  stand is shut, nothing lost. The pen's animals are drawn by the same herd engine (`makeHerd({ defs })`).
+- **Yankel** (`lines.js`): `talk()` builds a menu of what's on offer right now (golden rule 13); `opinion(context())` picks
+  by the sky's phase, the weather, the season, her pet, her pen; his hello depends on the real days since her last visit.
+  The free kitten = `ctx.pets.adopt("cat", { free: true })`, once, only while `ctx.pets.on()`.
+- **Multiplayer** (golden rule 11): the herd = way (a), 0 messages; her gesture = her existing update; ONE event kind
+  `farm` (`ctx.mp.event`): `{ a: "p" | "f" | "b", i }` (a pat / a handful / the brush — at most one per `ZOO.shareEvery`
+  = 40 s) and `{ a: "n", w }` (her pen's wire, `rules.toWire`: when she steps onto the grounds and when another player
+  comes into view, ≤ 1 per 15 s). A visitor's animals are drawn in the pen beside hers, both names on the gate's board,
+  and leave when she does. Not kept by the relay (no server change). Measured in `farmmp`: a whole two-player visit ≤ 5
+  messages a player.
+- **Hooks for the farmer career** (`ci/careers` §6.10 — not built): `ctx.farm.plots()` · `.stand` · `.sold()` · `.at()`.
+- Tests: `farmrules` · `farm` (`FARM_SHOTS=1` [+ `FARM_UPRIGHT=1`, `FARM_TIER=low`] → `3d/docs/qa/farm-*.png`) · `farmmp`.

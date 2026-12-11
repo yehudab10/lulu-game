@@ -82,10 +82,10 @@ export const PEN = {
 export const ZOO = {
     feedPrice: 1,           // coins a handful from the dispenser
     feedSecs: 22,           // how long a handful lasts in her hand
-    feedReach: 11,          // animals this near come to her
+    feedReach: 16,          // animals this near come to her
     petReach: 2.3,          // ✋ reach to an animal
     scatterSpeed: 4.4,      // m/s on foot: faster than this near the hens → they scatter
     scatterReach: 4.2,
     nibbleSecs: 2.2,        // standing this long beside a goat → it starts on her sleeve
-    shareEvery: 30,         // s: at most one "farm" event to other players per this long (pet / feed / brush)
+    shareEvery: 40,         // s: at most one "farm" event to other players per this long (pet / feed / brush)
 };

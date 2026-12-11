@@ -5,7 +5,7 @@
 //
 // Other players (golden rule 11): the herd is the world clock's (0 messages); her gestures ride on her own update (useit's
 // poses); one small "farm" event tells the players near her what she just did (a pat / a handful / the brush — at most one
-// per ZOO.shareEvery s) and what's in her pen (once when she arrives, once more for each player who arrives after her).
+// per ZOO.shareEvery s) and what's in her pen (once when she arrives, once more when another player comes into view).
 import * as THREE from "three";
 import { ctx, on, hook, emit, pick } from "../../core/ctx.js";
 import { wallet, store, saveSoon } from "../../core/save.js";
@@ -122,7 +122,7 @@ function drop() {
     if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
     if (L.eggs) { L.eggs.removeFromParent(); L.eggs = null; }
     if (L.plate) { L.plate.removeFromParent(); L.plate.material.map.dispose(); L.plate.material.dispose(); L.plate.geometry.dispose(); L.plate = null; }
-    L.spot = null; L.herd = null; L.pen = null; L.fx = null; L.feeders = []; L.guests.clear(); L.feedT = 0; L.brushT = 0;
+    L.spot = null; L.herd = null; L.pen = null; L.fx = null; L.feeders = []; L.guests.clear(); L.feedT = 0; L.brushT = 0; L.penDue = false; L.peerN = 0;
 }
 on("run:start", drop);
 on("chunk:dispose", ({ chunk }) => { if (L.spot && L.spot.chunk === chunk) drop(); });
@@ -380,8 +380,12 @@ export function tick(dt, nearSpot) {
     if (L.brushT > 0) L.brushT -= dt;
     // on the grounds: her pen goes out to the players near her, once
     const inside = Math.abs(me.x) < 60 && me.z > -46 && me.z < 37;
-    if (inside && !L.onGrounds) { sharePen(); if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
+    if (inside && !L.onGrounds) { L.penDue = true; if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
     L.onGrounds = inside;
+    // (…and again whenever another player comes into view while she's here — she should see it too; never more than one a quarter minute)
+    if (inside && _peers.length > (L.peerN || 0)) L.penDue = true;
+    L.peerN = _peers.length;
+    if (L.penDue && inside && now() - L.penSentAt > 15 && ctx.mp && ctx.mp.connected) { L.penDue = false; sharePen(true); }
     // the hens she ran through, the goat on her sleeve — she says so (now and then)
     for (const a of L.herd.list) {
         if (a.nib) { a.nib = false; herSay(pick(LULU.nibble)); A.sfxFoley("crunch"); emit("farm:nibble", { id: a.def.id }); }

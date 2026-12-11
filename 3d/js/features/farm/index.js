@@ -28,6 +28,8 @@ import * as RULES from "./rules.js";
 import { hasKit, useKit } from "./animals.js";
 import * as RIG from "../pets/rig.js";
 import { defineFarmSpecies } from "./species.js";
+import { L as COACH_LINES } from "../coach/data.js";
+import { HELLO, COACH } from "./lines.js";
 import { PEN } from "./data.js";
 
 const MODEL = "farm_kugel";
@@ -50,6 +52,8 @@ paved.push((s, d) => {
 });
 on("boot", () => {
     if (!SWITCH.on) return;
+    // (🚌 the Mazel Trails driver passes it on every run: one more thing for Shimon to say — data only, only while the farm is there)
+    if (COACH_LINES && Array.isArray(COACH_LINES.ride) && !COACH_LINES.ride.includes(COACH)) COACH_LINES.ride.push(COACH);
     useKit(RIG, defineFarmSpecies);       // (the farm's species join the one animal kit — features/pets/rig.js)
     F.built = buildFarm();
     if (!models[MODEL]) models[MODEL] = F.built.group;
@@ -103,7 +107,8 @@ addPlace({
         if (chunk && chunk.onAnimate) chunk.onAnimate((t, dt) => animate(spot, t, dt || 1 / 60));
     },
     host: spot => { const p = local(spot, STAND.yankel.x, STAND.yankel.z, {}); return { x: p.x, y: 1.8, z: p.z }; },
-    beats: [],
+    // (stopping in the lot: Yankel says hello from the stand — a bubble over him, never a pop-up)
+    beats: [{ t: 0.3, run: () => { const y = liveDebug.L.yankel; if (y) sayAt(HELLO[Math.floor(Math.random() * HELLO.length)], y.obj, { who: "Farmer Yankel", y: 2.25 }); } }],
 });
 
 // ── what moves on the place itself: the windmill, the lamps at night, the light in the barn by day ──

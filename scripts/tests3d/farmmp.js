@@ -1,0 +1,109 @@
+// 🐐👀 KUGEL ACRES, SEEN BY ANOTHER PLAYER (features/farm, golden rule 11) — two pages against the LOCAL relay (never
+// production), strangers in the EVERYONE room, both on foot at the farm.
+//   HERD   the herd is the world clock's: both screens compute the same plan for every animal (0 messages)
+//   PET    A pats the donkey → on B's screen the donkey answers (one small "farm" event; a second pat right after sends none)
+//   FEED   A takes a handful → on B's screen the sheep come to A
+//   PEN    A's hens are in the pen on B's screen, A's name on the gate; B's on A's (once each, on arriving)
+//   COST   a handful of messages for the whole visit
+const { startRelay, guestPage, hostPage, setWallCap } = require("../lib/party3d.js");
+let relay = null;
+const PORT = 29000 + ((process.pid + 11) % 20000);
+const URL = `ws://127.0.0.1:${PORT}`;
+const Q = url => `&enable=multiplayer,farm,foot,useit,world,atmos&mpurl=${encodeURIComponent(url)}`;
+const MP = `ctx.mp._debug`, LV = `ctx.farm.debug.live`;
+const S0 = 16000 + 4650;
+const SAVE2 = name => ({ totalCoins: 500, cruiseUnlocked: true, ownedSkins: ["pink"], selectedSkin: "pink", mpName: name });
+const SAVE3 = { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } };
+
+module.exports = {
+  name: "farmmp",
+  viewport: { width: 960, height: 540 },
+  query: Q(URL),
+  save2d: SAVE2("Farm Girl A"),
+  save3d: SAVE3,
+  async run(t) {
+    relay = await startRelay(PORT);
+    setWallCap(8 * 60000);
+    const pages = [];
+    try { await body(t, pages); }
+    catch (e) { t.check("farmmp threw", false, String(e && e.stack || e).slice(0, 400)); }
+    finally {
+      for (const p of pages) {
+        t.check(`${p.label}: no page errors`, p.errors.length === 0, p.errors.slice(0, 3).map(s => s.slice(0, 300)).join(" | "));
+        try { await p.page.close(); } catch (e) { }
+      }
+      relay.kill();
+    }
+  },
+};
+
+const stand = (P, x, z) => P.game(`(() => { const sp = ${LV}.L.spot, w = ctx.farm.debug.local(sp, ${x}, ${z}, {}), F = ctx.foot.debug.F; F.pos.set(w.x, 0, w.z); F.lulu.obj.position.set(w.x, 0, w.z); return true; })()`);
+const useSpot = (P, short) => P.game(`(() => { const s = ${LV}.SPOTS.find(s => s.short === ${JSON.stringify(short)}), p = s.pos(); if (!p) return null; const l = s.label(); s.act(); return l; })()`);
+/** Onto the farm's lot on foot. `pen`: buy this many chicks first (days ago, so they're hens). */
+async function toFarm(P, label, x, hens = 0) {
+  await P.game(`L3.startRun({ mode: "cruise", quick: true })`);
+  if (!await P.until(`__lulu3d.state === "playing" || __lulu3d.state === "footRun"`, `${label}: a run starts`)) return false;
+  await P.game(`(ctx.law && ctx.law.hold && ctx.law.hold(99999), ctx.G.invT = 999, ctx.G.tutorial = false, ctx.foot.active && ctx.foot.end && ctx.foot.end("test"), true)`);
+  await P.frames(3);
+  if (await P.game(`L3.state`) !== "playing") { await P.game(`(L3.setState("playing"), true)`); await P.frames(3); }
+  if (hens) await P.game(`(() => { const V = ${LV}; V.L.force.day = 40000; V.L.force.rest = false; for (let i = 0; i < ${hens}; i++) V.buyAnimal("chick"); V.L.force.day = 40005; return true; })()`);
+  await P.game(`(() => { const s = ${S0} - 12 + ${x}, p = ctx.world.road.point(s, 16, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 16; ctx.car.vx = ctx.car.vz = 0; ctx.world.prebuild && ctx.world.prebuild(s); ctx.cam && ctx.cam.snap && ctx.cam.snap(); return true; })()`);
+  if (!await P.until(`!!__lulu3d.ctx.farm.debug.live.L.herd`, `${label}: the living farm`, 90000)) return false;
+  await P.game(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+  return P.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, `${label}: on foot`, 20000);
+}
+
+async function body(t, pages) {
+  const A = hostPage(t);
+  A.game = t.game;
+  if (!await toFarm(A, "A", 0, 2)) return;
+  const B = await guestPage(t, "B", SAVE2("Farm Girl B"), Q(URL), undefined, SAVE3);
+  pages.push(B);
+  await B.until(`__lulu3d && __lulu3d.state === "title"`, "B boots", 120000);
+  if (!await toFarm(B, "B", 6, 1)) return;
+  await stand(A, -14, 4); await stand(B, -12, 5);
+  await A.until(`${MP}.connected`, "A: online"); await B.until(`${MP}.connected`, "B: online");
+  if (!t.check("A and B see each other at the farm", await A.until(`Object.values(${MP}.peers).some(p => p.onScreen)`, "A sees B", 90000) && await B.until(`Object.values(${MP}.peers).some(p => p.onScreen)`, "B sees A", 90000))) return;
+
+  // HERD: the shared clock, the same plan
+  const on = [await A.game(`!!(ctx.mp.worldSky && ctx.mp.worldSky.on())`), await B.game(`!!(ctx.mp.worldSky && ctx.mp.worldSky.on())`)];
+  const plan = P => P.page.evaluate(() => import("./js/features/farm/herd.js").then(M => __lulu3d.ctx.farm.debug.live.L.herd.list.map(a => { const p = M.planAt(a, 123456.7, {}); return [Math.round(p.x * 100), Math.round(p.z * 100), p.pose]; })));
+  const pa = await plan(A), pb = await plan(B);
+  t.check("HERD: both screens compute the same plan for all 23 animals (nothing sent)", pa.length === 23 && JSON.stringify(pa) === JSON.stringify(pb));
+  const clk = async P => P.page.evaluate(() => import("./js/features/farm/herd.js").then(M => M.herdClock()));
+  const ca = await clk(A), cb = await clk(B);
+  t.check("HERD: …on the same clock (the relay's world clock)", !on[0] || !on[1] || Math.abs(ca - cb) < 3, `sky ${on} · ${ca.toFixed(1)} vs ${cb.toFixed(1)}`);
+
+  // PEN: each sees the other's animals in the pen, her name on the gate
+  await stand(A, -14.2, 4.2); await stand(B, -12.2, 5.2); await A.frames(20); await B.frames(20);
+  const penB = await B.until(`__lulu3d.ctx.farm.debug.live.L.guests.size === 1 && __lulu3d.ctx.farm.debug.live.L.pen && __lulu3d.ctx.farm.debug.live.L.pen.list.filter(a => a.def.guest).length === 2`, "B: A's two hens in the pen", 60000);
+  const penA = await A.until(`__lulu3d.ctx.farm.debug.live.L.guests.size === 1 && __lulu3d.ctx.farm.debug.live.L.pen && __lulu3d.ctx.farm.debug.live.L.pen.list.filter(a => a.def.guest).length === 1`, "A: B's hen in the pen", 60000);
+  const gate = await B.game(`(() => { const L = ${LV}.L, G = [...L.guests.values()][0]; return { name: G && G.name, plate: !!(L.plate && L.plate.visible), kinds: G && G.list.map(a => a.kind).join(), mine: L.pen.list.filter(a => a.def.mine).length }; })()`);
+  t.check("PEN: A's hens are in the pen on B's screen, beside B's own; A's on B's — and the gate's board names her", penB && penA && gate.plate && gate.kinds === "hen,hen" && gate.mine === 1 && !!gate.name, JSON.stringify(gate));
+
+  // PET: A pats the donkey → B's donkey answers
+  const at = await A.game(`(() => { const a = ${LV}.L.herd.list[1]; return { x: a.cur.x, z: a.cur.z }; })()`);
+  await stand(A, at.x - 1.6, at.z); await A.frames(4);
+  await A.game(`(${LV}.L.shareAt = -99, true)`);
+  const lab = await useSpot(A, "PET");
+  t.check("PET: A pats Feivel → on B's screen he answers (hearts)", /FEIVEL/.test(lab || "") && await B.until(`__lulu3d.ctx.farm.debug.live.L.herd.list[1].petT > 0`, "B: the donkey answers", 20000), String(lab));
+  await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the pat ends", 8000);
+  const sent0 = await A.game(`${LV}.L.sent || 0`);
+  await useSpot(A, "PET"); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the second pat ends", 8000);
+  t.check("PET: a second pat right after sends nothing more (one event per while)", (await A.game(`${LV}.L.sent || 0`)) === sent0, `${sent0}`);
+
+  // FEED: A takes a handful at the sheep fence → B's sheep come to A
+  await A.game(`(${LV}.L.shareAt = -99, true)`);
+  await stand(A, -6.6, 9.2); await A.frames(4);
+  await useSpot(A, "FEED"); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the handful", 6000);
+  await stand(A, -19.4, -6); await A.frames(6);
+  t.check("FEED: B's screen knows A holds feed", await B.until(`__lulu3d.ctx.farm.debug.live.L.feeders.length === 1`, "B: A is a feeder", 20000));
+  await B.frames(240);
+  const near = await B.game(`(() => { const L = ${LV}.L, f = L.feeders[0]; if (!f) return null; const sp = L.spot, c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = f.peer.drawnX - sp.x, dz = f.peer.drawnZ - sp.z, ax = dx * c - dz * s, az = dx * s + dz * c; return { ax, az, n: L.herd.list.filter(a => a.def.yard === "sheep" && Math.hypot(a.cur.x - ax, a.cur.z - az) < 5).length }; })()`);
+  t.check("FEED: …and on B's screen the sheep yard comes to A at the fence", !!near && near.n >= 2, JSON.stringify(near));
+
+  // COST
+  const cost = [await A.game(`${LV}.L.sent || 0`), await B.game(`${LV}.L.sent || 0`)];
+  t.check("COST: the whole visit took a handful of messages (A ≤ 5, B ≤ 3)", cost[0] <= 5 && cost[1] <= 3, cost.join(" / "));
+  await t.shot("farmmp");
+}

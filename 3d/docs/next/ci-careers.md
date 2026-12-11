@@ -466,6 +466,21 @@ isn't paid). Nothing waits on her.
 - **Ranks:** Hobby Gardener → Farmer → Big Farmer → Co-op Chair (stage 5+: friends' plots beside hers) → Agri-Macher.
 - **To players:** friends see her crops (`ctx.mp.showMine` / room notes at the pull-off); nothing else.
 
+> **2026-12-11 — THE PLACE EXISTS (`ci/farm`, `features/farm/` → `ctx.farm`; report + hand-off: `3d/docs/next/ci-farm.md`).**
+> Kugel Acres is built as a place with animals (the red barn, Yankel's stand, the pond, fenced yards, a herd of 23 on the
+> world clock, a petting zoo, a pen for the player's own chicks / goat kid with a small capped egg income) — behind
+> `features/farm/data.js › SWITCH`. **Two things differ from the text above:**
+> 1. **It is NOT between Lakewood and the rest area.** Lap metres 11.3–16 km are the Story's coast on the first lap (the
+>    sea is 32 m off the right shoulder; later laps there are dusk / desert). It stands at **lap metre 4,650** — a
+>    kilometre past Midwood's on-ramp, in the green farmland (AGENTS.md › Town lots).
+> 2. **The farmer CAREER was not built** — no crops, ranks, leases, shifts, tractor ride or Sunday market. The 12 plots
+>    are there as EMPTY tilled beds behind a fence with a scarecrow. Plug the role in through:
+>    `ctx.farm.plots()` (12 rectangles in the farm's own metres + `world()`), `ctx.farm.stand` (Yankel's counter),
+>    `ctx.farm.sold()` (coins the stand paid her today — count it in the 500-a-day career cap; the farm's own egg cap is
+>    20 a day), `ctx.farm.at()` (`toWorld` / `toLocal`). Add crop sales to Yankel's menu (`features/farm/live.js › talk`)
+>    rather than a second person at the stand, and keep ONE counter for what the stand pays. A blue tractor stands by the
+>    barn as scenery (`build.js › tractor`): swap it for the real ride.
+
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
 
 - **Why:** a player mayor / judge / Don with nobody watching is how griefing starts. The paper is the game's own
