@@ -81,7 +81,7 @@ export class Companion {
                 if (!this.going) vmax = 0; else vmax = Math.max(vmax, 4.2);
             }
         } else {
-            tx = her.x + fx * 0.75 + rx * K.near * 0.7 * this.side; tz = her.z + fz * 0.75 + rz * K.near * 0.7 * this.side;
+            tx = her.x + fx * 0.3 + rx * K.near * 0.85 * this.side; tz = her.z + fz * 0.3 + rz * K.near * 0.85 * this.side;      // (at her SIDE: the camera is behind her)
             if (K.lag && dHer < 4.5) vmax = 0;                                  // (a cat stays where it stopped, unless she's far)
             this.going = false; this.lagT = 0;
         }

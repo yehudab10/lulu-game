@@ -17,7 +17,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { store, saveSoon, wallet } from "../../core/save.js";
 import { buyExtra, canPay } from "../garage/buy.js";
 import { hebrewOf, isYomTov } from "../seasons/calendar.js";
-import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, WAITS, FIRSTS } from "./data.js";
+import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, COMES, FIRSTS } from "./data.js";
 import * as R from "./rules.js";
 import { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT } from "./rig.js";
 import "./shapes.js";
@@ -227,8 +227,10 @@ ctx.pets = {
     /** The tricks a pet can learn + where it is: [{ id, name, knows, learning, reps, need }] */
     tricks(id) { const p = byId(id || S.active); if (!p) return []; const L = R.learning(p); return R.tricksFor(p).map(t => ({ id: t.id, name: t.name, anim: t.anim, knows: p.tricks.includes(t.id), learning: !!L && L.id === t.id, reps: L && L.id === t.id ? p.learn.reps | 0 : 0, need: TUNE.trickReps })); },
     /** Does a pet wait at this room's door (true) or come in (false)? */
-    waitsAt: roomId => { const id = String(roomId || "").toLowerCase(); return WAITS.some(w => id === w || id.startsWith(w) || id.includes(":" + w)); },
+    waitsAt: roomId => { const id = String(roomId || ""); return !COMES.some(w => id === w || id.startsWith(w)); },
     rollDay,
+    /** (multiplayer asks every tick) her pet for the wire: [wire, letter, dx×10, dz×10, h×100] | null — net.js */
+    wireNow: () => null,
     /** A pet in a few bytes for other players, and back (rules.js). */
     toWire: R.toWire, fromWire: R.fromWire,
     /** THE ANIMAL KIT (rig.js): build any defined animal — the store's shelves, the farm, her pet. */
@@ -247,3 +249,9 @@ ctx.pets = {
 
 on("run:start", () => { if (SWITCH.on) rollDay(); });
 if (SWITCH.on) rollDay();
+
+// the world part (lazy: these modules import this one)
+import("./world.js").then(m => { ctx.pets.world = m.worldApi; }).catch(e => console.error("[pets world]", e));
+import("./rooms.js").then(m => { ctx.pets.rooms = m.roomsApi; }).catch(e => console.error("[pets rooms]", e));
+import("./net.js").then(m => { ctx.pets.wireNow = m.wireNow; ctx.pets.netDebug = m.netDebug; }).catch(e => console.error("[pets net]", e));
+import("./phone.js").catch(e => console.error("[pets phone]", e));

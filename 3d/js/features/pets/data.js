@@ -102,8 +102,42 @@ export const TRICKS = [
     { id: "speak", name: "Speak",     anim: "speak", for: ["dog", "parrot"] },
 ];
 
-/** ROOMS where a pet WAITS by the door (interior ids / id prefixes). Everywhere else it comes in. */
-export const WAITS = ["shul", "court", "casino", "yeshiva", "er", "hospital", "cityhall", "bank", "heist", "market", "hotel", "ilhotel", "sem", "terminal", "airport", "lanes", "dmv"];
+/** ROOMS a pet comes INTO with her (interior ids; a prefix counts: "petstore…"). Everywhere else it WAITS by the door
+ *  — the shul, a courtroom, the casino, the yeshiva, the hospital, city hall, the bank, food shops, somebody else's house…
+ *  Nothing holy is ever a gag: the joke is the pet's patience. */
+export const COMES = ["luluHome", "realestateHouse", "beach", "realty", "storefront", "playershop", "clothesShop", "phonestore", "ilRoom", "ilCouch", "ilHostel", "petstore", "pets", "farm"];
+/** HER HOME (interior ids): a bed + a bowl by the door, and the pets that stayed home are really there. */
+export const HOMES = ["luluHome", "realestateHouse"];
 
 /** One-time firsts (ctx.earn.first — its own caps): the only coins that ever come from a pet. */
 export const FIRSTS = { adopt: "Your first pet", trick: "Its first trick", fetch: "Your first game of fetch" };
+
+/** THE WORLD NOTICES (lines people SAY in a bubble — never a pop-up; each at most once per `gap` seconds of play). */
+export const WORLD = {
+    kidGap: 110, kidR: 6.5,        // a kid near her asks to pet it
+    crossGap: 260, crossR: 7,      // a neighbour makes room for a dog (affectionate: it is about the neighbour)
+    greetGap: 45, greetR: 5,       // her dog and a street dog say hello
+    parrotGap: 95,                 // the parrot repeats something it "heard"
+    fetchDist: 7.5,                // m the ball flies
+};
+export const LINES = {
+    kid: ["Can I pet him? Can I? Can I?", "Does he bite? My cousin's does.", "What's his NAME?", "Ma! MA! Look!", "He likes me. I can tell."],
+    kidCat: ["A CAT! On a walk!", "Can I hold her?", "She looked at me!"],
+    kidBird: ["It TALKS?!", "Make it say something!", "Is that a real parrot?"],
+    cross: ["Oy. A dog. I'll just… walk over here.", "He's very nice, I'm sure. From over there.", "No no, you go first. Both of you.", "By us we had a goldfish. It was enough."],
+    ima: ["I fed {name}. Somebody had to.", "{name} gave me a look this morning. I fed it.", "Nu, {name} ate. By me nobody goes hungry."],
+    imaHappy: ["{name} is fine. Better than fine. Don't tell {name} I said so.", "That animal eats better than your father."],
+    pet: ["♥", "♥ ♥", "♥"],
+    sulk: ["…", "hmph."],
+    parrot: ["Nu? NU?", "Shkoyach!", "Did you eat?", "Call your mother!", "Oy vey. OY VEY.", "It's a bargain!", "Not on the couch!", "Mazel tov!", "Again with the honking!", "Who's a good bird? ME."],
+    wait: ["{name} waits here."],
+};
+/** Sounds per species (audio.js sfxFoley families; "" = silent). */
+export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "", hamster: "squeak", goldfish: "", turtle: "" };
+
+/** WHERE THE PET CORNER IS in a home (room metres: [x, z, yaw]). Her family's house: in HER room (Ima's opinion: "not in
+ *  my living room") — the console under the picture on the back wall, the bed + the bowl by her rug. A house without a
+ *  row here gets them along the door's wall. */
+export const HOME_SPOTS = {
+    luluHome: { console: [3.55, 1.7, 1.5708], bed: [8.2, 0.9, -0.6], bowl: [8.75, 1.55, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
+};

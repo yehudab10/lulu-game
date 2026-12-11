@@ -171,3 +171,15 @@ export function makeHutch(w = 0.5) {
     ]));
     return prop(g, null, { kind: "hutch" });
 }
+/** A low wooden console for the tank / the cage / the bowl to stand on (w wide, 0.55 high). `top` = its surface height. */
+export function makeConsole(w = 1.5, h = 0.55, d = 0.42) {
+    const g = new THREE.Group(); g.name = "petConsole";
+    g.add(mesh([
+        part(new THREE.BoxGeometry(w, 0.05, d), "#B98050", [0, h - 0.025, 0]),
+        part(new THREE.BoxGeometry(w * 0.96, h - 0.12, d * 0.92), "#E9DCC6", [0, (h - 0.12) / 2 + 0.07, 0]),
+        part(new THREE.BoxGeometry(w * 0.96, 0.07, d * 0.92), "#8A5A33", [0, 0.035, 0]),
+        ...[-1, 0, 1].map(i => part(new THREE.BoxGeometry(w * 0.29, h - 0.2, 0.012), "#F6EEDF", [i * w * 0.31, (h - 0.12) / 2 + 0.07, d * 0.46])),
+        ...[-1, 0, 1].map(i => part(new THREE.SphereGeometry(0.018, 6, 4), "#C9973F", [i * w * 0.31, h * 0.55, d * 0.48])),
+    ]));
+    return prop(g, null, { top: h, kind: "console" });
+}

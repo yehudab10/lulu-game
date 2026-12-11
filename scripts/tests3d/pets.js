@@ -7,7 +7,7 @@ const PART = (process.env.PETS_PART || "").split(",").filter(Boolean);
 module.exports = {
   name: "pets",
   viewport: { width: 390, height: 844 },
-  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,pets",
+  query: "&enable=town,useit,foot,homes,interiors,pins,unstuck,moves,decor,pets",
   save2d: { totalCoins: 3000, ownedSkins: ["pink"], selectedSkin: "pink" },
   async run(t) {
     const g = t.game;
@@ -43,11 +43,154 @@ module.exports = {
       t.check("feeding raises the mood and uses the bag", (await g(`ctx.pets.feed().ok`)) && (await g(`ctx.pets.active().mood`)) > 40 && (await g(`ctx.pets.bag().kibble`)) === 4);
       t.check("a free bandana goes straight on (everyone will see it)", (await g(`ctx.pets.give("bandana", { pet: ctx.pets.active().id }).ok`)) && (await g(`ctx.pets.active().wear.neck`)) === "bandana");
       t.check("the wire form of the active pet is ≤ 9 characters and reads back", await g(`(() => { const w = ctx.pets.toWire(ctx.pets.debug.S.list[0]); const b = ctx.pets.fromWire(w); return w.length <= 9 && b.sp === "dog" && b.wear.neck === "bandana"; })()`));
-      t.check("pets wait at the shul's + the courtroom's door, come into her home", await g(`ctx.pets.waitsAt("shul") && ctx.pets.waitsAt("courtroom") && ctx.pets.waitsAt("casino") && !ctx.pets.waitsAt("home")`));
+      t.check("pets wait at the shul's, the court's, the casino's, the yeshiva's, the hospital's door; come into her home", await g(`["shul", "courthouse", "roadsideCourt", "casino", "yeshiva", "hospital", "cityhall", "bank", "home"].every(id => ctx.pets.waitsAt(id)) && !ctx.pets.waitsAt("luluHome") && !ctx.pets.waitsAt("realestateHouse")`));
       const cEnd = await coins();
       await g(`(() => { for (let i = 0; i < 20; i++) { ctx.pets.petted(); ctx.pets.played(); ctx.pets.trick(null, "sit"); } return true; })()`);
       await t.frames(5);
       t.check("petting, playing and tricks never pay a coin (earn is off in this page)", (await coins()) === cEnd);
+    });
+
+    const W = `ctx.pets.world.W`;
+    const reset = async (sp, look, extra = "") => { await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt(${JSON.stringify(sp)}, { look: ${JSON.stringify(look)}, free: true }), ${extra || "true"}, true)`); await t.frames(4); };
+    const shots = async name => { for (const [w, h] of [[390, 844], [844, 390]]) { await t.page.setViewportSize({ width: w, height: h }); await t.frames(8); await t.shot(`${name}-${w}x${h}`); } await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4); };
+    const draws = () => g(`(() => { const i = ctx.renderer.info.render; return { calls: i.calls, tris: i.triangles }; })()`);
+
+    await step("car", async () => {
+      await reset("dog", "goofy");
+      await g(`L3.startRun({ mode: "cruise", quick: true })`);
+      await t.until(`__lulu3d.state === "playing"`, "a drive starts");
+      await g(`(ctx.law && ctx.law.hold && ctx.law.hold(900), ctx.G.invT = 999, ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`);
+      await t.frames(20);
+      t.check("in the car: the dog is in the passenger seat, on the car's own body (it leans with it)", await g(`${W}.where === "car" && ${W}.comp.group.parent === ctx.car.tilt && ${W}.comp.group.visible && ${W}.comp.group.position.x < 0`), JSON.stringify(await g(`({ where: ${W}.where, log: ${W}.log })`)));
+      t.check("… sitting up (the ride clip), and the wire says c", await g(`${W}.comp.animal.clip === "ride" && ctx.pets.wireNow()[1] === "c"`));
+      await g(`(ctx.car.vF = 26, ctx.car.vz = 0, true)`);
+      await t.hold(7, 1); await t.frames(50);
+      t.check("at speed a dog's ears flap", (await g(`${W}.comp.animal.L.flap`)) > 0.3, String(await g(`[${W}.comp.animal.L.flap, ctx.car.vF]`)));
+      const hy = await g(`(() => { const v = new ctx.THREE.Vector3(); ${W}.comp.animal.bone("head").getWorldPosition(v); return v.y - ctx.car.pos.y; })()`);
+      t.check(`its head is up where you can see it over the door (${hy.toFixed(2)} m above the road)`, hy > 1.2 && hy < 1.75);
+      await g(`(ctx.car.vF = 0, ctx.cam && ctx.cam.free && ctx.cam.free.reset && ctx.cam.free.reset(ctx.car.h + 2.5), ctx.cam && ctx.cam.snap && ctx.cam.snap(), true)`); await t.frames(12);
+      await t.shot("car"); await shots("car");
+      await t.hold(7, 0);
+      await g(`(ctx.car.vF = 0, ctx.car.vx = 0, ctx.car.vz = 0, true)`); await t.frames(20);
+    });
+
+    await step("foot", async () => {
+      if (await g(`ctx.state`) !== "playing") { await reset("dog", "goofy"); await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "a drive starts"); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); }
+      const d0 = await draws();
+      await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
+      await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "she is walking");
+      await t.frames(30);
+      t.check("she gets out: the dog is out with her, on the ground", await g(`${W}.where === "foot" && ${W}.comp.group.parent === ctx.scene && ${W}.comp.group.visible`), JSON.stringify(await g(`${W}.log`)));
+      await t.frames(70);
+      const sat = await g(`({ st: ${W}.comp.state, clip: ${W}.comp.animal.clip, d: Math.hypot(${W}.comp.x - ctx.foot.pos.x, ${W}.comp.z - ctx.foot.pos.z) })`);
+      t.check("she stands still: it comes to her and sits", sat.st === "sit" && sat.clip === "sit" && sat.d < 2.2, JSON.stringify(sat));
+      await shots("foot-sit");
+      // walk: it trots along, ahead of her
+      await t.stick(0, -1); await t.frames(90);
+      const wk = await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing, v = ctx.foot.vel; return { clip: c.animal.clip, v: c.v, ahead: (c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h), d: Math.hypot(c.x - p.x, c.z - p.z), her: Math.hypot(v.x, v.z) }; })()`);
+      t.check("she walks: the dog trots along a little AHEAD of her, never left behind", ["walk", "trot", "run"].includes(wk.clip) && wk.v > 0.5 && wk.ahead > 0 && wk.d < 5, JSON.stringify(wk));
+      await shots("foot-walk");
+      await t.stick(0, 0); await t.frames(60);
+      // ✋: the prompt names it; pet it
+      const lab = await g(`(ctx.foot.spots().map(s => (typeof s.label === "function" ? s.label() : s.label)).filter(Boolean).find(l => /🐾/.test(l)) || "")`);
+      t.check("✋ on it shows its picked name", /KUGEL/.test(lab), lab);
+      const m0 = await g(`ctx.pets.active().mood`), c0 = await coins();
+      await g(`(ctx.pets.world.doPet(ctx.pets.world.activeRaw()), true)`); await t.frames(6);
+      t.check("petting: it wiggles (the happy clip), the mood goes up, no coins", (await g(`${W}.comp.animal.clip`)) === "happy" && (await g(`ctx.pets.active().mood`)) > m0 && (await coins()) === c0);
+      await t.frames(50);
+      // fetch
+      await g(`(ctx.pets.give("ball"), ctx.pets.world.throwBall(ctx.pets.world.activeRaw()), true)`);
+      await t.frames(20);
+      t.check("the ball flies and the dog RUNS after it", await g(`!!${W}.fetch && ${W}.ball.group.parent && ["run", "idle"].includes(${W}.comp.animal.clip)`), JSON.stringify(await g(`({ f: ${W}.fetch && ${W}.fetch.phase, clip: ${W}.comp.animal.clip })`)));
+      await t.until(`__lulu3d.${W}.fetch && __lulu3d.${W}.fetch.phase === "back"`, "it picks the ball up", 20000);
+      t.check("the ball is in its mouth on the way back", await g(`${W}.ball.group.parent && ${W}.ball.group.parent.isBone`));
+      await shots("fetch");
+      await t.until(`!__lulu3d.${W}.fetch`, "it brings the ball back and the game ends", 30000);
+      t.check("fetch counted as play (mood), and paid nothing but a first", (await g(`ctx.pets.debug.S.list[0].plays`)) === 1 && (await coins()) - c0 <= 12);
+      // a trick over real days
+      const tr = await g(`(() => { const p = ctx.pets.world.activeRaw(), T = ctx.pets.tricks()[0]; const r = []; for (let i = 0; i < 3; i++) r.push(ctx.pets.world.doTrick(p, T)); return { r, knows: ctx.pets.tricks()[0].knows, clip: ${W}.comp.animal.clip }; })()`);
+      t.check("three asks teach it SIT; it does it", tr.knows && tr.clip === "sit", JSON.stringify(tr));
+      const tr2 = await g(`(() => { const p = ctx.pets.world.activeRaw(), T = ctx.pets.tricks()[1]; for (let i = 0; i < 5; i++) ctx.pets.world.doTrick(p, T); const a = ctx.pets.tricks()[1].knows; ctx.pets.debug.setDay("2026-12-15"); ctx.pets.world.doTrick(p, T); return [a, ctx.pets.tricks()[1].knows]; })()`);
+      t.check("PAW does not come the same day; the next real day it does", tr2[0] === false && tr2[1] === true, JSON.stringify(tr2));
+      await t.frames(20); await shots("trick-paw");
+      const d1 = await draws();
+      console.log(`    cost on foot with a dog: ${d1.calls - d0.calls >= 0 ? "+" : ""}${d1.calls - d0.calls} draws vs driving, ${d1.tris} triangles in view`);
+      // the wire
+      const w = await g(`ctx.pets.wireNow()`);
+      t.check("the wire: [form, letter, dx, dz, heading] — small integers", Array.isArray(w) && w.length === 5 && typeof w[0] === "string" && w[0].length <= 9 && /^[wsl]$/.test(w[1]) && w.slice(2).every(Number.isInteger) && JSON.stringify(w).length <= 34, JSON.stringify(w));
+      // back in the car: never left behind
+      await g(`(() => { const F = ctx.foot.debug.F; F.pos.x += 40; return true; })()`); await t.frames(10);
+      t.check("she is suddenly 40 m away: the dog is with her again (never left behind)", (await g(`Math.hypot(${W}.comp.x - ctx.foot.pos.x, ${W}.comp.z - ctx.foot.pos.z)`)) < 4);
+    });
+
+    await step("species", async () => {
+      for (const [sp, look] of [["cat", "tabby"], ["rabbit", "lop"], ["parrot", "green"]]) {
+        await reset(sp, look); await t.frames(40);
+        const o = await g(`({ where: ${W}.where, vis: ${W}.comp.group.visible, clip: ${W}.comp.animal.clip, sp: ${W}.comp.sp, par: ${W}.comp.group.parent === ctx.foot.obj })`);
+        t.check(`a ${sp} comes along (${sp === "parrot" ? "on her shoulder" : "on the ground"})`, o.vis && o.sp === sp && (sp === "parrot" ? o.where === "shoulder" && o.par : o.where === "foot"), JSON.stringify(o));
+        await t.stick(0, -1); await t.frames(60); await t.stick(0, 0); await t.frames(10);
+        await shots(`along-${sp}`);
+      }
+      await reset("goldfish", "gold"); await t.frames(10);
+      t.check("a goldfish does not come along (nothing follows her)", await g(`!${W}.comp && ctx.pets.active() === null && ctx.pets.wireNow() === null`));
+    });
+
+    await step("dina", async () => {
+      await reset("dog", "fluffy"); await t.frames(10);
+      const live0 = await g(`ctx.pets.live()`);
+      await g(`(ctx.G.mode = "dina", true)`); await t.frames(6);
+      t.check("never in Dina's mode: no pet, nothing to adopt", live0 && await g(`!ctx.pets.live() && ctx.pets.active() === null && !${W}.comp && ctx.pets.adopt("cat", { free: true }).why === "off"`));
+      await g(`(ctx.G.mode = "cruise", true)`); await t.frames(6);
+    });
+
+    const RT = `import("./js/features/interiors/engine.js").then(m => m.current())`;
+    const leave = async () => { await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(); if (rt) rt.leave(); return true; })`); await t.until(`__lulu3d.state !== "interior"`, "she is out again", 30000); await t.frames(20); };
+    await step("waits", async () => {
+      await reset("dog", "goofy"); await t.frames(30);
+      if (!await g(`ctx.state === "footRun"`)) { t.check("waits: on foot first", false); return; }
+      const ok = await g(`ctx.foot.handoff("bar", { s: ctx.car.s || 400, d: 10, side: 1 })`);
+      if (!await t.until(`__lulu3d.state === "interior"`, "she walks into a room a pet can't enter (the bar)", 30000)) return;
+      await t.frames(20);
+      const o = await g(`({ room: ${W}.room, st: ${W}.comp.state, clip: ${W}.comp.animal.clip, wire: ctx.pets.wireNow(), par: ${W}.comp.group.parent === ctx.scene })`);
+      t.check("the dog WAITS by the door outside: sitting, still in the street, the wire says d", ok && o.room && o.room.waits && o.clip === "sit" && o.par && o.wire && o.wire[1] === "d", JSON.stringify(o));
+      await leave();
+      const b = await g(`({ where: ${W}.where, d: ctx.foot.pos ? Math.hypot(${W}.comp.x - ctx.foot.pos.x, ${W}.comp.z - ctx.foot.pos.z) : -1, clip: ${W}.comp.animal.clip, room: ${W}.room })`);
+      t.check("she comes out: it is right there, and delighted", b.where === "foot" && b.d >= 0 && b.d < 3 && !b.room, JSON.stringify(b));
+    });
+
+    await step("home", async () => {
+      await reset("dog", "fluffy", `ctx.pets.adopt("cat", { look: "tuxedo", free: true }), ctx.pets.adopt("goldfish", { free: true }), ctx.pets.adopt("hamster", { free: true }), ctx.pets.give("kibble"), (ctx.pets.debug.S.list[0].mood = 40)`);
+      if (!await g(`!!(ctx.interiors && ctx.interiors.luluHome)`)) { t.check("home: her house exists in this page", false); return; }
+      const d0 = await draws();
+      await g(`(ctx.interiors.luluHome.enter(), true)`);
+      if (!await t.until(`__lulu3d.state === "interior"`, "inside her house", 30000)) return;
+      await t.frames(40);
+      const H = await g(`(() => { const R = ctx.pets.rooms.RM, h = R.home; return h ? { props: h.props.map(p => p.group.name), pets: h.pets.map(q => q.p.sp + ":" + q.kind), bowl: !!h.bowl, comp: ${W}.room && !${W}.room.waits && ${W}.comp.group.visible, where: ${W}.where } : null; })()`);
+      t.check("at home: a bed + a bowl by the door, a console with the goldfish bowl + the hamster cage", !!H && H.props.includes("petBed") && H.props.includes("petBowl") && H.props.includes("fishBowl") && H.props.includes("hamsterCage") && H.props.includes("petConsole"), JSON.stringify(H));
+      t.check("… the stay-home pets are really there (the cat in the bed, the fish, the hamster)", !!H && H.pets.includes("cat:bed") && H.pets.includes("goldfish:bowl") && H.pets.includes("hamster:wheel"), JSON.stringify(H && H.pets));
+      t.check("… and the dog came IN with her", !!H && H.comp && H.where === "room", JSON.stringify(H));
+      const w0 = await g(`ctx.pets.rooms.RM.home.props.find(p => p.kind === "cage").wheel.rotation.x`);
+      await g(`(() => { const c = ctx.pets.rooms.RM.home.props.find(p => p.kind === "cage"); c.state.mode = "idle"; c.state.t = 0; return true; })()`);
+      await t.frames(90);
+      t.check("the hamster's wheel really spins when it runs", Math.abs((await g(`ctx.pets.rooms.RM.home.props.find(p => p.kind === "cage").wheel.rotation.x`)) - w0) > 1);
+      const m0 = await g(`ctx.pets.mine()[0].mood`);
+      await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(), h = rt.hots.find(x => x.id === "petBowl"); return h ? (h.action(rt, h), true) : false; })`);
+      await t.frames(10);
+      t.check("✋ the bowl feeds whoever is hungry (from the bag)", (await g(`ctx.pets.mine()[0].mood`)) > m0 && (await g(`ctx.pets.bag().kibble`)) < 5);
+      const d1 = await draws();
+      console.log(`    her house with a dog + cat + fish bowl + hamster cage: ${d1.calls} draws, ${d1.tris} triangles (the street before: ${d0.calls} / ${d0.tris})`);
+      // look at the pet corner
+      await t.L(`import("./js/features/interiors/engine.js").then(m => { const rt = m.current(); rt.lulu.obj.position.set(6.6, 0, 0.3); rt.lulu.obj.rotation.y = 0.6; return true; })`);
+      await t.frames(50); await shots("home");
+      await leave();
+    });
+
+    await step("phone", async () => {
+      await reset("dog", "sausage", `ctx.pets.give("collarRed", { pet: ctx.pets.active().id }), ctx.pets.adopt("cat", { look: "tuxedo", free: true }), ctx.pets.adopt("goldfish", { free: true }), ctx.pets.give("kibble")`);
+      const url = await g(`ctx.pets.portrait(ctx.pets.mine()[0].id)`);
+      t.check("a pet's picture is the real animal, drawn (a PNG, not an emoji)", /^data:image\/png/.test(url) && url.length > 3000, String(url).slice(0, 40) + " " + String(url).length);
+      const pin = await g(`(() => { const P = ctx.phone && ctx.phone.debug && ctx.phone.debug.pins ? ctx.phone.debug.pins() : null; return P ? P.map(p => p.id) : "?"; })()`);
+      console.log("    phone pins: " + JSON.stringify(pin));
     });
   },
 };
