@@ -1,0 +1,132 @@
+// features/pets/companion.js — 🐾 a pet that is WITH someone: the one body used for her own pet (driven by `follow`) and for
+// every other player's pet on her screen (driven by `puppet`: a place + a one-letter state from the wire). It owns a rig
+// Animal and knows how each kind of pet keeps company:
+//   heel   (a dog)     trots a little AHEAD on one side, looks back, comes to her and sits when she stops
+//   aloof  (a cat)     follows when it feels like it: lets her get away, then is suddenly there; sits, looks elsewhere
+//   hop    (a rabbit)  hops along just behind
+//   shoulder (a parrot) rides her shoulder (the caller parents it; this only animates)
+// No collisions, no pathfinding: it is company, not an obstacle (it steps round HER, and `opts.clamp` keeps it in a room).
+import * as THREE from "three";
+import { makeAnimal } from "./rig.js";
+import { SPECIES } from "./data.js";
+
+export const STATE = { follow: "w", sit: "s", lie: "l", car: "c", perch: "p", wait: "d" };      // (the wire letters)
+const TAU = Math.PI * 2, wrap = a => ((a + Math.PI * 3) % TAU) - Math.PI;
+const STYLE = {
+    heel: { ahead: 1.7, side: 0.75, near: 1.05, sitAfter: 1.1, vmax: 7.5, lag: 0, far: 26 },
+    aloof: { ahead: -1.2, side: 0.9, near: 1.5, sitAfter: 0.5, vmax: 6.5, lag: 4.2, far: 15 },
+    hop: { ahead: -1.1, side: 0.5, near: 0.95, sitAfter: 1.4, vmax: 5, lag: 0, far: 22 },
+    shoulder: { ahead: 0, side: 0, near: 0, sitAfter: 0, vmax: 0, lag: 0, far: 1e9 },
+};
+const _v = new THREE.Vector3();
+
+export class Companion {
+    /** pet: { sp | species, look, wear } · opts: { wearDefs(wear) → rig wear, tier, remote: true } */
+    constructor(pet, opts = {}) {
+        this.sp = pet.sp || pet.species; this.look = pet.look; this.def = SPECIES[this.sp];
+        this.style = this.sp === "rabbit" ? "hop" : this.def.comes === "home" ? "heel" : this.def.comes;
+        this.K = STYLE[this.style] || STYLE.heel;
+        this.animal = makeAnimal(this.sp, { look: this.look, wear: opts.wear || null, tier: opts.tier });
+        this.group = this.animal.group;
+        this.x = 0; this.z = 0; this.y = 0; this.h = 0; this.v = 0;
+        this.state = "follow"; this.stillT = 0; this.side = Math.random() < 0.5 ? 1 : -1; this.sideT = 6; this.lookT = 3; this.lookBack = 0;
+        this.lagT = 0; this.going = false; this.busy = null; this.busyT = 0; this.placed = false; this.mood = 0; this.remote = !!opts.remote;
+        this.sniffT = 6 + Math.random() * 8; this.sniffing = 0; this.wagT = 0;
+    }
+    get shoulder() { return this.style === "shoulder"; }
+    place(x, z, h) { this.x = x; this.z = z; if (h != null) this.h = h; this.placed = true; this.v = 0; this.sync(); }
+    sync() { this.group.position.set(this.x, this.y, this.z); this.group.rotation.y = this.h; }
+    setMood(m) { this.mood = m; this.animal.mood(m); }
+    /** A one-shot the pet does where it stands (a trick, being petted): clip + seconds; the brain waits for it. */
+    act(clip, secs, onEnd) { this.busy = clip; this.busyT = secs || (this.animal.clips[clip] && this.animal.clips[clip].dur) || 1.4; this.animal.set(clip, { restart: true, once: true, then: this.state === "sit" || this.state === "wait" ? "sit" : "idle", onEnd }); this.v = 0; }
+    /** Walk toward (tx, tz) at up to vmax; → the distance left. */
+    goto(tx, tz, vmax, dt, stop = 0.12) {
+        const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
+        const want = d < stop ? 0 : Math.min(vmax, d * 2.6 + 0.25);
+        this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 5 : 9));
+        if (d > 1e-4 && this.v > 0.01) {
+            const k = Math.min(1, this.v * dt / d); this.x += dx * k; this.z += dz * k;
+            this.h += wrap(Math.atan2(dx, dz) - this.h) * Math.min(1, dt * 9);
+        }
+        return d;
+    }
+    face(tx, tz, dt, k = 6) { this.h += wrap(Math.atan2(tx - this.x, tz - this.z) - this.h) * Math.min(1, dt * k); }
+    /** HER pet, one frame. her: { x, z, h (facing), speed, y? } · opts: { clamp(c) (keep it in a room), wait: { x, z, h }
+     *  (stay at a door), calm: true (indoors: no running ahead) } */
+    follow(her, dt, opts = {}) {
+        const K = this.K, A = this.animal;
+        if (this.shoulder) { A.update(dt); return; }
+        if (!this.placed) this.place(her.x - Math.sin(her.h) * 1.2, her.z - Math.cos(her.h) * 1.2, her.h);
+        const dHer = Math.hypot(her.x - this.x, her.z - this.z);
+        if (opts.wait) {                                                        // by a door: go there, sit, watch the door
+            const W = opts.wait, d = this.goto(W.x, W.z, 3.2, dt, 0.15);
+            if (d < 0.2) { this.v = 0; this.h += wrap(W.h - this.h) * Math.min(1, dt * 5); this.state = "wait"; if (!this.busy) A.set(this.def.comes === "aloof" ? "lie" : "sit"); A.wag(0); }
+            else { this.state = "follow"; A.move(this.v); }
+            if (W.look) A.lookAt(W.look);
+            return this.finish(dt, opts);
+        }
+        if (dHer > K.far) { const b = Math.atan2(this.x - her.x, this.z - her.z); this.place(her.x - Math.sin(her.h) * 1.6 + Math.sin(b) * 0.2, her.z - Math.cos(her.h) * 1.6, her.h); }      // (it never gets left behind)
+        if (this.busy) { this.busyT -= dt; if (this.busyT <= 0) this.busy = null; A.lookAt(_v.set(her.x, (her.y || 0) + 1.3, her.z)); A.wag(1); return this.finish(dt, opts); }
+        const moving = her.speed > 0.35;
+        this.stillT = moving ? 0 : this.stillT + dt;
+        this.sideT -= dt; if (this.sideT <= 0 && moving) { this.sideT = 7 + Math.random() * 9; if (Math.random() < 0.35) this.side = -this.side; }
+        const fx = Math.sin(her.h), fz = Math.cos(her.h), rx = fz, rz = -fx;
+        let tx, tz, vmax = Math.min(K.vmax, her.speed * 1.35 + 1.6);
+        if (moving) {
+            const ahead = opts.calm ? Math.min(K.ahead, 0.4) : K.ahead;
+            tx = her.x + fx * ahead + rx * K.side * this.side; tz = her.z + fz * ahead + rz * K.side * this.side;
+            if (K.lag) {                                                        // (a cat: lets her go, then catches up in one go)
+                if (!this.going) { this.lagT += dt; if (dHer > 3.2 && this.lagT > K.lag * (0.5 + this.side * 0.1 + 0.5)) this.going = true; if (dHer > 9) this.going = true; }
+                if (this.going && dHer < 1.6) { this.going = false; this.lagT = 0; }
+                if (!this.going) vmax = 0; else vmax = Math.max(vmax, 4.2);
+            }
+        } else {
+            tx = her.x + fx * 0.3 + rx * K.near * 0.85 * this.side; tz = her.z + fz * 0.3 + rz * K.near * 0.85 * this.side;      // (at her SIDE: the camera is behind her)
+            if (K.lag && dHer < 4.5) vmax = 0;                                  // (a cat stays where it stopped, unless she's far)
+            this.going = false; this.lagT = 0;
+        }
+        // a sniff at something on the way (a dog, a rabbit), only at a stroll
+        if (this.sniffing > 0) { this.sniffing -= dt; vmax = 0; if (dHer > 4.5 || her.speed > 3.2) this.sniffing = 0; }
+        else if (moving && !K.lag && her.speed < 2.6 && !opts.calm) { this.sniffT -= dt; if (this.sniffT <= 0) { this.sniffT = 9 + Math.random() * 14; this.sniffing = 1.6 + Math.random(); } }
+        const d = vmax > 0 ? this.goto(tx, tz, vmax, dt, moving ? 0.12 : 0.18) : (this.v += (0 - this.v) * Math.min(1, dt * 9), Math.hypot(tx - this.x, tz - this.z));
+        // never inside her
+        if (dHer < 0.42) { const a = Math.atan2(this.x - her.x, this.z - her.z); this.x = her.x + Math.sin(a) * 0.42; this.z = her.z + Math.cos(a) * 0.42; }
+        const arrived = this.v < 0.12;
+        if (arrived && !moving) {
+            this.face(her.x, her.z, dt, K.lag ? 2 : 6);
+            const sit = this.stillT > K.sitAfter;
+            this.state = sit ? "sit" : "follow";
+            A.set(this.sniffing > 0 ? "sniff" : sit ? (K.lag && this.stillT > 9 ? "lie" : "sit") : "idle");
+            A.lookAt(K.lag && Math.sin(this.stillT * 0.6 + this.side) > 0.2 ? null : _v.set(her.x, (her.y || 0) + 1.35, her.z));
+            A.wag(K.lag ? 0 : this.stillT < 2.5 ? 0.9 : 0.35 + this.mood * 0.3);
+        } else if (arrived && this.sniffing > 0) { this.state = "follow"; A.set("sniff"); A.lookAt(null); A.wag(0.4); }
+        else if (arrived) { this.state = K.lag ? "sit" : "follow"; A.set(K.lag ? "sit" : "idle"); A.lookAt(_v.set(her.x, (her.y || 0) + 1.3, her.z)); A.wag(0); }
+        else {
+            this.state = "follow"; A.move(this.v);
+            // a dog ahead looks back at her now and then
+            this.lookT -= dt; if (this.lookT <= 0) { this.lookT = 3.5 + Math.random() * 4; this.lookBack = K.ahead > 0 ? 0.9 : 0; }
+            if (this.lookBack > 0) { this.lookBack -= dt; A.lookAt(_v.set(her.x, (her.y || 0) + 1.3, her.z)); } else A.lookAt(null);
+            A.wag(K.lag ? 0 : 0.45 + this.mood * 0.3);
+        }
+        return this.finish(dt, opts);
+    }
+    /** ANOTHER player's pet, one frame: go where the wire says (tx, tz, heading) in the state it says. */
+    puppet(tx, tz, th, letter, dt) {
+        const A = this.animal;
+        if (!this.placed || Math.hypot(tx - this.x, tz - this.z) > 12) this.place(tx, tz, th);
+        if (this.shoulder || letter === STATE.car || letter === STATE.perch) { A.set(letter === STATE.car ? "ride" : this.shoulder ? "perch" : "idle"); A.update(dt); return; }
+        if (this.busy) { this.busyT -= dt; if (this.busyT <= 0) this.busy = null; A.update(dt); this.sync(); return; }
+        const d = this.goto(tx, tz, 8, dt, 0.1);
+        if (this.v > 0.15) A.move(this.v);
+        else { this.h += wrap(th - this.h) * Math.min(1, dt * 5); A.set(letter === STATE.sit || letter === STATE.wait ? "sit" : letter === STATE.lie ? "lie" : "idle"); A.wag(letter === STATE.sit && !this.K.lag ? 0.4 : 0); }
+        A.update(dt); this.sync();
+    }
+    finish(dt, opts) {
+        if (opts && opts.clamp) opts.clamp(this);
+        this.animal.update(dt); this.sync();
+    }
+    /** The wire letter for what it is doing now. */
+    get letter() { return this.shoulder ? STATE.perch : this.state === "wait" ? STATE.wait : this.state === "sit" ? (this.animal.clip === "lie" ? STATE.lie : STATE.sit) : STATE.follow; }
+    dress(wear) { this.animal.dress(wear); }
+    dispose() { this.animal.dispose(); }
+}

@@ -58,7 +58,7 @@ function eatOf(a) {
     const deficit = max(0, hy - d.ry * 1.05);
     const rp = min(0.5, Math.asin(min(1, deficit / max(0.01, d.L + d.ry))));
     const drop = d.L * sin(rp), bend = Math.acos(max(0.35, 1 - drop / d.shY));
-    return (a._eat = { neckX, rp, ry: -(d.L / 2) * sin(rp) / d.leg, bend, head: 0.95 - neckX - rp });
+    return (a._eat = { neckX, rp, ry: -(d.L / 2) * sin(rp) / d.leg, bend, head: 0.6 - neckX - rp });      // (the face stays a face: the nose tips ~35° down, the eyes stay in front)
 }
 function sitBase(P, a, k = 1) {
     const S = sitOf(a);
