@@ -171,12 +171,19 @@ function grounds(G) {
     // the gravel lot, open to the shoulder (the world's shoulder ends at d 8.8 = z 37.2), with worn tyre lanes
     G.quad([LOT.x0, 0.05, LOT.z1 + 0.6], [LOT.x1, 0.05, LOT.z1 + 0.6], [LOT.x1, 0.05, LOT.z0], [LOT.x0, 0.05, LOT.z0], COL.gravel);
     for (const z of [31.5, 27.6, 22, 18.2]) G.quad([LOT.x0 + 0.5, 0.065, z + 0.75], [LOT.x1 - 0.5, 0.065, z + 0.75], [LOT.x1 - 0.5, 0.065, z - 0.75], [LOT.x0 + 0.5, 0.065, z - 0.75], COL.gravelDark);
-    for (let i = 0; i < 46; i++) { const x = LOT.x0 + 1 + G.rnd() * (LOT.x1 - LOT.x0 - 2), z = LOT.z0 + 0.6 + G.rnd() * (LOT.z1 - LOT.z0 - 1); G.disc(x, 0.07, z, 0.5 + G.rnd() * 0.9, 0.4 + G.rnd() * 0.7, G.rnd() < 0.5 ? "#d6c6a2" : "#b9a680", 6, 0.3); }
-    for (let i = 0; i < 40; i++) { const e = i % 2 ? LOT.x0 + G.rnd() * 1.2 : LOT.x1 - G.rnd() * 1.2, z = LOT.z0 + G.rnd() * (LOT.z1 - LOT.z0); G.prim("cone4", e, 0.04, z, G.rnd() * 6, 0.22, 0.3 + G.rnd() * 0.25, 0.22, "#6aa346"); }
+    for (let i = 0; i < 46; i++) { const x = LOT.x0 + 1 + G.rnd() * (LOT.x1 - LOT.x0 - 2), z = LOT.z0 + 0.6 + G.rnd() * (LOT.z1 - LOT.z0 - 1); G.disc(x, 0.07, z, 0.3 + G.rnd() * 0.5, 0.25 + G.rnd() * 0.4, G.rnd() < 0.5 ? "#d3c3a0" : "#c4b28c", 7, 0.3); }
+    for (let i = 0; i < 90; i++) G.chip(LOT.x0 + 0.6 + G.rnd() * (LOT.x1 - LOT.x0 - 1.2), 0.072, LOT.z0 + 0.4 + G.rnd() * (LOT.z1 - LOT.z0 - 0.6), G.rnd() * 3, 0.1 + G.rnd() * 0.12, 0.1 + G.rnd() * 0.1, ["#a89a80", "#ded0ae", "#978a72"][i % 3]);     // loose stones
+    for (let i = 0; i < 40; i++) { const e = i % 2 ? LOT.x0 + G.rnd() * 1.2 : LOT.x1 - G.rnd() * 1.2, z = LOT.z0 + G.rnd() * (LOT.z1 - LOT.z0); G.spike(e, 0.04, z, 0.2, 0.3 + G.rnd() * 0.25, "#6aa346"); }
     // parking logs along the yard side of the lot
     for (let x = -10; x <= 14; x += 4) if (Math.abs(x) > 3) G.rbox(x, 0.05, 15.6, Math.PI / 2, 0.3, 0.26, 2.6, COL.woodDark);
     // the yard path: lot gate → the barn doors, and the lane round the barn + behind the yards
-    const path = (x0, x1, z0, z1, c = COL.dirt) => G.quad([x0, 0.045, z1], [x1, 0.045, z1], [x1, 0.045, z0], [x0, 0.045, z0], c);
+    const tuft = (x, z) => G.spike(x + (G.rnd() - 0.5) * 0.5, 0.03, z + (G.rnd() - 0.5) * 0.5, 0.15 + G.rnd() * 0.1, 0.2 + G.rnd() * 0.22, G.rnd() < 0.5 ? "#6aa346" : "#7db552");
+    const path = (x0, x1, z0, z1, c = COL.dirt) => {
+        G.quad([x0, 0.045, z1], [x1, 0.045, z1], [x1, 0.045, z0], [x0, 0.045, z0], c);
+        // (a worn edge: grass creeping in + bare patches creeping out, so it never reads as a rectangle)
+        for (let z = z0; z <= z1; z += 1.5) { tuft(x0, z); tuft(x1, z); if (G.rnd() < 0.3) G.disc(G.rnd() < 0.5 ? x0 : x1, 0.044, z, 0.5 + G.rnd() * 0.5, 0.4 + G.rnd() * 0.5, c, 6, 0.3); }
+        for (let x = x0; x <= x1; x += 1.5) { tuft(x, z0); tuft(x, z1); }
+    };
     path(-4, 4, -4, LOT.z0); path(-9, 9, -4, -1.2);                                    // up to the doors + a worn apron
     path(9, 13, -27, 3); path(-18.5, -15.8, -27, 3); path(-18.5, 9, -1.2, 3);     // both sides of the barn
     path(-18.5, 30, -28, -24.2);                                                 // the back lane
@@ -184,7 +191,10 @@ function grounds(G) {
     path(LOT.x1, 34, 7, 12.4);                                                         // round to the pond
     for (let i = 0; i < 30; i++) { const x = -17 + G.rnd() * 44, z = -27 + G.rnd() * 34; G.disc(x, 0.06, z, 0.4 + G.rnd() * 0.8, 0.3 + G.rnd() * 0.6, "#8d6e4a", 6, 0.3); }
     // dirt in the chicken yard, worn patches by the gates / troughs
-    { const Y = YARDS.chick; G.quad([Y.x0, 0.04, Y.z1], [Y.x1, 0.04, Y.z1], [Y.x1, 0.04, Y.z0], [Y.x0, 0.04, Y.z0], "#a88a63"); }
+    // the chicken yard: grass scratched down to dirt in patches (never a flat brown floor), a scatter of grain
+    { const Y = YARDS.chick;
+        for (const [x, z, rx, rz] of [[17, 0, 2.6, 2.0], [19.2, -9.2, 2.4, 1.8], [15.5, -7.2, 1.7, 1.4], [22, -3, 2.2, 1.6], [14.8, -2, 1.8, 1.5], [24, 1.5, 1.6, 1.3]]) G.disc(x, 0.04, z, rx, rz, "#a88a63", 11, 0.3);
+        for (let i = 0; i < 46; i++) G.chip(Y.x0 + 1 + G.rnd() * (Y.x1 - Y.x0 - 2), 0.048, Y.z0 + 1 + G.rnd() * (Y.z1 - Y.z0 - 2), G.rnd() * 3, 0.06, 0.06, i % 3 ? "#e2c46a" : "#c9a94a"); }
     for (const [x, z, rx, rz] of [[-21, -6, 3.5, 3], [33, -6, 3.6, 3], [-38, -18, 4, 2.5], [48, -18, 4.5, 2.6], [26, -31.5, 3, 2]]) G.disc(x, 0.045, z, rx, rz, "#97805a", 12, 0.25);
 }
 
@@ -194,7 +204,7 @@ function barn(G, R, GL, SH, S, I) {
     I.quad([B.x0, 0.06, B.z1], [B.x1, 0.06, B.z1], [B.x1, 0.06, B.z0], [B.x0, 0.06, B.z0], "#8a7250");
     // (straw trodden into the floor: lots of small wisps, close to the floor's own colour — never big bright blobs)
     for (let i = 0; i < 150; i++) { const x = B.x0 + 0.6 + G.rnd() * (B.x1 - B.x0 - 1.2), z = B.z0 + 0.6 + G.rnd() * (B.z1 - B.z0 - 1.2), a = G.rnd() * 3.14, l = 0.25 + G.rnd() * 0.5;
-        I.rbox(x, 0.062, z, a, 0.05 + G.rnd() * 0.05, 0.012, l, ["#b39a5c", "#c4a964", "#a38b50", "#d1b76e"][i % 4]); }
+        I.chip(x, 0.064, z, a, 0.05 + G.rnd() * 0.05, l, ["#b39a5c", "#c4a964", "#a38b50", "#d1b76e"][i % 4]); }
     for (let i = 0; i < 9; i++) I.disc(B.x0 + 1.5 + G.rnd() * (B.x1 - B.x0 - 3), 0.061, B.z0 + 1.5 + G.rnd() * (B.z1 - B.z0 - 3), 1.2 + G.rnd() * 1.2, 0.9 + G.rnd() * 0.9, i % 2 ? "#937a56" : "#84694a", 9, 0.3);
     // board walls: vertical boards, two reds — sides + back + the front either side of the doors
     const boards = (ax, az, bx, bz, y0, y1) => {
@@ -251,7 +261,7 @@ function barn(G, R, GL, SH, S, I) {
             I.box(xa - 0.06, xa + 0.06, 0, 1.35, z0, z0 + 1.9, COL.wood, 0.06);                                // the front rail, a gap at the far end of each
             I.box(xa - 0.08, xa + 0.08, 1.3, 1.42, z0, z1, COL.woodLight);
             I.box(Math.min(xa, xw) + 0.1, Math.max(xa, xw) - 0.1, 0.06, 0.1, z0 + 0.12, z1 - 0.12, "#bfa35c");                    // deep straw bedding in each stall
-            for (let i = 0; i < 26; i++) I.rbox(sgn * 6.1 + (I.rnd() - 0.5) * 4.6, 0.1, (z0 + z1) / 2 + (I.rnd() - 0.5) * 4.6, I.rnd() * 3.14, 0.07, 0.014, 0.3 + I.rnd() * 0.45, ["#d4ba70", "#c9ad63", "#b0954f"][i % 3]);
+            for (let i = 0; i < 26; i++) I.chip(sgn * 6.1 + (I.rnd() - 0.5) * 4.6, 0.104, (z0 + z1) / 2 + (I.rnd() - 0.5) * 4.6, I.rnd() * 3.14, 0.07, 0.3 + I.rnd() * 0.45, ["#d4ba70", "#c9ad63", "#b0954f"][i % 3]);
             haybale(I, sgn * 8.0, 0.06, z0 + 0.7, Math.PI / 2);
             I.box(sgn > 0 ? 7.2 : -8.3, sgn > 0 ? 8.3 : -7.2, 0.5, 0.9, z1 - 1.5, z1 - 0.5, COL.woodDark); I.box(sgn > 0 ? 7.3 : -8.2, sgn > 0 ? 8.2 : -7.3, 0.82, 0.88, z1 - 1.4, z1 - 0.6, "#5a9fd0");   // a water trough
         }
@@ -386,16 +396,17 @@ function stand(G, T, GL, S) {
     // goods: jars of pickles, egg trays, apples, pumpkins, honey
     for (let i = 0; i < 7; i++) { const x = x0 + 0.7 + i * 0.42; G.prim("cyl", x, 1.31, z0 + 0.36, 0, 0.13, 0.3, 0.13, COL.pickle, 0.12); G.prim("cyl", x, 1.61, z0 + 0.36, 0, 0.1, 0.04, 0.1, "#d9c26a"); }
     for (let i = 0; i < 6; i++) { const x = x1 - 0.7 - i * 0.42; G.prim("cyl", x, 1.86, z0 + 0.36, 0, 0.12, 0.24, 0.12, "#e0a526", 0.1); G.prim("cyl", x, 2.1, z0 + 0.36, 0, 0.09, 0.04, 0.09, "#fff"); }
-    for (let k = 0; k < 3; k++) { const x = x0 + 1.0 + k * 0.95; G.box(x - 0.36, x + 0.36, 1.08, 1.14, zc - 0.28, zc + 0.28, "#b9a98a"); for (let i = 0; i < 12; i++) G.prim("ico0", x - 0.27 + (i % 4) * 0.18, 1.2, zc - 0.18 + Math.floor(i / 4) * 0.18, 0, 0.075, 0.1, 0.075, i % 5 ? COL.egg : "#c99a6b"); }
-    crate(G, x0 + 4.4, 1.08, zc, 0.05, COL.apple); crate(G, x0 + 5.5, 1.08, zc, -0.04, "#8fbf3a"); crate(G, x1 - 1.0, 1.08, zc, 0.03, "#e8c33a");
+    for (let k = 0; k < 2; k++) { const x = x0 + 0.9 + k * 0.9; G.box(x - 0.36, x + 0.36, 1.08, 1.14, zc - 0.28, zc + 0.28, "#b9a98a"); for (let i = 0; i < 12; i++) G.prim("ico0", x - 0.27 + (i % 4) * 0.18, 1.2, zc - 0.18 + Math.floor(i / 4) * 0.18, 0, 0.075, 0.1, 0.075, i % 5 ? COL.egg : "#c99a6b"); }
+    // (the middle of the counter stays clear: that's where Yankel stands)
+    crate(G, x1 - 2.9, 1.08, zc, 0.05, COL.apple); crate(G, x1 - 1.9, 1.08, zc, -0.04, "#8fbf3a"); crate(G, x1 - 0.9, 1.08, zc, 0.03, "#e8c33a");
     for (const [x, z, s] of [[x1 + 0.9, z1 + 0.6, 0.5], [x1 + 1.7, z1 + 0.2, 0.38], [x1 + 1.2, z1 - 0.3, 0.3], [x0 - 0.9, z1 + 0.5, 0.42]]) { G.prim("ico1", x, s * 0.72, z, G.rnd() * 6, s, s * 0.75, s, COL.pumpkin, 0.1); G.prim("cyl", x, s * 1.42, z, 0, 0.05, 0.16, 0.05, "#5a7a2a"); }
     crate(G, x0 - 1.0, 0.05, z0 + 1.2, 0.3, COL.apple, 1.1); crate(G, x0 - 1.1, 0.5, z0 + 1.25, 0.1, null, 1.1);
     // the painted board over the awning + the "eggs bought here" board on the counter front + a lantern
     T.face([x0 + 0.4, 3.05, za + 0.05], [x1 - 0.4, 3.05, za + 0.05], [x1 - 0.4, 4.25, za + 0.05], [x0 + 0.4, 4.25, za + 0.05], uvOf("stand"), true);
     G.box(x0 + 0.3, x1 - 0.3, 3.0, 4.3, za - 0.04, za + 0.03, COL.woodDark);
     T.face([x0 + 0.5, 0.25, zc + 0.5], [x0 + 2.9, 0.25, zc + 0.5], [x0 + 2.9, 0.95, zc + 0.5], [x0 + 0.5, 0.95, zc + 0.5], uvOf("eggs"));
-    G.stick(x1 - 1.2, 2.86, z1, x1 - 1.2, 2.5, z1, 0.03, "#222"); G.box(x1 - 1.32, x1 - 1.08, 2.2, 2.5, z1 - 0.12, z1 + 0.12, "#3a3a3a"); GL.box(x1 - 1.29, x1 - 1.11, 2.24, 2.46, z1 - 0.09, z1 + 0.09, COL.lamp);
-    S.lamps.push([x1 - 1.2, 2.3, z1]);
+    G.box(x1 - 0.5, x1 - 0.26, 1.95, 2.25, z1 + 0.14, z1 + 0.38, "#3a3a3a"); GL.box(x1 - 0.47, x1 - 0.29, 1.99, 2.21, z1 + 0.17, z1 + 0.35, COL.lamp); G.box(x1 - 0.4, x1 - 0.36, 2.25, 2.4, z1 + 0.24, z1 + 0.28, "#222");     // a lantern on the corner post
+    S.lamps.push([x1 - 0.38, 2.1, z1 + 0.26]);
     const m = Math.ceil((x1 - x0) / 0.9); for (let i = 0; i <= m; i++) { S.solid.push([x0 + (x1 - x0) * i / m, zc, 0.55, "prop"]); S.solid.push([x0 + (x1 - x0) * i / m, z0 + 0.2, 0.45, "prop"]); }
 }
 
@@ -499,7 +510,7 @@ function yardsAndProps(G, T, GL, S) {
         if (kind === "crates") { crate(G, x, 0, z, 0.2, null, 1.5); crate(G, x + 1.2, 0, z + 0.3, -0.3, null, 1.5); crate(G, x + 0.5, 0.63, z + 0.1, 0.5, null, 1.4); S.solid.push([x + 0.5, z + 0.1, 1.0, "bench"]); }
         if (kind === "bales") { haybale(G, x, 0, z, 0.2); haybale(G, x + 0.3, 0, z + 0.9, 0.1); haybale(G, x + 0.15, 0.55, z + 0.45, 0.6); G.stick(x - 0.9, 0, z - 0.6, x + 0.1, 1.05, z + 0.3, 0.5, COL.woodLight); S.solid.push([x + 0.15, z + 0.45, 0.9, "bench"]); }
     }
-    { const Y = YARDS.sheep, x = Y.x1 - 0.5, z = Y.gate[1] + 3.6; G.box(x - 0.06, x + 0.06, 0, 1.75, z - 0.06, z + 0.06, COL.post); T.face([x + 0.08, 1.0, z + 0.85], [x + 0.08, 1.0, z - 0.85], [x + 0.08, 1.85, z - 0.85], [x + 0.08, 1.85, z + 0.85], uvOf("goats"), true); }
+    { const Y = YARDS.sheep, x = Y.x1 - 0.5, z = Y.gate[1] + 3.6; G.box(x - 0.06, x + 0.06, 0, 2.2, z - 0.06, z + 0.06, COL.post); T.face([x + 0.08, 1.4, z + 0.85], [x + 0.08, 1.4, z - 0.85], [x + 0.08, 2.25, z - 0.85], [x + 0.08, 2.25, z + 0.85], uvOf("goats"), true); }
     G.box(-36, -32, 0.35, 0.5, -20.6, -19.8, COL.wood); for (const x of [-35.8, -32.2]) G.box(x - 0.08, x + 0.08, 0, 1.3, -20.3, -20.1, COL.woodDark);
     for (let i = 0; i < 7; i++) G.stick(-35.6 + i * 0.55, 0.5, -19.85, -35.6 + i * 0.55, 1.3, -20.6, 0.04, COL.woodDark); G.box(-35.8, -32.2, 0.5, 1.1, -20.55, -20.0, COL.hay, 0.12);
     S.solid.push([-35, -20.2, 0.7, "prop"], [-33, -20.2, 0.7, "prop"]);
@@ -526,7 +537,7 @@ function yardsAndProps(G, T, GL, S) {
     tree(G, S, 50, -15, 1.45, "oak");
     G.box(38, 41.2, 0, 0.6, 4.4, 5.6, COL.metal); G.box(38.1, 41.1, 0.52, 0.57, 4.5, 5.5, "#5a9fd0"); S.solid.push([38.8, 5, 0.7, "prop"], [40.4, 5, 0.7, "prop"]);
     G.box(45.8, 46.2, 0, 0.5, -3.2, -2.8, COL.post); G.box(45.7, 46.3, 0.5, 0.78, -3.3, -2.7, "#e9e3da");
-    { const Y = YARDS.cow, x = Y.x0 + 0.5, z = Y.gate[1] + 3.8; G.box(x - 0.06, x + 0.06, 0, 1.75, z - 0.06, z + 0.06, COL.post); T.face([x - 0.08, 1.0, z - 0.85], [x - 0.08, 1.0, z + 0.85], [x - 0.08, 1.85, z + 0.85], [x - 0.08, 1.85, z - 0.85], uvOf("cow"), true);
+    { const Y = YARDS.cow, x = Y.x0 + 0.5, z = Y.gate[1] + 3.8; G.box(x - 0.06, x + 0.06, 0, 2.2, z - 0.06, z + 0.06, COL.post); T.face([x - 0.08, 1.4, z - 0.85], [x - 0.08, 1.4, z + 0.85], [x - 0.08, 2.25, z + 0.85], [x - 0.08, 2.25, z - 0.85], uvOf("cow"), true);
         const bz = Y.gate[1] - 3.4; G.box(x - 0.07, x + 0.07, 0, 1.6, bz - 0.07, bz + 0.07, COL.post); T.face([x - 0.09, 1.05, bz - 0.6], [x - 0.09, 1.05, bz + 0.6], [x - 0.09, 1.65, bz + 0.6], [x - 0.09, 1.65, bz - 0.6], uvOf("brush"), true);
         G.box(x - 0.2, x - 0.07, 0.72, 0.84, bz - 0.2, bz + 0.2, "#a0522d"); G.box(x - 0.26, x - 0.2, 0.7, 0.86, bz - 0.2, bz + 0.2, "#e8d9a8"); }
     // her pen: the hutch, a trough, the board on the gate

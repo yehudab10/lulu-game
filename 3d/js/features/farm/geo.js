@@ -71,6 +71,17 @@ export class Geo {
         }
         return this;
     }
+    /** a flat chip lying on the ground (a wisp of straw, a stone, a grain): 2 triangles */
+    chip(x, y, z, rot, w, l, color) {
+        const c = Math.cos(rot), s = Math.sin(rot), hx = w / 2, hz = l / 2, P = (u, v) => [x + u * c + v * s, y, z - u * s + v * c];
+        return this.quad(P(-hx, hz), P(hx, hz), P(hx, -hz), P(-hx, -hz), color);
+    }
+    /** a tuft of grass: a three-sided spike, no base (3 triangles) */
+    spike(x, y, z, r, h, color) {
+        const a0 = this.rnd() * 6.28, p = [0, 1, 2].map(i => [x + Math.cos(a0 + i * 2.094) * r, y, z + Math.sin(a0 + i * 2.094) * r]), top = [x, y + h, z];
+        for (let i = 0; i < 3; i++) this.tri(p[(i + 1) % 3], p[i], top, color, 0.9 + i * 0.08);
+        return this;
+    }
     /** a flat disc / ellipse facing up (a fan of `n`), wobbling by `wob` for a natural edge */
     disc(x, y, z, rx, rz, color, n = 16, wob = 0, k = 1) {
         const r = [];

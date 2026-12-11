@@ -114,7 +114,7 @@ The clerk can say so: "She's at Kugel Acres, behind the barn. Her name's {name}.
 | file | what |
 |---|---|
 | `data.js` | THE SWITCH, the lap metre, the whole layout (yards, barn, pond, plots…), her pen's numbers (`PEN`), the zoo's (`ZOO`) |
-| `build.js` + `geo.js` | the place: ONE vertex-coloured mesh + the roof, the unlit inside, the signs (one canvas atlas), the water, the glow, the light shafts, the windmill's fan — 8 draws, ~28 k triangles; colliders + lamps come out of the same build |
+| `build.js` + `geo.js` | the place: ONE vertex-coloured mesh + the roof, the unlit inside, the signs (one canvas atlas), the water, the glow, the light shafts, the windmill's fan — 8 draws, ~30 k triangles; colliders + lamps come out of the same build |
 | `herd-data.js` | the 23 animals (name, yard, stall, look), how each species lives, what stands in each yard, the walks to the barn |
 | `herd.js` | the plan (`planAt(a, T)`: pure, seeded, on the shared clock) + what players near cause + the barn at night / in rain |
 | `species.js` + `animals.js` | the farm's species on the animal kit + the adapter (poses → the kit's clips, gaits from ground speed) |
@@ -124,6 +124,23 @@ The clerk can say so: "She's at Kugel Acres, behind the barn. Her name's {name}.
 
 Tests: `farmrules` (Node, 300 random weeks against the cap) · `farm` (the place, the herd, every ✋, the pen, Shabbos,
 Yankel, the dog; `FARM_SHOTS=1` takes the pictures) · `farmmp` (two players on the local relay).
+
+## The frame budget (measured in software WebGL, 844 × 390, noon, clear; draw calls / triangles)
+
+| where | MEDIUM (phones) | LOW |
+|---|---|---|
+| the open highway (lap metre 1,450, for comparison) | 171 / 233 k | 169 / 223 k |
+| 200 m before the farm (only its model is built; Midwood's exit furniture is on this stretch too) | 263 / 186 k | 190 / 148 k |
+| passing at 60 m (the herd is live) | 230 / 192 k | 233 / 184 k |
+| parked in the lot | 225 / 175 k | 223 / 164 k |
+| on foot in the yard | 167 / 189 k | 200 / 219 k |
+
+- The place: 8 draws, ~30 k triangles (one mesh + roof, inside, signs, water, glow, shafts, fan), built with its road chunk.
+- The herd: 23 animals = 37 k triangles on MEDIUM (birds are built one detail level down), 17 animals / 20 k on LOW. A
+  hen is drawn within 62 m, a goat / sheep / the goose within 96 m, the cow + the donkey within 200 m; an animal casts a
+  real shadow only within 42 m of the camera (LOW: the kit's blob, within 30 m). First cut was 285 draws / 255 k passing
+  by; the numbers above are after those trims. Nothing of the living farm exists past 230 m.
+- One point light (the barn's lanterns) is in the scene for the whole session — the light count never changes mid-run.
 
 ## Every player sees it (golden rule 11) — how, and what it costs
 

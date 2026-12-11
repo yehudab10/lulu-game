@@ -42,11 +42,11 @@ export const PLATES = [
 ];
 
 /** How each species lives: its walk (m/s), how long it stays put (s, seeded per animal), what it does standing, how far
- *  it wanders between stops (`step`), its ✋ size (`r`), what it SAYS when she pets it (`pet`: a bubble; `voice`: its sound — audio.js › sfxFoley; what it DOES is the
+ *  it wanders between stops (`step`), its ✋ size (`r`), what it SAYS when she pets it (`pet`: a bubble; `voice`: its sound — voices.js; what it DOES is the
  *  kit's "happy" clip) and how tall tall
  *  it stands (`tall`: where its bubble + hearts go). */
 export const BEHAVE = {
-    cow:     { speed: 0.7, period: [15, 24], step: 3.2, r: 1.5, idles: ["graze", "graze", "idle", "sit"],
+    cow:     { speed: 0.7, period: [15, 24], step: 3.2, r: 1.5, idles: ["graze", "graze", "idle", "look"],
         pet: ["Mmmmmmmm.", "Moo.", "Mmmooo."], voice: "moo", tall: 2.0 },
     donkey:  { speed: 0.9, period: [11, 18], step: 4, r: 1.0, idles: ["idle", "graze", "look"],
         pet: ["Hee-haw.", "Hnnnf.", "HEEE-haw!"], voice: "bray", tall: 1.7 },

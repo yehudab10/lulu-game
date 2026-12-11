@@ -20,6 +20,7 @@ import { SWITCH, ZOO, PEN, FEED, STAND, CHAIR, YARDS, POND } from "./data.js";
 import { BEHAVE } from "./herd-data.js";
 import { makeHerd, disposeHerd, tickHerd, nearestAnimal } from "./herd.js";
 import { makeFx } from "./fx.js";
+import { voice } from "./voices.js";
 import * as R from "./rules.js";
 import { YANKEL, HELLO, GAP, FIRST, OPINIONS, SHOP, LULU, GOOSE, DOG_TOLD, SHEEP_HERDED, PETTED } from "./lines.js";
 
@@ -276,7 +277,7 @@ function petIt(a, brush = false) {
             L.fx.hearts(a.cur.x, a.cur.y + a.B.tall, a.cur.z, brush ? 6 : 4);
             if (feeding) { const h = toLocal(L.spot, P.x, P.z); L.fx.feed(h.x, 1.1, h.z, a.cur.x, a.cur.z, 8); A.sfxFoley("crunch"); L.feedT = Math.min(L.feedT, 2.5); }
             else A.sfxPop(0.6);
-            A.sfxFoley(a.B.voice, 0.12);
+            if (a.view) voice(a.B.voice, a.view.group);
             if (a.view) sayOver(a.view.group, pick(a.B.pet), a.B.tall + 0.55, 2);
             emit("stat", { id: "farmPets", n: 1 });
             emit("farm:pet", { id: a.def.id, species: a.def.species, brush, feed: feeding });
@@ -398,7 +399,7 @@ export function tick(dt, nearSpot) {
     if ((L.murmur = (L.murmur == null ? 4 : L.murmur) - dt) <= 0 && inside && !ctx.skipping) {
         L.murmur = 6 + Math.random() * 8;
         const near = L.herd.list.filter(a => !a.inside && a.petT <= 0 && Math.hypot(a.cur.x - me.x, a.cur.z - me.z) < 24);
-        if (near.length) A.sfxFoley(pick(near).B.voice);
+        if (near.length && !ctx.skipping) { const a = pick(near); if (a.view) voice(a.B.voice, a.view.group, 0.8); }
     }
     dogAndGoose(dt, me);
     // guests who left: their animals go with them
@@ -419,7 +420,7 @@ function dogAndGoose(dt, me) {
     } else if (pond) {
         L.dogAt = now();
         const g = L.herd.list.find(a => a.def.species === "goose");
-        if (g && !g.inside) { g.way = [[me.x + 1.2, me.z + 0.6, 0]]; g.wi = 0; if (g.view) sayOver(g.view.group, pick(GOOSE), 1.6, 2.4); A.sfxFoley("honk"); A.sfxFoley("honk", 0.35); }
+        if (g && !g.inside) { g.way = [[me.x + 1.2, me.z + 0.6, 0]]; g.wi = 0; if (g.view) { sayOver(g.view.group, pick(GOOSE), 1.6, 2.4); voice("honk", g.view.group, 1.2); } }
         setTimeout(() => herSay(fmt(pick(DOG_TOLD), { dog: dog.name || "The dog" }), 3), 1400);
         emit("farm:goose", { dog: dog.name });
     }

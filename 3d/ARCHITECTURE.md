@@ -4880,7 +4880,7 @@ tests `&enable=farm`). Report + hand-offs: `3d/docs/next/ci-farm.md`.
   built once and cloned per lap copy: `FarmStatic` (one vertex-coloured flat-shaded mesh), `FarmInside` (unlit: the barn's
   inside is in the roof's shade by day and lantern-lit at night — its material's colour is the light), `FarmRoof`,
   `FarmSigns` (one 1024² canvas atlas, hand-lettered), `FarmWater`, `FarmGlow` (panes + lanterns: emissive × `atmos.night`),
-  `FarmShafts` (additive light through the barn windows, by day), `FarmFan` (turns) — 8 draws, ~28 k triangles; the same
+  `FarmShafts` (additive light through the barn windows, by day), `FarmFan` (turns) — 8 draws, ~30 k triangles; the same
   build returns the colliders (`rail` = fences she can hop, `bench` = bales / the spool she can stand on, `building`).
 - **The herd** (`herd-data.js`, `herd.js`): 23 named animals. `planAt(a, T)` is pure: the shared clock (`herdClock()`:
   the world clock while `ctx.mp.worldSky.on()`, the party clock in a 🎉 party, `ctx.time` offline) and a fixed seed give
