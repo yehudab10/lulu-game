@@ -2,9 +2,9 @@
 // builder + animator for every animal in the game. The farm never builds an animal of its own — it adds its species to
 // the kit as data (species.js › defineFarmSpecies) and asks the kit for one (`make`).
 //
-// The kit's contract (3d/docs/next/ci-pets.md): defineAnimal(id, shape) · makeAnimal(id, { look, scale }) →
-// { group, set(clip, opts), update(dt, speed), look(x, y, z), dispose() }.
-// Until the kit is on main `KIT` is null: the herd still runs (places, ✋, the rules, the tests) — it just isn't drawn.
+// The kit: defineAnimal(id, shape) · makeAnimal(id, { look, scale }) → { group, plan, clips, clip, set(clip, opts),
+// move(speed), update(dt), lookAt(v3 | null), wag(0..1), dispose() } (features/pets/rig.js).
+// Without a kit (`KIT` null) the herd still runs (places, ✋, the rules, the tests) — it just isn't drawn.
 import * as THREE from "three";
 
 let KIT = null, defined = false;
@@ -16,23 +16,43 @@ export function useKit(kit, defineSpecies) {
 }
 export const hasKit = () => !!KIT;
 
-/** What the farm calls a pose → the kit's clip name (one table: fix here if the kit names one differently). */
-export const CLIPS = { idle: "idle", walk: "walk", run: "run", eat: "eat", peck: "peck", sit: "sit", sleep: "sleep", happy: "happy", hop: "hop", swim: "swim", nibble: "eat", flap: "flap", look: "look", graze: "eat" };
+/** What the farm calls a pose → the kit's clip, by the animal's plan (the kit plays an unknown one as its idle). */
+const POSE = {
+    quad: { idle: "idle", graze: "eat", eat: "eat", peck: "sniff", look: "idle", sit: "lie", sleep: "sleep", happy: "happy", nibble: "eat", hop: "idle" },
+    bird: { idle: "idle", graze: "peck", eat: "eat", peck: "peck", look: "idle", sit: "idle", sleep: "sleep", happy: "happy", nibble: "peck", hop: "idle", swim: "idle" },
+};
+/** …and the poses that are just "it's going somewhere": the kit picks the gait from its ground speed (`move`). */
+const GAIT = new Set(["walk", "run", "swim", "flap"]);
+const _look = new THREE.Vector3();
 
-/** One animal on screen: { group, pose(name), update(dt, speed), lookAt(x, y, z), dispose() } — or a bare group when the
- *  kit isn't there (so everything that hangs off an animal — its bubble, its ✋ — still has a place in the world). */
+/** One animal on screen: { group, pose(name), update(dt, speed), lookAt(x, y, z) | lookAt(null), happy(), dispose() } — or
+ *  a bare group when the kit isn't there (so everything that hangs off an animal — its bubble, its ✋ — still has a place). */
 export function make(species, opts = {}) {
     let a = null;
     if (KIT) { try { a = KIT.makeAnimal(species, opts); } catch (e) { console.error("[farm] makeAnimal " + species, e); a = null; } }
     const group = a && a.group ? a.group : new THREE.Group();
     group.name = "Farm_" + species;
-    let cur = "";
+    const map = (a && POSE[a.plan]) || POSE.quad, sit = opts.sit || null;
+    let cur = "", flap = 0;
     return {
-        group, drawn: !!a,
-        pose(name, o) { if (name === cur) return; cur = name; if (a && a.set) try { a.set(CLIPS[name] || name, o); } catch (e) { /* a clip the kit doesn't have: it keeps its last */ } },
+        group, drawn: !!a, animal: a,
+        pose(name) {
+            if (name === cur) return;
+            const was = cur; cur = name;
+            if (!a) return;
+            if (name === "flap" && was !== "flap" && a.clips.flap) a.set("flap", { restart: true, then: "idle" });     // (a hen bolting: one burst of wings)
+            if (GAIT.has(name)) return;
+            a.set(name === "sit" && sit ? sit : map[name] || name, name === "happy" ? { restart: true } : undefined);
+        },
         get clip() { return cur; },
-        update(dt, speed = 0) { if (a && a.update) a.update(dt, speed); },
-        lookAt(x, y, z) { if (a && a.look) a.look(x, y, z); },
+        update(dt, speed = 0) {
+            if (!a) return;
+            if (GAIT.has(cur) && speed > 0.05 && !(cur === "flap" && a.clip === "flap")) a.move(speed);
+            else if (!GAIT.has(cur) && (a.clip === "walk" || a.clip === "trot" || a.clip === "run" || (a.clip === "hop" && cur !== "hop"))) a.set(map[cur] || "idle");
+            a.update(dt);
+        },
+        lookAt(x, y, z) { if (a) a.lookAt(x == null ? null : _look.set(x, y, z)); },
+        wag(v) { if (a && a.wag) a.wag(v); },
         dispose() { group.removeFromParent(); if (a && a.dispose) try { a.dispose(); } catch (e) { /* gone */ } },
     };
 }

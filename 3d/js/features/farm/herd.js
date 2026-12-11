@@ -119,7 +119,7 @@ export function makeHerd(parent, { low = false, defs = HERD, k0 = 0, name = "Far
     for (const a of list) if (a.def.follows) { a.leader = list.find(b => b.def.id === a.def.follows) || null; a.trail = trail++; }
     for (const a of list) {
         if (low && (a.def.species === "chick" || a.def.id === "pinky" || a.def.id === "bubbeleh" || a.def.id === "mandel")) continue;
-        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.25 : a.def.kid ? 0.6 : 1 });
+        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.18 : a.def.kid ? 0.6 : 1, sit: a.def.species === "cat" ? "sit" : null });
         a.view.group.userData.farmAnimal = a.def.id;
         group.add(a.view.group);
     }

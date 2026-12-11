@@ -25,7 +25,9 @@ import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, STAND, PLOTS, YARDS, MIL
 import { buildFarm } from "./build.js";
 import { tick as liveTick, liveDebug, S as PENSAVE, sellEggs, buyAnimal, isRest } from "./live.js";
 import * as RULES from "./rules.js";
-import { hasKit } from "./animals.js";
+import { hasKit, useKit } from "./animals.js";
+import * as RIG from "../pets/rig.js";
+import { defineFarmSpecies } from "./species.js";
 import { PEN } from "./data.js";
 
 const MODEL = "farm_kugel";
@@ -48,6 +50,7 @@ paved.push((s, d) => {
 });
 on("boot", () => {
     if (!SWITCH.on) return;
+    useKit(RIG, defineFarmSpecies);       // (the farm's species join the one animal kit — features/pets/rig.js)
     F.built = buildFarm();
     if (!models[MODEL]) models[MODEL] = F.built.group;
     const w = ctx.world;
