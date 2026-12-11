@@ -1,7 +1,7 @@
 // features/farm/herd-data.js — 🐐 the herd of Kugel Acres as DATA: who lives there, their picked names, where each one
 // spends the day and which stall it sleeps in. The SAME herd for every player (seeded from the world seed, on the world
 // clock — MULTIPLAYER.md way (a): 0 messages). The animals themselves are built + animated by ci/pets' kit
-// (`features/pets/rig.js`): `species` below is that kit's species id — the farm adds its species to the kit as data.
+// (ci/pets, the pets feature's rig): `species` below is that kit's species id — the farm adds its species to the kit as data.
 
 /** yard: a key of data.js YARDS, or "pond" / "fence" (the barn cat's rail) / "bank" (the goose). stall: a STALLS id. */
 export const HERD = [
