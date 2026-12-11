@@ -1262,6 +1262,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | react 🌍 | **personal** (not shared) | Behind its switch (`?react=1`); off in a 🎉 party (`live()`). Who she is (facts, deeds, the cast's view of her), the situations and the stances are her own save (`store("react")`). Online in the EVERYONE room it works as solo: the person who walks up is a local figure on her screen only, the ✋ TALK is hers. A shared version would need the relay to carry a small per-player reputation card — not built (3d/docs/next/ci-react.md). |
 | phonestore 📱 | **shared room** (the store); her phone personal | ON since 2026-12-07 (`?phonestore=0` off). Kumquat is the world's: its front, windows + logo are Midwood's for everyone, and its room is in `together/rooms.js` SHARED (`"midwood"`: friends inside see each other, the room's life on the world clock). What she buys — the model, the case, the Map layers — is hers alone (her pocket: nothing sent). |
 | soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (ON; `?soldiers=0`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
+| pets 🐾 | **on**: a friend's pet is drawn beside her car / walker from the group's snapshot (`d.x.pe`, the same five numbers strangers get in `d.pe`); a trick is one `ctx.party.broadcast("pet", …)` | Her own pet is hers alone (mood, food, tricks are her save). Nothing shared to desync: a puppet has no collisions and nothing to earn. Test `petsmp` covers strangers; the group path uses the same puppet code |
 | apps 📲 | **personal** | Her phone, her apps: which ones she keeps, what each may see and what each remembers are hers (the save + her own `lulu3dApps` store). Apps work the same in a 🎉 party (they read HER game through the SDK table; a row whose feature is off there gives nothing). No app can see or message another player — the SDK has no such row, and never will. A friend sees her holding her phone, as with any app. |
 | market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own; HER CART shows on the others (pose bit 64: `def.shareBits` / `def.mate`, in the bits the room already sends). 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
@@ -4865,3 +4866,54 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 - **The Bureau's van** (phonestore stage 3, roadmap 59 (c)): `look.js › bureauOut()` = `ctx.phonestore.bureau().step >= 2`; with
   it a change of clothes unseen emits `purpose:disguise { how: "bureau" }` even with no warrant (the law is not touched); the
   van compares `lookKey()` + `carKey()` itself.
+
+## Pets (`features/pets/`, roadmap 65, `ci/pets`)
+
+The owner, 2026-12-11: "a pet store and system in place. Must be viewable for all players. Must be integrated nicely.
+Maybe even combine the farmer system." Three parts on one base: THIS (the pet system + the animal kit), the pet store
+(`features/pets/store/`, `ci/petstore`) and Kugel Acres (`features/farm/`, `ci/farm`). Behind `data.js › SWITCH`
+(`?pets=1` / `?pets=0`; a test page only with `&enable=…pets…`); never in Dina's mode (`live()`). Report + the API
+contract for the two sibling features: `3d/docs/next/ci-pets.md`.
+
+- **Hard lines**: care is light — a pet never dies, runs away, is taken or sold; a neglected one sulks and "Ima fed it"
+  (a line); nothing slips on Shabbos / Yom Tov (`restDay`). Money only goes IN (adoption, food, toys, clothes through
+  `garage/buy.js › buyExtra`); the only coins out are `ctx.earn.first` firsts. Names are PICKED (index into
+  `data.js › NAMES`) because other players see them. Nothing holy is a gag: where a pet can't come in, it waits.
+- **Files**: `data.js` every number / name / price / line · `rules.js` pure (the save, mood by the day, food, tricks over
+  real days, the wire form; test `petsrules`) · `index.js` `ctx.pets` · `rig.js` + `clips.js` + `shapes.js` THE ANIMAL
+  KIT · `companion.js` the body + the follow brain · `world.js` on foot / the car / ✋ / fetch / the world's lines ·
+  `rooms.js` rooms + home · `props.js` bed, bowl, ball, fish bowl, cage, tank, perch · `net.js` other players ·
+  `phone.js` the 🐾 row. (`world` / `rooms` / `net` / `phone` load lazily after `index.js`: they register their ✋
+  spots / pin directly when `ctx.foot` / `ctx.phone` already exist.)
+- **The animal kit** (`rig.js`): a species is DATA (`defineAnimal(id, def)`: a plan — quad / bird / fish — proportions in
+  metres, colours, ears / tail / beak, looks, `extra` blobs on any bone). An animal is ONE `SkinnedMesh` = one draw call
+  (+ a ground blob), vertex colours, built from ellipsoids / capsules with soft two-bone joints; what it wears is part of
+  the same mesh. Clips are pose FUNCTIONS (`clips.js`), cross-faded; layers on top: wag, ears in the wind, blink, mood,
+  look-at. Budget by `ctx.gfx.tier`: a dog 1,160 / 2,160 / 3,520 triangles (LOW / MEDIUM / HIGH). `makeHerd` = one
+  instanced draw per pose, no skeletons (the farm). Test `petskit` (every species × clip, no NaN, the ceilings).
+- **In the world** (`world.js`, one `hook("tick")`): driving → the pet is parented to `ctx.car.tilt` at the passenger
+  seat (the back when `car.attached.passenger` is taken), clip `ride`, `flap` from speed; hidden in a borrowed ride (its
+  model has no seat). On foot → `Companion.follow(her)`: heel (a dog: ahead on one side, looks back, sits at her side
+  when she stops), aloof (a cat: lets her go, then catches up), hop (a rabbit), shoulder (a parrot, parented to her
+  figure). Farther than `far` m → it is simply beside her again (never left behind). ✋ (`ctx.foot.addSpot`) → a
+  `choose` of pet / throw the ball / a trick / feed. Lines people say (`notices`): a kid asks, a neighbour makes room,
+  street dogs (`crowd.js › dogPos`) are greeted, the parrot repeats — each rare, all through `ctx.foot.say` (the calm gate).
+  Measured on foot with a dog: +2 draws (the mesh + its blob).
+- **Rooms** (`rooms.js`, `interior:enter` / `interior:exit`): ids in `data.js › COMES` → the pet is added to the room's
+  set and follows (`rt.collide` keeps it out of furniture); every other room → it sits where she went in (letter `d`)
+  and greets her when she comes out; a room she didn't WALK into (`rt.opts.from !== "foot"`) → no pet. Her home
+  (`HOMES`; `HOME_SPOTS` for the family house: in HER room) gets the bed, the bowl (a ✋ hot spot: feed whoever is
+  hungry), a console with the fish bowl / the cage (the wheel spins) / the tank, the perch; Ima says one line a day.
+- **Every player sees it** (`net.js`; golden rule 11, way (b) — a field on her update): `d.pe = [wire, letter, dx×10,
+  dz×10, heading×100]` — **26–34 bytes on the update she already sends, 0 extra messages** (`multiplayer/net.js`
+  validates it, `index.js` asks `ctx.pets.wireNow()`; the relay is untouched — it forwards `d` verbatim). Receivers draw a
+  kit animal (LOW build, ≤ 4, the nearest) beside each ghost (`ctx.mp.eachGhost`), in her car / on her shoulder (parented
+  to the ghost), beside a room peer (`ctx.mp.roomPeers`), beside a 🎉 friend (`d.x.pe` via `ctx.party.setX`), and keep a
+  WAITING pet where it sat while its owner is inside. A trick / a pat / a throw = ONE `ctx.mp.event("pet", { a })`
+  (≥ 2 s apart: ≤ a few an hour in play). Another player's ✋ on it = a heart on her screen + one `petpat` event
+  (≥ 8 s apart); the owner's pet wiggles only if that player really stands within 5 m. Nothing paid, nothing taken.
+  Two dogs within 2.6 m look at each other (each screen does its own half; no message). Test `petsmp` (two pages).
+- **📱**: one pin (`ctx.phone.addPin`, order 54): each pet with a drawn portrait (`portrait()`: the kit's animal
+  rendered once into a 128 px image), a mood bar, bring along / feed / what it wears.
+- **Tests**: `petsrules` (Node) · `petskit` (the studio) · `pets` (played: service, car, foot, fetch, tricks over days,
+  species, Dina, waits, home, phone) · `petsmp` (two players). Pictures: `3d/docs/qa/pets-*.png`.

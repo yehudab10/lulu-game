@@ -17,10 +17,25 @@ Three branches, one base:
 |---|---|---|
 | 1 | the STUB: `data.js` · `rules.js` (pure) · `index.js` → `ctx.pets` · test `petsrules` | ✅ landed, switch OFF |
 | 2 | the ANIMAL KIT `rig.js` + `clips.js` + `shapes.js` (species as data, blended clips, a budget by graphics level) · test `petskit` · pictures `3d/docs/qa/pets-kit-*.png` | ✅ landed |
-| 3 | the pet in the world: follows on foot · ✋ pet / fetch / tricks · the car · rooms + waiting at doors · home | ⏳ |
-| 4 | every player sees it (`ctx.mp.showMine`, a trick = one event) · test `petsmp` | ⏳ |
-| 5 | the 🐾 row in 📱 · the world notices (lines) · pictures in `3d/docs/qa/pets-*.png` | ⏳ |
-| 6 | ON: its own small landing + ONE What's New note + FEATURES.md entry + ARCHITECTURE section | ⏳ |
+| 3 | the pet in the world: follows on foot (heel / aloof / hop / shoulder) · ✋ pet / fetch / tricks / feed · the car seat · waits at doors / comes into `COMES` rooms · her room at home | ✅ landed (test `pets`) |
+| 4 | every player sees it: `d.pe` on her update (26–34 bytes, 0 extra messages), a trick / pat = one event · ✋ another player's pet · two dogs say hello · test `petsmp` | ✅ landed |
+| 5 | the 🐾 row in 📱 (drawn portraits) · the world notices (lines) · pictures `3d/docs/qa/pets-*.png` | ✅ landed |
+| 6 | ON: the switch + FEATURES.md entry + ARCHITECTURE › Pets | see "ON" below |
+
+**ON.** The pet system's checklist is met. Its switch only makes `ctx.pets` live — a player still needs a way to GET a
+pet, and that is the pet store (`features/pets/store/`, `ci/petstore`). So: **the What's New note belongs to the landing
+that opens the store** (one note for "pets", not two) — `ci/petstore`, write it when your switch goes on; if the
+coordinator would rather have it here, it is one entry in `features/whatsnew/notes.js`.
+
+**Left / known limits (honest list):**
+- A pet in a BORROWED ride (bus, cop car) is not drawn: those models have no seat (it is "in the car"; it reappears on foot).
+- In rooms the pet follows and sits; ✋ on it works in the street only (rooms: the bowl at home).
+- A house she BOUGHT (`realestateHouse`): the pet corner is placed along the door's wall — checked by code, not by eye
+  in every floor plan. The family house (`luluHome`) is placed by hand in her room and looked at.
+- No meow in `audio.js`: a cat's voice is the small "squeak" foley for now.
+- The rest areas' PET AREA: her dog greets Kugel like any street dog only in towns (the crowd's dogs); the rest-area dog
+  is `features/exits`' own actor — a two-line hook there would make them greet (not done: exits is another agent's file).
+- `ctx.react` rows (situations about her pet) are not added: lines are the lighter `world.js › notices`.
 
 **The switch:** `features/pets/data.js › SWITCH.on` (false). `?pets=1` forces it on for a page, `?pets=0` off; a test page
 only with `&enable=…pets…`. While it is off `ctx.pets.on()` is false, `mine()` is `[]`, `adopt` / `buy` / `give` answer
