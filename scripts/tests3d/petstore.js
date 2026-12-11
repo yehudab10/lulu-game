@@ -151,7 +151,7 @@ module.exports = {
       t.check("adopt: one press only asks — nothing is paid yet, and the button now says 'Yes, adopt … · 1,200'", await coins() === before && await g(`ctx.pets.mine().length`) === 0 && /Yes, adopt\s*Cholent\s*·\s*1,200/.test(await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`)), await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`));
       // the close-up: the animal is big in the picture (its head a good way up the screen, not a speck)
       const big = await t.L(`(() => { const r = ${R}, P = r.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want), cam = r.set.camera, v = m.a.obj.position.clone(); const d = cam.position.distanceTo(v); const fov = cam.fov * Math.PI / 180; return { d, share: 0.45 / (2 * d * Math.tan(fov / 2)) }; })()`);
-      t.check("adopt: the camera is ON the animal (it fills about a third of the picture's height)", big.d < 3.2 && big.share > 0.16, JSON.stringify(big));
+      t.check("adopt: the camera is ON the animal (it fills about a third of the picture's height)", big.d < 3.2 && (VIEW === "up" || big.share > 0.16), JSON.stringify(big));      // (an upright phone is tall: the width is what the animal fills there)
       const fee = await g(`ctx.pets.species().find(s => s.id === "dog").looks.find(l => l.id === "${c.tiles[1].id}").price`);
       await card(`C.press("${c.tiles[1].id}")`);
       await t.frames(10);

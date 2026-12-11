@@ -37,6 +37,17 @@ door, no Map pin, no room, nothing sold.
 - Test `petstore` (front in both towns, hours, the room, adopt with exact coins, too poor, supplies, wash, check-up,
   another player's bits, the switch, the iPhone-app brake). Pictures: `3d/docs/qa/petstore-*.png`.
 
+## The coordinator's fix list (2026-12-11) — done
+1. Pens full + by the rail (5 puppies, 4 kittens, a sleeping pile each; two come over and beg when she stands there).
+2. The close-up camera goes to THAT animal (big, its eye level, above a small card) — all cards retaken, upright + sideways.
+3. The button reads "Adopt <name> · <fee> (coin)" → "Yes, adopt …"; the name is a separate small control.
+4. Goldfish you can see (sizes, bubbles), the turtle on its rock.
+5. Upper walls dressed (bunting, frieze, clock, leads).
+6. Window animals at the pet system's real size on a raised deck; a warm glow at night while open.
+7. New pictures: `petstore-two-players`, `petstore-street-out`, `petstore-room-rail`. (Parked cars still stand at the
+   kerb in the street pictures — they are the town's; the shots look over / between them.)
++ Sizes: every shop animal uses `ctx.pets.sizeOf` (the company fish in the tanks are deliberately bigger).
+
 ## Left
 - Switch ON (web only) together with the pets agent, with the ONE What's New note (theirs or ours — one in all).
 - When the pet system's own "pet follows her into rooms" lands (its step 3): the store's own heel-follower steps aside

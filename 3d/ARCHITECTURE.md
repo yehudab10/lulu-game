@@ -4684,6 +4684,19 @@ system are `features/pets` (`ctx.pets` + the animal kit `rig.js`, `ci/pets`) —
   8 bits (`shop.js › shareBits`: a pet at her heel · which species · which look · meeting / washing / at the vet) and every
   screen draws it (`mate`): the animal she's meeting comes to the front of its pen there too, her pet trots at her heel,
   hops in the tub / on the table. What she owns, pays and names is hers.
+- **The animals are the heroes** (the coordinator's review, 2026-12-11): every animal is the pet system's SIZE
+  (`ctx.pets.sizeOf(species, look)` in `animals.js › make` — the dog in the pen, the window, the close-up and on the podium
+  is the dog that walks out; only the tanks' company fish are scaled up). The pens are full: five puppies / four kittens
+  kept in the front half by the rail + a sleeping pile each (the kit's `makeHerd`: one draw a pose); when she stands at a
+  rail the two nearest come over and beg, looking up at her. THE CLOSE-UP (`layout.js › camTo` / `camBack`, used by the
+  adopt card, the podium, the tub and the table): the lens goes to that spot — `cam.dist` away on the `cam.yaw` side, a
+  little above it, the look point under the animal so it sits above the card (lower still on a sideways phone) — by
+  pushing `rt.focusAt` out so the engine's own 45 % blend lands on it and swapping `def.cam` for the shot. The animal on the
+  card sits in its pen's OPEN GATEWAY (nothing between it and the lens). The card's button says what it does: "Adopt
+  <name> · <fee> (drawn coin)" → "Yes, adopt …"; the name is its own small control. Tanks: bigger goldfish in a few sizes,
+  bubble strings (one instanced draw, on the clock), the turtle basks on its rock. Upper walls: bunting, a paw frieze down
+  both sides, a clock, a rail of leads. Street windows: a raised deck so the animals stand at a passer-by's eye, side-on to
+  the street; after dark the glass adds the lamps' warm light (additive) while the shop is open.
 - **Events**: `petstore:enter { front, town }` · `petstore:adopt { species, look, name, pet }` · `petstore:buy { item,
   price }` · `petstore:groom / :vet { pet, price }` · `petstore:farm` · `petstore:home { pet, town }`.
   `ctx.petstore = { on, live, open(), front(), debug }`. Test `petstore`.
