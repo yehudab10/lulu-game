@@ -14,7 +14,7 @@ import { ctx, on, emit, setState } from "../../../core/ctx.js";
 import { models } from "../../../models.js";
 import { openAt, nextOpen } from "../../storefronts/hours.js";
 import { TUNE, L, SIGN, LOOK, FRONTS } from "./data.js";
-import { make, species, looksOf, clockNow, wander, swim, h01 } from "./animals.js";
+import { make, speciesById, looksOf, clockNow, wander, swim, h01 } from "./animals.js";
 import { drawMark } from "./art.js";
 
 export const ROOM_ID = "petstore";
@@ -77,7 +77,7 @@ export function enter(f) {
 }
 
 // ── the picture: ONE canvas — the sign board (top), the two painted back walls (below) ──
-const TW = 1024, TH = 768, SIGN_H = 168, CELL = { w: 448, h: 352, y: 192 };
+const TW = 1024, TH = 768, SIGN_H = 168, CELL = { w: 448, h: 352, y: 192 }, DOOR = { x: 928, y: 192, w: 96, h: 352 };
 function texture(town) {
     if (FS.tex && FS.tex.userData.town === town) return FS.tex;
     if (FS.tex) FS.tex.dispose();
@@ -114,6 +114,15 @@ function texture(town) {
         g.strokeStyle = "#5D4A3A"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + w / 2, y0); g.lineTo(x0 + w / 2, y0 + 20); g.stroke();
         g.fillStyle = LOOK.coral; g.beginPath(); g.moveTo(x0 + w / 2 - 34, y0 + 44); g.lineTo(x0 + w / 2 + 34, y0 + 44); g.lineTo(x0 + w / 2 + 14, y0 + 18); g.lineTo(x0 + w / 2 - 14, y0 + 18); g.fill();
     }
+    // the door: a glass door in a cream frame — the shop's warm inside behind it, the mark on the glass, a brass pull
+    { const x0 = DOOR.x, y0 = DOOR.y, w = DOOR.w, h = DOOR.h;
+      g.fillStyle = LOOK.cream; g.fillRect(x0, y0, w, h);
+      const gl = g.createLinearGradient(0, y0, 0, y0 + h); gl.addColorStop(0, "#FFE9C4"); gl.addColorStop(0.75, "#E9B877"); gl.addColorStop(1, "#B98A55");
+      g.fillStyle = gl; g.beginPath(); g.roundRect(x0 + 14, y0 + 14, w - 28, h - 58, 10); g.fill();
+      g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.moveTo(x0 + 78, y0 + 14); g.lineTo(x0 + 112, y0 + 14); g.lineTo(x0 + 40, y0 + h - 44); g.lineTo(x0 + 14, y0 + h - 44); g.lineTo(x0 + 14, y0 + h - 90); g.fill();
+      drawMark(g, x0 + w / 2, y0 + 92, 64);
+      g.fillStyle = LOOK.teal; g.fillRect(x0 + 14, y0 + h - 40, w - 28, 28);          // the kick plate
+      g.fillStyle = "#D9A441"; g.beginPath(); g.roundRect(x0 + w - 34, y0 + h * 0.42, 9, 58, 4); g.fill(); }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.userData.town = town;
     return (FS.tex = tex);
 }
@@ -147,9 +156,10 @@ function Merge() {
 export { Merge };
 
 /** The bay windows' measures, in the front's own frame: x → her right as she faces the shop, y up, z out of the wall. */
-export const BAY = { off: 2.5, hw: 1.14, d: 0.62, sill: 0.56, top: 2.34 };
-const TANK = { x0: -0.92, x1: 0.34, y0: BAY.sill + 0.3, y1: BAY.sill + 1.02, z0: 0.14, z1: 0.48 };
-const AREA_L = { x0: -0.86, x1: 0.86, z0: 0.16, z1: 0.46 }, AREA_CAT = { x0: 0.52, x1: 0.92, z0: 0.2, z1: 0.44 };
+const DOORW = 0.62;
+export const BAY = { off: 2.62, hw: 1.42, d: 0.64, sill: 0.56, top: 2.46 };
+const TANK = { x0: -1.16, x1: 0.36, y0: BAY.sill + 0.3, y1: BAY.sill + 1.16, z0: 0.14, z1: 0.5 };
+const AREA_L = { x0: -1.1, x1: 1.1, z0: 0.16, z1: 0.48 }, AREA_CAT = { x0: 0.62, x1: 1.14, z0: 0.2, z1: 0.46 };
 
 function look(f) {
     if (FS.g || !ctx.scene) return;
@@ -177,18 +187,22 @@ function look(f) {
     }
     // the left window's things: a bed, a ball, a chew bone
     { const cx = -BAY.off;
-      M.box("#7E57C2", cx + 0.45, cx + 0.95, BAY.sill + 0.012, BAY.sill + 0.09, 0.1, 0.4); M.box("#B39DDB", cx + 0.5, cx + 0.9, BAY.sill + 0.09, BAY.sill + 0.12, 0.14, 0.36);
-      const ball = new THREE.SphereGeometry(0.07, 10, 8).toNonIndexed(); ball.translate(cx - 0.55, BAY.sill + 0.08, 0.4); M.add(ball, "#E53935"); }
+      M.box("#7E57C2", cx + 0.6, cx + 1.2, BAY.sill + 0.012, BAY.sill + 0.09, 0.1, 0.44); M.box("#B39DDB", cx + 0.66, cx + 1.14, BAY.sill + 0.09, BAY.sill + 0.12, 0.14, 0.4);
+      const ball = new THREE.SphereGeometry(0.07, 10, 8).toNonIndexed(); ball.translate(cx - 0.75, BAY.sill + 0.08, 0.42); M.add(ball, "#E53935"); }
     // the right window's things: the tank's stand + gravel + two plants, a cushion for the kitten
     { const cx = BAY.off;
       M.box(LOOK.wood, cx + TANK.x0 - 0.04, cx + TANK.x1 + 0.04, BAY.sill + 0.012, TANK.y0, TANK.z0 - 0.03, TANK.z1 + 0.03);
       M.box("#D7C9A8", cx + TANK.x0, cx + TANK.x1, TANK.y0, TANK.y0 + 0.05, TANK.z0, TANK.z1);
       M.box("#3E2F25", cx + TANK.x0 - 0.02, cx + TANK.x1 + 0.02, TANK.y1, TANK.y1 + 0.04, TANK.z0 - 0.02, TANK.z1 + 0.02);      // the lid
-      for (const [px, h] of [[-0.7, 0.36], [-0.1, 0.26], [0.12, 0.42]]) { const c = new THREE.ConeGeometry(0.05, h, 5).toNonIndexed(); c.translate(cx + px, TANK.y0 + 0.05 + h / 2, 0.24); M.add(c, "#2E9E5B"); }
-      M.box(LOOK.coral, cx + 0.5, cx + 0.96, BAY.sill + 0.012, BAY.sill + 0.07, 0.14, 0.5); }
+      for (const [px, h] of [[-0.9, 0.44], [-0.3, 0.3], [0.16, 0.52]]) { const c = new THREE.ConeGeometry(0.05, h, 5).toNonIndexed(); c.translate(cx + px, TANK.y0 + 0.05 + h / 2, 0.24); M.add(c, "#2E9E5B"); }
+      M.box(LOOK.coral, cx + 0.58, cx + 1.2, BAY.sill + 0.012, BAY.sill + 0.07, 0.14, 0.52); }
+    // the door's frame + its step
+    M.box(LOOK.teal, -DOORW - 0.1, -DOORW, 0, BAY.top + 0.1, 0, 0.12); M.box(LOOK.teal, DOORW, DOORW + 0.1, 0, BAY.top + 0.1, 0, 0.12);
+    M.box(LOOK.teal, -DOORW - 0.1, DOORW + 0.1, BAY.top, BAY.top + 0.12, 0, 0.12);
+    M.box("#B7B0A4", -DOORW - 0.14, DOORW + 0.14, 0, 0.1, 0, 0.4);
     // the water bowl by the door (a mat, a steel bowl)
-    M.box(LOOK.teal2, 1.02, 1.62, 0.02, 0.035, 0.22, 0.62);
-    { const b = new THREE.CylinderGeometry(0.17, 0.13, 0.09, 14).toNonIndexed(); b.translate(1.32, 0.08, 0.42); M.add(b, "#C9D2D6"); }
+    M.box(LOOK.teal2, 0.62, 1.14, 0.02, 0.035, 0.5, 0.98);
+    { const b = new THREE.CylinderGeometry(0.17, 0.13, 0.09, 14).toNonIndexed(); b.translate(0.88, 0.08, 0.74); M.add(b, "#C9D2D6"); }
     const wood = M.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }));
     wood.name = "petstoreWood"; wood.castShadow = false; wood.receiveShadow = true;
     G.add(wood);
@@ -211,6 +225,7 @@ function look(f) {
         const cx = s * BAY.off, u0 = k * (CELL.w + 16) / TW, u1 = u0 + CELL.w / TW;
         quad(cx - BAY.hw, cx + BAY.hw, BAY.sill, BAY.top, 0.045, u0, V(CELL.y + CELL.h), u1, V(CELL.y));
     });
+    quad(-DOORW, DOORW, 0.1, BAY.top, 0.06, DOOR.x / TW, V(DOOR.y + DOOR.h), (DOOR.x + DOOR.w) / TW, V(DOOR.y));
     geoB.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geoB.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geoB.setIndex(idx);
     const tex = texture(town);
     const sign = new THREE.Mesh(geoS, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sign.userData.petstoreOwn = true; sign.name = "petstoreSign";
@@ -224,7 +239,7 @@ function look(f) {
     const tank = new THREE.Mesh(new THREE.BoxGeometry(TANK.x1 - TANK.x0, TANK.y1 - TANK.y0 - 0.05, TANK.z1 - TANK.z0), wm);
     tank.position.set(BAY.off + (TANK.x0 + TANK.x1) / 2, (TANK.y0 + 0.05 + TANK.y1) / 2, (TANK.z0 + TANK.z1) / 2); tank.userData.petstoreOwn = true; tank.renderOrder = 3;
     const bowl = new THREE.Mesh(new THREE.CircleGeometry(0.15, 14), new THREE.MeshBasicMaterial({ color: "#7FD6EA", toneMapped: false }));
-    bowl.rotation.x = -Math.PI / 2; bowl.position.set(1.32, 0.118, 0.42); bowl.userData.petstoreOwn = true;
+    bowl.rotation.x = -Math.PI / 2; bowl.position.set(0.88, 0.118, 0.74); bowl.userData.petstoreOwn = true;
     water.add(tank, bowl); G.add(water);
     // ── the glass (not on the lowest level: one see-through quad pair) ──
     if (!low) {
@@ -248,8 +263,9 @@ function look(f) {
 function cast(town) {
     const day = Math.floor(clockNow() / 86400), out = [];
     const pickLook = (sp, key) => { const lk = looksOf(sp); return lk[Math.floor(h01(key, day) * lk.length) % lk.length].id; };
-    const dog = species("dog")[0], cat = species("cat")[0], fish = species("fish")[0];
-    if (dog) for (let i = 0; i < 3; i++) out.push({ kind: "pup", sp: dog.id, look: pickLook(dog, town + ":pup" + i), key: town + ":pup" + i });
+    const dog = speciesById("dog"), cat = speciesById("cat"), fish = speciesById("goldfish");
+    // (one puppy of each look, in an order that changes with the day)
+    if (dog) for (let i = 0; i < 3; i++) { const lk = looksOf(dog); out.push({ kind: "pup", sp: dog.id, look: lk[(i + day) % lk.length].id, key: town + ":pup" + i }); }
     if (cat) out.push({ kind: "cat", sp: cat.id, look: pickLook(cat, town + ":kit"), key: town + ":kit" });
     if (fish) for (let i = 0; i < 4; i++) out.push({ kind: "fish", sp: fish.id, look: pickLook(fish, town + ":fish" + i), key: town + ":fish" + i });
     return out;

@@ -107,3 +107,10 @@ export const WAITS = ["shul", "court", "casino", "yeshiva", "er", "hospital", "c
 
 /** One-time firsts (ctx.earn.first — its own caps): the only coins that ever come from a pet. */
 export const FIRSTS = { adopt: "Your first pet", trick: "Its first trick", fetch: "Your first game of fetch" };
+
+// ── added by ci/petstore (the store's shelf; the pet system reads these rows like every other — nothing else changed) ──
+// A BED FOR HOME: kind "home" — owned for good like a toy (rules.js keeps every non-food item in `own`); the home part
+// (ci/pets step 3) can show it by her door when she owns it. `col` = its colour.
+ITEMS.bedPlush = { id: "bedPlush", kind: "home", name: "Plush bed", price: 250, col: "#7E57C2", for: ["dog", "cat", "rabbit"] };
+ITEMS.bedRoyal = { id: "bedRoyal", kind: "home", name: "Royal bed (it has tassels)", price: 600, col: "#B8860B", for: ["dog", "cat"] };
+ITEM_ORDER.push("bedPlush", "bedRoyal");

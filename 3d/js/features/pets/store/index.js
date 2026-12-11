@@ -13,21 +13,26 @@
 //  ctx.petstore = { on, live, open(), front(), debug }
 //  events: petstore:enter { front, town } · petstore:adopt { species, look, name, price } · petstore:home { pet }
 // ─────────────────────────────────────────────────────────────────────────
-import { ctx, hook } from "../../../core/ctx.js";
+import * as THREE from "three";
+import { ctx, hook, css, on } from "../../../core/ctx.js";
+import { SWITCH } from "../data.js";
 import { ID, TUNE, FRONTS, PENS, L } from "./data.js";
 import { FS, claimTown, drop, frontHere, enter, shopOpen, tick as frontTick, BAY } from "./front.js";
 import * as AN from "./animals.js";
 import { ROOM_ID } from "./room.js";
+import * as SH from "./shop.js";
 
-// ── the switch: the PETS switch (features/pets/data.js › SWITCH, ci/pets — `?pets=1`). Until that file is on main the
-//    store keeps its own copy of the same rule, and follows ctx.pets.on the moment it exists. ──
-export const SWITCH = { on: false };
-const Q = typeof location !== "undefined" ? location.search : "";
-const QP = new URLSearchParams(Q).get("pets");
-if (QP === "1" || QP === "on") SWITCH.on = true;
-if (QP === "0" || QP === "off") SWITCH.on = false;
-if (ctx.TEST && QP == null) SWITCH.on = /[?&]enable=[^&]*\bpets\b/.test(Q);
-const switchOn = () => (ctx.pets && typeof ctx.pets.on === "boolean" ? ctx.pets.on : SWITCH.on);
+// ── the switch: THE PETS SWITCH (features/pets/data.js › SWITCH — `?pets=1`, a test page with &enable=…pets…). The store has
+//    none of its own: off → both fronts keep their COMING SOON paper, the room can't be entered, nothing is sold. ──
+const switchOn = () => !!SWITCH.on;
+
+css("petstore", `
+.shops-card .dp-opt > i .pst-pic { width: 46px; height: 46px; object-fit: contain; display: block; }
+.shops-card .dp-opt > i .pst-ic svg { display: block; }
+.pst-t { display: inline-flex; align-items: center; gap: 6px; }
+body.tv .shops-card .dp-opt > i .pst-pic { width: 68px; height: 68px; }
+@media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt > i .pst-pic { width: 36px; height: 36px; } .shops-card .dp-opt > i .pst-ic svg { width: 30px; height: 30px; } }
+`);
 
 const dina = () => !!(ctx.G && ctx.G.mode === "dina") || /^dina/.test(ctx.state || "");
 const live = () => switchOn() && !dina();
@@ -45,11 +50,24 @@ hook("hud", dt => {
     if (FS.g) { try { frontTick(dt || 0.016); } catch (e) { console.error("[petstore] front", e); FS.g.visible = false; } }
 });
 
+// ── 🤝 a connection (features/connect — one data row): she took one of Tzippy's animals home → the regulars' price on one
+//    buy of supplies, said by Tzippy a beat after she walks in (a discount on a sink: never coins) ──
+on("boot", () => {
+    const C = ctx.connect;
+    if (!C || !C.add || !C.PEOPLE) return;
+    C.PEOPLE.tzippy = C.PEOPLE.tzippy || { name: L.clerk, at: "Kvetch & Fetch", icon: "🐾", color: "#1E8A8A" };
+    C.add({ id: "petstoreRegular", who: "tzippy", where: ROOM_ID, person: ["clerk"], cap: { days: 7 }, offer: true,
+        when: c => live() && c.stat("petsAdopted") >= 1,
+        line: () => `One of mine went home with you — that makes you family. Supplies today: ${Math.round(TUNE.regular.pct * 100)} % off, the family price.`,
+        effect: (c, A) => A.offer({ kind: "off", where: ROOM_ID, pct: TUNE.regular.pct, cap: TUNE.regular.cap, say: "The family price", wait: `${Math.round(TUNE.regular.pct * 100)} % off one buy at Kvetch & Fetch` }),
+        knows: () => "you adopted from her — you get the family price" });
+});
+
 ctx.petstore = {
     get on() { return switchOn(); },
     get live() { return live(); },
     open: () => shopOpen(),
     front: () => { const f = frontHere(); return f ? { id: f.id, town: FS.town, door: { x: f.door.x, z: f.door.z } } : null; },
-    on_(v = true) { SWITCH.on = !!v; if (ctx.pets && typeof ctx.pets.on_ === "function") ctx.pets.on_(v); },
-    debug: { ID, SWITCH, FS, TUNE, FRONTS, PENS, L, BAY, AN, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen },
+    on_(v = true) { SWITCH.on = !!v; },
+    debug: { THREE, SH, ID, SWITCH, FS, TUNE, FRONTS, PENS, L, BAY, AN, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen },
 };

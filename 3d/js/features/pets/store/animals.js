@@ -3,26 +3,31 @@
 // system's (features/pets: `ctx.pets` + the animal kit rig.js, ci/pets). The store never builds an animal itself: it asks
 // here, and here asks the kit. (Until the kit is on main: store/standin.js — blobs behind a switch that is off.)
 //
-//   species(kind?)            the species rows (of one kind: dog | cat | fish | bird | hamster | turtle)
-//   make(speciesId, lookId)   → { obj, sp, look, update(dt, { speed, t, gait }) , dispose() }
+//   species() / items()       the pet system's rows (what exists, what it costs)
+//   make(speciesId, lookId)   → one animal: { obj, update(dt, { speed, t, gait }), wear(item), fluff(k), dispose() }
 //   WANDER                    where an animal in a pen / a window is RIGHT NOW: a pure function of a clock + a seed, so
 //                             every player (and anyone walking up later) sees the same puppy in the same corner
+import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
-import * as SI from "./standin.js";
+import { blob } from "./standin.js";
 
-const P = () => (ctx.pets && typeof ctx.pets.species === "function" ? ctx.pets : SI.pets);
-export const pets = () => P();
-export const species = kind => (P().species() || []).filter(s => !kind || s.kind === kind);
-export const speciesById = id => (P().species() || []).find(s => s.id === id) || null;
-export const names = () => (P().names ? P().names() : SI.NAMES);
-export const looksOf = sp => (sp && sp.looks && sp.looks.length ? sp.looks : [{ id: "plain" }]);
+const P = () => ctx.pets || null;
+/** The species the store stocks (the pet system's rows: { id, name, comes, home, tricks, names, looks: [{ id, key, name, price }] }). */
+export const species = () => (P() && P().species ? P().species() : []);
+export const speciesById = id => species().find(s => s.id === id) || null;
+export const looksOf = sp => (sp && sp.looks && sp.looks.length ? sp.looks : [{ id: "plain", name: "", price: 0 }]);
+export const lookOf = (sp, lookId) => looksOf(sp).find(l => l.id === lookId) || looksOf(sp)[0];
+export const namesOf = id => (P() && P().names ? P().names(id) : []);
+export const items = () => (P() && P().items ? P().items() : []);
 
-/** Build one animal. */
+/**
+ * Build one animal (facing +z, feet on y = 0): { obj, species, look, height, update(dt, { speed 0…1, t, gait, k }),
+ * wear(item row | null), fluff(0…1), dispose() }. gait: "idle" | "walk" | "run" | "sit" | "play" | "roll" | "swim" | "perch".
+ */
 export function make(speciesId, lookId) {
-    const sp = speciesById(speciesId) || species()[0];
-    const looks = looksOf(sp), look = looks.find(l => l.id === lookId) || looks[0];
-    const a = SI.blob(sp, look);
-    a.sp = sp; a.look = look;
+    const sp = speciesById(speciesId), look = lookOf(sp, lookId);
+    const a = blob(speciesId, look.id);
+    a.species = speciesId; a.look = look.id;
     return a;
 }
 
@@ -77,4 +82,43 @@ export function swim(key, T, tank, out = {}) {
     out.turn = Math.abs(Math.cos(a));                           // (≈ 0 at the glass: it's turning round)
     out.speed = 0.4 + out.turn * 0.6;
     return out;
+}
+
+// ── a portrait for a card: the real animal, rendered once into a small picture (never an emoji) ──
+const shots = new Map();
+/** A data-URL picture of this animal (cached), or "" if the renderer can't make one right now. */
+export function portrait(speciesId, lookId, px = 128) {
+    const key = speciesId + "." + lookId;
+    if (shots.has(key)) return shots.get(key);
+    const r = ctx.renderer;
+    if (!r || !r.readRenderTargetPixels) return "";
+    let url = "";
+    const a = make(speciesId, lookId), target = new THREE.WebGLRenderTarget(px, px), scene = new THREE.Scene();
+    const prev = r.getRenderTarget(), col = new THREE.Color(), alpha = r.getClearAlpha(), vp = new THREE.Vector4(), auto = r.autoClear;
+    r.getClearColor(col); r.getViewport(vp);
+    try {
+        a.update(0, { t: 0.35, speed: 0, gait: speciesId === "goldfish" ? "swim" : "sit" });
+        a.obj.rotation.y = -0.55;
+        scene.add(a.obj, new THREE.HemisphereLight("#ffffff", "#c9b89a", 2.2));
+        const sun = new THREE.DirectionalLight("#fff4e0", 2.2); sun.position.set(1.5, 2.5, 3); scene.add(sun);
+        const box = new THREE.Box3().setFromObject(a.obj), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+        const R = Math.max(s.x, s.y, s.z, 0.05) * 0.62, cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+        cam.position.set(c.x + R * 0.9, c.y + R * 0.9, c.z + R / Math.tan(Math.PI / 12) * 1.02); cam.lookAt(c);
+        r.setRenderTarget(target); r.setClearColor("#000000", 0); r.autoClear = true; r.clear();
+        r.render(scene, cam);
+        const buf = new Uint8Array(px * px * 4);
+        r.readRenderTargetPixels(target, 0, 0, px, px, buf);
+        const cv = document.createElement("canvas"); cv.width = cv.height = px;
+        const g = cv.getContext("2d"), img = g.createImageData(px, px), lin = v => Math.round(255 * Math.pow(v / 255, 1 / 2.2));
+        for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+            const i = ((px - 1 - y) * px + x) * 4, o = (y * px + x) * 4;
+            img.data[o] = lin(buf[i]); img.data[o + 1] = lin(buf[i + 1]); img.data[o + 2] = lin(buf[i + 2]); img.data[o + 3] = buf[i + 3];
+        }
+        g.putImageData(img, 0, 0);
+        url = cv.toDataURL("image/png");
+    } catch (e) { console.warn("[petstore] portrait", e); url = ""; }
+    r.setRenderTarget(prev); r.setClearColor(col, alpha); r.setViewport(vp); r.autoClear = auto;
+    target.dispose(); if (a.dispose) a.dispose();
+    if (url) shots.set(key, url);
+    return url;
 }

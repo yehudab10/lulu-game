@@ -1,0 +1,24 @@
+// features/pets/store/layout.js — WHERE THINGS STAND INSIDE KVETCH & FETCH (ci/petstore): the room's measures, each pen's
+// area / front spot / ✋ spot / camera focus, the six tanks. (Its own file: room.js, adopt.js and shop.js all read it.)
+export const ROOM_ID = "petstore";
+export const W = 14, D = 11, WALL = 4.4;
+export const DOOR = { x: 0, z: -D / 2 + 0.2 };
+
+/** Where things stand (x → the camera's LEFT as it looks in from the door, z → the back wall). */
+export const LAY = {
+    puppies: { area: { x0: 2.0, x1: 6.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: 4.0, z: -3.32, h: 0 }, hot: { x: 4.0, z: -2.35 }, gate: { x: 4.0, z: -3.1 }, focus: [4.0, 0.0, -4.5] },
+    kittens: { area: { x0: -6.0, x1: -2.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: -4.0, z: -3.32, h: 0 }, hot: { x: -4.0, z: -2.35 }, gate: { x: -4.0, z: -3.1 }, focus: [-4.0, 0.0, -4.5] },
+    fish: { hot: { x: 5.5, z: 0.1 }, front: { x: 6.42, y: 1.08, z: 0.1, h: -Math.PI / 2 }, focus: [6.6, 1.5, 0.1] },
+    birds: { hot: { x: 0.75, z: 3.0 }, perch: { x: 0.75, y: 1.62, z: 4.0 }, focus: [0.75, 1.75, 4.0] },
+    hamsters: { area: { x0: -6.8, x1: -6.3, z0: -1.75, z1: -1.0 }, y: 0.94, front: { x: -6.2, z: -1.38, h: Math.PI / 2 }, hot: { x: -5.3, z: -1.4 }, wheel: { x: -6.62, y: 1.14, z: -1.78 }, focus: [-6.5, 1.1, -1.4] },
+    rabbits: { area: { x0: -6.8, x1: -6.25, z0: -0.45, z1: 0.95 }, y: 0.94, front: { x: -6.2, z: 0.25, h: Math.PI / 2 }, hot: { x: -5.3, z: 0.25 }, focus: [-6.5, 1.1, 0.25] },
+    turtle: { area: { x0: -6.75, x1: -6.35, z0: 1.55, z1: 2.3 }, y: 0.97, front: { x: -6.25, z: 1.9, h: Math.PI / 2 }, hot: { x: -5.3, z: 1.9 }, focus: [-6.5, 1.1, 1.9] },
+    counter: { x0: 0.3, x1: 3.9, z0: 3.75, z1: 4.35, clerk: { x: 2.2, z: 4.95 }, hot: { x: 2.2, z: 3.05 } },
+    shelves: { x0: -4.3, x1: -0.9, hot: { x: -2.6, z: 4.0 }, podium: { x: -0.35, y: 0.5, z: 4.45 }, focus: [-0.35, 0.85, 4.45] },
+    groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 5.2, z: 3.45 }, focus: [5.75, 1.15, 4.55] },
+    vet: { table: { x: -5.6, z: 4.35 }, who: { x: -6.2, z: 4.95 }, hot: { x: -5.4, z: 3.35 }, focus: [-5.6, 1.15, 4.35] },
+};
+/** The six tanks on the left wall: { x0, x1 (depth, from the wall in), y0, y1, z0, z1 (along the wall) }. */
+export const TANKS = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) TANKS.push({ x0: 6.42, x1: 6.86, y0: 0.82 + r * 0.92, y1: 1.5 + r * 0.92, z0: -2.15 + c * 1.52, z1: -2.15 + c * 1.52 + 1.4 });
+

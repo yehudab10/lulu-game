@@ -23,17 +23,26 @@ export const TUNE = {
     near: 70,                                  // m — the window animals are drawn + moved only this close to the camera
     groom: 12, vet: 10,                        // coins: the wash · the check-up (small sinks; the pet system may price them)
     follow: { gap: 0.9, speed: 2.6 },          // the adopted pet at her heel in the room
+    regular: { pct: 0.15, cap: 40 },           // 🤝 features/connect: the family price on ONE buy of supplies after she adopted (≤ cap coins off)
 };
 
-/** Where each kind of animal lives in the room + in the windows. `kind` matches a species' kind in the pet system. */
+/** Which animals the shop keeps where: `sp` = a species id of the pet system (features/pets/data.js › SPECIES). One animal
+ *  per LOOK stands in its pen (the look she picks on the card IS that animal); `more` = extra ones for company. */
 export const PENS = [
-    { id: "puppies", kind: "dog", n: 4, label: "Meet the puppies", window: "left" },
-    { id: "kittens", kind: "cat", n: 3, label: "Meet the kittens", window: "right" },
-    { id: "fish", kind: "fish", n: 14, label: "Look at the fish" },
-    { id: "birds", kind: "bird", n: 2, label: "Say hi to the birds" },
-    { id: "hamsters", kind: "hamster", n: 2, label: "Watch the hamster" },
-    { id: "turtle", kind: "turtle", n: 1, label: "Visit the turtle" },
+    { id: "puppies", sp: "dog", more: 1, label: "Meet the puppies", title: "The puppies" },
+    { id: "kittens", sp: "cat", more: 1, label: "Meet the kittens", title: "The kittens" },
+    { id: "fish", sp: "goldfish", more: 9, label: "Look at the fish", title: "The goldfish" },
+    { id: "birds", sp: "parrot", more: 0, label: "Say hi to the parrot", title: "The parrot" },
+    { id: "rabbits", sp: "rabbit", more: 1, label: "Meet the rabbits", title: "The rabbits" },
+    { id: "hamsters", sp: "hamster", more: 0, label: "Watch the hamster", title: "The hamster" },
+    { id: "turtle", sp: "turtle", more: 0, label: "Visit the turtle", title: "The turtle" },
 ];
+/** The two or three things a card says about an animal, as chips (from the species' own fields). */
+export const CHIPS = {
+    comes: { heel: "Walks with you", aloof: "Follows when it feels like it", shoulder: "Rides your shoulder", carry: "Fits in your pocket", home: "Stays home" },
+    home: { bed: "Sleeps in a bed", perch: "Has a perch", hutch: "Lives in a hutch", wheel: "Runs all night", bowl: "Lives in a bowl", tank: "Sunbathes" },
+    tricks: "Learns tricks",
+};
 
 export const L = {
     label: { open: "KVETCH & FETCH — WALK IN", closed: "KVETCH & FETCH: CLOSED · {when}" },
@@ -56,12 +65,13 @@ export const L = {
         "You two already look alike. That's how I know.",
     ],
     poor: "A little short. They'll wait — they have nowhere to be.",
-    // Tzippy has an opinion about every kind of animal (by `kind`)
+    // Tzippy has an opinion about every kind of animal (by species id)
     opinion: {
         dog: ["A puppy loves you before it knows you. It's not picky. It's wonderful.", "A dog thinks you're a genius for opening a door."],
         cat: ["A kitten doesn't need you. It has DECIDED on you. That's different.", "A cat pays rent in judgement."],
-        fish: ["Fish are the only pets that never ask where you were.", "A fish is a screensaver that eats."],
-        bird: ["A bird repeats everything. Think of it as a very small aunt.", "Birds know what you said. They're waiting for the right moment."],
+        goldfish: ["Fish are the only pets that never ask where you were.", "A fish is a screensaver that eats."],
+        parrot: ["A bird repeats everything. Think of it as a very small aunt.", "Birds know what you said. They're waiting for the right moment."],
+        rabbit: ["A rabbit looks worried so you don't have to.", "Rabbits: all ears, no follow-through."],
         hamster: ["The hamster runs all night and gets nowhere. He says he's fine.", "A hamster is a pocket with opinions."],
         turtle: ["The turtle has been about to do something since Tuesday.", "A turtle is never late. Everyone else is early."],
         any: ["They're all my favourite. I tell each one separately."],
@@ -90,8 +100,3 @@ export const L = {
     hint: { name: "name", look: "look" },
     ima: "petstore:home",       // (the hook for the pet system's "Ima's reaction" — an event we emit when she walks out with a new pet)
 };
-
-/** People who know people (features/connect — data only, if it takes rows): the clerk knows the farmer. */
-export const CONNECT = [
-    { who: "Tzippy at Kvetch & Fetch", knows: "Farmer Yankel at Kugel Acres", line: "Tell Yankel that Tzippy sent you. He'll show you the chicks. He shows everybody the chicks." },
-];
