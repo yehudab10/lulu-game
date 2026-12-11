@@ -70,6 +70,8 @@ on("boot", () => {
         knows: () => "you adopted from her — you get the family price" });
 });
 
+on("interior:exit", e => { if (e && e.id === ROOM_ID) SH.handBack(); });
+
 ctx.petstore = {
     get on() { return switchOn(); },
     get live() { return live(); },

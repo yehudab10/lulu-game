@@ -50,10 +50,10 @@ export function addFollower(rt, rec) {
     list.push(f);
     return f;
 }
-/** The pet she walked in with (the pet system's active one) — unless the pet system brings it into rooms itself. */
+/** The pet she walked in with (the pet system's active one). */
 export function follower(rt) {
     const P = pets();
-    if (!P || !P.live() || (P.inRooms && P.inRooms())) return null;
+    if (!P || !P.live()) return null;
     const pet = P.active();
     if (!pet) return null;
     const sp = speciesById(pet.species);
@@ -82,9 +82,29 @@ function heel(f, obj, dt, idx, rtT) {
     _t.set(obj.position.x, 1.35, obj.position.z); f.a.look(f.v < 0.3 ? _t : null);
     f.a.update(dt, { gait: f.gait || "sit", n: f.gaitN || 0, wag: f.v < 0.3 ? 0.8 : 0.3, mood: f.pet && f.pet.feeling === "happy" ? 0.6 : f.pet && f.pet.feeling === "sulk" ? -0.6 : 0.2 });
 }
+// ── ONE animal at her heel in the store: the store's. The pet system (features/pets/rooms.js) brings her pet into the rooms
+//    it comes into — this one too — but here it has business of its own (the podium, the tub, the table, the bits other
+//    players read), so while she is inside, the pet system's copy is put out of sight and handed back as she leaves. ──
+const HID = new Set();
+function onlyOne(rt) {
+    const D0 = rt.data, mine = new Set();
+    for (const id of Object.keys(D0.pens || {})) for (const m of D0.pens[id].list) mine.add(m.a.obj);
+    for (const f of D0.fols || []) mine.add(f.a.obj);
+    if (D0.model) mine.add(D0.model.a.obj);
+    if (D0.mateFols) for (const f of D0.mateFols.values()) mine.add(f.a.obj);
+    const Lo = rt.lulu.obj;
+    const look = (root, top0) => { for (const ch of root.children) { if (mine.has(ch)) continue; let found = false; ch.traverse(o => { if (!found && o.name && o.name.indexOf("animal:") === 0 && !mine.has(o)) found = true; }); if (found && ch !== Lo && !top0) { if (ch.visible) { ch.visible = false; HID.add(ch); } } else if (found && top0) { if (ch.visible) { ch.visible = false; HID.add(ch); } } } };
+    if (Lo.parent) look(Lo.parent, false);
+    // (a parrot on her shoulder is a child of her own figure — ours is not: it sits beside her)
+    for (const ch of Lo.children) { if (ch.name && ch.name.indexOf("animal:") === 0 && !mine.has(ch) && ch.visible) { ch.visible = false; HID.add(ch); } else if (!ch.isBone && ch.children && ch.children.some(o => o.name && o.name.indexOf("animal:") === 0 && !mine.has(o)) && ch.visible && !mine.has(ch)) { ch.visible = false; HID.add(ch); } }
+}
+/** Hand the pet system's copy back (she's leaving / the room is gone). */
+export function handBack() { for (const o of HID) o.visible = true; HID.clear(); }
+
 export function tickFollower(rt, dt) {
     const D0 = rt.data, Lo = rt.lulu && rt.lulu.obj;
     if (!Lo) return;
+    if ((D0.fols || []).length && (D0.oneT = (D0.oneT || 0) - dt) <= 0) { D0.oneT = 0.4; try { onlyOne(rt); } catch (e) { /* never the room's problem */ } }
     let i = 0;
     for (const f of D0.fols || []) {
         if (f.mode === "heel") heel(f, Lo, dt, i++, rt.t);
@@ -103,6 +123,7 @@ export function tickFollower(rt, dt) {
 }
 /** Walking out with a NEW pet: the hook for the pet system's "Ima's reaction" (an event; nothing drawn here). */
 export function onLeave(rt) {
+    handBack();
     const f = (rt.data.fols || []).find(x => x.isNew);
     if (f) emit(L.ima, { pet: f.pet, town: ctx.town && ctx.town.id });
 }
