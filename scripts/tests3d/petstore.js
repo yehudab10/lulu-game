@@ -153,7 +153,7 @@ module.exports = {
       const f2 = await t.L(`(() => { const f = ${R}.data.fols[0], L = ${R}.lulu.obj.position; return Math.hypot(f.x - L.x, f.z - L.z); })()`);
       t.check("adopt: …and follows her across the room", f2 < 1.6, String(f2));
       t.check("adopt: her room pose tells the other players (a pet at her heel: the bits)", await t.L(`(${R}.def.shareBits(${R}) & 64) === 64`));
-      if (TAG) for (const [pen, x, z] of [["fish", 5.5, 0.1], ["rabbits", -5.3, 0.25], ["birds", 0.75, 3.0]]) {
+      if (TAG) for (const [pen, x, z] of [["fish", 5.5, -0.85], ["rabbits", -5.3, 1.0], ["birds", 0.75, 3.0]]) {
         await put(x, z, 0); await t.L(`(${R}.use(${R}.hots.find(h => h.id === "${pen}")), true)`);
         await t.until(`!!document.querySelector(".shops-card .dp-opt")`, pen + " card", 8000); await t.frames(70); await pic("card-" + pen);
         await card(`(C.closeCard(), true)`); await t.frames(20);
