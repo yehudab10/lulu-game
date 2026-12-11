@@ -146,9 +146,10 @@ on("title", clear);
 on("interior:enter", clear); on("interior:exit", clear);
 
 // a trick / a pat / a throw from its owner
-function show(key, kind, trick) {
-    const P = N.pups.get(key) || N.pups.get("r:" + key);
-    if (!P || P.comp.busy) return;
+function show(key, kind, trick, peer) {
+    let P = N.pups.get(key) || N.pups.get("r:" + key);
+    if (!P && peer) { const peers = (ctx.mp._debug && ctx.mp._debug.peers) || {}; for (const [k, Q] of N.pups) if (peers[k] === peer || (peer.id != null && k === "r:" + peer.id)) { P = Q; break; } }
+    if (!P || P.comp.busy) { N.log.push({ key, kind, miss: P ? "busy" : "nobody", have: [...N.pups.keys()].join() }); return; }
     N.got++;
     const t = TRICKS.find(x => x.id === trick), c = P.comp;
     if (kind === "trick" && t && t.for.includes(P.d.sp)) { c.act(t.anim, null); if (trick === "speak") worldApi.voice(P.d.sp); }
@@ -158,7 +159,7 @@ function show(key, kind, trick) {
 }
 on("mp:event", e => {
     if (!e || !isOn() || e.late) return;
-    if (e.k === "pet" && e.d && Array.isArray(e.d.a)) show(e.from, String(e.d.a[0]), String(e.d.a[1] || ""));
+    if (e.k === "pet" && e.d && Array.isArray(e.d.a)) show(e.from, String(e.d.a[0]), String(e.d.a[1] || ""), e.peer);
     else if (e.k === "petpat") {                        // somebody petted MINE: only if they really are beside it
         const c = W.comp, p = e.peer;
         if (!c || !p || p.drawnX == null || W.where !== "foot" || c.busy || W.fetch) return;

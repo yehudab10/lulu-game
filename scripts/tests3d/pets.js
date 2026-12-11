@@ -186,11 +186,28 @@ module.exports = {
     });
 
     await step("phone", async () => {
+      if (!["playing", "footRun"].includes(await g(`ctx.state`))) { await g(`L3.startRun({ mode: "cruise", quick: true })`); await t.until(`__lulu3d.state === "playing"`, "a drive starts"); await g(`(ctx.traffic.config.enabled = false, ctx.traffic.clear(), true)`); }
       await reset("dog", "sausage", `ctx.pets.give("collarRed", { pet: ctx.pets.active().id }), ctx.pets.adopt("cat", { look: "tuxedo", free: true }), ctx.pets.adopt("goldfish", { free: true }), ctx.pets.give("kibble")`);
       const url = await g(`ctx.pets.portrait(ctx.pets.mine()[0].id)`);
       t.check("a pet's picture is the real animal, drawn (a PNG, not an emoji)", /^data:image\/png/.test(url) && url.length > 3000, String(url).slice(0, 40) + " " + String(url).length);
-      const pin = await g(`(() => { const P = ctx.phone && ctx.phone.debug && ctx.phone.debug.pins ? ctx.phone.debug.pins() : null; return P ? P.map(p => p.id) : "?"; })()`);
-      console.log("    phone pins: " + JSON.stringify(pin));
+      const pins = await t.L(`import("./js/features/phone/inbox.js").then(m => m.pins())`);
+      t.check("ONE 🐾 row in the 📱's Messages (no new app tile, no HUD)", pins.includes("pets") && (await g(`ctx.phone.apps().length`)) <= 9, JSON.stringify(pins));
+      await g(`(ctx.phone.openPhone("messages"), true)`);
+      await t.frames(12);
+      const row = await t.L(`(() => { const b = document.querySelector('[data-pin="pets"]'); if (!b) return ""; const tx = b.textContent; b.click(); return tx; })()`);
+      t.check("the row says who is with her and how it feels", /Pets/.test(row) && /is with you/.test(row), row);
+      await t.frames(10);
+      const list = await t.L(`[...document.querySelectorAll("[data-p]")].map(b => b.textContent.replace(/\\s+/g, " ").trim())`);
+      t.check("the panel lists her three pets with a drawn picture + a mood bar each", list.length === 3 && await t.L(`document.querySelectorAll(".pets-pic img").length === 3 && document.querySelectorAll(".pets-mood i").length === 3`), JSON.stringify(list));
+      await shots("phone-list");
+      await t.L(`(document.querySelector("[data-p]").click(), true)`); await t.frames(8);
+      t.check("a pet's card: bring along · feed · what it wears", await t.L(`!!document.querySelector('[data-a="along"]') && !!document.querySelector('[data-a="feed"]') && !!document.querySelector('[data-w="collarRed"]')`));
+      await shots("phone-card");
+      await t.L(`(document.querySelector('[data-w="collarRed"]').click(), true)`); await t.frames(6);
+      t.check("tapping the collar takes it off (and everyone sees that)", await g(`!ctx.pets.mine()[0].wear.neck && !/\\./.test(ctx.pets.toWire(ctx.pets.debug.S.list[0]).slice(5))`));
+      await t.L(`(document.querySelector('[data-a="along"]').click(), true)`); await t.frames(6);
+      t.check("“With you” off: everyone stays home, nothing follows", await g(`ctx.pets.active() === null`));
+      await g(`(ctx.phone.closePhone(), true)`); await t.frames(6);
     });
   },
 };

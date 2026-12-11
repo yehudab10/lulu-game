@@ -20,7 +20,7 @@ export function portrait(p) {
     try {
         const r = ctx.renderer, N = 128;
         if (!RT) {
-            RT = new THREE.WebGLRenderTarget(N, N, { samples: 4 }); SC = new THREE.Scene();
+            RT = new THREE.WebGLRenderTarget(N, N, { samples: 4 }); RT.texture.colorSpace = THREE.SRGBColorSpace; SC = new THREE.Scene();
             SC.add(new THREE.HemisphereLight(0xffffff, 0xb9a48a, 1.5)); const sun = new THREE.DirectionalLight(0xfff2dd, 1.9); sun.position.set(2, 4, 3); SC.add(sun);
             CAM = new THREE.PerspectiveCamera(26, 1, 0.01, 50);
         }
@@ -60,6 +60,7 @@ css("pets", `
 .pets-acts .btn.on { background: #E91E63; color: #fff; }
 .pets-sw { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(43, 27, 46, .25); flex: none; }
 .pets-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E91E63; color: #fff; }
+@media (max-height: 520px) { .pets-pic.big { width: 60px; height: 60px; border-radius: 16px; } .pets-hero { padding: 6px 10px; } .pets-hero b { font-size: 16px; } .pets-acts .btn { min-height: 36px; font-size: 13px; } }
 .pets-tag.home { background: rgba(43, 27, 46, .12); color: inherit; }
 `);
 
