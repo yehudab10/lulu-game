@@ -1,0 +1,109 @@
+// features/pets/data.js — 🐾 PETS (roadmap 65, ci/pets; the owner, 2026-12-11: "let's work on adding a pet store and system in
+// place. Must be viewable for all players. Must be integrated nicely."). Every name, number, price and line. The code reads
+// nothing else. (How an animal LOOKS — proportions, colours, ears, tails — is `shapes.js`, read by `rig.js`.)
+//
+// TONE (not negotiable): care is LIGHT and kind. A pet never dies, never runs away, is never taken, never sold back. A
+// neglected pet sulks and "Ima fed it". Nothing needs doing on Shabbos / Yom Tov. Never in Dina's mode. Nothing holy is a
+// gag: where a pet can't come in, the joke is its patience at the door.
+// MONEY (AGENTS golden rule 5): pets are a SINK — adoption, food, toys, things to wear. No coins ever come out of a pet
+// (the one-time `ctx.earn.first` firsts aside).
+
+/** THE SWITCH: OFF until the checklist in 3d/docs/next/ci-pets.md is met. `?pets=1` / `?pets=0` for a page; a test page
+ *  only with `&enable=…pets…`. */
+export const SWITCH = { on: false };
+
+export const TUNE = {
+    cap: 4,            // pets she can own (ONE comes along; the rest stay home)
+    moodMax: 100,
+    moodStart: 70,
+    moodDay: 14,       // mood lost per real day without food or attention (never on Shabbos / Yom Tov; never below `moodFloor`)
+    moodFloor: 12,     // … it sulks down here; it never gets worse than sulking
+    sulk: 30,          // below this it sulks (slow, head down, a trick refused with a look) and Ima says she fed it
+    happy: 75,         // above this: the bouncy idle, the tail, the trick first time
+    petGain: 6,        // ✋ pet it …
+    petCap: 3,         // … counted this many times a real day (pet it all you like: the rest is just nice)
+    playGain: 10,      // a round of fetch / a toy …
+    playCap: 2,        // … counted this many times a real day
+    imaFed: 28,        // "Ima fed it": a sulking pet is brought back up to this at the next day's start (a line, no coins)
+    trickGapDays: 1,   // a new trick can be learnt once per this many REAL days …
+    trickReps: 3,      // … after this many practice asks of the one it is learning (≤ 1 counted per 20 s)
+    strangerPetGap: 8, // s between two heart puffs from the same visiting player (nothing paid, nothing to grief)
+};
+
+/** SPECIES. `comes`: how it comes along — "heel" (trots with her) · "aloof" (follows when it feels like it) ·
+ *  "shoulder" (rides her shoulder) · "carry" (in her arm / her pocket) · "home" (stays home: a bowl, a tank).
+ *  `home`: its thing at home. `tricks`: can it learn them. `car`: where it rides. `price` = adoption fee of its first look. */
+export const SPECIES = {
+    dog:      { id: "dog",      name: "Dog",      comes: "heel",     home: "bed",   tricks: true,  car: "seat",     looks: ["fluffy", "goofy", "sausage"] },
+    cat:      { id: "cat",      name: "Cat",      comes: "aloof",    home: "bed",   tricks: false, car: "seat",     looks: ["tabby", "tuxedo"] },
+    parrot:   { id: "parrot",   name: "Parrot",   comes: "shoulder", home: "perch", tricks: true,  car: "shoulder", looks: ["green"] },
+    rabbit:   { id: "rabbit",   name: "Rabbit",   comes: "heel",     home: "hutch", tricks: false, car: "seat",     looks: ["lop"] },
+    hamster:  { id: "hamster",  name: "Hamster",  comes: "home",     home: "wheel", tricks: false, car: "",         looks: ["golden"] },
+    goldfish: { id: "goldfish", name: "Goldfish", comes: "home",     home: "bowl",  tricks: false, car: "",         looks: ["gold"] },
+    turtle:   { id: "turtle",   name: "Turtle",   comes: "home",     home: "tank",  tricks: false, car: "",         looks: ["box"] },
+};
+export const SPECIES_ORDER = ["dog", "cat", "parrot", "rabbit", "hamster", "goldfish", "turtle"];
+
+/** LOOKS: `<species>.<look>` → what the shop card says + the adoption fee. The shape itself is shapes.js › same key. */
+export const LOOKS = {
+    "dog.fluffy":    { name: "Small and fluffy", price: 900 },
+    "dog.goofy":     { name: "Big and goofy",    price: 1200 },
+    "dog.sausage":   { name: "Long sausage",     price: 1000 },
+    "cat.tabby":     { name: "Orange tabby",     price: 700 },
+    "cat.tuxedo":    { name: "Tuxedo",           price: 800 },
+    "parrot.green":  { name: "Green parrot",     price: 1500 },
+    "rabbit.lop":    { name: "Lop-eared",        price: 450 },
+    "hamster.golden": { name: "Golden hamster",  price: 150 },
+    "goldfish.gold": { name: "Goldfish",         price: 60 },
+    "turtle.box":    { name: "Box turtle",       price: 300 },
+};
+
+/** NAMES are PICKED (other players see them — no free text). One list per species; index = what goes over the wire. */
+export const NAMES = {
+    dog:      ["Kugel", "Cholent", "Shnitzel", "Babka", "Kishke", "Latke", "Gribenes", "Farfel", "Motek", "Shlumpy", "Reb Woof", "Tzimmes"],
+    cat:      ["Lokshen", "Shmutz", "Rebbetzin", "Bissli", "Ketzele", "Schmaltz", "Pilpel", "Gefilte", "Shluffy", "Mittens Goldberg"],
+    parrot:   ["Chatzkel", "Yenta", "Pretzel", "Shayna", "Mr. Nu", "Kvetch", "Polly Esther", "Zeidy"],
+    rabbit:   ["Kneidel", "Mandel", "Hopsalot", "Tzitzi", "Rugelach", "Bamba"],
+    hamster:  ["Kichel", "Nosh", "Pupik", "Bagel", "Shpitz", "Knish"],
+    goldfish: ["Gefilte", "Herring", "Lox", "Carp Diem", "Shabbos Fish", "Sushi (no)"],
+    turtle:   ["Shlepper", "Zman", "Reb Slow", "Matzah", "Pekel", "Yavash"],
+};
+
+/** THINGS TO BUY (the pet store sells these; `ctx.pets.buy(id)` pays, `ctx.pets.give(id)` hands one over free).
+ *  kind "food": a bag = `uses` feedings, each +`mood`. kind "toy": owned for good, opens a way to play.
+ *  kind "wear": owned for good, ONE worn at a time per pet, everyone sees it. `for` = species that can use it. */
+export const ITEMS = {
+    // food (the everyday sink)
+    kibble:    { id: "kibble",    kind: "food", name: "Kibble",          price: 30,  uses: 5, mood: 18, for: ["dog", "cat"] },
+    treats:    { id: "treats",    kind: "food", name: "Heimishe treats", price: 45,  uses: 4, mood: 26, for: ["dog", "cat", "parrot", "rabbit"] },
+    seeds:     { id: "seeds",     kind: "food", name: "Seeds",           price: 20,  uses: 5, mood: 18, for: ["parrot", "hamster"] },
+    greens:    { id: "greens",    kind: "food", name: "Greens",          price: 20,  uses: 5, mood: 18, for: ["rabbit", "turtle", "hamster"] },
+    flakes:    { id: "flakes",    kind: "food", name: "Fish flakes",     price: 15,  uses: 6, mood: 18, for: ["goldfish", "turtle"] },
+    // toys
+    ball:      { id: "ball",      kind: "toy",  name: "Tennis ball",     price: 60,  for: ["dog"] },
+    mouse:     { id: "mouse",     kind: "toy",  name: "Felt mouse",      price: 50,  for: ["cat"] },
+    bell:      { id: "bell",      kind: "toy",  name: "Little bell",     price: 50,  for: ["parrot"] },
+    // things to wear (everyone sees them). `slot`: "neck" | "body"; `col` = its colour.
+    collarRed: { id: "collarRed", kind: "wear", name: "Red collar",      price: 120, slot: "neck", shape: "collar",  col: "#D7263D", for: ["dog", "cat", "rabbit"] },
+    collarBlue: { id: "collarBlue", kind: "wear", name: "Blue collar",   price: 120, slot: "neck", shape: "collar",  col: "#2E6FD9", for: ["dog", "cat", "rabbit"] },
+    bandana:   { id: "bandana",   kind: "wear", name: "Bandana",         price: 180, slot: "neck", shape: "bandana", col: "#F2B01E", for: ["dog", "cat"] },
+    bowtie:    { id: "bowtie",    kind: "wear", name: "Shabbos bow tie", price: 220, slot: "neck", shape: "bowtie",  col: "#1B1B26", for: ["dog", "cat", "parrot"] },
+    sweater:   { id: "sweater",   kind: "wear", name: "Knitted sweater", price: 350, slot: "body", shape: "sweater", col: "#C2456B", for: ["dog", "cat"] },
+    raincoat:  { id: "raincoat",  kind: "wear", name: "Yellow raincoat", price: 400, slot: "body", shape: "sweater", col: "#F6D21C", for: ["dog"] },
+};
+export const ITEM_ORDER = ["kibble", "treats", "seeds", "greens", "flakes", "ball", "mouse", "bell", "collarRed", "collarBlue", "bandana", "bowtie", "sweater", "raincoat"];
+
+/** TRICKS, in the order they are learnt (one per `TUNE.trickGapDays` real days). `anim` = the rig's clip; each is an emote
+ *  every player near her sees (one small event). A parrot's "tricks" are the lines it repeats. */
+export const TRICKS = [
+    { id: "sit",   name: "Sit",       anim: "sit",   for: ["dog"] },
+    { id: "paw",   name: "Paw",       anim: "paw",   for: ["dog"] },
+    { id: "roll",  name: "Roll over", anim: "roll",  for: ["dog"] },
+    { id: "speak", name: "Speak",     anim: "speak", for: ["dog", "parrot"] },
+];
+
+/** ROOMS where a pet WAITS by the door (interior ids / id prefixes). Everywhere else it comes in. */
+export const WAITS = ["shul", "court", "casino", "yeshiva", "er", "hospital", "cityhall", "bank", "heist", "market", "hotel", "ilhotel", "sem", "terminal", "airport", "lanes", "dmv"];
+
+/** One-time firsts (ctx.earn.first — its own caps): the only coins that ever come from a pet. */
+export const FIRSTS = { adopt: "Your first pet", trick: "Its first trick", fetch: "Your first game of fetch" };
