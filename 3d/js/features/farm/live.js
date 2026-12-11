@@ -72,13 +72,15 @@ function syncPen() {
 function drawPlate() {
     const names = penOwners(), P = (ctx.farm.debug.built() || {}).penPlate;
     if (!P || !L.spot) return;
-    if (!names.length) { if (L.plate) L.plate.visible = false; return; }
+    if (!names.length) { if (L.plate) L.plate.visible = L.plate2.visible = false; return; }
     if (!L.plate) {
         const cv = document.createElement("canvas"); cv.width = 512; cv.height = 170;
         const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
         L.plate = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
         L.plate.position.set(P.x, P.y, P.z + 0.02); L.plate.userData.cv = cv; L.plate.name = "FarmPenPlate";
         L.spot.obj.add(L.plate);
+        // …and the same board over the hutch's door: the coop reads as hers too
+        L.plate2 = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.62), L.plate.material); L.plate2.position.set(NEST.x, 1.62, NEST.z - 0.36); L.plate2.name = "FarmHutchPlate"; L.spot.obj.add(L.plate2);
     }
     const cv = L.plate.userData.cv, g = cv.getContext("2d");
     g.fillStyle = "#fbf3dc"; g.fillRect(0, 0, 512, 170);
@@ -91,7 +93,7 @@ function drawPlate() {
     g.fillStyle = "#6b5a3a"; g.font = "700 22px Fredoka, 'Trebuchet MS', Arial, sans-serif";
     const who = penDefs().map(d => d.name).slice(0, 6).join(" · ");
     g.fillText(who.length > 44 ? who.slice(0, 42) + "…" : who, 256, 126);
-    L.plate.material.map.needsUpdate = true; L.plate.visible = true;
+    L.plate.material.map.needsUpdate = true; L.plate.visible = L.plate2.visible = true;
 }
 /** The eggs waiting in the nests: real eggs on the straw by the hutch's door (show, don't write). */
 const NEST = { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 1.9, stand: { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 3.3 } };
@@ -124,6 +126,7 @@ function drop() {
     if (L.fx) L.fx.dispose();
     if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
     if (L.eggs) { L.eggs.removeFromParent(); L.eggs = null; }
+    if (L.plate2) { L.plate2.removeFromParent(); L.plate2.geometry.dispose(); L.plate2 = null; }
     if (L.plate) { L.plate.removeFromParent(); L.plate.material.map.dispose(); L.plate.material.dispose(); L.plate.geometry.dispose(); L.plate = null; }
     L.spot = null; L.herd = null; L.pen = null; L.fx = null; L.feeders = []; L.guests.clear(); L.feedT = 0; L.brushT = 0; L.penDue = false; L.peerN = 0;
 }
@@ -263,14 +266,22 @@ on("mp:event", e => {
     const a = L.herd && L.herd.list[d.i | 0];
     if (a && (d.a === "p" || d.a === "b")) { a.petT = d.a === "b" ? 3.2 : 2; if (L.fx) L.fx.hearts(a.cur.x, a.cur.y + a.B.tall, a.cur.z, 3); }
 });
+/** Where she stands to put a hand on it: at its shoulder, on whichever side of it she is (never at its nose or inside it). */
+export function shoulder(a, P = ctx.foot.pos) {
+    const c = a.cur, me = toLocal(L.spot, P.x, P.z), fx = Math.sin(c.h), fz = Math.cos(c.h), rx = Math.cos(c.h), rz = -Math.sin(c.h);
+    const side = ((me.x - c.x) * rx + (me.z - c.z) * rz) < 0 ? -1 : 1, out = a.B.r * 0.42 + 0.5, fwd = a.B.r * 0.3;
+    const at = W(c.x + fx * fwd + rx * side * out, c.z + fz * fwd + rz * side * out), to = W(c.x + fx * fwd * 1.6, c.z + fz * fwd * 1.6);
+    return { x: at.x, z: at.z, px: to.x, pz: to.z };
+}
 function petIt(a, brush = false) {
     const F = footF();
     if (!F || !L.spot) return;
-    const w = W(a.cur.x, a.cur.z), P = ctx.foot.pos, dx = P.x - w.x, dz = P.z - w.z, d = Math.hypot(dx, dz) || 1, r = a.B.r + 0.55;
+    const P = ctx.foot.pos, sh = shoulder(a, P);
     const feeding = L.feedT > 0 && !brush;
     L.busy = "pet";
     let did = false;
-    const ok = useAt({ x: w.x + dx / d * r, z: w.z + dz / d * r, px: w.x, pz: w.z }, { g: feeding ? "toss" : "rub", at: 0.25, dur: brush ? 2.6 : 1.5,
+    a.petT = 0.6;           // (it stops for her as she steps up)
+    const ok = useAt(sh, { g: feeding ? "toss" : "rub", at: 0.25, dur: brush ? 2.6 : 1.5,
         beat(t) {
             if (did || t < 0.35) return;
             did = true;
@@ -345,6 +356,21 @@ const SPOTS = [
     { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 FARMER YANKEL — TALK", act: () => { talk(); } },
 ];
 on("boot", () => { if (farmSwitch() && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
+// 🎬 in her own pen the camera comes in: her, her hens and the coop in one close picture (foot's place framing)
+const _from = new THREE.Vector3(), _lookV = new THREE.Vector3(), PEN_FOCUS = { x: YARDS.pen.x1 - 5.5, z: YARDS.pen.z0 + 6 };
+on("boot", () => {
+    if (!farmSwitch() || !ctx.foot || !ctx.foot.addFrame) return;
+    ctx.foot.addFrame(F => {
+        if (!L.spot || !L.pen || !farmSwitch() || L.busy === "yankel") return null;
+        const me = toLocal(L.spot, F.pos.x, F.pos.z), Y = YARDS.pen;
+        if (me.x < Y.x0 + 0.4 || me.x > Y.x1 - 0.4 || me.z < Y.z0 + 0.4 || me.z > Y.z1 - 0.6) return null;
+        // (behind her, looking past her toward the coop: 4.4 m back, 2.3 m up)
+        let dx = me.x - PEN_FOCUS.x, dz = me.z - PEN_FOCUS.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+        const a = W(me.x + dx * 4.4, me.z + dz * 4.4), b = W(me.x - dx * 1.6, me.z - dz * 1.6);
+        _from.set(a.x, 2.3, a.z); _lookV.set(b.x, 0.8, b.z);
+        return { from: _from, look: _lookV, fov: 52, rate: 2.4 };
+    });
+});
 
 // ── every frame while a copy is near ─────────────────────────────────────────────────────────────────────────────
 const _peers = [], _pl = [], _eye = {};
@@ -426,4 +452,4 @@ function dogAndGoose(dt, me) {
         emit("farm:goose", { dog: dog.name });
     }
 }
-export const liveDebug = { L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };
+export const liveDebug = { shoulder, L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };

@@ -79,7 +79,7 @@ export const BEHAVE = {
 /** Things standing in the yards (model-local circles the animals walk round): yard → [[x, z, r]…]. */
 /** Where each yard's animals like to be: [x, z, radius] — by the gate / the feeder, where she stands and looks (4 stops
  *  in 5 are round it; the fifth anywhere in the yard). */
-export const FOCUS = { sheep: [-25.5, -6, 7.5], chick: [17.6, -1.5, 3.6], cow: [36, -4, 6.5], pen: [26, -34, 4.5] };
+export const FOCUS = { sheep: [-25.5, -6, 7.5], chick: [17.6, -1.5, 3.6], cow: [36, -4, 6.5], pen: [32, -37.5, 3.6] };
 export const OBST = {
     sheep: [[-40, -12, 2.2], [-38.7, -11.4, 1.4], [-31, -2, 1.4], [-44.5, 0.1, 1.6], [-25.8, -15.5, 1.5], [-34, -20.2, 2.4], [-22.7, 4.1, 1.7], [-47, -17, 1.2]],
     chick: [[22.5, -9.5, 2.9], [19.6, -9.5, 1.0], [17, 0, 0.45], [15.5, -7.5, 0.4]],
