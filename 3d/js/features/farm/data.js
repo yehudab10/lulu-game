@@ -3,7 +3,10 @@
 // THE SWITCH: lands OFF. `?farm=1` forces it on for a page, `?farm=0` off; a test page (?test) follows `&enable=…farm…`.
 const Q = typeof location !== "undefined" ? location.search : "";
 const QS = (Q.match(/[?&]farm=([^&]*)/) || [])[1];
-export const SWITCH = { on: false };
+/** `on`: the web. `app`: THE iPHONE-APP BRAKE — false = inside the iPhone app the farm does not exist (switch.js ›
+ *  farmSwitch), whatever `on` or a query says; the app updates over the air while Apple reviews it, so nothing new may
+ *  appear there. Flipping `app` is the OWNER's call, nobody else's. */
+export const SWITCH = { on: false, app: false };
 if (QS === "1" || QS === "on") SWITCH.on = true;
 if (QS === "0" || QS === "off") SWITCH.on = false;
 if (/[?&]test\b/.test(Q) && QS == null) SWITCH.on = /[?&]enable=[^&]*\bfarm\b/.test(Q);

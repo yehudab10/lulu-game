@@ -24,6 +24,7 @@ import { models } from "../../models.js";
 import { addPlace, local, sayAt } from "../world/places.js";
 import { SWITCH, LAP_M, ADDR, NAME, PLACE_D, FOOT, LOT, STAND, PLOTS, YARDS, MILL } from "./data.js";
 import { buildFarm } from "./build.js";
+import { farmSwitch } from "./switch.js";
 import { tick as liveTick, liveDebug, S as PENSAVE, sellEggs, buyAnimal, isRest } from "./live.js";
 import * as RULES from "./rules.js";
 import { hasKit, useKit } from "./animals.js";
@@ -41,18 +42,18 @@ const dead = new WeakSet();
 on("chunk:dispose", ({ chunk }) => { dead.add(chunk); F.spots = F.spots.filter(s => s.chunk !== chunk); });
 const live = sp => sp && sp.obj && sp.chunk && !dead.has(sp.chunk);
 const dina = () => !!(ctx.G && ctx.G.mode === "dina");
-export const farmOn = () => SWITCH.on && !dina();
+export const farmOn = () => farmSwitch() && !dina();
 
 // ── the ground: gravel she can drive on (the lot), grounds she can walk (the whole farm), nothing else grows there ──
 const D_NEAR = 8.8, D_LOT = PLACE_D - LOT.z0, D_FAR = PLACE_D - FOOT.z0;
 paved.push((s, d) => {
-    if (!SWITCH.on || d < D_NEAR || d > D_FAR + 2) return 0;
+    if (!farmSwitch() || d < D_NEAR || d > D_FAR + 2) return 0;
     const u = Math.abs(lapS(s) - LAP_M);
     if (u > FOOT.x1 + 2) return 0;
     return u < LOT.x1 && d < D_LOT ? 2 : 1;
 });
 on("boot", () => {
-    if (!SWITCH.on) return;
+    if (!farmSwitch()) return;
     // (🚌 the Mazel Trails driver passes it on every run: one more thing for Shimon to say — data only, only while the farm is there)
     if (COACH_LINES && Array.isArray(COACH_LINES.ride) && !COACH_LINES.ride.includes(COACH)) COACH_LINES.ride.push(COACH);
     useKit(RIG, defineFarmSpecies);       // (the farm's species join the one animal kit — features/pets/rig.js)
@@ -116,7 +117,7 @@ addPlace({
 //    changes mid-run: no shader rebuild when the farm comes into view), parked dark until she's near a copy at night ──
 let barnLight = null;
 on("boot", () => {
-    if (!SWITCH.on || !ctx.scene) return;
+    if (!farmSwitch() || !ctx.scene) return;
     barnLight = new THREE.PointLight("#ffc87a", 0, 24, 1.5);
     barnLight.name = "FarmBarnLight"; barnLight.position.set(0, -50, 0);
     ctx.scene.add(barnLight);
@@ -140,7 +141,7 @@ function animate(spot, t) {
 // ── 📍 the Map ──
 let pinned = false;
 hook("hud", () => {
-    if (pinned || !SWITCH.on || !ctx.pins || !ctx.pins.add) return;
+    if (pinned || !farmSwitch() || !ctx.pins || !ctx.pins.add) return;
     pinned = true;
     try { ctx.pins.add({ id: ADDR, name: NAME, icon: "🐐", cat: "town", lap: LAP_M, d: PLACE_D, group: "highway", sub: "petting zoo · fresh eggs · Farmer Yankel" }); } catch (e) { /* the registry's own rules */ }
 });

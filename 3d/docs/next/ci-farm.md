@@ -7,6 +7,11 @@ One of three branches (`ci/pets` = the pet system + the animal kit · `ci/petsto
 this). `features/farm/` → `ctx.farm`. **The switch:** `features/farm/data.js › SWITCH.on`; `?farm=1` forces it on for a
 page, `?farm=0` off; a test page only with `&enable=…farm…`.
 
+**THE iPHONE-APP BRAKE:** `SWITCH.app` (false). While it is false the farm does not exist inside the iPhone app at all —
+no pull-off, no road sign, no Map pin, no pen, no What's New note — whatever `on` or a query says (`switch.js › farmSwitch`,
+checked in test `farm`). The app updates over the air while Apple reviews it, so the farm goes ON for the WEB only;
+flipping `app` is the owner's call.
+
 ## For the owner — what it is, in plain words
 
 - **Where:** a kilometre up the highway from Midwood's on-ramp, on the right. You see the windmill and the silo from the

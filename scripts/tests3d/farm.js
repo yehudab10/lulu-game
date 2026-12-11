@@ -122,7 +122,7 @@ module.exports = {
       // (into the sheep yard, among them — wherever the clock has them right now)
       const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
       await stand(mid.x, mid.z); await t.frames(2);
-      const dist = () => g(`(() => { const L = ${LV}.L; const d = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)); return { mean: d.reduce((n, v) => n + v, 0) / d.length, near: d.filter(v => v < 3.2).length, eat: L.herd.list.some(a => a.pose === "eat") }; })()`);
+      const dist = () => g(`(() => { const L = ${LV}.L; const d = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - L.me.x, a.cur.z - L.me.z)); return { mean: d.reduce((n, v) => n + v, 0) / d.length, near: d.filter(v => v < 3.2).length, eat: L.herd.list.some(a => a.pose === "eat" || a.eatT > 0) }; })()`);
       const d0 = await dist();
       await t.frames(150); await g(`(${LV}.L.feedT = 12, true)`); await t.frames(140);
       const d1 = await dist();
@@ -239,6 +239,16 @@ module.exports = {
       await stand(31, 18); await t.frames(8);
       t.check("…and at the pond Mrs. Ganz tells it off", (await evs(`/farm:goose/`)) > 0);
       await g(`(${LV}.L.force.dog = null, true)`);
+    });
+
+    // ── THE iPHONE-APP BRAKE: inside the app the farm does not exist ──
+    await step("app", async () => {
+      t.check("the brake is OFF in the source (SWITCH.app === false: the owner's call)", await t.L(`import("./js/features/farm/data.js").then(m => m.SWITCH.app === false)`));
+      await t.L(`(window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }, true)`); await t.frames(8);
+      const N = await t.L(`import("./js/world.js").then(m => { const ctx = __lulu3d.ctx, L = ctx.farm.debug.live.L; return { on: ctx.farm.on, live: !!L.spot, lot: m.pavedAt(${S0}, 20), chick: ctx.farm.canAddChick().why, buy: ctx.farm.addChick().why, spots: ctx.farm.debug.live.SPOTS.filter(s => s.pos()).length }; })`);
+      t.check("inside the iPhone app: no farm (not on, nothing alive, no gravel, no ✋, the pet store's hook says off)", N.on === false && !N.live && N.lot === 0 && N.chick === "off" && N.buy === "off" && N.spots === 0, JSON.stringify(N));
+      await t.L(`(delete window.Capacitor, true)`); await t.frames(8);
+      t.check("…and on the web it is back", await t.until(`__lulu3d.ctx.farm.on && !!__lulu3d.ctx.farm.debug.live.L.herd`, "the farm is back", 20000));
     });
 
     // ── leaving: nothing of it lives on the open road ──

@@ -20,6 +20,7 @@ import { SWITCH, ZOO, PEN, FEED, STAND, CHAIR, YARDS, POND } from "./data.js";
 import { BEHAVE } from "./herd-data.js";
 import { makeHerd, disposeHerd, tickHerd, nearestAnimal } from "./herd.js";
 import { makeFx } from "./fx.js";
+import { farmSwitch } from "./switch.js";
 import { voice } from "./voices.js";
 import * as R from "./rules.js";
 import { YANKEL, HELLO, GAP, FIRST, OPINIONS, SHOP, LULU, GOOSE, DOG_TOLD, SHEEP_HERDED, PETTED } from "./lines.js";
@@ -223,7 +224,7 @@ export function sellEggs() {
 }
 /** A chick / a goat kid from Yankel (her coins) or from the pet store (`free`: the store took its own price). */
 export function buyAnimal(k, { free = false, from = "yankel" } = {}) {
-    if (!SWITCH.on || dina()) return { ok: false, why: "off", price: 0 };
+    if (!farmSwitch() || dina()) return { ok: false, why: "off", price: 0 };
     if (!free && rest()) return { ok: false, why: "rest", price: PEN.kinds[k] ? PEN.kinds[k].price : 0 };
     const c = R.canAdd(S, k, wallet.coins, free);
     if (!c.ok) return c;
@@ -248,7 +249,7 @@ function sharePen(force = false) {
     try { ctx.mp.event("farm", { a: "n", w: R.toWire(S, today()) }); L.sent = (L.sent || 0) + 1; } catch (e) { /* offline */ }
 }
 on("mp:event", e => {
-    if (!e || e.k !== "farm" || !e.d || !L.spot || !SWITCH.on) return;
+    if (!e || e.k !== "farm" || !e.d || !L.spot || !farmSwitch()) return;
     const d = e.d, p = e.peer;
     if (d.a === "n" && p) {
         const key = String(e.from).slice(0, 24), list = R.fromWire(d.w);
@@ -325,7 +326,7 @@ function collectEggs() {
 
 // ── the ✋ spots (foot's): one each — the nearest animal, the dispenser, the brush, the nests, Yankel ──────────────
 let curA = null;
-const here = () => SWITCH.on && !dina() && !!L.spot && onFoot();
+const here = () => farmSwitch() && !dina() && !!L.spot && onFoot();
 const SPOTS = [
     { r: 2.2, short: "PET",
         pos() {
@@ -343,12 +344,12 @@ const SPOTS = [
         label() { const n = R.waiting(S, today(), rest); return n ? `🥚 COLLECT ${n} EGG${n > 1 ? "S" : ""}` : "🥚 THE NESTS"; }, act: collectEggs },
     { r: 2.4, short: "YANKEL", pos() { if (!here() || !L.yankel) return null; const t = yankelAt().talk; return W(t.x, t.z); }, label: () => "👨‍🌾 FARMER YANKEL — TALK", act: () => { talk(); } },
 ];
-on("boot", () => { if (SWITCH.on && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
+on("boot", () => { if (farmSwitch() && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
 
 // ── every frame while a copy is near ─────────────────────────────────────────────────────────────────────────────
 const _peers = [], _pl = [], _eye = {};
 export function tick(dt, nearSpot) {
-    if (!SWITCH.on || dina()) { drop(); return; }
+    if (!farmSwitch() || dina()) { drop(); return; }
     const sp = nearSpot(L.spot ? FAR : NEAR);
     if (sp !== L.spot) { if (sp) build(sp); else drop(); }
     if (!L.spot) return;

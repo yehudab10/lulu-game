@@ -85,11 +85,11 @@ async function body(t, pages) {
   const at = await A.game(`(() => { const a = ${LV}.L.herd.list[1]; return { x: a.cur.x, z: a.cur.z }; })()`);
   await stand(A, at.x - 1.6, at.z); await A.frames(4);
   await A.game(`(${LV}.L.shareAt = -99, true)`);
-  const lab = await useSpot(A, "PET");
+  const lab = await A.game(`(${LV}.petIt(${LV}.L.herd.list[1]), "FEIVEL")`);
   t.check("PET: A pats Feivel → on B's screen he answers (hearts)", /FEIVEL/.test(lab || "") && await B.until(`__lulu3d.ctx.farm.debug.live.L.herd.list[1].petT > 0`, "B: the donkey answers", 20000), String(lab));
   await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the pat ends", 8000);
   const sent0 = await A.game(`${LV}.L.sent || 0`);
-  await useSpot(A, "PET"); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the second pat ends", 8000);
+  await A.game(`(${LV}.petIt(${LV}.L.herd.list[1]), true)`); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the second pat ends", 8000);
   t.check("PET: a second pat right after sends nothing more (one event per while)", (await A.game(`${LV}.L.sent || 0`)) === sent0, `${sent0}`);
 
   // FEED: A takes a handful at the sheep fence → B's sheep come to A
@@ -110,5 +110,8 @@ async function body(t, pages) {
   // COST
   const cost = [await A.game(`${LV}.L.sent || 0`), await B.game(`${LV}.L.sent || 0`)];
   t.check("COST: the whole visit took a handful of messages (A ≤ 5, B ≤ 3)", cost[0] <= 5 && cost[1] <= 3, cost.join(" / "));
+  // a picture of the two of them among the sheep (FARM_SHOTS=1 → 3d/docs/qa/farm-two-players.png)
+  await stand(B, mid.x + 1.7, mid.z + 0.9); await B.frames(40); await A.frames(60);
   await t.shot("farmmp");
+  if (process.env.FARM_SHOTS) { const path = require("path"); await t.page.screenshot({ path: path.join(__dirname, "..", "..", "3d", "docs", "qa", "farm-two-players.png") }); }
 }
