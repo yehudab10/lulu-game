@@ -155,3 +155,11 @@ export const MOODS = {
     goldfish: { sulk: "sulking by the plant", ok: "blowing bubbles", happy: "doing laps" },
     turtle:   { sulk: "in its shell", ok: "basking", happy: "on the move" },
 };
+
+
+// ── added by ci/petstore (the store's shelf; the pet system reads these rows like every other — nothing else changed) ──
+// A BED FOR HOME: kind "toy" (owned for good, like every toy) with shape "bed" — the home part can show it by her door
+// when she owns it. `col` = its colour.
+ITEMS.bedPlush = { id: "bedPlush", kind: "toy", shape: "bed", name: "Plush bed", price: 250, col: "#7E57C2", for: ["dog", "cat", "rabbit"] };
+ITEMS.bedRoyal = { id: "bedRoyal", kind: "toy", shape: "bed", name: "Royal bed (it has tassels)", price: 600, col: "#B8860B", for: ["dog", "cat"] };
+ITEM_ORDER.push("bedPlush", "bedRoyal");
