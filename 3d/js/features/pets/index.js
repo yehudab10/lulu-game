@@ -19,6 +19,7 @@ import { buyExtra, canPay } from "../garage/buy.js";
 import { hebrewOf, isYomTov } from "../seasons/calendar.js";
 import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, COMES, FIRSTS } from "./data.js";
 import * as R from "./rules.js";
+import { isNative } from "../native/cap.js";
 import { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT } from "./rig.js";
 import "./shapes.js";
 
@@ -31,9 +32,9 @@ if (ctx.TEST && QS == null) SWITCH.on = /[?&]enable=[^&]*\bpets\b/.test(Q);
 
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || !!G.dina || /^dina/.test(ctx.state || ""); };
 /** Are pets part of the game on this page? (The store / the farm ask this before offering anything.) */
-export const isOn = () => SWITCH.on;
+export const isOn = () => SWITCH.on && (SWITCH.app || !isNative());      // (THE APP BRAKE: inside the iPhone app only when data.js says so — no query can turn it on there)
 /** … and right now (never in Dina's mode)? */
-export const live = () => SWITCH.on && !dina();
+export const live = () => isOn() && !dina();
 
 // ── the save ──
 export const S = R.mend(store("pets", R.blank()));
@@ -212,7 +213,7 @@ ctx.pets = {
     /** The picked names for a species (index = what she chooses + what goes over the wire). */
     names: speciesId => (NAMES[speciesId] || []).slice(),
     /** Her pets: [{ id, species, look, name, mood, feeling ("sulk" | "ok" | "happy"), wear, tricks, learning, comes, home, active }] */
-    mine: () => (SWITCH.on ? S.list.map(view) : []),
+    mine: () => (isOn() ? S.list.map(view) : []),
     /** The one that comes along (null = none / off / Dina's mode). */
     active: () => view(activeRaw()),
     /** How many she may own, and how many more. */
@@ -247,8 +248,8 @@ ctx.pets = {
     },
 };
 
-on("run:start", () => { if (SWITCH.on) rollDay(); });
-if (SWITCH.on) rollDay();
+on("run:start", () => { if (isOn()) rollDay(); });
+if (isOn()) rollDay();
 
 // the world part (lazy: these modules import this one)
 import("./world.js").then(m => { ctx.pets.world = m.worldApi; }).catch(e => console.error("[pets world]", e));

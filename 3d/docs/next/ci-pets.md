@@ -27,6 +27,22 @@ pet, and that is the pet store (`features/pets/store/`, `ci/petstore`). So: **th
 that opens the store** (one note for "pets", not two) — `ci/petstore`, write it when your switch goes on; if the
 coordinator would rather have it here, it is one entry in `features/whatsnew/notes.js`.
 
+**THE iPHONE-APP BRAKE (coordinator, 2026-12-11).** `data.js › SWITCH = { on, app: false }`: inside the iPhone app pets
+do not exist — no pet, no 📱 row, nothing on the wire, `adopt` / `buy` answer `off`, and no query can turn them on
+(`index.js › isOn()` asks `native/cap.js › isNative()` every time). The app's review notes tell Apple the pet shop is
+switched off (store/RESUBMIT_18PLUS.md), and the app takes main over the air — so **flipping `app` is the owner's call**.
+`ci/petstore` + `ci/farm`: ask `ctx.pets.on()` (it already includes the brake) before drawing a door, a shelf, a note —
+one brake covers all three. Test: `pets` › "THE APP BRAKE".
+
+**The kit's polish pass (the coordinator's list, 2026-12-11) — done, pictures retaken:** (1) the big dog: shorter
+sturdier legs with a knee / hock / elbow (`legs.bend`), a deep chest + a waist; (2) the body is ONE smooth loft, not
+three overlapping blobs (the "stripes" were their seams); (3) the parrot: a hooked two-part beak with a shine, smaller
+eyes in a white ring, a brow, feather steps on the wing, toes; (4) the bandana is turquoise with a white tip, the bow
+tie is sized by the head with a gold knot; (5) eating / sniffing keeps the face a face (the nose tips ~35°); (6) the
+hamster, the goldfish and the turtle are met close up: bigger in their cage / bowl / tank at home, ✋ "Say hello" at
+the console leans the camera in, and each has a drawn close-up in 📱 — `pets-kit-small-close.png`; (7) faces: upper
+lids + brows on the dogs (each look its own), the parrot's brow, slit pupils on the cats; a blink is in the sheet.
+
 **Left / known limits (honest list):**
 - A pet in a BORROWED ride (bus, cop car) is not drawn: those models have no seat (it is "in the car"; it reappears on foot).
 - In rooms the pet follows and sits; ✋ on it works in the street only (rooms: the bowl at home).
@@ -85,8 +101,8 @@ or what it wears / its name) · `pets:buy { item, price }` · `pets:give { item,
 
 One skinned mesh = ONE draw call per animal (+ a soft ground blob), vertex colours, no model file. Pictures:
 `3d/docs/qa/pets-kit-lineup.png`, `pets-kit-sheet.png`, `pets-kit-dressed.png`. Triangles (LOW / MEDIUM / HIGH, from
-`ctx.gfx.tier` unless you pass `tier`): a dog 1,160–1,300 / 2,160–2,480 / 3,520–4,000 · a cat ~1,450 / 2,700 / 4,500 ·
-a parrot 800 / 1,560 / 2,540 · a goldfish 310 / 610 / 950.
+`ctx.gfx.tier` unless you pass `tier`): a dog 1,340–1,480 / 2,440–2,760 / 4,010–4,490 · a cat ~1,600 / 2,900 / 4,900 ·
+a parrot 1,460 / 2,640 / 4,280 · a goldfish 310 / 610 / 950.
 
 ```js
 import { defineAnimal, makeAnimal, makeHerd, animalDef, clipsOf, bakePose } from "../pets/rig.js";

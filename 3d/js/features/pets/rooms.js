@@ -109,10 +109,11 @@ function buildHome(rt) {
     }
     const tanks = S.list.filter(p => ["bowl", "wheel", "tank"].includes(SPECIES[p.sp].home)).slice(0, 3);
     if (tanks.length) {
-        const c = put(makeConsole(0.55 + tanks.length * 0.45), spot("console", -1.9, inn0 - 0.12));
+        const c = put(makeConsole(0.6 + tanks.length * 0.6), spot("console", -1.9, inn0 - 0.12));
+        { const cp = c.group.position, yw = c.group.rotation.y; rt.hot({ id: "petConsole", x: cp.x + Math.sin(yw) * 0.75, z: cp.z + Math.cos(yw) * 0.75, r: 1.2, label: "Say hello", action: () => hello(rt, H, c) }); }
         tanks.forEach((p, i) => {
             const k = SPECIES[p.sp].home, pr = k === "bowl" ? makeFishBowl(p) : k === "wheel" ? makeCage(p) : makeTank(p);
-            const off = (i - (tanks.length - 1) / 2) * 0.5, a = spot("console", -1.9 + off, inn0 - 0.12, off);
+            const off = (i - (tanks.length - 1) / 2) * 0.62, a = spot("console", -1.9 + off, inn0 - 0.12, off);
             put(pr, a, c.top, yaw);
             H.pets.push({ p, a: pr.pet, kind: k, prop: pr });
         });
@@ -137,6 +138,15 @@ function dropHome() {
     for (const p of H.props) p.dispose();
     RM.home = null;
 }
+/** ✋ the console: the camera leans in on the little ones for a moment, and each does its thing (a spin, the wheel, a look). */
+function hello(rt, H, c) {
+    const at = c.group.position.clone(); at.y = c.top + 0.15;
+    rt.focusAt = at; H.focusT = 4;
+    for (const q of H.pets) if (q.prop && q.prop.hello) q.prop.hello();
+    const who = H.pets.filter(q => q.prop).map(q => R.petName(q.p));
+    rt.bubble(who.length > 1 ? `Hi ${who.slice(0, -1).join(", ")} and ${who[who.length - 1]}.` : `Hi ${who[0]}.`, rt.lulu.obj, 2.4);
+    for (const q of H.pets) if (q.prop) ctx.pets.petted(q.p.id);
+}
 function fillBowl(rt, H) {
     let fed = 0;
     for (const p of S.list) if (p.mood < TUNE.moodMax - 10) { const r = ctx.pets.feed(p.id); if (r.ok) fed++; }
@@ -148,6 +158,7 @@ function fillBowl(rt, H) {
 }
 function homeTick(dt, rt) {
     const H = RM.home; H.t += dt;
+    if (H.focusT > 0) { H.focusT -= dt; if (H.focusT <= 0) rt.focusAt = null; }
     const L = rt.lulu.obj.position;
     for (const q of H.pets) {
         if (q.prop) continue;                                                      // (a tank / a bowl / a cage ticks its own)

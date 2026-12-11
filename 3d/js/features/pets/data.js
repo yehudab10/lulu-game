@@ -8,9 +8,12 @@
 // MONEY (AGENTS golden rule 5): pets are a SINK — adoption, food, toys, things to wear. No coins ever come out of a pet
 // (the one-time `ctx.earn.first` firsts aside).
 
-/** THE SWITCH: OFF until the checklist in 3d/docs/next/ci-pets.md is met. `?pets=1` / `?pets=0` for a page; a test page
- *  only with `&enable=…pets…`. */
-export const SWITCH = { on: false };
+/** THE SWITCH. `on`: the web (`?pets=1` / `?pets=0` for a page; a test page only with `&enable=…pets…`).
+ *  `app`: THE iPHONE-APP BRAKE — false = inside the app pets do not exist at all (no pet, no 📱 row, nothing on the wire,
+ *  no query turns them on), whatever `on` says. The app's review notes tell Apple the pet shop is switched off and players
+ *  cannot enable it (store/RESUBMIT_18PLUS.md): flipping `app` is the OWNER's call, nobody else's. The pet store and the
+ *  farm's pet parts ask `ctx.pets.on()`, so this one brake covers them too. */
+export const SWITCH = { on: false, app: false };
 
 export const TUNE = {
     cap: 4,            // pets she can own (ONE comes along; the rest stay home)
@@ -86,8 +89,8 @@ export const ITEMS = {
     // things to wear (everyone sees them). `slot`: "neck" | "body"; `col` = its colour.
     collarRed: { id: "collarRed", kind: "wear", name: "Red collar",      price: 120, slot: "neck", shape: "collar",  col: "#D7263D", for: ["dog", "cat", "rabbit"] },
     collarBlue: { id: "collarBlue", kind: "wear", name: "Blue collar",   price: 120, slot: "neck", shape: "collar",  col: "#2E6FD9", for: ["dog", "cat", "rabbit"] },
-    bandana:   { id: "bandana",   kind: "wear", name: "Bandana",         price: 180, slot: "neck", shape: "bandana", col: "#F2B01E", for: ["dog", "cat"] },
-    bowtie:    { id: "bowtie",    kind: "wear", name: "Shabbos bow tie", price: 220, slot: "neck", shape: "bowtie",  col: "#1B1B26", for: ["dog", "cat", "parrot"] },
+    bandana:   { id: "bandana",   kind: "wear", name: "Bandana",         price: 180, slot: "neck", shape: "bandana", col: "#17A7B8", trim: "#FFFFFF", for: ["dog", "cat"] },
+    bowtie:    { id: "bowtie",    kind: "wear", name: "Shabbos bow tie", price: 220, slot: "neck", shape: "bowtie",  col: "#C2185B", trim: "#FFD54F", for: ["dog", "cat", "parrot"] },
     sweater:   { id: "sweater",   kind: "wear", name: "Knitted sweater", price: 350, slot: "body", shape: "sweater", col: "#C2456B", for: ["dog", "cat"] },
     raincoat:  { id: "raincoat",  kind: "wear", name: "Yellow raincoat", price: 400, slot: "body", shape: "sweater", col: "#F6D21C", for: ["dog"] },
 };

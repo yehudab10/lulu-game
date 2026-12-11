@@ -57,7 +57,7 @@ export function makeBall(r = 0.035) {
     return prop(g);
 }
 /** A goldfish bowl with water, gravel, a plant — and the fish, really swimming its little circle. */
-export function makeFishBowl(pet = { look: "gold" }, r = 0.13) {
+export function makeFishBowl(pet = { look: "gold" }, r = 0.17) {
     const g = new THREE.Group(); g.name = "fishBowl";
     g.add(mesh([
         part(new THREE.SphereGeometry(r * 0.86, 12, 5, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.28), "#E9D9A8", [0, r, 0]),
@@ -70,7 +70,7 @@ export function makeFishBowl(pet = { look: "gold" }, r = 0.13) {
     const gl = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12, 0, Math.PI * 2, Math.PI * 0.16, Math.PI * 0.84), glass()); gl.position.y = r; gl.renderOrder = 3; g.add(gl);
     const rim = mesh([part(new THREE.TorusGeometry(r * 0.5, r * 0.045, 6, 18), "#DFF3FA", [0, r * 1.86, 0], [Math.PI / 2, 0, 0])]); g.add(rim);
     const fish = makeAnimal("goldfish", { look: pet.look || "gold", shadow: false, clip: "swim" });
-    fish.group.scale.multiplyScalar(r / 0.13 * 0.95); g.add(fish.group);
+    fish.group.scale.multiplyScalar(r / 0.13 * 1.15);      // (cartoon scale: a goldfish you can see from across the room) g.add(fish.group);
     let t = Math.random() * 6, look = 0;
     const update = dt => {
         t += dt * 0.55;
@@ -80,10 +80,10 @@ export function makeFishBowl(pet = { look: "gold" }, r = 0.13) {
         fish.update(dt);
     };
     update(0);
-    return prop(g, update, { pet: fish, kind: "bowl" });
+    return prop(g, update, { pet: fish, kind: "bowl", hello() { fish.set("happy", { restart: true, once: true, then: "swim" }); } });
 }
 /** A hamster cage: a tray of shavings, thin bars, a little house, a water bottle — and a WHEEL that spins when it runs. */
-export function makeCage(pet = { look: "golden" }, w = 0.42) {
+export function makeCage(pet = { look: "golden" }, w = 0.52) {
     const g = new THREE.Group(); g.name = "hamsterCage";
     const d = w * 0.62, h = w * 0.62, bars = [];
     for (let i = 0; i <= 10; i++) { const x = -w / 2 + (w * i) / 10; bars.push(part(new THREE.CylinderGeometry(0.0022, 0.0022, h, 4), "#C9CED6", [x, h / 2 + 0.03, d / 2]), part(new THREE.CylinderGeometry(0.0022, 0.0022, h, 4), "#C9CED6", [x, h / 2 + 0.03, -d / 2])); }
@@ -104,10 +104,10 @@ export function makeCage(pet = { look: "golden" }, w = 0.42) {
     for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI; wp.push(part(new THREE.BoxGeometry(R * 2, 0.004, 0.004), "#2F7FBF", [0, 0, -0.031], [0, 0, a])); }
     wheel.add(mesh(wp)); wheel.position.set(w * 0.18, 0.058 + R + 0.004, -d * 0.12); wheel.rotation.y = Math.PI / 2; g.add(wheel);
     const ham = makeAnimal("hamster", { look: pet.look || "golden", shadow: false, clip: "idle" });
-    g.add(ham.group);
+    ham.group.scale.multiplyScalar(1.45); g.add(ham.group);
     const S = { mode: "idle", t: 2 + Math.random() * 3, spin: 0, speed: 0 };
     const place = () => {
-        if (S.mode === "wheel") { ham.group.position.set(wheel.position.x, wheel.position.y - R + 0.006, wheel.position.z); ham.group.rotation.y = 0; }
+        if (S.mode === "wheel") { ham.group.position.set(wheel.position.x, wheel.position.y - R + 0.008, wheel.position.z); ham.group.rotation.y = 0; }
         else { ham.group.position.set(-w * 0.05, 0.058, d * 0.2); ham.group.rotation.y = 0.9; }
     };
     const update = dt => {
@@ -118,10 +118,10 @@ export function makeCage(pet = { look: "golden" }, w = 0.42) {
         ham.update(dt);
     };
     place(); update(0);
-    return prop(g, update, { pet: ham, wheel, state: S, kind: "cage", run() { S.mode = "idle"; S.t = 0; update(0); } });
+    return prop(g, update, { pet: ham, wheel, state: S, kind: "cage", run() { S.mode = "idle"; S.t = 0; update(0); }, hello() { if (S.mode !== "wheel") { S.t = 0; update(0); } } });
 }
 /** A turtle tank: glass sides, sand, a rock to bask on, a puddle — and the turtle, plodding about. */
-export function makeTank(pet = { look: "box" }, w = 0.5) {
+export function makeTank(pet = { look: "box" }, w = 0.6) {
     const g = new THREE.Group(); g.name = "turtleTank";
     const d = w * 0.6, h = w * 0.34;
     g.add(mesh([
@@ -135,7 +135,7 @@ export function makeTank(pet = { look: "box" }, w = 0.5) {
     ]));
     const gl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.985, h, d * 0.97), glass()); gl.position.y = 0.03 + h / 2; gl.renderOrder = 3; g.add(gl);
     const tu = makeAnimal("turtle", { look: pet.look || "box", shadow: false, clip: "idle" });
-    g.add(tu.group);
+    tu.group.scale.multiplyScalar(1.35); g.add(tu.group);
     const S = { x: 0, z: 0, h: 1, tx: 0.1, tz: 0.05, wait: 1 };
     const update = dt => {
         const dx = S.tx - S.x, dz = S.tz - S.z, L = Math.hypot(dx, dz);
@@ -144,7 +144,7 @@ export function makeTank(pet = { look: "box" }, w = 0.5) {
         tu.group.position.set(S.x, 0.05, S.z); tu.group.rotation.y = S.h; tu.update(dt);
     };
     update(0);
-    return prop(g, update, { pet: tu, kind: "tank" });
+    return prop(g, update, { pet: tu, kind: "tank", hello() { tu.set("happy", { restart: true, once: true, then: "idle" }); } });
 }
 /** A parrot's stand: a T-perch on a foot, a little dish. The bird itself is the caller's (it sits at `seat`). */
 export function makePerch(h = 1.05) {

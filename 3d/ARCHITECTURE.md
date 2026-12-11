@@ -4872,7 +4872,8 @@ and a `hud` heal every `COOK.every` s ≤ `COOK.heals`. Sharing: the host's `pur
 The owner, 2026-12-11: "a pet store and system in place. Must be viewable for all players. Must be integrated nicely.
 Maybe even combine the farmer system." Three parts on one base: THIS (the pet system + the animal kit), the pet store
 (`features/pets/store/`, `ci/petstore`) and Kugel Acres (`features/farm/`, `ci/farm`). Behind `data.js › SWITCH`
-(`?pets=1` / `?pets=0`; a test page only with `&enable=…pets…`); never in Dina's mode (`live()`). Report + the API
+(`?pets=1` / `?pets=0`; a test page only with `&enable=…pets…`); never in Dina's mode (`live()`); **never inside the
+iPhone app while `SWITCH.app` is false** (`isOn()` — the owner's call to flip; the store + the farm ask `ctx.pets.on()`). Report + the API
 contract for the two sibling features: `3d/docs/next/ci-pets.md`.
 
 - **Hard lines**: care is light — a pet never dies, runs away, is taken or sold; a neglected one sulks and "Ima fed it"
@@ -4889,7 +4890,7 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
   metres, colours, ears / tail / beak, looks, `extra` blobs on any bone). An animal is ONE `SkinnedMesh` = one draw call
   (+ a ground blob), vertex colours, built from ellipsoids / capsules with soft two-bone joints; what it wears is part of
   the same mesh. Clips are pose FUNCTIONS (`clips.js`), cross-faded; layers on top: wag, ears in the wind, blink, mood,
-  look-at. Budget by `ctx.gfx.tier`: a dog 1,160 / 2,160 / 3,520 triangles (LOW / MEDIUM / HIGH). `makeHerd` = one
+  look-at. Budget by `ctx.gfx.tier`: a dog ~1,400 / 2,600 / 4,300 triangles (LOW / MEDIUM / HIGH; ceilings in `petskit`). `makeHerd` = one
   instanced draw per pose, no skeletons (the farm). Test `petskit` (every species × clip, no NaN, the ceilings).
 - **In the world** (`world.js`, one `hook("tick")`): driving → the pet is parented to `ctx.car.tilt` at the passenger
   seat (the back when `car.attached.passenger` is taken), clip `ride`, `flap` from speed; hidden in a borrowed ride (its
