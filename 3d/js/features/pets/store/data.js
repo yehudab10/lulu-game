@@ -29,9 +29,9 @@ export const TUNE = {
 /** Which animals the shop keeps where: `sp` = a species id of the pet system (features/pets/data.js › SPECIES). One animal
  *  per LOOK stands in its pen (the look she picks on the card IS that animal); `more` = extra ones for company. */
 export const PENS = [
-    { id: "puppies", sp: "dog", more: 1, label: "Meet the puppies", title: "The puppies" },
-    { id: "kittens", sp: "cat", more: 1, label: "Meet the kittens", title: "The kittens" },
-    { id: "fish", sp: "goldfish", more: 9, label: "Look at the fish", title: "The goldfish" },
+    { id: "puppies", sp: "dog", more: 2, label: "Meet the puppies", title: "The puppies" },
+    { id: "kittens", sp: "cat", more: 2, label: "Meet the kittens", title: "The kittens" },
+    { id: "fish", sp: "goldfish", more: 11, label: "Look at the fish", title: "The goldfish" },
     { id: "birds", sp: "parrot", more: 0, label: "Say hi to the parrot", title: "The parrot" },
     { id: "rabbits", sp: "rabbit", more: 1, label: "Meet the rabbits", title: "The rabbits" },
     { id: "hamsters", sp: "hamster", more: 0, label: "Watch the hamster", title: "The hamster" },

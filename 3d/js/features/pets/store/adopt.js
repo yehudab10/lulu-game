@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { ctx, emit } from "../../../core/ctx.js";
 import { tone } from "../../interiors/fx.js";
 import * as kit from "../../shops/kit.js";
-import { openCard, cardTick, cardOpen, closeCard } from "../../shops/card.js";
+import { openCard, cardTick, cardOpen, closeCard, press, repaint } from "../../shops/card.js";
+import { icon } from "../../../core/icons.js";
 import * as H from "../../../hud.js";
 import { L, CHIPS, LOOK } from "./data.js";
 import { LAY, camTo, camBack } from "./layout.js";
@@ -39,12 +40,15 @@ export function meet(rt, penId) {
     let nameI = freeName(sp.id), got = null, cur = looks[0].id;
     const nextName = () => { const used = new Set((pets().mine() || []).filter(p => p.species === sp.id).map(p => p.nameIndex)); for (let k = 1; k <= names.length; k++) { const i = (nameI + k) % names.length; if (!used.has(i)) return i; } return nameI; };
     const clerkSays = t => { const o = rt.byId.clerk; if (o && !rt.disposed) rt.bubble(t, o.p.obj, 3.0); };
+    let shown = "";
+    const lookNow = () => looks.find(l => l.id === cur) || looks[0];
+    const asking = () => !!document.querySelector(".shops-card .dp-opt.confirm");
     const tiles = looks.map(lk => ({
         id: lk.id, kind: "pet", icon: pic(sp, lk), name: lk.name,
         price: () => lk.price,
         state: () => { const c = pets().canAdopt(sp.id, lk.id); return c.ok || c.why === "poor" ? "buy" : "na"; },
         tag: () => (pets().canAdopt(sp.id, lk.id).why === "full" ? "Full house" : ""),
-        desc: () => `<b>${names[nameI] || sp.name}</b> ${chipsOf(sp)}<br><small>${(L.opinion[sp.id] || L.opinion.any)[0]}</small>`,
+        desc: () => chipsOf(sp),
         buy: () => {
             const r = pets().adopt(sp.id, { name: nameI, look: lk.id });
             if (r.ok) {
@@ -55,18 +59,30 @@ export function meet(rt, penId) {
             return r;
         },
     }));
+    // THE BUTTON SAYS WHAT IT DOES: "Adopt Kugel · 900 (coin)" — a press asks ("Yes, adopt Kugel · 900"), the next one pays.
+    // The name is its own small control beside it (the next name on the pet system's list).
+    const coin = icon("coin", { size: 18 });
+    const buttons = [{ id: "adopt", cls: "pst-adopt",
+        label: () => { const lk = lookNow(), c = pets().canAdopt(sp.id, lk.id); return c.why === "full" ? "Your house is full (4 pets)" : `${asking() ? "Yes, adopt" : "Adopt"} <b>${names[nameI] || sp.name}</b> · ${lk.price.toLocaleString("en-US")} ${coin}`; },
+        action: () => press(cur) }];
+    if (names.length > 1) buttons.push({ id: "name", cls: "alt pst-name", label: () => `${names[nameI]} ↻`, action: () => { nameI = nextName(); tone(880, 0.04, "triangle", 0.05); } });
     return rt.runMode({
         start() {
-            camTo(rt, lay, THREE);        // (the camera comes in close on the pen: the animal is the picture, the card sits under it)
+            camTo(rt, lay, THREE);        // (the lens goes to THAT animal: big, at its eye level; the card small underneath)
             P.want = cur;
-            openCard({
+            const el = openCard({
                 title: `<span class="pst-t">${svgMark(18)} ${P.def.title || sp.name}</span>`, tiles, focus: cur,
                 onFocus: id => { cur = id; P.want = id; tone(740, 0.05, "sine", 0.05, 990); },
-                buttons: names.length > 1 ? [{ id: "name", label: () => `Name · <b>${names[nameI]}</b>`, action: () => { nameI = nextName(); tone(880, 0.04, "triangle", 0.05); } }] : [],
+                buttons,
                 onPoor: () => clerkSays(L.poor),
             });
+            if (el && el.classList) el.classList.add("pst-card", looks.length < 2 ? "pst-one" : "pst-many");
         },
-        update(r, dt, Pin) { return !cardTick(Pin); },
+        update(r, dt, Pin) {
+            const open = cardTick(Pin), key = cur + "|" + nameI + "|" + (open && asking() ? 1 : 0);
+            if (open && key !== shown) { shown = key; repaint(); }       // (the button's words follow the look, the name, the ask)
+            return !open;
+        },
         stop() { if (cardOpen()) closeCard(true); if (!got || rt.disposed) { P.want = null; camBack(rt); } },
     }).then(() => (got && !rt.disposed ? walkOut(rt, P, got) : null));
 }

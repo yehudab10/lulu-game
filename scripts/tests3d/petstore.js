@@ -57,7 +57,7 @@ module.exports = {
       return await t.until(`!!__lulu3d.ctx.petstore.debug.FS.f`, "the front is claimed in " + town, 8000);
     };
     const frontOf = () => g(`(() => { const f = ${D}.frontHere(); return f ? { id: f.id, name: f.name, key: f.key, st: f.st.state, state: ctx.storefronts.stateOf(f.id), door: f.door, facade: f.facade, nx: f.nx, nz: f.nz, ux: f.ux, uz: f.uz } : null; })()`);
-    const standAt = (front, dist, side) => g(`(() => { const F = ctx.foot.debug.F, f = ${JSON.stringify(front)}; F.pos.set(f.facade.x + f.nx * ${dist} - f.ux * ${side}, 0.05, f.facade.z + f.nz * ${dist} - f.uz * ${side}); F.phase = "walk"; if (ctx.foot.face) ctx.foot.face(Math.atan2(-f.nx, -f.nz)); if (ctx.cam && ctx.cam.free) ctx.cam.free.yaw = Math.atan2(-f.nx, -f.nz); return true; })()`);
+    const standAt = (front, dist, side) => g(`(() => { const F = ctx.foot.debug.F, f = ${JSON.stringify(front)}; F.pos.set(f.facade.x + f.nx * ${dist} - f.ux * ${side}, 0.05, f.facade.z + f.nz * ${dist} - f.uz * ${side}); F.phase = "walk"; if (ctx.foot.face) ctx.foot.face(Math.atan2(-f.nx, -f.nz)); if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.atan2(-f.nx, -f.nz); ctx.cam.free.pitch = ${process.env.PETSTORE_PITCH || 0.46}; } return true; })()`);
 
     // ════ 1. the front, both towns ════
     let front = null;
@@ -79,7 +79,7 @@ module.exports = {
         t.check(`${town}: …and are where the clock says (the same clock → the same spot, on any screen)`, await g(`(() => { const A = ${D}.AN, a = {}, b = {}; A.wander("${town}:pup0", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, a); A.wander("${town}:pup0", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, b); const c = A.wander("${town}:pup1", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, {}); return a.x === b.x && a.z === b.z && (c.x !== a.x || c.z !== a.z); })()`));
         if (!process.env.PETSTORE_NOFRONTPICS) for (const [h, lab] of [[12, "day"], [22, "night"]]) {
           await hour(h); await setDate(`2026-11-24T${h}:00`);
-          for (const [dist, side, tag] of [[8, 0, "street"], [3.4, -2.6, "pups"], [3.4, 2.6, "tank"]]) { await standAt(front, dist, side); await t.frames(40); await pic(`${town}-${tag}-${lab}`); }
+          for (const [dist, side, tag] of [[5.2, 0, "street"], [2.6, -2.6, "pups"], [2.6, 2.6, "tank"]]) { await standAt(front, dist, side); await t.frames(40); await pic(`${town}-${tag}-${lab}`); }
         }
         await hour(12); await setDate("2026-11-24T12:00");
       });
@@ -117,6 +117,10 @@ module.exports = {
       const a = await t.L(`${R}.data.pens.puppies.list.map(m => [m.x, m.z])`); await t.frames(50);
       const b = await t.L(`${R}.data.pens.puppies.list.map(m => [m.x, m.z])`);
       t.check("inside: the puppies move", a.some((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 0.03));
+      t.check("inside: the pens are full — five puppies + a sleeping pile, four kittens + sleepers, all in the front half by the rail", r.pens.puppies >= 5 && r.pens.kittens >= 4 && await t.L(`${R}.data.herds.length === 2 && ${R}.data.pens.puppies.list.every(m => m.z > -4.4)`));
+      await put(4.6, -2.2, Math.PI); await t.frames(70);
+      t.check("inside: she walks up to the rail — two puppies come over and look up at her", await t.L(`${R}.data.pens.puppies.list.filter(m => m.r > 0.8 && m.z > -3.7).length === 2`));
+      await pic("room-rail");
       if (TAG) for (const [x, z, ry, tag] of [[4, -1.5, Math.PI, "pups"], [-4, -1.5, Math.PI, "kittens"], [4.6, 0.1, Math.PI / 2, "tanks"], [-4.6, 0.2, -Math.PI / 2, "bench"], [2.2, 2.2, 0, "counter"], [-2.6, 2.6, 0, "shelves"], [5.2, 2.6, 0, "groom"], [-5.2, 2.6, 0, "vet"]]) { await put(x, z, ry); await pic(`room-${tag}`); }
     });
 
@@ -127,11 +131,15 @@ module.exports = {
       await t.L(`(${R}.use(${R}.hots.find(h => h.id === "puppies")), true)`);
       if (!await t.until(`!!document.querySelector(".shops-card .dp-opt")`, "the card opens", 8000)) return;
       await t.frames(40);
-      const c = await t.L(`({ tiles: [...document.querySelectorAll(".shops-card .dp-opt")].map(b => ({ id: b.dataset.opt, pic: !!b.querySelector("img.pst-pic, svg"), tag: b.querySelector("em").textContent })), want: ${R}.data.pens.puppies.want, name: (document.querySelector('[data-spbtn="name"]') || {}).textContent })`);
+      const c = await t.L(`({ tiles: [...document.querySelectorAll(".shops-card .dp-opt")].map(b => ({ id: b.dataset.opt, pic: !!b.querySelector("img.pst-pic, svg"), tag: b.querySelector("em").textContent })), want: ${R}.data.pens.puppies.want, name: (document.querySelector('[data-spbtn="name"]') || {}).textContent, adopt: (document.querySelector('[data-spbtn="adopt"]') || {}).textContent, coin: !!document.querySelector('[data-spbtn="adopt"] svg') })`);
       t.check("adopt: one tile per look, each with a picture and its fee", c.tiles.length === 3 && c.tiles.every(x => x.pic && /\d/.test(x.tag)), JSON.stringify(c));
-      t.check("adopt: a name from the pet system's list is picked (one button to change it)", /Name/.test(c.name || ""), String(c.name));
+      t.check("adopt: THE button says what it does — Adopt <name> · the fee, with a drawn coin", /Adopt\s*Kugel\s*·\s*900/.test(c.adopt || "") && c.coin, JSON.stringify([c.adopt, c.coin]));
+      t.check("adopt: the name is its own small control (the next name on the pet system's list)", /Kugel/.test(c.name || "") && !/Adopt/.test(c.name || ""), String(c.name));
+      await t.L(`(document.querySelector('[data-spbtn="name"]').click(), true)`); await t.frames(6);
+      const nm = await t.L(`[document.querySelector('[data-spbtn="name"]').textContent, document.querySelector('[data-spbtn="adopt"]').textContent]`);
+      t.check("adopt: a press on it picks the next name — and the button follows", /Cholent/.test(nm[0]) && /Adopt\s*Cholent/.test(nm[1]), JSON.stringify(nm));
       await t.frames(50);
-      const fr = await t.L(`(() => { const P = ${R}.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want); return { k: m.k, d: Math.hypot(m.x - 4.0, m.z + 3.32) }; })()`);
+      const fr = await t.L(`(() => { const P = ${R}.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want); return { k: m.k, d: Math.hypot(m.x - 4.0, m.z + 2.98) }; })()`);
       t.check("adopt: the puppy on the card trots to the front of the pen", fr.k > 0.8 && fr.d < 0.4, JSON.stringify(fr));
       await pic("card");
       // another look → another puppy comes forward
@@ -139,13 +147,16 @@ module.exports = {
       const fr2 = await t.L(`(() => { const P = ${R}.data.pens.puppies; return { want: P.want, ks: P.list.filter(x => x.first).map(x => [x.look, +x.k.toFixed(2)]) }; })()`);
       // (a first press on a for-sale tile asks; it also moved the focus)
       t.check("adopt: moving to another look brings THAT puppy forward, the first goes back to play", fr2.want === c.tiles[1].id && fr2.ks.find(x => x[0] === c.tiles[1].id)[1] > 0.8 && fr2.ks.find(x => x[0] === c.tiles[0].id)[1] < 0.3, JSON.stringify(fr2));
-      t.check("adopt: one press only asks — nothing is paid yet", await coins() === before && await g(`ctx.pets.mine().length`) === 0);
+      t.check("adopt: one press only asks — nothing is paid yet, and the button now says 'Yes, adopt … · 1,200'", await coins() === before && await g(`ctx.pets.mine().length`) === 0 && /Yes, adopt\s*Cholent\s*·\s*1,200/.test(await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`)), await t.L(`document.querySelector('[data-spbtn="adopt"]').textContent`));
+      // the close-up: the animal is big in the picture (its head a good way up the screen, not a speck)
+      const big = await t.L(`(() => { const r = ${R}, P = r.data.pens.puppies, m = P.list.find(x => x.first && x.look === P.want), cam = r.set.camera, v = m.a.obj.position.clone(); const d = cam.position.distanceTo(v); const fov = cam.fov * Math.PI / 180; return { d, share: 0.45 / (2 * d * Math.tan(fov / 2)) }; })()`);
+      t.check("adopt: the camera is ON the animal (it fills about a third of the picture's height)", big.d < 3.2 && big.share > 0.16, JSON.stringify(big));
       const fee = await g(`ctx.pets.species().find(s => s.id === "dog").looks.find(l => l.id === "${c.tiles[1].id}").price`);
       await card(`C.press("${c.tiles[1].id}")`);
       await t.frames(10);
       const after = await coins(), mine = await g(`ctx.pets.mine()`);
       t.check(`adopt: the second press adopts — exactly the fee (${fee}) leaves her pocket`, before - after === fee, `${before} → ${after}`);
-      t.check("adopt: she owns it, with the look and the name she picked", mine.length === 1 && mine[0].species === "dog" && mine[0].look === c.tiles[1].id && !!mine[0].name, JSON.stringify(mine));
+      t.check("adopt: she owns it, with the look and the name she picked", mine.length === 1 && mine[0].species === "dog" && mine[0].look === c.tiles[1].id && mine[0].name === "Cholent", JSON.stringify(mine));
       await t.until(`!!(${R}.data.fols && ${R}.data.fols.length) && !${R}.mode`, "the card closes, it walks out to her", 12000);
       t.check("adopt: the card is away", !await card(`C.cardOpen()`));
       await t.frames(30);
@@ -252,6 +263,12 @@ module.exports = {
       await t.frames(70);
       t.check("shared: …it really walks to the front", await t.L(`${R}.data.pens.kittens.list.find(m => m.first && m.look === "tuxedo").k > 0.8`));
       await t.L(`(() => { const rt = ${R}; window.__pstMate.obj.removeFromParent(); return true; })()`); await t.frames(10);
+      // the picture: another player is meeting a kitten, she watches it walk to the front
+      await put(-2.6, -1.5, Math.PI + 0.5);
+      await t.L(`(__lulu3d.ctx.petstore.debug.SH.fakeMate(${R}, (1 << 7) | (1 << 12), -4.0, -2.3, Math.PI), true)`);
+      await t.frames(90); await pic("two-players");
+      t.check("shared: with another player at the kittens, their kitten sits in the open gateway", await t.L(`(() => { const m = ${R}.data.pens.kittens.list.find(x => x.first && x.look === "tabby"); return m.k > 0.8 && Math.abs(m.z + 2.98) < 0.2; })()`));
+      await t.L(`(__lulu3d.ctx.petstore.debug.SH.fakeMate(${R}, null), true)`); await t.frames(10);
       t.check("shared: a player who leaves takes their pet with them", await t.L(`${R}.data.mateFols.size === 0 && !${R}.data.pens.kittens.mates.size`));
     });
 
@@ -262,6 +279,8 @@ module.exports = {
       await t.L(`(${R}.leave(), true)`);
       await t.until(`__lulu3d.state === "footRun"`, "back on the sidewalk", 20000);
       t.check("leave: walking out with a new pet tells the pet system (the hook for Ima's line)", await t.L(`!!(window.__pstHome && window.__pstHome.pet && window.__pstHome.pet.species === "dog")`));
+      await g(`(() => { const f = ${JSON.stringify(front)}; if (ctx.foot.face) ctx.foot.face(Math.atan2(f.nx, f.nz)); if (ctx.cam && ctx.cam.free) { ctx.cam.free.yaw = Math.atan2(f.nx, f.nz) + 2.4; } return true; })()`);
+      await t.frames(90); await pic("street-out");
     });
 
     // ════ back in with her dog: ONE dog at her heel (the pet system brings pets into rooms too — in here it steps aside) ════

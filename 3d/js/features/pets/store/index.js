@@ -37,6 +37,19 @@ css("petstore", `
 .shops-card .dp-opt > i .pst-pic { width: 46px; height: 46px; object-fit: contain; display: block; }
 .shops-card .dp-opt > i .pst-ic svg { display: block; }
 .pst-t { display: inline-flex; align-items: center; gap: 6px; }
+/* the adopt card: small, under the animal — one row of looks, the chips, then THE button (what it costs is on it) */
+.card.decor-card.shops-card.pst-card { width: min(560px, 100%); padding: 8px 12px 8px; }
+.pst-card .dp-row { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.pst-card.pst-one .dp-row { grid-template-columns: 96px; }
+.pst-card .dp-opt { min-height: 62px; }
+.pst-card .dp-desc { margin: 4px 2px 0; }
+.card.decor-card.shops-card.pst-card .menu { flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 6px; margin-top: 6px; }
+.pst-card .menu .btn { width: auto; min-width: 0; margin: 0; white-space: nowrap; }
+.pst-card .menu .btn.pst-adopt { flex: 1 1 auto; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pst-card .menu .btn.pst-adopt .ic { width: 18px; height: 18px; }
+.pst-card .menu .btn.pst-name, .pst-card .menu .btn.alt { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; font-size: 14px; }
+@media (max-width: 560px) { .card.decor-card.shops-card.pst-card .menu { flex-wrap: wrap; } .pst-card .menu .btn.pst-adopt { flex-basis: 100%; font-size: 16px; } .pst-card .menu .btn.pst-name, .pst-card .menu .btn.alt { flex: 1 1 0; } }
+@media (max-height: 460px) { .card.decor-card.shops-card.pst-card { width: min(520px, 100%); padding: 5px 10px 6px; } .pst-card .dp-opt { min-height: 46px; } .pst-card .dp-desc { display: none; } .pst-card .menu .btn.pst-adopt { font-size: 15px; } }
 body.tv .shops-card .dp-opt > i .pst-pic { width: 68px; height: 68px; }
 @media (max-width: 560px), (max-height: 460px) { .shops-card .dp-opt > i .pst-pic { width: 36px; height: 36px; } .shops-card .dp-opt > i .pst-ic svg { width: 30px; height: 30px; } }
 `);

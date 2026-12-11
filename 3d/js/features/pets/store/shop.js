@@ -127,8 +127,12 @@ export function tickFollower(rt, dt) {
         } else f.a.update(dt, { gait: f.sp === "goldfish" ? "swim" : "idle", mps: f.sp === "goldfish" ? 0.1 : 0 });
         if (f.puffT > 0) { f.puffT -= dt; }
     }
+    // (tests + pictures: a stand-in for another player — her figure + the bits she'd send)
+    if (D0.fake) { try { mate(rt, D0.fake.person, D0.fake.bits, dt); } catch (e) { /* */ } }
     // (new arrivals in a pen grow in)
     for (const id of Object.keys(D0.pens || {})) for (const m of D0.pens[id].list) if (m.grow != null && m.grow < 1) { m.grow = Math.min(1, m.grow + dt * 1.6); m.a.obj.scale.setScalar(0.01 + 0.99 * m.grow * m.grow * (3 - 2 * m.grow)); }
+    // (a player who has left: the animal they were meeting goes back to play)
+    for (const id of Object.keys(D0.pens || {})) for (const person of D0.pens[id].mates.keys()) if (!person.obj || !person.obj.parent) D0.pens[id].mates.delete(person);
     // (mates' pets whose owner has left)
     if (D0.mateFols) for (const [person, f] of D0.mateFols) if (!person.obj || !person.obj.parent) { f.a.obj.removeFromParent(); if (f.a.dispose) f.a.dispose(); D0.mateFols.delete(person); for (const id of Object.keys(D0.pens)) D0.pens[id].mates.delete(person); }
 }
@@ -258,7 +262,7 @@ export function suppliesCard(rt, kinds = null, title = "Supplies") {
     }));
     return rt.runMode({
         start() {
-            rt.focusAt = new THREE.Vector3(LAY.shelves.focus[0], LAY.shelves.focus[1], LAY.shelves.focus[2]);
+            camTo(rt, LAY.shelves, THREE);
             openCard({
                 title: `<span class="pst-t">${svgMark(18)} ${title}</span>`, tiles, focus: tiles[0] && tiles[0].id,
                 onFocus: id => showOn(rt, row(id)),
@@ -266,7 +270,7 @@ export function suppliesCard(rt, kinds = null, title = "Supplies") {
             });
         },
         update(r, dt, Pin) { return !cardTick(Pin); },
-        stop() { if (cardOpen()) closeCard(true); rt.focusAt = null; showOn(rt, null); refreshWear(rt); },
+        stop() { if (cardOpen()) closeCard(true); camBack(rt); showOn(rt, null); refreshWear(rt); },
     });
 }
 /** Her pets at her heel wear what the pet system says they wear. */
@@ -338,5 +342,13 @@ function exam(rt, f, who, at) {
         },
         stop() { rt.data.doing = null; camBack(rt); f.stay = null; f.gait = null; f.treat = false; },
     };
+}
+/** Tests / pictures: stand another player's figure in the room with these pose bits (null takes her away). */
+export function fakeMate(rt, bits, x = 5.0, z = -2.3, ry = Math.PI) {
+    const D0 = rt.data;
+    if (bits == null) { if (D0.fake) { D0.fake.person.obj.removeFromParent(); D0.fake = null; } return null; }
+    if (!D0.fake) { const rec = rt.person("pstMate", "luluPerson", { x, z, ry }, { name: "another player", colors: { Hair: "#2B1B12", Top: "#8E24AA", Bottom: "#4527A0" }, faceLulu: false }); D0.fake = { person: rec.p, bits }; }
+    D0.fake.bits = bits;
+    return D0.fake;
 }
 export const shopDebug = { shareBits, mate, showOn, STATE, heel, clockNow };

@@ -56,7 +56,7 @@ export function drop() {
         FS.g.traverse(o => { if (o.userData.petstoreOwn) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); } });
         FS.g = null;
     }
-    FS.animals = []; FS.backMat = null;
+    FS.animals = []; FS.backMat = null; FS.glass = null; FS.glassAdd = null;
     FS.f = null; FS.town = null;
 }
 
@@ -99,7 +99,7 @@ function texture(town) {
         const lamp = g.createRadialGradient(x0 + w / 2, y0 + 30, 10, x0 + w / 2, y0 + 30, 260); lamp.addColorStop(0, "rgba(255,255,255,.75)"); lamp.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = lamp; g.fillRect(x0, y0, w, h);
         // two shelves of goods
-        for (const sy of [96, 196]) {
+        for (const sy of [84]) {
             g.fillStyle = LOOK.wood2; g.fillRect(x0 + 18, y0 + sy, w - 36, 9);
             for (let i = 0; i < 9; i++) {
                 const bx = x0 + 28 + i * ((w - 56) / 9), bw = (w - 56) / 9 - 8, bh = 40 + ((i * 37 + sy + k * 13) % 26);
@@ -157,9 +157,9 @@ export { Merge };
 
 /** The bay windows' measures, in the front's own frame: x → her right as she faces the shop, y up, z out of the wall. */
 const DOORW = 0.62;
-export const BAY = { off: 2.62, hw: 1.42, d: 0.64, sill: 0.56, top: 2.46 };
-const TANK = { x0: -1.16, x1: 0.36, y0: BAY.sill + 0.3, y1: BAY.sill + 1.16, z0: 0.14, z1: 0.5 };
-const AREA_L = { x0: -1.1, x1: 1.1, z0: 0.16, z1: 0.48 }, AREA_CAT = { x0: 0.62, x1: 1.14, z0: 0.2, z1: 0.46 };
+export const BAY = { off: 2.62, hw: 1.42, d: 0.86, sill: 0.56, top: 2.46, deck: 0.98 };      // (deck: the display platform the animals stand on — at a passer-by's eye)
+const TANK = { x0: -1.2, x1: 0.3, y0: BAY.deck + 0.02, y1: BAY.deck + 0.98, z0: 0.16, z1: 0.66 };
+const AREA_L = { x0: -1.05, x1: 1.05, z0: 0.3, z1: 0.6 }, AREA_CAT = { x0: 0.7, x1: 1.1, z0: 0.34, z1: 0.56 };
 
 function look(f) {
     if (FS.g || !ctx.scene) return;
@@ -179,7 +179,8 @@ function look(f) {
         const cx = s * BAY.off, x0 = cx - BAY.hw, x1 = cx + BAY.hw;
         M.box(LOOK.teal, x0 - 0.06, x1 + 0.06, 0, BAY.sill - 0.06, 0, BAY.d + 0.04);                 // the plinth
         M.box(LOOK.cream, x0 - 0.1, x1 + 0.1, BAY.sill - 0.06, BAY.sill, 0, BAY.d + 0.08);           // its cap
-        M.box("#E9D3A8", x0, x1, BAY.sill, BAY.sill + 0.012, 0.02, BAY.d);                           // the floor inside (wood shavings)
+        M.box(LOOK.wood2, x0, x1, BAY.sill, BAY.deck - 0.03, 0.02, BAY.d - 0.07);                    // the display platform…
+        M.box("#E9D3A8", x0, x1, BAY.deck - 0.03, BAY.deck, 0.02, BAY.d - 0.05);                     // …topped with wood shavings
         for (const px of [x0, x1]) M.box(LOOK.teal, px - 0.05, px + 0.05, BAY.sill, BAY.top, BAY.d - 0.06, BAY.d + 0.04);   // corner posts
         for (const px of [x0, x1]) M.box(LOOK.cream, px - 0.03, px + 0.03, BAY.sill, BAY.top, 0, BAY.d - 0.06);             // side panels
         M.box(LOOK.teal, x0 - 0.1, x1 + 0.1, BAY.top, BAY.top + 0.12, 0, BAY.d + 0.08);              // the lintel
@@ -187,15 +188,14 @@ function look(f) {
     }
     // the left window's things: a bed, a ball, a chew bone
     { const cx = -BAY.off;
-      M.box("#7E57C2", cx + 0.6, cx + 1.2, BAY.sill + 0.012, BAY.sill + 0.09, 0.1, 0.44); M.box("#B39DDB", cx + 0.66, cx + 1.14, BAY.sill + 0.09, BAY.sill + 0.12, 0.14, 0.4);
-      const ball = new THREE.SphereGeometry(0.07, 10, 8).toNonIndexed(); ball.translate(cx - 0.75, BAY.sill + 0.08, 0.42); M.add(ball, "#E53935"); }
+      M.box("#7E57C2", cx + 0.72, cx + 1.3, BAY.deck, BAY.deck + 0.07, 0.08, 0.3); M.box("#B39DDB", cx + 0.78, cx + 1.24, BAY.deck + 0.07, BAY.deck + 0.1, 0.11, 0.27);
+      const ball = new THREE.SphereGeometry(0.07, 10, 8).toNonIndexed(); ball.translate(cx - 1.15, BAY.deck + 0.07, 0.62); M.add(ball, "#E53935"); }
     // the right window's things: the tank's stand + gravel + two plants, a cushion for the kitten
     { const cx = BAY.off;
-      M.box(LOOK.wood, cx + TANK.x0 - 0.04, cx + TANK.x1 + 0.04, BAY.sill + 0.012, TANK.y0, TANK.z0 - 0.03, TANK.z1 + 0.03);
       M.box("#D7C9A8", cx + TANK.x0, cx + TANK.x1, TANK.y0, TANK.y0 + 0.05, TANK.z0, TANK.z1);
       M.box("#3E2F25", cx + TANK.x0 - 0.02, cx + TANK.x1 + 0.02, TANK.y1, TANK.y1 + 0.04, TANK.z0 - 0.02, TANK.z1 + 0.02);      // the lid
-      for (const [px, h] of [[-0.9, 0.44], [-0.3, 0.3], [0.16, 0.52]]) { const c = new THREE.ConeGeometry(0.05, h, 5).toNonIndexed(); c.translate(cx + px, TANK.y0 + 0.05 + h / 2, 0.24); M.add(c, "#2E9E5B"); }
-      M.box(LOOK.coral, cx + 0.58, cx + 1.2, BAY.sill + 0.012, BAY.sill + 0.07, 0.14, 0.52); }
+      for (const [px, h] of [[-0.9, 0.44], [-0.3, 0.3], [0.16, 0.52]]) { const c = new THREE.ConeGeometry(0.05, h, 5).toNonIndexed(); c.translate(cx + px, TANK.y0 + 0.05 + h / 2, 0.26); M.add(c, "#2E9E5B"); }
+      M.box(LOOK.coral, cx + 0.58, cx + 1.24, BAY.deck, BAY.deck + 0.05, 0.22, 0.7); }
     // the door's frame + its step
     M.box(LOOK.teal, -DOORW - 0.1, -DOORW, 0, BAY.top + 0.1, 0, 0.12); M.box(LOOK.teal, DOORW, DOORW + 0.1, 0, BAY.top + 0.1, 0, 0.12);
     M.box(LOOK.teal, -DOORW - 0.1, DOORW + 0.1, BAY.top, BAY.top + 0.12, 0, 0.12);
@@ -223,7 +223,7 @@ function look(f) {
     pos.length = uv.length = idx.length = 0;
     [-1, 1].forEach((s, k) => {
         const cx = s * BAY.off, u0 = k * (CELL.w + 16) / TW, u1 = u0 + CELL.w / TW;
-        quad(cx - BAY.hw, cx + BAY.hw, BAY.sill, BAY.top, 0.045, u0, V(CELL.y + CELL.h), u1, V(CELL.y));
+        quad(cx - BAY.hw, cx + BAY.hw, BAY.deck, BAY.top, 0.045, u0, V(CELL.y + CELL.h), u1, V(CELL.y));
     });
     quad(-DOORW, DOORW, 0.1, BAY.top, 0.06, DOOR.x / TW, V(DOOR.y + DOOR.h), (DOOR.x + DOOR.w) / TW, V(DOOR.y));
     geoB.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geoB.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geoB.setIndex(idx);
@@ -247,6 +247,7 @@ function look(f) {
         for (const s of [-1, 1]) { const cx = s * BAY.off, b = gp.length / 3; gp.push(cx - BAY.hw, BAY.sill, BAY.d, cx + BAY.hw, BAY.sill, BAY.d, cx + BAY.hw, BAY.top, BAY.d, cx - BAY.hw, BAY.top, BAY.d); gi.push(b, b + 1, b + 2, b, b + 2, b + 3); }
         const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setIndex(gi);
         const glass = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: LOOK.glass, transparent: true, opacity: 0.13, depthWrite: false }));
+        FS.glass = glass.material;
         glass.userData.petstoreOwn = true; glass.renderOrder = 4; glass.name = "petstoreGlass";
         G.add(glass);
     }
@@ -275,7 +276,7 @@ function populate() {
     if (!G || !FS.pending) return;
     for (const c of cast(FS.pending.town)) {
         // (behind glass they're PUPPIES: smaller than the dog she takes home)
-        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 0.68 : c.kind === "cat" ? 0.8 : 1 });
+        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 1.0 : c.kind === "cat" ? 1.05 : 2.6 + h01(c.key, 2) * 1.2 });
         G.add(a.obj);
         FS.animals.push(Object.assign(c, { a }));
     }
@@ -292,6 +293,14 @@ export function tick(dt) {
     const want = shopOpen() ? 1 : 0.34;
     FS.night += (want - FS.night) * Math.min(1, (dt || 0.016) * 2);
     if (FS.backMat) FS.backMat.color.setScalar(FS.night);
+    // (after dark the lamps inside light the animals: the glass adds their warm light — a window you can read from across
+    //  the street; shut, only the tank's glow is left)
+    if (FS.glass) {
+        const dark = ctx.atmos && typeof ctx.atmos.night === "number" ? Math.min(1, Math.max(0, (ctx.atmos.night - 0.2) / 0.5)) : 0, lit = dark * (FS.night > 0.7 ? 1 : 0.25);
+        const add = lit > 0.05;
+        if (FS.glassAdd !== add) { FS.glassAdd = add; FS.glass.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending; FS.glass.color.set(add ? "#FFB060" : LOOK.glass); FS.glass.needsUpdate = true; }
+        FS.glass.opacity = add ? 0.3 * lit : 0.13;
+    }
     if (!near) return;
     if (FS.pending) populate();
     const T = clockNow();
@@ -303,13 +312,15 @@ export function tick(dt) {
             c.a.update(dt, { gait: "swim" });
         } else if (c.kind === "cat") {
             wander(c.key, T, AREA_CAT, { leg: 9, rest: 0.8 }, _w);
-            o.position.set(BAY.off + _w.x, BAY.sill + 0.07, _w.z);
+            o.position.set(BAY.off + _w.x, BAY.deck + 0.05, _w.z);
             // (the kitten watches the fish: resting, she faces the tank)
             o.rotation.y = _w.rest >= 0 ? -Math.PI / 2 + Math.sin(T * 0.6) * 0.25 : _w.h;
             c.a.update(dt, { gait: "sit" });
         } else {
             wander(c.key, T, AREA_L, { leg: 2.6, rest: 0.34 }, _w);
-            o.position.set(-BAY.off + _w.x, BAY.sill + 0.012, _w.z); o.rotation.y = _w.h;
+            o.position.set(-BAY.off + _w.x, BAY.deck, _w.z);
+            // (in a window they parade: mostly side-on to the street, a turn of the head toward the glass)
+            o.rotation.y = _w.rest >= 0 ? Math.sin(_w.leg * 1.7) * 0.9 : (Math.cos(_w.h) >= 0 ? 0 : 0) + Math.sign(Math.sin(_w.h) || 1) * 1.25;
             // (a rest is a tumble, a sit or a play-bow — which, from the leg's own dice)
             const r = h01(c.key, _w.leg + 99);
             c.a.update(dt, { gait: r < 0.35 ? "roll" : r < 0.6 ? "play" : r < 0.8 ? "sniff" : "sit", n: _w.leg, wag: 0.7 });

@@ -19,6 +19,7 @@ import { bakeBoxes } from "../../interiors/dress.js";
 import * as kit from "../../shops/kit.js";
 import { PENS, L, SIGN, LOOK } from "./data.js";
 import { make, speciesById, looksOf, clockNow, wander, swim, h01 } from "./animals.js";
+import { makeHerd } from "../rig.js";
 import { drawMark } from "./art.js";
 import { meet } from "./adopt.js";
 import { supplies, groom, checkup, ask, follower, tickFollower, shareBits, mate, onLeave } from "./shop.js";
@@ -130,9 +131,13 @@ function build(rt) {
         out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
         return out;
     };
-    const backTex = canvasPlane(rt.set, 1, 0.5, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9AF0FF"); gr.addColorStop(1, "#1C8FB8"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.5)"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc((i * 53) % w, h - ((i * 29) % h), 2 + (i % 3), 0, 7); g.fill(); } }, { px: 128 });
+    const backTex = canvasPlane(rt.set, 1, 0.5, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9AF0FF"); gr.addColorStop(1, "#1C8FB8"); g.fillStyle = gr; g.fillRect(0, 0, w, h); const ray = g.createLinearGradient(0, 0, w, h); ray.addColorStop(0, "rgba(255,255,255,.28)"); ray.addColorStop(0.5, "rgba(255,255,255,0)"); g.fillStyle = ray; g.fillRect(0, 0, w, h); }, { px: 128 });
     { const m = new THREE.Mesh(mergeGeos(backGeos), backTex.mesh.material); rt.add(m); }
-    { const wm = rt.own(new THREE.MeshBasicMaterial({ color: "#5FD8F0", transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false })); const m = new THREE.Mesh(mergeGeos(waterGeos), wm); m.renderOrder = 3; rt.add(m); D0.water = m; }
+    { const wm = rt.own(new THREE.MeshBasicMaterial({ color: "#7FE3F5", transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false })); const m = new THREE.Mesh(mergeGeos(waterGeos), wm); m.renderOrder = 3; rt.add(m); D0.water = m; }
+
+    // bubbles: a few strings rising in every tank (ONE instanced draw)
+    { const n = low ? 18 : 36, im = new THREE.InstancedMesh(rt.own(new THREE.SphereGeometry(0.013, 6, 5)), rt.own(new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.75, toneMapped: false })), n);
+      im.frustumCulled = false; im.renderOrder = 2; rt.add(im); D0.bub = { im, n }; }
 
     // ── the bench (the camera's right): the hamster's cage + wheel, the rabbit hutch, the turtle's tank under a lamp ──
     grp = "bench";
@@ -224,9 +229,43 @@ function build(rt) {
     logo.mesh.material.transparent = true; logo.mesh.position.set((C.x0 + C.x1) / 2, 3.35, D / 2 - 0.035); logo.mesh.rotation.y = Math.PI; rt.add(logo.mesh);
 
     // two posters on the bench wall
-    const poster = (z, draw) => { const p = canvasPlane(rt.set, 1.3, 1.0, draw, { px: 256, lit: true }); p.mesh.position.set(-W / 2 + 0.03, 2.75, z); p.mesh.rotation.y = Math.PI / 2; rt.add(p.mesh); };
+    const poster = (z, draw) => { const p = canvasPlane(rt.set, 1.3, 1.0, draw, { px: 256, lit: true }); p.mesh.position.set(-W / 2 + 0.03, 2.3, z); p.mesh.rotation.y = Math.PI / 2; rt.add(p.mesh); };
     poster(-1.2, (g, w, h) => { g.fillStyle = LOOK.coral; g.fillRect(0, 0, w, h); g.fillStyle = LOOK.cream; g.fillRect(8, 8, w - 16, h - 16); drawMark(g, w / 2, h * 0.38, h * 0.5, { bubble: LOOK.teal }); drawLines(g, "ADOPT.\nDON'T KVETCH.", w / 2, h * 0.79, h * 0.11, LOOK.teal2); });
     poster(1.4, (g, w, h) => { g.fillStyle = LOOK.teal; g.fillRect(0, 0, w, h); g.fillStyle = LOOK.cream; g.fillRect(8, 8, w - 16, h - 16); drawLines(g, "PLEASE DON'T\nTAP THE GLASS", w / 2, h * 0.36, h * 0.12, LOOK.ink); drawLines(g, "the fish write reviews", w / 2, h * 0.72, h * 0.085, LOOK.coral, { weight: 600 }); });
+
+    // ── the walls, high up (an upright phone sees a lot of wall): bunting along the back, a painted frieze down both
+    //    sides, a clock, leads + toys hanging over the shelves — the shop's colours, ONE canvas each ──
+    const paw = (g, x, y, r, c, rot = 0) => { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c; g.beginPath(); g.ellipse(0, r * 0.35, r * 0.62, r * 0.5, 0, 0, 7); g.fill(); for (const [dx, dy] of [[-0.62, -0.25], [-0.22, -0.62], [0.22, -0.62], [0.62, -0.25]]) { g.beginPath(); g.ellipse(dx * r, dy * r, r * 0.2, r * 0.26, 0, 0, 7); g.fill(); } g.restore(); };
+    const bunting = canvasPlane(rt.set, W - 0.4, 0.8, (g, w, h) => {
+        g.clearRect(0, 0, w, h);
+        g.strokeStyle = "#5D4A3A"; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = 8 + Math.pow(Math.sin(x / w * Math.PI * 6), 2) * h * 0.2; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
+        const cols = [LOOK.coral, LOOK.teal, "#F4C542", LOOK.cream, "#7E57C2"], n = 36;
+        for (let i = 0; i < n; i++) { const x = (i + 0.5) * w / n, y = 8 + Math.pow(Math.sin(x / w * Math.PI * 6), 2) * h * 0.2, fw = w / n * 0.42; g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(x - fw, y); g.lineTo(x + fw, y); g.lineTo(x, y + h * 0.55); g.fill(); if (i % 5 === 3) paw(g, x, y + h * 0.2, fw * 0.5, "rgba(43,58,58,.55)"); }
+    }, { px: 1024 });
+    bunting.mesh.material.transparent = true; bunting.mesh.material.alphaTest = 0.4; bunting.mesh.position.set(0, WALL - 0.42, D / 2 - 0.05); bunting.mesh.rotation.y = Math.PI; rt.add(bunting.mesh);
+    for (const s of [-1, 1]) {
+        const fr = canvasPlane(rt.set, D - 0.6, 1.25, (g, w, h) => {
+            g.fillStyle = s > 0 ? "#DDF2EE" : "#FFE3D6"; g.fillRect(0, 0, w, h);
+            g.fillStyle = s > 0 ? LOOK.teal : LOOK.coral; g.fillRect(0, 0, w, h * 0.07); g.fillRect(0, h * 0.93, w, h * 0.07);
+            // a trail of paw prints walking along the wall, the mark between them
+            for (let i = 0; i < 16; i++) { const x = (i + 0.5) * w / 16, up = i % 2; paw(g, x, h * (up ? 0.36 : 0.64), h * 0.13, s > 0 ? "rgba(30,138,138,.5)" : "rgba(255,122,89,.55)", 1.57 + (up ? -0.25 : 0.25)); }
+            for (const x of [0.2, 0.5, 0.8]) drawMark(g, w * x, h * 0.5, h * 0.62, { bubble: "#FFFFFF" });
+        }, { px: 1024, lit: true });
+        fr.mesh.position.set(s * (W / 2 - 0.03), 3.55, 0.1); fr.mesh.rotation.y = -s * Math.PI / 2; rt.add(fr.mesh);
+    }
+    // the clock over Dr. Katz (its hands at ten past ten, like every clock in every shop)
+    const clock = canvasPlane(rt.set, 0.8, 0.8, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = LOOK.teal2; g.beginPath(); g.arc(w / 2, w / 2, w * 0.49, 0, 7); g.fill(); g.fillStyle = "#FFFDF6"; g.beginPath(); g.arc(w / 2, w / 2, w * 0.42, 0, 7); g.fill();
+        g.fillStyle = LOOK.ink; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(w / 2 + Math.sin(a) * w * 0.35, w / 2 - Math.cos(a) * w * 0.35, i % 3 ? w * 0.012 : w * 0.024, 0, 7); g.fill(); }
+        g.strokeStyle = LOOK.ink; g.lineCap = "round"; g.lineWidth = w * 0.035; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 - w * 0.17, w / 2 - w * 0.1); g.stroke(); g.lineWidth = w * 0.022; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + w * 0.12, w / 2 - w * 0.27); g.stroke();
+        paw(g, w / 2, w * 0.7, w * 0.07, LOOK.coral); }, { px: 256, lit: true });
+    clock.mesh.material.transparent = true; clock.mesh.material.alphaTest = 0.5; clock.mesh.position.set(-3.9, 3.45, D / 2 - 0.035); clock.mesh.rotation.y = Math.PI; rt.add(clock.mesh);
+    // a rail of leads and collars hanging over the shelves, a net of balls
+    const rail = canvasPlane(rt.set, 3.2, 0.7, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = LOOK.wood2; g.fillRect(0, 4, w, 10);
+        const cols = ["#D7263D", "#2E6FD9", "#F2B01E", "#43A047", "#7E57C2", "#FF7A59", "#1E8A8A"];
+        for (let i = 0; i < 13; i++) { const x = (i + 0.5) * w / 13, c = cols[i % cols.length], len = h * (0.55 + ((i * 7) % 4) * 0.09);
+            g.strokeStyle = c; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.moveTo(x, 12); g.lineTo(x, len); g.stroke();
+            g.lineWidth = 5; g.beginPath(); g.ellipse(x, len + 9, 9, 11, 0, 0, 7); g.stroke(); g.fillStyle = "#C9D2D6"; g.fillRect(x - 5, 9, 10, 8); } }, { px: 512 });
+    rail.mesh.material.transparent = true; rail.mesh.material.alphaTest = 0.4; rail.mesh.position.set((LAY.shelves.x0 + LAY.shelves.x1) / 2 + 0.05, 3.42, D / 2 - 0.045); rail.mesh.rotation.y = Math.PI; rt.add(rail.mesh);
 
     // ── light: warm in the middle, cool off the tanks, orange under the turtle's lamp ──
     rt.pointLight("store", "#FFE2B8", 5.5, 16).position.set(0, 3.0, 0.2);
@@ -241,12 +280,20 @@ function build(rt) {
         if (!sp) continue;
         const looks = looksOf(sp), n = looks.length + (low ? Math.min(pen.more, 2) : pen.more), list = [];
         for (let i = 0; i < n; i++) {
-            const lk = looks[i % looks.length], a = make(sp.id, lk.id);
+            // (the fish come in a few sizes: big enough to see from the middle of the room)
+            const lk = looks[i % looks.length], a = make(sp.id, lk.id, pen.id === "fish" ? { scale: 2.0 + h01(pen.id + i, 3) * 1.6 } : {});
             rt.add(a.obj);
             list.push({ a, pen: pen.id, sp: sp.id, look: lk.id, key: `${pen.id}:${i}`, i, first: i < looks.length, k: 0, x: 0, y: 0, z: 0, h: 0 });
         }
         D0.pens[pen.id] = { def: pen, sp, list, want: null, mates: new Map(), gate: pen.id === "puppies" ? gP : pen.id === "kittens" ? gK : null, open: 0 };
     }
+
+    // …and the ones asleep in a pile (the kit's herd: ONE draw a pose — they only breathe): puppies on their bed, kittens on
+    // the cat tree and the cushion — a pen is never an empty floor
+    D0.herds = [];
+    const pile = (spId, list) => { try { const sp = speciesById(spId); if (!sp) return; const lk = looksOf(sp); const h = makeHerd(spId, list.map((q, i) => Object.assign({ look: lk[(i + 1) % lk.length].id }, q)), { tier: low ? "low" : "medium" }); rt.add(h.group); D0.herds.push(h); } catch (e) { console.warn("[petstore] pile", e); } };
+    pile("dog", [{ x: 5.35, y: 0.16, z: -4.42, h: 0.5, pose: "sleep" }, { x: 5.72, y: 0.16, z: -4.3, h: -2.2, pose: "sleep", scale: 0.9 }, { x: 5.5, y: 0.16, z: -4.12, h: 2.6, pose: "lie", scale: 0.85 }]);
+    pile("cat", [{ x: -5.7, y: 1.06, z: -4.45, h: 0.8, pose: "sleep" }, { x: -5.7, y: 0.56, z: -4.3, h: -0.9, pose: "lie", scale: 0.9 }, { x: -3.0, y: 0.09, z: -4.35, h: 2.2, pose: "sleep" }]);
 
     // ── the people ──
     const apron = { Top: LOOK.teal, Bottom: "#3A3A4A" };
@@ -278,11 +325,17 @@ const _w = {}, _f = new THREE.Vector3();
 /** Move every pen animal to where the clock says; the one that's wanted at the front goes there. */
 function animals(rt, dt) {
     const T = clockNow(), D0 = rt.data;
+    for (const h of D0.herds || []) h.update(T % 1000);
+    bubbles(rt, T);
     for (const id of Object.keys(D0.pens)) {
         const P = D0.pens[id], lay = LAY[id];
         // (who is wanted at the front: the look on HER card, or on another player's)
         let want = P.want;
         if (!want) for (const v of P.mates.values()) { want = v; break; }
+        // (she's standing at the rail: the two nearest come over and put their paws up)
+        const Lp = rt.lulu && rt.lulu.obj.position, atRail = lay.rail != null && Lp && !rt.mode && Lp.z < lay.rail + 2.0 && Lp.x > lay.area.x0 - 0.8 && Lp.x < lay.area.x1 + 0.8;
+        let greet = 0;
+        if (P.gate && want) P.open = Math.max(P.open, 0.3);
         for (const m of P.list) {
             if (m.gone) continue;
             const o = m.a.obj, front = want === m.look && m.first;
@@ -306,6 +359,7 @@ function animals(rt, dt) {
                 wander(m.key, T, lay.area, slow ? { leg: 16, rest: 0.6 } : id === "kittens" ? { leg: 4.4, rest: 0.5 } : { leg: 2.9, rest: 0.34 }, _w);
                 x = _w.x; z = _w.z; y = lay.y; h = _w.h; n = _w.leg;
                 const r = h01(m.key, _w.leg + 99);
+                if (slow) { y = lay.y + (_w.rest >= 0 ? 0 : -0.02); }
                 gait = id === "puppies" ? (r < 0.3 ? "roll" : r < 0.55 ? "play" : r < 0.75 ? "sniff" : "sit") : id === "kittens" ? (r < 0.35 ? "lie" : r < 0.7 ? "sit" : "sniff") : id === "rabbits" ? (r < 0.5 ? "sniff" : "sit") : "idle";
             }
             if (m.k > 0.01 && lay.front) {
@@ -315,10 +369,19 @@ function animals(rt, dt) {
                 let dh = (f.h != null ? f.h : h) - h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h += dh * e;
                 if (m.k > 0.85 && id !== "fish" && id !== "birds") gait = "sit";
             }
+            const hi = atRail && !front && greet < 2 && m.i < 3;
+            if (hi) greet++;
+            m.r = (m.r || 0) + ((hi ? 1 : 0) - (m.r || 0)) * Math.min(1, dt * 2.6);
+            if (m.r > 0.01) {
+                const e = m.r * m.r * (3 - 2 * m.r), rx = Math.max(lay.area.x0, Math.min(lay.area.x1, Lp.x + (greet === 1 ? -0.38 : 0.38)));
+                x += (rx - x) * e; z += (lay.rail - 0.16 - z) * e;
+                let dh = 0 - h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h += dh * e;
+                if (m.r > 0.85) { gait = "beg"; n = Math.floor(T / 3.2) + m.i; }
+            }
             m.x = x; m.y = y; m.z = z; m.h = h;
             if (!m.held) { o.position.set(x, y, z); o.rotation.y = h; }
             // (the one at the front looks up at her and wags)
-            const up = m.k > 0.6 && rt.lulu;
+            const up = (m.k > 0.6 || m.r > 0.6) && rt.lulu;
             if (up) { _f.copy(rt.lulu.obj.position); _f.y += 1.35; }
             m.a.look(up ? _f : null);
             m.a.update(dt, { gait, n, mps, wag: up ? 1 : id === "puppies" ? 0.5 : 0 });
@@ -326,6 +389,20 @@ function animals(rt, dt) {
         // the gate swings when one walks out
         if (P.gate) { const want2 = P.open > 0 ? 1 : 0; P.open = Math.max(0, P.open - dt); P.swing = (P.swing || 0) + (want2 - (P.swing || 0)) * Math.min(1, dt * 5); P.gate.rotation.y = -P.swing * 1.5; }
     }
+}
+
+const _bm = new THREE.Matrix4();
+/** The bubble strings: each rises in its tank on the clock (the same for everyone), a little wobble. */
+function bubbles(rt, T) {
+    const B = rt.data.bub;
+    if (!B) return;
+    for (let i = 0; i < B.n; i++) {
+        const t = TANKS[i % TANKS.length], col = h01("bub", i), u = ((T * (0.22 + h01("bs", i) * 0.14) + h01("bp", i)) % 1 + 1) % 1, s = 0.6 + u * 0.9;
+        _bm.makeScale(s, s, s);
+        _bm.setPosition(t.x0 + 0.12 + h01("bx", i) * 0.2, t.y0 + 0.08 + u * (t.y1 - t.y0 - 0.14), t.z0 + 0.18 + col * (t.z1 - t.z0 - 0.36) + Math.sin(T * 3 + i) * 0.012);
+        B.im.setMatrixAt(i, _bm);
+    }
+    B.im.instanceMatrix.needsUpdate = true;
 }
 
 function tick(rt, dt) {
