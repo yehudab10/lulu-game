@@ -16,6 +16,7 @@
 import * as THREE from "three";
 import { ctx, hook, css, on } from "../../../core/ctx.js";
 import { SWITCH } from "../data.js";
+import { isNative } from "../../native/cap.js";
 import { ID, TUNE, FRONTS, PENS, L } from "./data.js";
 import { FS, claimTown, drop, frontHere, enter, shopOpen, tick as frontTick, BAY } from "./front.js";
 import * as AN from "./animals.js";
@@ -24,7 +25,13 @@ import * as SH from "./shop.js";
 
 // ── the switch: THE PETS SWITCH (features/pets/data.js › SWITCH — `?pets=1`, a test page with &enable=…pets…). The store has
 //    none of its own: off → both fronts keep their COMING SOON paper, the room can't be entered, nothing is sold. ──
-const switchOn = () => !!SWITCH.on;
+// 🍎 THE IPHONE APP: the store is OFF there until the owner says otherwise (the App Store notes say the pet shop is switched
+//    off and can't be enabled — coordinator, 2026-12-11). It follows the pet system's own answer (`ctx.pets.on()`, which
+//    carries the app brake) AND checks the app itself (`SWITCH.app`, unset = off), so both have to say yes: in the app both
+//    fronts stay COMING SOON — no door, no pin, no room, nothing sold — and a `?pets=1` there changes nothing.
+const APP = { test: null };
+const inApp = () => (APP.test != null ? APP.test : isNative());
+const switchOn = () => !!SWITCH.on && !(inApp() && !SWITCH.app) && !(ctx.pets && typeof ctx.pets.on === "function" && !ctx.pets.on());
 
 css("petstore", `
 .shops-card .dp-opt > i .pst-pic { width: 46px; height: 46px; object-fit: contain; display: block; }
@@ -69,5 +76,5 @@ ctx.petstore = {
     open: () => shopOpen(),
     front: () => { const f = frontHere(); return f ? { id: f.id, town: FS.town, door: { x: f.door.x, z: f.door.z } } : null; },
     on_(v = true) { SWITCH.on = !!v; },
-    debug: { THREE, SH, ID, SWITCH, FS, TUNE, FRONTS, PENS, L, BAY, AN, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen },
+    debug: { THREE, SH, APP, ID, SWITCH, FS, TUNE, FRONTS, PENS, L, BAY, AN, ROOM_ID, claimTown, drop, frontHere, enter, shopOpen },
 };

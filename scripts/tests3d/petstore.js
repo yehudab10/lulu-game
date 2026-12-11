@@ -75,10 +75,10 @@ module.exports = {
         t.check(`${town}: the window animals move`, w.p.some((p, i) => Math.hypot(p[0] - w2[i][0], p[1] - w2[i][1]) > 0.02), JSON.stringify([w.p[0], w2[0]]));
         t.check(`${town}: …and are where the clock says (the same clock → the same spot, on any screen)`, await g(`(() => { const A = ${D}.AN, a = {}, b = {}; A.wander("${town}:pup0", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, a); A.wander("${town}:pup0", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, b); const c = A.wander("${town}:pup1", 1234.5, { x0: -1, x1: 1, z0: 0, z1: 1 }, {}, {}); return a.x === b.x && a.z === b.z && (c.x !== a.x || c.z !== a.z); })()`));
         if (!process.env.PETSTORE_NOFRONTPICS) for (const [h, lab] of [[12, "day"], [22, "night"]]) {
-          await hour(h);
+          await hour(h); await setDate(`2026-11-24T${h}:00`);
           for (const [dist, side, tag] of [[8, 0, "street"], [3.4, -2.6, "pups"], [3.4, 2.6, "tank"]]) { await standAt(front, dist, side); await t.frames(40); await pic(`${town}-${tag}-${lab}`); }
         }
-        await hour(12);
+        await hour(12); await setDate("2026-11-24T12:00");
       });
     }
     if (!front) return;
@@ -153,6 +153,11 @@ module.exports = {
       const f2 = await t.L(`(() => { const f = ${R}.data.fols[0], L = ${R}.lulu.obj.position; return Math.hypot(f.x - L.x, f.z - L.z); })()`);
       t.check("adopt: …and follows her across the room", f2 < 1.6, String(f2));
       t.check("adopt: her room pose tells the other players (a pet at her heel: the bits)", await t.L(`(${R}.def.shareBits(${R}) & 64) === 64`));
+      if (TAG) for (const [pen, x, z] of [["fish", 5.5, 0.1], ["rabbits", -5.3, 0.25], ["birds", 0.75, 3.0]]) {
+        await put(x, z, 0); await t.L(`(${R}.use(${R}.hots.find(h => h.id === "${pen}")), true)`);
+        await t.until(`!!document.querySelector(".shops-card .dp-opt")`, pen + " card", 8000); await t.frames(70); await pic("card-" + pen);
+        await card(`(C.closeCard(), true)`); await t.frames(20);
+      }
       // too few coins: nothing changes
       await setCoins(100);
       await put(-4, -2.3, Math.PI);
@@ -263,6 +268,11 @@ module.exports = {
       t.check("switch off: the claim, the sign and the windows go", await g(`!${D}.FS.f && !${D}.FS.g && ctx.storefronts.stateOf(${JSON.stringify(front.id)}) !== "claimed"`));
       t.check("switch off: the door doesn't let her in", await g(`${D}.enter(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(front.id)}))`) === false);
       await g(`(ctx.petstore.on_(true), true)`);
+      // 🍎 inside the iPhone app the store stays off whatever the switch says: COMING SOON, no door, no pin's door
+      await g(`(${D}.APP.test = true, true)`);
+      await t.frames(70);
+      t.check("iPhone app: the store is off — the front is unclaimed (COMING SOON), no sign, no windows, no way in", await g(`!ctx.petstore.on && !ctx.petstore.live && !${D}.FS.f && !${D}.FS.g && ctx.storefronts.stateOf(${JSON.stringify(front.id)}) !== "claimed" && ${D}.enter(ctx.storefronts.debug.F.list.find(f => f.id === ${JSON.stringify(front.id)})) === false`));
+      await g(`(${D}.APP.test = null, true)`);
       if (!await t.until(`!!__lulu3d.ctx.petstore.debug.FS.f`, "on again: claimed again", 8000)) console.log(JSON.stringify(await g(`({ live: ctx.petstore.live, town: ctx.town.active, id: ctx.town.id, st: L3.state, here: !!${D}.frontHere(), log: ${D}.FS.log.slice(-3), n: ctx.storefronts.debug.F.list.length })`)));
     });
   },

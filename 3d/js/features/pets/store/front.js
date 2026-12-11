@@ -44,7 +44,7 @@ export function claimTown() {
     });
     look(f);
     if (f.dlx != null && ctx.pins && ctx.pins.add) {
-        try { ctx.pins.add({ id: pinId(id), name: "Kvetch & Fetch", icon: "🐾", cat: "shops", town: id, local: [+f.dlx.toFixed(1), +f.dlz.toFixed(1)], sub: L.pin }); } catch (e) { /* no pins */ }
+        try { ctx.pins.add({ id: pinId(id), name: "Kvetch & Fetch", icon: "🐾", cat: "shops", town: id, local: [+f.dlx.toFixed(1), +f.dlz.toFixed(1)], sub: L.pin, hidden: () => !FS.live() }); } catch (e) { /* no pins */ }
     }
     FS.log.push({ ev: "claim", town: id, front: f.id });
 }
@@ -275,7 +275,7 @@ function populate() {
     if (!G || !FS.pending) return;
     for (const c of cast(FS.pending.town)) {
         // (behind glass they're PUPPIES: smaller than the dog she takes home)
-        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 0.58 : c.kind === "cat" ? 0.72 : 1 });
+        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 0.68 : c.kind === "cat" ? 0.8 : 1 });
         G.add(a.obj);
         FS.animals.push(Object.assign(c, { a }));
     }

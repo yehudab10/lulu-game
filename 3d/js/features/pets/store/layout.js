@@ -6,13 +6,13 @@ export const DOOR = { x: 0, z: -D / 2 + 0.2 };
 
 /** Where things stand (x → the camera's LEFT as it looks in from the door, z → the back wall). */
 export const LAY = {
-    puppies: { area: { x0: 2.0, x1: 6.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: 4.0, z: -3.32, h: 0 }, hot: { x: 4.0, z: -2.35 }, gate: { x: 4.0, z: -3.1 }, focus: [4.0, 0.0, -4.5] },
-    kittens: { area: { x0: -6.0, x1: -2.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: -4.0, z: -3.32, h: 0 }, hot: { x: -4.0, z: -2.35 }, gate: { x: -4.0, z: -3.1 }, focus: [-4.0, 0.0, -4.5] },
-    fish: { hot: { x: 5.5, z: 0.1 }, front: { x: 6.42, y: 1.08, z: 0.1, h: -Math.PI / 2 }, focus: [6.6, 1.5, 0.1] },
-    birds: { hot: { x: 0.75, z: 3.0 }, perch: { x: 0.75, y: 1.62, z: 4.0 }, focus: [0.75, 1.75, 4.0] },
-    hamsters: { area: { x0: -6.8, x1: -6.3, z0: -1.75, z1: -1.0 }, y: 0.94, front: { x: -6.2, z: -1.38, h: Math.PI / 2 }, hot: { x: -5.3, z: -1.4 }, wheel: { x: -6.62, y: 1.14, z: -1.78 }, focus: [-6.5, 1.1, -1.4] },
-    rabbits: { area: { x0: -6.8, x1: -6.25, z0: -0.45, z1: 0.95 }, y: 0.94, front: { x: -6.2, z: 0.25, h: Math.PI / 2 }, hot: { x: -5.3, z: 0.25 }, focus: [-6.5, 1.1, 0.25] },
-    turtle: { area: { x0: -6.75, x1: -6.35, z0: 1.55, z1: 2.3 }, y: 0.97, front: { x: -6.25, z: 1.9, h: Math.PI / 2 }, hot: { x: -5.3, z: 1.9 }, focus: [-6.5, 1.1, 1.9] },
+    puppies: { area: { x0: 2.0, x1: 6.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: 4.0, z: -3.32, h: 0 }, hot: { x: 4.0, z: -2.35 }, gate: { x: 4.0, z: -3.1 }, focus: [4.0, 0.15, -3.75], cam: { dist: 3.3, height: 2.3, yaw: Math.PI } },
+    kittens: { area: { x0: -6.0, x1: -2.0, z0: -4.6, z1: -3.45 }, y: 0.03, front: { x: -4.0, z: -3.32, h: 0 }, hot: { x: -4.0, z: -2.35 }, gate: { x: -4.0, z: -3.1 }, focus: [-4.0, 0.15, -3.75], cam: { dist: 3.3, height: 2.3, yaw: Math.PI } },
+    fish: { hot: { x: 5.5, z: 0.1 }, front: { x: 6.42, y: 1.08, z: 0.1, h: -Math.PI / 2 }, focus: [6.6, 1.0, 0.1], cam: { dist: 3.4, height: 1.5, yaw: Math.PI / 2 } },
+    birds: { hot: { x: 0.75, z: 3.0 }, perch: { x: 0.75, y: 1.62, z: 4.0 }, focus: [0.75, 1.3, 4.0], cam: { dist: 3.0, height: 1.7, yaw: Math.PI } },
+    hamsters: { area: { x0: -6.8, x1: -6.3, z0: -1.75, z1: -1.0 }, y: 0.94, front: { x: -6.2, z: -1.38, h: Math.PI / 2 }, hot: { x: -5.3, z: -1.4 }, wheel: { x: -6.62, y: 1.14, z: -1.78 }, focus: [-6.5, 0.6, -1.4], cam: { dist: 2.6, height: 1.5, yaw: -Math.PI / 2 } },
+    rabbits: { area: { x0: -6.8, x1: -6.25, z0: -0.45, z1: 0.95 }, y: 0.94, front: { x: -6.2, z: 0.25, h: Math.PI / 2 }, hot: { x: -5.3, z: 0.25 }, focus: [-6.5, 0.6, 0.25], cam: { dist: 2.8, height: 1.5, yaw: -Math.PI / 2 } },
+    turtle: { area: { x0: -6.75, x1: -6.35, z0: 1.55, z1: 2.3 }, y: 0.97, front: { x: -6.25, z: 1.9, h: Math.PI / 2 }, hot: { x: -5.3, z: 1.9 }, focus: [-6.5, 0.6, 1.9], cam: { dist: 2.6, height: 1.5, yaw: -Math.PI / 2 } },
     counter: { x0: 0.3, x1: 3.9, z0: 3.75, z1: 4.35, clerk: { x: 2.2, z: 4.95 }, hot: { x: 2.2, z: 3.05 } },
     shelves: { x0: -4.3, x1: -0.9, hot: { x: -2.6, z: 4.0 }, podium: { x: -0.35, y: 0.5, z: 4.45 }, focus: [-0.35, 0.85, 4.45] },
     groom: { tub: { x: 5.75, z: 4.55 }, who: { x: 4.75, z: 4.95 }, hot: { x: 5.2, z: 3.45 }, focus: [5.75, 1.15, 4.55] },
