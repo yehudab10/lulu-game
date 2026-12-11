@@ -279,8 +279,8 @@ module.exports = {
     };
     for (const [name, c] of LIST) await snap(name, c);
     if (tag === "day") {
-      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 1.2, 0.45], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.7, 1.5]]) {
-        const [x, z, hd, y] = await A(id), ang = hd + 0.6; await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
+      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 1.15, 0.55], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.7, 1.5]]) {
+        const [x, z, hd, y] = await A(id), small = d < 1.6, ang = small ? Math.atan2(20 - x, -4 - z) : hd + 0.6;      // (a hen: from inside her yard, never through the fence) await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
       }
     }
     await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`);
