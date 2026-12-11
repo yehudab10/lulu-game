@@ -264,6 +264,17 @@ module.exports = {
       t.check("leave: walking out with a new pet tells the pet system (the hook for Ima's line)", await t.L(`!!(window.__pstHome && window.__pstHome.pet && window.__pstHome.pet.species === "dog")`));
     });
 
+    // ════ back in with her dog: ONE dog at her heel (the pet system brings pets into rooms too — in here it steps aside) ════
+    await step("one pet", async () => {
+      await t.frames(30);
+      if (!await inside()) return;
+      await t.frames(80);
+      const r = await t.L(`({ fols: (${R}.data.fols || []).length, strays: __lulu3d.ctx.petstore.debug.SH.strays(${R}) })`);
+      t.check("one pet: she walks back in with her dog — exactly one dog at her heel", r.fols === 1 && r.strays === 0, JSON.stringify(r));
+      await t.L(`(${R}.leave(), true)`);
+      await t.until(`__lulu3d.state === "footRun"`, "back on the sidewalk again", 20000);
+    });
+
     // ════ 7. the switch ════
     await step("switch", async () => {
       await g(`(ctx.petstore.on_(false), true)`);

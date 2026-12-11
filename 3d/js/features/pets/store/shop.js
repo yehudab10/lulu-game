@@ -98,6 +98,17 @@ function onlyOne(rt) {
     // (a parrot on her shoulder is a child of her own figure — ours is not: it sits beside her)
     for (const ch of Lo.children) { if (ch.name && ch.name.indexOf("animal:") === 0 && !mine.has(ch) && ch.visible) { ch.visible = false; HID.add(ch); } else if (!ch.isBone && ch.children && ch.children.some(o => o.name && o.name.indexOf("animal:") === 0 && !mine.has(o)) && ch.visible && !mine.has(ch)) { ch.visible = false; HID.add(ch); } }
 }
+/** How many animals that AREN'T the store's are showing in the room (tests: 0 = exactly one pet at her heel). */
+export function strays(rt) {
+    const D0 = rt.data, mine = new Set(); let n = 0;
+    for (const id of Object.keys(D0.pens || {})) for (const m of D0.pens[id].list) mine.add(m.a.obj);
+    for (const f of D0.fols || []) mine.add(f.a.obj);
+    if (D0.model) mine.add(D0.model.a.obj);
+    if (D0.mateFols) for (const f of D0.mateFols.values()) mine.add(f.a.obj);
+    const root = rt.lulu.obj.parent;
+    if (root) root.traverse(o => { if (!o.name || o.name.indexOf("animal:") !== 0 || mine.has(o)) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) { v = false; break; } if (v) n++; });
+    return n;
+}
 /** Hand the pet system's copy back (she's leaving / the room is gone). */
 export function handBack() { for (const o of HID) o.visible = true; HID.clear(); }
 
