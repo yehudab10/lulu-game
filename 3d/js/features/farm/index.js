@@ -17,6 +17,7 @@
 //          farm:sold {eggs, coins, today} · farm:animal {kind, name, from} · farm:cat · farm:nibble · farm:scatter ·
 //          farm:herded · farm:goose.  Stats: farmVisits, farmPets, farmFeeds.  3D save: "farm" (rules.js).
 // ─────────────────────────────────────────────────────────────────────────
+import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
 import { LAP, lapS, paved } from "../../world.js";
 import { models } from "../../models.js";
@@ -111,6 +112,15 @@ addPlace({
     beats: [{ t: 0.3, run: () => { const y = liveDebug.L.yankel; if (y) sayAt(HELLO[Math.floor(Math.random() * HELLO.length)], y.obj, { who: "Farmer Yankel", y: 2.25 }); } }],
 });
 
+// ── the lantern light in the barn: ONE point light, in the scene for the whole session (so the number of lights never
+//    changes mid-run: no shader rebuild when the farm comes into view), parked dark until she's near a copy at night ──
+let barnLight = null;
+on("boot", () => {
+    if (!SWITCH.on || !ctx.scene) return;
+    barnLight = new THREE.PointLight("#ffc87a", 0, 24, 1.5);
+    barnLight.name = "FarmBarnLight"; barnLight.position.set(0, -50, 0);
+    ctx.scene.add(barnLight);
+});
 // ── what moves on the place itself: the windmill, the lamps at night, the light in the barn by day ──
 function animate(spot, t) {
     if (!live(spot)) return;
@@ -119,6 +129,11 @@ function animate(spot, t) {
     if (spot.glow) spot.glow.material.emissiveIntensity = 0.12 + night * 2.2;
     // (inside the barn: the roof's shade by day, lantern light at night — an unlit mesh, tinted)
     if (spot.inside) { const d = 1 - night; spot.inside.material.color.setRGB(0.3 + 0.38 * d, 0.24 + 0.42 * d, 0.14 + 0.5 * d); }
+    if (barnLight && spot === liveDebug.L.spot) {
+        const k = Math.max(night, wet * 0.35);
+        barnLight.intensity = k > 0.05 ? k * 34 : 0;
+        if (k > 0.05) { const p = local(spot, 0, -12.5, {}); barnLight.position.set(p.x, 3.4, p.z); }
+    }
     if (spot.shafts) { const o = 0.13 * (1 - night) * (1 - wet * 0.7); spot.shafts.material.opacity = o; spot.shafts.visible = o > 0.01; }
 }
 

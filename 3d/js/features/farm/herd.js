@@ -103,7 +103,7 @@ function sleepSpot(a) {
     return [st[0] + sg * (h01(SEED + a.k, 77) * 1.6 - 0.2), st[1] + (h01(SEED + a.k, 78) - 0.5) * 3.0, 0];
 }
 /** Make the herd: every animal's seeded habits (the same on every screen). `low` = the LOW graphics level (fewer drawn). */
-export function makeHerd(parent, { low = false, defs = HERD, k0 = 0, name = "FarmHerd" } = {}) {
+export function makeHerd(parent, { low = false, tier = "medium", defs = HERD, k0 = 0, name = "FarmHerd" } = {}) {
     const group = new THREE.Group(); group.name = name;
     parent.add(group);
     const list = defs.map((def, i) => {
@@ -119,11 +119,15 @@ export function makeHerd(parent, { low = false, defs = HERD, k0 = 0, name = "Far
     for (const a of list) if (a.def.follows) { a.leader = list.find(b => b.def.id === a.def.follows) || null; a.trail = trail++; }
     for (const a of list) {
         if (low && (a.def.species === "chick" || a.def.id === "pinky" || a.def.id === "bubbeleh" || a.def.id === "mandel")) continue;
-        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.18 : a.def.kid ? 0.6 : 1, sit: a.def.species === "cat" ? "sit" : null });
+        // (the budget: a bird is built one detail level under the game's — it's a hand's width on screen; on MEDIUM / HIGH an
+        //  animal near the camera casts a real shadow, so the kit's blob shadow is only for LOW)
+        const small = a.B.r < 0.5, t = low ? "low" : small ? (tier === "high" ? "medium" : "low") : tier;
+        a.view = make(a.def.species, { look: a.def.look, scale: a.def.big ? 1.18 : a.def.kid ? 0.6 : 1, sit: a.def.species === "cat" ? "sit" : null, tier: t, shadow: low });
+        a.far = small ? 62 : a.B.r < 1 ? 96 : 200;          // (how far off it's still drawn: a hen can't be seen from the road)
         a.view.group.userData.farmAnimal = a.def.id;
         group.add(a.view.group);
     }
-    return { group, list, night: false, rain: false, t: 0 };
+    return { group, list, night: false, rain: false, t: 0, low };
 }
 export function disposeHerd(H) {
     if (!H) return;
@@ -157,7 +161,7 @@ const _p = {};
  * One frame. `players`: [{ x, z, speed, foot, feed, me }] in the farm's metres (her + the other players this screen
  * draws). → nothing; each animal's `cur` (x, z, y, h) + pose are current, its view placed.
  */
-export function tickHerd(H, dt, players) {
+export function tickHerd(H, dt, players, eye = null) {
     const T = herdClock();
     H.t += dt;
     H.rain = !!(ctx.atmos && ctx.atmos.weather === "rain" && (ctx.atmos.wet || 0) > 0.25);
@@ -219,9 +223,21 @@ export function tickHerd(H, dt, players) {
         c.h += dh * Math.min(1, dt * (moving ? 7 : 3));
         a.pose = moving ? (fast ? (B.scatter ? "flap" : "run") : B.water && !a.way ? "swim" : "walk") : pose;
         if (a.view) {
-            const g = a.view.group;
+            const g = a.view.group, far = eye ? Math.hypot(c.x - eye.x, c.z - eye.z) : 0, show = far < a.far;
+            if (g.visible !== show) g.visible = show;
+            if (!show) continue;
             g.position.set(c.x, c.y, c.z); g.rotation.y = c.h;
+            const m = a.view.animal && a.view.animal.mesh;
+            if (m) m.castShadow = !H.low && far < 42;
+            const blob = a.view.animal && a.view.animal.blob;
+            if (blob) blob.visible = far < 30;
             a.view.pose(a.pose);
+            // (heads follow her when she's close — and whoever it's eating from / being petted by)
+            const lk = face || (players[0] && !a.inside && Math.hypot(c.x - players[0].x, c.z - players[0].z) < 5 ? players[0] : null);
+            if (lk && lk !== a.lk) a.view.lookAt(lk.wx != null ? lk.wx : null, 1.3, lk.wz);
+            else if (!lk && a.lk) a.view.lookAt(null);
+            a.lk = lk;
+            a.view.wag(a.petT > 0 ? 1 : 0);
             a.view.update(dt, a.speed);
         }
     }

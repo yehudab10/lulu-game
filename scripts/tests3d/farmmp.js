@@ -96,11 +96,16 @@ async function body(t, pages) {
   await A.game(`(${LV}.L.shareAt = -99, true)`);
   await stand(A, -6.6, 9.2); await A.frames(4);
   await useSpot(A, "FEED"); await A.until(`!__lulu3d.ctx.farm.debug.live.L.busy`, "A: the handful", 6000);
-  await stand(A, -19.4, -6); await A.frames(6);
+  // (A walks into the sheep yard and stands among them — the plan is the clock's, so wherever they are right now)
+  const mid = await A.game(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
+  await stand(A, mid.x, mid.z); await A.frames(6);
   t.check("FEED: B's screen knows A holds feed", await B.until(`__lulu3d.ctx.farm.debug.live.L.feeders.length === 1`, "B: A is a feeder", 20000));
-  await B.frames(240);
-  const near = await B.game(`(() => { const L = ${LV}.L, f = L.feeders[0]; if (!f) return null; const sp = L.spot, c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = f.peer.drawnX - sp.x, dz = f.peer.drawnZ - sp.z, ax = dx * c - dz * s, az = dx * s + dz * c; return { ax, az, n: L.herd.list.filter(a => a.def.yard === "sheep" && Math.hypot(a.cur.x - ax, a.cur.z - az) < 5).length }; })()`);
-  t.check("FEED: …and on B's screen the sheep yard comes to A at the fence", !!near && near.n >= 2, JSON.stringify(near));
+  const dist = () => B.game(`(() => { const L = ${LV}.L, f = L.feeders[0]; if (!f) return null; const sp = L.spot, c = Math.cos(sp.rot), s = Math.sin(sp.rot), dx = f.peer.drawnX - sp.x, dz = f.peer.drawnZ - sp.z, ax = dx * c - dz * s, az = dx * s + dz * c; const d = L.herd.list.filter(a => a.def.yard === "sheep").map(a => Math.hypot(a.cur.x - ax, a.cur.z - az)); return { mean: d.reduce((n, v) => n + v, 0) / d.length, near: d.filter(v => v < 3.2).length, n: d.length }; })()`);
+  await B.frames(10);
+  const d0 = await dist();
+  await B.frames(260);
+  const d1 = await dist();
+  t.check("FEED: …and on B's screen the sheep yard comes to A (more of them round her, the yard closer)", !!d0 && !!d1 && d1.near >= Math.max(2, d0.near) && d1.mean < d0.mean - 0.8, `${JSON.stringify(d0)} → ${JSON.stringify(d1)}`);
 
   // COST
   const cost = [await A.game(`${LV}.L.sent || 0`), await B.game(`${LV}.L.sent || 0`)];

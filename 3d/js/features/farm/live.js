@@ -62,7 +62,8 @@ function syncPen() {
     if (key === L.penKey) return;
     L.penKey = key;
     disposeHerd(L.pen);
-    L.pen = defs.length ? makeHerd(L.spot.obj, { defs, k0: 100, name: "FarmPen" }) : null;
+    const tier = (ctx.gfx && ctx.gfx.tier) || "medium";
+    L.pen = defs.length ? makeHerd(L.spot.obj, { defs, k0: 100, name: "FarmPen", tier, low: tier === "low" }) : null;
     drawPlate();
 }
 /** The board on her pen's gate: whose animals these are (a canvas of its own over the "THIS PEN: FREE" board). */
@@ -108,8 +109,8 @@ function syncEggs() {
 function build(sp) {
     drop();
     L.spot = sp;
-    const low = !!(ctx.gfx && ctx.gfx.tier === "low");
-    L.herd = makeHerd(sp.obj, { low });
+    const tier = (ctx.gfx && ctx.gfx.tier) || "medium", low = tier === "low";
+    L.herd = makeHerd(sp.obj, { low, tier });
     L.fx = makeFx(sp.obj);
     L.penKey = ""; syncPen(); syncEggs();
     L.hello = false; L.onGrounds = false; L.last = null;
@@ -275,6 +276,7 @@ function petIt(a, brush = false) {
             L.fx.hearts(a.cur.x, a.cur.y + a.B.tall, a.cur.z, brush ? 6 : 4);
             if (feeding) { const h = toLocal(L.spot, P.x, P.z); L.fx.feed(h.x, 1.1, h.z, a.cur.x, a.cur.z, 8); A.sfxFoley("crunch"); L.feedT = Math.min(L.feedT, 2.5); }
             else A.sfxPop(0.6);
+            A.sfxFoley(a.B.voice, 0.12);
             if (a.view) sayOver(a.view.group, pick(a.B.pet), a.B.tall + 0.55, 2);
             emit("stat", { id: "farmPets", n: 1 });
             emit("farm:pet", { id: a.def.id, species: a.def.species, brush, feed: feeding });
@@ -343,7 +345,7 @@ const SPOTS = [
 on("boot", () => { if (SWITCH.on && ctx.foot && ctx.foot.addSpot) for (const s of SPOTS) ctx.foot.addSpot(s); });
 
 // ── every frame while a copy is near ─────────────────────────────────────────────────────────────────────────────
-const _peers = [], _pl = [];
+const _peers = [], _pl = [], _eye = {};
 export function tick(dt, nearSpot) {
     if (!SWITCH.on || dina()) { drop(); return; }
     const sp = nearSpot(L.spot ? FAR : NEAR);
@@ -354,7 +356,7 @@ export function tick(dt, nearSpot) {
     if (hp) {
         const p = toLocal(L.spot, hp.x, hp.z);
         me.speed = L.last && dt > 0 ? Math.min(40, Math.hypot(p.x - L.last.x, p.z - L.last.z) / dt) : 0;
-        me.x = p.x; me.z = p.z; me.foot = foot; me.feed = L.feedT > 0;
+        me.x = p.x; me.z = p.z; me.foot = foot; me.feed = L.feedT > 0; me.wx = hp.x; me.wz = hp.z;
         L.last = { x: p.x, z: p.z };
     }
     _pl.length = 0; _pl.push(me);
@@ -367,8 +369,9 @@ export function tick(dt, nearSpot) {
         if (now() > f.until || !Number.isFinite(f.peer.drawnX)) { L.feeders.splice(i, 1); continue; }
         const p = toLocal(L.spot, f.peer.drawnX, f.peer.drawnZ); _pl.push({ x: p.x, z: p.z, speed: 0, foot: true, feed: true, me: false });
     }
-    tickHerd(L.herd, dt, _pl);
-    if (L.pen) tickHerd(L.pen, dt, _pl);
+    const cp = ctx.camera && ctx.camera.position, eye = cp ? toLocal(L.spot, cp.x, cp.z, _eye) : null;
+    tickHerd(L.herd, dt, _pl, eye);
+    if (L.pen) tickHerd(L.pen, dt, _pl, eye);
     L.fx.update(dt);
     tickYankel(dt, me);
     if (L.feedT > 0) {
@@ -390,6 +393,12 @@ export function tick(dt, nearSpot) {
     for (const a of L.herd.list) {
         if (a.nib) { a.nib = false; herSay(pick(LULU.nibble)); A.sfxFoley("crunch"); emit("farm:nibble", { id: a.def.id }); }
         if (a.fright > 1.25 && now() - L.scatterAt > 9 && me.foot && me.speed > ZOO.scatterSpeed) { L.scatterAt = now(); herSay(pick(LULU.scatter)); A.sfxFoley("squeak"); emit("farm:scatter", {}); }
+    }
+    // the yard's murmur: now and then somebody near her says something (her screen only; quiet at night)
+    if ((L.murmur = (L.murmur == null ? 4 : L.murmur) - dt) <= 0 && inside && !ctx.skipping) {
+        L.murmur = 6 + Math.random() * 8;
+        const near = L.herd.list.filter(a => !a.inside && a.petT <= 0 && Math.hypot(a.cur.x - me.x, a.cur.z - me.z) < 24);
+        if (near.length) A.sfxFoley(pick(near).B.voice);
     }
     dogAndGoose(dt, me);
     // guests who left: their animals go with them

@@ -250,6 +250,16 @@ export function sfxFoley(kind, when = 0) {
         case "beep": blip(1320, 0.14, "square", 0.06, w); blip(1320, 0.14, "square", 0.05, w + 0.2); break;
         case "whoosh": noiseHit(500, 0.38, 0.18, w, 3200, 0.9); break;
         case "honk": blip(392, 0.22, "sawtooth", 0.07, w); blip(494, 0.22, "square", 0.04, w); break;
+        // 🐐 the farm's voices (features/farm: a pat, the yard's murmur) — cartoon ones, a couple of tones each
+        case "moo": blip(150, 0.95, "sawtooth", 0.075, w, 104); blip(300, 0.85, "sine", 0.045, w + 0.03, 208); break;
+        case "bray": blip(600, 0.26, "sawtooth", 0.06, w, 880); blip(235, 0.5, "sawtooth", 0.075, w + 0.3, 168); break;
+        case "baa": for (let i = 0; i < 6; i++) blip(410 + (i % 2) * 38, 0.09, "sawtooth", 0.055, w + i * 0.075, 372); break;
+        case "meh": for (let i = 0; i < 5; i++) blip(560 + (i % 2) * 66, 0.07, "square", 0.035, w + i * 0.06, 505); break;
+        case "cluck": blip(520, 0.06, "square", 0.045, w, 760); blip(480, 0.06, "square", 0.045, w + 0.11, 700); blip(620, 0.12, "square", 0.045, w + 0.22, 420); break;
+        case "crow": blip(520, 0.14, "sawtooth", 0.06, w, 780); blip(780, 0.14, "sawtooth", 0.06, w + 0.16, 820); blip(820, 0.5, "sawtooth", 0.06, w + 0.32, 470); break;
+        case "peep": blip(2400, 0.07, "sine", 0.05, w, 3000); blip(2600, 0.07, "sine", 0.045, w + 0.12, 3100); break;
+        case "quack": blip(480, 0.11, "sawtooth", 0.06, w, 360); noiseHit(900, 0.1, 0.06, w, 600, 3); blip(450, 0.13, "sawtooth", 0.06, w + 0.16, 330); break;
+        case "purr": for (let i = 0; i < 10; i++) noiseHit(140, 0.05, 0.085, w + i * 0.07, 90, 2); break;
         case "burp": blip(130, 0.24, "sawtooth", 0.08, w, 85); noiseHit(300, 0.2, 0.08, w, 200, 1.5); break;
         case "bark": blip(520, 0.09, "sawtooth", 0.08, w, 300); noiseHit(900, 0.08, 0.1, w, 500, 1.4); blip(500, 0.09, "sawtooth", 0.07, w + 0.16, 290); break;
         default: blip(620, 0.08, "triangle", 0.1, w, 1100); noiseHit(2000, 0.04, 0.08, w, 0, 1.5);

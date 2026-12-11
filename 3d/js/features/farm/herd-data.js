@@ -42,29 +42,30 @@ export const PLATES = [
 ];
 
 /** How each species lives: its walk (m/s), how long it stays put (s, seeded per animal), what it does standing, how far
- *  it wanders between stops (`step`), its ✋ size (`r`), what it SAYS when she pets it (`pet`: its voice in a bubble — what it DOES is the kit's "happy" clip) and how tall
+ *  it wanders between stops (`step`), its ✋ size (`r`), what it SAYS when she pets it (`pet`: a bubble; `voice`: its sound — audio.js › sfxFoley; what it DOES is the
+ *  kit's "happy" clip) and how tall tall
  *  it stands (`tall`: where its bubble + hearts go). */
 export const BEHAVE = {
     cow:     { speed: 0.7, period: [15, 24], step: 3.2, r: 1.5, idles: ["graze", "graze", "idle", "sit"],
-        pet: ["Mmmmmmmm.", "Moo.", "Mmmooo."], tall: 2.0 },
+        pet: ["Mmmmmmmm.", "Moo.", "Mmmooo."], voice: "moo", tall: 2.0 },
     donkey:  { speed: 0.9, period: [11, 18], step: 4, r: 1.0, idles: ["idle", "graze", "look"],
-        pet: ["Hee-haw.", "Hnnnf.", "HEEE-haw!"], tall: 1.7 },
+        pet: ["Hee-haw.", "Hnnnf.", "HEEE-haw!"], voice: "bray", tall: 1.7 },
     goat:    { speed: 1.5, period: [6, 10], step: 6, r: 0.75, climbs: 0.4, nibbles: true, idles: ["look", "graze", "idle", "hop"],
-        pet: ["Meh-eh-eh!", "Maaa.", "Meh."], tall: 1.1 },
+        pet: ["Meh-eh-eh!", "Maaa.", "Meh."], voice: "meh", tall: 1.1 },
     sheep:   { speed: 1.0, period: [9, 15], step: 4, r: 0.85, flock: true, idles: ["graze", "graze", "idle", "sit"],
-        pet: ["Baa.", "Baaaa.", "Baa?"], tall: 1.2 },
+        pet: ["Baa.", "Baaaa.", "Baa?"], voice: "baa", tall: 1.2 },
     chicken: { speed: 1.2, period: [4, 7], step: 3, r: 0.4, scatter: true, shelter: true, idles: ["peck", "peck", "idle", "look"],
-        pet: ["Bok?", "Bok bok.", "Buk-AWK."], tall: 0.7 },
+        pet: ["Bok?", "Bok bok.", "Buk-AWK."], voice: "cluck", tall: 0.7 },
     rooster: { speed: 1.2, period: [6, 10], step: 4, r: 0.45, scatter: true, shelter: true, idles: ["look", "peck", "look", "flap"],
-        pet: ["Kukuriku!", "Buk.", "KUKURIKU!"], tall: 0.8 },
+        pet: ["Kukuriku!", "Buk.", "KUKURIKU!"], voice: "crow", tall: 0.8 },
     chick:   { speed: 1.5, period: [4, 7], step: 2, r: 0.25, scatter: true, shelter: true, idles: ["peck", "idle", "peck"],
-        pet: ["Peep!", "Peep peep.", "Peep?"], tall: 0.4 },
+        pet: ["Peep!", "Peep peep.", "Peep?"], voice: "peep", tall: 0.4 },
     duck:    { speed: 0.55, period: [8, 14], step: 4, r: 0.4, water: true, idles: ["swim", "swim", "idle", "peck"],
-        pet: ["Quack.", "Quack quack."], tall: 0.5 },
+        pet: ["Quack.", "Quack quack."], voice: "quack", tall: 0.5 },
     goose:   { speed: 1.0, period: [10, 16], step: 3, r: 0.55, idles: ["look", "idle", "graze", "look"],
-        pet: ["HONK.", "Hsss… honk."], tall: 0.95 },
+        pet: ["HONK.", "Hsss… honk."], voice: "honk", tall: 0.95 },
     cat:     { speed: 1.4, period: [28, 46], step: 0, r: 0.4, perch: true, shelter: true, idles: ["sit", "sleep", "look", "sit"],
-        pet: ["Prrrrrr.", "Mrrp.", "Mew."], tall: 0.6 },
+        pet: ["Prrrrrr.", "Mrrp.", "Mew."], voice: "purr", tall: 0.6 },
 };
 /** Things standing in the yards (model-local circles the animals walk round): yard → [[x, z, r]…]. */
 export const OBST = {

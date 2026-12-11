@@ -192,7 +192,10 @@ function barn(G, R, GL, SH, S, I) {
     const B = BARN, t = 0.28, W = B.wall, cx = (B.x0 + B.x1) / 2;
     // the floor: packed earth + straw (everything INSIDE is the unlit `I` mesh: it's in the roof's shade, lit by the lanterns at night)
     I.quad([B.x0, 0.06, B.z1], [B.x1, 0.06, B.z1], [B.x1, 0.06, B.z0], [B.x0, 0.06, B.z0], "#8a7250");
-    for (let i = 0; i < 40; i++) I.disc(B.x0 + 0.8 + G.rnd() * (B.x1 - B.x0 - 1.6), 0.075, B.z0 + 0.8 + G.rnd() * (B.z1 - B.z0 - 1.6), 0.5 + G.rnd() * 0.9, 0.4 + G.rnd() * 0.7, G.rnd() < 0.6 ? COL.hay : COL.hayDark, 6, 0.35);
+    // (straw trodden into the floor: lots of small wisps, close to the floor's own colour — never big bright blobs)
+    for (let i = 0; i < 150; i++) { const x = B.x0 + 0.6 + G.rnd() * (B.x1 - B.x0 - 1.2), z = B.z0 + 0.6 + G.rnd() * (B.z1 - B.z0 - 1.2), a = G.rnd() * 3.14, l = 0.25 + G.rnd() * 0.5;
+        I.rbox(x, 0.062, z, a, 0.05 + G.rnd() * 0.05, 0.012, l, ["#b39a5c", "#c4a964", "#a38b50", "#d1b76e"][i % 4]); }
+    for (let i = 0; i < 9; i++) I.disc(B.x0 + 1.5 + G.rnd() * (B.x1 - B.x0 - 3), 0.061, B.z0 + 1.5 + G.rnd() * (B.z1 - B.z0 - 3), 1.2 + G.rnd() * 1.2, 0.9 + G.rnd() * 0.9, i % 2 ? "#937a56" : "#84694a", 9, 0.3);
     // board walls: vertical boards, two reds — sides + back + the front either side of the doors
     const boards = (ax, az, bx, bz, y0, y1) => {
         const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 0.72)), ang = Math.atan2(bx - ax, bz - az);
@@ -247,7 +250,8 @@ function barn(G, R, GL, SH, S, I) {
         for (const [z0, z1] of [[-10.5, -5.2], [-15.8, -10.5], [-21.4, -15.8]]) {
             I.box(xa - 0.06, xa + 0.06, 0, 1.35, z0, z0 + 1.9, COL.wood, 0.06);                                // the front rail, a gap at the far end of each
             I.box(xa - 0.08, xa + 0.08, 1.3, 1.42, z0, z1, COL.woodLight);
-            for (let i = 0; i < 5; i++) I.disc(sgn * 6.1 + (I.rnd() - 0.5) * 3.6, 0.09, (z0 + z1) / 2 + (I.rnd() - 0.5) * 3.6, 0.9, 0.8, COL.straw, 7, 0.3);
+            I.box(Math.min(xa, xw) + 0.1, Math.max(xa, xw) - 0.1, 0.06, 0.1, z0 + 0.12, z1 - 0.12, "#bfa35c");                    // deep straw bedding in each stall
+            for (let i = 0; i < 26; i++) I.rbox(sgn * 6.1 + (I.rnd() - 0.5) * 4.6, 0.1, (z0 + z1) / 2 + (I.rnd() - 0.5) * 4.6, I.rnd() * 3.14, 0.07, 0.014, 0.3 + I.rnd() * 0.45, ["#d4ba70", "#c9ad63", "#b0954f"][i % 3]);
             haybale(I, sgn * 8.0, 0.06, z0 + 0.7, Math.PI / 2);
             I.box(sgn > 0 ? 7.2 : -8.3, sgn > 0 ? 8.3 : -7.2, 0.5, 0.9, z1 - 1.5, z1 - 0.5, COL.woodDark); I.box(sgn > 0 ? 7.3 : -8.2, sgn > 0 ? 8.2 : -7.3, 0.82, 0.88, z1 - 1.4, z1 - 0.6, "#5a9fd0");   // a water trough
         }
@@ -474,7 +478,12 @@ function yardsAndProps(G, T, GL, S) {
     G.box(-5.6, 5.6, 3.45, 3.7, LOT.z0 - 0.66, LOT.z0 - 0.34, COL.woodDark);
     T.face([-2.4, 2.45, LOT.z0 - 0.3], [2.4, 2.45, LOT.z0 - 0.3], [2.4, 3.4, LOT.z0 - 0.3], [-2.4, 3.4, LOT.z0 - 0.3], uvOf("zoo"), true);
     // two posts in the gateway: people walk through, a car doesn't
-    for (const x of [-1.8, 1.8]) { G.prim("cyl", x, 0, LOT.z0 - 0.5, 0, 0.16, 0.95, 0.16, COL.post); G.prim("cyl", x, 0.95, LOT.z0 - 0.5, 0, 0.19, 0.08, 0.19, COL.white); S.solid.push([x, LOT.z0 - 0.5, 0.3, "prop"]); }
+    const bollard = (x, z) => { G.prim("cyl", x, 0, z, 0, 0.16, 0.95, 0.16, COL.post); G.prim("cyl", x, 0.95, z, 0, 0.19, 0.08, 0.19, COL.white); S.solid.push([x, z, 0.3, "prop"]); };
+    for (const x of [-3.5, -1.75, 0, 1.75, 3.5]) bollard(x, LOT.z0 - 0.5);
+    bollard(LOT.x1, 11);                                                         // (the gap to the pond path: the same)
+    // …and the farm's two sides are fenced back to the yards, so the only way in on wheels is the lot
+    fenceRun(G, S, FOOT.x0 + 1, 35.2, FOOT.x0 + 1, YARDS.sheep.z1, true); fenceRun(G, S, FOOT.x0 + 1, YARDS.sheep.z1, YARDS.sheep.x0, YARDS.sheep.z1, true);
+    fenceRun(G, S, FOOT.x1 - 1, 35.2, FOOT.x1 - 1, YARDS.cow.z1, true); fenceRun(G, S, FOOT.x1 - 1, YARDS.cow.z1, YARDS.cow.x1, YARDS.cow.z1, true);
     // the feed dispenser: a red gumball-style machine on a post
     { const { x, z } = FEED;
         G.box(x - 0.09, x + 0.09, 0, 0.95, z - 0.09, z + 0.09, COL.metal); G.box(x - 0.3, x + 0.3, 0.95, 1.3, z - 0.26, z + 0.26, "#c62828");
