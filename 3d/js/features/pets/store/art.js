@@ -44,6 +44,7 @@ export function svgItem(it, px = 40) {
         return S(`<path d="M12 12h24l3 30H9z" fill="${a}"/><path d="M12 12h24l-2-6H14z" fill="${b}"/><rect x="15" y="20" width="18" height="14" rx="3" fill="${LOOK.cream}"/>`
             + `<circle cx="24" cy="27" r="4.2" fill="${b}"/><path d="M9 42h30l-.4-4H9.4z" fill="${b}"/>`, px);
     }
+    if (it.shape === "bed") return S(`<ellipse cx="24" cy="31" rx="20" ry="10" fill="${c}"/><ellipse cx="24" cy="29" rx="14" ry="6" fill="${LOOK.cream}"/><path d="M4 31q0-12 20-12t20 12" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`, px);
     if (it.id === "ball") return S(`<circle cx="24" cy="25" r="15" fill="#C9E265"/><path d="M11 18q9 7 5 20M37 18q-9 7-5 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="19" cy="18" rx="4" ry="2.4" fill="#fff" opacity=".45"/>`, px);
     if (it.id === "mouse") return S(`<path d="M8 30q0-13 15-13t15 13z" fill="#9AA5B1"/><circle cx="16" cy="18" r="5.5" fill="#B9C2CC"/><circle cx="16" cy="18" r="2.6" fill="#F2A7B8"/><circle cx="12.5" cy="26" r="1.5" fill="${ink}"/><path d="M38 28q7-1 5-9" fill="none" stroke="#F2A7B8" stroke-width="2.2" stroke-linecap="round"/>`, px);
     if (it.id === "bell") return S(`<path d="M24 8a11 11 0 0 1 11 11v10l4 6H9l4-6V19A11 11 0 0 1 24 8z" fill="#F2C230"/><circle cx="24" cy="38" r="4" fill="#C98F1B"/><rect x="21.5" y="4" width="5" height="6" rx="2.5" fill="#C98F1B"/><path d="M17 17q1-5 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`, px);
@@ -51,6 +52,5 @@ export function svgItem(it, px = 40) {
     if (it.shape === "bandana") return S(`<path d="M6 14h36L24 40z" fill="${c}"/><path d="M6 14h36v5H6z" fill="#fff" opacity=".35"/><circle cx="18" cy="24" r="1.8" fill="#fff"/><circle cx="29" cy="23" r="1.8" fill="#fff"/><circle cx="24" cy="31" r="1.8" fill="#fff"/>`, px);
     if (it.shape === "bowtie") return S(`<path d="M6 13l15 8v6L6 35zM42 13l-15 8v6l15 8z" fill="${c}"/><rect x="19" y="18" width="10" height="12" rx="3" fill="#3A3A4A"/>`, px);
     if (it.shape === "sweater") return S(`<path d="M14 10h20l10 9-5 6-4-3v18H13V22l-4 3-5-6z" fill="${c}"/><path d="M18 10q6 6 12 0" fill="none" stroke="#fff" stroke-width="2.4" opacity=".6"/><path d="M13 30h22M13 35h22" stroke="#fff" stroke-width="1.8" opacity=".35"/>`, px);
-    if (it.kind === "home") return S(`<ellipse cx="24" cy="31" rx="20" ry="10" fill="${c}"/><ellipse cx="24" cy="29" rx="14" ry="6" fill="${LOOK.cream}"/><path d="M4 31q0-12 20-12t20 12" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`, px);
     return svgMark(px);
 }

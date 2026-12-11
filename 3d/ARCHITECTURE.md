@@ -4671,7 +4671,7 @@ system are `features/pets` (`ctx.pets` + the animal kit `rig.js`, `ci/pets`) —
 - **Supplies / the wash / the check-up** (`shop.js`): ✋ the shelves → "Food · Something to wear · Toys and beds · Not now",
   then ONE short row (only what's for an animal she has); the thing she looks at is WORN on the fitting podium by her own
   pet (the shop's model when it isn't for hers) before she buys — `ctx.pets.buy` (kinds `pet:food` / `pet:toy` /
-  `pet:wear` / `pet:home`; two bed rows were added to `pets/data.js › ITEMS`, marked). Shaindy's FLUFF 'N' BUFF
+  `pet:wear`; two bed rows — kind `toy`, shape `bed` — were added to `pets/data.js › ITEMS`, marked). Shaindy's FLUFF 'N' BUFF
   (`TUNE.groom` coins, `buyExtra("pet:groom")`): into the tub, suds, a shake — and the kit rebuilds the same animal with a
   bigger ruff, cheeks and tail. Dr. Katz (`TUNE.vet`): up on the table, a listen, two kind lines, a treat. Both only for a
   pet at her heel; no pet → a line, no charge. Pets are never sick. Every coin is a SINK; nothing here pays her (one

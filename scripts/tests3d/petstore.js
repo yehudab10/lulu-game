@@ -198,7 +198,7 @@ module.exports = {
       await card(`(C.press("kibble"), C.press("kibble"), true)`); await t.frames(6);
       t.check("supplies: a bag of kibble goes in her bag (30 coins)", b2 - await coins() === 30 && (await g(`ctx.pets.bag().kibble`)) === 5);
       await card(`(C.closeCard(), true)`); await t.frames(20);
-      await open(["toy", "home"], "Toys and beds");
+      await open(["toy"], "Toys and beds");
       const b3 = await coins();
       await card(`(C.press("bedPlush"), C.press("bedPlush"), true)`); await t.frames(6);
       t.check("supplies: a bed for home (250 coins), owned once", b3 - await coins() === 250 && await g(`ctx.pets.owned().includes("bedPlush")`));

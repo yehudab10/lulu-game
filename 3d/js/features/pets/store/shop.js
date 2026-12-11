@@ -197,7 +197,7 @@ function showOn(rt, it) {
     const mine = (D0.fols || []).find(f => f.mode === "heel" && it && it.for.includes(f.sp));
     // her own pet hops up when the thing is for it; otherwise the shop's model does
     for (const f of D0.fols || []) if (f.mode === "heel") { f.stay = f === mine ? { x: pod.x, z: pod.z, y: pod.y + 0.02, h: Math.PI } : null; if (f !== mine) f.a.wear(wearRows(f.pet)); }
-    const need = !mine && it && (it.kind === "wear" || it.kind === "home" || it.kind === "toy") ? it.for[0] : null;
+    const need = !mine && it && (it.kind === "wear" || it.shape === "bed" || it.kind === "toy") ? it.for[0] : null;
     if (D0.model && D0.model.sp !== need) { D0.model.a.obj.removeFromParent(); if (D0.model.a.dispose) D0.model.a.dispose(); D0.model = null; }
     if (need && !D0.model) {
         const sp = speciesById(need), a = sp ? make(need, looksOf(sp)[0].id) : null;
@@ -207,8 +207,8 @@ function showOn(rt, it) {
     const who = mine ? mine.a : D0.model ? D0.model.a : null, base = mine ? wearRows(mine.pet) : [];
     if (who) who.wear(it && it.kind === "wear" ? base.filter(r => r.slot !== it.slot).concat(it) : base);
     // a bed goes under it
-    if (D0.bed) { D0.bed.visible = !!(it && it.kind === "home"); if (it && it.kind === "home") D0.bed.material.color.set(it.col || "#7E57C2"); }
-    else if (it && it.kind === "home") {
+    if (D0.bed) { D0.bed.visible = !!(it && it.shape === "bed"); if (it && it.shape === "bed") D0.bed.material.color.set(it.col || "#7E57C2"); }
+    else if (it && it.shape === "bed") {
         const b = new THREE.Mesh(rt.own(new THREE.TorusGeometry(0.27, 0.085, 8, 18)), rt.own(new THREE.MeshStandardMaterial({ color: it.col || "#7E57C2", roughness: 0.95 })));
         b.rotation.x = Math.PI / 2; b.position.set(pod.x, pod.y + 0.09, pod.z); rt.add(b); D0.bed = b;
     }
@@ -220,7 +220,7 @@ export async function supplies(rt) {
     const o = rt.byId.clerk;
     const i = await rt.choose(L.clerk, pick(["What does somebody need?", "Shopping for a friend?"]), ["Food", "Something to wear", "Toys and beds", "Not now"], { color: LOOK.teal, person: o });
     if (i < 0 || i > 2) return null;
-    return suppliesCard(rt, [["food"], ["wear"], ["toy", "home"]][i], ["Food", "To wear", "Toys and beds"][i]);
+    return suppliesCard(rt, [["food"], ["wear"], ["toy"]][i], ["Food", "To wear", "Toys and beds"][i]);
 }
 export function suppliesCard(rt, kinds = null, title = "Supplies") {
     const P = pets();
