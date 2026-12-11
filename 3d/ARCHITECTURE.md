@@ -1264,6 +1264,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | soldiers 🪖 | **off in a 🎉 party** (`live()`); patrols on the world clock | Behind its switch (ON; `?soldiers=0`). Patrol positions are a function of `ctx.worldClock` (the same spot on every screen, 0 messages), so a later party version needs no sync for them; the referee, the bench, the scenes and the ✋ talks are local and personal (`store("soldiers")`). |
 | pets 🐾 | **on**: a friend's pet is drawn beside her car / walker from the group's snapshot (`d.x.pe`, the same five numbers strangers get in `d.pe`); a trick is one `ctx.party.broadcast("pet", …)` | Her own pet is hers alone (mood, food, tricks are her save). Nothing shared to desync: a puppet has no collisions and nothing to earn. Test `petsmp` covers strangers; the group path uses the same puppet code |
 | apps 📲 | **personal** | Her phone, her apps: which ones she keeps, what each may see and what each remembers are hers (the save + her own `lulu3dApps` store). Apps work the same in a 🎉 party (they read HER game through the SDK table; a row whose feature is off there gives nothing). No app can see or message another player — the SDK has no such row, and never will. A friend sees her holding her phone, as with any app. |
+| petstore 🐾 | **shared room** (one per town), personal buys | Behind the pets switch (off). Kvetch & Fetch is the world's: its front + the animals in its windows are the same for everyone (a pure function of the world / party clock), its room is in `together/rooms.js` SHARED (the town): friends + other players inside see each other, the pens' animals on the room's clock, and — 8 bits on her room pose — the animal she's meeting come to the front, her pet at her heel, the wash, the check-up. What she adopts, buys and names is her own. |
 | market 🛒 | **shared room** (one per town), personal buys | `SHARED.marketStore` = the town: friends in the same Glatt Mahal see each other; the shoppers' loops run on the room's shared clock (`rt.pathAt`), the cast's lines on `rt.every`. Buys, the punch card, the joyride (off in a party's shared room), the sample, the deli number and Ima's shopping are her own; HER CART shows on the others (pose bit 64: `def.shareBits` / `def.mate`, in the bits the room already sends). 0 extra messages. Behind its switch. |
 | dmv 🪪 | **personal** (her licence); the office **shared** | Points, the suspension and the stops are hers (`live()` is off in a 🎉 party: no stops, no 📱 row). The DMV room is SHARED by town (`together/rooms.js SHARED.dmv`): friends in the line see each other; each screen runs its own NOW SERVING (her number is hers). The building is town data (the same for everyone). |
 | casino 🎰 | **shared room**, personal bets | One casino floor (`SHARED.casino` = `"jfk"`): everyone there sees each other walk; the cast's lines run on the room's shared clock (`rt.every`). Bets, coins and the reels are her own result (golden rule 11's exception); a JACKPOT (≥ 100 × the bet) rings the bell on every screen in the casino (`ctx.mp.event("cjack", {m})` — rare, a few an hour at most). With friends only in 🌍 Free Roam (like the terminal's door). Not in Dina's mode; closed with the 18+ switch off | 🎡 Roulette: ONE wheel for the room (the shared clock; the number drawn by the longest-in-room bettor and sent as one `croul` event a spin; each player's update carries `cr` [joined, bet spin]).
@@ -4628,6 +4629,64 @@ and not Dina's mode. The owner's approved plan, its decisions and its 24 edge ca
   `ctx.law.serveFed(stay)` — then `close` on her record AFTER the conviction, `mail` = the letter row on `law:release
   { how: "fed" }`, stat `bureauKnocks` (badge `bureauMet`). Service: `ctx.phonestore.bureau()` → `{ step }` ·
   `bureauOn` · `bureauOn_(v)`; events `phonestore:bureau { step, … }` · `phonestore:knock { where }`. Test `bureau` (B1–B24).
+
+## The pet store (`features/pets/store/`, roadmap 65, `ci/petstore`)
+
+The owner, 2026-12-11: "let's work on adding a pet store and system in place. Must be viewable for all players. Must be
+integrated nicely." This folder is the PLACE and the adopting / shopping flow; the animals, their prices, names and the pet
+system are `features/pets` (`ctx.pets` + the animal kit `rig.js`, `ci/pets`) — the store asks through ONE file
+(`store/animals.js`) and never builds an animal itself. It has NO switch of its own: `features/pets/data.js › SWITCH`
+(`?pets=1`; a test page with `&enable=…pets…`); `live()` = that switch and not Dina's mode. Report: `3d/docs/next/ci-petstore.md`.
+
+- **The name + look are its own**: KVETCH & FETCH ("pets · supplies · opinions"), a floppy-eared pup in a speech bubble
+  (`art.js` — canvas + SVG), teal + cream + coral. No real brand, nothing holy.
+- **Where**: ONE papered COMING SOON storefront per town — Midwood: Avenue J (local 23, 237) · Lakewood: Main St (local 177,
+  144). `storefronts/data.js › PETSTORE` + `assign.js`: the fill-cycle "soon" front nearest that spot carries
+  `reserved: "petstore"`; while the switch is off it is a COMING SOON front like the others (same sign, same paper); on →
+  state `use` (no paper) and `front.js` claims it (`ctx.storefronts.claim`). Never a FOR LEASE front (player shops), no new
+  building, no sign-atlas cell (the store's own sign board hangs in front of the old one).
+- **The front** (`front.js`, built in the front's own frame — x her right, z out of the wall): a sign board, a painted
+  glass door, TWO BAY WINDOWS (plinth, posts, a little roof, glass) and a water bowl on a mat — the woodwork is ONE merged
+  vertex-coloured mesh (≈ 600 triangles), the sign + both back walls + the door ONE 1024×768 canvas (2 draws: the sign
+  stays lit, the back walls dim to 34 % when the shop is shut), the tank's water + the bowl 2 small unlit meshes (the tank
+  GLOWS after dark), the glass 1 (not on LOW). In the windows: three puppies (one per look, the order turns with the day), a
+  kitten that watches the fish, four goldfish — kit animals at puppy scale, built + moved only while the camera is within
+  `TUNE.near` (70 m) of the door. **Where each one is = a pure function of the clock** (`animals.js › wander(key, T, area)`
+  / `swim(key, T, tank)`; `clockNow()` = the world clock online, the party clock in a party, else the game's): two players on
+  the same sidewalk see the same puppy in the same corner, and what it's doing at a rest (a roll, a play-bow, a sniff, a
+  sit) comes from the same dice. 0 messages. Hours `TUNE.hours` (storefronts/hours.js: the world's clock, shut on Shabbos /
+  Yom Tov; closed → the door rattles + one line). The place `petstore:<town>` on the 📱 Map (found by walking past).
+- **Inside** (`room.js` + `layout.js`, the interiors engine, boxes baked per group; `together/rooms.js › SHARED.petstore` =
+  the town, and `heist/bank.js › TOWN_INTERIORS` keeps the town standing): the puppy + kitten pens by the door (picket
+  fences, a gate that swings), six lit tanks on one wall, a bench on the other (the hamster's cage — the wheel spins while
+  it's in it —, the rabbit hutch, the turtle under a heat lamp), and along the back Shaindy's tub, the counter (Tzippy, the
+  parrot on its perch: it says a line on the room's shared beat), the shelf wall + the fitting podium, Dr. Katz's table.
+  One animal per LOOK in each pen (+ company): each is where the room's clock says, like the windows. Tzippy ASKS what she
+  came for (golden rule 13) and has an opinion on every animal; one of her lines points at Kugel Acres (`features/farm`).
+- **Adopting** (`adopt.js`): ✋ a pen → the camera goes to it and the house buy card opens (`shops/card.js`) — each tile is
+  a look, its picture the REAL animal rendered once into a small image (`animals.js › portrait`), its fee a coin chip, two
+  or three chips from the species' own fields; moving to a tile brings THAT animal to the front of its pen, sitting, looking
+  up at her, tail going; one button steps through the pet system's picked names. First press asks, second adopts:
+  `ctx.pets.adopt` (the fee through `garage/buy.js`, never below 0; "full" at 4 pets greys the tile). Then the gate swings
+  and it walks out to her heel (the parrot flies to her shoulder; a fish / hamster / turtle goes into a carrier in her
+  hand) and follows her out; the pen gets a new one a few seconds later. Out of the door with a new pet = event
+  `petstore:home { pet, town }` — the hook for the pet system's "Ima's reaction".
+- **Supplies / the wash / the check-up** (`shop.js`): ✋ the shelves → "Food · Something to wear · Toys and beds · Not now",
+  then ONE short row (only what's for an animal she has); the thing she looks at is WORN on the fitting podium by her own
+  pet (the shop's model when it isn't for hers) before she buys — `ctx.pets.buy` (kinds `pet:food` / `pet:toy` /
+  `pet:wear`; two bed rows — kind `toy`, shape `bed` — were added to `pets/data.js › ITEMS`, marked). Shaindy's FLUFF 'N' BUFF
+  (`TUNE.groom` coins, `buyExtra("pet:groom")`): into the tub, suds, a shake — and the kit rebuilds the same animal with a
+  bigger ruff, cheeks and tail. Dr. Katz (`TUNE.vet`): up on the table, a listen, two kind lines, a treat. Both only for a
+  pet at her heel; no pet → a line, no charge. Pets are never sick. Every coin is a SINK; nothing here pays her (one
+  `ctx.earn.first("petstore")` for the first visit; a `ctx.connect` row `petstoreRegular`: after she adopted, Tzippy gives
+  the family price — 15 % off ONE buy, ≤ 40 coins).
+- **Every player sees it** (golden rule 11, way (b) — 0 messages): the store is the world's; in the room her pose carries
+  8 bits (`shop.js › shareBits`: a pet at her heel · which species · which look · meeting / washing / at the vet) and every
+  screen draws it (`mate`): the animal she's meeting comes to the front of its pen there too, her pet trots at her heel,
+  hops in the tub / on the table. What she owns, pays and names is hers.
+- **Events**: `petstore:enter { front, town }` · `petstore:adopt { species, look, name, pet }` · `petstore:buy { item,
+  price }` · `petstore:groom / :vet { pet, price }` · `petstore:farm` · `petstore:home { pet, town }`.
+  `ctx.petstore = { on, live, open(), front(), debug }`. Test `petstore`.
 
 ## Glatt Mahal (`features/market/`, roadmap 52, `ci/supermarket`)
 

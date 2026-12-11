@@ -144,3 +144,11 @@ export const VOICE = { dog: "bark", cat: "squeak", parrot: "squeak", rabbit: "",
 export const HOME_SPOTS = {
     luluHome: { console: [3.55, 1.7, 1.5708], bed: [8.2, 0.9, -0.6], bowl: [8.75, 1.55, 0], perch: [8.85, -0.9, -0.5], hutch: [5.1, 1.7, 0.4] },
 };
+
+
+// ── added by ci/petstore (the store's shelf; the pet system reads these rows like every other — nothing else changed) ──
+// A BED FOR HOME: kind "toy" (owned for good, like every toy) with shape "bed" — the home part can show it by her door
+// when she owns it. `col` = its colour.
+ITEMS.bedPlush = { id: "bedPlush", kind: "toy", shape: "bed", name: "Plush bed", price: 250, col: "#7E57C2", for: ["dog", "cat", "rabbit"] };
+ITEMS.bedRoyal = { id: "bedRoyal", kind: "toy", shape: "bed", name: "Royal bed (it has tassels)", price: 600, col: "#B8860B", for: ["dog", "cat"] };
+ITEM_ORDER.push("bedPlush", "bedRoyal");

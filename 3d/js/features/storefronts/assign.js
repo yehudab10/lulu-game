@@ -4,7 +4,7 @@
 // after those the cycle of non-shops (FOR LEASE · COMING SOON · offices · closed for good). Midwood's east end of Avenue M
 // is kept as one long front for the bowling alley.
 import { ctx } from "../../core/ctx.js";
-import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE } from "./data.js";
+import { SHOPS, NAMED, SOON, BOWLING, FILL_SIGN, FILL_CYCLE, PETSTORE } from "./data.js";
 
 const WEEK0 = Date.UTC(2026, 0, 4);
 /** The real week number (COMING SOON's sign changes each one). */
@@ -55,5 +55,12 @@ function pickState(f, memo) {
     const cyc = FILL_CYCLE[town] || FILL_CYCLE.midwood;
     const state = cyc[(k - 1) % cyc.length];
     const signs = FILL_SIGN[town] || FILL_SIGN.midwood;
+    // (features/pets/store, ci/petstore: ONE papered COMING SOON front per town is kept for the pet store — the same sign +
+    //  paper as every other "soon" front while the pets switch is off; on → no paper, the store dresses the front itself)
+    const PS = state === "soon" ? PETSTORE[town] : null;
+    if (PS && PS.list === list && Math.hypot(f.x - PS.x, f.z - PS.z) < PS.r && !memo.petstore) {
+        memo.petstore = true;
+        return { lines: soonLines(), state: ctx.petstore && ctx.petstore.on ? "use" : "soon", reserved: "petstore", style: PLAIN.soon, small: true };
+    }
     return { lines: state === "soon" ? soonLines() : signs[state] || signs.lease, state, style: PLAIN[state] || PLAIN.lease, small: true };
 }
