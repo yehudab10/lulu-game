@@ -53,7 +53,7 @@ export function makeBowl(r = 0.085, col = "#3E7CC9") {
 /** A tennis ball. */
 export function makeBall(r = 0.035) {
     const g = new THREE.Group(); g.name = "petBall";
-    g.add(mesh([part(new THREE.SphereGeometry(r, 12, 8), "#CFE22E"), part(new THREE.TorusGeometry(r * 0.99, r * 0.07, 5, 16), "#FFFFFF", null, [0.6, 0, 0.4]), part(new THREE.TorusGeometry(r * 0.99, r * 0.07, 5, 16), "#FFFFFF", null, [0.6, Math.PI / 2, -0.4])]));
+    g.add(mesh([part(new THREE.SphereGeometry(r, 12, 8), "#FF4F1F"), part(new THREE.TorusGeometry(r * 0.99, r * 0.07, 5, 16), "#FFFFFF", null, [0.6, 0, 0.4]), part(new THREE.TorusGeometry(r * 0.99, r * 0.07, 5, 16), "#FFFFFF", null, [0.6, Math.PI / 2, -0.4])]));
     return prop(g);
 }
 /** A goldfish bowl with water, gravel, a plant — and the fish, really swimming its little circle. */

@@ -44,7 +44,7 @@ function enter(e) {
     }
     W.room = { id, waits: false };
     const L = rt.lulu.obj;
-    if (c.shoulder) { L.add(c.group); c.group.position.set(-0.3, 1.3, 0.02); c.group.rotation.set(0, 0, 0); c.group.scale.setScalar(c.animal.scale / (L.scale.x || 1)); if (c.animal.blob) c.animal.blob.visible = false; }
+    if (c.shoulder) { L.add(c.group); c.group.position.set(-0.42, 1.36, 0.0); c.group.rotation.set(0, 0, 0); c.group.scale.setScalar(c.animal.scale * 1.3 / (L.scale.x || 1)); if (c.animal.blob) c.animal.blob.visible = false; }
     else { rt.set.add(c.group); c.group.scale.setScalar(c.animal.scale); c.group.rotation.set(0, 0, 0); c.animal.flap(0); if (c.animal.blob) c.animal.blob.visible = true; c.place(L.position.x - (rt.out ? rt.out.x : 0) * -0.1 + 0.6, L.position.z + 0.3, L.rotation.y); }
     c.group.visible = true; W.where = "room";
     worldApi.note("comes", { id });
@@ -134,6 +134,7 @@ function buildHome(rt) {
 }
 function dropHome() {
     const H = RM.home; if (!H) return;
+    if (RM.rt && RM.rt.focusAt && H.focusT > 0) RM.rt.focusAt = null;
     for (const q of H.pets) if (!q.prop) q.a.dispose();
     for (const p of H.props) p.dispose();
     RM.home = null;

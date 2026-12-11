@@ -4894,8 +4894,8 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
   instanced draw per pose, no skeletons (the farm). Test `petskit` (every species × clip, no NaN, the ceilings).
 - **In the world** (`world.js`, one `hook("tick")`): driving → the pet is parented to `ctx.car.tilt` at the passenger
   seat (the back when `car.attached.passenger` is taken), clip `ride`, `flap` from speed; hidden in a borrowed ride (its
-  model has no seat). On foot → `Companion.follow(her)`: heel (a dog: ahead on one side, looks back, sits at her side
-  when she stops), aloof (a cat: lets her go, then catches up), hop (a rabbit), shoulder (a parrot, parented to her
+  model has no seat). On foot → `Companion.follow(her)`: heel (a dog: a step ahead on one side — never behind her legs, the camera walks behind her — looks back, sits a step
+  ahead facing her when she stops), aloof (a cat: lets her go, then catches up), hop (a rabbit), shoulder (a parrot, parented to her
   figure). Farther than `far` m → it is simply beside her again (never left behind). ✋ (`ctx.foot.addSpot`) → a
   `choose` of pet / throw the ball / a trick / feed. Lines people say (`notices`): a kid asks, a neighbour makes room,
   street dogs (`crowd.js › dogPos`) are greeted, the parrot repeats — each rare, all through `ctx.foot.say` (the calm gate).
@@ -4917,4 +4917,5 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
 - **📱**: one pin (`ctx.phone.addPin`, order 54): each pet with a drawn portrait (`portrait()`: the kit's animal
   rendered once into a 128 px image), a mood bar, bring along / feed / what it wears.
 - **Tests**: `petsrules` (Node) · `petskit` (the studio) · `pets` (played: service, car, foot, fetch, tricks over days,
-  species, Dina, waits, home, phone) · `petsmp` (two players). Pictures: `3d/docs/qa/pets-*.png`.
+  species, Dina, the app brake, waits, home, phone) · `petsmp` (two players) · `petspics` (the picture set in Midwood,
+  each with an in-frame check). Pictures: `3d/docs/qa/pets-*.png`.

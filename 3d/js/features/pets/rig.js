@@ -325,9 +325,10 @@ function buildQuad(def, wear, tier) {
             for (const s of [1, -1]) B.ell({ c: add3(fp, [s * nk.r * 0.5, -nk.r * 0.55, nk.r * 0.2]), r: [nk.r * 0.1, nk.r * 0.1, nk.r * 0.05], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
         }
         if (W.neck.shape === "bowtie") {
-            const u = Math.max(nk.r, hd.r[0] * 0.78), bc = add3(fp, [0, -u * 0.35, u * 0.2]), bw = u * 1.15;      // (sized by the HEAD: a bow you can read on a thin neck)
-            for (const s of [1, -1]) { B.cap({ a: bc, b: add3(bc, [s * bw, 0, -u * 0.08]), ra: u * 0.14, rb: u * 0.6, flat: 0.32, col: W.neck.col, skin: wsk, steps: 2 }); B.ell({ c: add3(bc, [s * bw, 0, -u * 0.06]), r: [u * 0.12, u * 0.6, u * 0.2], col: W.neck.col, seg: "small", skin: wsk }); }
-            B.ell({ c: add3(bc, [0, 0, u * 0.08]), r: [u * 0.26, u * 0.32, u * 0.22], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
+            const u = Math.max(nk.r, hd.r[0] * 0.7), bc = add3(fp, [0, -u * 0.5, u * 0.32]);      // (sized by the HEAD, tucked under the chin)
+            for (const s of [1, -1]) B.ell({ c: add3(bc, [s * u * 0.5, 0, -u * 0.04]), r: [u * 0.42, u * 0.3, u * 0.14], rot: [0, 0, s * 0.3], col: W.neck.col, seg: "mid", skin: wsk });
+            for (const s of [1, -1]) B.ell({ c: add3(bc, [s * u * 0.52, 0, u * 0.08]), r: [u * 0.2, u * 0.12, u * 0.06], rot: [0, 0, s * 0.3], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
+            B.ell({ c: add3(bc, [0, 0, u * 0.1]), r: [u * 0.17, u * 0.2, u * 0.16], col: W.neck.trim || "#FFFFFF", seg: "small", skin: wsk });
         }
     }
     if (W.body) {
