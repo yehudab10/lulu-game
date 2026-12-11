@@ -257,7 +257,7 @@ function build(rt) {
     kit.bell();
     rt.timers.push({ once: true, t: 1.1, gate: false, fn: () => { const o = rt.byId.clerk; if (o && !rt.disposed) kit.react(o.p, "petstore", "enter", t => rt.bubble(t, o.p.obj, 3.0), { enter: L.hi }); } });
     // the room's small talk (on the shared clock: the same line on every screen)
-    rt.every(11, 17, rt2 => { const P = rt2.data.pens.birds, a = P && P.list[0]; if (a && !rt2.busy) { rt2.bubble(pick(L.parrotSays), a.a.obj, 2.4); a.squawk = 0.9; tone(1400, 0.07, "square", 0.04, 900); } });
+    rt.every(11, 17, rt2 => { const P = rt2.data.pens.birds, a = P && P.list[0]; if (a && !rt2.busy) { rt2.bubble(pick(L.parrotSays), a.a.obj, 2.4); a.squawk = (a.squawk | 0) + 1; tone(1400, 0.07, "square", 0.04, 900); } });
     rt.every(14, 22, rt2 => { const k = rt2.byId.kid; if (k && !rt2.busy) rt2.bubble(pick(["That one. No — THAT one.", "He looked at me! Did you see?", "I'd walk him every day. Twice. I PROMISE."]), k.p.obj, 2.4); });
 
     // ── what she can do ──
@@ -277,7 +277,7 @@ function build(rt) {
 const _w = {}, _f = new THREE.Vector3();
 /** Move every pen animal to where the clock says; the one that's wanted at the front goes there. */
 function animals(rt, dt) {
-    const T = clockNow(), tt = T % 1000, D0 = rt.data;
+    const T = clockNow(), D0 = rt.data;
     for (const id of Object.keys(D0.pens)) {
         const P = D0.pens[id], lay = LAY[id];
         // (who is wanted at the front: the look on HER card, or on another player's)
@@ -287,37 +287,41 @@ function animals(rt, dt) {
             if (m.gone) continue;
             const o = m.a.obj, front = want === m.look && m.first;
             m.k += ((front ? 1 : 0) - m.k) * Math.min(1, dt * 3.2);
-            let gait = "idle", speed = 0, kk = 0, x, y, z, h;
+            let gait = "idle", mps = null, n = 0, x, y, z, h;
             if (id === "fish") {
                 const t = TANKS[m.i % TANKS.length];
                 swim(m.key, T, { x0: t.z0, x1: t.z1, y0: t.y0 + 0.06, y1: t.y1, z0: t.x0, z1: t.x1 }, _w);
-                x = _w.z; y = _w.y; z = _w.x; h = (_w.h > 0 ? 0 : Math.PI) + (1 - _w.turn) * 0.9; gait = "swim"; speed = _w.speed;
+                x = _w.z; y = _w.y; z = _w.x; h = (_w.h > 0 ? 0 : Math.PI) + (1 - _w.turn) * 0.9; gait = "swim";
             } else if (id === "birds") {
                 const p = lay.perch;
                 x = p.x + (m.i ? 0.2 : -0.12); y = p.y + 0.015; z = p.z; h = Math.PI + Math.sin(T * 0.5 + m.i) * 0.5; gait = "perch";
-                if (m.squawk > 0) { m.squawk -= dt; y += Math.abs(Math.sin(m.squawk * 14)) * 0.03; }
+                if (m.squawk) { gait = "speak"; n = m.squawk; }
             } else if (id === "hamsters") {
                 // half the time in the wheel (it spins), half pottering about the cage
                 const inWheel = Math.floor((T + h01(m.key, 1) * 20) / 9) % 2 === 0 && m.k < 0.2;
-                if (inWheel) { const wv = lay.wheel; x = wv.x; y = wv.y - 0.165; z = wv.z + 0.045; h = Math.PI / 2; gait = "run"; speed = 1; if (D0.wheel) D0.wheel.rotation.z -= dt * 9; }
-                else { wander(m.key, T, lay.area, { leg: 3.6, rest: 0.5 }, _w); x = _w.x; z = _w.z; y = lay.y; h = _w.h; speed = _w.speed; gait = _w.rest < 0 ? "walk" : "idle"; }
+                if (inWheel) { const wv = lay.wheel; x = wv.x; y = wv.y - 0.165; z = wv.z + 0.045; h = Math.PI / 2; mps = 0.5; if (D0.wheel) D0.wheel.rotation.z -= dt * 9; }
+                else { wander(m.key, T, lay.area, { leg: 3.6, rest: 0.5 }, _w); x = _w.x; z = _w.z; y = lay.y; h = _w.h; n = _w.leg; gait = h01(m.key, _w.leg + 5) < 0.5 ? "sniff" : "idle"; }
             } else {
                 const slow = id === "turtle";
                 wander(m.key, T, lay.area, slow ? { leg: 16, rest: 0.6 } : id === "kittens" ? { leg: 4.4, rest: 0.5 } : { leg: 2.9, rest: 0.34 }, _w);
-                x = _w.x; z = _w.z; y = lay.y; h = _w.h; speed = _w.speed * (slow ? 0.15 : 1); kk = Math.max(0, _w.rest);
+                x = _w.x; z = _w.z; y = lay.y; h = _w.h; n = _w.leg;
                 const r = h01(m.key, _w.leg + 99);
-                gait = _w.rest < 0 ? (id === "puppies" || id === "rabbits" ? "run" : "walk") : id === "puppies" ? (r < 0.4 ? "roll" : r < 0.7 ? "play" : "sit") : r < 0.5 ? "sit" : "idle";
+                gait = id === "puppies" ? (r < 0.3 ? "roll" : r < 0.55 ? "play" : r < 0.75 ? "sniff" : "sit") : id === "kittens" ? (r < 0.35 ? "lie" : r < 0.7 ? "sit" : "sniff") : id === "rabbits" ? (r < 0.5 ? "sniff" : "sit") : "idle";
             }
             if (m.k > 0.01 && lay.front) {
                 // to the front of its pen: it trots over, sits, looks up at her
                 const f = lay.front, e = m.k * m.k * (3 - 2 * m.k);
                 x += (f.x - x) * e; z += (f.z - z) * e; if (f.y != null) y += (f.y - y) * e;
                 let dh = (f.h != null ? f.h : h) - h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h += dh * e;
-                if (m.k > 0.85) { gait = id === "fish" ? "swim" : "sit"; speed = 0; } else if (id !== "fish") { gait = "run"; speed = 1; }
+                if (m.k > 0.85 && id !== "fish" && id !== "birds") gait = "sit";
             }
             m.x = x; m.y = y; m.z = z; m.h = h;
             if (!m.held) { o.position.set(x, y, z); o.rotation.y = h; }
-            m.a.update(dt, { t: tt + m.i * 0.37, speed, gait, k: kk });
+            // (the one at the front looks up at her and wags)
+            const up = m.k > 0.6 && rt.lulu;
+            if (up) { _f.copy(rt.lulu.obj.position); _f.y += 1.35; }
+            m.a.look(up ? _f : null);
+            m.a.update(dt, { gait, n, mps, wag: up ? 1 : id === "puppies" ? 0.5 : 0 });
         }
         // the gate swings when one walks out
         if (P.gate) { const want2 = P.open > 0 ? 1 : 0; P.open = Math.max(0, P.open - dt); P.swing = (P.swing || 0) + (want2 - (P.swing || 0)) * Math.min(1, dt * 5); P.gate.rotation.y = -P.swing * 1.5; }

@@ -274,7 +274,8 @@ function populate() {
     const G = FS.g;
     if (!G || !FS.pending) return;
     for (const c of cast(FS.pending.town)) {
-        const a = make(c.sp, c.look);
+        // (behind glass they're PUPPIES: smaller than the dog she takes home)
+        const a = make(c.sp, c.look, { scale: c.kind === "pup" ? 0.58 : c.kind === "cat" ? 0.72 : 1 });
         G.add(a.obj);
         FS.animals.push(Object.assign(c, { a }));
     }
@@ -299,19 +300,19 @@ export function tick(dt) {
         if (c.kind === "fish") {
             swim(c.key, T, TANK, _w);
             o.position.set(BAY.off + _w.x, _w.y, _w.z); o.rotation.y = _w.h + (1 - _w.turn) * 0.9 * Math.sign(_w.h);
-            c.a.update(dt, { t: T % 1000, speed: _w.speed, gait: "swim" });
+            c.a.update(dt, { gait: "swim" });
         } else if (c.kind === "cat") {
             wander(c.key, T, AREA_CAT, { leg: 9, rest: 0.8 }, _w);
             o.position.set(BAY.off + _w.x, BAY.sill + 0.07, _w.z);
             // (the kitten watches the fish: resting, she faces the tank)
             o.rotation.y = _w.rest >= 0 ? -Math.PI / 2 + Math.sin(T * 0.6) * 0.25 : _w.h;
-            c.a.update(dt, { t: T % 1000, speed: _w.speed * 0.5, gait: _w.rest >= 0 ? "sit" : "walk" });
+            c.a.update(dt, { gait: "sit" });
         } else {
             wander(c.key, T, AREA_L, { leg: 2.6, rest: 0.34 }, _w);
             o.position.set(-BAY.off + _w.x, BAY.sill + 0.012, _w.z); o.rotation.y = _w.h;
             // (a rest is a tumble, a sit or a play-bow — which, from the leg's own dice)
             const r = h01(c.key, _w.leg + 99);
-            c.a.update(dt, { t: T % 1000, speed: _w.speed, gait: _w.rest < 0 ? "run" : r < 0.4 ? "roll" : r < 0.7 ? "play" : "sit", k: Math.max(0, _w.rest) });
+            c.a.update(dt, { gait: r < 0.35 ? "roll" : r < 0.6 ? "play" : r < 0.8 ? "sniff" : "sit", n: _w.leg, wag: 0.7 });
         }
     }
 }

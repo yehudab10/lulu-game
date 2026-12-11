@@ -46,7 +46,7 @@ export function addFollower(rt, rec) {
     const f = Object.assign({ x: rec.a.obj.position.x, z: rec.a.obj.position.z, h: rec.a.obj.rotation.y, v: 0, stay: null, puff: 0 }, rec);
     f.mode = f.comes === "shoulder" ? "shoulder" : f.comes === "home" || f.comes === "carry" ? "carry" : "heel";
     if (f.mode === "carry") { f.box = carrier(rt, f); rt.luluHold(f.box, { y: -0.44, z: 0.04 }); }
-    if (f.a.wear) f.a.wear(wearRows(f.pet)[0] || null);
+    f.a.wear(wearRows(f.pet));
     list.push(f);
     return f;
 }
@@ -58,7 +58,7 @@ export function follower(rt) {
     if (!pet) return null;
     const sp = speciesById(pet.species);
     if (!sp) return null;
-    const a = make(pet.species, pet.look), Lo = rt.lulu.obj;
+    const a = make(pet.species, pet.look, { wear: wearRows(pet) }), Lo = rt.lulu.obj;
     a.obj.position.set(Lo.position.x + 0.5, 0, Lo.position.z - 0.3);
     rt.add(a.obj);
     return addFollower(rt, { a, sp: pet.species, look: pet.look, comes: sp.comes, pet, isNew: false });
@@ -78,7 +78,9 @@ function heel(f, obj, dt, idx, rtT) {
     const ty = f.stay && f.stay.y != null && d < 0.9 ? f.stay.y : 0;
     f.y = (f.y || 0) + (ty - (f.y || 0)) * Math.min(1, dt * 7);
     if (!f.held) { o.position.set(f.x, f.y + (f.hop || 0), f.z); o.rotation.y = f.h + (f.wob || 0); }
-    f.a.update(dt, { t: rtT + idx * 0.4, speed: Math.min(1, f.v / TUNE.follow.speed), gait: f.gait || (f.v > 1.4 ? "run" : f.v > 0.05 ? "walk" : "sit") });
+    // (at her heel it looks up at whoever it follows, tail going)
+    _t.set(obj.position.x, 1.35, obj.position.z); f.a.look(f.v < 0.3 ? _t : null);
+    f.a.update(dt, { gait: f.gait || "sit", n: f.gaitN || 0, wag: f.v < 0.3 ? 0.8 : 0.3, mood: f.pet && f.pet.feeling === "happy" ? 0.6 : f.pet && f.pet.feeling === "sulk" ? -0.6 : 0.2 });
 }
 export function tickFollower(rt, dt) {
     const D0 = rt.data, Lo = rt.lulu && rt.lulu.obj;
@@ -90,8 +92,8 @@ export function tickFollower(rt, dt) {
             const ry = Lo.rotation.y, o = f.a.obj;
             _t.set(Lo.position.x + Math.cos(ry) * -0.21, 1.3, Lo.position.z - Math.sin(ry) * -0.21);
             o.position.lerp(_t, Math.min(1, dt * 12)); o.rotation.y = ry;
-            f.a.update(dt, { t: rt.t, speed: 0, gait: "perch" });
-        } else f.a.update(dt, { t: rt.t, speed: 0, gait: f.sp === "goldfish" ? "swim" : "idle" });
+            f.a.update(dt, { gait: "perch", mps: 0 });
+        } else f.a.update(dt, { gait: f.sp === "goldfish" ? "swim" : "idle", mps: f.sp === "goldfish" ? 0.1 : 0 });
         if (f.puffT > 0) { f.puffT -= dt; }
     }
     // (new arrivals in a pen grow in)
@@ -147,7 +149,7 @@ export function mate(rt, person, bits, dt) {
         // (on her shoulder / in her hand: drawn at her shoulder or her hip — small, but there)
         const ry = o.rotation.y, up = f.mode === "shoulder" ? 1.3 : 0.78;
         f.a.obj.position.set(o.position.x + Math.cos(ry) * -0.21, up, o.position.z - Math.sin(ry) * -0.21); f.a.obj.rotation.y = ry;
-        f.a.update(dt, { t: rt.t, speed: 0, gait: f.mode === "shoulder" ? "perch" : "idle" });
+        f.a.update(dt, { gait: f.mode === "shoulder" ? "perch" : "idle", mps: 0 });
     }
 }
 
@@ -173,15 +175,16 @@ function showOn(rt, it) {
     const D0 = rt.data, pod = LAY.shelves.podium;
     const mine = (D0.fols || []).find(f => f.mode === "heel" && it && it.for.includes(f.sp));
     // her own pet hops up when the thing is for it; otherwise the shop's model does
-    for (const f of D0.fols || []) if (f.mode === "heel") { f.stay = f === mine ? { x: pod.x, z: pod.z, y: pod.y + 0.02, h: Math.PI } : null; if (f !== mine && f.a.wear) f.a.wear(wearRows(f.pet)[0] || null); }
+    for (const f of D0.fols || []) if (f.mode === "heel") { f.stay = f === mine ? { x: pod.x, z: pod.z, y: pod.y + 0.02, h: Math.PI } : null; if (f !== mine) f.a.wear(wearRows(f.pet)); }
     const need = !mine && it && (it.kind === "wear" || it.kind === "home" || it.kind === "toy") ? it.for[0] : null;
     if (D0.model && D0.model.sp !== need) { D0.model.a.obj.removeFromParent(); if (D0.model.a.dispose) D0.model.a.dispose(); D0.model = null; }
     if (need && !D0.model) {
         const sp = speciesById(need), a = sp ? make(need, looksOf(sp)[0].id) : null;
         if (a) { a.obj.position.set(pod.x, pod.y + 0.02, pod.z); a.obj.rotation.y = Math.PI; rt.add(a.obj); D0.model = { a, sp: need }; }
     }
-    const who = mine ? mine.a : D0.model ? D0.model.a : null;
-    if (who && who.wear) who.wear(it && it.kind === "wear" ? it : mine ? wearRows(mine.pet)[0] || null : null);
+    // (what it already wears stays on; the thing she's looking at goes on its slot)
+    const who = mine ? mine.a : D0.model ? D0.model.a : null, base = mine ? wearRows(mine.pet) : [];
+    if (who) who.wear(it && it.kind === "wear" ? base.filter(r => r.slot !== it.slot).concat(it) : base);
     // a bed goes under it
     if (D0.bed) { D0.bed.visible = !!(it && it.kind === "home"); if (it && it.kind === "home") D0.bed.material.color.set(it.col || "#7E57C2"); }
     else if (it && it.kind === "home") {
@@ -237,7 +240,7 @@ export function suppliesCard(rt, kinds = null, title = "Supplies") {
 /** Her pets at her heel wear what the pet system says they wear. */
 function refreshWear(rt) {
     const P = pets(), mine = P ? P.mine() : [];
-    for (const f of rt.data.fols || []) { const p = mine.find(x => x.id === (f.pet && f.pet.id)); if (p) { f.pet = p; if (f.a.wear) f.a.wear(wearRows(p)[0] || null); } }
+    for (const f of rt.data.fols || []) { const p = mine.find(x => x.id === (f.pet && f.pet.id)); if (p) { f.pet = p; f.a.wear(wearRows(p)); } }
 }
 
 // ── the wash + the check-up: she asks, pays a little, watches ─────────────
@@ -283,7 +286,7 @@ function wash(rt, f, who, at) {
                 if ((sud -= dt) <= 0) { sud = 0.16; rt.burst({ x: at.x + (Math.random() - 0.5) * 0.5, y: at.y + 0.3, z: at.z + (Math.random() - 0.5) * 0.3 }, ["#FFFFFF", "#DFF6FF", "#BFEFFF"], t > 2.5 ? 9 : 4, t > 2.5 ? 2.6 : 1.0, 0.07); tone(500 + Math.random() * 500, 0.05, "sine", 0.035); }
                 if (who && who.p.act && Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) who.p.act("squeeze");
             }
-            if (t > 3.4 && !f.fluffed) { f.fluffed = true; f.wob = 0; f.stay = null; f.gait = null; if (f.a.fluff) f.a.fluff(1); rt.burst({ x: f.x, y: at.y + 0.35, z: f.z }, ["#FFF59D", "#FFFFFF", "#FF7A59"], 18, 2.2, 0.06); tone(988, 0.08, "triangle", 0.08); tone(1319, 0.16, "triangle", 0.08, 0, 0.08); }
+            if (t > 3.4 && !f.fluffed) { f.fluffed = true; f.wob = 0; f.stay = null; f.gait = "happy"; f.gaitN = (f.gaitN | 0) + 1; f.a.fluff(); rt.burst({ x: f.x, y: at.y + 0.35, z: f.z }, ["#FFF59D", "#FFFFFF", "#FF7A59"], 18, 2.2, 0.06); tone(988, 0.08, "triangle", 0.08); tone(1319, 0.16, "triangle", 0.08, 0, 0.08); }
             return t > 4.4 || (t > 6 && !inTub);
         },
         stop() { rt.data.doing = null; rt.focusAt = null; f.stay = null; f.wob = 0; f.gait = null; },
@@ -298,7 +301,7 @@ function exam(rt, f, who, at) {
             t += dt;
             if (who && who.p.act && Math.floor(t / 1.1) !== Math.floor((t - dt) / 1.1)) who.p.act(t < 1.5 ? "sniff" : t < 2.6 ? "look" : "give");
             if (t > 0.8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6) && t < 2.6) { tone(110, 0.07, "sine", 0.12); tone(110, 0.07, "sine", 0.1, 0, 0.16); }       // (lub-dub)
-            if (t > 2.9 && !f.treat) { f.treat = true; f.gait = "play"; rt.burst({ x: at.x, y: at.y + 0.4, z: at.z }, ["#FF4F9A", "#FF7A59"], 8, 1.4, 0.06); }
+            if (t > 2.9 && !f.treat) { f.treat = true; f.gait = "eat"; f.gaitN = (f.gaitN | 0) + 1; rt.burst({ x: at.x, y: at.y + 0.4, z: at.z }, ["#FF4F9A", "#FF7A59"], 8, 1.4, 0.06); }
             return t > 3.6;
         },
         stop() { rt.data.doing = null; rt.focusAt = null; f.stay = null; f.gait = null; f.treat = false; },

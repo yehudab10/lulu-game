@@ -99,14 +99,14 @@ function walkOut(rt, P, got) {
                 y = from.y * (1 - e) + Math.sin(u * Math.PI) * (from.y > 0.5 ? 0.25 : 0);
                 const dx = (u < 0.45 ? gx - from.x : tx - gx), dz = (u < 0.45 ? gz - from.z : tz - gz);
                 o.rotation.y = Math.atan2(dx, dz);
-                m.a.update(dt, { t: rt.t, speed: 1, gait: "run" });
+                m.a.look(null); m.a.update(dt, { gait: "idle", wag: 1 });
             } else {
                 // lifted over in an arc (a flight for the parrot)
                 x = from.x + (tx - from.x) * e; z = from.z + (tz - from.z) * e;
                 const ty = comes === "shoulder" ? 1.3 : 0.95;
                 y = from.y + (ty - from.y) * e + Math.sin(u * Math.PI) * 0.5;
                 o.rotation.y = Math.atan2(tx - from.x, tz - from.z);
-                m.a.update(dt, { t: rt.t, speed: 1, gait: comes === "shoulder" ? "fly" : sp.id === "goldfish" ? "swim" : "idle" });
+                m.a.update(dt, { gait: comes === "shoulder" ? "fly" : sp.id === "goldfish" ? "swim" : "idle", mps: 0 });
             }
             o.position.set(x, y, z);
             return u >= 1;

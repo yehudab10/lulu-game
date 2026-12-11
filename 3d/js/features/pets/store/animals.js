@@ -1,7 +1,7 @@
 // features/pets/store/animals.js — THE STORE'S ONE DOOR TO THE PET SYSTEM (ci/petstore). The animals and everything about
 // them — which species exist, what they cost, their names and looks, how they are built and how they move — are the pet
 // system's (features/pets: `ctx.pets` + the animal kit rig.js, ci/pets). The store never builds an animal itself: it asks
-// here, and here asks the kit. (Until the kit is on main: store/standin.js — blobs behind a switch that is off.)
+// here, and here asks the kit (rig.js › makeAnimal — one skinned mesh, one draw call an animal).
 //
 //   species() / items()       the pet system's rows (what exists, what it costs)
 //   make(speciesId, lookId)   → one animal: { obj, update(dt, { speed, t, gait }), wear(item), fluff(k), dispose() }
@@ -9,7 +9,8 @@
 //                             every player (and anyone walking up later) sees the same puppy in the same corner
 import * as THREE from "three";
 import { ctx } from "../../../core/ctx.js";
-import { blob } from "./standin.js";
+import { makeAnimal } from "../rig.js";
+import "../shapes.js";
 
 const P = () => ctx.pets || null;
 /** The species the store stocks (the pet system's rows: { id, name, comes, home, tricks, names, looks: [{ id, key, name, price }] }). */
@@ -20,15 +21,57 @@ export const lookOf = (sp, lookId) => looksOf(sp).find(l => l.id === lookId) || 
 export const namesOf = id => (P() && P().names ? P().names(id) : []);
 export const items = () => (P() && P().items ? P().items() : []);
 
+const toWear = rows => { const w = {}; for (const r of [].concat(rows || [])) if (r && r.col) w[r.slot || "neck"] = { shape: r.shape || "collar", col: r.col }; return Object.keys(w).length ? w : null; };
+const STILL = { sit: "sit", lie: "lie", sleep: "sleep", sniff: "sniff", eat: "eat", play: "paw", roll: "roll", beg: "beg", speak: "speak", happy: "happy", perch: "perch", fly: "flap" };
 /**
- * Build one animal (facing +z, feet on y = 0): { obj, species, look, height, update(dt, { speed 0…1, t, gait, k }),
- * wear(item row | null), fluff(0…1), dispose() }. gait: "idle" | "walk" | "run" | "sit" | "play" | "roll" | "swim" | "perch".
+ * One animal from the kit (facing +z, feet on y = 0), with the few verbs the store needs:
+ *   update(dt, { gait, n, mps, wag, mood })   gait = what it's doing when it ISN'T going anywhere ("idle" | "sit" | "lie" |
+ *       "sleep" | "sniff" | "play" | "roll" | "beg" | "speak" | "perch" | "fly" | "swim"); the walk / trot / run / hop is
+ *       picked by the kit from how fast it is really being moved (its feet don't slide). n = which time (a one-shot clip
+ *       plays once per n). mps = a speed for one running on the spot (the hamster in its wheel).
+ *   look(v3 | null) · wear(item row | rows | null) · fluff() (a wash: the same animal rebuilt fluffier) · dispose()
  */
-export function make(speciesId, lookId) {
+export function make(speciesId, lookId, opts = {}) {
     const sp = speciesById(speciesId), look = lookOf(sp, lookId);
-    const a = blob(speciesId, look.id);
-    a.species = speciesId; a.look = look.id;
-    return a;
+    const an = makeAnimal(speciesId, { look: look.id, scale: opts.scale || 1, wear: toWear(opts.wear) });
+    const o = an.group;
+    let px = null, py = 0, pz = 0, key = "", fluffed = false;
+    return {
+        obj: o, an, species: speciesId, look: look.id, plan: an.plan,
+        update(dt, st = {}) {
+            const g = st.gait || "idle";
+            let v = st.mps != null ? st.mps : 0;
+            if (st.mps == null && dt > 0 && px != null) v = Math.hypot(o.position.x - px, o.position.z - pz, an.plan === "quad" ? 0 : (o.position.y - py) * 0.5) / dt;
+            px = o.position.x; py = o.position.y; pz = o.position.z;
+            if (an.plan === "fish") { an.set("swim"); an.rate = 0.7 + Math.min(2.4, v * 5); }
+            else if (v > 0.06 && g !== "fly" && g !== "perch") { an.move(v); key = ""; }
+            else {
+                const clip = STILL[g] && an.clips[STILL[g]] ? STILL[g] : "idle", k = clip + ":" + (st.n || 0);
+                if (an.clips[clip].once) { if (k !== key) an.set(clip, { restart: true }); }
+                else if (an.clip !== clip) an.set(clip);
+                key = k;
+            }
+            if (st.wag != null) an.wag(st.wag);
+            if (st.mood != null) an.mood(st.mood);
+            an.update(dt);
+        },
+        look(v) { an.lookAt(v || null); },
+        wear(rows) { try { an.dress(toWear(rows)); } catch (e) { console.warn("[petstore] wear", e); } },
+        /** Out of the tub twice the size: the kit rebuilds this animal with a bigger ruff, cheeks, a tuft and a fuller tail. */
+        fluff() {
+            if (fluffed || an.plan !== "quad") return;
+            fluffed = true;
+            try {
+                const d = JSON.parse(JSON.stringify(an.def));
+                d.body = Object.assign({}, d.body, { ruff: Math.max(0.07, (d.body.ruff || 0) + 0.06), rx: d.body.rx * 1.08, ry: d.body.ry * 1.08 });
+                if (d.tail) d.tail = Object.assign({}, d.tail, { fluff: Math.max(1.5, (d.tail.fluff || 1) * 1.35), r: d.tail.r * 1.25, tip: (d.tail.tip || d.tail.r) * 1.5 });
+                if (d.head) d.head = Object.assign({}, d.head, { cheek: Math.max(0.055, (d.head.cheek || 0) + 0.03), tuft: Math.max(0.06, (d.head.tuft || 0) + 0.035) });
+                an.def = d; an.build(an.wear);
+            } catch (e) { console.warn("[petstore] fluff", e); o.scale.multiplyScalar(1.1); }
+        },
+        get fluffed() { return fluffed; },
+        dispose() { an.dispose(); },
+    };
 }
 
 // ── the clock everyone shares ────────────────────────────────────────────
@@ -97,7 +140,7 @@ export function portrait(speciesId, lookId, px = 128) {
     const prev = r.getRenderTarget(), col = new THREE.Color(), alpha = r.getClearAlpha(), vp = new THREE.Vector4(), auto = r.autoClear;
     r.getClearColor(col); r.getViewport(vp);
     try {
-        a.update(0, { t: 0.35, speed: 0, gait: speciesId === "goldfish" ? "swim" : "sit" });
+        a.update(0.3, { gait: speciesId === "goldfish" ? "swim" : speciesId === "parrot" ? "perch" : "sit" }); a.update(0.6, { gait: speciesId === "goldfish" ? "swim" : speciesId === "parrot" ? "perch" : "sit" });
         a.obj.rotation.y = -0.55;
         scene.add(a.obj, new THREE.HemisphereLight("#ffffff", "#c9b89a", 2.2));
         const sun = new THREE.DirectionalLight("#fff4e0", 2.2); sun.position.set(1.5, 2.5, 3); scene.add(sun);
