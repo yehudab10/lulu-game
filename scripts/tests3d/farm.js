@@ -85,6 +85,7 @@ module.exports = {
       await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
       await stand(2, 20); await t.frames(30);
+      if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
       await this.shots(t, "day");
       // feeding: a handful, in among the sheep
       const mid = await g(`(() => { const l = ${LV}.L.herd.list.filter(a => a.def.yard === "sheep"); const x = l.reduce((n, a) => n + a.cur.x, 0) / l.length, z = l.reduce((n, a) => n + a.cur.z, 0) / l.length; return { x: Math.max(-50, Math.min(-20.5, x)), z: Math.max(-20, Math.min(4, z)) }; })()`);
@@ -295,7 +296,7 @@ module.exports = {
     const sfx = (UPRIGHT ? "-upright" : "") + (TIER === "low" ? "-low" : "");
     if (!this._cam) { this._cam = true; await t.L(`import("./js/core/ctx.js").then(m => { m.hook("prerender", (dt, cam) => { const c = window.__cam; if (!c) return; cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]); cam.updateMatrixWorld(true); }, -1000); })`); await t.page.addStyleTag({ content: "body.farmshot > *:not(canvas) { visibility: hidden !important; }" }); }
     const A = id => g(`(() => { const a = ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); return [a.cur.x, a.cur.z, a.cur.h, a.cur.y]; })()`);
-    const LIST = tag === "night" ? [["barn-night", [0.6, 3.1, -4.6, -2.2, 0.6, -13]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
+    const LIST = tag === "animals" ? [] : tag === "night" ? [["barn-night", [0.6, 3.1, -4.6, -2.2, 0.6, -13]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
       : tag === "rain" ? [["yard-rain", [8, 2.6, 30, -4, 3, -6]]]
       : tag === "pen" ? [["pen-hers", [29, 1.5, -31, 25.5, 0.4, -35.5]]]
       : tag === "feed" ? [["feeding", [at.x + 4.6, 1.7, at.z + 3.2, at.x - 0.6, 0.8, at.z - 0.4]], ["feeding-wide", [at.x + 9, 3.2, at.z + 8, at.x, 0.6, at.z]]]
@@ -307,9 +308,12 @@ module.exports = {
       await t.page.screenshot({ path: path.join(QA, `farm-${name}${sfx}.png`) });
     };
     for (const [name, c] of LIST) await snap(name, c);
-    if (tag === "day") {
-      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 1.15, 0.55], ["kleineh", 2.2, 0.9], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.5, 0.9]]) {
-        const [x, z, hd, y] = await A(id), small = d < 1.6, ang = small ? Math.atan2(20 - x, -4 - z) : hd + 0.6;      // (a hen: from inside her yard, never through the fence) await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
+    if (tag === "day" || tag === "animals") {
+      for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 0.9, 0.42], ["kleineh", 2.2, 0.9], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.5, 0.9]]) {
+        // (it holds still for the picture — a pat's worth — and is taken from its front, close)
+        await g(`(ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}).petT = 4, true)`); await t.frames(14);
+        const [x, z, hd, y] = await A(id), small = d < 1.6, ang = hd + 0.5;      // (a hen: from inside her yard, never through the fence)
+        await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
       }
     }
     await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`);
