@@ -272,15 +272,15 @@ module.exports = {
       : tag === "feed" ? [["feeding", [at.x + 4.6, 1.7, at.z + 3.2, at.x - 0.6, 0.8, at.z - 0.4]], ["feeding-wide", [at.x + 9, 3.2, at.z + 8, at.x, 0.6, at.z]]]
       : [["road", [-78, 2.6, 43.5, 0, 4, 0]], ["road-down", [86, 2.6, 43.5, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.5, 2.0, -5.2, -1.5, 1.4, -16]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],
         ["pond", [29, 2.2, 13, 43, 0.4, 23]], ["plots", [-4, 3.5, -25, -30, 0.5, -38]], ["pen", [26, 2.4, -25.5, 30, 0.6, -38]], ["sheep", [-15.5, 2.0, -3, -32, 0.6, -9]], ["hens", [15.2, 0.9, 2.6, 19.5, 0.35, -4.5]]];
-    const snap = async (name, c) => {
+    const snap = async (name, c, wait = 8) => {
       await g(`(() => { const sp = ctx.farm.debug.live.L.spot, L = ctx.farm.debug.local, a = L(sp, ${c[0]}, ${c[2]}, {}), b = L(sp, ${c[3]}, ${c[5]}, {}); window.__cam = [a.x, ${c[1]}, a.z, b.x, ${c[4]}, b.z]; document.body.classList.add("farmshot"); return true; })()`);
-      await t.frames(8); await t.page.waitForTimeout(350);
+      await t.frames(wait); await t.page.waitForTimeout(wait > 2 ? 350 : 120);
       await t.page.screenshot({ path: path.join(QA, `farm-${name}${sfx}.png`) });
     };
     for (const [name, c] of LIST) await snap(name, c);
     if (tag === "day") {
       for (const [id, d, h] of [["shprintza", 4.4, 1.5], ["feivel", 3.4, 1.3], ["kneidel", 2.3, 0.9], ["shayna", 2.3, 0.9], ["kukuriku", 1.2, 0.45], ["lokshen", 1.5, 0.5], ["ganz", 2.0, 0.7], ["motke", 2.4, 0.7], ["ketzele", 1.7, 1.5]]) {
-        const [x, z, hd, y] = await A(id), ang = hd + 0.6; await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z]);
+        const [x, z, hd, y] = await A(id), ang = hd + 0.6; await snap("animal-" + id, [x + Math.sin(ang) * d, y + h, z + Math.cos(ang) * d, x, y + h * 0.5, z], 1);
       }
     }
     await g(`(window.__cam = null, document.body.classList.remove("farmshot"), true)`);
