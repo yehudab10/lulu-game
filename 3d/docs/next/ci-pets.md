@@ -16,7 +16,7 @@ Three branches, one base:
 | step | what | state |
 |---|---|---|
 | 1 | the STUB: `data.js` · `rules.js` (pure) · `index.js` → `ctx.pets` · test `petsrules` | ✅ landed, switch OFF |
-| 2 | the ANIMAL KIT `rig.js` + `shapes.js` (species as data, blended clips, a budget by graphics level) | ⏳ next |
+| 2 | the ANIMAL KIT `rig.js` + `clips.js` + `shapes.js` (species as data, blended clips, a budget by graphics level) · test `petskit` · pictures `3d/docs/qa/pets-kit-*.png` | ✅ landed |
 | 3 | the pet in the world: follows on foot · ✋ pet / fetch / tricks · the car · rooms + waiting at doors · home | ⏳ |
 | 4 | every player sees it (`ctx.mp.showMine`, a trick = one event) · test `petsmp` | ⏳ |
 | 5 | the 🐾 row in 📱 · the world notices (lines) · pictures in `3d/docs/qa/pets-*.png` | ⏳ |
@@ -66,22 +66,58 @@ Events (`on(name, fn)` from `core/ctx.js`): `pets:adopt { pet }` · `pets:active
 or what it wears / its name) · `pets:buy { item, price }` · `pets:give { item, pet }` · `pets:fed { pet, item }` ·
 `pets:mood { pet, feeling }` · `pets:trick { pet, trick, learnt }` · `pets:ima { pets }` (Ima fed the sulkers this morning).
 
+## THE ANIMAL KIT — `features/pets/rig.js` (landed; also on `ctx.pets.kit`)
+
+One skinned mesh = ONE draw call per animal (+ a soft ground blob), vertex colours, no model file. Pictures:
+`3d/docs/qa/pets-kit-lineup.png`, `pets-kit-sheet.png`, `pets-kit-dressed.png`. Triangles (LOW / MEDIUM / HIGH, from
+`ctx.gfx.tier` unless you pass `tier`): a dog 1,160–1,300 / 2,160–2,480 / 3,520–4,000 · a cat ~1,450 / 2,700 / 4,500 ·
+a parrot 800 / 1,560 / 2,540 · a goldfish 310 / 610 / 950.
+
+```js
+import { defineAnimal, makeAnimal, makeHerd, animalDef, clipsOf, bakePose } from "../pets/rig.js";
+
+const a = makeAnimal("dog", { look: "fluffy", wear: { neck: { shape: "bandana", col: "#F2B01E" } }, scale: 1, tier, clip: "idle", shadow: true });
+scene.add(a.group);                 // place / turn the group yourself: it faces +Z (heading 0), feet on y = 0
+a.update(dt);                       // every frame it is on screen
+a.set("sit");                       // cross-fades (0.25 s). { fade, rate, once: true, then: "idle", onEnd, restart }
+a.move(speedMetresPerSecond);       // picks idle / walk / trot / run (or hop) and the leg rate so feet don't slide
+a.wag(0..1); a.flap(0..1);          // layers: the tail · ears in the wind (a car window)
+a.mood(-1..1);                      // sulking (head + tail low) … happy (tail up, mouth open)
+a.lookAt(vector3 | null);           // the head follows a world point
+a.dress(wear | null);               // { neck: { shape: "collar" | "bandana" | "bowtie", col }, body: { shape: "sweater", col } }
+a.bone("head" | "jaw" | "tail1" …); a.tris; a.dispose();
+```
+
+Clips — four legs ("quad"): `idle walk trot run hop sit lie sleep eat sniff paw beg roll speak happy fetch wheel hide ride`
+· a bird: `idle walk hop peck eat flap perch ride speak happy sleep` · a fish: `swim idle eat happy`
+(`clipsOf(id)` lists them; an unknown name falls back to idle. `once` clips return to idle on their own.)
+
+**A crowd:** `makeHerd("dog", [{ x, z, h, pose: "idle" | "eat" | "lie" | …, look, scale }], { tier: "low" })` →
+`{ group, update(t), draws, tris, dispose() }`: ONE instanced draw per (look, pose), no skeletons, a breathing bob
+(call `update(ctx.time)` — every frame or a few times a second). 12 dogs in 3 poses = 3 draws.
+
+**A new species is data** — `defineAnimal(id, def)` (see `features/pets/shapes.js` for every field, with seven worked
+examples): `plan: "quad" | "bird" | "fish"`, proportions in metres, `fur` colours, `ears` / `tail` / `beak`, `gait`,
+`looks: { name: overrides }`, and `extra: [{ type: "ell" | "cap" | "ring", bone, mirror, c | a + b, r | ra + rb, col }]`
+for anything the plan doesn't have (horns, a comb, an udder, wool puffs — a blob on any bone, mirrored if you say so).
+Bones of a quad: `root hips chest neck head jaw earL earR eyes FLu FLl FRu FRl BLu BLl BRu BRl tail1 tail2 tail3`;
+a bird: `root body neck head jaw eyes wingL wingR tail legL legR`. Judge yours in the studio test: copy
+`scripts/tests3d/petskit.js`'s loop (`KIT_ONLY=<id> … node scripts/smoke3d.js --shots`).
+
 ### For `ci/petstore`
 
-- Sell with `ctx.pets.species()` (cards: a live animal from the kit, its look's name + fee, the name picker from
-  `names(species)`) and `ctx.pets.items()`; pay ONLY through `ctx.pets.adopt` / `ctx.pets.buy` (they go through
-  `garage/buy.js › buyExtra`, kinds `"pet"`, `"pet:food"`, `"pet:toy"`, `"pet:wear"`).
+- Sell with `ctx.pets.species()` (cards: a live animal from the kit — `makeAnimal(species, { look })`, turning on its
+  shelf — its look's name + fee, the name picker from `names(species)`) and `ctx.pets.items()`; pay ONLY through
+  `ctx.pets.adopt` / `ctx.pets.buy` (they go through `garage/buy.js › buyExtra`, kinds `"pet"`, `"pet:food"`,
+  `"pet:toy"`, `"pet:wear"`).
 - Grey a button with `ctx.pets.canAdopt(species, look)` / `garage/buy.js › canPay(price)`. `why: "full"` = she owns 4.
-- An animal on a shelf / in a card: `import { makeAnimal } from "../rig.js"` (landing 2; signature below).
-- New prices, names, items, looks: add them in `features/pets/data.js` (one place) — tell this doc in your commit.
+- A dressed preview: `makeAnimal(sp, { look, wear: { neck: item } })` — an item from `ctx.pets.items()` has `shape` + `col`.
+- New prices, names, items, looks: add them in `features/pets/data.js` (one place) — say so in your commit.
 
 ### For `ci/farm`
 
-- The kit (landing 2): `import { defineAnimal, makeAnimal, makeHerd } from "../pets/rig.js"`.
-  `defineAnimal("cow", { …shape data… })` adds a species (see `shapes.js` for the fields: body, legs, neck, head, ears,
-  tail, colours, gaits); `makeAnimal("cow", { look, scale })` → `{ group, set(clip, opts), update(dt, speed), look(x, y, z),
-  dispose() }`; `makeHerd(kind, n)` → one merged / instanced low-cost crowd for many standing together.
 - Keep farm species in `features/farm/` (your file calls `defineAnimal`); don't edit `pets/shapes.js` for them.
+- Many standing together → `makeHerd`; the few she can ✋ pet up close → `makeAnimal`.
 
 ## The plan for the world part (step 3)
 

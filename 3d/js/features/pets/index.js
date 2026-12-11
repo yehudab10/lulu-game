@@ -19,6 +19,8 @@ import { buyExtra, canPay } from "../garage/buy.js";
 import { hebrewOf, isYomTov } from "../seasons/calendar.js";
 import { SWITCH, TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS, WAITS, FIRSTS } from "./data.js";
 import * as R from "./rules.js";
+import { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT } from "./rig.js";
+import "./shapes.js";
 
 // ── THE SWITCH ──
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -75,6 +77,8 @@ function view(p) {
         comes: sp.comes, home: sp.home, active: S.active === p.id, adopted: p.at || "",
     };
 }
+/** { neck: itemId } → { neck: { shape, col } } for the rig. */
+export const wearDefs = w => { const o = {}; for (const slot of Object.keys(w || {})) { const it = ITEMS[w[slot]]; if (it) o[slot] = { shape: it.shape, col: it.col, trim: it.trim }; } return o; };
 const byId = id => S.list.find(p => p.id === id) || null;
 const activeRaw = () => (live() ? byId(S.active) : null);
 
@@ -227,6 +231,10 @@ ctx.pets = {
     rollDay,
     /** A pet in a few bytes for other players, and back (rules.js). */
     toWire: R.toWire, fromWire: R.fromWire,
+    /** THE ANIMAL KIT (rig.js): build any defined animal — the store's shelves, the farm, her pet. */
+    kit: { makeAnimal, makeHerd, defineAnimal, animalDef, clipsOf, bakePose, KIT },
+    /** One of her pets (or any species + look) as a live animal: → rig.js Animal { group, set, move, update, … } */
+    make(pet, opts = {}) { const p = typeof pet === "string" ? byId(pet) : pet; if (!p) return null; const sp = p.sp || p.species; return makeAnimal(sp, Object.assign({ look: p.look, wear: wearDefs(p.wear) }, opts)); },
     debug: {
         S, SWITCH, TUNE, R,
         /** (tests) pin today: "2026-12-11" · "" = the real date */
