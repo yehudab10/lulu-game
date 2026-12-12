@@ -13,7 +13,7 @@
 //     heel + bring the animal they're meeting to the front of its pen here
 //  7. THE SWITCH: off → the claim, the sign and the windows go, the front is COMING SOON again
 // PETSTORE_TAG=1 also writes the pictures to 3d/docs/qa/petstore-*.png (PETSTORE_VIEW=up|side: a phone upright / sideways).
-const Q = "&enable=town,world,foot,storefronts,interiors,phone,pins,law,cars,shops,garage,journey,atmos,pets,together&pets=1";
+const Q = "&enable=town,world,foot,storefronts,interiors,phone,pins,law,cars,shops,garage,journey,atmos,pets,together";
 const VIEW = process.env.PETSTORE_VIEW || "";
 module.exports = {
   name: "petstore",
