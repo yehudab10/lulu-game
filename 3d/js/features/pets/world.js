@@ -158,7 +158,7 @@ function fetchStep(dt, her, p) {
     F.t += dt;
     if (F.phase === "fly") {
         const k = Math.min(1, F.t / 1.15);
-        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = BALL_R + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.9;
+        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = BALL_R + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.0;      // (a low lob: a higher arc left the top of a sideways phone)
         b.position.set(F.bx, F.by, F.bz); b.rotation.x += dt * 9;
         if (F.t > 0.25) { c.goto(F.x1, F.z1, 8.5, dt, 0.2); A.set("run"); A.rate = 2.2; A.lookAt(null); A.wag(0.6); }
         else { A.lookAt(_w.set(F.bx, F.by, F.bz)); A.set("idle"); }
