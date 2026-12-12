@@ -77,6 +77,9 @@ module.exports = {
         const sb = await onScreen(`${W}.ball && ${W}.ball.group`), sd = await onScreen(`${W}.comp.group`);
         t.check(`fetch-throw ${w}×${h}: the ball in the air AND the dog are in the picture`, inFrame(sb) && inFrame(sd), JSON.stringify([sb, sd]));
         await t.shot(`fetch-throw-${w}x${h}`);
+        let top = 1, seen = 0;      // (the whole flight, not one lucky frame: the ball never leaves the top of the screen)
+        for (let i = 0; i < 40 && await g(`!!(${W}.fetch && ${W}.fetch.phase === "fly")`); i++) { const s = await onScreen(`${W}.ball && ${W}.ball.group`); if (s) { top = Math.min(top, s.y); seen++; } await t.frames(2); }
+        t.check(`fetch-throw ${w}×${h}: the ball stays under the top edge for the whole flight`, seen === 0 || top > 0.1, `highest y = ${top.toFixed(3)} over ${seen} looks`);
       }
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(4);
       await t.until(`__lulu3d.${W}.fetch && ["back", "drop"].includes(__lulu3d.${W}.fetch.phase)`, "it picks the ball up", 30000);
