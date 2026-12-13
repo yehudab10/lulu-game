@@ -489,7 +489,7 @@ isn't paid). Nothing waits on her.
 > row with the trowel / the can / the basket) and every crop is drawn on its bed. **Still to come from the text above:**
 > buying land through the realtor, the tractor ride (+ IMPEDING TRAFFIC), Glatt Mahal's produce buyer, her own player
 > shop's stock, the Sunday farmers' market, crows + the scarecrow from decor, the Co-op's shared beds (stage 5+),
-> `world.market` for apps. The farm's sign by the gate still says "resting this season" (the farm's own texture).
+> `world.market` for apps. The board by the gate says "beds for rent. ask at the stand." where the career is on (`farm/data.js › PLOTS_SIGN`).
 
 ### 6.11 📰 Reporter — the Midwood Shmooze (new: the check on player power)
 

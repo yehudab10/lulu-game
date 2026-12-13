@@ -24,7 +24,7 @@ import { choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { ui } from "../../core/uisfx.js";
 import { YANKEL_ROWS } from "../farm/live.js";
-import { YARDS, STAND } from "../farm/data.js";
+import { YARDS, STAND, PLOTS_SIGN } from "../farm/data.js";
 import FARMER from "./roles/farmer.js";
 import * as FM from "./farming.js";
 import { S, K, now, live, hire, payCareer, addSp, dressFor, undress, ledger } from "./engine.js";
@@ -33,6 +33,9 @@ import { CAREER_DAY, SP } from "./data.js";
 const ID = "farm";                       // data.js › SWITCH.farm
 const on_ = () => live(ID) && !!(ctx.farm && ctx.farm.on);
 const CROPS = FARMER.crops, LN = FARMER.L;
+// (the board by the beds' gate — the farm's own texture — says they're for rent where the farmer career is on)
+const SIGN_OFF = PLOTS_SIGN.line;
+PLOTS_SIGN.line = () => (live(ID) ? "beds for rent. ask at the stand.  — Yankel" : SIGN_OFF);
 export const W = { spot: null, G: null, inst: null, key: "", anim: new Map(), ghost: new Map(), job: null, marks: [], guests: new Map(), sentAt: -99, due: false,
     dress: null, awayT: 0, crates: null, crateKey: "", board: null, boardKey: "", counter: null, counterT: 0, t: 0, stats: { planted: 0, watered: 0, picked: 0, sold: 0, sent: 0 }, force: {} };
 
