@@ -56,7 +56,8 @@ function caseDef(call, town, dice, onDone) {
         if (gone()) return;
         const o = opts[i] || opts[0], me = H.cast.lulu, isObj = kind === "object" && /Objection/.test(o.t);
         H.choices.push(i); qs.push(o.q);
-        try { me.act(isObj ? "point" : (st.lulu && st.lulu[o.q]) || "gab"); } catch (e) { /* */ }
+        // (the objection's arm is the tick's own pose: a gesture under it would be added to it)
+        if (!isObj) try { me.act((st.lulu && st.lulu[o.q]) || "gab"); } catch (e) { /* */ }
         if (isObj) {
             // OBJECTION! — on her feet, arm out, the word; the witness flinches, the judge looks over
             LW.pointing = true;
