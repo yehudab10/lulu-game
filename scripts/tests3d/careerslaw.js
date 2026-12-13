@@ -101,7 +101,7 @@ module.exports = {
       await t.frames(8);
       t.check("OBJECTION! — the word is on the picture, she points", await g(`${LW}.stats.objections === 1`) && /OBJECTION/.test(await t.L(`(document.querySelector(".careers-word") || {}).textContent || ""`)));
       t.check(`…the word sits ABOVE her head, not on her face (${JSON.stringify(await g(`${LW}.word`))})`, await g(`${LW}.word.top < 40`));
-      console.log("    her figure while she objects: " + JSON.stringify(await g(`${LW}.dbg`)) + " pointing=" + await g(`${LW}.pointing`));
+      console.log("    her figure while she objects: " + JSON.stringify(await g(`${LW}.dbg`)) + " pointing=" + await g(`${LW}.pointing`) + " dock hidden ×" + await g(`${LW}.stats.dock || 0`) + " lulus=" + await t.L(`import("./js/features/places/courts.js").then(m => { const H = m.courtsDebug.H(); let n = 0; H.C.set.scene.traverse(o => { if (o.userData && /^luluPerson/.test(o.userData.personKey || "")) { let v = true; for (let q = o; q; q = q.parent) if (!q.visible) v = false; if (v) n++; } }); return n; })`));
       await up1("objection-word");
       const o3 = await opts(160);
       t.check("her CLOSING: three picked lines", o3.length === 3);

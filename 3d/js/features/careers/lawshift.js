@@ -29,7 +29,7 @@ const DEF_TABLE = [-1.95, 0, -0.35, Math.PI];
  *  box covers the bottom half, so the lens looks DOWN a little and the faces sit in the band above it. */
 const wide = () => innerWidth > innerHeight;
 const SHOTS = {
-    lulu: () => (wide() ? [[-0.75, 1.55, -2.9], [-2.45, 0.92, -0.35], 40] : [[-0.7, 1.78, -3.2], [-2.3, 1.32, -0.35], 44]),
+    lulu: () => (wide() ? [[-0.75, 1.8, -3.2], [-2.45, 1.32, -0.35], 42] : [[-0.7, 1.78, -3.2], [-2.3, 1.32, -0.35], 44]),
     // the witness, chest up: the stand's rail under her, the judge's bench a hint behind (room above her head for a word)
     witness: () => (wide() ? [[2.55, 1.95, -3.55], [3.9, 1.5, -5.05], 34] : [[2.5, 2.1, -3.45], [3.9, 1.85, -5.05], 38]),
     // the judge for the ruling: his head in the lower-middle, clear wall above it for the word
@@ -138,7 +138,9 @@ function caseDef(call, town, dice, onDone) {
             if (cl && cl.update) cl.update(dt, { talk: H.speaker === "client" });
             // (her figure is the case's own: on her feet, talking when it's her line, her arm OUT while she objects)
             const me = H.cast.lulu;
-// OBJECTION: her hand goes UP (the lectern hides anything at chest height from the front)
+            // (the courtroom's own Lulu-in-the-dock stands at this same table: she must stay hidden, or she covers ours)
+            try { const dock = H.C && H.C.me; if (dock && dock.obj && dock !== me && dock.obj.visible) { dock.obj.visible = false; LW.stats.dock = (LW.stats.dock || 0) + 1; } } catch (e) { /* */ }
+            // OBJECTION: her hand goes UP (the lectern hides anything at chest height from the front)
             if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
             LW.dbg = me && { limbs: Object.keys(me.limbs || {}), arm: me.limbs && me.limbs.Arm_R ? +me.limbs.Arm_R.rotation.x.toFixed(2) : null, key: me.obj && me.obj.userData.personKey };
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
