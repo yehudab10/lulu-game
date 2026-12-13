@@ -47,6 +47,11 @@ export const YARDS = {
     aisle:  { x0: -2.7, x1: 2.7,  z0: -21,  z1: -5.5, gate: [2.7, -7, 0.1, "z"], ground: "straw", inside: true },      // the barn's aisle
     pen:    { x0: 12,  x1: 40,    z0: -45, z1: -29, gate: [26, -29, 1.3, "x"],  ground: "pasture" },
 };
+/** THE NEIGHBOURS' PENS (her pen is there when she isn't — pens.js): six small pens along the back lane beside hers,
+ *  filled from the relay with other players' pens (nearest hers first). [x0, x1]; all share z0 … z1. LOW draws `low`. */
+export const NEIGH = { z0: -44.6, z1: -37.6, low: 3, max: 6, idleDays: 30, cacheMs: 5 * 60000, sendGapMs: 125000,
+    pens: [[5.4, 11.3], [41.2, 47.1], [-0.5, 5.4], [47.1, 53], [-6.4, -0.5], [53, 58.9]] };
+NEIGH.pens.forEach(([x0, x1], i) => { YARDS["nb" + i] = { x0, x1, z0: NEIGH.z0, z1: NEIGH.z1, gate: [(x0 + x1) / 2, NEIGH.z1, 0.7, "x"], ground: "pasture", small: true }; });
 /** The 12 plots (the farmer career's — ci/careers §6.10; here they're empty tilled beds): 6 × 2, each w × d. */
 export const PLOTS = { cols: 6, rows: 2, w: 5.6, d: 6.2, x0: -50.2, z0: -44, gapX: 1.4, gapZ: 1.6 };
 export const SCARECROW = { x: -29.5, z: -36.4 };

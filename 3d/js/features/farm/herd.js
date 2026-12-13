@@ -103,6 +103,7 @@ function sleepSpot(a) {
     if (a.def.yard === "bank") return [POND.x - POND.rx - 1.8, POND.z - 2.6, 0];
     if (a.B.perch) return PERCH[PERCH.length - 1];
     if (YARDS[a.def.yard] && YARDS[a.def.yard].inside) { const Y = YARDS[a.def.yard]; return [Y.x0 + 0.8 + h01(SEED + a.k, 77) * (Y.x1 - Y.x0 - 1.6), Y.z0 + 0.8 + h01(SEED + a.k, 78) * (Y.z1 - Y.z0 - 1.6), 0]; }
+    if (YARDS[a.def.yard] && YARDS[a.def.yard].small) { const Y = YARDS[a.def.yard]; return [(Y.x0 + Y.x1) / 2 - 0.9 + (a.k % 3) * 0.9, Y.z0 + 2.3 + (a.k % 2) * 0.5, 0]; }      // (a neighbour's: in front of its hutch)
     if (a.def.yard === "pen") return [YARDS.pen.x1 - 6.2 + (a.k % 4) * 0.8, YARDS.pen.z0 + 5.6 + (a.k % 2) * 0.7, 0];     // (her own: by their hutch)
     const st = STALL[a.def.stall] || [0, -12], sg = Math.sign(st[0]) || 1;
     return [st[0] + sg * (h01(SEED + a.k, 77) * 1.6 - 0.2), st[1] + (h01(SEED + a.k, 78) - 0.5) * 3.0, 0];

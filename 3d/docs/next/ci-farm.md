@@ -181,6 +181,16 @@ relay to remember it (room notes) — see question 2.
 5. **A goat kid gives nothing** (no milk to sell) — it is for love. Say if you want goat's milk at the stand later (it
    would share the same small daily cap).
 
+## 2026-12-13 — her pen is there when she isn't
+
+Visit Kugel Acres and you now see other players' pens — their hens, chicks and goat kids by the names they picked, grown
+to their real age — in six little pens beside yours, each with "<username>'s pen" painted on its board, also when those
+players are offline. You can watch and pet; nothing there pays or can be taken. A pen nobody has visited for 30 days is
+forgotten. The relay part (`server/farmpens.mjs`) is the coordinator's; until it is deployed the game simply shows what it
+showed before. Privacy page + the Apple resubmission doc (step C row, notes for review: 3,660 characters) say so.
+Pictures: `3d/docs/qa/farm-pens-{row,board,close,west,wide}[-upright].png`, `farm-pens-away.png` (two players: B went
+home, A still sees her pen). Checked: `farmrules`, `farm`, `farmmp` (local relay).
+
 ## Left / ideas (not promised)
 
 - Animal voices are short lines in a bubble + the kit's motion; real moo / baa / cluck SOUNDS would be the next polish.

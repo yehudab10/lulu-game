@@ -22,6 +22,8 @@ import { makeHerd, disposeHerd, tickHerd, nearestAnimal } from "./herd.js";
 import { makeFx } from "./fx.js";
 import { farmSwitch } from "./switch.js";
 import { voice } from "./voices.js";
+import { P as PENS, publish, fetchPens } from "./pens.js";
+import { NEIGH } from "./data.js";
 import * as R from "./rules.js";
 import { YANKEL, HELLO, GAP, FIRST, OPINIONS, SHOP, LULU, GOOSE, DOG_TOLD, SHEEP_HERDED, PETTED } from "./lines.js";
 
@@ -95,6 +97,59 @@ function drawPlate() {
     g.fillText(who.length > 44 ? who.slice(0, 42) + "…" : who, 256, 126);
     L.plate.material.map.needsUpdate = true; L.plate.visible = L.plate2.visible = true;
 }
+// ── THE NEIGHBOURS' PENS: other players' pens from the relay (pens.js), each in one of the six small pens, her animals
+//    on the same herd engine, her username hand-painted on the board. Looking + petting only. ──
+const NB = { key: "", slots: [] };
+function nbBoard(i, u, names) {
+    const B = (ctx.farm.debug.built() || {}).nbPlates, at = B && B[i];
+    if (!at) return null;
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 162;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fbf3dc"; g.fillRect(0, 0, 512, 162);
+    for (let k = 0; k < 2; k++) { g.fillStyle = k ? "rgba(120,80,30,0.07)" : "rgba(255,255,255,0.06)"; g.fillRect(0, 81 * k, 512, 81); }
+    g.strokeStyle = "#7a5230"; g.lineWidth = 9; g.strokeRect(5, 5, 502, 152);
+    g.fillStyle = "#5d4630"; for (const [x, y] of [[20, 20], [492, 20], [20, 142], [492, 142]]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#5a2a16";
+    const title = u + "\u2019s pen";
+    let px = 62; const font = p => `900 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
+    g.font = font(px); while (g.measureText(title).width > 452 && px > 24) { px -= 3; g.font = font(px); }
+    g.save(); g.translate(256, 64); g.rotate(-0.012); g.fillText(title, 0, 0); g.restore();
+    g.fillStyle = "#6b5a3a"; const who = names.join(" \u00b7 ");
+    let p2 = 26; const f2 = p => `700 ${p}px Fredoka, 'Trebuchet MS', Arial, sans-serif`;
+    g.font = f2(p2); while (g.measureText(who).width > 456 && p2 > 15) { p2 -= 1; g.font = f2(p2); }
+    g.fillText(who, 256, 122);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(at.w, at.h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    m.position.set(at.x, at.y, at.z); m.name = "FarmNeighbourBoard";
+    L.spot.obj.add(m);
+    return m;
+}
+function dropNeighbours() {
+    for (const s of NB.slots) { disposeHerd(s.herd); if (s.board) { s.board.removeFromParent(); s.board.material.map.dispose(); s.board.material.dispose(); s.board.geometry.dispose(); } }
+    NB.slots = []; NB.key = "";
+}
+/** Draw what the relay last said (never a player who is here live: her animals are in the big pen already). */
+export function syncNeighbours() {
+    if (!L.spot) return;
+    const tier = (ctx.gfx && ctx.gfx.tier) || "medium", low = tier === "low", t = today();
+    const skip = [...L.guests.values()].flatMap(G => [G.name, G.peer && G.peer.name]).filter(Boolean); try { const me = ctx.player && ctx.player.name && ctx.player.name(); if (me) skip.push(me); } catch (e) { /* no name */ }
+    const rows = R.pickPens(L.force.pens || PENS.pens, t, { max: low ? NEIGH.low : NEIGH.max, skip });
+    const key = L.spot.key + "#" + rows.map(r => r.u + ":" + r.list.map(a => a.kind + a.n).join("")).join("|");
+    if (key === NB.key) return;
+    dropNeighbours(); NB.key = key;
+    rows.forEach((r, i) => {
+        const defs = r.list.map((a, j) => ({ id: "nb" + i + ":" + j, species: SPECIES_OF[a.kind], name: a.name, yard: "nb" + i, kid: a.kind === "kid", guest: r.u }));
+        NB.slots.push({ u: r.u, herd: makeHerd(L.spot.obj, { defs, k0: 200 + i * 10, name: "FarmNeighbour" + i, tier, low }), board: nbBoard(i, r.u, r.list.map(a => a.name)) });
+    });
+    emit("farm:neighbours", { n: rows.length });
+}
+/** She's at the farm: say what's in her pen (when it changed / once a day), ask who else keeps one here. */
+async function askRelay() {
+    if (!farmSwitch() || dina()) return;
+    try { await publish(S, today()); } catch (e) { /* later */ }
+    try { if (await fetchPens()) syncNeighbours(); else if (!NB.slots.length) syncNeighbours(); } catch (e) { /* only the live pens, as before */ }
+}
+
 /** The eggs waiting in the nests: real eggs on the straw by the hutch's door (show, don't write). */
 const NEST = { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 1.9, stand: { x: YARDS.pen.x1 - 4, z: YARDS.pen.z0 + 3.4 + 3.3 } };
 function syncEggs() {
@@ -116,13 +171,13 @@ function build(sp) {
     const tier = (ctx.gfx && ctx.gfx.tier) || "medium", low = tier === "low";
     L.herd = makeHerd(sp.obj, { low, tier });
     L.fx = makeFx(sp.obj);
-    L.penKey = ""; syncPen(); syncEggs();
+    L.penKey = ""; syncPen(); syncEggs(); syncNeighbours();
     L.hello = false; L.onGrounds = false; L.last = null;
     emit("farm:live", { s: sp.s });
 }
 function drop() {
     if (!L.spot) return;
-    disposeHerd(L.herd); disposeHerd(L.pen);
+    disposeHerd(L.herd); disposeHerd(L.pen); dropNeighbours();
     if (L.fx) L.fx.dispose();
     if (L.yankel) { L.yankel.obj.removeFromParent(); L.yankel = null; }
     if (L.eggs) { L.eggs.removeFromParent(); L.eggs = null; }
@@ -239,7 +294,7 @@ export function buyAnimal(k, { free = false, from = "yankel" } = {}) {
     if (!c.ok) return c;
     if (c.price > 0 && !wallet.spend(c.price)) return { ok: false, why: "poor", price: c.price };
     const a = R.add(S, k, today(), from);
-    saveSoon(); L.penKey = ""; syncPen(); sharePen(true);
+    saveSoon(); L.penKey = ""; syncPen(); sharePen(true); publish(S, today(), { force: true }).catch(() => {});
     emit("farm:animal", { kind: k, name: R.nameOf(a), from });
     return { ok: true, price: c.price, name: R.nameOf(a), kind: k };
 }
@@ -263,6 +318,7 @@ on("mp:event", e => {
     if (d.a === "n" && p) {
         const key = String(e.from).slice(0, 24), list = R.fromWire(d.w);
         if (list.length) L.guests.set(key, { name: String(p.name || "A friend").slice(0, 18), list, peer: p, at: now() }); else L.guests.delete(key);
+        syncNeighbours();
         L.penKey = ""; syncPen();
         if (!e.late) sharePen();              // (she just arrived: she should see mine too — at most one a minute)
         return;
@@ -351,6 +407,7 @@ const SPOTS = [
             if (!here() || !L.herd) return null;
             const p = toLocal(L.spot, ctx.foot.pos.x, ctx.foot.pos.z);
             curA = nearestAnimal(L.herd, p.x, p.z, ZOO.petReach) || (L.pen && nearestAnimal(L.pen, p.x, p.z, ZOO.petReach));
+            if (!curA) for (const s of NB.slots) { curA = nearestAnimal(s.herd, p.x, p.z, ZOO.petReach); if (curA) break; }
             return curA ? W(curA.cur.x, curA.cur.z) : null;
         },
         label() { if (!curA) return null; const n = curA.def.name.toUpperCase(); return L.brushT > 0 && curA.def.species === "cow" ? `🪮 BRUSH ${n}` : L.feedT > 0 ? `🌾 FEED ${n}` : curA.inside && curA.pose === "sleep" ? `🤫 PET ${n}` : `✋ PET ${n}`; },
@@ -406,6 +463,8 @@ export function tick(dt, nearSpot) {
     const cp = ctx.camera && ctx.camera.position, eye = cp ? toLocal(L.spot, cp.x, cp.z, _eye) : null;
     tickHerd(L.herd, dt, _pl, eye);
     if (L.pen) tickHerd(L.pen, dt, _pl, eye);
+    for (const s of NB.slots) tickHerd(s.herd, dt, _pl, eye);
+    if (L.onGrounds && (L.pubT = (L.pubT || 0) + dt) > 20) { L.pubT = 0; publish(S, today()).catch(() => {}); }      // (a "wait" from the relay: said again later)
     L.fx.update(dt);
     tickYankel(dt, me);
     if (L.feedT > 0) {
@@ -417,7 +476,7 @@ export function tick(dt, nearSpot) {
     if (L.brushT > 0) L.brushT -= dt;
     // on the grounds: her pen goes out to the players near her, once
     const inside = Math.abs(me.x) < 60 && me.z > -46 && me.z < 37;
-    if (inside && !L.onGrounds) { L.penDue = true; if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
+    if (inside && !L.onGrounds) { askRelay(); L.penDue = true; if ((L.eggCheck = today()) !== L.eggDay) { L.eggDay = L.eggCheck; syncEggs(); syncPen(); } }
     L.onGrounds = inside;
     // (…and again whenever another player comes into view while she's here — she should see it too; never more than one a quarter minute)
     if (inside && _peers.length > (L.peerN || 0)) L.penDue = true;
@@ -436,7 +495,7 @@ export function tick(dt, nearSpot) {
     }
     dogAndGoose(dt, me);
     // guests who left: their animals go with them
-    for (const [key, G] of L.guests) if (now() - G.at > 20 && !(G.peer && G.peer.onScreen)) { L.guests.delete(key); L.penKey = ""; syncPen(); }
+    for (const [key, G] of L.guests) if (now() - G.at > 20 && !(G.peer && G.peer.onScreen && !G.peer.left && !G.peer.dropping)) { L.guests.delete(key); L.penKey = ""; syncPen(); syncNeighbours(); }
 }
 /** Her own dog herds the sheep — and gets told off by the goose. Comedy, no harm: the sheep bunch up, Mrs. Ganz honks. */
 function dogAndGoose(dt, me) {
@@ -458,4 +517,4 @@ function dogAndGoose(dt, me) {
         emit("farm:goose", { dog: dog.name });
     }
 }
-export const liveDebug = { shoulder, L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };
+export const liveDebug = { NB, PENS, syncNeighbours, askRelay, publish: () => publish(S, today(), { force: true }), shoulder, L, S, R, SPOTS, NEST, BRUSH, context, opinion, petIt, takeFeed, takeBrush, collectEggs, talk, sellEggs, buyAnimal, syncPen, syncEggs, isRest, today, penDefs };

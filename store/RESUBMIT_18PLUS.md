@@ -83,13 +83,13 @@ Keep every row in `STORE_LISTING.md` §4 and add one:
 
 | Data type | Collected by | Purposes | Linked to the user? | Used for tracking? |
 |---|---|---|---|---|
-| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices) | The game | App Functionality | **Yes** | No |
+| **User Content → Other User Content** (the text on a name plaque a player sponsors; the name a player types for a pet; the shops a player runs: which shop, its stock and prices; a player's farm pen: which animals, their names picked from a list, the day each was bought) | The game | App Functionality | **Yes** | No |
 
-The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the same (pet names added).
+The privacy page (lulu.boats/privacy.html) was updated on 2026-12-13 to say the same (pet names added; the farm pen added the same day).
 
 ## D. Notes for Review  (the version page → App Review Information → Notes)
 
-Replace the whole old note with this (3,537 of Apple's 4,000 characters).
+Replace the whole old note with this (3,660 of Apple's 4,000 characters).
 
 *The owner, 2026-12-13: "cut out stuff from apples notes and only include stuff that they'd actually care about …
 I don't want to give them any reason to reject me." So the note covers what App Review rules are about — how to
@@ -117,7 +117,7 @@ USER-GENERATED CONTENT
 - USERNAME (optional; "Later" skips it), checked on our server: profanity, slurs, sexual words, staff impersonation and contact details are refused.
 - NAME PLAQUES: a wealthy player can sponsor one of 7 places (a bench, a league...) and type up to 32 characters, shown on a sign to all players. Same filter; anyone can report a plaque; 3 reports replace its text.
 - PET NAMES: a player can type a pet's name, up to 14 characters. Same filter on our server; other players see it only after the server accepts it. Reporting a player covers it; 3 reports remove it.
-- PLAYER SHOPS: a player can rent a shop and set prices within fixed limits; other players buy there with coins. No typed text.
+- PLAYER SHOPS: a player can rent a shop and set prices within fixed limits; other players buy there with coins. No typed text. FARM PENS: a player's farm animals (names picked from a list) stay visible at the farm while they are away. No typed text.
 - APPS WORKSHOP: on the in-game phone a player can write mini-apps in a toy language. They run only in the game (no network or device access) and are never shared.
 - No chat, voice, photos or links; 8 preset gestures only.
 
