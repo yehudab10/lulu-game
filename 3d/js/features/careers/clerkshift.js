@@ -252,12 +252,12 @@ hook("hud", dt => {
     sh.shake = Math.max(0, sh.shake - dt * 4);
     const e = sh.k * sh.k * (3 - 2 * sh.k), j = sh.shake * sh.shake * 0.035;
     // (looking toward the lobby, +x is screen-LEFT: she sits left of the lens, the window opens to her right)
-    _eye.set(sh.x - (up ? 0.52 : 0.6), (up ? 2.05 : 1.8) + Math.sin(sh.rt.t * 60) * j, sh.cz - (up ? 1.24 : 1.2));
-    _at.set(sh.x + (up ? 0.14 : -0.05), up ? 1.08 : 1.18, sh.cz + (up ? 0.45 : 0.5));
+    _eye.set(sh.x - (up ? 0.6 : 0.6), (up ? 2.08 : 1.8) + Math.sin(sh.rt.t * 60) * j, sh.cz - (up ? 1.24 : 1.2));
+    _at.set(sh.x + (up ? 0.16 : -0.05), up ? 1.05 : 1.18, sh.cz + (up ? 0.4 : 0.5));
     cam.position.lerp(_eye, e);
     if (e >= 1) cam.position.copy(_eye);
     cam.lookAt(_at);
-    if (cam.isPerspectiveCamera) { const f = up ? 62 : 50; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); } }
+    if (cam.isPerspectiveCamera) { const f = up ? 68 : 50; if (Math.abs(cam.fov - f) > 0.5) { cam.fov += (f - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); } }
     // (the form hops when the stamp lands)
     const fm = CK.cur && CK.cur.form;
     if (fm && fm.userData.jump > 0) { fm.userData.jump = Math.max(0, fm.userData.jump - dt * 5); fm.position.y = 1.11 + Math.sin(fm.userData.jump * Math.PI) * 0.035; }
