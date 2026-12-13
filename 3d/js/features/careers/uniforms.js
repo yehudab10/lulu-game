@@ -66,3 +66,18 @@ ACC_SHAPES.set("career_farmer", (p, K) => {
     armL.push(K.part(K.sph(1, 10, 8), "#D9A441", { y: -0.455, sx: 0.07, sy: 0.085, sz: 0.07 }));
     return { body, armR, armL };
 });
+
+ACC_SHAPES.set("career_clerk", (p, K) => {
+    const c = p.color, body = [];
+    // the lanyard: round her neck, two straps down to the badge (a photo, a blue bar), a clip
+    body.push(K.part(K.tor(0.106, 0.01, Math.PI * 2, 5, 18), c, { y: 1.325, rx: Math.PI / 2 }));
+    for (const s of [-1, 1]) body.push(K.part(K.box(0.014, 0.26, 0.008), c, { x: s * 0.035, y: 1.2, z: 0.15, rz: s * 0.14, rx: -0.16 }));
+    body.push(K.part(K.box(0.085, 0.11, 0.008), "#FFFFFF", { y: 1.03, z: 0.178 }));
+    body.push(K.part(K.box(0.04, 0.045, 0.01), "#D7B899", { x: -0.014, y: 1.045, z: 0.18 }));
+    body.push(K.part(K.box(0.085, 0.022, 0.01), "#1565C0", { y: 0.985, z: 0.18 }));
+    // the pencil behind her ear
+    body.push(K.part(K.cyl(0.008, 0.008, 0.17, 6), "#FBC02D", { x: 0.2, y: 1.6, z: 0.05, rx: Math.PI / 2 - 0.25 }));
+    body.push(K.part(K.cyl(0.0, 0.008, 0.024, 6), "#3E2723", { x: 0.2, y: 1.58, z: 0.14, rx: Math.PI / 2 - 0.25 }));
+    // elbow patches on the cardigan
+    return { body, armR: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })], armL: [K.part(K.sph(1, 8, 6), "#5D4037", { y: -0.24, z: -0.05, sx: 0.05, sy: 0.07, sz: 0.02 })] };
+});

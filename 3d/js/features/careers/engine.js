@@ -22,6 +22,9 @@ export const now = () => (K.clock != null ? K.clock : Date.now());
 /** THE STAGING (scene.js fills these: the engine never draws): who() → the person she's talking to (the dialogue's face +
  *  the two-shot) · picked(def, opt, leg) → her gesture + theirs · done(def, q) → the goodbye · wait() → true while
  *  the caller isn't out front yet (she got there first: the call holds a moment — ≤ 1.5 s — rather than talk to nobody). */
+/** INDOOR shifts (a role with `indoor: true`: the clerk at her window): role id → async fn(rt, role, opts) that runs the
+ *  whole shift inside the room (clerkshift.js). The street's clock, beacon and doors have no part in it. */
+export const INDOOR = {};
 export const STAGE = { who: null, picked: null, done: null, wait: null, spot: null };
 /** Where she goes for the call she's on: the door's spot, or where the scene put the meeting (the driver at his car's
  *  window, down at the kerb) + how close she has to come (a staged caller: close enough for a two-shot). */
@@ -318,6 +321,16 @@ export async function runCall() {
         return finishCall(sh, o.q);
     } finally { K.busy = false; }
 }
+/** An indoor shift's call is done (no radio, no beacon: the runner says what's next). */
+export function pushResult(q) {
+    const sh = S().shift;
+    if (!sh) return;
+    sh.res.push(q); sh.i++; sh.leg = 0;
+    if (sh.i >= sh.calls.length) sh.back = true;
+    dirty();
+    log("call", { role: sh.role, q });
+    emit("careers:call", { role: sh.role, q, n: sh.res.length });
+}
 function finishCall(sh, q) {
     sh.res.push(q); sh.i++; sh.leg = 0; sh.q0 = null; K.tgt = null;
     if (sh.i >= sh.calls.length) sh.back = true;
@@ -367,6 +380,8 @@ hook("hud", dt => {
     const sh = s.shift;
     if (!sh) return;
     if (!roleLive(sh.role) || !s.roles[sh.role]) { endShift(null); return; }
+    // (an indoor shift lives inside its room's runner: one found outside it — a reload — ends, paid for what was done)
+    if (ROLES[sh.role].indoor) { if (!K.indoor) endShift(sh.back ? "done" : "walked"); return; }
     const st = ctx.state, playing = st === "footRun" || st === "playing";
     if (st === "title") { clearChip(); return; }                 // (between runs: the shift waits in the save)
     if (abroad()) return void endShift("abroad");

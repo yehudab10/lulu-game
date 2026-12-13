@@ -3,9 +3,11 @@
 import cop from "./cop.js";
 import nurse from "./nurse.js";
 import farmer from "./farmer.js";
+import clerk from "./clerk.js";
 
 cop.stage = 1;
 nurse.stage = 1;
 farmer.stage = "farm";       // (its own switch — data.js › SWITCH.farm — out of the plan's order: the owner asked for it first)
-export const ROLES = { cop, nurse, farmer };
+clerk.stage = "clerk";        // (stage 2's first role, its own switch — data.js › SWITCH.clerk)
+export const ROLES = { cop, nurse, farmer, clerk };
 export const roleOf = id => ROLES[id] || null;

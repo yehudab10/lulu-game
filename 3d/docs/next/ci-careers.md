@@ -315,6 +315,14 @@ Numbers in each role's file; pay rows are rank 1 → 5, coins a shift.
 - **To players:** a player at a window may pick her window instead of the NPC's; she can only make it FASTER (skip the
   line) or warmer, never slower, never refuse what the rules give (§8.4).
 
+> **2026-12-13 — THE CLERK IS BUILT** (`roles/clerk.js`, `clerkshift.js`; `SWITCH.clerk` ON; test `careers2`; pictures
+> `3d/docs/qa/careers-clerk-*`). As built: the job is asked for at ANY open window (not only Mr. Stempler's — Permits is
+> the closed one some hours), the test is three picked questions for 40 (the stamping rhythm game is still to come, with
+> the other exams), the shift is her behind the glass of the window with the sign: six kinds of people in the line (the
+> boat permit, 27-B twice, Admiral Fishel, 400 cousins and a tuba, ticket 38, a complaint about Complaints), a form and
+> a stamp each. Still to come: the expediting fee, the coffee break behind the sign, the DMV's window 1 + the courthouse
+> clerk, the number machine on her word at rank 5, a player picking her window (stage 5: to the coordinator first).
+
 ### 6.6 🧑‍💼 Advisor — the mayor's office
 
 - **In:** **connections only**: power rung ≥ 3 OR a called-in react favour from City Hall OR purpose's reference + a

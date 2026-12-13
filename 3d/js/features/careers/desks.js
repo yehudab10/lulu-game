@@ -8,7 +8,7 @@ import { ctx, on } from "../../core/ctx.js";
 import { current } from "../interiors/engine.js";
 import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
-import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left } from "./engine.js";
+import { S, K, now, live, hire, startShift, endShift, blocked, why, quit, ledger, left, INDOOR } from "./engine.js";
 import { DAY, L, RANKS } from "./data.js";
 
 const reference = () => { try { return !!(ctx.purpose && ctx.purpose.reference && ctx.purpose.reference()); } catch (e) { return false; } };
@@ -49,7 +49,7 @@ function greet(r) {
 
 /** The role's business at its desk. → true = back to the desk's menu. */
 async function business(rt, r, o) {
-    const s = S(), rec = s.roles[r.id], who = r.home.who;
+    const s = S(), rec = s.roles[r.id], who = (o && o.name) || r.home.who;
     if (rec) {
         const sh = s.shift;
         if (sh && sh.role === r.id) {
@@ -63,7 +63,8 @@ async function business(rt, r, o) {
         if (i === 0) {
             const b = blocked(r.id);
             if (b) { await rt.say(who, why(b, r.id) || L.busy, o); return true; }
-            startShift(r.id);
+            if (!startShift(r.id)) return true;
+            if (r.indoor && INDOOR[r.id]) await INDOOR[r.id](rt, r, o);
             return false;
         }
         if (i === 1) {
@@ -99,7 +100,7 @@ async function business(rt, r, o) {
 }
 /** The exam passed: hired now, or the licence's wait (a reference skips it). */
 async function licence(rt, r, o, ex) {
-    const t = now(), who = r.home.who;
+    const t = now(), who = (o && o.name) || r.home.who;
     if (ex.ready > t && !reference()) { await rt.say(who, r.L.wait(Math.ceil((ex.ready - t) / DAY)), o); return false; }
     if (ex.ready > t) { ex.ready = t; await rt.say(who, r.L.refSkip, o); }
     if (!hire(r.id)) return true;
@@ -132,3 +133,4 @@ export async function exam(rt, r, o = null) {
     return pass;
 }
 export const deskDebug = { business, licence, ledger };
+export { business };
