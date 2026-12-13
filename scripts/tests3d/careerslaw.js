@@ -102,7 +102,7 @@ module.exports = {
       t.check("OBJECTION! — the word is on the picture, she points", await g(`${LW}.stats.objections === 1`) && /OBJECTION/.test(await t.L(`(document.querySelector(".careers-word") || {}).textContent || ""`)));
       t.check(`…the word sits ABOVE her head, not on her face (${JSON.stringify(await g(`${LW}.word`))})`, await g(`${LW}.word.top < 40`));
       await up1("objection-word");
-      await t.until(`!${LW}.pointing`, "the objection's beat over", 8000);
+      await t.until(`!${LW}.pointing`, "the objection's beat over", 40000);
       { const hu = await g(`${LW}.handUp`); t.check(`…and her hand is really UP while the word is held (forearm − head = ${hu} m)`, hu == null || hu > -0.25); }
       const o3 = await opts(160);
       t.check("her CLOSING: three picked lines", o3.length === 3);

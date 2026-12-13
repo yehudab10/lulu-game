@@ -29,7 +29,7 @@ const DEF_TABLE = [-1.95, 0, -0.35, Math.PI];
  *  box covers the bottom half, so the lens looks DOWN a little and the faces sit in the band above it. */
 const wide = () => innerWidth > innerHeight;
 const SHOTS = {
-    lulu: () => (wide() ? [[-0.75, 1.8, -3.2], [-2.45, 1.32, -0.35], 42] : [[-0.7, 1.78, -3.2], [-2.3, 1.32, -0.35], 44]),
+    lulu: () => (wide() ? [[-0.75, 1.8, -3.2], [-2.45, 1.32, -0.35], 42] : [[-0.95, 1.85, -4.0], [-1.95, 1.42, -0.35], 46]),
     // the witness, chest up: the stand's rail under her, the judge's bench a hint behind (room above her head for a word)
     witness: () => (wide() ? [[2.55, 1.95, -3.55], [3.9, 1.5, -5.05], 34] : [[2.5, 2.1, -3.45], [3.9, 1.85, -5.05], 38]),
     // the judge for the ruling: his head in the lower-middle, clear wall above it for the word
@@ -145,7 +145,10 @@ function caseDef(call, town, dice, onDone) {
             // (the courtroom's own Lulu-in-the-dock stands at this same table: she must stay hidden, or she covers ours)
             try { const dock = H.C && H.C.me; if (dock && dock.obj && dock !== me && dock.obj.visible) { dock.obj.visible = false; LW.stats.dock = (LW.stats.dock || 0) + 1; } } catch (e) { /* */ }
             // OBJECTION: her hand goes UP (the lectern hides anything at chest height from the front)
-            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
+            if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, sit: false });
+            // (…up and OUT to her side, a finger at the ceiling: clear of her own face from the front, clear of the lectern)
+            LW.armK = (LW.armK || 0) + ((LW.pointing ? 1 : 0) - (LW.armK || 0)) * Math.min(1, dt * 14);
+            try { const a = me && me.limbs && me.limbs.Arm_R; if (a && LW.armK > 0.01) { _aq.setFromEuler(_ae.set(-2.8 * LW.armK, 0, -0.62 * LW.armK)); if (a.userData.base) a.quaternion.copy(a.userData.base).multiply(_aq); else a.quaternion.copy(_aq); } } catch (e) { /* */ }
             // (for the test: is her hand really up? — her forearm's height against her head's, on the skinned rig)
             try { const B = me && me.bones; if (B && B.ForeArmR && B.Head) { const y = b => b.getWorldPosition(_hv).y; LW.hand = +(y(B.ForeArmR) - y(B.Head)).toFixed(2); if (LW.pointing) LW.handUp = Math.max(LW.handUp == null ? -9 : LW.handUp, LW.hand); } else LW.hand = null; } catch (e) { /* */ }
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
@@ -160,6 +163,7 @@ const pause = s => new Promise(r => setTimeout(r, s * 1000 * (LW.force.slow || 1
  *  It sits in the clear space ABOVE the head of whoever the shot is on (never over a face): the head's top is found on
  *  the screen and the word goes above it; a head too near the top of the picture puts the word beside it instead. */
 const _hv = new THREE.Vector3(), _hb = new THREE.Box3();
+const _aq = new THREE.Quaternion(), _ae = new THREE.Euler();
 function word(text, color, secs, over = null) {
     try {
         let top = 24, left = 50;
