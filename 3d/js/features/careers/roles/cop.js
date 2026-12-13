@@ -27,6 +27,7 @@ export default {
         { id: "cop_shirt", slot: "top", color: "#1F2A6B", name: "Precinct uniform shirt", icon: "👮", line: "Navy, pressed, a badge that's heavier than it looks." },
         { id: "cop_skirt", slot: "skirt", color: "#141B4A", name: "Uniform skirt", icon: "👗", line: "Long, navy, regulation. Pockets for a notebook and a granola bar." },
         { id: "cop_shoes", slot: "shoes", color: "#111111", name: "Duty shoes", icon: "👞", line: "Black, sensible, polished by Officer Knish, who won't stop." },
+        { id: "cop_cap", slot: "acc", shape: "career_cop", color: "#1F2A6B", name: "Cap, badge and radio", icon: "👮", line: "The cap sits a little crooked. The radio says \"kssht\" on its own." },
     ],
     strikes: { seen: 1, convicted: 2, envelope: 3 },
     players: { look: true, light: ["help"], heavy: ["arrest"] },
@@ -75,6 +76,7 @@ export default {
     // ── a shift's calls (stage 1: on foot in town, at the doors of real houses) ──
     calls: [
         { id: "porch", emoji: "📦", name: "A porch pirate", min: 1, at: "door", who: "Mrs. {name}",
+          stage: { cast: "woman", idle: ["point", "panic", "look"], prop: "box", lulu: { well: "look", okay: "write", bad: "shrug" } },
           ask: "Someone took my package! A man in a beanie went THAT way. It was a kugel tray. A GOOD one.",
           opts: [
             { t: "🔎 Check the doorbell camera", q: "well", say: "There he is. Beanie, tray, guilty face. We'll find him by lunch.", fact: ["block", "trusted"] },
@@ -82,6 +84,7 @@ export default {
             { t: "📦 Tell her to order another", q: "bad", say: "\"ORDER ANOTHER?\" She's calling your captain." },
           ] },
         { id: "lockout", emoji: "🔑", name: "Locked out", min: 1, at: "door", who: "Mr. {name}",
+          stage: { cast: "man", socks: true, idle: ["shrug", "sigh", "look"], prop: "keys", lulu: { well: "point", okay: "nod", bad: "reach" } },
           ask: "I locked myself out. In my socks. The wife has the key and she's at a vort until midnight.",
           opts: [
             { t: "📞 Call the locksmith on the fridge magnet… through the window", q: "well", say: "He can read it from here! A locksmith's on the way.", fact: ["block", "trusted"] },
@@ -89,6 +92,7 @@ export default {
             { t: "🪟 Climb in the window", q: "bad", say: "A cop. In a window. The whole block is filming." },
           ] },
         { id: "noise", emoji: "🎺", name: "Noise complaint", min: 1, at: "door", who: "The neighbour",
+          stage: { cast: "man", robe: true, idle: ["facepalm", "point", "yawn"], prop: "notes", lulu: { well: "gab", okay: "take", bad: "dance" } },
           ask: "There's a band next door. A BAND. It's eleven o'clock. They've played the same song four times.",
           opts: [
             { t: "🙏 Ask them nicely to turn it down", q: "well", say: "They turn it down. They give you a piece of cake. Everybody wins.", fact: ["block", "trusted"] },
@@ -96,6 +100,8 @@ export default {
             { t: "💃 Join the dancing", q: "bad", say: "You danced. For twenty minutes. The neighbour is still awake." },
           ] },
         { id: "lostkid", emoji: "🧒", name: "A lost kid", min: 1, at: "corner", who: "Mendy (5)",
+          stage: { cast: "kid", idle: ["look", "cry", "look"], prop: "balloon", follow: true, lulu: { well: "lean", okay: "wave" },
+                   then: { cast: "woman", idle: ["panic", "look"], react: "hug" } },
           ask: "I'm not lost. I know where I am. I just don't know where my house is.",
           opts: [
             { t: "🙂 Ask his name and his street", q: "well", say: "\"Mendy. The street with the big tree.\" That narrows it down. Kind of." },
@@ -103,6 +109,7 @@ export default {
           ],
           then: { who: "Mendy's mother", ask: "MENDY! Thank you, officer. He was \"exploring\". Again.", fact: ["block", "trusted"] } },
         { id: "stop", emoji: "🚗", name: "A traffic stop", min: 2, at: "corner", who: "The driver",
+          stage: { cast: "man", idle: ["gab", "shrug", "look"], prop: "car", lulu: { well: "write", okay: "write" } },
           // the driver's stance (react's four), seeded per call
           stances: {
             kind: { ask: "Officer! So sorry. I was going too fast. My wife's having a baby. Well, she might. Eventually.",

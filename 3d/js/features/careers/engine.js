@@ -19,6 +19,12 @@ export const ID = "careers";
 /** Test knobs: clock (ms) pins "now"; shabbos / abroad force the gates; sting: true/false decides I.A.'s envelope. */
 export const K = { S: null, clock: null, force: {}, busy: false, away: false, out: 0, chip: null, chipText: "", log: [] };
 export const now = () => (K.clock != null ? K.clock : Date.now());
+/** THE STAGING (scene.js fills these: the engine never draws): who() → the person she's talking to (the dialogue's face +
+ *  the two-shot) · picked(def, opt, leg) → her gesture + theirs · done(def, q) → the goodbye · wait() → true while
+ *  the caller isn't out front yet (she got there first: the call holds a moment — ≤ 1.5 s — rather than talk to nobody). */
+export const STAGE = { who: null, picked: null, done: null, wait: null };
+const stageOpts = () => { let p = null; try { p = STAGE.who ? STAGE.who() : null; } catch (e) { p = null; } return p ? { person: p } : {}; };
+const staged = (fn, ...a) => { try { if (STAGE[fn]) STAGE[fn](...a); } catch (e) { console.error("[careers] stage", e); } };
 const dina = () => { const G = ctx.G || {}; return G.mode === "dina" || /^dina/.test(ctx.state || ""); };
 /** Is stage `n` on for her right now? */
 export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
@@ -54,7 +60,7 @@ function payCareer(want, why, job = false) {
 // ── the uniforms: real clothes pieces, earned never sold (style "uniform" + its role: purpose reads them, plan §5.1) ──
 for (const r of Object.values(ROLES)) for (const u of r.uniform || []) {
     if (!PIECES.some(p => p.id === u.id)) PIECES.push({ id: u.id, slot: u.slot, shop: "work", prize: true, price: 0, color: u.color, brand: r.name,
-        name: u.name, icon: u.icon, line: u.line, style: "uniform", role: r.id });
+        name: u.name, icon: u.icon, line: u.line, style: "uniform", role: r.id, shape: u.shape });
 }
 const giveUniform = r => { if (ctx.clothes && ctx.clothes.give) for (const u of r.uniform || []) ctx.clothes.give(u.id); };
 function dressFor(r, sh) {
@@ -267,19 +273,23 @@ export async function runCall() {
     const fill = s => String(s).replace(/\{fam\}/g, t.fam || "the neighbours").replace(/\{name\}/g, t.name || "Katz");
     try {
         if (sh.leg === 1 && def.then) {
-            if (!K.quiet) await say(`${def.emoji} ${fill(def.then.who)}`, fill(def.then.ask));
+            staged("picked", def, { q: "well", then: true }, 1);
+            if (!K.quiet) await say(`${def.emoji} ${fill(def.then.who)}`, fill(def.then.ask), stageOpts());
             react(def.then.fact, def.id);
+            staged("done", def, "well");
             return finishCall(sh, sh.q0 || "okay");
         }
         const node = def.stances ? def.stances[c.stance] || Object.values(def.stances)[0] : def;
         const order = shuffled(node.opts.length, c.pick);
         const opts = order.map(k => node.opts[k].t).concat(["Not now"]);
         const i = K.force.pick != null ? order.findIndex(k => node.opts[k].q === K.force.pick || (K.force.pick === "envelope" && node.opts[k].envelope))
-            : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts);
+            : await choose(`${def.emoji} ${fill(def.who)}`, fill(node.ask), opts, stageOpts());
         if (i == null || i < 0 || i >= order.length) { K.away = true; return null; }      // ("Not now": it asks again when she comes back)
         const o = node.opts[order[i]];
-        if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say));
+        staged("picked", def, o, 0);
+        if (!K.quiet) await say(`${def.emoji} ${fill(def.who)}`, fill(o.say), stageOpts());
         react(o.fact, def.id);
+        if (!(def.then && sh.leg === 0)) staged("done", def, o.q);
         if (o.envelope && envelope(sh, r, c)) return "fired";
         if (def.then && sh.leg === 0) { sh.leg = 1; sh.q0 = o.q; K.tgt = null; dirty(); return o.q; }
         return finishCall(sh, o.q);
@@ -347,14 +357,20 @@ hook("hud", dt => {
     if (sh.t <= 0) return void endShift(sh.back ? "done" : "late");
     const t = target();
     chipTick(sh);
-    if (t) beacon("careers:call", t.x, t.z, ROLES[sh.role].color || "#FFA000", 1.2, 18);
     const p = herPos();
+    // (the beacon brings her to the block; once the caller is in sight it gets out of the picture)
+    if (t && (t.home || !p || !STAGE.who || !STAGE.who() || Math.hypot(t.x - p.x, t.z - p.z) > 9)) beacon("careers:call", t.x, t.z, ROLES[sh.role].color || "#FFA000", 1.2, 18);
+    else hideBeacon("careers:call");
     if (!t || !p || !onFoot() || K.busy || ctx.dialogOpen) return;
     const reach = t.home ? 6 : CALL.reach, d = Math.hypot(t.x - p.x, t.z - p.z);
     if (K.away) { if (d > reach + 1.5) K.away = false; return; }
     if (d > reach) return;
-    if (t.home) endShift("done");
-    else runCall().catch(e => console.error("[careers] call", e));
+    if (t.home) return void endShift("done");
+    let hold = false;
+    try { hold = !!(STAGE.wait && STAGE.wait()); } catch (e) { hold = false; }
+    if (hold && (K.hold = (K.hold || 0) + dt) < 1.5) return;
+    K.hold = 0;
+    runCall().catch(e => console.error("[careers] call", e));
 });
 // walking into her role's own building with every call done = clocking out there
 on("interior:enter", e => {

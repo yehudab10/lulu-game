@@ -23,6 +23,7 @@ export default {
         { id: "rn_scrubs", slot: "top", color: "#26A69A", name: "Scrubs top", icon: "🩺", line: "Teal, soft, a pocket for a pen that always goes missing." },
         { id: "rn_skirt", slot: "skirt", color: "#00796B", name: "Scrubs skirt", icon: "👗", line: "Long, teal, washable. Very washable. Don't ask." },
         { id: "rn_shoes", slot: "shoes", color: "#ECEFF1", name: "Clogs", icon: "👟", line: "White clogs. Twelve-hour clogs. Squeak on purpose." },
+        { id: "rn_kit", slot: "acc", shape: "career_nurse", color: "#E53935", name: "Stethoscope and the bag", icon: "🩺", line: "The red bag. Bandages, a thermometer and somebody's rugelach." },
     ],
     strikes: { seen: 1, convicted: 2 },
     players: { look: false, light: ["help"], heavy: [] },
@@ -67,6 +68,7 @@ export default {
 
     calls: [
         { id: "faint", emoji: "😵", name: "Fainted at a vort", min: 1, at: "door", who: "Uncle Shmerel",
+          stage: { cast: "man", lie: true, idle: [], prop: "napkins", lulu: { well: "give", okay: "give", bad: "show" }, up: true },
           ask: "(He's on the floor. Everyone is fanning him with napkins. Someone is fanning him with a kugel.)",
           opts: [
             { t: "💧 Water, feet up, give him air", q: "well", say: "He sits up. \"Is there more cake?\" He's fine.", fact: ["block", "trusted"] },
@@ -74,6 +76,7 @@ export default {
             { t: "🧂 Smelling salts… it's horseradish", q: "bad", say: "He's VERY awake now. And crying. And awake." },
           ] },
         { id: "bubbe", emoji: "💔", name: "Bubbe's \"heart\"", min: 1, at: "door", who: "Bubbe Raizy",
+          stage: { cast: "bubbe", sit: true, idle: ["sigh", "pat"], prop: "chair", lulu: { well: "reach", okay: "point", bad: "give" } },
           ask: "My heart! It's burning! Right here. Right after the cholent. Is that the heart?",
           opts: [
             { t: "🩺 Check her, then an antacid", q: "well", say: "Heart's perfect. It was the cholent. It's always the cholent.", fact: ["block", "trusted"] },
@@ -81,6 +84,7 @@ export default {
             { t: "🥣 More cholent", q: "bad", say: "\"MORE?\" She's offended and also hungry." },
           ] },
         { id: "domino", emoji: "🁫", name: "Swallowed a domino", min: 1, at: "door", who: "Yossi (7)",
+          stage: { cast: "kid", idle: ["panic", "look", "pat"], prop: "dominoes", lulu: { well: "lean", okay: "look", bad: "give" } },
           ask: "I swallowed the double six. Am I going to die? Can I still go to the party?",
           opts: [
             { t: "📞 Calm voice, then the ER for an X-ray", q: "well", say: "It's in there. It'll come out. He's thrilled.", fact: ["block", "trusted"] },
@@ -88,6 +92,7 @@ export default {
             { t: "🥖 Bread, to \"push it down\"", q: "bad", say: "That's not medicine. That's lunch." },
           ] },
         { id: "bumped", emoji: "🤕", name: "\"YOU again?\"", min: 1, at: "corner", who: "A man with a bruise",
+          stage: { cast: "man", idle: ["point", "no", "sigh"], prop: "bruise", lulu: { well: "wipe", okay: "give", bad: "hide" } },
           ask: "YOU? You're the nurse? You're the one who bumped me with your CAR last week!",
           opts: [
             { t: "🩹 Clean it and bandage it, nicely", q: "well", say: "\"…That's actually a very good bandage.\" He forgives you. A little.", fact: ["block", "generous"] },
@@ -95,6 +100,7 @@ export default {
             { t: "🙈 Pretend it wasn't you", q: "bad", say: "\"It was a PINK car. Your car is pink.\"" },
           ] },
         { id: "thumb", emoji: "👍", name: "A purple thumb", min: 1, at: "door", who: "Mr. {name}",
+          stage: { cast: "man", idle: ["show", "look"], prop: "thumb", lulu: { well: "take", okay: "give", bad: "clap" } },
           ask: "My thumb is purple. Is purple bad? It feels like purple is bad.",
           opts: [
             { t: "🧤 Take off the rubber band", q: "well", say: "A rubber band! From the challah bag. Pink again in a minute.", fact: ["block", "trusted"] },

@@ -10,6 +10,7 @@
 //  clock out: paid by rank inside CAREER_DAY (500 a real day, all careers), SP → ranks (the rank-up is said by the
 //  desk's own person), her clothes back. Quit / fired / suspended / strikes; 📱 › 💼 Jobs › "Your work".
 //    data.js · rules.js (pure) · roles/ · engine.js (save, shifts, pay, ranks) · desks.js (desk + exams) · work.js (📱)
+//    scene.js (a call STAGED: the caller at the door, the props, the gestures) · uniforms.js (the cap + badge, the bag)
 //  Service: ctx.careers { on, roles(), line(id), has(id), rank(id), onShift(), title(), office(), nextShift(), debug }
 //  Events: careers:role { role, rank, how } · careers:shift { role, on, why } · careers:call { role, q, n }
 //  Save: f.careers (one key; broken = no roles); the day's pay in earn's save (f.earn.career).
@@ -21,6 +22,8 @@ import { ROLES } from "./roles/index.js";
 import * as R from "./rules.js";
 import * as EN from "./engine.js";
 import { exam, deskDebug } from "./desks.js";
+import "./uniforms.js";
+import { sceneDebug } from "./scene.js";
 import "./work.js";
 import "./apps.js";
 
@@ -48,7 +51,7 @@ ctx.careers = {
     debug: {
         K: EN.K, S: EN.S, ROLES, R, SWITCH, ledger: EN.ledger, hire: EN.hire, quit: EN.quit, strike: EN.strike,
         start: EN.startShift, end: EN.endShift, target: EN.target, runCall: EN.runCall, blocked: EN.blocked, env: EN.env, why: EN.why,
-        exam, desk: deskDebug,
+        exam, desk: deskDebug, scene: sceneDebug,
         app: { roles: EN.appRoles, shift: EN.appShift, calls: EN.appCalls, ledger: EN.appLedger },
     },
 };
