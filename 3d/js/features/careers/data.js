@@ -5,7 +5,7 @@
 
 /** THE SWITCHES, one per stage (plan §13). `?careers=1` / `0` forces every stage for a page; a test page only with
  *  `&enable=…careers…`. A stage lands OFF and goes ON after the pictures + CI. */
-export const SWITCH = { s1: false };
+export const SWITCH = { s1: true };      // (stage 1 — cop + nurse — ON since 2026-12-13)
 
 export const DAY = 86400000;
 

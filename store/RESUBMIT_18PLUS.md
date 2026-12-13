@@ -112,13 +112,13 @@ USER-GENERATED CONTENT
 - No chat, voice, photos or links; 8 preset gestures only.
 
 ONLINE PLAY
-Players online share one world, labelled with usernames; they cannot touch, rob or arrest each other. Friends (both must agree) can do jobs together, share a wanted level and a cell, and pay each other's bail. Players in the casino share its roulette wheel. Tap a player (or Phone > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it from our server at once (5.1.1(v)). Settings > Play online turns it all off. Dina's mode: a simple side mode with no online play, ads, gambling or substances.
+Players online share one world, labelled with usernames; they cannot touch, rob or arrest each other. Friends (both must agree) can do jobs together, share a wanted level and a cell, and pay each other's bail. Players in the casino share its roulette wheel. Tap a player (or Phone > Nearby) > Report this name; Block. Settings > Your name > Delete my online account erases it from our server (5.1.1(v)). Settings > Play online turns it all off. Dina's mode: a simple side mode with no online play, ads, gambling or substances.
 
 ADS
 Google AdMob. A full-screen ad only at a stop in play (every second knock-out; once per jail stay at most), never while driving. Optional "watch an ad for 50 coins" after a knock-out.
 
 ALSO IN THE GAME
-Homes with mortgages, a bank (accounts, parody credit cards, loans; all in coins), shops, bowling, jobs, a DMV, a hospital, a hotel, flights.
+Homes with mortgages, a bank (accounts, parody cards, loans; in coins), shops, bowling, jobs, careers (police, nurse: a test, uniform, shifts), a DMV, a hospital, a hotel, flights.
 
 UPDATES
 The app (Capacitor + WebKit) can download newer copies of its own HTML/JavaScript (DPLA 3.3.1(B)). This is held during review, so you see exactly what is described here. Afterwards: fixes and more content of the kinds listed; anything new in kind ships as a new App Store version with new notes.

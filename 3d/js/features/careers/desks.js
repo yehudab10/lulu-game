@@ -92,7 +92,7 @@ async function business(rt, r, o) {
     if (i !== 0) return true;
     if (!rt.pay(r.examFee)) { await rt.say(who, L.poor(r.examFee), o); return true; }
     s.tries[r.exam || r.id] = R.dayKeyOf(t);
-    const ok = await exam(rt, r);
+    const ok = await exam(rt, r, o);
     if (!ok) { await rt.say(who, r.examLines.fail, o); return false; }
     s.exams[r.exam || r.id] = { at: t, ready: t + (r.licenceWait || 0) * DAY };
     return licence(rt, r, o, s.exams[r.exam || r.id]);
@@ -108,25 +108,27 @@ async function licence(rt, r, o, ex) {
 }
 
 /** Three drawn rounds (seeded by the day: a retry tomorrow asks other questions). → passed? */
-export async function exam(rt, r) {
+export async function exam(rt, r, o = null) {
+    // (the examiner is the desk's own person: her face in the box + the two-shot, not a clipboard icon)
+    const EX = emoji => (o && o.person ? { person: o.person, emoji: r.icon, color: r.color } : { emoji, color: r.color });
     const L2 = r.examLines, day = R.dayKeyOf(now()), d = R.rng([...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) ^ r.id.length);
     const pool = r.examRounds.slice();
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    await rt.say(`📝 ${r.examName}`, L2.intro, { emoji: "📝", color: r.color });
+    await rt.say(`📝 ${r.examName}`, L2.intro, EX("📝"));
     let right = 0;
     for (const q of pool.slice(0, 3)) {
         const order = q.a.map((_, k) => k);
         for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
         const f = K.force.exam;
         const pick = f === "pass" ? order.findIndex(k => q.a[k][1]) : f === "fail" ? order.findIndex(k => !q.a[k][1])
-            : await rt.choose(`📝 ${r.examName}`, q.q, order.map(k => q.a[k][0]), { emoji: "📝", color: r.color });
+            : await rt.choose(`📝 ${r.examName}`, q.q, order.map(k => q.a[k][0]), EX("📝"));
         const ok = pick >= 0 && !!q.a[order[pick]] && !!q.a[order[pick]][1];
         if (ok) right++;
-        if (!f) await rt.say(`📝 ${r.examName}`, (ok ? L2.right : L2.wrong)[Math.floor(d() * 3)], { emoji: ok ? "✅" : "❌", color: r.color });
+        if (!f) await rt.say(`📝 ${r.examName}`, (ok ? L2.right : L2.wrong)[Math.floor(d() * 3)], EX(ok ? "✅" : "❌"));
     }
     const pass = right >= (r.examPass || 2);
     K.log.push({ ev: "exam", role: r.id, right, pass, at: now() });
-    if (pass && !K.force.exam) await rt.say(`📝 ${r.examName}`, L2.pass, { emoji: "🎓", color: r.color });
+    if (pass && !K.force.exam) await rt.say(`📝 ${r.examName}`, L2.pass, EX("🎓"));
     return pass;
 }
 export const deskDebug = { business, licence, ledger };

@@ -722,6 +722,14 @@ the Kumquats get the "Your work" group (`work`) + four looking-only rows: `job.r
 `job.ledger` (stage-1 shapes in `apps/sdktable.js`; careers gives the code in `careers/apps.js`; `job.cases` comes with stage 2).
 The owner said yes to these picks on 2026-12-08 ("Yes, all picks").
 
+**Taken over 2026-12-13** (a new session; the first stopped 2026-12-08). Stage 1 was text at a door with nobody there and a
+navy recolour for a uniform — not golden rule 12. Before it went ON: `scene.js` stages every call (a caller out front, props,
+gestures both ways, the lost boy at her side), `uniforms.js` draws the cap + badge + radio / the stethoscope + bag, the exam
+is asked by the desk's own person. ON since 2026-12-13 with the "Get a job" note. Known thin spots, for 1b: the exams are
+still picked questions; a caller who lies or sits is low in a sideways two-shot (the box covers him); the traffic stop's
+car stands where the walk meets the road, not at a measured curb. **Order changed by the owner (2026-12-11 / 13): the
+farmer (§6.10) is next, before stage 2.**
+
 ## 14. Where things live (for the builder)
 
 `features/careers/`: `data.js` (SWITCH, CAREER_DAY, thresholds, every number) · `rules.js` (pure: ranks, SP, pay vs

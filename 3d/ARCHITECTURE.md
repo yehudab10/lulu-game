@@ -1207,7 +1207,7 @@ back through core's `intro` is put straight back into the party (`playing`, no 3
 | world | **shared constants**, personal pull-in | Gas 'n' Go / the Lookout / driveways are fixed spots (`where("party")`); a Road Trip has no driveways from Bubbe's on; the visit beat is yours. The start at home on foot is solo only (`wantsDeparture`: a party keeps its own grid start) |
 | accounts 🪪 | **on** (personal) | Her username is the party's name for her (party `nameOf`); every member's game sends its name ticket in the snapshot extras (`x.un`, bound to the party room + relay id) and the others ask the server for the name — shown even with ⚙️ other players' names off (people she plays with). Friend requests / the server list work the same in a party. |
 | friends 👯 | **on** (personal) | The list, the doorbell and ▶ Join work the same in a party (a JOIN answers with the party's own code); 👯 › a friend → ➕ Add as a friend (`x.fr`, `x.fid` marks who's already on your list). Since ci/accounts the list, requests and blocks are also on the server (`friends/server.js`). |
-| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform (clothes' `x.ot`). 0 messages. |
+| careers 💼 | **personal** (solo + 🌍 Free Roam) | Her roles, exams, pay and calls are hers (`f.careers`, the day's ledger in earn's save); a shift's calls are seeded by her and placed at her town's doors; never in a party's lobby activity (`canShift` › party). A friend sees her uniform — the drawn cap + badge / stethoscope + bag included (clothes' `x.ot`: the `acc` piece's shape is registered on every screen) — and the caller of the call she's on as a puppet (`ctx.mp.showMine("career_<cast>")`, a field on her update). 0 messages. Not sent: the props and the gestures of a call (hers and his). |
 | onegame 🎮 | **solo only** | The 🧳 suitcase, the 🅿️ rest-area booth (+ its attendant), ✋ Play as Dina, Ima's Friday rush at the door and the 📱 Jobs card all hide in a party (`solo()`; journey, dina and shabbos are in the party's `OFF` set anyway). ▶ PLAY / 👯 Friends on the title are unchanged by a party |
 | fresh 🔄 | **on** (personal) | ▶ PLAY's version check runs on the title before any run, the same in or out of a party; a stale tab reloads into the game on its own, nobody else is touched. |
 | hustle | **seeded** markers, personal jobs | `hustle/party.js`: ☎️ payphones + 📋 boards from the road plan; taking one, the riders, props, pay are yours; my 📱 still rings at random (nobody else hears it); 💼 Jobs app on the party highway; the getaway only when the party has the law on. "Follow that car" is a `partyLocal` car |
@@ -5065,5 +5065,17 @@ row · 💬 Something else (the desk's own action) · Not now]; the gates' one l
 facts in `apps/sdktable.js`, the code `engine.js › app*`, added through `ctx.apps.sdk.add` on boot; empty when off).
 Events `careers:role` / `careers:shift` / `careers:call`. Test knobs `ctx.careers.debug.K` { clock, force:
 { shabbos, abroad, exam, pick, sting, conn }, quiet }. Tests `careersrules`, `careers1`.
+**A call is STAGED** (`scene.js`, golden rule 12; the engine only asks it three things through `engine.js › STAGE`: `who()` →
+the person for the dialogue's face + the two-shot, `picked(def, opt)`, `done(def, q)`, + `wait()` = hold ≤ 1.5 s while the
+caller isn't built). A call's `stage` in its role file: `cast` (woman / man / kid / bubbe → `CAST` models, a seeded look
+per shift + call), `idle` (gestures he cycles while he waits, core/people `GESTURES`), `prop` (`PROPS`: box / keys / notes /
+chair / dominoes / napkins, the pulled-over `car`, or on him: balloon / thumb / bruise), `sit` / `lie` + `up` (he sits up
+on a good pick), `lulu` { well, okay, bad } = HER gesture, `follow` + `then` (the lost boy walks at her side, his mother
+waits at the second door). Built when she's within 85 m (nobody pops), on the GROUND 1.45 m beside her spot (`placeOf`: a
+stoop is a raised slab), moved once off a tree / bench / parked car (`settle` over the town's colliders), dropped 46 m
+behind her and at the shift's end. The beacon hides within 9 m of a staged caller. **Uniforms are drawn** (`uniforms.js`):
+each role's `acc` piece has a `shape` ("career_cop" / "career_nurse") registered in clothes' `ACC_SHAPES`
+(`clothes/wear.js`: name → fn(piece, kit) → { body, armR, armL } parts — the one hook careers added there).
+`careerspics` takes the pictures (`PICS_PART`, `PICS_CALLS=role:call,…`, `PICS_WIDE=1`).
 Not yet (stage 1b, said in the plan): the cop's cruiser + academy course, the radar trap, the bust-as-SP hook, the
-paramedic's ambulance calls, the bandage timing.
+paramedic's ambulance calls, the bandage timing; the exam is still three picked questions (the desk's person asks them).
