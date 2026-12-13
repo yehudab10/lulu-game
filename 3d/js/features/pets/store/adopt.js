@@ -1,8 +1,9 @@
 // features/pets/store/adopt.js — ADOPTING, WITH ALMOST NO WORDS (ci/petstore). ✋ a pen → the camera goes to it and ONE small
 // card opens (the house buy card — shops/card.js): each tile is a LOOK of that animal, and each look IS one of the animals
 // in the pen — move to a tile and that one trots to the front, sits and looks up at her. The card shows its picture (the
-// real animal, rendered), two or three chips, its fee as a coin chip, and the name she's picked (one button: the next
-// name on the pet system's list — never free text, other players see it). The first press asks, the second adopts
+// real animal, rendered), two or three chips, its fee as a coin chip, and its NAME: a field she can type in (the pet system's
+// name field — pets/namefield.js: checked like a username, the server decides what other players see) with a 🎲 that
+// fills it with the next name on the pet system's list, so nobody has to type. The first press asks, the second adopts
 // (ctx.pets.adopt — its fee through garage/buy.js, never below 0). Then the gate swings, it walks out of the pen to her
 // heel (a parrot flies to her shoulder; a fish, a hamster, a turtle go into a carrier in her hand) and follows her out of
 // the door. Everyone in the room sees it: the look on her card and the pet at her heel ride her room pose (shop.js › shareBits).
@@ -17,9 +18,11 @@ import { L, CHIPS, LOOK } from "./data.js";
 import { LAY, camTo, camBack } from "./layout.js";
 import { make, looksOf, namesOf, portrait } from "./animals.js";
 import { svgMark } from "./art.js";
+import { nameFieldHtml, bindNameField } from "../namefield.js";
 import { addFollower } from "./shop.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pets = () => ctx.pets;
 
 /** The first name on the list none of her pets of this species has. */
@@ -37,7 +40,10 @@ export function meet(rt, penId) {
     const P = rt.data.pens[penId], lay = LAY[penId];
     if (!P || !pets() || !pets().live()) return Promise.resolve();
     const sp = P.sp, looks = looksOf(sp), names = namesOf(sp.id);
-    let nameI = freeName(sp.id), got = null, cur = looks[0].id;
+    let nameI = freeName(sp.id), got = null, cur = looks[0].id, field = null;
+    // (the name on the button + what adopt() gets: what is in the field — a list name, or one she typed)
+    const nameNow = () => { const st = field ? field.state() : null; return st ? st : { text: names[nameI] || sp.name, why: "", list: nameI }; };
+    const nameKey = () => { const st = nameNow(); return st.text + "|" + st.why; };
     const nextName = () => { const used = new Set((pets().mine() || []).filter(p => p.species === sp.id).map(p => p.nameIndex)); for (let k = 1; k <= names.length; k++) { const i = (nameI + k) % names.length; if (!used.has(i)) return i; } return nameI; };
     const clerkSays = t => { const o = rt.byId.clerk; if (o && !rt.disposed) rt.bubble(t, o.p.obj, 3.0); };
     let shown = "";
@@ -50,7 +56,9 @@ export function meet(rt, penId) {
         tag: () => (pets().canAdopt(sp.id, lk.id).why === "full" ? "Full house" : ""),
         desc: () => chipsOf(sp),
         buy: () => {
-            const r = pets().adopt(sp.id, { name: nameI, look: lk.id });
+            const st = nameNow();
+            if (st.why) { if (field) { field.show(); H.setFocus(field.el); } return { ok: false, why: "name" }; }
+            const r = pets().adopt(sp.id, { name: st.list >= 0 ? st.list : st.text, look: lk.id });
             if (r.ok) {
                 got = { pet: r.pet, look: lk.id };
                 kit.till();
@@ -63,9 +71,8 @@ export function meet(rt, penId) {
     // The name is its own small control beside it (the next name on the pet system's list).
     const coin = icon("coin", { size: 18 });
     const buttons = [{ id: "adopt", cls: "pst-adopt",
-        label: () => { const lk = lookNow(), c = pets().canAdopt(sp.id, lk.id); return c.why === "full" ? "Your house is full (4 pets)" : `${asking() ? "Yes, adopt" : "Adopt"} <b>${names[nameI] || sp.name}</b> · ${lk.price.toLocaleString("en-US")} ${coin}`; },
+        label: () => { const lk = lookNow(), c = pets().canAdopt(sp.id, lk.id); return c.why === "full" ? "Your house is full (4 pets)" : `${asking() ? "Yes, adopt" : "Adopt"} <b>${esc(nameNow().why ? names[nameI] || sp.name : nameNow().text)}</b> · ${lk.price.toLocaleString("en-US")} ${coin}`; },
         action: () => press(cur) }];
-    if (names.length > 1) buttons.push({ id: "name", cls: "alt pst-name", label: () => `${names[nameI]} ↻`, action: () => { nameI = nextName(); tone(880, 0.04, "triangle", 0.05); } });
     return rt.runMode({
         start() {
             camTo(rt, lay, THREE);        // (the lens goes to THAT animal: big, at its eye level; the card small underneath)
@@ -77,9 +84,17 @@ export function meet(rt, penId) {
                 onPoor: () => clerkSays(L.poor),
             });
             if (el && el.classList) el.classList.add("pst-card", looks.length < 2 ? "pst-one" : "pst-many");
+            // THE NAME: a field on this same card (type one, or 🎲 for the next name on the list)
+            const dp = el && el.querySelector && el.querySelector(".dp");
+            if (dp) {
+                const box = document.createElement("div"); box.className = "pst-nm"; box.innerHTML = nameFieldHtml({ value: names[nameI] || "" }); dp.appendChild(box);
+                field = bindNameField(box, { sp: sp.id, start: nameI, used: () => new Set((pets().mine() || []).filter(p => p.species === sp.id).map(p => p.nameIndex)),
+                    soft: "Other players see it once it's been checked.", onChange: st => { if (st.list >= 0) nameI = st.list; }, onEnter: () => H.setFocus(el.querySelector('[data-spbtn="adopt"]')) });
+                box.querySelector("#petsNmDice").addEventListener("click", () => tone(880, 0.04, "triangle", 0.05));
+            }
         },
         update(r, dt, Pin) {
-            const open = cardTick(Pin), key = cur + "|" + nameI + "|" + (open && asking() ? 1 : 0);
+            const open = cardTick(Pin), key = cur + "|" + nameKey() + "|" + (open && asking() ? 1 : 0);
             if (open && key !== shown) { shown = key; repaint(); }       // (the button's words follow the look, the name, the ask)
             return !open;
         },

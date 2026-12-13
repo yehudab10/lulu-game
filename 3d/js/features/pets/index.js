@@ -73,7 +73,7 @@ function view(p) {
     const sp = SPECIES[p.sp], L = LOOKS[R.lookKey(p.sp, p.look)];
     return {
         id: p.id, species: p.sp, look: p.look, lookName: L ? L.name : "", speciesName: sp.name,
-        name: R.petName(p), nameIndex: p.name | 0, mood: Math.round(p.mood), feeling: R.feeling(p),
+        name: R.petName(p), nameIndex: p.name | 0, listName: R.listName(p), typed: !!p.cn, nameSeen: !p.cn || !!p.cnOk, canType: p.cnDay !== today(), mood: Math.round(p.mood), feeling: R.feeling(p),
         wear: Object.assign({}, p.wear), tricks: p.tricks.slice(), learning: (R.learning(p) || {}).id || "",
         comes: sp.comes, home: sp.home, active: S.active === p.id, adopted: p.at || "",
     };
@@ -92,7 +92,10 @@ const activeRaw = () => (live() ? byId(S.active) : null);
 function adopt(speciesId, opts = {}) {
     if (!live()) return { ok: false, why: "off" };
     const sp = SPECIES[speciesId];
-    const name = opts.name == null ? (sp ? R.freeName(S, speciesId) : 0) : typeof opts.name === "string" ? (NAMES[speciesId] || []).indexOf(opts.name) : opts.name;
+    // (a name she TYPED: checked here; it sits on top of a free list name, which is what others see until the server's yes)
+    let typed = "", name = opts.name;
+    if (typeof name === "string") { const t = R.tidyName(name), li = (NAMES[speciesId] || []).indexOf(t); if (li >= 0) name = li; else { const why = R.checkName(t); if (why) return { ok: false, why: "name", name: why }; typed = t; name = null; } }
+    if (name == null) name = sp ? R.freeName(S, speciesId) : 0;
     const c = R.canAdopt(S, speciesId, opts.look, name, null);
     if (!c.ok) return c;
     if (!opts.free) {
@@ -100,6 +103,7 @@ function adopt(speciesId, opts = {}) {
         if (!r.ok) return { ok: false, why: r.why || "poor", price: c.price };
     }
     const p = R.adopt(S, speciesId, c.look, name, today());
+    if (typed) { p.cn = typed; p.cnOk = 0; p.cnDay = today(); emit("pets:named", { id: p.id }); }
     saveSoon();
     emit("stat", { id: "petsAdopted", n: 1 });
     if (ctx.earn && ctx.earn.first) ctx.earn.first("pets.adopt", FIRSTS.adopt);
@@ -122,14 +126,15 @@ function setActive(id) {
     if (S.active !== p.id) { S.active = p.id; saveSoon(); emit("pets:active", { pet: view(p) }); }
     return true;
 }
-/** A new picked name (an index into names(species), or the name itself). */
+/** A new name: an index into names(species), a list name, or a name she TYPED (rules.js › setName: 1–14, the username
+ *  filter at once, one typed change a real day; the server decides what OTHER players see — names.js).
+ *  → { ok, typed } | { ok: false, why, line } */
 function rename(id, name) {
-    const p = byId(id);
-    if (!p) return false;
-    const i = typeof name === "string" ? NAMES[p.sp].indexOf(name) : name;
-    if (!(Number.isInteger(i) && i >= 0 && i < NAMES[p.sp].length)) return false;
-    p.name = i; saveSoon(); emit("pets:active", { pet: view(byId(S.active)) });
-    return true;
+    const r = R.setName(S, id, name, today());
+    if (!r.ok) return Object.assign(r, { line: R.NAME_WHY[r.why] || R.NAME_WHY.refused });
+    saveSoon(); emit("pets:active", { pet: view(byId(S.active)) });
+    emit("pets:named", { id });
+    return r;
 }
 
 // ── things: food, toys, clothes ──
@@ -221,6 +226,8 @@ ctx.pets = {
     /** How many she may own, and how many more. */
     cap: () => ({ max: TUNE.cap, left: Math.max(0, TUNE.cap - S.list.length) }),
     canAdopt, adopt, setActive, rename,
+    /** A typed name, checked as she types: → "" (fine) or a polite line. NAME_MAX = the field's length. */
+    nameWhy: text => { const w = R.checkName(R.tidyName(text)); return w ? R.NAME_WHY[w] || R.NAME_WHY.refused : ""; }, NAME_MAX: R.NAME_MAX,
     /** Everything the store sells: [{ id, kind ("food" | "toy" | "wear"), name, price, for: [species], owned, count }] */
     items: () => ITEM_ORDER.map(id => { const it = ITEMS[id]; return Object.assign({}, it, { owned: it.kind !== "food" && S.own.includes(id), count: it.kind === "food" ? S.bag[id] | 0 : S.own.includes(id) ? 1 : 0 }); }),
     /** Her bag of food ({ id: feedings left }) and the toys / clothes she owns. */
@@ -259,4 +266,5 @@ if (isOn()) rollDay();
 import("./world.js").then(m => { ctx.pets.world = m.worldApi; }).catch(e => console.error("[pets world]", e));
 import("./rooms.js").then(m => { ctx.pets.rooms = m.roomsApi; }).catch(e => console.error("[pets rooms]", e));
 import("./net.js").then(m => { ctx.pets.wireNow = m.wireNow; ctx.pets.netDebug = m.netDebug; }).catch(e => console.error("[pets net]", e));
+import("./names.js").then(m => { ctx.pets.offerNames = m.offer; ctx.pets.namesDebug = m.namesDebug; }).catch(e => console.error("[pets names]", e));
 import("./phone.js").catch(e => console.error("[pets phone]", e));

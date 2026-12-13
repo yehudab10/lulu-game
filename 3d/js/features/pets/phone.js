@@ -1,5 +1,6 @@
 // features/pets/phone.js — 🐾 the ONE row in the 📱 (💬 Messages): who is with her, how each pet feels — and the few things
-// to do from anywhere: who comes along, feed from the bag, what it wears. No new HUD, no pop-up. Each pet's picture is the
+// to do from anywhere: its NAME (a field: type one, or 🎲 for the next on the list — namefield.js), who comes along, feed
+// from the bag, what it wears. No new HUD, no pop-up. Each pet's picture is the
 // real animal, drawn once by the kit into a small image (portrait(): one off-screen render per look + outfit, cached).
 import * as THREE from "three";
 import { ctx, on, css } from "../../core/ctx.js";
@@ -9,6 +10,7 @@ import { makeAnimal } from "./rig.js";
 import { TUNE, ITEMS, SPECIES, MOODS } from "./data.js";
 import { live, S, wearDefs } from "./index.js";
 import * as R from "./rules.js";
+import { nameFieldHtml, bindNameField } from "./namefield.js";
 
 const SHOTS = new Map();
 let RT = null, SC = null, CAM = null;
@@ -79,6 +81,7 @@ function html() {
         const sp = SPECIES[p.sp], along = S.active === p.id, food = R.foodFor(S, p), wears = S.own.filter(id => ITEMS[id].kind === "wear" && ITEMS[id].for.includes(p.sp));
         const tr = ctx.pets.tricks(p.id).filter(t => t.knows).map(t => t.name);
         return `<div class="pets-hero">${pic(p, true)}<span class="lp-tx"><b>${R.petName(p)}</b><small>${sp.name} · ${feelWord(p)}${tr.length ? " · knows " + tr.join(", ").toLowerCase() : ""}</small>${mood(p)}</span></div>
+${nameFieldHtml({ value: R.petName(p), save: true })}
 <div class="pets-acts">
 ${sp.comes !== "home" ? `<button class="btn pets-main ${along ? "on" : ""}" data-a="along">${along ? "With you" : "Bring along"}</button>` : `<button class="btn pets-quiet" disabled>Stays home</button>`}
 <button class="btn pets-quiet" data-a="feed" ${food && p.mood < TUNE.moodMax ? "" : "disabled"}>${food ? `Feed (${S.bag[food]} left)` : "No food"}</button>
@@ -108,6 +111,20 @@ const pin = () => {
                     else if (a === "feed") { const r = ctx.pets.feed(open); ui(r.ok ? "reward" : "nope"); }
                     re();
                 }));
+                // its name: type one or 🎲; Save renames (a typed one at most once a real day; the server decides what others see)
+                const pn = S.list.find(q => q.id === open), ok = el.querySelector("#petsNmOk"), why = el.querySelector("#petsNmWhy");
+                if (pn && ok) {
+                    const waits = () => (pn.cn && !pn.cnOk ? `Other players see ${R.listName(pn)} until it's been checked.` : "");
+                    const f = bindNameField(el, { sp: pn.sp, start: pn.name | 0, used: () => new Set(S.list.filter(q => q.sp === pn.sp && q.id !== pn.id).map(q => q.name | 0)),
+                        onChange: st => { ok.disabled = !!st.why || st.text === R.petName(pn); if (!st.why && st.text === R.petName(pn)) { why.textContent = waits(); why.classList.add("soft"); } },
+                        onEnter: () => { if (!ok.disabled) ok.click(); } });
+                    ok.addEventListener("click", () => {
+                        const st = f.state(); if (st.why) return;
+                        const r = ctx.pets.rename(pn.id, st.list >= 0 ? st.list : st.text);
+                        if (!r.ok) { ui("nope"); why.textContent = r.line; why.classList.remove("soft"); return; }
+                        ui("reward"); re();
+                    });
+                }
                 el.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => { const it = ITEMS[b.dataset.w], p = S.list.find(q => q.id === open); if (!p) return; ctx.pets.wear(open, p.wear[it.slot] === it.id ? "" : it.id, it.slot); ui("pick"); re(); }));
             },
         });

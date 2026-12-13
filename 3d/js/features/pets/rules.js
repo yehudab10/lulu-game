@@ -2,6 +2,7 @@
 // attention, tricks learnt over real days, what she may buy, and the few bytes that describe a pet to other players.
 // Test: scripts/tests3d/petsrules.js. Every number is data.js.
 import { TUNE, SPECIES, SPECIES_ORDER, LOOKS, NAMES, ITEMS, ITEM_ORDER, TRICKS } from "./data.js";
+import { blocked } from "../accounts/rules.js";      // (pure: the username blocklists — one filter for every name)
 
 export const lookKey = (sp, look) => `${sp}.${look}`;
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -25,6 +26,8 @@ export function mend(S) {
         const sp = SPECIES[p.sp];
         if (!sp.looks.includes(p.look)) p.look = sp.looks[0];
         p.name = clamp(p.name | 0, 0, NAMES[p.sp].length - 1);
+        if (typeof p.cn !== "string" || checkName(p.cn)) { p.cn = ""; p.cnOk = 0; }      // (a typed name that no longer passes: the list name)
+        p.cnOk = p.cn && p.cnOk ? 1 : 0; p.cnDay = typeof p.cnDay === "string" ? p.cnDay : "";
         p.mood = clamp(Number.isFinite(p.mood) ? p.mood : TUNE.moodStart, TUNE.moodFloor, TUNE.moodMax);
         p.wear = p.wear && typeof p.wear === "object" ? p.wear : {};
         for (const slot of Object.keys(p.wear)) { const it = ITEMS[p.wear[slot]]; if (!it || it.kind !== "wear" || it.slot !== slot || !it.for.includes(p.sp)) delete p.wear[slot]; }
@@ -43,7 +46,60 @@ export function mend(S) {
     return S;
 }
 
-export const petName = p => (p && NAMES[p.sp] ? NAMES[p.sp][p.name | 0] || NAMES[p.sp][0] : "");
+/** Its name from the LIST (always there underneath a typed one: what other players see until the server says yes). */
+export const listName = p => (p && NAMES[p.sp] ? NAMES[p.sp][p.name | 0] || NAMES[p.sp][0] : "");
+/** Its name on HER screen: the one she typed, else the list name. */
+export const petName = p => (p && p.cn ? p.cn : listName(p));
+/** Its name for OTHER players as her own game knows it: the typed one only after the server's yes. */
+export const publicName = p => (p && p.cn && p.cnOk ? p.cn : listName(p));
+
+// ── a TYPED name (other players read it: treated like a username — the same blocklists; the SERVER decides) ──
+export const NAME_MAX = 14;
+/** Tidy what she typed: trimmed, single spaces. */
+export const tidyName = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+/** → "" (fine) | "empty" | "long" | "chars" | "rude" | "staff" | "contact". (1–14: letters, digits, space, ' and -) */
+export function checkName(text) {
+    const n = String(text == null ? "" : text);
+    if (!n.trim()) return "empty";
+    if (n !== tidyName(n)) return "chars";
+    if (n.length > NAME_MAX) return "long";
+    if (!/^[A-Za-z0-9 '-]+$/.test(n) || !/[A-Za-z0-9]/.test(n)) return "chars";
+    return blocked(n);
+}
+/** A line for each reason (interface text; the refusal is the username's own polite one). */
+export const NAME_WHY = {
+    empty: "Type a name, or tap an idea.", long: `Use ${NAME_MAX} characters or fewer.`, chars: "Use letters, numbers, spaces, ' and -.",
+    rude: "Let's pick a friendlier name.", staff: "That name is kept for the game's helpers.", contact: "No contact details in a name, please.",
+    day: "You can change the name again tomorrow.", refused: "That name can't be used. Pick another.",
+};
+/** Give a pet a name: an index into the list (any time), or a typed text (checked; at most one typed change a real day —
+ *  a name is not a chat line). → { ok, typed } | { ok: false, why }. A typed name starts WITHOUT the server's yes (cnOk 0). */
+export function setName(S, id, name, today) {
+    const p = S.list.find(q => q.id === id);
+    if (!p) return { ok: false, why: "unknown" };
+    if (Number.isInteger(name)) {
+        if (!(name >= 0 && name < NAMES[p.sp].length)) return { ok: false, why: "chars" };
+        p.name = name; p.cn = ""; p.cnOk = 0;
+        return { ok: true, typed: false };
+    }
+    const t = tidyName(name), li = NAMES[p.sp].indexOf(t);
+    if (li >= 0) { p.name = li; p.cn = ""; p.cnOk = 0; return { ok: true, typed: false }; }      // (she typed a list name: it IS the list name)
+    const why = checkName(t);
+    if (why) return { ok: false, why };
+    if (t === p.cn) return { ok: true, typed: true };
+    if (p.cnDay === today) return { ok: false, why: "day" };
+    p.cn = t; p.cnOk = 0; p.cnDay = today;
+    return { ok: true, typed: true };
+}
+/** The server answered about her typed name: yes → other players may see it; no → back to the list name. */
+export function nameAnswer(S, id, text, yes) {
+    const p = S.list.find(q => q.id === id);
+    if (!p || !p.cn || p.cn !== text) return false;
+    if (yes) p.cnOk = 1; else { p.cn = ""; p.cnOk = 0; }
+    return true;
+}
+/** A pet's number (the "3" of "p3"): how the server and other players tell her pets apart. */
+export const petNo = p => +String((p && p.id) || "").slice(1) || 0;
 export const speciesOf = p => (p ? SPECIES[p.sp] : null);
 /** Does this kind of pet come along with her (a goldfish doesn't)? */
 export const comesAlong = p => !!(p && SPECIES[p.sp] && SPECIES[p.sp].comes !== "home");
@@ -148,17 +204,19 @@ export function practice(p, today) {
 // ── what other players get: a pet in a few bytes ("d1.4.cs" ≈ 6–9 characters on the update she already sends) ──
 const WEAR_IDS = ITEM_ORDER.filter(id => ITEMS[id].kind === "wear");
 const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
-/** pet → "<species index><look index>.<name index>.<a letter per thing worn>" */
+/** pet → "<species index><look index>.<name index>.<a letter per thing worn>" (+ "~<pet number>" once the server said yes to a typed name) */
 export function toWire(p) {
     if (!p || !SPECIES[p.sp]) return "";
     const s = SPECIES_ORDER.indexOf(p.sp), l = Math.max(0, SPECIES[p.sp].looks.indexOf(p.look));
     const w = Object.values(p.wear || {}).map(id => B36[WEAR_IDS.indexOf(id) + 1] || "").join("");
-    return `${B36[s]}${B36[l]}.${(p.name | 0).toString(36)}${w ? "." + w : ""}`;
+    return `${B36[s]}${B36[l]}.${(p.name | 0).toString(36)}${w ? "." + w : ""}${p.cn && p.cnOk && petNo(p) ? "~" + petNo(p).toString(36) : ""}`;
 }
 /** "…" → { sp, look, name (index), wear: { slot: itemId } } | null — never trusts the sender (bad input = no pet). */
 export function fromWire(str) {
-    if (typeof str !== "string" || str.length < 4 || str.length > 12) return null;
-    const [a, n, w = ""] = str.split(".");
+    if (typeof str !== "string" || str.length < 4 || str.length > 16) return null;
+    const [body, tail] = str.split("~");
+    const cn = tail && /^[0-9a-z]{1,3}$/.test(tail) ? parseInt(tail, 36) : 0;      // (a typed name exists: ASK THE SERVER for it — the text itself never rides the wire)
+    const [a, n, w = ""] = body.split(".");
     if (!a || a.length !== 2 || n == null) return null;
     const sp = SPECIES_ORDER[B36.indexOf(a[0])];
     if (!sp) return null;
@@ -167,5 +225,5 @@ export function fromWire(str) {
     if (!look || !(name >= 0 && name < NAMES[sp].length)) return null;
     const wear = {};
     for (const ch of w) { const it = ITEMS[WEAR_IDS[B36.indexOf(ch) - 1]]; if (it && it.for.includes(sp)) wear[it.slot] = it.id; }
-    return { sp, look, name, wear };
+    return { sp, look, name, wear, cn };
 }

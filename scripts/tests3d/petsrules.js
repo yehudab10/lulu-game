@@ -112,6 +112,25 @@ module.exports = {
     t.check("… and comes back whole (species, look, name, clothes)", back && back.sp === "dog" && back.look === "fluffy" && back.name === dog.name && back.wear.neck === "bandana" && back.wear.body === "sweater");
     t.check("every species + look round-trips", D.SPECIES_ORDER.every(sp => D.SPECIES[sp].looks.every(l => { const b = R.fromWire(R.toWire({ sp, look: l, name: D.NAMES[sp].length - 1, wear: {} })); return b && b.sp === sp && b.look === l && b.name === D.NAMES[sp].length - 1; })));
     t.check("junk from the wire is no pet (never trusted)", [null, 5, "", "zz.0", "00.zz", "00", "0".repeat(30), "09.0", "00.-1", { sp: "dog" }].every(x => R.fromWire(x) === null));
+    // ── a TYPED name (other players read it: the username filter; the server decides what they see) ──
+    {
+      const N = R.blank(), d1 = R.adopt(N, "dog", "fluffy", 0, "2026-12-13"), d2 = R.adopt(N, "dog", "goofy", 1, "2026-12-13");
+      t.check("no list name trips the blocklists (a list name may be longer / punctuated: it is ours)", D.SPECIES_ORDER.every(sp => D.NAMES[sp].every(n => !["rude", "staff", "contact"].includes(R.checkName(n)))), D.SPECIES_ORDER.flatMap(sp => D.NAMES[sp].filter(n => ["rude", "staff", "contact"].includes(R.checkName(n)))).join());
+      t.check("name shape: 1–14, letters / digits / space / ' / -", R.checkName("A") === "" && R.checkName("Mr. Bark") === "chars" && R.checkName("Bubby's Dog-2") === "" && R.checkName("") === "empty" && R.checkName("   ") === "empty" && R.checkName("Abcdefghijklmno") === "long" && R.checkName("Abcdefghijklmn") === "" && R.checkName("Luna!") === "chars" && R.checkName("לולו") === "chars" && R.checkName("'-") === "chars");
+      t.check("tidy: trimmed, single spaces", R.tidyName("  Sir   Wags  ") === "Sir Wags" && R.checkName(" Sir") === "chars");
+      t.check("the username blocklists apply (rude / staff / contact, whatever the spelling)", R.checkName("Sh1t") === "rude" && R.checkName("F u c k") === "rude" && R.checkName("Admin") === "staff" && R.checkName("insta lulu") === "contact" && R.checkName("555 1234") === "contact" && R.checkName("Cocktail") === "");
+      t.check("a typed name: hers at once, NOT yet for others", (() => { const r = R.setName(N, d1.id, "  Sir  Wags ", "2026-12-14"); return r.ok && r.typed && R.petName(d1) === "Sir Wags" && R.publicName(d1) === D.NAMES.dog[0] && R.listName(d1) === D.NAMES.dog[0] && !R.toWire(d1).includes("~"); })());
+      t.check("a second typed change the same real day is refused; a list name is fine any time", R.setName(N, d1.id, "Lady Wags", "2026-12-14").why === "day" && R.petName(d1) === "Sir Wags" && R.setName(N, d1.id, "Sir Wags", "2026-12-14").ok);
+      t.check("a rude typed name is refused and nothing changes", R.setName(N, d2.id, "Stupid", "2026-12-14").why === "rude" && R.petName(d2) === D.NAMES.dog[1] && !d2.cn);
+      t.check("the server's yes: others may see it, and the wire says which pet to ask about (never the text)", (() => { R.nameAnswer(N, d1.id, "Sir Wags", true); const w = R.toWire(d1), b = R.fromWire(w); return R.publicName(d1) === "Sir Wags" && w.endsWith("~1") && !/wags/i.test(w) && b && b.cn === 1 && b.name === 0 && b.sp === "dog"; })(), R.toWire(d1));
+      t.check("an answer about an OLD text changes nothing", R.nameAnswer(N, d1.id, "Old Name", false) === false && d1.cn === "Sir Wags");
+      t.check("the server's no: back to its list name", (() => { R.setName(N, d2.id, "Biscuit Two", "2026-12-14"); R.nameAnswer(N, d2.id, "Biscuit Two", false); return R.petName(d2) === D.NAMES.dog[1] && !d2.cn && !R.toWire(d2).includes("~"); })());
+      t.check("next day she may type again; the new one waits for its own yes", (() => { const r = R.setName(N, d1.id, "Lady Wags", "2026-12-15"); return r.ok && d1.cnOk === 0 && R.publicName(d1) === D.NAMES.dog[0]; })());
+      t.check("picking a list name drops the typed one", (() => { const r = R.setName(N, d1.id, 3, "2026-12-15"); return r.ok && !r.typed && R.petName(d1) === D.NAMES.dog[3] && !d1.cn; })());
+      t.check("typing a list name IS the list name", (() => { const r = R.setName(N, d1.id, D.NAMES.dog[2], "2026-12-15"); return r.ok && !r.typed && d1.name === 2 && !d1.cn; })());
+      t.check("mend drops a typed name that no longer passes", (() => { const M = R.mend({ list: [{ sp: "dog", look: "fluffy", name: 0, cn: "Sh1t", cnOk: 1 }, { sp: "cat", name: 0, cn: "Mittens Jr", cnOk: 1 }] }); return !M.list[0].cn && !M.list[0].cnOk && M.list[1].cn === "Mittens Jr" && M.list[1].cnOk === 1; })());
+      t.check("a wire with a bad name tail is still a pet with its list name", (() => { const b = R.fromWire("00.0~!!"); return b && b.cn === 0; })() && R.fromWire("00.0~zzzzzzzzzzzzzzzz") === null);
+    }
     t.check("clothes a species can't wear are dropped on arrival", (() => { const b = R.fromWire(R.toWire({ sp: "goldfish", look: "gold", name: 0, wear: {} }) + ".3"); return b && !Object.keys(b.wear).length; })());
   },
 };

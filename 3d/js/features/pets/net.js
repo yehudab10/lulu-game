@@ -18,6 +18,7 @@ import { Companion, STATE } from "./companion.js";
 import { live, isOn, S, wearDefs } from "./index.js";
 import { W, worldApi, seatY, seatScale } from "./world.js";
 import * as R from "./rules.js";
+import { lookup } from "./names.js";
 
 const MAX = 4, SEAT = [-0.52, 0.6, -0.3], SHOULDER = [-0.42, 1.36, 0.0];
 export const N = { pups: new Map(), lastShow: -9, lastPat: -9, t: 0, near: null, sent: 0, got: 0, log: [] };
@@ -65,7 +66,7 @@ function pup(key, pe) {
     if (!P) {
         if (N.pups.size >= MAX + 2) return null;
         const wear = wearDefs(d.wear);
-        P = { key, wire: pe[0], d, comp: new Companion({ sp: d.sp, look: d.look }, { wear, remote: true, tier: "low" }), name: NAMES[d.sp][d.name], seen: 0, letter: "", parent: null, x: 0, z: 0 };
+        P = { key, wire: pe[0], d, comp: new Companion({ sp: d.sp, look: d.look }, { wear, remote: true, tier: "low" }), name: NAMES[d.sp][d.name], who: null, seen: 0, letter: "", parent: null, x: 0, z: 0 };
         N.pups.set(key, P);
     }
     P.seen = N.t; P.letter = pe[1];
@@ -102,7 +103,7 @@ function tick(dt) {
         ctx.mp.eachGhost((id, p, g) => {
             if (!p.pe) return;
             const shown = g.shown && g.obj.visible;
-            if (shown) want.push({ key: id, pe: p.pe, base: g.obj.position, d: cam ? g.obj.position.distanceToSquared(cam) : 0, o: { scene: ctx.scene, car: p.m === 0 ? g.obj : null, person: g.person ? g.person.obj : null, speed: p.drawnMps || 0 } });
+            if (shown) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: id, pe: p.pe, base: g.obj.position, d: cam ? g.obj.position.distanceToSquared(cam) : 0, o: { scene: ctx.scene, car: p.m === 0 ? g.obj : null, person: g.person ? g.person.obj : null, speed: p.drawnMps || 0 } });
         });
         // a pet WAITING at a door stays where it sat down while its owner is inside (her ghost is gone; her pet isn't)
         const peers = ctx.mp._debug && ctx.mp._debug.peers;
@@ -110,7 +111,7 @@ function tick(dt) {
     }
     if (rt && rt.ready && !rt.disposed && ctx.mp && ctx.mp.roomPeers) {
         let peers = []; try { peers = ctx.mp.roomPeers() || []; } catch (e) { peers = []; }
-        for (const p of peers) if (p.pe && p.in && p.pe[1] !== STATE.wait && p.pe[1] !== STATE.car) want.push({ key: "r:" + p.id, pe: p.pe, base: { x: p.in[2] / 100, z: p.in[3] / 100 }, d: 0, o: { scene: rt.set.scene, car: null, person: null } });
+        for (const p of peers) if (p.pe && p.in && p.pe[1] !== STATE.wait && p.pe[1] !== STATE.car) want.push({ who: p.un ? { room: p.room || (ctx.mp.roomPath ? ctx.mp.roomPath() : ""), rid: p.id, t: p.un } : null, key: "r:" + p.id, pe: p.pe, base: { x: p.in[2] / 100, z: p.in[3] / 100 }, d: 0, o: { scene: rt.set.scene, car: null, person: null } });
     }
     if (!rt && party() && ctx.party.members && ctx.party.remoteCar) {
         let ms = []; try { ms = ctx.party.members() || []; } catch (e) { ms = []; }
@@ -126,6 +127,7 @@ function tick(dt) {
         const P = pup(w.key, w.pe);
         if (!P) continue;
         keep.add(w.key);
+        if (w.who) P.who = w.who;
         if (w.hold) { P.comp.puppet(P.x, P.z, P.comp.h, STATE.wait, dt); continue; }
         drive(P, w.pe, w.base, dt, w.o);
     }
@@ -171,11 +173,13 @@ on("mp:event", e => {
 });
 on("party:bc", e => { if (e && e.k === "pet" && e.p && isOn()) show("pt:" + (e.p.uid || e.p), String((e.a || [])[0]), String((e.a || [])[1] || "")); });
 
+/** The name THIS player sees on someone else's pet: the typed one only when the relay has passed it; else its list name. */
+const nameFor = P => (P.d.cn && P.who && lookup(P.who, P.d.cn)) || P.name;
 // ✋ another player's pet
 const spot = {
     r: 2.0, short: "PET", ambient: true,
     pos() { const P = N.near; return P && isOn() && ctx.state === "footRun" && !W.menu ? { x: P.x, z: P.z } : null; },
-    label() { return N.near ? `🐾 PET ${N.near.name.toUpperCase()}` : null; },
+    label() { return N.near ? `🐾 PET ${nameFor(N.near).toUpperCase()}` : null; },
     act() {
         const P = N.near; if (!P) return;
         if (!P.comp.busy) P.comp.act("happy", 1.4);
@@ -185,4 +189,4 @@ const spot = {
 };
 if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); else on("boot", () => { if (ctx.foot && ctx.foot.addSpot) ctx.foot.addSpot(spot); });       // (this module loads after boot)
 
-export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });
+export const netDebug = () => ({ sent: N.sent, got: N.got, log: N.log.slice(), mine: wireNow(), pups: [...N.pups.values()].map(P => ({ key: P.key, sp: P.d.sp, look: P.d.look, name: P.name, shown: nameFor(P), typed: P.d.cn || 0, wear: P.d.wear, letter: P.letter, x: +P.x.toFixed(2), z: +P.z.toFixed(2), clip: P.comp.animal.clip, visible: P.comp.group.visible, attached: P.comp.group.parent && P.comp.group.parent !== ctx.scene ? (P.comp.group.parent.type || "obj") : "" })) });
