@@ -150,6 +150,9 @@ function caseDef(call, town, dice, onDone) {
             // (the courtroom's own Lulu-in-the-dock stands at this same table: she must stay hidden, or she covers ours)
             try { const dock = H.C && H.C.me; if (dock && dock.obj && dock !== me && dock.obj.visible) { dock.obj.visible = false; LW.stats.dock = (LW.stats.dock || 0) + 1; } } catch (e) { /* */ }
             // OBJECTION: her hand goes UP (the lectern hides anything at chest height from the front)
+            // (her rig lays the talking nod and a gesture's lean ON TOP of the bone each frame: from its rest, every frame,
+            //  or her head ends the hearing bowed under her fringe)
+            try { const B = me && me.bones; for (const k of ["Head", "Spine"]) if (B && B[k] && B[k].userData.rest) B[k].quaternion.copy(B[k].userData.rest); } catch (e) { /* the plain model */ }
             if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
             // (for the test: is her hand really up? — her forearm's height against her head's, on the skinned rig)
             try { const B = me && me.bones; if (B && B.ForeArmR && B.Head) { const y = b => b.getWorldPosition(_hv).y; LW.hand = +(y(B.ForeArmR) - y(B.Head)).toFixed(2); if (LW.pointing) LW.handUp = Math.max(LW.handUp == null ? -9 : LW.handUp, LW.hand); } else LW.hand = null; } catch (e) { /* */ }
