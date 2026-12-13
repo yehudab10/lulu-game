@@ -277,7 +277,8 @@ STAGE.spot = () => {
     const sc = curNow();
     if (!sc) return null;
     // (she comes to HIM: a step in front of where he stands, toward the path she walks up — at the car, on its kerb side)
-    if (sc.car) return { x: sc.P.x - sc.P.ox * 1.15, z: sc.P.z - sc.P.oz * 1.15, reach: 1.6 };
+    // (at the car she stands beside him ALONG the kerb: the two-shot then looks at the pair from the house's side, his car right behind them)
+    if (sc.car) return { x: sc.P.x + sc.P.sx * 1.2 - sc.P.ox * 0.15, z: sc.P.z + sc.P.sz * 1.2 - sc.P.oz * 0.15, reach: 1.6 };
     // (a step from him on the line back to the door's own spot — wherever a tree or a bench made him stand)
     const dx = sc.ap.x - sc.P.x, dz = sc.ap.z - sc.P.z, m = Math.hypot(dx, dz) || 1, k = Math.min(1.25, m);
     return { x: sc.P.x + dx / m * k, z: sc.P.z + dz / m * k, reach: 2.0 };

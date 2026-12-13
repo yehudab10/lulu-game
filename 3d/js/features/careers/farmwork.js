@@ -360,7 +360,7 @@ function work(i, kind, crop) {
     const dr = kind === "water" && W.G ? drops(W.G) : null;
     if (kind === "plant") W.ghost.set(i, { crop, stage: 0, wet: false });
     const a = { kind, k: 0 }; W.anim.set(i, a);
-    const job = { i, kind, crop, n: 0, t: 0, acted: false, done: false, side, bx: b.x, bz: (b.z0 + b.z1) / 2, px, z1: b.z1, z0: b.z0 };
+    const job = { i, kind, crop, n: 0, t: 0, acted: false, done: false, side, dirZ: Math.sign(zs[1] - zs[0]) || 1, bx: b.x, bz: (b.z0 + b.z1) / 2, px, z1: b.z1, z0: b.z0 };
     W.job = job;
     const finish = ok => {
         if (job.done) return; job.done = true;
@@ -599,8 +599,12 @@ on("boot", () => {
         const at = ctx.farm.at(400); if (!at) return null;
         const me = at.toLocal(Fo.pos.x, Fo.pos.z), up = innerHeight > innerWidth;
         // (the lens stands out on her side of the bed, past the bed's front end, and looks back at her hands over the rows)
-        const a = at.toWorld(me.x + j.side * (up ? 0.9 : 2.4), me.z + (up ? 4.7 : 3.0)), b2 = at.toWorld(me.x - j.side * (up ? 0.35 : 0.9), me.z - 0.3);
-        _cf.set(a.x, up ? 2.7 : 1.75, a.z); _cl.set(b2.x, up ? 0.75 : 0.8, b2.z);
+        // upright: the lens is out OVER the bed, across from her — the rows run up the middle of the screen to her hands,
+        // her face three-quarters to it; sideways: from the path's end, along the bed
+        // (ahead of the way she works down the row: she comes toward the lens, never shows it her back)
+        const a = up ? at.toWorld(me.x - j.side * 4.3, me.z + j.dirZ * 2.3) : at.toWorld(me.x + j.side * 2.6, me.z + j.dirZ * 4.4);
+        const b2 = up ? at.toWorld(me.x - j.side * 0.75, me.z - 0.15) : at.toWorld(me.x - j.side * 0.9, me.z - 0.3);
+        _cf.set(a.x, up ? 2.5 : 2.05, a.z); _cl.set(b2.x, up ? 0.85 : 1.0, b2.z);
         return { from: _cf, look: _cl, fov: up ? 54 : 44, rate: 3.2 };
     });
 });
