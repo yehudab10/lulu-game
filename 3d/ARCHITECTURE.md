@@ -5114,8 +5114,12 @@ Test `careers2` (+ pictures with `--shots`).
 **The lawyer** (`roles/lawyer.js` · `lawshift.js`; `SWITCH.lawyer`): the second INDOOR role. `INDOOR.lawyer` turns the
 shift's one call into a case def for `features/places/courts.js` (`caseDef`: cast client → seat `petitioner`, witness →
 `stand`, pros → `respCounsel` = law's prosecutor, Abba in the gallery in Midwood; ONE hearing whose steps are lines + three
-`choose` moments, each option's `then` = a `do` that records its quality and plays her gesture + a reaction line; a last
-`do` step says the verdict — `verdictOf(qs)` — and the client's line), with `setup` standing her at the defence table
+MOMENTS — each a `do` step that cuts to her, asks with `dlgChoose(…, { person: her figure })` (her live face in the box),
+records the quality, plays her gesture; an objection holds the word OBJECTION! (`word()`: a drawn DOM word for a beat),
+cuts to the witness (flinch) and the judge (a look); a last `do` step is THE RULING: close on the judge, the gavel + a
+small shake (`tick`), the word DISMISSED! / FINED! / GUILTY!, his line by `verdictOf(qs)`, then the two of them at the
+table (`SHOTS.pair`) for the client's reaction. `SHOTS` has a sideways and an upright framing of each. Every await checks
+`gone()` (the scene was skipped)), with `setup` standing her at the defence table
 (`H.seat.lulu = "petCounsel"`, its own `shot`), `available: () => LW.active`, `priority: 9`, `oneADay: false`; its saved
 progress is reset and it is launched with `courts.sitIn(def, back → ctx.civic.enter("court"))`. `done(H)` → `pushResult`,
 then `settle()` (on the lobby's `interior:enter`, or 2.5 s later) ends the shift: paid there. The desk is the lobby's
