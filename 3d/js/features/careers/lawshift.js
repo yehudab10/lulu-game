@@ -118,8 +118,9 @@ function caseDef(call, town, dice, onDone) {
         H.speaker = "client";
         try {
             const cl = H.cast.client, me = H.cast.lulu;
-            if (cl) { cl.obj.position.set(-2.8, 0, -0.35); cl.face(me.obj.position.x, me.obj.position.z - 1.2, 1, 99); cl.act(v === "well" ? "hug" : v === "okay" ? "nod" : "facepalm"); }
-            me.face(cl.obj.position.x, cl.obj.position.z - 1.2, 1, 99); me.act(v === "well" ? "clap" : v === "okay" ? "shrug" : "sigh");
+            if (cl) { cl.obj.position.set(-2.8, 0, -0.35); cl.obj.rotation.y = Math.PI - 0.45; cl.act(v === "well" ? "hug" : v === "okay" ? "nod" : "facepalm"); }
+            // (a part-turn toward each other: both FACES stay to the lens)
+            me.obj.rotation.y = Math.PI + 0.4; me.act(v === "well" ? "clap" : v === "okay" ? "shrug" : "sigh");
             LW.stood = true;
         } catch (e) { /* */ }
         await pause(0.6);
