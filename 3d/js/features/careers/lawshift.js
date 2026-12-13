@@ -130,7 +130,11 @@ function caseDef(call, town, dice, onDone) {
         available: () => LW.active,
         hearings: [{ title: "legal aid, for the defence", steps }],
         // she's on her feet at the defence table (the scene seats "lulu" in the gallery by itself: moved here)
-        setup(H, api) { LW.stood = false; LW.shake = 0; LW.pointing = false; api.place(H.cast.lulu, DEF_TABLE); H.onStand = true; H.seat.lulu = "petCounsel"; try { H.cast.lulu.update(0.01, { sit: false }); } catch (e) { /* */ } },
+        setup(H, api) {
+            // (the courtroom is drawn by its OWN camera: her rig's "is she on screen?" saving asks the world's camera,
+            //  says no, and would never pose her — this figure is always in the picture, so it always animates)
+            try { if (H.cast.lulu.every) H.cast.lulu.every = () => 1; } catch (e) { /* the plain model */ }
+            LW.stood = false; LW.shake = 0; LW.pointing = false; LW.handUp = null; api.place(H.cast.lulu, DEF_TABLE); H.onStand = true; H.seat.lulu = "petCounsel"; try { H.cast.lulu.update(0.01, { sit: false }); } catch (e) { /* */ } },
         // (her client stands beside her; the gavel shakes the picture a little)
         own: ["client", "lulu"],
         tick(H, dt) {
@@ -142,7 +146,8 @@ function caseDef(call, town, dice, onDone) {
             try { const dock = H.C && H.C.me; if (dock && dock.obj && dock !== me && dock.obj.visible) { dock.obj.visible = false; LW.stats.dock = (LW.stats.dock || 0) + 1; } } catch (e) { /* */ }
             // OBJECTION: her hand goes UP (the lectern hides anything at chest height from the front)
             if (me && me.update) me.update(dt, { talk: H.speaker === "lulu" && !LW.pointing, wave: !!LW.pointing, sit: false });
-            LW.dbg = me && { limbs: Object.keys(me.limbs || {}), arm: me.limbs && me.limbs.Arm_R ? +me.limbs.Arm_R.rotation.x.toFixed(2) : null, key: me.obj && me.obj.userData.personKey };
+            // (for the test: is her hand really up? — her forearm's height against her head's, on the skinned rig)
+            try { const B = me && me.bones; if (B && B.ForeArmR && B.Head) { const y = b => b.getWorldPosition(_hv).y; LW.hand = +(y(B.ForeArmR) - y(B.Head)).toFixed(2); if (LW.pointing) LW.handUp = Math.max(LW.handUp == null ? -9 : LW.handUp, LW.hand); } else LW.hand = null; } catch (e) { /* */ }
             if (LW.shake > 0) { LW.shake = Math.max(0, LW.shake - dt * 3.5); try { const cam = ctx.view && ctx.view.camera; if (cam) cam.position.y += Math.sin(H.t * 70) * 0.03 * LW.shake; } catch (e) { /* */ } }
         },
         shot: who => (view === "judge" ? SHOTS.judge() : view === "pair" ? SHOTS.pair() : who === "lulu" ? SHOTS.lulu() : who === "witness" ? SHOTS.witness() : who === "client" ? SHOTS.pair() : null),
