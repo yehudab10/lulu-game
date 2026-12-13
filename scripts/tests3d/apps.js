@@ -51,7 +51,7 @@ module.exports = {
       await g(`(ctx.G.mode = "dina", true)`);
       t.check("Dina's mode gets nothing", !(await g(`${A}.live()`)));
       await g(`(ctx.G.mode = ${JSON.stringify(m0)}, true)`);
-      t.check("the source ships with the switch OFF and the iPhone app included (the owner's call; `native` is the brake)", await t.L(`fetch("./js/features/apps/data.js").then(r => r.text()).then(s => /SWITCH = \\{ on: false, native: true \\}/.test(s))`));
+      t.check("the source ships with the switch ON and the iPhone app included (the owner's call; `native` is the brake)", await t.L(`fetch("./js/features/apps/data.js").then(r => r.text()).then(s => /SWITCH = \\{ on: true, native: true \\}/.test(s))`));
     });
 
     // ── the folder ──

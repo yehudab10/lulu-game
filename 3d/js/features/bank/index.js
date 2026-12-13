@@ -219,6 +219,20 @@ on("boot", () => {
         effect: () => { }, knows: () => "saw the police note on your file" });
 });
 
+// ── a timed HOLD on her credit cards (features/phonestore's Bureau of Beeps, roadmap 59 (c)) ──
+// While it lasts: no card payments, no new card, no new loan — exactly the freeze's effect, but NOT the freeze's cause: her
+// credit score and her missed payments are untouched, and her debit card + cash keep working. Lifts by itself (real clock).
+/** A hold on her cards for `ms` (from now; a longer one already on wins). → its end (ms) */
+export function hold(ms, why = "") {
+    const until = Date.now() + Math.max(0, +ms || 0);
+    if (!S.hold || !(S.hold.until >= until)) S.hold = { until, why: String(why || "").slice(0, 24) };
+    saveSoon(); note("hold", { until: S.hold.until, why: S.hold.why });
+    emit("bank:hold", { until: S.hold.until, why: S.hold.why });
+    return S.hold.until;
+}
+/** Is a hold on now? */
+export const held = () => !!(S.hold && S.hold.until > Date.now());
+
 // ── the service ──────────────────────────────────────────────────────────
 ctx.bank = {
     get on() { return live(); },
@@ -227,6 +241,8 @@ ctx.bank = {
     get balance() { return live() && S.acct.open ? S.acct.bal : 0; },
     get played() { return S.played; },
     score, facts, cover, levy, deposit, withdraw, atm, addAtm, openAccount,
+    /** A timed hold on her credit cards (the Bureau): hold(ms, why) → its end · held() · heldUntil (ms | 0). */
+    hold, held, get heldUntil() { return held() ? S.hold.until : 0; },
     // ── cards (landing 2) ──
     offerable: CA.offerable, charge: CA.charge, canPay: CA.canPay, payWith: CA.payWith, setPayWith: CA.setPayWith, applyFor: CA.applyFor, offerAt: CA.offerAt,
     addCard: CA.addCard, payBill: CA.payBill, redeem: CA.redeem, lounge: CA.lounge, readMail: CA.readMail, worth: CA.worth,
@@ -249,6 +265,6 @@ ctx.bank = {
         on(v = true) { SWITCH.on = !!v; },
         /** Move the played-day clock on n days (tests). */
         days(n = 1) { for (let k = 0; k < n; k++) { S.day = null; S.played++; try { CA.cardDay(); } catch (e) { console.error(e); } } saveSoon(); return S.played; },
-        reset() { S.acct = R.blankAccount(); S.book = R.blankBook(); S.mail = []; S.pitched = {}; S.played = 0; S.day = null; S.called = -1; S.repoAt = -1; saveSoon(); },
+        reset() { S.acct = R.blankAccount(); S.book = R.blankBook(); S.mail = []; S.pitched = {}; S.played = 0; S.day = null; S.called = -1; S.repoAt = -1; S.hold = null; saveSoon(); },
     },
 };

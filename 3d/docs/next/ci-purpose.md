@@ -283,11 +283,12 @@ Careers keeps no standing number of its own (power's rung + react's facts + the 
   town she's in.
 - A uniform never blocks and never grants: at purpose's doors it counts as everyday clothes; changing into one unseen is
   an ordinary change of clothes for the disguise.
-- Later (AGENTS §2b rows 65–67, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
+- Later (AGENTS §2b rows 66–68, nobody builds them now): a secretary NPC, ONE shared scandal system (power's `scandal()` +
   react) and a play-coin stock market. Purpose keeps no status number of its own, so it has nothing to dent. The résumé (stage 4)
   reads a scandal and shares live from their owners when they exist: a line, never a second copy.
 
 ## Left
 - Stage 2: DONE — switched ON 2026-12-07 (CI 47977734063 + 47986040333; its What's New note "A simcha every week"). Built in three landings — (A) the week + the needs on the Map: built on `ci/purpose` (test `purpose2`); (B) a simcha a real week: its own room at the Avenue M Ballroom (a family hook in `family/avigail.js`), the first dress-code door, a gift; (C) Sol's tip kind (`perks/bar.js › addTip`). A+B+C built on `ci/purpose` (test `purpose2`). The react rows that point at places (2c) come as their own small landing after the switch-on: they need the react chains' registry + reactrules' reachability, not just data.
+- Stage 2c: DONE — switched ON 2026-12-08 (CI 48022904209 + 48024212944; its What's New note "The block asks"). Three errands, as react rows added from `features/purpose/asks.js` (chain `errands`, every end proven reachable in test `purpose2c`): Mrs. Fruchter's shop at Glatt Mahal, Mrs. Birnbaum's babka from the bakery, Ezzy to the cousin's simcha (he's in the room). A yes = a 📱 Map pin; done → they come back; forgotten → they say so, once. From the plan's list, left for later: Mrs. Birnbaum's daughter's sem package (stage 3, with the suitcase); Sol's herring (the bar is 18+ — a row there must be `adult`); Lenny's TKA lounge "dressed like money" (18+, the hotel/casino fleet's room: a hook only); the tenant's leak (realestate's tenants). Each errand comes once per player for now; weekly repeats would need react rows that come back (`once: false`).
 - Stage 1: DONE — landed + switched ON 2026-12-07 (test `purpose1`, pictures upright + sideways, the What's New note "Cook at home, dress the part"). Next: stage 2.
 - Stages 2 → 3 → 4 after it.

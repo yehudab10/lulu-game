@@ -197,6 +197,7 @@ export const CARD_LINES = {
         home: "The Onyx people want to see a deed. A HOME, sweetie. Your own.",
         held: "You've already got that one!",
         frozen: "Your cards are frozen till you catch up on the statement. Pay that first.",
+        hold: "There's a hold on your cards from some… Bureau. It lifts by itself tomorrow. Your debit card still works.",
         deposit: "The starter card needs a deposit from your account. A little something in there first.",
     },
     pitch: {
@@ -264,6 +265,7 @@ export const LOAN_LINES = {
         account: "You'll need a bank account first, my friend. Any bank. They're free.",
         score: (s, need) => `Your score is ${s}; a loan needs ${need}. Pay a few things on time and come back.`,
         frozen: "The bank's got you on hold — a payment's behind. Catch up first (the teller, an ATM or 📱), then we talk.",
+        hold: "A Bureau put a hold on your cards. No new loans till it lifts — tomorrow. Nothing to do with your score, sweetie.",
         dina: "",
         min: "That's too small to bother the bank with. Pay cash, sweetheart.",
         down: n => `The down payment is ${n} — on you or in the account. Not on a card.`,

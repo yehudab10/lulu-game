@@ -4,6 +4,11 @@ Everything an agent could do is done (the build setup, the update channel, the l
 the screenshots). These are the steps that need YOU (your logins, your phone, your decisions), in order.
 All the text to paste is in `STORE_LISTING.md`; the build details are in `IOS_BUILD.md`.
 
+> **⚠️ 2026-12-11 — Apple rejected 2.1.0 ("hidden features", guideline 2.5.19): the casino was in the app but not
+> in the notes for the reviewer.** Everything to paste for the resubmission (new notes, 18+ rating answers,
+> description, privacy row, the reply to Apple) is in **`store/RESUBMIT_18PLUS.md`** — follow that file; it replaces
+> the box below and `STORE_LISTING.md` §5b step 0 and §6.
+
 > **🎰 From app version 2.1.0 the casino and the lottery are ON inside the iPhone app** (2026-12-06, your call).
 > You submitted it with **Simulated Gambling: Infrequent** (13+): the casino is one optional place in a big game.
 > If App Review pushes back, change that one answer to **Frequent** (Apple then shows 18+) and resubmit — nothing in

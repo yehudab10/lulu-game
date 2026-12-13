@@ -211,6 +211,14 @@ export const BOWLING = { town: "midwood", list: "avem", x0: 95, x1: 165, z0: -40
     // (open — features/lanes is here: its own sign, no papered windows)
     open: ["EAST MIDWOOD LANES", "bowling · since 1961"] };
 
+/** The ONE papered COMING SOON front per town kept for the pet store (features/pets/store, ci/petstore): the fill-cycle
+ *  "soon" front of `list` nearest this town-local spot (the store's own data.js › FRONTS says the same). Off → it is a
+ *  COMING SOON front like the others. Never a FOR LEASE front (player shops keep those). */
+export const PETSTORE = {
+    midwood: { list: "avej", x: 23, z: 229, r: 6.5 },      // (the building's own spot: its door is at (23, 237))
+    lakewood: { list: "shops", x: 177, z: 136, r: 6.5 },   // (its door: (177, 144))
+};
+
 /** The signs of the fronts that aren't a shop — a handful of textures shared by many fronts (the sign atlas is tight). */
 export const FILL_SIGN = {
     midwood: {

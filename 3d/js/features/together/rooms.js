@@ -46,6 +46,7 @@ export const SHARED = {
     lanes: () => "midwood",                                     // 🎳 features/lanes: East Midwood Lanes (one alley — its games are shared, net.js)
     casino: () => "jfk",                                        // 🎰 features/casino: Resorts Whirled by JFK (one casino floor; bets stay personal)
     phonestore: () => "midwood",                                // 📱 features/phonestore: Kumquat on Kings Hwy (one store; what she buys stays hers)
+    petstore: () => (ctx.town && ctx.town.active ? ctx.town.id || "" : null),      // 🐾 features/pets/store: Kvetch & Fetch, one per town (what she adopts + buys stays hers)
     hotelLobby: () => "jfk", hotelPlane: () => "jfk",                                    // 🛎️ features/hotel: the TKA Hotel's lobby (one hotel, by JFK)
 };
 // (🌍 ci/sharedrooms: the interiors engine runs a shared room's people on the world clock — it asks here which copy it is)

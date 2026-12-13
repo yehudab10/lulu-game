@@ -56,6 +56,14 @@ function gift(name) {
 on("shops:good", e => { if (e && e.place === "bakery" && SIMCHA.gifts[e.id]) gift(SIMCHA.gifts[e.id]); });
 on("storefronts:act", e => { if (e && SIMCHA.gifts[e.id]) gift(SIMCHA.gifts[e.id]); });
 const giftNow = () => (W.week === weekOf().week ? W.gift : null);
+/** Is this week's simcha still ahead (today or later) and she hasn't been? (2c: Ezzy asks only then) */
+export function simchaAhead() {
+    if (!S.live()) return false;
+    const tw = thisWeek(), { wd } = weekOf();
+    return W.been !== tw.week && wd <= tw.wd;
+}
+/** Other guests in the room (2c: Ezzy, when she said she'd take him): fn(rt, { DF, SM, tag }). */
+export const GUESTS = [];
 
 // ── the door ──
 async function enter() {
@@ -141,7 +149,7 @@ function build(rt) {
     P("bubbe", "npcWoman", { x: SM - 1.4, z: 1.85, ry: Math.PI }, { name: "Bubbe", colors: { Top: "#7E57C2", Bottom: "#4A148C", Hair: "#BDBDBD" }, pose: { sit: true }, y: 0.05, collide: false });
     P("aunt", "npcWoman", { x: SM + 1.3, z: 0.4, ry: 0.3 }, { name: "Tante Fraidy", colors: { Top: "#00897B", Bottom: "#263238", Hair: "#3E2723" }, pose: {} });
     P("dance1", "npcMan", { x: DF - 1.3, z: 0.6, ry: 0.8 }, { name: "Cousin Mendy", colors: { Top: "#FFFFFF", Bottom: "#212121", Hair: "#212121" }, pose: {} });
-    P("dance2", "npcKid", { x: DF + 1.3, z: 0.7, ry: -0.8 }, { name: "Cousin Yitzi", colors: { Top: "#1565C0", Bottom: "#212121", Hair: "#5D4037" }, pose: {} });
+    P("dance2", "npcKid", { x: DF + 1.3, z: 0.7, ry: -0.8 }, { name: "Cousin Yitzi", colors: { Top: "#B23A48", Bottom: "#212121", Hair: "#5D4037" }, pose: {} });
     const tag = { emoji: "🎉", color: "#8E24AA" };
     rt.hot({ id: "purpose:host", who: "host", track: true, r: 1.4, label: `🎉 Mazel tov, ${K.host.split(" ").pop()}!`,
         action: r => { const g = giftNow(), wk = thisWeek().week; const first = W.gave !== wk; if (first) { W.gave = wk; saveSoon(); }
@@ -156,6 +164,7 @@ function build(rt) {
             try { if (ctx.perks && ctx.perks.give) ctx.perks.give("fed", { from: "simcha" }); } catch (e) { /* */ }
             return r.say("", pick(L.food), tag); } });
     rt.hot({ id: "purpose:dance", x: DF + 2.0, z: 1.5, r: 1.1, label: "💃 Join the circle", action: r => { try { r.lulu.act("wave", 1.2); } catch (e) { /* */ } return r.say("", pick(L.dance), tag); } });
+    for (const g of GUESTS) { try { g(rt, { DF, SM, tag }); } catch (e) { console.error("[purpose] guest", e); } }
 }
 const DEF = defineInterior({
     id: ROOM_ID, name: "a simcha", short: "the simcha", emoji: "🎉", title: "🎉 A SIMCHA", tagline: "",

@@ -11,7 +11,7 @@ import * as A from "../../audio.js";
 import { L, config, TUNE, beginChase, endChase, copNear, copSees, startFugitive, endFugitive, prisonClothes, rig, setRig,
     notice, callIn, endBolo, changeLook, escape, spawnTrap } from "./cops.js";
 import { REASON_CHARGES, CHARGE_DIALOGUE, CHARGE_DEFENSE, CHARGE_WEIGHT } from "./data.js";
-import { S, addWanted, clearLockup, fugitiveStars } from "./rules.js";
+import { S, addWanted, clearLockup, fugitiveStars, bump } from "./rules.js";
 
 export const run = { live: false, mode: "cruise", ride: null };   // is a run in progress that an arrest interrupted? (+ her wheels, below)
 
@@ -159,6 +159,17 @@ export const law = {
     pullOver() { return pullOverFn ? pullOverFn() : false; },
     /** Keep random cop events away for `sec` seconds (tutorials, cutscenes). */
     hold(sec = 10) { L.hold = Math.max(L.hold, sec); },
+    /** 🕴️ A short FED stay (features/phonestore's Bureau of Beeps): straight to serving time — no cell, so no escape try
+     *  and no bail —, `total` sentence-days (40 ≈ a minute of play), a conviction like a court's, no release fee, and out
+     *  at her front door through ctx.onegame.home (never the precinct's door: her car is never impounded). Refused
+     *  mid-chase / as a fugitive (never two arrests at once). → true | false */
+    serveFed(total = 40) {
+        if (L.chase || L.fug) return false;
+        bump("convictions", 1);
+        const go = () => { if (ctx.civic && ctx.civic.claim) ctx.civic.claim("law"); setState("lawJail", { serve: { days: 0, total: Math.max(10, total | 0), fed: true }, sResume: ctx.car ? ctx.car.s + 200 : 0 }); };
+        if (ctx.state === "playing" || ctx.state === "intro") L.pending = go; else go();
+        return true;
+    },
     /** The cops back off: any pursuit winds down (no arrest, no new charges) — a 🎉 party game starting, a race. */
     standDown(why = "standDown") { if (!L.chase) return false; endChase(why); return true; },
     /**

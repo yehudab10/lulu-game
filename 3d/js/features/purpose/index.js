@@ -14,6 +14,9 @@
 //    simcha.js   🎉 a family simcha one afternoon a real week at the Avenue M Ballroom (family's HALL_HOOKS): the first door
 //                that says no (not dressed for it), a gift from a shop in town, its own room (Fed from the smorgasbord)
 //    needs.js    📍 from the Kumquat 7 Pro her open errands are pins on the 📱 Map + a row; the Max's radar glows near one
+//  Stage 2c — THE BLOCK ASKS (switch SWITCH.s2c; react situations, ctx.react.add):
+//    asks.js     🙋 the rows (pure): Mrs. Fruchter's shop at Glatt Mahal · Mrs. Birnbaum's babka · Ezzy to the simcha
+//    errands.js  what she did about each yes (only what she does after it counts) → their next beat; the open ones pinned
 //  Service: ctx.purpose { on(stage), needsOn, look(), lookKey(), carKey(), dressed(code), townLook(town), lineFor(town), meals(),
 //    trunkOf(car), seatsOf(car), debug }
 //  Events: purpose:disguise {how} · purpose:groceries {servings} · purpose:cooked {from, left} · purpose:serve
@@ -31,6 +34,7 @@ import { KITCHEN, meals, trunkOf, seatsOf, stoveHot, served } from "./kitchen.js
 import { initWeek, WEEK_DBG } from "./week.js";
 import { initNeeds, NEEDS_DBG } from "./needs.js";
 import { initSimcha, SIMCHA_DBG } from "./simcha.js";
+import { initErrands, ERRANDS_DBG } from "./errands.js";
 
 export const ID = "purpose";
 // ── THE SWITCHES ──
@@ -48,6 +52,8 @@ export const live = (n = 1) => !!SWITCH["s" + n] && ctx.enabled(ID) && !dina();
 initWeek(() => live(2));
 initNeeds(() => live(2));
 initSimcha(() => live(2));
+// ── 🙋 stage 2c: the block's people ask her for errands at real places (react rows; their own switch) ──
+initErrands(() => live(2) && live("2c"));
 
 // ── 👗 the look ──
 on("interior:enter", () => { try { onEnter(live(1)); } catch (e) { console.error("[purpose] enter", e); } });
@@ -149,5 +155,5 @@ ctx.purpose = {
     pieceTag: id => { if (!live(1)) return ""; const pl = LOOK.pieceLook(id); return `Dressy ${pl.p ? "★".repeat(Math.min(3, pl.p)) : "—"}${pl.kill ? " (casual)" : ""} · ${STYLE_NAME[pl.style] || ""}`; },
     /** The realtor's "what a home gives" (perks' HOME_LINE) with her kitchen first. */
     homeLine: base => L.homeBuy + " " + String(base || "").replace(/^Yours:\s*/, ""),
-    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG },
+    debug: { SWITCH, LOOK, KITCHEN, GROC, SHARE, HI, L, WEEK: WEEK_DBG, NEEDS: NEEDS_DBG, SIMCHA: SIMCHA_DBG, ERRANDS: ERRANDS_DBG },
 };

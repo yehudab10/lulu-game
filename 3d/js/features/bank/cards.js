@@ -11,7 +11,7 @@ import { CARDS, CARD_LINES as CL, SECURED, REDEEM, REFUSE } from "./data.js";
 import { LUX_IDS } from "../dealers/data.js";
 import { SKIN_SHOP } from "../garage/data.js";
 import * as R from "./rules.js";
-import { S, live, score, note } from "./index.js";
+import { S, live, score, note, held } from "./index.js";
 import { showStatement } from "./ui.js";
 import * as LO from "./loans.js";
 
@@ -36,6 +36,7 @@ export function applyFacts() {
 export function applyFor(id, deposit = 0) {
     if (!live()) return { ok: false, why: "off" };
     const def = defOf(id);
+    if (held()) return { ok: false, why: "hold" };          // (the Bureau's hold: no new card till it lifts)
     const r = R.apply(B(), S.acct, def, applyFacts(), S.played, deposit);
     note("apply", { id, ok: r.ok, why: r.why });
     emit("bank:apply", { id, ok: r.ok, why: r.why || "", limit: r.limit || 0 });
@@ -46,7 +47,7 @@ const noLine = (why, def) => (why === "score" ? CL.no.score(def, score().score) 
 
 /** The card offered at `where` she'd qualify for now (not held; a menu row — no pitch, no daily mark) → def | null. */
 export function offerable(where) {
-    if (!live() || !S.acct.open || R.isFrozen(B())) return null;
+    if (!live() || !S.acct.open || R.isFrozen(B()) || held()) return null;
     const f = applyFacts();
     return CARDS.find(c => (c.at || []).includes(where) && !B().cards[c.id] && (f.score | 0) >= (c.min | 0) && !(c.needs && c.needs(f))) || null;
 }
@@ -100,6 +101,7 @@ export function charge(n, kind = "buy") {
     if (w === "cash" || w === "debit") return null;
     const def = defOf(w);
     if (!def) return null;
+    if (held()) { note("charge", { id: w, n, kind, why: "hold" }); return null; }      // (the Bureau's hold: debit / pocket pay instead)
     const r = R.charge(B(), def, n, kind, abroad());
     if (!r.ok) { note("charge", { id: w, n, kind, why: r.why }); return null; }
     saveSoon(); note("charge", { id: w, n, kind, cost: r.cost, pts: r.pts });
@@ -111,7 +113,7 @@ export function canPay(price, kind = "buy") {
     if (wallet.coins >= price) return true;
     if (!live() || !S.acct.open) return false;
     const w = payWith(), def = defOf(w), c = def && B().cards[w];
-    if (c && !R.isFrozen(B()) && !REFUSE.includes(kind)) { const off = def.discount && def.discount.kind === kind ? Math.floor(price * def.discount.pct) : 0; if (c.bal + price - off <= c.limit) return true; }
+    if (c && !R.isFrozen(B()) && !held() && !REFUSE.includes(kind)) { const off = def.discount && def.discount.kind === kind ? Math.floor(price * def.discount.pct) : 0; if (c.bal + price - off <= c.limit) return true; }
     return w !== "cash" && S.acct.bal >= price - Math.floor(wallet.coins) + R.foreignFee(price - Math.floor(wallet.coins), abroad());
 }
 

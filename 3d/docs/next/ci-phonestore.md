@@ -283,7 +283,13 @@ again and again is not free); each box keeps its cooldown. A traced try costs he
 
 ## 15. Stage 3 (c) — 🕴️ the Bureau of Beeps: the feds (APPROVED 2026-12-07; after stage 2)
 
-**Status: APPROVED 2026-12-07 (all of §18 as recommended; built after stage 2).** Already agreed with the stage 1 plan: the suggested
+**Status: APPROVED 2026-12-07 (all of §18 as recommended; built after stage 2). BUILT 2026-12-08, ON since 2026-12-08 (`?bureau=0` off)** — `features/phonestore/bureaurules.js`
+(pure) + `bureau.js`, its own switch `data.js` › `BUREAU` (lands OFF, `?bureau=1`); the two small hooks it needed: `ctx.bank.hold(ms, why)`
+and `ctx.law.serveFed(total)`; test `bureau` (B1–B24 below). What landed differently from the text below, on purpose: the case keeps
+steps 0–2 (the knock isn't a stored step: it's the moment step 2 meets her at home) and no van spot (the van finds a free kerb
+each time the town builds); no new law charge (the fed stay skips the court, so a charge would never be read); the "🎧 click on
+her calls for a day" and the neighbour's line are not built (one row + the van + the agent's mutter say it already). The lawyer
+cuts the fine by 25 % + a quarter of his skill (`mitig`) and the stay to 25 sentence-days. Already agreed with the stage 1 plan: the suggested
 agency name, coming slowly (the van down the block, the knock at dawn), only for a big crime record; a big fine, a frozen
 card for a day and a short stay; never her phone, homes or cars.
 
@@ -400,7 +406,7 @@ The Bureau only ever TAKES (a fine, a day's hold, a stay). Nothing pays: no rewa
 
 ### 15.7 Room for later (nothing built)
 
-- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 65–67 in AGENTS §2b — a secretary, scandals,
+- **Insider trading** (`ci/careers`, 2026-12-08: the owner's "eventually" rows 66–68 in AGENTS §2b — a secretary, scandals,
   a play-coin stock market where player businesses "go public"): if that market is ever built, a tip leaked by a
   secretary and traded on could be one more thing that feeds the Bureau's case, the way the Remote's traces do. Same
   rules: derived from that feature's own record, never a second copy; only her own trades; nothing pays.

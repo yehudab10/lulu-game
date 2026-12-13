@@ -1,10 +1,11 @@
 // features/apps/data.js — 📲 the switches and numbers of the Apps folder (roadmap 63, ci/appstore-ugc). No imports.
 //
-// THE SWITCH: OFF until each landing is looked at. `?apps=1` turns it on for a page, `?apps=0` off (the tamper / bank way).
+// THE SWITCH: ON for players since 2026-12-08 (stages 1 + 2 landed off, were tested, then this). `?apps=0` turns it off for a
+// page, `?apps=1` on. A NEW stage lands behind its own line here, off, until it is looked at.
 //   on      the whole feature (the Apps icon, the apps, later the Workshop and the Grove)
 //   native  the iPhone app too — the owner's call, from the start (plan §13, 2026-12-07). It is the BRAKE: if Apple ever
 //           objects, this one line (over the air) takes Apps off the iPhone app without touching the website.
-export const SWITCH = { on: false, native: true };
+export const SWITCH = { on: true, native: true };
 export const ID = "apps";
 
 /** How many apps a Kumquat keeps, by its tier (features/phonestore › PHONES): Mini 0 (no Apps at all) · 7 · 7 Pro · Ultra. */

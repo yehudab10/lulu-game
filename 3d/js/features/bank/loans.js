@@ -16,7 +16,7 @@ import { ctx, on, emit } from "../../core/ctx.js";
 import { saveSoon, saveNow, wallet, flushShared, shared } from "../../core/save.js";
 import { LOAN, LOAN_LINES as LL, LOAN_COURT as LC } from "./data.js";
 import * as R from "./rules.js";
-import { S, live, score, note, GARN } from "./index.js";
+import { S, live, score, note, GARN, held } from "./index.js";
 import { showLoan } from "./ui.js";
 import { SKINS } from "../../car.js";
 
@@ -31,11 +31,12 @@ export const lienOn = () => live() && loans().some(L => L.lien);
 export const dueNow = () => (live() ? R.loansDue(B()) + R.stmtLeft(B()).min : 0);
 
 // ── can she borrow? ──────────────────────────────────────────────────────
-/** "" (yes) | "account" | "frozen" | "lien" | "one" | "off" */
+/** "" (yes) | "account" | "frozen" | "hold" (the Bureau's timed hold) | "lien" | "one" | "off" */
 export function blocked(kind = "car") {
     if (!live()) return "off";
     if (!S.acct.open) return "account";
     if (R.isFrozen(B())) return "frozen";
+    if (held()) return "hold";
     if ((kind === "home" || kind === "shop") && lienOn()) return "lien";
     if (kind === "car" && open().some(L => L.kind === "car")) return "one";
     return "";

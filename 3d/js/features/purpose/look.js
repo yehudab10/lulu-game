@@ -63,15 +63,18 @@ const now = () => Date.now();
 function wantedNow() {
     const law = ctx.law;
     if (!law) return { any: false };
-    return { any: (law.wanted | 0) > 0 || !!law.fugitive, fug: !!law.fugitive, chase: !!law.chasing };
+    return { any: (law.wanted | 0) > 0 || !!law.fugitive, fug: !!law.fugitive, chase: !!law.chasing, bureau: bureauOut() };
 }
+/** The phone store's Bureau of Beeps has its van down her block (step 2 — roadmap 59 (c)): a change of clothes unseen is a
+ *  new look to the van too (it compares ctx.purpose.lookKey() + carKey() itself; purpose only says purpose:disguise). */
+function bureauOut() { try { const b = ctx.phonestore && ctx.phonestore.bureau ? ctx.phonestore.bureau() : null; return !!(b && b.step >= 2); } catch (e) { return false; } }
 /** She walked into a room: was she wanted, and was a cop right behind her (foot's chase within DISGUISE.close m)? */
 export function onEnter(live) {
     D.pend = null;
     if (!live) return;
     const w = wantedNow();
     const F = ctx.foot && ctx.foot.debug && ctx.foot.debug.F, ch = F && F.chase && !F.chase.giveUp ? F.chase : null;
-    if (!w.any && !ch) return;
+    if (!w.any && !ch && !w.bureau) return;
     D.pend = { t: now(), close: !!(ch && ch.dist < DISGUISE.close), was: ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(ctx.clothes.current()) : "", said: false };
 }
 /** clothes:changed → the disguise (once a visit). → "outfit" | "jumpsuit" | "close" | "" */
@@ -82,12 +85,13 @@ export function onChange(live, e, sayFn) {
     const nowCode = ctx.clothes && ctx.clothes.encode ? ctx.clothes.encode(e.outfit || {}) : "";
     if (nowCode === P.was) return "";                       // (the same clothes back on: nothing changed)
     const w = wantedNow();
-    if (!w.any) { D.pend = null; return ""; }
-    if (P.close) { if (!P.said) { P.said = true; if (sayFn) sayFn(L.outfitClose); } return "close"; }
+    if (!w.any && !w.bureau) { D.pend = null; return ""; }
+    if (w.any && P.close) { if (!P.said) { P.said = true; if (sayFn) sayFn(L.outfitClose); } return "close"; }
     D.pend = null;
     let how = "";
     try {
-        if (w.fug && ctx.law.clearHeat) { ctx.law.clearHeat(L.jumpsuit); how = "jumpsuit"; }
+        if (!w.any) how = "bureau";                          // (only the van: the law has nothing to forget)
+        else if (w.fug && ctx.law.clearHeat) { ctx.law.clearHeat(L.jumpsuit); how = "jumpsuit"; }
         else if (!w.chase && ctx.law.changeLook) { ctx.law.changeLook("outfit"); how = "outfit"; }
     } catch (err) { console.error("[purpose] disguise", err); }
     if (how) { D.log.push({ how, t: now() }); if (D.log.length > 20) D.log.shift(); emit("purpose:disguise", { how }); }

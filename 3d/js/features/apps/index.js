@@ -5,7 +5,7 @@
 //  be safe obv but i want it to be simple to build upon". STAGE 1 (this landing): the Apps icon, the box apps run in and
 //  the THREE apps that come with the phone (the owner, 2026-12-08: no clutter — "1-3 could be ok"). The Workshop (stage 2), the Grove + Review (3) and "Describe it" (4) plug in here.
 //
-//   data.js      THE SWITCH (off) + the iPhone brake + the numbers
+//   data.js      THE SWITCH (on since 2026-12-08) + the iPhone brake + the numbers
 //   lang.js      Pip: the tiny language an app is written in — parse / print / check / Runtime (pure; apps are DATA)
 //   sdktable.js  THE SDK TABLE: every game fact an app may read, the three things it may do (pure: the docs read it)
 //   sdk.js       the code behind each row (read-only copies of `ctx.<feature>`)

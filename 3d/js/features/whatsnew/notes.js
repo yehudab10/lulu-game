@@ -16,7 +16,18 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2026-12-11 ──
+    { id: "pets-kvetch-fetch", date: "2026-12-11", kind: "big", emoji: "🐾", title: "Kvetch & Fetch is open", where: "petstore:midwood", web: true,
+        text: "A pet shop on Avenue J and in Lakewood. Adopt a dog, a cat, a rabbit or a parrot and it comes along with you." },
+    { id: "kugel-acres", date: "2026-12-11", kind: "big", emoji: "🐐", title: "Kugel Acres, the farm", where: "hw:farm", web: true,
+        text: "A farm just past Midwood: pet the cow, feed the goats, mind the goose. Keep your own chicks there and sell the eggs to Yankel." },
     // ── 2026-12-08 ──
+    { id: "purpose-block-asks", date: "2026-12-08", kind: "small", emoji: "🙋", title: "The block asks",
+        text: "Neighbours in Midwood may stop you with an errand: a shop at Glatt Mahal, a babka, taking Ezzy to the simcha. They remember." },
+    { id: "bureau", date: "2026-12-08", kind: "small", emoji: "🕴️", title: "The Bureau of Beeps",
+        text: "Get a big enough record and someone starts listening. Then a flower van parks down your block. Lie low and they lose interest." },
+    { id: "apps-workshop", date: "2026-12-08", kind: "small", emoji: "📲", title: "Make your own apps", where: "phonestore:kumquat",
+        text: "Got a Kumquat 7 or better? Your phone has Apps now: three handy ones, and a Workshop where you build your own, card by card." },
     { id: "phone-remote", date: "2026-12-08", kind: "small", emoji: "📡", title: "Your phone, the remote",
         text: "A Kumquat 7 or better can mess with the city's boxes from your phone's Map. Tap in the green before Gary from City Hall IT finds you." },
     // ── 2026-12-07 ──

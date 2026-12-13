@@ -119,6 +119,19 @@ module.exports = {
         t.check("…the same clothes back on: nothing changed, still wanted", (await g(`ctx.law.wanted`)) > 0);
       } else t.check("(a second warrant made her wanted again)", false, String(w2));
       await g(`(ctx.law.clearHeat(""), ctx.clothes.wear({}, "closet"), true)`);
+      // (5) no warrant, but the phone store's Bureau has its van down her block (roadmap 59 (c)) → purpose:disguise "bureau",
+      //     the law untouched (a stand-in for ctx.phonestore.bureau when the phone store isn't on this page)
+      if (await g(`ctx.foot.active`)) { await g(`(ctx.foot.debug.F.chase = null, true)`); }
+      await g(`(() => { window.__ps = ctx.phonestore; ctx.phonestore = Object.assign(Object.create(ctx.phonestore || null), { bureau: () => ({ step: 2 }) }); return true; })()`);
+      await t.L(`import("./js/core/ctx.js").then(m => { window.__how = []; m.on("purpose:disguise", e => __how.push(e.how)); return true; })`);
+      await enter();
+      await g(`(ctx.clothes.wear({ top: "lk_blouse", skirt: "lk_navy" }, "closet"), true)`);
+      await t.frames(5);
+      t.check(`🚐 the Bureau's van out, no warrant: a change unseen says purpose:disguise "bureau" (${await t.L(`__how.join()`)})`, (await t.L(`__how.join()`)) === "bureau" && (await g(`ctx.law.wanted`)) === 0);
+      await g(`(() => { ctx.phonestore = window.__ps; return true; })()`);
+      await enter();
+      await g(`(ctx.clothes.wear({}, "closet"), true)`);
+      t.check("…no van, no warrant: a change of clothes is just a change of clothes", (await t.L(`__how.join()`)) === "bureau");
     });
 
     // ════ 💬 people read it + 🏎️ Sal ════

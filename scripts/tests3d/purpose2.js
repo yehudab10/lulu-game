@@ -107,14 +107,14 @@ module.exports = {
       await listOn(20261210);              // a Thursday: Glatt Mahal is on the list
       await g(`(ctx.day.debug.activate(), true)`);
       t.check("(Thursday's list: Glatt Mahal)", (await g(`ctx.day.list()[0].id`)) === "glattmahal");
-      t.check("a Mini (her phone today): no pins, no row", !(await g(`ctx.phonestore.can("needs")`)) && !/Ima's list/.test(await notes()));
+      t.check("a Mini (her phone today): no pins, no row", !(await g(`ctx.phonestore.can("needs")`)) && !/Your errands/.test(await notes()));
       // a 7 Pro: can("needs") (the phone store adds it — a stand-in here when it hasn't yet)
       await g(`(() => { const o = ctx.phonestore.can; if (!o("needs") && !window.__canStub) { window.__canStub = o; ctx.phonestore.can = k => (k === "needs" ? true : o(k)); } return true; })()`);
       const ns = await g(`${P}.debug.NEEDS.openNeeds()`);
       const mk = await g(`(() => { const s = ctx.town.spot("market"); return s && { x: s.x, z: s.z }; })()`);
       t.check(`a 7 Pro: Glatt Mahal is a pin, at its door (${JSON.stringify(ns)})`, ns.length === 1 && ns[0].id === "glattmahal" && !!mk && Math.hypot(ns[0].x - mk.x, ns[0].z - mk.z) < 0.5);
       const row = await notes();
-      t.check(`…and the Map's row says it: "${(row.match(/Ima's list[^<]*/) || [""])[0]}"`, /Ima's list · 1 to go/.test(row));
+      t.check(`…and the Map's row says it: "${(row.match(/Your errands[^<]*/) || [""])[0]}"`, /Your errands · 1 to go/.test(row));
       // the Max's radar
       // (the real hook: the phone store's GLOW list — purpose's callback is one of them; the stand-in only before it landed)
       const glow = await g(`(() => { const G = ctx.phonestore.debug && ctx.phonestore.debug.GLOW; const s0 = ctx.town.spot("market"); const f = G && G.length ? ((x, z) => G.some(fn => { try { return fn(x, z); } catch (e) { return false; } })) : window.__glow; if (typeof f !== "function") return "no hook"; const s = ctx.town.spot("market"); return { near: f(s.x + 10, s.z), far: f(s.x + 400, s.z) }; })()`);
@@ -127,7 +127,7 @@ module.exports = {
       await t.frames(5);
       // done → the pin goes
       await emit("market:shopping", { total: 30, town: "midwood" });
-      t.check("the shop done → no pin, no row", (await g(`${P}.debug.NEEDS.openNeeds().length`)) === 0 && !/Ima's list/.test(await notes()));
+      t.check("the shop done → no pin, no row", (await g(`${P}.debug.NEEDS.openNeeds().length`)) === 0 && !/Your errands/.test(await notes()));
       // declined → nothing
       await listOn(20261217);
       await g(`(ctx.day.debug.activate(), ctx.day.decline(), true)`);
@@ -135,7 +135,7 @@ module.exports = {
       await g(`(ctx.day.undecline(), true)`);
       t.check("…changed her mind → the pin is back", (await g(`${P}.debug.NEEDS.openNeeds().length`)) === 1);
       await g(`(${SW}.s2 = false, true)`);
-      t.check("switch off: no row on the Map", !/Ima's list/.test(await notes()));
+      t.check("switch off: no row on the Map", !/Your errands/.test(await notes()));
       await g(`(${SW}.s2 = true, window.__canStub && (ctx.phonestore.can = window.__canStub), true)`);
     });
 
