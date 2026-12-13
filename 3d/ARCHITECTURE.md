@@ -4666,7 +4666,7 @@ system are `features/pets` (`ctx.pets` + the animal kit `rig.js`, `ci/pets`) —
 - **Adopting** (`adopt.js`): ✋ a pen → the camera goes to it and the house buy card opens (`shops/card.js`) — each tile is
   a look, its picture the REAL animal rendered once into a small image (`animals.js › portrait`), its fee a coin chip, two
   or three chips from the species' own fields; moving to a tile brings THAT animal to the front of its pen, sitting, looking
-  up at her, tail going; one button steps through the pet system's picked names. First press asks, second adopts:
+  up at her, tail going; the pet system's name field (type a name, or 🎲 for the next list name). First press asks, second adopts:
   `ctx.pets.adopt` (the fee through `garage/buy.js`, never below 0; "full" at 4 pets greys the tile). Then the gate swings
   and it walks out to her heel (the parrot flies to her shoulder; a fish / hamster / turtle goes into a carrier in her
   hand) and follows her out; the pen gets a new one a few seconds later. Out of the door with a new pet = event

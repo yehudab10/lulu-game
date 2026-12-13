@@ -202,5 +202,29 @@ in ARCHITECTURE › Pets when step 4 lands.
 1. **Prices.** A dog is 900–1,200 coins, a cat 700–800, a parrot 1,500, a rabbit 450, a turtle 300, a hamster 150, a
    goldfish 60. A bag of food is 15–45 coins and lasts about a week of real days. Say if that feels cheap or dear.
 2. **How many pets.** She can own 4, and one comes along. More?
-3. **Names are picked from a list** (Kugel, Cholent, Shnitzel, Babka, Reb Woof, Mittens Goldberg…) because other players
+3. *(Changed 2026-12-13: she TYPES the name now — see "Typed names" below; the list stays as the 🎲 ideas and as what other players see until the server's yes.)* **Names were picked from a list** (Kugel, Cholent, Shnitzel, Babka, Reb Woof, Mittens Goldberg…) because other players
    see them. Send any names you want added.
+
+
+## Typed names (2026-12-13; the owner: "pet names should be typed by the player")
+
+- **Where:** one name field (`features/pets/namefield.js`) on the store's adopt card and on the pet's card in 📱. A normal text
+  field + ONE 🎲 that fills it with the next list name, so a pad / TV player never types. No new card, no pop-up.
+- **Rules** (`rules.js › checkName / setName`, pure, test `petsrules`): 1–14 characters, letters / digits / space / ' / -,
+  tidied; the username blocklists (`accounts/rules.js › blocked`) at once with the username's polite line; one TYPED change
+  a real day (a list name any time).
+- **What other players see:** the list name until the relay says yes. The typed text never rides the wire: after the yes
+  her pet's wire form only gains `~<pet number>` and each viewer asks the relay with her name ticket
+  (`names.js › lookup` → `POST /pets/names`). Offline / an older relay (404) / asleep = no answer: her name waits and is
+  offered again (boot, a rename, every 5 minutes; once a session the already-passed names are offered again so a
+  reported-away name falls back). A refusal (`why: "text" | "reported"`) → the list name + one calm line.
+- **Report:** reporting a player (tap a player / 📱 Nearby) hides her pet's typed name on the reporter's screen at once
+  (`accounts:report`), and the relay counts it against her pets' names (3 → dropped, refused for 7 days).
+- **Server:** `server/petnames.mjs` — built by the coordinator on the owner's word, carried in this landing, deployed by
+  the coordinator.
+- **Tests:** `petsrules` (rules), `pets` part `phone` (the card, upright + sideways), `petstore` (the adopt card),
+  `petsmp` (two players against the local relay: list name before the yes, typed after, a pet number with no name, a
+  report, a server refusal).
+- **Limits, plainly:** in a group (party) ride the other players always get the list name (no name ticket on that path
+  yet). A player on an old copy of the game does not see a pet whose wire carries the `~` mark until her copy updates.
+  Picking a list name after a typed one does not delete the typed row on the relay (nobody can ask for it: the mark is gone).
