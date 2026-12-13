@@ -58,7 +58,7 @@ module.exports = {
       t.check("the trees are kept off it; the highway's fence line has a hole there (her pen is 80 m out)", P.res && P.free);
       const B = await g(`(() => { const b = ctx.farm.debug.built(), o = ctx.farm.debug.F.spots[0].obj; return { tris: Object.values(b.tris).reduce((a, n) => a + n, 0), meshes: o.children.filter(c => c.isMesh).map(c => c.name), solid: b.solid.length }; })()`);
       t.check("one model: the farm, the roof, the inside, the signs, the water, the glow, the shafts, the fan (8 draws)", ["FarmStatic", "FarmInside", "FarmRoof", "FarmSigns", "FarmWater", "FarmGlow", "FarmShafts", "FarmFan"].every(n => B.meshes.includes(n)), B.meshes.join());
-      t.check("inside the triangle budget (≤ 32,000)", B.tris <= 32000, `${B.tris} triangles, ${B.solid} colliders`);
+      t.check("inside the triangle budget (≤ 35,000)", B.tris <= 35000, `${B.tris} triangles, ${B.solid} colliders`);
       t.check("on the 📱 Map", await g(`!ctx.pins || !!ctx.pins.get("hw:farm")`));
       const H = await g(`({ n: ctx.farm.plots().length, w: !!ctx.farm.plots()[0].world(), stand: ctx.farm.stand.x, sold: ctx.farm.sold(), at: !!ctx.farm.at(), lap: ctx.farm.lap })`);
       t.check("the farmer career's hooks: 12 plots (with a world spot), the stand, sold() = 0", H.n === 12 && H.w && typeof H.stand === "number" && H.sold === 0 && H.at && H.lap === 4650, JSON.stringify(H));
@@ -86,6 +86,12 @@ module.exports = {
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "out on foot", 10000);
       await stand(2, 20); await t.frames(30);
       if (process.env.FARM_SHOTS === "animals") { await this.shots(t, "animals"); return; }
+      if (process.env.FARM_SHOTS === "pens") {
+        const rows = [["Miri_K", "c0.39990,c2.39999,k1.39980"], ["dovid22", "c1.40000,c3.39999"], ["Tzvi", "c3.39000,c4.39000,c5.39000,k0.39000"], ["Rivky", "c0.39998,k1.39999"], ["Yossi", "c1.39990,k0.39990"], ["Leah", "c2.39990,c5.39999"]];
+        await g(`(${LV}.L.force.day = 40000, ${LV}.buyAnimal("chick"), ${LV}.buyAnimal("kid"), ${LV}.L.force.pens = ${JSON.stringify(rows.map(([u, w]) => ({ u, w })))}, ${LV}.syncNeighbours(), true)`);
+        await stand(30, -30); await t.frames(240);
+        await this.shots(t, "pens"); return;
+      }
       const WORDS = process.env.FARM_SHOTS === "words";
       if (!WORDS) {
       if (process.env.FARM_SHOTS !== "feed") await this.shots(t, "day");
@@ -209,6 +215,39 @@ module.exports = {
       await t.until(`__lulu3d.ctx.farm.debug.live.L.herd.list.every(a => !a.inside)`, "the rain's over", 30000);
     });
 
+    // ── the neighbours' pens: other players' pens from the relay, there when their owners aren't ──
+    await step("neighbours", async () => {
+      await g(`(${LV}.L.force.day = 40000, true)`);
+      const NBQ = `(() => { const N = ${LV}.NB; return { n: N.slots.length, us: N.slots.map(s => s.u).join(), an: N.slots.map(s => s.herd.list.map(a => a.def.species + ":" + a.def.name).join("+")).join("|"), boards: N.slots.filter(s => s.board && s.board.parent).length, log: ${LV}.PENS.log.slice(-2).map(l => l.st).join() }; })()`;
+      const net = body => g(`(() => { const P = ${LV}.PENS; P.at = -1e12; P.net = { call: async (path, b) => { (window.__farmAsked = window.__farmAsked || []).push(path); return ${body}; }, req: async () => ({ st: 0, j: null }) }; return true; })()`);
+      // NO ANSWER: an older relay (404), a 5xx, offline — nothing shows that wasn't there, nothing throws
+      for (const [why, body] of [["a 404", `{ st: 404, j: null }`], ["a 500", `{ st: 500, j: { error: "x" } }`], ["offline", `(() => { throw new Error("offline"); })()`], ["junk", `{ st: 200, j: { pens: "no" } }`]]) {
+        await net(body); await g(`${LV}.askRelay().then(() => true)`);
+        const q = await g(NBQ);
+        t.check(`no answer (${why}): no neighbours' pens, the farm as it was`, q.n === 0 && q.boards === 0, JSON.stringify(q));
+      }
+      // an answer: eight rows (two of them junk, one her own name) → at most six pens, each with its owner's board
+      const rows = [["Miri_K", "c0.39990,c2.39999,k1.39980"], ["dovid22", "c1.40000"], ["BAD ROW", "c0.39990;DROP"], ["Shani", "k0.39999,k1.39999"], ["x", "c0.39990"], ["Tzvi", "c3.39000,c4.39000,c5.39000,c6.39000"], ["Rivky", "c0.39998"], ["Yossi", "c1.39990,k0.39990"], ["Leah", "c2.39990"], ["Extra", "c2.39990"]];
+      await net(`{ st: 200, j: { pens: ${JSON.stringify(rows.map(([u, w]) => ({ u, w, at: 1 })))} } }`);
+      await g(`${LV}.askRelay().then(() => true)`); await t.frames(20);
+      const q = await g(NBQ);
+      t.check("the relay answers: six pens at most (the cap), junk rows and a bad name dropped, a board per pen", q.n === 6 && q.boards === 6 && q.us === "Miri_K,dovid22,Shani,Tzvi,Rivky,Yossi", JSON.stringify(q));
+      t.check("…their animals by their picked names, grown to their real age (a 10-day chick is a hen, today's is a chick; two kids → one: the cap)", /^chicken:\w+\+chick:\w+\+goat:\w+\|chick:\w+\|chicken/.test(q.an) && q.an.split("|")[2].split("+").length === 1, q.an);
+      await t.frames(60);
+      const mv = await g(`(() => { const N = ${LV}.NB, Y = ctx.farm.debug.YARDS; return N.slots.every((s, i) => s.herd.list.every(a => { const y = Y["nb" + i]; return a.view ? (a.cur.x > y.x0 - 0.3 && a.cur.x < y.x1 + 0.3 && a.cur.z > y.z0 - 0.3 && a.cur.z < y.z1 + 0.3) : true; })); })()`);
+      t.check("…each inside its own little pen", mv === true);
+      // looking only: she can pet one; nothing of hers changes, no coins, no eggs
+      const c0 = await coins(), e0 = await g(`JSON.stringify(ctx.farm.pen())`);
+      const pet = await g(`(() => { const a = ${LV}.NB.slots[0].herd.list[0]; ${LV}.petIt(a); return a.petT > 0; })()`); await t.frames(40);
+      t.check("looking only: she can pet a neighbour's hen — no coins, no eggs, her own pen untouched", pet && await coins() === c0 && (await g(`JSON.stringify(ctx.farm.pen())`)) === e0);
+      // a live player with the same name is never drawn twice; the relay going quiet keeps what she has
+      await net(`{ st: 503, j: null }`); await g(`${LV}.askRelay().then(() => true)`);
+      t.check("the relay goes quiet afterwards: the pens she already sees stay", (await g(NBQ)).n === 6);
+      await g(`(${LV}.L.force.pens = [], ${LV}.syncNeighbours(), true)`);
+      t.check("no pens any more → the boards and the animals are taken down", (await g(NBQ)).n === 0 && (await g(`${LV}.L.spot.obj.children.filter(c => /FarmNeighbour/.test(c.name)).length`)) === 0);
+      await g(`(${LV}.L.force.pens = null, ${LV}.PENS.pens = [], ${LV}.syncNeighbours(), true)`);
+    });
+
     // ── her pen, the eggs, the stand ──
     await step("pen", async () => {
       await setCoins(300);
@@ -309,6 +348,7 @@ module.exports = {
     const A = id => g(`(() => { const a = ctx.farm.debug.live.L.herd.list.find(a => a.def.id === ${JSON.stringify(id)}); return [a.cur.x, a.cur.z, a.cur.h, a.cur.y]; })()`);
     const LIST = tag === "animals" ? [] : tag === "night" ? [["barn-night", [0.6, 3.1, -4.6, -2.2, 0.6, -13]], ["yard-night", [10, 3, 22, -2, 3, -8]], ["road-night", [-72, 3.2, 41, 0, 3, 0]]]
       : tag === "rain" ? [["yard-rain", [8, 2.6, 30, -4, 3, -6]]]
+      : tag === "pens" ? [["pens-row", [36, 2.3, -30.5, 47, 0.7, -42]], ["pens-board", [45.6, 1.5, -34.6, 45.1, 1.2, -38.5]], ["pens-close", [42.3, 1.25, -36.2, 44.6, 0.35, -41.5]], ["pens-west", [9, 2.2, -31.5, 2, 0.7, -42]], ["pens-wide", [26, 7, -18, 26, 0.5, -42]]]
       : tag === "pen" ? [["pen-hers", [29, 1.5, -31, 25.5, 0.4, -35.5]]]
       : tag === "feed" ? [["feeding", [at.x + 4.6, 1.7, at.z + 3.2, at.x - 0.6, 0.8, at.z - 0.4]], ["feeding-wide", [at.x + 9, 3.2, at.z + 8, at.x, 0.6, at.z]]]
       : [["road", [-78, 2.6, 43.5, 0, 4, 0]], ["road-down", [86, 2.6, 43.5, 0, 4, -5]], ["lot", [8, 2.6, 33, -4, 3, -6]], ["over", [0, 55, 66, 0, 0, -8]], ["barn", [1.2, 2.6, -4.6, -2.4, 0.8, -13]], ["stand", [-10.5, 1.9, 19.5, -16.5, 1.4, 12]],

@@ -4,7 +4,7 @@
 // `buildFarm()` → { group, solid: [[x, z, r, kind]…], lamps: [[x, y, z]…], plates: { id: uv rect } }.
 import * as THREE from "three";
 import { Geo } from "./geo.js";
-import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN } from "./data.js";
+import { COL, LOT, BARN, SILO, MILL, STAND, SIGN, POND, FEED, YARDS, PLOTS, SCARECROW, CLIMB, STALLS, FOOT, PLOTS_SIGN, NEIGH } from "./data.js";
 import { PLATES } from "./herd-data.js";
 
 // ── the painted signs: one 1024² canvas, regions in pixels [x, y, w, h] (y from the top) ──────────────────────────
@@ -482,8 +482,40 @@ function plots(G, T, S) {
     T.face([bx + 0.08, 1.0, bz + 1.35], [bx + 0.08, 1.0, bz - 1.35], [bx + 0.08, 1.9, bz - 1.35], [bx + 0.08, 1.9, bz + 1.35], uvOf("plots"), true);
 }
 
+/** The neighbours' pens: six small pens along the back lane, each a low fence with a gap for a gate, a little hutch with
+ *  a ramp, a water bowl and a board on a post (the "free" board until a player's pen moves in — live.js paints her name). */
+function neighbours(G, T, S) {
+    const { z0, z1 } = NEIGH, HUT = ["#b3261e", "#3f7a4a", "#2f6fb0", "#c98a2e", "#7a4a8a", "#8a6a47"];
+    S.nbPlates = [];
+    const run = (ax, az, bx, bz) => {                       // (lighter than the yards' fence: two rails, a post every 3 m)
+        const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 2.95)), ang = Math.atan2(bx - ax, bz - az);
+        for (let i = 0; i <= n; i++) G.rbox(ax + (bx - ax) * i / n, 0, az + (bz - az) * i / n, ang, 0.13, 1.05, 0.13, COL.post);
+        for (const y of [0.36, 0.82]) G.rbox((ax + bx) / 2, y, (az + bz) / 2, ang, 0.06, 0.11, len, COL.rail);
+        const m = Math.max(1, Math.ceil(len / 0.8)); for (let i = 0; i <= m; i++) S.solid.push([ax + (bx - ax) * i / m, az + (bz - az) * i / m, 0.4, "rail"]);
+    };
+    NEIGH.pens.forEach(([x0, x1], i) => {
+        const cx = (x0 + x1) / 2;
+        run(x0, z0, x1, z0); run(x0, z0, x0, z1); run(x1, z0, x1, z1); run(x0, z1, cx - 0.7, z1); run(cx + 0.7, z1, x1, z1);
+        const hx = cx, hz = z0 + 1.25, c = HUT[i % HUT.length];
+        for (const [px, pz] of [[-0.8, -0.5], [0.8, -0.5], [-0.8, 0.5], [0.8, 0.5]]) G.box(hx + px - 0.05, hx + px + 0.05, 0, 0.25, hz + pz - 0.05, hz + pz + 0.05, COL.woodDark);
+        G.box(hx - 0.95, hx + 0.95, 0.25, 1.15, hz - 0.65, hz + 0.65, c, 0.06);
+        G.quad([hx - 1.15, 1.1, hz + 0.9], [hx + 1.15, 1.1, hz + 0.9], [hx + 1.15, 1.62, hz - 0.8], [hx - 1.15, 1.62, hz - 0.8], COL.roofDark, true);
+        G.tri([hx - 0.95, 1.15, hz + 0.65], [hx - 0.95, 1.15, hz - 0.65], [hx - 0.95, 1.56, hz - 0.65], c); G.tri([hx + 0.95, 1.15, hz - 0.65], [hx + 0.95, 1.15, hz + 0.65], [hx + 0.95, 1.56, hz - 0.65], c);
+        G.box(hx - 0.3, hx + 0.3, 0.3, 0.9, hz + 0.65, hz + 0.67, "#2a1a12"); G.box(hx - 0.36, hx + 0.36, 0.9, 0.96, hz + 0.65, hz + 0.7, COL.trim);
+        G.quad([hx - 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.3, hz + 0.66], [hx + 0.3, 0.04, hz + 1.4], [hx - 0.3, 0.04, hz + 1.4], COL.woodLight, true);
+        G.disc(hx, 0.045, hz + 1.9, 0.8, 0.55, COL.straw, 8, 0.3);
+        G.prim("cyl12", x0 + 0.9, 0.03, z1 - 0.9, 0, 0.24, 0.07, 0.24, COL.siloDark); G.prim("cyl12", x0 + 0.9, 0.095, z1 - 0.9, 0, 0.2, 0.01, 0.2, "#5a9fd0");
+        S.solid.push([hx, hz, 0.95, "building"]);
+        const bx = cx + 1.75, bz = z1 + 0.12;                 // the board: on a post just outside the gate
+        G.box(bx - 0.05, bx + 0.05, 0, 1.75, bz - 0.11, bz - 0.01, COL.post); G.box(bx - 0.82, bx + 0.82, 1.14, 1.72, bz - 0.02, bz + 0.02, COL.woodDark);
+        T.face([bx - 0.76, 1.19, bz + 0.03], [bx + 0.76, 1.19, bz + 0.03], [bx + 0.76, 1.67, bz + 0.03], [bx - 0.76, 1.67, bz + 0.03], uvOf("pen"));
+        S.nbPlates.push({ x: bx, y: 1.43, z: bz + 0.045, w: 1.52, h: 0.48 });
+    });
+}
+
 function yardsAndProps(G, T, GL, S) {
-    for (const k of Object.keys(YARDS)) if (!YARDS[k].inside) yard(G, S, YARDS[k]);
+    for (const k of Object.keys(YARDS)) if (!YARDS[k].inside && !YARDS[k].small) yard(G, S, YARDS[k]);
+    neighbours(G, T, S);
     // the lot's yard fence (white boards) with the walk-through gate at x 0 + the road-front fences either side of the lot
     fenceRun(G, S, LOT.x0, LOT.z0 - 0.5, -5.2, LOT.z0 - 0.5, true); fenceRun(G, S, 5.2, LOT.z0 - 0.5, LOT.x1, LOT.z0 - 0.5, true);
     fenceRun(G, S, FOOT.x0 + 1, 35.2, LOT.x0, 35.2, true); fenceRun(G, S, LOT.x1, 35.2, FOOT.x1 - 1, 35.2, true);
@@ -564,7 +596,7 @@ function yardsAndProps(G, T, GL, S) {
     for (const [x, z] of [[-55, 30], [-48, 31], [-36, 30], [-55, 16], [-36, 15], [-30, 23]]) tree(G, S, x, z, 0.95, "apple");
     for (const [x, z] of [[-52, 11.5], [-50.6, 11.5], [-49.2, 11.5]]) { G.box(x - 0.3, x + 0.3, 0.25, 0.95, z - 0.3, z + 0.3, COL.white, 0.05); G.box(x - 0.36, x + 0.36, 0.95, 1.02, z - 0.36, z + 0.36, COL.siloCap); G.box(x - 0.34, x + 0.34, 0, 0.25, z - 0.34, z + 0.34, COL.woodDark); S.solid.push([x, z, 0.4, "prop"]); }
     for (let x = FOOT.x0 + 3; x <= FOOT.x1 - 2; x += 6.3) tree(G, S, x + (G.rnd() - 0.5) * 1.5, FOOT.z0 - 2.4 + (G.rnd() - 0.5), 1 + G.rnd() * 0.3, "poplar");
-    for (const [x, z] of [[58, 12], [57, -27], [-57, -25], [44, -40], [53, 30]]) tree(G, S, x, z, 1.1, "pine");
+    for (const [x, z] of [[58, 12], [57, -27], [-57, -25], [53, 30]]) tree(G, S, x, z, 1.1, "pine");
     tree(G, S, 55, 24, 1.2, "oak");
     // a lamp post in the lot, a hitching rail, a bench by the pond, round bales in the pasture corner
     G.box(22.9, 23.1, 0, 4.6, 11.9, 12.1, COL.woodDark); G.stick(23, 4.5, 12, 23, 4.7, 13, 0.07, COL.woodDark); G.prim("cone12", 23, 4.25, 13, 0, 0.4, 0.36, 0.4, "#2f3a40"); GL.prim("ico0", 23, 4.22, 13, 0, 0.15, 0.15, 0.15, COL.lamp);
@@ -601,6 +633,6 @@ export function buildFarm() {
     sh.receiveShadow = false; sh.renderOrder = 3;
     const fan = mesh("FarmFan", millFan(), flat({ name: "FarmFan", side: THREE.DoubleSide }), true);
     fan.position.set(MILL.x, MILL.h + 0.36, MILL.z + 1.15);
-    BUILT = { group, solid: S.solid, lamps: S.lamps, penPlate: S.penPlate, tris: { static: G.tris, roof: R.tris, inside: I.tris, signs: T.tris, glow: GL.tris, shafts: SH.tris } };
+    BUILT = { group, solid: S.solid, lamps: S.lamps, penPlate: S.penPlate, nbPlates: S.nbPlates, tris: { static: G.tris, roof: R.tris, inside: I.tris, signs: T.tris, glow: GL.tris, shafts: SH.tris } };
     return BUILT;
 }

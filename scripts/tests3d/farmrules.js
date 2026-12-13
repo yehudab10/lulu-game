@@ -99,5 +99,21 @@ module.exports = {
     const w = R.toWire(S, D1);
     t.check("her pen in ≤ 8 characters, round-trips", w.length <= 8 && R.fromWire(w).length === S.list.length && R.fromWire(w)[0].kind === "hen" && R.fromWire(w).some(a => a.kind === "kid"), w);
     t.check("fromWire never trusts the sender (junk, too many, two goats, a long string)", R.fromWire("zz9!!").length === 0 && R.fromWire("h0h1h2h3h4h5h6").length <= P.max && R.fromWire("g0g1k2").length === 1 && R.fromWire("h9".repeat(500)).length <= P.max && R.fromWire(null).length === 0);
+
+    // ── her pen on the relay (there when she isn't) ──
+    const row = R.toRow(S);
+    t.check("her pen as one row: kind, picked-name index, the day — no free text, the relay's own shape", R.ROW_RE.test(row) && row.length <= 47 && row.split(",").length === S.list.length, row);
+    const back = R.fromRow(row, D1);
+    t.check("…and back: the same animals, by name, grown by the VIEWER's day", back.length === S.list.length && back.every((a, i) => a.name === R.nameOf(S.list[i]) && a.kind === R.stage(S.list[i], D1).kind), JSON.stringify(back));
+    t.check("a chick is a chick today and a hen three real days on", R.fromRow("c0.5000", 5000)[0].kind === "chick" && R.fromRow("c0.5000", 5000 + P.kinds.chick.growDays)[0].kind === "hen" && R.fromRow("k0.5000", 5000 + P.kinds.kid.growDays)[0].kind === "goat");
+    t.check("fromRow never trusts the relay: junk, free text, five animals, two goats, a day in the future, a name off the list",
+      R.fromRow("hello", 9000).length === 0 && R.fromRow("c0.5000,<b>", 9000).length === 0 && R.fromRow("c0.5000,c1.5000,c2.5000,c3.5000,c4.5000", 9000).length === 0
+      && R.fromRow("k0.5000,k1.5000", 9000).length === P.kinds.kid.max && R.fromRow("c0.9999", 9000)[0].d === 9000 && typeof R.fromRow("c9.5000", 9000)[0].name === "string" && R.fromRow(null, 9000).length === 0 && R.fromRow({}, 9000).length === 0);
+    const many = Array.from({ length: 12 }, (_, i) => ({ u: "player" + i, w: "c" + (i % 5) + ".5000" }));
+    t.check("THE CAP K: twelve rows → six pens; three on a weak phone", R.pickPens(many, 9000).length === 6 && R.pickPens(many, 9000, { max: 3 }).length === 3);
+    t.check("pickPens: never her own name, never one who is here live, never the same player twice, never an empty or junk row or a name that isn't one",
+      R.pickPens([{ u: "Lulu", w: "c0.5000" }, { u: "miri", w: "c0.5000" }, { u: "Miri", w: "c1.5000" }, { u: "<img>", w: "c0.5000" }, { u: "ok_name", w: "" }, { u: "fine", w: "zz" }, null, 7, { u: "Dov", w: "k0.5000" }], 9000, { skip: ["lulu"] }).map(p => p.u).join() === "miri,Dov"
+      && R.pickPens("no", 9000).length === 0 && R.pickPens(null, 9000).length === 0);
+    t.check("an empty pen is the empty row (the relay forgets her)", R.toRow(R.blank()) === "");
   },
 };

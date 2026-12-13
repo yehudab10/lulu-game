@@ -114,3 +114,39 @@ export function fromWire(str) {
     }
     return out;
 }
+
+// ── HER PEN ON THE RELAY (so it is there when she isn't — pens.js; the contract is server/farmpens.mjs') ─────────────
+/** One row: 1–4 animals, comma-separated, each `<k><n>.<d>` — k = c (a chick → a hen) | k (a goat kid → a goat), n = its
+ *  picked-name index, d = the day she got it. No free text; what it has GROWN into is the viewer's sum (stage + ITS today). */
+export const ROW_RE = /^[ck]\d\.\d{4,6}(,[ck]\d\.\d{4,6}){0,3}$/;
+const ROW_K = { chick: "c", kid: "k" }, ROW_KIND = { c: "chick", k: "kid" };
+export function toRow(S) { return S.list.slice(0, PEN.max).map(a => ROW_K[a.k] + Math.min(9, a.n) + "." + Math.max(1000, Math.min(999999, a.d))).join(","); }
+/** A row from the relay → [{ k, n, d, kind (what it is today), grown, name }] — never trusts it: the shape, the caps, a
+ *  day in the future (it is born "today" then), a name index off the list. */
+export function fromRow(w, today) {
+    const out = [], per = {};
+    if (typeof w !== "string" || w.length > 47 || !ROW_RE.test(w)) return out;
+    for (const part of w.split(",")) {
+        const k = ROW_KIND[part[0]], K = PEN.kinds[k], n = Math.min(+part[1], PEN.names[k].length - 1), d = Math.min(+part.slice(3), today);
+        if (out.length >= PEN.max || (per[k] || 0) >= K.max) continue;
+        per[k] = (per[k] || 0) + 1;
+        const a = { k, n, d }, st = stage(a, today);
+        out.push({ k, n, d, kind: st.kind, grown: st.grown, name: nameOf(a) });
+    }
+    return out;
+}
+/** The relay's answer → the pens to draw: valid rows only, a username that looks like one, never her own name, never one
+ *  who is here live (her animals are already on screen), at most `max`. → [{ u, list }] */
+export function pickPens(pens, today, { max = 6, skip = [] } = {}) {
+    const out = [], seen = new Set(skip.map(s => String(s).toLowerCase()));
+    for (const p of Array.isArray(pens) ? pens : []) {
+        if (out.length >= max) break;
+        const u = p && typeof p.u === "string" ? p.u : "";
+        if (!/^[A-Za-z0-9_ .\-]{2,20}$/.test(u) || seen.has(u.toLowerCase())) continue;
+        const list = fromRow(p.w, today);
+        if (!list.length) continue;
+        seen.add(u.toLowerCase());
+        out.push({ u, list });
+    }
+    return out;
+}
